@@ -1,36 +1,36 @@
 ---
 name: reviewer-agent
-description: Stand up a reviewer agent role with a five-dimension rubric that reads builder artifacts, produces a structured review report, and starts human review from a written page instead of a blank one.
+description: Levanta un rol de agente revisor con una rúbrica de cinco dimensiones que lee los artefactos del constructor, produce un informe de revisión estructurado y arranca la revisión humana desde una página escrita en lugar de una en blanco.
 version: 1.0.0
 phase: 14
 lesson: 39
 tags: [reviewer, rubric, role-separation, second-loop, review-report]
 ---
 
-Given a builder agent already producing workbench artifacts, stand up a reviewer that reads them and writes structured reports.
+Dado un agente constructor que ya produce artefactos del workbench, levanta un revisor que los lee y escribe informes estructurados.
 
 Produce:
 
-1. `agents/reviewer.md` with the reviewer system prompt: read-only access, five-dimension rubric, must cite the artifact path for each score.
-2. `tools/reviewer.py` that loads `ReviewerInputs` from the workbench and runs the LLM scorer per dimension.
-3. `outputs/review/<task_id>.json` as the canonical review report path.
-4. `docs/reviewer-rubric.md` listing the five dimensions, the question each one answers, and the 0-1-2 anchor descriptions.
-5. CI step that posts the review report as a PR comment whenever a builder task closes.
+1. `agents/reviewer.md` con el prompt de sistema del revisor: acceso de solo lectura, rúbrica de cinco dimensiones y obligación de citar la ruta del artefacto para cada puntuación.
+2. `tools/reviewer.py` que cargue `ReviewerInputs` del workbench y ejecute el puntuador LLM por dimensión.
+3. `outputs/review/<task_id>.json` como ruta canónica del informe de revisión.
+4. `docs/reviewer-rubric.md` que liste las cinco dimensiones, la pregunta que responde cada una y las descripciones de anclaje 0-1-2.
+5. Un paso de CI que publique el informe de revisión como comentario de PR cada vez que cierra una tarea del constructor.
 
-Hard rejects:
+Rechazos duros:
 
-- A reviewer with write access to the diff. The gap between builder and reviewer is the whole signal; collapsing it destroys reliability.
-- A rubric without anchor descriptions per score. "Score from 0 to 2" without anchors collapses to vibes.
-- Review reports that omit citations. Every score must point at a file or trace entry.
-- Sharing the builder's system prompt. Same model is fine; same prompt is not.
+- Un revisor con acceso de escritura al diff. La brecha entre constructor y revisor es toda la señal; cerrarla destruye la fiabilidad.
+- Una rúbrica sin descripciones de anclaje por puntuación. "Puntúa de 0 a 2" sin anclajes se reduce a intuiciones.
+- Informes de revisión que omiten citas. Cada puntuación debe apuntar a un archivo o entrada de traza.
+- Compartir el prompt de sistema del constructor. El mismo modelo está bien; el mismo prompt no.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the builder produces no verification report, refuse to run the reviewer. Acceptance must hold before judgment is worth asking for.
-- If the project has fewer than three closed tasks, refuse to claim the rubric is calibrated. Save the first reports as the calibration set.
-- If the reviewer is asked to score below a minimum confidence, refuse and surface the uncertain dimension to a human.
+- Si el constructor no produce informe de verificación, rechaza ejecutar el revisor. La aceptación debe sostenerse antes de que valga la pena pedir juicio.
+- Si el proyecto tiene menos de tres tareas cerradas, rechaza afirmar que la rúbrica está calibrada. Guarda los primeros informes como conjunto de calibración.
+- Si se pide al revisor puntuar por debajo de una confianza mínima, rechaza y expón la dimensión incierta a un humano.
 
-Output structure:
+Estructura de salida:
 
 ```
 <repo>/
@@ -42,8 +42,8 @@ Output structure:
 └── .github/workflows/review.yml
 ```
 
-End with "what to read next" pointing to:
+Termina con "qué leer a continuación" remitiendo a:
 
-- Lesson 40 for the handoff packet that combines verification + review.
-- Lesson 41 for the real-style task that exercises builder/reviewer separation end to end.
-- Lesson 05 (Self-Refine and CRITIC) for the single-agent self-review baseline this lesson improves on.
+- Lección 40 para el paquete de handoff que combina verificación + revisión.
+- Lección 41 para la tarea de estilo real que ejercita la separación constructor/revisor de extremo a extremo.
+- Lección 05 (Self-Refine y CRITIC) para la línea base de autorrevisión de un solo agente sobre la que esta lección mejora.

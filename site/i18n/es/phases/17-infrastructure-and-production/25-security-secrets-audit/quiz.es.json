@@ -1,6 +1,6 @@
 {
   "lesson": "25-security-secrets-audit",
-  "title": "Security — Secrets, API Key Rotation, Audit Logs, Guardrails",
+  "title": "Seguridad — Secretos, rotación de claves de API, registros de auditoría, salvaguardas",
   "questions": [
     {
       "stage": "pre",

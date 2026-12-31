@@ -4,6 +4,6 @@ lines: 113-115
 lang: text
 note: Dos párrafos del manual.
 ---
-Before it loads weights, each rank measures its free memory, and the group keeps the smallest value. If that value is less than 90 percent of the local free memory, the server stops {{code}}. The second card had 18.28 GB free against the 19.53 GB that the check required. No flag turns the check off at v0.5.22.
+Antes de cargar los pesos, cada rank mide su memoria libre, y el grupo conserva el valor más pequeño. Si ese valor es menor al 90 por ciento de la memoria libre local, el servidor se detiene {{code}}. La segunda tarjeta tenía 18.28 GB libres contra los 19.53 GB que exigía la comprobación. Ninguna flag apaga la comprobación en v0.5.22.
 
-The check is right to stop. Each rank of a TP group holds the same share of weights and the same pool. The smallest card sets the size for all of them. On a shared machine, give a TP group whole GPUs. `--dp-size 2` does not have this check, because each copy sizes its own pool, so it started on the same pair.
+La comprobación tiene razón al detenerse. Cada rank de un grupo TP guarda la misma porción de pesos y el mismo pool. La tarjeta más pequeña fija el tamaño para todas. En una máquina compartida, dale a un grupo TP GPUs enteras. `--dp-size 2` no tiene esta comprobación, porque cada copia dimensiona su propio pool, así que arrancó en el mismo par.

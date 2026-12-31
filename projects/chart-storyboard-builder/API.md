@@ -1,6 +1,6 @@
-# Public API
+# API pública
 
-All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated otherwise. CLI failures exit nonzero; source inputs are preserved.
+Todas las funciones viven en `main.py`. Las entradas inválidas lanzan `ValueError` salvo que se indique otra cosa. Los fallos de la CLI salen con código distinto de cero; las entradas de origen se conservan.
 
 ### `parse_table`
 
@@ -8,7 +8,7 @@ All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated
 def parse_table(text, roles):
 ```
 
-Return {rows,roles,missing}; roles requires group,value,unit strings naming CSV columns and a display unit. Rows retain raw values plus group and number (float or None for blanks). Reject duplicate headers, ragged rows, blank groups and non-finite numbers.
+Devuelve {rows,roles,missing}; roles exige las cadenas group, value y unit que nombran columnas del CSV y una unidad de presentación. Las filas conservan los valores sin procesar más group y number (float o None para celdas vacías). Rechaza encabezados duplicados, filas con distinto número de columnas, grupos vacíos y números no finitos.
 
 ### `aggregate`
 
@@ -16,7 +16,7 @@ Return {rows,roles,missing}; roles requires group,value,unit strings naming CSV 
 def aggregate(table, reducer='sum', periods=None, grammar='bar'):
 ```
 
-Return chart spec {schema_version,grammar,reducer,unit,points,axis,source_rows,missing_values}. Reducers: sum,mean,count (nonblank values). Supplied unique periods define order and expose absent groups as null. Reject omitted observed groups. Axis always includes zero.
+Devuelve la especificación del gráfico {schema_version,grammar,reducer,unit,points,axis,source_rows,missing_values}. Reductores: sum, mean y count (valores no vacíos). Los periodos únicos suministrados definen el orden y exponen los grupos ausentes como null. Rechaza los grupos observados omitidos. El eje siempre incluye cero.
 
 ### `annotate`
 
@@ -24,7 +24,7 @@ Return chart spec {schema_version,grammar,reducer,unit,points,axis,source_rows,m
 def annotate(spec, requests):
 ```
 
-Return a copied spec with annotations [{group,value,text}]. Requests {group,text} must identify a nonmissing point; generated text appends the exact plotted value and unit. Reject duplicate or unknown groups.
+Devuelve una copia de la especificación con anotaciones [{group,value,text}]. Las solicitudes {group,text} deben identificar un punto no ausente; el texto generado agrega el valor trazado exacto y la unidad. Rechaza grupos duplicados o desconocidos.
 
 ### `render_svg`
 
@@ -32,8 +32,8 @@ Return a copied spec with annotations [{group,value,text}]. Requests {group,text
 def render_svg(spec):
 ```
 
-Render a standalone accessible SVG with title, desc, explicit zero baseline, values, unit and missing-point labels. Line charts break across missing points. All supplied text is XML-escaped; no JavaScript or external resources.
+Renderiza un SVG independiente y accesible con title, desc, línea base explícita en cero, valores, unidad y etiquetas de puntos ausentes. Los gráficos de líneas se cortan en los puntos ausentes. Todo texto suministrado se escapa para XML; sin JavaScript ni recursos externos.
 
-## Files and integration
+## Archivos e integración
 
-Input JSON contains csv, roles, optional periods, and charts [{grammar,reducer,annotations}]. Outputs chart-N.svg, chart-specs.json, storyboard.html. The consumer loads chart-specs.json, selects each charts entry and calls render_svg(spec); this reproduces the portable visual without the input CSV.
+La entrada JSON contiene csv, roles, periods opcionales y charts [{grammar,reducer,annotations}]. Las salidas son chart-N.svg, chart-specs.json y storyboard.html. El consumidor carga chart-specs.json, selecciona cada entrada de charts y llama a render_svg(spec); esto reproduce el visual portátil sin el CSV de origen.

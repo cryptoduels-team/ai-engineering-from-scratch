@@ -1,36 +1,36 @@
 ---
 name: simulation-designer
-description: Design a generative-agent simulation (Smallville-style) for a given scenario. Specifies memory schema, reflection cadence, plan horizon, spatial/social constraints, and evaluation metrics.
+description: Diseña una simulación de agentes generativos (estilo Smallville) para un escenario dado. Especifica el esquema de memoria, la cadencia de reflexión, el horizonte de planificación, las restricciones espaciales y sociales y las métricas de evaluación.
 version: 1.0.0
 phase: 16
 lesson: 17
 tags: [multi-agent, simulation, generative-agents, emergence, memory]
 ---
 
-Given a scenario that requires emergent behavior from a population of agents (social simulation, game NPCs, policy rehearsal, market dynamics), design the simulation.
+Dado un escenario que exige comportamiento emergente de una población de agentes (simulación social, NPC de juego, ensayo de políticas, dinámica de mercados), diseña la simulación.
 
 Produce:
 
-1. **Population size and heterogeneity.** N agents; which share a base model vs different; prompt families; role distribution. Smallville used 25 homogeneous agents with individualized personas; larger populations benefit from heterogeneity.
-2. **Memory schema.** Fields per entry: `(ts, kind, content, importance, embedding_ref, source_ids)`. Recency-decay constant; importance scoring procedure; relevance metric (cosine with embedding model X). Retention policy for compaction.
-3. **Reflection cadence.** Trigger: sum of unprocessed importance > threshold, or every N observations, or periodic tick. Number of reflections per trigger. Reflection prompt template.
-4. **Plan horizon.** Day / hour / action levels. Which are mandatory; which optional. Revision trigger: a new observation with importance > threshold that contradicts the active plan.
-5. **World model.** Spatial grid, social graph, resource constraints. What constitutes an observation (line-of-sight, conversation, notification). What normative constraints the architecture does NOT learn and must be encoded explicitly (capacity limits, closed hours, private spaces).
-6. **Seed goals.** Which agents are seeded with which priorities. Overlapping goals that may compete; non-competing goals that should coexist.
-7. **Budget.** Per-tick LLM calls per agent (observe + retrieve + reflect + plan + act). Expected tokens per tick per agent. Total simulation cost for T ticks.
-8. **Evaluation metric.** Believability (human-rater), goal achievement rate, coordination events counted, spatial-norm violations as a failure signal.
+1. **Tamaño de la población y heterogeneidad.** N agentes; cuáles comparten modelo base y cuáles no; familias de prompts; distribución de roles. Smallville usó 25 agentes homogéneos con personas individualizadas; las poblaciones mayores se benefician de la heterogeneidad.
+2. **Esquema de memoria.** Campos por entrada: `(ts, kind, content, importance, embedding_ref, source_ids)`. Constante de decaimiento por recencia, procedimiento de puntuación de importancia, métrica de relevancia (coseno con el modelo de embeddings X) y política de retención para la compactación.
+3. **Cadencia de reflexión.** Disparador: suma de importancia no procesada > umbral, cada N observaciones o un tick periódico. Número de reflexiones por disparador. Plantilla del prompt de reflexión.
+4. **Horizonte de planificación.** Niveles de día, hora y acción. Cuáles son obligatorios y cuáles opcionales. Disparador de revisión: una observación nueva con importancia > umbral que contradice el plan activo.
+5. **Modelo del mundo.** Rejilla espacial, grafo social, restricciones de recursos. Qué constituye una observación (línea de visión, conversación, notificación). Qué restricciones normativas la arquitectura NO aprende y deben codificarse explícitamente (límites de aforo, horarios de cierre, espacios privados).
+6. **Objetivos semilla.** Qué agentes reciben qué prioridades. Objetivos solapados que pueden competir y objetivos no competitivos que deben convivir.
+7. **Presupuesto.** Llamadas al LLM por agente y por tick (observar + recuperar + reflexionar + planificar + actuar). Tokens esperados por tick y por agente. Coste total de la simulación para T ticks.
+8. **Métrica de evaluación.** Credibilidad (valorada por personas), tasa de logro de objetivos, eventos de coordinación contados y violaciones de normas espaciales como señal de fallo.
 
-Hard rejects:
+Rechazos duros:
 
-- Designs without explicit spatial / social norm encoding. The architecture will violate them (closed-store, single-bathroom failures from Park 2023).
-- Designs with mutable memory. Memory must be append-only; corrections are new entries.
-- Designs that run reflection every tick. This is budget-inefficient; reflection is expensive and triggers should be threshold-based.
-- Simulations at large N (> 50) without a memory-compaction strategy. Retrieval cost grows with stream length.
+- Diseños sin codificación explícita de normas espaciales y sociales. La arquitectura las violará (fallos de tienda cerrada y de baño único en Park 2023).
+- Diseños con memoria mutable. La memoria debe ser de solo anexado; las correcciones son entradas nuevas.
+- Diseños que ejecutan la reflexión en cada tick. Es ineficiente en presupuesto: la reflexión es cara y los disparadores deben basarse en umbrales.
+- Simulaciones con N grande (> 50) sin estrategia de compactación de memoria. El coste de recuperación crece con la longitud del flujo.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the scenario requires emergent *task execution* rather than emergent *social behavior*, recommend the supervisor / roles / primitives patterns instead (Phase 16 · 05-08). Smallville is for social simulation.
-- If budget allows < 100 LLM calls per tick total, recommend N = 3-5 with dense interactions rather than larger populations.
-- If the scenario does not benefit from emergence (tightly-scripted task), recommend single-agent + tools.
+- Si el escenario exige *ejecución de tareas* emergente y no *comportamiento social* emergente, recomienda en su lugar los patrones de supervisor, roles y primitivas (fase 16 · 05-08). Smallville es para simulación social.
+- Si el presupuesto permite menos de 100 llamadas al LLM por tick en total, recomienda N = 3-5 con interacciones densas en vez de poblaciones mayores.
+- Si el escenario no se beneficia de la emergencia (una tarea totalmente guionizada), recomienda un agente único más herramientas.
 
-Output: a one-page design brief. Start with a single-sentence summary ("Smallville-style simulation: 15 heterogeneous agents, reflection at importance sum > 120, 3-level plan horizon, spatial grid with capacity constraints, measured by believability + coordination events."), then the eight sections above. End with the expected emergent behaviors and the first three failure modes to watch for.
+Salida: un informe de diseño de una página. Empieza con un resumen de una sola frase («Simulación estilo Smallville: 15 agentes heterogéneos, reflexión cuando la suma de importancia supera 120, horizonte de planificación de 3 niveles, rejilla espacial con límites de aforo, medida por credibilidad + eventos de coordinación.»), después las ocho secciones anteriores. Cierra con los comportamientos emergentes esperados y los tres primeros modos de fallo que vigilar.

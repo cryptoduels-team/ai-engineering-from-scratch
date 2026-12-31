@@ -2,10 +2,10 @@
 
 > Antes de LLaVA-OneVision (Li et al., agosto de 2024), el mundo de los VLM abiertos tenía líneas separadas: LLaVA-1.5 para imágenes únicas, modelos multi-imagen como Mantis y VILA, y modelos de video como Video-LLaVA y Video-LLaMA. Cada uno ganaba su benchmark y fallaba en los demás. LLaVA-OneVision planteó que un solo currículo podía entrenar un modelo para dominar los tres escenarios, y que los efectos emergentes de transferencia de tareas (habilidades de imagen única exportadas al video, razonamiento multi-imagen exportado a imagen única) superaban la suma de los especialistas. La receta es engañosamente simple: un presupuesto de tokens visuales equilibrado entre los escenarios, más un currículo explícito que avanza de imagen única a OneVision (multi-imagen) y de ahí a video. Esta lección analiza el presupuesto, el currículo y los comportamientos emergentes.
 
-**Type:** Build
-**Languages:** Python, TypeScript (biblioteca estándar, solver de presupuesto de tokens + planificador de currículo)
-**Prerequisites:** Fase 12 · 05 (LLaVA), Fase 12 · 06 (any-resolution)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (biblioteca estándar, solver de presupuesto de tokens + planificador de currículo)
+**Prerrequisitos:** Fase 12 · 05 (LLaVA), Fase 12 · 06 (any-resolution)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 

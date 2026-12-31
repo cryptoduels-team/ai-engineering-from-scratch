@@ -35,16 +35,16 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por coma");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      text("grades", "Judgments id:grade", "a:3,b:1,c:0"),
-      text("order", "Candidate ranking", "b,a,c"),
-      text("baseline", "Baseline ranking", "c,b,a"),
-      number("k", "Cutoff k", 3, 1, 6),
+      text("grades", "Juicios id:grado", "a:3,b:1,c:0"),
+      text("order", "Ranking del candidato", "b,a,c"),
+      text("baseline", "Ranking baseline", "c,b,a"),
+      number("k", "Corte k", 3, 1, 6),
     ],
     calculate(v) {
       const grade = {};
@@ -52,7 +52,7 @@
         const [id, raw] = part.trim().split(":");
         const n = Number(raw);
         if (!id || !Number.isInteger(n) || n < 0 || n > 3 || id in grade)
-          throw Error("Unique ids with grades 0..3 required");
+          throw Error("Se requieren ids únicos con calificaciones 0..3");
         grade[id] = n;
       });
       const rank = (s) => {
@@ -61,7 +61,7 @@
           .map((x) => x.trim())
           .filter(Boolean);
         if (unique(ids).length !== ids.length)
-          throw Error("Ranking contains duplicate ids");
+          throw Error("El ranking contiene ids duplicados");
         return ids;
       };
       const ideal = Object.values(grade)
@@ -90,26 +90,26 @@
       return {
         summary:
           stage === 4
-            ? "NDCG change " +
+            ? "Cambio de NDCG " +
               (b.ndcg - a.ndcg).toFixed(4) +
-              (b.ndcg < a.ndcg ? " = regression" : "")
+              (b.ndcg < a.ndcg ? " = regresión" : "")
             : stage === 1
-              ? "Validated unique ranked evidence."
-              : "Discounted gain is computed from the editable ordering.",
+              ? "Evidencia única rankeada validada."
+              : "La ganancia descontada se calcula desde el orden editable.",
         metrics: Object.entries(b).map(([key, val]) =>
           metric(key, typeof val === "number" ? Number(val.toFixed(4)) : val),
         ),
         bars: [
-          bar("Baseline NDCG", a.ndcg, 1),
-          bar("Candidate NDCG", b.ndcg, 1),
+          bar("NDCG baseline", a.ndcg, 1),
+          bar("NDCG del candidato", b.ndcg, 1),
         ],
-        columns: ["Rank", "Document", "Relevance", "Discounted gain"],
+        columns: ["Rank", "Documento", "Relevancia", "Ganancia descontada"],
         rows: ids
           .slice(0, v.k)
           .map((id, i) => [
             i + 1,
             id,
-            grade[id] ?? "unjudged",
+            grade[id] ?? "sin juiciar",
             ((2 ** (grade[id] || 0) - 1) / Math.log2(i + 2)).toFixed(4),
           ]),
       };
@@ -119,26 +119,26 @@
     "pj-retrieval-evaluation-lab-1",
     Object.assign(
       {
-        title: "Validate rankings and graded judgments",
+        title: "Valida rankings y juicios graduados",
         steps: [
           {
             label: "Ranking",
             detail:
-              "A ranking is an ordered list of unique document ids. The Orchard restore query has graded evidence: a recovery procedure is more useful than a passing mention in release notes.",
+              "Un ranking es una lista ordenada de ids de documento únicos. La consulta de restore de Orchard tiene evidencia graduada: un procedimiento de recuperación es más útil que una mención pasajera en las release notes.",
           },
           {
-            label: "Judgments",
+            label: "Juicios",
             detail:
-              "judgments: restore=3, release=1, cafe=0\nranking: [release, restore, restore] -> duplicate error",
+              "juicios: restore=3, release=1, cafe=0\nranking: [release, restore, restore] -> error de duplicado",
           },
           {
-            label: "Contract",
+            label: "Contrato",
             detail:
-              "Validate rankings and judgments before scoring. Keep unjudged documents visible instead of assuming they were reviewed and found irrelevant.",
+              "Valida rankings y juicios antes de puntuar. Mantén visibles los documentos sin juiciar en lugar de asumir que fueron revisados y hallados irrelevantes.",
           },
         ],
         caption:
-          "What does a missing judgment mean when your corpus has just gained a new note?",
+          "¿Qué significa un juicio faltante cuando tu corpus acaba de ganar una nota nueva?",
       },
       { lab: buildLab(1) },
     ),
@@ -147,26 +147,26 @@
     "pj-retrieval-evaluation-lab-2",
     Object.assign(
       {
-        title: "Compute precision and recall at k",
+        title: "Calcula precisión y recall en k",
         steps: [
           {
-            label: "Cutoff",
+            label: "Corte",
             detail:
-              "At k=2, retrieving one relevant note and one irrelevant note gives precision 1/2. If the labels contain two relevant notes, recall is also 1/2. The denominator comes from a different place in each metric.",
+              "En k=2, recuperar una nota relevante y una nota irrelevante da precisión 1/2. Si las etiquetas contienen dos notas relevantes, el recall también es 1/2. El denominador viene de un lugar distinto en cada métrica.",
           },
           {
-            label: "Hits",
+            label: "Aciertos",
             detail:
-              "ranking[:2]=[restore,cafe]\nrelevant labels={restore,release}\nprecision=1/2; recall=1/2",
+              "ranking[:2]=[restore,cafe]\netiquetas relevantes={restore,release}\nprecision=1/2; recall=1/2",
           },
           {
-            label: "Denominators",
+            label: "Denominadores",
             detail:
-              "Count positive relevance labels as relevant, not merely keys in the judgment map. Keep the supplied cutoff even when fewer results are returned.",
+              "Cuenta como relevantes las etiquetas de relevancia positiva, no solo las llaves en el mapa de juicios. Mantén el corte suministrado incluso cuando se devuelven menos resultados.",
           },
         ],
         caption:
-          "Why can increasing k improve recall while lowering precision?",
+          "¿Por qué aumentar k puede mejorar el recall mientras baja la precisión?",
       },
       { lab: buildLab(2) },
     ),
@@ -175,25 +175,25 @@
     "pj-retrieval-evaluation-lab-3",
     Object.assign(
       {
-        title: "Reward useful evidence near the top",
+        title: "Recompensa la evidencia útil cerca del top",
         steps: [
           {
             label: "Rank",
             detail:
-              "Place stronger evidence earlier. With gains 3 and 1, ranking the weaker source first reduces discounted gain even though the retrieved document set is unchanged.",
+              "Coloca la evidencia más fuerte antes. Con ganancias 3 y 1, rankear la fuente más débil primero reduce la ganancia descontada aunque el conjunto de documentos recuperados no cambie.",
           },
           {
-            label: "Discount",
+            label: "Descontar",
             detail:
               "ranking [release,restore]: DCG=1 + 7/log2(3)=5.4165\nideal [restore,release]: DCG=7 + 1/log2(3)=7.6309\nNDCG=0.7098",
           },
           {
-            label: "Normalize",
+            label: "Normalizar",
             detail:
-              "Use gain 2^relevance-1 and discount log2(rank+1). Normalize against the best labeled ordering at the same cutoff.",
+              "Usa la ganancia 2^relevancia-1 y el descuento log2(rank+1). Normaliza contra el mejor orden etiquetado en el mismo corte.",
           },
         ],
-        caption: "What should NDCG return if every labeled gain is zero?",
+        caption: "¿Qué debería devolver NDCG si todas las ganancias etiquetadas son cero?",
       },
       { lab: buildLab(3) },
     ),
@@ -202,25 +202,25 @@
     "pj-retrieval-evaluation-lab-4",
     Object.assign(
       {
-        title: "Compare systems query by query",
+        title: "Compara sistemas consulta por consulta",
         steps: [
           {
-            label: "Align",
+            label: "Alinear",
             detail:
-              "The supplied three-query fixture improves release and café retrieval while making restore retrieval worse. Sort query-level deltas so the lost recovery evidence appears before the aggregate.",
+              "La fixture de tres consultas suministrada mejora la recuperación de release y café mientras empeora la de restore. Ordena los deltas por consulta para que la evidencia de recuperación perdida aparezca antes del agregado.",
           },
           {
-            label: "Measure",
+            label: "Medir",
             detail:
-              "release: improved\ncafe: improved\nrestore: regressed\n--fail-on-regression -> exit 1",
+              "release: mejorado\ncafe: mejorado\nrestore: regresionó\n--fail-on-regression -> exit 1",
           },
           {
-            label: "Aggregate",
+            label: "Agregar",
             detail:
-              "Align systems on the judgment query ids. Save before/after ranked ids with each delta; a number alone does not identify the moved source.",
+              "Alinea los sistemas en los ids de consulta de los juicios. Guarda los ids rankeados antes/después con cada delta; un número solo no identifica la fuente que se movió.",
           },
         ],
-        caption: "Which query deserves review first if average NDCG rises?",
+        caption: "¿Qué consulta merece revisión primero si el NDCG promedio sube?",
       },
       { lab: buildLab(4) },
     ),

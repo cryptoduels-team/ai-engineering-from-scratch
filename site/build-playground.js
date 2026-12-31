@@ -95,7 +95,12 @@ function treeFiles(dir, prefix, skipTests) {
       const name = relative ? `${relative}/${entry.name}` : entry.name;
       if (entry.name.startsWith('.') || entry.name === '__pycache__' || (skipTests && name === 'tests')) continue;
       if (entry.isDirectory()) walk(name);
-      else if (entry.isFile()) found.push({ name: prefix + name, file: path.join(dir, name) });
+      else if (entry.isFile()) {
+        // ES description siblings (outputs/*.es.md) are translation variants, not
+        // playground support files: skip them so compat.json supportHash stays stable.
+        if (name.endsWith('.es.md')) continue;
+        found.push({ name: prefix + name, file: path.join(dir, name) });
+      }
     }
   };
   walk('');

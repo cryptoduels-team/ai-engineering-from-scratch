@@ -56,17 +56,17 @@
           fill: on ? 'var(--blueprint,#3553ff)' : 'var(--rule-soft,#ddd)'
         }));
       }
-      num.innerHTML = (frac * 100).toFixed(1) + ' <small>% energy</small>';
+      num.innerHTML = (frac * 100).toFixed(1) + ' <small>% energía</small>';
       bar.style.width = (frac * 100).toFixed(1) + '%';
-      meta.textContent = 'rank ' + keep + ' of ' + n + '  ·  stores ' + (keep * (2 * n + 1)) +
-        ' numbers vs ' + (n * n) + ' full  ·  blue bars are the kept singular values';
+      meta.textContent = 'rango ' + keep + ' de ' + n + '  ·  almacena ' + (keep * (2 * n + 1)) +
+        ' números vs ' + (n * n) + ' completo  ·  las barras azules son los valores singulares conservados';
       formula.textContent = 'A_k = sum_{i<k} sigma_i u_i v_iT   ·   energy = sum top-k sigma^2 / sum all sigma^2';
     };
-    var grid = el('div', {}, [slider(state, 'k', 'singular values kept (k)', 1, n, 1)]);
+    var grid = el('div', {}, [slider(state, 'k', 'valores singulares conservados (k)', 1, n, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SVD LOW-RANK']), el('span', {}, ['drag the rank k'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SVD DE BAJO RANGO']), el('span', {}, ['arrastra el rango k'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Keeping the k largest singular values gives the best rank-k approximation of a matrix. The first few capture most of the energy, so a low rank reconstructs the pattern almost exactly while storing far fewer numbers. That is the whole idea behind compression and low-rank adapters.'])
+      el('div', { class: 'lf-cap' }, ['Conservar los k valores singulares más grandes da la mejor aproximación de rango k de una matriz. Los primeros capturan la mayor parte de la energía, así que un rango bajo reconstruye el patrón casi exactamente mientras almacena muchos menos números. Esa es toda la idea detrás de la compresión y los adaptadores de bajo rango.'])
     ]));
     state._render();
   }
@@ -87,13 +87,13 @@
         if (x === y) { out.push(x); }
         else if (x === 1) { out.push(y); }
         else if (y === 1) { out.push(x); }
-        else { ok = false; out.push('x'); if (!why) { why = 'dim ' + i + ': ' + x + ' vs ' + y + ' (neither is 1)'; } }
+        else { ok = false; out.push('x'); if (!why) { why = 'dim ' + i + ': ' + x + ' vs ' + y + ' (ninguno es 1)'; } }
       }
       while (rows.firstChild) { rows.removeChild(rows.firstChild); }
       function shapeRow(label, vals, hi) {
         var cells = [];
         vals.forEach(function (v, idx) {
-          var stretched = hi && (a[idx] === 1 || b[idx] === 1) && a[idx] !== b[idx] && (label !== 'result');
+          var stretched = hi && (a[idx] === 1 || b[idx] === 1) && a[idx] !== b[idx] && (label !== 'resultado');
           cells.push(el('span', {
             class: 'lf-formula',
             style: 'display:inline-block;min-width:34px;text-align:center;padding:4px 6px;margin:2px;border:1px solid var(--rule-soft,#ddd);color:' +
@@ -103,13 +103,13 @@
         return el('div', { style: 'display:flex;align-items:center;gap:8px;margin:4px 0' },
           [el('span', { class: 'lf-meta', style: 'min-width:62px' }, [label])].concat(cells));
       }
-      rows.appendChild(shapeRow('shape A', a, true));
-      rows.appendChild(shapeRow('shape B', b, true));
-      rows.appendChild(shapeRow('result', out, false));
-      status.innerHTML = ok ? 'broadcasts' : 'mismatch';
-      meta.textContent = ok ? 'result shape (' + out.join(', ') + ')  ·  a 1 stretches to match the other'
-        : 'cannot broadcast  ·  ' + why;
-      formula.textContent = 'align trailing dims; each pair must be equal or one of them 1';
+      rows.appendChild(shapeRow('forma A', a, true));
+      rows.appendChild(shapeRow('forma B', b, true));
+      rows.appendChild(shapeRow('resultado', out, false));
+      status.innerHTML = ok ? 'hace broadcast' : 'desajuste';
+      meta.textContent = ok ? 'forma resultante (' + out.join(', ') + ')  ·  un 1 se estira para igualar al otro'
+        : 'no puede hacer broadcast  ·  ' + why;
+      formula.textContent = 'alineadas las dims finales; cada par debe ser igual o uno de ellos 1';
     };
     var grid = el('div', { class: 'lf-grid' }, [
       slider(state, 'a0', 'A dim 0', 1, 8, 1), slider(state, 'b0', 'B dim 0', 1, 8, 1),
@@ -117,9 +117,9 @@
       slider(state, 'a2', 'A dim 2', 1, 8, 1), slider(state, 'b2', 'B dim 2', 1, 8, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BROADCASTING']), el('span', {}, ['drag two shapes'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BROADCASTING']), el('span', {}, ['arrastra dos formas'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Broadcasting lets arrays of different shapes combine without copying data. Line the shapes up from the right; each pair of dimensions must be equal, or one must be 1 and gets stretched. Any other clash is an error. This is why a bias vector adds cleanly to a whole batch.'])
+      el('div', { class: 'lf-cap' }, ['El broadcast permite combinar arreglos de distintas formas sin copiar datos. Alinea las formas desde la derecha; cada par de dimensiones debe ser igual, o uno debe ser 1 y se estira. Cualquier otro choque es un error. Por eso un vector de bias se suma limpiamente a un batch completo.'])
     ]));
     state._render();
   }
@@ -150,22 +150,22 @@
         return el('div', { style: 'display:flex;justify-content:space-between;margin:4px 0' }, [
           el('span', { class: 'lf-meta' }, [label]),
           el('span', { class: 'lf-formula', style: 'color:' + (warn ? 'var(--warn,#b8870f)' : 'var(--blueprint,#3553ff)') },
-            [isFinite(val) ? val.toFixed(4) : 'Infinity (overflow)'])
+            [isFinite(val) ? val.toFixed(4) : 'Infinity (desbordamiento)'])
         ]);
       }
-      rows.appendChild(line('naive log(sum exp x)', naive, overflow));
-      rows.appendChild(line('stable m + log(sum exp(x-m))', stable, false));
-      status.innerHTML = overflow ? 'naive overflows' : 'both agree';
+      rows.appendChild(line('ingenuo log(sum exp x)', naive, overflow));
+      rows.appendChild(line('estable m + log(sum exp(x-m))', stable, false));
+      status.innerHTML = overflow ? 'el ingenuo desborda' : 'ambos coinciden';
       meta.textContent = overflow
-        ? 'exp(' + state.big + ') is beyond float64 range (~exp 709), so the naive sum is Infinity; the stable form returns ' + stable.toFixed(4)
-        : 'the two forms are algebraically equal and both finite here (max = ' + m + ')';
+        ? 'exp(' + state.big + ') está más allá del rango float64 (~exp 709), así que la suma ingenua es Infinity; la forma estable devuelve ' + stable.toFixed(4)
+        : 'las dos formas son algebraicamente iguales y ambas finitas aquí (máx = ' + m + ')';
       formula.textContent = 'logsumexp(x) = m + log( sum exp(x - m) ),  m = max(x)';
     };
-    var grid = el('div', {}, [slider(state, 'big', 'largest logit value', 1, 1500, 1)]);
+    var grid = el('div', {}, [slider(state, 'big', 'valor del logit más grande', 1, 1500, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LOG-SUM-EXP']), el('span', {}, ['drag the logit'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LOG-SUM-EXP']), el('span', {}, ['arrastra el logit'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Computing log(sum(exp(x))) directly overflows once any logit passes about 709, where exp exceeds the float64 range. Subtracting the maximum first shifts the largest term to exp(0) = 1, so the sum stays finite. The result is identical because the subtracted maximum is added back outside the log.'])
+      el('div', { class: 'lf-cap' }, ['Calcular log(sum(exp(x))) directamente desborda cuando cualquier logit pasa ~709, donde exp excede el rango float64. Restar primero el máximo desplaza el término más grande a exp(0) = 1, así que la suma se queda finita. El resultado es idéntico porque el máximo restado se vuelve a sumar fuera del log.'])
     ]));
     state._render();
   }
@@ -200,19 +200,19 @@
       var ax = Math.abs(state.px), ay = Math.abs(state.py);
       var norm = state.which === 'l1' ? ax + ay : state.which === 'linf' ? Math.max(ax, ay) : Math.sqrt(ax * ax + ay * ay);
       var nm = state.which === 'l1' ? 'L1' : state.which === 'linf' ? 'Linf' : 'L2';
-      num.innerHTML = norm.toFixed(3) + ' <small>' + nm + ' norm</small>';
+      num.innerHTML = norm.toFixed(3) + ' <small>norma ' + nm + '</small>';
       var formula = state.which === 'l1' ? '|x| + |y|' : state.which === 'linf' ? 'max(|x|, |y|)' : 'sqrt(x^2 + y^2)';
-      meta.textContent = nm + ' of (' + state.px.toFixed(2) + ', ' + state.py.toFixed(2) + ') = ' + formula + '  ·  the outline is every point of norm 1';
+      meta.textContent = nm + ' de (' + state.px.toFixed(2) + ', ' + state.py.toFixed(2) + ') = ' + formula + '  ·  el contorno es todo punto de norma 1';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'which', 'norm', [['L2 (Euclidean)', 'l2'], ['L1 (Manhattan)', 'l1'], ['Linf (max)', 'linf']]),
-      slider(state, 'px', 'point x', -1.2, 1.2, 0.05),
-      slider(state, 'py', 'point y', -1.2, 1.2, 0.05)
+      select(state, 'which', 'norma', [['L2 (euclidiana)', 'l2'], ['L1 (manhattan)', 'l1'], ['Linf (máx)', 'linf']]),
+      slider(state, 'px', 'punto x', -1.2, 1.2, 0.05),
+      slider(state, 'py', 'punto y', -1.2, 1.2, 0.05)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['NORM UNIT BALLS']), el('span', {}, ['pick a norm'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BOLAS UNITARIAS DE NORMA']), el('span', {}, ['elige una norma'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta])]),
-      el('div', { class: 'lf-cap' }, ['A norm measures length, and its unit ball is every vector of length one. L2 sums squares and gives a circle; L1 sums absolute values and gives a diamond; Linf takes the largest coordinate and gives a square. Which norm you choose changes what counts as close, which is why it shapes regularization and distance.'])
+      el('div', { class: 'lf-cap' }, ['Una norma mide longitud, y su bola unitaria es todo vector de longitud uno. L2 suma cuadrados y da un círculo; L1 suma valores absolutos y da un rombo; Linf toma la coordenada más grande y da un cuadrado. Qué norma eliges cambia qué cuenta como cercano, y por eso moldea la regularización y la distancia.'])
     ]));
     state._render();
   }
@@ -247,14 +247,14 @@
       }
       var est = 4 * inside / state.n;
       num.innerHTML = est.toFixed(4) + ' <small>~ pi</small>';
-      meta.textContent = inside + ' of ' + fmtInt(state.n) + ' inside  ·  error ' + Math.abs(est - Math.PI).toFixed(4) + '  ·  shrinks like 1/sqrt(N)';
-      formula.textContent = 'pi ~ 4 * (points inside quarter circle) / N   ·   true pi = 3.14159';
+      meta.textContent = inside + ' de ' + fmtInt(state.n) + ' dentro  ·  error ' + Math.abs(est - Math.PI).toFixed(4) + '  ·  se achica como 1/sqrt(N)';
+      formula.textContent = 'pi ~ 4 * (puntos dentro del círculo cuarto) / N   ·   pi real = 3.14159';
     };
-    var grid = el('div', {}, [slider(state, 'n', 'samples N', 20, 5000, 20)]);
+    var grid = el('div', {}, [slider(state, 'n', 'muestras N', 20, 5000, 20)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MONTE CARLO PI']), el('span', {}, ['drag the sample count'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MONTE CARLO PI']), el('span', {}, ['arrastra el conteo de muestras'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Scatter points in the unit square and count how many fall inside the quarter circle. That fraction is the ratio of areas, pi/4, so four times it estimates pi. More samples tighten the estimate, but the error only falls like one over the square root of N, the defining cost of Monte Carlo.'])
+      el('div', { class: 'lf-cap' }, ['Dispersa puntos en el cuadrado unitario y cuenta cuántos caen dentro del círculo cuarto. Esa fracción es la razón de áreas, pi/4, así que por cuatro estima pi. Más muestras aprietan la estimación, pero el error solo baja como uno sobre la raíz cuadrada de N, el costo definitorio de Monte Carlo.'])
     ]));
     state._render();
   }
@@ -304,16 +304,16 @@
       drawLine(a1, b1, c1, 'var(--ink-mute,#999)');
       drawLine(a2, b2, c2, 'var(--blueprint,#3553ff)');
       svg.appendChild(svgEl('circle', { cx: toX(1), cy: toY(1), r: '5', fill: 'var(--warn,#b8870f)' }));
-      num.innerHTML = (cond < 1000 ? cond.toFixed(1) : cond.toExponential(1)) + ' <small>cond number</small>';
-      meta.textContent = (cond > 50 ? 'ill-conditioned: ' : 'well-conditioned: ') +
-        'det = ' + det.toFixed(3) + '  ·  near-parallel lines make the intersection hypersensitive to noise';
-      formula.textContent = 'kappa = sigma_max / sigma_min   ·   small noise in b shifts the solution by up to kappa times';
+      num.innerHTML = (cond < 1000 ? cond.toFixed(1) : cond.toExponential(1)) + ' <small>número de condición</small>';
+      meta.textContent = (cond > 50 ? 'mal condicionada: ' : 'bien condicionada: ') +
+        'det = ' + det.toFixed(3) + '  ·  líneas casi paralelas hacen la intersección hipersensible al ruido';
+      formula.textContent = 'kappa = sigma_max / sigma_min   ·   un ruido pequeño en b desplaza la solución hasta kappa veces';
     };
-    var grid = el('div', {}, [slider(state, 'tilt', 'tilt line 2 toward line 1', 0, 98, 1)]);
+    var grid = el('div', {}, [slider(state, 'tilt', 'inclina la línea 2 hacia la línea 1', 0, 98, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CONDITIONING']), el('span', {}, ['drag toward parallel'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CONDICIONAMIENTO']), el('span', {}, ['arrastra hacia lo paralelo'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A 2x2 system is the intersection of two lines. When the lines cross at a wide angle the solution is sharp and stable. As they tilt toward parallel the determinant shrinks, the condition number explodes, and a tiny change in the inputs swings the intersection far away. Ill-conditioned systems amplify noise.'])
+      el('div', { class: 'lf-cap' }, ['Un sistema 2x2 es la intersección de dos líneas. Cuando las líneas se cruzan en un ángulo amplio la solución es nítida y estable. Al inclinarse hacia lo paralelo el determinante se achica, el número de condición explode, y un cambio minúsculo en las entradas balancea la intersección lejos. Los sistemas mal condicionados amplifican ruido.'])
     ]));
     state._render();
   }
@@ -365,14 +365,14 @@
       }
       var sdTheory = Math.sqrt(state.t);
       num.innerHTML = sdTheory.toFixed(2) + ' <small>std = sqrt(t)</small>';
-      meta.textContent = 't = ' + state.t + ' steps  ·  endpoints spread out like sqrt(t), not t  ·  dashed orange is the +/- one std envelope';
-      formula.textContent = 'each step +/-1 with equal odds  ·  Var(position) = t,  std = sqrt(t)';
+      meta.textContent = 't = ' + state.t + ' pasos  ·  los extremos se dispersan como sqrt(t), no t  ·  el naranja punteado es la envolvente de +/- una std';
+      formula.textContent = 'cada paso +/-1 con probabilidades iguales  ·  Var(position) = t,  std = sqrt(t)';
     };
-    var grid = el('div', {}, [slider(state, 't', 'steps t', 1, TMAX, 1)]);
+    var grid = el('div', {}, [slider(state, 't', 'pasos t', 1, TMAX, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RANDOM WALK']), el('span', {}, ['drag the step count'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PASEO ALEATORIO']), el('span', {}, ['arrastra el conteo de pasos'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A one-dimensional walk takes a plus-or-minus-one step each tick. Steps are independent so variances add: after t steps the variance is t and the typical distance from the start is the square root of t. Diffusion spreads slowly, which is why the walk wanders but rarely runs straight away.'])
+      el('div', { class: 'lf-cap' }, ['Un paseo unidimensional da un paso más-uno-menos-uno cada tick. Los pasos son independientes así que las varianzas se suman: después de t pasos la varianza es t y la distancia típica desde el inicio es la raíz cuadrada de t. La difusión se dispersa lento, y por eso el paseo deambula pero rara vez corre en línea recta.'])
     ]));
     state._render();
   }
@@ -404,15 +404,15 @@
         svg.appendChild(svgEl('line', { x1: CX, y1: CY, x2: c[0], y2: c[1], stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '0.8' }));
         svg.appendChild(svgEl('circle', { cx: c[0], cy: c[1], r: k2 === 0 ? '5' : '4', fill: k2 === 0 ? 'var(--warn,#b8870f)' : 'var(--blueprint,#3553ff)' }));
       });
-      num.innerHTML = state.n + ' <small>roots</small>';
-      meta.textContent = 'spaced ' + (360 / state.n).toFixed(1) + ' deg apart  ·  k = 0 (orange) is always 1  ·  they sum to 0 for n > 1';
+      num.innerHTML = state.n + ' <small>raíces</small>';
+      meta.textContent = 'separadas ' + (360 / state.n).toFixed(1) + ' deg  ·  k = 0 (naranja) siempre es 1  ·  suman 0 para n > 1';
       formula.textContent = 'z_k = exp(2*pi*i*k/n) = cos(2*pi*k/n) + i*sin(2*pi*k/n),  k = 0..n-1';
     };
-    var grid = el('div', {}, [slider(state, 'n', 'n (number of roots)', 1, 16, 1)]);
+    var grid = el('div', {}, [slider(state, 'n', 'n (número de raíces)', 1, 16, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ROOTS OF UNITY']), el('span', {}, ['drag n'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RAÍCES DE LA UNIDAD']), el('span', {}, ['arrastra n'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The n complex nth-roots of unity are the solutions of z to the n equals one. They sit evenly around the unit circle at angles two pi k over n, one of them always at 1. These evenly spaced points are the sampling frequencies behind the discrete Fourier transform.'])
+      el('div', { class: 'lf-cap' }, ['Las n raíces n-ésimas complejas de la unidad son las soluciones de z elevado a la n igual a uno. Se sientan uniformemente alrededor del círculo unitario en ángulos dos pi k sobre n, una de ellas siempre en 1. Estos puntos uniformemente separados son las frecuencias de muestreo detrás de la transformada discreta de Fourier.'])
     ]));
     state._render();
   }
@@ -454,19 +454,19 @@
       });
       var sumDeg = 0;
       for (i = 0; i < n; i++) { sumDeg += deg[i]; }
-      num.innerHTML = sumDeg + ' <small>= 2 * ' + used.length + ' edges</small>';
-      meta.textContent = 'each node label is its degree  ·  average degree ' + (sumDeg / n).toFixed(2) +
-        (e < state.edges ? '  ·  capped at ' + maxEdges + ' (complete graph)' : '');
-      formula.textContent = 'handshake lemma: sum of degrees = 2 * (number of edges)';
+      num.innerHTML = sumDeg + ' <small>= 2 * ' + used.length + ' aristas</small>';
+      meta.textContent = 'cada etiqueta de nodo es su grado  ·  grado promedio ' + (sumDeg / n).toFixed(2) +
+        (e < state.edges ? '  ·  limitado a ' + maxEdges + ' (grafo completo)' : '');
+      formula.textContent = 'lema del apretón de manos: suma de grados = 2 * (número de aristas)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'nodes', 'nodes', 3, 10, 1),
-      slider(state, 'edges', 'edges', 0, 20, 1)
+      slider(state, 'nodes', 'nodos', 3, 10, 1),
+      slider(state, 'edges', 'aristas', 0, 20, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['GRAPH DEGREES']), el('span', {}, ['drag nodes and edges'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['GRADOS DEL GRAFO']), el('span', {}, ['arrastra nodos y aristas'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Every edge touches two nodes, so it adds one to each of their degrees. Add up the degrees of all nodes and you have counted every edge exactly twice. This handshake lemma holds for any graph and forces the number of odd-degree nodes to be even.'])
+      el('div', { class: 'lf-cap' }, ['Cada arista toca dos nodos, así que suma uno a cada uno de sus grados. Suma los grados de todos los nodos y habrás contado cada arista exactamente dos veces. Este lema del apretón de manos se sostiene para cualquier grafo y fuerza que el número de nodos de grado impar sea par.'])
     ]));
     state._render();
   }

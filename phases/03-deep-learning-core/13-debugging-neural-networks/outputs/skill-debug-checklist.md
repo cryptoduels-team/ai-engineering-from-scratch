@@ -1,108 +1,108 @@
 ---
 name: skill-debug-checklist
-description: Decision-tree checklist for debugging neural network training failures
+description: Lista de comprobación en árbol de decisión para depurar fallos de entrenamiento de redes neuronales
 version: 1.0.0
 phase: 3
 lesson: 13
 tags: [debugging, neural-networks, training, diagnostics, deep-learning]
 ---
 
-# Neural Network Debug Checklist
+# Lista de comprobación para depurar redes neuronales
 
-Systematic debugging protocol for when training goes wrong. Work through these in order -- most bugs are caught in the first 3 steps.
+Protocolo sistemático de depuración para cuando el entrenamiento va mal. Recórrelo en orden: la mayoría de los fallos se detectan en los 3 primeros pasos.
 
-## Before training (prevent bugs)
+## Antes de entrenar (prevenir fallos)
 
-1. Print model architecture and parameter count. Does the size make sense for your data?
-2. Run a single forward pass with random input. Does the output shape match your target shape?
-3. Check that labels are the correct dtype (CrossEntropyLoss needs Long, BCELoss needs Float)
-4. Verify data normalization: inputs should have mean near 0 and std near 1
-5. Print 5 random (input, label) pairs. Do the labels match what you expect?
-6. Confirm train/test split has no duplicate samples
+1. Imprime la arquitectura del modelo y el número de parámetros. ¿El tamaño tiene sentido para tus datos?
+2. Ejecuta un solo pase hacia adelante con entrada aleatoria. ¿La forma de salida coincide con la forma del objetivo?
+3. Comprueba que las etiquetas tienen el dtype correcto (CrossEntropyLoss necesita Long, BCELoss necesita Float)
+4. Verifica la normalización de los datos: las entradas deben tener media cerca de 0 y desviación cerca de 1
+5. Imprime 5 pares (entrada, etiqueta) aleatorios. ¿Las etiquetas coinciden con lo que esperas?
+6. Confirma que la división entrenamiento/prueba no tiene muestras duplicadas
 
-## Overfit-one-batch test (60 seconds, catches 80% of bugs)
+## Prueba de sobreajustar un solo lote (60 segundos, detecta el 80% de los fallos)
 
-1. Take 8-32 samples from your training set
-2. Train for 200 steps with a reasonable learning rate
-3. Loss should approach 0. Training accuracy should hit 100%
-4. If it fails: the bug is in your model, loss function, or training loop -- not your data or hyperparameters
-5. If it passes: proceed to full training
+1. Toma 8-32 muestras de tu conjunto de entrenamiento
+2. Entrena 200 pasos con una tasa de aprendizaje razonable
+3. La pérdida debe acercarse a 0. La exactitud de entrenamiento debe llegar al 100%
+4. Si falla: el fallo está en tu modelo, en la función de pérdida o en el bucle de entrenamiento, no en los datos ni en los hiperparámetros
+5. Si pasa: sigue con el entrenamiento completo
 
-## Loss not decreasing
+## La pérdida no baja
 
-1. Check learning rate. Try 3 values: current/10, current, current*10
-2. Print gradient norms per layer. All zeros means dead network or detached graph
-3. Check `requires_grad=True` on parameters. Check that `loss.backward()` is called
-4. Check that `optimizer.zero_grad()` is called before `loss.backward()`
-5. Check that `optimizer.step()` is called after `loss.backward()`
-6. Verify model parameters are passed to the optimizer: `optimizer = Adam(model.parameters())`
+1. Revisa la tasa de aprendizaje. Prueba 3 valores: actual/10, actual, actual*10
+2. Imprime las normas de gradiente por capa. Todo ceros significa red muerta o grafo separado
+3. Revisa `requires_grad=True` en los parámetros. Comprueba que se llama a `loss.backward()`
+4. Comprueba que se llama a `optimizer.zero_grad()` antes de `loss.backward()`
+5. Comprueba que se llama a `optimizer.step()` después de `loss.backward()`
+6. Verifica que los parámetros del modelo se pasan al optimizador: `optimizer = Adam(model.parameters())`
 
-## Loss is NaN or Inf
+## La pérdida es NaN o Inf
 
-1. Reduce learning rate by 10x
-2. Add epsilon to all log() calls: `torch.log(x + 1e-7)`
-3. Add epsilon to all division: `x / (y + 1e-8)`
-4. Clamp predictions: `torch.clamp(pred, 1e-7, 1 - 1e-7)` before BCE loss
-5. Use `torch.autograd.detect_anomaly()` to find the exact operation
-6. Check for NaN in input data: `assert not torch.isnan(x).any()`
+1. Reduce la tasa de aprendizaje 10 veces
+2. Añade epsilon a todas las llamadas a log(): `torch.log(x + 1e-7)`
+3. Añade epsilon a todas las divisiones: `x / (y + 1e-8)`
+4. Acota las predicciones: `torch.clamp(pred, 1e-7, 1 - 1e-7)` antes de la pérdida BCE
+5. Usa `torch.autograd.detect_anomaly()` para encontrar la operación exacta
+6. Revisa si hay NaN en los datos de entrada: `assert not torch.isnan(x).any()`
 
-## Loss oscillating
+## La pérdida oscila
 
-1. Reduce learning rate by 3-10x
-2. Increase batch size (reduces gradient noise)
-3. Add gradient clipping: `torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)`
-4. Switch from SGD to Adam (adaptive LR per parameter)
-5. Add learning rate warmup for the first 5-10% of training
+1. Reduce la tasa de aprendizaje de 3 a 10 veces
+2. Aumenta el tamaño del lote (reduce el ruido del gradiente)
+3. Añade recorte de gradientes: `torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)`
+4. Cambia de SGD a Adam (LR adaptativa por parámetro)
+5. Añade calentamiento de la tasa de aprendizaje en el primer 5-10% del entrenamiento
 
-## Overfitting (train acc high, test acc low)
+## Sobreajuste (exactitud de entrenamiento alta, de prueba baja)
 
-1. Add dropout (start with p=0.1, increase to 0.5)
-2. Add weight decay to optimizer: `Adam(params, weight_decay=1e-4)`
-3. Reduce model size (fewer layers or narrower layers)
-4. Add data augmentation
-5. Use early stopping: stop when validation loss increases for 5+ epochs
-6. Check for data leakage between train and test sets
+1. Añade dropout (empieza con p=0.1, sube a 0.5)
+2. Añade decaimiento de pesos al optimizador: `Adam(params, weight_decay=1e-4)`
+3. Reduce el tamaño del modelo (menos capas o capas más estrechas)
+4. Añade aumento de datos
+5. Usa parada temprana: detente cuando la pérdida de validación suba durante 5 o más épocas
+6. Revisa si hay fuga de datos entre los conjuntos de entrenamiento y prueba
 
-## Underfitting (both train and test acc low)
+## Subajuste (exactitud de entrenamiento y prueba bajas)
 
-1. Increase model capacity (more layers, wider layers)
-2. Train for more epochs
-3. Increase learning rate (carefully)
-4. Remove regularization temporarily to verify the model can learn
-5. Check that your model is expressive enough for the task
+1. Aumenta la capacidad del modelo (más capas, capas más anchas)
+2. Entrena más épocas
+3. Aumenta la tasa de aprendizaje (con cuidado)
+4. Quita la regularización temporalmente para verificar que el modelo puede aprender
+5. Comprueba que tu modelo es lo bastante expresivo para la tarea
 
-## Dead ReLU neurons
+## Neuronas ReLU muertas
 
-1. Check fraction of zero activations per layer. >50% is a problem
-2. Switch to LeakyReLU(0.01) or GELU
-3. Use Kaiming initialization for weights
-4. Reduce learning rate (large updates can push neurons into the dead zone)
-5. Add batch normalization before activation functions
+1. Revisa la fracción de activaciones nulas por capa. >50% es un problema
+2. Cambia a LeakyReLU(0.01) o GELU
+3. Usa inicialización Kaiming para los pesos
+4. Reduce la tasa de aprendizaje (las actualizaciones grandes pueden empujar las neuronas a la zona muerta)
+5. Añade normalización por lotes antes de las funciones de activación
 
-## Quick reference: learning rate starting points
+## Referencia rápida: puntos de partida de la tasa de aprendizaje
 
-| Optimizer | Task | Starting LR |
+| Optimizador | Tarea | LR inicial |
 |-----------|------|------------|
-| Adam | Training from scratch | 1e-3 |
-| Adam | Fine-tuning pretrained | 1e-5 |
-| SGD + momentum | Training from scratch | 1e-1 |
-| SGD + momentum | Fine-tuning pretrained | 1e-3 |
-| AdamW | Transformer training | 3e-4 |
+| Adam | Entrenar desde cero | 1e-3 |
+| Adam | Ajuste fino de preentrenado | 1e-5 |
+| SGD + momento | Entrenar desde cero | 1e-1 |
+| SGD + momento | Ajuste fino de preentrenado | 1e-3 |
+| AdamW | Entrenamiento de transformer | 3e-4 |
 
-## Quick reference: batch size effects
+## Referencia rápida: efectos del tamaño del lote
 
-| Batch size | Gradient noise | Memory | Generalization |
+| Tamaño del lote | Ruido del gradiente | Memoria | Generalización |
 |-----------|---------------|--------|---------------|
-| 8-16 | High (noisy) | Low | Often better |
-| 32-64 | Moderate | Moderate | Good default |
-| 128-256 | Low (smooth) | High | May need warmup |
-| 512+ | Very low | Very high | Needs LR scaling |
+| 8-16 | Alta (ruidoso) | Baja | A menudo mejor |
+| 32-64 | Moderado | Moderada | Buen valor por defecto |
+| 128-256 | Bajo (suave) | Alta | Puede necesitar calentamiento |
+| 512+ | Muy bajo | Muy alta | Necesita escalado de LR |
 
-## When nothing works
+## Cuando nada funciona
 
-1. Simplify the model to 1 hidden layer. Does it learn?
-2. Simplify the data to 100 samples. Does it overfit?
-3. Replace your loss with MSE. Does it converge?
-4. Replace your optimizer with SGD(lr=0.01). Does it make progress?
-5. Replace your data with synthetic data (e.g., y = x[0] > 0). Does it learn?
-6. If none of these work: the bug is in code you are not looking at (data loading, preprocessing, tensor shapes)
+1. Simplifica el modelo a 1 capa oculta. ¿Aprende?
+2. Simplifica los datos a 100 muestras. ¿Sobreajusta?
+3. Sustituye tu pérdida por MSE. ¿Converge?
+4. Sustituye tu optimizador por SGD(lr=0.01). ¿Avanza?
+5. Sustituye tus datos por datos sintéticos (p. ej. y = x[0] > 0). ¿Aprende?
+6. Si nada de esto funciona: el fallo está en código que no estás mirando (carga de datos, preprocesamiento, formas de tensores)

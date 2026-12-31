@@ -1,33 +1,33 @@
-# Model participants, materials and inventory units
+# Modela participantes, materiales y unidades de inventario
 
-Stage 1 of 4. Validate quantities, units and explicit sharing rules.
+Etapa 1 de 4. Valida cantidades, unidades y reglas explícitas de reparto.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Eight participants need paper per person and scissors per group of three. A bottle of glue has no known milliliter quantity unless you supply that conversion.
+Ocho participantes necesitan papel por persona y tijeras por cada grupo de tres. Un frasco de pegamento no tiene cantidad en mililitros conocida salvo que suministres esa conversión.
 
 ```figure
 pj-workshop-materials-planner-1
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement validate(document). Conversion factor describes one source unit in target units.
+Implementa `validate(document)`. El factor de conversión describe una unidad de origen en unidades de destino.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer espacio de trabajo inicial provee la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores porque las etapas posteriores las componen.
 
-## Verify it
+## Verifícalo
 
 ```bash
 python3 scripts/project_test.py workshop-materials-planner --stage 1 --path learning-artifacts/workshop-materials-planner --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Límite de fallo y extensión
 
-Reject negative quantities, duplicate material IDs, zero sharing groups and inconsistent conversion cycles.
+Rechaza cantidades negativas, ids de material duplicados, grupos de reparto en cero y ciclos de conversión incoherentes.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Reemplaza la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

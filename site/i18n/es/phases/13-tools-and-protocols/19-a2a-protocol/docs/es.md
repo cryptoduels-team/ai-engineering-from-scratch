@@ -2,10 +2,10 @@
 
 > MCP es de agente a herramienta. A2A (Agent2Agent) es de agente a agente: un protocolo abierto que permite que agentes opacos, construidos sobre frameworks distintos, colaboren entre sí. Lanzado por Google en abril de 2025, donado a la Linux Foundation en junio de 2025 y con la v1.0 en abril de 2026, con más de 150 organizaciones de apoyo, entre ellas AWS, Cisco, Microsoft, Salesforce, SAP y ServiceNow. Absorbió el ACP de IBM y añadió la extensión de pagos AP2. Esta lección recorre la Agent Card, el ciclo de vida de las Task y los tres bindings del protocolo, usando los nombres a nivel de cable de A2A 1.0.1.
 
-**Type:** Build
-**Languages:** Python (stdlib, Agent Card + Task harness)
-**Prerequisites:** Fase 13 · 06 (fundamentos de MCP), Fase 13 · 08 (cliente de MCP)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib, Agent Card + Task harness)
+**Prerrequisitos:** Fase 13 · 06 (fundamentos de MCP), Fase 13 · 08 (cliente de MCP)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -77,7 +77,7 @@ TASK_STATE_SUBMITTED
 
 TASK_STATE_WORKING
   -> TASK_STATE_INPUT_REQUIRED
-  -> TASK_STATE_WORKING (the client sends a message with the same taskId)
+  -> TASK_STATE_WORKING (el cliente envía un mensaje con el mismo taskId)
 ```
 
 ### Ciclo de vida de la Task

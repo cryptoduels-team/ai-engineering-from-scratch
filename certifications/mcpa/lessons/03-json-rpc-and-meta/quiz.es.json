@@ -1,18 +1,18 @@
 {
   "lesson": "03-json-rpc-and-meta",
-  "title": "El envelope de JSON-RPC",
+  "title": "La estructura de los mensajes JSON-RPC",
   "questions": [
     {
       "stage": "pre",
       "question": "Un mensaje JSON-RPC crudo tiene un campo method pero no tiene ningún campo id. ¿Cuál de las cuatro formas de mensaje de MCP es?",
       "options": [
-        "Una request, porque todo mensaje con un campo method es una request",
+        "Una solicitud, porque todo mensaje con un campo method es una solicitud",
         "Una respuesta result, porque la ausencia de id significa que el intercambio ya está completo",
         "Una respuesta error, porque los errores son la única forma que puede omitir un id",
         "Una notification, ya que solo requests y results están obligados a llevar un id"
       ],
       "correct": 3,
-      "explanation": "Un mensaje con method y sin ningún campo id es una notification; JSON-RPC usa la presencia de id para separar una request, que espera una respuesta, de una notification, que no."
+      "explanation": "Un mensaje con method y sin ningún campo id es una notification; JSON-RPC usa la presencia de id para separar una solicitud, que espera una respuesta, de una notification, que no."
     },
     {
       "stage": "check",
@@ -52,12 +52,12 @@
     },
     {
       "stage": "post",
-      "question": "Un operador de gateway quiere enrutar peticiones de forma diferente según qué cliente las envió, leyendo io.modelcontextprotocol/clientInfo para decidir. ¿Por qué es eso inseguro?",
+      "question": "Un operador de pasarela quiere enrutar peticiones de forma diferente según qué cliente las envió, leyendo io.modelcontextprotocol/clientInfo para decidir. ¿Por qué es eso inseguro?",
       "options": [
         "Solo los servidores pueden leer clientInfo; los gateways están restringidos a leer _meta.progressToken",
-        "El campo nunca llega al gateway porque se elimina antes de que la petición salga del cliente",
+        "El campo nunca llega a la pasarela porque se elimina antes de que la petición salga del cliente",
         "El campo solo se rellena en la primera petición de una conexión completamente nueva",
-        "clientInfo es autoinformado por el remitente y el protocolo nunca lo verifica"
+        "clientInfo es declarado por el propio servidor por el remitente y el protocolo nunca lo verifica"
       ],
       "correct": 3,
       "explanation": "clientInfo y serverInfo son autoinformados por quien los envía y están pensados solo para mostrar, registrar y depurar, por lo que una decisión de enrutamiento o autorización nunca debe depender de ellos."
@@ -66,13 +66,13 @@
       "stage": "post",
       "question": "Un cliente tiene tres peticiones independientes listas para enviar a un servidor Streamable HTTP. ¿Qué le exige 2026-07-28 que haga?",
       "options": [
-        "Enviar tres peticiones POST separadas, una request o notification por body",
+        "Enviar tres peticiones POST separadas, una solicitud o notification por body",
         "Unirlas con saltos de línea en un solo body POST, un mensaje por línea",
-        "Abrir un único stream SSE e impulsar las tres peticiones por él",
+        "Abrir un solo flujo SSE e impulsar las tres peticiones por él",
         "Combinarlas en un único arreglo batch JSON-RPC y enviarlo una vez con POST"
       ],
       "correct": 0,
-      "explanation": "El batching JSON-RPC se eliminó de MCP en la revisión 2025-06-18, por lo que cada body de POST de Streamable HTTP debe llevar exactamente una request o notification."
+      "explanation": "El batching JSON-RPC se eliminó de MCP en la revisión 2025-06-18, por lo que cada body de POST de Streamable HTTP debe llevar exactamente una solicitud o notification."
     }
   ]
 }

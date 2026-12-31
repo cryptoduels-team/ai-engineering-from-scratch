@@ -2,10 +2,10 @@
 
 > Los agentes de producción se ejecutan en seis formas de runtime: solicitud-respuesta, streaming, ejecución duradera, fondo basado en colas, dirigido por eventos y programado. Elige la forma antes de elegir el framework. La observabilidad es un pilar estructural en todas las formas.
 
-**Type:** Learn
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 13 (LangGraph), Fase 14 · 22 (Voz)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 13 (LangGraph), Fase 14 · 22 (Voz)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

@@ -1,73 +1,71 @@
-# Docker Sandboxes and Docker Agent 101
+Docker Sandboxes en `sbx` v0.47.0 y Docker Agent en `docker-agent` v1.149.0, desde el primer sandbox hasta un agente que sirves y compartes. La edición web está en [aiengineeringfromscratch.com/manual-docker-sandboxes-101.html](https://aiengineeringfromscratch.com/manual-docker-sandboxes-101.html), y cada release del curso adjunta el PDF como `aiefs-manual-docker-sandboxes-101.pdf`.
 
-Docker Sandboxes at `sbx` v0.47.0 and Docker Agent at `docker-agent` v1.149.0, from the first sandbox to an agent that you serve and share. The web edition is at [aiengineeringfromscratch.com/manual-docker-sandboxes-101.html](https://aiengineeringfromscratch.com/manual-docker-sandboxes-101.html), and each release of the course attaches the PDF as `aiefs-manual-docker-sandboxes-101.pdf`.
+## Qué contiene
 
-## What is in it
+- 33 secciones en 7 partes, y luego ocho secciones de referencia. Las partes 1 a 4 cubren ambos productos en una página, el sandbox y su daemon, las capas de aislamiento, y los kits con archivos de entorno. Las partes 5 a 7 cubren el archivo de agente y su ejecución, el agente servido y compartido, y la operación.
+- 34 figuras y una lámina de portada, dibujadas con el kit de figuras a partir de los archivos de captura. Se animan en la web y muestran el cuadro final en impresión.
+- Un kit de captura en `capture/`, en Python solo con la biblioteca estándar. Ejecuta los binarios reales `sbx`, `docker-agent` y `docker` y escribe lo que imprimen en `capture/out/`.
+- 111 listados. 94 provienen de `capture/out/`, 11 de `capture/fixtures/`, uno de `capture/run.py` y cinco de las fuentes incluidas.
+- Un registro de 122 conflictos entre el texto de ayuda, la documentación, los repositorios, las notas de release, las publicaciones de blog, las charlas y los hilos de la comunidad. Cada conflicto tiene la resolución que imprime el manual. El registro también enumera 30 consejos obsoletos, y la sección de migración imprime cada uno con su forma actual.
+- Un libro mayor de 22 afirmaciones de páginas de Docker y de la comunidad, cada una con un veredicto y el archivo de captura que la respalda.
+- 21 comportamientos que mostró la ejecución grabada y que la documentación no mencionaba, enumerados en `capture/README.md`.
 
-- 33 sections in 7 parts, then eight reference sections. Parts 1 to 4 cover both products on one page, the sandbox and its daemon, the isolation layers, and kits with environment files. Parts 5 to 7 cover the agent file and its run, the served and shared agent, and operation.
-- 34 figures and a cover plate, drawn with the figure kit from the capture files. They animate on the web and show the final frame in print.
-- A capture kit in `capture/`, in Python with the standard library only. It runs the real `sbx`, `docker-agent`, and `docker` binaries and writes what they print to `capture/out/`.
-- 111 listings. 94 come from `capture/out/`, 11 from `capture/fixtures/`, one from `capture/run.py`, and five from the vendored sources.
-- A register of 122 conflicts between the help text, the docs, the repositories, the release notes, the blog posts, the talks, and community threads. Each conflict has the ruling that the manual prints. The register also lists 30 pieces of stale advice, and the migration section prints each one with its current form.
-- A ledger of 22 claims from Docker pages and the community, each with a verdict and the capture file behind it.
-- 21 behaviors that the recorded run showed and the docs did not say, listed in `capture/README.md`.
+## Archivos
 
-## Files
-
-| Path | Holds |
+| Ruta | Contiene |
 |---|---|
-| `manual.json` | the manifest: the pin, the parts, the palette, the sources |
-| `front.md`, `sections/` | the text, one file per section |
-| `figures/src/` | the figure sources, built to `figures/*.svg` |
-| `capture/` | the kit, its fixtures and model cassettes, and its recorded output in `capture/out/` |
-| `research/sources/` | the vendored help text, agent file schema, kit spec, docs pages, and release notes, with their licenses |
-| `research/*.md` | the plan, the capture plan, and the conflicts register that the sections cite |
+| `manual.json` | el manifiesto: el pin, las partes, la paleta, las fuentes |
+| `front.md`, `sections/` | el texto, un archivo por sección |
+| `figures/src/` | las fuentes de las figuras, convertidas en `figures/*.svg` |
+| `capture/` | el kit, sus fixtures, sus casetes de modelo y su salida grabada en `capture/out/` |
+| `research/sources/` | el texto de ayuda, el esquema de archivo de agente, la especificación de kit, las páginas de documentación y las notas de release incluidas, con sus licencias |
+| `research/*.md` | el plan, el plan de captura y el registro de conflictos que citan las secciones |
 
-## The recording host
+## La máquina de grabación
 
-The kit was recorded on one Mac with macOS 26.2 on Apple silicon, with these versions:
+El kit se grabó en una Mac con macOS 26.2 sobre Apple silicon, con estas versiones:
 
-| Item | Version |
+| Elemento | Versión |
 |---|---|
-| `sbx` | v0.47.0, revision `0411f50e`, from the Homebrew cask |
-| `docker-agent` | v1.149.0, from Homebrew, tag commit `bf4169c` |
-| Docker Desktop | 4.94.0, with Engine 29.8.2, buildx v0.37.2, and Compose v5.5.1 |
-| Docker Model Runner | `docker model` v1.2.6 on TCP port 12434, with the model `ai/qwen3:4b` |
-| sandbox template | `docker/sandbox-templates:shell-docker`, Ubuntu 26.04.1 |
+| `sbx` | v0.47.0, revisión `0411f50e`, del cask de Homebrew |
+| `docker-agent` | v1.149.0, de Homebrew, commit del tag `bf4169c` |
+| Docker Desktop | 4.94.0, con Engine 29.8.2, buildx v0.37.2 y Compose v5.5.1 |
+| Docker Model Runner | `docker model` v1.2.6 en el puerto TCP 12434, con el modelo `ai/qwen3:4b` |
+| plantilla de sandbox | `docker/sandbox-templates:shell-docker`, Ubuntu 26.04.1 |
 | Python | 3.14 |
 
-The documented default model, `ai/qwen3:latest`, failed twice to pull on that Mac with a digest mismatch. Every agent file therefore names `ai/qwen3:4b`. The kit uses no hosted provider and no API key.
+El modelo por defecto documentado, `ai/qwen3:latest`, falló dos veces al descargarse en esa Mac con una discrepancia de digest. Por eso cada archivo de agente nombra `ai/qwen3:4b`. El kit no usa ningún proveedor alojado ni ninguna clave de API.
 
-## The capture tiers
+## Los niveles de captura
 
-`sbx` starts real microVMs from images on Docker Hub, and the agent runs need a model. Thus the kit cannot run offline in CI. It records three tiers:
+`sbx` inicia microVM reales a partir de imágenes en Docker Hub, y las ejecuciones de agente necesitan un modelo. Por eso el kit no puede correr sin conexión en CI. Graba tres niveles:
 
-| Tier | What it needs | What it records |
+| Nivel | Qué necesita | Qué graba |
 |---|---|---|
-| A | `sbx`, `docker-agent`, and the `docker` client, with no daemon, network, model, or key | versions, root help, `docker-agent doctor`, `toolsets`, `models list`, a dry run, and the legacy Desktop commands (files 00, 01, 16, 29) |
-| B | `sbx` signed in, the sandboxd daemon, image pulls from Docker Hub, and HTTPS to `example.com` and `mcp.deepwiki.com` | the sandbox lifecycle, ports, `cp`, templates, `--clone`, policy, secrets, MCP, kits, `env plan`, and skills (files 02 to 15) |
-| M | Docker Desktop 4.94.0 with Docker Model Runner on TCP port 12434 and `ai/qwen3:4b` pulled, plus containers, Compose, buildx, and a local registry | agent runs, teams, permissions, sessions, eval, five servers, `share`, Model Runner, Compose, `run --sandbox`, and the v3 kit build (files 17 to 28, 98) |
+| A | `sbx`, `docker-agent` y el cliente `docker`, sin daemon, red, modelo ni clave | versiones, ayuda raíz, `docker-agent doctor`, `toolsets`, `models list`, una ejecución en seco y los comandos heredados de Desktop (archivos 00, 01, 16, 29) |
+| B | `sbx` con sesión iniciada, el daemon sandboxd, descargas de imágenes de Docker Hub y HTTPS a `example.com` y `mcp.deepwiki.com` | el ciclo de vida del sandbox, puertos, `cp`, plantillas, `--clone`, política, secretos, MCP, kits, `env plan` y habilidades (archivos 02 a 15) |
+| M | Docker Desktop 4.94.0 con Docker Model Runner en el puerto TCP 12434 y `ai/qwen3:4b` descargado, más contenedores, Compose, buildx y un registro local | ejecuciones de agente, equipos, permisos, sesiones, eval, cinco servidores, `share`, Model Runner, Compose, `run --sandbox` y la compilación del kit v3 (archivos 17 a 28, 98) |
 
-Tier C needs Cloud Sandboxes, a GitHub token, or a change to `~/.ssh/config`. The kit does not record it, and the sections that need it cite the docs.
+El nivel C necesita Cloud Sandboxes, un token de GitHub o un cambio en `~/.ssh/config`. El kit no lo graba, y las secciones que lo necesitan citan la documentación.
 
-Most runs of tier M replay a recorded cassette from `capture/cassettes/` with `--fake`. The eval, three of the servers, one run with an explicit `base_url`, and `run --sandbox` call the model live with `temperature: 0`.
+La mayoría de las ejecuciones del nivel M reproducen un casete grabado de `capture/cassettes/` con `--fake`. El eval, tres de los servidores, una ejecución con `base_url` explícita y `run --sandbox` llaman al modelo en vivo con `temperature: 0`.
 
-## Run the kit
+## Ejecutar el kit
 
 ```bash
 cd manuals/docker-sandboxes-101
 python3 capture/run.py --check
 ```
 
-The check captures again into a temporary directory. Then it compares each file with `capture/out/` after it masks the values that change on every run. If `sbx`, `docker-agent`, or `docker` is not installed, the check prints `skipped` with the reason and exits 0. If Docker Model Runner or `ai/qwen3:4b` is absent, the check runs tiers A and B and prints `tier m skipped`.
+La comprobación captura de nuevo en un directorio temporal. Luego compara cada archivo con `capture/out/` después de enmascarar los valores que cambian en cada ejecución. Si `sbx`, `docker-agent` o `docker` no están instalados, la comprobación imprime `skipped` con el motivo y sale con 0. Si falta Docker Model Runner o `ai/qwen3:4b`, la comprobación ejecuta los niveles A y B e imprime `tier m skipped`.
 
-Run `python3 capture/run.py` to record the files again. Before a full run, sign in with `sbx login`, start Docker Desktop, and pull the model with `docker model pull ai/qwen3:4b`. The kit never signs in and never pulls the model. A full run of the three tiers takes about 17 minutes on an M-series laptop when the images are present.
+Ejecuta `python3 capture/run.py` para grabar los archivos de nuevo. Antes de una ejecución completa, inicia sesión con `sbx login`, arranca Docker Desktop y descarga el modelo con `docker model pull ai/qwen3:4b`. El kit nunca inicia sesión ni descarga el modelo. Una ejecución completa de los tres niveles tarda unos 17 minutos en una laptop de la serie M cuando las imágenes ya están presentes.
 
-The kit removes the sandboxes, templates, containers, and secrets that it creates. The global network policy and the pulled images stay. `capture/README.md` lists the prerequisites, the ports, the masks, and each fixture.
+El kit elimina los sandboxes, plantillas, contenedores y secretos que crea. La política de red global y las imágenes descargadas permanecen. `capture/README.md` enumera los requisitos previos, los puertos, las máscaras y cada fixture.
 
-## Build and check
+## Compilar y comprobar
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 node manuals/_shared/figkit.js build manuals/docker-sandboxes-101
@@ -75,4 +73,4 @@ node site/build-manuals.js
 node scripts/audit_manuals.js --manual docker-sandboxes-101
 ```
 
-On a host with the binaries, the audit runs the full capture check, which needs the sign-in and the model. Set `AIEFS_CAPTURE_SKIP=1` to skip that check. The audit must report `TOTAL 0`. See [manuals/AUTHORING.md](../AUTHORING.md) for the contract.
+En un host con los binarios, la auditoría ejecuta la comprobación completa de captura, que necesita la sesión iniciada y el modelo. Define `AIEFS_CAPTURE_SKIP=1` para omitir esa comprobación. La auditoría debe informar `TOTAL 0`. Consulta [manuals/AUTHORING.md](../AUTHORING.md) para el contrato.

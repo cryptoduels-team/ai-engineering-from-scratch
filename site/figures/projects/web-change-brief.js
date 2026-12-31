@@ -2,11 +2,11 @@
   "use strict";
   const steps = [
     {
-      label: "Snapshot",
-      detail: "Retain the declared source and extraction policy.",
+      label: "Instantánea",
+      detail: "Conserva la fuente declarada y la política de extracción.",
     },
-    { label: "Compute", detail: "Apply bounded, inspectable transformations." },
-    { label: "Report", detail: "Preserve exact change evidence." },
+    { label: "Calcular", detail: "Aplica transformaciones acotadas e inspeccionables." },
+    { label: "Reporte", detail: "Preserva evidencia exacta del cambio." },
   ];
   const blocks = (s) =>
     s
@@ -28,27 +28,27 @@
         x,
         String(l),
         String(r),
-        r > l ? "added " + (r - l) : l > r ? "removed " + (l - r) : "unchanged",
+        r > l ? "añadidos " + (r - l) : l > r ? "eliminados " + (l - r) : "sin cambio",
       ]);
     }
     return { rows, common };
   };
   window.AIFSProjectFigures.register("pj-web-change-brief-1", {
-    title: "Filter readable blocks explicitly",
+    title: "Filtra bloques legibles explícitamente",
     steps,
     caption:
-      "Use | between already extracted blocks. This lab shows phrase filtering after HTML scanning.",
+      "Usa | entre bloques ya extraídos. Este laboratorio muestra filtrado de frases tras el escaneo HTML.",
     lab: {
       controls: [
         {
           key: "text",
-          label: "Extracted blocks separated by |",
+          label: "Bloques extraídos separados por |",
           type: "text",
           value: "Community workshop | Updated today 15:00 | Bring a mug",
         },
         {
           key: "ignore",
-          label: "Ignore phrase",
+          label: "Frase a ignorar",
           type: "text",
           value: "updated today",
         },
@@ -60,32 +60,32 @@
           (x) => !phrase || !x.toLowerCase().includes(phrase),
         );
         return {
-          summary: `Keep ${kept.length} of ${input.length} readable blocks.`,
+          summary: `Conserva ${kept.length} de ${input.length} bloques legibles.`,
           metrics: [
-            { label: "Removed blocks", value: input.length - kept.length },
+            { label: "Bloques eliminados", value: input.length - kept.length },
           ],
-          rows: input.map((x) => [x, kept.includes(x) ? "kept" : "filtered"]),
-          columns: ["Block", "Decision"],
+          rows: input.map((x) => [x, kept.includes(x) ? "conservado" : "filtrado"]),
+          columns: ["Bloque", "Decisión"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-web-change-brief-2", {
-    title: "Count text occurrences, not just membership",
+    title: "Cuenta ocurrencias de texto, no solo pertenencia",
     steps,
     caption:
-      "Use | between blocks. Reordering does not count as a text change, but duplicate counts do.",
+      "Usa | entre bloques. Reordenar no cuenta como cambio de texto, pero sí cuentan los conteos duplicados.",
     lab: {
       controls: [
         {
           key: "before",
-          label: "Before blocks",
+          label: "Bloques antes",
           type: "text",
           value: "A | A | B",
         },
         {
           key: "after",
-          label: "After blocks",
+          label: "Bloques después",
           type: "text",
           value: "A | B | C",
         },
@@ -95,38 +95,38 @@
           b = blocks(v.after),
           r = diff(a, b);
         return {
-          summary: `${r.common} unchanged block occurrences.`,
+          summary: `${r.common} ocurrencias de bloque sin cambio.`,
           metrics: [
-            { label: "Before blocks", value: a.length },
-            { label: "After blocks", value: b.length },
+            { label: "Bloques antes", value: a.length },
+            { label: "Bloques después", value: b.length },
           ],
           rows: r.rows,
-          columns: ["Exact text", "Before count", "After count", "Change"],
+          columns: ["Texto exacto", "Conteo antes", "Conteo después", "Cambio"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-web-change-brief-3", {
-    title: "Do not accept a failed fetch as a baseline",
+    title: "No aceptes un fetch fallido como línea base",
     steps,
     caption:
-      "HTTP success, supported media, size and cancellation are independent gates.",
+      "Éxito HTTP, media soportada, tamaño y cancelación son puertas independientes.",
     lab: {
       controls: [
         {
           key: "status",
-          label: "HTTP status",
+          label: "Estado HTTP",
           type: "select",
           value: "200",
           options: [
             { value: "200", label: "200 OK" },
-            { value: "503", label: "503 Unavailable" },
-            { value: "404", label: "404 Not found" },
+            { value: "503", label: "503 No disponible" },
+            { value: "404", label: "404 No encontrado" },
           ],
         },
         {
           key: "bytes",
-          label: "Response bytes",
+          label: "Bytes de la respuesta",
           type: "number",
           value: 125000,
           min: 0,
@@ -135,57 +135,57 @@
         },
         {
           key: "html",
-          label: "HTML Content-Type",
+          label: "Content-Type HTML",
           type: "checkbox",
           value: true,
         },
         {
           key: "cancelled",
-          label: "Request cancelled",
+          label: "Petición cancelada",
           type: "checkbox",
           value: false,
         },
       ],
       calculate(v) {
         const checks = [
-          ["Status 200", v.status === "200"],
-          ["HTML type", v.html],
-          ["At most 2 MB", v.bytes <= 2000000],
-          ["Not cancelled", !v.cancelled],
+          ["Estado 200", v.status === "200"],
+          ["Tipo HTML", v.html],
+          ["A lo más 2 MB", v.bytes <= 2000000],
+          ["Sin cancelar", !v.cancelled],
         ];
         const accepted = checks.every((x) => x[1]);
         return {
           summary: accepted
-            ? "Fetch is eligible for extraction. Baseline replacement remains explicit."
-            : "Keep the prior baseline and report the fetch failure.",
+            ? "El fetch es elegible para extracción. El reemplazo de la línea base sigue siendo explícito."
+            : "Conserva la línea base anterior y reporta el fallo del fetch.",
           metrics: [
-            { label: "Passed gates", value: checks.filter((x) => x[1]).length },
-            { label: "Baseline replacements", value: 0 },
+            { label: "Puertas superadas", value: checks.filter((x) => x[1]).length },
+            { label: "Reemplazos de línea base", value: 0 },
           ],
-          rows: checks.map(([k, ok]) => [k, ok ? "pass" : "fail"]),
-          columns: ["Gate", "Result"],
+          rows: checks.map(([k, ok]) => [k, ok ? "pasa" : "falla"]),
+          columns: ["Puerta", "Resultado"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-web-change-brief-4", {
-    title: "Show the changed statement itself",
+    title: "Muestra el enunciado cambiado en sí",
     steps,
     caption:
-      "The report carries exact text and counts. It does not infer the publisher’s intent.",
+      "El reporte lleva texto exacto y conteos. No infiere la intención del publicador.",
     lab: {
       controls: [
         {
           key: "before",
-          label: "Prior statement",
+          label: "Enunciado anterior",
           type: "text",
-          value: "The workshop starts at 14:00.",
+          value: "El taller comienza a las 14:00.",
         },
         {
           key: "after",
-          label: "Current statement",
+          label: "Enunciado actual",
           type: "text",
-          value: "The workshop starts at 15:00.",
+          value: "El taller comienza a las 15:00.",
         },
       ],
       calculate(v) {
@@ -193,11 +193,11 @@
         return {
           summary:
             v.before.trim() === v.after.trim()
-              ? "No text change."
-              : "Review the removed and added statements side by side.",
-          metrics: [{ label: "Unchanged occurrences", value: r.common }],
+              ? "Sin cambio de texto."
+              : "Revisa lado a lado los enunciados eliminados y añadidos.",
+          metrics: [{ label: "Ocurrencias sin cambio", value: r.common }],
           rows: r.rows,
-          columns: ["Exact evidence", "Before", "After", "Report action"],
+          columns: ["Evidencia exacta", "Antes", "Después", "Acción del reporte"],
         };
       },
     },

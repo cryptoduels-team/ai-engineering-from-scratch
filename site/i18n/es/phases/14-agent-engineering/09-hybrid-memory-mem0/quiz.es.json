@@ -1,6 +1,6 @@
 {
   "lesson": "09-hybrid-memory-mem0",
-  "title": "Hybrid Memory: Vector + Graph + KV",
+  "title": "Memoria híbrida: vector + grafo + KV",
   "questions": [
     {
       "stage": "pre",
@@ -33,7 +33,7 @@
         "Confianza, perplejidad, BLEU",
         "Precisión, exhaustividad, F1",
         "Relevancia, importancia, recencia",
-        "Latencia, throughput, costo"
+        "Latencia, rendimiento, costo"
       ],
       "correct": 2,
       "explanation": "La puntuación es una suma ponderada de relevancia, importancia y recencia; los pesos se ajustan según el producto."

@@ -4,10 +4,10 @@
 
 > La caché opera en dos capas. El prompt/prefix caching L2 (a nivel del proveedor) reutiliza la KV de atención para prefijos repetidos — la documentación de prompt caching de Anthropic anuncia hasta un 90% de reducción de coste y un 85% de reducción de latencia en prompts largos; para Claude 3.5 Sonnet, las lecturas de caché son $0.30/M vs $3.00/M en fresco, con un TTL de 5 minutos y un recargo de escritura de 2x para la opción de TTL de 1 hora (docs.anthropic.com, 2026-04). El prompt caching de OpenAI se aplica automáticamente a prompts de ≥1024 tokens y cobra la entrada cacheada con aproximadamente un 90% de descuento frente a la fresca (platform.openai.com, 2026-04); la tarifa cacheada exacta por modelo depende de la hoja de tarifas vigente. El semantic caching L1 (a nivel de aplicación) omite por completo el LLM cuando hay aciertos por similitud de embeddings. El «95% de exactitud» que citan los proveedores se refiere a la corrección de la coincidencia, no a la tasa de aciertos — las tasas de aciertos en producción reportadas van del 10% (chat abierto) hasta el 70% (FAQ estructurado), con agentes de voz sobre un conjunto fijo de prompts reportados entre 50-80%; ninguno de los proveedores publica una línea base oficial, así que trata estos datos como telemetría de la comunidad y no como garantías. Los peligros en producción: la paralelización mata la caché (N peticiones en paralelo emitidas antes de la primera escritura en caché pueden multiplicar el gasto varias veces) y el contenido dinámico dentro del prefijo impide por completo los aciertos de caché. ProjectDiscovery reportó pasar de un 7% a un 74% de tasa de aciertos (2025-11) al mover el texto dinámico fuera del prefijo cacheable.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de juguete de caché de dos capas)
-**Prerequisites:** Fase 17 · 04 (Serving Engine Internals), Fase 17 · 06 (SGLang RadixAttention)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de juguete de caché de dos capas)
+**Prerrequisitos:** Fase 17 · 04 (Serving Engine Internals), Fase 17 · 06 (SGLang RadixAttention)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -123,7 +123,7 @@ Esta lección produce `outputs/skill-cache-auditor.md`. Dada una plantilla de pr
 | `cache_control` | "Anthropic cache marker" | Atributo explícito que marca los bloques cacheables |
 | Recargo de escritura de caché | "write tax" | Coste extra de la primera escritura en caché tras un fallo (1.25x o 2x) |
 | Caché semántica L1 | "embedding cache" | Hash y embedding a nivel de aplicación antes de llamar al LLM |
-| GPTCache | "LLM caching lib" | Librería OSS popular de caché L1 |
+| GPTCache | "LLM caching lib" | Biblioteca OSS popular de caché L1 |
 | Tasa de aciertos de caché | "hits / total" | Fracción de peticiones servidas desde la caché |
 | Antipatrón de paralelización | "the N-write trap" | N peticiones en paralelo provocan N fallos de caché |
 | Trampa del contenido dinámico | "the time-in-prompt trap" | Los bytes dinámicos en el prefijo matan la tasa de aciertos |

@@ -18,5 +18,5 @@ module.exports = figure('fig-1-3b', {
   const right = chart(f, { x: 384, y: 60, w: 228, h: 196, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 300], xTicks: ticks, yTicks: [0, 100, 200, 300], xLabel: 'usuarios al mismo tiempo', yLabel: 'ms medianos por token' });
   right.band(pts.map(p => [p.x, p.median_tpot_ms.min]), pts.map(p => [p.x, p.median_tpot_ms.max]), { hue: 'amber' });
   right.series(pts.map(p => [p.x, p.median_tpot_ms.median]), { hue: 'amber' });
-  legend(f, [{ name: 'mediana de tres runs, banda del más bajo al más alto', hue: 'ink-soft' }], 56, 22);
+  legend(f, [{ name: 'mediana de tres ejecuciones, banda del más bajo al más alto', hue: 'ink-soft' }], 56, 22);
 });

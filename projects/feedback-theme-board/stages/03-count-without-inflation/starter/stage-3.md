@@ -1,3 +1,3 @@
-# Stage 3
+# Etapa 3
 
-Implement `buildBoard(rows, themes)` in the workspace main module.
+Implementa `buildBoard(rows, themes)` en el módulo principal del espacio de trabajo.

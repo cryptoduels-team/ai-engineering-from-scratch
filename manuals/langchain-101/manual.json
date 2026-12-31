@@ -1,9 +1,9 @@
 {
   "id": "langchain-101",
   "title": "LangChain 101",
-  "subtitle": "Construye, ejecuta, persiste y depura agentes con LangChain 1.5, LangGraph 1.2 y Deep Agents 0.7, con una respuesta registrada para cada decisiones",
-  "summary": "Cómo el stack de Python de LangChain convierte un modelo, herramientas y un prompt en un agente, y cuándo lo necesitas en absoluto. Una suite de tareas con state checkers pone en paralelo el loop plano, create_agent, LangGraph y Deep Agents sobre modelos locales y de Claude. Los traces de ejecuciones reales muestran el runtime por dentro, y un servicio FastAPI con Postgres y aprobaciones lo ejecuta en producción. Cada listado proviene de una captura de una ejecución real con langchain 1.5.0, langchain-core 1.8.0, langgraph 1.2.22 y deepagents 0.7.38. Cada número medido proviene de una ejecución registrada sobre un modelo real.",
-  "audience": "Escribes Python y has llamado a una API de modelo de chat. Has leído suficiente para saber que un agente es un modelo con un bucle y herramientas, y quieres saber cuándo una librería lo hace mejor que tu propio bucle, y cuándo no.",
+  "subtitle": "Construye, ejecuta y depura agentes con LangChain 1.5, LangGraph 1.2 y Deep Agents 0.7. Aprende a guardar su estado y a tomar decisiones a partir de resultados registrados.",
+  "summary": "Cómo el stack de Python de LangChain convierte un modelo, herramientas y un prompt en un agente, y cuándo lo necesitas en absoluto. Una suite de tareas con verificadores de estado pone en paralelo el bucle plano, create_agent, LangGraph y Deep Agents sobre modelos locales y de Claude. Las trazas de ejecuciones reales muestran el runtime por dentro, y un servicio FastAPI con Postgres y aprobaciones lo ejecuta en producción. Cada listado proviene de una captura de una ejecución real con langchain 1.5.0, langchain-core 1.8.0, langgraph 1.2.22 y deepagents 0.7.38. Cada número medido proviene de una ejecución registrada sobre un modelo real.",
+  "audience": "Escribes Python y has llamado a una API de modelo de chat. Ya sabes que un agente es un modelo con un bucle y herramientas. Buscas saber cuándo una librería lo hace mejor que tu propio bucle, y cuándo no.",
   "edition": "2026.11",
   "status": "ready",
   "pin": {
@@ -15,11 +15,11 @@
     "verified": "2026-11-14"
   },
   "outcomes": [
-    "Decide si necesitas LangChain, LangGraph o Deep Agents para un agente, y ejecuta el mismo bucle plano a mano para ver qué te compra cada librería",
+    "Decide si necesitas LangChain, LangGraph o Deep Agents para tu agente. Ejecuta el mismo bucle plano a mano para ver qué te compra cada librería",
     "Traza un modelo, un mensaje y una llamada a herramientas por el runtime, y lee la traza cuando algo se equivoca",
-    "Construye un agente con streaming, salida estructurada y middleware, y devuelva un contrato tipado a tu aplicación",
-    "Persiste el estado de un agente con una checkpoint, retómalo tras un cierre y limítalo en el tiempo con un TTL",
-    "Elige entre los patrones de memoria del runtime basándote en tu patrón de tráfico, y depura un agente atascado con su mapa de estado"
+    "Construye un agente con streaming, salida estructurada y middleware, y devuelve un contrato tipado a tu aplicación",
+    "Persiste el estado de un agente con un checkpoint, retómalo tras un cierre y limítalo en el tiempo con un TTL",
+    "Elige entre los patrones de memoria del runtime según tu tráfico. Depura un agente atascado con su mapa de estado"
   ],
   "palette": [
     {
@@ -36,7 +36,7 @@
     },
     {
       "hue": "plum",
-      "meaning": "el modelo de chat y cada model call"
+      "meaning": "el modelo de chat y cada llamada al modelo"
     },
     {
       "hue": "green",
@@ -44,7 +44,7 @@
     },
     {
       "hue": "olive",
-      "meaning": "servicios fuera del proceso: providers, LangSmith, Ollama"
+      "meaning": "servicios fuera del proceso: proveedores, LangSmith, Ollama"
     },
     {
       "hue": "amber",
@@ -52,11 +52,11 @@
     },
     {
       "hue": "teal",
-      "meaning": "state durable: checkpoints, stores y sus filas"
+      "meaning": "estado durable: checkpoints, stores y sus filas"
     },
     {
       "hue": "rose",
-      "meaning": "fallos: excepciones, mensajes de error y side effects repetidos"
+      "meaning": "fallos: excepciones, mensajes de error y efectos secundarios repetidos"
     },
     {
       "hue": "grey",
@@ -65,39 +65,39 @@
   ],
   "sources": [
     {
-      "name": "Código fuente en los release tags",
-      "path": "langchain-ai/langchain at langchain==1.5.0 (c2f4036e), which also holds langchain-core 1.8.0; langchain-ai/langgraph at 1.2.22 (08a20169), with langgraph-checkpoint 4.3.2 and langgraph-prebuilt 1.1.2; langgraph-checkpoint-sqlite 3.1.3 (5bd231cb); langchain-ai/deepagents at deepagents==0.7.38 (c858b364); langchain-ai/langsmith-python at v0.14.17 (15dd2a78); langchain-openai 1.8.0, langchain-anthropic 1.7.10, and langchain-ollama 1.1.0 at their own tags",
-      "usedFor": "cada clase, función, parámetro, default y texto de error; citado como código, nunca entrecomillado"
+      "name": "Código fuente en los tags de release",
+      "path": "langchain-ai/langchain en langchain==1.5.0 (c2f4036e), que también incluye langchain-core 1.8.0; langchain-ai/langgraph en 1.2.22 (08a20169), con langgraph-checkpoint 4.3.2 y langgraph-prebuilt 1.1.2; langgraph-checkpoint-sqlite 3.1.3 (5bd231cb); langchain-ai/deepagents en deepagents==0.7.38 (c858b364); langchain-ai/langsmith-python en v0.14.17 (15dd2a78); langchain-openai 1.8.0, langchain-anthropic 1.7.10 y langchain-ollama 1.1.0 en sus respectivas etiquetas",
+      "usedFor": "cada clase, función, parámetro, default y texto de error, citados como código y nunca entrecomillados"
     },
     {
       "name": "La documentación de LangChain",
-      "path": "docs.langchain.com, each page at https://docs.langchain.com/<path> as cited, built from langchain-ai/docs at commit 04d4d4a (2026-11-13), read 2026-11-14",
-      "usedFor": "el comportamiento documentado y el encuadre del propio proyecto, en nuestras palabras y contrastado contra el código y nuestras runs; citado como docs con la ruta de la página"
+      "path": "docs.langchain.com, cada página en https://docs.langchain.com/<path> según la cita, generada a partir de langchain-ai/docs en el commit 04d4d4a (2026-11-13), consulta del 2026-11-14",
+      "usedFor": "el comportamiento documentado y el encuadre del propio proyecto, en nuestras palabras y contrastado contra el código y nuestras ejecuciones; se cita como docs con la ruta de la página"
     },
     {
-      "name": "El changelog y las release notes",
-      "path": "the Python changelog page of the docs at 04d4d4a, and the GitHub releases of each package at its tag",
-      "usedFor": "cuándo llegó cada cambio y qué versión del paquete lo contiene; citado como docs de la página del changelog y como código de un release"
+      "name": "El changelog y las notas de release",
+      "path": "el historial de cambios de Python en la documentación de la revisión 04d4d4a y las versiones de cada paquete publicadas en GitHub con su etiqueta",
+      "usedFor": "cuándo llegó cada cambio y qué versión del paquete lo contiene; se citan como docs, con la página del changelog, y como código, con el release"
     },
     {
-      "name": "El capture kit",
-      "path": "capture/run.py and capture/out/, with Qwen3 4B on Ollama where a scenario needs a model, no keys",
-      "usedFor": "cada listado del manual; citado por archivo"
+      "name": "El kit de captura",
+      "path": "capture/run.py y capture/out/, con Qwen3 4B en Ollama cuando el escenario requiere un modelo, sin claves",
+      "usedFor": "cada listado del manual, citado por archivo"
     },
     {
-      "name": "Las grabaciones del lab",
-      "path": "capture/lab/, recorded on the Mac (Apple M1 Max, 10 cores, 64 GiB) and on an x86 server guest (32 vCPU, 48 GiB), with Qwen3 0.6B to 30B-A3B and gpt-oss 20B on Ollama, and Claude Haiku 5.5 and Claude Sonnet 5.5 through the Anthropic API in the bench, with Claude Haiku 5.5 also in the production service of Part 9, with the summaries in capture/lab/summary/, capture/lab/bench/summary-mac.json, and capture/lab/prodapp-mac/summary/",
-      "usedFor": "cada número marcado como medido; citado por archivo"
+      "name": "Las grabaciones del laboratorio",
+      "path": "capture/lab/, mediciones en el Mac (Apple M1 Max, 10 núcleos, 64 GiB) y en un servidor virtual x86 (32 vCPU, 48 GiB), con Qwen3 de 0.6B a 30B-A3B y gpt-oss 20B en Ollama y Claude Haiku 5.5 y Claude Sonnet 5.5 mediante la API de Anthropic en la evaluación, con Claude Haiku 5.5 también en el servicio de producción de la parte 9, con los resúmenes en capture/lab/summary/, capture/lab/bench/summary-mac.json y capture/lab/prodapp-mac/summary/",
+      "usedFor": "cada número marcado como medido, citado por archivo"
     },
     {
-      "name": "GitHub issues, pull requests y advisories",
-      "path": "langchain-ai/langchain, langchain-ai/langgraph, and langchain-ai/deepagents, read 2026-11-14",
-      "usedFor": "defectos conocidos en el pin y la historia de un comportamiento; citado como issue con su número"
+      "name": "Issues, pull requests y avisos de GitHub",
+      "path": "langchain-ai/langchain, langchain-ai/langgraph y langchain-ai/deepagents, consulta del 2026-11-14",
+      "usedFor": "defectos conocidos en el pin y la historia de un comportamiento; se citan como issue con su número"
     },
     {
       "name": "Las páginas de producto de LangChain",
-      "path": "www.langchain.com, read 2026-11-14, not under an open license",
-      "usedFor": "los enunciados que la sección 1.1 pone junto a nuestros resultados; parafraseado y citado como sitio"
+      "path": "www.langchain.com, consulta del 2026-11-14, sin licencia abierta",
+      "usedFor": "las afirmaciones que la sección 1.1 pone junto a nuestros resultados, parafraseadas y citadas como sitio"
     }
   ],
   "quoteSources": {
@@ -122,14 +122,14 @@
   "plate": {
     "figure": "plate-langchain-run",
     "title": "Un invoke, dos model calls, una tool call",
-    "caption": "Un `invoke` del agent del kit responde `What is 2 + 3?` con dos model calls y una call de la tool `add`. `InMemorySaver` guarda cinco checkpoints, steps -1 a 3, y el último no tiene siguiente nodo. Con tracing activo, LangSmith recibe siete runs. En el Mac, con Qwen3 4B, `create_agent` gastó 37.6 ms por run fuera del modelo contra 25.1 ms de un loop `openai` plain. De capture/out/00-versions.txt, capture/out/05-agent-graph.txt, capture/out/06-agent-run.txt, capture/out/28-checkpoint-memory.txt, capture/out/30-state-history-forks.txt, capture/out/42-langsmith.txt y capture/lab/summary/overhead-mac-real.json."
+    "caption": "Un `invoke` del agente del kit responde `What is 2 + 3?` con dos llamadas al modelo y una llamada a la tool `add`. `InMemorySaver` guarda cinco checkpoints, steps -1 a 3, y el último no tiene siguiente nodo. Con tracing activo, LangSmith recibe siete runs. En el Mac, con Qwen3 4B, `create_agent` gastó 37.6 ms por ejecución fuera del modelo contra 25.1 ms de un bucle `openai` simple. De capture/out/00-versions.txt, capture/out/05-agent-graph.txt, capture/out/06-agent-run.txt, capture/out/28-checkpoint-memory.txt, capture/out/30-state-history-forks.txt, capture/out/42-langsmith.txt y capture/lab/summary/overhead-mac-real.json."
   },
   "parts": [
     {
       "number": 1,
       "title": "La decisión",
-      "thesis": "Tres harnesses dieron runs idénticas en 60 de 60 tasks locales y Claude pasó todas las tasks que corrió, así que elige un harness por persistencia, streaming y aprobaciones.",
-      "summary": "Lo que los cuatro proyectos reclaman, junto a nuestras runs. Luego un shootout de harnesses en una suite de tasks con cinco modelos locales y dos modelos de Claude. Luego una run de create_agent desde el invoke hasta el último checkpoint.",
+      "thesis": "Tres harnesses dieron runs idénticas en 60 de 60 tareas locales y Claude pasó todas las tareas que corrió, así que elige un harness por persistencia, streaming y aprobaciones.",
+      "summary": "Lo que los cuatro proyectos reclaman, junto a nuestras runs. Luego una comparación de harnesses en una suite de tareas con cinco modelos locales y dos modelos de Claude. Luego una run de create_agent desde el invoke hasta el último checkpoint.",
       "accent": "blue",
       "sections": [
         {
@@ -149,8 +149,8 @@
     {
       "number": 2,
       "title": "Dentro del runtime",
-      "thesis": "Cada run es un loop de supersteps, y sus traces muestran que una task que acababa de devolver corrió de nuevo tras un crash en 97 de 100 trials sync.",
-      "summary": "Supersteps y versiones de channel, writes que chocan, y el camino de write del checkpoint. Luego interrupt y resume en el código, de dónde viene cada stream mode, y el crecimiento del checkpoint, todo con trace en runs reales.",
+      "thesis": "Cada run es un bucle de supersteps, y sus trazas muestran que una tarea que acababa de devolver corrió de nuevo tras un crash en 97 de 100 intentos sincronizados.",
+      "summary": "Supersteps y versiones de channel, escrituras que chocan, y el camino de escritura del checkpoint. Luego interrupt y resume en el código, y de dónde viene cada stream mode. Al final, el crecimiento del checkpoint, todo con traza en runs reales.",
       "accent": "indigo",
       "sections": [
         {
@@ -182,8 +182,8 @@
     {
       "number": 3,
       "title": "Modelos, mensajes y herramientas",
-      "thesis": "El paquete del provider decide buena parte de lo que un agent puede hacer, y en nuestras runs ChatOllama descartó tool_choice, así que prueba cada paquete antes de confiar en un default.",
-      "summary": "El mapa de paquetes y la instalación, init_chat_model y los perfiles de modelo, messages y content blocks, tools con ToolRuntime y sus errores, y el system prompt.",
+      "thesis": "El paquete del proveedor decide buena parte de lo que un agente puede hacer, y ChatOllama descartó tool_choice en nuestras runs.",
+      "summary": "El mapa de paquetes y la instalación, init_chat_model y los perfiles de modelo, messages y content blocks. Luego tools con ToolRuntime y sus errores, y el system prompt.",
       "accent": "green",
       "sections": [
         {
@@ -211,8 +211,8 @@
     {
       "number": 4,
       "title": "El agente, salida estructurada y middleware",
-      "thesis": "create_agent compila un grafo cuya estrategia de structured output y su middleware dan forma a cada request, y en Qwen3 4B ToolStrategy no devolvió ningún objeto en 39 de 39 tasks.",
-      "summary": "El grafo que construye create_agent, y qué estrategia de structured output funciona en qué provider. Luego muchas tools y el selector de tools, hooks de middleware y su orden, las clases built-in, retries y guardrails. Al final, un agent SQL con writes aprobadas.",
+      "thesis": "create_agent compila un grafo cuya estrategia de structured output y su middleware dan forma a cada petición, y ToolStrategy no devolvió ningún objeto en 39 de 39 tareas.",
+      "summary": "El grafo que construye create_agent, y qué estrategia de structured output funciona en qué proveedor. Luego muchas tools y el selector de tools, hooks de middleware y su orden, las clases integradas, reintentos y barreras de seguridad. Al final, un agente SQL con escrituras aprobadas.",
       "accent": "blue",
       "sections": [
         {
@@ -256,8 +256,8 @@
     {
       "number": 5,
       "title": "Estado, memoria y durabilidad",
-      "thesis": "Un checkpointer guarda cada step, y una key sobre el side effect detuvo cobros dobles: 331 de 560 trials matados cobraron dos veces sin key, 0 de 140 con una.",
-      "summary": "Stream modes y stream_events v3, checkpointers y threads, durability modes y crashes, stores, summarization y threads largos, serialización, y un asistente que sobrevive a un restart.",
+      "thesis": "Un checkpointer guarda cada step, y una key sobre el efecto secundario detuvo cobros dobles: 331 de 560 intentos interrumpidos cobraron dos veces sin key, 0 de 140 con una.",
+      "summary": "Stream modes y stream_events v3, checkpointers y threads, modos de durability y crashes, y stores. Luego summarization y threads largos, serialización, y un asistente que sobrevive a un restart.",
       "accent": "teal",
       "sections": [
         {
@@ -294,7 +294,7 @@
       "number": 6,
       "title": "Flujo de control de LangGraph",
       "thesis": "Tú controlas una run de LangGraph por su state, sus reducers y sus steps, y una key que dos nodos escriben sin reducer rompe toda lectura posterior del thread.",
-      "summary": "StateGraph y reducers, Send y Command, y la API funcional. Luego interrupts, revisión humana, time travel, subgraphs, y los error handlers y límites de un nodo.",
+      "summary": "StateGraph y reducers, Send y Command, y la API funcional. Luego interrupts, revisión humana, time travel, subgraphs, y los manejadores de errores y límites de un nodo.",
       "accent": "indigo",
       "sections": [
         {
@@ -334,8 +334,8 @@
     {
       "number": 7,
       "title": "Ecosistema",
-      "thesis": "Cada integración tiene un costo que puedes medir, y un deep agent envió 3.6 a 4.3 veces los prompt tokens de un loop plain para las mismas tasks.",
-      "summary": "Retrievers y vector stores, un agent de retrieval, y tools MCP vía langchain.mcp. Luego Deep Agents 0.7 medido en la suite de tasks, un deep agent con un subagent, tracing de LangSmith y evaluación.",
+      "thesis": "Cada integración tiene un costo que puedes medir, y un deep agent envió 3.6 a 4.3 veces los prompt tokens de un bucle simple para las mismas tareas.",
+      "summary": "Retrievers y vector stores, un agente de recuperación, y tools MCP vía langchain.mcp. Luego Deep Agents 0.7 medido en la suite de tareas, un deep agent con un subagent, tracing de LangSmith y evaluación.",
       "accent": "olive",
       "sections": [
         {
@@ -371,8 +371,8 @@
     {
       "number": 8,
       "title": "Operar",
-      "thesis": "Correr un agent para otras personas agrega un server, una factura, atacantes, código viejo y fallos de madrugada, y cada uno tiene una respuesta registrada.",
-      "summary": "Agent Server bajo langgraph dev, up y deploy, Agent Chat UI delante, y el costo de cada capa. Luego seguridad, con las reglas de archivos de Deep Agents, migración desde 0.x, una tabla de síntomas, un failure drill y los límites de esta edición.",
+      "thesis": "Correr un agente para otras personas agrega un servidor, una factura, atacantes, código viejo y fallos de madrugada, y cada uno tiene una respuesta registrada.",
+      "summary": "Agent Server bajo langgraph dev, up y deploy, Agent Chat UI delante, y el costo de cada capa. Luego seguridad, con las reglas de archivos de Deep Agents, migración desde 0.x, y una tabla de síntomas. Al final, un failure drill y los límites de esta edición.",
       "accent": "grey",
       "sections": [
         {
@@ -412,8 +412,8 @@
     {
       "number": 9,
       "title": "Producción",
-      "thesis": "El techo medido fue el server del modelo, los modelos reales fallaron de formas que un modelo scriptado ocultaba, y solo una key en la tool detuvo un segundo refund tras un crash.",
-      "summary": "Un servicio FastAPI con create_agent, Postgres y aprobaciones, corrido en Qwen3 4B, Qwen3 14B y Claude Haiku 5.5. El endpoint de run y su stream, el check de owner, y aprobaciones con una key de idempotencia. Luego spans de OpenTelemetry con LangSmith apagado, fallas y shutdown, evals que checan state, y workers y costo.",
+      "thesis": "El techo medido fue el servidor del modelo, y solo una key en la tool detuvo un segundo refund tras un crash.",
+      "summary": "Un servicio FastAPI con create_agent, Postgres y aprobaciones, corrido en Qwen3 4B, Qwen3 14B y Claude Haiku 5.5. El endpoint de run y su stream, la comprobación de owner, y aprobaciones con una key de idempotencia. Luego spans de OpenTelemetry con LangSmith apagado, fallos y shutdown, evals que comprueban el estado, y workers y costo.",
       "accent": "violet",
       "sections": [
         {
@@ -448,9 +448,9 @@
     }
   ],
   "reference": {
-    "title": "Reference",
+    "title": "Referencia",
     "thesis": "Los parámetros, hooks, stream events, métodos de persistencia, variables, errores, términos, fuentes y figuras de este manual, en un solo lugar.",
-    "summary": "Tablas de consulta para create_agent, middleware, streams, persistencia, variables de entorno y errores. Luego un glosario, las fuentes y conflictos, el índice de figuras, cómo se hizo el manual y el método del bench de la suite de tasks.",
+    "summary": "Tablas de consulta para create_agent, middleware, streams, persistencia, variables de entorno y errores. Luego un glosario, las fuentes y conflictos, y el índice de figuras. Al final, cómo se hizo el manual y el método del bench de la suite de tareas.",
     "accent": "teal",
     "sections": [
       {

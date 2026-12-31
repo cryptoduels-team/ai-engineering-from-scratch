@@ -2,66 +2,66 @@
   "schemaVersion": 1,
   "kind": "career-route",
   "id": "forward-deployed-ai-engineer",
-  "title": "Customer AI Deployment",
-  "workFamily": "Customer AI Deployment",
-  "commonTitles": ["Forward-Deployed AI Engineer", "Field AI Engineer", "AI Solutions Engineer"],
-  "summary": "Discover a customer workflow, reduce its riskiest assumptions, and carry a useful AI system through measurement and rollout.",
-  "keywords": "forward deployed field engineering customer workflow discovery scoping prototype pilot production",
-  "decisionPrompt": "Do you want to discover a customer workflow, prove a narrow solution, and carry it into a measured rollout?",
-  "mission": "Build on shared foundations to turn an observed customer workflow into a scoped, evaluated, and operable AI deployment.",
+  "title": "Despliegue de IA en clientes",
+  "workFamily": "Despliegue de IA en clientes",
+  "commonTitles": ["Ingeniero de IA desplegado en cliente", "Ingeniero de IA de campo", "Ingeniero de soluciones de IA"],
+  "summary": "Descubre el flujo de trabajo de un cliente, reduce sus supuestos más arriesgados y lleva un sistema de IA útil mediante medición y despliegue por fases.",
+  "keywords": "ingeniero ia de campo cliente flujo de trabajo descubrimiento acotamiento prototipo piloto producción",
+  "decisionPrompt": "¿Quieres descubrir el flujo de trabajo de un cliente, demostrar una solución acotada y llevarla a un despliegue medido?",
+  "mission": "Sobre los fundamentos compartidos, convierte un flujo de trabajo de cliente observado en un despliegue de IA acotado, evaluado y operable.",
   "responsibilities": [
-    "Observe the real workflow and define the outcome with users.",
-    "Map assumptions, constraints, dependencies, and failure risks.",
-    "Build the smallest vertical slice that can test the core claim.",
-    "Define success metrics, rollout controls, and feedback loops."
+    "Observa el flujo de trabajo real y define el resultado con los usuarios.",
+    "Mapea supuestos, restricciones, dependencias y riesgos de fallo.",
+    "Construye la rebanada vertical más pequeña que pueda probar la afirmación central.",
+    "Define métricas de éxito, controles de despliegue y bucles de retroalimentación."
   ],
   "goodFitIf": [
-    "You want to work close to users and ambiguous operating environments.",
-    "You enjoy moving between discovery, implementation, evaluation, and rollout.",
-    "You can explain tradeoffs to both technical and operational stakeholders."
+    "Quieres trabajar cerca de los usuarios y de entornos operativos ambiguos.",
+    "Disfrutas moverte entre descubrimiento, implementación, evaluación y despliegue.",
+    "Puedes explicar compensaciones a partes interesadas técnicas y operativas."
   ],
   "baseline": [
-    "Complete the shared software engineering and AI foundations, or demonstrate equivalent working knowledge.",
-    "Be able to build and evaluate an API-backed AI application.",
-    "Be comfortable gathering workflow evidence before proposing a solution."
+    "Completa los fundamentos compartidos de ingeniería de software e IA, o demuestra conocimiento de trabajo equivalente.",
+    "Puedes construir y evaluar una aplicación de IA respaldada por API.",
+    "Te sientes cómodo reuniendo evidencia del flujo de trabajo antes de proponer una solución."
   ],
-  "boundary": "This is a specialist overlay after shared foundations, not customer support or generic consulting. It prepares you to demonstrate a deployment workflow, but it does not replace live customer or production experience.",
-  "timeNote": "The estimate covers lesson time only. Portfolio work and practice take additional time.",
+  "boundary": "Esta es una superposición especializada tras los fundamentos compartidos, no soporte al cliente ni consultoría genérica. Te prepara para demostrar un flujo de despliegue, pero no reemplaza la experiencia real con clientes ni en producción.",
+  "timeNote": "La estimación cubre solo el tiempo de lecciones. El trabajo del portafolio y la práctica requieren tiempo adicional.",
   "portfolioProof": {
-    "title": "Measured Customer Pilot",
-    "description": "Turn a documented workflow into a narrow pilot with explicit evidence, release controls, and a feedback plan.",
+    "title": "Piloto de cliente medido",
+    "description": "Convierte un flujo documentado en un piloto acotado con evidencia explícita, controles de lanzamiento y un plan de retroalimentación.",
     "evidence": [
-      "Workflow evidence and an assumption map",
-      "An executable specification for the smallest testable slice",
-      "A working vertical slice with evaluation results",
-      "Success metrics and a staged rollout plan",
-      "A feedback record that drives the next decision"
+      "Evidencia del flujo de trabajo y un mapa de supuestos",
+      "Una especificación ejecutable para la rebanada más pequeña comprobable",
+      "Una rebanada vertical funcional con resultados de evaluación",
+      "Métricas de éxito y un plan de despliegue por fases",
+      "Un registro de retroalimentación que impulsa la siguiente decisión"
     ]
   },
   "projects": ["csv-repair-workbench", "inbox-triage-desk", "meeting-notes-to-actions", "document-extraction-desk", "support-agent-with-google-adk", "signed-webhook-inbox"],
   "readinessCriteria": [
-    "Can separate the requested output from the underlying operational outcome.",
-    "Can rank assumptions by uncertainty and consequence.",
-    "Can build a vertical slice that tests one valuable workflow end to end.",
-    "Can define evaluation, success, rollback, and feedback criteria before release.",
-    "Can explain what evidence supports moving from prototype to pilot or production."
+    "Separas la salida solicitada del resultado operativo subyacente.",
+    "Ordenas supuestos por incertidumbre y consecuencia.",
+    "Construyes una rebanada vertical que prueba un flujo valioso de punta a punta.",
+    "Defines criterios de evaluación, éxito, reversión y retroalimentación antes del lanzamiento.",
+    "Explicas qué evidencia respalda pasar de prototipo a piloto o producción."
   ],
   "coverage": {
-    "strong": ["Workflow discovery and scoping", "Evidence-driven prototyping", "Evaluation and success metrics", "Staged rollout and feedback"],
-    "partial": ["Stakeholder facilitation", "Enterprise integration and security", "Production operations under live traffic"],
-    "outsideCourse": ["Commercial account ownership", "Procurement and legal negotiation", "Years of customer deployment experience"]
+    "strong": ["Descubrimiento y acotamiento del flujo de trabajo", "Prototipado guiado por evidencia", "Evaluación y métricas de éxito", "Despliegue por fases y retroalimentación"],
+    "partial": ["Facilitación con partes interesadas", "Integración y seguridad empresarial", "Operaciones en producción con tráfico real"],
+    "outsideCourse": ["Propiedad de cuentas comerciales", "Adquisiciones y negociación legal", "Años de experiencia en despliegues con clientes"]
   },
-  "completionClaim": "Completing this route shows that you can produce evidence for a scoped customer AI pilot. It does not guarantee a role or establish production experience.",
+  "completionClaim": "Completar esta ruta muestra que puedes producir evidencia para un piloto de IA acotado con un cliente. No garantiza un puesto ni establece experiencia en producción.",
   "sourceBasis": {
     "reviewedAt": "2026-08-29",
-    "method": "Synthesized from current primary job descriptions across AI field, product, platform, data, developer, and evaluation teams."
+    "method": "Sintetizado a partir de descripciones de puesto primarias actuales de equipos de campo, producto, plataforma, datos, desarrollo y evaluación de IA."
   },
   "estimatedMinutes": 865,
   "stages": [
     {
       "id": "common-core",
-      "title": "Common Core",
-      "outcome": "Frame the customer outcome, workflow, assumptions, and smallest useful test.",
+      "title": "Núcleo común",
+      "outcome": "Enmarca el resultado del cliente, el flujo de trabajo, los supuestos y la prueba útil más pequeña.",
       "lessonPaths": [
         "phases/14-agent-engineering/47-outcomes-before-output",
         "phases/14-agent-engineering/48-discover-the-real-workflow",
@@ -69,36 +69,36 @@
         "phases/14-agent-engineering/50-choose-the-smallest-testable-slice",
         "phases/14-agent-engineering/51-write-specifications-that-preserve-judgment"
       ],
-      "artifact": "A workflow brief with outcome, evidence, assumptions, risks, and an executable slice specification."
+      "artifact": "Un brief de flujo de trabajo con resultado, evidencia, supuestos, riesgos y una especificación ejecutable de rebanada."
     },
     {
       "id": "role-practice",
-      "title": "Role Practice",
-      "outcome": "Build and evaluate the narrow AI system against explicit success criteria.",
+      "title": "Práctica del rol",
+      "outcome": "Construye y evalúa el sistema de IA acotado contra criterios de éxito explícitos.",
       "lessonPaths": [
         "phases/11-llm-engineering/06-rag",
         "phases/11-llm-engineering/10-evaluation",
         "phases/11-llm-engineering/13-production-app",
         "phases/14-agent-engineering/52-design-success-metrics"
       ],
-      "artifact": "A working vertical slice with an evaluation set, baseline, and success scorecard."
+      "artifact": "Una rebanada vertical funcional con un conjunto de evaluación, una línea base y una tarjeta de puntuación de éxito."
     },
     {
       "id": "proof-project",
-      "title": "Proof Project",
-      "outcome": "Choose the right release stage and move the pilot through controlled exposure.",
+      "title": "Proyecto de prueba",
+      "outcome": "Elige la etapa de lanzamiento adecuada y mueve el piloto mediante exposición controlada.",
       "lessonPaths": [
         "phases/14-agent-engineering/53-prototype-pilot-or-production",
         "phases/17-infrastructure-and-production/20-shadow-canary-progressive"
       ],
-      "artifact": "A measured pilot with release gates, rollback conditions, and recorded results."
+      "artifact": "Un piloto medido con puertas de lanzamiento, condiciones de reversión y resultados registrados."
     },
     {
       "id": "interview-readiness-evidence",
-      "title": "Interview and Readiness Evidence",
-      "outcome": "Show how evidence and user feedback determine the next iteration.",
+      "title": "Evidencia de entrevista y preparación",
+      "outcome": "Muestra cómo la evidencia y la retroalimentación de usuarios determinan la siguiente iteración.",
       "lessonPaths": ["phases/14-agent-engineering/54-build-the-feedback-ratchet"],
-      "artifact": "A concise case study that connects user evidence, system results, tradeoffs, and the next decision."
+      "artifact": "Un caso de estudio conciso que conecta la evidencia de usuarios, los resultados del sistema, las compensaciones y la siguiente decisión."
     }
   ],
   "lessons": [

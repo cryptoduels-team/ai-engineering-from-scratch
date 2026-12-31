@@ -2,10 +2,10 @@
 
 > Cuatro patrones de orquestación se repiten en los frameworks de 2026: supervisor-worker, swarm / peer-to-peer, hierarchical y debate. La guía de Anthropic: «Consiste en construir el sistema adecuado para sus necesidades». Empiece simple; añada topología solo cuando un único agente más cinco patrones de workflow resulte insuficiente.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 12 (Patrones de workflow), Fase 14 · 25 (Debate multiagente)
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 12 (Patrones de workflow), Fase 14 · 25 (Debate multiagente)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

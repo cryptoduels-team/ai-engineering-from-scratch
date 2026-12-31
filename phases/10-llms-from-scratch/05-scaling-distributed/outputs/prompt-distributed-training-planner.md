@@ -1,65 +1,65 @@
 ---
 name: prompt-distributed-training-planner
-description: Plan a distributed training run given model size and available hardware
+description: Planifica una ejecución de entrenamiento distribuido dada la escala del modelo y el hardware disponible
 version: 1.0.0
 phase: 10
 lesson: 5
 tags: [distributed-training, fsdp, deepspeed, tensor-parallelism, pipeline-parallelism, scaling]
 ---
 
-# Distributed Training Planner
+# Planificador de entrenamiento distribuido
 
-When planning a distributed training run for a large language model, use this framework to determine the parallelism strategy, memory budget, communication overhead, and expected throughput.
+Al planificar una ejecución de entrenamiento distribuido para un modelo de lenguaje grande, usa este marco para determinar la estrategia de paralelismo, el presupuesto de memoria, la sobrecarga de comunicación y el rendimiento esperado.
 
-## Input Requirements
+## Entradas necesarias
 
-Provide:
-- **Model size** (parameters in billions)
-- **Target training tokens** (in trillions)
-- **Available GPUs** (type: A100/H100/H200, count, interconnect: NVLink/InfiniBand)
-- **GPU memory** (80GB for A100/H100, 141GB for H200)
-- **Nodes** (GPUs per node, number of nodes)
-- **Budget constraints** (max cost in dollars, max wall-clock time)
+Proporciona:
+- **Tamaño del modelo** (parámetros en miles de millones)
+- **Tokens objetivo de entrenamiento** (en billones)
+- **GPUs disponibles** (tipo: A100/H100/H200, cantidad, interconexión: NVLink/InfiniBand)
+- **Memoria de GPU** (80 GB para A100/H100, 141 GB para H200)
+- **Nodos** (GPUs por nodo, número de nodos)
+- **Restricciones de presupuesto** (costo máximo en dólares, tiempo máximo de pared)
 
-## Step 1: Memory Budget
+## Paso 1: Presupuesto de memoria
 
-Calculate per-GPU memory for each component:
+Calcula la memoria por GPU de cada componente:
 
-| Component | Formula | FP16 | FP32 |
+| Componente | Fórmula | FP16 | FP32 |
 |-----------|---------|------|------|
-| Weights | params x bytes_per_param | params x 2 | params x 4 |
-| Adam optimizer (m + v) | params x 4 x 2 | 8 bytes/param always | 8 bytes/param |
-| Gradients | params x bytes_per_param | params x 2 | params x 4 |
-| Activations (estimate) | seq_len x batch x hidden x layers x 2 | varies | varies |
+| Pesos | params x bytes_per_param | params x 2 | params x 4 |
+| Optimizador Adam (m + v) | params x 4 x 2 | 8 bytes/param siempre | 8 bytes/param |
+| Gradientes | params x bytes_per_param | params x 2 | params x 4 |
+| Activaciones (estimación) | seq_len x batch x hidden x layers x 2 | varía | varía |
 
-If total exceeds GPU memory, sharding is required. Try in order:
-1. ZeRO-1 (shard optimizer only) -- cheapest communication
-2. ZeRO-2 (+ gradients) -- moderate communication
-3. FSDP/ZeRO-3 (+ weights) -- highest communication but maximum memory savings
-4. Add activation checkpointing if activations still too large
-5. Add tensor parallelism if a single layer does not fit on one GPU
+Si el total supera la memoria de la GPU, hace falta sharding. Prueba en este orden:
+1. ZeRO-1 (solo sharding del optimizador) -- la comunicación más barata
+2. ZeRO-2 (+ gradientes) -- comunicación moderada
+3. FSDP/ZeRO-3 (+ pesos) -- la mayor comunicación, pero el máximo ahorro de memoria
+4. Añade activation checkpointing si las activaciones siguen siendo demasiado grandes
+5. Añade paralelismo de tensores si una sola capa no cabe en una GPU
 
-## Step 2: Parallelism Strategy
+## Paso 2: Estrategia de paralelismo
 
-### Decision Tree
+### Árbol de decisión
 
-1. **Does one layer fit on one GPU?**
-   - No: You need tensor parallelism. Set TP = 2, 4, or 8 (within a node).
-   - Yes: Skip tensor parallelism.
+1. **¿Cabe una capa en una GPU?**
+   - No: necesitas paralelismo de tensores. Fija TP = 2, 4 u 8 (dentro de un nodo).
+   - Sí: salta el paralelismo de tensores.
 
-2. **Does the full model (with sharding) fit on GPUs within one node?**
-   - No: You need pipeline parallelism. Set PP = number of nodes / groups.
-   - Yes: Skip pipeline parallelism.
+2. **¿Cabe el modelo completo (con sharding) en las GPUs de un nodo?**
+   - No: necesitas paralelismo de pipeline. Fija PP = número de nodos / grupos.
+   - Sí: salta el paralelismo de pipeline.
 
-3. **How many remaining GPUs for data parallelism?**
+3. **¿Cuántas GPUs quedan para paralelismo de datos?**
    - DP = total_gpus / (TP x PP)
 
-4. **What sharding level within the data parallel group?**
-   - Start with FSDP (ZeRO-3). Reduce to ZeRO-2 or ZeRO-1 if communication is bottleneck.
+4. **¿Qué nivel de sharding dentro del grupo de paralelismo de datos?**
+   - Empieza con FSDP (ZeRO-3). Baja a ZeRO-2 o ZeRO-1 si la comunicación es el cuello de botella.
 
-### Typical Configurations
+### Configuraciones típicas
 
-| Model Size | Total GPUs | TP | PP | DP | Sharding |
+| Tamaño del modelo | GPUs totales | TP | PP | DP | Sharding |
 |-----------|-----------|----|----|-----|----------|
 | 7B | 8 | 1 | 1 | 8 | FSDP |
 | 13B | 16 | 2 | 1 | 8 | FSDP |
@@ -67,55 +67,55 @@ If total exceeds GPU memory, sharding is required. Try in order:
 | 70B | 128 | 8 | 2 | 8 | FSDP |
 | 405B | 16,384 | 8 | 16 | 128 | FSDP |
 
-## Step 3: Communication Analysis
+## Paso 3: Análisis de comunicación
 
-Estimate communication volume per training step:
+Estima el volumen de comunicación por paso de entrenamiento:
 
-- **Data parallel (all-reduce)**: 2 x gradient_size x (N-1)/N per step
-- **FSDP (all-gather + reduce-scatter)**: ~3 x weight_size x (N-1)/N per step (higher than DP)
-- **Tensor parallel (all-reduce per layer)**: 2 x activation_size x num_layers per step (needs NVLink)
-- **Pipeline parallel (point-to-point)**: activation_size per stage boundary (minimal)
+- **Paralelismo de datos (all-reduce)**: 2 x gradient_size x (N-1)/N por paso
+- **FSDP (all-gather + reduce-scatter)**: ~3 x weight_size x (N-1)/N por paso (mayor que DP)
+- **Paralelismo de tensores (all-reduce por capa)**: 2 x activation_size x num_layers por paso (necesita NVLink)
+- **Paralelismo de pipeline (punto a punto)**: activation_size por frontera de etapa (mínimo)
 
-If communication time exceeds 20% of compute time, the strategy is communication-bound. Solutions:
-- Gradient accumulation (reduce all-reduce frequency)
-- Overlap communication with computation (FSDP does this by default)
-- Increase micro-batch size (better compute-to-communication ratio)
-- Switch to a less communication-heavy sharding stage
+Si el tiempo de comunicación supera el 20 % del tiempo de cómputo, la estrategia está limitada por comunicación. Soluciones:
+- Acumulación de gradientes (reduce la frecuencia de all-reduce)
+- Solapa la comunicación con el cómputo (FSDP lo hace por defecto)
+- Aumenta el tamaño del micro-lote (mejor relación cómputo/comunicación)
+- Cambia a una etapa de sharding con menos comunicación
 
-## Step 4: Throughput and Cost Estimate
+## Paso 4: Estimación de rendimiento y costo
 
-**FLOPS per training step:**
-- Forward: ~2 x params x tokens_per_batch
-- Backward: ~4 x params x tokens_per_batch (2x forward)
+**FLOPS por paso de entrenamiento:**
+- Hacia adelante: ~2 x params x tokens_per_batch
+- Hacia atrás: ~4 x params x tokens_per_batch (el doble que hacia adelante)
 - Total: ~6 x params x tokens_per_batch
 
-**Training time:**
+**Tiempo de entrenamiento:**
 - total_flops = 6 x params x total_tokens
 - time_seconds = total_flops / (num_gpus x gpu_tflops x 1e12 x utilization)
-- Typical utilization: 35-45% (accounting for communication, pipeline bubbles, memory overhead)
+- Utilización típica: 35-45 % (teniendo en cuenta la comunicación, las burbujas de pipeline y la sobrecarga de memoria)
 
-**Cost:**
+**Costo:**
 - total_gpu_hours = num_gpus x time_seconds / 3600
 - cost = total_gpu_hours x cost_per_gpu_hour
 
-## Step 5: Validation Checklist
+## Paso 5: Lista de comprobación de validación
 
-Before launching:
+Antes de lanzar:
 
-1. Per-GPU memory fits within hardware limit (with 10% headroom)
-2. Effective batch size matches target (per_gpu_batch x DP x gradient_accumulation_steps)
-3. Communication-to-compute ratio is below 20%
-4. Pipeline bubble fraction is below 15% (enough micro-batches)
-5. Learning rate is scaled for the effective batch size
-6. Checkpointing frequency accounts for failure probability (save every 1-2 hours for large runs)
-7. Gradient clipping is set (typically 1.0 for large models)
-8. Warmup steps are proportional to total steps (typically 0.1-1% of total)
+1. La memoria por GPU cabe dentro del límite del hardware (con un 10 % de margen)
+2. El tamaño de lote efectivo coincide con el objetivo (per_gpu_batch x DP x gradient_accumulation_steps)
+3. La relación comunicación/cómputo está por debajo del 20 %
+4. La fracción de burbuja de pipeline está por debajo del 15 % (suficientes micro-lotes)
+5. La tasa de aprendizaje está escalada para el tamaño de lote efectivo
+6. La frecuencia de checkpointing tiene en cuenta la probabilidad de fallo (guarda cada 1-2 horas en ejecuciones largas)
+7. El recorte de gradientes está configurado (normalmente 1.0 para modelos grandes)
+8. Los pasos de calentamiento inicial son proporcionales al total de pasos (normalmente del 0,1 % al 1 % del total)
 
-## Red Flags
+## Señales de alarma
 
-- **TP > 8**: Tensor parallelism across nodes (over InfiniBand) is almost always slower than pipeline parallelism
-- **Pipeline stages > 32**: Bubble overhead becomes significant even with many micro-batches
-- **Effective batch size > 10M tokens**: Diminishing returns; may harm convergence
-- **Utilization below 30%**: Communication-bound -- re-evaluate parallelism strategy
-- **No activation checkpointing above 13B**: You will run out of memory during the backward pass
-- **No gradient accumulation with small per-GPU batch**: Gradient noise increases; accumulate to effective batch of 256+ samples
+- **TP > 8**: el paralelismo de tensores entre nodos (por InfiniBand) casi siempre es más lento que el paralelismo de pipeline
+- **Etapas de pipeline > 32**: la sobrecarga de las burbujas se vuelve significativa incluso con muchos micro-lotes
+- **Tamaño de lote efectivo > 10M de tokens**: rendimientos decrecientes; puede perjudicar la convergencia
+- **Utilización por debajo del 30 %**: limitado por comunicación -- reevalúa la estrategia de paralelismo
+- **Sin activation checkpointing por encima de 13B**: te quedarás sin memoria durante la pasada hacia atrás
+- **Sin acumulación de gradientes con un lote por GPU pequeño**: aumenta el ruido en el gradiente; acumula hasta un lote efectivo de 256 o más muestras

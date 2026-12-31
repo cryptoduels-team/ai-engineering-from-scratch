@@ -1,2 +1,2 @@
-# Stage 3 Starter
-Implement `generate_counterexamples` and `replay_calls` in your accumulated `main.py`.
+# Starter de la etapa 3
+Implementa `generate_counterexamples` y `replay_calls` en tu `main.py` acumulado.

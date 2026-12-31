@@ -1,37 +1,37 @@
 ---
 name: verification-gate
-description: Generate a deterministic verification gate that combines scope, rule, and feedback artifacts into a single verification_report.json per task, plus CI wiring that refuses to merge without a green verdict.
+description: Genera una puerta de verificación determinista que combina los artefactos de alcance, reglas y feedback en un único verification_report.json por tarea, más el cableado de CI que se niega a hacer merge sin veredicto verde.
 version: 1.0.0
 phase: 14
 lesson: 38
 tags: [verification, gate, deterministic, ci, override-log]
 ---
 
-Given a project's acceptance criteria and existing workbench artifacts, produce the verification gate and override audit log.
+Dados los criterios de aceptación de un proyecto y los artefactos existentes del workbench, produce la puerta de verificación y el registro de auditoría de anulaciones.
 
 Produce:
 
-1. `tools/verify_agent.py` exposing `verify(task_id, artifacts) -> VerdictReport`. Pure function, deterministic, no LLM calls.
-2. `outputs/verification/<task_id>.json` as the single source of truth verdict.
-3. `tools/override.py` that appends signed override entries to `outputs/verification/overrides.jsonl` (must include reason, user id, timestamp, finding code).
-4. CI workflow that fails on `passed: false` and surfaces the report inline.
-5. `docs/verification.md` listing every check, its severity, its source artifact, and the override policy.
+1. `tools/verify_agent.py` que exponga `verify(task_id, artifacts) -> VerdictReport`. Función pura, determinista, sin llamadas a LLM.
+2. `outputs/verification/<task_id>.json` como fuente única de verdad del veredicto.
+3. `tools/override.py` que anexe entradas de anulación firmadas a `outputs/verification/overrides.jsonl` (debe incluir motivo, id de usuario, marca de tiempo y código de hallazgo).
+4. Un flujo de trabajo de CI que falle ante `passed: false` y exponga el informe en línea.
+5. `docs/verification.md` que liste cada comprobación, su severidad, su artefacto de origen y la política de anulaciones.
 
-Hard rejects:
+Rechazos duros:
 
-- A check that calls an LLM. The gate is deterministic plumbing; LLM judgment belongs to the reviewer.
-- An override path the agent can take without a signed entry. Overrides are human-only.
-- A verification report that omits the artifact paths it consumed. Reports must be auditable.
-- Block-severity findings the workflow can silently downgrade. Severity is fixed at write time, not at read time.
+- Una comprobación que llama a un LLM. La puerta es fontanería determinista; el juicio del LLM pertenece al revisor.
+- Una ruta de anulación que el agente puede tomar sin una entrada firmada. Las anulaciones son solo humanas.
+- Un informe de verificación que omite las rutas de artefactos que consumió. Los informes deben ser auditables.
+- Hallazgos de severidad bloqueante que el flujo de trabajo puede degradar en silencio. La severidad se fija al escribir, no al leer.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the project has no acceptance command, refuse to ship the gate until one exists. A gate that proves nothing is theater.
-- If the rule report does not exist, refuse to skip the rule check; fail closed.
-- If the feedback log does not exist, refuse to skip the acceptance check; missing logs are themselves a block.
-- If override entries are not version-controlled, refuse to wire the override path; off-the-record overrides defeat the gate.
+- Si el proyecto no tiene comando de aceptación, rechaza entregar la puerta hasta que exista. Una puerta que no prueba nada es teatro.
+- Si el informe de reglas no existe, rechaza saltarte la comprobación de reglas; falla cerrado.
+- Si el registro de feedback no existe, rechaza saltarte la comprobación de aceptación; los registros ausentes son en sí mismos un bloqueo.
+- Si las entradas de anulación no están bajo control de versiones, rechaza cablear la ruta de anulación; las anulaciones fuera de registro derrotan la puerta.
 
-Output structure:
+Estructura de salida:
 
 ```
 <repo>/
@@ -45,8 +45,8 @@ Output structure:
 └── .github/workflows/verify.yml
 ```
 
-End with "what to read next" pointing to:
+Termina con "qué leer a continuación" remitiendo a:
 
-- Lesson 39 for the reviewer agent that picks up after a green verdict.
-- Lesson 40 for the handoff generator that includes the verdict in the packet.
-- Lesson 41 for running the gate against a real-style sample app.
+- Lección 39 para el agente revisor que toma el relevo tras un veredicto verde.
+- Lección 40 para el generador de handoffs que incluye el veredicto en el paquete.
+- Lección 41 para ejecutar la puerta contra una aplicación de muestra de estilo real.

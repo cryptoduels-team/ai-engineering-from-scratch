@@ -1,3 +1,3 @@
-`Delay(p Policy,client,attempt int) int`, with attempt numbered from 1 for the first retry wait. Formula for jitter: ((client+1)*1103515245 + attempt*12345 + seed) modulo (cap+1), using uint64 arithmetic. `Validate` rejects invalid bounds.
+`Delay(p Policy,client,attempt int) int`, con attempt numerado desde 1 para la primera espera del reintento. Fórmula del jitter: ((client+1)*1103515245 + attempt*12345 + seed) módulo (cap+1), con aritmética uint64. `Validate` rechaza los límites no válidos.
 
-Spread scheduled retries with a reproducible client-specific sequence.
+Reparte los reintentos programados con una secuencia reproducible propia de cada cliente.

@@ -2,7 +2,7 @@
 
 > Una petición gasta una fase corta leyendo el prompt y una fase más larga escribiendo la respuesta, y cuatro números miden esas dos fases.
 
-Enviaste una petición y la respuesta regresó, lenta al principio y luego token por token. Al terminar esta sección puedes nombrar las dos fases de una petición y los cuatro números que reporta cada benchmark de este manual.
+Enviaste una petición y la respuesta regresó, lenta al principio y luego token por token. Al terminar esta sección puedes nombrar las dos fases de una petición y los cuatro números que reporta cada benchmark del manual.
 
 **Nuestro resultado:** en nuestro DGX Spark, 64 usuarios obtuvieron ocho veces la salida de un usuario. Cada usuario esperó unas 7.5 veces más por cada token.
 
@@ -19,7 +19,7 @@ id: fig-1-3
 kind: flow
 title: una petición a través de tres procesos
 claim: Una petición cruza tres procesos: el API server la tokeniza, el engine core la agenda, y un worker de GPU corre el modelo.
-caption: Las flechas sólidas llevan la petición hacia adelante, las flechas discontinuas llevan ids de token de vuelta, y la flecha punteada es el stream de texto. Del código fuente de vLLM en v0.31.0.
+caption: Las flechas sólidas llevan la petición hacia adelante. Las flechas discontinuas llevan ids de token de vuelta, y la flecha punteada es el stream de texto. Del código fuente de vLLM en v0.31.0.
 ```
 
 ## Cuatro números

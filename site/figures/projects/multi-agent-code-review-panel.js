@@ -3,7 +3,7 @@
   const controls = [
     {
       key: "votes",
-      label: "Distinct supporters",
+      label: "Apoyos distintos",
       type: "range",
       value: 2,
       min: 0,
@@ -12,7 +12,7 @@
     },
     {
       key: "quorum",
-      label: "Required quorum",
+      label: "Quórum requerido",
       type: "range",
       value: 2,
       min: 1,
@@ -21,7 +21,7 @@
     },
     {
       key: "budget",
-      label: "Reviewer budget",
+      label: "Presupuesto de revisores",
       type: "range",
       value: 3,
       min: 0,
@@ -30,7 +30,7 @@
     },
     {
       key: "predicted",
-      label: "Unique predictions",
+      label: "Predicciones únicas",
       type: "range",
       value: 3,
       min: 0,
@@ -39,7 +39,7 @@
     },
     {
       key: "expected",
-      label: "Expected findings",
+      label: "Hallazgos esperados",
       type: "range",
       value: 2,
       min: 1,
@@ -48,7 +48,7 @@
     },
     {
       key: "hits",
-      label: "True positives",
+      label: "Verdaderos positivos",
       type: "range",
       value: 2,
       min: 0,
@@ -59,7 +59,7 @@
   const calculate = function (v, stepIndex) {
     if (v.hits > Math.min(v.predicted, v.expected))
       return {
-        summary: "Reject impossible ground-truth intersection",
+        summary: "Rechaza intersección imposible con ground truth",
         metrics: [],
         bars: [],
       };
@@ -69,17 +69,17 @@
     return {
       summary:
         support >= v.quorum
-          ? "Consensus reached; correctness still requires ground truth"
-          : "Needs review: insufficient independent support",
+          ? "Consenso alcanzado; la corrección aún requiere ground truth"
+          : "Necesita revisión: apoyo independiente insuficiente",
       metrics: [
-        { label: "Admitted supporters", value: support },
-        { label: "Precision", value: precision.toFixed(3) },
+        { label: "Apoyos admitidos", value: support },
+        { label: "Precisión", value: precision.toFixed(3) },
         { label: "Recall", value: recall.toFixed(3) },
       ],
       bars: [
-        { label: "True positives", value: v.hits, max: 10 },
-        { label: "False positives", value: v.predicted - v.hits, max: 10 },
-        { label: "Missed findings", value: v.expected - v.hits, max: 10 },
+        { label: "Verdaderos positivos", value: v.hits, max: 10 },
+        { label: "Falsos positivos", value: v.predicted - v.hits, max: 10 },
+        { label: "Hallazgos perdidos", value: v.expected - v.hits, max: 10 },
       ],
     };
   };
@@ -87,21 +87,21 @@
     "pj-multi-agent-code-review-panel-1",
     Object.assign(
       {
-        title: "Validate reviewer evidence",
+        title: "Valida evidencia del revisor",
         steps: [
-          { label: "Input contract", detail: "validateFinding" },
+          { label: "Contrato de entrada", detail: "validateFinding" },
           {
-            label: "Validate reviewer evidence",
+            label: "Valida evidencia del revisor",
             detail:
-              "Require a file present in the supplied snapshot, a positive one-based line, an exact nonempty quote, a stable rule id and a severity from one through three. Evidence validation is shared across all reviewers. It protects the aggregation boundary against fabricated locations, but agreement and quoted text still do not prove a finding is correct.",
+              "Exige un archivo presente en el snapshot suministrado, una línea positiva basada en uno, una cita exacta no vacía, un id de regla estable y una severidad de uno a tres. La validación de evidencia es compartida por todos los revisores. Protege la frontera de agregación contra ubicaciones fabricadas, pero el acuerdo y el texto citado aún no prueban que un hallazgo sea correcto.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "A supported quote enters the panel. A plausible finding on a nonexistent line is rejected.",
+              "Una cita apoyada entra al panel. Un hallazgo plausible en una línea inexistente se rechaza.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar la frontera antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -110,21 +110,21 @@
     "pj-multi-agent-code-review-panel-2",
     Object.assign(
       {
-        title: "Aggregate independent support",
+        title: "Agrega apoyo independiente",
         steps: [
-          { label: "Input contract", detail: "aggregate" },
+          { label: "Contrato de entrada", detail: "aggregate" },
           {
-            label: "Aggregate independent support",
+            label: "Agrega apoyo independiente",
             detail:
-              "Group valid findings by file, line and rule. Count one vote per reviewer per group, reject duplicate reviewer identities, and retain every severity vote. A quorum produces consensus; a singleton remains visible as needs-review. A disagreement flag survives consensus so the user can inspect conflicting severity judgments.",
+              "Agrupa hallazgos válidos por archivo, línea y regla. Cuenta un voto por revisor por grupo, rechaza identidades de revisor duplicadas, y conserva cada voto de severidad. Un quórum produce consenso; un singleton permanece visible como needs-review. Un flag de desacuerdo sobrevive al consenso para que el usuario inspeccione juicios de severidad en conflicto.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "One reviewer repeating a finding stays at one vote; two reviewers with different severity values show consensus and disagreement.",
+              "Un revisor que repite un hallazgo se queda en un voto; dos revisores con valores de severidad distintos muestran consenso y desacuerdo.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar la frontera antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -133,21 +133,21 @@
     "pj-multi-agent-code-review-panel-3",
     Object.assign(
       {
-        title: "Reserve costs and enforce deadlines",
+        title: "Reserva costos y hace cumplir plazos",
         steps: [
-          { label: "Input contract", detail: "runPanel" },
+          { label: "Contrato de entrada", detail: "runPanel" },
           {
-            label: "Reserve costs and enforce deadlines",
+            label: "Reserva costos y hace cumplir plazos",
             detail:
-              "Reserve each reviewer cost before launching it. Skip work that cannot fit the remaining budget and record the decision. Race each reviewer against a deadline and abort its signal when time expires. Failures remain in the trace while completed reviews can still be aggregated. Adapters must honor AbortSignal to stop external work; the runner cannot force a remote service to cancel.",
+              "Reserva cada costo de revisor antes de lanzarlo. Omite el trabajo que no cabe en el presupuesto restante y registra la decisión. Corre a cada revisor contra un plazo y aborta su señal cuando el tiempo expira. Los fallos permanecen en la traza mientras las revisiones completadas aún pueden agregarse. Los adaptadores deben honrar AbortSignal para detener trabajo externo; el runner no puede forzar a un servicio remoto a cancelar.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "The demo launches two reviewers, skips the third under budget, and preserves the severity disagreement.",
+              "La demo lanza dos revisores, omite el tercero bajo presupuesto, y preserva el desacuerdo de severidad.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar la frontera antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -156,21 +156,21 @@
     "pj-multi-agent-code-review-panel-4",
     Object.assign(
       {
-        title: "Measure panel precision and recall",
+        title: "Mide precisión y recall del panel",
         steps: [
-          { label: "Input contract", detail: "evaluate" },
+          { label: "Contrato de entrada", detail: "evaluate" },
           {
-            label: "Measure panel precision and recall",
+            label: "Mide precisión y recall del panel",
             detail:
-              "Evaluate unique finding ids against an expected set. Precision measures how many predicted findings are expected; recall measures how much of the expected set was found. Deduplicate both sets so repeated reviewers cannot inflate the metric. Zero predictions produce precision zero rather than a misleading perfect score. Try held-out inputs before adjusting quorum.",
+              "Evalúa ids de hallazgo únicos contra un conjunto esperado. La precisión mide cuántos hallazgos predichos son esperados; el recall mide cuánto del conjunto esperado fue encontrado. Deduplica ambos conjuntos para que revisores repetidos no inflen la métrica. Cero predicciones producen precisión cero en vez de un puntaje perfecto engañoso. Prueba entradas retenidas antes de ajustar el quórum.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "False positives reduce precision while missed expected findings reduce recall; quorum is a tradeoff to measure.",
+              "Los falsos positivos reducen la precisión mientras los hallazgos esperados perdidos reducen el recall; el quórum es un compromiso que medir.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar la frontera antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),

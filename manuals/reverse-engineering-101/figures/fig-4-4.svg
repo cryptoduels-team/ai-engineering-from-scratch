@@ -24,7 +24,7 @@
   <rect class="m-knock" x="475" y="213.92" width="112.92" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="478" y="224.5" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">índice mayor que 4</text>
   <rect x="20" y="240" width="300" height="90" fill="var(--m-paper, #fafaf5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
-  <text x="32" y="256" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">BLOQUE 0X10000053C · LECTURA DE TABLA</text>
+  <text x="32" y="256" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">BLOQUE 0X10000053C · TABLA</text>
   <text x="32" y="272" font-size="11">0x10000053c: adrp x9, 0x100000000</text>
   <text x="32" y="286" font-size="11">0x100000540: add x9, x9, #0x7d0</text>
   <text x="32" y="300" font-size="11">0x100000544: ldr w0, [x9, w8, UXTW #0x2]</text>

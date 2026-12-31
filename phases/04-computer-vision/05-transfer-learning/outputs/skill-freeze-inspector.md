@@ -1,49 +1,49 @@
 ---
 name: skill-freeze-inspector
-description: Report which parameters are trainable, which BatchNorm layers are in eval mode, and whether the optimizer is actually consuming the trainable parameters
+description: Reporta qué parámetros son entrenables, qué capas BatchNorm están en modo eval y si el optimizador está consumiendo realmente los parámetros entrenables
 version: 1.0.0
 phase: 4
 lesson: 5
 tags: [computer-vision, transfer-learning, debugging, pytorch]
 ---
 
-# Freeze Inspector
+# Inspector de congelación
 
-Transfer-learning bugs hide in three places: parameters that should be frozen but are not, parameters that should be trainable but are not, and optimizers that were built before the freeze state changed. This skill surfaces all three in one pass.
+Los errores de aprendizaje por transferencia se esconden en tres sitios: parámetros que deberían estar congelados y no lo están, parámetros que deberían ser entrenables y no lo son, y optimizadores construidos antes de que cambiara el estado de congelación. Esta skill muestra los tres en una sola pasada.
 
-## When to use
+## Cuándo usarla
 
-- Right after setting `requires_grad` on a subset of parameters.
-- Before the first training step of a fine-tune run.
-- After calling `freeze_bn_stats` or any helper that flips BN mode.
-- When val accuracy is stuck at random and you suspect nothing is actually training.
+- Justo después de establecer `requires_grad` en un subconjunto de parámetros.
+- Antes del primer paso de entrenamiento de una ejecución de ajuste fino.
+- Después de llamar a `freeze_bn_stats` o a cualquier helper que cambie el modo de BN.
+- Cuando la exactitud de validación está atascada en valores aleatorios y sospechas que nada se está entrenando.
 
-## Inputs
+## Entradas
 
-- `model`: a PyTorch `nn.Module`.
-- `optimizer`: the optimizer about to be used for training.
-- Optional `expected_frozen_prefixes`: list of parameter-name prefixes that should be frozen (e.g. `["conv1", "bn1", "layer1"]`).
+- `model`: un `nn.Module` de PyTorch.
+- `optimizer`: el optimizador que se usará para el entrenamiento.
+- Opcional `expected_frozen_prefixes`: lista de prefijos de nombres de parámetros que deberían estar congelados (p. ej., `["conv1", "bn1", "layer1"]`).
 
-## Steps
+## Pasos
 
-1. **Walk parameters.** For each `(name, param)`:
-   - record `requires_grad`
-   - record `shape` and `numel`
+1. **Recorre los parámetros.** Para cada `(name, param)`:
+   - registra `requires_grad`
+   - registra `shape` y `numel`
 
-2. **Walk modules.** For each module:
-   - if it is BatchNorm, record whether it is in eval mode and whether its affine parameters are trainable.
+2. **Recorre los módulos.** Para cada módulo:
+   - si es BatchNorm, registra si está en modo eval y si sus parámetros afines son entrenables.
 
-3. **Inspect the optimizer.** For each parameter group:
-   - flatten its `params` into a set of `id(p)`.
-   - compare with the set of all `id(p)` for params where `requires_grad == True`.
+3. **Inspecciona el optimizador.** Para cada grupo de parámetros:
+   - aplana sus `params` en un conjunto de `id(p)`.
+   - compáralo con el conjunto de todos los `id(p)` de los parámetros donde `requires_grad == True`.
 
-4. **Detect the four failure modes:**
-   - `leaked_train`: a param has `requires_grad=True` but does not appear in the optimizer (gradient is computed but never applied).
-   - `ghost_train`: a param appears in the optimizer but has `requires_grad=False` (optimizer state is wasted; can also cause bugs if you later re-enable requires_grad).
-   - `bn_mismatch`: either (a) a BN layer is in train mode (accumulates running stats) while its affine parameters (`weight`, `bias`) are frozen, or (b) a BN layer is in eval mode (frozen stats) while its affine parameters are trainable. Both states are inconsistent and almost always a bug.
-   - `expected_vs_actual`: any prefix listed in `expected_frozen_prefixes` still has a trainable parameter.
+4. **Detecta los cuatro modos de fallo:**
+   - `leaked_train`: un parámetro tiene `requires_grad=True` pero no aparece en el optimizador (el gradiente se calcula pero nunca se aplica).
+   - `ghost_train`: un parámetro aparece en el optimizador pero tiene `requires_grad=False` (el estado del optimizador se desperdicia; también puede causar errores si luego vuelves a activar requires_grad).
+   - `bn_mismatch`: ya sea (a) una capa BN está en modo train (acumula estadísticas en ejecución) mientras sus parámetros afines (`weight`, `bias`) están congelados, o (b) una capa BN está en modo eval (estadísticas congeladas) mientras sus parámetros afines son entrenables. Ambos estados son inconsistentes y casi siempre son un error.
+   - `expected_vs_actual`: algún prefijo listado en `expected_frozen_prefixes` todavía tiene un parámetro entrenable.
 
-## Report
+## Informe
 
 ```
 [freeze-inspector]
@@ -68,10 +68,10 @@ Transfer-learning bugs hide in three places: parameters that should be frozen bu
   ok | <one-line summary of the most severe issue>
 ```
 
-## Rules
+## Reglas
 
-- Only report parameter names; never print the weights themselves.
-- Sort every list alphabetically by parameter name.
-- If optimizer coverage is 100% and there are no mismatches, return `ok` and stop.
-- For `leaked_train`, always recommend rebuilding the optimizer after the freeze state changed.
-- For `ghost_train`, recommend removing the parameter group or setting `requires_grad=True` if the intent was to train it.
+- Reporta solo nombres de parámetros; nunca imprimas los pesos en sí.
+- Ordena alfabéticamente por nombre de parámetro cada lista.
+- Si la cobertura del optimizador es del 100% y no hay desajustes, devuelve `ok` y detente.
+- Para `leaked_train`, recomienda siempre reconstruir el optimizador después de que cambió el estado de congelación.
+- Para `ghost_train`, recomienda eliminar el grupo de parámetros o establecer `requires_grad=True` si la intención era entrenarlo.

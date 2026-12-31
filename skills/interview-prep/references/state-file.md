@@ -1,27 +1,27 @@
-# The state file
+# El archivo de estado
 
-`INTERVIEW-LEARNING.md` sits in the current folder. The `interview-prep`
-skill owns it. No other skill writes to it, and this skill writes to no other
-state file.
+`INTERVIEW-LEARNING.md` está en la carpeta actual. La skill `interview-prep` es su
+dueña. Ninguna otra skill escribe en él, y esta skill no escribe en ningún otro
+archivo de estado.
 
-## Rules
+## Reglas
 
-1. Append only. Add rows at the end of a table. Do not edit, move or delete a
-   row.
-2. To change a fact, add a new row and put the id of the old row in its
-   `Supersedes` cell. The current value is the newest row that no later row
-   supersedes.
-3. Give each row an id: `P-` for Profile, `A-` for Attempts and `G-` for Gaps,
-   then a number with four digits that counts up in its table.
-4. Write dates as `YYYY-MM-DD`.
-5. Write the learner's words only in the `Note` cells, and keep each note to
-   one line.
-6. If the learner asks to start over, rename the file to
-   `INTERVIEW-LEARNING-<YYYY-MM-DD>.md` after they confirm. If that name
-   exists, use `INTERVIEW-LEARNING-<YYYY-MM-DD>-2.md`, then `-3`, and so on.
-   Never overwrite an archive. Then run Setup.
+1. Solo apéndice. Añade filas al final de una tabla. No edites, muevas ni
+   borres una fila.
+2. Para cambiar un hecho, añade una fila nueva y pon el id de la fila antigua en
+   su celda `Supersedes`. El valor actual es la fila más reciente que ninguna
+   fila posterior sustituye.
+3. Da a cada fila un id: `P-` para Profile, `A-` para Attempts y `G-` para Gaps,
+   seguido de un número de cuatro dígitos que sube en su tabla.
+4. Escribe las fechas como `YYYY-MM-DD`.
+5. Escribe las palabras del aprendiz solo en las celdas `Note`, y mantén cada
+   nota en una línea.
+6. Si el aprendiz pide empezar de nuevo, renombra el archivo a
+   `INTERVIEW-LEARNING-<YYYY-MM-DD>.md` después de que confirme. Si ese nombre
+   existe, usa `INTERVIEW-LEARNING-<YYYY-MM-DD>-2.md`, luego `-3`, y así
+   sucesivamente. Nunca sobrescribas un archivo histórico. Después ejecuta Setup.
 
-## Template
+## Plantilla
 
 ```markdown
 # Interview Practice
@@ -41,24 +41,24 @@ state file.
 |----|------|------|-----|---------|--------|-----|------------|
 ```
 
-## Columns
+## Columnas
 
-| Column | Value |
+| Columna | Valor |
 |--------|-------|
-| Role | a role id from `interviews/roles.yaml` |
-| Level | 1 to 4 |
-| Session | the number of items, or the minutes, for one session |
-| Item | `<card-id>/<id>`, `scenarios/<id>`, or either form with `#f<N>` for a follow-up |
-| Mode | `question`, `scenario`, `loop:<role-id>` or `review` |
-| Grade | `missed`, `partial`, `working` or `strong` |
-| Hints | the number of hints that the learner asked for |
-| Gaps | the `G-` ids that this attempt opened or closed, or `none` |
-| Gap | a short name of the missing claim, in plain words |
-| Targets | one to three repo paths from the item, split with a comma |
-| Status | `open` or `closed` |
-| Due | the date to ask about the gap again |
+| Role | un id de rol de `interviews/roles.yaml` |
+| Level | de 1 a 4 |
+| Session | el número de ítems, o los minutos, de una sesión |
+| Item | `<card-id>/<id>`, `scenarios/<id>`, o cualquiera de las dos formas con `#f<N>` para un seguimiento |
+| Mode | `question`, `scenario`, `loop:<role-id>` o `review` |
+| Grade | `missed`, `partial`, `working` o `strong` |
+| Hints | el número de pistas que pidió el aprendiz |
+| Gaps | los ids `G-` que este intento abrió o cerró, o `none` |
+| Gap | un nombre corto de la afirmación faltante, en palabras llanas |
+| Targets | de uno a tres destinos del repositorio del ítem, separados por coma |
+| Status | `open` o `closed` |
+| Due | la fecha en que preguntar otra vez por la laguna |
 
-## Example
+## Ejemplo
 
 ```markdown
 | A-0007 | 2026-11-03 | inference-serving/<id> | question | 2 | partial | 0 | G-0004 | | named the cache, not the order |
@@ -66,11 +66,13 @@ state file.
 | G-0005 | 2026-11-04 | inference-serving/<id> | why order decides reuse | phases/17-infrastructure-and-production/06-sglang-radixattention | closed | | G-0004 |
 ```
 
-Row `G-0005` closes the gap. Row `G-0004` stays in the file as history.
+La fila `G-0005` cierra la laguna. La fila `G-0004` queda en el archivo como
+historial.
 
-## Read the current state
+## Leer el estado actual
 
-1. For each table, drop each row whose id is in a later `Supersedes` cell.
-2. The open gaps are the Gaps rows that remain with `open`.
-3. A gap is due when its `Due` date is today or earlier.
-4. The last grade of an item is the newest Attempts row for that item.
+1. En cada tabla, descarta cada fila cuyo id aparezca en una celda `Supersedes`
+   posterior.
+2. Las lagunas abiertas son las filas Gaps que quedan con `open`.
+3. Una laguna está vencida cuando su fecha `Due` es hoy o anterior.
+4. La última calificación de un ítem es la fila Attempts más reciente de ese ítem.

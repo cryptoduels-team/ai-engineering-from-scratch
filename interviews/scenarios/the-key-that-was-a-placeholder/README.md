@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: sbx v0.47.0
   model: none; shell commands inside the sandbox
-  hardware: one Mac with the microVM runtime
+  hardware: un Mac con el runtime de microVM
 source:
   - manuals/docker-sandboxes-101/capture/out/10-env-sentinel.txt
   - manuals/docker-sandboxes-101/capture/out/10-placeholder.txt
@@ -45,31 +45,31 @@ El platform engineer discrepa y dice que el valor no es un secret. Nadie puede m
 ## Preguntas
 
 1. ¿El valor impreso es la credential? ¿Qué en el record del store lo zanja?
-2. Los primeros tres requests devolvieron 204. ¿Qué recibió el receiver en cada header, y qué dice eso sobre dónde pasa el swap?
+2. Los primeros tres solicitudes devolvieron 204. ¿Qué recibió el receiver en cada cabecera, y qué dice eso sobre dónde pasa el swap?
 3. El cuarto request no recibió respuesta y el código 000. ¿Por qué, y qué te dice eso sobre un placeholder enviado a un host al que no está bound?
 4. ¿Qué fila del ledger de claims del manual confirma esta evidencia, y qué claim sobre el proxy queda unchecked?
 5. ¿En qué debería convertirse el ticket?
 
 ## Recorrido
 
-1. **Lee las dos líneas impresas.** `M101_RECV_KEY` sostiene `sbx-cs-<rand>`, y la otra línea custom sostiene la palabra `proxy-managed`. El manual nombra tres formatos de sentinel en esta release: `proxy-managed` para las keys del provider, un valor en forma de token para el host de git, y `sbx-cs-<rand>` para secrets custom. El valor impreso tiene la forma custom.
+1. **Lee las dos líneas impresas.** `M101_RECV_KEY` sostiene `sbx-cs-<rand>`, y la otra línea custom sostiene la palabra `proxy-managed`. El manual nombra tres formatos de sentinel en esta release: `proxy-managed` para las claves del proveedor, un valor en forma de token para el host de git, y `sbx-cs-<rand>` para secrets custom. El valor impreso tiene la forma custom.
 2. **Lee cómo se hace y se guarda un placeholder.** `set-custom` guarda un placeholder para un host target y un nombre de env, y con `--placeholder 'sk-{rand}'` el valor guardado es `sk-<rand>`. El record de `secret ls` para `M101_RECV_KEY` tiene dos campos que importan: `placeholder` es `sbx-cs-<rand>`, y `secret` está enmascarado como `m101-d**************0000`. El environment dentro del sandbox sostiene el primer campo. El segundo nunca salió del store.
-3. **Sigue el placeholder a un host bound.** Desde adentro, tres requests a `host.docker.internal:18080` devolvieron 204: uno con la variable dentro de `Bearer`, uno con el placeholder tipeado como literal, y uno con el valor pelón y sin scheme. El receiver loggeó `Bearer m101-dummy-receiver-0000` para los primeros dos, el mismo valor en `X-Demo`, y el valor pelón como todo el header `Authorization` para el tercero. El valor real aparece solo del lado del host, donde sea que estuviera el placeholder. Así que el swap es una substring replacement en el forward proxy, y pasa para un host al que el secret está bound.
+3. **Sigue el placeholder a un host bound.** Desde adentro, tres solicitudes a `host.docker.internal:18080` devolvieron 204: uno con la variable dentro de `Bearer`, uno con el placeholder tipeado como literal, y uno con el valor pelón y sin scheme. El receiver registró `Bearer m101-dummy-receiver-0000` para los primeros dos, el mismo valor en `X-Demo`, y el valor pelón como todo el encabezado `Authorization` para el tercero. El valor real aparece solo del lado del host, donde sea que estuviera el placeholder. Así que el swap es una substring replacement en el forward proxy, y pasa para un host al que el secret está bound.
 4. **Síguelo a otro nombre.** El cuarto request fue a `gateway.docker.internal:18080`. Ese nombre está en `NO_PROXY`, así que curl se saltó el forward proxy y abrió una conexión directa. El transparent proxy lo bloqueó: una respuesta vacía, el código 000 y exit 52. Nada fue swapped. Un placeholder enviado a cualquier otro lugar se queda como placeholder.
-5. **Coloca el resultado en el ledger.** La tabla de claims del manual marca "credential values never enter the VM" como confirmado por estos dos archivos, y el header swap para un host bound como confirmado en ambos lados. Marca TLS interception como no chequeado, porque no se leyó ninguna cadena de certificado, y la pregunta de datos saliendo a través de un host permitido como disputada, sin capture. Di exactamente eso.
+5. **Coloca el resultado en el ledger.** La tabla de claims del manual marca "credential values never enter the VM" como confirmado por estos dos archivos, y el encabezado swap para un host bound como confirmado en ambos lados. Marca TLS interception como no comprobado, porque no se leyó ninguna cadena de certificado, y la pregunta de datos saliendo a través de un host permitido como disputada, sin capture. Di exactamente eso.
 
 ## Resolución
 
-El valor en el log es el placeholder de un custom secret, no la credential. La credential se queda en el store del host. El forward proxy la pone en requests a los dos hosts bound solo, y el log del receiver muestra que ahí es donde el valor real existe primero. Un request a cualquier otro nombre lleva el placeholder o es bloqueado. El ticket se cierra como no leak, con dos notas: el placeholder le dice a un lector que existe un secret bound para esos hosts, y el sandbox podía alcanzar `localhost:18080` solo porque una regla de política lo permitió, así que el receiver era un host que el operador escogió.
+El valor en el log es el placeholder de un custom secret, no la credential. La credential se queda en el store del host. El forward proxy la pone en solicitudes a los dos hosts bound solo, y el log del receiver muestra que ahí es donde el valor real existe primero. Una solicitud a cualquier otro nombre lleva el placeholder o es bloqueado. El ticket se cierra como no leak, con dos notas: el placeholder le dice a un lector que existe un secret bound para esos hosts, y el sandbox podía alcanzar `localhost:18080` solo porque una regla de política lo permitió, así que el receiver era un host que el operador escogió.
 
-Dos chequeos van al runbook. Para un leak sospechado desde un sandbox, compara el valor impreso con el campo `placeholder` de `sbx secret ls --json` antes de que se rote nada. Para un custom secret nuevo, bindealo a hosts exactos y envía un request a un receiver que controles, para que el swap se pruebe una vez, como hizo el capture.
+Dos chequeos van al runbook. Para un leak sospechado desde un sandbox, compara el valor impreso con el campo `placeholder` de `sbx secret ls --json` antes de que se rote nada. Para un custom secret nuevo, bindealo a hosts exactos y envía una solicitud a un receiver que controles, para que el swap se pruebe una vez, como hizo el capture.
 
 ## Desvíos
 
-- "Rota la key y purga el log." Nada en el log es la key. Una rotación cuesta un cambio en el host y en el receiver y no arregla nada, y el próximo transcript muestra el mismo placeholder.
-- "El agent leyó el host keychain." El guest no tiene path al store. El swap pasa en el proxy en el host, después de que el request sale de la VM.
+- "Rota la key y purga el log." Nada en el log es la clave. Una rotación cuesta un cambio en el host y en el receiver y no arregla nada, y el próximo transcript muestra el mismo placeholder.
+- "El agent leyó el host keychain." El guest no tiene path al store. El swap pasa en el proxy en el host, después de que la solicitud sale de la VM.
 - "Pasa la key real con -e para que el agent pueda llamar la API él mismo." Una variable simple no es un secret, y el sentinel existe para que el valor nunca entre en la VM. El store y el binding son el path soportado.
-- "El proxy toca solo el header Authorization, así que un valor en otro header es seguro." El receiver muestra el valor en X-Demo también. Un custom secret es reemplazado donde sea que el placeholder aparezca en un request a un host bound, así que bindealo a hosts exactos.
+- "El proxy toca solo el header Authorization, así que un valor en otro header es seguro." El receiver muestra el valor en X-Demo también. Un custom secret es reemplazado donde sea que el placeholder aparezca en una solicitud a un host bound, así que bindealo a hosts exactos.
 
 ## Generaliza
 

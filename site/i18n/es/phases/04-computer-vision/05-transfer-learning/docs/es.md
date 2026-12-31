@@ -1,15 +1,15 @@
-# Transfer Learning & Fine-Tuning
+# Aprendizaje por transferencia y ajuste fino
 
 > Alguien más gastó un millón de horas de GPU enseñándole a una red cómo se ven los bordes, las texturas y las partes de los objetos. Antes de entrenar las tuyas, deberías pedir prestadas esas características.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 03 (CNNs), Fase 4 Lección 04 (Clasificación de imágenes)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 03 (CNNs), Fase 4 Lección 04 (Clasificación de imágenes)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
-- Distinguir la extracción de características del fine-tuning y elegir la adecuada según el tamaño del dataset, la distancia entre dominios y el presupuesto de cómputo
+- Distinguir la extracción de características del ajuste fino y elegir la adecuada según el tamaño del dataset, la distancia entre dominios y el presupuesto de cómputo
 - Cargar un backbone preentrenado, reemplazar su cabeza clasificadora y entrenar solo la cabeza hasta una línea base funcional en menos de 20 líneas
 - Descongelar capas de forma progresiva con learning rates discriminativos, de modo que las características genéricas de las primeras capas reciban actualizaciones más pequeñas que las específicas de la tarea en las últimas capas
 - Diagnosticar los tres errores comunes: la deriva de características por un LR demasiado alto en los bloques descongelados, el colapso de las estadísticas de BN en datasets diminutos y el olvido catastrófico
@@ -24,17 +24,17 @@ Hacer bien la transferencia implica tres bugs que te esperan: destruir las carac
 
 ## El concepto
 
-### Extracción de características vs fine-tuning
+### Extracción de características vs ajuste fino
 
 Dos regímenes, elegidos según cuánto confíes en las características preentrenadas y cuántos datos tengas.
 
 ```mermaid
 flowchart TB
-    subgraph FE["Feature extraction — backbone frozen"]
-        FE1["Pretrained backbone<br/>(no gradient)"] --> FE2["New head<br/>(trained)"]
+    subgraph FE["Extracción de características — backbone congelado"]
+        FE1["Backbone preentrenado<br/>(sin gradiente)"] --> FE2["Nueva cabeza<br/>(entrenada)"]
     end
-    subgraph FT["Fine-tuning — end-to-end"]
-        FT1["Pretrained backbone<br/>(tiny LR)"] --> FT2["New head<br/>(normal LR)"]
+    subgraph FT["Ajuste fino — de extremo a extremo"]
+        FT1["Backbone preentrenado<br/>(LR muy pequeña)"] --> FT2["Nueva cabeza<br/>(LR normal)"]
     end
 
     style FE1 fill:#e5e7eb,stroke:#6b7280
@@ -48,15 +48,15 @@ Reglas generales:
 | Tamaño del dataset | Distancia entre dominios | Receta |
 |--------------|-----------------|--------|
 | < 1k imágenes | cerca de ImageNet | Congelar el backbone, entrenar solo la cabeza |
-| 1k-10k | cerca | Congelar las primeras 2-3 etapas, hacer fine-tuning del resto |
-| 10k-100k | cualquiera | Fine-tuning extremo a extremo con LR discriminativo |
-| 100k+ | lejos | Fine-tuning de todo; considerar entrenar desde cero si el dominio es lo bastante lejano |
+| 1k-10k | cerca | Congelar las primeras 2-3 etapas, hacer un ajuste fino del resto |
+| 10k-100k | cualquiera | Ajuste fino extremo a extremo con LR discriminativo |
+| 100k+ | lejos | Ajuste fino de todo; considerar entrenar desde cero si el dominio es lo bastante lejano |
 
 "Cerca de ImageNet" significa, aproximadamente, fotos RGB naturales con contenido tipo objetos. Las tomografías (CT) médicas, las imágenes satelitales aéreas y la microscopía son dominios lejanos — las características todavía ayudan, pero tendrás que dejar que más capas se adapten.
 
 ### Por qué congelar funciona
 
-Las características de ImageNet que aprende una CNN no están especializadas en las 1.000 categorías. Están especializadas en las estadísticas de las imágenes naturales: bordes en orientaciones específicas, texturas, patrones de contraste, primitivas de forma. Esas estadísticas son estables en casi todos los dominios visuales que un humano pueda nombrar. Por eso un modelo entrenado en ImageNet y evaluado en zero-shot sobre CIFAR-10 con solo una nueva cabeza lineal (sin fine-tuning del backbone) alcanza una precisión por encima del 80%. La cabeza está aprendiendo cuáles de las características ya aprendidas ponderar para esta tarea.
+Las características de ImageNet que aprende una CNN no están especializadas en las 1.000 categorías. Están especializadas en las estadísticas de las imágenes naturales: bordes en orientaciones específicas, texturas, patrones de contraste, primitivas de forma. Esas estadísticas son estables en casi todos los dominios visuales que un humano pueda nombrar. Por eso un modelo entrenado en ImageNet y evaluado en zero-shot sobre CIFAR-10 con solo una nueva cabeza lineal (sin ajuste fino del backbone) alcanza una precisión por encima del 80%. La cabeza está aprendiendo cuáles de las características ya aprendidas ponderar para esta tarea.
 
 ### Learning rates discriminativos
 
@@ -78,7 +78,7 @@ En PyTorch esto es solo una lista de grupos de parámetros pasada al optimizador
 
 Las capas de BN contienen los buffers `running_mean` y `running_var`, calculados sobre ImageNet. Si tu tarea tiene una distribución de píxeles distinta — otra iluminación, otro sensor, otro espacio de color —, esos buffers están mal. Tres opciones, en orden de preferencia:
 
-1. **Fine-tuning con BN en modo train.** Deja que BN actualice sus estadísticas acumuladas junto con todo lo demás. La opción por defecto cuando el dataset de la tarea es de tamaño mediano (>= 5k ejemplos).
+1. **Ajuste fino con BN en modo train.** Deja que BN actualice sus estadísticas acumuladas junto con todo lo demás. La opción por defecto cuando el dataset de la tarea es de tamaño mediano (>= 5k ejemplos).
 2. **Congelar BN en modo eval.** Conserva las estadísticas de ImageNet y entrena solo los pesos. Es lo correcto cuando tu dataset es lo bastante pequeño como para que la media móvil de BN sea ruidosa.
 3. **Reemplazar BN con GroupNorm.** Elimina por completo el problema de la media móvil. Se usa en backbones de detección y segmentación donde el tamaño de batch por GPU es diminuto.
 
@@ -98,10 +98,10 @@ Para datasets pequeños, suele bastar una única capa lineal. Añadir una capa o
 
 ### Decaimiento de LR por capa
 
-Una versión más suave del LR discriminativo usada en el fine-tuning moderno (BEiT, DINOv2, fine-tunes de ViT-B). En lugar de agrupar capas en etapas, dale a cada capa un LR ligeramente menor que el de la capa superior:
+Una versión más suave del LR discriminativo usada en el ajuste fino moderno (BEiT, DINOv2, fine-tunes de ViT-B). En lugar de agrupar capas en etapas, dale a cada capa un LR ligeramente menor que el de la capa superior:
 
 ```math
-\text{lr\_layer}_k = \text{base\_lr} \cdot \text{decay}^{L - k}
+\text{lr\_layer}_k = \text{base\_lr} \cdot \text{decaimiento}^{L - k}
 ```
 
 Con decay = 0.75 y L = 12 bloques de transformer, el primer bloque entrena a `0.75^11 ≈ 0.04x` del LR de la cabeza. Importa más en los fine-tunes de transformers que en las CNN, donde los LR agrupados por etapas suelen bastar.
@@ -111,9 +111,9 @@ Con decay = 0.75 y L = 12 bloques de transformer, el primer bloque entrena a `0.
 Los entrenamientos con transfer learning necesitan dos números que no registrarías en una ejecución desde cero:
 
 - **Precisión solo con preentrenamiento** — la precisión de la cabeza con el backbone congelado. Este es tu piso.
-- **Precisión tras fine-tuning** — el mismo modelo después de entrenar extremo a extremo. Este es tu techo.
+- **Precisión tras ajuste fino** — el mismo modelo después de entrenar extremo a extremo. Este es tu techo.
 
-Si la precisión tras fine-tuning queda por debajo de la de solo preentrenamiento, tienes un bug de learning rate o de BN. Imprime siempre ambas.
+Si la precisión tras ajuste fino queda por debajo de la de solo preentrenamiento, tienes un bug de learning rate o de BN. Imprime siempre ambas.
 
 ```figure
 transfer-learning
@@ -156,7 +156,7 @@ print(f"frozen:    {frozen:>10,}")
 
 Solo `model.fc` es entrenable. El backbone es un extractor de características congelado.
 
-### Paso 3: Fine-tuning discriminativo
+### Paso 3: Ajuste fino discriminativo
 
 Una utilidad que construye grupos de parámetros con learning rates por etapa.
 
@@ -207,7 +207,7 @@ def freeze_bn_stats(model):
 
 Llámalo después de poner `model.train()` al comienzo de cada época. `model.train()` pasa todo a modo train; esto lo revierte solo para las capas de BN.
 
-### Paso 5: Un bucle mínimo de fine-tuning extremo a extremo
+### Paso 5: Un bucle mínimo de ajuste fino extremo a extremo
 
 ```python
 from torch.optim import SGD
@@ -251,7 +251,7 @@ def fine_tune(model, train_loader, val_loader, device, epochs=5, base_lr=1e-3, f
     return model
 ```
 
-Cinco épocas con la receta de arriba sobre CIFAR-10 llevan `ResNet18-IMAGENET1K_V1` de una precisión zero-shot con linear probe de ~70% a una precisión de ~93% tras fine-tuning. La cabeza sola se estancaría en torno al 86% sin tocar nunca el backbone.
+Cinco épocas con la receta de arriba sobre CIFAR-10 llevan `ResNet18-IMAGENET1K_V1` de una precisión zero-shot con linear probe de ~70% a una precisión de ~93% tras ajuste fino. La cabeza sola se estancaría en torno al 86% sin tocar nunca el backbone.
 
 ### Paso 6: Descongelamiento progresivo
 
@@ -285,7 +285,7 @@ Llama a `start()` una vez antes de la primera época. Llama a `unfreeze(epoch)` 
 
 ## Úsalo
 
-Para la mayoría de las tareas reales, `torchvision.models` + tres líneas es suficiente. La maquinaria más pesada de arriba cobra importancia cuando te encuentras con los problemas que los valores por defecto de las librerías no pueden arreglar.
+Para la mayoría de las tareas reales, `torchvision.models` + tres líneas es suficiente. La maquinaria más pesada de arriba cobra importancia cuando te encuentras con los problemas que los valores por defecto de las bibliotecas no pueden arreglar.
 
 ```python
 from torchvision.models import resnet50, ResNet50_Weights
@@ -304,7 +304,7 @@ Otros dos valores por defecto de nivel de producción:
 
 Esta lección produce:
 
-- `outputs/prompt-fine-tune-planner.md` — un prompt que elige entre extracción de características, descongelamiento progresivo y fine-tuning extremo a extremo según el tamaño del dataset, la distancia entre dominios y el presupuesto de cómputo.
+- `outputs/prompt-fine-tune-planner.md` — un prompt que elige entre extracción de características, descongelamiento progresivo y ajuste fino extremo a extremo según el tamaño del dataset, la distancia entre dominios y el presupuesto de cómputo.
 - `outputs/skill-freeze-inspector.md` — una skill que, dado un modelo de PyTorch, reporta qué parámetros son entrenables, qué capas de BatchNorm están en modo eval y si al optimizador se le están pasando realmente los parámetros entrenables.
 
 ## Ejercicios
@@ -318,13 +318,13 @@ Esta lección produce:
 | Término | Lo que dice la gente | Lo que significa en realidad |
 |------|----------------|----------------------|
 | Extracción de características | "Congelar y entrenar la cabeza" | Parámetros del backbone congelados; solo la nueva cabeza clasificadora recibe gradiente |
-| Fine-tuning | "Reentrenar extremo a extremo" | Todos los parámetros entrenables, normalmente con un LR mucho menor que en el entrenamiento desde cero |
+| Ajuste fino | "Reentrenar extremo a extremo" | Todos los parámetros entrenables, normalmente con un LR mucho menor que en el entrenamiento desde cero |
 | LR discriminativo | "LR menor para las primeras capas" | Grupos de parámetros del optimizador donde el LR de las primeras etapas es una fracción del LR de las últimas |
 | Decaimiento de LR por capa | "Gradiente suave de LR" | LR por capa multiplicado por decay^(L - k); común en los fine-tunes de transformers |
 | Olvido catastrófico | "El modelo perdió ImageNet" | Un LR demasiado alto sobrescribe las características preentrenadas antes de que se haya aprendido la señal de la nueva tarea |
 | Deriva de estadísticas de BN | "La running mean está mal" | running_mean/var de BatchNorm calculadas sobre una distribución distinta a la de la tarea actual, dañando la precisión en silencio |
 | Linear probe | "Backbone congelado + cabeza lineal" | Evaluación de las características preentrenadas — precisión del mejor clasificador lineal sobre la representación congelada |
-| Colapso catastrófico | "Todo predice una clase" | Ocurre al hacer fine-tuning con un LR lo bastante alto como para destruir las características antes de que los gradientes de la cabeza puedan estabilizar |
+| Colapso catastrófico | "Todo predice una clase" | Ocurre al hacer un ajuste fino con un LR lo bastante alto como para destruir las características antes de que los gradientes de la cabeza puedan estabilizar |
 
 ## Lecturas adicionales
 

@@ -1,17 +1,17 @@
 ---
 name: distributed-fsdp-ddp
-description: Bring up multi-rank training with a from-scratch DDP wrapper and an FSDP parameter sharding sketch on the gloo or nccl backend.
+description: Levanta un entrenamiento multirrango con un envoltorio DDP desde cero y un esbozo de fragmentación de parámetros FSDP sobre el backend gloo o nccl.
 version: 1.0.0
 phase: 19
 lesson: 48
 tags: [distributed, ddp, fsdp, collectives]
 ---
 
-## When to use
+## Cuándo usarlo
 
-The model fits on one device but you need more throughput (DDP). The model does not fit on one device (FSDP). Either case: a multi-rank training setup with the same code path.
+El modelo cabe en un solo dispositivo pero necesitas más rendimiento (DDP). El modelo no cabe en un solo dispositivo (FSDP). En ambos casos: una configuración de entrenamiento multirrango con el mismo camino de código.
 
-## Bring up the process group
+## Levantar el grupo de procesos
 
 ```python
 os.environ["MASTER_ADDR"] = "127.0.0.1"
@@ -19,27 +19,28 @@ os.environ["MASTER_PORT"] = str(port)
 dist.init_process_group(backend="gloo", rank=rank, world_size=world_size)
 ```
 
-`gloo` is the CPU backend; `nccl` is the GPU backend. Both implement the same collective surface.
+`gloo` es el backend de CPU; `nccl` es el backend de GPU. Ambos implementan la misma superficie de colectivas.
 
-## Wrap the model
+## Envolver el modelo
 
-1. On rank 0, build the model from your seed.
-2. Wrap it with the DDP shell.
-3. The shell's `__init__` calls `dist.broadcast(p.data, src=0)` for every parameter and buffer.
-4. After every `loss.backward()`, the trainer calls `sync_grads()`.
-5. `sync_grads()` calls `dist.all_reduce(p.grad, op=SUM)` and `p.grad.div_(world_size)`.
-6. Optimizer step on every rank with the same averaged gradient.
+1. En el rango 0, construye el modelo a partir de tu semilla.
+2. Envuélvelo con la cáscara de DDP.
+3. El `__init__` de la cáscara llama a `dist.broadcast(p.data, src=0)` por cada parámetro y búfer.
+4. Tras cada `loss.backward()`, el entrenador llama a `sync_grads()`.
+5. `sync_grads()` llama a `dist.all_reduce(p.grad, op=SUM)` y a `p.grad.div_(world_size)`.
+6. Paso del optimizador en cada rango con el mismo gradiente promediado.
 
-## Shard parameters (FSDP sketch)
+## Fragmentar parámetros (esbozo de FSDP)
 
-1. Flatten each parameter, pad to a multiple of `world_size`.
-2. Keep your shard locally; release the rest.
-3. Before forward, `dist.all_gather(...)` to rebuild the full tensor on every rank.
-4. After forward, drop the full tensor.
+1. Aplana cada parámetro y rellénalo hasta un múltiplo de `world_size`.
+2. Conserva tu fragmento en local; libera el resto.
+3. Antes de la pasada hacia adelante, `dist.all_gather(...)` para reconstruir el tensor completo en cada rango.
+4. Después de la pasada hacia adelante, descarta el tensor completo.
 
-## Failure modes
+## Modos de fallo
 
-- Skipping the broadcast: ranks start from different inits, diverge silently.
-- Forgetting to divide after sum: gradients scaled by world_size, optimizer steps too big.
-- Using cross-device rename for checkpoints: not atomic; same lesson 47 trap.
-- Mixing CPU and CUDA tensors on the same collective: backend mismatch, run hangs.
+- Omitir el broadcast: los rangos arrancan con inicializaciones distintas y divergen en silencio.
+- Olvidar dividir tras la suma: los gradientes quedan escalados por world_size y los pasos del optimizador son demasiado grandes.
+- Usar renombrado entre dispositivos para los checkpoints: no es atómico; la misma trampa de la lección 47.
+- Mezclar tensores de CPU y CUDA en la misma colectiva: desajuste de backend y la ejecución se cuelga.
+

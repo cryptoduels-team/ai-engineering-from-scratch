@@ -1,0 +1,78 @@
+{
+  "lesson": "10-cold-start-mitigation",
+  "title": "Mitigación del arranque en frío para LLMs serverless",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuánto tiempo suele tomar aproximadamente un arranque en frío de un modelo de 70B en un nodo nuevo, sin mitigaciones?",
+      "options": [
+        "3-8 minutos",
+        "Más de 1 hora",
+        "Menos de 10 segundos",
+        "30-60 segundos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué funcionalidad del lado de AWS recomienda la lección para precargar las imágenes de contenedor y que así desaparezca la descarga de imágenes del paso 2?",
+      "options": [
+        "Arquitectura de doble volumen de Bottlerocket referenciada desde EC2NodeClass",
+        "Ubicación de flotas de Spot",
+        "Solo snapshots de volúmenes EBS",
+        "Definiciones de tareas de ECS"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué funcionalidad de Modal ofrece lo más parecido a un \"arranque en caliente de GPU en segundos\" al deserializar el estado posterior a la carga directamente en la HBM?",
+      "options": [
+        "Snapshots de memoria de GPU (checkpoints)",
+        "Carga jerárquica de NVMe a DRAM",
+        "Run:ai Model Streamer",
+        "Migración en vivo"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la migración en vivo transfiere los tokens de entrada en lugar del KV cache entre nodos?",
+      "options": [
+        "El KV cache está cifrado y no se puede mover",
+        "La migración en vivo es obligatoria por el GDPR",
+        "Los tokens de entrada tienen mayor entropía",
+        "Recalcular el KV en el destino es más barato que transferir GB de KV cache por la red"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué capa serverless cambia el costo directo de GPU por una disponibilidad predecible al mantener al menos una réplica activa?",
+      "options": [
+        "Carga por niveles",
+        "Migración en vivo",
+        "Pool caliente con min_workers >= 1",
+        "Pre-carga de Bottlerocket"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué dice la lección que la mitigación del arranque en frío debe apilarse en varias capas en lugar de elegirse como una sola herramienta?",
+      "options": [
+        "Modal es dueño de todo el stack",
+        "Las cinco capas vienen incluidas en vLLM",
+        "Es un requisito regulatorio",
+        "Ninguna capa por sí sola elimina todos los pasos (provisión del nodo, descarga de la imagen, carga de los pesos, inicialización del motor); apilar capas comprime cada paso"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

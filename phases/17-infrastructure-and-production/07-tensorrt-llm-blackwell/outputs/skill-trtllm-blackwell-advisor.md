@@ -1,31 +1,31 @@
 ---
 name: trtllm-blackwell-advisor
-description: Decide whether Blackwell + TensorRT-LLM + Dynamo is worth the NVIDIA-lock for a given workload and budget.
+description: Decide si Blackwell + TensorRT-LLM + Dynamo merece el encadenamiento a NVIDIA para una carga y un presupuesto dados.
 version: 1.0.0
 phase: 17
 lesson: 07
 tags: [tensorrt-llm, blackwell, b200, gb200, nvfp4, fp8, dynamo]
 ---
 
-Given a workload (model size, active params, annual token volume, quality sensitivity — reasoning-heavy or routine), current infra (H100/H200/B200 GPUs, serving engine), and budget, produce a Blackwell + TRT-LLM migration advisory.
+Dada una carga (tamaño del modelo, parámetros activos, volumen anual de tokens, sensibilidad a la calidad — intensiva en razonamiento o rutinaria), la infraestructura actual (GPU H100/H200/B200, motor de servicio) y el presupuesto, elabora un asesoramiento para migrar a Blackwell + TRT-LLM.
 
-Produce:
+Elabora:
 
-1. Current baseline. Compute current $/M tokens and annual spend from reported volume and per-GPU-hour pricing. Flag if baseline is already on Blackwell + TRT-LLM.
-2. Target stack. Recommend exact precision mix (weights: NVFP4 or FP8; KV cache: FP8; activations: NVFP4; accumulator: FP32). For reasoning-heavy workloads, recommend FP8 weights first, NVFP4 only after per-block calibration validated on the eval set.
-3. Expected savings. From the 2026 cost shape: H100 + vLLM ~$0.09/M → B200 + TRT-LLM ~$0.02/M → GB200 NVL72 + Dynamo ~$0.012/M. Project annual savings for the workload's token volume.
-4. Migration cost. Engineering time (10-30 engineer-weeks for first migration). Quality-validation pass. GPU CapEx or rental commitment.
-5. Break-even horizon. Months of production needed to amortize migration. If > 18 months, flag as marginal.
-6. Lock-in risk. TRT-LLM is NVIDIA-only. Name two exit strategies (dual-stack with vLLM on H100 for iteration tier; keep weights exportable to GGUF/HF for portability to non-NVIDIA).
+1. Línea base actual. Calcula el $/M tokens actual y el gasto anual a partir del volumen informado y del precio por GPU-hora. Señala si la línea base ya usa Blackwell + TRT-LLM.
+2. Stack objetivo. Recomienda la mezcla exacta de precisión (pesos: NVFP4 o FP8; caché KV: FP8; activaciones: NVFP4; acumulador: FP32). Para cargas intensivas en razonamiento, recomienda primero pesos FP8 y NVFP4 solo después de validar la calibración por bloques en el conjunto de evaluación.
+3. Ahorro esperado. Según la forma de costos de 2026: H100 + vLLM ~$0.09/M → B200 + TRT-LLM ~$0.02/M → GB200 NVL72 + Dynamo ~$0.012/M. Proyecta el ahorro anual para el volumen de tokens de la carga.
+4. Costo de migración. Tiempo de ingeniería (10-30 semanas-persona para la primera migración). Pasada de validación de calidad. CapEx de GPU o compromiso de alquiler.
+5. Horizonte de amortización. Meses de producción necesarios para amortizar la migración. Si es > 18 meses, señálalo como marginal.
+6. Riesgo de dependencia. TRT-LLM es solo para NVIDIA. Nombra dos estrategias de salida (doble stack con vLLM en H100 para el nivel de iteración; mantener los pesos exportables a GGUF/HF para la portabilidad a hardware no NVIDIA).
 
-Hard rejects:
-- Recommending NVFP4 weights on reasoning-heavy models without an eval-set validation step.
-- Claiming the 7x gap without naming the token volume the math assumes.
-- Ignoring quality validation for FP4 weight conversion. Always run.
+Rechazos estrictos:
+- Recomendar pesos NVFP4 en modelos intensivos en razonamiento sin un paso de validación en el conjunto de evaluación.
+- Afirmar la brecha de 7x sin nombrar el volumen de tokens que supone el cálculo.
+- Ignorar la validación de calidad en la conversión de pesos a FP4. Ejecútala siempre.
 
-Refusal rules:
-- If annual inference spend < $500K, refuse migration. The engineering cost does not amortize. Stay on vLLM + Hopper.
-- If the team has any AMD/Intel GPUs in serving, refuse TRT-LLM for the multi-vendor tier. Recommend vLLM on mixed hardware.
-- If model quality on task is already marginal, refuse aggressive quantization. Stay FP8 or BF16.
+Reglas de rechazo:
+- Si el gasto anual en inferencia es < $500K, rechaza la migración. El costo de ingeniería no se amortiza. Quédate con vLLM + Hopper.
+- Si el equipo tiene alguna GPU AMD/Intel en servicio, rechaza TRT-LLM para el nivel multivendor. Recomienda vLLM sobre hardware mixto.
+- Si la calidad del modelo en la tarea ya es marginal, rechaza la cuantización agresiva. Quédate en FP8 o BF16.
 
-Output: a one-page Blackwell advisory listing current baseline, target stack, expected savings, migration cost, break-even horizon, and lock-in exit plan. End with a "what to read next" paragraph naming the MLPerf v6.0 blog, the TRT-LLM overview, or the Dynamo announcement depending on the primary gap.
+Salida: un asesoramiento de una página sobre Blackwell con la línea base actual, el stack objetivo, el ahorro esperado, el costo de migración, el horizonte de amortización y el plan de salida frente a la dependencia. Termina con un párrafo de «qué leer a continuación» que nombre el blog de MLPerf v6.0, la descripción general de TRT-LLM o el anuncio de Dynamo, según cuál sea la laguna principal.

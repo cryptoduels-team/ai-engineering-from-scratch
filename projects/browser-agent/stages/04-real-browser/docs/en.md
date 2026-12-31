@@ -1,55 +1,55 @@
-# Drive the real fixture and score the run
+# Controla el navegador en el escenario de prueba y puntúa la ejecución
 
-Stage 4 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 4 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Serve fixture.html over loopback and navigate to it with gstack browse. GstackDriver reads DOM observations, fills labels, clicks the observed button and captures a real screenshot. Commands use argument arrays instead of a shell. Run the same bounded policy with --live and compare its trace with the fixture backend. Keep completion scores separate for simulated and real-browser runs.
+Sirve fixture.html por loopback y navega hasta él con gstack browse. GstackDriver lee observaciones del DOM, rellena etiquetas, pulsa el botón observado y captura una captura de pantalla real. Los comandos usan arreglos de argumentos en lugar de un shell. Ejecuta la misma política acotada con `--live` y compara su traza con la del backend del fixture. Mantén separadas las puntuaciones de finalización de las ejecuciones simuladas y de navegador real.
 
-The boundary for this stage is `GstackDriver, scoreRuns`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `GstackDriver, scoreRuns`. Mantén intacto el comportamiento de las etapas anteriores: el calificador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-The real adapter navigates the configured loopback URL, reads labels through JavaScript, fills observed ids and captures browser-result.png. Its screenshot comes from Chromium; fixture mode deliberately reuses authored pixels.
+El adaptador real navega a la URL de loopback configurada, lee las etiquetas mediante JavaScript, rellena los identificadores observados y captura browser-result.png. Su captura proviene de Chromium; el modo de fixture reutiliza deliberadamente los píxeles escritos a mano.
 
 ```figure
 pj-browser-agent-4
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `GstackDriver, scoreRuns` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `GstackDriver, scoreRuns` en tu `main.ts`. Lee los tipos exportados en la referencia solo después de intentar el contrato. Conserva los nombres públicos del esqueleto para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función núcleo; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API público](../../../API.md) y las firmas tipadas del esqueleto. Devuelve los valores desde las funciones núcleo y deja que el controlador suministrado se encargue de leer archivos, analizar argumentos y presentar el resultado.
 
-Keep binary and arguments separate in execFileSync. A task value containing quotes remains one fill argument. Supply an allowed origin before navigation, then recheck it on every observation.
+Mantén separados el binario y los argumentos en execFileSync. Un valor de la tarea que contenga comillas sigue siendo un único argumento de relleno. Suministra un origen permitido antes de navegar y vuelve a comprobarlo en cada observación.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py browser-agent --init learning-artifacts/browser-agent`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una sola vez con `python3 scripts/project_test.py browser-agent --init learning-artifacts/browser-agent`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py browser-agent --stage 4 --path learning-artifacts/browser-agent --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra suministrada:
 
 ```bash
 cd learning-artifacts/browser-agent
 node cli.ts --task samples/contact.json --output browser-run.json
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Serve fixture.html at127.0.0.1:8877, set BROWSE_BIN, and run cli.ts --task samples/contact.json --live. Record the mode, action count and screenshot together.
+Sirve fixture.html en 127.0.0.1:8877, configura BROWSE_BIN y ejecuta cli.ts --task samples/contact.json --live. Registra juntos el modo, el número de acciones y la captura de pantalla.
 
-Offline mode exercises fixture transitions and recorded pixels. Pixel greenness is a fixture-specific signal, not general visual understanding. The live CLI is limited to explicitly allowed loopback pages.
+El modo sin conexión ejercita las transiciones del fixture y los píxeles registrados. El verdor de los píxeles es una señal específica del fixture, no comprensión visual general. La CLI en vivo se limita a páginas de loopback permitidas de forma explícita.
 
 
-## References
+## Referencias
 
-[Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/)
-[PNG specification](https://www.w3.org/TR/png-3/)
-[HTML form controls](https://html.spec.whatwg.org/multipage/forms.html)
+[Protocolo Chrome DevTools](https://chromedevtools.github.io/devtools-protocol/)
+[Especificación PNG](https://www.w3.org/TR/png-3/)
+[Controles de formulario HTML](https://html.spec.whatwg.org/multipage/forms.html)

@@ -1,4 +1,4 @@
-# Memoria, rules, skills y CI de Claude Code
+# Memoria, reglas, habilidades e integración continua en Claude Code
 
 > Pon la guía estable donde su alcance es verdadero, y las restricciones ejecutables donde el fallo es inaceptable.
 
@@ -41,7 +41,7 @@ precedencia, la divulgación progresiva y confundir guía con aplicación forzad
 | `CLAUDE.md` | Guía estable y concisa del repositorio y punteros | Manuales completos, estado transitorio, secretos |
 | Archivos importados | Instrucciones compartidas de apoyo cerca de sus responsables | Grafos circulares o invisibles de instrucciones |
 | Rules de ruta | Guía verdadera solo para archivos coincidentes | Reglas globales copiadas en cada tarea |
-| Skill | Procedimiento o playbook de dominio reutilizable cargado cuando es relevante | Hechos de una sola vez o autorización dura |
+| Skill | Procedimiento o guía de dominio reutilizable que se carga cuando es relevante | Hechos de una sola vez o autorización dura |
 | Command | Nombre de compatibilidad para un workflow invocado explícitamente por el usuario | Paquetes nuevos de varios pasos sin estructura de Skill |
 | Agent | Rol acotado con contexto y herramientas aisladas | Funciones de utilidad deterministas |
 | Hook | Validación, bloqueo, normalización o automatización determinista | Juicio semántico abierto |
@@ -52,7 +52,7 @@ fusionado en Skills. Los archivos bajo `.claude/commands/` siguen siendo
 compatibles, mientras que `.claude/skills/<name>/SKILL.md` es el paquete
 preferido para workflows nuevos. Los campos exactos, la precedencia y la
 disponibilidad del producto pueden cambiar. Verifica la documentación actual de
-Claude Code antes de implementar. El blueprint CCAR-F de julio de 2026 espera que
+Claude Code antes de implementar. El temario de CCAR-F de julio de 2026 espera que
 entiendas la jerarquía, rules, comandos, Skills, agentes, memoria, planificación y
 workflows headless.
 
@@ -79,17 +79,17 @@ Excluye:
 - valores de secretos
 - instrucciones que aplican solo a un directorio
 
-Trátalo como un router de onboarding, no como un volcado de conocimiento.
+Trátalo como un enrutador de incorporación, no como un volcado de conocimiento.
 
 ### Coloca las instrucciones en el alcance verdadero más estrecho
 
 ```mermaid
 flowchart TD
-    U["User preferences\nall projects"] --> P["Project guidance\nrepository"]
-    P --> R1["Path rules\nAPI files"]
-    P --> R2["Path rules\ndocumentation"]
-    P --> R3["Path rules\ninfrastructure"]
-    R1 --> T["Current task context"]
+    U["Preferencias del usuario\ntodos los proyectos"] --> P["Instrucciones del proyecto\nrepositorio"]
+    P --> R1["Reglas por ruta\narchivos de la API"]
+    P --> R2["Reglas por ruta\ndocumentación"]
+    P --> R3["Reglas por ruta\ninfraestructura"]
+    R1 --> T["Contexto de la tarea actual"]
     R2 --> T
     R3 --> T
 ```
@@ -133,7 +133,7 @@ Buenas Skills:
 - revisión de migración de base de datos
 - triaje de incidentes
 - generación de release notes
-- checklist de modelo de amenaza
+- lista de comprobación del modelo de amenaza
 - entrevista de decisión de arquitectura
 
 La Skill debería definir entradas, secuencia, evidencia, salida y condiciones de
@@ -211,16 +211,16 @@ turns; `isolation: worktree` da a un agente de edición un checkout separado.
 ```markdown
 ---
 name: migration-auditor
-description: Audit migration safety when a change touches migrations/. Return evidence and blockers; do not edit.
+description: Revisa la seguridad de las migraciones cuando un cambio afecte a migrations/. Devuelve evidencias e impedimentos sin editar.
 tools: Read, Grep, Glob, Bash
 maxTurns: 10
 isolation: worktree
 ---
 
-Inspect only the assigned migration and adjacent schema code.
-Stop after ten turns or twenty minutes, whichever comes first.
-Return JSON with status, evidence, blockers, and next_step.
-Never replace missing evidence with an assumption.
+Inspecciona solo la migración asignada y el código de esquema relacionado.
+Detente tras diez turnos o veinte minutos, lo que suceda primero.
+Devuelve JSON con status, evidence, blockers y next_step.
+Nunca sustituyas la falta de evidencia por una suposición.
 ```
 
 Un límite de turns o de tiempo es una condición de parada, no evidencia de
@@ -338,7 +338,7 @@ Confirma si el exit `2` puede bloquear el evento elegido. Bloquea `PreToolUse` y
 niega `PermissionRequest`; no puede deshacer una acción observada por
 `PostToolUse`.
 
-### Diseña el CI headless como un reviewer nuevo
+### Diseña el CI headless como un revisor nuevo
 
 Claude Code headless puede ejecutarse de forma no interactiva con modo de
 impresión y salida estructurada. Verifica las flags y esquemas actuales antes de
@@ -358,7 +358,7 @@ CI no debería heredar una sesión interactiva de desarrollador. La reproducibil
 requiere estado nuevo.
 
 Nota de producto, verificada el 2026-08-09: el producto gestionado de Code Review
-de Anthropic es una research preview para planes Team y Enterprise. Él y la
+de Anthropic es una vista previa de investigación para los planes Team y Enterprise. Él y la
 GitHub Action oficial son opciones operativas separadas. El Code Review gestionado
 reporta hallazgos de pull-request pero no aprueba ni bloquea.
 `anthropics/claude-code-action@v1` se ejecuta dentro de un workflow de
@@ -394,7 +394,7 @@ política local oculta no puede gobernar CI.
 Rompe un glob de ruta documentado, inspecciona qué rutas de fixture cargan la regla
 y repara el alcance sin mover la guía estrecha de vuelta al archivo raíz. Luego
 ejecuta el checker de Skill entregado con una ruta de migración y un intento de
-traversal:
+traversal de rutas:
 
 ```bash
 python3 outputs/migration-review-skill/scripts/check_scope.py migrations/2026_add_index.sql
@@ -404,7 +404,7 @@ python3 outputs/migration-review-skill/scripts/check_scope.py ../secrets.sql
 ## Artefacto entregado
 
 El [`outputs/configuration-scope-audit.md`](../outputs/configuration-scope-audit.md)
-relleno registra fixtures de glob testeado, un límite de allow y deny, un subagente
+relleno registra fixtures de glob probados, un límite de allow y deny, un subagente
 acotado, distribución de plugin, salida exacta de hook y el contrato de CI nuevo.
 El directorio [`outputs/migration-review-skill/`](../outputs/migration-review-skill/)
 entrega un `SKILL.md` real, un script determinista y una referencia bajo demanda.
@@ -438,9 +438,9 @@ canónicos, restricciones de seguridad y enlaces a las rules de ruta.
 
 Crea rules separadas para:
 
-- `src/api/**`: tests de contrato y autorización
+- `src/api/**`: pruebas de contrato y autorización
 - `migrations/**`: requisitos append-only y de rollback
-- `docs/**`: checks de estilo y enlaces
+- `docs/**`: comprobaciones de estilo y enlaces
 
 ### Skills y comandos
 
@@ -561,7 +561,7 @@ política de seguridad y aprobaciones aplican los invariantes.
 | Subagent | Trabajador paralelo ilimitado | Un contexto separado con rol declarado, herramientas, presupuesto de turns y contrato de resultado |
 | Plugin | Un archivo de prompt | Un bundle versionado de Skills, agentes, hooks, servidores MCP y configuración relacionada |
 | Hook | Instrucción del modelo | Código determinista alrededor de un evento del ciclo de vida |
-| Headless mode | Chat interactivo sin UI | Ejecución no interactiva desde entradas declaradas con salida legible por máquina |
+| Modo headless | Chat interactivo sin interfaz | Ejecución no interactiva desde entradas declaradas con salida legible por máquina |
 
 ## Lectura adicional
 

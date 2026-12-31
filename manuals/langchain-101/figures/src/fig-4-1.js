@@ -62,7 +62,7 @@ const small = (f, y, nodes, label, edges) => {
 module.exports = figure('fig-4-1', {
   height: 512,
   title: 'Qué construye cada argumento de create_agent',
-  desc: `Tres grafos compilados leídos del capture kit. create_agent con un modelo y sin tools tiene ${bare.length} nodos: ${bare.join(', ')}. Agregar tools=[add] agrega el nodo tools, ${withTools.length} nodos. Agregar middleware=[A, B, C] con los cuatro hooks de nodo agrega ${hooks.length} nodos de hook, ${mwNodes.length} en total, dibujado como una cuadrícula con las ${mwEdges.length} aristas del grafo: los hooks before corren A, B, C, los hooks after_model corren C, B, A, y A.after_model enruta a tools, de vuelta a A.before_model, o a los hooks after_agent. Una arista ámbar punteada sale de un nodo con más de un nodo next. system_prompt y response_format no agregan ningún nodo. Cambian cada petición dentro del nodo model. Cada agent recibe el config recursion_limit ${config.recursion_limit} y stream_mode ${streamMode}.`,
+  desc: `Tres grafos compilados leídos del kit de captura. create_agent con un modelo y sin tools tiene ${bare.length} nodos: ${bare.join(', ')}. Agregar tools=[add] agrega el nodo tools, ${withTools.length} nodos. Agregar middleware=[A, B, C] con los cuatro hooks de nodo agrega ${hooks.length} nodos de hook, ${mwNodes.length} en total, dibujado como una cuadrícula con las ${mwEdges.length} aristas del grafo: los hooks before corren A, B, C, los hooks after_model corren C, B, A, y A.after_model enruta a tools, de vuelta a A.before_model, o a los hooks after_agent. Una arista ámbar punteada sale de un nodo con más de un nodo next. system_prompt y response_format no agregan ningún nodo. Cambian cada petición dentro del nodo model. Cada agente recibe el config recursion_limit ${config.recursion_limit} y stream_mode ${streamMode}.`,
 }, f => {
   f.kicker(20, 18, 'los nodos del grafo compilado');
   small(f, 50, bare, 'create_agent(model)', [{ from: bare[0], to: bare[1] }, { from: bare[1], to: bare[2] }]);
@@ -95,7 +95,7 @@ module.exports = figure('fig-4-1', {
       f.path(`M${a.cx} ${down ? a.y + H : a.y} V${mid} H${tx} V${down ? b.y - 1 : b.y + H + 1}`, style);
     }
   }
-  f.text(20, 464, 'Sólido: el único nodo next. Ámbar punteado: conditional edge, el next se elige en tiempo de run.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 464, 'Sólido: el único nodo next. Ámbar punteado: arista condicional, el next se elige en tiempo de ejecución.', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(20, 482, 'system_prompt y response_format no agregan nodo: cambian cada petición dentro de model.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 500, `Cada agent también recibe recursion_limit ${config.recursion_limit} y stream_mode ${streamMode} en su config.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 500, `Cada agente también recibe recursion_limit ${config.recursion_limit} y stream_mode ${streamMode} en su config.`, { size: 11, serif: true, hue: 'ink-soft' });
 });

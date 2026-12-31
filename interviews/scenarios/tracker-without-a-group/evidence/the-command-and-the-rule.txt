@@ -7,4 +7,4 @@ note: La última línea nombra el error que ves sin el group.
 -e MILES_EXTRA_ARGS="--use-wandb --wandb-mode offline --wandb-project miles-lab --wandb-group plain --wandb-dir /root/lab/runs/plain/wandb"
 ```
 
-Keep `--wandb-group`. Without it, the run stops at start with `TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'`. The log should show `W&B offline mode enabled. Data will be saved locally.`, and an `offline-run-` folder appears under `~/miles-lab/runs/plain/wandb/wandb/`.
+Mantén `--wandb-group`. Sin él, la ejecución se detiene al iniciar con `TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'`. El log debería mostrar `W&B offline mode enabled. Data will be saved locally.`, y aparece una carpeta `offline-run-` debajo de `~/miles-lab/runs/plain/wandb/wandb/`.

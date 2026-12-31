@@ -2,10 +2,10 @@
 
 > Todo leaderboard de modelos generativos cita FID, CLIP score y una tasa de victorias de una arena de preferencia humana. Cada número tiene un modo de fallo que un investigador decidido puede manipular. Si no conoces los modos de fallo, no puedes distinguir una mejora real de una ejecución manipulada.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 8 · 01 (Taxonomía), Fase 2 · 04 (Métricas de evaluación)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 8 · 01 (Taxonomía), Fase 2 · 04 (Métricas de evaluación)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -19,7 +19,7 @@ También verás: IS (inception score, en gran parte retirado), KID, CMMD, ImageR
 
 ## El concepto
 
-![FID, CLIP, and preference: three axes, different failure modes](../assets/evaluation.svg)
+![FID, CLIP y preferencias: tres dimensiones que revelan fallos distintos](../assets/evaluation.svg)
 
 ### FID — calidad de las muestras
 
@@ -152,7 +152,7 @@ Guarda `outputs/skill-eval-report.md`. La skill toma un nuevo checkpoint de mode
 
 1. **Fácil.** Ejecuta `code/main.py`. Compara el FID con N=100 vs N=1000 sobre las mismas distribuciones sintéticas. Reporta la magnitud del sesgo.
 2. **Medio.** Implementa CMMD a partir de características sintéticas estilo CLIP (hazte a la fórmula en Jayasumana et al., 2024). Compara su sensibilidad ante diferencias de calidad frente al FID.
-3. **Difícil.** Replica el montaje de HPSv2: toma 1000 pares imagen-prompt de un subconjunto de Pick-a-Pic, haz fine-tuning de un pequeño scorer basado en CLIP sobre las preferencias y mide su concordancia con un conjunto held-out.
+3. **Difícil.** Replica el montaje de HPSv2: toma 1000 pares imagen-prompt de un subconjunto de Pick-a-Pic, haz un ajuste fino de un pequeño scorer basado en CLIP sobre las preferencias y mide su concordancia con un conjunto held-out.
 
 ## Términos clave
 
@@ -169,7 +169,7 @@ Guarda `outputs/skill-eval-report.md`. La skill toma un nuevo checkpoint de mode
 
 ## Nota de producción: la evaluación también es una carga de inferencia
 
-Ejecutar el FID sobre 10k muestras implica generar 10k imágenes. Para un SDXL base de 50 pasos a 1024² en una única L4, eso son ~11 horas de inferencia con una sola petición a la vez. Los budgets de evaluación son reales, y el planteamiento es exactamente el escenario de inferencia offline (maximizar el throughput, ignorar el TTFT):
+Ejecutar el FID sobre 10k muestras implica generar 10k imágenes. Para un SDXL base de 50 pasos a 1024² en una única L4, eso son ~11 horas de inferencia con una sola petición a la vez. Los budgets de evaluación son reales, y el planteamiento es exactamente el escenario de inferencia offline (maximizar el rendimiento, ignorar el TTFT):
 
 - **Lotes grandes, olvídate de la latencia.** La evaluación offline = batching estático al mayor tamaño que quepa en memoria. `pipe(...).images` con `num_images_per_prompt=8` en una H100 de 80 GB corre 4-6× más rápido en tiempo de reloj (wall-clock) que una sola petición a la vez.
 - **Cachea las características reales.** La extracción de características con Inception (FID) o CLIP (CLIP score, CMMD) sobre el conjunto real de referencia se ejecuta *una vez* y se guarda como `.npz`. No la recomputes en cada evaluación.

@@ -1,0 +1,90 @@
+{
+  "lesson": "33-instructions-as-executable-constraints",
+  "title": "Instrucciones de agente como restricciones ejecutables",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia entre una regla aspiracional y una regla operativa?",
+      "options": [
+        "Las reglas aspiracionales requieren un gerente",
+        "Las reglas aspiracionales no tienen verificación ('ten cuidado'); las reglas operativas llevan una función que se puede verificar por máquina y que el workbench puede ejecutar",
+        "Las reglas aspiracionales son de pago; las reglas operativas son gratuitas",
+        "Las reglas operativas son más largas"
+      ],
+      "correct": 1,
+      "explanation": "Las reglas operativas se pueden probar; las reglas aspiracionales son deseos."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Con cuáles cinco categorías cubre la lección la mayoría de las reglas?",
+      "options": [
+        "Planificar, actuar, reflexionar, refinar, lanzar",
+        "Read, write, exec, fork, exit",
+        "Bajo, medio, alto, crítico, fatal",
+        "Startup, prohibido, definición de hecho, incertidumbre, aprobación"
+      ],
+      "correct": 3,
+      "explanation": "Startup, prohibido, definición de hecho, manejo de incertidumbre y límites de aprobación son las cinco."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué etiqueta de severidad detiene la ejecución y requiere una anulación del operador?",
+      "options": [
+        "soft",
+        "warn",
+        "block",
+        "info"
+      ],
+      "correct": 2,
+      "explanation": "block es el fallo duro; warn añade anotaciones; info reporta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué recomienda la lección etiquetar la severidad al escribirla?",
+      "options": [
+        "Los linters lo exigen",
+        "Los equipos exageran la severidad al inicio y la debilitan bajo presión de plazos; escribir la severidad desde el principio obliga a calibrarla",
+        "Se ve más bonito en markdown",
+        "Ahorra tokens"
+      ],
+      "correct": 1,
+      "explanation": "La calibración de la severidad debe ser deliberada, no añadida a posteriori bajo presión."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el patrón markdown como fuente y JSON como caché?",
+      "options": [
+        "Reemplaza markdown",
+        "Cifra las reglas",
+        "Deshabilita la revisión",
+        "agent-rules.md es el archivo que se escribe a mano; agent-rules.lock.json es una caché de ruta crítica regenerada por un hook de pre-commit (misma estructura que package.json + lock)"
+      ],
+      "correct": 3,
+      "explanation": "El markdown sigue siendo revisable; el parseo de JSON queda fuera de la ruta crítica."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la expiración de reglas como mecanismo de forzado?",
+      "options": [
+        "Las reglas con más de 24 horas fallan en modo cerrado",
+        "Cada regla lleva un expires_at (90 días por defecto); las reglas que nunca se activan disparan una revisión trimestral para justificarlas, debilitarlas o eliminarlas",
+        "Las reglas expiran automáticamente; no hace falta revisión",
+        "Las reglas expiran cuando la caché se llena"
+      ],
+      "correct": 1,
+      "explanation": "Los datos de Cloudflare mostraron que los conjuntos con expiración se mantuvieron por debajo de 30 reglas; los que no la tenían crecieron a más de 80 reglas sin usar."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo se relacionan las reglas con las salvaguardas del framework?",
+      "options": [
+        "Las reglas reemplazan a las salvaguardas",
+        "Solo una de las dos es necesaria",
+        "Las salvaguardas aplican las reglas en tiempo de ejecución; el conjunto de reglas es el contrato legible por humanos que esas salvaguardas implementan",
+        "Las salvaguardas son una alternativa a las reglas"
+      ],
+      "correct": 2,
+      "explanation": "Ambas son necesarias: el runtime detecta las violaciones; el conjunto de reglas demuestra que el runtime está haciendo lo correcto."
+    }
+  ]
+}

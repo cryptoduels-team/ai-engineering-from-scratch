@@ -1,59 +1,59 @@
-# Local validation of the project expansion
+# Validación local de la ampliación de proyectos
 
-Validated on 2026-10-09 on macOS arm64 with Python 3.12.14, Node 25.6.1, Go 1.26.0 and Rust 1.95.0. All inputs described below were authored fixtures or independent local test inputs. No model credentials were required.
+Validado el 2026-10-09 en macOS arm64 con Python 3.12.14, Node 25.6.1, Go 1.26.0 y Rust 1.95.0. Todas las entradas descritas abajo fueron fixtures creados para el curso o entradas de prueba locales independientes. No se requirieron credenciales de modelos.
 
-The [2026-09-29 validation snapshot](validation/2026-09-29.md) retains earlier catalog, optional SDK and integration evidence. Those historical checks are distinct from the current results below.
+La [instantánea de validación del 2026-09-29](validation/2026-09-29.md) conserva evidencia anterior del catálogo, de SDK opcionales y de integraciones. Esas comprobaciones históricas son distintas de los resultados actuales de abajo.
 
-## Scope and results
+## Alcance y resultados
 
-The starting catalog had 48 ready projects and 52 plans. This change implements 26 of those plans, exactly half, and adds Sensitive Text Redaction Gate and Dataset Contract Gate. The resulting catalog has **76 ready projects and 26 plans, 102 total**.
+El catálogo inicial tenía 48 proyectos listos y 52 planes. Este cambio implementa 26 de esos planes, exactamente la mitad, y agrega Sensitive Text Redaction Gate y Dataset Contract Gate. El catálogo resultante tiene **76 proyectos listos y 26 planes, 102 en total**.
 
-- The full strict core grader passed all 76 projects and 308 stages with 2,049 tests and no skips. A subsequent glossary layout regression added one test; its focused 25-test run passed. Current coverage is **2,050 passing tests**, including **668 across the 112 new stages**.
-- All 28 additions passed their documented CLI/demo, a separate own-input scenario and an exported-artifact consumer. Fresh stage-one learner starters failed as intended. The 48 pre-existing canonical demos also exited successfully in isolated copies with their fixtures.
-- All 112 new stage figures mounted in the built course site and changed calculated output when their inputs were exercised.
-- The 23 additions that produce browser interfaces were served locally and inspected at 1280×800 and 390×844, in light and dark themes. Their controls and applicable downloads were exercised. The remaining five produce CLI/JSON artifacts, which were executed and consumed directly.
-- Project data, certificate, figure-runtime and existing figure tests passed: 62 tests. Project copy tests passed: 3 tests. Strict project build, course build, lesson audit, certification audit and README-count checks passed.
+- El calificador central completo en modo estricto aprobó los 76 proyectos y 308 etapas con 2.049 pruebas y sin omisiones. Una regresión posterior del diseño del glosario agregó una prueba; su ejecución focalizada de 25 pruebas pasó. La cobertura actual es de **2.050 pruebas aprobadas**, incluidas **668 en las 112 etapas nuevas**.
+- Las 28 incorporaciones aprobaron su CLI y su demostración documentados, un escenario aparte con entrada propia y un consumidor del artefacto exportado. Los starters nuevos de la etapa uno fallaron como se esperaba. Las 48 demostraciones canónicas preexistentes también terminaron con éxito en copias aisladas con sus fixtures.
+- Las 112 figuras nuevas de etapa se montaron en el sitio del curso compilado y cambiaron la salida calculada cuando se ejercitaron sus entradas.
+- Las 23 incorporaciones que producen interfaces de navegador se sirvieron localmente y se inspeccionaron a 1280×800 y 390×844, en temas claro y oscuro. Se ejercitaron sus controles y las descargas aplicables. Las cinco restantes producen artefactos de CLI o JSON, que se ejecutaron y consumieron directamente.
+- Pasaron las pruebas de datos de proyecto, certificados, runtime de figuras y figuras existentes: 62 pruebas. Las pruebas de copia de proyecto pasaron: 3 pruebas. Pasaron la compilación estricta de proyectos, la compilación del curso, la auditoría de lecciones, la auditoría de certificaciones y las comprobaciones de conteos del README.
 
-Each project includes recorded initialization/grading and output GIFs, PNG posters and recording receipts under its `media/` directory. Browser output recordings capture the generated interface. CLI-only projects capture command output. Machine-specific repository and Python paths in terminal recordings are normalized; recorded results and timings are retained.
+Cada proyecto incluye GIF grabados de inicialización y calificación, y de salida, pósters PNG y recibos de grabación en su directorio `media/`. Las grabaciones de salida de navegador capturan la interfaz generada. Los proyectos solo de CLI capturan la salida de los comandos. Las rutas de repositorio y de Python específicas de la máquina en las grabaciones de terminal se normalizan; los resultados y tiempos registrados se conservan.
 
-## Manual scenarios
+## Escenarios manuales
 
-The two additional projects are Dataset Contract Gate and Sensitive Text Redaction Gate. Every other row completes an existing roadmap entry. Test totals below count the latest passing stage runs.
+Los dos proyectos adicionales son Dataset Contract Gate y Sensitive Text Redaction Gate. Todas las demás filas completan una entrada existente de la hoja de ruta. Los totales de pruebas de abajo cuentan las últimas ejecuciones de etapa aprobadas.
 
-| Project | Languages | Tests | Local scenario and consumer evidence |
+| Proyecto | Lenguajes | Pruebas | Escenario local y evidencia del consumidor |
 |---|---|---:|---|
-| [API Tutorial Runner](api-tutorial-runner/) | TypeScript | 24 | Ran real loopback HTTP with pass/fail/skip, accepted a browser correction, then replayed a corrected own-input tutorial with all three steps passing. |
-| [Bookmark Path Organizer](bookmark-path-organizer/) | TypeScript | 24 | Imported independent nested bookmarks; reordered the browser reading path, saved read progress and consumed that JSON in a new CLI run. |
-| [Catalog Record Linker](catalog-record-linker/) | Python | 20 | Resolved a title/year conflict, retained an unmatched record and consumed a three-row crosswalk into two source-preserving entities. |
-| [Chart Storyboard Builder](chart-storyboard-builder/) | Python | 20 | Preserved an absent month and negative values; parsed SVGs as XML and reproduced both charts from exported specifications. Mobile charts retain readable labels inside scroll regions. |
-| [Community Learning Path Finder](community-learning-path-finder/) | Python | 20 | Selected a prerequisite route within budget, exposed a missing prerequisite and reimported completion to reduce remaining time. |
-| [Configuration Drift Explainer](configuration-drift-explainer/) | Go | 21 | Ran layered configuration through the CLI, consumed the drift report and checked precedence, missing values and redacted exports. |
-| [CSV Repair Workbench](csv-repair-workbench/) | Python | 20 | Normalized independent labels, reviewed an ambiguous date, parsed the cleaned CSV and replayed the exported recipe on a second table. |
-| [Database Migration Rehearsal](database-migration-rehearsal/) | Python | 20 | Verified the source database remained byte-for-byte unchanged; reversible index changes passed and equal-row-count content corruption failed. |
-| [Dataset Contract Gate](dataset-contract-gate/) | Python | 27 | Supplied independent rows with a Boolean in an integer field and duplicate IDs. The CLI exited 1; independent consumers found one accepted row and three quarantined rows. |
-| [Decision Tradeoff Explorer](decision-tradeoff-explorer/) | TypeScript | 28 | Changed browser weights, exported a chosen scenario and consumed the JSON. Extreme finite weights and prototype-named criterion IDs have regression coverage. |
-| [Diagram Reading Companion](diagram-reading-companion/) | TypeScript | 25 | Navigated SVG nodes, edited an explanation, approved the order and reimported the browser export. Own-input SVG control-name collisions were checked. |
-| [Download Folder Sort Desk](download-folder-sort-desk/) | Python | 21 | Nested case-conflicting names received unique destinations. Duplicate bytes stayed explicit; changing source bytes invalidated an old approval. |
-| [Field Notes Map Builder](field-notes-map-builder/) | TypeScript | 24 | Grouped independent dateline coordinates using distance evidence; reviewed a browser group and consumed GeoJSON without losing observations. |
-| [Glossary Hovercard Publisher](glossary-hovercard-publisher/) | TypeScript | 25 | Published an independent glossary, opened the inline definition controls and parsed exported glossary JSON. Inline annotations retain valid paragraph and emphasis structure. |
-| [Hedged Request Lab](hedged-request-lab/) | Go | 21 | Ran baseline and delayed duplicate GETs against actual loopback endpoints; independently consumed latency and service-work receipts, including work after cancellation. |
-| [Infrastructure Plan Explainer](infrastructure-plan-explainer/) | Python | 20 | Resolved nested module and instance references, retained unknown endpoints and verified that secrets and raw variables were absent from exports. |
-| [Kubernetes Event Storyboard](kubernetes-event-storyboard/) | Go, TypeScript | 27 | Joined authored Event/workload snapshots by UID, retained revision uncertainty, filtered Warning events in the browser and consumed redacted context JSON. |
-| [Log Volume Reduction Lab](log-volume-reduction-lab/) | Rust, Python | 29 | Ran the compiled Rust reducer on supplied logs and consumed its output in Python; checked retained error evidence and byte/count accounting. |
-| [Plain Language Rewrite Desk](plain-language-rewrite-desk/) | TypeScript | 24 | Accepted one browser proposal and retained another original paragraph; reimported decisions and consumed Markdown with recorded facts preserved. |
-| [Retry Storm Lab](retry-storm-lab/) | Go, TypeScript | 26 | Exercised deterministic replay and actual loopback HTTP. The shared retry budget capped 20 clients at 32 total calls; separate CLI policies exposed different recovery/load tradeoffs. |
-| [Sensitive Text Redaction Gate](sensitive-text-redaction-gate/) | Python | 30 | Used independent JSONL with an email, punctuated IPv4, literal and Unicode. Three spans were removed; JSONL and receipt consumers found no original matches in the HTML. |
-| [Service Ownership Navigator](service-ownership-navigator/) | TypeScript | 24 | Queried independent paths, surfaced ownership conflict evidence, filtered the browser directory and parsed the downloaded handoff packet. |
-| [Signed Webhook Inbox](signed-webhook-inbox/) | Go | 26 | Used an independent Python HMAC producer against the receiver, restarted its process, verified duplicate/conflicting delivery behavior and consumed one replay receipt. The canonical demo also passed twice. |
-| [Streaming Answer Recovery](streaming-answer-recovery/) | TypeScript, Go | 32 | Recovered an interrupted browser stream from Caf to Café with four accepted events, replayed its downloaded trace in Node and checked explicit cancellation. |
-| [Subtitle Localization Desk](subtitle-localization-desk/) | Python | 22 | Withheld WebVTT before approval, applied reviewed translations and round-tripped cue IDs/times/settings. Whitespace-only cue-block injection is rejected. |
-| [UI String Localization Workbench](ui-string-localization-workbench/) | TypeScript | 24 | Changed preview variables, approved one valid proposal, rejected a placeholder mismatch and reimported the browser export into a one-key locale catalog. |
-| [Vocabulary Autocomplete Pad](vocabulary-autocomplete-pad/) | TypeScript | 24 | Accepted an actual browser suggestion, exported its model and reused it in another CLI input. Independent text checked token/history behavior. |
-| [Workshop Materials Planner](workshop-materials-planner/) | Python | 20 | Verified inch-to-centimeter conversion and a 23.80 cm shortage; retained an unknown conversion. Browser participant changes were exported and consumed by the CLI. |
+| [API Tutorial Runner](api-tutorial-runner/) | TypeScript | 24 | Ejecutó HTTP real por loopback con aprobado, fallo y omisión, aceptó una corrección del navegador y luego reprodujo un tutorial corregido con entrada propia con los tres pasos aprobados. |
+| [Bookmark Path Organizer](bookmark-path-organizer/) | TypeScript | 24 | Importó marcadores anidados independientes; reordenó la ruta de lectura del navegador, guardó el progreso de lectura y consumió ese JSON en una nueva ejecución de CLI. |
+| [Catalog Record Linker](catalog-record-linker/) | Python | 20 | Resolvió un conflicto de título y año, conservó un registro sin coincidencia y consumió una tabla cruzada de tres filas en dos entidades que preservan su origen. |
+| [Chart Storyboard Builder](chart-storyboard-builder/) | Python | 20 | Conservó un mes ausente y valores negativos; analizó los SVG como XML y reprodujo ambos gráficos desde las especificaciones exportadas. Los gráficos móviles conservan etiquetas legibles dentro de regiones con desplazamiento. |
+| [Community Learning Path Finder](community-learning-path-finder/) | Python | 20 | Seleccionó una ruta de prerrequisitos dentro del presupuesto, expuso un prerrequisito faltante y reimportó la finalización para reducir el tiempo restante. |
+| [Configuration Drift Explainer](configuration-drift-explainer/) | Go | 21 | Ejecutó configuración por capas a través de la CLI, consumió el informe de deriva y comprobó precedencia, valores ausentes y exportaciones censuradas. |
+| [CSV Repair Workbench](csv-repair-workbench/) | Python | 20 | Normalizó etiquetas independientes, revisó una fecha ambigua, analizó el CSV limpio y reprodujo la receta exportada sobre una segunda tabla. |
+| [Database Migration Rehearsal](database-migration-rehearsal/) | Python | 20 | Verificó que la base de datos de origen permaneciera idéntica byte a byte; los cambios de índice reversibles pasaron y la corrupción de contenido con igual número de filas falló. |
+| [Dataset Contract Gate](dataset-contract-gate/) | Python | 27 | Suministró filas independientes con un booleano en un campo entero e IDs duplicados. La CLI salió con 1; consumidores independientes encontraron una fila aceptada y tres en cuarentena. |
+| [Decision Tradeoff Explorer](decision-tradeoff-explorer/) | TypeScript | 28 | Cambió pesos en el navegador, exportó un escenario elegido y consumió el JSON. Pesos finitos extremos e IDs de criterio con nombres de prototipo tienen cobertura de regresión. |
+| [Diagram Reading Companion](diagram-reading-companion/) | TypeScript | 25 | Navegó por nodos SVG, editó una explicación, aprobó el orden y reimportó la exportación del navegador. Se comprobaron colisiones de nombres de control en SVG con entrada propia. |
+| [Download Folder Sort Desk](download-folder-sort-desk/) | Python | 21 | Los nombres anidados con conflicto de mayúsculas recibieron destinos únicos. Los bytes duplicados siguieron siendo explícitos; cambiar los bytes de origen invalidó una aprobación anterior. |
+| [Field Notes Map Builder](field-notes-map-builder/) | TypeScript | 24 | Agrupó coordenadas independientes de línea de fecha usando evidencia de distancia; revisó un grupo en el navegador y consumió GeoJSON sin perder observaciones. |
+| [Glossary Hovercard Publisher](glossary-hovercard-publisher/) | TypeScript | 25 | Publicó un glosario independiente, abrió los controles de definición en línea y analizó el JSON de glosario exportado. Las anotaciones en línea conservan la estructura válida de párrafos y énfasis. |
+| [Hedged Request Lab](hedged-request-lab/) | Go | 21 | Ejecutó GET de referencia y duplicados retardados contra endpoints reales de loopback; consumió de forma independiente los recibos de latencia y de trabajo del servicio, incluido el trabajo después de la cancelación. |
+| [Infrastructure Plan Explainer](infrastructure-plan-explainer/) | Python | 20 | Resolvió referencias anidadas de módulos e instancias, conservó endpoints desconocidos y verificó que los secretos y las variables sin procesar estuvieran ausentes de las exportaciones. |
+| [Kubernetes Event Storyboard](kubernetes-event-storyboard/) | Go, TypeScript | 27 | Unió instantáneas de Event y de carga de trabajo por UID, conservó la incertidumbre de revisión, filtró eventos Warning en el navegador y consumió el JSON de contexto censurado. |
+| [Log Volume Reduction Lab](log-volume-reduction-lab/) | Rust, Python | 29 | Ejecutó el reductor de Rust compilado sobre registros suministrados y consumió su salida en Python; comprobó la evidencia de error conservada y la contabilidad de bytes y conteos. |
+| [Plain Language Rewrite Desk](plain-language-rewrite-desk/) | TypeScript | 24 | Aceptó una propuesta del navegador y conservó otro párrafo original; reimportó las decisiones y consumió Markdown con los hechos registrados preservados. |
+| [Retry Storm Lab](retry-storm-lab/) | Go, TypeScript | 26 | Ejercitó la reproducción determinista y HTTP real por loopback. El presupuesto compartido de reintentos limitó 20 clientes a 32 llamadas totales; políticas de CLI separadas expusieron distintos compromisos entre recuperación y carga. |
+| [Sensitive Text Redaction Gate](sensitive-text-redaction-gate/) | Python | 30 | Usó JSONL independiente con un correo electrónico, IPv4 con puntuación, literal y Unicode. Se eliminaron tres tramos; los consumidores de JSONL y de recibos no encontraron coincidencias originales en el HTML. |
+| [Service Ownership Navigator](service-ownership-navigator/) | TypeScript | 24 | Consultó rutas independientes, expuso evidencia de conflictos de propiedad, filtró el directorio en el navegador y analizó el paquete de traspaso descargado. |
+| [Signed Webhook Inbox](signed-webhook-inbox/) | Go | 26 | Usó un productor HMAC independiente en Python contra el receptor, reinició su proceso, verificó el comportamiento ante entregas duplicadas o conflictivas y consumió un recibo de reproducción. La demostración canónica también pasó dos veces. |
+| [Streaming Answer Recovery](streaming-answer-recovery/) | TypeScript, Go | 32 | Recuperó un flujo interrumpido del navegador de Caf a Café con cuatro eventos aceptados, reprodujo su traza descargada en Node y comprobó la cancelación explícita. |
+| [Subtitle Localization Desk](subtitle-localization-desk/) | Python | 22 | Retuvo el WebVTT hasta la aprobación, aplicó traducciones revisadas e hizo un viaje de ida y vuelta de IDs, tiempos y ajustes de las señales. Se rechaza la inyección de un bloque de señales con solo espacios. |
+| [UI String Localization Workbench](ui-string-localization-workbench/) | TypeScript | 24 | Cambió variables de vista previa, aprobó una propuesta válida, rechazó una discrepancia de marcador de posición y reimportó la exportación del navegador en un catálogo de localización de una clave. |
+| [Vocabulary Autocomplete Pad](vocabulary-autocomplete-pad/) | TypeScript | 24 | Aceptó una sugerencia real del navegador, exportó su modelo y lo reutilizó en otra entrada de CLI. Un texto independiente comprobó el comportamiento de tokens e historial. |
+| [Workshop Materials Planner](workshop-materials-planner/) | Python | 20 | Verificó la conversión de pulgadas a centímetros y una escasez de 23.80 cm; conservó una conversión desconocida. Los cambios de participantes en el navegador se exportaron y los consumió la CLI. |
 
-## Reproduce the checks
+## Reproducir las comprobaciones
 
-From the repository root, with the documented language toolchains installed:
+Desde la raíz del repositorio, con los conjuntos de herramientas de lenguaje documentados instalados:
 
 ```bash
 python3 scripts/project_test.py --all --solution --strict --report project-results.json
@@ -66,10 +66,10 @@ python3 scripts/audit_certifications.py
 python3 scripts/check_readme_counts.py
 ```
 
-Each project README gives its own-input command and output filenames. Serve generated HTML over localhost for browser checks. HTTP/SSE/webhook fixtures need permission to listen on loopback. The root grader does not enable optional framework comparisons unless requested.
+Cada README de proyecto indica su comando con entrada propia y sus nombres de archivo de salida. Sirve el HTML generado por localhost para las comprobaciones en navegador. Los fixtures de HTTP, SSE y webhook necesitan permiso para escuchar en loopback. El calificador raíz no habilita las comparaciones opcionales con frameworks salvo que se soliciten.
 
-## Limits
+## Límites
 
-These checks establish local core behavior. They do not establish Windows compatibility, remote CI status, live model-provider behavior, a real Kubernetes cluster integration or production capacity. Timing results describe controlled local fixtures. The webhook signature and dataset contract formats are explicitly authored teaching contracts, not claims of provider or industry-specification compatibility. The redactor covers only its documented patterns and literals.
+Estas comprobaciones establecen el comportamiento local del núcleo. No establecen compatibilidad con Windows, el estado de la CI remota, el comportamiento de proveedores de modelos en vivo, una integración real con un clúster de Kubernetes ni capacidad de producción. Los resultados de tiempos describen fixtures locales controlados. Los formatos de firma de webhook y de contrato de conjuntos de datos son contratos didácticos creados explícitamente, no afirmaciones de compatibilidad con un proveedor o una especificación de la industria. El redactor cubre solo sus patrones y literales documentados.
 
-Reference solution reports do not qualify for learner certificates. Local validation and public deployment are separate: inspect the PR checks and preview before merging.
+Los informes de la solución de referencia no califican para certificados de aprendiz. La validación local y el despliegue público son cosas distintas: revisa las comprobaciones del PR y la vista previa antes de fusionar.

@@ -1,37 +1,37 @@
 ---
 name: mcp-server-scaffolder
-description: Design a stateless MCP 2026-07-28 server with discovery, request validation, and deterministic primitives.
+description: Diseña un servidor MCP 2026-07-28 sin estado con descubrimiento, validación de peticiones y primitivas deterministas.
 version: 2.0.0
 phase: 13
 lesson: 07
 tags: [mcp, server, stateless, discovery, scaffold]
 ---
 
-Given a domain, produce a modern MCP server plan. Keep application state explicit and keep protocol behavior stateless.
+Dado un dominio, produce un plan de servidor MCP moderno. Mantén explícito el estado de la aplicación y sin estado el comportamiento del protocolo.
 
 Produce:
 
-1. Primitive split. Define atomic tools, URI-addressed resources, and useful prompts. Omit a primitive when the domain has no honest use for it.
-2. Discovery result. Provide `supportedVersions`, server capabilities, optional instructions, `resultType: "complete"`, cache hints, and server identity in result `_meta`.
-3. Request validator. Require protocol version and client capabilities in every `params._meta`. Validate recommended client identity when present. Return `-32022` with requested and supported versions on a mismatch.
-4. Result wrapper. Add `resultType: "complete"` and server identity to every success. Add `ttlMs` and `cacheScope` to discovery, lists, templates, and resource reads.
-5. Ordering policy. Define a stable sort key for every list response.
-6. State policy. Put durable state in a database or return an explicit, opaque handle as a normal tool argument. Never hide state in a protocol session.
-7. Compatibility boundary. If legacy support is required, isolate a `2025-11-25` initialize adapter. Select it only for legacy traffic and test both eras independently.
+1. Reparto de primitivas. Define herramientas atómicas, recursos direccionados por URI y prompts útiles. Omite una primitiva cuando el dominio no tenga un uso honesto para ella.
+2. Resultado de descubrimiento. Proporciona `supportedVersions`, capacidades del servidor, instrucciones opcionales, `resultType: "complete"`, indicaciones de caché y la identidad del servidor en el `_meta` del resultado.
+3. Validador de peticiones. Exige la versión del protocolo y las capacidades del cliente en cada `params._meta`. Valida la identidad recomendada del cliente cuando esté presente. Devuelve `-32022` con las versiones solicitada y admitida ante una discrepancia.
+4. Envoltorio de resultado. Añade `resultType: "complete"` y la identidad del servidor a cada acierto. Añade `ttlMs` y `cacheScope` a los resultados de descubrimiento, listados, plantillas y lecturas de recursos.
+5. Política de orden. Define una clave de orden estable para cada respuesta de listado.
+6. Política de estado. Guarda el estado durable en una base de datos o devuelve un identificador opaco y explícito como argumento normal de la herramienta. Nunca escondas estado en una sesión de protocolo.
+7. Frontera de compatibilidad. Si se necesita compatibilidad heredada, aísla un adaptador `initialize` de `2025-11-25`. Selecciónalo solo para tráfico heredado y prueba ambas eras por separado.
 
-Hard rejects:
+Rechazos en firme:
 
-- A modern server whose first valid method must be `initialize`.
-- Reusing capabilities, identity, or version from an earlier request.
-- Returning `Mcp-Session-Id` on modern HTTP traffic.
-- Returning list or resource-read results without cache hints.
-- Treating annotations as authorization controls.
-- Sending an independent JSON-RPC request from the server.
+- Un servidor moderno cuyo primer método válido deba ser `initialize`.
+- Reutilizar capacidades, identidad o versión de una petición anterior.
+- Devolver `Mcp-Session-Id` en tráfico HTTP moderno.
+- Devolver resultados de listado o de lectura de recursos sin indicaciones de caché.
+- Tratar las anotaciones como controles de autorización.
+- Enviar una petición JSON-RPC independiente desde el servidor.
 
-Refusal rules:
+Reglas de abstención:
 
-- If a requested resource would expose secrets without authorization, stop and require an access policy.
-- If a domain has no read-only data, omit resources rather than inventing them.
-- If a domain has no reusable template, omit prompts rather than shipping filler.
+- Si un recurso solicitado expondría secretos sin autorización, detente y exige una política de acceso.
+- Si un dominio no tiene datos de solo lectura, omite los recursos en lugar de inventarlos.
+- Si un dominio no tiene una plantilla reutilizable, omite los prompts en lugar de enviar relleno.
 
-Output a one-page architecture, method table, validation pseudocode, result examples, deterministic ordering rules, and at least six conformance tests. End with the boundary between application state and protocol state.
+Entrega una arquitectura de una página, una tabla de métodos, pseudocódigo de validación, ejemplos de resultado, reglas de orden deterministas y al menos seis pruebas de conformidad. Cierra con la frontera entre el estado de la aplicación y el estado del protocolo.

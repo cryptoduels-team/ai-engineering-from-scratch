@@ -1,49 +1,49 @@
-# Tool Call Firewall
+# Firewall de llamadas a herramientas
 
-An approval receipt proving exactly which operation was authorized and executed.
+Un recibo de aprobación que prueba exactamente qué operación se autorizó y se ejecutó.
 
-The caller application supplies identity; the model supplies only a proposed operation. The compact Rust envelope carries a stable request id, role, tool and relative argument without ambiguous delimiters or controls.
+La aplicación llamadora suministra la identidad; el modelo suministra solo una operación propuesta. El sobre compacto de Rust lleva un id de solicitud estable, rol, herramienta y argumento relativo sin delimitadores ni controles ambiguos.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Tool schema design](../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md), [Security and secrets audit](../../phases/17-infrastructure-and-production/25-security-secrets-audit/docs/en.md). Language foundation: [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html).
+[Diseño de esquemas de herramientas](../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md), [Auditoría de seguridad y secretos](../../phases/17-infrastructure-and-production/25-security-secrets-audit/docs/en.md). Base del lenguaje: [propiedad y Result de Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html).
 
-Install Rust (`rustc`) and Python 3.10+. The core uses the Rust standard library; Python adapters compile into private temporary directories.
+Instala Rust (`rustc`) y Python 3.10+. El núcleo usa la biblioteca estándar de Rust; los adaptadores de Python compilan en directorios temporales privados.
 
 ```bash
 python3 scripts/project_test.py tool-call-firewall --init learning-artifacts/tool-call-firewall
 python3 scripts/project_test.py tool-call-firewall --stage 1 --path learning-artifacts/tool-call-firewall
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Validate an unambiguous call envelope](stages/01-validate-an-unambiguous-call-envelope/docs/en.md)
-2. [Evaluate role and path policy](stages/02-evaluate-role-and-path-policy/docs/en.md)
-3. [Consume a request-bound approval once](stages/03-consume-a-request-bound-approval-once/docs/en.md)
-4. [Record bounded audit evidence](stages/04-record-bounded-audit-evidence/docs/en.md)
+1. [Valida un sobre de llamada sin ambigüedades](stages/01-validate-an-unambiguous-call-envelope/docs/en.md)
+2. [Evalúa la política de rol y ruta](stages/02-evaluate-role-and-path-policy/docs/en.md)
+3. [Consume una vez una aprobación vinculada a la solicitud](stages/03-consume-a-request-bound-approval-once/docs/en.md)
+4. [Registra evidencia de auditoría acotada](stages/04-record-bounded-audit-evidence/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 rustc --edition=2021 learning-artifacts/tool-call-firewall/cli.rs -o learning-artifacts/tool-call-firewall/firewall
 learning-artifacts/tool-call-firewall/firewall projects/tool-call-firewall/examples/workspace reader r1 read notes.md
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/tool-call-firewall` with `projects/tool-call-firewall/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/tool-call-firewall` por `projects/tool-call-firewall/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-The native CLI requires a trusted role from the invoking application. Reads and writes pass through dispatch, which validates canonical containment and binds writes to exact content. Approvals are single-use in memory within one invocation. The code is a file-tool enforcement example, not a persistent cross-process authority or OS sandbox.
+La CLI nativa exige un rol de confianza de la aplicación que la invoca. Las lecturas y escrituras pasan por el despacho, que valida la contención canónica y ata las escrituras al contenido exacto. Las aprobaciones son de un solo uso en memoria dentro de una invocación. El código es un ejemplo de aplicación de políticas para herramientas de archivo, no una autoridad persistente entre procesos ni una sandbox del sistema operativo.
 
 ```bash
 python3 scripts/project_test.py tool-call-firewall --all --solution --strict
 python3 scripts/project_test.py tool-call-firewall --all --path learning-artifacts/tool-call-firewall --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.
 
-## Primary references
+## Referencias principales
 
-- [Official reference](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices)
+- [Referencia oficial](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices)

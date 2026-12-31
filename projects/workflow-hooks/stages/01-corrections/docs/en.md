@@ -1,20 +1,20 @@
-# Capture corrections with provenance
+# Captura correcciones con procedencia
 
-**Stage 1 of 4.** Typescript. Plan about 2 hours.
+**Etapa 1 de 4.** TypeScript. Planifica unas 2 horas.
 
-Require a correction id, session id, scope, rule and source excerpt. Normalize scope while preserving rule case and source evidence. Reject oversized values and obvious credential-shaped content. This heuristic is not a complete secret scanner: callers must redact source data before ingestion.
+Exige un id de corrección, un id de sesión, un alcance, una regla y un extracto de origen. Normaliza el alcance conservando las mayúsculas de la regla y la evidencia de origen. Rechaza valores demasiado grandes y contenido con forma de credencial evidente. Esta heurística no es un escáner de secretos completo: quien llama debe redactar los datos de origen antes de la ingesta.
 
-The boundary for this stage is `normalize, ingest`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+La frontera de esta etapa es `normalize, ingest`. Conserva intacto el comportamiento de las etapas anteriores: el calificador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
 ```figure
 pj-workflow-hooks-1
 ```
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Repository memory and state](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md).
+Antes de programar, repasa [tipos de objeto de TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Memoria y estado del repositorio](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md).
 
-A correction is evidence from a specific session and source locator. Preserve the exact case of API_KEY in the rule; case folding would turn a useful instruction into a contradictory one.
+Una corrección es evidencia de una sesión concreta y un localizador de origen. Conserva las mayúsculas exactas de `API_KEY` en la regla; plegar mayúsculas convertiría una instrucción útil en una contradictoria.
 
 ```text
 rule: Read API_KEY; never rename it to api_key.
@@ -22,19 +22,19 @@ scope: Orchard -> orchard
 source locator: local:orchard/config.py:12
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Normalize scope for matching, but only collapse rule whitespace. Reject obvious credential-shaped data before it enters the durable store.
+Normaliza el alcance para la comparación, pero en la regla solo colapsa espacios. Rechaza datos con forma de credencial evidente antes de que entren en el almacén duradero.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py workflow-hooks --init learning-artifacts/workflow-hooks
 python3 scripts/project_test.py workflow-hooks --stage 1 --path learning-artifacts/workflow-hooks
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Which parts of a source excerpt must the caller sanitize before ingestion?
+¿Qué partes de un extracto de origen debe sanear quien llama antes de la ingesta?

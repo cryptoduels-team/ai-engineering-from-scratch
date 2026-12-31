@@ -40,10 +40,10 @@ Añadir ruido un paso a la vez es una cadena de Markov, pero la matemática se p
 
 ```math
 \begin{aligned}
-&\text{Define } \alpha_t = 1 - \beta_t \\
-&\text{Define } \bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s \\[6pt]
-&\text{Then: } q(x_t \mid x_0) = \mathcal{N}\left(x_t; \sqrt{\bar{\alpha}_t} \, x_0, \; (1 - \bar{\alpha}_t) I\right) \\[6pt]
-&\text{Equivalently: } x_t = \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon \quad \text{where } \epsilon \sim \mathcal{N}(0, I)
+&\text{Definimos } \alpha_t = 1 - \beta_t \\
+&\text{Definimos } \bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s \\[6pt]
+&\text{Entonces: } q(x_t \mid x_0) = \mathcal{N}\left(x_t; \sqrt{\bar{\alpha}_t} \, x_0, \; (1 - \bar{\alpha}_t) I\right) \\[6pt]
+&\text{Equivalentemente: } x_t = \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon \quad \text{donde } \epsilon \sim \mathcal{N}(0, I)
 \end{aligned}
 ```
 
@@ -55,15 +55,15 @@ El proceso hacia adelante está fijo. El proceso inverso `p(x_{t-1} | x_t)` es l
 
 ```mermaid
 flowchart LR
-    X0["x_0<br/>(clean image)"] --> Q1["q(x_t|x_0)<br/>add noise"]
-    Q1 --> XT["x_t<br/>(noisy)"]
+    X0["x_0<br/>(imagen limpia)"] --> Q1["q(x_t|x_0)<br/>añadir ruido"]
+    Q1 --> XT["x_t<br/>(ruidoso)"]
     XT --> MODEL["model(x_t, t)"]
-    MODEL --> EPS["predicted epsilon"]
-    EPS --> LOSS["MSE against<br/>true epsilon"]
+    MODEL --> EPS["epsilon predicho"]
+    EPS --> LOSS["MSE contra el<br/>epsilon verdadero"]
 
-    XT -.->|sampling| STEP["p(x_{t-1}|x_t)"]
+    XT -.->|muestreo| STEP["p(x_{t-1}|x_t)"]
     STEP -.-> XT1["x_{t-1}"]
-    XT1 -.->|repeat 1000x| X0S["x_0 (sampled)"]
+    XT1 -.->|repetir 1000x| X0S["x_0 (muestrada)"]
 
     style X0 fill:#dcfce7,stroke:#16a34a
     style MODEL fill:#fef3c7,stroke:#d97706

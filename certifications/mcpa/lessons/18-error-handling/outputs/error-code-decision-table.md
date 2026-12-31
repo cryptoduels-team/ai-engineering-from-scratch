@@ -1,53 +1,57 @@
-# Error Code Decision Table
+---
+description: Una referencia de una página para elegir el canal, el código, la forma de datos y el estado HTTP correctos cuando falla una petición MCP 2026-07-28. Combínala con `docs/en.md` para el recorrido completo. Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 5.
+---
 
-A one-page reference for choosing the right channel, code, data shape, and HTTP status when an MCP 2026-07-28 request fails. Pair this with `docs/en.md` for the full walkthrough. Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 5.
+# Tabla de decisión de códigos de error
 
-## Step 1: pick the channel
+Una referencia de una página para elegir el canal, el código, la forma de datos y el estado HTTP correctos cuando falla una petición MCP 2026-07-28. Combínala con `docs/en.md` para el recorrido completo. Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 5.
 
-| The failure is about | Channel | Shape |
+## Paso 1: elegir el canal
+
+| El fallo es sobre | Canal | Forma |
 |---|---|---|
-| The request itself: an unknown method, an unknown tool, a malformed envelope, a server fault | Protocol error | `{"jsonrpc": "2.0", "id": ..., "error": {"code": ..., "message": ..., "data": ...}}` |
-| What the tool found once it ran: bad input, a failed API call, a business rule, an expired handle | Tool execution error | A normal `complete` result: `{"content": [...], "isError": true}` |
+| La petición en sí: un método desconocido, una herramienta desconocida, un sobre mal formado, un fallo del servidor | Error de protocolo | `{"jsonrpc": "2.0", "id": ..., "error": {"code": ..., "message": ..., "data": ...}}` |
+| Lo que la herramienta encontró una vez ejecutada: una entrada mala, una llamada a API fallida, una regla de negocio, un handle caducado | Error de ejecución de herramienta | Un resultado `complete` normal: `{"content": [...], "isError": true}` |
 
-If you are unsure which one fits, prefer the tool execution error. Only unknown tools, malformed requests, and server faults belong on the protocol error channel; the model cannot act on a protocol error the way it can act on `isError` content.
+Si dudas de cuál encaja, prefiere el error de ejecución de herramienta. Solo las herramientas desconocidas, las peticiones mal formadas y los fallos del servidor pertenecen al canal de error de protocolo; el modelo no puede actuar sobre un error de protocolo como puede hacerlo sobre contenido `isError`.
 
-## Step 2: pick the code (protocol errors only)
+## Paso 2: elegir el código (solo errores de protocolo)
 
-| Code | Name | Fires when | HTTP status |
+| Código | Nombre | Se dispara cuando | Estado HTTP |
 |---|---|---|---|
-| -32700 | Parse error | The body is not valid JSON; `id` is `null` because none could be read | not specified by the spec; typically 400 |
-| -32600 | Invalid Request | Valid JSON, but not a well-formed JSON-RPC 2.0 object | not specified by the spec |
-| -32601 | Method not found | The method itself is not one this server implements | 404 |
-| -32602 | Invalid params | Unknown tool, missing required `_meta`, resource not found, invalid prompt name or argument, invalid cursor, invalid log level | 400 |
-| -32603 | Internal error | The server itself failed | not specified by the spec |
-| -32020 | HeaderMismatch | An HTTP header disagrees with the body, or a required header is missing | 400 |
-| -32021 | MissingRequiredClientCapability | The server needs a capability this request's `clientCapabilities` did not declare; carries `data.requiredCapabilities` | 400 |
-| -32022 | UnsupportedProtocolVersion | The requested protocol version is not supported; carries `data.supported` and `data.requested` | 400 |
+| -32700 | Parse error | El cuerpo no es JSON válido; `id` es `null` porque no se pudo leer ninguno | no especificado por la especificación; normalmente 400 |
+| -32600 | Invalid Request | JSON válido, pero no un objeto JSON-RPC 2.0 bien formado | no especificado por la especificación |
+| -32601 | Method not found | El método en sí no es uno que este servidor implemente | 404 |
+| -32602 | Invalid params | Herramienta desconocida, `_meta` obligatorio ausente, recurso no encontrado, nombre o argumento de prompt inválido, cursor inválido, nivel de log inválido | 400 |
+| -32603 | Internal error | El propio servidor falló | no especificado por la especificación |
+| -32020 | HeaderMismatch | Una cabecera HTTP no concuerda con el cuerpo, o falta una cabecera obligatoria | 400 |
+| -32021 | MissingRequiredClientCapability | El servidor necesita una capacidad que el `clientCapabilities` de esta petición no declaró; lleva `data.requiredCapabilities` | 400 |
+| -32022 | UnsupportedProtocolVersion | La versión de protocolo solicitada no se admite; lleva `data.supported` y `data.requested` | 400 |
 
-## Step 3: never emit these
+## Paso 3: nunca emitas estos
 
-| Code | Why it is forbidden |
+| Código | Por qué está prohibido |
 |---|---|
-| -32000 to -32019 | Legacy sub-range from before the 2026-07-28 allocation policy. New implementations must not allocate or use codes here. |
-| -32002 | Was the resource-not-found code through 2025-11-25. SEP-2164 replaced it with -32602. |
-| -32042 | Was the URL-elicitation-required code, only in 2025-11-25. It has no replacement code; use the elicitation flow instead. |
-| any other -32020 to -32099 | Reserved for the MCP specification. Only -32020, -32021, and -32022 are defined; an undefined code in this band is forbidden. |
+| -32000 a -32019 | Subrango heredado anterior a la política de asignación de 2026-07-28. Las implementaciones nuevas no deben asignar ni usar códigos aquí. |
+| -32002 | Fue el código de recurso no encontrado hasta 2025-11-25. SEP-2164 lo reemplazó por -32602. |
+| -32042 | Fue el código de elicitation por URL requerida, solo en 2025-11-25. No tiene código de reemplazo; usa el flujo de elicitation en su lugar. |
+| Cualquier otro -32020 a -32099 | Reservado para la especificación MCP. Solo están definidos -32020, -32021 y -32022; un código sin definir en esta banda está prohibido. |
 
-A conformant implementation refuses to construct one of these codes before it ever reaches a socket, not after. Build the refusal into whatever function assembles your error responses (see `code/main.py`'s `safe_error`), so the forbidden numbers cannot leave the process.
+Una implementación conforme se niega a construir uno de estos códigos antes de que llegue siquiera a un socket, no después. Incorpora esa negativa a la función que arme tus respuestas de error (ver `safe_error` en `code/main.py`), para que los números prohibidos no puedan salir del proceso.
 
-## Step 4: place an application-defined code correctly
+## Paso 4: colocar correctamente un código definido por la aplicación
 
-If neither a defined MCP code nor `isError` fits, a new code should sit outside `-32768` to `-32000` entirely (for example, a small positive integer your own client and server agree on). Prefer `isError` first; SEP-1303 exists precisely so implementations stop inventing codes for problems the model could otherwise read and fix itself.
+Si ni un código MCP definido ni `isError` encajan, un código nuevo debe quedar por completo fuera de `-32768` a `-32000` (por ejemplo, un entero positivo pequeño acordado entre tu propio cliente y tu servidor). Prefiere `isError` primero; SEP-1303 existe precisamente para que las implementaciones dejen de inventar códigos para problemas que el modelo podría leer y corregir por sí mismo.
 
-## Transport events without a JSON-RPC code
+## Eventos de transporte sin código JSON-RPC
 
-| Event | HTTP status | Carries a JSON-RPC error? |
+| Evento | Estado HTTP | ¿Lleva un error JSON-RPC? |
 |---|---|---|
-| Notification POST accepted | 202 Accepted | No, no body at all |
-| GET or DELETE to the MCP endpoint | 405 Method Not Allowed | No |
-| Missing or invalid bearer token | 401 Unauthorized | No, this is an OAuth-layer response |
-| Insufficient scope | 403 Forbidden | No, this is an OAuth-layer response |
+| POST de notificación aceptado | 202 Accepted | No, sin cuerpo alguno |
+| GET o DELETE al extremo MCP | 405 Method Not Allowed | No |
+| Token bearer ausente o inválido | 401 Unauthorized | No, es una respuesta de la capa OAuth |
+| Permiso insuficiente | 403 Forbidden | No, es una respuesta de la capa OAuth |
 
-## The one exception to "always echo the request id"
+## La única excepción a "devolver siempre el id de la petición"
 
-An error response omits `id` only when the id could not be read at all, for example a parse failure on the raw body. Every other response, result or error, carries the same id the request carried.
+Una respuesta de error omite `id` solo cuando el id no se pudo leer en absoluto, por ejemplo un fallo de análisis del cuerpo crudo. Toda otra respuesta, resultado o error, lleva el mismo id que llevaba la petición.

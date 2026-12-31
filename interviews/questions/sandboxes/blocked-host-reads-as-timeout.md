@@ -20,7 +20,7 @@ Tu agente reporta que `example.com` sobre HTTPS tuvo timeout dentro del sandbox,
 
 ## Respuesta corta
 
-No hubo timeout: el proxy aceptó el `CONNECT`, y luego respondió dentro de la sesión TLS con `403 Forbidden` y un cuerpo de 90 bytes que dice `Approval required for example.com:443`. Corre `sbx policy log SANDBOX --json` y lee la fila `blocked_hosts`: `proxy_type`, el texto de `rule` y `reason`. Luego corre `sbx policy check network --sandbox NAME example.com:443 --json` y lee `deny_kind`, donde `implicit` significa que ninguna regla coincidió y el default negó, y `explicit` nombra la regla de deny. Agrega un allow en el scope correcto, o quita primero el deny.
+No hubo timeout: el proxy aceptó el `CONNECT`, y luego respondió dentro de la sesión TLS con `403 Forbidden` y un cuerpo de 90 bytes que dice `Approval required for example.com:443`. Corre `sbx policy log SANDBOX --json` y lee la fila `blocked_hosts`: `proxy_type`, el texto de `rule` y `reason`. Luego corre `sbx policy check network --sandbox NAME example.com:443 --json` y lee `deny_kind`, donde `implicit` significa que ninguna regla coincidió y el valor predeterminado negó, y `explicit` nombra la regla de deny. Agrega un allow en el scope correcto, o quita primero el deny.
 
 ## Respuesta completa
 
@@ -32,7 +32,7 @@ Después de `sbx policy allow network --sandbox NAME example.com`, la misma peti
 
 ### Leyendo el log
 
-Cada fila de `blocked_hosts` lleva `host`, `vm_name`, `proxy_type`, `rule`, `reason`, `last_seen`, `since` y `count_since`. El texto de `rule` nombra la operación, `op(action=net:connect:tcp, resource=net:domain:example.com:443)`, y ya sea `no applicable policies` o la regla que coincidió. Una fila permitida puede llevar un `rule` vacío, así que el log dice que un host pasó y `check network` dice por qué. `PROXY` toma cinco valores: `forward`, `forward-bypass`, `transparent`, `network` y `browser-open`.
+Cada fila de `blocked_hosts` lleva `host`, `vm_name`, `proxy_type`, `rule`, `reason`, `last_seen`, `since` y `count_since`. El texto de `rule` nombra la operación, `op(action=net:connect:tcp, resource=net:domain:example.com:443)`, y ya sea `no applicable policies` o la regla que coincidió. Una fila permitida puede llevar un `rule` vacío, así que el registro indica que un host pasó y `check network` dice por qué. `PROXY` toma cinco valores: `forward`, `forward-bypass`, `transparent`, `network` y `browser-open`.
 
 ### Cuando npm no puede resolver el host
 

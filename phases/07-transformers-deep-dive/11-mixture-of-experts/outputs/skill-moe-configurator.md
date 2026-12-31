@@ -1,18 +1,18 @@
 ---
 name: moe-configurator
-description: Pick expert count, top-k, balancing strategy, and shared-expert layout for a new MoE transformer.
+description: Elige número de expertos, top-k, estrategia de equilibrio y diseño de expertos compartidos para un transformer MoE nuevo.
 version: 1.0.0
 phase: 7
 lesson: 11
 tags: [transformers, moe, mixture-of-experts, scaling]
 ---
 
-Given a transformer spec (total parameter budget, desired active params per token, training tokens available, inference hardware), output:
+Dada una especificación de transformer (presupuesto total de parámetros, parámetros activos deseados por token, tokens de entrenamiento disponibles, hardware de inferencia), devuelve:
 
-1. MoE layout. `n_experts`, `top_k`, `n_shared`. Pick fine-grained (256+ experts, top-8) for frontier scales; classic (8 experts, top-2) for smaller. One-sentence reason.
-2. Balancing strategy. Auxiliary-loss-free (DeepSeek-V3, default), Switch-style auxiliary loss, or expert-capacity + token drop. Name the `γ` value if aux-loss-free.
-3. Expert parallelism plan. How to shard experts across GPUs given VRAM. State per-expert VRAM cost and total fleet size.
-4. Routing precision. fp32 router scores vs fp16. Router precision matters at scale.
-5. Failure mode check. Named risk: router collapse, expert starvation, all-to-all network bottleneck, inference latency from routing overhead, checkpoint memory footprint.
+1. Diseño del MoE. `n_experts`, `top_k`, `n_shared`. Elige de grano fino (256+ expertos, top-8) para escalas frontera; clásico (8 expertos, top-2) para tamaños menores. Motivo en una frase.
+2. Estrategia de equilibrio. Sin pérdida auxiliar (DeepSeek-V3, por defecto), pérdida auxiliar estilo Switch, o capacidad por experto + descarte de tokens. Indica el valor de `γ` si es sin pérdida auxiliar.
+3. Plan de paralelismo de expertos. Cómo repartir los expertos entre GPU según la VRAM. Declara el coste de VRAM por experto y el tamaño total de la flota.
+4. Precisión del enrutador. Puntuaciones del router en fp32 frente a fp16. La precisión del router importa a escala.
+5. Comprobación de modos de fallo. Riesgos concretos: colapso del router, inanición de expertos, cuello de botella de red all-to-all, latencia de inferencia por la sobrecarga del enrutado, huella de memoria del checkpoint.
 
-Refuse to recommend MoE for active-parameter counts below 4B — dense wins at matched compute. Refuse auxiliary-loss-only balancing for new projects in 2026 (aux-loss-free is the default). Refuse to ship an MoE without an expert-parallel plan if total params exceed 80 GB. Flag MoE for latency-critical single-user paths as likely slower than dense equivalents.
+No recomiendes MoE para conteos de parámetros activos por debajo de 4000 millones: lo denso gana a igual cómputo. No recomiendes equilibrio solo con pérdida auxiliar para proyectos nuevos en 2026 (sin pérdida auxiliar es lo predeterminado). No publiques un MoE sin plan de paralelismo de expertos si el total de parámetros supera 80 GB. Marca el MoE para rutas críticas en latencia de un solo usuario como probablemente más lento que su equivalente denso.

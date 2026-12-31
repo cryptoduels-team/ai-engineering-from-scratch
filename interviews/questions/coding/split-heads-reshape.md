@@ -28,13 +28,13 @@ El test de forma pasa y todos los tests de atención fallan. Explica qué le hiz
 
 ## Respuesta corta
 
-El reshape solo reinterpreta la memoria. Mantiene los bytes en orden y los renombra, así que el eje de heads corta a través de tokens y features en vez de rebanar el eje de features. El split correcto redimensiona a batch, tokens, heads, tamaño de head y luego transpone los ejes de token y head, para que el head `h` sostenga un bloque contiguo de `d_head` columnas vecinas por cada token.
+El reshape solo reinterpreta la memoria. Mantiene los bytes en orden y los renombra, así que el eje de heads corta a través de tokens y features en vez de rebanar el eje de características. El split correcto redimensiona a batch, tokens, heads, tamaño de head y luego transpone los ejes de token y head, para que el head `h` sostenga un bloque contiguo de `d_head` columnas vecinas por cada token.
 
 ## Respuesta completa
 
 ### Qué hace el bug
 
-La memoria row-major lista las features del token cero, luego las del token uno, y así. Redimensionar directo a batch, heads, tokens, tamaño de head corta esa lista plana en piezas iguales. El primer "head" entonces sostiene los primeros `T` por `d_head` números, que son los vectores de features completos de los primeros tokens, no una rebanada de cada token. Las formas coinciden. Los números están revueltos.
+La memoria row-major lista las características del token cero, luego las del token uno, y así. Redimensionar directo a batch, heads, tokens, tamaño de head corta esa lista plana en piezas iguales. El primer "head" entonces sostiene los primeros `T` por `d_head` números, que son los vectores de características completos de los primeros tokens, no una rebanada de cada token. Las formas coinciden. Los números están revueltos.
 
 ### La corrección
 
@@ -56,17 +56,17 @@ Primero redimensiona a batch, tokens, heads, tamaño de head, lo que solo divide
 
 ### La variante del bug con strided
 
-Una segunda versión incorrecta le da al head `h` las columnas `h`, `h + H`, `h + 2H` y así. Eso sí rebanada el eje de features, así que la atención por head corre, pero no coincide con la convención de que un head es dueño de un bloque contiguo de columnas, y un checkpoint entrenado con el layout estándar ya no carga en él.
+Una segunda versión incorrecta le da al head `h` las columnas `h`, `h + H`, `h + 2H` y así. Eso sí rebanada el eje de características, así que la atención por head corre, pero no coincide con la convención de que un head es dueño de un bloque contiguo de columnas, y un checkpoint entrenado con el layout estándar ya no carga en él.
 
-### Cómo testearlo
+### Cómo comprobarlo
 
 `merge_heads(split_heads(x, H))` debe devolver `x` exactamente, y `split_heads(x, H)[b, h, t, j]` debe igualar `x[b, t, h * d_head + j]`. La segunda comprobación es la que falla para ambas versiones incorrectas.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué el test de round-trip atrapa el bug del reshape simple? Expected: `merge_heads` transpone los ejes de head y token antes de redimensionar, así que no deshace un reshape simple y las features vuelven en un orden distinto; solo un merge escrito como reshape simple escondería el bug.
-- **Nivel 2:** ¿En qué se convierte el factor de escala después del split? Expected: en la raíz cuadrada del tamaño de head, no de la dimensión completa de features.
-- **Nivel 3:** Después del split, ¿cómo corre la atención para todos los heads a la vez? Expected: como un matmul en batch sobre los ejes líderes de batch y head, así que agregar heads no cuesta kernel launches extra.
+- **Nivel 2:** ¿Por qué el test de round-trip atrapa el bug del reshape simple? Esperado: `merge_heads` transpone los ejes de head y token antes de redimensionar, así que no deshace un reshape simple y las características vuelven en un orden distinto; solo un merge escrito como reshape simple escondería el bug.
+- **Nivel 2:** ¿En qué se convierte el factor de escala después del split? Esperado: en la raíz cuadrada del tamaño de head, no de la dimensión completa de características.
+- **Nivel 3:** Después del split, ¿cómo corre la atención para todos los heads a la vez? Esperado: como un matmul en lote sobre los ejes líderes de lote y head, así que agregar heads no cuesta kernel launches extra.
 
 ## Respuestas equivocadas
 

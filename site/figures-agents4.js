@@ -31,12 +31,12 @@
     var W = 520, H = 250;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var stores = [
-      { y: 50, name: 'VECTOR', sub: 'semantic', w: '0.50' },
-      { y: 110, name: 'KV', sub: 'fact lookup', w: '0.30' },
-      { y: 170, name: 'GRAPH', sub: 'relations', w: '0.20' }
+      { y: 50, name: 'VECTOR', sub: 'semántico', w: '0.50' },
+      { y: 110, name: 'KV', sub: 'búsqueda de hechos', w: '0.30' },
+      { y: 170, name: 'GRAPH', sub: 'relaciones', w: '0.20' }
     ];
     svg.appendChild(svgEl('rect', { x: 24, y: 95, width: 80, height: 40, rx: '5', fill: 'var(--blueprint,#3553ff)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5' }));
-    svg.appendChild(txt(64, 119, 'query', '11', 'var(--bg,#fafaf5)'));
+    svg.appendChild(txt(64, 119, 'consulta', '11', 'var(--bg,#fafaf5)'));
     var i;
     for (i = 0; i < 3; i++) {
       var s = stores[i];
@@ -64,11 +64,11 @@
     var fused = svgEl('rect', { x: 420, y: 95, width: 76, height: 40, rx: '5', fill: 'var(--blueprint,#3553ff)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5', opacity: '0' });
     fused.appendChild(anim('opacity', '0;1;0', '3s', { begin: '2.2s' }));
     svg.appendChild(fused);
-    svg.appendChild(txt(458, 119, 'fuse', '11', 'var(--ink,#1a1a1a)'));
-    svg.appendChild(txt(260, 232, 'score = relevance + importance + recency, weighted sum', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'HYBRID MEMORY', 'one query, three stores',
+    svg.appendChild(txt(458, 119, 'fusiona', '11', 'var(--ink,#1a1a1a)'));
+    svg.appendChild(txt(260, 232, 'score = relevancia + importancia + recencia, suma ponderada', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'MEMORIA HÍBRIDA', 'una consulta, tres almacenes',
       svg,
-      'Mem0 writes every memory to three stores at once and fuses them on retrieval. Vector answers semantic similarity, KV answers fact lookup, graph answers relationship reasoning. A weighted score over relevance, importance, and recency blends the three, so the single add/search surface is never wrong for two of three query classes the way one store always is.');
+      'Mem0 escribe cada memoria en tres almacenes a la vez y los fusiona al recuperar. El vector responde la similitud semántica, KV responde la búsqueda de hechos, el grafo responde el razonamiento de relaciones. Un score ponderado sobre relevancia, importancia y recencia mezcla los tres, así que la superficie única de add/search nunca está mal para dos de tres clases de consulta como lo está un solo almacén.');
   }
 
   // -- ae-crew-vs-flow: autonomous role mesh against a deterministic chain ----
@@ -76,7 +76,7 @@
     var W = 520, H = 250;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(txt(135, 28, 'CREW', '11', 'var(--blueprint,#3553ff)'));
-    svg.appendChild(txt(135, 42, 'autonomous, role-based', '8', 'var(--ink-mute,#777)'));
+    svg.appendChild(txt(135, 42, 'autónomo, basado en roles', '8', 'var(--ink-mute,#777)'));
     var roles = [[70, 80], [200, 80], [135, 160]];
     var i, j;
     for (i = 0; i < 3; i++) for (j = i + 1; j < 3; j++) {
@@ -85,7 +85,7 @@
       ln.appendChild(anim('stroke-dashoffset', '18;0', '1s', { begin: ((i + j) * 0.3) + 's' }));
       svg.appendChild(ln);
     }
-    var names = ['research', 'write', 'edit'];
+    var names = ['busca', 'escribe', 'edita'];
     for (i = 0; i < 3; i++) {
       var c = svgEl('circle', { cx: roles[i][0], cy: roles[i][1], r: '20', fill: 'var(--bg-surface,#eee)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5' });
       c.appendChild(anim('opacity', '0.65;1;0.65', '2.4s', { begin: (i * 0.5) + 's', repeatCount: 'indefinite' }));
@@ -94,7 +94,7 @@
     }
     svg.appendChild(svgEl('line', { x1: 290, y1: 30, x2: 290, y2: 210, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
     svg.appendChild(txt(405, 28, 'FLOW', '11', 'var(--blueprint,#3553ff)'));
-    svg.appendChild(txt(405, 42, 'event-driven, deterministic', '8', 'var(--ink-mute,#777)'));
+    svg.appendChild(txt(405, 42, 'dirigido por eventos, determinista', '8', 'var(--ink-mute,#777)'));
     var steps = ['fetch', 'route', 'emit'];
     for (i = 0; i < 3; i++) {
       var y = 70 + i * 50;
@@ -110,10 +110,10 @@
         svg.appendChild(ar);
       }
     }
-    svg.appendChild(txt(260, 236, 'docs: for production, start with a Flow', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'CREW vs FLOW', 'two shapes, one framework',
+    svg.appendChild(txt(260, 236, 'docs: para producción, empieza con un Flow', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'CREW vs FLOW', 'dos formas, un framework',
       svg,
-      'CrewAI ships two top-level shapes. A Crew is autonomous role-based collaboration, agents critiquing each other in a loose mesh, good for exploratory work. A Flow is an event-driven deterministic chain you can replay, audit, and cost. The docs are blunt: for any production-ready application, start with a Flow.');
+      'CrewAI envía dos formas de alto nivel. Una Crew es colaboración autónoma basada en roles, agentes criticándose entre sí en una malla suelta, buena para trabajo exploratorio. Un Flow es una cadena determinista dirigida por eventos que puedes reproducir, auditar y costear. Los docs son directos: para cualquier aplicación lista para producción, empieza con un Flow.');
   }
 
   // -- ae-agent-handoff: a transfer_to tool passing control between agents ----
@@ -123,10 +123,10 @@
     function agent(x, label) {
       svg.appendChild(svgEl('rect', { x: x, y: 80, width: 120, height: 56, rx: '6', fill: 'var(--bg-surface,#eee)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5' }));
       svg.appendChild(txt(x + 60, 105, label, '11', 'var(--blueprint,#3553ff)'));
-      svg.appendChild(txt(x + 60, 122, 'agent', '8', 'var(--ink-mute,#777)'));
+      svg.appendChild(txt(x + 60, 122, 'agente', '8', 'var(--ink-mute,#777)'));
     }
     agent(40, 'triage');
-    agent(360, 'refund');
+    agent(360, 'reembolso');
     var path = svgEl('path', { d: 'M160 108 C240 60, 280 60, 360 108', fill: 'none', stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.6', 'stroke-dasharray': '6 5' });
     path.appendChild(anim('stroke-dashoffset', '22;0', '1s', {}));
     svg.appendChild(path);
@@ -139,11 +139,11 @@
     ctx.appendChild(LF.smil('animateMotion', { dur: '2.4s', path: 'M160 108 C240 60, 280 60, 360 108', keyPoints: '0;0;1;1', keyTimes: '0;0.3;0.8;1', calcMode: 'linear' }));
     ctx.appendChild(anim('opacity', '0;1;1;1', '2.4s', {}));
     svg.appendChild(ctx);
-    svg.appendChild(txt(260, 170, 'handoff is a tool the model can call', '11', 'var(--ink,#1a1a1a)'));
-    svg.appendChild(txt(260, 200, 'conversation context travels with control', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'AGENT HANDOFF', 'delegation as a tool call',
+    svg.appendChild(txt(260, 170, 'un handoff es una herramienta que el modelo puede llamar', '11', 'var(--ink,#1a1a1a)'));
+    svg.appendChild(txt(260, 200, 'el contexto de la conversación viaja con el control', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'HANDOFF DE AGENTE', 'delegación como llamada a herramienta',
       svg,
-      'In the OpenAI Agents SDK a handoff is just a tool named transfer_to_<agent>. When the triage agent calls it, control and the running conversation context pass to the target agent, which continues the session. Modeling delegation as an ordinary tool keeps the loop uniform: the model decides to hand off the same way it decides to call any function.');
+      'En el OpenAI Agents SDK un handoff es solo una herramienta llamada transfer_to_<agent>. Cuando el agente de triage la llama, el control y el contexto de la conversación en curso pasan al agente objetivo, que continúa la sesión. Modelar la delegación como una herramienta ordinaria mantiene el loop uniforme: el modelo decide hacer handoff de la misma manera que decide llamar cualquier función.');
   }
 
   // -- ae-subagent-isolation: a parent spawning children with fresh context ---
@@ -152,7 +152,7 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(svgEl('rect', { x: 200, y: 24, width: 120, height: 46, rx: '6', fill: 'var(--blueprint,#3553ff)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5' }));
     svg.appendChild(txt(260, 44, 'orchestrator', '11', 'var(--bg,#fafaf5)'));
-    svg.appendChild(txt(260, 60, 'main context', '8', 'var(--bg-surface,#cdd6ff)'));
+    svg.appendChild(txt(260, 60, 'contexto principal', '8', 'var(--bg-surface,#cdd6ff)'));
     var kids = [80, 260, 440];
     var i;
     for (i = 0; i < 3; i++) {
@@ -165,11 +165,11 @@
       var b = svgEl('rect', { x: x - 46, y: 136, width: 92, height: 42, rx: '5', fill: 'var(--bg-surface,#eee)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5', opacity: '0' });
       b.appendChild(anim('opacity', '0;1', '0.5s', { begin: (0.5 + i * 0.5) + 's', fill: 'freeze' }));
       svg.appendChild(b);
-      var t1 = txt(x, 157, 'subagent ' + (i + 1), '9', 'var(--blueprint,#3553ff)');
+      var t1 = txt(x, 157, 'subagente ' + (i + 1), '9', 'var(--blueprint,#3553ff)');
       t1.setAttribute('opacity', '0');
       t1.appendChild(anim('opacity', '0;1', '0.5s', { begin: (0.5 + i * 0.5) + 's', fill: 'freeze' }));
       svg.appendChild(t1);
-      var t2 = txt(x, 171, 'own window', '8', 'var(--ink-mute,#777)');
+      var t2 = txt(x, 171, 'ventana propia', '8', 'var(--ink-mute,#777)');
       t2.setAttribute('opacity', '0');
       t2.appendChild(anim('opacity', '0;1', '0.5s', { begin: (0.5 + i * 0.5) + 's', fill: 'freeze' }));
       svg.appendChild(t2);
@@ -178,10 +178,10 @@
       ret.appendChild(anim('opacity', '0;0;1;1', '4s', { begin: (i * 0.5) + 's' }));
       svg.appendChild(ret);
     }
-    svg.appendChild(txt(260, 218, 'each subagent runs in an isolated context, returns a summary', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'SUBAGENT ISOLATION', 'fan out, summarize back',
+    svg.appendChild(txt(260, 218, 'cada subagente corre en un contexto aislado, regresa un resumen', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'AISLAMIENTO DE SUBAGENTES', 'expande, resume de vuelta',
       svg,
-      'The Claude Agent SDK spawns subagents that each run in their own context window (dashed boundary). The orchestrator keeps its main context clean: children explore in parallel and return only a compact summary. This buys both parallelism and context isolation, so a noisy search does not flood the parent transcript.');
+      'El Claude Agent SDK genera subagentes que cada uno corre en su propia ventana de contexto (frontera punteada). El orquestador mantiene su contexto principal limpio: los hijos exploran en paralelo y regresan solo un resumen compacto. Esto compra paralelismo y aislamiento de contexto, así que una búsqueda ruidosa no inunda el transcript del padre.');
   }
 
   // -- ae-swebench-gate: a patch run against FAIL_TO_PASS unit tests ----------
@@ -189,13 +189,13 @@
     var W = 520, H = 240;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(svgEl('rect', { x: 30, y: 95, width: 100, height: 46, rx: '6', fill: 'var(--bg-surface,#eee)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5' }));
-    svg.appendChild(txt(80, 114, 'agent', '11', 'var(--blueprint,#3553ff)'));
+    svg.appendChild(txt(80, 114, 'agente', '11', 'var(--blueprint,#3553ff)'));
     svg.appendChild(txt(80, 130, 'patch', '8', 'var(--ink-mute,#777)'));
     var arr = svgEl('line', { x1: 130, y1: 118, x2: 185, y2: 118, stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.6', 'stroke-dasharray': '5 4' });
     arr.appendChild(anim('stroke-dashoffset', '18;0', '0.8s', {}));
     svg.appendChild(arr);
     svg.appendChild(svgEl('rect', { x: 185, y: 40, width: 150, height: 156, rx: '6', fill: 'var(--bg-surface,#eee)', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1.5' }));
-    svg.appendChild(txt(260, 34, 'test harness', '10', 'var(--ink-mute,#777)'));
+    svg.appendChild(txt(260, 34, 'harness de tests', '10', 'var(--ink-mute,#777)'));
     var tests = [
       { y: 60, lab: 'FAIL_TO_PASS', begin: '0.8s' },
       { y: 95, lab: 'FAIL_TO_PASS', begin: '1.3s' },
@@ -220,15 +220,15 @@
     var passed = svgEl('rect', { x: 390, y: 95, width: 100, height: 46, rx: '6', fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5', opacity: '0' });
     passed.appendChild(anim('opacity', '0;1', '4s', { begin: '2.6s', fill: 'freeze' }));
     svg.appendChild(passed);
-    var res = txt(440, 122, 'RESOLVED', '10', 'var(--ink,#1a1a1a)');
+    var res = txt(440, 122, 'RESUELTO', '10', 'var(--ink,#1a1a1a)');
     svg.appendChild(res);
     var g2 = svgEl('line', { x1: 335, y1: 118, x2: 390, y2: 118, stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.6', 'stroke-dasharray': '5 4' });
     g2.appendChild(anim('stroke-dashoffset', '18;0', '0.8s', { begin: '2.6s' }));
     svg.appendChild(g2);
-    svg.appendChild(txt(260, 222, 'resolved only if every gated test goes green', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'SWE-BENCH GATE', 'tests, not judgment, score the patch',
+    svg.appendChild(txt(260, 222, 'resuelto solo si cada test gateado se pone verde', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'GATE SWE-BENCH', 'tests, no juicio, puntúan el patch',
       svg,
-      'SWE-bench scores a patch by running the repo test suite, not by asking a model if it looks right. A task counts as resolved only when the FAIL_TO_PASS tests now pass and the PASS_TO_PASS tests still pass. Execution-based grading is why the benchmark resists gaming, and why SWE-bench Verified strips out tasks whose tests were ambiguous or broken.');
+      'SWE-bench puntúa un patch ejecutando el suite de tests del repo, no preguntándole a un modelo si se ve bien. Una tarea cuenta como resuelta solo cuando los tests FAIL_TO_PASS ahora pasan y los tests PASS_TO_PASS siguen pasando. La calificación basada en ejecución es por lo que el benchmark resiste el gaming, y por lo que SWE-bench Verified retira las tareas cuyos tests eran ambiguos o rotos.');
   }
 
   // -- ae-agent-human-gap: two bars closing as the agent line climbs ----------
@@ -239,7 +239,7 @@
     svg.appendChild(svgEl('line', { x1: PAD, y1: 30, x2: PAD, y2: base, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1' }));
     var humanY = 50;
     svg.appendChild(svgEl('line', { x1: PAD, y1: humanY, x2: W - 20, y2: humanY, stroke: 'var(--ink-mute,#777)', 'stroke-width': '1.4', 'stroke-dasharray': '5 4' }));
-    svg.appendChild(txt(W - 24, humanY - 6, 'human ~78%', '9', 'var(--ink-mute,#777)', 'end'));
+    svg.appendChild(txt(W - 24, humanY - 6, 'humano ~78%', '9', 'var(--ink-mute,#777)', 'end'));
     var x0 = PAD + 20, x1 = W - 60, y0 = base - 22, y1 = base - 120;
     var line = svgEl('path', { d: 'M' + x0 + ' ' + y0 + ' Q ' + ((x0 + x1) / 2) + ' ' + (y0 - 10) + ' ' + x1 + ' ' + y1, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2.4', 'stroke-dasharray': '320', 'stroke-dashoffset': '320' });
     line.appendChild(anim('stroke-dashoffset', '320;0', '3s', { begin: '0.3s', fill: 'freeze' }));
@@ -250,10 +250,10 @@
     svg.appendChild(txt(x0, base + 16, '2023', '9', 'var(--ink-mute,#777)'));
     svg.appendChild(txt(x1, base + 16, '2026', '9', 'var(--ink-mute,#777)'));
     svg.appendChild(txt(x0 + 4, y0 - 10, '14%', '9', 'var(--blueprint,#3553ff)', 'start'));
-    svg.appendChild(txt(260, 240, 'gap narrows, failure modes stay: grounding and operational knowledge', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'AGENT vs HUMAN', 'the gap is closing',
+    svg.appendChild(txt(260, 240, 'la brecha se estrecha, los modos de fallo quedan: grounding y conocimiento operativo', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'AGENTE vs HUMANO', 'la brecha se cierra',
       svg,
-      'At release WebArena and OSWorld showed a wide gap: the best agent near 14% where humans sit around 78%. The blue line is climbing year over year, but the two failure modes have not changed. Agents still miss GUI grounding (where to click) and operational knowledge (what the task actually requires), so the score rises faster than reliability.');
+      'Al lanzamiento WebArena y OSWorld mostraron una brecha ancha: el mejor agente cerca de 14% donde los humanos se sitúan alrededor de 78%. La línea azul está subiendo año tras año, pero los dos modos de fallo no han cambiado. Los agentes aún fallan el grounding GUI (dónde hacer clic) y el conocimiento operativo (qué requiere realmente la tarea), así que el score sube más rápido que la confiabilidad.');
   }
 
   // -- ae-genai-span-tree: nested OTel spans drawing in parent-child order ----
@@ -262,11 +262,11 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     host.setAttribute('data-static-time', '3.5');
     var spans = [
-      { x: 40, w: 440, y: 40, lab: 'invoke_agent  CLIENT', begin: '0s', kind: 'agent' },
-      { x: 80, w: 200, y: 80, lab: 'execute_tool  search', begin: '0.6s', kind: 'tool' },
-      { x: 120, w: 120, y: 120, lab: 'chat  gpt model', begin: '1.2s', kind: 'model' },
+      { x: 40, w: 440, y: 40, lab: 'invoke_agent  CLIENTE', begin: '0s', kind: 'agent' },
+      { x: 80, w: 200, y: 80, lab: 'execute_tool  búsqueda', begin: '0.6s', kind: 'tool' },
+      { x: 120, w: 120, y: 120, lab: 'chat  modelo gpt', begin: '1.2s', kind: 'model' },
       { x: 80, w: 240, y: 160, lab: 'execute_tool  fetch', begin: '1.8s', kind: 'tool' },
-      { x: 120, w: 150, y: 200, lab: 'chat  claude model', begin: '2.4s', kind: 'model' }
+      { x: 120, w: 150, y: 200, lab: 'chat  modelo claude', begin: '2.4s', kind: 'model' }
     ];
     var i;
     for (i = 0; i < spans.length; i++) {
@@ -288,10 +288,10 @@
         svg.appendChild(conn);
       }
     }
-    svg.appendChild(txt(260, 242, 'one schema: agent > tool > model, parent-child by convention', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'GENAI SPAN TREE', 'standard telemetry, nested',
+    svg.appendChild(txt(260, 242, 'un schema: agente > herramienta > modelo, padre-hijo por convención', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'ÁRBOL DE SPANS GENAI', 'telemetría estándar, anidada',
       svg,
-      'OpenTelemetry\'s GenAI conventions give every vendor one schema. An invoke_agent span is the root; each execute_tool span hangs off it; each model chat span hangs off the tool that called it. Because the names and parent-child links are standardized, the same trace reads the same way in Datadog, Grafana, Jaeger, or Honeycomb.');
+      'Las convenciones GenAI de OpenTelemetry le dan a cada vendor un solo schema. Un span invoke_agent es la raíz; cada span execute_tool cuelga de él; cada span de chat de modelo cuelga de la herramienta que lo llamó. Como los nombres y los enlaces padre-hijo están estandarizados, el mismo trace se lee igual en Datadog, Grafana, Jaeger, o Honeycomb.');
   }
 
   // -- ae-eval-three-layers: the eval loop wrapping the build, three rings ----
@@ -299,9 +299,9 @@
     var W = 520, H = 250, cx = 175, cy = 125;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var rings = [
-      { r: 96, lab: 'online production', dash: '12 8', dur: '8s', op: '0.45' },
-      { r: 70, lab: 'custom offline', dash: '9 7', dur: '6s', op: '0.65' },
-      { r: 44, lab: 'static benchmarks', dash: '6 5', dur: '4s', op: '0.85' }
+      { r: 96, lab: 'producción online', dash: '12 8', dur: '8s', op: '0.45' },
+      { r: 70, lab: 'offline propio', dash: '9 7', dur: '6s', op: '0.65' },
+      { r: 44, lab: 'benchmarks estáticos', dash: '6 5', dur: '4s', op: '0.85' }
     ];
     var i;
     for (i = 0; i < 3; i++) {
@@ -312,21 +312,21 @@
     }
     svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: '22', fill: 'var(--blueprint,#3553ff)' }));
     svg.appendChild(txt(cx, cy - 1, 'build', '10', 'var(--bg,#fafaf5)'));
-    svg.appendChild(txt(cx, cy + 12, 'agent', '8', 'var(--bg-surface,#cdd6ff)'));
+    svg.appendChild(txt(cx, cy + 12, 'agente', '8', 'var(--bg-surface,#cdd6ff)'));
     var labelsX = 300;
     for (i = 0; i < 3; i++) {
       var y = 78 + i * 36;
       svg.appendChild(svgEl('circle', { cx: labelsX, cy: y - 4, r: '5', fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.6', 'stroke-dasharray': rings[2 - i].dash }));
       svg.appendChild(txt(labelsX + 14, y, rings[2 - i].lab, '11', 'var(--ink,#1a1a1a)', 'start'));
     }
-    var notes = ['SWE-bench, GAIA, BFCL', 'LLM-judge, execution, trajectory', 'live traffic, regressions, gates'];
+    var notes = ['SWE-bench, GAIA, BFCL', 'juez LLM, ejecución, trayectoria', 'tráfico vivo, regresiones, gates'];
     for (i = 0; i < 3; i++) {
       svg.appendChild(txt(labelsX + 14, 78 + i * 36 + 14, notes[i], '8', 'var(--ink-mute,#777)', 'start'));
     }
-    svg.appendChild(txt(260, 236, 'evaluation is the outer loop, not the last step', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'EVAL-DRIVEN LOOP', 'three layers around the build',
+    svg.appendChild(txt(260, 236, 'la evaluación es el loop exterior, no el último paso', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'LOOP GUIDADO POR EVAL', 'tres capas alrededor del build',
       svg,
-      'Evaluation is not the final checkbox; it is the outer loop that drives every choice. Static benchmarks fix the model, custom offline evals measure your product shape, and online production evals catch regressions on live traffic. The three rings turn around the build continuously, which is why 2026 practice keeps evals next to code, in CI, gating every PR.');
+      'La evaluación no es el checkbox final; es el loop exterior que impulsa cada elección. Los benchmarks estáticos fijan el modelo, los evals offline propios miden la forma de tu producto, y los evals online de producción atrapan regresiones en tráfico vivo. Los tres anillos giran alrededor del build continuamente, y por eso la práctica de 2026 mantiene los evals junto al código, en CI, gateando cada PR.');
   }
 
   LF.register({

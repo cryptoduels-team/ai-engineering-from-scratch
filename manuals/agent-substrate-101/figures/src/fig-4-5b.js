@@ -17,17 +17,17 @@ const last = slots.length - 1;
 
 module.exports = figure('fig-4-5b', {
   height: 384,
-  title: 'Resumes a la vez en un node: el tiempo de cada petición, y el rate',
+  title: 'Resumes a la vez en un node: el tiempo de cada petición y la tasa',
   desc: `Dos paneles para bursts de 1 a 300 resumes a la vez en un node con ${scale.pool.node_cpus} vCPU, en dos runs. La primera run tenía 200 workers y tres bursts de cada tamaño de 1 a 150. La segunda run tenía 300 workers y bursts de 150, 200 y 300. La más lenta de 10 tomó ${Math.max(...ten.max_seconds_each_burst).toFixed(2)} s. A 300 a la vez la mediana fue de ${Math.min(...top.median_seconds_each_burst).toFixed(1)} a ${Math.max(...top.median_seconds_each_burst).toFixed(1)} s. Desde 50 hacia arriba el node terminó ${Math.min(...rates).toFixed(0)} a ${Math.max(...rates).toFixed(0)} resumes por segundo. ${hung} requests de la segunda run no recibieron respuesta en 90 s y no se dibujan.`,
 }, f => {
-  f.path('M22 23 L34 13', { hue: 'ink-soft', head: false, width: 1.3, packet: false });
-  f.text(42, 22, 'un burst, sus requests de la primera a la última respuesta', { size: 11, hue: 'ink-soft' });
+  f.path('M22 47 L34 37', { hue: 'ink-soft', head: false, width: 1.3, packet: false });
+  f.text(42, 46, 'un burst, sus requests de la primera a la última respuesta', { size: 11, hue: 'ink-soft' });
   f.rule(410, 18, 434, 18, { hue: 'ink-soft', dash: 'dashed' });
   f.text(442, 22, '0.5 s, del sitio del proyecto', { size: 11, hue: 'ink-soft' });
-  f.dot(26, 44, { hue: 'violet', r: 3 });
-  f.text(36, 48, 'primera run: 200 workers, 1 o 2 conexiones', { size: 11, hue: 'violet' });
-  f.dot(330, 44, { hue: 'teal', r: 3 });
-  f.text(340, 48, 'segunda run: 300 workers, 1 conexión cada uno', { size: 11, hue: 'teal' });
+  f.dot(26, 68, { hue: 'violet', r: 3 });
+  f.text(36, 72, 'primera run: 200 workers, 1 o 2 conexiones', { size: 11, hue: 'violet' });
+  f.dot(330, 68, { hue: 'teal', r: 3 });
+  f.text(340, 72, 'segunda run: 300 workers, 1 conexión cada uno', { size: 11, hue: 'teal' });
 
   const left = chart(f, { x: 46, y: 96, w: 340, h: 232, xDomain: [-0.5, last + 0.5], yDomain: [0, 10], xTicks: slots.map((_, index) => index), yTicks: [0, 0.5, 2, 4, 6, 8, 10], xFormat: index => String(slots[index].level.at_one_time), yLabel: 'segundos hasta la respuesta, cada request' });
   f.rule(left.px(-0.5), left.py(0.5), left.px(last + 0.5), left.py(0.5), { hue: 'ink-soft', dash: 'dashed' });

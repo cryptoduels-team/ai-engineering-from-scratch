@@ -1,61 +1,61 @@
-# Resolve typed variables across steps
+# Resuelve variables tipadas entre pasos
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 2 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Make dependencies explicit and preserve captured primitive types.
+Haz explícitas las dependencias y conserva los tipos primitivos capturados.
 
-## Public contract
+## Contrato público
 
 ```typescript
 resolveValue(value:unknown,variables:Record<string,string|number|boolean>):unknown; captureVariables(body,declarations,previous?):Record<string,string|number|boolean>
 ```
 
-Exact string {{name}} resolves to the primitive value; embedded placeholders interpolate as strings. Walk nested arrays/objects without mutating input. Dotted capture paths read own properties only, including array indices. Require exact declared primitive type; names cannot overwrite earlier variables. Unknown variables throw.
+La cadena exacta {{name}} se resuelve al valor primitivo; los marcadores de posición inmersos en texto se interpolan como cadenas. Recorre arreglos y objetos anidados sin modificar la entrada. Las rutas de captura con puntos leen solo propiedades propias, incluidos los índices de arreglo. Exige el tipo primitivo declarado exacto; un nombre no puede sobrescribir variables anteriores. Una variable desconocida lanza un error.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los datos de entrada originales. Modifica `main.ts`; la CLI ya está incluida. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que indica `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-POST /loans returns `{id:41}`. Capture loanId with type number yields `{loanId:41}`; JSON `{"loan":"{{loanId}}"}` resolves to `{"loan":41}`, while request path becomes /loans/41.
+POST /loans devuelve `{id:41}`. Capturar loanId con tipo number produce `{loanId:41}`; el JSON `{"loan":"{{loanId}}"}` se resuelve a `{"loan":41}`, mientras que la ruta de la petición pasa a ser /loans/41.
 
 ```figure
 pj-api-tutorial-runner-2
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py api-tutorial-runner --init my-api-tutorial-runner
 python3 scripts/project_test.py api-tutorial-runner --stage 2 --path my-api-tutorial-runner --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa recién inicializada falla de forma intencional con un error explícito de función no implementada. Conserva las firmas y rechaza las entradas mal formadas con errores que indiquen qué hacer. No modifiques las entradas. Cada etapa incluye entradas reservadas propias; aprobar la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Do not evaluate expressions. Captured number 41 stays a number in a JSON body, while its path substitution is encoded text.
+No evalúes expresiones. El número capturado 41 sigue siendo un número en un cuerpo JSON, mientras que su sustitución en una ruta es texto codificado.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Cuando termines la etapa cuatro, pasa un archivo JSON tuyo por el mismo punto de entrada:
 
 ```bash
 cd my-api-tutorial-runner
 node cli.ts sample.json output
 ```
 
-Replayable request manifest, JUnit results and annotated tutorial HTML. Open `output/report.html` and inspect the machine-readable companion files.
+Obtienes un manifiesto de peticiones reproducible, resultados JUnit y HTML de tutorial anotado. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add a declared nullable type with explicit handling rather than loose coercion.
+Añade un tipo anulable declarado con un tratamiento explícito en lugar de una coerción laxa.
 
-Scope: The default fixture is an actual temporary loopback HTTP server serving authored JSON routes. It is a tutorial checker, not a production load tester. External test endpoints require the --allow-network flag. Responses are JSON; redirects, streaming protocols, credentials and full OpenAPI validation are outside this subset.
+Alcance: el fixture por defecto es un servidor HTTP temporal real en loopback que sirve rutas JSON escritas a mano. Es un verificador de tutoriales, no un probador de carga de producción. Los puntos de prueba externos requieren la opción `--allow-network`. Las respuestas son JSON; las redirecciones, los protocolos de streaming, las credenciales y la validación completa de OpenAPI quedan fuera de este subconjunto.

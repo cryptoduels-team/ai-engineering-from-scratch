@@ -1,21 +1,21 @@
-# API Tutorial Runner
+# Ejecutor de tutoriales de API
 
-Help a documentation author verify a sequence of HTTP examples. Parse explicit request blocks, substitute only declared variables from prior responses, and run against a local fixture or an opted-in test endpoint. Produce a source-linked report that exposes stale examples and lets an assistant propose a reviewed correction.
+Ayuda a quien escribe documentación a verificar una secuencia de ejemplos HTTP. Analiza bloques de solicitud explícitos, sustituye solo las variables declaradas de respuestas anteriores y ejecuta contra un fixture local o un endpoint de prueba al que se da permiso. Produce un informe vinculado a la fuente que expone los ejemplos obsoletos y permite que un asistente proponga una corrección revisada.
 
-You build replayable request manifest, JUnit results and annotated tutorial HTML.
+Construyes un manifiesto de solicitudes reproducible, resultados JUnit y HTML de tutorial anotado.
 
-## Run the tool on your own input
+## Ejecuta la herramienta con tu propia entrada
 
-Requires Node 22.18 or newer. No package install, API key, network account or provider is needed.
+Requiere Node 22.18 o posterior. No hace falta instalar paquetes ni tener clave de API, cuenta de red o proveedor.
 
 ```bash
 cd projects/api-tutorial-runner/solution
 node cli.ts sample.json output
 ```
 
-`sample.json` is original project data. Copy it, edit the values, and pass the new filename to the same command. `node cli.ts --help` documents the arguments. Exports replayable requests.json, results.json, junit.xml, report.html and corrections.json. The sample deliberately demonstrates one stale field failure; the report command succeeds after writing evidence, while receipts record the failure.
+`sample.json` son datos originales del proyecto. Cópialo, edita los valores y pasa el nombre de archivo nuevo al mismo comando. `node cli.ts --help` documenta los argumentos. Exporta requests.json reproducible, results.json, junit.xml, report.html y corrections.json. La muestra demuestra a propósito un fallo de campo obsoleto; el comando del informe termina con éxito después de escribir la evidencia, mientras que los recibos registran el fallo.
 
-## Build it yourself
+## Constrúyelo tú mismo
 
 ```bash
 python3 scripts/project_test.py api-tutorial-runner --init my-api-tutorial-runner
@@ -23,28 +23,28 @@ python3 scripts/project_test.py api-tutorial-runner --stage 1 --path my-api-tuto
 python3 scripts/project_test.py api-tutorial-runner --all --path my-api-tutorial-runner --strict --report completion.json
 ```
 
-The first run fails until you implement the first stage. The initial starter supplies every public type, function signature, CLI wrapper and input fixture. Later stages add behavior in the same file.
+La primera ejecución falla hasta que implementes la primera etapa. El espacio de trabajo inicial provee cada tipo público, firma de función, envoltorio de CLI y fixture de entrada. Las etapas posteriores añaden comportamiento en el mismo archivo.
 
-1. [Extract explicit requests from an authored tutorial](stages/01-extract-requests/docs/en.md)
-2. [Resolve typed variables across steps](stages/02-typed-variables/docs/en.md)
-3. [Run bounded requests against a test service](stages/03-bounded-http/docs/en.md)
-4. [Export source-linked failures and correction proposals](stages/04-source-linked-report/docs/en.md)
+1. [Extrae solicitudes explícitas de un tutorial creado para este proyecto](stages/01-extract-requests/docs/en.md)
+2. [Resuelve variables tipadas entre pasos](stages/02-typed-variables/docs/en.md)
+3. [Ejecuta solicitudes acotadas contra un servicio de prueba](stages/03-bounded-http/docs/en.md)
+4. [Exporta fallos vinculados a la fuente y propuestas de corrección](stages/04-source-linked-report/docs/en.md)
 
-## Contracts and integration
+## Contratos e integración
 
 - `extractRequests(markdown:string):RequestStep[]`
 - `resolveValue(value:unknown,variables:Record<string,string|number|boolean>):unknown; captureVariables(body,declarations,previous?):Record<string,string|number|boolean>`
 - `runTutorial(steps:RequestStep[],baseURL:string,options?):Promise<Receipt[]>`
 - `exportResults(steps,receipts):{junit,html,corrections}; acceptedCorrections(receipts,value):{id,line,proposal}[]`
 
-Read the stage documentation for exact input and return shapes, worked intermediate values, failure behavior and held-out cases. Import these functions from `main.ts` to reuse the tool from another TypeScript program. The HTML runs locally and its review downloads can be passed back to the CLI when documented; it never submits data to a third-party service.
+Lee la documentación de las etapas para conocer las formas exactas de entrada y retorno, los valores intermedios resueltos, el comportamiento ante fallos y los casos reservados. Importa estas funciones desde `main.ts` para reutilizar la herramienta desde otro programa de TypeScript. El HTML se ejecuta localmente y sus descargas de revisión pueden pasarse de vuelta a la CLI cuando se documenten; nunca envía datos a un servicio de terceros.
 
-## Verification and scope
+## Verificación y alcance
 
 ```bash
 python3 scripts/project_test.py api-tutorial-runner --all --solution --strict
 ```
 
-The default fixture is an actual temporary loopback HTTP server serving authored JSON routes. It is a tutorial checker, not a production load tester. External test endpoints require the --allow-network flag. Responses are JSON; redirects, streaming protocols, credentials and full OpenAPI validation are outside this subset.
+El fixture predeterminado es un servidor HTTP real y temporal en loopback que ofrece rutas JSON creadas para este proyecto. Es un verificador de tutoriales, no un generador de carga de producción. Los endpoints de prueba externos requieren el flag --allow-network. Las respuestas son JSON; las redirecciones, los protocolos de streaming, las credenciales y la validación completa de OpenAPI quedan fuera de este subconjunto.
 
-The core implementation, fixtures and lesson prose are original. Local reference checks do not grant a learner certificate. Learner completion is self-reported evidence from the full grader, not external certification.
+La implementación del núcleo, los fixtures y la prosa de la lección son originales. Las comprobaciones locales de referencia no otorgan un certificado de aprendiz. La finalización del aprendiz es evidencia autoinformada del calificador completo, no una certificación externa.

@@ -41,12 +41,12 @@ La norma L1 suma los valores absolutos de todas las componentes.
 Se llama distancia de Manhattan porque mide cuánto caminas en una cuadrícula urbana donde solo puedes moverte a lo largo de los ejes. Sin diagonales.
 
 ```
-Point A = (1, 1)
-Point B = (4, 5)
+Punto A = (1, 1)
+Punto B = (4, 5)
 
-L1 distance = |4-1| + |5-1| = 3 + 4 = 7
+Distancia L1 = |4-1| + |5-1| = 3 + 4 = 7
 
-On a grid, you walk 3 blocks east and 4 blocks north.
+En una cuadrícula, caminas 3 cuadras al este y 4 al norte.
 ```
 
 Cuándo usar L1:
@@ -69,12 +69,12 @@ La norma L2 es la distancia en línea recta. La raíz cuadrada de la suma de las
 Esta es la distancia que aprendiste en la clase de geometría. Pitágoras en $n$ dimensiones.
 
 ```
-Point A = (1, 1)
-Point B = (4, 5)
+Punto A = (1, 1)
+Punto B = (4, 5)
 
-L2 distance = sqrt((4-1)^2 + (5-1)^2) = sqrt(9 + 16) = sqrt(25) = 5.0
+Distancia L2 = sqrt((4-1)^2 + (5-1)^2) = sqrt(9 + 16) = sqrt(25) = 5.0
 
-The straight line, cutting diagonally through the grid.
+La línea recta, cruzando la cuadrícula en diagonal.
 ```
 
 Cuándo usar L2:
@@ -89,8 +89,8 @@ Conexión con las funciones de pérdida: el Error Cuadrático Medio (MSE) es el 
 
 ```math
 \begin{aligned}
-\text{MAE (L1 loss):} \quad & |y - \hat{y}| && \text{Linear penalty. Robust to outliers.} \\
-\text{MSE (L2 loss):} \quad & (y - \hat{y})^2 && \text{Quadratic penalty. Sensitive to outliers.}
+\text{MAE (pérdida L1):} \quad & |y - \hat{y}| && \text{Penalización lineal. Robusta ante valores atípicos.} \\
+\text{MSE (pérdida L2):} \quad & (y - \hat{y})^2 && \text{Penalización cuadrática. Sensible a valores atípicos.}
 \end{aligned}
 ```
 
@@ -105,10 +105,10 @@ L1 y L2 son casos particulares de la norma Lp:
 Diferentes valores de $p$ producen "bolas unitarias" de formas distintas (el conjunto de todos los puntos a distancia menor o igual que 1 del origen; las formas de abajo son sus fronteras):
 
 ```
-p=1:    Diamond shape      (corners on axes)
-p=2:    Circle/sphere      (the usual round ball)
-p=3:    Superellipse       (rounded square)
-p=inf:  Square/hypercube   (flat sides along axes)
+p=1:    Forma de diamante  (esquinas sobre los ejes)
+p=2:    Círculo/esfera     (la típica bola redonda)
+p=3:    Superelipse        (cuadrado redondeado)
+p=inf:  Cuadrado/hipercubo (lados planos sobre los ejes)
 ```
 
 ### Norma L-infinito (distancia de Chebyshev)
@@ -123,9 +123,9 @@ La distancia entre dos puntos está determinada por la única dimensión en la q
 
 ```math
 \begin{aligned}
-\text{Point } A &= (1, 1) \\
-\text{Point } B &= (4, 5) \\[6pt]
-L_\infty \text{ distance} &= \max(|4-1|, |5-1|) = \max(3, 4) = 4
+\text{Punto } A &= (1, 1) \\
+\text{Punto } B &= (4, 5) \\[6pt]
+L_\infty \text{ distancia} &= \max(|4-1|, |5-1|) = \max(3, 4) = 4
 \end{aligned}
 ```
 
@@ -169,14 +169,14 @@ El producto punto de dos vectores es:
 ```math
 \begin{aligned}
 a \cdot b &= a_1 b_1 + a_2 b_2 + \cdots + a_n b_n \\
-&= \lVert a \rVert \, \lVert b \rVert \cos(\text{angle})
+&= \lVert a \rVert \, \lVert b \rVert \cos(\text{ángulo})
 \end{aligned}
 ```
 
 La similitud de coseno es el producto punto normalizado por ambas magnitudes. Cuando ambos vectores ya están normalizados a la unidad (magnitud = 1), el producto punto y la similitud de coseno son idénticos.
 
 ```math
-\text{If } \lVert a \rVert = 1 \text{ and } \lVert b \rVert = 1: \quad a \cdot b = \cos(\text{angle between } a \text{ and } b)
+\text{Si } \lVert a \rVert = 1 \text{ y } \lVert b \rVert = 1: \quad a \cdot b = \cos(\text{ángulo entre } a \text{ y } b)
 ```
 
 Cuándo difieren: el producto punto incluye información de magnitud. Un vector con mayor magnitud obtiene una puntuación de producto punto más alta. Esto importa en algunos sistemas de recuperación donde quieres que los elementos "populares" queden mejor posicionados. La magnitud actúa como una señal implícita de calidad o importancia.
@@ -187,7 +187,7 @@ a = (3, 0)    b = (1, 0)    c = (0, 1)
 dot(a, b) = 3     dot(a, c) = 0
 cos(a, b) = 1.0   cos(a, c) = 0.0
 
-Both agree on direction, but dot product also reflects magnitude.
+Ambos coinciden en la dirección, pero el producto punto también refleja la magnitud.
 ```
 
 En la práctica:
@@ -211,13 +211,13 @@ donde $S$ es la matriz de covarianza de los datos.
 Intuitivamente: la distancia de Mahalanobis primero decorrelaciona y normaliza los datos (blanqueamiento), y luego calcula la distancia L2 en ese espacio transformado. Si $S$ es la matriz identidad (características sin correlación y con varianza unitaria), la distancia de Mahalanobis se reduce a la distancia euclidiana.
 
 ```
-Example: height and weight are correlated.
-Someone 6'2" and 180 lbs is not unusual.
-Someone 5'0" and 180 lbs is unusual.
+Ejemplo: altura y peso están correlacionados.
+Alguien de 6'2" y 180 libras no es inusual.
+Alguien de 5'0" y 180 libras sí lo es.
 
-Euclidean distance might say they are equally far from the mean.
-Mahalanobis distance correctly identifies the second as an outlier
-because it accounts for the height-weight correlation.
+La distancia euclidiana podría decir que están igual de lejos de la media.
+La distancia de Mahalanobis identifica correctamente la segunda como un valor atípico
+porque tiene en cuenta la correlación altura-peso.
 ```
 
 Cuándo usar la distancia de Mahalanobis:
@@ -240,11 +240,11 @@ Va de 0 (sin superposición) a 1 (conjuntos idénticos). Distancia de Jaccard = 
 A = {cat, dog, fish}
 B = {cat, bird, fish, snake}
 
-Intersection = {cat, fish}         size = 2
-Union = {cat, dog, fish, bird, snake}  size = 5
+Intersección = {cat, fish}         tamaño = 2
+Unión = {cat, dog, fish, bird, snake}  tamaño = 5
 
-Jaccard similarity = 2/5 = 0.4
-Jaccard distance = 0.6
+Similitud de Jaccard = 2/5 = 0.4
+Distancia de Jaccard = 0.6
 ```
 
 Cuándo usar Jaccard:
@@ -261,11 +261,11 @@ La distancia de edición cuenta el número mínimo de operaciones de un solo car
 ```
 "kitten" -> "sitting"
 
-kitten -> sitten  (substitute k -> s)
-sitten -> sittin  (substitute e -> i)
-sittin -> sitting (insert g)
+kitten -> sitten  (sustituir k -> s)
+sitten -> sittin  (sustituir e -> i)
+sittin -> sitting (insertar g)
 
-Edit distance = 3
+Distancia de edición = 3
 ```
 
 Se calcula con programación dinámica. Se llena una matriz donde la entrada $(i, j)$ es la distancia de edición entre los primeros $i$ caracteres de la cadena A y los primeros $j$ caracteres de la cadena B.
@@ -317,7 +317,7 @@ Dónde encontrarás la divergencia KL:
 La distancia de Wasserstein mide el "trabajo" mínimo necesario para transformar una distribución de probabilidad en otra. Piénsalo así: si una distribución es un montón de tierra y la otra es un agujero, ¿cuánta tierra tienes que mover y a qué distancia?
 
 ```math
-W(P, Q) = \inf_{\gamma} \mathbb{E}[d(x, y)] \quad \text{(over all transport plans } \gamma\text{)}
+W(P, Q) = \inf_{\gamma} \mathbb{E}[d(x, y)] \quad \text{(sobre todos los planes de transporte } \gamma\text{)}
 ```
 
 Para distribuciones en 1D, se simplifica a la integral de la diferencia absoluta entre las funciones de distribución acumulativa:
@@ -332,14 +332,14 @@ Por qué importa Wasserstein:
 - Esta propiedad la hizo central en las Wasserstein GANs (WGANs), que resolvieron la inestabilidad de entrenamiento de las GANs originales
 
 ```
-Distributions with no overlap:
+Distribuciones sin superposición:
 
 P: [1, 0, 0, 0, 0]    Q: [0, 0, 0, 0, 1]
 
-KL divergence: infinity (log of zero)
-Wasserstein: 4 (move all mass 4 bins)
+Divergencia KL: infinito (log de cero)
+Wasserstein: 4 (mueve toda la masa 4 bins)
 
-Wasserstein gives a meaningful gradient. KL does not.
+Wasserstein da un gradiente significativo. KL no.
 ```
 
 Cuándo usar Wasserstein:
@@ -370,17 +370,17 @@ Cuándo usar Wasserstein:
 Las funciones de pérdida son funciones de distancia aplicadas a predicciones vs objetivos.
 
 ```
-Loss function       Distance it uses       Behavior
-MSE                 L2 squared             Penalizes large errors heavily
-MAE                 L1                     Penalizes all errors equally
-Huber loss          L1 for large errors,   Best of both: robust to outliers,
-                    L2 for small errors    smooth gradient near zero
-Cross-entropy       KL divergence          Measures distribution mismatch
-Hinge loss          max(0, margin - d)     Only penalizes below margin
-Triplet loss        L2 (typically)         Pulls positives close, pushes
-                                           negatives away
-Contrastive loss    L2                     Similar pairs close, dissimilar
-                                           pairs beyond margin
+Función de pérdida    Distancia que usa     Comportamiento
+MSE                   L2 al cuadrado        Penaliza con fuerza los errores grandes
+MAE                   L1                    Penaliza todos los errores por igual
+Pérdida Huber         L1 errores grandes,   Lo mejor de ambos: robusto ante
+                      L2 errores pequeños   valores atípicos, gradiente suave
+Cross-entropy         Divergencia KL        Mide la discrepancia entre distribuciones
+Pérdida hinge         max(0, margen - d)    Solo penaliza por debajo del margen
+Pérdida triplet       L2 (típicamente)      Acerca los positivos, aleja los
+                                            negativos
+Pérdida contrastiva   L2                    Pares similares cerca, pares distintos
+                                            más allá del margen
 ```
 
 ### Conexión con la regularización
@@ -388,19 +388,19 @@ Contrastive loss    L2                     Similar pairs close, dissimilar
 La regularización añade una penalización de norma sobre los pesos a la función de pérdida.
 
 ```
-L1 regularization (Lasso):   loss + lambda * ||w||_1
-  -> Sparse weights. Some weights become exactly zero.
-  -> Automatic feature selection.
-  -> Solution has corners (non-differentiable at zero).
+Regularización L1 (Lasso):   loss + lambda * ||w||_1
+  -> Pesos dispersos. Algunos pesos se vuelven exactamente cero.
+  -> Selección automática de características.
+  -> La solución tiene esquinas (no diferenciable en cero).
 
-L2 regularization (Ridge):   loss + lambda * ||w||_2^2
-  -> Small weights. All weights shrink toward zero.
-  -> No feature selection (nothing goes to exactly zero).
-  -> Smooth solution everywhere.
+Regularización L2 (Ridge):   loss + lambda * ||w||_2^2
+  -> Pesos pequeños. Todos los pesos se encogen hacia cero.
+  -> Sin selección de características (nada llega a cero exacto).
+  -> Solución suave en todas partes.
 
 Elastic Net:                  loss + lambda_1 * ||w||_1 + lambda_2 * ||w||_2^2
-  -> Combines sparsity of L1 with stability of L2.
-  -> Groups of correlated features are kept or dropped together.
+  -> Combina la dispersión de L1 con la estabilidad de L2.
+  -> Los grupos de características correlacionadas se mantienen o se eliminan juntos.
 ```
 
 Por qué L1 produce dispersión y L2 no: imagina la región de restricción en el espacio de pesos 2D. L1 es un diamante, L2 es un círculo. Las curvas de nivel de la función de pérdida (elipses) tienen más probabilidad de tocar el diamante en una esquina, donde uno de los pesos es cero. Tocan el círculo en un punto suave, donde ambos pesos son distintos de cero.
@@ -414,16 +414,16 @@ La búsqueda exacta de vecinos más cercanos cuesta $O(n \cdot d)$ por consulta 
 Los algoritmos de Vecino Más Cercano Aproximado (ANN) intercambian una pequeña cantidad de precisión por ganancias enormes de velocidad:
 
 ```
-Algorithm         Approach                      Used by
-KD-trees          Axis-aligned space partition   scikit-learn (low-dim)
-Ball trees        Nested hyperspheres            scikit-learn (medium-dim)
-LSH               Random hash projections        Near-duplicate detection
-HNSW              Hierarchical navigable         FAISS, Qdrant, Weaviate
-                  small-world graph
-IVF               Inverted file index with       FAISS (billion-scale)
-                  cluster-based search
-Product quant.    Compress vectors, search       FAISS (memory-constrained)
-                  in compressed space
+Algoritmo         Enfoque                       Usado por
+KD-trees          Espacio partido por ejes      scikit-learn (baja dimensión)
+Ball trees        Hipersferas anidadas          scikit-learn (dimensión media)
+LSH               Proyecciones hash aleatorias  Detección de casi-duplicados
+HNSW              Grafo small-world jerárquico  FAISS, Qdrant, Weaviate
+                  navegable
+IVF               Índice de archivo invertido   FAISS (escala de mil millones)
+                  con búsqueda por clústeres
+Product quant.    Comprime vectores, busca en   FAISS (con restricciones de
+                  espacio comprimido            memoria)
 ```
 
 HNSW (Hierarchical Navigable Small World) es el algoritmo dominante en las bases de datos vectoriales modernas. Construye un grafo multicapa donde cada nodo se conecta con sus vecinos más cercanos aproximados. La búsqueda comienza en la capa superior (dispersa, saltos largos) y desciende hasta la capa inferior (densa, saltos cortos).
@@ -521,7 +521,7 @@ Cuando llamas a `model.encode(text)` y luego buscas en una base de datos vectori
 
 ## Lecturas adicionales
 
-- [FAISS: A Library for Efficient Similarity Search](https://github.com/facebookresearch/faiss) - la librería de Meta para búsqueda ANN a escala de miles de millones
+- [FAISS: A Library for Efficient Similarity Search](https://github.com/facebookresearch/faiss) - la biblioteca de Meta para búsqueda ANN a escala de miles de millones
 - [Wasserstein GAN (Arjovsky et al., 2017)](https://arxiv.org/abs/1701.07875) - el artículo que introdujo la distancia del transportador de tierra en las GANs
 - [Locality-Sensitive Hashing (Indyk & Motwani, 1998)](https://dl.acm.org/doi/10.1145/276698.276876) - algoritmo ANN fundacional
 - [Efficient Estimation of Word Representations (Mikolov et al., 2013)](https://arxiv.org/abs/1301.3781) - Word2Vec, donde la similitud de coseno se convirtió en el valor predeterminado para los embeddings

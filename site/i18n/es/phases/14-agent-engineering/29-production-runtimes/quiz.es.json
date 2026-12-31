@@ -1,6 +1,6 @@
 {
   "lesson": "29-production-runtimes",
-  "title": "Production Runtimes: Queue, Event, Cron",
+  "title": "Runtimes de producción: cola, evento, cron",
   "questions": [
     {
       "stage": "pre",

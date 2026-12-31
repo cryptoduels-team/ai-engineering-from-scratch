@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: A2A 1.0.1 with the manual's capture kit (the test-runner, code-reviewer and deployer agents)
   model: no model; the agents are deterministic fixtures
-  hardware: one machine, localhost, no network
+  hardware: una máquina, localhost, sin red
 source:
   - manuals/a2a-101/capture/out/06-input-required.http
   - manuals/a2a-101/capture/out/04-polling.http
@@ -32,7 +32,7 @@ source:
 
 Un planner envía un diff de `payments-api` al agent `code-reviewer` y espera los findings. Su loop de espera es el que usa para cada agent remoto: enviar el mensaje, luego llamar `GetTask` cada pocos segundos hasta que el state sea completed, failed o canceled. Anoche una review nunca volvió. El planner hizo polling del mismo task por una hora, luego su propia corrida hizo timeout, y el release esperó a un reviewer humano en la mañana.
 
-El engineer on-call saca la primera respuesta que el reviewer envió. No era un fallo, y el agent nunca se puso quieto. El planner sabía la rama de la que se cortó el diff, porque había chequeado el código él mismo. Tienes los dos intercambios de la review del capture kit, un intercambio de polling en otro agent para comparación, y el log del planner del propio kit, que manejó la misma pregunta en su corrida.
+El ingeniero on-call saca la primera respuesta que el reviewer envió. No era un fallo, y el agent nunca se puso quieto. El planner sabía la rama de la que se cortó el diff, porque había comprobado el código él mismo. Tienes los dos intercambios de la review del capture kit, un intercambio de polling en otro agent para comparación, y el log del planner del propio kit, que manejó la misma pregunta en su corrida.
 
 ## Evidencia
 
@@ -50,7 +50,7 @@ El engineer on-call saca la primera respuesta que el reviewer envió. No era un 
 2. ¿Cómo difiere un task que espera input de uno que está trabajando, cuando miras dos polls?
 3. ¿Adónde va la respuesta del planner, y qué campos debe llevar?
 4. ¿En qué states debe parar un wait loop, y cuál es el siguiente paso para cada uno de ellos?
-5. El planner tenía el nombre de la rama en su propio contexto. ¿Por qué el loop nunca lo usó?
+5. El planner tenía el nombre de la rama en su propio contexto. ¿Por qué el bucle nunca lo usó?
 
 ## Recorrido
 
@@ -58,12 +58,12 @@ El engineer on-call saca la primera respuesta que el reviewer envió. No era un 
 2. **Compara con un task que trabaja.** En el capture de polling el state es `TASK_STATE_WORKING`, el mensaje de status reporta progreso, y el artifact crece entre polls. Un task parked no hace nada de eso. Su state es el agent diciendo "your turn", y ningún número de polls lo cambia.
 3. **Lee la respuesta.** Es un `SendMessage` ordinario. El mensaje tiene un `messageId` fresco, el role `ROLE_USER`, el texto `main`, y tanto el `contextId` como el `taskId` copiados del task. El SDK de referencia no infiere el contexto del task y estampa uno fresco, así que un client envía ambos ids.
 4. **Lee la segunda respuesta.** El mismo task id vuelve en `TASK_STATE_COMPLETED` con el mensaje de status `2 findings`. El historial ahora contiene la pregunta y la respuesta, y el artifact `review.json` nombra `main` como la base y lista los dos findings con sus líneas. El task nunca salió de su id ni de su contexto.
-5. **Lee el log del planner.** El planner del kit ve el state interrumpido, lee la pregunta, responde desde su propio contexto con `main`, y reporta la review una llamada después. El state interrumpido es una rama en su loop, no una razón para esperar.
-6. **Lee la tabla de states.** Nueve states caen en tres clases. Dos están interrumpidos, y cada uno tiene un siguiente paso diferente: responder sobre el mismo task para input, o pasar la petición a un aprobador y seguir mirando por autorización. Cuatro son terminales, y el cuarto, rejected, es el que la mayoría de los loops olvida.
+5. **Lee el registro del planner.** El planner del kit ve el state interrumpido, lee la pregunta, responde desde su propio contexto con `main`, y reporta la review una llamada después. El state interrumpido es una rama en su loop, no una razón para esperar.
+6. **Lee la tabla de states.** Nueve states caen en tres clases. Dos están interrumpidos, y cada uno tiene un siguiente paso diferente: responder sobre el mismo task para entrada, o pasar la petición a un aprobador y seguir mirando por autorización. Cuatro son terminales, y el cuarto, rejected, es el que la mayoría de los bucles olvida.
 
 ## Resolución
 
-El loop tenía el set de parada equivocado. Esperaba tres states terminales y trataba todo lo demás como "still running", así que un task interrumpido parecía uno lento. El fix añade los dos states interrumpidos al set de parada y le da una rama a cada uno. Para `TASK_STATE_INPUT_REQUIRED`, el planner lee el mensaje de status y responde con un mensaje nuevo que lleva el task id y el context id del task parked. Para `TASK_STATE_AUTH_REQUIRED`, entrega la petición a quien aprueba y se suscribe o hace polling. Para `TASK_STATE_REJECTED`, para y sigue el mensaje. El capture prueba el camino: el reviewer terminó una llamada después de la respuesta y devolvió el artifact de la review, y el log del planner del kit muestra el mismo manejo end to end.
+El bucle tenía el set de parada equivocado. Esperaba tres states terminales y trataba todo lo demás como "still running", así que un task interrumpido parecía uno lento. El fix añade los dos states interrumpidos al set de parada y le da una rama a cada uno. Para `TASK_STATE_INPUT_REQUIRED`, el planner lee el mensaje de status y responde con un mensaje nuevo que lleva el task id y el context id del task parked. Para `TASK_STATE_AUTH_REQUIRED`, entrega la petición a quien aprueba y se suscribe o hace polling. Para `TASK_STATE_REJECTED`, para y sigue el mensaje. El capture prueba el camino: el reviewer terminó una llamada después de la respuesta y devolvió el artifact de la review, y el log del planner del kit muestra el mismo manejo end to end.
 
 ## Desvíos
 
@@ -75,7 +75,7 @@ El loop tenía el set de parada equivocado. Esperaba tres states terminales y tr
 
 ## Generaliza
 
-Un wait loop debe conocer cada state en el que puede entrar el otro lado, y debe parar en cada state que pide algo del caller, no solo en los states que terminan el trabajo. Cuando un sistema remoto se pausa con una pregunta, la respuesta a menudo ya está en el contexto del caller, y el loop es lo único que está entre los dos.
+Un wait loop debe conocer cada state en el que puede entrar el otro lado, y debe parar en cada state que pide algo de quien hace la llamada, no solo en los states que terminan el trabajo. Cuando un sistema remoto se pausa con una pregunta, la respuesta a menudo ya está en el contexto de quien hace la llamada, y el bucle es lo único que está entre los dos.
 
 ## Enseñado en
 

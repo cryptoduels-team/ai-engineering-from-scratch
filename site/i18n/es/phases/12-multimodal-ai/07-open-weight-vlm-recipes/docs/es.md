@@ -2,10 +2,10 @@
 
 > La literatura de VLM de pesos abiertos de 2024-2026 es un bosque de tablas de ablación. El MM1 de Apple probó 13 combinaciones de codificador de imagen, conector y mezcla de datos. El Molmo de Allen AI demostró que las descripciones humanas detalladas superan a la destilación de GPT-4V. Cambrian-1 ejecutó comparaciones de más de 20 codificadores. Idefics2 formalizó el espacio de diseño de cinco ejes. Prismatic VLMs comparó 27 recetas de entrenamiento en un benchmark controlado. De todo ese ruido, un conjunto pequeño de resultados se mantiene en todos los papers: el codificador de imagen importa más que la arquitectura del conector, la mezcla de datos importa más que cualquiera de los dos, y las descripciones humanas detalladas superan a los datos sintéticos destilados. Esta lección lee esas tablas para que tú no tengas que hacerlo.
 
-**Type:** Learn + lab
-**Languages:** Python, TypeScript (stdlib, analizador de tablas de ablación + selector de recetas)
-**Prerequisites:** Fase 12 · 05 (baseline de LLaVA)
-**Time:** ~180 minutos
+**Tipo:** Aprender + práctica de laboratorio
+**Lenguajes:** Python, TypeScript (stdlib, analizador de tablas de ablación + selector de recetas)
+**Prerrequisitos:** Fase 12 · 05 (baseline de LLaVA)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 

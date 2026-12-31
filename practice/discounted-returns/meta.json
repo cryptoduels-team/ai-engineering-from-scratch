@@ -2,7 +2,7 @@
   "id": "discounted-returns",
   "title": "Retornos descontados con fin de episodio",
   "kind": "implement",
-  "summary": "Retornos reward-to-go para un episodio y para un lote de episodios unidos con flags done, más normalización de retornos.",
+  "summary": "Calcula y normaliza el retorno desde cada paso de un episodio o de un lote de episodios concatenados con indicadores de fin.",
   "difficulty": "easy",
   "tags": [
     "reinforcement-learning",

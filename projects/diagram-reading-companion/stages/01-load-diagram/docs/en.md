@@ -1,61 +1,61 @@
-# Load an SVG and validate declared nodes and edges
+# Carga un SVG y valida los nodos y las aristas declarados
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 1 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Verify that every authored explanation points to a real SVG element.
+Comprueba que cada explicación escrita por el autor apunte a un elemento SVG real.
 
-## Public contract
+## Contrato público
 
 ```typescript
 loadDiagram(svg: string, value: unknown): {svg:string;graph:Graph}
 ```
 
-Graph nodes are `{id,label,explanation}`; edges are `{from,to,label}`. IDs are unique and must exist in SVG. SVG is at most 500000 characters and uses a tested structural subset: svg,g,rect,circle,ellipse,line,polyline,polygon,path,text,tspan,title,desc. Quoted drawing/identity attributes only; scripts, links, foreignObject, events, style and url() paint sources are rejected. Preserve original safe SVG.
+Los nodos del grafo son `{id,label,explanation}`; las aristas son `{from,to,label}`. Los identificadores son únicos y deben existir en el SVG. El SVG tiene como máximo 500000 caracteres y usa un subconjunto estructural probado: svg, g, rect, circle, ellipse, line, polyline, polygon, path, text, tspan, title, desc. Solo se admiten atributos de dibujo e identidad entrecomillados; se rechazan scripts, enlaces, foreignObject, eventos, style y fuentes de pintura url(). Conserva el SVG original si es seguro.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Modifica `main.ts`; la CLI ya viene incluida. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-SVG `<rect id="check"/>` can be referenced by graph node check. A node named inspect with no matching SVG id must fail before any walkthrough is built.
+Se puede referenciar el SVG `<rect id="check"/>` desde el nodo de grafo check. Un nodo llamado inspect sin un id SVG que le corresponda debe fallar antes de construir ningún recorrido.
 
 ```figure
 pj-diagram-reading-companion-1
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py diagram-reading-companion --init my-diagram-reading-companion
 python3 scripts/project_test.py diagram-reading-companion --stage 1 --path my-diagram-reading-companion --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa recién inicializada falla de forma intencional con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. No modifiques las entradas. Cada etapa incluye entradas reservadas propias; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Require one balanced svg root. Reject unknown edge endpoints and duplicate directed pairs. This is a bounded authored-SVG format, not general SVG ingestion.
+Exige una única raíz svg equilibrada. Rechaza los extremos de arista desconocidos y los pares dirigidos duplicados. Este es un formato de SVG escrito por el autor y acotado, no una ingesta general de SVG.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-diagram-reading-companion
 node cli.ts sample.json output
 ```
 
-A navigable HTML diagram walkthrough and a reviewed graph manifest. Open `output/report.html` and inspect the machine-readable companion files.
+Obtendrás un recorrido HTML navegable del diagrama y un manifiesto del grafo revisado. Abre `output/report.html` e inspecciona los archivos asociados legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add an author-side validator that highlights missing metadata.
+Añade un validador del lado del autor que resalte los metadatos que faltan.
 
-Scope: The graph relationships are explicitly authored; the tool does not infer meaning from SVG geometry or claim image understanding. Supported SVG is a safe, constrained drawing subset. Reading order is a reviewable candidate, not a proof of pedagogy.
+Alcance: Las relaciones del grafo se escriben explícitamente; la herramienta no infiere significado a partir de la geometría del SVG ni afirma comprender imágenes. El SVG admitido es un subconjunto de dibujo seguro y acotado. El orden de lectura es una propuesta revisable, no una prueba de pedagogía.

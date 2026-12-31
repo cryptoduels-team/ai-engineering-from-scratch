@@ -1,6 +1,6 @@
 {
   "lesson": "29-associate-workflow-capstone",
-  "title": "Envía una semana de trabajo, no un prompt perfecto",
+  "title": "Entrega el trabajo de una semana, no un prompt perfecto",
   "questions": [
     {
       "stage": "pre",
@@ -9,10 +9,10 @@
         "Un prompt pulido que redacta el brief semanal directamente desde el archivo de fuentes aprobado",
         "Una comparación memorizada de modelos, límites de contexto, superficies de producto y disponibilidad de funcionalidades",
         "Un servicio de publicación automático que elimina la aprobación humana del proceso de reporte recurrente",
-        "Un workflow de decisión gobernado con fuentes, validación, autoridad, handoff y recuperación"
+        "Un flujo de trabajo de decisión gobernado con fuentes, validación, autoridad, handoff y recuperación"
       ],
       "correct": 3,
-      "explanation": "El capstone integra el conjunto completo de habilidades Associate alrededor de un workflow observable y revisable."
+      "explanation": "El capstone integra el conjunto completo de habilidades Associate alrededor de un flujo de trabajo observable y revisable."
     },
     {
       "stage": "check",
@@ -52,7 +52,7 @@
     },
     {
       "stage": "post",
-      "question": "El workflow omite repetidamente una excepción regional. ¿Cuál es la respuesta más sólida?",
+      "question": "El flujo de trabajo omite repetidamente una excepción regional. ¿Cuál es la respuesta más sólida?",
       "options": [
         "Pausar la región hasta que sus entradas coincidan con el formato de reporte estándar usado en otros lugares",
         "Refuerzar el lenguaje de confianza para que los revisores puedan distinguir las conclusiones de las excepciones regionales",
@@ -67,7 +67,7 @@
       "question": "¿Cuándo está el capstone listo para un lanzamiento limitado?",
       "options": [
         "Después de que pasen las pruebas normales y de fallo, se resuelvan los bloqueos, funcionen la autoridad humana y el plan alternativo, y se verifiquen los hechos actuales del producto",
-        "Cuando cada etapa del workflow esté automatizada, la variación de entrada haya sido eliminada y el lanzamiento ya no dependa de intervención humana",
+        "Cuando cada etapa del flujo de trabajo esté automatizada, la variación de entrada haya sido eliminada y el lanzamiento ya no dependa de intervención humana",
         "Después de que una demostración de extremo a extremo pase y el equipo registre cada defecto restante para monitorearlo durante el piloto",
         "Cuando se seleccione el modelo de mayor capacidad y sus resultados de benchmark superen la línea base para el caso de workflow promedio"
       ],

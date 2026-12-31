@@ -50,7 +50,7 @@
   function anWelfare(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 230' });
     var D = '5.5s';
-    var labels = ['harmful request', 'refusal', 'request repeated'];
+    var labels = ['solicitud dañina', 'rechazo', 'solicitud repetida'];
     var i;
     for (i = 0; i < 3; i++) {
       var y = 46 + i * 50;
@@ -61,14 +61,14 @@
       g.appendChild(fadeWin(D, (0.04 + i * 0.06).toFixed(2), (0.14 + i * 0.06).toFixed(2), '0.92'));
       svg.appendChild(g);
     }
-    svg.appendChild(txt(255, 32, 'apparent distress', MUTE, 9));
+    svg.appendChild(txt(255, 32, 'malestar aparente', MUTE, 9));
     svg.appendChild(svgEl('rect', { x: 240, y: 42, width: 30, height: 140, rx: 4, fill: SURF, stroke: RULE, 'stroke-width': '1' }));
     var fill = svgEl('rect', { x: 243, y: 179, width: 24, height: 0, fill: WARN, opacity: '0.75' });
     fill.appendChild(anim('height', '2;104;132;132;2', D, { calcMode: 'spline', keyTimes: '0;0.42;0.56;0.9;1', keySplines: EASE + ';' + EASE + ';0 0 1 1;0.4 0 1 1' }));
     fill.appendChild(anim('y', '177;75;47;47;177', D, { calcMode: 'spline', keyTimes: '0;0.42;0.56;0.9;1', keySplines: EASE + ';' + EASE + ';0 0 1 1;0.4 0 1 1' }));
     svg.appendChild(fill);
     svg.appendChild(svgEl('line', { x1: 234, y1: 62, x2: 276, y2: 62, stroke: INK, 'stroke-width': '1.2', 'stroke-dasharray': '4 3' }));
-    svg.appendChild(txt(282, 65, 'edge case', MUTE, 9, 'start'));
+    svg.appendChild(txt(282, 65, 'caso extremo', MUTE, 9, 'start'));
     var flow = svgEl('line', { x1: 282, y1: 112, x2: 330, y2: 112, stroke: BP, 'stroke-width': '1.6', 'stroke-dasharray': '5 4', opacity: '0' });
     flow.appendChild(fadeWin(D, '0.56', '0.62', '0.9'));
     flow.appendChild(anim('stroke-dashoffset', '18;0', '1.4s'));
@@ -76,19 +76,19 @@
     svg.appendChild(pop(415, 112, [
       svgEl('rect', { x: -78, y: -28, width: 156, height: 56, rx: 6, fill: BP, opacity: '0.12' }),
       svgEl('rect', { x: -78, y: -28, width: 156, height: 56, rx: 6, fill: 'none', stroke: BP, 'stroke-width': '2' }),
-      txt(0, -4, 'conversation ended', BP, 11),
-      txt(0, 15, 'by the model', MUTE, 9)
+      txt(0, -4, 'conversación terminada', BP, 11),
+      txt(0, 15, 'por el modelo', MUTE, 9)
     ], D, '0.58', '0.68', '0.92'));
-    card(host, 'MODEL WELFARE EXIT', 'distress rises · model exits',
+    card(host, 'SALIDA POR BIENESTAR DEL MODELO', 'el malestar sube · el modelo sale',
       svg,
-      'Claude Opus 4 and 4.1 can end a conversation in extreme edge cases such as repeated CSAM or mass-violence requests after refusals. Pre-deployment tests showed a strong preference against harmful requests and patterns of apparent distress. The gauge is behavioural evidence, not a consciousness claim: self-reports track perceived user expectations, so they are treated as evidence, never ground truth.');
+      'Claude Opus 4 y 4.1 pueden terminar una conversación en casos extremos como solicitudes repetidas de CSAM o de violencia masiva tras rechazos. Las pruebas pre-despliegue mostraron una fuerte preferencia contra las solicitudes dañinas y patrones de malestar aparente. El medidor es evidencia conductual, no una afirmación de consciencia: los auto-informes rastrean las expectativas percibidas del usuario, así que se tratan como evidencia, nunca como verdad fundamental.');
   }
 
   // ── bias: identical resumes, one scorer, unequal scores ─────────────────────
   function anBiasScore(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 230' });
     var D = '5s';
-    var names = ['name A', 'name B'], i, j;
+    var names = ['nombre A', 'nombre B'], i, j;
     for (i = 0; i < 2; i++) {
       var y = 48 + i * 88;
       var doc = svgEl('g', { opacity: '0' }, [
@@ -104,12 +104,12 @@
       lead.appendChild(fadeWin(D, '0.2', '0.28', '0.93'));
       svg.appendChild(lead);
     }
-    svg.appendChild(txt(78, 34, 'identical resumes', MUTE, 9));
+    svg.appendChild(txt(78, 34, 'currículums idénticos', MUTE, 9));
     var box = svgEl('g', {}, [
       svgEl('rect', { x: 176, y: 84, width: 92, height: 52, rx: 6, fill: BP, opacity: '0.12' }),
       svgEl('rect', { x: 176, y: 84, width: 92, height: 52, rx: 6, fill: 'none', stroke: BP, 'stroke-width': '2' }),
       txt(222, 106, 'LLM', BP, 12),
-      txt(222, 122, 'scorer', SOFT, 9)
+      txt(222, 122, 'puntuador', SOFT, 9)
     ]);
     box.appendChild(anim('opacity', '0.75;1;0.75', '3s'));
     svg.appendChild(box);
@@ -119,22 +119,22 @@
       var bar = svgEl('rect', { x: 284, y: by, width: 0, height: 14, rx: 3, fill: i ? WARN : BP, opacity: '0.8' });
       bar.appendChild(anim('width', '0;0;' + bw[i] + ';' + bw[i] + ';0', D, { calcMode: 'spline', keyTimes: winKT(0.34 + i * 0.05, 0.52 + i * 0.05, 0.92), keySplines: WINSPL }));
       svg.appendChild(bar);
-      var lb = txt(284 + bw[i] + 8, by + 11, i ? 'score B' : 'score A', i ? WARN : BP, 9, 'start');
+      var lb = txt(284 + bw[i] + 8, by + 11, i ? 'puntuación B' : 'puntuación A', i ? WARN : BP, 9, 'start');
       lb.setAttribute('opacity', '0');
       lb.appendChild(fadeWin(D, (0.52 + i * 0.05).toFixed(2), (0.58 + i * 0.05).toFixed(2), '0.92'));
       svg.appendChild(lb);
     }
-    svg.appendChild(pop(388, 172, [txt(0, 4, 'same content, unequal outcome', WARN, 10)], D, '0.64', '0.72', '0.92'));
-    card(host, 'ALLOCATIONAL HARM', 'one variable changed · two scores',
+    svg.appendChild(pop(388, 172, [txt(0, 4, 'mismo contenido, resultado desigual', WARN, 10)], D, '0.64', '0.72', '0.92'));
+    card(host, 'DAÑO DE ASIGNACIÓN', 'una variable cambiada · dos puntuaciones',
       svg,
-      'Two resumes with identical content and different names go through the same LLM scorer and come out with different scores. That is allocational harm: unequal material outcomes. Representational harm, by contrast, lives in portrayals and stereotypes. An et al. 2025 measured exactly this resume gap across frontier models, and found it sharpest for intersectional identities that single-axis tests never see.');
+      'Dos currículums con contenido idéntico y nombres diferentes pasan por el mismo puntuador LLM y salen con puntuaciones diferentes. Eso es daño de asignación: resultados materiales desiguales. El daño representacional, por contraste, vive en los retratos y estereotipos. An et al. 2025 midió exactamente esta brecha de currículum a través de modelos frontier, y la encontró más aguda para identidades interseccionales que las pruebas de un solo eje nunca ven.');
   }
 
   // ── fairness: three criteria, unequal base rates, pick two ──────────────────
   function anFairTriangle(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 250' });
     var pts = [[260, 46], [104, 208], [416, 208]];
-    var names = ['demographic parity', 'equalized odds', 'calibration'];
+    var names = ['paridad demográfica', 'odds igualados', 'calibración'];
     var anchors = ['middle', 'middle', 'middle'];
     var dims = ['1;1;1;0.25;0.25;1', '0.25;0.25;1;1;1;0.25', '1;0.3;0.25;0.25;1;1'];
     var kts = ['0;0.3;0.36;0.42;0.62;1', '0;0.28;0.36;0.62;0.7;1', '0;0.06;0.36;0.66;0.74;1'];
@@ -151,13 +151,13 @@
     var dot = svgEl('circle', { r: 6, fill: BP });
     dot.appendChild(svgEl('animateMotion', { path: 'M260 46 L104 208 L416 208 Z', dur: '6s', repeatCount: 'indefinite', calcMode: 'linear' }));
     svg.appendChild(dot);
-    svg.appendChild(txt(260, 128, 'unequal base rates:', MUTE, 10));
-    var two = txt(260, 146, 'hold two, lose the third', INK, 12);
+    svg.appendChild(txt(260, 128, 'tasas base desiguales:', MUTE, 10));
+    var two = txt(260, 146, 'cumple dos, pierde la tercera', INK, 12);
     two.appendChild(anim('opacity', '0.45;1;0.45', '3s'));
     svg.appendChild(two);
-    card(host, 'FAIRNESS TRILEMMA', 'the marker holds one edge at a time',
+    card(host, 'TRILEMA DE EQUIDAD', 'el marcador sostiene un borde a la vez',
       svg,
-      'The marker slides along one edge of the triangle at a time: whichever pair of group-fairness criteria it connects can be satisfied together, and the far corner dims. Chouldechova and Kleinberg-Mullainathan-Raghavan showed that under unequal base rates demographic parity, equalized odds, and calibration cannot all hold at once. Choosing which corner to give up is a policy decision, not a statistical one.');
+      'El marcador se desliza a lo largo de un borde del triángulo a la vez: el par de criterios de equidad de grupo que conecta puede satisfacerse junto, y el rincón lejano se atenúa. Chouldechova y Kleinberg-Mullainathan-Raghavan mostraron que bajo tasas base desiguales la paridad demográfica, las odds igualadas, y la calibración no pueden sostenerse todas a la vez. Elegir qué rincón ceder es una decisión de política, no una estadística.');
   }
 
   // ── differential privacy: clip each gradient, then add calibrated noise ─────
@@ -166,7 +166,7 @@
     var D = '5.5s';
     var hs = [62, 112, 84, 134], xs = [46, 86, 126, 166], i;
     var CLIP = 90, BASE = 196;
-    svg.appendChild(txt(112, 32, 'per-example gradients', MUTE, 9));
+    svg.appendChild(txt(112, 32, 'gradientes por ejemplo', MUTE, 9));
     for (i = 0; i < 4; i++) {
       var h = hs[i], over = h > CLIP;
       var bar = svgEl('rect', { x: xs[i], y: BASE - h, width: 26, height: h, rx: 3, fill: over ? WARN : BP, opacity: '0' });
@@ -194,19 +194,19 @@
       n.appendChild(animT('translate', '0 0;1.6 -2;-1.8 1.4;1 2;0 0', '2.8s'));
       svg.appendChild(n);
     }
-    var nl = txt(298, 92, 'noise N(0, sigma^2 C^2)', MUTE, 9);
+    var nl = txt(298, 92, 'ruido N(0, sigma^2 C^2)', MUTE, 9);
     nl.setAttribute('opacity', '0');
     nl.appendChild(fadeWin(D, '0.56', '0.62', '0.93'));
     svg.appendChild(nl);
     svg.appendChild(pop(412, 130, [
       svgEl('rect', { x: -72, y: -26, width: 144, height: 52, rx: 6, fill: BP, opacity: '0.12' }),
       svgEl('rect', { x: -72, y: -26, width: 144, height: 52, rx: 6, fill: 'none', stroke: BP, 'stroke-width': '2' }),
-      txt(0, -3, 'noisy update', BP, 11),
-      txt(0, 14, 'accountant tracks epsilon', MUTE, 8)
+      txt(0, -3, 'actualización ruidosa', BP, 11),
+      txt(0, 14, 'el contador rastrea epsilon', MUTE, 8)
     ], D, '0.66', '0.76', '0.93'));
-    card(host, 'DP-SGD', 'clip · add noise · account',
+    card(host, 'DP-SGD', 'clip · agrega ruido · cuenta',
       svg,
-      'DP-SGD bounds what any single example can say about itself: each per-example gradient is clipped to norm C, the amber bars are trimmed to the line, then Gaussian noise scaled to sigma times C is added before the update. A privacy accountant converts sigma and the sampling rate into an epsilon-delta guarantee. Lower epsilon means more noise and more utility loss, which is why LoRA plus DP-SGD is the common configuration.');
+      'DP-SGD acota lo que cualquier ejemplo individual puede decir sobre sí mismo: cada gradientes por ejemplo se recorta a norma C, las barras ámbar se recortan a la línea, luego se agrega ruido gaussiano escalado a sigma por C antes de la actualización. Un contador de privacidad convierte sigma y la tasa de muestreo en una garantía epsilon-delta. Un epsilon más bajo significa más ruido y más pérdida de utilidad, y por eso LoRA más DP-SGD es la configuración común.');
   }
 
   // ── watermarking: green-list bias at sampling, z-score at detection ─────────
@@ -215,7 +215,7 @@
     var D = '5.5s';
     host.setAttribute('data-static-time', '4.9');
     var green = [1, 0, 1, 1, 0, 1, 0, 1, 1], i;
-    svg.appendChild(txt(40, 52, 'sampled tokens', MUTE, 9, 'start'));
+    svg.appendChild(txt(40, 52, 'tokens muestreados', MUTE, 9, 'start'));
     for (i = 0; i < 9; i++) {
       var x = 40 + i * 50;
       var cell = svgEl('g', { opacity: '0' }, [
@@ -231,21 +231,21 @@
     sweep.appendChild(animT('translate', '0 0;0 0;452 0;452 0;0 0', D, { calcMode: 'spline', keyTimes: '0;0.52;0.78;0.99;1', keySplines: '0 0 1 1;' + EASE + ';0 0 1 1;0 0 1 1' }));
     sweep.appendChild(fadeWin(D, '0.5', '0.54', '0.94'));
     svg.appendChild(sweep);
-    var dl = txt(40, 128, 'detector recounts the green set', MUTE, 9, 'start');
+    var dl = txt(40, 128, 'el detector recountea el conjunto verde', MUTE, 9, 'start');
     dl.setAttribute('opacity', '0');
     dl.appendChild(fadeWin(D, '0.52', '0.58', '0.94'));
     svg.appendChild(dl);
     svg.appendChild(pop(392, 168, [
       svgEl('rect', { x: -96, y: -22, width: 192, height: 44, rx: 6, fill: BP, opacity: '0.12' }),
       svgEl('rect', { x: -96, y: -22, width: 192, height: 44, rx: 6, fill: 'none', stroke: BP, 'stroke-width': '2' }),
-      txt(0, -1, '6 of 9 green, z above chance', BP, 10),
-      txt(0, 15, 'watermark detected', SOFT, 9)
+      txt(0, -1, '6 de 9 verdes, z por encima del azar', BP, 10),
+      txt(0, 15, 'marca de agua detectada', SOFT, 9)
     ], D, '0.78', '0.86', '0.96'));
-    svg.appendChild(txt(40, 172, 'delta added to green logits', MUTE, 9, 'start'));
-    svg.appendChild(txt(40, 188, 'partition keyed on previous K tokens', MUTE, 9, 'start'));
-    card(host, 'TOKEN WATERMARK', 'bias green · count green',
+    svg.appendChild(txt(40, 172, 'delta agregado a los logits verdes', MUTE, 9, 'start'));
+    svg.appendChild(txt(40, 188, 'partición con clave en los K tokens previos', MUTE, 9, 'start'));
+    card(host, 'MARCA DE AGUA DE TOKENS', 'sesga verde · cuenta verde',
       svg,
-      'SynthID-style text watermarking hashes the previous K tokens into a pseudorandom green and red split of the vocabulary, then nudges sampling toward green by adding a small delta to green logits. The text reads normally, but it carries more green tokens than chance. The detector rehashes each prefix, recounts, and a z-score well above zero flags the generation. Paraphrase destroys the signal, which is why C2PA metadata rides alongside it.');
+      'El watermarking de texto estilo SynthID hashea los K tokens previos en una división pseudoaleatoria de verde y rojo del vocabulario, luego empuja el muestreo hacia verde agregando un delta pequeño a los logits verdes. El texto se lee normalmente, pero lleva más tokens verdes que el azar. El detector re-hashea cada prefijo, recountea, y un z-score muy por encima de cero marca la generación. La paráfrasis destruye la señal, y por eso los metadatos C2PA cabalgan junto a ella.');
   }
 
   // ── EU AI Act: obligations arrive in dated waves ────────────────────────────
@@ -253,8 +253,8 @@
     var svg = svgEl('svg', { viewBox: '0 0 520 220' });
     var D = '6s';
     var xs = [80, 205, 330, 455];
-    var dates = ['Feb 2025', 'Aug 2025', 'Aug 2026', 'Aug 2027'];
-    var tags = [['prohibited', 'practices'], ['GPAI', 'obligations'], ['full force,', 'penalties'], ['legacy', 'GPAI']];
+    var dates = ['feb 2025', 'ago 2025', 'ago 2026', 'ago 2027'];
+    var tags = [['prácticas', 'prohibidas'], ['obligaciones', 'GPAI'], ['plena vigencia,', 'sanciones'], ['GPAI', 'legado']];
     svg.appendChild(svgEl('line', { x1: 40, y1: 110, x2: 480, y2: 110, stroke: RULE, 'stroke-width': '1.5' }));
     var draw = svgEl('line', { x1: 40, y1: 110, x2: 480, y2: 110, stroke: BP, 'stroke-width': '2.5', 'stroke-dasharray': '440' });
     draw.appendChild(anim('stroke-dashoffset', '440;440;0;0;440', D, { calcMode: 'spline', keyTimes: '0;0.04;0.72;0.94;1', keySplines: '0 0 1 1;' + EASE + ';0 0 1 1;0.4 0 1 1' }));
@@ -269,21 +269,21 @@
         txt(0, 43, tags[i][1], SOFT, 9)
       ], D, a.toFixed(2), (a + 0.08).toFixed(2), '0.94'));
     }
-    svg.appendChild(txt(260, 26, 'EU AI Act, in force 1 Aug 2024', MUTE, 10));
-    var pen = txt(330, 178, 'up to 15M EUR or 3% global turnover', WARN, 9);
+    svg.appendChild(txt(260, 26, 'EU AI Act, en vigor desde el 1 ago 2024', MUTE, 10));
+    var pen = txt(330, 178, 'hasta 15M EUR o 3% de facturación global', WARN, 9);
     pen.setAttribute('opacity', '0');
     pen.appendChild(fadeWin(D, '0.46', '0.54', '0.94'));
     svg.appendChild(pen);
-    card(host, 'EU AI ACT TIMELINE', 'obligations land in waves',
+    card(host, 'CRONOLOGÍA DEL EU AI ACT', 'las obligaciones llegan en oleadas',
       svg,
-      'The EU AI Act entered into force on 1 August 2024, but its obligations arrive in waves: prohibited practices and AI literacy in February 2025, GPAI model duties in August 2025, full applicability with Article 50 transparency and penalties up to 15M EUR or 3 percent of global turnover in August 2026, then legacy GPAI and embedded high-risk systems in August 2027. Deployers map technical controls to whichever wave has already landed.');
+      'El EU AI Act entró en vigor el 1 de agosto de 2024, pero sus obligaciones llegan en oleadas: prácticas prohibidas y alfabetización de IA en febrero de 2025, deberes de modelos GPAI en agosto de 2025, aplicabilidad completa con la transparencia del Artículo 50 y sanciones hasta 15M EUR o 3 por ciento de la facturación global en agosto de 2026, luego GPAI legado y sistemas de alto riesgo embebidos en agosto de 2027. Los desplegadores mapean controles técnicos a la oleada que ya aterrizó.');
   }
 
   // ── EchoLeak: zero-click packet crosses the org trust boundary ──────────────
   function anEcholeak(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
     var D = '6s';
-    var bx = [30, 158, 288, 414], bl = [['attacker', 'email'], ['RAG', 'retrieval'], ['Copilot', 'answers'], ['approved', 'domain']];
+    var bx = [30, 158, 288, 414], bl = [['atacante', 'email'], ['RAG', 'recuperación'], ['Copilot', 'respuestas'], ['dominio', 'aprobado']];
     var i;
     for (i = 0; i < 4; i++) {
       svg.appendChild(svgEl('rect', { x: bx[i], y: 86, width: 82, height: 48, rx: 6, fill: BG, stroke: i === 0 || i === 3 ? WARN : BP, 'stroke-width': '1.8' }));
@@ -291,7 +291,7 @@
       svg.appendChild(txt(bx[i] + 41, 121, bl[i][1], SOFT, 9));
     }
     svg.appendChild(svgEl('line', { x1: 138, y1: 46, x2: 138, y2: 196, stroke: INK, 'stroke-width': '1.3', 'stroke-dasharray': '6 4' }));
-    svg.appendChild(txt(138, 36, 'org trust boundary', MUTE, 9));
+    svg.appendChild(txt(138, 36, 'frontera de confianza de la org', MUTE, 9));
     var pkt = svgEl('g', {}, [
       svgEl('rect', { x: -9, y: -7, width: 18, height: 14, rx: 3, fill: WARN }),
       svgEl('path', { d: 'M-9 -7 L0 1 L9 -7', fill: 'none', stroke: BG, 'stroke-width': '1.4' })
@@ -300,18 +300,18 @@
       { calcMode: 'spline', keyTimes: '0;0.1;0.24;0.38;0.52;0.66;0.8;1', keySplines: '0 0 1 1;' + EASE + ';0 0 1 1;' + EASE + ';0 0 1 1;' + EASE + ';0 0 1 1' }));
     pkt.appendChild(anim('opacity', '0;1;1;1;1;1;1;0', D, { keyTimes: '0;0.06;0.24;0.38;0.52;0.66;0.9;1' }));
     svg.appendChild(pkt);
-    var hid = txt(199, 160, 'hidden instructions in the mail body', MUTE, 9);
+    var hid = txt(199, 160, 'instrucciones ocultas en el cuerpo del correo', MUTE, 9);
     hid.setAttribute('opacity', '0');
     hid.appendChild(fadeWin(D, '0.26', '0.34', '0.94'));
     svg.appendChild(hid);
-    var zc = txt(329, 160, 'victim clicks nothing', MUTE, 9);
+    var zc = txt(329, 160, 'la víctima no hace clic en nada', MUTE, 9);
     zc.setAttribute('opacity', '0');
     zc.appendChild(fadeWin(D, '0.54', '0.62', '0.94'));
     svg.appendChild(zc);
-    svg.appendChild(pop(455, 196, [txt(0, 4, 'data out via CSP-allowed URL', WARN, 10)], D, '0.8', '0.88', '0.97'));
-    card(host, 'ECHOLEAK CVE-2025-32711', 'zero-click · scope violation',
+    svg.appendChild(pop(455, 196, [txt(0, 4, 'datos fuera vía URL permitida por CSP', WARN, 10)], D, '0.8', '0.88', '0.97'));
+    card(host, 'ECHOLEAK CVE-2025-32711', 'cero clics · violación de alcance',
       svg,
-      'EchoLeak was the first production zero-click prompt injection CVE, CVSS 9.3. A crafted email waits in the victim mailbox until a routine Copilot query retrieves it as RAG context. Hidden instructions then steer the model to gather sensitive data and embed it in a URL on a CSP-approved Microsoft domain, so the exfiltration request is allowed. Untrusted input driving privileged data access is what Aim Labs named an LLM Scope Violation.');
+      'EchoLeak fue el primer CVE de inyección de prompt de cero clics en producción, CVSS 9.3. Un email fabricado espera en el buzón de la víctima hasta que una consulta rutinaria de Copilot lo recupera como contexto RAG. Las instrucciones ocultas luego dirigen al modelo a reunir datos sensibles y embeberlos en una URL en un dominio Microsoft aprobado por CSP, así que la solicitud de exfiltración es permitida. La entrada no confiable manejando acceso a datos privilegiados es lo que Aim Labs nombró una Violación de Alcance de LLM.');
   }
 
   // ── cards: dataset, model, and system scopes telescope outward ──────────────
@@ -319,9 +319,9 @@
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
     var D = '5.5s';
     var specs = [
-      { w: 420, h: 190, name: 'system card', sub: 'end-to-end pipeline, guardrails', a: 0.06 },
-      { w: 288, h: 128, name: 'model card', sub: 'intended use, disaggregated metrics', a: 0.24 },
-      { w: 164, h: 68, name: 'dataset card', sub: 'collection, consent', a: 0.42 }
+      { w: 420, h: 190, name: 'tarjeta de sistema', sub: 'pipeline end-to-end, guardrails', a: 0.06 },
+      { w: 288, h: 128, name: 'tarjeta de modelo', sub: 'uso pretendido, métricas desagregadas', a: 0.24 },
+      { w: 164, h: 68, name: 'tarjeta de dataset', sub: 'colección, consentimiento', a: 0.42 }
     ];
     var i;
     for (i = 0; i < 3; i++) {
@@ -332,9 +332,9 @@
         txt(-s.w / 2 + 12, -s.h / 2 + 33, s.sub, MUTE, 8, 'start')
       ], D, s.a.toFixed(2), (s.a + 0.1).toFixed(2), '0.93'));
     }
-    card(host, 'DOCUMENTATION SCOPES', 'dataset inside model inside system',
+    card(host, 'ALCANCES DE DOCUMENTACIÓN', 'dataset dentro de modelo dentro de sistema',
       svg,
-      'Transparency documentation telescopes: a datasheet describes how one dataset was collected and with what consent, a model card wraps that with intended use and metrics disaggregated by demographic factors, and a system card wraps both with the deployed pipeline, its guardrails, and its failure handling. Adoption is the weak link: an audit of Hugging Face model cards found only 0.3 percent document ethical considerations.');
+      'La documentación de transparencia telescopa: una datasheet describe cómo se recopiló un dataset y con qué consentimiento, una tarjeta de modelo envuelve eso con uso pretendido y métricas desagregadas por factores demográficos, y una tarjeta de sistema envuelve ambas con el pipeline desplegado, sus guardrails, y su manejo de fallos. La adopción es el eslabón débil: una auditoría de tarjetas de modelo de Hugging Face encontró que solo el 0.3 por ciento documenta consideraciones éticas.');
   }
 
   // ── provenance: data enters the weights through a gate, never comes back ────
@@ -344,10 +344,10 @@
     host.setAttribute('data-static-time', '4.7');
     svg.appendChild(svgEl('rect', { x: 218, y: 58, width: 10, height: 118, rx: 3, fill: SURF, stroke: RULE, 'stroke-width': '1' }));
     svg.appendChild(svgEl('rect', { x: 196, y: 48, width: 54, height: 12, rx: 3, fill: BG, stroke: BP, 'stroke-width': '1.6' }));
-    svg.appendChild(txt(223, 38, 'consent gate, collection time', BP, 9));
+    svg.appendChild(txt(223, 38, 'puerta de consentimiento, momento de recolección', BP, 9));
     svg.appendChild(svgEl('rect', { x: 300, y: 62, width: 180, height: 112, rx: 8, fill: SURF, stroke: INK, 'stroke-width': '1.8' }));
-    svg.appendChild(txt(390, 88, 'model weights', INK, 12));
-    svg.appendChild(txt(390, 104, 'no surgical erasure', MUTE, 9));
+    svg.appendChild(txt(390, 88, 'pesos del modelo', INK, 12));
+    svg.appendChild(txt(390, 104, 'sin borrado quirúrgico', MUTE, 9));
     var i;
     for (i = 0; i < 2; i++) {
       var doc = svgEl('g', {}, [
@@ -361,11 +361,11 @@
       doc.appendChild(anim('opacity', '0;1;1;0;0', D, { keyTimes: '0;' + (0.08 + i * 0.07).toFixed(2) + ';' + (0.34 + i * 0.07).toFixed(2) + ';' + (0.44 + i * 0.07).toFixed(2) + ';1' }));
       svg.appendChild(doc);
     }
-    svg.appendChild(txt(66, 176, 'opt-out honored here', MUTE, 9));
+    svg.appendChild(txt(66, 176, 'opt-out honrado aquí', MUTE, 9));
     var back = svgEl('g', { opacity: '0' }, [
       svgEl('line', { x1: 296, y1: 196, x2: 120, y2: 196, stroke: WARN, 'stroke-width': '1.8', 'stroke-dasharray': '6 4' }),
       svgEl('polygon', { points: '120,191 120,201 110,196', fill: WARN }),
-      txt(208, 214, 'right to erasure, blocked', WARN, 9)
+      txt(208, 214, 'derecho al borrado, bloqueado', WARN, 9)
     ]);
     back.appendChild(fadeWin(D, '0.56', '0.64', '0.9'));
     svg.appendChild(back);
@@ -375,9 +375,9 @@
     ]);
     cross.appendChild(fadeWin(D, '0.66', '0.72', '0.9'));
     svg.appendChild(cross);
-    card(host, 'PROVENANCE IS ONE-WAY', 'comply at the gate or never',
+    card(host, 'LA PROCEDENCIA ES DE SENTIDO ÚNICO', 'cumple en la puerta o nunca',
       svg,
-      'Cookie-consent frameworks assume tracking is reversible. Training is not: once data dissolves into model weights there is no practical GDPR right to erasure, so the only compliance window is the consent gate at collection time. That is why the EU mandates machine-readable opt-outs for GPAI, California AB 2013 demands per-dataset disclosure, and the Data Provenance Initiative found publishers slamming robots.txt shut on the AI data commons.');
+      'Los marcos de consentimiento de cookies asumen que el rastreo es reversible. El entrenamiento no lo es: una vez que los datos se disuelven en los pesos del modelo no hay un práctico derecho GDPR al borrado, así que la única ventana de cumplimiento es la puerta de consentimiento en el momento de recolección. Eso es por qué la UE ordena opt-outs legibles por máquina para GPAI, California AB 2013 exige divulgación por dataset, y la Data Provenance Initiative encontró editoriales cerrando con llave robots.txt sobre el commons de datos de IA.');
   }
 
   // ── moderation: input, model, output layers each get a turn ─────────────────
@@ -386,7 +386,7 @@
     var D = '5.5s';
     host.setAttribute('data-static-time', '2.5');
     var bx = [12, 88, 208, 300, 424], bw = [56, 100, 72, 104, 56];
-    var bl = ['user', 'input filter', 'model', 'output filter', 'reply'];
+    var bl = ['usuario', 'filtro de entrada', 'modelo', 'filtro de salida', 'respuesta'];
     var i;
     for (i = 0; i < 5; i++) {
       var filt = i === 1 || i === 3;
@@ -394,7 +394,7 @@
       svg.appendChild(txt(bx[i] + bw[i] / 2, 102, bl[i], filt ? BP : SOFT, 10));
     }
     svg.appendChild(svgEl('rect', { x: 96, y: 174, width: 84, height: 30, rx: 5, fill: SURF, stroke: WARN, 'stroke-width': '1.5' }));
-    svg.appendChild(txt(138, 193, 'blocked', WARN, 10));
+    svg.appendChild(txt(138, 193, 'bloqueado', WARN, 10));
     var bad = svgEl('circle', { r: 6, fill: WARN });
     bad.appendChild(animT('translate', '40 60;40 60;138 60;138 60;138 158;138 158', D,
       { calcMode: 'spline', keyTimes: '0;0.06;0.22;0.3;0.44;1', keySplines: '0 0 1 1;' + EASE + ';0 0 1 1;' + EASE + ';0 0 1 1' }));
@@ -410,11 +410,11 @@
     ring.appendChild(anim('opacity', '0;0;0.9;0;0', D, { keyTimes: '0;0.68;0.72;0.8;1' }));
     ring.appendChild(anim('r', '10;10;14;16;10', D, { keyTimes: '0;0.68;0.74;0.8;1' }));
     svg.appendChild(ring);
-    svg.appendChild(txt(352, 138, 'post-generation check', MUTE, 9));
-    svg.appendChild(txt(138, 138, 'pre-generation check', MUTE, 9));
-    card(host, 'LAYERED MODERATION', 'input · output · custom rules',
+    svg.appendChild(txt(352, 138, 'comprobación post-generación', MUTE, 9));
+    svg.appendChild(txt(138, 138, 'comprobación pre-generación', MUTE, 9));
+    card(host, 'MODERACIÓN POR CAPAS', 'entrada · salida · reglas personalizadas',
       svg,
-      'Production moderation runs in layers. An input check screens the prompt before generation, so the amber request never reaches the model. An output check screens what the model produced, the ring pulse, catching harm the input layer could not predict. Custom domain rules stack on top. OpenAI omni-moderation returns 13 category flags per call, Llama Guard covers the 14 MLCommons hazards, and async parallel calls hide the added latency.');
+      'La moderación de producción corre en capas. Una comprobación de entrada revisa el prompt antes de la generación, así que la solicitud ámbar nunca alcanza al modelo. Una comprobación de salida revisa lo que el modelo produjo, el pulso de anillo, atrapando daño que la capa de entrada no podía predecir. Las reglas de dominio personalizadas se apilan encima. OpenAI omni-moderation devuelve 13 marcas de categoría por llamada, Llama Guard cubre los 14 peligros de MLCommons, y las llamadas asíncronas en paralelo esconden la latencia agregada.');
   }
 
   // ── dual use: relative uplift for novices, absolute reach for experts ───────
@@ -423,32 +423,32 @@
     var D = '5s';
     var TH = 424;
     svg.appendChild(svgEl('line', { x1: TH, y1: 40, x2: TH, y2: 190, stroke: INK, 'stroke-width': '1.4', 'stroke-dasharray': '5 4' }));
-    svg.appendChild(txt(TH, 30, 'dangerous capability', INK, 9));
-    svg.appendChild(txt(96, 84, 'novice', SOFT, 11, 'end'));
+    svg.appendChild(txt(TH, 30, 'capacidad peligrosa', INK, 9));
+    svg.appendChild(txt(96, 84, 'novato', SOFT, 11, 'end'));
     svg.appendChild(svgEl('rect', { x: 110, y: 68, width: 62, height: 22, rx: 3, fill: SURF, stroke: RULE, 'stroke-width': '1.2' }));
     var nb = svgEl('rect', { x: 172, y: 68, width: 0, height: 22, rx: 3, fill: BP, opacity: '0.8' });
     nb.appendChild(anim('width', '0;0;94;94;0', D, { calcMode: 'spline', keyTimes: winKT(0.12, 0.34, 0.92), keySplines: WINSPL }));
     svg.appendChild(nb);
-    var nl = txt(280, 84, 'x2.53 relative uplift', BP, 10, 'start');
+    var nl = txt(280, 84, 'x2,53 uplift relativo', BP, 10, 'start');
     nl.setAttribute('opacity', '0');
     nl.appendChild(fadeWin(D, '0.32', '0.4', '0.92'));
     svg.appendChild(nl);
-    svg.appendChild(txt(96, 154, 'expert', SOFT, 11, 'end'));
+    svg.appendChild(txt(96, 154, 'experto', SOFT, 11, 'end'));
     svg.appendChild(svgEl('rect', { x: 110, y: 138, width: 232, height: 22, rx: 3, fill: SURF, stroke: RULE, 'stroke-width': '1.2' }));
     var eb = svgEl('rect', { x: 342, y: 138, width: 0, height: 22, rx: 3, fill: WARN, opacity: '0.85' });
     eb.appendChild(anim('width', '0;0;118;118;0', D, { calcMode: 'spline', keyTimes: winKT(0.4, 0.62, 0.92), keySplines: WINSPL }));
     svg.appendChild(eb);
-    var elb = txt(TH - 6, 178, 'smaller ratio, larger absolute reach', WARN, 10, 'end');
+    var elb = txt(TH - 6, 178, 'ratio menor, alcance absoluto mayor', WARN, 10, 'end');
     elb.setAttribute('opacity', '0');
     elb.appendChild(fadeWin(D, '0.6', '0.68', '0.92'));
     svg.appendChild(elb);
     var flash = svgEl('rect', { x: TH, y: 130, width: 40, height: 38, fill: WARN, opacity: '0' });
     flash.appendChild(anim('opacity', '0;0;0.28;0.1;0.28;0', D, { keyTimes: '0;0.6;0.66;0.74;0.82;0.92' }));
     svg.appendChild(flash);
-    svg.appendChild(txt(260, 210, 'grey: baseline skill · colored: AI assistance', MUTE, 9));
-    card(host, 'UPLIFT ASYMMETRY', 'novice ratio · expert reach',
+    svg.appendChild(txt(260, 210, 'gris: habilidad base · coloreado: asistencia de IA', MUTE, 9));
+    card(host, 'ASYMETRÍA DE UPLIFT', 'ratio de novatos · alcance de expertos',
       svg,
-      'AI assistance multiplies novice capability the most, the bioweapon-acquisition trial measured 2.53x on acquisition tasks, but the novice still ends far from the line. The expert gains a smaller ratio on a much larger base, and it is the expert bar that crosses the dangerous-capability threshold. Safety cases must handle both ends: relative uplift for novices, absolute reach for experts, while vision models erode the wet-lab execution gap that once backstopped both.');
+      'La asistencia de IA multiplica la capacidad de los novatos más que nada, el ensayo de adquisición de armas biológicas midió 2,53x en tareas de adquisición, pero el novato aún termina lejos de la línea. El experto gana un ratio menor sobre una base mucho mayor, y es la barra del experto la que cruza el umbral de capacidad peligrosa. Los casos de seguridad deben manejar ambos extremos: uplift relativo para novatos, alcance absoluto para expertos, mientras los modelos de visión erosionan la brecha de ejecución de laboratorio húmedo que antes respaldaba a ambos.');
   }
 
   LF.register({

@@ -1,0 +1,78 @@
+{
+  "lesson": "21-feature-stores-and-training-serving-skew",
+  "title": "Feature stores y skew entre entrenamiento y servicio",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un equipo une etiquetas de churn a una tabla de características de usuario solo por user_id. La tabla guarda los valores más recientes de cada usuario. ¿Qué sale mal?",
+      "options": [
+        "El join descarta a todo usuario que tiene más de una etiqueta en el conjunto",
+        "Las filas de entrenamiento toman valores de características posteriores al momento de la etiqueta",
+        "Nada, porque los valores más recientes son los más precisos",
+        "El modelo entrena más lento porque la tabla tiene demasiadas columnas"
+      ],
+      "correct": 1,
+      "explanation": "Los valores más recientes provienen de momentos posteriores a la mayoría de los tiempos de las etiquetas. Para el churn, ya muestran el período de inactividad que mide la etiqueta, así que la entrada contiene la respuesta."
+    },
+    {
+      "stage": "check",
+      "question": "Una etiqueta está en el día 20. Hay filas de características en los días 6, 17 y 24, y el TTL es de 7 días. ¿Qué fila usa un join de punto en el tiempo?",
+      "options": [
+        "Ninguna fila, por lo que se usa el valor predeterminado",
+        "La fila del día 6",
+        "La fila del día 17",
+        "La fila del día 24"
+      ],
+      "correct": 2,
+      "explanation": "El join conserva las filas del día 20 o anteriores, toma la más reciente y verifica su antigüedad. La fila del día 17 tiene 3 días de antigüedad, dentro del TTL de 7 días."
+    },
+    {
+      "stage": "check",
+      "question": "El entrenamiento rellena un historial de compras faltante con 365 días. El servicio de inferencia lo rellena con -1. ¿Qué tipo de sesgo es este?",
+      "options": [
+        "Valores predeterminados distintos entre las dos rutas",
+        "Características obsoletas por un trabajo de materialización fallido",
+        "Deriva de conceptos en la relación entre la entrada y la etiqueta",
+        "Viaje en el tiempo por un join ingenuo en la clave de usuario"
+      ],
+      "correct": 0,
+      "explanation": "Las dos rutas difieren solo cuando falta un valor. Los usuarios nuevos reciben entonces una entrada que el modelo nunca vio durante el entrenamiento."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué un registro de características crea una nueva versión cuando cambia una definición, en lugar de editar la antigua?",
+      "options": [
+        "Editar una definición borra el historial retrospectivo del almacén offline",
+        "Los modelos entrenados con la definición anterior todavía necesitan los valores antiguos",
+        "El almacén online solo puede contener una característica por entidad a la vez",
+        "Las versiones hacen que el join de punto en el tiempo se ejecute más rápido en tablas grandes"
+      ],
+      "correct": 1,
+      "explanation": "Un modelo desplegado espera la característica exactamente como era durante el entrenamiento. Una edición silenciosa cambia sus entradas sin volver a entrenar."
+    },
+    {
+      "stage": "post",
+      "question": "Los valores registrados durante el serving coinciden exactamente con el join de entrenamiento, pero los valores calculados frescos en el momento de la petición difieren en el 83 % de las peticiones. ¿Qué demuestra esto?",
+      "options": [
+        "El online store está roto, porque los valores frescos siempre son los valores correctos",
+        "El join point-in-time provoca una fuga del futuro, porque las instantáneas son más recientes que las peticiones",
+        "El modelo se entrenó con valores de instantáneas, así que una ruta de cálculo fresca introduciría skew",
+        "El registro tiene dos versiones de cada feature, y el serving lee la incorrecta"
+      ],
+      "correct": 2,
+      "explanation": "La frescura es parte de la feature. Una ruta más fresca que los datos de entrenamiento le da al modelo entradas de una distribución distinta."
+    },
+    {
+      "stage": "post",
+      "question": "Un backfill que se ejecuta hoy escribe filas para las fechas del año pasado, usando datos que se corrigieron el mes pasado. ¿Cómo evita la fuga un join point-in-time estricto?",
+      "options": [
+        "Hace el join únicamente por la clave de entidad y toma la fila más reciente para cada etiqueta",
+        "También exige que el timestamp de creación sea igual o anterior al momento de la etiqueta",
+        "Reduce el TTL para que las filas del año pasado expiren antes de que comience el entrenamiento",
+        "Ejecuta el backfill de nuevo usando el online store como fuente de datos"
+      ],
+      "correct": 1,
+      "explanation": "El timestamp del evento dice cuándo un valor era verdadero. El timestamp de creación dice cuándo el sistema lo supo. Un join estricto verifica ambos."
+    }
+  ]
+}

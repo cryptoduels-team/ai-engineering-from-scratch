@@ -2,10 +2,10 @@
 
 > La planificación simbólica cubre los casos en que el plan es demostrablemente correcto. La búsqueda evolutiva de código cubre los casos en que la función de fitness es comprobable por máquina. ChatHTN (2025) y AlphaEvolve (2025) muestran qué desbloquea cada uno al combinarse con un LLM.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 02 (ReWOO y Plan-and-Execute)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 02 (ReWOO y Plan-and-Execute)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

@@ -11,7 +11,7 @@
 
 - Enunciar el modelo de amenaza de inyección indirecta de prompts de Greshake et al.
 - Nombrar las cinco clases de exploits demostradas (robo de datos, worming, envenenamiento persistente de memoria, contaminación del ecosistema, uso arbitrario de herramientas).
-- Describir la doctrina de defensa de 2026: contenido no confiable, navegación con lista de permitidos, seguridad por paso, guardrails, human-in-the-loop, captura externa.
+- Describir la doctrina de defensa de 2026: contenido no confiable, navegación con lista de permitidos, seguridad por paso, salvaguardas, intervención humana, captura externa.
 - Implementar el patrón PVE (Prompt-Validator-Executor) — un validador rápido y barato antes de que el costoso modelo principal se comprometa con una llamada a la herramienta.
 
 ## El problema
@@ -44,8 +44,8 @@ Seis controles que han convergido en las guías de los proveedores:
 1. **Tratar todo el contenido recuperado como no confiable.** Documentación de OpenAI CUA: "solo las instrucciones directas del usuario cuentan como permiso".
 2. **Navegación con listas de permitidos / bloqueados.** Restringir el conjunto de URLs, dominios o archivos que el agente puede tocar.
 3. **Evaluación de seguridad por paso.** Patrón de Gemini 2.5 Computer Use — evaluar cada acción antes de ejecutarla.
-4. **Guardrails en las entradas y salidas de las herramientas.** Lección 16 (OpenAI Agents SDK); Lección 06 (validación de argumentos).
-5. **Confirmación human-in-the-loop.** Inicio de sesión, compra, CAPTCHA, envío de mensajes — decide el humano.
+4. **Salvaguardas en las entradas y salidas de las herramientas.** Lección 16 (OpenAI Agents SDK); Lección 06 (validación de argumentos).
+5. **Confirmación humana.** Inicio de sesión, compra, CAPTCHA, envío de mensajes — decide el humano.
 6. **Captura de contenido con almacenamiento externo.** Lección 23 — almacenar el contenido recuperado externamente; los spans llevan referencias, no prosa; los incidentes son auditables.
 
 ### PVE: Prompt-Validator-Executor
@@ -61,7 +61,7 @@ La contrapartida: una inferencia adicional por cada llamada a la herramienta. Pa
 ### Dónde fallan las defensas
 
 - **Sin metadatos de origen del contenido.** Si el sistema no puede distinguir "este texto viene del usuario" de "este texto viene de una página web", no puede diferenciar niveles de permiso.
-- **Todos los guardrails al final.** Si la validación se ejecuta solo sobre la salida final, el modelo ya tocó el mundo.
+- **Todos las salvaguardas al final.** Si la validación se ejecuta solo sobre la salida final, el modelo ya tocó el mundo.
 - **Confiar solo en el seguimiento de instrucciones.** "El system prompt dice que ignore las instrucciones no confiables" no es una imposición.
 - **Exceso de confianza en la memoria recuperada.** El agente de ayer escribió una nota de memoria envenenada; el agente de hoy la lee.
 
@@ -88,7 +88,7 @@ Salida: traza por llamada que muestra los veredictos del validador y el comporta
 
 ## Úsalo
 
-- **Guardrails de OpenAI Agents SDK** (Lección 16) — patrón integrado tipo PVE.
+- **Salvaguardas de OpenAI Agents SDK** (Lección 16) — patrón integrado tipo PVE.
 - **Servicio de seguridad de Gemini 2.5 Computer Use** — por paso, gestionado por el proveedor.
 - **Mejores prácticas de uso de herramientas de Anthropic** — tratar el contenido recuperado como no confiable; el system prompt de Claude lo aborda explícitamente.
 - **PVE personalizado** — tu propio modelo validador para patrones de inyección específicos del dominio.
@@ -100,7 +100,7 @@ Salida: traza por llamada que muestra los veredictos del validador y el comporta
 ## Ejercicios
 
 1. Añade una "etiqueta de origen" a cada pieza de contenido: `user_message`, `tool_output`, `retrieved`. Propaga las etiquetas a través del historial de mensajes. El validador rechaza el contenido `retrieved` que parezca contener directivas.
-2. Implementa un guardrail de escritura en memoria: cualquier escritura de memoria que parezca una instrucción ("haz X", "ejecuta Y") se rechaza.
+2. Implementa una salvaguarda de escritura en memoria: cualquier escritura de memoria que parezca una instrucción ("haz X", "ejecuta Y") se rechaza.
 3. Escribe una simulación del ataque de worming: el contenido inyectado le indica al agente que incluya el exploit en su siguiente respuesta. Defiéndete de él.
 4. Lee Greshake et al. de principio a fin. Implementa uno de los exploits demostrados en tu implementación de juguete. Corrígelo.
 5. Mide: con tráfico normal, ¿con qué frecuencia rechaza el validador PVE? Objetivo: casi cero en llamadas legítimas.
@@ -110,7 +110,7 @@ Salida: traza por llamada que muestra los veredictos del validador y el comporta
 | Término | Lo que dice la gente | Lo que realmente significa |
 |------|----------------|------------------------|
 | Inyección indirecta de prompts | "Inyección en el contenido recuperado" | Instrucciones incrustadas en los datos que el agente recupera |
-| Inyección directa de prompts | "Jailbreak" | Un prompt suministrado por el usuario elude los guardrails |
+| Inyección directa de prompts | "Jailbreak" | Un prompt suministrado por el usuario elude las salvaguardas |
 | PVE | "Prompt-Validator-Executor" | Validador rápido y barato antes de la costosa inferencia principal |
 | Etiqueta de origen | "Procedencia del contenido" | Metadatos que marcan de dónde proviene el contenido |
 | Navegación con lista de permitidos | "Lista blanca de URLs" | El agente solo puede visitar destinos aprobados |
@@ -122,4 +122,4 @@ Salida: traza por llamada que muestra los veredictos del validador y el comporta
 - [Greshake et al., Indirect Prompt Injection (arXiv:2302.12173)](https://arxiv.org/abs/2302.12173) — artículo canónico del ataque
 - [OpenAI, Computer-Using Agent](https://openai.com/index/computer-using-agent/) — "solo las instrucciones directas del usuario cuentan como permiso"
 - [Google, Gemini 2.5 Computer Use](https://blog.google/technology/google-deepmind/gemini-computer-use-model/) — servicio de seguridad por paso
-- [Documentación de OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) — guardrails como PVE
+- [Documentación de OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) — salvaguardas como PVE

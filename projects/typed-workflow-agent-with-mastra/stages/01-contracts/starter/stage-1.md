@@ -1,1 +1,1 @@
-Implement stage 1: Define runtime contracts for typed steps. Keep earlier behavior passing.
+Implementa la etapa 1: Define contratos de ejecución para pasos tipados. Mantén pasando el comportamiento anterior.

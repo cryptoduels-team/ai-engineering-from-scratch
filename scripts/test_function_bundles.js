@@ -53,10 +53,19 @@ async function smoke(name, root) {
       assert.equal(response.statusCode, 200, response.body.toString());
       assert.match(response.body.toString(), /data-server-rendered="true"/);
       assert.match(response.body.toString(), /\/og\/lesson\/[^" ]+\.png\?v=[a-f0-9]+/);
-      const markdown = await invoke(handler, url, { accept: 'text/markdown' });
-      assert.equal(markdown.statusCode, 200);
-      assert.match(markdown.headers['content-type'], /^text\/markdown/);
-      assert.equal(markdown.body.toString(), fs.readFileSync(path.join(ROOT, entry.path, 'docs', 'en.md'), 'utf8'));
+      const english = fs.readFileSync(path.join(ROOT, entry.path, 'docs', 'en.md'), 'utf8');
+      assert.equal(fs.readFileSync(path.join(root, entry.path, 'docs', 'en.md'), 'utf8'), english);
+      const spanishDocPath = kind === 'course'
+        ? path.join(ROOT, 'site', 'i18n', 'es', entry.path, 'docs', 'es.md')
+        : path.join(ROOT, entry.path, 'docs', 'es.md');
+      const spanishDoc = fs.readFileSync(spanishDocPath, 'utf8');
+      assert.ok(spanishDoc.trim(), `${kind} Spanish doc is empty`);
+      assert.notEqual(spanishDoc, english);
+      const spanish = await invoke(handler, url, { accept: 'text/markdown' });
+      assert.equal(spanish.statusCode, 200);
+      assert.match(spanish.headers['content-type'], /^text\/markdown/);
+      assert.equal(spanish.headers['content-language'], 'es');
+      assert.equal(spanish.body.toString(), spanishDoc);
     }
   } else {
     const lesson = Object.keys(manifest(root, 'lesson-seo').lessons)[0];

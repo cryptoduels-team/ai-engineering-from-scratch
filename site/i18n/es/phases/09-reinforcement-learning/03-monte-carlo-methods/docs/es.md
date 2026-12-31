@@ -2,10 +2,10 @@
 
 > La programación dinámica necesita un modelo. Monte Carlo no necesita nada más que episodios. Ejecuta la política, observa los retornos, promédialos. La idea más simple en RL — y la que desbloquea todo lo que viene después.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 9 · 01 (MDPs), Fase 9 · 02 (Programación Dinámica)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 9 · 01 (MDPs), Fase 9 · 02 (Programación Dinámica)
+**Tiempo:** ~75 minutos
 
 ## El Problema
 
@@ -17,7 +17,7 @@ El cambio de DP a MC es filosóficamente importante: pasamos de *modelo conocido
 
 ## El Concepto
 
-![Monte Carlo: rollout, compute returns, average; first-visit vs every-visit](../assets/monte-carlo.svg)
+![Monte Carlo: simulación, cálculo de retornos y promedio en la primera visita o en todas las visitas](../assets/monte-carlo.svg)
 
 **La idea central, en una línea:** $V^\pi(s) = \mathbb E_\pi[G_t \mid s_t = s] \approx (1/N) \sum_i G^{(i)}(s)$ donde $G^{(i)}(s)$ son retornos observados tras las visitas a $s$ bajo la política $\pi$.
 
@@ -164,22 +164,22 @@ Guarda como `outputs/skill-mc-evaluator.md`:
 ```markdown
 ---
 name: mc-evaluator
-description: Evaluate a policy via Monte Carlo rollouts and produce a convergence report with DP-comparison if available.
+description: Evalúa una política mediante rollouts de Monte Carlo y produce un informe de convergencia con comparación frente a DP si está disponible.
 version: 1.0.0
 phase: 9
 lesson: 3
 tags: [rl, monte-carlo, evaluation]
 ---
 
-Given an environment (episodic, with reset+step API) and a policy, output:
+Dado un entorno (episódico, con API reset+step) y una política, produce:
 
-1. Method. First-visit vs every-visit MC. Reason.
-2. Episode budget. Target number, variance diagnostic, expected standard error.
-3. Exploration plan. ε schedule (if needed) or exploring starts.
-4. Gold-standard comparison. DP-optimal V* if tabular; otherwise a bound from a Q-learning / PPO baseline.
-5. Termination check. Max-step cap, timeouts, handling of non-terminating trajectories.
+1. Método. MC de primera visita frente a MC de todas las visitas. Motivo.
+2. Presupuesto de episodios. Número objetivo, diagnóstico de varianza, error estándar esperado.
+3. Plan de exploración. Calendario de ε (si hace falta) o inicios exploradores.
+4. Comparación con el estándar de oro. V* óptimo de DP si es tabular; en otro caso, una cota de una línea base de Q-learning / PPO.
+5. Comprobación de terminación. Tope de pasos máximos, tiempos de espera, manejo de trayectorias que no terminan.
 
-Refuse to run MC on non-episodic tasks without a finite horizon cap. Refuse to report V^π estimates from fewer than 100 episodes per state for tabular tasks. Flag any policy with zero-variance actions as an exploration risk.
+Rechaza ejecutar MC en tareas no episódicas sin un tope de horizonte finito. Rechaza informar estimaciones de V^π con menos de 100 episodios por estado en tareas tabulares. Señala cualquier política con acciones de varianza cero como riesgo de exploración.
 ```
 
 ## Ejercicios

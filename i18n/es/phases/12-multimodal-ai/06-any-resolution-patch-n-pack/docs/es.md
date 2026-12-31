@@ -77,14 +77,14 @@ La máscara en bloque diagonal es donde la mayoría de las implementaciones trop
 
 ```
 offsets = [0, n_0, n_0+n_1, ..., N_total]
-M[i, j] = 1 iff there exists b where offsets[b] <= i < offsets[b+1] and offsets[b] <= j < offsets[b+1]
+M[i, j] = 1 si y solo si existe b tal que offsets[b] <= i < offsets[b+1] y offsets[b] <= j < offsets[b+1]
 ```
 
 Esto es una línea en PyTorch con `torch.block_diag` o un gather explícito. La ruta de longitud variable de FlashAttention (`cu_seqlens`) se salta la máscara por completo y atiende dentro de las secuencias usando directamente el tensor de longitudes acumuladas — unas 10 veces más rápido que una máscara densa para lotes típicos.
 
 ### Presupuestos de tokens
 
-Elija su estrategia según la tarea:
+Elige tu estrategia según la tarea:
 
 - OCR / documentos: 1024-4096 tokens. SigLIP 2 NaFlex a 1024, o AnyRes 3x3 + miniatura.
 - Gráficos e interfaces de usuario: 729-1024 tokens a 384-448 nativo. Qwen2.5-VL con resolución dinámica y límite de píxeles máximo.

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Por qué leer manualmente unas pocas salidas de un LLM no es un método de evaluación confiable?",
+      "options": [
+        "La revisión manual es demasiado costosa",
+        "Toma demasiado tiempo",
+        "Las muestras pequeñas pasan por alto modos de falla que solo aparecen a escala, y el juicio humano es inconsistente entre revisores y sesiones",
+        "Las salidas del LLM siempre son correctas"
+      ],
+      "correct": 2,
+      "explanation": "Leer 10 salidas te muestra 10 puntos de una distribución. Un cambio en el prompt podría mejorar el 90% de las salidas, pero romper el 10% de los casos límite. Sin una evaluación sistemática, pasarás por alto la regresión hasta que los usuarios la reporten.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué son las pruebas de regresión en el contexto de las aplicaciones LLM?",
+      "options": [
+        "Probar con los datos de entrenamiento",
+        "Medir la pérdida del modelo durante el entrenamiento",
+        "Ejecutar un conjunto fijo de casos de prueba después de cada cambio (prompt, modelo, parámetros) para asegurar que la calidad no se haya degradado",
+        "Probar modelos de regresión lineal"
+      ],
+      "correct": 2,
+      "explanation": "Cada cambio de prompt, cambio de modelo o ajuste de temperatura altera la distribución de las salidas. Las pruebas de regresión detectan los casos en los que un cambio que mejora una área degrada silenciosamente otra.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es el enfoque de evaluación LLM-as-judge?",
+      "options": [
+        "Usar un LLM potente para puntuar salidas según rúbricas, reemplazando la costosa evaluación humana y permitiendo escalar a miles de casos de prueba",
+        "Comparar la cantidad de parámetros de dos modelos",
+        "Pedirle al modelo que evalúe su propia pérdida de entrenamiento",
+        "Usar las puntuaciones de confianza del modelo"
+      ],
+      "correct": 0,
+      "explanation": "LLM-as-judge envía (entrada, salida, rúbrica) a un modelo potente (por ejemplo, GPT-4), que puntúa la salida. Es más barato y más rápido que la evaluación humana, aunque tiene sesgos conocidos (por ejemplo, preferir respuestas verbosas).",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué hace que un buen conjunto de datos de evaluación para una aplicación LLM?",
+      "options": [
+        "Tantos ejemplos como sea posible",
+        "Muestras aleatorias de internet",
+        "Solo los ejemplos más difíciles",
+        "Entradas diversas que cubren casos comunes, casos límite y entradas adversarias, junto con salidas esperadas y rúbricas claras"
+      ],
+      "correct": 3,
+      "explanation": "Un buen conjunto de evaluación cubre toda la distribución: casos del camino feliz, casos límite (entrada vacía, entrada muy larga), entradas adversarias (inyección de prompt) y consultas ambiguas. Cada ejemplo tiene una salida esperada clara o una rúbrica de puntuación.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cómo deberías manejar las salidas no deterministas de un LLM en la evaluación?",
+      "options": [
+        "Ejecuta cada caso de prueba varias veces y usa métricas agregadas (tasa de aprobación, puntaje promedio) para tener en cuenta la variabilidad de las salidas",
+        "Evalúa solo la primera salida",
+        "Establece la temperatura en 0 para todas las evaluaciones",
+        "El no determinismo no afecta la evaluación"
+      ],
+      "correct": 0,
+      "explanation": "Incluso con temperatura 0, algunos proveedores introducen variación en el muestreo. Ejecutar cada prueba de 3 a 5 veces y medir la tasa de aprobación o el puntaje promedio da una imagen más confiable que una sola ejecución, que podría coincidir con una muestra afortunada o desafortunada.",
+      "stage": "post"
+    }
+  ]
+}

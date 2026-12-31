@@ -1,6 +1,6 @@
 {
   "lesson": "21-long-context-reliability-provenance-and-escalation",
-  "title": "Haz el contexto largo observable",
+  "title": "Cómo observar el uso de contextos largos",
   "questions": [
     {
       "stage": "pre",
@@ -19,8 +19,8 @@
       "question": "¿Qué resumen de resultado de herramienta preserva el estado de recuperación más útil?",
       "options": [
         "Parcial: 18 de 24 archivos revisados, dos IDs de hallazgos, seis archivos omitidos, categoría de timeout reintentable, ID de traza y referencia completa del artefacto",
-        "Parcial: 18 de 24 archivos revisados, seis archivos omitidos tras un timeout, y toda la revisión debe reiniciarse desde el principio",
-        "Completo: se devolvieron hallazgos de 18 archivos revisados, se omitieron seis archivos tras el timeout y se adjuntó un resumen sin referencias de traza ni de artefacto",
+        "Parcial: 18 de 24 archivos revisados, seis archivos omitidos tras un tiempo de espera agotado, y toda la revisión debe reiniciarse desde el principio",
+        "Completo: se devolvieron hallazgos de 18 archivos revisados, se omitieron seis archivos tras el tiempo de espera y se adjuntó un resumen sin referencias de traza ni de artefacto",
         "Fallido: se conservaron 18 resultados de archivo, seis archivos quedaron sin resolver y se ofreció un reintento sin detalles de cobertura ni referencias de hallazgos inspeccionables"
       ],
       "correct": 0,

@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 3: Plan destinations and surface naming conflicts. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 3: Planifica destinos y saca a la luz conflictos de nombres. Consulta la lección de la etapa y API.md.

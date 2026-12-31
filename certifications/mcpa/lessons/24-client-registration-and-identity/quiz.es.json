@@ -8,7 +8,7 @@
       "options": [
         "Registrar un cliente nuevo por completo con Dynamic Client Registration para evitar usar credenciales caducadas",
         "Usar las credenciales pre-registradas que ya tiene en archivo para ese authorization server",
-        "Pedir a la persona que teclee un client id antes de enviar cualquier petición al servidor",
+        "Pedir a la persona que teclee un cliente id antes de enviar cualquier petición al servidor",
         "Fetchar un Client ID Metadata Document de todos modos, porque ese camino siempre se prefiere a la información almacenada"
       ],
       "correct": 1,
@@ -21,7 +21,7 @@
         "Que el documento se fetcheó por HTTP simple para que el authorization server pueda cachearlo",
         "Que el documento se registró antes mediante una llamada registration_endpoint",
         "Que el campo client_id del documento coincide con esa URL exactamente, carácter a carácter",
-        "Que el documento incluye un client secret que el authorization server pueda verificar localmente"
+        "Que el documento incluye un cliente secret que el authorization server pueda verificar localmente"
       ],
       "correct": 2,
       "explanation": "El authorization server debe validar que el client_id dentro del documento obtenido sea igual a la URL desde la que se obtuvo, exactamente; un desajuste significa que el documento no puede confiarse como identidad de ese cliente."
@@ -30,7 +30,7 @@
       "stage": "check",
       "question": "Una herramienta CLI de escritorio se registra con Dynamic Client Registration y redirige a http://127.0.0.1:PORT/callback. ¿Qué application_type debe declarar?",
       "options": [
-        "confidential, porque una herramienta CLI puede almacenar un client secret con seguridad en disco local",
+        "confidential, porque una herramienta CLI puede almacenar un cliente secret con seguridad en disco local",
         "Debe omitir application_type, porque los servidores no OIDC siempre ignoran ese campo",
         "web, porque el authorization server solo lee application_type para clientes de navegador",
         "native, porque la herramienta es una aplicación alojada localmente y se alcanza por localhost"
@@ -40,12 +40,12 @@
     },
     {
       "stage": "check",
-      "question": "Las credenciales persistentes de un cliente las emitió el authorization server A. La metadata de resource protegido del mismo servidor MCP ahora nombra al authorization server B en su lugar. ¿Qué debe hacer el cliente?",
+      "question": "Las credenciales persistentes de un cliente las emitió el authorization server A. La metadata de recurso protegido del mismo servidor MCP ahora nombra al authorization server B en su lugar. ¿Qué debe hacer el cliente?",
       "options": [
         "Tratar las credenciales como inválidas para B y volver a registrarse con el servidor correcto",
         "Fusionar ambos authorization servers en un dominio de confianza que comparta un único client id",
         "Reenviar las credenciales de A a B y dejar que B decida si las acepta",
-        "Seguir usando las credenciales de A, porque el resource server en sí no cambió"
+        "Seguir usando las credenciales de A, porque el recurso server en sí no cambió"
       ],
       "correct": 0,
       "explanation": "Las credenciales están ligadas al issuer que las emitió; cuando cambia el authorization server, el cliente no debe reutilizar las credenciales antiguas y debe re-registrarse con el nuevo."
@@ -60,7 +60,7 @@
         "Debe rotar el client id estático cada vez que aparece un cliente downstream nuevo"
       ],
       "correct": 1,
-      "explanation": "Un proxy que usa un client id estático es un riesgo de confident deputy; la especificación le exige obtener el consentimiento de la persona para cada cliente registrado dinámicamente antes de reenviar la petición de ese cliente al authorization server de terceros."
+      "explanation": "Un proxy que usa un cliente id estático es un riesgo de confident deputy; la especificación le exige obtener el consentimiento de la persona para cada cliente registrado dinámicamente antes de reenviar la petición de ese cliente al authorization server de terceros."
     },
     {
       "stage": "post",

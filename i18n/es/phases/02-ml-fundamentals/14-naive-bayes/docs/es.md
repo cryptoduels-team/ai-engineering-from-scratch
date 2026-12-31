@@ -31,7 +31,7 @@ Entender por qué un supuesto incorrecto lleva a buenas predicciones te enseña 
 El teorema de Bayes invierte las probabilidades condicionales:
 
 ```math
-P(\text{class} \mid \text{features}) = \frac{P(\text{features} \mid \text{class}) \cdot P(\text{class})}{P(\text{features})}
+P(\text{clase} \mid \text{características}) = \frac{P(\text{características} \mid \text{clase}) \cdot P(\text{clase})}{P(\text{características})}
 ```
 
 Queremos `P(class | features)` -- la probabilidad de que un documento pertenezca a una clase dadas las palabras que contiene. Podemos calcularla a partir de:
@@ -48,7 +48,7 @@ Calcular `P(features | class)` exactamente requiere estimar la probabilidad conj
 El supuesto ingenuo: cada característica es condicionalmente independiente dada la clase.
 
 ```math
-P(w_1, w_2, \ldots, w_n \mid \text{class}) = P(w_1 \mid \text{class}) \cdot P(w_2 \mid \text{class}) \cdots P(w_n \mid \text{class})
+P(w_1, w_2, \ldots, w_n \mid \text{clase}) = P(w_1 \mid \text{clase}) \cdot P(w_2 \mid \text{clase}) \cdots P(w_n \mid \text{clase})
 ```
 
 En lugar de una distribución conjunta imposible, estimas $n$ distribuciones simples por característica. Cada una necesita solo un recuento.
@@ -83,9 +83,9 @@ Con suavizado de Laplace ($\alpha=1$):
 P(\text{free} \mid \text{spam}) &= (80 + 1) / (150 + 3) = 81/153 = 0.529 \\
 P(\text{money} \mid \text{spam}) &= (60 + 1) / (150 + 3) = 61/153 = 0.399 \\
 P(\text{meeting} \mid \text{spam}) &= (10 + 1) / (150 + 3) = 11/153 = 0.072 \\[6pt]
-P(\text{free} \mid \text{not-spam}) &= (5 + 1) / (115 + 3) = 6/118 = 0.051 \\
-P(\text{money} \mid \text{not-spam}) &= (10 + 1) / (115 + 3) = 11/118 = 0.093 \\
-P(\text{meeting} \mid \text{not-spam}) &= (100 + 1) / (115 + 3) = 101/118 = 0.856
+P(\text{free} \mid \text{no-spam}) &= (5 + 1) / (115 + 3) = 6/118 = 0.051 \\
+P(\text{money} \mid \text{no-spam}) &= (10 + 1) / (115 + 3) = 11/118 = 0.093 \\
+P(\text{meeting} \mid \text{no-spam}) &= (100 + 1) / (115 + 3) = 101/118 = 0.856
 \end{aligned}
 ```
 
@@ -113,7 +113,7 @@ Naive Bayes tiene tres variantes. Cada una modela `P(feature | class)` de manera
 Modela cada característica como un recuento. Es la mejor opción para datos de texto donde las características son frecuencias de palabras o valores TF-IDF.
 
 ```math
-P(\text{word}_i \mid \text{class}) = \frac{\text{count of } \text{word}_i \text{ in class} + \alpha}{\text{total words in class} + \alpha \cdot \text{vocab\_size}}
+P(\text{palabra}_i \mid \text{clase}) = \frac{\text{conteo de } \text{palabra}_i \text{ en la clase} + \alpha}{\text{total de palabras de la clase} + \alpha \cdot \text{tamaño\_vocablo}}
 ```
 
 El `alpha` es el suavizado de Laplace (explicado más abajo). Esta variante es el caballo de batalla para la clasificación de texto.
@@ -123,7 +123,7 @@ El `alpha` es el suavizado de Laplace (explicado más abajo). Esta variante es e
 Modela cada característica como una distribución normal. Es la mejor opción para características continuas.
 
 ```math
-P(x_i \mid \text{class}) = \frac{1}{\sqrt{2 \pi \cdot \text{var}}} \cdot \exp\left(-\frac{(x_i - \text{mean})^2}{2 \cdot \text{var}}\right)
+P(x_i \mid \text{clase}) = \frac{1}{\sqrt{2 \pi \cdot \text{varianza}}} \cdot \exp\left(-\frac{(x_i - \text{media})^2}{2 \cdot \text{varianza}}\right)
 ```
 
 Cada clase tiene su propia media y su propia varianza por característica. Esto funciona bien cuando las características realmente siguen una curva de campana dentro de cada clase.
@@ -133,7 +133,7 @@ Cada clase tiene su propia media y su propia varianza por característica. Esto 
 Modela cada característica como binaria (presente o ausente). Es la mejor opción para texto corto o vectores de características binarios.
 
 ```math
-P(\text{word}_i \mid \text{class}) = \frac{\text{docs in class containing } \text{word}_i + \alpha}{\text{total docs in class} + 2 \alpha}
+P(\text{palabra}_i \mid \text{clase}) = \frac{\text{docs de la clase que contienen } \text{palabra}_i + \alpha}{\text{total de docs de la clase} + 2 \alpha}
 ```
 
 A diferencia de Multinomial, Bernoulli penaliza explícitamente la ausencia de una palabra. Si "free" típicamente aparece en spam pero está ausente en este correo, Bernoulli cuenta eso como evidencia en contra del spam.
@@ -155,7 +155,7 @@ Sin suavizado: `P(word | class) = 0/N = 0`. Un solo cero multiplicado a través 
 El suavizado de Laplace añade un pequeño recuento `alpha` (normalmente 1) al recuento de cada característica:
 
 ```math
-P(\text{word}_i \mid \text{class}) = \frac{\text{count}(\text{word}_i, \text{class}) + \alpha}{\text{total\_words\_in\_class} + \alpha \cdot \text{vocab\_size}}
+P(\text{palabra}_i \mid \text{clase}) = \frac{\text{conteo}(\text{palabra}_i, \text{clase}) + \alpha}{\text{total\_palabras\_clase} + \alpha \cdot \text{tamaño\_vocablo}}
 ```
 
 Con $\alpha=1$, cada palabra recibe al menos una probabilidad minúscula. Que la palabra "discombobulate" aparezca en un correo de prueba ya no mata la probabilidad de spam. El suavizado tiene una interpretación bayesiana: equivale a colocar un prior Dirichlet uniforme sobre las distribuciones de palabras.
@@ -178,7 +178,7 @@ Multiplicar cientos de probabilidades (cada una menor que 1) provoca subdesborda
 La solución: trabajar en espacio logarítmico. En lugar de multiplicar probabilidades, suma sus logaritmos:
 
 ```math
-\log P(\text{class} \mid x_1, x_2, \ldots, x_n) = \log P(\text{class}) + \sum_i \log P(x_i \mid \text{class})
+\log P(\text{clase} \mid x_1, x_2, \ldots, x_n) = \log P(\text{clase}) + \sum_i \log P(x_i \mid \text{clase})
 ```
 
 Esto convierte la predicción en un producto punto:
@@ -210,12 +210,12 @@ Regla práctica: empieza con Naive Bayes. Si tienes suficientes datos y NB se es
 
 ```mermaid
 flowchart LR
-    A[Raw Text] --> B[Tokenize]
-    B --> C[Build Vocabulary]
-    C --> D[Count Word Frequencies]
-    D --> E[Apply Smoothing]
-    E --> F[Compute Log Probabilities]
-    F --> G[Predict: argmax P class given words]
+    A[Texto sin procesar] --> B[Tokenizar]
+    B --> C[Construir el vocabulario]
+    C --> D[Contar la frecuencia de cada palabra]
+    D --> E[Aplicar suavizado]
+    E --> F[Calcular los logaritmos de las probabilidades]
+    F --> G[Predecir la clase más probable dadas las palabras]
 
     style A fill:#f9f,stroke:#333
     style G fill:#9f9,stroke:#333
@@ -224,7 +224,7 @@ flowchart LR
 En la práctica, trabajamos en espacio logarítmico para evitar el subdesbordamiento de coma flotante. En lugar de multiplicar muchas probabilidades pequeñas, sumamos sus logaritmos:
 
 ```math
-\log P(\text{class} \mid \text{features}) = \log P(\text{class}) + \sum_i \log P(\text{feature}_i \mid \text{class})
+\log P(\text{clase} \mid \text{características}) = \log P(\text{clase}) + \sum_i \log P(\text{característica}_i \mid \text{clase})
 ```
 
 ```figure
@@ -241,7 +241,7 @@ La implementación desde cero:
 
 1. **fit(X, y)**: Para cada clase, cuenta la frecuencia de cada característica. Añade suavizado de Laplace. Calcula las probabilidades logarítmicas. Guarda los priors de clase (el log de las frecuencias de clase).
 
-2. **predict_log_proba(X)**: Para cada muestra, calcula $\log P(\text{class})$ + la suma de $\log P(\text{feature}_i \mid \text{class})$ para todas las clases. Esto es una multiplicación de matrices: X @ log_probs.T + log_priors.
+2. **predict_log_proba(X)**: Para cada muestra, calcula $\log P(\text{clase})$ + la suma de $\log P(\text{característica}_i \mid \text{clase})$ para todas las clases. Esto es una multiplicación de matrices: X @ log_probs.T + log_priors.
 
 3. **predict(X)**: Devuelve la clase con la mayor probabilidad logarítmica.
 
@@ -407,7 +407,7 @@ Esto ajusta una regresión logística sobre las puntuaciones brutas de NB usando
 
 2. **Características con varianza cero.** GaussianNB divide por la varianza. Si una característica tiene varianza cero para una clase (todos los valores idénticos), el cálculo de la probabilidad se rompe. El código añade un pequeño término de suavizado (1e-9) a todas las varianzas para evitarlo.
 
-3. **Desbalance de clases.** Si el 99% de los correos son no spam, el prior $P(\text{not-spam}) = 0.99$ es tan fuerte que sobrepasa la evidencia de la verosimilitud. Puedes fijar los priors de clase manualmente o usar el parámetro class_prior en sklearn.
+3. **Desbalance de clases.** Si el 99% de los correos son no spam, el prior $P(\text{no-spam}) = 0.99$ es tan fuerte que sobrepasa la evidencia de la verosimilitud. Puedes fijar los priors de clase manualmente o usar el parámetro class_prior en sklearn.
 
 4. **Escalado de características.** MultinomialNB no necesita escalado (trabaja con recuentos). GaussianNB tampoco lo necesita (estima estadísticas por característica). Esto es una ventaja frente a la regresión logística y SVM, que son sensibles a las escalas de las características.
 
@@ -433,13 +433,13 @@ En la práctica, estos modos de fallo son raros en la clasificación de texto. L
 
 1. **Experimento de suavizado.** Entrena MultinomialNB en datos de texto con valores de alpha de 0.01, 0.1, 1.0, 10.0 y 100.0. Grafica la exactitud frente a alpha. ¿Dónde alcanza su punto máximo el rendimiento? ¿Por qué un alpha muy alto perjudica?
 
-2. **Prueba de independencia de características.** Toma un conjunto de datos de texto real. Elige dos palabras obviamente correlacionadas ("machine" y "learning"). Calcula $P(\text{word}_1 \mid \text{class}) \cdot P(\text{word}_2 \mid \text{class})$ y compáralo con $P(\text{word}_1 \text{ AND } \text{word}_2 \mid \text{class})$. ¿Qué tan incorrecto es el supuesto de independencia? ¿Afecta a la exactitud de la clasificación?
+2. **Prueba de independencia de características.** Toma un conjunto de datos de texto real. Elige dos palabras obviamente correlacionadas ("machine" y "learning"). Calcula $P(\text{palabra}_1 \mid \text{clase}) \cdot P(\text{palabra}_2 \mid \text{clase})$ y compáralo con $P(\text{palabra}_1 \text{ Y } \text{palabra}_2 \mid \text{clase})$. ¿Qué tan incorrecto es el supuesto de independencia? ¿Afecta a la exactitud de la clasificación?
 
 3. **Implementación de Bernoulli.** Extiende el código con una clase BernoulliNB. Convierte la bolsa de palabras a binario (presente/ausente) y compara la exactitud con MultinomialNB en datos de texto. ¿Cuándo gana Bernoulli?
 
 4. **NB vs regresión logística.** Entrena ambos en datos de texto. Empieza con 100 muestras de entrenamiento y aumenta hasta 10.000. Grafica la exactitud frente al tamaño del conjunto de entrenamiento para ambos. ¿En qué punto la regresión logística supera a Naive Bayes?
 
-5. **Filtro de spam.** Construye un clasificador de spam completo: tokeniza el texto bruto de los correos, construye un vocabulario, crea características de bolsa de palabras, entrena MultinomialNB y evalúa con precisión y recall (no solo exactitud -- ¿por qué?).
+5. **Filtro de spam.** Construye un clasificador de spam completo: tokeniza el texto bruto de los correos, construye un vocabulario, crea características de bolsa de palabras, entrena MultinomialNB y evalúa con precisión y exhaustividad (no solo exactitud -- ¿por qué?).
 
 ## Términos clave
 
@@ -448,9 +448,9 @@ En la práctica, estos modos de fallo son raros en la clasificación de texto. L
 | Naive Bayes | "Clasificador probabilístico simple" | Un clasificador que aplica el teorema de Bayes con el supuesto de que las características son condicionalmente independientes dada la clase |
 | Independencia condicional | "Las características no se afectan entre sí" | $P(A, B \mid C) = P(A \mid C) \cdot P(B \mid C)$ -- conocer $B$ no te dice nada nuevo sobre $A$ una vez que conoces $C$ |
 | Suavizado de Laplace | "Suavizado de suma uno" | Añadir un pequeño recuento a cada característica para evitar que las probabilidades cero dominen la predicción |
-| Prior | "En lo que creías antes de ver los datos" | $P(\text{class})$ -- la probabilidad de cada clase antes de observar cualquier característica |
-| Verosimilitud | "Qué tan bien se ajustan los datos" | $P(\text{features} \mid \text{class})$ -- la probabilidad de observar estas características si la clase es conocida |
-| Posterior | "En lo que crees después de ver los datos" | $P(\text{class} \mid \text{features})$ -- la probabilidad actualizada de la clase después de observar las características |
+| Prior | "En lo que creías antes de ver los datos" | $P(\text{clase})$ -- la probabilidad de cada clase antes de observar cualquier característica |
+| Verosimilitud | "Qué tan bien se ajustan los datos" | $P(\text{características} \mid \text{clase})$ -- la probabilidad de observar estas características si la clase es conocida |
+| Posterior | "En lo que crees después de ver los datos" | $P(\text{clase} \mid \text{características})$ -- la probabilidad actualizada de la clase después de observar las características |
 | Modelo generativo | "Modela cómo se generan los datos" | Un modelo que aprende $P(X \mid Y)$ y $P(Y)$, y luego usa el teorema de Bayes para obtener $P(Y \mid X)$ |
 | Modelo discriminativo | "Modela la frontera de decisión" | Un modelo que aprende directamente $P(Y \mid X)$ sin modelar cómo se genera $X$ |
 | Probabilidad logarítmica | "Evitar el subdesbordamiento" | Trabajar con $\log P$ en lugar de $P$ para evitar que el producto de muchos números pequeños se convierta en cero en coma flotante |

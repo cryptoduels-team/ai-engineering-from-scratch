@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "unsupervised-pre-1",
+      "stage": "pre",
+      "question": "¿Qué distingue el aprendizaje no supervisado del aprendizaje supervisado?",
+      "options": [
+        "El aprendizaje no supervisado no tiene salidas etiquetadas -- el algoritmo encuentra la estructura por sí solo",
+        "El aprendizaje no supervisado siempre produce mejores resultados",
+        "El aprendizaje no supervisado usa más datos",
+        "El aprendizaje no supervisado solo funciona con datos de texto"
+      ],
+      "correct": 0,
+      "explanation": "En el aprendizaje no supervisado, no hay etiquetas. El algoritmo descubre patrones, agrupamientos o estructura en los datos sin que se le indique cuál debería ser la salida correcta."
+    },
+    {
+      "id": "unsupervised-pre-2",
+      "stage": "pre",
+      "question": "¿Qué necesitas especificar en K-Means antes del entrenamiento?",
+      "options": [
+        "El número de clústeres K",
+        "Los centros exactos de los clústeres",
+        "La métrica de distancia que se usará",
+        "Las etiquetas de cada punto de datos"
+      ],
+      "correct": 0,
+      "explanation": "K-Means requiere el número de clústeres K como entrada. Luego asigna iterativamente los puntos al centroide más cercano y recalcula los centroides hasta la convergencia."
+    },
+    {
+      "id": "unsupervised-post-1",
+      "stage": "post",
+      "question": "K-Means falla con dos formas de media luna entrelazadas, pero DBSCAN tiene éxito. ¿Por qué?",
+      "options": [
+        "DBSCAN siempre supera a K-Means en cualquier conjunto de datos",
+        "DBSCAN usa más datos que K-Means",
+        "DBSCAN encuentra los clústeres basándose en la densidad, por lo que puede descubrir formas arbitrarias, mientras que K-Means asume clústeres esféricos",
+        "K-Means no puede manejar datos en 2D"
+      ],
+      "correct": 2,
+      "explanation": "K-Means asigna los puntos al centroide más cercano, produciendo clústeres esféricos (convexos). DBSCAN hace crecer los clústeres a partir de regiones densas, descubriendo cualquier forma siempre que el clúster esté conectado por densidad."
+    },
+    {
+      "id": "unsupervised-post-2",
+      "stage": "post",
+      "question": "¿Qué mide la puntuación de silueta?",
+      "options": [
+        "El número total de clústeres encontrados",
+        "Qué tan similar es cada punto a su propio clúster en comparación con el clúster más cercano diferente",
+        "La velocidad del algoritmo de agrupamiento",
+        "El porcentaje de valores atípicos en los datos"
+      ],
+      "correct": 1,
+      "explanation": "Puntuación de silueta = (b - a) / max(a, b), donde a es la distancia media intra-clúster y b es la distancia media al clúster más cercano. Va desde -1 (clúster incorrecto) hasta +1 (bien agrupado)."
+    },
+    {
+      "id": "unsupervised-post-3",
+      "stage": "post",
+      "question": "¿En qué se diferencia un Modelo de Mezcla de Gaussianas de K-Means en sus asignaciones de clústeres?",
+      "options": [
+        "GMM utiliza asignaciones duras, donde cada punto pertenece exactamente a un clúster",
+        "GMM proporciona asignaciones suaves (probabilísticas), donde cada punto tiene una probabilidad de pertenecer a cada clúster",
+        "GMM solo funciona con datos unidimensionales",
+        "GMM no utiliza centroides en absoluto"
+      ],
+      "correct": 1,
+      "explanation": "K-Means asigna cada punto a exactamente un clúster (dura). GMM calcula la probabilidad de que cada punto pertenezca a cada componente gaussiana (suave), y puede modelar clústeres elípticos y superpuestos."
+    }
+  ]
+}

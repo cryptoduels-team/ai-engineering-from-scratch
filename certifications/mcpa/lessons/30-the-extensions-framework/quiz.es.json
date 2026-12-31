@@ -1,6 +1,6 @@
 {
   "lesson": "30-the-extensions-framework",
-  "title": "El framework de extensiones",
+  "title": "El marco de extensiones",
   "questions": [
     {
       "stage": "pre",
@@ -40,9 +40,9 @@
     },
     {
       "stage": "check",
-      "question": "Una tool no tiene comportamiento central con sentido y solo funciona con una extensión obligatoria concreta activa. Un cliente la llama sin esa extensión declarada. ¿Qué devuelve un servidor conforme?",
+      "question": "Una herramienta no tiene comportamiento central con sentido y solo funciona con una extensión obligatoria concreta activa. Un cliente la llama sin esa extensión declarada. ¿Qué devuelve un servidor conforme?",
       "options": [
-        "Un error JSON-RPC -32001, un código antiguo de fallo de tool",
+        "Un error JSON-RPC -32001, un código antiguo de fallo de herramienta",
         "Un error JSON-RPC -32021, nombrando la extensión que aún necesita",
         "Un error JSON-RPC -32601, porque el método en sí es desconocido",
         "Un resultado normal con isError true y ningún otro detalle"

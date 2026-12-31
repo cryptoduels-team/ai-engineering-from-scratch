@@ -30,8 +30,8 @@ function checkSponsorLink(text, file) {
 test('sponsor placements preserve copy, destinations, and local artwork without tier labels', () => {
   const placements = [
     ['README.md', '### Patrocinadores\n', '## Rutas de aprendizaje'],
-    ['SPONSORS.md', '## Patrocinadores\n', '## How to sponsor'],
-    ['BACKERS.md', '## Sponsors\n', '## Infrastructure support'],
+    ['SPONSORS.md', '## Patrocinadores\n', '## Cómo patrocinar'],
+    ['BACKERS.md', '## Patrocinadores\n', '## Apoyo de infraestructura'],
   ];
   for (const [file, start, end] of placements) {
     const text = read(file);
@@ -139,7 +139,7 @@ test('sponsors page is rendered from SPONSORS.md at build time', () => {
   const generated = between(page, '<!-- GENERATED:SPONSORS:START -->\n', '\n          <!-- GENERATED:SPONSORS:END -->', 'site/sponsors.html');
   assert.equal(generated, renderSponsorsMarkdown(read('SPONSORS.md')));
   assert.ok(generated.startsWith('<h1 id="patrocinio">Patrocinio</h1>'));
-  for (const anchor of ['hardware-lab-partner', 'hard-rules', 'pricing-anchors']) {
+  for (const anchor of ['hardware-lab-partner', 'reglas-estrictas', 'anclas-de-precio']) {
     assert.ok(generated.includes(`id="${anchor}"`), anchor);
     assert.ok(generated.includes(`href="#${anchor}"`), anchor);
   }
@@ -151,7 +151,7 @@ test('sponsors page is rendered from SPONSORS.md at build time', () => {
   assert.ok(generated.includes('<td class="align-right">11,000+</td>'));
   assert.ok(generated.includes('<li><strong>Base de código abierto</strong>'));
   const mailto = '<a href="mailto:ghumare64@gmail.com">ghumare64@gmail.com</a>';
-  const howTo = between(generated, '<h2 id="how-to-sponsor">', '<h2 ', 'site/sponsors.html');
+  const howTo = between(generated, '<h2 id="cmo-patrocinar">', '<h2 ', 'site/sponsors.html');
   assert.ok(howTo.includes('github.com/sponsors/rohitg00'));
   assert.ok(howTo.includes('GitHub Sponsors gestiona la facturación, los recibos y los formularios fiscales.'));
   assert.ok(howTo.includes(`duda de facturación, escribe a ${mailto}`));
@@ -199,10 +199,9 @@ test('the hamburger menu and every page footer link to the sponsors page', () =>
 });
 
 test('sponsor changes are reserved for maintainers', () => {
-  // CONTRIBUTING.md stays EN upstream; SPONSORS.md ships in ES in this fork and pins the same rule in ES.
   const contributing = read('CONTRIBUTING.md').replace(/\s+/g, ' ');
-  assert.ok(contributing.includes('Sponsorship changes are not accepted through contributor pull requests.'), 'CONTRIBUTING.md');
-  assert.ok(contributing.includes('names, logos, links, and tier assignments are managed by the maintainer.'), 'CONTRIBUTING.md');
+  assert.ok(contributing.includes('Las propuestas de los colaboradores no pueden modificar los patrocinios mediante una solicitud de incorporación de cambios (pull request).'), 'CONTRIBUTING.md');
+  assert.ok(contributing.includes('El responsable del mantenimiento gestiona los nombres, logotipos, enlaces y niveles de patrocinio.'), 'CONTRIBUTING.md');
   const sponsors = read('SPONSORS.md').replace(/\s+/g, ' ');
   assert.ok(sponsors.includes('Los cambios de patrocinio no se aceptan mediante pull requests de colaboradores.'), 'SPONSORS.md');
   assert.ok(sponsors.includes('Los nombres, logos, enlaces y asignaciones de nivel de los sponsors los gestiona el mantenedor.'), 'SPONSORS.md');

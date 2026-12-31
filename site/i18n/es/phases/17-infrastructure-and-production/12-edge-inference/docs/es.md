@@ -2,10 +2,10 @@
 
 > La restricción central del edge es el ancho de banda de memoria, no el cómputo. La DRAM móvil está en 50-90 GB/s; el HBM3 de datacenter alcanza 2-3 TB/s — una brecha de 30-50x. La decodificación está limitada por memoria, así que la brecha es decisiva. En 2026 el panorama se divide en cuatro frentes. El Neural Engine de Apple M4/A18 alcanza un pico de 38 TOPS con memoria unificada (sin copia CPU↔NPU). El Hexagon de Qualcomm Snapdragon X Elite / 8 Gen 4 llega a 45 TOPS. WebGPU + WebLLM ejecuta Llama 3.1 8B (Q4) a ~41 tok/s en M3 Max (aproximadamente el 70-80% del nativo); 17.6k estrellas en GitHub, API compatible con OpenAI, ~70-75% de cobertura móvil. NVIDIA Jetson Orin Nano Super (8GB) aloja Llama 3.2 3B / Phi-3; AGX Orin ejecuta gpt-oss-20b vía vLLM a ~40 tok/s; Jetson T4000 (JetPack 7.1) es 2x AGX Orin. TensorRT Edge-LLM soporta EAGLE-3, NVFP4, chunked prefill — mostrado en el CES 2026 por Bosch, ThunderSoft, MediaTek.
 
-**Type:** Aprender
-**Languages:** Python, TypeScript (stdlib, simulador de juguete de decodificación limitada por ancho de banda)
-**Prerequisites:** Fase 17 · 04 (Elementos internos del motor de serving), Fase 17 · 09 (Cuantización en producción)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador de juguete de decodificación limitada por ancho de banda)
+**Prerrequisitos:** Fase 17 · 04 (Elementos internos del motor de serving), Fase 17 · 09 (Cuantización en producción)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -18,7 +18,7 @@
 
 Un cliente quiere un chatbot en el dispositivo: voz primero, privado por defecto, funciona sin conexión. En un MacBook Pro M3 Max, Llama 3.1 8B Q4 corre a ~55 tok/s — aceptable. En un iPhone 16 Pro, el mismo modelo corre a 3 tok/s — inaceptable. En un Android de gama media con Snapdragon 8 Gen 3, 7 tok/s. En el navegador vía WebGPU en Chrome Android v121+, 4-8 tok/s según el dispositivo.
 
-La variación de throughput no es un problema de portabilidad. Es la brecha de ancho de banda multiplicada por el formato de cuantización y por si el NPU es accesible desde el espacio de usuario. La inferencia en el borde en 2026 son cuatro problemas distintos con cuatro soluciones distintas.
+La variación de rendimiento no es un problema de portabilidad. Es la brecha de ancho de banda multiplicada por el formato de cuantización y por si el NPU es accesible desde el espacio de usuario. La inferencia en el borde en 2026 son cuatro problemas distintos con cuatro soluciones distintas.
 
 ## El concepto
 
@@ -93,7 +93,7 @@ edge-bandwidth-pipe
 
 ## Utilízalo
 
-`code/main.py` calcula techos teóricos de throughput de decodificación a partir de las matemáticas de limitación por ancho de banda en los distintos objetivos edge. Compara con benchmarks observados y destaca dónde el ancho de banda, y no el cómputo, es el cuello de botella.
+`code/main.py` calcula techos teóricos de rendimiento de decodificación a partir de las matemáticas de limitación por ancho de banda en los distintos objetivos edge. Compara con benchmarks observados y destaca dónde el ancho de banda, y no el cómputo, es el cuello de botella.
 
 ## Lánzalo
 

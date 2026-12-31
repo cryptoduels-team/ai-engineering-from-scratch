@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Cuál es la diferencia entre la ingeniería de prompts y la ingeniería de contexto?",
+      "options": [
+        "La ingeniería de contexto trata sobre el diseño de bases de datos",
+        "Un prompt es la consulta del usuario; el contexto es todo lo que hay en la ventana del modelo: el system prompt, las herramientas, los documentos recuperados, el historial y el prompt en sí",
+        "Son lo mismo",
+        "La ingeniería de prompts es más avanzada"
+      ],
+      "correct": 1,
+      "explanation": "La ingeniería de prompts se centra en redactar la instrucción del usuario. La ingeniería de contexto gestiona toda la entrada al modelo: qué entra, qué queda fuera, en qué orden y cómo asignar la limitada ventana de contexto.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué importa el orden de la ventana de contexto para el rendimiento del LLM?",
+      "options": [
+        "El orden solo importa para el código",
+        "Los LLMs tienen sesgos de recencia y de primacía: prestan más atención al inicio y al final de la ventana de contexto",
+        "El orden alfabético ayuda al modelo a buscar más rápido",
+        "No lo ayuda: los LLMs procesan todos los tokens por igual"
+      ],
+      "correct": 1,
+      "explanation": "La investigación muestra que los LLMs prestan más atención al inicio y al final de la ventana de contexto (el fenómeno 'lost in the middle'). Colocar la información más importante al inicio o al final del contexto mejora su aprovechamiento.",
+      "stage": "pre"
+    },
+    {
+      "question": "Un asistente de programación usa 22,700 tokens de una ventana de contexto de 128K. ¿Por qué sigue siendo importante gestionar el presupuesto?",
+      "options": [
+        "Solo importa el prompt",
+        "Contar tokens es impreciso",
+        "128K debería ser suficiente para cualquier caso de uso",
+        "Las conversaciones largas, los archivos de código grandes y la documentación recuperada pueden llenar la ventana rápidamente; sin gestión del presupuesto, el contexto crítico se trunca"
+      ],
+      "correct": 3,
+      "explanation": "22,700 tokens es la línea base. Una conversación de 50 turnos añade más de 30K tokens. Recuperar un codebase grande añade más de 50K. Los resultados de las llamadas a herramientas suman más. Sin una gestión activa, la ventana se llena y se pierde el contexto más antiguo.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué es la estrategia de ventana deslizante para el historial de conversación?",
+      "options": [
+        "Mantener en el contexto solo los N turnos más recientes y descartar los más antiguos, opcionalmente resumiéndolos primero",
+        "Expandir la ventana de contexto de forma dinámica",
+        "Mover el modelo a otro servidor",
+        "Procesar la conversación en fragmentos de tamaño fijo"
+      ],
+      "correct": 0,
+      "explanation": "La ventana deslizante mantiene los K turnos más recientes de la conversación con su contexto completo. Los turnos más antiguos se descartan o se reemplazan con un resumen. Así se acota el uso de memoria y se conserva el contexto reciente más relevante.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cómo debería un ensamblador de contexto asignar los tokens entre los componentes?",
+      "options": [
+        "Maximizar siempre el contexto de recuperación",
+        "Asignación igual a cada componente",
+        "Minimizar los tokens del prompt de sistema",
+        "De forma dinámica según el tipo de consulta: una pregunta simple necesita menos contexto de recuperación; una pregunta compleja necesita más, con espacio siempre reservado para la generación"
+      ],
+      "correct": 3,
+      "explanation": "Una pregunta factual simple puede necesitar 500 tokens de contexto recuperado. Un análisis complejo puede necesitar 10,000. Un buen ensamblador de contexto ajusta la asignación de forma dinámica, reservando siempre espacio para la respuesta del modelo.",
+      "stage": "post"
+    }
+  ]
+}

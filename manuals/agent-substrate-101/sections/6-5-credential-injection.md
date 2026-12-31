@@ -79,14 +79,14 @@ El provider lee el Secret en cada llamada que recibe y no guarda copia {{code}}.
 
 | Dataplane | Qué hace el gateway | Un Secret rotado surte efecto |
 |---|---|---|
-| Envoy | Llama al provider por cada petición que lleva el header, y no guarda copia {{code}}. | en la siguiente petición, o en la posterior: 1.0 a 1.6 s en nuestro run |
-| agentgateway v1.7.0 | Guarda cada credencial obtenida por 300 segundos, para un actor y una referencia. `ate-setup` no fija otro valor {{agentgateway}}. | después del tiempo que queda de esos 300 segundos: 100.6 a 280.5 s en nuestro run |
+| Envoy | Llama al provider por cada petición que lleva el header, y no guarda copia {{code}}. | en la siguiente petición, o en la posterior: 1.0 a 1.6 s en nuestra ejecución |
+| agentgateway v1.7.0 | Guarda cada credencial obtenida por 300 segundos, para un actor y una referencia. `ate-setup` no fija otro valor {{agentgateway}}. | después del tiempo que queda de esos 300 segundos: 100.6 a 280.5 s en nuestra ejecución |
 
 La fila de agentgateway cubre cada instalación de kagent, porque esa distribución ejecuta agentgateway. Leímos ambas filas en el código primero, y luego las medimos.
 
 **Medimos** tres cambios de un Secret en cada dataplane, en un segundo guest de servidor x86 (16 vCPU, 23 GB). Un actor en ejecución tenía una regla `http` con el efecto. Enviaba una petición por cada segundo a un servicio echo en el cluster. Registramos cuándo ese servicio vio cada nuevo valor por primera vez.
 
-**Medimos** estos retrasos en ese run en el mismo guest (16 vCPU, 23 GB), con n=3 cambios para cada dataplane. En agentgateway el retraso fue 280.5, 200.9, y 100.6 s. En esos tiempos 233, 168, y 84 peticiones aún llevaban el valor viejo. En Envoy el retraso fue 1.0, 1.0, y 1.6 s, y una petición en total llevaba un valor viejo. Ninguna petición falló en cualquiera de los dataplanes, en 759 y 275 peticiones.
+**Medimos** estos retrasos en esa ejecución en el mismo guest (16 vCPU, 23 GB), con n=3 cambios para cada dataplane. En agentgateway el retraso fue 280.5, 200.9, y 100.6 s. En esos tiempos 233, 168, y 84 peticiones aún llevaban el valor viejo. En Envoy el retraso fue 1.0, 1.0, y 1.6 s, y una petición en total llevaba un valor viejo. Ninguna petición falló en cualquiera de los dataplanes, en 759 y 275 peticiones.
 
 ```listing
 title: tres cambios del Secret en agentgateway
@@ -132,7 +132,7 @@ policies:
 
 El provider lee este archivo una vez, cuando arranca {{docs}}. Reiniciamos el Deployment después de nuestra edición, y el grant funcionó. El grant es amplio: cada actor del atespace puede nombrar cada Secret del namespace. Mantén un namespace que guarde solo los Secrets que los agentes pueden usar.
 
-El texto de ayuda del instalador dice que un provider requiere el dataplane Envoy. En nuestro run el instalador aceptó `k8s.io` con agentgateway, y la inyección dio el mismo resultado en ambos.
+El texto de ayuda del instalador dice que un provider requiere el dataplane Envoy. En nuestra ejecución el instalador aceptó `k8s.io` con agentgateway, y la inyección dio el mismo resultado en ambos.
 
 ## Cuándo no ocurre el intercambio
 
@@ -159,7 +159,7 @@ HTTP/1.1 200 OK
 GET / HTTP/1.1
 ```
 
-En la práctica el síntoma es un `401` de la API, no un error del gateway. Una herramienta que arma su propia petición, como un `wget` simple en un shell, no envía placeholder y no recibe credencial. Vimos esto en el run con kagent: un `wget` desde el actor llegó al host del modelo con tres headers y sin `authorization`.
+En la práctica el síntoma es un `401` de la API, no un error del gateway. Una herramienta que arma su propia petición, como un `wget` simple en un shell, no envía placeholder y no recibe credencial. Vimos esto en la ejecución con kagent: un `wget` desde el actor llegó al host del modelo con tres headers y sin `authorization`.
 
 ## El upstream que devuelve los headers
 
@@ -171,7 +171,7 @@ El gateway no puede evitar esto. Controla la petición, no lo que el upstream ha
 - No adjuntes una credencial a un host que el actor pueda hacer devolver sus headers, como un endpoint de debug o un inspector de peticiones.
 - Dale al agente una credencial con el alcance más pequeño que ofrezca la API. Trátala como conocida por el agente.
 
-Los logs estaban limpios en nuestro run. No apareció el valor inyectado en ninguna línea de log del gateway ni del provider, en ningún dataplane. El pod de egress de agentgateway corre con `RUST_LOG=debug` e imprime los headers de cada petición. Imprimió `authorization` como `Sensitive`. Para un `X-Api-Key` inyectado, imprimió el placeholder que envió el actor y nunca el secret. Un valor que el actor mismo envía en un header personalizado se registra en claro ahí.
+Los logs estaban limpios en nuestra ejecución. No apareció el valor inyectado en ninguna línea de log del gateway ni del provider, en ningún dataplane. El pod de egress de agentgateway corre con `RUST_LOG=debug` e imprime los headers de cada petición. Imprimió `authorization` como `Sensitive`. Para un `X-Api-Key` inyectado, imprimió el placeholder que envió el actor y nunca el secret. Un valor que el actor mismo envía en un header personalizado se registra en claro ahí.
 
 ## Qué hace kagent con ello
 

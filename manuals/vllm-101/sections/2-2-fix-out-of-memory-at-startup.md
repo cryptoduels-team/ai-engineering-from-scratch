@@ -1,6 +1,6 @@
-# Arregla out of memory al arrancar
+# Arregla la falta de memoria al arrancar
 
-> Una sola opción, la fracción de memoria de GPU, decide la mayoría de los fallos de arranque, y una longitud máxima más corta o un tope de concurrencia más bajo arregla la mayoría del resto.
+> La fracción de memoria de GPU decide casi todos los fallos de arranque, y una longitud más corta o un tope más bajo arreglan el resto.
 
 El servidor se detuvo antes de imprimir la línea del tamaño de la caché KV. Al terminar esta sección puedes leer la razón en las últimas líneas del log y elegir el único flag que la arregla.
 
@@ -19,11 +19,11 @@ La parte es `--gpu-memory-utilization`. El valor por defecto es 0.92, así que v
 
 Lee las últimas 30 líneas del log del servidor. La mayoría de los fallos de arranque cae en uno de tres casos.
 
-| What the log says | Cause | Fix |
+| Qué dice el log | Causa | Arreglo |
 |---|---|---|
-| The KV cache needed for one request at the maximum length is larger than the available KV cache memory | The weights and the profile leave too little for one full-length request | Lower `--max-model-len`. The error gives the largest length that fits. |
-| The free memory on the device is less than the desired GPU memory utilization | Another process holds GPU memory | Lower `--gpu-memory-utilization` below the free share, or stop the other process |
-| CUDA out of memory during the profile run or the graph capture | The batch in the profile pass or the graphs need more memory than is left | Lower `--max-num-seqs` or `--max-num-batched-tokens`, or lower `--max-cudagraph-capture-size` |
+| The KV cache needed for one request at the maximum length is larger than the available KV cache memory | Los pesos y el profile dejan muy poco para una petición de longitud completa | Baja `--max-model-len`. El error da la longitud más larga que cabe. |
+| The free memory on the device is less than the desired GPU memory utilization | Otro proceso retiene memoria de GPU | Baja `--gpu-memory-utilization` debajo de la porción libre, o detén el otro proceso |
+| CUDA out of memory durante el pase de profile o la captura de graphs | El batch en el pase de profile o los graphs necesitan más memoria de la que queda | Baja `--max-num-seqs` o `--max-num-batched-tokens`, o baja `--max-cudagraph-capture-size` |
 
 ```figure
 id: fig-2-2
@@ -33,11 +33,11 @@ claim: La última línea antes de que falle el arranque te dice cuál de tres op
 caption: Lee cada columna hacia abajo: dónde se para el log, la causa, y el flag que cambiar. Del código fuente de vLLM en 0.31.0 y de nuestras corridas en la L4.
 ```
 
-## Fix a shared GPU
+## Arregla una GPU compartida
 
 En una GPU compartida, fija la fracción tú mismo. Corrimos vLLM 0.31.0 en una L4 que también usaba otro equipo. Sus procesos ocupaban parte de la memoria, así que fijamos `--gpu-memory-utilization 0.83` y un pool de 2,928 tokens.
 
-El primer arranque aun así falló, porque también fijamos la longitud máxima en 2,928 tokens. Una petición a esa longitud necesitaba apenas más caché KV de la que estaba libre, y el error decía que 2,912 tokens sí caben:
+El primer arranque aun así falló, porque también fijamos la longitud máxima en 2,928 tokens. Una petición a esa longitud necesitaba apenas más caché KV de la que estaba libre. El error decía que 2,912 tokens sí caben:
 
 ```listing
 title: el error de longitud máxima en la GPU L4 compartida
@@ -55,7 +55,7 @@ Así que en una GPU compartida, la fracción y la longitud máxima trabajan junt
 
 ## Fija el tamaño de la caché KV directamente
 
-Si sabes qué tamaño de caché KV quieres, fíjalo en bytes con `--kv-cache-memory-bytes`. vLLM entonces ignora `--gpu-memory-utilization` para la caché. Úsalo cuando dos instancias de vLLM compartan una GPU y cada una necesite un pool conocido.
+Si sabes qué tamaño de caché KV quieres, fíjalo en bytes con `--kv-cache-memory-bytes`. Luego vLLM ignora `--gpu-memory-utilization` para la caché. Úsalo cuando dos instancias de vLLM compartan una GPU y cada una necesite un pool conocido.
 
 `--num-gpu-blocks-override` fija el número de bloques de 16 tokens para una prueba, como en [nuestro pool fijo](#s-count-the-memory-before-you-pick-a-gpu). No lo uses en producción, porque no comprueba que la memoria exista.
 

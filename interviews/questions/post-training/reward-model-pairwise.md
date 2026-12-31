@@ -16,7 +16,7 @@ related: [post-training/kl-penalty-purpose, post-training/reward-up-humans-flat]
 updated: 2026-11-03
 ---
 
-Necesitas un reward model para un objetivo de utilidad. Un product manager sugiere pedir a los evaluadores que puntúen cada respuesta de uno a diez y hacer regresión sobre los scores. ¿Por qué la mayoría de los pipelines recolectan comparaciones por pares en vez de eso, y con qué pérdida entrenas?
+Necesitas un reward model para un objetivo de utilidad. Un product manager sugiere pedir a los evaluadores que puntúen cada respuesta de uno a diez y hacer regresión sobre las puntuaciones. ¿Por qué la mayoría de los pipelines recolectan comparaciones por pares en vez de eso, y con qué pérdida entrenas?
 
 ## Respuesta corta
 
@@ -44,7 +44,7 @@ Aproximadamente 30 por ciento de las etiquetas humanas son ruidosas o ambiguas. 
 
 Un reward model demasiado pequeño no puede puntuar fielmente las salidas de la política. La tabla de la lección lista un reward model de 6B para una política de 175B en un pipeline, y un reward model de 52B entrenado con 22,000 comparaciones en otro. Los reward models más grandes dieron señales más estables a la etapa de RL.
 
-### Dónde vive el reward model después
+### Dónde se utiliza después el modelo de recompensa
 
 La misma cabeza escalar impulsa el muestreo best-of-N en tiempo de decode y el lado de reward de los pipelines de razonamiento. Es la entrada a todo el stack de alignment.
 

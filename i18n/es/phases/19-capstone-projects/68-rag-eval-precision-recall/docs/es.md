@@ -30,15 +30,15 @@ Esta lección construye las seis sobre un archivo fixture de qrels. El eval es o
 
 ```mermaid
 flowchart LR
-  Qrels[Qrels: query + gold docs + gold answer] --> Retriever[Retriever]
-  Retriever --> Top[Top-K Docs]
-  Top --> Retrieval[Precision/Recall/MRR/nDCG]
-  Qrels --> Gen[Answer Generator]
+  Qrels[Qrels: consulta, documentos y respuesta de referencia] --> Retriever[Retriever]
+  Retriever --> Top[Docs top-K]
+  Top --> Retrieval[Precisión / exhaustividad / MRR / nDCG]
+  Qrels --> Gen[Generador de respuestas]
   Top --> Gen
-  Gen --> Answer[Generated Answer]
-  Answer --> Faithful[Faithfulness]
+  Gen --> Answer[Respuesta generada]
+  Answer --> Faithful[Fidelidad]
   Top --> Faithful
-  Answer --> Relevant[Answer Relevance]
+  Answer --> Relevant[Relevancia de la respuesta]
   Qrels --> Relevant
 ```
 

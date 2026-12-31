@@ -2,10 +2,10 @@
 
 > Los despliegues de LLMs combinan las partes más duras del despliegue de software: sin pruebas unitarias, modos de fallo difusos, señales retrasadas. La secuencia es (1) modo sombra — duplicar las peticiones de producción al modelo candidato, registrarlas y compararlas con impacto nulo en el usuario; detecta problemas de distribución obvios pero no es una garantía de calidad; (2) despliegue canary — cambio progresivo del tráfico 10% → 25% → 50% → 75% → 100% con puertas en cada paso; seguir percentiles de latencia, coste por petición, tasa de error/rechazo, distribución de longitud de salida, tasa de feedback de usuarios; (3) pruebas A/B para alternativas distintas una vez confirmada la estabilidad. El no determinismo es irreductible — hasta 15% de variación de precisión entre ejecuciones con entradas idénticas debido a la no asociatividad FP de la GPU más la varianza del tamaño de lote. El coste es una variable, no una constante — un modelo 20% mejor puede ser 3x más caro por llamada. La velocidad del rollback es decisiva: si el rollback requiere redisplegar, eres demasiado lento. La política vive en config/flags; el modelo vive en el registro con digests fijados; rollback = cambiar la política + revertir el umbral + fijar el modelo antiguo en segundos.
 
-**Type:** Aprendizaje
-**Languages:** Python (biblioteca estándar, simulador didáctico de progresión canary)
-**Prerequisites:** Fase 17 · 13 (Observabilidad), Fase 17 · 21 (Pruebas A/B)
-**Time:** ~60 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python (biblioteca estándar, simulador didáctico de progresión canary)
+**Prerrequisitos:** Fase 17 · 13 (Observabilidad), Fase 17 · 21 (Pruebas A/B)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

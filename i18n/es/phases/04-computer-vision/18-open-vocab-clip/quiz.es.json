@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "La pérdida contrastiva de CLIP es simétrica (imagen-a-texto + texto-a-imagen). ¿Por qué en ambas direcciones?",
+      "options": [
+        "Estabilidad numérica",
+        "La simetría la exige PyTorch",
+        "Porque la pérdida debe sumar cero",
+        "Quieres que ambas consultas funcionen en la inferencia: recuperación de texto-a-imagen y de imagen-a-texto. Entrenar solo una dirección hace que la precisión de la otra dirección caiga de forma significativa"
+      ],
+      "correct": 3,
+      "explanation": "El espacio de embeddings debe ser simétrico entre modalidades porque las tareas posteriores consultan en ambas direcciones. La clasificación zero-shot es texto-a-imagen (clasificar una imagen dados unos prompts de texto). La recuperación puede ir en cualquier dirección. Entrenar solo con i2t o solo con t2i deja débil la otra dirección."
+    },
+    {
+      "stage": "pre",
+      "question": "La clasificación zero-shot con CLIP funciona mediante... ¿",
+      "options": [
+        "Codificar prompts como 'a photo of a dog' para cada clase candidata, codificar la imagen de prueba y tomar el argmax de las similitudes de coseno entre el embedding de la imagen y todos los embeddings de texto de las clases",
+        "Buscar en una base de datos de ejemplos etiquetados",
+        "Hacer ajuste fino del codificador de imagen en la clase",
+        "Ejecutar una cabeza de clasificación entrenada en ImageNet"
+      ],
+      "correct": 0,
+      "explanation": "Zero-shot significa que no hay entrenamiento específico para la tarea: las representaciones del modelo ya permiten comparar imágenes con descripciones de texto arbitrarias. Escribe un prompt por clase, codifica todos los prompts y la imagen de prueba, similitud de coseno, argmax. El único 'truco' es la ingeniería de prompts: usar varias plantillas por clase y promediar sus embeddings suma 1-3 puntos de top-1 en ImageNet."
+    },
+    {
+      "stage": "post",
+      "question": "SigLIP reemplaza el softmax de CLIP por una pérdida sigmoide por par. ¿Qué beneficio aporta eso?",
+      "options": [
+        "Mejor precisión solo en COCO",
+        "Kernels de GPU más rápidos",
+        "Menor uso de memoria",
+        "La pérdida sigmoide es por par, así que no depende del batch como denominador de normalización. SigLIP entrena bien con tamaños de batch más pequeños, donde la pérdida softmax de CLIP se queda sin negativos"
+      ],
+      "correct": 3,
+      "explanation": "La entropía cruzada simétrica de CLIP es un softmax sobre todo el batch, así que los negativos efectivos = batch_size - 1. Los batches pequeños la dejan sin negativos. SigLIP es por par: cada par (imagen, descripción) recibe una decisión binaria (coincide o no). No hay normalización a nivel de batch, así que SigLIP funciona con batch 128 mientras que CLIP necesita 8192. A igual escala, SigLIP iguala o supera a CLIP."
+    },
+    {
+      "stage": "post",
+      "question": "Un practicante reporta 88% de top-1 zero-shot en CIFAR-10 con CLIP ViT-B/32 y 90% con el mismo modelo usando 80 plantillas de prompt por clase. ¿Por qué ayuda promediar plantillas?",
+      "options": [
+        "Reduce la varianza en logit_scale",
+        "Duplica el dataset",
+        "80 es el número mágico para CLIP",
+        "Distintas plantillas activan diferentes aspectos de la distribución aprendida por el codificador de texto; promediar suaviza el embedding de la clase sobre la manifold de descripciones plausibles en lenguaje natural de esa clase, produciendo un centroide más robusto"
+      ],
+      "correct": 3,
+      "explanation": "Cada plantilla es una pista distinta en lenguaje natural. 'a photo of a dog' enfatiza un aspecto; 'a blurry photo of a dog', otro; 'a sketch of a dog', otro distinto. Promediar los embeddings de texto da una representación más suave del concepto 'dog', menos sensible a las rarezas de cada prompt. El artículo de CLIP de OpenAI publicó 80 plantillas que elevan el zero-shot en ImageNet en ~2 puntos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los VLM modernos (LLaVA, Qwen-VL, InternVL) usan un codificador visual de la familia CLIP en lugar de una ResNet supervisada en ImageNet?",
+      "options": [
+        "Las ResNets no pueden ver el color",
+        "Las características de CLIP están alineadas con el lenguaje natural, así que el LLM puede razonar sobre ellas con menos adaptación; las características supervisadas de ImageNet nunca se entrenaron junto a descripciones y necesitan capas de proyección pesadas para hacer la conexión con el texto",
+        "Es un requisito de licencia",
+        "Los codificadores CLIP son más rápidos"
+      ],
+      "correct": 1,
+      "explanation": "Un VLM acopla un codificador visual a un modelo de lenguaje y entrena una pequeña proyección. Los codificadores estilo CLIP se entrenaron junto con texto, por lo que sus salidas ya viven en un espacio que el LLM puede procesar con unas pocas capas lineales de adaptación. Los codificadores supervisados en ImageNet no tienen ninguna noción de la estructura del lenguaje natural y requieren MLP de puente mucho más grandes para funcionar con un LLM. Por eso todos los VLM SOTA usan una torre visual de la familia CLIP."
+    }
+  ]
+}

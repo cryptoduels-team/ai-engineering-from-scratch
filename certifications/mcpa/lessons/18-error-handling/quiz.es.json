@@ -1,18 +1,18 @@
 {
   "lesson": "18-error-handling",
-  "title": "Dos formas de que una petición falle",
+  "title": "Dos formas en que puede fallar una solicitud",
   "questions": [
     {
       "stage": "pre",
-      "question": "Una petición tools/call nombra una tool que este servidor nunca ha registrado. ¿Qué respuesta es la correcta para MCP 2026-07-28?",
+      "question": "Una petición tools/call nombra una herramienta que este servidor nunca ha registrado. ¿Qué respuesta es la correcta para MCP 2026-07-28?",
       "options": [
         "Un error JSON-RPC con código -32601, el código de método no encontrado",
         "Un error JSON-RPC con código -32602, el código de parámetros inválidos",
         "Un resultado normal con isError true y una explicación breve",
-        "Un error JSON-RPC con código -32002, el antiguo código de resource"
+        "Un error JSON-RPC con código -32002, el antiguo código de recurso"
       ],
       "correct": 1,
-      "explanation": "Una tool desconocida es un error de protocolo reportado como -32602 Invalid params; -32601 significa que el método en sí no fue encontrado, y -32002 se retiró antes de 2026-07-28."
+      "explanation": "Una herramienta desconocida es un error de protocolo reportado como -32602 Invalid params; -32601 significa que el método en sí no fue encontrado, y -32002 se retiró antes de 2026-07-28."
     },
     {
       "stage": "check",
@@ -40,7 +40,7 @@
     },
     {
       "stage": "check",
-      "question": "Los argumentos de una tool fallan su input schema declarado, por ejemplo un campo obligatorio ausente. ¿Cómo debe reportarlo un servidor conforme?",
+      "question": "Los argumentos de una herramienta no cumplen el esquema de entrada. Por ejemplo, falta un campo obligatorio. ¿Cómo debe reportarlo un servidor conforme?",
       "options": [
         "Como resultado normal con isError true y el motivo",
         "Como error JSON-RPC con código -32602, Invalid params",
@@ -48,7 +48,7 @@
         "Como error JSON-RPC con código -32600, Invalid Request"
       ],
       "correct": 0,
-      "explanation": "SEP-1303 movió los fallos de validación de entrada a errores de ejecución de la tool, un resultado normal con isError true, para que el modelo lea el motivo y pueda reintentar con argumentos corregidos."
+      "explanation": "SEP-1303 movió los fallos de validación de entrada a errores de ejecución de la herramienta, un resultado normal con isError true, para que el modelo lea el motivo y pueda reintentar con argumentos corregidos."
     },
     {
       "stage": "post",
@@ -66,7 +66,7 @@
       "stage": "post",
       "question": "Un servidor necesita que el cliente haya declarado la capacidad de elicitation antes de poder completar una petición, pero los clientCapabilities de esa petición no la incluyen. ¿Qué debe devolver el servidor?",
       "options": [
-        "Código de error -32602 con data.uri nombrando el resource ausente",
+        "Código de error -32602 con data.uri nombrando el recurso ausente",
         "Un resultado input_required con un mapa inputRequests vacío",
         "Código de error -32021 con data.requiredCapabilities nombrando lo que falta",
         "Un resultado normal con isError true y ningún dato adicional"

@@ -2,10 +2,10 @@
 
 > El audio es una señal 1-D a 16-48 kHz. Un clip de cinco segundos son 80-240k muestras. Ningún transformer atiende directamente a esa secuencia. La solución para todos los modelos de audio en producción en 2026 es la misma: un codec neuronal (Encodec, SoundStream, DAC) comprime el audio en tokens discretos a 50-75 Hz, y un transformer o un modelo de difusión genera los tokens.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 02 (Características de audio), Fase 6 · 04 (ASR), Fase 8 · 06 (DDPM)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 02 (Características de audio), Fase 6 · 04 (ASR), Fase 8 · 06 (DDPM)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -19,7 +19,7 @@ Las tres se ejecutan sobre el mismo sustrato: codec de audio neuronal + generado
 
 ## El concepto
 
-![Audio generation: codec tokens + transformer or diffusion](../assets/audio-generation.svg)
+![Generación de audio mediante tokens de códec y un transformer o mediante difusión](../assets/audio-generation.svg)
 
 ### Codecs de audio neuronales
 
@@ -129,7 +129,7 @@ Guarda `outputs/skill-audio-brief.md`. La Skill toma un brief de audio (tarea, d
 
 ## Nota de producción: el audio es un problema de streaming
 
-El audio es la única modalidad de salida que los usuarios esperan recibir *a medida que se genera*, no todo de golpe. En términos de producción, esto significa que el TPOT importa (Time Per Output Token), porque la velocidad de escucha del usuario es el throughput objetivo — no su velocidad de lectura. Para audio de 16 kHz tokenizado a ~75 tokens/segundo (Encodec), el servidor debe generar ≥75 tokens/seg por usuario para que la reproducción sea fluida.
+El audio es la única modalidad de salida que los usuarios esperan recibir *a medida que se genera*, no todo de golpe. En términos de producción, esto significa que el TPOT importa (Time Per Output Token), porque la velocidad de escucha del usuario es el rendimiento objetivo — no su velocidad de lectura. Para audio de 16 kHz tokenizado a ~75 tokens/segundo (Encodec), el servidor debe generar ≥75 tokens/seg por usuario para que la reproducción sea fluida.
 
 Dos consecuencias arquitectónicas:
 

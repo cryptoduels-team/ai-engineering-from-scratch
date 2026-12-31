@@ -49,7 +49,7 @@ Un system prompt de 2,000 palabras de reglas le deja menos espacio al modelo par
 ## Preguntas de seguimiento
 
 - **Nivel 1:** ¿Por qué el mensaje de sistema viene primero? Esperado: el modelo le da la mayor prioridad, y se queda constante mientras los turnos de usuario cambian.
-- **Nivel 2:** ¿Qué ahorra el prefill comparado con una instrucción de responder en JSON? Esperado: el preámbulo y el code fence; la respuesta empieza dentro del objeto, así que el parser ve JSON desde el primer carácter.
+- **Nivel 2:** ¿Qué ahorra el prefill comparado con una instrucción de responder en JSON? Esperado: el preámbulo y el code fence; la respuesta empieza dentro del objeto, así que el analizador ve JSON desde el primer carácter.
 - **Nivel 2:** Tu system prompt ha crecido a 2,000 palabras de reglas. ¿Qué dice la lección? Esperado: sobre-constraining; el modelo gasta su capacidad en las reglas en vez de la tarea, y la mayoría de las tareas quiere un system prompt bajo 500 tokens.
 - **Nivel 3:** ¿Cómo escribes un prompt que se comporte igual en varios proveedores? Esperado: inglés simple, un formato explícito, delimitadores estilo XML, las instrucciones al inicio y al final, temperatura cero mientras testeas, y dos o tres ejemplos.
 

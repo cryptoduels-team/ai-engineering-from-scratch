@@ -1,57 +1,61 @@
-# Tool Schema Reference
+---
+description: Una referencia de una página para el dominio "Architecture and Components" de MCPA: los campos dentro de una definición de herramienta, las reglas de JSON Schema que rigen inputSchema y outputSchema, y los dos canales de error que un servidor conforme a 2026-07-28 mantiene separados.
+---
 
-A one-page reference for the MCPA "Architecture and Components" domain: the fields inside a tool definition, the JSON Schema rules that govern inputSchema and outputSchema, and the two error channels a conformant 2026-07-28 server keeps separate.
+# Referencia de esquemas de herramientas
 
-## Fields on a tool definition
+Una referencia de una página para el dominio "Architecture and Components" de MCPA: los campos dentro de una definición de herramienta, las reglas de JSON Schema que rigen inputSchema y outputSchema, y los dos canales de error que un servidor conforme a 2026-07-28 mantiene separados.
 
-- **name**: unique within one server; see the naming rules below.
-- **title**: optional human-readable display name.
-- **description**: natural-language text a model reads to decide relevance.
-- **icons**: optional, https or data URIs only, same origin as the server.
-- **inputSchema**: a JSON Schema object, required, never null.
-- **outputSchema**: optional JSON Schema object constraining structuredContent.
-- **annotations**: optional hints (readOnlyHint, destructiveHint, idempotentHint, openWorldHint); untrusted unless the server itself is trusted.
+## Campos de una definición de herramienta
 
-## JSON Schema dialect
+- **name**: único dentro de un servidor; consulta las reglas de nombres más abajo.
+- **title**: nombre de visualización legible para humanos, opcional.
+- **description**: texto en lenguaje natural que un modelo lee para decidir si la herramienta es relevante.
+- **icons**: opcional, solo URIs `https` o `data`, del mismo origen que el servidor.
+- **inputSchema**: un objeto JSON Schema, obligatorio, nunca null.
+- **outputSchema**: objeto JSON Schema opcional que restringe structuredContent.
+- **annotations**: indicaciones opcionales (readOnlyHint, destructiveHint, idempotentHint, openWorldHint); no confiables salvo que el propio servidor sea confiable.
 
-- No `$schema` field present: the schema defaults to JSON Schema 2020-12.
-- A schema may declare a different dialect explicitly with `$schema`.
-- Since SEP-2106, inputSchema keeps `type: object` but allows any other 2020-12 keyword (`oneOf`, `anyOf`, `allOf`, `if`/`then`/`else`, `$defs`); outputSchema allows any valid JSON Schema, with no `type: object` requirement.
-- No-parameter tools: `{"type": "object", "additionalProperties": false}` is the recommended form; it accepts only an empty object.
+## Dialecto de JSON Schema
 
-## $ref rules
+- Sin campo `$schema`: el esquema usa JSON Schema 2020-12 por defecto.
+- Un esquema puede declarar explícitamente otro dialecto con `$schema`.
+- Desde SEP-2106, inputSchema conserva `type: object` pero admite cualquier otra palabra clave de 2020-12 (`oneOf`, `anyOf`, `allOf`, `if`/`then`/`else`, `$defs`); outputSchema admite cualquier JSON Schema válido, sin exigir `type: object`.
+- Herramientas sin parámetros: `{"type": "object", "additionalProperties": false}` es la forma recomendada; solo acepta un objeto vacío.
 
-- Never automatically dereference a `$ref` that resolves to a network URI (only a same-document pointer such as `#/$defs/Foo` is safe to follow automatically).
-- An opt-in fetch mode, if offered at all, must be disabled by default, allowlisted, timeout-bounded, and size-bounded.
-- A schema that fails to validate because of an unresolved external `$ref` should be rejected, not treated as permissive.
-- Composition keywords (`anyOf`, `oneOf`, `allOf`, `if`/`then`/`else`) and `$defs` should be bounded (depth, subschema count, or a time budget) against denial of service.
+## Reglas de $ref
 
-## outputSchema and structuredContent
+- Nunca resuelvas automáticamente un `$ref` que apunte a una URI de red (solo es seguro seguir automáticamente un puntero del mismo documento, como `#/$defs/Foo`).
+- Un modo de descarga opt-in, si se ofrece, debe estar desactivado por defecto, limitado por lista de permitidos, por tiempo de espera y por tamaño.
+- Un esquema que no valida porque tiene un `$ref` externo sin resolver debe rechazarse, no tratarse como permisivo.
+- Las palabras clave de composición (`anyOf`, `oneOf`, `allOf`, `if`/`then`/`else`) y `$defs` deben acotarse (profundidad, número de subesquemas o un presupuesto de tiempo) frente a denegación de servicio.
 
-- `structuredContent` accepts any JSON value: an object, an array, a string, a number, a boolean, or null.
-- When outputSchema exists, the server must return structuredContent that conforms to it, and the client should validate it.
-- For compatibility, a tool that returns structuredContent should also serialize the same value into a `text` content block.
+## outputSchema y structuredContent
 
-## Tool naming rules
+- `structuredContent` acepta cualquier valor JSON: un objeto, un array, una cadena, un número, un booleano o null.
+- Cuando existe outputSchema, el servidor debe devolver un structuredContent que lo cumpla, y el cliente debería validarlo.
+- Por compatibilidad, una herramienta que devuelve structuredContent también debería serializar el mismo valor en un bloque de contenido `text`.
 
-- 1 to 128 characters, case-sensitive.
-- Allowed characters: `A-Z`, `a-z`, `0-9`, underscore, hyphen, dot.
-- No spaces, commas, or other special characters.
-- Unique within one server; an aggregator prefixes names with a server identifier, since `serverInfo.name` is not guaranteed unique.
+## Reglas de nombres de herramientas
 
-## The two error channels
+- De 1 a 128 caracteres, distinguiendo mayúsculas y minúsculas.
+- Caracteres permitidos: `A-Z`, `a-z`, `0-9`, guion bajo, guion y punto.
+- Sin espacios, comas ni otros caracteres especiales.
+- Únicos dentro de un servidor; un agregador antepone a los nombres un identificador de servidor, ya que `serverInfo.name` no tiene garantía de ser único.
 
-| Situation | Channel | Example |
+## Los dos canales de error
+
+| Situación | Canal | Ejemplo |
 |---|---|---|
-| The named tool does not exist on this server | JSON-RPC error | `-32602` Invalid params |
-| The request itself fails the CallToolRequest schema | JSON-RPC error | `-32602` Invalid params |
-| Arguments fail the tool's own inputSchema | Tool execution error | result with `isError: true` |
-| A business rule inside the handler rejects the call | Tool execution error | result with `isError: true` |
+| La herramienta nombrada no existe en este servidor | Error JSON-RPC | `-32602` Invalid params |
+| La petición en sí no cumple el esquema de CallToolRequest | Error JSON-RPC | `-32602` Invalid params |
+| Los argumentos no cumplen el inputSchema de la propia herramienta | Error de ejecución de herramienta | resultado con `isError: true` |
+| Una regla de negocio dentro del handler rechaza la llamada | Error de ejecución de herramienta | resultado con `isError: true` |
 
-A schema-invalid argument is never `-32602`. That code is reserved for a request the server cannot even attempt to run, such as a tool name it never advertised. Anything the model could fix by trying again with different arguments belongs in a normal result with `isError: true`, because only that channel reliably reaches the model's context (SEP-1303).
+Un argumento que no cumple el esquema nunca es `-32602`. Ese código está reservado para una petición que el servidor ni siquiera puede intentar ejecutar, como un nombre de herramienta que nunca anunció. Todo lo que el modelo podría corregir reintentando con argumentos distintos pertenece a un resultado normal con `isError: true`, porque solo ese canal llega de forma fiable al contexto del modelo (SEP-1303).
 
-## Exam facts for this domain
+## Datos de examen para este dominio
 
-- Architecture and Components is part of the MCPA blueprint.
-- The exam is aligned to MCP specification 2026-07-28.
-- Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 5 and 10.
+- Architecture and Components forma parte del temario de MCPA.
+- El examen está alineado a la especificación MCP 2026-07-28.
+- Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 5 y 10.

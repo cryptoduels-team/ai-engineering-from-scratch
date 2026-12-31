@@ -1,27 +1,27 @@
 window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-1", {
-  title: "Segment prose and record protected terms and facts",
+  title: "Segmenta la prosa y registra términos y hechos protegidos",
   steps: [
     {
-      label: "Read evidence",
+      label: "Lee la evidencia",
       detail:
-        "Separate paragraphs while recording the facts later revisions must preserve.",
+        "Separa los párrafos mientras registras los hechos que las revisiones posteriores deben preservar.",
     },
     {
-      label: "Compute",
+      label: "Calcula",
       detail: "segmentProse(text:string,protectedTerms?:string[]):Paragraph[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspecciona el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "text",
-        label: "Protected numeric facts",
+        label: "Hechos numéricos protegidos",
         type: "text",
         value: "A map uses 15% and 2 cm.",
       },
@@ -32,40 +32,40 @@ window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-1", {
           /[-+]?\d+(?:[.,]\d+)*(?:%|\s*(?:km|cm|mm|ms|kg|m|s)\b)?/g,
         ) || [];
       return {
-        summary: "Keep repeated numeric expressions as separate evidence.",
-        columns: ["Numeric expression"],
+        summary: "Conserva las expresiones numéricas repetidas como evidencia separada.",
+        columns: ["Expresión numérica"],
         rows: n.map((x) => [x]),
-        metrics: [{ label: "Recorded facts", value: n.length }],
+        metrics: [{ label: "Hechos registrados", value: n.length }],
       };
     },
   },
 });
 
 window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-2", {
-  title: "Produce simpler candidate paragraphs",
+  title: "Produce párrafos candidatos más simples",
   steps: [
     {
-      label: "Read evidence",
+      label: "Lee la evidencia",
       detail:
-        "Make the proposal source visible instead of presenting deterministic editing as model reasoning.",
+        "Hace visible el origen de la propuesta en lugar de presentar la edición determinista como razonamiento del modelo.",
     },
     {
-      label: "Compute",
+      label: "Calcula",
       detail:
         "proposeParagraphs(paragraphs:Paragraph[],recorded?:Record<string,string>):{id,candidate,method}[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspecciona el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "text",
-        label: "Original sentence",
+        label: "Frase original",
         type: "text",
         value: "In order to utilize a map prior to walking.",
       },
@@ -76,11 +76,11 @@ window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-2", {
         .replace(/\butilize\b/gi, "use")
         .replace(/\bprior to\b/gi, "before");
       return {
-        summary: "Visible phrase substitution, not a model claim.",
-        columns: ["Original", "Candidate"],
+        summary: "Sustitución visible de frases, no una afirmación del modelo.",
+        columns: ["Original", "Candidato"],
         rows: [[v.text, out]],
         metrics: [
-          { label: "Characters removed", value: v.text.length - out.length },
+          { label: "Caracteres eliminados", value: v.text.length - out.length },
         ],
       };
     },
@@ -88,31 +88,31 @@ window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-2", {
 });
 
 window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-3", {
-  title: "Compare omissions, numbers and readability measures",
+  title: "Compara omisiones, números y medidas de legibilidad",
   steps: [
     {
-      label: "Read evidence",
+      label: "Lee la evidencia",
       detail:
-        "Compare observable editing changes and surface recorded fact violations.",
+        "Compara los cambios de edición observables y muestra las violaciones de hechos registrados.",
     },
     {
-      label: "Compute",
+      label: "Calcula",
       detail:
         "measures(text:string):{words,sentences,averageWords,longWords}; compareParagraphs(paragraphs,proposals,definitions?):Comparison[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspecciona el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
-      { key: "original", label: "Original percent", type: "number", value: 15 },
+      { key: "original", label: "Porcentaje original", type: "number", value: 15 },
       {
         key: "candidate",
-        label: "Candidate percent",
+        label: "Porcentaje candidato",
         type: "number",
         value: 10,
       },
@@ -121,12 +121,12 @@ window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-3", {
       return {
         summary:
           v.original === v.candidate
-            ? "Numeric literal preserved."
-            : "Block acceptance: numeric fact changed.",
+            ? "Literal numérico preservado."
+            : "Bloquea la aceptación: el hecho numérico cambió.",
         metrics: [
           { label: "Original", value: v.original + "%" },
-          { label: "Candidate", value: v.candidate + "%" },
-          { label: "Difference", value: v.candidate - v.original },
+          { label: "Candidato", value: v.candidate + "%" },
+          { label: "Diferencia", value: v.candidate - v.original },
         ],
       };
     },
@@ -134,41 +134,41 @@ window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-3", {
 });
 
 window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-4", {
-  title: "Export accepted revisions and a change record",
+  title: "Exporta revisiones aceptadas y un registro de cambios",
   steps: [
     {
-      label: "Read evidence",
+      label: "Lee la evidencia",
       detail:
-        "Apply only explicitly accepted, fact-checked proposals and retain all other original text.",
+        "Aplica solo propuestas explícitamente aceptadas y verificadas en hechos, y conserva todo el texto original restante.",
     },
     {
-      label: "Compute",
+      label: "Calcula",
       detail:
         "exportRevisions(comparisons,value?):{markdown,changeRecord,decisions,unresolved}; renderDesk(comparisons,state):string",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspecciona el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "decision",
-        label: "Author decision",
+        label: "Decisión del autor",
         type: "select",
         value: "pending",
         options: [
-          { value: "pending", label: "Pending" },
-          { value: "accept", label: "Accept" },
-          { value: "reject", label: "Reject" },
+          { value: "pending", label: "Pendiente" },
+          { value: "accept", label: "Aceptar" },
+          { value: "reject", label: "Rechazar" },
         ],
       },
       {
         key: "issue",
-        label: "Unresolved fact issue",
+        label: "Problema de hecho sin resolver",
         type: "checkbox",
         value: false,
       },
@@ -177,13 +177,12 @@ window.AIFSProjectFigures.register("pj-plain-language-rewrite-desk-4", {
       return {
         summary:
           v.decision === "accept" && v.issue
-            ? "Reject the review file."
-            : "Export " +
-              (v.decision === "accept" ? "candidate" : "original") +
-              " paragraph.",
+            ? "Rechaza el archivo de revisión."
+            : "Exporta el párrafo " +
+              (v.decision === "accept" ? "candidato" : "original") + ".",
         metrics: [
           {
-            label: "Unresolved review",
+            label: "Revisión sin resolver",
             value: v.decision === "pending" ? 1 : 0,
           },
         ],

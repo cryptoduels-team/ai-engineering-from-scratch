@@ -15,8 +15,8 @@ const ledger = model.ledger;
 
 module.exports = figure('fig-9-4', {
   height: 330,
-  title: 'Input tokens por conversación de eval con Claude Haiku 5.5, dentro y fuera de spans de model.call',
-  desc: `${convs.length} conversaciones. ${inside} input tokens estaban dentro de spans de model.call, el caso 16 quedó fuera y ${outside} se facturaron fuera de ellos: calls del summarizer, y calls cuya respuesta un middleware de test reemplazó. El uso de Anthropic para toda la suite fue ${ledger.input_tokens} input tokens en ${ledger.calls} calls, ${ledger.cost_usd} dólares.`,
+  title: 'Tokens de entrada por conversación de eval con Claude Haiku 5.5, dentro y fuera de spans de model.call',
+  desc: `${convs.length} conversaciones. ${inside} tokens de entrada estaban dentro de spans de model.call, el caso 16 quedó fuera y ${outside} se facturaron fuera de ellos: llamadas del summarizer, y llamadas cuya respuesta un middleware de test reemplazó. El uso de Anthropic para toda la suite fue ${ledger.input_tokens} tokens de entrada en ${ledger.calls} llamadas, ${ledger.cost_usd} dólares.`,
 }, f => {
   f.rect(16, 12, 14, 10, { hue: 'plum' });
   f.text(36, 21, 'dentro de spans de model.call', { size: 11 });

@@ -16,7 +16,7 @@ related: [evidence-reverse-engineering/byte-match-is-not-source, evidence-revers
 updated: 2026-11-03
 ---
 
-Diseña la grid de inputs que corre un original y un rebuild de `percent_change(int before, int after)` y `grade(int score)` lado a lado, de modo que cada hazard que muestra el listing tenga al menos una celda. Estima cuántas celdas necesitas y en cuáles clases, y cuántas celdas falla un rebuild que conservó el `long` del decompilador.
+Diseña la grid de entradas que corre un original y un rebuild de `percent_change(int before, int after)` y `grade(int score)` lado a lado, de modo que cada hazard que muestra el listing tenga al menos una celda. Estima cuántas celdas necesitas y en cuáles clases, y cuántas celdas falla un rebuild que conservó el `long` del decompilador.
 
 ## Respuesta corta
 
@@ -34,11 +34,11 @@ El overflow con signo es indefinido en C, y un generador de programas que evita 
 
 ### El host es parte del resultado
 
-En x86-64 la celda de trap levanta la excepción divide error, porque el cociente no cabe en 32 bits, y el driver convierte `SIGFPE` en el valor `trap`. En AArch64 `sdiv` no tiene trap y regresa -2147483648. La corrida grabada en un host arm64 muestra ese valor con `match: true`, y una corrida de la misma grid en x86-64 registra el string `trap`. El reporte nombra la arquitectura junto a cada fila, y una prueba sin el nombre del host está incompleta.
+En x86-64 la celda de trap levanta la excepción divide error, porque el cociente no cabe en 32 bits, y el driver convierte `SIGFPE` en el valor `trap`. En AArch64 `sdiv` no tiene trap y regresa -2147483648. La ejecución grabada en un host arm64 muestra ese valor con `match: true`, y una ejecución de la misma grid en x86-64 registra el string `trap`. El reporte nombra la arquitectura junto a cada fila, y una prueba sin el nombre del host está incompleta.
 
-### El modelo y la corrida se mantienen aparte
+### El modelo y la ejecución se mantienen aparte
 
-Un modelo en Python del listing, con un wrap de 32 bits y una división estilo C, predice cada celda; la corrida la observa. Cero discrepancias significa que el modelo y el binario coinciden en toda celda. El modelo es evidencia derivada y la corrida es evidencia observada, y el reporte las mantiene en campos separados en vez de redondear una hacia la otra.
+Un modelo en Python del listing, con un wrap de 32 bits y una división estilo C, predice cada celda; la ejecución la observa. Cero discrepancias significa que el modelo y el binario coinciden en toda celda. El modelo es evidencia derivada y la ejecución es evidencia observada, y el reporte las mantiene en campos separados en vez de redondear una hacia la otra.
 
 ## Seguimientos
 

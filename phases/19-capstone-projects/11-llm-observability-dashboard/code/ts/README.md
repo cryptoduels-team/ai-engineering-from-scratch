@@ -1,40 +1,40 @@
-# LLM observability dashboard (TypeScript skeleton)
+# Panel de observabilidad de LLM (esqueleto TypeScript)
 
-Multi-file TypeScript skeleton for the LLM observability dashboard capstone.
-A Hono server accepts OpenTelemetry GenAI spans, holds them in a 10k ring
-buffer, and renders p50/p95/p99 latency and per-model cost.
+Esqueleto de TypeScript multiarchivo para el capstone del panel de observabilidad
+de LLM. Un servidor Hono acepta spans GenAI de OpenTelemetry, los guarda en un
+buffer circular de 10k y dibuja la latencia p50/p95/p99 y el coste por modelo.
 
-## Layout
+## Estructura
 
-- `src/index.ts` — entry point, seeds synthetic spans and optionally serves HTTP.
-- `src/server.ts` — Hono routes for `/trace`, `/`, `/dashboard`, `/dashboard.json`, `/healthz`.
-- `src/spans.ts` — `RingBuffer` and `ObservabilityStore` (10k spans by default).
-- `src/rollup.ts` — `percentile` and `rollUpByModel`.
-- `src/pricing.ts` — 2026 per-model prices and cost helpers.
-- `src/types.ts` — shared types.
-- `tests/*.test.ts` — `node --test` style tests via `tsx`.
+- `src/index.ts` — punto de entrada; siembra spans sintéticos y opcionalmente sirve HTTP.
+- `src/server.ts` — rutas de Hono para `/trace`, `/`, `/dashboard`, `/dashboard.json`, `/healthz`.
+- `src/spans.ts` — `RingBuffer` y `ObservabilityStore` (10k spans por defecto).
+- `src/rollup.ts` — `percentile` y `rollUpByModel`.
+- `src/pricing.ts` — precios por modelo de 2026 y ayudantes de coste.
+- `src/types.ts` — tipos compartidos.
+- `tests/*.test.ts` — pruebas al estilo `node --test` mediante `tsx`.
 
-## Install
+## Instalación
 
 ```bash
 npm install
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm start         # seeds 1200 synthetic spans and prints the rollup
 npm run serve     # also serves the HTTP ingest + dashboard on PORT (default 8011)
 ```
 
-## Verify
+## Verificación
 
 ```bash
 npm run typecheck
 npm test
 ```
 
-## Spec references
+## Referencias de la especificación
 
-- Source lesson: `phases/19-capstone-projects/11-llm-observability-dashboard/docs/en.md`
-- [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+- Lección de origen: `phases/19-capstone-projects/11-llm-observability-dashboard/docs/en.md`
+- [Convenciones semánticas GenAI de OpenTelemetry](https://opentelemetry.io/docs/specs/semconv/gen-ai/)

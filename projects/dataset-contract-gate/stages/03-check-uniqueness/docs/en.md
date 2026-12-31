@@ -1,40 +1,40 @@
-# Find all rows in a duplicate group
+# Encuentra todas las filas de un grupo duplicado
 
-> Quarantine invalid records and fail ingestion on explicit dataset rules.
+> Aísla los registros inválidos y bloquea la ingesta ante reglas de conjunto de datos explícitas.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** The previous project stages
-**Time:** ~120 minutes
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Requisitos previos:** Las etapas anteriores del proyecto
+**Tiempo:** ~120 minutos
 
-## Learning Objectives
+## Objetivos de aprendizaje
 
-- Implement the public function contract and reject unsupported input.
-- Predict the worked example before running the tool.
-- Explain the failure cases with stored evidence.
-- Reuse the output in the next pipeline stage.
+- Implementa el contrato de función público y rechaza la entrada no admitida.
+- Predice el ejemplo resuelto antes de ejecutar la herramienta.
+- Explica los casos de fallo con la evidencia almacenada.
+- Reutiliza la salida en la siguiente etapa del pipeline.
 
-## What you build
+## Qué vas a construir
 
-For each unique column, index valid typed values to one-based input row numbers. Emit {field,rows} only for groups containing at least two rows. Missing fields and values of the wrong type are left to row validation. Report every colliding member, including the first occurrence.
+Para cada columna unique, indexa los valores válidos con su tipo en números de fila de entrada empezando en uno. Emite {field,rows} solo para los grupos que contengan al menos dos filas. Los campos ausentes y los valores de tipo incorrecto quedan para la validación de filas. Informa todos los miembros que colisionan, incluida la primera aparición.
 
 ```text
 duplicate_rows(rows, contract) -> list[dict]
 ```
 
-## Work through one example
+## Resuelve un ejemplo
 
 ```python
 duplicate_rows([{'id': 'x'}, {'id': 'x'}], {'fields': {'id': {'type': 'string'}}, 'unique': ['id']})
 ```
 
-Expected value:
+Valor esperado:
 
 ```text
 [{'field': 'id', 'rows': [1, 2]}]
 ```
 
-Keeping the first duplicate would make acceptance depend on input order. Group all rows first and decide afterward. Two numeric values 1 and 1.0 collide in a number column, while string values `a` and `A` remain distinct. The evidence stores row numbers without repeating values.
+Conservar solo la primera aparición del duplicado haría que la aceptación dependiera del orden de entrada. Agrupa primero todas las filas y decide después. Dos valores numéricos 1 y 1.0 colisionan en una columna number, mientras que las cadenas `a` y `A` siguen siendo distintas. La evidencia guarda números de fila sin repetir los valores.
 
 ## Interactive Lab
 
@@ -42,35 +42,33 @@ Keeping the first duplicate would make acceptance depend on input order. Group a
 pj-dataset-contract-gate-3
 ```
 
-Change one input in the mechanism. Predict which intermediate value should change, then compare the calculated receipt. The diagram illustrates this stage's contract; the local grader tests your actual Python code.
+Cambia una entrada del mecanismo. Predice qué valor intermedio debe cambiar y luego compara el recibo calculado. El diagrama ilustra el contrato de esta etapa; el calificador local prueba tu código Python real.
 
 ## Build it
 
-Open the `main.py` in your learner workspace. Implement this stage's function with explicit data structures. Preserve the prior stage contracts. The CLI and HTML renderer were supplied at initialization; they do not replace the implementation you are writing. Stage tests import `PROJECT_WORKSPACE`, so editing an instructor file does not complete your version.
+Abre el `main.py` de tu espacio de trabajo de aprendizaje. Implementa la función de esta etapa con estructuras de datos explícitas. Conserva los contratos de las etapas anteriores. La CLI y el renderizador HTML se suministraron en la inicialización; no sustituyen la implementación que estás escribiendo. Las pruebas de la etapa importan `PROJECT_WORKSPACE`, así que editar un archivo del instructor no completa tu versión.
 
-## Failure cases
+## Casos de fallo
 
-Do not attempt to hash invalid arrays or objects. Two missing optional values are not evidence of duplicate keys. The chosen rules are per-column, not composite uniqueness.
+No intentes calcular el hash de matrices u objetos inválidos. Dos valores opcionales ausentes no son evidencia de claves duplicadas. Las reglas elegidas son por columna, no de unicidad compuesta.
 
-## Verify it
+## Comprueba el resultado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py dataset-contract-gate --stage 3 --path learning-artifacts/dataset-contract-gate --strict
 ```
 
-The grader is cumulative. Read the first failed assertion, reproduce it with the smallest input and fix the responsible function. It checks ordinary cases, boundary conditions, malformed values and independent fixtures. The instructor-only equivalent is `--stage 3 --solution --strict`.
+El calificador es acumulativo. Lee la primera aserción fallida, reprodúcela con la entrada más pequeña y corrige la función responsable. Comprueba casos ordinarios, condiciones de frontera, valores mal formados y fixtures independientes. El equivalente solo para instructores es `--stage 3 --solution --strict`.
 
-## Use it and extend it
+## Usa y amplía la solución
 
-After all four stages pass, use the supplied CLI with your own JSONL:
+Cuando pasen las cuatro etapas, usa la CLI suministrada con tu propio JSONL:
 
 ```bash
 cd learning-artifacts/dataset-contract-gate
 python3 cli.py samples/input.jsonl --contract samples/contract.json --output demo-output
 ```
 
-Write one additional held-out case that differs from the worked example. Explain why its result follows from the contract rather than matching a hardcoded sample.
-
-Keep unsupported behavior explicit. Extending the accepted input format requires new contract examples and tests before changing the implementation.
+Escribe un caso adicional reservado que difiera del ejemplo resuelto. Explica por qué su resultado se deduce del contrato y no de coincidir con una muestra fija. Mantén explícito el comportamiento no admitido. Ampliar el formato de entrada aceptado exige nuevos ejemplos de contrato y pruebas antes de cambiar la implementación.

@@ -16,7 +16,7 @@ related: [behavioral/retire-a-rule, behavioral/feedback-ratchet-owner]
 updated: 2026-11-03
 ---
 
-Por tercera vez este mes le dices a un coding agent que no edite el README del proyecto durante un cambio de feature. Cada vez se disculpó y corrigió la ejecución. Cuéntame qué haces ahora, y por qué la solución no es un prompt mejor.
+Por tercera vez este mes le dices a un coding agent que no edite el README del proyecto durante un cambio de característica. Cada vez se disculpó y corrigió la ejecución. Cuéntame qué haces ahora, y por qué la solución no es un prompt mejor.
 
 ## Respuesta corta
 
@@ -58,10 +58,10 @@ El prompt ya era claro tres veces. La falla es que el límite dependía de que e
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** Dos correcciones usan palabras distintas para la misma causa. ¿Cómo evitas que se vuelvan dos reglas? Expected: normalízalas a una fingerprint estable de la causa, para que colapsen en un control sin fusionar fallas no relacionadas.
-- **Nivel 2:** Una falla de primera vez borró datos de clientes. ¿Espera la recurrencia? Expected: no; la ponderación por consecuencia permite promover de inmediato una primera ocurrencia grave.
-- **Nivel 3:** ¿Cuándo quitarías el control que agregaste? Expected: cuando la arquitectura cambió, un control ejecutable más fuerte lo reemplazó, la falla no ha recurrido en una ventana significativa, o el control bloquea más trabajo legítimo del riesgo que previene.
-- **Nivel 3:** ¿Cuál es el sistema más pequeño al que apuntas? Expected: el conjunto más pequeño de controles que preserva el juicio ganado a golpes, no el archivo de instrucciones más largo.
+- **Nivel 2:** Dos correcciones usan palabras distintas para la misma causa. ¿Cómo evitas que se vuelvan dos reglas? Esperado: normalízalas a una fingerprint estable de la causa, para que colapsen en un control sin fusionar fallas no relacionadas.
+- **Nivel 2:** Una falla de primera vez borró datos de clientes. ¿Espera la recurrencia? Esperado: no; la ponderación por consecuencia permite promover de inmediato una primera ocurrencia grave.
+- **Nivel 3:** ¿Cuándo quitarías el control que agregaste? Esperado: cuando la arquitectura cambió, un control ejecutable más fuerte lo reemplazó, la falla no ha recurrido en una ventana significativa, o el control bloquea más trabajo legítimo del riesgo que previene.
+- **Nivel 3:** ¿Cuál es el sistema más pequeño al que apuntas? Esperado: el conjunto más pequeño de controles que preserva el juicio ganado a golpes, no el archivo de instrucciones más largo.
 
 ## Respuestas equivocadas
 

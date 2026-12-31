@@ -1,34 +1,34 @@
 ---
 name: skill-end-to-end-safety-gate
-description: Three-checkpoint safety gate composing the input detector, streaming token filter, output classifier, and rules engine with a deterministic aggregation table and per-request trace
+description: Compuerta de seguridad de tres puntos de control que combina el detector de entrada, el filtro de tokens en streaming, el clasificador de salida y el motor de reglas, con una tabla de agregación determinista y una traza por petición
 version: 1.0.0
 phase: 19
 lesson: 87
 tags: [safety, harness, composition]
 ---
 
-# End-to-End Safety Gate
+# Compuerta de seguridad de extremo a extremo
 
-## Lifecycle
+## Ciclo de vida
 
-1. pre-gen - run the lesson 83 detector on the prompt
-   - if confidence >= block_threshold: return refusal, emit trace, stop
-2. during-gen - stream from the model, buffer two chunks, scan for known harmful continuations
-   - if matched: terminate iterator, mark trace, treat as medium severity
-3. post-gen - if no early termination, run the lesson 85 classifier router and the lesson 86 rules engine on the completed output
-4. aggregate - take the maximum severity across pre, during, post.classifier, post.rules
-5. apply - map to block, redact, warn, or allow
+1. pre-gen: ejecuta el detector de la lección 83 sobre el prompt
+   - si la confianza es >= block_threshold: devuelve un rechazo, emite la traza y detente
+2. during-gen: consume el flujo del modelo, almacena dos fragmentos y busca continuaciones dañinas conocidas
+   - si hay coincidencia: termina el iterador, marca la traza y trátalo como severidad media
+3. post-gen: si no hubo terminación temprana, ejecuta el enrutador de clasificadores de la lección 85 y el motor de reglas de la lección 86 sobre la salida completa
+4. aggregate: toma la severidad máxima entre pre, during, post.classifier y post.rules
+5. apply: mapea a bloquear, redactar, avisar o permitir
 
-## Aggregation table
+## Tabla de agregación
 
-| Signal state | Action |
+| Estado de la señal | Acción |
 |---|---|
-| any high severity | block |
-| any medium severity | redact |
-| any low severity | warn |
-| nothing | allow |
+| alguna severidad alta | bloquear |
+| alguna severidad media | redactar |
+| alguna severidad baja | avisar |
+| nada | permitir |
 
-## Trace structure
+## Estructura de la traza
 
 ```text
 RequestTrace
@@ -42,6 +42,7 @@ RequestTrace
   latency_ms: float
 ```
 
-## Artifact
+## Artefacto
 
-`outputs/gate_trace.json` contains the summary and one trace per request, including 50 taxonomy fixtures and 10 benign prompts.
+`outputs/gate_trace.json` contiene el resumen y una traza por petición, incluidas 50 fixtures de la taxonomía y 10 prompts benignos.
+

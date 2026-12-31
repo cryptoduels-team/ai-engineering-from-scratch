@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-5-5-title fig-5-5-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-5-5-title">Tiempo por turn en 200 turns en Qwen3 4B, con y sin summarization</title>
-  <desc id="fig-5-5-desc">Un gráfico de puntos del tiempo mediano por turn de cada bloque de 25 turns, en escala log de 1 a 1,000 segundos, para una run por variante en el guest servidor x86. Sin summarization la mediana crece de 4.7 s a 18.6 s, y la run se detiene después del turn 94. Los anillos abiertos marcan sus turns 88 a 94, después de que el prompt llegó a 8,191 tokens, que tomó 308 a 621 s cada uno. Con un trigger, cada mediana de bloque se mantiene entre 4.4 y 9.2 s en 200 turns. Una banda sombreada detrás de cada línea abarca del percentil 10 al 90 de los turns en cada bloque, y su parte superior trae los turns con una llamada de summary.</desc>
+  <title id="fig-5-5-title">Tiempo por turno en 200 turnos en Qwen3 4B, con y sin resumen</title>
+  <desc id="fig-5-5-desc">Un gráfico de puntos del tiempo mediano por turno de cada bloque de 25 turnos, en escala log de 1 a 1,000 segundos, para una ejecución por variante en el guest servidor x86. Sin resumen la mediana crece de 4.7 s a 18.6 s, y la ejecución se detiene después del turno 94. Los anillos abiertos marcan sus turnos 88 a 94, después de que el prompt llegó a 8,191 tokens, que tomó 308 a 621 s cada uno. Con un disparador, cada mediana de bloque se mantiene entre 4.4 y 9.2 s en 200 turnos. Una banda sombreada detrás de cada línea abarca del percentil 10 al 90 de los turnos en cada bloque, y su parte superior trae los turnos con una llamada de resumen.</desc>
   <line x1="70" y1="290" x2="450" y2="290" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="64" y="294" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">1</text>
   <line x1="70" y1="250.24" x2="450" y2="250.24" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -80,13 +80,13 @@
   <circle cx="244.8" cy="57.4" r="3.2" fill="var(--m-paper, #fafaf5)" stroke="var(--m-plum-ink, #8a3d72)" stroke-width="1.4"/>
   <circle cx="246.7" cy="82.4" r="3.2" fill="var(--m-paper, #fafaf5)" stroke="var(--m-plum-ink, #8a3d72)" stroke-width="1.4"/>
   <circle cx="248.6" cy="57.5" r="3.2" fill="var(--m-paper, #fafaf5)" stroke="var(--m-plum-ink, #8a3d72)" stroke-width="1.4"/>
-  <rect class="m-knock" x="255.6" y="50.64" width="217.2" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="258.6" y="61.22" font-size="11" fill="var(--m-plum-ink, #8a3d72)">sin summarization, turns 88 a 94</text>
-  <rect class="m-knock" x="255.6" y="64.64" width="190.8" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="258.6" y="75.22" font-size="11" fill="var(--m-plum-ink, #8a3d72)">contexto lleno, run detenida</text>
+  <rect class="m-knock" x="255.6" y="50.64" width="184.2" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="258.6" y="61.22" font-size="11" fill="var(--m-plum-ink, #8a3d72)">sin resumen, turnos 88 a 94</text>
+  <rect class="m-knock" x="255.6" y="64.64" width="230.4" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="258.6" y="75.22" font-size="11" fill="var(--m-plum-ink, #8a3d72)">contexto lleno, ejecución detenida</text>
   <text x="460" y="217.32" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">6,000 tokens, guarda 1,500</text>
   <text x="460" y="231.32" font-size="11" fill="var(--m-green-ink, #336b40)">20 mensajes, conserva 1</text>
   <text x="460" y="245.32" font-size="11" fill="var(--m-teal-ink, #18696a)">60 mensajes, conserva 7</text>
-  <text x="20" y="340" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Una run por variante en PostgresSaver con Qwen3 4B en CPU. Cada punto es la mediana de 25 turns,</text>
-  <text x="20" y="356" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">y cada anillo abierto es un turn. La banda abarca del percentil 10 al 90 de cada bloque.</text>
+  <text x="20" y="340" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Una ejecución por variante en PostgresSaver con Qwen3 4B en CPU. Cada punto es la mediana de 25 turnos,</text>
+  <text x="20" y="356" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">y cada anillo abierto es un turno. La banda abarca del percentil 10 al 90 de cada bloque.</text>
 </svg>

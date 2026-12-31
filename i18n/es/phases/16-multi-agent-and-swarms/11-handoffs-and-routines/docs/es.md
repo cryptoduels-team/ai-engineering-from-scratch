@@ -25,11 +25,11 @@ Esa es toda la abstracción.
 
 ```
 def transfer_to_refunds():
-    return refund_agent  # Swarm sees Agent return → switch active agent
+    return refund_agent  # Swarm recibe un objeto Agent como resultado y cambia de agente activo
 
 triage_agent = Agent(
     name="triage",
-    instructions="Route the user to the right specialist.",
+    instructions="Route the user to the right specialist.",  # «Dirige a la usuaria al especialista correcto.»
     functions=[transfer_to_refunds, transfer_to_sales, transfer_to_support],
 )
 ```
@@ -46,7 +46,7 @@ El prompt de sistema del agente de triaje hace que elija el handoff correcto seg
 
 Swarm es explícitamente sin estado entre ejecuciones. El framework mantiene un historial de mensajes durante una ejecución, pero no persiste nada. Memoria, continuidad, tareas de larga duración: todo es problema de quien invoca.
 
-En producción (OpenAI Agents SDK, marzo de 2025) esto fue una de las principales cosas que cambiaron: el SDK añade gestión de sesiones incorporada, guardrails y tracing manteniendo la primitiva de handoff.
+En producción (OpenAI Agents SDK, marzo de 2025) esto fue una de las principales cosas que cambiaron: el SDK añade gestión de sesiones incorporada, salvaguardas y tracing manteniendo la primitiva de handoff.
 
 ### Cuándo encajan Swarm/handoffs
 
@@ -65,7 +65,7 @@ En producción (OpenAI Agents SDK, marzo de 2025) esto fue una de las principale
 El sucesor orientado a producción añade:
 
 - **Estado de sesión.** Hilo persistente entre ejecuciones.
-- **Guardrails.** Ganchos de validación de entrada/salida.
+- **Salvaguardas.** Ganchos de validación de entrada/salida.
 - **Tracing.** Cada llamada a herramienta y cada handoff queda registrado.
 - **Filtros de handoff.** Controlan qué contexto se transfiere en el handoff.
 
@@ -107,7 +107,7 @@ Lista de comprobación:
 
 - **Registro de handoffs.** Cada handoff escribe un evento de traza con el agente de origen, el agente de destino y una instantánea del contexto.
 - **Reglas de transferencia de contexto.** Decide qué se mueve con el handoff: el historial completo (caro), los últimos N mensajes o un resumen.
-- **Guardrail en el handoff.** Un handoff hacia un especialista con permisos de herramientas distintos debe estar autenticado; de lo contrario, la inyección de prompts puede forzar handoffs no deseados.
+- **Salvaguarda en el handoff.** Un handoff hacia un especialista con permisos de herramientas distintos debe estar autenticado; de lo contrario, la inyección de prompts puede forzar handoffs no deseados.
 - **Detección de bucles.** Que dos agentes se pasen el control una y otra vez es un fallo común; detéctalo con una comprobación simple de anillo sobre los últimos K.
 - **Agente de fallback.** Si el destino de un handoff no existe, recurre a un valor por defecto seguro.
 
@@ -129,7 +129,7 @@ Lista de comprobación:
 | Agente activo | "Quién habla ahora" | El agente que en este momento tiene la conversación. El handoff cambia esto. |
 | Transferencia de contexto | "Qué se mueve en el handoff" | Política sobre qué historial ve el agente entrante: completo, los últimos N o un resumen. |
 | Bucle de handoff | "Los agentes hacen ping-pong" | Modo de fallo en el que dos agentes se devuelven el control uno al otro continuamente. |
-| OpenAI Agents SDK | "Swarm de producción" | Sucesor de marzo de 2025; añade sesiones, guardrails y tracing sobre la primitiva de handoff. |
+| OpenAI Agents SDK | "Swarm de producción" | Sucesor de marzo de 2025; añade sesiones, salvaguardas y tracing sobre la primitiva de handoff. |
 | Filtro de handoff | "Compuerta en la transferencia" | Funcionalidad del SDK para inspeccionar y modificar el contexto en la frontera del handoff. |
 
 ## Lecturas adicionales

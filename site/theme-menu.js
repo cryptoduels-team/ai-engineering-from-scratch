@@ -3,7 +3,7 @@
 
   var KEY = 'theme';
   var MODES = ['system', 'light', 'dark'];
-  var LABELS = { system: 'System', light: 'Light', dark: 'Dark' };
+  var LABELS = { system: 'Sistema', light: 'Claro', dark: 'Oscuro' };
 
   function modeFrom(stored) {
     return stored === 'light' || stored === 'dark' ? stored : 'system';
@@ -110,19 +110,19 @@
     button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', 'aifsThemeMenu');
-    button.setAttribute('aria-label', 'Change theme');
-    button.setAttribute('title', 'Change theme');
+    button.setAttribute('aria-label', 'Cambiar tema');
+    button.setAttribute('title', 'Cambiar tema');
 
     var panel = doc.createElement('div');
     panel.id = 'aifsThemeMenu';
     panel.className = 'theme-menu';
     panel.setAttribute('role', 'menu');
-    panel.setAttribute('aria-label', 'Theme');
+    panel.setAttribute('aria-label', 'Tema');
     panel.hidden = true;
     var head = doc.createElement('p');
     head.className = 'theme-menu-head';
     head.setAttribute('aria-hidden', 'true');
-    head.textContent = 'Theme';
+    head.textContent = 'Tema';
     panel.appendChild(head);
     var items = MODES.map(function (mode) {
       var item = doc.createElement('button');

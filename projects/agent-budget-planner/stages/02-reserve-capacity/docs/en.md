@@ -1,53 +1,53 @@
-# Reserve capacity before dispatch
+# Reserva capacidad antes del despacho
 
-Stage 2 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 2 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Checking available budget without reserving it allows multiple queued requests to spend the same capacity. Store reservations separately from settled spending. A new request must fit after both quantities are counted.
+Comprobar el presupuesto disponible sin reservarlo permite que varias solicitudes en cola gasten la misma capacidad. Guarda las reservas por separado del gasto liquidado. Una solicitud nueva debe caber después de contar ambas cantidades.
 
-This single-process state machine teaches the invariant. It does not claim distributed concurrency safety. A service version needs an atomic transaction or lock around this exact transition.
+Esta máquina de estados de un solo proceso enseña el invariante. No promete seguridad de concurrencia distribuida. Una versión de servicio necesita una transacción atómica o un bloqueo alrededor de esta misma transición.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-Start at limit 100, spent 20, holds={A:30}. Available capacity is 50, so reserving B:60 fails without changing A. A second reservation using id A also fails even if its amount is 1.
+Empieza con límite 100, gasto 20 y `holds={A:30}`. La capacidad disponible es 50, así que reservar `B:60` falla sin cambiar A. Una segunda reserva con el id A también falla aunque su monto sea 1.
 
 ```figure
 pj-agent-budget-planner-2
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `reserve` against the stated contract.
+Implementa `reserve` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Build a new holds dictionary only after validating the identity and amount. Admission and reservation must be one state transition; an earlier available() check alone permits double spending.
+Construye un diccionario nuevo de retenciones solo después de validar la identidad y el monto. La admisión y la reserva deben ser una sola transición de estado; una comprobación anterior de `available()` por sí sola permite el gasto duplicado.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py agent-budget-planner --init learning-artifacts/agent-budget-planner`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py agent-budget-planner --init learning-artifacts/agent-budget-planner`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py agent-budget-planner --stage 2 --path learning-artifacts/agent-budget-planner --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/agent-budget-planner
 python3 cli.py samples/input.json --mode execute --output budget.json
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Trace two callers both observing 50 free units. Name the lock or database transaction a service needs around reserve.
-
-
+Traza a dos llamadores que observan 50 unidades libres. Nombra el bloqueo o la transacción de base de datos que un servicio necesita alrededor de `reserve`.
 
 
-## References
 
-[Primary technical reference](https://docs.python.org/3/library/decimal.html)
+
+## Referencias
+
+[Referencia técnica principal](https://docs.python.org/3/library/decimal.html)

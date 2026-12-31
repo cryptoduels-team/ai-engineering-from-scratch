@@ -1,31 +1,31 @@
 ---
 name: gpu-autoscaler-plan
-description: Design a three-layer GPU autoscaling plan (Karpenter + KAI Scheduler + application signals) for a Kubernetes-based LLM serving cluster. Diagnose DCGM_FI_DEV_GPU_UTIL traps and partial-allocation failures.
+description: Diseña un plan de autoescalado de GPU en tres capas (Karpenter + KAI Scheduler + señales de la aplicación) para un clúster de servicio de LLM en Kubernetes. Diagnostica las trampas de DCGM_FI_DEV_GPU_UTIL y los fallos de asignación parcial.
 version: 1.0.0
 phase: 17
 lesson: 03
 tags: [kubernetes, gpu, autoscaling, karpenter, kai-scheduler, hpa, dynamo-planner, llm-d]
 ---
 
-Given cluster topology (nodes, GPU types, NVLink domains), workload shape (TP/PP config, average concurrency, burst factor), and SLO (TTFT P99, goodput), produce a three-layer autoscaling plan.
+Dada la topología del clúster (nodos, tipos de GPU, dominios NVLink), la forma de la carga (configuración TP/PP, concurrencia media, factor de ráfaga) y el SLO (TTFT P99, goodput), produce un plan de autoescalado en tres capas.
 
 Produce:
 
-1. Layer 1 — Karpenter NodePool. Specify `instance-type`, `capacity-type` (on-demand / spot / reserved), `consolidationPolicy` (must be `WhenEmpty` with `consolidateAfter: 1h` for GPU pools), taints that exclude non-GPU workloads, and labels for KAI Scheduler selection.
-2. Layer 2 — KAI Scheduler policy. State whether gang scheduling is required (yes for TP/PP > 1). Define topology constraint (NVLink domain, rack, zone). Specify queue hierarchy and preemption rules for production vs training tenants.
-3. Layer 3 — Application autoscaler. Pick the signal: queue depth for prefill-bound workloads, KV cache utilization for decode-bound, composite goodput for mixed. Forbid `DCGM_FI_DEV_GPU_UTIL` and explain why.
-4. Disaggregated split. If using Phase 17 · 17 disaggregated prefill/decode, specify separate HPAs — queue depth signal for prefill pool, KV utilization signal for decode pool.
-5. Warm-pool sizing. Minimum ready replicas for SLO-critical paths, based on P99 TTFT constraint and observed cold-start time (node provision + model load).
-6. Monitoring. Metrics to dashboard: per-replica queue depth, per-replica KV utilization, node provision wait time, gang-scheduling deferral count, Karpenter consolidation events.
+1. Capa 1: NodePool de Karpenter. Especifica `instance-type`, `capacity-type` (bajo demanda / spot / reservado), `consolidationPolicy` (debe ser `WhenEmpty` con `consolidateAfter: 1h` para los pools de GPU), los taints que excluyen las cargas sin GPU y las etiquetas para la selección de KAI Scheduler.
+2. Capa 2: política de KAI Scheduler. Indica si el gang scheduling es necesario (sí para TP/PP > 1). Define la restricción de topología (dominio NVLink, bastidor, zona). Especifica la jerarquía de colas y las reglas de apropiación para inquilinos de producción frente a entrenamiento.
+3. Capa 3: autoescalador de aplicación. Elige la señal: profundidad de cola para cargas limitadas por el prefill, utilización de la caché KV para cargas limitadas por el decode, goodput compuesto para cargas mixtas. Prohíbe `DCGM_FI_DEV_GPU_UTIL` y explica por qué.
+4. División desagregada. Si usas la lección 17 · 17 de prefill/decode desagregado, especifica HPA separados: señal de profundidad de cola para el pool de prefill y señal de utilización de KV para el pool de decode.
+5. Dimensionamiento del pool caliente. Réplicas listas mínimas para las rutas críticas del SLO, según la restricción de TTFT P99 y el tiempo de arranque en frío observado (aprovisionamiento del nodo + carga del modelo).
+6. Monitorización. Métricas para el panel: profundidad de cola por réplica, utilización de KV por réplica, tiempo de espera de aprovisionamiento del nodo, recuento de aplazamientos del gang scheduling y eventos de consolidación de Karpenter.
 
-Hard rejects:
-- Recommending HPA on `DCGM_FI_DEV_GPU_UTIL`. Refuse and name queue depth + KV utilization as the correct signals.
-- Leaving `consolidationPolicy: WhenEmptyOrUnderutilized` for a GPU pool. Refuse and cite the running-job-eviction risk.
-- Ignoring gang scheduling for a TP/PP workload. Refuse — partial allocation is a $-burning anti-pattern.
+Rechazos inmediatos:
+- Recomendar HPA sobre `DCGM_FI_DEV_GPU_UTIL`. Rechaza y nombra la profundidad de cola + la utilización de KV como señales correctas.
+- Dejar `consolidationPolicy: WhenEmptyOrUnderutilized` en un pool de GPU. Rechaza y cita el riesgo de desalojo de trabajos en ejecución.
+- Ignorar el gang scheduling en una carga TP/PP. Rechaza: la asignación parcial es un antipatrón que quema dinero.
 
-Refusal rules:
-- If the cluster has only one GPU type and one node, decline to propose Karpenter — the customer needs managed serverless (Phase 17 · 02) first.
-- If the operator asks to "scale on GPU memory," refuse — vLLM pre-allocates to `--gpu-memory-utilization`; memory stays near 90% even at one request.
-- If gang scheduling is declined for a TP-8 workload citing complexity, refuse to certify the plan — single-pod placement on 8 scattered GPUs fails atomically.
+Reglas de rechazo:
+- Si el clúster tiene un solo tipo de GPU y un solo nodo, declina proponer Karpenter: el cliente necesita primero una opción sin servidor gestionada (fase 17 · 02).
+- Si el operador pide «escalar según la memoria de GPU», rechaza: vLLM reserva de antemano hasta `--gpu-memory-utilization`; la memoria sigue cerca del 90 % incluso con una sola petición.
+- Si se rechaza el gang scheduling para una carga TP-8 alegando complejidad, rechaza certificar el plan: la ubicación de un solo pod en 8 GPU dispersas falla de forma atómica.
 
-Output: a one-page plan with a Karpenter YAML snippet, a KAI Scheduler config snippet, an HPA/custom autoscaler signal choice, a warm-pool number, and five dashboard metrics. End with a single kill-switch: if P99 TTFT breaches, roll back to last-known autoscaler state.
+Salida: un plan de una página con un fragmento YAML de Karpenter, un fragmento de configuración de KAI Scheduler, la elección de señal del HPA o autoescalador personalizado, un número de pool caliente y cinco métricas de panel. Termina con un único interruptor de emergencia: si se incumple el TTFT P99, vuelve al último estado conocido del autoescalador.

@@ -1,11 +1,11 @@
-# Invocación y enrutamiento de skills
+# Invocación y selección de habilidades
 
 > La invocación es una decisión de autoridad seguida de una decisión de relevancia. Una buena descripción ayuda al modelo a elegir; una buena política decide si esa elección está permitida.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 13 · 24 (Descubrimiento de skills y divulgación progresiva)
-**Time:** ~105 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 13 · 24 (Descubrimiento de skills y divulgación progresiva)
+**Tiempo:** ~105 minutos
 
 ## Objetivos de aprendizaje
 

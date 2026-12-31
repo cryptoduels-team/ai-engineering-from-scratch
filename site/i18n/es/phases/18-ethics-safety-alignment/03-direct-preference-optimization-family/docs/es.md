@@ -2,10 +2,10 @@
 
 > Rafailov et al. (2023) mostraron que el óptimo de RLHF tiene una forma cerrada en términos de los datos de preferencia, así que puedes omitir el modelo de recompensa explícito y optimizar la política directamente. Esa idea dio lugar a una familia — IPO, KTO, SimPO, ORPO, BPO — en la que cada miembro corrige un modo de fallo de DPO. En 2026, los algoritmos de alineación directa usan en producción más ejecuciones de post-entrenamiento de frontera que PPO. Pero la curva de sobreoptimización de la Lección 2 sigue aplicándose: los DAA no escapan a Goodhart, solo desplazan dónde muerde.
 
-**Type:** Aprender
-**Languages:** Python (stdlib, comparador de pérdida de preferencia con seis variantes), TypeScript
-**Prerequisites:** Fase 18 · 01 (InstructGPT), Fase 18 · 02 (Reward hacking), Fase 10 · 08 (DPO basics)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, comparador de pérdida de preferencia con seis variantes), TypeScript
+**Prerrequisitos:** Fase 18 · 01 (InstructGPT), Fase 18 · 02 (Reward hacking), Fase 10 · 08 (DPO basics)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

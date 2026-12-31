@@ -1,24 +1,24 @@
 {
   "lesson": "14-multi-round-trip-requests-and-elicitation",
-  "title": "Multi Round-Trip Requests y elicitation",
+  "title": "Solicitudes de varias rondas y petición de datos al usuario",
   "questions": [
     {
       "stage": "pre",
-      "question": "Una llamada a una tool necesita que el usuario confirme una acción destructiva antes de que un servidor stateless 2026-07-28 pueda terminarla. ¿Qué ocurre?",
+      "question": "Una llamada a una herramienta necesita que el usuario confirme una acción destructiva antes de que un servidor stateless 2026-07-28 pueda terminarla. ¿Qué ocurre?",
       "options": [
         "El servidor se bloquea en el sitio hasta que un worker de fondo resuelve la confirmación por él",
-        "El servidor guarda la llamada en memoria y espera a que un endpoint de confirmación separado sea alcanzado eventualmente",
+        "El servidor guarda la llamada en memoria y espera a que un punto de acceso de confirmación separado sea alcanzado eventualmente",
         "El servidor termina la llamada con un resultado input_required y el cliente reintenta como una petición nueva",
-        "El servidor abre un stream e impulsa una petición iniciada por el servidor mientras la llamada original permanece abierta"
+        "El servidor abre un flujo e impulsa una petición iniciada por el servidor mientras la llamada original permanece abierta"
       ],
       "correct": 2,
       "explanation": "MRTR sustituye a las peticiones iniciadas por el servidor: el servidor termina la llamada original con resultType input_required, y el cliente recoge la entrada y luego reintenta la petición de forma independiente."
     },
     {
       "stage": "check",
-      "question": "Cuando el cliente reintenta un tools/call después de recoger las respuestas listadas en inputRequests, ¿qué debe ser cierto del id JSON-RPC?",
+      "question": "Cuando el cliente reintenta una solicitud tools/call después de recoger las respuestas listadas en inputRequests, ¿qué debe ser cierto del id JSON-RPC?",
       "options": [
-        "Se omite por completo porque el reintento se responde en el stream de respuesta original",
+        "Se omite por completo porque el reintento se responde en el flujo de respuesta original",
         "Reutiliza el id de la respuesta input_required para que el servidor pueda emparejar su estado",
         "Lo elige el servidor y lo devuelve al cliente dentro de requestState",
         "Es un id completamente nuevo, porque el reintento cuenta como una petición independiente"
@@ -32,7 +32,7 @@
       "options": [
         "Devolverlo en el reintento exactamente igual, sin inspeccionar ni alterar su contenido",
         "Fusionarlo con clientInfo para que el servidor pueda leerlo de vuelta de un campo fiable",
-        "Cachearlo junto con la definición de la tool para que llamadas futuras reutilicen el mismo valor",
+        "Cachearlo junto con la definición de la herramienta para que llamadas futuras reutilicen el mismo valor",
         "Decodificarlo localmente para comprobar si el sello de caducidad codificado ya venció"
       ],
       "correct": 0,
@@ -64,7 +64,7 @@
     },
     {
       "stage": "post",
-      "question": "Una tool de despliegue necesita el número de tarjeta de pago del usuario antes de poder continuar. ¿Cómo debería recopilar ese valor bajo 2026-07-28?",
+      "question": "Una herramienta de despliegue necesita el número de tarjeta de pago del usuario antes de poder continuar. ¿Cómo debería recopilar ese valor bajo 2026-07-28?",
       "options": [
         "Saltarse la elicitation y dejar que el modelo infiera un valor verosímil a partir de la conversación",
         "Colocar la petición dentro de clientInfo para que el cliente pueda precargarla por el modelo",

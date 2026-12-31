@@ -1,17 +1,17 @@
 ---
 name: coref-picker
-description: Pick a coreference approach, evaluation plan, and integration strategy.
+description: Elige un enfoque de correferencia, un plan de evaluación y una estrategia de integración.
 version: 1.0.0
 phase: 5
 lesson: 24
 tags: [nlp, coref, information-extraction]
 ---
 
-Given a use case (single-doc / multi-doc, domain, language), output:
+Dado un caso de uso (un solo documento / varios documentos, dominio, idioma), produce:
 
-1. Approach. Rule-based / neural span-based / LLM-prompted / hybrid. One-sentence reason.
-2. Model. Named checkpoint if neural.
-3. Integration. Order of operations: tokenize → NER → coref → downstream task.
-4. Evaluation. CoNLL F1 (MUC + B³ + CEAF-φ4 average) on held-out set + manual cluster review on 20 documents.
+1. Enfoque. Basado en reglas / neuronal basado en spans / con prompt a un LLM / híbrido. Motivo en una frase.
+2. Modelo. Checkpoint con nombre si es neuronal.
+3. Integración. Orden de las operaciones: tokenizar → NER → correferencia → tarea posterior.
+4. Evaluación. F1 de CoNLL (media de MUC + B³ + CEAF-φ4) en un conjunto de prueba independiente + revisión manual de clústeres en 20 documentos.
 
-Refuse LLM-only coref for documents over 2,000 tokens without sliding-window merge. Refuse any pipeline that runs coref without a mention-level precision-recall report. Flag gender-heuristic systems deployed in demographically diverse text.
+Niégate a usar correferencia solo con LLM en documentos de más de 2000 tokens sin fusión con ventana deslizante. Niégate a cualquier pipeline que ejecute correferencia sin un informe de precisión y exhaustividad (recall) por mención. Señala los sistemas basados en heurísticas de género desplegados en texto demográficamente diverso.

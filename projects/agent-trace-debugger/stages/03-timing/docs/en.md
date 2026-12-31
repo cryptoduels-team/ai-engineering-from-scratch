@@ -1,54 +1,54 @@
-# Separate work time from waiting time
+# Separa el tiempo de trabajo del tiempo de espera
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Inclusive duration is end minus start. Exclusive duration subtracts the union of immediate child intervals, not their sum, because parallel children overlap. Root interval union provides wall time across runs. Tokens are local per span and summed once. The slowest result names the span with greatest exclusive duration, avoiding a root that is mostly waiting on children.
+La duración inclusiva es el fin menos el inicio. La duración exclusiva resta la unión de los intervalos de los hijos inmediatos, no su suma, porque los hijos en paralelo se superponen. La unión de los intervalos raíz da el tiempo de reloj de pared entre ejecuciones. Los tokens son locales a cada span y se suman una sola vez. El resultado más lento nombra al span con mayor duración exclusiva, evitando una raíz que pasa casi todo el tiempo esperando a sus hijos.
 
-The boundary for this stage is `unionDuration, analyze`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `unionDuration, analyze`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-ChildA runs 10..60 and childB runs 40..90. Their summed duration is 100, their overlap is 20, and their union is 80. The 100 ms parent therefore owns 20 ms, not zero.
+ChildA corre de 10 a 60 y childB de 40 a 90. Su duración sumada es 100, su solapamiento es 20 y su unión es 80. El padre de 100 ms posee entonces 20 ms, no cero.
 
 ```figure
 pj-agent-trace-debugger-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `unionDuration, analyze` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `unionDuration, analyze` en tu `main.ts` del espacio de trabajo. Lee los tipos exportados de la referencia solo después de intentar el contrato. Conserva los nombres públicos del starter para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función central; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del starter. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Sort intervals by start; extend the current end on overlap and commit the interval only when the next interval starts after it. Use immediate children when computing a span's exclusive duration.
+Ordena los intervalos por inicio; extiende el fin actual cuando se superpongan y cierra el intervalo solo cuando el siguiente empiece después. Usa los hijos inmediatos al calcular la duración exclusiva de un span.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py agent-trace-debugger --init learning-artifacts/agent-trace-debugger`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py agent-trace-debugger --init learning-artifacts/agent-trace-debugger`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py agent-trace-debugger --stage 3 --path learning-artifacts/agent-trace-debugger --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/agent-trace-debugger
 node cli.ts --input samples/trace.jsonl --baseline samples/before.jsonl --output trace.html --json trace.json
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Move B start from 40 to 70 in the lab. Predict union 70 and parent own time 30 before observing the bars.
-
-
+Mueve el inicio de B de 40 a 70 en el laboratorio. Predice unión 70 y tiempo propio del padre 30 antes de observar las barras.
 
 
-## References
+
+
+## Referencias
 
 [OpenTelemetry traces concepts](https://opentelemetry.io/docs/concepts/signals/traces/)
 [Node test runner](https://nodejs.org/api/test.html)

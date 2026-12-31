@@ -3,7 +3,7 @@
   const controls = [
     {
       key: "total",
-      label: "Labeled cases",
+      label: "Casos etiquetados",
       type: "range",
       value: 10,
       min: 1,
@@ -12,7 +12,7 @@
     },
     {
       key: "answered",
-      label: "Recorded predictions",
+      label: "Predicciones registradas",
       type: "range",
       value: 8,
       min: 0,
@@ -21,7 +21,7 @@
     },
     {
       key: "hits",
-      label: "Correct predictions",
+      label: "Predicciones correctas",
       type: "range",
       value: 6,
       min: 0,
@@ -30,7 +30,7 @@
     },
     {
       key: "confidence",
-      label: "Shared reported confidence",
+      label: "Confianza reportada compartida",
       type: "range",
       value: 0.9,
       min: 0,
@@ -39,7 +39,7 @@
     },
     {
       key: "latencies",
-      label: "Latency milliseconds",
+      label: "Latencia en milisegundos",
       type: "text",
       value: "80,100,120,300,900",
     },
@@ -47,7 +47,7 @@
   const calculate = function (v, stepIndex) {
     if (v.answered > v.total || v.hits > v.answered)
       return {
-        summary: "Reject impossible prediction counts",
+        summary: "Rechaza conteos de predicciones imposibles",
         metrics: [],
         bars: [],
       };
@@ -56,26 +56,26 @@
       .map(Number)
       .sort((a, b) => a - b);
     if (latency.some((n) => !Number.isFinite(n) || n < 0))
-      return { summary: "Reject invalid latency", metrics: [], bars: [] };
+      return { summary: "Rechaza latencia inválida", metrics: [], bars: [] };
     const accuracy = v.hits / v.total,
       coverage = v.answered / v.total,
       ece = v.answered ? Math.abs(v.confidence - v.hits / v.answered) : 0;
     return {
       summary:
-        "Missing predictions stay in the accuracy denominator. Confidence is self-report.",
+        "Las predicciones faltantes siguen en el denominador de la exactitud. La confianza es auto-reportada.",
       metrics: [
-        { label: "Accuracy", value: accuracy.toFixed(3) },
-        { label: "Coverage", value: coverage.toFixed(3) },
-        { label: "One-bin ECE", value: ece.toFixed(3) },
+        { label: "Exactitud", value: accuracy.toFixed(3) },
+        { label: "Cobertura", value: coverage.toFixed(3) },
+        { label: "ECE de un bin", value: ece.toFixed(3) },
         {
-          label: "Nearest-rank p95 ms",
+          label: "p95 ms por rank más cercano",
           value: latency[Math.ceil(latency.length * 0.95) - 1],
         },
       ],
       bars: [
-        { label: "Correct", value: v.hits, max: v.total },
-        { label: "Incorrect", value: v.answered - v.hits, max: v.total },
-        { label: "Unanswered", value: v.total - v.answered, max: v.total },
+        { label: "Correctas", value: v.hits, max: v.total },
+        { label: "Incorrectas", value: v.answered - v.hits, max: v.total },
+        { label: "Sin responder", value: v.total - v.answered, max: v.total },
       ],
     };
   };
@@ -83,17 +83,17 @@
     "pj-local-model-eval-harness-1",
     Object.assign(
       {
-        title: "Validate prediction records",
+        title: "Valida registros de predicción",
         steps: [
           {
-            label: "Record",
-            detail: "Keep answer, confidence, and latency together.",
+            label: "Registrar",
+            detail: "Mantén juntos la respuesta, la confianza y la latencia.",
           },
-          { label: "Validate", detail: "Reject nonfinite or invalid fields." },
-          { label: "Align", detail: "Use stable ids to join labels." },
+          { label: "Validar", detail: "Rechaza campos no finitos o inválidos." },
+          { label: "Alinear", detail: "Usa ids estables para unir etiquetas." },
         ],
         caption:
-          "Validate unique ids, string answers, confidence in [0,1], and nonnegative latency_ms..",
+          "Valida ids únicos, respuestas string, confianza en [0,1], y latency_ms no negativa..",
       },
       { lab: { controls, calculate } },
     ),
@@ -102,17 +102,17 @@
     "pj-local-model-eval-harness-2",
     Object.assign(
       {
-        title: "Measure normalized exact-answer accuracy",
+        title: "Mide la exactitud de respuesta exacta normalizada",
         steps: [
-          { label: "Join", detail: "Match predictions to label ids." },
-          { label: "Compare", detail: "Normalize case and whitespace only." },
+          { label: "Unir", detail: "Empareja predicciones con ids de etiqueta." },
+          { label: "Comparar", detail: "Normaliza solo mayúsculas y espacios." },
           {
-            label: "Denominator",
-            detail: "Include unanswered labels as misses.",
+            label: "Denominador",
+            detail: "Incluye etiquetas sin responder como fallos.",
           },
         ],
         caption:
-          "Return correct, total, accuracy, and coverage against a complete label mapping..",
+          "Devuelve correctas, totales, exactitud y cobertura contra un mapeo de etiquetas completo..",
       },
       { lab: { controls, calculate } },
     ),
@@ -121,20 +121,20 @@
     "pj-local-model-eval-harness-3",
     Object.assign(
       {
-        title: "Measure confidence calibration",
+        title: "Mide la calibración de confianza",
         steps: [
           {
-            label: "Bin",
-            detail: "Group confidence values in fixed-width bins.",
+            label: "Agrupar en bins",
+            detail: "Agrupa valores de confianza en bins de ancho fijo.",
           },
           {
-            label: "Compare",
-            detail: "Mean confidence versus observed correctness.",
+            label: "Comparar",
+            detail: "Confianza media versus corrección observada.",
           },
-          { label: "Weight", detail: "Average gaps by sample count." },
+          { label: "Ponderar", detail: "Promedia las brechas por conteo de muestra." },
         ],
         caption:
-          "Compute fixed-width bin ECE weighted by bin count, retaining per-bin evidence..",
+          "Calcula el ECE de bins de ancho fijo ponderado por conteo de bin, conservando la evidencia por bin..",
       },
       { lab: { controls, calculate } },
     ),
@@ -143,20 +143,20 @@
     "pj-local-model-eval-harness-4",
     Object.assign(
       {
-        title: "Publish accuracy and latency together",
+        title: "Publica exactitud y latencia juntas",
         steps: [
           {
-            label: "Quality",
-            detail: "Compute accuracy and confidence calibration.",
+            label: "Calidad",
+            detail: "Calcula la exactitud y la calibración de confianza.",
           },
           {
-            label: "Latency",
-            detail: "Sort finite measurements for nearest ranks.",
+            label: "Latencia",
+            detail: "Ordena mediciones finitas para los ranks más cercanos.",
           },
-          { label: "Report", detail: "Keep provenance beside the scorecard." },
+          { label: "Reportar", detail: "Mantén la procedencia junto a la tarjeta de puntuación." },
         ],
         caption:
-          "Combine metrics with nearest-rank latency percentiles and a measurement-source label..",
+          "Combina métricas con percentiles de latencia por rank más cercano y una etiqueta de fuente de medición..",
       },
       { lab: { controls, calculate } },
     ),

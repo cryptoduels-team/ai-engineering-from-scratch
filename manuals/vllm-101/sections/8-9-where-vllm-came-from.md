@@ -20,7 +20,7 @@ Entre 2023 y 2025, el primer engine ganó la mayoría de las funciones que cubre
 | v0.4.0 | 2024-03-30 | caché de prefijos automática, y early chunked prefill y decodificación especulativa |
 | v0.6.0 | 2024-09-04 | unas dos veces el rendimiento de v0.5.3 con la configuración por defecto, un procesador de salida asíncrono, y un scheduler de multi-paso opcional |
 
-Nuestra lectura: cada función entró en un diseño que no la había planeado, y el código creció más difícil de cambiar.
+Nuestra lectura: cada función entró en un diseño que no la había planeado. El código creció más difícil de cambiar.
 
 ## La reescritura
 

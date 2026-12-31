@@ -1,50 +1,50 @@
-# Route with a total-attempt budget
+# Enruta con un presupuesto total de intentos
 
-> Route the caller body while keeping credentials private.
+> Enruta el cuerpo del llamador manteniendo privadas las credenciales.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 4 of 4
-**Prerequisites:** Stages 1 through 3. Read [Token Counter and Cost Meter](../../../../token-counter-and-cost-meter/README.md) before adding usage accounting.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 4 de 4
+**Requisitos previos:** etapas 1 a 3. Lee [Token Counter and Cost Meter](../../../../token-counter-and-cost-meter/README.md) antes de añadir contabilidad de uso.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Implement `Route` by walking validated endpoints once, charging attempts before calling `Attempt`, and recording status, elapsed milliseconds and failure kind. Stop on success, a terminal status, response overflow, cancellation or the call ceiling. Give the entire route a five-second maximum even without a caller deadline.
+Implementa `Route` recorriendo los endpoints validados una vez, cargando los intentos antes de llamar a `Attempt` y registrando el estado, los milisegundos transcurridos y el tipo de fallo. Detente ante éxito, estado terminal, desbordamiento de respuesta, cancelación o el techo de llamadas. Da a toda la ruta un máximo de cinco segundos incluso sin fecha límite del llamador.
 
-Provided `RouteConfigured` composes your route with stricter operator settings: 1 through 5000 milliseconds, response ceiling and named providers. Its transport creates a provider-specific Authorization header from `key_env` and may rewrite `model`. `GatewayHandler` copies the JSON body only; caller headers never become provider credentials. When the supplied transport rewrites a model, Body, GetBody and ContentLength must describe the same bytes. Go may replay a request after a zero-byte write failure on a reused connection; that replay must retain the configured model. Redirects remain disabled.
+El `RouteConfigured` provisto compone tu ruta con ajustes más estrictos del operador: 1 a 5000 milisegundos, techo de respuesta y proveedores nombrados. Su transporte crea una cabecera Authorization específica del proveedor a partir de `key_env` y puede reescribir `model`. `GatewayHandler` copia solo el cuerpo JSON; las cabeceras del llamador nunca se convierten en credenciales del proveedor. Cuando el transporte provisto reescribe un modelo, Body, GetBody y ContentLength deben describir los mismos bytes. Go puede reenviar una solicitud tras un fallo de escritura de cero bytes en una conexión reutilizada; ese reenvío debe conservar el modelo configurado. Las redirecciones siguen desactivadas.
 
-## Worked example
+## Ejemplo resuelto
 
-Primary takes 35 ms and returns 503. Under a 65 ms total deadline, backup receives roughly 30 ms, not another 65 ms. When that shared context expires, return `State=cancelled`, the attempts made so far and the context error.
+El primario tarda 35 ms y devuelve 503. Con una fecha límite total de 65 ms, el backup recibe unos 30 ms, no otros 65 ms. Cuando ese contexto compartido expira, devuelve `State=cancelled`, los intentos realizados hasta el momento y el error del contexto.
 
-For a successful proxy request, the response carries `X-Gateway-Attempts: 2` and `X-Gateway-Provider: backup`. The body is the actual backup response. Errors use local 502 responses, or 504 for cancellation, without echoing provider error bodies. The CLI emits the fuller trace for operator inspection.
+Para una solicitud de proxy exitosa, la respuesta lleva `X-Gateway-Attempts: 2` y `X-Gateway-Provider: backup`. El cuerpo es la respuesta real del backup. Los errores usan respuestas 502 locales, o 504 para cancelación, sin repetir los cuerpos de error del proveedor. La CLI emite la traza más completa para inspección del operador.
 
 ```figure
 pj-llm-gateway-with-fallbacks-4
 ```
 
-## Implement the contract
+## Implementa el contrato
 
 ```go
 func Route(ctx context.Context, client *http.Client, providers []string, payload string, maxAttempts int, maxBytes int64) (Outcome, error)
 ```
 
-Check `ctx.Err()` immediately after a failed attempt, including the last provider. Otherwise a timeout may be mislabeled as ordinary exhaustion. Missing configured environment variables should fail before any provider receives a request. The integration tests use separate local servers to observe both credential headers.
+Revisa `ctx.Err()` inmediatamente después de un intento fallido, incluido el último proveedor. De lo contrario, un timeout podría etiquetarse mal como agotamiento ordinario. Las variables de entorno configuradas que falten deben fallar antes de que cualquier proveedor reciba una solicitud. Las pruebas de integración usan servidores locales separados para observar ambas cabeceras de credenciales.
 
-## Run your work
+## Ejecuta tu implementación
 
-From the repository root, initialize once; the grader preserves existing workspace files:
+Desde la raíz del repositorio, inicializa una vez; el evaluador preserva los archivos existentes del espacio de trabajo:
 
 ```bash
 python3 scripts/project_test.py llm-gateway-with-fallbacks --init /tmp/llm-gateway-with-fallbacks-work
 python3 scripts/project_test.py llm-gateway-with-fallbacks --stage 4 --path /tmp/llm-gateway-with-fallbacks-work --strict
 ```
 
-Your implementation belongs in `stage4.go` in that workspace. Provided adapters call those learner functions; they do not import the reference solution. Stage tests include cases separate from the Orchard demonstration.
+Tu implementación va en `stage4.go` de ese espacio de trabajo. Los adaptadores provistos llaman a esas funciones del aprendiz; no importan la solución de referencia. Las pruebas de etapa incluyen casos separados de la demostración de Orchard.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Run `go run .` from the completed workspace: it starts a primary, backup and proxy on temporary loopback ports and closes them after one request. For your own endpoints, copy `fixtures/providers.example.json`, replace model names, then use `go run . --config /tmp/providers.json --request fixtures/request.json` or `--listen 127.0.0.1:8088`. The server is local, non-streaming and unauthenticated; it is not a public deployment template.
+Ejecuta `go run .` desde el espacio de trabajo completado: arranca un primario, un backup y un proxy en puertos de loopback temporales y los cierra tras una solicitud. Para tus propios endpoints, copia `fixtures/providers.example.json`, reemplaza los nombres de modelo y luego usa `go run . --config /tmp/providers.json --request fixtures/request.json` o `--listen 127.0.0.1:8088`. El servidor es local, no streaming y sin autenticación; no es una plantilla de despliegue público.
 
-[Go standard-library reference](https://pkg.go.dev/context). The runnable core uses only Go's standard library. External model calls are optional and do not run during ordinary grading.
+[Referencia de la biblioteca estándar de Go](https://pkg.go.dev/context). El núcleo ejecutable usa solo la biblioteca estándar de Go. Las llamadas a modelos externos son opcionales y no se ejecutan durante la evaluación ordinaria.

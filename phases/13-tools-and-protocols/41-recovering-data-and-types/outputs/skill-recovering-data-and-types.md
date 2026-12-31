@@ -1,72 +1,72 @@
 ---
 name: recovering-data-and-types
-description: Turn a disassembly listing and an optional debug build into a struct layout with evidence per field, a stride with its sources, a comparison against DWARF, and a list of what stayed unknown.
+description: Convierte un listado de desensamblado y una compilación de depuración opcional en un diseño de struct con evidencia por campo, un stride con sus fuentes, una comparación contra DWARF y una lista de lo que quedó desconocido.
 version: 1.0.0
 phase: 13
 lesson: 41
 tags: [reverse-engineering, x86-64, types, structs, dwarf, system-v-abi, itanium-abi, vtables]
 ---
 
-Given an x86-64 object that you built yourself, its `llvm-objdump -d -r` listing, and the functions that receive a pointer to the type under study, produce the field layout the instructions prove, the stride the loops prove, the comparison with the DWARF layout when a `-g` build exists, and the names and qualifiers that no instruction can supply. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dado un objeto x86-64 que compilaste tú mismo, su listado `llvm-objdump -d -r` y las funciones que reciben un puntero al tipo bajo estudio, produce el diseño de campos que las instrucciones prueban, el stride que los bucles prueban, la comparación con el diseño DWARF cuando existe una compilación `-g`, y los nombres y calificadores que ninguna instrucción puede suministrar. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- The object file, the exact compiler and command that produced it, and the `llvm-objdump -d -r` text captured from the same object.
-- The names of the functions whose first parameter points at the type, or the call sites that pass one object to them.
-- When available, a `-g` build of the same source and its `llvm-dwarfdump --debug-info` text.
-- For a C++ object, the symbol table and the relocation records of the `.data.rel.ro.*` sections that hold the vtables.
-- The pass and the reader from lesson 41 (`code/main.py`) or an equivalent that records the instruction behind every field.
+- El archivo de objeto, el compilador y comando exactos que lo produjeron y el texto de `llvm-objdump -d -r` capturado del mismo objeto.
+- Los nombres de las funciones cuyo primer parámetro apunta al tipo, o los sitios de llamada que le pasan un objeto.
+- Cuando estén disponibles, una compilación `-g` de la misma fuente y su texto `llvm-dwarfdump --debug-info`.
+- Para un objeto C++, la tabla de símbolos y los registros de reubicación de las secciones `.data.rel.ro.*` que contienen las vtables.
+- La pasada y el lector de la lección 41 (`code/main.py`) o un equivalente que registre la instrucción detrás de cada campo.
 
-## Procedure
+## Procedimiento
 
-1. Parse the listing into functions. Attach each relocation line to the instruction above it, so that calls carry their callee name.
-2. Run the forward trace over each function with the System V argument registers seeded as pointers. Record every memory operand whose base holds a pointer as an access with root, offset, width, kind, sign, and store flag. Record 64-bit increments, backward branches as loops, and the argument values at each call.
-3. For each loop, group same-width accesses through one base register. If the offsets are `d` apart and the loop step is `k * d` with `k` distinct offsets, fold them onto one offset and record `unrolled`. Do not trust any offset past the stride before this step.
-4. Collect stride evidence of every kind: index scales from shifts and multiplies, loop steps, offset deltas, and call-site element offsets. The stride is the greatest common divisor of all of them. Name the kind of each value.
-5. Build the fields. Merge accesses at one offset and width. Mark a field as a pointer only when a value loaded from it was later used as a base or advanced with `lea`. Record overlapping accesses of different widths as conflicts.
-6. If a `-g` build exists, read its DWARF 5 through the abbreviation table and the relocated `.debug_str_offsets` and `.debug_addr` tables. Check the unit header, the member offsets, and the byte size against `llvm-dwarfdump`. Compare field by field and label every row `match`, `no-evidence`, `size-mismatch`, `pointer-unproven`, `kind-mismatch`, or `unexpected`.
-7. Check the recovered layout against the System V rules: every field at a multiple of its own size, size a multiple of the strictest alignment, gaps where the rules require padding. A violation means a packed struct, a bit-field, or a wrong field.
-8. For a C++ object, read each `_ZTV` symbol from its relocations: offset to top, typeinfo, then slots from the address point 16 bytes in. Read each `_ZTI` for its kind, name string, and base. Resolve every `call *disp(%reg)` whose register was loaded from offset 0 of an object to `disp / 8` and list the candidate functions per class. Demangle every `_Z` name and check against `llvm-cxxfilt --no-strip-underscore`.
-9. Write every name, qualifier, pointee type, and alias assumption as unknown or inferred. The instructions supply none of them.
+1. Analiza el listado en funciones. Adjunta cada línea de reubicación a la instrucción de arriba, de modo que las llamadas lleven el nombre de su callee.
+2. Ejecuta el rastreo hacia adelante sobre cada función con los registros de argumento de System V sembrados como punteros. Registra cada operando de memoria cuya base contiene un puntero como un acceso con raíz, desplazamiento, ancho, tipo, signo y flag de almacén. Registra los incrementos de 64 bits, las ramas hacia atrás como bucles y los valores de argumento en cada llamada.
+3. Para cada bucle, agrupa accesos del mismo ancho a través de un registro base. Si los desplazamientos están a `d` de distancia y el paso del bucle es `k * d` con `k` desplazamientos distintos, pliégualos sobre un solo desplazamiento y registra `unrolled`. No confíes en ningún desplazamiento más allá del stride antes de este paso.
+4. Recoge evidencia de stride de todo tipo: escalas de índice de desplazamientos y multiplicaciones, pasos de bucle, deltas de desplazamiento y desplazamientos de elemento en sitios de llamada. El stride es el máximo común divisor de todos ellos. Nombra el tipo de cada valor.
+5. Construye los campos. Combina accesos en un mismo desplazamiento y ancho. Marca un campo como puntero solo cuando un valor cargado de él se usó después como base o se avanzó con `lea`. Registra los accesos solapados de anchos distintos como conflictos.
+6. Si existe una compilación `-g`, lee su DWARF 5 mediante la tabla de abreviaturas y las tablas reubicadas `.debug_str_offsets` y `.debug_addr`. Comprueba el encabezado de unidad, los desplazamientos de miembro y el tamaño en bytes contra `llvm-dwarfdump`. Compara campo por campo y etiqueta cada fila `match`, `no-evidence`, `size-mismatch`, `pointer-unproven`, `kind-mismatch` o `unexpected`.
+7. Comprueba el diseño recuperado contra las reglas de System V: cada campo en un múltiplo de su propio tamaño, tamaño múltiplo de la alineación más estricta, huecos donde las reglas exigen relleno. Una violación significa un struct empaquetado, un bit-field o un campo incorrecto.
+8. Para un objeto C++, lee cada símbolo `_ZTV` desde sus reubicaciones: desplazamiento a top, typeinfo y luego los slots desde el punto de dirección 16 bytes más adentro. Lee cada `_ZTI` para su tipo, cadena de nombre y base. Resuelve cada `call *disp(%reg)` cuyo registro se cargó desde el desplazamiento 0 de un objeto a `disp / 8` y enumera las funciones candidatas por clase. Demanglea cada nombre `_Z` y comprueba contra `llvm-cxxfilt --no-strip-underscore`.
+9. Escribe cada nombre, calificador, tipo apuntado y suposición de alias como desconocido o inferido. Las instrucciones no suministran ninguno de ellos.
 
-## Required report
+## Informe requerido
 
-For the type, report:
+Para el tipo, informa:
 
-- object name, compiler, build command, and listing path
-- witness functions and the evidence that they share one type (call sites or an analyst assertion)
-- field table with offset, size, kind, sign, access count, and the address of each access
-- pointer proofs with the dereferencing instruction
-- stride table with every value and its kind, the folded loops, and the resulting stride and size
-- comparison rows against DWARF when a `-g` build exists, and the unit header values that were checked
-- alignment check against the System V rules
-- for C++: vtables with slots and symbols, typeinfo kind and base, virtual calls with slot and candidates, demangled names
-- every unknown: members with no evidence, unproven pointers, names, qualifiers, pointee types
+- nombre del objeto, compilador, comando de compilación y ruta del listado
+- funciones testigo y la evidencia de que comparten un tipo (sitios de llamada o una aserción del analista)
+- tabla de campos con desplazamiento, tamaño, tipo, signo, conteo de accesos y la dirección de cada acceso
+- pruebas de puntero con la instrucción de desreferencia
+- tabla de stride con cada valor y su tipo, los bucles plegados, y el stride y tamaño resultantes
+- filas de comparación contra DWARF cuando existe una compilación `-g`, y los valores de encabezado de unidad que se comprobaron
+- comprobación de alineación contra las reglas de System V
+- para C++: vtables con slots y símbolos, tipo y base de typeinfo, llamadas virtuales con slot y candidatos, nombres demangleados
+- cada desconocido: miembros sin evidencia, punteros no probados, nombres, calificadores, tipos apuntados
 
-## Hard rejects
+## Rechazos duros
 
-- Reporting an offset past the stride without checking the loop for unrolling.
-- Taking a single loop increment as the element size.
-- Calling an 8-byte field a pointer without a dereference.
-- Calling a 1-byte compare a signed or unsigned char.
-- Merging the accesses of several functions into one struct without call-site evidence or a recorded assertion.
-- Reading `.debug_str` by raw index, or `.debug_addr` without its relocations, in a relocatable object.
-- Parsing a DWARF 4 header with the DWARF 5 layout.
-- Reading vtable slots from the symbol start instead of the address point.
-- Treating a missing vtable in one object as proof that the class has none.
-- Copying a decompiler's type name into the report as evidence.
-- Inventing a member name.
+- Informar un desplazamiento más allá del stride sin comprobar el bucle en busca de desenrollado.
+- Tomar un solo incremento de bucle como tamaño de elemento.
+- Llamar puntero a un campo de 8 bytes sin una desreferencia.
+- Llamar char con signo o sin signo a una comparación de 1 byte.
+- Combinar los accesos de varias funciones en un solo struct sin evidencia de sitio de llamada ni aserción registrada.
+- Leer `.debug_str` por índice crudo, o `.debug_addr` sin sus reubicaciones, en un objeto reubicable.
+- Analizar un encabezado DWARF 4 con el diseño DWARF 5.
+- Leer los slots de vtable desde el inicio del símbolo en lugar del punto de dirección.
+- Tratar una vtable ausente en un objeto como prueba de que la clase no tiene ninguna.
+- Copiar el nombre de tipo de un descompilador al informe como evidencia.
+- Inventar un nombre de miembro.
 
 ## Produce
 
-Return these sections:
+Devuelve estas secciones:
 
-1. Witnesses: the functions, the roots, and the alias evidence.
-2. Accesses: the full access table with addresses.
-3. Layout: fields, pointer proofs, conflicts, gaps, and the alignment check.
-4. Stride: every value with its kind, the folds applied, the stride, and the size.
-5. DWARF: the unit header check and the comparison rows, or the statement that no debug build exists.
-6. C++: vtables, typeinfo, virtual calls, and demangled names, or the statement that the object has none.
-7. Unknowns: every member, kind, name, and qualifier the evidence does not reach.
+1. Testigos: las funciones, las raíces y la evidencia de alias.
+2. Accesos: la tabla completa de accesos con direcciones.
+3. Diseño: campos, pruebas de puntero, conflictos, huecos y la comprobación de alineación.
+4. Stride: cada valor con su tipo, los pliegues aplicados, el stride y el tamaño.
+5. DWARF: la comprobación del encabezado de unidad y las filas de comparación, o la declaración de que no existe compilación de depuración.
+6. C++: vtables, typeinfo, llamadas virtuales y nombres demangleados, o la declaración de que el objeto no tiene ninguno.
+7. Desconocidos: cada miembro, tipo, nombre y calificador que la evidencia no alcanza.
 
-End with the first unknown. If there is none, state the number of members matched against DWARF and the number of stride sources that agreed.
+Termina con el primer desconocido. Si no hay ninguno, declara el número de miembros que coincidieron con DWARF y el número de fuentes de stride que coincidieron.

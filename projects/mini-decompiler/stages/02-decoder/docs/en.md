@@ -1,72 +1,72 @@
-# Decode the x86-64 subset
+# Decodifica el subconjunto de instrucciones x86-64
 
-Stage 2 of 8. This stage applies [Disassembly and Control Flow](../../../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md), sections "The Instruction Format Has One Rule Per Field" and "Linear Sweep".
+Etapa 2 de 8. Esta etapa aplica [Desensamblado y flujo de control](../../../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md), secciones "El formato de instrucción tiene una regla por campo" y "Barrido lineal".
 
-## What you build
+## Qué vas a construir
 
-You build a decoder for the part of x86-64 that clang emits for the fixtures at `-O0` and `-O1`. `decode(code, address)` reads one instruction and returns an `Instruction` with its bytes, a normalized operation, its operands, its operand width, its control-flow kind and its branch target. It also records where the displacement field and the immediate field sit inside the instruction. `linear_sweep` decodes a byte range in address order and lists every byte that it cannot decode.
+Construyes un decodificador para la parte de x86-64 que clang emite para los datos de ejemplo con `-O0` y `-O1`. `decode(code, address)` lee una instrucción y devuelve una `Instruction` con sus bytes, una operación normalizada, sus operandos, el ancho de operando, su tipo de flujo de control y su destino de salto. También registra dónde están el campo de desplazamiento y el campo inmediato dentro de la instrucción. `linear_sweep` decodifica un rango de bytes en orden de dirección y lista cada byte que no puede decodificar.
 
-The decoder is checked against a disassembler listing. For every instruction of the four committed objects, your address, your bytes and your AT&T text must equal the captured listing.
+El decodificador se comprueba contra un listado de desensamblador. Para cada instrucción de los cuatro objetos versionados, tu dirección, tus bytes y tu texto AT&T deben coincidir con el listado capturado.
 
-## Why it matters
+## Por qué importa
 
-Every later stage trusts the decoder. A wrong operand width changes a 32-bit value into a 64-bit value, and the recompiled C then differs from the original. A wrong field offset makes stage 3 miss the relocation on the `lea` that holds the jump table base.
+Todas las etapas posteriores confían en el decodificador. Un ancho de operando equivocado convierte un valor de 32 bits en uno de 64, y el C recompilado difiere entonces del original. Un desplazamiento de campo equivocado hace que la etapa 3 pierda la reubicación del `lea` que contiene la base de la tabla de saltos.
 
-The listing gives you an oracle with no judgment in it. You do not decide that your decode looks right. You compare it.
+El listado te da un oráculo sin juicio. No decides que tu decodificación parezca correcta. La comparas.
 
-## The subset
+## El subconjunto
 
-| group | encodings |
+| grupo | codificaciones |
 |---|---|
-| prefixes | `66`, `67`, `f2`, `f3`, `f0`, segment overrides `2e 36 3e 26 64 65`, then one REX byte `40` to `4f` |
-| ALU | `01 09 11 19 21 29 31 39 85 89` (Ev, Gv), `03 0b 13 1b 23 2b 33 3b 8b` (Gv, Ev), accumulator forms, groups `81 83` |
-| data | `88 8a`, `8d` lea, `b8`+r mov, `c7 /0`, `63` movslq, `0f b6 b7 be bf` movzx and movsx |
-| arithmetic | `69 6b 0f af` imul, `c1 d1` shifts, `f7` test, not, neg, mul, imul, div, idiv, `99` cltd, `ff /0 /1` |
+| prefijos | `66`, `67`, `f2`, `f3`, `f0`, anulaciones de segmento `2e 36 3e 26 64 65`, luego un byte REX `40` a `4f` |
+| ALU | `01 09 11 19 21 29 31 39 85 89` (Ev, Gv), `03 0b 13 1b 23 2b 33 3b 8b` (Gv, Ev), formas con acumulador, grupos `81 83` |
+| datos | `88 8a`, `8d` lea, `b8`+r mov, `c7 /0`, `63` movslq, `0f b6 b7 be bf` movzx y movsx |
+| aritmética | `69 6b 0f af` imul, `c1 d1` desplazamientos, `f7` test, not, neg, mul, imul, div, idiv, `99` cltd, `ff /0 /1` |
 | control | `70`-`7f`, `0f 80`-`8f`, `e8`, `e9`, `eb`, `ff /2 /4`, `c3`, `0f 90`-`9f` setcc, `0f 40`-`4f` cmovcc |
-| other | `90`, `0f 1f` multi-byte nop, `cc`, `0f 0b`, `50`-`5f` push and pop |
+| otros | `90`, `0f 1f` nop multibyte, `cc`, `0f 0b`, `50`-`5f` push y pop |
 
-Anything else raises `DecodeError` with the address and the opcode bytes.
+Cualquier otra cosa lanza `DecodeError` con la dirección y los bytes del opcode.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-At address 0x3 of `tenths_and_fifths` at `-O1`, the bytes are `48 69 c0 67 66 66 66`.
+En la dirección 0x3 de `tenths_and_fifths` con `-O1`, los bytes son `48 69 c0 67 66 66 66`.
 
-| offset | byte | field | meaning |
+| desplazamiento | byte | campo | significado |
 |---|---|---|---|
-| 0 | `48` | REX | W=1, so the operand size is 64 bits |
-| 1 | `69` | opcode | `imul Gv, Ev, Iz`: three operands, 32-bit immediate |
-| 2 | `c0` | ModRM | mod=3 (register form), reg=0 (`rax`), rm=0 (`rax`) |
-| 3 to 6 | `67 66 66 66` | immediate | 0x66666667, sign-extended to 64 bits |
+| 0 | `48` | REX | W=1, así que el tamaño del operando es 64 bits |
+| 1 | `69` | opcode | `imul Gv, Ev, Iz`: tres operandos, inmediato de 32 bits |
+| 2 | `c0` | ModRM | mod=3 (forma de registro), reg=0 (`rax`), rm=0 (`rax`) |
+| 3 a 6 | `67 66 66 66` | inmediato | 0x66666667, extendido con signo a 64 bits |
 
-The result is `imulq $0x66666667, %rax, %rax`, length 7, width 64, `immediate_offset` 3. Remove the `48` and the same bytes decode as `imull` with a 32-bit operand size. The two forms compute different values, and stage 5 recognizes the division idiom only in the 64-bit product.
+El resultado es `imulq $0x66666667, %rax, %rax`, longitud 7, ancho 64, `immediate_offset` 3. Quita el `48` y los mismos bytes se decodifican como `imull` con tamaño de operando de 32 bits. Las dos formas calculan valores distintos, y la etapa 5 reconoce el idioma de división solo en el producto de 64 bits.
 
-A memory operand at `-O0`: `48 63 04 81` at 0x6f is `movslq (%rcx,%rax,4), %rax`. ModRM `04` has mod=0 and rm=4, so a SIB byte follows. SIB `81` has scale 1 << 2 = 4, index 0 (`rax`) and base 1 (`rcx`).
+Un operando de memoria con `-O0`: `48 63 04 81` en 0x6f es `movslq (%rcx,%rax,4), %rax`. El ModRM `04` tiene mod=0 y rm=4, así que sigue un byte SIB. El SIB `81` tiene escala 1 << 2 = 4, índice 0 (`rax`) y base 1 (`rcx`).
 
-A RIP-relative operand: `48 8d 0d 00 00 00 00` at 0x5c is `leaq (%rip), %rcx`. ModRM `0d` has mod=0 and rm=5, which in 64-bit mode means RIP plus a 32-bit displacement. The displacement field starts at offset 3, so its absolute address is 0x5f. That is the `r_offset` of the relocation from stage 1.
+Un operando relativo a RIP: `48 8d 0d 00 00 00 00` en 0x5c es `leaq (%rip), %rcx`. El ModRM `0d` tiene mod=0 y rm=5, que en modo 64 bits significa RIP más un desplazamiento de 32 bits. El campo de desplazamiento empieza en el desplazamiento 3, así que su dirección absoluta es 0x5f. Ese es el `r_offset` de la reubicación de la etapa 1.
 
-A branch: `77 0c` at 0x58 is `ja` with an 8-bit displacement of 12. The target is the end of the instruction plus 12: 0x5a + 0xc = 0x66.
+Un salto: `77 0c` en 0x58 es `ja` con un desplazamiento de 8 bits de 12. El destino es el final de la instrucción más 12: 0x5a + 0xc = 0x66.
 
 ```figure
 pj-mini-decompiler-2
 ```
 
-Type other bytes into the lab, for example `48 63 04 81` or `66 0f 1f 44 00 00`, and read the field table before you write the decoder branch for them.
+Escribe otros bytes en el laboratorio, por ejemplo `48 63 04 81` o `66 0f 1f 44 00 00`, y lee la tabla de campos antes de escribir la rama del decodificador para ellos.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement these in the `decoder` module. The starter supplies the operand classes, the `Instruction` dataclass, the AT&T renderer, `_Cursor`, the `_State` helpers (`operand_size`, `register`, `immediate`, `displacement`, `finish`, `relative`), `parse_objdump`, `compare_with_objdump` and `disassemble`.
+Implementa estas piezas en el módulo `decoder`. El esqueleto suministra las clases de operando, la dataclass `Instruction`, el renderizador AT&T, `_Cursor`, los ayudantes de `_State` (`operand_size`, `register`, `immediate`, `displacement`, `finish`, `relative`), `parse_objdump`, `compare_with_objdump` y `disassemble`.
 
-| function | contract |
+| función | contrato |
 |---|---|
-| `decode(code: bytes, address: int) -> Instruction` | `address` is an index into `code`. Read legacy prefixes, then at most one REX byte, then the opcode; `0f` selects the two-byte map. An address outside `code` raises `DecodeError`. |
-| `_State.modrm(reg_width, rm_width) -> (Reg, Reg or Mem, int)` | Read ModRM, then SIB and displacement for memory forms. REX.R extends reg, REX.X the index, REX.B rm or the base. mod 0 with rm 5 is RIP-relative. SIB index 4 means no index; SIB base 5 with mod 0 means no base and a 32-bit displacement. |
-| `_one_byte(state, opcode) -> Instruction` | The one-byte opcodes of the subset table. |
-| `_two_byte(state, opcode) -> Instruction` | The `0f` opcodes of the subset table. |
-| `linear_sweep(code, start=0, end=None) -> SweepResult` | Decode from `start` to `end`. On `DecodeError`, record `(address, byte)` in `undecodable` and continue at the next byte. |
+| `decode(code: bytes, address: int) -> Instruction` | `address` es un índice dentro de `code`. Lee los prefijos heredados, luego como mucho un byte REX y después el opcode; `0f` selecciona el mapa de dos bytes. Una dirección fuera de `code` lanza `DecodeError`. |
+| `_State.modrm(reg_width, rm_width) -> (Reg, Reg or Mem, int)` | Lee ModRM y luego SIB y desplazamiento para las formas de memoria. REX.R extiende reg, REX.X el índice, REX.B rm o la base. mod 0 con rm 5 es relativo a RIP. El índice SIB 4 significa sin índice; la base SIB 5 con mod 0 significa sin base y un desplazamiento de 32 bits. |
+| `_one_byte(state, opcode) -> Instruction` | Los opcodes de un byte de la tabla del subconjunto. |
+| `_two_byte(state, opcode) -> Instruction` | Los opcodes `0f` de la tabla del subconjunto. |
+| `linear_sweep(code, start=0, end=None) -> SweepResult` | Decodifica de `start` a `end`. Ante un `DecodeError`, registra `(address, byte)` en `undecodable` y continúa en el byte siguiente. |
 
-Operand order follows AT&T: source first, destination last. `Instruction.flow` is `next`, `branch`, `jump`, `call`, `return`, `indirect-jump` or `indirect-call`. Immediates are signed, except for `mov` and shift counts, which the listing prints unsigned.
+El orden de operandos sigue a AT&T: primero la fuente, al final el destino. `Instruction.flow` es `next`, `branch`, `jump`, `call`, `return`, `indirect-jump` o `indirect-call`. Los inmediatos llevan signo, excepto en `mov` y los recuentos de desplazamiento, que el listado imprime sin signo.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py mini-decompiler --stage 2 --path learning-artifacts/mini-decompiler --strict
@@ -74,17 +74,17 @@ cd learning-artifacts/mini-decompiler
 python3 -m minidec disasm samples/samples-x86_64-O1.o --oracle samples/samples-x86_64-O1.objdump.txt
 ```
 
-The starter copied the fixture objects and listings into `samples`. You can also pass your own object and a listing you captured with `llvm-objdump -d -r`. The command prints every instruction with the relocation target after it, and then reports `oracle: 56/56 instructions agree with llvm-objdump`. The `-O0` object has 102 instructions. The held-out objects have 76 and 38.
+El esqueleto copió los objetos y listados de ejemplo en `samples`. También puedes pasar tu propio objeto y un listado que hayas capturado con `llvm-objdump -d -r`. El comando imprime cada instrucción con su destino de reubicación detrás y luego informa `oracle: 56/56 instructions agree with llvm-objdump`. El objeto con `-O0` tiene 102 instrucciones. Los objetos reservados tienen 76 y 38.
 
-## Failure cases
+## Casos de fallo
 
-- `90 0f 0a` decoded at address 1 raises `DecodeError` whose reason names `0f 0a`.
-- `48 69 c0 67 66` stops inside the immediate and raises instead of reading past the end.
-- Fifteen `66` prefixes and a `90` is 16 bytes, which is longer than the 15-byte architectural limit, and raises.
-- `31 c0 0f 0a c3` swept linearly gives `xorl %eax, %eax`, two undecodable bytes at 2 and 3, and `retq`.
+- `90 0f 0a` decodificado en la dirección 1 lanza `DecodeError` cuyo motivo nombra `0f 0a`.
+- `48 69 c0 67 66` se detiene dentro del inmediato y lanza en lugar de leer más allá del final.
+- Quince prefijos `66` y un `90` son 16 bytes, que es más que el límite arquitectónico de 15 bytes, y lanza.
+- `31 c0 0f 0a c3` barrido linealmente da `xorl %eax, %eax`, dos bytes no decodificables en 2 y 3, y `retq`.
 
-## Extensions
+## Posibles ampliaciones
 
-- Add `movsd` and `cvtsi2sd` with the `f2` prefix and XMM registers, and extend the oracle check to a fixture that uses `double`.
-- Add VEX prefixes (`c4`, `c5`) and decode one AVX instruction from your own compiled loop.
-- Make `linear_sweep` restart at the next function symbol after a decode error, and measure how many instructions it recovers.
+- Añade `movsd` y `cvtsi2sd` con el prefijo `f2` y registros XMM, y extiende la comprobación de oráculo a un ejemplo que use `double`.
+- Añade prefijos VEX (`c4`, `c5`) y decodifica una instrucción AVX de un bucle compilado por ti.
+- Haz que `linear_sweep` reinicie en el siguiente símbolo de función tras un error de decodificación, y mide cuántas instrucciones recupera.

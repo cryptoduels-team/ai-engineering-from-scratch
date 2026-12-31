@@ -2,10 +2,10 @@
 
 > Todo, desde «ladrido de perro frente a sirena» hasta «qué idioma es este», es clasificación de audio. Las características son los mels. La arquitectura cambia cada década. La evaluación sigue siendo AUC, F1 y recall por clase.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 02 (Espectrogramas y Mel), Fase 3 · 06 (CNN), Fase 5 · 08 (CNN y RNN para texto)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 02 (Espectrogramas y Mel), Fase 3 · 06 (CNN), Fase 5 · 08 (CNN y RNN para texto)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -15,7 +15,7 @@ La dificultad central no es la red. Son los datos. Los datasets de audio tienen 
 
 ## El concepto
 
-![Audio classification ladder: k-NN on MFCCs to AST to BEATs](../assets/audio-classification.svg)
+![Escalera de clasificación de audio: k-NN sobre MFCC a AST a BEATs](../assets/audio-classification.svg)
 
 **k-NN sobre MFCC (la línea base de los años 90).** Aplana los MFCC por clip, calcula la similitud coseno contra un banco etiquetado y devuelve el voto por mayoría de los K primeros. Sorprendentemente fuerte en datasets pequeños y limpios (Speech Commands, ESC-50). Corre sin GPU.
 
@@ -23,7 +23,7 @@ La dificultad central no es la red. Son los datos. Los datasets de audio tienen 
 
 **Audio Spectrogram Transformer, AST (2021-2024).** Divide (patchify) el log-mel en parches (p. ej. 16×16), añade embeddings de posición y pásalo por un ViT. Estado del arte en AudioSet (mAP 0.485) para aprendizaje supervisado.
 
-**BEATs y WavLM-base (2024-2026).** Preentrenamiento autosupervisado sobre millones de horas. Haz fine-tuning en tu tarea con el 1-10 % de los datos supervisados que habrías necesitado. En 2026 este es el punto de partida por defecto para audio que no es habla. BEATs-iter3 supera a AST por 1-2 mAP en AudioSet usando 1/4 del cómputo.
+**BEATs y WavLM-base (2024-2026).** Preentrenamiento autosupervisado sobre millones de horas. Haz un ajuste fino en tu tarea con el 1-10 % de los datos supervisados que habrías necesitado. En 2026 este es el punto de partida por defecto para audio que no es habla. BEATs-iter3 supera a AST por 1-2 mAP en AudioSet usando 1/4 del cómputo.
 
 **Encoder de Whisper como backbone congelado (2024).** Toma el encoder de Whisper, descarta el decoder y adjunta un clasificador lineal. Casi el estado del arte en identificación de idioma y clasificación simple de eventos sin ninguna aumentación de audio. La línea base del «almuerzo gratis».
 
@@ -119,7 +119,7 @@ class AudioCNN(nn.Module):
 
 3 millones de parámetros. Entrena en ~10 min en ESC-50 con una sola RTX 4090. Exactitud superior al 80 %.
 
-### Paso 5: fine-tuning de un audio Transformer preentrenado (se muestra AST)
+### Paso 5: ajuste fino de un audio Transformer preentrenado (se muestra AST)
 
 ```python
 from transformers import ASTFeatureExtractor, ASTForAudioClassification
@@ -135,7 +135,7 @@ inputs = ext(audio, sampling_rate=16000, return_tensors="pt")
 logits = model(**inputs).logits
 ```
 
-El ejemplo hace fine-tuning de AST desde el Hub. BEATs, el modelo por defecto de 2026, no está en el Hugging Face Hub: descarga un checkpoint desde la [release de BEATs en microsoft/unilm](https://github.com/microsoft/unilm/tree/master/beats) y cárgalo con las clases `BEATs` y `BEATsConfig` de ese repositorio; el bucle de fine-tuning mantiene la misma estructura.
+El ejemplo hace un ajuste fino de AST desde el Hub. BEATs, el modelo por defecto de 2026, no está en el Hugging Face Hub: descarga un checkpoint desde la [release de BEATs en microsoft/unilm](https://github.com/microsoft/unilm/tree/master/beats) y cárgalo con las clases `BEATs` y `BEATsConfig` de ese repositorio; el bucle de ajuste fino mantiene la misma estructura.
 
 ## Úsalo
 
@@ -144,13 +144,13 @@ El stack de 2026:
 | Situación | Empieza con |
 |-----------|-----------|
 | Dataset minúsculo (<1000 clips) | k-NN sobre medias de MFCC (tu línea base) + aumentación de audio |
-| Dataset mediano (1K–100K) | Fine-tuning de BEATs o AST |
-| Dataset grande (>100K) | Entrenar desde cero o fine-tuning del encoder de Whisper |
+| Dataset mediano (1K–100K) | Ajuste fino de BEATs o AST |
+| Dataset grande (>100K) | Entrenar desde cero o ajuste fino del encoder de Whisper |
 | Tiempo real, edge | CNN de 40 MFCC, cuantizada a int8 (estilo KWS) |
 | Multi-etiqueta (AudioSet) | BEATs-iter3 con pérdida BCE + mixup + SpecAugment |
 | Identificación de idioma | MMS-LID, línea base SpeechBrain VoxLingua107 |
 
-Regla de decisión: **empieza con un backbone congelado, no con un modelo nuevo**. Hacer fine-tuning de una cabeza de BEATs te da el 95 % del estado del arte en horas, no semanas.
+Regla de decisión: **empieza con un backbone congelado, no con un modelo nuevo**. Hacer un ajuste fino de una cabeza de BEATs te da el 95 % del estado del arte en horas, no semanas.
 
 ## Publícalo
 

@@ -2,10 +2,10 @@
 
 > Guía de Anthropic: «empieza con prompts simples, optimízalos con una evaluación exhaustiva y añade sistemas agénticos de varios pasos solo cuando sea necesario». La evaluación no es el último paso. Es el bucle externo que dirige cada otra decisión en la Fase 14.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Toda la Fase 14.
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Toda la Fase 14.
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

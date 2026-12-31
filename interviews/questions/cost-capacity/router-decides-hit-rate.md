@@ -16,31 +16,31 @@ related: [cost-capacity/hit-rate-gauge-lies, inference-serving/prefix-cache-orde
 updated: 2026-11-03
 ---
 
-Agregas una segunda réplica de serving para duplicar capacidad. El throughput sube, pero el tiempo de primer token de las sesiones de chat largas empeora, y la tasa de hits de la cache cae en ambos servidores. Explica la causa, y diseña el routing para que la segunda réplica deje de deshacer la cache.
+Agregas una segunda réplica de serving para duplicar capacidad. El rendimiento sube, pero el tiempo de primer token de las sesiones de chat largas empeora, y la tasa de hits de la caché cae en ambos servidores. Explica la causa, y diseña el routing para que la segunda réplica deje de deshacer la caché.
 
 ## Respuesta corta
 
-Cada réplica tiene su propia KV cache, y un router que reparte requests al azar o por turno manda el turno cinco de un chat a la réplica que nunca vio los turnos uno a cuatro. Esa réplica prefildea toda la historia de nuevo, que es el miss de prefijo que la cache existe para evitar. Enruta cada conversación de vuelta a la réplica que sostiene su prefijo con una política cache-aware que recuerda qué servidor vio qué texto, con una comprobación de balance de carga delante. Luego lee la tasa de hits en los servidores mismos, porque el registro del router es una conjetura.
+Cada réplica tiene su propia KV cache, y un router que reparte requests al azar o por turno manda el turno cinco de un chat a la réplica que nunca vio los turnos uno a cuatro. Esa réplica prefildea toda la historia de nuevo, que es el miss de prefijo que la caché existe para evitar. Enruta cada conversación de vuelta a la réplica que sostiene su prefijo con una política cache-aware que recuerda qué servidor vio qué texto, con una comprobación de balance de carga delante. Luego lee la tasa de hits en los servidores mismos, porque el registro del router es una conjetura.
 
 ## Respuesta completa
 
 ### El mecanismo
 
-Un Service simple de Kubernetes reparte requests al azar. El controlador de paralelismo de datos in-server de SGLang usa round robin por defecto, que ignora los prefijos. De cualquier forma, los turnos de una conversación aterrizan en réplicas distintas, y cada réplica computa la historia que la otra ya sostiene. Un reporte de campo en el manual de SGLang midió el daño: con routing turno por turno, 23 por ciento de los tokens de entrada se computaban de nuevo. Un header de request que fijaba cada conversación a una GPU subió la tasa de hits de la cache de 64.7 a 92.1 por ciento y redujo a la mitad el tiempo mediano de primer token.
+Un Service simple de Kubernetes reparte requests al azar. El controlador de paralelismo de datos in-server de SGLang usa round robin por defecto, que ignora los prefijos. De cualquier forma, los turnos de una conversación aterrizan en réplicas distintas, y cada réplica computa la historia que la otra ya sostiene. Un reporte de campo en el manual de SGLang midió el daño: con routing turno por turno, 23 por ciento de los tokens de entrada se computaban de nuevo. Una cabecera de solicitud que fijaba cada conversación a una GPU subió la tasa de hits de la caché de 64.7 a 92.1 por ciento y redujo a la mitad el tiempo mediano de primer token.
 
 ### Cómo un router cache-aware elige servidor
 
-El gateway de SGLang mantiene un árbol radix aproximado por modelo, sobre los caracteres del texto del request, así que nunca tokeniza para enrutar. Para cada request hace tres cosas en orden:
+El gateway de SGLang mantiene un árbol radix aproximado por modelo, sobre los caracteres del texto de la solicitud, así que nunca tokeniza para enrutar. Para cada solicitud hace tres cosas en orden:
 
-1. Revisa el balance. Cuando la carga del servidor más ocupado excede en 64 a la más liviana y es más de 1.5 veces la más liviana, el request va al servidor menos cargado.
-2. De lo contrario calcula la tasa de match, la porción del texto del request que hace match con el árbol. Por encima de 0.3, el request va al servidor con el match más largo.
+1. Revisa el balance. Cuando la carga del servidor más ocupado excede en 64 a la más liviana y es más de 1.5 veces la más liviana, la solicitud va al servidor menos cargado.
+2. De lo contrario calcula la tasa de match, la porción del texto de la solicitud que hace match con el árbol. Por encima de 0.3, la solicitud va al servidor con el match más largo.
 3. Por debajo de 0.3, va al servidor menos cargado.
 
 Cada 120 segundos una tarea de fondo recorta cada árbol a lo más 67,108,864 nodos. La comprobación de balance viene primero a propósito: una política prefijo-primero apilaría toda conversación larga en un servidor caliente.
 
 ### El árbol es una conjetura
 
-El gateway registra a dónde envió el texto. Nunca le pregunta a un servidor qué sostiene todavía, y un servidor puede evictar el prefijo más tarde. Así que un request puede llegar al servidor que nombra el árbol y aun así prefildear. Revisa la tasa de hits en los servidores mismos, desde sus contadores sobre una ventana, y no solo las decisiones de routing.
+El gateway registra a dónde envió el texto. Nunca le pregunta a un servidor qué sostiene todavía, y un servidor puede evictar el prefijo más tarde. Así que una solicitud puede llegar al servidor que nombra el árbol y aun así prefildear. Revisa la tasa de hits en los servidores mismos, desde sus contadores sobre una ventana, y no solo las decisiones de routing.
 
 ### Elige la política por tráfico
 
@@ -56,10 +56,10 @@ El manual de SGLang registra un incidente donde la misma build de motor dio 132,
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué el router revisa el balance de carga antes que el match de prefijo? Expected: una política prefijo-primero mandaría toda conversación larga a un servidor caliente. El test de desbalance manda el request al servidor menos cargado cuando la brecha es grande.
-- **Nivel 3:** ¿Qué tráfico no debería usar la política cache-aware? Expected: tráfico batch con prompts únicos. Una tasa de match bajo el umbral no da afinidad, así que una política basada en carga hace el mismo trabajo con menos estado.
-- **Nivel 4:** La tasa de hits de un servidor se queda baja aunque el gateway enruta sus conversaciones ahí. ¿Por qué? Expected: el árbol del gateway registra a dónde envió texto, no lo que el servidor aún sostiene. El servidor evictó el prefijo, así que el request prefildea. Lee los contadores propios del servidor.
-- **Nivel 4:** Actualizas el router sin tocar el motor. ¿Qué mides? Expected: throughput y tasa de hits del router y el motor como un sistema, porque un cambio de router solo redujo a la mitad el throughput en un incidente reportado.
+- **Nivel 3:** ¿Por qué el router revisa el balance de carga antes que el match de prefijo? Esperado: una política prefijo-primero mandaría toda conversación larga a un servidor caliente. El test de desbalance manda la solicitud al servidor menos cargado cuando la brecha es grande.
+- **Nivel 3:** ¿Qué tráfico no debería usar la política cache-aware? Esperado: tráfico batch con prompts únicos. Una tasa de match bajo el umbral no da afinidad, así que una política basada en carga hace el mismo trabajo con menos estado.
+- **Nivel 4:** La tasa de hits de un servidor se queda baja aunque el gateway enruta sus conversaciones ahí. ¿Por qué? Esperado: el árbol del gateway registra a dónde envió texto, no lo que el servidor aún sostiene. El servidor evictó el prefijo, así que el request prefildea. Lee los contadores propios del servidor.
+- **Nivel 4:** Actualizas el router sin tocar el motor. ¿Qué mides? Esperado: throughput y tasa de hits del router y el motor como un sistema, porque un cambio de router solo redujo a la mitad el rendimiento en un incidente reportado.
 
 ## Respuestas equivocadas
 

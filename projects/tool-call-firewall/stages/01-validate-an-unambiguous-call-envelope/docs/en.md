@@ -1,45 +1,45 @@
-# Validate an unambiguous call envelope
+# Valida un sobre de llamada sin ambigüedades
 
-**Stage 1 of 4.** Rust. Plan about 2 hours.
+**Etapa 1 de 4.** Rust. Calcula unas 2 horas.
 
-Parse a bounded four-field envelope using a pipe delimiter for this local exercise. Reject missing identity, control characters and overlong input. This grammar is intentionally narrower than JSON and must not be quietly reused as a general wire protocol.
+Analiza un sobre acotado de cuatro campos con un delimitador de barra vertical para este ejercicio local. Rechaza la identidad ausente, los caracteres de control y la entrada demasiado larga. Esta gramática es a propósito más estrecha que JSON y no debe reutilizarse en silencio como protocolo de red general.
 
 ```figure
 pj-tool-call-firewall-1
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn call(line:&str,max_bytes:usize)->Result<Call,Error>
 ```
 
-Primary reference: [Official reference](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices).
+Referencia principal: [Referencia oficial](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Tool schema design](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md).
+Antes de programar, repasa [Propiedad y Result de Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Diseño de esquemas de herramientas](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md).
 
-The caller application supplies identity; the model supplies only a proposed operation. The compact Rust envelope carries a stable request id, role, tool and relative argument without ambiguous delimiters or controls.
+La aplicación llamadora suministra la identidad; el modelo suministra solo una operación propuesta. El sobre compacto de Rust lleva un id de solicitud estable, rol, herramienta y argumento relativo sin delimitadores ni controles ambiguos.
 
 ```text
 r1|reader|read|notes.md -> typed request
 r1|reader|read|notes.md|extra -> reject
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Validate the entire bounded envelope before policy evaluation. In the CLI, trusted-role is an operator argument, not a field accepted from model text.
+Valida el sobre acotado completo antes de evaluar la política. En la CLI, trusted-role es un argumento del operador, no un campo aceptado del texto del modelo.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py tool-call-firewall --init learning-artifacts/tool-call-firewall
 python3 scripts/project_test.py tool-call-firewall --stage 1 --path learning-artifacts/tool-call-firewall
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What would break if a model could replace reader with editor?
+¿Qué se rompería si un modelo pudiera sustituir reader por editor?

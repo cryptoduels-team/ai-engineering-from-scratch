@@ -1,4 +1,4 @@
-# Invocación y enrutamiento de skills
+# Invocación y selección de habilidades
 
 > La invocación es una decisión de autoridad seguida de una decisión de relevancia. Una buena descripción ayuda al modelo a elegir; una buena política decide si esa elección está permitida.
 

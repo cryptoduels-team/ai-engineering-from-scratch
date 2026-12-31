@@ -332,7 +332,7 @@ test('the site build writes the playground, and llms.txt states the counts from 
   }
   const built = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
   const browser = Object.values(built.lessons).filter(item => item.run === 'browser').length;
-  assert.ok(fs.readFileSync(llms, 'utf8').includes(`${browser} of the ${Object.keys(built.lessons).length} lessons with code run their Python in the browser`));
+  assert.ok(fs.readFileSync(llms, 'utf8').includes(`${browser} de las ${Object.keys(built.lessons).length} lecciones con código ejecutan su Python en el navegador`));
   const sitemap = path.join(__dirname, 'sitemap.xml');
   if (fs.existsSync(sitemap)) assert.doesNotMatch(fs.readFileSync(sitemap, 'utf8'), /playground/);
 });

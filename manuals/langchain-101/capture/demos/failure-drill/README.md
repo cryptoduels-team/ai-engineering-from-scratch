@@ -1,29 +1,29 @@
-# Failure drill
+# Simulacro de fallos
 
-One script that causes seven failures from Parts 2 to 7 with a real model, and prints for each one the symptom, the state, the fix, the result after the fix, and the time.
+Un solo script que provoca siete fallos de las partes 2 a 7 con un modelo real e imprime, para cada uno, el síntoma, el estado, la solución, el resultado tras la solución y el tiempo.
 
-Qwen3 4B (`qwen3:4b-instruct-2507-q4_K_M`) on a local Ollama plays the model, with temperature 0 and seed 42. A relay on `127.0.0.1` in front of Ollama drops every connection for the retry case. Two cases start child processes: the crash case kills one with SIGKILL, and the tracing case points `LANGSMITH_ENDPOINT` at a port where nothing listens. No request leaves the machine.
+Qwen3 4B (`qwen3:4b-instruct-2507-q4_K_M`) en un Ollama local hace de modelo, con temperature 0 y seed 42. Un relé en `127.0.0.1` delante de Ollama corta cada conexión para el caso de reintentos. Dos casos inician procesos hijos: el caso de caída mata uno con SIGKILL, y el caso de trazas apunta `LANGSMITH_ENDPOINT` a un puerto donde nada escucha. Ninguna petición sale de la máquina.
 
-## The seven cases
+## Los siete casos
 
-1. Retry layers stack: `ChatOpenAI` on the `/v1` path of Ollama and `ModelRetryMiddleware`, through a relay that drops every connection.
-2. A crash between a side effect and its checkpoint, on `SqliteSaver`, then a resume in a new process.
-3. An approval skipped in batched mode by a middleware that jumps to `tools`.
-4. Runs with tools and `ToolStrategy` that end with no structured response.
-5. A tracing endpoint that is down.
-6. Two tools with the same name.
-7. A model that calls a tool forever, and the recursion limit.
+1. Las capas de reintento se apilan: `ChatOpenAI` en la ruta `/v1` de Ollama y `ModelRetryMiddleware`, a través de un relé que corta cada conexión.
+2. Una caída entre un efecto secundario y su checkpoint, en `SqliteSaver`, y luego una reanudación en un proceso nuevo.
+3. Una aprobación saltada en modo agrupado por un middleware que salta a `tools`.
+4. Ejecuciones con herramientas y `ToolStrategy` que terminan sin respuesta estructurada.
+5. Un endpoint de trazado caído.
+6. Dos herramientas con el mismo nombre.
+7. Un modelo que llama a una herramienta sin fin, y el límite de recursión.
 
-## Files
+## Archivos
 
-- `drill.py`: the seven cases. `crash-child` and `trace-child` are the child processes it starts.
-- `real.py`: the model factories for `ChatOllama` and `ChatOpenAI` on Ollama, the relay, and a free port helper.
-- `run.sh`: three runs.
+- `drill.py`: los siete casos. `crash-child` y `trace-child` son los procesos hijos que inicia.
+- `real.py`: las fábricas de modelos para `ChatOllama` y `ChatOpenAI` sobre Ollama, el relé y un ayudante de puerto libre.
+- `run.sh`: tres ejecuciones.
 
-## Run
+## Ejecutar
 
 ```bash
 ./run.sh
 ```
 
-`run.sh` uses `capture/.venv` and needs Ollama on `127.0.0.1:11434` with the model pulled. The recorded runs are `capture/lab/failure-drill-x86/drill-run1.log` to `drill-run3.log`, with one JSON row per case in each `drill-run<n>.jsonl`. They ran on the x86 server guest, on CPU.
+`run.sh` usa `capture/.venv` y necesita Ollama en `127.0.0.1:11434` con el modelo descargado. Las ejecuciones grabadas son `capture/lab/failure-drill-x86/drill-run1.log` a `drill-run3.log`, con una fila JSON por caso en cada `drill-run<n>.jsonl`. Corrieron en la invitada de servidor x86, en CPU.

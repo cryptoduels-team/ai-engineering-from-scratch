@@ -1,22 +1,22 @@
-# Rank queries with a stable tie rule
+# Ordena las consultas con una regla de desempate estable
 
-**Stage 3 of 4.** Python. Plan about 2 hours.
+**Etapa 3 de 4.** Python. Planifica unas 2 horas.
 
-Cosine similarity measures vector direction, so a long note does not win merely by repeating all its words. Ignore query terms that never appeared in the corpus, then normalize in the same weighted space.
+La similitud del coseno mide la dirección del vector, así que una nota larga no gana solo por repetir todas sus palabras. Ignora los términos de la consulta que nunca aparecieron en el corpus y después normaliza en el mismo espacio ponderado.
 
-Sort by descending score and then document id. This tie rule makes regression tests and demo recordings reproducible. Return only positive matches; an empty list is more honest than unrelated zero-score hits.
+Ordena por puntuación descendente y luego por id de documento. Esta regla de desempate vuelve reproducibles las pruebas de regresión y las grabaciones de demostración. Devuelve solo coincidencias positivas; una lista vacía es más honesta que resultados sin relación con puntuación cero.
 
 ```figure
 pj-semantic-notes-search-3
 ```
 
-Primary reference: [Primary technical reference](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html).
+Referencia principal: [Referencia técnica principal](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 2](../../02-weight-the-index/docs/en.md) first.
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 2](../../02-weight-the-index/docs/en.md).
 
-The CLI returns paths, previews and matching tokens for your own markdown folder. Query and note vectors use the same alias map and IDF table; unknown terms contribute no weight.
+La CLI devuelve rutas, vistas previas y tokens coincidentes para tu propia carpeta de Markdown. Los vectores de consulta y de nota usan el mismo mapa de alias y la misma tabla de IDF; los términos desconocidos no aportan peso.
 
 ```text
 query=release replicas
@@ -24,20 +24,20 @@ alias release=deploy
 matching note: release.md; matched terms: deploy
 ```
 
-The supplied note contains singular `replica`, so plural `replicas` does not match. This lexical tokenizer does not stem words. The editable figure starts with a shorter note containing the literal phrase `deploy replicas`, so its two-term match is a different input.
+La nota provista contiene el singular `replica`, así que el plural `replicas` no coincide. Este tokenizador léxico no reduce palabras a su raíz. La figura editable empieza con una nota más corta que contiene la frase literal `deploy replicas`, así que su coincidencia de dos términos es una entrada distinta.
 
-## Build and inspect
+## Construye e inspecciona
 
-Compute the query vector using index IDF, then dot products against note vectors. Break equal scores by document id.
+Calcula el vector de la consulta con el IDF del índice y luego los productos punto contra los vectores de nota. Desempata las puntuaciones iguales por id de documento.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py semantic-notes-search --stage 3 --path learning-artifacts/semantic-notes-search
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-What does an empty result mean if the note uses a synonym absent from the alias map?
+¿Qué significa un resultado vacío si la nota usa un sinónimo ausente del mapa de alias?

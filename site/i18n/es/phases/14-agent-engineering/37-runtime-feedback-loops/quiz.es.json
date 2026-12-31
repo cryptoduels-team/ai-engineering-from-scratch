@@ -1,6 +1,6 @@
 {
   "lesson": "37-runtime-feedback-loops",
-  "title": "Runtime Feedback Loops",
+  "title": "Bucles de feedback en tiempo de ejecución",
   "questions": [
     {
       "stage": "pre",

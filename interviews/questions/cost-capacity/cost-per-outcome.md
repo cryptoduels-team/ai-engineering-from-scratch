@@ -51,14 +51,14 @@ Un solo bucket esconde qué capa maneja el gasto, así que no puedes elegir la p
 
 ### El registro en cada llamada
 
-El trace lleva el trace id, las tres llaves de dimensión, los cuatro conteos de capa, el costo, y dos flags, uno para una entrada cacheada y uno para una llamada batch. El patrón de atribución más preciso une estos traces con la exportación de facturación por trace id, lo que la lección llama el telemetry joiner.
+El trace lleva el trace id, las tres llaves de dimensión, los cuatro conteos de capa, el costo, y dos flags, uno para una entrada almacenada en caché y uno para una llamada batch. El patrón de atribución más preciso une estos traces con la exportación de facturación por trace id, lo que la lección llama el telemetry joiner.
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Por qué el precio por token solo engaña? Expected: no dice nada sobre tokens por outcome. Un modelo más barato que necesita el doble de tokens por tarea cuesta más por tarea.
-- **Nivel 2:** ¿Por qué separar los tokens en cuatro capas? Expected: un solo bucket esconde si el crecimiento del prompt, los resultados de tool, la memory o la salida maneja el gasto, así que no puedes elegir la corrección correcta.
-- **Nivel 2:** ¿Por qué estampar la llamada en su creación en vez de etiquetar la factura después? Expected: la línea del proveedor no trae usuario, tarea ni tenant, y la atribución retroactiva siempre se pierde casos.
-- **Nivel 3:** ¿Qué patrón de atribución es el más preciso, y qué necesita? Expected: el telemetry joiner, que une trace ids con la facturación. Necesita el trace id en cada llamada y una exportación de facturación con la misma llave.
+- **Nivel 1:** ¿Por qué el precio por token solo engaña? Esperado: no dice nada sobre tokens por outcome. Un modelo más barato que necesita el doble de tokens por tarea cuesta más por tarea.
+- **Nivel 2:** ¿Por qué separar los tokens en cuatro capas? Esperado: un solo bucket esconde si el crecimiento del prompt, los resultados de herramienta, la memory o la salida maneja el gasto, así que no puedes elegir la corrección correcta.
+- **Nivel 2:** ¿Por qué estampar la llamada en su creación en vez de etiquetar la factura después? Esperado: la línea del proveedor no trae usuario, tarea ni tenant, y la atribución retroactiva siempre se pierde casos.
+- **Nivel 3:** ¿Qué patrón de atribución es el más preciso, y qué necesita? Esperado: el telemetry joiner, que une trace ids con la facturación. Necesita el trace id en cada llamada y una exportación de facturación con la misma llave.
 
 ## Respuestas equivocadas
 

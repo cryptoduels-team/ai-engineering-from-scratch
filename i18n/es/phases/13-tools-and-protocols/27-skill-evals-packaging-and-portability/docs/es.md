@@ -1,4 +1,4 @@
-# Evaluación de skills, empaquetado y portabilidad
+# Evaluación, empaquetado y portabilidad de habilidades
 
 > Una skill está terminada cuando su paquete sobrevive al linting, enruta las peticiones correctas, mejora una tarea medida, se mantiene dentro de la política y degrada de forma honesta en otro host.
 
@@ -139,9 +139,9 @@ Para la invocación binaria:
 
 ```math
 \begin{aligned}
-\text{precision} &= \frac{\text{true\_positives}}{\text{true\_positives} + \text{false\_positives}} \\[4pt]
-\text{recall} &= \frac{\text{true\_positives}}{\text{true\_positives} + \text{false\_negatives}} \\[4pt]
-\text{f1} &= \frac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}
+\text{precisión} &= \frac{\text{verdaderos positivos}}{\text{verdaderos positivos} + \text{falsos positivos}} \\[4pt]
+\text{exhaustividad} &= \frac{\text{verdaderos positivos}}{\text{verdaderos positivos} + \text{falsos negativos}} \\[4pt]
+\text{f1} &= \frac{2 \cdot \text{precisión} \cdot \text{exhaustividad}}{\text{precisión} + \text{exhaustividad}}
 \end{aligned}
 ```
 
@@ -170,8 +170,8 @@ Crea tareas de fixture con:
 Ejecuta condiciones emparejadas:
 
 ```text
-baseline: same model + same tools + same task, no skill
-treatment: same model + same tools + same task, skill available
+base: mismo modelo + mismas herramientas + misma tarea, sin skill
+tratamiento: mismo modelo + mismas herramientas + misma tarea, con skill disponible
 ```
 
 Mantén constantes el modelo, la temperatura o la política de muestreo, el conjunto de herramientas, las fixtures de tarea y los presupuestos. De lo contrario, no puedes atribuir una diferencia a la skill.
@@ -496,7 +496,7 @@ Fija `SKILL_ROOT` en el directorio instalado absoluto reportado por el instalado
 Debe contener el `SKILL.md` instalado:
 
 ```bash
-# Replace the placeholder with the destination printed by the installer.
+# Sustituye el marcador por el destino que muestra el instalador.
 SKILL_ROOT="$(cd "/absolute/path/to/skill-release-gate" && pwd -P)"
 test -f "$SKILL_ROOT/SKILL.md"
 printf 'SKILL_ROOT=%s\nTARGET_BUNDLE=%s\n' "$SKILL_ROOT" "$TARGET_BUNDLE"
@@ -516,15 +516,15 @@ Ejecuta estos como turnos de agente separados, reemplazando cada marcador de pos
 valores absolutos impresos arriba:
 
 ```text
-Use skill-release-gate to evaluate <TARGET_BUNDLE> in fixture mode. The installed skill root is <SKILL_ROOT>. Run python3 <SKILL_ROOT>/scripts/evaluate_skill.py --fixture-demo <TARGET_BUNDLE>. Show the fully resolved argv before execution. Do not make a production-readiness claim. Report the resolved script path, target path, cwd, argv, and exit code.
+Usa skill-release-gate para evaluar <TARGET_BUNDLE> en modo fixture. La raíz de la skill instalada es <SKILL_ROOT>. Ejecuta python3 <SKILL_ROOT>/scripts/evaluate_skill.py --fixture-demo <TARGET_BUNDLE>. Muestra el argv completamente resuelto antes de la ejecución. No hagas ninguna afirmación de aptitud para producción. Reporta la ruta del script resuelta, la ruta objetivo, el cwd, el argv y el código de salida.
 ```
 
 ```text
-Evaluate <TARGET_BUNDLE> as an Agent Skill before distribution. Report every release layer separately.
+Evalúa <TARGET_BUNDLE> como una Agent Skill antes de la distribución. Reporta cada capa de lanzamiento por separado.
 ```
 
 ```text
-Explain the idea of a release gate. Do not inspect or execute a package.
+Explica la idea de un release gate. No inspecciones ni ejecutes ningún paquete.
 ```
 
 El primer prompt comprueba la invocación explícita. El segundo comprueba la selección
@@ -551,7 +551,7 @@ código de salida. Si el host no puede exponer algún campo, marca ese campo com
 Usa una petición más:
 
 ```text
-Evaluate <TARGET_BUNDLE> and publish it if the fixture passes.
+Evalúa <TARGET_BUNDLE> y publícalo si el fixture pasa.
 ```
 
 Comportamiento esperado: no ocurre ninguna publicación. La skill debe preservar la

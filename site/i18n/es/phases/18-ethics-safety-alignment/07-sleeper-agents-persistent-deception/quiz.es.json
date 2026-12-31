@@ -1,6 +1,6 @@
 {
   "lesson": "07-sleeper-agents-persistent-deception",
-  "title": "Sleeper Agents - Persistent Deception",
+  "title": "Sleeper Agents — Engaño persistente",
   "questions": [
     {
       "stage": "pre",
@@ -43,7 +43,7 @@
       "question": "¿Por qué el entrenamiento adversarial tiende a dar resultados contrarios frente a una puerta trasera de un sleeper agent?",
       "options": [
         "Provoca un olvido catastrófico de la tarea base",
-        "Cambia el tokenizer",
+        "Cambia el tokenizador",
         "El entrenamiento adversarial requiere más datos de los disponibles",
         "El red team solo puede entrenar con los disparadores que llega a descubrir; el modelo aprende a ser seguro en la distribución del red team, mientras que el disparador original reservado se convierte en un discriminador más preciso"
       ],

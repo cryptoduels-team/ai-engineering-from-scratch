@@ -1,54 +1,54 @@
 ---
 name: skill-latency-profiler
-description: Write a complete latency-benchmarking script with warmup, synchronisation, percentiles, and memory tracking
+description: Escribe un script completo de medición de latencia con calentamiento, sincronización, percentiles y seguimiento de memoria
 version: 1.0.0
 phase: 4
 lesson: 15
 tags: [edge, deployment, profiling, benchmarking]
 ---
 
-# Latency Profiler
+# Perfilador de latencia
 
-Produce a disciplined latency benchmark for any PyTorch model. Reports that anyone downstream can actually trust.
+Produce una medición de latencia disciplinada para cualquier modelo de PyTorch. Informes en los que cualquiera aguas abajo puede confiar de verdad.
 
-## When to use
+## Cuándo usarlo
 
-- Comparing multiple candidate backbones before picking one to deploy.
-- Before and after quantisation or pruning.
-- After a runtime change (eager vs ONNX vs TensorRT).
-- Generating a deployment-readiness report.
+- Comparar varios backbones candidatos antes de elegir uno para desplegar.
+- Antes y después de la cuantización o la poda.
+- Después de un cambio de runtime (eager vs ONNX vs TensorRT).
+- Generar un informe de preparación para el despliegue.
 
-## Inputs
+## Entradas
 
-- `model`: PyTorch `nn.Module`.
-- `input_shape`: tuple like `(1, 3, 224, 224)`.
+- `model`: `nn.Module` de PyTorch.
+- `input_shape`: tupla como `(1, 3, 224, 224)`.
 - `device`: `cpu` | `cuda` | `mps`.
-- `warmup`: default 10.
-- `iters`: default 100.
+- `warmup`: por defecto 10.
+- `iters`: por defecto 100.
 
-## Checks
+## Comprobaciones
 
-### 1. Warmup
-Run the model `warmup` times without timing. Catches first-forward JIT compilation and cold cache effects.
+### 1. Calentamiento
+Ejecuta el modelo `warmup` veces sin cronometrar. Atrapa la compilación JIT de la primera pasada y los efectos de caché fría.
 
-### 2. Synchronisation
-For `cuda`, call `torch.cuda.synchronize()` before and after each timed forward pass.
-For `mps`, call `torch.mps.synchronize()`.
+### 2. Sincronización
+Para `cuda`, llama a `torch.cuda.synchronize()` antes y después de cada pasada cronometrada.
+Para `mps`, llama a `torch.mps.synchronize()`.
 
-### 3. Timer
-Use `time.perf_counter()` for wall-clock measurement. Convert to milliseconds.
+### 3. Cronómetro
+Usa `time.perf_counter()` para la medición de reloj de pared. Convierte a milisegundos.
 
 ### 4. Percentiles
-Sort the full list of timings. Report `p50, p90, p95, p99, mean, std`.
+Ordena la lista completa de tiempos. Informa de `p50, p90, p95, p99, mean, std`.
 
-### 5. Memory
-For `cuda`, call `torch.cuda.max_memory_allocated()` after the run and subtract any baseline.
-For `cpu`, use `tracemalloc` or `psutil.Process().memory_info().rss` before and after.
+### 5. Memoria
+Para `cuda`, llama a `torch.cuda.max_memory_allocated()` tras la ejecución y resta cualquier línea base.
+Para `cpu`, usa `tracemalloc` o `psutil.Process().memory_info().rss` antes y después.
 
-### 6. Batch-size sweep
-Optionally repeat the benchmark for `batch_size in [1, 4, 16, 32]` to reveal throughput vs latency tradeoffs.
+### 6. Barrido de tamaño de lote
+Opcionalmente repite la medición para `batch_size in [1, 4, 16, 32]` para revelar los compromisos entre rendimiento y latencia.
 
-## Output template
+## Plantilla de salida
 
 ```python
 import time
@@ -106,10 +106,10 @@ def profile(model, input_shape, device="cpu", warmup=10, iters=100):
     return report
 ```
 
-## Rules
+## Reglas
 
-- Always run warmup; never trust a first-forward timing.
-- Percentiles, not mean — a single outlier can double the mean but barely move p50.
-- Use the same input_shape as production; latency on 224x224 is not latency on 384x384.
-- For CUDA, never omit `torch.cuda.synchronize()`; the numbers are meaningless without it.
-- Log the torch version, CUDA version, and device name alongside the numbers — they stop being comparable otherwise.
+- Ejecuta siempre el calentamiento; nunca te fíes del tiempo de la primera pasada.
+- Percentiles, no media: un solo valor atípico puede duplicar la media pero apenas mover el p50.
+- Usa el mismo input_shape que en producción; la latencia a 224x224 no es la latencia a 384x384.
+- Para CUDA, nunca omitas `torch.cuda.synchronize()`; los números no significan nada sin ello.
+- Registra la versión de torch, la versión de CUDA y el nombre del dispositivo junto a los números: sin eso dejan de ser comparables.

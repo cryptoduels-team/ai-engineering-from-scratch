@@ -1,6 +1,6 @@
 # Un actor agente con estado
 
-> Un agente que escribe cada turno en un directorio durable conserva su conversación bajo ambas fidelidades de snapshot, y la fidelidad decide qué más conserva y qué tan rápido regresa.
+> Un agente que escribe cada turno en un directorio durable conserva su conversación bajo ambas fidelidades de snapshot, y decide qué más guarda y cuánto tarda.
 
 Tienes un agente que habla con un modelo y conserva una conversación. Quieres ejecutar una copia para cada usuario, y no quieres pagar por un pod mientras el usuario lee la respuesta. La pregunta que decide tu diseño es simple. ¿Qué sigue sabiendo el agente después de un suspend?
 
@@ -109,7 +109,7 @@ id: fig-9-2b
 kind: chart
 title: el tiempo de un turno, por fidelidad y por el estado del actor
 claim: Un turno que restauró al actor tomó 0.30 segundos bajo fidelidad de memoria y 4.5 a 5.1 segundos bajo fidelidad de volumes.
-caption: Cada punto es un turno. El grupo de izquierda es un turno en un actor en ejecución, y el grupo de derecha es un turno que tuvo que restaurar al actor primero. De capture/lab/summary/demos-x86.json.
+caption: Cada punto es un turno. El grupo de izquierda es un turno en un actor en ejecución. El grupo de derecha es un turno que tuvo que restaurar al actor primero. De capture/lab/summary/demos-x86.json.
 ```
 
 | Turno | Fidelidad de memoria | Fidelidad de volumes |
@@ -120,7 +120,7 @@ caption: Cada punto es un turno. El grupo de izquierda es un turno en un actor e
 
 El log de lifecycle del actor muestra adónde va el tiempo. Bajo fidelidad de memoria la restauración tomó 0.15 a 0.17 segundos. Bajo fidelidad de volumes tomó 4.3 a 4.8 segundos, porque la sandbox inicia la imagen y arranca Python cada vez. No medimos qué parte de ese arranque es la más grande.
 
-Este resultado difiere del run con kagent en [kagent 1.0 en Substrate](#s-kagent-on-substrate), donde un resume bajo fidelidad de volumes tomó 0.38 segundos. El harness de kagent es un programa compilado en otra imagen. Tu propia imagen decide este número, así que mídelo antes de elegir.
+Este resultado difiere de la ejecución con kagent en [kagent 1.0 en Substrate](#s-kagent-on-substrate), donde un resume bajo fidelidad de volumes tomó 0.38 segundos. El harness de kagent es un programa compilado en otra imagen. Tu propia imagen decide este número, así que mídelo antes de elegir.
 
 ## Límites de la demo
 

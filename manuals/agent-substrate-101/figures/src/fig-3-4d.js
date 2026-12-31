@@ -23,7 +23,7 @@ module.exports = figure('fig-3-4d', {
 }, f => {
   const c = chart(f, { x: 52, y: 40, w: 330, h: 270, xDomain: [0, 550], yDomain: [0, 550], xTicks: [0, 200, 500], yTicks: [0, 100, 200, 300, 400, 500], xFormat: v => String(v), xLabel: 'memoria que retiene el actor, MiB', yLabel: 'snapshot en el node, MiB' });
   f.rule(c.px(0), c.py(0), c.px(550), c.py(550), { hue: 'ink-soft', dash: 'dashed' });
-  f.text(c.px(300), c.py(420), 'el tamaño iguala la memoria retenida', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
+  f.text(c.px(540), c.py(545), 'el tamaño iguala la memoria retenida', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
 
   const right = c.px(550) + 14;
   fills.forEach((fill, index) => {

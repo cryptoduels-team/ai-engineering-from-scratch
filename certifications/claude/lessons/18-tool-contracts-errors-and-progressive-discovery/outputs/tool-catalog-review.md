@@ -1,34 +1,43 @@
-# Tool Catalog Review: Support Evidence
+---
+description: El rol de política recibe búsqueda de política activa y consulta de fuente, pero no herramientas de cuenta ni capacidad de escritura.
+---
 
-## Catalog Boundary
+# Revisión del catálogo de herramientas: evidencia de soporte
 
-The policy role receives active-policy search and source lookup. It receives no
-account tool or write capability. Every tool has a tenant-aware execution scope.
+## Límite del catálogo
 
-## Tool Contracts
+El rol de política recibe búsqueda de política activa y consulta de fuente. No
+recibe herramientas de cuenta ni capacidad de escritura. Cada herramienta tiene
+un alcance de ejecución por tenant.
 
-`search_active_policy`: use when a support policy governs the answer; do not use
-for account facts or public research. `read_assigned_account`: use when the
-authenticated case needs account facts; do not use for policy or other tenants.
+## Contratos de herramienta
 
-## Error Matrix
+`search_active_policy`: úsala cuando una política de soporte gobierna la
+respuesta; no la uses para datos de cuenta ni investigación pública.
+`read_assigned_account`: úsala cuando el caso autenticado necesita datos de
+cuenta; no la uses para políticas ni para otros tenants.
 
-Validation is retryable only after changed input. Authorization is non-retryable
-until access or approval changes. A dependency timeout is retryable once and
-preserves any partial result plus trace ID.
+## Matriz de errores
 
-## Progressive Discovery
+La validación solo es reintentable después de cambiar la entrada. La
+autorización no es reintentable hasta que cambien el acceso o la aprobación. Un
+timeout de dependencia es reintentable una vez y conserva cualquier resultado
+parcial junto con el ID de traza.
 
-The starting surface exposes search for capability names allowed to the role.
-Specialized definitions load only after scoped discovery; restricted names are
-not revealed.
+## Descubrimiento progresivo
 
-## Authorization
+La superficie inicial expone la búsqueda de nombres de capacidad permitidos para
+el rol. Las definiciones especializadas se cargan solo después de un
+descubrimiento acotado; los nombres restringidos no se revelan.
 
-Discovery never grants execution. The service checks principal, tenant, current
-scope, object ownership, and bound approval for every call.
+## Autorización
 
-## Selection Fixtures
+El descubrimiento nunca concede ejecución. El servicio comprueba el principal,
+el tenant, el alcance actual, la propiedad del objeto y la aprobación vinculada
+en cada llamada.
 
-Twelve fixtures cover policy versus account questions, public research, no-tool
-answers, validation, authorization, conflict, timeout, and partial results.
+## Fixtures de selección
+
+Doce fixtures cubren preguntas de política frente a preguntas de cuenta,
+investigación pública, respuestas sin herramienta, validación, autorización,
+conflicto, timeout y resultados parciales.

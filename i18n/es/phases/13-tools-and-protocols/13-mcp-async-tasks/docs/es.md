@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript
-**Prerequisites:** Phase 13 · 09 (transportes), Phase 13 · 11 (MRTR sin estado), Phase 13 · 12 (elicitation)
+**Prerequisites:** Fase 13 · 09 (transportes), Fase 13 · 11 (MRTR sin estado), Fase 13 · 12 (elicitation)
 **Time:** ~90 minutos
 
 ## Objetivos de aprendizaje
@@ -191,8 +191,8 @@ La propia `tasks/get` se completó, así que su resultado siempre tiene `resultT
 Esta distinción evita un error de parser común:
 
 ```text
-result.resultType = complete    means the tasks/get RPC finished
-result.status = working        means the represented job is still running
+result.resultType = complete    significa que el RPC tasks/get terminó
+result.status = working        significa que el trabajo representado sigue en ejecución
 ```
 
 No existe una llamada `tasks/result`. Cuando la tarea se completa, la siguiente respuesta de `tasks/get` inserta en línea la `CallToolResult` original bajo `result`:

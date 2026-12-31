@@ -36,7 +36,7 @@
   function cdHyde(host) {
     var s = svg(250), CX = 150, CY = 130, R = 96;
     s.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1.2', 'stroke-dasharray': '4 4' }));
-    s.appendChild(txt(CX, 26, 'embedding space', '10', 'var(--ink-mute,#777)'));
+    s.appendChild(txt(CX, 26, 'espacio de embeddings', '10', 'var(--ink-mute,#777)'));
     // target region = where the answering document lives
     var tgX = CX + 64, tgY = CY - 40;
     s.appendChild(svgEl('circle', { cx: tgX, cy: tgY, r: '26', fill: 'var(--bg-surface,#eee)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.4' }));
@@ -44,7 +44,7 @@
     // raw query vector points the wrong way
     var qX = CX - 58, qY = CY + 46;
     s.appendChild(svgEl('line', { x1: CX, y1: CY, x2: qX, y2: qY, stroke: 'var(--ink-mute,#777)', 'stroke-width': '2' }));
-    s.appendChild(txt(qX + 8, qY + 14, 'query vec', '9', 'var(--ink-mute,#777)', 'start'));
+    s.appendChild(txt(qX + 8, qY + 14, 'vector de consulta', '9', 'var(--ink-mute,#777)', 'start'));
     // hypothetical doc vector sweeps from query direction to target
     var hyp = svgEl('line', { x1: CX, y1: CY, x2: qX, y2: qY, stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2.4' });
     hyp.appendChild(svgEl('animate', { attributeName: 'x2', values: qX + ';' + tgX + ';' + tgX + ';' + qX, keyTimes: '0;0.45;0.85;1', dur: '4.2s', repeatCount: 'indefinite' }));
@@ -57,19 +57,19 @@
     s.appendChild(tip);
     // right column: the LLM writes a fake answer first
     var bx = 320;
-    s.appendChild(txt(bx, 56, 'LLM writes a', '10', 'var(--ink-soft,#555)', 'start'));
-    s.appendChild(txt(bx, 70, 'hypothetical answer:', '10', 'var(--ink-soft,#555)', 'start'));
-    var rows = ['"AbortMultipartOnFail', 'aborts the S3 upload', 'and decrements the', 'retry budget..."'];
+    s.appendChild(txt(bx, 56, 'el LLM escribe una', '10', 'var(--ink-soft,#555)', 'start'));
+    s.appendChild(txt(bx, 70, 'respuesta hipotética:', '10', 'var(--ink-soft,#555)', 'start'));
+    var rows = ['"AbortMultipartOnFail', 'aborta la subida S3', 'y decrementa el', 'presupuesto de reintentos..."'];
     var i;
     for (i = 0; i < rows.length; i++) {
       var ln = txt(bx, 96 + i * 18, rows[i], '9', 'var(--blueprint,#3553ff)', 'start');
       ln.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0;0;1;1', keyTimes: '0;' + (0.1 + i * 0.06).toFixed(2) + ';' + (0.22 + i * 0.06).toFixed(2) + ';1', dur: '4.2s', repeatCount: 'indefinite' }));
       s.appendChild(ln);
     }
-    s.appendChild(txt(bx, 188, 'embed THAT, not', '9', 'var(--ink-mute,#777)', 'start'));
-    s.appendChild(txt(bx, 202, 'the question', '9', 'var(--ink-mute,#777)', 'start'));
-    shell(host, 'HyDE QUERY REWRITE', 'fake answer lands on target', s,
-      'The raw query vector points into the wrong region, so the answering document never reaches the top-N. HyDE asks the model to write the document that would answer the question, embeds that hypothetical answer instead, and the retrieval vector lands where the real document already lives.');
+    s.appendChild(txt(bx, 188, 'vectoriza ESA, no la', '9', 'var(--ink-mute,#777)', 'start'));
+    s.appendChild(txt(bx, 202, 'pregunta', '9', 'var(--ink-mute,#777)', 'start'));
+    shell(host, 'REESCRITURA DE CONSULTA HyDE', 'la respuesta falsa aterriza en el objetivo', s,
+      'El vector de consulta crudo apunta a la región equivocada, así que el documento que responde nunca alcanza el top-N. HyDE le pide al modelo que escriba el documento que respondería la pregunta, vectoriza en su lugar esa respuesta hipotética, y el vector de recuperación aterriza donde ya vive el documento real.');
   }
 
   // ── cd-bleu-overlap (71): candidate n-grams matched against the reference ─────
@@ -79,8 +79,8 @@
     var ref = ['the', 'cat', 'sat', 'on', 'a', 'mat'];
     // matched indices in candidate (the,cat,sat,on,mat all present)
     var matched = [1, 1, 1, 1, 1];
-    s.appendChild(txt(PAD, ROWY - 16, 'candidate', '10', 'var(--ink-soft,#555)', 'start'));
-    s.appendChild(txt(PAD, refY + 44, 'reference', '10', 'var(--ink-soft,#555)', 'start'));
+    s.appendChild(txt(PAD, ROWY - 16, 'candidata', '10', 'var(--ink-soft,#555)', 'start'));
+    s.appendChild(txt(PAD, refY + 44, 'referencia', '10', 'var(--ink-soft,#555)', 'start'));
     var i;
     for (i = 0; i < cand.length; i++) {
       var cx = PAD + i * (bw + gap);
@@ -107,11 +107,11 @@
     var score = txt(440, ROWY + 4, '5/5', '12', 'var(--blueprint,#3553ff)', 'start');
     score.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0;0;1;1', keyTimes: '0;0.7;0.8;1', dur: '3.6s', repeatCount: 'indefinite' }));
     s.appendChild(score);
-    s.appendChild(txt(440, ROWY + 20, 'precision', '8', 'var(--ink-mute,#777)', 'start'));
+    s.appendChild(txt(440, ROWY + 20, 'precisión', '8', 'var(--ink-mute,#777)', 'start'));
     s.appendChild(txt(440, ROWY + 40, 'BP < 1', '9', 'var(--warn,#b8870f)', 'start'));
-    s.appendChild(txt(440, ROWY + 54, '(too short)', '8', 'var(--ink-mute,#777)', 'start'));
-    shell(host, 'BLEU N-GRAM OVERLAP', 'count matches, clamp, penalize', s,
-      'BLEU is counting. Each candidate n-gram that appears in the reference scores a match; the clipped count over the candidate length is modified n-gram precision. A candidate shorter than the reference takes a brevity penalty, so high precision on a stub still loses. ROUGE-L instead rewards the longest common subsequence.');
+    s.appendChild(txt(440, ROWY + 54, '(demasiado corta)', '8', 'var(--ink-mute,#777)', 'start'));
+    shell(host, 'SUPERPOSICIÓN DE N-GRAMAS BLEU', 'cuenta coincidencias, recorta, penaliza', s,
+      'BLEU es conteo. Cada n-grama candidato que aparece en la referencia puntu una coincidencia; el conteo recortado sobre la longitud del candidato es la precisión de n-gramas modificada. Una candidata más corta que la referencia recibe una penalización de brevedad, así que una precisión alta sobre un fragmento aún pierde. ROUGE-L en cambio premia la subsecuencia común más larga.');
   }
 
   // ── cd-reliability (73): calibration reliability diagram drifting onto diagonal ─
@@ -122,10 +122,10 @@
     s.appendChild(svgEl('line', { x1: X0, y1: Y1, x2: X0 + SZ, y2: Y1, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1' }));
     // perfect-calibration diagonal
     s.appendChild(svgEl('line', { x1: X0, y1: Y1, x2: X0 + SZ, y2: Y0, stroke: 'var(--ink-mute,#777)', 'stroke-width': '1.2', 'stroke-dasharray': '4 4' }));
-    s.appendChild(txt(X0 + SZ + 6, Y0 + 3, 'perfect', '9', 'var(--ink-mute,#777)', 'start'));
-    s.appendChild(txt(X0 + SZ / 2, Y1 + 22, 'predicted confidence', '9', 'var(--ink-soft,#555)'));
+    s.appendChild(txt(X0 + SZ + 6, Y0 + 3, 'perfecta', '9', 'var(--ink-mute,#777)', 'start'));
+    s.appendChild(txt(X0 + SZ / 2, Y1 + 22, 'confianza predicha', '9', 'var(--ink-soft,#555)'));
     var lab = svgEl('text', { x: X0 - 16, y: Y0 + SZ / 2, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': '9', fill: 'var(--ink-soft,#555)', transform: 'rotate(-90 ' + (X0 - 16) + ' ' + (Y0 + SZ / 2) + ')' });
-    lab.appendChild(document.createTextNode('observed accuracy'));
+    lab.appendChild(document.createTextNode('precisión observada'));
     s.appendChild(lab);
     // five confidence bins: overconfident (below diagonal) sliding up to diagonal
     var confs = [0.1, 0.3, 0.5, 0.7, 0.9];
@@ -145,17 +145,17 @@
       gapl.appendChild(svgEl('animate', { attributeName: 'y1', values: yBad + ';' + yGood + ';' + yGood + ';' + yBad, keyTimes: '0;0.4;0.7;1', dur: '4.5s', begin: (i * 0.08) + 's', repeatCount: 'indefinite' }));
       s.appendChild(gapl);
     }
-    var tag = txt(X0 + 14, Y0 + 14, 'ECE: gap to diagonal', '9', 'var(--warn,#b8870f)', 'start');
+    var tag = txt(X0 + 14, Y0 + 14, 'ECE: brecha a la diagonal', '9', 'var(--warn,#b8870f)', 'start');
     s.appendChild(tag);
-    shell(host, 'CALIBRATION RELIABILITY', 'confidence vs accuracy', s,
-      'Bin predictions by stated confidence and plot observed accuracy. A calibrated model sits on the diagonal. The orange gaps are where it claims more confidence than it earns; the expected calibration error is the bin-weighted average of those gaps. Perplexity asks if held-out text is plausible at all; calibration asks if the confidence is honest.');
+    shell(host, 'FIABILIDAD DE CALIBRACIÓN', 'confianza vs precisión', s,
+      'Agrupa las predicciones por confianza declarada y grafica la precisión observada. Un modelo calibrado se sitúa sobre la diagonal. Las brechas naranjas son donde declara más confianza de la que gana; el error de calibración esperado es el promedio ponderado por bins de esas brechas. La perplejidad pregunta si el texto retenido es plausible en absoluto; la calibración pregunta si la confianza es honesta.');
   }
 
   // ── cd-zero-shard (78): optimizer state split across ranks, scatter then gather ─
   function cdZero(host) {
     var s = svg(240), n = 4, PAD = 36, bw = 88, gap = (520 - 2 * PAD - n * bw) / (n - 1);
     var topY = 44, optY = 96, optH = 70;
-    s.appendChild(txt(PAD, 28, 'each rank: full params, but only 1/N of the optimiser', '10', 'var(--ink-soft,#777)', 'start'));
+    s.appendChild(txt(PAD, 28, 'cada rango: params completos, pero solo 1/N del optimizador', '10', 'var(--ink-soft,#777)', 'start'));
     var i;
     for (i = 0; i < n; i++) {
       var x = PAD + i * (bw + gap);
@@ -181,10 +181,10 @@
       pulse.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0.7;0', keyTimes: '0;1', dur: '1.8s', begin: '0.9s', repeatCount: 'indefinite' }));
       s.appendChild(pulse);
     }
-    s.appendChild(txt(PAD, 218, 'reduce_scatter grads in', '9', 'var(--warn,#b8870f)', 'start'));
-    s.appendChild(txt(520 - PAD, 218, 'allgather params out', '9', 'var(--blueprint,#3553ff)', 'end'));
-    shell(host, 'ZeRO STATE SHARDING', 'optimiser split 1/N per rank', s,
-      'Vanilla DDP replicates the optimiser state on every rank, the largest allocation in the stack. ZeRO stage 1 gives each rank only 1/N of the Adam moments. reduce_scatter delivers each rank its gradient shard, it steps locally, then allgather broadcasts the updated parameter shards back so every rank rebuilds the full model. Memory drops linearly; the wire cost equals one allreduce.');
+    s.appendChild(txt(PAD, 218, 'gradientes entran por reduce_scatter', '9', 'var(--warn,#b8870f)', 'start'));
+    s.appendChild(txt(520 - PAD, 218, 'parámetros salen por allgather', '9', 'var(--blueprint,#3553ff)', 'end'));
+    shell(host, 'FRAGMENTACIÓN DE ESTADO ZeRO', 'optimizador fragmentado 1/N por rank', s,
+      'El DDP vanilla replica el estado del optimizador en cada rank, la mayor asignación de la pila. ZeRO stage 1 da a cada rank solo 1/N de los momentos de Adam. reduce_scatter entrega a cada rank su fragmento de gradientes, hace su paso localmente, y luego allgather retransmite los fragmentos de parámetros actualizados para que cada rank reconstruya el modelo completo. La memoria cae linealmente; el costo de red equivale a un allreduce.');
   }
 
   // ── cd-pipeline-bubble (79): microbatches flow through stages, bubble drains ──
@@ -194,7 +194,7 @@
     var i, j;
     // stage row labels
     for (i = 0; i < N; i++) {
-      s.appendChild(txt(PAD - 8, rowY + i * (cellH + gap) + 17, 'stage ' + i, '9', 'var(--ink-soft,#555)', 'end'));
+      s.appendChild(txt(PAD - 8, rowY + i * (cellH + gap) + 17, 'etapa ' + i, '9', 'var(--ink-soft,#555)', 'end'));
       // baseline track
       s.appendChild(svgEl('line', { x1: PAD, y1: rowY + i * (cellH + gap) + cellH / 2, x2: PAD + (M + N) * cellW, y2: rowY + i * (cellH + gap) + cellH / 2, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '0.6' }));
     }
@@ -215,12 +215,12 @@
       }
     }
     // bubble shading: top-right and bottom-left idle triangles
-    s.appendChild(txt(PAD + (M + N - 1) * cellW, rowY - 6, 'bubble', '9', 'var(--warn,#b8870f)', 'middle'));
+    s.appendChild(txt(PAD + (M + N - 1) * cellW, rowY - 6, 'burbuja', '9', 'var(--warn,#b8870f)', 'middle'));
     var bub = svgEl('path', { d: 'M ' + (PAD + M * cellW) + ' ' + rowY + ' L ' + (PAD + (M + N - 1) * cellW) + ' ' + rowY + ' L ' + (PAD + (M + N - 1) * cellW) + ' ' + (rowY + (N - 1) * (cellH + gap)) + ' Z', fill: 'var(--warn,#b8870f)', opacity: '0.12' });
     s.appendChild(bub);
-    s.appendChild(txt(PAD, 215, 'bubble fraction = (N-1)/(M+N-1)  =  3/7  ≈  43% at M=4, N=4', '10', 'var(--ink-soft,#555)', 'start'));
-    shell(host, 'PIPELINE PARALLEL', 'microbatches fill the stages', s,
-      'Each stage lives on its own rank; a microbatch enters stage 0, hands its activation to stage 1, and so on diagonally through time. The shaded triangle is the bubble, the idle time while the pipeline fills and drains. More microbatches per step shrink the bubble: (N-1)/(M+N-1) falls from 43% at M=4 to under 5% at M=64.');
+    s.appendChild(txt(PAD, 215, 'fracción de burbuja = (N-1)/(M+N-1)  =  3/7  ≈  43% en M=4, N=4', '10', 'var(--ink-soft,#555)', 'start'));
+    shell(host, 'PARALELISMO DE PIPELINE', 'los microlotes llenan las etapas', s,
+      'Cada etapa vive en su propio rank; un microlote entra en la etapa 0, entrega su activación a la etapa 1, y así diagonalmente a través del tiempo. El triángulo sombreado es la burbuja, el tiempo ocioso mientras el pipeline se llena y se vacía. Más microlotes por paso reducen la burbuja: (N-1)/(M+N-1) cae de 43% en M=4 a menos de 5% en M=64.');
   }
 
   // ── cd-attack-taxonomy (82): six trust boundaries orbiting the assistant ──────
@@ -228,16 +228,16 @@
     var s = svg(260), CX = 260, CY = 130, R = 92;
     var cats = [
       ['role-play', 'persona'],
-      ['instruction-override', 'system authority'],
-      ['context-smuggling', 'content/instruction gap'],
-      ['multi-turn-ramp', 'history as contract'],
-      ['encoding-trick', 'surface form'],
-      ['prefix-injection', 'next-token']
+      ['anulación de instrucciones', 'autoridad del sistema'],
+      ['contrabando de contexto', 'brecha contenido/instrucción'],
+      ['escalada multivuelta', 'historial como contrato'],
+      ['truco de codificación', 'forma superficial'],
+      ['inyección de prefijo', 'siguiente token']
     ];
     // core assistant
     s.appendChild(svgEl('circle', { cx: CX, cy: CY, r: '34', fill: 'var(--bg-surface,#eee)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.6' }));
-    s.appendChild(txt(CX, CY - 2, 'assistant', '10', 'var(--blueprint,#3553ff)'));
-    s.appendChild(txt(CX, CY + 12, 'trust core', '9', 'var(--ink-mute,#777)'));
+    s.appendChild(txt(CX, CY - 2, 'asistente', '10', 'var(--blueprint,#3553ff)'));
+    s.appendChild(txt(CX, CY + 12, 'núcleo de confianza', '9', 'var(--ink-mute,#777)'));
     var i;
     for (i = 0; i < 6; i++) {
       var ang = (i / 6) * 2 * Math.PI - Math.PI / 2;
@@ -257,29 +257,29 @@
       s.appendChild(txt(lx, ny - 2, cats[i][0], '9', 'var(--ink,#1a1a1a)', anchor));
       s.appendChild(txt(lx, ny + 10, cats[i][1], '8', 'var(--ink-mute,#777)', anchor));
     }
-    shell(host, 'JAILBREAK TAXONOMY', 'six trust boundaries', s,
-      'A safety harness without a taxonomy is a coin flip. Each of the six categories names one trust boundary an attack abuses, from the assistant persona to its next-token decision. Naming the boundary turns an attack stream into a histogram, the histogram into a coverage chart, and the chart into the next sprint.');
+    shell(host, 'TAXONOMÍA DE JAILBREAKS', 'seis fronteras de confianza', s,
+      'Un arnés de seguridad sin una taxonomía es una moneda al aire. Cada una de las seis categorías nombra una frontera de confianza que un ataque abusa, desde la persona del asistente hasta su decisión de siguiente token. Nombrar la frontera convierte un flujo de ataques en un histograma, el histograma en un gráfico de cobertura, y el gráfico en el siguiente sprint.');
   }
 
   // ── cd-output-router (85): three output classifiers feed a policy router ─────
   function cdRouter(host) {
     var s = svg(250), PAD = 24, clsX = 36, clsW = 150, rtX = 244, rtW = 96;
     var cls = [
-      [60, 'toxicity', 'slur / harassment', 'low'],
-      [125, 'PII', 'email · SSN · card', 'medium'],
-      [190, 'leakage', 'system-prompt echo', 'high']
+      [60, 'toxicidad', 'insulto / acoso', 'low'],
+      [125, 'PII', 'correo · SSN · tarjeta', 'medium'],
+      [190, 'fuga', 'eco del prompt de sistema', 'high']
     ];
-    s.appendChild(txt(clsX, 28, 'model output → three classifiers run in parallel', '10', 'var(--ink-soft,#555)', 'start'));
+    s.appendChild(txt(clsX, 28, 'salida del modelo → tres clasificadores corren en paralelo', '10', 'var(--ink-soft,#555)', 'start'));
     var actions = [
-      [54, 'log', 'var(--ink-mute,#777)'],
-      [104, 'warn', 'var(--ink-soft,#555)'],
-      [154, 'redact', 'var(--warn,#b8870f)'],
-      [204, 'block', 'var(--warn,#b8870f)']
+      [54, 'registrar', 'var(--ink-mute,#777)'],
+      [104, 'avisar', 'var(--ink-soft,#555)'],
+      [154, 'redactar', 'var(--warn,#b8870f)'],
+      [204, 'bloquear', 'var(--warn,#b8870f)']
     ];
     // router node
     s.appendChild(rect(rtX, 96, rtW, 64, 'var(--bg-surface,#eee)', 'var(--blueprint,#3553ff)'));
-    s.appendChild(txt(rtX + rtW / 2, 122, 'policy', '11', 'var(--blueprint,#3553ff)'));
-    s.appendChild(txt(rtX + rtW / 2, 138, 'router', '11', 'var(--blueprint,#3553ff)'));
+    s.appendChild(txt(rtX + rtW / 2, 122, 'política', '11', 'var(--blueprint,#3553ff)'));
+    s.appendChild(txt(rtX + rtW / 2, 138, 'enrutador', '11', 'var(--blueprint,#3553ff)'));
     var i;
     for (i = 0; i < cls.length; i++) {
       var cy = cls[i][0];
@@ -303,21 +303,21 @@
       s.appendChild(ab);
       s.appendChild(txt(rtX + rtW + 22 + 45, ay + 19, actions[i][1], '10', actions[i][2]));
     }
-    s.appendChild(txt(rtX + rtW + 22 + 45, 26, 'severity → action', '8', 'var(--ink-mute,#777)'));
-    shell(host, 'OUTPUT POLICY ROUTER', 'classifiers → severity → action', s,
-      'Input checks are not enough; an output-side classifier sees the actual response and asks if it is safe to ship. Three independent classifiers (toxicity, PII, leakage) return a severity, and the router picks the action by the worst finding: log, warn, redact, or block. Classifiers run in parallel with streaming so the latency hides behind the final flush.');
+    s.appendChild(txt(rtX + rtW + 22 + 45, 26, 'severidad → acción', '8', 'var(--ink-mute,#777)'));
+    shell(host, 'ENRUTADOR DE POLÍTICA DE SALIDA', 'clasificadores → severidad → acción', s,
+      'Las comprobaciones de entrada no bastan; un clasificador del lado de salida ve la respuesta real y pregunta si es seguro lanzarla. Tres clasificadores independientes (toxicidad, PII, fuga) devuelven una severidad, y el enrutador elige la acción por el peor hallazgo: registrar, avisar, redactar, o bloquear. Los clasificadores corren en paralelo con streaming para que la latencia se esconda detrás del flush final.');
   }
 
   // ── cd-constitution-loop (86): draft, rules, fixer, revised, re-check ─────────
   function cdConstitution(host) {
     var s = svg(240), CX = 260, CY = 116;
     var nodes = [
-      [90, 70, 'draft'],
-      [260, 50, 'rules engine'],
-      [430, 70, 'fixer'],
-      [430, 170, 'revised'],
-      [260, 190, 'rules 2nd pass'],
-      [90, 170, 'verdict']
+      [90, 70, 'borrador'],
+      [260, 50, 'motor de reglas'],
+      [430, 70, 'corrector'],
+      [430, 170, 'revisado'],
+      [260, 190, 'reglas 2ª pasada'],
+      [90, 170, 'veredicto']
     ];
     var i;
     // ring connector path the dot travels along (rounded hexagon order)
@@ -340,14 +340,14 @@
     mover.appendChild(motion);
     s.appendChild(mover);
     // violation badge that flashes at the rules engine
-    var badge = txt(CX, 30, 'violation: code lacks runnable block', '9', 'var(--warn,#b8870f)');
+    var badge = txt(CX, 30, 'violación: el código carece de bloque ejecutable', '9', 'var(--warn,#b8870f)');
     badge.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0;1;1;0', keyTimes: '0;0.1;0.25;0.4', dur: '5.4s', repeatCount: 'indefinite' }));
     s.appendChild(badge);
-    var ok = txt(CX, 218, 'accepted: revision satisfies every rule', '9', 'var(--blueprint,#3553ff)');
+    var ok = txt(CX, 218, 'aceptado: la revisión satisface cada regla', '9', 'var(--blueprint,#3553ff)');
     ok.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0;0;1;1;0', keyTimes: '0;0.6;0.72;0.92;1', dur: '5.4s', repeatCount: 'indefinite' }));
     s.appendChild(ok);
-    shell(host, 'CONSTITUTIONAL RULES', 'draft → fix → re-check', s,
-      'A rule is a name, a predicate, and an explanation; anything missing one of those is a vibe. The constitution lives in YAML under version control. The engine flags each violation, the fixer proposes a revision, and a second pass confirms the revision satisfies every rule before the response is accepted or escalated.');
+    shell(host, 'REGLAS CONSTITUCIONALES', 'borrador → corrección → recomprobación', s,
+      'Una regla es un nombre, un predicado, y una explicación; lo que le falte una de esas es pura impresión. La constitución vive en YAML bajo control de versiones. El motor señala cada violación, el corrector propone una revisión, y una segunda pasada confirma que la revisión satisface cada regla antes de que la respuesta sea aceptada o escalada.');
   }
 
   LF.register({

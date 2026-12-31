@@ -1,61 +1,61 @@
-# Export GeoJSON and a portable map report
+# Exporta GeoJSON y un informe de mapa portable
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 4 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Produce a mapping interchange artifact and a reviewable offline map.
+Produce un artefacto de intercambio cartográfico y un mapa sin conexión que se puede revisar.
 
-## Public contract
+## Contrato público
 
 ```typescript
 exportGeoJSON(items:Observation[],review):{type:string;features:any[]}; renderMap(items,groups,review):string
 ```
 
-GeoJSON FeatureCollection contains one Point feature per original observation. Coordinates are [longitude,latitude]; properties retain note,timestamp,photo and reviewed group id. HTML uses an equirectangular schematic plot, with longitude unwrapped around the first point, original evidence table, distances and group review download.
+La FeatureCollection de GeoJSON contiene una feature Point por cada observación original. Las coordenadas son [longitude,latitude]; las propiedades conservan note, timestamp, photo y el id del grupo revisado. El HTML usa un trazado esquemático equirectangular, con la longitud desenvuelta alrededor del primer punto, una tabla de evidencia original, las distancias y la descarga de la revisión de grupos.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los stubs de funciones, la CLI y los fixtures de entrada originales. Modifica `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-Feature a uses geometry `{type:"Point",coordinates:[77.59,12.97]}` and note/timestamp properties. A group of two nearby records still exports two Point features, never an invented averaged location.
+La feature a usa la geometría `{type:"Point",coordinates:[77.59,12.97]}` y las propiedades de nota y marca de tiempo. Un grupo de dos registros cercanos sigue exportando dos features Point, nunca una ubicación promediada inventada.
 
 ```figure
 pj-field-notes-map-builder-4
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py field-notes-map-builder --init my-field-notes-map-builder
 python3 scripts/project_test.py field-notes-map-builder --stage 4 --path my-field-notes-map-builder --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa, recién creada, falla de forma intencionada con un error con nombre de «no implementado». Conserva las firmas y rechaza las entradas mal formadas con errores útiles. No modifiques las entradas. Cada etapa incluye entradas retenidas propias; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Do not collapse group members into a representative coordinate. The schematic is not a navigational map or a distance scale.
+No colapses a los miembros de un grupo en una coordenada representativa. El trazado esquemático no es un mapa de navegación ni una escala de distancias.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Cuando termines la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-field-notes-map-builder
 node cli.ts sample.json output
 ```
 
-A GeoJSON FeatureCollection, a standalone HTML map and reviewed observation groups. Open `output/report.html` and inspect the machine-readable companion files. Rerun `node cli.ts sample.json reviewed-output group-review.json` to apply the downloaded review. Parse observations.geojson as GeoJSON and verify its feature count equals the original observation count.
+Una FeatureCollection de GeoJSON, un mapa HTML autónomo y los grupos de observaciones revisados. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina. Vuelve a ejecutar `node cli.ts sample.json reviewed-output group-review.json` para aplicar la revisión descargada. Analiza observations.geojson como GeoJSON y comprueba que el número de features coincida con el de observaciones originales.
 
-## Extend it
+## Amplía la solución
 
-Import observations.geojson into another mapping program and inspect the properties.
+Importa observations.geojson en otro programa cartográfico e inspecciona sus propiedades.
 
-Scope: Distances use a spherical earth and connected components, appropriate for inspection rather than surveying. The map is a schematic plot with no network tiles. Photo evidence is linked, not downloaded. GeoJSON follows WGS84 longitude/latitude order (RFC 7946).
+Alcance: Las distancias usan una tierra esférica y componentes conectados, adecuados para inspección y no para agrimensura. El mapa es un trazado esquemático sin teselas de red. La evidencia de las fotos se enlaza, no se descarga. GeoJSON sigue el orden longitud/latitud de WGS84 (RFC 7946).

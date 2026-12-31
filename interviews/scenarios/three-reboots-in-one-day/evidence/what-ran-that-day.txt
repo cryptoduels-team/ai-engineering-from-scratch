@@ -1,9 +1,9 @@
 title: qué registra el manual sobre la carga de ese día y el guardián
 source: manuals/sglang-101/sections/7-2-sglang-as-an-rl-rollout-engine.md
-lines: 172-174
+lines: 176-178
 lang: text
 note: Lee la proporción de tiempo que el contenedor pasó en pausa y qué números siguen confiando los autores.
 ---
-We ran the same 48 steps twice more, with `MILES_SEED=2` and `MILES_SEED=3`. The variable sets the train seed and the rollout seed. The GB10 shut down three times under this load on 2026-10-18, and its boot list shows three short boots that day. So these runs had a guard. A script paused the container when the GPU reached 84 C, or 80 C in the first 30 minutes. It resumed the container after about 45 to 60 seconds, at 72 C or below.
+Corrimos los mismos 48 pasos dos veces más, con `MILES_SEED=2` y `MILES_SEED=3`. La variable fija la seed de entrenamiento y la de rollout. El GB10 se apagó tres veces bajo esta carga el 2026-10-18, y su lista de arranque muestra tres arranques cortos ese día. Así que estas ejecuciones tuvieron un guard. Un script pausó el contenedor cuando la GPU llegó a 84 C, o 80 C en los primeros 30 minutos. Reanudó el contenedor después de unos 45 a 60 segundos, a 72 C o menos.
 
-Over the 9.3 hours of seeds 2 and 3, the container was paused for about 58 percent of the time. A pause stops the process and does not change its arithmetic. So we read the reward, the lengths, the cut share, and the log-probability gap as valid. We did not test this with a paused and an unpaused run of the same seed. The rollout times are not, and we do not report them for seeds 2 and 3.
+En las 9.3 horas de las seeds 2 y 3, el contenedor estuvo pausado cerca del 58 por ciento del tiempo. Una pausa detiene el proceso y no cambia su aritmética. Así que leemos la recompensa, las longitudes, la parte cortada, y la brecha de log-probabilidad como válidos. No probamos esto con una ejecución pausada y otro sin pausa de la misma seed. Los tiempos de rollout no, y no los reportamos para las seeds 2 y 3.

@@ -15,7 +15,7 @@ const CORE_TERMS = 20;
 const FONT_LINK = 'https://fonts.googleapis.com/css2?family=VT323&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap';
 const THEME_SCRIPT = "(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));function i(){var e=document.getElementById('themeIcon');if(e)e.textContent=r.getAttribute('data-theme')==='light'?'N':'D';}document.addEventListener('DOMContentLoaded',function(){i();var b=document.getElementById('themeToggle');if(b)b.addEventListener('click',function(){var n=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(_){}i();});});})();";
 const GITHUB_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>';
-const SITE_HEADER = `<header class="site-header"><div class="header-inner"><a href="/" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH</a><nav class="header-nav"><a href="/#contents">Contents</a><a href="/catalog">Catalog</a><a href="/roadmap">Roadmap</a><a href="/glossary">Glossary</a><a href="/about">About</a><a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">${GITHUB_ICON}<span class="star-count" data-loading="true" aria-label="GitHub stars">…</span></a></nav><button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button"><span class="theme-icon" id="themeIcon">N</span></button></div></header>`;
+const SITE_HEADER = `<header class="site-header"><div class="header-inner"><a href="/" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH</a><nav class="header-nav"><a href="/#contents">Contenido</a><a href="/catalog">Catálogo</a><a href="/roadmap">Hoja de ruta</a><a href="/glossary">Glosario</a><a href="/about">Acerca de</a><a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">${GITHUB_ICON}<span class="star-count" data-loading="true" aria-label="Estrellas en GitHub">…</span></a></nav><button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button"><span class="theme-icon" id="themeIcon">N</span></button></div></header>`;
 const HEAD_ASSETS = '<link rel="stylesheet" href="/style.css">\n<link rel="stylesheet" href="/hubs.css">';
 const BODY_ASSETS = '<script src="/header.js" defer></script>';
 const EXPLORE_LINKS = [
@@ -25,26 +25,26 @@ const EXPLORE_LINKS = [
 ];
 
 const PHASE_HEADLINES = {
-  'setup-and-tooling': 'Configura un entorno de desarrollo de IA',
-  'math-foundations': 'Aprende matemáticas para machine learning',
-  'ml-fundamentals': 'Aprende machine learning desde cero',
-  'deep-learning-core': 'Aprende aprendizaje profundo desde cero',
-  'computer-vision': 'Aprende visión por computadora desde cero',
+  'setup-and-tooling': 'Configura tu entorno de IA',
+  'math-foundations': 'Matemáticas para IA',
+  'ml-fundamentals': 'Aprendizaje automático desde cero',
+  'deep-learning-core': 'Aprendizaje profundo desde cero',
+  'computer-vision': 'Visión por computadora desde cero',
   'nlp-foundations-to-advanced': 'Aprende PLN desde cero',
   'speech-and-audio': 'Aprende IA de voz y audio desde cero',
   'transformers-deep-dive': 'Aprende transformers desde cero',
   'generative-ai': 'Aprende IA generativa desde cero',
-  'reinforcement-learning': 'Aprende aprendizaje por refuerzo desde cero',
+  'reinforcement-learning': 'Aprendizaje por refuerzo desde cero',
   'llms-from-scratch': 'Construye un LLM desde cero',
   'llm-engineering': 'Aprende ingeniería de LLM',
   'multimodal-ai': 'Aprende IA multimodal desde cero',
-  'tools-and-protocols': 'Aprende llamadas a herramientas y MCP',
+  'tools-and-protocols': 'Llamadas a herramientas y MCP',
   'agent-engineering': 'Construye agentes de IA desde cero',
   'autonomous-systems': 'Aprende sistemas de IA autónomos',
   'multi-agent-and-swarms': 'Aprende sistemas multiagente',
-  'infrastructure-and-production': 'Aprende serving de LLM e infraestructura de IA',
-  'ethics-safety-alignment': 'Aprende ética, seguridad y alineación de la IA',
-  'capstone-projects': 'Proyectos finales de ingeniería de IA',
+  'infrastructure-and-production': 'Infraestructura y servicio de LLM',
+  'ethics-safety-alignment': 'Ética, seguridad y alineación de IA',
+  'capstone-projects': 'Proyectos finales de IA',
 };
 
 function escapeHtml(value) {
@@ -74,7 +74,7 @@ function categoryHref(category) {
 
 function listText(items) {
   if (items.length < 2) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
 }
 
 function phaseLinks(phases) {
@@ -104,8 +104,19 @@ function isPlural(name) {
 }
 
 function hoursText(minutes) {
-  return minutes < 90 ? `about ${minutes} minutes` : `about ${Math.round(minutes / 60)} hours`;
+  return minutes < 90 ? `unos ${minutes} minutos` : `unas ${Math.round(minutes / 60)} horas`;
 }
+
+function lessonNoun(total) {
+  return count(total, 'lección', 'lecciones');
+}
+
+function lessonTypeText(types) {
+  if (types.length === 1) return `, todas de tipo ${types[0][0]}`;
+  if (types.length > 1) return `: ${listText(types.map(([type, value]) => count(value, `lección de tipo ${type}`, `lecciones de tipo ${type}`)))}`;
+  return '';
+}
+
 
 function markdownBlocks(markdown) {
   const blocks = [];
@@ -147,7 +158,7 @@ function phaseGuide(directory, root) {
   for (const block of markdownBlocks(markdown)) {
     if (/^#\s/.test(block) || block.startsWith('|')) continue;
     if (/^##\s/.test(block)) {
-      section = /start this phase/i.test(block) ? 'start' : 'other';
+      section = /(?:start this phase|empieza esta fase)/i.test(block) ? 'start' : 'other';
       continue;
     }
     if (block.startsWith('>')) {
@@ -162,21 +173,21 @@ function phaseGuide(directory, root) {
     if (section === 'intro') {
       const paragraph = standaloneText(block);
       if (!label && paragraph) guide.intro.push(paragraph);
-    } else if (section === 'start' && label && /^prerequisites$/i.test(label[1])) {
+    } else if (section === 'start' && label && /^(?:prerequisites|prerrequisitos)$/i.test(label[1])) {
       guide.prerequisites = standaloneText(block.slice(label[0].length));
     } else if (section === 'start' && label && !guide.start) {
       const link = /\[([^\]]+)\]\(([^)\s]+)\)/.exec(block);
       if (link && !/^[a-z]+:/i.test(link[2])) {
         guide.start = { label: label[1], path: `phases/${directory}/${link[2].replace(/^\.\//, '').replace(/\/+$/, '')}` };
       }
-    } else if (section === 'start' && /^Keep\b/.test(block)) {
+    } else if (section === 'start' && /^(?:Keep|Conserva)\b/.test(block)) {
       guide.record = plainMarkdown(block);
     }
   }
   return guide;
 }
 
-function buildPhaseModels(phases, prerequisites, lessonManifest, minutes, root) {
+function buildPhaseModels(phases, prerequisites, lessonManifest, minutes, root, englishByPath = {}) {
   const models = [];
   for (const phase of phases) {
     const label = phaseLabel(phase.id, phase.name);
@@ -195,6 +206,7 @@ function buildPhaseModels(phases, prerequisites, lessonManifest, minutes, root) 
         title: entry.title,
         summary: clipSentences(entry.excerpt || lesson.summary || entry.description, 200),
         headings: lesson.keywords || '',
+        english: englishByPath[match[1]] || null,
         type: lesson.type || '',
         languages: String(lesson.lang || '').split(',').map(value => value.trim()).filter(value => value && value !== '—'),
         minutes: minutes[match[1]] || 0,
@@ -216,7 +228,7 @@ function buildPhaseModels(phases, prerequisites, lessonManifest, minutes, root) 
       lede: guide.lede || phase.desc || '',
       slug,
       href: phasePath(slug),
-      headline: `${PHASE_HEADLINES[slug] || `Aprende ${phase.name}`}: ${count(lessons.length, 'lección gratuita', 'lecciones gratuitas')}`,
+      headline: `${PHASE_HEADLINES[slug] || phase.name}: ${count(lessons.length, 'lección gratuita', 'lecciones gratuitas')}`,
       lessons,
       minutes: total,
       hours: total ? Math.max(1, Math.round(total / 60)) : 0,
@@ -295,8 +307,13 @@ function buildTermModels(glossary, phaseModels) {
     }
     const patterns = namePatterns(model.term, name => byKey.has(glossaryLookupKey(name)) && byKey.get(glossaryLookupKey(name)) !== model);
     const names = field => lessons.filter(lesson => !model.learn.includes(lesson) && patterns.some(pattern => pattern.test(lesson[field])));
-    model.titled = names('title');
-    model.mentioned = names('headings').filter(lesson => !model.titled.includes(lesson));
+    const englishNames = field => lessons.filter(lesson => !model.learn.includes(lesson) && !model.titled.includes(lesson)
+      && patterns.some(pattern => pattern.test((lesson.english && lesson.english[field]) || '')));
+    model.titled = names('title').concat(englishNames('title')).filter((lesson, index, list) => list.indexOf(lesson) === index);
+    model.mentioned = names('headings')
+      .concat(englishNames('headings'))
+      .concat(englishNames('keywords'))
+      .filter((lesson, index, list) => list.indexOf(lesson) === index && !model.titled.includes(lesson));
     for (const name of model.term.related) {
       const related = byKey.get(glossaryLookupKey(name));
       if (!related) throw new Error(`Glossary term "${model.term.term}" has an unresolved related term "${name}"`);
@@ -363,7 +380,6 @@ function termQuestions(term) {
   if (term.confusion) questions.push({ id: 'common-confusion', question: `¿Cuál es la confusión habitual sobre ${term.term}?`, answer: term.confusion });
   return questions;
 }
-
 function faqJsonLd(questions) {
   return {
     '@type': 'FAQPage',
@@ -383,7 +399,7 @@ function breadcrumbJsonLd(items) {
 }
 
 function breadcrumbHtml(items) {
-  return `<nav class="hub-breadcrumb" aria-label="Breadcrumb"><ol>${items.map((item, index) => index === items.length - 1
+  return `<nav class="hub-breadcrumb" aria-label="Ruta de navegación"><ol>${items.map((item, index) => index === items.length - 1
     ? `<li><span aria-current="page">${escapeHtml(item.name)}</span></li>`
     : `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.name)}</a></li>`).join('')}</ol></nav>`;
 }
@@ -461,7 +477,7 @@ ${context.headAssets}
 <script type="application/ld+json">${jsonForHtml({ '@context': 'https://schema.org', '@graph': jsonLd })}</script>
 </head>
 <body>
-<a href="${href}#main" class="skip-link">Skip to content</a>
+<a href="${href}#main" class="skip-link">Saltar al contenido</a>
 ${SITE_HEADER}
 ${main}
 ${context.footer}
@@ -497,7 +513,7 @@ function termPage(model, context) {
     learn.push(`<p class="hub-label">Lecciones que nombran ${escapeHtml(term.term)} en un título o sección</p><ul class="hub-lessons">${covered.slice(0, MAX_COVERED_LESSONS).map(lesson => lessonItemHtml(lesson, true)).join('')}</ul>`);
   }
   if (model.taughtIn.length) learn.push(`<p>Se enseña en ${phaseLinks(model.taughtIn).html}.</p>`);
-  if (model.coveredIn.length) learn.push(`<p>${model.taughtIn.length ? 'También se cubre' : 'Se cubre'} in ${phaseLinks(model.coveredIn).html}.</p>`);
+  if (model.coveredIn.length) learn.push(`<p>${model.taughtIn.length ? 'También se cubre' : 'Se cubre'} en ${phaseLinks(model.coveredIn).html}.</p>`);
   if (!model.phases.length) {
     learn.push(`<p>Aún no hay lecciones que enlacen este término. Busca en el <a href="/catalog?q=${encodeURIComponent(shortName(term.term))}">catálogo del curso</a>.</p>`);
   }
@@ -512,9 +528,9 @@ function termPage(model, context) {
   }
 
   const main = `<main id="main" class="hub-page"><div class="container hub-wrap">${breadcrumbHtml(crumbs)}`
-    + `<header class="hub-hero"><p class="hub-kicker"><a href="${categoryHref(term.category)}">${escapeHtml(term.category)}</a> · Término del glosario</p>`
+    + `<header class="hub-hero"><p class="hub-kicker"><a href="${categoryHref(term.category)}">${escapeHtml(categoryEs(term.category))}</a> · Término del glosario</p>`
     + `<h1>${escapeHtml(questions[0].question)}</h1><p class="hub-lede">${escapeHtml(term.means)}</p>`
-    + `${term.aliases.length ? `<p class="hub-aliases">Also called ${escapeHtml(listText(term.aliases))}.</p>` : ''}`
+    + `${term.aliases.length ? `<p class="hub-aliases">También se llama ${escapeHtml(listText(term.aliases))}.</p>` : ''}`
     + `${term.says ? `<figure class="hub-says"><figcaption>Lo que se suele decir</figcaption><blockquote><p>“${escapeHtml(term.says)}”</p></blockquote></figure>` : ''}</header>`
     + sections.join('')
     + pagerHtml('Término del glosario anterior y siguiente', neighbor(-1), neighbor(1))
@@ -535,7 +551,7 @@ function termPage(model, context) {
         ...(term.aliases.length ? { alternateName: term.aliases } : {}),
         description: term.means,
         url: canonical,
-        inDefinedTermSet: { '@type': 'DefinedTermSet', '@id': `${ORIGIN}/glossary#terms`, name: 'AI Engineering Glossary', url: `${ORIGIN}/glossary` },
+        inDefinedTermSet: { '@type': 'DefinedTermSet', '@id': `${ORIGIN}/glossary#terms`, name: 'Glosario de ingeniería de IA', url: `${ORIGIN}/glossary` },
       },
       breadcrumbJsonLd(crumbs),
       faqJsonLd(questions),
@@ -559,13 +575,11 @@ function phaseFacts(phase) {
 
 function phaseQuestions(phase, facts) {
   const total = phase.lessons.length;
-  let typeText = '';
-  if (facts.types.length === 1) typeText = `, all ${facts.types[0][0]} lessons`;
-  else if (facts.types.length > 1) typeText = `: ${listText(facts.types.map(([type, value]) => count(value, `${type} lesson`)))}`;
+  const typeText = lessonTypeText(facts.types);
   const languageText = facts.languages.length ? ` El código de las lecciones usa ${listText(facts.languages.slice(0, 4))}.` : '';
   const plain = text => ({ answer: text, html: escapeHtml(text) });
-  const questions = [{ question: `¿Cuántas lecciones hay en ${phase.label}?`, ...plain(`${phase.number} tiene ${count(total, 'lección')}${typeText}.${languageText}`) }];
-  const guide = phase.guide.prerequisites ? `La guía de la fase da estos prerrequisitos: ${phase.guide.prerequisites}` : '';
+  const questions = [{ question: `¿Cuántas lecciones hay en ${phase.label}?`, ...plain(`${phase.number} tiene ${lessonNoun(total)}${typeText}.${languageText}`) }];
+  const guide = phase.guide.prerequisites ? `La guía de la fase indica estos requisitos previos: ${phase.guide.prerequisites}` : '';
   let prerequisites = plain(guide || 'No se requiere ninguna fase previa. Empieza por la primera lección.');
   if (phase.before.length) {
     const lead = guide ? `${guide} ` : '';
@@ -575,41 +589,41 @@ function phaseQuestions(phase, facts) {
       html: `${escapeHtml(lead)}En la hoja de ruta, esta fase se apoya en ${before.html}.`,
     };
   }
-  questions.push({ question: `¿Qué debo saber antes de empezar ${phase.number}?`, ...prerequisites });
-  questions.push({ question: `¿Es gratis ${phase.number}?`, ...plain(`Sí. Todas las ${count(total, 'lección')} se leen gratis en este sitio, sin cuenta. El código de las lecciones es de código abierto bajo la licencia MIT.`) });
+  questions.push({ question: `¿Qué debo saber antes de empezar la ${phase.number.toLowerCase()}?`, ...prerequisites });
+  questions.push({ question: `¿Es gratuita la ${phase.number.toLowerCase()}?`, ...plain(`Sí. Las ${lessonNoun(total)} se leen gratis en este sitio, sin cuenta. El código de las lecciones es de código abierto bajo la licencia MIT.`) });
   if (phase.minutes) {
-    questions.push({ question: `¿Cuánto tarda ${phase.number}?`, ...plain(`Las estimaciones de tiempo de las ${count(total, 'lección')} suman ${hoursText(phase.minutes)}.`) });
+    questions.push({ question: `¿Cuánto tarda ${phase.number}?`, ...plain(`Las estimaciones de tiempo de las ${lessonNoun(total)} suman ${hoursText(phase.minutes)}.`) });
   }
   if (phase.after.length) {
     const after = phaseLinks(phase.after);
-    const verb = phase.after.length === 1 ? 'builds' : 'build';
-    questions.push({ question: `What comes after ${phase.number}?`, answer: `${after.text} ${verb} on this phase.`, html: `${after.html} ${verb} on this phase.` });
+    const verb = phase.after.length === 1 ? 'se apoya' : 'se apoyan';
+    questions.push({ question: `¿Qué viene después de la ${phase.number.toLowerCase()}?`, answer: `${after.text} ${verb} en esta fase.`, html: `${after.html} ${verb} en esta fase.` });
   }
   return questions;
 }
 
 function phaseDescription(phase) {
-  const lessons = count(phase.lessons.length, 'free lesson');
+  const lessons = count(phase.lessons.length, 'lección gratuita', 'lecciones gratuitas');
   const first = phase.lessons[0].title;
   const last = phase.lessons[phase.lessons.length - 1].title;
-  const candidates = [`${phase.lede} ${lessons}, from ${first} to ${last}.`, `${phase.lede} ${lessons}, starting with ${first}.`, `${phase.lede} ${lessons}.`];
+  const candidates = [`${phase.lede} ${lessons}, de ${first} a ${last}.`, `${phase.lede} ${lessons}, empezando por ${first}.`, `${phase.lede} ${lessons}.`];
   return candidates.find(candidate => candidate.length <= 160) || clipSentences(phase.lede, 160);
 }
 
 function phasePage(phase, context) {
   const canonical = ORIGIN + phase.href;
-  const crumbs = [{ name: 'Home', href: '/' }, { name: 'Course catalog', href: '/catalog' }, { name: phase.label, href: phase.href }];
+  const crumbs = [{ name: 'Inicio', href: '/' }, { name: 'Catálogo del curso', href: '/catalog' }, { name: phase.label, href: phase.href }];
   const facts = phaseFacts(phase);
   const questions = phaseQuestions(phase, facts);
   const description = phaseDescription(phase);
-  const stats = [`<li><strong>${phase.lessons.length}</strong> lessons</li>`]
+  const stats = [`<li><strong>${phase.lessons.length}</strong> lecciones</li>`]
     .concat(facts.types.length > 1 ? facts.types.map(([type, total]) => `<li><strong>${total}</strong> ${escapeHtml(type.toLowerCase())}</li>`) : [])
-    .concat(phase.hours ? [`<li><strong>~${phase.hours}</strong> hours</li>`] : [])
+    .concat(phase.hours ? [`<li><strong>~${phase.hours}</strong> horas</li>`] : [])
     .concat(facts.languages.length ? [`<li>${escapeHtml(facts.languages.slice(0, 4).join(', '))}</li>`] : []);
   const { start, command, record, intro } = phase.guide;
   const startHtml = start
     ? `<section class="hub-section" aria-labelledby="start"><h2 id="start">Empieza ${phase.number}</h2><p><span class="hub-label">${escapeHtml(start.label)}</span> <a href="${start.lesson.href}">${escapeHtml(start.lesson.title)}</a></p>`
-      + `${command ? `<p>Run this command from the repository root:</p><pre class="hub-code"><code>${escapeHtml(command)}</code></pre>` : ''}`
+      + `${command ? `<p>Ejecuta este comando desde la raíz del repositorio:</p><pre class="hub-code"><code>${escapeHtml(command)}</code></pre>` : ''}`
       + `${record ? `<p>${escapeHtml(record)}</p>` : ''}</section>`
     : '';
   const termsHtml = phase.terms.length
@@ -620,13 +634,13 @@ function phasePage(phase, context) {
   const main = `<main id="main" class="hub-page"><div class="container hub-wrap">${breadcrumbHtml(crumbs)}`
     + `<header class="hub-hero"><p class="hub-kicker">${escapeHtml(phase.number)} · ${escapeHtml(phase.name)}</p><h1>${escapeHtml(phase.headline)}</h1>`
     + `<p class="hub-lede">${escapeHtml(phase.lede)}</p><ul class="hub-stats">${stats.join('')}</ul>`
-    + (phase.sheets.length ? `<p class="hub-sheet">Cheat sheets: ${phase.sheets.map(sheet => `<a href="${escapeHtml(sheet.href)}">${escapeHtml(sheet.title)}</a>`).join(', ')}</p>` : '')
+    + (phase.sheets.length ? `<p class="hub-sheet">Hojas de referencia: ${phase.sheets.map(sheet => `<a href="${escapeHtml(sheet.href)}">${escapeHtml(sheet.title)}</a>`).join(', ')}</p>` : '')
     + `${intro.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</header>`
     + startHtml
     + `<section class="hub-section" aria-labelledby="lessons"><h2 id="lessons">Las ${count(phase.lessons.length, 'lección', 'lecciones')} de ${escapeHtml(phase.number)}</h2><ol class="hub-lessons">${phase.lessons.map(lesson => lessonItemHtml(lesson, false)).join('')}</ol></section>`
     + termsHtml
     + `<section class="hub-section hub-faq" aria-labelledby="faq"><h2 id="faq">Preguntas frecuentes</h2>${questions.map(item => `<h3>${escapeHtml(item.question)}</h3><p>${item.html}</p>`).join('')}</section>`
-    + pagerHtml('Previous and next phase', neighbor(phase.previous), neighbor(phase.next))
+    + pagerHtml('Fase anterior y siguiente', neighbor(phase.previous), neighbor(phase.next))
     + '</div></main>';
 
   return pageShell({
@@ -642,7 +656,7 @@ function phasePage(phase, context) {
         name: phase.label,
         description,
         url: canonical,
-        inLanguage: 'en',
+        inLanguage: 'es',
         isAccessibleForFree: true,
         ...(phase.hours ? { timeRequired: `PT${phase.hours}H` } : {}),
         ...(phase.before.length ? { coursePrerequisites: phase.before.map(other => ({ '@type': 'Course', name: other.label, url: ORIGIN + other.href })) } : {}),
@@ -659,46 +673,46 @@ function phasePage(phase, context) {
 function termMarkdown(model) {
   const { term } = model;
   const questions = termQuestions(term);
-  const lines = [`# ${questions[0].question}`, '', `Canonical page: ${ORIGIN}${termPath(model.slug)}`, `Category: ${term.category}`];
-  if (term.aliases.length) lines.push(`Also called: ${term.aliases.join(', ')}`);
+  const lines = [`# ${questions[0].question}`, '', `Página canónica: ${ORIGIN}${termPath(model.slug)}`, `Categoría: ${categoryEs(term.category)}`];
+  if (term.aliases.length) lines.push(`También se llama: ${term.aliases.join(', ')}`);
   lines.push('', term.means);
-  if (term.says) lines.push('', `What people say: "${term.says}"`);
+  if (term.says) lines.push('', `Lo que se suele decir: "${term.says}"`);
   for (const item of questions.slice(1)) lines.push('', `## ${item.question}`, '', item.answer);
-  if (term.example) lines.push('', `## ${term.term} in practice`, '', term.example);
-  if (term.whyCalled) lines.push('', `## Why is it called ${term.term}?`, '', term.whyCalled);
+  if (term.example) lines.push('', `## ${term.term} en la práctica`, '', term.example);
+  if (term.whyCalled) lines.push('', `## ¿Por qué se llama ${term.term}?`, '', term.whyCalled);
   const lessons = model.learn.concat(model.titled.concat(model.mentioned).slice(0, MAX_COVERED_LESSONS));
   if (lessons.length) {
-    lines.push('', '## Lessons', '');
+    lines.push('', '## Lecciones', '');
     for (const lesson of lessons) lines.push(`- [${lesson.title}](${lesson.url}) (${lesson.phaseLabel})`);
   }
   if (model.related.length) {
-    lines.push('', '## Related terms', '');
+    lines.push('', '## Términos relacionados', '');
     for (const related of model.related) lines.push(`- [${related.term.term}](${ORIGIN}${related.href})`);
   }
   if (term.sources.length) {
-    lines.push('', '## Sources', '');
+    lines.push('', '## Fuentes', '');
     for (const source of term.sources) lines.push(`- [${source.label}](${source.url})`);
   }
-  lines.push('', `[Glossary](${ORIGIN}/glossary) | [Curriculum index](${ORIGIN}/llms.txt)`, '');
+  lines.push('', `[Glosario](${ORIGIN}/glossary) | [Índice del plan de estudios](${ORIGIN}/llms.txt)`, '');
   return lines.join('\n');
 }
 
 function phaseMarkdown(phase) {
-  const lines = [`# ${phase.headline}`, '', `Canonical page: ${ORIGIN}${phase.href}`, '', phase.lede];
+  const lines = [`# ${phase.headline}`, '', `Página canónica: ${ORIGIN}${phase.href}`, '', phase.lede];
   for (const paragraph of phase.guide.intro) lines.push('', paragraph);
-  lines.push('', `## Lessons in ${phase.label}`, '');
+  lines.push('', `## Lecciones de ${phase.label}`, '');
   for (const lesson of phase.lessons) {
     const meta = [lesson.type, lesson.languages.join(', '), lesson.minutes ? `~${lesson.minutes} min` : ''].filter(Boolean).join(', ');
     lines.push(`${lesson.number}. [${lesson.title}](${lesson.url})${lesson.summary ? `: ${lesson.summary}` : ''}${meta ? ` (${meta})` : ''}`);
   }
-  if (phase.guide.command) lines.push('', '## Start', '', 'Run this command from the repository root:', '', '```bash', phase.guide.command, '```');
+  if (phase.guide.command) lines.push('', '## Empieza', '', 'Ejecuta este comando desde la raíz del repositorio:', '', '```bash', phase.guide.command, '```');
   if (phase.terms.length) {
     lines.push('', '## Términos del glosario en esta fase', '');
     for (const model of phase.terms) lines.push(`- [${model.term.term}](${ORIGIN}${model.href})`);
   }
   lines.push('', '## Preguntas frecuentes');
   for (const item of phaseQuestions(phase, phaseFacts(phase))) lines.push('', `### ${item.question}`, '', item.answer);
-  lines.push('', `[Course catalog](${ORIGIN}/catalog) | [Curriculum index](${ORIGIN}/llms.txt)`, '');
+  lines.push('', `[Catálogo del curso](${ORIGIN}/catalog) | [Índice del plan de estudios](${ORIGIN}/llms.txt)`, '');
   return lines.join('\n');
 }
 
@@ -707,9 +721,9 @@ function glossaryJsonLd(termModels) {
     '@context': 'https://schema.org',
     '@type': 'DefinedTermSet',
     '@id': `${ORIGIN}/glossary#terms`,
-    name: 'AI Engineering Glossary',
+    name: 'Glosario de ingeniería de IA',
     url: `${ORIGIN}/glossary`,
-    inLanguage: 'en',
+    inLanguage: 'es',
     hasDefinedTerm: termModels.map(model => ({ '@type': 'DefinedTerm', name: model.term.term, url: ORIGIN + model.href })),
   };
 }
@@ -741,8 +755,13 @@ function writeFiles(directory, files, extension) {
   for (const file of files) fs.writeFileSync(path.join(directory, file.name + extension), file.body, 'utf8');
 }
 
-function buildHubs({ phases, prerequisites, glossary, categories, lessonManifest, minutes = {}, root = REPO_ROOT, siteDir = __dirname, cheatsheets = {} }) {
-  const phaseModels = buildPhaseModels(phases, prerequisites, lessonManifest, minutes, root);
+function buildEnglishLessonMetaFor(phases) {
+  // Lazy require: build.js loads this module at top level, so a top-level require back would cycle.
+  return require('./build.js').buildEnglishLessonMeta(phases);
+}
+
+function buildHubs({ phases, prerequisites, glossary, categories, lessonManifest, minutes = {}, englishLessonMeta, root = REPO_ROOT, siteDir = __dirname, cheatsheets = {} }) {
+  const phaseModels = buildPhaseModels(phases, prerequisites, lessonManifest, minutes, root, englishLessonMeta || buildEnglishLessonMetaFor(phases));
   for (const phase of phaseModels) phase.sheets = cheatsheets[phase.slug] || [];
   const termModels = buildTermModels(glossary, phaseModels);
   const context = {

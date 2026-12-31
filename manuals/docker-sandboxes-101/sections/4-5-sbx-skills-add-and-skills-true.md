@@ -1,6 +1,6 @@
 # `sbx skills add` y `skills: true`
 
-> Un almacén compartido de skills sirve a cada sandbox de un agente compatible de solo lectura por defecto, y `docker-agent` lee sus propios directorios de skills, no el almacén, con `skills: true`.
+> Un almacén compartido de skills sirve a cada sandbox de solo lectura por defecto, y `docker-agent` lee sus propios directorios de skills, no el almacén, con `skills: true`.
 
 Guardas una skill `pdf` bajo `~/.claude/skills` en tu laptop. Dentro de una sandbox, el agente tiene su propio directorio home y nunca la ve. El almacén compartido de skills es el único lugar que llenas, y cada sandbox de un agente compatible lo lee.
 
@@ -44,11 +44,11 @@ El orden viene del help text y los destinos del mount de las docs {{docs-sbx Imp
 
 ## Cómo ve una sandbox el almacén
 
-Por defecto, las entradas del almacén se linkean de solo lectura al directorio de skills del agente. El directorio mismo se queda con escritura, así que los kits pueden instalar skills junto a ellas {{help-sbx sbx skills}}. Los links se hacen cuando el contenedor arranca {{help-sbx sbx skills}}. Así que una edición a una skill existente es en vivo, mientras que una entrada nueva del almacén llega a una sandbox en marcha solo en su siguiente arranque {{help-sbx sbx skills}}. Eliminar una skill rompe su link de inmediato.
+Por defecto, las entradas del almacén se linkean de solo lectura al directorio de skills del agente. El directorio mismo se queda con escritura, así que los kits pueden instalar skills junto a ellas {{help-sbx sbx skills}}. Los links se hacen cuando el contenedor arranca {{help-sbx sbx skills}}. Una edición a una skill existente es en vivo, mientras que una entrada nueva del almacén solo llega en el siguiente arranque {{help-sbx sbx skills}}. Eliminar una skill rompe su link de inmediato.
 
-`--skills off|readonly|readwrite` en `sbx run` o `sbx create` elige el modo por sandbox, y `readwrite` monta el almacén sobre el directorio para que las escrituras de la sandbox se compartan. El valor por defecto es `readonly`, o la configuración `skills.defaultMode`, que el host de la grabación tenía en su defecto ([la captura](manuals/docker-sandboxes-101/capture/out/02-settings.txt)). La flag de tres vías reemplazó a `--no-share-skills` en v0.43.0 {{rel-sbx v0.43.0}}. El kit de captura no listó ese directorio desde dentro de una sandbox, así que la forma del link no se muestra.
+`--skills off|readonly|readwrite` elige el modo por sandbox, y `readwrite` monta el almacén para que las escrituras se compartan. El valor por defecto es `readonly`, o la configuración `skills.defaultMode` del host de la grabación ([la captura](manuals/docker-sandboxes-101/capture/out/02-settings.txt)). La flag de tres vías reemplazó a `--no-share-skills` en v0.43.0 {{rel-sbx v0.43.0}}. El kit de captura no listó ese directorio desde dentro de una sandbox, así que la forma del link no se muestra.
 
-En un kit v3 el agente declara el path él mismo, con `agent-skills@1`, porque un runtime no puede saber dónde lee sus skills cualquier agente {{kitcap agent-skills@1}}. Cuando `mode` se omite, un runtime debe usar `readonly` {{kitcap agent-skills@1}}. El acceso efectivo es el más estrecho de la configuración del host y el `mode` del kit. Subir un path a `readwrite` es una ampliación que se detiene para aprobación, como explica [la sección de capabilities](#s-com-docker-sandbox-capabilities).
+En un kit v3 el agente declara el path él mismo, con `agent-skills@1`: un runtime no puede saber dónde lee skills cada agente {{kitcap agent-skills@1}}. Cuando `mode` se omite, un runtime debe usar `readonly` {{kitcap agent-skills@1}}. El acceso efectivo es el más estrecho de la configuración del host y el `mode` del kit. Subir un path a `readwrite` es una ampliación que se detiene para aprobación, como explica [la sección de capabilities](#s-com-docker-sandbox-capabilities).
 
 ## docker-agent y skills: true
 
@@ -67,10 +67,10 @@ En el agent file, `skills: true` carga toda skill descubierta, una lista la rest
 
 ## En una sandbox de docker-agent
 
-Con `docker-agent run --sandbox`, los paths del host de arriba son invisibles desde la VM. Docker Agent construye un kit antes de que arranque la sandbox y lo monta de solo lectura dentro de la VM en la misma ruta {{docs-agent Auto-Kit}}. Copia cada `SKILL.md` que encuentra en el host bajo `<kit>/skills/<skill-name>/` {{docs-agent What gets staged}}. Cada archivo de texto pasa un paso de redacción de secretos, y `--no-kit` apaga el staging. [La sección end-to-end](#s-docker-agent-run-sandbox-end-to-end) muestra el resumen impreso de lo que se preparó.
+Con `docker-agent run --sandbox`, los paths del host de arriba son invisibles desde la VM. Docker Agent construye un kit antes de que arranque la sandbox, y lo monta de solo lectura en la misma ruta {{docs-agent Auto-Kit}}. Copia cada `SKILL.md` que encuentra en el host bajo `<kit>/skills/<skill-name>/` {{docs-agent What gets staged}}. Cada archivo de texto pasa un paso de redacción de secretos, y `--no-kit` apaga el staging. [La sección end-to-end](#s-docker-agent-run-sandbox-end-to-end) muestra el resumen impreso de lo que se preparó.
 
 ```takeaways
-- Llena el almacén una sola vez con `sbx skills add` o `sbx skills import`, y vuelve a crear las sandboxes que deban ver entradas nuevas.
+- Llena el almacén con `sbx skills add` o `sbx skills import`, y vuelve a crear las sandboxes que deban verlo.
 - Deja `readonly` como defecto, y elige `readwrite` solo para una sandbox que deba editar skills compartidas.
 - Define `skills: true` y el toolset `filesystem` juntos en un agent file.
 - Pon las skills para runs de `docker-agent` en el host en sus propios directorios, porque no lee el almacén.

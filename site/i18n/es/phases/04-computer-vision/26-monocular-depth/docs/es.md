@@ -2,10 +2,10 @@
 
 > Un mapa de profundidad es una imagen de un solo canal donde cada píxel es una distancia desde la cámara. Predecirlo a partir de un único fotograma RGB solía ser imposible sin estéreo ni LiDAR. En 2026, un codificador ViT congelado más una cabeza ligera queda a pocos puntos porcentuales de la ground truth.
 
-**Type:** Build + Use
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 14 (ViT), Fase 4 Lección 17 (Visión autosupervisada), Fase 4 Lección 07 (U-Net)
-**Time:** ~60 minutos
+**Tipo:** Construir + Usar
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 14 (ViT), Fase 4 Lección 17 (Visión autosupervisada), Fase 4 Lección 07 (U-Net)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -35,10 +35,10 @@ MiDaS y Depth Anything V3 producen profundidad relativa. Marigold produce profun
 
 ```mermaid
 flowchart LR
-    IMG["Image (H x W x 3)"] --> ENC["Frozen ViT encoder<br/>(DINOv2 / DINOv3)"]
-    ENC --> FEATS["Dense features<br/>(H/14, W/14, d)"]
-    FEATS --> DEC["Depth decoder<br/>(conv upsampler,<br/>DPT-style)"]
-    DEC --> DEPTH["Depth map<br/>(H, W, 1)"]
+    IMG["Imagen (H x W x 3)"] --> ENC["Codificador ViT congelado<br/>(DINOv2 / DINOv3)"]
+    ENC --> FEATS["Características densas<br/>(H/14, W/14, d)"]
+    FEATS --> DEC["Decodificador de profundidad<br/>(aumento de resolución por<br/>convolución al estilo de DPT)"]
+    DEC --> DEPTH["Mapa de profundidad<br/>(H, W, 1)"]
 
     style ENC fill:#dbeafe,stroke:#2563eb
     style DEC fill:#fef3c7,stroke:#d97706
@@ -85,7 +85,7 @@ Para elevar un píxel `(u, v)` con profundidad `d` a un punto 3D `(X, Y, Z)` en 
 
 ```math
 \begin{aligned}
-f_x, f_y, c_x, c_y &= \text{camera intrinsics} \\
+f_x, f_y, c_x, c_y &= \text{intrínsecos de cámara} \\
 X &= (u - c_x) \cdot d / f_x \\
 Y &= (v - c_y) \cdot d / f_y \\
 Z &= d
@@ -179,9 +179,9 @@ Una función, toda aplicación que eleve a 3D. Exporta la nube de puntos a `.ply
 ```python
 def synthetic_depth(size=96):
     yy, xx = np.meshgrid(np.arange(size), np.arange(size), indexing="ij")
-    # Floor: linear gradient from near (top) to far (bottom)
+    # Suelo: gradiente lineal de cerca (arriba) a lejos (abajo)
     depth = 1.0 + (yy / size) * 4.0
-    # Box in the middle: closer
+    # Caja en el centro: más cerca
     mask = (np.abs(xx - size / 2) < size / 6) & (np.abs(yy - size * 0.6) < size / 6)
     depth[mask] = 2.0
     return depth.astype(np.float32)
@@ -248,7 +248,7 @@ Esta lección produce:
 | Profundidad monocular | "Profundidad de una sola imagen" | Estimación de profundidad a partir de un solo fotograma RGB, sin estéreo ni LiDAR |
 | Profundidad relativa | "Profundidad ordenada" | Valores z ordenados sin unidades del mundo real |
 | Profundidad métrica | "Distancia absoluta" | Profundidad en metros; requiere calibración o un modelo entrenado con supervisión métrica |
-| AbsRel | "Error relativo absoluto" | Media de $\lvert d_{\text{pred}} - d_{\text{gt}} \rvert / d_{\text{gt}}$; métrica estándar de profundidad |
+| AbsRel | "Error relativo absoluto" | Media de $\lvert d_{\text{pred}} - d_{\text{real}} \rvert / d_{\text{real}}$; métrica estándar de profundidad |
 | Precisión delta | "delta < 1.25" | Fracción de píxeles con predicción dentro del 25% de la ground truth |
 | Cámara estenopeica | "fx, fy, cx, cy" | El modelo de cámara usado para elevar (u, v, d) a (X, Y, Z) |
 | DPT | "Dense Prediction Transformer" | El decodificador basado en convoluciones usado sobre codificadores ViT congelados para profundidad |

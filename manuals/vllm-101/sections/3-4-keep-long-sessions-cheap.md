@@ -22,7 +22,7 @@ El acierto necesita los mismos tokens en el mismo orden:
 
 ## Pasa bloques a memoria del host
 
-Cuando el pool de GPU es demasiado pequeño para conservar sesiones inactivas, vLLM puede copiar bloques a memoria de CPU antes de descartarlos. Una petición posterior los recarga desde la memoria de CPU, lo cual es más rápido que un prefill completo de un contexto largo.
+Cuando el pool de GPU es demasiado pequeño para conservar sesiones inactivas, vLLM puede copiar bloques a memoria de CPU antes de descartarlos. Una petición posterior los recarga desde la memoria de CPU. Eso es más rápido que un prefill completo de un contexto largo.
 
 El offload nativo necesita un flag, la memoria de CPU a usar en GiB:
 

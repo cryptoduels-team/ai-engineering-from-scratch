@@ -1,12 +1,12 @@
-# Capstone 10 — Equipo de ingeniería de software multiagente
+# Proyecto final 10 — Equipo de ingeniería de software multiagente
 
-> La forma del equipo de ingeniería multiagente en 2026 ha convergido: un arquitecto planifica, N programadores trabajan en worktrees en paralelo, un revisor controla el paso y un tester verifica. La arquitectura de fábrica de SWE-AF, el prompting basado en roles de MetaGPT, el grafo de actores tipado de AutoGen 0.4, el Devin de Cognition y los Droids de Factory convergieron en ella de forma independiente. Los worktrees en paralelo convierten el tiempo de reloj en throughput. El estado compartido y los protocolos de traspaso se convierten en la superficie de fallo. El capstone consiste en construir el equipo, evaluar en SWE-bench Pro e informar qué traspasos fallan y con qué frecuencia.
+> La forma del equipo de ingeniería multiagente en 2026 ha convergido: un arquitecto planifica, N programadores trabajan en worktrees en paralelo, un revisor controla el paso y un tester verifica. La arquitectura de fábrica de SWE-AF, el prompting basado en roles de MetaGPT, el grafo de actores tipado de AutoGen 0.4, el Devin de Cognition y los Droids de Factory convergieron en ella de forma independiente. Los worktrees en paralelo convierten el tiempo de reloj en rendimiento. El estado compartido y los protocolos de traspaso se convierten en la superficie de fallo. El capstone consiste en construir el equipo, evaluar en SWE-bench Pro e informar qué traspasos fallan y con qué frecuencia.
 
-**Type:** Capstone
-**Languages:** Python / TypeScript (agentes, esqueleto del tablero de tareas), Shell (scripts de worktree)
-**Prerequisites:** Fase 11 (ingeniería de LLM), Fase 13 (herramientas), Fase 14 (agentes), Fase 15 (autonomía), Fase 16 (multiagente), Fase 17 (infraestructura)
+**Tipo:** Proyecto final
+**Lenguajes:** Python / TypeScript (agentes, esqueleto del tablero de tareas), Shell (scripts de worktree)
+**Prerrequisitos:** Fase 11 (ingeniería de LLM), Fase 13 (herramientas), Fase 14 (agentes), Fase 15 (autonomía), Fase 16 (multiagente), Fase 17 (infraestructura)
 **Fases ejercitadas:** P11 · P13 · P14 · P15 · P16 · P17
-**Time:** 40 horas
+**Tiempo:** 40 horas
 
 ## Problema
 
@@ -29,7 +29,7 @@ GitHub issue URL
       |
       v
 Architect (Opus 4.7)
-   reads issue, produces plan with subtasks + interfaces
+   lee el issue, produce un plan con subtasks + interfaces
       |
       v
 Task board (file / Redis)

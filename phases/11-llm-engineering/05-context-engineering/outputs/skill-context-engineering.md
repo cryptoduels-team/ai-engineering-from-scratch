@@ -1,77 +1,77 @@
 ---
 name: skill-context-engineering
-description: Decision framework for designing context assembly pipelines based on task type, window size, and latency budget
+description: Marco de decisión para diseñar pipelines de ensamblaje de contexto según el tipo de tarea, el tamaño de la ventana y el presupuesto de latencia
 version: 1.0.0
 phase: 11
 lesson: 05
 tags: [context-engineering, context-window, rag, memory, tool-selection, lost-in-the-middle]
 ---
 
-# Context Engineering
+# Ingeniería de contexto
 
-When building an LLM application, apply this framework to design the context assembly pipeline.
+Cuando construyas una aplicación LLM, aplica este marco para diseñar el pipeline de ensamblaje de contexto.
 
-## Core principles
+## Principios básicos
 
-1. **Context is scarce.** A 128K window sounds large but fills fast. Budget every component explicitly.
-2. **Attention is uneven.** Models attend more to the start and end. Put critical information there. The middle is the dead zone.
-3. **Dynamic beats static.** Different queries need different context. Assemble per query, not once at startup.
-4. **Less is more.** A curated 10K context outperforms a dumped 100K context. Signal-to-noise ratio matters more than total information.
-5. **Measure everything.** You cannot optimize what you do not measure. Count tokens per component on every request.
+1. **El contexto es escaso.** Una ventana de 128K parece grande pero se llena rápido. Presupuesta cada componente de forma explícita.
+2. **La atención es desigual.** Los modelos atienden más al principio y al final. Coloca ahí la información crítica. El medio es la zona muerta.
+3. **Lo dinámico gana a lo estático.** Consultas distintas necesitan contextos distintos. Ensambla por consulta, no una vez al arrancar.
+4. **Menos es más.** Un contexto curado de 10K rinde más que un contexto volcado de 100K. La relación señal-ruido importa más que la información total.
+5. **Mídelo todo.** No puedes optimizar lo que no mides. Cuenta los tokens por componente en cada petición.
 
-## Context budget guidelines
+## Pautas de presupuesto de contexto
 
-| Component | Typical Range | Priority | Compression Strategy |
+| Componente | Rango típico | Prioridad | Estrategia de compresión |
 |-----------|-------------|----------|---------------------|
-| System prompt | 200-1,000 tokens | Fixed, high | Write tight, remove redundancy |
-| Tool definitions | 500-3,000 tokens | Dynamic, medium | Prune by query intent |
-| Retrieved context | 1,000-5,000 tokens | Dynamic, high | Rerank + threshold + deduplicate |
-| Conversation history | 500-5,000 tokens | Dynamic, medium | Summarize old turns |
-| Few-shot examples | 500-2,000 tokens | Dynamic, high | Select by task similarity |
-| User query | 50-500 tokens | Fixed, highest | N/A |
-| Generation reserve | 2,000-8,000 tokens | Fixed | Adjust by expected output length |
+| Prompt de sistema | 200-1.000 tokens | Fijo, alta | Escribe con concisión, elimina redundancia |
+| Definiciones de herramientas | 500-3.000 tokens | Dinámica, media | Poda según la intención de la consulta |
+| Contexto recuperado | 1.000-5.000 tokens | Dinámica, alta | Reordena + umbral + deduplica |
+| Historial de conversación | 500-5.000 tokens | Dinámica, media | Resume los turnos antiguos |
+| Ejemplos few-shot | 500-2.000 tokens | Dinámica, alta | Selecciona por similitud de tarea |
+| Consulta del usuario | 50-500 tokens | Fija, la más alta | N/A |
+| Reserva de generación | 2.000-8.000 tokens | Fija | Ajusta según la longitud esperada de la salida |
 
-## When to use each memory type
+## Cuándo usar cada tipo de memoria
 
-**Short-term (conversation history):** The current session. Managed by summarization. Compress turns older than 5-10 exchanges. Keep the last 3-4 turns verbatim.
+**A corto plazo (historial de conversación):** la sesión actual. Se gestiona con resumen. Comprime los turnos anteriores a 5-10 intercambios. Conserva literalmente los últimos 3-4 turnos.
 
-**Long-term (facts database):** Preferences and project facts that persist across sessions. Retrieve on session start. Examples: "user prefers Python", "project uses PostgreSQL", "team follows trunk-based development". Store in CLAUDE.md, a database, or a structured memory system.
+**A largo plazo (base de datos de hechos):** preferencias y hechos de proyecto que persisten entre sesiones. Recupera al iniciar la sesión. Ejemplos: "el usuario prefiere Python", "el proyecto usa PostgreSQL", "el equipo sigue desarrollo basado en tronco". Guárdalo en CLAUDE.md, en una base de datos o en un sistema de memoria estructurada.
 
-**Episodic (past interactions):** Specific past conversations relevant to the current task. Store as embeddings, retrieve by similarity. "Last week we debugged a similar auth issue" is episodic memory.
+**Episódica (interacciones pasadas):** conversaciones pasadas concretas relevantes para la tarea actual. Guárdala como embeddings, recupérala por similitud. "La semana pasada depuramos un problema de autenticación parecido" es memoria episódica.
 
-## Tool selection strategy
+## Estrategia de selección de herramientas
 
-Do not include all tools in every request. This wastes tokens and confuses the model.
+No incluyas todas las herramientas en cada petición. Eso desperdicia tokens y confunde al modelo.
 
-1. Classify the query intent (code, email, calendar, research, data)
-2. Map intents to tool categories
-3. Include only matching tools
-4. If intent is ambiguous, include tools from the top 2 categories
-5. Always include a "general" tool (like web search) as fallback
+1. Clasifica la intención de la consulta (código, correo, calendario, investigación, datos)
+2. Mapea las intenciones a categorías de herramientas
+3. Incluye solo las herramientas que coinciden
+4. Si la intención es ambigua, incluye las herramientas de las 2 categorías principales
+5. Incluye siempre una herramienta "general" (como búsqueda web) como respaldo
 
-Expected savings: 60-80% of tool definition tokens on queries with clear intent.
+Ahorro esperado: 60-80 % de los tokens de definiciones de herramientas en consultas con intención clara.
 
-## Retrieval best practices
+## Buenas prácticas de recuperación
 
-- **Rerank after retrieval.** Vector similarity is a rough filter. A reranker (cross-encoder or LLM-based) improves precision significantly.
-- **Set a relevance threshold.** Do not include chunks below 0.3 cosine similarity. They add noise.
-- **Deduplicate.** If two chunks share 80%+ content, keep only the higher-scored one.
-- **Apply lost-in-the-middle ordering.** Place the most relevant chunks first and last.
-- **Limit total retrieval tokens.** 3-5 highly relevant chunks beat 15 mediocre ones.
+- **Reordena después de recuperar.** La similitud vectorial es un filtro grueso. Un reordenador (codificador cruzado o basado en LLM) mejora la precisión de forma notable.
+- **Fija un umbral de relevancia.** No incluyas trozos por debajo de 0.3 de similitud del coseno. Añaden ruido.
+- **Deduplica.** Si dos trozos comparten más del 80 % del contenido, conserva solo el de mayor puntuación.
+- **Aplica el orden "perdido en el medio".** Coloca los trozos más relevantes primero y último.
+- **Limita el total de tokens recuperados.** 3-5 trozos muy relevantes superan a 15 mediocres.
 
-## History management
+## Gestión del historial
 
-- Keep the last 3-4 turns verbatim (the model needs recent context)
-- Summarize older turns into a digest ("We discussed X, decided Y, and blocked on Z")
-- Drop system-generated turns that add no information (tool invocations with no user-facing content)
-- Trigger compression when history exceeds 30% of the available budget
+- Conserva literalmente los últimos 3-4 turnos (el modelo necesita contexto reciente)
+- Resume los turnos antiguos en un resumen condensado ("Hablamos de X, decidimos Y y nos bloqueamos en Z")
+- Descarta los turnos generados por el sistema que no aportan información (invocaciones de herramientas sin contenido visible para el usuario)
+- Activa la compresión cuando el historial supere el 30 % del presupuesto disponible
 
-## Red flags
+## Señales de alarma
 
-- System prompt exceeds 2,000 tokens: probably includes information that should be dynamic
-- All tools included on every request: implement intent-based selection
-- No relevance filtering on retrieval: you are dumping noise into the window
-- History grows unbounded: summarization is not implemented
-- No generation reserve: the model truncates its responses
-- Same information in 3 places (system prompt, retrieved doc, history): deduplicate
-- Context utilization over 60%: you are leaving too little room for the model to "think"
+- El prompt de sistema supera los 2.000 tokens: probablemente incluye información que debería ser dinámica
+- Todas las herramientas incluidas en cada petición: implementa selección por intención
+- Sin filtrado de relevancia en la recuperación: estás volcando ruido en la ventana
+- El historial crece sin límite: no hay resumen implementado
+- Sin reserva de generación: el modelo trunca sus respuestas
+- La misma información en 3 sitios (prompt de sistema, documento recuperado, historial): deduplica
+- Utilización del contexto por encima del 60 %: dejas muy poco margen para que el modelo "piense"

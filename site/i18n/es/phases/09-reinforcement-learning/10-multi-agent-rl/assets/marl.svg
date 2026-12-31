@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+    </marker>
+    <style>
+      .box { fill: #faf6ef; stroke: #1a1a1a; stroke-width: 1.5; }
+      .hot { fill: #fff1d6; stroke: #c0392b; stroke-width: 1.5; }
+      .cool { fill: #e8f1fb; stroke: #2471a3; stroke-width: 1.5; }
+      .label { font-size: 14px; font-weight: 600; fill: #1a1a1a; }
+      .content { font-size: 12px; fill: #333; font-family: 'Menlo', monospace; }
+      .caption { font-size: 11px; fill: #555; font-style: italic; }
+      .title { font-size: 16px; font-weight: 700; fill: #1a1a1a; }
+    </style>
+  </defs>
+
+  <text x="450" y="30" text-anchor="middle" class="title">Cuatro modalidades de aprendizaje multiagente, un mismo entorno</text>
+
+  <rect x="40" y="60" width="200" height="170" class="box"/>
+  <text x="140" y="88" text-anchor="middle" class="label">PPO o Q independiente</text>
+  <text x="60" y="115" class="content">cada agente tiene su</text>
+  <text x="60" y="135" class="content">política y su crítico</text>
+  <text x="60" y="160" class="content">los demás son el entorno</text>
+  <text x="140" y="195" text-anchor="middle" class="caption">sin coordinación explícita</text>
+  <text x="140" y="215" text-anchor="middle" class="caption">falla si hay alta dependencia</text>
+
+  <rect x="260" y="60" width="200" height="170" class="hot"/>
+  <text x="360" y="88" text-anchor="middle" class="label">CTDE (MAPPO/QMIX)</text>
+  <text x="280" y="115" class="content">actor descentralizado:</text>
+  <text x="280" y="133" class="content">  pi_i(a_i | o_i)</text>
+  <text x="280" y="158" class="content">crítico centralizado:</text>
+  <text x="280" y="176" class="content">  Q(s, a_1, .., a_n)</text>
+  <text x="360" y="210" text-anchor="middle" class="caption">habitual en cooperación en 2026</text>
+
+  <rect x="480" y="60" width="200" height="170" class="cool"/>
+  <text x="580" y="88" text-anchor="middle" class="label">Juego contra sí mismo</text>
+  <text x="500" y="115" class="content">un agente, dos roles</text>
+  <text x="500" y="135" class="content">rival: versión anterior</text>
+  <text x="500" y="160" class="content">gradientes simétricos</text>
+  <text x="580" y="195" text-anchor="middle" class="caption">juegos de suma cero</text>
+  <text x="580" y="215" text-anchor="middle" class="caption">AlphaGo / AlphaZero</text>
+
+  <rect x="700" y="60" width="160" height="170" class="box"/>
+  <text x="780" y="88" text-anchor="middle" class="label">Juego en liga</text>
+  <text x="715" y="115" class="content">conjunto de</text>
+  <text x="715" y="133" class="content">políticas actuales</text>
+  <text x="715" y="153" class="content">y previas: sorteo</text>
+  <text x="715" y="171" class="content">de rivales</text>
+  <text x="780" y="210" text-anchor="middle" class="caption">AlphaStar</text>
+
+  <rect x="40" y="260" width="820" height="150" class="box"/>
+  <text x="450" y="285" text-anchor="middle" class="label">La dificultad principal</text>
+  <text x="60" y="315" class="content">Para el agente i, el entorno incluye ahora pi_{-i}</text>
+  <text x="60" y="335" class="content">Mientras pi_{-i} aprende, la transición P(s' | s, a_i) deja de ser estacionaria</text>
+  <text x="60" y="355" class="content">Al perder la propiedad de Markov, las pruebas de convergencia tabular dejan de ser aplicables</text>
+  <text x="60" y="378" class="caption">CTDE condiciona el crítico a la acción conjunta. El juego contra uno mismo aprovecha la estructura del problema.</text>
+
+  <text x="450" y="445" text-anchor="middle" class="caption">Con comunicación, lenguaje o MCTS se obtienen sistemas como StarCraft II, Dota 2 o equipos de LLM</text>
+</svg>

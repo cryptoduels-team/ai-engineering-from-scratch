@@ -1,3 +1,3 @@
-# Normalize links and explain duplicate groups
+# Normaliza enlaces y explica los grupos de duplicados
 
-Keep the main.ts implementation from the previous stage. Add the functions documented in ../stages/02-explain-duplicates/docs/en.md from the repository. The initial workspace already declares every public signature.
+Conserva la implementación de main.ts de la etapa anterior. Agrega las funciones documentadas en ../stages/02-explain-duplicates/docs/en.md del repositorio. El espacio de trabajo inicial ya declara cada firma pública.

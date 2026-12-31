@@ -1,61 +1,61 @@
-# Export approved locale and unresolved questions
+# Exporta la configuración regional aprobada y las preguntas sin resolver
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 4 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Export only explicitly approved translations with their context checks.
+Exporta solo las traducciones aprobadas explícitamente, con sus comprobaciones de contexto.
 
-## Public contract
+## Contrato público
 
 ```typescript
 reviewTranslations(messages,proposals,value?):{catalog,unresolved,review}; renderWorkbench(messages,proposals,state,locale,values?):string
 ```
 
-Review `{schemaVersion:1,decisions:{[key]:{decision:"pending"|"approve"|"reject",translation,acknowledgeContext:boolean}}}` binds each decision to exact proposal text. Approval requires no issues and a context acknowledgement for ambiguous strings. Pending/rejected keys remain in unresolved; they are omitted from locale.json. Browser preview has variable editing and a downloadable review.
+La revisión `{schemaVersion:1,decisions:{[key]:{decision:"pending"|"approve"|"reject",translation,acknowledgeContext:boolean}}}` vincula cada decisión al texto exacto de la propuesta. La aprobación exige que no haya problemas y que se reconozca el contexto de las cadenas ambiguas. Las claves pendientes o rechazadas quedan en unresolved; se omiten de locale.json. La vista previa en el navegador permite editar variables y descargar la revisión.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de función, la CLI y casos de entrada originales. Cambia `main.ts`; la CLI ya está suministrada. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo de aprendizaje seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-Approve borrow.hello and acknowledge context before approving borrow.return. The exported locale contains only those two keys; borrow.count remains unresolved until its recorded proposal is corrected and reviewed again.
+Aprueba borrow.hello y reconoce el contexto antes de aprobar borrow.return. La configuración regional exportada contiene solo esas dos claves; borrow.count sigue sin resolver hasta que se corrija su propuesta registrada y se revise otra vez.
 
 ```figure
 pj-ui-string-localization-workbench-4
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; la evaluación ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py ui-string-localization-workbench --init my-ui-string-localization-workbench
 python3 scripts/project_test.py ui-string-localization-workbench --stage 4 --path my-ui-string-localization-workbench --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una vez. La primera etapa recién inicializada falla a propósito con un error nombrado de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Mantén las entradas sin cambios. Cada etapa incluye entradas reservadas aparte; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Revalidate downloaded decisions in the CLI. Stale translations and edited approval files must not bypass placeholders or ambiguity.
+Vuelve a validar en la CLI las decisiones descargadas. Las traducciones obsoletas y los archivos de aprobación editados no deben saltarse los marcadores ni la ambigüedad.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-ui-string-localization-workbench
 node cli.ts sample.json output
 ```
 
-Reviewed locale JSON, an interactive message preview and unresolved-strings.json. Open `output/report.html` and inspect the machine-readable companion files. Run `node cli.ts sample.json reviewed-output locale-review.json`; consume locale.json as a key-to-string catalog. Unapproved keys remain absent, with reasons in unresolved-strings.json.
+JSON de configuración regional revisado, una vista previa interactiva de mensajes y unresolved-strings.json. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina. Ejecuta `node cli.ts sample.json reviewed-output locale-review.json`; consume locale.json como un catálogo de clave a cadena. Las claves no aprobadas siguen ausentes, con los motivos en unresolved-strings.json.
 
-## Extend it
+## Amplía la solución
 
-Use the unresolved queue to plan the next editorial pass.
+Usa la cola de sin resolver para planificar la siguiente pasada editorial.
 
-Scope: Translations are recorded original proposals supplied in the input, not a live provider integration or a quality guarantee. This teaching subset supports simple named placeholders, not ICU messages. Locale tags affect preview language metadata; reviewers judge translation meaning.
+Alcance: las traducciones son propuestas originales registradas y suministradas en la entrada, no una integración con un proveedor en vivo ni una garantía de calidad. Este subconjunto didáctico admite marcadores simples con nombre, no mensajes ICU. Las etiquetas de idioma afectan a los metadatos de idioma de la vista previa; quien revisa juzga el significado de la traducción.

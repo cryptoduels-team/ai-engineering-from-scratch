@@ -1,0 +1,78 @@
+{
+  "lesson": "06-sglang-radixattention",
+  "title": "Servicio con caché de prefijos — RadixAttention y reutilización de KV",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué estructura de datos fundamental respalda la reutilización de la KV cache de SGLang?",
+      "options": [
+        "Un radix tree donde cada nodo posee un rango de tokens y sus bloques KV",
+        "Una skip list indexada por id de solicitud",
+        "Una tabla hash indexada por el prompt completo",
+        "Un B-tree de puntuaciones de atención"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la planificación FCFS es inadecuada para un tráfico con muchos prefijos en SGLang?",
+      "options": [
+        "FCFS es la política recomendada en SGLang",
+        "FCFS puede expulsar una rama de prefijo muy usada antes de que llegue la siguiente solicitud con prefijo largo, rompiendo la reutilización del radix tree",
+        "FCFS solo funciona en GPUs AMD",
+        "FCFS es incompatible con PagedAttention"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué granularidad de expulsión usa el planificador consciente de la cache de SGLang para coincidir con la forma del radix?",
+      "options": [
+        "Solo por solicitud",
+        "Expulsión aleatoria",
+        "Tokens individuales",
+        "Ramas completas, empezando por las hojas con menos tiempo de uso"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la palanca más directa del ingeniero para que el prefijo compartido del radix tree siga siendo detectable?",
+      "options": [
+        "Usar siempre batching estático",
+        "Fijar el orden de la plantilla del prompt para que el contenido inmutable (system, tools, schemas) vaya siempre primero",
+        "Bajar el parámetro de utilización de memoria de la GPU",
+        "Desactivar el continuous batching"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿En qué patrón de carga de trabajo NO espera la lección que RadixAttention gane?",
+      "options": [
+        "Agentes con esquemas de herramientas compartidos",
+        "Generación single-shot con prompts únicos y sin system prompt compartido",
+        "RAG con un preámbulo de recuperación compartido",
+        "Cargas de trabajo de voz con preámbulos repetidos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Haciendo qué pasó el despliegue de ProjectDiscovery de una tasa de aciertos del prefix-cache del 7 % al 74 %?",
+      "options": [
+        "Aumentar la cantidad de GPU de 8 a 16",
+        "Desactivar el continuous batching",
+        "Mover el contenido dinámico fuera del prefijo cacheable",
+        "Cambiar de vLLM a SGLang sin ningún cambio en los prompts"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

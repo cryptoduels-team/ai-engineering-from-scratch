@@ -2,10 +2,10 @@
 
 > El tracking es detección más asociación. Detecta en cada fotograma. Empareja por ID las detecciones de este fotograma con los tracks del fotograma anterior.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 06 (Detección con YOLO), Fase 4 Lección 08 (Mask R-CNN), Fase 4 Lección 24 (SAM 3)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 06 (Detección con YOLO), Fase 4 Lección 08 (Mask R-CNN), Fase 4 Lección 24 (SAM 3)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,15 +28,15 @@ El tracking es esencial para todo producto orientado al video: analítica deport
 
 ```mermaid
 flowchart LR
-    F1["Frame t"] --> DET["Detector"] --> D1["Detections at t"]
-    PREV["Tracks up to t-1"] --> PREDICT["Motion predict<br/>(Kalman)"]
-    PREDICT --> PRED["Predicted tracks at t"]
-    D1 --> ASSOC["Hungarian assignment<br/>(IoU / cosine / motion)"]
+    F1["Fotograma t"] --> DET["Detector"] --> D1["Detecciones en t"]
+    PREV["Rastros hasta t-1"] --> PREDICT["Predicción de movimiento<br/>(Kalman)"]
+    PREDICT --> PRED["Rastros predichos en t"]
+    D1 --> ASSOC["Asignación húngara<br/>(IoU / coseno / movimiento)"]
     PRED --> ASSOC
-    ASSOC --> UPDATE["Update matched tracks"]
-    ASSOC --> NEW["Birth new tracks"]
-    ASSOC --> DEAD["Age unmatched tracks; delete after N"]
-    UPDATE --> NEXT["Tracks at t"]
+    ASSOC --> UPDATE["Actualizar rastros emparejados"]
+    ASSOC --> NEW["Crear rastros nuevos"]
+    ASSOC --> DEAD["Envejecer rastros sin emparejar; eliminar tras N"]
+    UPDATE --> NEXT["Rastros en t"]
     NEW --> NEXT
     DEAD --> NEXT
 
@@ -91,7 +91,7 @@ Multiplex es el nuevo estándar por defecto para el tracking de multitudes en 20
 ### Tres métricas que hay que conocer
 
 - **MOTA (Multi-Object Tracking Accuracy)** — 1 - (FN + FP + cambios de ID) / GT. Ponderada por tipo de error; una única métrica que mezcla los fallos de detección y de asociación.
-- **IDF1 (ID F1)** — media armónica de la precisión y el recall de ID. Se enfoca específicamente en qué tan bien cada track del ground truth mantiene su ID a lo largo del tiempo. Mejor que MOTA para tareas sensibles a los cambios de ID.
+- **IDF1 (ID F1)** — media armónica de la precisión y la exhaustividad de ID. Se enfoca específicamente en qué tan bien cada track del ground truth mantiene su ID a lo largo del tiempo. Mejor que MOTA para tareas sensibles a los cambios de ID.
 - **HOTA (Higher Order Tracking Accuracy)** — se descompone en precisión de detección (DetA) y precisión de asociación (AssA). El estándar de la comunidad desde 2020; la más completa.
 
 Para vigilancia (quién es quién): IDF1 es lo que reportas. Para analítica deportiva (conteo de pases): HOTA. Para comparación académica general: HOTA.

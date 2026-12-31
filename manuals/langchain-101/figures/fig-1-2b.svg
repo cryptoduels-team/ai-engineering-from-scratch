@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 428" role="img" aria-labelledby="fig-1-2b-title fig-1-2b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-1-2b-title">El tiempo fuera del modelo, y los prompt tokens de un deep agent</title>
-  <desc id="fig-1-2b-desc">Dos gráficos de puntos. Izquierda: los milisegundos fuera de la llamada al modelo y las herramientas en cada task, en escala log, para Qwen3 4B en el subset de 30 tasks con cuatro harnesses y para Claude Haiku 5.5 en 99 tasks con dos. Medianas: Qwen3 4B plain 6.2 ms,  create 22.5 ms,  graph 18.5 ms,  deep 55.2 ms, Haiku plain 8.4 ms,  deep 66.5 ms. El modelo tomó una mediana de 9.7 s por task en Qwen3 4B y 5.0 s en Haiku. Derecha: los prompt tokens del deep agent divididos entre los del plain loop, task por task, para siete modelos. En total el deep agent envió de 3.62 a 4.35 veces los prompt tokens.</desc>
-  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">A. FUERA DEL MODELO, CADA TASK</text>
-  <text x="372" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">B. DEEP AGENT SOBRE PLAIN LOOP</text>
+  <title id="fig-1-2b-title">El tiempo fuera del modelo, y los tokens de prompt de un deep agent</title>
+  <desc id="fig-1-2b-desc">Dos gráficos de puntos. Izquierda: los milisegundos fuera de la llamada al modelo y las herramientas en cada tarea, en escala log, para Qwen3 4B en el subconjunto de 30 tareas con cuatro harnesses y para Claude Haiku 5.5 en 99 tareas con dos. Medianas: Qwen3 4B plain 6.2 ms,  create 22.5 ms,  graph 18.5 ms,  deep 55.2 ms, Haiku plain 8.4 ms,  deep 66.5 ms. El modelo tomó una mediana de 9.7 s por tarea en Qwen3 4B y 5.0 s en Haiku. Derecha: los tokens de prompt del deep agent divididos entre los del bucle plano, tarea por tarea, para siete modelos. En total el deep agent envió de 3.62 a 4.35 veces los tokens de prompt.</desc>
+  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">A. FUERA DEL MODELO, CADA TAREA</text>
+  <text x="372" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">B. DEEP AGENT SOBRE BUCLE PLANO</text>
   <line x1="62" y1="326" x2="324" y2="326" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="56" y="330" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">1 ms</text>
   <line x1="62" y1="236" x2="324" y2="236" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -38,10 +38,10 @@
   <line x1="289.17" y1="161.95" x2="315.17" y2="161.95" stroke="var(--m-ink, #1a1a1a)" stroke-width="2"/>
   <text x="302.17" y="50" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">67</text>
   <text x="302.17" y="344" font-size="11" text-anchor="middle" fill="var(--m-blue-ink, #2f5d9a)">deep</text>
-  <text x="149.33" y="362" font-size="11" text-anchor="middle" fill="var(--m-plum-ink, #8a3d72)">Qwen3 4B, 30 tasks</text>
+  <text x="149.33" y="362" font-size="11" text-anchor="middle" fill="var(--m-plum-ink, #8a3d72)">Qwen3 4B, 30 tareas</text>
   <text x="280.33" y="362" font-size="11" text-anchor="middle" fill="var(--m-plum-ink, #8a3d72)">Haiku, 99</text>
   <line x1="236.67" y1="60" x2="236.67" y2="326" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="5 4"/>
-  <text x="62" y="398" font-size="11" class="m-serif" fill="var(--m-plum-ink, #8a3d72)">modelo por task: 9.7 s en Qwen3 4B, 5.0 s en Haiku</text>
+  <text x="62" y="398" font-size="11" class="m-serif" fill="var(--m-plum-ink, #8a3d72)">modelo por tarea: 9.7 s en Qwen3 4B, 5.0 s en Haiku</text>
   <line x1="400" y1="326" x2="620" y2="326" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="394" y="330" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0.5x</text>
   <line x1="400" y1="287.43" x2="620" y2="287.43" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -91,7 +91,7 @@
   <line x1="593.29" y1="215.09" x2="615.29" y2="215.09" stroke="var(--m-ink, #1a1a1a)" stroke-width="2"/>
   <text x="604.29" y="344" font-size="11" text-anchor="middle" fill="var(--m-plum-ink, #8a3d72)">Sonnet</text>
   <text x="604.29" y="376" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">30</text>
-  <text x="400" y="398" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">línea: todas las tasks, 3.6x a 4.3x</text>
+  <text x="400" y="398" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">línea: todas las tareas, 3.6x a 4.3x</text>
   <text x="400" y="414" font-size="11" class="m-serif" fill="var(--m-violet-ink, #5b4fa3)">punteada: tokens iguales</text>
   </g>
 </svg>

@@ -54,14 +54,14 @@ Un cliente necesita ambos conjuntos con nombre, porque un `SendMessage` bloquean
 
 ## Las transiciones que permite la especificación
 
-La especificación dice que las tareas pasan por un ciclo de vida definido {{spec §2.2}}, pero ni su prosa ni el proto tienen una tabla de transiciones. Lo que dice sobre transiciones cabe en cuatro reglas:
+La especificación dice que las tareas pasan por un ciclo de vida definido {{spec §2.2}}. Pero ni su prosa ni el proto tienen una tabla de transiciones. Lo que dice sobre transiciones cabe en cuatro reglas:
 
 - Entrada: un agente puede pedir más entrada durante el trabajo moviendo una tarea al estado `input-required` {{spec §3.4.3}}. Ese es el nombre 0.3 de `TASK_STATE_INPUT_REQUIRED` ([conflicto D37](#s-ref-sources)).
 - Autorización: un agente "MUST transition the TaskState to `TASK_STATE_AUTH_REQUIRED`" para pedirla, y puede reanudar sin un mensaje del cliente {{spec §7.6.1}}.
 - Rechazo: un agente puede rechazar una tarea cuando la crea o después {{proto TaskState}}.
 - Finalidad: una tarea terminal rechaza mensajes {{spec §3.1.1}}, cancelaciones {{spec §3.1.5}} y suscripciones {{spec §3.1.6}}.
 
-La guía de migración dice que 1.0 aclaró las transiciones de estado para la cancelación {{docs whats-new-v1}}, y la especificación no lista ninguna ([conflicto D38](#s-ref-sources)). La guía de extensiones lista extensiones que añaden estados o transiciones nuevas {{docs extensions}}. También dice que las extensiones deberían usar los valores de enum existentes {{docs extensions}} ([conflicto D29](#s-ref-sources)). Espera solo los nueve valores.
+La guía de migración dice que 1.0 aclaró las transiciones de estado para la cancelación {{docs whats-new-v1}}. La especificación no lista ninguna ([conflicto D38](#s-ref-sources)). La guía de extensiones lista extensiones que añaden estados o transiciones nuevas {{docs extensions}}. También dice que las extensiones deberían usar los valores de enum existentes {{docs extensions}} ([conflicto D29](#s-ref-sources)). Espera solo los nueve valores.
 
 Sin tabla en el protocolo, las transiciones de un agente son las que emita su código. [La figura](#fig-task-states) reúne todas las transiciones que hacen los agentes del kit.
 
@@ -70,7 +70,7 @@ id: fig-task-states
 kind: state
 title: los nueve estados de tarea y las transiciones que hace el kit
 claim: Las capturas del kit muestran nueve transiciones entre estados de tarea, y ninguna deja un estado terminal de borde doble.
-caption: Las cajas son valores TaskState sin el prefijo TASK_STATE_. Las flechas discontinuas son las transiciones que hacen los agentes del kit, en orden de captura, etiquetadas con la captura que muestra cada una. Léelas como el comportamiento de una implementación, nunca como las reglas del protocolo. Las capturas bloqueantes devuelven solo el estado final, así que sus transiciones anteriores provienen del historial que devuelven y del código de agente del kit.
+caption: Las cajas son valores TaskState sin el prefijo TASK_STATE_. Las flechas discontinuas son las transiciones que hacen los agentes del kit, en orden de captura, etiquetadas con la captura que muestra cada una. Léelas como el comportamiento de una implementación, nunca como las reglas del protocolo. Las capturas bloqueantes devuelven solo el estado final. Sus transiciones anteriores provienen del historial que devuelven y del código de agente del kit.
 ```
 
 El deployer sale de `TASK_STATE_AUTH_REQUIRED` sin ningún mensaje del cliente, como permite la especificación {{spec §7.6.1}}, y rechaza directo desde `TASK_STATE_SUBMITTED`. El SDK de referencia tampoco aplica ninguna tabla {{sdk src/a2a/server/agent_execution/active_task.py}}, así que acepta cualquier transición fuera de un estado que no sea terminal.
@@ -78,9 +78,9 @@ El deployer sale de `TASK_STATE_AUTH_REQUIRED` sin ningún mensaje del cliente, 
 Una tarea terminal rechaza un mensaje en su `taskId` y `SubscribeToTask` con `UnsupportedOperationError`, y `CancelTask` con `TaskNotCancelableError` {{spec §3.1.1}} {{spec §3.1.5}} {{spec §3.1.6}}. [CancelTask y estados terminales](#s-cancel-task-and-terminal-states) cubre los cuatro finales, y [la tabla de estados](#s-ref-task-states) lista el siguiente paso del cliente para cada valor.
 
 ```takeaways
-- Fija los dos conjuntos a mano: terminal es `COMPLETED`, `FAILED`, `CANCELED` y `REJECTED`, e interrumpido es `INPUT_REQUIRED` y `AUTH_REQUIRED`, cada uno con el prefijo `TASK_STATE_`.
+- Fija los dos conjuntos a mano: terminal es `COMPLETED`, `FAILED`, `CANCELED` y `REJECTED`, e interrumpido es `INPUT_REQUIRED` y `AUTH_REQUIRED`. Los seis llevan el prefijo `TASK_STATE_`.
 - Compara estados por nombre, y trata `TASK_STATE_UNSPECIFIED` o un nombre desconocido como un error.
-- Acepta cualquier transición fuera de un estado que no sea terminal, incluido un rechazo justo después de la creación.
+- Acepta cualquier transición desde un estado no terminal, incluido un rechazo justo después de la creación.
 - Revisa el estado antes de enviar un mensaje, cancelar o suscribirte, porque las tres fallan en una tarea terminal.
 ```
 

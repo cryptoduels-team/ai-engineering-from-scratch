@@ -1,4 +1,4 @@
-# Construir un trinquete de retroalimentación con propiedad y retiro
+# Cómo convertir los comentarios en mejoras duraderas y decidir cuándo retirarlas
 
 > El envío cierra un bucle de construcción y abre el bucle de aprendizaje. La evidencia debe cambiar el sistema o se convierte en telemetría sin dueño.
 
@@ -42,12 +42,12 @@ Corrige la causa en la capa efectiva más temprana. No añadas otro párrafo de 
 
 ```mermaid
 flowchart LR
-  S[Signal] --> O[Outcome or constraint]
-  O --> R[Root cause]
-  R --> D[Owning layer]
-  D --> C[Durable control]
-  C --> V[Verification]
-  V --> N[Next run]
+  S[Señal] --> O[Resultado o restricción]
+  O --> R[Causa raíz]
+  R --> D[Capa responsable]
+  D --> C[Control duradero]
+  C --> V[Verificación]
+  V --> N[Siguiente ejecución]
   N --> S
 ```
 

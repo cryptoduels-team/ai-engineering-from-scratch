@@ -17,7 +17,7 @@ La implementación de referencia de esta abstracción es LangGraph. No es un fra
 
 ## El concepto
 
-![LangGraph StateGraph: nodes, edges, and the checkpointer](../assets/langgraph-stategraph.svg)
+![StateGraph de LangGraph: nodos, aristas y gestión de puntos de control](../assets/langgraph-stategraph.svg)
 
 Un `StateGraph` tiene tres cosas.
 
@@ -115,22 +115,22 @@ for event in app.stream(
 
 Cada actualización es un dict `{node_name: state_delta}`. Tu frontend puede transmitirlas en streaming a la UI para que los usuarios vean "el agente está pensando… llamando a search_web… recibió el resultado… respondiendo".
 
-### Paso 3: añadir una interrupción human-in-the-loop
+### Paso 3: añadir una interrupción para revisión humana
 
 Marca un nodo para que la ejecución se pause antes de que corra.
 
 ```python
 app = graph.compile(
     checkpointer=MemorySaver(),
-    interrupt_before=["tools"],  # pause before every tool call
+    interrupt_before=["tools"],  # pausa antes de cada llamada a una herramienta
 )
 
 state = app.invoke({"messages": [HumanMessage("delete the production database")]}, config)
-# state["__interrupt__"] is set. Inspect proposed tool calls.
-# If approved:
+# state["__interrupt__"] tiene un valor. Revisa las llamadas a herramientas propuestas.
+# Si se aprueba:
 from langgraph.types import Command
 app.invoke(Command(resume=True), config)
-# If denied: write a rejection message and resume
+# Si se rechaza: escribe un mensaje de rechazo y reanuda la ejecución
 app.update_state(config, {"messages": [AIMessage("Blocked by human reviewer.")]})
 ```
 
@@ -143,10 +143,10 @@ history = list(app.get_state_history(config))
 for snapshot in history:
     print(snapshot.values["messages"][-1].content[:80], snapshot.config)
 
-# Fork from a prior checkpoint
+# Crea una rama a partir de un punto de control anterior
 target = history[3].config  # three steps back
 for event in app.stream(None, target, stream_mode="values"):
-    pass  # replay from that point forward
+    pass  # repite la ejecución desde ese punto
 ```
 
 Pasar `None` como entrada reproduce la ejecución desde el checkpoint indicado; pasar un valor lo añade como actualización al estado de ese checkpoint antes de reanudar. Así reproduces una mala ejecución del agente sin volver a correr toda la conversación.

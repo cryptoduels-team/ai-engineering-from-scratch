@@ -1,54 +1,54 @@
-# Recover new-file line numbers
+# Recupera los números de línea del archivo nuevo
 
-Stage 1 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Parse hunk headers into old and new counters. Context consumes both counters, deletions consume only the old counter, and additions consume the new counter while producing a reviewable location. Reject truncated hunks and parent-traversing paths. The parser is deliberately for text unified diffs; binary patches and combined merge diffs are outside the contract. Wire Python into TypeScript using execFileSync and stdin, never an interpolated shell command.
+Analiza las cabeceras de hunk en contadores antiguo y nuevo. El contexto consume ambos contadores, las eliminaciones consumen solo el contador antiguo y las adiciones consumen el nuevo mientras producen una ubicación revisable. Rechaza los hunk truncados y las rutas que atraviesen el directorio padre. El analizador es deliberadamente para diffs unificados de texto; los parches binarios y los diffs combinados de fusión quedan fuera del contrato. Conecta Python con TypeScript mediante execFileSync y stdin, nunca con un comando de shell interpolado.
 
-The boundary for this stage is `parseDiff`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `parseDiff`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-A hunk starts at new line 10, includes two context rows, deletes three old rows and adds eval(input). The addition belongs to new line 12: deletions never advance the new-file counter.
+Un hunk empieza en la nueva línea 10, incluye dos filas de contexto, elimina tres filas antiguas y añade eval(input). La adición pertenece a la nueva línea 12: las eliminaciones nunca avanzan el contador del archivo nuevo.
 
 ```figure
 pj-pr-review-reporter-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de la implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `parseDiff` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `parseDiff` en tu espacio de trabajo `main.ts`. Lee los tipos exportados en la referencia solo después de intentar el contrato. Conserva los nombres públicos del esqueleto para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función central; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del esqueleto. Devuelve valores desde las funciones centrales y deja que el controlador provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-While a hunk has remaining rows, a line beginning +++ is still added content, not a new filename header. Decode Git quoted paths before validating traversal.
+Mientras a un hunk le queden filas, una línea que empiece con +++ sigue siendo contenido añadido, no una cabecera de nombre de archivo. Decodifica las rutas entrecomilladas de Git antes de validar el recorrido.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py pr-review-reporter --init learning-artifacts/pr-review-reporter`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py pr-review-reporter --init learning-artifacts/pr-review-reporter`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py pr-review-reporter --stage 1 --path learning-artifacts/pr-review-reporter --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando hayas completado todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/pr-review-reporter
 node cli.ts --diff samples/change.diff --output review.json --html review.html --sarif review.sarif
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Use a filename containing a space and an added line whose source starts with ++. Both must retain their exact evidence without confusing parser states.
-
-
+Usa un nombre de archivo con un espacio y una línea añadida cuyo código empiece por ++. Ambos deben conservar su evidencia exacta sin confundir los estados del analizador.
 
 
-## References
+
+
+## Referencias
 
 [Git diff format](https://git-scm.com/docs/diff-format)
 [Python subprocess and JSON](https://docs.python.org/3/library/json.html)

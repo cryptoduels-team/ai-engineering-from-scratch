@@ -1,24 +1,25 @@
-# Phase 15: Autonomous Systems
+# Fase 15: Sistemas autónomos
 
-> Agents that run without human intervention, safely.
+> Agentes que se ejecutan sin intervención humana, de forma segura.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 14 Lesson 01, The Agent Loop.
+**Prerrequisitos:** Fase 14, lección 01, El bucle del agente.
 
-**First lesson:** [Long-Horizon Agents](01-long-horizon-agents/)
+**Primera lección:** [Agentes de horizonte largo](01-long-horizon-agents/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/15-autonomous-systems/01-long-horizon-agents/code/main.py
 ```
 
-Keep the command, exit code, horizon projection, compounded reliability table,
-and one operational control you would require before a long run.
+Conserva el comando, el código de salida, la proyección del horizonte, la tabla
+de fiabilidad compuesta y un control operativo que exigirías antes de una
+ejecución larga.
 
-**Next action:** Recalculate one trajectory with a different per-step
-reliability, then continue to [Self-Taught Reasoning](02-star-family-reasoning/).
+**Siguiente paso:** Recalcula una trayectoria con una fiabilidad por paso
+distinta y continúa en [Razonamiento autoenseñado](02-star-family-reasoning/).
 
-Browse the [full Phase 15 lesson list](../../README.md#phase-15) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 15](../../README.md#phase-15) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

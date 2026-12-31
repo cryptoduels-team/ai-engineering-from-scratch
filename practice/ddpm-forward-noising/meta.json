@@ -1,8 +1,8 @@
 {
   "id": "ddpm-forward-noising",
-  "title": "Plan de ruido DDPM, noising en forma cerrada y posterior",
+  "title": "DDPM: incorporación de ruido y distribución posterior",
   "kind": "research",
-  "summary": "Construye el plan beta lineal y las alpha bar, muestrea x_t desde x_0 en forma cerrada y calcula la media y varianza de q(x_{t-1} | x_t, x_0).",
+  "summary": "Calcula la secuencia lineal de beta y los productos acumulados de alpha. Muestrea x_t desde x_0 y obtén la media y la varianza de q(x_{t-1} | x_t, x_0).",
   "difficulty": "medium",
   "tags": [
     "diffusion",

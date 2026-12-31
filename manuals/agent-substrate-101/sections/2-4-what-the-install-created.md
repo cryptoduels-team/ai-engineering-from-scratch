@@ -1,12 +1,12 @@
 # Lo que creó la instalación
 
-> La instalación del sistema creó 15 pods en ejecución en tres namespaces y tres custom resources, y puso cada atespace, template, actor, y worker en Postgres, donde `kubectl` no puede verlos.
+> La instalación creó 15 pods en ejecución en tres namespaces y tres custom resources, y guardó cada atespace, template, actor y worker en Postgres, no en etcd.
 
 La instalación terminó sin errores, y `kubectl get pods -A` ahora imprime una página de nombres que no elegiste. Uno de ellos estará en un mensaje de error la próxima semana.
 
-Quieres saber qué hace cada pod, cuáles tienen una segunda réplica, y dónde se guardan tus actores.
+Quieres saber qué hace cada pod, cuáles tienen una segunda réplica, y dónde se guardan tus actores. Al terminar esta sección puedes nombrar el trabajo de cada pod que creó la instalación.
 
-Al terminar esta sección puedes nombrar el trabajo de cada pod que creó la instalación. También puedes decir qué objetos viven en etcd y cuáles viven en Postgres, y qué pods corren como una sola réplica.
+También puedes decir qué objetos viven en etcd y cuáles viven en Postgres, y qué pods corren como una sola réplica.
 
 ## Los pods
 
@@ -40,7 +40,7 @@ id: fig-2-4
 kind: layers
 title: lo que creó la instalación en kind-control-plane
 claim: La instalación puso el control plane, el dataplane, el agente de nodo, Postgres, y el object store en un namespace en un nodo.
-caption: Cada caja es un workload de nuestra instalación. El azul es el control plane, el índigo el dataplane, el violeta workers y sandboxes, el turquesa estado durable, y el gris está fuera de Substrate. De capture/lab/A-quickstart/60-state.log.
+caption: Cada caja es un workload de nuestra instalación. El azul es el control plane, el índigo el dataplane, el violeta workers y sandboxes, el turquesa estado durable. El gris está fuera de Substrate. De capture/lab/A-quickstart/60-state.log.
 ```
 
 Cada workload tiene un trabajo:
@@ -93,7 +93,7 @@ workerpools.ate.dev        Namespaced   v1(storage)   2026-11-12T10:05:33Z
 
 **WorkerPool:** un objeto namespaced que pide una cantidad de pods worker de una clase de sandbox. Es el único objeto de Substrate que manejas con `kubectl` normal en el día a día. [La sección 4.1](#s-workerpool) lo cubre.
 
-`SandboxConfig` describe una clase de sandbox para todo el cluster. La instalación creó dos de ellos: `gvisor-default` y `microvm` {{docs}}. `CSIDriverConfig` pertenece a una feature de preview para volúmenes. Un run con él está planeado para la próxima edición.
+`SandboxConfig` describe una clase de sandbox para todo el cluster. La instalación creó dos de ellos: `gvisor-default` y `microvm` {{docs}}. `CSIDriverConfig` pertenece a una feature de preview para volúmenes. Una ejecución con él está planeado para la próxima edición.
 
 Todo lo demás es una fila en Postgres: atespaces, templates, actores, tags, workers, políticas de egress, y políticas de acceso. Así que `kubectl get` no los lista, un backup de etcd no los sostiene, y ninguna regla de RBAC de Kubernetes los nombra. Para respaldar tus actores, respalda Postgres y el object store. Un snapshot de un suspend por defecto llega al object store unos 5 minutos después, así que un backup anterior no lo sostiene. [La sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) tiene los timers. [La sección 3.6](#s-atespaces) y [la sección 5.2](#s-access-policies) cubren nombres y acceso.
 
@@ -126,7 +126,7 @@ kubectl ate get actor my-counter-1 -a ate-demo-counter --trace
 
 ## Cuánto cuesta en una máquina
 
-**Medimos** el tamaño de la instalación desde imágenes de release una vez en un guest de servidor x86 con 16 vCPU y 23 GB. Docker tenía 2.1 GB de imágenes y 4.8 GB de volúmenes. El guest usó 13 GB de disco en total, con el sistema operativo y las cachés de Go.
+**Medimos** el tamaño de la instalación desde imágenes de release una vez. Fue en un guest de servidor x86 con 16 vCPU y 23 GB. Docker tenía 2.1 GB de imágenes y 4.8 GB de volúmenes. El guest usó 13 GB de disco en total, con el sistema operativo y las cachés de Go.
 
 **Medimos** la memoria una vez en un laptop Apple silicon bajo Docker Desktop. El nodo kind tenía 2.7 GiB justo después de la instalación, sin ningún actor.
 

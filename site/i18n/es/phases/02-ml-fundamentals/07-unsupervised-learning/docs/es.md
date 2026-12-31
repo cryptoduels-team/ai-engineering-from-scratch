@@ -2,10 +2,10 @@
 
 > Sin etiquetas, sin maestro. El algoritmo encuentra la estructura por sí solo.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 1 (Normas y distancias, Probabilidad y distribuciones), Lecciones 1-6 de la Fase 2
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 1 (Normas y distancias, Probabilidad y distribuciones), Lecciones 1-6 de la Fase 2
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -30,15 +30,15 @@ El clustering asigna cada punto de datos a un grupo (clúster) de manera que los
 
 ```mermaid
 flowchart LR
-    A[Raw Data] --> B{Choose Method}
+    A[Datos sin procesar] --> B{Elige un método}
     B --> C[K-Means]
     B --> D[DBSCAN]
-    B --> E[Hierarchical]
+    B --> E[Agrupamiento jerárquico]
     B --> F[GMM]
-    C --> G[Flat, spherical clusters]
-    D --> H[Arbitrary shapes, noise detection]
-    E --> I[Tree of nested clusters]
-    F --> J[Soft assignments, elliptical clusters]
+    C --> G[Grupos esféricos sin jerarquía]
+    D --> H[Formas arbitrarias y detección de ruido]
+    E --> I[Árbol de grupos anidados]
+    F --> J[Asignación probabilística y grupos elípticos]
 ```
 
 ### K-Means: el caballo de batalla

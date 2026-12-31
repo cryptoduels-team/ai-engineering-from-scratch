@@ -45,10 +45,10 @@ module.exports = figure('fig-4-5', {
   f.rect(336, 34, 284, 196, { hue: 'violet' });
   f.text(478, 52, 'worker kagent-default', { size: 11.5, anchor: 'middle', weight: 700 });
   slots(f, 345, 62, 16, 8, running, 28);
-  f.text(478, 146, 'CPU 16000/16000, 16 turns corren', { size: 11, anchor: 'middle', hue: 'ink-soft' });
+  f.text(478, 146, 'CPU 16000/16000, corren 16 turnos', { size: 11, anchor: 'middle', hue: 'ink-soft' });
   slots(f, 345, 162, 8, 8, waiting, 28);
-  f.text(478, 210, '8 turns más esperan CPU libre', { size: 11, anchor: 'middle', hue: 'amber' });
-  f.text(336, 252, '24 turns a la vez, todos completos', { size: 11.5 });
+  f.text(478, 210, '8 turnos más esperan CPU libre', { size: 11, anchor: 'middle', hue: 'amber' });
+  f.text(336, 252, '24 turnos a la vez, todos completos', { size: 11.5 });
   f.text(336, 270, 'en 4.3 a 7.8 s en la run de kagent', { size: 11, serif: true, hue: 'ink-soft' });
 
   const legend = [[running, 'actor en running, 1 CPU', 20], [waiting, 'esperan', 180], [refused, 'rechazado', 244]];

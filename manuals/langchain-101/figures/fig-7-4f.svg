@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 473" role="img" aria-labelledby="fig-7-4f-title fig-7-4f-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-7-4f-title">Conteos de pass con y sin la eval tool, cuatro modelos en 39 tasks</title>
-  <desc id="fig-7-4f-desc">Barras del pass rate en las 39 tasks de chain y sql para un loop plain, un deep agent, y un deep agent con la eval tool, en Qwen3 8B, Qwen3 14B, gpt-oss 20B y Claude Haiku 5.5. Haiku pasó 39 de 39 con la eval tool y 39 de 39 cuando el prompt la pedía, y Qwen3 8B pasó 23 de 39 con la eval tool. Las columnas dan model calls, prompt tokens en miles, y los segundos medianos por task.</desc>
-  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PASS DE TASKS</text>
-  <text x="400" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CALLS</text>
+  <title id="fig-7-4f-title">Conteos de aprobaciones con y sin la eval tool, cuatro modelos en 39 tareas</title>
+  <desc id="fig-7-4f-desc">Barras de la tasa de aprobación en las 39 tareas de chain y sql para un bucle plano, un deep agent, y un deep agent con la herramienta eval, en Qwen3 8B, Qwen3 14B, gpt-oss 20B y Claude Haiku 5.5. Haiku pasó 39 de 39 con la herramienta eval y 39 de 39 cuando el prompt la pedía, y Qwen3 8B pasó 23 de 39 con la herramienta eval. Las columnas dan llamadas al modelo, tokens de prompt en miles, y los segundos medianos por tarea.</desc>
+  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">APROBACIONES DE TAREAS</text>
+  <text x="400" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">LLAMADAS</text>
   <text x="496" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PROMPT</text>
-  <text x="596" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">SEG/TASK</text>
+  <text x="596" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">SEG/TAREA</text>
   <line x1="20" y1="32" x2="620" y2="32" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <text x="20" y="60" font-size="11" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">Qwen3 8B, Ollama</text>
@@ -109,7 +109,7 @@
   <text x="496" y="379" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">1,914k</text>
   <text x="596" y="379" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">6.1</text>
   </g>
-  <text x="20" y="403" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Filas de 12 tasks: las tasks de chain y sql del subconjunto de 30 tasks.</text>
-  <text x="20" y="419" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Ningún modelo local llamó a eval. Haiku la usó en 12 de 39 runs con nudge.</text>
+  <text x="20" y="403" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Filas de 12 tareas: las tareas de chain y sql del subconjunto de 30 tareas.</text>
+  <text x="20" y="419" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Ningún modelo local llamó a eval. Haiku la usó en 12 de 39 ejecuciones con nudge.</text>
   <text x="20" y="435" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Los segundos locales vienen de un Mac que corría otra carga.</text>
 </svg>

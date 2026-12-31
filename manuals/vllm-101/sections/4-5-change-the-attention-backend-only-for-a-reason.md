@@ -48,13 +48,13 @@ Fija el backend con `--attention-backend`:
 vllm serve Qwen/Qwen3-8B --kv-cache-dtype fp8 --attention-backend TRITON_ATTN
 ```
 
-Si el backend que fijas no puede correr con tu modelo y tus opciones, vLLM se detiene en el arranque con un error que da la razón. No se mueve a otro backend. Así que un backend forzado es seguro de probar: o corre, o falla al instante.
+Si el backend que fijas no puede correr con tu modelo y tus opciones, vLLM se detiene en el arranque. El error da la razón. No se mueve a otro backend. Así que un backend forzado es seguro de probar: o corre, o falla al instante.
 
 `--block-size` también excluye backends. Si excluye un backend que está más arriba en la lista, vLLM escribe un warning que lo nombra.
 
-## Ve lo que muestra nuestro run
+## Ve lo que muestra nuestra ejecución
 
-Nuestro único run con backend forzado cambió el backend y el tipo de dato KV juntos, así que [su resultado](#s-fit-more-users-with-an-fp8-kv-cache) no muestra qué backend es más rápido. No hemos comparado backends con un solo tipo de dato KV en ninguna de nuestras GPUs.
+Nuestra única ejecución con backend forzado cambió el backend y el tipo de dato KV juntos. Así que [su resultado](#s-fit-more-users-with-an-fp8-kv-cache) no muestra qué backend es más rápido. No hemos comparado backends con un solo tipo de dato KV en ninguna de nuestras GPUs.
 
 ## Decide
 

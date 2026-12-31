@@ -24,5 +24,5 @@ module.exports = figure('fig-2-5', {
     { name: 'BF16', value: at('vllm-lock-b', 'median_tpot_ms'), hue: 'grey', label: at('vllm-lock-b', 'median_tpot_ms').toFixed(1) },
     { name: 'FP8', value: at('vllm-lock-fp8', 'median_tpot_ms'), hue: 'green', label: at('vllm-lock-fp8', 'median_tpot_ms').toFixed(1) },
   ], { width: 60 });
-  f.text(66, 312, 'Ambos runs a 32 usuarios con el mismo pool de KV. Mediana de dos seeds.', { size: 11.5, serif: true, hue: 'ink-soft' });
+  f.text(66, 312, 'Ambas ejecuciones a 32 usuarios con el mismo pool de KV. Mediana de dos seeds.', { size: 11.5, serif: true, hue: 'ink-soft' });
 });

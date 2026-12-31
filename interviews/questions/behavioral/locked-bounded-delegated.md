@@ -16,7 +16,7 @@ related: [behavioral/agent-decides-alone, behavioral/plan-you-would-reject]
 updated: 2026-11-03
 ---
 
-Entregas una tarea a un coding agent, o a un engineer nuevo, para agregar un paso de diagnóstico de solo lectura a una herramienta de incidentes. La última vez el brief eran dos frases y el resultado adivinó el sistema. La vez anterior, el brief era un diseño de doce páginas y el resultado transcribió un error de él. ¿Cómo escribes esta?
+Entregas una tarea a un coding agent, o a un ingeniero nuevo, para agregar un paso de diagnóstico de solo lectura a una herramienta de incidentes. La última vez el brief eran dos frases y el resultado adivinó el sistema. La vez anterior, el brief era un diseño de doce páginas y el resultado transcribió un error de él. ¿Cómo escribes esta?
 
 ## Respuesta corta
 
@@ -53,14 +53,14 @@ Una tarea subespecificada hace que quien construye adivine el sistema. Una tarea
 
 ### La prueba coincide con la afirmación
 
-Un unit test prueba un contrato de función local. Un wire test prueba serialización y transporte. Un journey en el navegador prueba una ruta de interfaz. Un conjunto de replays prueba comportamiento sobre casos representativos. Un log de auditoría prueba que los límites de autoridad se sostuvieron. No acepto una capa inferior como prueba de una afirmación de capa superior.
+Un unit test prueba un contrato de función local. Un wire test prueba serialización y transporte. Un journey en el navegador prueba una ruta de interfaz. Un conjunto de replays prueba comportamiento sobre casos representativos. Un registro de auditoría prueba que los límites de autoridad se sostuvieron. No acepto una capa inferior como prueba de una afirmación de capa superior.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** Alguien mueve la decisión de escritura a producción de locked a delegated. El schema la acepta. ¿Por qué sigue estando mal? Expected: el schema revisa la forma, no el riesgo de producto; una escritura a producción es irreversible y cambia autoridad, así que permanece locked.
-- **Nivel 3:** Un conteo de reintentos se fija a un número en el brief. ¿Eso es locked o bounded? Expected: bounded es el mejor modo; quien construye puede elegir dentro de un rango enunciado y el rango lleva la razón.
-- **Nivel 4:** Tres instrucciones de implementación describen el mismo comportamiento. ¿Con qué las reemplazas? Expected: un invariante y dos ejemplos, para que la intención sobreviva a un cambio de implementación.
-- **Nivel 4:** ¿Por qué registras la razón detrás de cada elección locked? Expected: para que un equipo posterior pueda revisarla cuando cambie la evidencia, sin arqueología por hilos viejos.
+- **Nivel 3:** Alguien mueve la decisión de escritura a producción de locked a delegated. El esquema la acepta. ¿Por qué sigue estando mal? Esperado: el esquema revisa la forma, no el riesgo de producto; una escritura a producción es irreversible y cambia autoridad, así que permanece locked.
+- **Nivel 3:** Un conteo de reintentos se fija a un número en el brief. ¿Eso es locked o bounded? Esperado: bounded es el mejor modo; quien construye puede elegir dentro de un rango enunciado y el rango lleva la razón.
+- **Nivel 4:** Tres instrucciones de implementación describen el mismo comportamiento. ¿Con qué las reemplazas? Esperado: un invariante y dos ejemplos, para que la intención sobreviva a un cambio de implementación.
+- **Nivel 4:** ¿Por qué registras la razón detrás de cada elección locked? Esperado: para que un equipo posterior pueda revisarla cuando cambie la evidencia, sin arqueología por hilos viejos.
 
 ## Respuestas equivocadas
 

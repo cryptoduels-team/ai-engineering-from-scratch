@@ -1,24 +1,24 @@
 (function () {
   "use strict";
   const controls = [
-    { key: "owner", label: "Owner", type: "text", value: "Mira" },
-    { key: "due", label: "Due date", type: "text", value: "2026-10-01" },
-    { key: "today", label: "Review date", type: "text", value: "2026-09-29" },
+    { key: "owner", label: "Responsable", type: "text", value: "Mira" },
+    { key: "due", label: "Fecha de vencimiento", type: "text", value: "2026-10-01" },
+    { key: "today", label: "Fecha de revisión", type: "text", value: "2026-09-29" },
     {
       key: "task",
-      label: "Task",
+      label: "Tarea",
       type: "text",
-      value: "Update the migration guide",
+      value: "Actualiza la guía de migración",
     },
     {
       key: "approved",
-      label: "Reviewer explicitly approved",
+      label: "El revisor aprobó explícitamente",
       type: "checkbox",
       value: false,
     },
     {
       key: "copies",
-      label: "Repeated source mentions",
+      label: "Menciones repetidas de la fuente",
       type: "range",
       value: 2,
       min: 1,
@@ -37,23 +37,23 @@
       exported = ready && v.approved;
     return {
       summary: invalid
-        ? "Reject impossible calendar date"
+        ? "Rechaza una fecha de calendario imposible"
         : missing
-          ? "Keep commitment pending with missing-field flags"
+          ? "Mantén el compromiso pendiente con marcas de campo faltante"
           : exported
-            ? "One approved commitment can enter CSV"
-            : "Ready for review; approval is still required",
+            ? "Un compromiso aprobado puede entrar al CSV"
+            : "Listo para revisión; aún se requiere aprobación",
       metrics: [
-        { label: "Source citations preserved", value: v.copies },
+        { label: "Citaciones de la fuente conservadas", value: v.copies },
         {
-          label: "Overdue",
+          label: "Vencido",
           value: dateOk(v.due) && dateOk(v.today) && v.due < v.today,
         },
       ],
       bars: [
-        { label: "Mentions", value: v.copies, max: 5 },
-        { label: "Deduplicated commitments", value: 1, max: 5 },
-        { label: "Exported approved rows", value: exported ? 1 : 0, max: 5 },
+        { label: "Menciones", value: v.copies, max: 5 },
+        { label: "Compromisos deduplicados", value: 1, max: 5 },
+        { label: "Filas aprobadas exportadas", value: exported ? 1 : 0, max: 5 },
       ],
     };
   };
@@ -61,17 +61,17 @@
     "pj-meeting-notes-to-actions-1",
     Object.assign(
       {
-        title: "Parse explicit action records with line provenance",
+        title: "Analiza registros de acción explícitos con procedencia de línea",
         steps: [
-          { label: "Lines", detail: "Enumerate original note lines." },
-          { label: "Marker", detail: "Accept only explicit ACTION records." },
+          { label: "Líneas", detail: "Enumera las líneas originales de la nota." },
+          { label: "Marcador", detail: "Acepta solo registros ACTION explícitos." },
           {
-            label: "Provenance",
-            detail: "Retain the raw line and its number.",
+            label: "Procedencia",
+            detail: "Conserva la línea cruda y su número.",
           },
         ],
         caption:
-          "Parse ACTION lines, keep source line numbers, and reject malformed marked lines..",
+          "Analiza líneas ACTION, conserva los números de línea del origen y rechaza líneas marcadas mal formadas..",
       },
       { lab: { controls, calculate } },
     ),
@@ -80,16 +80,16 @@
     "pj-meeting-notes-to-actions-2",
     Object.assign(
       {
-        title: "Validate owners and calendar dates",
+        title: "Valida responsables y fechas de calendario",
         steps: [
           {
-            label: "Fields",
-            detail: "Check task text and explicit unknown markers.",
+            label: "Campos",
+            detail: "Comprueba el texto de la tarea y los marcadores explícitos de desconocido.",
           },
-          { label: "Calendar", detail: "Parse the real ISO date." },
-          { label: "Flags", detail: "Keep missing commitments visible." },
+          { label: "Calendario", detail: "Analiza la fecha ISO real." },
+          { label: "Marcas", detail: "Mantén visibles los compromisos faltantes." },
         ],
-        caption: "Validate owner, task, and ISO date.",
+        caption: "Valida responsable, tarea y fecha ISO.",
       },
       { lab: { controls, calculate } },
     ),
@@ -98,14 +98,14 @@
     "pj-meeting-notes-to-actions-3",
     Object.assign(
       {
-        title: "Deduplicate exact commitments without losing citations",
+        title: "Deduplica compromisos exactos sin perder citaciones",
         steps: [
-          { label: "Key", detail: "Normalize the three commitment fields." },
-          { label: "Group", detail: "Merge only exact keys." },
-          { label: "Citations", detail: "Retain every original line." },
+          { label: "Clave", detail: "Normaliza los tres campos del compromiso." },
+          { label: "Grupo", detail: "Fusiona solo claves exactas." },
+          { label: "Citaciones", detail: "Conserva cada línea original." },
         ],
         caption:
-          "Merge exact normalized duplicates and sort provenance line numbers.",
+          "Fusiona duplicados normalizados exactos y ordena los números de línea de procedencia.",
       },
       { lab: { controls, calculate } },
     ),
@@ -114,14 +114,14 @@
     "pj-meeting-notes-to-actions-4",
     Object.assign(
       {
-        title: "Publish an escaped HTML checklist and summary",
+        title: "Publica una lista de verificación HTML escapada y un resumen",
         steps: [
-          { label: "Classify", detail: "Compute review and overdue flags." },
-          { label: "Escape", detail: "Treat imported text as data." },
-          { label: "Publish", detail: "Write a portable HTML checklist." },
+          { label: "Clasifica", detail: "Calcula marcas de revisión y vencimiento." },
+          { label: "Escapa", detail: "Trata el texto importado como datos." },
+          { label: "Publica", detail: "Escribe una lista de verificación HTML portátil." },
         ],
         caption:
-          "Return HTML and counts for ready, review, and overdue actions.",
+          "Devuelve HTML y conteos de acciones listas, en revisión y vencidas.",
       },
       { lab: { controls, calculate } },
     ),

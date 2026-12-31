@@ -8,7 +8,7 @@ const rows = [
   { y: 194, hue: 'teal', question: '¿matchea un patrón allow?', ask: 'shell:cmd=echo*', style: 'effect', outHue: 'olive', out: 'echo m101-ok corre', detail: ['result m101-ok en ambos modos'], next: 'no' },
   { y: 266, hue: 'teal', question: '¿matchea un patrón ask?', ask: 'guarded.yaml no tiene ninguno', next: 'no' },
   { y: 338, hue: 'amber', question: 'safety mode en la etiqueta', ask: 'pwd tiene la etiqueta safe', style: 'effect', outHue: 'olive', out: 'restricted: pwd corre', detail: ['result $CAPTURE'], next: 'strict' },
-  { y: 410, hue: 'amber', question: 'strict: pregunta al usuario', ask: 'hooks default primero, aquí ninguno', style: 'fail', outHue: 'rose', out: 'sin terminal bajo --exec', detail: ['The user rejected the tool call.'] },
+  { y: 410, hue: 'amber', question: 'strict: pregunta al usuario', ask: 'hooks default primero, aquí ninguno', style: 'fail', outHue: 'rose', out: 'sin terminal bajo --exec', detail: ['"The user rejected the tool call."'] },
 ];
 
 module.exports = figure('fig-5-5', {

@@ -1,1 +1,1 @@
-Implement stage 3: Verify screenshot pixels in Python. Keep earlier behavior passing.
+Implementa la etapa 3: Verifica los píxeles de capturas en Python. Mantén pasando el comportamiento anterior.

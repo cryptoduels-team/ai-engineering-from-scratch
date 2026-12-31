@@ -16,21 +16,21 @@ related: [deep-learning/kaiming-factor-of-two, deep-learning/half-the-relus-are-
 updated: 2026-11-03
 ---
 
-Una red con una capa oculta de 512 unidades se inicializa con cada peso y cada sesgo en cero. El entrenamiento corre durante miles de epochs y la loss apenas se mueve. La learning rate y los datos están bien. ¿Qué está mal, y por qué una pequeña perturbación aleatoria de cada peso lo arregla?
+Una red con una capa oculta de 512 unidades se inicializa con cada peso y cada sesgo en cero. El entrenamiento corre durante miles de epochs y la pérdida apenas se mueve. La tasa de aprendizaje y los datos están bien. ¿Qué está mal, y por qué una pequeña perturbación aleatoria de cada peso lo arregla?
 
 ## Respuesta corta
 
-Cada neurona de la capa arranca idéntica, así que cada una computa la misma salida, recibe el mismo gradiente y toma el mismo update. Se quedan idénticas durante todo el run: la capa sostiene los parámetros de 512 neuronas y la función de una. La inicialización aleatoria le da a cada neurona su propio punto de partida, así que los gradientes difieren y las neuronas aprenden features distintas. La escala de esa aleatoriedad decide entonces si la señal sobrevive la profundidad.
+Cada neurona de la capa arranca idéntica, así que cada una computa la misma salida, recibe el mismo gradiente y toma el mismo update. Se quedan idénticas durante toda la ejecución: la capa sostiene los parámetros de 512 neuronas y la función de una. La inicialización aleatoria le da a cada neurona su propio punto de partida, así que los gradientes difieren y las neuronas aprenden features distintas. La escala de esa aleatoriedad decide entonces si la señal sobrevive la profundidad.
 
 ## Respuesta completa
 
 ### La simetría
 
-Todas las neuronas de una capa tienen la misma estructura: una suma ponderada de los mismos inputs, un sesgo, una activación. Lo que las haga distintas debe venir de los pesos. Si los pesos son iguales, las salidas son iguales. Backpropagation luego entrega a cada neurona el mismo gradiente, porque cada una contribuyó la misma cantidad a la loss. El update es el mismo, y los pesos vuelven a ser iguales. Nada en el gradient descent puede separarlos. La demo de la lección construye cuatro neuronas inicializadas en cero, alimenta un input, imprime cuatro salidas idénticas, y cuenta un parámetro efectivo en vez de los ocho que se asignaron.
+Todas las neuronas de una capa tienen la misma estructura: una suma ponderada de los mismos inputs, un sesgo, una activación. Lo que las haga distintas debe venir de los pesos. Si los pesos son iguales, las salidas son iguales. Backpropagation luego entrega a cada neurona el mismo gradiente, porque cada una contribuyó la misma cantidad a la pérdida. El update es el mismo, y los pesos vuelven a ser iguales. Nada en el gradient descent puede separarlos. La demo de la lección construye cuatro neuronas inicializadas en cero, alimenta una entrada, imprime cuatro salidas idénticas, y cuenta un parámetro efectivo en vez de los ocho que se asignaron.
 
 ### Por qué cero es solo el caso extremo
 
-Cualquier inicialización constante tiene la misma falla. Fijar cada peso en 0.5 produce 512 copias de una neurona igual que cero lo hace. Los valores aleatorios son la manera brusca de romper el empate, y son también por lo que dos runs con semillas distintas aprenden features distintas.
+Cualquier inicialización constante tiene la misma falla. Fijar cada peso en 0.5 produce 512 copias de una neurona igual que cero lo hace. Los valores aleatorios son la manera brusca de romper el empate, y son también por lo que dos ejecuciones con semillas distintas aprenden features distintas.
 
 ### Los sesgos pueden quedarse en cero
 
@@ -42,10 +42,10 @@ Lo aleatorio no basta por sí solo. La varianza del draw debe coincidir con la a
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Está bien fijar los sesgos en cero? Expected: sí, cuando los pesos son aleatorios; las capas de la lección lo hacen.
-- **Nivel 2:** ¿Arreglaría una constante no cero para cada peso? Expected: no; las neuronas siguen idénticas y se mueven al mismo paso.
-- **Nivel 3:** Después de la corrección, la loss se mueve pero una versión más profunda entrena mal. ¿Qué revisas ahora? Expected: la escala del draw aleatorio contra la activación; Xavier para sigmoid y tanh, Kaiming para ReLU, verificada por magnitudes de activación por capa.
-- **Nivel 3:** ¿Cómo muestra la lección la simetría en unas cuantas líneas? Expected: cuatro neuronas inicializadas en cero con un input dan cuatro salidas idénticas, y cuenta un parámetro efectivo en vez de ocho.
+- **Nivel 2:** ¿Está bien fijar los sesgos en cero? Esperado: sí, cuando los pesos son aleatorios; las capas de la lección lo hacen.
+- **Nivel 2:** ¿Arreglaría una constante no cero para cada peso? Esperado: no; las neuronas siguen idénticas y se mueven al mismo paso.
+- **Nivel 3:** Después de la corrección, la pérdida se mueve pero una versión más profunda entrena mal. ¿Qué revisas ahora? Esperado: la escala del draw aleatorio contra la activación; Xavier para sigmoid y tanh, Kaiming para ReLU, verificada por magnitudes de activación por capa.
+- **Nivel 3:** ¿Cómo muestra la lección la simetría en unas cuantas líneas? Esperado: cuatro neuronas inicializadas en cero con un input dan cuatro salidas idénticas, y cuenta un parámetro efectivo en vez de ocho.
 
 ## Respuestas equivocadas
 

@@ -1,0 +1,90 @@
+{
+  "lesson": "16-openai-agents-sdk",
+  "title": "OpenAI Agents SDK: traspasos, medidas de protección y trazas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las cinco primitivas del OpenAI Agents SDK?",
+      "options": [
+        "Plan, Worker, Solver, Evaluator, Reflector",
+        "Tool, Prompt, Model, Memory, Trace",
+        "Agent, Handoff, Guardrail, Session, Tracing",
+        "Node, Edge, Reducer, Checkpointer, Subgraph"
+      ],
+      "correct": 2,
+      "explanation": "El SDK incluye estas cinco primitivas."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cómo ve el modelo un handoff?",
+      "options": [
+        "Como un token especial",
+        "Como un mensaje de sistema",
+        "Como un endpoint HTTP personalizado",
+        "Como una herramienta llamada transfer_to_<agent_name>"
+      ],
+      "correct": 3,
+      "explanation": "Los handoffs se exponen como herramientas con la forma de nombre transfer_to_<agent>."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son los tres tipos de salvaguardas que incluye el SDK?",
+      "options": [
+        "Salvaguardas duras, suaves y de mejor esfuerzo",
+        "Salvaguardas previas, posteriores y en línea",
+        "Salvaguardas de entrada, de salida y de herramientas",
+        "Salvaguardas estáticas, dinámicas y federadas"
+      ],
+      "correct": 2,
+      "explanation": "Salvaguardas de entrada (primer agente), de salida (último agente) y de herramientas (por cada herramienta de función)."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la diferencia entre salvaguardas paralelas y bloqueantes?",
+      "options": [
+        "Las paralelas se ejecutan junto con el LLM principal (menor latencia, desperdician tokens cuando se activan); las bloqueantes se ejecutan primero (no se desperdician tokens cuando se activan)",
+        "Las bloqueantes solo funcionan en la salida",
+        "Las paralelas siempre cuestan más dinero",
+        "Las bloqueantes son asíncronas; las paralelas son síncronas"
+      ],
+      "correct": 0,
+      "explanation": "Las paralelas optimizan la latencia a costa de desperdiciar tokens cuando se activan; las bloqueantes ahorran tokens, pero agregan latencia."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se activa el tracing en el SDK?",
+      "options": [
+        "Solo en el panel alojado",
+        "Desactivado de forma predeterminada; actívalo por agente",
+        "Solo mediante el collector de OpenTelemetry",
+        "Activado de forma predeterminada; OPENAI_AGENTS_DISABLE_TRACING=1 lo desactiva"
+      ],
+      "correct": 3,
+      "explanation": "Los spans de LLM, herramienta, traspaso y salvaguarda se emiten de forma predeterminada; una variable de entorno los desactiva."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la deriva de traspasos y cómo recomienda la lección mitigarla?",
+      "options": [
+        "El agente A transfiere a B, que devuelve el control a A en un bucle; agrega un contador de saltos",
+        "Las sesiones se desbordan; archiva las antiguas",
+        "El tracing se queda atrás; reduce el volumen de spans",
+        "Las salvaguardas se desincronizan; reentrena"
+      ],
+      "correct": 0,
+      "explanation": "Un contador de saltos limita las cadenas de transferencia antes de que entren en un bucle infinito."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las herramientas integradas representan un vacío en las salvaguardas?",
+      "options": [
+        "No admiten traspasos",
+        "Las salvaguardas de herramientas solo se activan con herramientas de función; las herramientas integradas (file reader, web fetch) necesitan una política aparte",
+        "No se pueden trazar",
+        "Son más lentas que las herramientas de función"
+      ],
+      "correct": 1,
+      "explanation": "Las salvaguardas por herramienta cubren las herramientas de función; las herramientas integradas requieren una capa de política aparte."
+    }
+  ]
+}

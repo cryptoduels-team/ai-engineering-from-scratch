@@ -25,19 +25,19 @@ La forma del modelo también importa. El GPT-2 small de referencia tiene 124 mil
 
 ```mermaid
 flowchart TB
-  T[Token ids<br/>shape B, T] --> E[Token embedding<br/>50257, 768]
-  T --> P[Position lookup<br/>0 to T-1]
-  P --> PE[Position embedding<br/>1024, 768]
-  E --> A[Add]
+  T[Identificadores de tokens<br/>forma B, T] --> E[Embedding de tokens<br/>50257, 768]
+  T --> P[Búsqueda de posición<br/>0 a T-1]
+  P --> PE[Embedding de posición<br/>1024, 768]
+  E --> A[Suma]
   PE --> A
-  A --> D[Embedding dropout]
+  A --> D[Dropout de embeddings]
   D --> B1[Block 1]
   B1 --> B2[Block 2]
   B2 --> Bk[...]
   Bk --> B12[Block 12]
-  B12 --> L[Final LayerNorm]
-  L --> H[LM head<br/>tied to token embedding]
-  H --> O[Logits<br/>shape B, T, 50257]
+  B12 --> L[LayerNorm final]
+  L --> H[Cabeza LM<br/>atada al embedding de tokens]
+  H --> O[Logits<br/>forma B, T, 50257]
 ```
 
 Los ids de tokens se convierten en vectores de tokens. Los ids de posición se convierten en vectores de posición. Ambos se suman y se envían a través de la pila. El LayerNorm final es la única pieza fuera de los bloques que sobrevive en todas las variantes modernas. La cabeza del LM reutiliza la matriz del embedding de tokens; eso es lo que significa weight tying.
@@ -56,14 +56,14 @@ La generación es autorregresiva. En cada paso, el modelo devuelve logits sobre 
 
 ```mermaid
 flowchart LR
-  P[Prompt tokens] --> M[Model forward]
-  M --> Last[Take last position logits]
-  Last --> T[Divide by temperature]
-  T --> K[Mask to top k]
+  P[Tokens del prompt] --> M[Propagación hacia delante del modelo]
+  M --> Last[Tomar los logits de la última posición]
+  Last --> T[Dividir por la temperatura]
+  T --> K[Enmascarar al top k]
   K --> S[Softmax]
-  S --> MN[Multinomial sample]
-  MN --> A[Append to context]
-  A --> Slide[Slide context if > ctx_len]
+  S --> MN[Muestreo multinomial]
+  MN --> A[Agregar al contexto]
+  A --> Slide[Desplazar el contexto si > ctx_len]
   Slide --> M
 ```
 

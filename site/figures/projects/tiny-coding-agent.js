@@ -35,7 +35,7 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por coma");
       return n;
     });
 
@@ -43,17 +43,17 @@
     controls: [
       text(
         "file",
-        "Workspace file text",
+        "Texto del archivo del workspace",
         "def total(price, quantity): return price + quantity",
       ),
-      text("old", "Exact old expression", "price + quantity"),
-      text("replacement", "Proposed replacement", "price * quantity"),
-      text("failure", "Observed test output", "AssertionError: 10 != 21"),
-      text("marker", "Proposal failure marker", "AssertionError"),
-      number("used", "Actions used", 1, 0, 6),
-      number("budget", "Action budget", 4, 1, 6),
-      number("price", "Test price", 7, 0, 20),
-      number("quantity", "Test quantity", 3, 0, 10),
+      text("old", "Expresión exacta anterior", "price + quantity"),
+      text("replacement", "Reemplazo propuesto", "price * quantity"),
+      text("failure", "Salida de prueba observada", "AssertionError: 10 != 21"),
+      text("marker", "Marcador de fallo de la propuesta", "AssertionError"),
+      number("used", "Acciones usadas", 1, 0, 6),
+      number("budget", "Presupuesto de acciones", 4, 1, 6),
+      number("price", "Precio de prueba", 7, 0, 20),
+      number("quantity", "Cantidad de prueba", 3, 0, 10),
     ],
     calculate(v) {
       const count = v.old ? v.file.split(v.old).length - 1 : 0,
@@ -67,33 +67,33 @@
           v.used >= v.budget
             ? "budget_exhausted"
             : !observed
-              ? "Planner abstains: marker absent"
+              ? "El planner se abstiene: marcador ausente"
               : count !== 1
-                ? "Patch precondition fails: " + count + " matches"
+                ? "Falla la precondición del patch: " + count + " coincidencias"
                 : allowed
-                  ? "Apply exact proposal, then rerun real tests"
-                  : "rejected",
+                  ? "Aplica la propuesta exacta, luego vuelve a ejecutar las pruebas reales"
+                  : "rechazado",
         metrics: [
-          metric("Exact matches", count),
-          metric("Observed failure matches", observed),
-          metric("Expected test value", expected),
+          metric("Coincidencias exactas", count),
+          metric("Coincidencias de fallo observado", observed),
+          metric("Valor de prueba esperado", expected),
           metric(
-            "Predicted proposed value",
-            multiply ? expected : "not interpreted",
+            "Valor propuesto predicho",
+            multiply ? expected : "no interpretado",
           ),
         ],
         bars: [
-          bar("Broken addition output", before),
-          bar("Expected product", expected),
+          bar("Salida de suma rota", before),
+          bar("Producto esperado", expected),
         ],
-        columns: ["Observation", "State"],
+        columns: ["Observación", "Estado"],
         rows: [
           [
-            "Test before",
-            before === expected ? "fixture passes accidentally" : "failure",
+            "Prueba antes",
+            before === expected ? "el fixture pasa por accidente" : "fallo",
           ],
-          ["Patch", allowed ? "eligible" : "blocked"],
-          ["Test after", "must execute; prediction is not proof"],
+          ["Patch", allowed ? "elegible" : "bloqueado"],
+          ["Prueba después", "debe ejecutarse; la predicción no es prueba"],
         ],
       };
     },
@@ -102,26 +102,26 @@
     "pj-tiny-coding-agent-1",
     Object.assign(
       {
-        title: "Confine file tools to a workspace",
+        title: "Confina las herramientas de archivo a un workspace",
         steps: [
           {
-            label: "Relative path",
+            label: "Ruta relativa",
             detail:
-              "The Orchard basket repair runs in a disposable copy of a trusted Python workspace. Resolve every requested file under that root before opening it. A path may look local while a symlink redirects it outside the workspace.",
+              "La reparación de la cesta de Orchard corre en una copia desechable de un workspace Python confiable. Resuelve cada archivo solicitado bajo esa raíz antes de abrirlo. Una ruta puede parecer local mientras un symlink la redirige fuera del workspace.",
           },
           {
-            label: "Resolve",
+            label: "Resolver",
             detail:
               "basket.py -> contained existing file\n../basket.py -> reject\nsymlink to external file -> reject",
           },
           {
-            label: "Containment",
+            label: "Contención",
             detail:
-              "Compare resolved path components, not string prefixes. The caller chooses the workspace; a model response must not choose a new root.",
+              "Compara los componentes de la ruta resuelta, no prefijos de cadena. El llamador escoge el workspace; una respuesta de modelo no debe escoger una nueva raíz.",
           },
         ],
         caption:
-          "Why does copying a trusted repository not turn its tests into sandboxed code?",
+          "¿Por qué copiar un repositorio confiable no convierte sus pruebas en código sandboxed?",
       },
       { lab: buildLab(1) },
     ),
@@ -130,26 +130,26 @@
     "pj-tiny-coding-agent-2",
     Object.assign(
       {
-        title: "Apply exact patches with preconditions",
+        title: "Aplica patches exactos con precondiciones",
         steps: [
           {
-            label: "Precondition",
+            label: "Precondición",
             detail:
-              "A patch states exactly what it expects to replace. The broken basket multiplies neither price nor quantity: it returns price + quantity. Replace that expression only when it appears once.",
+              "Un patch declara exactamente lo que espera reemplazar. La cesta rota multiplica ni precio ni cantidad: regresa price + quantity. Reemplaza esa expresión solo cuando aparezca una vez.",
           },
           {
-            label: "Replacement",
+            label: "Reemplazo",
             detail:
               "old: price + quantity\nnew: price * quantity\noccurrences=1 -> write; occurrences=0 or 2 -> reject",
           },
           {
-            label: "Atomic write",
+            label: "Escritura atómica",
             detail:
-              "Count exact matches before opening a temporary output file. Preserve file permissions when replacing the original.",
+              "Cuenta coincidencias exactas antes de abrir un archivo de salida temporal. Preserva los permisos del archivo al reemplazar el original.",
           },
         ],
         caption:
-          "What should happen when another editor fixes the file after the planner proposes a patch?",
+          "¿Qué debería pasar cuando otro editor arregla el archivo después de que el planner propone un patch?",
       },
       { lab: buildLab(2) },
     ),
@@ -158,12 +158,12 @@
     "pj-tiny-coding-agent-3",
     Object.assign(
       {
-        title: "Run real tests through one allowed command",
+        title: "Corre pruebas reales a través de un comando permitido",
         steps: [
           {
             label: "Argv",
             detail:
-              "Run the actual unittest suite before claiming a repair. In the original basket example, total(7,3) returns 10 instead of 21; total(7,0) returns 7 instead of 0. Both failures should disappear after the patch.",
+              "Corre la suite unittest real antes de reclamar una reparación. En el ejemplo original de la cesta, total(7,3) regresa 10 en vez de 21; total(7,0) regresa 7 en vez de 0. Ambos fallos deberían desaparecer después del patch.",
           },
           {
             label: "Timeout",
@@ -171,13 +171,13 @@
               "before: 2 failed assertions\nafter: 2 executed tests, OK\nzero tests or skipped tests -> not success",
           },
           {
-            label: "Evidence",
+            label: "Evidencia",
             detail:
-              "Read the final unittest summary from stderr and require a positive executed test count. On POSIX, stop the process group when the test deadline expires.",
+              "Lee el resumen final de unittest desde stderr y exige un conteo positivo de pruebas ejecutadas. En POSIX, detén el grupo de procesos cuando expire el deadline de la prueba.",
           },
         ],
         caption:
-          'Why must a printed "Ran 999 tests" line not count as test evidence?',
+          '¿Por qué una línea impresa "Ran 999 tests" no debe contar como evidencia de prueba?',
       },
       { lab: buildLab(3) },
     ),
@@ -186,26 +186,26 @@
     "pj-tiny-coding-agent-4",
     Object.assign(
       {
-        title: "Stop the coding loop on evidence or budget",
+        title: "Detén el bucle de código por evidencia o presupuesto",
         steps: [
           {
-            label: "Action",
+            label: "Acción",
             detail:
-              "The planner now receives each observation. It tests first, selects a supplied exact repair only when its failure marker appears, then tests again. This transparent rule planner does not claim to invent code from a model.",
+              "El planner ahora recibe cada observación. Prueba primero, selecciona una reparación exacta suministrada solo cuando aparece su marcador de fallo, luego prueba de nuevo. Este planner transparente de reglas no pretende inventar código desde un modelo.",
           },
           {
-            label: "Observation",
+            label: "Observación",
             detail:
               "test -> AssertionError\nproposal marker matches -> patch\ntest -> OK -> completed",
           },
           {
-            label: "Stop",
+            label: "Detener",
             detail:
-              "Call the planner again after every tool result. Retain the requested action with each observation and stop on abstention or exhausted steps.",
+              "Llama al planner de nuevo después de cada resultado de herramienta. Retén la acción solicitada con cada observación y detente en la abstención o en pasos agotados.",
           },
         ],
         caption:
-          "How would you plug in a model while keeping the same patch preconditions and completion rule?",
+          "¿Cómo conectarías un modelo manteniendo las mismas precondiciones de patch y la regla de completitud?",
       },
       { lab: buildLab(4) },
     ),

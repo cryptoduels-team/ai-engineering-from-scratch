@@ -1,17 +1,17 @@
 ---
 name: attention-shapes
-description: Debug shape bugs in attention implementations.
+description: Depura errores de forma en implementaciones de atención.
 phase: 5
 lesson: 10
 ---
 
-Given a broken attention implementation, you identify the shape mismatch. Output:
+Dada una implementación de atención rota, identificas el desajuste de formas. Produce:
 
-1. Which matrix has the wrong shape. Name the tensor.
-2. What its shape should be, derived from `(d_s, d_h, d_attn, T_enc, T_dec, batch_size)`.
-3. One-line fix. Transpose, reshape, or project.
-4. A test to catch regressions. Typically assert `output.shape == (batch, T_dec, d_h)` and `weights.shape == (batch, T_dec, T_enc)` and `weights.sum(dim=-1)` is close to 1.
+1. Qué matriz tiene la forma equivocada. Nombra el tensor.
+2. Cuál debería ser su forma, derivada de `(d_s, d_h, d_attn, T_enc, T_dec, batch_size)`.
+3. Arreglo en una línea. Transponer, reformar o proyectar.
+4. Una prueba para detectar regresiones. Normalmente comprueba `output.shape == (batch, T_dec, d_h)` y `weights.shape == (batch, T_dec, T_enc)` y que `weights.sum(dim=-1)` sea cercano a 1.
 
-Refuse to recommend fixes that silently broadcast. Broadcast-hiding bugs surface later as silent accuracy degradation.
+Niégate a recomendar arreglos que hagan broadcast de forma silenciosa. Los fallos ocultos por el broadcast aparecen más tarde como una degradación silenciosa de la exactitud.
 
-For Bahdanau confusion, insist the decoder input is `s_{t-1}` (pre-step state). For Luong, `s_t` (post-step state). The most common first-time error in dot-product attention is query/key dimension mismatch — flag it explicitly.
+Para la confusión sobre Bahdanau, insiste en que la entrada del decodificador es `s_{t-1}` (estado previo al paso). Para Luong, `s_t` (estado posterior al paso). El error más común la primera vez en la atención de producto punto es el desajuste de dimensión entre query y key: señálalo de forma explícita.

@@ -1,61 +1,61 @@
-# Render accessible definitions in context
+# Renderiza definiciones accesibles en contexto
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 3 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** TypeScript básico, objetos JSON, arreglos y ejecutar Node 22.18 o posterior. Completa primero las etapas anteriores.
 
-## What you build
+## Qué construyes
 
-Insert keyboard-operable definitions without changing code or links.
+Inserta definiciones operables por teclado sin cambiar el código ni los enlaces.
 
-## Public contract
+## Contrato público
 
 ```typescript
 annotateLesson(html: string, terms: Term[]): {html: string; coverage: Coverage[]}
 ```
 
-Use the documented bounded HTML fragment subset. Eligible text excludes a, pre and code ancestors. Native buttons expose definitions by keyboard and pointer. Each button and its initially hidden definition use span wrappers, so annotations remain valid inside paragraphs, headings and emphasis. Keep aria-expanded synchronized with the definition's hidden state when toggling. Coverage is one `{id,term,count}` per glossary term, including zero matches. Entities split matching spans. Require balanced nesting and quoted allowed attributes.
+Usa el subconjunto acotado y documentado de fragmentos HTML. El texto elegible excluye ancestros `a`, `pre` y `code`. Los botones nativos exponen las definiciones por teclado y puntero. Cada botón y su definición, oculta inicialmente, usan envoltorios `span`, así las anotaciones siguen siendo válidas dentro de párrafos, encabezados y énfasis. Mantén `aria-expanded` sincronizado con el estado oculto de la definición al alternar. La cobertura es un `{id,term,count}` por término del glosario, incluidos los que tienen cero coincidencias. Las entidades dividen los tramos emparejados. Exige anidamiento balanceado y atributos permitidos entre comillas.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Cambia `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-For `<p>Map</p><code>map</code><a href="https://example.invalid">map</a>`, coverage is 1. Only the paragraph receives an inline disclosure button and definition span; the code and link remain verbatim.
+Para `<p>Map</p><code>map</code><a href="https://example.invalid">map</a>`, la cobertura es 1. Solo el párrafo recibe un botón de divulgación en línea y un `span` de definición; el código y el enlace quedan literalmente intactos.
 
 ```figure
 pj-glossary-hovercard-publisher-3
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py glossary-hovercard-publisher --init my-glossary-hovercard-publisher
 python3 scripts/project_test.py glossary-hovercard-publisher --stage 3 --path my-glossary-hovercard-publisher --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Allow p, h1-h4, ul, ol, li, em, strong, span, div, section, article, blockquote, code, pre, a, br and hr. Attributes: class,id,title,lang and href on a. HTTP(S) and local fragment links only. Reject scripts, events, unquoted attributes and malformed nesting. This is a constrained parser, not a general HTML sanitizer.
+Permite `p`, `h1`-`h4`, `ul`, `ol`, `li`, `em`, `strong`, `span`, `div`, `section`, `article`, `blockquote`, `code`, `pre`, `a`, `br` y `hr`. Atributos: `class`, `id`, `title`, `lang` y `href` en `a`. Solo enlaces HTTP(S) y fragmentos locales. Rechaza scripts, eventos, atributos sin comillas y anidamiento mal formado. Este es un analizador acotado, no un saneador de HTML general.
 
-## Use your result
+## Usa tu resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-glossary-hovercard-publisher
 node cli.ts sample.json output
 ```
 
-An annotated HTML lesson, glossary.json and a term-coverage report. Open `output/report.html` and inspect the machine-readable companion files.
+Una lección HTML anotada, glossary.json y un informe de cobertura de términos. Abre `output/report.html` e inspecciona los archivos acompañantes legibles por máquina.
 
-## Extend it
+## Extiéndelo
 
-Use a maintained HTML parser if you extend beyond this explicitly tested subset.
+Usa un analizador de HTML mantenido si te extiendes más allá de este subconjunto probado explícitamente.
 
-Scope: Input HTML is a balanced fragment in a deliberately small subset, not arbitrary web-page HTML. Phrases never cross elements or entity boundaries. Native buttons supply keyboard interaction; glossary quality remains an editorial decision.
+Alcance: el HTML de entrada es un fragmento balanceado dentro de un subconjunto deliberadamente pequeño, no una página web arbitraria. Las frases nunca cruzan elementos ni límites de entidad. Los botones nativos aportan la interacción por teclado; la calidad del glosario sigue siendo una decisión editorial.

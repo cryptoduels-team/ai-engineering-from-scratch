@@ -186,7 +186,7 @@ def predict(params, x):
     return jnp.dot(x, params['w']) + params['b']
 ```
 
-Los parámetros se pasan como argumento. Nada se almacena. Nada se muta. Esto hace que cada función sea testeable, componible y compilable. También significa que gestionas los parámetros tú mismo -- o usas una biblioteca como Flax o Equinox.
+Los parámetros se pasan como argumento. Nada se almacena. Nada se muta. Esto hace que cada función sea fácil de probar, combinar y compilar. También significa que gestionas los parámetros tú mismo -- o usas una biblioteca como Flax o Equinox.
 
 ### El ecosistema de JAX
 

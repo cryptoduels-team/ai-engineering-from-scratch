@@ -4,7 +4,7 @@
 
 Elegiste una GPU y el servidor aguanta menos usuarios de los que planeabas. Al terminar esta sección puedes calcular el pool KV y cuántos usuarios caben para un modelo y una longitud de contexto dados.
 
-**Nuestro resultado:** en nuestra L4 con Qwen3-8B, el pool de 24,096 tokens cupo 37 usuarios con 640 tokens cada uno, aunque la línea de arranque imprimió 2.94.
+**Nuestro resultado:** en nuestra L4 con Qwen3-8B, el pool de 24,096 tokens cupo 37 usuarios con 640 tokens cada uno. Aun así, la línea de arranque imprimió 2.94.
 
 ## Cuenta los bytes de un token
 
@@ -70,7 +70,7 @@ note: 24,096 tokens a 144 KiB cada uno son 3.31 GiB de caché KV.
 INFO 10-17 20:13:17 [kv_cache_utils.py:2464] GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x
 ```
 
-El número de `Maximum concurrency` asume que cada usuario llena el `--max-model-len` completo. Los usuarios reales ocupan menos, así que caben más. Con 512 tokens de prompt y 128 tokens de salida, el pool de 24,096 tokens contiene 37 usuarios a su longitud completa. Durante nuestra barrida de carga, el log mostró 40 peticiones activas con la caché llena al 99.5 por ciento, porque los usuarios que van al inicio de su respuesta ocupan menos tokens.
+El número de `Maximum concurrency` asume que cada usuario llena el `--max-model-len` completo. Los usuarios reales ocupan menos, así que caben más. Con 512 tokens de prompt y 128 tokens de salida, el pool de 24,096 tokens contiene 37 usuarios a su longitud completa. Durante nuestra barrida de carga, el log mostró 40 peticiones activas con la caché llena al 99.5 por ciento. Ocurrió porque los usuarios que van al inicio de su respuesta ocupan menos tokens.
 
 ```figure
 id: fig-2-1b
@@ -80,14 +80,14 @@ claim: El mismo pool de 24,096 tokens contiene 2.94 usuarios a la longitud de co
 caption: Cada bloque azul es un usuario. La parte punteada es pool que ningún usuario de longitud completa llena. De capture/gpu/out-l4/server-h2h-vllm.log.
 ```
 
-## Decide what to change
+## Decide qué cambiar
 
-If the count is too small for your traffic, you have four choices. They are in order of cost:
+Si el conteo es demasiado pequeño para tu tráfico, tienes cuatro opciones. Están en orden de costo:
 
-1. Lower `--max-model-len` to the longest context that your users send. The pool stays the same size, and one long request can no longer take all of it.
-2. Use an FP8 KV cache. It halves the bytes per token. [The FP8 KV page](#s-fit-more-users-with-an-fp8-kv-cache) shows the cost.
-3. Use FP8 weights. They free memory for the cache. [The FP8 weights page](#s-fit-a-bigger-model-with-fp8-weights) shows when this pays.
-4. Use a GPU with more memory, or split the model across GPUs. [The parallelism page](#s-choose-tensor-pipeline-or-data-parallelism) covers this.
+1. Baja `--max-model-len` al contexto más largo que envían tus usuarios. El pool mantiene el mismo tamaño, y una petición larga ya no puede tomarlo todo.
+2. Usa una caché KV FP8. Reduce a la mitad los bytes por token. [La página de caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache) muestra el costo.
+3. Usa pesos FP8. Liberan memoria para la caché. [La página de pesos FP8](#s-fit-a-bigger-model-with-fp8-weights) muestra cuándo esto conviene.
+4. Usa una GPU con más memoria, o divide el modelo entre GPUs. [La página de paralelismo](#s-choose-tensor-pipeline-or-data-parallelism) cubre esto.
 
 ```takeaways
 - Cuenta los bytes KV por token desde cuatro números de la config antes de comprar o rentar una GPU.

@@ -2,10 +2,10 @@
 
 > Has construido neuronas, capas, redes, backprop, activaciones, funciones de pérdida, optimizadores, regularización, inicialización y programaciones de la tasa de aprendizaje. Todo como piezas separadas. Ahora conéctalas en un framework. No PyTorch. No TensorFlow. Tuyo.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Toda la Fase 03 (Lecciones 01-09)
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Toda la Fase 03 (Lecciones 01-09)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 
@@ -56,37 +56,37 @@ El batching importa por dos razones. Primero, no puedes mantener el dataset ente
 
 ```mermaid
 graph TD
-    subgraph "Modules"
+    subgraph "Módulos"
         Linear["Linear<br/>W*x + b"]
         ReLU["ReLU<br/>max(0, x)"]
         Sigmoid["Sigmoid<br/>1/(1+e^-x)"]
-        Dropout["Dropout<br/>random zero mask"]
-        BatchNorm["BatchNorm<br/>normalize activations"]
+        Dropout["Dropout<br/>máscara aleatoria de ceros"]
+        BatchNorm["BatchNorm<br/>normaliza activaciones"]
     end
 
-    subgraph "Containers"
-        Sequential["Sequential<br/>chains modules"]
+    subgraph "Contenedores"
+        Sequential["Sequential<br/>encadena módulos"]
     end
 
-    subgraph "Loss Functions"
+    subgraph "Funciones de pérdida"
         MSE["MSELoss<br/>(pred - target)^2"]
-        BCE["BCELoss<br/>binary cross-entropy"]
+        BCE["BCELoss<br/>entropía cruzada binaria"]
     end
 
-    subgraph "Optimizers"
+    subgraph "Optimizadores"
         SGD["SGD<br/>param -= lr * grad"]
-        Adam["Adam<br/>adaptive moments"]
+        Adam["Adam<br/>momentos adaptativos"]
     end
 
-    subgraph "Data"
-        DataLoader["DataLoader<br/>batching + shuffle"]
+    subgraph "Datos"
+        DataLoader["DataLoader<br/>lotes y mezcla aleatoria"]
     end
 
-    Sequential --> |"contains"| Linear
-    Sequential --> |"contains"| ReLU
-    Sequential --> |"forward/backward"| MSE
-    SGD --> |"updates"| Sequential
-    DataLoader --> |"feeds"| Sequential
+    Sequential --> |"contiene"| Linear
+    Sequential --> |"contiene"| ReLU
+    Sequential --> |"Propagación hacia delante y retropropagación"| MSE
+    SGD --> |"actualiza"| Sequential
+    DataLoader --> |"alimenta"| Sequential
 ```
 
 ### Bucle de entrenamiento
@@ -94,19 +94,19 @@ graph TD
 ```mermaid
 sequenceDiagram
     participant DL as DataLoader
-    participant M as Model
-    participant L as Loss
-    participant O as Optimizer
+    participant M as Modelo
+    participant L as Pérdida
+    participant O as Optimizador
 
-    loop Each Epoch
-        DL->>M: batch of inputs
-        M->>M: forward pass (layer by layer)
-        M->>L: predictions
-        L->>L: compute loss
-        L->>M: backward pass (gradients)
-        M->>O: parameters + gradients
-        O->>M: updated parameters
-        O->>O: zero gradients
+    loop Cada época
+        DL->>M: batch de entradas
+        M->>M: pase hacia adelante (capa por capa)
+        M->>L: predicciones
+        L->>L: calcular la pérdida
+        L->>M: pase hacia atrás (gradientes)
+        M->>O: parámetros + gradientes
+        O->>M: parámetros actualizados
+        O->>O: poner gradientes a cero
     end
 ```
 

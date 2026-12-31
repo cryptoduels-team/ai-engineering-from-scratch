@@ -1,50 +1,50 @@
-# Load unseen benchmark cases
+# Carga casos de evaluación inéditos
 
-> Freeze the cases before comparing policies.
+> Congela los casos antes de comparar políticas.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 1 of 4
-**Prerequisites:** Go structs, slices and JSON decoding. Read [model evaluation](../../../../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md) for the role of held-out examples.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 1 de 4
+**Requisitos previos:** structs, slices y decodificación JSON de Go. Lee [evaluación de modelos](../../../../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md) para entender el papel de los ejemplos reservados.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-An export-link assistant remembers an old 60-minute expiry. Your runbook says 15 minutes. Keep the question, expected answer and permitted evidence in separate fields so you can see exactly what each policy receives.
+Un asistente de enlaces de exportación recuerda una expiración antigua de 60 minutos. Tu runbook dice 15 minutos. Mantén la pregunta, la respuesta esperada y la evidencia permitida en campos separados para que puedas ver exactamente qué recibe cada política.
 
-`Cases(data, max)` accepts a JSON array of `Case{ID, Prompt, Expected, Evidence}`. `Evidence` is an optional string array. Reject unknown fields, duplicate IDs, blank required fields, trailing JSON and more than `max` cases. The input file is limited to one MiB before decoding.
+`Cases(data, max)` acepta un arreglo JSON de `Case{ID, Prompt, Expected, Evidence}`. `Evidence` es un arreglo de cadenas opcional. Rechaza los campos desconocidos, los identificadores duplicados, los campos obligatorios en blanco, el JSON final y más de `max` casos. El archivo de entrada se limita a un MiB antes de decodificar.
 
-## Worked example
+## Ejemplo resuelto
 
-Start with the first record in `fixtures/orchard-cases.json`. Its ID is `orchard-ttl`, expected answer is `15 minutes`, and its evidence is one runbook sentence. After decoding, your state contains one typed record and a seen-ID set containing `orchard-ttl`.
+Empieza con el primer registro de `fixtures/orchard-cases.json`. Su identificador es `orchard-ttl`, la respuesta esperada es `15 minutes` y su evidencia es una frase del runbook. Después de decodificar, tu estado contiene un registro tipado y un conjunto de identificadores vistos que contiene `orchard-ttl`.
 
-Append a second record with the same ID and a different question. Return `ErrConflict`; do not silently replace the first record. With `max=0`, even the first record exceeds the declared case budget. An empty array can parse, but the final CLI rejects a benchmark with no cases.
+Añade un segundo registro con el mismo identificador y una pregunta distinta. Devuelve `ErrConflict`; no reemplaces en silencio el primer registro. Con `max=0`, incluso el primer registro supera el presupuesto de casos declarado. Un arreglo vacío puede analizarse, pero la CLI final rechaza un benchmark sin casos.
 
 ```figure
 pj-harness-bench-1
 ```
 
-## Implement the contract
+## Implementa el contrato
 
 ```go
 func Cases(data []byte, max int) ([]Case, error)
 ```
 
-Use `json.Decoder.DisallowUnknownFields`, then perform a second decode and require `io.EOF`. Count records separately from validating their fields. A misspelled `Expected` key must produce an error instead of an empty answer that quietly changes your score.
+Usa `json.Decoder.DisallowUnknownFields`, y luego haz una segunda decodificación y exige `io.EOF`. Cuenta los registros por separado de la validación de sus campos. Una clave `Expected` mal escrita debe producir un error en lugar de una respuesta vacía que cambia la puntuación en silencio.
 
-## Run your work
+## Ejecuta tu implementación
 
-From the repository root, initialize once; the grader preserves existing workspace files:
+Desde la raíz del repositorio, inicializa una vez; el evaluador conserva los archivos existentes del espacio de trabajo:
 
 ```bash
 python3 scripts/project_test.py harness-bench --init /tmp/harness-bench-work
 python3 scripts/project_test.py harness-bench --stage 1 --path /tmp/harness-bench-work --strict
 ```
 
-Your implementation belongs in `stage1.go` in that workspace. Provided adapters call those learner functions; they do not import the reference solution. Stage tests include cases separate from the Orchard demonstration.
+Tu implementación va en `stage1.go` dentro de ese espacio de trabajo. Los adaptadores provistos llaman a esas funciones del aprendiz; no importan la solución de referencia. Las pruebas de etapa incluyen casos distintos de la demostración de Orchard.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Why is an ID collision different from two cases with the same expected answer? Try changing JSON whitespace without changing any field: the final dataset receipt should remain identical. Changing case order must change the receipt because a limited budget visits cases in order.
+¿Por qué una colisión de identificadores es distinta de dos casos con la misma respuesta esperada? Intenta cambiar los espacios en blanco del JSON sin modificar ningún campo: el recibo final del conjunto de datos debe permanecer idéntico. Cambiar el orden de los casos debe cambiar el recibo, porque un presupuesto limitado visita los casos en orden.
 
-[Go standard-library reference](https://pkg.go.dev/encoding/json). The runnable core uses only Go's standard library. External model calls are optional and do not run during ordinary grading.
+[Referencia de la biblioteca estándar de Go](https://pkg.go.dev/encoding/json). El núcleo ejecutable usa solo la biblioteca estándar de Go. Las llamadas externas al modelo son opcionales y no se ejecutan durante la evaluación ordinaria.

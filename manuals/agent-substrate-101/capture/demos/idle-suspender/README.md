@@ -1,41 +1,41 @@
-# Idle suspender
+# Suspensor por inactividad
 
-Agent Substrate v1.0.0 does not suspend an actor that has no traffic. This program does. It is one Python file with no dependencies.
+Agent Substrate v1.0.0 no suspende un actor que no tiene tráfico. Este programa sí. Es un solo archivo Python sin dependencias.
 
-## How it works
+## Cómo funciona
 
-- It starts one `kubectl ate proxy actor` for each actor you name.
-- It listens on one local port and forwards `/<actor>/<path>` to that actor.
-- It records the time of the last finished request for each actor.
-- Once a second it suspends each running actor that has no open request and no request for `--idle` seconds.
-- A request that arrives during a suspend waits until the suspend ends.
-- The next request for a suspended actor goes to the router, and the router resumes the actor.
+- Inicia un `kubectl ate proxy actor` por cada actor que nombres.
+- Escucha en un puerto local y reenvía `/<actor>/<path>` a ese actor.
+- Registra la hora de la última petición terminada de cada actor.
+- Una vez por segundo suspende cada actor en ejecución que no tiene peticiones abiertas y no ha recibido ninguna durante `--idle` segundos.
+- Una petición que llega durante una suspensión espera a que la suspensión termine.
+- La siguiente petición para un actor suspendido va al router, y el router reanuda el actor.
 
-## Run
+## Ejecutar
 
 ```bash
 python3 suspender.py --atespace demo-idle --idle 30 --listen 8080 busy bursty rare
 curl http://127.0.0.1:8080/busy/
 ```
 
-Add `--dry-run` to log each decision without a suspend.
+Añade `--dry-run` para registrar cada decisión sin suspender.
 
-It prints one tab-separated line for each event: `watch`, `request` (with `resumed` or `warm`), and `suspend`.
+Imprime una línea separada por tabuladores por cada evento: `watch`, `request` (con `resumed` o `warm`) y `suspend`.
 
-## Our recorded run
+## Nuestra ejecución grabada
 
-`run.sh setup` makes a pool with room for two actors and creates three. `run.sh record` sends ten minutes of traffic with the suspender, then two minutes without it. The files are in `capture/lab/N-demos/idle-suspender/`.
+`run.sh setup` crea un pool con sitio para dos actores y crea tres. `run.sh record` envía diez minutos de tráfico con el suspensor, y luego dos minutos sin él. Los archivos están en `capture/lab/N-demos/idle-suspender/`.
 
-Two changes came after the recording. A request now waits for a suspend in progress, and no request met a suspend in the recording. The run without the suspender now ends after two minutes. In the recording its dry-run log continues for about 400 seconds. `setup` now stops at the first step that fails, and a reply that breaks off returns 502 to the caller.
+Dos cambios llegaron después de la grabación. Ahora una petición espera a una suspensión en curso, y ninguna petición encontró una suspensión en la grabación. La ejecución sin el suspensor ahora termina a los dos minutos. En la grabación su registro de dry-run continúa unos 400 segundos. `setup` ahora se detiene en el primer paso que falla, y una respuesta que se corta devuelve 502 al llamador.
 
-## Limits
+## Límites
 
-- It sees only the traffic that passes through it. A request that reaches the router another way does not reset the timer.
-- It is one process with its state in memory. Run one copy.
-- It measures requests, not work. An actor that computes with no open request looks idle.
-- It uses the CLI and its shared identity. A production version calls the API with its own identity.
-- `kubectl ate proxy` needs the Kubernetes API server.
+- Solo ve el tráfico que pasa por él. Una petición que llega al router por otra vía no reinicia el temporizador.
+- Es un solo proceso con su estado en memoria. Ejecuta una sola copia.
+- Mide peticiones, no trabajo. Un actor que calcula sin peticiones abiertas parece inactivo.
+- Usa la CLI y su identidad compartida. Una versión de producción llama a la API con su propia identidad.
+- `kubectl ate proxy` necesita el servidor de la API de Kubernetes.
 
-## Needs
+## Necesita
 
-`python3`, `kubectl`, `kubectl-ate`. The recording also needs `docker`, `jq`, `curl`, and the image from `../failure-drill`.
+`python3`, `kubectl`, `kubectl-ate`. La grabación también necesita `docker`, `jq`, `curl` y la imagen de `../failure-drill`.

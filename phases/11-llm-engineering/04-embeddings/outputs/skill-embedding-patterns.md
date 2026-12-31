@@ -1,111 +1,111 @@
 ---
 name: skill-embedding-patterns
-description: Production patterns for embeddings, vector search, and similarity
+description: Patrones de producción para embeddings, búsqueda vectorial y similitud
 version: 1.0.0
 phase: 11
 lesson: 4
 tags: [embeddings, vectors, similarity, search, chunking, quantization]
 ---
 
-# Embedding Patterns
+# Patrones de embeddings
 
-Every embedding workflow follows this contract:
+Todo flujo de trabajo de embeddings sigue este contrato:
 
 ```
 text -> embed(text) -> vector (float array)
 similarity(vector_a, vector_b) -> score (float)
 ```
 
-The embedding model and similarity metric are the only two decisions that matter. Everything else is plumbing.
+El modelo de embeddings y la métrica de similitud son las dos únicas decisiones que importan. Todo lo demás es tubería.
 
-## When to use embeddings
+## Cuándo usar embeddings
 
-- Semantic search across documents (find meaning, not keywords)
-- Clustering similar items (support tickets, product reviews, bug reports)
-- Classification by nearest neighbors (label new items by similarity to labeled examples)
-- Recommendation systems (find items similar to what the user liked)
-- Deduplication (find near-duplicate content using similarity threshold)
+- Búsqueda semántica sobre documentos (encontrar significado, no palabras clave)
+- Agrupamiento de elementos similares (tickets de soporte, reseñas de producto, informes de errores)
+- Clasificación por vecinos más cercanos (etiquetar elementos nuevos por similitud con ejemplos etiquetados)
+- Sistemas de recomendación (encontrar elementos similares a lo que le gustó al usuario)
+- Deduplicación (encontrar contenido casi duplicado con un umbral de similitud)
 
-## When NOT to use embeddings
+## Cuándo NO usar embeddings
 
-- Exact keyword matching (use full-text search)
-- Structured queries (use SQL, filters)
-- Small datasets where manual labeling is faster (<100 items)
-- Tasks where explainability matters more than accuracy (embeddings are opaque)
+- Coincidencia exacta de palabras clave (usa búsqueda de texto completo)
+- Consultas estructuradas (usa SQL, filtros)
+- Conjuntos de datos pequeños donde etiquetar a mano es más rápido (<100 elementos)
+- Tareas en las que la explicabilidad importa más que la exactitud (los embeddings son opacos)
 
-## Model selection
+## Selección de modelo
 
-Pick based on your constraints:
+Elige según tus restricciones:
 
-- **Need an API, best value**: OpenAI text-embedding-3-small (1536d, $0.02/1M tokens)
-- **Need maximum accuracy**: Voyage-3 (1024d, $0.06/1M tokens, highest MTEB)
-- **Need local/private**: BGE-M3 (1024d, free, multilingual, GPU recommended)
-- **Need fast local prototyping**: all-MiniLM-L6-v2 (384d, free, runs on CPU)
-- **Need multilingual**: Cohere embed-v3 (1024d) or BGE-M3 (both strong multilingual)
+- **Necesitas una API, mejor relación calidad-precio**: OpenAI text-embedding-3-small (1536d, $0.02/1M tokens)
+- **Necesitas máxima exactitud**: Voyage-3 (1024d, $0.06/1M tokens, mejor MTEB)
+- **Necesitas local/privado**: BGE-M3 (1024d, gratis, multilingüe, se recomienda GPU)
+- **Necesitas prototipado local rápido**: all-MiniLM-L6-v2 (384d, gratis, se ejecuta en CPU)
+- **Necesitas multilingüe**: Cohere embed-v3 (1024d) o BGE-M3 (ambos multilingües sólidos)
 
-Rule: never mix embedding models between indexing and querying. Vectors from different models live in incompatible spaces.
+Regla: no mezcles nunca modelos de embeddings entre la indexación y las consultas. Los vectores de modelos distintos viven en espacios incompatibles.
 
-## Chunking rules
+## Reglas de troceado
 
-1. Target 256-512 tokens per chunk with 50-token overlap
-2. Never split mid-sentence if you can avoid it
-3. Include metadata (source file, section title, position) with every chunk
-4. For structured docs (Markdown, HTML), split at heading boundaries first
-5. Test chunk quality by searching for known answers and checking retrieval
+1. Apunta a 256-512 tokens por trozo con 50 tokens de solapamiento
+2. No partas a mitad de frase si puedes evitarlo
+3. Incluye metadatos (archivo de origen, título de sección, posición) en cada trozo
+4. En documentos estructurados (Markdown, HTML), corta primero en los límites de encabezado
+5. Prueba la calidad del troceado buscando respuestas conocidas y comprobando la recuperación
 
-## Similarity metric selection
+## Selección de la métrica de similitud
 
-- **Cosine similarity**: default choice, handles variable-length text, normalized
-- **Dot product**: use when vectors are already unit-normalized (OpenAI models are), slightly faster
-- **Euclidean distance**: use for clustering, when absolute position matters
+- **Similitud del coseno**: opción por defecto, admite texto de longitud variable, normalizada
+- **Producto escalar**: úsalo cuando los vectores ya estén normalizados a longitud unitaria (los de OpenAI lo están), algo más rápido
+- **Distancia euclídea**: para agrupamiento, cuando importa la posición absoluta
 
-All three give the same ranking when vectors are normalized. The choice only matters for non-normalized vectors.
+Las tres dan el mismo ranking cuando los vectores están normalizados. La elección solo importa con vectores sin normalizar.
 
-## Storage optimization
+## Optimización de almacenamiento
 
-Three levels of compression, stackable:
+Tres niveles de compresión, acumulables:
 
-1. **Matryoshka truncation**: reduce dimensions (1536 -> 256 = 6x savings, 3-5% accuracy loss)
-2. **Float16 quantization**: halve storage per dimension (2x savings, <1% accuracy loss)
-3. **Binary quantization**: 1 bit per dimension (32x savings, 5-10% accuracy loss, use with rescoring)
+1. **Truncamiento Matryoshka**: reduce dimensiones (1536 -> 256 = 6x de ahorro, 3-5 % de pérdida de exactitud)
+2. **Cuantización float16**: reduce a la mitad el almacenamiento por dimensión (2x de ahorro, <1 % de pérdida de exactitud)
+3. **Cuantización binaria**: 1 bit por dimensión (32x de ahorro, 5-10 % de pérdida de exactitud, úsala con re-puntuación)
 
-Production pattern: binary search over full corpus, rescore top-1000 with float32 vectors.
+Patrón de producción: búsqueda binaria sobre el corpus completo, re-puntúa los 1000 primeros con vectores float32.
 
-## Retrieve-then-rerank
+## Recuperar y luego reordenar
 
-Two-stage pipeline for best accuracy:
+Pipeline de dos etapas para la mejor exactitud:
 
-1. Bi-encoder retrieves top-100 candidates (fast, uses pre-computed embeddings)
-2. Cross-encoder reranks to top-10 (slow, processes each query-doc pair)
+1. El bi-codificador recupera los 100 candidatos principales (rápido, usa embeddings precalculados)
+2. El codificador cruzado reordena hasta los 10 primeros (lento, procesa cada par consulta-documento)
 
-This beats single-stage retrieval by 10-15% on precision metrics. Use when accuracy matters more than latency.
+Esto supera en 10-15 % a la recuperación de una sola etapa en métricas de precisión. Úsalo cuando la exactitud importe más que la latencia.
 
-## Common mistakes
+## Errores frecuentes
 
-- Using different embedding models for indexing and querying
-- Embedding entire documents instead of chunks (embedding becomes average of everything)
-- Not normalizing vectors before cosine similarity (most models pre-normalize, but verify)
-- Ignoring chunk overlap (sentences split at boundaries lose context)
-- Storing only vectors without the original text (you need both for retrieval)
-- Not re-embedding when the model changes (old vectors are incompatible)
-- Choosing dimensions based on accuracy alone (storage and latency scale linearly with dimensions)
+- Usar modelos de embeddings distintos para indexar y para consultar
+- Embeber documentos completos en vez de trozos (el embedding se convierte en el promedio de todo)
+- No normalizar los vectores antes de la similitud del coseno (la mayoría de modelos pre-normalizan, pero verifícalo)
+- Ignorar el solapamiento (las frases partidas en los límites pierden contexto)
+- Almacenar solo los vectores sin el texto original (necesitas ambos para recuperar)
+- No recalcular los embeddings cuando cambia el modelo (los vectores antiguos son incompatibles)
+- Elegir dimensiones solo por la exactitud (el almacenamiento y la latencia escalan linealmente con las dimensiones)
 
-## Debugging embeddings
+## Depuración de embeddings
 
-If search results are poor:
+Si los resultados de búsqueda son pobres:
 
-1. Verify the query embedding is non-zero (empty or whitespace input produces zero vectors)
-2. Check a known-relevant document's similarity score manually
-3. Try rephrasing the query to match document vocabulary
-4. Inspect chunk boundaries to ensure relevant content is not split across chunks
-5. Compare top-k results across metrics (cosine, dot, euclidean) to spot normalization issues
-6. Test with a trivially matching query (copy a sentence from a document) to confirm the pipeline works
+1. Verifica que el embedding de la consulta no es cero (una entrada vacía o solo con espacios produce vectores nulos)
+2. Comprueba manualmente la puntuación de similitud de un documento que sabes relevante
+3. Prueba a reformular la consulta para que coincida con el vocabulario del documento
+4. Inspecciona los límites de los trozos para asegurarte de que el contenido relevante no queda partido entre trozos
+5. Compara los resultados top-k entre métricas (coseno, producto escalar, euclídea) para detectar problemas de normalización
+6. Prueba con una consulta trivialmente coincidente (copia una frase de un documento) para confirmar que el pipeline funciona
 
-## Production parameters
+## Parámetros de producción
 
-- Chunk size: 256-512 tokens
-- Chunk overlap: 50 tokens (10-20% of chunk size)
-- Top-k retrieval: 5-10 for direct use, 50-100 for reranking
-- Similarity threshold: 0.7+ for cosine (below this, results are usually irrelevant)
-- Batch embedding: process 100-500 texts per API call for throughput
-- Index rebuild: re-embed when the model changes or documents update significantly
+- Tamaño de trozo: 256-512 tokens
+- Solapamiento de trozos: 50 tokens (10-20 % del tamaño del trozo)
+- Recuperación top-k: 5-10 para uso directo, 50-100 para reordenar
+- Umbral de similitud: 0.7+ para coseno (por debajo, los resultados suelen ser irrelevantes)
+- Embeddings por lotes: procesa 100-500 textos por llamada a la API para mejorar el rendimiento
+- Reconstrucción del índice: recalcula embeddings cuando cambie el modelo o los documentos se actualicen de forma significativa

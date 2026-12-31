@@ -1,21 +1,21 @@
-# UI String Localization Workbench
+# Mesa de trabajo de localización de cadenas de interfaz
 
-Help a small product team localize JSON message catalogs while retaining stable keys, variable placeholders and contextual notes. Compare recorded or real provider proposals in a UI preview, require review of ambiguous strings, and export an approved locale catalog and unresolved-string queue.
+Ayuda a un equipo pequeño de producto a localizar catálogos de mensajes JSON conservando claves estables, marcadores de variables y notas de contexto. Compara propuestas grabadas o reales de un proveedor en una vista previa de interfaz, exige revisar las cadenas ambiguas y exporta un catálogo de idioma aprobado y una cola de cadenas sin resolver.
 
-You build reviewed locale JSON, an interactive message preview and unresolved-strings.json.
+Construyes JSON de idioma revisado, una vista previa interactiva de mensajes y unresolved-strings.json.
 
-## Run the tool on your own input
+## Ejecuta la herramienta con tu propia entrada
 
-Requires Node 22.18 or newer. No package install, API key, network account or provider is needed.
+Requiere Node 22.18 o posterior. No hace falta instalar paquetes ni tener clave de API, cuenta de red o proveedor.
 
 ```bash
 cd projects/ui-string-localization-workbench/solution
 node cli.ts sample.json output
 ```
 
-`sample.json` is original project data. Copy it, edit the values, and pass the new filename to the same command. `node cli.ts --help` documents the arguments. The report is output/report.html. JSON files preserve the evidence used by the interface.
+`sample.json` son datos originales del proyecto. Cópialo, edita los valores y pasa el nombre de archivo nuevo al mismo comando. `node cli.ts --help` documenta los argumentos. El informe es output/report.html. Los archivos JSON conservan la evidencia que usa la interfaz.
 
-## Build it yourself
+## Constrúyelo tú mismo
 
 ```bash
 python3 scripts/project_test.py ui-string-localization-workbench --init my-ui-string-localization-workbench
@@ -23,28 +23,28 @@ python3 scripts/project_test.py ui-string-localization-workbench --stage 1 --pat
 python3 scripts/project_test.py ui-string-localization-workbench --all --path my-ui-string-localization-workbench --strict --report completion.json
 ```
 
-The first run fails until you implement the first stage. The initial starter supplies every public type, function signature, CLI wrapper and input fixture. Later stages add behavior in the same file.
+La primera ejecución falla hasta que implementes la primera etapa. El espacio de trabajo inicial provee cada tipo público, firma de función, envoltorio de CLI y fixture de entrada. Las etapas posteriores añaden comportamiento en el mismo archivo.
 
-1. [Read message keys, placeholders and context](stages/01-catalog-contract/docs/en.md)
-2. [Generate bounded translation proposals](stages/02-recorded-proposals/docs/en.md)
-3. [Preview strings with supplied interpolation values](stages/03-message-preview/docs/en.md)
-4. [Export approved locale and unresolved questions](stages/04-approved-catalog/docs/en.md)
+1. [Lee claves de mensaje, marcadores y contexto](stages/01-catalog-contract/docs/en.md)
+2. [Genera propuestas de traducción acotadas](stages/02-recorded-proposals/docs/en.md)
+3. [Previsualiza cadenas con los valores de interpolación suministrados](stages/03-message-preview/docs/en.md)
+4. [Exporta el idioma aprobado y las preguntas sin resolver](stages/04-approved-catalog/docs/en.md)
 
-## Contracts and integration
+## Contratos e integración
 
 - `placeholders(text:string):string[]; readCatalog(value:unknown):Message[]`
 - `proposeTranslations(messages:Message[],recorded:unknown,locale:string):Proposal[]`
 - `previewMessage(template:string,values:Record<string,string|number>):string`
 - `reviewTranslations(messages,proposals,value?):{catalog,unresolved,review}; renderWorkbench(messages,proposals,state,locale,values?):string`
 
-Read the stage documentation for exact input and return shapes, worked intermediate values, failure behavior and held-out cases. Import these functions from `main.ts` to reuse the tool from another TypeScript program. The HTML runs locally and its review downloads can be passed back to the CLI when documented; it never submits data to a third-party service.
+Lee la documentación de las etapas para conocer las formas exactas de entrada y retorno, los valores intermedios resueltos, el comportamiento ante fallos y los casos reservados. Importa estas funciones desde `main.ts` para reutilizar la herramienta desde otro programa de TypeScript. El HTML se ejecuta localmente y sus descargas de revisión pueden pasarse de vuelta a la CLI cuando se documenten; nunca envía datos a un servicio de terceros.
 
-## Verification and scope
+## Verificación y alcance
 
 ```bash
 python3 scripts/project_test.py ui-string-localization-workbench --all --solution --strict
 ```
 
-Translations are recorded original proposals supplied in the input, not a live provider integration or a quality guarantee. This teaching subset supports simple named placeholders, not ICU messages. Locale tags affect preview language metadata; reviewers judge translation meaning.
+Las traducciones son propuestas originales grabadas suministradas en la entrada, no una integración con un proveedor en vivo ni una garantía de calidad. Este subconjunto didáctico admite marcadores con nombre simples, no mensajes ICU. Las etiquetas de idioma afectan los metadatos del idioma en la vista previa; los revisores juzgan el significado de la traducción.
 
-The core implementation, fixtures and lesson prose are original. Local reference checks do not grant a learner certificate. Learner completion is self-reported evidence from the full grader, not external certification.
+La implementación del núcleo, los fixtures y la prosa de la lección son originales. Las comprobaciones locales de referencia no otorgan un certificado de aprendiz. La finalización del aprendiz es evidencia autoinformada del calificador completo, no una certificación externa.

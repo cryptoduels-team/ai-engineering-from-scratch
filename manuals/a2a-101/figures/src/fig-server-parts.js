@@ -3,7 +3,7 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const LEFT = { x: 20, w: 300 };
-const RIGHT = { x: 350, w: 270 };
+const RIGHT = { x: 370, w: 256 };
 const H = 46;
 const ROWS = [30, 100, 170, 240, 310, 380, 450, 520, 590];
 const MID = LEFT.x + LEFT.w / 2;
@@ -13,7 +13,7 @@ function stage(f, row, options) {
 }
 
 function side(f, row, options) {
-  return f.box({ x: RIGHT.x, y: ROWS[row], w: RIGHT.w, h: H, titleSize: 12, ...options });
+  return f.box({ x: RIGHT.x, y: ROWS[row], w: RIGHT.w, h: 50, titleSize: 12, ...options });
 }
 
 function down(f, from, to, label) {
@@ -58,7 +58,7 @@ module.exports = figure('fig-server-parts', {
   f.beat(5);
   const send = stage(f, 5, { hue: 'blue', title: 'Agent.send', sub: 'validate_message, luego una tarea' });
   down(f, capability, ROWS[5]);
-  const store = side(f, 5, { hue: 'teal', title: 'Agent.tasks', sub: ['registro de la tarea,', 'TASK_STATE_SUBMITTED'] });
+  const store = side(f, 5, { hue: 'teal', title: 'Agent.tasks', sub: ['registro de la tarea,', 'estado SUBMITTED'] });
   f.arrow([send.x + send.w, send.cy], [store.x - 1, store.cy], { style: 'write' });
 
   f.beat(6);

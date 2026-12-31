@@ -40,14 +40,14 @@ La lección reporta una ganancia de 90.2 por ciento sobre el agent único en la 
 
 ### Lecciones operacionales que vienen con él
 
-Escala el esfuerzo a la pregunta: una query simple necesita un agent y unos cuantos tool calls, y una compleja puede necesitar más de diez workers, y el lead debe estimar eso. Descompone lo amplio primero, luego profundiza donde una respuesta lo justifique. Los agents de vida larga con estado necesitan un despliegue gradual donde las versiones viejas se drenen, no un hot swap.
+Escala el esfuerzo a la pregunta: una consulta simple necesita un agent y unos cuantos tool calls, y una compleja puede necesitar más de diez workers, y el lead debe estimar eso. Descompone lo amplio primero, luego profundiza donde una respuesta lo justifique. Los agents de vida larga con estado necesitan un despliegue gradual donde las versiones viejas se drenen, no un hot swap.
 
 ## Seguimientos
 
 - **Nivel 1:** ¿Por qué el lead no lee las fuentes crudas? Esperado: para que su ventana se quede libre para planeación y síntesis, y para que cada fuente se lea una sola vez, por el worker que la posee.
-- **Nivel 2:** ¿Cuándo el patrón pierde contra una pipeline? Esperado: cuando el paso dos necesita el output del paso uno, porque entonces no hay trabajo en paralelo y los agents extra solo agregan tokens.
+- **Nivel 2:** ¿Cuándo el patrón pierde contra una pipeline? Esperado: cuando el paso dos necesita la salida del paso uno, porque entonces no hay trabajo en paralelo y los agents extra solo agregan tokens.
 - **Nivel 2:** ¿Qué hace el lead cuando dos workers discrepan? Esperado: re-pregunta o nota el desacuerdo en la respuesta, y nunca escoge un lado en silencio.
-- **Nivel 3:** Un worker deriva más allá de su sub-pregunta. ¿Qué lo detiene? Esperado: un scope explícito en su prompt, un timeout de unas dos veces el runtime mediano del worker, y un tope de tokens, tras el cual el lead lo re-genera con una pregunta más estrecha o procede sin él.
+- **Nivel 3:** Un worker deriva más allá de su sub-pregunta. ¿Qué lo detiene? Esperado: un scope explícito en su prompt, un tiempo de espera de unas dos veces el runtime mediano del worker, y un tope de tokens, tras el cual el lead lo re-genera con una pregunta más estrecha o procede sin él.
 
 ## Respuestas incorrectas
 

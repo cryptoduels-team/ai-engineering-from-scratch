@@ -4,12 +4,12 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript
-**Prerequisites:** Phase 5 · 01 (Text Processing), Phase 2 · 02 (Linear Regression from Scratch)
+**Prerequisites:** Fase 5 · 01 (Text Processing), Fase 2 · 02 (Linear Regression from Scratch)
 **Time:** ~75 minutos
 
 ## El problema
 
-El modelo necesita números. Tú tienes cadenas.
+El modelo necesita números, pero tus datos son cadenas de texto.
 
 Todo pipeline de NLP tiene que responder la misma pregunta. Cómo convertimos un flujo de tokens de longitud variable en un vector de tamaño fijo que un clasificador pueda consumir. La primera respuesta en la que se asentó el campo fue la más tonta de las que funcionan. Cuenta las palabras. Haz un vector.
 
@@ -26,7 +26,7 @@ Esta lección construye bag of words y luego TF-IDF, desde cero. Después muestr
 ```math
 \begin{aligned}
 \text{TF-IDF}(w, d) &= \text{TF}(w, d) \cdot \text{IDF}(w) \\
-&= \frac{\mathop{\mathrm{count}}(w \text{ in } d)}{|d|} \cdot \log\frac{N}{\mathop{\mathrm{df}}(w)}
+&= \frac{\mathop{\mathrm{count}}(w \text{ en } d)}{|d|} \cdot \log\frac{N}{\mathop{\mathrm{df}}(w)}
 \end{aligned}
 ```
 
@@ -52,7 +52,7 @@ def build_vocab(docs):
     return vocab
 ```
 
-Entrada: lista de documentos tokenizados (sirve cualquier tokenizer a nivel de palabra; el `code/main.py` de esta lección usa una variante simplificada en minúsculas). Salida: dict `{word: index}`. El orden estable de inserción significa que la palabra con índice 0 es la primera palabra vista en el primer documento. La convención varía; scikit-learn ordena alfabéticamente.
+Entrada: lista de documentos tokenizados (sirve cualquier tokenizador que separe el texto en palabras; el archivo `code/main.py` de esta lección usa una variante simplificada en minúsculas). Salida: un diccionario `{word: index}`. El orden estable de inserción significa que la palabra con índice 0 es la primera palabra vista en el primer documento. La convención varía; scikit-learn ordena alfabéticamente.
 
 ### Paso 2: bag of words
 
@@ -220,26 +220,26 @@ Guarda como `outputs/prompt-vectorization-picker.md`:
 ```markdown
 ---
 name: vectorization-picker
-description: Given a text-classification task, recommend BoW, TF-IDF, embeddings, or a hybrid.
+description: Dada una tarea de clasificación de texto, recomienda BoW, TF-IDF, embeddings o un híbrido.
 phase: 5
 lesson: 02
 ---
 
-You recommend a text-vectorization strategy. Given a task description, output:
+Recomiendas una estrategia de vectorización de texto. Dada la descripción de una tarea, devuelves:
 
-1. Representation (BoW, TF-IDF, transformer embeddings, or a hybrid). Explain why in one sentence.
-2. Specific vectorizer configuration. Name the library. Quote the arguments (`ngram_range`, `min_df`, `max_df`, `sublinear_tf`, `stop_words`).
-3. One failure mode to test before shipping.
+1. Representación (BoW, TF-IDF, embeddings de transformer o un híbrido). Explica por qué en una frase.
+2. Configuración concreta del vectorizador. Nombra la biblioteca. Cita los argumentos (`ngram_range`, `min_df`, `max_df`, `sublinear_tf`, `stop_words`).
+3. Un modo de fallo que conviene probar antes de desplegar.
 
-Refuse to recommend embeddings when the user has under 500 labeled examples unless they show evidence of semantic failure in a TF-IDF baseline. Refuse to remove stopwords for sentiment analysis (negations carry signal). Flag class imbalance as needing more than a vectorizer change.
+Rechaza recomendar embeddings cuando el usuario tiene menos de 500 ejemplos etiquetados, salvo que muestre evidencia de fallo semántico en una línea base TF-IDF. Rechaza eliminar las stopwords para análisis de sentimiento (las negaciones aportan señal). Señala el desbalance de clases como algo que exige más que cambiar el vectorizador.
 
-Example input: "Classifying 30k customer support tickets into 12 categories. Most tickets are 2-3 sentences. English only. Need explainability for audit logs."
+Ejemplo de entrada: "Clasificar 30 000 tickets de soporte al cliente en 12 categorías. La mayoría de los tickets tienen 2-3 frases. Solo en inglés. Se necesita explicabilidad para registros de auditoría."
 
-Example output:
+Ejemplo de salida:
 
-- Representation: TF-IDF. 30k examples is not small; explainability requirement rules out dense embeddings.
-- Config: `TfidfVectorizer(ngram_range=(1, 2), min_df=3, max_df=0.95, sublinear_tf=True, stop_words=None)`. Keep stopwords because category keywords sometimes are stopwords ("not working" vs "working").
-- Failure to test: verify `min_df=3` does not drop rare category keywords. Run `get_feature_names_out` filtered by class and eyeball.
+- Representación: TF-IDF. 30 000 ejemplos no es poco; el requisito de explicabilidad descarta los embeddings densos.
+- Configuración: `TfidfVectorizer(ngram_range=(1, 2), min_df=3, max_df=0.95, sublinear_tf=True, stop_words=None)`. Conserva las stopwords porque las palabras clave de las categorías a veces son stopwords ("not working" frente a "working").
+- Fallo a probar: verifica que `min_df=3` no elimina palabras clave poco frecuentes de las categorías. Ejecuta `get_feature_names_out` filtrado por clase y revisa los resultados a ojo.
 ```
 
 ## Ejercicios

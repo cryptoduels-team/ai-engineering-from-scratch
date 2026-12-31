@@ -16,11 +16,11 @@ related: []
 updated: 2026-11-03
 ---
 
-Tu prototipo multi-agent corre en un proceso con un event loop en memoria. En producción, las corridas duran horas mientras esperan input humano, los procesos worker crashean y pierden todo, la carga pico es diez veces el promedio, y a los usuarios se les cobra por corrida de modo que un side effect reintentado es un cobro doble. Diseña la capa que va debajo de los agents, y di qué construirías primero.
+Tu prototipo multi-agent corre en un proceso con un event loop en memoria. En producción, las ejecuciones duran horas mientras esperan input humano, los procesos worker crashean y pierden todo, la carga pico es diez veces el promedio, y a los usuarios se les cobra por corrida de modo que un side effect reintentado es un cobro doble. Diseña la capa que va debajo de los agents, y di qué construirías primero.
 
 ## Respuesta corta
 
-Pon una capa de ejecución durable debajo de los agents: persiste el estado completo de la corrida tras cada paso bajo un run id, de modo que cuando un worker crashea su lease expira y cualquier otro worker reanuda desde el último checkpoint. Eso necesita estado serializable, un resume determinista, y side effects idempotentes. Para el cobro, usa una llave de deduplicación por corrida y un outbox de modo que los side effects se escriban primero como intención y se ejecuten una sola vez, usa I/O asíncrono para las llamadas al modelo, y despliega las versiones nuevas junto a las viejas de modo que las corridas en vuelo nunca se maten. Construye primero la versión más simple, un web service con una base de datos relacional, y adopta un workflow engine cuando un problema medido lo exija.
+Pon una capa de ejecución durable debajo de los agents: persiste el estado completo de la ejecución tras cada paso bajo un run id, de modo que cuando un worker crashea su lease expira y cualquier otro worker reanuda desde el último checkpoint. Eso necesita estado serializable, un resume determinista, y side effects idempotentes. Para el cobro, usa una llave de deduplicación por corrida y un outbox de modo que los side effects se escriban primero como intención y se ejecuten una sola vez, usa I/O asíncrono para las llamadas al modelo, y despliega las versiones nuevas junto a las viejas de modo que las ejecuciones en vuelo nunca se maten. Construye primero la versión más simple, un web service con una base de datos relacional, y adopta un workflow engine cuando un problema medido lo exija.
 
 ## Respuesta completa
 
@@ -42,9 +42,9 @@ Tres requisitos hacen esto funcionar:
 
 Los runtimes de grafo escriben un checkpoint tras cada paso bajo un thread id. Los workflow engines escriben tras cada actividad. Los runtimes con event sourcing llevan un journal. El patrón es el mismo.
 
-### La corrida que espera
+### La ejecución que espera
 
-Una corrida que espera horas a un humano no debe sostener a un worker. El runtime persiste la corrida, libera al worker, y cualquier worker reanuda cuando llega el input. Eso es lo que hace del checkpoint la unidad del sistema en vez del proceso.
+Una ejecución que espera horas a un humano no debe sostener a un worker. El runtime persiste la ejecución, libera al worker, y cualquier worker reanuda cuando llega la entrada. Eso es lo que hace del checkpoint la unidad del sistema en vez del proceso.
 
 ### Exactly once, en efecto
 
@@ -52,7 +52,7 @@ La entrega at-least-once más un consumidor idempotente es el único tipo de exa
 
 | Movimiento | Qué hace |
 |---|---|
-| Llave de deduplicación por corrida | Incluida en cada llamada de side effect para que un retry sea reconocido |
+| Llave de deduplicación por corrida | Incluida en cada llamada de side effect para que un reintento sea reconocido |
 | Outbox | La intención se escribe a una tabla, y un ejecutor separado la ejecuta y la marca como hecha |
 | Transacción compensatoria | Cuando el efecto tuvo éxito y la escritura de rastreo falló, agenda la inversa |
 
@@ -68,12 +68,12 @@ Los agents de vida larga con estado no se pueden intercambiar en caliente. Corre
 
 ### Qué construir primero
 
-El contrapunto de la lección es que la mayoría de los equipos se sobreingenieran antes de medir. Un web service y una base de datos relacional, con cada corrida como una fila, concurrencia optimista sobre el estado, un simple worker en background y retries a nivel de aplicación, sostienen cargas de hasta unas 100 corridas concurrentes en tareas manejables. Adopta un motor de ejecución durable cuando toques un problema concreto que el diseño simple no puede resolver: esperas de una hora a escala, coordinación cross-region, o políticas de compensación complejas.
+El contrapunto de la lección es que la mayoría de los equipos se sobreingenieran antes de medir. Un web service y una base de datos relacional, con cada ejecución como una fila, concurrencia optimista sobre el estado, un simple worker en background y retries a nivel de aplicación, sostienen cargas de hasta unas 100 corridas concurrentes en tareas manejables. Adopta un motor de ejecución durable cuando toques un problema concreto que el diseño simple no puede resolver: esperas de una hora a escala, coordinación cross-region, o políticas de compensación complejas.
 
 ## Seguimientos
 
 - **Nivel 3:** ¿Por qué la llamada al modelo es la parte difícil del resume determinista? Esperado: no es determinista, así que el resume debe reenviar el resultado grabado de la llamada en vez de hacerla de nuevo.
-- **Nivel 3:** ¿Qué hace el lease? Esperado: marca una corrida como propiedad de un worker por un tiempo acotado, de modo que un crash libera la corrida para otro worker sin que dos workers la corran a la vez.
+- **Nivel 3:** ¿Qué hace el lease? Esperado: marca una ejecución como propiedad de un worker por un tiempo acotado, de modo que un crash libera la ejecución para otro worker sin que dos workers la corran a la vez.
 - **Nivel 4:** ¿Cómo pruebas el outbox? Esperado: corre el mismo side effect dos veces a través del ejecutor y afirma una sola llamada externa, luego crashea el ejecutor entre el efecto y la marca y afirma que la compensación o el redo idempotente deja un solo efecto.
 - **Nivel 4:** ¿Qué feature de un workflow engine es el más difícil de replicar a mano, y es eso una razón para adoptarlo? Esperado: una elección razonada como timers durables para esperas de una hora o políticas de compensación, con la regla de que la adopción sigue a un fallo medido del diseño simple.
 

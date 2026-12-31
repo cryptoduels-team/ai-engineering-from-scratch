@@ -1,39 +1,39 @@
-# Code migration agent dashboard (TypeScript skeleton)
+# Panel del agente de migración de código (esqueleto TypeScript)
 
-Multi-file TypeScript skeleton for the dashboard layer of the code migration
-agent capstone. The agent (Python) runs in a sandbox; this server renders
-progress for the operator.
+Esqueleto de TypeScript multiarchivo para la capa de panel del capstone del
+agente de migración de código. El agente (Python) se ejecuta en una sandbox; este
+servidor muestra el progreso al operador.
 
-## Layout
+## Estructura
 
-- `src/index.ts` — entry point, simulates ticks and optionally serves HTTP.
-- `src/server.ts` — Hono routes for `/`, `/dashboard`, `/migrations`, `/migrations/:id`.
-- `src/migrations.ts` — per-file state machine and seed data.
-- `src/cost.ts` — turn count and dollar budget enforcement.
-- `src/types.ts` — shared types.
-- `tests/*.test.ts` — `node --test` style tests via `tsx`.
+- `src/index.ts` — punto de entrada; simula ticks y opcionalmente sirve HTTP.
+- `src/server.ts` — rutas de Hono para `/`, `/dashboard`, `/migrations`, `/migrations/:id`.
+- `src/migrations.ts` — máquina de estados por archivo y datos iniciales.
+- `src/cost.ts` — recuento de turnos y control del presupuesto en dólares.
+- `src/types.ts` — tipos compartidos.
+- `tests/*.test.ts` — pruebas al estilo `node --test` mediante `tsx`.
 
-## Install
+## Instalación
 
 ```bash
 npm install
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm start         # offline: simulate 40 ticks and print rollup
 npm run serve     # serve the HTML dashboard on PORT (default 8009)
 ```
 
-## Verify
+## Verificación
 
 ```bash
 npm run typecheck
 npm test
 ```
 
-## Spec references
+## Referencias de la especificación
 
-- Source lesson: `phases/19-capstone-projects/09-code-migration-agent/docs/en.md`
-- Recipes: [OpenRewrite](https://docs.openrewrite.org), libcst.
+- Lección de origen: `phases/19-capstone-projects/09-code-migration-agent/docs/en.md`
+- Recetas: [OpenRewrite](https://docs.openrewrite.org), libcst.

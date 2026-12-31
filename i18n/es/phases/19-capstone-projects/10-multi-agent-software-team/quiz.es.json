@@ -1,0 +1,90 @@
+{
+  "lesson": "10-multi-agent-software-team",
+  "title": "Proyecto final 10 — Equipo de ingeniería de software multiagente",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué un harness de agente único choca con un techo en tareas grandes incluso con un contexto de 200k tokens?",
+      "options": [
+        "A los modelos les falta soporte para git",
+        "Los agentes únicos no pueden hacer llamadas a herramientas",
+        "El contexto no puede contener a la vez el plan de arquitectura, cuatro porciones paralelas del código base, los comentarios del revisor y la salida de las pruebas",
+        "Los sandbox rechazan hospedar más de un proceso"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿De qué se hace cargo el rol de arquitecto en esta forma de fábrica?",
+      "options": [
+        "Ejecutar la suite de pruebas en un sandbox limpio",
+        "Leer el issue y emitir un plan con subtareas que tengan interfaces explícitas",
+        "Revisar el diff fusionado en busca de alucinaciones",
+        "Forzar la fusión de ramas cuando los programadores discrepan"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué cada programador trabaja en su propio git worktree más un sandbox de Daytona?",
+      "options": [
+        "El arquitecto requiere IDs de worktree",
+        "Daytona es el único sandbox que soporta SSH",
+        "Los árboles de trabajo aislados permiten que N programadores implementen subtareas en paralelo sin pisarse archivos compartidos",
+        "Los worktree se clonan más rápido que las ramas"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué restricción se impone al revisor para mantenerlo honesto?",
+      "options": [
+        "No puede aprobar diffs que él mismo haya escrito o propuesto",
+        "Solo puede ejecutarse después de que el tester dé su visto bueno",
+        "Debe aprobar todo diff que lee",
+        "Debe ser el mismo modelo que el arquitecto"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la rúbrica pondera la eficiencia de tokens frente a una línea base de agente único?",
+      "options": [
+        "El agente único no tiene una propuesta de observabilidad",
+        "Los límites entre roles agregan contexto de resumen y de traspaso, así que la pregunta real es si la fábrica resulta más rentable por dólar",
+        "El multiagente siempre es más barato",
+        "El costo de tokens no se relaciona con el rendimiento"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué artefacto se genera a partir de cada issue fallido durante el post mortem?",
+      "options": [
+        "Una nueva plantilla de plan para el arquitecto",
+        "Una especificación actualizada del protocolo A2A",
+        "Un histograma de fallos de traspaso que identifica qué límite entre roles se rompió (plan, merge, review, test)",
+        "Un registro de force-push"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué conjunto de evaluación usa el proyecto final para puntuar pass@1 entre roles?",
+      "options": [
+        "HumanEval-Java",
+        "MigrationBench",
+        "MT-Bench-v2",
+        "Subconjunto de SWE-bench Pro con 50 issues"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

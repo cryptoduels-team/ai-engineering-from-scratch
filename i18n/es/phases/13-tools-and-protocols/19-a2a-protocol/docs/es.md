@@ -77,7 +77,7 @@ TASK_STATE_SUBMITTED
 
 TASK_STATE_WORKING
   -> TASK_STATE_INPUT_REQUIRED
-  -> TASK_STATE_WORKING (the client sends a message with the same taskId)
+  -> TASK_STATE_WORKING (el cliente envía un mensaje con el mismo taskId)
 ```
 
 ### Ciclo de vida de la Task

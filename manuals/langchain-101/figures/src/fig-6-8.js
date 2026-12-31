@@ -19,12 +19,12 @@ module.exports = figure('fig-6-8', {
   f.arrow([320, 144], [320, 195], { style: 'call', label: 'no', note: 'ValueError con el retry_on default' });
   const node = f.box({ x: 20, y: 296, w: 280, h: 44, hue: 'indigo', title: '__error_handler__flaky', sub: "Command(goto='report')" });
   f.path(`M260 240 V268 H160 V${node.y - 1}`, { style: 'call' });
-  f.text(150, 262, 'yes', { size: 11.5, weight: 700, anchor: 'end' });
+  f.text(150, 262, 'sí', { size: 11.5, weight: 700, anchor: 'end' });
   const raise = f.box({ x: 340, y: 296, w: 280, h: 44, hue: 'rose', title: 'invoke lanza', sub: 'ValueError: upstream failed on try 1' });
   f.path(`M380 240 V268 H480 V${raise.y - 1}`, { style: 'fail' });
   f.text(490, 262, 'no', { size: 11.5, weight: 700 });
   f.box({ x: 20, y: 364, w: 280, h: 44, hue: 'indigo', title: 'report', sub: 'status: recovered from flaky' });
   f.arrow([160, 340], [160, 363], { style: 'call' });
-  f.text(340, 392, 'La run sigue solo por el camino de la izquierda.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(340, 408, 'El camino de la derecha termina la run.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(330, 392, 'La ejecución sigue solo por el camino izquierdo.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(340, 408, 'El camino de la derecha termina la ejecución.', { size: 11, serif: true, hue: 'ink-soft' });
 });

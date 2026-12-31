@@ -2,10 +2,10 @@
 
 > El optimizador y el schedule de la lección anterior suponen que los gradientes son razonables. Normalmente no lo son. Un único lote defectuoso puede disparar la norma del gradiente en tres órdenes de magnitud. El entrenamiento en precisión mixta amplifica esto al introducir desbordamiento de FP16 del lado de la pérdida. Esta lección construye los dos cinturones de seguridad sin los que el entrenamiento de producción no puede desplegarse: el recorte de gradientes a una norma L2 global configurada, y un bucle de precisión mixta con autocast y GradScaler que detecta NaN e Inf, omite el paso de forma limpia y registra el factor de escalado para el análisis forense.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Phase 19, lecciones 30-37
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 19, lecciones 30-37
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -26,17 +26,17 @@ El problema de construcción es conectar ambos correctamente. Si recortas antes 
 
 ```mermaid
 flowchart TD
-  Forward[Forward in autocast] --> Loss[Loss in FP32]
+  Forward[Propagación hacia delante con autocast] --> Loss[Pérdida en FP32]
   Loss --> Scale[scaler.scale loss]
-  Scale --> Backward[Backward pass FP16 grads]
+  Scale --> Backward[Retropropagación con gradientes FP16]
   Backward --> Unscale[scaler.unscale optimizer]
-  Unscale --> NormCheck[Compute global L2 norm]
-  NormCheck --> Detect{NaN or Inf?}
-  Detect -- yes --> Skip[Skip step + log + scaler.update halves]
-  Detect -- no --> Clip[Clip grads to max_norm]
+  Unscale --> NormCheck[Calcular norma L2 global]
+  NormCheck --> Detect{¿NaN o Inf?}
+  Detect -- sí --> Skip[Saltar paso + registro + scaler.update reduce a la mitad]
+  Detect -- no --> Clip[Recortar gradientes a max_norm]
   Clip --> StepOpt[scaler.step optimizer]
-  StepOpt --> Update[scaler.update doubles or halves]
-  Update --> NextStep[Next step]
+  StepOpt --> Update[scaler.update duplica o reduce a la mitad]
+  Update --> NextStep[Siguiente paso]
   Skip --> NextStep
 ```
 

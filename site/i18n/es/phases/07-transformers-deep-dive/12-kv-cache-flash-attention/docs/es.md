@@ -2,10 +2,10 @@
 
 > El entrenamiento es paralelo y está limitado por FLOPs. La inferencia es serial y está limitada por memoria. Distinto cuello de botella, distintos trucos.
 
-**Type:** Build
-**Languages:** Python, Rust
-**Prerequisites:** Fase 7 · 02 (Self-Attention), Fase 7 · 05 (Full Transformer), Fase 7 · 07 (GPT)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, Rust
+**Prerrequisitos:** Fase 7 · 02 (Self-Attention), Fase 7 · 05 (Full Transformer), Fase 7 · 07 (GPT)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -22,7 +22,7 @@ Para 2026 ambas son universales. Todos los stacks de inferencia de producción (
 
 ## El concepto
 
-![KV cache growth and Flash Attention tiling](../assets/kv-cache-flash-attn.svg)
+![Crecimiento de la caché KV y división en bloques de Flash Attention](../assets/kv-cache-flash-attn.svg)
 
 ### La matemática del KV cache
 
@@ -31,22 +31,22 @@ Por capa de decodificador, por token, sobre todas las cabezas KV:
 ```
 bytes_per_token_per_layer = 2 * n_kv_heads * d_head * dtype_size
                           ^
-                          K and V
+                          K y V
 ```
 
 Para un modelo de 7B con 32 capas, 32 cabezas (todas usadas para K y V), d_head=128, fp16:
 
 ```
-per token per layer = 2 * 32 * 128 * 2 = 16384 bytes (16 KiB)
-per token (32 layers) = 512 KiB
-per 32K context = 16 GiB
+por token por capa = 2 * 32 * 128 * 2 = 16384 bytes (16 KiB)
+por token (32 capas) = 512 KiB
+por contexto de 32K = 16 GiB
 ```
 
 Para Llama 3 70B (80 capas, d_head=128, GQA con 8 cabezas KV):
 
 ```
-per token per layer = 2 * 8 * 128 * 2 = 4096 bytes (4 KiB)
-per 32K context = 10 GiB
+por token por capa = 2 * 8 * 128 * 2 = 4096 bytes (4 KiB)
+por contexto de 32K = 10 GiB
 ```
 
 Esos 10 GiB a 32K crecen a 40 GiB a 128K, que es toda una A100 de 40 GB solo para el KV cache con batch size 1.
@@ -64,9 +64,9 @@ kv-cache-sizer
 Atención estándar:
 
 ```
-S = Q @ K^T          (HBM read, N×N, HBM write)
-P = softmax(S)       (HBM read, HBM write)
-O = P @ V            (HBM read, HBM write)
+S = Q @ K^T          (lectura HBM, N×N, escritura HBM)
+P = softmax(S)       (lectura HBM, escritura HBM)
+O = P @ V            (lectura HBM, escritura HBM)
 ```
 
 Tres viajes de ida y vuelta a HBM. En H100, el ancho de banda de HBM es 3 TB/s; el de SRAM es 30 TB/s. Cada viaje a HBM es una ralentización de factor 10 frente a mantener todo on-chip.
@@ -74,14 +74,14 @@ Tres viajes de ida y vuelta a HBM. En H100, el ancho de banda de HBM es 3 TB/s; 
 Flash Attention:
 
 ```
-for each block of Q (tile size ~128 × 128):
-    load Q_tile into SRAM
-    for each block of K, V:
-        load K_tile, V_tile into SRAM
-        compute S_tile = Q_tile @ K_tile^T     (SRAM)
-        running softmax aggregation             (SRAM)
-        accumulate into O_tile                  (SRAM)
-    write O_tile to HBM
+para cada bloque de Q (tamaño de tile ~128 × 128):
+    cargar Q_tile en SRAM
+    para cada bloque de K, V:
+        cargar K_tile, V_tile en SRAM
+        calcular S_tile = Q_tile @ K_tile^T    (SRAM)
+        agregación de softmax acumulativa      (SRAM)
+        acumular en O_tile                     (SRAM)
+    escribir O_tile en HBM
 ```
 
 Un viaje a HBM por tile. La huella de memoria total baja de $O(N^2)$ a $O(N)$. El pase hacia atrás recalcula algunos valores del pase hacia adelante en lugar de almacenarlos — otra ganancia de memoria.
@@ -112,11 +112,11 @@ Predeterminados de 2026:
 
 Inferencia por lotes clásica: esperar a que termine la secuencia más lenta y recién entonces iniciar un nuevo lote. Desperdicia GPU cuando las respuestas cortas terminan temprano.
 
-Continuous batching (introducido por primera vez en Orca, ahora en vLLM, TensorRT-LLM, SGLang): inserta nuevas solicitudes en el lote tan pronto las antiguas terminan. Ganancia de throughput de 5–10× para cargas de chat típicas.
+Continuous batching (introducido por primera vez en Orca, ahora en vLLM, TensorRT-LLM, SGLang): inserta nuevas solicitudes en el lote tan pronto las antiguas terminan. Ganancia de rendimiento de 5–10× para cargas de chat típicas.
 
 ### PagedAttention — el KV cache como memoria virtual
 
-La característica insignia de vLLM. El KV cache se asigna en bloques de 16 tokens; una tabla de páginas mapea posiciones lógicas a bloques físicos. Permite compartir KV entre muestras paralelas (beam search, muestreo paralelo), hacer hot-swap de prefijos para prompt caching y desfragmentar memoria. Mejora de 4× en throughput frente a la asignación contigua ingenua.
+La característica insignia de vLLM. El KV cache se asigna en bloques de 16 tokens; una tabla de páginas mapea posiciones lógicas a bloques físicos. Permite compartir KV entre muestras paralelas (beam search, muestreo paralelo), hacer hot-swap de prefijos para prompt caching y desfragmentar memoria. Mejora de 4× en rendimiento frente a la asignación contigua ingenua.
 
 ```figure
 flash-attention-memory
@@ -183,11 +183,11 @@ Cuenta las operaciones de atención. Ambos decodificadores hacen las mismas comp
 ## Úsalo
 
 ```python
-# HuggingFace transformers auto-enables KV cache on decoder-only generate().
+# En los modelos de solo decodificador, Transformers de Hugging Face activa automáticamente la caché KV en generate().
 from transformers import AutoModelForCausalLM
 model = AutoModelForCausalLM.from_pretrained(
     "meta-llama/Llama-3.2-3B",
-    attn_implementation="flash_attention_2",  # use FA3 if Hopper
+    attn_implementation="flash_attention_2",  # usa FA3 si la GPU es Hopper
     torch_dtype="bfloat16",
 )
 # generate() uses KV cache automatically
@@ -204,7 +204,7 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct \
     --kv-cache-dtype fp8
 ```
 
-El prefix caching entre solicitudes es una gran victoria de 2026 — el mismo system prompt, los ejemplos few-shot o un documento de contexto largo reutilizan KV entre llamadas. Para cargas de trabajo de agentes con prompts de herramientas repetidos, el prefix caching da de forma rutinaria una ganancia de throughput de 5×.
+El prefix caching entre solicitudes es una gran victoria de 2026 — el mismo system prompt, los ejemplos few-shot o un documento de contexto largo reutilizan KV entre llamadas. Para cargas de trabajo de agentes con prompts de herramientas repetidos, el prefix caching da de forma rutinaria una ganancia de rendimiento de 5×.
 
 ## Despliégalo
 

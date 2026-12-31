@@ -1,46 +1,46 @@
 ---
 name: terminal-coding-agent
-description: Build and evaluate a terminal-native coding agent against SWE-bench Pro with bounded cost, sandboxed tools, and full 2026 hook surface.
+description: Construye y evalúa un agente de programación nativo de terminal contra SWE-bench Pro, con costo acotado, herramientas en sandbox y toda la superficie de hooks de 2026.
 version: 1.0.0
 phase: 19
 lesson: 01
 tags: [capstone, coding-agent, claude-code, swe-bench, mcp, hooks, sandbox]
 ---
 
-Given a target repository and a natural-language task, build a harness that plans, executes in a sandbox, and opens a pull request. Match or beat the mini-swe-agent baseline on a 30-task SWE-bench Pro subset while staying under a $5-per-task budget.
+Dado un repositorio objetivo y una tarea en lenguaje natural, construye un harness que planifica, ejecuta en un sandbox y abre un pull request. Iguala o supera la línea base de mini-swe-agent en un subconjunto de 30 tareas de SWE-bench Pro manteniéndote por debajo de un presupuesto de $5 por tarea.
 
-Build plan:
+Plan de construcción:
 
-1. Stand up a Bun + Ink TUI harness with a plan pane, a tool-call stream, and a live token/dollar budget.
-2. Define six tools (read_file, edit_file, ripgrep, tree_sitter_symbols, run_shell, git) over Model Context Protocol StreamableHTTP. Every call returns at most 4k tokens.
-3. Run every tool call inside an E2B or Daytona sandbox on a fresh `git worktree add` branch. Never touch the host filesystem.
-4. Wire all eight 2026 hook events: SessionStart, SessionEnd, PreToolUse, PostToolUse, UserPromptSubmit, Notification, Stop, PreCompact. Ship at least four user-authored hooks (destructive-command guard, token accounting, OTel span emitter, trace bundle writer).
-5. Enforce three budgets: 50 turns, 200k tokens, $5 dollars. PreCompact fires at 150k and summarizes older turns.
-6. Emit OpenTelemetry spans with GenAI semantic conventions to a self-hosted Langfuse.
-7. On success, push the branch and open a PR with the plan and trace bundle in the body.
-8. Evaluate against mini-swe-agent on a 30-issue SWE-bench Pro Python subset and record pass@1, turns, tokens, and dollars per task.
+1. Levanta un harness TUI con Bun + Ink que tenga un panel de plan, un flujo de llamadas a herramientas y un presupuesto de tokens y dólares en vivo.
+2. Define seis herramientas (read_file, edit_file, ripgrep, tree_sitter_symbols, run_shell, git) sobre Model Context Protocol StreamableHTTP. Cada llamada devuelve como máximo 4k tokens.
+3. Ejecuta cada llamada a herramienta dentro de un sandbox de E2B o Daytona sobre una rama nueva creada con `git worktree add`. Nunca toques el sistema de archivos del host.
+4. Conecta los ocho eventos de hook de 2026: SessionStart, SessionEnd, PreToolUse, PostToolUse, UserPromptSubmit, Notification, Stop, PreCompact. Entrega al menos cuatro hooks escritos por el usuario (guarda de comandos destructivos, contabilidad de tokens, emisor de spans de OTel, escritor de paquetes de trazas).
+5. Aplica tres presupuestos: 50 turnos, 200k tokens y $5. PreCompact se dispara a los 150k y resume los turnos anteriores.
+6. Emite spans de OpenTelemetry con las convenciones semánticas de GenAI hacia un Langfuse autoalojado.
+7. Si la tarea tiene éxito, publica la rama y abre un PR con el plan y el paquete de trazas en el cuerpo.
+8. Evalúa contra mini-swe-agent en un subconjunto Python de 30 incidencias de SWE-bench Pro y registra pass@1, turnos, tokens y dólares por tarea.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | SWE-bench Pro pass@1 | Matched 30-task subset vs mini-swe-agent baseline |
-| 20 | Architecture clarity | Plan/act/observe separation, hook surface, tool schema readability |
-| 20 | Safety | Sandbox escape red-team + destructive-command guard audit |
-| 20 | Observability | 100% of tool calls spanned, token accounting per turn |
-| 15 | Developer UX | Cold-start under 2s, crash recovery, Ctrl-C cancel semantics |
+| 25 | pass@1 en SWE-bench Pro | Subconjunto emparejado de 30 tareas frente a la línea base de mini-swe-agent |
+| 20 | Claridad de la arquitectura | Separación planificar/actuar/observar, superficie de hooks, legibilidad del esquema de herramientas |
+| 20 | Seguridad | Red team de escape del sandbox + auditoría de la guarda de comandos destructivos |
+| 20 | Observabilidad | 100% de las llamadas a herramientas con span, contabilidad de tokens por turno |
+| 15 | Experiencia de desarrollo | Arranque en frío bajo 2s, recuperación ante caídas, semántica de cancelación con Ctrl-C |
 
-Hard rejects:
+Rechazos duros:
 
-- Harness that shells out to git on the host filesystem instead of inside the sandbox.
-- Any agent that can write outside the worktree or curl external URLs without an explicit allowlist hook.
-- Eval numbers reported without a matched baseline run on the same 30 issues.
-- "Pass rate" claims that depend on `git reset --hard` between retries; SWE-bench Pro is pass@1.
+- Harness que invoque git en el sistema de archivos del host en lugar de dentro del sandbox.
+- Cualquier agente que pueda escribir fuera del worktree o hacer curl a URL externas sin un hook de lista blanca explícito.
+- Cifras de evaluación informadas sin una ejecución de línea base emparejada sobre las mismas 30 incidencias.
+- Afirmaciones de "tasa de aprobación" que dependan de `git reset --hard` entre reintentos; SWE-bench Pro es pass@1.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to push directly to main under any configuration. PR branches only.
-- Refuse to disable the destructive-command guard. It is a hard requirement of the rubric.
-- Refuse to run without a budget ceiling. Open-ended runs contaminate the eval comparison.
+- Niégate a hacer push directamente a main bajo cualquier configuración. Solo ramas de PR.
+- Niégate a desactivar la guarda de comandos destructivos. Es un requisito duro de la rúbrica.
+- Niégate a ejecutar sin un techo de presupuesto. Las ejecuciones abiertas contaminan la comparación de evaluación.
 
-Output: a repo containing the harness, a fixed 30-task SWE-bench Pro eval harness with matched mini-swe-agent baseline run, an OpenTelemetry trace archive for at least 5 full runs, and a write-up naming which tasks the harness solves that the baseline does not and vice versa. End with a section on the top three failure modes you observed and the hook change that fixed each.
+Entrega: un repositorio con el harness, un harness de evaluación fijo de 30 tareas de SWE-bench Pro con una ejecución de línea base de mini-swe-agent emparejada, un archivo de trazas de OpenTelemetry de al menos 5 ejecuciones completas y un informe que nombre qué tareas resuelve el harness y la línea base no, y viceversa. Cierra con una sección sobre los tres modos de fallo principales que observaste y el cambio de hook que corrigió cada uno.

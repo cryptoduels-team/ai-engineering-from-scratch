@@ -1,48 +1,48 @@
-# Retrieval Evaluation Lab
+# Laboratorio de evaluación de recuperación
 
-A retrieval regression detective revealing which evidence moved and why the aggregate changed.
+Un detective de regresiones de recuperación que revela qué evidencia se movió y por qué cambió el agregado.
 
-A ranking is an ordered list of unique document ids. The Orchard restore query has graded evidence: a recovery procedure is more useful than a passing mention in release notes.
+Una clasificación es una lista ordenada de ids de documento únicos. La consulta de restauración de Orchard tiene evidencia graduada: un procedimiento de recuperación es más útil que una mención de paso en las notas de versión.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Retrieval augmented generation](../../phases/11-llm-engineering/06-rag/docs/en.md), [Model evaluation](../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Language foundation: [Python data structures](https://docs.python.org/3/tutorial/datastructures.html).
+[Generación aumentada por recuperación](../../phases/11-llm-engineering/06-rag/docs/en.md), [Evaluación de modelos](../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Base del lenguaje: [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html).
 
-Use Python 3.10+ and its standard library. POSIX is required where the project uses file locks or process-group supervision.
+Usa Python 3.10+ y su biblioteca estándar. Se requiere POSIX donde el proyecto usa bloqueos de archivo o supervisión de grupos de procesos.
 
 ```bash
 python3 scripts/project_test.py retrieval-evaluation-lab --init learning-artifacts/retrieval-evaluation-lab
 python3 scripts/project_test.py retrieval-evaluation-lab --stage 1 --path learning-artifacts/retrieval-evaluation-lab
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Validate rankings and graded judgments](stages/01-validate-rankings/docs/en.md)
-2. [Compute precision and recall at k](stages/02-precision-and-recall/docs/en.md)
-3. [Reward useful evidence near the top](stages/03-rank-sensitive-metrics/docs/en.md)
-4. [Compare systems query by query](stages/04-compare-systems/docs/en.md)
+1. [Valida clasificaciones y juicios graduados](stages/01-validate-rankings/docs/en.md)
+2. [Calcula precisión y exhaustividad en k](stages/02-precision-and-recall/docs/en.md)
+3. [Premia la evidencia útil cerca del principio](stages/03-rank-sensitive-metrics/docs/en.md)
+4. [Compara sistemas consulta por consulta](stages/04-compare-systems/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 python3 learning-artifacts/retrieval-evaluation-lab/cli.py projects/retrieval-evaluation-lab/examples/baseline.json projects/retrieval-evaluation-lab/examples/candidate.json projects/retrieval-evaluation-lab/examples/judgments.json --out retrieval-diff.json
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/retrieval-evaluation-lab` with `projects/retrieval-evaluation-lab/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/retrieval-evaluation-lab` por `projects/retrieval-evaluation-lab/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-Metrics apply to supplied labels. Unjudged documents receive zero gain and remain counted as unjudged. Use --fail-on-regression to return exit 1 for any query with lower NDCG.
+Las métricas se aplican a las etiquetas suministradas. Los documentos sin juzgar reciben ganancia cero y siguen contándose como no juzgados. Usa --fail-on-regression para devolver el código de salida 1 en cualquier consulta con un NDCG menor.
 
 ```bash
 python3 scripts/project_test.py retrieval-evaluation-lab --all --solution --strict
 python3 scripts/project_test.py retrieval-evaluation-lab --all --path learning-artifacts/retrieval-evaluation-lab --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.
 
-## Primary references
+## Referencias principales
 
-- [Mechanism and API reference](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html)
+- [Referencia del mecanismo y de la API](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html)

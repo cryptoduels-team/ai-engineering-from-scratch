@@ -1,11 +1,11 @@
-# Lesson 16 - GitHub Issue-to-PR Agent (TypeScript webhook receiver)
+# Lección 16 - Agente de issue a PR de GitHub (receptor de webhooks en TypeScript)
 
-TypeScript half of the capstone. Python side ships the agent loop and
-dispatcher; YAML side ships the Actions workflow. This project is the GitHub
-App webhook receiver: HMAC verify the raw body, route on event type, dispatch
-a stub agent for `issues.opened`.
+Mitad TypeScript del capstone. El lado de Python entrega el bucle del agente y el
+despachador; el lado de YAML entrega el flujo de trabajo de Actions. Este proyecto
+es el receptor de webhooks de la GitHub App: verifica con HMAC el cuerpo en bruto,
+enruta por tipo de evento y despacha un agente sustituto para `issues.opened`.
 
-## Layout
+## Estructura
 
 ```text
 src/
@@ -19,7 +19,7 @@ tests/
   verify.test.ts  signature pass, tampered, router pathing
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install
@@ -29,5 +29,5 @@ npm start            # self-terminating demo (in-process replays)
 npm run serve        # HTTP server on :8081
 ```
 
-The HMAC secret is read from `GH_WEBHOOK_SECRET` (default `demo-shared-secret`
-for the demo).
+El secreto HMAC se lee de `GH_WEBHOOK_SECRET` (por defecto
+`demo-shared-secret` para la demostración).

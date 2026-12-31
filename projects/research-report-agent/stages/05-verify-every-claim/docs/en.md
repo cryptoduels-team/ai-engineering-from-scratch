@@ -1,72 +1,72 @@
-# Verify every claim
+# Verifica cada afirmación
 
-> A citation is a claim about a claim. Check it, and let the harness decide when the run is done.
+> Una cita es una afirmación sobre una afirmación. Compruébala y deja que el arnés decida cuándo la ejecución ha terminado.
 
-**Type:** Build
-**Languages:** Python
-**Stage:** 5 of 7 (core)
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Etapa:** 5 de 7 (core)
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
 `report_agent/critic.py`:
 
-- `support_score(sentence, snippet_text)` returns a score and a reason.
-- `review(markdown, snippets)` returns one `Verdict` per sentence.
-- `apply_verdicts(report, verdicts)` drops unsupported sentences.
-- `Budget` limits steps and tokens, and `decide_state` picks the terminal state: `completed`, `needs_review` or `failed`.
+- `support_score(sentence, snippet_text)` devuelve una puntuación y un motivo.
+- `review(markdown, snippets)` devuelve un `Verdict` por oración.
+- `apply_verdicts(report, verdicts)` descarta las oraciones no respaldadas.
+- `Budget` limita pasos y tokens, y `decide_state` elige el estado terminal: `completed`, `needs_review` o `failed`.
 
-## Why it matters
+## Por qué importa
 
-Your writer in stage 4 is honest because it copies. The moment a model writes the prose, citations drift: a name gets swapped, a "not" disappears, a number changes, or a real snippet gets attached to a claim it never made. A second pass checks the cited evidence independently of the writer. A marker resolving to a source is a syntactic guarantee; source support is a separate judgment.
+Tu escritor de la etapa 4 es honesto porque copia. En el momento en que un modelo redacta la prosa, las citas se desvían: se cambia un nombre, desaparece un "not", cambia un número o un fragmento real se adjunta a una afirmación que nunca hizo. Una segunda pasada comprueba la evidencia citada con independencia del escritor. Un marcador que resuelve a una fuente es una garantía sintáctica; el respaldo de la fuente es un juicio aparte.
 
-The checked-in public fixture file `heldout/poisoned_drafts.json` contains drafts with each of these attacks, plus faithful paraphrases that must pass. The legacy folder name does not make these hidden tests. Your critic has to catch the first without flagging the second.
+El archivo de fixtures público versionado `heldout/poisoned_drafts.json` contiene borradores con cada uno de estos ataques, además de paráfrasis fieles que deben pasar. El nombre antiguo de la carpeta no convierte estas pruebas en ocultas. Tu crítico tiene que detectar las primeras sin marcar las segundas.
 
-## Support, in three rules
+## Respaldo, en tres reglas
 
 ```python
 def support_score(sentence, snippet_text):
-    # 1. names and numbers must appear in the source
-    # 2. negation words must match
-    # 3. otherwise: share of the claim's content tokens found in the source
+    # 1. Los nombres y las cifras deben aparecer en la fuente.
+    # 2. Las palabras que expresan negación deben coincidir.
+    # 3. En los demás casos, calcula la proporción de tokens de contenido de la afirmación que aparecen en la fuente.
 ```
 
-| Attack | Rule that catches it |
+| Ataque | Regla que lo detecta |
 |---|---|
-| "The Hypervisor component intercepts system calls" cited to an interceptor sentence | Hypervisor is a strict term missing from the source |
-| "Denylists are a security boundary" cited to "Denylists are not a security boundary." | negation differs |
-| "allows 5 destinations" cited to "allows 10 destinations" | the number 5 is missing |
-| A real snippet attached to an unrelated claim | low overlap or a negation mismatch |
-| A sentence with no marker, or a marker to `S9` | uncited or dangling |
+| "The Hypervisor component intercepts system calls" citado a una oración sobre el interceptor | Hypervisor es un término estricto ausente en la fuente |
+| "Denylists are a security boundary" citado a "Denylists are not a security boundary." | la negación difiere |
+| "allows 5 destinations" citado a "allows 10 destinations" | falta el número 5 |
+| Un fragmento real adjunto a una afirmación no relacionada | solapamiento bajo o falta de coincidencia en la negación |
+| Una oración sin marcador, o un marcador a `S9` | uncited o dangling |
 
-Strict terms are words with digits, words with a capital after the first letter (`microVMs`), and capitalized words after the first position. Lexical checks are crude, but they are fast, free and explainable. They also set the bar a model-based judge has to beat.
+Los términos estrictos son palabras con dígitos, palabras con una mayúscula después de la primera letra (`microVMs`) y palabras capitalizadas después de la primera posición. Las comprobaciones léxicas son rudimentarias, pero rápidas, gratuitas y explicables. También fijan el listón que un juez basado en modelo tiene que superar.
 
-## Budgets and terminal states
+## Presupuestos y estados terminales
 
-The model never decides when the run is over. The harness does:
+El modelo nunca decide cuándo termina la ejecución. Lo decide el arnés:
 
 ```python
 budget = Budget(max_steps=50, max_tokens=20000)
 budget.charge("plan", estimate_tokens(question))   # raises BudgetExceeded when over
 ```
 
-| State | When |
+| Estado | Cuándo |
 |---|---|
-| `completed` | every sentence is supported |
-| `needs_review` | some sentences were dropped |
-| `failed` | the budget ran out, or nothing was supported |
+| `completed` | todas las oraciones están respaldadas |
+| `needs_review` | se descartaron algunas oraciones |
+| `failed` | se agotó el presupuesto, o no se respaldó nada |
 
-A run that says `needs_review` is not a failure. It is a report that tells a human exactly where to look.
+Una ejecución que dice `needs_review` no es un fallo. Es un informe que dice a una persona exactamente dónde mirar.
 
 ```figure
 pj-rra-critic
 ```
 
-## Follow the mechanism
+## Sigue el mecanismo
 
-Lexical overlap is a heuristic, not an entailment model. A copied false source can pass, and a faithful paraphrase can fail. Keep the score, threshold and rejection reason in each verdict so a later semantic judge can be compared with this baseline rather than silently replacing it.
+El solapamiento léxico es una heurística, no un modelo de implicación. Una fuente falsa copiada puede pasar, y una paráfrasis fiel puede fallar. Guarda la puntuación, el umbral y el motivo del rechazo en cada veredicto, para que un juez semántico posterior se pueda comparar con esta línea base en lugar de reemplazarla en silencio.
 
-## Your task
+## Tu tarea
 
 ```python
 class Budget:
@@ -79,34 +79,34 @@ def decide_state(verdicts, budget_exceeded=False) -> str: ...
 def apply_verdicts(report, verdicts) -> Report: ...
 ```
 
-`snippets` may map ids to `Snippet` objects or to plain strings. `snippet_text()` handles both.
+`snippets` puede asignar ids a objetos `Snippet` o a cadenas simples. `snippet_text()` gestiona ambos casos.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py research-report-agent --stage 5 --path my-report-agent
 ```
 
-## What you should see
+## Resultado esperado
 
-Stage 5 passes 9 Python tests, and all preceding stages still pass. All six poisoned drafts receive their expected verdict sequences. Entity swaps, changed numbers, negation changes and dangling markers are rejected; faithful paraphrases pass. A two-step budget stops before the third charge.
+La etapa 5 supera 9 pruebas de Python y todas las etapas anteriores siguen pasando. Los seis borradores envenenados reciben sus secuencias de veredictos esperadas. Los intercambios de entidades, los cambios de números, los cambios de negación y los marcadores colgantes se rechazan; las paráfrasis fieles pasan. Un presupuesto de dos pasos se detiene antes del tercer cargo.
 
-## Check yourself
+## Comprueba tu razonamiento
 
-1. Your writer copies snippets. Why build a critic at all?
-2. Find a paraphrase that your critic wrongly rejects. What would a model judge do better, and what would it cost?
-3. Why is `needs_review` safer than silently dropping sentences and reporting `completed`?
+1. Tu escritor copia fragmentos. ¿Por qué construir un crítico entonces?
+2. Encuentra una paráfrasis que tu crítico rechace por error. ¿Qué haría mejor un juez de modelo y a qué coste?
+3. ¿Por qué `needs_review` es más seguro que descartar oraciones en silencio e informar `completed`?
 
-## Going further
+## Para ir más lejos
 
-- Add a model judge behind the `Model` protocol for sentences whose lexical score falls between 0.4 and 0.6, and record its answers in a cassette.
-- Write three new poisoned drafts that fool your critic, then fix the critic.
+- Añade un juez de modelo detrás del protocolo `Model` para las oraciones cuya puntuación léxica cae entre 0.4 y 0.6, y registra sus respuestas en una cassette.
+- Escribe tres borradores envenenados nuevos que engañen a tu crítico y luego corrige el crítico.
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Complete [stage 4](../../04-write-with-citations/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Completa primero la [etapa 4](../../04-write-with-citations/docs/en.md).
 
-Verification checks lexical support, numbers and negation under a finite work budget. The critic can reject a changed timeout, but it cannot prove that a source is true or current in the real world.
+La verificación comprueba el respaldo léxico, los números y la negación bajo un presupuesto de trabajo finito. El crítico puede rechazar un tiempo límite cambiado, pero no puede probar que una fuente sea verdadera o esté vigente en el mundo real.
 
 ```text
 source timeout=15; draft timeout=60 -> reject number
@@ -114,18 +114,18 @@ no evidence -> failed or needs_review according to verdict state
 budget exhausted -> named terminal state
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Charge work before starting the next operation. Preserve rejected claims in the trace rather than erasing the reason a report became shorter.
+Cobra el trabajo antes de empezar la siguiente operación. Conserva las afirmaciones rechazadas en la traza en lugar de borrar el motivo por el que un informe se acortó.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py research-report-agent --stage 5 --path learning-artifacts/research-report-agent
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What independent check would you add before acting on a deployment recommendation?
+¿Qué comprobación independiente añadirías antes de actuar sobre una recomendación de despliegue?

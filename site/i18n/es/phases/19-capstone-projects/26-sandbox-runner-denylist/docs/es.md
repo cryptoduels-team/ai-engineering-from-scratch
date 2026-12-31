@@ -2,10 +2,10 @@
 
 > La compuerta de verificación decide si una llamada a una herramienta debe ejecutarse. El sandbox decide qué ocurre cuando lo hace. Esta lección incluye un ejecutor de subprocesos que rechaza ejecutables peligrosos, rechaza formas de argv peligrosas, encierra cada ruta de archivo dentro de una raíz de proyecto, trunca la salida de tamaño excesivo y mata los procesos desbocados al agotarse un tiempo límite de reloj. Es la segunda de dos capas que se sitúan entre el modelo y el sistema operativo.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 19 · 25 (compuertas de verificación y presupuesto de observación), Fase 14 · 33 (instrucciones como restricciones), Fase 14 · 38 (compuertas de verificación)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 19 · 25 (compuertas de verificación y presupuesto de observación), Fase 14 · 33 (instrucciones como restricciones), Fase 14 · 38 (compuertas de verificación)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -33,12 +33,12 @@ El sandbox no es una frontera de seguridad en el sentido del sistema operativo. 
 
 ```mermaid
 flowchart TD
-  Call[ToolCall<br/>already passed gate chain] --> Run["Sandbox.run()"]
-  Run --> S1[1. resolve executable against denylist<br/>rm, sudo, mkfs, ...]
-  S1 --> S2[2. inspect argv<br/>interpreter -c, shell metachars when shell=False]
-  S2 --> S3[3. resolve path-like arguments<br/>against project_root via realpath]
-  S3 --> S4[4. spawn subprocess<br/>capture, wall-clock timeout, env scrub]
-  S4 --> S5[5. truncate stdout/stderr to max_output_bytes]
+  Call[ToolCall<br/>ya pasó la cadena de compuertas] --> Run["Sandbox.run()"]
+  Run --> S1[1. Resolver el ejecutable contra la lista de denegación<br/>rm, sudo, mkfs, ...]
+  S1 --> S2[2. Inspeccionar argv<br/>intérprete -c, metacaracteres de shell cuando shell=False]
+  S2 --> S3[3. Resolver argumentos con forma de ruta<br/>contra project_root mediante realpath]
+  S3 --> S4[4. Lanzar el subproceso<br/>captura, tiempo límite de reloj, depuración del entorno]
+  S4 --> S5[5. Truncar stdout/stderr a max_output_bytes]
   S5 --> Result[SandboxResult<br/>exit_code, stdout, stderr,<br/>truncated, timed_out, denied, reason]
 ```
 
@@ -54,8 +54,8 @@ cg-path-jail
 
 ```mermaid
 flowchart LR
-  Harness[AgentHarness<br/>lesson 20-25] -->|call| Sandbox[Sandbox<br/>denylist<br/>path jail<br/>argv inspect<br/>timeout<br/>truncation]
-  Sandbox -->|exec| Popen[subprocess.Popen]
+  Harness[AgentHarness<br/>lecciones 20-25] -->|llamada| Sandbox[Sandbox<br/>lista de denegación<br/>jaula de rutas<br/>inspección de argv<br/>timeout<br/>truncamiento]
+  Sandbox -->|ejecuta| Popen[subprocess.Popen]
   Sandbox --> Result[SandboxResult]
 ```
 

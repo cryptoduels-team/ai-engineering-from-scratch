@@ -1,0 +1,78 @@
+{
+  "lesson": "09-mcp-transports",
+  "title": "Transportes MCP: stdio y Streamable HTTP sin estado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué método HTTP transporta cada mensaje moderno de Streamable HTTP?",
+      "options": [
+        "PATCH",
+        "DELETE",
+        "GET",
+        "POST"
+      ],
+      "correct": 3,
+      "explanation": "Cada solicitud o notificación JSON-RPC moderna es un nuevo POST a un endpoint MCP."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe devolver un endpoint MCP exclusivamente moderno para GET y DELETE?",
+      "options": [
+        "301",
+        "200",
+        "202",
+        "405"
+      ],
+      "correct": 3,
+      "explanation": "GET y DELETE independientes no forman parte de Streamable HTTP 2026-07-28."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué encabezados deben coincidir con el cuerpo en cada solicitud moderna?",
+      "options": [
+        "Mcp-Session-Id y Last-Event-ID",
+        "ETag y If-None-Match",
+        "MCP-Protocol-Version y Mcp-Method",
+        "Cookie y Host"
+      ],
+      "correct": 2,
+      "explanation": "Mcp-Name también es obligatorio para tools/call, resources/read y prompts/get."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo solicita un cliente notificaciones de cambios de larga duración?",
+      "options": [
+        "POST subscriptions/listen",
+        "resources/subscribe",
+        "Mcp-Session-Id",
+        "GET /mcp"
+      ],
+      "correct": 0,
+      "explanation": "subscriptions/listen abre el flujo de respuesta. Su confirmación, las notificaciones y el resultado final llevan el id de la solicitud listen como metadatos de la suscripción."
+    },
+    {
+      "stage": "post",
+      "question": "Un flujo SSE moderno con ámbito de solicitud se interrumpe antes de su respuesta final. ¿Qué haces?",
+      "options": [
+        "DELETE la sesión",
+        "Reutiliza el mismo flujo de respuesta",
+        "Reanuda con Last-Event-ID",
+        "Reintenta de forma segura con un nuevo id de JSON-RPC"
+      ],
+      "correct": 3,
+      "explanation": "El SSE moderno no es reanudable. Un reintento seguro es una nueva solicitud con un nuevo id."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué debe hacer un servidor con Mcp-Session-Id en una solicitud 2026-07-28?",
+      "options": [
+        "Ignóralo y no hagas eco de él",
+        "Rechaza cada solicitud que lo incluya",
+        "Utilízalo para el enrutamiento",
+        "Rotarlo"
+      ],
+      "correct": 0,
+      "explanation": "Las sesiones de protocolo y el encabezado de sesión se eliminaron en la revisión moderna."
+    }
+  ]
+}

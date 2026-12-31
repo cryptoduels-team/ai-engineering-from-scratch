@@ -1,24 +1,25 @@
-# Phase 18: Ethics, Safety & Alignment
+# Fase 18: Ética, seguridad y alineación
 
-> Build AI that helps humanity. Not optional.
+> Construye IA que ayude a la humanidad. No es opcional.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 10 Lessons 06, 07, and 08 on SFT, RLHF, and DPO.
+**Prerrequisitos:** Fase 10, lecciones 06, 07 y 08, sobre SFT, RLHF y DPO.
 
-**First lesson:** [Instruction-Following as Alignment Signal](01-instruction-following-alignment-signal/)
+**Primera lección:** [Seguir instrucciones como señal de alineación](01-instruction-following-alignment-signal/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/18-ethics-safety-alignment/01-instruction-following-alignment-signal/code/main.py
 ```
 
-Keep the command, exit code, policies with and without the KL penalty, reward
-and KL trajectories, and one sentence naming the proxy failure you observed.
+Conserva el comando, el código de salida, las políticas con y sin la penalización
+KL, las trayectorias de recompensa y de KL, y una frase que nombre el fallo del
+proxy que observaste.
 
-**Next action:** Change the KL coefficient, predict policy drift, then continue
-to [Reward Hacking and Goodhart's Law](02-reward-hacking-goodhart/).
+**Siguiente paso:** Cambia el coeficiente de KL, predice la deriva de la política
+y continúa en [Recompensa hacking y la ley de Goodhart](02-reward-hacking-goodhart/).
 
-Browse the [full Phase 18 lesson list](../../README.md#phase-18) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 18](../../README.md#phase-18) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

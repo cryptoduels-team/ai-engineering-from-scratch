@@ -1,53 +1,53 @@
 ---
 name: skill-classification-diagnostics
-description: Given a confusion matrix and class names, surface per-class failures and propose the single most impactful fix
+description: Dada una matriz de confusión y nombres de clases, muestra fallos por clase y propone la corrección de mayor impacto
 version: 1.0.0
 phase: 4
 lesson: 4
 tags: [computer-vision, classification, evaluation, debugging]
 ---
 
-# Classification Diagnostics
+# Diagnóstico de clasificación
 
-A reading lens for confusion matrices. Aggregate accuracy tells you a classifier works. The confusion matrix tells you *what it does not know yet*.
+Una lente de lectura para matrices de confusión. La exactitud agregada te dice que un clasificador funciona. La matriz de confusión te dice *qué es lo que aún no sabe*.
 
-## When to use
+## Cuándo usarla
 
-- First look at a trained classifier's validation performance.
-- Between training runs to decide what to change next.
-- Before shipping a model: verifying that no critical class is failing silently.
-- Debugging a production regression where overall accuracy dropped one point and you need to know why.
+- En la primera mirada al rendimiento de validación de un clasificador entrenado.
+- Entre ejecuciones de entrenamiento para decidir qué cambiar después.
+- Antes de desplegar un modelo: verificar que ninguna clase crítica esté fallando en silencio.
+- Al depurar una regresión en producción donde la exactitud general bajó un punto y necesitas saber por qué.
 
-## Inputs
+## Entradas
 
-- `cm`: CxC confusion matrix (rows = true, cols = predicted).
-- `labels`: list of C class names, in the same order.
-- Optional `class_priors`: per-class training frequency (defaults to the row sums of `cm`).
+- `cm`: matriz de confusión CxC (filas = verdaderas, columnas = predichas).
+- `labels`: lista de C nombres de clases, en el mismo orden.
+- Opcional `class_priors`: frecuencia de entrenamiento por clase (por defecto, las sumas de fila de `cm`).
 
-## Steps
+## Pasos
 
-1. **Compute per-class metrics.** Treat any division by zero as the metric being undefined for that class, and report it as `n/a`; never substitute silently with 0.
-   - precision_i = cm[i,i] / sum(cm[:, i])   (undefined when the class was never predicted)
-   - recall_i    = cm[i,i] / sum(cm[i, :])   (undefined when the class has no ground-truth samples)
-   - f1_i        = 2 * p * r / (p + r)        (undefined when either component is undefined)
+1. **Calcula métricas por clase.** Trata cualquier división por cero como la métrica indefinida para esa clase, y repórtala como `n/a`; nunca la sustituyas en silencio por 0.
+   - precision_i = cm[i,i] / sum(cm[:, i])   (indefinida cuando la clase nunca se predijo)
+   - recall_i    = cm[i,i] / sum(cm[i, :])   (indefinida cuando la clase no tiene muestras de verdad de referencia)
+   - f1_i        = 2 * p * r / (p + r)        (indefinida cuando cualquiera de sus componentes es indefinida)
 
-2. **Rank up to three worst classes** by F1. If the confusion matrix has fewer than three classes, rank however many exist. Exclude classes with all metrics undefined.
+2. **Ordena hasta tres clases peores** por F1. Si la matriz de confusión tiene menos de tres clases, ordena todas las que existan. Excluye las clases con todas las métricas indefinidas.
 
-3. **Find the top off-diagonal cell per row** — the one class that most commonly steals from this class. Report as `true -> predicted`.
+3. **Encuentra la celda fuera de diagonal más alta por fila**: la clase que con mayor frecuencia le roba a esta clase. Repórtala como `true -> predicted`.
 
-4. **Classify the failure mode** for each worst class. Use these quantitative thresholds so the label is reproducible:
-   - `ambiguity` — bidirectional confusion with another class: both `cm[i,j] / sum(cm[i, :]) >= 0.15` and `cm[j,i] / sum(cm[j, :]) >= 0.15`.
-   - `imbalance` — the class has `< 0.5x` the training count of its top confuser.
-   - `label_noise` — `|precision_i - recall_i| >= 0.2` and the class is not on the imbalance / ambiguity paths.
-   - `systematic` — no single confuser exceeds 0.2 share of this class's errors; errors spread across three or more other classes.
+4. **Clasifica el modo de fallo** de cada clase peor. Usa estos umbrales cuantitativos para que la etiqueta sea reproducible:
+   - `ambiguity`: confusión bidireccional con otra clase: tanto `cm[i,j] / sum(cm[i, :]) >= 0.15` como `cm[j,i] / sum(cm[j, :]) >= 0.15`.
+   - `imbalance`: la clase tiene `< 0.5x` el recuento de entrenamiento de su principal confusor.
+   - `label_noise`: `|precision_i - recall_i| >= 0.2` y la clase no está en las rutas de imbalance ni ambiguity.
+   - `systematic`: ningún confusor individual supera 0.2 de participación en los errores de esta clase; los errores se reparten entre tres o más clases.
 
-5. **Recommend the single most impactful next action**:
-   - `ambiguity` -> collect or synthesise discriminative examples, add targeted augmentation that preserves the distinguishing feature.
-   - `imbalance` -> oversample the minority class or apply class-weighted loss.
-   - `label_noise` -> audit a stratified sample of the class; fix mislabels before any other change.
-   - `systematic` -> increase data for the class or fine-tune with a higher weight on this class's loss.
+5. **Recomienda la única acción siguiente de mayor impacto**:
+   - `ambiguity` -> recolecta o sintetiza ejemplos discriminativos, añade aumento dirigido que preserve la característica distintiva.
+   - `imbalance` -> sobremuestrea la clase minoritaria o aplica una pérdida ponderada por clase.
+   - `label_noise` -> audita una muestra estratificada de la clase; corrige las etiquetas erróneas antes de cualquier otro cambio.
+   - `systematic` -> aumenta los datos de la clase o haz ajuste fino con un peso mayor en la pérdida de esta clase.
 
-## Report
+## Informe
 
 ```
 [diagnostics]
@@ -67,9 +67,9 @@ A reading lens for confusion matrices. Aggregate accuracy tells you a classifier
   single biggest lever: <one sentence naming the class and the fix>
 ```
 
-## Rules
+## Reglas
 
-- Return at most three classes. More hides the signal.
-- Name the dominant confuser for each worst class; never summarise as "confuses with many".
-- Ground every recommendation in the confusion matrix evidence. No generic "add more data" without specifying which class.
-- When precision and recall disagree by more than 0.2, always flag label noise as a candidate — real classes usually have aligned P and R after training.
+- Devuelve como máximo tres clases. Más oculta la señal.
+- Nombra al confusor dominante de cada clase peor; nunca resumas como "se confunde con muchas".
+- Basa cada recomendación en la evidencia de la matriz de confusión. Nada de "añade más datos" genérico sin especificar qué clase.
+- Cuando precisión y recall difieran en más de 0.2, señala siempre el ruido de etiquetas como candidato: las clases reales suelen tener P y R alineados tras el entrenamiento.

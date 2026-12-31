@@ -2,10 +2,10 @@
 
 > Una imagen es un tensor 2-D. Un video es uno 3-D. La teoría es la misma; el cómputo es 10-100x más costoso. El Sora de OpenAI (febrero de 2024) demostró que era posible. Para 2026, Veo 2, Kling 1.5, Runway Gen-3, Pika 2.0 y WAN 2.2 entregan video de producción desde texto a 1080p — y el stack de pesos abiertos (CogVideoX, HunyuanVideo, Mochi-1, WAN 2.2) va 12 meses detrás.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 8 · 07 (Latent Diffusion), Fase 7 · 09 (ViT), Fase 8 · 06 (DDPM)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 8 · 07 (Latent Diffusion), Fase 7 · 09 (ViT), Fase 8 · 06 (DDPM)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -20,7 +20,7 @@ La arquitectura que resolvió esto es el **Diffusion Transformer (DiT)** aplicad
 
 ## El concepto
 
-![Video diffusion: patchify, DiT, decode](../assets/video-generation.svg)
+![Difusión de video: división en parches, procesamiento con DiT y decodificación](../assets/video-generation.svg)
 
 ### Parcheo
 
@@ -72,7 +72,7 @@ video-diffusion-denoise
 
 ```python
 def make_video(T_frames=8, rng=None):
-    # a "video" is a sequence of 1-D values following a smooth trajectory
+    # un «video» es una secuencia de valores en 1-D que siguen una trayectoria suave
     base = rng.gauss(0, 1)
     return [base + 0.3 * t + rng.gauss(0, 0.1) for t in range(T_frames)]
 ```

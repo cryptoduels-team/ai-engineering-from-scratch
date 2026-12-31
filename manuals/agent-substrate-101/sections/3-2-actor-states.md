@@ -52,7 +52,7 @@ status:
 | `status.snapshots` | Los snapshots desde los cuales el actor puede restaurarse, máximo 16 {{code}}. |
 | `status.crash` | Un tiempo y un mensaje. Se fija cuando el actor entra en `ACTOR_STATE_CRASHED`, y un revert lo limpia {{code}}. |
 
-`workerAssignment` y `assignedNode` responden preguntas distintas. El primero dice dónde corre el actor ahora. El segundo también dice dónde está su último snapshot después de un suspend, y [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) muestra cuánto dura eso.
+`workerAssignment` y `assignedNode` responden preguntas distintas. El primero dice dónde corre el actor ahora. El segundo también dice dónde está su último snapshot después de un suspend. [La sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) muestra cuánto dura eso.
 
 ## Los siete estados
 
@@ -70,7 +70,7 @@ El enum `ActorState` tiene siete valores en v1.0.0 {{code}}. El diagrama de esta
 
 Tres de estos estados son estables. `ACTOR_STATE_SUSPENDED` dura hasta que llega una petición o una llamada de resume. `ACTOR_STATE_CRASHED` dura hasta un revert o un delete, y una petición no lo termina. `ACTOR_STATE_RUNNING` dura hasta que un llamador suspende al actor o Substrate lo marca crashed. [La sección 3.3](#s-suspendactor-and-resumeactor) prueba que Substrate no lo suspende. Los otros cuatro estados son pasos de una operación.
 
-`ACTOR_STATE_RUNNING` no prueba que el proceso esté vivo. Dos actores cuyo proceso había salido leyeron `ACTOR_STATE_RUNNING` durante los 20 minutos de nuestra vigilancia. [La sección 3.5](#s-crashed-and-revertactor) muestra ese run.
+`ACTOR_STATE_RUNNING` no prueba que el proceso esté vivo. Dos actores cuyo proceso había salido leyeron `ACTOR_STATE_RUNNING` durante los 20 minutos de nuestra vigilancia. [La sección 3.5](#s-crashed-and-revertactor) muestra esa ejecución.
 
 Los tutoriales antiguos nombran un estado `ACTOR_STATE_PAUSED` y un comando `kubectl ate pause actor`. Ambos desaparecieron en v1.0.0 {{code}}.
 
@@ -106,7 +106,7 @@ Mira la columna de versión. Un resume la movió de 9 a 11, y el revert la movi�
 
 El log de `ate-api-server` sí muestra esos estados. El listado en [la sección 3.1](#s-actortemplate-and-the-golden-snapshot) tiene `resuming` antes de `running`, `suspending` antes de `suspended`, y `deleting` antes de `deleted`.
 
-**Medimos** los estados de paso en el run con kagent, en un segundo guest de servidor x86 (16 vCPU, 31 GB). Ahí un harness restaura y suspende un actor por cada turno. A lo largo de 98 turnos, el actor pasó una mediana de 0.38 segundos en `ACTOR_STATE_RESUMING`. A lo largo de 99 suspends, pasó una mediana de 0.14 segundos en `ACTOR_STATE_SUSPENDING`. Esos actores conservan solo archivos, así que los tiempos son bajos.
+**Medimos** los estados de paso en la ejecución con kagent, en un segundo guest de servidor x86 (16 vCPU, 31 GB). Ahí un harness restaura y suspende un actor por cada turno. A lo largo de 98 turnos, el actor pasó una mediana de 0.38 segundos en `ACTOR_STATE_RESUMING`. A lo largo de 99 suspends, pasó una mediana de 0.14 segundos en `ACTOR_STATE_SUSPENDING`. Esos actores conservan solo archivos, así que los tiempos son bajos.
 
 Un estado de paso también puede durar. En nuestra prueba de dependencia, un actor seguía en `ACTOR_STATE_RESUMING` cinco minutos después de que Postgres volvió. [La sección 8.2](#s-when-a-dependency-is-down) tiene ese caso.
 

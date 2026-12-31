@@ -4,7 +4,7 @@
 
 **Type:** Learn + Build
 **Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 16 · 09 (Parallel Swarm Networks), Phase 16 · 14 (Consensus and BFT)
+**Prerequisites:** Fase 16 · 09 (Parallel Swarm Networks), Fase 16 · 14 (Consensus and BFT)
 **Time:** ~75 minutos
 
 ## Problema

@@ -82,8 +82,8 @@ export function createConsole({ files, onOpen, onLine }) {
   const earlier = h('button.pg-earlier', { type: 'button', hidden: true });
   const lines = h('div.pg-lines');
   const end = h('div.pg-end');
-  const scroller = h('div.pg-log', { tabindex: '0', role: 'region', 'aria-label': 'Program output' }, note, earlier, lines, end);
-  const latest = h('button.pg-latest', { type: 'button', hidden: true }, icon('down'), h('span', { text: 'Latest' }));
+  const scroller = h('div.pg-log', { tabindex: '0', role: 'region', 'aria-label': 'Salida del programa' }, note, earlier, lines, end);
+  const latest = h('button.pg-latest', { type: 'button', hidden: true }, icon('down'), h('span', { text: 'Ir a lo último' }));
   const element = h('div.pg-logwrap', null, scroller, latest);
 
   const figuresAt = new Map();
@@ -158,7 +158,7 @@ export function createConsole({ files, onOpen, onLine }) {
 
   function updateEarlier() {
     earlier.hidden = first === 0;
-    if (first > 0) earlier.textContent = 'Show ' + Math.min(PAGE, first).toLocaleString('en-US') + ' earlier lines';
+    if (first > 0) earlier.textContent = 'Mostrar las ' + Math.min(PAGE, first).toLocaleString('es') + ' líneas anteriores';
   }
 
   function sync(feedLimit) {
@@ -278,7 +278,7 @@ export function createConsole({ files, onOpen, onLine }) {
       kept.push(entry);
       if (kept.length > MAX_FIGURES) {
         const old = kept.shift();
-        old.view.release(old.name + ' was removed. The console keeps the newest ' + MAX_FIGURES + ' figures.');
+        old.view.release(old.name + ' se eliminó. La consola conserva las ' + MAX_FIGURES + ' figuras más recientes.');
       }
       if (rendered === at) lines.insertBefore(entry.view.element, openNode);
       note.hidden = true;

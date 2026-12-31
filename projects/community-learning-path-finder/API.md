@@ -1,6 +1,6 @@
-# Public API
+# API pública
 
-All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated otherwise. CLI failures exit nonzero; source inputs are preserved.
+Todas las funciones viven en `main.py`. Las entradas inválidas lanzan `ValueError` salvo que se indique otra cosa. Los fallos de la CLI salen con código distinto de cero; las entradas de origen se conservan.
 
 ### `catalog`
 
@@ -8,7 +8,7 @@ All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated
 def catalog(resources):
 ```
 
-Validate and copy at most 18 resources {id,title,minutes,goals:[str],prerequisites:[id]}. IDs are unique; minutes positive integer. Known-resource cycles are rejected. Missing prerequisite IDs remain explicit for later feasibility checks.
+Valida y copia como máximo 18 recursos {id,title,minutes,goals:[str],prerequisites:[id]}. Los IDs son únicos; minutes es un entero positivo. Se rechazan los ciclos entre recursos conocidos. Los IDs de prerrequisito faltantes quedan explícitos para las comprobaciones posteriores de viabilidad.
 
 ### `path_for`
 
@@ -16,7 +16,7 @@ Validate and copy at most 18 resources {id,title,minutes,goals:[str],prerequisit
 def path_for(index, target, completed=None):
 ```
 
-Return {target,steps,missing,minutes,feasible}, with prerequisites before target and completed IDs excluded from steps. completed can satisfy a prerequisite outside the catalog. Unknown targets are missing rather than fabricated resources.
+Devuelve {target,steps,missing,minutes,feasible}, con los prerrequisitos antes del objetivo y los IDs completados excluidos de steps. completed puede satisfacer un prerrequisito fuera del catálogo. Los objetivos desconocidos se reportan como faltantes en lugar de fabricar recursos.
 
 ### `rank_paths`
 
@@ -24,7 +24,7 @@ Return {target,steps,missing,minutes,feasible}, with prerequisites before target
 def rank_paths(index, goals, budget, completed=None):
 ```
 
-Return {best,alternatives,unmet_prerequisites}. Exact search combines prerequisite-closed routes for requested goals; rank by most distinct goals covered, then fewest minutes, then IDs. Budget is nonnegative integer. best includes steps,minutes,covered,uncovered; completed resources contribute goals without consuming budget. Keep top three distinct alternatives.
+Devuelve {best,alternatives,unmet_prerequisites}. La búsqueda exacta combina rutas cerradas bajo prerrequisitos para los objetivos solicitados; ordena por más objetivos distintos cubiertos, luego por menos minutos y luego por IDs. El presupuesto es un entero no negativo. best incluye steps, minutes, covered y uncovered; los recursos completados aportan objetivos sin consumir presupuesto. Conserva las tres mejores alternativas distintas.
 
 ### `export_path`
 
@@ -32,8 +32,8 @@ Return {best,alternatives,unmet_prerequisites}. Exact search combines prerequisi
 def export_path(index, goals, budget, completed=None, decisions=None):
 ```
 
-Return schema_version=1 {fingerprint,path,alternatives,unmet_prerequisites,remaining_minutes}. path entries contain original resource fields, selected reasons and completed status. Review {fingerprint,completed:[selected IDs]} can mark progress only when all prerequisites are previously completed or included. Fingerprint binds catalog, goals, budget and previous completion.
+Devuelve schema_version=1 {fingerprint,path,alternatives,unmet_prerequisites,remaining_minutes}. Las entradas de path contienen los campos originales del recurso, los motivos seleccionados y el estado de completado. La revisión {fingerprint,completed:[selected IDs]} puede marcar progreso solo cuando todos los prerrequisitos están completados previamente o se incluyen. La huella vincula catálogo, objetivos, presupuesto y finalización previa.
 
-## Files and integration
+## Archivos e integración
 
-Input JSON contains resources, goals, budget and optional completed IDs. Outputs learning-map.html, path.json, unmet-prerequisites.json. Edit the HTML progress JSON and download decisions.json, then rerun with --decisions decisions.json. A course platform imports path.json path entries in array order, retaining id, prerequisites, minutes and completed fields.
+La entrada JSON contiene resources, goals, budget e IDs completados opcionales. Las salidas son learning-map.html, path.json y unmet-prerequisites.json. Edita el JSON de progreso del HTML y descarga decisions.json, luego vuelve a ejecutar con --decisions decisions.json. Una plataforma de cursos importa las entradas de path de path.json en el orden del arreglo, conservando los campos id, prerequisites, minutes y completed.

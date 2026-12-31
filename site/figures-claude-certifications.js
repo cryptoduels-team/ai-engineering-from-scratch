@@ -12,6 +12,8 @@
   var slider = LF.slider;
   var select = LF.select;
   var clamp = LF.clamp;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
   var INK = 'var(--ink,#1a1a1a)';
   var MUTE = 'var(--ink-mute,#777)';
   var BP = 'var(--blueprint,#3553ff)';
@@ -170,7 +172,7 @@
           fill(svg, 18 + i * 26, value * 1.5, 6, color, 0.42 + i * 0.05);
         });
         out.say(config.choices[best].name, config.choices[best].why);
-        out.meta.textContent = config.a.label + ' ' + state.a + '  ·  ' + config.b.label + ' ' + state.b + '  ·  fit ' + Math.round(scores[best]) + '%';
+        out.meta.textContent = config.a.label + ' ' + state.a + '  ·  ' + config.b.label + ' ' + state.b + '  ·  ajuste ' + Math.round(scores[best]) + '%';
         out.formula.textContent = config.formula;
       }, 84);
     };
@@ -193,7 +195,7 @@
         flowIn(svg, [state.signal, state.impact], 36);
         gauge(svg, config.scoreLabel, value, index === 2 ? WARN : BP, [state.cut, top], [[0, state.cut, RULE], [state.cut, top, BP], [top, 100, WARN]]);
         out.say(config.decisions[index], config.reasons[index]);
-        out.meta.textContent = config.signal.label + ' ' + state.signal + '  ·  ' + config.impact.label + ' ' + state.impact + '  ·  score ' + value + '  ·  threshold ' + state.cut;
+        out.meta.textContent = config.signal.label + ' ' + state.signal + '  ·  ' + config.impact.label + ' ' + state.impact + '  ·  puntuación ' + value + '  ·  umbral ' + state.cut;
         out.formula.textContent = config.formula;
       }, 68);
     };
@@ -206,10 +208,10 @@
       lab(host, config, state, [['step', config.controlLabel, 0, config.steps.length - 1, 1]], [], function (svg, out) {
         stageRail(svg, config.steps, state.step);
         add(svg, 'desc', { id: id }).appendChild(document.createTextNode(config.steps.map(function (item, i) {
-          return (i + 1) + '. ' + item.name + (i < state.step ? ' (verified)' : i === state.step ? ' (active)' : '');
+          return (i + 1) + '. ' + item.name + (i < state.step ? ' (verificado)' : i === state.step ? ' (activo)' : '');
         }).join(', ')));
         out.say(config.steps[state.step].name, config.steps[state.step].detail);
-        out.meta.textContent = 'stage ' + (state.step + 1) + ' of ' + config.steps.length + '  ·  ' + config.formula;
+        out.meta.textContent = 'etapa ' + (state.step + 1) + ' de ' + config.steps.length + '  ·  ' + config.formula;
       }, 64);
     };
   }
@@ -238,9 +240,9 @@
         var values = keys.map(function (key) { return state[key]; });
         var value = Math.round(values[0] * config.weights[0] + values[1] * config.weights[1] + values[2] * config.weights[2]);
         flowIn(svg, values, 36);
-        gauge(svg, 'route readiness', value, value < 60 ? WARN : BP, [60, 80]);
+        gauge(svg, 'preparación de la ruta', value, value < 60 ? WARN : BP, [60, 80]);
         out.say(value + '%', value >= 80 ? config.ready : value >= 60 ? config.near : config.build);
-        out.meta.textContent = config.formula + '  ·  weakest dimension: ' + keys[values.indexOf(Math.min.apply(null, values))];
+        out.meta.textContent = config.formula + '  ·  dimensión más débil: ' + keys[values.indexOf(Math.min.apply(null, values))];
       }, 72);
     };
   }
@@ -254,128 +256,128 @@
       if (figure) figure(stage, {});
     };
     shell(host, {
-      title: 'CONTEXT CACHE LAB',
-      hint: 'switch mechanisms, then drag the controls',
-      caption: 'Prefix caching skips repeated prompt computation. Semantic caching reuses a previous answer for a similar query. One is exact and provider-side; the other is approximate and application-side, so its threshold is a safety decision.'
+      title: 'LABORATORIO DE CACHÉ DE CONTEXTO',
+      hint: 'cambia de mecanismo y luego arrastra los controles',
+      caption: 'La caché de prefijo evita repetir el cómputo del prompt. La caché semántica reutiliza una respuesta previa para una consulta similar. Una es exacta y del lado del proveedor; la otra es aproximada y del lado de la aplicación, así que su umbral es una decisión de seguridad.'
     }, el('div', { class: 'lf-grid' }, [
-      select(state, 'mode', 'cache mechanism', [['provider prefix cache', 'prefix'], ['application semantic cache', 'semantic']])
+      select(state, 'mode', 'mecanismo de caché', [['caché de prefijo del proveedor', 'prefix'], ['caché semántica de la aplicación', 'semantic']])
     ]), el('div', { class: 'lf-out' }, [stage]));
     state._render();
   }
 
   var decisions = {
     '01-claude-model-fit': {
-      title: 'MODEL FIT CALCULATOR', hint: 'change latency and reasoning demand',
-      a: { label: 'latency pressure', defaultValue: 65 }, b: { label: 'reasoning complexity', defaultValue: 55 },
+      title: 'CALCULADORA DE AJUSTE DE MODELO', hint: 'cambia la latencia y la demanda de razonamiento',
+      a: { label: 'presión de latencia', defaultValue: 65 }, b: { label: 'complejidad de razonamiento', defaultValue: 55 },
       choices: [
-        { name: 'Haiku', base: 60, a: 34, b: -28, why: 'Use the fastest tier when latency dominates and the task is bounded.' },
-        { name: 'Sonnet', base: 76, a: 4, b: 8, why: 'Use the balanced tier when both speed and reasoning matter.' },
-        { name: 'Opus', base: 58, a: -24, b: 36, why: 'Use the strongest reasoning tier only when task complexity earns the cost.' }
+        { name: 'Haiku', base: 60, a: 34, b: -28, why: 'Usa el nivel más rápido cuando la latencia domina y la tarea está acotada.' },
+        { name: 'Sonnet', base: 76, a: 4, b: 8, why: 'Usa el nivel equilibrado cuando importan tanto la velocidad como el razonamiento.' },
+        { name: 'Opus', base: 58, a: -24, b: 36, why: 'Usa el nivel de razonamiento más fuerte solo cuando la complejidad de la tarea merece el costo.' }
       ],
-      formula: 'fit = baseline + latency coefficient + reasoning coefficient',
-      caption: 'Model selection is a workload decision, not a leaderboard decision. Move the constraints and watch the best fit change.'
+      formula: 'ajuste = base + coeficiente de latencia + coeficiente de razonamiento',
+      caption: 'La selección de modelo es una decisión de carga de trabajo, no del ranking. Mueve las restricciones y observa cómo cambia el mejor ajuste.'
     },
     '16-multi-agent-topology': {
-      title: 'ORCHESTRATION TOPOLOGY', hint: 'change coupling and parallelism',
-      a: { label: 'task coupling', defaultValue: 55 }, b: { label: 'parallel work', defaultValue: 60 },
+      title: 'TOPOLOGÍA DE ORQUESTACIÓN', hint: 'cambia el acoplamiento y el paralelismo',
+      a: { label: 'acoplamiento de tareas', defaultValue: 55 }, b: { label: 'trabajo paralelo', defaultValue: 60 },
       choices: [
-        { name: 'Single agent', base: 72, a: 22, b: -30, why: 'Keep one context when steps depend heavily on each other.' },
-        { name: 'Supervisor', base: 74, a: 5, b: 10, why: 'Use a supervisor when work can split but decisions still need one owner.' },
-        { name: 'Peer swarm', base: 55, a: -28, b: 36, why: 'Use peers only for independent work with explicit merge contracts.' }
+        { name: 'Agente único', base: 72, a: 22, b: -30, why: 'Mantén un contexto cuando los pasos dependen mucho entre sí.' },
+        { name: 'Supervisor', base: 74, a: 5, b: 10, why: 'Usa un supervisor cuando el trabajo puede dividirse pero las decisiones aún necesitan un solo dueño.' },
+        { name: 'Enjambre de pares', base: 55, a: -28, b: 36, why: 'Usa pares solo para trabajo independiente con contratos de fusión explícitos.' }
       ],
-      formula: 'topology fit balances dependency cost against available parallelism',
-      caption: 'More agents add coordination cost. Parallelism helps only when tasks are independent enough to merge safely.'
+      formula: 'el ajuste de topología equilibra el costo de dependencia contra el paralelismo disponible',
+      caption: 'Más agentes añaden costo de coordinación. El paralelismo ayuda solo cuando las tareas son lo bastante independientes para fusionarse con seguridad.'
     },
     '18-tool-discovery-contract': {
-      title: 'TOOL DISCOVERY BUDGET', hint: 'change tool count and ambiguity',
-      a: { label: 'available tools', defaultValue: 45 }, b: { label: 'request ambiguity', defaultValue: 50 },
+      title: 'PRESUPUESTO DE DESCUBRIMIENTO DE HERRAMIENTAS', hint: 'cambia el número de herramientas y la ambigüedad',
+      a: { label: 'herramientas disponibles', defaultValue: 45 }, b: { label: 'ambigüedad de la solicitud', defaultValue: 50 },
       choices: [
-        { name: 'Expose all', base: 70, a: -36, b: -12, why: 'Expose all only when the registry is small and the intent is clear.' },
-        { name: 'Progressive discovery', base: 78, a: 20, b: 16, why: 'Reveal a small relevant set, then expand only when necessary.' },
-        { name: 'Fixed workflow', base: 60, a: -8, b: 26, why: 'Use a fixed sequence when ambiguity is high but the process is known.' }
+        { name: 'Exponer todo', base: 70, a: -36, b: -12, why: 'Expón todo solo cuando el registro es pequeño y la intención es clara.' },
+        { name: 'Descubrimiento progresivo', base: 78, a: 20, b: 16, why: 'Revela un conjunto pequeño y relevante, y expándelo solo cuando sea necesario.' },
+        { name: 'Flujo de trabajo fijo', base: 60, a: -8, b: 26, why: 'Usa una secuencia fija cuando la ambigüedad es alta pero el proceso se conoce.' }
       ],
-      formula: 'selection quality falls as irrelevant tools and ambiguous intent increase',
-      caption: 'A model cannot choose well from an unlimited tool list. Progressive discovery makes the selection surface smaller before execution.'
+      formula: 'la calidad de selección cae cuando aumentan las herramientas irrelevantes y la intención ambigua',
+      caption: 'Un modelo no puede elegir bien a partir de una lista de herramientas ilimitada. El descubrimiento progresivo hace más pequeña la superficie de selección antes de la ejecución.'
     },
     '22-sla-value-tradeoff': {
-      title: 'SLA VALUE TRADEOFF', hint: 'change business impact and reliability demand',
-      a: { label: 'business impact', defaultValue: 65 }, b: { label: 'reliability demand', defaultValue: 70 },
+      title: 'INTERCAMBIO ENTRE VALOR Y SLA', hint: 'cambia el impacto comercial y la demanda de fiabilidad',
+      a: { label: 'impacto comercial', defaultValue: 65 }, b: { label: 'demanda de fiabilidad', defaultValue: 70 },
       choices: [
-        { name: 'Assistive workflow', base: 74, a: -12, b: -20, why: 'Keep a human in control when value is moderate or uncertainty stays high.' },
-        { name: 'Guarded automation', base: 78, a: 8, b: 12, why: 'Automate the common path with measurable gates and explicit fallback.' },
-        { name: 'Deterministic service', base: 54, a: 20, b: 32, why: 'Move critical invariants outside the model when reliability dominates.' }
+        { name: 'Flujo asistido', base: 74, a: -12, b: -20, why: 'Mantén a una persona en control cuando el valor es moderado o la incertidumbre sigue alta.' },
+        { name: 'Automatización vigilada', base: 78, a: 8, b: 12, why: 'Automatiza la ruta común con puertas medibles y respaldo explícito.' },
+        { name: 'Servicio determinista', base: 54, a: 20, b: 32, why: 'Mueve los invariantes críticos fuera del modelo cuando domina la fiabilidad.' }
       ],
-      formula: 'architecture fit = business value captured minus failure exposure',
-      caption: 'The best AI architecture is the smallest probabilistic surface that still captures the desired value.'
+      formula: 'ajuste de arquitectura = valor comercial capturado menos exposición al fallo',
+      caption: 'La mejor arquitectura de IA es la superficie probabilística más pequeña que aún captura el valor deseado.'
     },
     '23-architecture-tradeoff': {
-      title: 'ARCHITECTURE CHOICE', hint: 'change freshness and workflow complexity',
-      a: { label: 'knowledge freshness', defaultValue: 70 }, b: { label: 'workflow complexity', defaultValue: 55 },
+      title: 'ELECCIÓN DE ARQUITECTURA', hint: 'cambia la frescura y la complejidad del flujo de trabajo',
+      a: { label: 'frescura del conocimiento', defaultValue: 70 }, b: { label: 'complejidad del flujo de trabajo', defaultValue: 55 },
       choices: [
-        { name: 'Prompt only', base: 70, a: -28, b: -18, why: 'Keep it prompt-only for stable knowledge and a bounded transformation.' },
-        { name: 'RAG service', base: 68, a: 36, b: -5, why: 'Retrieve when answers depend on changing or private knowledge.' },
-        { name: 'Agent workflow', base: 58, a: 4, b: 38, why: 'Add an agent only when the system must choose and sequence actions.' }
+        { name: 'Solo prompt', base: 70, a: -28, b: -18, why: 'Consérvalo solo en prompt para conocimiento estable y una transformación acotada.' },
+        { name: 'Servicio RAG', base: 68, a: 36, b: -5, why: 'Recupera cuando las respuestas dependan de conocimiento cambiante o privado.' },
+        { name: 'Flujo de agente', base: 58, a: 4, b: 38, why: 'Añade un agente solo cuando el sistema deba elegir y secuenciar acciones.' }
       ],
-      formula: 'start with the simplest architecture that satisfies freshness and action needs',
-      caption: 'Prompting, retrieval, and agents solve different problems. Complexity should enter only when the requirement demands it.'
+      formula: 'empieza con la arquitectura más simple que satisfaga las necesidades de frescura y de acción',
+      caption: 'El prompting, la recuperación y los agentes resuelven problemas distintos. La complejidad debe entrar solo cuando el requisito lo exija.'
     }
   };
 
   var thresholds = {
-    '02-responsible-ai-risk': ['RESPONSIBLE AI RISK', 'model uncertainty', 'user impact', ['allow', 'human review', 'block and escalate'], ['Low-risk use stays inside policy.', 'A reviewer must resolve uncertainty before release.', 'High-impact uncertainty crosses the stop boundary.']],
-    '06-data-analysis-confidence': ['ANALYSIS CONFIDENCE', 'evidence gaps', 'decision impact', ['publish with caveat', 'verify source', 'stop analysis'], ['The evidence supports a bounded conclusion.', 'Recalculate or retrieve the missing evidence.', 'Do not convert weak evidence into a confident decision.']],
-    '07-human-review-threshold': ['HUMAN HANDOFF', 'model uncertainty', 'reversibility cost', ['auto-complete', 'request review', 'escalate owner'], ['The action is low-risk and reversible.', 'A human should confirm the proposed action.', 'The accountable owner must decide.']],
-    '11-mcp-permission-boundary': ['MCP PERMISSION BOUNDARY', 'requested privilege', 'resource sensitivity', ['allow scoped call', 'require approval', 'deny request'], ['The call stays within the least-privilege contract.', 'A person must approve the expanded scope.', 'The requested capability exceeds the server boundary.']],
-    '13-secrets-threat-model': ['SECRET EXPOSURE RISK', 'exposure likelihood', 'credential blast radius', ['continue safely', 'rotate and investigate', 'contain incident'], ['No secret crosses the model or log boundary.', 'Treat possible exposure as an incident signal.', 'Revoke access before doing anything else.']],
-    '20-batch-review-confidence': ['BATCH REVIEW GATE', 'extraction uncertainty', 'record criticality', ['accept batch', 'sample and review', 'quarantine batch'], ['The batch meets the quality floor.', 'Inspect a risk-weighted sample before release.', 'Stop propagation until the failure mode is understood.']],
-    '21-provenance-escalation': ['PROVENANCE GATE', 'unsupported claims', 'decision consequence', ['answer with citations', 'retrieve evidence', 'escalate uncertainty'], ['Every material claim has traceable evidence.', 'The system must retrieve or request missing support.', 'The consequence is too high for an unsupported answer.']],
-    '27-governance-approval-flow': ['GOVERNANCE APPROVAL', 'policy deviation', 'affected population', ['standard release', 'risk approval', 'executive stop'], ['Normal controls cover this release.', 'The deviation needs recorded risk acceptance.', 'The change exceeds delegated authority.']]
+    '02-responsible-ai-risk': ['RIESGO DE IA RESPONSABLE', 'incertidumbre del modelo', 'impacto en el usuario', ['permitir', 'revisión humana', 'bloquear y escalar'], ['El uso de bajo riesgo se mantiene dentro de la política.', 'Una persona revisora debe resolver la incertidumbre antes del lanzamiento.', 'La incertidumbre de alto impacto cruza el límite de parada.']],
+    '06-data-analysis-confidence': ['CONFIANZA DEL ANÁLISIS', 'vacíos de evidencia', 'impacto de la decisión', ['publicar con advertencia', 'verificar la fuente', 'detener el análisis'], ['La evidencia respalda una conclusión acotada.', 'Recalcula o recupera la evidencia faltante.', 'No conviertas evidencia débil en una decisión confiada.']],
+    '07-human-review-threshold': ['TRASPASO A UNA PERSONA', 'incertidumbre del modelo', 'costo de reversibilidad', ['completar automáticamente', 'solicitar revisión', 'escalar al propietario'], ['La acción es de bajo riesgo y reversible.', 'Una persona debería confirmar la acción propuesta.', 'El propietario responsable debe decidir.']],
+    '11-mcp-permission-boundary': ['LÍMITE DE PERMISOS MCP', 'privilegio solicitado', 'sensibilidad del recurso', ['permitir llamada acotada', 'requiere aprobación', 'denegar la solicitud'], ['La llamada se mantiene dentro del contrato de mínimo privilegio.', 'Una persona debe aprobar el alcance ampliado.', 'La capacidad solicitada excede el límite del servidor.']],
+    '13-secrets-threat-model': ['RIESGO DE EXPOSICIÓN DE SECRETOS', 'probabilidad de exposición', 'radio de impacto de las credenciales', ['continuar con seguridad', 'rotar e investigar', 'contener el incidente'], ['Ningún secreto cruza el límite del modelo o del registro.', 'Trata una exposición posible como señal de incidente.', 'Revoca el acceso antes de hacer nada más.']],
+    '20-batch-review-confidence': ['PUERTA DE REVISIÓN DE LOTE', 'incertidumbre de extracción', 'criticidad del registro', ['aceptar el lote', 'muestrear y revisar', 'poner el lote en cuarentena'], ['El lote cumple el piso de calidad.', 'Inspecciona una muestra ponderada por riesgo antes del lanzamiento.', 'Detén la propagación hasta entender el modo de fallo.']],
+    '21-provenance-escalation': ['PUERTA DE PROCEDENCIA', 'afirmaciones sin respaldo', 'consecuencia de la decisión', ['responder con citas', 'recuperar evidencia', 'escalar la incertidumbre'], ['Cada afirmación material tiene evidencia trazable.', 'El sistema debe recuperar o solicitar el respaldo faltante.', 'La consecuencia es demasiado alta para una respuesta sin respaldo.']],
+    '27-governance-approval-flow': ['APROBACIÓN DE GOBERNANZA', 'desviación de la política', 'población afectada', ['lanzamiento estándar', 'aprobación de riesgo', 'parada ejecutiva'], ['Los controles normales cubren este lanzamiento.', 'La desviación necesita una aceptación de riesgo registrada.', 'El cambio excede la autoridad delegada.']]
   };
 
   var pipelines = {
-    '03-prompt-contract': ['PROMPT CONTRACT', 'contract stage', ['Intent', 'Inputs', 'Constraints', 'Output', 'Tests'], ['Define the decision the model must support.', 'Name required context and reject missing fields.', 'State boundaries, refusal rules, and invariants.', 'Declare the exact shape downstream code consumes.', 'Run normal, edge, adversarial, and missing-data cases.']],
-    '05-document-vision-pipeline': ['DOCUMENT AND VISION PIPELINE', 'pipeline stage', ['Ingest', 'Segment', 'Extract', 'Validate', 'Route'], ['Preserve page and image identity.', 'Split by semantic and visual boundaries.', 'Return fields with source coordinates.', 'Check schema, totals, and cross-page consistency.', 'Send low-confidence cases to the right owner.']],
-    '08-messages-lifecycle': ['MESSAGES API LIFECYCLE', 'request stage', ['Compose', 'Send', 'Inspect', 'Continue', 'Record'], ['Build ordered roles, content blocks, and limits.', 'Submit one explicit request boundary.', 'Read stop reason, usage, and returned blocks.', 'Append tool results or the next user turn.', 'Persist the trace needed for debugging and cost.']],
-    '09-structured-output-recovery': ['STRUCTURED OUTPUT RECOVERY', 'recovery stage', ['Generate', 'Parse', 'Validate', 'Repair', 'Escalate'], ['Ask for the declared schema.', 'Treat the response as untrusted bytes.', 'Check types, ranges, and business invariants.', 'Retry with the exact validation error once.', 'Return a typed failure instead of guessing.']],
-    '12-agent-hook-lifecycle': ['AGENT HOOK LIFECYCLE', 'hook stage', ['Start', 'Pre-tool', 'Execute', 'Post-tool', 'Stop'], ['Create trace and policy context.', 'Authorize arguments before side effects.', 'Run the bounded operation.', 'Record output, cost, and changed state.', 'Close resources and publish the terminal result.']],
-    '14-eval-observability-loop': ['EVAL AND OBSERVABILITY LOOP', 'feedback stage', ['Dataset', 'Run', 'Score', 'Trace', 'Improve'], ['Version representative cases and failure slices.', 'Execute the exact candidate configuration.', 'Measure task, safety, latency, and cost.', 'Connect aggregate failures to individual traces.', 'Change one hypothesis, then rerun the same set.']],
-    '15-team-agent-loop': ['TEAM AGENT LOOP', 'team stage', ['Plan', 'Assign', 'Execute', 'Review', 'Merge'], ['Write acceptance criteria and ownership.', 'Give each agent a bounded non-overlapping surface.', 'Produce inspectable work and verification evidence.', 'Check correctness, conflicts, and missing scope.', 'Integrate only after all contracts agree.']],
-    '19-memory-rule-precedence': ['MEMORY AND RULE PRECEDENCE', 'resolution stage', ['Current request', 'Repository rules', 'Live code', 'Project memory', 'Global defaults'], ['The newest explicit instruction wins within authority.', 'Apply the closest maintained project contract.', 'Verify behavior against the current implementation.', 'Use durable context only after checking for drift.', 'Fall back to general preferences last.']],
-    '25-identity-permission-path': ['IDENTITY AND PERMISSION PATH', 'authorization stage', ['Authenticate', 'Resolve actor', 'Authorize', 'Execute', 'Audit'], ['Verify the presented identity.', 'Bind user, tenant, and delegated service identity.', 'Evaluate resource and action at least privilege.', 'Perform only the authorized operation.', 'Record actor, decision, target, and result.']],
-    '28-adr-lifecycle': ['ADR LIFECYCLE', 'decision stage', ['Context', 'Options', 'Decision', 'Consequences', 'Revisit'], ['State the constraint and why a decision is needed.', 'Compare viable alternatives using the same criteria.', 'Name the chosen option and accountable owner.', 'Record benefits, costs, risks, and follow-ups.', 'Reopen when an assumption or metric changes.']]
+    '03-prompt-contract': ['CONTRATO DE PROMPT', 'etapa del contrato', ['Intención', 'Entradas', 'Restricciones', 'Salida', 'Pruebas'], ['Define la decisión que el modelo debe respaldar.', 'Nombra el contexto requerido y rechaza campos faltantes.', 'Estado límites, reglas de negativa e invariantes.', 'Declara la forma exacta que consume el código aguas abajo.', 'Ejecuta casos normales, de borde, adversarios y con datos faltantes.']],
+    '05-document-vision-pipeline': ['PIPELINE DE DOCUMENTO Y VISIÓN', 'etapa del pipeline', ['Ingesta', 'Segmentar', 'Extraer', 'Validar', 'Enrutar'], ['Preserva la identidad de página e imagen.', 'Divide por límites semánticos y visuales.', 'Devuelve campos con coordenadas de origen.', 'Verifica esquema, totales y consistencia entre páginas.', 'Envía los casos de baja confianza al responsable correcto.']],
+    '08-messages-lifecycle': ['CICLO DE VIDA DE LA API DE MENSAJES', 'etapa de la solicitud', ['Componer', 'Enviar', 'Inspeccionar', 'Continuar', 'Registrar'], ['Construye roles ordenados, bloques de contenido y límites.', 'Envía un límite de solicitud explícito.', 'Lee el motivo de parada, el uso y los bloques devueltos.', 'Añade resultados de herramientas o el siguiente turno del usuario.', 'Persiste la traza necesaria para depuración y costo.']],
+    '09-structured-output-recovery': ['RECUPERACIÓN DE SALIDA ESTRUCTURADA', 'etapa de recuperación', ['Generar', 'Analizar', 'Validar', 'Reparar', 'Escalar'], ['Pide el esquema declarado.', 'Trata la respuesta como bytes no confiables.', 'Verifica tipos, rangos e invariantes de negocio.', 'Reintenta con el error de validación exacto una vez.', 'Devuelve un fallo tipado en vez de adivinar.']],
+    '12-agent-hook-lifecycle': ['CICLO DE VIDA DE HOOKS DEL AGENTE', 'etapa del hook', ['Inicio', 'Pre-herramienta', 'Ejecutar', 'Post-herramienta', 'Parada'], ['Crea contexto de traza y de política.', 'Autoriza argumentos antes de efectos secundarios.', 'Ejecuta la operación acotada.', 'Registra salida, costo y estado cambiado.', 'Cierra recursos y publica el resultado terminal.']],
+    '14-eval-observability-loop': ['BUCLE DE EVALUACIÓN Y OBSERVABILIDAD', 'etapa de retroalimentación', ['Conjunto de datos', 'Ejecutar', 'Puntuar', 'Traza', 'Mejorar'], ['Versiona casos representativos y cortes de fallo.', 'Ejecuta la configuración candidata exacta.', 'Mide tarea, seguridad, latencia y costo.', 'Conecta fallos agregados con trazas individuales.', 'Cambia una hipótesis y luego vuelve a ejecutar el mismo conjunto.']],
+    '15-team-agent-loop': ['BUCLE DEL AGENTE DE EQUIPO', 'etapa del equipo', ['Planificar', 'Asignar', 'Ejecutar', 'Revisar', 'Fusionar'], ['Escribe criterios de aceptación y propiedad.', 'Da a cada agente una superficie acotada y sin solaparse.', 'Produce trabajo inspeccionable y evidencia de verificación.', 'Verifica corrección, conflictos y alcance faltante.', 'Integra solo después de que todos los contratos coincidan.']],
+    '19-memory-rule-precedence': ['PRECEDENCIA DE MEMORIA Y REGLAS', 'etapa de resolución', ['Solicitud actual', 'Reglas del repositorio', 'Código en vivo', 'Memoria del proyecto', 'Valores globales'], ['La instrucción explícita más reciente gana dentro de la autoridad.', 'Aplica el contrato de proyecto mantenido más cercano.', 'Verifica el comportamiento contra la implementación actual.', 'Usa contexto duradero solo después de buscar deriva.', 'Recurre a preferencias generales al final.']],
+    '25-identity-permission-path': ['RUTA DE IDENTIDAD Y PERMISOS', 'etapa de autorización', ['Autenticar', 'Resolver actor', 'Autorizar', 'Ejecutar', 'Auditar'], ['Verifica la identidad presentada.', 'Vincula identidad de usuario, inquilino y servicio delegado.', 'Evalúa recurso y acción con mínimo privilegio.', 'Ejecuta solo la operación autorizada.', 'Registra actor, decisión, objetivo y resultado.']],
+    '28-adr-lifecycle': ['CICLO DE VIDA DE ADR', 'etapa de decisión', ['Contexto', 'Opciones', 'Decisión', 'Consecuencias', 'Revisitar'], ['Estado la restricción y por qué se necesita una decisión.', 'Compara alternativas viables con los mismos criterios.', 'Nombra la opción elegida y el propietario responsable.', 'Registra beneficios, costos, riesgos y seguimientos.', 'Reabre cuando cambia un supuesto o una métrica.']]
   };
 
   var figures = {
     '00-certification-route-map': makeReadiness({
-      title: 'CERTIFICATION ROUTE READINESS', hint: 'score evidence, not confidence', labels: ['exam knowledge', 'timed practice', 'shipped evidence'], weights: [0.35, 0.3, 0.35],
-      ready: 'ready for a timed full mock', near: 'close the weakest dimension, then retest', build: 'return to lessons and produce evidence',
-      formula: '35% knowledge + 30% timed practice + 35% artifacts',
-      caption: 'Readiness is not how familiar the blueprint feels. It is what you can explain, do under time pressure, and prove with an artifact.'
+      title: 'PREPARACIÓN DE LA RUTA DE CERTIFICACIÓN', hint: 'puntúa evidencia, no confianza', labels: ['conocimiento del examen', 'práctica cronometrada', 'evidencia entregada'], weights: [0.35, 0.3, 0.35],
+      ready: 'lista para un simulacro completo cronometrado', near: 'cierra la dimensión más débil y vuelve a probar', build: 'vuelve a las lecciones y produce evidencia',
+      formula: '35% conocimiento + 30% práctica cronometrada + 35% artefactos',
+      caption: 'La preparación no es qué tan familiar se siente el plano. Es lo que puedes explicar, hacer bajo presión de tiempo y demostrar con un artefacto.'
     }),
     '04-context-cache': contextCache,
     '10-tool-loop-budget': makeEquation({
-      title: 'TOOL LOOP BUDGET', hint: 'change call limit and success rate', meterLabel: 'successful completion',
-      a: { label: 'maximum tool calls', min: 1, max: 20, step: 1, defaultValue: 8 }, b: { label: 'success per call (%)', min: 10, max: 95, step: 1, defaultValue: 65 },
-      calculate: function (calls, success) { var p = 1 - Math.pow(1 - success / 100, calls); return { value: (p * 100).toFixed(1) + '%', status: calls > 12 ? 'Completion rises, but runaway-loop exposure is now high.' : 'Bound the loop and inspect every stop reason.', percent: p * 100, warning: calls > 12, meta: calls + ' calls maximum  ·  ' + success + '% chance each call advances the task', formula: 'P(at least one success) = 1 - (1 - p)^calls' }; },
-      caption: 'A tool loop needs an explicit call budget, terminal conditions, and a typed failure. More retries can raise completion while also raising latency, cost, and side-effect risk.'
+      title: 'PRESUPUESTO DEL BUCLE DE HERRAMIENTAS', hint: 'cambia el límite de llamadas y la tasa de éxito', meterLabel: 'finalización exitosa',
+      a: { label: 'llamadas máximas a herramientas', min: 1, max: 20, step: 1, defaultValue: 8 }, b: { label: 'éxito por llamada (%)', min: 10, max: 95, step: 1, defaultValue: 65 },
+      calculate: function (calls, success) { var p = 1 - Math.pow(1 - success / 100, calls); return { value: esNum((p * 100).toFixed(1)) + '%', status: calls > 12 ? 'La finalización sube, pero la exposición a un bucle descontrolado es ahora alta.' : 'Acota el bucle e inspecciona cada motivo de parada.', percent: p * 100, warning: calls > 12, meta: calls + ' llamadas como máximo  ·  ' + success + '% de probabilidades de que cada llamada avance la tarea', formula: 'P(al menos un éxito) = 1 - (1 - p)^calls' }; },
+      caption: 'Un bucle de herramientas necesita un presupuesto de llamadas explícito, condiciones terminales y un fallo tipado. Más reintentos pueden subir la finalización mientras suben también la latencia, el costo y el riesgo de efectos secundarios.'
     }),
     '17-session-context-budget': makeEquation({
-      title: 'SESSION CONTEXT BUDGET', hint: 'change history and compaction', meterLabel: 'context consumed',
-      a: { label: 'raw history tokens', min: 1000, max: 200000, step: 1000, defaultValue: 80000 }, b: { label: 'compaction retained (%)', min: 5, max: 100, step: 1, defaultValue: 35 },
-      calculate: function (tokens, retained) { var used = Math.round(tokens * retained / 100); var pct = used / 100000 * 100; return { value: used.toLocaleString('en-US') + ' tokens', status: pct > 80 ? 'Compact again or retrieve on demand before continuing.' : 'The session preserves decisions while leaving room for new work.', percent: pct, warning: pct > 80, meta: tokens.toLocaleString('en-US') + ' raw tokens  ·  ' + retained + '% retained after compaction', formula: 'active context = history tokens × retained fraction' }; },
-      caption: 'Session memory should preserve decisions, constraints, and unresolved state, not replay every token. Compaction is an information-design problem.'
+      title: 'PRESUPUESTO DE CONTEXTO DE SESIÓN', hint: 'cambia el historial y la compactación', meterLabel: 'contexto consumido',
+      a: { label: 'tokens crudos del historial', min: 1000, max: 200000, step: 1000, defaultValue: 80000 }, b: { label: 'retenido en compactación (%)', min: 5, max: 100, step: 1, defaultValue: 35 },
+      calculate: function (tokens, retained) { var used = Math.round(tokens * retained / 100); var pct = used / 100000 * 100; return { value: used.toLocaleString('en-US') + ' tokens', status: pct > 80 ? 'Compacta de nuevo o recupera bajo demanda antes de continuar.' : 'La sesión preserva las decisiones mientras deja espacio para trabajo nuevo.', percent: pct, warning: pct > 80, meta: tokens.toLocaleString('en-US') + ' tokens crudos  ·  ' + retained + '% retenido tras la compactación', formula: 'contexto activo = tokens del historial × fracción retenida' }; },
+      caption: 'La memoria de sesión debería preservar decisiones, restricciones y estado sin resolver, no reproducir cada token. La compactación es un problema de diseño de información.'
     }),
     '24-rag-ranking': makeEquation({
-      title: 'RAG RANKING THRESHOLD', hint: 'change relevance and evidence coverage', meterLabel: 'answer support',
-      a: { label: 'retrieval relevance (%)', min: 0, max: 100, step: 1, defaultValue: 72 }, b: { label: 'evidence coverage (%)', min: 0, max: 100, step: 1, defaultValue: 68 },
-      calculate: function (relevance, coverage) { var support = relevance * 0.55 + coverage * 0.45; return { value: Math.round(support) + '% support', status: support >= 75 ? 'Generate with citations and preserve the ranked evidence.' : support >= 55 ? 'Retrieve again or narrow the question.' : 'Abstain because the corpus does not support the answer.', percent: support, warning: support < 55, meta: relevance + '% relevance  ·  ' + coverage + '% claim coverage', formula: 'support = 0.55 × relevance + 0.45 × evidence coverage' }; },
-      caption: 'Retrieval quality is not just nearest-neighbor similarity. The selected evidence must also cover the claims the answer intends to make.'
+      title: 'UMBRAL DE ORDENAMIENTO RAG', hint: 'cambia la relevancia y la cobertura de evidencia', meterLabel: 'respaldo de la respuesta',
+      a: { label: 'relevancia de recuperación (%)', min: 0, max: 100, step: 1, defaultValue: 72 }, b: { label: 'cobertura de evidencia (%)', min: 0, max: 100, step: 1, defaultValue: 68 },
+      calculate: function (relevance, coverage) { var support = relevance * 0.55 + coverage * 0.45; return { value: Math.round(support) + '% de respaldo', status: support >= 75 ? 'Genera con citas y preserva la evidencia ordenada.' : support >= 55 ? 'Recupera de nuevo o estrecha la pregunta.' : 'Abstente porque el corpus no respalda la respuesta.', percent: support, warning: support < 55, meta: relevance + '% de relevancia  ·  ' + coverage + '% de cobertura de afirmaciones', formula: 'respaldo = 0.55 × relevancia + 0.45 × cobertura de evidencia' }; },
+      caption: 'La calidad de recuperación no es solo similitud de vecino más cercano. La evidencia seleccionada también debe cubrir las afirmaciones que la respuesta pretende hacer.'
     }),
     '26-latency-cost-slo': makeEquation({
-      title: 'LATENCY AND COST SLO', hint: 'change cache hit rate and model latency', meterLabel: 'latency budget used',
-      a: { label: 'cache hit rate (%)', min: 0, max: 100, step: 1, defaultValue: 60 }, b: { label: 'uncached latency (ms)', min: 200, max: 6000, step: 100, defaultValue: 2400 },
-      calculate: function (hit, latency) { var effective = hit / 100 * 80 + (1 - hit / 100) * latency; var pct = effective / 2000 * 100; return { value: Math.round(effective) + ' ms', status: effective <= 2000 ? 'The blended path meets the 2 second target.' : 'Reduce model work, raise safe cache hits, or change the SLO.', percent: pct, warning: effective > 2000, meta: hit + '% hits at 80 ms  ·  misses at ' + latency + ' ms', formula: 'blended latency = hit rate × 80 ms + miss rate × uncached latency' }; },
-      caption: 'Averages hide the architecture. Model latency, cache behavior, and the allowed service objective must be measured as one system.'
+      title: 'SLO DE LATENCIA Y COSTO', hint: 'cambia la tasa de aciertos de caché y la latencia del modelo', meterLabel: 'presupuesto de latencia usado',
+      a: { label: 'tasa de aciertos de caché (%)', min: 0, max: 100, step: 1, defaultValue: 60 }, b: { label: 'latencia sin caché (ms)', min: 200, max: 6000, step: 100, defaultValue: 2400 },
+      calculate: function (hit, latency) { var effective = hit / 100 * 80 + (1 - hit / 100) * latency; var pct = effective / 2000 * 100; return { value: Math.round(effective) + ' ms', status: effective <= 2000 ? 'La ruta combinada cumple el objetivo de 2 segundos.' : 'Reduce el trabajo del modelo, aumenta los aciertos seguros de caché o cambia el SLO.', percent: pct, warning: effective > 2000, meta: hit + '% de aciertos a 80 ms  ·  fallos a ' + latency + ' ms', formula: 'latencia combinada = tasa de aciertos × 80 ms + tasa de fallos × latencia sin caché' }; },
+      caption: 'Los promedios ocultan la arquitectura. La latencia del modelo, el comportamiento de la caché y el objetivo de servicio permitido deben medirse como un solo sistema.'
     })
   };
 
@@ -383,33 +385,33 @@
   Object.keys(thresholds).forEach(function (id) {
     var item = thresholds[id];
     figures[id] = makeThreshold({
-      title: item[0], hint: 'move risk and threshold', signal: { label: item[1], defaultValue: 45 }, impact: { label: item[2], defaultValue: 60 },
+      title: item[0], hint: 'mueve el riesgo y el umbral', signal: { label: item[1], defaultValue: 45 }, impact: { label: item[2], defaultValue: 60 },
       cut: 50, signalWeight: 0.55, escalationBand: 20, decisions: item[3], reasons: item[4],
-      scoreLabel: 'combined decision score', thresholdLabel: 'review threshold', formula: 'score = 55% signal + 45% impact; thresholds choose the control path',
-      caption: 'A reliable system converts uncertainty and consequence into an explicit control path. Moving the review threshold changes automation policy, not model truth.'
+      scoreLabel: 'puntuación combinada de decisión', thresholdLabel: 'umbral de revisión', formula: 'puntuación = 55% señal + 45% impacto; los umbrales eligen la ruta de control',
+      caption: 'Un sistema confiable convierte incertidumbre y consecuencia en una ruta de control explícita. Mover el umbral de revisión cambia la política de automatización, no la verdad del modelo.'
     });
   });
   Object.keys(pipelines).forEach(function (id) {
     var item = pipelines[id];
     figures[id] = makePipeline({
-      title: item[0], hint: 'drag through the mechanism', controlLabel: item[1],
+      title: item[0], hint: 'arrastra a través del mecanismo', controlLabel: item[1],
       steps: item[2].map(function (name, index) { return { name: name, short: item[3][index], detail: item[3][index] }; }),
-      formula: 'each verified stage becomes the contract for the next stage',
-      caption: 'Move through the stages and inspect the contract at each boundary. Reliability comes from explicit state transitions, not from hoping one long prompt handles the whole workflow.'
+      formula: 'cada etapa verificada se convierte en el contrato de la siguiente etapa',
+      caption: 'Avanza por las etapas e inspecciona el contrato en cada límite. La fiabilidad viene de transiciones de estado explícitas, no de esperar que un prompt largo maneje todo el flujo.'
     });
   });
 
   [
-    ['29-associate-capstone-readiness', 'ASSOCIATE CAPSTONE', ['workflow decisions', 'scenario practice', 'handoff evidence'], [0.35, 0.35, 0.3]],
-    ['30-developer-capstone-readiness', 'DEVELOPER CAPSTONE', ['API mechanics', 'tested implementation', 'operations packet'], [0.3, 0.4, 0.3]],
-    ['31-architect-foundation-readiness', 'ARCHITECT FOUNDATIONS CAPSTONE', ['pattern selection', 'tradeoff practice', 'architecture packet'], [0.35, 0.3, 0.35]],
-    ['32-architect-professional-readiness', 'ARCHITECT PROFESSIONAL CAPSTONE', ['system judgment', 'failure rehearsal', 'governance evidence'], [0.3, 0.35, 0.35]]
+    ['29-associate-capstone-readiness', 'CAPSTONE ASOCIADO', ['decisiones de flujo de trabajo', 'práctica de escenarios', 'evidencia de traspaso'], [0.35, 0.35, 0.3]],
+    ['30-developer-capstone-readiness', 'CAPSTONE DE DESARROLLADOR', ['mecánica de API', 'implementación probada', 'paquete de operaciones'], [0.3, 0.4, 0.3]],
+    ['31-architect-foundation-readiness', 'CAPSTONE DE FUNDAMENTOS DE ARQUITECTO', ['selección de patrones', 'práctica de compromisos', 'paquete de arquitectura'], [0.35, 0.3, 0.35]],
+    ['32-architect-professional-readiness', 'CAPSTONE PROFESIONAL DE ARQUITECTO', ['juicio de sistema', 'ensayo de fallos', 'evidencia de gobernanza'], [0.3, 0.35, 0.35]]
   ].forEach(function (item) {
     figures[item[0]] = makeReadiness({
-      title: item[1], hint: 'measure what you can prove', labels: item[2], weights: item[3],
-      ready: 'capstone evidence is ready for rubric review', near: 'repair the weakest evidence, then rerun the verifier', build: 'complete the missing artifact before claiming readiness',
+      title: item[1], hint: 'mide lo que puedes demostrar', labels: item[2], weights: item[3],
+      ready: 'la evidencia del capstone está lista para revisión por rúbrica', near: 'repara la evidencia más débil y vuelve a ejecutar el verificador', build: 'completa el artefacto faltante antes de afirmar preparación',
       formula: Math.round(item[3][0] * 100) + '% knowledge + ' + Math.round(item[3][1] * 100) + '% practice + ' + Math.round(item[3][2] * 100) + '% evidence',
-      caption: 'A capstone is complete when another engineer can inspect the decisions, run the verifier, and operate the result without reconstructing your intent.'
+      caption: 'Un capstone está completo cuando otra persona ingeniera puede inspeccionar las decisiones, ejecutar el verificador y operar el resultado sin reconstruir tu intención.'
     });
   });
 

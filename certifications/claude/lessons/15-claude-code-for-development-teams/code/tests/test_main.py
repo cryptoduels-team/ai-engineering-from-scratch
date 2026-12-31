@@ -12,11 +12,17 @@ class TeamConfigurationReviewTests(unittest.TestCase):
     def setUp(self):
         self.text = main.ARTIFACT.read_text(encoding="utf-8")
 
+    def test_previous_heading_still_works_but_missing_heading_blocks(self):
+        previous = self.text.replace("## Reversión", "## Rollback")
+        self.assertEqual(main.validate_text(previous), main.validate_text(self.text))
+        missing = self.text.replace("## Reversión", "## Otra sección")
+        self.assertEqual(main.validate_text(missing)["status"], "blocked")
+
     def test_shipped_review_is_ready(self):
         self.assertEqual(main.validate_artifact()["status"], "ready_for_team_review")
 
     def test_missing_scope_blocks(self):
-        result = main.validate_text(self.text.replace("## Scope", "## Removed", 1))
+        result = main.validate_text(self.text.replace("## Alcance", "## Removed", 1))
         self.assertEqual(result["status"], "blocked")
 
     def test_allow_and_deny_fixtures_are_required(self):
@@ -24,7 +30,7 @@ class TeamConfigurationReviewTests(unittest.TestCase):
         self.assertTrue(any("boundary fixtures" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_unpinned_configuration_blocks(self):
-        text = self.text.replace("pinned", "floating")
+        text = self.text.replace("fijados por versión", "flotantes")
         self.assertTrue(any("versioning" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_placeholder_blocks(self):

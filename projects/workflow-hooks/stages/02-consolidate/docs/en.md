@@ -1,20 +1,20 @@
-# Count independent sessions
+# Cuenta sesiones independientes
 
-**Stage 2 of 4.** Typescript. Plan about 2 hours.
+**Etapa 2 de 4.** TypeScript. Planifica unas 2 horas.
 
-Group by scope and case-preserving, whitespace-normalized rule text. Deduplicate event ids and reject a reused id with different content. Count unique sessions rather than event count, so repeated hook delivery cannot promote a rule. Keep every source id attached to the candidate and sort the final output for reproducible files.
+Agrupa por alcance y por texto de regla con mayúsculas conservadas y espacios normalizados. Deduplica los ids de evento y rechaza un id reutilizado con contenido distinto. Cuenta sesiones únicas en lugar de eventos, para que la entrega repetida del hook no pueda promover una regla. Conserva cada id de origen unido al candidato y ordena la salida final para archivos reproducibles.
 
-The boundary for this stage is `consolidate`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+La frontera de esta etapa es `consolidate`. Conserva intacto el comportamiento de las etapas anteriores: el calificador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
 ```figure
 pj-workflow-hooks-2
 ```
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Repository memory and state](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md). Complete [stage 1](../../01-corrections/docs/en.md) first.
+Antes de programar, repasa [tipos de objeto de TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Memoria y estado del repositorio](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md). Completa primero la [etapa 1](../../01-corrections/docs/en.md).
 
-Repeated delivery is not independent evidence. Two distinct corrections in one session still contribute one supporting session. Keep excerpts and locators with the candidate so its source ids remain resolvable later.
+La entrega repetida no es evidencia independiente. Dos correcciones distintas en una misma sesión siguen aportando una sola sesión de respaldo. Conserva extractos y localizadores con el candidato para que sus ids de origen sigan siendo resolubles más tarde.
 
 ```text
 events a1,a2 from session A -> sessions=[A]
@@ -22,18 +22,18 @@ event b1 from session B -> sessions=[A,B]
 rule remains candidate until approval
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Deduplicate event ids using their full validated content. Conflicting reuse of an id must fail rather than silently replace provenance.
+Deduplica los ids de evento usando su contenido validado completo. La reutilización conflictiva de un id debe fallar en lugar de reemplazar la procedencia en silencio.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py workflow-hooks --stage 2 --path learning-artifacts/workflow-hooks
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Why should API_KEY and api_key rules remain separate candidates?
+¿Por qué las reglas sobre `API_KEY` y `api_key` deben seguir siendo candidatos separados?

@@ -71,7 +71,7 @@ note: El método entero. La llamada al operador hace de persona que aprueba fuer
         return {"id": task["id"], "status": {"state": final}}
 ```
 
-La llamada al operador es un `POST /approve/<task id>`, fuera de A2A. El stream está abierto antes de que el operador actúe, así que ninguna actualización posterior a la aprobación puede pasarle al planner sin verse {{spec §7.6.2}}. Tres frames más siguen al snapshot, y el último lleva `TASK_STATE_COMPLETED`.
+La llamada al operador es un `POST /approve/<task id>`, fuera de A2A. El stream está abierto antes de que el operador actúe. Así que ninguna actualización posterior a la aprobación puede pasarle al planner sin verse {{spec §7.6.2}}. Tres frames más siguen al snapshot, y el último lleva `TASK_STATE_COMPLETED`.
 
 ## La ejecución, decisión por decisión
 
@@ -96,7 +96,7 @@ Contra agentes que no controla, un planner necesita más que el loop del kit.
 - **Revisiones de la card.** Cachea cards con el caché HTTP estándar {{spec §8.6}}, y verifica los `signatures` del deployer como muestra [cards extendidas y firmadas](#s-extended-cards-and-signatures).
 - **Revisiones de capacidad.** El planner registra `streaming` y nunca lo lee. Contra un agente sin streaming, su `SubscribeToTask` recibe `UnsupportedOperationError` {{spec §3.3.4}}.
 - **Una rama para cada estado.** El loop no tiene rama para `TASK_STATE_SUBMITTED` ni `TASK_STATE_WORKING`. Un servidor que responda al instante un envío bloqueante ([conflicto D2](#s-ref-sources)) lo dejaría en loop con la misma respuesta.
-- **Revisiones en cada resultado.** El método `ship` lee el artifact de revisión sin comprobar que la tarea de revisión se completó, y `follow` necesita una llamada `GetTask` cuando se cae un stream.
+- **Revisiones en cada resultado.** El método `ship` lee el artifact de revisión sin comprobar que la tarea se completó. `follow` necesita una llamada `GetTask` cuando se cae un stream.
 - **Un canal real de operador.** Enruta cada aprobación a una persona por un canal autenticado, y registra quién aprobó.
 
 ```rule

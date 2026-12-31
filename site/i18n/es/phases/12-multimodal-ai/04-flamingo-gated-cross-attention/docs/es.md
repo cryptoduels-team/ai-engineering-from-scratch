@@ -2,10 +2,10 @@
 
 > El Flamingo de DeepMind (2022) hizo dos cosas antes que nadie. Demostró que un único modelo podía procesar secuencias arbitrariamente entrelazadas de imágenes, videos y texto. Y demostró que los VLM podían aprender in-context —dale un prompt few-shot con tres pares de ejemplo (imagen, caption) y el modelo genera el caption de una imagen nueva sin ningún paso de gradiente. El mecanismo: capas de gated cross-attention, insertadas entre las capas existentes del LLM congelado, con una puerta tanh aprendida que comienza en cero, de modo que la capacidad textual del LLM se preserva en la inicialización. Esta lección recorre el Perceiver resampler de Flamingo y su arquitectura de gated cross-attention —el antepasado de las entradas entrelazadas de Gemini y de los tokens visuales de Idefics2.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, demo de gated cross-attention + Perceiver resampler)
-**Prerequisites:** Fase 12 · 03 (BLIP-2 Q-Former)
-**Time:** ~120 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, demo de gated cross-attention + Perceiver resampler)
+**Prerrequisitos:** Fase 12 · 03 (BLIP-2 Q-Former)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 

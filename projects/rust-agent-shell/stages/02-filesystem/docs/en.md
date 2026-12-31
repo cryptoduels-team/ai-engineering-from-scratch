@@ -1,18 +1,18 @@
-# Confine file tools to a bounded root
+# Confina las herramientas de archivo a una raíz acotada
 
-**Stage 2 of 4.** Rust. Plan about 2 hours.
+**Etapa 2 de 4.** Rust. Calcula unas 2 horas.
 
-Canonicalize the workspace root and requested targets, reject absolute and parent-traversing paths, and verify that symlinks remain inside the root. Limit text reads to 16 KiB, directory results to 100 entries and searches to 50 matching lines. These are application-level constraints for a trusted local workspace; hostile concurrent symlink replacement requires stronger OS primitives or isolation.
+Canonicaliza la raíz del espacio de trabajo y los objetivos solicitados, rechaza las rutas absolutas y las que atraviesan el directorio padre, y verifica que los enlaces simbólicos permanezcan dentro de la raíz. Limita las lecturas de texto a 16 KiB, los resultados de directorio a 100 entradas y las búsquedas a 50 líneas coincidentes. Son restricciones de la aplicación para un espacio de trabajo local de confianza; reemplazar enlaces simbólicos de forma concurrente y hostil exige primitivas del sistema operativo o aislamiento más fuertes.
 
 ```figure
 pj-rust-agent-shell-2
 ```
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 1](../../01-grammar/docs/en.md) first.
+Antes de codificar, revisa [Pertenencia y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 1](../../01-grammar/docs/en.md).
 
-Resolve release.md under the workspace root before reading it. A lexical path can look harmless while a symlink targets a file outside the workspace. The result is application-level containment, not a process sandbox.
+Resuelve release.md bajo la raíz del espacio de trabajo antes de leerlo. Una ruta léxica puede parecer inofensiva mientras un enlace simbólico apunta a un archivo fuera del espacio de trabajo. El resultado es una contención a nivel de aplicación, no una caja de arena de proceso.
 
 ```text
 workspace=/work/orchard
@@ -20,18 +20,18 @@ release.md -> /work/orchard/release.md -> allowed
 link.md -> /outside/credentials -> rejected
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Canonicalize the root and target, then compare path components. Bound the bytes read as well as the initial metadata length.
+Canonicaliza la raíz y el objetivo, y después compara los componentes de la ruta. Acota los bytes leídos igual que la longitud de los metadatos iniciales.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py rust-agent-shell --stage 2 --path learning-artifacts/rust-agent-shell
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Which race remains if another process replaces a path after canonicalization?
+¿Qué carrera permanece si otro proceso reemplaza una ruta después de la canonicalización?

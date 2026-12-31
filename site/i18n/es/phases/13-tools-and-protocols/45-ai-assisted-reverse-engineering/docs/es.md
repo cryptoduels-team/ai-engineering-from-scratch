@@ -2,10 +2,10 @@
 
 > La reconstrucción de un modelo es una afirmación con un informe adjunto, y esta lección construye el arnés que evalúa ambas cosas contra bytes, ejecuciones y DWARF que tú posees.
 
-**Type:** Build
-**Languages:** Python, C, TypeScript
-**Prerequisites:** Fase 13 · 35 (evidencia, confianza y desconocidos), Fase 13 · 36 (reconstruir y probar igualdad)
-**Time:** ~140 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, C, TypeScript
+**Prerrequisitos:** Fase 13 · 35 (evidencia, confianza y desconocidos), Fase 13 · 36 (reconstruir y probar igualdad)
+**Tiempo:** ~140 minutos
 
 ## Objetivos de aprendizaje
 

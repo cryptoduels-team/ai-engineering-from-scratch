@@ -1,6 +1,6 @@
 # Gateways de IA — LiteLLM, Portkey, Kong AI Gateway, Bifrost
 
-> Un gateway se sitúa entre tus aplicaciones y los proveedores de modelos. Las funciones principales son el enrutamiento por proveedor, el fallback, los reintentos, el rate limiting, las referencias a secretos, la observabilidad y los guardrails. Reparto del mercado en 2026: **LiteLLM** es OSS con licencia MIT con 100+ proveedores, compatible con OpenAI, pero se degrada alrededor de ~2000 RPS (8 GB de memoria, fallos en cascada en benchmarks publicados); mejor para Python, <500 RPS, desarrollo/prototipado. **Portkey** está posicionado como plano de control (guardrails, enmascaramiento de PII, detección de jailbreaks, pistas de auditoría), pasó a ser de código abierto Apache 2.0 en marzo de 2026, 20-40 ms de sobrecoste de latencia, precios de $49/mo production tier. **Kong AI Gateway** built on Kong Gateway — Kong's own benchmark on same 12 CPUs: 228% faster than Portkey, 859% faster than LiteLLM; $100/modelo/mes (máximo 5 en el tier Plus); encaja en entornos empresariales si ya estás en Kong. **Bifrost** (Maxim AI) — reintentos automáticos con backoff configurable, fallback a Anthropic ante un 429 de OpenAI. **Cloudflare / Vercel AI Gateways** — gestionados, cero operaciones, reintento básico. La residencia de datos determina la decisión de self-host; Portkey y Kong se sitúan en el punto medio con OSS + gestionado opcional.
+> Un gateway se sitúa entre tus aplicaciones y los proveedores de modelos. Las funciones principales son el enrutamiento por proveedor, el fallback, los reintentos, el rate limiting, las referencias a secretos, la observabilidad y las salvaguardas. Reparto del mercado en 2026: **LiteLLM** es OSS con licencia MIT con 100+ proveedores, compatible con OpenAI, pero se degrada alrededor de ~2000 RPS (8 GB de memoria, fallos en cascada en benchmarks publicados); mejor para Python, <500 RPS, desarrollo/prototipado. **Portkey** está posicionado como plano de control (salvaguardas, enmascaramiento de PII, detección de jailbreaks, pistas de auditoría), pasó a ser de código abierto Apache 2.0 en marzo de 2026, 20-40 ms de sobrecoste de latencia, precios de $49/mo production tier. **Kong AI Gateway** built on Kong Gateway — Kong's own benchmark on same 12 CPUs: 228% faster than Portkey, 859% faster than LiteLLM; $100/modelo/mes (máximo 5 en el tier Plus); encaja en entornos empresariales si ya estás en Kong. **Bifrost** (Maxim AI) — reintentos automáticos con backoff configurable, fallback a Anthropic ante un 429 de OpenAI. **Cloudflare / Vercel AI Gateways** — gestionados, cero operaciones, reintento básico. La residencia de datos determina la decisión de self-host; Portkey y Kong se sitúan en el punto medio con OSS + gestionado opcional.
 
 **Type:** Learn
 **Languages:** Python (stdlib, simulador de enrutamiento de gateways de juguete)
@@ -9,7 +9,7 @@
 
 ## Objetivos de aprendizaje
 
-- Enumera las siete funciones principales de un gateway (enrutamiento, fallback, reintentos, límites de tasa, secretos, observabilidad, guardrails).
+- Enumera las siete funciones principales de un gateway (enrutamiento, fallback, reintentos, límites de tasa, secretos, observabilidad, salvaguardas).
 - Relaciona cuatro gateways de 2026 (LiteLLM, Portkey, Kong AI, Bifrost) con sus techos de escala y casos de uso.
 - Cita el benchmark de Kong (228% vs Portkey, 859% vs LiteLLM) y explica por qué importa para >500 RPS.
 - Elige entre self-hosted y gestionado según la residencia de datos y el presupuesto de operaciones.
@@ -30,7 +30,7 @@ Reinventar esto en la capa de aplicación acopla cada servicio con cada proveedo
 4. **Límites de tasa** — por tenant, por clave, por modelo.
 5. **Referencias a secretos** — obtener credenciales de un vault en tiempo de ejecución (nunca en la app).
 6. **Observabilidad** — atributos OTel + GenAI (Fase 17 · 13) + atribución de costos.
-7. **Guardrails** — enmascaramiento de PII, detección de jailbreaks, filtros de temas permitidos.
+7. **Salvaguardas** — enmascaramiento de PII, detección de jailbreaks, filtros de temas permitidos.
 
 ### LiteLLM — código abierto MIT, Python
 
@@ -41,10 +41,10 @@ Reinventar esto en la capa de aplicación acopla cada servicio con cada proveedo
 
 ### Portkey — posicionado como plano de control
 
-- OSS Apache 2.0 desde marzo de 2026. Guardrails, enmascaramiento de PII, detección de jailbreaks, pistas de auditoría.
+- OSS Apache 2.0 desde marzo de 2026. Salvaguardas, enmascaramiento de PII, detección de jailbreaks, pistas de auditoría.
 - 20-40 ms de sobrecoste de latencia por petición.
 - $49/mes por el tier de producción con retención + SLA.
-- Mejor encaje: industrias reguladas que necesiten guardrails + observabilidad en un solo paquete.
+- Mejor encaje: industrias reguladas que necesiten salvaguardas + observabilidad en un solo paquete.
 
 ### Kong AI Gateway — la apuesta por la escala
 
@@ -63,7 +63,7 @@ Reinventar esto en la capa de aplicación acopla cada servicio con cada proveedo
 
 - Gestionados, cero operaciones. Reintentos y observabilidad básicos.
 - Mejor encaje: apps JavaScript servidas desde el edge en Cloudflare/Vercel.
-- Limitados en comparación con Kong/Portkey en guardrails y límites de tasa.
+- Limitados en comparación con Kong/Portkey en salvaguardas y límites de tasa.
 
 ### Self-hosted vs gestionado
 
@@ -84,7 +84,7 @@ Un token-bucket simple funciona hasta una escala moderada. Multi-tenant requiere
 
 ### Gateway + observabilidad + enrutamiento se combinan
 
-La Fase 17 · 13 (observabilidad) + 16 (enrutamiento de modelos) + 19 (gateways) son la misma capa en producción. Elige una sola herramienta que cubra las tres o conéctalas con cuidado: la mayoría de los despliegues de 2026 combinan Helicone (observabilidad) o Portkey (guardrails) con Kong (escala) repartiéndose los roles.
+La Fase 17 · 13 (observabilidad) + 16 (enrutamiento de modelos) + 19 (gateways) son la misma capa en producción. Elige una sola herramienta que cubra las tres o conéctalas con cuidado: la mayoría de los despliegues de 2026 combinan Helicone (observabilidad) o Portkey (salvaguardas) con Kong (escala) repartiéndose los roles.
 
 ### Números que deberías recordar
 
@@ -120,7 +120,7 @@ Esta lección produce `outputs/skill-gateway-picker.md`. Dada la escala, la post
 |------|----------------|------------------------|
 | Gateway | "broker de APIs" | Proceso que se sitúa entre las apps y los proveedores |
 | LiteLLM | "el del MIT" | OSS en Python, 100+ proveedores, se rompe a 2K RPS |
-| Portkey | "el gateway de guardrails" | Plano de control + observabilidad, Apache 2.0 |
+| Portkey | "el gateway de salvaguardas" | Plano de control + observabilidad, Apache 2.0 |
 | Kong AI Gateway | "el de escala" | Construido sobre Kong Gateway, líder del benchmark |
 | Bifrost | "el gateway de Maxim" | Reintentos + receta de fallback a Anthropic |
 | Cloudflare AI Gateway | "gestionado en el edge" | Gateway gestionado desplegado en el edge, cero operaciones |

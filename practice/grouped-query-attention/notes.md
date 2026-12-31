@@ -4,12 +4,12 @@ En inferencia, el modelo conserva las claves y los valores de cada token anterio
 
 ## Por qué no siempre un grupo
 
-La atención multi-query ($G = 1$) da la caché más pequeña. El artículo muestra que también pierde calidad y puede hacer el entrenamiento menos estable. Un número pequeño de grupos da la mayor parte de la velocidad de la atención multi-query y una calidad cercana a la de la atención multi-cabeza.
+La atención multiconsulta ($G = 1$) da la caché más pequeña. El artículo muestra que también pierde calidad y puede hacer el entrenamiento menos estable. Un número pequeño de grupos da la mayor parte de la velocidad de la atención multiconsulta y una calidad cercana a la de la atención multi-cabeza.
 
 ## Uptraining
 
 El artículo no entrena modelos GQA desde el inicio. Toma un checkpoint multi-cabeza, hace mean-pooling de los cabezales de clave y valor de cada grupo, y entrena durante aproximadamente el 5 por ciento de los pasos originales. El artículo compara mean pooling con otros métodos, como el primer cabezal de cada grupo, y mean pooling funciona mejor.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 La lección de la caché KV almacena solo los $G$ grupos y los repite en tiempo de atención. La lección sobre arquitecturas de modelos abiertos lista los valores de $H$ y $G$ que usan los modelos actuales.

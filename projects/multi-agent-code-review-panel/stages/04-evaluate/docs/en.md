@@ -1,54 +1,54 @@
-# Measure panel precision and recall
+# Mide la precisión y la exhaustividad del panel
 
-Stage 4 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 4 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Evaluate unique finding ids against an expected set. Precision measures how many predicted findings are expected; recall measures how much of the expected set was found. Deduplicate both sets so repeated reviewers cannot inflate the metric. Zero predictions produce precision zero rather than a misleading perfect score. Try held-out inputs before adjusting quorum.
+Evalúa ids de hallazgo únicos contra un conjunto esperado. La precisión mide cuántos hallazgos predichos eran esperados; la exhaustividad (recall) mide qué parte del conjunto esperado se encontró. Deduplica ambos conjuntos para que los revisores repetidos no puedan inflar la métrica. Cero predicciones producen precisión cero, no una engañosa puntuación perfecta. Prueba entradas reservadas antes de ajustar el quórum.
 
-The boundary for this stage is `evaluate`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `evaluate`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-The broad local reviewer predicts three findings with two true positives, so precision=2/3. Quorum retains the two expected findings: precision=1 and recall=1 on this sample. A budget of1 leaves no consensus and recall 0.
+El revisor local amplio predice tres hallazgos con dos verdaderos positivos, así que precision=2/3. El quórum conserva los dos hallazgos esperados: precision=1 y recall=1 en esta muestra. Un presupuesto de 1 deja sin consenso y con recall 0.
 
 ```figure
 pj-multi-agent-code-review-panel-4
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de la implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `evaluate` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `evaluate` en tu espacio de trabajo `main.ts`. Lee los tipos exportados en la referencia solo después de intentar el contrato. Conserva los nombres públicos del esqueleto para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función central; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del esqueleto. Devuelve valores desde las funciones centrales y deja que el controlador provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Compare individual and combined predictions against the same expected set. Deduplicate both sets and retain the source fingerprint; metrics from a different snapshot are not comparable evidence.
+Compara las predicciones individuales y combinadas contra el mismo conjunto esperado. Deduplica ambos conjuntos y conserva la huella de la fuente; las métricas de una instantánea distinta no son evidencia comparable.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py multi-agent-code-review-panel --init learning-artifacts/multi-agent-code-review-panel`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py multi-agent-code-review-panel --init learning-artifacts/multi-agent-code-review-panel`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py multi-agent-code-review-panel --stage 4 --path learning-artifacts/multi-agent-code-review-panel --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando hayas completado todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/multi-agent-code-review-panel
 node cli.ts --input samples/review.json --output panel.json --html panel.html
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Hold out a case found by only one reviewer. Measure whether quorum loses that true positive before presenting agreement as an improvement.
+Deja fuera un caso que encontró un solo revisor. Mide si el quórum pierde ese verdadero positivo antes de presentar el acuerdo como una mejora.
 
-Local reviewers are distinct static heuristics, not independent LLMs. Consensus measures support, not truth. External callbacks must honor AbortSignal; timeout cannot undo a remote side effect.
+Los revisores locales son heurísticas estáticas distintas, no LLM independientes. El consenso mide respaldo, no verdad. Los callbacks externos deben respetar AbortSignal; un timeout no puede deshacer un efecto secundario remoto.
 
 
-## References
+## Referencias
 
 [AbortController in Node](https://nodejs.org/api/globals.html#class-abortcontroller)
 [Node test runner](https://nodejs.org/api/test.html)

@@ -2,10 +2,10 @@
 
 > Entrena conjuntamente un codificador de imágenes y un codificador de texto para que los pares (imagen, pie de foto) coincidentes caigan en el mismo punto de un espacio compartido. Ese es todo el truco.
 
-**Type:** Construir + Usar
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 14 (ViT), Fase 4 Lección 17 (Auto-supervisado)
-**Time:** ~45 minutos
+**Tipo:** Construir + Usar
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 14 (ViT), Fase 4 Lección 17 (Auto-supervisado)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,9 +28,9 @@ Esa capacidad — la transferencia zero-shot — es la razón por la que todo si
 
 ```mermaid
 flowchart LR
-    IMG["Image"] --> IENC["Image encoder<br/>(ViT-L/14)"] --> IEMB["Image embedding<br/>(1024,)"]
-    TXT["Caption"] --> TENC["Text encoder<br/>(transformer)"] --> TEMB["Text embedding<br/>(1024,)"]
-    IEMB --> SIM["Cosine similarity"]
+    IMG["Imagen"] --> IENC["Codificador de imágenes<br/>(ViT-L/14)"] --> IEMB["Embedding de imagen<br/>(1024,)"]
+    TXT["Descripción"] --> TENC["Codificador de texto<br/>(transformer)"] --> TEMB["Embedding de texto<br/>(1024,)"]
+    IEMB --> SIM["Similitud del coseno"]
     TEMB --> SIM
 
     style IENC fill:#dbeafe,stroke:#2563eb
@@ -60,8 +60,8 @@ SigLIP (Zhai et al., 2023) reemplazó el softmax por un sigmoide por par:
 
 ```math
 \begin{aligned}
-\text{loss} &= \mathop{\mathrm{mean}}\limits_{\text{pairs}} \log\left(1 + \exp(-y_{ij} \cdot \text{sim}_{ij})\right) \\
-y_{ij} &= \begin{cases} +1 & \text{if matching} \\ -1 & \text{otherwise} \end{cases}
+\text{pérdida} &= \mathop{\mathrm{media}}\limits_{\text{pares}} \log\left(1 + \exp(-y_{ij} \cdot \text{sim}_{ij})\right) \\
+y_{ij} &= \begin{cases} +1 & \text{si coincide} \\ -1 & \text{en otro caso} \end{cases}
 \end{aligned}
 ```
 

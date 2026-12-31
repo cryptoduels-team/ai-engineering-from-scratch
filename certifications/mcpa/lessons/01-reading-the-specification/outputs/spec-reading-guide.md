@@ -1,45 +1,75 @@
-# Spec Reading Guide
+---
+description: Una referencia de una página para leer la especificación MCP 2026-07-28 como lo hace el examen.
+---
 
-A one-page reference for reading the MCP 2026-07-28 specification like the exam does.
+# Guía de lectura de la especificación
 
-## Where to start
+Una referencia de una página para leer la especificación MCP 2026-07-28 como lo
+hace el examen.
 
-- Specification index: what every implementation MUST support (base protocol, versioning, message patterns) versus what it MAY add (authorization, server features, client features, utilities).
-- schema.ts is the source of truth for every message and structure; schema.json is generated from it for tooling and carries no authority of its own.
-- The current revision is 2026-07-28. Revisions are Draft, Current, or Final; only one revision is Current at a time.
+## Dónde empezar
 
-## Reading a MUST, SHOULD, or MAY
+- Índice de la especificación: lo que toda implementación MUST soportar (protocolo
+  base, versionado, patrones de mensaje) frente a lo que MAY añadir (autorización,
+  características de servidor, características de cliente, utilidades).
+- schema.ts es la fuente de verdad de cada mensaje y estructura; schema.json se
+  genera a partir de él para las herramientas y no tiene autoridad propia.
+- La revisión actual es 2026-07-28. Las revisiones son Draft, Current o Final;
+  solo una revisión es Current a la vez.
 
-| Keyword (all capitals only) | Strength |
+## Leer un MUST, SHOULD o MAY
+
+| Palabra clave (solo en mayúsculas) | Fuerza |
 |---|---|
-| MUST, SHALL, REQUIRED | required |
-| MUST NOT, SHALL NOT | forbidden |
-| SHOULD, RECOMMENDED | recommended |
-| SHOULD NOT, NOT RECOMMENDED | not recommended |
-| MAY, OPTIONAL | optional |
+| MUST, SHALL, REQUIRED | obligatorio |
+| MUST NOT, SHALL NOT | prohibido |
+| SHOULD, RECOMMENDED | recomendado |
+| SHOULD NOT, NOT RECOMMENDED | no recomendado |
+| MAY, OPTIONAL | opcional |
 
-Lowercase "must", "should", or "may" in ordinary prose carries no normative weight under BCP 14 (RFC 2119, RFC 8174). Only the all capitals form counts, exactly as the specification writes it.
+Las formas en minúscula "must", "should" o "may" en la prosa ordinaria no tienen
+peso normativo según BCP 14 (RFC 2119, RFC 8174). Solo cuenta la forma en
+mayúsculas, exactamente como la escribe la especificación.
 
-## Feature states versus revision states
+## Estados de característica frente a estados de revisión
 
-A revision, the whole dated document, is Draft, Current, or Final. A feature, one message, one capability, one transport, is Active, Deprecated, or Removed, tracked in the deprecated features registry, separate from the revision's own state. A feature can be Deprecated inside a Current revision without the revision itself changing state.
+Una revisión, el documento fechado completo, es Draft, Current o Final. Una
+característica, un mensaje, una capacidad, un transporte, es Active, Deprecated o
+Removed, y se rastrea en el registro de características obsoletas, separado del
+estado propio de la revisión. Una característica puede ser Deprecated dentro de
+una revisión Current sin que la revisión cambie de estado.
 
-## Deprecation timing
+## Calendario de obsolescencia
 
-- The minimum deprecation window is twelve months, measured from the release of the revision that first marks the feature Deprecated, not from when the SEP that deprecated it reached Final.
-- Earliest removal is the first revision released as Current on or after that window elapses. Actual removal still needs a Core Maintainer decision at release time; a feature can stay Deprecated far longer than the minimum.
-- A Deprecated feature can be restored to Active by a superseding SEP.
+- La ventana mínima de obsolescencia es de doce meses, medida desde la publicación
+  de la revisión que marca por primera vez la característica como Deprecated, no
+  desde que el SEP que la declaró obsoleta llegó a Final.
+- La eliminación más temprana es la primera revisión publicada como Current una
+  vez transcurrido ese período. La eliminación real sigue necesitando una
+  decisión de Core Maintainer en el momento de la publicación; una característica
+  puede seguir Deprecated mucho más tiempo que el mínimo.
+- Una característica Deprecated puede volver a Active mediante un SEP
+  sustitutorio.
 
-## Reading a SEP and its changelog entry
+## Leer un SEP y su entrada de changelog
 
-- SEPs live as markdown files in the seps directory and move through draft, in review, accepted, and final (with rejected, withdrawn, dormant, and superseded as the other outcomes).
-- Four SEP types: Standards Track, Informational, Process, and Extensions Track.
-- A changelog entry names the SEP that produced it. Open the SEP file itself for the exact specification text, the rationale, and whether it actually reached Final before trusting a one-line summary.
+- Los SEP viven como archivos markdown en el directorio seps y pasan por draft, in
+  review, accepted y final (con rejected, withdrawn, dormant y superseded como
+  otros resultados).
+- Cuatro tipos de SEP: Standards Track, Informational, Process y Extensions Track.
+- Una entrada de changelog nombra el SEP que la produjo. Abre el archivo del SEP
+  para ver el texto exacto de la especificación, el razonamiento y si de verdad
+  llegó a Final antes de confiar en un resumen de una línea.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- Deprecated is not removed. Roots, Sampling, Logging, and Dynamic Client Registration are Deprecated in 2026-07-28, not gone; they still work exactly as specified.
-- JSON-RPC batching was added in the revision released on 2025-03-26 and removed one release later, on 2025-06-18, with no deprecation window at all. That gap is the reason the feature lifecycle policy exists.
-- schema.ts, not schema.json, is authoritative when the two disagree.
+- Deprecated no es eliminado. Roots, Sampling, Logging y Dynamic Client
+  Registration están Deprecated en 2026-07-28, no desaparecidos; siguen
+  funcionando exactamente como se especifica.
+- El agrupamiento JSON-RPC se añadió en la revisión publicada el 2025-03-26 y se
+  eliminó una versión después, el 2025-06-18, sin ninguna ventana de
+  obsolescencia. Ese hueco es la razón de que exista la política de ciclo de vida
+  de características.
+- schema.ts, no schema.json, es la autoridad cuando ambos discrepan.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 1 and 15.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 1 y 15.

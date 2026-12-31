@@ -2,10 +2,10 @@
 
 > Tu editor es tu copiloto. Configúralo una sola vez para que no te estorbe y empiece a aportar.
 
-**Type:** Build
-**Languages:** --
-**Prerequisites:** Fase 0, Lección 01
-**Time:** ~20 minutos
+**Tipo:** Construir
+**Lenguajes:** --
+**Prerrequisitos:** Fase 0, Lección 01
+**Tiempo:** ~20 minutos
 
 ## Objetivos de aprendizaje
 
@@ -26,11 +26,11 @@ Una configuración de editor para ingeniería de IA necesita cinco cosas:
 
 ```mermaid
 graph TD
-    L5["5. Remote Development<br/>SSH into GPU boxes, cloud VMs"] --> L4
-    L4["4. Terminal Integration<br/>Run scripts, debug, monitor GPU"] --> L3
-    L3["3. AI-Specific Settings<br/>Auto-format, type checking, rulers"] --> L2
-    L2["2. Extensions<br/>Python, Jupyter, Pylance, GitLens"] --> L1
-    L1["1. Base Editor<br/>VS Code — free, extensible, universal"]
+    L5["5. Desarrollo remoto<br/>SSH a máquinas GPU, VM en la nube"] --> L4
+    L4["4. Integración de terminal<br/>Ejecuta scripts, depura, monitorea la GPU"] --> L3
+    L3["3. Ajustes de IA<br/>Formateo automático, verificación de tipos, reglas"] --> L2
+    L2["2. Extensiones<br/>Python, Jupyter, Pylance, GitLens"] --> L1
+    L1["1. Editor base<br/>VS Code — gratis, extensible, universal"]
 ```
 
 ```figure

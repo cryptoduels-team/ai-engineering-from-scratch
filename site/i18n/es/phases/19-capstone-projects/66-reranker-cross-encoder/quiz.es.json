@@ -1,6 +1,6 @@
 {
   "lesson": "66-reranker-cross-encoder",
-  "title": "Cross-Encoder Reranker",
+  "title": "Reordenación de resultados con un codificador cruzado",
   "questions": [
     {
       "stage": "pre",
@@ -28,7 +28,7 @@
     },
     {
       "stage": "check",
-      "question": "¿Cuál es el papel del parámetro N en un pipeline de dos etapas de recuperación y reranking?",
+      "question": "¿Qué determina el parámetro N en un pipeline de recuperación y reordenación de resultados?",
       "options": [
         "Es el tamaño del vocabulario",
         "Es la dimensión oculta del cross-encoder",
@@ -36,7 +36,7 @@
         "Es el número de candidatos que devuelve el bi-encoder para que el cross-encoder los vuelva a puntuar"
       ],
       "correct": 3,
-      "explanation": "N es el pool de reranking; limita la calidad (el cross-encoder no puede superar el recall del bi-encoder en N) y la latencia (el cross-encoder ejecuta N pasos hacia adelante)."
+      "explanation": "N indica cuántos candidatos se reordenan. El codificador cruzado no puede recuperar más resultados pertinentes de los que obtuvo el codificador dual entre los primeros N. Además, debe evaluar N pares, lo que afecta a la latencia."
     },
     {
       "stage": "check",
@@ -64,15 +64,15 @@
     },
     {
       "stage": "post",
-      "question": "¿Qué modo de fallo en producción ayuda a detectar registrar la puntuación rank-1 del cross-encoder?",
+      "question": "¿Qué fallo en producción se puede detectar al registrar la puntuación que el codificador cruzado asigna al primer resultado?",
       "options": [
-        "Consultas fuera de dominio: cuando la puntuación del reranker en el top-1 está por debajo de un umbral específico del corpus, el modelo está señalando que nada del corpus responde realmente a la consulta",
+        "Consultas fuera de dominio: si la puntuación del primer resultado no alcanza el umbral fijado para el corpus, es probable que ningún documento responda a la consulta",
         "Caídas de red",
-        "Deriva del vocabulario en el tokenizer",
+        "Deriva del vocabulario en el tokenizador",
         "Corrupción del índice en el bi-encoder"
       ],
       "correct": 0,
-      "explanation": "Una puntuación rank-1 consistentemente baja es el cross-encoder indicándote que el pool recuperado no contiene la respuesta; expón eso al LLM como baja confianza."
+      "explanation": "Si el primer resultado recibe sistemáticamente una puntuación baja, es probable que ninguno de los documentos recuperados contenga la respuesta. Indica al LLM que la confianza es baja."
     }
   ]
 }

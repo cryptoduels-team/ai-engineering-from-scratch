@@ -2,10 +2,10 @@
 
 > Emu3 de BAAI (Wang et al., septiembre de 2024) es el resultado de 2024 que debería haber puesto fin al debate difusión vs. autoregresión. Un único transformer decoder-only estilo Llama, entrenado solo con el objetivo de predicción del siguiente token, sobre un vocabulario unificado de texto + tokens de imagen VQ + tokens de vídeo VQ 3D, supera a SDXL en generación de imágenes y a LLaVA-1.6 en percepción. Sin pérdida CLIP. Sin schedule de difusión. La classifier-free guidance se usa en inferencia para la calidad, pero el objetivo central de entrenamiento es la predicción del siguiente token con teacher forcing. Publicado en Nature. Esta lección examina la tesis de Emu3 — por qué un mejor tokenizador más escala es todo lo que necesitas — y la contrasta con los enfoques de difusión.
 
-**Type:** Aprender
-**Languages:** Python, TypeScript (stdlib, matemáticas del tokenizador de vídeo 3D + esqueleto de sampler autoregresivo)
-**Prerequisites:** Fase 12 · 11 (Chameleon)
-**Time:** ~120 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, matemáticas del tokenizador de vídeo 3D + esqueleto de sampler autoregresivo)
+**Prerrequisitos:** Fase 12 · 11 (Chameleon)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 

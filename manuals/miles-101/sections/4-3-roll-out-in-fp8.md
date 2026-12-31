@@ -36,7 +36,7 @@ Dale al motor un checkpoint FP8 y dale al entrenador los pesos BF16:
 - `--hf-checkpoint` apunta al checkpoint FP8. El motor lo carga.
 - El entrenador carga los pesos BF16. En el entrenador Megatron, `--ref-load` apunta a ellos.
 
-El modo 1 necesita el entrenador Megatron. El entrenador FSDP también carga sus propios pesos desde `--hf-checkpoint`, así que con FSDP ambos lados cargarían el checkpoint FP8. Nuestros runs en el GB10 usan FSDP, que es una razón por la que no hemos ejecutado el modo 1.
+El modo 1 necesita el entrenador Megatron. El entrenador FSDP también carga sus propios pesos desde `--hf-checkpoint`, así que con FSDP ambos lados cargarían el checkpoint FP8. Nuestras ejecuciones en el GB10 usan FSDP, que es una razón por la que no hemos ejecutado el modo 1.
 
 **FP8 block-wise:** un formato que almacena una escala por cada bloque de 128 por 128 pesos. La documentación lo lista para GPU Hopper, para Blackwell B200 y posteriores, y para AMD MI350X y MI355X.
 

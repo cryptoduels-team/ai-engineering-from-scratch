@@ -1,66 +1,66 @@
-# Validate image paths and text rectangles
+# Valida rutas de imagen y rectángulos de texto
 
-> Preserve where a text assertion came from before indexing it.
+> Conserva de dónde salió cada afirmación de texto antes de indexarla.
 
-**Type:** Build  
-**Language:** Python  
-**Stage:** 1 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Python  
+**Etapa:** 1 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-A search result can only be as trustworthy as its evidence record. An asset has an ID, local path, width, height and regions. A region has its own ID, text, a rectangle [x,y,width,height] and an origin. The manifest is a set of assertions supplied by a person or reviewed after model extraction.
+Un resultado de búsqueda solo puede ser tan fiable como su registro de evidencia. Un recurso tiene un ID, una ruta local, un ancho, un alto y regiones. Una región tiene su propio ID, texto, un rectángulo [x,y,width,height] y un origen. El manifiesto es un conjunto de afirmaciones aportadas por una persona o revisadas tras una extracción de modelo.
 
 ```figure
 pj-visual-evidence-library-1
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-For a 600 by 320 sign, [45,130,510,45] ends at x=555 and y=175, so it is inside the image. [590,130,30,45] crosses the right edge and must fail. A negative width is not a way to express a mirrored box.
+Para un cartel de 600 por 320, [45,130,510,45] termina en x=555 e y=175, así que está dentro de la imagen. [590,130,30,45] cruza el borde derecho y debe fallar. Un ancho negativo no es una forma de expresar una caja reflejada.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Guarda el resultado esperado junto a tu implementación para poder distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `validate_manifest(manifest: dict, root: Path) -> list[dict]`
 
-Require unique asset IDs and unique region IDs within each asset. Dimensions are integers from 1 to 20000. Rectangles contain four finite nonboolean numbers, with positive width and height and no edge outside the image. Resolve every path under root, including symlinks. Require a supported existing image no larger than 5 MB. Model-proposed regions require reviewed=True before indexing.
+Exige ID de recurso únicos e ID de región únicos dentro de cada recurso. Las dimensiones son enteros de 1 a 20000. Los rectángulos contienen cuatro números finitos no booleanos, con ancho y alto positivos y ningún borde fuera de la imagen. Resuelve cada ruta bajo root, incluidos los enlaces simbólicos. Exige una imagen existente admitida de no más de 5 MB. Las regiones propuestas por un modelo requieren reviewed=True antes de indexarse.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Conserva el funcionamiento de las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje y deja la solución de referencia cerrada mientras recorres el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Resolve the root and candidate path before checking containment. Compare x+w and y+h with the declared bounds. Explicitly reject bool even though Python treats it as an integer. Keep the resolved path as an internal field, not portable report data.
+Resuelve la ruta raíz y la ruta candidata antes de comprobar la contención. Compara x+w e y+h con los límites declarados. Rechaza bool de forma explícita aunque Python lo trate como un entero. Conserva la ruta resuelta como campo interno, no como dato portable del informe.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una vez desde la raíz del repositorio y luego ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py visual-evidence-library --init my-visual-evidence-library
 python3 scripts/project_test.py visual-evidence-library --stage 1 --path my-visual-evidence-library
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza deliberadamente un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado correcto exige ejecutar todas las pruebas seleccionadas; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Which checks establish structural validity, and which claims still require looking at the actual image? Why does valid geometry not prove the text is correct?
+¿Qué comprobaciones establecen la validez estructural y qué afirmaciones siguen exigiendo mirar la imagen real? ¿Por qué una geometría válida no demuestra que el texto sea correcto?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-A standalone HTML evidence gallery with highlighted rectangles and evidence.json for reuse. The offline core indexes provided OCR metadata; it does not read pixels or perform OCR. The included SVG signs and metadata were authored for this project. Query coverage is lexical overlap, not confidence that the image says something. Dimensions and supplied text remain human assertions.
+Una galería de evidencia HTML autónoma con rectángulos resaltados y evidence.json para reutilizar. El núcleo sin conexión indexa los metadatos OCR suministrados; no lee píxeles ni hace OCR. Los carteles SVG y sus metadatos incluidos se escribieron para este proyecto. La cobertura de la consulta es solapamiento léxico, no confianza en que la imagen diga algo. Las dimensiones y el texto suministrado siguen siendo afirmaciones humanas.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba con tus propias entradas:
 
 ```bash
 cd my-visual-evidence-library
 python3 main.py --manifest ./fixtures/manifest.json --query "return dry seeds" --out ./visual-output
 ```
 
-Add a dimension reader for a single image format and compare actual dimensions with the declaration. Do not replace the supplied-text provenance label.
+Añade un lector de dimensiones para un solo formato de imagen y compara las dimensiones reales con la declaración. No reemplaces la etiqueta de procedencia del texto suministrado.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/xml.etree.elementtree.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://docs.python.org/3/library/xml.etree.elementtree.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas específicas del proyecto se enuncian arriba.

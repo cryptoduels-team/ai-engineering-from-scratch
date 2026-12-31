@@ -24,12 +24,12 @@ La solución es un solo script de inicialización que se ejecuta antes de que el
 
 ```mermaid
 flowchart TD
-  Start[Session Start] --> Init[init_agent.py]
-  Init --> Probes[probe runtime / deps / paths / env / tests]
+  Start[Inicio de sesión] --> Init[init_agent.py]
+  Init --> Probes[Comprobar entorno, dependencias,<br/>rutas, variables y pruebas]
   Probes --> Report[init_report.json]
-  Report --> Decision{healthy?}
-  Decision -- yes --> Agent[Agent Loop]
-  Decision -- no --> Halt[fail loud, halt, surface to human]
+  Report --> Decision{¿Funciona correctamente?}
+  Decision -- Sí --> Agent[Bucle del agente]
+  Decision -- No --> Halt[Detener la ejecución<br/>y avisar del fallo al usuario]
 ```
 
 ### Qué sondea el script de init

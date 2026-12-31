@@ -1,56 +1,56 @@
-# Group commits with stable ordering
+# Agrupa commits con un orden estable
 
-> feat! appears under Breaking changes, not Features
+> feat! aparece en Breaking changes, no en Features
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 3 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
 
-## Make release groups reproducible
+## Haz reproducibles los grupos de la versión
 
-Grouping is an ordered decision. Breaking behavior takes precedence over feature or fix. Sorting inside each group makes the output independent of the order in which records reached your program. The source commit remains available in a separate JSON receipt.
+Agrupar es una decisión ordenada. El comportamiento disruptivo tiene prioridad sobre la característica o la corrección. Ordenar dentro de cada grupo hace que la salida no dependa del orden en que los registros llegaron a tu programa. El commit de origen sigue disponible en un recibo JSON aparte.
 
-## Work through one case
+## Resuelve un caso
 
-Input hashes bbbbbbb for a fix and aaaaaaa for a fix become aaaaaaa then bbbbbbb. Add ccccccc with `feat!: new wire format`; it belongs only to Breaking changes. Sorting the original input slice would surprise another caller, so classify values into new group slices.
+Los hashes de entrada bbbbbbb para una corrección y aaaaaaa para otra corrección quedan como aaaaaaa y luego bbbbbbb. Añade ccccccc con `feat!: new wire format`; pertenece solo a Breaking changes. Ordenar la porción de entrada original sorprendería a otro llamador, así que clasifica los valores en porciones de grupo nuevas.
 
 ```figure
 pj-changelog-writer-from-git-3
 ```
 
-## Your task
+## Tu tarea
 
 ```go
 func Group(commits []Commit)(map[string][]Commit,error)
 ```
 
-Implement these public signatures in your workspace. Keep invalid input separate from a budget limit or state conflict. Preserve the original evidence or input record whenever an operation fails. Tests load your workspace directly, so implementing a different function in the checked-in solution does not advance your stage.
+Implementa estas firmas públicas en tu espacio de trabajo. Mantén separada la entrada inválida de un límite de presupuesto o de un conflicto de estado. Conserva la evidencia original o el registro de entrada siempre que una operación falle. Las pruebas cargan tu espacio de trabajo directamente, así que implementar otra función en la solución versionada no hace avanzar tu etapa.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py changelog-writer-from-git --stage 3 --path /tmp/changelog-writer-from-git-work
 ```
 
-The stage checks Features, BreakingFirst, Stable, Unknown, Empty. Use the failing case to locate the invariant you violated. Passing the normal example alone does not establish the boundary behavior.
+La etapa comprueba Features, BreakingFirst, Stable, Unknown y Empty. Usa el caso que falla para localizar el invariante que incumpliste. Aprobar solo el ejemplo normal no establece el comportamiento en los límites.
 
-## Implementation hints
+## Pistas de implementación
 
-Create the group map, classify one record at a time, then sort each resulting slice by hash. Do not emit sections by ranging over the map because map iteration does not establish a stable presentation order.
+Crea el mapa de grupos, clasifica un registro cada vez y después ordena cada porción resultante por hash. No emitas secciones recorriendo el mapa, porque la iteración del mapa no establece un orden de presentación estable.
 
-Start with one valid record, then add the rejection case before optimizing. Keep source data unchanged on failure so the caller can diagnose what happened. Use the smallest function that expresses the boundary; an extra framework would hide the mechanism you are learning.
+Empieza con un registro válido y luego añade el caso de rechazo antes de optimizar. Mantén los datos de origen sin cambios cuando algo falle para que quien llama pueda diagnosticar lo ocurrido. Usa la función más pequeña que exprese el límite; un framework adicional ocultaría el mecanismo que estás aprendiendo.
 
-## Check your understanding
+## Comprueba lo que entendiste
 
-Shuffle the same commit list repeatedly and compare the rendered bytes. A revert must remain visible alongside its target; explain why silently subtracting both commits could hide a later follow-up change.
+Mezcla la misma lista de commits varias veces y compara los bytes generados. Una reversión debe seguir visible junto a su objetivo; explica por qué restar ambos commits en silencio podría ocultar un cambio posterior.
 
-Write your prediction before running the test. If the result surprises you, trace the input through validation, state construction and output. A passing reference implementation is a comparison tool; your own workspace must pass the cumulative grader to establish completion.
+Escribe tu predicción antes de ejecutar la prueba. Si el resultado te sorprende, sigue la entrada por la validación, la construcción del estado y la salida. Una implementación de referencia que pasa es una herramienta de comparación; tu propio espacio de trabajo debe pasar el calificador acumulativo para establecer la finalización.
 
-## Use it with your own data
+## Prueba la solución con tus propios datos
 
-`--repo PATH --from REV --to REV` reads an immutable Git range. Alternatively, `--input FILE` accepts `git log --format=%H%x00%s%x00%b%x00 FROM..TO` output. Add `--output release.md --receipt release.json` for reusable artifacts. No argument means an original two-commit fixture. The supported repository profile uses SHA-1 commit IDs; SHA-256 repositories require a hash-format extension.
+`--repo PATH --from REV --to REV` lee un rango inmutable de Git. Como alternativa, `--input FILE` acepta la salida de `git log --format=%H%x00%s%x00%b%x00 FROM..TO`. Añade `--output release.md --receipt release.json` para obtener artefactos reutilizables. Sin argumentos se usa un fixture original de dos commits. El perfil de repositorio admitido usa identificadores de commit SHA-1; los repositorios SHA-256 requieren una extensión de formato de hash.
 
-## Sources
+## Fuentes
 
-[Git pretty formats](https://git-scm.com/docs/pretty-formats).
+[Formatos de impresión de Git](https://git-scm.com/docs/pretty-formats).

@@ -1,21 +1,21 @@
-# Distributed Eval Farm Coordinator
+# Coordinador de granja de evaluación distribuida
 
-Turn a file of recorded model predictions into a resumable evaluation run. Separate worker processes acquire persisted shards, compare answers and publish fenced receipts. Kill a worker after its claim, restart the run and prove an old worker cannot overwrite the replacement's result.
+Convierte un archivo de predicciones de modelo registradas en una ejecución de evaluación reanudable. Procesos trabajadores separados adquieren fragmentos persistidos, comparan respuestas y publican recibos con cerco. Mata a un trabajador después de su reclamación, reinicia la ejecución y demuestra que un trabajador antiguo no puede sobrescribir el resultado del reemplazo.
 
-Go fits the coordinator because the same dependency-free binary can launch child workers, bound concurrency and coordinate filesystem state. This implementation distributes work across processes on one Linux or macOS host. It does not provide a multi-machine transport or perform model inference.
+Go encaja bien con el coordinador porque el mismo binario sin dependencias puede lanzar trabajadores hijos, acotar la concurrencia y coordinar el estado del sistema de archivos. Esta implementación distribuye el trabajo entre procesos de un mismo host Linux o macOS. No ofrece transporte entre máquinas ni realiza inferencia de modelo.
 
-Four stages take about 8 hours. You need Go 1.22+, Python 3.10+ for the grader, structs, errors, JSON, goroutines, channels and cancellation. Start with [A Tour of Go](https://go.dev/tour/) and [Go pipelines](https://go.dev/blog/pipelines) if channels are unfamiliar. Completing [Durable Agent Jobs](../durable-agent-jobs/README.md) makes the persistence stage easier.
+Cuatro etapas llevan unas 8 horas. Necesitas Go 1.22+, Python 3.10+ para el calificador, structs, errores, JSON, goroutines, canales y cancelación. Empieza con [A Tour of Go](https://go.dev/tour/) y [Go pipelines](https://go.dev/blog/pipelines) si los canales no te resultan familiares. Completar [Durable Agent Jobs](../durable-agent-jobs/README.md) facilita la etapa de persistencia.
 
-## Build and run your version
+## Construye y ejecuta tu versión
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py distributed-eval-farm --init /tmp/distributed-eval-farm-work
 python3 scripts/project_test.py distributed-eval-farm --stage 1 --path /tmp/distributed-eval-farm-work --strict
 ```
 
-Initialization supplies types, process glue and sample predictions. The first test intentionally fails until you implement `stage1.go`. Finish all four stages, then run your composed artifact:
+La inicialización provee tipos, pegamento de procesos y predicciones de muestra. La primera prueba falla a propósito hasta que implementes `stage1.go`. Termina las cuatro etapas y después ejecuta tu artefacto compuesto:
 
 ```bash
 python3 scripts/project_test.py distributed-eval-farm --all --path /tmp/distributed-eval-farm-work --strict --report /tmp/farm-learner.json
@@ -24,9 +24,9 @@ go build -o /tmp/farm-learner .
 /tmp/farm-learner demo --input samples/cases.json --workers 2 --shards 4
 ```
 
-The demo crashes a real worker after its durable claim, prints the incomplete snapshot, then starts replacement workers at the expiry boundary. The supplied coordinator calls your stage implementations. A reference pass is instructor evidence, not learner completion.
+La demostración hace fallar un trabajador real después de su reclamación persistida, imprime la instantánea incompleta y después arranca trabajadores de reemplazo en el límite de expiración. El coordinador provisto llama a tus implementaciones de etapa. Una aprobación de referencia es evidencia del instructor, no finalización del aprendiz.
 
-## Run the reference on a prediction file
+## Ejecuta la referencia sobre un archivo de predicciones
 
 ```bash
 cd projects/distributed-eval-farm/solution
@@ -37,13 +37,13 @@ STORE=$(mktemp -d /tmp/eval-farm.XXXXXX)
 /tmp/eval-farm status --store "$STORE"
 ```
 
-Each input record has id, prompt, expected and response. Pass your own JSON array or edit a copy of the sample. Scoring lowercases and collapses whitespace before comparing expected with response. The four authored records score 3/4. Before run, completed_shards and evaluated are 0. Afterwards, complete is true, completed_shards is 4, evaluated is 4 and correct is 3.
+Cada registro de entrada tiene id, prompt, expected y response. Pasa tu propio arreglo JSON o edita una copia de la muestra. La puntuación pasa a minúsculas y colapsa el espacio en blanco antes de comparar expected con response. Los cuatro registros creados puntúan 3/4. Antes de run, completed_shards y evaluated son 0. Después, complete es true, completed_shards es 4, evaluated es 4 y correct es 3.
 
-The report retains the SHA256 of the ordered dataset and per-shard case results, owners, versions and actual worker PIDs. With the sample and workers 2, two bounded waves launch four short-lived processes. PIDs vary; the concurrency cap remains 2. A finished rerun emits no new worker events and preserves receipts. Recorded sample answers demonstrate coordination, not a model benchmark.
+El informe conserva el SHA256 del conjunto de datos ordenado y los resultados por caso de cada fragmento, los propietarios, las versiones y los PID reales de los trabajadores. Con la muestra y workers 2, dos oleadas acotadas lanzan cuatro procesos de vida corta. Los PID varían; el límite de concurrencia sigue siendo 2. Una nueva ejecución terminada no emite eventos nuevos de trabajador y conserva los recibos. Las respuestas de muestra registradas demuestran la coordinación, no una referencia de modelo.
 
-## Recover a crashed worker
+## Recupera un trabajador caído
 
-Use a separate store and one shard so the recovery is easy to follow:
+Usa un almacén aparte y un solo fragmento para que la recuperación sea fácil de seguir:
 
 ```bash
 CRASH_STORE=$(mktemp -d /tmp/eval-crash.XXXXXX)
@@ -53,23 +53,23 @@ CRASH_STORE=$(mktemp -d /tmp/eval-crash.XXXXXX)
 /tmp/eval-farm run --store "$CRASH_STORE" --input samples/cases.json --shards 1 --workers 2 --now-ms 110 --lease-ms 10
 ```
 
-The crash intentionally exits 86. Status shows owner old, version 1, expiry 110 and Done false. Recovery at 110 finishes version 2 with all four case results. Recovery at 109 instead reports a pending run and exits 1; it does not steal a live lease. Omit now-ms for wall-clock operation. `--delay-ms` pauses after a claim to expose a stale-worker race without changing the scoring function.
+La caída termina a propósito con 86. El estado muestra propietario old, versión 1, expiración 110 y Done false. La recuperación en 110 completa la versión 2 con los cuatro resultados de caso. La recuperación en 109 en cambio informa una ejecución pendiente y termina con 1; no roba un lease vivo. Omite now-ms para operar con el reloj real. `--delay-ms` pausa después de una reclamación para exponer una carrera de trabajador obsoleto sin cambiar la función de puntuación.
 
-## Learn and integrate
+## Aprende e integra
 
-1. [Partition stable case identities](stages/01-partition-stable-case-identities/docs/en.md).
-2. [Persist and fence shard leases](stages/02-fence-each-shard-lease/docs/en.md).
-3. [Accept idempotent receipts](stages/03-accept-idempotent-completion-receipts/docs/en.md).
-4. [Compose a bounded process coordinator](stages/04-run-a-bounded-local-worker-pool/docs/en.md).
+1. [Particiona identidades de caso estables](stages/01-partition-stable-case-identities/docs/en.md).
+2. [Persiste y cerca los leases de fragmento](stages/02-fence-each-shard-lease/docs/en.md).
+3. [Acepta recibos idempotentes](stages/03-accept-idempotent-completion-receipts/docs/en.md).
+4. [Compón un coordinador de procesos acotado](stages/04-run-a-bounded-local-worker-pool/docs/en.md).
 
-[API.md](API.md) documents the JSON and process boundary. Any language can write a prediction file and parse the report. Final-stage tests build the selected learner binary, use actual worker processes, test crash recovery, delayed stale writers, dataset changes and corrupt-state preservation:
+[API.md](API.md) documenta el límite JSON y de procesos. Cualquier lenguaje puede escribir un archivo de predicciones y analizar el informe. Las pruebas de la etapa final compilan el binario del aprendiz elegido, usan procesos trabajadores reales, prueban la recuperación tras caída, escritores obsoletos retrasados, cambios del conjunto de datos y la preservación de estado corrupto:
 
 ```bash
 python3 scripts/project_test.py distributed-eval-farm --all --solution --strict
 ```
 
-## Honest limits
+## Límites honestos
 
-The coordinator uses a 4 MiB whole-run snapshot and a local POSIX advisory lock. All writers must cooperate. Network filesystems, untrusted store writers and multi-host clocks are outside the contract. File sync and atomic rename demonstrate process-crash recovery; directory sync and power-loss guarantees are not implemented.
+El coordinador usa una instantánea completa de la ejecución de 4 MiB y un bloqueo consultivo POSIX local. Todos los escritores deben cooperar. Los sistemas de archivos de red, los escritores no confiables del almacén y los relojes entre hosts quedan fuera del contrato. La sincronización de archivos y el renombrado atómico demuestran recuperación ante caída del proceso; las garantías de sincronización de directorios y ante pérdida de energía no están implementadas.
 
-Predictions are already recorded. Exact-match scoring does not judge semantic quality, citations or fairness, and no model API is called. There is no network worker protocol, lease heartbeat, dynamic resharding, retry backoff or scheduling daemon. `run` makes bounded waves and reports pending leases instead of waiting indefinitely; invoke it again after expiry. Context cancellation bounds cooperative callbacks; the CLI additionally gives the run a two-minute deadline. These are visible starting points for an advanced extension, not hidden production guarantees.
+Las predicciones ya están registradas. La puntuación por coincidencia exacta no juzga la calidad semántica, las citas ni la imparcialidad, y no se llama a ninguna API de modelo. No hay protocolo de trabajador en red, latido de lease, repartición dinámica, retroceso de reintentos ni demonio de planificación. `run` hace oleadas acotadas e informa leases pendientes en lugar de esperar indefinidamente; invócalo otra vez después de la expiración. La cancelación de contexto acota los callbacks cooperativos; la CLI además da a la ejecución un plazo de dos minutos. Estos son puntos de partida visibles para una extensión avanzada, no garantías de producción ocultas.

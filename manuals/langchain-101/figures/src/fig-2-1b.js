@@ -36,8 +36,8 @@ const RH = 46;
 
 module.exports = figure('fig-2-1b', {
   height: 440,
-  title: 'El orden en que terminan las tasks frente al orden en que aplican sus writes',
-  desc: `Siete supersteps con dos tasks paralelas cada uno, registrados con Qwen3 4B en el guest servidor x86. A la izquierda, las tasks en el orden en que regresaron, con los segundos de su llamada al modelo. A la derecha, el orden en que apply_writes aplicó sus writes. En seis runs, los nodos a y b le piden al modelo una respuesta y agregan a una lista con operator.add. b regresó primero en ${bFirst} de 6 runs, y la lista fue a, b en ${sameMerge} de 6. En el último superstep, el nodo ${applied[0].name} fue iniciado por Command(goto) como task PULL y el nodo ${applied[1].name} por un Send como task PUSH. ${finished[0].name} terminó primero, y ${applied[0].name} aún así aplicó primero, porque las rutas PULL se ordenan antes que las PUSH.`,
+  title: 'El orden en que terminan las tareas frente al orden en que aplican sus escrituras',
+  desc: `Siete supersteps con dos tareas paralelas cada uno, registrados con Qwen3 4B en el guest servidor x86. A la izquierda, las tareas en el orden en que regresaron, con los segundos de su llamada al modelo. A la derecha, el orden en que apply_writes aplicó sus escrituras. En seis ejecuciones, los nodos a y b le piden al modelo una respuesta y agregan a una lista con operator.add. b regresó primero en ${bFirst} de 6 ejecuciones, y la lista fue a, b en ${sameMerge} de 6. En el último superstep, el nodo ${applied[0].name} fue iniciado por Command(goto) como tarea PULL y el nodo ${applied[1].name} por un Send como tarea PUSH. ${finished[0].name} terminó primero, y ${applied[0].name} aún así aplicó primero, porque las rutas PULL se ordenan antes que las PUSH.`,
 }, f => {
   f.kicker(LX, 22, 'orden en que regresaron');
   f.kicker(RX, 22, 'orden aplicado');

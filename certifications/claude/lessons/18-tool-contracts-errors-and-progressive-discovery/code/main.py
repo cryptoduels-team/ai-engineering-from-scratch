@@ -8,17 +8,17 @@ from pathlib import Path
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "tool-catalog-review.md"
 REQUIRED_HEADINGS = (
-    "## Catalog Boundary",
-    "## Tool Contracts",
-    "## Error Matrix",
-    "## Progressive Discovery",
-    "## Authorization",
-    "## Selection Fixtures",
+    "## Límite del catálogo",
+    "## Contratos de herramienta",
+    "## Matriz de errores",
+    "## Descubrimiento progresivo",
+    "## Autorización",
+    "## Fixtures de selección",
 )
 REQUIRED_EVIDENCE = {
-    "errors": ("validation", "authorization", "non-retryable", "partial"),
-    "scope": ("scope", "execution"),
-    "selection": ("use when", "do not use"),
+    "errors": ("validación", "autorización", "no es reintentable", "parcial"),
+    "scope": ("alcance", "ejecución"),
+    "selection": ("úsala cuando", "no la uses"),
 }
 
 

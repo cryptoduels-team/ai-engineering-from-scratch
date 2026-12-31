@@ -16,7 +16,7 @@ related: [agents/budget-exhausted-looks-like-an-answer]
 updated: 2026-11-03
 ---
 
-Lee esta parte del loop del harness. Un subscriber de `before_tool_call` lanza `HookAbort` en el segundo paso de un plan de tres pasos, porque el nombre de la herramienta está en una lista de denegación. Traza lo que el loop hace después: qué eventos emite, qué hooks se disparan, a qué estado entra, y qué recibe el caller.
+Lee esta parte del bucle del harness. Un subscriber de `before_tool_call` lanza `HookAbort` en el segundo paso de un plan de tres pasos, porque el nombre de la herramienta está en una lista de denegación. Traza lo que el bucle hace después: qué eventos emite, qué hooks se disparan, a qué estado entra, y qué recibe quien hace la llamada.
 
 ```python
 step = self._plan[self._cursor]
@@ -41,7 +41,7 @@ if step.requires_tool:
 
 ## Respuesta corta
 
-El abort se maneja dentro del loop, no se lanza hacia el caller. El loop registra el error en el step, emite `tool.error`, dispara `on_error`, pasa al estado reflecting y se llama a sí mismo de nuevo. Reflecting avanza el cursor y cuenta un turno, así que el step denegado se salta, no se reintenta, y el loop continúa con el tercer paso. El caller nunca ve el abort como una excepción: ve el siguiente pull request para la llamada a herramienta del tercer paso, o la finalización, o una pausa con un reason de presupuesto excedido si algún límite de presupuesto se agotó primero, y puede leer el step denegado en el flujo de eventos.
+El abort se maneja dentro del bucle, no se lanza hacia quien hace la llamada. El bucle registra el error en el step, emite `tool.error`, dispara `on_error`, pasa al estado reflecting y se llama a sí mismo de nuevo. Reflecting avanza el cursor y cuenta un turno, así que el step denegado se salta, no se reintenta, y el bucle continúa con el tercer paso. Quien hace la llamada nunca ve el abort como una excepción: ve el siguiente pull request para la llamada a herramienta del tercer paso, o la finalización, o una pausa con un reason de presupuesto excedido si algún límite de presupuesto se agotó primero, y puede leer el step denegado en el flujo de eventos.
 
 ## Respuesta completa
 
@@ -49,12 +49,12 @@ El abort se maneja dentro del loop, no se lanza hacia el caller. El loop registr
 
 1. Se dispara `before_step` y se emite `step.start` para el step dos.
 2. Se dispara `before_tool_call`. El subscriber lanza `HookAbort`.
-3. El loop escribe `hook_abort:<reason>` en `step.error`.
+3. El bucle escribe `hook_abort:<reason>` en `step.error`.
 4. Emite `tool.error` con el id del step y el texto del error.
 5. Dispara `on_error` con el step y el error.
 6. Transiciona a `REFLECTING`. La tabla de transiciones permite executing → reflecting.
 7. Llama a `_step()` de nuevo. En la rama de reflecting el cursor se mueve al step tres y el contador de turnos sube en uno.
-8. El step tres requiere una herramienta, así que el loop dispara sus hooks, cuenta una llamada a herramienta, emite `tool.call`, transiciona a `AWAITING_TOOL`, emite `step.end`, dispara `after_step`, y devuelve un pull request con reason `tool_call`.
+8. El step tres requiere una herramienta, así que el bucle dispara sus hooks, cuenta una llamada a herramienta, emite `tool.call`, transiciona a `AWAITING_TOOL`, emite `step.end`, dispara `after_step`, y devuelve un pull request con reason `tool_call`.
 
 ### Lo que no pasó
 
@@ -64,22 +64,22 @@ El abort se maneja dentro del loop, no se lanza hacia el caller. El loop registr
 
 ### Por qué esta forma
 
-Los hooks son imperativos y pueden mutar, abortar o saltar. Los eventos son observacionales y solo registran. El abort es una decisión de hook, y su registro es un evento, así que un tracer que se suscribe al flujo de eventos ve la denegación sin inspeccionar el loop. La máquina de estados es determinista, así que una reproducción del mismo log de eventos re-entra al mismo estado sin llamar al modelo.
+Los hooks son imperativos y pueden mutar, abortar o saltar. Los eventos son observacionales y solo registran. El abort es una decisión de hook, y su registro es un evento, así que un tracer que se suscribe al flujo de eventos ve la denegación sin inspeccionar el bucle. La máquina de estados es determinista, así que una reproducción del mismo log de eventos re-entra al mismo estado sin llamar al modelo.
 
-### Cómo el caller se entera de la denegación
+### Cómo quien hace la llamada se entera de la denegación
 
 El pull request que recibe es del step tres. Para ver la denegación lee el flujo de eventos buscando `tool.error` con el prefijo `hook_abort`, o registra un subscriber de `on_error`. Un harness de producción también pondría el step denegado en los intentos fallidos del handoff.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** El abort ocurre en el último paso del plan. ¿Qué recibe el caller? Expected: un resultado de sesión con reason `goal_met`, porque reflecting mueve el cursor más allá del final, aunque el último paso nunca corrió, así que el caller debe leer los eventos para ver el step denegado.
-- **Nivel 3:** ¿Por qué el loop cuenta el turno en reflecting y no en executing? Expected: un turno es un step completado, y reflecting es donde el loop decide si avanzar, replanificar o terminar.
-- **Nivel 4:** ¿Qué invariante protege `_transition`, y qué se rompería sin él? Expected: solo los pares de estados listados son legales, así que un bug que moviera de awaiting tool directamente a executing lanzaría un error en vez de corromper la reproducción.
-- **Nivel 4:** ¿Cómo harías para que la ruta de abort emita un `step.end` pareja? Expected: emitir `step.end` con un outcome de `aborted` antes de la transición, para que cada start tenga un end y un tracer pueda aparejarlos.
+- **Nivel 3:** El abort ocurre en el último paso del plan. ¿Qué recibe quien hace la llamada? Esperado: un resultado de sesión con reason `goal_met`, porque reflecting mueve el cursor más allá del final, aunque el último paso nunca corrió, así que quien hace la llamada debe leer los eventos para ver el step denegado.
+- **Nivel 3:** ¿Por qué el bucle cuenta el turno en reflecting y no en executing? Esperado: un turno es un step completado, y reflecting es donde el bucle decide si avanzar, replanificar o terminar.
+- **Nivel 4:** ¿Qué invariante protege `_transition`, y qué se rompería sin él? Esperado: solo los pares de estados listados son legales, así que un bug que moviera de awaiting tool directamente a executing lanzaría un error en vez de corromper la reproducción.
+- **Nivel 4:** ¿Cómo harías para que la ruta de abort emita un `step.end` pareja? Esperado: emitir `step.end` con un outcome de `aborted` antes de la transición, para que cada start tenga un end y un tracer pueda aparejarlos.
 
 ## Respuestas equivocadas
 
-- "HookAbort se propaga al caller como una excepción." El loop lo atrapa, lo registra y continúa, así que el caller ve el siguiente pull request o el resultado.
+- "HookAbort se propaga al caller como una excepción." El bucle lo atrapa, lo registra y continúa, así que quien hace la llamada ve el siguiente pull request o el resultado.
 - "El step denegado se reintenta con otra herramienta." El contrato salta a reflecting y avanza el cursor, y un reintento necesita que el planner devuelva un plan nuevo.
 - "El contador de llamadas a herramienta sube porque se intentó una llamada." El contador solo incrementa después de que el hook pase, así que una llamada denegada no gasta presupuesto.
 

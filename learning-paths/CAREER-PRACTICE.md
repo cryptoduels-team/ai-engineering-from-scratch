@@ -1,117 +1,117 @@
-# Career Practice: One Project, Four Domains
+# Práctica profesional: un proyecto, cuatro áreas
 
-Use one project to demonstrate technical depth, agent-assisted delivery, product decisions, and ownership after release. Choose one career direction and carry the same user problem through its specialist lessons and the four core domains.
+Con un solo proyecto puedes demostrar tus conocimientos técnicos, cómo trabajas con agentes, qué decisiones tomas sobre el producto y cómo te responsabilizas de él después del lanzamiento. Elige un perfil profesional y aborda el mismo problema de usuario en las lecciones de tu especialidad y en las cuatro áreas comunes.
 
-This is an independent practice guide. A working portfolio records what you can demonstrate; completing it does not establish professional experience or guarantee a job.
+Esta guía está pensada para practicar por tu cuenta. Un portafolio documenta lo que puedes demostrar. Completarlo no acredita experiencia profesional ni garantiza que consigas empleo.
 
-## Check Your Starting Point
+## Comprueba tu punto de partida
 
-If you are a beginner, start with [Software Engineering Fundamentals](https://aiengineeringfromscratch.com/learning-paths.html#software-fundamentals) and complete the prerequisites named by each lesson. The career routes are specialist overlays, not replacements for the underlying curriculum.
+Si estás empezando, comienza por los [fundamentos de ingeniería de software](https://aiengineeringfromscratch.com/learning-paths.html#software-fundamentals) y cumple los requisitos previos de cada lección. Las rutas profesionales complementan el plan de estudios con una especialización, no lo sustituyen.
 
-If you have equivalent knowledge, demonstrate it on a small repository before skipping foundation lessons:
+Si ya tienes conocimientos equivalentes, demuéstralos en un repositorio pequeño antes de omitir las lecciones básicas:
 
-- Set up a clean environment, make a versioned change, and reproduce a failure with a test.
-- Explain the request, data, and error boundaries of a small application.
-- Keep credentials outside source, bound permissions, and recover from a failed request.
-- Run a model-facing feature and explain its evaluation, fallback, latency, and cost.
+- Prepara un entorno limpio, registra un cambio en el control de versiones y reproduce un fallo mediante una prueba.
+- Explica cómo procesa una aplicación pequeña las solicitudes y los datos, y en qué puntos gestiona los errores.
+- Mantén las credenciales fuera del código fuente, limita los permisos y recupera el funcionamiento tras una solicitud fallida.
+- Ejecuta una función que use un modelo. Explica cómo la evalúas, qué alternativa ofrece si falla, cuánto tarda y cuánto cuesta.
 
-Revisit the corresponding foundation when you cannot explain or reproduce the result. Then check the baseline in your chosen career guide, such as statistics for evaluation work or data pipelines for AI data systems.
+Si no puedes explicar o reproducir un resultado, vuelve a estudiar el fundamento correspondiente. Después, comprueba los conocimientos de partida que exige la guía de tu especialidad, como estadística para evaluar modelos o pipelines de datos para trabajar con sistemas de datos de IA.
 
-## Follow a Sequence, Keep One Project
+## Sigue una secuencia sin cambiar de proyecto
 
-1. Establish [software foundations](https://aiengineeringfromscratch.com/learning-paths.html#software-fundamentals). Keep a reproducible repository with one tested end-to-end behavior.
-2. Start [Product Judgment and Delivery](shaping-the-build.json) before building the feature. Observe a workflow, name the user outcome, record assumptions, and choose the smallest useful experiment.
-3. Apply [AI application foundations](building-and-deploying-ai-applications.json) to that experiment. Build the interface, grounding, evaluation, failure handling, and operational boundary the slice actually needs.
-4. Use [Agent-Assisted Engineering](using-coding-agents.json) during implementation. Frame bounded tasks, supply context, control tools, review the changes, and verify the running artifact independently.
-5. Follow your [specialist route](https://aiengineeringfromscratch.com/learning-paths.html#career-chooser) to deepen the same system. Add complexity only when the role's evidence requires it.
-6. Close the product loop: gather feedback, brief a stakeholder, make one owned improvement, and rerun the relevant evaluation and cost comparison.
+1. Afianza los [fundamentos de software](https://aiengineeringfromscratch.com/learning-paths.html#software-fundamentals). Mantén un repositorio que permita reproducir el resultado y prueba al menos una función de principio a fin.
+2. Empieza por [Juicio de producto y entrega](shaping-the-build.json) antes de desarrollar la función. Observa cómo trabaja el usuario, define el resultado que busca, documenta tus supuestos y elige el experimento más sencillo que aporte información útil.
+3. Aplica los [fundamentos de las aplicaciones de IA](building-and-deploying-ai-applications.json) al experimento. Define hasta dónde llegará la aplicación y desarrolla solo lo necesario: interfaz, respaldo de las respuestas con fuentes, evaluación y gestión de fallos.
+4. Aplica la [ingeniería asistida por agentes](using-coding-agents.json) durante el desarrollo. Delimita las tareas, proporciona contexto, controla las herramientas, revisa los cambios y comprueba por tu cuenta que el resultado funciona.
+5. Sigue tu [ruta de especialización](https://aiengineeringfromscratch.com/learning-paths.html#career-chooser) para profundizar en el mismo sistema. Añade complejidad solo si la necesitas para demostrar una competencia del puesto.
+6. Cierra el ciclo del producto: recoge comentarios, presenta los resultados a una persona interesada, asume la responsabilidad de una mejora y repite la evaluación y la comparación de costos.
 
-Follow each route's listed lesson order and prerequisites. Shared lessons need one artifact applied well to this project, not duplicate completion records. Guided lesson minutes exclude your independent project and review time.
+Respeta el orden y los requisitos previos de cada ruta. Si una lección aparece en varias rutas, basta con aplicar bien su resultado al proyecto. No necesitas registrar varias veces que la completaste. La duración de las lecciones guiadas no incluye el tiempo que dediques al proyecto ni a la revisión por tu cuenta.
 
-The workbench path expects [The Agent Loop](../phases/14-agent-engineering/01-the-agent-loop/docs/en.md) and [Agentic Failure Modes](../phases/14-agent-engineering/26-failure-modes-agentic/docs/en.md). Its [durable feedback lesson](../phases/14-agent-engineering/46-turn-feedback-into-system/docs/en.md) also supplies a prerequisite for the product path's final feedback-ownership lesson.
+La ruta del entorno de trabajo requiere [El bucle del agente](../phases/14-agent-engineering/01-the-agent-loop/docs/en.md) y [Modos de fallo de los agentes](../phases/14-agent-engineering/26-failure-modes-agentic/docs/en.md). Su [lección sobre cómo incorporar los comentarios al sistema](../phases/14-agent-engineering/46-turn-feedback-into-system/docs/en.md) también es un requisito previo de la última lección de la ruta de producto, dedicada a asignar responsabilidades de seguimiento.
 
-## Choose One Career Project
+## Elige un proyecto para tu perfil profesional
 
-These are project options, not six assignments. Narrow the scope until you can run the complete workflow and explain each boundary.
+Estas son seis opciones, no seis tareas. Reduce el alcance hasta que puedas ejecutar el proceso completo y explicar dónde termina la responsabilidad de cada componente.
 
-| Career direction | One coherent project | Evidence the project must expose |
+| Especialidad | Proyecto | Qué debes demostrar |
 |---|---|---|
-| Customer AI Deployment | A support-intake assistant that proposes a category and hands uncertain cases to a person. | Observed intake workflow, manual baseline, approval boundary, pilot decision, and a changed handoff after feedback. |
-| Developer Experience and Education | A runnable integration kit for a grounded-answer API, with a quickstart and failure examples. | Clean-machine setup, another developer's walkthrough, reproduced friction, and measured improvement in task completion. |
-| AI Data Systems | A versioned policy-document ingestion and retrieval pipeline. | Lineage, freshness and deletion checks, retrieval evaluation, a failed ingestion drill, and a corrected data-quality control. |
-| Agent Systems Engineering | A repository-maintenance agent that proposes a bounded change in a disposable workspace. | Tool permissions, context and state traces, rejected out-of-scope actions, termination, recovery, and independent patch review. |
-| LLM Product Engineering | A support-answer feature with citations, structured output, review, and fallback. | Grounding failures, user acceptance, latency, cost per successful task, and a justified release or stop decision. |
-| AI Evaluation and Reliability | A release gate and failure drill for a grounded-answer service. | Versioned cases, grader checks against known failures, traces, rollback evidence, and an incident-driven regression case. |
+| Despliegue de IA para clientes | Un asistente que recibe solicitudes de soporte, propone una categoría y deriva los casos dudosos a una persona. | Cómo se reciben las solicitudes, qué resultados da el proceso manual, cuándo hace falta aprobación, qué decidiste sobre la prueba piloto y cómo cambiaste la derivación a partir de los comentarios. |
+| Experiencia y formación de desarrolladores | Un kit de integración ejecutable para una API que fundamenta sus respuestas en fuentes, con una guía de inicio rápido y ejemplos de fallos. | Instalación en un equipo limpio, recorrido de otro desarrollador, dificultad reproducida y mejora medible en la realización de la tarea. |
+| Sistemas de datos para IA | Un pipeline con control de versiones para incorporar y recuperar documentos de políticas. | Trazabilidad de los datos, controles de vigencia y eliminación, evaluación de la recuperación, simulación de un fallo de ingesta y corrección de un control de calidad de los datos. |
+| Ingeniería de sistemas de agentes | Un agente de mantenimiento que propone un cambio acotado en un repositorio dentro de un entorno desechable. | Permisos de herramientas, trazas del contexto y del estado, rechazo de acciones fuera de alcance, finalización, recuperación y revisión independiente del parche. |
+| Ingeniería de productos con LLM | Una función que responde consultas de soporte con citas, salida estructurada, revisión y una alternativa en caso de fallo. | Respuestas sin respaldo, aceptación del usuario, latencia, costo por tarea resuelta y razones para lanzar la función o detener el trabajo. |
+| Evaluación y fiabilidad de la IA | Un control previo al lanzamiento y un simulacro de fallo para un servicio que responde con apoyo de fuentes. | Casos con control de versiones, comprobación del evaluador con fallos conocidos, trazas, pruebas de reversión y un caso de regresión basado en un incidente. |
 
-For every option, use a coding agent to perform a bounded repository task and record how you directed and verified it. Building an agent product alone does not demonstrate that practice.
+En cualquiera de las opciones, encarga a un agente de programación una tarea acotada del repositorio. Registra cómo lo dirigiste y cómo verificaste su trabajo. Crear un producto basado en agentes no demuestra por sí solo esa competencia.
 
-## Keep an Evidence Bundle
+## Reúne las pruebas de tu trabajo
 
-Keep these artifacts in your own project repository. Reference the commit, environment, inputs, and command behind every measured result so a reviewer can reproduce it.
+Guarda estos materiales en el repositorio de tu proyecto. Para cada medición, indica el commit, el entorno, los datos de entrada y el comando que permitirán a otra persona reproducirla.
 
-| Artifact | Ready for review when | Redo when |
+| Material | Está listo para revisión si… | Revísalo de nuevo si… |
 |---|---|---|
-| Workflow and decision brief | It names the user, current workflow, desired outcome, baseline, constraints, riskiest assumption, and chosen slice. | The goal is only a feature list, or a cheaper manual or deterministic option was never considered. |
-| Agent task and controls | Scope, acceptance, context sources, allowed tools, approval points, time or cost budget, stop rules, and handoff are explicit. | Authority is implied, context is stale, or the agent can modify unrelated resources. |
-| Independent verification record | You inspect the diff and run the built artifact against positive, failure, and boundary cases. | The only evidence is the agent's report, generated screenshots, or tests that never exercise the actual behavior. |
-| Check-effectiveness record | One deliberate behavior defect makes its check fail, and the repaired version passes. | The check stays green with the defect, or asserts only that a file or field exists. |
-| Outcome and cost report | Baseline and candidate use the same cases, acceptance criteria, and accounting window; failures and retries stay in the totals. | A faster demo is presented as user value, or human review and failed attempts are excluded. |
-| Stakeholder decision note | It states the evidence, tradeoff, recommendation, unresolved risk, and decision needed in plain language. | It reports activity without saying what should happen next. |
-| Feedback and incident record | One signal has an owner, fix, rerun evidence, and a review or retirement condition. | The fix is untested, the original failure still recurs, or nobody owns the next action. |
+| Resumen del proceso y de la decisión | Identifica al usuario, el proceso actual, el resultado deseado, la referencia inicial, las restricciones, el supuesto más arriesgado y el alcance elegido. | El objetivo es solo una lista de funciones o nunca consideraste una alternativa manual o determinista más barata. |
+| Tarea y controles del agente | Especifica el alcance, los criterios de aceptación, las fuentes de contexto, las herramientas permitidas, las aprobaciones, el límite de tiempo o costo, las condiciones de parada y el traspaso de la tarea. | Los permisos se dan por supuestos, el contexto está desactualizado o el agente puede modificar recursos ajenos a la tarea. |
+| Registro de verificación independiente | Revisas las diferencias del código y ejecutas el producto con casos válidos, fallos y casos límite. | Solo dispones del informe del agente, capturas generadas o pruebas que nunca ejercitan el comportamiento real. |
+| Registro de eficacia de las pruebas | Al introducir un defecto deliberado, la prueba falla; al corregirlo, pasa. | La prueba pasa incluso con el defecto o solo comprueba que existe un archivo o campo. |
+| Informe de resultados y costos | Comparas la versión de referencia y la propuesta con los mismos casos, criterios de aceptación y período de cálculo. Incluyes los fallos y reintentos en los totales. | Presentas una demostración más rápida como beneficio para el usuario o excluyes la revisión humana y los intentos fallidos. |
+| Nota para quien toma la decisión | Explica con claridad las pruebas, las ventajas y desventajas, la recomendación, el riesgo pendiente y la decisión necesaria. | Enumeras actividades sin indicar qué conviene hacer después. |
+| Registro de comentarios e incidentes | Documentas una observación, quién se responsabiliza, cómo se corrigió, qué ocurrió al repetir la prueba y cuándo revisar o retirar la medida. | No probaste la corrección, el fallo original se repite o nadie se responsabiliza del siguiente paso. |
 
-Use the [agent workbench capstone](../phases/14-agent-engineering/42-agent-workbench-capstone/docs/en.md) to package reusable instructions, setup, state, verification, and handoff. Tailor it to your project's permissions and failure modes.
+Usa el [proyecto final del entorno de trabajo con agentes](../phases/14-agent-engineering/42-agent-workbench-capstone/docs/en.md) para reunir instrucciones reutilizables, configuración, estado, verificación y traspaso de tareas. Adáptalo a los permisos y modos de fallo de tu proyecto.
 
-Review security, dependencies, data handling, and maintainability as part of the diff review. You remain accountable for accepting generated code; another model's approval is supplementary evidence.
+Al revisar los cambios, evalúa la seguridad, las dependencias, el tratamiento de los datos y la facilidad de mantenimiento. Tú decides si aceptas el código generado y respondes por esa decisión. La aprobación de otro modelo solo aporta información complementaria.
 
-For the deliberate defect, work in a disposable branch or fixture. For example, bypass a citation check and confirm that an unsupported answer fails acceptance. Restore the behavior and rerun before recording success.
+Introduce el defecto deliberado en una rama desechable o en datos de prueba aislados. Por ejemplo, omite una comprobación de citas y confirma que una respuesta sin respaldo no supera la prueba de aceptación. Restablece el comportamiento y repite la prueba antes de registrar el resultado como satisfactorio.
 
-## Measure Cost per Successful Outcome
+## Calcula el costo por resultado satisfactorio
 
-Define success before the run. A completed API request is not necessarily a completed user task.
+Define qué cuenta como éxito antes de empezar. Que una solicitud a la API se complete no significa que el usuario haya resuelto su tarea.
 
 ```text
-cost per successful outcome =
-  (model + infrastructure + tool charges + human review cost)
-  / independently accepted outcomes
+costo por resultado satisfactorio =
+  (costo del modelo + infraestructura + herramientas + revisión humana)
+  / número de resultados aceptados de forma independiente
 
-human review cost = review hours × declared hourly rate
+costo de revisión humana = horas de revisión × tarifa por hora declarada
 ```
 
-Illustrative practice run: 100 attempted tasks produce 80 accepted outcomes. Model and infrastructure cost $12; two hours of review at an assumed $20 per hour cost $40. Total cost is $52, so cost per successful outcome is $0.65 and the success rate is 80%.
+Ejemplo: de 100 tareas intentadas, 80 producen resultados aceptados. El modelo y la infraestructura cuestan 12 dólares. Si supones una tarifa de 20 dólares por hora, dos horas de revisión cuestan 40 dólares. El costo total es de 52 dólares, es decir, 0,65 dólares por resultado satisfactorio, con una tasa de éxito del 80 %.
 
-Include the cost of all 100 attempts, their retries, and their review. Label the hourly rate as an assumption. Record actual review time separately from any estimated labor cost, and include tool charges if you incur them.
+Incluye el costo de los 100 intentos, sus reintentos y su revisión. Aclara que la tarifa por hora es un supuesto. Registra el tiempo real de revisión por separado del costo laboral estimado y suma los cargos por herramientas, si los hay.
 
-Compare the baseline using the same task set and success definition. Report success rate, latency, review effort, and cost together; a lower cost can hide more failures. With zero accepted outcomes, report that the ratio is undefined and investigate the failures.
+Evalúa la versión de referencia con las mismas tareas y la misma definición de éxito. Presenta juntos la tasa de éxito, la latencia, el esfuerzo de revisión y el costo: un costo menor puede ocultar más fallos. Si no se acepta ningún resultado, indica que el cociente no está definido e investiga los fallos.
 
-For a deeper treatment, use the optional [FinOps for LLMs](../phases/17-infrastructure-and-production/27-finops-llms/docs/en.md) lesson. Its time is outside the core product path estimate.
+Para profundizar, consulta la lección opcional [FinOps para LLM](../phases/17-infrastructure-and-production/27-finops-llms/docs/en.md). Su duración no se incluye en la estimación de la ruta principal de producto.
 
-## Give a Two-Minute Stakeholder Briefing
+## Presenta la decisión en dos minutos
 
-Use a recording or a live review. Ask a peer to explain the decision back to you without reading your implementation.
+Graba la presentación o hazla en directo. Pide a un compañero que explique la decisión con sus propias palabras sin leer tu implementación.
 
-| Time | Say and show |
+| Tiempo | Qué explicar y mostrar |
 |---|---|
-| 0:00 to 0:25 | Who has the problem, what the current workflow costs, and the outcome you tested. |
-| 0:25 to 0:55 | The smallest change and one representative result, including a failure. |
-| 0:55 to 1:25 | Baseline versus candidate quality, latency, review effort, cost, and the main tradeoff. |
-| 1:25 to 2:00 | Your recommendation, unresolved risk, next owner, and decision needed to continue, change, or stop. |
+| 0:00 a 0:25 | Quién tiene el problema, cuánto cuesta el proceso actual y qué resultado pusiste a prueba. |
+| 0:25 a 0:55 | El cambio más pequeño que probaste y un resultado representativo. Incluye un fallo. |
+| 0:55 a 1:25 | Compara la calidad, la latencia, el esfuerzo de revisión y el costo de ambas versiones. Explica la principal ventaja y qué sacrificas a cambio. |
+| 1:25 a 2:00 | Tu recomendación, el riesgo pendiente, quién se encargará del siguiente paso y qué decisión hace falta para continuar, cambiar de rumbo o detenerse. |
 
-Keep technical details available for questions. Record one objection or disagreement and explain whether it changed the plan and why.
+Ten a mano los detalles técnicos para responder preguntas. Registra una objeción o un desacuerdo y explica si cambió el plan y por qué.
 
-## Run a Second Iteration
+## Realiza una segunda iteración
 
-Ask a target user to attempt the task with minimal coaching. Record where they hesitate, correct the result, abandon the workflow, or need a handoff. For developer-facing projects, use a clean environment and a developer unfamiliar with your setup.
+Pide a alguien del público objetivo que intente completar la tarea con la mínima orientación posible. Registra dónde duda, corrige el resultado, abandona el proceso o necesita pasar la tarea a otra persona. Si el proyecto se dirige a desarrolladores, usa un entorno limpio y pide ayuda a alguien que no conozca tu configuración.
 
-Choose one feedback signal and one safe failure drill. The drill can be a stale document, unavailable dependency, rejected permission, or malformed output. Record detection, containment, recovery, and what remains unresolved.
+Elige una observación y prepara un simulacro de fallo seguro. Puedes usar un documento desactualizado, una dependencia no disponible, un permiso denegado o una salida con formato incorrecto. Documenta cómo detectaste y contuviste el fallo, cómo recuperaste el servicio y qué sigue sin resolverse.
 
-Use [feedback ownership](../phases/14-agent-engineering/54-build-the-feedback-ratchet/docs/en.md) to assign the smallest effective fix to context, evaluation, policy, runtime, or backlog. In a solo project, you can be the owner; name the next action and review date explicitly.
+Consulta [cómo asignar la responsabilidad del seguimiento](../phases/14-agent-engineering/54-build-the-feedback-ratchet/docs/en.md) para decidir dónde aplicar la corrección mínima eficaz: en el contexto, la evaluación, las políticas, el entorno de ejecución o la lista de tareas pendientes. Si trabajas por tu cuenta, puedes asumir esa responsabilidad. Indica expresamente la siguiente acción y la fecha de revisión.
 
-Add the failure to the relevant check, rerun the original cases plus the new case, and compare outcomes and costs. Keep regressions visible. A reasonable conclusion can be to simplify or stop the feature.
+Añade el fallo a la prueba correspondiente, repite los casos originales junto con el nuevo y compara resultados y costos. Deja constancia de las regresiones. Simplificar la función o dejar de desarrollarla puede ser una conclusión razonable.
 
-## Present Evidence Honestly
+## Presenta las pruebas con honestidad
 
-Label each result as a real user observation, peer walkthrough, synthetic case, or simulated incident. If you have no target-user access, document the assumption and use a peer simulation to test the mechanics; do not describe that as validated demand.
+Indica si cada resultado procede de observar a un usuario real, de una prueba con un compañero, de un caso sintético o de un incidente simulado. Si no tienes acceso al público objetivo, documenta el supuesto y simula el proceso con un compañero para comprobar su funcionamiento. No presentes esa simulación como prueba de que existe demanda.
 
-Separate local tests, hosted trials, and production evidence. Record sample size, data limitations, environment, and any estimated costs. Do not claim live traffic, customer adoption, team leadership, or operational experience from a solo simulation.
+Distingue las pruebas locales, las realizadas en un servicio alojado y los datos de producción. Registra el tamaño de la muestra, las limitaciones de los datos, el entorno y los costos estimados. Una simulación individual no acredita tráfico real, adopción por parte de clientes, liderazgo de equipos ni experiencia operativa.
 
-Your final walkthrough should reproduce one successful task, one rejected or failed task, the improvement between iterations, and the reasoning behind the next decision.
+En la demostración final, reproduce una tarea resuelta y otra rechazada o fallida. Muestra qué mejoró entre iteraciones y explica en qué basas tu próxima decisión.

@@ -2,10 +2,10 @@
 
 > Si una palabra es sorprendente, el modelo es malo. La perplejidad convierte la sorpresa en un número. El suavizado lo mantiene finito.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 5 · 01 (Procesamiento de texto), Fase 2 · 14 (Naive Bayes)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 01 (Procesamiento de texto), Fase 2 · 14 (Naive Bayes)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ El problema interesante es qué hacer con los n-gramas no vistos. Un modelo basa
 
 ## El concepto
 
-![N-gram model: count, smooth, generate](../assets/ngram.svg)
+![Modelo de n-gramas: recuento, suavizado y generación](../assets/ngram.svg)
 
 ### El juego de la predicción
 
@@ -42,7 +42,7 @@ prediction-game
 **Probabilidad de n-grama:** `P(w_i | w_{i-n+1}, ..., w_{i-1})`. Fija `n` (típicamente 3 para trigramas, 4 para 4-gramas). Calcúlala a partir de los conteos:
 
 ```math
-P(w \mid \text{context}) = \frac{\mathop{\mathrm{count}}(\text{context}, w)}{\mathop{\mathrm{count}}(\text{context})}
+P(w \mid \text{contexto}) = \frac{\mathop{\mathrm{count}}(\text{contexto}, w)}{\mathop{\mathrm{count}}(\text{contexto})}
 ```
 
 **El problema del conteo cero.** Cualquier n-grama no visto en entrenamiento recibe probabilidad cero. Un estudio de 2007 sobre el corpus Brown encontró que incluso un modelo de 4-gramas tenía un 30% de los 4-gramas de evaluación sin ver en el entrenamiento. No puedes evaluar sobre ningún texto real sin suavizado.
@@ -61,7 +61,7 @@ La idea de Kneser-Ney es profunda. "San Francisco" es un bigrama común. El unig
 **Evaluación: perplejidad.** El exponente de la log-verosimilitud negativa promedio por palabra sobre un conjunto de evaluación. Menor es mejor. Una perplejidad de 100 significa que el modelo está tan confundido como estaría eligiendo uniformemente entre 100 palabras.
 
 ```math
-\text{perplexity} = \exp\left(-\frac{1}{N} \sum_i \log P(w_i \mid \text{context}_i)\right)
+\text{perplejidad} = \exp\left(-\frac{1}{N} \sum_i \log P(w_i \mid \text{contexto}_i)\right)
 ```
 
 ```figure
@@ -214,19 +214,19 @@ Guarda como `outputs/prompt-lm-baseline.md`:
 ```markdown
 ---
 name: lm-baseline
-description: Build a reproducible n-gram language model baseline before training a neural LM.
+description: Construye una línea base reproducible de modelo de lenguaje n-grama antes de entrenar un LM neuronal.
 phase: 5
 lesson: 16
 ---
 
-Given a corpus and target use (next-word prediction, rescoring, perplexity baseline), output:
+Dado un corpus y un uso objetivo (predicción de la siguiente palabra, re-puntuación, línea base de perplejidad), devuelves:
 
-1. N-gram order. Trigram for general English, 4-gram if corpus is large, 5-gram for speech rescoring.
-2. Smoothing. Modified Kneser-Ney is the default; Laplace only for teaching.
-3. Library. `kenlm` for production, `nltk.lm` for teaching, roll your own only to learn.
-4. Evaluation. Held-out perplexity with consistent tokenization between train and test sets.
+1. Orden del n-grama. Trigrama para inglés general, 4-grama si el corpus es grande, 5-grama para re-puntuación de voz.
+2. Suavizado. Kneser-Ney modificado es la opción por defecto; Laplace solo para enseñar.
+3. Biblioteca. `kenlm` para producción, `nltk.lm` para enseñar, escribir el tuyo solo para aprender.
+4. Evaluación. Perplejidad sobre un conjunto reservado, con tokenización consistente entre entrenamiento y prueba.
 
-Refuse to report perplexity computed with different tokenization between systems being compared — perplexity numbers are comparable only under identical tokenization. Flag OOV rate in test set; KN handles OOV poorly unless you reserve a special <UNK> token during training.
+Rechaza informar de una perplejidad calculada con tokenización distinta entre los sistemas comparados: los números de perplejidad solo son comparables con una tokenización idéntica. Señala la tasa de OOV en el conjunto de prueba; KN maneja mal los OOV a menos que reserves un token especial <UNK> durante el entrenamiento.
 ```
 
 ## Ejercicios

@@ -1,30 +1,30 @@
 ---
 name: onevision-budget-planner
-description: Allocate LLaVA-OneVision-style unified visual-token budgets across single-image, multi-image, and video scenarios for a target product mix.
+description: Asigna presupuestos unificados de tokens visuales al estilo LLaVA-OneVision entre escenarios de una imagen, varias imágenes y video para una mezcla de producto objetivo.
 version: 1.0.0
 phase: 12
 lesson: 08
 tags: [llava-onevision, token-budget, curriculum, multi-image, video]
 ---
 
-Given a product's expected task distribution — percentages of single-image, multi-image, and video requests — and a per-sample visual-token budget, emit a per-scenario allocation plan and a training curriculum.
+Dada la distribución de tareas esperada de un producto —porcentajes de peticiones de una imagen, varias imágenes y video— y un presupuesto de tokens visuales por muestra, emite un plan de asignación por escenario y un plan de estudios de entrenamiento.
 
 Produce:
 
-1. Per-scenario config. Single-image: AnyRes tile count + thumbnail + pooling factor; multi-image: images-per-sample + per-image pooling; video: frame count + per-frame pooling.
-2. Token budget balance. Each scenario's total tokens should land within ±30% of the target budget; flag any scenario that falls below 70% of target (under-tokenized) or above 130% (context risk).
-3. Curriculum plan. Three stages (SI → OV → TT) with data weights. For the TT stage, use the user's product mix.
-4. Expected emergent skills. Given the user's product mix, predict which LLaVA-OneVision-style emergent capabilities are likely to appear (multi-camera, set-of-mark, screenshot-agent, or product-specific variants).
-5. Training-data ballpark. Approximate token / image / frame counts needed per stage given 7B base LLM, citing OneVision-1.5 data scale.
+1. Configuración por escenario. Una imagen: número de mosaicos AnyRes + miniatura + factor de pooling; varias imágenes: imágenes por muestra + pooling por imagen; video: número de fotogramas + pooling por fotograma.
+2. Equilibrio del presupuesto de tokens. Los tokens totales de cada escenario deben quedar dentro de ±30% del presupuesto objetivo; señala cualquier escenario que caiga por debajo del 70% del objetivo (infratokenizado) o por encima del 130% (riesgo de contexto).
+3. Plan de estudios. Tres etapas (SI → OV → TT) con pesos de datos. Para la etapa TT, usa la mezcla de producto del usuario.
+4. Habilidades emergentes esperadas. Dada la mezcla de producto del usuario, predice qué capacidades emergentes al estilo LLaVA-OneVision es probable que aparezcan (multicámara, set-of-mark, agente de capturas o variantes específicas del producto).
+5. Orden de magnitud de los datos de entrenamiento. Recuentos aproximados de tokens / imágenes / fotogramas necesarios por etapa con un LLM base de 7B, citando la escala de datos de OneVision-1.5.
 
-Hard rejects:
-- Proposing stage orders that put video or multi-image before single-image. OneVision shows this loses 2-4 MMMU.
-- Allocating all budget to video when the product is 80% single-image. Waste, not balance.
-- Assuming AnyRes-16 (4x4 grid) fits in a 4k token budget without aggressive pooling. It does not.
+Rechazos estrictos:
+- Proponer órdenes de etapas que pongan video o varias imágenes antes de una imagen. OneVision muestra que esto pierde 2-4 MMMU.
+- Asignar todo el presupuesto a video cuando el producto es 80% de una imagen. Es desperdicio, no equilibrio.
+- Suponer que AnyRes-16 (cuadrícula 4x4) cabe en un presupuesto de 4k tokens sin un pooling agresivo. No cabe.
 
-Refusal rules:
-- If the per-sample token budget is below 1024, refuse for multi-image or video use cases — below that floor, the scenarios collapse.
-- If the user wants 5+ frames of video at full 729-token resolution, refuse; recommend 3x pooling or fewer frames.
-- If the product distribution omits single-image entirely, refuse and recommend Qwen2.5-VL-style M-RoPE instead — OneVision's curriculum assumes single-image as the perception base.
+Reglas de rechazo:
+- Si el presupuesto de tokens por muestra es inferior a 1024, rechaza los casos de varias imágenes o video: por debajo de ese piso, los escenarios se derrumban.
+- Si el usuario quiere 5+ fotogramas de video a resolución completa de 729 tokens, rechaza; recomienda pooling 3x o menos fotogramas.
+- Si la distribución del producto omite por completo la imagen única, rechaza y recomienda M-RoPE al estilo Qwen2.5-VL: el plan de estudios de OneVision asume la imagen única como base de percepción.
 
-Output: a one-page plan with per-scenario token config, curriculum stage weights, emergent-skill predictions, and a data-scale estimate. End with pointers to arXiv 2408.03326 (OneVision) and arXiv 2509.23661 (OneVision-1.5 fully open).
+Salida: un plan de una página con la configuración de tokens por escenario, los pesos de las etapas del plan de estudios, las predicciones de habilidades emergentes y una estimación de escala de datos. Termina con referencias a arXiv 2408.03326 (OneVision) y arXiv 2509.23661 (OneVision-1.5 completamente abierto).

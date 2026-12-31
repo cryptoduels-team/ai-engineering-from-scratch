@@ -16,7 +16,7 @@ related: [coding/bpe-train-loop, coding/bpe-merge-no-overlap]
 updated: 2026-11-03
 ---
 
-Diseña e implementa un tokenizer para un modelo de lenguaje pequeño: entrénalo con un corpus, codifica texto nuevo, decodifica ids de vuelta, y reserva dos special tokens para fronteras de documento y padding. Enuncia las garantías que la suite de tests debe fijar, y explica cómo los special tokens sobreviven tanto al entrenamiento como a la inferencia sin que ningún merge los toque nunca.
+Diseña e implementa un tokenizador para un modelo de lenguaje pequeño: entrénalo con un corpus, codifica texto nuevo, decodifica ids de vuelta, y reserva dos special tokens para fronteras de documento y padding. Enuncia las garantías que la suite de tests debe fijar, y explica cómo los special tokens sobreviven tanto al entrenamiento como a la inferencia sin que ningún merge los toque nunca.
 
 ## Respuesta corta
 
@@ -27,9 +27,9 @@ Los símbolos base son los 256 bytes crudos, así que toda entrada tiene un enco
 ### El pipeline
 
 1. Normaliza el texto a una forma Unicode para que la misma palabra visible reciba los mismos bytes.
-2. Divide por los strings especiales cuando el caller los permite, y mapea cada match a su id reservado.
-3. Pre-tokeniza el texto restante en chunks en las fronteras de espacios y puntuación.
-4. Aplica la tabla de merge a los bytes de cada chunk en orden de entrenamiento, con reemplazo no superpuesto de izquierda a derecha.
+2. Divide por los strings especiales cuando quien hace la llamada los permite, y mapea cada match a su id reservado.
+3. Pre-tokeniza el texto restante en fragmentos en las fronteras de espacios y puntuación.
+4. Aplica la tabla de merge a los bytes de cada fragmento en orden de entrenamiento, con reemplazo no superpuesto de izquierda a derecha.
 5. Concatena los ids.
 
 El decodificado invierte los pasos dos a cinco: expande cada id a sus bytes, donde un id fusionado expande a los bytes de sus dos padres y un id especial reservado expande a los bytes UTF-8 de su string, y decodifica el string de bytes. La normalización no es reversible. Un acento descompuesto vuelve como el carácter compuesto, así que el round trip es exacto solo para texto que ya está en la forma normalizada.
@@ -40,7 +40,7 @@ Sin la división, los merges cruzan fronteras de palabra y el vocabulario se lle
 
 ### Special tokens
 
-Los ids después del bloque de bytes se reservan a mano. El training loop nunca ve los strings especiales, porque el corpus se divide y los strings se remueven antes del conteo de pares, así que ningún target de merge puede ser un id especial y ningún merge puede incluir uno. En inferencia el encoder toma un flag. Con el flag apagado, los caracteres de un string especial son bytes ordinarios y tokenizan como tales. Con el flag encendido, el string exacto se mapea a su id reservado y no está sujeto a ningún merge. El matcher prueba los strings especiales más largos primero para que un string que contiene a otro se matchee completo.
+Los ids después del bloque de bytes se reservan a mano. El training loop nunca ve los strings especiales, porque el corpus se divide y los strings se remueven antes del conteo de pares, así que ningún target de merge puede ser un id especial y ningún merge puede incluir uno. En inferencia el codificador toma un flag. Con el flag apagado, los caracteres de un string especial son bytes ordinarios y tokenizan como tales. Con el flag encendido, el string exacto se mapea a su id reservado y no está sujeto a ningún merge. El matcher prueba los strings especiales más largos primero para que un string que contiene a otro se matchee completo.
 
 ### Las garantías a fijar
 
@@ -59,9 +59,9 @@ El número de ids de una oración held-out baja a medida que crece el presupuest
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué los primeros 256 ids se reservan para bytes en vez de para los caracteres del corpus? Expected: cualquier entrada, incluyendo texto en scripts que el corpus nunca tuvo, puede entonces codificarse sin un token desconocido.
-- **Nivel 4:** ¿Dónde encajan los marcadores de template de chat en este diseño? Expected: son special tokens como el token de frontera, matcheados exactamente antes de los merges, con ids fijos sobre los que el modelo fue entrenado; un template equivocado pone la entrada fuera de la distribución de entrenamiento.
-- **Nivel 4:** ¿Cómo proteges un modelo desplegado de un tokenizer que deriva? Expected: hashea la tabla de merge y el mapa de special tokens, y verifica el hash en el pipeline antes del entrenamiento y antes de servir; una tabla distinta decodifica ids distintos.
+- **Nivel 3:** ¿Por qué los primeros 256 ids se reservan para bytes en vez de para los caracteres del corpus? Esperado: cualquier entrada, incluyendo texto en scripts que el corpus nunca tuvo, puede entonces codificarse sin un token desconocido.
+- **Nivel 4:** ¿Dónde encajan los marcadores de template de chat en este diseño? Esperado: son special tokens como el token de frontera, matcheados exactamente antes de los merges, con ids fijos sobre los que el modelo fue entrenado; un template equivocado pone la entrada fuera de la distribución de entrenamiento.
+- **Nivel 4:** ¿Cómo proteges un modelo desplegado de un tokenizador que deriva? Esperado: calcula el hash de la tabla de merge y el mapa de special tokens, y verifica el hash en el pipeline antes del entrenamiento y antes de servir; una tabla distinta decodifica ids distintos.
 
 ## Respuestas equivocadas
 

@@ -2,7 +2,7 @@
 
 > Esta página explica los bloques con clave de hash, la evicción, y los grupos KV para modelos híbridos.
 
-vLLM empezó como un paper sobre una idea: guardar la caché KV en bloques de tamaño fijo, igual que un sistema operativo guarda memoria en páginas. Al terminar esta sección puedes explicar cómo vLLM vuelve a encontrar un bloque para un prefijo repetido. También puedes decir qué bloque sale primero.
+vLLM empezó como un paper sobre una idea: guardar la caché KV en bloques de tamaño fijo. Es igual que un sistema operativo guarda memoria en páginas. Al terminar esta sección puedes explicar cómo vLLM vuelve a encontrar un bloque para un prefijo repetido. También puedes decir qué bloque sale primero.
 
 ## Bloques, no un buffer por petición
 
@@ -16,7 +16,7 @@ Cuando un bloque se llena, vLLM calcula un hash de sus tokens junto con el hash 
 
 Una petición nueva calcula la misma cadena de hashes sobre su prompt. El engine busca cada hash en un mapa y se detiene en el primer fallo. Cada bloque antes del fallo es un acierto, y sus tokens no necesitan cómputo. Solo se guardan en caché bloques completos, así que la última parte de un prompt de menos de 16 tokens siempre se calcula.
 
-Desde la versión 0.11, el hash es SHA-256 por defecto. Existe un hash más rápido como opción, pero la documentación advierte que una colisión podría regresar las entradas de caché equivocadas, o filtrar datos entre inquilinos.
+Desde la versión 0.11, el hash es SHA-256 por defecto. Existe un hash más rápido como opción. Pero la documentación advierte que una colisión podría regresar las entradas de caché equivocadas, o filtrar datos entre inquilinos.
 
 ```figure
 id: fig-8-3
@@ -28,7 +28,7 @@ caption: Los bloques de color pertenecen a la petición del mismo color. Los blo
 
 ## Evicción
 
-Un bloque que ninguna petición usa pasa a una lista de libres, y conserva su hash. Una petición posterior con el mismo prefijo aún puede usarlo. Cuando vLLM necesita un bloque nuevo, toma el bloque al inicio de la lista de libres, que es el que lleva más tiempo sin usar. Solo entonces el contenido viejo desaparece.
+Un bloque que ninguna petición usa pasa a una lista de libres, y conserva su hash. Una petición posterior con el mismo prefijo aún puede usarlo. Cuando vLLM necesita un bloque nuevo, toma el bloque al inicio de la lista de libres. Es el que lleva más tiempo sin usar. Solo entonces el contenido viejo desaparece.
 
 Así que la caché es el pool. No existe una memoria de caché separada, y un servidor ocupado conserva menos prefijos viejos que uno inactivo.
 

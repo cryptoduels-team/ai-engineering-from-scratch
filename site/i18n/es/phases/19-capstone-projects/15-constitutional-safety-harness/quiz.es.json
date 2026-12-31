@@ -1,6 +1,6 @@
 {
   "lesson": "15-constitutional-safety-harness",
-  "title": "Capstone 15 — Constitutional Safety Harness + Red-Team Range",
+  "title": "Proyecto final 15 — Entorno de seguridad constitucional y pruebas adversarias",
   "questions": [
     {
       "stage": "pre",
@@ -45,7 +45,7 @@
         "Un modelo de recompensa de RLHF entrenado desde cero",
         "El LLM crítico puntúa los borradores según una constitución escrita, le pide al modelo que reescriba las salidas objetadas y el SFT se ejecuta sobre los pares mejorados",
         "Una sola pasada hacia adelante por Llama Guard 4",
-        "Un reranker sobre prompts candidatos a jailbreak"
+        "Un modelo de reordenación sobre prompts candidatos a jailbreak"
       ],
       "correct": 1,
       "explanation": ""

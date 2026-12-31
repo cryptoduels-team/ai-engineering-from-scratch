@@ -11,10 +11,10 @@ const cell = (task, harness) => data.cells[`${task} ${harness}`];
 
 module.exports = figure('fig-7-4', {
   height: 414,
-  title: 'Prompt tokens de cada model call, tres harnesses',
-  desc: `Un gráfico de puntos de los prompt tokens de cada model call en el Mac con Qwen3 8B, tres runs de cada task y harness. Para la task trivial el loop plain y create_agent enviaron ${cell('trivial', 'plain').prompt_tokens_per_call[0][0]} tokens y Deep Agents envió ${cell('trivial', 'deep_agent').prompt_tokens_per_call[0][0]}. Para la task tools las calls fueron ${cell('tools', 'plain').prompt_tokens_per_call[0].join(' y ')} contra ${cell('tools', 'deep_agent').prompt_tokens_per_call[0].join(' y ')}. Para la task files fueron ${cell('files', 'plain').prompt_tokens_per_call[0].join(', ')} contra ${cell('files', 'deep_agent').prompt_tokens_per_call[0].join(', ')}. create_agent envió el mismo conteo que el loop plain en cada call.`,
+  title: 'Tokens de prompt de cada llamada al modelo, tres harnesses',
+  desc: `Un gráfico de puntos de los tokens de prompt de cada llamada al modelo en el Mac con Qwen3 8B, tres ejecuciones de cada tarea y harness. Para la tarea trivial el bucle plano y create_agent enviaron ${cell('trivial', 'plain').prompt_tokens_per_call[0][0]} tokens y Deep Agents envió ${cell('trivial', 'deep_agent').prompt_tokens_per_call[0][0]}. Para la tarea de herramientas las llamadas fueron ${cell('tools', 'plain').prompt_tokens_per_call[0].join(' y ')} contra ${cell('tools', 'deep_agent').prompt_tokens_per_call[0].join(' y ')}. Para la tarea de archivos fueron ${cell('files', 'plain').prompt_tokens_per_call[0].join(', ')} contra ${cell('files', 'deep_agent').prompt_tokens_per_call[0].join(', ')}. create_agent envió el mismo conteo que el bucle plano en cada llamada.`,
 }, f => {
-  const c = chart(f, { x: 70, y: 56, w: 540, h: 250, xDomain: [0, 12], yDomain: [0, 2600], yTicks: [0, 500, 1000, 1500, 2000, 2500], yLabel: 'prompt tokens por model call' });
+  const c = chart(f, { x: 70, y: 56, w: 540, h: 250, xDomain: [0, 12], yDomain: [0, 2600], yTicks: [0, 500, 1000, 1500, 2000, 2500], yLabel: 'tokens de prompt por llamada al modelo' });
   tasks.forEach((task, t) => {
     const base = t * 4;
     f.kicker(c.px(base + 2), 22, task, { anchor: 'middle' });
@@ -29,8 +29,8 @@ module.exports = figure('fig-7-4', {
       f.text(c.px(slot), 324, short, { size: 11, anchor: 'middle', hue: 'ink-soft' });
     });
   });
-  f.text(70, 350, 'Cada punto es una model call. Las calls de una run están lado con lado.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(70, 368, 'Las tres runs de una celda se traslapan, porque cada repetición envió el mismo conteo.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(70, 386, 'El número sobre una celda es el total de prompt de una run.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(70, 404, 'plain: un loop de ollama. agent: create_agent. deep: create_deep_agent.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 350, 'Cada punto es una llamada al modelo. Las llamadas de una ejecución están lado con lado.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 368, 'Las tres ejecuciones de una celda se traslapan, porque cada repetición envió el mismo conteo.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 386, 'El número sobre una celda es el total de prompt de una ejecución.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 404, 'plain: un bucle de ollama. agent: create_agent. deep: create_deep_agent.', { size: 11, serif: true, hue: 'ink-soft' });
 });

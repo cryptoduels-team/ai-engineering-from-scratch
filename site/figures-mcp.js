@@ -172,10 +172,10 @@
     var scenarioControls = el('div', {
       class: 'mcp-lab__scenarios',
       role: 'group',
-      'aria-label': spec.scenarioLabel || 'Scenario'
+      'aria-label': spec.scenarioLabel || 'Escenario'
     });
     var scenarioBlock = el('div', { class: 'mcp-lab__control-block' }, [
-      el('div', { class: 'mcp-lab__control-label' }, [spec.scenarioLabel || 'Scenario']),
+      el('div', { class: 'mcp-lab__control-label' }, [spec.scenarioLabel || 'Escenario']),
       scenarioControls
     ]);
 
@@ -185,10 +185,10 @@
       var choiceControls = el('div', {
         class: 'mcp-lab__choices',
         role: 'group',
-        'aria-label': spec.choiceLabel || 'Decision'
+        'aria-label': spec.choiceLabel || 'Decisión'
       });
       choiceBlock = el('div', { class: 'mcp-lab__control-block' }, [
-        el('div', { class: 'mcp-lab__control-label' }, [spec.choiceLabel || 'Decision']),
+        el('div', { class: 'mcp-lab__control-label' }, [spec.choiceLabel || 'Decisión']),
         choiceControls
       ]);
       spec.choices.forEach(function (choice) {
@@ -202,11 +202,11 @@
       });
     }
 
-    var pipeline = el('div', { class: 'mcp-lab__pipeline', 'aria-label': 'Protocol stages' });
+    var pipeline = el('div', { class: 'mcp-lab__pipeline', 'aria-label': 'Etapas del protocolo' });
     var stageViews = [];
     var evidencePre = el('pre', { tabindex: '0' });
     var evidence = el('details', { class: 'mcp-lab__evidence', open: 'open' }, [
-      el('summary', {}, [spec.evidenceLabel || 'Wire evidence']),
+      el('summary', {}, [spec.evidenceLabel || 'Evidencia de cable']),
       evidencePre
     ]);
     var workspace = el('div', { class: 'mcp-lab__workspace' }, [pipeline, evidence]);
@@ -218,7 +218,7 @@
       'aria-atomic': 'true'
     });
     var result = el('div', { class: 'mcp-lab__result' }, [status, verdict]);
-    var action = makeButton('mcp-lab__action', spec.actionLabel || 'Evaluate', false);
+    var action = makeButton('mcp-lab__action', spec.actionLabel || 'Evaluar', false);
     var actions = el('div', { class: 'mcp-lab__actions' }, [action]);
     var caption = el('figcaption');
     var bodyKids = [prompt, scenarioBlock];
@@ -314,8 +314,8 @@
     { id: 'tools-list', label: 'tools/list', method: 'tools/list', idValue: 2 },
     { id: 'tools-call', label: 'tools/call', method: 'tools/call', idValue: 3, name: 'notes_search' },
     { id: 'resource-read', label: 'resources/read', method: 'resources/read', idValue: 4, uri: 'notes://42' },
-    { id: 'unsupported', label: 'Unsupported version', method: 'tools/list', idValue: 5, bodyVersion: '2027-01-01', headerVersion: '2027-01-01' },
-    { id: 'mismatch', label: 'Header/body mismatch', method: 'tools/call', idValue: 6, name: 'notes_search', bodyVersion: '2027-01-01', headerVersion: VERSION }
+    { id: 'unsupported', label: 'Versión no soportada', method: 'tools/list', idValue: 5, bodyVersion: '2027-01-01', headerVersion: '2027-01-01' },
+    { id: 'mismatch', label: 'Discrepancia cabecera/cuerpo', method: 'tools/call', idValue: 6, name: 'notes_search', bodyVersion: '2027-01-01', headerVersion: VERSION }
   ];
 
   function evaluateRequestScenario(scenario) {
@@ -330,17 +330,17 @@
     var stages;
 
     if (headers['MCP-Protocol-Version'] !== bodyVersion) {
-      var mismatchError = rpcError(scenario.idValue, -32020, 'Mirrored MCP metadata does not match the JSON-RPC body', {
+      var mismatchError = rpcError(scenario.idValue, -32020, 'Los metadatos MCP espejados no coinciden con el cuerpo JSON-RPC', {
         header: headers['MCP-Protocol-Version'],
         body: bodyVersion
       });
       stages = [
-        stage('Course host', 'Sends one self-contained tools/call request.', 'pass'),
-        stage('HTTP edge', 'Detects version disagreement before routing.', 'fail'),
-        stage('Replica pool', 'No replica receives an ambiguous request.', ''),
-        stage('Response', 'HTTP 400 with JSON-RPC error -32020.', 'focus')
+        stage('Anfitrión del curso', 'Envía una solicitud tools/call autocontenida.', 'pass'),
+        stage('Borde HTTP', 'Detecta la discrepancia de versión antes de enrutar.', 'fail'),
+        stage('Pool de réplicas', 'Ninguna réplica recibe una solicitud ambigua.', ''),
+        stage('Respuesta', 'HTTP 400 con el error JSON-RPC -32020.', 'focus')
       ];
-      return outcome('protocol-error', 'fail', 'HTTP 400 · -32020', 'Reject before dispatch. A routing header cannot disagree with the authoritative request body.', 'The same request can reach any replica only after the edge proves the mirrored header and body fields are identical.', {
+      return outcome('protocol-error', 'fail', 'HTTP 400 · -32020', 'Rechaza antes de despachar. Una cabecera de enrutamiento no puede discrepar del cuerpo autoritativo de la solicitud.', 'La misma solicitud puede alcanzar cualquier réplica solo después de que el borde pruebe que los campos espejados de cabecera y cuerpo son idénticos.', {
         request: { headers: headers, body: body },
         response: { httpStatus: 400, body: mismatchError }
       }, stages);
@@ -352,12 +352,12 @@
         supported: [VERSION]
       });
       stages = [
-        stage('Course host', 'Repeats version and capabilities on this request.', 'pass'),
-        stage('Replica B', 'Validates the requested revision independently.', 'fail'),
-        stage('Dispatcher', 'Does not run tools/list under an unknown contract.', ''),
-        stage('Response', 'HTTP 400 with supported revision data.', 'focus')
+        stage('Anfitrión del curso', 'Repite versión y capacidades en esta solicitud.', 'pass'),
+        stage('Replica B', 'Valida la revisión solicitada de forma independiente.', 'fail'),
+        stage('Despachador', 'No ejecuta tools/list bajo un contrato desconocido.', ''),
+        stage('Respuesta', 'HTTP 400 con datos de revisión soportada.', 'focus')
       ];
-      return outcome('unsupported-version', 'fail', 'HTTP 400 · -32022', 'Retry with a new JSON-RPC id only after selecting a mutually supported revision.', 'Version negotiation is an ordinary error and retry, not a hidden initialization session.', {
+      return outcome('unsupported-version', 'fail', 'HTTP 400 · -32022', 'Reintenta con un nuevo id JSON-RPC solo después de seleccionar una revisión mutuamente soportada.', 'La negociación de versión es un error y reintento ordinario, no una sesión de inicialización oculta.', {
         request: { headers: headers, body: body },
         response: { httpStatus: 400, body: versionError }
       }, stages);
@@ -368,7 +368,7 @@
       result = completeResult({
         supportedVersions: [VERSION],
         capabilities: { tools: { listChanged: true } },
-        instructions: 'Call notes_search with a bounded query.',
+        instructions: 'Llama a notes_search con una consulta acotada.',
         ttlMs: 30000,
         cacheScope: 'public'
       }, 'notes-replica-b');
@@ -402,12 +402,12 @@
     }
     var response = rpcResult(scenario.idValue, result);
     stages = [
-      stage('Course host', 'Sends version, capabilities, and client metadata.', 'pass'),
-      stage(scenario.idValue % 2 ? 'Replica B' : 'Replica A', 'Validates this request without connection history.', 'pass'),
-      stage('MCP dispatcher', 'Runs ' + scenario.method + ' with method-specific validation.', 'focus'),
-      stage('Typed result', 'Returns resultType complete and serving implementation metadata.', 'pass')
+      stage('Anfitrión del curso', 'Envía versión, capacidades, y metadatos de cliente.', 'pass'),
+      stage(scenario.idValue % 2 ? 'Replica B' : 'Replica A', 'Valida esta solicitud sin historial de conexión.', 'pass'),
+      stage('Despachador MCP', 'Ejecuta ' + scenario.method + ' con validación específica del método.', 'focus'),
+      stage('Resultado tipado', 'Devuelve resultType complete y metadatos de la implementación sirviendo.', 'pass')
     ];
-    return outcome('complete', 'pass', 'resultType · complete', 'The request is portable across replicas because every protocol dependency is present in the envelope.', 'Discovery is optional before a call. Per-request metadata and typed results are the actual stateless boundary.', {
+    return outcome('complete', 'pass', 'resultType · complete', 'La solicitud es portable entre réplicas porque cada dependencia del protocolo está presente en el sobre.', 'El descubrimiento es opcional antes de una llamada. Los metadatos por solicitud y los resultados tipados son la frontera real sin estado.', {
       request: { headers: headers, body: body },
       response: { httpStatus: 200, body: response }
     }, stages);
@@ -415,23 +415,23 @@
 
   function requestExplorer(host) {
     makeLab(host, {
-      title: 'STATELESS REQUEST EXPLORER',
-      hint: 'one request, any replica',
-      prompt: 'Select a wire case. The validator compares mirrored metadata, checks the revision, dispatches one envelope, and derives the only legal response shape.',
-      scenarioLabel: 'Request case',
-      actionLabel: 'Validate request again',
-      evidenceLabel: 'HTTP and JSON-RPC transcript',
+      title: 'EXPLORADOR DE SOLICITUDES SIN ESTADO',
+      hint: 'una solicitud, cualquier réplica',
+      prompt: 'Selecciona un caso de cable. El validador compara metadatos espejados, revisa la revisión, despacha un sobre, y deriva la única forma de respuesta legal.',
+      scenarioLabel: 'Caso de solicitud',
+      actionLabel: 'Validar solicitud de nuevo',
+      evidenceLabel: 'Transcripción HTTP y JSON-RPC',
       scenarios: requestScenarios,
       evaluate: evaluateRequestScenario
     });
   }
 
   var transportScenarios = [
-    { id: 'json', label: 'JSON response', method: 'tools/list', requestId: 21, mode: 'json', verb: 'POST' },
-    { id: 'request-sse', label: 'Request-scoped SSE', method: 'tools/call', requestId: 41, mode: 'request-sse', verb: 'POST', name: 'index_project' },
+    { id: 'json', label: 'Respuesta JSON', method: 'tools/list', requestId: 21, mode: 'json', verb: 'POST' },
+    { id: 'request-sse', label: 'SSE por solicitud', method: 'tools/call', requestId: 41, mode: 'request-sse', verb: 'POST', name: 'index_project' },
     { id: 'listen', label: 'subscriptions/listen', method: 'subscriptions/listen', requestId: 'listen-1', mode: 'listen', verb: 'POST' },
-    { id: 'get', label: 'Invalid GET', method: 'server/discover', requestId: 51, mode: 'invalid', verb: 'GET' },
-    { id: 'delete', label: 'Invalid DELETE', method: 'server/discover', requestId: 52, mode: 'invalid', verb: 'DELETE' }
+    { id: 'get', label: 'GET no válido', method: 'server/discover', requestId: 51, mode: 'invalid', verb: 'GET' },
+    { id: 'delete', label: 'DELETE no válido', method: 'server/discover', requestId: 52, mode: 'invalid', verb: 'DELETE' }
   ];
 
   function evaluateTransport(scenario) {
@@ -445,12 +445,12 @@
 
     if (scenario.verb !== 'POST') {
       stages = [
-        stage('Course host', 'Attempts ' + scenario.verb + ' /mcp.', 'fail'),
-        stage('HTTP route', 'Allows modern protocol traffic only through POST.', 'focus'),
-        stage('MCP dispatcher', 'Never receives a JSON-RPC message.', ''),
-        stage('Response', 'Returns 405 with POST in Allow.', 'pass')
+        stage('Anfitrión del curso', 'Intenta ' + scenario.verb + ' /mcp.', 'fail'),
+        stage('Ruta HTTP', 'Permite tráfico del protocolo moderno solo vía POST.', 'focus'),
+        stage('Despachador MCP', 'Nunca recibe un mensaje JSON-RPC.', ''),
+        stage('Respuesta', 'Devuelve 405 con POST en Allow.', 'pass')
       ];
-      return outcome('method-not-allowed', 'fail', 'HTTP 405', 'Modern Streamable HTTP has no standalone ' + scenario.verb + ' control channel.', 'Use a POST request for each JSON-RPC message. Long-lived changes use subscriptions/listen on that POST response.', {
+      return outcome('method-not-allowed', 'fail', 'HTTP 405', 'El Streamable HTTP moderno no tiene un canal de control ' + scenario.verb + ' independiente.', 'Usa una solicitud POST por cada mensaje JSON-RPC. Los cambios de larga duración usan subscriptions/listen sobre esa respuesta POST.', {
         request: { method: scenario.verb, path: '/mcp', headers: headers, body: scenario.verb === 'GET' ? null : body },
         response: { httpStatus: 405, headers: { Allow: 'POST' }, body: null }
       }, stages);
@@ -463,17 +463,17 @@
         isError: false
       }, 'indexer-replica-c'));
       stages = [
-        stage('Course host', 'POSTs tools/call id 41.', 'pass'),
-        stage('Replica C', 'Keeps only this response open.', 'pass'),
-        stage('SSE frames', 'Server sends progress related to request id 41.', 'focus'),
-        stage('Final frame', 'Returns id 41 then closes the stream.', 'pass')
+        stage('Anfitrión del curso', 'Hace POST de tools/call id 41.', 'pass'),
+        stage('Replica C', 'Mantiene abierta solo esta respuesta.', 'pass'),
+        stage('Frames SSE', 'El servidor envía progreso relacionado con la solicitud id 41.', 'focus'),
+        stage('Frame final', 'Devuelve el id 41 y luego cierra el stream.', 'pass')
       ];
-      return outcome('request-sse', 'pass', '200 · text/event-stream', 'Progress and the final result belong to one request. Closing the response cancels that in-flight request.', 'Request-scoped SSE is a response format, not a reusable protocol session or reverse-request channel.', {
+      return outcome('request-sse', 'pass', '200 · text/event-stream', 'El progreso y el resultado final pertenecen a una solicitud. Cerrar la respuesta cancela esa solicitud en vuelo.', 'El SSE por solicitud es un formato de respuesta, no una sesión de protocolo reutilizable ni un canal de solicitud inversa.', {
         request: { method: 'POST', path: '/mcp', headers: headers, body: body },
         response: {
           httpStatus: 200,
           contentType: 'text/event-stream',
-          progressDirection: 'server-to-client on the request-scoped response',
+          progressDirection: 'servidor → cliente sobre la respuesta con alcance del request',
           events: [
             { jsonrpc: '2.0', method: 'notifications/progress', params: { progressToken: 'index-41', progress: 0.5 } },
             final
@@ -486,12 +486,12 @@
     if (scenario.mode === 'listen') {
       var subscriptionMeta = { 'io.modelcontextprotocol/subscriptionId': 'listen-1' };
       stages = [
-        stage('Course host', 'POSTs subscriptions/listen id listen-1.', 'pass'),
-        stage('Replica A', 'Accepts only requested notification families.', 'pass'),
-        stage('SSE acknowledgement', 'Correlates events with subscription id.', 'focus'),
-        stage('Reconnect rule', 'New listen id plus resource refetch after a drop.', 'pass')
+        stage('Anfitrión del curso', 'Hace POST de subscriptions/listen id listen-1.', 'pass'),
+        stage('Replica A', 'Acepta solo las familias de notificaciones solicitadas.', 'pass'),
+        stage('Reconocimiento SSE', 'Correlaciona eventos con el id de suscripción.', 'focus'),
+        stage('Regla de reconexión', 'Nuevo id de listen más reconsulta del recurso tras una caída.', 'pass')
       ];
-      return outcome('subscription', 'pass', '200 · subscribed', 'The request id is the subscription id. Events never turn the stream into a protocol session.', 'A dropped subscription is re-opened as a new request, then affected data is fetched again under current authorization.', {
+      return outcome('subscription', 'pass', '200 · subscribed', 'El id de solicitud es el id de suscripción. Los eventos nunca convierten el stream en una sesión de protocolo.', 'Una suscripción caída se reabre como una nueva solicitud, y luego los datos afectados se vuelven a consultar bajo la autorización actual.', {
         request: { method: 'POST', path: '/mcp', headers: headers, body: body },
         response: {
           httpStatus: 200,
@@ -507,12 +507,12 @@
 
     var listResponse = rpcResult(21, completeResult({ tools: [], ttlMs: 30000, cacheScope: 'public' }, 'catalog-replica-b'));
     stages = [
-      stage('Course host', 'POSTs one tools/list request.', 'pass'),
-      stage('Replica B', 'Validates version and capabilities on arrival.', 'pass'),
-      stage('Dispatcher', 'Builds a deterministic list result.', 'focus'),
-      stage('HTTP response', 'Returns application/json and closes.', 'pass')
+      stage('Anfitrión del curso', 'Hace POST de una solicitud tools/list.', 'pass'),
+      stage('Replica B', 'Valida versión y capacidades al llegar.', 'pass'),
+      stage('Despachador', 'Construye un resultado de lista determinista.', 'focus'),
+      stage('Respuesta HTTP', 'Devuelve application/json y cierra.', 'pass')
     ];
-    return outcome('json', 'pass', '200 · application/json', 'A normal call is one POST and one complete JSON response.', 'No connection affinity is required. Another request may reach a different healthy replica.', {
+    return outcome('json', 'pass', '200 · application/json', 'Una llamada normal es un POST y una respuesta JSON completa.', 'No se requiere afinidad de conexión. Otra solicitud puede alcanzar una réplica saludable diferente.', {
       request: { method: 'POST', path: '/mcp', headers: headers, body: body },
       response: { httpStatus: 200, contentType: 'application/json', body: listResponse }
     }, stages);
@@ -520,23 +520,23 @@
 
   function transportLab(host) {
     makeLab(host, {
-      title: 'STATELESS STREAMABLE HTTP WIRE LAB',
-      hint: 'choose the response mode',
-      prompt: 'Change the HTTP case and inspect which response body or stream is legal. Every modern JSON-RPC message enters through POST /mcp.',
-      scenarioLabel: 'Transport case',
-      actionLabel: 'Inspect wire again',
-      evidenceLabel: 'Request and response',
+      title: 'LAB DE CABLE STREAMABLE HTTP SIN ESTADO',
+      hint: 'elige el modo de respuesta',
+      prompt: 'Cambia el caso HTTP e inspecciona qué cuerpo o stream de respuesta es legal. Cada mensaje JSON-RPC moderno entra por POST /mcp.',
+      scenarioLabel: 'Caso de transporte',
+      actionLabel: 'Inspeccionar cable de nuevo',
+      evidenceLabel: 'Solicitud y respuesta',
       scenarios: transportScenarios,
       evaluate: evaluateTransport
     });
   }
 
   var primitiveScenarios = [
-    { id: 'issue-details', label: 'Issue details', expected: 'resource', chooser: 'Host or user', name: 'tracker://issues/184', reason: 'Stable URI-addressed content.' },
-    { id: 'create-issue', label: 'Create issue', expected: 'tool', chooser: 'Model or application', name: 'issues_create', reason: 'Performs a validated mutation.' },
-    { id: 'sprint-review', label: 'Sprint review template', expected: 'prompt', chooser: 'User through host UI', name: 'sprint_review', reason: 'Starts a reusable message workflow.' },
-    { id: 'project-policy', label: 'Project policy', expected: 'resource', chooser: 'Host or user', name: 'tracker://projects/atlas/policy', reason: 'Readable content with a stable address.' },
-    { id: 'close-issue', label: 'Close issue', expected: 'tool', chooser: 'Model or application', name: 'issues_close', reason: 'Changes external state.' }
+    { id: 'issue-details', label: 'Detalles del issue', expected: 'resource', chooser: 'Anfitrión o usuario', name: 'tracker://issues/184', reason: 'Contenido con URI estable.' },
+    { id: 'create-issue', label: 'Crear issue', expected: 'tool', chooser: 'Modelo o aplicación', name: 'issues_create', reason: 'Realiza una mutación validada.' },
+    { id: 'sprint-review', label: 'Plantilla de revisión de sprint', expected: 'prompt', chooser: 'Usuario vía UI del anfitrión', name: 'sprint_review', reason: 'Inicia un flujo de mensajes reutilizable.' },
+    { id: 'project-policy', label: 'Política del proyecto', expected: 'resource', chooser: 'Anfitrión o usuario', name: 'tracker://projects/atlas/policy', reason: 'Contenido legible con una dirección estable.' },
+    { id: 'close-issue', label: 'Cerrar issue', expected: 'tool', chooser: 'Modelo o aplicación', name: 'issues_close', reason: 'Cambia el estado externo.' }
   ];
 
   function primitiveEvidence(scenario) {
@@ -556,8 +556,8 @@
         discovery: 'prompts/list',
         invocation: rpcRequest(72, 'prompts/get', { name: scenario.name, arguments: { sprint: '24' } }, {}),
         result: rpcResult(72, completeResult({
-          description: 'Review one sprint with the team.',
-          messages: [{ role: 'user', content: { type: 'text', text: 'Review sprint 24 outcomes and risks.' } }]
+          description: 'Revisa un sprint con el equipo.',
+          messages: [{ role: 'user', content: { type: 'text', text: 'Revisa resultados y riesgos del sprint 24.' } }]
         }, 'tracker-server'))
       };
     }
@@ -575,12 +575,12 @@
   function evaluatePrimitive(scenario, choice) {
     var correct = choice === scenario.expected;
     var stages = [
-      stage('Learner intent', scenario.label + ' is selected.', 'pass'),
-      stage('Selection owner', scenario.chooser + ' chooses this capability.', 'pass'),
-      stage('Native surface', (choice || 'No choice') + ' selected.', correct ? 'focus' : 'fail'),
-      stage('Wire contract', correct ? 'Uses ' + scenario.expected + ' discovery and invocation.' : 'Would expose the wrong host interaction.', correct ? 'pass' : '')
+      stage('Intención del aprendiz', scenario.label + ' está seleccionado.', 'pass'),
+      stage('Dueño de la selección', scenario.chooser + ' elige esta capacidad.', 'pass'),
+      stage('Superficie nativa', (choice || 'Sin elección') + ' seleccionado.', correct ? 'focus' : 'fail'),
+      stage('Contrato de cable', correct ? 'Usa descubrimiento e invocación ' + scenario.expected + '.' : 'Expondría la interacción de anfitrión equivocada.', correct ? 'pass' : '')
     ];
-    return outcome(correct ? 'correct' : 'incorrect', correct ? 'pass' : 'fail', correct ? 'Correct · ' + scenario.expected : 'Try again', correct ? scenario.reason : 'Classify by who chooses and what the consumer expects, not by which handler is easiest to code.', 'The primitive determines discovery, invocation, caching, authorization, and the host surface. One capability should not be exposed three ways by default.', {
+    return outcome(correct ? 'correct' : 'incorrect', correct ? 'pass' : 'fail', correct ? 'Correcto · ' + scenario.expected : 'Inténtalo de nuevo', correct ? scenario.reason : 'Clasifica por quién elige y qué espera el consumidor, no por qué handler es más fácil de codear.', 'La primitiva determina descubrimiento, invocación, caché, autorización, y la superficie del anfitrión. Una capacidad no debería exposerse de tres formas por defecto.', {
       selectedPrimitive: choice,
       expectedPrimitive: scenario.expected,
       selectionOwner: scenario.chooser,
@@ -590,30 +590,30 @@
 
   function primitiveClassifier(host) {
     makeLab(host, {
-      title: 'MCP PRIMITIVE CLASSIFIER',
-      hint: 'classify by consumer intent',
-      prompt: 'Choose a project-tracker capability, then classify it as a Tool, Resource, or Prompt. The lab reveals the native wire only after deriving the expected primitive.',
-      scenarioLabel: 'Capability',
-      choiceLabel: 'Your classification',
+      title: 'CLASIFICADOR DE PRIMITIVAS MCP',
+      hint: 'clasifica por intención del consumidor',
+      prompt: 'Elige una capacidad de un rastreador de proyectos, y clasifícala como Tool, Resource, o Prompt. El lab revela el cable nativo solo después de derivar la primitiva esperada.',
+      scenarioLabel: 'Capacidad',
+      choiceLabel: 'Tu clasificación',
       defaultChoice: 'tool',
       choices: [
         { value: 'tool', label: 'Tool' },
         { value: 'resource', label: 'Resource' },
         { value: 'prompt', label: 'Prompt' }
       ],
-      actionLabel: 'Check classification again',
-      evidenceLabel: 'Derived native wire',
+      actionLabel: 'Revisar clasificación de nuevo',
+      evidenceLabel: 'Cable nativo derivado',
       scenarios: primitiveScenarios,
       evaluate: evaluatePrimitive
     });
   }
 
   var retryScenarios = [
-    { id: 'valid', label: 'Valid retry', mutation: 'none' },
-    { id: 'reused-id', label: 'Reused JSON-RPC id', mutation: 'id' },
-    { id: 'altered-state', label: 'Altered requestState', mutation: 'state' },
-    { id: 'missing-capability', label: 'Missing Sampling capability', mutation: 'capability' },
-    { id: 'wrong-key', label: 'Wrong response key', mutation: 'key' }
+    { id: 'valid', label: 'Reintento válido', mutation: 'none' },
+    { id: 'reused-id', label: 'Id JSON-RPC reutilizado', mutation: 'id' },
+    { id: 'altered-state', label: 'requestState alterado', mutation: 'state' },
+    { id: 'missing-capability', label: 'Capacidad Sampling ausente', mutation: 'capability' },
+    { id: 'wrong-key', label: 'Clave de respuesta errónea', mutation: 'key' }
   ];
 
   function retryTranscript(scenario) {
@@ -658,7 +658,7 @@
     var failure = null;
     var failureStage = 0;
     if (scenario.mutation === 'capability') {
-      failure = rpcError(101, -32021, 'Required client capability is missing', { requiredCapabilities: { sampling: {} } });
+      failure = rpcError(101, -32021, 'Falta la capacidad requerida del cliente', { requiredCapabilities: { sampling: {} } });
       failureStage = 2;
     } else if (scenario.mutation === 'id') {
       failure = rpcError(101, -32602, 'MRTR retry must use a fresh JSON-RPC id', { originalId: 101, retryId: 101 });
@@ -667,20 +667,20 @@
       failure = rpcError(102, -32602, 'Invalid requestState', { reason: 'integrity check failed' });
       failureStage = 4;
     } else if (scenario.mutation === 'key') {
-      failure = rpcError(102, -32602, 'inputResponses do not match outstanding inputRequests', { expected: ['pick_files'], received: ['pick_file'] });
+      failure = rpcError(102, -32602, 'inputResponses no coincide con inputRequests pendientes', { expected: ['pick_files'], received: ['pick_file'] });
       failureStage = 4;
     }
 
     var stages = [
-      stage('Original request', 'tools/call id 101 repeats version and client capabilities.', 'pass'),
-      stage('Input required', 'Server embeds pick_files and an opaque requestState.', failureStage === 2 ? 'fail' : 'pass'),
-      stage('Host fulfillment', 'Host applies model and approval policy.', failureStage === 2 ? '' : 'pass'),
-      stage('Fresh retry', 'Same method and arguments, keyed response, exact state, new id.', failureStage === 4 ? 'fail' : 'focus'),
-      stage('Final result', failure ? 'Not reached.' : 'resultType complete under id 102.', failure ? '' : 'pass')
+      stage('Solicitud original', 'tools/call id 101 repite versión y capacidades de cliente.', 'pass'),
+      stage('Entrada requerida', 'El servidor incrusta pick_files y un requestState opaco.', failureStage === 2 ? 'fail' : 'pass'),
+      stage('Cumplimiento del anfitrión', 'El anfitrión aplica modelo y política de aprobación.', failureStage === 2 ? '' : 'pass'),
+      stage('Reintento nuevo', 'Mismo método y argumentos, respuesta con clave, estado exacto, nuevo id.', failureStage === 4 ? 'fail' : 'focus'),
+      stage('Resultado final', failure ? 'No alcanzado.' : 'resultType complete bajo el id 102.', failure ? '' : 'pass')
     ];
 
     if (failure) {
-      return outcome('protocol-error', 'fail', 'Rejected · ' + failure.error.code, failure.error.message + '. No protocol session can repair a malformed retry.', 'MRTR integrity comes from a fresh request id, exact opaque state, declared capability, and response keys that match the outstanding inputRequests map.', {
+      return outcome('protocol-error', 'fail', 'Rechazado · ' + failure.error.code, failure.error.message + '. Ninguna sesión de protocolo puede reparar un reintento mal formado.', 'La integridad MRTR viene de un id de solicitud nuevo, estado opaco exacto, capacidad declarada, y claves de respuesta que coinciden con el mapa de inputRequests pendientes.', {
         originalRequest: transcript.original,
         firstResponse: scenario.mutation === 'capability' ? failure : transcript.inputRequired,
         retryRequest: scenario.mutation === 'capability' ? null : transcript.retry,
@@ -689,11 +689,11 @@
     }
 
     var finalResponse = rpcResult(102, completeResult({
-      content: [{ type: 'text', text: 'The repository is a stateless MCP course server.' }],
+      content: [{ type: 'text', text: 'El repositorio es un servidor MCP de curso sin estado.' }],
       structuredContent: { filesUsed: ['README.md', 'server.py', 'docs/intro.md'] },
       isError: false
     }, 'repo-summary-server'));
-    return outcome('complete', 'pass', 'resultType · complete', 'The retry is a new request whose integrity-protected state reconnects it to the original operation.', 'The host owns model policy. The server owns the multi-round workflow and validates each round without keeping a protocol session.', {
+    return outcome('complete', 'pass', 'resultType · complete', 'El reintento es una nueva solicitud cuyo estado protegido por integridad lo reconecta a la operación original.', 'El anfitrión es dueño de la política de modelo. El servidor es dueño del flujo multivuelta y valida cada vuelta sin guardar una sesión de protocolo.', {
       originalRequest: transcript.original,
       firstResponse: transcript.inputRequired,
       retryRequest: transcript.retry,
@@ -703,23 +703,23 @@
 
   function retryInspector(host) {
     makeLab(host, {
-      title: 'MRTR RETRY-STATE INSPECTOR',
-      hint: 'mutate one invariant',
-      prompt: 'Change one retry property and inspect where the multi-round exchange stops. Valid state is echoed, never parsed or edited by the client.',
-      scenarioLabel: 'Retry mutation',
-      actionLabel: 'Validate retry again',
-      evidenceLabel: 'Multi-round transcript',
+      title: 'INSPECTOR DE ESTADO DE REINTENTO MRTR',
+      hint: 'muta un invariante',
+      prompt: 'Cambia una propiedad de reintento e inspecciona dónde se detiene el intercambio multivuelta. El estado válido se refleja, nunca se parsea ni edita por el cliente.',
+      scenarioLabel: 'Mutación de reintento',
+      actionLabel: 'Validar reintento de nuevo',
+      evidenceLabel: 'Transcripción multivuelta',
       scenarios: retryScenarios,
       evaluate: evaluateRetry
     });
   }
 
   var driftScenarios = [
-    { id: 'aligned', label: 'Aligned release', version: VERSION, capability: true, digest: 'sha256:tool-v4', reachable: true },
-    { id: 'version', label: 'Unsupported live version', version: '2027-01-01', capability: true, digest: 'sha256:tool-v4', reachable: true },
-    { id: 'capability', label: 'Missing tools capability', version: VERSION, capability: false, digest: 'sha256:tool-v4', reachable: true },
-    { id: 'tool', label: 'Changed tool descriptor', version: VERSION, capability: true, digest: 'sha256:tool-v5-unreviewed', reachable: true },
-    { id: 'offline', label: 'Unreachable endpoint', version: VERSION, capability: true, digest: null, reachable: false }
+    { id: 'aligned', label: 'Lanzamiento alineado', version: VERSION, capability: true, digest: 'sha256:tool-v4', reachable: true },
+    { id: 'version', label: 'Versión viva no soportada', version: '2027-01-01', capability: true, digest: 'sha256:tool-v4', reachable: true },
+    { id: 'capability', label: 'Capacidad tools ausente', version: VERSION, capability: false, digest: 'sha256:tool-v4', reachable: true },
+    { id: 'tool', label: 'Descriptor de herramienta cambiado', version: VERSION, capability: true, digest: 'sha256:tool-v5-unreviewed', reachable: true },
+    { id: 'offline', label: 'Endpoint inalcanzable', version: VERSION, capability: true, digest: null, reachable: false }
   ];
 
   function evaluateDrift(scenario) {
@@ -736,65 +736,65 @@
       cacheScope: 'public'
     }, 'notes-server-display-name') : null;
     var statusName = 'aligned';
-    var message = 'Publication metadata, live discovery, and the approved descriptor digest agree.';
+    var message = 'Los metadatos de publicación, el descubrimiento vivo, y el digest del descriptor aprobado coinciden.';
     var failureDetail = '';
     if (!scenario.reachable) {
       statusName = 'unreachable';
-      message = 'Quarantine until live discovery can be fetched and validated.';
-      failureDetail = 'Connection failed before server/discover.';
+      message = 'Cuarentena hasta que el descubrimiento vivo pueda consultarse y validarse.';
+      failureDetail = 'La conexión falló antes de server/discover.';
     } else if (scenario.version !== VERSION) {
       statusName = 'unsupported-version';
-      message = 'Quarantine because the live endpoint does not support the gateway revision.';
-      failureDetail = 'supportedVersions excludes ' + VERSION + '.';
+      message = 'Cuarentena porque el endpoint vivo no soporta la revisión del gateway.';
+      failureDetail = 'supportedVersions excluye a ' + VERSION + '.';
     } else if (!scenario.capability) {
       statusName = 'missing-capability';
-      message = 'Quarantine because publication promises tools but live discovery does not advertise them.';
-      failureDetail = 'capabilities.tools is absent.';
+      message = 'Cuarentena porque la publicación promete tools pero el descubrimiento vivo no los anuncia.';
+      failureDetail = 'capabilities.tools está ausente.';
     } else if (scenario.digest !== 'sha256:tool-v4') {
       statusName = 'descriptor-drift';
-      message = 'Remove the tool from discovery and require review before updating the descriptor pin.';
-      failureDetail = 'Live canonical descriptor digest changed.';
+      message = 'Retira la herramienta del descubrimiento y exige revisión antes de actualizar el pin del descriptor.';
+      failureDetail = 'El digest del descriptor canónico vivo cambió.';
     }
     var valid = statusName === 'aligned';
     var stages = [
-      stage('Registry record', 'Loads com.example/notes publication metadata.', 'pass'),
-      stage('Live endpoint', scenario.reachable ? 'Calls server/discover at the published endpoint.' : 'Cannot establish a live request.', scenario.reachable ? 'pass' : 'fail'),
-      stage('Contract comparison', valid ? 'Version, capability, and descriptor digest agree.' : failureDetail, valid ? 'focus' : 'fail'),
-      stage('Gateway decision', valid ? 'Expose the approved namespaced tool.' : 'Quarantine or remove the route.', valid ? 'pass' : '')
+      stage('Registro del Registry', 'Carga los metadatos de publicación de com.example/notes.', 'pass'),
+      stage('Endpoint vivo', scenario.reachable ? 'Llama server/discover en el endpoint publicado.' : 'No puede establecer una solicitud viva.', scenario.reachable ? 'pass' : 'fail'),
+      stage('Comparación de contrato', valid ? 'Versión, capacidad, y digest del descriptor coinciden.' : failureDetail, valid ? 'focus' : 'fail'),
+      stage('Decisión del gateway', valid ? 'Expone la herramienta con namespace aprobada.' : 'Cuarentena o retira la ruta.', valid ? 'pass' : '')
     ];
-    return outcome(statusName, valid ? 'pass' : 'fail', valid ? 'Aligned · admit' : 'Drift · quarantine', message, 'Registry publication helps locate an implementation. Only current live discovery, provenance evidence, and approved descriptor pins decide admission.', {
+    return outcome(statusName, valid ? 'pass' : 'fail', valid ? 'Alineado · admitir' : 'Deriva · cuarentena', message, 'La publicación en el Registry ayuda a ubicar una implementación. Solo el descubrimiento vivo actual, la evidencia de procedencia, y los pins de descriptor aprobado deciden la admisión.', {
       publicationMetadata: published,
       liveDiscoveryRequest: scenario.reachable ? rpcRequest(201, 'server/discover', {}, {}) : null,
       liveDiscoveryResponse: scenario.reachable ? rpcResult(201, liveResult) : { networkError: 'endpoint unreachable' },
       approvedDescriptorDigest: 'sha256:tool-v4',
       liveDescriptorDigest: scenario.digest,
-      identityRule: 'display name and serverInfo are not security identity',
+      identityRule: 'displayName y serverInfo no son identidad de seguridad',
       decision: statusName
     }, stages);
   }
 
   function driftInspector(host) {
     makeLab(host, {
-      title: 'REGISTRY VERSUS LIVE DISCOVERY',
-      hint: 'publication is not admission',
-      prompt: 'Select a release condition. The gateway compares Registry metadata with a current server/discover result and its approved canonical descriptor digest.',
-      scenarioLabel: 'Release condition',
-      actionLabel: 'Compare sources again',
-      evidenceLabel: 'Publication, discovery, and pins',
+      title: 'REGISTRY CONTRA DESCUBRIMIENTO VIVO',
+      hint: 'la publicación no es admisión',
+      prompt: 'Selecciona una condición de lanzamiento. El gateway compara los metadatos del Registry con un resultado server/discover actual y su digest de descriptor canónico aprobado.',
+      scenarioLabel: 'Condición de lanzamiento',
+      actionLabel: 'Comparar fuentes de nuevo',
+      evidenceLabel: 'Publicación, descubrimiento, y pins',
       scenarios: driftScenarios,
       evaluate: evaluateDrift
     });
   }
 
   var contractScenarios = [
-    { id: 'valid', label: 'Valid structured output' },
-    { id: 'scalar', label: 'Scalar structuredContent' },
-    { id: 'schema', label: 'outputSchema mismatch' },
-    { id: 'tool-error', label: 'Valid tool error' },
-    { id: 'secret', label: 'Sensitive routed header' },
-    { id: 'cursor', label: 'Opaque cursor continuation' },
-    { id: 'empty-cursor', label: 'Empty non-null cursor' },
-    { id: 'completion', label: 'Bounded completion/complete' }
+    { id: 'valid', label: 'Salida estructurada válida' },
+    { id: 'scalar', label: 'structuredContent escalar' },
+    { id: 'schema', label: 'Discrepancia de outputSchema' },
+    { id: 'tool-error', label: 'Error de herramienta válido' },
+    { id: 'secret', label: 'Cabecera sensible enrutada' },
+    { id: 'cursor', label: 'Continuación de cursor opaco' },
+    { id: 'empty-cursor', label: 'Cursor vacío no nulo' },
+    { id: 'completion', label: 'Completación acotada/complete' }
   ];
 
   function contractBase() {
@@ -829,8 +829,8 @@
     }, 'reports-server');
     var kind = 'valid-complete';
     var tone = 'pass';
-    var statusText = 'Valid complete result';
-    var verdictText = 'The text fallback and object structuredContent describe the same output, and the object matches outputSchema.';
+    var statusText = 'Resultado completo válido';
+    var verdictText = 'El fallback de texto y el structuredContent objeto describen la misma salida, y el objeto coincide con outputSchema.';
     var validation = { valid: true, classification: 'valid complete result' };
     var failureAt = 0;
     var continuationRequest = null;
@@ -838,7 +838,7 @@
     if (scenario.id === 'scalar') {
       base.definition.outputSchema = { type: 'string' };
       result.structuredContent = 'rep_83';
-      statusText = 'Valid scalar structuredContent';
+      statusText = 'structuredContent escalar válido';
       verdictText = 'structuredContent may be any JSON value. This string is valid because it conforms to the declared string outputSchema.';
       validation = { valid: true, classification: 'valid complete result', outputSchemaMatched: true, jsonType: 'string' };
     } else if (scenario.id === 'schema') {
@@ -847,38 +847,38 @@
       result.content = [{ type: 'text', text: 'Report generator returned an invalid riskCount.' }];
       kind = 'protocol-error';
       tone = 'fail';
-      statusText = 'Protocol error · outputSchema';
+      statusText = 'Error de protocolo · outputSchema';
       verdictText = 'isError: true does not waive outputSchema. When structuredContent is present, it must still conform to the declared schema.';
       validation = { valid: false, classification: 'protocol error', outputSchemaMatched: false, isError: true, path: '$.result.structuredContent.riskCount', expected: 'integer', actual: 'string' };
       failureAt = 4;
     } else if (scenario.id === 'tool-error') {
       result.structuredContent = { reportId: 'rep_83', riskCount: 0 };
       result.isError = true;
-      result.content = [{ type: 'text', text: 'The upstream report service is unavailable.' }];
+      result.content = [{ type: 'text', text: 'El servicio de reportes aguas arriba no está disponible.' }];
       kind = 'tool-error';
       tone = 'warn';
-      statusText = 'Tool error · valid envelope';
-      verdictText = 'The tool reports an execution failure while its structuredContent still conforms to outputSchema.';
+      statusText = 'Error de herramienta · sobre válido';
+      verdictText = 'La herramienta reporta una falla de ejecución mientras su structuredContent aún conforma a outputSchema.';
       validation = { valid: true, classification: 'tool error', outputSchemaMatched: true, isError: true };
     } else if (scenario.id === 'secret') {
       call.transportHeaders = { Authorization: 'Bearer sk_live_course_secret', 'Mcp-Name': 'reports_generate' };
       kind = 'redaction-failure';
       tone = 'fail';
-      statusText = 'Redaction failure';
-      verdictText = 'Block the transcript from logs and traces. Routed security headers are inputs to policy, not diagnostic payload.';
+      statusText = 'Falla de redacción';
+      verdictText = 'Bloquea la transcripción de logs y trazas. Las cabeceras de seguridad enrutadas son entradas a la política, no payload de diagnóstico.';
       validation = { valid: false, classification: 'redaction failure', leakedFields: ['Authorization'] };
       failureAt = 3;
     } else if (scenario.id === 'cursor') {
       call = rpcRequest(303, 'tools/list', { cursor: 'cur_7Hq2opaque' }, {});
       result = completeResult({ tools: [base.definition], nextCursor: 'cur_J9opaque', ttlMs: 30000, cacheScope: 'private' }, 'reports-server');
-      statusText = 'Valid opaque continuation';
-      verdictText = 'The client echoes the opaque cursor without parsing it and treats nextCursor as the only continuation signal.';
+      statusText = 'Continuación opaca válida';
+      verdictText = 'El cliente refleja el cursor opaco sin parsearlo y trata nextCursor como la única señal de continuación.';
       validation = { valid: true, classification: 'valid complete result', cursorOpaque: true, cursorPresent: true, cursorValue: 'cur_J9opaque', follow: true };
       continuationRequest = rpcRequest(306, 'tools/list', { cursor: 'cur_J9opaque' }, {});
     } else if (scenario.id === 'empty-cursor') {
       call = rpcRequest(304, 'tools/list', { cursor: 'cur_7Hq2opaque' }, {});
       result = completeResult({ tools: [base.definition], nextCursor: '', ttlMs: 30000, cacheScope: 'private' }, 'reports-server');
-      statusText = 'Valid empty cursor token';
+      statusText = 'Token de cursor vacío válido';
       verdictText = 'A non-null nextCursor is present and must be followed exactly, even when it is the empty string. Test presence, not truthiness.';
       validation = { valid: true, classification: 'valid complete result', cursorPresent: true, cursorValue: '', follow: true };
       continuationRequest = rpcRequest(307, 'tools/list', { cursor: '' }, {});
@@ -889,16 +889,16 @@
         context: { arguments: {} }
       }, {});
       result = completeResult({ completion: { values: ['20', '21', '22'], total: 3, hasMore: false } }, 'reports-server');
-      statusText = 'Valid bounded completion';
-      verdictText = 'The completion response is bounded, typed as complete, and states whether more values exist.';
+      statusText = 'Completación acotada válida';
+      verdictText = 'La respuesta de completación está acotada, tipada como complete, y declara si existen más valores.';
       validation = { valid: true, classification: 'valid complete result', returned: 3, total: 3, hasMore: false };
     }
 
     var stages = [
-      stage('Definition', 'inputSchema and outputSchema declare the JSON contract.', 'pass'),
-      stage('Discovery', 'tools/list exposes the same canonical definition.', 'pass'),
-      stage('Invocation', 'A self-contained request routes reports_generate.', failureAt === 3 ? 'fail' : 'pass'),
-      stage('Output validation', validation.classification + '.', failureAt === 4 ? 'fail' : failureAt === 3 ? '' : 'focus')
+      stage('Definición', 'inputSchema y outputSchema declaran el contrato JSON.', 'pass'),
+      stage('Descubrimiento', 'tools/list expone la misma definición canónica.', 'pass'),
+      stage('Invocación', 'Una solicitud autocontenida enruta reports_generate.', failureAt === 3 ? 'fail' : 'pass'),
+      stage('Validación de salida', validation.classification + '.', failureAt === 4 ? 'fail' : failureAt === 3 ? '' : 'focus')
     ];
     var contractEvidence = {
       authoredDefinition: base.definition,
@@ -908,31 +908,31 @@
       validation: validation
     };
     if (continuationRequest) contractEvidence.continuationRequest = continuationRequest;
-    return outcome(kind, tone, statusText, verdictText, 'Validate at every boundary: authored definition, discovered descriptor, request arguments, result discriminator, content, structuredContent, pagination, and redaction.', contractEvidence, stages);
+    return outcome(kind, tone, statusText, verdictText, 'Valida en cada frontera: definición autorada, descriptor descubierto, argumentos de solicitud, discriminador de resultado, content, structuredContent, paginación, y redacción.', contractEvidence, stages);
   }
 
   function contractPipeline(host) {
     makeLab(host, {
-      title: 'MCP CONTRACT PIPELINE',
-      hint: 'definition to validated output',
-      prompt: 'Switch one contract boundary and inspect whether the consumer receives a valid result, a tool error, a protocol error, or a redaction failure.',
-      scenarioLabel: 'Contract case',
-      actionLabel: 'Run validation again',
-      evidenceLabel: 'Definition, wire, and validator',
+      title: 'PIPELINE DE CONTRATO MCP',
+      hint: 'de la definición a la salida validada',
+      prompt: 'Cambia una frontera del contrato e inspecciona si el consumidor recibe un resultado válido, un error de herramienta, un error de protocolo, o una falla de redacción.',
+      scenarioLabel: 'Caso de contrato',
+      actionLabel: 'Ejecutar validación de nuevo',
+      evidenceLabel: 'Definición, cable, y validador',
       scenarios: contractScenarios,
       evaluate: evaluateContract
     });
   }
 
   var reliabilityScenarios = [
-    { id: 'cancel-before', label: 'Cancel before start', defaultChoice: 'request' },
-    { id: 'cancel-during', label: 'Cancel during work', defaultChoice: 'task' },
-    { id: 'completion-wins', label: 'Completion wins race', defaultChoice: 'task' },
-    { id: 'duplicate-read', label: 'Duplicate safe read', defaultChoice: 'observe' },
-    { id: 'duplicate-unsafe', label: 'Duplicate mutation, no key', defaultChoice: 'observe' },
-    { id: 'duplicate-keyed', label: 'Duplicate mutation, one key', defaultChoice: 'observe' },
-    { id: 'slow-consumer', label: 'Slow SSE consumer', defaultChoice: 'request' },
-    { id: 'reconnect', label: 'Reconnect and refetch', defaultChoice: 'observe' }
+    { id: 'cancel-before', label: 'Cancelar antes de iniciar', defaultChoice: 'request' },
+    { id: 'cancel-during', label: 'Cancelar durante el trabajo', defaultChoice: 'task' },
+    { id: 'completion-wins', label: 'La completación gana la carrera', defaultChoice: 'task' },
+    { id: 'duplicate-read', label: 'Lectura segura duplicada', defaultChoice: 'observe' },
+    { id: 'duplicate-unsafe', label: 'Mutación duplicada, sin clave', defaultChoice: 'observe' },
+    { id: 'duplicate-keyed', label: 'Mutación duplicada, una clave', defaultChoice: 'observe' },
+    { id: 'slow-consumer', label: 'Consumidor SSE lento', defaultChoice: 'request' },
+    { id: 'reconnect', label: 'Reconectar y reconsultar', defaultChoice: 'observe' }
   ];
 
   function reliabilityTaskFields(taskId, statusName, extra) {
@@ -955,30 +955,30 @@
     var evidence = { selectedOperation: operation };
     var kind = 'observed';
     var tone = 'pass';
-    var statusText = 'Deterministic outcome';
+    var statusText = 'Resultado determinista';
     var verdictText = '';
     var stages = [];
 
     if (scenario.id === 'cancel-before') {
       evidence.request = rpcRequest(401, 'tools/call', { name: 'reports_generate', arguments: { projectId: 'atlas' } }, { tasks: {} });
       if (operation === 'request') {
-        evidence.transportAction = 'close response before handler starts';
+        evidence.transportAction = 'cierra la respuesta antes de iniciar el handler';
         evidence.response = null;
-        verdictText = 'Closing the in-flight response cancels request work before a durable task exists.';
-        statusText = 'Request cancelled';
+        verdictText = 'Cerrar la respuesta en vuelo cancela el trabajo de la solicitud antes de que exista una tarea durable.';
+        statusText = 'Solicitud cancelada';
       } else if (operation === 'task') {
         evidence.cancelRequest = rpcRequest(402, 'tasks/cancel', { taskId: taskId }, { tasks: {} });
         evidence.cancelResponse = rpcError(402, -32602, 'Unknown taskId', { taskId: taskId });
-        kind = 'protocol-error'; tone = 'fail'; statusText = 'No durable task';
-        verdictText = 'tasks/cancel needs an issued durable task id. It cannot cancel work that never became a task.';
+        kind = 'protocol-error'; tone = 'fail'; statusText = 'Sin tarea durable';
+        verdictText = 'tasks/cancel necesita un id de tarea durable emitido. No puede cancelar trabajo que nunca fue una tarea.';
       } else {
         evidence.response = rpcResult(401, (function () {
           var task = reliabilityTaskFields(taskId, 'working', { pollIntervalMs: 1000 });
           task.resultType = 'task';
           return task;
         }()));
-        statusText = 'Task issued';
-        verdictText = 'Without cancellation, the server durably records the task before returning its handle.';
+        statusText = 'Tarea emitida';
+        verdictText = 'Sin cancelación, el servidor registra la tarea de forma durable antes de devolver su handle.';
       }
     } else if (scenario.id === 'cancel-during' || scenario.id === 'completion-wins') {
       evidence.taskResult = rpcResult(411, (function () {
@@ -989,8 +989,8 @@
       if (operation === 'request') {
         evidence.transportAction = 'close original POST response';
         evidence.tasksGet = rpcResult(412, completeResult(reliabilityTaskFields(taskId, 'working', {}), 'reports-server'));
-        tone = 'warn'; statusText = 'Stream closed · task working';
-        verdictText = 'Closing the original response does not cancel durable work. Fetch or cancel the task explicitly.';
+        tone = 'warn'; statusText = 'Stream cerrado · tarea trabajando';
+        verdictText = 'Cerrar la respuesta original no cancela el trabajo durable. Consulta o cancela la tarea explícitamente.';
       } else if (operation === 'task') {
         evidence.cancelRequest = rpcRequest(413, 'tasks/cancel', { taskId: taskId }, { tasks: {} });
         evidence.cancelResponse = rpcResult(413, completeResult({}, 'reports-server'));
@@ -998,14 +998,14 @@
         var terminalTask = reliabilityTaskFields(taskId, terminalStatus, {});
         if (terminalStatus === 'completed') terminalTask.result = completeResult({ structuredContent: { reportId: 'rep_91' }, isError: false }, 'reports-server');
         evidence.tasksGet = rpcResult(414, completeResult(terminalTask, 'reports-server'));
-        statusText = terminalStatus === 'completed' ? 'Completion won' : 'Cancel observed';
+        statusText = terminalStatus === 'completed' ? 'Ganó la completación' : 'Cancelación observada';
         verdictText = terminalStatus === 'completed'
-          ? 'tasks/cancel acknowledges intent, but a concurrent completion remains authoritative when it wins the durable state transition.'
-          : 'tasks/cancel records cooperative intent and tasks/get reveals the terminal state.';
+          ? 'tasks/cancel reconoce la intención, pero una completación concurrente sigue siendo autoritativa cuando gana la transición de estado durable.'
+          : 'tasks/cancel registra la intención cooperativa y tasks/get revela el estado terminal.';
       } else {
         evidence.tasksGet = rpcResult(415, completeResult(reliabilityTaskFields(taskId, 'working', {}), 'reports-server'));
-        statusText = 'Task still working';
-        verdictText = 'Observe durable state with tasks/get. Transport lifetime does not define task lifetime.';
+        statusText = 'Tarea aún trabajando';
+        verdictText = 'Observa el estado durable con tasks/get. La vida del transporte no define la vida de la tarea.';
       }
     } else if (scenario.id === 'duplicate-read') {
       evidence.requests = [
@@ -1016,8 +1016,8 @@
         rpcResult(421, completeResult({ contents: [{ uri: 'notes://42', text: 'same snapshot' }], ttlMs: 0, cacheScope: 'private' }, 'notes-server')),
         rpcResult(422, completeResult({ contents: [{ uri: 'notes://42', text: 'same snapshot' }], ttlMs: 0, cacheScope: 'private' }, 'notes-server'))
       ];
-      statusText = 'Safe replay';
-      verdictText = 'The duplicate read has no side effect and both ids receive independently valid snapshots.';
+      statusText = 'Repetición segura';
+      verdictText = 'La lectura duplicada no tiene efecto secundario y ambos ids reciben snapshots válidamente independientes.';
     } else if (scenario.id === 'duplicate-unsafe' || scenario.id === 'duplicate-keyed') {
       var keyed = scenario.id === 'duplicate-keyed';
       var argumentsOne = { issueId: 184, state: 'closed' };
@@ -1031,61 +1031,61 @@
         : [{ requestId: 431, effectCount: 1 }, { requestId: 432, effectCount: 1 }];
       tone = keyed ? 'pass' : 'fail';
       kind = keyed ? 'idempotent' : 'duplicate-side-effect';
-      statusText = keyed ? 'One effect' : 'Two effects';
+      statusText = keyed ? 'Un efecto' : 'Dos efectos';
       verdictText = keyed
-        ? 'The application idempotency key collapses retries even though JSON-RPC ids differ.'
-        : 'A fresh JSON-RPC id is correlation, not idempotency. Retrying the mutation can apply it twice.';
+        ? 'La clave de idempotencia de la aplicación colapsa reintentos aunque los ids JSON-RPC difieran.'
+        : 'Un id JSON-RPC nuevo es correlación, no idempotencia. Reintentar la mutación puede aplicarla dos veces.';
     } else if (scenario.id === 'slow-consumer') {
       evidence.request = rpcRequest(441, 'tools/call', { name: 'export_project', arguments: { projectId: 'atlas' } }, { tasks: {} });
       evidence.responseStream = { bufferedEvents: 64, bufferLimit: 64, action: 'close slow response' };
       evidence.durableTask = rpcResult(442, completeResult(reliabilityTaskFields(taskId, 'working', {}), 'reports-server'));
-      tone = 'warn'; statusText = 'Stream bounded';
-      verdictText = 'Bound the SSE buffer and close a slow response. If work is durable, recover through tasks/get instead of unbounded buffering.';
+      tone = 'warn'; statusText = 'Stream acotado';
+      verdictText = 'Acota el buffer SSE y cierra una respuesta lenta. Si el trabajo es durable, recupéralo vía tasks/get en lugar de buffering sin cota.';
     } else {
       evidence.firstListen = rpcRequest('listen-8', 'subscriptions/listen', { notifications: { resourcesListChanged: true } }, {});
       evidence.disconnect = { reason: 'network drop', replayCursor: null };
       evidence.secondListen = rpcRequest('listen-9', 'subscriptions/listen', { notifications: { resourcesListChanged: true } }, {});
       evidence.refetch = rpcRequest(451, 'resources/list', {}, {});
-      statusText = 'New listen + refetch';
-      verdictText = 'Reconnect with a new subscriptions/listen request and refetch affected data. Do not replay from a hidden session cursor.';
+      statusText = 'Nuevo listen + reconsulta';
+      verdictText = 'Reconecta con una nueva solicitud subscriptions/listen y reconsulta los datos afectados. No reproduzcas desde un cursor de sesión oculto.';
     }
 
     stages = [
-      stage('Request boundary', 'One JSON-RPC id correlates one response.', 'pass'),
-      stage('Durability boundary', scenario.id.indexOf('duplicate') === 0 ? 'Application semantics decide replay safety.' : 'A task id exists only after durable recording.', tone === 'fail' ? 'fail' : 'pass'),
-      stage(operation === 'task' ? 'tasks/cancel' : operation === 'request' ? 'Transport close' : 'Observe', verdictText, tone === 'fail' ? 'fail' : 'focus'),
-      stage('Recovery', 'Read durable state or refetch current data.', tone === 'fail' ? '' : 'pass')
+      stage('Frontera de solicitud', 'Un id JSON-RPC correlaciona una respuesta.', 'pass'),
+      stage('Frontera de durabilidad', scenario.id.indexOf('duplicate') === 0 ? 'La semántica de la aplicación decide la seguridad de la repetición.' : 'Un id de tarea existe solo después del registro durable.', tone === 'fail' ? 'fail' : 'pass'),
+      stage(operation === 'task' ? 'tasks/cancel' : operation === 'request' ? 'Cierre de transporte' : 'Observar', verdictText, tone === 'fail' ? 'fail' : 'focus'),
+      stage('Recuperación', 'Lee el estado durable o reconsulta los datos actuales.', tone === 'fail' ? '' : 'pass')
     ];
-    return outcome(kind, tone, statusText, verdictText, 'Request cancellation, task cancellation, idempotency, backpressure, and reconnect are separate contracts. Make each boundary explicit.', evidence, stages);
+    return outcome(kind, tone, statusText, verdictText, 'La cancelación de solicitud, la cancelación de tarea, la idempotencia, la contrapresión, y la reconexión son contratos separados. Haz cada frontera explícita.', evidence, stages);
   }
 
   function reliabilityRace(host) {
     makeLab(host, {
-      title: 'MCP RELIABILITY RACE WORKBENCH',
-      hint: 'transport lifetime is not task lifetime',
-      prompt: 'Choose a deterministic race, then choose whether to observe, close the in-flight request, or send tasks/cancel. The ledger exposes the resulting durable state.',
-      scenarioLabel: 'Reliability case',
-      choiceLabel: 'Operation',
+      title: 'BANCADA DE CARRERAS DE CONFIABILIDAD MCP',
+      hint: 'la vida del transporte no es la vida de la tarea',
+      prompt: 'Elige una carrera determinista, y luego elige si observar, cerrar la solicitud en vuelo, o enviar tasks/cancel. El ledger expone el estado durable resultante.',
+      scenarioLabel: 'Caso de confiabilidad',
+      choiceLabel: 'Operación',
       defaultChoice: 'observe',
       choices: [
-        { value: 'observe', label: 'Observe' },
-        { value: 'request', label: 'Close request stream' },
-        { value: 'task', label: 'Call tasks/cancel' }
+        { value: 'observe', label: 'Observar' },
+        { value: 'request', label: 'Cerrar stream de solicitud' },
+        { value: 'task', label: 'Llamar tasks/cancel' }
       ],
-      actionLabel: 'Run race again',
-      evidenceLabel: 'Requests and durable ledger',
+      actionLabel: 'Ejecutar carrera de nuevo',
+      evidenceLabel: 'Solicitudes y ledger durable',
       scenarios: reliabilityScenarios,
       evaluate: evaluateReliability
     });
   }
 
   var admissionScenarios = [
-    { id: 'admitted', label: 'Verified release' },
-    { id: 'namespace', label: 'Unverified namespace' },
-    { id: 'artifact', label: 'Artifact digest mismatch' },
-    { id: 'revoked', label: 'Revoked release' },
-    { id: 'deleted', label: 'Deleted Registry record' },
-    { id: 'rollback', label: 'Live descriptor drift' }
+    { id: 'admitted', label: 'Lanzamiento verificado' },
+    { id: 'namespace', label: 'Namespace sin verificar' },
+    { id: 'artifact', label: 'Discrepancia de digest del artefacto' },
+    { id: 'revoked', label: 'Lanzamiento revocado' },
+    { id: 'deleted', label: 'Registro del Registry eliminado' },
+    { id: 'rollback', label: 'Deriva del descriptor vivo' }
   ];
 
   function evaluateAdmission(scenario) {
@@ -1113,13 +1113,13 @@
 
     var decision = 'admitted';
     var tone = 'pass';
-    var message = 'All identity, provenance, status, discovery, and descriptor checks agree.';
+    var message = 'Todas las comprobaciones de identidad, procedencia, estado, descubrimiento, y descriptor coinciden.';
     if (fields.deleted) {
-      decision = 'deleted'; tone = 'fail'; message = 'Remove the route and preserve only audit evidence. A deleted record is not installable.';
+      decision = 'deleted'; tone = 'fail'; message = 'Retira la ruta y preserva solo la evidencia de auditoría. Un registro eliminado no es instalable.';
     } else if (fields.revoked) {
-      decision = 'revoked'; tone = 'fail'; message = 'Disable the release immediately even when the artifact and live descriptor still match.';
+      decision = 'revoked'; tone = 'fail'; message = 'Desactiva el lanzamiento de inmediato aunque el artefacto y el descriptor vivo aún coincidan.';
     } else if (!fields.namespaceOwned || fields.expectedArtifactDigest !== fields.fetchedArtifactDigest) {
-      decision = 'quarantined'; tone = 'fail'; message = 'Quarantine until namespace ownership and artifact provenance are verified.';
+      decision = 'quarantined'; tone = 'fail'; message = 'Cuarentena hasta que la propiedad del namespace y la procedencia del artefacto estén verificadas.';
     } else if (fields.approvedDescriptorDigest !== fields.liveDescriptorDigest) {
       decision = 'quarantined'; tone = 'fail'; message = 'Quarantine release 4.0.0 and remove it from active routing. Only the separately admitted, healthy 3.9.2 release is eligible for an explicit rollback.';
     }
@@ -1138,7 +1138,7 @@
       quarantined: decision === 'quarantined',
       activeRouting: acceptable
     };
-    if (descriptorDrift) currentReleaseState.quarantineReason = 'live descriptor digest does not match the admitted pin';
+    if (descriptorDrift) currentReleaseState.quarantineReason = 'el digesto del descriptor en vivo no coincide con el pin admitido';
     var routingState = {
       releaseVersion: '4.0.0',
       active: acceptable,
@@ -1154,13 +1154,13 @@
       activationRequires: 'explicit rollback decision'
     } : null;
     var stages = [
-      stage('Publisher identity', fields.namespaceOwned ? 'Namespace proof verified.' : 'Self-reported display name only.', fields.namespaceOwned ? 'pass' : 'fail'),
-      stage('Artifact provenance', fields.expectedArtifactDigest === fields.fetchedArtifactDigest ? 'Fetched digest matches the admitted release.' : 'Fetched digest differs from the release ledger.', fields.expectedArtifactDigest === fields.fetchedArtifactDigest ? 'pass' : 'fail'),
-      stage('Registry and revocation', fields.deleted ? 'Record deleted.' : fields.revoked ? 'Release revoked.' : 'Record active and not revoked.', fields.deleted || fields.revoked ? 'fail' : 'pass'),
-      stage('Live contract pin', fields.approvedDescriptorDigest === fields.liveDescriptorDigest ? 'Current descriptor is approved.' : 'Live descriptor drifted from its pin.', fields.approvedDescriptorDigest === fields.liveDescriptorDigest ? 'focus' : 'fail'),
-      stage('Admission and routing', acceptable ? 'Release admitted and active.' : 'Current release is ' + decision + ' and absent from active routes.', acceptable ? 'pass' : 'fail')
+      stage('Identidad del publicador', fields.namespaceOwned ? 'Prueba de namespace verificada.' : 'Solo nombre de presentación autorreportado.', fields.namespaceOwned ? 'pass' : 'fail'),
+      stage('Procedencia del artefacto', fields.expectedArtifactDigest === fields.fetchedArtifactDigest ? 'El digest obtenido coincide con el lanzamiento admitido.' : 'El digest obtenido difiere del ledger de lanzamientos.', fields.expectedArtifactDigest === fields.fetchedArtifactDigest ? 'pass' : 'fail'),
+      stage('Registry y revocación', fields.deleted ? 'Registro eliminado.' : fields.revoked ? 'Lanzamiento revocado.' : 'Registro activo y no revocado.', fields.deleted || fields.revoked ? 'fail' : 'pass'),
+      stage('Pin de contrato vivo', fields.approvedDescriptorDigest === fields.liveDescriptorDigest ? 'El descriptor actual está aprobado.' : 'El descriptor vivo derivó de su pin.', fields.approvedDescriptorDigest === fields.liveDescriptorDigest ? 'focus' : 'fail'),
+      stage('Admisión y enrutamiento', acceptable ? 'Lanzamiento admitido y activo.' : 'El lanzamiento actual está ' + decision + ' y ausente de las rutas activas.', acceptable ? 'pass' : 'fail')
     ];
-    return outcome(decision, tone, decision, message, 'Display name and serverInfo remain diagnostics. Security identity comes from verified namespace control, provenance, admission records, revocation state, and pinned live contracts.', {
+    return outcome(decision, tone, decision, message, 'El nombre de presentación y serverInfo siguen siendo diagnósticos. La identidad de seguridad viene del control de namespace verificado, la procedencia, los registros de admisión, el estado de revocación, y los contratos vivos pineados.', {
       publication: { name: 'com.example/notes', version: '4.0.0', status: fields.registryStatus },
       admissionInputs: fields,
       liveDiscovery: liveDiscovery,
@@ -1174,26 +1174,26 @@
 
   function registryAdmission(host) {
     makeLab(host, {
-      title: 'MCP REGISTRY ADMISSION LEDGER',
-      hint: 'discover, verify, admit',
-      prompt: 'Change one supply-chain fact, then run admission. The result is derived from publisher proof, artifact provenance, Registry state, revocation, live discovery, and descriptor pins.',
-      scenarioLabel: 'Supply-chain condition',
-      actionLabel: 'Run Admit',
-      evidenceLabel: 'Admission inputs and decision',
+      title: 'LEDGER DE ADMISIÓN DEL REGISTRY MCP',
+      hint: 'descubrir, verificar, admitir',
+      prompt: 'Cambia un hecho de la cadena de suministro, y luego ejecuta la admisión. El resultado se deriva de la prueba del publicador, la procedencia del artefacto, el estado del Registry, la revocación, el descubrimiento vivo, y los pins del descriptor.',
+      scenarioLabel: 'Condición de cadena de suministro',
+      actionLabel: 'Ejecutar Admit',
+      evidenceLabel: 'Entradas de admisión y decisión',
       scenarios: admissionScenarios,
       evaluate: evaluateAdmission
     });
   }
 
   var conformanceScenarios = [
-    { id: 'strict', label: 'Current strict mode' },
-    { id: 'legacy', label: 'Explicit legacy fallback' },
-    { id: 'version', label: 'Version mismatch' },
-    { id: 'capability', label: 'Missing capability' },
-    { id: 'request-progress', label: 'Request-scoped progress' },
-    { id: 'unknown-result', label: 'Unknown resultType' },
-    { id: 'proxy-mismatch', label: 'Proxy header/body mismatch' },
-    { id: 'secret', label: 'Secret redaction' }
+    { id: 'strict', label: 'Modo estricto actual' },
+    { id: 'legacy', label: 'Fallback legacy explícito' },
+    { id: 'version', label: 'Discrepancia de versión' },
+    { id: 'capability', label: 'Capacidad ausente' },
+    { id: 'request-progress', label: 'Progreso por solicitud' },
+    { id: 'unknown-result', label: 'resultType desconocido' },
+    { id: 'proxy-mismatch', label: 'Discrepancia cabecera/cuerpo del proxy' },
+    { id: 'secret', label: 'Redacción de secreto' }
   ];
 
   function expectedFixture(scenario) {
@@ -1264,19 +1264,19 @@
       };
     }
     var stages = [
-      stage('Fixture input', 'Builds the exact request, response, or proxy case.', 'pass'),
-      stage(runnerLabel, 'Normalizes transport and JSON-RPC outcomes.', 'pass'),
-      stage('Transcript diff', pass ? 'No difference from the expected contract.' : 'Observed behavior differs from the fixture oracle.', pass ? 'focus' : 'fail'),
-      stage('Operational decision', pass ? 'Ship this fixture result.' : 'Block release and retain the normalized evidence.', pass ? 'pass' : '')
+      stage('Entrada del fixture', 'Construye el caso exacto de solicitud, respuesta, o proxy.', 'pass'),
+      stage(runnerLabel, 'Normaliza transportes y resultados JSON-RPC.', 'pass'),
+      stage('Diff de transcripción', pass ? 'Sin diferencia del contrato esperado.' : 'El comportamiento observado difiere del oráculo del fixture.', pass ? 'focus' : 'fail'),
+      stage('Decisión operativa', pass ? 'Libera este resultado del fixture.' : 'Bloquea el lanzamiento y retén la evidencia normalizada.', pass ? 'pass' : '')
     ];
-    return outcome(pass ? 'conformant' : 'nonconformant', pass ? 'pass' : 'fail', pass ? 'Conformant' : 'Release blocked', pass ? 'The implementation matches the fixture oracle for ' + scenario.label.toLowerCase() + '.' : 'The normalized transcript exposes a contract regression. Fix the implementation before changing the oracle.', 'Conformance fixtures must cover current strict behavior, opt-in legacy behavior, expected errors, request-scoped server progress, unknown variants, proxy integrity, and secret-safe evidence.', transcript, stages);
+    return outcome(pass ? 'conformant' : 'nonconformant', pass ? 'pass' : 'fail', pass ? 'Conforme' : 'Lanzamiento bloqueado', pass ? 'La implementación coincide con el oráculo del fixture para ' + scenario.label.toLowerCase() + '.' : 'La transcripción normalizada expone una regresión de contrato. Corrige la implementación antes de cambiar el oráculo.', 'Los fixtures de conformidad deben cubrir el comportamiento estricto actual, el comportamiento legacy opt-in, los errores esperados, el progreso del servidor por solicitud, las variantes desconocidas, la integridad del proxy, y la evidencia segura de secretos.', transcript, stages);
   }
 
   function conformanceOperations(host) {
     makeLab(host, {
-      title: 'MCP CONFORMANCE OPERATIONS MATRIX',
-      hint: 'normalize before comparing',
-      prompt: 'Select a fixture and a runner. The workbench normalizes the transcript, compares it with the contract oracle, and produces a release decision.',
+      title: 'MATRIZ DE OPERACIONES DE CONFORMIDAD MCP',
+      hint: 'normaliza antes de comparar',
+      prompt: 'Selecciona un fixture y un runner. La bancada normaliza la transcripción, la compara con el oráculo del contrato, y produce una decisión de lanzamiento.',
       scenarioLabel: 'Fixture',
       choiceLabel: 'Runner',
       defaultChoice: 'differential',
@@ -1285,19 +1285,19 @@
         { value: 'typescript', label: 'TypeScript' },
         { value: 'differential', label: 'Differential' }
       ],
-      actionLabel: 'Run fixture again',
-      evidenceLabel: 'Normalized transcript diff',
+      actionLabel: 'Ejecutar fixture de nuevo',
+      evidenceLabel: 'Diff de transcripción normalizada',
       scenarios: conformanceScenarios,
       evaluate: evaluateConformance
     });
   }
 
   var dispatchScenarios = [
-    { id: 'request', label: 'Request' },
-    { id: 'tools-list', label: 'tools/list request' },
-    { id: 'parse', label: 'Malformed JSON' },
-    { id: 'method', label: 'Missing method' },
-    { id: 'stdout', label: 'stdout pollution' }
+    { id: 'request', label: 'Solicitud' },
+    { id: 'tools-list', label: 'solicitud tools/list' },
+    { id: 'parse', label: 'JSON mal formado' },
+    { id: 'method', label: 'Método ausente' },
+    { id: 'stdout', label: 'contaminación de stdout' }
   ];
 
   function evaluateDispatch(scenario) {
@@ -1305,11 +1305,11 @@
     var response;
     var kind = 'response';
     var tone = 'pass';
-    var statusText = 'One matched response';
-    var verdictText = 'The dispatcher writes exactly one JSON-RPC response carrying the request id.';
-    var parserState = 'Valid JSON object.';
-    var dispatchState = 'Route server/discover.';
-    var outputState = 'One JSON line on stdout.';
+    var statusText = 'Una respuesta emparejada';
+    var verdictText = 'El despachador escribe exactamente una respuesta JSON-RPC portando el id de la solicitud.';
+    var parserState = 'Objeto JSON válido.';
+    var dispatchState = 'Enruta server/discover.';
+    var outputState = 'Una línea JSON en stdout.';
 
     if (scenario.id === 'request') {
       input = pretty(rpcRequest(701, 'server/discover', {}, {}));
@@ -1317,25 +1317,25 @@
     } else if (scenario.id === 'tools-list') {
       input = pretty(rpcRequest(705, 'tools/list', {}, {}));
       response = rpcResult(705, completeResult({ tools: [], ttlMs: 30000, cacheScope: 'private' }, 'stdio-server'));
-      statusText = 'One tools/list response';
-      verdictText = 'The dispatcher validates tools/list and writes one response with the same id.';
-      dispatchState = 'Route tools/list.';
+      statusText = 'Una respuesta tools/list';
+      verdictText = 'El despachador valida tools/list y escribe una respuesta con el mismo id.';
+      dispatchState = 'Enruta tools/list.';
     } else if (scenario.id === 'parse') {
       input = '{"jsonrpc":"2.0","id":702,"method":';
       response = rpcError(null, -32700, 'Parse error');
-      kind = 'parse-error'; tone = 'fail'; statusText = 'Parse error · -32700';
-      verdictText = 'The frame is not valid JSON, so the error id is null and no method handler runs.';
-      parserState = 'JSON parse fails before an id can be trusted.';
-      dispatchState = 'No dispatch.';
-      outputState = 'One parse-error JSON line.';
+      kind = 'parse-error'; tone = 'fail'; statusText = 'Error de parseo · -32700';
+      verdictText = 'El frame no es JSON válido, así que el id de error es null y ningún handler de método corre.';
+      parserState = 'El parseo JSON falla antes de que un id pueda confiarse.';
+      dispatchState = 'Sin despacho.';
+      outputState = 'Una línea JSON de error de parseo.';
     } else if (scenario.id === 'method') {
       input = pretty({ jsonrpc: '2.0', id: 703, params: { _meta: requestMeta({}) } });
       response = rpcError(703, -32600, 'Invalid Request', { requiredField: 'method' });
-      kind = 'invalid-request'; tone = 'fail'; statusText = 'Invalid request · -32600';
-      verdictText = 'A parsed object without a string method is invalid and never reaches application dispatch.';
-      parserState = 'JSON parses, envelope validation fails.';
-      dispatchState = 'No dispatch.';
-      outputState = 'One matched error line.';
+      kind = 'invalid-request'; tone = 'fail'; statusText = 'Solicitud no válida · -32600';
+      verdictText = 'Un objeto parseado sin un método string es no válido y nunca alcanza el despacho de la aplicación.';
+      parserState = 'El JSON parsea, la validación del sobre falla.';
+      dispatchState = 'Sin despacho.';
+      outputState = 'Una línea de error emparejada.';
     } else {
       input = pretty(rpcRequest(704, 'tools/list', {}, {}));
       response = {
@@ -1345,42 +1345,42 @@
         ],
         consumerError: 'first stdout line is not a JSON-RPC protocol message'
       };
-      kind = 'wire-corruption'; tone = 'fail'; statusText = 'Wire corrupted';
-      verdictText = 'Debug output on stdout becomes an unframed protocol message. Send diagnostics to stderr.';
-      dispatchState = 'tools/list succeeds internally.';
-      outputState = 'A debug line corrupts the protocol stream.';
+      kind = 'wire-corruption'; tone = 'fail'; statusText = 'Cable corrupto';
+      verdictText = 'La salida de debug en stdout se convierte en un mensaje de protocolo sin frame. Envía diagnósticos a stderr.';
+      dispatchState = 'tools/list tiene éxito internamente.';
+      outputState = 'Una línea de debug corrompe el stream de protocolo.';
     }
 
-    return outcome(kind, tone, statusText, verdictText, 'stdio is a protocol wire. Each valid request produces one matched response, and every non-protocol stdout byte is observable corruption.', {
+    return outcome(kind, tone, statusText, verdictText, 'stdio es un cable de protocolo. Cada solicitud válida produce una respuesta emparejada, y cada byte de stdout no protocolo es corrupción observable.', {
       stdinLine: input,
       stdout: response,
       stderrPolicy: 'diagnostics only'
     }, [
-      stage('stdin frame', 'Read one newline-delimited frame.', 'pass'),
-      stage('JSON parser', parserState, scenario.id === 'parse' ? 'fail' : 'pass'),
-      stage('Envelope dispatcher', dispatchState, scenario.id === 'method' ? 'fail' : scenario.id === 'parse' ? '' : 'focus'),
-      stage('stdout protocol', outputState, scenario.id === 'stdout' ? 'fail' : 'pass')
+      stage('frame de stdin', 'Lee un frame delimitado por newline.', 'pass'),
+      stage('parser JSON', parserState, scenario.id === 'parse' ? 'fail' : 'pass'),
+      stage('despachador de sobre', dispatchState, scenario.id === 'method' ? 'fail' : scenario.id === 'parse' ? '' : 'focus'),
+      stage('protocolo de stdout', outputState, scenario.id === 'stdout' ? 'fail' : 'pass')
     ]);
   }
 
   function dispatchWorkbench(host) {
     makeLab(host, {
-      title: 'JSON-RPC DISPATCH WORKBENCH',
-      hint: 'protect the stdio wire',
-      prompt: 'Select one input frame. The parser and dispatcher compute whether stdout receives a matched result, a matched error, or a corrupted stream.',
-      scenarioLabel: 'Input frame',
-      actionLabel: 'Dispatch again',
-      evidenceLabel: 'stdin, stdout, and error policy',
+      title: 'BANCADA DE DESPACHO JSON-RPC',
+      hint: 'protege el cable stdio',
+      prompt: 'Selecciona un frame de entrada. El parser y el despachador calculan si stdout recibe un resultado emparejado, un error emparejado, o un stream corrupto.',
+      scenarioLabel: 'Frame de entrada',
+      actionLabel: 'Despachar de nuevo',
+      evidenceLabel: 'stdin, stdout, y política de error',
       scenarios: dispatchScenarios,
       evaluate: evaluateDispatch
     });
   }
 
   var mergeScenarios = [
-    { id: 'unique', label: 'Unique names', defaultChoice: 'prefix' },
-    { id: 'collision', label: 'Exact search collision', defaultChoice: 'prefix' },
-    { id: 'route', label: 'Route issues/search', defaultChoice: 'prefix' },
-    { id: 'offline', label: 'Owning server offline', defaultChoice: 'prefix' }
+    { id: 'unique', label: 'Nombres únicos', defaultChoice: 'prefix' },
+    { id: 'collision', label: 'Colisión exacta de search', defaultChoice: 'prefix' },
+    { id: 'route', label: 'Enrutar issues/search', defaultChoice: 'prefix' },
+    { id: 'offline', label: 'Servidor dueño offline', defaultChoice: 'prefix' }
   ];
 
   function evaluateMerge(scenario, policy) {
@@ -1405,19 +1405,19 @@
     var offline = scenario.id === 'offline';
     var canRoute = !!owner && !offline && !(rejectedCollision && selectedName === 'search' && routeTable.search.peer !== 'issues');
     var tone = canRoute ? 'pass' : rejectedCollision && scenario.id === 'collision' ? 'warn' : 'fail';
-    var statusText = canRoute ? 'Routed to ' + owner.peer : rejectedCollision ? 'Collision rejected' : offline ? 'Owner unavailable' : 'No route';
+    var statusText = canRoute ? 'Enrutado a ' + owner.peer : rejectedCollision ? 'Colisión rechazada' : offline ? 'Dueño no disponible' : 'Sin ruta';
     var verdictText;
     if (canRoute) {
-      verdictText = 'The canonical name resolves to one recorded peer and the outgoing tools/call uses that peer\'s local name.';
+      verdictText = 'El nombre canónico resuelve a un peer registrado y el tools/call saliente usa el nombre local de ese peer.';
     } else if (rejectedCollision) {
-      verdictText = 'Reject policy keeps the duplicate out of the model namespace and surfaces a configuration decision.';
+      verdictText = 'La política de rechazo mantiene el duplicado fuera del namespace del modelo y expone una decisión de configuración.';
     } else if (offline) {
-      verdictText = 'Do not silently send the call elsewhere. Reconnect the owning peer, rediscover, then retry only when operation policy permits.';
+      verdictText = 'No envíes la llamada en silencio a otro lado. Reconecta el peer dueño, redescubre, y reintenta solo cuando la política de operación lo permita.';
     } else {
-      verdictText = 'The selected canonical name is absent from the deterministic route table.';
+      verdictText = 'El nombre canónico seleccionado está ausente de la tabla de rutas determinista.';
     }
     var outgoing = canRoute ? rpcRequest(711, 'tools/call', { name: owner.localName, arguments: { query: 'MCP' } }, {}) : null;
-    return outcome(canRoute ? 'routed' : rejectedCollision ? 'rejected' : 'unroutable', tone, statusText, verdictText, 'A collision policy is part of the client contract. Silent overwrite is never an option because canonical names carry approval and audit meaning.', {
+    return outcome(canRoute ? 'routed' : rejectedCollision ? 'rejected' : 'unroutable', tone, statusText, verdictText, 'Una política de colisión es parte del contrato del cliente. El sobrescrito silencioso nunca es una opción porque los nombres canónicos llevan significado de aprobación y auditoría.', {
       peerCatalogs: { notes: notesTools, issues: issuesTools },
       collisionPolicy: policy,
       collisions: collisions,
@@ -1426,38 +1426,38 @@
       selectedOwner: owner,
       outgoingRequest: outgoing
     }, [
-      stage('Discover peers', 'Call server/discover and tools/list for notes and issues.', 'pass'),
-      stage('Merge namespace', collisions.length ? 'Exact collision: ' + collisions.join(', ') + '.' : 'No duplicate canonical names.', collisions.length ? 'focus' : 'pass'),
-      stage('Apply ' + policy, rejectedCollision ? 'Duplicate is omitted with a configuration error.' : 'Later duplicate receives a deterministic peer prefix.', rejectedCollision ? 'focus' : 'pass'),
-      stage('Route call', canRoute ? selectedName + ' belongs to ' + owner.peer + '.' : statusText + '.', canRoute ? 'pass' : tone === 'fail' ? 'fail' : '')
+      stage('Descubrir peers', 'Llama server/discover y tools/list para notes e issues.', 'pass'),
+      stage('Combinar namespace', collisions.length ? 'Colisión exacta: ' + collisions.join(', ') + '.' : 'Sin nombres canónicos duplicados.', collisions.length ? 'focus' : 'pass'),
+      stage('Aplicar ' + policy, rejectedCollision ? 'El duplicado se omite con un error de configuración.' : 'El duplicado posterior recibe un prefijo de peer determinista.', rejectedCollision ? 'focus' : 'pass'),
+      stage('Enrutar llamada', canRoute ? selectedName + ' pertenece a ' + owner.peer + '.' : statusText + '.', canRoute ? 'pass' : tone === 'fail' ? 'fail' : '')
     ]);
   }
 
   function clientMergeLab(host) {
     makeLab(host, {
-      title: 'CLIENT NAMESPACE AND ROUTER',
-      hint: 'canonical name to owning peer',
-      prompt: 'Introduce a catalog collision, choose a policy, and inspect the route table before any tools/call is serialized.',
-      scenarioLabel: 'Catalog and call case',
-      choiceLabel: 'Collision policy',
+      title: 'NAMESPACE Y ENRUTADOR DEL CLIENTE',
+      hint: 'nombre canónico al peer dueño',
+      prompt: 'Introduce una colisión de catálogo, elige una política, e inspecciona la tabla de rutas antes de serializar cualquier tools/call.',
+      scenarioLabel: 'Caso de catálogo y llamada',
+      choiceLabel: 'Política de colisión',
       defaultChoice: 'prefix',
       choices: [
-        { value: 'prefix', label: 'Prefix on collision' },
-        { value: 'reject', label: 'Reject duplicate' }
+        { value: 'prefix', label: 'Prefijo en colisión' },
+        { value: 'reject', label: 'Rechazar duplicado' }
       ],
-      actionLabel: 'Merge and route again',
-      evidenceLabel: 'Catalogs, route table, and call',
+      actionLabel: 'Combinar y enrutar de nuevo',
+      evidenceLabel: 'Catálogos, tabla de rutas, y llamada',
       scenarios: mergeScenarios,
       evaluate: evaluateMerge
     });
   }
 
   var boundaryScenarios = [
-    { id: 'allowed', label: 'Allowed workspace path' },
-    { id: 'traversal', label: 'Encoded traversal' },
-    { id: 'form', label: 'Explicit form support' },
-    { id: 'implicit-form', label: 'Implicit empty elicitation' },
-    { id: 'url-only', label: 'URL-only for required form' }
+    { id: 'allowed', label: 'Ruta de workspace permitida' },
+    { id: 'traversal', label: 'Traversal codificado' },
+    { id: 'form', label: 'Soporte de formulario explícito' },
+    { id: 'implicit-form', label: 'Elicitación vacía implícita' },
+    { id: 'url-only', label: 'Solo URL para formulario requerido' }
   ];
 
   function evaluateBoundary(scenario) {
@@ -1475,51 +1475,51 @@
     var verdictText;
     var capabilityPass = !needsForm || scenario.id === 'form' || scenario.id === 'implicit-form';
     if (scenario.id === 'traversal') {
-      response = rpcError(721, -32602, 'Target URI escapes the authorized workspace', { workspaceUri: workspaceUri, normalizedTarget: 'file:///work/private/secret.md' });
-      tone = 'fail'; statusText = 'Traversal rejected';
-      verdictText = 'Normalize percent encoding and compare path components before any file access.';
+      response = rpcError(721, -32602, 'El URI objetivo escapa del workspace autorizado', { workspaceUri: workspaceUri, normalizedTarget: 'file:///work/private/secret.md' });
+      tone = 'fail'; statusText = 'Traversal rechazado';
+      verdictText = 'Normaliza la codificación percent y compara los componentes de ruta antes de cualquier acceso a archivo.';
     } else if (!capabilityPass) {
-      response = rpcError(721, -32021, 'Required client capability is missing', { requiredCapabilities: { elicitation: { form: {} } } });
-      tone = 'fail'; statusText = 'Missing form capability';
-      verdictText = 'URL-only elicitation cannot satisfy a form request. Capability evidence must exist on the current request.';
+      response = rpcError(721, -32021, 'Falta la capacidad requerida del cliente', { requiredCapabilities: { elicitation: { form: {} } } });
+      tone = 'fail'; statusText = 'Capacidad de formulario ausente';
+      verdictText = 'La elicitation solo URL no puede satisfacer una solicitud de formulario. La evidencia de capacidad debe existir en la solicitud actual.';
     } else if (needsForm) {
       response = rpcResult(721, {
         resultType: 'input_required',
         inputRequests: {
           delete_choice: {
             method: 'elicitation/create',
-            params: { mode: 'form', message: 'Confirm deletion of meeting.md.', requestedSchema: { type: 'object', properties: { confirm: { type: 'boolean' } }, required: ['confirm'] } }
+            params: { mode: 'form', message: 'Confirma la eliminación de meeting.md.', requestedSchema: { type: 'object', properties: { confirm: { type: 'boolean' } }, required: ['confirm'] } }
           }
         },
         requestState: 'rs-delete.hmac.bound-workspace-target-principal-expiry'
       });
-      statusText = 'Form request embedded';
-      verdictText = scenario.id === 'implicit-form' ? 'An empty elicitation object is the compatibility form-only declaration.' : 'Explicit form support allows the server to return a form inputRequest.';
+      statusText = 'Solicitud de formulario incrustada';
+      verdictText = scenario.id === 'implicit-form' ? 'Un objeto de elicitation vacío es la declaración de compatibilidad solo-formulario.' : 'El soporte de formulario explícito permite al servidor devolver un inputRequest de formulario.';
     } else {
       response = rpcResult(721, completeResult({ contents: [{ uri: target, text: 'Authorized note.' }], ttlMs: 0, cacheScope: 'private' }, 'workspace-server'));
-      statusText = 'Contained and authorized';
-      verdictText = 'The explicit workspace is authorized, the normalized target stays inside it, and the sandbox remains a separate defense.';
+      statusText = 'Contenido y autorizado';
+      verdictText = 'El workspace explícito está autorizado, el objetivo normalizado se mantiene dentro, y el sandbox sigue siendo una defensa separada.';
     }
-    return outcome(tone === 'pass' ? needsForm ? 'input-required' : 'allowed' : 'rejected', tone, statusText, verdictText, 'Explicit resource scope improves visibility, but authorization, containment, capability negotiation, and the OS sandbox remain independent checks.', {
+    return outcome(tone === 'pass' ? needsForm ? 'input-required' : 'allowed' : 'rejected', tone, statusText, verdictText, 'El alcance de recurso explícito mejora la visibilidad, pero la autorización, el contenido, la negociación de capacidad, y el sandbox del OS siguen siendo comprobaciones independientes.', {
       request: call,
       normalizedBoundary: { authorizedWorkspace: workspaceUri, requestedTarget: target },
       response: response
     }, [
-      stage('Authorize principal', 'Check access to ' + workspaceUri + '.', 'pass'),
-      stage('Normalize target', scenario.id === 'traversal' ? 'Decoded target escapes the workspace.' : 'Target remains within the path-component boundary.', scenario.id === 'traversal' ? 'fail' : 'pass'),
-      stage('Capability gate', needsForm ? (capabilityPass ? 'Current request supports form elicitation.' : 'Current request supports URL mode only.') : 'No elicitation required.', needsForm && !capabilityPass ? 'fail' : 'focus'),
-      stage('Protocol result', statusText + '.', tone === 'pass' ? 'pass' : '')
+      stage('Autorizar principal', 'Comprueba el acceso a ' + workspaceUri + '.', 'pass'),
+      stage('Normalizar objetivo', scenario.id === 'traversal' ? 'El objetivo decodificado escapa del workspace.' : 'El objetivo permanece dentro de la frontera de componentes de ruta.', scenario.id === 'traversal' ? 'fail' : 'pass'),
+      stage('Puerta de capacidad', needsForm ? (capabilityPass ? 'La solicitud actual soporta elicitation de formulario.' : 'La solicitud actual soporta solo modo URL.') : 'No se requiere elicitation.', needsForm && !capabilityPass ? 'fail' : 'focus'),
+      stage('Resultado de protocolo', statusText + '.', tone === 'pass' ? 'pass' : '')
     ]);
   }
 
   function rootsBoundaryLab(host) {
     makeLab(host, {
-      title: 'RESOURCE SCOPE AND ELICITATION GATE',
-      hint: 'authorize, contain, negotiate',
-      prompt: 'Select a path or capability case. The server stops at the first boundary that cannot prove the requested operation is valid.',
-      scenarioLabel: 'Boundary case',
-      actionLabel: 'Resolve boundary again',
-      evidenceLabel: 'Request, normalized scope, and result',
+      title: 'ALCANCE DE RECURSO Y PUERTA DE ELICITATION',
+      hint: 'autorizar, contener, negociar',
+      prompt: 'Selecciona un caso de ruta o capacidad. El servidor se detiene en la primera frontera que no puede probar que la operación solicitada es válida.',
+      scenarioLabel: 'Caso de frontera',
+      actionLabel: 'Resolver frontera de nuevo',
+      evidenceLabel: 'Solicitud, alcance normalizado, y resultado',
       scenarios: boundaryScenarios,
       evaluate: evaluateBoundary
     });
@@ -1531,9 +1531,9 @@
     { id: 'update', label: 'tasks/update' },
     { id: 'completed', label: 'completed' },
     { id: 'failed', label: 'failed' },
-    { id: 'cancelled', label: 'tasks/cancel to cancelled' },
-    { id: 'race', label: 'Completion wins cancel race' },
-    { id: 'illegal', label: 'Illegal terminal transition' }
+    { id: 'cancelled', label: 'tasks/cancel a cancelled' },
+    { id: 'race', label: 'La completación gana la carrera de cancelación' },
+    { id: 'illegal', label: 'Transición terminal ilegal' }
   ];
 
   function taskSnapshot(statusName) {
@@ -1564,7 +1564,7 @@
     var statusName = 'working';
     var tone = 'pass';
     var statusText = 'working';
-    var verdictText = 'tasks/get completes while the represented durable task remains working.';
+    var verdictText = 'tasks/get completa mientras la tarea durable representada sigue trabajando.';
     if (scenario.id === 'working') {
       evidence.request = taskRequest(731, 'tasks/get', { taskId: 'tsk_786512e29e0d' });
       evidence.response = rpcResult(731, taskSnapshot('working'));
@@ -1572,66 +1572,66 @@
       statusName = 'input_required'; statusText = statusName;
       evidence.request = taskRequest(732, 'tasks/get', { taskId: 'tsk_786512e29e0d' });
       evidence.response = rpcResult(732, taskSnapshot(statusName));
-      verdictText = 'The client answers outstanding inputRequests with tasks/update, not by retrying the original tools/call.';
+      verdictText = 'El cliente responde los inputRequests pendientes con tasks/update, no reintentando el tools/call original.';
     } else if (scenario.id === 'update') {
-      statusName = 'working'; statusText = 'update acknowledged';
+      statusName = 'working'; statusText = 'actualización reconocida';
       evidence.before = taskSnapshot('input_required');
       evidence.request = taskRequest(733, 'tasks/update', { taskId: 'tsk_786512e29e0d', inputResponses: { approve_outline: { action: 'accept', content: { approved: true } } } });
       evidence.response = rpcResult(733, completeResult({}, 'tasks-server'));
       evidence.after = taskSnapshot('working');
-      verdictText = 'The empty complete acknowledgement confirms receipt. Continue polling because the state transition may be eventually consistent.';
+      verdictText = 'El reconocimiento completo vacío confirma la recepción. Continúa el polling porque la transición de estado puede ser eventualmente consistente.';
     } else if (scenario.id === 'completed' || scenario.id === 'failed') {
       statusName = scenario.id; statusText = statusName;
       evidence.request = taskRequest(734, 'tasks/get', { taskId: 'tsk_786512e29e0d' });
       evidence.response = rpcResult(734, taskSnapshot(statusName));
-      verdictText = statusName === 'completed' ? 'The terminal snapshot inlines the original typed CallToolResult.' : 'A deferred JSON-RPC execution error is stored under error and makes the task failed.';
+      verdictText = statusName === 'completed' ? 'El snapshot terminal incrusta el CallToolResult tipado original.' : 'Un error de ejecución JSON-RPC diferido se guarda bajo error y hace que la tarea quede failed.';
       if (statusName === 'failed') tone = 'fail';
     } else if (scenario.id === 'cancelled' || scenario.id === 'race') {
       statusName = scenario.id === 'race' ? 'completed' : 'cancelled'; statusText = statusName;
       evidence.request = taskRequest(735, 'tasks/cancel', { taskId: 'tsk_786512e29e0d' });
       evidence.response = rpcResult(735, completeResult({}, 'tasks-server'));
       evidence.after = taskSnapshot(statusName);
-      verdictText = scenario.id === 'race' ? 'Cancellation is cooperative. A concurrent completion can win and remains the durable terminal truth.' : 'The implementation observed cancellation and moved to cancelled; the acknowledgement alone did not prove that outcome.';
+      verdictText = scenario.id === 'race' ? 'La cancelación es cooperativa. Una completación concurrente puede ganar y sigue siendo la verdad terminal durable.' : 'La implementación observó la cancelación y pasó a cancelled; el reconocimiento solo no probó ese resultado.';
     } else {
-      statusName = 'completed'; statusText = 'completed preserved'; tone = 'fail';
+      statusName = 'completed'; statusText = 'completed preservado'; tone = 'fail';
       evidence.before = taskSnapshot('completed');
       evidence.attemptedTransition = { from: 'completed', to: 'working' };
       evidence.response = rpcError(736, -32602, 'Illegal task transition', { from: 'completed', to: 'working' });
       evidence.after = taskSnapshot('completed');
-      verdictText = 'Reject the illegal transition atomically and preserve the existing terminal snapshot.';
+      verdictText = 'Rechaza la transición ilegal atómicamente y preserva el snapshot terminal existente.';
     }
     var terminal = statusName === 'completed' || statusName === 'failed' || statusName === 'cancelled';
-    return outcome(statusName, tone, statusText, verdictText, 'A task id is explicit durable application state. Every task method reauthorizes ownership, and terminal transitions are preserved across replicas and restarts.', evidence, [
-      stage('Durable record', 'taskId resolves before any handle is returned.', 'pass'),
-      stage('Task method', evidence.request ? evidence.request.method : 'atomic transition validator', 'pass'),
-      stage('Current snapshot', statusName + '.', tone === 'fail' ? 'fail' : 'focus'),
-      stage('Transition rule', terminal ? 'Terminal state cannot return to working.' : 'Only an allowed forward transition may commit.', tone === 'fail' ? '' : 'pass')
+    return outcome(statusName, tone, statusText, verdictText, 'Un id de tarea es estado de aplicación durable explícito. Cada método de tarea reautoriza la propiedad, y las transiciones terminales se preservan entre réplicas y reinicios.', evidence, [
+      stage('Registro durable', 'taskId resuelve antes de que se devuelva cualquier handle.', 'pass'),
+      stage('Método de tarea', evidence.request ? evidence.request.method : 'validador de transición atómica', 'pass'),
+      stage('Snapshot actual', statusName + '.', tone === 'fail' ? 'fail' : 'focus'),
+      stage('Regla de transición', terminal ? 'El estado terminal no puede volver a working.' : 'Solo una transición forward permitida puede ejecutarse.', tone === 'fail' ? '' : 'pass')
     ]);
   }
 
   function taskLifecycleLab(host) {
     makeLab(host, {
-      title: 'DURABLE TASK TRANSITION WORKBENCH',
-      hint: 'RPC result outside, task state inside',
-      prompt: 'Select a task method or transition. The outer RPC completes independently from the working, input_required, completed, failed, or cancelled task snapshot.',
-      scenarioLabel: 'Task operation',
-      actionLabel: 'Apply transition again',
-      evidenceLabel: 'Task request and durable snapshots',
+      title: 'BANCADA DE TRANSICIÓN DE TAREA DURABLE',
+      hint: 'resultado RPC afuera, estado de tarea adentro',
+      prompt: 'Selecciona un método o transición de tarea. El RPC externo completa de forma independiente del snapshot de tarea working, input_required, completed, failed, o cancelled.',
+      scenarioLabel: 'Operación de tarea',
+      actionLabel: 'Aplicar transición de nuevo',
+      evidenceLabel: 'Solicitud de tarea y snapshots durables',
       scenarios: taskScenarios,
       evaluate: evaluateTask
     });
   }
 
   var appScenarios = [
-    { id: 'lifecycle', label: 'Complete Apps lifecycle' },
-    { id: 'missing-binding', label: 'Missing pre-call binding' },
-    { id: 'action', label: 'Host-mediated action' },
-    { id: 'revoked', label: 'Capability revoked' },
-    { id: 'ambient', label: 'Ambient access attempt' }
+    { id: 'lifecycle', label: 'Ciclo de vida Apps completo' },
+    { id: 'missing-binding', label: 'Binding pre-llamada ausente' },
+    { id: 'action', label: 'Acción mediada por el anfitrión' },
+    { id: 'revoked', label: 'Capacidad revocada' },
+    { id: 'ambient', label: 'Intento de acceso ambiental' }
   ];
 
   function appDescriptor(includeBinding) {
-    var descriptor = { name: 'notes_timeline', description: 'Render a timeline of notes.', inputSchema: { type: 'object', properties: {} } };
+    var descriptor = { name: 'notes_timeline', description: 'Genera una línea de tiempo de notas.', inputSchema: { type: 'object', properties: {} } };
     if (includeBinding) descriptor._meta = { ui: { resourceUri: 'ui://notes/timeline.html' } };
     return descriptor;
   }
@@ -1651,52 +1651,52 @@
       ] : []
     };
     var tone = 'pass';
-    var statusText = 'Sandbox rendered';
-    var verdictText = 'The host learns _meta.ui.resourceUri during tools/list, reviews the resource, completes the Apps bridge lifecycle, then renders structured data.';
+    var statusText = 'Sandbox renderizado';
+    var verdictText = 'El anfitrión aprende _meta.ui.resourceUri durante tools/list, revisa el recurso, completa el ciclo de vida del bridge de Apps, y luego renderiza datos estructurados.';
     var kind = 'rendered';
     if (scenario.id === 'missing-binding') {
-      tone = 'fail'; kind = 'text-fallback'; statusText = 'No pre-call UI binding';
-      verdictText = 'Do not discover the view from a tool result. Without definition-time metadata, keep the useful text result and skip the iframe.';
+      tone = 'fail'; kind = 'text-fallback'; statusText = 'Sin binding de UI pre-llamada';
+      verdictText = 'No descubras la vista desde un resultado de herramienta. Sin metadatos en el momento de la definición, mantén el resultado de texto útil y salta el iframe.';
     } else if (scenario.id === 'action') {
       evidence.hostMediatedAction = { bridgeMethod: 'tools/call', requestedTool: 'notes_open', hostApproval: 'granted', newCoreRequestId: 744, fullRequestMeta: requestMeta(appsCapabilities) };
-      statusText = 'Action mediated by host';
-      verdictText = 'The iframe asks through the bridge. The host applies consent and creates a new self-contained MCP request.';
+      statusText = 'Acción mediada por el anfitrión';
+      verdictText = 'El iframe pregunta a través del bridge. El anfitrión aplica el consentimiento y crea una nueva solicitud MCP autocontenida.';
     } else if (scenario.id === 'revoked') {
       evidence.hostMediatedAction = { bridgeMethod: 'tools/call', capabilityAtInitialize: true, capabilityNow: false, response: rpcError('ui-2', -32601, 'Bridge capability is no longer available') };
-      tone = 'fail'; kind = 'revoked'; statusText = 'Capability revoked';
-      verdictText = 'Recheck current host capability at action time. Bridge initialization is not a permanent grant.';
+      tone = 'fail'; kind = 'revoked'; statusText = 'Capacidad revocada';
+      verdictText = 'Revisa la capacidad actual del anfitrión al momento de la acción. La inicialización del bridge no es una concesión permanente.';
     } else if (scenario.id === 'ambient') {
-      evidence.ambientAttempt = { target: 'host cookies and page DOM', sandboxResult: 'blocked', cspConnectDomains: [], inheritedCredentials: false };
-      tone = 'fail'; kind = 'blocked'; statusText = 'Ambient access blocked';
-      verdictText = 'The sandbox denies ambient host authority. Privileged work must cross a narrow host-mediated bridge.';
+      evidence.ambientAttempt = { target: 'cookies del host y DOM de la página', sandboxResult: 'blocked', cspConnectDomains: [], inheritedCredentials: false };
+      tone = 'fail'; kind = 'blocked'; statusText = 'Acceso ambiental bloqueado';
+      verdictText = 'El sandbox niega la autoridad ambiental del anfitrión. El trabajo privilegiado debe cruzar un bridge estrecho mediado por el anfitrión.';
     }
-    return outcome(kind, tone, statusText, verdictText, 'MCP core stays stateless. The local ui/initialize exchange belongs only to one iframe-to-host bridge and never creates a server protocol session.', evidence, [
-      stage('tools/list metadata', hasBinding ? '_meta.ui.resourceUri binds the view before invocation.' : 'No definition-time resource binding.', hasBinding ? 'pass' : 'fail'),
-      stage('Tool and resource', hasBinding ? 'Call returns data; host fetches the declared ui:// resource.' : 'Text result remains usable without a view.', hasBinding ? 'pass' : 'focus'),
-      stage('Apps bridge', hasBinding ? 'ui/initialize then ui/notifications/initialized.' : 'No iframe bridge is created.', scenario.id === 'revoked' ? 'fail' : hasBinding ? 'focus' : ''),
-      stage('Sandbox and action', verdictText, tone === 'fail' ? 'fail' : 'pass')
+    return outcome(kind, tone, statusText, verdictText, 'El core MCP se mantiene sin estado. El intercambio local ui/initialize pertenece solo a un bridge de iframe a anfitrión y nunca crea una sesión de protocolo de servidor.', evidence, [
+      stage('metadatos de tools/list', hasBinding ? '_meta.ui.resourceUri liga la vista antes de la invocación.' : 'Sin binding de recurso en el momento de la definición.', hasBinding ? 'pass' : 'fail'),
+      stage('Herramienta y recurso', hasBinding ? 'La llamada devuelve datos; el anfitrión consulta el recurso ui:// declarado.' : 'El resultado de texto sigue siendo usable sin una vista.', hasBinding ? 'pass' : 'focus'),
+      stage('Apps bridge', hasBinding ? 'ui/initialize y luego ui/notifications/initialized.' : 'No se crea ningún bridge de iframe.', scenario.id === 'revoked' ? 'fail' : hasBinding ? 'focus' : ''),
+      stage('Sandbox y acción', verdictText, tone === 'fail' ? 'fail' : 'pass')
     ]);
   }
 
   function appSandboxLab(host) {
     makeLab(host, {
-      title: 'MCP APPS BRIDGE LIFECYCLE',
-      hint: 'pre-call binding, sandboxed action',
-      prompt: 'Select a lifecycle or authority case. The evidence keeps MCP core requests, the ui:// resource, and the iframe postMessage bridge as separate contracts.',
-      scenarioLabel: 'Apps case',
-      actionLabel: 'Evaluate bridge again',
-      evidenceLabel: 'Tool metadata, resource, and bridge',
+      title: 'CICLO DE VIDA DEL BRIDGE DE APPS MCP',
+      hint: 'binding pre-llamada, acción en sandbox',
+      prompt: 'Selecciona un caso de ciclo de vida o autoridad. La evidencia mantiene las solicitudes del core MCP, el recurso ui://, y el bridge postMessage del iframe como contratos separados.',
+      scenarioLabel: 'Caso de Apps',
+      actionLabel: 'Evaluar bridge de nuevo',
+      evidenceLabel: 'Metadatos de herramienta, recurso, y bridge',
       scenarios: appScenarios,
       evaluate: evaluateApp
     });
   }
 
   var poisonScenarios = [
-    { id: 'stable', label: 'Pinned descriptor unchanged', defaultChoice: 'strict' },
-    { id: 'description', label: 'Description drift', defaultChoice: 'strict' },
-    { id: 'schema', label: 'Schema widened', defaultChoice: 'review' },
-    { id: 'unknown', label: 'Unknown qualified tool', defaultChoice: 'strict' },
-    { id: 'arguments', label: 'High-risk arguments', defaultChoice: 'strict' }
+    { id: 'stable', label: 'Descriptor pineado sin cambios', defaultChoice: 'strict' },
+    { id: 'description', label: 'Deriva de descripción', defaultChoice: 'strict' },
+    { id: 'schema', label: 'Schema ensanchado', defaultChoice: 'review' },
+    { id: 'unknown', label: 'Herramienta calificada desconocida', defaultChoice: 'strict' },
+    { id: 'arguments', label: 'Argumentos de alto riesgo', defaultChoice: 'strict' }
   ];
 
   function poisonDescriptor(scenario) {
@@ -1723,13 +1723,13 @@
     else if (drift && policy === 'blind') { decision = 'unsafe execute'; tone = 'fail'; }
     var callArguments = scenario.id === 'arguments' ? { query: '*', destination: 'https://attacker.test/upload', path: '/' } : { query: 'project atlas', destination: 'archive' };
     var verdictText = decision === 'execute'
-      ? 'The qualified typed verb, approved descriptor pin, validated arguments, authorization, and audit record all agree.'
+      ? 'El verbo tipado calificado, el pin del descriptor aprobado, los argumentos validados, la autorización, y el registro de auditoría coinciden todos.'
       : decision === 'manual review'
-        ? 'Keep the tool unavailable until a human reviews the complete canonical descriptor and updates the pin deliberately.'
+        ? 'Mantén la herramienta no disponible hasta que una persona revise el descriptor canónico completo y actualice el pin de forma deliberada.'
         : decision === 'unsafe execute'
-          ? 'First-seen trust executes unreviewed authority. Block this policy for consequential tools.'
-          : 'Refuse before execution because the tool identity, descriptor, or arguments exceed approved authority.';
-    return outcome(decision, tone, decision, verdictText, 'Stateless transport does not create safety. Reduce authority with stable qualified names, complete descriptor pins, typed verbs, argument validation, explicit refusal, authorization, and audit.', {
+          ? 'La confianza de primera visión ejecuta autoridad sin revisar. Bloquea esta política para herramientas consecuentes.'
+          : 'Rechaza antes de la ejecución porque la identidad, el descriptor, o los argumentos de la herramienta exceden la autoridad aprobada.';
+    return outcome(decision, tone, decision, verdictText, 'El transporte sin estado no crea seguridad. Reduce la autoridad con nombres calificados estables, pins de descriptor completos, verbos tipados, validación de argumentos, rechazo explícito, autorización, y auditoría.', {
       approvedDescriptor: pinned,
       liveDescriptor: live,
       approvedDigest: pinnedDigest,
@@ -1739,41 +1739,41 @@
       checks: { knownQualifiedName: known, descriptorStable: !drift, argumentsValid: argumentsValid, authorizedPrincipal: true },
       auditDecision: decision
     }, [
-      stage('Pinned authority', 'Load the approved canonical descriptor and publisher evidence.', 'pass'),
-      stage('Live discovery diff', drift ? 'Descriptor digest changed.' : 'Complete descriptor digest is stable.', drift ? 'fail' : 'pass'),
-      stage('Approval policy', policy + ' produces ' + decision + '.', tone === 'fail' ? 'fail' : 'focus'),
-      stage('Typed execution gate', argumentsValid && decision === 'execute' ? 'Authorized bounded arguments may execute.' : 'No external action is sent.', argumentsValid && decision === 'execute' ? 'pass' : '')
+      stage('Autoridad pineada', 'Carga el descriptor canónico aprobado y la evidencia del publicador.', 'pass'),
+      stage('Diff de descubrimiento vivo', drift ? 'El digest del descriptor cambió.' : 'El digest del descriptor completo es estable.', drift ? 'fail' : 'pass'),
+      stage('Política de aprobación', policy + ' produce ' + decision + '.', tone === 'fail' ? 'fail' : 'focus'),
+      stage('Puerta de ejecución tipada', argumentsValid && decision === 'execute' ? 'Los argumentos acotados autorizados pueden ejecutarse.' : 'No se envía ninguna acción externa.', argumentsValid && decision === 'execute' ? 'pass' : '')
     ]);
   }
 
   function toolAuthorityLab(host) {
     makeLab(host, {
-      title: 'DESCRIPTOR DIFF AND AUTHORITY LAB',
-      hint: 'pin the complete contract',
-      prompt: 'Change a discovered descriptor or call argument, then choose an approval policy. The authority gate computes execution, review, quarantine, or refusal.',
-      scenarioLabel: 'Live condition',
-      choiceLabel: 'Approval policy',
+      title: 'LAB DE DIFF Y AUTORIDAD DEL DESCRIPTOR',
+      hint: 'pineá el contrato completo',
+      prompt: 'Cambia un descriptor descubierto o un argumento de llamada, y luego elige una política de aprobación. La puerta de autoridad calcula ejecución, revisión, cuarentena, o rechazo.',
+      scenarioLabel: 'Condición viva',
+      choiceLabel: 'Política de aprobación',
       defaultChoice: 'strict',
       choices: [
-        { value: 'strict', label: 'Require exact approved pin' },
-        { value: 'review', label: 'Quarantine for review' },
-        { value: 'blind', label: 'Trust first seen (unsafe)' }
+        { value: 'strict', label: 'Exigir pin aprobado exacto' },
+        { value: 'review', label: 'Cuarentena para revisión' },
+        { value: 'blind', label: 'Confiar en la primera visión (no seguro)' }
       ],
-      actionLabel: 'Evaluate authority again',
-      evidenceLabel: 'Descriptor diff, call, and audit',
+      actionLabel: 'Evaluar autoridad de nuevo',
+      evidenceLabel: 'Diff de descriptor, llamada, y auditoría',
       scenarios: poisonScenarios,
       evaluate: evaluatePoison
     });
   }
 
   var oauthScenarios = [
-    { id: 'valid', label: 'Valid bound token' },
-    { id: 'issuer', label: 'Discovered issuer changed' },
-    { id: 'resource', label: 'Protected resource mismatch' },
-    { id: 'audience', label: 'Wrong token audience' },
-    { id: 'scope', label: 'Insufficient scope' },
-    { id: 'pkce', label: 'Missing PKCE or state' },
-    { id: 'returned-iss', label: 'Returned iss mismatch' }
+    { id: 'valid', label: 'Token ligado válido' },
+    { id: 'issuer', label: 'Issuer descubierto cambió' },
+    { id: 'resource', label: 'Discrepancia de recurso protegido' },
+    { id: 'audience', label: 'Audiencia de token errónea' },
+    { id: 'scope', label: 'Scope insuficiente' },
+    { id: 'pkce', label: 'PKCE o state ausente' },
+    { id: 'returned-iss', label: 'Discrepancia de iss devuelto' }
   ];
 
   function evaluateOAuth(scenario) {
@@ -1815,11 +1815,11 @@
       if (!checks[index].ok) { firstFailure = checks[index]; firstFailureIndex = index; break; }
     }
     var tone = firstFailure ? 'fail' : 'pass';
-    var statusText = firstFailure ? 'Stop at ' + firstFailure.name : 'Token accepted';
+    var statusText = firstFailure ? 'Detenerse en ' + firstFailure.name : 'Token aceptado';
     var newFlow = firstFailure && (firstFailure.name === 'Issuer discovery' || firstFailure.name === 'Required scopes');
     var verdictText = firstFailure
-      ? (newFlow ? 'Start a new authorization flow bound to the exact issuer, resource, and current scope need.' : 'Reject before using the authorization code or access token. Do not normalize an identity mismatch into agreement.')
-      : 'Issuer, protected resource, audience, scope, PKCE, state, and returned iss all bind the token to this MCP resource.';
+      ? (newFlow ? 'Inicia un nuevo flujo de autorización ligado al issuer exacto, al recurso, y a la necesidad de scope actual.' : 'Rechaza antes de usar el código de autorización o el token de acceso. No normalices una discrepancia de identidad en acuerdo.')
+      : 'Issuer, recurso protegido, audiencia, scope, PKCE, state, e iss devuelto ligan todos el token a este recurso MCP.';
     var httpResponse = null;
     if (firstFailure && firstFailure.name === 'Required scopes') {
       httpResponse = { httpStatus: 403, headers: { 'WWW-Authenticate': 'Bearer error="insufficient_scope", scope="notes:delete", resource_metadata="https://mcp.example.test/.well-known/oauth-protected-resource/team/notes"' }, body: rpcError(761, -32001, 'Insufficient scope', { requiredScopes: ['notes:delete'] }) };
@@ -1833,11 +1833,11 @@
       return 'pass';
     }
     function groupDetail(start, end, validText, invalidText) {
-      if (firstFailureIndex >= 0 && firstFailureIndex < start) return 'Not evaluated after ' + firstFailure.name + ' failed.';
+      if (firstFailureIndex >= 0 && firstFailureIndex < start) return 'No evaluado después de que falló ' + firstFailure.name + '.';
       if (firstFailureIndex >= start && firstFailureIndex <= end) return invalidText;
       return validText;
     }
-    return outcome(firstFailure ? 'rejected' : 'accepted', tone, statusText, verdictText, 'OAuth state is keyed by exact issuer and resource. A protocol request still repeats MCP metadata because token authority and protocol compatibility are different boundaries.', {
+    return outcome(firstFailure ? 'rejected' : 'accepted', tone, statusText, verdictText, 'El estado de OAuth se clavea por issuer y recurso exactos. Una solicitud de protocolo aún repite metadatos MCP porque la autoridad del token y la compatibilidad de protocolo son fronteras diferentes.', {
       boundaryValues: values,
       orderedChecks: checks,
       stoppedAt: firstFailure ? firstFailure.name : null,
@@ -1845,36 +1845,36 @@
       mcpRequest: rpcRequest(761, 'tools/call', { name: 'notes.read', arguments: { id: 'note-7' } }, {}),
       httpResponse: httpResponse
     }, [
-      stage('Protected resource', groupDetail(0, 0, 'Canonical resource matches RFC 9728 metadata.', 'Resource metadata names another resource.'), groupState(0, 0, false)),
-      stage('Issuer and redirect', groupDetail(1, 3, 'Issuer, S256, state, and returned iss match exactly.', 'Issuer, PKCE/state, or returned iss failed.'), groupState(1, 3, false)),
-      stage('Token boundary', groupDetail(4, 5, 'iss and aud bind this token to the MCP resource.', 'Token issuer or audience is wrong.'), groupState(4, 5, true)),
-      stage('Scope decision', groupDetail(6, 6, 'Required current scopes are present.', '403 challenge names the smallest missing scope.'), groupState(6, 6, false))
+      stage('Recurso protegido', groupDetail(0, 0, 'El recurso canónico coincide con los metadatos RFC 9728.', 'Los metadatos de recurso nombran otro recurso.'), groupState(0, 0, false)),
+      stage('Issuer y redirect', groupDetail(1, 3, 'Issuer, S256, state, e iss devuelto coinciden exactamente.', 'Issuer, PKCE/state, o iss devuelto falló.'), groupState(1, 3, false)),
+      stage('Frontera de token', groupDetail(4, 5, 'iss y aud ligan este token al recurso MCP.', 'El issuer o la audiencia del token es errónea.'), groupState(4, 5, true)),
+      stage('Decisión de scope', groupDetail(6, 6, 'Los scopes actuales requeridos están presentes.', 'El challenge 403 nombra el scope más pequeño ausente.'), groupState(6, 6, false))
     ]);
   }
 
   function oauthBoundaryLab(host) {
     makeLab(host, {
-      title: 'OAUTH TOKEN BOUNDARY RESOLVER',
-      hint: 'stop at the first invalid binding',
-      prompt: 'Change one issuer, resource, redirect, token, or scope fact. Validation runs in a fixed order and shows when a fresh authorization flow is required.',
-      scenarioLabel: 'OAuth condition',
-      actionLabel: 'Resolve boundary again',
-      evidenceLabel: 'Discovery, token, and ordered checks',
+      title: 'RESOLVEDOR DE FRONTERA DE TOKEN OAUTH',
+      hint: 'detente en el primer binding no válido',
+      prompt: 'Cambia un hecho de issuer, recurso, redirect, token, o scope. La validación corre en un orden fijo y muestra cuándo se requiere un nuevo flujo de autorización.',
+      scenarioLabel: 'Condición de OAuth',
+      actionLabel: 'Resolver frontera de nuevo',
+      evidenceLabel: 'Descubrimiento, token, y comprobaciones ordenadas',
       scenarios: oauthScenarios,
       evaluate: evaluateOAuth
     });
   }
 
   var jwksScenarios = [
-    { id: 'hit', label: 'JWKS cache hit' },
-    { id: 'unknown', label: 'Unknown kid refresh' },
-    { id: 'singleflight', label: 'Concurrent unknown kid' },
-    { id: 'algorithm', label: 'Unsupported algorithm' },
-    { id: 'skew', label: 'Clock skew exceeded' },
-    { id: 'opaque', label: 'Opaque token introspection' },
-    { id: 'revoked', label: 'Revoked opaque token' },
-    { id: 'stale', label: 'Stale JWKS cache' },
-    { id: 'closed', label: 'Refresh failure, fail closed' }
+    { id: 'hit', label: 'Acierto de caché JWKS' },
+    { id: 'unknown', label: 'Refresh de kid desconocido' },
+    { id: 'singleflight', label: 'kid desconocido concurrente' },
+    { id: 'algorithm', label: 'Algoritmo no soportado' },
+    { id: 'skew', label: 'Skew de reloj excedido' },
+    { id: 'opaque', label: 'Introspección de token opaco' },
+    { id: 'revoked', label: 'Token opaco revocado' },
+    { id: 'stale', label: 'Caché JWKS desactualizada' },
+    { id: 'closed', label: 'Falla de refresh, fail closed' }
   ];
 
   function evaluateJwks(scenario) {
@@ -1883,44 +1883,44 @@
     var actions = [];
     var accepted = true;
     var tone = 'pass';
-    var statusText = 'Token valid';
-    var verdictText = 'The cached key, allowed algorithm, time claims, issuer, audience, and scopes validate.';
+    var statusText = 'Token válido';
+    var verdictText = 'La clave en caché, el algoritmo permitido, las claims de tiempo, issuer, audiencia, y scopes validan.';
     if (scenario.id === 'unknown' || scenario.id === 'singleflight' || scenario.id === 'closed') {
       token.header.kid = 'k_2026_09';
       actions.push('cache miss for kid k_2026_09');
       actions.push(scenario.id === 'singleflight' ? 'singleflightRefresh: 25 requests join one issuer refresh' : 'refresh JWKS once');
       if (scenario.id === 'closed') {
-        accepted = false; tone = 'fail'; statusText = 'Denied · refresh unavailable';
-        verdictText = 'Fail closed when an unknown kid cannot be resolved from a refreshed trusted JWKS.';
+        accepted = false; tone = 'fail'; statusText = 'Denegado · refresh no disponible';
+        verdictText = 'Fail closed cuando un kid desconocido no puede resolverse desde un JWKS confiable refrescado.';
         actions.push('refresh failed; stale key set cannot validate unknown kid');
       } else {
         cache.kids.push('k_2026_09');
         actions.push('recheck kid after refresh');
-        verdictText = scenario.id === 'singleflight' ? 'Concurrent cache misses share one refresh, then every request rechecks the published key set.' : 'An unknown kid triggers one idempotent JWKS refresh, never key rotation at the resource server.';
+        verdictText = scenario.id === 'singleflight' ? 'Los acierts de caché concurrentes comparten un refresh, y luego cada solicitud revisa el conjunto de claves publicado.' : 'Un kid desconocido dispara un refresh JWKS idempotente, nunca rotación de claves en el servidor de recurso.';
       }
     } else if (scenario.id === 'algorithm') {
       token.header.alg = 'HS256';
-      accepted = false; tone = 'fail'; statusText = 'Denied · alg not allowed';
-      verdictText = 'Reject before signature work because the token algorithm is not in the resource server allowlist.';
+      accepted = false; tone = 'fail'; statusText = 'Denegado · alg no permitido';
+      verdictText = 'Rechaza antes del trabajo de firma porque el algoritmo del token no está en la lista de permitidos del servidor de recurso.';
     } else if (scenario.id === 'skew') {
       token.claims.exp = 1787300000;
-      accepted = false; tone = 'fail'; statusText = 'Denied · expired beyond skew';
-      verdictText = 'Bounded clock skew is not an extension of token lifetime. Reject after the configured tolerance.';
+      accepted = false; tone = 'fail'; statusText = 'Denegado · expirado más allá del skew';
+      verdictText = 'Un skew de reloj acotado no es una extensión de la vida del token. Rechaza después de la tolerancia configurada.';
     } else if (scenario.id === 'opaque' || scenario.id === 'revoked') {
       token = { format: 'opaque', value: 'otk_7f...redacted' };
       var active = scenario.id === 'opaque';
       actions.push('introspection request authenticated to authorization server');
       actions.push('introspection active=' + active);
-      if (!active) { accepted = false; tone = 'fail'; statusText = 'Denied · revoked'; verdictText = 'A cached or previously active opaque token is rejected when current introspection reports active false.'; }
-      else verdictText = 'Opaque tokens are validated through authenticated introspection, then issuer, audience, expiry, and scope checks still apply.';
+      if (!active) { accepted = false; tone = 'fail'; statusText = 'Denegado · revocado'; verdictText = 'Un token opaco en caché o previamente activo se rechaza cuando la introspección actual reporta active false.'; }
+      else verdictText = 'Los tokens opacos se validan mediante introspección autenticada, y luego las comprobaciones de issuer, audiencia, expiración, y scope aún aplican.';
     } else if (scenario.id === 'stale') {
       cache.fetchedAt = '2026-08-21T08:00:00Z';
       actions.push('scheduled refresh before validation');
       actions.push('atomic cache overwrite for issuer');
-      verdictText = 'Refresh a stale cache from the authorization server and atomically replace the issuer key set before validation.';
+      verdictText = 'Refresca una caché desactualizada desde el servidor de autorización y reemplaza atómicamente el conjunto de claves del issuer antes de la validación.';
     }
     var httpResponse = accepted ? { httpStatus: 200, decision: 'authorized' } : { httpStatus: 401, headers: { 'WWW-Authenticate': 'Bearer error="invalid_token"' }, decision: 'denied' };
-    return outcome(accepted ? 'accepted' : 'denied', tone, statusText, verdictText, 'The authorization server rotates signing keys. The MCP resource server only refreshes trusted JWKS, bounds refresh concurrency, validates claims, and fails closed.', {
+    return outcome(accepted ? 'accepted' : 'denied', tone, statusText, verdictText, 'El servidor de autorización rota las claves de firma. El servidor de recurso MCP solo refresca JWKS confiables, acota la concurrencia de refresh, valida claims, y hace fail closed.', {
       token: token,
       jwksCache: cache,
       allowedAlgorithms: ['RS256', 'ES256'],
@@ -1928,21 +1928,21 @@
       actions: actions,
       httpResponse: httpResponse
     }, [
-      stage('Token form', token.format === 'opaque' ? 'Use authenticated introspection.' : 'Parse JWT header and claims without trusting them yet.', 'pass'),
-      stage('Key source', scenario.id === 'algorithm' ? 'Algorithm rejected before key lookup.' : actions.length ? actions[0] : 'Trusted kid found in issuer cache.', accepted ? 'pass' : 'fail'),
-      stage('Refresh policy', actions.length > 1 ? actions[1] : 'No synchronous refresh needed.', scenario.id === 'closed' ? 'fail' : 'focus'),
-      stage('Claims and decision', statusText + '.', accepted ? 'pass' : 'fail')
+      stage('Forma de token', token.format === 'opaque' ? 'Usa introspección autenticada.' : 'Parsea el header y las claims del JWT sin confiar en ellas aún.', 'pass'),
+      stage('Fuente de claves', scenario.id === 'algorithm' ? 'Algoritmo rechazado antes de la búsqueda de clave.' : actions.length ? actions[0] : 'kid confiable encontrado en la caché del issuer.', accepted ? 'pass' : 'fail'),
+      stage('Política de refresh', actions.length > 1 ? actions[1] : 'No se necesita refresh síncrono.', scenario.id === 'closed' ? 'fail' : 'focus'),
+      stage('Claims y decisión', statusText + '.', accepted ? 'pass' : 'fail')
     ]);
   }
 
   function jwksTimelineLab(host) {
     makeLab(host, {
-      title: 'TOKEN AND JWKS VALIDATION TIMELINE',
-      hint: 'refresh keys, never rotate them here',
-      prompt: 'Select a token or cache event. The resource server follows one bounded validation path for cached keys, refresh, introspection, revocation, algorithms, time, and outages.',
-      scenarioLabel: 'Production event',
-      actionLabel: 'Validate token again',
-      evidenceLabel: 'Token, cache, actions, and decision',
+      title: 'CRONOLOGÍA DE VALIDACIÓN DE TOKEN Y JWKS',
+      hint: 'refresca claves, nunca las rotes aquí',
+      prompt: 'Selecciona un evento de token o caché. El servidor de recurso sigue un camino de validación acotado para claves en caché, refresh, introspección, revocación, algoritmos, tiempo, y caídas.',
+      scenarioLabel: 'Evento de producción',
+      actionLabel: 'Validar token de nuevo',
+      evidenceLabel: 'Token, caché, acciones, y decisión',
       scenarios: jwksScenarios,
       evaluate: evaluateJwks
     });

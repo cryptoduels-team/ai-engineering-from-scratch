@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-labelledby="fig-5-3-title fig-5-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-5-3-title">Intentos de crash que cobraron la orden dos veces</title>
-  <desc id="fig-5-3-desc">Una cuadrícula de puntos, un punto por intento, para seis filas de saver y modo de durabilidad y cinco puntos de kill, en dos paneles. El panel izquierdo es el grafo en el Mac sin modelo, cinco intentos por celda: 80 de 150 corrieron el efecto dos veces. El panel derecho es el agent Qwen3 4B en el guest servidor x86 sin key, una barra de veinte intentos por celda con el conteo que cobró dos veces: 331 de 560 intentos matados cobraron dos veces. Cada kill dentro de la tool cobró dos veces, y sync con un kill después del step cobró una vez.</desc>
+  <desc id="fig-5-3-desc">Una cuadrícula de puntos, un punto por intento, para seis filas de saver y modo de durabilidad y cinco puntos de kill, en dos paneles. El panel izquierdo es el grafo en el Mac sin modelo, cinco intentos por celda: 80 de 150 corrieron el efecto dos veces. El panel derecho es el agente Qwen3 4B en el guest servidor x86 sin key, una barra de veinte intentos por celda con el conteo que cobró dos veces: 331 de 560 intentos matados cobraron dos veces. Cada kill dentro de la herramienta cobró dos veces, y sync con un kill después del step cobró una vez.</desc>
   <text x="140" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">GRAFO, EL MAC, SIN MODELO</text>
   <text x="164" y="42" font-size="11" text-anchor="middle" font-weight="700">1</text>
   <text x="212" y="42" font-size="11" text-anchor="middle" font-weight="700">2</text>
   <text x="260" y="42" font-size="11" text-anchor="middle" font-weight="700">3</text>
   <text x="308" y="42" font-size="11" text-anchor="middle" font-weight="700">4</text>
   <text x="356" y="42" font-size="11" text-anchor="middle" font-weight="700">5</text>
-  <text x="390" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">AGENT, X86, QWEN3 4B</text>
+  <text x="390" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">AGENTE, X86, QWEN3 4B</text>
   <text x="414" y="42" font-size="11" text-anchor="middle" font-weight="700">1</text>
   <text x="462" y="42" font-size="11" text-anchor="middle" font-weight="700">2</text>
   <text x="510" y="42" font-size="11" text-anchor="middle" font-weight="700">3</text>

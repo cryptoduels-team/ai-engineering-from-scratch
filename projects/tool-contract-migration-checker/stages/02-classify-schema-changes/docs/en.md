@@ -1,33 +1,33 @@
-# Classify supported schema changes
+# Clasifica los cambios de esquema admitidos
 
-Stage 2 of 4. Read [Stage 1](../../01-load-contracts-and-calls/docs/en.md) before starting; this stage compares two loaded contracts.
+Etapa 2 de 4. Lee la [etapa 1](../../01-load-contracts-and-calls/docs/en.md) antes de empezar; esta etapa compara dos contratos ya cargados.
 
-## What changes
+## Qué cambia
 
-When modifying an AI agent's tool interface, not all changes have the same impact. Adding an optional argument allows existing callers to continue operating unmodified. In contrast, adding a required field, removing a field, tightening allowed bounds, or narrowing allowed enum variants immediately breaks deployed agents.
+Al modificar la interfaz de herramientas de un agente de IA, no todos los cambios tienen el mismo impacto. Añadir un argumento opcional permite que las aplicaciones llamadoras sigan funcionando sin cambios. En cambio, añadir un campo obligatorio, quitar un campo, endurecer los límites permitidos o estrechar las variantes de un enum rompe de inmediato a los agentes desplegados.
 
-The boundary for this stage is `classify_changes`.
+El límite de esta etapa es `classify_changes`.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-Consider evolving a database search tool:
+Considera cómo evoluciona una herramienta de búsqueda en una base de datos:
 
 ```figure
 pj-tool-contract-migration-checker-2
 ```
 
-If version 2 introduces a required `auth_token` or restricts `max_results` from 100 to 50, all historical agent plans relying on the broader contract will be rejected.
+Si la versión 2 introduce un `auth_token` obligatorio o restringe `max_results` de 100 a 50, todos los planes históricos del agente que se apoyaban en el contrato más amplio serán rechazados.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `classify_changes(old_contract, new_contract)` in your workspace `main.py`.
+Implementa `classify_changes(old_contract, new_contract)` en el `main.py` de tu espacio de trabajo.
 
-Categorize each detected change into:
-- `breaking`: added required property, removed property, narrowed type, narrowed enum, tightened minimum/maximum/minLength/maxLength, or changed `additionalProperties` from `True` to `False`.
-- `compatible`: added optional property, widened type, widened enum, relaxed bounds, or enabled `additionalProperties`.
-- `unresolved`: a keyword outside the supported subset, such as `$ref`, `oneOf`, `pattern` or `format`, whose value differs between the two versions, or a changed nested `properties`, `required`, `additionalProperties` or `items` inside a property. Annotations (`title`, `description`, `default`, `examples`) are ignored, and an unsupported keyword that did not change is not reported.
+Clasifica cada cambio detectado en:
+- `breaking`: propiedad obligatoria añadida, propiedad eliminada, tipo estrechado, enum estrechado, mínimo/máximo/minLength/maxLength endurecido, o `additionalProperties` cambiado de `True` a `False`.
+- `compatible`: propiedad opcional añadida, tipo ampliado, enum ampliado, límites relajados, o `additionalProperties` habilitado.
+- `unresolved`: una palabra clave fuera del subconjunto admitido, como `$ref`, `oneOf`, `pattern` o `format`, cuyo valor difiere entre las dos versiones, o un cambio en `properties`, `required`, `additionalProperties` o `items` anidado dentro de una propiedad. Las anotaciones (`title`, `description`, `default`, `examples`) se ignoran, y una palabra clave no admitida que no cambió no se informa.
 
-Each change object must include:
+Cada objeto de cambio debe incluir:
 ```python
 {
     "type": "breaking" | "compatible" | "unresolved",
@@ -37,12 +37,12 @@ Each change object must include:
 }
 ```
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py tool-contract-migration-checker --stage 2 --path learning-artifacts/tool-contract-migration-checker --strict
 ```
 
-## References
+## Referencias
 
-[Semantic Versioning 2.0.0](https://semver.org/)
+[Versionado semántico 2.0.0](https://semver.org/)

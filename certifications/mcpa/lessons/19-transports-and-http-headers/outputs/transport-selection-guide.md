@@ -1,69 +1,73 @@
-# Transport Selection Guide
+---
+description: Una referencia de una página para los dominios "Interactions and Execution" y "Architecture and Components" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "Interactions and Execution" and "Architecture and Components" domains, aligned to MCP 2026-07-28.
+# Guía de selección de transporte
 
-## Choosing a transport
+Una referencia de una página para los dominios "Interactions and Execution" y "Architecture and Components" de MCPA, alineada a MCP 2026-07-28.
 
-| Situation | Use | Why |
+## Cómo elegir un transporte
+
+| Situación | Usa | Por qué |
 |---|---|---|
-| A client launches and owns the server's lifecycle (a local tool, an IDE extension) | stdio | Simplest framing, no network surface, credentials read from the environment |
-| A server is reachable over the network by many clients | Streamable HTTP | One endpoint, independent POSTs, works behind load balancers and gateways |
-| A reliable byte stream that is neither a subprocess nor HTTP (a Unix socket, a TCP connection) | Reuse stdio framing | The stdio binding is already newline-delimited JSON-RPC over a stream; only launch, `stderr`, and shutdown are subprocess-specific |
-| An older client or server that predates 2026-07-28 | Detect the era first (lesson 05), then fall back | Never assume; probe and cache the decision per server process or origin |
+| Un cliente lanza el servidor y es responsable de su ciclo de vida (una herramienta local, una extensión de IDE) | stdio | El entramado más simple, sin superficie de red, credenciales leídas del entorno |
+| Un servidor es accesible por red a muchos clientes | Streamable HTTP | Un solo extremo, POST independientes, funciona detrás de balanceadores y pasarelas |
+| Un flujo de bytes fiable que no es ni un subproceso ni HTTP (un socket de Unix, una conexión TCP) | Reutiliza el entramado de stdio | El enlace de stdio ya es JSON-RPC delimitado por saltos de línea sobre un flujo; solo el lanzamiento, `stderr` y el apagado son propios de un subproceso |
+| Un cliente o servidor antiguo anterior a 2026-07-28 | Detecta primero la era (lección 05) y luego retrocede | Nunca supongas; sondea y cachea la decisión por proceso o por origen del servidor |
 
-## stdio at a glance
+## stdio de un vistazo
 
-- Newline-delimited JSON-RPC, one message per line, no embedded newlines.
-- `stdout` carries only MCP messages; the server never writes a request there.
-- `stderr` is for logs of any severity; a client must not treat it as an error signal by itself.
-- No header layer at all: version, capabilities, and identity live only in `_meta`.
-- Cancel with `notifications/cancelled`; shut down by closing `stdin`, then escalate if needed.
-- On unexpected exit: restart, lose in-flight requests, re-send `subscriptions/listen`.
+- JSON-RPC delimitado por saltos de línea, un mensaje por línea, sin saltos de línea incrustados.
+- `stdout` lleva solo mensajes MCP; el servidor nunca escribe una petición ahí.
+- `stderr` es para registros de cualquier gravedad; un cliente no debe tratarlo como señal de error por sí mismo.
+- Sin capa de cabeceras en absoluto: versión, capacidades e identidad viven solo en `_meta`.
+- Cancela con `notifications/cancelled`; apaga cerrando `stdin` y luego escala si hace falta.
+- Ante una salida inesperada: reinicia, pierde las peticiones en vuelo y reenvía `subscriptions/listen`.
 
-## Streamable HTTP required headers
+## Cabeceras obligatorias de Streamable HTTP
 
-| Header | Source field | Required for | On mismatch |
+| Cabecera | Campo de origen | Obligatoria para | Si no concuerda |
 |---|---|---|---|
-| `MCP-Protocol-Version` | `params._meta["io.modelcontextprotocol/protocolVersion"]` | Every POST | `400` + `-32020` |
-| `Mcp-Method` | `method` | Every request | `400` + `-32020` |
-| `Mcp-Name` | `params.name`, or `params.uri` for `resources/read` | `tools/call`, `resources/read`, `prompts/get` | `400` + `-32020` |
-| `Mcp-Param-{Name}` | A tool argument marked `x-mcp-header` in its schema | Only tools that declare it | `400` + `-32020` |
+| `MCP-Protocol-Version` | `params._meta["io.modelcontextprotocol/protocolVersion"]` | Todo POST | `400` + `-32020` |
+| `Mcp-Method` | `method` | Toda petición | `400` + `-32020` |
+| `Mcp-Name` | `params.name`, o `params.uri` para `resources/read` | `tools/call`, `resources/read`, `prompts/get` | `400` + `-32020` |
+| `Mcp-Param-{Name}` | Un argumento de herramienta marcado `x-mcp-header` en su esquema | Solo en herramientas que lo declaren | `400` + `-32020` |
 
-Header names are case-insensitive; header values, including method and tool names, are case-sensitive.
+Los nombres de cabecera no distinguen mayúsculas y minúsculas; los valores de cabecera, incluidos los nombres de método y de herramienta, sí.
 
-## Base64 sentinel encoding
+## Codificación centinela base64
 
-Applies to `Mcp-Name` and any `Mcp-Param-{Name}` value. Encode as `=?base64?{Base64EncodedValue}?=` whenever the value:
+Se aplica a `Mcp-Name` y a cualquier valor de `Mcp-Param-{Name}`. Codifica como `=?base64?{Base64EncodedValue}?=` siempre que el valor:
 
-- contains a character outside visible ASCII, space, and horizontal tab,
-- has leading or trailing whitespace, or
-- already matches the sentinel pattern itself, to avoid ambiguity.
+- contenga un carácter fuera del ASCII visible, el espacio y el tabulador horizontal,
+- tenga espacios en blanco al principio o al final, o
+- ya encaje en el propio patrón centinela, para evitar ambigüedad.
 
-Otherwise, send the value unchanged. A server decodes the sentinel before comparing a header to the body.
+En caso contrario, envía el valor sin cambios. Un servidor decodifica el centinela antes de comparar una cabecera con el cuerpo.
 
-## HTTP status codes that are not JSON-RPC errors
+## Códigos de estado HTTP que no son errores JSON-RPC
 
-| Situation | Status | JSON-RPC body |
+| Situación | Estado | Cuerpo JSON-RPC |
 |---|---|---|
-| GET or DELETE to the MCP endpoint | `405` | None required |
-| `Origin` header present and not allowed | `403` | None required |
-| Accepted notification POST | `202` | None; a notification never gets a JSON-RPC reply |
-| Header disagrees with the body | `400` | `-32020` `HeaderMismatch` |
-| Unsupported protocol version | `400` | `-32022` `UnsupportedProtocolVersionError` |
-| Unknown method | `404` | `-32601` `Method not found` |
+| GET o DELETE al extremo MCP | `405` | Ninguno obligatorio |
+| Cabecera `Origin` presente y no permitida | `403` | Ninguno obligatorio |
+| POST de notificación aceptado | `202` | Ninguno; una notificación nunca recibe respuesta JSON-RPC |
+| La cabecera no concuerda con el cuerpo | `400` | `-32020` `HeaderMismatch` |
+| Versión de protocolo no admitida | `400` | `-32022` `UnsupportedProtocolVersionError` |
+| Método desconocido | `404` | `-32601` `Method not found` |
 
-## What 2026-07-28 removed from Streamable HTTP
+## Qué eliminó 2026-07-28 de Streamable HTTP
 
-- The standalone GET stream and its `endpoint` event.
-- `Mcp-Session-Id` and session-scoped state; every request is self-describing.
-- HTTP DELETE for ending a session.
-- Stream resumption via `Last-Event-ID`; a broken stream loses that request, reissued with a new id if safe.
+- El flujo GET independiente y su evento `endpoint`.
+- `Mcp-Session-Id` y el estado ligado a la sesión; cada petición se describe a sí misma.
+- HTTP DELETE para terminar una sesión.
+- La reanudación de flujos mediante `Last-Event-ID`; un flujo roto pierde esa petición, que se reemite con un id nuevo si es seguro.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- The body is always the source of truth; headers exist for routing, never as a second authority.
-- A `403` for a bad Origin, a `405` for GET or DELETE, and a `202` for an accepted notification are HTTP-level outcomes, not JSON-RPC results or errors.
-- `-32020` is `HeaderMismatch`; it is unrelated to `-32021` (missing capability) and `-32022` (unsupported version).
-- Custom transports over a byte stream reuse stdio framing rather than inventing a new one.
+- El cuerpo es siempre la fuente de verdad; las cabeceras existen para el enrutamiento, nunca como una segunda autoridad.
+- Un `403` por un Origin malo, un `405` para GET o DELETE y un `202` para una notificación aceptada son desenlaces de nivel HTTP, no resultados ni errores JSON-RPC.
+- `-32020` es `HeaderMismatch`; no tiene relación con `-32021` (capacidad faltante) ni con `-32022` (versión no admitida).
+- Los transportes personalizados sobre un flujo de bytes reutilizan el entramado de stdio en lugar de inventar uno nuevo.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 9.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 9.

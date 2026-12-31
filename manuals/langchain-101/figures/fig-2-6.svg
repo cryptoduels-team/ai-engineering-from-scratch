@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-2-6-title fig-2-6-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-2-6-title">Bytes de cada fila de checkpoint, mensajes plain contra DeltaChannel</title>
-  <desc id="fig-2-6-desc">Bytes de cada fila de la tabla de checkpoints de SqliteSaver, en orden, para una run de create_agent de 100 round trips reales de herramienta con Qwen3 4B en el guest servidor x86, una vez con el canal add_messages plain y una vez con un state_schema cuyos mensajes usan DeltaChannel. Cada punto es una fila, 203 filas por run. Las filas plain crecen en línea recta de 689 a 99390 bytes, 10132489 bytes en total. Las filas de DeltaChannel se mantienen cerca de 643 bytes, excepto 2 filas de snapshot en las posiciones 100 y 200 de 49515 y 98638 bytes, 286606 bytes en total. Con la tabla de writes, el thread plain guarda 25.7 veces los bytes del thread de DeltaChannel.</desc>
+  <title id="fig-2-6-title">Bytes de cada fila de checkpoint, mensajes simples contra DeltaChannel</title>
+  <desc id="fig-2-6-desc">Bytes de cada fila de la tabla de checkpoints de SqliteSaver, en orden, para una ejecución de create_agent de 100 idas y vueltas reales de herramienta con Qwen3 4B en el guest servidor x86, una vez con el canal add_messages simple y una vez con un state_schema cuyos mensajes usan DeltaChannel. Cada punto es una fila, 203 filas por ejecución. Las filas simples crecen en línea recta de 689 a 99390 bytes, 10132489 bytes en total. Las filas de DeltaChannel se mantienen cerca de 643 bytes, excepto 2 filas de snapshot en las posiciones 100 y 200 de 49515 y 98638 bytes, 286606 bytes en total. Con la tabla de escrituras, el thread simple guarda 25.7 veces los bytes del thread de DeltaChannel.</desc>
   <line x1="70" y1="294" x2="490" y2="294" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="64" y="298" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0 KB</text>
   <line x1="70" y1="244" x2="490" y2="244" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -438,7 +438,7 @@
   <circle cx="474" cy="292.49" r="1.5" fill="var(--m-indigo-ink, #4b4f9e)"/>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
-  <text x="486" y="61.53" font-size="11.5" font-weight="700" fill="var(--m-teal-ink, #18696a)">mensajes plain</text>
+  <text x="486" y="61.53" font-size="11.5" font-weight="700" fill="var(--m-teal-ink, #18696a)">mensajes simples</text>
   <text x="486" y="76.53" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">10.13 MB en total</text>
   <text x="486" y="262.39" font-size="11.5" font-weight="700" fill="var(--m-indigo-ink, #4b4f9e)">DeltaChannel</text>
   <text x="486" y="277.39" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">0.29 MB en total</text>
@@ -451,5 +451,5 @@
   <polyline points="238,249.5 468,51.41" fill="none" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="0.8" stroke-dasharray="2 3"/>
   <circle cx="468" cy="51.41" r="2" fill="var(--m-indigo-ink, #4b4f9e)"/>
   </g>
-  <text x="70" y="356" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">thread completo con writes: 10.24 MB plain, 0.40 MB DeltaChannel, 25.7 veces menos</text>
+  <text x="70" y="356" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">thread completo con escrituras: 10.24 MB simple, 0.40 MB DeltaChannel, 25.7 veces menos</text>
 </svg>

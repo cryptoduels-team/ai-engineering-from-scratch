@@ -30,7 +30,7 @@ Los filesystems montados no están en ella: el workspace del host y el almacén 
 
 ### La mecánica que trastabilla a la gente
 
-`sbx template save SANDBOX TAG` necesita un sandbox detenido; el intento grabado sobre uno en ejecución imprimió `cannot save a running sandbox`. La imagen va al almacén propio del runtime de sandboxes, que es separado del almacén del daemon del host, así que `docker image inspect` en el host no encuentra nada y `sbx template ls` es el comando correcto. El tar exportado tenía 24 entradas en layout OCI, y `sbx template load FILE` lo importa en otro host sin registry de por medio. Nombra el agente para el que se construyó la plantilla cuando la reutilices; una plantilla construida para un agente y corrida como otro imprime una advertencia de que el sandbox puede fallar.
+`sbx template save SANDBOX TAG` necesita un sandbox detenido; el intento grabado sobre uno en ejecución imprimió `cannot save a running sandbox`. La imagen va al almacén propio del runtime de sandboxes, que es separado del almacén del daemon del host, así que `docker image inspect` en el host no encuentra nada y `sbx template ls` es el comando correcto. El tar exportado tenía 24 entradas en layout OCI, y `sbx template load FILE` lo importa en otro host sin registro de por medio. Nombra el agente para el que se construyó la plantilla cuando la reutilices; una plantilla construida para un agente y corrida como otro imprime una advertencia de que el sandbox puede fallar.
 
 ### El mismo intercambio en `sbx move`
 

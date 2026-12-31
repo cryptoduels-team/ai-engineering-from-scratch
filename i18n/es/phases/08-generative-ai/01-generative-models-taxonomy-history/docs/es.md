@@ -17,7 +17,7 @@ Cinco familias han sobrevivido los últimos doce años. Saber qué compromiso ha
 
 ## El Concepto
 
-![Five families of generative models — taxonomy by what they model](../assets/taxonomy.svg)
+![Cinco familias de modelos generativos — taxonomía según qué modelan](../assets/taxonomy.svg)
 
 **1. Densidad explícita y tratable.** Escribe $\log p(x)$ como una suma que realmente puedas evaluar. Los modelos autorregresivos (PixelCNN, WaveNet, GPT) factorizan $p(x) = \prod_i p(x_i \mid x_{<i})$. Los normalizing flows (RealNVP, Glow) construyen $p(x)$ como una transformación invertible de una base simple. Pro: verosimilitud exacta, función de pérdida de entrenamiento limpia. Con: la inferencia autorregresiva es secuencial (lenta para secuencias largas), los flows requieren arquitecturas invertibles (restrictivo a nivel arquitectónico).
 
@@ -27,7 +27,7 @@ Cinco familias han sobrevivido los últimos doce años. Saber qué compromiso ha
 
 **4. Basado en score / tiempo continuo.** Aprende directamente el gradiente de la log-densidad $\nabla_x \log p(x)$ (el score). Song & Ermon (2019) demostraron que el score matching generaliza la difusión a un SDE. El flow matching (Lipman 2023) es la gran novedad de 2024-2026: entrenamiento sin simulación, trayectorias más rectas y un muestreo 4-10x más rápido que DDPM. Stable Diffusion 3, Flux y AudioCraft 2 todos usan flow matching.
 
-**5. Autorregresivo basado en tokens sobre códigos discretos.** Comprime datos de alta dimensión con un VQ-VAE o un cuantizador residual en una secuencia corta de tokens discretos, y luego usa un Transformer para modelar la secuencia de tokens. Parti, MuseNet, AudioLM, VALL-E y el patch tokenizer de Sora usan esto. Esta es la categoría 1 más un tokenizador aprendido.
+**5. Autorregresivo basado en tokens sobre códigos discretos.** Comprime datos de alta dimensión con un VQ-VAE o un cuantizador residual en una secuencia corta de tokens discretos, y luego usa un Transformer para modelar la secuencia de tokens. Parti, MuseNet, AudioLM, VALL-E y el tokenizador de parches de Sora usan este método. Esta es la categoría 1 más un tokenizador aprendido.
 
 ## Una breve historia
 

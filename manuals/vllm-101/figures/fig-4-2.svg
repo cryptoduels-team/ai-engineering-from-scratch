@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-labelledby="fig-4-2-title fig-4-2-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-4-2-title">La especulación n-gram bajó el tiempo por token a cerca de un tercio con un usuario</title>
-  <desc id="fig-4-2-desc">Tiempo mediano por token de salida en una NVIDIA L4 con Qwen3-8B, un pool de KV pequeño, dos seeds, prompts aleatorios. Con un usuario, 241.7 ms sin especulación y 76.6 ms con n-gram. Con cuatro usuarios, 272.6 ms y 101.3 ms. La GPU corrió a 375 a 443 MHz en los cuatro runs.</desc>
+  <desc id="fig-4-2-desc">Tiempo mediano por token de salida en una NVIDIA L4 con Qwen3-8B, un pool de KV pequeño, dos seeds, prompts aleatorios. Con un usuario, 241.7 ms sin especulación y 76.6 ms con n-gram. Con cuatro usuarios, 272.6 ms y 101.3 ms. La GPU corrió a 375 a 443 MHz en las cuatro ejecuciones.</desc>
   <line x1="66" y1="250" x2="606" y2="250" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="60" y="254" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0</text>
   <line x1="66" y1="183.33" x2="606" y2="183.33" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>

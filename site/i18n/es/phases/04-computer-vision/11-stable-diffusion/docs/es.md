@@ -1,18 +1,18 @@
-# Stable Diffusion — Arquitectura y fine-tuning
+# Stable Diffusion: arquitectura y ajuste fino
 
 > Stable Diffusion es un DDPM que opera en el espacio latente de un VAE preentrenado, condicionado por texto mediante cross-attention, muestreado con un solver ODE determinista rápido y dirigido por classifier-free guidance.
 
-**Type:** Aprender + Usar
-**Languages:** Python
-**Prerequisites:** Fase 4, Lección 10 (Diffusion), Fase 7, Lección 02 (Self-Attention)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Usar
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4, Lección 10 (Diffusion), Fase 7, Lección 02 (Self-Attention)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
 - Trazar las cinco piezas de un pipeline de Stable Diffusion: VAE, text encoder, U-Net, scheduler, safety checker — y qué hace realmente cada una de ellas
 - Explicar la difusión latente y por qué entrenar en un espacio latente de 4x64x64 (en lugar de una imagen de 3x512x512) reduce el cómputo 48x sin pérdida de calidad
 - Usar `diffusers` para generar imágenes, ejecutar image-to-image, inpainting y generación guiada con ControlNet
-- Hacer fine-tuning de Stable Diffusion con LoRA sobre un dataset propio pequeño y cargar el adaptador LoRA en inferencia
+- Hacer un ajuste fino de Stable Diffusion con LoRA sobre un dataset propio pequeño y cargar el adaptador LoRA en inferencia
 
 ## El Problema
 
@@ -28,16 +28,16 @@ Casi todos los modelos modernos de generación de imágenes — SDXL, SD3, FLUX,
 
 ```mermaid
 flowchart LR
-    TXT["Text prompt"] --> TE["Text encoder<br/>(CLIP-L or T5)"]
-    TE --> CT["Text<br/>embedding"]
+    TXT["Prompt de texto"] --> TE["Codificador de texto<br/>(CLIP-L o T5)"]
+    TE --> CT["Embedding<br/>de texto"]
 
-    NOISE["Noise<br/>4x64x64"] --> UNET["UNet<br/>(denoiser with<br/>cross-attention<br/>to text)"]
+    NOISE["Ruido<br/>4x64x64"] --> UNET["UNet<br/>(denoiser con<br/>cross-attention<br/>al texto)"]
     CT --> UNET
 
     UNET --> SCHED["Scheduler<br/>(DPM-Solver++,<br/>Euler)"]
-    SCHED --> LATENT["Clean latent<br/>4x64x64"]
-    LATENT --> VAE["VAE decoder"]
-    VAE --> IMG["512x512<br/>RGB image"]
+    SCHED --> LATENT["Latente limpio<br/>4x64x64"]
+    LATENT --> VAE["Decodificador del VAE"]
+    VAE --> IMG["512x512<br/>imagen RGB"]
 
     style TE fill:#dbeafe,stroke:#2563eb
     style UNET fill:#fef3c7,stroke:#d97706
@@ -56,7 +56,7 @@ flowchart LR
 El condicionamiento por texto simple aprende `epsilon_theta(x_t, t, c)` para cada prompt `c`. CFG entrena la misma red con `c` descartado el 10% de las veces (reemplazado por un embedding vacío), dando un único modelo que predice tanto el ruido condicional como el incondicional. En inferencia:
 
 ```math
-\epsilon = \epsilon_{\text{uncond}} + w \cdot (\epsilon_{\text{cond}} - \epsilon_{\text{uncond}})
+\epsilon = \epsilon_{\text{sin\_cond}} + w \cdot (\epsilon_{\text{con\_cond}} - \epsilon_{\text{sin\_cond}})
 ```
 
 `w` es la escala de guidance. `w=0` es incondicional, `w=1` es el condicional simple, `w>1` empuja la salida hacia estar "más condicionada por el prompt" a costa de la diversidad. El valor por defecto de SD es `w=7.5`.
@@ -82,9 +82,9 @@ El U-Net de SD es una versión grande del TinyUNet de la Lección 10 con tres a�
 
 Parámetros totales en SD 1.5: ~860M. SDXL: ~2.6B. FLUX: ~12B. El salto en parámetros está sobre todo en las capas de atención.
 
-### Fine-tuning con LoRA
+### Ajuste fino con LoRA
 
-El fine-tuning completo de Stable Diffusion necesita más de 20 GB de VRAM y actualiza 860M parámetros. LoRA (Low-Rank Adaptation) mantiene el modelo base congelado e inyecta matrices pequeñas de descomposición de rango en las capas de atención. Un adaptador LoRA para SD pesa típicamente 10-50 MB, entrena en 10-60 minutos en una sola GPU de consumo y se carga en tiempo de inferencia como una modificación drop-in.
+El ajuste fino completo de Stable Diffusion necesita más de 20 GB de VRAM y actualiza 860M parámetros. LoRA (Low-Rank Adaptation) mantiene el modelo base congelado e inyecta matrices pequeñas de descomposición de rango en las capas de atención. Un adaptador LoRA para SD pesa típicamente 10-50 MB, entrena en 10-60 minutos en una sola GPU de consumo y se carga en tiempo de inferencia como una modificación drop-in.
 
 ```
 Original: W_q : (d_in, d_out)   frozen
@@ -220,7 +220,7 @@ for step, batch in enumerate(dataloader):
 
     text_emb = text_encoder(tokenizer(prompts))
 
-    pred_noise = unet(noisy_latents, t, text_emb)  # LoRA weights injected here
+    pred_noise = unet(noisy_latents, t, text_emb)  # Aquí se incorporan los pesos de LoRA
 
     loss = F.mse_loss(pred_noise, noise)
     loss.backward()
@@ -261,7 +261,7 @@ Esta lección produce:
 | Factor de escala del VAE | "0.18215" | Constante que reescala el latente bruto del VAE a una varianza aproximadamente unitaria; va fija en el código de cada pipeline de SD |
 | Classifier-free guidance | "CFG" | Mezcla las predicciones de ruido condicional e incondicional; el parámetro de inferencia con mayor impacto de todos |
 | Scheduler | "Sampler" | El algoritmo que convierte ruido + predicciones del modelo en una trayectoria de latentes sin ruido |
-| LoRA | "Adaptador de bajo rango" | Matrices pequeñas de descomposición de rango que hacen fine-tuning de las capas de atención sin tocar los pesos base |
+| LoRA | "Adaptador de bajo rango" | Matrices pequeñas de descomposición de rango que hacen ajuste fino de las capas de atención sin tocar los pesos base |
 | Cross-attention | "Atención texto-imagen" | Atención desde los tokens latentes hacia los tokens de texto; inyecta la información del prompt en cada nivel del U-Net |
 | ControlNet | "Condicionamiento estructural" | Un adaptador entrenado por separado que dirige a SD con una entrada adicional (canny, depth, pose, segmentación) |
 | DPM-Solver++ | "El scheduler por defecto" | Solver ODE determinista de segundo orden; la mejor calidad con pocos pasos (20-30) en 2026 |

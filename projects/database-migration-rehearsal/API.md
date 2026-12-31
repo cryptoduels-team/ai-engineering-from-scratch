@@ -1,6 +1,6 @@
-# Public API
+# API pública
 
-All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated otherwise. CLI failures exit nonzero; source inputs are preserved.
+Todas las funciones viven en `main.py`. Las entradas inválidas lanzan `ValueError` salvo que se indique otra cosa. Los fallos de la CLI salen con código distinto de cero; las entradas de origen se conservan.
 
 ### `snapshot`
 
@@ -8,7 +8,7 @@ All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated
 def snapshot(source):
 ```
 
-Read an existing SQLite file through a read-only connection and backup into memory. Return schema definitions, table row counts, order-independent row-content SHA-256 hashes and AUTOINCREMENT sequences. Source is never opened writable.
+Lee un archivo SQLite existente mediante una conexión de solo lectura y lo respalda en memoria. Devuelve definiciones de esquema, recuentos de filas por tabla, hashes SHA-256 del contenido de las filas independientes del orden y secuencias AUTOINCREMENT. El origen nunca se abre en modo escritura.
 
 ### `rehearse`
 
@@ -16,7 +16,7 @@ Read an existing SQLite file through a read-only connection and backup into memo
 def rehearse(source, migration):
 ```
 
-Apply SQL only to an in-memory backup. Return {before,after,schema_diff,error,applied}; after records even partially applied scripts when an error occurs. ATTACH, DETACH, PRAGMA, virtual-table creation and extension/file functions are denied; long statements are interrupted after a two-second progress deadline. This is SQLite policy, not OS isolation.
+Aplica SQL solo a un respaldo en memoria. Devuelve {before,after,schema_diff,error,applied}; after registra incluso los scripts aplicados parcialmente cuando ocurre un error. Se deniegan ATTACH, DETACH, PRAGMA, la creación de tablas virtuales y las funciones de archivo o extensión; las sentencias largas se interrumpen tras un plazo de progreso de dos segundos. Esto es una política de SQLite, no aislamiento del sistema operativo.
 
 ### `test_rollback`
 
@@ -24,7 +24,7 @@ Apply SQL only to an in-memory backup. Return {before,after,schema_diff,error,ap
 def test_rollback(source, migration, rollback):
 ```
 
-Reapply migration and declared rollback to one disposable backup. Return migration evidence plus {rollback_error,restored,reversible}. restored is the post-rollback snapshot; reversible requires successful forward and rollback scripts and exact equality of schema, row content and sequences to before. No automatic rollback SQL is invented.
+Reaplica la migración y la reversión declarada sobre un respaldo desechable. Devuelve la evidencia de la migración más {rollback_error,restored,reversible}. restored es la instantánea posterior a la reversión; reversible exige scripts directos y de reversión exitosos e igualdad exacta de esquema, contenido de filas y secuencias respecto de before. No se inventa SQL de reversión automática.
 
 ### `receipt`
 
@@ -32,8 +32,8 @@ Reapply migration and declared rollback to one disposable backup. Return migrati
 def receipt(source, migration, rollback, invariants):
 ```
 
-Return schema_version=1 rehearsal with invariant_results and release_ready. invariants is [{table,min_rows?,max_rows?,same_rows?,preserve_data?}]. Missing tables fail. preserve_data compares full row hashes, intended for unchanged-schema tables. Release readiness requires all invariants, successful forward SQL and demonstrated exact rollback; this is evidence for a human release decision.
+Devuelve el ensayo con schema_version=1, invariant_results y release_ready. invariants es [{table,min_rows?,max_rows?,same_rows?,preserve_data?}]. Las tablas faltantes fallan. preserve_data compara hashes completos de filas, pensado para tablas cuyo esquema no cambia. La preparación para el lanzamiento exige todos los invariantes, SQL directo exitoso y una reversión exacta demostrada; esta es evidencia para una decisión humana de lanzamiento.
 
-## Files and integration
+## Archivos e integración
 
-Input JSON contains database (path relative to the JSON), migration SQL, rollback SQL, and invariants. Without database, the demo creates an authored SQLite fixture inside the output folder. Outputs rehearsal.json, schema-diff.json, review.html. A release gate consumes rehearsal.json and requires release_ready=true while retaining individual invariant and rollback evidence for human review.
+La entrada JSON contiene database (ruta relativa al JSON), el SQL de migración, el SQL de reversión y los invariantes. Sin database, la demostración crea un fixture SQLite creado para el curso dentro de la carpeta de salida. Las salidas son rehearsal.json, schema-diff.json y review.html. Una puerta de lanzamiento consume rehearsal.json y exige release_ready=true, conservando la evidencia individual de cada invariante y de la reversión para revisión humana.

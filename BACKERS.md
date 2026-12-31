@@ -1,16 +1,16 @@
 # Backers
 
-Thank you to the sponsors and infrastructure partners supporting AI Engineering from Scratch.
+Gracias a los patrocinadores y partners de infraestructura que apoyan AI Engineering from Scratch.
 
-## Sponsors
+## Patrocinadores
 
-| Sponsor | Support |
+| Patrocinador | Apoyo |
 |---|---|
-| [SerpApi](https://serpapi.com/ai-engineering-from-scratch) | Web Search API for your AI apps. Available in Markdown and JSON for any integration. |
-| [CodeRabbit](https://coderabbit.link/rohit-ghumare) | Curriculum maintenance and open-source development. |
+| [SerpApi](https://serpapi.com/ai-engineering-from-scratch) | API de búsqueda web para tus aplicaciones de IA. Disponible en Markdown y JSON para cualquier integración. |
+| [CodeRabbit](https://coderabbit.link/rohit-ghumare) | Mantenimiento del plan de estudios y desarrollo de código abierto. |
 
-## Infrastructure support
+## Apoyo de infraestructura
 
-[Vercel Open Source Program](https://vercel.com/open-source-program) supports the project's hosting infrastructure.
+[Vercel Open Source Program](https://vercel.com/open-source-program) apoya la infraestructura de alojamiento del proyecto.
 
-Listings are maintained by the maintainer. For sponsorship details, see [SPONSORS.md](SPONSORS.md).
+Los listados los mantiene el mantenedor. Para detalles de patrocinio, consulta [SPONSORS.md](SPONSORS.md).

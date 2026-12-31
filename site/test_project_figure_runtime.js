@@ -120,7 +120,7 @@ test('manual frame navigation consumes one computed trace and preserves visible 
   const row = host.querySelector('tbody').children[0];
   assert.equal(host.querySelector('.pj-lab-summary').hidden, true);
   assert.equal(item.closest('[data-lane-id]').getAttribute('data-lane-id'), 'input');
-  click(host, 'Next step');
+  click(host, 'Paso siguiente');
   assert.equal(host.querySelector('.pj-trace-item'), item);
   assert.equal(item.closest('[data-lane-id]').getAttribute('data-lane-id'), 'result');
   assert.equal(host.querySelector('dd'), metric);
@@ -130,7 +130,7 @@ test('manual frame navigation consumes one computed trace and preserves visible 
   assert.equal(row.children[1].textContent, 'matched');
   assert.equal(calls, 1);
   assert.equal(host.querySelector('.pj-trace-receipt').hidden, false);
-  click(host, 'Previous');
+  click(host, 'Anterior');
   assert.equal(host.querySelector('.pj-trace-receipt').hidden, true);
   assert.equal(host.querySelector('.pj-lab-summary').hidden, true);
   assert.equal(calls, 1);
@@ -148,7 +148,7 @@ test('older asynchronous computations cannot overwrite newer inputs or errors', 
   assert.equal(host.querySelector('.pj-trace-state').hidden, true);
   input.value = ''; input.dispatch('input');
   pending[2].resolve(trace(6)); await flush();
-  assert.match(host.querySelector('.pj-lab-message').textContent, /needs a number/);
+  assert.match(host.querySelector('.pj-lab-message').textContent, /necesita un número/);
   assert.equal(host.querySelector('.pj-trace-state').hidden, true);
 });
 
@@ -167,9 +167,9 @@ test('an outdated asynchronous rejection stays silent and teardown ignores pendi
 test('input edits, presets and reset stop playback, reset to frame zero and update accessible slider values', () => {
   const env = environment(); const observed = [];
   const { host } = env.mount({ lab: { controls: [...controls, { key: 'name', type: 'text', label: 'Name', value: 'default' }], scenarios: [{ label: 'Nine rows', values: { amount: 9 } }], calculate: values => { observed.push(values); return trace(values.amount); } } });
-  click(host, 'Play steps'); assert.equal(env.timers.size, 1); env.tick();
+  click(host, 'Reproducir pasos'); assert.equal(env.timers.size, 1); env.tick();
   assert.equal(env.timers.size, 0);
-  click(host, 'Replay steps'); assert.equal(env.timers.size, 1);
+  click(host, 'Repetir pasos'); assert.equal(env.timers.size, 1);
   const input = host.querySelector('input'); input.value = '4'; input.dispatch('input');
   assert.equal(env.timers.size, 0);
   assert.equal(host.querySelector('.pj-trace-label').textContent, 'Read rows');
@@ -178,7 +178,7 @@ test('input edits, presets and reset stop playback, reset to frame zero and upda
   click(host, 'Nine rows');
   assert.equal(observed.at(-1).name, 'default');
   assert.equal(input.getAttribute('aria-valuetext'), '9');
-  click(host, 'Next step'); click(host, 'Reset inputs');
+  click(host, 'Paso siguiente'); click(host, 'Restablecer entradas');
   assert.equal(input.getAttribute('aria-valuetext'), '2');
   assert.equal(host.querySelector('.pj-trace-label').textContent, 'Read rows');
 });
@@ -186,7 +186,7 @@ test('input edits, presets and reset stop playback, reset to frame zero and upda
 test('direct step selection stops playback without recomputing', () => {
   const env = environment(); let calls = 0;
   const { host } = env.mount({ lab: { calculate: () => { calls++; return trace(); } } });
-  click(host, 'Play steps');
+  click(host, 'Reproducir pasos');
   const steps = host.querySelector('.pj-trace-steps');
   steps.dispatch('click', steps.children[1]);
   assert.equal(env.timers.size, 0);
@@ -203,9 +203,9 @@ test('step navigation reveals the active button by scrolling only the overflowin
   steps.getBoundingClientRect = () => ({ left: 100, right: 350 });
   steps.children[0].getBoundingClientRect = () => ({ left: 100 - steps.scrollLeft, right: 230 - steps.scrollLeft });
   steps.children[1].getBoundingClientRect = () => ({ left: 300 - steps.scrollLeft, right: 450 - steps.scrollLeft });
-  click(host, 'Next step');
+  click(host, 'Paso siguiente');
   assert.equal(steps.scrollLeft, 100);
-  click(host, 'Previous');
+  click(host, 'Anterior');
   assert.equal(steps.scrollLeft, 0);
 });
 
@@ -239,27 +239,27 @@ test('zero budget and deadline domains stay zero in visible and accessible outpu
 test('reduced motion disables timed play while preserving every manual frame', () => {
   const env = environment({ reduced: true });
   const { host } = env.mount({ lab: { calculate: trace } });
-  assert.equal(button(host, 'Play steps').disabled, true);
-  click(host, 'Next step');
+  assert.equal(button(host, 'Reproducir pasos').disabled, true);
+  click(host, 'Paso siguiente');
   assert.equal(host.querySelector('.pj-trace-label').textContent, 'Move the row');
   assert.equal(host.querySelector('.pj-trace-item').animations.length, 0);
   env.media.matches = false; env.media.dispatch('change');
-  click(host, 'Replay steps'); assert.equal(env.timers.size, 1);
+  click(host, 'Repetir pasos'); assert.equal(env.timers.size, 1);
   env.media.matches = true; env.media.dispatch('change');
   assert.equal(env.timers.size, 0);
-  assert.equal(button(host, 'Play steps').disabled, true);
+  assert.equal(button(host, 'Reproducir pasos').disabled, true);
 });
 
 test('hidden, offscreen and printing states stop playback; detaching releases listeners, observers and timers', () => {
   const env = environment(); const { host, cleanup } = env.mount({ lab: { calculate: trace } });
-  click(host, 'Play steps'); env.document.hidden = true; env.document.dispatch('visibilitychange');
+  click(host, 'Reproducir pasos'); env.document.hidden = true; env.document.dispatch('visibilitychange');
   assert.equal(env.timers.size, 0);
-  env.document.hidden = false; env.document.dispatch('visibilitychange'); click(host, 'Play steps');
+  env.document.hidden = false; env.document.dispatch('visibilitychange'); click(host, 'Reproducir pasos');
   env.observers[0].callback([{ target: host.querySelector('.pj-mechanism-lab'), isIntersecting: false }]);
   assert.equal(env.timers.size, 0);
-  env.observers[0].callback([{ target: host.querySelector('.pj-mechanism-lab'), isIntersecting: true }]); click(host, 'Play steps');
+  env.observers[0].callback([{ target: host.querySelector('.pj-mechanism-lab'), isIntersecting: true }]); click(host, 'Reproducir pasos');
   env.window.dispatch('beforeprint'); assert.equal(env.timers.size, 0);
-  env.window.dispatch('afterprint'); click(host, 'Play steps');
+  env.window.dispatch('afterprint'); click(host, 'Reproducir pasos');
   host.remove(); env.observers[1].callback();
   assert.equal(env.timers.size, 0);
   assert.equal(env.document.listenerCount(), 0);
@@ -273,13 +273,13 @@ test('hidden, offscreen and printing states stop playback; detaching releases li
 test('invalid inputs and invalid trace links hide stale results and keep errors visible', () => {
   const env = environment(); let calls = 0;
   const { host } = env.mount({ lab: { controls, calculate: values => { calls++; const data = trace(values.amount); if (values.amount === 8) data.frames[0].links = [{ from: 'a', to: 'missing', label: 'Not present' }]; return data; } } });
-  click(host, 'Play steps');
+  click(host, 'Reproducir pasos');
   const input = host.querySelector('input'); input.value = '11'; input.dispatch('input');
   assert.equal(calls, 1); assert.equal(env.timers.size, 0);
   assert.equal(host.querySelector('.pj-trace-state').hidden, true);
   assert.equal(host.querySelector('.pj-lab-message').getAttribute('data-error'), 'true');
   input.value = '8'; input.dispatch('input');
-  assert.match(host.querySelector('.pj-lab-message').textContent, /identify two records/);
+  assert.match(host.querySelector('.pj-lab-message').textContent, /debe identificar dos registros/);
   assert.equal(host.querySelector('.pj-trace-controls').hidden, true);
 });
 

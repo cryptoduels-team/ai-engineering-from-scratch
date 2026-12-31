@@ -1,42 +1,42 @@
-# Explore sensitivity and dominance
+# Explora la sensibilidad y la dominancia
 
-> Find when a preference change reverses the ranking.
+> Encuentra cuándo un cambio de preferencia invierte el orden.
 
-**Type:** Build
-**Languages:** TypeScript
-**Stage:** 3 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** TypeScript
+**Etapa:** 3 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Sweep one weight from zero to one. Distribute the remaining weight proportionally across the other baseline weights. An eligible option is dominated if another is no worse on every normalized criterion and strictly better on at least one. Dominance is independent of the active preference weights.
+Barre un peso de cero a uno. Distribuye el peso restante de forma proporcional entre los demás pesos de partida. Una opción elegible está dominada si otra no es peor en ningún criterio normalizado y es estrictamente mejor en al menos uno. La dominancia es independiente de los pesos de preferencia activos.
 
-## Worked example
+## Ejemplo resuelto
 
-At accessibility weight .5, pods wins .68 versus .67. At .6, open gallery wins. The archive stays ineligible across the sweep because missing evidence cannot be repaired by changing preferences.
+Con peso de accessibility .5, pods gana .68 frente a .67. Con .6, gana open gallery. El archivo sigue inelegible durante todo el barrido porque la evidencia faltante no se arregla cambiando las preferencias.
 
 ```figure
 pj-decision-tradeoff-explorer-3
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`dominated(data):string[]`; `sensitivity(data,id,steps=10)` returns steps+1 `{weight,weights,winner,scores}` records. Require 1..100 integer steps and another positive baseline criterion weight.
+`dominated(data):string[]`; `sensitivity(data,id,steps=10)` devuelve steps+1 registros `{weight,weights,winner,scores}`. Exige un número entero de pasos entre 1 y 100 y otro criterio de partida con peso positivo.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py decision-tradeoff-explorer --init /tmp/decision-tradeoff-explorer-work
 python3 scripts/project_test.py decision-tradeoff-explorer --stage 3 --path /tmp/decision-tradeoff-explorer-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de los esqueletos posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo. Ejecuta el comando del README con tu propia entrada después de superar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Inspect the exact boundary with a finer sweep. The sampled crossover interval is not an analytic proof of a single crossing.
+Inspecciona el límite exacto con un barrido más fino. El intervalo muestreado del cruce no es una prueba analítica de un único cruce.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Go standard library](https://pkg.go.dev/std) y [Node standard library](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

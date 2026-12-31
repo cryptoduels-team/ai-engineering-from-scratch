@@ -1,51 +1,51 @@
-# Accept only answers grounded in retrieved spans
+# Acepta solo respuestas sustentadas en fragmentos recuperados
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+La etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Ask the model to select an exact quote and a source id, then validate both. A quoted substring gives a checkable span; it does not guarantee the source is true. Empty retrieval returns an explicit abstention without calling the model. A later paraphrasing writer would need a different support gate.
+Pide al modelo que seleccione una cita exacta y un id de fuente, y luego valida ambos. Un subcadena citada da un fragmento comprobable; no garantiza que la fuente sea verdadera. Una recuperación vacía devuelve una abstención explícita sin llamar al modelo. Un redactor posterior que parafrasee necesitaría otra puerta de soporte.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-The source says "Cache expires in sixty seconds. Bananas are yellow." Both sentences are quotable. For a cache question, the banana sentence passes the exact-substring check but the composed CLI marks it needs_review because no meaningful query term overlaps.
+La fuente dice "Cache expires in sixty seconds. Bananas are yellow." Ambas frases son citables. Para una pregunta sobre la caché, la frase de los plátanos pasa la comprobación de subcadena exacta, pero la CLI compuesta la marca needs_review porque no se solapa ningún término significativo de la consulta.
 
 ```figure
 pj-doc-qa-with-citations-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la evidencia de completitud.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `answer.py`: `answer`. This artifact is stage 3 of Document QA With Citations and LangChain. It consumes explicit inputs and returns an inspectable result that the next stage can use.
+Implementa `answer.py`: `answer`. Este artefacto es la etapa 3 de Document QA With Citations y LangChain. Consume entradas explícitas y devuelve un resultado inspeccionable que la siguiente etapa puede usar.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de la API pública](../../../API.md) y las firmas del esqueleto tipado. Devuelve los valores desde las funciones centrales y deja que el controlador provisto se encargue de la entrada de archivos, del análisis de argumentos y de la presentación.
 
-First validate source id and exact quote, then recover offsets from the cited chunk. Keep relevance as a separate, explicitly limited policy instead of pretending the citation proves the answer.
+Primero valida el id de fuente y la cita exacta, y después recupera los desplazamientos desde el fragmento citado. Mantén la relevancia como una política separada y con límites explícitos, en lugar de fingir que la cita prueba la respuesta.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py doc-qa-with-citations --init learning-artifacts/doc-qa-with-citations`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py doc-qa-with-citations --init learning-artifacts/doc-qa-with-citations`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py doc-qa-with-citations --stage 3 --path learning-artifacts/doc-qa-with-citations --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo recién inicializado debe fallar hasta que implementes el contrato. Cuando hayas completado todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/doc-qa-with-citations
 python3 cli.py samples/docs "When does cache expire?" --output answer.json --html answer.html
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Return an exact quote from a different chunk id. The answer gate must reject it even if the same text exists elsewhere in the corpus.
-
-
+Devuelve una cita exacta de un id de fragmento distinto. La puerta de respuesta debe rechazarla incluso si el mismo texto existe en otra parte del corpus.
 
 
-## References
 
-[Reference 1](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter)
+
+## Referencias
+
+[Referencia 1](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter)

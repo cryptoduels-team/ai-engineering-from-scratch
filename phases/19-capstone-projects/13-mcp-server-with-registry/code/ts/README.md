@@ -1,26 +1,28 @@
-# Lesson 13 - Stateless MCP Server (TypeScript)
+# Lección 13 - Servidor MCP sin estado (TypeScript)
 
-TypeScript half of the capstone. The Python side (`code/main.py`) ships the
-registry and policy gate; this project is the MCP transport: hand-rolled
-newline-delimited JSON-RPC 2.0 over stdio with three mock incident tools. It
-implements MCP `2026-07-28` directly, without `@modelcontextprotocol/sdk`, so
-you can inspect every byte on the wire.
+Mitad TypeScript del capstone. El lado de Python (`code/main.py`) entrega el
+registro y la puerta de políticas; este proyecto es el transporte MCP: JSON-RPC
+2.0 delimitado por saltos de línea sobre stdio, escrito a mano, con tres
+herramientas de incidentes simuladas. Implementa MCP `2026-07-28` directamente,
+sin `@modelcontextprotocol/sdk`, para que puedas inspeccionar cada byte en el
+cable.
 
-The protocol is stateless even though the mock incident store persists data.
-Every request repeats its protocol version and client capabilities in
-`params._meta`; no connection, process, or earlier request establishes a
-session. The server exposes mandatory `server/discover`, identifies itself in
-every successful result, and publishes deterministic, cacheable tool listings.
-`tools/call` validates arguments against the same bounded schemas returned by
-`tools/list`; malformed arguments for a known tool return a complete tool result
-with `isError: true` and never reach its executor.
+El protocolo no tiene estado aunque el almacén de incidentes simulados persiste
+datos. Cada petición repite su versión de protocolo y las capacidades del cliente
+en `params._meta`; ninguna conexión, proceso o petición anterior establece una
+sesión. El servidor expone el obligatorio `server/discover`, se identifica en
+cada resultado exitoso y publica listados de herramientas deterministas y
+cacheables. `tools/call` valida los argumentos contra los mismos esquemas
+acotados que devuelve `tools/list`; unos argumentos mal formados para una
+herramienta conocida devuelven un resultado completo de herramienta con
+`isError: true` y nunca llegan a su ejecutor.
 
-The runtime identity is `com.example/internal-incidents`. It uses the reverse-DNS
-namespace for the verified `example.com` publisher. A matching published
-`server.json` must use that same name even though the local npm package has its
-own private project name.
+La identidad en tiempo de ejecución es `com.example/internal-incidents`. Usa el
+espacio de nombres de DNS inverso del publicador verificado `example.com`. Un
+`server.json` publicado que coincida debe usar ese mismo nombre, aunque el
+paquete npm local tenga su propio nombre de proyecto privado.
 
-## Layout
+## Estructura
 
 ```text
 src/
@@ -33,7 +35,7 @@ tests/
   protocol.test.ts  stateless metadata, discovery, tools, errors, roundtrip
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install
@@ -43,5 +45,5 @@ npm start            # self-terminating fixture demo
 npm run serve        # real stdio loop (waits on stdin)
 ```
 
-The demo is self-terminating. The real stdio server stays alive until its input
-stream closes; there is no MCP shutdown request or initialization handshake.
+La demo se termina sola. El servidor stdio real sigue vivo hasta que su flujo de
+entrada se cierra; no hay petición de cierre MCP ni saludo de inicialización.

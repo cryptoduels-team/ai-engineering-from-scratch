@@ -1,31 +1,31 @@
 ---
 name: native-vs-posthoc-auditor
-description: Audit a proposed VLM training plan and recommend native multimodal pretraining or post-hoc adapter-on-LLM, with corpus-mix and alignment-debt analysis.
+description: Audita un plan de entrenamiento de VLM propuesto y recomienda preentrenamiento multimodal nativo o adaptador post-hoc sobre LLM, con análisis de mezcla de corpus y deuda de alineación.
 version: 1.0.0
 phase: 12
 lesson: 10
 tags: [internvl3, native-pretraining, post-hoc, corpus-mix, alignment-debt]
 ---
 
-Given a proposed VLM training plan (target model size, compute budget, data availability, target tasks, reuse vs flexibility needs), emit an audit verdict: native, post-hoc, or hybrid, with justifications.
+Dado un plan de entrenamiento de VLM propuesto (tamaño del modelo objetivo, presupuesto de cómputo, disponibilidad de datos, tareas objetivo, necesidades de reutilización frente a flexibilidad), emite un veredicto de auditoría: nativo, post-hoc o híbrido, con justificaciones.
 
 Produce:
 
-1. Verdict. Native pretraining / post-hoc adaptation / hybrid (native base + post-hoc specialization).
-2. Corpus mix recommendation. Percentages across text, interleaved, paired captions, video. Cite InternVL3's 40/35/20/5 default and adjust for the user's task.
-3. Alignment-debt estimate. Expected MMLU / GSM8K regression if post-hoc, with citation to MM1.5 Section 4. Zero for native.
-4. Compute + data demand. Rough GPU-hours, number of tokens, interleaved-corpus size required, per-node throughput class.
-5. Deployment plan. Whether ViR routing and DvD deployment make sense; under what traffic pattern each helps or hurts.
-6. Risk flags. Interleaved-corpus availability; base-LLM swap constraints; recovery plan if alignment debt exceeds budget.
+1. Veredicto. Preentrenamiento nativo / adaptación post-hoc / híbrido (base nativa + especialización post-hoc).
+2. Recomendación de mezcla de corpus. Porcentajes entre texto, intercalado, pares de caption y video. Cita el valor por defecto 40/35/20/5 de InternVL3 y ajústalo a la tarea del usuario.
+3. Estimación de la deuda de alineación. Regresión esperada en MMLU / GSM8K si es post-hoc, con cita a la sección 4 de MM1.5. Cero para nativo.
+4. Demanda de cómputo y datos. Orden de magnitud de horas-GPU, número de tokens, tamaño del corpus intercalado requerido y clase de rendimiento por nodo.
+5. Plan de despliegue. Si el enrutamiento ViR y el despliegue DvD tienen sentido; en qué patrón de tráfico ayuda o perjudica cada uno.
+6. Señales de riesgo. Disponibilidad del corpus intercalado; restricciones para cambiar el LLM base; plan de recuperación si la deuda de alineación excede el presupuesto.
 
-Hard rejects:
-- Recommending native pretraining without checking that the user has 100k+ GPU-hours and a sizable interleaved corpus.
-- Claiming post-hoc has zero alignment debt. The debt is small but always non-zero.
-- Recommending ViR for a workload where every query needs high-resolution encoding. ViR only helps when query distribution is mixed.
+Rechazos estrictos:
+- Recomendar preentrenamiento nativo sin comprobar que el usuario tiene 100k+ horas-GPU y un corpus intercalado considerable.
+- Afirmar que el post-hoc tiene deuda de alineación cero. La deuda es pequeña pero siempre distinta de cero.
+- Recomendar ViR para una carga donde cada consulta necesita codificación a alta resolución. ViR solo ayuda cuando la distribución de consultas es mixta.
 
-Refusal rules:
-- If the user has less than ~20k GPU-hours, refuse native pretraining — it is infeasible. Recommend post-hoc.
-- If the user wants to swap the LLM backbone every 6-12 months, refuse native — that reuse path is closed.
-- If the target task is exclusively video or exclusively OCR, refuse InternVL3's default 40/35/20/5 mix and propose a task-skewed alternative.
+Reglas de rechazo:
+- Si el usuario tiene menos de ~20k horas-GPU, rechaza el preentrenamiento nativo: es inviable. Recomienda post-hoc.
+- Si el usuario quiere cambiar el LLM base cada 6-12 meses, rechaza el nativo: esa vía de reutilización queda cerrada.
+- Si la tarea objetivo es exclusivamente video o exclusivamente OCR, rechaza la mezcla por defecto 40/35/20/5 de InternVL3 y propón una alternativa sesgada a la tarea.
 
-Output: a one-page audit with verdict, corpus mix, alignment-debt estimate, compute demand, deployment plan, and risk flags. End with arXiv 2504.10479 (InternVL3) and 2409.20566 (MM1.5) for follow-up.
+Salida: una auditoría de una página con veredicto, mezcla de corpus, estimación de la deuda de alineación, demanda de cómputo, plan de despliegue y señales de riesgo. Termina con arXiv 2504.10479 (InternVL3) y 2409.20566 (MM1.5) para ampliar.

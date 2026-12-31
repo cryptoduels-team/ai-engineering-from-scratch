@@ -51,10 +51,10 @@ Cada control nuevo recibe un dueño, una verificación, una ventana de revisión
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** Dos reglas se contradicen. ¿Qué haces primero? Expected: encuentra la causa detrás de cada una; una contradicción usualmente significa que una de ellas protege un sistema o decisión que cambió.
-- **Nivel 3:** Una regla no se ha disparado en meses. ¿Eso basta para borrarla? Expected: solo si la ventana es significativa para esa falla y el riesgo que protegía sigue visible en otra parte; baja frecuencia con alta consecuencia puede mantener viva una regla.
-- **Nivel 4:** ¿Cómo demuestras que un borrado fue seguro? Expected: el control más fuerte que la reemplazó se dispara sobre el caso de falla original, y la recurrencia permanece ausente a través de la ventana de revisión.
-- **Nivel 4:** ¿Qué impide que el archivo vuelva a crecer? Expected: una regla de creación donde cada control lleva un dueño, una verificación y una condición de retiro, con revisión periódica.
+- **Nivel 3:** Dos reglas se contradicen. ¿Qué haces primero? Esperado: encuentra la causa detrás de cada una; una contradicción usualmente significa que una de ellas protege un sistema o decisión que cambió.
+- **Nivel 3:** Una regla no se ha disparado en meses. ¿Eso basta para borrarla? Esperado: solo si la ventana es significativa para esa falla y el riesgo que protegía sigue visible en otra parte; baja frecuencia con alta consecuencia puede mantener viva una regla.
+- **Nivel 4:** ¿Cómo demuestras que un borrado fue seguro? Esperado: el control más fuerte que la reemplazó se dispara sobre el caso de falla original, y la recurrencia permanece ausente a través de la ventana de revisión.
+- **Nivel 4:** ¿Qué impide que el archivo vuelva a crecer? Esperado: una regla de creación donde cada control lleva un dueño, una verificación y una condición de retiro, con revisión periódica.
 
 ## Respuestas equivocadas
 

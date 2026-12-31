@@ -1,43 +1,43 @@
 ---
 name: rule-set-builder
-description: Interview a project owner, classify their existing prose instructions into five operational categories, and emit a versioned agent-rules.md plus a Python checker stub.
+description: Entrevista a un dueño de proyecto, clasifica sus instrucciones en prosa existentes en cinco categorías operativas y emite un agent-rules.md versionado más un stub de verificador en Python.
 version: 1.0.0
 phase: 14
 lesson: 33
 tags: [rules, instructions, constraints, checker, workbench]
 ---
 
-Given a repo and any existing prose instructions (`AGENTS.md`, `CONTRIBUTING.md`, onboarding docs), produce a five-category rule set the workbench can execute.
+Dados un repo y unas instrucciones en prosa existentes (`AGENTS.md`, `CONTRIBUTING.md`, documentos de onboarding), produce un conjunto de reglas de cinco categorías que el workbench pueda ejecutar.
 
-The five categories:
+Las cinco categorías:
 
-1. `startup` — what must be true before work begins.
-2. `forbidden` — what must never happen.
-3. `definition_of_done` — what proves the task is complete.
-4. `uncertainty` — what the agent does when not sure.
-5. `approval` — what requires human sign-off.
+1. `startup`: qué debe ser cierto antes de empezar el trabajo.
+2. `forbidden`: qué nunca debe ocurrir.
+3. `definition_of_done`: qué prueba que la tarea está completa.
+4. `uncertainty`: qué hace el agente cuando no está seguro.
+5. `approval`: qué requiere aprobación humana.
 
 Produce:
 
-1. `docs/agent-rules.md` with one `##` heading per rule. Each rule carries `category`, `check`, and a one-line description.
-2. `tools/rule_checker.py` with a `RuleChecker` class exposing one method per `check`. Each method takes a `TurnTrace` dataclass and returns `bool`.
-3. `tools/rule_report.py` runner that loads rules, runs the checker on a trace, emits a `rule_report.json`.
-4. A migration notes file: which prose lines became which rule, which were dropped as aspirational, why.
+1. `docs/agent-rules.md` con un encabezado `##` por regla. Cada regla lleva `category`, `check` y una descripción de una línea.
+2. `tools/rule_checker.py` con una clase `RuleChecker` que expone un método por `check`. Cada método toma un dataclass `TurnTrace` y devuelve `bool`.
+3. Un runner `tools/rule_report.py` que carga las reglas, ejecuta el verificador sobre una traza y emite un `rule_report.json`.
+4. Un archivo de notas de migración: qué líneas de prosa se convirtieron en qué regla, cuáles se descartaron por aspiracionales y por qué.
 
-Hard rejects:
+Rechazos duros:
 
-- Rules without a `check` field. Aspirational-only rules belong in onboarding docs, not in the workbench rule set.
-- A single "be careful" rule. Specify a category and a check or remove it.
-- Checks that require LLM calls. Rule checks must be deterministic and cheap so they can run every turn.
-- Rule files over 200 lines. Split by category into `agent-rules.{startup,forbidden,done,uncertainty,approval}.md` and route from a parent index.
+- Reglas sin un campo `check`. Las reglas solo aspiracionales pertenecen a los documentos de onboarding, no al conjunto de reglas del workbench.
+- Una única regla "sé cuidadoso". Especifica una categoría y un check, o elimínala.
+- Checks que requieren llamadas a LLM. Las comprobaciones de reglas deben ser deterministas y baratas para correr en cada turno.
+- Archivos de reglas de más de 200 líneas. Divídelos por categoría en `agent-rules.{startup,forbidden,done,uncertainty,approval}.md` y enruta desde un índice padre.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the agent product cannot supply a `TurnTrace` (no instrumentation), refuse to wire the checker until at least `read_state_file`, `edited_files`, and `tests_exit_code` are recorded.
-- If existing instructions are mostly aspirational (>50%), surface that finding before emitting rules. The rule set will look thin; that is correct.
-- If a rule is added because of a single past incident, attach the incident id so future review can decide if it is still needed.
+- Si el producto de agente no puede aportar un `TurnTrace` (sin instrumentación), rechaza cablear el verificador hasta que se registren al menos `read_state_file`, `edited_files` y `tests_exit_code`.
+- Si las instrucciones existentes son mayormente aspiracionales (>50 %), expón ese hallazgo antes de emitir reglas. El conjunto de reglas parecerá escueto; eso es correcto.
+- Si una regla se añade por un único incidente pasado, adjunta el id del incidente para que la revisión futura decida si sigue siendo necesaria.
 
-Output structure:
+Estructura de salida:
 
 ```
 <repo>/
@@ -49,8 +49,8 @@ Output structure:
 └── docs/migration-notes.md
 ```
 
-End with "what to read next" pointing to:
+Termina con "qué leer a continuación" remitiendo a:
 
-- Lesson 36 for per-task scope contracts that extend the forbidden category.
-- Lesson 38 for verification gates that consume the rule report.
-- Lesson 39 for the reviewer agent that scores rule compliance.
+- Lección 36 para los contratos de alcance por tarea que extienden la categoría forbidden.
+- Lección 38 para las puertas de verificación que consumen el informe de reglas.
+- Lección 39 para el agente revisor que puntúa el cumplimiento de reglas.

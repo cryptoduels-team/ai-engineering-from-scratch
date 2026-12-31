@@ -1,6 +1,6 @@
 {
   "lesson": "22-load-testing-llm-apis",
-  "title": "Load Testing LLM APIs — Why k6 and Locust Lie",
+  "title": "Pruebas de carga de APIs de LLM — Por qué k6 y Locust mienten",
   "questions": [
     {
       "stage": "pre",
@@ -20,7 +20,7 @@
       "options": [
         "Los prompts uniformes siempre ralentizan el servidor",
         "Muestrear de una distribución real subrepresenta los prompts largos",
-        "Repetir el mismo prompt hace que el prefix caching parezca un decodificado concurrente completo, inflando el throughput reportado",
+        "Repetir el mismo prompt hace que el prefix caching parezca un decodificado concurrente completo, inflando el rendimiento reportado",
         "Los prompts uniformes requieren streaming"
       ],
       "correct": 2,

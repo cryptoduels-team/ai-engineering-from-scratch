@@ -1,68 +1,68 @@
-# Agent Substrate 101: fact brief
+# Agent Substrate 101: informe de hechos
 
-This is the brief the sections were written from. It states what we concluded, which run proved it, and which runs come next. The recordings are in `capture/lab/`, and `capture/README.md` describes each folder.
+Este es el informe a partir del cual se escribieron las secciones. Expone qué dedujimos, qué ejecución lo demostró y qué ejecuciones vienen después. Las grabaciones están en `capture/lab/` y `capture/README.md` describe cada carpeta.
 
-## Pins
+## Fijaciones
 
-| Subject | Version | Date |
+| Tema | Versión | Fecha |
 |---|---|---|
-| Agent Substrate | v1.0.0, commit `b34fbee742906494b5eb4f1f36987176bf8770a4` | released 2026-11-05 |
-| kagent | v1.0.0, with its own distribution of Substrate at v1.0.0 | released 2026-11-09 |
+| Agent Substrate | v1.0.0, commit `b34fbee742906494b5eb4f1f36987176bf8770a4` | publicada el 2026-11-05 |
+| kagent | v1.0.0, con su propia distribución de Substrate en v1.0.0 | publicada el 2026-11-09 |
 | agentgateway | v1.7.0 | |
-| Kubernetes | 1.37.0, as `kindest/node:v1.37.0` on kind v0.33.0 | |
+| Kubernetes | 1.37.0, como `kindest/node:v1.37.0` en kind v0.33.0 | |
 
-Facts were verified on 2026-11-12.
+Los hechos se verificaron el 2026-11-12.
 
-## Test beds
+## Bancos de pruebas
 
-- Three KVM guests on one x86 server, each with its own kind clusters. The first has 24 vCPU and 47 GB, for upstream Substrate built from source. The second has 16 vCPU and 23 GB, for the install from the release images. The third has 16 vCPU and 31 GB, for kagent.
-- One Apple silicon laptop under Docker Desktop, with 10 CPU and 8 GB for Docker.
-- The sandbox class was gVisor in every run except the microVM runs of experiment L. The object store was rustfs inside the cluster. The model behind kagent was a mock server, and in two later runs a small open model on CPU.
+- Tres invitados KVM en un mismo servidor x86, cada uno con sus propios clústeres kind. El primero tiene 24 vCPU y 47 GB, para el Substrate de origen compilado desde el código. El segundo tiene 16 vCPU y 23 GB, para la instalación desde las imágenes de la versión. El tercero tiene 16 vCPU y 31 GB, para kagent.
+- Un portátil Apple silicon con Docker Desktop, con 10 CPU y 8 GB para Docker.
+- La clase de sandbox fue gVisor en todas las ejecuciones salvo en las ejecuciones microVM del experimento L. El almacén de objetos estaba dentro del clúster. El modelo detrás de kagent era un servidor simulado y, en dos ejecuciones posteriores, un modelo abierto pequeño sobre CPU.
 
-## Positions and the runs that prove them
+## Posturas y las ejecuciones que las demuestran
 
-1. **Substrate does not suspend an idle actor.** We left a running actor with no request for 900 s and sampled its state every 15 s. Every sample was `ACTOR_STATE_RUNNING`. The caller must call `SuspendActor`. kagent does that after every turn: 98 of 98 turns ended in a suspend. Runs: B-lifecycle, K-kagent.
-2. **Suspend is asynchronous by default, and the snapshot is not durable at once.** After an async suspend the snapshot stayed `PENDING` on the node for 5 minutes, and the node copy stayed for 30 minutes. When the node copy was removed in that window, or the node restarted, the next request returned 500 and the actor became `CRASHED`. After `RevertActor` the actor resumed from the last durable snapshot and the later calls were gone. Run: D-durability.
-3. **Postgres and `ate-api-server` are on every request path. The Kubernetes API server is on none.** With Postgres or `ate-api-server` scaled to zero, requests to a running actor failed within seconds. With kube-apiserver down for 86 s, every request to a running actor and every fresh resume was served. Run: E-dependency-loss.
-4. **Resume time grows with the memory the actor holds.** On the x86 guest a resume from the node took 0.22 s at 0 MiB, 0.47 s at 200 MiB, 1.07 s at 500 MiB, and 2.16 s at 1000 MiB. A resume from the object store took about twice as long. Runs: C-resume-vs-size, M-mac-arm64.
-5. **agentgateway is a dataplane option of Substrate, and it authenticates ingress clients.** It used 2 containers and about 38 MB at idle, against 5 containers and about 91 MB for Envoy. It mounts the interception CA private key in the dataplane container, and its egress gateway logs request headers at debug level. Run: G-dataplane.
-6. **An egress policy allows hosts and ports, intercepts TLS, and replaces a credential header.** It does not select models or tools. A removed rule stopped new requests in seconds, and an open connection kept working 20 s later. Runs: F-egress, K-kagent.
-7. **A dead process is not always a crashed actor.** When the process in the sandbox exited, the actor stayed `RUNNING` and every request returned 503 until a suspend was tried. A memory kill was detected in about 4 s. Run: J-container-death.
-8. **Install from the release images.** The system install took 162 s from the release images and 266 s from source. The source path needs the Docker buildx plugin and compiles a Rust module, and the quickstart names neither. Runs: A-quickstart, G-dataplane, M-mac-arm64.
+1. **Substrate no suspende a un actor inactivo.** Dejamos un actor en ejecución sin ninguna petición durante 900 s y muestreamos su estado cada 15 s. Todas las muestras fueron `ACTOR_STATE_RUNNING`. Quien llama debe invocar `SuspendActor`. kagent lo hace después de cada turno: 98 de 98 turnos terminaron en una suspensión. Ejecuciones: B-lifecycle, K-kagent.
+2. **La suspensión es asíncrona por omisión y la instantánea no es durable de inmediato.** Tras una suspensión asíncrona, la instantánea permaneció `PENDING` en el nodo durante 5 minutos y la copia del nodo permaneció 30 minutos. Cuando la copia del nodo se eliminó en esa ventana, o el nodo se reinició, la siguiente petición devolvió 500 y el actor pasó a `CRASHED`. Después de `RevertActor`, el actor reanudó desde la última instantánea durable y las llamadas posteriores habían desaparecido. Ejecución: D-durability.
+3. **Postgres y `ate-api-server` están en toda ruta de petición. El servidor de API de Kubernetes no está en ninguna.** Con Postgres o `ate-api-server` escalados a cero, las peticiones a un actor en ejecución fallaron en segundos. Con kube-apiserver caído durante 86 s, toda petición a un actor en ejecución y toda reanudación desde cero se atendió. Ejecución: E-dependency-loss.
+4. **El tiempo de reanudación crece con la memoria que retiene el actor.** En el invitado x86, una reanudación desde el nodo tardó 0.22 s con 0 MiB, 0.47 s con 200 MiB, 1.07 s con 500 MiB y 2.16 s con 1000 MiB. Una reanudación desde el almacén de objetos tardó aproximadamente el doble. Ejecuciones: C-resume-vs-size, M-mac-arm64.
+5. **agentgateway es una opción de dataplane de Substrate y autentica a los clientes de entrada.** Usó 2 contenedores y unos 38 MB en reposo, frente a 5 contenedores y unos 91 MB de Envoy. Monta la clave privada de la CA de interceptación en el contenedor del dataplane y su puerta de salida registra las cabeceras de petición a nivel de depuración. Ejecución: G-dataplane.
+6. **Una política de salida permite hosts y puertos, intercepta TLS y reemplaza una cabecera de credencial.** No selecciona modelos ni herramientas. Una regla eliminada detuvo las peticiones nuevas en segundos, y una conexión abierta siguió funcionando 20 s después. Ejecuciones: F-egress, K-kagent.
+7. **Un proceso muerto no siempre es un actor caído.** Cuando el proceso del sandbox terminó, el actor siguió en `RUNNING` y toda petición devolvió 503 hasta que se intentó una suspensión. Una muerte por memoria se detectó en unos 4 s. Ejecución: J-container-death.
+8. **Instalación desde las imágenes de la versión.** La instalación del sistema tardó 162 s desde las imágenes de la versión y 266 s desde el código. La ruta desde el código necesita el complemento buildx de Docker y compila un módulo Rust, y la guía de inicio rápido no menciona ninguno de los dos. Ejecuciones: A-quickstart, G-dataplane, M-mac-arm64.
 
-## Numbers a section can use
+## Cifras que una sección puede usar
 
-| Fact | Value | Where |
+| Hecho | Valor | Dónde |
 |---|---|---|
-| First request to a new actor, small actor | 0.36 s | B-lifecycle |
-| Warm request through `kubectl ate proxy` | 0.06 to 0.09 s | B-lifecycle |
-| Async suspend, small actor | 0.40 s | B-lifecycle |
-| Sync suspend, 1000 MiB | 6.4 s median | C-resume-vs-size |
-| Worker pod deleted to `CRASHED` | 0.6 s | B-lifecycle |
-| Full pool, time to the 503 | 5.06 s | I-capacity |
-| Parking load run | 90 of 92 requests served | I-capacity |
-| 25 suspended actors, node snapshots | 8.8 GB | C-resume-vs-size |
-| 25 suspended actors, object store | 10.8 GB | C-resume-vs-size |
-| kagent turn, resume part | 0.38 s median, n=98 | K-kagent |
-| kagent turn, suspend part | 0.14 s median, n=99 | K-kagent |
-| Mac, resume of a small actor | 0.09 s | M-mac-arm64 |
+| Primera petición a un actor nuevo, actor pequeño | 0.36 s | B-lifecycle |
+| Petición en caliente mediante `kubectl ate proxy` | 0.06 a 0.09 s | B-lifecycle |
+| Suspensión asíncrona, actor pequeño | 0.40 s | B-lifecycle |
+| Suspensión síncrona, 1000 MiB | 6.4 s de mediana | C-resume-vs-size |
+| Pod de trabajo eliminado a `CRASHED` | 0.6 s | B-lifecycle |
+| Grupo lleno, tiempo hasta el 503 | 5.06 s | I-capacity |
+| Ejecución de carga en estacionamiento | 90 de 92 peticiones atendidas | I-capacity |
+| 25 actores suspendidos, instantáneas de nodo | 8.8 GB | C-resume-vs-size |
+| 25 actores suspendidos, almacén de objetos | 10.8 GB | C-resume-vs-size |
+| Turno de kagent, parte de reanudación | 0.38 s de mediana, n=98 | K-kagent |
+| Turno de kagent, parte de suspensión | 0.14 s de mediana, n=99 | K-kagent |
+| Mac, reanudación de un actor pequeño | 0.09 s | M-mac-arm64 |
 
-Each value is one machine and one day. `capture/lab/summary/` holds the full statistics.
+Cada valor corresponde a una máquina y a un día. `capture/lab/summary/` guarda las estadísticas completas.
 
-## Corrections that the runs made to our first reading
+## Correcciones que las ejecuciones impusieron a nuestra primera lectura
 
-- We first read the code as saying that the agentgateway dataplane accepts ingress clients without a certificate. An installed cluster refused them. The installer always adds a static mTLS component.
-- We first expected the kagent install to create three default Harness objects. At v1.0.0 it created none.
-- We expected suspend and resume to fail on arm64. On Apple silicon they worked for our test actor in 66 of 66 requests.
+- Primero leímos el código como si dijera que el dataplane de agentgateway acepta clientes de entrada sin certificado. Un clúster instalado los rechazó. El instalador añade siempre un componente mTLS estático.
+- Primero esperábamos que la instalación de kagent creara tres objetos Harness por omisión. En v1.0.0 no creó ninguno.
+- Esperábamos que la suspensión y la reanudación fallaran en arm64. En Apple silicon funcionaron para nuestro actor de prueba en 66 de 66 peticiones.
 
-## Coming next
+## Lo que viene
 
-These runs are planned for the next edition. Until then, this edition does not measure them.
+Estas ejecuciones están previstas para la próxima edición. Hasta entonces, esta edición no las mide.
 
-- Substrate on GKE. That section is written from the documentation and the code.
-- kagent with a hosted model or a model on a GPU, and its codex, claude, and bring-your-own harnesses.
-- A bucket in a cloud, or a real link with 100 ms of delay. Ours was in the cluster, outside it on the same guest, and on a second guest of the same server.
-- An upgrade from v0.6.0 that keeps actors, a rollback across a schema change, more than one node at scale, bursts above 300 resumes at one time, and a second run of the Kubernetes API outage with resumes.
-- What inside the gVisor restores sets about 37 resumes each second on one node, and why about 1 in 700 burst requests got no answer.
-- Actors with more than 1000 MiB of memory, and images with an init system or a large root filesystem.
-- Why workers reported no room for about one minute after a node restart.
+- Substrate en GKE. Esa sección está escrita a partir de la documentación y del código.
+- kagent con un modelo alojado o con un modelo en una GPU, y sus arneses codex, claude y trae-el-tuyo.
+- Un depósito en la nube, o un enlace real con 100 ms de retardo. El nuestro estaba en el clúster, fuera de él en el mismo invitado y en un segundo invitado del mismo servidor.
+- Una actualización desde v0.6.0 que conserve actores, una reversión que cruce un cambio de esquema, más de un nodo a escala, ráfagas de más de 300 reanudaciones a la vez, y una segunda ejecución de la caída de la API de Kubernetes con reanudaciones.
+- Qué establece gVisor con respecto a unas 37 reanudaciones por segundo en un nodo, y por qué cerca de 1 de cada 700 peticiones de ráfaga no obtuvo respuesta.
+- Actores con más de 1000 MiB de memoria, e imágenes con un sistema de inicio o con un sistema de archivos raíz grande.
+- Por qué los trabajadores informaron de falta de espacio durante cerca de un minuto después de reiniciar un nodo.

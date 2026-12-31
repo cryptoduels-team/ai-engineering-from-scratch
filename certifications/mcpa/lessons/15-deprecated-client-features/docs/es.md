@@ -1,4 +1,4 @@
-# Deprecated, no removed: Roots, Sampling y Logging
+# Roots, Sampling y Logging: funciones obsoletas, no eliminadas
 
 > Deprecated en MCP 2026-07-28 no significa desaparecido: roots, sampling y logging siguen respondiendo exactamente como antes, y solo ha empezado un reloj de doce meses.
 
@@ -17,7 +17,7 @@
 
 ## El problema
 
-Un candidato que trate "deprecated" como sinónimo de "desaparecido" perderá una porción previsible de preguntas del MCPA, y uno que lo trate como "andamio permanente, ignorarlo" perderá una porción distinta. MCP 2026-07-28 deprecó de una vez tres funcionalidades completas hacia el cliente, roots, sampling y logging, mientras que, en esa misma revisión, eliminó directamente un conjunto mucho más pequeño y distinto de métodos. Las dos listas no se solapan, y el examen se apoya en ese hueco. Una llamada de herramienta que abre un resultado `input_required` pidiendo `roots/list` o `sampling/createMessage` es tráfico wire 2026-07-28 completamente ordinario hoy, meses o años antes de que cualquiera de las dos funcionalidades pudiera legalmente desaparecer. Una petición que aún intenta `logging/setLevel` recibe un plano "method not found," porque ese mensaje particular dependía de una sesión de alcance de conexión que el núcleo sin estado ya no tiene. Saber en qué cubo cae un nombre, y por qué, es la habilidad real que construye esta lección.
+Un candidato que trate "deprecated" como sinónimo de "desaparecido" perderá una porción previsible de preguntas del MCPA, y uno que lo trate como "andamio permanente, ignorarlo" perderá una porción distinta. MCP 2026-07-28 deprecó de una vez tres funcionalidades completas hacia el cliente, roots, sampling y logging, mientras que, en esa misma revisión, eliminó directamente un conjunto mucho más pequeño y distinto de métodos. Las dos listas no se solapan, y el examen se apoya en ese hueco. Una llamada de herramienta que abre un resultado `input_required` pidiendo `roots/list` o `sampling/createMessage` es tráfico de red 2026-07-28 completamente ordinario hoy, meses o años antes de que cualquiera de las dos funcionalidades pudiera legalmente desaparecer. Una petición que aún intenta `logging/setLevel` recibe un plano "method not found," porque ese mensaje particular dependía de una sesión de alcance de conexión que el núcleo sin estado ya no tiene. Saber en qué cubo cae un nombre, y por qué, es la habilidad real que construye esta lección.
 
 ## El concepto
 
@@ -25,7 +25,7 @@ Cada funcionalidad en la especificación MCP se sitúa en exactamente uno de tre
 
 SEP-2577 agrupó estos tres porque cada uno mostró el mismo patrón: baja adopción real frente a un costo real de implementación. Roots da a un servidor pistas de directorio informativas que nunca está obligado a honrar, y pocos clientes llegaron a implementar la UI del selector. Sampling permite a un servidor tomar prestado el acceso al modelo del cliente, pero hacerlo correctamente necesita revisión human-in-the-loop, lógica de selección de modelo y, desde 2025-11-25, un bucle completo de herramientas, y la adopción se mantuvo escasa de todos modos. Logging duplica infraestructura que ya tiene todo runtime: `stderr` en transportes stdio, OpenTelemetry en todas partes más. Ninguno de los tres toca el modelo de recursos, herramientas o prompts que realmente define MCP, así que deprecarlos estrecha la superficie de implementación sin estrechar para qué sirve el protocolo.
 
-Tanto roots como sampling conservaron su forma exacta en el wire; solo cambió el mecanismo de entrega. Antes de 2026-07-28, un servidor enviaba `roots/list` o `sampling/createMessage` directo al cliente como petición iniciada por el servidor en la conexión abierta. El núcleo sin estado eliminó esa conexión por completo, así que ambas peticiones ahora viajan del mismo modo que cualquier otro pedido de servidor a cliente: como una entrada dentro del mapa `inputRequests` de un `InputRequiredResult`, respondida en un reintento que lleva un id JSON-RPC nuevo, el mismo patrón multi round-trip que reemplazó todo empuje de servidor.
+Tanto roots como sampling conservaron su forma exacta en los mensajes; solo cambió el mecanismo de entrega. Antes de 2026-07-28, un servidor enviaba `roots/list` o `sampling/createMessage` directo al cliente como petición iniciada por el servidor en la conexión abierta. El núcleo sin estado eliminó esa conexión por completo, así que ambas peticiones ahora viajan del mismo modo que cualquier otro pedido de servidor a cliente: como una entrada dentro del mapa `inputRequests` de un `InputRequiredResult`, respondida en un reintento que lleva un id JSON-RPC nuevo, el mismo patrón multi round-trip que reemplazó todo empuje de servidor.
 
 ```json
 {
@@ -52,9 +52,9 @@ Tanto roots como sampling conservaron su forma exacta en el wire; solo cambió e
 
 Ninguna de las dos entradas es legal salvo que el cliente haya declarado la capacidad correspondiente, `roots: {}` o `sampling: {}`, en `io.modelcontextprotocol/clientCapabilities` en esa misma petición. Un servidor que la necesite igualmente tiene que rechazar con `-32021` y listar lo que necesitó en `data.requiredCapabilities`, la puerta de capacidad idéntica que gobierna toda otra funcionalidad que un servidor no puede suponer. El cliente responde reintentando la petición original con un id completamente nuevo, `params.inputResponses` indexadas igual que `inputRequests`, y `params.requestState` ecoado de vuelta byte por byte, nunca inventado.
 
-Las peticiones de sampling todavía pueden llevar `includeContext`, pero sus valores `"thisServer"` y `"allServers"` están separadamente deprecados también, un aviso más antiguo plegado en el mismo registro de ciclo de vida bajo un SEP distinto. El campo default a `"none"` de todas formas, así que el movimiento correcto más simple es omitirlo en vez de recurrir a un valor deprecated a propósito.
+Las peticiones de sampling todavía pueden llevar `includeContext`, pero sus valores `"thisServer"` y `"allServers"` están separadamente deprecados también, un aviso más antiguo plegado en el mismo registro de ciclo de vida bajo un SEP distinto. El campo vale `"none"` por defecto de todas formas, así que el movimiento correcto más simple es omitirlo en vez de recurrir a un valor deprecated a propósito.
 
-Logging se deprecó de manera distinta, porque el nombre de la funcionalidad cubre dos piezas distintas de comportamiento wire, y solo una sobrevivió. La pieza que sobrevive es la por petición: un cliente añade `io.modelcontextprotocol/logLevel` al `_meta` de una única petición, y el servidor puede responder con `notifications/message` en o por encima de esa severidad, solo en el stream de respuesta de esa petición, solo antes del resultado final, y nunca en absoluto cuando la clave está ausente de esa petición.
+Logging se deprecó de manera distinta, porque el nombre de la funcionalidad cubre dos piezas distintas de comportamiento en los mensajes, y solo una sobrevivió. La pieza que sobrevive es la por petición: un cliente añade `io.modelcontextprotocol/logLevel` al `_meta` de una única petición, y el servidor puede responder con `notifications/message` en o por encima de esa severidad, solo en el flujo de respuesta de esa petición, solo antes del resultado final, y nunca en absoluto cuando la clave está ausente de esa petición.
 
 ```json
 {
@@ -70,7 +70,7 @@ Logging se deprecó de manera distinta, porque el nombre de la funcionalidad cub
 
 La pieza que no sobrevivió es la ambiental: un cliente solía enviar `logging/setLevel` una vez, y cada mensaje posterior en esa conexión heredaba el nivel hasta que se cambiara de nuevo. Eso solo tenía sentido cuando una conexión sostenía estado entre peticiones. El núcleo sin estado no tiene nada a lo que colgar un nivel de alcance de conexión, así que `logging/setLevel` no es meramente Deprecated, ha desaparecido: un servidor moderno no tiene handler para él en absoluto y responde `-32601`, Method not found, exactamente como cualquier otro nombre de método no reconocido, no un error de ejecución de herramienta y no `-32602`.
 
-Dos ítems más comparten el registro de deprecados con roots, sampling y logging. Dynamic Client Registration cede ante Client ID Metadata Documents (una lección posterior cubre a fondo la decisión completa de registro). El transporte HTTP+SSE de la primera revisión pública cede ante Streamable HTTP. Ambos siguen la misma regla que todo lo demás aquí: aún especificados, aún legales de encontrar, corriendo sobre el mismo tipo de reloj. La trampa favorita del examen es colapsar toda esa lista en "removed". No lo es. Lo que 2026-07-28 realmente eliminó es una lista corta y distinta: el handshake `initialize` y `notifications/initialized`, `Mcp-Session-Id` y los endpoints HTTP con alcance de sesión, `ping`, `resources/subscribe`, `logging/setLevel`, `notifications/roots/list_changed`, `Last-Event-ID` y la reanudación de SSE, toda petición iniciada por el servidor fuera de MRTR, `tasks/result` y `tasks/list`, y los campos de elicitation en modo URL ligados a `notifications/elicitation/complete`. Ninguno de esos está en el registro de deprecados, porque una entrada de registro, por definición, describe algo que todavía está ahí para migrar de él.
+Dos ítems más comparten el registro de deprecados con roots, sampling y logging. Dynamic Client Registration cede ante Client ID Metadata Documents (una lección posterior cubre a fondo la decisión completa de registro). El transporte HTTP+SSE de la primera revisión pública cede ante Streamable HTTP. Ambos siguen la misma regla que todo lo demás aquí: aún especificados, aún legales de encontrar, corriendo sobre el mismo tipo de reloj. La trampa favorita del examen es colapsar toda esa lista en "removed". No lo es. Lo que 2026-07-28 realmente eliminó es una lista corta y distinta: el intercambio inicial `initialize` y `notifications/initialized`, `Mcp-Session-Id` y los endpoints HTTP con alcance de sesión, `ping`, `resources/subscribe`, `logging/setLevel`, `notifications/roots/list_changed`, `Last-Event-ID` y la reanudación de SSE, toda petición iniciada por el servidor fuera de MRTR, `tasks/result` y `tasks/list`, y los campos de elicitation en modo URL ligados a `notifications/elicitation/complete`. Ninguno de esos está en el registro de deprecados, porque una entrada de registro, por definición, describe algo que todavía está ahí para migrar de él.
 
 Una asimetría más merece nombrarse, porque explica por qué `notifications/roots/list_changed` desapareció específicamente mientras roots misma no. Esa notificación le decía a un servidor que los roots expuestos del cliente habían cambiado, un empuje que viajaba de cliente a servidor. MRTR reemplazó todo empuje iniciada por el servidor con un patrón de petición-y-reintento, y el único canal de escucha que 2026-07-28 conservó es `subscriptions/listen`, que un cliente abre hacia un servidor, nunca al revés. Una vez que no quedó canal alguno para que un cliente empuajara algo no solicitado a un servidor, la notificación de cambio no tenía dónde viajar, deprecated o no, así que se fue con el modelo de conexión que la llevaba.
 
@@ -80,7 +80,7 @@ mcpa-15-deprecation-timeline
 
 ## Laboratorio interactivo
 
-La figura tiende una línea de tiempo a través de la fecha de lanzamiento de 2026-07-28 y la fecha de eliminación más temprana un año después, con un carril para roots, sampling y logging: una barra sólida de la deprecación hasta hoy, suavizándose en una barra punteada pasada el marcador de eliminación más temprana, porque elegible para eliminación no es lo mismo que programado para eliminación. Debajo, dos columnas cortas contrastan lo que aún responde en el wire, `roots/list`, `sampling/createMessage` y un `logLevel` por petición emparejado con `notifications/message`, contra los dos nombres que simplemente desaparecieron, `logging/setLevel` y `notifications/roots/list_changed`. Traza un carril pasada el marcador de eliminación y la barra sigue yendo, porque los Core Maintainers, no un calendario, deciden la fecha real de eliminación.
+La figura tiende una línea de tiempo a través de la fecha de lanzamiento de 2026-07-28 y la fecha de eliminación más temprana un año después, con un carril para roots, sampling y logging: una barra sólida de la deprecación hasta hoy, suavizándose en una barra punteada pasada el marcador de eliminación más temprana, porque elegible para eliminación no es lo mismo que programado para eliminación. Debajo, dos columnas cortas contrastan lo que aún responde en los mensajes, `roots/list`, `sampling/createMessage` y un `logLevel` por petición emparejado con `notifications/message`, contra los dos nombres que simplemente desaparecieron, `logging/setLevel` y `notifications/roots/list_changed`. Traza un carril pasada el marcador de eliminación y la barra sigue yendo, porque los Core Maintainers, no un calendario, deciden la fecha real de eliminación.
 
 ## Laboratorio de práctica
 
@@ -90,11 +90,11 @@ Abre `code/main.py`. `advise_migrations` es el asesor de migración del brief de
 python3 code/main.py
 ```
 
-Lee el último bloque de salida: un intercambio legacy envuelto y claramente etiquetado envía `logging/setLevel` al mismísimo servidor y recibe `-32601` de vuelta, method not found, la diferencia concreta entre una funcionalidad que sigue ahí y una que no.
+Lee el último bloque de salida: un intercambio antiguo envuelto y claramente etiquetado envía `logging/setLevel` al mismísimo servidor y recibe `-32601` de vuelta, method not found, la diferencia concreta entre una funcionalidad que sigue ahí y una que no.
 
 ## Artefacto entregado
 
-`outputs/deprecation-migration-guide.md` es una referencia de una página: qué significa Deprecated bajo la política de ciclo de vida, una tabla de las tres funcionalidades de SEP-2577 junto a Dynamic Client Registration y HTTP+SSE, la lista corta de nombres realmente eliminados por 2026-07-28, y la lista más corta de nombres deprecados que aún pasan hoy un verificador wire sin envolver.
+`outputs/deprecation-migration-guide.md` es una referencia de una página: qué significa Deprecated bajo la política de ciclo de vida, una tabla de las tres funcionalidades de SEP-2577 junto a Dynamic Client Registration y HTTP+SSE, la lista corta de nombres realmente eliminados por 2026-07-28, y la lista más corta de nombres deprecados que aún pasan hoy un verificador de mensajes del protocolo sin envolver.
 
 ## Verifícalo
 
@@ -104,15 +104,15 @@ Ejecuta los tests desde el directorio de la lección:
 python3 -m unittest discover code/tests
 ```
 
-Comprueban las afirmaciones de esta lección: que roots, sampling y logging están cada uno marcados con una ruta de migración y una fecha de eliminación más temprana correctamente calculada, que un conjunto de capacidades sin nada deprecado reporta ningún hallazgo, que `summarize_workspace` rechaza una capacidad no declarada con `-32021` y de otro modo abre un viaje de ida y vuelta MRTR apropiado que un reintento completa con un id nuevo y un `requestState` ecoado, que un `requestState` que no cuadre es rechazado, que `run_diagnostic` se mantiene en silencio sin un nivel de log, emite solo en o por encima de la severidad pedida con uno, rechaza un nivel no reconocido, y que el ejemplo legacy envuelto muestra a un servidor moderno respondiendo `-32601` a un método verdaderamente eliminado. El verificador wire del repositorio también valida la transcripción de la lección contra las reglas de 2026-07-28:
+Comprueban las afirmaciones de esta lección: que roots, sampling y logging están cada uno marcados con una ruta de migración y una fecha de eliminación más temprana correctamente calculada, que un conjunto de capacidades sin nada deprecado reporta ningún hallazgo, que `summarize_workspace` rechaza una capacidad no declarada con `-32021` y de otro modo abre un viaje de ida y vuelta MRTR apropiado que un reintento completa con un id nuevo y un `requestState` ecoado, que un `requestState` que no cuadre es rechazado, que `run_diagnostic` se mantiene en silencio sin un nivel de log, emite solo en o por encima de la severidad pedida con uno, rechaza un nivel no reconocido, y que el ejemplo antiguo envuelto muestra a un servidor moderno respondiendo `-32601` a un método verdaderamente eliminado. El verificador de mensajes del protocolo del repositorio también valida la transcripción de la lección contra las reglas de 2026-07-28:
 
 ```bash
 python3 scripts/check_mcpa_wire.py certifications/mcpa/lessons/15-deprecated-client-features
 ```
 
-## Conexión con el capstone
+## Conexión con el proyecto final
 
-El intercambio de punta a punta del capstone asume que un candidato puede distinguir una funcionalidad Deprecated de una Removed a primera vista: se apoya en MRTR para el consentimiento del mismo modo que esta lección se apoya en él para roots y sampling, y nunca recurre a `initialize` o `logging/setLevel` mientras ensambla su transcripción. El asesor de migración construido aquí es también la forma que un motor de política posterior y un pipeline de auditoría reutilizan ambos: inspecciona un conjunto de capacidades o un registro wire, y reporta lo que necesita cambiar antes de un límite que es una ventana, no una fecha fija.
+El intercambio de punta a punta del proyecto final asume que un candidato puede distinguir una funcionalidad Deprecated de una Removed a primera vista: se apoya en MRTR para el consentimiento del mismo modo que esta lección se apoya en él para roots y sampling, y nunca recurre a `initialize` o `logging/setLevel` mientras ensambla su transcripción. El asesor de migración construido aquí es también la forma que un motor de política posterior y un pipeline de auditoría reutilizan ambos: inspecciona un conjunto de capacidades o un registro de mensajes, y reporta lo que necesita cambiar antes de un límite que es una ventana, no una fecha fija.
 
 ## Términos clave
 
@@ -125,7 +125,7 @@ El intercambio de punta a punta del capstone asume que un candidato puede distin
 | Roots | Una funcionalidad de cliente deprecada que ofrece pistas de directorio a un servidor, ahora pedida como petición de entrada MRTR |
 | Sampling | Una funcionalidad de cliente deprecada que deja a un servidor tomar prestado el acceso al modelo del cliente, ahora pedida como petición de entrada MRTR |
 | `io.modelcontextprotocol/logLevel` | La clave `_meta` por petición que opta una única petición a recibir `notifications/message` |
-| `notifications/message` | Una notificación de log que un servidor puede enviar solo en el stream de respuesta de una petición que fijó `logLevel` |
+| `notifications/message` | Una notificación de log que un servidor puede enviar solo en el flujo de respuesta de una petición que fijó `logLevel` |
 | `logging/setLevel` | Un fijador de nivel de log de alcance de conexión, eliminado, sin lugar en un núcleo sin estado |
 | SEP-2577 | La propuesta que deprecó roots, sampling y logging juntos en la revisión 2026-07-28 |
 

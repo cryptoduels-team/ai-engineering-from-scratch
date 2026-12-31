@@ -2,10 +2,10 @@
 
 > "Pedirle amablemente al modelo que devuelva JSON" falla entre el 5 y el 15 por ciento de las veces, incluso en modelos de frontera. Las salidas estructuradas cierran esa brecha con la decodificación restringida: se impide literalmente que el modelo emita un token que viole el esquema. El modo estricto de OpenAI, el tool use con esquema tipado de Anthropic, el `responseSchema` de Gemini, el `output_type` de Pydantic AI y el `.parse` de Zod son cinco manifestaciones superficiales de la misma idea. Esta lección construye el validador de esquemas y el contrato de modo estricto que los estudiantes usarán en cada pipeline de extracción de producción.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, subconjunto de JSON Schema 2020-12)
-**Prerequisites:** Phase 13 · 02 (análisis profundo de function calling)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, subconjunto de JSON Schema 2020-12)
+**Prerrequisitos:** Fase 13 · 02 (análisis profundo de function calling)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -92,7 +92,7 @@ Los proveedores comerciales eligen una de estas técnicas detrás de escena. El 
 Cuando estás fuera del modo estricto (tool use de Anthropic, OpenAI sin modo estricto, Gemini antiguo), el patrón de recuperación es:
 
 ```
-generate -> parse -> validate -> if fail, inject error and retry, max 3x
+generate -> parse -> validate -> si falla, inyecta el error y reintenta, máx. 3x
 ```
 
 Un reintento suele bastar. Tres reintentos capturan los fallos esporádicos de los modelos débiles. Más de tres es señal de un esquema mal diseñado: hay entradas para las que el modelo no puede satisfacerlo, y el prompt o el esquema necesita corregirse.

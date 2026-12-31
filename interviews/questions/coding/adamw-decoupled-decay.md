@@ -32,7 +32,7 @@ def adam_step(params, grad, m, v, t, lr, beta1, beta2, eps, weight_decay):
 
 ## Respuesta corta
 
-No, esto es Adam con una penalización L2 plegada dentro del gradiente. AdamW aplica el decaimiento directamente a los parámetros, escalado por la learning rate, fuera del paso adaptativo. Cuando la penalización pasa por el gradiente se divide por la estimación del segundo momento, así que los parámetros con gradientes grandes reciben casi nada de decaimiento y la regularización se vuelve desigual en el modelo.
+No, esto es Adam con una penalización L2 plegada dentro del gradiente. AdamW aplica el decaimiento directamente a los parámetros, escalado por la tasa de aprendizaje, fuera del paso adaptativo. Cuando la penalización pasa por el gradiente se divide por la estimación del segundo momento, así que los parámetros con gradientes grandes reciben casi nada de decaimiento y la regularización se vuelve desigual en el modelo.
 
 ## Respuesta completa
 
@@ -52,13 +52,13 @@ El término de decaimiento se suma al update, no al gradiente. Nunca pasa por la
 
 ### Qué cambia la diferencia
 
-Adam normaliza cada coordenada por su magnitud de gradiente acumulada. Una penalización que entra como parte del gradiente también se normaliza, así que un peso con gradiente grande y ruidoso apenas se decae mientras que un peso con gradiente diminuto se decae fuerte. El decaimiento desacoplado encoge cada peso en la misma fracción por paso, que es lo que el regularizador debía hacer. Las recetas de modelos de lenguaje usan la forma desacoplada, y el loop de la lección de entrenamiento construye sus grupos de parámetros alrededor de ella.
+Adam normaliza cada coordenada por su magnitud de gradiente acumulada. Una penalización que entra como parte del gradiente también se normaliza, así que un peso con gradiente grande y ruidoso apenas se decae mientras que un peso con gradiente diminuto se decae fuerte. El decaimiento desacoplado encoge cada peso en la misma fracción por paso, que es lo que el regularizador debía hacer. Las recetas de modelos de lenguaje usan la forma desacoplada, y el bucle de la lección de entrenamiento construye sus grupos de parámetros alrededor de ella.
 
 ### Tres detalles más que fija la práctica
 
 - El contador de pasos empieza en uno. Con `t = 0` la corrección de sesgo divide por cero, y con `t + 1` el primer paso actúa como el segundo.
 - Epsilon está fuera de la raíz cuadrada. Adentro, los gradientes diminutos dan un paso mucho más pequeño del pensado.
-- La función devuelve arreglos de estado nuevos. Actualizar `m` y `v` in place cambia el estado del caller y rompe la reanudación desde checkpoint.
+- La función devuelve arreglos de estado nuevos. Actualizar `m` y `v` in place cambia el estado de quien hace la llamada y rompe la reanudación desde checkpoint.
 
 ### Dónde no debe ir el decaimiento
 
@@ -66,9 +66,9 @@ Incluso con la forma correcta, el decaimiento pertenece solo a pesos con forma d
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Qué arregla la corrección de sesgo en los primeros pasos? Expected: las estimaciones de momento empiezan en cero y están sesgadas hacia abajo al inicio; dividir por `1 - beta**t` las reescala.
-- **Nivel 2:** ¿Por qué devolver arreglos nuevos en vez de actualizar in place? Expected: una función pura deja el estado del caller intacto, así que un paso puede reintentarse o compararse y un checkpoint permanece consistente.
-- **Nivel 3:** ¿Cómo interactúa el schedule de learning rate con el decaimiento desacoplado? Expected: el decaimiento se multiplica por la learning rate actual, así que el warmup y el decaimiento cosine también escalan la regularización a lo largo del entrenamiento.
+- **Nivel 2:** ¿Qué arregla la corrección de sesgo en los primeros pasos? Esperado: las estimaciones de momento empiezan en cero y están sesgadas hacia abajo al inicio; dividir por `1 - beta**t` las reescala.
+- **Nivel 2:** ¿Por qué devolver arreglos nuevos en vez de actualizar in place? Esperado: una función pura deja el estado de quien hace la llamada intacto, así que un paso puede reintentarse o compararse y un checkpoint permanece consistente.
+- **Nivel 3:** ¿Cómo interactúa el schedule de tasa de aprendizaje con el decaimiento desacoplado? Esperado: el decaimiento se multiplica por la tasa de aprendizaje actual, así que el warmup y el decaimiento cosine también escalan la regularización a lo largo del entrenamiento.
 
 ## Respuestas equivocadas
 

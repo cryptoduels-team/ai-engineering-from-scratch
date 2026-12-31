@@ -1,71 +1,71 @@
-# Execute a proposal inside a read-only boundary
+# Ejecuta la consulta propuesta en modo de solo lectura
 
-**Type:** Build
-**Language:** Python
-**Stage:** 3 of 4
-**Time:** ~2 hours, after the linked prerequisites
-**Prerequisites:** The previous stage and [development environment](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+**Tipo:** Construcción
+**Lenguaje:** Python
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas, después de los requisitos previos enlazados
+**Requisitos previos:** La etapa anterior y las lecciones de [entorno de desarrollo](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-This stage contributes to CSV Question Workbench: ask a CSV a question, inspect the executed SQL, and keep a reproducible read-only answer receipt.
+Esta etapa contribuye a CSV Question Workbench: pregunta a un CSV, inspecciona el SQL ejecutado y conserva un recibo de respuesta reproducible y de solo lectura.
 
-Your public contract is `run_query(data, sql, max_rows=100, max_steps=100000)`. The supplied CLI and sample files live in your workspace; implement the domain functions in `main.py`. Keep their signatures so another application can call the same boundary.
+Tu contrato público es `run_query(data, sql, max_rows=100, max_steps=100000)`. La CLI y los archivos de muestra suministrados viven en tu espacio de trabajo; implementa las funciones de dominio en `main.py`. Conserva sus firmas para que otra aplicación pueda llamar al mismo límite.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-Checking whether a string starts with SELECT is insufficient: SQL can call functions, inspect internal tables, or hide expensive work inside a query. Build an isolated in-memory table, then install the SQLite authorizer before compiling the untrusted statement. Allow reads of that table and a small function set; reject other actions.
+Comprobar si una cadena empieza por SELECT no basta: el SQL puede llamar a funciones, inspeccionar tablas internas u ocultar trabajo costoso dentro de una consulta. Construye una tabla aislada en memoria e instala después el autorizador de SQLite antes de compilar la sentencia no confiable. Permite leer esa tabla y un conjunto pequeño de funciones; rechaza las demás acciones.
 
-Two budgets answer different questions. Fetching at most limit plus one rows reveals truncation. An instruction callback interrupts excessive computation before a huge result exists. The original CSV is never opened for writing. This bounds a teaching database; it is not a multi-tenant database service.
+Dos presupuestos responden a preguntas distintas. Obtener como máximo limit más una fila revela el truncamiento. Una retrollamada de instrucciones interrumpe el cálculo excesivo antes de que exista un resultado enorme. El CSV original nunca se abre para escritura. Esto acota una base de datos didáctica; no es un servicio de base de datos multiinquilino.
 
-| Proposal | Outcome |
+| Propuesta | Resultado |
 |---|---|
-| SELECT SUM(units) FROM data | Returns 40 |
-| DELETE FROM data | Denied before effect |
-| SELECT * FROM data with limit 2 | Two rows and truncated=true |
+| SELECT SUM(units) FROM data | Devuelve 40 |
+| DELETE FROM data | Denegado antes de tener efecto |
+| SELECT * FROM data con limit 2 | Dos filas y truncated=true |
 
-## Predict before running
+## Anticipa el resultado antes de ejecutar el código
 
-Explain why a row limit alone cannot stop an expensive join that computes before returning its first row.
+Explica por qué un límite de filas por sí solo no puede detener una combinación costosa que calcula antes de devolver su primera fila.
 
 ```figure
 pj-csv-sql-question-workbench-3
 ```
 
-Change the figure input and check the computed values. Relate one changed result to a line in your implementation; the figure is an explanatory model, not a replacement for the real program.
+Cambia la entrada de la figura y comprueba los valores calculados. Relaciona un resultado modificado con una línea de tu implementación; la figura es un modelo explicativo, no un reemplazo del programa real.
 
-## Build and verify
+## Construye y verifica
 
-From the repository root, initialize once. This copies public types, function stubs, a real command wrapper and original sample input. A fresh first-stage run should fail because the domain functions are not implemented.
+Desde la raíz del repositorio, inicializa una vez. Esto copia tipos públicos, esqueletos de funciones, un envoltorio de comandos real y datos de entrada originales. Una primera ejecución de la etapa 1 debe fallar porque las funciones del dominio no están implementadas.
 
 ```bash
 python3 scripts/project_test.py csv-sql-question-workbench --init my-csv-sql-question-workbench
 python3 scripts/project_test.py csv-sql-question-workbench --stage 3 --path my-csv-sql-question-workbench --strict
 ```
 
-Implement the contract with the standard library. Trace the worked example by hand first. Keep caller inputs unchanged and reject malformed data with an actionable error. Tests import your workspace, never the reference solution.
+Implementa el contrato con la biblioteca estándar. Recorre antes el ejemplo resuelto a mano. Mantén intactas las entradas del llamador y rechaza los datos mal formados con un error que indique qué hacer. Las pruebas importan tu espacio de trabajo, nunca la solución de referencia.
 
-## Hint ladder
+## Pistas progresivas
 
-1. Create and populate the database before installing the authorizer.
-2. Keep the callback active during execution and result fetching.
-3. Return truncation as metadata rather than silently claiming completeness.
+1. Crea y puebla la base de datos antes de instalar el autorizador.
+2. Mantén activa la retrollamada durante la ejecución y la obtención de resultados.
+3. Devuelve el truncamiento como metadato en lugar de afirmar en silencio que el resultado está completo.
 
-## What you should see
+## Resultado esperado
 
-At this stage the grader reports real passing tests for stages 1 through 3. After completing all four stages, run the shipped tool on the supplied sample, then substitute your own input:
+En esta etapa, el calificador informa pruebas reales superadas de la etapa 1 a la 3. Después de completar las cuatro etapas, ejecuta la herramienta provista con la muestra suministrada y luego sustituye por tu propia entrada:
 
 ```bash
 cd my-csv-sql-question-workbench
 python3 cli.py sample.csv --question "sum units by region" --output output/report.html
 ```
 
-The final artifact is a self-contained HTML result table and JSON receipt containing the exact SQL and source fingerprint. Open the HTML and inspect the companion JSON instead of trusting an exit code alone. Change one input and explain exactly which result must change.
+El artefacto final es una tabla de resultados HTML autocontenida y un recibo JSON con el SQL exacto y la huella de la fuente. Abre el HTML e inspecciona el JSON que lo acompaña en lugar de confiar solo en un código de salida. Cambia una entrada y explica exactamente qué resultado debe cambiar.
 
-## Extend it
+## Amplía la solución
 
-Use a deliberately expensive read and prove the instruction budget interrupts it.
+Usa una lectura deliberadamente costosa y demuestra que el presupuesto de instrucciones la interrumpe.
 
-Scope: The offline planner accepts a small explicit question grammar. The optional real model proposes SQL but receives only schema and question. SQLite authorization still controls execution. Source-level provenance does not imply inferred per-result-row lineage.
+Alcance: el planificador sin conexión acepta una gramática de preguntas pequeña y explícita. El modelo real opcional propone SQL, pero recibe solo el esquema y la pregunta. La autorización de SQLite sigue controlando la ejecución. La procedencia a nivel de fuente no implica linaje inferido por fila de resultado.
 
-Primary reference: [SQLite authorization callbacks](https://www.sqlite.org/c3ref/set_authorizer.html). The implementation and exercise data are original teaching examples.
+Referencia principal: [callbacks de autorización de SQLite](https://www.sqlite.org/c3ref/set_authorizer.html). La implementación y los datos del ejercicio son ejemplos didácticos originales.

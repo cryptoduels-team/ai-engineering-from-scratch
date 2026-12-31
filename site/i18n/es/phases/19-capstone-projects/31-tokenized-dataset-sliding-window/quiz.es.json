@@ -1,6 +1,6 @@
 {
   "lesson": "31-tokenized-dataset-sliding-window",
-  "title": "Tokenized Dataset with Sliding Window",
+  "title": "Dataset tokenizado con ventana deslizante",
   "questions": [
     {
       "stage": "pre",

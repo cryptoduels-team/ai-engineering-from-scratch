@@ -43,7 +43,7 @@ export function createFigureNames() {
       const text = typeof name === 'string' ? name.trim() : '';
       if (text && !NUMBERED.test(text)) return text;
       count += 1;
-      return 'Figure ' + count;
+      return 'Figura ' + count;
     },
     reset() {
       count = 0;
@@ -52,14 +52,14 @@ export function createFigureNames() {
 }
 
 export function figuresText(count) {
-  return count === 1 ? '1 figure' : count + ' figures';
+  return count === 1 ? '1 figura' : count + ' figuras';
 }
 
 export function createFigure({ dataUrl, name }, { onOpen, onLoad }) {
   let natural = pngSize(dataUrl);
   const image = h('img.pg-fig-img', { alt: name, decoding: 'async', draggable: 'false' });
   const sizeLabel = h('span.pg-fig-size');
-  const open = h('button.pg-textbtn.pg-fig-open', { type: 'button', 'aria-label': 'Open ' + name + ' at full size', text: 'Full size' });
+  const open = h('button.pg-textbtn.pg-fig-open', { type: 'button', 'aria-label': 'Abrir ' + name + ' a tamaño completo', text: 'Tamaño completo' });
   const plate = h('div.pg-fig-plate', null, image);
   const element = h('figure.pg-fig', { 'aria-label': name }, plate, h('figcaption.pg-fig-cap', null, h('span.pg-fig-name', { text: name }), sizeLabel, open));
 
@@ -97,8 +97,8 @@ export function createViewer(host) {
   const titleId = uid('figure');
   const title = h('h2.pg-viewer-name', { id: titleId });
   const sizeLabel = h('span.pg-viewer-size');
-  const zoom = h('button.pg-textbtn', { type: 'button', 'aria-pressed': 'false', text: 'Actual size' });
-  const close = h('button.pg-textbtn', { type: 'button', text: 'Close' });
+  const zoom = h('button.pg-textbtn', { type: 'button', 'aria-pressed': 'false', text: 'Tamaño real' });
+  const close = h('button.pg-textbtn', { type: 'button', text: 'Cerrar' });
   const image = h('img.pg-viewer-img', { alt: '', draggable: 'false' });
   const stage = h('div.pg-viewer-stage', null, image);
   const dialog = h('dialog.pg-viewer', { 'aria-labelledby': titleId }, h('div.pg-viewer-bar', null, title, sizeLabel, zoom, close), stage);

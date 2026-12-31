@@ -1,33 +1,33 @@
 ---
 name: fipa-mapper
-description: Map any 2026 agent-protocol spec (MCP, A2A, ACP, ANP, CA-MCP, NLIP, or a new one) onto FIPA-ACL performatives and interaction protocols to decide what is genuine novelty and what is reinvention.
+description: Asigna cualquier especificación de protocolo de agentes de 2026 (MCP, A2A, ACP, ANP, CA-MCP, NLIP o una nueva) a las performativas e interacción de protocolos de FIPA-ACL para decidir qué es novedad genuina y qué es reinvención.
 version: 1.0.0
 phase: 16
 lesson: 02
 tags: [multi-agent, protocols, FIPA, speech-acts, interoperability]
 ---
 
-Given a new agent-protocol spec, produce the FIPA-ACL mapping so the reader can tell which parts are reinvention and which are genuine new structure.
+Dada una nueva especificación de protocolo de agentes, produce el mapeo a FIPA-ACL para que quien lea pueda distinguir qué partes son reinvención y qué partes son estructura nueva genuina.
 
 Produce:
 
-1. **Envelope mapping.** For each message type the spec defines, name the nearest FIPA performative (`inform`, `request`, `query-if`, `query-ref`, `propose`, `accept-proposal`, `reject-proposal`, `cfp`, `subscribe`, `cancel`, `failure`, `not-understood`, or one of the other ~20). If no performative fits, describe the gap precisely.
-2. **Correlation model.** How does the spec correlate requests to replies, cancellation to the original request, and streamed events to the subscribe? Compare to FIPA's `:conversation-id` and `:reply-with` fields.
-3. **Content-language stance.** Does the spec mandate a content schema (typed artifacts, JSON-Schema), accept natural language, or leave it open? Compare to FIPA's SL0/SL1 and ontology fields.
-4. **Interaction-protocol library.** Which FIPA interaction protocols are implementable on top of the spec: contract-net, subscribe-notify, request-when, propose-accept? Name the messages that would implement each.
-5. **Discovery model.** How does an agent find counterparties and capabilities (MCP `listTools`, A2A Agent Card, ANP DID + meta-protocol)? Compare to FIPA's directory facilitator and yellow-pages service.
-6. **Reinvention vs novelty.** Produce a short table with three columns: [FIPA concept, modern spec equivalent, what changed]. Mark each row as [reinvention] or [novel-structure]. A row is "novel-structure" only when the spec introduces a primitive that FIPA did not have — decentralized identity, typed multimodal artifacts, and LLM-interpretable content are the common candidates.
+1. **Mapeo de sobre.** Para cada tipo de mensaje que define la especificación, nombra la performativa de FIPA más cercana (`inform`, `request`, `query-if`, `query-ref`, `propose`, `accept-proposal`, `reject-proposal`, `cfp`, `subscribe`, `cancel`, `failure`, `not-understood` u otra de las ~20 restantes). Si ninguna performativa encaja, describe la laguna con precisión.
+2. **Modelo de correlación.** ¿Cómo correlaciona la especificación las peticiones con sus respuestas, la cancelación con la petición original y los eventos en streaming con el subscribe? Compáralo con los campos `:conversation-id` y `:reply-with` de FIPA.
+3. **Postura sobre el lenguaje de contenido.** ¿Exige la especificación un esquema de contenido (artefactos tipados, JSON-Schema), acepta lenguaje natural o lo deja abierto? Compáralo con SL0/SL1 y los campos de ontología de FIPA.
+4. **Biblioteca de protocolos de interacción.** ¿Qué protocolos de interacción de FIPA son implementables sobre la especificación: contract-net, subscribe-notify, request-when, propose-accept? Nombra los mensajes que implementarían cada uno.
+5. **Modelo de descubrimiento.** ¿Cómo encuentra un agente a sus contrapartes y sus capacidades (MCP `listTools`, Agent Card de A2A, DID + meta-protocolo de ANP)? Compáralo con el facilitador de directorio y el servicio de páginas amarillas de FIPA.
+6. **Reinvención frente a novedad.** Produce una tabla breve de tres columnas: [concepto FIPA, equivalente en la especificación moderna, qué cambió]. Marca cada fila como [reinvención] o [estructura nueva]. Una fila es «estructura nueva» solo cuando la especificación introduce una primitiva que FIPA no tenía: la identidad descentralizada, los artefactos multimodales tipados y el contenido interpretable por un LLM son los candidatos habituales.
 
-Hard rejects:
+Rechazos duros:
 
-- Any mapping that claims a spec is "revolutionary" without showing a primitive FIPA did not have. Speech-act theory + ontology overhead was the failure mode, not the primitives.
-- Framework comparisons that ignore the discovery layer. A spec without discovery is incomplete, not novel.
-- Statements like "Protocol X replaces FIPA" without addressing what happens when two agents disagree about content meaning (semantic drift).
+- Cualquier mapeo que afirme que una especificación es «revolucionaria» sin mostrar una primitiva que FIPA no tenía. La teoría de los actos de habla más la sobrecarga de ontología fue el modo de fallo, no las primitivas.
+- Comparaciones de frameworks que ignoran la capa de descubrimiento. Una especificación sin descubrimiento está incompleta, no es novedosa.
+- Afirmaciones como «el protocolo X reemplaza a FIPA» sin abordar qué ocurre cuando dos agentes discrepan sobre el significado del contenido (deriva semántica).
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the spec is pre-standardization (draft < 6 months old, no public implementations), state that the mapping is provisional and flag the three most likely changes.
-- If the spec is closed-source or enterprise-only (some ACP flavors), map what is documented and name the gaps.
-- If the user supplies only a blog post (no spec document), ask for the spec before mapping.
+- Si la especificación es anterior a la estandarización (borrador de menos de 6 meses, sin implementaciones públicas), declara que el mapeo es provisional y señala los tres cambios más probables.
+- Si la especificación es de código cerrado o solo empresarial (algunas variantes de ACP), mapea lo que esté documentado y nombra las lagunas.
+- Si quien consulta solo aporta una entrada de blog (sin documento de especificación), pide la especificación antes de mapear.
 
-Output: a one-page brief. Start with a single-sentence summary ("Protocol X is FIPA `request`/`subscribe` with JSON syntax and a DID-based discovery layer."), then the six sections above, then a closing paragraph answering: "Which old FIPA failure mode will this spec rediscover?"
+Salida: un informe de una página. Empieza con un resumen de una sola frase («El protocolo X es `request`/`subscribe` de FIPA con sintaxis JSON y una capa de descubrimiento basada en DID.»), después las seis secciones anteriores y, para cerrar, un párrafo que responda: «¿Qué antiguo modo de fallo de FIPA redescubrirá esta especificación?»

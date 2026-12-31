@@ -1,18 +1,18 @@
 {
   "lesson": "80-checkpoint-sharded-resume",
-  "title": "Sharded Checkpoint and Atomic Resume",
+  "title": "Checkpoint fragmentado y reanudación atómica",
   "questions": [
     {
       "stage": "pre",
       "question": "¿Por qué gather-then-write es el patrón de checkpoint equivocado a escala?",
       "options": [
-        "Todo el estado pasa por el rank 0; el ancho de banda de escritura es el del enlace individual más lento, no el agregado, así que una escritura del orden de TB toma horas",
+        "Todo el estado pasa por el proceso 0; el ancho de banda de escritura es el del enlace individual más lento, no el agregado, así que una escritura del orden de TB toma horas",
         "Necesita hardware especial",
         "Usa demasiada CPU",
         "Se ve feo"
       ],
       "correct": 0,
-      "explanation": "La escritura fragmentada escala con el tamaño del clúster: 64 ranks escribiendo en paralelo terminan en 1/64 del tiempo que tarda un solo rank en escribir el estado reunido."
+      "explanation": "La escritura fragmentada escala con el tamaño del clúster: 64 procesos escribiendo en paralelo terminan en 1/64 del tiempo que tarda un solo proceso en escribir el estado reunido."
     },
     {
       "stage": "pre",
@@ -24,7 +24,7 @@
         "Nombre del sistema de archivos"
       ],
       "correct": 0,
-      "explanation": "Sin el manifest, el loader tiene que adivinar qué shard pertenece a qué rank y confiar en que la cantidad de archivos sea correcta."
+      "explanation": "Sin el manifiesto, el cargador tiene que deducir qué fragmento corresponde a cada proceso y confiar en que la cantidad de archivos sea correcta."
     },
     {
       "stage": "check",
@@ -54,7 +54,7 @@
       "stage": "check",
       "question": "¿Por qué la ruta de carga rechaza de forma explícita una discrepancia de world_size?",
       "options": [
-        "Reanudar una distribución de shards de 4 ranks con 8 ranks asigna mal los shards en silencio; el rechazo explícito obliga al operador a usar la ruta de reequilibrio entre distintos world_size",
+        "Si se reanuda con 8 procesos un trabajo repartido entre 4, los fragmentos se asignan mal sin aviso. Rechazar la operación obliga a redistribuirlos para el nuevo valor de world_size",
         "El hardware lo necesita",
         "Es más fácil de programar",
         "Cosmético"

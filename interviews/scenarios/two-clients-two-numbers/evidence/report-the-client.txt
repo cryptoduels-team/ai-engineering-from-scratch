@@ -4,9 +4,9 @@ lines: 353-358
 lang: text
 note: Lee la última frase.
 ---
-- Our client read a median TTFT 3 to 10 percent higher than `vllm bench serve`. At 16 and 64 users, it read an output throughput 2 to 8 percent lower. At one user, one of its rounds read a higher throughput than every other round, so we give no throughput gap there.
-- The Python and the Rust versions of `vllm bench serve` agreed within the noise.
-- The clients send different prompt tokens from their random datasets, so part of a small gap can come from the prompts.
-- Temperature 0.7 raised the median TPOT over temperature 0. It was 10 to 13 percent higher at one user, and 3 to 6 percent higher at 16 and 64 users.
+- Nuestro client leyó un TTFT mediano del 3 al 10 por ciento más alto que `vllm bench serve`. Con 16 y 64 usuarios, leyó un rendimiento de salida del 2 al 8 por ciento más bajo. Con un usuario, una de sus rondas leyó un rendimiento más alto que todas las demás, así que no damos allí brecha.
+- Las versiones en Python y en Rust de `vllm bench serve` coincidieron dentro del ruido.
+- Los clients envían tokens de prompt distintos desde sus conjuntos random, así que parte de una brecha pequeña puede venir de los prompts.
+- La temperatura 0.7 elevó el TPOT mediano sobre la temperatura 0. Estuvo del 10 al 13 por ciento más alta con un usuario, y del 3 al 6 por ciento con 16 y 64 usuarios.
 
-So a gap of a few percent between two published numbers can come from the client alone. Report the client and the temperature with every result.
+Así que una brecha de unos pocos puntos porcentuales entre dos números publicados puede venir solo del client. Reporta el client y la temperatura con cada resultado.

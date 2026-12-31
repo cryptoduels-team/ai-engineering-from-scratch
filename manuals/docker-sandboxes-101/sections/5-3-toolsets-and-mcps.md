@@ -4,7 +4,7 @@
 
 Tu agente responde preguntas sobre un repositorio de memoria, y sospechas que nunca recibió una herramienta de archivos. El agent file dice `filesystem`, pero el modelo ve nombres de herramientas, no toolsets.
 
-Al terminar esta sección puedes listar las herramientas que un agente le da a su modelo, llamar una sin modelo y elegir una forma de MCP.
+Al terminar esta sección puedes listar las herramientas de un agente, llamar una sin modelo y elegir una forma de MCP.
 
 ## Los 27 tipos
 
@@ -33,11 +33,11 @@ shell               Execute shell commands in the user's environment
 [exit 0]
 ```
 
-`transfer_task` y `handoff` no son tipos. La tabla built-in de las docs lista ambos, el enum del esquema y la lista de la CLI los dejan fuera, y `sub_agents` y `handoffs` los inyectan ([el conflicto C56](#s-ref-sources-and-the-conflicts-register)). La misma tabla de las docs lista `session_plan`, que la CLI no imprime, y deja fuera `environment` y `file` {{docs-agent Tool Configuration}}. [La tabla de toolsets](#s-ref-toolsets) sigue a la CLI.
+`transfer_task` y `handoff` no son tipos. La tabla built-in de las docs lista ambos. El enum y la CLI los dejan fuera, y `sub_agents` y `handoffs` los inyectan ([el conflicto C56](#s-ref-sources-and-the-conflicts-register)). La misma tabla lista `session_plan`, que la CLI no imprime, y deja fuera `environment` y `file` {{docs-agent Tool Configuration}}. [La tabla de toolsets](#s-ref-toolsets) sigue a la CLI.
 
 ## De toolsets a herramientas
 
-`files.yaml` declara dos toolsets, `filesystem` y `shell`. Cada evento `toolset_info` de su run reporta `"available_tools": 10` (`18-run-json.ndjson`). La petición en el cassette `18-files.yaml` las lista: nueve herramientas filesystem de `directory_tree` a `remove_directory`, y luego `shell`. El modelo eligió `list_directory` y `read_file` de esa lista.
+`files.yaml` declara dos toolsets, `filesystem` y `shell`. Cada evento `toolset_info` de su ejecución reporta `"available_tools": 10` (`18-run-json.ndjson`). La petición en el cassette `18-files.yaml` las lista: nueve herramientas filesystem de `directory_tree` a `remove_directory`, y luego `shell`. El modelo eligió `list_directory` y `read_file` de esa lista.
 
 `debug toolsets FILE --json` imprime los mismos nombres y esquemas sin modelo {{help-agent debug toolsets}}. Para `guarded.yaml` imprime una herramienta:
 
@@ -80,7 +80,7 @@ note: La descripción y el esquema de salida se cortan.
 …
 ```
 
-`debug tool FILE TOOL JSON` llama una herramienta sin turno de modelo, y la llamada tiene efectos secundarios reales y se salta los otros hooks y las comprobaciones de aprobación {{help-agent debug tool}}. En `20-debug-tool.txt`, `shell` con `{"cmd":"echo m101-direct"}` imprimió `m101-direct`. Úsala para probar una herramienta antes de que ningún modelo la llame.
+`debug tool FILE TOOL JSON` llama una herramienta sin turno de modelo, con efectos secundarios reales, y se salta hooks y aprobaciones {{help-agent debug tool}}. En `20-debug-tool.txt`, `shell` con `{"cmd":"echo m101-direct"}` imprimió `m101-direct`. Úsala para probar una herramienta antes de que ningún modelo la llame.
 
 ## Claves que comparten todas las toolsets
 
@@ -104,7 +104,7 @@ Ninguna toolset `mcp` corrió en las capturas de esta edición, así que las tre
 id: fig-5-3
 kind: flow
 title: lo que le da cada entrada de toolset al modelo
-claim: Cada entrada de `toolsets` se convierte en herramientas con nombre en la petición al modelo: los tipos integrados corren en proceso, y `mcp` pasa por un gateway, un proceso hijo o una URL.
+claim: Cada entrada de `toolsets` da herramientas con nombre al modelo: los tipos integrados corren en proceso, y `mcp` pasa por un gateway, un proceso hijo o una URL.
 caption: Lee cada fila de izquierda a derecha, desde la entrada del agent file hasta los nombres de herramientas en la petición al modelo. Las filas sólidas corrieron en la captura JSON del run, con nombres del array tools del cassette. Las filas discontinuas vienen de la página de docs Tool Configuration y no se ejecutaron.
 ```
 

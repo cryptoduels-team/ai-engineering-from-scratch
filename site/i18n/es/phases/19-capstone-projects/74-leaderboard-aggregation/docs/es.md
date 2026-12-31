@@ -2,10 +2,10 @@
 
 > Las puntuaciones por tarea son fáciles. Los rankings por modelo entre tareas heterogéneas son más difíciles. La significación estadística sobre un leaderboard de mil predicciones es la parte que todos omiten. Esta lección no la omite.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fundamentos de la Fase 19 Track B, lecciones 70, 71, 73
-**Time:** ~90 min
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fundamentos de la Fase 19 Track B, lecciones 70, 71, 73
+**Tiempo:** ~90 min
 
 ## Objetivos de aprendizaje
 
@@ -29,7 +29,7 @@ class EvalRun:
     model_id: str
     task_id: str
     metric_name: str
-    score: float          # in [0, 1]
+    score: float          # en [0, 1]
     category: str
 ```
 
@@ -41,14 +41,14 @@ Se generan tres tablas:
 
 ```mermaid
 flowchart LR
-    A[list of EvalRun] --> B[per-task pivot model x task]
-    B --> C[per-model mean]
-    B --> D[per-model win rate]
-    C --> E[bootstrap CI on mean]
-    D --> F[pairwise CI on diff]
-    E --> G[leaderboard rows]
+    A[lista de EvalRun] --> B[pivote por tarea modelo x tarea]
+    B --> C[media por modelo]
+    B --> D[tasa de victoria por modelo]
+    C --> E[IC bootstrap de la media]
+    D --> F[IC pareado de la diferencia]
+    E --> G[filas de la tabla de posiciones]
     F --> G
-    G --> H[JSON + markdown table]
+    G --> H[JSON + tabla markdown]
 ```
 
 La fila del leaderboard contiene: `model_id`, `mean_score`, `mean_ci_lo`, `mean_ci_hi`, `win_rate`, `tasks_completed` y un mapa opcional `categories` para la media por categoría.
@@ -87,14 +87,14 @@ Las medias por modelo vienen acompañadas de un intervalo de confianza estimado 
 
 ```mermaid
 flowchart TD
-    A[per-task scores for model M] --> B[loop B times]
-    B --> C[sample N tasks with replacement]
-    C --> D[mean of sampled scores]
-    D --> E[record bootstrap mean]
+    A[puntuaciones por tarea para el modelo M] --> B[bucle B veces]
+    B --> C[muestrear N tareas con reemplazo]
+    C --> D[media de las puntuaciones muestreadas]
+    D --> E[registrar media bootstrap]
     E --> B
-    E --> F[sort B means]
-    F --> G[take alpha/2 and 1 - alpha/2 percentiles]
-    G --> H[CI lo, CI hi]
+    E --> F[ordenar B medias]
+    F --> G[tomar percentiles alpha/2 y 1 - alpha/2]
+    G --> H[IC bajo, IC alto]
 ```
 
 Para las comparaciones por pares hacemos bootstrap sobre la diferencia por tarea `score_A - score_B`, tomamos el intervalo percentil y lo reportamos. El usuario comprueba si el intervalo excluye el cero. Si lo excluye, la diferencia es significativa al nivel alpha. Si no lo excluye, el leaderboard trata los modelos como empatados.

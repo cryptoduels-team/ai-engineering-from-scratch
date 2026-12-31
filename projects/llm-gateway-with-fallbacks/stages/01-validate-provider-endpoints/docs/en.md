@@ -1,50 +1,50 @@
-# Validate provider endpoints
+# Valida las direcciones de los servicios de los proveedores
 
-> Treat the provider list as trusted configuration.
+> Trata la lista de proveedores como configuración de confianza.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 1 of 4
-**Prerequisites:** Go structs, slices, errors and basic HTTP requests. Read [structured outputs](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md) for strict JSON contracts.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 1 de 4
+**Requisitos previos:** structs, slices, errores y solicitudes HTTP básicas en Go. Lee [salidas estructuradas](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md) para los contratos JSON estrictos.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Implement `Endpoints(values)` before opening a connection. Allow HTTPS, plus HTTP on exactly `localhost`, `127.0.0.1` or `::1` for local services. Reject userinfo, fragments, queries, line breaks, missing hosts and other schemes. Remove exact duplicates while preserving provider order.
+Implementa `Endpoints(values)` antes de abrir una conexión. Permite HTTPS, además de HTTP solo en `localhost`, `127.0.0.1` o `::1` para servicios locales. Rechaza userinfo, fragmentos, queries, saltos de línea, hosts ausentes y otros esquemas. Elimina los duplicados exactos conservando el orden de los proveedores.
 
-The CLI configuration contains provider names, URLs, optional model overrides and credential environment-variable names. It never accepts a credential value. Rejecting query strings keeps bearer keys out of endpoint URLs and traces; this small gateway does not support query-based API versions.
+La configuración de la CLI contiene nombres de proveedores, URLs, sobrescrituras opcionales de modelo y nombres de variables de entorno de credenciales. Nunca acepta un valor de credencial. Rechazar las cadenas de consulta mantiene las claves bearer fuera de las URLs de endpoint y de las trazas; esta puerta de enlace pequeña no admite versiones de API basadas en query.
 
-## Worked example
+## Ejemplo resuelto
 
-Input order is primary `https://primary.example/v1/chat/completions`, primary again, then `http://127.0.0.1:11434/v1/chat/completions`. The validated list has two entries in that order. A primary failure can therefore reach the local fallback.
+El orden de entrada es el primario `https://primary.example/v1/chat/completions`, de nuevo el primario y luego `http://127.0.0.1:11434/v1/chat/completions`. La lista validada tiene dos entradas en ese orden. Un fallo del primario puede llegar entonces al fallback local.
 
-Change the final host to `local-model.example` while keeping HTTP. Reject the entire list. The word “local” in a hostname does not prove a loopback connection. A URL containing `user:password@host` is rejected before a request can be sent.
+Cambia el host final a `local-model.example` manteniendo HTTP. Rechaza la lista completa. La palabra “local” en un nombre de host no demuestra una conexión de loopback. Una URL con `user:password@host` se rechaza antes de que pueda enviarse una solicitud.
 
 ```figure
 pj-llm-gateway-with-fallbacks-1
 ```
 
-## Implement the contract
+## Implementa el contrato
 
 ```go
 func Endpoints(values []string) ([]string, error)
 ```
 
-Parse with `net/url`, inspect `Hostname`, and maintain a separate seen set. Do not sort endpoints: order is the fallback policy. The server accepts configuration from the operator, never from incoming JSON request fields.
+Analiza con `net/url`, inspecciona `Hostname` y mantén un conjunto seen aparte. No ordenes los endpoints: el orden es la política de fallback. El servidor acepta configuración del operador, nunca de campos JSON de una solicitud entrante.
 
-## Run your work
+## Ejecuta tu implementación
 
-From the repository root, initialize once; the grader preserves existing workspace files:
+Desde la raíz del repositorio, inicializa una vez; el evaluador preserva los archivos existentes del espacio de trabajo:
 
 ```bash
 python3 scripts/project_test.py llm-gateway-with-fallbacks --init /tmp/llm-gateway-with-fallbacks-work
 python3 scripts/project_test.py llm-gateway-with-fallbacks --stage 1 --path /tmp/llm-gateway-with-fallbacks-work --strict
 ```
 
-Your implementation belongs in `stage1.go` in that workspace. Provided adapters call those learner functions; they do not import the reference solution. Stage tests include cases separate from the Orchard demonstration.
+Tu implementación va en `stage1.go` de ese espacio de trabajo. Los adaptadores provistos llaman a esas funciones del aprendiz; no importan la solución de referencia. Las pruebas de etapa incluyen casos separados de la demostración de Orchard.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Use the controls to add a duplicate or change a URL scheme. Why must `https://a.example?api_key=...` fail? Endpoint validation does not establish that a configured HTTPS service is trustworthy; the operator owns that selection.
+Usa los controles para añadir un duplicado o cambiar el esquema de una URL. ¿Por qué debe fallar `https://a.example?api_key=...`? La validación de endpoints no establece que un servicio HTTPS configurado sea confiable; esa selección es responsabilidad del operador.
 
-[Go standard-library reference](https://pkg.go.dev/context). The runnable core uses only Go's standard library. External model calls are optional and do not run during ordinary grading.
+[Referencia de la biblioteca estándar de Go](https://pkg.go.dev/context). El núcleo ejecutable usa solo la biblioteca estándar de Go. Las llamadas a modelos externos son opcionales y no se ejecutan durante la evaluación ordinaria.

@@ -41,10 +41,10 @@ Corrido en cada pregunta, el voto solo multiplica la factura por cinco, y la bú
 
 ### La reestructura
 
-1. **Rutea por tarea primero.** El recall simple y la clasificación de paso único reciben una llamada zero-shot simple; la cadena y el voto son para problemas multi-paso.
+1. **Dirige por tarea primero.** El recall simple y la clasificación de paso único reciben una llamada zero-shot simple; la cadena y el voto son para problemas multi-paso.
 2. **Vota pequeño, ámplialo ante la duda.** Tres samples es el mínimo para un voto significativo y cinco captura la mayor parte del beneficio; empieza en tres y añade samples solo cuando los tres discrepan.
 3. **Acota el árbol.** Consérvalo para problemas con un espacio de búsqueda grande pero evaluables, fija un presupuesto de llamadas por pregunta, y reporta con qué frecuencia se golpea el presupuesto.
-4. **Testea un modelo de razonamiento como drop-in.** Corre la cadena internamente y subsume el voto en muchas tareas; su costo oculto pertenece a la misma curva que las otras etapas.
+4. **Prueba un modelo de razonamiento como drop-in.** Corre la cadena internamente y subsume el voto en muchas tareas; su costo oculto pertenece a la misma curva que las otras etapas.
 
 ### Qué lo defiende
 
@@ -54,7 +54,7 @@ Corrido en cada pregunta, el voto solo multiplica la factura por cinco, y la bú
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Qué cuesta la búsqueda en árbol con los defaults de la lección? Esperado: cada nodo es una llamada al modelo, así que un branching factor de 3 y una profundidad de 3 significa hasta 39 llamadas.
+- **Nivel 3:** ¿Qué cuesta la búsqueda en árbol con los valores predeterminados de la lección? Esperado: cada nodo es una llamada al modelo, así que un branching factor de 3 y una profundidad de 3 significa hasta 39 llamadas.
 - **Nivel 4:** ¿Dónde encaja un modelo de razonamiento en la nueva shape? Esperado: como drop-in de la cadena y el voto en muchas tareas, una llamada con razonamiento interno oculto a 2 a 10 veces los tokens, comparado en la misma curva de precisión contra costo.
 - **Nivel 4:** ¿Cómo escoges el tamaño del voto? Esperado: haz un sweep de N sobre 1, 3, 5, 7 y 10 en un set reservado y plotea la precisión contra los tokens totales; la lección pone la rodilla cerca de 5 y el voto mínimo significativo en 3.
 - **Nivel 4:** ¿Qué número solo justifica mantener la búsqueda en árbol en absoluto? Esperado: la porción de preguntas que solo la búsqueda en árbol acierta, contra su porción de la factura; si esa porción es cercana a cero, corta la etapa.

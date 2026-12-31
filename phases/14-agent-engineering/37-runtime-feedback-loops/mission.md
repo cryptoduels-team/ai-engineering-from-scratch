@@ -1,27 +1,27 @@
-# Mission - Runtime Feedback Loops
+# Misión - Bucles de retroalimentación en tiempo de ejecución
 
-## Goal
-Build `run_with_feedback` that wraps `subprocess.run`, captures stdout, stderr, exit code, and duration, truncates output deterministically, and appends a JSONL record the next turn and the verification gate both read.
+## Objetivo
+Construye `run_with_feedback`, que envuelve `subprocess.run`, captura la salida estándar, la salida de error, el código de salida y la duración, trunca la salida de forma determinista y añade un registro JSONL que leen tanto el siguiente turno como la compuerta de verificación.
 
-## Inputs
-- Three demo commands to exercise the runner: one success, one failure, one slow
-- Token budget: deterministic head plus tail with a `...truncated N lines...` marker
+## Entradas
+- Tres comandos de demostración para ejercitar el ejecutor: uno que acierta, uno que falla y uno lento
+- Presupuesto de tokens: encabezado y cola deterministas con un marcador `...truncated N lines...`
 
-## Deliverables
-- `run_with_feedback(command, agent_note)` writing to `feedback_record.jsonl`
-- A loader that streams the JSONL into a Python list
-- A printer that shows the last record per command
+## Entregables
+- `run_with_feedback(command, agent_note)` que escribe en `feedback_record.jsonl`
+- Un cargador que transmite el JSONL a una lista de Python
+- Una impresora que muestra el último registro de cada comando
 
-## Acceptance
-- `python3 code/main.py` exits zero
-- `feedback_record.jsonl` accumulates one record per command across re-runs
-- A command with `exit_code: null` cannot be marked successful by the loop
+## Criterios de aceptación
+- `python3 code/main.py` termina con código cero
+- `feedback_record.jsonl` acumula un registro por comando a lo largo de las reejecuciones
+- Un comando con `exit_code: null` no puede marcarse como exitoso por el bucle
 
-## Out of scope
-- Telemetry pipelines (OTel, Langfuse). Feedback is for the next turn; telemetry is for the operator.
-- Redaction passes and rotation policy. Lesson exercise prompts cover those.
+## Fuera de alcance
+- Pipelines de telemetría (OTel, Langfuse). La retroalimentación es para el siguiente turno; la telemetría es para quien opera.
+- Pasadas de redacción y política de rotación. Los ejercicios de la lección cubren eso.
 
-## References
-- `docs/en.md` - full lesson
-- `code/main.py` - reference implementation
-- `outputs/skill-feedback-runner.md` - extracted skill
+## Referencias
+- `docs/en.md` - lección completa
+- `code/main.py` - implementación de referencia
+- `outputs/skill-feedback-runner.md` - skill extraída

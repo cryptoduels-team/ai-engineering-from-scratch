@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 414" role="img" aria-labelledby="fig-7-6b-title fig-7-6b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-7-6b-title">Segundos de la última run a la salida del proceso, por endpoint</title>
-  <desc id="fig-7-6b-desc">Un gráfico de puntos del tiempo de la última run de agent a la salida del proceso en el Mac, un proceso de 50 runs de agent de Qwen3 4B por condición de endpoint. Con wait_for_all_tracers al final: 0.4 s contra un endpoint que funciona y 0.4 s contra uno lento. Sin él: slow 3.7 s, slow con callbacks en background apagados 3.7 s, un endpoint que devuelve 500 17.1 s, un endpoint caído 9.9 s con 0 de 350 runs recibidas, y un endpoint que se cuelga seguía vivo 208 s después de su última run y fue matado a los 300 s con 50 de 350 runs recibidas. Cada run de agent devolvió su respuesta en cada condición.</desc>
+  <title id="fig-7-6b-title">Segundos de la última ejecución a la salida del proceso, por endpoint</title>
+  <desc id="fig-7-6b-desc">Un gráfico de puntos del tiempo de la última ejecución de agente a la salida del proceso en el Mac, un proceso de 50 ejecuciones de agente de Qwen3 4B por condición de endpoint. Con wait_for_all_tracers al final: 0.4 s contra un endpoint que funciona y 0.4 s contra uno lento. Sin él: slow 3.7 s, slow con callbacks en background apagados 3.7 s, un endpoint que devuelve 500 17.1 s, un endpoint caído 9.9 s con 0 de 350 ejecuciones recibidas, y un endpoint que se cuelga seguía vivo 208 s después de su última run y fue matado a los 300 s con 50 de 350 ejecuciones recibidas. Cada ejecución de agente devolvió su respuesta en cada condición.</desc>
   <defs><marker id="fig-7-6b-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker></defs>
   <line x1="70" y1="282" x2="610" y2="282" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="64" y="286" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0</text>
@@ -62,8 +62,8 @@
   <rect class="m-knock" x="542.03" y="165.62" width="58.8" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="571.43" y="176.2" font-size="11" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">at 300 s</text>
   <text x="571.43" y="300" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">se cuelga</text>
-  <text x="70" y="344" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es un proceso de 50 runs de agent, 350 runs con trace en total.</text>
-  <text x="70" y="362" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La fracción sobre un punto son las runs con trace que llegaron al endpoint.</text>
-  <text x="70" y="380" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">flush: wait_for_all_tracers() después de la última run. bg apagado:</text>
-  <text x="70" y="398" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">LANGCHAIN_CALLBACKS_BACKGROUND=false. Las 50 runs respondieron en cada proceso.</text>
+  <text x="70" y="344" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es un proceso de 50 ejecuciones de agente, 350 con trace en total.</text>
+  <text x="70" y="362" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La fracción sobre un punto son las ejecuciones con trace que llegaron al endpoint.</text>
+  <text x="70" y="380" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">flush: wait_for_all_tracers() después de la última ejecución. bg apagado:</text>
+  <text x="70" y="398" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">LANGCHAIN_CALLBACKS_BACKGROUND=false. Las 50 ejecuciones respondieron en cada proceso.</text>
 </svg>

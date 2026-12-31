@@ -26,9 +26,9 @@ La depuración de IA opera en tres niveles:
 
 ```mermaid
 graph TD
-    L3["3. Training Dynamics<br/>Loss curves, gradient norms, activations"] --> L2
-    L2["2. Tensor Operations<br/>Shapes, dtypes, devices, NaN/Inf values"] --> L1
-    L1["1. Standard Python<br/>Breakpoints, logging, profiling, memory"]
+    L3["3. Dinámica de entrenamiento<br/>Curvas de pérdida, normas de gradiente, activaciones"] --> L2
+    L2["2. Operaciones de tensores<br/>Formas, tipos de datos, dispositivos, valores NaN/Inf"] --> L1
+    L1["1. Python estándar<br/>Breakpoints, logging, perfilado, memoria"]
 ```
 
 La mayoría salta directamente al nivel 3 (quedarse mirando TensorBoard). Pero el 80% de los errores de IA viven en los niveles 1 y 2.
@@ -158,7 +158,7 @@ def train_step(model, data, target):
     loss.backward()
     return loss
 
-# Run with: kernprof -l -v train.py
+# Ejecuta con: kernprof -l -v train.py
 ```
 
 ### Parte 6: Perfilado de memoria
@@ -170,7 +170,7 @@ import tracemalloc
 
 tracemalloc.start()
 
-# your code here
+# escribe aquí tu código
 model = build_model()
 data = load_dataset()
 
@@ -191,8 +191,8 @@ from memory_profiler import profile
 
 @profile
 def load_data():
-    raw = read_csv("data.csv")       # watch memory jump here
-    processed = preprocess(raw)       # and here
+    raw = read_csv("data.csv")       # observa aquí el aumento del uso de memoria
+    processed = preprocess(raw)       # y aquí
     return processed
 ```
 

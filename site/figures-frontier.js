@@ -28,6 +28,7 @@
     t.appendChild(document.createTextNode(txt));
     return t;
   }
+  function esNum(v) { return String(v).replace('.', ','); }
 
   // ── task-decomposition: a goal fans out into sub-tasks (a planning tree) ────
   function taskDecomposition(host) {
@@ -41,7 +42,7 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var top = 30, rowH = (H - 70) / Math.max(1, depth);
       var prev = [{ x: W / 2 }];
-      svg.appendChild(box(W / 2 - 32, top - 14, 64, 28, 'GOAL', true));
+      svg.appendChild(box(W / 2 - 32, top - 14, 64, 28, 'META', true));
       var lv;
       for (lv = 1; lv <= depth; lv++) {
         var count = Math.pow(b, lv);
@@ -61,17 +62,17 @@
       var total = 0;
       for (lv = 0; lv <= depth; lv++) { total += Math.pow(b, lv); }
       var leaves = Math.pow(b, depth);
-      meta.textContent = 'branching ' + b + ', depth ' + depth + '  ->  ' + leaves + ' leaf sub-tasks, ' + total + ' nodes total (leaves are the executable steps)';
-      formula.textContent = 'leaves = b^depth ;  total nodes = (b^(depth+1) - 1) / (b - 1)';
+      meta.textContent = 'ramificación ' + b + ', profundidad ' + depth + '  ->  ' + leaves + ' subtareas hoja, ' + total + ' nodos en total (las hojas son los pasos ejecutables)';
+      formula.textContent = 'hojas = b^profundidad ;  nodos totales = (b^(profundidad+1) - 1) / (b - 1)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      LF.slider(state, 'branch', 'branching (sub-tasks per node)', 1, 4, 1),
-      LF.slider(state, 'depth', 'planning depth', 1, 3, 1)
+      LF.slider(state, 'branch', 'ramificación (subtareas por nodo)', 1, 4, 1),
+      LF.slider(state, 'depth', 'profundidad del plan', 1, 3, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TASK DECOMPOSITION']), el('span', {}, ['drag branching and depth'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DECOMPOSICIÓN DE TAREA']), el('span', {}, ['arrastra ramificación y profundidad'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A long-horizon agent does not attack a complex objective head-on. It decomposes the goal into sub-tasks, then decomposes those again, until the leaves are steps it can execute directly. Wider branching and deeper trees plan more thoroughly but multiply the work to track, which is why useful plans stay shallow.'])
+      el('div', { class: 'lf-cap' }, ['Un agente de horizonte largo no ataca un objetivo complejo de frente. Descompone la meta en subtareas, y luego descompone esas de nuevo, hasta que las hojas son pasos que puede ejecutar directamente. Una ramificación más ancha y árboles más profundos planifican más a fondo pero multiplican el trabajo a rastrear, y por eso los planes útiles se mantienen superficial.'])
     ]));
     state._render();
   }
@@ -79,7 +80,7 @@
   // ── reflection-loop: act -> evaluate -> critique -> revise, quality climbs ──
   function reflectionLoop(host) {
     var state = { iter: 3 };
-    var stages = ['ACT', 'EVALUATE', 'CRITIQUE', 'REVISE'];
+    var stages = ['ACTUAR', 'EVALUAR', 'CRITICAR', 'REVISAR'];
     var W = 520, H = 170;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var bar = el('i');
@@ -100,18 +101,18 @@
       }
       svg.appendChild(arrow(x0 + bw / 2, y + h, x0 + bw / 2, y + h + 18, '4 4'));
       svg.appendChild(svgEl('path', { d: 'M ' + (x0 + bw / 2) + ' ' + (y + h + 18) + ' L ' + (x - gap - bw / 2) + ' ' + (y + h + 18) + ' L ' + (x - gap - bw / 2) + ' ' + (y + h + 6), fill: 'none', stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.4', 'stroke-dasharray': '4 4', 'marker-end': 'url(#lf-fr-arrow)' }));
-      svg.appendChild(label(W / 2, y + h + 34, 'revise feeds the next attempt'));
+      svg.appendChild(label(W / 2, y + h + 34, 'revisar alimenta el siguiente intento'));
       var q = quality(n);
-      status.innerHTML = q.toFixed(1) + ' <small>quality</small>';
+      status.innerHTML = esNum(q.toFixed(1)) + ' <small>calidad</small>';
       bar.style.width = q.toFixed(1) + '%';
       var gain = quality(n) - quality(n - 1);
-      meta.textContent = 'iteration ' + n + '  ·  gain this pass +' + gain.toFixed(1) + '  ·  ' + (gain < 2 ? 'returns have flattened: stop reflecting' : 'still improving');
+      meta.textContent = 'iteración ' + n + '  ·  ganancia en esta pasada +' + esNum(gain.toFixed(1)) + '  ·  ' + (gain < 2 ? 'los rendimientos se aplanaron: deja de reflexionar' : 'aún mejora');
     };
-    var grid = el('div', {}, [LF.slider(state, 'iter', 'reflection iterations', 1, 8, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'iter', 'iteraciones de reflexión', 1, 8, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['REFLECTION LOOP']), el('span', {}, ['drag the iterations'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BUCLE DE REFLEXIÓN']), el('span', {}, ['arrastra las iteraciones'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:12px' }, [status]), barWrap, meta])]),
-      el('div', { class: 'lf-cap' }, ['A self-improvement loop acts, evaluates the result, critiques what went wrong, and revises before the next attempt. Each pass raises quality, but the gain shrinks geometrically and soon flattens. The skill is knowing when reflection has stopped paying for itself.'])
+      el('div', { class: 'lf-cap' }, ['Un bucle de auto-mejora actúa, evalúa el resultado, critica lo que salió mal, y revisa antes del siguiente intento. Cada pasada eleva la calidad, pero la ganancia se encoge geométricamente y pronto se aplana. La habilidad es saber cuándo la reflexión dejó de pagarse a sí misma.'])
     ]));
     state._render();
   }
@@ -136,22 +137,22 @@
         svg.appendChild(svgEl('rect', { x: x, y: 26, width: Math.max(2, dotW - 2), height: 22, rx: '2', fill: old ? 'var(--rule-soft,#ddd)' : 'var(--blueprint,#3553ff)', opacity: old ? '0.5' : '1' }));
         x += dotW;
       }
-      svg.appendChild(label(x / 2 + 7, 18, 'episodic events (recent in blue)'));
+      svg.appendChild(label(x / 2 + 7, 18, 'eventos episódicos (recientes en azul)'));
       var summaryX = W - 150, summaryY = 80;
-      svg.appendChild(box(summaryX, summaryY, 132, 40, 'semantic memory', consolidated > 0));
+      svg.appendChild(box(summaryX, summaryY, 132, 40, 'memoria semántica', consolidated > 0));
       svg.appendChild(arrow(consolidated > 0 ? (14 + consolidated * dotW / 2) : 14, 50, summaryX + 4, summaryY + 6, '4 4'));
-      svg.appendChild(label(summaryX + 66, summaryY - 8, consolidated + ' events -> 1 summary'));
-      meta.textContent = recent + ' recent events kept verbatim  ·  ' + consolidated + ' older events compressed into long-term memory';
-      formula.textContent = 'keep newest ' + thr + ' episodic; consolidate the rest into a semantic summary as the buffer overflows';
+      svg.appendChild(label(summaryX + 66, summaryY - 8, consolidated + ' eventos -> 1 resumen'));
+      meta.textContent = recent + ' eventos recientes guardados literalmente  ·  ' + consolidated + ' eventos antiguos comprimidos en memoria a largo plazo';
+      formula.textContent = 'guarda los ' + thr + ' episódicos más recientes; consolida el resto en un resumen semántico a medida que el búfer se desborda';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      LF.slider(state, 'events', 'episodic events', 4, 40, 1),
-      LF.slider(state, 'threshold', 'consolidation threshold', 2, 20, 1)
+      LF.slider(state, 'events', 'eventos episódicos', 4, 40, 1),
+      LF.slider(state, 'threshold', 'umbral de consolidación', 2, 20, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MEMORY CONSOLIDATION']), el('span', {}, ['drag the threshold'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CONSOLIDACIÓN DE MEMORIA']), el('span', {}, ['arrastra el umbral'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Recent steps live as detailed episodic records. Once the buffer crosses a threshold, the oldest episodes are compressed into a compact semantic summary that preserves the gist while freeing the window. A long-running agent survives by consolidating instead of remembering every token forever.'])
+      el('div', { class: 'lf-cap' }, ['Los pasos recientes viven como registros episódicos detallados. Una vez que el búfer cruza un umbral, los episodios más antiguos se comprimen en un resumen semántico compacto que preserva la esencia mientras libera la ventana. Un agente de larga ejecución sobrevive consolidando en lugar de recordar cada token por siempre.'])
     ]));
     state._render();
   }
@@ -169,7 +170,7 @@
       var top = 28, rowH = (H - 66) / Math.max(1, depth);
       var prev = [{ x: W / 2 }];
       svg.appendChild(svgEl('circle', { cx: W / 2, cy: top, r: '9', fill: 'var(--blueprint,#3553ff)' }));
-      svg.appendChild(label(W / 2, top - 14, 'now'));
+      svg.appendChild(label(W / 2, top - 14, 'ahora'));
       var lv;
       for (lv = 1; lv <= depth; lv++) {
         var count = Math.pow(b, lv);
@@ -187,17 +188,17 @@
       }
       var imagined = 0;
       for (lv = 1; lv <= depth; lv++) { imagined += Math.pow(b, lv); }
-      meta.textContent = 'looking ' + depth + ' step' + (depth > 1 ? 's' : '') + ' ahead, ' + b + ' actions per state  ->  ' + imagined + ' imagined futures simulated before one real action';
-      formula.textContent = 'imagined states = sum b^k for k=1..depth  ·  cost grows exponentially with rollout depth';
+      meta.textContent = 'mirando ' + depth + ' paso' + (depth > 1 ? 's' : '') + ' adelante, ' + b + ' acciones por estado  ->  ' + imagined + ' futuros imaginados simulados antes de una acción real';
+      formula.textContent = 'estados imaginados = suma b^k para k=1..profundidad  ·  el costo crece exponencialmente con la profundidad del rollout';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      LF.slider(state, 'rollout', 'rollout depth (steps ahead)', 1, 3, 1),
-      LF.slider(state, 'branch', 'actions per state', 1, 4, 1)
+      LF.slider(state, 'rollout', 'profundidad del rollout (pasos adelante)', 1, 3, 1),
+      LF.slider(state, 'branch', 'acciones por estado', 1, 4, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['WORLD-MODEL ROLLOUT']), el('span', {}, ['drag depth and branching'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ROLLOUT DE MODELO DE MUNDO']), el('span', {}, ['arrastra profundidad y ramificación'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Model-based planning simulates the future before touching the world. From the current state the agent imagines the states each candidate action would lead to, rolls those forward with a learned model, and only then commits to the best first move. Deeper rollouts plan better but the imagined tree grows exponentially.'])
+      el('div', { class: 'lf-cap' }, ['La planificación basada en modelo simula el futuro antes de tocar el mundo. Desde el estado actual el agente imagina los estados a los que llevaría cada acción candidata, los avanza con un modelo aprendido, y solo entonces se compromete con la mejor primera jugada. Los rollouts más profundos planifican mejor pero el árbol imaginado crece exponencialmente.'])
     ]));
     state._render();
   }
@@ -206,11 +207,11 @@
   function autonomyOversight(host) {
     var state = { autonomy: 50 };
     var actions = [
-      { name: 'read a file', risk: 10 },
-      { name: 'run a query', risk: 30 },
-      { name: 'write a file', risk: 55 },
-      { name: 'run a shell command', risk: 75 },
-      { name: 'deploy to production', risk: 92 }
+      { name: 'leer un archivo', risk: 10 },
+      { name: 'ejecutar una consulta', risk: 30 },
+      { name: 'escribir un archivo', risk: 55 },
+      { name: 'ejecutar un comando de shell', risk: 75 },
+      { name: 'desplegar a producción', risk: 92 }
     ];
     var rows = el('div', {});
     var status = el('span', { class: 'lf-num' });
@@ -224,18 +225,18 @@
         if (ok) { auto++; }
         var bar = el('i'); bar.style.width = a.risk + '%';
         if (!ok) { bar.style.background = 'var(--warn,#b8870f)'; }
-        var lab = el('label', {}, [a.name + ' (risk ' + a.risk + ')', el('b', {}, [ok ? 'auto-approved' : 'escalate ->'])]);
+        var lab = el('label', {}, [a.name + ' (riesgo ' + a.risk + ')', el('b', {}, [ok ? 'auto-aprobado' : 'escalar ->'])]);
         if (!ok) { lab.style.color = 'var(--warn,#b8870f)'; }
         rows.appendChild(el('div', { class: 'lf-ctrl' }, [lab, el('div', { class: 'lf-bar' + (ok ? '' : ' over') }, [bar])]));
       });
-      status.innerHTML = auto + ' / ' + actions.length + ' <small>auto-approved</small>';
-      meta.textContent = 'autonomy ' + allow + ': actions at or below the dial run unattended; anything riskier escalates to a human gate';
+      status.innerHTML = auto + ' / ' + actions.length + ' <small>auto-aprobado</small>';
+      meta.textContent = 'autonomía ' + allow + ': las acciones en o por debajo del dial corren sin supervisión; cualquier cosa más arriesgada escala a una puerta humana';
     };
-    var grid = el('div', {}, [LF.slider(state, 'autonomy', 'autonomy / risk dial', 0, 100, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'autonomy', 'dial de autonomía / riesgo', 0, 100, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['AUTONOMY OVERSIGHT']), el('span', {}, ['drag the dial'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SUPERVISIÓN DE AUTONOMÍA']), el('span', {}, ['arrastra el dial'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, el('div', { style: 'margin-top:12px' }, [status]), meta])]),
-      el('div', { class: 'lf-cap' }, ['Human-in-the-loop is a dial, not a switch. A single autonomy threshold lets low-risk actions run unattended while anything above it stops for human approval. Raise the dial for speed, lower it for control. Deploying to production should sit near the top no matter where the dial rests.'])
+      el('div', { class: 'lf-cap' }, ['El humano en el circuito es un dial, no un interruptor. Un único umbral de autonomía permite que las acciones de bajo riesgo corran sin supervisión mientras cualquier cosa por encima se detiene para aprobación humana. Sube el dial por velocidad, bájalo por control. Desplegar a producción debería situarse cerca del tope sin importar dónde descanse el dial.'])
     ]));
     state._render();
   }
@@ -260,18 +261,18 @@
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       svg.appendChild(svgEl('circle', { cx: px(k), cy: py(passK(p, k)), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       var v = passK(p, k);
-      num.innerHTML = (v * 100).toFixed(1) + ' <small>% pass@' + k + '</small>';
-      meta.textContent = 'one sample succeeds ' + (p * 100).toFixed(0) + '% of the time  ·  ' + k + ' tries lift it to ' + (v * 100).toFixed(1) + '%';
-      formula.textContent = 'pass@k = 1 - (1 - p)^k,  p = ' + p.toFixed(2) + ', k = ' + k + '   ·   k -> infinity drives it toward 1';
+      num.innerHTML = esNum((v * 100).toFixed(1)) + ' <small>% pass@' + k + '</small>';
+      meta.textContent = 'una muestra tiene éxito el ' + (p * 100).toFixed(0) + '% de las veces  ·  ' + k + ' intentos la elevan a ' + esNum((v * 100).toFixed(1)) + '%';
+      formula.textContent = 'pass@k = 1 - (1 - p)^k,  p = ' + esNum(p.toFixed(2)) + ', k = ' + k + '   ·   k -> infinito lo empuja hacia 1';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      LF.slider(state, 'p', 'per-sample success p', 0.02, 0.95, 0.01),
-      LF.slider(state, 'k', 'samples k', 1, KMAX, 1)
+      LF.slider(state, 'p', 'éxito por muestra p', 0.02, 0.95, 0.01),
+      LF.slider(state, 'k', 'muestras k', 1, KMAX, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PASS @ K']), el('span', {}, ['drag p and k'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PASS @ K']), el('span', {}, ['arrastra p y k'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Pass@k asks whether at least one of k independent samples solves the task. If each try succeeds with probability p, all k fail with probability (1-p)^k, so pass@k is one minus that. Even a weak model climbs steeply with more samples, which is why best-of-k is such a cheap lever and why pass@1 and pass@k tell different stories.'])
+      el('div', { class: 'lf-cap' }, ['Pass@k pregunta si al menos una de k muestras independientes resuelve la tarea. Si cada intento tiene éxito con probabilidad p, los k fallan con probabilidad (1-p)^k, así que pass@k es uno menos eso. Incluso un modelo débil sube empinadamente con más muestras, y por eso best-of-k es una palanca tan barata y por qué pass@1 y pass@k cuentan historias distintas.'])
     ]));
     state._render();
   }
@@ -286,7 +287,7 @@
       [1, 1, 1, 1, 1, 1],
       [1, 0, 0, 1, 0, 0]
     ];
-    var names = ['baseline', 'tuned', 'ablation'];
+    var names = ['base', 'ajustado', 'ablación'];
     var W = 520, H = 200;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var status = el('span', { class: 'lf-num' });
@@ -316,15 +317,15 @@
       }
       var passed = 0; for (t = 0; t < tasks.length; t++) { if (grids[sel][t] === 1) { passed++; } }
       status.innerHTML = passed + ' / ' + tasks.length + ' <small>' + names[sel] + '</small>';
-      meta.textContent = 'aggregate score for ' + names[sel] + ' = ' + (passed / tasks.length * 100).toFixed(0) + '%  ·  P = pass, F = fail per fixture task';
+      meta.textContent = 'puntuación agregada para ' + names[sel] + ' = ' + (passed / tasks.length * 100).toFixed(0) + '%  ·  P = pasa, F = falla por tarea de prueba';
     };
-    var grid = el('div', {}, [LF.select(state, 'variant', 'model variant', [
-      ['baseline', '0'], ['tuned', '1'], ['ablation', '2']
+    var grid = el('div', {}, [LF.select(state, 'variant', 'variante del modelo', [
+      ['base', '0'], ['ajustado', '1'], ['ablación', '2']
     ])]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['EVAL HARNESS MATRIX']), el('span', {}, ['pick a variant'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MATRIZ DE ARNÉS DE EVALS']), el('span', {}, ['elige una variante'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta])]),
-      el('div', { class: 'lf-cap' }, ['An eval harness runs every task against every model variant and records pass or fail in a grid. Reading down a column shows which tasks are hard; reading across a row gives one variant its aggregate score. The matrix is what turns a vague hunch into a number you can regression-test against.'])
+      el('div', { class: 'lf-cap' }, ['Un arnés de evals ejecuta cada tarea contra cada variante del modelo y registra pasa o falla en una cuadrícula. Leer hacia abajo una columna muestra qué tareas son difíciles; leer a través de una fila da a una variante su puntuación agregada. La matriz es lo que convierte una sospecha vaga en un número contra el que puedes hacer pruebas de regresión.'])
     ]));
     state._render();
   }
@@ -351,20 +352,20 @@
         var lx = Math.min(Math.max(cx, x0 + tw / 2), x0 + fullW - tw / 2);
         return label(lx, y - 8, text, outsideFill);
       };
-      if (s > 6) { svg.appendChild(segLabel(x0 + sw / 2, sw, 'stable ' + s + '%', 'var(--blueprint,#3553ff)')); }
+      if (s > 6) { svg.appendChild(segLabel(x0 + sw / 2, sw, 'estable ' + s + '%', 'var(--blueprint,#3553ff)')); }
       if (c > 6) { svg.appendChild(segLabel(x0 + sw + (fullW - sw) / 2, fullW - sw, 'canary ' + c + '%', 'var(--warn,#b8870f)')); }
       var blended = (s * stableErr + c * canaryErr) / 100;
       var rollback = canaryErr > sla;
-      svg.appendChild(label(W / 2, y + h + 22, 'canary error ' + canaryErr.toFixed(1) + '% vs SLA ' + sla.toFixed(1) + '%' + (rollback ? '  ROLLBACK TRIGGERED' : ''), rollback ? 'var(--warn,#b8870f)' : 'var(--ink-mute,#777)'));
-      status.innerHTML = blended.toFixed(2) + ' <small>% blended error</small>';
-      meta.textContent = rollback ? 'canary breaches the SLA: drain its traffic back to the stable version' : 'canary within SLA: safe to widen the rollout';
-      formula.textContent = 'blended error = (stable% · ' + stableErr + ' + canary% · ' + canaryErr + ') / 100  ·  trip rollback when canary error > SLA';
+      svg.appendChild(label(W / 2, y + h + 22, 'error de canary ' + esNum(canaryErr.toFixed(1)) + '% vs SLA ' + esNum(sla.toFixed(1)) + '%' + (rollback ? '  ROLLBACK ACTIVADO' : ''), rollback ? 'var(--warn,#b8870f)' : 'var(--ink-mute,#777)'));
+      status.innerHTML = esNum(blended.toFixed(2)) + ' <small>% error combinado</small>';
+      meta.textContent = rollback ? 'el canary viola el SLA: drena su tráfico de vuelta a la versión estable' : 'el canary dentro del SLA: es seguro ampliar el rollout';
+      formula.textContent = 'error combinado = (estable% · ' + esNum(stableErr) + ' + canary% · ' + esNum(canaryErr) + ') / 100  ·  dispara el rollback cuando el error de canary > SLA';
     };
-    var grid = el('div', {}, [LF.slider(state, 'canary', 'canary traffic %', 0, 100, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'canary', 'tráfico de canary %', 0, 100, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CANARY ROLLOUT']), el('span', {}, ['drag the canary %'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ROLLOUT CANARY']), el('span', {}, ['arrastra el % de canary'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A canary release routes a small slice of traffic to the new version while the rest stays on the proven one. Error rate on the canary is watched against an SLA; the moment it breaches, traffic drains back to stable. Here the canary runs hot, so widening the split raises the blended error and keeps the rollback armed.'])
+      el('div', { class: 'lf-cap' }, ['Un lanzamiento canary enruta una pequeña porción del tráfico a la nueva versión mientras el resto permanece en la probada. La tasa de error en el canary se vigila contra un SLA; en el momento en que lo viola, el tráfico se drena de vuelta a estable. Aquí el canary corre caliente, así que ampliar la división eleva el error combinado y mantiene el rollback armado.'])
     ]));
     state._render();
   }
@@ -411,14 +412,14 @@
       out.appendChild(meta);
       var s = spans[sel];
       status.innerHTML = s.dur + ' <small>ms · ' + s.name + '</small>';
-      meta.textContent = 'span starts at ' + s.start + 'ms, runs ' + s.dur + 'ms, depth ' + s.depth + '  ·  total trace ' + total + 'ms (one root span, its children nested by indent)';
+      meta.textContent = 'el span comienza en ' + s.start + 'ms, corre ' + s.dur + 'ms, profundidad ' + s.depth + '  ·  traza total ' + total + 'ms (un span raíz, sus hijos anidados por indentación)';
     };
     var out = el('div', { class: 'lf-out' });
-    var grid = el('div', {}, [LF.slider(state, 'expand', 'inspect span', 0, spans.length - 1, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'expand', 'inspeccionar span', 0, spans.length - 1, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TRACE SPANS']), el('span', {}, ['drag to inspect'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SPANS DE TRAZA']), el('span', {}, ['arrastra para inspeccionar'])]),
       el('div', { class: 'lf-body' }, [grid, out]),
-      el('div', { class: 'lf-cap' }, ['A distributed trace is a tree of spans laid out on a timeline. The root span covers the whole request; child spans for each LLM call, retrieval, and tool call nest inside it by start time and duration. Reading the gantt shows where the latency actually went, which is the first question every production incident asks.'])
+      el('div', { class: 'lf-cap' }, ['Una traza distribuida es un árbol de spans desplegado en una línea de tiempo. El span raíz cubre toda la solicitud; los spans hijos de cada llamada LLM, recuperación, y llamada a herramienta se anidan dentro de él por hora de inicio y duración. Leer el gantt muestra dónde fue la latencia realmente, que es la primera pregunta que hace cada incidente de producción.'])
     ]));
     state._render();
   }

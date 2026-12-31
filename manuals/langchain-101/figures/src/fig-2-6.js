@@ -18,8 +18,8 @@ const ratio = thread(plainRow) / thread(deltaRow);
 
 module.exports = figure('fig-2-6', {
   height: 380,
-  title: 'Bytes de cada fila de checkpoint, mensajes plain contra DeltaChannel',
-  desc: `Bytes de cada fila de la tabla de checkpoints de SqliteSaver, en orden, para una run de create_agent de ${plainRow.tool_round_trips} round trips reales de herramienta con Qwen3 4B en el guest servidor x86, una vez con el canal add_messages plain y una vez con un state_schema cuyos mensajes usan DeltaChannel. Cada punto es una fila, ${plain.length} filas por run. Las filas plain crecen en línea recta de ${plain[1]} a ${plain[plain.length - 1]} bytes, ${plainRow.checkpoint_bytes_total} bytes en total. Las filas de DeltaChannel se mantienen cerca de ${typical} bytes, excepto ${snapshots.length} filas de snapshot en las posiciones ${snapshots.map(s => s[0]).join(' y ')} de ${snapshots.map(s => s[1]).join(' y ')} bytes, ${deltaRow.checkpoint_bytes_total} bytes en total. Con la tabla de writes, el thread plain guarda ${ratio.toFixed(1)} veces los bytes del thread de DeltaChannel.`,
+  title: 'Bytes de cada fila de checkpoint, mensajes simples contra DeltaChannel',
+  desc: `Bytes de cada fila de la tabla de checkpoints de SqliteSaver, en orden, para una ejecución de create_agent de ${plainRow.tool_round_trips} idas y vueltas reales de herramienta con Qwen3 4B en el guest servidor x86, una vez con el canal add_messages simple y una vez con un state_schema cuyos mensajes usan DeltaChannel. Cada punto es una fila, ${plain.length} filas por ejecución. Las filas simples crecen en línea recta de ${plain[1]} a ${plain[plain.length - 1]} bytes, ${plainRow.checkpoint_bytes_total} bytes en total. Las filas de DeltaChannel se mantienen cerca de ${typical} bytes, excepto ${snapshots.length} filas de snapshot en las posiciones ${snapshots.map(s => s[0]).join(' y ')} de ${snapshots.map(s => s[1]).join(' y ')} bytes, ${deltaRow.checkpoint_bytes_total} bytes en total. Con la tabla de escrituras, el thread simple guarda ${ratio.toFixed(1)} veces los bytes del thread de DeltaChannel.`,
 }, f => {
   const c = chart(f, { x: 70, y: 44, w: 420, h: 250, xDomain: [0, 210], yDomain: [0, 100000], xTicks: [0, 50, 100, 150, 200], yTicks: [0, 20000, 40000, 60000, 80000, 100000], yFormat: v => `${v / 1000} KB`, xLabel: 'fila de checkpoint, en orden', yLabel: 'bytes de la fila' });
   f.beat(1);
@@ -28,7 +28,7 @@ module.exports = figure('fig-2-6', {
   delta.forEach((b, i) => f.dot(c.px(i), c.py(b), { hue: 'indigo', r: 1.5 }));
   f.beat(3);
   const last = plain.length - 1;
-  f.text(c.px(last) + 12, c.py(plain[last]) + 16, 'mensajes plain', { size: 11.5, weight: 700, hue: 'teal' });
+  f.text(c.px(last) + 12, c.py(plain[last]) + 16, 'mensajes simples', { size: 11.5, weight: 700, hue: 'teal' });
   f.text(c.px(last) + 12, c.py(plain[last]) + 31, `${mb(Number(plainRow.checkpoint_bytes_total))} en total`, { size: 11, serif: true, hue: 'ink-soft' });
   f.text(c.px(last) + 12, c.py(typical) - 30, 'DeltaChannel', { size: 11.5, weight: 700, hue: 'indigo' });
   f.text(c.px(last) + 12, c.py(typical) - 15, `${mb(Number(deltaRow.checkpoint_bytes_total))} en total`, { size: 11, serif: true, hue: 'ink-soft' });
@@ -41,5 +41,5 @@ module.exports = figure('fig-2-6', {
     f.leader([lx + 40, ly - 12], [c.px(i) + (i > 150 ? -2 : 3), c.py(b) + 4], { hue: 'indigo' });
   });
   f.beat(0);
-  f.text(70, 356, `thread completo con writes: ${mb(thread(plainRow))} plain, ${mb(thread(deltaRow))} DeltaChannel, ${ratio.toFixed(1)} veces menos`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 356, `thread completo con escrituras: ${mb(thread(plainRow))} simple, ${mb(thread(deltaRow))} DeltaChannel, ${ratio.toFixed(1)} veces menos`, { size: 11, serif: true, hue: 'ink-soft' });
 });

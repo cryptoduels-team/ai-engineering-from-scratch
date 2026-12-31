@@ -4,7 +4,8 @@ const { figure, color } = require('../../../_shared/figkit.js');
 
 const plan = [
   ['+', 'kits: source $CAPTURE/fixtures/kits/hello-mixin'],
-  [' ', 'workspace: $CAPTURE/fixtures/env (no registrado como aplicado, requiere tu aprobación)'],
+  [' ', 'workspace: $CAPTURE/fixtures/env (no registrado como aplicado,'],
+  [' ', 'requiere tu aprobación'],
   ['+', 'env: GREETING: hello'],
   ['+', 'sandbox: name m101-env, agent shell'],
   ['+', 'ports: sandbox 8080, protocol tcp4, host 18083'],
@@ -22,7 +23,7 @@ module.exports = figure('fig-4-4', {
   const file = f.box({ x: 20, y: 26, w: 600, h: 80, hue: 'green', title: 'sbxenv.yaml', sub: ['schemaVersion 1, name m101-env, agent shell, workspace ., args greeting (default hello),', 'kits ../kits/hello-mixin, env GREETING: ${{ env.args.greeting }},', 'lifecycle initialize echo init, ports sandbox 8080 host 18083'], align: 'left' });
   f.arrow([file.cx, 106], [file.cx, 137], { style: 'call', label: 'sbx env plan ./fixtures/env' });
 
-  f.rect(20, 138, 600, 222, { fill: color('teal-fill'), stroke: color('teal-ink') });
+  f.rect(20, 138, 600, 244, { fill: color('teal-fill'), stroke: color('teal-ink') });
   f.text(32, 158, 'ENVIRONMENT PLAN m101-env (14-env-plan.txt)', { size: 12, weight: 700, hue: 'teal' });
   plan.forEach(([sign, text], index) => {
     const y = 166 + index * 22;
@@ -30,18 +31,18 @@ module.exports = figure('fig-4-4', {
     if (sign !== ' ') f.text(40, y + 14, sign, { size: 11, weight: 700, hue: 'teal' });
     f.text(54, y + 14, text, { size: 11 });
   });
-  f.text(32, 354, 'símbolos del margen: + añadir, ~ cambiar, - destruir, > ejecutar, ! olvidar (help-sbx sbx env)', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(32, 372, 'símbolos del margen: + añadir, ~ cambiar, - destruir, > ejecutar, ! olvidar (help-sbx sbx env)', { size: 11, serif: true, hue: 'ink-soft' });
 
-  f.kicker(60, 392, 'tras la aprobación (no capturado)');
-  f.kicker(380, 392, 'un argumento cambiado (capturado)');
-  f.box({ x: 20, y: 402, w: 280, h: 48, hue: 'grey', title: 'respondes y en sbx env create', sub: 'los comandos del host preguntan siempre', titleSize: 12, pad: 8 });
-  const state = f.box({ x: 20, y: 480, w: 280, h: 48, hue: 'teal', title: 'registro de estado, por entorno', sub: 'en el dir de estado de sbx, no en el archivo', titleSize: 12, pad: 8 });
-  f.box({ x: 20, y: 536, w: 280, h: 48, hue: 'teal', dash: 'dashed', title: 'un plan posterior muestra el cambio', sub: '~ GREETING: hello -> servus, nada más', titleSize: 12, pad: 8 });
-  f.arrow([40, 360], [40, 401], { style: 'call', label: 'sbx env create' });
-  f.arrow([40, 450], [40, 479], { style: 'write', label: 'registra el plan' });
-  f.path(`M${state.cx} 528 V535`, { style: 'state', head: false });
-  f.box({ x: 340, y: 402, w: 280, h: 48, hue: 'blue', title: 'sbx env plan --env-arg greeting=servus', sub: 'el arg reemplaza el default hello', titleSize: 11.5, pad: 8 });
-  f.box({ x: 340, y: 480, w: 280, h: 48, hue: 'teal', title: '+ env: GREETING: servus', sub: 'sigue + 5 para añadir: nada se aplicó', titleSize: 12, pad: 8 });
-  f.arrow([360, 360], [360, 401], { style: 'call', label: 'un argumento' });
-  f.arrow([360, 450], [360, 479], { style: 'reply', packet: false });
+  f.kicker(60, 414, 'tras la aprobación (no capturado)');
+  f.kicker(380, 414, 'un argumento cambiado (capturado)');
+  f.box({ x: 20, y: 428, w: 280, h: 48, hue: 'grey', title: 'respondes y en sbx env create', sub: 'los comandos del host preguntan siempre', titleSize: 12, pad: 8 });
+  const state = f.box({ x: 20, y: 496, w: 280, h: 48, hue: 'teal', title: 'registro de estado, por entorno', sub: 'en el dir de estado de sbx, no en el archivo', titleSize: 12, pad: 8 });
+  f.box({ x: 20, y: 550, w: 280, h: 48, hue: 'teal', dash: 'dashed', title: 'un plan posterior muestra el cambio', sub: '~ GREETING: hello -> servus, nada más', titleSize: 12, pad: 8 });
+  f.arrow([40, 378], [40, 425], { style: 'call', label: 'sbx env create' });
+  f.arrow([40, 476], [40, 495], { style: 'write', label: 'registra el plan' });
+  f.path(`M${state.cx} 544 V549`, { style: 'state', head: false });
+  f.box({ x: 340, y: 428, w: 280, h: 48, hue: 'blue', title: 'sbx env plan --env-arg greeting=servus', sub: 'el arg reemplaza el default hello', titleSize: 11.5, pad: 8 });
+  f.box({ x: 340, y: 496, w: 280, h: 48, hue: 'teal', title: '+ env: GREETING: servus', sub: 'sigue + 5 para añadir: nada se aplicó', titleSize: 12, pad: 8 });
+  f.arrow([360, 378], [360, 425], { style: 'call', label: 'un argumento' });
+  f.arrow([360, 476], [360, 495], { style: 'reply', packet: false });
 });

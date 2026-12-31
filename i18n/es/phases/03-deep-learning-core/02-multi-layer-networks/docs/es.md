@@ -38,16 +38,16 @@ Una red multicapa tiene tres tipos de capas:
 
 ```mermaid
 graph LR
-    subgraph Input["Input Layer"]
+    subgraph Input["Capa de entrada"]
         x1["x1"]
         x2["x2"]
     end
-    subgraph Hidden["Hidden Layer (3 neurons)"]
+    subgraph Hidden["Capa oculta (3 neuronas)"]
         h1["h1"]
         h2["h2"]
         h3["h3"]
     end
-    subgraph Output["Output Layer"]
+    subgraph Output["Capa de salida"]
         y["y"]
     end
     x1 --> h1
@@ -87,22 +87,22 @@ El pase hacia adelante empuja los datos de entrada a través de la red, capa por
 
 ```mermaid
 graph TD
-    X["Input: [x1, x2]"] --> WH["Multiply by Weight Matrix W1 (2x3)"]
-    WH --> BH["Add Bias Vector b1 (3,)"]
-    BH --> AH["Apply sigmoid to each element"]
-    AH --> H["Hidden Output: [h1, h2, h3]"]
-    H --> WO["Multiply by Weight Matrix W2 (3x1)"]
-    WO --> BO["Add Bias Vector b2 (1,)"]
-    BO --> AO["Apply sigmoid"]
-    AO --> Y["Output: y"]
+    X["Entrada: [x1, x2]"] --> WH["Multiplica por la matriz de pesos W1 (2x3)"]
+    WH --> BH["Suma el vector de sesgo b1 (3,)"]
+    BH --> AH["Aplica sigmoid a cada elemento"]
+    AH --> H["Salida oculta: [h1, h2, h3]"]
+    H --> WO["Multiplica por la matriz de pesos W2 (3x1)"]
+    WO --> BO["Suma el vector de sesgo b2 (1,)"]
+    BO --> AO["Aplica sigmoid"]
+    AO --> Y["Salida: y"]
 ```
 
 En cada capa suceden tres operaciones en secuencia:
 
 ```math
 \begin{aligned}
-z &= W \cdot \text{input} + b \quad \text{(linear transformation)} \\
-a &= \text{sigmoid}(z) \quad \text{(activation)}
+z &= W \cdot \text{entrada} + b \quad \text{(transformación lineal)} \\
+a &= \text{sigmoid}(z) \quad \text{(activación)}
 \end{aligned}
 ```
 
@@ -132,14 +132,14 @@ La intuición: cada neurona de la capa oculta aprende un "bulto" o característi
 
 ```mermaid
 graph LR
-    subgraph FewNeurons["4 Hidden Neurons"]
-        A["Rough approximation"]
+    subgraph FewNeurons["4 neuronas ocultas"]
+        A["Aproximación tosca"]
     end
-    subgraph MoreNeurons["16 Hidden Neurons"]
-        B["Close approximation"]
+    subgraph MoreNeurons["16 neuronas ocultas"]
+        B["Aproximación cercana"]
     end
-    subgraph ManyNeurons["64 Hidden Neurons"]
-        C["Near-perfect fit"]
+    subgraph ManyNeurons["64 neuronas ocultas"]
+        C["Ajuste casi perfecto"]
     end
     FewNeurons --> MoreNeurons --> ManyNeurons
 ```

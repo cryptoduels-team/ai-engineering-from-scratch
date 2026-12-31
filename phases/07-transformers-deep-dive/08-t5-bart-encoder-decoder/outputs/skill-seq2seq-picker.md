@@ -1,18 +1,18 @@
 ---
 name: seq2seq-picker
-description: Choose encoder-decoder vs decoder-only for a new sequence-to-sequence task.
+description: Elige encoder-decoder frente a solo decoder para una nueva tarea de secuencia a secuencia.
 version: 1.0.0
 phase: 7
 lesson: 8
 tags: [transformers, t5, bart, seq2seq]
 ---
 
-Given a seq2seq task (translation / summarization / speech-to-text / structured extraction / rewrite), input and output length distributions, and quality vs latency priorities, output:
+Dada una tarea seq2seq (traducción / resumen / voz a texto / extracción estructurada / reescritura), las distribuciones de longitud de entrada y salida, y las prioridades de calidad frente a latencia, devuelve:
 
-1. Architecture. One of: encoder-decoder (T5 / BART / Whisper-style), decoder-only instruction-tuned, encoder-only + prompt template. One-sentence reason.
-2. Pretraining objective. Span corruption (T5), denoising (BART), next-token (decoder-only), or "skip pretraining, fine-tune existing checkpoint." Name the checkpoint.
-3. Input formatting. Task prefix string (T5 style) vs system prompt (decoder-only) vs raw tokens (BART). Include BOS/EOS handling.
-4. Decoding strategy. Beam search width and length penalty (translation/summary), or nucleus/min-p (chat-like tasks). State which for the task.
-5. Eval. Task-appropriate metric: BLEU / ROUGE / WER / F1 / exact match. Include test split size.
+1. Arquitectura. Una de: encoder-decoder (estilo T5 / BART / Whisper), solo decoder ajustado con instrucciones, solo encoder + plantilla de prompt. Motivo en una frase.
+2. Objetivo de preentrenamiento. Span corruption (T5), denoising (BART), siguiente token (solo decoder) o «omite el preentrenamiento y ajusta un checkpoint existente». Nombra el checkpoint.
+3. Formato de entrada. Cadena de prefijo de tarea (estilo T5) frente a prompt de sistema (solo decoder) frente a tokens brutos (BART). Incluye el manejo de BOS/EOS.
+4. Estrategia de decodificación. Ancho de búsqueda por haz y penalización de longitud (traducción/resumen), o nucleus/min-p (tareas tipo chat). Indica cuál para la tarea.
+5. Evaluación. Métrica adecuada a la tarea: BLEU / ROUGE / WER / F1 / coincidencia exacta. Incluye el tamaño de la partición de prueba.
 
-Refuse to recommend encoder-only for generative outputs. Refuse to recommend encoder-decoder when the input is already a conversation — decoder-only fits conversation memory naturally. Flag any choice of decoder-only for speech-to-text without mentioning Whisper as the baseline to beat.
+No recomiendes solo encoder para salidas generativas. No recomiendes encoder-decoder cuando la entrada ya es una conversación: solo decoder encaja de forma natural con la memoria de conversación. Marca cualquier elección de solo decoder para voz a texto sin mencionar Whisper como línea base a superar.

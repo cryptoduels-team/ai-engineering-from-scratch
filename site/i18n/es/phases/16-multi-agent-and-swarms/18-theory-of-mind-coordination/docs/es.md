@@ -2,10 +2,10 @@
 
 > Li et al. (arXiv:2310.10701) demostraron que los agentes LLM en un juego de texto cooperativo exhiben **Teoría de la Mente emergente de orden superior** (ToM) — razonan sobre lo que otro agente cree acerca de las creencias de un tercer agente — pero fallan en la planificación de horizonte largo debido a la gestión del contexto y a la alucinación. Riedl (arXiv:2510.05174) midió la sinergia de orden superior en una población y encontró que **solo** la condición con prompt de ToM produce diferenciación ligada a la identidad y complementariedad dirigida a objetivos; los LLM de menor capacidad muestran solo emergencia espuria. Es decir, la emergencia de coordinación es condicional al prompt y dependiente del modelo, no gratuita. Esta lección implementa un agente minimalista consciente de ToM, ejecuta una tarea cooperativa con y sin prompt de ToM, y mide el delta de coordinación siguiendo el protocolo de Riedl 2025.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 07 (Sociedad de la Mente y Debate), Fase 16 · 17 (Agentes Generativos)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 07 (Sociedad de la Mente y Debate), Fase 16 · 17 (Agentes Generativos)
+**Tiempo:** ~75 minutos
 
 ## Problema
 
@@ -60,19 +60,19 @@ Los sistemas de producción que venden "coordinación emergente" sin señal medi
 Estructura:
 
 ```
-agent state:
-  own_beliefs:    {facts the agent believes}
+estado del agente:
+  own_beliefs:    {hechos que el agente cree}
   other_models:   {other_agent_id -> {beliefs_the_agent_attributes_to_them}}
-  actions_last_N: [history of others' actions]
+  actions_last_N: [historial de acciones de los demás]
 
-observation update:
-  - update own_beliefs from direct observation
-  - update other_models[agent_id] from their action + prior beliefs
+actualización de observación:
+  - actualiza own_beliefs desde la observación directa
+  - actualiza other_models[agent_id] desde su acción + creencias previas
 
-action selection:
-  - enumerate candidate actions
-  - for each, predict what each other agent will do next given their modeled beliefs
-  - pick action that maximizes joint outcome under those predictions
+selección de acción:
+  - enumera acciones candidatas
+  - para cada una, predice qué hará cada otro agente a continuación dadas sus creencias modeladas
+  - elige la acción que maximiza el resultado conjunto bajo esas predicciones
 ```
 
 El atributo `other_models` es el estado de ToM. La ToM de primer orden conserva solo un nivel. La de segundo orden añade `other_models[i][other_models_of_j]` — lo que pienso que el agente i piensa que el agente j cree.

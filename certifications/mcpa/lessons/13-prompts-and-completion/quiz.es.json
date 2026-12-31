@@ -1,6 +1,6 @@
 {
   "lesson": "13-prompts-and-completion",
-  "title": "Plantillas de prompts y completación de argumentos",
+  "title": "Plantillas de prompts y sugerencias para completar argumentos",
   "questions": [
     {
       "stage": "pre",
@@ -43,8 +43,8 @@
       "question": "Un cliente está completando el segundo argumento de un prompt y ya resolvió el primero. ¿Cómo debe ayudar al servidor a acotar las sugerencias?",
       "options": [
         "Repetir el primer argumento dentro del campo value del argumento que se está completando",
-        "Enviar antes un tools/call separado para que el servidor recuerde la respuesta anterior",
-        "Abrir un stream subscriptions/listen y publicar la respuesta anterior en él",
+        "Enviar antes una solicitud tools/call por separado para que el servidor recuerde la respuesta anterior",
+        "Abrir un flujo subscriptions/listen y publicar la respuesta anterior en él",
         "Llevar la respuesta anterior en context.arguments de la petición de completion"
       ],
       "correct": 3,
@@ -60,7 +60,7 @@
         "Un bloque image, ya que las referencias a resources solo son válidas para contenido de imagen"
       ],
       "correct": 0,
-      "explanation": "Un bloque de contenido resource_link permite a un mensaje de prompt apuntar a un resource por uri, name y mime type sin incrustar los contenidos completos del resource en el mensaje."
+      "explanation": "Un bloque de contenido resource_link permite a un mensaje de prompt apuntar a un recurso por uri, name y mime type sin incrustar los contenidos completos del recurso en el mensaje."
     },
     {
       "stage": "post",

@@ -1,9 +1,9 @@
-title: las líneas que debe mostrar una run reanudada, y la prueba antes de una run larga
+title: cómo verificar que el entrenamiento se reanudó antes de iniciar una ejecución larga
 source: manuals/miles-101/sections/6-3-survive-failures.md
 lines: 34-36
 lang: text
 note: El segundo párrafo da la prueba de dos pasos.
 ---
-The log of a resumed run should show `[FSDP] Loaded model from` and `[FSDP] Loaded optimizer from`, each with the folder of the step. If these lines are missing, the run started fresh. Our first run with an empty folder printed no message about the missing checkpoint. In our resume check, the first trainer line after the load was `step 2`.
+Al reanudar el entrenamiento, busca `[FSDP] Loaded model from` y `[FSDP] Loaded optimizer from` en el registro. Ambos mensajes deben indicar la carpeta del paso. Si faltan, el entrenamiento empezó desde cero. En la primera prueba usamos una carpeta vacía y no recibimos ningún aviso de que faltaba el punto de control. Al reanudar correctamente, la primera línea del entrenador tras la carga fue `step 2`.
 
-Test a restart on a short run before the long run starts. Miles always saves after the last step, so run the command above with `MILES_NUM_ROLLOUT=2`. Then run it again with `MILES_NUM_ROLLOUT=4`. The first step line of the second run should be `step 2`, not `step 0`. We ran this test on our GB10 with Qwen3-0.6B, and it passed. We also ran the converter below on the step 2 checkpoint, and it wrote a model folder with the weights and the tokenizer files.
+Prueba el reinicio antes de una ejecución larga. Miles siempre guarda el estado tras el último paso. Ejecuta el comando anterior con `MILES_NUM_ROLLOUT=2` y repítelo con `MILES_NUM_ROLLOUT=4`. La segunda ejecución debe comenzar en `step 2`, no en `step 0`. La prueba con Qwen3-0.6B en nuestra GB10 dio el resultado esperado. El siguiente conversor guardó en una carpeta los pesos y el tokenizador del punto de control del paso 2.

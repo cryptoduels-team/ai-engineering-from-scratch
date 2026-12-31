@@ -2,10 +2,10 @@
 
 > El EU AI Act exige estándares de opt-out legibles por máquina para GPAI antes de agosto de 2025 (vía la excepción de TDM de la Directiva de Copyright de la UE). California AB 2013 (firmada en 2024) — la transparencia de datos de entrenamiento de IA generativa exige que los desarrolladores publiquen un resumen de los conjuntos de datos con 12 campos obligatorios. Alineación de las DPA en 2025 sobre el interés legítimo: la DPC irlandesa (21 de mayo de 2025) acepta el entrenamiento de LLM de Meta sobre contenido público de adultos de primera parte de la UE/EEE con salvaguardas tras el dictamen del EDPB; el Tribunal Superior Regional de Colonia (23 de mayo de 2025) desestima la medida cautelar; la DPA de Hamburgo abandona la urgencia; la ICO del Reino Unido (23 de septiembre de 2025) emite una respuesta regulatoria positiva a las salvaguardas de entrenamiento de IA de LinkedIn (transparencia, opt-out simplificado, plazos de objeción ampliados) y continúa monitoreando — no es una autorización formal. La ANPD brasileña (2 de julio de 2024) suspendió el procesamiento de Meta por insuficiente transparencia de la información; la medida preventiva fue levantada el 30 de agosto de 2024 después de que Meta presentara un plan de cumplimiento. Problema clave de irreversibilidad: los marcos de consentimiento de cookies están diseñados para un rastreo en tiempo real y reversible; una vez que los datos están en los pesos del modelo, el borrado quirúrgico es imposible — no hay un derecho de supresión del GDPR práctico para redes neuronales entrenadas. La ventana de cumplimiento está en el momento de la recolección. Data Provenance Initiative (dataprovenance.org, Longpre, Mahari, Lee et al., "Consent in Crisis", julio de 2024): una auditoría a gran escala muestra el rápido declive del commons de datos de IA a medida que los editores añaden restricciones de robots.txt.
 
-**Type:** Aprender
-**Languages:** Python, TypeScript (stdlib, generador de scaffolding de 12 campos de California AB 2013)
-**Prerequisites:** Fase 18 · 24 (regulatorio), Fase 18 · 26 (fichas)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, generador de scaffolding de 12 campos de California AB 2013)
+**Prerrequisitos:** Fase 18 · 24 (regulatorio), Fase 18 · 26 (fichas)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -59,7 +59,7 @@ El consentimiento de cookies fue diseñado para un rastreo en tiempo real y reve
 Remediaciones parciales:
 - **Unlearning.** Eliminación aproximada; medida con MIA (Lección 22).
 - **Localización basada en funciones de influencia.** Identificar los pesos más influidos por los datos; actualizar selectivamente.
-- **Supresión por fine-tuning.** Entrenar al modelo para que rechace las salidas derivadas de los datos.
+- **Supresión por ajuste fino.** Entrenar al modelo para que rechace las salidas derivadas de los datos.
 
 Ninguna resuelve completamente el problema. La ventana de cumplimiento está en el momento de la recolección.
 

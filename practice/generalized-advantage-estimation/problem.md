@@ -1,4 +1,4 @@
-Un actor-critic necesita una ventaja por cada paso: cuánto mejor fue la acción de lo que el critic esperaba. La estimación de ventaja generalizada (GAE) mezcla el error TD de un paso con retornos más largos. El parámetro $\lambda$ controla la mezcla. A2C y PPO usan GAE en cada rollout.
+Un actor-critic necesita una ventaja por cada paso: cuánto mejor fue la acción de lo que el critic esperaba. La estimación de ventaja generalizada (GAE) mezcla el error TD de un paso con retornos más largos. El parámetro $\lambda$ controla la mezcla. A2C y PPO usan GAE en cada trayectoria.
 
 ## Tarea
 
@@ -13,21 +13,21 @@ $A_{T-1} = \delta_{T-1}$ y $A_t = \delta_t + \gamma \lambda (1 - d_t) A_{t+1}$ p
 
 Los retornos son los objetivos del critic: $R_t = A_t + V_t$.
 
-Aquí $d_t$ es 1 cuando `dones[t]` es `True` y 0 en caso contrario. Un flag done en el paso $t$ significa que ese paso es el último de su episodio. El siguiente valor y la siguiente ventaja son entonces 0.
+Aquí $d_t$ es 1 cuando `dones[t]` es `True` y 0 en caso contrario. Un indicador de fin de episodio en el paso $t$ significa que ese paso es el último de su episodio. El siguiente valor y la siguiente ventaja son entonces 0.
 
-El array `values` tiene $T + 1$ entradas. `values[t]` es el valor del critic para el estado del paso $t$. `values[T]` es el valor de bootstrap: el valor del critic del estado posterior al último paso. Se usa solo cuando el último paso no tiene flag done.
+El array `values` tiene $T + 1$ entradas. `values[t]` es el valor del critic para el estado del paso $t$. `values[T]` es el valor de bootstrap: el valor del critic del estado posterior al último paso. Se usa solo cuando el último paso no tiene indicador de fin de episodio.
 
 ## Entrada y salida
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `rewards` | array float | `(T,)` | la recompensa en cada paso |
-| `values` | array float | `(T + 1,)` | el valor del critic de cada estado, y después el valor de bootstrap |
+| `rewards` | arreglo de tipo float | `(T,)` | la recompensa en cada paso |
+| `values` | arreglo de tipo float | `(T + 1,)` | el valor del critic de cada estado, y después el valor de bootstrap |
 | `dones` | array bool | `(T,)` | `True` en el último paso de cada episodio |
 | `gamma` | float | escalar | el factor de descuento, de 0 a 1 |
 | `lam` | float | escalar | el parámetro $\lambda$ de GAE, de 0 a 1 |
 
-- `td_errors` devuelve un array float de forma `(T,)`.
+- `td_errors` devuelve un arreglo de tipo float de forma `(T,)`.
 - `gae` devuelve una tupla de dos arrays float, cada uno de forma `(T,)`: las ventajas y los retornos.
 
 ## Restricciones
@@ -35,7 +35,7 @@ El array `values` tiene $T + 1$ entradas. `values[t]` es el valor del critic par
 - `1 <= T <= 1000`.
 - No normalices las ventajas. La normalización es un paso aparte.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

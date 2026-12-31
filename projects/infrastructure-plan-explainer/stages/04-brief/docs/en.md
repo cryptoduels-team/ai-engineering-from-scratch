@@ -1,33 +1,33 @@
-# Export address-linked review explanations
+# Exporta explicaciones de revisión enlazadas por dirección
 
-Stage 4 of 4. Publish exact resource identities beside sanitized change evidence.
+La etapa 4 de 4. Publica identidades exactas de recursos junto a evidencia de cambios saneada.
 
-## Build the mechanism
+## Construye el mecanismo
 
-A replacement keeps its address and a stable section anchor. A reviewer can connect that section to the resource-impact graph by id.
+Un reemplazo conserva su dirección y un ancla de sección estable. Quien revisa puede conectar esa sección con el grafo de impacto de recursos mediante el id.
 
 ```figure
 pj-infrastructure-plan-explainer-4
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. Lo visual explica esta etapa; la evaluación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Pass saved Terraform JSON directly: terraform show -json saved.plan > input.json, then python3 cli.py input.json --output review. Outputs change-brief.md, resource-impact.json, review.html. The downstream consumer loads resource-impact.json and follows graph.edges from/to into resources by id. No Terraform binary or provider credentials are needed to explain an existing JSON file.
+Pasa el JSON de Terraform guardado directamente: terraform show -json saved.plan > input.json, y luego python3 cli.py input.json --output review. Se generan change-brief.md, resource-impact.json y review.html. El consumidor posterior carga resource-impact.json y sigue graph.edges de from a to dentro de resources por id. No se necesita el binario de Terraform ni credenciales del proveedor para explicar un archivo JSON existente.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos devueltos y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores se componen de ellas.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py infrastructure-plan-explainer --stage 4 --path learning-artifacts/infrastructure-plan-explainer --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demostración, fronteras, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-The tool never applies a plan. It does not predict outage duration, full execution order, costs or runtime dependency discovery; configuration references are evidence with explicit unresolved items.
+La herramienta nunca aplica un plan. No predice la duración de una interrupción, el orden de ejecución completo, los costos ni el descubrimiento de dependencias en tiempo de ejecución; las referencias de configuración son evidencia con elementos sin resolver explícitos.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Cuando hayas completado las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo del aprendiz. Sustituye la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor que describe el README del proyecto.

@@ -1,19 +1,19 @@
-# PR Review Reporter
+# Reportero de revisiones de PR
 
-A local patch-review artifact that preserves Git line evidence and can enter CI as SARIF.
+Un artefacto local de revisión de parches que conserva la evidencia de líneas de Git y puede entrar en CI como SARIF.
 
-Node 22.18+, Python 3 and Git only for --repo mode; unified diff counters, JSON, exact source quotes and HTML escaping. The core uses standard libraries. The grader checks your selected workspace; it never fills in missing behavior from the reference.
+Node 22.18+, Python 3 y Git solo para el modo --repo; contadores de diferencias unificadas, JSON, citas exactas de origen y escapado HTML. El núcleo usa la biblioteca estándar. El calificador revisa el espacio de trabajo que elijas; nunca completa el comportamiento que falta a partir de la solución de referencia.
 
-## Build and run your version
+## Construye y ejecuta tu versión
 
-From the repository root, initialize once. A fresh starter fails intentionally.
+Desde la raíz del repositorio, inicializa una sola vez. Un espacio de trabajo nuevo falla a propósito.
 
 ```bash
 python3 scripts/project_test.py pr-review-reporter --init learning-artifacts/pr-review-reporter
 python3 scripts/project_test.py pr-review-reporter --stage 1 --path learning-artifacts/pr-review-reporter --strict
 ```
 
-Implement each stage, then run the cumulative grader and the supplied input driver:
+Implementa cada etapa y después ejecuta el calificador acumulativo y el controlador de entrada incluido:
 
 ```bash
 python3 scripts/project_test.py pr-review-reporter --all --path learning-artifacts/pr-review-reporter --strict
@@ -21,11 +21,11 @@ cd learning-artifacts/pr-review-reporter
 node cli.ts --diff samples/change.diff --output review.json --html review.html --sarif review.sarif
 ```
 
-The driver and offline samples are provided scaffolding. Its imports resolve to your implementation. Public input types and function signatures live in the starter and [API contract](API.md).
+El controlador y las muestras sin conexión son andamiaje ya provisto. Sus importaciones resuelven contra tu implementación. Los tipos públicos de entrada y las firmas de las funciones viven en el espacio de trabajo inicial y en el [contrato de API](API.md).
 
-## Inspect the reference separately
+## Inspecciona la referencia por separado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py pr-review-reporter --all --solution --strict
@@ -33,31 +33,31 @@ cd projects/pr-review-reporter/solution
 node cli.ts --diff samples/change.diff --output review.json --html review.html --sarif review.sarif
 ```
 
-## Observe the change
+## Observa el cambio
 
-The sample patch adds eval(input) at new-file line 2 and a comment at line 3. The report retains one anchored candidate, suppresses the comment and writes matching JSON, HTML and SARIF locations.
+El parche de muestra añade eval(input) en la línea 2 del archivo nuevo y un comentario en la línea 3. El informe conserva un candidato anclado, suprime el comentario y escribe ubicaciones JSON, HTML y SARIF coincidentes.
 
-Edit a copy of the sample and rerun the command. Keep the input beside the output so someone else can reproduce the result; the supplied samples are authored teaching data.
+Edita una copia de la muestra y vuelve a ejecutar el comando. Conserva la entrada junto a la salida para que otra persona pueda reproducir el resultado; las muestras provistas son datos didácticos creados para este proyecto.
 
-## Integration and limits
+## Integración y límites
 
-Use --diff - for stdin, --repo /path --base REF --head REF for a read-only Git diff, or --candidates recorded-findings.json to validate another reviewer's findings against the supplied patch.
+Usa --diff - para stdin, --repo /path --base REF --head REF para una diferencia de Git de solo lectura, o --candidates recorded-findings.json para validar los hallazgos de otro revisor contra el parche suministrado.
 
-Four lexical detectors are narrow review candidates, not an exploit verdict. Binary and combined diffs are outside scope. Quoted Git paths are decoded before validating traversal and anchoring. No remote PR comment is posted.
+Cuatro detectores léxicos son candidatos de revisión reducidos, no un veredicto de explotación. Las diferencias binarias y combinadas quedan fuera del alcance. Las rutas de Git entrecomilladas se decodifican antes de validar el recorrido y el anclaje. No se publica ningún comentario remoto de PR.
 
-## Stages
+## Etapas
 
-1. [Recover new-file line numbers](stages/01-diff-lines/docs/en.md)
-2. [Generate narrow review candidates](stages/02-inspect/docs/en.md)
-3. [Verify and merge findings](stages/03-anchors/docs/en.md)
-4. [Publish a local escaped report](stages/04-report/docs/en.md)
+1. [Recupera los números de línea del archivo nuevo](stages/01-diff-lines/docs/en.md)
+2. [Genera candidatos de revisión reducidos](stages/02-inspect/docs/en.md)
+3. [Verifica y fusiona hallazgos](stages/03-anchors/docs/en.md)
+4. [Publica un informe local escapado](stages/04-report/docs/en.md)
 
 
-## Primary references
+## Referencias principales
 
-[Git diff format](https://git-scm.com/docs/diff-format)
-[Python subprocess and JSON](https://docs.python.org/3/library/json.html)
+[Formato de diferencias de Git](https://git-scm.com/docs/diff-format)
+[Subproceso de Python y JSON](https://docs.python.org/3/library/json.html)
 
-## Feed the panel
+## Alimenta el panel
 
-The Multi-Agent Code Review Panel accepts this report through --pr-report. Its adapter preserves file, line and rule, maps severity to a numeric vote and retains diff_sha256. Supply the panel with the matching new-file source snapshot; an outdated snapshot should reject the imported quote.
+El Panel de revisión de código con múltiples agentes acepta este informe mediante --pr-report. Su adaptador conserva file, line y rule, convierte la severidad en un voto numérico y retiene diff_sha256. Suministra al panel la instantánea coincidente del código fuente del archivo nuevo; una instantánea desactualizada debería rechazar la cita importada.

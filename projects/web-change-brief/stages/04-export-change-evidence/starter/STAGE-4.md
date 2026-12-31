@@ -1,3 +1,3 @@
-# Export a brief a person can inspect
+# Exporta un informe que una persona pueda inspeccionar
 
-Continue your existing main implementation. Read the stage documentation for new contracts and tests.
+Continúa tu implementación de main existente. Lee la documentación de la etapa para los nuevos contratos y pruebas.

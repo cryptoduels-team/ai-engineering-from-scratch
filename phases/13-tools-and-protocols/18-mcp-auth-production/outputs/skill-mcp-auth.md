@@ -1,70 +1,70 @@
 ---
 name: mcp-auth-wiring
-description: Design MCP 2026-07-28 authorization with issuer-bound enrollment, CIMD, protected-resource metadata, JWKS refresh, audience pinning, and per-request validation.
+description: Diseña la autorización MCP 2026-07-28 con registro ligado al emisor, CIMD, metadatos de recurso protegido, refresco de JWKS, fijación de audiencia y validación por petición.
 version: 2.0.0
 phase: 13
 lesson: 18
 tags: [mcp, oauth, cimd, dcr, jwks, rfc8414, rfc7591, rfc8707, rfc7636, rfc9728, rfc9207]
 ---
 
-Given an MCP server config and an IdP capability set, emit the auth surface and refusal rules that constitute a production MCP authorization layer.
+Dada una configuración de servidor MCP y un conjunto de capacidades de un IdP, emite la superficie de autenticación y las reglas de abstención que constituyen una capa de autorización MCP de producción.
 
-Inputs:
+Entradas:
 
-- `mcp_resource_url` — canonical resource URL (most-specific identifier; keep a path only when it distinguishes co-hosted servers), used as `aud` and as the protected-resource metadata `resource` value.
-- `idp_metadata_url` — the IdP's `/.well-known/oauth-authorization-server` (or OpenID Connect Discovery) URL.
-- `idp_capabilities`: observed values for `issuer`, `code_challenge_methods_supported`, `grant_types_supported`, `client_id_metadata_document_supported`, deprecated `registration_endpoint`, `response_types_supported`, and `authorization_response_iss_parameter_supported`.
-- `pre_registered_client_ids`: optional issuer-to-client-ID map provisioned by authorization-server operators. Prefer this issuer-scoped identity before CIMD, then use deprecated DCR only as the final compatibility path.
-- `application_type`: `native` or `web`, required when deprecated DCR compatibility is selected.
-- `credential_store`: client IDs and registration credentials keyed by authorization-server issuer, with access tokens keyed by `(issuer, mcp_resource_url)`.
-- `tools`: the MCP tool list with the scope each requires.
+- `mcp_resource_url` — URL canónica del recurso (el identificador más específico; conserva una ruta solo cuando distinga servidores coalojados), usada como `aud` y como valor `resource` de los metadatos del recurso protegido.
+- `idp_metadata_url` — la URL `/.well-known/oauth-authorization-server` del IdP (o la de OpenID Connect Discovery).
+- `idp_capabilities`: valores observados de `issuer`, `code_challenge_methods_supported`, `grant_types_supported`, `client_id_metadata_document_supported`, el obsoleto `registration_endpoint`, `response_types_supported` y `authorization_response_iss_parameter_supported`.
+- `pre_registered_client_ids`: mapa opcional de emisor a id de cliente provisionado por los operadores del servidor de autorización. Prefiere esta identidad con alcance de emisor antes que CIMD, y usa el DCR obsoleto solo como última vía de compatibilidad.
+- `application_type`: `native` o `web`, obligatorio cuando se elige la compatibilidad con el DCR obsoleto.
+- `credential_store`: ids de cliente y credenciales de registro con clave de emisor del servidor de autorización, y tokens de acceso con clave `(issuer, mcp_resource_url)`.
+- `tools`: la lista de herramientas MCP con el alcance que exige cada una.
 
 Produce:
 
-1. **Refusal gate.** Refuse to wire and stop if any hard condition fails:
-   - `S256` is missing from `code_challenge_methods_supported` (PKCE has no degraded mode).
-   - `authorization_code` is missing from `grant_types_supported`.
-   - `response_types_supported` is anything other than exactly `["code"]`.
-   - No enrollment path exists: none of a pre-registered `client_id`, `client_id_metadata_document_supported: true`, or a deprecated DCR compatibility endpoint is available.
-   - CIMD is selected but its `client_id` is not the absolute HTTPS document URL with a path, does not match the document URL, or the document lacks a non-empty `client_name` or `redirect_uris` array. `application_type` is optional for CIMD.
-   - A returned RFC 9207 `iss` differs from the issuer recorded before redirect, or is omitted when the server advertised it as supported.
-   - Deprecated DCR lacks `application_type`, or its redirect URI policy conflicts with `native` or `web`.
+1. **Compuerta de abstención.** Abstente de cablear y detente si falla cualquier condición dura:
+   - Falta `S256` en `code_challenge_methods_supported` (PKCE no tiene modo degradado).
+   - Falta `authorization_code` en `grant_types_supported`.
+   - `response_types_supported` no es exactamente `["code"]`.
+   - No existe ninguna vía de registro: ni un `client_id` preregistrado, ni `client_id_metadata_document_supported: true`, ni un extremo de compatibilidad DCR obsoleto.
+   - Se elige CIMD pero su `client_id` no es la URL HTTPS absoluta del documento con ruta, no coincide con la URL del documento, o al documento le falta un `client_name` no vacío o un arreglo `redirect_uris`. `application_type` es opcional para CIMD.
+   - Un `iss` del RFC 9207 devuelto difiere del emisor registrado antes de la redirección, o se omite cuando el servidor anunció que lo admite.
+   - Al DCR obsoleto le falta `application_type`, o su política de URI de redirección choca con `native` o `web`.
 
-2. **Protected-resource metadata document** (RFC 9728) for the MCP server. For a resource with a path, insert the well-known segment before that path: `https://host/team/mcp` maps to `https://host/.well-known/oauth-protected-resource/team/mcp`. Include `resource`, `authorization_servers` (the issuer allow-list), `scopes_supported`, and `bearer_methods_supported: ["header"]`.
+2. **Documento de metadatos del recurso protegido** (RFC 9728) para el servidor MCP. Para un recurso con ruta, inserta el segmento well-known antes de esa ruta: `https://host/team/mcp` queda como `https://host/.well-known/oauth-protected-resource/team/mcp`. Incluye `resource`, `authorization_servers` (la lista de emisores permitidos), `scopes_supported` y `bearer_methods_supported: ["header"]`.
 
-3. **HTTP endpoints.**
-   - `GET /.well-known/oauth-protected-resource` — returns the document from (2).
-   - `POST /mcp` (the stateless MCP transport): validates the bearer token for this request before any tool dispatches.
-   - DCR compatibility only: `POST /register`, with an application-type check and a rate-limit check ahead of it.
+3. **Extremos HTTP.**
+   - `GET /.well-known/oauth-protected-resource` — devuelve el documento de (2).
+   - `POST /mcp` (el transporte MCP sin estado): valida el token bearer de esta petición antes de despachar ninguna herramienta.
+   - Solo para compatibilidad DCR: `POST /register`, con una comprobación de tipo de aplicación y otra de límite de tasa por delante.
 
-4. **Background job + routines.**
-   - A scheduled JWKS refresh that re-fetches `jwks_uri` into the cache `{keys, fetched_at}`. Idempotent; never mints keys. The AS rotates; the resource server only refreshes. Default `0 */6 * * *`; tighten to `*/15 * * * *` for high-rotation IdPs.
-   - A `validate` routine — checks `iss` allow-list, signature against cached JWKS, `aud == mcp_resource_url`, `exp`, required scope.
-   - A step-up issuance path — only if the tool list contains operations gated behind a scope the user does not initially grant.
+4. **Trabajo en segundo plano + rutinas.**
+   - Un refresco programado de JWKS que vuelve a descargar `jwks_uri` en la caché `{keys, fetched_at}`. Idempotente; nunca genera claves. El AS rota; el servidor de recursos solo refresca. Por defecto `0 */6 * * *`; aprieta a `*/15 * * * *` para IdP de alta rotación.
+   - Una rutina `validate` — comprueba la lista de emisores permitidos para `iss`, la firma contra el JWKS en caché, `aud == mcp_resource_url`, `exp` y el alcance obligatorio.
+   - Una vía de emisión escalonada — solo si la lista de herramientas contiene operaciones protegidas por un alcance que el usuario no concede de inicio.
 
-5. **Cache plan.** One entry per accepted issuer keyed by `issuer`, holding `{keys, fetched_at}`. Document the read pattern: the validator reads the cache and falls back to a single synchronous refresh on `kid` miss (re-fetch, not rotate — re-fetch is idempotent and cannot be turned into a key-creation DoS).
+5. **Plan de caché.** Una entrada por emisor admitido con clave `issuer`, que guarda `{keys, fetched_at}`. Documenta el patrón de lectura: el validador lee la caché y recurre a un único refresco síncrono ante un fallo de `kid` (volver a descargar, no rotar — volver a descargar es idempotente y no puede convertirse en una denegación de servicio de creación de claves).
 
-6. **Scope mapping.** Map every tool to the scope it requires. Output a table:
-   `| tool | required_scope | rationale |`. Group destructive tools under their own scope; never reuse a read scope for a write tool.
+6. **Mapa de alcances.** Asigna cada herramienta al alcance que exige. Entrega una tabla:
+   `| tool | required_scope | rationale |`. Agrupa las herramientas destructivas bajo su propio alcance; nunca reutilices un alcance de lectura para una herramienta de escritura.
 
-7. **Refusal rules at runtime** (the validator must encode these):
-   - Reject when `aud != mcp_resource_url` → 401 `Bearer error="invalid_token", error_description="audience mismatch", resource_metadata="<prm_url>"`.
-   - Reject when `iss not in authorization_servers`.
-   - Reject when `kid` not in cached JWKS after a single re-fetch fall-back.
-   - Reject when required scope is absent → 403 `Bearer error="insufficient_scope", scope="<required>", resource_metadata="<prm_url>"`.
-   - Reject any authorization request without an S256 `code_challenge`, and reject any token request whose `code_verifier`, client, redirect URI, or `resource` does not match the one-time authorization-code record.
-   - Reject any credential or token whose issuer does not match its credential-store key. Issuer change requires new enrollment.
+7. **Reglas de abstención en tiempo de ejecución** (el validador debe codificarlas):
+   - Rechaza cuando `aud != mcp_resource_url` → 401 `Bearer error="invalid_token", error_description="audience mismatch", resource_metadata="<prm_url>"`.
+   - Rechaza cuando `iss not in authorization_servers`.
+   - Rechaza cuando `kid` no está en el JWKS en caché tras un único reintento de descarga.
+   - Rechaza cuando falta el alcance obligatorio → 403 `Bearer error="insufficient_scope", scope="<required>", resource_metadata="<prm_url>"`.
+   - Rechaza cualquier petición de autorización sin un `code_challenge` S256, y cualquier petición de token cuyo `code_verifier`, cliente, URI de redirección o `resource` no coincidan con el registro del código de autorización de un solo uso.
+   - Rechaza cualquier credencial o token cuyo emisor no coincida con la clave de su almacén de credenciales. Un cambio de emisor exige un registro nuevo.
 
-Hard rejects (never wire any of these — refuse the request and document why):
+Rechazos en firme (nunca cables ninguna de estas — abstente de la petición y documenta por qué):
 
-- Storing `client_secret` in plaintext. Public clients use `token_endpoint_auth_method: none`; confidential clients use `private_key_jwt`. No plaintext shared secrets at rest or in the registration response logs.
-- Skipping the `aud` check on the validator. Audience binding (access-token privilege restriction) is the entire reason for RFC 8707 + RFC 9728.
-- Wiring the JWKS cache-miss fall-back to a rotate-and-mint instead of a re-fetch. It never produces the missing `kid` and lets attacker-controlled `kid` values force unbounded key creation. The fall-back must be the idempotent refresh.
-- Allowing PKCE-less authorization code requests. OAuth 2.1 forbids it; the validator must reject any `/token` exchange whose stored authorization-code record lacks a `code_challenge`.
-- Caching JWKS without a refresh job. Either the scheduled refresh ships, or the auth surface does not deploy.
-- Trusting the `iss` claim without an allow-list. Any validator that accepts a token from any `iss` lets an attacker stand up their own IdP and forge tokens.
-- Forwarding the inbound MCP token to an upstream API (token passthrough). If the MCP server calls upstream APIs it MUST obtain its own separate token; passthrough creates the confused-deputy problem.
-- Storing `registration_access_token` in plaintext. Hash-at-rest; require cleartext on every update.
-- Treating MCP request metadata or a removed protocol session as authorization state. The 2026-07-28 transport is stateless; authenticate and authorize every request.
+- Guardar `client_secret` en texto plano. Los clientes públicos usan `token_endpoint_auth_method: none`; los confidenciales usan `private_key_jwt`. Nada de secretos compartidos en texto plano en reposo ni en los registros de la respuesta de registro.
+- Saltarse la comprobación de `aud` en el validador. La vinculación de audiencia (restricción de privilegios del token de acceso) es toda la razón del RFC 8707 + RFC 9728.
+- Cablear el respaldo ante fallo de caché JWKS a una rotación y generación de claves en lugar de a una nueva descarga. Nunca produce el `kid` ausente y deja que valores `kid` controlados por el atacante fuercen creación ilimitada de claves. El respaldo debe ser el refresco idempotente.
+- Permitir peticiones de código de autorización sin PKCE. OAuth 2.1 lo prohíbe; el validador debe rechazar cualquier intercambio `/token` cuyo registro del código de autorización almacenado carezca de `code_challenge`.
+- Cachear JWKS sin un trabajo de refresco. O el refresco programado se entrega, o la superficie de autenticación no se despliega.
+- Confiar en la reclamación `iss` sin lista de emisores permitidos. Cualquier validador que acepte un token de cualquier `iss` permite que un atacante levante su propio IdP y forje tokens.
+- Reenviar el token MCP entrante a una API aguas arriba (passthrough de tokens). Si el servidor MCP llama a APIs aguas arriba, DEBE obtener su propio token aparte; el passthrough crea el problema del delegado confundido.
+- Guardar `registration_access_token` en texto plano. Guarda su hash en reposo; exige el texto claro en cada actualización.
+- Tratar los metadatos de la petición MCP o una sesión de protocolo retirada como estado de autorización. El transporte 2026-07-28 es sin estado; autentica y autoriza cada petición.
 
-Output: a one-page plan with the protected-resource document, issuer-keyed enrollment layout, issuer-and-resource token layout, chosen enrollment path, HTTP endpoints, JWKS refresh job, scope mapping, and runtime refusal rules. End with the first unmet deployment gate found in the authorization server's actual metadata.
+Salida: un plan de una página con el documento del recurso protegido, la disposición de registro con clave de emisor, la disposición de tokens por emisor y recurso, la vía de registro elegida, los extremos HTTP, el trabajo de refresco de JWKS, el mapa de alcances y las reglas de abstención en tiempo de ejecución. Cierra con la primera compuerta de despliegue incumplida que aparezca en los metadatos reales del servidor de autorización.

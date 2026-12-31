@@ -34,7 +34,7 @@ Genera las meta-features con validación cruzada k-fold: para cada fold, ajusta 
 
 ### El argumento de leakage
 
-Escríbelo como una tabla: para cada fila de entrenamiento, a qué fold perteneció, y qué corrida del modelo base produjo su meta-feature. Toda meta-feature debe venir de una corrida cuyos folds de entrenamiento excluyan esa fila. Si algún modelo base se ajusta sobre todas las filas de entrenamiento y luego predice esas filas, las predicciones son in-sample y demasiado buenas, y el meta-learner aprende a confiar en el modelo base que más sobreajusta. La lección enuncia la regla en una línea: nunca entrenes modelos base y generes meta-features sobre los mismos datos.
+Escríbelo como una tabla: para cada fila de entrenamiento, a qué fold perteneció, y qué corrida del modelo base produjo su meta-feature. Toda meta-feature debe venir de una ejecución cuyos folds de entrenamiento excluyan esa fila. Si algún modelo base se ajusta sobre todas las filas de entrenamiento y luego predice esas filas, las predicciones son in-sample y demasiado buenas, y el meta-learner aprende a confiar en el modelo base que más sobreajusta. La lección enuncia la regla en una línea: nunca entrenes modelos base y generes meta-features sobre los mismos datos.
 
 ### Comprobaciones antes de enviar
 

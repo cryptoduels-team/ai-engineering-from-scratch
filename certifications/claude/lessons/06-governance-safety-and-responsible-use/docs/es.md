@@ -1,10 +1,10 @@
-# Pon autoridad alrededor de la capacidad
+# Distingue lo que el modelo puede hacer de lo que tiene permiso para hacer
 
 > Un modelo puede producir una respuesta sin tener permiso para ver los datos, tomar la decisión o ejecutar la acción.
 
 **Tipo:** Learn
 **Idiomas:** Python
-**Prerrequisitos:** [Pon cada hecho en el tipo correcto de contexto](../../04-context-knowledge-memory-and-caching/), [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [Guardrails](../../../../../phases/11-llm-engineering/12-guardrails/)
+**Prerrequisitos:** [Decide dónde incluir cada dato en el contexto](../../04-context-knowledge-memory-and-caching/), [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [Barreras de seguridad](../../../../../phases/11-llm-engineering/12-guardrails/)
 **Tiempo:** ~110 minutos
 
 ## Objetivos de aprendizaje
@@ -65,9 +65,9 @@ Claude puede ser técnicamente capaz de redactar una oferta. Un connector puede 
 Usa tres puertas:
 
 ```text
-Capability: Can the system perform the operation?
-Permission: May this identity access the required data or tool?
-Authority: May this role make or execute the decision?
+Capacidad: ¿puede el sistema realizar la operación?
+Permiso: ¿puede esta identidad acceder a los datos o a la herramienta necesarios?
+Autoridad: ¿puede este rol tomar la decisión o ejecutarla?
 ```
 
 Las tres deben pasar. Los permisos de herramienta deberían seguir el mínimo privilegio. Dale al flujo solo los datos y las acciones requeridos para su propósito aprobado. Separa los roles de leer, redactar, aprobar y ejecutar donde la consecuencia sea significativa.
@@ -115,15 +115,15 @@ Coloca revisión más fuerte donde una o más de estas sean altas:
 
 ```mermaid
 flowchart TD
-    A["Classify data and use"] --> B{"Approved purpose and surface?"}
-    B -->|"no or unknown"| C["Stop and escalate"]
-    B -->|"yes"| D["Generate bounded draft"]
-    D --> E["Run privacy, evidence, and fairness checks"]
-    E --> F{"High impact or irreversible?"}
-    F -->|"yes"| G["Authorized human reviews evidence and approves"]
-    F -->|"no"| H["Release under documented policy"]
-    G -->|"reject"| I["Revise, record, or close"]
-    G -->|"approve"| H
+    A["Clasificar los datos y el uso"] --> B{"¿Se aprobaron el propósito y el producto?"}
+    B -->|"no o se desconoce"| C["Detener y derivar el caso"]
+    B -->|"sí"| D["Generar un borrador de alcance limitado"]
+    D --> E["Comprobar privacidad, evidencia y equidad"]
+    E --> F{"¿Es irreversible o de alto impacto?"}
+    F -->|"sí"| G["Una persona autorizada revisa la evidencia y decide"]
+    F -->|"no"| H["Publicar según la política documentada"]
+    G -->|"rechazar"| I["Revisar, registrar o cerrar"]
+    G -->|"aprobar"| H
 ```
 
 Un revisor necesita la evidencia de fuente, la salida del modelo, la incertidumbre, las restricciones de política y la acción propuesta. Un botón de aprobar pelado crea supervisión ceremonial.
@@ -155,17 +155,17 @@ Una transparencia útil explica:
 
 No expongas instrucciones ocultas del sistema, controles de seguridad, datos personales ni razonamiento propietario para satisfacer una demanda vaga de transparencia. Explica el proceso y la evidencia al nivel necesario para la responsabilidad.
 
-### Los guardrails necesitan defensa en profundidad
+### Las salvaguardas requieren varias capas de defensa
 
 Las instrucciones de prompt son una capa. Un flujo robusto puede incluir:
 
 - Clasificación de entrada y control de acceso.
 - Detección de secretos y datos personales.
 - Filtros de recuperación de fuentes confiables.
-- Allowlists de herramientas y credenciales acotadas.
+- Listas de permitidos de herramientas y credenciales acotadas.
 - Salidas estructuradas y validación determinista.
 - Comprobaciones de contenido y política.
-- Aprobación antes de acciones consequential.
+- Aprobación antes de acciones con consecuencias.
 - Límites de peticiones y de gasto.
 - Logs de auditoría con retención apropiada.
 - Monitoreo, rollback y respuesta a incidentes.
@@ -178,12 +178,12 @@ Un incidente puede ser exposición de privacidad, consejo no seguro, uso de herr
 
 Prepárate antes del lanzamiento:
 
-1. **Detect:** define señales y canales de reporte.
-2. **Contain:** pausa el flujo, revoca credenciales o desactiva una ruta de acción.
-3. **Preserve:** retén evidencia aprobada sin propagar datos sensibles.
-4. **Notify:** sigue las reglas de escalación organizacional y legal.
-5. **Correct:** repara datos, permisos, prompt, modelo o controles de flujo.
-6. **Learn:** añade casos de evaluación y monitoreo para prevenir la recurrencia.
+1. **Detecta:** define señales y canales de reporte.
+2. **Contén:** pausa el flujo, revoca credenciales o desactiva una ruta de acción.
+3. **Preserva:** retén evidencia aprobada sin propagar datos sensibles.
+4. **Notifica:** sigue las reglas de escalación organizacional y legal.
+5. **Corrige:** repara datos, permisos, prompt, modelo o controles de flujo.
+6. **Aprende:** añade casos de evaluación y monitoreo para prevenir la recurrencia.
 
 No prometas eliminación, tiempos de notificación ni conclusiones legales sin comprobar la política y la jurisdicción reales.
 
@@ -192,16 +192,16 @@ No prometas eliminación, tiempos de notificación ni conclusiones legales sin c
 ### Paso 1: Escribe una tarjeta de caso de uso
 
 ```text
-Purpose:
-Data classes:
-Affected people:
-Allowed sources:
-Approved Claude surface:
-Allowed outputs:
-Prohibited actions:
-Human decision owner:
-Retention rule:
-Incident owner:
+Propósito:
+Clases de datos:
+Personas afectadas:
+Fuentes permitidas:
+Producto de Claude autorizado:
+Salidas permitidas:
+Acciones prohibidas:
+Persona responsable de decidir:
+Regla de conservación:
+Responsable de incidentes:
 ```
 
 Exige aprobación explícita para cambios en propósito, clase de datos o autoridad de acción.
@@ -329,8 +329,8 @@ En escenarios de governance:
 - [Centro de confianza de Anthropic](https://trust.anthropic.com/)
 - [Anthropic: Responsible Scaling Policy](https://www.anthropic.com/responsible-scaling-policy)
 - [Anthropic: Reduce prompt leak](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak)
-- [AI Engineering from Scratch: Security, Secrets, and Audit](../../../../../phases/17-infrastructure-and-production/25-security-secrets-audit/)
-- [AI Engineering from Scratch: Compliance Frameworks](../../../../../phases/17-infrastructure-and-production/26-compliance-frameworks/)
-- [AI Engineering from Scratch: Fairness Criteria](../../../../../phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/)
+- [AI Engineering from Scratch: seguridad, secretos y auditoría](../../../../../phases/17-infrastructure-and-production/25-security-secrets-audit/)
+- [AI Engineering from Scratch: marcos de cumplimiento](../../../../../phases/17-infrastructure-and-production/26-compliance-frameworks/)
+- [AI Engineering from Scratch: criterios de equidad](../../../../../phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/)
 
-La privacidad, la retención, los controles administrativos, los términos de producto y las obligaciones regulatorias cambian y pueden diferir por superficie, plan, contrato, ubicación y configuraciones. Estas fuentes oficiales se verificaron el 2026-08-08. Verifica los términos actuales y obtén guía organizacional cualificada antes de procesar datos sensibles o automatizar decisiones consequential.
+La privacidad, la retención, los controles administrativos, los términos de producto y las obligaciones regulatorias cambian y pueden diferir por superficie, plan, contrato, ubicación y configuraciones. Estas fuentes oficiales se verificaron el 2026-08-08. Verifica los términos actuales y obtén guía organizacional cualificada antes de procesar datos sensibles o automatizar decisiones con consecuencias.

@@ -17,5 +17,5 @@ module.exports = figure('fig-2-4', {
     { name: 'BF16, 144 KiB por token', value: perGiB(bytesPerToken * 2), hue: 'grey', label: perGiB(bytesPerToken * 2).toLocaleString('en-US') },
     { name: 'FP8, 72 KiB por token', value: perGiB(bytesPerToken), hue: 'green', label: perGiB(bytesPerToken).toLocaleString('en-US') },
   ], { width: 110 });
-  f.text(66, 306, 'Calculado desde los bytes por token. Nuestros runs mantuvieron el conteo de bloques fijo.', { size: 11.5, serif: true, hue: 'ink-soft' });
+  f.text(66, 306, 'Calculado desde los bytes por token. Nuestras ejecuciones fijaron el conteo de bloques.', { size: 11.5, serif: true, hue: 'ink-soft' });
 });

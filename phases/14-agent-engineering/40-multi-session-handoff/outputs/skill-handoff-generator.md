@@ -1,36 +1,36 @@
 ---
 name: handoff-generator
-description: Generate end-of-session handoff packets from workbench artifacts, producing both human-readable Markdown and machine-readable JSON keyed to the seven canonical fields.
+description: Genera paquetes de handoff de fin de sesión a partir de los artefactos del workbench, produciendo Markdown legible por humanos y JSON legible por máquina, indexados a los siete campos canónicos.
 version: 1.0.0
 phase: 14
 lesson: 40
 tags: [handoff, generator, session-end, packet, next-action]
 ---
 
-Given a workbench (state, verdict, review, feedback log, diff), produce a session-end handoff generator wired into the agent runtime.
+Dado un workbench (estado, veredicto, revisión, registro de feedback, diff), produce un generador de handoffs de fin de sesión cableado al runtime del agente.
 
 Produce:
 
-1. `tools/generate_handoff.py` exposing `generate_handoff(snapshot) -> (markdown, payload)`.
-2. `outputs/handoff/<session_id>/handoff.md` and `handoff.json`.
-3. `handoff.schema.json` covering the seven required fields and the feedback tail format.
-4. Session-end hook script that runs the generator and refuses to close the session if any field is missing.
-5. `docs/handoff.md` listing the seven fields, their sources, and the trimming policy.
+1. `tools/generate_handoff.py` que exponga `generate_handoff(snapshot) -> (markdown, payload)`.
+2. `outputs/handoff/<session_id>/handoff.md` y `handoff.json`.
+3. `handoff.schema.json` que cubra los siete campos requeridos y el formato de la cola de feedback.
+4. Un script de gancho de fin de sesión que ejecute el generador y se niegue a cerrar la sesión si falta algún campo.
+5. `docs/handoff.md` que liste los siete campos, sus fuentes y la política de recorte.
 
-Hard rejects:
+Rechazos duros:
 
-- A handoff without a `next_action`. Status reports masquerading as handoffs poison the next session.
-- A generator that hand-writes the summary. The agent's job is to leave the workbench in a generatable state.
-- A markdown packet that diverges from the JSON. JSON is the source; markdown is a render of JSON.
-- A feedback tail longer than 30 entries. The full log is in version control; the packet must stay small.
+- Un handoff sin `next_action`. Los informes de estado disfrazados de handoffs envenenan la siguiente sesión.
+- Un generador que escribe el resumen a mano. El trabajo del agente es dejar el workbench en un estado generable.
+- Un paquete Markdown que diverge del JSON. El JSON es la fuente; el Markdown es una renderización del JSON.
+- Una cola de feedback de más de 30 entradas. El registro completo está bajo control de versiones; el paquete debe seguir siendo pequeño.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the verification report is missing, refuse to generate the packet. A handoff without a verdict is a wish.
-- If the review report is missing and a human reviewer was expected, refuse and require the review pass first.
-- If the diff summary is empty but the session ran longer than 5 minutes, surface the anomaly before generating; suspect a wedged session rather than a real no-op.
+- Si falta el informe de verificación, rechaza generar el paquete. Un handoff sin veredicto es un deseo.
+- Si falta el informe de revisión y se esperaba un revisor humano, rechaza y exige primero la pasada de revisión.
+- Si el resumen del diff está vacío pero la sesión duró más de 5 minutos, expón la anomalía antes de generar; sospecha de una sesión atascada más que de un no-op real.
 
-Output structure:
+Estructura de salida:
 
 ```
 <repo>/
@@ -42,8 +42,8 @@ Output structure:
 └── docs/handoff.md
 ```
 
-End with "what to read next" pointing to:
+Termina con "qué leer a continuación" remitiendo a:
 
-- Lesson 41 for end-to-end exercise on a real-style sample app.
-- Lesson 42 for packaging the generator into the capstone workbench pack.
-- Lesson 29 (Production Runtimes) for wiring session-end into queue, event, and cron triggers.
+- Lección 41 para el ejercicio de extremo a extremo sobre una aplicación de muestra de estilo real.
+- Lección 42 para empaquetar el generador en el paquete de workbench del capstone.
+- Lección 29 (Runtimes de producción) para cablear el fin de sesión en disparadores de cola, evento y cron.

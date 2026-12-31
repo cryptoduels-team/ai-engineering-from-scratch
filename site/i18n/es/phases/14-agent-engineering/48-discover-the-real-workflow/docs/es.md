@@ -2,10 +2,10 @@
 
 > Los requisitos no están en una reunión esperando a ser recopilados. Están dispersos entre acciones, soluciones improvisadas, registros y desacueridos.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14, lección 47
-**Time:** ~70 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14, lección 47
+**Tiempo:** ~70 minutos
 
 ## Objetivos de aprendizaje
 
@@ -46,13 +46,13 @@ Los cuatro pueden ser útiles. Solo los dos primeros prueban el comportamiento a
 
 ```mermaid
 flowchart TD
-  T[Trigger] --> A1[Actor action]
-  A1 --> H[Handoff]
-  H --> A2[Next actor action]
-  A2 --> O[Outcome]
-  E1[Direct evidence] -.supports.-> A1
-  E2[Artifact] -.supports.-> H
-  E3[Reported behavior] -.supports.-> A2
+  T[Evento inicial] --> A1[Acción del participante]
+  A1 --> H[Traspaso]
+  H --> A2[Acción del siguiente participante]
+  A2 --> O[Resultado]
+  E1[Prueba directa] -.supports.-> A1
+  E2[Artefacto] -.supports.-> H
+  E3[Comportamiento descrito] -.supports.-> A2
 ```
 
 ## Busca cuatro cosas

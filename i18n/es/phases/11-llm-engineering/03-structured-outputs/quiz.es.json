@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Por qué es difícil obtener una salida JSON estructurada de los LLM?",
+      "options": [
+        "JSON es demasiado complejo para los LLM",
+        "Los LLM solo generan texto plano",
+        "Los LLM no pueden generar JSON",
+        "Los LLM generan texto libre token por token y pueden producir un JSON inválido (llaves faltantes, tipos incorrectos, texto extra) en cualquier punto"
+      ],
+      "correct": 3,
+      "explanation": "Los LLM generan tokens de forma autorregresiva. Pueden agregar una coma al final, olvidar un corchete de cierre, incluir formato markdown alrededor del JSON o alucinar campos extra. Cada token es independiente, así que la validez estructural no está garantizada.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es la decodificación con restricciones?",
+      "options": [
+        "Limitar el tamaño del vocabulario del modelo",
+        "Usar un modelo más pequeño",
+        "Comprimir la salida",
+        "Restringir qué tokens puede generar el modelo en cada paso para asegurar que la salida cumpla con una gramática o un esquema"
+      ],
+      "correct": 3,
+      "explanation": "La decodificación con restricciones descarta los tokens inválidos en cada paso de generación. Después de una llave de apertura, solo se permiten claves JSON válidas. Después de los dos puntos, solo tokens de valor válidos. Esto garantiza la validez estructural a nivel de token.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es la ventaja de usar modelos de Pydantic para validar la salida de los LLM?",
+      "options": [
+        "Definen esquemas tipados que validan, analizan y rechazan automáticamente las salidas mal formadas de los LLM con mensajes de error claros",
+        "Hacen que las llamadas a la API sean más rápidas",
+        "Reducen el uso de tokens",
+        "Mejoran la precisión del modelo"
+      ],
+      "correct": 0,
+      "explanation": "Pydantic aplica tipos, campos obligatorios, restricciones de valores y estructuras anidadas. Cuando el LLM produce una salida inválida, Pydantic da mensajes de error específicos que se pueden devolver al modelo para que se autocorrija.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué deberías hacer cuando el LLM devuelve un JSON inválido a pesar de las instrucciones?",
+      "options": [
+        "Cambiar a un modelo diferente",
+        "Corregir el JSON manualmente",
+        "Implementar un bucle de reintento que envíe el error de validación de vuelta al modelo como contexto para un intento corregido",
+        "Aumentar la temperatura"
+      ],
+      "correct": 2,
+      "explanation": "Un bucle de reintento con retroalimentación de errores funciona bien: analiza la salida, captura los errores de validación y envía el mensaje de error de vuelta como contexto ('Tu salida tuvo este error: ... Corrígelo'). La mayoría de los modelos se autocorregigen en el segundo intento.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuándo deberías usar el modo JSON nativo de la API frente a la extracción de JSON basada en prompt?",
+      "options": [
+        "Usa siempre la extracción basada en prompt",
+        "Usa siempre el modo JSON nativo",
+        "Usa el modo nativo para una estructura garantizada; usa la extracción basada en prompt para casos complejos en los que necesitas que el modelo razone sobre qué extraer",
+        "Ambos producen resultados idénticos"
+      ],
+      "correct": 2,
+      "explanation": "El modo JSON nativo (response_format de OpenAI, tool_use de Anthropic) garantiza una estructura JSON válida. La extracción basada en prompt es más flexible para razonamientos complejos sobre qué campos completar. Usa el modo nativo cuando la estructura sea lo más importante.",
+      "stage": "post"
+    }
+  ]
+}

@@ -1,33 +1,33 @@
-# Trace declared dependencies and unknown outcomes
+# Traza las dependencias declaradas y los resultados desconocidos
 
-Stage 3 of 4. Trace references to concrete plan addresses.
+La etapa 3 de 4. Traza las referencias hasta direcciones concretas del plan.
 
-## Build the mechanism
+## Construye el mecanismo
 
-svc.app references svc.db.endpoint. The graph connects svc.app to svc.db even though the endpoint value is unknown.
+svc.app referencia svc.db.endpoint. El grafo conecta svc.app con svc.db aunque el valor del endpoint sea desconocido.
 
 ```figure
 pj-infrastructure-plan-explainer-3
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. Lo visual explica esta etapa; la evaluación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement impact_graph(plan), preserving unresolved resource references and filtering variable/local expression roots.
+Implementa impact_graph(plan), conservando las referencias a recursos no resueltas y filtrando las raíces de expresiones variable/local.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos devueltos y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores se componen de ellas.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py infrastructure-plan-explainer --stage 3 --path learning-artifacts/infrastructure-plan-explainer --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demostración, fronteras, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-This graph follows declared resource references. Dynamic module outputs and provider behavior can require information outside the saved plan.
+Este grafo sigue las referencias declaradas a recursos. Las salidas dinámicas de módulos y el comportamiento del proveedor pueden requerir información que no está en el plan guardado.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Cuando hayas completado las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo del aprendiz. Sustituye la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor que describe el README del proyecto.

@@ -4,7 +4,7 @@ lines: 69-72
 lang: text
 note: Compara el clock y el conteo de seed de cada fila antes de leer el tiempo por token.
 ---
-| Users, L4 throttled session | Median TPOT, BF16 / FP8 | Output tok/s, BF16 / FP8 | Median SM clock, BF16 / FP8 | Seeds, BF16 / FP8 |
+| Usuarios, sesión L4 con throttle | TPOT mediano, BF16 / FP8 | Salida tok/s, BF16 / FP8 | Reloj SM mediano, BF16 / FP8 | Semillas, BF16 / FP8 |
 |---|---|---|---|---|
 | 1 | 104.1 / 101.8 ms | 10.59 / 10.75 | 210 / 210 MHz | 3 / 2 |
 | 32 | 142.7 / 138.0 ms | 186.68 / 192.00 | 450 / 480 MHz | 3 / 2 |

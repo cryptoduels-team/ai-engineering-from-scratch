@@ -1,1 +1,1 @@
-Implement stage 1: Turn DOM state into constrained actions. Keep earlier behavior passing.
+Implementa la etapa 1: Convierte el estado del DOM en acciones acotadas. Mantén pasando el comportamiento anterior.

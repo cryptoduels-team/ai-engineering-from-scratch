@@ -38,7 +38,7 @@
   function objectDetectionNms(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
     svg.appendChild(svgEl('rect', { x: 14, y: 24, width: 240, height: 200, fill: 'var(--bg-surface,#eee)', stroke: SOFT }));
-    svg.appendChild(txt(14, 18, 'scene · all candidate boxes'));
+    svg.appendChild(txt(14, 18, 'escena · todas las cajas candidatas'));
     // the "object" silhouette
     svg.appendChild(svgEl('ellipse', { cx: 130, cy: 130, rx: 58, ry: 70, fill: BLUE, opacity: '0.16' }));
     // overlapping raw candidates (drawn with dash to look proposed)
@@ -55,11 +55,11 @@
     var lab = svgEl('rect', { x: 78, y: 52, width: 56, height: 13, fill: BLUE, opacity: '0' });
     lab.appendChild(anim('opacity', '0;0;1;1', '5s', { keyTimes: '0;0.6;0.78;1' }));
     svg.appendChild(lab);
-    var lt = svgEl('text', { x: 82, y: 62, fill: 'var(--bg,#fafaf5)', 'font-size': '9', 'font-family': 'monospace', opacity: '0' }, [document.createTextNode('dog 0.94')]);
+    var lt = svgEl('text', { x: 82, y: 62, fill: 'var(--bg,#fafaf5)', 'font-size': '9', 'font-family': 'monospace', opacity: '0' }, [document.createTextNode('perro 0,94')]);
     lt.appendChild(anim('opacity', '0;0;1;1', '5s', { keyTimes: '0;0.6;0.78;1' }));
     svg.appendChild(lt);
     // right column: the NMS step labels lighting up in sequence
-    var steps = ['1 · dense grid of boxes', '2 · score each box', '3 · sort by objectness', '4 · drop high-IoU overlaps', '5 · one box per object'];
+    var steps = ['1 · cuadrícula densa de cajas', '2 · puntúa cada caja', '3 · ordena por objectness', '4 · descarta superposiciones de IoU alto', '5 · una caja por objeto'];
     steps.forEach(function (s, i) {
       var y = 56 + i * 34;
       svg.appendChild(svgEl('circle', { cx: 296, cy: y - 4, r: '5', fill: SOFT }));
@@ -68,15 +68,15 @@
       svg.appendChild(dot);
       svg.appendChild(txt(310, y, s, 11));
     });
-    host.appendChild(shell('OBJECT DETECTION · NMS', 'boxes pop in, overlaps pruned', svg,
-      'A YOLO head predicts a box at every grid cell, so one object spawns many overlapping candidates (dashed). Non-maximum suppression sorts them by confidence, keeps the strongest, and deletes every box that overlaps it too much. What survives is one tight box per object.'));
+    host.appendChild(shell('DETECCIÓN DE OBJETOS · NMS', 'las cajas aparecen, las superposiciones se podan', svg,
+      'Una cabeza YOLO predice una caja en cada celda de la cuadrícula, así que un objeto genera muchas candidatas superpuestas (discontinuas). La supresión de máximos no locales las ordena por confianza, conserva la más fuerte y elimina toda caja que se superponga demasiado con ella. Lo que sobrevive es una caja ajustada por objeto.'));
   }
 
   // ── segmentation-flood (07): encoder→bottleneck→decoder, regions flood-fill ──
   function segmentationFlood(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 230' });
-    svg.appendChild(txt(14, 16, 'input image'));
-    svg.appendChild(txt(330, 16, 'per-pixel mask'));
+    svg.appendChild(txt(14, 16, 'imagen de entrada'));
+    svg.appendChild(txt(330, 16, 'máscara por píxel'));
     // a 6x6 region map: assign each cell a class id, flood-fill in waves
     var N = 6, cell = 26, gx = 14, gy = 26, gx2 = 330;
     var classOf = [
@@ -103,23 +103,23 @@
     arc.setAttribute('stroke-dashoffset', arcLen);
     arc.appendChild(anim('stroke-dashoffset', arcLen + ';0;0;' + arcLen, '4s'));
     svg.appendChild(arc);
-    svg.appendChild(txt(210, 28, 'skip connection', 9));
+    svg.appendChild(txt(210, 28, 'conexión de salto', 9));
     // a pixel travelling the skip arc
     var dot = svgEl('circle', { r: '4', fill: WARN });
     var mp = svgEl('animateMotion', { dur: '4s', repeatCount: 'indefinite', path: 'M 175 70 C 240 30, 300 30, 330 70', keyPoints: '0;1;1', keyTimes: '0;0.5;1' });
     dot.appendChild(mp);
     svg.appendChild(dot);
-    host.appendChild(shell('SEMANTIC SEGMENTATION', 'every pixel labelled, regions flood in', svg,
-      'Segmentation is classification at every pixel. The encoder compresses the image for context, the decoder upsamples back to full resolution, and a skip connection carries the fine spatial detail across so boundaries stay crisp. Watch each pixel claim its class as the mask floods outward.'));
+    host.appendChild(shell('SEGMENTACIÓN SEMÁNTICA', 'cada píxel etiquetado, las regiones inundan', svg,
+      'La segmentación es clasificación en cada píxel. El encoder comprime la imagen para obtener contexto, el decoder re-muestrea a resolución completa, y una conexión de salto lleva el detalle espacial fino para que los bordes queden nítidos. Observa cómo cada píxel reclama su clase mientras la máscara inunde hacia afuera.'));
   }
 
   // ── gan-minimax (09): G turns noise into an image, D's verdict oscillates ───
   function ganMinimax(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 230' });
-    svg.appendChild(txt(14, 16, 'noise z'));
-    svg.appendChild(txt(150, 16, 'generator G'));
-    svg.appendChild(txt(300, 16, 'fake image'));
-    svg.appendChild(txt(430, 16, 'critic D'));
+    svg.appendChild(txt(14, 16, 'ruido z'));
+    svg.appendChild(txt(150, 16, 'generador G'));
+    svg.appendChild(txt(300, 16, 'imagen falsa'));
+    svg.appendChild(txt(430, 16, 'crítico D'));
     // noise dots (left), flickering
     var i;
     for (i = 0; i < 9; i++) {
@@ -155,7 +155,7 @@
     svg.appendChild(real);
     svg.appendChild(txt(430, 80, 'P(real) →', 9));
     // tug-of-war loss bars at the bottom
-    svg.appendChild(txt(14, 150, 'minimax — G pushes the score up, D pushes it down', 11));
+    svg.appendChild(txt(14, 150, 'minimax: G empuja la puntuación hacia arriba, D la empuja hacia abajo', 11));
     var seesaw = svgEl('line', { x1: 60, y1: 190, x2: 460, y2: 190, stroke: INK, 'stroke-width': '2.5' });
     seesaw.appendChild(animT('rotate', '-7 260 190;7 260 190;-7 260 190', '4.5s'));
     svg.appendChild(seesaw);
@@ -163,15 +163,15 @@
     var gL = svgEl('text', { x: 70, y: 178, fill: BLUE, 'font-size': '10', 'font-family': 'monospace' }, [document.createTextNode('G')]);
     var dL = svgEl('text', { x: 446, y: 178, fill: WARN, 'font-size': '10', 'font-family': 'monospace' }, [document.createTextNode('D')]);
     svg.appendChild(gL); svg.appendChild(dL);
-    host.appendChild(shell('GAN · THE MINIMAX GAME', 'one draws, one critiques', svg,
-      'The generator turns a noise vector into an image; the critic scores how real it looks. They train against each other: the generator pushes the critic\'s P(real) up, the critic pushes it down. As the seesaw settles toward balance the fake image sharpens from noise into structure.'));
+    host.appendChild(shell('GAN · EL JUEGO MINIMAX', 'uno genera, otro critica', svg,
+      'El generador convierte un vector de ruido en una imagen; el crítico puntúa lo real que parece. Se entrenan el uno contra el otro: el generador empuja hacia arriba el P(real) del crítico, el crítico lo empuja hacia abajo. A medida que el balancín se asienta hacia el equilibrio, la imagen falsa se afila desde el ruido hasta la estructura.'));
   }
 
   // ── diffusion-denoise (10): a noisy grid walks back to a clean image ────────
   function diffusionDenoise(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 264' });
-    svg.appendChild(txt(14, 16, 'x_T  pure noise'));
-    svg.appendChild(txt(360, 16, 'x_0  sample'));
+    svg.appendChild(txt(14, 16, 'x_T  ruido puro'));
+    svg.appendChild(txt(360, 16, 'x_0  muestra'));
     // a 6x6 grid: each cell animates from random noise opacity to a target image
     var N = 6, cell = 28, gx = 150, gy = 30;
     var target = [
@@ -201,16 +201,16 @@
     var mp = svgEl('animateMotion', { dur: '5s', repeatCount: 'indefinite', path: 'M 150 214 L 318 214' });
     head.appendChild(mp);
     svg.appendChild(head);
-    svg.appendChild(txt(150, 232, 'reverse process: predict and subtract noise, step by step', 9));
-    host.appendChild(shell('DIFFUSION · DENOISING', 'from pure noise to a sample', svg,
-      'A diffusion model learns to remove a little noise at a time. Sampling starts from a grid of pure Gaussian noise and walks backward: each step predicts the noise and subtracts it, so structure emerges gradually. Repeat the small denoising step enough times and a coherent image condenses out of static.'));
+    svg.appendChild(txt(150, 232, 'proceso inverso: predecir y restar ruido, paso a paso', 9));
+    host.appendChild(shell('DIFUSIÓN · DENOSING', 'desde ruido puro hasta una muestra', svg,
+      'Un modelo de difusión aprende a quitar un poco de ruido a la vez. El muestreo parte de una cuadrícula de ruido gaussiano puro y camina hacia atrás: cada paso predice el ruido y lo resta, así que la estructura emerge gradualmente. Repite el pequeño paso de denoising suficientes veces y una imagen coherente se condensa desde la estática.'));
   }
 
   // ── nerf-rays (13): a camera casts rays through a volume, samples accumulate ─
   function nerfRays(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 230' });
-    svg.appendChild(txt(14, 16, 'camera'));
-    svg.appendChild(txt(300, 16, 'volume (density · colour field)'));
+    svg.appendChild(txt(14, 16, 'cámara'));
+    svg.appendChild(txt(300, 16, 'volumen (campo de densidad · color)'));
     // camera origin
     var ox = 40, oy = 120;
     svg.appendChild(svgEl('circle', { cx: ox, cy: oy, r: '6', fill: INK }));
@@ -244,15 +244,15 @@
       px.appendChild(anim('opacity', '0;0;0.85;0.85', '4s', { begin: (i2 * 0.25) + 's', keyTimes: '0;0.7;0.9;1' }));
       svg.appendChild(px);
     }
-    svg.appendChild(txt(14, 215, 'march along each ray, query the MLP for density + colour, integrate → one pixel', 9));
-    host.appendChild(shell('NeRF · VOLUME RENDERING', 'rays sample the field, colours integrate', svg,
-      'A NeRF stores a scene as a function: give it a 3D point and view direction, it returns density and colour. To render a pixel, cast a ray from the camera, sample points along it, query the MLP at each, and integrate density-weighted colour front to back. Each ray collapses a line through space into one pixel.'));
+    svg.appendChild(txt(14, 215, 'avanza a lo largo de cada rayo, consulta la MLP por densidad + color, integra → un píxel', 9));
+    host.appendChild(shell('NeRF · RENDERIZADO DE VOLUMEN', 'los rayos muestrean el campo, los colores integran', svg,
+      'Un NeRF almacena una escena como una función: dale un punto 3D y una dirección de vista, y devuelve densidad y color. Para renderizar un píxel, lanza un rayo desde la cámara, muestrea puntos a lo largo de él, consulta la MLP en cada uno e integra el color ponderado por densidad de adelante hacia atrás. Cada rayo colapsa una línea a través del espacio en un píxel.'));
   }
 
   // ── clip-contrastive (18): NxN similarity matrix, diagonal lights up ────────
   function clipContrastive(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
-    svg.appendChild(txt(86, 18, 'text embeddings →'));
+    svg.appendChild(txt(86, 18, 'embeddings de texto →'));
     var N = 5, cell = 30, gx = 86, gy = 30;
     // row = image, col = caption; build the matrix
     var r, c;
@@ -283,21 +283,21 @@
     svg.appendChild(hl);
     // legend
     svg.appendChild(svgEl('rect', { x: 300, y: 50, width: 14, height: 14, fill: BLUE }));
-    svg.appendChild(txt(320, 61, 'matching (image, caption)', 11));
-    svg.appendChild(txt(320, 77, 'pull together', 11));
+    svg.appendChild(txt(320, 61, 'coincidencia (imagen, descripción)', 11));
+    svg.appendChild(txt(320, 77, 'acerca', 11));
     svg.appendChild(svgEl('rect', { x: 300, y: 96, width: 14, height: 14, fill: MUTE, opacity: '0.5' }));
-    svg.appendChild(txt(320, 107, 'mismatched pairs', 11));
-    svg.appendChild(txt(320, 123, 'push apart', 11));
-    svg.appendChild(txt(300, 156, 'softmax over each row and column', 10));
-    svg.appendChild(txt(300, 172, 'drives the diagonal high', 10));
-    host.appendChild(shell('CLIP · CONTRASTIVE MATRIX', 'matching pairs land on the diagonal', svg,
-      'CLIP embeds images and captions into one shared space. For a batch of N pairs it builds an NxN similarity matrix and trains so the diagonal (true pairs) scores high and every off-diagonal scores low. Watch the diagonal brighten as matching pairs are pulled together and mismatches pushed apart.'));
+    svg.appendChild(txt(320, 107, 'pares no coincidentes', 11));
+    svg.appendChild(txt(320, 123, 'aparta', 11));
+    svg.appendChild(txt(300, 156, 'softmax sobre cada fila y columna', 10));
+    svg.appendChild(txt(300, 172, 'eleva la diagonal', 10));
+    host.appendChild(shell('CLIP · MATRIZ CONTRASTIVA', 'los pares coincidentes caen en la diagonal', svg,
+      'CLIP proyecta imágenes y descripciones a un espacio compartido. Para un lote de N pares construye una matriz de similitud NxN y entrena para que la diagonal (pares verdaderos) puntúe alto y todo lo que está fuera de la diagonal puntúe bajo. Observa cómo la diagonal se ilumina mientras los pares coincidentes se acercan y los no coincidentes se apartan.'));
   }
 
   // ── metric-embedding (20): points cluster by class, a query finds neighbours ─
   function metricEmbedding(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
-    svg.appendChild(txt(14, 16, 'embedding space — metric learning pulls same-class together'));
+    svg.appendChild(txt(14, 16, 'espacio de embeddings: el aprendizaje métrico acerca los de la misma clase'));
     // three clusters: scattered start positions and tight end positions
     var clusters = [
       { cx: 130, cy: 150, fill: BLUE, start: [[60, 60], [200, 90], [90, 200], [180, 190], [50, 130]] },
@@ -322,16 +322,16 @@
     ring.appendChild(anim('r', '5;5;48;48', '6s', { keyTimes: '0;0.45;0.65;1' }));
     ring.appendChild(anim('opacity', '0;0;0.9;0', '6s', { keyTimes: '0;0.45;0.65;1' }));
     svg.appendChild(ring);
-    svg.appendChild(txt(14, 232, 'query → nearest neighbours by cosine distance = same class', 10));
-    host.appendChild(shell('METRIC LEARNING · RETRIEVAL', 'same-class points cluster, query rings its neighbours', svg,
-      'Retrieval ranks candidates by distance in an embedding space. Metric learning shapes that space: a triplet or contrastive loss pulls same-class points together and pushes other classes apart. Once the clusters are tight, a query\'s nearest neighbours by cosine distance are reliably the right answers.'));
+    svg.appendChild(txt(14, 232, 'consulta → vecinos más cercanos por distancia de coseno = misma clase', 10));
+    host.appendChild(shell('APRENDIZAJE MÉTRICO · RECUPERACIÓN', 'los puntos de la misma clase se agrupan, la consulta marca sus vecinos', svg,
+      'La recuperación clasifica candidatas por distancia en un espacio de embeddings. El aprendizaje métrico moldea ese espacio: una pérdida de triplete o contrastiva acerca los puntos de la misma clase y aparta las otras clases. Una vez que los grupos quedan ajustados, los vecinos más cercanos de una consulta por distancia de coseno son de forma confiable las respuestas correctas.'));
   }
 
   // ── depth-rays (26): RGB grid → depth gradient, a scan sweep colours by range ─
   function depthSweep(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 248' });
-    svg.appendChild(txt(14, 16, 'RGB frame'));
-    svg.appendChild(txt(300, 16, 'predicted depth (near → far)'));
+    svg.appendChild(txt(14, 16, 'fotograma RGB'));
+    svg.appendChild(txt(300, 16, 'profundidad predicha (cerca → lejos)'));
     var N = 6, cell = 28, gx = 14, gy = 28, gx2 = 300;
     // depth value per cell: a scene receding to the top-right (sky far, floor near)
     var depthOf = function (r, c) { return (c * 0.6 + (5 - r) * 0.7) / 6.6; };
@@ -355,14 +355,14 @@
     svg.appendChild(scan);
     // depth legend bar
     svg.appendChild(svgEl('rect', { x: 14, y: 206, width: 20, height: 10, fill: WARN }));
-    svg.appendChild(txt(38, 215, 'near', 9));
+    svg.appendChild(txt(38, 215, 'cerca', 9));
     svg.appendChild(svgEl('rect', { x: 78, y: 206, width: 20, height: 10, fill: BLUE }));
-    svg.appendChild(txt(102, 215, 'mid', 9));
+    svg.appendChild(txt(102, 215, 'media', 9));
     svg.appendChild(svgEl('rect', { x: 138, y: 206, width: 20, height: 10, fill: INK }));
-    svg.appendChild(txt(162, 215, 'far', 9));
-    svg.appendChild(txt(14, 236, 'one RGB frame → a distance per pixel, no stereo or LiDAR', 9));
-    host.appendChild(shell('MONOCULAR DEPTH', 'one frame in, a distance per pixel out', svg,
-      'A monocular depth model maps a single RGB frame to a distance for every pixel. A frozen ViT encoder reads perspective, texture, and learned scene priors; a light decoder upsamples them into a dense depth map. Near surfaces glow bright, far ones recede — all from one image, no stereo rig or depth sensor.'));
+    svg.appendChild(txt(162, 215, 'lejos', 9));
+    svg.appendChild(txt(14, 236, 'un fotograma RGB → una distancia por píxel, sin estéreo ni LiDAR', 9));
+    host.appendChild(shell('PROFUNDIDAD MONOCULAR', 'un fotograma entra, una distancia por píxel sale', svg,
+      'Un modelo de profundidad monocular mapea un único fotograma RGB a una distancia para cada píxel. Un encoder ViT congelado lee la perspectiva, la textura y los prior de escena aprendidos; un decoder ligero los re-muestrea en un mapa de profundidad denso. Las superficies cercanas brillan, las lejanas se apartan, todo desde una imagen, sin rig estéreo ni sensor de profundidad.'));
   }
 
   LF.register({

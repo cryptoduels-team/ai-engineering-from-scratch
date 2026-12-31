@@ -1,61 +1,61 @@
-# Read message keys, placeholders and context
+# Lee claves de mensaje, marcadores y contexto
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 1 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Record stable keys and exact interpolation contracts before translation.
+Registra claves estables y contratos de interpolación exactos antes de traducir.
 
-## Public contract
+## Contrato público
 
 ```typescript
 placeholders(text:string):string[]; readCatalog(value:unknown):Message[]
 ```
 
-Catalog maps keys to `{text,context,ambiguous?}`. Keys start with a letter and contain letters/numbers/dot/underscore/hyphen; reserved prototype names fail. Require nonempty text/context. Support only simple `{name}` placeholders, returning a sorted multiset including duplicates. Reject unmatched/nested braces and ICU plural syntax.
+El catálogo asigna claves a `{text,context,ambiguous?}`. Las claves empiezan por una letra y contienen letras, números, punto, guion bajo y guion; los nombres reservados de prototipo fallan. Exige texto y contexto no vacíos. Admite solo marcadores simples `{name}`, y devuelve un multiconjunto ordenado que incluye duplicados. Rechaza las llaves sin pareja o anidadas y la sintaxis de plural ICU.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de función, la CLI y casos de entrada originales. Cambia `main.ts`; la CLI ya está suministrada. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo de aprendizaje seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-Message count has text `You selected {count} tools` and context describing its summary position. The stored placeholder multiset is ["{count}"]. A translation that drops the count cannot be approved.
+El recuento de mensajes tiene el texto `You selected {count} tools` y un contexto que describe su posición como resumen. El multiconjunto de marcadores almacenado es ["{count}"]. Una traducción que pierda la cuenta no puede aprobarse.
 
 ```figure
 pj-ui-string-localization-workbench-1
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; la evaluación ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py ui-string-localization-workbench --init my-ui-string-localization-workbench
 python3 scripts/project_test.py ui-string-localization-workbench --stage 1 --path my-ui-string-localization-workbench --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una vez. La primera etapa recién inicializada falla a propósito con un error nombrado de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Mantén las entradas sin cambios. Cada etapa incluye entradas reservadas aparte; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Two occurrences of {count} require two translated occurrences. Context is required for short ambiguous UI text.
+Dos apariciones de {count} exigen dos apariciones traducidas. El contexto es obligatorio para los textos breves y ambiguos de la interfaz.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-ui-string-localization-workbench
 node cli.ts sample.json output
 ```
 
-Reviewed locale JSON, an interactive message preview and unresolved-strings.json. Open `output/report.html` and inspect the machine-readable companion files.
+JSON de configuración regional revisado, una vista previa interactiva de mensajes y unresolved-strings.json. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add an ICU parser as a distinct extension with its own contracts.
+Añade un analizador de ICU como extensión aparte con sus propios contratos.
 
-Scope: Translations are recorded original proposals supplied in the input, not a live provider integration or a quality guarantee. This teaching subset supports simple named placeholders, not ICU messages. Locale tags affect preview language metadata; reviewers judge translation meaning.
+Alcance: las traducciones son propuestas originales registradas y suministradas en la entrada, no una integración con un proveedor en vivo ni una garantía de calidad. Este subconjunto didáctico admite marcadores simples con nombre, no mensajes ICU. Las etiquetas de idioma afectan a los metadatos de idioma de la vista previa; quien revisa juzga el significado de la traducción.

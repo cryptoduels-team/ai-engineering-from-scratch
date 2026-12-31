@@ -65,7 +65,7 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var mx = 62, my = 122, sx = 205, sy = [72, 172], i;
     var names = ['SWE-agent v1', 'Cline autonomous'];
-    var pct = ['43.2%', '59.8%'];
+    var pct = ['43,2%', '59,8%'];
     var bw = [78, 108];
     for (i = 0; i < 2; i++) {
       svg.appendChild(svgEl('line', { x1: mx + 24, y1: my, x2: sx - 52, y2: sy[i], stroke: SOFT, 'stroke-width': '1.2' }));
@@ -77,8 +77,8 @@
       svg.appendChild(pkt);
     }
     svg.appendChild(svgEl('circle', { cx: mx, cy: my, r: '24', stroke: BP, 'stroke-width': '2', fill: SURF }));
-    svg.appendChild(txt(mx, my - 2, 'same', '8', BP));
-    svg.appendChild(txt(mx, my + 10, 'model', '8', BP));
+    svg.appendChild(txt(mx, my - 2, 'mismo', '8', BP));
+    svg.appendChild(txt(mx, my + 10, 'modelo', '8', BP));
     for (i = 0; i < 2; i++) {
       svg.appendChild(svgEl('rect', { x: sx - 52, y: sy[i] - 18, width: 104, height: 36, fill: SURF, stroke: (i ? WARN : MUTE), 'stroke-width': '2', rx: '3' }));
       svg.appendChild(txt(sx, sy[i] + 3, names[i], '8', i ? WARN : MUTE));
@@ -90,12 +90,12 @@
       appear(lab, 0.5 + i * 0.1, 0.08, 0.94, 0.04, period);
       svg.appendChild(lab);
     }
-    var delta = txt(380, 126, '+16.6 pts, same weights', '9', BP);
+    var delta = txt(380, 126, '+16,6 pts, mismos pesos', '9', BP);
     appear(delta, 0.7, 0.1, 0.93, 0.05, period);
     svg.appendChild(delta);
-    svg.appendChild(txt(W / 2, H - 12, 'one model, two scaffolds  ·  the loop around the model is load-bearing', '9', MUTE));
-    shell(host, 'SCAFFOLD DELTA', 'same weights, different loop', svg,
-      'Claude Sonnet 4.5 scores 43.2% on SWE-bench Verified inside SWE-agent v1 and 59.8% inside the Cline autonomous scaffold. Same weights, 16.6 points apart. The retrieval layer, planner, sandbox, and edit-verify loop around the model now matter as much as the model itself.');
+    svg.appendChild(txt(W / 2, H - 12, 'un modelo, dos andamiajes  ·  el bucle alrededor del modelo sostiene la estructura', '9', MUTE));
+    shell(host, 'DELTA DE ANDAMIAJE', 'mismos pesos, bucle distinto', svg,
+      'Claude Sonnet 4.5 puntúa 43,2% en SWE-bench Verified dentro de SWE-agent v1 y 59,8% dentro del andamiaje autónomo de Cline. Mismos pesos, 16,6 puntos de distancia. La capa de recuperación, el planificador, el sandbox y el bucle de edición-verificación alrededor del modelo ahora importan tanto como el modelo mismo.');
   }
 
   // ── a5-guard-sieve: prompts pass an input classifier and responses pass an
@@ -105,8 +105,8 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(svgEl('line', { x1: 30, y1: y, x2: 490, y2: y, stroke: SOFT, 'stroke-width': '1.2' }));
     svg.appendChild(svgEl('rect', { x: 235, y: y - 24, width: 76, height: 48, fill: SURF, stroke: MUTE, 'stroke-width': '2', rx: '3' }));
-    svg.appendChild(txt(273, y + 4, 'model', '10', MUTE));
-    var gx = [160, 372], glab = ['guard in', 'guard out'], i;
+    svg.appendChild(txt(273, y + 4, 'modelo', '10', MUTE));
+    var gx = [160, 372], glab = ['guardia de entrada', 'guardia de salida'], i;
     for (i = 0; i < 2; i++) {
       var g = svgEl('rect', { x: gx[i] - 9, y: y - 38, width: 18, height: 76, fill: SURF, stroke: BP, 'stroke-width': '2', rx: '3' });
       svg.appendChild(g);
@@ -128,19 +128,19 @@
     appear(bg, 0.36, 0.03, 0.5, 0.03, period);
     bg.appendChild(motion('M38,' + y + ' L' + gx[0] + ',' + y + ' L' + gx[0] + ',' + (y + 58), '0;0;0.65;1;1', '0;0.36;0.44;0.52;1', period));
     svg.appendChild(bg);
-    var blocked = txt(gx[0] + 34, y + 62, 'blocked', '8', WARN, 'start');
+    var blocked = txt(gx[0] + 34, y + 62, 'bloqueado', '8', WARN, 'start');
     appear(blocked, 0.45, 0.05, 0.56, 0.03, period);
     svg.appendChild(blocked);
     var smug = svgEl('circle', { r: '4.5', fill: 'none', stroke: MUTE, 'stroke-width': '1.6', 'stroke-dasharray': '2 2' });
     appear(smug, 0.6, 0.04, 0.93, 0.03, period);
     smug.appendChild(motion('M38,' + y + ' L482,' + y, '0;0;1;1', '0;0.6;0.94;1', period));
     svg.appendChild(smug);
-    var slip = txt(440, y - 18, 'smuggled', '8', MUTE);
+    var slip = txt(440, y - 18, 'contrabandeado', '8', MUTE);
     appear(slip, 0.82, 0.06, 0.93, 0.03, period);
     svg.appendChild(slip);
-    svg.appendChild(txt(W / 2, H - 12, 'classify the input, classify the output  ·  character-level attacks still get through', '9', MUTE));
-    shell(host, 'GUARD SIEVE', 'classify in, classify out', svg,
-      'Llama Guard sits on both sides of the model, classifying inputs and outputs against the MLCommons S1-S14 hazard taxonomy. Obvious misuse is caught cheaply. But Huang et al. 2025 measured emoji smuggling at 100% attack success across six guard systems: classifiers are a layer, not a solution.');
+    svg.appendChild(txt(W / 2, H - 12, 'clasifica la entrada, clasifica la salida  ·  los ataques a nivel de carácter aún pasan', '9', MUTE));
+    shell(host, 'CRIBADO DE GUARDAS', 'clasifica en entrada, clasifica en salida', svg,
+      'Llama Guard se sienta a ambos lados del modelo, clasificando entradas y salidas contra la taxonomía de peligros S1-S14 de MLCommons. El mal uso obvio se captura barato. Pero Huang et al. 2025 midieron el contrabando de emojis con 100% de éxito de ataque en seis sistemas de guardia: los clasificadores son una capa, no una solución.');
   }
 
   // ── a5-rsp-ladder: a capability gauge rises toward the AI R&D-4 threshold
@@ -158,30 +158,30 @@
     th.appendChild(anim('opacity', '1;1;0.35;1;0.35;1;1', '0;0.45;0.52;0.6;0.68;0.76;1', period));
     svg.appendChild(th);
     svg.appendChild(txt(gx + 32, 78, 'AI R&D-4', '9', WARN, 'start'));
-    var mark = txt(gx + 32, 101, 'Opus 4.6 today', '8', BP, 'start');
+    var mark = txt(gx + 32, 101, 'Opus 4.6 hoy', '8', BP, 'start');
     appear(mark, 0.42, 0.08, 0.95, 0.04, period);
     svg.appendChild(mark);
-    svg.appendChild(txt(gx, bot + 16, 'capability', '8', MUTE));
+    svg.appendChild(txt(gx, bot + 16, 'capacidad', '8', MUTE));
     var cx = 330;
     svg.appendChild(svgEl('rect', { x: cx - 80, y: 58, width: 160, height: 52, fill: SURF, stroke: BP, 'stroke-width': '2', rx: '3' }));
     svg.appendChild(txt(cx, 78, 'unilateral', '9', BP));
-    svg.appendChild(txt(cx, 94, 'training + deploy gates', '7', MUTE));
+    svg.appendChild(txt(cx, 94, 'compuertas de entrenamiento + despliegue', '7', MUTE));
     svg.appendChild(svgEl('rect', { x: cx - 80, y: 122, width: 160, height: 52, fill: 'none', stroke: MUTE, 'stroke-width': '1.6', 'stroke-dasharray': '5 3', rx: '3' }));
-    svg.appendChild(txt(cx, 142, 'industry recommendation', '8', MUTE));
+    svg.appendChild(txt(cx, 142, 'recomendación de la industria', '8', MUTE));
     svg.appendChild(txt(cx, 158, 'RAND SL-4 security', '7', MUTE));
     var pg = svgEl('g', {});
     pg.appendChild(svgEl('rect', { x: cx - 58, y: 186, width: 116, height: 24, fill: SURF, stroke: MUTE, 'stroke-width': '1.4', rx: '3' }));
-    pg.appendChild(txt(cx, 202, 'pause clause (v2)', '8', MUTE));
+    pg.appendChild(txt(cx, 202, 'cláusula de pausa (v2)', '8', MUTE));
     pg.appendChild(svgEl('line', { x1: cx - 52, y1: 198, x2: cx + 52, y2: 198, stroke: WARN, 'stroke-width': '1.8' }));
     appear(pg, 0.55, 0.08, 0.82, 0.04, period);
     svg.appendChild(pg);
-    var drop = txt(cx, 226, 'dropped in v3.0', '8', WARN);
+    var drop = txt(cx, 226, 'eliminada en v3.0', '8', WARN);
     appear(drop, 0.66, 0.06, 0.94, 0.03, period);
     svg.appendChild(drop);
-    svg.appendChild(txt(gx, 40, 'gauge', '8', MUTE));
-    svg.appendChild(txt(cx, 46, 'two-tier commitments', '8', MUTE));
-    shell(host, 'RSP v3.0', 'gauge vs threshold', svg,
-      'RSP v3.0 names AI R&D-4 as the next threshold: a model that could automate a substantial fraction of AI research at competitive cost. Claude Opus 4.6 sits below it, though Anthropic concedes that confidently ruling it out is getting difficult. Commitments now split into unilateral actions and industry recommendations, and the 2023 pause clause is gone; SaferAI scored the policy down from 2.2 to 1.9.');
+    svg.appendChild(txt(gx, 40, 'medidor', '8', MUTE));
+    svg.appendChild(txt(cx, 46, 'compromisos de dos niveles', '8', MUTE));
+    shell(host, 'RSP v3.0', 'medidor vs umbral', svg,
+      'RSP v3.0 nombra AI R&D-4 como el próximo umbral: un modelo que podría automatizar una fracción sustancial de la investigación de IA a costo competitivo. Claude Opus 4.6 se sitúa por debajo, aunque Anthropic concede que descartarlo con confianza se está volviendo difícil. Los compromisos ahora se dividen en acciones unilaterales y recomendaciones de la industria, y la cláusula de pausa de 2023 desapareció; SaferAI bajó la puntuación de la política de 2,2 a 1,9.');
   }
 
   // ── a5-tracked-vs-research: two lanes for the same capability; the Tracked
@@ -192,17 +192,17 @@
     var ty = 82, ry = 178;
     svg.appendChild(svgEl('line', { x1: 40, y1: ty, x2: 480, y2: ty, stroke: SOFT, 'stroke-width': '1.2' }));
     svg.appendChild(svgEl('line', { x1: 40, y1: ry, x2: 480, y2: ry, stroke: SOFT, 'stroke-width': '1.2' }));
-    svg.appendChild(txt(42, ty - 30, 'TRACKED', '9', BP, 'start'));
-    svg.appendChild(txt(42, ry - 30, 'RESEARCH', '9', MUTE, 'start'));
+    svg.appendChild(txt(42, ty - 30, 'RASTREADO', '9', BP, 'start'));
+    svg.appendChild(txt(42, ry - 30, 'INVESTIGACIÓN', '9', MUTE, 'start'));
     svg.appendChild(svgEl('rect', { x: 162, y: ty - 36, width: 92, height: 48, fill: SURF, stroke: BP, 'stroke-width': '2', rx: '3' }));
-    svg.appendChild(txt(208, ty - 20, 'capability +', '8', BP));
-    svg.appendChild(txt(208, ty - 9, 'safeguards reports', '7', MUTE));
+    svg.appendChild(txt(208, ty - 20, 'capacidad +', '8', BP));
+    svg.appendChild(txt(208, ty - 9, 'reportes de salvaguardas', '7', MUTE));
     svg.appendChild(svgEl('rect', { x: 292, y: ty - 36, width: 56, height: 48, fill: SURF, stroke: BP, 'stroke-width': '2', rx: '3' }));
     svg.appendChild(txt(320, ty - 14, 'SAG', '9', BP));
     var gate = svgEl('line', { x1: 388, y1: ty - 18, x2: 388, y2: ty + 18, stroke: WARN, 'stroke-width': '3' });
     gate.appendChild(anim('opacity', '1;1;0;0;1', '0;0.5;0.56;0.94;1', period));
     svg.appendChild(gate);
-    var open = txt(388, ty - 26, 'gate opens', '7', WARN);
+    var open = txt(388, ty - 26, 'se abre la compuerta', '7', WARN);
     appear(open, 0.52, 0.05, 0.9, 0.04, period);
     svg.appendChild(open);
     var tc = svgEl('circle', { r: '5', fill: BP });
@@ -213,17 +213,17 @@
     var eye = svgEl('circle', { cx: 300, cy: ry, r: '4', fill: MUTE });
     eye.appendChild(anim('r', '4;4;5.5;4;4', '0;0.5;0.58;0.66;1', period));
     svg.appendChild(eye);
-    svg.appendChild(txt(300, ry + 28, 'observed', '7', MUTE));
+    svg.appendChild(txt(300, ry + 28, 'observado', '7', MUTE));
     var rc = svgEl('circle', { r: '5', fill: MUTE });
     appear(rc, 0.38, 0.04, 0.9, 0.04, period);
     rc.appendChild(motion('M48,' + ry + ' L472,' + ry, '0;0;1;1', '0;0.38;0.88;1', period));
     svg.appendChild(rc);
-    var nt = txt(420, ry - 12, 'no automatic trigger', '7', MUTE);
+    var nt = txt(420, ry - 12, 'sin disparador automático', '7', MUTE);
     appear(nt, 0.72, 0.06, 0.92, 0.04, period);
     svg.appendChild(nt);
-    svg.appendChild(txt(W / 2, H - 12, 'same capability, two buckets  ·  which lane it lives in decides whether it is gated or watched', '8.5', MUTE));
-    shell(host, 'TRACKED vs RESEARCH', 'gated or observed', svg,
-      'OpenAI Preparedness v2 splits categories in two. Tracked Categories trigger Capabilities and Safeguards Reports reviewed by the Safety Advisory Group before deployment. Research Categories, including Long-range Autonomy and Sandbagging, are monitored with only potential mitigations. DeepMind FSF v3 makes the same move by folding autonomy into its ML R&D and Cyber domains.');
+    svg.appendChild(txt(W / 2, H - 12, 'misma capacidad, dos categorías  ·  el carril en que vive decide si se le pone compuerta o se le observa', '8.5', MUTE));
+    shell(host, 'RASTREADO vs INVESTIGACIÓN', 'con compuerta u observado', svg,
+      'Preparedness v2 de OpenAI divide las categorías en dos. Las Tracked Categories disparan Capabilities and Safeguards Reports revisados por el Safety Advisory Group antes del despliegue. Las Research Categories, incluida la autonomía de largo alcance y el sandbagging, se monitorean solo con mitigaciones potenciales. DeepMind FSF v3 hace lo mismo al plegar la autonomía dentro de sus dominios de ML R&D y Cyber.');
   }
 
   // ── a5-horizon-fit: task dots scatter on a log-time axis, a logistic curve
@@ -234,12 +234,12 @@
     svg.appendChild(svgEl('line', { x1: 70, y1: 195, x2: 470, y2: 195, stroke: MUTE, 'stroke-width': '1.4' }));
     svg.appendChild(svgEl('line', { x1: 70, y1: 195, x2: 70, y2: 40, stroke: MUTE, 'stroke-width': '1.4' }));
     svg.appendChild(txt(70, 212, '1 min', '8', MUTE));
-    svg.appendChild(txt(270, 212, '1 hr', '8', MUTE));
-    svg.appendChild(txt(455, 212, '8 hr+', '8', MUTE));
-    svg.appendChild(txt(58, 58, '1.0', '8', MUTE, 'end'));
-    svg.appendChild(txt(58, 125, '0.5', '8', MUTE, 'end'));
-    svg.appendChild(txt(58, 196, '0.0', '8', MUTE, 'end'));
-    svg.appendChild(txt(40, 32, 'P(success)', '8', MUTE, 'start'));
+    svg.appendChild(txt(270, 212, '1 h', '8', MUTE));
+    svg.appendChild(txt(455, 212, '8 h+', '8', MUTE));
+    svg.appendChild(txt(58, 58, '1,0', '8', MUTE, 'end'));
+    svg.appendChild(txt(58, 125, '0,5', '8', MUTE, 'end'));
+    svg.appendChild(txt(58, 196, '0,0', '8', MUTE, 'end'));
+    svg.appendChild(txt(40, 32, 'P(éxito)', '8', MUTE, 'start'));
     var dx = [95, 140, 185, 240, 300, 360, 430];
     var dy = [60, 66, 80, 108, 152, 172, 182];
     var ok = [1, 1, 1, 1, 0, 0, 0], i;
@@ -270,11 +270,11 @@
     appear(hp, 0.62, 0.05, 0.95, 0.04, period);
     hp.appendChild(anim('r', '5.2;5.2;6;5.5;5.5', '0;0.62;0.68;0.74;1', period));
     svg.appendChild(hp);
-    var lab = txt(282, 140, 'time horizon', '9', WARN, 'start');
+    var lab = txt(282, 140, 'horizonte temporal', '9', WARN, 'start');
     appear(lab, 0.7, 0.06, 0.95, 0.04, period);
     svg.appendChild(lab);
-    shell(host, 'TIME HORIZON FIT', 'logistic through the tasks', svg,
-      'METR runs a model across HCAST, RE-Bench, and SWAA tasks spanning minutes to hours of expert time, then fits a logistic curve to success probability versus log expert-completion-time. The 50% crossing is the time horizon. It is an idealized upper bound measured without real consequences, not a deployment prediction.');
+    shell(host, 'AJUSTE DE HORIZONTE TEMPORAL', 'logística a través de las tareas', svg,
+      'METR ejecuta un modelo a través de tareas HCAST, RE-Bench y SWAA que abarcan de minutos a horas de tiempo experto, luego ajusta una curva logística a la probabilidad de éxito versus el logaritmo del tiempo experto de completación. El cruce del 50% es el horizonte temporal. Es una cota superior idealizada medida sin consecuencias reales, no una predicción de despliegue.');
   }
 
   // ── a5-four-risks: the CAIS quadrants light in sequence; organizational
@@ -282,7 +282,7 @@
   function fourRisks(host) {
     var W = 520, H = 250, period = 8;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    var qx = [113, 293], qy = [46, 128], names = ['malicious use', 'AI races', 'organizational risks', 'rogue AIs'];
+    var qx = [113, 293], qy = [46, 128], names = ['uso malicioso', 'carreras de IA', 'riesgos organizacionales', 'IAS descontroladas'];
     var i;
     for (i = 0; i < 4; i++) {
       var x = qx[i % 2], y = qy[i < 2 ? 0 : 1];
@@ -293,15 +293,15 @@
       else appear(hi, 0.04 + i * 0.12, 0.05, 0.14 + i * 0.12, 0.03, period);
       svg.appendChild(hi);
     }
-    var chips = ['safety culture', 'rigorous audits', 'infosec'];
+    var chips = ['cultura de seguridad', 'auditorías rigurosas', 'infosec'];
     for (i = 0; i < 3; i++) {
       var c = txt(qx[0] + 82, qy[1] + 38 + i * 13, chips[i], '7.5', MUTE);
       appear(c, 0.48 + i * 0.05, 0.06, 0.93, 0.04, period);
       svg.appendChild(c);
     }
-    svg.appendChild(txt(W / 2, H - 24, 'four societal-scale risk classes  ·  one of them is under your control', '9', MUTE));
-    shell(host, 'FOUR RISKS', 'the CAIS taxonomy', svg,
-      'The CAIS framework groups catastrophic AI risk into malicious use, AI races, organizational risks, and rogue AIs. The categories overlap: a rogue AI shipped by a lab that traded audits for speed in a race is all four at once. Organizational risk is the quadrant a practitioner can actually act on, which is why it holds the highlight.');
+    svg.appendChild(txt(W / 2, H - 24, 'cuatro clases de riesgo a escala societal  ·  una de ellas está bajo tu control', '9', MUTE));
+    shell(host, 'CUATRO RIESGOS', 'la taxonomía CAIS', svg,
+      'El marco CAIS agrupa el riesgo catastrófico de la IA en uso malicioso, carreras de IA, riesgos organizacionales y IAS descontroladas. Las categorías se solapan: una IA descontrolada lanzada por un laboratorio que cambió auditorías por velocidad en una carrera es las cuatro a la vez. El riesgo organizacional es el cuadrante sobre el que un profesional puede actuar de verdad, y por eso sostiene el destaque.');
   }
 
   // ── a5-primitive-radar: agent, handoff, shared state, orchestrator as four
@@ -312,10 +312,10 @@
     var cx = 260, cy = 122;
     svg.appendChild(svgEl('line', { x1: cx, y1: cy - 82, x2: cx, y2: cy + 82, stroke: SOFT, 'stroke-width': '1.2' }));
     svg.appendChild(svgEl('line', { x1: cx - 145, y1: cy, x2: cx + 145, y2: cy, stroke: SOFT, 'stroke-width': '1.2' }));
-    svg.appendChild(txt(cx, cy - 90, 'agent', '9', MUTE));
+    svg.appendChild(txt(cx, cy - 90, 'agente', '9', MUTE));
     svg.appendChild(txt(cx + 152, cy + 3, 'handoff', '9', MUTE, 'start'));
-    svg.appendChild(txt(cx, cy + 98, 'shared state', '9', MUTE));
-    svg.appendChild(txt(cx - 152, cy + 3, 'orchestrator', '9', MUTE, 'end'));
+    svg.appendChild(txt(cx, cy + 98, 'estado compartido', '9', MUTE));
+    svg.appendChild(txt(cx - 152, cy + 3, 'orquestador', '9', MUTE, 'end'));
     function pts(t) {
       return cx + ',' + (cy - 82 * t[0]) + ' ' + (cx + 145 * t[1]) + ',' + cy + ' ' +
         cx + ',' + (cy + 82 * t[2]) + ' ' + (cx - 145 * t[3]) + ',' + cy;
@@ -335,8 +335,8 @@
       svg.appendChild(nm);
     }
     svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: '3.5', fill: 'var(--ink,#1a1a1a)' }));
-    shell(host, 'PRIMITIVE RADAR', 'four axes, every framework', svg,
-      'Agent, handoff, shared state, orchestrator: four primitives span the whole design space. OpenAI Swarm leans on agents plus handoffs and leaves state to the caller. LangGraph puts weight on the StateGraph and a deterministic graph orchestrator. CrewAI leans on role-heavy agents with a manager process. Every new framework release is another shape on the same radar.');
+    shell(host, 'RADAR DE PRIMITIVAS', 'cuatro ejes, todo framework', svg,
+      'Agente, handoff, estado compartido, orquestador: cuatro primitivas abarcan todo el espacio de diseño. OpenAI Swarm se apoya en agentes más handoffs y deja el estado al invocador. LangGraph pone peso en el StateGraph y un orquestador de grafo determinista. CrewAI se apoya en agentes con roles pesados y un proceso gerente. Cada nueva versión de framework es otra forma en el mismo radar.');
   }
 
   // ── a5-og-narrator: an LLM alone closes few deals; splitting a deterministic
@@ -345,11 +345,11 @@
     var W = 520, H = 250, period = 8;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var y1 = 70, y2 = 165;
-    svg.appendChild(txt(42, y1 - 44, 'LLM ALONE', '8', MUTE, 'start'));
+    svg.appendChild(txt(42, y1 - 44, 'LLM SOLO', '8', MUTE, 'start'));
     svg.appendChild(svgEl('line', { x1: 40, y1: y1, x2: 330, y2: y1, stroke: SOFT, 'stroke-width': '1.2' }));
     svg.appendChild(svgEl('rect', { x: 140, y: y1 - 36, width: 100, height: 48, fill: SURF, stroke: MUTE, 'stroke-width': '2', rx: '3' }));
-    svg.appendChild(txt(190, y1 - 20, 'LLM decides', '8', MUTE));
-    svg.appendChild(txt(190, y1 - 9, 'and narrates', '7', MUTE));
+    svg.appendChild(txt(190, y1 - 20, 'el LLM decide', '8', MUTE));
+    svg.appendChild(txt(190, y1 - 9, 'y narra', '7', MUTE));
     var p1 = svgEl('circle', { r: '4.5', fill: MUTE });
     appear(p1, 0.02, 0.04, 0.32, 0.03, period);
     p1.appendChild(motion('M46,' + y1 + ' L324,' + y1, '0;0;1;1', '0;0.02;0.33;1', period));
@@ -357,11 +357,11 @@
     svg.appendChild(txt(42, y2 - 44, 'OG-NARRATOR', '8', BP, 'start'));
     svg.appendChild(svgEl('line', { x1: 40, y1: y2, x2: 330, y2: y2, stroke: SOFT, 'stroke-width': '1.2' }));
     svg.appendChild(svgEl('rect', { x: 96, y: y2 - 36, width: 88, height: 48, fill: SURF, stroke: BP, 'stroke-width': '2', rx: '3' }));
-    svg.appendChild(txt(140, y2 - 20, 'offer generator', '7.5', BP));
-    svg.appendChild(txt(140, y2 - 9, 'deterministic', '7', MUTE));
+    svg.appendChild(txt(140, y2 - 20, 'generador de ofertas', '7.5', BP));
+    svg.appendChild(txt(140, y2 - 9, 'determinista', '7', MUTE));
     svg.appendChild(svgEl('rect', { x: 208, y: y2 - 36, width: 88, height: 48, fill: SURF, stroke: WARN, 'stroke-width': '2', rx: '3' }));
-    svg.appendChild(txt(252, y2 - 20, 'LLM narrator', '7.5', WARN));
-    svg.appendChild(txt(252, y2 - 9, 'words only', '7', MUTE));
+    svg.appendChild(txt(252, y2 - 20, 'narrador LLM', '7.5', WARN));
+    svg.appendChild(txt(252, y2 - 9, 'solo palabras', '7', MUTE));
     var p2 = svgEl('circle', { r: '4.5', fill: BP });
     appear(p2, 0.4, 0.04, 0.78, 0.03, period);
     p2.appendChild(motion('M46,' + y2 + ' L324,' + y2, '0;0;0.33;0.33;0.72;0.72;1;1', '0;0.4;0.5;0.55;0.62;0.67;0.76;1', period));
@@ -370,15 +370,15 @@
     var b1 = svgEl('rect', { x: 360, y: y1 - 7, width: 0, height: 14, fill: MUTE });
     grow(b1, 'width', 0, 29, 0.3, 0.14, period);
     svg.appendChild(b1);
-    svg.appendChild(txt(415, y1 + 24, '26.7% deals', '8', MUTE));
+    svg.appendChild(txt(415, y1 + 24, '26,7% de acuerdos', '8', MUTE));
     svg.appendChild(svgEl('rect', { x: 360, y: y2 - 7, width: 110, height: 14, fill: SURF, stroke: SOFT, 'stroke-width': '1' }));
     var b2 = svgEl('rect', { x: 360, y: y2 - 7, width: 0, height: 14, fill: BP });
     grow(b2, 'width', 0, 98, 0.76, 0.16, period);
     svg.appendChild(b2);
-    svg.appendChild(txt(415, y2 + 24, '88.9% deals', '8', BP));
-    svg.appendChild(txt(W / 2, H - 12, 'decide the number, then narrate it  ·  decoupling mechanism from language wins', '8.5', MUTE));
-    shell(host, 'OG-NARRATOR', 'numbers, then words', svg,
-      'LLMs conflate deciding an offer with narrating it, and close only 26.7% of tightly-parameterized bargains; scale does not fix it. OG-Narrator splits the two: a deterministic offer generator computes each numeric move and the LLM only writes the accompanying message. Deal rate jumps to 88.9%, echoing Contract Net: keep the mechanism separate from the communication layer.');
+    svg.appendChild(txt(415, y2 + 24, '88,9% de acuerdos', '8', BP));
+    svg.appendChild(txt(W / 2, H - 12, 'decide el número, luego narralo  ·  desacoplar el mecanismo del lenguaje gana', '8.5', MUTE));
+    shell(host, 'OG-NARRATOR', 'números, luego palabras', svg,
+      'Los LLMs confunden decidir una oferta con narrarla, y cierran solo el 26,7% de las negociaciones fuertemente parametrizadas; la escala no lo arregla. OG-Narrator separa las dos cosas: un generador de ofertas determinista calcula cada movimiento numérico y el LLM solo escribe el mensaje acompañante. La tasa de acuerdos salta a 88,9%, en eco de Contract Net: mantén el mecanismo separado de la capa de comunicación.');
   }
 
   // ── a5-memory-reflection: observations stack into a stream, a reflection
@@ -387,11 +387,11 @@
     var W = 520, H = 250, period = 9;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var sx = 70, ey = [196, 170, 144, 118, 92], i;
-    svg.appendChild(txt(sx + 60, 44, 'memory stream', '8', MUTE));
+    svg.appendChild(txt(sx + 60, 44, 'flujo de memoria', '8', MUTE));
     for (i = 0; i < 5; i++) {
       var g = svgEl('g', {});
       g.appendChild(svgEl('rect', { x: sx, y: ey[i], width: 120, height: 20, fill: SURF, stroke: SOFT, 'stroke-width': '1.2', rx: '2' }));
-      g.appendChild(txt(sx + 60, ey[i] + 13, 'observation', '7.5', 'var(--ink-soft,#555)'));
+      g.appendChild(txt(sx + 60, ey[i] + 13, 'observación', '7.5', 'var(--ink-soft,#555)'));
       appear(g, 0.03 + i * 0.055, 0.05, 0.96, 0.03, period);
       svg.appendChild(g);
     }
@@ -404,8 +404,8 @@
     var refl = svgEl('g', {});
     var ell = svgEl('ellipse', { cx: rx, cy: ry, rx: '56', ry: '30', fill: SURF, stroke: WARN, 'stroke-width': '2' });
     refl.appendChild(ell);
-    refl.appendChild(txt(rx, ry - 2, 'reflection', '9', WARN));
-    refl.appendChild(txt(rx, ry + 12, 'higher-order synthesis', '6.5', MUTE));
+    refl.appendChild(txt(rx, ry - 2, 'reflexión', '9', WARN));
+    refl.appendChild(txt(rx, ry + 12, 'síntesis de orden superior', '6.5', MUTE));
     appear(refl, 0.46, 0.06, 0.96, 0.03, period);
     ell.appendChild(anim('rx', '53;53;57;56;56', '0;0.46;0.52;0.58;1', period));
     svg.appendChild(refl);
@@ -414,21 +414,21 @@
     svg.appendChild(back);
     var ne = svgEl('g', {});
     ne.appendChild(svgEl('rect', { x: sx, y: 56, width: 120, height: 20, fill: SURF, stroke: WARN, 'stroke-width': '1.6', rx: '2' }));
-    ne.appendChild(txt(sx + 60, 69, 'reflection', '7.5', WARN));
+    ne.appendChild(txt(sx + 60, 69, 'reflexión', '7.5', WARN));
     appear(ne, 0.66, 0.06, 0.96, 0.03, period);
     svg.appendChild(ne);
     var pl = svgEl('g', {});
     pl.appendChild(svgEl('rect', { x: rx - 46, y: 172, width: 92, height: 34, fill: SURF, stroke: BP, 'stroke-width': '2', rx: '3' }));
     pl.appendChild(txt(rx, 186, 'plan', '9', BP));
-    pl.appendChild(txt(rx, 199, 'day, hour, action', '6.5', MUTE));
+    pl.appendChild(txt(rx, 199, 'día, hora, acción', '6.5', MUTE));
     appear(pl, 0.78, 0.06, 0.96, 0.03, period);
     svg.appendChild(pl);
     var pln = svgEl('line', { x1: rx, y1: ry + 32, x2: rx, y2: 170, stroke: BP, 'stroke-width': '1.4' });
     appear(pln, 0.74, 0.05, 0.96, 0.03, period);
     svg.appendChild(pln);
-    svg.appendChild(txt(W / 2, H - 12, 'observe, reflect, plan  ·  reflections re-enter the stream and are retrieved like any memory', '8.5', MUTE));
-    shell(host, 'GENERATIVE AGENT LOOP', 'stream, reflect, plan', svg,
-      'Smallville agents keep an append-only memory stream scored by recency, importance, and relevance. Periodically the agent synthesizes recent memories into a reflection, which drops back into the stream and feeds top-down plans from day level to action level. Ablate any of the three and believability drops: this loop is what let one seeded party idea spread through 24 unscripted agents.');
+    svg.appendChild(txt(W / 2, H - 12, 'observar, reflexionar, planificar  ·  las reflexiones reingresan al flujo y se recuperan como cualquier memoria', '8.5', MUTE));
+    shell(host, 'BUCLE DEL AGENTE GENERATIVO', 'flujo, reflexionar, planificar', svg,
+      'Los agentes de Smallville mantienen un flujo de memoria de solo adición puntuado por recencia, importancia y relevancia. Periódicamente el agente sintetiza memorias recientes en una reflexión, que vuelve al flujo y alimenta planes de arriba abajo desde el nivel de día hasta el nivel de acción. Elimina cualquiera de las tres y baja la verosimilitud: este bucle es lo que permitió que una idea de fiesta sembrada se propagara por 24 agentes no guionizados.');
   }
 
   // ── a5-retry-cascade: one payment failure fans out into multiplying retries
@@ -436,13 +436,13 @@
   function retryCascade(host) {
     var W = 520, H = 250, period = 8;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    var bx = [90, 250, 410], by = 100, names = ['payment', 'orders', 'inventory'], i;
+    var bx = [90, 250, 410], by = 100, names = ['pagos', 'órdenes', 'inventario'], i;
     svg.appendChild(svgEl('line', { x1: bx[0], y1: by, x2: bx[2], y2: by, stroke: SOFT, 'stroke-width': '1.2' }));
     for (i = 0; i < 3; i++) {
       svg.appendChild(svgEl('rect', { x: bx[i] - 40, y: by - 20, width: 80, height: 40, fill: SURF, stroke: i === 0 ? WARN : BP, 'stroke-width': '2', rx: '3' }));
       svg.appendChild(txt(bx[i], by + 4, names[i], '9', i === 0 ? WARN : BP));
     }
-    var fail = txt(bx[0], by - 30, 'fail', '9', WARN);
+    var fail = txt(bx[0], by - 30, 'falla', '9', WARN);
     appear(fail, 0.03, 0.04, 0.5, 0.03, period);
     svg.appendChild(fail);
     for (i = 0; i < 2; i++) {
@@ -461,7 +461,7 @@
     var load = svgEl('rect', { x: bx[2] - 40, y: 140, width: 6, height: 10, fill: WARN });
     grow(load, 'width', 6, 80, 0.28, 0.24, period);
     svg.appendChild(load);
-    var tenx = txt(bx[2], 168, '10x load', '8', WARN);
+    var tenx = txt(bx[2], 168, 'carga 10x', '8', WARN);
     appear(tenx, 0.46, 0.05, 0.94, 0.03, period);
     svg.appendChild(tenx);
     var brk = svgEl('line', { x1: 330, y1: by - 26, x2: 330, y2: by + 26, stroke: WARN, 'stroke-width': '3' });
@@ -474,9 +474,9 @@
     appear(late, 0.68, 0.03, 0.8, 0.02, period);
     late.appendChild(motion('M' + (bx[1] + 42) + ',' + by + ' L326,' + by, '0;0;1;1', '0;0.68;0.8;1', period));
     svg.appendChild(late);
-    svg.appendChild(txt(W / 2, H - 12, '1 failure, 2 retries, 4 retries  ·  coordination failures are 36.9% of MAST traces', '8.5', MUTE));
-    shell(host, 'RETRY CASCADE', 'the storm and the breaker', svg,
-      'MAST puts coordination failures at 36.94% of 1642 multi-agent execution traces, and the retry storm is the canonical cascade: a payment failure triggers order retries, each order retry triggers inventory retries, and the inventory service sees 10x load within seconds. A circuit breaker between tiers is the mitigation that turns an amplifying chain back into one contained failure.');
+    svg.appendChild(txt(W / 2, H - 12, '1 falla, 2 reintentos, 4 reintentos  ·  los fallos de coordinación son el 36,9% de las trazas MAST', '8.5', MUTE));
+    shell(host, 'CASCADA DE REINTENTOS', 'la tormenta y el circuit breaker', svg,
+      'MAST sitúa los fallos de coordinación en el 36,94% de 1642 trazas de ejecución multiagente, y la tormenta de reintentos es la cascada canónica: una falla de pago dispara reintentos de órdenes, cada reintento de orden dispara reintentos de inventario, y el servicio de inventario ve carga 10x en segundos. Un circuit breaker entre niveles es la mitigación que convierte una cadena amplificante de vuelta en una sola falla contenida.');
   }
 
   // ── a5-bench-gap: the same frontier model as two columns, tall on Verified
@@ -505,19 +505,19 @@
     svg.appendChild(pl);
     svg.appendChild(txt(vx + cw / 2, base + 16, 'SWE-bench Verified', '8', MUTE));
     svg.appendChild(txt(px + cw / 2, base + 16, 'SWE-bench Pro', '8', MUTE));
-    svg.appendChild(txt(px + cw / 2, base + 29, '10+ line tasks', '7', MUTE));
+    svg.appendChild(txt(px + cw / 2, base + 29, 'tareas de 10+ líneas', '7', MUTE));
     var dash = svgEl('line', { x1: vx + cw, y1: base - vh, x2: px + cw, y2: base - vh, stroke: BP, 'stroke-width': '1.2', 'stroke-dasharray': '4 3' });
     appear(dash, 0.56, 0.06, 0.95, 0.04, period);
     svg.appendChild(dash);
     var gap = svgEl('line', { x1: px + cw + 12, y1: base - vh, x2: px + cw + 12, y2: base - ph, stroke: WARN, 'stroke-width': '1.4' });
     appear(gap, 0.62, 0.06, 0.95, 0.04, period);
     svg.appendChild(gap);
-    var gl = txt(px + cw + 20, base - (vh + ph) / 2, 'generalization gap', '8', WARN, 'start');
+    var gl = txt(px + cw + 20, base - (vh + ph) / 2, 'brecha de generalización', '8', WARN, 'start');
     appear(gl, 0.68, 0.06, 0.95, 0.04, period);
     svg.appendChild(gl);
-    svg.appendChild(txt(W / 2, H - 12, 'same model, two task distributions  ·  passing Verified is not evidence of generalization', '8.5', MUTE));
-    shell(host, 'BENCHMARK GAP', 'Verified vs Pro', svg,
-      'Frontier models score 70%+ on SWE-bench Verified and about 23% on SWE-bench Pro, whose 1865 problems require 10+ line changes across 41 repos. Verified is near saturation, partially contaminated, and padded by an easy tail of one-to-two-line tasks. Pro is the uncontaminated reality check: read any leaderboard claim against both columns.');
+    svg.appendChild(txt(W / 2, H - 12, 'mismo modelo, dos distribuciones de tareas  ·  aprobar Verified no es evidencia de generalización', '8.5', MUTE));
+    shell(host, 'BRECHA DE BENCHMARK', 'Verified vs Pro', svg,
+      'Los modelos frontera puntúan 70%+ en SWE-bench Verified y alrededor de 23% en SWE-bench Pro, cuyos 1865 problemas requieren cambios de 10+ líneas en 41 repos. Verified está cerca de la saturación, parcialmente contaminado, y relleno por una cola fácil de tareas de una o dos líneas. Pro es la comprobación de realidad sin contaminación: lee cualquier afirmación de leaderboard contra ambas columnas.');
   }
 
   // ── a5-orchestrator-scale: a lead agent spawns 1, then 3, then 10+ subagents
@@ -527,7 +527,7 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var cx = 260, cy = 110, i;
     var win = [[0.02, 0.3], [0.35, 0.63], [0.68, 0.96]];
-    var phases = ['simple query: 1 subagent', 'medium: 3 subagents', 'complex research: 10+ subagents'];
+    var phases = ['consulta simple: 1 subagente', 'media: 3 subagentes', 'investigación compleja: 10+ subagentes'];
     function dot(ang, r, w, stag) {
       var x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
       var d = svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: '6', fill: SURF, stroke: BP, 'stroke-width': '1.8' });
@@ -539,9 +539,9 @@
     for (i = 0; i < 3; i++) dot(-Math.PI / 2 + i * 2.09, 68, win[1], i * 0.025);
     for (i = 0; i < 8; i++) dot(i * Math.PI / 4, 88, win[2], i * 0.02);
     svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: '32', fill: SURF, stroke: BP, 'stroke-width': '2.5' }));
-    svg.appendChild(txt(cx, cy - 7, 'lead', '9', BP));
-    svg.appendChild(txt(cx, cy + 5, 'plans +', '7', MUTE));
-    svg.appendChild(txt(cx, cy + 15, 'synthesizes', '7', MUTE));
+    svg.appendChild(txt(cx, cy - 7, 'líder', '9', BP));
+    svg.appendChild(txt(cx, cy + 5, 'planifica +', '7', MUTE));
+    svg.appendChild(txt(cx, cy + 15, 'sintetiza', '7', MUTE));
     for (i = 0; i < 3; i++) {
       var pt = txt(cx, 226, phases[i], '9', i === 2 ? WARN : BP);
       appear(pt, win[i][0], 0.05, win[i][1], 0.025, period);
@@ -552,9 +552,9 @@
     tk.appendChild(anim('width', '5;5;14;14;32;32;80;80', '0;0.05;0.28;0.38;0.6;0.7;0.94;1', period));
     svg.appendChild(tk);
     svg.appendChild(txt(440, 70, '15x tokens', '8', WARN));
-    svg.appendChild(txt(W / 2, H - 12, 'scale effort to query complexity  ·  each subagent buys a fresh context window', '8.5', MUTE));
-    shell(host, 'ORCHESTRATOR SCALE', 'spawn to match the query', svg,
-      'Anthropic\'s Research system scales effort to query complexity: one agent with a few tool calls for simple lookups, three for medium queries, ten or more parallel subagents for complex research. It beat single-agent Opus 4 by 90.2%, token usage alone explained 80% of BrowseComp variance, and the bill is 15x tokens per query plus rainbow deploys for the long-running agents.');
+    svg.appendChild(txt(W / 2, H - 12, 'escala el esfuerzo a la complejidad de la consulta  ·  cada subagente compra una ventana de contexto fresca', '8.5', MUTE));
+    shell(host, 'ESCALA DEL ORQUESTADOR', 'spawn para igualar la consulta', svg,
+      'El sistema Research de Anthropic escala el esfuerzo a la complejidad de la consulta: un agente con unas pocas llamadas a herramientas para búsquedas simples, tres para consultas medias, diez o más subagentes paralelos para investigación compleja. Superó a Opus 4 de agente único por 90,2%, el uso de tokens por sí solo explicó el 80% de la varianza de BrowseComp, y la factura son 15x tokens por consulta más despliegues rainbow para los agentes de larga duración.');
   }
 
   LF.register({

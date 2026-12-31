@@ -29,7 +29,7 @@ flowchart LR
   Router[AGENTS.md] --> Rules[docs/agent-rules.md]
   Rules --> Checker[rule_checker.py]
   Checker --> Report[rule_report.json]
-  Report --> Reviewer[Reviewer]
+  Report --> Reviewer[Revisor]
 ```
 
 ### Cinco categorías que cubren la mayoría de las reglas
@@ -52,9 +52,9 @@ Cada regla tiene un slug, una categoría, una descripción de una línea y un ca
 
 Las reglas viven una por encabezado en un único archivo markdown. Los cambios de nombre son visibles en los diffs. Las reglas nuevas se colocan al principio de su categoría. Las reglas obsoletas se eliminan, no se dejan comentadas, porque el workbench es la fuente de verdad, no el registro del chat sobre cómo se sentía el equipo el trimestre pasado.
 
-### Reglas frente a guardrails del framework
+### Reglas frente a salvaguardas del framework
 
-Los guardrails del framework (OpenAI Agents SDK guardrails, LangGraph interrupts) hacen cumplir las reglas a nivel de runtime. El conjunto de reglas de esta lección es el contrato legible por humanos y revisable que esos guardrails implementan. Necesitas ambos: el runtime detecta violaciones durante un turno, y el conjunto de reglas demuestra que el runtime está haciendo lo correcto.
+Las salvaguardas del framework (salvaguardas del SDK de agentes de OpenAI e interrupciones de LangGraph) hacen cumplir las reglas durante la ejecución. El conjunto de reglas de esta lección es el contrato legible por humanos y revisable que esos salvaguardas implementan. Necesitas ambos: el runtime detecta violaciones durante un turno, y el conjunto de reglas demuestra que el runtime está haciendo lo correcto.
 
 ### Divulgación progresiva: un mapa, no una enciclopedia
 
@@ -63,13 +63,13 @@ La razón por la que `AGENTS.md` sigue creciendo es que cada incidente añade un
 La solución no es un archivo más corto. Es un archivo en capas. El router raíz se mantiene lo bastante pequeño para leerse en cada sesión y no contiene nada más que punteros. La profundidad vive en archivos de tema que el agente carga solo cuando la tarea los toca. Dale al agente un mapa, no la enciclopedia entera, y deja que camine hasta la página que necesita.
 
 ```
-AGENTS.md                  # router, < 50 lines: what this repo is, where to look, the 5 hard rules
+AGENTS.md                  # router, < 50 líneas: qué es este repo, dónde mirar, las 5 reglas duras
 docs/
-  agent-rules.md           # the full rule set (this lesson)
-  architecture.md          # loaded when the task touches module boundaries
-  testing.md               # loaded when the task writes or runs tests
-  deploy.md                # loaded only for release work, gated behind an approval rule
-feature_list.json          # the backlog (Phase 14 · 36)
+  agent-rules.md           # el conjunto completo de reglas (esta lección)
+  architecture.md          # se carga cuando la tarea toca límites de módulo
+  testing.md               # se carga cuando la tarea escribe o ejecuta pruebas
+  deploy.md                # se carga solo para trabajo de release, protegido por una regla de aprobación
+feature_list.json          # el backlog (Fase 14 · 36)
 ```
 
 | Nivel | Vive en | Cuándo se lee | Presupuesto de tamaño |
@@ -116,7 +116,7 @@ Tres patrones separan un conjunto de reglas que dura un trimestre de otro que se
 En producción:
 
 - Claude Code, Codex y Cursor leen las reglas al inicio de la sesión y las citan cuando rechazan acciones. El verificador las vuelve a ejecutar en CI para detectar la deriva silenciosa.
-- Los guardrails de OpenAI Agents SDK registran las mismas comprobaciones como guardrails de entrada y de salida. El markdown es la superficie de documentación; el SDK es la superficie de runtime.
+- Las salvaguardas de OpenAI Agents SDK registran las mismas comprobaciones como salvaguardas de entrada y de salida. El markdown es la superficie de documentación; el SDK es la superficie de runtime.
 - Los interrupts de LangGraph se disparan cuando un nodo en ejecución viola una regla. El manejador del interrupt lee la regla, pregunta al humano y reanuda.
 
 El conjunto de reglas es portable entre los tres porque es solo markdown más nombres de funciones.

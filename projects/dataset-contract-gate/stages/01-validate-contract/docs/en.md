@@ -1,40 +1,40 @@
-# Validate an explicit quality contract
+# Valida un contrato de calidad explícito
 
-> Quarantine invalid records and fail ingestion on explicit dataset rules.
+> Aísla los registros inválidos y bloquea la ingesta ante reglas de conjunto de datos explícitas.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Basic Python dictionaries and lists
-**Time:** ~120 minutes
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Requisitos previos:** Diccionarios y listas básicos de Python
+**Tiempo:** ~120 minutos
 
-## Learning Objectives
+## Objetivos de aprendizaje
 
-- Implement the public function contract and reject unsupported input.
-- Predict the worked example before running the tool.
-- Explain the failure cases with stored evidence.
-- Reuse the output in the next pipeline stage.
+- Implementa el contrato de función público y rechaza la entrada no admitida.
+- Predice el ejemplo resuelto antes de ejecutar la herramienta.
+- Explica los casos de fallo con la evidencia almacenada.
+- Reutiliza la salida en la siguiente etapa del pipeline.
 
-## What you build
+## Qué vas a construir
 
-Require version=1 and a nonempty fields object. Each field declares type string, integer, number or boolean; optional required is Boolean. Numeric min/max must be finite and ordered. enum is a nonempty list of the declared type. unique contains distinct declared field names. min_rows/max_rows are nonnegative integers. Unknown rules fail closed.
+Exige version=1 y un objeto fields no vacío. Cada campo declara type string, integer, number o boolean; required es opcional y de tipo booleano. Los límites numéricos min/max deben ser finitos y estar ordenados. enum es una lista no vacía del tipo declarado. unique contiene nombres de campos declarados distintos. min_rows/max_rows son enteros no negativos. Las reglas desconocidas fallan a cerradas.
 
 ```text
 validate_contract(contract) -> dict
 ```
 
-## Work through one example
+## Resuelve un ejemplo
 
 ```python
 validate_contract({'version': 1, 'fields': {'id': {'type': 'string'}}})['version']
 ```
 
-Expected value:
+Valor esperado:
 
 ```text
 1
 ```
 
-Validate the policy before looking at data. A typo such as `minimum` must not silently disable a bound. Python considers True an integer in isinstance checks, so use exact type checks when distinguishing Boolean policy flags from numeric bounds.
+Valida la política antes de mirar los datos. Una errata como `minimum` no debe desactivar un límite en silencio. Python considera True un entero en las comprobaciones con isinstance, así que usa comprobaciones exactas de tipo para distinguir los indicadores booleanos de la política de los límites numéricos.
 
 ## Interactive Lab
 
@@ -42,35 +42,33 @@ Validate the policy before looking at data. A typo such as `minimum` must not si
 pj-dataset-contract-gate-1
 ```
 
-Change one input in the mechanism. Predict which intermediate value should change, then compare the calculated receipt. The diagram illustrates this stage's contract; the local grader tests your actual Python code.
+Cambia una entrada del mecanismo. Predice qué valor intermedio debe cambiar y luego compara el recibo calculado. El diagrama ilustra el contrato de esta etapa; el calificador local prueba tu código Python real.
 
 ## Build it
 
-Open the `main.py` in your learner workspace. Implement this stage's function with explicit data structures. Preserve the prior stage contracts. The CLI and HTML renderer were supplied at initialization; they do not replace the implementation you are writing. Stage tests import `PROJECT_WORKSPACE`, so editing an instructor file does not complete your version.
+Abre el `main.py` de tu espacio de trabajo de aprendizaje. Implementa la función de esta etapa con estructuras de datos explícitas. Conserva los contratos de las etapas anteriores. La CLI y el renderizador HTML se suministraron en la inicialización; no sustituyen la implementación que estás escribiendo. Las pruebas de la etapa importan `PROJECT_WORKSPACE`, así que editar un archivo del instructor no completa tu versión.
 
-## Failure cases
+## Casos de fallo
 
-Reject unsupported version, unknown keys, missing fields, inverted bounds, incompatible enums and uniqueness rules targeting nonexistent columns.
+Rechaza una versión no admitida, claves desconocidas, campos faltantes, límites invertidos, enum incompatibles y reglas de unicidad que apunten a columnas inexistentes.
 
-## Verify it
+## Comprueba el resultado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py dataset-contract-gate --stage 1 --path learning-artifacts/dataset-contract-gate --strict
 ```
 
-The grader is cumulative. Read the first failed assertion, reproduce it with the smallest input and fix the responsible function. It checks ordinary cases, boundary conditions, malformed values and independent fixtures. The instructor-only equivalent is `--stage 1 --solution --strict`.
+El calificador es acumulativo. Lee la primera aserción fallida, reprodúcela con la entrada más pequeña y corrige la función responsable. Comprueba casos ordinarios, condiciones de frontera, valores mal formados y fixtures independientes. El equivalente solo para instructores es `--stage 1 --solution --strict`.
 
-## Use it and extend it
+## Usa y amplía la solución
 
-After all four stages pass, use the supplied CLI with your own JSONL:
+Cuando pasen las cuatro etapas, usa la CLI suministrada con tu propio JSONL:
 
 ```bash
 cd learning-artifacts/dataset-contract-gate
 python3 cli.py samples/input.jsonl --contract samples/contract.json --output demo-output
 ```
 
-Write one additional held-out case that differs from the worked example. Explain why its result follows from the contract rather than matching a hardcoded sample.
-
-Keep unsupported behavior explicit. Extending the accepted input format requires new contract examples and tests before changing the implementation.
+Escribe un caso adicional reservado que difiera del ejemplo resuelto. Explica por qué su resultado se deduce del contrato y no de coincidir con una muestra fija. Mantén explícito el comportamiento no admitido. Ampliar el formato de entrada aceptado exige nuevos ejemplos de contrato y pruebas antes de cambiar la implementación.

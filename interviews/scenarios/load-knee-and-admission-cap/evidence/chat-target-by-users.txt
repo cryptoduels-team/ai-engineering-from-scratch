@@ -4,7 +4,7 @@ lines: 19-24
 lang: text
 note: Lee la columna de salida y la columna de proporción juntas, fila por fila.
 ---
-| Users, L4 full-clock session | Output tok/s | Median TTFT | P99 ITL | Share of requests that met the target | Median SM clock |
+| Usuarios, sesión L4 a clock completo | Salida tok/s | TTFT mediano | P99 ITL | Parte de peticiones que cumplieron la meta | Reloj SM mediano |
 |---|---|---|---|---|---|
 | 8 | 112.8 | 0.25 s | 67 ms | 75% | 1,485 MHz |
 | 16 | 201.3 | 0.29 s | 85 ms | 64% | 1,455 MHz |

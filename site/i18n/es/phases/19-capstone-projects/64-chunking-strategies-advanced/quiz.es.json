@@ -1,6 +1,6 @@
 {
   "lesson": "64-chunking-strategies-advanced",
-  "title": "Chunking Strategies, Compared",
+  "title": "Estrategias de chunking, comparadas",
   "questions": [
     {
       "stage": "pre",
@@ -8,7 +8,7 @@
       "options": [
         "Porque el LLM nunca lee los chunks",
         "Porque BM25 no tiene ningún papel en el RAG moderno",
-        "Porque ningún embedding, reranker ni LLM posterior puede recuperar un span de respuesta que fue cortado en piezas incoherentes",
+        "Porque si el pasaje que contiene la respuesta se divide en fragmentos sin sentido, ni los embeddings ni el modelo de reordenación ni el LLM pueden reconstruirlo de forma fiable",
         "Porque el modelo de embeddings queda fijo en el entrenamiento"
       ],
       "correct": 2,

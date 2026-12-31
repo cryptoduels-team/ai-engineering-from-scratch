@@ -30,7 +30,7 @@ const tool = summary.tool_runs.find(t => t.name === 'send_email');
 const lanes = [
   { title: 'Agent Chat UI', sub: 'navegador', hue: 'violet', draw: (f, x) => flat.terminal(f, x, 18, 'violet', { w: 40, h: 34 }) },
   { title: 'Agent Server', sub: 'langgraph dev', hue: 'indigo', draw: (f, x) => flat.unit(f, x, 22, 'indigo', { w: 34, h: 30 }) },
-  { title: 'grafo de agent', sub: 'create_agent, Ollama', hue: 'plum', draw: (f, x) => flat.tower(f, x, 18, 'plum', { w: 34, h: 34 }) },
+  { title: 'grafo del agente', sub: 'create_agent, Ollama', hue: 'plum', draw: (f, x) => flat.tower(f, x, 18, 'plum', { w: 34, h: 34 }) },
 ];
 const cx = [70, 340, 540];
 
@@ -42,8 +42,8 @@ const groups = [
   ] },
   { hue: 'ink', rows: [
     [0, 1, 'call', 'POST runs/stream  input.messages', `${ask.body_shape.stream_mode.join(', ')}; on_disconnect ${ask.body_shape.on_disconnect}`],
-    [1, 2, 'call', 'run', 'model call'],
-    [2, 1, 'reply', 'mensaje AI, tool call completa', `${s(ask.timing.server_first_model_output_s)} después del POST`],
+    [1, 2, 'call', 'run', 'llamada al modelo'],
+    [2, 1, 'reply', 'mensaje AI, llamada a herramienta completa', `${s(ask.timing.server_first_model_output_s)} después del POST`],
     [1, 0, 'event', `messages: ${ask.timing.sse_first_ai_value}`, `tarjeta de tool pintada ${s(ask.timing.ui_minus_sse_s)} después`],
     [1, 0, 'state', 'values: __interrupt__', `${count(askEvents, 'values')} events de values, ${count(askEvents, 'messages')} de messages`],
     [0, 1, 'call', `POST /history  limit ${askHistory.body_shape.limit}`, 'después de cada run'],
@@ -61,8 +61,8 @@ const HEIGHT = 112 + groups.reduce((sum, g) => sum + g.rows.length * 40 + 10, 0)
 
 module.exports = figure('fig-8-2', {
   height: HEIGHT,
-  title: 'Las requests de Agent Chat UI para una aprobación',
-  desc: `Tres líneas de vida: Agent Chat UI en el navegador, Agent Server bajo langgraph dev, y el grafo de agent en Ollama. Paso 1, al cargar la UI llama GET /info y POST /threads/search con graph_id ${search.body_shape.metadata.graph_id} y limit ${search.body_shape.limit}, y el primer mensaje de un thread llama POST /threads. Paso 2, el mensaje es POST runs/stream con stream modes ${ask.body_shape.stream_mode.join(', ')} y on_disconnect ${ask.body_shape.on_disconnect}. El modelo devuelve la call completa ${ask.timing.sse_first_ai_value} ${s(ask.timing.server_first_model_output_s)} después del POST, un event messages la trae, y un event values trae __interrupt__. La UI luego llama POST /history. Paso 3, Approve envía POST runs/stream con command.resume decisions ${resume.body_shape['command.resume'].decisions.map(d => d.type).join(', ')}, on_disconnect ${resume.body_shape.on_disconnect} y stream_resumable ${resume.body_shape.stream_resumable}. La herramienta corre, el primer token llega ${s(resume.timing.sse_first_ai_event_s)} después del POST, y la UI lo pinta ${s(resume.timing.ui_minus_sse_s)} después.`,
+  title: 'Las peticiones de Agent Chat UI para una aprobación',
+  desc: `Tres líneas de vida: Agent Chat UI en el navegador, Agent Server bajo langgraph dev, y el grafo del agente en Ollama. Paso 1, al cargar la UI llama GET /info y POST /threads/search con graph_id ${search.body_shape.metadata.graph_id} y limit ${search.body_shape.limit}, y el primer mensaje de un thread llama POST /threads. Paso 2, el mensaje es POST runs/stream con stream modes ${ask.body_shape.stream_mode.join(', ')} y on_disconnect ${ask.body_shape.on_disconnect}. El modelo devuelve la llamada completa ${ask.timing.sse_first_ai_value} ${s(ask.timing.server_first_model_output_s)} después del POST, un evento messages la trae, y un evento values trae __interrupt__. La UI luego llama POST /history. Paso 3, Approve envía POST runs/stream con command.resume decisions ${resume.body_shape['command.resume'].decisions.map(d => d.type).join(', ')}, on_disconnect ${resume.body_shape.on_disconnect} y stream_resumable ${resume.body_shape.stream_resumable}. La herramienta corre, el primer token llega ${s(resume.timing.sse_first_ai_event_s)} después del POST, y la UI lo pinta ${s(resume.timing.ui_minus_sse_s)} después.`,
 }, f => {
   lanes.forEach((lane, index) => {
     lane.draw(f, cx[index]);

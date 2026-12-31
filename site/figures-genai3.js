@@ -61,16 +61,16 @@
         svg.appendChild(svgEl('polygon', { points: (axe - 6) + ',' + (by + size / 2 - 4) + ' ' + axe + ',' + (by + size / 2) + ' ' + (axe - 6) + ',' + (by + size / 2 + 4), fill: MUTE }));
       }
     });
-    svg.appendChild(txt(W / 2, 30, 'predict each scale in one pass, conditioned on all coarser scales', 11, MUTE));
-    frame(host, 'NEXT-SCALE PREDICTION', 'coarse to fine', svg,
-      'VAR generates an image as a sequence of resolutions, not pixels in raster order. It predicts a 1x1 token summary, then a 2x2 grid, then 4x4, then 8x8, each scale produced in a single parallel pass and conditioned on every coarser scale before it. The generation-order problem of pixel-by-pixel models disappears.');
+    svg.appendChild(txt(W / 2, 30, 'predice cada escala en una pasada, condicionada a todas las escalas más gruesas', 11, MUTE));
+    frame(host, 'PREDICCIÓN DE ESCALA SIGUIENTE', 'de grueso a fino', svg,
+      'VAR genera una imagen como una secuencia de resoluciones, no como píxeles en orden raster. Predice un resumen de tokens 1x1, luego una cuadrícula 2x2, luego 4x4, luego 8x8; cada escala se produce en una sola pasada paralela y condicionada a toda escala más gruesa anterior. El problema del orden de generación de los modelo píxel por píxel desaparece.');
   }
 
   // ── gx-fid-distributions: FID as distance between two feature clouds ────────
   function fidDistributions(host) {
     var W = 520, H = 240, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(svgEl('rect', { x: 30, y: 40, width: W - 60, height: H - 80, fill: 'none', stroke: SOFT, 'stroke-width': '1' }));
-    svg.appendChild(txt(40, 30, 'Inception feature space (2 of 2048 dims)', 11, MUTE, 'start'));
+    svg.appendChild(txt(40, 30, 'espacio de features de Inception (2 de 2048 dims)', 11, MUTE, 'start'));
     // real cloud: fixed Gaussian-ish blob, centered left-low; gen cloud animates from far to overlapping
     var realC = [180, 150], genStart = [400, 90], genEnd = [205, 138];
     function blob(cx, cy, st, pts) {
@@ -93,23 +93,23 @@
     line.appendChild(anim('y2', genStart[1] + ';' + genEnd[1] + ';' + genEnd[1] + ';' + genStart[1], '9s', { keyTimes: '0;0.45;0.7;1', keySplines: '.4 0 .2 1;0 0 1 1;.4 0 .2 1' }));
     svg.appendChild(line);
     svg.appendChild(svgEl('circle', { cx: realC[0], cy: realC[1], r: '3', fill: INK }));
-    svg.appendChild(txt(110, 215, 'real (blue)   generated (amber)', 11, MUTE, 'start'));
-    var fidLabel = txt(W - 40, 215, 'FID = high', 12, WARN, 'end');
+    svg.appendChild(txt(110, 215, 'real (azul)   generada (ámbar)', 11, MUTE, 'start'));
+    var fidLabel = txt(W - 40, 215, 'FID = alta', 12, WARN, 'end');
     fidLabel.appendChild(anim('opacity', '1;1;0;0;1;1', '9s', { keyTimes: '0;0.3;0.36;0.78;0.84;1' }));
     svg.appendChild(fidLabel);
-    var fidMatch = txt(W - 40, 215, 'FID = low', 12, BP, 'end');
+    var fidMatch = txt(W - 40, 215, 'FID = baja', 12, BP, 'end');
     fidMatch.setAttribute('opacity', '0');
     fidMatch.appendChild(anim('opacity', '0;0;1;1;0;0', '9s', { keyTimes: '0;0.38;0.45;0.7;0.76;1' }));
     svg.appendChild(fidMatch);
-    frame(host, 'FRECHET INCEPTION DISTANCE', 'two distributions', svg,
-      'FID does not score images one by one. It fits a Gaussian to the real images and another to the generated images in Inception feature space, then measures the distance between those two distributions through their means and covariances. As the generated cloud moves to overlap the real one, the distance, and the FID, falls toward zero.');
+    frame(host, 'FRECHET INCEPTION DISTANCE', 'dos distribuciones', svg,
+      'El FID no puntúa imágenes una por una. Ajusta una gaussiana a las imágenes reales y otra a las generadas en el espacio de features de Inception, luego mide la distancia entre esas dos distribuciones por sus medias y covarianzas. A medida que la nube generada se mueve para solaparse con la real, la distancia, y el FID, cae hacia cero.');
   }
 
   // ── gx-patchgan: discriminator scores a grid of overlapping patches ─────────
   function patchgan(host) {
     var W = 520, H = 240, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var ix = 60, iy = 50, isz = 150, n = 4;
-    svg.appendChild(txt(ix, 36, 'generated image y  (conditioned on input x)', 11, MUTE, 'start'));
+    svg.appendChild(txt(ix, 36, 'imagen generada y  (condicionada sobre la entrada x)', 11, MUTE, 'start'));
     svg.appendChild(svgEl('rect', { x: ix, y: iy, width: isz, height: isz, fill: BP, opacity: '0.06', stroke: SOFT, 'stroke-width': '1' }));
     var cell = isz / n, r, c, k = 0;
     // verdict grid on the right; each patch lights as the receptive-field box sweeps
@@ -129,19 +129,19 @@
     rf.appendChild(svgEl('animate', { attributeName: 'x', values: rx.join(';'), keyTimes: kt.join(';'), dur: '8s', repeatCount: 'indefinite', calcMode: 'discrete' }));
     rf.appendChild(svgEl('animate', { attributeName: 'y', values: ry.join(';'), keyTimes: kt.join(';'), dur: '8s', repeatCount: 'indefinite', calcMode: 'discrete' }));
     svg.appendChild(rf);
-    svg.appendChild(txt(gx + (n * gcell) / 2 - 1, gy + n * gcell + 18, 'NxN real/fake grid', 11, MUTE));
-    svg.appendChild(txt(ix + isz / 2, iy + isz + 18, '70x70 receptive field', 11, WARN));
-    frame(host, 'PATCHGAN DISCRIMINATOR', 'local realism', svg,
-      'A PatchGAN does not output one real/fake score for the whole image. It slides a fixed receptive field across the output and judges each local patch independently, producing an NxN grid of verdicts that is then averaged. Realism is treated as a local property, which makes the discriminator smaller, faster, and sharper on high-frequency texture.');
+    svg.appendChild(txt(gx + (n * gcell) / 2 - 1, gy + n * gcell + 18, 'cuadrícula NxN real/falso', 11, MUTE));
+    svg.appendChild(txt(ix + isz / 2, iy + isz + 18, 'campo receptivo 70x70', 11, WARN));
+    frame(host, 'PATCHGAN DISCRIMINATOR', 'realismo local', svg,
+      'Un PatchGAN no emite una sola puntuación real/falso para toda la imagen. Desliza un campo receptivo fijo a través de la salida y juzga cada parche local de forma independiente, produciendo una cuadrícula NxN de veredictos que luego se promedia. El realismo se trata como una propiedad local, lo que hace al discriminador más pequeño, más rápido y más sensible en la textura de altas frecuencias.');
   }
 
   // ── gx-stylegan-mapping: z entangled, w disentangled, injected per scale ────
   function styleganMapping(host) {
     var W = 520, H = 250, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     // left: entangled z (tangled wandering path); MLP; disentangled w (axis-aligned); injection ticks
-    svg.appendChild(txt(70, 30, 'Z: entangled', 11, MUTE));
-    svg.appendChild(txt(250, 30, 'f (8-layer MLP)', 11, BP));
-    svg.appendChild(txt(440, 30, 'W: disentangled', 11, MUTE));
+    svg.appendChild(txt(70, 30, 'Z: entrelazado', 11, MUTE));
+    svg.appendChild(txt(250, 30, 'f (MLP de 8 capas)', 11, BP));
+    svg.appendChild(txt(440, 30, 'W: desenredado', 11, MUTE));
     // entangled blob: a knotted path
     svg.appendChild(svgEl('rect', { x: 30, y: 50, width: 110, height: 110, fill: 'none', stroke: SOFT, 'stroke-width': '1' }));
     var knot = svgEl('path', { d: 'M50 70 C 120 60, 60 130, 110 120 S 50 150, 120 90 S 70 70, 100 140', fill: 'none', stroke: BP, 'stroke-width': '1.8', 'stroke-dasharray': '260', 'stroke-dashoffset': '260' });
@@ -160,7 +160,7 @@
     var axV = svgEl('line', { x1: 405, y1: 155, x2: 405, y2: 155, stroke: WARN, 'stroke-width': '2' });
     axV.appendChild(anim('y2', '155;60;60;155', '8s', { keyTimes: '0;0.5;0.7;1', keySplines: '.4 0 .2 1;0 0 1 1;.4 0 .2 1' }));
     svg.appendChild(axH); svg.appendChild(axV);
-    svg.appendChild(txt(405, 178, 'pose axis', 9, BP));
+    svg.appendChild(txt(405, 178, 'eje de pose', 9, BP));
     // injection ticks down the synthesis stack
     var sy;
     for (sy = 0; sy < 4; sy++) {
@@ -172,9 +172,9 @@
       inj.appendChild(anim('opacity', '0.2;0.2;1;0.2', '8s', { keyTimes: '0;' + (0.55 + sy * 0.08).toFixed(2) + ';' + (0.6 + sy * 0.08).toFixed(2) + ';1', keySplines: '0 0 1 1;.3 0 .2 1;0 0 1 1' }));
       svg.appendChild(inj);
     }
-    svg.appendChild(txt(W / 2, 245, 'w injected via AdaIN at every resolution', 10, WARN));
-    frame(host, 'STYLEGAN MAPPING', 'untangle then inject', svg,
-      'A plain generator feeds the noise vector z straight into the network, so every factor of variation stays tangled together. StyleGAN first maps z through an 8-layer MLP to an intermediate space W whose axes line up with meaningful factors like pose and lighting, then injects that w through AdaIN at every resolution. Disentangling first is what made style mixing and editing possible.');
+    svg.appendChild(txt(W / 2, 245, 'w inyectado vía AdaIN en cada resolución', 10, WARN));
+    frame(host, 'STYLEGAN MAPPING', 'desenreda e inyecta', svg,
+      'Un generador plano alimenta el vector de ruido z directamente a la red, así que cada factor de variación queda enredado con los demás. StyleGAN primero mapea z a través de un MLP de 8 capas a un espacio intermedio W cuyos ejes se alinean con factores significativos como pose e iluminación, luego inyecta ese w vía AdaIN en cada resolución. Desenredar primero es lo que hizo posibles la mezcla de estilos y la edición.');
   }
 
   // ── gx-hybrid-retrieval: sparse + dense lists fused by RRF, then reranked ───
@@ -187,12 +187,12 @@
         svg.appendChild(txt(x + 30, 64 + i * 26, lab, 9, INK));
       });
     }
-    col(30, 'BM25 (sparse)', ['D7', 'D2', 'D9', 'D4'], BP);
-    col(130, 'dense', ['D2', 'D5', 'D7', 'D1'], MUTE);
+    col(30, 'BM25 (esparse)', ['D7', 'D2', 'D9', 'D4'], BP);
+    col(130, 'denso', ['D2', 'D5', 'D7', 'D1'], MUTE);
     // RRF fused column (center) fades in
     var fg = svgEl('g', { opacity: '0' });
     fg.appendChild(anim('opacity', '0;0;1;1', '8s', { keyTimes: '0;0.35;0.5;1', keySplines: '0 0 1 1;.3 0 .2 1;0 0 1 1' }));
-    fg.appendChild(txt(290, 38, 'RRF fusion', 11, WARN));
+    fg.appendChild(txt(290, 38, 'fusión RRF', 11, WARN));
     ['D2', 'D7', 'D5', 'D9'].forEach(function (lab, i) {
       fg.appendChild(svgEl('rect', { x: 260, y: 50 + i * 26, width: 60, height: 20, fill: WARN, opacity: (0.5 - i * 0.08).toFixed(2), stroke: SOFT, 'stroke-width': '0.6' }));
       fg.appendChild(txt(290, 64 + i * 26, lab, 9, INK));
@@ -216,9 +216,9 @@
     var ar2 = svgEl('line', { x1: 322, y1: 90, x2: 395, y2: 75, stroke: SOFT, 'stroke-width': '1' });
     ar2.appendChild(anim('opacity', '0;0;0;1', '8s', { keyTimes: '0;0.55;0.65;1' }));
     svg.appendChild(ar2);
-    svg.appendChild(txt(W / 2, 232, 'each layer catches the failures of the one before', 11, MUTE));
-    frame(host, 'HYBRID RETRIEVAL', 'sparse + dense + rerank', svg,
-      'Production retrieval is a chain, not a single method. Sparse BM25 nails exact keywords; dense vectors catch paraphrase; Reciprocal Rank Fusion merges the two ranked lists using only positions, so their incompatible score scales do not matter; a cross-encoder then reranks the survivors by reading each query and document together. The final top result can differ from either input list.');
+    svg.appendChild(txt(W / 2, 232, 'cada capa atrapa los fallos de la anterior', 11, MUTE));
+    frame(host, 'RECUPERACIÓN HÍBRIDA', 'esparse + denso + rerank', svg,
+      'La recuperación en producción es una cadena, no un solo método. El BM25 esparse clava las palabras clave exactas; los vectores densos atrapan la paráfrasis; Reciprocal Rank Fusion fusiona las dos listas ordenadas usando solo las posiciones, así que sus escalas de puntuación incompatibles no importan; un cross-encoder luego rerankea a los supervivientes leyendo cada consulta y documento juntos. El resultado final superior puede diferir de cualquier lista de entrada.');
   }
 
   // ── gx-matryoshka: truncate embedding dimensions, vector shrinks ────────────
@@ -226,7 +226,7 @@
     var W = 520, H = 230, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var x0 = 40, y0 = 70, full = 440, h = 34, dims = 64;
     // full-width vector of cells; a cut line sweeps left, cells past it dim out
-    svg.appendChild(txt(W / 2, 40, 'one Matryoshka vector, truncated to a smaller prefix', 11, MUTE));
+    svg.appendChild(txt(W / 2, 40, 'un vector Matryoshka, truncado a un prefijo más pequeño', 11, MUTE));
     var i, cw = full / dims;
     for (i = 0; i < dims; i++) {
       var cell = svgEl('rect', { x: (x0 + i * cw).toFixed(1), y: y0, width: (cw - 0.6).toFixed(1), height: h, fill: BP });
@@ -256,19 +256,19 @@
     var lbl = txt(x0 + full + 4, y0 + h + 28, '3072 dims', 11, WARN, 'middle');
     lbl.appendChild(anim('x', (x0 + full) + ';' + (x0 + full / 8) + ';' + (x0 + full / 8) + ';' + (x0 + full), '7s', { keyTimes: '0;0.4;0.6;1', keySplines: '.4 0 .2 1;0 0 1 1;.4 0 .2 1' }));
     svg.appendChild(lbl);
-    svg.appendChild(txt(x0, y0 + h + 50, 'prefix kept', 11, MUTE, 'start'));
-    svg.appendChild(txt(W / 2, 200, 'storage scales with kept dimensions; quality degrades gracefully', 11, MUTE));
-    frame(host, 'MATRYOSHKA TRUNCATION', 'shed dimensions', svg,
-      'A Matryoshka-trained embedding packs the most important information into its earliest dimensions. You can keep only a prefix of the vector, slicing 3072 floats down to a few hundred, and still retrieve well. Truncation cuts index storage several-fold while quality falls off gradually rather than collapsing, so you tune the dimension budget to your cost target.');
+    svg.appendChild(txt(x0, y0 + h + 50, 'prefijo conservado', 11, MUTE, 'start'));
+    svg.appendChild(txt(W / 2, 200, 'el almacenamiento escala con las dimensiones conservadas; la calidad degrada gradualmente', 11, MUTE));
+    frame(host, 'TRUNCADO MATRYOSHKA', 'suelta dimensiones', svg,
+      'Un embedding entrenado con Matryoshka empaqueta la información más importante en sus dimensiones más tempranas. Puedes conservar solo un prefijo del vector, recortando 3072 floats a unos pocos cientos, y aún recuperar bien. El truncado reduce el almacenamiento del índice varias veces mientras la calidad cae gradualmente en lugar de colapsar, así que ajustas el presupuesto de dimensiones a tu objetivo de costo.');
   }
 
   // ── gx-entity-linking: mention → candidate KB entries → context disambiguation
   function entityLinking(host) {
     var W = 520, H = 250, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    svg.appendChild(txt(70, 36, 'mention', 11, MUTE));
+    svg.appendChild(txt(70, 36, 'mención', 11, MUTE));
     svg.appendChild(svgEl('rect', { x: 30, y: 48, width: 90, height: 40, fill: BP, opacity: '0.12', stroke: SOFT, 'stroke-width': '1' }));
     svg.appendChild(txt(75, 73, '"Jordan"', 12, INK));
-    svg.appendChild(txt(75, 120, 'context: beat the press', 9, MUTE));
+    svg.appendChild(txt(75, 120, 'contexto: vencer a la prensa', 9, MUTE));
     var cands = ['Q41421  M. Jordan (NBA)', 'Q44437  M.B. Jordan (actor)', 'Q810  Jordan (country)', 'Q3308285  M.I. Jordan (ML)'];
     var cy = [40, 90, 140, 190], cx = 250, correct = 0;
     cands.forEach(function (lab, i) {
@@ -292,16 +292,16 @@
     var okt = txt(cx + 245, cy[correct] + 21, '✓', 11, 'var(--bg,#fff)', 'middle');
     okt.appendChild(anim('opacity', '0;0;0;1;1', '8s', { keyTimes: '0;0.6;0.7;0.78;1' }));
     svg.appendChild(okt);
-    svg.appendChild(txt(135, 235, 'generate candidates, then disambiguate by context', 11, MUTE, 'start'));
-    frame(host, 'ENTITY LINKING', 'candidates then pick', svg,
-      'Entity linking runs in two stages. Candidate generation pulls every knowledge-base entry a surface form like "Jordan" could refer to. Disambiguation then scores each candidate against the surrounding context and keeps one. Here the sports context resolves the mention to the basketball entry while the actor, country, and ML-professor candidates fade out.');
+    svg.appendChild(txt(135, 235, 'genera candidatos, luego desambigua por contexto', 11, MUTE, 'start'));
+    frame(host, 'ENLACE DE ENTIDADES', 'candidatos y luego elige', svg,
+      'El enlace de entidades corre en dos etapas. La generación de candidatos atrae toda entrada de la base de conocimiento a la que una forma superficial como "Jordan" podría referirse. La desambiguación luego puntúa cada candidato contra el contexto circundante y conserva uno. Aquí el contexto deportivo resuelve la mención a la entrada de basquetbol mientras los candidatos del actor, el país y el profesor de ML se apagan.');
   }
 
   // ── gx-niah-decay: needle accuracy decays with depth and context length ─────
   function niahDecay(host) {
     var W = 520, H = 240, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var hx = 40, hy = 50, hw = 300, hh = 150;
-    svg.appendChild(txt(hx + hw / 2, 36, 'haystack: context grows left to right', 11, MUTE));
+    svg.appendChild(txt(hx + hw / 2, 36, 'pajar: el contexto crece de izquierda a derecha', 11, MUTE));
     // haystack body
     svg.appendChild(svgEl('rect', { x: hx, y: hy, width: hw, height: hh, fill: BP, opacity: '0.06', stroke: SOFT, 'stroke-width': '1' }));
     // faint text lines
@@ -312,7 +312,7 @@
     needle.appendChild(anim('x', (hx + 20) + ';' + (hx + hw - 70) + ';' + (hx + 20), '10s', { keyTimes: '0;0.5;1', keySplines: '.4 0 .2 1;.4 0 .2 1' }));
     needle.appendChild(anim('y', (hy + 18) + ';' + (hy + hh - 34) + ';' + (hy + 18), '10s', { keyTimes: '0;0.5;1', keySplines: '.4 0 .2 1;.4 0 .2 1' }));
     svg.appendChild(needle);
-    svg.appendChild(txt(hx + 53, hy + 30, 'needle', 8, 'var(--bg,#fff)'));
+    svg.appendChild(txt(hx + 53, hy + 30, 'aguja', 8, 'var(--bg,#fff)'));
     // accuracy gauge on the right: bar height drops as needle goes deeper
     var gx = 400, gtop = 50, gh = 150, gw = 50;
     svg.appendChild(svgEl('rect', { x: gx, y: gtop, width: gw, height: gh, fill: 'none', stroke: SOFT, 'stroke-width': '1' }));
@@ -327,10 +327,10 @@
     });
     low.appendChild(anim('opacity', '0;1;0', '10s', { keyTimes: '0;0.5;1' }));
     svg.appendChild(gauge);
-    svg.appendChild(txt(gx + gw / 2, gtop + gh + 18, 'recall accuracy', 10, MUTE));
-    svg.appendChild(txt(hx + hw / 2, hy + hh + 24, 'advertised context is not all usable', 11, MUTE));
-    frame(host, 'NEEDLE IN A HAYSTACK', 'depth vs recall', svg,
-      'A needle test plants a single fact at a controlled depth in a long context and asks the model to retrieve it. Recall is near-perfect for shallow needles in short contexts, but as the fact sits deeper inside a longer haystack the accuracy gauge falls. The advertised context window is rarely the usable one, which is why depth-by-length sweeps matter.');
+    svg.appendChild(txt(gx + gw / 2, gtop + gh + 18, 'precisión de recall', 10, MUTE));
+    svg.appendChild(txt(hx + hw / 2, hy + hh + 24, 'el contexto anunciado no todo es usable', 11, MUTE));
+    frame(host, 'AGUJA EN UN PAJAR', 'profundidad vs recall', svg,
+      'Una prueba de aguja planta un solo hecho a una profundidad controlada en un contexto largo y le pide al modelo recuperarlo. El recall es casi perfecto para agujas superficiales en contextos cortos, pero a medida que el hecho se sitúa más profundo dentro de un pajar más largo, el medidor de precisión cae. La ventana de contexto anunciada rara vez es la usable, y por eso importan los barridos de profundidad por longitud.');
   }
 
   LF.register({

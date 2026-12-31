@@ -1,3 +1,3 @@
-`Group(Bundle)([]Row,error)`. Rows preserve object, reason, type, count, firstOccurrence, lastOccurrence, observedAt and sorted eventUIDs. Reject an event UID reused for another object, reason or type.
+`Group(Bundle)([]Row,error)`. Las filas conservan object, reason, type, count, firstOccurrence, lastOccurrence, observedAt y eventUIDs ordenados. Rechaza un eventUID reutilizado para otro objeto, motivo o tipo.
 
-Deduplicate event snapshots before summing distinct series.
+Desduplica las instantáneas de eventos antes de sumar las series distintas.

@@ -4,8 +4,8 @@ lines: 67-71
 lang: text
 note: La regla 3 dice qué no puede cubrir la firma.
 ---
-Each entry holds a base64url `protected` header and `signature` {{proto AgentCardSignature}}, and a verifier rebuilds the signed bytes from the received card under three rules {{spec §8.4.1}}:
+Cada entrada guarda un header `protected` en base64url y una `signature` {{proto AgentCardSignature}}, y un verificador reconstruye los bytes firmados desde la card recibida bajo tres reglas {{spec §8.4.1}}:
 
-1. **Field presence.** A field marked `REQUIRED` must always be present, even when its value is the default {{spec §8.4.1}}. A field with the `optional` keyword stays whenever it was set, and any other field at its default value is dropped.
-2. **RFC 8785.** The JSON Canonicalization Scheme sorts object keys, fixes one form for each value, and removes whitespace {{spec §8.4.1}}.
-3. **No signatures.** The `signatures` field must be left out of the signed content, because a signature cannot cover itself {{spec §8.4.1}}.
+1. **Presencia del campo.** Un campo marcado `REQUIRED` debe estar siempre presente, aunque su valor sea el default {{spec §8.4.1}}. Un campo con la keyword `optional` se queda cuando se fijó, y cualquier otro campo en su valor default se descarta.
+2. **RFC 8785.** El JSON Canonicalization Scheme ordena las keys de los objetos, fija una forma para cada valor, y quita los espacios {{spec §8.4.1}}.
+3. **Sin firmas.** El campo `signatures` debe quedar fuera del contenido firmado, porque una firma no puede cubrirse a sí misma {{spec §8.4.1}}.

@@ -1,4 +1,4 @@
-El embedding posicional rotatorio (RoPE) mete la posición de un token en sus vectores de query y key. Rota cada par de coordenadas por un ángulo que crece con la posición. Así, la puntuación de atención de una query y una key depende solo de la distancia entre sus posiciones. La mayoría de los modelos de lenguaje abiertos usan RoPE.
+La codificación posicional rotatoria (RoPE) incorpora la posición de un token en sus vectores de consulta y clave. Rota cada par de coordenadas por un ángulo que crece con la posición. Así, la puntuación de atención de una consulta y una clave depende solo de la distancia entre sus posiciones. La mayoría de los modelos de lenguaje abiertos usan RoPE.
 
 ## Tarea
 
@@ -15,28 +15,28 @@ $$a' = a \cos\phi - b \sin\phi, \qquad b' = a \sin\phi + b \cos\phi$$
 
 Cuando `d` es impar, la última coordenada no tiene pareja. Cópiala a la salida sin cambios.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
 | `d` | int | | el tamaño del último eje |
 | `base` | float | | la base de las frecuencias |
-| `x` | array float | `(..., T, d)` | los vectores de `T` tokens, con cero o más ejes de lote iniciales |
-| `positions` | array int o float | `(T,)` | la posición de cada token |
+| `x` | arreglo de tipo float | `(..., T, d)` | los vectores de `T` tokens, con cero o más ejes de lote iniciales |
+| `positions` | arreglo de tipo int o float | `(T,)` | la posición de cada token |
 
-- `rope_frequencies` devuelve un array float de forma `(d // 2,)`.
-- `apply_rope` devuelve un array float nuevo con la forma de `x`.
+- `rope_frequencies` devuelve un arreglo de tipo float de forma `(d // 2,)`.
+- `apply_rope` devuelve un arreglo de tipo float nuevo con la forma de `x`.
 
-## Constraints
+## Restricciones
 
 - `1 <= T <= 64` y `2 <= d <= 128`.
 - Las posiciones van de 0 a 1000000.
 - Las posiciones van con el penúltimo eje de `x`. Cada eje inicial recibe la misma rotación.
 - Usa los pares `(0, 1), (2, 3), ...`. No emparejes la coordenada `i` con la `i + d/2`.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
-## Examples
+## Ejemplos
 
 ```python
 rope_frequencies(8)

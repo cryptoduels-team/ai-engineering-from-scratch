@@ -1,6 +1,6 @@
 {
   "lesson": "15-deprecated-client-features",
-  "title": "Deprecated, no removed: Roots, Sampling y Logging",
+  "title": "Roots, Sampling y Logging: funciones obsoletas, no eliminadas",
   "questions": [
     {
       "stage": "pre",
@@ -9,7 +9,7 @@
         "Se renombraron, pero en todo lo demás funcionan exactamente como antes",
         "Sigue funcionando plenamente por ahora y se enfrentará a la eliminación mucho después",
         "Se convirtieron en extensiones opcionales en lugar de características centrales",
-        "Se eliminaron del schema cuando esta revisión se publicó"
+        "Se eliminaron del esquema cuando esta revisión se publicó"
       ],
       "correct": 1,
       "explanation": "Deprecated bajo la política de ciclo de vida de características significa que la característica sigue plenamente especificada y funcional, con una ruta de migración y un periodo de al menos doce meses antes de ser siquiera elegible para la eliminación."
@@ -24,14 +24,14 @@
         "Abre una segunda conexión y consulta a un modelo directamente"
       ],
       "correct": 2,
-      "explanation": "Sampling sigue existiendo como función de cliente deprecada, y un servidor la solicita a través del patrón de varios idas y venidas: un resultado input_required cuyo mapa inputRequests lleva una entrada sampling createMessage para que el cliente la responda."
+      "explanation": "Sampling sigue existiendo como función de cliente obsoleta, y un servidor la solicita a través del patrón de varios idas y venidas: un resultado input_required cuyo mapa inputRequests lleva una entrada sampling createMessage para que el cliente la responda."
     },
     {
       "stage": "check",
       "question": "Un cliente no declara capacidad de roots ni capacidad de sampling en una petición. ¿Qué debe hacer un servidor que necesita ambas?",
       "options": [
         "Enviar las peticiones de todos modos, ya que los valores por defecto cubren a todos los clientes",
-        "Retroceder al handshake initialize, ya eliminado",
+        "Retroceder al intercambio inicial initialize, ya eliminado",
         "Suponer que el cliente quiso declarar ambas capacidades",
         "Omitir esas peticiones de entrada o rechazar la llamada por completo"
       ],
@@ -45,14 +45,14 @@
         "Solo cuando esa propia petición lleva un logLevel en su meta",
         "Cada vez que el servidor declara la capacidad de logging en absoluto",
         "Solo después de que el cliente llame al método logging setLevel, ya eliminado",
-        "Por el stream compartido de suscripciones listen en cuanto el logging empieza"
+        "Por el flujo compartido de suscripciones listen en cuanto el logging empieza"
       ],
       "correct": 0,
-      "explanation": "El logging ahora viaja por petición: un servidor solo puede enviar notifications/message en el stream de respuesta de una petición cuya meta llevaba io.modelcontextprotocol logLevel, y debe permanecer en silencio cuando esa clave está ausente."
+      "explanation": "El logging ahora viaja por petición: un servidor solo puede enviar notifications/message en el flujo de respuesta de una petición cuya meta llevaba io.modelcontextprotocol logLevel, y debe permanecer en silencio cuando esa clave está ausente."
     },
     {
       "stage": "post",
-      "question": "¿Cuál de estas cosas desapareció realmente del wire en 2026-07-28, en lugar de limitarse a estar deprecada?",
+      "question": "¿Qué elemento se eliminó del protocolo en la versión 2026-07-28 en lugar de marcarse como obsoleto?",
       "options": [
         "roots/list enviado como una petición de entrada MRTR",
         "logging/setLevel, el antiguo configurador de nivel de registro de toda la sesión",

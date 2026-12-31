@@ -1,27 +1,27 @@
-# Mission - Agent Workbench: Why Capable Models Still Fail
+# Misión - Agent Workbench: por qué fallan los modelos capaces
 
-## Goal
-Run the same small repo task twice, once prompt-only and once with the seven workbench surfaces wired in, and emit a failure-mode report that maps each missed surface to the symptom it caused.
+## Objetivo
+Ejecuta la misma tarea pequeña de repositorio dos veces, una solo con prompt y otra con las siete superficies del workbench conectadas, y emite un informe de modos de fallo que asocie cada superficie ausente con el síntoma que causó.
 
-## Inputs
-- A stub agent and a tiny FastAPI-style handler to validate
-- The seven-surface list (instructions, state, scope, feedback, verification, review, handoff)
+## Entradas
+- Un agente stub y un manejador mínimo al estilo FastAPI que validar
+- La lista de siete superficies (instrucciones, estado, alcance, retroalimentación, verificación, revisión, traspaso)
 
-## Deliverables
-- `code/main.py` that runs both pipelines back to back
-- `failure_modes.json` summarizing the prompt-only run
-- One-line verdict for the workbench run
+## Entregables
+- `code/main.py` que ejecuta ambos pipelines seguidos
+- `failure_modes.json` que resume la ejecución solo con prompt
+- Veredicto de una línea para la ejecución con workbench
 
-## Acceptance
-- `python3 code/main.py` exits zero
-- Output shows a side-by-side log of the two runs
-- `failure_modes.json` lists every missed surface with the matching symptom
+## Criterios de aceptación
+- `python3 code/main.py` termina con código cero
+- La salida muestra un registro lado a lado de las dos ejecuciones
+- `failure_modes.json` enumera cada superficie ausente con el síntoma correspondiente
 
-## Out of scope
-- Calling a real model. The stub is rule-based on purpose.
-- Building any one surface in depth. That is what the next eleven lessons are for.
+## Fuera de alcance
+- Llamar a un modelo real. El stub es basado en reglas a propósito.
+- Construir en profundidad cualquiera de las superficies. Para eso están las siguientes once lecciones.
 
-## References
-- `docs/en.md` - full lesson
-- `code/main.py` - reference implementation
-- `outputs/skill-workbench-audit.md` - extracted skill
+## Referencias
+- `docs/en.md` - lección completa
+- `code/main.py` - implementación de referencia
+- `outputs/skill-workbench-audit.md` - skill extraída

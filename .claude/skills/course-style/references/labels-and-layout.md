@@ -1,32 +1,43 @@
-# Labels and layout
+# Etiquetas y disposición
 
-## FIG_ labels for course figures
+## Etiquetas FIG_ de las figuras del curso
 
-Course figures for lessons, the README, and the home page use one global number.
+Las figuras del curso para lecciones, el README y la portada usan un único número
+global.
 
-| Form | Example | Where |
+| Forma | Ejemplo | Dónde |
 |---|---|---|
-| figure | `FIG_005` | top left of a figure, file name, alt text |
-| sub-figure | `FIG_005.A` | one panel or one card of a set |
-| label with title | `FIG_001 · FORWARD PASS` | figure head on a page |
-| caption under an image | `FIG_001 · A` | README card caption in `<sub>` |
-| named simulation | `FIG_AGT · An interactive simulation` | interactive explainers |
-| footer line | `© FIG_005 · MULTI-HEAD ATTENTION · MIT` | bottom right of a hero figure |
-| meta line | `PHASE 07 · LESSON 01 · MULTI-HEAD ATTENTION` | top right of a hero figure |
+| figura | `FIG_005` | arriba a la izquierda de una figura, nombre de archivo, texto alternativo |
+| subfigura | `FIG_005.A` | un panel o una tarjeta de un conjunto |
+| etiqueta con título | `FIG_001 · FORWARD PASS` | cabeza de figura en una página |
+| pie de imagen | `FIG_001 · A` | pie de tarjeta del README en `<sub>` |
+| simulación con nombre | `FIG_AGT · An interactive simulation` | explicadores interactivos |
+| línea de pie | `© FIG_005 · MULTI-HEAD ATTENTION · MIT` | abajo a la derecha de una figura hero |
+| línea meta | `PHASE 07 · LESSON 01 · MULTI-HEAD ATTENTION` | arriba a la derecha de una figura hero |
 
-Rules:
+Reglas:
 
-- The number is three digits with leading zeros. It never changes and it is never reused.
-- Numbers `001` to `099` belong to early curriculum figures, Phases 0 to 7. Numbers from `100` go in the order you write them.
-- A sub-figure uses a capital letter suffix: `.A`, `.B`, `.C`. A narrow-screen variant uses `.M`.
-- The separator is a middle dot `·` with one space on each side. Do not use an em dash or a colon as the separator.
-- The title part is uppercase. A named simulation uses sentence case after the dot.
-- The README caption must match `FIG_\d{3}\s*·\s*[A-Z]`. Translated READMEs keep it byte for byte, with a Latin capital letter.
-- The file name is `<NNN>-<slug>.svg`, such as `005-transformer-attention-heads.svg`. A sub-figure file is `<NNN>-<letter>-<slug>.svg`, such as `001-a-prompts.svg`.
-- The root `aria-label` or `alt` text starts with the label, then a colon, then a plain description: `FIG_001.A: a prompt, an instruction document sent to a model`.
-- Add one row per figure to the figure index table: FIG number, slug, phase, lesson, date added, one-line note.
+- El número tiene tres dígitos con ceros a la izquierda. Nunca cambia y nunca se
+  reutiliza.
+- Los números `001` a `099` pertenecen a figuras tempranas del currículo, fases
+  0 a 7. Los números desde `100` van en el orden en que se escriben.
+- Una subfigura usa un sufijo de letra MAYSŪSCULA: `.A`, `.B`, `.C`. Una variante
+  para pantalla estrecha usa `.M`.
+- El separador es un punto medio `·` con un espacio a cada lado. No uses raya de
+  guion ni dos puntos como separador.
+- La parte del título va en MAYSŪSCULAS. Una simulación con nombre usa MAYSŪSCULA
+  inicial tras el punto.
+- El pie del README debe coincidir con `FIG_\d{3}\s*·\s*[A-Z]`. Los README
+  traducidos lo mantienen byte a byte, con una letra MAYSŪSCULA latina.
+- El nombre de archivo es `<NNN>-<slug>.svg`, como
+  `005-transformer-attention-heads.svg`. Un archivo de subfigura es
+  `<NNN>-<letter>-<slug>.svg`, como `001-a-prompts.svg`.
+- El texto raíz `aria-label` o `alt` empieza por la etiqueta, luego dos puntos y
+  luego una descripción llana: `FIG_001.A: a prompt, an instruction document sent to a model`.
+- Añade una fila por figura a la tabla índice de figuras: número FIG, slug, fase,
+  lección, fecha de alta, nota de una línea.
 
-Hero figure head, at a 1200-unit width:
+Cabeza de figura hero, a 1200 unidades de ancho:
 
 ```svg
 <text class="mono bp" x="40" y="44" font-size="11" letter-spacing="2.4">FIG_005</text>
@@ -34,37 +45,42 @@ Hero figure head, at a 1200-unit width:
 <line x1="40" y1="64" x2="1160" y2="64" stroke="#3553ff" stroke-width="0.6" stroke-opacity="0.35"/>
 ```
 
-## Manual figure labels
+## Etiquetas de figuras de manual
 
-Manuals number figures by part, not by the global FIG_ number.
+Los manuales numeran las figuras por parte, no por el número global FIG_.
 
-| Item | Format | Example |
+| Elemento | Formato | Ejemplo |
 |---|---|---|
-| figure number shown | `Fig. <part>.<n>` | `Fig. 4.1` |
-| figure id | `fig-<part>-<n>` | `fig-4-1` |
-| front matter figure | `Fig. 0.<n>` | `Fig. 0.1` teaches the arrow and colour grammar |
-| reference part figure | `Fig. R.<n>` | `Fig. R.2` |
-| cover figure | `Plate I` | one per manual |
-| figure index column | `Fig.` | beside the claim each figure makes |
+| número de figura mostrado | `Fig. <part>.<n>` | `Fig. 4.1` |
+| id de figura | `fig-<part>-<n>` | `fig-4-1` |
+| figura de front matter | `Fig. 0.<n>` | `Fig. 0.1` enseña la gramática de flechas y colores |
+| figura de parte de referencia | `Fig. R.<n>` | `Fig. R.2` |
+| figura de portada | `Plate I` | una por manual |
+| columna del índice de figuras | `Fig.` | junto a la afirmación que hace cada figura |
 
-The figure head shows three parts in order: the number, the title in lowercase, and the kind. The nine kinds are `sequence`, `structure`, `flow`, `comparison`, `timeline`, `tree`, `state`, `decision`, and `layers`.
+La cabeza de figura muestra tres partes en orden: el número, el título en
+minúsculas y el tipo. Los nueve tipos son `sequence`, `structure`, `flow`,
+`comparison`, `timeline`, `tree`, `state`, `decision` y `layers`.
 
-The caption starts with the claim in bold. The claim is one sentence of at most 28 words that ends with a period. Then the caption says how to read the figure and names its source file.
+El pie empieza por la afirmación en negrita. La afirmación es una frase de como
+máximo 28 palabras que termina en punto. Después el pie dice cómo leer la figura
+y nombra su archivo fuente.
 
-Every `id` inside a manual figure starts with the figure id, because all figures share one page.
+Todo `id` dentro de una figura de manual empieza por el id de la figura, porque
+todas las figuras comparten una página.
 
-## Widget labels
+## Etiquetas de widgets
 
-An interactive lesson widget has a head row with two parts:
+Un widget interactivo de lección tiene una fila de cabeza con dos partes:
 
-- The name, uppercase, in `--blueprint`: `KV-CACHE SIZER`, `GRADIENT DESCENT`, `RAG CHUNKING`.
-- The action, lowercase, in `--ink-soft`: `drag the learning rate`, `pick a schedule`.
+- El nombre, en MAYSŪSCULAS, en `--blueprint`: `KV-CACHE SIZER`, `GRADIENT DESCENT`, `RAG CHUNKING`.
+- La acción, en minúsculas, en `--ink-soft`: `drag the learning rate`, `pick a schedule`.
 
-Keep the name to four words or fewer. Start the action with a verb.
+Mantén el nombre en cuatro palabras o menos. Empieza la acción por un verbo.
 
-## Cards
+## Tarjetas
 
-Cards sit in a grid and use square corners.
+Las tarjetas van en una cuadrícula y usan esquinas rectas.
 
 ```css
 .cards {
@@ -87,40 +103,46 @@ Cards sit in a grid and use square corners.
 .card p { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
 ```
 
-Card states:
+Estados de tarjeta:
 
-| State | Border | Shadow | Text |
+| Estado | Borde | Sombra | Texto |
 |---|---|---|---|
-| default | `1px solid var(--rule-soft)` | none | `--ink`, body in `--ink-soft` |
-| ready (a link) | `2px solid var(--blueprint)` | `4px 4px 0 var(--blueprint-tint-strong)` | as default |
-| ready on hover | as ready | `6px 6px 0 var(--blueprint)`, with `translate(-2px, -2px)` | as default |
-| planned | `1px dashed`, transparent background | none | title and body in `--ink-mute` |
+| default | `1px solid var(--rule-soft)` | ninguno | `--ink`, cuerpo en `--ink-soft` |
+| ready (un enlace) | `2px solid var(--blueprint)` | `4px 4px 0 var(--blueprint-tint-strong)` | como default |
+| ready en hover | como ready | `6px 6px 0 var(--blueprint)`, con `translate(-2px, -2px)` | como default |
+| planned | `1px dashed`, fondo transparente | ninguno | título y cuerpo en `--ink-mute` |
 
-- The top row holds the meta line and a badge, with `justify-content: space-between` and a 6px gap.
-- The foot row uses `margin-top: auto`, so it stays at the bottom of every card.
-- A progress bar in a foot is 6px tall on `--blueprint-tint-strong`.
-- Below 560px the grid is one column.
-- The hover change uses `--motion-feedback` with `--ease-out`. Remove it under reduced motion.
+- La fila superior contiene la línea meta y una insignia, con
+  `justify-content: space-between` y un espacio de 6px.
+- La fila de pie usa `margin-top: auto`, para que quede abajo en todas las
+  tarjetas.
+- Una barra de progreso en un pie mide 6px de alto sobre
+  `--blueprint-tint-strong`.
+- Por debajo de 560px la cuadrícula es una columna.
+- El cambio en hover usa `--motion-feedback` con `--ease-out`. Quítalo bajo
+  movimiento reducido.
 
-## Figure frames
+## Marcos de figura
 
-A lesson figure frame:
+Un marco de figura de lección:
 
-| Part | Value |
+| Parte | Valor |
 |---|---|
-| frame | `1px solid var(--rule-soft)`, background `--bg`, margin `28px 0`, no padding |
-| head | flex row, `padding: 12px 16px`, bottom border `1px solid var(--rule-soft)` |
-| body | `padding: 16px` |
-| controls | two columns with a gap of `12px 24px`, one column below 640px |
-| output | top border `1px dashed var(--rule-soft)`, `margin-top: 18px`, `padding-top: 14px` |
-| big number | mono `2rem`, `--blueprint`, tabular numbers |
-| caption | serif `0.92rem`, `--ink-soft`, `line-height: 1.5`, `padding: 12px 16px`, top border |
-| animated SVG | maximum width 760px |
+| marco | `1px solid var(--rule-soft)`, fondo `--bg`, margen `28px 0`, sin relleno |
+| cabeza | fila flex, `padding: 12px 16px`, borde inferior `1px solid var(--rule-soft)` |
+| cuerpo | `padding: 16px` |
+| controles | dos columnas con un espacio de `12px 24px`, una columna por debajo de 640px |
+| salida | borde superior `1px dashed var(--rule-soft)`, `margin-top: 18px`, `padding-top: 14px` |
+| número grande | mono `2rem`, `--blueprint`, números tabulares |
+| pie | serif `0.92rem`, `--ink-soft`, `line-height: 1.5`, `padding: 12px 16px`, borde superior |
+| SVG animado | ancho máximo 760px |
 
-## Page layout
+## Disposición de página
 
-- Content container: `max-width: 1200px`, side padding `32px`.
-- Header: fixed, 64px tall, inner width up to 1360px, bottom border `1px solid var(--rule-soft)`.
-- Anchored headings clear the header with `scroll-padding-top: 96px`.
-- Modal: up to 820px wide, `1px solid var(--ink)` border, `--shadow-hard-lg`.
-- Section break: the dashed rule, a 6px band of 4px blueprint dashes over a row of tint dashes.
+- Contenedor de contenido: `max-width: 1200px`, relleno lateral `32px`.
+- Cabecera: fija, 64px de alto, ancho interior hasta 1360px, borde inferior
+  `1px solid var(--rule-soft)`.
+- Los encabezados anclados esquivan la cabecera con `scroll-padding-top: 96px`.
+- Modal: hasta 820px de ancho, borde `1px solid var(--ink)`, `--shadow-hard-lg`.
+- Separador de sección: la regla discontinua, una banda de 6px de trazos
+  blueprint de 4px sobre una fila de trazos tint.

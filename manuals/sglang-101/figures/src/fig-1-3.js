@@ -6,13 +6,13 @@ const lanes = [
   { x: 70, name: 'client', hue: 'olive', w: 110 },
   { x: 220, name: 'TokenizerManager', hue: 'blue' },
   { x: 390, name: 'Scheduler', hue: 'blue' },
-  { x: 560, name: 'Detokenizer', hue: 'blue' },
+  { x: 560, name: 'detokenizador', hue: 'blue' },
 ];
 
 module.exports = figure('fig-1-3', {
   height: 470,
   title: 'Una petición /generate por los tres procesos',
-  desc: 'Cuatro líneas de vida: el cliente, el manager del tokenizer, el scheduler y el detokenizer. El cliente envía un prompt de cinco tokens. El manager del tokenizer manda token ids al scheduler por ZMQ. El scheduler encuentra dos tokens cacheados en la radix cache, hace prefill de tres y devuelve el primer token a los 68 ms. Siguen once pasos de decode, y el detokenizer devuelve el texto, para 725 ms de punta a punta.',
+  desc: 'Cuatro líneas de vida: el cliente, el manager del tokenizador, el scheduler y el detokenizador. El cliente envía un prompt de cinco tokens. El manager del tokenizador manda ids de token al scheduler por ZMQ. El scheduler encuentra dos tokens cacheados en la radix cache, hace prefill de tres y devuelve el primer token a los 68 ms. Siguen once pasos de decode, y el detokenizador devuelve el texto, para 725 ms de punta a punta.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: lane.w || 150, h: 30, hue: lane.hue, title: lane.name, titleSize: 12, anchor: 'middle' });
@@ -20,7 +20,7 @@ module.exports = figure('fig-1-3', {
   }
   const rows = [
     [0, 1, 'call', 'POST /generate', 'The capital of France is'],
-    [1, 2, 'event', '5 token ids', 'un mensaje ZMQ'],
+    [1, 2, 'event', '5 ids de token', 'un mensaje ZMQ'],
     [2, 2, null, 'match_prefix', '2 tokens cacheados'],
     [2, 2, null, 'prefill', '3 tokens nuevos'],
     [2, 3, 'event', 'primer token', '68 ms tras la petición'],

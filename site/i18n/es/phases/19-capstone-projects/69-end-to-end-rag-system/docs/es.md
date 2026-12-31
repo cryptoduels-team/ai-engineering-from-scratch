@@ -2,10 +2,10 @@
 
 > Seis lecciones de componentes. Un pipeline. Un bucle de evaluación. Una demo auto-terminante. Este es el sistema que pones en producción.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lecciones 06 (RAG) y 10 (evaluación) de la Fase 11; fundamentos del Track B de la Fase 19 (lecciones 20-29); lecciones 64, 65, 66, 67, 68 de la Fase 19
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lecciones 06 (RAG) y 10 (evaluación) de la Fase 11; fundamentos del Track B de la Fase 19 (lecciones 20-29); lecciones 64, 65, 66, 67, 68 de la Fase 19
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Componer el chunker, el retriever híbrido, el rewriter de consultas, el reranker de cross-encoder y el generador de respuestas en un único pipeline de extremo a extremo.
@@ -15,7 +15,7 @@
 
 ## El problema
 
-Seis componentes aislados no prueban nada. El chunker puede ganar en recall@5 contra el corpus y perder en el recall@5 del sistema porque el retriever no puede rankear lo que el chunker emite. El reranker puede elevar el MRR sobre un pool de candidatos sintético y fallar con los candidatos reales del bi-encoder porque el recall del bi-encoder con el presupuesto de rerank es demasiado bajo. El rewriter de consultas puede promover el documento gold en una única consulta y fallar en la siguiente porque el mock del LLM devuelve un documento hipotético degenerado.
+Probar seis componentes por separado no demuestra que funcionen juntos. Una estrategia de segmentación puede mejorar la exhaustividad (recall@5) en el corpus y empeorarla en el sistema si el recuperador no ordena bien los fragmentos generados. El reordenador puede mejorar el MRR con candidatos sintéticos y fallar con los del codificador dual si este recupera pocos documentos relevantes dentro del límite de candidatos. El reformulador de consultas puede destacar el documento de referencia en una única consulta y fallar en la siguiente porque el mock del LLM devuelve un documento hipotético degenerado.
 
 La prueba de integración es el pipeline completo ejecutado de extremo a extremo contra los mismos qrels del fixture, con la misma métrica, con un único archivo orquestador que conecta todo. Eso es lo que construye esta lección. Si las métricas del pipeline integrado superan las métricas de la demo aislada de cada etapa, has demostrado el sistema.
 
@@ -23,17 +23,17 @@ La prueba de integración es el pipeline completo ejecutado de extremo a extremo
 
 ```mermaid
 flowchart LR
-  Corpus[Source Documents] --> Chunk[Chunker]
-  Chunk --> Index[Hybrid Index]
-  Query[User Query] --> Rewrite[Query Rewriter]
-  Rewrite --> Retrieve[Hybrid Retriever]
+  Corpus[Documentos fuente] --> Chunk[Chunker]
+  Chunk --> Index[Índice híbrido]
+  Query[Consulta del usuario] --> Rewrite[Reescritor de consultas]
+  Rewrite --> Retrieve[Recuperador híbrido]
   Index --> Retrieve
-  Retrieve --> Rerank[Cross-Encoder Reranker]
-  Rerank --> Gen[Answer Generator]
+  Retrieve --> Rerank[Reordenador con codificador cruzado]
+  Rerank --> Gen[Generador de respuestas]
   Query --> Gen
-  Gen --> Answer[Cited Answer]
-  Answer --> Eval[Eval]
-  Eval --> Report[Self-Terminating Demo Report]
+  Gen --> Answer[Respuesta con citas]
+  Answer --> Eval[Evaluación]
+  Eval --> Report[Reporte de demo autoterminante]
 ```
 
 ### Decisiones de cableado
@@ -54,7 +54,7 @@ La composición es sencilla cuando cada firma es estable. La clase `Pipeline` de
 
 El generador es la última etapa y la más fácil de romper. La lección incluye un generador mock determinista que:
 
-1. Toma los top-K chunks rerankeados.
+1. Toma los K primeros fragmentos tras la reordenación.
 2. Selecciona hasta dos chunks cuyo texto contiene el mayor solapamiento de tokens de contenido con la consulta.
 3. Emite una respuesta que es la concatenación de una frase de cada chunk seleccionado, con cada frase seguida de un ancla `[doc_id:chunk_index]`.
 4. Si ningún chunk tiene un solapamiento por encima de un umbral de rechazo, emite "No lo sé" sin ninguna cita.
@@ -62,16 +62,16 @@ El generador es la última etapa y la más fácil de romper. La lección incluye
 En producción sustituyes el mock por una llamada real al LLM con la plantilla de prompt:
 
 ```
-You are answering a question using only the snippets below.
-Cite every claim with the anchor in parentheses.
-If the snippets do not answer the question, say "I do not know".
+Estás respondiendo una pregunta usando solo los fragmentos de abajo.
+Cita cada afirmación con el ancla entre paréntesis.
+Si los fragmentos no responden la pregunta, di "I do not know".
 
-Question: {query}
+Pregunta: {query}
 
-Snippets:
-{enumerated chunks with anchors}
+Fragmentos:
+{chunks enumerados con anclas}
 
-Answer:
+Respuesta:
 ```
 
 La ruta refuse-on-low-confidence es precisamente la razón por la que se registra la puntuación rank-1 del cross-encoder. Si queda por debajo del umbral del corpus, el generador rechaza. Es la válvula de seguridad contra las respuestas alucinadas.
@@ -111,7 +111,7 @@ La salida es una traza de consulta impresa, la tabla completa del eval y un esta
 
 **Deriva en los límites del chunker.** Si cambias la estrategia del chunker entre la pasada de etiquetado de los qrels del eval y la demo, los ids de documentos gold dejan de coincidir. Fija la estrategia del chunker en el archivo de qrels. La demo incluye una cabecera que nombra el chunker.
 
-**El conjunto de entrenamiento del reranker se filtra al eval.** Los 14 triples de entrenamiento de la lección 66 incluyen consultas que se parecen a las consultas del eval. En producción, mantén las consultas del eval estrictamente apartadas. Las consultas del eval de la demo son deliberadamente disjuntas del conjunto de entrenamiento del rerank.
+**Los datos de entrenamiento del reordenador se filtran en la evaluación.** Los 14 triples de entrenamiento de la lección 66 incluyen consultas que se parecen a las consultas del eval. En producción, mantén las consultas del eval estrictamente apartadas. Las consultas del eval de la demo son deliberadamente disjuntas del conjunto de entrenamiento del rerank.
 
 **El generador mock oculta el riesgo de alucinación.** El mock no puede alucinar porque solo emite texto de los chunks recuperados. La lección lo señala y marca la ruta de sustitución en producción hacia un modelo real.
 

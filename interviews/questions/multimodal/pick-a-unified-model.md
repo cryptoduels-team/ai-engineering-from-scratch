@@ -52,14 +52,14 @@ Next-token sobre códigos gasta miles de pases por imagen; la referencia sitúa 
 
 ### Notas operativas
 
-Mantén el tokenizer fijo y versionéalo con el modelo; un cambio de tokenizer invalida cada código almacenado. Registra el schedule de máscara y el conteo de pases como parámetros de despliegue, porque trocan latencia por calidad en tiempo de serve sin reentrenar.
+Mantén el tokenizador fijo y versionéalo con el modelo; un cambio de tokenizer invalida cada código almacenado. Registra el schedule de máscara y el conteo de pases como parámetros de despliegue, porque trocan latencia por calidad en tiempo de serve sin reentrenar.
 
 ## Preguntas de seguimiento
 
 - **Nivel 3:** ¿Cuál de las tres tareas da el objetivo enmascarado gratis, y por qué? Esperado: la edición de regiones; el entrenamiento predice códigos enmascarados a partir del resto, que es lo que pide una edición.
 - **Nivel 4:** ¿Cómo haces una edición de región en el diseño continuo? Esperado: mantén fijos los parches fuera de la región a través de los pasos de denoising y denoisea solo la región, condicionada en el texto y el contexto; funciona, pero es un sampler que escribes, no un objetivo de entrenamiento.
-- **Nivel 4:** ¿Por qué el conteo de pases se vuelve un parámetro de serving en el diseño enmascarado? Esperado: más pases confirman menos códigos cada uno y elevan la calidad, menos pases recortan latencia; el schedule se fija en inferencia, así que el producto puede trocarlos por request.
-- **Nivel 4:** ¿Qué medición única te dice que el cuantizador es el cuello de botella? Esperado: la reconstrucción del tokenizer de tus imágenes reales; si la reconstrucción ya pierde el detalle que a tus usuarios les importa, ningún generador sobre esos códigos puede recuperarlo.
+- **Nivel 4:** ¿Por qué el conteo de pases se vuelve un parámetro de serving en el diseño enmascarado? Esperado: más pases confirman menos códigos cada uno y elevan la calidad, menos pases recortan latencia; el schedule se fija en inferencia, así que el producto puede trocarlos por solicitud.
+- **Nivel 4:** ¿Qué medición única te dice que el cuantizador es el cuello de botella? Esperado: la reconstrucción del tokenizador de tus imágenes reales; si la reconstrucción ya pierde el detalle que a tus usuarios les importa, ningún generador sobre esos códigos puede recuperarlo.
 
 ## Respuestas incorrectas
 

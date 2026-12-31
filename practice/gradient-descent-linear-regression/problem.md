@@ -19,24 +19,24 @@ Las reglas para `fit`:
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | array float | `(n, d)` | una fila de `d` atributos para cada una de las `n` muestras |
-| `y` | array float | `(n,)` | el objetivo de cada muestra |
-| `w` | array float | `(d,)` | los pesos |
+| `X` | arreglo de tipo float | `(n, d)` | una fila de `d` atributos para cada una de las `n` muestras |
+| `y` | arreglo de tipo float | `(n,)` | el objetivo de cada muestra |
+| `w` | arreglo de tipo float | `(d,)` | los pesos |
 | `b` | float | escalar | el sesgo |
 | `learning_rate` | float | escalar | el tamaño de paso $\eta$, 0 o más |
 | `epochs` | int | escalar | el número de actualizaciones, 0 o más |
 
-- `predict` devuelve un array float de forma `(n,)`.
+- `predict` devuelve un arreglo de tipo float de forma `(n,)`.
 - `compute_cost` devuelve un float de Python.
-- `compute_gradients` devuelve una tupla: un array float `dw` de forma `(d,)` y un float `db`.
-- `fit` devuelve una tupla: un array float `w` de forma `(d,)`, un float `b` y una lista de `epochs` floats.
+- `compute_gradients` devuelve una tupla: un arreglo de tipo float `dw` de forma `(d,)` y un float `db`.
+- `fit` devuelve una tupla: un arreglo de tipo float `w` de forma `(d,)`, un float `b` y una lista de `epochs` floats.
 
 ## Restricciones
 
 - `1 <= n <= 1000` y `1 <= d <= 50`.
 - `0 <= epochs <= 5000`.
 - No cambies los arrays de entrada.
-- Usa solo numpy. No uses una solución en forma cerrada como `np.linalg.lstsq` en `fit`.
+- Usa solo NumPy. No uses una solución en forma cerrada como `np.linalg.lstsq` en `fit`.
 
 ## Ejemplos
 

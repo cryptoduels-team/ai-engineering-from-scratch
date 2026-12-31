@@ -1,51 +1,51 @@
-# Rank chunks with an inspectable keyword score
+# Ordena los fragmentos por palabras clave y explica cada puntuación
 
-Stage 2 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+La etapa 2 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Term frequency saturates through a logarithm, and document frequency reduces the weight of common words. Return the whole chunk contract with its score, not just the text, because the next stage needs source offsets. This lexical baseline will miss synonyms; measure it before adding an embedding service.
+La frecuencia de término se satura mediante un logaritmo y la frecuencia de documento reduce el peso de las palabras comunes. Devuelve el contrato del fragmento completo junto con su puntuación, no solo el texto, porque la siguiente etapa necesita los desplazamientos en la fuente. Esta línea base léxica no verá los sinónimos; mídelo antes de añadir un servicio de embeddings.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-A query cache should rank the cache policy above the request deadline document. Repeating cache raises term frequency logarithmically; a term seen in many chunks contributes less than a rare term.
+Una consulta sobre la caché debe situar la política de caché por encima del documento sobre el plazo de la petición. Repetir cache eleva la frecuencia de término de forma logarítmica; un término que aparece en muchos fragmentos contribuye menos que uno raro.
 
 ```figure
 pj-doc-qa-with-citations-2
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la evidencia de completitud.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `retrieval.py`: `retrieve`. This artifact is stage 2 of Document QA With Citations and LangChain. It consumes explicit inputs and returns an inspectable result that the next stage can use.
+Implementa `retrieval.py`: `retrieve`. Este artefacto es la etapa 2 de Document QA With Citations y LangChain. Consume entradas explícitas y devuelve un resultado inspeccionable que la siguiente etapa puede usar.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de la API pública](../../../API.md) y las firmas del esqueleto tipado. Devuelve los valores desde las funciones centrales y deja que el controlador provisto se encargue de la entrada de archivos, del análisis de argumentos y de la presentación.
 
-Tokenize and case-fold both sides consistently. Only positive scores enter the result; an unknown query must return an empty candidate list so stage 3 can abstain.
+Tokeniza ambos lados y normaliza mayúsculas y minúsculas de forma consistente. Solo las puntuaciones positivas entran en el resultado; una consulta desconocida debe devolver una lista de candidatos vacía para que la etapa 3 pueda abstenerse.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py doc-qa-with-citations --init learning-artifacts/doc-qa-with-citations`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py doc-qa-with-citations --init learning-artifacts/doc-qa-with-citations`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py doc-qa-with-citations --stage 2 --path learning-artifacts/doc-qa-with-citations --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo recién inicializado debe fallar hasta que implementes el contrato. Cuando hayas completado todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/doc-qa-with-citations
 python3 cli.py samples/docs "When does cache expire?" --output answer.json --html answer.html
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Add a document containing many repetitions of an irrelevant word. Confirm that its length alone does not make it relevant.
-
-
+Añade un documento con muchas repeticiones de una palabra irrelevante. Confirma que su longitud por sí sola no lo hace relevante.
 
 
-## References
 
-[Reference 1](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter)
+
+## Referencias
+
+[Referencia 1](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter)

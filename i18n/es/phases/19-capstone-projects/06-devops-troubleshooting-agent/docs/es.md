@@ -1,4 +1,4 @@
-# Capstone 06 — Agente de troubleshooting DevOps para Kubernetes
+# Proyecto final 06 — Agente de diagnóstico y resolución de problemas de Kubernetes para equipos DevOps
 
 > El DevOps Agent de AWS pasó a GA, Resolve AI publicó sus playbooks de K8s, NeuBird hizo una demo de monitoreo semántico y Metoro vinculó AI SRE a SLOs por servicio. La forma de producción ya está definida: se dispara un webhook de alerta, un agente lee telemetría, recorre un grafo de objetos de K8s, prioriza hipótesis de causa raíz y publica un brief en Slack con botones de aprobación. Solo lectura por defecto. Toda remediación pasa por la aprobación de un humano. Este capstone es ese agente, evaluado sobre 20 incidentes sintéticos y comparado con el Agent de AWS en tres casos compartidos.
 
@@ -41,7 +41,7 @@ PagerDuty / Alertmanager webhook
    ownership + scheduling          last 15m, scoped
            |
            v
-   hypothesis ranking (evidence weight)
+   ranking de hipótesis (peso de la evidencia)
            |
            v
    Slack brief + approval buttons

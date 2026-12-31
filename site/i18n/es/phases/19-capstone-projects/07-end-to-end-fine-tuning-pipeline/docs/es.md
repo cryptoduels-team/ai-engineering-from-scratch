@@ -1,16 +1,16 @@
-# Capstone 07 — Pipeline de ajuste fino de extremo a extremo (de datos a SFT a DPO a servicio)
+# Proyecto final 07 — Pipeline de ajuste fino de extremo a extremo (de datos a SFT a DPO a servicio)
 
 > Un modelo de clase 8B entrenado con tus propios datos, alineado con DPO según tus propias preferencias, cuantizado, con decodificación especulativa y servido a un costo medible de $/1M tokens. El stack abierto de 2026 es Axolotl v0.8, TRL 0.15, Unsloth para iteración, GPTQ/AWQ/GGUF para cuantización, vLLM 0.7 con EAGLE-3 para servicio. El reto final es ejecutar todo el pipeline de forma reproducible (YAML de entrada, endpoint servido de salida) y publicar una model card bajo el Model Openness Framework de 2026.
 
-**Type:** Capstone
-**Languages:** Python (pipeline), TypeScript, YAML (configuraciones), Bash (scripts)
-**Prerequisites:** Fase 2 (ML), Fase 3 (DL), Fase 7 (transformers), Fase 10 (LLMs desde cero), Fase 11 (ingeniería de LLMs), Fase 17 (infraestructura), Fase 18 (seguridad)
+**Tipo:** Proyecto final
+**Lenguajes:** Python (pipeline), TypeScript, YAML (configuraciones), Bash (scripts)
+**Prerrequisitos:** Fase 2 (ML), Fase 3 (DL), Fase 7 (transformers), Fase 10 (LLMs desde cero), Fase 11 (ingeniería de LLMs), Fase 17 (infraestructura), Fase 18 (seguridad)
 **Fases ejercitadas:** P2 · P3 · P7 · P10 · P11 · P17 · P18
-**Time:** 35 horas
+**Tiempo:** 35 horas
 
 ## Problema
 
-Todo equipo serio de IA en 2026 tiene siempre a mano un pipeline de ajuste fino. No porque lancen un modelo base de frontera, sino porque la adaptación aguas abajo — SFT de dominio, DPO contra preferencias etiquetadas, borradores destilados para decodificación especulativa, servicio con EAGLE-3 — es donde están las ganancias medibles. Axolotl v0.8 gestiona configuraciones SFT multi-GPU. TRL 0.15 gestiona DPO y GRPO. Unsloth te da iteración rápida en una sola GPU. vLLM 0.7 con EAGLE-3 eleva el throughput de decodificación 2-3x sin pérdida de calidad. El tooling funciona; la destreza está en los YAML, la higiene de datos y la disciplina de evaluación.
+Todo equipo serio de IA en 2026 tiene siempre a mano un pipeline de ajuste fino. No porque lancen un modelo base de frontera, sino porque la adaptación aguas abajo — SFT de dominio, DPO contra preferencias etiquetadas, borradores destilados para decodificación especulativa, servicio con EAGLE-3 — es donde están las ganancias medibles. Axolotl v0.8 gestiona configuraciones SFT multi-GPU. TRL 0.15 gestiona DPO y GRPO. Unsloth te da iteración rápida en una sola GPU. vLLM 0.7 con EAGLE-3 eleva el rendimiento de decodificación 2-3x sin pérdida de calidad. El tooling funciona; la destreza está en los YAML, la higiene de datos y la disciplina de evaluación.
 
 Llevarás un modelo base de 8B a 14B (Llama 3.1 8B, Qwen3 14B o Gemma 3 12B) por SFT y luego DPO sobre datos específicos de la tarea, lo cuantizarás para servicio y medirás las mejoras con lm-evaluation-harness, RewardBench-2, MT-Bench-v2 y MMLU-Pro. Producirás una model card bajo el Model Openness Framework de 2026. La clave es la reproducibilidad: un solo comando reejecuta el pipeline completo de extremo a extremo.
 
@@ -80,7 +80,7 @@ ce-finetune-stages
 
 4. **DPO / GRPO con TRL.** Toma el checkpoint de SFT y ejecuta una época de DPO sobre pares de preferencia (o GRPO con una recompensa verificable en matemáticas/código). Haz un barrido de beta.
 
-5. **Cuantización.** Produce tres cuantizaciones: GPTQ-INT4-Marlin, AWQ-INT4 y GGUF-Q4_K_M para llama.cpp. Registra el tamaño y el throughput nominal.
+5. **Cuantización.** Produce tres cuantizaciones: GPTQ-INT4-Marlin, AWQ-INT4 y GGUF-Q4_K_M para llama.cpp. Registra el tamaño y el rendimiento nominal.
 
 6. **Servicio con decodificación especulativa.** Configuración de vLLM 0.7 con cabezas de borrador EAGLE-3 entrenadas vía Red Hat Speculators. Mide la tasa de aceptación y la latencia de cola en batch 1 / 8 / 32. Reporta $/1M tokens vs Anthropic / OpenAI en la misma evaluación.
 

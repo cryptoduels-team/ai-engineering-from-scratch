@@ -35,20 +35,20 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por comas");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      text("name", "Skill name", "orchard-release"),
-      text("description", "Description", "Review deployment evidence"),
-      text("file", "Resource path", "references/checklist.md"),
-      select("agent", "Target agent", "codex", ["codex", "claude", "cursor"]),
-      text("installed", "Installed file text", "Check replicas"),
-      text("current", "Current local file text", "Check replicas"),
-      text("incoming", "Incoming upgrade text", "Check replicas and restore"),
-      check("digestMatches", "Trusted source digest matches", true),
+      text("name", "Nombre de la skill", "orchard-release"),
+      text("description", "Descripción", "Revisa la evidencia de despliegue"),
+      text("file", "Ruta del recurso", "references/checklist.md"),
+      select("agent", "Agente destino", "codex", ["codex", "claude", "cursor"]),
+      text("installed", "Texto del archivo instalado", "Verifica las réplicas"),
+      text("current", "Texto del archivo local actual", "Verifica las réplicas"),
+      text("incoming", "Texto de la mejora entrante", "Verifica las réplicas y restaura"),
+      check("digestMatches", "El digest de la fuente confiable coincide", true),
     ],
     calculate(v) {
       const valid =
@@ -74,32 +74,32 @@
       return {
         summary:
           !valid || !safe
-            ? "Bundle rejected"
+            ? "Paquete rechazado"
             : !v.digestMatches
-              ? "Integrity mismatch"
+              ? "Discrepancia de integridad"
               : conflict
-                ? "Upgrade blocked: preserve local edit"
+                ? "Mejora bloqueada: conserva la edición local"
                 : stage === 2
-                  ? "Quoted metadata is compatible with the validator"
-                  : "Bundle can be staged at " + destination,
+                  ? "Los metadatos entre comillas son compatibles con el validador"
+                  : "El paquete puede prepararse en " + destination,
         metrics: [
-          metric("Metadata valid", valid),
-          metric("Path contained lexically", safe),
-          metric("Local edit conflict", conflict),
+          metric("Metadatos válidos", valid),
+          metric("Ruta contenida léxicamente", safe),
+          metric("Conflicto con edición local", conflict),
         ],
         bars: [
-          bar("Current characters", [...v.current].length),
-          bar("Upgrade characters", [...v.incoming].length),
+          bar("Caracteres actuales", [...v.current].length),
+          bar("Caracteres de la mejora", [...v.incoming].length),
         ],
-        columns: ["Field", "Value"],
+        columns: ["Campo", "Valor"],
         rows: [
-          ["Destination", destination],
-          ["YAML name", "name: " + JSON.stringify(v.name)],
-          ["YAML description", "description: " + JSON.stringify(v.description)],
+          ["Destino", destination],
+          ["Nombre YAML", "name: " + JSON.stringify(v.name)],
+          ["Descripción YAML", "description: " + JSON.stringify(v.description)],
           [
-            "Upgrade diff",
+            "Diferencia de mejora",
             v.current === v.incoming
-              ? "unchanged"
+              ? "sin cambios"
               : v.current + " -> " + v.incoming,
           ],
         ],
@@ -110,26 +110,26 @@
     "pj-skill-installer-1",
     Object.assign(
       {
-        title: "Validate a portable bundle",
+        title: "Valida un paquete portátil",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "A portable bundle carries metadata and relative UTF-8 files. Treat SKILL.md as an entry document and reject any resource name that could escape the selected install root. The original Orchard bundle includes a restore checklist.",
+              "Un paquete portátil lleva metadatos y archivos UTF-8 relativos. Trata SKILL.md como documento de entrada y rechaza cualquier nombre de recurso que pueda escapar de la raíz de instalación seleccionada. El paquete Orchard original incluye una lista de verificación de restauración.",
           },
           {
-            label: "Validate a portable bundle",
+            label: "Valida un paquete portátil",
             detail:
               "name=orchard-release\nfiles: SKILL.md, references/checklist.md\n../settings.json -> rejected",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Validate every file path before creating directories. Reserve .installed.json for the installer receipt.",
+              "Valida cada ruta de archivo antes de crear directorios. Reserva .installed.json para el recibo del instalador.",
           },
         ],
         caption:
-          "Why must a Windows backslash be rejected even when the current machine uses slash paths?",
+          "¿Por qué debe rechazarse una barra invertida de Windows incluso cuando la máquina actual usa rutas con barra?",
       },
       { lab: buildLab(1) },
     ),
@@ -138,26 +138,26 @@
     "pj-skill-installer-2",
     Object.assign(
       {
-        title: "Translate metadata and hash content",
+        title: "Traduce metadatos y hashea contenido",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "Serialize name and description as JSON-compatible double-quoted YAML scalars. The Rust validator accepts that same subset, including escapes. Source and translated digests differ because translation rewrites metadata.",
+              "Serializa el nombre y la descripción como escalares YAML entre comillas dobles compatibles con JSON. El validador Rust acepta ese mismo subconjunto, incluidos los escapes. Los digests de origen y traducido difieren porque la traducción reescribe los metadatos.",
           },
           {
-            label: "Translate metadata and hash content",
+            label: "Traduce metadatos y hashea contenido",
             detail:
               'source bundle digest -> expected source identity\ntranslated SKILL.md: name: "orchard-release"\ntranslated digest -> installed content identity',
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Sort file entries before hashing. A digest verifies content against a trusted expectation; computing it from untrusted bytes does not establish publisher identity.",
+              "Ordena las entradas de archivo antes de hashear. Un digest verifica el contenido contra una expectativa confiable; calcularlo a partir de bytes no confiables no establece la identidad del editor.",
           },
         ],
         caption:
-          "How should a description containing a quote survive installer-to-validator round trip?",
+          "¿Cómo debería sobrevivir una descripción que contiene una comilla al viaje de ida y vuelta entre instalador y validador?",
       },
       { lab: buildLab(2) },
     ),
@@ -166,26 +166,26 @@
     "pj-skill-installer-3",
     Object.assign(
       {
-        title: "Install atomically within a root",
+        title: "Instala atómicamente dentro de una raíz",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "Install into a caller-owned disposable root. The installer writes every file to a private sibling directory and renames it into the agent discovery path only after the bundle is complete.",
+              "Instala en una raíz desechable propiedad del solicitante. El instalador escribe cada archivo en un directorio hermano privado y lo renombra dentro de la ruta de descubrimiento del agente solo después de que el paquete esté completo.",
           },
           {
-            label: "Install atomically within a root",
+            label: "Instala atómicamente dentro de una raíz",
             detail:
               "root/.agents/skills/orchard-release/\nSKILL.md + references/checklist.md + .installed.json",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Check parent directories for symlinks before staging. Keep the agent directory mapping separate from portable skill content.",
+              "Revisa los directorios padre en busca de symlinks antes de preparar. Mantén el mapeo de directorios del agente separado del contenido portátil de la skill.",
           },
         ],
         caption:
-          "What should a reader observe if a write fails before the rename?",
+          "¿Qué debería observar un lector si una escritura falla antes del renombrado?",
       },
       { lab: buildLab(3) },
     ),
@@ -194,26 +194,26 @@
     "pj-skill-installer-4",
     Object.assign(
       {
-        title: "Protect edits during upgrades",
+        title: "Protege las ediciones durante las mejoras",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "An upgrade must preserve local edits. Compare the current files with the previous installed digest and reject modified or unmanaged files. The demo edits the checklist, retries installation, and retains the edit.",
+              "Una mejora debe preservar las ediciones locales. Compara los archivos actuales con el digest instalado anterior y rechaza archivos modificados o no gestionados. La demo edita la lista de verificación, reintenta la instalación y conserva la edición.",
           },
           {
-            label: "Protect edits during upgrades",
+            label: "Protege las ediciones durante las mejoras",
             detail:
               "installed checklist hash=A\nlocal edit -> current hash=B\nupgrade -> modified installation; local text remains",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Read the existing receipt and verify its file list before moving the destination. Restore a moved backup if the final rename fails.",
+              "Lee el recibo existente y verifica su lista de archivos antes de mover el destino. Restaura una copia de seguridad movida si el renombrado final falla.",
           },
         ],
         caption:
-          "What would a reviewable merge need to show before replacing a locally edited checklist?",
+          "¿Qué debería mostrar una fusión revisable antes de reemplazar una lista de verificación editada localmente?",
       },
       { lab: buildLab(4) },
     ),

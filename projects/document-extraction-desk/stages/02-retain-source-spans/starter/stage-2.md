@@ -1,3 +1,3 @@
-# Stage 2
+# Etapa 2
 
-Implement `extract_candidates(text, schema)` in the workspace main module.
+Implementa `extract_candidates(text, schema)` en el módulo principal del espacio de trabajo.

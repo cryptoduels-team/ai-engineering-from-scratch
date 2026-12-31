@@ -1,3 +1,3 @@
-`Compare(in Input) Report` returns `schemaVersion:1`, `drift:boolean`, and sorted `changes`. Each row has `key`, `kind`, `expected`, `observed`, `history`, `redacted`. Sensitive keys match password/secret/token/api-key/credential case-insensitively or the explicit sensitive list.
+`Compare(in Input) Report` devuelve `schemaVersion:1`, `drift:boolean` y `changes` ordenadas. Cada fila tiene `key`, `kind`, `expected`, `observed`, `history` y `redacted`. Las claves sensibles coinciden con password/secret/token/api-key/credential sin distinguir mayúsculas de minúsculas, o con la lista explícita de claves sensibles.
 
-Distinguish equal, changed, missing and unexpected keys.
+Distingue las claves iguales, cambiadas, ausentes e inesperadas.

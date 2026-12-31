@@ -1,1 +1,1 @@
-Implement stage 1: Recover new-file line numbers. Keep earlier behavior passing.
+Implementa la etapa 1: Recupera números de línea de archivos nuevos. Mantén pasando el comportamiento anterior.

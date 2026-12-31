@@ -2,10 +2,10 @@
 
 > El costo mensual de LLM de un agente de e-commerce mediano saltó de $1,200 to $4,800 después de que su equipo habilitara la skill de "order-tracking". No es un bug de precios. Es un agente que encontró un nuevo bucle y siguió gastando dentro de él. El Agent Governance Toolkit de Microsoft (2 de abril de 2026) codifica la defensa contra esta clase de fallos: `max_tokens` por solicitud, presupuestos de tokens y dólares por tarea, límites por día/mes, límites de iteración, enrutamiento de modelos por niveles, caché de prompts, ventanas de contexto, puntos de control HITL en acciones costosas y kill switches ante el incumplimiento del presupuesto. El Claude Code Agent SDK de Anthropic incluye las mismas primitivas bajo otros nombres. Los límites de velocidad financiera — p. ej., cortar el acceso al superar $50 en 10 minutos — detectan los bucles más rápido que los límites mensuales.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de regulador de costos por capas), TypeScript
-**Prerequisites:** Fase 15 · 10 (Modos de permiso), Fase 15 · 12 (Ejecución durable)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de regulador de costos por capas), TypeScript
+**Prerrequisitos:** Fase 15 · 10 (Modos de permiso), Fase 15 · 12 (Ejecución durable)
+**Tiempo:** ~60 minutos
 
 ## El problema
 
@@ -100,7 +100,7 @@ cost-governor-stack
 ## Lecturas adicionales
 
 - [Anthropic Claude Code Agent SDK — bucle de agente y presupuestos](https://code.claude.com/docs/en/agent-sdk/agent-loop) — `max_turns`, `max_budget_usd`, listas de herramientas permitidas.
-- [Microsoft Agent Framework — human-in-the-loop y gobernanza](https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop) — puntos de control del regulador de costos.
+- [Microsoft Agent Framework — intervención humana y gobernanza](https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop) — puntos de control del regulador de costos.
 - [Anthropic — Claude Managed Agents: información general](https://platform.claude.com/docs/en/managed-agents/overview) — controles de costo del lado del proveedor.
 - [Anthropic — Prompt caching (docs de la API de Claude)](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — mecánica de la caché.
 - [Anthropic — Medición de la autonomía de agentes en la práctica](https://www.anthropic.com/research/measuring-agent-autonomy) — perfil de costos de agentes de horizonte largo.

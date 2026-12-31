@@ -1,92 +1,97 @@
-# Learn Claude Certifications From GitHub
+# Aprende las certificaciones de Claude desde GitHub
 
-The repository and the website are equal learning surfaces. The website adds
-interactive figures and browser progress. GitHub gives your AI coding harness
-the lesson source, scenario code, tests, artifacts, quizzes, diagnostics, and
-track order it needs to teach you step by step.
+El repositorio y el sitio web son superficies de aprendizaje equivalentes. El
+sitio añade figuras interactivas y progreso en el navegador. GitHub le da a tu
+agente de programación con IA el código fuente de cada lección, los escenarios
+interactivos, las pruebas, los artefactos, los cuestionarios, los diagnósticos y
+el orden de la ruta que necesita para enseñarte paso a paso.
 
-## Start With an AI Tutor
+## Empieza con un tutor de IA
 
-Clone the repository so the tutor can run every lab and test:
+Clona el repositorio para que el tutor pueda ejecutar cada laboratorio y cada
+prueba:
 
 ```bash
 git clone https://github.com/rohitg00/ai-engineering-from-scratch.git
 cd ai-engineering-from-scratch
 ```
 
-Claude Code discovers the repository tutor automatically. Start with:
+Claude Code descubre el tutor del repositorio automáticamente. Empieza con:
 
 ```text
 /claude-certification
 ```
 
-For Codex, Cursor, or another local agent that reads `SKILL.md`, install the
-portable course skills:
+Para Codex, Cursor u otro agente local que lea `SKILL.md`, instala las skills
+portables del curso:
 
 ```bash
 npx skills add rohitg00/ai-engineering-from-scratch
 ```
 
-Then invoke `/claude-certification`. For ChatGPT or any harness that does not
-install local skills or support slash commands, attach or open this repository
-and paste this prompt:
+Después invoca `/claude-certification`. Para ChatGPT o cualquier entorno que no
+instale skills locales ni admita comandos con barra, adjunta o abre este
+repositorio y pega este prompt:
 
 ```text
-Read skills/claude-certification/SKILL.md completely. Use it to choose my
-Claude certification track, create my learning plan, and teach me one lesson
-at a time with the real labs, artifacts, quizzes, and remediation in this repo.
+Lee skills/claude-certification/SKILL.md completo. Úsalo para elegir mi ruta de
+certificación de Claude, crear mi plan de estudio y enseñarme una lección a la
+vez con los laboratorios, artefactos, cuestionarios y refuerzo reales de este
+repositorio.
 ```
 
-The tutor asks about your goal, experience, pace, and whether you want the
-track diagnostic. It writes `CLAUDE-CERTIFICATION.md`, then resumes from that
-file in later sessions. Each lesson requires you to:
+El tutor te pregunta por tu objetivo, tu experiencia, tu ritmo y si quieres el
+diagnóstico de la ruta. Escribe `CLAUDE-CERTIFICATION.md` y en sesiones
+posteriores retoma desde ese archivo. Cada lección te exige:
 
-1. explain the decision in your own words;
-2. predict and manipulate the lesson scenario;
-3. run the checked-in lab and tests;
-4. build or defend your own artifact;
-5. pass the lesson quiz;
-6. remediate weak exam domains before advancing.
+1. explicar la decisión con tus propias palabras;
+2. predecir y manipular el escenario de la lección;
+3. ejecutar el laboratorio y las pruebas incluidos en el repositorio;
+4. construir o defender tu propio artefacto;
+5. aprobar el cuestionario de la lección;
+6. reforzar los dominios de examen flojos antes de avanzar.
 
-Your work belongs under `learning-artifacts/claude/`, separate from the
-completed reference artifacts in each lesson.
+Tu trabajo va en `learning-artifacts/claude/`, separado de los artefactos de
+referencia completados de cada lección.
 
-## Choose a Route
+## Elige una ruta
 
-| Track | Best fit | Route | Diagnostic | Full mock |
+| Ruta | Mejor encaje | Itinerario | Diagnóstico | Examen de práctica completo |
 |-------|----------|-------|------------|-----------|
-| CCAO-F | Knowledge work, analysis, validation, and responsible Claude use | [9-lesson route](tracks/ccao-f.json) | [16 questions](assessments/ccao-f/diagnostic.json) | [60 questions](assessments/ccao-f/mock-01.json) |
-| CCDV-F | Engineers building and securing Claude applications | [15-lesson route](tracks/ccdv-f.json) | [16 questions](assessments/ccdv-f/diagnostic.json) | [53 questions](assessments/ccdv-f/mock-01.json) |
-| CCAR-F | Builders defending Claude Code, Agent SDK, API, MCP, and orchestration choices | [21-lesson route](tracks/ccar-f.json) | [15 questions](assessments/ccar-f/diagnostic.json) | [60 questions](assessments/ccar-f/mock-01.json) |
-| CCAR-P | Senior engineers and architects owning discovery through operations | [25-lesson route](tracks/ccar-p.json) | [14 questions](assessments/ccar-p/diagnostic.json) | [63 questions](assessments/ccar-p/mock-01.json) |
+| CCAO-F | Trabajo de conocimiento, análisis, validación y uso responsable de Claude | [ruta de 9 lecciones](tracks/ccao-f.json) | [16 preguntas](assessments/ccao-f/diagnostic.json) | [60 preguntas](assessments/ccao-f/mock-01.json) |
+| CCDV-F | Ingenieros que construyen y aseguran aplicaciones con Claude | [ruta de 15 lecciones](tracks/ccdv-f.json) | [16 preguntas](assessments/ccdv-f/diagnostic.json) | [53 preguntas](assessments/ccdv-f/mock-01.json) |
+| CCAR-F | Constructores que defienden decisiones sobre Claude Code, Agent SDK, API, MCP y orquestación | [ruta de 21 lecciones](tracks/ccar-f.json) | [15 preguntas](assessments/ccar-f/diagnostic.json) | [60 preguntas](assessments/ccar-f/mock-01.json) |
+| CCAR-P | Ingenieros senior y arquitectos responsables del descubrimiento y las operaciones | [ruta de 25 lecciones](tracks/ccar-p.json) | [14 preguntas](assessments/ccar-p/diagnostic.json) | [63 preguntas](assessments/ccar-p/mock-01.json) |
 
-The track JSON is the machine-readable source for route order, prerequisite
-coverage, domain weights, study plans, and assessment paths. The tutor reads it
-instead of guessing from a generic study plan.
+El JSON de cada ruta es la fuente legible por máquina del orden del itinerario,
+la cobertura de requisitos previos, los pesos por dominio, los planes de estudio
+y las rutas de evaluación. El tutor lo lee en lugar de adivinar a partir de un
+plan de estudio genérico.
 
-## Use Guided No-Code Mode for Associate
+## Usa el modo guiado sin código para Associate
 
-CCAO-F does not require software-development experience. Its lessons still ship
-Python because a deterministic validator makes the policy, evidence, workflow,
-and review rubrics testable. The tutor can run that code for you; you are not
-required to write it.
+CCAO-F no exige experiencia en desarrollo de software. Sus lecciones incluyen
+todo el código Python porque un validador determinista hace comprobables las
+rúbricas de política, evidencia, flujo de trabajo y revisión. El tutor puede
+ejecutar ese código por ti; no se te pide escribirlo.
 
-Paste this after installing or opening the tutor:
+Pega esto después de instalar o abrir el tutor:
 
 ```text
-Start me on CCAO-F in guided no-code mode. Run the local validators for me,
-teach every scenario interactively, and help me create each learner-owned
-workflow, policy, evidence, or review artifact from my decisions. Do not skip
-the practical work or quizzes, and do not require me to write Python.
+Empiézame en CCAO-F en modo guiado sin código. Ejecuta los validadores locales
+por mí, enseña cada escenario de forma interactiva y ayúdame a crear cada
+artefacto de flujo de trabajo, política, evidencia o revisión propio del
+aprendiz a partir de mis decisiones. No te saltes el trabajo práctico ni los
+cuestionarios, y no me exijas escribir Python.
 ```
 
-You will still predict outcomes, manipulate scenarios, defend choices, revise
-failed artifacts, and take the original assessments. The interface changes;
-the evidence standard does not.
+Seguirás prediciendo resultados, manipulando escenarios, defendiendo decisiones,
+revisando artefactos fallidos y haciendo las evaluaciones originales. La interfaz
+cambia; el estándar de evidencia no.
 
-## Learn One Lesson Manually
+## Aprende una lección a mano
 
-Every certification lesson has the same GitHub contract:
+Todas las lecciones de certificación comparten el mismo contrato en GitHub:
 
 ```text
 certifications/claude/lessons/NN-lesson/
@@ -97,8 +102,8 @@ certifications/claude/lessons/NN-lesson/
 └── quiz.json           six grounded questions with explanations
 ```
 
-Open the next lesson path from your selected track. Read `docs/en.md`, predict
-the scenario result, then run:
+Abre la siguiente ruta de lección de tu itinerario elegido. Lee `docs/en.md`,
+predice el resultado del escenario y después ejecuta:
 
 ```bash
 LESSON=certifications/claude/lessons/27-enterprise-governance-compliance-and-hitl
@@ -106,20 +111,20 @@ python3 "$LESSON/code/main.py"
 python3 -m unittest discover -s "$LESSON/code/tests" -v
 ```
 
-Lesson 27 is a governance example: its runnable work validates a policy and
-human-review packet. It does not add artificial provider code to a conceptual
-topic. Other lessons ship threat models, ADRs, approval flows, evidence
-bundles, tool-loop simulators, RAG reports, API lifecycle labs, and capstone
-verifiers.
+La lección 27 es un ejemplo de gobernanza: su parte ejecutable valida un paquete
+de política y revisión humana. No añade código de proveedor artificial a un tema
+conceptual. Otras lecciones incluyen modelos de amenaza, ADR, flujos de
+aprobación, paquetes de evidencia, simuladores de bucles de herramientas, informes
+de RAG, laboratorios de ciclo de vida de API y verificadores de proyecto final.
 
-Use `outputs/` as the completed example. Create your own version in
-`learning-artifacts/claude/<exam-code>/<lesson-slug>/`, run the validator
-against a copy when supported, and record the evidence in
+Usa `outputs/` como ejemplo completado. Crea tu propia versión en
+`learning-artifacts/claude/<exam-code>/<lesson-slug>/`, ejecuta el validador
+contra una copia cuando se admita y registra la evidencia en
 `CLAUDE-CERTIFICATION.md`.
 
-## Run the Whole Local Verification Suite
+## Ejecuta toda la suite de verificación local
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/audit_certifications.py
@@ -131,53 +136,55 @@ find certifications/claude/lessons -path '*/code/tests/test_*.py' -print0 \
   | xargs -0 -n1 env -u ANTHROPIC_API_KEY -u ANTHROPIC_MODEL python3
 ```
 
-The lesson 30 live Messages API test skips unless credentials are explicitly
-provided. The default curriculum is local and credential-free. For the
-optional wire check, use environment variables only and follow that lesson's
-instructions. Never put an API key in source, a prompt, or a learning-state
-file.
+La prueba en vivo de Messages API de la lección 30 se omite salvo que se
+proporcionen credenciales explícitamente. El currículo por defecto es local y no
+necesita credenciales. Para la comprobación opcional de la conexión, usa solo
+variables de entorno y sigue las instrucciones de esa lección. Nunca pongas una
+clave de API en el código fuente, en un prompt ni en un archivo de estado de
+aprendizaje.
 
-## Take Assessments From GitHub
+## Haz las evaluaciones desde GitHub
 
-Each track declares one diagnostic and one original full mock. An AI tutor can
-read the JSON and administer it one question at a time:
+Cada ruta declara un diagnóstico y un examen de práctica completo original. Un
+tutor de IA puede leer el JSON y administrarlo una pregunta a la vez:
 
-- answer `single` questions with one letter;
-- answer `multiple` questions with the full set of letters;
-- use exact-set scoring with no partial credit;
-- keep answers and explanations hidden until submission;
-- report raw percentage and per-domain results;
-- follow internal lesson references for every miss.
+- responde las preguntas `single` con una sola letra;
+- responde las preguntas `multiple` con el conjunto completo de letras;
+- usa puntuación por conjunto exacto, sin crédito parcial;
+- mantén ocultas las respuestas y explicaciones hasta el envío;
+- informa del porcentaje bruto y de los resultados por dominio;
+- sigue las referencias internas a lecciones para cada fallo.
 
-Practice percentages are course scores. They are not Anthropic scaled scores,
-credentials, or guarantees of passing.
+Los porcentajes de práctica son puntuaciones del curso. No son puntuaciones
+escaladas de Anthropic, ni credenciales, ni garantías de aprobar.
 
-## Use the Website Too
+## Usa también el sitio web
 
-The same curriculum remains available at
+El mismo currículo sigue disponible en
 [aiengineeringfromscratch.com/certifications.html](https://aiengineeringfromscratch.com/certifications.html).
-Use it for direct-manipulation figures, local browser progress, timers, and
-visual assessment remediation. GitHub remains the better surface when you want
-an AI tutor to run code, inspect artifacts, and preserve a detailed learning
-plan.
+Úsalo para figuras de manipulación directa, progreso local en el navegador,
+temporizadores y refuerzo visual de las evaluaciones. GitHub sigue siendo la
+mejor superficie cuando quieres que un tutor de IA ejecute código, inspeccione
+artefactos y conserve un plan de estudio detallado.
 
-For a local website preview:
+Para una vista previa local del sitio:
 
 ```bash
 node site/build.js
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:4173/site/certifications.html`.
+Abre `http://127.0.0.1:4173/site/certifications.html`.
 
-## Independence and Publishing Boundary
+## Independencia y límite de publicación
 
-This is independent community preparation. It is not affiliated with,
-endorsed by, sponsored by, or authorized by Anthropic. It uses public
-objectives and original scenarios, does not contain live exam questions, and
-does not issue a credential or guarantee a passing result. Check the current
-official guide and eligibility rules before registering.
+Esta es una preparación comunitaria independiente. No está afiliada a Anthropic,
+ni respaldada, patrocinada ni autorizada por Anthropic. Usa objetivos públicos y
+escenarios originales, no contiene preguntas reales del examen y no emite una
+credencial ni garantiza un resultado aprobatorio. Consulta la guía oficial
+vigente y las reglas de elegibilidad antes de inscribirte.
 
-Certification content is published through GitHub and the website. It is
-intentionally not included in the repository's EPUB/PDF book workflow because
-the labs, assessments, route state, and interactive mechanisms are the course.
+El contenido de certificación se publica a través de GitHub y del sitio web. No
+se incluye de forma intencional en el proceso de generación de libros EPUB/PDF
+del repositorio, porque los laboratorios, las evaluaciones, el estado de la ruta
+y los mecanismos interactivos son el curso.

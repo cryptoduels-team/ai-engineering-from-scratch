@@ -10,7 +10,7 @@ La última delegación del planner va a `deployer`, el único agente del kit que
 id: fig-credential-path
 kind: flow
 title: una credencial, de la card a una aprobación dentro de la tarea
-claim: La card nombra el esquema, HTTP rechaza una petición sin el token antes de que A2A corra, y una tarea en curso aun puede detenerse por una aprobación.
+claim: La card nombra el esquema, HTTP rechaza una petición sin token antes de que A2A corra, y una tarea en curso puede detenerse por una aprobación.
 caption: Lee de arriba abajo, en cinco pasos. Desde el paso 2, la caja izquierda es lo que envía el planner y la caja derecha es lo que responde deployer. Las cajas grises están fuera de A2A. El id de tarea se acorta a 8 caracteres. From capture/out/01-agent-cards.http, 18-extended-card.http, and 07-auth-required.http.
 ```
 
@@ -47,13 +47,13 @@ note: Recortado de la card del deployer. Los dos campos quedan entre capabilitie
 
 **Requisito de seguridad:** una entrada en `securityRequirements`. Su mapa `schemes` nombra esquemas de `securitySchemes`, y cada nombre mapea a "los scopes requeridos" {{proto SecurityRequirement}} en un `StringList` cuyo único campo es `list`. El deployer nombra `bearer` con un `list` vacío, así que el token solo basta.
 
-La card de muestra de §8.5 todavía dice `security` donde el proto dice `securityRequirements` {{spec §8.5}} ([conflicto D6](#s-ref-sources)). La guía de migración llama eliminados a los flujos implícito y password {{docs whats-new-v1}}, mientras que el proto conserva ambos como deprecated {{proto OAuthFlows}} ([conflicto D11](#s-ref-sources)), así que no ofrezcas ninguno.
+La card de muestra de §8.5 todavía dice `security` donde el proto dice `securityRequirements` {{spec §8.5}} ([conflicto D6](#s-ref-sources)). La guía de migración llama eliminados a los flujos implícito y password {{docs whats-new-v1}}. El proto conserva ambos como deprecated {{proto OAuthFlows}} ([conflicto D11](#s-ref-sources)), así que no ofrezcas ninguno.
 
 ## Cómo viajan las credenciales
 
-El cliente obtiene la credencial fuera de A2A y la envía en los headers o metadata del transporte en cada petición A2A {{spec §7.3}}. Ese header lleva un secreto, así que un despliegue a producción debe cifrar su tráfico: HTTPS para los bindings HTTP, y TLS para gRPC {{spec §7.1}}. La especificación recomienda TLS 1.3 o posterior {{spec §7.1}}, y la guía enterprise TLS 1.2 o posterior {{docs enterprise-ready}} ([conflicto D18](#s-ref-sources)).
+El cliente obtiene la credencial fuera de A2A y la envía en los headers o metadata del transporte en cada petición A2A {{spec §7.3}}. Ese header lleva un secreto, así que un despliegue a producción debe cifrar su tráfico: HTTPS para HTTP y TLS para gRPC {{spec §7.1}}. La especificación recomienda TLS 1.3 o posterior {{spec §7.1}}, y la guía enterprise TLS 1.2 o posterior {{docs enterprise-ready}} ([conflicto D18](#s-ref-sources)).
 
-Sin él, `deployer` responde HTTP 401 con un desafío `WWW-Authenticate` antes de que corra ningún método A2A, como muestra [cards extendidas y firmas](#s-extended-cards-and-signatures).
+Sin él, `deployer` responde HTTP 401 con un desafío `WWW-Authenticate` antes de que corra ningún método A2A. Lo muestra [cards extendidas y firmas](#s-extended-cards-and-signatures).
 
 ```rule
 label: cada petición, revisada contra la card
@@ -64,9 +64,9 @@ El servidor debe autenticar cada petición entrante con las credenciales que rec
 
 ## Alcance de autorización: una tarea que no puedes ver no existe
 
-Cada implementación decide su propia lógica de autorización {{spec §7.5}}. La especificación fija cómo se ve una negativa: un servidor no debe revelar que existe un recurso cuando el cliente no tiene acceso a él {{spec §3.3.2}}. Así que la tarea de otro llamante recibe el mismo `TaskNotFoundError` que una tarea que nunca existió. La misma sección lista un caso para un error de autorización: el acceso a una tarea que creó otro usuario {{spec §3.3.2}}. Ese error confirmaría que la tarea existe ([conflicto D36](#s-ref-sources)). Responde con el error not-found.
+Cada implementación decide su propia lógica de autorización {{spec §7.5}}. La especificación fija cómo se ve una negativa: un servidor no debe revelar que existe un recurso sin acceso del cliente {{spec §3.3.2}}. Así que la tarea de otro llamante recibe el mismo `TaskNotFoundError` que una tarea que nunca existió. La misma sección lista un caso para un error de autorización: el acceso a una tarea que creó otro usuario {{spec §3.3.2}}. Ese error confirmaría que la tarea existe ([conflicto D36](#s-ref-sources)). Responde con el error not-found.
 
-La revisión corre primero: las revisiones de autorización deben ocurrir antes de cualquier consulta a base de datos u operación que podría filtrar información {{spec §13.1}}. `ListTasks` debe acotar sus resultados al llamante incluso cuando la petición no trae filtro {{spec §13.1}}. Los SDK discrepan sobre quién es el dueño:
+La revisión corre primero: las revisiones de autorización deben ocurrir antes de cualquier consulta a base de datos. También antes de cualquier operación que podría filtrar información {{spec §13.1}}. `ListTasks` debe acotar sus resultados al llamante incluso cuando la petición no trae filtro {{spec §13.1}}. Los SDK discrepan sobre quién es el dueño:
 
 | Implementación | Alcance del dueño | Tarea de otro llamante |
 |---|---|---|
@@ -82,11 +82,11 @@ Sin un middleware de autenticación que rellene el usuario, toda tarea es visibl
 
 ## Autorización dentro de la tarea
 
-**Autorización dentro de la tarea:** la petición de permiso de un agente a mitad de una tarea, mediante `TASK_STATE_AUTH_REQUIRED` {{spec §7.6}}, que [estados interrumpidos](#s-input-required-and-auth-required) sigue frame por frame. El `POST /approve/<task id>` del kit no revisa credenciales, así que quien descubra el id de tarea puede aprobar. Un canal de aprobación real autentica al operador y registra quién aprobó.
+**Autorización dentro de la tarea:** la petición de permiso de un agente a mitad de una tarea, mediante `TASK_STATE_AUTH_REQUIRED` {{spec §7.6}}. [Estados interrumpidos](#s-input-required-and-auth-required) la sigue frame por frame. El `POST /approve/<task id>` del kit no revisa credenciales, así que quien descubra el id de tarea puede aprobar. Un canal de aprobación real autentica al operador y registra quién aprobó.
 
 Un cliente que es a su vez un agente puede pasar la petición por una cadena de tareas en `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.2}}. Una credencial in-band pasa entonces por cada agente de la cadena {{spec §7.6.3}}. Así que lígala al agente que la pidió, y solo ese agente puede usarla {{spec §7.6.3}}.
 
-[PR #2081](https://github.com/a2aproject/A2A/pull/2081) añadió §7.6.4 a main el 2026-07-30, después de v1.0.1, y aún ninguna versión lo lleva. Dice que un agente no debe tratar el movimiento a `TASK_STATE_AUTH_REQUIRED` por su cuenta como permiso para ninguna operación {{spec-main §7.6.4}}. Una credencial obtenida allí no autoriza mensajes posteriores salvo que la implementación, el emisor, o una extensión lo digan {{spec-main §7.6.4}}. El kit clavea cada aprobación por id de tarea, así que una aprobación reanuda un deploy, y su revisión de bearer corre en cada petición posterior.
+[PR #2081](https://github.com/a2aproject/A2A/pull/2081) añadió §7.6.4 a main el 2026-07-30, después de v1.0.1, y aún ninguna versión lo lleva. Dice que un agente no debe tratar el movimiento a `TASK_STATE_AUTH_REQUIRED` por su cuenta como permiso para ninguna operación {{spec-main §7.6.4}}. Una credencial obtenida allí no autoriza mensajes posteriores salvo que la implementación, el emisor, o una extensión lo digan {{spec-main §7.6.4}}. El kit clavea cada aprobación por id de tarea, así que una aprobación reanuda un deploy. Su revisión de bearer corre en cada petición posterior.
 
 ```takeaways
 - Envía la credencial que nombra `securityRequirements` en un header HTTP en cada petición.

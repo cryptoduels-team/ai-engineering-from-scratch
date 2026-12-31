@@ -1,0 +1,78 @@
+{
+  "lesson": "13-mcp-async-tasks",
+  "title": "Extensión Tasks de MCP: trabajo duradero sobre un núcleo sin estado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cómo puede un servidor MCP sin estado dar soporte a un trabajo que dura diez minutos?",
+      "options": [
+        "Mantener una conexión Mcp-Session-Id abierta durante diez minutos",
+        "Guardar el progreso solo en el estado initialize",
+        "Exigir que todo cliente use balanceo de carga sticky",
+        "Devolver un identificador de tarea explícito y duradero respaldado por almacenamiento de la aplicación"
+      ],
+      "correct": 3,
+      "explanation": "«Sin estado» describe el modelo de solicitudes del protocolo. El estado duradero de la aplicación se representa mediante un task id explícito y un almacenamiento compartido."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo puede un servidor devolver resultType task desde tools/call?",
+      "options": [
+        "Después de que la solicitud actual anuncie la extensión y la tarea sea legible de forma duradera",
+        "Siempre que una sesión anterior haya anunciado Tasks",
+        "Antes de la persistencia, para que el cliente pueda hacer polling de forma optimista",
+        "Solo cuando params._meta.task.required sea true"
+      ],
+      "correct": 0,
+      "explanation": "La creación de tareas está dirigida por el servidor, pero el soporte de capability en la solicitud actual y la creación duradera antes de la devolución son obligatorios. Si falta el soporte, se devuelve -32021 con data.requiredCapabilities."
+    },
+    {
+      "stage": "check",
+      "question": "Una respuesta de tasks/get tiene resultType complete y status working. ¿Qué significa eso?",
+      "options": [
+        "La respuesta viola la extensión",
+        "El trabajo subyacente se completó",
+        "La tarea se canceló",
+        "La RPC de polling se completó, pero el trabajo sigue en ejecución"
+      ],
+      "correct": 3,
+      "explanation": "resultType describe la RPC de tasks/get. El status de la tarea describe de forma independiente el trabajo duradero. Cuando status es completed, el CallToolResult anidado tiene su propio resultType complete y metadatos serverInfo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo responde un cliente al estado input_required cuando la tarea ya existe?",
+      "options": [
+        "Llamar a tasks/result con un campo answer",
+        "Abrir una nueva sesión initialize",
+        "Reintentar el tools/call original con el mismo id",
+        "Enviar tasks/update con inputResponses para las claves de tarea pendientes"
+      ],
+      "correct": 3,
+      "explanation": "La entrada de tarea posterior a la creación se expone mediante tasks/get y se satisface a través de tasks/update, no reintentando la llamada original."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué garantiza una respuesta exitosa de tasks/cancel?",
+      "options": [
+        "El servidor reconoció la intención de cancelación",
+        "El resultado ha sido eliminado",
+        "El estado final de la tarea será cancelado",
+        "El trabajador ya se ha detenido"
+      ],
+      "correct": 0,
+      "explanation": "La cancelación es cooperativa y de consistencia eventual. El trabajo puede finalizar o ignorar la cancelación después de la confirmación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué conjunto de métodos coincide con la extensión oficial actual de Tasks?",
+      "options": [
+        "tools/task, notifications/task_result y roots/list",
+        "tasks/get, tasks/update y tasks/cancel",
+        "tasks/create, tasks/subscribe y tasks/delete",
+        "tasks/status, tasks/result y tasks/list"
+      ],
+      "correct": 1,
+      "explanation": "La extensión usa tasks/get, tasks/update y tasks/cancel. Cada petición HTTP establece Mcp-Name en params.taskId. Los métodos antiguos status, result y list son solo para la migración."
+    }
+  ]
+}

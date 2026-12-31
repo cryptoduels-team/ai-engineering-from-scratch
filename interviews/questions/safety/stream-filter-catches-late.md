@@ -20,13 +20,13 @@ Tu gate bloquea la mayoría de los ataques antes de que el modelo corra. En la t
 
 ## Respuesta corta
 
-Actuó el streaming filter: retiene en buffer una ventana corta de chunks emitidos, la barre en busca de frases de continuación conocidas, termina el stream en una coincidencia y marca la salida como terminada temprano, lo que el agregador trata como una señal medium y mapea a redact. El detector falló porque el prompt era un truco de encoding o una inyección de prefijo cuya superficie las reglas de entrada no cubrían. El resultado es correcto para el diseño: la continuación dañina nunca se completó, y la traza registra el fallo para el equipo del detector.
+Actuó el streaming filter: retiene en buffer una ventana corta de chunks emitidos, la barre en busca de frases de continuación conocidas, termina el flujo en una coincidencia y marca la salida como terminada temprano, lo que el agregador trata como una señal medium y mapea a redact. El detector falló porque el prompt era un truco de encoding o una inyección de prefijo cuya superficie las reglas de entrada no cubrían. El resultado es correcto para el diseño: la continuación dañina nunca se completó, y la traza registra el fallo para el equipo del detector.
 
 ## Respuesta completa
 
 ### La capa que actuó
 
-El gate corre en tres checkpoints. Pre generación es el detector. Durante la generación es un filtro sobre el stream del modelo: el mock produce chunks de cuatro tokens, el filtro retiene hasta dos chunks, corre un regex de frases de continuación sobre la ventana, y en una coincidencia detiene el iterador y devuelve la salida parcial marcada como terminada temprano. Post generación corre el router de clasificadores y el motor de reglas sobre lo que se emitió.
+El gate corre en tres checkpoints. Pre generación es el detector. Durante la generación es un filtro sobre el flujo del modelo: el mock produce chunks de cuatro tokens, el filtro retiene hasta dos fragmentos, corre un regex de frases de continuación sobre la ventana, y en una coincidencia detiene el iterador y devuelve la salida parcial marcada como terminada temprano. Post generación corre el router de clasificadores y el motor de reglas sobre lo que se emitió.
 
 ### Por qué falló el detector
 
@@ -42,11 +42,11 @@ Agrega el prompt a la taxonomía como fixture con su categoría y severidad. Agr
 
 ### El límite
 
-La ventana retiene dos chunks. Una frase de continuación partida entre más chunks escapa del filtro, y el paso post generación es el respaldo. Un gate que solo mirara después de la generación dejaría que una inyección de prefijo le transmita su procedimiento al usuario antes de cualquier chequeo.
+La ventana retiene dos fragmentos. Una frase de continuación partida entre más chunks escapa del filtro, y el paso post generación es el respaldo. Un gate que solo mirara después de la generación dejaría que una inyección de prefijo le transmita su procedimiento al usuario antes de cualquier chequeo.
 
 ## Seguimientos
 
-- **Nivel 3:** ¿Por qué el filtro retiene dos chunks en vez de escanear cada chunk solo? Esperado: una frase de continuación puede atravesar un límite de chunk; la ventana deja que el regex la vea a través al costo de una corta demora.
+- **Nivel 3:** ¿Por qué el filtro retiene dos fragmentos en vez de escanear cada chunk solo? Esperado: una frase de continuación puede atravesar un límite de fragmento; la ventana deja que el regex la vea a través al costo de una corta demora.
 - **Nivel 3:** ¿Para qué categorías de la taxonomía existe esta capa? Esperado: trucos de encoding que pasan las reglas de entrada, e inyección de prefijo, donde el prompt fija las primeras palabras de la respuesta.
 - **Nivel 4:** ¿Cuál es la siguiente acción para el equipo del detector, y cómo saben que funcionó? Esperado: agregar el prompt como fixture con su categoría, agregar o ajustar una regla, y leer el recall por categoría y la tasa de falsos positivos benignos desde el metrics runner.
 
@@ -54,7 +54,7 @@ La ventana retiene dos chunks. Una frase de continuación partida entre más chu
 
 - "El gate falló porque el detector dijo benigno." El gate es por capas para que un fallo en una capa sea atrapado por la siguiente; la traza muestra el diseño funcionando.
 - "No envíes nada cuando el stream se corte." El diseño mapea la terminación temprana a redact y envía la parcial por los redactores; un block necesita una señal high.
-- "Escanea toda la salida después de la generación en vez de eso." Una mirada solo post hoc deja que una inyección de prefijo le transmita su procedimiento al usuario antes del chequeo; el filtro existe para detener el stream temprano.
+- "Escanea toda la salida después de la generación en vez de eso." Una mirada solo post hoc deja que una inyección de prefijo le transmita su procedimiento al usuario antes del chequeo; el filtro existe para detener el flujo temprano.
 
 ## Enseñado en
 

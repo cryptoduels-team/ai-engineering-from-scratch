@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Por qué no puedes simplemente cargar todos los datos de preentrenamiento en memoria?",
+      "options": [
+        "Los corpus de preentrenamiento tienen tamaños de terabytes, muy superiores a la RAM disponible, lo que requiere pipelines de streaming",
+        "Cargar datos en memoria es más lento",
+        "La memoria solo se necesita para los pesos del modelo",
+        "Python no admite arreglos grandes"
+      ],
+      "correct": 0,
+      "explanation": "Los datos de preentrenamiento de un LLM suelen ser de 1 a 15 TB de texto. Incluso con 256 GB de RAM, no puedes contener el dataset completo. Los pipelines de streaming procesan los datos al vuelo, cargando solo lo necesario para el batch actual.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué es importante la deduplicación de datos para el preentrenamiento?",
+      "options": [
+        "Ahorra espacio en disco",
+        "Los documentos duplicados hacen que el modelo memorice texto específico de forma literal y desperdicie cómputo de entrenamiento en contenido repetido",
+        "Reduce el tamaño del vocabulario",
+        "Acelera la tokenización"
+      ],
+      "correct": 1,
+      "explanation": "El contenido casi duplicado (texto de plantilla, duplicados extraídos de la web) hace que el modelo memorice en lugar de generalizar. La deduplicación reduce el desperdicio de cómputo de entrenamiento y mejora la calidad del modelo al garantizar una señal de entrenamiento diversa.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es el propósito de crear secuencias de entrenamiento de longitud fija a partir de documentos de longitud variable?",
+      "options": [
+        "Reduce la cantidad total de tokens",
+        "Hace que el texto sea más fácil de leer",
+        "El entrenamiento en GPU requiere formas de tensor uniformes, por lo que los documentos deben empaquetarse o rellenarse para formar secuencias de longitud fija",
+        "Las secuencias de longitud fija son más precisas"
+      ],
+      "correct": 2,
+      "explanation": "Las GPUs procesan lotes de tensores con formas idénticas. Los documentos de longitud variable deben dividirse en secuencias de longitud fija (por ejemplo, 2048 o 4096 tokens) con máscaras de atención adecuadas en los límites de cada documento.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué sucede si el pipeline de datos es más lento que la velocidad de entrenamiento de la GPU?",
+      "options": [
+        "Nada: el pipeline se ejecuta de forma asíncrona",
+        "El entrenamiento se ralentiza automáticamente para igualar la velocidad",
+        "El modelo entrena repetidamente con el mismo batch",
+        "La GPU queda inactiva esperando lotes, desperdiciando tiempo de cómputo costoso"
+      ],
+      "correct": 3,
+      "explanation": "Si el dataloader no puede servir lotes con suficiente rapidez, la GPU se detiene entre pasos. En clústeres de A100 que cuestan más de $30 por hora, los cuellos de botella del pipeline desperdician dinero directamente. Perfilar el rendimiento del pipeline es esencial.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué se aplica el filtrado por calidad de datos (detección de idioma, filtrado de contenido) antes de la tokenización?",
+      "options": [
+        "Reduce el tiempo de tokenización",
+        "Los datos de baja calidad (spam, texto de plantilla, contenido tóxico) degradan las capacidades del modelo en proporción a su porcentaje dentro de los datos de entrenamiento",
+        "Filtrar después de la tokenización es imposible",
+        "Los tokenizadores no pueden manejar texto de baja calidad"
+      ],
+      "correct": 1,
+      "explanation": "El modelo aprende de los datos que ve. Si el 10% de los datos de entrenamiento es spam o contenido de baja calidad, el modelo destina el 10% de su capacidad a reproducir esos patrones. Filtrar temprano garantiza que solo llegue al modelo una señal de alta calidad.",
+      "stage": "post"
+    }
+  ]
+}

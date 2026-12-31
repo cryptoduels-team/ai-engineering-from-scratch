@@ -1,6 +1,6 @@
 {
   "lesson": "30-developer-application-capstone",
-  "title": "Envía una aplicación Claude que puedas defender",
+  "title": "Entrega una aplicación basada en Claude y defiende tus decisiones",
   "questions": [
     {
       "stage": "pre",
@@ -8,7 +8,7 @@
       "options": [
         "Una longitud mínima de system prompt y una cantidad fija de contexto para cada solicitud",
         "Requisitos funcionales, de seguridad, operativos y de estado final medibles, con criterios de aceptación y de lanzamiento explícitos",
-        "El catálogo completo de servidores MCP y herramientas disponibles, con independencia de la necesidad del workflow",
+        "El catálogo completo de servidores MCP y herramientas disponibles, con independencia de la necesidad del flujo de trabajo",
         "Un objetivo fijo de turnos de agente y llamadas de herramientas en cada ruta de workflow exitosa"
       ],
       "correct": 1,
@@ -40,12 +40,12 @@
     },
     {
       "stage": "check",
-      "question": "¿Por qué el extended thinking está deshabilitado por defecto para el workflow de estado de pedido?",
+      "question": "¿Por qué el extended thinking está deshabilitado por defecto para el flujo de trabajo de estado de pedido?",
       "options": [
         "La consulta directa no tiene ganancia de calidad medida que justifique latencia y coste añadidos",
         "No puede combinarse con bloques de resultado de herramienta en una solicitud de Messages de varios turnos",
         "Expone el razonamiento oculto en la respuesta de la API, lo cual filtraría automáticamente secretos de la aplicación",
-        "Impide la salida con restricción de schema siempre que la aplicación también solicite un resultado de herramienta determinista"
+        "Impide la salida con restricción de esquema siempre que la aplicación también solicite un resultado de herramienta determinista"
       ],
       "correct": 0,
       "explanation": "Las funcionalidades deberían seguir la evidencia del workload. Una consulta simple no justifica más presupuesto de razonamiento sin una evaluación que muestre beneficio."

@@ -2,10 +2,10 @@
 
 > Jiang, Xu, Niu, Xiang, Ramasubramanian, Li, Poovendran, "ArtPrompt: ASCII Art-based Jailbreak Attacks against Aligned LLMs" (ACL 2024, arXiv:2402.11753). Enmascara los tokens relevantes para la seguridad en una solicitud dañina, sustitúyelos por representaciones en arte ASCII de las mismas letras y envía el prompt camuflado. GPT-3.5, GPT-4, Gemini, Claude y Llama-2 no logran reconocer de forma robusta los tokens en arte ASCII. El ataque evade los filtros PPL (de perplejidad), las defensas de paráfrasis y la retokenización. Relacionado: el benchmark ViTC mide el reconocimiento de prompts visuales no semánticos; StructuralSleight generaliza hacia las Uncommon Text-Encoded Structures (árboles, grafos, JSON anidado) como una familia de ataques de codificación.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, harness de enmascaramiento de tokens de ArtPrompt)
-**Prerequisites:** Fase 18 · 12 (PAIR), Fase 18 · 13 (MSJ)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, harness de enmascaramiento de tokens de ArtPrompt)
+**Prerrequisitos:** Fase 18 · 12 (PAIR), Fase 18 · 13 (MSJ)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

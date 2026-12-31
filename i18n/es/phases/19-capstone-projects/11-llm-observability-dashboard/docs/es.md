@@ -1,4 +1,4 @@
-# Capstone 11 — Dashboard de observabilidad y evaluación de LLM
+# Proyecto final 11 — Panel de observabilidad y evaluación de LLM
 
 > Langfuse pasó a open-core. Arize Phoenix publicó los mapeos semconv de GenAI de 2026. Helicone y Braintrust redoblaron su apuesta por la atribución de costos por usuario. OpenLLMetry, de Traceloop, se convirtió en la instrumentación SDK de facto. La forma que toma en producción es ClickHouse para trazas, Postgres para metadatos, Next.js para la UI, y un pequeño ejército de trabajos de evaluación (DeepEval, RAGAS, LLM-judge) corriendo sobre trazas muestreadas. Construye uno autoalojado, ingiere desde al menos cuatro familias de SDK y demuestra que detecta una regresión inyectada en menos de cinco minutos.
 
@@ -25,12 +25,12 @@ La detección de deriva vigila las distribuciones en el espacio de embeddings a 
 ## Arquitectura
 
 ```
-production apps:
+aplicaciones en producción:
   OpenAI SDK  +  Anthropic SDK  +  Google GenAI SDK
   LangChain + LlamaIndex + vLLM
        |
        v
-  OpenTelemetry SDK with GenAI semconv
+  OpenTelemetry SDK con semconv de GenAI
        |
        v  OTLP HTTP
   collector (ingest, sample, fan-out)
@@ -41,10 +41,10 @@ production apps:
    (spans)       (metadata)  (raw events)
        |
        +---> eval jobs (DeepEval, RAGAS, LLM-judge)
-       |     sampled or all-trace
-       |     write eval spans back
+       |     muestreado o trazas completas
+       |     escribe eval spans de vuelta
        |
-       +---> drift detector (PSI / KL on prompt embeddings)
+       +---> detector de deriva (PSI / KL sobre embeddings de prompt)
        |
        +---> Prometheus metrics -> Alertmanager -> Slack / PagerDuty
        |
@@ -91,11 +91,11 @@ ce-otel-drift
 
 ```
 $ curl -X POST https://my-otel-collector/v1/traces -d @trace.json
-[collector]  accepted 1 trace, 3 spans
-[clickhouse] inserted 3 spans (app=chat, user=u_42)
-[eval]       DeepEval faithfulness 0.82, toxicity 0.03
-[drift]      weekly PSI 0.08 (below 0.2 threshold)
-[ui]         live at https://obs.example.com
+[collector]  aceptó 1 trace, 3 spans
+[clickhouse] insertó 3 spans (app=chat, user=u_42)
+[eval]       DeepEval fidelidad 0.82, toxicidad 0.03
+[drift]      PSI semanal 0.08 (por debajo del umbral 0.2)
+[ui]         en vivo en https://obs.example.com
 ```
 
 ## Entrégalo

@@ -1,15 +1,15 @@
 {
   "lesson": "01-claude-product-and-model-landscape",
-  "title": "Elige la superficie más pequeña capaz de sostener el trabajo",
+  "title": "Elige el producto más sencillo que permita realizar la tarea",
   "questions": [
     {
       "stage": "pre",
       "question": "Una aplicación regulada debe usar un acuerdo de Azure existente, identidad de Entra, Azure RBAC y una zona de datos en EE. UU. ¿Qué camino es el candidato inicial más fuerte?",
       "options": [
-        "Amazon Bedrock con un endpoint regional de AWS",
+        "Amazon Bedrock con un punto de acceso regional de AWS",
         "Microsoft Foundry con el hosting de Azure y el tipo de despliegue requeridos",
         "Asientos de Claude for Enterprise más espacios de trabajo de la Claude API directa",
-        "Google Vertex AI con un endpoint multi-región de EE. UU."
+        "Google Vertex AI con un punto de acceso multi-región de EE. UU."
       ],
       "correct": 1,
       "explanation": "Foundry encaja con la compra, la identidad, la operación y el límite de cloud declarados. El equipo aún debe verificar la opción de hosting actual y el soporte de funciones."

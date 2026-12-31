@@ -35,26 +35,26 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por comas");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      text("query", "Request", "release replicas"),
+      text("query", "Solicitud", "release replicas"),
       text(
         "keywords",
-        "Skill keywords comma-separated",
+        "Palabras clave de la skill separadas por comas",
         "release,replicas,release",
       ),
       text(
         "files",
-        "Changed paths comma-separated",
+        "Rutas cambiadas separadas por comas",
         "deploy/orchard.yaml,deploy/orchard.yaml",
       ),
-      number("competitor", "Second skill score", 6, 0, 20),
-      number("margin", "Required score margin", 2, 0, 6),
-      check("permission", "Dependency read permission available", true),
+      number("competitor", "Puntuación del segundo skill", 6, 0, 20),
+      number("margin", "Margen de puntuación requerido", 2, 0, 6),
+      check("permission", "Permiso de lectura de dependencias disponible", true),
     ],
     calculate(v) {
       const q = new Set(words(v.query)),
@@ -69,29 +69,29 @@
       const score = keywords.length * 2 + paths.length * 3;
       const status =
         score === 0
-          ? "no-match"
+          ? "sin coincidencia"
           : Math.abs(score - v.competitor) < v.margin
-            ? "ambiguous"
+            ? "ambiguo"
             : v.competitor > score
-              ? "other skill leads"
+              ? "gana otro skill"
               : !v.permission
-                ? "blocked"
-                : "ready";
+                ? "bloqueado"
+                : "listo";
       return {
         summary:
           status +
-          (status === "ready" ? ": check-tests -> release-review" : ""),
+          (status === "listo" ? ": check-tests -> release-review" : ""),
         metrics: [
-          metric("Keyword points", keywords.length * 2),
-          metric("Path points", paths.length * 3),
-          metric("Duplicates contribute", "0"),
-          metric("Margin", Math.abs(score - v.competitor)),
+          metric("Puntos por palabras clave", keywords.length * 2),
+          metric("Puntos por rutas", paths.length * 3),
+          metric("Los duplicados aportan", "0"),
+          metric("Margen", Math.abs(score - v.competitor)),
         ],
-        bars: [bar("Release review", score), bar("Other skill", v.competitor)],
-        columns: ["Evidence", "Contribution"],
+        bars: [bar("Revisión de release", score), bar("Otro skill", v.competitor)],
+        columns: ["Evidencia", "Aporte"],
         rows: keywords
-          .map((w) => ["keyword:" + w, 2])
-          .concat(paths.map((p) => ["path:" + p, 3])),
+          .map((w) => ["palabra-clave:" + w, 2])
+          .concat(paths.map((p) => ["ruta:" + p, 3])),
       };
     },
   });
@@ -99,26 +99,26 @@
     "pj-skill-router-1",
     Object.assign(
       {
-        title: "Parse a typed skill catalog",
+        title: "Analiza un catálogo de skills tipado",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "Discover a skill from its SKILL.md name and description, then read routing.json as a local routing extension. The directory name must match the skill name. Routing metadata is not part of the portable skill format.",
+              "Descubre un skill a partir del nombre y la descripción de su SKILL.md, y luego lee routing.json como una extensión local de enrutamiento. El nombre del directorio debe coincidir con el nombre del skill. Los metadatos de enrutamiento no forman parte del formato portable de skills.",
           },
           {
-            label: "Parse a typed skill catalog",
+            label: "Analiza un catálogo de skills tipado",
             detail:
               "skills/release-review/SKILL.md -> name release-review\nrouting.json -> keywords,paths,priority,requires,permissions",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Validate the merged record with parseSkill. Refuse symlinked or oversized discovery files before parsing them.",
+              "Valida el registro fusionado con parseSkill. Rechaza archivos de descubrimiento mediante enlace simbólico o demasiado grandes antes de analizarlos.",
           },
         ],
         caption:
-          "What should happen when directory release-review declares name publish?",
+          "¿Qué debería ocurrir cuando el directorio release-review declara el nombre publish?",
       },
       { lab: buildLab(1) },
     ),
@@ -127,26 +127,26 @@
     "pj-skill-router-2",
     Object.assign(
       {
-        title: "Score words and repository paths",
+        title: "Puntúa palabras y rutas del repositorio",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "Repeated evidence must not inflate a match. The Orchard request repeats the same changed path, but it should earn its path contribution only once. Keywords contribute two points and distinct matched paths contribute three.",
+              "La evidencia repetida no debe inflar una coincidencia. La solicitud Orchard repite la misma ruta cambiada, pero debería ganar su aporte de ruta solo una vez. Las palabras clave aportan dos puntos y las rutas coincidentes distintas aportan tres.",
           },
           {
-            label: "Score words and repository paths",
+            label: "Puntúa palabras y rutas del repositorio",
             detail:
               "keywords release,replicas -> 4 points\nfiles deploy/orchard.yaml repeated twice -> 3 points\nscore=7, not 10",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Canonicalize separators and deduplicate before scoring. Keep reasons aligned with the exact evidence counted.",
+              "Canoniza los separadores y deduplica antes de puntuar. Mantén las razones alineadas con la evidencia exacta contabilizada.",
           },
         ],
         caption:
-          "Should two different path rules matching one file count as two independent observations?",
+          "¿Deberían contar como dos observaciones independientes dos reglas de ruta distintas que coinciden con un archivo?",
       },
       { lab: buildLab(2) },
     ),
@@ -155,26 +155,26 @@
     "pj-skill-router-3",
     Object.assign(
       {
-        title: "Resolve dependencies before execution",
+        title: "Resuelve dependencias antes de la ejecución",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "Selecting release-review first requires check-tests. A depth-first traversal emits dependencies before the selected skill and validates permissions throughout the graph. A denied dependency blocks the whole plan.",
+              "Seleccionar release-review primero requiere check-tests. Un recorrido en profundidad emite las dependencias antes del skill seleccionado y valida los permisos en todo el grafo. Una dependencia denegada bloquea todo el plan.",
           },
           {
-            label: "Resolve dependencies before execution",
+            label: "Resuelve dependencias antes de la ejecución",
             detail:
               "release-review requires check-tests\nallowed=[read]\nplan=[check-tests,release-review]",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Track active and visited sets separately: active finds cycles, visited prevents repeated execution. Do not append a parent before its dependencies.",
+              "Rastrea por separado los conjuntos active y visited: active encuentra ciclos, visited previene la ejecución repetida. No agregues un padre antes que sus dependencias.",
           },
         ],
         caption:
-          "What would happen if check-tests secretly required a network permission?",
+          "¿Qué ocurriría si check-tests requiriera en secreto un permiso de red?",
       },
       { lab: buildLab(3) },
     ),
@@ -183,26 +183,26 @@
     "pj-skill-router-4",
     Object.assign(
       {
-        title: "Abstain on ambiguous or blocked requests",
+        title: "Se abstiene en solicitudes ambiguas o bloqueadas",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "Abstain when two skills score too closely or the chosen plan needs unavailable permissions. An explanation of why routing stopped is more useful than an arbitrary winning skill.",
+              "Abstente cuando dos skills puntúan demasiado cerca o el plan elegido necesita permisos no disponibles. Una explicación de por qué se detuvo el enrutamiento es más útil que un skill ganador arbitrario.",
           },
           {
-            label: "Abstain on ambiguous or blocked requests",
+            label: "Se abstiene en solicitudes ambiguas o bloqueadas",
             detail:
               "publish request -> release-publish score 2\nallowed=[read]; publish requires network\nstatus=blocked, no execution plan",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Apply the score margin before dependency planning. Treat ranking as evidence for selection, not authority to execute a tool.",
+              "Aplica el margen de puntuación antes de planificar dependencias. Trata el ranking como evidencia para la selección, no como autoridad para ejecutar una herramienta.",
           },
         ],
         caption:
-          "How would you tune one ambiguous keyword without overfitting to the example request?",
+          "¿Cómo ajustarías una palabra clave ambigua sin sobreajustar al ejemplo de solicitud?",
       },
       { lab: buildLab(4) },
     ),

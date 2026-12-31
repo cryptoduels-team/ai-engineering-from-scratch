@@ -24,14 +24,14 @@ Una proyección MLP de dos capas (lineal, GELU, lineal) salva esa distancia. Es 
 
 ```mermaid
 flowchart LR
-  Image[image fixture] --> Enc[frozen ViT encoder]
-  Enc --> Tok[image tokens B x N x 768]
-  Tok --> Pool[CLS pool]
-  Pool --> Proj[2-layer MLP projection]
-  Proj --> Img[image embedding B x 512]
-  Caption[paired caption ids] --> Tab[frozen text table]
-  Tab --> Txt[text embedding B x 512]
-  Img --> Loss[cosine alignment loss]
+  Image[fixture de imagen] --> Enc[codificador ViT congelado]
+  Enc --> Tok[tokens de imagen B x N x 768]
+  Tok --> Pool[pool CLS]
+  Pool --> Proj[proyección MLP de 2 capas]
+  Proj --> Img[embedding de imagen B x 512]
+  Caption[ids de subtítulos emparejados] --> Tab[tabla de texto congelada]
+  Tab --> Txt[embedding de texto B x 512]
+  Img --> Loss[pérdida de alineación coseno]
   Txt --> Loss
 ```
 

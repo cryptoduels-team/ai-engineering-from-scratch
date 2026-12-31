@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+    </marker>
+    <style>
+      .box { fill: #faf6ef; stroke: #1a1a1a; stroke-width: 1.5; }
+      .hot { fill: #fff1d6; stroke: #c0392b; stroke-width: 1.5; }
+      .cold { fill: #eaf4ff; stroke: #2c5f8c; stroke-width: 1.5; }
+      .label { font-size: 14px; font-weight: 600; fill: #1a1a1a; }
+      .content { font-size: 12px; fill: #333; }
+      .mono { font-size: 12px; fill: #333; font-family: 'Menlo', monospace; }
+      .caption { font-size: 11px; fill: #555; font-style: italic; }
+      .title { font-size: 16px; font-weight: 700; fill: #1a1a1a; }
+    </style>
+  </defs>
+
+  <text x="450" y="28" text-anchor="middle" class="title">Tres pilares para evaluar modelos generativos</text>
+
+  <!-- FID column -->
+  <rect x="30" y="60" width="270" height="200" class="box"/>
+  <text x="165" y="85" text-anchor="middle" class="label">FID (calidad de las muestras)</text>
+  <text x="165" y="110" text-anchor="middle" class="mono">||&#956;_r - &#956;_g||&#178;+Tr(&#931;_r + &#931;_g - 2&#8730;&#931;_r&#931;_g)</text>
+  <text x="165" y="140" text-anchor="middle" class="caption">Distancia de Fréchet entre</text>
+  <text x="165" y="158" text-anchor="middle" class="caption">gaussianas ajustadas en Inception-v3</text>
+  <text x="165" y="188" text-anchor="middle" class="caption">usa N ≥ 10k para resultados fiables</text>
+  <text x="165" y="206" text-anchor="middle" class="caption">sesgo hacia ImageNet: usa FD-DINO</text>
+  <text x="165" y="224" text-anchor="middle" class="caption">o CMMD fuera de ese dominio</text>
+  <text x="165" y="252" text-anchor="middle" class="caption">menor es mejor</text>
+
+  <!-- CLIP column -->
+  <rect x="315" y="60" width="270" height="200" class="box"/>
+  <text x="450" y="85" text-anchor="middle" class="label">Puntuación CLIP (fidelidad)</text>
+  <text x="450" y="110" text-anchor="middle" class="mono">cos( CLIP_image(x), CLIP_text(p) )</text>
+  <text x="450" y="140" text-anchor="middle" class="caption">¿Se ajusta la salida al prompt?</text>
+  <text x="450" y="170" text-anchor="middle" class="caption">puede omitir fallos de composición</text>
+  <text x="450" y="188" text-anchor="middle" class="caption">favorece los prompts cortos</text>
+  <text x="450" y="206" text-anchor="middle" class="caption">CMMD y VQA cubren carencias de CLIP</text>
+  <text x="450" y="252" text-anchor="middle" class="caption">mayor es mejor</text>
+
+  <!-- preference column -->
+  <rect x="600" y="60" width="270" height="200" class="box"/>
+  <text x="735" y="85" text-anchor="middle" class="label">Preferencia humana (referencia)</text>
+  <text x="735" y="110" text-anchor="middle" class="mono">Elo a partir de victorias por pares</text>
+  <text x="735" y="140" text-anchor="middle" class="caption">A y B con el mismo prompt</text>
+  <text x="735" y="158" text-anchor="middle" class="caption">HPSv2 / ImageReward / PickScore</text>
+  <text x="735" y="188" text-anchor="middle" class="caption">como indicadores automáticos</text>
+  <text x="735" y="206" text-anchor="middle" class="caption">comparaciones al estilo Chatbot Arena</text>
+  <text x="735" y="252" text-anchor="middle" class="caption">más victorias es mejor</text>
+
+  <!-- failure modes -->
+  <rect x="30" y="285" width="840" height="100" class="hot"/>
+  <text x="450" y="310" text-anchor="middle" class="label">Cómo puede engañar cada métrica</text>
+  <text x="450" y="333" text-anchor="middle" class="caption">FID: sobreajuste a Inception → FID menor sin mejora real</text>
+  <text x="450" y="353" text-anchor="middle" class="caption">CLIP: añadir «masterpiece, 4k» → puntuación inflada</text>
+  <text x="450" y="373" text-anchor="middle" class="caption">Preferencia: usar prompts del entrenamiento sesga el resultado</text>
+
+  <!-- production report -->
+  <rect x="30" y="410" width="840" height="100" class="cold"/>
+  <text x="450" y="435" text-anchor="middle" class="label">Informe de evaluación en producción</text>
+  <text x="450" y="458" text-anchor="middle" class="caption">1. FID con 10-30k muestras y 2. CLIP o CMMD en las mismas muestras</text>
+  <text x="450" y="478" text-anchor="middle" class="caption">3. Elo con 200 o más comparaciones a ciegas y 4. auditoría cualitativa de 50 salidas</text>
+  <text x="450" y="498" text-anchor="middle" class="caption">Una sola métrica no basta. Combina las cuatro para fundamentar la evaluación.</text>
+</svg>

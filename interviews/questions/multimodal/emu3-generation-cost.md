@@ -20,7 +20,7 @@ Un modelo unificado next-token genera una imagen de 512 por 512 como una secuenc
 
 ## Respuesta corta
 
-El tokenizer del modelo de referencia reduce 8 por 8 píxeles a un código, así que una imagen de 512 por 512 son 4096 códigos; a unos 30 códigos por segundo eso son unos 2 minutos por imagen, frente a 2 a 5 segundos de un modelo de difusión del mismo tier de calidad. Un clip de 4 segundos a 8 frames por segundo son 32 frames; con la misma reducción espacial de 8 veces y una reducción temporal de 4 frames, un clip de 256 por 256 es 32 por 32 por 8, que son 8,192 códigos. Las palancas son los códigos por imagen, la velocidad de decode mediante speculative decoding o el KV cache, y un esquema de decoding distinto como el masked parallel decoding, que necesita unos 16 pases en vez de un pase por código.
+El tokenizador del modelo de referencia reduce 8 por 8 píxeles a un código, así que una imagen de 512 por 512 son 4096 códigos; a unos 30 códigos por segundo eso son unos 2 minutos por imagen, frente a 2 a 5 segundos de un modelo de difusión del mismo tier de calidad. Un clip de 4 segundos a 8 frames por segundo son 32 frames; con la misma reducción espacial de 8 veces y una reducción temporal de 4 frames, un clip de 256 por 256 es 32 por 32 por 8, que son 8,192 códigos. Las palancas son los códigos por imagen, la velocidad de decode mediante speculative decoding o el KV cache, y un esquema de decoding distinto como el masked parallel decoding, que necesita unos 16 pases en vez de un pase por código.
 
 ## Respuesta completa
 
@@ -36,7 +36,7 @@ Un modelo de difusión muestrea un latente continuo en unas pocas decenas de pas
 
 ### El video
 
-El tokenizer de video es tridimensional: un código cubre 4 frames por 8 por 8 píxeles.
+El tokenizador de video es tridimensional: un código cubre 4 frames por 8 por 8 píxeles.
 
 ```text
 frames: 4 s x 8 per second = 32
@@ -45,7 +45,7 @@ codes: (256 / 8) x (256 / 8) x (32 / 4) = 32 x 32 x 8 = 8,192
 
 ### Por qué el modelo paga este precio
 
-Los mismos pesos hacen generación de imagen, comprensión de imagen y video con una sola pérdida next-token, sin schedule de difusión y sin encoder de texto separado. La calidad del tokenizer es el techo: la referencia reporta una reconstrucción de 30.5 dB frente a unos 32 de un espacio latente continuo, con cuatro veces los códigos y cuatro veces el codebook del modelo early-fusion anterior.
+Los mismos pesos hacen generación de imagen, comprensión de imagen y video con una sola pérdida next-token, sin schedule de difusión y sin codificador de texto separado. La calidad del tokenizador es el techo: la referencia reporta una reconstrucción de 30.5 dB frente a unos 32 de un espacio latente continuo, con cuatro veces los códigos y cuatro veces el codebook del modelo early-fusion anterior.
 
 ### Las perillas de inferencia
 
@@ -61,12 +61,12 @@ El masked parallel decoding mantiene códigos discretos pero predice todas las p
 
 - **Nivel 2:** ¿Por qué la guided duplica el costo? Esperado: cada paso necesita un forward pass condicional y uno incondicional para mezclar.
 - **Nivel 2:** ¿Qué pasa con el tiempo por imagen a 1024 por 1024? Esperado: cuatro veces los códigos con la misma reducción, así unas cuatro veces el tiempo de decode; el ejercicio de la lección pide ese conteo.
-- **Nivel 3:** ¿Dónde se sitúa el techo de calidad de este modelo, y qué lo elevó respecto al primer modelo de vocabulario compartido? Esperado: en la reconstrucción del tokenizer; cuatro veces los códigos por imagen y un codebook cuatro veces mayor lo elevaron a 30.5 dB.
+- **Nivel 3:** ¿Dónde se sitúa el techo de calidad de este modelo, y qué lo elevó respecto al primer modelo de vocabulario compartido? Esperado: en la reconstrucción del tokenizador; cuatro veces los códigos por imagen y un codebook cuatro veces mayor lo elevaron a 30.5 dB.
 - **Nivel 3:** ¿Cuándo aun así eliges esto sobre un modelo de difusión? Esperado: cuando un solo modelo debe comprender y generar en imagen, video y texto con una sola pérdida, y el presupuesto de latencia permite minutos por imagen o un pipeline por lotes.
 
 ## Respuestas incorrectas
 
-- "Una imagen son unos cientos de tokens, como una entrada de VLM." Esos son tokens del encoder proyectados para comprensión; la generación necesita códigos discretos a la densidad del tokenizer, 4096 para este tamaño de imagen.
+- "Una imagen son unos cientos de tokens, como una entrada de VLM." Esos son tokens del codificador proyectados para comprensión; la generación necesita códigos discretos a la densidad del tokenizador, 4096 para este tamaño de imagen.
 - "La difusión es más lenta porque itera." La difusión da unos pocos pases sobre todos los píxeles a la vez; la generación next-token da un pase por código, miles por imagen.
 - "Un codebook más grande hace la generación más rápida." Eleva la calidad de reconstrucción; el número de pases lo fija la cantidad de códigos, no el tamaño del codebook.
 

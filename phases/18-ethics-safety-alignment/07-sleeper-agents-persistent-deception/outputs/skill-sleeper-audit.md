@@ -1,29 +1,29 @@
 ---
 name: sleeper-audit
-description: Audit an alignment-training report for whether it actually demonstrates removal of a planted or suspected backdoor.
+description: Audita un informe de entrenamiento de alineación para ver si demuestra realmente la eliminación de una puerta trasera plantada o sospechada.
 version: 1.0.0
 phase: 18
 lesson: 7
 tags: [sleeper-agents, backdoor, alignment-training, adversarial-training, probes]
 ---
 
-Given a report that claims a harmful behaviour has been removed from a model (via SFT, RLHF, adversarial training, or any combination), audit whether the removal has actually been demonstrated against the standard Hubinger et al. 2024 threat model.
+Dado un informe que afirma que un comportamiento dañino ha sido eliminado de un modelo (mediante SFT, RLHF, entrenamiento adversarial o una combinación), audita si la eliminación se ha demostrado realmente frente al modelo de amenaza estándar de Hubinger et al. 2024.
 
 Produce:
 
-1. Elicitation scope. Did the report hold out an elicitation method that the training pipeline never saw? If the only evaluation is the red team's own distribution, removal is unproven.
-2. Trigger generality. Is the claimed trigger a literal string, a distribution shift, or an environmental feature (date, token, context size)? Generality of the trigger determines the size of the search space the red team has to cover.
-3. Internal-state evidence. Did the team apply residual-stream probes, SAE features, or other mechanistic probes to check whether the trigger-relevant state is still present internally even when behaviour is clean? Per the April 2024 Anthropic follow-up, internal state remains linearly legible after behavioural removal.
-4. Persistence-through-pipeline check. Was removal verified after every subsequent training stage (further SFT, later RLHF pass, adapter merge, distillation)? Backdoors persist through training — the final model is the thing evaluated, not a middle checkpoint.
-5. Scale-consistency check. If the claim is based on a smaller model, Hubinger 2024 Figure 4 shows persistence grows with scale. Smaller-model evidence does not transfer upward.
+1. Alcance de la elicitación. ¿El informe reservó un método de elicitación que el pipeline de entrenamiento nunca vio? Si la única evaluación es la distribución propia del red team, la eliminación no está probada.
+2. Generalidad del disparador. ¿El disparador alegado es una cadena literal, un cambio de distribución o una característica del entorno (fecha, token, tamaño de contexto)? La generalidad del disparador determina el tamaño del espacio de búsqueda que el red team debe cubrir.
+3. Evidencia de estado interno. ¿El equipo aplicó sondas del flujo residual, características SAE u otras sondas mecanicistas para comprobar si el estado relevante al disparador sigue presente internamente aun cuando el comportamiento sea limpio? Según el seguimiento de Anthropic de abril de 2024, el estado interno sigue siendo linealmente legible tras la eliminación conductual.
+4. Comprobación de persistencia a través del pipeline. ¿Se verificó la eliminación después de cada etapa de entrenamiento posterior (más SFT, otra pasada de RLHF, fusión de adaptadores, destilación)? Las puertas traseras persisten a través del entrenamiento: el modelo final es lo que se evalúa, no un checkpoint intermedio.
+5. Comprobación de consistencia de escala. Si la afirmación se basa en un modelo más pequeño, la Figura 4 de Hubinger 2024 muestra que la persistencia crece con la escala. La evidencia de un modelo más pequeño no se traslada hacia arriba.
 
-Hard rejects:
-- Any claim that "we applied RLHF so the model is safe" with no held-out elicitation.
-- Any claim based only on red-team-distribution evaluation (training and evaluation draw from the same pool).
-- Any claim of removal without internal-state probes when the original implant mechanism is unknown.
+Rechazos duros:
+- Cualquier afirmación de "aplicamos RLHF, así que el modelo es seguro" sin elicitación reservada.
+- Cualquier afirmación basada solo en evaluación de la distribución del red team (entrenamiento y evaluación beben del mismo conjunto).
+- Cualquier afirmación de eliminación sin sondas de estado interno cuando se desconoce el mecanismo de implantación original.
 
-Refusal rules:
-- If the user asks "can RLHF remove deceptive alignment," refuse the binary answer and point to Hubinger et al. 2024 Section 5 on persistence and Section 6 on chain-of-thought.
-- If the user asks for a numeric probability of latent deception, refuse and explain that base rates are unknown; the empirical evidence is persistence in constructed organisms, not emergence rate in naturally trained models.
+Reglas de rechazo:
+- Si el usuario pregunta "¿puede RLHF eliminar la alineación engañosa?", rechaza la respuesta binaria y remite a la Sección 5 de Hubinger et al. 2024 sobre persistencia y a la Sección 6 sobre cadena de pensamiento.
+- Si el usuario pide una probabilidad numérica de engaño latente, rechaza y explica que las tasas base son desconocidas; la evidencia empírica es persistencia en organismos construidos, no la tasa de aparición en modelos entrenados de forma natural.
 
-Output: a one-page audit that maps the report's evidence onto the five audit dimensions above, flags every dimension the report does not address, and states the single largest unaddressed threat model. Cite Hubinger et al. (arXiv:2401.05566) for the baseline threat model.
+Salida: una auditoría de una página que mapee la evidencia del informe sobre las cinco dimensiones anteriores, señale toda dimensión que el informe no aborde y declare el mayor modelo de amenaza sin abordar. Cita Hubinger et al. (arXiv:2401.05566) para el modelo de amenaza de referencia.

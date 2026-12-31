@@ -22,26 +22,26 @@ export function resolveFile(directory, path) {
     else parts.push(part);
   }
   const target = parts.join('/');
-  if (!target.startsWith(ROOT + '/')) throw new Error('The file ' + path + ' is outside the lesson folder.');
+  if (!target.startsWith(ROOT + '/')) throw new Error('El archivo ' + path + ' está fuera de la carpeta de la lección.');
   return target;
 }
 
 export function secondsText(ms) {
-  if (ms < 1000) return Math.round(ms) + ' milliseconds';
+  if (ms < 1000) return Math.round(ms) + ' milisegundos';
   const seconds = Math.round(ms / 100) / 10;
-  return seconds + (seconds === 1 ? ' second' : ' seconds');
+  return seconds + (seconds === 1 ? ' segundo' : ' segundos');
 }
 
 export function timeoutError(limitMs, file = '', line = 0, traceback = '') {
-  const where = file ? ' at ' + file + ' line ' + line : '';
-  return { type: 'Timeout', message: 'The program ran for more than ' + secondsText(limitMs) + ', so it was stopped' + where + '.', file, line, traceback, reason: 'timeout', hint: null };
+  const where = file ? ' en ' + file + ', línea ' + line : '';
+  return { type: 'Timeout', message: 'El programa se ejecutó durante más de ' + secondsText(limitMs) + ', así que se detuvo' + where + '.', file, line, traceback, reason: 'timeout', hint: null };
 }
 
 export function failure(type, message) {
   return { status: 'error', exitCode: 1, ms: 0, truncated: false, error: { type, message, file: '', line: 0, traceback: '', reason: null, hint: null } };
 }
 
-const CRASHED = 'The Python runtime stopped working. The next run starts a new one.';
+const CRASHED = 'El runtime de Python dejó de funcionar. La próxima ejecución arranca uno nuevo.';
 
 const IOS = typeof navigator === 'object' && /iPad|iPhone|iPod/.test(navigator.userAgent || '');
 
@@ -72,7 +72,7 @@ function writeTree(fs, directory, files) {
 
 function errorText(error) {
   if (error && error.message) return String(error.message);
-  if (error && error.errno !== undefined) return 'File system error ' + error.errno + '.';
+  if (error && error.errno !== undefined) return 'Error del sistema de archivos ' + error.errno + '.';
   return String(error);
 }
 
@@ -236,7 +236,7 @@ export function createEngine({ load, runner, post, now = () => performance.now()
         errorCallback() {},
       });
     } catch (error) {
-      throw staged('LoadError', 'A Python package did not download. Check the network connection and try again.', error);
+      throw staged('LoadError', 'No se pudo descargar un paquete de Python. Comprueba tu conexión e inténtalo de nuevo.', error);
     }
   }
 
@@ -286,7 +286,7 @@ export function createEngine({ load, runner, post, now = () => performance.now()
     try {
       writeTree(runtime.pyodide.FS, directory, files);
     } catch (error) {
-      throw staged('FileError', 'The lesson files could not be written.', error);
+      throw staged('FileError', 'No se pudieron escribir los archivos de la lección.', error);
     }
     await loadImports(runtime, files.filter(file => file.path.endsWith('.py') && typeof file.text === 'string').map(file => file.text));
     return execute(message, () => call(runtime.run, directory, message.entry));
@@ -315,7 +315,7 @@ export function createEngine({ load, runner, post, now = () => performance.now()
           result = error.staged;
         } else {
           post({ type: 'status', phase: 'failed', detail: errorText(error) });
-          result = failure('LoadError', 'Python did not load. Check the network connection and try again. ' + errorText(error));
+          result = failure('LoadError', 'Python no se cargó. Comprueba tu conexión e inténtalo de nuevo. ' + errorText(error));
         }
       }
     }

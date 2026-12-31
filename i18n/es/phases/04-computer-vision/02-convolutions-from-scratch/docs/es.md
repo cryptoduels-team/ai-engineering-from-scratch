@@ -30,17 +30,17 @@ Una convolución 2D toma una pequeña matriz de pesos llamada kernel (o filtro),
 
 ```mermaid
 flowchart LR
-    subgraph IN["Input (H x W)"]
+    subgraph IN["Entrada (H x W)"]
         direction LR
-        I1["5 x 5 image"]
+        I1["imagen de 5 x 5"]
     end
     subgraph K["Kernel (3 x 3)"]
-        K1["learned<br/>weights"]
+        K1["pesos<br/>aprendidos"]
     end
-    subgraph OUT["Output (H-2 x W-2)"]
-        O1["3 x 3 map"]
+    subgraph OUT["Salida (H-2 x W-2)"]
+        O1["mapa de 3 x 3"]
     end
-    I1 --> |"slide kernel<br/>compute dot product<br/>at each position"| O1
+    I1 --> |"desliza el kernel<br/>calcula el producto escalar<br/>en cada posición"| O1
     K1 --> O1
 
     style IN fill:#dbeafe,stroke:#2563eb
@@ -51,7 +51,7 @@ flowchart LR
 Un ejemplo concreto de 3x3 sobre una entrada de 5x5 (sin padding, stride 1):
 
 ```
-Input X (5 x 5):                Kernel W (3 x 3):
+Entrada X (5 x 5):             Kernel W (3 x 3):
 
   1  2  0  1  2                   1  0 -1
   0  1  3  1  0                   2  0 -2
@@ -59,13 +59,13 @@ Input X (5 x 5):                Kernel W (3 x 3):
   1  0  2  1  3
   2  1  1  0  1
 
-The kernel slides across every valid 3 x 3 window. Output Y is 3 x 3:
+El kernel se desliza por cada ventana 3 x 3 válida. La salida Y es 3 x 3:
 
  Y[0,0] = sum( W * X[0:3, 0:3] )
  Y[0,1] = sum( W * X[0:3, 1:4] )
  Y[0,2] = sum( W * X[0:3, 2:5] )
  Y[1,0] = sum( W * X[1:4, 0:3] )
- ... and so on
+ ... y así sucesivamente
 ```
 
 Esa única fórmula — **pesos compartidos, localidad, ventana deslizante** — es toda la idea. Todo lo demás es mera contabilidad.
@@ -75,7 +75,7 @@ Esa única fórmula — **pesos compartidos, localidad, ventana deslizante** —
 Dado el tamaño espacial de entrada `H`, el tamaño del kernel `K`, el padding `P` y el stride `S`:
 
 ```math
-H_{\text{out}} = \left\lfloor \frac{H - K + 2P}{S} \right\rfloor + 1
+H_{\text{sal}} = \left\lfloor \frac{H - K + 2P}{S} \right\rfloor + 1
 ```
 
 Memorízala. La calcularás decenas de veces por arquitectura.
@@ -88,21 +88,21 @@ Memorízala. La calcularás decenas de veces por arquitectura.
 | Pooling 2x2 | 32 | 2 | 0 | 2 | 16 |
 | Campo receptivo grande | 32 | 7 | 3 | 2 | 16 |
 
-"Same padding" significa elegir $P$ de modo que $H_{\text{out}} = H$ cuando $S = 1$. Para un $K$ impar, eso es $P = (K - 1) / 2$. Por eso dominan los kernels de 3x3 — son el kernel impar más pequeño que aún tiene un centro.
+"Same padding" significa elegir $P$ de modo que $H_{\text{sal}} = H$ cuando $S = 1$. Para un $K$ impar, eso es $P = (K - 1) / 2$. Por eso dominan los kernels de 3x3 — son el kernel impar más pequeño que aún tiene un centro.
 
 ### Padding
 
 Sin padding, cada convolución encoge el mapa de características. Apila 20 y tu imagen de 224x224 se convierte en 184x184, lo que desperdicia cómputo en los bordes y complica las conexiones residuales que necesitan formas coincidentes.
 
 ```
-Zero padding (P = 1) on a 5 x 5 input:
+Zero padding (P = 1) sobre una entrada de 5 x 5:
 
   0  0  0  0  0  0  0
   0  1  2  0  1  2  0
   0  0  1  3  1  0  0
-  0  2  1  0  2  1  0       Now the kernel can centre on pixel
-  0  1  0  2  1  3  0       (0, 0) and still have three rows and
-  0  2  1  1  0  1  0       three columns of values to multiply.
+  0  2  1  0  2  1  0       Ahora el kernel puede centrarse en el píxel
+  0  1  0  2  1  3  0       (0, 0) y tener aún tres filas y
+  0  2  1  1  0  1  0       tres columnas de valores que multiplicar.
   0  0  0  0  0  0  0
 ```
 
@@ -113,20 +113,20 @@ Modos que encontrarás en la práctica: `zero` (el más común), `reflect` (refl
 El stride es el tamaño de paso del deslizamiento. `stride=1` es el valor por defecto. `stride=2` reduce a la mitad las dimensiones espaciales y es la forma clásica de hacer submuestreo dentro de una CNN sin una capa de pooling separada — cada arquitectura moderna (ResNet, ConvNeXt, MobileNet) usa convs con stride en lugar de max-pool en algún punto.
 
 ```
-Stride 1 on a 5 x 5 input, 3 x 3 kernel:
+Stride 1 sobre una entrada de 5 x 5, kernel 3 x 3:
 
-  starts: (0,0) (0,1) (0,2)        -> output row 0
-          (1,0) (1,1) (1,2)        -> output row 1
-          (2,0) (2,1) (2,2)        -> output row 2
+  inicios: (0,0) (0,1) (0,2)        -> fila de salida 0
+          (1,0) (1,1) (1,2)        -> fila de salida 1
+          (2,0) (2,1) (2,2)        -> fila de salida 2
 
-  Output: 3 x 3
+  Salida: 3 x 3
 
-Stride 2 on the same input:
+Stride 2 sobre la misma entrada:
 
-  starts: (0,0) (0,2)              -> output row 0
-          (2,0) (2,2)              -> output row 1
+  inicios: (0,0) (0,2)              -> fila de salida 0
+          (2,0) (2,2)              -> fila de salida 1
 
-  Output: 2 x 2
+  Salida: 2 x 2
 ```
 
 ### Múltiples canales de entrada
@@ -134,16 +134,16 @@ Stride 2 on the same input:
 Las imágenes reales tienen tres canales. Una convolución 3x3 sobre una entrada RGB es en realidad un volumen 3x3x3: una porción de 3x3 por canal de entrada. En cada posición espacial, multiplicas y sumas entre las tres porciones y añades un sesgo.
 
 ```
-Input:   (C_in,  H,  W)        3 x 5 x 5
-Kernel:  (C_in,  K,  K)        3 x 3 x 3 (one kernel)
-Output:  (1,     H', W')       2D map
+Entrada:   (C_in,  H,  W)        3 x 5 x 5
+Kernel:  (C_in,  K,  K)        3 x 3 x 3 (un kernel)
+Salida:  (1,     H', W')       mapa 2D
 
-For a layer that produces C_out output channels, you stack C_out kernels:
+Para una capa que produce C_out canales de salida, apilas C_out kernels:
 
-Weight:  (C_out, C_in, K, K)   e.g. 64 x 3 x 3 x 3
-Output:  (C_out, H', W')       64 x 3 x 3
+Peso:    (C_out, C_in, K, K)   p. ej. 64 x 3 x 3 x 3
+Salida:  (C_out, H', W')       64 x 3 x 3
 
-Parameter count: C_out * C_in * K * K + C_out   (the + C_out is biases)
+Conteo de parámetros: C_out * C_in * K * K + C_out   (el + C_out son los sesgos)
 ```
 
 Esa última línea es la que calcularás al planificar un modelo. Una conv de 3x3 con 64 canales sobre una entrada de 3 canales tiene `64 * 3 * 3 * 3 + 64 = 1,792` parámetros. Barato.
@@ -154,12 +154,12 @@ Los bucles anidados son fáciles de leer pero lentos. Las GPU quieren multiplica
 
 ```mermaid
 flowchart LR
-    X["Input<br/>(C_in, H, W)"] --> IM2COL["im2col<br/>(extract patches)"]
-    IM2COL --> COLS["Cols matrix<br/>(C_in * K * K, H_out * W_out)"]
-    W["Weight<br/>(C_out, C_in, K, K)"] --> FLAT["Flatten<br/>(C_out, C_in * K * K)"]
+    X["Entrada<br/>(C_in, H, W)"] --> IM2COL["im2col<br/>(extrae parches)"]
+    IM2COL --> COLS["Matriz Cols<br/>(C_in * K * K, H_out * W_out)"]
+    W["Peso<br/>(C_out, C_in, K, K)"] --> FLAT["Aplanado<br/>(C_out, C_in * K * K)"]
     FLAT --> MM["matmul"]
     COLS --> MM
-    MM --> OUT["Output<br/>(C_out, H_out * W_out)<br/>reshape to (C_out, H_out, W_out)"]
+    MM --> OUT["Salida<br/>(C_out, H_out * W_out)<br/>redimensiona a (C_out, H_out, W_out)"]
 
     style X fill:#dbeafe,stroke:#2563eb
     style W fill:#fef3c7,stroke:#d97706
@@ -173,9 +173,9 @@ Toda implementación de conv en producción es alguna variante de esto más truc
 Una única conv de 3x3 mira 9 píxeles de entrada. Apila dos convs de 3x3 y una neurona de la segunda capa mira 5x5 píxeles de entrada. Tres convs de 3x3 dan 7x7. En general:
 
 ```
-RF after L stacked K x K convs (stride 1) = 1 + L * (K - 1)
+RF tras L convs K x K apiladas (stride 1) = 1 + L * (K - 1)
 
-With strides:   RF grows multiplicatively with stride along each layer.
+Con strides:   el RF crece multiplicativamente con el stride a lo largo de cada capa.
 ```
 
 La razón por la que "3x3 en todas las capas" funciona (VGG, ResNet, ConvNeXt) es que dos convs de 3x3 ven la misma área de entrada que una conv de 5x5, pero con menos parámetros y una no linealidad extra en medio.

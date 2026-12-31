@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 676" role="img" aria-labelledby="plate-vllm-request-title plate-vllm-request-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="plate-vllm-request-title">Un block pool en una L4</title>
-  <desc id="plate-vllm-request-desc">El API server y EngineCore de vLLM 0.31.0 corren en la CPU del host y hablan por ZMQ. El Scheduler dentro de EngineCore construye un paso bajo un presupuesto de tokens de 2,048: las peticiones A y B decodean un token cada una, y la petición C agrega un chunk de prefill. La block table del KVCacheManager mapea cada petición a bloques que no están todos juntos. Abajo hay una NVIDIA L4 con su array de 58 SMs y 24 GB de GDDR6, donde la KV cache es una grilla de bloques de 16 tokens: 1,506 bloques sostienen 24,096 tokens, y la grilla muestra 40 de ellos: los bloques de A y B, algunos de los bloques de C y bloques libres.</desc>
+  <desc id="plate-vllm-request-desc">El proceso servidor de la API y el proceso núcleo del motor de vLLM 0.31.0 corren en la CPU del host y hablan por ZMQ. El planificador dentro del núcleo del motor construye un paso bajo un presupuesto de tokens de 2,048: las peticiones A y B generan un token cada una, y la petición C agrega un chunk de prefill. La block table del KVCacheManager mapea cada petición a bloques que no están todos juntos. Abajo hay una NVIDIA L4 con su array de 58 SMs y 24 GB de GDDR6, donde la KV cache es una rejilla de bloques de 16 tokens: 1,506 bloques sostienen 24,096 tokens, y la rejilla muestra 40 de ellos: los bloques de A y B, algunos de los bloques de C y bloques libres.</desc>
   <defs><marker id="plate-vllm-request-head-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-indigo-ink, #4b4f9e)"/></marker><marker id="plate-vllm-request-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
   <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CPU DEL HOST · PROCESOS DE VLLM 0.31.0</text>
   <rect x="20" y="30" width="150" height="52" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
-  <text x="95" y="51.25" font-size="12.5" text-anchor="middle" font-weight="700">API server</text>
-  <text x="95" y="68.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">HTTP, tokenizer</text>
+  <text x="95" y="50.8" font-size="11" text-anchor="middle" font-weight="700">servidor de la API</text>
+  <text x="95" y="67.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">HTTP, tokenizador</text>
   <rect x="200" y="30" width="180" height="66" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
-  <text x="290" y="50.75" font-size="12.5" text-anchor="middle" font-weight="700">EngineCore</text>
-  <text x="290" y="68.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Scheduler</text>
-  <text x="290" y="83.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">KVCacheManager</text>
+  <text x="290" y="50.45" font-size="11.5" text-anchor="middle" font-weight="700">núcleo del motor</text>
+  <text x="290" y="67.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">planificador</text>
+  <text x="290" y="82.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">KVCacheManager</text>
   <rect x="410" y="30" width="210" height="84" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink-mute, #6f6f6a)"/>
   <text x="420" y="48" font-size="12" font-weight="700">block table</text>
   <text x="420" y="68" font-size="11" font-weight="700" fill="var(--m-olive-ink, #515f26)">A · 2, 13, 31</text>
@@ -96,7 +96,7 @@
   <text x="20" y="206" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">x86_64 host</text>
   <line x1="20" y1="216" x2="620" y2="216" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="5 4"/>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="236" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">UN PASO DEL SCHEDULER</text>
+  <text x="20" y="236" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">UN PASO DEL PLANIFICADOR</text>
   <text x="620" y="236" font-size="12" text-anchor="end" font-weight="700">presupuesto 2,048 tokens</text>
   <polygon points="20,330 620,330 620,296 620,271 20,271 20,296" fill="var(--m-panel, #f3f1e8)"/>
   <polygon points="20,330 620,330 620,296 20,296" fill="var(--m-paper, #fafaf5)"/>
@@ -128,8 +128,8 @@
   <polygon points="48,328 616,328 616,300 616,279 48,279 48,300" fill="none" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.4" stroke-linejoin="round"/>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="258" font-size="11.5" font-weight="700" fill="var(--m-olive-ink, #515f26)">A decodea, 1 token</text>
-  <text x="186" y="258" font-size="11.5" font-weight="700" fill="var(--m-amber-ink, #85590c)">B decodea, 1 token</text>
+  <text x="20" y="258" font-size="11.5" font-weight="700" fill="var(--m-olive-ink, #515f26)">A genera, 1 token</text>
+  <text x="186" y="258" font-size="11.5" font-weight="700" fill="var(--m-amber-ink, #85590c)">B genera, 1 token</text>
   <polyline points="29,262 29,288" fill="none" stroke="var(--m-olive-ink, #515f26)" stroke-width="0.8" stroke-dasharray="2 3"/>
   <circle cx="29" cy="288" r="2" fill="var(--m-olive-ink, #515f26)"/>
   <polyline points="190,262 41,283" fill="none" stroke="var(--m-amber-ink, #85590c)" stroke-width="0.8" stroke-dasharray="2 3"/>
@@ -139,7 +139,7 @@
   <text x="332" y="312" font-size="12.5" text-anchor="middle" font-weight="700" fill="var(--m-indigo-ink, #4b4f9e)">C chunk de prefill, 2,046 tokens</text>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="350" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Franjas de decode más anchas. Decodes primero; un chunk del prompt llena el resto.</text>
+  <text x="20" y="350" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Franjas de decodificación más anchas. Primero la decodificación; un chunk del prompt llena el resto.</text>
   </g>
   <text x="20" y="370" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">NVIDIA L4 · MEMORIA DE GPU</text>
   <polygon points="14,575 626,575 630.8,576.2 18.8,576.2" fill="var(--m-accent, #3553ff)" fill-opacity="0.12"/>
@@ -290,5 +290,5 @@
   <polygon points="420,600 432,600 432,612 420,612" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
   <text x="438" y="610" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">libre · 40 de 1,506 mostrados</text>
   <text x="20" y="642" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Con 8 usuarios el log decía: GPU KV cache usage 77.2%, prefix cache hit rate 87.2%.</text>
-  <text x="20" y="662" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">Ids de bloque: solo el mapeo. Pool y presupuesto: de nuestros runs en la L4.</text>
+  <text x="20" y="662" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">Ids de bloque: solo el mapeo. Pool y presupuesto: de nuestras ejecuciones en la L4.</text>
 </svg>

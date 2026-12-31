@@ -1,4 +1,4 @@
-# Capstone 03 — Asistente de voz en tiempo real (de ASR a LLM a TTS)
+# Proyecto final 03 — Asistente de voz en tiempo real (de ASR a LLM a TTS)
 
 > Un agente de voz que se siente bien tiene latencia de extremo a extremo por debajo de 800ms, sabe cuándo has dejado de hablar, gestiona el barge-in y puede llamar a una herramienta sin bloquearse. Retell, Vapi, LiveKit Agents y Pipecat alcanzan ese listón en 2026. Lo hacen con la misma forma: un ASR en streaming, un turn-detector, un LLM en streaming y un TTS en streaming, todo conectado a través de WebRTC con presupuestos de latencia agresivos en cada salto. Construye uno, mide WER, MOS y la tasa de cortes falsos, y ponlo a prueba con pérdida de paquetes.
 

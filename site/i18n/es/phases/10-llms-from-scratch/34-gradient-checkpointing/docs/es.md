@@ -2,10 +2,10 @@
 
 > El backprop guarda todas las activaciones intermedias. Con 70B de parámetros y contexto de 128K, eso son 3 TB de activaciones por rank. El checkpointing intercambia FLOPs por memoria: recomputar en lugar de guardar. La pregunta es qué segmentos descartar, y la respuesta no es "todos".
 
-**Type:** Build
-**Languages:** Python (con numpy, torch opcional)
-**Prerequisites:** Fase 10 Lección 04 (Mini-GPT de preentrenamiento), Fase 10 Lección 05 (Escalado y distribuido)
-**Time:** ~70 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (con numpy, torch opcional)
+**Prerrequisitos:** Fase 10 Lección 04 (Mini-GPT de preentrenamiento), Fase 10 Lección 05 (Escalado y distribuido)
+**Tiempo:** ~70 minutos
 
 ## El problema
 
@@ -63,7 +63,7 @@ flops_bwd_normal = 2 * L * f_layer
 flops_total_normal = 3 * L * f_layer
 
 flops_fwd_ckpt = L * f_layer
-flops_recompute = L * f_layer  # one extra forward per layer in the segment
+flops_recompute = L * f_layer  # un forward extra por capa in the segment
 flops_bwd_ckpt = 2 * L * f_layer
 flops_total_ckpt = 4 * L * f_layer
 overhead = 4 / 3 - 1 = 0.33 = 33%

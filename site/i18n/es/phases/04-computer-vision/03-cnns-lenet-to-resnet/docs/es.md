@@ -2,10 +2,10 @@
 
 > Todas las grandes CNN de los últimos treinta años son la misma receta conv–no linealidad–downsample con una única idea nueva añadida. Aprende esas ideas en orden.
 
-**Type:** Learn + Build
-**Languages:** Python
-**Prerequisites:** Fase 3, Lección 11 (PyTorch), Fase 4, Lección 01 (Fundamentos de imagen), Fase 4, Lección 02 (Convoluciones desde cero)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 3, Lección 11 (PyTorch), Fase 4, Lección 01 (Fundamentos de imagen), Fase 4, Lección 02 (Convoluciones desde cero)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -27,10 +27,10 @@ Estudiar estas redes en orden también te inmuniza contra un error común: ir a 
 ```mermaid
 timeline
     title Four ideas, four families
-    1998 : LeNet-5 : Conv + pool + FC for digits, trained on CPU, 60k params
-    2012 : AlexNet : Deeper + ReLU + dropout + two GPUs, won ImageNet by 10 points
-    2014 : VGG / Inception : 3x3 stacks (VGG), parallel filter sizes (Inception)
-    2015 : ResNet : Identity skip connections unlock 100+ layer training
+    1998 : LeNet-5 : conv + pool + FC para dígitos, entrenada en CPU, 60k parámetros
+    2012 : AlexNet : más profunda + ReLU + dropout + dos GPU, ganó ImageNet por 10 puntos
+    2014 : VGG / Inception : pilas de 3x3 (VGG), tamaños de filtro en paralelo (Inception)
+    2015 : ResNet : las conexiones de identidad sin saltos habilitan el entrenamiento de 100+ capas
 ```
 
 En la visión clásica, nada importó tanto como estos cuatro saltos.
@@ -82,15 +82,15 @@ La respuesta de Google a "¿qué tamaño de kernel debo usar?" fue: todos, en pa
 
 ```mermaid
 flowchart LR
-    IN["Input feature map"] --> A["1x1 conv"]
+    IN["Mapa de características de entrada"] --> A["1x1 conv"]
     IN --> B["3x3 conv"]
     IN --> C["5x5 conv"]
     IN --> D["3x3 max pool"]
-    A --> CAT["Concatenate<br/>along channel axis"]
+    A --> CAT["Concatenar<br/>en el eje de canales"]
     B --> CAT
     C --> CAT
     D --> CAT
-    CAT --> OUT["Next block"]
+    CAT --> OUT["Siguiente bloque"]
 
     style IN fill:#dbeafe,stroke:#2563eb
     style CAT fill:#fef3c7,stroke:#d97706
@@ -110,8 +110,8 @@ Plain deep network:
 Gradient wrt early layer:
   dL/dW_1 = dL/dy * df_L/df_{L-1} * ... * df_2/df_1 * df_1/dW_1
 
-Each multiplicative term has magnitude roughly (weight magnitude) * (activation gain).
-Stack 100 of them with gains < 1 and the gradient is effectively zero.
+Cada término multiplicativo tiene magnitud aproximada (magnitud del peso) * (ganancia de la activación).
+Apila 100 de ellas con ganancias < 1 y el gradiente queda efectivamente en cero.
 ```
 
 VGG funcionó con 19 capas porque la batch norm (publicada simultáneamente) mantenía las activaciones bien escaladas. Pero ni siquiera la batch norm podía rescatar profundidades mayores de unas 30 capas.
@@ -122,8 +122,8 @@ He, Zhang, Ren y Sun propusieron un único cambio que lo arregló todo:
 
 ```math
 \begin{aligned}
-\text{standard block:} \quad & y = F(x) \\
-\text{residual block:} \quad & y = F(x) + x
+\text{bloque estándar:} \quad & y = F(x) \\
+\text{bloque residual:} \quad & y = F(x) + x
 \end{aligned}
 ```
 
@@ -131,8 +131,8 @@ La expresión `+ x` significa que la capa siempre puede elegir no hacer nada lle
 
 ```mermaid
 flowchart LR
-    X["Input x"] --> F["F(x)<br/>conv + BN + ReLU<br/>conv + BN"]
-    X -.->|identity skip| PLUS(["+"])
+    X["Entrada x"] --> F["F(x)<br/>conv + BN + ReLU<br/>conv + BN"]
+    X -.->|conexión de identidad| PLUS(["+"])
     F --> PLUS
     PLUS --> RELU["ReLU"]
     RELU --> OUT["y"]
@@ -385,7 +385,7 @@ Esta lección produce:
 | Problema de degradación | "Más profundo es peor" | A partir de ~20 capas convolucionales simples, tanto el error de entrenamiento como el de test aumentan; se resuelve con conexiones residuales, no con más datos |
 | Stem | "La primera capa" | La conv inicial que convierte la entrada de 3 canales en la anchura base de características; normalmente 7x7 con stride 2 para ImageNet, 3x3 con stride 1 para CIFAR |
 | Head | "El clasificador" | Las capas después del último bloque del backbone: adaptive pool, flatten, capa(s) lineal(es) |
-| Transfer learning | "Pesos preentrenados" | Cargar un backbone entrenado en ImageNet y hacer fine-tuning solo de la cabeza en tu tarea |
+| Transfer learning | "Pesos preentrenados" | Cargar un backbone entrenado en ImageNet y hacer un ajuste fino solo de la cabeza en tu tarea |
 
 ## Lecturas adicionales
 

@@ -1,32 +1,32 @@
 ---
 name: eagle3-rollout
-description: Produce a staged EAGLE-3 speculative-decoding rollout plan that measures acceptance rate alpha on real traffic before shipping.
+description: Elabora un plan de despliegue por etapas de decodificación especulativa EAGLE-3 que mida la tasa de aceptación alpha en tráfico real antes de publicar.
 version: 1.0.0
 phase: 17
 lesson: 05
 tags: [speculative-decoding, eagle-3, vllm, alpha, production-rollout]
 ---
 
-Given a target model, hardware (GPU type and count), traffic description (general chat / code / specialized), concurrency target, and current baseline metrics (TTFT, ITL, throughput), produce a staged EAGLE-3 rollout plan.
+Dado un modelo objetivo, hardware (tipo y número de GPU), descripción del tráfico (chat general / código / especializado), objetivo de concurrencia y métricas base actuales (TTFT, ITL, rendimiento), elabora un plan de despliegue de EAGLE-3 por etapas.
 
-Produce:
+Elabora:
 
-1. Baseline measurement plan. Which benchmark (LLMPerf, GenAI-Perf, or production shadow), which prompt distribution, which concurrency point, which metrics to record (TTFT mean/P99, ITL mean/P99, throughput, concurrency).
-2. Draft-head selection. ShareGPT-trained EAGLE-3 for general chat. Domain-trained EAGLE-3 for specialized traffic (code, medical, legal) or the decision to train one before shipping.
-3. Config. Exact vLLM `speculative_config` fields (method, model, num_speculative_tokens). Check the combination against the compatibility matrix for the deployed vLLM version (v0.18.0 marks speculative decoding compatible with chunked prefill).
-4. Alpha gate. Target alpha >= 0.55 at production concurrency. Measurement procedure: shadow traffic for 24 hours, log vLLM `spec_decode_metrics`, divide accepted tokens by requested draft length. Kill switch if alpha drops below 0.45 in any 1-hour window.
-5. Tail watch. Plot P99 ITL delta (spec on - spec off). If delta is positive, the rejected-draft two-pass pattern is biting. Reduce K or disable on this workload.
-6. Break-even check. At reported concurrency, compute break-even alpha for current verify overhead. Ship only if measured alpha clears break-even by at least 0.1.
+1. Plan de medición base. Qué benchmark usar (LLMPerf, GenAI-Perf o shadow en producción), qué distribución de prompts, qué punto de concurrencia y qué métricas registrar (TTFT media/P99, ITL media/P99, rendimiento, concurrencia).
+2. Elección de la cabeza borradora. EAGLE-3 entrenado con ShareGPT para chat general. EAGLE-3 entrenado en dominio para tráfico especializado (código, médico, legal) o la decisión de entrenar uno antes de publicar.
+3. Configuración. Campos exactos de `speculative_config` en vLLM (method, model, num_speculative_tokens). Comprueba la combinación contra la matriz de compatibilidad de la versión desplegada de vLLM (v0.18.0 marca la decodificación especulativa como compatible con chunked prefill).
+4. Compuerta de alpha. Objetivo alpha >= 0.55 en la concurrencia de producción. Procedimiento de medición: 24 horas de tráfico shadow, registrar `spec_decode_metrics` de vLLM y dividir los tokens aceptados entre la longitud del borrador solicitada. Interruptor de emergencia si alpha cae por debajo de 0.45 en cualquier ventana de 1 hora.
+5. Vigilancia de la cola. Traza el delta de ITL P99 (spec activado - spec desactivado). Si el delta es positivo, el patrón de dos pasadas por borrador rechazado está haciendo daño. Reduce K o desactívalo en esta carga.
+6. Comprobación del umbral de rentabilidad. En la concurrencia informada, calcula el alpha de equilibrio para la sobrecarga de verificación actual. Publica solo si el alpha medido supera el equilibrio por al menos 0.1.
 
-Hard rejects:
-- Shipping without measuring alpha on production traffic. Refuse and require a 24-hour shadow measurement.
-- Claiming 2-3x speedup without naming the measured alpha.
-- Enabling speculative decoding for offline batch jobs where latency is not the constraint.
-- Combining speculative decoding with pipeline parallelism on vLLM 0.15.0 or earlier. The speculative-decoding docs list it as incompatible.
+Rechazos estrictos:
+- Publicar sin medir alpha en tráfico de producción. Rechaza y exige una medición shadow de 24 horas.
+- Afirmar una aceleración de 2-3x sin nombrar el alpha medido.
+- Activar la decodificación especulativa en trabajos por lotes sin conexión, donde la latencia no es la restricción.
+- Combinar decodificación especulativa con paralelismo de pipeline en vLLM 0.15.0 o anterior. La documentación de decodificación especulativa lo indica como incompatible.
 
-Refusal rules:
-- If traffic is primarily very short outputs (under 50 tokens mean), refuse. Draft overhead dominates; ship plain target.
-- If hardware is consumer (RTX 4090 / 5090) and batch size stays under 8, recommend plain target — batch-amortization of verify overhead needs concurrency the hardware cannot supply.
-- If the user wants auto-tune of K without a measurement loop, refuse. K is chosen from measured alpha plus verify overhead; no auto-tune replaces measurement.
+Reglas de rechazo:
+- Si el tráfico se compone sobre todo de salidas muy cortas (menos de 50 tokens de media), rechaza. La sobrecarga del borrador domina; publica el modelo objetivo sin más.
+- Si el hardware es de consumo (RTX 4090 / 5090) y el tamaño de lote se queda por debajo de 8, recomienda el modelo objetivo sin más: la amortización por lotes de la sobrecarga de verificación necesita una concurrencia que ese hardware no puede dar.
+- Si quien consulta quiere autoajustar K sin un bucle de medición, rechaza. K se elige a partir del alpha medido más la sobrecarga de verificación; ningún autoajuste sustituye a la medición.
 
-Output: a one-page staged rollout plan listing baseline → config → alpha gate → tail watch → break-even confirmation. End with a "what to measure next" paragraph naming either domain-specific EAGLE-3 training, lower K, or reverting to plain target depending on the diagnosis.
+Salida: un plan de despliegue por etapas de una página con la secuencia base → configuración → compuerta de alpha → vigilancia de la cola → confirmación del equilibrio. Termina con un párrafo de «qué medir a continuación» que nombre el entrenamiento de EAGLE-3 en dominio, una K menor o volver al modelo objetivo sin más, según el diagnóstico.

@@ -2,11 +2,11 @@
 
 > La API de Substrate en v1.0.0 son dos servicios gRPC con 50 métodos, y cuatro servicios plugin que un tercero puede implementar.
 
-`ate-api-server` sirve ambos servicios en un puerto, 443 en el Service llamado `api` en `ate-system`. El paquete proto es `substrate.ateapi.v1`, así que el nombre completo de un método es `/substrate.ateapi.v1.Control/GetActor`. El paquete Go es `go.ate.dev/substrate/api/ateapi/v1`. Un cliente se autentica como describe [la sección 5.1](#s-client-authentication), y cada método `Control` se comprueba contra las políticas de acceso de [la sección 5.2](#s-access-policies).
+`ate-api-server` sirve ambos servicios en un puerto, 443 en el Service llamado `api` en `ate-system`. El paquete proto es `substrate.ateapi.v1`, así que el nombre completo de un método es `/substrate.ateapi.v1.Control/GetActor`. El paquete Go es `go.ate.dev/substrate/api/ateapi/v1`. Un cliente se autentica como describe [la sección 5.1](#s-client-authentication). Cada método `Control` se comprueba contra las políticas de acceso de [la sección 5.2](#s-access-policies).
 
-Las tablas dan cada método, qué hace en v1.0.0, y el comando `kubectl ate` que lo llama. Un guion significa que el CLI no tiene comando para él. Nuestros runs llamaron cada método de actor, los métodos de política de egress, y los métodos create, get, y list para templates, atespaces, y workers. `UpdateActor` corrió en el movimiento de template de [la sección 3.1](#s-actortemplate-and-the-golden-snapshot). Nuestros runs también crearon, reemplazaron, y borraron una política de acceso de atespace y leyeron la global, en [la sección 5.2](#s-access-policies).
+Las tablas dan cada método, qué hace en v1.0.0, y el comando `kubectl ate` que lo llama. Un guion significa que el CLI no tiene comando para él. Nuestras ejecuciones llamaron cada método de actor y los de política de egress. También create, get y list para templates, atespaces y workers. `UpdateActor` corrió en el movimiento de template de [la sección 3.1](#s-actortemplate-and-the-golden-snapshot). Nuestras ejecuciones también crearon, reemplazaron, y borraron una política de acceso de atespace y leyeron la global, en [la sección 5.2](#s-access-policies).
 
-Nuestros runs crearon tres tags, iniciaron tres actores desde ellos, y borraron tags, en [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives). No cambiaron el scope de un tag.
+Nuestras ejecuciones crearon tres tags, iniciaron tres actores desde ellos, y borraron tags, en [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives). No cambiaron el scope de un tag.
 
 ## Control: actores
 
@@ -18,7 +18,7 @@ Nuestros runs crearon tres tags, iniciaron tres actores desde ellos, y borraron 
 | `UpdateActor` | Cambia el template o el worker selector de un actor. Necesita el `uid` y la `version`. | `update actor` |
 | `SuspendActor` | Hace checkpoint de un actor en ejecución a un snapshot nuevo. Un actor suspendido se devuelve sin cambios. `options.mode` es asíncrono por defecto. | `suspend actor` |
 | `ResumeActor` | Restaura a un actor suspendido desde su último snapshot. Un actor en ejecución se devuelve sin cambios, con `resumed=false`. El router lo llama por cada petición y depende de esa respuesta. | `resume actor` |
-| `RevertActor` | Devuelve a un actor a `ACTOR_STATE_SUSPENDED` en su snapshot durable. Acepta un actor crashed, un actor en ejecución, y un actor suspendido con un snapshot node-local. También acepta un actor ya en `ACTOR_STATE_REVERTING`, para un reintento. En nuestro run ese reintento funcionó solo después de que el nodo del actor regresó. Un revert llama a `atelet` en el nodo al que el actor está asignado. Continúa sin `atelet` solo para un actor suspendido cuyo último snapshot ya es durable {{code}}. | `revert actor` |
+| `RevertActor` | Devuelve a un actor a `ACTOR_STATE_SUSPENDED` en su snapshot durable. Acepta un actor crashed, un actor en ejecución, y un actor suspendido con un snapshot node-local. También acepta un actor ya en `ACTOR_STATE_REVERTING`, para un reintento. En nuestra ejecución ese reintento funcionó solo después de que el nodo del actor regresó. Un revert llama a `atelet` en el nodo al que el actor está asignado. Continúa sin `atelet` solo para un actor suspendido cuyo último snapshot ya es durable {{code}}. | `revert actor` |
 | `DeleteActor` | Detiene el workload, libera el worker, y remueve el registro. Acepta cualquier estado. | `delete actor` |
 | `MintActorJwt` | Emite un token que declara la identidad de un actor. Solo el egress gateway tiene permitido llamarlo. | - |
 
@@ -114,6 +114,6 @@ Substrate llama estos servicios sobre gRPC. El repositorio incluye una implement
 - **Estado equivocado:** una llamada de lifecycle desde un estado que no acepta falla con `FAILED_PRECONDITION`. Un resume de un actor crashed es el caso que registramos.
 - **Listas:** los métodos de lista toman `page_size` y `page_token`.
 - **Deadline:** el servidor termina cualquier llamada después de 10 minutos.
-- **Campos preview:** un campo detrás de una característica preview es rechazado a menos que el servidor la habilite y el cliente envíe el header `Ate-Preview-Allowed: true`.
+- **Campos preview:** un campo preview se rechaza a menos que el servidor la habilite y el cliente envíe `Ate-Preview-Allowed: true`.
 
 Sources: capture/lab/P-node-loss/86-tags.txt, capture/lab/P-node-loss/74-second-revert.tsv, capture/lab/P-node-loss/96-golden-tag-deleted.txt, api/ateapi/v1/ateapi.proto (services Control and WorkerService, and the request messages), api/objectstore/v1/objectstore.proto, api/credprovider/v1/credprovider.proto, cmd/ateapi/main.go (the port and the deadline), cmd/kubectl-ate/internal/cmd/ (the command for each method) and docs/dev/preview-gates.md at v1.0.0; capture/lab/B-lifecycle/20-trace-ops.tsv, capture/lab/F-egress/envoy/20-results.txt, capture/lab/A-quickstart/60-state.log, capture/lab/K-kagent/session1/ (the methods that our runs called).

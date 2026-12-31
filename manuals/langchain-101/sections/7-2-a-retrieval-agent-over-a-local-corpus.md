@@ -1,6 +1,6 @@
 # Un agente de retrieval sobre un corpus local
 
-> Un agente de retrieval tiene dos partes que fallan por separado: el retriever encuentra el pasaje correcto o no, y el modelo llama al retriever o no, así que prueba cada una.
+> Un agente de retrieval tiene dos partes que fallan por separado: el retriever encuentra el pasaje correcto o no, y el modelo lo llama o no, prueba ambas.
 
 Tu equipo quiere respuestas de sus propios documentos, con el archivo nombrado después de cada afirmación. Construyes un vector store y le das al agente una herramienta de búsqueda. Las primeras respuestas se ven bien. Luego alguien pregunta algo que un documento responde palabra por palabra, y el agente dice que los documentos no lo cubren.
 
@@ -36,9 +36,9 @@ class NomicEmbeddings(Embeddings):
         return self.inner.embed_query(f"search_query: {text}")
 ```
 
-El splitter corta los archivos en chunks de a lo más 1,000 caracteres con 150 de overlap. `add_start_index=True` conserva el offset de cada chunk, así que un hit nombra un lugar dentro de un archivo. El store es `InMemoryVectorStore`, reconstruido en cada run.
+El splitter corta los archivos en chunks de a lo más 1,000 caracteres con 150 de overlap. `add_start_index=True` conserva el offset de cada chunk, así que un hit nombra un lugar dentro de un archivo. El store es `InMemoryVectorStore`, reconstruido en cada ejecución.
 
-La herramienta viene de `create_retriever_tool`. Su document prompt escribe la path entre corchetes delante de cada pasaje. Con `content_and_artifact`, los documentos también se quedan en el mensaje como su artifact, así que el script puede comprobar cada cita contra lo que devolvió la búsqueda:
+La herramienta viene de `create_retriever_tool`. Su document prompt escribe la path entre corchetes delante de cada pasaje. Con `content_and_artifact`, los documentos quedan en el mensaje como artifact, así que el script comprueba cada cita contra lo que devolvió la búsqueda:
 
 ```listing
 title: el retriever como herramienta
@@ -56,9 +56,9 @@ lang: python
     agent = create_agent(model(), tools=[search], system_prompt=SYSTEM_PROMPT)
 ```
 
-Antes de cada run del agente, el script busca en el store él mismo e imprime los cuatro hits mejores. Esa línea muestra al retriever solo, independientemente de lo que haga luego el modelo.
+Antes de cada ejecución del agente, el script busca en el store él mismo e imprime los cuatro hits mejores. Esa línea muestra al retriever solo, independientemente de lo que haga luego el modelo.
 
-## El run registrado
+## La ejecución registrada
 
 La demo hace cinco preguntas. Cuatro tienen una respuesta en un archivo de lección, y una, sobre qué GPU comprar, no tiene ninguna. Corre una vez con Qwen3 4B y una vez con Qwen3 8B.
 
@@ -98,9 +98,9 @@ note: Los cuatro hits mejores están cortados. Son los mismos que en el run de Q
   model calls 1, prompt tokens 291, 0.9 s
 ```
 
-## Lo que muestra el run
+## Lo que muestra la ejecución
 
-**Medimos** un run de cada modelo en el Mac, Apple M1 Max, 10 cores, 64 GiB, con Ollama 0.31.1 y cinco preguntas por modelo.
+**Medimos** una ejecución de cada modelo en el Mac, Apple M1 Max, 10 cores, 64 GiB, con Ollama 0.31.1 y cinco preguntas por modelo.
 
 | Pregunta | El top hit es el archivo correcto | Qwen3 4B | Qwen3 8B |
 |---|---|---|---|
@@ -110,9 +110,9 @@ note: Los cuatro hits mejores están cortados. Son los mismos que en el run de Q
 | la clave de un checkpoint | sí | sin búsqueda, dijo que no está cubierto | buscó, citó el archivo correcto |
 | qué GPU comprar | no está en el corpus | dijo que no está cubierto | dijo que no está cubierto |
 
-El retriever puso el archivo correcto primero en las cuatro preguntas que el corpus responde. Los fallos son todos resultados del modelo. Qwen3 4B respondió cada pregunta desde su propia lectura del prompt y nunca llamó `search_lessons`. Qwen3 8B se saltó la búsqueda una vez, en la pregunta del reducer. Cada cita que escribió cualquiera de los dos modelos fue un archivo que una búsqueda había devuelto en ese run.
+El retriever puso el archivo correcto primero en las cuatro preguntas que el corpus responde. Los fallos son todos resultados del modelo. Qwen3 4B respondió cada pregunta desde su propia lectura del prompt y nunca llamó `search_lessons`. Qwen3 8B se saltó la búsqueda una vez, en la pregunta del reducer. Cada cita que escribió cualquiera de los dos modelos fue un archivo que una búsqueda había devuelto en esa ejecución.
 
-Así que cuando una respuesta dice que los documentos no cubren una pregunta, comprueba la traza en busca de una llamada a herramienta antes de afinar el retriever. Un run sin búsqueda es un problema del modelo. Un run con búsqueda y los pasajes incorrectos es un problema del retriever.
+Así que si una respuesta dice que los documentos no cubren una pregunta, busca una llamada a herramienta en la traza antes de afinar. Una ejecución sin búsqueda es un problema del modelo. Una ejecución con búsqueda y los pasajes incorrectos es un problema del retriever.
 
 ```takeaways
 - Pon la path del archivo en el texto de cada pasaje, porque el modelo solo ve ese texto.

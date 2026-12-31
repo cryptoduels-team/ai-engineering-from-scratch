@@ -3,48 +3,54 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "team-configuration-review.md"
 HOOK_ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "permission-request-decision.json"
 REQUIRED_HEADINGS = (
-    "## Scope",
-    "## Capability Inventory",
-    "## Permission Modes",
-    "## Context Recovery",
-    "## Autonomous Boundary",
-    "## Worktree Ownership",
-    "## Hook Decision",
-    "## Scheduled Execution",
-    "## Review Automation",
-    "## Allowed Fixture",
-    "## Denied Fixture",
-    "## Version Evidence",
-    "## Rollback",
+    "## Alcance",
+    "## Inventario de capacidades",
+    "## Modos de permiso",
+    "## Recuperación de contexto",
+    "## Límite autónomo",
+    "## Propiedad de worktree",
+    "## Decisión de hook",
+    "## Ejecución programada",
+    "## Automatización de revisión",
+    "## Fixture permitido",
+    "## Fixture denegado",
+    "## Evidencia de versión",
+    "## Reversión",
 )
 REQUIRED_EVIDENCE = {
-    "ownership": ("owner",),
+    "ownership": ("propietario",),
     "boundary fixtures": ("allow", "deny"),
-    "versioning": ("pinned", "version"),
-    "recovery": ("rollback",),
-    "permissions": ("acceptedits", "dontask", "deny rule"),
+    "versioning": ("fijados por versión", "versión"),
+    "recovery": ("reversión",),
+    "permissions": ("acceptedits", "dontask", "regla deny"),
     "context": ("/context", "/compact", "/clear", "/rewind"),
-    "autonomy": ("/goal", "/loop", "turn bound"),
-    "isolation": ("--worktree", "owner"),
-    "scheduling": ("routine", "github actions"),
-    "review": ("code review", "anthropics/claude-code-action@v1"),
+    "autonomy": ("/goal", "/loop", "límite de turnos"),
+    "isolation": ("--worktree", "propietario"),
+    "scheduling": ("rutina", "github actions"),
+    "review": ("revisión gestionada de código", "anthropics/claude-code-action@v1"),
 }
 
 
+# Placeholder markers match whole words; Spanish words contain them ("todos").
+PLACEHOLDER = re.compile(r"\b(?:tbd|todo)\b|\[replace")
+
+
 def validate_text(text: str) -> dict[str, object]:
+    text = text.replace("## Rollback", "## Reversión")
     lowered = " ".join(text.lower().split())
     findings = [f"missing heading: {heading}" for heading in REQUIRED_HEADINGS if heading not in text]
     for label, terms in REQUIRED_EVIDENCE.items():
         missing = [term for term in terms if term not in lowered]
         if missing:
             findings.append(f"missing {label} evidence: {', '.join(missing)}")
-    if any(marker in lowered for marker in ("tbd", "todo", "[replace")):
+    if PLACEHOLDER.search(lowered):
         findings.append("artifact contains an unresolved placeholder")
     score = max(0, 100 - 12 * len(findings))
     return {"status": "ready_for_team_review" if not findings else "blocked", "score": score, "findings": findings}

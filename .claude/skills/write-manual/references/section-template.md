@@ -1,6 +1,6 @@
-# Section template
+# Plantilla de sección
 
-Copy this skeleton into `sections/<n>-<m>-<slug>.md`. Replace every value. Keep the order of the blocks.
+Copia este esqueleto en `sections/<n>-<m>-<slug>.md`. Sustituye cada valor. Mantén el orden de los bloques.
 
 `````text
 # CancelJob and terminal states
@@ -53,32 +53,32 @@ A second cancel gets an error, as §3.4 says for a job that is "already in a ter
 Sources: spec §3.4 (research/sources/spec.md); capture/out/04-cancel.http
 `````
 
-## Rules for each block
+## Reglas para cada bloque
 
-| Block | Rule |
+| Bloque | Regla |
 |---|---|
-| title | the first line, one `#`, the name the specification uses |
-| thesis | one `>` line directly under the title, one sentence, at most 30 words |
-| opening | a concrete situation, then "When you finish this section, you can ..." within the first two paragraphs |
-| definition | a paragraph that starts with `**Term:**`, written once, then added to the glossary |
-| `rule` | `label` and `source`, a `---` line, then the quote. The first word of `source` is a citation key. |
-| `figure` | `id`, `kind`, `title`, `claim`, `caption`. The id is lowercase and hyphenated, and an SVG with that id exists in `figures/`. |
-| `listing` | `title`, `source`, `lang`, optional `note`, a `---` line, then lines copied from the source file |
-| `takeaways` | exactly one block, two or more `- ` items, each an instruction of at most 20 words |
-| sources line | the last paragraph, starts with `Sources: `, names every file and section the text uses |
+| título | la primera línea, un `#`, el nombre que usa la especificación |
+| tesis | una línea `>` justo debajo del título, una frase, 30 palabras como máximo |
+| apertura | una situación concreta, y después «When you finish this section, you can ...» dentro de los dos primeros párrafos |
+| definición | un párrafo que empieza con `**Término:**`, escrito una vez y añadido después al glosario |
+| `rule` | `label` y `source`, una línea `---` y después la cita. La primera palabra de `source` es una clave de cita. |
+| `figure` | `id`, `kind`, `title`, `claim`, `caption`. El id va en minúscula y con guiones, y existe un SVG con ese id en `figures/`. |
+| `listing` | `title`, `source`, `lang`, `note` opcional, una línea `---` y después líneas copiadas del archivo de origen |
+| `takeaways` | exactamente un bloque, dos o más elementos `- `, cada uno una instrucción de 20 palabras como máximo |
+| línea de fuentes | el último párrafo, empieza por `Sources: `, nombra cada archivo y sección que usa el texto |
 
-## Listing cuts
+## Cortes de listado
 
-Each listing line, after trimming, must appear in the source file. When a line holds `…`, each piece of 3 or more characters on either side must appear in the source. A line that is only `…` marks a cut of whole lines. Say in the `note` what the cut removed.
+Cada línea del listado, después de recortar, debe aparecer en el archivo de origen. Cuando una línea lleva `…`, cada trozo de 3 caracteres o más a cada lado debe aparecer en el origen. Una línea que es solo `…` marca un corte de líneas enteras. Di en la `note` qué quitó el corte.
 
-## Citations
+## Citas
 
-A citation is `{{key reference}}`, such as `{{spec §3.1.5}}`, `{{proto TaskState}}`, or `{{sdk src/server/handler.py}}`. The first word is the key, and `quoteSources` must declare it. A quote of 24 or more characters followed by a citation is checked word for word against the vendored file for that key.
+Una cita es `{{key reference}}`, como `{{spec §3.1.5}}`, `{{proto TaskState}}` o `{{sdk src/server/handler.py}}`. La primera palabra es la clave, y `quoteSources` debe declararla. Una cita de 24 caracteres o más seguida de una referencia se comprueba palabra por palabra contra el archivo incluido de esa clave.
 
-## Cross-references
+## Referencias cruzadas
 
-Link a section as `[CancelJob](#s-4-4)`. Link a figure as `[figure](#fig-job-endings)`. Print editions add the page number. Link a lesson or file in the repository by its path, such as `[the lesson](phases/13-tools-and-protocols/19-a2a-protocol)`.
+Enlaza una sección como `[CancelJob](#s-4-4)`. Enlaza una figura como `[figure](#fig-job-endings)`. Las ediciones impresas añaden el número de página. Enlaza una lección o un archivo del repositorio por su ruta, como `[the lesson](phases/13-tools-and-protocols/19-a2a-protocol)`.
 
-## Reference sections
+## Secciones de referencia
 
-A reference section has a title, a thesis, and a `Sources:` line. It has no outcome sentence and no takeaways. The reference part holds method tables, objects and fields, states, errors, and a glossary. It ends with the sources, the conflict register, and an empty `figure-index` block.
+Una sección de referencia tiene un título, una tesis y una línea `Sources:`. No tiene frase de resultado ni conclusiones. La parte de referencia guarda tablas de métodos, objetos y campos, estados, errores y un glosario. Termina con las fuentes, el registro de conflictos y un bloque `figure-index` vacío.

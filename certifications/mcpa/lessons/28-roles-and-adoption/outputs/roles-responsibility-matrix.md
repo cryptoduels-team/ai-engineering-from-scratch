@@ -1,51 +1,55 @@
-# Roles and Responsibility Matrix
+---
+description: Una referencia de una página para el dominio "Use Cases and Ecosystem" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "Use Cases and Ecosystem" domain, aligned to MCP 2026-07-28.
+# Matriz de roles y responsabilidades
 
-## The six roles
+Una referencia de una página para el dominio "Use Cases and Ecosystem" de MCPA, alineada a MCP 2026-07-28.
 
-| Role | Owns |
-|------|------|
-| Server author | The implementation: tools, schemas, server/discover, statelessness |
-| Host and client developer | The application and its client: capability declarations, the OAuth client, the consent surface |
-| Platform or gateway operator | The running process: stdio environment, connection termination, network policy, header checks at the edge |
-| Security and governance owner | Cross-cutting requirements no single implementer owns: token handling, requestState protection, consent policy |
-| Registry publisher | server.json, namespace verification, what a registry serves about the server |
-| End user | Consent; the accountable party for what the host does on their behalf |
+## Los seis roles
 
-## Three adoption paths
+| Rol | Responsable de |
+|------|-------------|
+| Autor del servidor | La implementación: herramientas, esquemas, server/discover, ausencia de estado |
+| Desarrollador de host y cliente | La aplicación y su cliente: declaraciones de capacidades, el cliente OAuth, la superficie de consentimiento |
+| Operador de plataforma o pasarela | El proceso en ejecución: entorno de stdio, terminación de conexiones, política de red, comprobaciones de cabeceras en el borde |
+| Responsable de seguridad y gobernanza | Requisitos transversales que ningún implementador por sí solo posee: manejo de tokens, protección de requestState, política de consentimiento |
+| Publicador del registro | server.json, verificación del espacio de nombres, lo que un registro sirve sobre el servidor |
+| Usuario final | El consentimiento; la parte responsable de lo que el host hace en su nombre |
 
-| Path | What changes |
-|------|---------------|
-| Local stdio | No OAuth client to build; the operator supplies credentials from the environment before the process starts |
-| Remote Streamable HTTP with OAuth | The server author implements Protected Resource Metadata and Origin validation directly; the host and client developer implements the OAuth client and Resource Indicators |
-| Gateway-fronted enterprise with extensions | Origin validation and header checks move to the platform or gateway operator; the security and governance owner sets the policy the gateway enforces; extension support becomes an organizational allow list |
+## Tres rutas de adopción
 
-## Worked example: Origin validation
+| Ruta | Qué cambia |
+|------|------------|
+| stdio local | No hay cliente OAuth que construir; el operador suministra las credenciales del entorno antes de que arranque el proceso |
+| Streamable HTTP remoto con OAuth | El autor del servidor implementa directamente Protected Resource Metadata y la validación de Origin; el desarrollador de host y cliente implementa el cliente OAuth y los Resource Indicators |
+| Empresa con pasarela al frente y extensiones | La validación de Origin y las comprobaciones de cabeceras pasan al operador de plataforma o pasarela; el responsable de seguridad y gobernanza fija la política que la pasarela aplica; el soporte de extensiones pasa a ser una lista de permitidos organizativa |
 
-The Streamable HTTP transport states that servers MUST validate the Origin header on all incoming connections to prevent DNS rebinding attacks. Plain HTTP: the server author owns it, because the server's own code is the first thing a request reaches. Gateway-fronted: the platform or gateway operator owns it, because the gateway terminates the connection first. The requirement never moved in the specification. The owner moved with the deployment shape.
+## Ejemplo trabajado: validación de Origin
 
-## Governance in one page
+El transporte Streamable HTTP establece que los servidores MUST validar la cabecera Origin en todas las conexiones entrantes para prevenir ataques de DNS rebinding. HTTP simple: es del autor del servidor, porque el código del propio servidor es lo primero a lo que llega una petición. Con pasarela al frente: es del operador de plataforma o pasarela, porque la pasarela termina la conexión primero. El requisito nunca se movió en la especificación. El responsable se movió con la forma del despliegue.
 
-- Stewardship: a project of the Agentic AI Foundation.
-- Hierarchy: Lead Maintainers (final veto) over Core Maintainers (spec and project direction) over Maintainers (one area each) over Contributors, with sustained Contributors becoming Members first.
-- Working Group: builds a concrete deliverable, usually a SEP plus a reference implementation.
-- Interest Group: discusses a problem and produces non-binding recommendations, not a design.
-- SEP status path: draft, in-review, then accepted or rejected, and final once the reference implementation, and any required conformance test, both land.
-- Feature lifecycle: Active, then optionally Deprecated (migration path required, minimum twelve month window), then eventually Removed.
+## Gobernanza en una página
 
-## SDK tiers as an adoption decision
+- Tutela: un proyecto de la Agentic AI Foundation.
+- Jerarquía: Lead Maintainers (veto final) sobre Core Maintainers (dirección de la especificación y del proyecto) sobre Maintainers (un área cada uno) sobre Contributors, y los Contributors sostenidos pasan primero a ser Members.
+- Working Group: construye un entregable concreto, normalmente un SEP más una implementación de referencia.
+- Interest Group: discute un problema y produce recomendaciones no vinculantes, no un diseño.
+- Ruta de estado de un SEP: draft, in-review, luego accepted o rejected, y final cuando aterrizan la implementación de referencia y cualquier prueba de conformidad requerida.
+- Ciclo de vida de una característica: Active, luego opcionalmente Deprecated (ruta de migración obligatoria, ventana mínima de doce meses), y finalmente Removed.
 
-| Tier | Conformance | New features | Critical bugs |
-|------|-------------|---------------|-----------------|
-| Tier 1 | 100 percent | before or with a spec release | fixed within 7 days |
-| Tier 2 | 80 percent | within 6 months | fixed within 2 weeks |
-| Tier 3 | no minimum | no timeline commitment | no requirement |
+## Niveles de SDK como decisión de adopción
 
-## Remember for the exam
+| Nivel | Conformidad | Nuevas características | Errores críticos |
+|-------|-------------|------------------------|------------------|
+| Tier 1 | 100 por ciento | antes o con una publicación de la especificación | corregidos en 7 días |
+| Tier 2 | 80 por ciento | en 6 meses | corregidos en 2 semanas |
+| Tier 3 | sin mínimo | sin compromiso de plazo | sin requisito |
 
-- Host, client, and server describe wire topology. The six roles above describe who is accountable for a requirement in a real deployment; the two lists answer different questions.
-- The same MUST can have a different owner depending on the deployment shape; a gateway absorbs responsibilities it did not have to carry before.
-- A MUST with no owner in your team's matrix is a gap to close, not a detail to skip.
+## Recuerda para el examen
 
-Source: certifications/mcpa/research/mcp-2026-07-28-brief.md; MCP community documentation (governance, working-interest-groups, sep-guidelines, sdk-tiers).
+- Host, cliente y servidor describen la topología de red. Los seis roles de arriba describen quién responde por un requisito en un despliegue real; las dos listas responden preguntas distintas.
+- El mismo MUST puede tener un responsable distinto según la forma del despliegue; una pasarela absorbe responsabilidades que antes no tenía que llevar.
+- Un MUST sin responsable en la matriz de tu equipo es una laguna que cerrar, no un detalle que saltar.
+
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`; documentación de la comunidad MCP (governance, working-interest-groups, sep-guidelines, sdk-tiers).

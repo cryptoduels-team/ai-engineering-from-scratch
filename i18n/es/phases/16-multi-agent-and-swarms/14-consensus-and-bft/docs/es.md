@@ -4,7 +4,7 @@
 
 **Type:** Learn + Build
 **Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 16 · 07 (Society of Mind and Debate), Phase 16 · 13 (Shared Memory)
+**Prerequisites:** Fase 16 · 07 (Society of Mind and Debate), Fase 16 · 13 (Shared Memory)
 **Time:** ~75 minutos
 
 ## Problema
@@ -60,15 +60,15 @@ La conclusión: la BFT te da maquinaria para alinear salidas, pero no te dice si
 Una ronda BFT mínima para agentes LLM:
 
 ```
-1. task arrives; each agent i produces answer a_i
-2. each agent attaches confidence probe c_i in [0, 1]
-3. aggregator collects (a_i, c_i) from all n agents
-4. aggregator groups by semantic cluster (equivalent answers)
-5. aggregator computes weight for each cluster C:
+1. llega la tarea; cada agente i produce la respuesta a_i
+2. cada agente adjunta una sonda de confianza c_i en [0, 1]
+3. el agregador recoge (a_i, c_i) de los n agentes
+4. el agregador agrupa por clúster semántico (respuestas equivalentes)
+5. el agregador calcula el peso de cada clúster C:
      w(C) = sum_{i in C} c_i
-6. winner = cluster with max weight, if max > threshold * sum(c_i)
-   else: retry or escalate
-7. minority clusters logged with provenance for post-hoc audit
+6. ganador = clúster con peso máximo, si max > threshold * sum(c_i)
+   si no: reintenta o escala
+7. los clústeres minoritarios se registran con procedencia para auditoría posterior
 ```
 
 El paso de clustering semántico es el giro específico de LLM. Las respuestas «el estudio reporta 4.2%» y «mejora del 4.2%» son el mismo grupo. Una comprobación ingenua de igualdad de cadenas lo pasaría por alto. En producción, usa un modelo de embeddings barato o una canonicalización explícita.

@@ -1,54 +1,54 @@
-# Read a JSONL trace
+# Lee una traza JSONL
 
-Stage 1 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Parse one JSON object per nonempty line. Require stable ids, names, finite start and end times, nonnegative token counts and an explicit ok or error state. A malformed line stops processing with its line number. Silently dropping bad spans would distort timing and cost conclusions. Times are relative milliseconds, not wall-clock timestamps.
+Analiza un objeto JSON por cada línea no vacía. Exige ids estables, nombres, horas de inicio y fin finitas, conteos de tokens no negativos y un estado explícito ok o error. Una línea mal formada detiene el procesamiento indicando su número de línea. Descartar en silencio los spans defectuosos distorsionaría las conclusiones de tiempo y costo. Los tiempos son milisegundos relativos, no marcas de reloj de pared.
 
-The boundary for this stage is `parseTrace`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `parseTrace`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-A file containing a blank line, a valid root and malformed text must report the malformed text as line 3. Filtering blank lines before numbering would incorrectly blame line 2.
+Un archivo con una línea en blanco, una raíz válida y texto mal formado debe informar el texto mal formado como línea 3. Filtrar las líneas en blanco antes de numerar culparía por error a la línea 2.
 
 ```figure
 pj-agent-trace-debugger-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `parseTrace` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `parseTrace` en tu `main.ts` del espacio de trabajo. Lee los tipos exportados de la referencia solo después de intentar el contrato. Conserva los nombres públicos del starter para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función central; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del starter. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Enumerate physical lines first, ignore blanks inside that loop, and validate finite start/end/tokens after JSON parsing. Retain zero-duration spans; they are valid observations.
+Enumera primero las líneas físicas, ignora las vacías dentro de ese bucle y valida que start/end/tokens sean finitos después de analizar el JSON. Conserva los spans de duración cero; son observaciones válidas.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py agent-trace-debugger --init learning-artifacts/agent-trace-debugger`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py agent-trace-debugger --init learning-artifacts/agent-trace-debugger`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py agent-trace-debugger --stage 1 --path learning-artifacts/agent-trace-debugger --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/agent-trace-debugger
 node cli.ts --input samples/trace.jsonl --baseline samples/before.jsonl --output trace.html --json trace.json
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Record one nested span from a local script. Keep times in relative milliseconds and account for token usage on exactly one span.
-
-
+Registra un span anidado desde un script local. Mantén los tiempos en milisegundos relativos y contabiliza el uso de tokens en exactamente un span.
 
 
-## References
+
+
+## Referencias
 
 [OpenTelemetry traces concepts](https://opentelemetry.io/docs/concepts/signals/traces/)
 [Node test runner](https://nodejs.org/api/test.html)

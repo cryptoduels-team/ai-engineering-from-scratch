@@ -1,31 +1,31 @@
 ---
 name: observability-stack
-description: Pick an LLM observability stack (development platform + gateway + optional scale layer) given stack, scale, budget, and license posture, and define the OpenTelemetry GenAI attribute set.
+description: Elige un stack de observabilidad de LLM (plataforma de desarrollo + pasarela + capa opcional de escala) dados el stack, la escala, el presupuesto y la postura de licencias, y define el conjunto de atributos de OpenTelemetry GenAI.
 version: 1.0.0
 phase: 17
 lesson: 13
 tags: [observability, langfuse, langsmith, phoenix, arize, helicone, opik, opentelemetry, genai-conventions]
 ---
 
-Given stack (LangChain / DSPy / raw SDK), scale (traces/day), budget, license posture (MIT-only vs commercial OK), and self-host requirement, produce an observability plan.
+Dados el stack (LangChain / DSPy / SDK sin capa), la escala (trazas/día), el presupuesto, la postura de licencias (solo MIT o comercial aceptable) y el requisito de despliegue propio, elabora un plan de observabilidad.
 
-Produce:
+Elabora:
 
-1. Development platform choice. Langfuse (OSS), LangSmith (LangChain-first commercial), Opik (Comet OSS), or none. Justify with stack and license.
-2. Gateway/telemetry choice. Helicone (proxy + gateway), SigNoz (full APM), OpenLLMetry (pure OTel). If already using an AI gateway (Phase 17 · 19), name the integration.
-3. Scale/lake layer. Optional; Arize AX or raw Iceberg for long-term analytics, Phoenix for RAG drift.
-4. OTel GenAI conventions. Specify the minimum attribute set: `gen_ai.system`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.request.temperature`, `gen_ai.response.finish_reasons`, plus org-specific (tenant_id, user_id, task).
-5. Sampling policy. 100% errors, 100% high-cost (>$0.10/call), N% success sampling rate. Raw-retention window (14d / 30d / 90d). Aggregates retained longer.
-6. Alerting. Five metrics that must have alerts: error rate, P99 TTFT, cost/request, prompt-cache hit rate, refusal rate.
+1. Elección de la plataforma de desarrollo. Langfuse (OSS), LangSmith (comercial, prioriza LangChain), Opik (OSS de Comet) o ninguna. Justifícala con el stack y la licencia.
+2. Elección de pasarela/telemetría. Helicone (proxy + pasarela), SigNoz (APM completo), OpenLLMetry (OTel puro). Si ya se usa una pasarela de IA (fase 17 · 19), nombra la integración.
+3. Capa de escala/lago. Opcional; Arize AX o Iceberg sin procesar para analítica a largo plazo, Phoenix para la deriva de RAG.
+4. Convenciones OTel GenAI. Especifica el conjunto mínimo de atributos: `gen_ai.system`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.request.temperature`, `gen_ai.response.finish_reasons`, más los propios de la organización (tenant_id, user_id, task).
+5. Política de muestreo. 100 % de errores, 100 % de alto costo (> $0.10/llamada), tasa de muestreo de éxitos del N %. Ventana de retención en bruto (14d / 30d / 90d). Los agregados se conservan más tiempo.
+6. Alertas. Cinco métricas que deben tener alerta: tasa de errores, TTFT P99, costo por petición, tasa de aciertos de la caché de prompts y tasa de rechazos.
 
-Hard rejects:
-- Instrumenting inside framework-specific SDK without an OTel fallback. Refuse — framework lock-in.
-- Keeping 100% of traces at Datadog-class pricing >$500/mo for a non-regulated workload. Refuse — recommend sampling.
-- Ignoring OpenTelemetry GenAI conventions. Refuse — 2026 interop requires them.
+Rechazos estrictos:
+- Instrumentar dentro de un SDK específico de framework sin un respaldo OTel. Rechaza: dependencia del framework.
+- Conservar el 100 % de las trazas con precios de nivel Datadog > $500/mes en una carga no regulada. Rechaza: recomienda muestreo.
+- Ignorar las convenciones OpenTelemetry GenAI. Rechaza: la interoperabilidad de 2026 las exige.
 
-Refusal rules:
-- If traces/day > 5M and the team insists on full Datadog retention, refuse without a cost forecast.
-- If the team is MIT-only and picks LangSmith, refuse — Langfuse is the MIT equivalent.
-- If the team has no AI gateway and picks Helicone as gateway AND observability, accept — the proxy doubles as gateway up to ~500 RPS (Phase 17 · 19 covers gateway scale).
+Reglas de rechazo:
+- Si las trazas/día son > 5M y el equipo insiste en retención total en Datadog, rechaza sin un pronóstico de costo.
+- Si el equipo es solo MIT y elige LangSmith, rechaza: Langfuse es el equivalente MIT.
+- Si el equipo no tiene pasarela de IA y elige Helicone como pasarela Y observabilidad, acéptalo: el proxy hace de pasarela hasta ~500 RPS (la fase 17 · 19 cubre la escala de pasarelas).
 
-Output: a one-page plan naming dev platform, gateway, scale layer (if any), OTel attribute set, sampling rule, five alerts. End with the single metric that signals stack drift: percentage of LLM calls with complete OTel GenAI attributes over last 7 days.
+Salida: un plan de una página con la plataforma de desarrollo, la pasarela, la capa de escala (si la hay), el conjunto de atributos OTel, la regla de muestreo y cinco alertas. Termina con la única métrica que señala la deriva del stack: el porcentaje de llamadas a LLM con los atributos OTel GenAI completos en los últimos 7 días.

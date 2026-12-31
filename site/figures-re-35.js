@@ -142,7 +142,7 @@
       cases: [[[55], 0]],
       prediction: 'ev_d51dd456405897203f403a6c27538d998e7f1d31cba4cd8f9f9d41a6840e61e4',
       unknown: 'unk_1175ff2086d60f52a12e62667238f5f92de8cb38adb21ec8b2e085ca4afe10c7',
-      note: 'The Ghidra pseudocode writes the default path as -(param_1 >> 0x1f) ^ (uint)(...). The bytes say xor eax, eax. Only a run observes the 0.'
+      note: 'El pseudocódigo de Ghidra escribe la ruta por defecto como -(param_1 >> 0x1f) ^ (uint)(...). Los bytes dicen xor eax, eax. Solo una ejecución observa el 0.'
     },
     {
       id: 'percent_change(12400, 15500)',
@@ -155,7 +155,7 @@
     },
     {
       id: 'grade(90..100)',
-      text: 'grade(score) == 4 for every score from 90 to 100',
+      text: 'grade(score) == 4 para todo score de 90 a 100',
       kind: 'run',
       fn: 'grade',
       cases: RANGE_CASES,
@@ -164,7 +164,7 @@
     },
     {
       id: 'table',
-      text: 'the grade table holds 1,2,3,4,4 at .rodata+0x14',
+      text: 'la tabla de grade contiene 1,2,3,4,4 en .rodata+0x14',
       kind: 'derived'
     }
   ];
@@ -198,12 +198,12 @@
     var detail;
     if (claim.kind === 'derived') {
       if (state.model && state.bytes) {
-        return { status: 'derived', detail: 'Computed from the observed bytes. It reads the file and makes no claim about behaviour.', ids: [byKey('model').id, byKey('bytes').id], covered: 1, total: 1 };
+        return { status: 'derived', detail: 'Computado a partir de los bytes observados. Lee el archivo y no afirma nada sobre el comportamiento.', ids: [byKey('model').id, byKey('bytes').id], covered: 1, total: 1 };
       }
       if (state.model) {
-        return { status: 'dangling', detail: 'The derived record is present, but the bytes record it links to is missing. Its basis cannot be checked.', ids: [byKey('model').id], covered: 0, total: 1 };
+        return { status: 'dangling', detail: 'El registro derivado está presente, pero falta el registro de bytes al que enlaza. Su base no se puede comprobar.', ids: [byKey('model').id], covered: 0, total: 1 };
       }
-      return { status: 'unsupported', detail: 'No derived record states the table.', ids: [], covered: 0, total: 1 };
+      return { status: 'unsupported', detail: 'Ningún registro derivado declara la tabla.', ids: [], covered: 0, total: 1 };
     }
     claim.cases.forEach(function (one) {
       var agree = false;
@@ -223,36 +223,36 @@
     });
     if (contra.length) {
       status = 'fail';
-      detail = 'An observed run disagrees with the prediction.';
+      detail = 'Una ejecución observada discrepa con la predicción.';
     } else if (covered === claim.cases.length) {
       status = 'pass';
-      detail = 'Every input has an observed run that agrees. The run executed a host build of the same source, and that limitation travels with the claim.';
+      detail = 'Cada entrada tiene una ejecución observada que concuerda. La ejecución corrió un build host del mismo fuente, y esa limitación viaja con la afirmación.';
     } else if (covered === 0) {
       status = 'unsupported';
       if (claim.fn === 'grade' && (state.model || state.ghidra)) {
-        detail = 'Derived and provider records exist, and none of them is a run. The prediction stays inferred.';
+        detail = 'Existen registros derivados y del proveedor, y ninguno es una ejecución. La predicción sigue siendo inferida.';
       } else {
-        detail = 'No observed run names this function with these arguments.';
+        detail = 'Ninguna ejecución observada nombra esta función con estos argumentos.';
       }
       if (claim.note) detail += ' ' + claim.note;
     } else {
       status = 'unknown';
-      detail = covered + ' of ' + claim.cases.length + ' inputs have an observed run. Partial coverage stays unknown.';
+      detail = covered + ' de ' + claim.cases.length + ' entradas tienen una ejecución observada. La cobertura parcial sigue siendo desconocida.';
     }
     return { status: status, detail: detail, ids: support.concat(contra), covered: covered, total: claim.cases.length };
   }
 
   function unknownState(status) {
     if (status === 'pass') {
-      return { status: 'resolved', revision: 2, tone: 'pass', detail: 'Resolved with the run id. Revision 2 names the digest of revision 1.' };
+      return { status: 'resolved', revision: 2, tone: 'pass', detail: 'Resuelto con el id de la ejecución. La revisión 2 nombra el digesto de la revisión 1.' };
     }
     if (status === 'unknown') {
-      return { status: 'investigating', revision: 2, tone: 'unknown', detail: 'Some inputs have runs. The probe for the rest is execute_function on the host build.' };
+      return { status: 'investigating', revision: 2, tone: 'unknown', detail: 'Algunas entradas tienen ejecuciones. La sonda para el resto es execute_function en el build host.' };
     }
     if (status === 'fail') {
-      return { status: 'contradicted', revision: 2, tone: 'fail', detail: 'Requires observed evidence with authority controlled-replay.' };
+      return { status: 'contradicted', revision: 2, tone: 'fail', detail: 'Requiere evidencia observada con autoridad controlled-replay.' };
     }
-    return { status: 'open', revision: 1, tone: 'open', detail: 'Requires observed evidence with authority controlled-replay.' };
+    return { status: 'open', revision: 1, tone: 'open', detail: 'Requiere evidencia observada con autoridad controlled-replay.' };
   }
 
   function evidenceLedgerLab(host) {
@@ -262,13 +262,13 @@
     var state = {};
     EVIDENCE.forEach(function (item) { state[item.key] = item.on; });
 
-    var title = el('span', { id: titleId, class: 're35-lab__title' }, ['EVIDENCE LEDGER']);
-    var header = el('div', { class: 'lf-head re35-lab__head' }, [title, el('span', {}, ['toggle which records exist'])]);
+    var title = el('span', { id: titleId, class: 're35-lab__title' }, ['LIBRO DE EVIDENCIA']);
+    var header = el('div', { class: 'lf-head re35-lab__head' }, [title, el('span', {}, ['alterna qué registros existen'])]);
     var prompt = el('p', { class: 're35-lab__prompt' }, [
-      'Each claim is a prediction about ledger-x86_64-O1.o. Toggle which evidence records exist. The ledger recomputes every claim status and every unknown from the records that remain. Ids show the first 16 characters.'
+      'Cada afirmación es una predicción sobre ledger-x86_64-O1.o. Alterna qué registros de evidencia existen. El libro recalcula cada estado de afirmación y cada desconocido a partir de los registros que quedan. Los Id muestran los primeros 16 caracteres.'
     ]);
 
-    var toggles = el('div', { class: 're35-lab__toggles', role: 'group', 'aria-label': 'Evidence records' });
+    var toggles = el('div', { class: 're35-lab__toggles', role: 'group', 'aria-label': 'Registros de evidencia' });
     var toggleButtons = {};
     EVIDENCE.forEach(function (item) {
       var button = el('button', { type: 'button', class: 're35-lab__toggle', 'aria-pressed': item.on ? 'true' : 'false' }, [
@@ -283,16 +283,16 @@
       toggleButtons[item.key] = button;
       toggles.appendChild(button);
     });
-    var toggleBlock = el('div', { style: 'display:grid;gap:8px' }, [el('div', { class: 're35-lab__label' }, ['Evidence records in the ledger']), toggles]);
+    var toggleBlock = el('div', { style: 'display:grid;gap:8px' }, [el('div', { class: 're35-lab__label' }, ['Registros de evidencia en el libro']), toggles]);
 
-    var claimList = el('div', { 'aria-label': 'Claims' });
-    var unknownList = el('div', { 'aria-label': 'Residual unknowns' });
-    var claimPanel = el('div', { class: 're35-lab__panel' }, [el('div', { class: 're35-lab__panel-head' }, ['Claims']), claimList]);
-    var unknownPanel = el('div', { class: 're35-lab__panel' }, [el('div', { class: 're35-lab__panel-head' }, ['Residual unknowns']), unknownList]);
+    var claimList = el('div', { 'aria-label': 'Afirmaciones' });
+    var unknownList = el('div', { 'aria-label': 'Desconocidos residuales' });
+    var claimPanel = el('div', { class: 're35-lab__panel' }, [el('div', { class: 're35-lab__panel-head' }, ['Afirmaciones']), claimList]);
+    var unknownPanel = el('div', { class: 're35-lab__panel' }, [el('div', { class: 're35-lab__panel-head' }, ['Desconocidos residuales']), unknownList]);
     var workspace = el('div', { class: 're35-lab__workspace' }, [claimPanel, unknownPanel]);
     var verdict = el('div', { class: 're35-lab__verdict', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     var caption = el('figcaption', {}, [
-      'Blue solid: pass or an observed record. Blue dashed: derived. Amber dashed: unknown, a partial set of runs. Amber solid: a dangling link. Grey: unsupported or open. The verdict counts the rows above it.'
+      'Azul sólido: pass o un registro observado. Azul discontinuo: derivado. Ámbar discontinuo: unknown, un conjunto parcial de ejecuciones. Ámbar sólido: un enlace colgante. Gris: sin respaldo o abierto. El veredicto cuenta las filas de arriba.'
     ]);
     var body = el('div', { class: 're35-lab__body' }, [prompt, toggleBlock, workspace, verdict]);
     var figure = el('figure', { class: 're35-lab lf', 'aria-labelledby': titleId }, [header, body, caption]);
@@ -316,8 +316,8 @@
         var ids = result.ids.map(shortId);
         var idLine;
         counts[result.status] += 1;
-        if (claim.prediction) ids.unshift(shortId(claim.prediction) + ' (inferred prediction)');
-        idLine = ids.length ? ids.join('  ') : 'no evidence ids';
+        if (claim.prediction) ids.unshift(shortId(claim.prediction) + ' (predicción inferida)');
+        idLine = ids.length ? ids.join('  ') : 'sin ids de evidencia';
         claimList.appendChild(el('div', { class: 're35-lab__row', 'data-status': result.status }, [
           el('span', { class: 're35-lab__status', 'data-tone': result.status }, [result.status + (result.total > 1 ? ' ' + result.covered + '/' + result.total : '')]),
           el('div', {}, [
@@ -332,16 +332,16 @@
           unknownList.appendChild(el('div', { class: 're35-lab__row', 'data-status': unknown.status }, [
             el('span', { class: 're35-lab__status', 'data-tone': unknown.tone }, [unknown.status + ' rev ' + unknown.revision]),
             el('div', {}, [
-              el('div', { class: 're35-lab__claim' }, ['Does ' + claim.text + ' hold when the compiled function runs?']),
+              el('div', { class: 're35-lab__claim' }, ['¿Se sostiene ' + claim.text + ' cuando la función compilada corre?']),
               el('div', { class: 're35-lab__detail' }, [unknown.detail]),
               el('div', { class: 're35-lab__ids' }, [shortId(claim.unknown)])
             ])
           ]));
         }
       });
-      verdict.textContent = records + ' of ' + EVIDENCE.length + ' records present. ' +
+      verdict.textContent = records + ' de ' + EVIDENCE.length + ' registros presentes. ' +
         counts.pass + ' pass, ' + counts.unknown + ' unknown, ' + counts.unsupported + ' unsupported, ' +
-        counts.derived + ' derived, ' + counts.dangling + ' dangling. ' + openUnknowns + ' of 4 unknowns still open.';
+        counts.derived + ' derived, ' + counts.dangling + ' dangling. ' + openUnknowns + ' de 4 desconocidos siguen abiertos.';
       figure.setAttribute('data-open-unknowns', String(openUnknowns));
     }
 

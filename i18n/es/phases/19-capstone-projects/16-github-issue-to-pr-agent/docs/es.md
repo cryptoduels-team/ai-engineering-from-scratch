@@ -1,4 +1,4 @@
-# Capstone 16 — Agente autónomo de issue a PR en GitHub
+# Proyecto final 16 — Agente autónomo de GitHub: de la incidencia a la solicitud de incorporación de cambios
 
 > Etiqueta un issue, obtén un PR — la forma del producto en 2026 para agentes de programación autónomos: ejecutar un agente en un sandbox en la nube, verificar que las pruebas pasan y publicar un PR listo para revisión con su justificación. AWS Remote SWE Agents, Cursor Background Agents, OpenAI Codex cloud y Google Jules ya lo ofrecen. Las partes difíciles son reproducir automáticamente el entorno de compilación del repositorio, impedir la fuga de credenciales, imponer presupuestos por repositorio y garantizar que el agente no pueda hacer force-push. Este capstone construye la versión autoalojada y la compara en coste y tasa de éxito con las alternativas alojadas.
 
@@ -25,33 +25,33 @@ La seguridad se acota mediante dos superficies distintas de GitHub: la App propo
 ## Arquitectura
 
 ```
-GitHub issue labeled `@agent fix` or PR comment
+Issue de GitHub etiquetado `@agent fix` o comentario en un PR
             |
             v
-    GitHub App webhook -> AWS Lambda dispatcher
+    Webhook de GitHub App -> dispatcher de AWS Lambda
             |
             v
-    ECS Fargate task (or GitHub Actions self-hosted runner)
-       - pull repo
-       - infer Dockerfile (language, package manager)
-       - Daytona / E2B sandbox with target runtime
-       - clone -> git worktree -> agent branch
+    Tarea de ECS Fargate (o runner self-hosted de GitHub Actions)
+       - hacer pull del repo
+       - inferir Dockerfile (lenguaje, gestor de paquetes)
+       - sandbox Daytona / E2B con el runtime objetivo
+       - clone -> git worktree -> rama del agente
             |
             v
-    mini-swe-agent / SWE-agent v2 loop
-       Claude Opus 4.7 or GPT-5.4-Codex
+    bucle mini-swe-agent / SWE-agent v2
+       Claude Opus 4.7 o GPT-5.4-Codex
        tools: ripgrep, tree-sitter, read/edit, run_tests, git
             |
             v
-    verify CI passes in-sandbox + coverage delta check
+    verificar que CI pasa en el sandbox + chequeo del delta de cobertura
             |
-            v (verified)
-    git push + open PR via GitHub App
-       PR body = rationale + diff summary + trace URL
-       label: needs-review
+            v (verificado)
+    git push + abrir PR vía GitHub App
+       cuerpo del PR = justificación + resumen del diff + URL de la traza
+       etiqueta: needs-review
             |
             v
-    operator reviews; can @-mention agent for follow-ups
+    el operador revisa; puede mencionar al agente con @ para seguimientos
 ```
 
 ## Stack
@@ -92,15 +92,15 @@ cf-issue-to-pr
 ## Úsalo
 
 ```
-# on github.com
-  - user labels issue #842 with `@agent fix this`
-  - PR #1903 appears 14 minutes later
-  - body:
-    > Fixed NPE in widget.dedupe() caused by null comparator entry.
-    > Added regression test widget_test.go::TestDedupeNullComparator.
-    > Coverage delta: +0.12%
-    > Turns: 7  Cost: $1.80  Trace: langfuse:...
-    > Label: needs-review
+# en github.com
+  - el usuario etiqueta el issue #842 con `@agent fix this`
+  - aparece el PR #1903 catorce minutos después
+  - cuerpo:
+    > Se corrigió el NPE en widget.dedupe() causado por una entrada nula en el comparador.
+    > Se añadió la prueba de regresión widget_test.go::TestDedupeNullComparator.
+    > Delta de cobertura: +0.12%
+    > Turnos: 7  Coste: $1.80  Traza: langfuse:...
+    > Etiqueta: needs-review
 ```
 
 ## Ponlo en producción

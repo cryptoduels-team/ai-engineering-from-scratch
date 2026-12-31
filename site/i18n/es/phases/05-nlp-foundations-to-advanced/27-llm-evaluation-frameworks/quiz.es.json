@@ -1,6 +1,6 @@
 {
   "lesson": "27-llm-evaluation-frameworks",
-  "title": "LLM Evaluation — RAGAS, DeepEval, G-Eval",
+  "title": "Evaluación de LLMs — RAGAS, DeepEval, G-Eval",
   "questions": [
     {
       "stage": "pre",
@@ -80,7 +80,7 @@
       "options": [
         "Lo exige Anthropic",
         "Actualizar el juez cambia todas las métricas; la comparación longitudinal se rompe sin un juez congelado",
-        "Deriva del tokenizer",
+        "Deriva del tokenizador",
         "Menor costo"
       ],
       "correct": 1,
@@ -91,7 +91,7 @@
       "question": "¿Dónde encaja DeepEval en relación con RAGAS?",
       "options": [
         "Reemplaza RAGAS por completo",
-        "DeepEval es un tokenizer",
+        "DeepEval es un tokenizador",
         "DeepEval es pytest para LLMs (puertas de CI, G-Eval, métricas de alucinación); RAGAS se especializa en el monitoreo de RAG sin referencias",
         "DeepEval solo está disponible alojado"
       ],

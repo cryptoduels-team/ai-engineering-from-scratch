@@ -4,14 +4,14 @@
 
 **Type:** Build
 **Languages:** Python, Rust
-**Prerequisites:** Phase 7 · 05 (Transformer completo), Phase 5 · 02 (Representación de texto)
+**Prerequisites:** Fase 7 · 05 (Transformer completo), Fase 5 · 02 (Representación de texto)
 **Time:** ~45 minutos
 
 ## El problema
 
-En 2018 cada tarea de PLN — sentimiento, NER, QA, entailment — entrenaba su propio modelo desde cero con sus propios datos etiquetados. No existía un checkpoint preentrenado de "entiende inglés" sobre el que hacer fine-tuning. ELMo (2018) mostró que se podían preentrenar embeddings contextuales con un LSTM bidireccional; ayudaba, pero no generalizaba.
+En 2018 cada tarea de PLN — sentimiento, NER, QA, entailment — entrenaba su propio modelo desde cero con sus propios datos etiquetados. No existía un checkpoint preentrenado de "entiende inglés" sobre el que hacer un ajuste fino. ELMo (2018) mostró que se podían preentrenar embeddings contextuales con un LSTM bidireccional; ayudaba, pero no generalizaba.
 
-BERT (Devlin et al. 2018) se preguntó: ¿y si tomamos un codificador Transformer, lo entrenamos con cada frase de internet y lo obligamos a predecir las palabras que faltan usando contexto de ambos lados? Después haces fine-tuning de una cabeza para tu tarea downstream. La eficiencia en parámetros fue una revelación.
+BERT (Devlin et al. 2018) se preguntó: ¿y si tomamos un codificador Transformer, lo entrenamos con cada frase de internet y lo obligamos a predecir las palabras que faltan usando contexto de ambos lados? Después haces un ajuste fino de una cabeza para tu tarea downstream. La eficiencia en parámetros fue una revelación.
 
 El resultado: en 18 meses, BERT y sus variantes (RoBERTa, ALBERT, ELECTRA) dominaron cada leaderboard de PLN que existía. Para 2020, cada buscador, pipeline de moderación de contenido y sistema de búsqueda semántica del planeta llevaba un BERT dentro.
 
@@ -19,7 +19,7 @@ En 2026, los modelos encoder-only siguen siendo la herramienta correcta para cla
 
 ## El concepto
 
-![Masked language modeling: pick tokens, mask them, predict originals](../assets/bert-mlm.svg)
+![Modelado de lenguaje enmascarado: selección de tokens, enmascaramiento y predicción de los originales](../assets/bert-mlm.svg)
 
 ### La señal de entrenamiento
 
@@ -42,7 +42,7 @@ De ese 15% de tokens seleccionados para predicción:
 - El 10% se reemplaza con un token aleatorio.
 - El 10% se deja sin cambios.
 
-¿Por qué no siempre `[MASK]`? Porque `[MASK]` nunca aparece en tiempo de inferencia. Entrenar al modelo para esperar `[MASK]` en el 100% de las posiciones enmascaradas crearía un cambio de distribución entre preentrenamiento y fine-tuning. El 10% aleatorio + 10% sin cambios mantiene honesto al modelo.
+¿Por qué no siempre `[MASK]`? Porque `[MASK]` nunca aparece en tiempo de inferencia. Entrenar al modelo para esperar `[MASK]` en el 100% de las posiciones enmascaradas crearía un cambio de distribución entre preentrenamiento y ajuste fino. El 10% aleatorio + 10% sin cambios mantiene honesto al modelo.
 
 ### Next Sentence Prediction (NSP) — y por qué se descartó
 
@@ -107,7 +107,7 @@ Entrena un codificador de 2 capas + cabeza MLM sobre un vocabulario de 20 palabr
 
 Muestra cómo la regla de tres vías mantiene al modelo utilizable sin `[MASK]`. Predice sobre una frase sin enmascarar y sobre una frase enmascarada. Ambas deberían producir distribuciones de tokens razonables porque el modelo vio ambos patrones durante el entrenamiento.
 
-### Paso 4: fine-tuning de la cabeza
+### Paso 4: ajuste fino de la cabeza
 
 Reemplaza la cabeza MLM por una cabeza de clasificación sobre un dataset de sentimiento de juguete. Solo se entrena la cabeza; el codificador queda congelado. Este es el patrón que sigue toda aplicación de BERT.
 
@@ -124,21 +124,21 @@ inputs = tok(text, return_tensors="pt")
 out = model(**inputs).last_hidden_state   # (1, N, 768)
 ```
 
-**Los modelos de embeddings son BERT con fine-tuning.** Los modelos `sentence-transformers` como `all-MiniLM-L6-v2` son BERT entrenados con pérdida contrastiva. El codificador es el mismo. La pérdida cambió.
+**Los modelos de embeddings son BERT con ajuste fino.** Los modelos `sentence-transformers` como `all-MiniLM-L6-v2` son BERT entrenados con pérdida contrastiva. El codificador es el mismo. La pérdida cambió.
 
-**Los rerankers cross-encoder también son BERT con fine-tuning.** Clasificación por pares sobre `[CLS] query [SEP] doc [SEP]`. La atención bidireccional entre consulta y documento es exactamente lo que da a los cross-encoders su ventaja de calidad sobre los biencoders.
+**Los rerankers cross-encoder también son BERT con ajuste fino.** Clasificación por pares sobre `[CLS] query [SEP] doc [SEP]`. La atención bidireccional entre consulta y documento es exactamente lo que da a los cross-encoders su ventaja de calidad sobre los biencoders.
 
 **Cuándo no elegir BERT en 2026.** Cualquier tarea generativa. El codificador no tiene forma sensata de producir tokens de manera autorregresiva. También: cualquier caso por debajo de 1B de parámetros donde un decodificador pequeño pueda igualar la calidad con más flexibilidad (Phi-3-Mini, Qwen2-1.5B).
 
 ## Lánzalo
 
-Véase `outputs/skill-bert-finetuner.md`. La skill delimita el alcance de un fine-tuning de BERT (elección del backbone, especificación de la cabeza, datos, evaluación, parada) para una nueva tarea de clasificación o extracción.
+Véase `outputs/skill-bert-finetuner.md`. La skill delimita el alcance de un ajuste fino de BERT (elección del backbone, especificación de la cabeza, datos, evaluación, parada) para una nueva tarea de clasificación o extracción.
 
 ## Ejercicios
 
 1. **Fácil.** Ejecuta `code/main.py` e imprime la distribución de máscaras sobre 10.000 tokens. Confirma que se selecciona ~15% y que, de esos, ~80% se convierten en `[MASK]`.
 2. **Medio.** Implementa el enmascaramiento de palabras completas (whole-word masking): si una palabra se tokeniza en subwords, enmascara todos los subwords juntos o ninguno. Mide si esto mejora la precisión del MLM en un corpus de 500 frases.
-3. **Difícil.** Entrena un BERT diminuto (2 capas, d=64) sobre 10.000 frases de un dataset público. Haz fine-tuning del token `[CLS]` para sentimiento en SST-2. Compáralo con un baseline decoder-only con el mismo número de parámetros — ¿cuál gana?
+3. **Difícil.** Entrena un BERT diminuto (2 capas, d=64) sobre 10.000 frases de un dataset público. Haz un ajuste fino del token `[CLS]` para sentimiento en SST-2. Compáralo con un baseline decoder-only con el mismo número de parámetros — ¿cuál gana?
 
 ## Términos clave
 
@@ -149,7 +149,7 @@ Véase `outputs/skill-bert-finetuner.md`. La skill delimita el alcance de un fin
 | `[CLS]` | "El token del pooler" | Un token especial que se antepone a cada secuencia; su embedding final se usa como la representación a nivel de frase. |
 | `[SEP]` | "Separador de segmentos" | Separa secuencias emparejadas (p. ej. consulta/doc, frase A/B). |
 | NSP | "Predicción de la siguiente frase" | La segunda tarea de preentrenamiento de BERT; se mostró inútil en RoBERTa y se abandonó tras 2019. |
-| Fine-tuning | "Adaptar a una tarea" | Dejar el codificador casi congelado; entrenar una cabeza pequeña encima para la tarea downstream. |
+| Ajuste fino | "Adaptar a una tarea" | Dejar el codificador casi congelado; entrenar una cabeza pequeña encima para la tarea downstream. |
 | Cross-encoder | "Un reranker" | Un BERT que toma consulta y documento como entrada y produce una puntuación de relevancia. |
 | ModernBERT | "Actualización de 2024" | Codificador reconstruido con RoPE, RMSNorm, GeGLU, atención local/global alternada y contexto de 8K. |
 

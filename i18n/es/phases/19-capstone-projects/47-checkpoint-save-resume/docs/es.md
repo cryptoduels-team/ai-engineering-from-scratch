@@ -26,13 +26,13 @@ El guardado atómico es la otra mitad del contrato. Escribir directamente en el 
 
 ```mermaid
 flowchart TD
-  ckpt[checkpoint payload] --> m[model state_dict]
-  ckpt --> o[optimizer state_dict]
-  ckpt --> s[scheduler state_dict]
-  ckpt --> tr[train state: step, epoch, batch_in_epoch, losses]
-  ckpt --> rng[rng state: python, numpy, torch_cpu, torch_cuda]
+  ckpt[carga del checkpoint] --> m[state_dict del modelo]
+  ckpt --> o[state_dict del optimizador]
+  ckpt --> s[state_dict del planificador]
+  ckpt --> tr[estado de entrenamiento: step, epoch, batch_in_epoch, losses]
+  ckpt --> rng[estado rng: python, numpy, torch_cpu, torch_cuda]
   ckpt --> meta[wall_saved_at, schema]
-  ckpt --> write[atomic write: tmp file then os.replace]
+  ckpt --> write[escritura atómica: archivo temporal y luego os.replace]
 ```
 
 ### Los cinco bloques de estado
@@ -49,11 +49,11 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  payload[payload] --> tmpf[write to .ckpt.pt.XXXX.tmp]
-  tmpf --> rename[os.replace to ckpt.pt]
-  rename --> done[ckpt.pt is valid]
-  crash1[crash before rename] --> orig[ckpt.pt unchanged]
-  crash2[crash after rename] --> done
+  payload[carga] --> tmpf[escribir a .ckpt.pt.XXXX.tmp]
+  tmpf --> rename[os.replace a ckpt.pt]
+  rename --> done[ckpt.pt es válido]
+  crash1[fallo antes del renombrado] --> orig[ckpt.pt sin cambios]
+  crash2[fallo después del renombrado] --> done
 ```
 
 Dos reglas. Primera: el archivo temporal vive en el mismo directorio que el destino, de modo que el renombrado se queda dentro del mismo sistema de archivos; los renombrados entre dispositivos no son atómicos. Segunda: el nombre temporal es único por intento, para que dos escritores no se pisen.
@@ -64,7 +64,7 @@ Cuando el modelo se hace grande, el payload de archivo único se vuelve demasiad
 
 ```mermaid
 flowchart LR
-  state[state_dict] --> split[split keys round robin into N shards]
+  state[state_dict] --> split[dividir claves round robin en N fragmentos]
   split --> s0[model.shard-000.pt]
   split --> s1[model.shard-001.pt]
   split --> sN[model.shard-NNN.pt]

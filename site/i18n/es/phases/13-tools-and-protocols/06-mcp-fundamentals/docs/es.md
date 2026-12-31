@@ -2,10 +2,10 @@
 
 > El MCP moderno no tiene handshake ni sesión de protocolo. Cada petición debe llevar metadatos suficientes para ser comprendida, autorizada, enrutada y reintentada por sí misma.
 
-**Type:** Aprendizaje
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13, Lecciones 01 a 05
-**Time:** ~55 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13, Lecciones 01 a 05
+**Tiempo:** ~55 minutos
 
 ## Objetivos de aprendizaje
 

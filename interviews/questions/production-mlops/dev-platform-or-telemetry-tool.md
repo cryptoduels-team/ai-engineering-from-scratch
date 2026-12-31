@@ -64,7 +64,7 @@ Cada herramienta que lea las convenciones puede leer los mismos spans, así que 
 
 ## Respuestas incorrectas
 
-- "Elige la herramienta con más features." Las features que no usas cuestan dinero y te acoplan. Elige por stack, licencia, presupuesto y hosting.
+- "Elige la herramienta con más features." Las características que no usas cuestan dinero y te acoplan. Elige por stack, licencia, presupuesto y hosting.
 - "Tracing basta, los evals pueden venir después." Traces sin evals son logs con precio. Una regresión se esconde en ellos hasta que un usuario la reporta.
 - "El gateway registra cada llamada, así que sáltate la plataforma." Un proxy ve llamadas, no pasos de agente ni sesiones. Pierde los traces multi-paso que necesita una regresión de agente.
 

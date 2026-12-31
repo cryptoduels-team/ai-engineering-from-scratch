@@ -1,55 +1,55 @@
-# Create jobs with stable identity
+# Crea trabajos con una identidad estable
 
-> A report request arrives twice because the producer lost its acknowledgement. Two deliveries should refer to one job.
+> Una solicitud de informe llega dos veces porque el productor perdió su acuse de recibo. Dos entregas deben referirse a un solo trabajo.
 
-**Type:** Build
-**Languages:** Go
-**Prerequisites:** Go structs, pointers, errors, JSON files and a shell; complete earlier stages in order.
-**Stage:** 1 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Requisitos previos:** structs, punteros, errores, archivos JSON y una shell de Go; completa las etapas anteriores en orden.
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Give retries one identity. Implement `stage1.go` in your initialized workspace. The supplied CLI calls your implementation; it does not import the reference solution.
+Dale una sola identidad a los reintentos. Implementa `stage1.go` en tu espacio de trabajo inicializado. La CLI provista llama a tu implementación; no importa la solución de referencia.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-A job is the durable record of an intention. Your function creates that record without executing the intention. Keep `ID`, `State`, `Version`, `LeaseUntil` and `Attempts` visible instead of compressing them into a boolean. A boolean cannot tell you whether another worker currently owns the work.
+Un trabajo es el registro duradero de una intención. Tu función crea ese registro sin ejecutar la intención. Mantén visibles `ID`, `State`, `Version`, `LeaseUntil` y `Attempts` en lugar de comprimirlos en un booleano. Un booleano no puede decirte si otro trabajador posee el trabajo en ese momento.
 
-For `report-1`, return queued, version 0, attempts 0 and lease 0. Reject `../report`, an empty string, uppercase initials, spaces and identifiers longer than 64 characters. The accepted form is a lowercase letter followed by lowercase letters, digits or hyphens. Do not trim an invalid identifier into a different valid identity.
+Para `report-1`, devuelve queued, versión 0, intentos 0 y arrendamiento 0. Rechaza `../report`, la cadena vacía, las mayúsculas iniciales, los espacios y los identificadores de más de 64 caracteres. La forma aceptada es una letra minúscula seguida de letras minúsculas, dígitos o guiones. No recortes un identificador inválido para convertirlo en otra identidad válida.
 
-The supplied CLI later stores `{id,text}` separately from the job state. Enqueueing the same identifier and identical text is a no-op; changing the text under an existing identifier is a conflict. This is how a producer can retry without accidentally replacing work that already ran.
+La CLI provista guarda más adelante `{id,text}` por separado del estado del trabajo. Encolar el mismo identificador y un texto idéntico no hace nada; cambiar el texto bajo un identificador existente es un conflicto. Así puede un productor reintentar sin reemplazar por accidente un trabajo que ya se ejecutó.
 
 ```figure
 pj-durable-agent-jobs-1
 ```
 
-## Your contract
+## Tu contrato
 
 ```go
 func NewJob(id string) (Job, error)
 ```
 
-Keep the public signature and errors in `types.go`. Rejected calls must preserve the caller's prior state. Read [the project API](../../../API.md) for the final artifact's file and process boundaries.
+Conserva la firma pública y los errores de `types.go`. Las llamadas rechazadas deben preservar el estado previo del llamador. Lee [la API del proyecto](../../../API.md) para conocer los límites de archivo y de proceso del artefacto final.
 
-## Implementation hint
+## Pista de implementación
 
-Check the whole identifier before constructing a Job. A zero-value Job has an empty state, so return the explicit queued state only on success.
+Comprueba el identificador completo antes de construir un Job. Un Job con valor cero tiene un estado vacío, así que devuelve el estado queued explícito solo cuando la construcción tenga éxito.
 
-## Verify your work
+## Comprueba tu trabajo
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py durable-agent-jobs --stage 1 --path /tmp/durable-agent-jobs-work --strict
 ```
 
-The grader exercises your selected workspace, including the earlier stages. Its reference mode is a separate instructor check and does not earn learner completion.
+El evaluador trabaja sobre el espacio de trabajo que seleccionas, incluidas las etapas anteriores. Su modo de referencia es una comprobación aparte para el instructor y no cuenta como finalización del aprendiz.
 
-## Investigate a failure
+## Investiga un fallo
 
-Create `a`, then try `a ` and `a/`. Explain why trimming or path cleaning would make a retry ambiguous. Extend the payload with a report format only after deciding whether format changes require a new identifier.
+Crea `a` e intenta después `a ` y `a/`. Explica por qué recortar espacios o depurar la ruta volvería ambiguo un reintento. Amplía el payload con un formato de informe solo después de decidir si cambiar el formato exige un identificador nuevo.
 
-## Sources and limits
+## Fuentes y limitaciones
 
-Study the standard-library [os package](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) and [Go pipelines guide](https://go.dev/blog/pipelines) as needed. These exercises and samples are original. Process recovery is demonstrated on one host; the README names the filesystem and evaluation limits you must preserve when adapting the artifact.
+Estudia el [paquete os](https://pkg.go.dev/os) de la biblioteca estándar, [context](https://pkg.go.dev/context) y la [guía de pipelines de Go](https://go.dev/blog/pipelines) según los necesites. Estos ejercicios y muestras son originales. La recuperación de procesos se demuestra en un solo host; el README nombra los límites de sistema de archivos y de evaluación que debes conservar al adaptar el artefacto.

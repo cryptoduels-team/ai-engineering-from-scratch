@@ -1,28 +1,28 @@
-# Mission - The Minimal Agent Workbench
+# Misión - El workbench mínimo para agentes
 
-## Goal
-Lay down the three-file minimum workbench (router, state, task board) into a fresh `workdir/` and prove a single agent turn can read state, pull a task, write to scope, and persist updated state.
+## Objetivo
+Crear el workbench mínimo de tres archivos (enrutador, estado, tablero de tareas) en un `workdir/` nuevo y demostrar que un solo turno del agente puede leer el estado, tomar una tarea, escribir dentro del alcance y persistir el estado actualizado.
 
-## Inputs
-- An empty `workdir/` directory next to the lesson code
-- Knowledge of the three files: `AGENTS.md`, `agent_state.json`, `task_board.json`
+## Entradas
+- Un directorio `workdir/` vacío junto al código de la lección
+- Conocimiento de los tres archivos: `AGENTS.md`, `agent_state.json`, `task_board.json`
 
-## Deliverables
-- `code/main.py` that creates the three files and runs one turn
-- `workdir/AGENTS.md` short router pointing at state, board, and the verification command
-- `workdir/agent_state.json` with active task id, touched files, next action
-- `workdir/task_board.json` with a small backlog and statuses
+## Entregables
+- `code/main.py` que crea los tres archivos y ejecuta un turno
+- `workdir/AGENTS.md`, enrutador breve que apunta al estado, al tablero y al comando de verificación
+- `workdir/agent_state.json` con el id de la tarea activa, los archivos tocados y la siguiente acción
+- `workdir/task_board.json` con una lista de trabajo pequeña y sus estados
 
-## Acceptance
-- `python3 code/main.py` exits zero on first and second run
-- Second run picks up where the first left off, not from scratch
-- Diff printed by the script shows the one file the turn touched
+## Criterios de aceptación
+- `python3 code/main.py` termina con código cero en la primera y en la segunda ejecución
+- La segunda ejecución continúa donde quedó la primera, no desde cero
+- El diff que imprime el script muestra el único archivo que tocó el turno
 
-## Out of scope
-- Scope contracts, verification gates, reviewer agents. Those layer on top in later lessons.
-- Long monolithic `AGENTS.md`. The router stays short on purpose.
+## Fuera de alcance
+- Contratos de alcance, compuertas de verificación, agentes revisores. Esos se añaden encima en lecciones posteriores.
+- Un `AGENTS.md` largo y monolítico. El enrutador se mantiene breve a propósito.
 
-## References
-- `docs/en.md` - full lesson
-- `code/main.py` - reference implementation
-- `outputs/skill-minimal-workbench.md` - extracted skill
+## Referencias
+- `docs/en.md` - lección completa
+- `code/main.py` - implementación de referencia
+- `outputs/skill-minimal-workbench.md` - skill extraída

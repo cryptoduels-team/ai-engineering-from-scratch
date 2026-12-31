@@ -47,7 +47,7 @@ lang: json
 }
 ```
 
-La card nombra el archivo, `pong`, donde `serve chat` usó el nombre del agente `root`. Su única skill tiene el id `pong_` y la descripción del agente. La respuesta también llevaba `Access-Control-Allow-Origin: *`, aunque el run no fijó `--cors-origin` y el help dice "empty disables CORS" {{help-agent docker-agent serve a2a}}.
+La card nombra el archivo, `pong`, donde `serve chat` usó el nombre del agente `root`. Su única skill tiene el id `pong_` y la descripción del agente. La respuesta también llevaba `Access-Control-Allow-Origin: *`, aunque la ejecución no fijó `--cors-origin` y el help dice "empty disables CORS" {{help-agent docker-agent serve a2a}}.
 
 ## SendMessage y GetTask
 
@@ -129,7 +129,7 @@ El manual de A2A 101 de este repositorio afirma las reglas 1.0.1: [AgentCard fie
 | la `metadata` de la tarea con clave `https://google.github.io/adk-docs/a2a/a2a-extension/` | una extensión se declara en `capabilities.extensions`, y sus datos llevan su URI como clave | difiere: la card no declara ninguna extensión |
 | un artifact cuya única parte es un objeto `data` vacío, marcado `adk_partial` | un artifact necesita un `artifactId` único y al menos una parte | permitido, pero vacío |
 
-Las claves `adk_*` vienen de la biblioteca A2A sobre la que está construido el servidor, que v1.129.0 movió a `adka2a/v2` {{rel-agent v1.129.0}}. Las docs listan cuatro limitaciones. Una de ellas dice que los artifacts A2A aún no se soportan {{docs-agent A2A Protocol}} ([el conflicto C70](#s-ref-sources-and-the-conflicts-register)). La captura contradice esa, porque la respuesta llega como un artifact. Las otras tres cubren eventos de herramientas, memoria y subagentes, y el agente pong no tiene ninguno de ellos, así que la captura no puede probarlos.
+Las claves `adk_*` vienen de la biblioteca A2A sobre la que está construido el servidor, que v1.129.0 movió a `adka2a/v2` {{rel-agent v1.129.0}}. Las docs listan cuatro limitaciones. Una de ellas dice que los artifacts A2A aún no se soportan {{docs-agent A2A Protocol}} ([el conflicto C70](#s-ref-sources-and-the-conflicts-register)). La captura contradice esa, porque la respuesta llega como un artifact. Las otras tres cubren eventos de herramientas, memoria y subagentes. El agente pong no tiene ninguno, así que la captura no puede probarlos.
 
 ## El toolset a2a es el lado cliente
 

@@ -4,7 +4,7 @@
 
 **Tipo:** Reference
 **Lenguajes:** Python
-**Prerrequisitos:** [Pon autoridad alrededor de la capacidad](../../06-governance-safety-and-responsible-use/), [Protocolos de integración, identidad y mínimo privilegio](../../25-integration-protocols-identity-and-least-privilege/); Fase 17, lección 26
+**Prerrequisitos:** [Distingue lo que el modelo puede hacer de lo que tiene permiso para hacer](../../06-governance-safety-and-responsible-use/), [Protocolos de integración, identidad y mínimo privilegio](../../25-integration-protocols-identity-and-least-privilege/); Fase 17, lección 26
 **Tiempo:** ~150 minutos
 
 ## Objetivos de aprendizaje
@@ -24,7 +24,7 @@ persona, y el sistema cumple con HIPAA".
 
 Ninguna de esas afirmaciones es una arquitectura.
 
-Los datos pueden aparecer en payloads de API, archivos, caches, almacenamiento batch,
+Los datos pueden aparecer en cargas de API, archivos, cachés, almacenamiento batch,
 logs, trazas, sistemas de soporte y herramientas de revisores. "Revisión humana" no dice
 nada sobre la cualificación del revisor, la evidencia, la carga de trabajo o la
 autoridad. El cumplimiento depende del uso específico, los contratos, la
@@ -60,16 +60,16 @@ en una frontera específica.
 
 ```mermaid
 flowchart LR
-    U["User or source system"] --> A["Application boundary"]
-    A --> P["Prompt and context"]
-    P --> M["Claude API"]
-    A --> T["Tools and retrieval"]
-    M --> O["Output and validation"]
+    U["Usuario o sistema de origen"] --> A["Límite de la aplicación"]
+    A --> P["Prompt y contexto"]
+    P --> M["API de Claude"]
+    A --> T["Herramientas y recuperación"]
+    M --> O["Salida y validación"]
     T --> O
-    O --> H["Human review"]
-    O --> L["Logs, traces, and evals"]
-    H --> R["System of record"]
-    L --> D["Retention and deletion"]
+    O --> H["Revisión humana"]
+    O --> L["Registros, trazas y evaluaciones"]
+    H --> R["Sistema de registro oficial"]
+    L --> D["Conservación y eliminación"]
 ```
 
 Para cada arista y almacén, registra:
@@ -181,7 +181,7 @@ Pregunta:
 - ¿Qué grupos pueden experimentar tasas de error o acceso diferentes?
 - ¿Qué atributos protegidos o sensibles están presentes, inferidos o proxyeados?
 - ¿Qué definición de equidad encaja con el contexto legal y ético?
-- ¿Qué tradeoffs existen con exactitud, privacidad y tratamiento individual?
+- ¿Qué disyuntivas existen entre exactitud, privacidad y tratamiento individual?
 - ¿Quién tiene autoridad para elegir y revisar el criterio?
 
 Prueba cortes representativos y grupos interseccionales cuando corresponda. Los tamaños
@@ -262,7 +262,7 @@ Crea un paquete de gobernanza para un flujo de Claude de alto impacto.
 ### Paso 1: Registro de riesgos
 
 ```markdown
-| Risk | Cause | Affected party | Impact | Likelihood | Control | Owner | Residual risk |
+| Riesgo | Causa | Parte afectada | Impacto | Probabilidad | Control | Responsable | Riesgo residual |
 |------|-------|----------------|--------|------------|---------|-------|---------------|
 ```
 
@@ -271,14 +271,14 @@ dependencia, conocimiento obsoleto, desempeño injusto y sobrecarga de revisores
 
 ### Paso 2: Mapa de datos
 
-Lista cada payload, almacén, log, cache, conjunto de evaluación, interfaz humana y
+Lista cada carga, almacén, log, caché, conjunto de evaluación, interfaz humana y
 servicio externo. Marca propósito de datos, campos mínimos, retención, eliminación,
 identidad, región y frontera contractual.
 
 ### Paso 3: Matriz de controles
 
 ```markdown
-| Control | Risk addressed | Boundary | Owner | Evidence | Test | On failure |
+| Control | Riesgo que aborda | Límite | Responsable | Evidencia | Prueba | Acción ante un fallo |
 |---------|----------------|----------|-------|----------|------|------------|
 ```
 
@@ -358,7 +358,7 @@ evidencia bajo controles de acceso y eliminación apropiados.
 ### Una métrica de equidad
 
 Distintas definiciones de equidad pueden entrar en conflicto. Elige desde el contexto, la
-ley, el daño y la decisión de las partes interesadas, y luego reporta los tradeoffs.
+ley, el daño y la decisión de las partes interesadas, y luego reporta las disyuntivas.
 
 ## Ejercicios
 
@@ -380,7 +380,7 @@ ley, el daño y la decisión de las partes interesadas, y luego reporta los trad
 | Minimización de datos | Cifrar todo | No coleccionar ni enviar campos que el propósito no requiere |
 | Human-in-the-loop | Una persona ve la salida | Un control definido con disparador, dueño cualificado, evidencia, autoridad y respaldo |
 | Riesgo residual | Un problema oculto | Riesgo restante tras los controles, aceptado explícitamente por un dueño autorizado |
-| Equidad | Exactitud igual | Un criterio específico del contexto con tradeoffs y partes interesadas afectadas |
+| Equidad | Exactitud igual | Un criterio específico del contexto con disyuntivas y partes interesadas afectadas |
 | Recurribilidad | Soporte al cliente | Un camino significativo para impugnar, revisar y corregir un resultado |
 
 ## Lecturas adicionales

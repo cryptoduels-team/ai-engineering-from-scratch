@@ -40,7 +40,7 @@ slime también fue su propio camino. Su v0.3.0 agregó un módulo de agente. Su 
 
 - **Lee las release notes de Miles, no las de slime.** Una flag que existe en slime puede diferir en Miles, y viceversa.
 - **Usa el SGLang dentro de la imagen.** Miles corre un SGLang con parches con hooks para RL. Un release normal de SGLang no los tiene todos.
-- **Fija la imagen.** Miles mergeó cientos de pull requests en cada ciclo de release. La etiqueta `latest` se mueve, así que registra el digest de cada run, como muestra [la sección 6.4](#s-pick-an-image).
+- **Fija la imagen.** Miles mergeó cientos de pull requests en cada ciclo de release. La etiqueta `latest` se mueve, así que registra el digest de cada ejecución, como muestra [la sección 6.4](#s-pick-an-image).
 
 ```takeaways
 - Miles empezó como una copia de slime en octubre de 2025, y los dos ahora difieren en muchas features.

@@ -2,10 +2,10 @@
 
 > Un plan que no puede sobrevivir a un fallo es un script. Un script que puede replanificar es un agente. Construye primero el replanificador.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Phase 13 lecciones 01-07, Phase 14 lección 01
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 lecciones 01-07, Fase 14 lección 01
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Representar un plan como una lista ordenada de pasos tipados para que el ejecutor pueda razonar sobre el progreso y el resultado.
@@ -25,9 +25,9 @@ Un agente chain-of-thought emite tokens y deja que el bucle adivine dónde termi
 Dos piezas. Un planificador que produce un plan. Un ejecutor que lo ejecuta. El trabajo interesante es lo que ocurre cuando el ejecutor se encuentra con un fallo. Tres opciones:
 
 ```text
-1. Abort         (return failed, surface the error)
-2. Skip          (mark step failed, continue with the rest)
-3. Replan        (hand the error to the planner, get a new plan from the cursor)
+1. Abortar      (devuelve failed, saca el error a la superficie)
+2. Saltar       (marca el paso como failed, continúa con el resto)
+3. Replanificar (pasa el error al planificador, recibe un plan nuevo desde el cursor)
 ```
 
 Replanificar es la opción que convierte un script en un agente.
@@ -36,10 +36,10 @@ Replanificar es la opción que convierte un script en un agente.
 
 ```text
 Step
-  id              : int           (monotonic within a plan revision)
+  id              : int           (monótono dentro de una revisión del plan)
   tool_name       : str
   args            : dict
-  expected_outcome: str           (planner's stated success condition)
+  expected_outcome: str           (condición de éxito declarada por el planificador)
   result          : Any | None
   error           : str | None
 ```
@@ -64,11 +64,11 @@ El ejecutor es una pequeña máquina de estados. Cada paso se ejecuta a través 
 ```mermaid
 stateDiagram-v2
     [*] --> EXEC
-    EXEC --> NEXT: success
+    EXEC --> NEXT: éxito
     NEXT --> EXEC: n+1 < len(plan)
     NEXT --> DONE: n+1 == len(plan)
-    EXEC --> REPLAN: failure
-    REPLAN --> EXEC: new plan, replans_used < max_replans
+    EXEC --> REPLAN: fallo
+    REPLAN --> EXEC: nuevo plan, replans_used < max_replans
     REPLAN --> FAILED: replans_used >= max_replans
     FAILED --> [*]
     DONE --> [*]
@@ -79,9 +79,9 @@ stateDiagram-v2
 Cuando el planificador devuelve un nuevo plan después de un fallo, el ejecutor emite un evento `plan.diff` con tres campos.
 
 ```text
-removed: list of step ids that were in the old plan and are not in the new
-added  : list of step ids in the new plan that were not in the old
-revised: list of step ids whose tool_name or args changed
+removed: lista de ids de pasos que estaban en el plan viejo y no en el nuevo
+added  : lista de ids de pasos del plan nuevo que no estaban en el viejo
+revised: lista de ids de pasos cuyo tool_name o args cambió
 ```
 
 Un tracer o una UI pueden representar esto como un tachado en los pasos eliminados y un resaltado en los añadidos. Lo importante no es el formato del diff. Lo importante es que la revisión sea un evento visible, no una reescritura silenciosa.
@@ -97,10 +97,10 @@ Un tracer o una UI pueden representar esto como un tachado en los pasos eliminad
 En esta lección no llamamos a ningún modelo. La lección incluye un planificador determinista que elige un plan en función de `last_error`.
 
 ```text
-last_error is None    -> emit a four-step plan
-last_error matches X  -> emit a three-step plan that routes around X
-last_error matches Y  -> emit a two-step plan that gives up gracefully
-otherwise             -> return [] (signals nothing to replan)
+last_error is None    -> emite un plan de cuatro pasos
+last_error matches X  -> emite un plan de tres pasos que esquiva X
+last_error matches Y  -> emite un plan de dos pasos que abandona con elegancia
+si no                 -> devuelve [] (indica que no hay nada que replanificar)
 ```
 
 Esto basta para probar el comportamiento del ejecutor en cada ruta de transición: éxito, una replanificación, dos replanificaciones, agotamiento de las replanificaciones y agotamiento del presupuesto de pasos.

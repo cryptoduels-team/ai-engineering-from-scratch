@@ -1,8 +1,8 @@
 {
   "id": "bm25",
-  "title": "Ranking BM25",
+  "title": "Ordenación de documentos con BM25",
   "kind": "implement",
-  "summary": "Puntúa documentos tokenizados contra una consulta con BM25: el idf de la lección, saturación de frecuencia con k1, normalización de longitud con b, y una lista ordenada.",
+  "summary": "Ordena documentos tokenizados con BM25. Usa la frecuencia inversa de documento de la lección, la saturación con k1 y la normalización por longitud con b.",
   "difficulty": "medium",
   "tags": [
     "bm25",

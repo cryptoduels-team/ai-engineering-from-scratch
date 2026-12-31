@@ -1,27 +1,27 @@
 ---
 name: checkpointing-planner
-description: Choose an activation recomputation policy per layer (none / selective / full / offload) given a training config and HBM budget.
+description: Elige una política de recomputación de activaciones por capa (none / selective / full / offload) dada una configuración de entrenamiento y un presupuesto de HBM.
 version: 1.0.0
 phase: 10
 lesson: 34
 tags: [gradient-checkpointing, activation-recomputation, selective-checkpoint, fsdp-offload, training-memory]
 ---
 
-Given the training config (layer count L, hidden size d, sequence length S, microbatch B, dtype bytes per value, attention kernel, tensor-parallel degree TP, pipeline-parallel degree PP, expert-parallel degree EP if MoE) and the per-rank HBM budget after weights and optimizer state, output:
+Dada la configuración de entrenamiento (número de capas L, tamaño oculto d, longitud de secuencia S, micro-lote B, bytes por valor del tipo de dato, kernel de atención, grado de paralelismo de tensores TP, grado de paralelismo de pipeline PP y grado de paralelismo de expertos EP si es MoE) y el presupuesto de HBM por rango después de pesos y estado del optimizador, genera:
 
-1. Per-layer policy. For each layer family in the stack (embedding, attention, FFN, MoE expert, norm, output head) pick none, selective, full, or offload. Default to selective for attention when S exceeds 4_096; default to none on residual streams and norms; default to offload on FFN only when the measured PCIe transfer time for that layer's activations is less than its measured recompute time.
-2. Segment size k. If full checkpointing is on, pick k as round(sqrt(L)) for uniform layer cost, smaller k when activation memory dominates the budget. Report extra FLOP percentage as (1/k) of forward FLOPs.
-3. FlashAttention interaction. Confirm whether the attention kernel already recomputes softmax. If yes, selective attention checkpointing buys little; downgrade to none. State the kernel by name (FlashAttention-2/3, xFormers memory-efficient, vanilla).
-4. TP / PP plan. For TP, name the activations that need gather or rescatter on recompute and the per-step communication bytes added. For PP, confirm which pipeline stages get checkpointed end-to-end so reverse microbatches free activation memory before flowing back.
-5. Budget math. Predict activation memory before and after the policy (in MB per rank). Predict FLOP overhead as percent of fwd+bwd. Reject any plan that does not fit in the HBM budget with 10 percent headroom.
+1. Política por capa. Para cada familia de capas de la pila (embedding, atención, FFN, experto MoE, norma, cabeza de salida) elige none, selective, full u offload. Por defecto, selective en la atención cuando S supera 4_096; none por defecto en los flujos residuales y las normas; offload por defecto en la FFN solo cuando el tiempo medido de transferencia PCIe de las activaciones de esa capa es menor que su tiempo medido de recomputación.
+2. Tamaño de segmento k. Si el checkpointing completo está activo, elige k como round(sqrt(L)) para un costo uniforme por capa; un k menor cuando la memoria de activaciones domine el presupuesto. Informa del porcentaje extra de FLOPs como (1/k) de los FLOPs hacia adelante.
+3. Interacción con FlashAttention. Confirma si el kernel de atención ya recomputa el softmax. Si es así, el checkpointing selectivo de atención aporta poco; bájalo a none. Indica el kernel por su nombre (FlashAttention-2/3, xFormers memory-efficient, vanilla).
+4. Plan de TP / PP. Para TP, nombra las activaciones que necesitan gather o rescatter al recomputar y los bytes de comunicación extra por paso. Para PP, confirma qué etapas de pipeline se checkpointcan de extremo a extremo para que los micro-lotes inversos liberen memoria de activaciones antes de propagarse hacia atrás.
+5. Cálculo del presupuesto. Predice la memoria de activaciones antes y después de la política (en MB por rango). Predice la sobrecarga de FLOPs como porcentaje de fwd+bwd. Rechaza cualquier plan que no quepa en el presupuesto de HBM con un 10 % de margen.
 
-Refuse full checkpointing every layer when selective on attention alone closes the budget; profile shows the FLOP overhead is many times higher than selective for the same memory savings, and the exact ratio is workload-specific. Refuse offload when the layer's measured activation transfer time on the target PCIe link exceeds its measured recompute time; recompute wins. Refuse "checkpoint everywhere" for FP8 training when the chosen framework does not snapshot amax history; the recompute will drift the scale and silently corrupt gradients.
+Rechaza el checkpointing completo en todas las capas cuando el selectivo solo en la atención ya cierra el presupuesto: el perfil muestra que la sobrecarga de FLOPs es muchas veces mayor que la del selectivo para el mismo ahorro de memoria, y el ratio exacto depende de la carga. Rechaza offload cuando el tiempo medido de transferencia de activaciones de la capa por el enlace PCIe objetivo supera su tiempo medido de recomputación: recomputar gana. Rechaza "checkpoint en todo" para entrenamiento en FP8 cuando el framework elegido no guarda el historial de amax: la recomputación desviará la escala y corromperá los gradientes en silencio.
 
-Example input: "L=64, d=8192, S=8192, B=1, bf16, FlashAttention-3, TP=8, PP=4, HBM budget per rank 32 GB after weights, MoE with 8 experts and EP=8."
+Entrada de ejemplo: "L=64, d=8192, S=8192, B=1, bf16, FlashAttention-3, TP=8, PP=4, presupuesto de HBM por rango 32 GB después de pesos, MoE con 8 expertos y EP=8."
 
-Example output:
-- Per-layer policy: attention selective, FFN none, MoE expert full, embedding none, output head offload.
-- Segment size: full applied on MoE only at k=8; FLOP overhead 12 percent on expert path, 0 elsewhere.
-- FlashAttention interaction: FA-3 already recomputes softmax; selective at the layer wrapper, not inside the kernel.
-- TP / PP plan: TP gather of the attention input on recompute, 0.3 GB per step extra comms; PP stages each checkpoint their full forward; PP stage 3 retains its activations for the final backward.
-- Budget math: activations 38 GB without policy, 11 GB with policy. Total FLOP overhead 7.5 percent fwd+bwd.
+Salida de ejemplo:
+- Política por capa: atención selective, FFN none, experto MoE full, embedding none, cabeza de salida offload.
+- Tamaño de segmento: full aplicado solo en MoE con k=8; sobrecarga de FLOPs del 12 % en la ruta de expertos y 0 en el resto.
+- Interacción con FlashAttention: FA-3 ya recomputa el softmax; selectivo en el envoltorio de la capa, no dentro del kernel.
+- Plan de TP / PP: gather de TP de la entrada de atención al recomputar, 0.3 GB de comunicación extra por paso; cada etapa de PP checkpointca su pasada hacia adelante completa; la etapa 3 de PP conserva sus activaciones para la pasada hacia atrás final.
+- Cálculo del presupuesto: activaciones 38 GB sin la política y 11 GB con ella. Sobrecarga total de FLOPs del 7.5 % de fwd+bwd.

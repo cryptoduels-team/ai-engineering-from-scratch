@@ -18,10 +18,10 @@
 ## El problema
 
 Las lecciones 7-17 establecen que el engaño es posible, que existen capacidades de doble uso y que la evaluación tiene límites. Un laboratorio con un modelo de capacidad de frontera necesita una estructura de gobernanza interna que:
-- Defina umbrales para cuándo se requieren nuevas salvaguardas.
-- Defina las evaluaciones requeridas antes de escalar.
+- Define umbrales para cuándo se requieren nuevas salvaguardas.
+- Define las evaluaciones requeridas antes de escalar.
 - Describa cómo es un caso de seguridad.
-- Maneje el problema de la dinámica de carrera (si los competidores lanzan sin salvaguardas, ¿qué haces?).
+- Maneja el problema de la dinámica de carrera (si los competidores lanzan sin salvaguardas, ¿qué haces?).
 
 Los tres marcos de 2025-2026 son el estado del arte — imperfectos, en evolución y lo bastante alineados entre laboratorios como para que la pregunta de gobernanza sea ya si los marcos son adecuados, no si existen.
 

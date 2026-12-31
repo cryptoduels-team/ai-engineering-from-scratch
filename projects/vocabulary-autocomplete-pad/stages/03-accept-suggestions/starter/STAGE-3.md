@@ -1,3 +1,3 @@
-# Accept suggestions in a writing pad
+# Acepta sugerencias en un bloc de escritura
 
-Keep the main.ts implementation from the previous stage. Add the functions documented in ../stages/03-accept-suggestions/docs/en.md from the repository. The initial workspace already declares every public signature.
+Conserva la implementación de main.ts de la etapa anterior. Agrega las funciones documentadas en ../stages/03-accept-suggestions/docs/en.md del repositorio. El espacio de trabajo inicial ya declara cada firma pública.

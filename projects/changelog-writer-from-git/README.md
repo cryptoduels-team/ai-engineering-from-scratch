@@ -1,21 +1,21 @@
-# Changelog Writer From Git
+# Redactor de changelog desde Git
 
-Read a real Git revision range, preserve migration footers and revert references, then export reproducible Markdown with a source receipt.
+Lee un rango de revisiones real de Git, conserva los pies de migración y las referencias a reversiones, y después exporta Markdown reproducible con un recibo de origen.
 
-Level 2. Four stages, about eight hours. Implementation: Go, standard library only.
+Nivel 2. Cuatro etapas, unas ocho horas. Implementación: Go, solo la biblioteca estándar.
 
-## Before you start
+## Antes de empezar
 
-Use Go 1.22 or later and Python 3.12 or later for the grader. Be comfortable with functions, structs, slices, maps and returned errors. Complete the [environment setup](../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md) and [data management lesson](../../phases/00-setup-and-tooling/09-data-management/docs/en.md) first if these are unfamiliar.
+Usa Go 1.22 o posterior y Python 3.12 o posterior para el calificador. Maneja con soltura funciones, structs, slices, mapas y errores devueltos. Completa la [configuración del entorno](../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md) y la [lección de gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md) primero si estos conceptos no te resultan familiares.
 
-## Stages
+## Etapas
 
-1. [Read an immutable Git export](stages/01-read-an-immutable-git-export/docs/en.md)
-2. [Classify conventional subjects](stages/02-classify-conventional-subjects/docs/en.md)
-3. [Group commits with stable ordering](stages/03-group-commits-with-stable-ordering/docs/en.md)
-4. [Render bounded release notes](stages/04-render-bounded-release-notes/docs/en.md)
+1. [Lee una exportación inmutable de Git](stages/01-read-an-immutable-git-export/docs/en.md)
+2. [Clasifica asuntos convencionales](stages/02-classify-conventional-subjects/docs/en.md)
+3. [Agrupa commits con orden estable](stages/03-group-commits-with-stable-ordering/docs/en.md)
+4. [Genera notas de versión acotadas](stages/04-render-bounded-release-notes/docs/en.md)
 
-## Build it
+## Constrúyelo
 
 ```bash
 python3 scripts/project_test.py changelog-writer-from-git --init /tmp/changelog-writer-from-git-work
@@ -23,27 +23,27 @@ python3 scripts/project_test.py changelog-writer-from-git --stage 1 --path /tmp/
 python3 scripts/project_test.py changelog-writer-from-git --all --solution --strict
 ```
 
-## Run the artifact
+## Ejecuta el artefacto
 
 ```bash
 cd projects/changelog-writer-from-git/solution
 go run .
 ```
 
-`--repo PATH --from REV --to REV` reads an immutable Git range. Alternatively, `--input FILE` accepts `git log --format=%H%x00%s%x00%b%x00 FROM..TO` output. Add `--output release.md --receipt release.json` for reusable artifacts. No argument means an original two-commit fixture. The supported repository profile uses SHA-1 commit IDs; SHA-256 repositories require a hash-format extension.
+`--repo PATH --from REV --to REV` lee un rango inmutable de Git. Como alternativa, `--input FILE` acepta la salida de `git log --format=%H%x00%s%x00%b%x00 FROM..TO`. Añade `--output release.md --receipt release.json` para obtener artefactos reutilizables. Sin argumentos se usa un fixture original de dos commits. El perfil de repositorio admitido usa ids de commit SHA-1; los repositorios SHA-256 requieren una extensión de formato de hash.
 
-The CLI and integration adapter are supplied in the learner starter. Implement the four stage functions; the adapter composes those same functions and cannot bypass unfinished work. Read integration.go after the core stages to see file boundaries, receipts and rendering.
+La CLI y el adaptador de integración se proveen en el espacio de trabajo del aprendiz. Implementa las cuatro funciones de etapa; el adaptador compone esas mismas funciones y no puede saltarse el trabajo pendiente. Lee integration.go después de las etapas del núcleo para ver los límites de archivos, los recibos y la generación de salida.
 
-The demo exercises the real reference implementation with offline fixtures and terminates. Each stage has at least five distinct tests, including boundaries and rejected inputs. Expected behavior lives in the stage tests; the implementation never reads the held-out test files. The grader preserves your code during initialization and reports incomplete runs honestly when a runtime is missing.
+La demostración ejercita la implementación de referencia real con fixtures sin conexión y termina sola. Cada etapa tiene al menos cinco pruebas distintas, incluidas fronteras y entradas rechazadas. El comportamiento esperado vive en las pruebas de etapa; la implementación nunca lee los archivos de prueba reservados. El calificador conserva tu código durante la inicialización e informa con honestidad las ejecuciones incompletas cuando falta un entorno de ejecución.
 
-## Completion evidence
+## Evidencia de finalización
 
 ```bash
 python3 scripts/project_test.py changelog-writer-from-git --all --path /tmp/changelog-writer-from-git-work --strict --report /tmp/changelog-writer-from-git-result.json
 ```
 
-Only a complete learner report can establish local completion. Reference runs do not grant a certificate. Reports are unsigned local evidence, and the project does not certify production readiness.
+Solo un informe completo del aprendiz puede establecer la finalización local. Las ejecuciones de referencia no otorgan un certificado. Los informes son evidencia local sin firma y el proyecto no certifica la preparación para producción.
 
-## Sources
+## Fuentes
 
-[Official reference](https://git-scm.com/docs/pretty-formats). All implementations and exercises are original. Fixture numbers are examples, not external benchmark claims or live service guarantees.
+[Referencia oficial](https://git-scm.com/docs/pretty-formats). Todas las implementaciones y los ejercicios son originales. Las cifras de los fixtures son ejemplos, no afirmaciones de referencia externa ni garantías de un servicio en vivo.

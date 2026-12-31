@@ -2,28 +2,28 @@
 id: vllm-serving
 title: LLM Serving with vLLM
 code: LV
-subtitle: Install, start, size, tune and debug a vLLM 0.31.0 server. Flags, defaults, metrics and known failures.
+subtitle: Instala, inicia y ajusta un servidor vLLM 0.31.0. Calcula recursos y revisa opciones, valores iniciales y fallos.
 hue: 210
 sources: manuals/vllm-101
 source_hash: c5e8d324d6b0c26b
 ---
 
-## Pila de serving
+## Infraestructura de inferencia
 type: architecture
 from: manuals/vllm-101/sections/8-1-why-vllm-runs-three-kinds-of-process.md, manuals/vllm-101/sections/8-3-how-the-block-pool-manages-kv-memory.md, manuals/vllm-101/sections/1-1-install-vllm-and-serve-your-first-model.md, manuals/vllm-101/sections/1-2-check-that-the-server-is-healthy.md
 
 ```arch
-node | client | 1,1 | Client | curl or OpenAI SDK | client
-node | api | 2,1 | API server | HTTP and tokenizer | process
-node | engine | 3,1 | Engine core | scheduler | process
-node | gpu | 4,1 | GPU worker | weights and forward pass | gpu
-node | kv | 3,2 | KV block pool | 16-token blocks | store
-node | metrics | 2,2 | Metrics | /metrics endpoint | store
+node | client | 1,1 | Cliente | curl o SDK de OpenAI | client
+node | api | 2,1 | Servidor de API | HTTP y tokenizador | process
+node | engine | 3,1 | Núcleo del motor | planificador | process
+node | gpu | 4,1 | Proceso de GPU | pesos y paso hacia delante | gpu
+node | kv | 3,2 | Bloques KV | 16 tokens por bloque | store
+node | metrics | 2,2 | Métricas | ruta /metrics | store
 edge | client | api | HTTP
-edge | api | engine | requests
-edge | engine | gpu | one step
-edge | engine | kv | allocate
-edge | api | metrics | read
+edge | api | engine | solicitudes
+edge | engine | gpu | un paso
+edge | engine | kv | asigna
+edge | api | metrics | lee
 ```
 
 ## Una request

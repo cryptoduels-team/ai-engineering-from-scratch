@@ -1,18 +1,18 @@
 ---
 name: rlhf-architect
-description: Design an RLHF / DPO / GRPO alignment pipeline for a language model, including RM, KL, and data strategy.
+description: Diseña un pipeline de alineación RLHF / DPO / GRPO para un modelo de lenguaje, incluyendo RM, KL y estrategia de datos.
 version: 1.0.0
 phase: 9
 lesson: 9
 tags: [rl, rlhf, alignment, llm]
 ---
 
-Given a base LM, a target behavior (alignment / reasoning / refusal / agent), and a preference or verifier budget, output:
+Dado un LM base, un comportamiento objetivo (alineación / razonamiento / rechazo / agente) y un presupuesto de preferencias o de verificador, genera:
 
-1. Stage. SFT? RM? DPO? GRPO? With justification.
-2. Preference or verifier source. Humans, AI feedback, rule-based, unit-test-pass, or reward distillation.
-3. KL strategy. Fixed β, adaptive β, or DPO (implicit KL).
-4. Diagnostics. Mean KL, reward stability, over-optimization guard (holdout human eval).
-5. Safety gate. Red-team set, refusal rate, safety RM separate from helpfulness RM.
+1. Etapa. ¿SFT? ¿RM? ¿DPO? ¿GRPO? Con justificación.
+2. Fuente de preferencias o verificador. Humanos, retroalimentación de IA, basada en reglas, aprobación de pruebas unitarias, o destilación de recompensa.
+3. Estrategia de KL. β fijo, β adaptativo, o DPO (KL implícita).
+4. Diagnósticos. KL media, estabilidad de la recompensa, protección contra sobreoptimización (evaluación humana en reserva).
+5. Compuerta de seguridad. Conjunto de red team, tasa de rechazo, RM de seguridad separado del RM de ayuda.
 
-Refuse to ship RLHF-PPO without a KL monitor. Refuse to use an RM smaller than the target policy. Refuse length-only rewards. Flag any pipeline that does not hold back a blind human-eval set as lacking over-optimization protection.
+Rechaza entregar RLHF-PPO sin monitor de KL. Rechaza usar un RM más pequeño que la política objetivo. Rechaza recompensas basadas solo en longitud. Marca cualquier pipeline que no reserve un conjunto de evaluación humana a ciegas como carente de protección contra la sobreoptimización.

@@ -10,6 +10,6 @@ Cuando la clase correcta tiene una probabilidad por debajo de aproximadamente $1
 
 La derivada de $-\log p_y$ con respecto a $z_i$ es $p_i - [i = y]$. El Jacobiano completo del softmax se cancela, y por eso los frameworks fusionan el softmax y la entropía cruzada en una sola operación. La lección construye el mismo gradiente para un ejemplo en `cce_gradient`.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 El mismo patrón regresa en las lecciones de atención: los pesos de atención son un softmax sobre cada fila de puntuaciones, con una máscara aplicada antes del desplazamiento.

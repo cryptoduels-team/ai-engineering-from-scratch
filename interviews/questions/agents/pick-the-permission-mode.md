@@ -20,7 +20,7 @@ Un coding agent ofrece seis permission modes, desde uno que pregunta antes de ca
 
 ## Respuesta corta
 
-Elige el modo desde la tarea, no desde la molestia. Arranca una tarea desconocida o cercana a producción en plan mode, donde leer el plan cuesta menos que deshacer una corrida mala. Usa el modo default para la mayoría de las sesiones interactivas, y el modo que auto-aprueba escrituras de archivo para un refactor conocido sobre muchos archivos. Reserva el modo auto dirigido por classifier para corridas sin supervisión dentro de un workspace cuyo alcance hayas medido, y reserva el modo aprueba-todo para un contenedor desechable.
+Elige el modo desde la tarea, no desde la molestia. Arranca una tarea desconocida o cercana a producción en plan mode, donde leer el plan cuesta menos que deshacer una ejecución mala. Usa el modo default para la mayoría de las sesiones interactivas, y el modo que auto-aprueba escrituras de archivo para un refactor conocido sobre muchos archivos. Reserva el modo auto dirigido por classifier para corridas sin supervisión dentro de un workspace cuyo alcance hayas medido, y reserva el modo aprueba-todo para un contenedor desechable.
 
 ## Respuesta completa
 
@@ -28,10 +28,10 @@ Elige el modo desde la tarea, no desde la molestia. Arranca una tarea desconocid
 
 | Modo | Comportamiento | Le queda |
 |---|---|---|
-| `plan` | El agent propone un plan, y cada acción se revisa antes de correr | Una tarea desconocida, código cerca de producción, la primera corrida en un repo |
+| `plan` | El agent propone un plan, y cada acción se revisa antes de correr | Una tarea desconocida, código cerca de producción, la primera ejecución en un repo |
 | `default` | Las acciones corren, y el agent pregunta por cualquier cosa riesgosa como shell, operaciones destructivas o red | La mayoría de las sesiones interactivas |
 | `acceptEdits` | Las escrituras de archivo se aprueban, y shell y red aún preguntan | Un refactor sobre muchos archivos |
-| `auto` | Un modelo classifier separado revisa cada acción y bloquea la escalación más allá de la solicitud | Una corrida larga sin supervisión en un workspace restringido |
+| `auto` | Un modelo classifier separado revisa cada acción y bloquea la escalación más allá de la solicitud | Una ejecución larga sin supervisión en un workspace restringido |
 | `dontAsk` | Nunca pregunta, y cualquier cosa no pre-aprobada por una regla se deniega | Sandboxes efímeros, jobs de CI |
 | `bypassPermissions` | Aprueba todo | Solo un contenedor que estés dispuesto a tirar |
 
@@ -41,7 +41,7 @@ El modo auto mueve la aprobación fuera del camino del usuario. Un modelo separa
 
 ### Los presupuestos viajan con el modo
 
-Sea cual sea el modo, ajusta los controles de presupuesto: un cap de turnos, un tope en dólares que aborta la sesión, y límites de cantidad de acciones por herramienta. En el caso sin supervisión, agrega una allowlist, un workspace aislado sin credenciales y sin monturas de producción, y una auditoría de trayectoria después.
+Sea cual sea el modo, ajusta los controles de presupuesto: un límite de turnos, un tope en dólares que aborta la sesión, y límites de cantidad de acciones por herramienta. En el caso sin supervisión, agrega una allowlist, un workspace aislado sin credenciales y sin monturas de producción, y una auditoría de trayectoria después.
 
 ### La respuesta al colega
 
@@ -49,16 +49,16 @@ El modo aprueba-todo está documentado para un contenedor desechable. En una lap
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué el modo de refactor aún pregunta por comandos de shell? Expected: una escritura de archivo es reversible desde el control de versiones, mientras que un comando de shell puede borrar, enviar o instalar, así que el modo aprueba solo la clase barata de deshacer.
-- **Nivel 2:** ¿En qué se diferencia el modo nunca-pregunta del tope de la escalera? Expected: el modo nunca-pregunta deniega cualquier cosa que una regla no haya pre-aprobado, mientras que el modo aprueba-todo la aprueba.
-- **Nivel 3:** Una corrida sin supervisión necesita un presupuesto de 24 horas. ¿Qué ajustas? Expected: un cap de turnos, un tope en dólares, caps de acciones por herramienta y una allowlist, cada uno con una razón, dentro de un workspace sin credenciales y sin egreso que no hayas elegido.
-- **Nivel 3:** El classifier aprobó cada acción y la corrida aún exfiltró datos. ¿Cómo? Expected: una secuencia de acciones permitidas, como escribir datos que son tuyos en un archivo y luego hacer push a un repositorio público, donde el problema es la composición y ninguna acción individual fue marcada.
+- **Nivel 2:** ¿Por qué el modo de refactor aún pregunta por comandos de shell? Esperado: una escritura de archivo es reversible desde el control de versiones, mientras que un comando de shell puede borrar, enviar o instalar, así que el modo aprueba solo la clase barata de deshacer.
+- **Nivel 2:** ¿En qué se diferencia el modo nunca-pregunta del tope de la escalera? Esperado: el modo nunca-pregunta deniega cualquier cosa que una regla no haya pre-aprobado, mientras que el modo aprueba-todo la aprueba.
+- **Nivel 3:** Una ejecución sin supervisión necesita un presupuesto de 24 horas. ¿Qué ajustas? Esperado: un límite de turnos, un tope en dólares, caps de acciones por herramienta y una allowlist, cada uno con una razón, dentro de un workspace sin credenciales y sin egreso que no hayas elegido.
+- **Nivel 3:** El classifier aprobó cada acción y la ejecución aún exfiltró datos. ¿Cómo? Esperado: una secuencia de acciones permitidas, como escribir datos que son tuyos en un archivo y luego hacer push a un repositorio público, donde el problema es la composición y ninguna acción individual fue marcada.
 
 ## Respuestas equivocadas
 
 - "Aprueba todo, porque el agent está en control de versiones de todos modos." El control de versiones cubre escrituras de archivo, y el riesgo está en shell, red y credenciales, que ningún commit revierte.
 - "El modo classifier es seguro para cualquier cosa, porque un modelo revisa cada paso." El classifier juzga acciones, no trayectorias, y la documentación lo empareja con presupuestos, allowlists y aislamiento.
-- "El modo plan es para principiantes." El modo plan es para la tarea donde una corrida equivocada cuesta más que una lectura, y eso es una propiedad de la tarea, no del operador.
+- "El modo plan es para principiantes." El modo plan es para la tarea donde una ejecución equivocada cuesta más que una lectura, y eso es una propiedad de la tarea, no del operador.
 
 ## Enseñado en
 

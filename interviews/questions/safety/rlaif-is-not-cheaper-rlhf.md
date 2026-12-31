@@ -32,7 +32,7 @@ La fase uno es supervisada: el modelo redacta una respuesta a un prompt del red 
 
 - El sesgo se mueve de la psicología del anotador a la interpretación de principios. El modelo anotador puede leer "sé honesto" más o menos estrictamente que cualquier persona, y su rigor es el mismo en todo el dataset.
 - La señal se vuelve legible. Puedes leer el principio, la crítica y la revisión. Una etiqueta humana es una preferencia desnuda.
-- La adulación hacia el usuario puede bajar, porque el anotador no tiene usuario que complacer. La lección también advierte que el argumento de la adulación sigue aplicando una vez que el anotador se mueve dentro del loop, así que mídela en vez de suponer que desapareció.
+- La adulación hacia el usuario puede bajar, porque el anotador no tiene usuario que complacer. La lección también advierte que el argumento de la adulación sigue aplicando una vez que el anotador se mueve dentro del bucle, así que mídela en vez de suponer que desapareció.
 - La ley de Goodhart se queda. El proxy ahora es la interpretación de los principios por el modelo, sigue siendo una medición imperfecta de lo que quieres.
 
 ### Qué se queda
@@ -45,7 +45,7 @@ Una constitución necesita un orden de prioridad, porque los principios entran e
 
 ## Seguimientos
 
-- **Nivel 2:** ¿Por qué puede bajar la adulación con un anotador modelo, y por qué aún la mides? Esperado: el anotador no tiene usuario que complacer, así que el acuerdo con la premisa del usuario se recompensa menos; pero el anotador ahora está dentro del loop y puede recompensar respuestas que coinciden con su propio gusto, así que la caída debe medirse.
+- **Nivel 2:** ¿Por qué puede bajar la adulación con un anotador modelo, y por qué aún la mides? Esperado: el anotador no tiene usuario que complacer, así que el acuerdo con la premisa del usuario se recompensa menos; pero el anotador ahora está dentro del bucle y puede recompensar respuestas que coinciden con su propio gusto, así que la caída debe medirse.
 - **Nivel 2:** ¿Qué es aquí legible que es opaco en el etiquetado humano? Esperado: el principio, la crítica y la revisión se pueden leer todos; una etiqueta humana es una preferencia desnuda.
 - **Nivel 3:** Nombra una falla tipo adulación que aún puede ocurrir. Esperado: el modelo de feedback puede recompensar de más completiones que coinciden con su propia lectura de un principio, como respuestas sermoneras o acobardadas, lo cual es Goodhart sobre el conjunto de principios.
 - **Nivel 3:** ¿Para qué sirve dar a la constitución un orden de prioridad? Esperado: los principios entran en conflicto; un orden por niveles resuelve los conflictos de arriba hacia abajo en vez de dejarlos al gusto del modelo anotador.

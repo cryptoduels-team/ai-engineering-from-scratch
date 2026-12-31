@@ -1,24 +1,26 @@
-# Phase 17: Infrastructure & Production
+# Fase 17: Infraestructura y producción
 
-> Ship AI to the real world. Scale, monitor, optimize.
+> Lleva la IA al mundo real. Escala, supervisa, optimiza.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 11 LLM Engineering and Phase 13 Tools and Protocols.
+**Prerrequisitos:** Fase 11, Ingeniería de LLM, y Fase 13, Herramientas y
+protocolos.
 
-**First lesson:** [Managed LLM Platforms](01-managed-llm-platforms/)
+**Primera lección:** [Plataformas gestionadas de LLM](01-managed-llm-platforms/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/17-infrastructure-and-production/01-managed-llm-platforms/code/main.py
 ```
 
-Keep the command, exit code, cost and latency comparison, redundancy uplift,
-and a short decision record naming the workload assumptions behind your choice.
+Conserva el comando, el código de salida, la comparación de coste y latencia, la
+mejora de redundancia y un breve registro de decisión que nombre los supuestos
+de carga de trabajo tras tu elección.
 
-**Next action:** Change one workload or SLA input, explain the new choice,
-then continue to [Inference Platform Economics](02-inference-platform-economics/).
+**Siguiente paso:** Cambia una entrada de carga de trabajo o de SLA, explica la
+nueva elección y continúa en [Economía de las plataformas de inferencia](02-inference-platform-economics/).
 
-Browse the [full Phase 17 lesson list](../../README.md#phase-17) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 17](../../README.md#phase-17) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

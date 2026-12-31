@@ -2,30 +2,30 @@
 
 > Un modelo, más de 100 idiomas, cero datos de entrenamiento para la mayoría de ellos. La transferencia interlingüe es el milagro práctico de la década de 2020.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 5 · 04 (GloVe, FastText, Subpalabras), Fase 5 · 11 (Traducción automática)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 04 (GloVe, FastText, Subpalabras), Fase 5 · 11 (Traducción automática)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
 El inglés tiene miles de millones de ejemplos etiquetados. El urdu tiene miles. El maithili casi no tiene ninguno. Cualquier sistema de NLP práctico que sirva a una audiencia global tiene que funcionar en la larga cola de idiomas donde no existen datos de entrenamiento específicos de la tarea.
 
-Los modelos multilingües resuelven esto entrenando un solo modelo en muchos idiomas simultáneamente. La representación compartida permite al modelo transferir habilidades aprendidas en idiomas con muchos recursos a los de pocos recursos. Haz fine-tuning del modelo para análisis de sentimiento en inglés, y producirá predicciones de sentimiento sorprendentemente buenas en urdu de inmediato. Eso es la transferencia interlingüe zero-shot, y ha transformado la forma en que el NLP llega al mundo.
+Los modelos multilingües resuelven esto entrenando un solo modelo en muchos idiomas simultáneamente. La representación compartida permite al modelo transferir habilidades aprendidas en idiomas con muchos recursos a los de pocos recursos. Haz un ajuste fino del modelo para análisis de sentimiento en inglés, y producirá predicciones de sentimiento sorprendentemente buenas en urdu de inmediato. Eso es la transferencia interlingüe zero-shot, y ha transformado la forma en que el NLP llega al mundo.
 
 Esta lección nombra los tradeoffs, los modelos canónicos y la única decisión que hace tropezar a los equipos nuevos en el trabajo multilingüe: elegir un idioma de origen para la transferencia.
 
 ## El concepto
 
-![Cross-lingual transfer via shared multilingual embedding space](../assets/multilingual.svg)
+![Transferencia entre idiomas mediante un espacio compartido de embeddings multilingües](../assets/multilingual.svg)
 
 **Vocabulario compartido.** Los modelos multilingües usan un tokenizador SentencePiece o WordPiece entrenado con texto de todos los idiomas objetivo. El vocabulario es compartido: la misma unidad de subpalabra representa el mismo morfema en idiomas emparentados. `anti-` en inglés e italiano recibe el mismo token.
 
 **Representación compartida.** Un transformer preentrenado con modelado de lenguaje enmascarado en muchos idiomas aprende que oraciones semánticamente similares en distintos idiomas producen estados ocultos similares. mBERT, XLM-R y NLLB lo presentan todos. Los embeddings de "cat" en inglés se agrupan cerca de "chat" en francés y "gato" en español, y lo mismo ocurre con los embeddings de oraciones completas.
 
-**Transferencia zero-shot.** Haz fine-tuning del modelo con datos etiquetados en un idioma (normalmente inglés). En la inferencia, ejecútalo sobre cualquier otro idioma que el modelo admita. No se necesitan etiquetas del idioma objetivo. Los resultados son sólidos para idiomas tipológicamente emparentados y más débiles para los distantes.
+**Transferencia zero-shot.** Haz un ajuste fino del modelo con datos etiquetados en un idioma (normalmente inglés). En la inferencia, ejecútalo sobre cualquier otro idioma que el modelo admita. No se necesitan etiquetas del idioma objetivo. Los resultados son sólidos para idiomas tipológicamente emparentados y más débiles para los distantes.
 
-**Fine-tuning few-shot.** Añade 100-500 ejemplos etiquetados en el idioma objetivo. La precisión salta al 95-98% de la línea base en inglés en tareas de clasificación. Esta es la palanca más rentable de todo el NLP multilingüe.
+**Ajuste fino few-shot.** Añade 100-500 ejemplos etiquetados en el idioma objetivo. La precisión salta al 95-98% de la línea base en inglés en tareas de clasificación. Esta es la palanca más rentable de todo el NLP multilingüe.
 
 ## Los modelos
 
@@ -43,11 +43,11 @@ Elige según el caso de uso. La clasificación funciona bien con XLM-R-base como
 
 ## La decisión del idioma de origen (investigación de 2026)
 
-La mayoría de los equipos adopta por defecto el inglés como origen del fine-tuning. La investigación reciente (2026) muestra que esto suele ser un error.
+La mayoría de los equipos adopta por defecto el inglés como origen del ajuste fino. La investigación reciente (2026) muestra que esto suele ser un error.
 
 La similitud entre idiomas predice la calidad de la transferencia mejor que el tamaño bruto del corpus. Para objetivos eslavos, el alemán o el ruso suelen superar al inglés. Para objetivos índicos, el hindi suele superar al inglés. La métrica de similitud **qWALS** (2026, basada en las características del World Atlas of Language Structures) cuantifica esto. **LANGRANK** (Lin et al., ACL 2019) es un método anterior e independiente que ordena los idiomas de origen candidatos a partir de una combinación de similitud lingüística, tamaño de corpus y parentesco genético.
 
-Regla práctica: si tu idioma objetivo tiene un pariente tipológicamente cercano con muchos recursos, prueba primero a hacer fine-tuning en ese idioma y luego compara con el fine-tuning en inglés.
+Regla práctica: si tu idioma objetivo tiene un pariente tipológicamente cercano con muchos recursos, prueba primero a hacer un ajuste fino en ese idioma y luego compara con el ajuste fino en inglés.
 
 ```figure
 n5-crosslingual-bridge
@@ -108,7 +108,7 @@ for eng, other in pairs:
 
 Las traducciones quedan cerca en el espacio de embeddings. Una oración inglesa distinta queda más lejos. Esto es lo que hace que la recuperación interlingüe, el clustering y la similitud funcionen.
 
-### Paso 3: estrategia de fine-tuning few-shot
+### Paso 3: estrategia de ajuste fino few-shot
 
 ```python
 from transformers import TrainingArguments, Trainer
@@ -151,14 +151,14 @@ El stack de 2026:
 
 | Tarea | Recomendado |
 |-----|-------------|
-| Clasificación, 100 idiomas | XLM-R-base (~270M) con fine-tuning |
+| Clasificación, 100 idiomas | XLM-R-base (~270M) con ajuste fino |
 | Clasificación de texto zero-shot | `joeddav/xlm-roberta-large-xnli` |
 | Embeddings multilingües de oraciones | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` |
 | Traducción, 200 idiomas | `facebook/nllb-200-distilled-600M` (ver lección 11) |
 | Generativo multilingüe | Claude, GPT-4, Aya-23, mT5-XXL |
-| NLP para idiomas con pocos recursos | XLM-V o un fine-tuning específico de dominio sobre un idioma emparentado con muchos recursos |
+| NLP para idiomas con pocos recursos | XLM-V o un ajuste fino específico de dominio sobre un idioma emparentado con muchos recursos |
 
-Si el rendimiento importa, reserva siempre presupuesto para el fine-tuning en el idioma objetivo. Zero-shot es un punto de partida, no una respuesta final.
+Si el rendimiento importa, reserva siempre presupuesto para el ajuste fino en el idioma objetivo. Zero-shot es un punto de partida, no una respuesta final.
 
 ### El impuesto de la tokenización (qué sale mal en los idiomas con pocos recursos)
 
@@ -179,37 +179,37 @@ Guarda como `outputs/skill-multilingual-picker.md`:
 ```markdown
 ---
 name: multilingual-picker
-description: Pick source language, target model, and evaluation plan for a multilingual NLP task.
+description: Elige idioma origen, modelo objetivo y plan de evaluación para una tarea de NLP multilingüe.
 version: 1.0.0
 phase: 5
 lesson: 18
 tags: [nlp, multilingual, cross-lingual]
 ---
 
-Given requirements (target languages, task type, available labeled data per language), output:
+Dados los requisitos (idiomas objetivo, tipo de tarea, datos etiquetados disponibles por idioma), devuelves:
 
-1. Source language for fine-tuning. Default English; check LANGRANK or qWALS if target language has a typologically close high-resource language.
-2. Base model. XLM-R (classification), mT5 (generation), NLLB (translation), Aya-23 (generative LLM).
-3. Few-shot budget. Start with 100-500 target-language examples if available. Zero-shot only if labeling is infeasible.
-4. Evaluation plan. Per-language accuracy (not aggregate), cross-lingual consistency, entity-level F1 on non-Latin scripts.
+1. Idioma origen para el ajuste. Por defecto, inglés; consulta LANGRANK o qWALS si el idioma objetivo tiene un idioma de altos recursos tipológicamente cercano.
+2. Modelo base. XLM-R (clasificación), mT5 (generación), NLLB (traducción), Aya-23 (LLM generativo).
+3. Presupuesto few-shot. Empieza con 100-500 ejemplos en el idioma objetivo si están disponibles. Cero-shot solo si etiquetar no es viable.
+4. Plan de evaluación. Exactitud por idioma (no agregada), consistencia entre idiomas, F1 a nivel de entidad en sistemas de escritura no latinos.
 
-Refuse to ship a multilingual model without per-language evaluation — aggregate metrics hide long-tail failures. Flag scripts with low tokenization coverage (Amharic, Tigrinya, many African languages) as needing a model with byte-fallback (SentencePiece with byte_fallback=True, or byte-level tokenizer like GPT-2).
+Rechaza publicar un modelo multilingüe sin evaluación por idioma: las métricas agregadas ocultan los fallos de la cola larga. Señala que los sistemas de escritura con baja cobertura de tokenización (amárico, tigriña, muchas lenguas africanas) necesitan un modelo con respaldo de bytes (SentencePiece con byte_fallback=True o un tokenizador a nivel de byte como GPT-2).
 ```
 
 ## Ejercicios
 
 1. **Fácil.** Ejecuta el pipeline de clasificación zero-shot sobre 10 oraciones por idioma en inglés, francés, hindi y árabe. Indica la precisión en cada uno. Deberías ver un francés fuerte, un hindi decente y un árabe variable.
 2. **Medio.** Usa `paraphrase-multilingual-MiniLM-L12-v2` para construir un recuperador interlingüe sobre un corpus pequeño con idiomas mezclados. Consulta en inglés y recupera documentos en cualquier idioma. Mide el recall@5.
-3. **Difícil.** Compara el fine-tuning con origen en inglés y con origen en hindi para una tarea de clasificación en hindi. Usa 500 ejemplos del idioma objetivo para el fine-tuning few-shot en ambos regímenes. Indica qué origen produce mejor precisión en hindi y por cuánto. Esta es la tesis de LANGRANK en miniatura.
+3. **Difícil.** Compara el ajuste fino con origen en inglés y con origen en hindi para una tarea de clasificación en hindi. Usa 500 ejemplos del idioma objetivo para el ajuste fino few-shot en ambos regímenes. Indica qué origen produce mejor precisión en hindi y por cuánto. Esta es la tesis de LANGRANK en miniatura.
 
 ## Términos clave
 
 | Término | Lo que la gente dice | Lo que realmente significa |
 |------|-----------------|-----------------------|
 | Modelo multilingüe | Un modelo, muchos idiomas | Vocabulario y parámetros compartidos entre idiomas. |
-| Transferencia interlingüe | Entrenar en un idioma, ejecutar en otro | Fine-tuning en el origen, evaluación en el objetivo sin etiquetas del idioma objetivo. |
-| Zero-shot | Sin etiquetas del idioma objetivo | Transferencia sin fine-tuning en el idioma objetivo. |
-| Few-shot | Pocas etiquetas del objetivo | 100-500 ejemplos del idioma objetivo usados para fine-tuning. |
+| Transferencia interlingüe | Entrenar en un idioma, ejecutar en otro | Ajuste fino en el origen, evaluación en el objetivo sin etiquetas del idioma objetivo. |
+| Zero-shot | Sin etiquetas del idioma objetivo | Transferencia sin ajuste fino en el idioma objetivo. |
+| Few-shot | Pocas etiquetas del objetivo | 100-500 ejemplos del idioma objetivo usados para ajuste fino. |
 | mBERT | Primer LM multilingüe | BERT de 104 idiomas preentrenado con Wikipedia. |
 | XLM-R | Línea base interlingüe estándar | RoBERTa de 100 idiomas preentrenado con CommonCrawl. |
 | NLLB | MT de 200 idiomas de Meta | No Language Left Behind. Incluye 55 idiomas con pocos recursos. |

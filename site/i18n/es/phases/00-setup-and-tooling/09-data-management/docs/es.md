@@ -2,14 +2,14 @@
 
 > Los datos son el combustible. Cómo los gestionas determina la velocidad a la que avanzas.
 
-**Type:** Build
-**Language:** Python
-**Prerequisites:** Fase 0, Lección 01
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 0, Lección 01
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
-- Cargar, procesar en streaming y almacenar en caché datasets usando la librería Hugging Face `datasets`
+- Cargar, procesar en streaming y almacenar en caché datasets usando la biblioteca Hugging Face `datasets`
 - Convertir entre los formatos CSV, JSON, Parquet y Arrow y explicar sus contrapartidas
 - Crear particiones de entrenamiento/validación/prueba reproducibles con semillas aleatorias fijas
 - Gestionar archivos grandes de modelos y datasets usando `.gitignore`, Git LFS o DVC
@@ -22,15 +22,15 @@ Todo proyecto de IA empieza con los datos. Necesitas encontrar datasets, descarg
 
 ```mermaid
 graph TD
-    A["Hugging Face Hub"] --> B["datasets library"]
-    B --> C["Load / Stream"]
-    C --> D["Local Cache<br/>~/.cache/huggingface/"]
-    B --> E["Format Conversion<br/>CSV, JSON, Parquet, Arrow"]
-    E --> F["Data Splits<br/>train / val / test"]
-    F --> G["Your Training Pipeline"]
+    A["Hugging Face Hub"] --> B["biblioteca datasets"]
+    B --> C["Carga / streaming"]
+    C --> D["Caché local<br/>~/.cache/huggingface/"]
+    B --> E["Conversión de formato<br/>CSV, JSON, Parquet, Arrow"]
+    E --> F["Divisiones de datos<br/>train / val / test"]
+    F --> G["Tu pipeline de entrenamiento"]
 ```
 
-La librería `datasets` de Hugging Face es la forma estándar de cargar datos para trabajos de IA. Gestiona la descarga, el almacenamiento en caché, la conversión de formatos y el streaming sin configuración adicional.
+La biblioteca `datasets` de Hugging Face es la forma estándar de cargar datos para trabajos de IA. Gestiona la descarga, el almacenamiento en caché, la conversión de formatos y el streaming sin configuración adicional.
 
 ```figure
 s0-data-pipeline
@@ -38,7 +38,7 @@ s0-data-pipeline
 
 ## Constrúyelo
 
-### Paso 1: Instalar la librería datasets
+### Paso 1: Instalar la biblioteca datasets
 
 ```bash
 pip install datasets huggingface_hub
@@ -73,7 +73,7 @@ El streaming te da un `IterableDataset`. Procesas las filas a medida que llegan.
 
 ### Paso 4: Formatos de dataset
 
-La librería `datasets` usa Apache Arrow internamente. Puedes convertir a otros formatos según lo que necesite tu pipeline.
+La biblioteca `datasets` usa Apache Arrow internamente. Puedes convertir a otros formatos según lo que necesite tu pipeline.
 
 ```python
 dataset = load_dataset("stanfordnlp/imdb", split="train")
@@ -121,7 +121,7 @@ Fija siempre una semilla para garantizar la reproducibilidad. La misma semilla p
 
 ### Paso 6: Descargar y almacenar modelos en caché
 
-Los modelos son archivos grandes. La librería `huggingface_hub` se encarga de la descarga y del almacenamiento en caché.
+Los modelos son archivos grandes. La biblioteca `huggingface_hub` se encarga de la descarga y del almacenamiento en caché.
 
 ```python
 from huggingface_hub import hf_hub_download, snapshot_download
@@ -207,7 +207,7 @@ dvc remote add -d myremote s3://my-bucket/dvc-store
 dvc push
 ```
 
-Para este curso, el almacenamiento local es suficiente. El almacenamiento en la nube se vuelve relevante cuando haces fine-tuning en instancias remotas de GPU.
+Para este curso, el almacenamiento local es suficiente. El almacenamiento en la nube se vuelve relevante cuando haces ajuste fino en instancias remotas de GPU.
 
 ## Datasets utilizados en este curso
 
@@ -262,7 +262,7 @@ Esta lección produce:
 | Partición de datos | "Datos de entrenamiento" | Un subconjunto con nombre (train/val/test) usado en distintas etapas del ciclo de vida de ML |
 | Streaming | "Carga perezosa" | Procesar los datos fila por fila desde una fuente remota sin descargar el dataset completo |
 | Parquet | "CSV comprimido" | Un formato de archivo columnar optimizado para consultas analíticas y la eficiencia de almacenamiento |
-| Arrow | "Dataframe rápido" | Un formato columnar en memoria que usa internamente la librería datasets para lecturas sin copia (zero-copy) |
+| Arrow | "Dataframe rápido" | Un formato columnar en memoria que usa internamente la biblioteca datasets para lecturas sin copia (zero-copy) |
 | Git LFS | "Git para archivos grandes" | Una extensión que almacena archivos grandes fuera del repositorio git manteniendo los punteros en el control de versiones |
 | DVC | "Git para datos" | Un sistema de control de versiones para datasets y modelos que se integra con el almacenamiento en la nube |
 | Caché | "Ya descargado" | Una copia local de datos obtenidos previamente, guardada por defecto en ~/.cache/huggingface/ |

@@ -28,7 +28,7 @@ Pregunto si una regla corta ya alcanza el objetivo, si existen etiquetas o se pu
 
 | Condición | Por qué gana una regla |
 |---|---|
-| La lógica cabe en unas pocas condiciones y se mantiene correcta | Más barato de correr, testear y explicar |
+| La lógica cabe en unas pocas condiciones y se mantiene correcta | Más barato de correr, probar y explicar |
 | No hay etiquetas ni vía práctica de colectarlas | Nada de qué aprender |
 | Nadie actúa sobre la predicción | Un mejor puntaje no cambia nada |
 | Los datos en tiempo de decisión no contienen la señal | El modelo no puede ver lo que importa |
@@ -44,24 +44,24 @@ La guía de reglas citada en la lección de diseño dice no temer lanzar sin mac
 
 ### Cómo correría yo el caso de los tickets
 
-1. Pregunta cuál es la decisión de escalamiento, quién la toma, y cuándo existen las features.
+1. Pregunta cuál es la decisión de escalamiento, quién la toma, y cuándo existen las características.
 2. Construye la regla que el equipo de soporte ya usa, aunque viva en una hoja de cálculo, y mídela.
 3. Fija el lift mínimo que un modelo debe mostrar sobre esa regla antes de cualquier entrenamiento.
 4. Solo entonces colecta etiquetas y entrena, y compara contra la regla con la misma métrica.
 
-La regla es también el default seguro cuando el servicio del modelo falla, así que se construye primero en cualquier caso.
+La regla es también el valor predeterminado seguro cuando el servicio del modelo falla, así que se construye primero en cualquier caso.
 
 ## Seguimientos
 
 - **Nivel 1:** ¿De dónde vienen las etiquetas para escalamiento de tickets, y cuál es su retraso? Esperado: de decisiones o outcomes de escalamiento pasados, que llegan después de que el ticket se cierra; el retraso fija qué tan fresca puede ser la data de entrenamiento.
-- **Nivel 2:** El equipo no tiene historial de escalamiento en absoluto. ¿Qué construyes primero? Esperado: la regla, con registro de la decisión y sus inputs, para que las etiquetas empiecen a acumularse.
+- **Nivel 2:** El equipo no tiene historial de escalamiento en absoluto. ¿Qué construyes primero? Esperado: la regla, con registro de la decisión y sus entradas, para que las etiquetas empiecen a acumularse.
 - **Nivel 2:** Un regulador exige que toda decisión de escalamiento sea explicable. ¿Qué cambia? Esperado: o mantener la regla o restringir el modelo a formas interpretables como un árbol pequeño o un modelo lineal.
 
 ## Respuestas equivocadas
 
-- "Un modelo siempre gana a una regla con suficientes datos." La regla puede ganar cuando las features portan señal débil, y el lift debe medirse, no suponerse.
+- "Un modelo siempre gana a una regla con suficientes datos." La regla puede ganar cuando las características portan señal débil, y el lift debe medirse, no suponerse.
 - "Colecta datos después; lanza primero el modelo." Sin etiquetas no hay nada en qué entrenar ni contra qué evaluar.
-- "La línea base heurística es solo un chequeo de cordura." Es la competidora real y el default seguro para fallas.
+- "La línea base heurística es solo un chequeo de cordura." Es la competidora real y el valor predeterminado seguro para fallas.
 
 ## Enseñado en
 

@@ -117,14 +117,14 @@ El atractivo: puedes tener 64 expertos de 7B cada uno (de modo que el total de p
 
 ```mermaid
 graph LR
-    I["Token hidden state"] --> R["Router\n(linear -> softmax)"]
-    R --> T["Top-k selection"]
-    T --> E1["Expert 1\n(MLP)"]
-    T --> E2["Expert 2\n(MLP)"]
-    T --> EN["Expert 64\n(MLP, unused)"]
-    E1 --> S["Weighted sum"]
+    I["Estado oculto del token"] --> R["Router\n(lineal -> softmax)"]
+    R --> T["Selección top-k"]
+    T --> E1["Experto 1\n(MLP)"]
+    T --> E2["Experto 2\n(MLP)"]
+    T --> EN["Experto 64\n(MLP, sin usar)"]
+    E1 --> S["Suma ponderada"]
     E2 --> S
-    S --> O["Output"]
+    S --> O["Salida"]
 
     style EN fill:#eeeeee,stroke:#999,color:#999
     style E1 fill:#1a1a2e,stroke:#51cf66,color:#fff
@@ -132,7 +132,7 @@ graph LR
     style R fill:#1a1a2e,stroke:#e94560,color:#fff
 ```
 
-Pros: el mismo cómputo, más parámetros, mayor capacidad. Contras: la memoria de los expertos sigue teniendo que vivir en algún sitio (así que servir necesita más VRAM que un equivalente denso), balancear la carga del router es difícil, y hacer fine-tuning del router durante el alineamiento es un área de investigación en sí misma.
+Pros: el mismo cómputo, más parámetros, mayor capacidad. Contras: la memoria de los expertos sigue teniendo que vivir en algún sitio (así que servir necesita más VRAM que un equivalente denso), balancear la carga del router es difícil, y hacer un ajuste fino del router durante el alineamiento es un área de investigación en sí misma.
 
 ### Palanca 6: el pre-norm se queda
 

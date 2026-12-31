@@ -4,7 +4,7 @@ lines: 144-147
 lang: text
 note: La run única del kit frente a un barrido con seeds 1, 2 y 3 en la misma máquina.
 ---
-| Cap | Single kit run, median TTFT | Three seeds, median TTFT (lowest to highest) |
+| Tope | Run único del kit, TTFT mediano | Tres seeds, TTFT mediano (del más bajo al más alto) |
 |---|---|---|
-| 8 | 677.61 ms | 209.98 ms (185.25 to 216.02) |
-| 32 | 390.38 ms | 416.37 ms (338.06 to 434.64) |
+| 8 | 677.61 ms | 209.98 ms (de 185.25 a 216.02) |
+| 32 | 390.38 ms | 416.37 ms (de 338.06 a 434.64) |

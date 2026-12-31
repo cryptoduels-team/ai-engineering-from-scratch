@@ -1,63 +1,63 @@
-# Write only from evidence
+# Escribe solo a partir de evidencia
 
-> The writer is not allowed to know anything. It may only arrange what search found.
+> Al escritor no se le permite saber nada. Solo puede ordenar lo que encontró la búsqueda.
 
-**Type:** Build
-**Languages:** Python
-**Stage:** 4 of 7 (core)
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Etapa:** 4 de 7 (core)
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-- `report_agent/citations.py`: read citation markers, split report sentences, and validate that every sentence cites a snippet that exists.
-- `report_agent/writer.py`: gather snippets for every facet, write sections from them, and render markdown.
+- `report_agent/citations.py`: leer marcadores de cita, dividir las oraciones del informe y validar que cada oración cita un fragmento que existe.
+- `report_agent/writer.py`: reunir fragmentos para cada facet, escribir secciones a partir de ellos y renderizar markdown.
 
-A finished sentence looks like this:
+Una oración terminada tiene este aspecto:
 
 ```text
 Each microVM runs its own guest kernel [S4].
 ```
 
-## Why it matters
+## Por qué importa
 
-The most common failure in generated reports is a fluent sentence with no source, or a source attached to a sentence it does not support. The fix is structural, not a better prompt: define a citation format, then reject any output that breaks it. Strong report systems enforce grounding in code, for example by making the writer work only from extracted, numbered evidence. Weak ones ask the model nicely and hope.
+El fallo más común en los informes generados es una oración fluida sin fuente, o una fuente adjunta a una oración que no respalda. El arreglo es estructural, no un mejor prompt: define un formato de cita y rechaza cualquier salida que lo incumpla. Los sistemas de informes sólidos imponen el anclaje en el código, por ejemplo obligando al escritor a trabajar solo con evidencia extraída y numerada. Los débiles piden amablemente al modelo y esperan que salga bien.
 
-This stage builds an extractive writer: every sentence is a snippet, copied, with its id. It is boring on purpose. It gives you a report that is correct by construction, and a validator you will keep when you swap in a model that writes real prose.
+Esta etapa construye un escritor extractivo: cada oración es un fragmento, copiado, con su id. Es aburrido a propósito. Te da un informe correcto por construcción y un validador que conservarás cuando sustituyas el escritor por un modelo que redacte prosa real.
 
-## The citation contract
+## El contrato de citas
 
-| Rule | Example that fails |
+| Regla | Ejemplo que falla |
 |---|---|
-| Every sentence ends with one or more markers, then a period | `Containers share a kernel.` |
-| Every marker names a known snippet | `Containers share a kernel [S99].` |
-| Headings are not sentences | `## Overview` is skipped |
+| Cada oración termina con uno o más marcadores y luego un punto | `Containers share a kernel.` |
+| Cada marcador nombra un fragmento conocido | `Containers share a kernel [S99].` |
+| Los encabezados no son oraciones | `## Overview` se omite |
 
-`validate_citations(markdown, snippet_ids)` returns a list of `CitationError(sentence, reason)` with reasons `uncited` or `dangling:S99`. An empty list means valid.
+`validate_citations(markdown, snippet_ids)` devuelve una lista de `CitationError(sentence, reason)` con motivos `uncited` o `dangling:S99`. Una lista vacía significa válido.
 
-One subtle split: `user-space kernel` starts lowercase, so "... workloads [S1]. user-space kernel is ..." must still split after `[S1].`. Treat a closing marker plus period as a boundary no matter what comes next.
+Una división sutil: `user-space kernel` empieza en minúscula, así que "... workloads [S1]. user-space kernel is ..." debe dividirse igualmente después de `[S1].`. Trata un marcador de cierre seguido de punto como límite sin importar lo que venga después.
 
-## Gathering snippets per facet
+## Reunir fragmentos por facet
 
 ```python
 top_docs = [doc_id for doc_id, _ in index.search(plan.question, k=k_docs)]
 for facet in plan.facets:
     candidates = extract_snippets(plan.question + " " + facet.query(), index,
                                   per_doc=per_doc, doc_ids=top_docs)
-    # skip spans already used, stop below relative_floor * best score,
-    # keep per_facet, renumber S1, S2, ... across the whole report
+    # Omite los fragmentos ya usados. Detente si la puntuación baja de relative_floor * la mejor puntuación.
+    # Conserva per_facet por aspecto y vuelve a numerar las fuentes de todo el informe: S1, S2, ...
 ```
 
-Searching the whole question once keeps every section on topic. The facet only changes which sentences win inside those documents. Renumbering across facets means `S3` means one thing in the whole report.
+Buscar la pregunta completa una vez mantiene todas las secciones en el tema. El facet solo cambia qué oraciones ganan dentro de esos documentos. Renumerar entre facets hace que `S3` signifique una sola cosa en todo el informe.
 
 ```figure
 pj-rra-cited-writer
 ```
 
-## Follow the mechanism
+## Sigue el mecanismo
 
-The snippet registry is a primary-key table. The writer uses ids as foreign keys, and the validator checks referential integrity. Deduplicate by `(doc_id, start, end)` before assigning ids across facets, because separately numbered duplicates look like independent evidence when they are not.
+La primera línea es una tabla de clave primaria. El escritor usa los ids como claves foráneas y el validador comprueba la integridad referencial. Deduplica por `(doc_id, start, end)` antes de asignar ids entre facets, porque los duplicados numerados por separado parecen evidencia independiente cuando no lo son.
 
-## Your task
+## Tu tarea
 
 ```python
 # citations.py
@@ -74,52 +74,52 @@ def write_report(plan, snippets_by_facet, max_sentences=3) -> Report: ...
 def to_markdown(report) -> str: ...
 ```
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py research-report-agent --stage 4 --path my-report-agent
 ```
 
-One test checks that the writer invents nothing: every sentence must equal its snippet text with whitespace collapsed.
+Una prueba comprueba que el escritor no inventa nada: cada oración debe coincidir con el texto de su fragmento con los espacios en blanco colapsados.
 
-## What you should see
+## Resultado esperado
 
-Stage 4 passes 12 Python tests, and all preceding stages still pass. A clean extractive report yields no citation errors. A sentence without a marker yields `uncited`; `[S99]` yields `dangling:S99`. Every report sentence equals its source snippet after whitespace normalization.
+La etapa 4 supera 12 pruebas de Python y todas las etapas anteriores siguen pasando. Un informe extractivo limpio no produce errores de cita. Una oración sin marcador produce `uncited`; `[S99]` produce `dangling:S99`. Cada oración del informe coincide con su fragmento de origen tras normalizar los espacios en blanco.
 
-## Check yourself
+## Comprueba tu razonamiento
 
-1. Why does the validator live in its own module instead of inside the writer?
-2. What does an extractive writer lose compared with a model that paraphrases?
-3. How would you let a model rewrite sentences while keeping the contract?
+1. ¿Por qué el validador vive en su propio módulo en lugar de dentro del escritor?
+2. ¿Qué pierde un escritor extractivo frente a un modelo que parafrasea?
+3. ¿Cómo dejarías que un modelo reescriba oraciones sin romper el contrato?
 
-## Going further
+## Para ir más lejos
 
-- Add a model-backed writer that receives only the numbered snippets and must return sentences in the citation format. Run the validator on its output and retry once on failure.
-- Merge two snippets that say the same thing into one sentence with two markers, `[S2][S5]`.
+- Añade un escritor respaldado por modelo que reciba solo los fragmentos numerados y deba devolver oraciones en el formato de cita. Ejecuta el validador sobre su salida y reintenta una vez si falla.
+- Fusiona dos fragmentos que dicen lo mismo en una oración con dos marcadores, `[S2][S5]`.
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Complete [stage 3](../../03-plan-the-research/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Completa primero la [etapa 3](../../03-plan-the-research/docs/en.md).
 
-A sentence in the report must carry snippet ids that exist in the evidence ledger. The writer selects evidence for each facet; it does not invent a new 15-minute policy when only the 60-minute source exists.
+Una oración del informe debe llevar ids de fragmento que existan en el libro de evidencia. El escritor selecciona evidencia para cada facet; no inventa una política nueva de 15 minutos cuando solo existe la fuente de 60 minutos.
 
 ```text
 before corpus -> "tokens expire after 60 minutes" [S1]
 after corpus -> "tokens expire after 15 minutes" [S1]
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Track citation ids with source spans, not just their display number. Deduplicate repeated sentences across sections without losing evidence.
+Rastrea los ids de cita con sus rangos de origen, no solo con su número visible. Deduplica oraciones repetidas entre secciones sin perder evidencia.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py research-report-agent --stage 4 --path learning-artifacts/research-report-agent
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Why can the same display id S1 refer to different evidence in two separate runs?
+¿Por qué el mismo id visible S1 puede referirse a evidencia distinta en dos ejecuciones separadas?

@@ -1,11 +1,11 @@
 # Visión auto-supervisada — SimCLR, DINO, MAE
 
-> Las etiquetas son el cuello de botella de la visión supervisada. El preentrenamiento auto-supervisado las elimina: aprende características visuales a partir de 100M de imágenes sin etiquetar y hace fine-tuning con 10k etiquetadas.
+> Las etiquetas son el cuello de botella de la visión supervisada. El preentrenamiento auto-supervisado las elimina: aprende características visuales a partir de 100M de imágenes sin etiquetar y hace un ajuste fino con 10k etiquetadas.
 
-**Type:** Learn + Build
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 04 (Clasificación de imágenes), Fase 4 Lección 14 (ViT)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 04 (Clasificación de imágenes), Fase 4 Lección 14 (ViT)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -16,9 +16,9 @@
 
 ## El problema
 
-ImageNet supervisado tiene 1,3M de imágenes etiquetadas, cuyo anotado costó un estimado de 10M de dólares. Los conjuntos de datos médicos e industriales son más pequeños y aún más caros de etiquetar. Todos los equipos de visión se hacen la misma pregunta: ¿podemos preentrenar con datos baratos sin etiquetar — fotogramas de YouTube, rastreos web, grabaciones de webcams, barridos satelitales — y luego hacer fine-tuning con un conjunto etiquetado pequeño?
+ImageNet supervisado tiene 1,3M de imágenes etiquetadas, cuyo anotado costó un estimado de 10M de dólares. Los conjuntos de datos médicos e industriales son más pequeños y aún más caros de etiquetar. Todos los equipos de visión se hacen la misma pregunta: ¿podemos preentrenar con datos baratos sin etiquetar — fotogramas de YouTube, rastreos web, grabaciones de webcams, barridos satelitales — y luego hacer un ajuste fino con un conjunto etiquetado pequeño?
 
-El aprendizaje auto-supervisado es la respuesta. Un ViT auto-supervisado moderno entrenado en LAION o JFT alcanza o supera la exactitud supervisada de ImageNet tras el fine-tuning. También transfiere mejor a tareas downstream (detección, segmentación, profundidad) que el preentrenamiento supervisado. DINOv2 (Meta, 2023) y MAE (Meta, 2022) son la opción por defecto actual en producción para características visuales transferibles.
+El aprendizaje auto-supervisado es la respuesta. Un ViT auto-supervisado moderno entrenado en LAION o JFT alcanza o supera la exactitud supervisada de ImageNet tras el ajuste fino. También transfiere mejor a tareas downstream (detección, segmentación, profundidad) que el preentrenamiento supervisado. DINOv2 (Meta, 2023) y MAE (Meta, 2022) son la opción por defecto actual en producción para características visuales transferibles.
 
 El cambio conceptual es que la tarea de pretexto — aquello para lo que se entrena el modelo — no tiene por qué ser la tarea downstream. Lo que importa es que obligue al modelo a aprender características útiles. Predecir el color de imágenes en escala de grises, rotar imágenes y pedirle al modelo que clasifique la rotación, enmascarar parches y reconstruirlos — todos han funcionado. Los tres enfoques que escalan son el aprendizaje contrastivo, la destilación profesor-alumno y la reconstrucción enmascarada.
 
@@ -28,9 +28,9 @@ El cambio conceptual es que la tarea de pretexto — aquello para lo que se entr
 
 ```mermaid
 flowchart LR
-    A["Contrastive<br/>SimCLR, MoCo, CLIP"] --> AT["positive pairs<br/>(same image, 2 augs)<br/>pulled together,<br/>negatives pushed apart"]
-    B["Teacher-student<br/>DINO, BYOL, iBOT"] --> BT["student predicts<br/>teacher's output;<br/>teacher is EMA of student"]
-    C["Masked reconstruction<br/>MAE, BEiT, SimMIM"] --> CT["mask 75% of patches;<br/>reconstruct pixel or<br/>token targets"]
+    A["Contrastivo<br/>SimCLR, MoCo, CLIP"] --> AT["pares positivos<br/>(misma imagen, 2 aumentaciones)<br/>se acercan,<br/>los negativos se alejan"]
+    B["Profesor-estudiante<br/>DINO, BYOL, iBOT"] --> BT["el estudiante predice<br/>la salida del profesor;<br/>el profesor es la EMA del estudiante"]
+    C["Reconstrucción enmascarada<br/>MAE, BEiT, SimMIM"] --> CT["enmascara el 75 % de los parches;<br/>reconstruye objetivos de píxel<br/>o de token"]
 
     style A fill:#dbeafe,stroke:#2563eb
     style B fill:#fef3c7,stroke:#d97706
@@ -42,12 +42,12 @@ flowchart LR
 Toma una imagen, aplica dos aumentaciones aleatorias y obtén dos vistas. Pasa ambas por el mismo encoder más una cabeza de proyección. Minimiza una pérdida que dice «estos dos embeddings deberían estar cerca» y «este embedding debería estar lejos de los embeddings de todas las demás imágenes del batch».
 
 ```
-Loss for positive pair (z_i, z_j) among 2N views per batch:
+Pérdida para el par positivo (z_i, z_j) entre 2N vistas por batch:
 
    L_ij = -log( exp(sim(z_i, z_j) / tau) / sum_k in batch \ {i} exp(sim(z_i, z_k) / tau) )
 
-sim = cosine similarity
-tau = temperature (0.1 standard)
+sim = similitud coseno
+tau = temperatura (0.1 estándar)
 ```
 
 Esta es la pérdida InfoNCE. Requiere muchos negativos por positivo, así que el tamaño de batch importa — SimCLR necesita 512-8192. MoCo introdujo una cola de momentum con batches anteriores para desacoplar la cantidad de negativos del tamaño del batch.
@@ -72,9 +72,9 @@ DINO es lo que DINOv2 escala, sobre 142M de imágenes curadas. Las característi
 Enmascara el 75% de los parches de una entrada ViT. Pasa solo el 25% visible por el encoder. Un decoder pequeño recibe la salida del encoder más tokens de máscara en las posiciones enmascaradas, y se entrena para reconstruir los píxeles de los parches enmascarados.
 
 ```
-Encoder:  visible 25% of patches -> features
-Decoder:  features + mask tokens at masked positions -> reconstructed pixels
-Loss:     MSE between reconstructed and original pixels on masked patches only
+Encoder:  el 25% visible de los parches -> características
+Decoder:  características + tokens de máscara en las posiciones enmascaradas -> píxeles reconstruidos
+Pérdida:  MSE entre píxeles reconstruidos y originales, solo en los parches enmascarados
 ```
 
 Decisiones de diseño clave que hacen funcionar MAE:
@@ -103,7 +103,7 @@ Tras el preentrenamiento auto-supervisado, la evaluación estándar es un **line
 - MAE ViT-L/16: ~76% (2022)
 - DINOv2 ViT-g/14: ~86% (2023)
 
-El linear probe es una medida pura de la calidad de las características; el fine-tuning suele añadir 2-5 puntos, pero también mezcla el efecto de reentrenar la cabeza.
+El linear probe es una medida pura de la calidad de las características; el ajuste fino suele añadir 2-5 puntos, pero también mezcla el efecto de reentrenar la cabeza.
 
 ```figure
 data-augmentation
@@ -211,16 +211,16 @@ processor = AutoImageProcessor.from_pretrained("facebook/dinov2-base")
 model = AutoModel.from_pretrained("facebook/dinov2-base")
 model.eval()
 
-# Per-image embeddings for zero-shot retrieval
+# Embeddings por imagen para recuperación sin ejemplos previos
 with torch.no_grad():
     inputs = processor(images=[pil_image], return_tensors="pt")
     outputs = model(**inputs)
     embedding = outputs.last_hidden_state[:, 0]  # CLS token
 ```
 
-El embedding resultante de 768 dimensiones es el backbone de los pipelines modernos de recuperación de imágenes, correspondencia densa y transferencia zero-shot. El fine-tuning sobre una tarea downstream rara vez necesita más que una cabeza lineal.
+El embedding resultante de 768 dimensiones es el backbone de los pipelines modernos de recuperación de imágenes, correspondencia densa y transferencia zero-shot. El ajuste fino sobre una tarea downstream rara vez necesita más que una cabeza lineal.
 
-Para embeddings imagen-texto, el equivalente es SigLIP u OpenCLIP; para fine-tuning al estilo MAE, el repositorio `timm` incluye todos los checkpoints de MAE.
+Para embeddings imagen-texto, el equivalente es SigLIP u OpenCLIP; para ajuste fino al estilo MAE, el repositorio `timm` incluye todos los checkpoints de MAE.
 
 ## Publícalo
 

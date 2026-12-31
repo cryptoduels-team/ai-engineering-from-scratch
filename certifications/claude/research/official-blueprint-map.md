@@ -1,93 +1,88 @@
-# Official Claude Certification Blueprint Map
+# Mapa del itinerario oficial de certificación de Claude
 
-> Source-of-truth notes for curriculum maintainers. Verify again before every release.
+> Notas de referencia para quienes mantienen el currículo. Vuelve a verificar antes de cada publicación.
 
-**Verified:** 2026-08-09
-**Exam guide version:** 1.0
-**Effective:** July 2026
+**Verificado:** 2026-08-09
+**Versión de la guía del examen:** 1.0
+**Vigencia:** julio de 2026
 
-## Official Guides
+## Guías oficiales
 
-- [CCAO-F exam guide](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542847%2FClaude+Certified+Associate+%E2%80%93+Foundations+Exam+Guide.pdf)
-- [CCDV-F exam guide](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf)
-- [CCAR-F exam guide](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542750%2FClaude+Certified+Architect+%E2%80%93+Foundations+Exam+Guide.pdf)
-- [CCAR-P exam guide](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542810%2FClaude+Certified+Architect+%E2%80%93+Professional+Exam+Guide.pdf)
+- [Guía del examen CCAO-F](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542847%2FClaude+Certified+Associate+%E2%80%93+Foundations+Exam+Guide.pdf)
+- [Guía del examen CCDV-F](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf)
+- [Guía del examen CCAR-F](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542750%2FClaude+Certified+Architect+%E2%80%93+Foundations+Exam+Guide.pdf)
+- [Guía del examen CCAR-P](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542810%2FClaude+Certified+Architect+%E2%80%93+Professional+Exam+Guide.pdf)
 
-## Coverage Strategy
+## Estrategia de cobertura
 
-The repository already has strong foundations for prompting, structured
-output, context engineering, evaluation, agents, tool design, MCP, security,
-RAG, observability, and production operations. The certification section does
-three jobs that the phase curriculum should not:
+El repositorio ya tiene fundamentos sólidos en prompting, salida estructurada,
+ingeniería de contexto, evaluación, agentes, diseño de herramientas, MCP,
+seguridad, RAG, observabilidad y operaciones de producción. La sección de
+certificación hace tres cosas que el currículo de fases no debe hacer:
 
-1. It frames each topic as a blueprint decision under exam-style constraints.
-2. It fills Claude-specific product, API, configuration, and lifecycle gaps.
-3. It assembles role-specific capstones and weighted assessments.
+1. Enmarca cada tema como una decisión de itinerario bajo restricciones al estilo del examen.
+2. Cubre las lagunas específicas de producto, API, configuración y ciclo de vida de Claude.
+3. Ensambla proyectos finales por rol y evaluaciones ponderadas.
 
-The most important gaps found in the existing course were:
+Las lagunas más importantes que se encontraron en el curso existente fueron:
 
-- Claude chat, research, Projects, Artifacts, and project knowledge maintenance.
-- A cohesive Messages API state machine, including content blocks, stop reasons,
-  tool continuations, streaming, thinking, caching, and batch tradeoffs.
-- Claude Code configuration precedence, Rules, Skills, Commands, Agents,
-  memory, headless execution, and CI workflows.
-- Business discovery, stakeholder communication, architecture defense,
-  implementation handoff, and operational ownership.
+- Chat de Claude, investigación, Projects, Artifacts y mantenimiento del conocimiento del proyecto.
+- Una máquina de estados coherente de Messages API, con bloques de contenido, razones de detención, continuaciones de herramientas, streaming, pensamiento, caché y compromisos de lotes.
+- Precedencia de configuración de Claude Code, Rules, Skills, Commands, Agents, memoria, ejecución sin interfaz y flujos de CI.
+- Descubrimiento de negocio, comunicación con partes interesadas, defensa de la arquitectura, traspaso de implementación y propiedad operativa.
 
-A second pass against the current Anthropic Academy catalog added product-surface
-depth without changing the public blueprint:
+Una segunda pasada contra el catálogo vigente de Anthropic Academy añadió
+profundidad de superficies de producto sin cambiar el itinerario público:
 
-- Direct Claude, Amazon Bedrock, Google Vertex AI, and Microsoft Foundry
-  deployment decisions.
-- SDK, REST, streaming, asynchronous, multimodal, Files API, Tool Runner, and
-  managed-agent access patterns.
-- Advanced MCP sampling, roots, notifications, Inspector, Streamable HTTP, and
-  stateful-versus-stateless deployment decisions.
-- Current Claude Code operating controls, real Skill authoring, subagent
-  contracts, and team distribution.
-- A four-property diagnostic for next-token prediction, knowledge, working
-  memory, and steerability.
+- Decisiones de despliegue entre Claude directo, Amazon Bedrock, Google Vertex AI y Microsoft Foundry.
+- Patrones de acceso por SDK, REST, streaming, asíncrono, multimodal, Files API, Tool Runner y agentes gestionados.
+- Sampling, roots, notificaciones, Inspector, Streamable HTTP y decisiones de despliegue con estado frente a sin estado en MCP avanzado.
+- Controles operativos vigentes de Claude Code, autoría real de Skills, contratos de subagentes y distribución en equipos.
+- Un diagnóstico de cuatro propiedades para la predicción del siguiente token, el conocimiento, la memoria de trabajo y la direccionalidad.
 
-## Existing Deep Dives
+## Profundizaciones existentes
 
-Use these instead of duplicating their from-scratch teaching:
+Úsalas en lugar de duplicar su enseñanza desde cero:
 
-| Capability | Existing lesson paths |
+| Capacidad | Rutas de lecciones existentes |
 |------------|-----------------------|
-| Prompting and few-shot reasoning | `phases/11-llm-engineering/01-prompt-engineering`, `phases/11-llm-engineering/02-few-shot-cot` |
-| Structured outputs | `phases/11-llm-engineering/03-structured-outputs`, `phases/13-tools-and-protocols/04-structured-output` |
-| Context and caching | `phases/11-llm-engineering/05-context-engineering`, `phases/11-llm-engineering/11-caching-cost`, `phases/11-llm-engineering/15-prompt-caching` |
-| Evaluation | `phases/11-llm-engineering/10-evaluation`, `phases/14-agent-engineering/30-eval-driven-agent-development` |
-| Agent loops and orchestration | `phases/14-agent-engineering/01-the-agent-loop`, `phases/14-agent-engineering/12-anthropic-workflow-patterns`, `phases/14-agent-engineering/28-orchestration-patterns` |
+| Prompting y razonamiento con pocos ejemplos | `phases/11-llm-engineering/01-prompt-engineering`, `phases/11-llm-engineering/02-few-shot-cot` |
+| Salidas estructuradas | `phases/11-llm-engineering/03-structured-outputs`, `phases/13-tools-and-protocols/04-structured-output` |
+| Contexto y caché | `phases/11-llm-engineering/05-context-engineering`, `phases/11-llm-engineering/11-caching-cost`, `phases/11-llm-engineering/15-prompt-caching` |
+| Evaluación | `phases/11-llm-engineering/10-evaluation`, `phases/14-agent-engineering/30-eval-driven-agent-development` |
+| Bucles de agente y orquestación | `phases/14-agent-engineering/01-the-agent-loop`, `phases/14-agent-engineering/12-anthropic-workflow-patterns`, `phases/14-agent-engineering/28-orchestration-patterns` |
 | Claude Agent SDK | `phases/14-agent-engineering/17-claude-agent-sdk` |
-| Tool and MCP design | `phases/13-tools-and-protocols/01-the-tool-interface`, `phases/13-tools-and-protocols/05-tool-schema-design`, `phases/13-tools-and-protocols/06-mcp-fundamentals`, `phases/13-tools-and-protocols/07-building-an-mcp-server`, `phases/13-tools-and-protocols/11-mcp-sampling`, `phases/13-tools-and-protocols/12-mcp-roots-and-elicitation` |
-| Security and approvals | `phases/14-agent-engineering/27-prompt-injection-defense`, `phases/15-autonomous-systems/10-claude-code-permission-modes`, `phases/17-infrastructure-and-production/25-security-secrets-audit` |
-| RAG and retrieval | `phases/11-llm-engineering/06-rag`, `phases/11-llm-engineering/07-advanced-rag`, `phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense` |
-| Observability and operations | `phases/17-infrastructure-and-production/13-llm-observability`, `phases/17-infrastructure-and-production/23-sre-for-ai`, `phases/17-infrastructure-and-production/27-finops-llms` |
+| Diseño de herramientas y MCP | `phases/13-tools-and-protocols/01-the-tool-interface`, `phases/13-tools-and-protocols/05-tool-schema-design`, `phases/13-tools-and-protocols/06-mcp-fundamentals`, `phases/13-tools-and-protocols/07-building-an-mcp-server`, `phases/13-tools-and-protocols/11-mcp-sampling`, `phases/13-tools-and-protocols/12-mcp-roots-and-elicitation` |
+| Seguridad y aprobaciones | `phases/14-agent-engineering/27-prompt-injection-defense`, `phases/15-autonomous-systems/10-claude-code-permission-modes`, `phases/17-infrastructure-and-production/25-security-secrets-audit` |
+| RAG y recuperación | `phases/11-llm-engineering/06-rag`, `phases/11-llm-engineering/07-advanced-rag`, `phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense` |
+| Observabilidad y operaciones | `phases/17-infrastructure-and-production/13-llm-observability`, `phases/17-infrastructure-and-production/23-sre-for-ai`, `phases/17-infrastructure-and-production/27-finops-llms` |
 
-## Track Emphasis
+## Énfasis por ruta
 
 ### CCAO-F
 
-The highest-weight domain is output evaluation and validation at 21 percent.
-The route therefore spends more time on factual verification, bias checks,
-audience fit, appropriate formats, and human review than on prompt syntax.
+El dominio de mayor peso es evaluación y validación de salidas, con 21 por
+ciento. Por eso la ruta dedica más tiempo a la verificación factual, las
+comprobaciones de sesgo, el encaje con la audiencia, los formatos adecuados y la
+revisión humana que a la sintaxis de prompts.
 
 ### CCDV-F
 
-Applications and Integration is 33.1 percent. The route is protocol-first:
-Messages API state, application boundaries, SDK and REST behavior, session
-hygiene, configuration, tools, and production failure isolation.
+Aplicaciones e integración representa 33,1 por ciento. La ruta prioriza el
+protocolo: estado de Messages API, límites de la aplicación, comportamiento de
+SDK y REST, higiene de sesiones, configuración, herramientas y aislamiento de
+fallos en producción.
 
 ### CCAR-F
 
-The exam is organized around realistic scenarios. The route teaches a repeatable
-decision method across the six public scenario contexts, with the greatest time
-given to Agentic Architecture and Orchestration at 27 percent.
+El examen se organiza en torno a escenarios realistas. La ruta enseña un método
+de decisión repetible en los seis contextos públicos de escenario, con el mayor
+tiempo dedicado a Arquitectura y orquestación de agentes, con 27 por ciento.
 
 ### CCAR-P
 
-Integration is the largest single domain at 19 percent, but Professional is a
-full-lifecycle exam. The course connects discovery, architecture, prompting,
-RAG, evaluation, safety, stakeholder communication, Claude Code enablement,
-and operational ownership instead of treating them as isolated facts.
+Integración es el dominio individual más grande, con 19 por ciento, pero
+Professional es un examen de ciclo de vida completo. El curso conecta
+descubrimiento, arquitectura, prompting, RAG, evaluación, seguridad, comunicación
+con partes interesadas, habilitación de Claude Code y propiedad operativa en
+lugar de tratarlos como hechos aislados.

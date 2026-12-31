@@ -1,0 +1,102 @@
+{
+  "lesson": "22-embedding-models-deep-dive",
+  "title": "Modelos de embeddings — Análisis en profundidad de 2026",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué es un embedding denso?",
+      "options": [
+        "Un vector de tamaño fijo por texto donde la similitud coseno ordena los pasajes por proximidad semántica",
+        "Una matriz de alineación a nivel de token",
+        "Un peso disperso por token del vocabulario",
+        "Un grafo sobre los documentos"
+      ],
+      "correct": 0,
+      "explanation": "Los embeddings densos dan un vector por texto (típicamente de 384 a 3072 dimensiones); el coseno ordena la similitud."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué permite Matryoshka Representation Learning?",
+      "options": [
+        "Un softmax más rápido",
+        "Entrenamiento multilingüe",
+        "Reevaluación con cross-encoder",
+        "Truncar un embedding ya entrenado a sus primeras N dimensiones y obtener un embedding más pequeño que sigue siendo útil"
+      ],
+      "correct": 3,
+      "explanation": "El entrenamiento Matryoshka hace que las primeras N dimensiones del vector sean útiles por sí solas, lo que permite truncar de forma barata."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo puntúan los embeddings multi-vector (ColBERT) los pares consulta-documento?",
+      "options": [
+        "Coseno de los vectores de tokens con pooling medio",
+        "Entropía cruzada",
+        "MaxSim: para cada token de la consulta se busca el token del documento más similar y luego se suman los máximos",
+        "Distancia de Earth Mover"
+      ],
+      "correct": 2,
+      "explanation": "La interacción tardía estilo ColBERT usa MaxSim entre los vectores por token."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué genera BGE-M3 de forma simultánea?",
+      "options": [
+        "Solo un vector disperso",
+        "Solo un vector denso",
+        "Representaciones densas, dispersas y multi-vector (ColBERT) de un solo modelo en una única inferencia",
+        "Solo un vector ColBERT"
+      ],
+      "correct": 2,
+      "explanation": "BGE-M3 produce tres modos de recuperación desde un solo modelo, útil para la puntuación híbrida fusionada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué debes re-normalizar un vector truncado con Matryoshka antes de calcular la similitud del coseno?",
+      "options": [
+        "La truncación cambia la norma del vector; si no lo re-normalizas, el producto punto ya no equivale al coseno",
+        "El coseno ignora la normalización",
+        "La truncación rompe el entrenamiento",
+        "FAISS lo requiere, nada más"
+      ],
+      "correct": 0,
+      "explanation": "Re-normalizar después de la truncación restaura la norma unitaria, de modo que el producto punto vuelve a equivaler al coseno."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los modelos BGE suelen necesitar una cadena de prefijo del lado de la consulta?",
+      "options": [
+        "Para comprimir las consultas",
+        "Los prefijos cambian el comportamiento del tokenizador",
+        "Lo requiere FAISS",
+        "BGE se entrenó con un prompt de consulta explícito; omitirlo cuesta de 3 a 5 puntos de recall"
+      ],
+      "correct": 3,
+      "explanation": "Los modelos BGE esperan el prefijo 'Represent this sentence for searching...' en las consultas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué MTEB es necesario pero no suficiente para elegir un modelo de embeddings?",
+      "options": [
+        "MTEB solo cubre inglés",
+        "MTEB premia a los modelos más grandes",
+        "MTEB ignora la latencia",
+        "Los puestos del leaderboard son promedios entre muchas tareas; tu dominio específico puede ser distinto, así que siempre haz benchmark con tus datos"
+      ],
+      "correct": 3,
+      "explanation": "MTEB promedia entre tareas; una evaluación específica del dominio puede invertir el ranking."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo conviene agregar recuperación sparse con SPLADE junto a los embeddings densos?",
+      "options": [
+        "Solo en corpus pequeños",
+        "Siempre que el encoder sea multilingüe",
+        "Cuando las consultas están cargadas de palabras clave o contienen identificadores/códigos que los embeddings densos difuminan",
+        "Siempre que se use Matryoshka"
+      ],
+      "correct": 2,
+      "explanation": "SPLADE captura coincidencias léxicas y de palabras clave que los modelos densos pueden pasar por alto; combínalo con los densos mediante RRF."
+    }
+  ]
+}

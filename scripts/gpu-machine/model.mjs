@@ -266,13 +266,13 @@ export function simulate(input = {}) {
 }
 
 export const STEPS = [
-  { id: "in", name: "Prompt in", types: ["arrive"], hint: "A question comes in through the cable.", sound: "tap" },
-  { id: "tokens", name: "Words to numbers", types: ["tokenize"], hint: "The computer turns the words into numbers.", sound: "tik tik" },
-  { id: "room", name: "Find room", types: ["match", "queue", "admit"], hint: "The boss checks that the memory has room for this question.", sound: "click" },
-  { id: "send", name: "Send to the GPU", types: ["send"], hint: "The numbers zip over to the graphics chip.", sound: "zip" },
-  { id: "prefill", name: "Read the prompt", types: ["reuse", "prefill", "first"], hint: "The chip reads the whole question at once and writes notes to memory.", sound: "whirr" },
-  { id: "decode", name: "Write the answer", types: ["decode", "decode-rest"], hint: "For each new word, the chip reads all of its memory again.", sound: "whoosh" },
-  { id: "out", name: "Send it back", types: ["detok", "exit"], hint: "The numbers turn back into words and go home.", sound: "ding" },
+  { id: "in", name: "Entra la pregunta", types: ["arrive"], hint: "Una pregunta entra por el cable.", sound: "tap" },
+  { id: "tokens", name: "Palabras a números", types: ["tokenize"], hint: "El ordenador convierte las palabras en números.", sound: "tik tik" },
+  { id: "room", name: "Buscar sitio", types: ["match", "queue", "admit"], hint: "El jefe comprueba que la memoria tenga sitio para esta pregunta.", sound: "click" },
+  { id: "send", name: "Enviar a la GPU", types: ["send"], hint: "Los números viajan al chip gráfico.", sound: "zip" },
+  { id: "prefill", name: "Leer el prompt", types: ["reuse", "prefill", "first"], hint: "El chip lee la pregunta entera de una vez y escribe notas en la memoria.", sound: "whirr" },
+  { id: "decode", name: "Escribir la respuesta", types: ["decode", "decode-rest"], hint: "Por cada palabra nueva, el chip vuelve a leer toda su memoria.", sound: "whoosh" },
+  { id: "out", name: "Devolverla", types: ["detok", "exit"], hint: "Los números vuelven a ser palabras y regresan a casa.", sound: "ding" },
 ];
 
 export function stepOf(type) {

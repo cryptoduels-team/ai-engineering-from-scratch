@@ -1,33 +1,33 @@
-# Apply a glossary to translation proposals
+# Aplica un glosario a las propuestas de traducción
 
-Stage 2 of 4. Apply a reviewed glossary to supplied translation proposals.
+Etapa 2 de 4. Aplica un glosario revisado a las propuestas de traducción suministradas.
 
-## Build the mechanism
+## Construye el mecanismo
 
-An independently authored Spanish proposal says "Abre el map". The glossary map→mapa changes that residual term to "Abre el mapa".
+Una propuesta en español escrita de forma independiente dice "Abre el map". El glosario map→mapa cambia ese término residual a "Abre el mapa".
 
 ```figure
 pj-subtitle-localization-desk-2
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; la evaluación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement propose(cues,translations,glossary). No provider is required; translations are supplied target-language text, not invented machine output.
+Implementa propose(cues,translations,glossary). No se requiere ningún proveedor; las traducciones son texto de destino suministrado, no salida de máquina inventada.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto suministra la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén las funciones anteriores pasando, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py subtitle-localization-desk --stage 2 --path learning-artifacts/subtitle-localization-desk --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demostración, límites, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-A glossary cannot translate grammar or meaning. Missing proposals keep source text and a translation_missing flag.
+Un glosario no puede traducir la gramática ni el significado. Las propuestas ausentes conservan el texto de origen y una marca translation_missing.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Sustituye la ruta de muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

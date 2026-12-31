@@ -2,10 +2,10 @@
 
 > La descomposición multiagente más común en 2026: un agente planifica, otro ejecuta, otro critica o verifica. MetaGPT (arXiv:2308.00352) lo formaliza como SOP codificados en prompts de rol — Product Manager, Architect, Project Manager, Engineer, QA Engineer — siguiendo `Code = SOP(Team)`. ChatDev (arXiv:2307.07924) encadena diseñador, programador, revisor y tester mediante una "chat chain" (cadena de chat) con "dehalucinación comunicativa" (los agentes solicitan explícitamente los detalles faltantes). El verificador es el rol que sostiene todo: Cemri et al. (MAST, arXiv:2503.13657) muestran que todo fallo multiagente puede rastrearse hasta una verificación ausente o rota. PwC reportó una ganancia de precisión de 7× (10% → 70%) gracias a bucles de validación estructurados en CrewAI.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 04 (Primitive Model), Fase 16 · 05 (Supervisor)
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 04 (Primitive Model), Fase 16 · 05 (Supervisor)
+**Tiempo:** ~60 minutos
 
 ## Problema
 

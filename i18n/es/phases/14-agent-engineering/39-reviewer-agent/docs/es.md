@@ -24,11 +24,11 @@ La aceptación es necesaria, no suficiente. El revisor hace las preguntas que la
 
 ```mermaid
 flowchart LR
-  Builder[Builder Agent] --> Artifacts[diff + state + feedback + verdict]
-  Artifacts --> Reviewer[Reviewer Agent]
+  Builder[Agente de implementación] --> Artifacts[Cambios, estado, resultados y dictamen]
+  Artifacts --> Reviewer[Agente revisor]
   Reviewer --> Rubric[reviewer_checklist.md]
   Reviewer --> Report[review_report.json]
-  Report --> Human[Human Sign-Off]
+  Report --> Human[Aprobación humana]
 ```
 
 ### Rúbrica del revisor

@@ -1,0 +1,90 @@
+{
+  "lesson": "30-eval-driven-agent-development",
+  "title": "Desarrollo de agentes guiado por evaluaciones",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las tres capas de evaluación que nombra la lección?",
+      "options": [
+        "Unitaria, integración, extremo a extremo",
+        "Smoke, regresión, aceptación",
+        "Pre, check, post",
+        "Benchmarks estáticos, evaluaciones offline personalizadas, evaluaciones online en producción"
+      ],
+      "correct": 3,
+      "explanation": "Estáticos (SWE-bench, GAIA), offline personalizados (LLM-judge, exec, trajectory), online (replays, alertas, costo/latencia)."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el punto de partida recomendado por Anthropic?",
+      "options": [
+        "Empieza con debate multiagente",
+        "Empieza con prompts simples, optimízalos con una evaluación exhaustiva y agrega sistemas agénticos de varios pasos solo cuando sea necesario",
+        "Empieza solo con un modelo frontier",
+        "Empieza con orquestación jerárquica"
+      ],
+      "correct": 1,
+      "explanation": "Anthropic dice explícitamente que la evaluación es el bucle externo que impulsa todas las demás decisiones."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el bucle estrecho evaluador-optimizador?",
+      "options": [
+        "El proponente genera la salida, el evaluador la juzga y se refina hasta que el evaluador la aprueba (Self-Refine generalizado)",
+        "Muestrear, ordenar, deduplicar",
+        "Cache, reintento, fallo",
+        "Entrenar, evaluar, desplegar"
+      ],
+      "correct": 0,
+      "explanation": "Es Self-Refine generalizado: cualquier flujo puede envolverse en propose-judge-refine."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la mejor práctica en 2026 sobre dónde viven las evaluaciones?",
+      "options": [
+        "Propiedad exclusiva del equipo de QA",
+        "Ejecutarlas solo de forma trimestral",
+        "Junto al código, ejecutarse en CI en cada PR y condicionar los merges a las puntuaciones de evaluación",
+        "Solo en un dashboard aparte del proveedor"
+      ],
+      "correct": 2,
+      "explanation": "Ubicadas junto al código, con gate en CI y seguimiento de regresiones: ese es el estándar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la lección advierte contra un juez LLM sin fundamentación?",
+      "options": [
+        "Viola la licencia Apache 2.0",
+        "Los jueces también alucinan; combínalo con el patrón CRITIC para que el juicio se apoye en herramientas externas",
+        "Es demasiado lento",
+        "Solo funciona en GPUs"
+      ],
+      "correct": 1,
+      "explanation": "Se aplica CRITIC (Lección 5): la verificación fundamentada en herramientas mantiene honesto al juez."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el peligro de sobreajustar a las evaluaciones?",
+      "options": [
+        "Los índices vectoriales se fragmentan",
+        "El costo de cómputo aumenta",
+        "La latencia cae demasiado",
+        "Optimizar para el conjunto de evaluaciones se aleja de la utilidad en producción; rota los casos"
+      ],
+      "correct": 3,
+      "explanation": "Rotar el conjunto de evaluaciones mantiene la optimización alineada con la realidad de producción."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las evaluaciones inestables causan problemas?",
+      "options": [
+        "Exceden la ventana de contexto",
+        "No pueden acceder a la base de datos",
+        "Duplican el costo de inferencia",
+        "Los casos no deterministas generan falsas alarmas; fija las semillas y guarda una instantánea del estado"
+      ],
+      "correct": 3,
+      "explanation": "La inestabilidad hace ilegibles las regresiones; se requiere determinismo (semillas, instantáneas del estado)."
+    }
+  ]
+}

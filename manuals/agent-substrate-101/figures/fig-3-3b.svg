@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 352" role="img" aria-labelledby="fig-3-3b-title fig-3-3b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-3-3b-title">Cuánto le cuesta al llamador un suspend síncrono</title>
-  <desc id="fig-3-3b-desc">Segundos hasta que kubectl ate suspend actor regresa, contra los MiB de memoria aleatoria que retiene el actor, en el guest servidor x86. Cada uno de los 75 suspends es un punto pequeño, y una línea une las medianas. El suspend asíncrono por defecto regresa cuando el snapshot está en el node, y su mediana es 0.34 s a 0 MiB, 0.50 s a 50 MiB, 0.79 s a 200 MiB, 1.17 s a 500 MiB, 1.95 s a 1000 MiB, con diez suspends para cada tamaño. Con --mode sync el comando regresa tras el upload al object store, y su mediana es 0.40 s a 0 MiB, 1.03 s a 50 MiB, 2.02 s a 200 MiB, 3.59 s a 500 MiB, 6.41 s a 1000 MiB, con cinco suspends para cada tamaño. A 1000 MiB el suspend síncrono toma 4.5 s más.</desc>
+  <desc id="fig-3-3b-desc">Segundos hasta que kubectl ate suspend actor regresa, contra los MiB de memoria aleatoria que retiene el actor, en el guest servidor x86. Cada uno de los 75 suspends es un punto pequeño, y una línea une las medianas. El suspend asíncrono por defecto regresa cuando el snapshot está en el node, y su mediana es 0.34 s a 0 MiB, 0.50 s a 50 MiB, 0.79 s a 200 MiB, 1.17 s a 500 MiB, 1.95 s a 1000 MiB, con diez suspends para cada tamaño. Con --mode sync el comando regresa tras la subida al object store, y su mediana es 0.40 s a 0 MiB, 1.03 s a 50 MiB, 2.02 s a 200 MiB, 3.59 s a 500 MiB, 6.41 s a 1000 MiB, con cinco suspends para cada tamaño. A 1000 MiB el suspend síncrono toma 4.5 s más.</desc>
   <defs><marker id="fig-3-3b-head-ink-soft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink-soft, #4a4a4a)"/></marker></defs>
   <line x1="46" y1="310" x2="486" y2="310" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="40" y="314" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0</text>
@@ -115,7 +115,7 @@
   <circle cx="482" cy="241.76" r="1.9" fill="var(--m-violet-ink, #5b4fa3)"/>
   <text x="500" y="97.73" font-size="11.5" font-weight="700" fill="var(--m-teal-ink, #18696a)">--mode sync</text>
   <text x="500" y="112.73" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">6.41 s mediana de 5</text>
-  <text x="500" y="126.73" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tras el upload</text>
+  <text x="500" y="126.73" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tras la subida</text>
   <text x="500" y="248.19" font-size="11.5" font-weight="700" fill="var(--m-violet-ink, #5b4fa3)">async, el default</text>
   <text x="500" y="263.19" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">1.95 s mediana de 10</text>
   <text x="500" y="277.19" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">snapshot en el node</text>
@@ -123,7 +123,7 @@
   <rect class="m-knock" x="340.14" y="162.38" width="118.86" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="456" y="172.96" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">4.5 s más de espera</text>
   <rect class="m-knock" x="375.78" y="176.38" width="83.22" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="456" y="186.96" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">por el upload</text>
+  <text x="456" y="186.96" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">por la subida</text>
   <circle cx="57.8" cy="56.25" r="1.9" fill="var(--m-ink-soft, #4a4a4a)"/>
   <text x="66.8" y="60.25" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un suspend</text>
   <line x1="142.8" y1="56.25" x2="160.8" y2="56.25" stroke="var(--m-ink-soft, #4a4a4a)" stroke-width="1.8"/>

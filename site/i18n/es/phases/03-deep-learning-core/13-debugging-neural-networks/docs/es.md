@@ -2,15 +2,15 @@
 
 > Tu red compiló. Se ejecutó. Produjo un número. El número está mal y nada falló. Bienvenido al tipo más difícil de depuración -- el tipo donde no hay mensaje de error.
 
-**Type:** Build
-**Languages:** Python, PyTorch
-**Prerequisites:** Fase 03 Lecciones 01-10 (especialmente retropropagación, funciones de pérdida y optimizadores)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, PyTorch
+**Prerrequisitos:** Fase 03 Lecciones 01-10 (especialmente retropropagación, funciones de pérdida y optimizadores)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
 - Diagnosticar fallos comunes de redes neuronales (pérdida NaN, curva de pérdida plana, sobreajuste, oscilación) usando estrategias sistemáticas de depuración
-- Aplicar la técnica "overfit one batch" (sobreajustar un solo batch) para verificar que tu arquitectura de modelo y tu bucle de entrenamiento son correctos
+- Aplicar la técnica "overfit one batch" (sobreajustar un solo lote) para verificar que tu arquitectura de modelo y tu bucle de entrenamiento son correctos
 - Inspeccionar magnitudes de gradientes, distribuciones de activaciones y normas de los pesos para identificar problemas de gradientes que se desvanecen o explotan
 - Construir una lista de comprobación de depuración que cubra el pipeline de datos, la arquitectura del modelo, la función de pérdida, el optimizador y la tasa de aprendizaje
 
@@ -36,18 +36,18 @@ La regla de oro: **empieza simple, añade complejidad de una pieza a la vez y ve
 
 ```mermaid
 flowchart TD
-    A["Loss not decreasing"] --> B{"Check learning rate"}
-    B -->|"Too high"| C["Loss oscillates or explodes"]
-    B -->|"Too low"| D["Loss barely moves"]
-    B -->|"Reasonable"| E{"Check gradients"}
-    E -->|"All zeros"| F["Dead ReLUs or vanishing gradients"]
-    E -->|"NaN/Inf"| G["Exploding gradients"]
-    E -->|"Normal"| H{"Check data pipeline"}
-    H -->|"Labels shuffled"| I["Random-chance accuracy"]
-    H -->|"Preprocessing bug"| J["Model learns noise"]
-    H -->|"Data is fine"| K{"Check architecture"}
-    K -->|"Too small"| L["Underfitting"]
-    K -->|"Too deep"| M["Optimization difficulty"]
+    A["La pérdida no disminuye"] --> B{"Revisa la tasa de aprendizaje"}
+    B -->|"Muy alta"| C["La pérdida oscila o se dispara"]
+    B -->|"Muy baja"| D["La pérdida apenas cambia"]
+    B -->|"Razonable"| E{"Revisa los gradientes"}
+    E -->|"Todos ceros"| F["ReLUs muertos o gradientes que se desvanecen"]
+    E -->|"NaN/Inf"| G["Gradientes que explotan"]
+    E -->|"Normal"| H{"Revisa el pipeline de datos"}
+    H -->|"Etiquetas barajadas"| I["Exactitud al azar"]
+    H -->|"Bug de <br/>preprocesamiento"| J["El modelo aprende ruido"]
+    H -->|"Los datos están bien"| K{"Revisa la arquitectura"}
+    K -->|"Muy pequeña"| L["Subajuste"]
+    K -->|"Muy profunda"| M["Dificultad de optimización"]
 ```
 
 ### Síntoma 1: la pérdida no disminuye
@@ -91,28 +91,28 @@ Compara tus gradientes analíticos (de la retropropagación) con los gradientes 
 Gradiente numérico para el parámetro `w`:
 
 ```math
-\text{grad\_numerical} = \frac{\text{loss}(w + \text{eps}) - \text{loss}(w - \text{eps})}{2 \cdot \text{eps}}
+\text{grad\_numérico} = \frac{\text{pérdida}(w + \text{eps}) - \text{pérdida}(w - \text{eps})}{2 \cdot \text{eps}}
 ```
 
 Métrica de concordancia (diferencia relativa):
 
 ```math
-\text{rel\_diff} = \frac{\lvert \text{grad\_analytical} - \text{grad\_numerical} \rvert}{\max(\lvert \text{grad\_analytical} \rvert, \lvert \text{grad\_numerical} \rvert, 10^{-8})}
+\text{dif\_rel} = \frac{\lvert \text{grad\_analítico} - \text{grad\_numérico} \rvert}{\max(\lvert \text{grad\_analítico} \rvert, \lvert \text{grad\_numérico} \rvert, 10^{-8})}
 ```
 
 Si `rel_diff < 1e-5`: correcto. Si `rel_diff > 1e-3`: casi con seguridad hay un bug.
 
 ```mermaid
 flowchart LR
-    A["Parameter w"] --> B["w + eps"]
+    A["Parámetro w"] --> B["w + eps"]
     A --> C["w - eps"]
-    B --> D["Forward pass"]
-    C --> E["Forward pass"]
+    B --> D["Pase hacia adelante"]
+    C --> E["Pase hacia adelante"]
     D --> F["loss+"]
     E --> G["loss-"]
     F --> H["(loss+ - loss-) / 2eps"]
     G --> H
-    H --> I["Compare to backprop gradient"]
+    H --> I["Compara con el gradiente de backprop"]
 ```
 
 ### Técnica 2: estadísticas de activaciones
@@ -132,19 +132,19 @@ Grafica la magnitud media del gradiente por capa. En una red sana, las magnitude
 
 ```mermaid
 graph LR
-    subgraph "Healthy Gradient Flow"
-        L1["Layer 1<br/>grad: 0.05"] --- L2["Layer 2<br/>grad: 0.04"] --- L3["Layer 3<br/>grad: 0.06"] --- L4["Layer 4<br/>grad: 0.05"]
+    subgraph "Flujo de gradiente saludable"
+        L1["Capa 1<br/>grad: 0.05"] --- L2["Capa 2<br/>grad: 0.04"] --- L3["Capa 3<br/>grad: 0.06"] --- L4["Capa 4<br/>grad: 0.05"]
     end
 ```
 
 ```mermaid
 graph LR
-    subgraph "Vanishing Gradient Flow"
-        V1["Layer 1<br/>grad: 0.0001"] --- V2["Layer 2<br/>grad: 0.003"] --- V3["Layer 3<br/>grad: 0.02"] --- V4["Layer 4<br/>grad: 0.08"]
+    subgraph "Flujo de gradiente que se desvanece"
+        V1["Capa 1<br/>grad: 0.0001"] --- V2["Capa 2<br/>grad: 0.003"] --- V3["Capa 3<br/>grad: 0.02"] --- V4["Capa 4<br/>grad: 0.08"]
     end
 ```
 
-### Técnica 4: el test de overfit-one-batch
+### Técnica 4: la prueba de sobreajuste con un solo lote
 
 La técnica de depuración más importante de todo el deep learning.
 
@@ -165,13 +165,13 @@ Leslie Smith (2017) propuso barrer la tasa de aprendizaje desde un valor muy peq
 
 ```mermaid
 graph TD
-    subgraph "LR Finder Plot"
+    subgraph "Gráfica del LR finder"
         direction LR
         A["1e-7: loss=2.3"] --> B["1e-5: loss=2.3"]
         B --> C["1e-3: loss=1.8"]
-        C --> D["1e-2: loss=0.9 -- steepest"]
+        C --> D["1e-2: loss=0.9, la más pronunciada"]
         D --> E["1e-1: loss=0.5"]
-        E --> F["1.0: loss=NaN -- too high"]
+        E --> F["1.0: loss=NaN, demasiado alta"]
     end
 ```
 
@@ -200,9 +200,9 @@ Estos son los bugs que consumen más horas colectivas en la comunidad de PyTorch
 | Pérdida NaN tras unos pasos | Tasa de aprendizaje demasiado alta | Reduce la LR 10x |
 | Pérdida NaN de inmediato | log(0) o división por cero | Añade epsilon a las operaciones de log/división |
 | Pérdida oscilando salvajemente | LR demasiado alta o batch demasiado pequeño | Reduce la LR, aumenta el tamaño del batch |
-| La pérdida disminuye y luego se estanca | LR demasiado alta para la fase de fine-tuning | Añade una programación de LR (decaimiento coseno o por pasos) |
+| La pérdida disminuye y luego se estanca | LR demasiado alta para la fase de ajuste fino | Añade una programación de LR (decaimiento coseno o por pasos) |
 | Exactitud de entrenamiento alta, de test baja | Sobreajuste | Añade dropout, weight decay, más datos |
-| Exactitud de entrenamiento = exactitud de test = azar | El modelo no aprende nada | Ejecuta el test de overfit-one-batch |
+| Exactitud de entrenamiento = exactitud de test = azar | El modelo no aprende nada | Ejecuta la prueba de sobreajuste con un solo lote |
 | Exactitud de entrenamiento = exactitud de test pero ambas bajas | Subajuste | Modelo más grande, más capas, más características |
 | Gradientes todos en cero | ReLUs muertas o grafo de cómputo desconectado | Cambia a LeakyReLU, revisa `.requires_grad` |
 | Sin memoria durante el entrenamiento | Batch demasiado grande o grafo no liberado | Reduce el tamaño del batch, usa `torch.no_grad()` para evaluación |
@@ -340,7 +340,7 @@ class NetworkDebugger:
         self.hooks.clear()
 ```
 
-### Paso 2: el test de overfit-one-batch
+### Paso 2: la prueba de sobreajuste con un solo lote
 
 ```python
 def overfit_one_batch(model, x_batch, y_batch, criterion, lr=0.01, steps=200):
@@ -656,7 +656,7 @@ for epoch in range(100):
 
 ### La lista de comprobación de depuración (antes del entrenamiento completo)
 
-1. Ejecuta el test de overfit-one-batch. Si falla, detente.
+1. Ejecuta la prueba de sobreajuste con un solo lote. Si falla, detente.
 2. Imprime un resumen del modelo -- verifica que el número de parámetros sea razonable.
 3. Ejecuta un único pase hacia adelante con datos aleatorios -- comprueba la forma de la salida.
 4. Entrena 5 épocas -- verifica que la pérdida disminuye.
@@ -674,7 +674,7 @@ Patrones clave de despliegue para la depuración:
 - Añade hooks de monitorización a los scripts de entrenamiento en producción
 - Registra estadísticas de activaciones y gradientes en W&B o TensorBoard cada N pasos
 - Implementa alertas automáticas para pérdida NaN, neuronas muertas (>80% en cero) o explosión de gradientes
-- Ejecuta siempre el test de overfit-one-batch al cambiar arquitecturas o pipelines de datos
+- Ejecuta siempre la prueba de sobreajuste con un solo lote al cambiar arquitecturas o pipelines de datos
 
 ## Ejercicios
 
@@ -707,5 +707,5 @@ Patrones clave de despliegue para la depuración:
 
 - Smith, "Cyclical Learning Rates for Training Neural Networks" (2017) -- el artículo que introduce el learning rate range test (LR finder)
 - Northcutt et al., "Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks" (2021) -- demuestra que el 3-6% de las etiquetas en ImageNet, CIFAR-10 y otros benchmarks importantes están mal
-- Zhang et al., "Understanding Deep Learning Requires Rethinking Generalization" (2017) -- el artículo que muestra que las redes neuronales pueden memorizar etiquetas aleatorias, razón por la cual el test de overfit-one-batch funciona
+- Zhang et al., "Understanding Deep Learning Requires Rethinking Generalization" (2017) -- el artículo que muestra que las redes neuronales pueden memorizar etiquetas aleatorias, razón por la cual la prueba de sobreajuste con un solo lote funciona
 - Documentación de PyTorch sobre `torch.autograd.detect_anomaly` y `torch.autograd.set_detect_anomaly` para la detección integrada de NaN/Inf

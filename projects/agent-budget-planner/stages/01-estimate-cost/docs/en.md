@@ -1,53 +1,53 @@
-# Estimate requests in integer microcredits
+# Estima solicitudes en microcréditos enteros
 
-Stage 1 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Floating point costs accumulate rounding errors. Represent rates and costs as integers in a documented unit. A request estimate charges prompt tokens and an output ceiling at separate per-token rates.
+Los costos en punto flotante acumulan errores de redondeo. Representa las tarifas y los costos como enteros dentro de una unidad documentada. La estimación de una solicitud cobra los tokens del prompt y un techo de salida con tarifas por token separadas.
 
-Rates in this fixture are arbitrary teaching units, not provider prices. Output ceilings reserve worst-case cost so the scheduler can decide before invoking a model. Actual usage is settled later.
+Las tarifas de este ejemplo son unidades didácticas arbitrarias, no precios de proveedores. Los techos de salida reservan el costo del peor caso para que el planificador pueda decidir antes de invocar a un modelo. El uso real se liquida más tarde.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-A prompt has 120 tokens and allows 40 output tokens. At integer rates 2 and 5, its ceiling is 120*2+40*5=440 units. With output_limit=0 the ceiling is still 240.
+Un prompt tiene 120 tokens y permite 40 tokens de salida. Con tarifas enteras de 2 y 5, su techo es 120*2+40*5=440 unidades. Con `output_limit=0` el techo sigue siendo 240.
 
 ```figure
 pj-agent-budget-planner-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `estimate` against the stated contract.
+Implementa `estimate` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Validate booleans separately from integers in Python: True must not become one token. Check every operand before multiplying, then retain the caller's unit beside the result.
+Valida los booleanos por separado de los enteros en Python: `True` no debe convertirse en un token. Comprueba cada operando antes de multiplicar y luego conserva la unidad de quien llama junto al resultado.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py agent-budget-planner --init learning-artifacts/agent-budget-planner`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py agent-budget-planner --init learning-artifacts/agent-budget-planner`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py agent-budget-planner --stage 1 --path learning-artifacts/agent-budget-planner --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/agent-budget-planner
 python3 cli.py samples/input.json --mode execute --output budget.json
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Change the output ceiling from 40 to 400. The estimate becomes 2240 units. With 40 actual output tokens the invoice is 440, a gap of 1800; with zero actual output tokens the invoice is 240, the maximum gap of 2000. Explain why reserving a ceiling differs from settling a receipt.
-
-
+Cambia el techo de salida de 40 a 400. La estimación pasa a 2240 unidades. Con 40 tokens de salida reales la factura es 440, una brecha de 1800; con cero tokens de salida reales la factura es 240, la brecha máxima de 2000. Explica por qué reservar un techo es distinto de liquidar un recibo.
 
 
-## References
 
-[Primary technical reference](https://docs.python.org/3/library/decimal.html)
+
+## Referencias
+
+[Referencia técnica principal](https://docs.python.org/3/library/decimal.html)

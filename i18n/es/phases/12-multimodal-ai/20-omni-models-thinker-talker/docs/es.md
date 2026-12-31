@@ -89,7 +89,7 @@ TTFAB total: 320-490ms a 7B, 600-900ms a 70B. La calidad de frontera normalmente
 
 ### Cálculo de la tasa de tokens
 
-Con habla a 16kHz y 50 Hz de tokens de habla base, necesitas 50 tokens de habla por segundo de salida. El Talker debe emitir ≥50 tok/s para mantener el ritmo. Con un throughput típico de LLM de 30-80 tok/s en una H100, un Talker pequeño (200-300M) es lo bastante rápido; un Talker de 7B se quedaría atrás.
+Con habla a 16kHz y 50 Hz de tokens de habla base, necesitas 50 tokens de habla por segundo de salida. El Talker debe emitir ≥50 tok/s para mantener el ritmo. Con un rendimiento típico de LLM de 30-80 tok/s en una H100, un Talker pequeño (200-300M) es lo bastante rápido; un Talker de 7B se quedaría atrás.
 
 Por esto existen modelos Talker pequeños dedicados en lugar de "simplemente usar el modelo principal".
 
@@ -119,7 +119,7 @@ Esta lección produce `outputs/skill-omni-streaming-budget.md`. Dado el TTFAB ob
 
 4. Lee la Sección 4 del paper de Moshi. Describe la separación del "monólogo interno" y por qué evita la división Thinker-Talker.
 
-5. Calcula el presupuesto de throughput: ¿qué tan rápido debe emitir tokens un Talker para mantener el ritmo con habla a 16kHz y 50 tokens por segundo en la capa base?
+5. Calcula el presupuesto de rendimiento: ¿qué tan rápido debe emitir tokens un Talker para mantener el ritmo con habla a 16kHz y 50 tokens por segundo en la capa base?
 
 ## Términos clave
 

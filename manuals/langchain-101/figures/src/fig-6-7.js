@@ -28,11 +28,11 @@ const rows = [
 
 module.exports = figure('fig-6-7', {
   height: 380,
-  title: 'La lista de steps a través de un subgraph',
-  desc: 'Cinco filas de arriba abajo, cada una es un nodo y la lista de steps después de él. prepare escribe outer.prepare. Dentro del namespace del subgraph inner, shout agrega inner.shout y ask_ok agrega inner.ask_ok=yes, así que el subgraph devuelve tres entradas. El parent aplica esa salida con operator.add a su lista que ya tiene outer.prepare, así que outer.prepare aparece dos veces. finish agrega outer.finish, y la lista final tiene cinco entradas.',
+  title: 'La lista de pasos a través de un subgrafo',
+  desc: 'Cinco filas de arriba abajo, cada una es un nodo y la lista de pasos después de él. prepare escribe outer.prepare. Dentro del namespace del subgrafo inner, shout agrega inner.shout y ask_ok agrega inner.ask_ok=yes, así que el subgrafo devuelve tres entradas. El parent aplica esa salida con operator.add a su lista que ya tiene outer.prepare, así que outer.prepare aparece dos veces. finish agrega outer.finish, y la lista final tiene cinco entradas.',
 }, f => {
   f.kicker(20, 18, 'nodo');
-  f.kicker(128, 18, 'steps después del nodo');
+  f.kicker(128, 18, 'pasos después del nodo');
   f.rect(10, 92, 620, 126, { hue: 'indigo', dash: 'dashed', fill: 'none' });
   f.text(620, 210, 'namespace inner:<uuid-1>', { size: 11, anchor: 'end', hue: 'indigo', serif: true });
   rows.forEach(([node, where, items], i) => {

@@ -1,14 +1,14 @@
 # sglang serve y los tres procesos
 
-> SGLang divide un servidor en un proceso tokenizer, un proceso scheduler y un proceso detokenizer, porque el trabajo de texto en Python nunca debe retrasar el bucle que alimenta a la GPU.
+> SGLang divide un servidor en tres procesos, el tokenizador, el scheduler y el detokenizador, para que el texto en Python nunca retrase el bucle de la GPU.
 
-Inicias un servidor, envías una petición, y funciona. Luego le pones tráfico real, y la GPU se queda al 40 por ciento mientras los usuarios esperan. La mayoría de la gente culpa primero a los kernels. LinkedIn hizo el trabajo para averiguarlo, y las partes lentas eran el tokenizer, los mensajes entre procesos, la recolección de basura de Python, y el GIL {{field LinkedIn 2026-02}}.
+Inicias un servidor, envías una petición, y funciona. Luego le pones tráfico real, y la GPU se queda al 40 por ciento mientras los usuarios esperan. La mayoría de la gente culpa primero a los kernels. LinkedIn hizo el trabajo para averiguarlo {{field LinkedIn 2026-02}}. Las partes lentas eran el tokenizador, los mensajes entre procesos, la recolección de basura de Python, y el GIL.
 
 Al terminar esta sección puedes iniciar SGLang con `sglang serve` y nombrar los tres procesos que inicia. También puedes leer el log de arranque para obtener los números que deciden todo después.
 
 ## El costo: un solo thread de Python no puede hacer todo
 
-Un servidor de modelos de lenguaje hace dos tipos de trabajo. El trabajo de GPU es el forward pass: un paso de prefill o decode cada pocos milisegundos. El trabajo de CPU es todo lo que lo rodea: parsear HTTP, aplicar el chat template, tokenizar el texto, convertir ids de token de vuelta a texto, y revisar stop strings.
+Un servidor de modelos de lenguaje hace dos tipos de trabajo. El trabajo de GPU es el forward pass: un paso de prefill o decode cada pocos milisegundos. El trabajo de CPU es todo lo que lo rodea: parsear HTTP, aplicar el chat template, y tokenizar el texto. También convertir ids de token de vuelta a texto, y revisar stop strings.
 
 El diseño obvio pone todo eso en un solo proceso de Python. Ese diseño falla bajo carga. Python ejecuta un thread a la vez bajo el GIL. Un prompt de 3,000 tokens que se está tokenizando retiene el intérprete que debe lanzar el siguiente paso de GPU. Cada milisegundo de trabajo de texto se convierte en un milisegundo de GPU inactiva.
 
@@ -20,15 +20,15 @@ LinkedIn midió esto en GPUs H100 con modelos pequeños de ranking. Solo la toke
 
 **Scheduler:** un proceso aparte que es dueño de la GPU. Decide qué tokens corren siguiente, arma el lote, corre el forward pass, y muestrea. Con tensor parallelism hay un proceso scheduler por GPU.
 
-**DetokenizerManager:** un tercer proceso que convierte ids de token de salida en texto, una pieza pequeña a la vez, y devuelve el texto al TokenizerManager.
+**DetokenizerManager:** un tercer proceso que convierte ids de token de salida en texto, una pieza pequeña a la vez. Devuelve el texto al TokenizerManager.
 
-Los procesos hablan por sockets ZMQ. El TokenizerManager envía un `TokenizedGenerateReqInput` al scheduler. El scheduler envía un `BatchTokenIDOutput` al detokenizer. El detokenizer envía un `BatchStrOutput` de vuelta. En v0.5.22 los mensajes usan pickle por defecto, porque `SGLANG_USE_PICKLE_IPC` es true {{code}}.
+Los procesos hablan por sockets ZMQ. El TokenizerManager envía un `TokenizedGenerateReqInput` al scheduler. El scheduler envía un `BatchTokenIDOutput` al gestor del detokenizador. El gestor del detokenizador envía un `BatchStrOutput` de vuelta. En v0.5.22 los mensajes usan pickle por defecto, porque `SGLANG_USE_PICKLE_IPC` es true {{code}}.
 
 ```figure
 id: fig-2-1
 kind: flow
 title: los tres procesos de un servidor SGLang
-claim: Una petición cruza tres procesos por ZMQ, y solo el scheduler toca el modelo, así que el trabajo de texto nunca corre en el thread que lanza los pasos de GPU.
+claim: Una petición cruza tres procesos por ZMQ, y solo el scheduler toca el modelo, así que el texto nunca corre en el thread de GPU.
 caption: Lee las flechas numeradas en orden. Las cajas azules son procesos de SGLang, la caja oliva es el cliente. Los ids de proceso 5782 y 5909 vienen del log del servidor por defecto de nuestro run en el Mac.
 ```
 
@@ -93,7 +93,7 @@ lang: text
 [2026-10-16 13:58:08] The server is fired up and ready to roll!
 ```
 
-Esa llamada a `/freeze_gc` tiene historia. LinkedIn vio pausas de recolección de basura de 100 a 300 ms cada pocos segundos y las corrigió con un calentamiento y `gc.freeze()` {{field LinkedIn 2026-02}}. En v0.5.22 el servidor hace lo mismo por ti después de su calentamiento, también para el scheduler y el detokenizer {{code}}.
+Esa llamada a `/freeze_gc` tiene historia. LinkedIn vio pausas de recolección de basura de 100 a 300 ms cada pocos segundos y las corrigió con un calentamiento y `gc.freeze()` {{field LinkedIn 2026-02}}. En v0.5.22 el servidor hace lo mismo por ti después de su calentamiento, también para el scheduler y el gestor del detokenizador {{code}}.
 
 ## Los procesos en el log de apagado
 

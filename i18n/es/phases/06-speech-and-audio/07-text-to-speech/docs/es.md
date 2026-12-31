@@ -21,7 +21,7 @@ En 2026 la división acústico + vocoder se difumina con los modelos de difusió
 
 ## El concepto
 
-![Tacotron, FastSpeech, VITS, F5/Kokoro side-by-side](../assets/tts.svg)
+![Comparación de Tacotron, FastSpeech, VITS y F5/Kokoro](../assets/tts.svg)
 
 **Tacotron 2 (2017).** Seq2seq: embedding de caracteres → codificador BiLSTM → location-sensitive attention → decodificador LSTM autorregresivo que emite tramas mel. Lento (AR), inestable con texto largo. Todavía se cita como baseline.
 
@@ -115,7 +115,7 @@ Demasiado grande para caber en un script de tutorial, pero la forma es la siguie
 class HiFiGAN(nn.Module):
     def __init__(self, mel_channels=80, upsample_rates=[8, 8, 2, 2]):
         super().__init__()
-        # 4 upsample blocks, total 256x to go from mel-rate to audio-rate
+        # 4 bloques de sobremuestreo; factor total de 256x para pasar de la tasa de tramas mel a la de muestras de audio
         ...
     def forward(self, mel):
         return self.blocks(mel)  # -> waveform

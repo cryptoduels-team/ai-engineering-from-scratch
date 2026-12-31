@@ -1,71 +1,71 @@
 ---
 name: calling-conventions-and-stack-frames
-description: Recover the calling convention and the stack frame of a function from its disassembly, name the ABI rule behind every inference, and check each one against the source signature and the compiler's own unwind data.
+description: Recupera la convención de llamada y el marco de pila de una función a partir de su desensamblado, nombra la regla ABI detrás de cada inferencia y comprueba cada una contra la firma de la fuente y los datos de unwind del compilador.
 version: 1.0.0
 phase: 13
 lesson: 38
 tags: [reverse-engineering, calling-conventions, abi, stack-frames, system-v, microsoft-x64, aapcs64, prologue, unwind]
 ---
 
-Given an object file that you built yourself, its `llvm-objdump -d -r` listing, and the C signatures of its functions, produce the parameter locations, the frame layout, the return register, and a check of every inference against the ABI rule it rests on. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dado un archivo de objeto que compilaste tú mismo, su listado `llvm-objdump -d -r` y las firmas C de sus funciones, produce las ubicaciones de los parámetros, el diseño del marco, el registro de retorno y una comprobación de cada inferencia contra la regla ABI en la que se apoya. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- The object file, the exact compiler command, and the compiler version.
-- The listing from `llvm-objdump -d -r` of that object, stored beside it.
-- The C signature of every function under study, with the byte size of every struct type.
-- The ABI the object was built for. Read it from the header: ELF `e_machine` 62 is the System V AMD64 psABI, COFF Machine 0x8664 is Microsoft x64, ELF `e_machine` 183 is AAPCS64, Mach-O `cputype` 0x0100000c is Apple arm64.
-- The analyzer from lesson 38 (`code/main.py`) or an equivalent that separates data reads from address reads.
-- Optional: the object built without `-fno-asynchronous-unwind-tables`, for `.eh_frame` or `.pdata` and `.xdata`.
+- El archivo de objeto, el comando de compilación exacto y la versión del compilador.
+- El listado de `llvm-objdump -d -r` de ese objeto, almacenado a su lado.
+- La firma C de cada función bajo estudio, con el tamaño en bytes de cada tipo de struct.
+- La ABI para la que se compiló el objeto. Léela del encabezado: ELF `e_machine` 62 es System V AMD64 psABI, COFF Machine 0x8664 es Microsoft x64, ELF `e_machine` 183 es AAPCS64, Mach-O `cputype` 0x0100000c es Apple arm64.
+- El analizador de la lección 38 (`code/main.py`) o un equivalente que separe las lecturas de datos de las lecturas de dirección.
+- Opcional: el objeto compilado sin `-fno-asynchronous-unwind-tables`, para `.eh_frame` o `.pdata` y `.xdata`.
 
-## Procedure
+## Procedimiento
 
-1. Identify the ABI from the object header, and write down which rulebook applies before reading any instruction.
-2. Read the prologue: on x86-64 the pushes, the optional `mov %rsp, %rbp`, and the `sub $N, %rsp`; on AArch64 the `sub sp`, the `stp` and `str` of x19 to x30 with sp as base, and the `mov x29, sp` or `add x29, sp, #k`. Record each saved register with its offset from the stack pointer at entry, and the frame size as the deepest stack pointer the prologue reaches.
-3. Walk the body once and record every argument-class register that is read before it is written. Count base and index registers of memory operands and of `lea` as reads. Treat the destination of `mov`, `lea`, `cvtsi2sd`, and the zero idiom `xor r, r` as a write only. After a call, mark the volatile set as written.
-4. Record every load from above the entry stack pointer as a stack argument slot: 8(%rsp) and up under System V, 40(%rsp) and up under Microsoft x64 above the 32-byte shadow store, 0(sp) and up under AAPCS64. Convert `rbp` and `x29` based offsets through the frame pointer offset you recorded.
-5. Find the return register: the result register whose last access before the exit is a write. A read as a data operand kills the candidate; a read as an address base does not. A hidden result pointer is the first argument register that is both stored through and copied to `rax`, or `x8` on AArch64.
-6. Apply the ABI rules to the C signature: System V classes each eightbyte INTEGER, SSE, or MEMORY and takes registers from two independent lists; Microsoft x64 assigns slot k to RCX/RDX/R8/R9 or XMM0 to XMM3 and passes structs that are not 1, 2, 4, or 8 bytes by reference; AAPCS64 assigns x[NGRN] and v[NSRN] and uses x8 for results larger than 16 bytes. Compare the expected locations with the observed ones and record agreement per rule.
-7. Check the frame rules: callee-saved registers written must appear in the saved set; `(rsp + 8) % 16 == 0` or `sp % 16 == 0` at every call; at least 32 bytes below the return address at every Microsoft x64 call; no access below the stack pointer under Microsoft x64 or AAPCS64, at most 128 bytes under System V; the epilogue restores what the prologue saved and the stack pointer is back at its entry value.
-8. When unwind data exists, decode it and compare: `UWOP_PUSH_NONVOL` and `UWOP_ALLOC_*` codes against the pushes and the allocation, `DW_CFA_offset` rules against the saved-register offsets, the deepest CFA offset against the deepest stack pointer.
-9. When another tool is available, capture its prototype or argument list for the same function with the exact command, and record where it agrees and where it disagrees with the source and with the bytes.
+1. Identifica la ABI del encabezado del objeto y anota qué reglamento aplica antes de leer cualquier instrucción.
+2. Lee el prólogo: en x86-64 los pushes, el `mov %rsp, %rbp` opcional y el `sub $N, %rsp`; en AArch64 el `sub sp`, los `stp` y `str` de x19 a x30 con sp como base, y el `mov x29, sp` o `add x29, sp, #k`. Registra cada registro guardado con su desplazamiento desde el puntero de pila en la entrada, y el tamaño del marco como el puntero de pila más profundo que alcanza el prólogo.
+3. Recorre el cuerpo una vez y registra cada registro de clase de argumento que se lee antes de escribirse. Cuenta como lecturas los registros base e índice de operandos de memoria y de `lea`. Trata el destino de `mov`, `lea`, `cvtsi2sd` y el idioma del cero `xor r, r` como escritura solo. Después de una llamada, marca el conjunto volátil como escrito.
+4. Registra cada carga desde por encima del puntero de pila de entrada como slot de argumento en pila: 8(%rsp) y superior en System V, 40(%rsp) y superior en Microsoft x64 por encima del almacén shadow de 32 bytes, 0(sp) y superior en AAPCS64. Convierte los desplazamientos basados en `rbp` y `x29` mediante el desplazamiento del puntero de marco que registraste.
+5. Encuentra el registro de retorno: el registro de resultado cuyo último acceso antes de la salida es una escritura. Una lectura como operando de datos elimina al candidato; una lectura como base de dirección no. Un puntero de resultado oculto es el primer registro de argumento que se almacena a través de él y se copia a `rax`, o `x8` en AArch64.
+6. Aplica las reglas ABI a la firma C: System V clasifica cada eightbyte como INTEGER, SSE o MEMORY y toma registros de dos listas independientes; Microsoft x64 asigna el slot k a RCX/RDX/R8/R9 o XMM0 a XMM3 y pasa por referencia los structs que no miden 1, 2, 4 u 8 bytes; AAPCS64 asigna x[NGRN] y v[NSRN] y usa x8 para resultados mayores de 16 bytes. Compara las ubicaciones esperadas con las observadas y registra el acuerdo por regla.
+7. Comprueba las reglas de marco: los registros callee-saved escritos deben aparecer en el conjunto guardado; `(rsp + 8) % 16 == 0` o `sp % 16 == 0` en cada llamada; al menos 32 bytes por debajo de la dirección de retorno en cada llamada de Microsoft x64; ningún acceso por debajo del puntero de pila en Microsoft x64 o AAPCS64, como mucho 128 bytes en System V; el epílogo restaura lo que guardó el prólogo y el puntero de pila vuelve a su valor de entrada.
+8. Cuando existen datos de unwind, decodifícalos y compáralos: códigos `UWOP_PUSH_NONVOL` y `UWOP_ALLOC_*` contra los pushes y la asignación, reglas `DW_CFA_offset` contra los desplazamientos de registros guardados, desplazamiento más profundo de CFA contra el puntero de pila más profundo.
+9. Cuando otra herramienta esté disponible, captura su prototipo o lista de argumentos para la misma función con el comando exacto, y registra dónde coincide y dónde discrepa con la fuente y con los bytes.
 
-## Required report
+## Informe requerido
 
-For every function, report:
+Para cada función, informa:
 
-- object name, format, machine, ABI, compiler, build command, listing path
-- prologue bytes and text, saved registers with entry offsets, frame bytes, frame pointer offset or none
-- argument registers read before written, stack argument offsets, spilled argument registers with offsets, home stores under Microsoft x64
-- return register or hidden pointer, with the instruction that set it
-- call depths, shadow bytes, bytes used below the stack pointer
-- every check as rule, expected, observed, agree
-- unwind cross-check per function when available
-- other tools' outputs with the command, and each disagreement as a finding
+- nombre del objeto, formato, máquina, ABI, compilador, comando de compilación, ruta del listado
+- bytes y texto del prólogo, registros guardados con desplazamientos de entrada, bytes de marco, desplazamiento del puntero de marco o ninguno
+- registros de argumento leídos antes de escribirse, desplazamientos de argumentos en pila, registros de argumento derramados con desplazamientos, almacenes home en Microsoft x64
+- registro de retorno o puntero oculto, con la instrucción que lo fijó
+- profundidades de llamada, bytes shadow, bytes usados por debajo del puntero de pila
+- cada comprobación como regla, esperado, observado, coincide
+- contraste con unwind por función cuando esté disponible
+- salidas de otras herramientas con el comando, y cada discrepancia como hallazgo
 
-## Hard rejects
+## Rechazos duros
 
-- Reading an x86-64 object as System V because it is x86-64. COFF means Microsoft x64.
-- Counting the destination of `cvtsi2sd` or `xor r, r` as a read, which invents a floating-point or integer argument.
-- Dropping a register that is read only as a `lea` base or index, which loses an argument.
-- Treating a register that is written and then consumed as a return register.
-- Treating `push rbp` as proof of a frame pointer. Only `mov %rsp, %rbp` after it makes one.
-- Reporting a stack argument from a `lea`; `lea` computes an address and loads nothing.
-- Measuring red zone use from the entry stack pointer instead of from the current one.
-- Comparing the deepest CFA offset with the prologue frame when the body pushes outgoing arguments.
-- Accepting a tool's prototype without the source signature or the bytes to check it against.
-- Analysing a program you did not build or do not have permission to study.
+- Leer un objeto x86-64 como System V porque es x86-64. COFF significa Microsoft x64.
+- Contar el destino de `cvtsi2sd` o `xor r, r` como lectura, lo que inventa un argumento de punto flotante o entero.
+- Omitir un registro que se lee solo como base o índice de `lea`, lo que pierde un argumento.
+- Tratar un registro que se escribe y luego se consume como registro de retorno.
+- Tratar `push rbp` como prueba de puntero de marco. Solo `mov %rsp, %rbp` después de él lo forma.
+- Informar un argumento en pila a partir de un `lea`; `lea` calcula una dirección y no carga nada.
+- Medir el uso de la zona roja desde el puntero de pila de entrada en lugar del actual.
+- Comparar el desplazamiento más profundo de CFA con el marco del prólogo cuando el cuerpo empuja argumentos salientes.
+- Aceptar el prototipo de una herramienta sin la firma de la fuente o los bytes contra los que comprobarlo.
+- Analizar un programa que no compilaste o para el que no tienes permiso de estudio.
 
 ## Produce
 
-Return these sections:
+Devuelve estas secciones:
 
-1. ABI: format, machine, rulebook, with the header bytes that decided it.
-2. Prologue and Frame: bytes, saved registers, frame size, frame pointer, red zone or shadow use.
-3. Parameters: registers and stack slots observed, expected from the signature, agreement per rule.
-4. Result: return register or hidden pointer and the instruction that set it.
-5. Call Sites: depth, alignment, shadow bytes, outgoing registers and stores.
-6. Unwind Cross-Check: unwind codes or CFI rules against the prologue parse.
-7. Other Tools: command, output, and each disagreement as a finding.
+1. ABI: formato, máquina, reglamento, con los bytes de encabezado que lo decidieron.
+2. Prólogo y marco: bytes, registros guardados, tamaño del marco, puntero de marco, uso de zona roja o shadow.
+3. Parámetros: registros y slots de pila observados, esperados por la firma, acuerdo por regla.
+4. Resultado: registro de retorno o puntero oculto y la instrucción que lo fijó.
+5. Sitios de llamada: profundidad, alineación, bytes shadow, registros y almacenes salientes.
+6. Contraste con unwind: códigos de unwind o reglas CFI contra el análisis del prólogo.
+7. Otras herramientas: comando, salida y cada discrepancia como hallazgo.
 
-End with the first disagreement. If there is none, state the number of checks that agreed and the number of functions covered.
+Termina con la primera discrepancia. Si no hay ninguna, declara el número de comprobaciones que coincidieron y el número de funciones cubiertas.

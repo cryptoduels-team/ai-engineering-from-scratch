@@ -2,15 +2,15 @@
 
 > Un modelo es una parte de un sistema. El diseño decide qué predice el modelo, quién actúa sobre sus predicciones, cuánto cuesta y qué ocurre cuando falla.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 2, Lecciones 09 (Evaluación de modelos) y 13 (Pipelines de ML)
-**Time:** ~110 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 2, Lecciones 09 (Evaluación de modelos) y 13 (Pipelines de ML)
+**Tiempo:** ~110 minutos
 
 ## Objetivos de aprendizaje
 
 - Plantear un problema de negocio como una tarea de ML con una predicción, una decisión que la usa y una razón por la que las reglas no bastan
-- Separar las métricas offline, online, de negocio y de guardrail, y comparar cada modelo contra líneas base triviales y heurísticas
+- Separar las métricas offline, online, de negocio y de salvaguarda, y comparar cada modelo contra líneas base triviales y heurísticas
 - Estimar el coste diario, la latencia y la obsolescencia de la inferencia por lotes y online a partir de los números de tráfico
 - Elegir un patrón de despliegue (shadow, canary, prueba A/B) y un valor por defecto seguro para cada modo de fallo
 - Identificar bucles de retroalimentación en los que el modelo cambia los datos que entrenan su siguiente versión
@@ -66,13 +66,13 @@ Mides un sistema de ML en tres capas, más un conjunto de límites:
 | Métrica offline | Antes del lanzamiento, sobre datos pasados reservados | F1 en el umbral de la oferta, precisión en el 5 por ciento superior |
 | Métrica online | Durante el lanzamiento, sobre tráfico real | Tasa de aceptación de la oferta, proporción de usuarios puntuados, distribución de puntuaciones |
 | Métrica de negocio | Semanas después del lanzamiento, con un experimento | Tasa de churn a 30 días en el grupo tratado frente a un grupo de control (holdout) |
-| Métrica de guardrail | Todo el tiempo | Coste de oferta por usuario retenido, tasa de bajas de suscripción, latencia p99 |
+| Métrica de salvaguarda | Todo el tiempo | Coste de oferta por usuario retenido, tasa de bajas de suscripción, latencia p99 |
 
 ```mermaid
 flowchart LR
-    A[Offline metric<br/>held-out data] --> B[Online metric<br/>live traffic]
-    B --> C[Business metric<br/>experiment result]
-    G[Guardrails<br/>must not get worse] -.-> B
+    A[Métrica sin conexión<br/>Datos reservados] --> B[Métrica en línea<br/>Tráfico real]
+    B --> C[Métrica de negocio<br/>Resultado del experimento]
+    G[Métricas de protección<br/>No deben empeorar] -.-> B
     G -.-> C
 ```
 
@@ -135,7 +135,7 @@ Un diseño híbrido es común. Un trabajo por lotes nocturno puntúa a los usuar
 Un modelo nuevo llega a los usuarios por etapas:
 
 1. **Shadow.** El modelo nuevo recibe una copia del tráfico real. El sistema registra sus predicciones y nunca las usa. Comparas la latencia, la tasa de error y la distribución de predicciones con el modelo actual.
-2. **Canary.** El modelo nuevo toma decisiones reales para una pequeña parte del tráfico, a menudo del 1 al 5 por ciento. Amplías esa parte por pasos y haces rollback cuando se rompe un guardrail.
+2. **Canary.** El modelo nuevo toma decisiones reales para una pequeña parte del tráfico, a menudo del 1 al 5 por ciento. Amplías esa parte por pasos y haces rollback cuando se rompe una salvaguarda.
 3. **Prueba A/B.** Una división aleatoria de usuarios ve cada modelo. Mides la métrica de negocio con una prueba estadística, y necesitas suficiente tráfico y suficiente tiempo para ver la diferencia.
 
 Cada etapa necesita un rollback que tome minutos. Mantén desplegada la versión antigua del modelo y cambia el tráfico mediante configuración. La fase de servido de LLM cubre los mismos tres patrones para modelos de lenguaje en la [lección de shadow y canary](../../../17-infrastructure-and-production/20-shadow-canary-progressive/docs/en.md) y la [lección de pruebas A/B](../../../17-infrastructure-and-production/21-ab-testing-llm-features/docs/en.md).
@@ -171,7 +171,7 @@ El documento de diseño registra cada decisión anterior en un solo lugar, antes
 | Sección | Pregunta que responde | Bloqueo |
 |---|---|---|
 | Problema | ¿Qué se predice, qué decisión la usa y por qué las reglas no bastan? | La decisión |
-| Métricas | ¿Qué métricas offline, online, de negocio y de guardrail aplican? | La métrica de negocio |
+| Métricas | ¿Qué métricas offline, online, de negocio y de salvaguarda aplican? | La métrica de negocio |
 | Líneas base | ¿Qué líneas base triviales, heurísticas y del sistema actual aplican? | Una línea base heurística o del sistema actual |
 | Datos | ¿De dónde vienen las etiquetas, con cuánto retraso, y existe cada característica en el momento de la predicción? | Sin fuga de datos |
 | Presupuestos y servido | ¿Qué límites de latencia, QPS pico, coste y obsolescencia aplican, y qué modo de servido se ajusta a ellos? | No |
@@ -373,7 +373,7 @@ Esta lección produce `outputs/skill-ml-design-review.md`. La skill revisa un do
 | Métrica offline | «La puntuación del modelo» | Una métrica calculada sobre datos pasados reservados antes del lanzamiento |
 | Métrica online | «Los números en vivo» | Una métrica medida sobre tráfico real mientras el modelo corre |
 | Métrica de negocio | «El objetivo» | El resultado de la empresa que la decisión debe cambiar, medido con un experimento |
-| Métrica de guardrail | «No hacer daño» | Una métrica que no debe empeorar cuando el modelo nuevo se lanza |
+| Métrica de salvaguarda | «No hacer daño» | Una métrica que no debe empeorar cuando el modelo nuevo se lanza |
 | Línea base | «El modelo tonto» | Un predictor trivial, heurístico o del sistema actual que el modelo debe superar por un margen fijado |
 | Inferencia por lotes | «Puntuaciones precalculadas» | Un trabajo programado puntúa cada entidad y almacena los resultados para consulta |
 | Inferencia online | «Modelo en tiempo real» | El modelo puntúa cada petición cuando llega |

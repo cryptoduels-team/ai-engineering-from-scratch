@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python
-**Prerequisites:** Fundamentos de Phase 19 Track B, lecciones 70 a 74
+**Prerequisites:** Fundamentos de Fase 19 Track B, lecciones 70 a 74
 **Time:** ~90 min
 
 ## Objetivos de aprendizaje
@@ -23,20 +23,20 @@ eval-grid
 
 ```mermaid
 flowchart TD
-    A[tasks.jsonl from lesson 70] --> B[validate]
-    B --> C[render prompts]
-    C --> D[model adapter generate]
+    A[tasks.jsonl de la lección 70] --> B[validar]
+    B --> C[renderizar prompts]
+    C --> D[generar con adaptador de modelo]
     D --> E[post_process]
     E --> F{metric_name}
-    F -->|exact_match/f1/bleu_4/rouge_l/accuracy| G[score from lesson 71]
-    F -->|code_exec| H[run_candidate from lesson 72]
-    G --> R[EvalRun record]
+    F -->|exact_match/f1/bleu_4/rouge_l/accuracy| G[puntuación de la lección 71]
+    F -->|code_exec| H[run_candidate de la lección 72]
+    G --> R[registro de EvalRun]
     H --> R
-    D --> S[confidence and per-token nll]
-    S --> T[CalibrationReport from lesson 73]
-    R --> U[aggregate from lesson 74]
-    T --> V[per-model calibration block]
-    U --> W[leaderboard JSON + markdown]
+    D --> S[confianza y nll por token]
+    S --> T[CalibrationReport de la lección 73]
+    R --> U[agregado de la lección 74]
+    T --> V[bloque de calibración por modelo]
+    U --> W[JSON de tabla de posiciones + markdown]
     V --> W
 ```
 

@@ -1,19 +1,19 @@
-# Browser Agent
+# Agente de navegador
 
-A form-run receipt that checks the requested values before trusting the success banner.
+Un recibo de ejecución de formularios que comprueba los valores solicitados antes de confiar en el banner de éxito.
 
-Node 22.18+, Python 3, DOM labels, async functions, subprocess arguments and byte arrays. Live Chromium additionally requires an installed gstack browse executable. The core uses standard libraries. The grader checks your selected workspace; it never fills in missing behavior from the reference.
+Node 22.18+, Python 3, etiquetas del DOM, funciones asíncronas, argumentos de subproceso y arreglos de bytes. Chromium en vivo además requiere un ejecutable gstack browse instalado. El núcleo usa la biblioteca estándar. El calificador revisa el espacio de trabajo que elijas; nunca completa el comportamiento que falta a partir de la solución de referencia.
 
-## Build and run your version
+## Construye y ejecuta tu versión
 
-From the repository root, initialize once. A fresh starter fails intentionally.
+Desde la raíz del repositorio, inicializa una sola vez. Un espacio de trabajo nuevo falla a propósito.
 
 ```bash
 python3 scripts/project_test.py browser-agent --init learning-artifacts/browser-agent
 python3 scripts/project_test.py browser-agent --stage 1 --path learning-artifacts/browser-agent --strict
 ```
 
-Implement each stage, then run the cumulative grader and the supplied input driver:
+Implementa cada etapa y después ejecuta el calificador acumulativo y el controlador de entrada incluido:
 
 ```bash
 python3 scripts/project_test.py browser-agent --all --path learning-artifacts/browser-agent --strict
@@ -21,11 +21,11 @@ cd learning-artifacts/browser-agent
 node cli.ts --task samples/contact.json --output browser-run.json
 ```
 
-The driver and offline samples are provided scaffolding. Its imports resolve to your implementation. Public input types and function signatures live in the starter and [API contract](API.md).
+El controlador y las muestras sin conexión son andamiaje ya provisto. Sus importaciones resuelven contra tu implementación. Los tipos públicos de entrada y las firmas de las funciones viven en el espacio de trabajo inicial y en el [contrato de API](API.md).
 
-## Inspect the reference separately
+## Inspecciona la referencia por separado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py browser-agent --all --solution --strict
@@ -33,36 +33,36 @@ cd projects/browser-agent/solution
 node cli.ts --task samples/contact.json --output browser-run.json
 ```
 
-## Observe the change
+## Observa el cambio
 
-The contact task fills Mira Chen and mira@example.test, submits once, then verifies DOM state and screenshot pixels. The second sample starts with a filled name and needs one fewer action.
+La tarea de contacto rellena Mira Chen y mira@example.test, envía una vez y después verifica el estado del DOM y los píxeles de la captura. La segunda muestra empieza con un nombre ya relleno y necesita una acción menos.
 
-Edit a copy of the sample and rerun the command. Keep the input beside the output so someone else can reproduce the result; the supplied samples are authored teaching data.
+Edita una copia de la muestra y vuelve a ejecutar el comando. Conserva la entrada junto a la salida para que otra persona pueda reproducir el resultado; las muestras provistas son datos didácticos creados para este proyecto.
 
-## Integration and limits
+## Integración y límites
 
-Replace Driver with an adapter that implements observe, act and capture. Run cli.ts --live only after serving the authored fixture and setting BROWSE_BIN.
+Sustituye Driver por un adaptador que implemente observe, act y capture. Ejecuta cli.ts --live solo después de servir el fixture creado y configurar BROWSE_BIN.
 
-Offline mode exercises fixture transitions and recorded pixels. Pixel greenness is a fixture-specific signal, not general visual understanding. The live CLI is limited to explicitly allowed loopback pages.
+El modo sin conexión ejercita las transiciones del fixture y los píxeles registrados. El verdor de los píxeles es una señal específica del fixture, no comprensión visual general. La CLI en vivo se limita a páginas de loopback permitidas de forma explícita.
 
-For an actual browser run, serve the completed workspace in one terminal:
+Para una ejecución real de navegador, sirve el espacio de trabajo terminado en una terminal:
 
 ```bash
 python3 -m http.server 8877 --bind 127.0.0.1
 ```
 
-In another terminal in that workspace, set BROWSE_BIN to your installed gstack executable, then run `node cli.ts --task samples/contact.json --live`. The runner navigates the configured loopback URL itself and saves a real screenshot.
+En otra terminal dentro de ese espacio de trabajo, configura BROWSE_BIN con tu ejecutable gstack instalado y después ejecuta `node cli.ts --task samples/contact.json --live`. El ejecutor navega por sí mismo a la URL de loopback configurada y guarda una captura real.
 
-## Stages
+## Etapas
 
-1. [Turn DOM state into constrained actions](stages/01-observations/docs/en.md)
-2. [Stop on completion, stalling or budget](stages/02-bounded-loop/docs/en.md)
-3. [Verify screenshot pixels in Python](stages/03-visual-proof/docs/en.md)
-4. [Drive the real fixture and score the run](stages/04-real-browser/docs/en.md)
+1. [Convierte el estado del DOM en acciones acotadas](stages/01-observations/docs/en.md)
+2. [Detente al completar, estancarse o agotar el presupuesto](stages/02-bounded-loop/docs/en.md)
+3. [Verifica los píxeles de la captura en Python](stages/03-visual-proof/docs/en.md)
+4. [Maneja el fixture real y puntúa la ejecución](stages/04-real-browser/docs/en.md)
 
 
-## Primary references
+## Referencias principales
 
-[Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/)
-[PNG specification](https://www.w3.org/TR/png-3/)
-[HTML form controls](https://html.spec.whatwg.org/multipage/forms.html)
+[Protocolo Chrome DevTools](https://chromedevtools.github.io/devtools-protocol/)
+[Especificación PNG](https://www.w3.org/TR/png-3/)
+[Controles de formulario HTML](https://html.spec.whatwg.org/multipage/forms.html)

@@ -32,9 +32,9 @@ agent_percall = create_agent(model(), tools=[get_weather, send_email], system_pr
 
 ## Las peticiones de una aprobación
 
-**Medimos** esto en el Mac con un proxy de grabación entre el navegador y el servidor. El navegador fue Chromium headless, y la session tuvo 15 runs. [La figura](#fig-8-2) dibuja las peticiones de una aprobación desde ese registro.
+**Medimos** esto en el Mac con un proxy de grabación entre el navegador y el servidor. El navegador fue Chromium headless, y la session tuvo 15 ejecuciones. [La figura](#fig-8-2) dibuja las peticiones de una aprobación desde ese registro.
 
-Al cargar, la UI llamó `GET /info` y `POST /threads/search` con el id del grafo como metadata y un límite de 100. Esa búsqueda llena la lista de historial de threads. El primer mensaje de un thread creó el thread con `POST /threads`, y luego arrancó el run.
+Al cargar, la UI llamó `GET /info` y `POST /threads/search` con el id del grafo como metadata y un límite de 100. Esa búsqueda llena la lista de historial de threads. El primer mensaje de un thread creó el thread con `POST /threads`, y luego arrancó la ejecución.
 
 ```listing
 title: el body de POST runs/stream para un mensaje nuevo
@@ -57,7 +57,7 @@ note: Cortado a las options después del input.
    "on_disconnect": "continue"
 ```
 
-El código de la UI pide `values` solo. El SDK agrega `messages-tuple` para los tokens y `custom` para eventos de UI {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:545-557}} {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:148}}. El id del grafo va en `assistant_id`, y el servidor lo resuelve. Después de cada run, la UI llamó `POST /history` con un límite de 10.
+El código de la UI pide `values` solo. El SDK agrega `messages-tuple` para los tokens y `custom` para eventos de UI {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:545-557}} {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:148}}. El id del grafo va en `assistant_id`, y el servidor lo resuelve. Después de cada ejecución, la UI llamó `POST /history` con un límite de 10.
 
 La aprobación llegó a la UI dentro de un evento `values`, bajo la clave `__interrupt__`. El stream no tuvo evento `updates`. [La sección 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) explica cada stream mode.
 
@@ -106,7 +106,7 @@ note: Cortado al command y a las options de stream.
    "stream_resumable": false,
 ```
 
-La petición de reanudación fija `on_disconnect` en `cancel`, mientras que un mensaje nuevo fija `continue`. El SDK elige `cancel` cuando la llamada no pide un stream resumable {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:357}}. Así que un revisor que cierra la pestaña durante la reanudación cancela ese run.
+La petición de reanudación fija `on_disconnect` en `cancel`, mientras que un mensaje nuevo fija `continue`. El SDK elige `cancel` cuando la llamada no pide un stream resumable {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:357}}. Así que un revisor que cierra la pestaña durante la reanudación cancela esa ejecución.
 
 El log de herramientas del grafo muestra qué corrió. La llamada aprobada corrió con los argumentos del modelo. La llamada editada corrió con el body del revisor. La llamada rechazada no corrió, y el modelo respondió "I won't send an invoice.".
 
@@ -186,7 +186,7 @@ El texto hizo stream token por token. Cada token fue un evento `messages`, y la 
 
 Para una pregunta plana en un thread nuevo, el primer token llegó al proxy 0.87 a 1.23 s después del POST, n=3. Estuvo en pantalla 0.04 a 0.07 s después. El formulario de aprobación vino 0.145 y 0.204 s después de la tarjeta de la llamada a herramienta, n=2.
 
-El primer run esperó en una cola detrás de otro cliente del mismo Ollama antes de su llamada a herramienta. No leas su tiempo como tiempo de UI.
+La primera ejecución esperó en una cola detrás de otro cliente del mismo Ollama antes de su llamada a herramienta. No leas su tiempo como tiempo de UI.
 
 ## Threads, historial y lo que sale de la máquina
 
@@ -200,7 +200,7 @@ El repositorio también tiene una ruta passthrough que agrega tu key de LangSmit
 - Exige aprobación con HumanInTheLoopMiddleware batched cuando Agent Chat UI deba responderla.
 - Espera que una aprobación per-call se muestre como una tarjeta de solo lectura sin control de decisión.
 - Haz que la herramienta sea segura por sí misma, porque un mensaje escrito cierra la aprobación como un éxito.
-- Lee el resultado de herramienta después de una edición, porque la tarjeta de la llamada a herramienta conserva los argumentos del modelo.
+- Lee el resultado de herramienta tras una edición, porque la tarjeta conserva los argumentos del modelo.
 - Espera que una reanudación se cancele cuando se cierre la pestaña, porque la UI envía on_disconnect cancel.
 - Pon tu propia auth delante de la ruta passthrough antes de deployarla.
 ```

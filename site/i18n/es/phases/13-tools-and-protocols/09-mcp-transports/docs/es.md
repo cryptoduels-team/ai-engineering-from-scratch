@@ -2,10 +2,10 @@
 
 > El transporte lleva los mensajes MCP. No aporta el estado de protocolo faltante. En `2026-07-28`, tanto el stdio local como el Streamable HTTP remoto llevan solicitudes autodescriptivas.
 
-**Type:** Aprendizaje
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13, Lecciones 07 y 08
-**Time:** ~65 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13, Lecciones 07 y 08
+**Tiempo:** ~65 minutos
 
 ## Objetivos de aprendizaje
 
@@ -167,7 +167,7 @@ El fallo causado por un estado de réplica oculto es mecánico:
 
 El límite correcto tiene dos partes. El contexto del protocolo permanece en cada solicitud. El estado de aplicación duradero vive en un almacén compartido bajo un manejador emitido por el servidor y devuelto al cliente. La siguiente llamada proporciona ese manejador, cualquier réplica carga el mismo registro y la autorización vincula el registro al principal y al tenant autenticados. La memoria de la réplica puede cachear un registro, pero no puede ser la única copia necesaria para la corrección.
 
-Elija el mecanismo de estado según su tiempo de vida. Las variables locales a la solicitud pueden servir para una llamada. Una continuación MRTR corta puede usar `requestState` con protección de integridad. Un borrador o una tarea duradera necesita un manejador explícito más persistencia compartida, expiración, control de concurrencia e idempotencia. Ninguno de esos objetos es una sesión de protocolo MCP.
+Elige el mecanismo de estado según su tiempo de vida. Las variables locales a la solicitud pueden servir para una llamada. Una continuación MRTR corta puede usar `requestState` con protección de integridad. Un borrador o una tarea duradera necesita un manejador explícito más persistencia compartida, expiración, control de concurrencia e idempotencia. Ninguno de esos objetos es una sesión de protocolo MCP.
 
 ### Compatibilidad HTTP de doble era
 

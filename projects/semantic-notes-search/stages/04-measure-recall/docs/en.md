@@ -1,22 +1,22 @@
-# Measure retrieval before adding embeddings
+# Mide la recuperación antes de agregar embeddings
 
-**Stage 4 of 4.** Python. Plan about 2 hours.
+**Etapa 4 de 4.** Python. Planifica unas 2 horas.
 
-A retrieval demo needs a score tied to a task. For each labeled query, measure whether the expected document appears in the first k results. Average these independent hits for recall at k.
+Una demostración de recuperación necesita una puntuación ligada a una tarea. Para cada consulta etiquetada, mide si el documento esperado aparece entre los primeros `k` resultados. Promedia esas coincidencias independientes para obtener la exhaustividad en `k`.
 
-This tiny labeled fixture is public and deterministic. A perfect score here cannot establish quality on new notes. Keep a separate set of your own paraphrases before deciding whether synonym expansion is sufficient.
+Este diminuto fixture etiquetado es público y determinista. Una puntuación perfecta aquí no puede establecer calidad en notas nuevas. Conserva un conjunto aparte con tus propias paráfrasis antes de decidir si la expansión por sinónimos basta.
 
 ```figure
 pj-semantic-notes-search-4
 ```
 
-Primary reference: [Primary technical reference](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html).
+Referencia principal: [Referencia técnica principal](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 3](../../03-rank-queries/docs/en.md) first.
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 3](../../03-rank-queries/docs/en.md).
 
-Measure whether the intended note appears near the top before adding a different retrieval backend. The supplied notes span deployment, restore and guest Wi-Fi so an alias can help one topic while harming another.
+Mide si la nota pretendida aparece cerca de la cima antes de agregar un backend de recuperación distinto. Las notas provistas cubren despliegue, restauración y Wi-Fi de invitados, así que un alias puede ayudar a un tema mientras perjudica a otro.
 
 ```text
 labels: restore -> backup.md; café -> café.md
@@ -24,24 +24,24 @@ hits=2,total=2,k=1 -> recall=1
 add a misleading alias -> inspect changed hit ids
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Keep labeled queries outside the tuning examples. Call the actual search function inside evaluation instead of reconstructing a separate scorer.
+Mantén las consultas etiquetadas fuera de los ejemplos de ajuste. Llama a la función de búsqueda real dentro de la evaluación en lugar de reconstruir un puntuador aparte.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py semantic-notes-search --stage 4 --path learning-artifacts/semantic-notes-search
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando aprueben las etapas acumulativas, ejecuta tu artefacto con la muestra original desde la raíz del repositorio:
 
 ```bash
 python3 learning-artifacts/semantic-notes-search/cli.py projects/semantic-notes-search/examples/notes "release replicas" --aliases projects/semantic-notes-search/examples/aliases.json --out matches.json
 ```
 
-This is an explainable lexical TF-IDF baseline with explicit aliases, not a learned embedding model. The title preserves the project route; every match exposes its lexical terms. The folder reader accepts bounded UTF-8 markdown and rejects symlink files.
+Esta es una línea base léxica TF-IDF explicable con alias explícitos, no un modelo de embeddings entrenado. El título conserva la ruta del proyecto; cada coincidencia expone sus términos léxicos. El lector de carpetas acepta Markdown UTF-8 acotado y rechaza archivos de enlace simbólico.
 
-## Investigate next
+## Investiga a continuación
 
-How many new labels would you collect before claiming improved retrieval for beginners?
+¿Cuántas etiquetas nuevas recolectarías antes de afirmar que la recuperación mejoró para principiantes?

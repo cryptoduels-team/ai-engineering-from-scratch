@@ -104,7 +104,7 @@ La segunda página guarda las ejecuciones completadas `728ba084` y `d0c28826`. N
 id: fig-history-and-pages
 kind: structure
 title: regímenes de historial y páginas de lista
-claim: `GetTask` recorta el historial a los mensajes más nuevos que pides, y `ListTasks` devuelve páginas de lo más nuevo primero que dejan fuera los artifacts hasta que los pides.
+claim: `GetTask` recorta el historial a los mensajes más nuevos que pides, y `ListTasks` devuelve páginas de lo más nuevo primero, sin artifacts.
 caption: Arriba, el historial almacenado de la tarea e5c95b09 y lo que devuelve cada `historyLength`. Abajo, las cinco tareas de test-runner en orden de lista, agrupadas en las páginas que pidió el kit. Los ids se acortan a 8 caracteres. From capture/out/13-history.http, 04-polling.http, and 12-list-tasks.http.
 ```
 
@@ -125,7 +125,7 @@ La tercera petición no envía `historyLength` y obtiene el historial completo, 
 
 Devuelve exactamente el token que te dieron. La guía de migración llama a estos campos `cursor`, `limit` y `nextCursor`, nombres que el proto no define ([conflicto D12](#s-ref-sources)).
 
-El límite de `statusTimestampAfter` es inclusivo: el resultado guarda solo tareas cuyo timestamp de status es igual o posterior a este valor {{proto ListTasksRequest}}. Para obtener solo lo que cambió, envía el timestamp de status más nuevo que hayas visto, y salta la tarea límite que ya tienes.
+El límite de `statusTimestampAfter` es inclusivo: el resultado guarda solo tareas cuyo timestamp de status es igual o posterior a este valor {{proto ListTasksRequest}}. Para obtener solo lo que cambió, envía el timestamp de status más nuevo que hayas visto. Salta la tarea límite que ya tienes.
 
 ```takeaways
 - Llama a `GetTask` después de que termine un stream, llegue un webhook, o se reinicie tu proceso.

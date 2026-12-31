@@ -1,29 +1,29 @@
 ---
 name: skill-ctc-decoder
-description: Write greedy and beam-search CTC decoders from scratch, including length normalisation
+description: Escribe decodificadores CTC voraces y de búsqueda por haz desde cero, incluida la normalización por longitud
 version: 1.0.0
 phase: 4
 lesson: 19
 tags: [ocr, ctc, decoding, sequence-models]
 ---
 
-# CTC Decoder
+# Decodificador CTC
 
-Produce two decoding routines for CTC outputs: greedy (fast) and beam (better on noisy inputs).
+Produce dos rutinas de decodificación para salidas CTC: voraz (rápida) y por haz (mejor con entradas ruidosas).
 
-## When to use
+## Cuándo usarlo
 
-- Running OCR inference on custom CRNN outputs.
-- Benchmarking a pretrained OCR model against different decoders.
-- Implementing a simple beam search without pulling in ctcdecode.
+- Ejecutar inferencia OCR sobre salidas CRNN propias.
+- Comparar un modelo OCR preentrenado frente a distintos decodificadores.
+- Implementar una búsqueda por haz sencilla sin traer ctcdecode.
 
-## Inputs
+## Entradas
 
-- `log_probs`: (T, N, C) log-softmax over vocab (index 0 = blank by convention).
-- `vocab`: list of C characters.
-- `beam_width` (beam only): typically 5-10.
+- `log_probs`: (T, N, C) log-softmax sobre el vocabulario (índice 0 = blank por convención).
+- `vocab`: lista de C caracteres.
+- `beam_width` (solo haz): normalmente 5-10.
 
-## Greedy decoder
+## Decodificador voraz
 
 ```python
 def greedy_ctc_decode(log_probs, vocab, blank=0):
@@ -40,7 +40,7 @@ def greedy_ctc_decode(log_probs, vocab, blank=0):
     return out
 ```
 
-## Beam search decoder
+## Decodificador de búsqueda por haz
 
 ```python
 import heapq
@@ -99,10 +99,10 @@ def _logsumexp(a, b):
     return m + math.log(math.exp(a - m) + math.exp(b - m))
 ```
 
-## Rules
+## Reglas
 
-- The blank index in CTC is 0 by convention in PyTorch's `nn.CTCLoss`.
-- Beam search improves accuracy on low-confidence inputs; on clean inputs the improvement is <1% CER.
-- Never prune the beam below 5; the accuracy-latency trade flattens below that.
-- When running beam search inside a tight latency budget, drop to greedy; the quality hit is small on most production OCR data.
-- For large vocabularies (CJK with 3000+ characters), switch to `ctcdecode` (C++) instead of the pure Python version above; the Python beam quickly becomes the bottleneck.
+- El índice blank en CTC es 0 por convención en `nn.CTCLoss` de PyTorch.
+- La búsqueda por haz mejora la exactitud en entradas de baja confianza; en entradas limpias la mejora es <1% CER.
+- Nunca podes el haz por debajo de 5; el compromiso exactitud-latencia se aplana por debajo de eso.
+- Cuando ejecutes búsqueda por haz con un presupuesto de latencia ajustado, baja a voraz; la pérdida de calidad es pequeña en la mayoría de los datos OCR de producción.
+- Para vocabularios grandes (CJK con 3000+ caracteres), cambia a `ctcdecode` (C++) en lugar de la versión de Python puro de arriba; el haz en Python se convierte rápido en el cuello de botella.

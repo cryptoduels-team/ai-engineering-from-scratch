@@ -1,48 +1,48 @@
-# Screens
+# Pantallas
 
-A screen is one HTML file in the screens folder. The browser shows the newest file. Write one file per step.
+Una pantalla es un archivo HTML en la carpeta de pantallas. El navegador muestra el archivo más reciente. Escribe un archivo por paso.
 
-## Fragments and full pages
+## Fragmentos y páginas completas
 
-Write a fragment by default. A fragment is the content only, with no `<html>`, no `<head>`, and no stylesheet. The server puts it inside the course frame. The frame adds the fonts, the light and dark colour tokens, every class on this page, the figure runtime, and the click helper.
+Escribe un fragmento por defecto. Un fragmento es solo el contenido, sin `<html>`, sin `<head>` y sin hoja de estilos. El servidor lo mete dentro del marco del curso. El marco añade las fuentes, los tokens de color claro y oscuro, todas las clases de esta página, el entorno de figuras y el ayudante de clics.
 
-A file that starts with `<!doctype html>` or `<html>` is a full page. The server sends it as written and adds only the click helper. Built figures are full pages, and `CLI publish` puts them on the screen. Write a full page only when a fragment cannot hold the idea.
+Un archivo que empieza por `<!doctype html>` o `<html>` es una página completa. El servidor lo envía tal cual y solo añade el ayudante de clics. Las figuras construidas son páginas completas, y `CLI publish` las pone en pantalla. Escribe una página completa solo cuando un fragmento no pueda contener la idea.
 
-## Rules for every screen
+## Reglas para toda pantalla
 
-- Start with an eyebrow line that names the lesson and the step.
-- Show one idea per screen. Split a long step into two screens.
-- Keep the text short. The terminal holds the teaching and the screen holds the picture.
-- Put no correct answer, answer index, or explanation on a screen before the learner answers.
-- Use only the course tokens for colour, as in `var(--blueprint)`. The frame defines them for both themes.
-- Write every number from the lesson text or a real run.
-- Load scripts only from the page itself, aiengineeringfromscratch.com, or cdn.jsdelivr.net. The page blocks every network request to any other origin.
+- Empieza con una línea de rótulo que nombre la lección y el paso.
+- Muestra una idea por pantalla. Divide un paso largo en dos pantallas.
+- Mantén el texto corto. La terminal guarda la enseñanza y la pantalla guarda la imagen.
+- No pongas ninguna respuesta correcta, índice de respuesta ni explicación en una pantalla antes de que el aprendiz responda.
+- Usa solo los tokens del curso para el color, como `var(--blueprint)`. El marco los define para ambos temas.
+- Escribe cada número a partir del texto de la lección o de una ejecución real.
+- Carga scripts solo desde la propia página, aiengineeringfromscratch.com o cdn.jsdelivr.net. La página bloquea cualquier petición de red a otro origen.
 
-## Classes
+## Clases
 
-| Class | Use |
+| Clase | Uso |
 |---|---|
-| `ls-eyebrow` | The first line: phase, lesson, and step, in uppercase mono |
-| `ls-lead` | One large sentence: the lesson question or the step question |
-| `ls-rail` | An ordered list of the tutor steps. Mark items `is-done` and `is-now` |
-| `ls-card` | A bordered card. Put an optional `ls-card-label` first |
-| `ls-grid` | Two columns. One column below 720 px |
-| `ls-compare` | Two cards side by side: the scratch code and the library code |
-| `ls-big` | The big idea: one sentence that starts with a bold label |
-| `ls-chips` | A row of readouts. Each child is an `ls-chip` with the value in `<b>` |
-| `ls-trace` | A code trace: an `ls-code` block, an `ls-vars` table, and an optional `ls-out` block |
-| `ls-line` | One line of code inside `ls-code`. Mark the running line `is-now` and earlier lines `is-done` |
-| `ls-question` | A question with `data-question`. Holds an `ls-prompt` and an `ls-choices` row |
-| `ls-choice` | An option button with `data-choice`. A press sends a `choice` event |
-| `ls-note` | A small line for sources, scale notes, and simulation notes |
-| `ls-wait` | The waiting screen |
-| `ls-building` | An ordered list of build stages. Mark items `is-done` and `is-now`. `references/build.md` has the example |
-| `lesson-figure` | A registered course figure, named in `data-figure` |
-| `mermaid` | A `pre` block with Mermaid source. The frame draws it |
+| `ls-eyebrow` | La primera línea: fase, lección y paso, en mono mayúscula |
+| `ls-lead` | Una frase grande: la pregunta de la lección o la pregunta del paso |
+| `ls-rail` | Una lista ordenada de los pasos del tutor. Marca elementos `is-done` e `is-now` |
+| `ls-card` | Una tarjeta con borde. Pon primero un `ls-card-label` opcional |
+| `ls-grid` | Dos columnas. Una columna por debajo de 720 px |
+| `ls-compare` | Dos tarjetas lado a lado: el código base y el código de la biblioteca |
+| `ls-big` | La idea principal: una frase que empieza con una etiqueta en negrita |
+| `ls-chips` | Una fila de lecturas. Cada hijo es un `ls-chip` con el valor en `<b>` |
+| `ls-trace` | Una traza de código: un bloque `ls-code`, una tabla `ls-vars` y un bloque `ls-out` opcional |
+| `ls-line` | Una línea de código dentro de `ls-code`. Marca la línea en ejecución `is-now` y las anteriores `is-done` |
+| `ls-question` | Una pregunta con `data-question`. Contiene un `ls-prompt` y una fila `ls-choices` |
+| `ls-choice` | Un botón de opción con `data-choice`. Una pulsación envía un evento `choice` |
+| `ls-note` | Una línea pequeña para fuentes, notas de escala y notas de simulación |
+| `ls-wait` | La pantalla de espera |
+| `ls-building` | Una lista ordenada de etapas de construcción. Marca elementos `is-done` e `is-now`. `references/build.md` tiene el ejemplo |
+| `lesson-figure` | Una figura registrada del curso, nombrada en `data-figure` |
+| `mermaid` | Un bloque `pre` con fuente Mermaid. El marco lo dibuja |
 
-Any element with `data-part` and an optional `data-label` sends a `part` event when the learner clicks it.
+Cualquier elemento con `data-part` y un `data-label` opcional envía un evento `part` cuando el aprendiz hace clic en él.
 
-## Frame the problem
+## Enmarca el problema
 
 ```html
 <p class="ls-eyebrow">Phase 07 · Lesson 12 · Frame</p>
@@ -58,9 +58,9 @@ Any element with `data-part` and an optional `data-label` sends a `part` event w
 <p class="ls-big"><b>The big idea:</b> the model keeps the keys and values of every past token, so memory grows with the sequence.</p>
 ```
 
-## Core concept with a registered figure
+## Concepto central con una figura registrada
 
-Copy the fence line from the lesson. Add `data-lesson` so that the frame can link to the lesson page if the figure fails to load.
+Copia la línea del cerco de la lección. Añade `data-lesson` para que el marco pueda enlazar a la página de la lección si la figura no carga.
 
 ```html
 <p class="ls-eyebrow">Phase 07 · Lesson 12 · Core concept</p>
@@ -69,15 +69,15 @@ Copy the fence line from the lesson. Add `data-lesson` so that the frame can lin
 <p class="ls-note">Figure from the lesson page. Drag the sequence length and watch the cache size.</p>
 ```
 
-A fence with a config keeps the config in the attribute. Use single quotes around the attribute value:
+Un cerco con configuración guarda la configuración en el atributo. Usa comillas simples alrededor del valor del atributo:
 
 ```html
 <div class="lesson-figure" data-figure='iso-machine {"machine":"kv-cache"}'></div>
 ```
 
-## Build it: a code trace
+## Construir: una traza de código
 
-Run the lesson code first. Copy the real values into the table and the real output into `ls-out`.
+Ejecuta primero el código de la lección. Copia los valores reales en la tabla y la salida real en `ls-out`.
 
 ```html
 <p class="ls-eyebrow">Phase 07 · Lesson 12 · Build it 2 of 4</p>
@@ -97,7 +97,7 @@ Run the lesson code first. Copy the real values into the table and the real outp
 <p class="ls-note">Values from a run of code/main.py in this lesson.</p>
 ```
 
-## Use it: scratch beside library
+## Usar: base junto a biblioteca
 
 ```html
 <p class="ls-eyebrow">Phase 07 · Lesson 12 · Use it</p>
@@ -111,9 +111,9 @@ Run the lesson code first. Copy the real values into the table and the real outp
 </div>
 ```
 
-## Prediction or quiz question
+## Pregunta de predicción o de cuestionario
 
-Write the options only. The tutor gives the verdict in the terminal after the learner answers. A later screen can show the verdict and the explanation.
+Escribe solo las opciones. El tutor da el veredicto en la terminal después de que el aprendiz responda. Una pantalla posterior puede mostrar el veredicto y la explicación.
 
 ```html
 <p class="ls-eyebrow">Phase 07 · Lesson 12 · Predict</p>
@@ -128,11 +128,11 @@ Write the options only. The tutor gives the verdict in the terminal after the le
 </div>
 ```
 
-A press marks the option and sends `{"type":"choice","question":"kv-double-seq","choice":"B","text":"B. It doubles"}`. The learner can still answer in the terminal. The terminal answer wins when the two differ.
+Una pulsación marca la opción y envía `{"type":"choice","question":"kv-double-seq","choice":"B","text":"B. It doubles"}`. El aprendiz puede seguir respondiendo en la terminal. La respuesta de la terminal gana cuando las dos difieren.
 
-## A diagram from the lesson
+## Un diagrama de la lección
 
-A lesson with a Mermaid block can show the same block:
+Una lección con un bloque Mermaid puede mostrar el mismo bloque:
 
 ```html
 <p class="ls-eyebrow">Phase 14 · Lesson 01 · Core concept</p>
@@ -142,12 +142,12 @@ flowchart LR
 </pre>
 ```
 
-## Waiting screen
+## Pantalla de espera
 
 ```html
 <div class="ls-wait"><p>Back in the terminal for this step.</p></div>
 ```
 
-## Theme
+## Tema
 
-The frame follows the theme that the learner picks in the top bar. It also follows the system setting. Test each new screen in both themes.
+El marco sigue el tema que el aprendiz elige en la barra superior. También sigue el ajuste del sistema. Prueba cada pantalla nueva en ambos temas.

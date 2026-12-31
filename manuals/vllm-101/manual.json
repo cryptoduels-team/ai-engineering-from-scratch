@@ -16,78 +16,78 @@
   },
   "outcomes": [
     "Instala vLLM, sirve un modelo y lee las líneas de arranque que dimensionan la GPU",
-    "Dimensiona el servidor: pesos, cache KV y espacio que de verdad caben en tu GPU",
+    "Dimensiona el servidor: pesos, caché KV y espacio que de verdad caben en tu GPU",
     "Ajusta para tu tráfico: concurrentes, límites de context y scheduling según tu patrón",
     "Activa las optimizaciones de velocidad que correspondan y mide lo que cada una realmente aporta",
-    "Escala de un servidor a un fleet y opera con salud y debug cuando algo se rompe"
+    "Escala de un servidor a una flota y opera con salud y depuración cuando algo se rompe"
   ],
   "palette": [
     {
       "hue": "blue",
-      "meaning": "the vLLM server: the API server process and the engine core"
+      "meaning": "el servidor vLLM: el proceso del servidor de API y el engine core"
     },
     {
       "hue": "violet",
-      "meaning": "the model and its forward pass: kernels, attention backends, CUDA graphs"
+      "meaning": "el modelo y su pase de forward: kernels, attention backends, CUDA graphs"
     },
     {
       "hue": "green",
-      "meaning": "the KV cache: blocks, the block pool, cached prefixes"
+      "meaning": "la caché KV: bloques, el block pool, prefijos en caché"
     },
     {
       "hue": "plum",
-      "meaning": "model compute: prefill and decode steps"
+      "meaning": "cómputo del modelo: pasos de prefill y decode"
     },
     {
       "hue": "olive",
-      "meaning": "the client and the network: HTTP, the OpenAI API, the benchmark client"
+      "meaning": "el cliente y la red: HTTP, la API de OpenAI, el cliente de benchmark"
     },
     {
       "hue": "indigo",
-      "meaning": "streams and messages between processes, and streamed tokens"
+      "meaning": "streams y mensajes entre procesos, y tokens en stream"
     },
     {
       "hue": "amber",
-      "meaning": "lifecycle: request states and scheduler steps"
+      "meaning": "ciclo de vida: estados de la petición y pasos del scheduler"
     },
     {
       "hue": "teal",
-      "meaning": "durable state: weights on disk, host memory, offloaded KV"
+      "meaning": "estado duradero: pesos en disco, memoria del host, KV con offload"
     },
     {
       "hue": "rose",
-      "meaning": "failure: out of memory, preemption, aborts, crashes"
+      "meaning": "fallo: falta de memoria, preemption, abortos, crashes"
     },
     {
       "hue": "grey",
-      "meaning": "outside vLLM: the operating system, other programs, the GPU driver"
+      "meaning": "fuera de vLLM: el sistema operativo, otros programas, el driver de GPU"
     }
   ],
   "sources": [
     {
-      "name": "vLLM source at the release tag",
+      "name": "Código fuente de vLLM en el tag del release",
       "path": "v0.31.0 (db9527a4)",
-      "usedFor": "every default and mechanism in Part 8 and the reference"
+      "usedFor": "cada default y mecanismo de la parte 8 y de la referencia"
     },
     {
-      "name": "Recorded runs",
-      "path": "capture/gpu/ (NVIDIA L4 with Qwen3-8B, DGX Spark GB10 with Qwen3-30B-A3B, vLLM 0.31.0)",
-      "usedFor": "every listing and every number marked as measured"
+      "name": "Runs grabadas",
+      "path": "capture/gpu/ (NVIDIA L4 con Qwen3-8B, DGX Spark GB10 con Qwen3-30B-A3B, vLLM 0.31.0)",
+      "usedFor": "cada listado y cada número marcado como medido"
     },
     {
-      "name": "vLLM documentation at the tag",
-      "path": "docs/ at v0.31.0",
-      "usedFor": "install paths and documented behaviour, checked against the code"
+      "name": "Documentación de vLLM en el tag",
+      "path": "docs/ en v0.31.0",
+      "usedFor": "las rutas de instalación y el comportamiento documentado, contrastados con el código"
     },
     {
-      "name": "vLLM GitHub issues and pull requests",
+      "name": "Issues y pull requests de vLLM en GitHub",
       "path": "github.com/vllm-project/vllm",
-      "usedFor": "incidents and the history of each feature"
+      "usedFor": "incidentes y la historia de cada función"
     },
     {
-      "name": "Papers",
-      "path": "the PagedAttention paper (SOSP 2023)",
-      "usedFor": "the original design of the block pool"
+      "name": "Artículos",
+      "path": "el artículo sobre PagedAttention (SOSP 2023)",
+      "usedFor": "el diseño original del block pool"
     }
   ],
   "front": "front.md",
@@ -100,8 +100,8 @@
     {
       "number": 1,
       "title": "Empieza",
-      "thesis": "You can serve a model with vLLM and prove it works before you change a single setting.",
-      "summary": "Install vLLM, serve a first model, check its health, name the numbers that judge a server, and set the common server options.",
+      "thesis": "Puedes servir un modelo con vLLM y probar que funciona antes de cambiar ni un ajuste.",
+      "summary": "Instala vLLM, sirve un primer modelo, comprueba su salud, nombra los números que juzgan a un servidor, y fija las opciones comunes del servidor.",
       "accent": "blue",
       "sections": [
         {
@@ -125,8 +125,8 @@
     {
       "number": 2,
       "title": "Dimensiona",
-      "thesis": "The KV cache decides how many users fit, so count it before you pick a GPU or a flag.",
-      "summary": "Memory per token, out-of-memory fixes, unified memory on a DGX Spark, FP8 for the KV cache and the weights, and long contexts.",
+      "thesis": "La caché KV decide cuántos usuarios caben, así que cuéntala antes de elegir una GPU o un flag.",
+      "summary": "Memoria por token, arreglos de falta de memoria, memoria unificada en el DGX Spark, FP8 para la caché KV y los pesos, y contextos largos.",
       "accent": "green",
       "sections": [
         {
@@ -158,8 +158,8 @@
     {
       "number": 3,
       "title": "Ajusta para tu tráfico",
-      "thesis": "Each kind of traffic needs a different one or two flags, and most defaults are already right.",
-      "summary": "Recipes for chat, RAG and agents, long documents, long sessions, JSON, batch jobs, multi-LoRA, reproducible outputs, RL rollouts, and reasoning models.",
+      "thesis": "Cada tipo de tráfico necesita uno o dos flags distintos, y la mayoría de los valores por defecto ya están bien.",
+      "summary": "Recetas para chat, RAG y agentes, documentos largos, sesiones largas, JSON, trabajos batch y offline, multi-LoRA, salidas reproducibles, rollouts de RL, y modelos de razonamiento.",
       "accent": "amber",
       "sections": [
         {
@@ -207,8 +207,8 @@
     {
       "number": 4,
       "title": "Optimizaciones de velocidad",
-      "thesis": "A speed feature pays only for some traffic, so decide from a measurement on your own load.",
-      "summary": "Speculative decoding, CUDA graphs and compile levels, async scheduling, and the attention backend.",
+      "thesis": "Una función de velocidad solo paga para cierto tráfico, así que decide con una medición en tu propia carga.",
+      "summary": "Decodificación especulativa, CUDA graphs y niveles de compilación, planificación asíncrona, y el backend de atención.",
       "accent": "violet",
       "sections": [
         {
@@ -236,8 +236,8 @@
     {
       "number": 5,
       "title": "Medir",
-      "thesis": "A benchmark tells you something only when it matches your traffic and records its conditions.",
-      "summary": "Benchmark your own server, watch it in production, and decide between vLLM and SGLang for one workload.",
+      "thesis": "Un benchmark te dice algo solo cuando coincide con tu tráfico y registra sus condiciones.",
+      "summary": "Mide el rendimiento de tu propio servidor, obsérvalo en producción, y decide entre vLLM y SGLang para una carga de trabajo.",
       "accent": "olive",
       "sections": [
         {
@@ -257,8 +257,8 @@
     {
       "number": 6,
       "title": "Escala",
-      "thesis": "Add GPUs only after one GPU is tuned, and pick the layout from the shape of the work.",
-      "summary": "Tensor, pipeline, and data parallelism, expert parallelism, prefill and decode on separate servers, Kubernetes, and other accelerators.",
+      "thesis": "Agrega GPUs solo después de ajustar una GPU, y elige el layout por la forma del trabajo.",
+      "summary": "Paralelismo tensorial, de pipeline, y de datos, paralelismo de expertos, prefill y decode en servidores separados, Kubernetes, y otros aceleradores.",
       "accent": "indigo",
       "sections": [
         {
@@ -286,8 +286,8 @@
     {
       "number": 7,
       "title": "Operar y depurar",
-      "thesis": "Start from the symptom you see, read one log line or metric, and change one setting.",
-      "summary": "Troubleshooting by symptom, and running vLLM in production.",
+      "thesis": "Empieza por el síntoma que ves, lee una línea de log o una métrica, y cambia un ajuste.",
+      "summary": "Solución de problemas por síntoma, y correr vLLM en producción.",
       "accent": "rose",
       "sections": [
         {
@@ -303,8 +303,8 @@
     {
       "number": 8,
       "title": "Cómo funciona vLLM",
-      "thesis": "The internals explain the defaults, and you can read this part when a default surprises you.",
-      "summary": "Processes, the scheduler, the KV block pool, attention backends, the model runner, compile and graphs, speculation, KV connectors, and history.",
+      "thesis": "La arquitectura interna explica los valores por defecto, y puedes leer esta parte cuando un valor por defecto te sorprenda.",
+      "summary": "Procesos, el scheduler, el block pool KV, los attention backends, el model runner, compile y graphs, especulación, los KV connectors, y la historia.",
       "accent": "plum",
       "sections": [
         {
@@ -347,8 +347,8 @@
     }
   ],
   "reference": {
-    "title": "Reference",
-    "thesis": "Look up a flag, a metric, an incident, a version pin, or a figure here.",
+    "title": "Referencia",
+    "thesis": "Busca aquí un flag, una métrica, un incidente, una versión fijada, o una figura.",
     "accent": "grey",
     "sections": [
       {

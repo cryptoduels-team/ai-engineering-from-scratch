@@ -1,17 +1,17 @@
-# CSV Repair Workbench
+# Taller de reparación de CSV
 
-Help a spreadsheet owner repair inconsistent labels, dates and missing values through an explicit sequence of transformations. Preview every changed cell, keep ambiguous cases for review, and export a cleaned CSV with a reusable transformation recipe and HTML comparison.
+Ayuda a quien trabaja con una hoja de cálculo a reparar etiquetas, fechas y valores faltantes incoherentes mediante una secuencia explícita de transformaciones. Previsualiza cada celda modificada, deja los casos ambiguos para revisión y exporta un CSV limpio con una receta de transformación reutilizable y una comparación en HTML.
 
-The implementation uses Python 3.10+ and standard libraries. Samples are original teaching data. Read [API.md](API.md) for exact input, output and error contracts.
+La implementación usa Python 3.10+ y la biblioteca estándar. Las muestras son datos didácticos originales. Lee [API.md](API.md) para conocer los contratos exactos de entrada, salida y errores.
 
-## Build your version
+## Construye tu versión
 
 ```bash
 python3 scripts/project_test.py csv-repair-workbench --init learning-artifacts/csv-repair-workbench
 python3 scripts/project_test.py csv-repair-workbench --stage 1 --path learning-artifacts/csv-repair-workbench --strict
 ```
 
-A fresh starter fails clearly until you implement the first contract. Later stages retain your source file. The supplied CLI and presentation helpers are scaffolding; all domain decisions call your implementation.
+Un espacio de trabajo nuevo falla con claridad hasta que implementes el primer contrato. Las etapas posteriores conservan tu archivo fuente. La CLI y los ayudantes de presentación provistos son andamiaje; todas las decisiones de dominio llaman a tu implementación.
 
 ```bash
 python3 scripts/project_test.py csv-repair-workbench --all --path learning-artifacts/csv-repair-workbench --strict
@@ -19,7 +19,7 @@ cd learning-artifacts/csv-repair-workbench
 python3 cli.py samples/input.json --output my-output
 ```
 
-## Run the reference and your own input
+## Ejecuta la referencia y tu propia entrada
 
 ```bash
 python3 scripts/project_test.py csv-repair-workbench --all --solution --strict
@@ -28,21 +28,21 @@ python3 cli.py samples/input.json --output demo-output
 python3 cli.py /absolute/path/to/your-input.json --output your-output
 ```
 
-The JSON input contains csv text, aliases and date_columns. Outputs are cleaned.csv, recipe.json, receipt.json and review.html. Download decisions.json from the HTML, add {row,column,value} entries to cells, and run the same command with --decisions decisions.json. Replay the exported recipe on another compatible table with --recipe recipe.json. Read cleaned.csv with csv.DictReader as the downstream consumer.
+La entrada JSON contiene el texto csv, los alias y las `date_columns`. Las salidas son cleaned.csv, recipe.json, receipt.json y review.html. Descarga decisions.json desde el HTML, agrega entradas `{row,column,value}` en `cells` y ejecuta el mismo comando con `--decisions decisions.json`. Repite la receta exportada sobre otra tabla compatible con `--recipe recipe.json`. Lee cleaned.csv con `csv.DictReader` como consumidor posterior.
 
-## Worked example and limits
+## Ejemplo resuelto y límites
 
-The sample has North Garden, north garden and N. Garden. Keep their original spelling and row numbers before changing anything.
+La muestra tiene North Garden, north garden y N. Garden. Conserva su ortografía original y sus números de fila antes de cambiar cualquier cosa.
 
-Only slash dates and ISO dates are recognized. Reviews resolve pending date cells; no locale or semantic inference is claimed.
+Solo se reconocen fechas con barra y fechas ISO. Las revisiones resuelven las celdas de fecha pendientes; no se presume inferencia de idioma ni semántica.
 
-## Stages
+## Etapas
 
-1. [Profile columns and retain original cells](stages/01-profile/docs/en.md)
-2. [Propose explicit normalization rules](stages/02-rules/docs/en.md)
-3. [Preview changes and review ambiguous values](stages/03-preview/docs/en.md)
-4. [Export a reusable repair recipe and cleaned table](stages/04-export/docs/en.md)
+1. [Perfila columnas y conserva las celdas originales](stages/01-profile/docs/en.md)
+2. [Propón reglas explícitas de normalización](stages/02-rules/docs/en.md)
+3. [Previsualiza cambios y revisa valores ambiguos](stages/03-preview/docs/en.md)
+4. [Exporta una receta de reparación reutilizable y la tabla limpia](stages/04-export/docs/en.md)
 
-## Primary references
+## Referencias principales
 
-- [Technical reference](https://docs.python.org/3/library/)
+- [Referencia técnica](https://docs.python.org/3/library/)

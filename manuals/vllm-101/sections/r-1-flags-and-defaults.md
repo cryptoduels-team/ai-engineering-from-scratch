@@ -4,13 +4,13 @@
 
 Usa esta página para buscar un flag que nombre una sección.
 
-Los valores por defecto son para `vllm serve` en 0.31.0 en una GPU CUDA, leídos de las clases de configuración en el código fuente.
+Los valores por defecto son para `vllm serve` en 0.31.0 en una GPU CUDA. Vienen de las clases de configuración en el código fuente.
 
 ## Servidor
 
 | Flag | Valor por defecto | Qué fija | Página |
 |---|---|---|---|
-| `--host` | sin fijar, así que toda interfaz de red (every network interface) | la dirección en la que escucha el servidor | [opciones de servidor](#s-set-the-server-options-every-deployment-needs) |
+| `--host` | sin fijar, así que escucha en toda interfaz de red | la dirección en la que escucha el servidor | [opciones de servidor](#s-set-the-server-options-every-deployment-needs) |
 | `--port` | 8000 | el puerto HTTP | [opciones de servidor](#s-set-the-server-options-every-deployment-needs) |
 | `--served-model-name` | el nombre del modelo | el nombre que envían los clientes en `model` | [opciones de servidor](#s-set-the-server-options-every-deployment-needs) |
 | `--api-key` | sin fijar | la key que exigen las rutas `/v1` | [opciones de servidor](#s-set-the-server-options-every-deployment-needs) |
@@ -38,7 +38,7 @@ Los valores por defecto son para `vllm serve` en 0.31.0 en una GPU CUDA, leídos
 | `--max-num-seqs` | 256 en una GPU de menos de 70 GiB o una A100, 1024 desde 70 GiB | el máximo de peticiones que corren a la vez | [presupuesto de tokens](#s-why-one-token-budget-replaces-a-prefill-phase) |
 | `--enable-chunked-prefill` | on | dividir un prompt largo entre pasos | [presupuesto de tokens](#s-why-one-token-budget-replaces-a-prefill-phase) |
 | `--async-scheduling` | on para la mayoría de los modelos de generate | planear el siguiente paso mientras la GPU corre | [Model Runner V2](#s-what-model-runner-v2-changed) |
-| `--scheduling-policy` | `fcfs` | first come first served, o `priority` | [presupuesto de tokens](#s-why-one-token-budget-replaces-a-prefill-phase) |
+| `--scheduling-policy` | `fcfs` | el primero en llegar se sirve primero, o `priority` | [presupuesto de tokens](#s-why-one-token-budget-replaces-a-prefill-phase) |
 | `--long-prefill-token-threshold` | sin fijar | un tope a los tokens de un prefill en un paso | [presupuesto de tokens](#s-why-one-token-budget-replaces-a-prefill-phase) |
 
 ## Caché

@@ -1,10 +1,10 @@
-# Proyecto final del sistema Architect Professional
+# Proyecto final de arquitectura para Architect Professional
 
 > Construye el paquete de evidencia que vuelve defendible una arquitectura de producción.
 
 **Tipo:** Build
 **Lenguajes:** Python
-**Prerrequisitos:** [Elige la superficie más pequeña que pueda cargar el trabajo](../../01-claude-product-and-model-landscape/), [Gasta capacidad donde el fallo es caro](../../02-model-selection-and-token-economics/), [Convierte una solicitud en un contrato verificable](../../03-prompting-and-task-decomposition/), [Pon cada hecho en el tipo correcto de contexto](../../04-context-knowledge-memory-and-caching/), [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [Pon autoridad alrededor de la capacidad](../../06-governance-safety-and-responsible-use/), [La API de Messages es una máquina de estados](../../08-messages-api-and-application-lifecycle/), [La salida estructurada es un contrato no confiable](../../09-structured-output-and-defensive-parsing/), [Un loop de herramientas es delegación controlada](../../10-tool-use-and-agentic-loops/), [MCP separa la capacidad del host](../../11-mcp-server-design-and-integration/), [El Agent SDK es un harness, no permiso](../../12-claude-agent-sdk-and-hooks/), [La seguridad vive fuera del prompt](../../13-application-security-and-secrets/), [Los evals convierten el comportamiento del agente en evidencia de ingeniería](../../14-evals-testing-debugging-and-observability/), [Claude Code escala mediante restricciones compartidas](../../15-claude-code-for-development-teams/), [Orquestación multiagente y delegación](../../16-multi-agent-orchestration-and-delegation/), [Contratos de herramientas, errores y descubrimiento progresivo](../../18-tool-contracts-errors-and-progressive-discovery/), [Descubrimiento de negocio, requisitos y SLAs](../../22-business-discovery-requirements-and-slas/), [Arquitectura end-to-end y tradeoffs de valor](../../23-end-to-end-architecture-and-value-tradeoffs/), [RAG, recuperación y pipelines de datos](../../24-rag-retrieval-and-data-pipelines/), [Protocolos de integración, identidad y mínimo privilegio](../../25-integration-protocols-identity-and-least-privilege/), [Observabilidad, latencia y coste en producción](../../26-production-observability-latency-and-cost/), [Gobernanza empresarial, cumplimiento y revisión humana](../../27-enterprise-governance-compliance-and-hitl/), [Comunicación con partes interesadas, ADRs y propiedad del ciclo de vida](../../28-stakeholder-communication-adrs-and-lifecycle/)
+**Prerrequisitos:** [Elige el producto más sencillo que permita realizar la tarea](../../01-claude-product-and-model-landscape/), [Reserva los modelos más capaces para las tareas donde un error cuesta más](../../02-model-selection-and-token-economics/), [Convierte una petición en un contrato comprobable](../../03-prompting-and-task-decomposition/), [Decide dónde incluir cada dato en el contexto](../../04-context-knowledge-memory-and-caching/), [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [Distingue lo que el modelo puede hacer de lo que tiene permiso para hacer](../../06-governance-safety-and-responsible-use/), [La API Messages funciona como una máquina de estados](../../08-messages-api-and-application-lifecycle/), [Por qué debes validar las salidas estructuradas](../../09-structured-output-and-defensive-parsing/), [Cómo controlar la delegación en un bucle de herramientas](../../10-tool-use-and-agentic-loops/), [Cómo separar las capacidades del entorno anfitrión con MCP](../../11-mcp-server-design-and-integration/), [El Agent SDK proporciona un entorno de ejecución, no permisos](../../12-claude-agent-sdk-and-hooks/), [La seguridad vive fuera del prompt](../../13-application-security-and-secrets/), [Cómo evaluar el comportamiento de un agente con pruebas verificables](../../14-evals-testing-debugging-and-observability/), [Claude Code escala mediante restricciones compartidas](../../15-claude-code-for-development-teams/), [Orquestación y delegación multiagente](../../16-multi-agent-orchestration-and-delegation/), [Contratos de herramientas, errores y descubrimiento progresivo](../../18-tool-contracts-errors-and-progressive-discovery/), [Análisis de necesidades del negocio, requisitos y acuerdos de nivel de servicio](../../22-business-discovery-requirements-and-slas/), [Arquitectura de extremo a extremo: cómo equilibrar costos y beneficios](../../23-end-to-end-architecture-and-value-tradeoffs/), [RAG, recuperación y flujos de datos](../../24-rag-retrieval-and-data-pipelines/), [Protocolos de integración, identidad y mínimo privilegio](../../25-integration-protocols-identity-and-least-privilege/), [Observabilidad, latencia y costo en producción](../../26-production-observability-latency-and-cost/), [Gobernanza empresarial, cumplimiento y revisión humana](../../27-enterprise-governance-compliance-and-hitl/), [Comunicación con las partes interesadas, registros de decisiones (ADR) y responsabilidades](../../28-stakeholder-communication-adrs-and-lifecycle/)
 **Tiempo:** ~8 a 12 horas
 
 ## Objetivos de aprendizaje
@@ -12,7 +12,7 @@
 - Entregar una arquitectura de descubrimiento a operaciones para un sistema Claude de producción
 - Defender decisiones de patrón, modelo, contexto, RAG, integración y control
 - Probar calidad, latencia, coste, seguridad y protección con puertas explícitas
-- Empaquetar gobernanza, despliegue progresivo, runbooks y propiedad del ciclo de vida
+- Empaquetar gobernanza, despliegue progresivo, manuales de operación y propiedad del ciclo de vida
 - Presentar la misma decisión a audiencias ejecutivas, de ingeniería, de control y de operaciones
 
 ## La misión
@@ -130,7 +130,7 @@ Incluye:
 - acuerdo y tiempo del revisor
 - cortes de alto riesgo y de región o idioma
 
-Compara una línea base con el sistema propuesto. Define puertas duras que no puedan
+Compara una línea base con el sistema propuesto. Define controles obligatorios que no puedan
 promediarse hacia abajo.
 
 ### 8. Gobernanza y revisión humana
@@ -144,7 +144,7 @@ finanzas o dominio. No reclames cumplimiento legal en nombre de esos dueños.
 
 ### 9. Despliegue y operaciones
 
-Planea sombra, canary, expansión vigilada, rollback, dashboards, alertas, runbooks,
+Planea sombra, canary, expansión vigilada, rollback, dashboards, alertas, manuales de operación,
 capacidad, fallo de dependencia y comportamiento de la cola de revisores.
 
 Cada alerta necesita dueño y acción. Cada versión de producción necesita un rollback
@@ -159,7 +159,7 @@ Prepara:
 - flujo de producto y plan de adopción
 - índice de contratos de ingeniería
 - resumen de controles de seguridad y privacidad
-- checklist de preparación operativa y traspaso
+- lista de comprobación de preparación operativa y traspaso
 
 El equipo receptor debe demostrar monitoreo, apagado seguro, rollback, evaluación y
 escalación de incidentes antes de la aceptación.
@@ -170,14 +170,14 @@ Usa una cadena de evidencia a lo largo de todo el paquete.
 
 ```mermaid
 flowchart LR
-    R["Requirement"] --> D["Architecture decision"]
-    D --> C["Contract or control"]
-    C --> T["Test and evidence"]
-    T --> G{"Release gate"}
-    G -->|"pass"| P["Pilot"]
-    G -->|"fail"| B["Block and repair"]
-    P --> O["Observed outcome"]
-    O --> N["Next decision"]
+    R["Requisito"] --> D["Decisión de arquitectura"]
+    D --> C["Contrato o control"]
+    C --> T["Prueba y evidencia"]
+    T --> G{"Control previo al lanzamiento"}
+    G -->|"aprobado"| P["Piloto"]
+    G -->|"fallo"| B["Bloquear y corregir"]
+    P --> O["Resultado observado"]
+    O --> N["Próxima decisión"]
     N --> R
 ```
 
@@ -235,7 +235,7 @@ dueño. Reemplaza el flag con un contrato de medición explícito en tu paquete.
 
 Cada `Decision` registra contexto, selección, opciones rechazadas, consecuencia,
 condición de reversión y dueño. Una recomendación sin alternativas no puede demostrar
-juicio de tradeoff.
+juicio de disyuntivas.
 
 ### Paso 3: Codifica controles
 
@@ -286,12 +286,12 @@ defensa.
 | Área | Peso | Evidencia de dominio |
 |------|-------:|---------------------|
 | Diseño de la solución | 17 | Las opciones encajan con los requisitos; la descomposición y el feedback son explícitos |
-| Modelos, prompts, contexto | 13 | La selección y reutilización siguen tradeoffs medidos |
+| Modelos, prompts, contexto | 13 | La selección y reutilización siguen disyuntivas medidas |
 | Integración | 19 | RAG, protocolos, identidad y mínimo privilegio son coherentes |
 | Evaluación y optimización | 16 | Pruebas representativas y señales operativas impulsan el lanzamiento |
 | Gobernanza y riesgo | 14 | Datos, controles, revisión, equidad y aprobaciones tienen dueños |
 | Ciclo de vida con partes interesadas | 14 | Las decisiones se traducen en entrega, adopción, traspaso y cambio |
-| Operaciones de desarrollo | 7 | Configuración de equipo, depuración, runbooks y propiedad son usables |
+| Operaciones de desarrollo | 7 | Configuración de equipo, depuración, manuales de operación y propiedad son usables |
 
 Usa la rúbrica para la auto-revisión y la revisión independiente. Es una herramienta
 curricular, no el modelo oficial de puntuación del examen.
@@ -344,7 +344,7 @@ que el arquitecto narre cada paso.
 1. Reemplaza el escenario de soporte con un flujo de análisis de documentos regulado e
    identifica qué controles y dueños cambian.
 2. Añade confianza estadística y tamaños de muestra mínimos a `EvaluationGate`.
-3. Convierte los controles de autorización y fuente obsoleta en puertas duras en un
+3. Convierte los controles de autorización y fuente obsoleta en controles obligatorios en un
    paquete legible por máquina.
 4. Pide a un revisor independiente que encuentre cinco requisitos sin prueba o dueño.
 5. Registra una decisión de reversión real tras una regresión canary simulada.
@@ -363,5 +363,5 @@ que el arquitecto narre cada paso.
 
 - [Guía del examen Claude Certified Architect Professional](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542810%2FClaude+Certified+Architect+%E2%80%93+Professional+Exam+Guide.pdf)
 - [Documentación de la plataforma Claude](https://platform.claude.com/docs/en/home)
-- [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
+- [Construir agentes eficaces](https://www.anthropic.com/research/building-effective-agents)
 - Todas las lecciones de la ruta Architect Professional

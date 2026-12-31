@@ -1,40 +1,41 @@
-# Multi-agent software team (TypeScript skeleton)
+# Equipo de software multiagente (esqueleto TypeScript)
 
-Multi-file TypeScript skeleton for the multi-agent software team capstone.
-Planner, coder, and reviewer agents share a workspace and rotate through a
-coordinator. A worktree stub launches child processes via execFile with a
-denylist and a shell-metachar refusal.
+Esqueleto de TypeScript multiarchivo para el capstone del equipo de software
+multiagente. Los agentes planificador, programador y revisor comparten un espacio
+de trabajo y rotan a través de un coordinador. Un sustituto de worktree lanza
+procesos hijos mediante execFile con una lista de denegación y el rechazo de
+metacaracteres de shell.
 
-## Layout
+## Estructura
 
-- `src/index.ts` — demo runner.
-- `src/agent.ts` — base `Agent` class plus `PlannerAgent`, `CoderAgent`, `ReviewerAgent`.
-- `src/coordinator.ts` — round-robin loop and rotation tracking.
-- `src/workspace.ts` — shared in-memory filesystem and message log.
-- `src/runtime.ts` — `child_process.execFile` worktree stub with denylist.
-- `src/types.ts` — shared types.
-- `tests/*.test.ts` — `node --test` style tests via `tsx`.
+- `src/index.ts` — ejecutor de la demostración.
+- `src/agent.ts` — clase base `Agent` más `PlannerAgent`, `CoderAgent`, `ReviewerAgent`.
+- `src/coordinator.ts` — bucle por turnos rotatorio y seguimiento de la rotación.
+- `src/workspace.ts` — sistema de archivos compartido en memoria y registro de mensajes.
+- `src/runtime.ts` — sustituto de worktree con `child_process.execFile` y lista de denegación.
+- `src/types.ts` — tipos compartidos.
+- `tests/*.test.ts` — pruebas al estilo `node --test` mediante `tsx`.
 
-## Install
+## Instalación
 
 ```bash
 npm install
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm start
 ```
 
-## Verify
+## Verificación
 
 ```bash
 npm run typecheck
 npm test
 ```
 
-## Spec references
+## Referencias de la especificación
 
-- Source lesson: `phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md`
-- [MetaGPT](https://github.com/FoundationAgents/MetaGPT) role-based multi-agent framework.
+- Lección de origen: `phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md`
+- [MetaGPT](https://github.com/FoundationAgents/MetaGPT), framework multiagente basado en roles.

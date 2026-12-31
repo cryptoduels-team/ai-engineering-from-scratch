@@ -1,6 +1,6 @@
 {
   "lesson": "61-cross-attention-fusion",
-  "title": "Cross-Attention Fusion",
+  "title": "Fusión con atención cruzada",
   "questions": [
     {
       "stage": "pre",
@@ -48,7 +48,7 @@
         "(B, 197, 256)"
       ],
       "correct": 0,
-      "explanation": "La forma de salida de la atención cruzada sigue al flujo de queries, así que la salida es (B, Nt, hidden) sin importar la longitud de las claves."
+      "explanation": "En la atención cruzada, las consultas determinan la longitud de la salida. Por eso sus dimensiones son (B, Nt, hidden), independientemente de cuántas claves haya."
     },
     {
       "stage": "check",

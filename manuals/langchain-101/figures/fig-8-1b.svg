@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 396" role="img" aria-labelledby="fig-8-1b-title fig-8-1b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-8-1b-title">Los nodos de la run A y la run B bajo cada estrategia multitask</title>
-  <desc id="fig-8-1b-desc">Cuatro pistas en un eje de tiempo de 0 a 7 segundos, un thread cada una bajo langgraph dev en el guest servidor x86. La run A corre dos nodos de 2 s cada uno, y la run B, enviada como 1 s después en el mismo thread, corre dos nodos de 1 s cada uno. Bajo reject, B se rechaza con HTTP 409 y A termina. Bajo enqueue, B empieza cuando A termina en 4.8 s. Bajo interrupt, B empieza en 1.0 s, y el primer nodo de A nunca termina. Bajo rollback, el primer nodo de A empieza justo antes de que se envíe B, B empieza en 1.0 s, y A se elimina.</desc>
+  <title id="fig-8-1b-title">Los nodos de la ejecución A y la ejecución B bajo cada estrategia multitask</title>
+  <desc id="fig-8-1b-desc">Cuatro pistas en un eje de tiempo de 0 a 7 segundos, un thread cada una bajo langgraph dev en el guest servidor x86. La ejecución A corre dos nodos de 2 s cada uno, y la ejecución B, enviada como 1 s después en el mismo thread, corre dos nodos de 1 s cada uno. Bajo reject, B se rechaza con HTTP 409 y A termina. Bajo enqueue, B empieza cuando A termina en 4.8 s. Bajo interrupt, B empieza en 1.0 s, y el primer nodo de A nunca termina. Bajo rollback, el primer nodo de A empieza justo antes de que se envíe B, B empieza en 1.0 s, y A se elimina.</desc>
   <line x1="214" y1="30" x2="214" y2="318" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.4" stroke-dasharray="5 4"/>
-  <text x="214" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-rose-ink, #b0344d)">run B enviada</text>
+  <text x="214" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-rose-ink, #b0344d)">ejecución B enviada</text>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <text x="20" y="46" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">REJECT</text>
   <text x="20" y="62" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">B rechazada, HTTP 409</text>
@@ -80,6 +80,6 @@
   <text x="534" y="344" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">6 s</text>
   <line x1="598" y1="322" x2="598" y2="330" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="598" y="344" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">7 s</text>
-  <text x="20" y="370" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Pista A: nodos de la run A, llenos. Pista B: nodos de la run B, delineados. Rosa punteado: un nodo</text>
-  <text x="20" y="386" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">de A que empezó y nunca escribió. Los tiempos son de los eventos de nodo, una run cada uno.</text>
+  <text x="20" y="370" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Pista A: nodos de la ejecución A, llenos. Pista B: nodos de la B, delineados. Rosa punteado: un nodo</text>
+  <text x="20" y="386" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">de A que empezó y nunca escribió. Los tiempos son de los eventos de nodo, una ejecución cada uno.</text>
 </svg>

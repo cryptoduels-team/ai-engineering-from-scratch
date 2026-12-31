@@ -31,9 +31,9 @@ module.exports = figure('plate-sglang-request', {
   f.kicker(20, 18, 'CPU del host · tres procesos de SGLang 0.5.22');
   f.text(620, 18, 'Qwen3-8B', { size: 11, anchor: 'end', hue: 'ink-soft' });
   const procs = [
-    { cx: 105, w: 170, title: 'TokenizerManager', sub: 'texto a token ids' },
-    { cx: 320, w: 160, title: 'Scheduler', sub: 'match_prefix, batches' },
-    { cx: 535, w: 170, title: 'DetokenizerManager', sub: 'token ids a texto' },
+    { cx: 105, w: 170, title: 'TokenizerManager', sub: 'texto a ids de token' },
+    { cx: 320, w: 160, title: 'Scheduler', sub: 'match_prefix, lotes' },
+    { cx: 535, w: 170, title: 'DetokenizerManager', sub: 'ids de token a texto' },
   ];
   procs.forEach(p => f.box({ x: p.cx - p.w / 2, y: 30, w: p.w, h: 52, hue: 'blue', title: p.title, sub: [p.sub] }));
   f.isoBeam(host, { sx0: 14, sx1: 626, c: 50, back: 100, h: 6, hue: 'paper', inkHue: 'ink-mute', ink: 1, shadow: false });

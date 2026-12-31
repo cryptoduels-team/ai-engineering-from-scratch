@@ -1,10 +1,10 @@
 # rea mcp: initialize, tools/list y el startup deadline
 
-> rea mcp sirve 207 herramientas sobre stdio después de un handshake initialize, y la primera llamada con Ghidra detrás paga la importación bajo un deadline del servidor que el cliente no comparte.
+> rea mcp sirve 207 herramientas sobre stdio después de un handshake initialize, y la primera llamada con Ghidra paga la importación bajo un deadline propio.
 
 Agregaste rea a la configuración MCP de tu agent y le pediste el dossier de `_grade`. El cliente reportó un timeout después de un minuto mientras un proceso Java seguía corriendo. No había nada mal con rea ni con Ghidra. Dos deadlines con dos dueños se cruzaron.
 
-El kit de la captura condujo `rea mcp` con un cliente pequeño propio y registró 25 intercambios. Esta sección lee los primeros y el log al lado de ellos. Al terminar esta sección puedes leer la respuesta de `initialize` y la contestación de `tools/list`, y registrar el servidor con una versión exacta. También puedes comprobar un plan de `rea setup` antes de que escriba, y fijar el deadline del cliente que la primera llamada a Ghidra necesita.
+El kit de la captura condujo `rea mcp` con un cliente pequeño propio y registró 25 intercambios. Esta sección lee los primeros y el log al lado de ellos. Al terminar esta sección puedes leer la respuesta de `initialize` y la contestación de `tools/list`. Puedes además registrar el servidor con una versión exacta. También puedes comprobar un plan de `rea setup` antes de que escriba, y fijar el deadline del cliente que la primera llamada a Ghidra necesita.
 
 ## Arrancar el servidor
 
@@ -14,7 +14,7 @@ La manera publicada de registrar el servidor es una entrada `mcpServers` que cor
 title: la forma de registro que usa este manual
 source: examples/mcp-registration.json
 lang: json
-note: Nada está cortado. La forma sigue los docs de instalación {{install MCP Registry}}. Corrido a través de npx, rea setup escribe la misma forma para los clientes que conoce y fija la versión que la corrió.
+note: Nada está cortado. La forma sigue los docs de instalación {{install MCP Registry}}. Corrido a través de npx, rea setup escribe la misma forma para los clientes que conoce. También fija la versión que lo corrió.
 ---
 {
   "mcpServers": {
@@ -81,7 +81,7 @@ Corre todo setup con `--dry-run` primero y lee el plan. Luego correlo de nuevo s
 
 El dispatcher `rea.mjs` rutea el argumento único `mcp` a `dist/main.js`. El `run()` de ahí parsea el environment en una configuración y sale con 1 con el error proyectado cuando un valor es inválido. Luego crea el logger y el único `BinarySession`, abre un objetivo inicial solo cuando `HOPPER_TARGET_PATH` está fijado, y arranca el transporte stdio. El apagado está ligado a `SIGINT`, `SIGTERM` y el fin de stdin. Un fallo de arranque inesperado imprime una frase fija y esconde su causa: "REA could not start. Run `rea doctor`, then restart REA from your MCP client.".
 
-El transporte es JSON-RPC 2.0 delimitado por newlines sobre stdin y stdout, y stderr lleva una línea JSON de pino por cada llamada de herramienta. El kit de la captura arrancó el servidor como `node.../scripts/rea.mjs mcp` con `GHIDRA_INSTALL_DIR` y `JAVA_HOME` fijados, como describen [las notas del kit](manuals/reverse-engineering-101/capture/README.md). Conservó las líneas de stderr en [el log del servidor](manuals/reverse-engineering-101/capture/out/10-mcp-server.log).
+El transporte es JSON-RPC 2.0 delimitado por newlines sobre stdin y stdout. stderr lleva una línea JSON de pino por cada llamada de herramienta. El kit de la captura arrancó el servidor como `node.../scripts/rea.mjs mcp` con `GHIDRA_INSTALL_DIR` y `JAVA_HOME` fijados, como describen [las notas del kit](manuals/reverse-engineering-101/capture/README.md). Conservó las líneas de stderr en [el log del servidor](manuals/reverse-engineering-101/capture/out/10-mcp-server.log).
 
 ## initialize
 
@@ -119,7 +119,7 @@ La segunda parte es siempre la misma. Le dice al modelo que trate strings, símb
 
 [La sección 8.2](#s-an-agent-investigation) pone la misma regla en el ledger del agent.
 
-Después de la respuesta el cliente envía `notifications/initialized`, y la conexión queda establecida. `binary_session` después reporta la versión negociada, la versión del SDK `2.3.1` en ambos lados, el nombre del cliente y los digests del catálogo ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-04-binary-session.json)).
+Después de la respuesta el cliente envía `notifications/initialized`, y la conexión queda establecida. `binary_session` después reporta la versión negociada, el nombre del cliente y los digests del catálogo. Reporta también la versión del SDK `2.3.1` en ambos lados ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-04-binary-session.json)).
 
 ## tools/list
 
@@ -129,7 +129,7 @@ Después de la respuesta el cliente envía `notifications/initialized`, y la con
 title: la primera herramienta de las 207
 source: capture/out/10-mcp-02-tools-list.json
 lang: json
-note: La descripción está cortada después de su segunda oración, y los schemas fueron cortados por el kit de la captura para las herramientas que la sesión no llamó.
+note: La descripción está cortada después de su segunda oración. El kit de la captura cortó los schemas de las herramientas que la sesión no llamó.
 ---
 {
   "request": {
@@ -203,7 +203,7 @@ note: Una propiedad del input schema de open_binary. Las otras cinco propiedades
 
 De las 207 herramientas, 65 no tienen comando CLI, entre ellas `open_binary`, `list_procedures`, `compare_functions` y `verify_reconstruction`. Los seis prompts son `investigate_feature`, `compare_application_versions`, `verify_reconstruction`, `trace_crash`, `audit_residual_unknowns` y `prepare_bounded_process_capture`, y cada uno le pide al agent mantener separados observations, inferences y unknowns. Un cliente que rechaza schemas de herramienta grandes puede arrancar el servidor con `REA_MCP_INPUT_SCHEMA_PROFILE=compact` {{mcp Compact input schema profile}}. Ese profile renderiza cada input schema dentro de 13,312 bytes y deja la validación sin cambio.
 
-## The startup deadline against the client default
+## El deadline de arranque contra el default del cliente
 
 **Startup deadline:** el tiempo que rea permite a Ghidra importar el objetivo, correr el auto-análisis por defecto, conectar el bridge y reportar healthy. Es 330,000 ms por defecto y se fija con `REA_GHIDRA_STARTUP_TIMEOUT_MS`. `open_binary` no inicia ese reloj. Valida el archivo, comprueba la instalación del proveedor, bindea el proveedor y regresa antes de cualquier importación. La primera llamada con Ghidra detrás inicia el motor y espera, y el deadline por llamada del propio cliente corre al mismo tiempo {{mcp Ghidra first-query deadlines and recovery}}.
 
@@ -228,7 +228,9 @@ note: Las líneas 1 a 3 de 17. El campo time son milliseconds de epoch.
 {"level":30,"time":1792316959847,"application":"rea","mode":"mcp","layer":"server","tool":"procedure_assembly","durationMs":2.97,"status":"ok","msg":"MCP tool execution completed"}
 ```
 
-Seis segundos caben bajo un default de 60 s en esta Mac, para un ejecutable de 33,872 bytes. Los docs registran un primer overview en frío de unos 64 s en un host Linux x64 bajo WSL2 {{mcp Ghidra first-query deadlines and recovery}}. En Windows x64 tomó unos 163 s con Ghidra 12.1.4 y un fixture pequeño, y el default de request del cliente se agotó ahí. Un objetivo más grande, un disco más lento o un heap más pequeño mueven el número. El deadline del cliente es una opción de la petición, el segundo argumento de `callTool` en el SDK. Los docs usan 240,000 ms como ejemplo medido, y no lo dan como regla.
+Seis segundos caben bajo un default de 60 s en esta Mac, para un ejecutable de 33,872 bytes. Los docs registran un primer overview en frío de unos 64 s en un host Linux x64 bajo WSL2 {{mcp Ghidra first-query deadlines and recovery}}. En Windows x64 tomó unos 163 s con Ghidra 12.1.4 y un fixture pequeño. Ahí se agotó el default de request del cliente. Un objetivo más grande, un disco más lento o un heap más pequeño mueven el número.
+
+El deadline del cliente es una opción de la petición, el segundo argumento de `callTool` en el SDK. Los docs usan 240,000 ms como ejemplo medido, y no lo dan como regla.
 
 Mientras Ghidra arranca, rea envía una notificación de espera cada diez segundos si la petición tiene un progress token. Estas notificaciones no extienden el deadline del cliente. Para dejar que el progreso resetee el deadline, fija `resetTimeoutOnProgress: true` y un `maxTotalTimeout` en las mismas opciones de la petición.
 
@@ -236,7 +238,7 @@ Mientras Ghidra arranca, rea envía una notificación de espera cada diez segund
 id: fig-8-1
 kind: sequence
 title: una conexión desde initialize hasta close_binary
-claim: open_binary regresa en 1,632 ms sin una importación de Ghidra, y list_procedures paga 6,349 ms por la importación antes de que la sesión responda en milliseconds.
+claim: open_binary regresa en 1,632 ms sin importar Ghidra, y list_procedures paga 6,349 ms de importación antes de responder.
 caption: Lee de arriba abajo. La línea de vida gris es el cliente de la captura, el azul es rea mcp y el violeta es Ghidra. El plum sólido es la importación y el análisis que rea espera bajo su deadline de 330,000 ms. De capture/out/10-mcp-session.txt y 10-mcp-server.log.
 ```
 
@@ -244,7 +246,7 @@ caption: Lee de arriba abajo. La línea de vida gris es el cliente de la captura
 id: fig-8-2
 kind: timeline
 title: dos deadlines y tres primeras llamadas medidas
-claim: El default de 60 s del cliente cubre la primera llamada de 6.3 s en esta Mac, la llamada de 64 s de Linux la falla, y rea espera hasta 330 s.
+claim: El default de 60 s cubre la llamada de 6.3 s en esta Mac, falla la de 64 s en Linux, y rea espera hasta 330 s.
 caption: Lee de izquierda a derecha en segundos. La barra gris es el default del cliente y la barra gris punteada es la configuración de ejemplo de 240 s de los docs. La barra azul es el deadline de arranque de rea. Las marcas numeradas son las tres primeras llamadas medidas. De capture/out/10-mcp-session.txt y la página de contratos MCP de rea en el tag.
 ```
 

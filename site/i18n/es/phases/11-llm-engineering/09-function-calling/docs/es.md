@@ -2,10 +2,10 @@
 
 > Los LLMs no pueden hacer nada. Generan texto. Esa es toda su capacidad. No pueden consultar el clima, hacer consultas a una base de datos, enviar un correo, ejecutar código ni leer un archivo. Cada "agente de IA" que has visto es un LLM generando JSON que dice qué función llamar -- y luego tu código llamándola realmente. El modelo es el cerebro. Las herramientas son las manos. Function calling es el sistema nervioso que los conecta.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 11 Lección 03 (Structured Outputs)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 11 Lección 03 (Structured Outputs)
+**Tiempo:** ~75 minutos
 **Relacionados:** Fase 11 · 14 (Model Context Protocol) — cuando una herramienta se comparte entre hosts, pasa del function calling en línea a un servidor MCP. Esta lección cubre el caso en línea; MCP cubre el caso del protocolo.
 
 ## Objetivos de aprendizaje
@@ -37,19 +37,19 @@ Cada interacción de uso de herramientas sigue el mismo bucle de 5 pasos.
 
 ```mermaid
 sequenceDiagram
-    participant U as User
-    participant A as Application
-    participant M as Model
-    participant T as Tool
+    participant U as Usuario
+    participant A as Aplicación
+    participant M as Modelo
+    participant T as Herramienta
 
-    U->>A: "What's the weather in Tokyo?"
-    A->>M: messages + tool definitions
+    U->>A: "¿Qué clima hace en Tokio?"
+    A->>M: mensajes + definiciones de herramientas
     M->>A: tool_call: get_weather(city="Tokyo")
-    A->>T: Execute get_weather("Tokyo")
+    A->>T: Ejecutar get_weather("Tokyo")
     T->>A: {"temp": 18, "condition": "cloudy"}
-    A->>M: tool_result + conversation
-    M->>A: "It's 18C and cloudy in Tokyo."
-    A->>U: Final response
+    A->>M: tool_result + conversación
+    M->>A: "Hace 18 °C y está nublado en Tokio."
+    A->>U: Respuesta final
 ```
 
 Paso 1: el usuario envía un mensaje. Paso 2: el modelo recibe el mensaje junto con las definiciones de herramientas (un JSON Schema que describe las funciones disponibles). Paso 3: en lugar de responder con texto, el modelo genera una tool call -- un objeto JSON estructurado con el nombre de la función y los argumentos. Paso 4: tu código ejecuta la función y captura el resultado. Paso 5: el resultado vuelve al modelo, que ahora tiene datos reales para producir su respuesta final.
@@ -665,9 +665,9 @@ Anthropic devuelve las llamadas a herramientas como bloques de contenido con `ty
 
 ```python
 # MCP servers expose tools over a standardized protocol.
-# Any MCP-compatible client can discover and call these tools.
+# Cualquier cliente compatible con MCP puede descubrir e invocar estas herramientas.
 #
-# Example: connecting to a Postgres MCP server
+# Ejemplo: conexión a un servidor MCP de Postgres
 #
 # from mcp import ClientSession, StdioServerParameters
 # from mcp.client.stdio import stdio_client
@@ -725,7 +725,7 @@ También produce `outputs/skill-function-calling-patterns.md` -- un marco de dec
 - [Anthropic Tool Use Guide](https://docs.anthropic.com/en/docs/tool-use) -- la implementación de tool use de Claude, con input_schema, respuestas multi-herramienta y la configuración de tool_choice
 - [Model Context Protocol Specification](https://modelcontextprotocol.io) -- el estándar abierto para la interoperabilidad de herramientas entre aplicaciones de IA, con arquitectura servidor/cliente
 - [Schick et al., 2023 -- "Toolformer: Language Models Can Teach Themselves to Use Tools"](https://arxiv.org/abs/2302.04761) -- el artículo fundacional sobre cómo entrenar a los LLMs para decidir cuándo y cómo llamar a herramientas externas
-- [Patil et al., 2023 -- "Gorilla: Large Language Model Connected with Massive APIs"](https://arxiv.org/abs/2305.15334) -- fine-tuning de LLMs para llamadas precisas a APIs en 1645 APIs con reducción de alucinaciones
+- [Patil et al., 2023 -- "Gorilla: Large Language Model Connected with Massive APIs"](https://arxiv.org/abs/2305.15334) -- ajuste fino de LLMs para llamadas precisas a APIs en 1645 APIs con reducción de alucinaciones
 - [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html) -- benchmark en tiempo real que compara la precisión del function calling entre GPT-4o, Claude, Gemini y los modelos abiertos
 - [Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" (ICLR 2023)](https://arxiv.org/abs/2210.03629) -- el bucle Thought-Action-Observation que constituye el bucle externo del agente alrededor de cada llamada a herramienta; donde esta lección termina, la Fase 14 continúa.
 - [Anthropic — Building effective agents (dic. 2024)](https://www.anthropic.com/research/building-effective-agents) -- cinco patrones componibles (prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer) construidos a partir de la única primitiva de uso de herramientas.

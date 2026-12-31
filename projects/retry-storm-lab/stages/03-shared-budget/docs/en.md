@@ -1,42 +1,42 @@
-# Enforce shared retry budgets and server delays
+# Limita los reintentos entre clientes y respeta las esperas del servidor
 
-> Bound aggregate attempts across clients, not just each individual request.
+> Acota los intentos agregados entre clientes, no solo cada solicitud individual.
 
-**Type:** Build
-**Languages:** Go, TypeScript
-**Stage:** 3 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go, TypeScript
+**Etapa:** 3 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Add a shared cap on scheduled retries to Replay. A mutex-protected Budget uses Take to admit at most the declared number across live goroutines. Parse Retry-After as nonnegative integer seconds or an HTTP date. A past HTTP date yields zero delay.
+Añade a Replay un tope compartido de reintentos programados. Un Budget protegido por mutex usa Take para admitir como máximo el número declarado entre goroutines vivas. Analiza Retry-After como segundos enteros no negativos o como fecha HTTP. Una fecha HTTP pasada produce un retardo cero.
 
-## Worked example
+## Ejemplo resuelto
 
-Twenty clients may each allow four attempts, but a shared budget of 12 bounds the simulation at 32 total calls. Admission is deterministic by schedule order in simulation and depends on goroutine order in live mode.
+Veinte clientes pueden permitir cada uno cuatro intentos, pero un presupuesto compartido de 12 acota la simulación a 32 llamadas en total. La admisión es determinista según el orden de la agenda en simulación y depende del orden de las goroutines en modo real.
 
 ```figure
 pj-retry-storm-lab-3
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`NewBudget(n int)*Budget`; `(*Budget).Take()bool`; `ServerDelay(value string,now time.Time)(time.Duration,error)`. Invalid values fail. A live server delay above MaxMS stops the request rather than retrying earlier than instructed.
+`NewBudget(n int)*Budget`; `(*Budget).Take()bool`; `ServerDelay(value string,now time.Time)(time.Duration,error)`. Los valores inválidos fallan. Un retraso del servidor en modo real por encima de MaxMS detiene la solicitud en lugar de reintentar antes de lo indicado.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados, separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py retry-storm-lab --init /tmp/retry-storm-lab-work
 python3 scripts/project_test.py retry-storm-lab --stage 3 --path /tmp/retry-storm-lab-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulativo sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo. Cuando pase la etapa, ejecuta el comando del README con tu propia entrada.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-A process-local mutex is not a fleet-wide distributed budget. Define a central admission protocol before sharing this policy across processes.
+Un mutex local del proceso no es un presupuesto distribuido para toda la flota. Define un protocolo de admisión central antes de compartir esta política entre procesos.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [biblioteca estándar de Node](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

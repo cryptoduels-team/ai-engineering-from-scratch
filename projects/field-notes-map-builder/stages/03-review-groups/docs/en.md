@@ -1,61 +1,61 @@
-# Review groups without merging observations
+# Revisa grupos sin fusionar observaciones
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 3 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Let reviewers split a computed group without deleting any observation.
+Permite que quien revisa separe un grupo calculado sin borrar ninguna observación.
 
-## Public contract
+## Contrato público
 
 ```typescript
 reviewGroups(groups:Groups,value?:unknown):{schemaVersion:1;groups;decisions}
 ```
 
-Review `{schemaVersion:1,decisions:Record<groupId,"pending"|"keep-group"|"keep-separate">}`. Missing decisions default to pending; unknown group ids fail. keep-separate expands members into singleton groups. Preserve distance evidence separately.
+Revisa `{schemaVersion:1,decisions:Record<groupId,"pending"|"keep-group"|"keep-separate">}`. Las decisiones ausentes quedan pendientes por defecto; un id de grupo desconocido falla. keep-separate expande los miembros en grupos de un solo elemento. Conserva la evidencia de distancias por separado.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los stubs de funciones, la CLI y los fixtures de entrada originales. Modifica `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-Review `{schemaVersion:1,decisions:{"a":"keep-separate"}}` splits a,b,c into three singleton groups. All three original observations and both computed distance edges remain available.
+La revisión `{schemaVersion:1,decisions:{"a":"keep-separate"}}` divide a,b,c en tres grupos de un elemento. Las tres observaciones originales y las dos aristas de distancia calculadas siguen disponibles.
 
 ```figure
 pj-field-notes-map-builder-3
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py field-notes-map-builder --init my-field-notes-map-builder
 python3 scripts/project_test.py field-notes-map-builder --stage 3 --path my-field-notes-map-builder --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa, recién creada, falla de forma intencionada con un error con nombre de «no implementado». Conserva las firmas y rechaza las entradas mal formadas con errores útiles. No modifiques las entradas. Cada etapa incluye entradas retenidas propias; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Pending is not approval. Group decisions change grouping metadata, never coordinates or notes.
+Pendiente no es aprobación. Las decisiones de grupo cambian los metadatos de agrupación, nunca las coordenadas ni las notas.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Cuando termines la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-field-notes-map-builder
 node cli.ts sample.json output
 ```
 
-A GeoJSON FeatureCollection, a standalone HTML map and reviewed observation groups. Open `output/report.html` and inspect the machine-readable companion files.
+Una FeatureCollection de GeoJSON, un mapa HTML autónomo y los grupos de observaciones revisados. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Allow explicit member-by-member reassignment with an audit trail.
+Permite reasignar miembros explícitamente uno por uno con una traza de auditoría.
 
-Scope: Distances use a spherical earth and connected components, appropriate for inspection rather than surveying. The map is a schematic plot with no network tiles. Photo evidence is linked, not downloaded. GeoJSON follows WGS84 longitude/latitude order (RFC 7946).
+Alcance: Las distancias usan una tierra esférica y componentes conectados, adecuados para inspección y no para agrimensura. El mapa es un trazado esquemático sin teselas de red. La evidencia de las fotos se enlaza, no se descarga. GeoJSON sigue el orden longitud/latitud de WGS84 (RFC 7946).

@@ -2,10 +2,10 @@
 
 > Todos los agentes de 2026 son variantes del bucle ReAct de 2022 — incluidos Claude Code, Cursor, Devin y Operator. Los tokens de razonamiento se intercalan con llamadas a herramientas y observaciones hasta que se dispara una condición de parada. Domina este bucle de memoria antes de tocar ningún framework.
 
-**Type:** Build
-**Languages:** Python (stdlib)
-**Prerequisites:** Fase 11 (Ingeniería de LLMs), Fase 13 (Herramientas y protocolos)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib)
+**Prerrequisitos:** Fase 11 (Ingeniería de LLMs), Fase 13 (Herramientas y protocolos)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -54,7 +54,7 @@ Todo bucle de agente necesita exactamente cinco cosas. Si falta una sola, tienes
 
 1. Un **búfer de mensajes** que crece: turno de usuario, turno de asistente, turno de herramienta, turno de asistente, turno de herramienta, turno de asistente, final.
 2. Un **registro de herramientas** que el modelo puede invocar por nombre — entra el esquema, ejecución, sale una cadena de resultado.
-3. Una **condición de parada** — el modelo dice `finish`, o el turno del asistente no contiene llamadas a herramientas, o máximo de turnos, o máximo de tokens, o se dispara un guardrail.
+3. Una **condición de parada** — el modelo dice `finish`, o el turno del asistente no contiene llamadas a herramientas, o máximo de turnos, o máximo de tokens, o se dispara una salvaguarda.
 4. Un **presupuesto de turnos** para evitar bucles infinitos. El anuncio de computer use de Anthropic dice que de decenas a cientos de pasos por tarea es normal; elige un tope que encaje con la clase de tarea, no uno que valga para todo.
 5. Un **formateador de observaciones** que convierte las salidas de las herramientas en algo que el modelo pueda leer. Cada error 400 de tu stack debe acabar como una cadena de observación, no como un crash.
 
@@ -77,7 +77,7 @@ agent-loop
 `code/main.py` implementa el bucle de extremo a extremo usando solo la stdlib. Componentes:
 
 - `ToolRegistry` — mapa nombre → callable con validación de entradas.
-- `ToyLLM` — un script determinista que emite líneas `Thought`, `Action`, `Observation`, `Finish` para que el bucle sea testeable sin conexión.
+- `ToyLLM` — un script determinista que emite líneas `Thought`, `Action`, `Observation`, `Finish` para que el bucle se pueda probar sin conexión.
 - `AgentLoop` — el bucle while con máximo de turnos, registro de la traza y condiciones de parada.
 - Tres herramientas de ejemplo — `calculator`, `kv_store.get`, `kv_store.set` — superficie suficiente para mostrar bifurcaciones.
 
@@ -96,7 +96,7 @@ Todo framework de la Fase 14 se apoya sobre este bucle. Cuando lo dominas, elegi
 Consulta la documentación de los frameworks a medida que los aprendes:
 
 - Claude Agent SDK (Lección 17) — herramientas integradas, subagentes, hooks de ciclo de vida.
-- OpenAI Agents SDK (Lección 16) — Handoffs, Guardrails, Sessions, Tracing.
+- OpenAI Agents SDK (Lección 16) — Handoffs, Salvaguardas, Sessions, Tracing.
 - LangGraph (Lección 13) — grafo de nodos con estado, checkpoints después de cada paso.
 - AutoGen v0.4 (Lección 14) — actores con paso de mensajes asíncrono.
 - CrewAI (Lección 15) — plantillas de rol + objetivo + backstory, Crews vs Flows.
@@ -122,7 +122,7 @@ Consulta la documentación de los frameworks a medida que los aprendes:
 | Llamada a herramienta | "Function calling" | Salida estructurada que el runtime despacha a un ejecutable |
 | Observación | "Resultado de la herramienta" | La representación en cadena de la salida de la herramienta, retroalimentada al siguiente prompt |
 | Canal de razonamiento | "Tokens de pensamiento" | Salida de razonamiento nativa en un stream separado, transferida entre turnos |
-| Condición de parada | "Cláusula de salida" | `finish` explícito, ninguna llamada a herramienta emitida, máximo de turnos, máximo de tokens, o disparo de un guardrail |
+| Condición de parada | "Cláusula de salida" | `finish` explícito, ninguna llamada a herramienta emitida, máximo de turnos, máximo de tokens, o disparo de una salvaguarda |
 | Presupuesto de turnos | "Máximo de pasos" | Tope duro de iteraciones del bucle — los agentes ejecutan de 40 a 400 pasos por tarea en 2026 |
 | Traza | "Transcripción" | Registro completo de las tuplas pensamiento–acción–observación de una ejecución |
 
@@ -132,4 +132,4 @@ Consulta la documentación de los frameworks a medida que los aprendes:
 - [Anthropic, Building Effective Agents (dic. 2024)](https://www.anthropic.com/research/building-effective-agents) — cuándo usar un bucle de agente frente a un workflow
 - [Letta, Rearchitecting the Agent Loop](https://www.letta.com/blog/letta-v1-agent) — la reescritura con razonamiento nativo del bucle de MemGPT
 - [Visión general de Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview) — la forma del harness de 2026
-- [Documentación de OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) — Handoffs, Guardrails, Sessions, Tracing
+- [Documentación de OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) — Handoffs, Salvaguardas, Sessions, Tracing

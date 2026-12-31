@@ -1,12 +1,12 @@
 {
   "lesson": "27-auditability-and-observability",
-  "title": "Un trace ID liga la auditabilidad a la observabilidad",
+  "title": "Cómo vincular la auditoría y la observabilidad con un identificador de traza",
   "questions": [
     {
       "stage": "pre",
-      "question": "Bajo el modelo stateless de 2026-07-28, ¿por qué un servidor no puede correlacionar una llamada a una tool con una anterior solo a partir de la conexión por la que llegó?",
+      "question": "Bajo el modelo stateless de 2026-07-28, ¿por qué un servidor no puede correlacionar una llamada a una herramienta con una anterior solo a partir de la conexión por la que llegó?",
       "options": [
-        "Un servidor está obligado a descartar el nombre de la tool que un cliente le pidió ejecutar más recientemente",
+        "Un servidor está obligado a descartar el nombre de la herramienta que un cliente le pidió ejecutar más recientemente",
         "JSON-RPC prohíbe a un cliente enviar nunca una segunda petición por una conexión ya abierta",
         "Cada petición abre siempre una conexión de red completamente nueva, así que dos peticiones nunca comparten camino de transporte",
         "Una conexión no porta significado supuesto entre peticiones, así que la correlación debe viajar explícitamente en los metadatos de cada propia petición"
@@ -33,26 +33,26 @@
         "Exactamente el mismo valor traceparent que ops-desk recibió, reenviado a credential-vault sin ningún cambio",
         "El mismo trace id que ops-desk recibió, emparejado con un parent id recién generado para este nuevo salto",
         "Ningún traceparent, porque credential-vault es otro servidor y no puede compartir el trace activo de ops-desk",
-        "Un trace id completamente nuevo, para que el log propio de credential-vault no se mezcle nunca con los registros de otro servidor"
+        "Un trace id completamente nuevo, para que el registro propio de credential-vault no se mezcle nunca con los registros de otro servidor"
       ],
       "correct": 1,
       "explanation": "Un salto bien llevado mantiene el trace id constante para que la operación completa siga correlacionada, pero acuña su propio parent id nuevo en vez de reutilizar el que recibió."
     },
     {
       "stage": "check",
-      "question": "Una entrada de auditoría debe registrar quién hizo realmente una llamada a una tool. ¿Qué valor corresponde en ese campo?",
+      "question": "Una entrada de auditoría debe registrar quién hizo realmente una llamada a una herramienta. ¿Qué valor corresponde en ese campo?",
       "options": [
-        "El campo name dentro del bloque clientInfo autoinformado de la petición, porque ya está en _meta",
+        "El campo name dentro del bloque clientInfo declarado por el propio servidor de la petición, porque ya está en _meta",
         "El propio nombre serverInfo del servidor, porque es el servidor quien escribe la entrada de auditoría",
         "El principal al que resuelve realmente una credencial validada, como un bearer token, para esa petición",
-        "Cualquier etiqueta en texto libre que la descripción de la tool sugiera para quien la invocó"
+        "Cualquier etiqueta en texto libre que la descripción de la herramienta sugiera para quien la invocó"
       ],
       "correct": 2,
       "explanation": "clientInfo y serverInfo son autoinformados y nunca son señal de seguridad, así que el quién de la entrada de auditoría tiene que ser el principal autenticado al que resuelve de verdad una credencial validada."
     },
     {
       "stage": "post",
-      "question": "En el log de ops-desk, un atacante edita los argumentos de la entrada 0 y además recalcula el hash almacenado de la propia entrada 0 para que coincida con el nuevo contenido. ¿Qué pasa cuando corre verify() a continuación?",
+      "question": "En el registro de ops-desk, un atacante edita los argumentos de la entrada 0 y además recalcula el hash almacenado de la propia entrada 0 para que coincida con el nuevo contenido. ¿Qué pasa cuando corre verify() a continuación?",
       "options": [
         "La verificación deja de correr por completo, porque parchear el hash de una entrada desactiva todas las comprobaciones posteriores",
         "La verificación falla de inmediato en la entrada 0, sin importar qué entrada terminó el atacante de editar",
@@ -68,7 +68,7 @@
       "options": [
         "Ambas entradas llevan el trace id idéntico, aunque sus ids de petición y sus cadenas de hashes difieran",
         "Ambas entradas llevan el id de petición idéntico, porque cada salto de una operación reutiliza ese mismo id",
-        "El log de credential-vault copia en silencio cada entrada que ops-desk ya escribió en su propia cadena de hashes",
+        "El registro de credential-vault copia en silencio cada entrada que ops-desk ya escribió en su propia cadena de hashes",
         "El revisor iguala las marcas de tiempo de las dos entradas, porque ambos servidores comparten un reloj de sistema sincronizado"
       ],
       "correct": 0,

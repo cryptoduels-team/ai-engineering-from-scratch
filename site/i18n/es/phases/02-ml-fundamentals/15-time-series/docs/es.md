@@ -2,10 +2,10 @@
 
 > El rendimiento pasado sí predice resultados futuros -- si primero compruebas la estacionariedad.
 
-**Type:** Build
-**Language:** Python
-**Prerequisites:** Fase 2, Lecciones 01-09
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 2, Lecciones 01-09
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -39,12 +39,12 @@ Estas violaciones no son menores. Cambian cómo construyes características, có
 
 ```mermaid
 flowchart LR
-    subgraph IID["Standard ML (i.i.d.)"]
+    subgraph IID["ML estándar (i.i.d.)"]
         direction TB
-        S1[Sample 1] ~~~ S2[Sample 2]
-        S2 ~~~ S3[Sample 3]
+        S1[Muestra 1] ~~~ S2[Muestra 2]
+        S2 ~~~ S3[Muestra 3]
     end
-    subgraph TS["Time Series (not i.i.d.)"]
+    subgraph TS["Series temporales (no i.i.d.)"]
         direction LR
         T1[t=1] --> T2[t=2]
         T2 --> T3[t=3]
@@ -68,13 +68,13 @@ Toda serie temporal es una combinación de:
 
 ```mermaid
 flowchart TD
-    A[Observed Time Series] --> B[Trend]
-    A --> C[Seasonality]
-    A --> D[Residual/Noise]
+    A[Serie temporal observada] --> B[Tendencia]
+    A --> C[Estacionalidad]
+    A --> D[Residuo/Ruido]
 
-    B --> E[Long-term direction: up, down, flat]
-    C --> F[Repeating patterns: daily, weekly, yearly]
-    D --> G[Random variation after removing trend and seasonality]
+    B --> E[Dirección a largo plazo: sube, baja, estable]
+    C --> F[Patrones que se repiten: diario, semanal, anual]
+    D --> G[Variación aleatoria tras eliminar tendencia y estacionalidad]
 ```
 
 - **Tendencia**: La dirección a largo plazo. Ingresos creciendo un 10 % al año. Temperatura global en aumento.
@@ -92,7 +92,7 @@ Una serie temporal es estacionaria si sus propiedades estadísticas (media, vari
 **Cómo solucionarlo:** Diferenciación. En lugar de modelar los valores en bruto, modela el cambio entre valores consecutivos:
 
 ```math
-\text{diff}[t] = \text{value}[t] - \text{value}[t-1]
+\text{dif}[t] = \text{valor}[t] - \text{valor}[t-1]
 ```
 
 Si una ronda de diferenciación no hace estacionaria la serie, aplícala de nuevo (diferenciación de segundo orden). La mayoría de las series del mundo real necesitan como máximo dos rondas.
@@ -150,12 +150,12 @@ Este es el concepto más importante de esta lección. La validación cruzada est
 
 ```mermaid
 flowchart TD
-    subgraph WRONG["Random Split (WRONG)"]
+    subgraph WRONG["División aleatoria (MAL)"]
         direction LR
-        W1[Jan] --> W2[Mar]
+        W1[Ene] --> W2[Mar]
         W2 --> W3[Feb]
         W3 --> W4[May]
-        W4 --> W5[Apr]
+        W4 --> W5[Abr]
         style W1 fill:#fdd
         style W3 fill:#fdd
         style W5 fill:#fdd
@@ -163,11 +163,11 @@ flowchart TD
         style W4 fill:#dfd
     end
 
-    subgraph RIGHT["Walk-Forward (CORRECT)"]
+    subgraph RIGHT["Validación secuencial (CORRECTA)"]
         direction LR
-        R1["Train: Jan-Mar"] --> R2["Test: Apr"]
-        R3["Train: Jan-Apr"] --> R4["Test: May"]
-        R5["Train: Jan-May"] --> R6["Test: Jun"]
+        R1["Entrenamiento: Ene-Mar"] --> R2["Prueba: Abr"]
+        R3["Entrenamiento: Ene-Abr"] --> R4["Prueba: May"]
+        R5["Entrenamiento: Ene-May"] --> R6["Prueba: Jun"]
         style R1 fill:#dfd
         style R2 fill:#fdd
         style R3 fill:#dfd
@@ -386,7 +386,7 @@ print(f"Mean score: {scores.mean():.4f} +/- {scores.std():.4f}")
 
 El pronóstico de series temporales usa métricas de regresión, pero con un contexto consciente del tiempo:
 
-- **MAE (error absoluto medio):** Promedio de $\lvert y_{\text{true}} - y_{\text{pred}} \rvert$. Fácil de interpretar en las unidades originales. "En promedio, las predicciones se desvían 3.2 grados."
+- **MAE (error absoluto medio):** Promedio de $\lvert y_{\text{real}} - y_{\text{pred}} \rvert$. Fácil de interpretar en las unidades originales. "En promedio, las predicciones se desvían 3.2 grados."
 - **RMSE (raíz del error cuadrático medio):** Raíz cuadrada del error cuadrático medio. Penaliza los errores grandes más que el MAE. Úsalo cuando los errores grandes son peores que muchos errores pequeños.
 - **MAPE (error porcentual absoluto medio):** Promedio de |error / true_value| * 100. Independiente de la escala, útil para comparar entre series distintas. Pero no está definido cuando los valores reales son cero.
 - **Comparación con la línea base naive:** Compara siempre contra líneas base simples. La línea base naive estacional predice el valor de un período atrás (ayer, la semana pasada). Si tu modelo no puede superar al naive, algo está mal.

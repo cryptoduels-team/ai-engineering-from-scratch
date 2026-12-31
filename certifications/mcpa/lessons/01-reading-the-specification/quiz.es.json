@@ -67,7 +67,7 @@
       "question": "Una entrada del changelog cita un número de SEP como la fuente de un cambio mayor del protocolo. ¿Qué debería hacer un lector cuidadoso antes de repetir esa afirmación?",
       "options": [
         "Asumir que el cambio sigue en revisión hasta que se publique la siguiente revisión",
-        "Leer solo el diff de schema.json, ya que los SEP rara vez tocan el schema",
+        "Leer solo el diff de schema.json, ya que los SEP rara vez tocan el esquema",
         "Confiar en el resumen de una línea del changelog, ya que los SEP se cierran al aceptarse",
         "Abrir el archivo del SEP para ver su texto, justificación y estado final"
       ],

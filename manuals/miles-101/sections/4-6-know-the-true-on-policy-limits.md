@@ -2,18 +2,18 @@
 
 > El modo true on-policy hace que el entrenador y el motor coincidan bit a bit, pero solo para los modelos y las GPUs que cubre su contrato.
 
-El modo true on-policy promete una brecha de exactamente 0 entre el entrenador y el motor. En nuestro GB10 no inició, y el run no nos lo dijo.
+El modo true on-policy promete una brecha de exactamente 0 entre el entrenador y el motor. En nuestro GB10 no inició, y la ejecución no nos lo dijo.
 
-Al terminar esta sección puedes comprobar tu GPU y tu modelo antes de planear un run true on-policy.
+Al terminar esta sección puedes comprobar tu GPU y tu modelo antes de planear una ejecución true on-policy.
 
 ## Revisa el contrato antes de iniciar
 
-The Miles versions we checked have one true on-policy contract. It covers dense Qwen3 models: Qwen3-0.6B and three Qwen3-4B variants. Both sides must run FlashAttention 3: the engine as its attention backend, and the trainer as its attention implementation.
+Las versiones de Miles que revisamos tienen un contrato true on-policy. Cubre modelos Qwen3 densos: Qwen3-0.6B y tres variantes de Qwen3-4B. Ambos lados deben correr FlashAttention 3: el motor como su attention backend, y el entrenador como su attention implementation.
 
-FlashAttention 3 is built for Hopper GPUs. The engine check accepts compute capability 8.0 to 9.0 and refuses newer GPUs. So check two things before you plan the run:
+FlashAttention 3 está hecho para GPUs Hopper. La comprobación del motor acepta compute capability 8.0 a 9.0 y rechaza GPUs más nuevas. Así que comprueba dos cosas antes de planear la ejecución:
 
-1. Your GPU is a Hopper GPU, such as an H100 or an H200.
-2. Your model is in the contract.
+1. Tu GPU es una GPU Hopper, como una H100 o una H200.
+2. Tu modelo está en el contrato.
 
 Si alguna respuesta es no, el modo true on-policy no puede iniciar.
 
@@ -33,7 +33,7 @@ AssertionError: FlashAttention v3 Backend requires SM>=80 and SM<=90. Please use
 
 El entrenador siguió y le envió peticiones al motor muerto durante una hora. [La sección 1.2](#s-add-a-watchdog) muestra esa parte, y el watchdog que la detiene.
 
-El error sugiere FlashInfer. No sigas ese consejo para el modo true on-policy, porque el contrato nombra FlashAttention 3 en los dos lados. Con FlashInfer obtienes un run normal, no uno bit a bit.
+El error sugiere FlashInfer. No sigas ese consejo para el modo true on-policy, porque el contrato nombra FlashAttention 3 en los dos lados. Con FlashInfer obtienes una ejecución normal, no uno bit a bit.
 
 ## Qué usar en su lugar
 
@@ -43,7 +43,7 @@ Fuera del contrato, vigila la brecha y bájala donde puedas:
 - [La sección 4.5](#s-use-deterministic-inference) hace que el motor se repita a sí mismo, lo que te ayuda a repetir un experimento.
 - [La sección 5.2](#s-check-the-first-step) comprueba que la brecha en el paso 0 esté en un rango sano.
 
-En nuestro GB10, cada paso de cada run terminado de Qwen3-0.6B sin top-p ni top-k dio una brecha entre 0.0136 y 0.0164. Ese es el rango contra el que comparar en esta configuración.
+En nuestro GB10, cada paso de cada ejecución terminada de Qwen3-0.6B sin top-p ni top-k dio una brecha entre 0.0136 y 0.0164. Ese es el rango contra el que comparar en esta configuración.
 
 ```takeaways
 - Antes de planear el modo true on-policy, comprueba la generación de la GPU y la lista de modelos.

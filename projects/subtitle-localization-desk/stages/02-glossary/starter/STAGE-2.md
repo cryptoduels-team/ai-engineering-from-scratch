@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 2: Apply a glossary to translation proposals. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 2: aplica un glosario a las propuestas de traducción. Consulta la lección de la etapa y API.md.

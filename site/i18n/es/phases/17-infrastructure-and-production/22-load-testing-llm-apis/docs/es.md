@@ -2,10 +2,10 @@
 
 > Las herramientas tradicionales de prueba de carga no fueron diseñadas para respuestas en streaming, longitudes de salida variables, métricas a nivel de token ni saturación de GPU. Dos trampas muerden a la mayoría de los equipos. La trampa del GIL: la medición a nivel de token de Locust ejecuta la tokenización bajo el GIL de Python, que compite con la generación de peticiones bajo alta concurrencia; el backlog de tokenización infla entonces la latencia entre tokens reportada — tu cliente es el cuello de botella, no el servidor. La trampa de la uniformidad de prompts: prompts idénticos en bucle prueban un solo punto de la distribución de tokens; el tráfico real tiene longitudes variables y coincidencias de prefijo diversas. LLMPerf corrige esto con `--mean-input-tokens` + `--stddev-input-tokens`. Mapa de herramientas en 2026: especializadas en LLM (GenAI-Perf, LLMPerf, LLM-Locust, guidellm) para precisión a nivel de token; **k6 v2026.1.0** + **k6 Operator 1.0 GA (sept 2025)** — con soporte de streaming, distribución nativa de Kubernetes mediante los CRDs TestRun/PrivateLoadZone, ideal para puertas de CI/CD; Vegeta para saturación a tasa constante en Go; Locust 2.43.3 solo con la extensión LLM-Locust para streaming. Patrones de carga: estado estable, rampa, pico (prueba de autoscaling), soak (fugas de memoria).
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, generador de prompts realistas de juguete + recolector de latencia)
-**Prerequisites:** Fase 17 · 08 (Métricas de inferencia), Fase 17 · 03 (Autoscaling de GPU)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, generador de prompts realistas de juguete + recolector de latencia)
+**Prerrequisitos:** Fase 17 · 08 (Métricas de inferencia), Fase 17 · 03 (Autoscaling de GPU)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -32,7 +32,7 @@ Solución: la extensión LLM-Locust mueve la tokenización a procesos separados,
 
 ### La trampa de la uniformidad de prompts
 
-Todas las herramientas de prueba de carga conocidas te permiten configurar un solo prompt. En una prueba en bucle de 10.000 iteraciones se envía exactamente el mismo prompt cada vez. El servidor ve el mismo prefijo siempre — los aciertos de caché de prefijos se acercan al 100%, el throughput parece excelente.
+Todas las herramientas de prueba de carga conocidas te permiten configurar un solo prompt. En una prueba en bucle de 10.000 iteraciones se envía exactamente el mismo prompt cada vez. El servidor ve el mismo prefijo siempre — los aciertos de caché de prefijos se acercan al 100%, el rendimiento parece excelente.
 
 Solución: muestrear de una distribución de prompts. LLMPerf usa `--mean-input-tokens 500 --stddev-input-tokens 150` — longitudes diversas, contenido diverso.
 
@@ -112,7 +112,7 @@ Esta lección produce `outputs/skill-load-test-plan.md`. Dados un workload y un 
 | guidellm | "benchmark sintético" | Herramienta sintética a gran escala |
 | k6 Operator | "k6 en K8s" | k6 distribuido basado en CRDs |
 | Trampa del GIL | "sobrecarga del cliente Python" | El backlog de tokenización infla la latencia reportada |
-| Trampa de la uniformidad de prompts | "la mentira del prompt único" | El bucle con el mismoPrompt acierta en caché e infla el throughput |
+| Trampa de la uniformidad de prompts | "la mentira del prompt único" | El bucle con el mismoPrompt acierta en caché e infla el rendimiento |
 | Estado estable | "carga constante" | RPS plano durante N minutos |
 | Rampa | "subida lineal" | De 0 al objetivo durante un periodo dado |
 | Pico | "prueba de ráfaga" | Multiplicador repentino y luego reversión |

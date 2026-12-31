@@ -12,7 +12,7 @@ No hemos ejecutado un modelo mixture-of-experts con Miles en nuestro GB10. Esta 
 
 En un modelo denso, la brecha entre los dos lados viene de pequeñas diferencias de redondeo. En un modelo MoE, el mismo redondeo puede voltear una elección de experto. Una elección volteada es una diferencia grande. El token pasa por otros pesos, y su probabilidad puede cambiar mucho.
 
-Así que un run MoE puede mostrar una brecha más grande que un modelo denso, incluso cuando las partes densas del modelo concuerdan bien.
+Un modelo MoE puede mostrar una diferencia mayor que uno denso aunque los resultados de sus componentes densos coincidan.
 
 ## Activa el routing replay
 
@@ -35,7 +35,7 @@ El equipo de Miles ejecutó jobs MoE colocitados con routing replay en 8 nodos d
 | Qwen3.8-Flash-Next | 5 | 0.0083 a 0.0131 | 0.47 a 0.75 |
 | GLM-5.3-Flash | 3 | 0.0085 a 0.0098 | 0.50 a 0.72 |
 
-La página de GLM-5.3-Flash de la documentación de Miles reporta un run más largo en 16 nodos de 4 GPU GB300. Su brecha fue 0.0068 a 0.0106 sobre los primeros 11 pasos.
+La página de GLM-5.3-Flash de la documentación de Miles reporta una ejecución más larga en 16 nodos de 4 GPU GB300. Su brecha fue 0.0068 a 0.0106 sobre los primeros 11 pasos.
 
 Estos son runs cortos en hardware que no tenemos. Léelos como el rango que alcanza una configuración que funciona, no como una promesa para tu modelo.
 

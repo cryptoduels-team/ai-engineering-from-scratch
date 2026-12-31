@@ -49,7 +49,7 @@
   // -- f3-bootstrap-resample: data row resampled into a histogram of means ----
   function bootstrapResample(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
-    svg.appendChild(txt(60, 20, 'observed data (n = 10)', '9', MUTE, 'start'));
+    svg.appendChild(txt(60, 20, 'datos observados (n = 10)', '9', MUTE, 'start'));
     var i, d;
     for (i = 0; i < 10; i++) {
       d = svgEl('circle', { cx: 70 + i * 42, cy: 42, r: '4.5', fill: SOFT, opacity: '0' });
@@ -60,7 +60,7 @@
     ring.appendChild(svgEl('animateMotion', { path: 'M70 42 L448 42 L196 42 L364 42 L70 42', dur: '4s', begin: '0.9s', repeatCount: 'indefinite', calcMode: 'linear', keyPoints: '0;0.25;0.5;0.75;1', keyTimes: '0;0.25;0.5;0.75;1' }));
     ring.appendChild(anim('opacity', '0;0.9;0.9;0', '4s', { begin: '0.9s', keyTimes: '0;0.06;0.94;1' }));
     svg.appendChild(ring);
-    svg.appendChild(txt(460, 21, 'resample with replacement', '9', BP, 'end'));
+    svg.appendChild(txt(460, 21, 'remuestreo con reemplazo', '9', BP, 'end'));
     var heights = [12, 30, 54, 70, 54, 30, 12], base = 196;
     for (i = 0; i < 7; i++) {
       var h = heights[i], x = 152 + i * 32;
@@ -70,16 +70,16 @@
       bar.appendChild(svgEl('animate', { attributeName: 'y', values: (base - h * 0.95).toFixed(1) + ';' + (base - h), dur: '0.5s', begin: (1.2 + i * 0.12) + 's', fill: 'freeze', calcMode: 'spline', keySplines: SPL, keyTimes: '0;1' }));
       svg.appendChild(bar);
     }
-    svg.appendChild(txt(260, 216, 'distribution of bootstrap means', '9', MUTE));
+    svg.appendChild(txt(260, 216, 'distribución de las medias de bootstrap', '9', MUTE));
     var ci = svgEl('path', { d: 'M184 92 L184 84 L336 84 L336 92', fill: 'none', stroke: WARN, 'stroke-width': '1.8' });
     drawIn(ci, 170, 0.8, '2.6s');
     svg.appendChild(ci);
-    var ciLabel = svgEl('g', { opacity: '0' }, [txt(260, 74, '95% confidence interval', '9', WARN)]);
+    var ciLabel = svgEl('g', { opacity: '0' }, [txt(260, 74, 'intervalo de confianza del 95%', '9', WARN)]);
     enter(ciLabel, '3s');
     svg.appendChild(ciLabel);
-    shell(host, 'BOOTSTRAP RESAMPLING', 'resample, recompute, repeat',
+    shell(host, 'REMUESTREO BOOTSTRAP', 'remuestrear, recalcular, repetir',
       svg,
-      'The bootstrap treats your sample as a stand-in for the population. Draw n points with replacement, compute the statistic, and repeat thousands of times: the resulting distribution of bootstrap means shows how much the statistic wobbles from sampling noise alone. The middle 95 percent of it is a confidence interval that needs no normality assumption.');
+      'El bootstrap trata tu muestra como sustituto de la población. Dibuja n puntos con reemplazo, calcula la estadística y repite miles de veces: la distribución resultante de medias de bootstrap muestra cuánto bambolea la estadística por el solo ruido de muestreo. Su 95% central es un intervalo de confianza que no necesita ningún supuesto de normalidad.');
   }
 
   // -- f3-learning-boundary: centroids emerge from data, boundary follows -----
@@ -116,15 +116,15 @@
     drawIn(bound, 210, 0.9, '1.5s');
     svg.appendChild(bound);
     var lbl = svgEl('g', { opacity: '0' }, [
-      txt(120, 30, 'class A centroid', '9', BP),
-      txt(390, 216, 'class B centroid', '9', WARN),
-      txt(300, 224, 'learned boundary: closest centroid wins', '9', MUTE, 'start')
+      txt(120, 30, 'centroide de la clase A', '9', BP),
+      txt(390, 216, 'centroide de la clase B', '9', WARN),
+      txt(300, 224, 'frontera aprendida: gana el centroide más cercano', '9', MUTE, 'start')
     ]);
     enter(lbl, '2.3s');
     svg.appendChild(lbl);
-    shell(host, 'LEARNING FROM DATA', 'no rules written by hand',
+    shell(host, 'APRENDER DE LOS DATOS', 'ninguna regla escrita a mano',
       svg,
-      'Nobody wrote an if-statement here. The classifier summarizes each labelled cluster by its centroid, and the decision boundary falls out of the geometry: the perpendicular bisector between the two centroids. Feed it different data and a different boundary emerges. That inversion, rules derived from examples rather than typed by hand, is what makes it machine learning.');
+      'Nadie escribió aquí una instrucción if. El clasificador resume cada grupo etiquetado por su centroide, y la frontera de decisión surge de forma natural de la geometría: la mediatriz entre los dos centroides. Dale datos distintos y emerge una frontera distinta. Esa inversión, reglas derivadas de ejemplos en vez de escritas a mano, es lo que lo convierte en aprendizaje automático.');
   }
 
   // -- f3-ensemble-average: jittery weak learners average into a smooth one ---
@@ -147,8 +147,8 @@
     drawIn(avg, 480, 1.4, '1.6s');
     svg.appendChild(avg);
     var lbl = svgEl('g', { opacity: '0' }, [
-      txt(60, 34, '5 weak learners, each wrong differently', '9', MUTE, 'start'),
-      txt(60, 50, 'their average', '9', BP, 'start')
+      txt(60, 34, '5 aprendices débiles, cada uno errado a su manera', '9', MUTE, 'start'),
+      txt(60, 50, 'su promedio', '9', BP, 'start')
     ]);
     enter(lbl, '2.2s');
     svg.appendChild(lbl);
@@ -156,19 +156,19 @@
     votes.appendChild(svgEl('animateMotion', { path: 'M40 152 Q 100 138 150 114 T 260 75 T 370 88 T 480 121', dur: '3.5s', begin: '3s', repeatCount: 'indefinite', calcMode: 'spline', keyPoints: '0;1', keyTimes: '0;1', keySplines: '0.4 0 0.6 1' }));
     votes.appendChild(anim('opacity', '0;1;1;0', '3.5s', { begin: '3s', keyTimes: '0;0.08;0.92;1' }));
     svg.appendChild(votes);
-    shell(host, 'ENSEMBLE AVERAGING', 'many wrongs make a right',
+    shell(host, 'PROMEDIO DE ENSAMBLE', 'de muchos errores, un acierto',
       svg,
-      'Each grey curve is one weak learner: high variance, wrong in its own way. Because their errors are (partly) independent, averaging them cancels the noise while keeping the shared signal, and the blue ensemble tracks the true pattern more closely than any member. Bagging builds exactly this, and majority voting is the same cancellation applied to class labels.');
+      'Cada curva gris es un aprendiz débil: alta varianza, errado a su manera. Como sus errores son (parcialmente) independientes, promediarlos cancela el ruido y conserva la señal compartida, y el ensamble azul sigue el patrón real más de cerca que cualquier miembro. El bagging construye exactamente esto, y la votación por mayoría es la misma cancelación aplicada a las etiquetas de clase.');
   }
 
   // -- f3-pipeline-flow: one sample rides through fit-once, ordered stages ----
   function pipelineFlow(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 200' });
     var stages = [
-      { x: 76, name: 'impute', sub: 'median' },
-      { x: 196, name: 'scale', sub: 'mean, std' },
-      { x: 316, name: 'encode', sub: 'one-hot' },
-      { x: 436, name: 'model', sub: 'predict' }
+      { x: 76, name: 'imputar', sub: 'mediana' },
+      { x: 196, name: 'escalar', sub: 'media, desv.' },
+      { x: 316, name: 'codificar', sub: 'one-hot' },
+      { x: 436, name: 'modelo', sub: 'predecir' }
     ];
     var i, g;
     for (i = 0; i < 4; i++) {
@@ -190,14 +190,14 @@
     dot.appendChild(anim('r', '5;5;3.6;3.6;5;5;3.6;3.6;5', '5s', { begin: '1.4s', keyTimes: '0;0.2;0.28;0.4;0.48;0.6;0.68;0.8;1', calcMode: 'discrete' }));
     svg.appendChild(dot);
     var lock = svgEl('g', { opacity: '0' }, [
-      txt(196, 152, 'statistics fitted on train data only', '9', WARN),
-      txt(196, 168, 'inference reuses the frozen fit, so train and serve match', '9', MUTE)
+      txt(196, 152, 'estadísticas ajustadas solo con datos de entrenamiento', '9', WARN),
+      txt(196, 168, 'la inferencia reutiliza el ajuste congelado, así entrenamiento y servicio coinciden', '9', MUTE)
     ]);
     enter(lock, '2s');
     svg.appendChild(lock);
-    shell(host, 'ML PIPELINE', 'one object, ordered steps',
+    shell(host, 'PIPELINE ML', 'un objeto, pasos ordenados',
       svg,
-      'A pipeline chains every transformation and the model into one object: the sample enters raw and each stage reshapes it before handing it on. All statistics (medians, means, category maps) are fitted once, on training data only, then frozen. Serving runs the identical chain, which is what closes off data leakage and train-serve skew.');
+      'Un pipeline encadena cada transformación y el modelo en un solo objeto: la muestra entra cruda y cada etapa la remodela antes de pasarla adelante. Todas las estadísticas (medianas, medias, mapas de categorías) se ajustan una sola vez, solo con datos de entrenamiento, y luego se congelan. El servicio ejecuta la cadena idéntica, y eso es lo que cierra la puerta a la fuga de datos y al desajuste entre entrenamiento y servicio.');
   }
 
   // -- f3-series-decompose: observed = trend + seasonality + residual --------
@@ -206,10 +206,10 @@
     var obs = svgEl('path', { d: 'M60 88 C 90 58, 110 58, 140 76 C 170 94, 190 50, 220 46 C 250 42, 270 78, 300 70 C 330 62, 350 34, 380 36 C 410 38, 430 60, 480 48', fill: 'none', stroke: INK, 'stroke-width': '1.8' });
     drawIn(obs, 470, 1.2, '0.2s');
     svg.appendChild(obs);
-    svg.appendChild(txt(60, 26, 'observed series', '9', INK, 'start'));
+    svg.appendChild(txt(60, 26, 'serie observada', '9', INK, 'start'));
     var rows = [
-      { d: 'M60 138 C 200 132, 340 122, 480 112', label: 'trend', color: BP, b: '1.5s' },
-      { d: 'M60 192 Q 90 172 120 192 T 180 192 T 240 192 T 300 192 T 360 192 T 420 192 T 480 192', label: 'seasonality', color: WARN, b: '1.8s' },
+      { d: 'M60 138 C 200 132, 340 122, 480 112', label: 'tendencia', color: BP, b: '1.5s' },
+      { d: 'M60 192 Q 90 172 120 192 T 180 192 T 240 192 T 300 192 T 360 192 T 420 192 T 480 192', label: 'estacionalidad', color: WARN, b: '1.8s' },
       { d: 'M60 246 L90 241 L120 249 L150 244 L180 248 L210 242 L240 247 L270 245 L300 250 L330 243 L360 247 L390 244 L420 248 L450 245 L480 247', label: 'residual', color: MUTE, b: '2.1s' }
     ];
     var i;
@@ -227,9 +227,9 @@
     scan.appendChild(svgEl('animate', { attributeName: 'x2', values: '60;480', dur: '4.5s', begin: '3s', repeatCount: 'indefinite', calcMode: 'spline', keySplines: '0.4 0 0.6 1', keyTimes: '0;1' }));
     scan.appendChild(anim('opacity', '0;0.8;0.8;0', '4.5s', { begin: '3s', keyTimes: '0;0.08;0.9;1' }));
     svg.appendChild(scan);
-    shell(host, 'TIME SERIES DECOMPOSITION', 'peel the layers apart',
+    shell(host, 'DECOMPOSICIÓN DE SERIES TEMPORALES', 'separa las capas',
       svg,
-      'The observed series is a sum of three simpler signals: a slow trend, a repeating seasonal cycle, and what is left over, the residual. Decomposition separates them so each can be handled on its own terms: detrend and deseasonalize to reach stationarity, then model the residual. The sweep line reminds you the parts line up point-for-point in time.');
+      'La serie observada es la suma de tres señales más simples: una tendencia lenta, un ciclo estacional repetitivo y lo que sobra, el residual. La descomposición las separa para que cada una se trate por su cuenta: retira la tendencia y la estacionalidad hasta alcanzar estacionariedad, y luego modela el residual. La línea de barrido te recuerda que las partes se alinean punto por punto en el tiempo.');
   }
 
   // -- f3-anomaly-fence: model the normal region, flag what falls outside ----
@@ -245,7 +245,7 @@
     var fence = svgEl('ellipse', { cx: 248, cy: 112, rx: 118, ry: 62, fill: 'none', stroke: BP, 'stroke-width': '1.8', pathLength: '100', 'stroke-dasharray': '100', 'stroke-dashoffset': '100' });
     fence.appendChild(svgEl('animate', { attributeName: 'stroke-dashoffset', values: '100;0', dur: '1.3s', begin: '1s', fill: 'freeze', calcMode: 'spline', keySplines: SPL, keyTimes: '0;1' }));
     svg.appendChild(fence);
-    svg.appendChild(txt(248, 200, 'the model learns this region: normal', '9', BP));
+    svg.appendChild(txt(248, 200, 'el modelo aprende esta región: normal', '9', BP));
     var out = grp(444, 52);
     out.appendChild(svgEl('circle', { r: '5', fill: WARN }));
     pop(out, '2.2s');
@@ -254,12 +254,12 @@
     ringA.appendChild(anim('r', '6;20', '2s', { begin: '2.6s', calcMode: 'spline', keySplines: '0.4 0 0.6 1', keyTimes: '0;1' }));
     ringA.appendChild(anim('opacity', '0.8;0', '2s', { begin: '2.6s', keyTimes: '0;1' }));
     svg.appendChild(ringA);
-    var lbl = svgEl('g', { opacity: '0' }, [txt(444, 90, 'anomaly:', '9', WARN), txt(444, 104, 'outside normal', '9', WARN)]);
+    var lbl = svgEl('g', { opacity: '0' }, [txt(444, 90, 'anomalía:', '9', WARN), txt(444, 104, 'fuera de lo normal', '9', WARN)]);
     enter(lbl, '2.8s');
     svg.appendChild(lbl);
-    shell(host, 'ANOMALY DETECTION', 'model normal, flag the rest',
+    shell(host, 'DETECCIÓN DE ANOMALÍAS', 'modela lo normal, marca el resto',
       svg,
-      'There are too few labelled anomalies to learn what abnormal looks like, so the detector learns the shape of normal instead: the dense region where ordinary points live. Anything that lands outside that fence is flagged, no matter what kind of anomaly it is. That is why the method needs no anomaly labels and still catches failure modes it has never seen.');
+      'Hay demasiadas pocas anomalías etiquetadas para aprender cómo se ve lo anómalo, así que el detector aprende en cambio la forma de lo normal: la región densa donde viven los puntos ordinarios. Todo lo que cae fuera de esa valla se marca, sin importar qué tipo de anomalía sea. Por eso el método no necesita etiquetas de anomalía y aun así captura modos de fallo que nunca ha visto.');
   }
 
   // -- f3-feature-prune: noise features fall away, signal features stay ------
@@ -284,24 +284,24 @@
     var cut = svgEl('line', { x1: 50, y1: base - 34, x2: 490, y2: base - 34, stroke: WARN, 'stroke-width': '1.4', 'stroke-dasharray': '5 4', opacity: '0' });
     enter(cut, '1.4s');
     svg.appendChild(cut);
-    svg.appendChild(txt(486, base - 40, 'selection threshold', '9', WARN, 'end'));
-    svg.appendChild(txt(270, 192, 'feature importance (e.g. mutual information with the target)', '9', MUTE));
-    var lbl = svgEl('g', { opacity: '0' }, [txt(270, 32, '10 features in, 4 carry signal, the rest is noise', '9', SOFT)]);
+    svg.appendChild(txt(486, base - 40, 'umbral de selección', '9', WARN, 'end'));
+    svg.appendChild(txt(270, 192, 'importancia de las características (p. ej. información mutua con el objetivo)', '9', MUTE));
+    var lbl = svgEl('g', { opacity: '0' }, [txt(270, 32, '10 características entran, 4 llevan señal, el resto es ruido', '9', SOFT)]);
     enter(lbl, '2.6s');
     svg.appendChild(lbl);
-    shell(host, 'FEATURE SELECTION', 'keep signal, drop noise',
+    shell(host, 'SELECCIÓN DE CARACTERÍSTICAS', 'conserva señal, descarta ruido',
       svg,
-      'Score every feature by how much it tells you about the target, mutual information here, and a threshold splits signal from noise. The low bars fade out: dropping them shrinks the feature space, so distances stay meaningful, the model needs less data, and overfitting to noise columns disappears. Filter, wrapper, and embedded methods differ only in how the scores are computed.');
+      'Puntúa cada característica según cuánto te dice sobre el objetivo, aquí información mutua, y un umbral separa la señal del ruido. Las barras bajas se desvanecen: descartarlas reduce el espacio de características, así las distancias siguen siendo significativas, el modelo necesita menos datos y desaparece el sobreajuste a columnas de ruido. Los métodos de filtro, de envoltura y embebidos solo difieren en cómo se calculan las puntuaciones.');
   }
 
   // -- f3-dqn-stability: replay decorrelates, target net updates in jumps ----
   function dqnStability(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
     var boxes = [
-      { x: 74, y: 66, name: 'env', sub: 's, a, r, s\'', b: '0.1s' },
-      { x: 226, y: 66, name: 'replay buffer', sub: 'shuffled past', b: '0.28s' },
-      { x: 400, y: 66, name: 'online net', sub: 'trains every step', b: '0.46s' },
-      { x: 400, y: 176, name: 'target net', sub: 'frozen copy', b: '0.64s' }
+      { x: 74, y: 66, name: 'entorno', sub: 's, a, r, s\'', b: '0.1s' },
+      { x: 226, y: 66, name: 'buffer de replay', sub: 'pasado mezclado', b: '0.28s' },
+      { x: 400, y: 66, name: 'red online', sub: 'entrena en cada paso', b: '0.46s' },
+      { x: 400, y: 176, name: 'red target', sub: 'copia congelada', b: '0.64s' }
     ];
     var i, g;
     for (i = 0; i < 4; i++) {
@@ -324,19 +324,19 @@
       s.appendChild(anim('opacity', '0;1;1;0', '2.5s', { begin: (1.4 + i * 0.3) + 's', keyTimes: '0;0.15;0.85;1' }));
       svg.appendChild(s);
     }
-    svg.appendChild(txt(226, 130, 'random minibatch: decorrelated', '8', BP));
+    svg.appendChild(txt(226, 130, 'minibatch aleatorio: descorrelacionado', '8', BP));
     var sync = svgEl('g', { opacity: '0' });
     sync.appendChild(svgEl('line', { x1: 400, y1: 92, x2: 400, y2: 150, stroke: WARN, 'stroke-width': '2' }));
     sync.appendChild(svgEl('polygon', { points: '396,148 404,148 400,156', fill: WARN }));
-    sync.appendChild(txt(346, 126, 'copy', '8', WARN, 'end'));
+    sync.appendChild(txt(346, 126, 'copia', '8', WARN, 'end'));
     sync.appendChild(anim('opacity', '0;0;1;1;0', '5s', { begin: '1.8s', keyTimes: '0;0.76;0.8;0.92;1', calcMode: 'discrete' }));
     svg.appendChild(sync);
-    var hold = svgEl('g', { opacity: '0' }, [txt(226, 214, 'target held fixed ~10k steps, then synced: a stable bootstrap target', '9', MUTE)]);
+    var hold = svgEl('g', { opacity: '0' }, [txt(226, 214, 'target fija ~10k pasos, luego sincronizada: un target bootstrap estable', '9', MUTE)]);
     enter(hold, '2.2s');
     svg.appendChild(hold);
-    shell(host, 'DQN STABILITY TRICKS', 'replay + frozen target',
+    shell(host, 'TRUCOS DE ESTABILIDAD DQN', 'replay + target congelado',
       svg,
-      'Two of the three tricks that made deep Q-learning converge. Transitions stream into a replay buffer, and training samples them at random, so consecutive updates stop being correlated. Meanwhile the amber target network stays frozen while the online network trains, and only snaps to a fresh copy every ten thousand or so steps, keeping the Bellman target from chasing itself.');
+      'Dos de los tres trucos que hacen converger a DQN. Las transiciones fluyen hacia un buffer de replay, y el entrenamiento las muestrea al azar, así que las actualizaciones consecutivas dejan de estar correlacionadas. Mientras tanto, la red target ámbar se queda congelada mientras entrena la red online, y solo salta a una copia fresca cada diez mil pasos o así, evitando que el target de Bellman se persiga a sí mismo.');
   }
 
   // -- f3-marl-orbit: independent learners cycle, joint training converges ---
@@ -353,8 +353,8 @@
     a2.appendChild(svgEl('animateMotion', { path: 'M130 177 A55 55 0 1 1 130.1 177.001 Z', dur: '4s', begin: '0.6s', repeatCount: 'indefinite', calcMode: 'linear', keyPoints: '0;1', keyTimes: '0;1' }));
     a2.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0;1', dur: '0.5s', begin: '0.7s', fill: 'freeze', calcMode: 'spline', keySplines: SPL, keyTimes: '0;1' }));
     svg.appendChild(a2);
-    svg.appendChild(txt(130, 214, 'independent learning: each chases', '9', MUTE));
-    svg.appendChild(txt(130, 228, 'the other, policies never settle', '9', MUTE));
+    svg.appendChild(txt(130, 214, 'aprendizaje independiente: cada uno persigue', '9', MUTE));
+    svg.appendChild(txt(130, 228, 'al otro, las políticas nunca se estabilizan', '9', MUTE));
     var spiralD = 'M390 42 C 462 42, 462 198, 390 198 C 326 198, 326 70, 390 70 C 434 70, 434 170, 390 170 C 352 170, 352 96, 390 96 C 418 96, 418 146, 390 146 C 368 146, 368 118, 390 118';
     var spiral = svgEl('path', { d: spiralD, fill: 'none', stroke: RULE, 'stroke-width': '1', 'stroke-dasharray': '4 4', opacity: '0' });
     enter(spiral, '0.4s');
@@ -367,11 +367,11 @@
     walker.appendChild(svgEl('animateMotion', { path: spiralD, dur: '5.5s', begin: '1s', repeatCount: 'indefinite', calcMode: 'spline', keyPoints: '0;1', keyTimes: '0;1', keySplines: '0.4 0 0.6 1' }));
     walker.appendChild(anim('opacity', '0;1;1;0', '5.5s', { begin: '1s', keyTimes: '0;0.06;0.9;1' }));
     svg.appendChild(walker);
-    svg.appendChild(txt(390, 214, 'centralized critic: the joint view', '9', MUTE));
-    svg.appendChild(txt(390, 228, 'damps the chase into an equilibrium', '9', MUTE));
-    shell(host, 'MULTI-AGENT DYNAMICS', 'cycle vs converge',
+    svg.appendChild(txt(390, 214, 'crítico centralizado: la vista conjunta', '9', MUTE));
+    svg.appendChild(txt(390, 228, 'amortigua la persecución hasta un equilibrio', '9', MUTE));
+    shell(host, 'DINÁMICA MULTIAGENTE', 'ciclo vs convergencia',
       svg,
-      'Left: two independent learners in the same world. Each treats the other as part of the environment, so every update by one invalidates the other\'s value estimates, and the pair orbits forever, the non-stationarity trap. Right: give training a centralized critic that sees the joint state and actions, and the same dynamics spiral inward to a stable joint policy.');
+      'Izquierda: dos aprendices independientes en el mismo mundo. Cada uno trata al otro como parte del entorno, así que cada actualización de uno invalida las estimaciones de valor del otro, y la pareja orbita para siempre, la trampa de la no estacionariedad. Derecha: dale al entrenamiento un crítico centralizado que ve el estado y las acciones conjuntos, y la misma dinámica gira en espiral hacia dentro hasta una política conjunta estable.');
   }
 
   // -- f3-reality-gap: the randomized sim envelope grows over the real world -
@@ -380,30 +380,30 @@
     var axis = svgEl('line', { x1: 50, y1: 150, x2: 470, y2: 150, stroke: SOFT, 'stroke-width': '1.2', opacity: '0' });
     enter(axis, '0.1s');
     svg.appendChild(axis);
-    svg.appendChild(txt(260, 174, 'physics parameter (friction, mass, latency, lighting...)', '9', MUTE));
+    svg.appendChild(txt(260, 174, 'parámetro físico (fricción, masa, latencia, iluminación...)', '9', MUTE));
     var band = svgEl('rect', { x: 130, y: 82, width: 70, height: 60, rx: '6', fill: BP, opacity: '0' });
     band.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0;0.18;0.18', dur: '6s', begin: '0.5s', repeatCount: 'indefinite', keyTimes: '0;0.08;1', calcMode: 'spline', keySplines: SPL + ';0 0 1 1' }));
     band.appendChild(svgEl('animate', { attributeName: 'x', values: '130;130;84;84', dur: '6s', begin: '0.5s', repeatCount: 'indefinite', keyTimes: '0;0.3;0.55;1', calcMode: 'spline', keySplines: '0 0 1 1;' + SPL + ';0 0 1 1' }));
     band.appendChild(svgEl('animate', { attributeName: 'width', values: '70;70;330;330', dur: '6s', begin: '0.5s', repeatCount: 'indefinite', keyTimes: '0;0.3;0.55;1', calcMode: 'spline', keySplines: '0 0 1 1;' + SPL + ';0 0 1 1' }));
     svg.appendChild(band);
-    var bandLbl = svgEl('g', { opacity: '0' }, [txt(165, 68, 'sim training envelope', '9', BP, 'start')]);
+    var bandLbl = svgEl('g', { opacity: '0' }, [txt(165, 68, 'rango de entrenamiento en la simulación', '9', BP, 'start')]);
     enter(bandLbl, '0.7s');
     svg.appendChild(bandLbl);
     var real = svgEl('g', { opacity: '0' });
     real.appendChild(svgEl('line', { x1: 350, y1: 76, x2: 350, y2: 150, stroke: INK, 'stroke-width': '2' }));
     real.appendChild(svgEl('circle', { cx: 350, cy: 150, r: '4.5', fill: INK }));
-    real.appendChild(txt(350, 64, 'the real robot', '9', INK));
+    real.appendChild(txt(350, 64, 'el robot real', '9', INK));
     enter(real, '1s');
     svg.appendChild(real);
-    var gap = svgEl('g', { opacity: '0' }, [txt(276, 118, 'gap', '10', WARN)]);
+    var gap = svgEl('g', { opacity: '0' }, [txt(276, 118, 'brecha', '10', WARN)]);
     gap.appendChild(anim('opacity', '0;1;1;0;0', '6s', { begin: '0.5s', keyTimes: '0;0.18;0.34;0.44;1', calcMode: 'spline', keySplines: SPL + ';0 0 1 1;0.4 0 1 1;0 0 1 1' }));
     svg.appendChild(gap);
-    var cover = svgEl('g', { opacity: '0' }, [txt(260, 200, 'randomize the sim until reality is just one more variant', '9', BP)]);
+    var cover = svgEl('g', { opacity: '0' }, [txt(260, 200, 'aleatoriza la simulación hasta que la realidad sea solo una variante más', '9', BP)]);
     cover.appendChild(anim('opacity', '0;0;1;1;0', '6s', { begin: '0.5s', keyTimes: '0;0.55;0.66;0.92;1', calcMode: 'spline', keySplines: '0 0 1 1;' + SPL + ';0 0 1 1;0.4 0 1 1' }));
     svg.appendChild(cover);
-    shell(host, 'DOMAIN RANDOMIZATION', 'widen the envelope',
+    shell(host, 'ALEATORIZACIÓN DE DOMINIOS', 'ancha el rango',
       svg,
-      'A policy trained in one fixed simulator sits some distance from the real system on every physics axis, and that distance is the reality gap. Domain randomization widens the training envelope: every episode samples different masses, frictions, delays, and lighting. Once the envelope spans the real robot\'s parameters, reality is just another sample the policy already handles.');
+      'Una política entrenada en un simulador fijo queda a cierta distancia del sistema real en cada eje físico, y esa distancia es la brecha de realidad. La aleatorización de dominios ensancha el rango de entrenamiento: cada episodio samplea masas, fricciones, retardos e iluminación distintos. Una vez que el rango abarca los parámetros del robot real, la realidad es solo otra muestra que la política ya maneja.');
   }
 
   // -- f3-selfplay-ladder: the self-play loop turns cycles into rising skill -
@@ -411,8 +411,8 @@
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
     var nodes = [
       { x: 120, y: 52, name: 'self-play', b: '0.1s' },
-      { x: 196, y: 150, name: 'search', b: '0.28s' },
-      { x: 44, y: 150, name: 'update', b: '0.46s' }
+      { x: 196, y: 150, name: 'búsqueda', b: '0.28s' },
+      { x: 44, y: 150, name: 'actualización', b: '0.46s' }
     ];
     host.setAttribute('data-static-time', '5');
     var loopD = 'M120 52 L196 150 L44 150 Z';
@@ -431,8 +431,8 @@
       pop(g, nodes[i].b);
       svg.appendChild(g);
     }
-    svg.appendChild(txt(120, 206, 'play yourself, let search improve the move,', '9', MUTE));
-    svg.appendChild(txt(120, 220, 'train the net on what search found', '9', MUTE));
+    svg.appendChild(txt(120, 206, 'juega contra ti mismo, deja que la búsqueda mejore la jugada,', '9', MUTE));
+    svg.appendChild(txt(120, 220, 'entrena la red con lo que encontró la búsqueda', '9', MUTE));
     var stairs = svgEl('path', { d: 'M280 190 L316 190 L316 166 L352 166 L352 142 L388 142 L388 116 L424 116 L424 90 L460 90 L460 64 L484 64', fill: 'none', stroke: BP, 'stroke-width': '2.2' });
     stairs.setAttribute('stroke-dasharray', '460');
     stairs.setAttribute('stroke-dashoffset', '460');
@@ -441,11 +441,11 @@
     var axisY = svgEl('line', { x1: 280, y1: 44, x2: 280, y2: 190, stroke: RULE, 'stroke-width': '1', opacity: '0' });
     enter(axisY, '0.8s');
     svg.appendChild(axisY);
-    svg.appendChild(txt(382, 210, 'playing strength, one step per loop', '9', SOFT));
+    svg.appendChild(txt(382, 210, 'fuerza de juego, un paso por bucle', '9', SOFT));
     svg.appendChild(txt(292, 40, 'Elo', '9', MUTE, 'start'));
-    shell(host, 'SELF-PLAY LADDER', 'the AlphaZero loop',
+    shell(host, 'ESCALERA DE SELF-PLAY', 'el bucle de AlphaZero',
       svg,
-      'One loop drives AlphaZero, MuZero, and GRPO alike: the current policy plays itself, search (or verification) turns those games into a better move distribution, and the network is trained toward what search found. Every lap around the triangle produces a slightly stronger opponent for the next lap, so playing strength climbs the staircase without any human data.');
+      'Un mismo bucle impulsa AlphaZero, MuZero y GRPO: la política actual juega contra sí misma, la búsqueda (o la verificación) convierte esas partidas en una mejor distribución de jugadas, y la red se entrena hacia lo que encontró la búsqueda. Cada vuelta al triángulo produce un oponente ligeramente más fuerte para la siguiente, así que la fuerza de juego sube la escalera sin ningún dato humano.');
   }
 
   LF.register({

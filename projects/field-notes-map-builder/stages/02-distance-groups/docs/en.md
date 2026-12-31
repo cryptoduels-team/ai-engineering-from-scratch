@@ -1,61 +1,61 @@
-# Compute distances and explain nearby groups
+# Calcula distancias y explica los grupos cercanos
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 2 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Group nearby records using a reproducible distance rule and retained pairwise evidence.
+Agrupa los registros cercanos con una regla de distancia reproducible y conserva la evidencia de cada par.
 
-## Public contract
+## Contrato público
 
 ```typescript
 distanceMeters(a,b): number; groupNearby(items:Observation[],radiusMeters:number):Groups
 ```
 
-Compute haversine distance on radius 6371008.8 m. Radius must be finite 0..1000000. Add an edge for every pair at distance <= radius. Connected components are transitive groups, including singleton records; first member becomes group id. Return `{radiusMeters,groups:[{id,members}],edges:[{from,to,meters}]}`.
+Calcula la distancia haversine sobre un radio de 6371008.8 m. El radio debe ser finito en 0..1000000. Añade una arista por cada par a distancia <= radio. Los componentes conectados son grupos transitivos, incluidas las observaciones aisladas; el primer miembro se convierte en el id del grupo. Devuelve `{radiusMeters,groups:[{id,members}],edges:[{from,to,meters}]}`.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los stubs de funciones, la CLI y los fixtures de entrada originales. Modifica `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-At the equator, longitudes 0, 0.001 and 0.002 are roughly 111 m apart pairwise for adjacent records. A radius of 120 m yields edges a-b and b-c and one transitive group a,b,c.
+En el ecuador, las longitudes 0, 0.001 y 0.002 están a unos 111 m entre registros adyacentes. Un radio de 120 m produce las aristas a-b y b-c y un único grupo transitivo a,b,c.
 
 ```figure
 pj-field-notes-map-builder-2
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py field-notes-map-builder --init my-field-notes-map-builder
 python3 scripts/project_test.py field-notes-map-builder --stage 2 --path my-field-notes-map-builder --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa, recién creada, falla de forma intencionada con un error con nombre de «no implementado». Conserva las firmas y rechaza las entradas mal formadas con errores útiles. No modifiques las entradas. Cada etapa incluye entradas retenidas propias; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-A-B and B-C can share one group even when A-C exceeds the threshold. Handle dateline differences and identical points.
+A-B y B-C pueden compartir un grupo aunque A-C supere el umbral. Resuelve las diferencias en la línea de cambio de fecha y los puntos idénticos.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Cuando termines la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-field-notes-map-builder
 node cli.ts sample.json output
 ```
 
-A GeoJSON FeatureCollection, a standalone HTML map and reviewed observation groups. Open `output/report.html` and inspect the machine-readable companion files.
+Una FeatureCollection de GeoJSON, un mapa HTML autónomo y los grupos de observaciones revisados. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Compare spherical and ellipsoidal distances for a declared precision requirement.
+Compara distancias esféricas y elipsoidales para un requisito de precisión declarado.
 
-Scope: Distances use a spherical earth and connected components, appropriate for inspection rather than surveying. The map is a schematic plot with no network tiles. Photo evidence is linked, not downloaded. GeoJSON follows WGS84 longitude/latitude order (RFC 7946).
+Alcance: Las distancias usan una tierra esférica y componentes conectados, adecuados para inspección y no para agrimensura. El mapa es un trazado esquemático sin teselas de red. La evidencia de las fotos se enlaza, no se descarga. GeoJSON sigue el orden longitud/latitud de WGS84 (RFC 7946).

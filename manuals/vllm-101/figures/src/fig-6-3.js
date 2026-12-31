@@ -4,8 +4,8 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-6-3', {
   height: 236,
-  title: 'Prefill y decode separados: la KV cache se mueve entre dos servidores',
-  desc: 'Un router manda una petición nueva a un servidor de prefill, que calcula el prompt y escribe su KV cache. NixlConnector copia la cache a un servidor de decode, que luego transmite los tokens de vuelta. Ambos servidores fijan un kv_connector en --kv-transfer-config.',
+  title: 'Prefill y decodificación separados: la KV cache se mueve entre dos servidores',
+  desc: 'Un router manda una petición nueva a un servidor de prefill, que calcula el prompt y escribe su KV cache. NixlConnector copia la cache a un servidor de decodificación, que luego transmite los tokens de vuelta. Ambos servidores fijan un kv_connector en --kv-transfer-config.',
 }, f => {
   const router = f.box({ x: 20, y: 60, w: 120, h: 54, hue: 'olive', title: 'router', sub: 'elige un par' });
   const pre = f.box({ x: 190, y: 20, w: 170, h: 54, hue: 'plum', title: 'servidor de prefill', titleSize: 11, sub: 'calcula el prompt' });

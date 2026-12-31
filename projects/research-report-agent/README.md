@@ -1,51 +1,51 @@
-# Research Report Agent
+# Agente de informes de investigación
 
-Level 2, Builder. About 20 hours. Rust, Python and TypeScript standard libraries. Runs offline. Requires Python 3.10+, rustc and Node 22.18+.
+Nivel 2, Constructor. Unas 20 horas. Bibliotecas estándar de Rust, Python y TypeScript. Se ejecuta sin conexión. Requiere Python 3.10+, rustc y Node 22.18+.
 
-Turn a question and a folder of documents into a report where every sentence can be checked. You build the pipeline that deep research tools run: search, snippet extraction, planning, cited writing, claim verification, publishing and evaluation.
+Convierte una pregunta y una carpeta de documentos en un informe donde cada oración se puede comprobar. Construyes el pipeline que ejecutan las herramientas de investigación profunda: búsqueda, extracción de fragmentos, planificación, redacción con citas, verificación de afirmaciones, publicación y evaluación.
 
 ```figure
 pj-rra-pipeline
 ```
 
-Rust owns ranking, Python owns evidence and orchestration, and TypeScript owns publication. Both language boundaries use inspectable JSON. The replay model keeps tests deterministic; a live model is optional.
+Rust se encarga de la ordenación, Python de la evidencia y la orquestación, y TypeScript de la publicación. Ambos límites de lenguaje usan JSON inspeccionable. El modelo de repetición mantiene deterministas las pruebas; un modelo en vivo es opcional.
 
-## What you end up with
+## Con lo que terminas
 
 ```bash
 python3 projects/research-report-agent/solution/run_report.py \
   "How does a secrets proxy protect API keys from prompt injection?" --out out/ --code my-report-agent
 ```
 
-- `out/report.html`: sections with numbered footnotes. Every footnote quotes the exact source sentence and links the original page.
-- `out/report.json`: the versioned evidence contract consumed by the TypeScript viewer.
-- `out/trace.json`: run id, each step with timings, counts, budget use and the terminal state (`completed`, `needs_review` or `failed`).
-- A scorecard on checked-in public evaluation fixtures, with component metrics you can compare and share.
+- `out/report.html`: secciones con notas numeradas. Cada nota cita la oración exacta de origen y enlaza la página original.
+- `out/report.json`: el contrato de evidencia versionado que consume el visor de TypeScript.
+- `out/trace.json`: id de ejecución, cada paso con tiempos, conteos, uso del presupuesto y el estado terminal (`completed`, `needs_review` o `failed`).
+- Una tarjeta de puntuación sobre los fixtures públicos de evaluación confirmados en el repositorio, con métricas por componente que puedes comparar y compartir.
 
-## Stages
+## Etapas
 
-| # | Stage | You implement | Level |
+| # | Etapa | Qué implementas | Nivel |
 |---|---|---|---|
-| 1 | Search the corpus | `search/main.rs`, Python adapter (BM25) | starter |
-| 2 | Extract snippets you can cite | `snippets.py` (sentence spans, offsets) | starter |
-| 3 | Plan the research | `planner.py`, `model.py` (replay cassette, fallback) | core |
-| 4 | Write only from evidence | `citations.py`, `writer.py` | core |
-| 5 | Verify every claim | `critic.py` (support rules, budget, terminal states) | core |
-| 6 | Publish the report | `publish.py`, `pipeline.py`, `viewer/render.ts` | core |
-| 7 | Score the public fixtures | `evaluate.py` | stretch |
+| 1 | Busca en el corpus | `search/main.rs`, adaptador de Python (BM25) | iniciado |
+| 2 | Extrae fragmentos que puedas citar | `snippets.py` (tramos de oración, desplazamientos) | iniciado |
+| 3 | Planifica la investigación | `planner.py`, `model.py` (cinta de repetición, alternativa) | núcleo |
+| 4 | Escribe solo a partir de evidencia | `citations.py`, `writer.py` | núcleo |
+| 5 | Verifica cada afirmación | `critic.py` (reglas de apoyo, presupuesto, estados terminales) | núcleo |
+| 6 | Publica el informe | `publish.py`, `pipeline.py`, `viewer/render.ts` | núcleo |
+| 7 | Puntúa los fixtures públicos | `evaluate.py` | ampliación |
 
-## Start
+## Empieza
 
 ```bash
 python3 scripts/project_test.py research-report-agent --init my-report-agent
 python3 scripts/project_test.py research-report-agent --stage 1 --path my-report-agent
 ```
 
-Read `stages/01-search-the-corpus/docs/en.md`, fill in the stubs in `my-report-agent/report_agent/`, and rerun until stage 1 passes. Each later stage reruns every earlier stage, so a regression shows up immediately.
+Lee `stages/01-search-the-corpus/docs/en.md`, rellena los esbozos de `my-report-agent/report_agent/` y vuelve a ejecutar hasta que pase la etapa 1. Cada etapa posterior vuelve a ejecutar todas las anteriores, así que una regresión aparece de inmediato.
 
-Stuck? The reference implementation is in `solution/`. Read it after you have tried, not before.
+¿Atascado? La implementación de referencia está en `solution/`. Léela después de intentarlo, no antes.
 
-## Folder map
+## Mapa de carpetas
 
 ```text
 project.json        metadata the site and the grader read
@@ -59,22 +59,22 @@ stages/NN-*/tests/            the tests the grader runs
 solution/           reference implementation and run_report.py
 ```
 
-## Use it on your own documents
+## Úsalo con tus propios documentos
 
-Point `--corpus` at any folder of markdown files that start with `title:`, `source_url:` and `published:` lines, then a blank line, then the body.
+Apunta `--corpus` a cualquier carpeta de archivos Markdown que empiecen con líneas `title:`, `source_url:` y `published:`, después una línea en blanco y después el cuerpo.
 
-## Verified reference output
+## Salida de referencia verificada
 
-The secrets-proxy example produces 4 sections, 10 sentences, no dropped claims and state `completed`. Its footnotes show exact evidence on hover or keyboard focus, and its expandable trace shows the five pipeline steps. The reference baseline scores 87.5 / 100 on the six checked-in public evaluation questions. The demo repeats question h4 from that file, so this is a reproducible fixture score rather than evidence from an unseen evaluation. Lexical verification does not establish real-world truth.
+El ejemplo del proxy de secretos produce 4 secciones, 10 oraciones, ninguna afirmación descartada y el estado `completed`. Sus notas muestran evidencia exacta al pasar el cursor o al enfocar con el teclado, y su traza desplegable muestra los cinco pasos del pipeline. La línea base de referencia puntúa 87,5 / 100 en las seis preguntas públicas de evaluación confirmadas en el repositorio. La demostración repite la pregunta h4 de ese archivo, así que esta es una puntuación reproducible de fixture, no evidencia de una evaluación no vista. La verificación léxica no establece la verdad del mundo real.
 
 
-## Inspect a source update
+## Inspecciona una actualización de fuente
 
-The original Orchard corpus is fictional operational documentation. Run both revisions with the same question and inspect `orchard-after/changes.json`.
+El corpus original de Orchard es documentación operativa ficticia. Ejecuta ambas revisiones con la misma pregunta e inspecciona `orchard-after/changes.json`.
 
 ```bash
 python3 projects/research-report-agent/solution/run_report.py "How long do Orchard guest tokens last?" --code projects/research-report-agent/solution --corpus projects/research-report-agent/examples/orchard/before --out orchard-before
 python3 projects/research-report-agent/solution/run_report.py "How long do Orchard guest tokens last?" --code projects/research-report-agent/solution --corpus projects/research-report-agent/examples/orchard/after --compare orchard-before/report.json --out orchard-after
 ```
 
-The default uses deterministic planning and extractive writing. --model replay needs --cassette. --model live uses RRA_LLM_BASE_URL, RRA_LLM_MODEL and optional RRA_LLM_API_KEY for planning only. Live service behavior requires a separate run with caller credentials. Public fixture scores do not measure unseen generalization.
+El comportamiento predeterminado usa planificación determinista y redacción extractiva. --model replay necesita --cassette. --model live usa RRA_LLM_BASE_URL, RRA_LLM_MODEL y RRA_LLM_API_KEY opcional solo para la planificación. El comportamiento de un servicio en vivo requiere una ejecución aparte con credenciales del llamador. Las puntuaciones de los fixtures públicos no miden la generalización no vista.

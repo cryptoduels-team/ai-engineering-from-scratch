@@ -1,39 +1,39 @@
-# An assistant with memory and approvals that survives a restart
+# Un asistente con memoria y aprobaciones que sobrevive a un reinicio
 
-A `create_agent` assistant that keeps a conversation in `SqliteSaver`, keeps facts about its user in `SqliteStore`, asks a person before it sends an email, and summarizes its thread when the thread grows. Every step runs in a new Python process, so each resume is a restart.
+Un asistente `create_agent` que guarda una conversación en `SqliteSaver`, guarda hechos sobre su usuario en `SqliteStore`, pide a una persona antes de enviar un correo y resume su hilo cuando el hilo crece. Cada paso corre en un proceso Python nuevo, así que cada reanudación es un reinicio.
 
-## What it uses
+## Qué usa
 
-- `SqliteSaver` for the threads, and `SqliteStore` for long-term memory under `("users", "reader-1", "memories")`.
-- `HumanInTheLoopMiddleware` with `interrupt_mode="per_call"` on `send_email`, which allows `approve` and `reject`.
-- `SummarizationMiddleware` with `trigger=("messages", 10)` and `keep=("messages", 4)`.
-- `context_schema`, so the user id comes from your code and never from the model.
-- An idempotency key on `send_email`: the `tool_call_id` from `ToolRuntime`, the primary key of the `sent` table in `outbox.sqlite`. The tool logs every attempt in `attempts`.
+- `SqliteSaver` para los hilos, y `SqliteStore` para la memoria a largo plazo bajo `("users", "reader-1", "memories")`.
+- `HumanInTheLoopMiddleware` con `interrupt_mode="per_call"` en `send_email`, que permite `approve` y `reject`.
+- `SummarizationMiddleware` con `trigger=("messages", 10)` y `keep=("messages", 4)`.
+- `context_schema`, así el id de usuario viene de tu código y nunca del modelo.
+- Una clave de idempotencia en `send_email`: el `tool_call_id` de `ToolRuntime`, la clave primaria de la tabla `sent` en `outbox.sqlite`. La herramienta registra cada intento en `attempts`.
 
-## The run
+## La ejecución
 
-`run.sh` runs seven steps on one work folder:
+`run.sh` corre siete pasos sobre una carpeta de trabajo:
 
-1. Tell the assistant two facts. It saves them with `remember`.
-2. Ask it to email the manager. It calls `recall`, then `send_email`, and the run stops at the approval.
-3. Approve in a new process. The email is sent, and the process kills itself with SIGKILL before the step is saved.
-4. Resume in a new process with `invoke(None)`.
-5. Approve again in a new process.
-6. Ask a third question on the same thread.
-7. Ask about the user's preferences on a new thread.
+1. Decirle al asistente dos hechos. Los guarda con `remember`.
+2. Pedirle que envíe un correo al gerente. Llama a `recall`, luego a `send_email`, y la ejecución se detiene en la aprobación.
+3. Aprobar en un proceso nuevo. El correo se envía, y el proceso se mata con SIGKILL antes de que el paso se guarde.
+4. Reanudar en un proceso nuevo con `invoke(None)`.
+5. Aprobar otra vez en un proceso nuevo.
+6. Hacer una tercera pregunta en el mismo hilo.
+7. Preguntar por las preferencias del usuario en un hilo nuevo.
 
-The script then prints the rows of the outbox, the checkpoint counts, and the store.
+El script imprime luego las filas del outbox, los recuentos de checkpoints y el almacén.
 
-## Files
+## Archivos
 
-- `assistant.py`: the assistant. Its arguments are a step name, a thread id, and `say`, `approve`, or `resume`.
-- `run.sh`: the seven steps. `DURABILITY=sync ./run.sh` runs them with `durability="sync"`.
+- `assistant.py`: el asistente. Sus argumentos son un nombre de paso, un id de hilo y `say`, `approve` o `resume`.
+- `run.sh`: los siete pasos. `DURABILITY=sync ./run.sh` los ejecuta con `durability="sync"`.
 
-## Run
+## Ejecutar
 
 ```bash
 ./run.sh
 DURABILITY=sync ./run.sh
 ```
 
-`run.sh` uses `capture/.venv` and Ollama on `127.0.0.1:11434` with `qwen3:4b-instruct-2507-q4_K_M`, and `sqlite3` for the last listing. The recorded runs are `capture/lab/assistant/run.log` and `run-sync.log`, with one JSON row per step that finished in the `.jsonl` files. The step that is killed writes no row.
+`run.sh` usa `capture/.venv` y Ollama en `127.0.0.1:11434` con `qwen3:4b-instruct-2507-q4_K_M`, y `sqlite3` para el último listado. Las ejecuciones grabadas son `capture/lab/assistant/run.log` y `run-sync.log`, con una fila JSON por paso terminado en los archivos `.jsonl`. El paso que se mata no escribe fila.

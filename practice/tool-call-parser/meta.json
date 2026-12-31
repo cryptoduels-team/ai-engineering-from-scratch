@@ -1,8 +1,8 @@
 {
   "id": "tool-call-parser",
-  "title": "Parsea y valida tool calls",
+  "title": "Análisis y validación de llamadas a herramientas",
   "kind": "implement",
-  "summary": "Parsea tool calls de una respuesta cruda del modelo y valida sus argumentos contra un subconjunto de JSON Schema con rutas de error por JSON pointer.",
+  "summary": "Extrae llamadas de la respuesta del modelo y valida los argumentos con un subconjunto de JSON Schema. Indica la ruta de cada error con JSON Pointer.",
   "difficulty": "hard",
   "tags": [
     "tool-calling",

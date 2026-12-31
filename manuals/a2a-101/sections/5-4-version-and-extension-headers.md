@@ -2,19 +2,19 @@
 
 > Dos parámetros de servicio viajan como headers HTTP o metadata gRPC en cada petición, y un `A2A-Version` que falte significa 0.3, que un agente 1.0 debe rechazar.
 
-El kit envía a `test-runner` un `SendMessage` con solo los headers `Host` y `Content-Type`, como lo haría un cliente que olvidó la versión. El agente responde `-32009` y reporta la petición como `0.3 (no header)`, en el intercambio 2 de `11-errors.http`. Toda las demás peticiones de las capturas llevan `A2A-Version: 1.0`.
+El kit envía a `test-runner` un `SendMessage` con solo los headers `Host` y `Content-Type`. Eso es lo que haría un cliente que olvidó la versión. El agente responde `-32009` y reporta la petición como `0.3 (no header)`, en el intercambio 2 de `11-errors.http`. Toda las demás peticiones de las capturas llevan `A2A-Version: 1.0`.
 
 Al terminar esta sección puedes fijar ambos headers en cualquier binding y predecir qué hace cada SDK sin versión.
 
 ## Parámetros de servicio
 
-**Parámetro de servicio:** una entrada en un mapa de clave-valor que lleva contexto o parámetros que se aplican a toda operación. Las claves son cadenas que no distinguen mayúsculas, y los valores son cadenas que sí {{spec §3.2.6}}. La especificación define dos, `A2A-Version` y `A2A-Extensions`, y reserva el prefijo `a2a-` para los suyos {{spec §3.2.6}}. Cada binding dice cómo viajan: como headers HTTP de petición en JSON-RPC y HTTP+JSON {{spec §9.2}} {{spec §11.2}}, y como claves de metadata en gRPC {{spec §10.2}}. Un binding custom debe documentar cómo lleva sus parámetros de servicio {{spec §12.3}}.
+**Parámetro de servicio:** una entrada en un mapa de clave-valor que lleva contexto o parámetros que se aplican a toda operación. Las claves no distinguen entre minúsculas y capitales, y los valores sí {{spec §3.2.6}}. La especificación define dos, `A2A-Version` y `A2A-Extensions`, y reserva el prefijo `a2a-` para los suyos {{spec §3.2.6}}. Cada binding dice cómo viajan: como headers HTTP de petición en JSON-RPC y HTTP+JSON {{spec §9.2}} {{spec §11.2}}, y como claves de metadata en gRPC {{spec §10.2}}. Un binding custom debe documentar cómo lleva sus parámetros de servicio {{spec §12.3}}.
 
 Las plantillas IANA de ambos headers citan la sección 3.2.5 de la especificación {{spec §14.2.1}} {{spec §14.2.2}}. Esa es la sección de metadata, donde los parámetros son §3.2.6 ([conflicto D17](#s-ref-sources)). [Issue #2305](https://github.com/a2aproject/A2A/issues/2305) la rastrea, sigue abierta.
 
 ## A2A-Version
 
-Una versión es `Major.Minor`, como `1.0`, y las peticiones, respuestas, y Agent Cards no deberían llevar número de parche {{spec §3.6}}. Un cliente debe enviar el header `A2A-Version` con cada petición {{spec §3.6.1}}, y un cliente 1.0 envía `1.0`. Un servidor tiene dos deberes: procesar la petición con la semántica de esa versión, y devolver `VersionNotSupportedError` cuando la interface no la soporta {{spec §3.6.2}}. El caso vacío tiene un significado fijo: un agente debe leer un valor vacío como versión 0.3 {{spec §3.6.2}}. Así que un cliente que olvida el header recibe semántica 0.3 de un agente que aún sirve 0.3, y este error de uno que no:
+Una versión es `Major.Minor`, como `1.0`, y las peticiones, respuestas, y Agent Cards no deberían llevar número de parche {{spec §3.6}}. Un cliente debe enviar el header `A2A-Version` con cada petición {{spec §3.6.1}}, y un cliente 1.0 envía `1.0`. Un servidor tiene dos deberes: procesar la petición según esa versión, y devolver `VersionNotSupportedError` cuando la interface no la soporta{{spec §3.6.2}}. El caso vacío tiene un significado fijo: un agente debe leer un valor vacío como versión 0.3 {{spec §3.6.2}}. Así que un cliente que olvida el header recibe semántica 0.3 de un agente que aún sirve 0.3. De uno que no, recibe este error:
 
 ```listing
 title: sin header A2A-Version, leído como 0.3 y rechazado
@@ -56,11 +56,13 @@ Tres muestras de la especificación envían `A2A-Version: 0.3` {{spec §9.2}} {{
 | a2a-dotnet 1.0.0-preview2 | aceptado como 1.0 | `1.0` o `0.3`, con `0.3` procesado como 1.0 {{sdk-dotnet src/A2A.AspNetCore/A2AJsonRpcProcessor.cs at v1.0.0-preview2}} | solo JSON-RPC |
 | a2a-rs, a2a-server 0.5.1 | leído como `0.3`, luego rechazado | major 1 {{sdk-rust a2a-server/src/jsonrpc.rs at a2a-server-lf-v0.5.1}} | solo JSON-RPC |
 
-Cada cliente de la lista envía `1.0` en cada llamada, y los clientes Python y JS también lo envían en la lectura de la card. Así que envía la cadena literal `1.0`, nunca un número de parche, y nunca dependas de que un servidor rechace un header que falte.
+Cada cliente de la lista envía `1.0` en cada llamada. Los clientes Python y JS también lo envían en la lectura de la card. Así que envía la cadena literal `1.0`, nunca un número de parche. Nunca dependas de que un servidor rechace un header que falte.
 
 ## A2A-Extensions
 
-`A2A-Extensions` es una lista separada por comas de las URIs de extensiones que el cliente quiere para la petición {{spec §3.2.6}}. Es un campo de header en ambos bindings JSON {{spec §9.2}} {{spec §11.2}} y una entrada de metadata en gRPC {{spec §10.2}}. §4.6.1 también permite parámetros de petición JSON-RPC como mecanismo {{spec §4.6.1}}, mientras que §9.2 exige el header, así que envía el header ([conflicto D30](#s-ref-sources)). El helper `with_a2a_extensions` del SDK de referencia une las URIs con comas en el cliente {{sdk src/a2a/client/service_parameters.py}}, y su servidor las lee en el contexto de la llamada {{sdk src/a2a/server/routes/common.py}}. Qué hace el servidor con ellas, el payload claveado por URI, y `ExtensionSupportRequiredError` están en [extensiones](#s-extensions).
+`A2A-Extensions` es una lista separada por comas de las URIs de extensiones que el cliente quiere para la petición {{spec §3.2.6}}. Es un campo de header en ambos bindings JSON {{spec §9.2}} {{spec §11.2}} y una entrada de metadata en gRPC {{spec §10.2}}. §4.6.1 también permite parámetros de petición JSON-RPC como mecanismo {{spec §4.6.1}}, mientras que §9.2 exige el header. Así que envía el header ([conflicto D30](#s-ref-sources)).
+
+El helper `with_a2a_extensions` del SDK de referencia une las URIs con comas en el cliente {{sdk src/a2a/client/service_parameters.py}}. Su servidor las lee en el contexto de la llamada {{sdk src/a2a/server/routes/common.py}}. Qué hace el servidor con ellas, el payload claveado por URI, y `ExtensionSupportRequiredError` están en [extensiones](#s-extensions).
 
 ```takeaways
 - Envía `A2A-Version: 1.0` como header o metadata en cada petición, sin número de parche.

@@ -2,146 +2,147 @@
 name: blueprint-figure
 version: 1.0.0
 description: >
-  Draws static SVG figures for lessons, READMEs and manuals in the AI Engineering
-  from Scratch look: paper panel, blueprint accent, nine figure kinds, fixed hue
-  meanings, eight arrow styles, and checks for legibility and markup.
-  Trigger phrases: "draw a figure", "blueprint figure", "sequence figure",
+  Dibuja figuras SVG estáticas para lecciones, README y manuales con el aire de AI
+  Engineering from Scratch: panel de papel, acento de plano técnico, nueve tipos de
+  figura, significados de tono fijos, ocho estilos de flecha y comprobaciones de
+  legibilidad y marcado.
+  Frases de activación: "draw a figure", "blueprint figure", "sequence figure",
   "state machine figure", "figure for this lesson", "add a diagram to the manual".
 tags: [svg, figures, diagrams, accessibility, documentation]
 ---
 
 # Blueprint Figure
 
-This skill draws one static SVG figure that explains one mechanism of a real system. The figure uses the real names from the system: ids, field names, method names, status codes and sequence numbers. It sits on a light paper panel and uses a small set of hues with fixed meanings. It stays readable at 640 units wide on screen and in print. Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md can use it. The sibling skill `course-style` holds the full course tokens. This skill copies the tokens it needs, so it works alone.
+Esta habilidad dibuja una figura SVG estática que explica un mecanismo de un sistema real. La figura usa los nombres reales del sistema: identificadores, nombres de campo, nombres de método, códigos de estado y números de secuencia. Se apoya en un panel de papel claro y usa un conjunto pequeño de tonos con significados fijos. Se mantiene legible a 640 unidades de ancho en pantalla y en impresión. Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md puede usarla. La habilidad hermana `course-style` guarda los tokens completos del curso. Esta habilidad copia los tokens que necesita, así que funciona sola.
 
-## When to use
+## Cuándo usarla
 
-- A lesson, README or manual needs a picture of how parts of a system talk, store data, or change state.
-- You have a capture, a log, a spec or source code that gives the real names.
-- The claim fits one of the nine kinds below.
+- Una lección, un README o un manual necesita una imagen de cómo se hablan las partes de un sistema, almacenan datos o cambian de estado.
+- Tienes una captura, un registro, una especificación o código fuente que da los nombres reales.
+- La afirmación encaja en uno de los nueve tipos de abajo.
 
-## When not to use
+## Cuándo no usarla
 
-- The figure must move or respond to a slider. Use the sibling skill `motion-figure`.
-- The subject is a physical machine explainer with depth and controls. Use the sibling skill `isometric-explainer`.
-- The data is a chart of numbers over many points. Use a chart tool.
-- You do not have real names for the parts. Get a capture or a source first.
+- La figura debe moverse o responder a un deslizador. Usa la habilidad hermana `motion-figure`.
+- El tema es la explicación de una máquina física con profundidad y controles. Usa la habilidad hermana `isometric-explainer`.
+- Los datos son un gráfico de números a lo largo de muchos puntos. Usa una herramienta de gráficos.
+- No tienes nombres reales para las partes. Consigue primero una captura o una fuente.
 
-## Method
+## Método
 
-1. Write the claim first. One sentence, at most 28 words, that the figure proves.
-2. Pick one kind from the table below. If two kinds fit, draw two figures.
-3. Collect the real names from the source: parties, fields, methods, codes, sequence numbers.
-4. Write the hue table for the figure set before you draw (see "Colour").
-5. Sketch the layout on the 640-unit grid. Keep content between x 20 and x 620.
-6. Draw the figure with a script. Start from `templates/figure.mjs`. Do not edit the SVG by hand.
-7. Run the script. It stops on a label that is too small, too wide, or outside the figure.
-8. Run the checks in `references/checks.md`. Fix every finding.
-9. Render the SVG to PNG and look at it at 100% and at 50% width.
-10. Write the caption: the bold claim, how to read the figure, then the source.
+1. Escribe primero la afirmación. Una sola frase, de 28 palabras como máximo, que la figura demuestra.
+2. Elige un tipo de la tabla de abajo. Si encajan dos tipos, dibuja dos figuras.
+3. Reúne los nombres reales de la fuente: partes, campos, métodos, códigos, números de secuencia.
+4. Escribe la tabla de tonos del conjunto de figuras antes de dibujar (ver «Color»).
+5. Esboza la disposición sobre la rejilla de 640 unidades. Mantén el contenido entre x 20 y x 620.
+6. Dibuja la figura con un script. Empieza por `templates/figure.mjs`. No edites el SVG a mano.
+7. Ejecuta el script. Se detiene ante una etiqueta demasiado pequeña, demasiado ancha o fuera de la figura.
+8. Ejecuta las comprobaciones de `references/checks.md`. Corrige cada hallazgo.
+9. Convierte el SVG a PNG y míralo al 100 % y al 50 % de ancho.
+10. Escribe el pie: la afirmación en negrita, cómo se lee la figura y después la fuente.
 
-## The nine kinds
+## Los nueve tipos
 
-| Kind | Use it for |
+| Tipo | Úsalo para |
 |---|---|
-| `sequence` | parties on lifelines, time running down, numbered exchanges |
-| `structure` | the anatomy of one record, object, or schema |
-| `flow` | stages that data passes through, with who writes and who reads |
-| `comparison` | two answers to one question, side by side |
-| `timeline` | tracks over a numbered axis such as commit sequence or time |
-| `tree` | ownership, containment, or delegation |
-| `state` | a state machine with its transitions |
-| `decision` | where something fails and what each outcome means |
-| `layers` | a stack of layers with the parts each one owns |
+| `sequence` | partes sobre líneas de vida, el tiempo corre hacia abajo, intercambios numerados |
+| `structure` | la anatomía de un registro, objeto o esquema |
+| `flow` | etapas por las que pasan los datos, con quién escribe y quién lee |
+| `comparison` | dos respuestas a una misma pregunta, en paralelo |
+| `timeline` | pistas sobre un eje numerado, como la secuencia de commits o el tiempo |
+| `tree` | propiedad, contención o delegación |
+| `state` | una máquina de estados con sus transiciones |
+| `decision` | dónde falla algo y qué significa cada resultado |
+| `layers` | una pila de capas con las partes que posee cada una |
 
-Layout numbers for each kind are in `references/kinds.md`.
+Los números de disposición de cada tipo están en `references/kinds.md`.
 
-## What a figure shows
+## Qué muestra una figura
 
-- Show the real system with real names. Never draw generic boxes such as "Component A".
-- Never draw stat cards, progress bars, or decorative icons.
-- Make one claim per figure.
-- Compare two behaviours of the subject. Never compare with an earlier build of your own project.
-- Number the exchanges in a sequence in the order they happen in the capture.
+- Muestra el sistema real con nombres reales. Nunca dibujes cajas genéricas como «Component A».
+- Nunca dibujes tarjetas de métricas, barras de progreso ni iconos decorativos.
+- Una afirmación por figura.
+- Compara dos comportamientos del tema. Nunca compares con una versión anterior de tu propio proyecto.
+- Numera los intercambios de una secuencia en el orden en que ocurren en la captura.
 
-## Colour
+## Color
 
-Ten hues: `grey`, `blue`, `teal`, `violet`, `green`, `amber`, `plum`, `olive`, `indigo`, `rose`. Each hue has an ink and a fill token. A hue means the same thing in every figure of one set.
+Diez tonos: `grey`, `blue`, `teal`, `violet`, `green`, `amber`, `plum`, `olive`, `indigo`, `rose`. Cada tono tiene un token de tinta y otro de relleno. Un tono significa lo mismo en todas las figuras de un conjunto.
 
-Four meanings are fixed:
+Cuatro significados son fijos:
 
-| Hue | Fixed meaning |
+| Tono | Significado fijo |
 |---|---|
-| `rose` | failure: errors, crashes, aborts, lost work |
-| `grey` | outside the subject: the host, the operator, out of scope |
-| `amber` | lifecycle: tasks, phases, state machines |
-| `teal` | durable state: storage and committed records |
+| `rose` | fallo: errores, caídas, abortos, trabajo perdido |
+| `grey` | fuera del tema: el host, el operador, fuera de alcance |
+| `amber` | ciclo de vida: tareas, fases, máquinas de estados |
+| `teal` | estado duradero: almacenamiento y registros confirmados |
 
-Assign the other six hues once per set and write the table in the page or the manual front matter.
+Asigna los otros seis tonos una vez por conjunto y escribe la tabla en la página o en el front matter del manual.
 
-Write every colour as `var(--m-<token>, <light hex>)`, for example `var(--m-rose-ink, #b0344d)`. The host page supplies dark values. A README shows the light hex. All light and dark values are in `references/grammar.md`.
+Escribe todos los colores como `var(--m-<token>, <light hex>)`, por ejemplo `var(--m-rose-ink, #b0344d)`. La página anfitriona aporta los valores oscuros. Un README muestra el hex claro. Todos los valores claros y oscuros están en `references/grammar.md`.
 
-## Arrows
+## Flechas
 
-| Style | Means |
+| Estilo | Significa |
 |---|---|
-| solid ink | a call or request |
-| dashed ink | a reply |
-| solid teal | a durable write |
-| dashed amber | a state change |
-| solid plum | a model call or compute |
-| dashed olive | an effect outside the system |
-| dotted indigo | a stream or an event |
-| dashed rose | a failure |
+| tinta sólida | una llamada o petición |
+| tinta discontinua | una respuesta |
+| teal sólido | una escritura duradera |
+| ámbar discontinuo | un cambio de estado |
+| ciruela sólido | una llamada al modelo o cómputo |
+| oliva discontinuo | un efecto fuera del sistema |
+| índigo punteado | un flujo o un evento |
+| rosa discontinuo | un fallo |
 
-- Line width is 1.2. Dashed is `5 4`. Dotted is `1.5 3.5` with round caps.
-- Use one arrowhead marker per hue, with the id `<figure-id>-head-<hue>`.
-- End each arrow 1 unit before the target border.
-- Figure 0.1, the first figure of a set, shows each arrow style that the set uses.
+- El ancho de línea es 1.2. Discontinua es `5 4`. Punteada es `1.5 3.5` con extremos redondeados.
+- Usa un marcador de punta de flecha por tono, con el id `<figure-id>-head-<hue>`.
+- Termina cada flecha 1 unidad antes del borde de destino.
+- La figura 0.1, la primera de un conjunto, muestra cada estilo de flecha que usa el conjunto.
 
-## Borders
+## Bordes
 
-- Solid border in the hue ink: a normal part or state.
-- Dashed border: interrupted, optional, or not present.
-- Double border (a second rect inset 3 units): a terminal state.
-- Hatched fill: waiting time on a timeline bar. Never put text on it.
+- Borde sólido en la tinta del tono: una parte o un estado normal.
+- Borde discontinuo: interrumpido, opcional o ausente.
+- Borde doble (un segundo rect insertado 3 unidades): un estado terminal.
+- Relleno rayado: tiempo de espera sobre una barra de línea de tiempo. Nunca pongas texto encima.
 
-## Legibility rules
+## Reglas de legibilidad
 
-- Text is at least 11 units at the 640-unit width. That is 11 pixels on screen and about 8 points in print.
-- Box titles are 12.5 bold mono. Sub lines are 11 serif. Arrow labels are 11.5. Notes are 11 serif.
-- Every serif line carries its own font: `class="m-serif"` and `font-family="Source Serif 4, Georgia, serif"`. Then the figure looks the same inline on any page, in a README image, and in a manual.
-- Kickers are 11, upper case, letter spacing 1.2, in ink-mute.
-- No ellipsis in labels. No text over text. No text on a hatched fill. No line through text.
-- A label that does not fit goes outside with a leader line or into a numbered key. Never reduce the font size.
-- Put each arrow label on a knock patch in the panel colour, with `class="m-knock"`.
-- Draw the knock patch after the line and before the label.
-- A knock patch hides a line. It never counts as the box that a label must fit inside.
-- Measure text before you place it: mono width is `characters × size × 0.6`, serif width is `characters × size × 0.54`.
+- El texto mide al menos 11 unidades a 640 de ancho. Son 11 píxeles en pantalla y unos 8 puntos en impresión.
+- Los títulos de caja son mono en 12.5 negrita. Las líneas secundarias son serif en 11. Las etiquetas de flecha son 11.5. Las notas son serif en 11.
+- Cada línea serif lleva su propia fuente: `class="m-serif"` y `font-family="Source Serif 4, Georgia, serif"`. Así la figura se ve igual insertada en cualquier página, en una imagen de README y en un manual.
+- Los rótulos (kickers) son 11, mayúsculas, espaciado de letras 1.2, en ink-mute.
+- Sin puntos suspensivos en las etiquetas. Sin texto sobre texto. Sin texto sobre relleno rayado. Sin línea que cruce texto.
+- Una etiqueta que no cabe sale fuera con una línea guía o va a una clave numerada. Nunca reduzcas el tamaño de fuente.
+- Pon cada etiqueta de flecha sobre un parche de recorte en el color del panel, con `class="m-knock"`.
+- Dibuja el parche de recorte después de la línea y antes de la etiqueta.
+- Un parche de recorte tapa una línea. Nunca cuenta como la caja en la que debe caber una etiqueta.
+- Mide el texto antes de colocarlo: el ancho mono es `characters × size × 0.6`, el ancho serif es `characters × size × 0.54`.
 
-## Technical rules
+## Reglas técnicas
 
-- Root: `viewBox="0 0 640 H"` with H at most 760, `role="img"`, `aria-labelledby="<id>-title <id>-desc"`.
-- Root font and ink: `font-family="JetBrains Mono, ui-monospace, monospace"` and `fill="var(--m-ink, #1a1a1a)"`. Serif lines set their own `font-family` as above.
-- A `<title>` and a `<desc>` of at least 40 characters, as direct children of the root.
-- The `desc` names every part and every exchange in reading order.
-- Every `id` starts with the figure id, such as `fig-4-1-head-amber`.
-- Figure ids are lowercase words and digits joined by hyphens, such as `fig-4-1`.
-- Use only the elements and attributes listed in `references/checks.md`.
-- No `style`, no scripts, no event handlers, no links, no images.
-- `transform` only as `translate()` on `<g>`.
-- One `<text>` element per line of text.
-- The file is at most 40 KB and has at most 450 drawn elements.
+- Raíz: `viewBox="0 0 640 H"` con H como máximo 760, `role="img"`, `aria-labelledby="<id>-title <id>-desc"`.
+- Fuente y tinta de la raíz: `font-family="JetBrains Mono, ui-monospace, monospace"` y `fill="var(--m-ink, #1a1a1a)"`. Las líneas serif fijan su propio `font-family` como arriba.
+- Un `<title>` y un `<desc>` de al menos 40 caracteres, como hijos directos de la raíz.
+- El `desc` nombra cada parte y cada intercambio en orden de lectura.
+- Cada `id` empieza por el id de la figura, como `fig-4-1-head-amber`.
+- Los ids de figura son palabras en minúscula y dígitos unidos por guiones, como `fig-4-1`.
+- Usa solo los elementos y atributos listados en `references/checks.md`.
+- Sin `style`, sin scripts, sin manejadores de eventos, sin enlaces, sin imágenes.
+- `transform` solo como `translate()` sobre `<g>`.
+- Un elemento `<text>` por línea de texto.
+- El archivo mide 40 KB como máximo y tiene 450 elementos dibujados como máximo.
 
-## The caption
+## El pie de figura
 
-Put the caption in the page around the SVG. Do not put it inside the SVG.
+Pon el pie en la página alrededor del SVG. No lo pongas dentro del SVG.
 
-1. Start with the claim in bold: one sentence, at most 28 words, ending with a period.
-2. Say how to read the figure, such as "Read top to bottom."
-3. Name the source, such as the capture file.
+1. Empieza con la afirmación en negrita: una frase, de 28 palabras como máximo, que termina en punto.
+2. Di cómo se lee la figura, por ejemplo «Lee de arriba abajo».
+3. Nombra la fuente, por ejemplo el archivo de captura.
 
-In a manual, declare the figure in a fenced block:
+En un manual, declara la figura en un bloque cercado:
 
 ````text
 ```figure
@@ -153,39 +154,39 @@ caption: Read left to right. Dashed borders are interrupted states. From capture
 ```
 ````
 
-In a lesson or README, put the SVG in an image tag or inline, then the caption as a paragraph under it.
+En una lección o en un README, pon el SVG en una etiqueta de imagen o en línea y después el pie como párrafo debajo.
 
-## Keep source and output together
+## Mantén juntos la fuente y la salida
 
-- Save the figure script beside the SVG, such as `figures/src/fig-4-1.js` and `figures/fig-4-1.svg`.
-- Build the SVG from the script every time. Never edit the SVG by hand after a build.
-- Before you commit, build again and confirm that the committed SVG equals the script output.
+- Guarda el script de la figura junto al SVG, como `figures/src/fig-4-1.js` y `figures/fig-4-1.svg`.
+- Construye el SVG desde el script cada vez. Nunca edites el SVG a mano después de construirlo.
+- Antes de confirmar, construye otra vez y comprueba que el SVG confirmado coincide con la salida del script.
 
-## Check before you finish
+## Comprueba antes de terminar
 
-- [ ] The claim is one sentence of at most 28 words.
-- [ ] Every label is a real name from the source. No "Component A".
-- [ ] The figure uses one of the nine kinds.
-- [ ] Rose means failure, grey means outside, amber means lifecycle, teal means durable state.
-- [ ] Every arrow uses one of the eight styles and means what the table says.
-- [ ] `viewBox` width is 640 and height is at most 760.
-- [ ] `role="img"`, `aria-labelledby`, `<title>` and a `<desc>` of 40 or more characters are present.
-- [ ] Every `id` starts with the figure id.
-- [ ] Every colour is `var(--m-<token>, <light hex>)` with the correct hex.
-- [ ] No text is below 11 units, outside the viewBox, over other text, or crossed by a line.
-- [ ] No ellipsis in any label.
-- [ ] Every serif line has a `font-family` attribute and the root has the ink `fill`, so the figure needs no host stylesheet.
-- [ ] No `style`, script, link, image, or transform other than `translate()` on `<g>`.
-- [ ] The file is at most 40 KB.
-- [ ] The PNG render is readable at 50% width.
-- [ ] The caption has the bold claim, the reading order, and the source.
-- [ ] The committed SVG equals the script output.
+- [ ] La afirmación es una frase de 28 palabras como máximo.
+- [ ] Cada etiqueta es un nombre real de la fuente. Ningún «Component A».
+- [ ] La figura usa uno de los nueve tipos.
+- [ ] Rosa significa fallo, gris significa fuera, ámbar significa ciclo de vida, teal significa estado duradero.
+- [ ] Cada flecha usa uno de los ocho estilos y significa lo que dice la tabla.
+- [ ] El ancho del `viewBox` es 640 y la altura es 760 como máximo.
+- [ ] Están presentes `role="img"`, `aria-labelledby`, `<title>` y un `<desc>` de 40 caracteres o más.
+- [ ] Cada `id` empieza por el id de la figura.
+- [ ] Cada color es `var(--m-<token>, <light hex>)` con el hex correcto.
+- [ ] Ningún texto baja de 11 unidades, sale del viewBox, queda sobre otro texto ni lo cruza una línea.
+- [ ] Ninguna etiqueta lleva puntos suspensivos.
+- [ ] Cada línea serif tiene un atributo `font-family` y la raíz tiene el `fill` de tinta, así la figura no necesita hoja de estilos del host.
+- [ ] Ningún `style`, script, enlace, imagen ni transform distinto de `translate()` sobre `<g>`.
+- [ ] El archivo mide 40 KB como máximo.
+- [ ] El render PNG se lee al 50 % de ancho.
+- [ ] El pie tiene la afirmación en negrita, el orden de lectura y la fuente.
+- [ ] El SVG confirmado coincide con la salida del script.
 
-## Files
+## Archivos
 
-- `references/kinds.md`: layout numbers for each of the nine kinds, and figure 0.1.
-- `references/grammar.md`: light and dark tokens, hue meanings, arrow strokes, markers, text sizes and metrics, shapes, optional beats.
-- `references/checks.md`: every check with its test, the allowed elements and attributes, and the caption rules.
-- `templates/figure.mjs`: a self-contained Node script with a small figure kit and one `sequence` figure. Run `node templates/figure.mjs out.svg` to write the SVG, or omit the path to print it.
+- `references/kinds.md`: números de disposición de cada uno de los nueve tipos, y la figura 0.1.
+- `references/grammar.md`: tokens claros y oscuros, significados de tono, trazos de flecha, marcadores, tamaños y métricas de texto, formas, compases opcionales.
+- `references/checks.md`: cada comprobación con su test, los elementos y atributos permitidos, y las reglas del pie.
+- `templates/figure.mjs`: un script de Node autocontenido con un kit de figuras pequeño y una figura `sequence`. Ejecuta `node templates/figure.mjs out.svg` para escribir el SVG, u omite la ruta para imprimirlo.
 
-Inside the AI Engineering from Scratch repo, also see `manuals/_shared/figkit.js` (the full kit), `manuals/_shared/templates/` (one script per kind), and `scripts/audit_manuals.js` (the figure lint).
+Dentro del repositorio AI Engineering from Scratch, mira también `manuals/_shared/figkit.js` (el kit completo), `manuals/_shared/templates/` (un script por tipo) y `scripts/audit_manuals.js` (el lint de figuras).

@@ -1,4 +1,4 @@
-BM25 es la función de ranking estándar para búsqueda por palabras clave. Da una puntuación alta a un documento que contiene términos raros de la consulta muchas veces, y corrige por la longitud del documento. Las pipelines de recuperación híbrida ejecutan BM25 junto a una búsqueda vectorial densa.
+BM25 es la función de ordenación por relevancia estándar para búsqueda por palabras clave. Da una puntuación alta a un documento que contiene términos raros de la consulta muchas veces, y corrige por la longitud del documento. Las pipelines de recuperación híbrida ejecutan BM25 junto a una búsqueda vectorial densa.
 
 ## Tarea
 
@@ -32,7 +32,7 @@ Regla de desempate: `rank` ordena las puntuaciones de mayor a menor. Cuando dos 
 | `top_k` | int | escalar | el número de índices a devolver |
 
 - `idf` devuelve un `float` de Python.
-- `bm25_scores` devuelve un array float de forma `(N,)`. La entrada `i` es la puntuación del documento `i`.
+- `bm25_scores` devuelve un arreglo de tipo float de forma `(N,)`. La entrada `i` es la puntuación del documento `i`.
 - `rank` devuelve una lista de `top_k` índices int de documentos, del mejor al peor.
 
 ## Restricciones

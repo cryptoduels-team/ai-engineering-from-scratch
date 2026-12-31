@@ -1,22 +1,22 @@
-# Normalize notes without losing identity
+# Normaliza las notas sin perder identidad
 
-**Stage 1 of 4.** Python. Plan about 2 hours.
+**Etapa 1 de 4.** Python. Planifica unas 2 horas.
 
-A search index is a contract between the note you wrote and the query you will type later. Tokenize Unicode words with case folding, but keep each original document id. Repeated terms carry frequency information; a set would destroy it.
+Un índice de búsqueda es un contrato entre la nota que escribiste y la consulta que escribirás más tarde. Tokeniza palabras Unicode con plegado de mayúsculas, pero conserva cada id de documento original. Los términos repetidos llevan información de frecuencia; un conjunto la destruiría.
 
-Use a small explicit synonym map to map deploy and release to the same canonical term. This demonstrates controlled semantic expansion. It is not an embedding model and cannot infer arbitrary paraphrases.
+Usa un pequeño mapa explícito de sinónimos para mapear `deploy` y `release` al mismo término canónico. Esto demuestra una expansión semántica controlada. No es un modelo de embeddings y no puede inferir paráfrasis arbitrarias.
 
 ```figure
 pj-semantic-notes-search-1
 ```
 
-Primary reference: [Primary technical reference](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html).
+Referencia principal: [Referencia técnica principal](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-Orchard operators type café with different Unicode encodings. Apply case folding and NFC normalization to both text and alias keys so equivalent spellings share tokens. An alias is one explicit lexical substitution.
+Los operadores de Orchard escriben café con codificaciones Unicode distintas. Aplica plegado de mayúsculas y normalización NFC tanto al texto como a las claves de alias para que las grafías equivalentes compartan tokens. Un alias es una sustitución léxica explícita.
 
 ```text
 "CAFE\u0301" -> ["café"]
@@ -24,19 +24,19 @@ alias release -> deploy
 "release café" -> ["deploy","café"]
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Normalize before the Unicode word regex; otherwise a combining mark can disappear. Do not recursively expand aliases into cycles.
+Normaliza antes de la expresión regular de palabras Unicode; de lo contrario, una marca combinante puede desaparecer. No expandas alias de forma recursiva hasta formar ciclos.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py semantic-notes-search --init learning-artifacts/semantic-notes-search
 python3 scripts/project_test.py semantic-notes-search --stage 1 --path learning-artifacts/semantic-notes-search
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-When would mapping release to deploy harm retrieval rather than help it?
+¿Cuándo perjudicaría a la recuperación mapear `release` a `deploy` en lugar de ayudarla?

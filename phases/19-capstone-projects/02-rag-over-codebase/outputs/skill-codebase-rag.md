@@ -1,46 +1,46 @@
 ---
 name: codebase-rag
-description: Build a cross-repo semantic search system with AST-aware chunking, hybrid retrieval, incremental re-index, and cited answers.
+description: Construye un sistema de búsqueda semántica entre repositorios con fragmentación consciente del AST, recuperación híbrida, reindexado incremental y respuestas con citas.
 version: 1.0.0
 phase: 19
 lesson: 02
 tags: [capstone, rag, code-search, tree-sitter, qdrant, bm25, hybrid-retrieval]
 ---
 
-Given 10+ repositories totaling at least 2M lines of code, build an ingestion pipeline, a hybrid index, and a citation-enforced query agent that answers cross-repo questions with verifiable file:line anchors.
+Dados 10 o más repositorios que sumen al menos 2M de líneas de código, construye un pipeline de ingesta, un índice híbrido y un agente de consulta con citas obligatorias que responde preguntas entre repositorios con anclas verificables de tipo file:line.
 
-Build plan:
+Plan de construcción:
 
-1. Parse every file with tree-sitter. Chunk at function and class node boundaries. Store `{repo, path, start_line, end_line, symbol, body}`.
-2. Summarize every chunk with Claude Haiku 4.5 or Gemini 2.5 Flash using prompt-cached system prompts. Store the one-sentence summary next to the chunk.
-3. Index into three structures: Qdrant (dense, Voyage-code-3 or nomic-embed-code), Tantivy (BM25 with field weights), and kuzu (symbol graph edges for imports, calls, inheritance).
-4. Build a LangGraph query agent with three nodes: retrieve (dense parallel BM25), rerank (Cohere rerank-3 or bge-reranker-v2-gemma-2b), synth (Claude Sonnet 4.7 with prompt caching and file:line citation requirement).
-5. Post-filter: reject any claim without a verifiable `(repo/path:start-end)` anchor; re-ask or drop.
-6. Wire a git push webhook that computes a symbol-level diff and re-embeds only the changed chunks. Target: 50-file commit searchable in under 60s on a 2M-LOC fleet.
-7. Evaluate with a 100-question held-out set. Report MRR@10, nDCG@10, citation faithfulness, and latency percentiles.
-8. Run a weekly drift job that re-executes the eval and alerts on MRR@10 drop > 5%.
+1. Analiza cada archivo con tree-sitter. Divide en fragmentos en los límites de nodos de función y clase. Almacena `{repo, path, start_line, end_line, symbol, body}`.
+2. Resume cada fragmento con Claude Haiku 4.5 o Gemini 2.5 Flash usando prompts del sistema con caché de prompts. Guarda el resumen de una frase junto al fragmento.
+3. Indexa en tres estructuras: Qdrant (denso, Voyage-code-3 o nomic-embed-code), Tantivy (BM25 con pesos por campo) y kuzu (aristas del grafo de símbolos para importaciones, llamadas y herencia).
+4. Construye un agente de consulta en LangGraph con tres nodos: retrieve (denso en paralelo con BM25), rerank (Cohere rerank-3 o bge-reranker-v2-gemma-2b), synth (Claude Sonnet 4.7 con caché de prompts y requisito de cita file:line).
+5. Postfiltro: rechaza cualquier afirmación sin un ancla verificable `(repo/path:start-end)`; vuelve a preguntar o descarta.
+6. Conecta un webhook de git push que calcule un diff a nivel de símbolos y vuelva a generar embeddings solo de los fragmentos cambiados. Objetivo: un commit de 50 archivos indexado en menos de 60s sobre un conjunto de 2M de líneas.
+7. Evalúa con un conjunto reservado de 100 preguntas. Informa MRR@10, nDCG@10, fidelidad de citas y percentiles de latencia.
+8. Ejecuta un trabajo semanal de deriva que reejecute la evaluación y alerte si MRR@10 cae más de 5%.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | Retrieval quality | MRR@10 and nDCG@10 on a 100-question held-out set |
-| 20 | Citation faithfulness | Fraction of answer claims with verifiable file:line anchors |
-| 20 | Latency and scale | p95 query latency at 10k QPS on the indexed corpus size |
-| 20 | Incremental indexing correctness | Time from git push to searchable on a 50-file commit |
-| 15 | UX and answer formatting | Citation clickability, snippet previews, follow-up affordance |
+| 25 | Calidad de recuperación | MRR@10 y nDCG@10 en un conjunto reservado de 100 preguntas |
+| 20 | Fidelidad de citas | Fracción de afirmaciones de la respuesta con anclas verificables file:line |
+| 20 | Latencia y escala | Latencia p95 de consulta a 10k QPS sobre el tamaño del corpus indexado |
+| 20 | Corrección del indexado incremental | Tiempo desde git push hasta indexado en un commit de 50 archivos |
+| 15 | Experiencia y formato de respuesta | Citas clicables, vistas previas de fragmentos, opción de repreguntar |
 
-Hard rejects:
+Rechazos duros:
 
-- Fixed-size token chunking instead of AST-aware chunking. Will poison generated-code-heavy corpora.
-- Cosine-only retrieval without BM25 or rerank. Known to fail on exact-symbol-name queries.
-- Answers without mandatory file:line citations.
-- Full-corpus re-embedding on every git push; must be incremental.
+- Fragmentación de tamaño fijo por tokens en lugar de fragmentación consciente del AST. Envenenará corpus con mucho código generado.
+- Recuperación solo por similitud de coseno, sin BM25 ni rerank. Se sabe que falla en consultas por nombre exacto de símbolo.
+- Respuestas sin citas file:line obligatorias.
+- Regenerar embeddings de todo el corpus en cada git push; debe ser incremental.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to index repos without reading their license. Some forbid embedding in third-party vector stores.
-- Refuse to answer queries that claim to cite files the index never saw; always verify the anchor before returning.
-- Refuse to serve an answer at p95 above 4s; return a partial result with a follow-up handle instead.
+- Niégate a indexar repositorios sin leer su licencia. Algunas prohíben incrustar contenido en almacenes vectoriales de terceros.
+- Niégate a responder consultas que citen archivos que el índice nunca vio; verifica siempre el ancla antes de responder.
+- Niégate a servir una respuesta con p95 por encima de 4s; devuelve un resultado parcial con un identificador para continuar.
 
-Output: a repo containing the ingestion pipeline, the LangGraph query agent, the 100-question labeled eval set, a Langfuse dashboard link, and a write-up naming the three retrieval failure modes you fixed (generated-code poisoning, long-tail symbol recall, cross-repo symbol resolution) and the exact change that fixed each.
+Entrega: un repositorio con el pipeline de ingesta, el agente de consulta en LangGraph, el conjunto de evaluación etiquetado de 100 preguntas, un enlace al tablero de Langfuse y un informe que nombre los tres modos de fallo de recuperación que corregiste (envenenamiento por código generado, recuperación de símbolos de cola larga y resolución de símbolos entre repositorios) y el cambio exacto que corrigió cada uno.

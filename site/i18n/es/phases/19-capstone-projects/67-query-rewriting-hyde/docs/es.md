@@ -2,10 +2,10 @@
 
 > La consulta que el usuario escribe no es la consulta que tu recuperador quiere. La reescritura cierra la brecha antes de la recuperación, de modo que el índice ve algo más cercano a la forma de la respuesta.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 11 lecciones 04 (embeddings), 06 (RAG); Fase 19 fundamentos de Track B (lecciones 20-29); Fase 19 lecciones 64 y 65
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 11 lecciones 04 (embeddings), 06 (RAG); Fase 19 fundamentos de Track B (lecciones 20-29); Fase 19 lecciones 64 y 65
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Implementar Hypothetical Document Embeddings (HyDE): generar una respuesta falsa, obtener su embedding y recuperar con ese vector en lugar del vector de la consulta.
@@ -28,16 +28,16 @@ Esta lección implementa las tres y las ejecuta contra el mismo corpus de fixtur
 
 ```mermaid
 flowchart LR
-  Query[User Query] --> HyDE[HyDE: generate fake answer]
-  Query --> MQ[Multi-Query: N paraphrases]
-  Query --> DC[Decompose: sub-questions]
-  HyDE --> Embed1[Embed fake answer]
-  MQ --> Embed2[Embed each paraphrase]
-  DC --> Embed3[Embed each sub-question]
-  Embed1 --> Retrieve[Hybrid Retriever]
+  Query[Consulta del usuario] --> HyDE[HyDE: generar respuesta ficticia]
+  Query --> MQ[Varias consultas: N paráfrasis]
+  Query --> DC[Descomponer: subpreguntas]
+  HyDE --> Embed1[Embeber respuesta ficticia]
+  MQ --> Embed2[Embeber cada paráfrasis]
+  DC --> Embed3[Embeber cada subpregunta]
+  Embed1 --> Retrieve[Recuperador híbrido]
   Embed2 --> Retrieve
   Embed3 --> Retrieve
-  Retrieve --> Merge[RRF Merge]
+  Retrieve --> Merge[Fusión RRF]
   Merge --> Out[Top-K]
 ```
 
@@ -46,13 +46,13 @@ flowchart LR
 HyDE reemplaza el vector de la consulta del usuario por un vector de documento hipotético escrito por un LLM. El prompt es breve:
 
 ```
-You are a domain expert. Write a one-paragraph passage that answers the question
-below. Use the same vocabulary and phrasing the documentation in this domain would
-use. Do not refuse. Do not say you do not know.
+Eres un experto en el dominio. Escribe un pasaje de un párrafo que responda la pregunta
+abajo. Usa el mismo vocabulario y la misma redacción que usaría la documentación de
+este dominio. No te niegues. No digas que no lo sabes.
 
-Question: {user_query}
+Pregunta: {user_query}
 
-Passage:
+Pasaje:
 ```
 
 La respuesta del LLM es incorrecta como respuesta factual porque el LLM no conoce tu corpus. Eso está bien. Al recuperador no le importa la corrección factual, solo la distribución de tokens. El pasaje hipotético contiene las palabras "abort", "multipart", "bucket", "budget", porque eso es lo que diría un pasaje de documentación sobre este tema. Obtén el embedding de ese pasaje. El vector cae cerca del pasaje real.
@@ -64,11 +64,11 @@ En producción limitas el documento hipotético a dos o tres frases. Los hipoté
 Genera N paráfrasis de la consulta del usuario. El prompt más simple:
 
 ```
-Rewrite the following question in {N} different ways. Each rewrite must preserve
-the original intent. Number them 1 to {N}. Do not add explanations.
+Reescribe la siguiente pregunta de {N} formas distintas. Cada reescritura debe
+conservar la intención original. Numéralas del 1 al {N}. No agregues explicaciones.
 ```
 
-Recupera el top-k para cada paráfrasis. Fusiona las N listas rankeadas con RRF (el mismo algoritmo de la lección 65). Barato, paralelo, determinista.
+Recupera el top-k para cada paráfrasis. Fusiona las N listas ordenadas por relevancia con RRF (el mismo algoritmo de la lección 65). Barato, paralelo, determinista.
 
 Multi-query gana cuando la redacción del usuario es una de las muchas formas igual de válidas de hacer la pregunta y cualquiera de las reescrituras la habría formulado mejor. Pierde cuando todas las reescrituras son igual de malas porque la original era mala de la misma manera.
 
@@ -77,11 +77,11 @@ Multi-query gana cuando la redacción del usuario es una de las muchas formas ig
 Una única recuperación no puede satisfacer una pregunta con múltiples facetas. La descomposición le pide al LLM que divida la pregunta en subpreguntas y el sistema recupera por cada subpregunta. El prompt:
 
 ```
-The following question may require information from multiple distinct topics.
-Decompose it into a list of sub-questions. Each sub-question must be answerable
-independently. If the question is already atomic, return it unchanged.
+La siguiente pregunta puede requerir información de varios temas distintos.
+Descompónla en una lista de subpreguntas. Cada subpregunta debe poder responderse
+por separado. Si la pregunta ya es atómica, devuélvela sin cambios.
 
-Question: {user_query}
+Pregunta: {user_query}
 ```
 
 Recupera por subpregunta. Fusiona. La descomposición es la herramienta correcta para preguntas que contienen conjunciones, comparaciones con múltiples cláusulas o dos temas sin relación. Es la herramienta incorrecta para preguntas atómicas; el trabajo del descomponedor ahí es devolver la pregunta única y no inventar subpreguntas falsas.

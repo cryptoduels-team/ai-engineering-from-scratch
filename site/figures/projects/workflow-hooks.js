@@ -35,7 +35,7 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por comas");
       return n;
     });
 
@@ -43,22 +43,22 @@
     controls: [
       text(
         "rule",
-        "Case-sensitive correction",
+        "Corrección sensible a mayúsculas",
         "Read API_KEY; never rename it to api_key.",
       ),
       text(
         "sessions",
-        "Source sessions comma-separated",
+        "Sesiones de origen separadas por comas",
         "review-a,review-a,review-b",
       ),
-      text("scope", "Rule scope", "orchard"),
-      text("activeScope", "Current scope", "orchard"),
-      select("state", "Rule state", "candidate", [
+      text("scope", "Alcance de la regla", "orchard"),
+      text("activeScope", "Alcance actual", "orchard"),
+      select("state", "Estado de la regla", "candidate", [
         "candidate",
         "approved",
         "retired",
       ]),
-      number("minimum", "Required independent sessions", 2, 1, 5),
+      number("minimum", "Sesiones independientes requeridas", 2, 1, 5),
     ],
     calculate(v) {
       const normalized = v.rule.trim().replace(/\s+/g, " "),
@@ -76,31 +76,31 @@
       return {
         summary:
           stage === 1
-            ? "Stored rule preserves case: " + normalized
+            ? "La regla almacenada preserva las mayúsculas: " + normalized
             : inject
-              ? "Inject approved scoped rule with its evidence"
+              ? "Inyecta la regla aprobada con su alcance y su evidencia"
               : v.state === "retired"
-                ? "Retired rule is excluded"
+                ? "La regla retirada queda excluida"
                 : !match
-                  ? "Scope mismatch"
+                  ? "Discordancia de alcance"
                   : enough
-                    ? "Enough sessions; explicit approval still required"
-                    : "Insufficient independent sessions",
+                    ? "Sesiones suficientes; aún se requiere aprobación explícita"
+                    : "Sesiones independientes insuficientes",
         metrics: [
-          metric("Independent sessions", sessions.length),
+          metric("Sesiones independientes", sessions.length),
           metric(
-            "Repeated deliveries",
+            "Entregas repetidas",
             v.sessions.split(",").filter((x) => x.trim()).length -
               sessions.length,
           ),
-          metric("Scope matches", match),
-          metric("Inject rule", inject),
+          metric("Alcance coincide", match),
+          metric("Inyectar regla", inject),
         ],
         bars: [
-          bar("Independent support", sessions.length, v.minimum),
-          bar("Required support", v.minimum),
+          bar("Apoyo independiente", sessions.length, v.minimum),
+          bar("Apoyo requerido", v.minimum),
         ],
-        columns: ["Session", "Evidence locator"],
+        columns: ["Sesión", "Localizador de evidencia"],
         rows: sessions.map((s, i) => [
           s,
           "session:" + s + "#correction-" + (i + 1),
@@ -112,26 +112,26 @@
     "pj-workflow-hooks-1",
     Object.assign(
       {
-        title: "Capture corrections with provenance",
+        title: "Captura correcciones con procedencia",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "A correction is evidence from a specific session and source locator. Preserve the exact case of API_KEY in the rule; case folding would turn a useful instruction into a contradictory one.",
+              "Una corrección es evidencia de una sesión específica y de un localizador de origen. Preserva el caso exacto de API_KEY en la regla; plegar mayúsculas convertiría una instrucción útil en una contradictoria.",
           },
           {
-            label: "Capture corrections with provenance",
+            label: "Captura correcciones con procedencia",
             detail:
               "rule: Read API_KEY; never rename it to api_key.\nscope: Orchard -> orchard\nsource locator: local:orchard/config.py:12",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Normalize scope for matching, but only collapse rule whitespace. Reject obvious credential-shaped data before it enters the durable store.",
+              "Normaliza el alcance para la coincidencia, pero solo colapsa los espacios en blanco de la regla. Rechaza datos obvios con forma de credencial antes de que entren en el almacén duradero.",
           },
         ],
         caption:
-          "Which parts of a source excerpt must the caller sanitize before ingestion?",
+          "¿Qué partes de un extracto de origen debe sanear el solicitante antes de la ingesta?",
       },
       { lab: buildLab(1) },
     ),
@@ -140,26 +140,26 @@
     "pj-workflow-hooks-2",
     Object.assign(
       {
-        title: "Count independent sessions",
+        title: "Cuenta sesiones independientes",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "Repeated delivery is not independent evidence. Two distinct corrections in one session still contribute one supporting session. Keep excerpts and locators with the candidate so its source ids remain resolvable later.",
+              "La entrega repetida no es evidencia independiente. Dos correcciones distintas en una sesión aún contribuyen con una sesión de apoyo. Conserva los extractos y los localizadores con la candidata para que sus ids de origen sigan siendo resolvibles después.",
           },
           {
-            label: "Count independent sessions",
+            label: "Cuenta sesiones independientes",
             detail:
               "events a1,a2 from session A -> sessions=[A]\nevent b1 from session B -> sessions=[A,B]\nrule remains candidate until approval",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Deduplicate event ids using their full validated content. Conflicting reuse of an id must fail rather than silently replace provenance.",
+              "Deduplica los ids de evento usando su contenido validado completo. La reutilización en conflicto de un id debe fallar en lugar de reemplazar en silencio la procedencia.",
           },
         ],
         caption:
-          "Why should API_KEY and api_key rules remain separate candidates?",
+          "¿Por qué las reglas API_KEY y api_key deben permanecer como candidatas separadas?",
       },
       { lab: buildLab(2) },
     ),
@@ -168,26 +168,26 @@
     "pj-workflow-hooks-3",
     Object.assign(
       {
-        title: "Approve and select scoped rules",
+        title: "Aprueba y selecciona reglas con alcance",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "Approval applies to an exact candidate digest. A second source can change that digest and force another review. Retiring a rule removes it from emitted context while keeping its evidence available for inspection.",
+              "La aprobación se aplica a un digest exacto de candidata. Una segunda fuente puede cambiar ese digest y forzar otra revisión. Retirar una regla la elimina del contexto emitido mientras mantiene su evidencia disponible para inspección.",
           },
           {
-            label: "Approve and select scoped rules",
+            label: "Aprueba y selecciona reglas con alcance",
             detail:
               "candidate -> inspect approval_digest\napprove exact digest -> approved\nemit orchard -> original rule + evidence\nretire -> next emit omits rule",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Apply state and scope filtering together. Never let a global or frequently repeated candidate bypass explicit approval.",
+              "Aplica el filtrado por estado y por alcance juntos. Nunca dejes que una candidata global o repetida con frecuencia evada la aprobación explícita.",
           },
         ],
         caption:
-          "What should the CLI do when the user supplies yesterday's digest after new evidence arrived?",
+          "¿Qué debería hacer la CLI cuando el usuario suministra el digest de ayer después de que llegara nueva evidencia?",
       },
       { lab: buildLab(3) },
     ),
@@ -196,26 +196,26 @@
     "pj-workflow-hooks-4",
     Object.assign(
       {
-        title: "Persist rules across sessions",
+        title: "Persiste reglas entre sesiones",
         steps: [
           {
-            label: "Input contract",
+            label: "Contrato de entrada",
             detail:
-              "The CLI captures JSONL corrections, saves a versioned store, reloads it in another process and emits a neutral JSON hook payload. It retains evidence, supports retirement and preserves API_KEY exactly across restart.",
+              "La CLI captura correcciones JSONL, guarda un almacén versionado, lo recarga en otro proceso y emite un payload de hook JSON neutro. Retiene la evidencia, admite el retiro y preserva API_KEY exactamente entre reinicios.",
           },
           {
-            label: "Persist rules across sessions",
+            label: "Persiste reglas entre sesiones",
             detail:
               "capture -> store.json\napprove -> stored state approved\nemit -> additional_context plus evidence locators\nmalformed store -> error, not empty success",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Write a unique sibling temporary file and rename. This store has a single-writer contract; add locking before using simultaneous writers.",
+              "Escribe un archivo temporal hermano único y renómbralo. Este almacén tiene un contrato de escritor único; añade bloqueo antes de usar escritores simultáneos.",
           },
         ],
         caption:
-          "How would your agent integration map additional_context into its documented hook wire format?",
+          "¿Cómo mapearía tu integración de agente additional_context a su formato de cable de hook documentado?",
       },
       { lab: buildLab(4) },
     ),

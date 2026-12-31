@@ -1,18 +1,18 @@
 {
   "lesson": "77-data-parallel-ddp",
-  "title": "Data Parallel DDP From Scratch",
+  "title": "Paralelismo de datos distribuido (DDP) desde cero",
   "questions": [
     {
       "stage": "pre",
-      "question": "¿Por qué DDP hace broadcast de los parámetros en el constructor en lugar de depender de la misma semilla en todos los ranks?",
+      "question": "¿Por qué DDP hace broadcast de los parámetros en el constructor en lugar de depender de la misma semilla en todos los procesos?",
       "options": [
         "El broadcast ahorra memoria",
         "El broadcast es más rápido que fijar la semilla",
         "PyTorch prohíbe inicializar con la misma semilla",
-        "La inicialización con la misma semilla deriva por epsilon de punto flotante entre ranks; el broadcast garantiza pesos idénticos byte a byte antes de que empiece el entrenamiento"
+        "Incluso con la misma semilla, el redondeo en coma flotante puede producir pequeñas diferencias entre procesos. La difusión garantiza pesos idénticos byte a byte antes de entrenar"
       ],
       "correct": 3,
-      "explanation": "Las operaciones en punto flotante en hardware distinto (o incluso con distinto orden de procesos) pueden diferir a nivel de bits. Un broadcast desde el rank 0 es la única forma de obtener pesos idénticos byte a byte en todas partes."
+      "explanation": "Las operaciones en punto flotante en hardware distinto (o incluso con distinto orden de procesos) pueden diferir a nivel de bits. Un broadcast desde el proceso 0 es la única forma de obtener pesos idénticos byte a byte en todas partes."
     },
     {
       "stage": "pre",
@@ -24,7 +24,7 @@
         "Hace broadcast de los logits"
       ],
       "correct": 0,
-      "explanation": "El gradiente medio es invariante respecto a world_size, así que una learning rate ajustada en un rank funciona en N ranks."
+      "explanation": "El gradiente medio es invariante respecto a world_size, así que una tasa de aprendizaje ajustada en un proceso funciona en N procesos."
     },
     {
       "stage": "check",
@@ -32,7 +32,7 @@
       "options": [
         "allreduce-MEAN no existe en gloo",
         "world_size es desconocido",
-        "La división por world_size en cada rank es una operación local; allreduce-MEAN se implementaría de la misma forma por debajo",
+        "La división por world_size en cada proceso es una operación local; allreduce-MEAN se implementaría de la misma forma por debajo",
         "La división produce NaN"
       ],
       "correct": 2,
@@ -64,7 +64,7 @@
     },
     {
       "stage": "post",
-      "question": "¿Por qué la implementación de referencia de esta lección recorre secuencialmente el micro-batch de cada rank en un solo proceso?",
+      "question": "¿Por qué la implementación de referencia de esta lección recorre secuencialmente el micro-batch de cada proceso en un solo proceso?",
       "options": [
         "Es la única forma de usar gloo",
         "Un solo proceso es más rápido",

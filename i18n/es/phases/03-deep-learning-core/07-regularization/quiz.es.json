@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué es el sobreajuste en las redes neuronales?",
+      "options": [
+        "El modelo es demasiado pequeño para aprender los datos",
+        "El modelo entrena demasiado despacio",
+        "El modelo memoriza los datos de entrenamiento en lugar de aprender patrones generalizables, mostrando una gran brecha entre la precisión de entrenamiento y la de prueba",
+        "La función de pérdida es incorrecta"
+      ],
+      "correct": 2,
+      "explanation": "El sobreajuste (overfitting) ocurre cuando un modelo alcanza una alta precisión de entrenamiento pero una baja precisión en las pruebas. Ha memorizado el ruido de los datos de entrenamiento en lugar de aprender los patrones subyacentes.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cómo regulariza el dropout una red neuronal?",
+      "options": [
+        "Elimina permanentemente las neuronas con peor rendimiento",
+        "Reduce la tasa de aprendizaje",
+        "Pone a cero neuronas de forma aleatoria durante el entrenamiento, obligando a la red a aprender representaciones redundantes",
+        "Elimina los valores atípicos de los datos de entrenamiento"
+      ],
+      "correct": 2,
+      "explanation": "En cada pase hacia adelante, el dropout pone las salidas de las neuronas a cero con una probabilidad p. Esto evita la coadaptación (neuronas que dependen de otras específicas) y equivale a entrenar un ensemble de 2^N subredes.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué los transformers usan LayerNorm en lugar de BatchNorm?",
+      "options": [
+        "BatchNorm provoca una explosión de gradientes",
+        "LayerNorm se inventó más recientemente",
+        "LayerNorm se calcula más rápido",
+        "LayerNorm normaliza a través de las características por muestra (independiente del lote), lo que funciona con longitudes de secuencia variables y tamaños de lote pequeños"
+      ],
+      "correct": 3,
+      "explanation": "BatchNorm depende de las estadísticas del lote, que son ruidosas con lotes pequeños y no tienen sentido con un tamaño de lote de 1 (común durante la generación). LayerNorm normaliza a través de las características dentro de cada muestra, sin depender del tamaño del lote.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuál es la diferencia clave entre RMSNorm y LayerNorm?",
+      "options": [
+        "RMSNorm usa las estadísticas del lote",
+        "RMSNorm solo funciona en CNNs",
+        "RMSNorm omite la resta de la media y solo divide por la raíz de la media cuadrática, lo que da una aceleración de ~10% con la misma precisión",
+        "RMSNorm agrega parámetros aprendibles"
+      ],
+      "correct": 2,
+      "explanation": "RMSNorm elimina el paso de resta de la media de LayerNorm, que contribuye poco a la precisión pero agrega cómputo. LLaMA, Mistral y la mayoría de los LLM modernos usan RMSNorm por esta ganancia de eficiencia.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué es fundamental llamar a model.eval() antes de ejecutar la inferencia en PyTorch?",
+      "options": [
+        "Acelera el cálculo",
+        "Habilita el cálculo de gradientes",
+        "Desactiva el dropout y hace que BatchNorm use estadísticas acumuladas en lugar de estadísticas del lote, lo que produce salidas deterministas",
+        "Libera memoria de la GPU"
+      ],
+      "correct": 2,
+      "explanation": "Sin model.eval(), el dropout pone aleatoriamente a cero las neuronas durante la inferencia (lo que causa variaciones aleatorias en la salida) y BatchNorm usa las estadísticas del lote actual en lugar de los promedios acumulados estables guardados durante el entrenamiento.",
+      "stage": "post"
+    }
+  ]
+}

@@ -4,4 +4,4 @@ lines: 15-15
 lang: text
 note: Síntoma, causa, estado y sección, en ese orden.
 ---
-| Driver `NV_ERR_NO_MEMORY` on a GB10 ([record](manuals/sglang-101/capture/gpu/incidents/gb10-driver-no-memory.txt)) | Bursts of driver out-of-memory lines in the kernel log | The bursts fall on 2026-10-16, the day of our first starts. We did not keep the server logs of that day, so we cannot match each burst to one start | Every server in our later captures became healthy. Alert on health, not on this line | [3.2](#s-mem-fraction-static-and-startup-sizing) |
+| Driver `NV_ERR_NO_MEMORY` en un GB10 ([registro](manuals/sglang-101/capture/gpu/incidents/gb10-driver-no-memory.txt)) | Ráfagas de líneas de falta de memoria del driver en el log del kernel | Las ráfagas caen el 2026-10-16, el día de nuestros primeros arranques. No conservamos los logs del servidor de ese día, así que no podemos emparejar cada ráfaga con un arranque | Cada servidor de nuestras capturas posteriores se volvió sano. Alerta por la salud, no por esta línea | [3.2](#s-mem-fraction-static-and-startup-sizing) |

@@ -10,6 +10,6 @@ La regla «suma acumulada $\ge p$» conserva el token que hace que la suma alcan
 
 `rng.choice` con probabilidades da la misma distribución, pero no los mismos sorteos para una semilla fija. El método de la CDF inversa con un `rng.random()` por sorteo es simple de testear, y los sorteos son los mismos en cada máquina.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-La lección de speculative decoding muestrea de un modelo borrador y de un modelo objetivo con el mismo código de distribución. Las lecciones de serving aplican estos filtros en la GPU para un batch completo de filas a la vez.
+La lección de decodificación especulativa muestrea de un modelo borrador y de un modelo objetivo con el mismo código de distribución. Las lecciones de serving aplican estos filtros en la GPU para un lote completo de filas a la vez.

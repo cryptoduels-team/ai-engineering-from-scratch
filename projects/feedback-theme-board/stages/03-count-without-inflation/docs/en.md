@@ -1,71 +1,71 @@
-# Count evidence without inflating source support
+# Cuenta las pruebas sin sobrestimar el número de fuentes que las respaldan
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 3 of 4
-**Time:** ~2 hours, after the linked prerequisites
-**Prerequisites:** The previous stage and [development environment](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas, después de los requisitos previos enlazados
+**Requisitos previos:** La etapa anterior y las lecciones de [entorno de desarrollo](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-This stage contributes to Feedback Theme Board: group product feedback with inspectable phrase evidence, count distinct sources, and export local issue drafts.
+Esta etapa contribuye a Feedback Theme Board: agrupar comentarios de producto con evidencia de frases inspeccionable, contar fuentes distintas y exportar borradores locales de incidencias.
 
-Your public contract is `buildBoard(rows, themes)`. The supplied CLI and sample files live in your workspace; implement the domain functions in `main.ts`. Keep their signatures so another application can call the same boundary.
+Tu contrato público es `buildBoard(rows, themes)`. La CLI y los archivos de muestra suministrados viven en tu espacio de trabajo; implementa las funciones del dominio en `main.ts`. Conserva sus firmas para que otra aplicación pueda llamar al mismo límite.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-Repeated records and repeated sources cause different counting errors. Deduplicate the same normalized text from the same source, retaining the duplicate relationship for inspection. Then count unique source labels within each theme. Two distinct records from interview-a still provide one distinct source label.
+Los registros repetidos y las fuentes repetidas provocan errores de recuento distintos. Deduplica el mismo texto normalizado de la misma fuente y conserva la relación de duplicado para inspeccionarla. Luego cuenta etiquetas de fuente únicas dentro de cada tema. Dos registros distintos de interview-a siguen aportando una sola etiqueta de fuente distinta.
 
-A record can match multiple themes. Therefore theme totals need not add to the number of input records. Keep unmatched feedback in a visible queue; dropping it would bias the board toward the categories you already expected to find.
+Un registro puede coincidir con varios temas. Por tanto, los totales de los temas no tienen que sumar el número de registros de entrada. Mantén los comentarios sin coincidencia en una cola visible; descartarlos sesgaría el tablero hacia las categorías que ya esperabas encontrar.
 
-| Sample theme | Matched records | Distinct source labels |
+| Tema de muestra | Registros coincidentes | Etiquetas de fuente distintas |
 |---|---|---|
 | First useful run | 2 | 1 |
 | Stale search | 2 | 2 |
 | Search latency | 1 | 1 |
 
-## Predict before running
+## Anticipa el resultado antes de ejecutar el código
 
-Copy f-1 under a new ID with the same source, then under a different source. Explain how both counters should change.
+Copia f-1 con un ID nuevo y la misma fuente, y luego con una fuente distinta. Explica cómo deben cambiar ambos contadores.
 
 ```figure
 pj-feedback-theme-board-3
 ```
 
-Change the figure input and check the computed values. Relate one changed result to a line in your implementation; the figure is an explanatory model, not a replacement for the real program.
+Cambia la entrada de la figura y comprueba los valores calculados. Relaciona un resultado modificado con una línea de tu implementación; la figura es un modelo explicativo, no un sustituto del programa real.
 
-## Build and verify
+## Construye y verifica
 
-From the repository root, initialize once. This copies public types, function stubs, a real command wrapper and original sample input. A fresh first-stage run should fail because the domain functions are not implemented.
+Desde la raíz del repositorio, inicializa una vez. Esto copia tipos públicos, esqueletos de funciones, un envoltorio de comandos real y datos de entrada originales. Una primera ejecución de la etapa 1 debe fallar porque las funciones del dominio no están implementadas.
 
 ```bash
 python3 scripts/project_test.py feedback-theme-board --init my-feedback-theme-board
 python3 scripts/project_test.py feedback-theme-board --stage 3 --path my-feedback-theme-board --strict
 ```
 
-Implement the contract with the standard library. Trace the worked example by hand first. Keep caller inputs unchanged and reject malformed data with an actionable error. Tests import your workspace, never the reference solution.
+Implementa el contrato con la biblioteca estándar. Recorre antes el ejemplo resuelto a mano. Mantén intactas las entradas del llamador y rechaza los datos mal formados con un error que indique qué hacer. Las pruebas importan tu espacio de trabajo, nunca la solución de referencia.
 
-## Hint ladder
+## Pistas progresivas
 
-1. Use a fingerprint of source plus normalized text for duplicate detection.
-2. Use a set of source labels for each theme.
-3. Preserve unmatched and duplicate records in the result.
+1. Usa una huella de fuente más texto normalizado para detectar duplicados.
+2. Usa un conjunto de etiquetas de fuente para cada tema.
+3. Conserva los registros sin coincidencia y los duplicados en el resultado.
 
-## What you should see
+## Resultado esperado
 
-At this stage the grader reports real passing tests for stages 1 through 3. After completing all four stages, run the shipped tool on the supplied sample, then substitute your own input:
+En esta etapa, el calificador informa pruebas reales superadas de la etapa 1 a la 3. Después de completar las cuatro etapas, ejecuta la herramienta provista con la muestra suministrada y luego sustituye por tu propia entrada:
 
 ```bash
 cd my-feedback-theme-board
 node cli.ts sample.jsonl themes.json output
 ```
 
-The final artifact is a portable evidence board, JSON summary and unsent Markdown investigation drafts. Open the HTML and inspect the companion JSON instead of trusting an exit code alone. Change one input and explain exactly which result must change.
+El artefacto final es un tablero de evidencia portable, un resumen JSON y borradores de investigación en Markdown sin enviar. Abre el HTML e inspecciona el JSON que lo acompaña en lugar de confiar solo en un código de salida. Cambia una entrada y explica exactamente qué resultado debe cambiar.
 
-## Extend it
+## Amplía la solución
 
-Compare two theme configurations and report which records changed membership.
+Compara dos configuraciones de temas e informa qué registros cambiaron de pertenencia.
 
-Scope: The baseline matches explicit word phrases, not semantic sentiment or truth. Distinct source labels are not verified people or market size. Optional model suggestions produce a separate proposed configuration that must be reviewed before use; nothing posts to an issue tracker.
+Alcance: la línea base busca frases de palabras explícitas, no sentimiento semántico ni veracidad. Las etiquetas de fuente distintas no son personas verificadas ni tamaño de mercado. Las sugerencias opcionales de un modelo producen una configuración propuesta aparte que debe revisarse antes de usarse; nada se publica en un gestor de incidencias.
 
-Primary reference: [JSON text interchange, RFC 8259](https://www.rfc-editor.org/rfc/rfc8259). The implementation and exercise data are original teaching examples.
+Referencia principal: [intercambio de texto JSON, RFC 8259](https://www.rfc-editor.org/rfc/rfc8259). La implementación y los datos del ejercicio son ejemplos didácticos originales.

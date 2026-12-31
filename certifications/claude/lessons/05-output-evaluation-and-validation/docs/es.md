@@ -4,13 +4,13 @@
 
 **Tipo:** Learn
 **Idiomas:** Python
-**Prerrequisitos:** [Convierte una petición en un contrato testeable](../../03-prompting-and-task-decomposition/), [Pon cada hecho en el tipo correcto de contexto](../../04-context-knowledge-memory-and-caching/), [Evaluation and Testing](../../../../../phases/11-llm-engineering/10-evaluation/)
+**Prerrequisitos:** [Convierte una petición en un contrato comprobable](../../03-prompting-and-task-decomposition/), [Decide dónde incluir cada dato en el contexto](../../04-context-knowledge-memory-and-caching/), [Evaluación y pruebas](../../../../../phases/11-llm-engineering/10-evaluation/)
 **Tiempo:** ~115 minutos
 
 ## Objetivos de aprendizaje
 
 - Construir criterios específicos de tarea para exactitud, completitud, consistencia, encaje con la audiencia, sesgo y formato.
-- Trazar afirmaciones consequential hasta evidencia autoritativa.
+- Trazar las afirmaciones con consecuencias hasta evidencia autoritativa.
 - Combinar comprobaciones deterministas, evaluadores con rúbrica, revisión independiente y juicio humano.
 - Diagnosticar fallos de alucinación, omisión, contradicción, alcance y citas.
 - Diagnosticar una salida inesperada a través de los límites de capacidad del modelo antes de elegir una reparación.
@@ -24,7 +24,7 @@ Más tarde, un analista descubre tres problemas. Una cita apunta a un documento 
 
 El documento parecía validado porque tenía citas y un tono profesional. Nadie probó la cobertura, la entailment ni el alcance de la acción.
 
-Por eso la evaluación de salidas es el dominio más grande del blueprint de Claude Certified Associate. Un flujo útil de Claude no se detiene cuando aparece el texto. Se detiene cuando el resultado pasa comprobaciones proporcionales a su consecuencia.
+Por eso la evaluación de salidas es el dominio con mayor peso en el temario de Claude Certified Associate. El trabajo con Claude no termina al generar el texto, sino cuando el resultado supera las comprobaciones que exige el riesgo de la tarea.
 
 ## El concepto
 
@@ -46,16 +46,16 @@ Estas son categorías, no puntuaciones. Conviértelas en pruebas observables.
 Criterio débil:
 
 ```text
-The report is accurate and complete.
+El informe es exacto y completo.
 ```
 
-Criterios testeables:
+Criterios comprobables:
 
 ```text
-Every quantitative claim must reconcile with the supplied dataset.
-Every recommendation must cite at least one supporting finding and one governing constraint.
-All seven operating regions must appear or be marked "no data."
-The summary must state the two largest uncertainties.
+Cada afirmación cuantitativa debe coincidir con el conjunto de datos suministrado.
+Cada recomendación debe citar al menos un hallazgo que la respalde y una restricción aplicable.
+Las siete regiones operativas deben figurar en el informe o aparecer marcadas como «sin datos».
+El resumen debe indicar las dos incertidumbres principales.
 ```
 
 ### Traza afirmaciones hasta la evidencia
@@ -87,7 +87,7 @@ El curso introductorio de capacidades de Anthropic organiza el diagnóstico en t
 
 | Propiedad | Señal de fallo | Respuesta dirigida |
 |---|---|---|
-| Next-token prediction | La respuesta es fluida y plausible, pero sin soporte | Basa las afirmaciones consequential en evidencia suministrada, exige abstención y valida la entailment |
+| Predicción del siguiente token | La respuesta es fluida y plausible, pero sin soporte | Basa las afirmaciones con consecuencias en la evidencia suministrada, exige abstención y valida que la evidencia la respalde |
 | Knowledge | La tarea depende de hechos recientes, raros, privados o disputados | Añade fuentes autoritativas actuales y expón la incertidumbre en vez de confiar en el recuerdo paramétrico |
 | Working memory | El contexto importante está enterrado, ausente de la sesión actual o compitiendo con demasiado material | Recupera solo contexto relevante, divide la tarea, resume el estado y verifica la cobertura |
 | Steerability | Las instrucciones son vagas, en conflicto, demasiado largas o imposibles de comprobar | Reescribe la petición como un contrato conciso con prioridades, ejemplos, restricciones y pruebas de aceptación |
@@ -109,12 +109,12 @@ Ningún evaluador único es suficiente. Combina capas:
 
 ```mermaid
 flowchart TD
-    A["Candidate output"] --> B["Deterministic checks"]
-    B --> C["Evidence and rubric review"]
-    C --> D["Independent comparison or adversarial review"]
-    D --> E["Human decision gate"]
-    E -->|"pass"| F["Publish or act"]
-    E -->|"revise"| G["Correct and record failure"]
+    A["Resultado propuesto"] --> B["Comprobaciones deterministas"]
+    B --> C["Revisión de la evidencia y la rúbrica"]
+    C --> D["Comparación independiente o revisión adversarial"]
+    D --> E["Decisión humana"]
+    E -->|"aprobado"| F["Publicar o actuar"]
+    E -->|"revisar"| G["Corregir y registrar el fallo"]
     G --> B
 ```
 
@@ -124,7 +124,7 @@ flowchart TD
 
 **Revisión independiente o adversarial** pide un pase separado que encuentre afirmaciones sin soporte, poblaciones faltantes, conflictos y recomendaciones no seguras. La independencia importa. Pedir a la misma generación que se declare correcta crea puntos ciegos correlacionados.
 
-**Revisión humana** posee las consecuencias, los tradeoffs ambiguos y la autoridad organizacional. Una persona no debería repetir cada comprobación mecánica. Debería recibir la evidencia, las incertidumbres, las comprobaciones fallidas y la decisión que requiere juicio.
+**Revisión humana** posee las consecuencias, las disyuntivas ambiguas y la autoridad organizacional. Una persona no debería repetir cada comprobación mecánica. Debería recibir la evidencia, las incertidumbres, las comprobaciones fallidas y la decisión que requiere juicio.
 
 ### Empareja el evaluador con la propiedad
 
@@ -137,10 +137,10 @@ Usa el evaluador confiable más barato para cada propiedad:
 | Campos requeridos exactos | Aserción programática |
 | Significado preservado | Comparación con rúbrica |
 | Afirmación soportada por el pasaje | Revisión de evidencia con span citado |
-| Tono ejecutivo apropiado | Humano o calificador con rúbrica testeada |
+| Tono ejecutivo apropiado | Humano o calificador con rúbrica comprobada |
 | Decisión de fairness de alto impacto | Revisión humana cualificada con política |
 
-No le pidas a un LLM que juzgue algo que el código puede establecer exactamente. No fuerces al código a decidir un tradeoff ético dependiente del contexto.
+No le pidas a un LLM que juzgue algo que el código puede establecer exactamente. No fuerces al código a decidir una disyuntiva ética dependiente del contexto.
 
 ### La alucinación no es un único fallo
 
@@ -193,9 +193,9 @@ Una salida preferida es una anécdota. Una decisión de despliegue necesita una 
 Escribe puertas en tres niveles:
 
 ```text
-Blocker: unsupported high-impact claim, exposed restricted data, invalid total
-Required: all regions covered, citations resolvable, recommendation within authority
-Quality: concise summary, readable headings, minimal repetition
+Bloqueo: afirmación de alto impacto sin respaldo, datos restringidos expuestos o total incorrecto
+Requisitos: cobertura de todas las regiones, citas verificables y recomendación dentro de las atribuciones
+Calidad: resumen conciso, encabezados legibles y repetición mínima
 ```
 
 Un blocker previene la publicación. Un problema de calidad puede permitir la publicación con un ticket de reparación, según la política. Esto evita que las preferencias cosméticas compitan con fallos de seguridad.
@@ -234,18 +234,18 @@ Para un resultado inesperado, adjunta un diagnóstico corto:
 }
 ```
 
-La etiqueta sola no es útil. La evidencia y una reparación dirigida hacen testeable el diagnóstico.
+La etiqueta sola no es útil. La evidencia y una reparación dirigida hacen comprobable el diagnóstico.
 
 ### Paso 3: Separa generación y revisión
 
 Dale al revisor el borrador, los criterios y la evidencia de fuente. No le des permiso para reescribir en silencio.
 
 ```text
-Return one row per finding:
-claim_id | severity | evidence | criterion | proposed correction
+Devuelve una fila por hallazgo:
+claim_id | gravedad | evidencia | criterio | corrección propuesta
 
-If no supplied source supports a claim, mark it unsupported.
-Do not invent replacement evidence.
+Si ninguna fuente suministrada respalda una afirmación, márcala como no respaldada.
+No inventes evidencia para sustituir la que falta.
 ```
 
 El generador puede así revisar contra una lista de hallazgos explícita. Conserva el hallazgo original y la corrección para auditabilidad.
@@ -271,7 +271,7 @@ No arregles solo el reporte individual. Mejora el sistema que lo admitió.
 
 ## Laboratorio interactivo
 
-Usa el pipeline de documento y visión para inspeccionar cada transformación desde la evidencia de entrada hasta los campos extraídos, afirmaciones, hallazgos de validación y decisión de release. Activa una extracción visual fallida o una afirmación sin soporte y observa qué puerta debe bloquear el release.
+Usa el flujo de documento y visión para inspeccionar cada transformación desde la evidencia de entrada hasta los campos extraídos, afirmaciones, hallazgos de validación y decisión de release. Activa una extracción visual fallida o una afirmación sin soporte y observa qué puerta debe bloquear el release.
 
 ```figure
 05-document-vision-pipeline
@@ -346,13 +346,13 @@ Cuando te pidan cómo mejorar la calidad de la salida:
 
 ## Lecturas adicionales
 
-- [Anthropic: Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
+- [Anthropic: define criterios de éxito y construye evaluaciones](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
 - [Anthropic: Evaluation tool](https://platform.claude.com/docs/en/test-and-evaluate/eval-tool)
 - [Anthropic: Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)
-- [Anthropic Academy: AI Capabilities and Limitations](https://anthropic.skilljar.com/ai-capabilities-and-limitations)
+- [Anthropic Academy: capacidades y limitaciones de la IA](https://anthropic.skilljar.com/ai-capabilities-and-limitations)
 - [Anthropic Academy: AI Fluency Framework and Foundations](https://anthropic.skilljar.com/ai-fluency-framework-foundations)
-- [AI Engineering from Scratch: Advanced RAG and Evaluation](../../../../../phases/11-llm-engineering/07-advanced-rag/)
-- [AI Engineering from Scratch: Reviewer Agent](../../../../../phases/14-agent-engineering/39-reviewer-agent/)
-- [AI Engineering from Scratch: Fairness Criteria](../../../../../phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/)
+- [AI Engineering from Scratch: RAG avanzado y evaluación](../../../../../phases/11-llm-engineering/07-advanced-rag/)
+- [AI Engineering from Scratch: agente revisor](../../../../../phases/14-agent-engineering/39-reviewer-agent/)
+- [AI Engineering from Scratch: criterios de equidad](../../../../../phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/)
 
 Las herramientas de evaluación, el comportamiento de los modelos y las interfaces de producto pueden cambiar. Estas referencias oficiales se verificaron el 2026-08-08. Revalida calificadores y umbrales cada vez que cambien modelos, prompts, fuentes, herramientas o política de flujo.

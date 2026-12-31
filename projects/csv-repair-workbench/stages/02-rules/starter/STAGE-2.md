@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 2: Propose explicit normalization rules. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 2: Propón reglas explícitas de normalización. Consulta la lección de la etapa y API.md.

@@ -6,7 +6,9 @@ Instalas kagent 1.0 y envías un mensaje a tu agente. La respuesta vuelve en cer
 
 Al terminar esta sección puedes instalar kagent 1.0, escribir los tres objetos que hacen un agente, y predecir cuánto cuesta un turno. También puedes decir qué guarda un snapshot de kagent y a qué hosts puede llegar el agente.
 
-Ejecutamos kagent v1.0.0. kagent v1.0.1 salió el día de nuestro run, 2026-11-12, y no lo probamos. Lo ejecutamos dos veces. En el primer run el modelo era un servidor mock en el cluster. Esos tiempos excluyen el tiempo del modelo y muestran el costo de Substrate solo. En el segundo run el modelo era un modelo abierto pequeño en CPU. La subsección de un turno con un modelo real lo reporta, y todo otro número de esta sección es del primer run.
+Ejecutamos kagent v1.0.0. La versión v1.0.1 salió el día de la prueba, 2026-11-12, y no la probamos. Hicimos dos ejecuciones. En la primera, un servidor del clúster simuló el modelo. Los tiempos excluyen la inferencia y reflejan solo el costo de Substrate.
+
+En la segunda, ejecutamos un modelo abierto pequeño en CPU. Sus mediciones aparecen en la subsección sobre un turno con un modelo real. Las demás cifras de esta sección proceden de la primera ejecución.
 
 ## La instalación, como la ejecutamos
 
@@ -98,7 +100,7 @@ spec:
 
 **AgentTemplate:** el modelo, el prompt, y las herramientas. No tiene campo de Substrate.
 
-**Agent:** el par de un AgentTemplate y un Harness. kagent compila cada revisión de ese par en un ActorTemplate a través de la API de Substrate {{kagent}}. El nuestro era `lab-agent-7f643ac37f02`.
+**Agent:** el par de un AgentTemplate y un Harness. kagent compila cada revisión de ese par en un ActorTemplate por la API {{kagent}}. El nuestro era `lab-agent-7f643ac37f02`.
 
 El Agent estuvo `Ready` unos 24 s después de aplicarlo. La construcción del golden snapshot usó 9.84 s de ese tiempo. Substrate no tiene CRD de Actor ni CRD de ActorTemplate, así que `kubectl get` no muestra ningún objeto. Usa `kubectl ate`.
 
@@ -135,7 +137,7 @@ note: Las columnas son hora, actor, operación, y nuevo estado.
 2026-11-12T10:20:42.270402046Z	session-01a1cf46-0786-748f-ad16-cc3bb0e1f2e1	suspend	suspended
 ```
 
-Los 98 turnos de nuestro run tuvieron esta forma: resume, run, suspend. Substrate no suspende un actor inactivo, como muestra [SuspendActor y ResumeActor](#s-suspendactor-and-resumeactor). kagent hace ese trabajo por ti, después de cada turno.
+Los 98 turnos de nuestra ejecución tuvieron esta forma: resume, run, suspend. Substrate no suspende un actor inactivo, como muestra [SuspendActor y ResumeActor](#s-suspendactor-and-resumeactor). kagent hace ese trabajo por ti, después de cada turno.
 
 ## Cuánto cuesta un turno
 
@@ -195,7 +197,7 @@ En la tercera Session nueva de la serie 1.5b, el modelo no paró. Había produci
 
 Nada terminó el turno antes que el cliente. El actor Session estuvo en `ACTOR_STATE_RUNNING` 193 s dentro del turno, y sostuvo su CPU del worker todo ese tiempo. El siguiente turno esperó detrás de la misma petición de modelo, porque el servidor tomaba una petición a la vez. Ese turno completó después de 189.8 s.
 
-Este es un evento con un modelo pequeño, y un modelo más grande tiene menos probabilidad de descontrolarse. El costo del evento no depende del modelo. Un actor que espera por un modelo está en `RUNNING`, y kagent lo suspende solo cuando el turno completa. Nada limita un turno por defecto. Dos ajustes del ModelConfig sí lo hacen, y probamos ambos en un run posterior.
+Este es un evento con un modelo pequeño, y un modelo más grande tiene menos probabilidad de descontrolarse. El costo del evento no depende del modelo. Un actor que espera por un modelo está en `RUNNING`, y kagent lo suspende solo cuando el turno completa. Nada limita un turno por defecto. Dos ajustes del ModelConfig sí lo hacen, y probamos ambos en una ejecución posterior.
 
 ### Dos ajustes que limitan un turno
 
@@ -248,7 +250,9 @@ Con `timeout: 20`, la tarea falló con este texto: `llm error response (code STR
 
 Ningún límite rompió un turno de herramienta normal. Con `maxTokens: 128`, 5 de 5 turnos de herramienta completaron, en 5.5 a 8.0 s. Con `timeout: 20`, 5 de 5 completaron, en 5.8 a 12.1 s. En nuestro servidor de modelo lento, un turno de herramienta de 12.1 s está cerca de un límite de 20 s. Elige los segundos desde la velocidad de tu modelo.
 
-La fila sin límite muestra lo que un timeout del cliente no hace. Después de que el CLI se rindió, la petición de modelo siguió corriendo por 10 minutos y 10 s, hasta que reiniciamos el servidor del modelo. Un turno en una Session nueva esperó detrás de él y llegó al valor por defecto del CLI a los 300.13 s. Un segundo turno en la primera Session devolvió `resource conflict` después de 0.13 s. El timeout del cliente detiene al cliente. No detiene la llamada de modelo, y no suspende al actor.
+La fila sin límite muestra lo que un timeout del cliente no hace. Después de que el CLI se rindió, la petición de modelo siguió corriendo 10 minutos y 10 s. Hasta que reiniciamos el servidor del modelo. Un turno en una Session nueva esperó detrás de él y llegó al valor por defecto del CLI a los 300.13 s.
+
+Un segundo turno en la primera Session devolvió `resource conflict` después de 0.13 s. El timeout del cliente detiene al cliente. No detiene la llamada de modelo, y no suspende al actor.
 
 No vimos un descontrol ocurrir por sí solo mientras un límite estuviera fijado. Ese caso y `maxCompletionTokens` están planeados para la próxima edición.
 
@@ -328,7 +332,7 @@ rules:
 
 El actor nunca tuvo la key. Su environment tenía `OPENAI_API_KEY=kagent-credential-injected`, y el modelo mock recibió el valor real en las 10 llamadas.
 
-Una key rotada es más lenta aquí que en Envoy. El gateway, agentgateway v1.7.0, guarda cada credencial obtenida por 300 segundos. Así que un nuevo valor del Secret puede tardar hasta 5 minutos en llegar a las llamadas de modelo {{agentgateway}}. Medimos ese retraso en el dataplane agentgateway de Substrate upstream, y no en el cluster de kagent. Tres cambios de un Secret llegaron al upstream después de 280.5, 200.9, y 100.6 s, y ninguna petición falló. [Inyección de credenciales](#s-credential-injection) tiene ese run.
+Una key rotada es más lenta aquí que en Envoy. El gateway, agentgateway v1.7.0, guarda cada credencial obtenida por 300 segundos. Así que un nuevo valor del Secret puede tardar hasta 5 minutos en llegar a las llamadas de modelo {{agentgateway}}. Medimos ese retraso en el dataplane agentgateway de Substrate upstream, y no en el cluster de kagent. Tres cambios de un Secret llegaron al upstream después de 280.5, 200.9, y 100.6 s, y ninguna petición falló. [Inyección de credenciales](#s-credential-injection) tiene esa ejecución.
 
 Todo lo demás fue denegado. Una petición a `example.com` falló en DNS. Una petición a la dirección IP `1.1.1.1` devolvió 403. El nombre corto `mock-llm.kagent` también devolvió 403, y solo el nombre completo `mock-llm.kagent.svc.cluster.local` devolvió 200. Dale a kagent nombres DNS completos para hosts de modelo y herramienta.
 

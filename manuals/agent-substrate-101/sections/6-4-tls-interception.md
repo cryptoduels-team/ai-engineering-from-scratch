@@ -1,8 +1,8 @@
 # La interceptación TLS y el trust bundle
 
-> Una regla `https` hace que el gateway termine la sesión TLS con un certificado propio, así que el actor debe confiar en el bundle proyectado, y `tlsPassthrough` deja TLS intacto.
+> Una regla `https` hace que el gateway termine TLS con un certificado propio, así que el actor debe confiar en el bundle proyectado, y `tlsPassthrough` deja TLS intacto.
 
-Tu agente llama a una API por HTTPS, y la política permite el host. La llamada falla con un error de certificado que no puedes reproducir desde tu laptop. El host está bien. El actor habló con `atenet-egress`, que respondió con un certificado de una CA privada, y el cliente dentro del actor no confía en esa CA.
+Tu agente llama a una API por HTTPS, y la política permite el host. La llamada falla con un error de certificado que no puedes reproducir desde tu laptop. El host está bien. El actor habló con `atenet-egress`, que respondió con un certificado de una CA privada. El cliente dentro del actor no confía en esa CA.
 
 Al terminar esta sección puedes elegir entre una regla `https` y una regla `tlsPassthrough` para un host. También puedes darle a un actor el trust bundle, y decir dónde vive la llave privada de la CA en cada dataplane.
 
@@ -82,7 +82,7 @@ exit=0
 code=200 verify=0 http=2
 ```
 
-**Trust bundle:** un archivo que Substrate proyecta dentro del actor, con la CA de interceptación del cluster y un conjunto de raíces públicas. Lo pides en el ActorTemplate con un volumen `systemInfo`.
+**Trust bundle:** un archivo que Substrate proyecta dentro del actor, con la CA de interceptación del cluster y raíces públicas. Lo pides en el ActorTemplate con un volumen `systemInfo`.
 
 ```listing
 title: el volumen que proyecta el bundle
@@ -103,7 +103,7 @@ volumes:
 
 El primer nombre es la CA de interceptación. El segundo es el conjunto de raíces públicas, así que un archivo sirve a los hosts interceptados y a los hosts de pass-through. Nuestro bundle tenía 149 certificados en 222,672 bytes.
 
-La mayoría de los clientes no leen esa ruta por sí solos. Poner `SSL_CERT_FILE` en esa ruta bastó para curl en nuestro run. Otros runtimes leen otras variables, como `REQUESTS_CA_BUNDLE` para requests de Python y `NODE_EXTRA_CA_CERTS` para Node.js {{docs}}. Ponlas en el `env` del template, no en el prompt del agente.
+La mayoría de los clientes no leen esa ruta por sí solos. Poner `SSL_CERT_FILE` en esa ruta bastó para curl en nuestra ejecución. Otros runtimes leen otras variables, como `REQUESTS_CA_BUNDLE` para requests de Python y `NODE_EXTRA_CA_CERTS` para Node.js {{docs}}. Ponlas en el `env` del template, no en el prompt del agente.
 
 No copies el bundle dentro de la imagen del contenedor. La CA puede rotar, y el archivo proyectado sigue la rotación. Una copia en una imagen no {{docs}}.
 
@@ -187,7 +187,7 @@ El actor nunca ve la CA privada. Ve una hoja para el nombre del host que emitió
 
 ## Cuánto cuesta una conexión interceptada nueva
 
-**Medimos** el mismo host privado en el mismo guest (16 vCPU, 23 GB), con una petición de 60 bytes. Con una conexión nueva por cada petición, la mediana fue 618 ms en agentgateway y 614 ms en Envoy, con n=10 cada uno. El handshake TLS con el endpoint de interceptación tomó 606 y 600 ms de eso. Sobre una conexión reusada, la mediana fue 10.0 y 11.9 ms, con n=30 cada uno. Una regla `http` a un host del cluster costó 23 a 28 ms por conexión nueva.
+**Medimos** el mismo host privado en el mismo guest (16 vCPU, 23 GB), con una petición de 60 bytes. Con una conexión nueva por petición, la mediana fue 618 ms en agentgateway y 614 ms en Envoy, con n=10 cada uno. El handshake TLS con el endpoint de interceptación tomó 606 y 600 ms de eso. Sobre una conexión reusada, la mediana fue 10.0 y 11.9 ms, con n=30 cada uno. Una regla `http` a un host del cluster costó 23 a 28 ms por conexión nueva.
 
 Así que la interceptación es barata por cada petición y costosa por cada conexión, unos 0.6 s en ambos dataplanes. Un cliente que abre una conexión HTTPS por cada llamada la paga cada vez. Mantén las conexiones abiertas, o usa un cliente con pool. No encontramos qué paso dentro del handshake toma el tiempo. [agentgateway con Substrate](#s-agentgateway) tiene la tabla completa.
 

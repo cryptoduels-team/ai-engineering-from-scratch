@@ -16,7 +16,7 @@ related: [deep-learning/xor-needs-a-hidden-layer, deep-learning/sigmoid-gradient
 updated: 2026-11-03
 ---
 
-Un engineer junior quita toda función de activación de una red de 10 capas para hacerla más rápida, y reporta que el entrenamiento aún corre y la loss aún baja. ¿Qué construyó, y por qué fallará en XOR o en un dataset en espiral?
+Un ingeniero junior quita toda función de activación de una red de 10 capas para hacerla más rápida, y reporta que el entrenamiento aún corre y la pérdida aún baja. ¿Qué construyó, y por qué fallará en XOR o en un dataset en espiral?
 
 ## Respuesta corta
 
@@ -41,16 +41,16 @@ Inserta una función no lineal g entre las capas, de modo que h = g(W1 x + b1). 
 
 Los defectos de la lección: ReLU para un MLP o una CNN simple, GELU para un transformer, tanh dentro de celdas recurrentes. La capa de salida es el único lugar donde una activación faltante es correcta: una cabeza de regresión emite cualquier número real, una cabeza binaria usa un sigmoid, y una cabeza multi-clase usa un softmax.
 
-### Por qué la loss aún bajó
+### Por qué la pérdida aún bajó
 
-Un stack de capas lineales solo encuentra el mejor ajuste lineal a los datos. En XOR o una espiral ese ajuste está cerca del azar, pero es mejor que pesos aleatorios, así que la loss se mueve. Una loss que baja no es evidencia de que el modelo pueda representar el objetivo.
+Un stack de capas lineales solo encuentra el mejor ajuste lineal a los datos. En XOR o una espiral ese ajuste está cerca del azar, pero es mejor que pesos aleatorios, así que la pérdida se mueve. Una pérdida que baja no es evidencia de que el modelo pueda representar el objetivo.
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Qué capa tiene permitido no tener activación? Expected: la capa de salida de un modelo de regresión, que debe producir cualquier número real.
-- **Nivel 2:** ¿La red lineal profunda entrena más rápido que una capa? Expected: no; computa la misma función con más parámetros y más multiplicaciones matriciales.
-- **Nivel 2:** ¿Qué activación agregarías de vuelta para un MLP simple y para un transformer? Expected: ReLU para el MLP y GELU para el transformer.
-- **Nivel 3:** ¿Por qué el colapso no es una prueba de que la profundidad es inútil? Expected: con una no linealidad entre las capas la sustitución falla y cada capa agrega capacidad; las redes profundas ajustan las mismas funciones con menos parámetros que las anchas y superficiales.
+- **Nivel 1:** ¿Qué capa tiene permitido no tener activación? Esperado: la capa de salida de un modelo de regresión, que debe producir cualquier número real.
+- **Nivel 2:** ¿La red lineal profunda entrena más rápido que una capa? Esperado: no; computa la misma función con más parámetros y más multiplicaciones matriciales.
+- **Nivel 2:** ¿Qué activación agregarías de vuelta para un MLP simple y para un transformer? Esperado: ReLU para el MLP y GELU para el transformer.
+- **Nivel 3:** ¿Por qué el colapso no es una prueba de que la profundidad es inútil? Esperado: con una no linealidad entre las capas la sustitución falla y cada capa agrega capacidad; las redes profundas ajustan las mismas funciones con menos parámetros que las anchas y superficiales.
 
 ## Respuestas equivocadas
 

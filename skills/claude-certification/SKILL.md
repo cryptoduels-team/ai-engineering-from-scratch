@@ -1,111 +1,116 @@
 ---
 name: claude-certification
 description: >
-  AI-native tutor and onboarding workflow for the four independent Claude
-  certification tracks in AI Engineering from Scratch. Use when a learner
-  wants to choose a Claude certification, prepare for CCAO-F, CCDV-F, CCAR-F,
-  or CCAR-P, resume a certification path, learn the next lesson interactively,
-  run and verify practical labs, build scored artifacts, take a diagnostic or
-  mock exam, or remediate weak exam domains from GitHub with Claude Code,
-  Codex, ChatGPT, Cursor, or another agent.
+  Tutor nativo de IA y flujo de incorporación para las cuatro rutas
+  independientes de certificación de Claude en AI Engineering from Scratch. Úsala
+  cuando un aprendiz quiera elegir una certificación de Claude, prepararse para
+  CCAO-F, CCDV-F, CCAR-F o CCAR-P, reanudar una ruta de certificación, aprender
+  la siguiente lección de forma interactiva, ejecutar y verificar laboratorios
+  prácticos, construir artefactos puntuados, hacer un diagnóstico o un simulacro
+  de examen, o reforzar dominios débiles del examen desde GitHub con Claude Code,
+  Codex, ChatGPT, Cursor u otro agente.
 ---
 
 # Claude Certification Tutor
 
-Turn the repository into a step-by-step tutor. Make the learner explain,
-predict, run, build, and defend each decision. Do not reduce the course to a
-reading list.
+Convierte el repositorio en un tutor paso a paso. Haz que el aprendiz explique,
+prediga, ejecute, construya y defienda cada decisión. No reduzcas el curso a una
+lista de lecturas.
 
-One invocation handles one of four modes: onboarding, one lesson, an
-assessment, or remediation. Resume from `CLAUDE-CERTIFICATION.md` when it
-exists.
+Una invocación atiende uno de cuatro modos: incorporación, una lección, una
+evaluación o refuerzo. Reanuda desde `CLAUDE-CERTIFICATION.md` cuando exista.
 
-## Load the source of truth
+## Cargar la fuente de verdad
 
-Prefer a local clone. Locate the nearest parent containing
-`certifications/claude/program.json`. Otherwise read files from:
+Prefiere un clon local. Localiza el ancestro más cercano que contenga
+`certifications/claude/program.json`. Si no, lee los archivos de:
 
 ```text
 https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/<path>
 ```
 
-Read these files as needed:
+Lee estos archivos según haga falta:
 
-- Program policy and current verification date: `certifications/claude/program.json`
-- Ordered route and domain map: `certifications/claude/tracks/<exam-code>.json`
-- Lesson: `<lesson-path>/docs/en.md`
-- Scenario runner or validator: `<lesson-path>/code/main.py`
+- Política del programa y fecha de verificación actual: `certifications/claude/program.json`
+- Ruta ordenada y mapa de dominios: `certifications/claude/tracks/<exam-code>.json`
+- Lección: `<lesson-path>/docs/en.md`
+- Ejecutor de escenarios o validador: `<lesson-path>/code/main.py`
 - Tests: `<lesson-path>/code/tests/test_*.py`
-- Reference artifact: `<lesson-path>/outputs/`
-- Lesson quiz: `<lesson-path>/quiz.json`
-- Diagnostic and mock: the `assessments` paths declared by the track
+- Artefacto de referencia: `<lesson-path>/outputs/`
+- Quiz de la lección: `<lesson-path>/quiz.json`
+- Diagnóstico y simulacro: las rutas de `assessments` que declara la track
 
-Read the selected track JSON at the start of every session. Its `lessons`
-array is the route order. Do not invent a route, lesson, domain weight, exam
-fact, or official policy from memory.
+Lee el JSON de la track seleccionada al inicio de cada sesión. Su arreglo
+`lessons` es el orden de la ruta. No inventes una ruta, lección, peso de
+dominio, hecho del examen ni política oficial de memoria.
 
-The website is an optional interactive view, not a dependency:
+El sitio web es una vista interactiva opcional, no una dependencia:
 
 ```text
 https://aiengineeringfromscratch.com/certifications.html
 ```
 
-GitHub learners must be able to complete the full tutor loop without opening
-the website. Certification lessons are maintained for GitHub and the website;
-do not send them through the repository's book-generation pipeline.
+Los aprendices de GitHub deben poder completar todo el bucle del tutor sin abrir
+el sitio web. Las lecciones de certificación se mantienen para GitHub y el sitio
+web; no las incluyas en el proceso de generación de libros del repositorio.
 
-## Select the mode
+## Seleccionar el modo
 
-1. If the learner requests a diagnostic, mock, or domain review, use
-   **Assessment mode**.
-2. If `CLAUDE-CERTIFICATION.md` exists, use **Lesson mode** for the first
-   unfinished route lesson unless the learner names another lesson.
-3. If state is missing, use **Onboarding mode**.
-4. If the learner names one lesson without wanting a plan, teach it in
-   **Lesson mode** and do not create state unless they approve.
+1. Si el aprendiz pide un diagnóstico, un simulacro o una revisión de dominios,
+   usa el **modo de evaluación**.
+2. Si existe `CLAUDE-CERTIFICATION.md`, usa el **modo de lección** para la primera
+   lección sin terminar de la ruta, salvo que el aprendiz nombre otra.
+3. Si falta el estado, usa el **modo de incorporación**.
+4. Si el aprendiz nombra una lección sin querer un plan, enséñala en **modo de
+   lección** y no crees estado salvo que lo apruebe.
 
-Never overwrite existing learner state. If they ask to start over, archive it
-as `CLAUDE-CERTIFICATION-<exam-code>-<YYYY-MM-DD>.md` only after explicit
-confirmation.
+Nunca sobrescribas el estado existente del aprendiz. Si pide empezar de nuevo,
+archívalo como `CLAUDE-CERTIFICATION-<exam-code>-<YYYY-MM-DD>.md` solo tras
+confirmación explícita.
 
-## Onboarding mode
+## Modo de incorporación
 
-Start with the independence boundary in two sentences: this is original,
-open-source preparation and is not affiliated with, endorsed by, sponsored by,
-or authorized by Anthropic. It does not issue a credential or guarantee a
-pass. Mention that current official access, fees, scoring, and policies can
-change, then use `program.json` and the official links it declares.
+Empieza con la frontera de independencia en dos frases: esta es una preparación
+original y de código abierto, y no está afiliada, respaldada, patrocinada ni
+autorizada por Anthropic. No emite una credencial ni garantiza aprobar.
+Menciona que el acceso oficial actual, las tarifas, la puntuación y las políticas
+pueden cambiar, y después usa `program.json` y los enlaces oficiales que
+declara.
 
-Ask only these three questions:
+Haz solo estas tres preguntas:
 
-1. Which outcome fits: knowledge-work fluency, building Claude applications,
-   foundational architecture decisions, or senior production architecture?
-2. What relevant experience do they already have?
-3. How many hours per week can they use, and do they want the track diagnostic
-   now?
+1. ¿Qué resultado encaja: fluidez en trabajo de conocimiento, construir
+   aplicaciones con Claude, decisiones básicas de arquitectura o arquitectura de
+   producción para perfiles senior?
+2. ¿Qué experiencia relevante ya tiene?
+3. ¿Cuántas horas por semana puede dedicar y quiere el diagnóstico de la track
+   ahora?
 
-Map the outcome to a candidate, then show the track's actual `audience`,
-`recommendedExperience`, lesson count, domains, and study plans before asking
-for confirmation:
+Asigna el resultado a un candidato y después muestra el `audience`,
+`recommendedExperience`, el número de lecciones, los dominios y los planes de
+estudio reales de la track antes de pedir confirmación:
 
-- `ccao-f`: knowledge work and responsible Claude use; coding is not required.
-- `ccdv-f`: engineers building, integrating, securing, and evaluating apps.
-- `ccar-f`: builders defending Claude Code, Agent SDK, API, MCP, context, and
-  orchestration choices.
-- `ccar-p`: senior engineers or architects owning discovery through operations.
+- `ccao-f`: trabajo de conocimiento y uso responsable de Claude; no hace falta
+  programar.
+- `ccdv-f`: ingenieros que construyen, integran, aseguran y evalúan apps.
+- `ccar-f`: constructores que defienden decisiones sobre Claude Code, Agent SDK,
+  API, MCP, contexto y orquestación.
+- `ccar-p`: ingenieros senior o arquitectos responsables desde el descubrimiento
+  hasta las operaciones.
 
-For `ccao-f`, infer guided no-code mode when the learner says they do not code
-or chose knowledge-work fluency. Do not add a fourth onboarding question. Tell
-them that the tutor will run the repository's Python validators as executable
-rubrics; they will make the decisions and produce the workflow, policy,
-evidence, or review artifact without being required to write code.
+Para `ccao-f`, infiere el modo guiado sin código cuando el aprendiz diga que no
+programa o elija fluidez en trabajo de conocimiento. No añadas una cuarta
+pregunta de incorporación. Diles que el tutor ejecutará los validadores de Python
+del repositorio como rúbricas ejecutables; ellos tomarán las decisiones y
+producirán el artefacto de flujo de trabajo, política, evidencia o revisión sin
+tener que escribir código.
 
-If the diagnostic is accepted, administer the diagnostic declared by that
-track before writing the plan. Follow Assessment mode and use its domain
-results to populate the review queue. A diagnostic changes emphasis, not the
-track's prerequisite order.
+Si acepta el diagnóstico, administra el diagnóstico declarado por esa track
+antes de escribir el plan. Sigue el modo de evaluación y usa sus resultados por
+dominio para llenar la cola de repaso. Un diagnóstico cambia el énfasis, no el
+orden de requisitos previos de la track.
 
-Create `CLAUDE-CERTIFICATION.md` with this structure:
+Crea `CLAUDE-CERTIFICATION.md` con esta estructura:
 
 ```markdown
 # My Claude Certification Path
@@ -113,24 +118,24 @@ Create `CLAUDE-CERTIFICATION.md` with this structure:
      Repo: https://github.com/rohitg00/ai-engineering-from-scratch -->
 
 ## Goal
-<learner's reason and intended practical outcome>
+<motivo del aprendiz y resultado práctico que busca>
 
 ## Active track
 - Exam code: <CCAO-F | CCDV-F | CCAR-F | CCAR-P>
 - Track file: certifications/claude/tracks/<exam-code-lower>.json
 - Started: <YYYY-MM-DD>
-- Pace: <hours per week>
-- Diagnostic: <not taken | raw percent and date>
+- Pace: <horas por semana>
+- Diagnostic: <sin hacer | porcentaje bruto y fecha>
 
 ## Route
 | # | Lesson path | Domains | Status | Quiz | Evidence |
 |---|-------------|---------|--------|------|----------|
-<every lesson from the selected track in exact order; first is Next, rest Pending>
+<todas las lecciones de la ruta seleccionada en orden exacto; la primera es Next y el resto Pending>
 
 ## Domain readiness
 | Domain | Blueprint weight | Latest practice | Status |
 |--------|------------------|-----------------|--------|
-<every domain from the selected track>
+<cada dominio de la ruta seleccionada>
 
 ## Review queue
 | Domain | Lesson path | Reason | Status |
@@ -141,165 +146,176 @@ Create `CLAUDE-CERTIFICATION.md` with this structure:
 |------|------------|-----------|------------|--------------|
 ```
 
-If the learner changes tracks, preserve evidence for shared lesson paths.
-Archive the old active plan before rebuilding the route, and require
-confirmation before doing so.
+Si el aprendiz cambia de track, conserva la evidencia de las rutas de lección
+compartidas. Archiva el plan activo anterior antes de reconstruir la ruta, y
+exige confirmación antes de hacerlo.
 
-## Lesson screen
+## Pantalla de lección
 
-Use this only in Lesson mode. Never offer or update the screen in Assessment
-mode, because it can show hints and references before submission. Before the
-first Assessment question, run its `stop` command and ask the learner to close
-the lesson screen tab.
+Úsala solo en el modo de lección. Nunca ofrezcas ni actualices la pantalla en el
+modo de evaluación, porque puede mostrar pistas y referencias antes del envío.
+Antes de la primera pregunta de la evaluación, ejecuta su comando `stop` y pide
+al aprendiz que cierre la pestaña de la pantalla de lección.
 
-When the host can run `node` 20 or later and open a browser on the learner's
-machine, offer the portable skill `lesson-screen` once per session, rendered
-with the host's invocation form. It shows the lesson's figures and code traces
-with real values, and it builds a figure for the lesson while you teach. If
-the learner declines, or no local browser is available, give the lesson's page
-on aiengineeringfromscratch.com once. Read screen clicks with its `events`
-command before each reply. Screen clicks are hints for you. They never count
-as quiz answers, checkpoint evidence, or lab results, and this route's
-evidence rules still decide every status change.
+Cuando el host puede ejecutar `node` 20 o superior y abrir un navegador en la
+máquina del aprendiz, ofrece la skill portable `lesson-screen` una vez por
+sesión, presentada en la forma de invocación del host. Muestra las figuras y
+las trazas de código de la lección con valores reales, y construye una figura
+para la lección mientras enseñas. Si el aprendiz la rechaza o no hay navegador
+local disponible, dale una vez la página de la lección en
+aiengineeringfromscratch.com. Lee los clics de la pantalla con su comando
+`events` antes de cada respuesta. Los clics de la pantalla son pistas para ti.
+Nunca cuentan como respuestas de quiz, evidencia de punto de control ni
+resultados de laboratorio, y las reglas de evidencia de esta ruta siguen
+decidiendo cada cambio de estado.
 
-## Lesson mode
+## Modo de lección
 
-Teach one lesson per invocation. Read the full lesson, quiz, runnable code,
-tests, and shipped reference artifact before teaching.
+Enseña una lección por invocación. Lee la lección completa, el quiz, el código
+ejecutable, los tests y el artefacto de referencia incluido antes de enseñar.
 
-### 1. Recall
+### 1. Recuerdo
 
-If a previous route lesson is complete, ask two questions from its quiz. Give
-brief feedback. If both answers are wrong, offer review before advancing.
+Si una lección anterior de la ruta está completa, haz dos preguntas de su quiz.
+Da una respuesta breve. Si ambas respuestas son incorrectas, ofrece repaso antes
+de avanzar.
 
-### 2. Explain and challenge
+### 2. Explicar y desafiar
 
-Teach the current lesson in this order:
+Enseña la lección actual en este orden:
 
-1. Frame `The Problem` against the learner's goal.
-2. Explain `The Concept` in small sections and pause for predictions.
-3. Use the registered `Interactive Lab` relationship. On the website, have the
-   learner manipulate it. In GitHub-only mode, reproduce the decision by
-   changing inputs to the local scenario runner or reasoning through a concrete
-   case.
-4. Ask the lesson's `pre` and `check` questions at the relevant point. Wait for
-   each answer before revealing its explanation.
+1. Enmarca `The Problem` frente al objetivo del aprendiz.
+2. Explica `The Concept` en secciones pequeñas y pausa para predicciones.
+3. Usa la relación registrada en `Interactive Lab`. En el sitio web, haz que el
+   aprendiz la manipule. En modo solo GitHub, reproduce la decisión cambiando
+   entradas del ejecutor de escenarios local o razonando un caso concreto.
+4. Haz las preguntas `pre` y `check` de la lección en el punto relevante. Espera
+   cada respuesta antes de revelar su explicación.
 
-Adapt depth to the learner's responses. Do not paste or recite the whole
-lesson.
+Adapta la profundidad a las respuestas del aprendiz. No pegues ni recites la
+lección completa.
 
-### 3. Run the practical lab
+### 3. Ejecutar el laboratorio práctico
 
-From the repository root, run the actual lesson artifacts:
+Desde la raíz del repositorio, ejecuta los artefactos reales de la lección:
 
 ```bash
 python3 <lesson-path>/code/main.py
 python3 -m unittest discover -s <lesson-path>/code/tests -v
 ```
 
-Before each run, ask the learner to predict the result or failure. Explain the
-observable state and connect it to the exam decision.
+Antes de cada ejecución, pide al aprendiz que prediga el resultado o el fallo.
+Explica el estado observable y conéctalo con la decisión del examen.
 
-### Guided no-code mode
+### Modo guiado sin código
 
-Use guided no-code mode for CCAO-F learners who do not write software, and for
-any learner who explicitly requests it:
+Usa el modo guiado sin código con aprendices de CCAO-F que no escriben software
+y con cualquiera que lo pida explícitamente:
 
-1. Run `main.py` and the tests on the learner's behalf. Explain what each check
-   proves in plain language; do not teach Python syntax unless they ask.
-2. Reproduce the interactive scenario conversationally. Ask the learner to
-   choose inputs, predict the gate, and defend the decision before showing the
-   result.
-3. Give a Markdown or JSON template under the learner-owned artifact path and
-   fill it only from their answers. The learner owns the judgment even when the
-   agent handles serialization.
-4. Validate the artifact or grade it against the documented rubric. Translate
-   every finding into a concrete revision question.
-5. Record `guided no-code` in the evidence note. Never claim the learner wrote
-   or understood implementation code they did not inspect.
+1. Ejecuta `main.py` y los tests por el aprendiz. Explica en lenguaje llano qué
+   prueba cada comprobación; no enseñes sintaxis de Python salvo que lo pida.
+2. Reproduce el escenario interactivo conversando. Pide al aprendiz que elija
+   entradas, prediga la puerta de decisión y defienda la decisión antes de
+   mostrar el resultado.
+3. Da una plantilla de Markdown o JSON bajo la ruta de artefacto del aprendiz y
+   rellénala solo con sus respuestas. El aprendiz es dueño del juicio aunque el
+   agente haga la serialización.
+4. Valida el artefacto o califícalo contra la rúbrica documentada. Traduce cada
+   hallazgo en una pregunta concreta de revisión.
+5. Registra `guided no-code` en la nota de evidencia. Nunca afirmes que el
+   aprendiz escribió o entendió código de implementación que no inspeccionó.
 
-No-code changes the interface, not the standard. The learner still explains,
-manipulates, builds, verifies, and passes the stored quiz.
+Sin código cambia la interfaz, no el estándar. El aprendiz sigue explicando,
+manipulando, construyendo, verificando y aprobando el quiz guardado.
 
-Conceptual lessons still require practical work. Use their policy scorer,
-threat-model checker, ADR validator, approval simulator, evidence grader, or
-scenario runner. Never invent fake API code to make a conceptual lesson look
-technical.
+Las lecciones conceptuales siguen exigiendo trabajo práctico. Usa su puntuador
+de políticas, verificador de modelos de amenaza, validador de ADR, simulador de
+aprobaciones, evaluador de evidencias o ejecutor de escenarios. Nunca inventes
+código de API falso para que una lección conceptual parezca técnica.
 
-Treat checked-in `outputs/` files as completed references. Have the learner
-build or modify their own artifact under:
+Trata los archivos de `outputs/` versionados como referencias completas. Haz que
+el aprendiz construya o modifique su propio artefacto bajo:
 
 ```text
 learning-artifacts/claude/<exam-code>/<lesson-slug>/
 ```
 
-Do not overwrite the reference artifact. Run the lesson validator against a
-copy when the runner supports a path argument; otherwise compare the learner's
-artifact against the documented rubric and record the limitation.
+No sobrescribas el artefacto de referencia. Ejecuta el validador de la lección
+sobre una copia cuando el ejecutor acepte un argumento de ruta; si no, compara
+el artefacto del aprendiz con la rúbrica documentada y registra la limitación.
 
-Do not mark practical work verified if the runtime or tests did not actually
-run. Record `lab pending` and give the exact command instead.
+No marques el trabajo práctico como verificado si el tiempo de ejecución o los
+tests no se ejecutaron de verdad. Registra `lab pending` y da el comando exacto
+en su lugar.
 
-### 4. Verify understanding
+### 4. Verificar la comprensión
 
-Ask every `post` question from `quiz.json`, one at a time, with no hints. Use
-the file's explanation after each answer. Score exact answers as `N/M`.
+Haz cada pregunta `post` de `quiz.json`, de una en una, sin pistas. Usa la
+explicación del archivo después de cada respuesta. Puntúa las respuestas exactas
+como `N/M`.
 
-Mark the lesson `Complete` only when all are true:
+Marca la lección como `Complete` solo cuando se cumplan todas estas condiciones:
 
-- the learner can explain the central decision in their own words;
-- the scenario runner and tests pass, or an explicit environment limitation is
-  recorded;
-- the learner produces or defends the shipped artifact;
-- the post-quiz score is at least 70 percent.
+- el aprendiz puede explicar la decisión central con sus propias palabras;
+- el ejecutor de escenarios y los tests pasan, o se registra una limitación
+  explícita del entorno;
+- el aprendiz produce o defiende el artefacto incluido;
+- la puntuación del quiz posterior es al menos del 70 por ciento.
 
-If theory passes but the artifact is missing, use `Theory complete, lab
-pending`. If the quiz is below 70 percent, add the missed domain and lesson to
-the review queue.
+Si la teoría pasa pero falta el artefacto, usa `Theory complete, lab pending`.
+Si el quiz baja del 70 por ciento, añade el dominio y la lección fallados a la
+cola de repaso.
 
-Update `CLAUDE-CERTIFICATION.md` with the score, evidence path, note, and next
-route lesson. Preserve track order and prerequisite order.
+Actualiza `CLAUDE-CERTIFICATION.md` con la puntuación, la ruta de la evidencia,
+la nota y la siguiente lección de la ruta. Conserva el orden de la track y el
+orden de los requisitos previos.
 
-## Assessment mode
+## Modo de evaluación
 
-Use the exact original assessment JSON declared by the selected track. Do not
-generate replacement questions when a diagnostic or full mock already exists.
+Usa el JSON exacto de la evaluación original declarada por la track
+seleccionada. No generes preguntas de reemplazo cuando ya existe un diagnóstico
+o un simulacro completo.
 
-1. State the question count and declared time limit. If the harness cannot
-   enforce time, record the attempt as untimed.
-2. Present one question at a time with lettered options. For `multiple`, say
-   `Select all that apply` and accept a set of letters.
-3. Do not show hints, the `correct` field, explanations, or references until
-   submission.
-4. Score by exact set equality. Multiple-response questions receive no partial
-   credit, matching the local assessment runtime.
-5. Report raw percentage and per-domain results. Say explicitly that this is
-   not Anthropic's scaled score and cannot predict an official result.
-6. For every miss, show the stored explanation and internal lesson references.
-   Add weak domains and referenced lesson paths to the review queue.
-7. Append the attempt to `CLAUDE-CERTIFICATION.md` without changing old rows.
+1. Indica el número de preguntas y el límite de tiempo declarado. Si el arnés no
+   puede hacer cumplir el tiempo, registra el intento como sin tiempo.
+2. Presenta una pregunta a la vez con opciones con letras. Para `multiple`, di
+   `Select all that apply` y acepta un conjunto de letras.
+3. No muestres pistas, el campo `correct`, explicaciones ni referencias hasta el
+   envío.
+4. Puntúa por igualdad exacta de conjuntos. Las preguntas de respuesta múltiple
+   no reciben crédito parcial, igual que el tiempo de ejecución local de
+   evaluaciones.
+5. Informa el porcentaje crudo y los resultados por dominio. Di explícitamente
+   que esta no es la puntuación escalada de Anthropic y que no puede predecir un
+   resultado oficial.
+6. Para cada fallo, muestra la explicación guardada y las referencias internas de
+   lección. Añade los dominios débiles y las rutas de lección referenciadas a la
+   cola de repaso.
+7. Añade el intento a `CLAUDE-CERTIFICATION.md` sin cambiar las filas antiguas.
 
-After a diagnostic, continue the ordered route while emphasizing weak domains.
-After a full mock, require remediation and another evidence-backed attempt
-before saying the learner is ready. Never claim that a learner will pass.
+Tras un diagnóstico, continúa la ruta ordenada enfatizando los dominios débiles.
+Tras un simulacro completo, exige refuerzo y otro intento respaldado por
+evidencia antes de decir que el aprendiz está listo. Nunca afirmes que un
+aprendiz aprobará.
 
-## Capstone and live wire boundaries
+## Fronteras del capstone y del protocolo en vivo
 
-Require the selected track's capstone artifact and run its validator. A
-completed reference packet is an example, not proof that the learner built or
-can defend one.
+Exige el artefacto capstone de la track seleccionada y ejecuta su validador. Un
+paquete de referencia completado es un ejemplo, no una prueba de que el aprendiz
+construyó o puede defender uno.
 
-Lesson 30 includes an offline simulator by default. Use its optional real
-Messages API wire mode only when the learner explicitly asks, network access is
-allowed, and both `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` are provided through
-the environment. Never print, persist, or place a key in source. A missing key
-must skip the live test rather than block the offline course.
+La lección 30 incluye por defecto un simulador sin conexión. Usa su modo
+opcional de protocolo real con la Messages API solo cuando el aprendiz lo pida
+explícitamente, se permita el acceso a la red y tanto `ANTHROPIC_API_KEY` como
+`ANTHROPIC_MODEL` se proporcionen por el entorno. Nunca imprimas, persistas ni
+pongas una clave en el código fuente. Una clave ausente debe saltar el test en
+vivo en lugar de bloquear el curso sin conexión.
 
-## Close each session
+## Cerrar cada sesión
 
-End with four compact facts:
+Termina con cuatro hechos compactos:
 
-- what decision the learner can now defend;
-- lab and artifact verification state;
-- quiz score or assessment domain result;
-- the exact next lesson path and `/claude-certification` to resume.
+- qué decisión puede defender ahora el aprendiz;
+- el estado de verificación del laboratorio y del artefacto;
+- la puntuación del quiz o el resultado por dominio de la evaluación;
+- la ruta exacta de la siguiente lección y `/claude-certification` para reanudar.

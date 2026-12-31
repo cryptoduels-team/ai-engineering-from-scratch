@@ -2,10 +2,10 @@
 
 > Un video no es una pila de fotos. Un clip de 5 segundos tiene un orden causal, verbos de acción y una temporización de eventos que un modelo de imágenes no puede representar. Video-LLaMA (Zhang et al., junio de 2023) lanzó el primer video-LLM abierto con grounding audiovisual. VideoChat y Video-LLaVA escalaron ese patrón. Para 2025, el M-RoPE alineado en el tiempo de Qwen2.5-VL cerró la brecha con los modelos propietarios de frontera. Cada sistema resolvió los tokens temporales de forma distinta — Q-former por clip, concat-pool por fotograma, M-RoPE alineado en el tiempo por token. Esta lección analiza los patrones, construye un muestreador de fotogramas uniforme frente a dinámico y evalúa en tareas de grounding temporal.
 
-**Type:** Build
-**Languages:** Python (stdlib, muestreador de fotogramas + evaluador de grounding temporal), TypeScript
-**Prerequisites:** Fase 12 · 08 (LLaVA-OneVision)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib, muestreador de fotogramas + evaluador de grounding temporal), TypeScript
+**Prerrequisitos:** Fase 12 · 08 (LLaVA-OneVision)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 

@@ -5,7 +5,7 @@ const { figure } = require('../../../_shared/figkit.js');
 module.exports = figure('fig-3-6', {
   height: 330,
   title: 'Un atespace y un namespace de Kubernetes guardan objetos distintos',
-  desc: 'Dos árboles lado a lado. A la izquierda, en la API de Substrate y guardado en Postgres, el atespace lab-c contiene el ActorTemplate ballast-200, el actor b200-1 y el golden tag del template. A la derecha, en Kubernetes, el namespace lab-c contiene el WorkerPool ballast con el label workload: ballast y sus dos worker pods. Una línea punteada une el workerSelector del template con el label del pool, porque la selección del pool usa labels y no revisa el namespace.',
+  desc: 'Dos árboles lado a lado. A la izquierda, en la API de Substrate y guardado en Postgres, el atespace lab-c contiene el ActorTemplate ballast-200, el actor b200-1 y el golden tag del template. A la derecha, en Kubernetes, el namespace lab-c contiene el WorkerPool ballast con el label workload: ballast y sus dos pods de trabajo. Una línea punteada une el workerSelector del template con el label del pool, porque la selección del pool usa labels y no revisa el namespace.',
 }, f => {
   f.kicker(20, 18, 'API de Substrate, rows en Postgres');
   f.kicker(350, 18, 'Kubernetes, objetos en etcd');

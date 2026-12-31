@@ -4,8 +4,8 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-5-2', {
   height: 330,
-  title: 'Dos scopes de access policy, y los roles de cada uno',
-  desc: 'Un árbol. Arriba, los bootstrap owners del flag --authz-bootstrap-owners siempre tienen owner en el scope global. Abajo, la access policy global llamada default otorga owner y viewer. Debajo de ella, dos atespaces llamados team-a y team-b tienen cada uno una access policy llamada default que otorga owner, editor y viewer. Los workers pertenecen al scope global. Los roles de sistema para atenet-router, atenet-egress, atelet, ate-controller y el pod ate-api-server vienen de certificados de pod y ninguna policy puede otorgarlos.',
+  title: 'Dos ámbitos de access policy, y los roles de cada uno',
+  desc: 'Un árbol. Arriba, los bootstrap owners del flag --authz-bootstrap-owners siempre tienen owner en el ámbito global. Abajo, la access policy global llamada default otorga owner y viewer. Debajo de ella, dos atespaces llamados team-a y team-b tienen cada uno una access policy llamada default que otorga owner, editor y viewer. Los workers pertenecen al ámbito global. Los roles de sistema para atenet-router, atenet-egress, atelet, ate-controller y el pod ate-api-server vienen de certificados de pod y ninguna policy puede otorgarlos.',
 }, f => {
   const boot = f.box({ x: 20, y: 24, w: 250, h: 56, hue: 'grey', title: '--authz-bootstrap-owners', sub: 'default: el ate-client compartido' });
   const global = f.box({ x: 20, y: 122, w: 250, h: 62, hue: 'blue', title: 'access policy global', sub: ['name: default', 'roles: owner, viewer'] });
@@ -18,7 +18,7 @@ module.exports = figure('fig-5-2', {
   f.text(322, 206, 'un rol global vale', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(322, 222, 'en cada atespace', { size: 11, serif: true, hue: 'ink-soft' });
 
-  const workers = f.box({ x: 310, y: 122, w: 130, h: 62, hue: 'violet', title: 'workers', sub: ['solo scope global'] });
+  const workers = f.box({ x: 310, y: 122, w: 130, h: 62, hue: 'violet', title: 'workers', sub: ['solo ámbito'] });
   f.arrow(global.right(), [workers.x - 1, global.cy], { style: 'call' });
 
   f.kicker(470, 18, 'Roles de sistema');

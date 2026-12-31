@@ -1,69 +1,69 @@
 ---
 name: skill-rag-pipeline
-description: Build and debug RAG pipelines from first principles
+description: Construye y depura pipelines RAG desde los primeros principios
 version: 1.0.0
 phase: 11
 lesson: 6
 tags: [rag, retrieval, embeddings, vector-search, llm-engineering]
 ---
 
-# RAG Pipeline Pattern
+# Patrón de pipeline RAG
 
-Every RAG system follows this pattern:
+Todo sistema RAG sigue este patrón:
 
 ```
 documents -> chunk -> embed -> store
 query -> embed -> search(top_k) -> build_prompt -> generate
 ```
 
-Indexing happens once per document. Querying happens on every user request.
+La indexación ocurre una vez por documento. La consulta ocurre en cada petición del usuario.
 
-## When to use RAG
+## Cuándo usar RAG
 
-- The LLM needs access to private or recent documents
-- Fine-tuning is too expensive or too slow to update
-- You need to cite sources for answers
-- The knowledge base changes frequently
+- El LLM necesita acceso a documentos privados o recientes
+- El ajuste fino es demasiado caro o demasiado lento de actualizar
+- Necesitas citar fuentes en las respuestas
+- La base de conocimiento cambia con frecuencia
 
-## When NOT to use RAG
+## Cuándo NO usar RAG
 
-- The answer is general knowledge the LLM already has
-- The task is creative (writing, brainstorming) not factual
-- You need the model to adopt a specific reasoning style (use fine-tuning)
+- La respuesta es conocimiento general que el LLM ya tiene
+- La tarea es creativa (escritura, lluvia de ideas) y no factual
+- Necesitas que el modelo adopte un estilo de razonamiento concreto (usa ajuste fino)
 
-## Implementation checklist
+## Lista de comprobación de implementación
 
-1. Chunk documents into 256-512 token segments with 50-token overlap
-2. Embed each chunk using a consistent embedding model
-3. Store embeddings in a vector database with the original text
-4. At query time, embed the user's question with the same model
-5. Retrieve top-k (5-10) most similar chunks via cosine similarity
-6. Build a prompt: system instruction + retrieved context + user question
-7. Generate the answer, grounding it in the retrieved context
-8. Return the answer with source references
+1. Trocea los documentos en segmentos de 256-512 tokens con 50 tokens de solapamiento
+2. Embebe cada trozo con un modelo de embeddings consistente
+3. Almacena los embeddings en una base de datos vectorial junto al texto original
+4. Al consultar, embebe la pregunta del usuario con el mismo modelo
+5. Recupera los top-k (5-10) trozos más similares por similitud del coseno
+6. Construye un prompt: instrucción de sistema + contexto recuperado + pregunta del usuario
+7. Genera la respuesta fundamentándola en el contexto recuperado
+8. Devuelve la respuesta con referencias a las fuentes
 
-## Common mistakes
+## Errores frecuentes
 
-- Using different embedding models for indexing and querying (vectors are incompatible)
-- Chunks too small (lose context) or too large (dilute relevance)
-- Not including overlap between chunks (splits sentences at boundaries)
-- Forgetting to re-index when documents change
-- Returning retrieved chunks to the user without generating a coherent answer
-- Not setting temperature=0 for factual RAG queries (higher temperature = more hallucination)
+- Usar modelos de embeddings distintos para indexar y para consultar (los vectores son incompatibles)
+- Trozos demasiado pequeños (pierden contexto) o demasiado grandes (diluyen la relevancia)
+- No incluir solapamiento entre trozos (parte frases en los límites)
+- Olvidar reindexar cuando cambian los documentos
+- Devolver al usuario los trozos recuperados sin generar una respuesta coherente
+- No fijar temperature=0 en consultas RAG factuales (más temperatura = más alucinación)
 
-## Debugging retrieval
+## Depuración de la recuperación
 
-If the right chunks are not being retrieved:
-1. Print the query embedding and verify it's non-zero
-2. Check cosine similarities manually for a known-relevant chunk
-3. Try rephrasing the query to match document vocabulary
-4. Verify the embedding model matches between index and query time
-5. Check if the relevant content was lost during chunking
+Si no se recuperan los trozos correctos:
+1. Imprime el embedding de la consulta y verifica que no es cero
+2. Comprueba manualmente las similitudes del coseno de un trozo que sabes relevante
+3. Prueba a reformular la consulta para que coincida con el vocabulario del documento
+4. Verifica que el modelo de embeddings coincide entre la indexación y la consulta
+5. Comprueba si el contenido relevante se perdió durante el troceado
 
-## Production parameters
+## Parámetros de producción
 
-- Chunk size: 256-512 tokens
-- Overlap: 50 tokens (10-20% of chunk size)
-- Top-k: 5-10 for most use cases
-- Temperature: 0 for factual answers
-- Embedding model: text-embedding-3-small (cost effective) or text-embedding-3-large (higher accuracy)
+- Tamaño de trozo: 256-512 tokens
+- Solapamiento: 50 tokens (10-20 % del tamaño del trozo)
+- Top-k: 5-10 para la mayoría de casos de uso
+- Temperatura: 0 para respuestas factuales
+- Modelo de embeddings: text-embedding-3-small (rentable) o text-embedding-3-large (mayor exactitud)

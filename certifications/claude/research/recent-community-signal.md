@@ -1,83 +1,91 @@
-# Recent Community Signal
+# Señal reciente de la comunidad
 
-> Community reports help prioritize teaching. Official guides define the exam.
+> Los informes de la comunidad ayudan a priorizar la enseñanza. Las guías oficiales definen el examen.
 
-**Window:** 2026-07-09 to 2026-08-08
-**Reviewed:** 2026-08-08
+**Ventana:** 2026-07-09 a 2026-08-08
+**Revisado:** 2026-08-08
 
-This review looked only at recent public discussion on Reddit, X, YouTube,
-Hacker News, GitHub, and the web. Reddit coverage was partial because the public
-endpoint rate-limited the run, so the conclusions below are directional rather
-than a complete sentiment survey.
+Esta revisión miró solo discusión pública reciente en Reddit, X, YouTube, Hacker
+News, GitHub y la web. La cobertura de Reddit fue parcial porque el punto de
+acceso público limitó la tasa de la ejecución, así que las conclusiones siguientes
+son orientativas y no una encuesta completa de opinión.
 
-## What Changed the Curriculum
+## Qué cambió el currículo
 
-### Make every mock scenario-first
+### Haz que cada examen de práctica empiece por un escenario
 
-A recent CCAR-F candidate reported scoring about 98 percent on independent
-mocks, then scoring 598 on the official exam. The candidate described the
-practice choices as much easier to eliminate than the official choices. Another
-candidate who passed CCAR-F with 904 said daily Claude Code experience and the
-official prep course mattered more than obvious practice questions.
+Un candidato reciente de CCAR-F contó que obtuvo alrededor de 98 por ciento en
+exámenes de práctica independientes y después 598 en el examen oficial. El
+candidato describió las opciones de práctica como mucho más fáciles de descartar
+que las oficiales. Otro candidato que aprobó CCAR-F con 904 dijo que la
+experiencia diaria con Claude Code y el curso oficial de preparación importaron
+más que preguntas de práctica obvias.
 
-The teaching implication is clear: a practice question is useful only when its
-distractors represent plausible decisions. Every full mock in this curriculum
-uses original scenarios, domain-weighted coverage, and explanations that state
-why the rejected choices lose under the scenario constraints.
+La implicación didáctica es clara: una pregunta de práctica solo es útil cuando
+sus distractores representan decisiones plausibles. Cada examen de práctica
+completo de este currículo usa escenarios originales, cobertura ponderada por
+dominio y explicaciones que indican por qué las opciones rechazadas pierden bajo
+las restricciones del escenario.
 
-- [CCAR-F failure report](https://www.reddit.com/r/ClaudeAI/comments/1vh06z4/i_have_failed_the_claude_ccarf_exam/)
-- [CCAR-F pass report](https://www.reddit.com/r/ClaudeAI/comments/1v5zrru/passed_the_ccarf_with_9041000/)
+- [Informe de fallo de CCAR-F](https://www.reddit.com/r/ClaudeAI/comments/1vh06z4/i_have_failed_the_claude_ccarf_exam/)
+- [Informe de aprobación de CCAR-F](https://www.reddit.com/r/ClaudeAI/comments/1v5zrru/passed_the_ccarf_with_9041000/)
 
-### Teach lifecycle order, not isolated vocabulary
+### Enseña el orden del ciclo de vida, no vocabulario aislado
 
-A public CCAR-P debrief emphasized phase-gate judgment: several choices can be
-valid eventually, but only one belongs before the next lifecycle stage. The same
-report described a recurring mistake of choosing a local mitigation when the
-scenario required a structural repair.
+Una crónica pública de CCAR-P destacó el criterio de las puertas de fase: varias
+opciones pueden ser válidas con el tiempo, pero solo una pertenece antes de la
+siguiente etapa del ciclo de vida. El mismo informe describió el error recurrente
+de elegir una mitigación local cuando el escenario exigía una reparación
+estructural.
 
-Professional lessons therefore begin with discovery and requirements, then move
-through architecture, integration, evaluation, governance, handoff, operations,
-and iteration. Capstone checks reject packets that skip prerequisite evidence.
+Por eso las lecciones Professional empiezan por el descubrimiento y los
+requisitos, y después avanzan por arquitectura, integración, evaluación,
+gobernanza, traspaso, operaciones e iteración. Las comprobaciones del proyecto
+final rechazan paquetes que se saltan la evidencia previa.
 
-- [CCAR-P public debrief](https://www.reddit.com/r/ClaudeCode/comments/1vej31d/passed_the_claude_certified_architect/)
+- [Crónica pública de CCAR-P](https://www.reddit.com/r/ClaudeCode/comments/1vej31d/passed_the_claude_certified_architect/)
 
-### Build the systems instead of memorizing the nouns
+### Construye los sistemas en lugar de memorizar los sustantivos
 
-The strongest recent learning asset was freeCodeCamp and ExamPro's long-form
-Architect Foundations course. Its hands-on sequence covers the SDK environment,
-agent loops, orchestration, advanced agent patterns, sessions, and context. The
-video had more than 153,000 views during review, and its most-liked chapter
-comment focused on the concrete build sequence.
+El recurso de aprendizaje reciente más sólido fue el curso extenso de Architect
+Foundations de freeCodeCamp y ExamPro. Su secuencia práctica cubre el entorno del
+SDK, los bucles de agente, la orquestación, los patrones avanzados de agente, las
+sesiones y el contexto. El video tenía más de 153.000 visualizaciones durante la
+revisión, y su comentario de capítulo con más me gusta se centraba en la secuencia
+concreta de construcción.
 
-That signal supports the lab-first design used here. Developer and Architect
-routes include runnable tool loops, structured-output validators, retrieval,
-identity boundaries, observability, and architecture-packet checks. A learner
-must produce evidence, not merely recognize a definition.
+Esa señal respalda el diseño que prioriza los laboratorios que se usa aquí. Las
+rutas Developer y Architect incluyen bucles de herramientas ejecutables,
+validadores de salida estructurada, recuperación, límites de identidad,
+observabilidad y comprobaciones de paquetes de arquitectura. Un aprendiz debe
+producir evidencia, no solo reconocer una definición.
 
-- [Claude Certified Architect Foundations full course](https://www.youtube.com/watch?v=reDRM0tqhNs)
+- [Curso completo de Claude Certified Architect Foundations](https://www.youtube.com/watch?v=reDRM0tqhNs)
 
-### Fill the practice gap without claiming authority
+### Cubre la laguna de práctica sin reclamar autoridad
 
-Anthropic's current FAQ says the exam guide is the authoritative scope and the
-old practice exam was retired during the Pearson transition. Official prep
-coverage varies by credential. Recent GitHub activity shows builders responding
-with blueprint-aligned question banks and study guides, while community threads
-continue to ask for full courses and credible mocks.
+Las preguntas frecuentes vigentes de Anthropic dicen que la guía del examen es el
+alcance autorizado y que el antiguo examen de práctica se retiró durante la
+transición a Pearson. La cobertura oficial de preparación varía según la
+credencial. La actividad reciente en GitHub muestra a constructores respondiendo
+con bancos de preguntas alineados al itinerario y guías de estudio, mientras los
+hilos de la comunidad siguen pidiendo cursos completos y exámenes de práctica
+creíbles.
 
-This curriculum fills that gap with open lessons and original questions. It
-does not reconstruct confidential items, treat anecdotes as specification, or
-claim that a raw practice percentage predicts the official scaled score.
+Este currículo cubre esa laguna con lecciones abiertas y preguntas originales. No
+reconstruye ítems confidenciales, no trata anécdotas como especificación ni afirma
+que un porcentaje bruto de práctica prediga la puntuación escalada oficial.
 
-- [Official certification FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications)
-- [Official certification prep courses](https://anthropic-partners.skilljar.com/page/claude-certification-exam-prep-courses)
+- [Preguntas frecuentes oficiales de certificación](https://anthropic-partners.skilljar.com/page/faq-certifications)
+- [Cursos oficiales de preparación para la certificación](https://anthropic-partners.skilljar.com/page/claude-certification-exam-prep-courses)
 
-## Stable Editorial Rules
+## Reglas editoriales estables
 
-1. Map coverage to the current public guide, not course folklore.
-2. Use recent community reports to find weak teaching surfaces, not exam answers.
-3. Prefer plausible decision tradeoffs over recall prompts.
-4. Require labs for behavior that can be executed and tested.
-5. Diagnose by domain, then prescribe exact lessons and artifacts.
-6. Show explanations only after an assessment is submitted.
-7. Keep exam eligibility, fees, policy, and product details dated and sourced.
-8. Never promise a pass or imply affiliation with Anthropic.
+1. Mapea la cobertura a la guía pública vigente, no al folclore de los cursos.
+2. Usa los informes recientes de la comunidad para encontrar superficies de enseñanza flojas, no respuestas de examen.
+3. Prefiere compromisos de decisión plausibles antes que preguntas de recuerdo.
+4. Exige laboratorios para el comportamiento que se puede ejecutar y probar.
+5. Diagnostica por dominio y después prescribe lecciones y artefactos exactos.
+6. Muestra las explicaciones solo después de enviar una evaluación.
+7. Mantén la elegibilidad, los precios, las políticas y los detalles de producto del examen con fecha y fuente.
+8. Nunca prometas aprobar ni impliques afiliación con Anthropic.

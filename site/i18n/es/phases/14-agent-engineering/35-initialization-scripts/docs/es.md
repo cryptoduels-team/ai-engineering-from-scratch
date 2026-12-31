@@ -2,10 +2,10 @@
 
 > Toda sesión que arranca en frío paga un peaje. El agente lee los mismos archivos, reintenta los mismos sondeos y redescubre los mismos caminos. Un script de init paga el peaje una vez y escribe las respuestas en el estado.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 32 (Banco de trabajo mínimo), Fase 14 · 34 (Memoria del repositorio)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 32 (Banco de trabajo mínimo), Fase 14 · 34 (Memoria del repositorio)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
@@ -24,12 +24,12 @@ La solución es un solo script de inicialización que se ejecuta antes de que el
 
 ```mermaid
 flowchart TD
-  Start[Session Start] --> Init[init_agent.py]
-  Init --> Probes[probe runtime / deps / paths / env / tests]
+  Start[Inicio de sesión] --> Init[init_agent.py]
+  Init --> Probes[Comprobar entorno, dependencias,<br/>rutas, variables y pruebas]
   Probes --> Report[init_report.json]
-  Report --> Decision{healthy?}
-  Decision -- yes --> Agent[Agent Loop]
-  Decision -- no --> Halt[fail loud, halt, surface to human]
+  Report --> Decision{¿Funciona correctamente?}
+  Decision -- Sí --> Agent[Bucle del agente]
+  Decision -- No --> Halt[Detener la ejecución<br/>y avisar del fallo al usuario]
 ```
 
 ### Qué sondea el script de init

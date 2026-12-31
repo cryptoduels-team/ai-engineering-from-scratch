@@ -1,4 +1,4 @@
-# Cálculo para Machine Learning
+# Cálculo para el aprendizaje automático
 
 > Las derivadas te indican hacia dónde está la pendiente descendente. Eso es todo lo que una red neuronal necesita para aprender.
 
@@ -54,8 +54,8 @@ Las funciones reales tienen muchas entradas. La pérdida de una red neuronal dep
 ```math
 \begin{aligned}
 f(x, y) &= x^2 + 3xy + y^2 \\[4pt]
-\frac{\partial f}{\partial x} &= 2x + 3y \quad \text{(treat } y \text{ as a constant)} \\
-\frac{\partial f}{\partial y} &= 3x + 2y \quad \text{(treat } x \text{ as a constant)}
+\frac{\partial f}{\partial x} &= 2x + 3y \quad \text{(trata } y \text{ como constante)} \\
+\frac{\partial f}{\partial y} &= 3x + 2y \quad \text{(trata } x \text{ como constante)}
 \end{aligned}
 ```
 
@@ -87,14 +87,14 @@ Esto es el descenso por gradiente en una imagen. Calcula el gradiente, cámbiale
 Entrenar una red neuronal es optimización. Tienes una función de pérdida $L(w_1, w_2, \ldots, w_n)$ que mide cuán equivocado está el modelo. Quieres minimizarla.
 
 ```
-Gradient descent update rule:
+Regla de actualización del descenso de gradiente:
 
   w_new = w_old - learning_rate * dL/dw
 
-For every weight:
-  1. Compute the partial derivative of loss with respect to that weight
-  2. Subtract a small multiple of it from the weight
-  3. Repeat
+Para cada peso:
+  1. Calcula la derivada parcial de la pérdida respecto a ese peso
+  2. Réstale un múltiplo pequeño de ella al peso
+  3. Repite
 ```
 
 La tasa de aprendizaje controla el tamaño del paso. Si es demasiado grande, te pasas del mínimo. Si es demasiado pequeña, avanzas a rastras.
@@ -120,13 +120,13 @@ Analítica: aplicar las reglas del cálculo a mano. Para $f(x) = x^2$, la deriva
 Numérica: aproximar usando la definición. Calcula $f(x+h)$ y $f(x-h)$ para un $h$ diminuto y usa la diferencia.
 
 ```
-Numerical (central difference):
+Numérica (diferencia central):
 
 f'(x) ~= f(x + h) - f(x - h)
           -----------------------
                   2h
 
-h = 0.0001 works well in practice
+h = 0.0001 funciona bien en la práctica
 ```
 
 Las derivadas numéricas son más lentas, pero funcionan para cualquier función. Las derivadas analíticas son rápidas, pero requieren derivar la fórmula. Los frameworks de redes neuronales usan un tercer enfoque: la diferenciación automática, que calcula derivadas exactas de manera mecánica. Lo verás en la Fase 3.
@@ -136,15 +136,15 @@ Las derivadas numéricas son más lentas, pero funcionan para cualquier función
 Estas son las derivadas que verás una y otra vez en ML.
 
 ```
-Function        Derivative       Used in
---------        ----------       -------
-f(x) = x^2     f'(x) = 2x      Loss functions (MSE)
-f(x) = wx + b  f'(w) = x        Linear layer (gradient w.r.t. weight)
-                f'(b) = 1        Linear layer (gradient w.r.t. bias)
-                f'(x) = w        Linear layer (gradient w.r.t. input)
-f(x) = e^x     f'(x) = e^x     Softmax, attention
-f(x) = ln(x)   f'(x) = 1/x     Cross-entropy loss
-f(x) = 1/(1+e^-x)  f'(x) = f(x)(1-f(x))   Sigmoid activation
+Función         Derivada        Se usa en
+--------        ----------      -------
+f(x) = x^2     f'(x) = 2x      Funciones de pérdida (MSE)
+f(x) = wx + b  f'(w) = x        Capa lineal (gradiente respecto al peso)
+                f'(b) = 1        Capa lineal (gradiente respecto al sesgo)
+                f'(x) = w        Capa lineal (gradiente respecto a la entrada)
+f(x) = e^x     f'(x) = e^x     Softmax, atención
+f(x) = ln(x)   f'(x) = 1/x     Pérdida de entropía cruzada
+f(x) = 1/(1+e^-x)  f'(x) = f(x)(1-f(x))   Activación sigmoidea
 ```
 
 Para $f(x) = x^2$:
@@ -152,12 +152,12 @@ Para $f(x) = x^2$:
 ```
 f(x) = x^2    f'(x) = 2x
 
-  x    f(x)   f'(x)   meaning
-  -2    4      -4      slope tilts left (decreasing)
-  -1    1      -2      slope tilts left (decreasing)
-   0    0       0      flat (minimum!)
-   1    1       2      slope tilts right (increasing)
-   2    4       4      slope tilts right (increasing)
+  x    f(x)   f'(x)   significado
+  -2    4      -4      la pendiente se inclina a la izquierda (decreciente)
+  -1    1      -2      la pendiente se inclina a la izquierda (decreciente)
+   0    0       0      plano (¡mínimo!)
+   1    1       2      la pendiente se inclina a la derecha (creciente)
+   2    4       4      la pendiente se inclina a la derecha (creciente)
 ```
 
 Para $f(w) = wx + b$ con $x=3$, $b=1$:
@@ -165,8 +165,8 @@ Para $f(w) = wx + b$ con $x=3$, $b=1$:
 ```
 f(w) = 3w + 1    f'(w) = 3
 
-The derivative with respect to w is just x.
-If x is big, a small change in w causes a big change in output.
+La derivada respecto a w es simplemente x.
+Si x es grande, un cambio pequeño en w causa un cambio grande en la salida.
 ```
 
 ### La regla de la cadena
@@ -174,11 +174,11 @@ If x is big, a small change in w causes a big change in output.
 Cuando las funciones se componen, la regla de la cadena te dice cómo derivar.
 
 ```
-If y = f(g(x)), then dy/dx = f'(g(x)) * g'(x)
+Si y = f(g(x)), entonces dy/dx = f'(g(x)) * g'(x)
 
-Example: y = (3x + 1)^2
-  outer: f(u) = u^2       f'(u) = 2u
-  inner: g(x) = 3x + 1    g'(x) = 3
+Ejemplo: y = (3x + 1)^2
+  externa: f(u) = u^2       f'(u) = 2u
+  interna: g(x) = 3x + 1    g'(x) = 3
   dy/dx = 2(3x + 1) * 3 = 6(3x + 1)
 ```
 
@@ -217,8 +217,8 @@ d^2f/dx^2 = 2    d^2f/dy^2 = -2    d^2f/dxdy = 0
 H = | 2   0 |
     | 0  -2 |
 
-Eigenvalues: 2 and -2 (one positive, one negative)
---> Saddle point at (0, 0)
+Autovalores: 2 y -2 (uno positivo, uno negativo)
+--> Punto de silla en (0, 0)
 ```
 
 Compara con $f(x, y) = x^2 + y^2$ (un cuenco):
@@ -227,8 +227,8 @@ Compara con $f(x, y) = x^2 + y^2$ (un cuenco):
 H = | 2  0 |
     | 0  2 |
 
-Eigenvalues: 2 and 2 (both positive)
---> Local minimum at (0, 0)
+Autovalores: 2 y 2 (ambos positivos)
+--> Mínimo local en (0, 0)
 ```
 
 **Por qué importa la hessiana en ML:**
@@ -237,8 +237,8 @@ El método de Newton usa la hessiana para dar mejores pasos de optimización que
 
 ```math
 \begin{aligned}
-\text{Newton's update:} \quad & w_{\text{new}} = w_{\text{old}} - H^{-1} \cdot \text{gradient} \\
-\text{Gradient descent:} \quad & w_{\text{new}} = w_{\text{old}} - \text{lr} \cdot \text{gradient}
+\text{Actualización de Newton:} \quad & w_{\text{new}} = w_{\text{old}} - H^{-1} \cdot \text{gradiente} \\
+\text{Descenso por gradiente:} \quad & w_{\text{new}} = w_{\text{old}} - \text{lr} \cdot \text{gradiente}
 \end{aligned}
 ```
 
@@ -275,12 +275,12 @@ Cuantos más términos incluyas, mejor será la aproximación -- pero solo cerca
 - **Diseño de funciones de pérdida.** MSE y la entropía cruzada son suaves, lo que significa que sus desarrollos de Taylor se comportan bien. Esto no es una casualidad. Las pérdidas suaves hacen que la optimización sea predecible.
 
 ```
-Approximation order    What it captures    Optimization method
--------------------    -----------------   -------------------
-0th order (constant)   Just the value      Random search
-1st order (linear)     Slope               Gradient descent
-2nd order (quadratic)  Curvature           Newton's method
-Higher orders          Finer structure     Rarely used in ML
+Orden de aproximación   Qué captura          Método de optimización
+-------------------    -----------------    -------------------
+orden 0 (constante)    Solo el valor        Búsqueda aleatoria
+orden 1 (lineal)       Pendiente            Descenso de gradiente
+orden 2 (cuadrático)   Curvatura            Método de Newton
+órdenes superiores     Estructura más fina  Rara vez se usa en ML
 ```
 
 La idea clave: toda optimización basada en gradientes consiste en realidad en aproximar localmente la función de pérdida y dar un paso hacia el mínimo de esa aproximación.
@@ -318,7 +318,7 @@ Se usa en VAEs, destilación de conocimiento e inferencia bayesiana.
 **Constantes de normalización.** En inferencia bayesiana:
 
 ```math
-p(w \mid \text{data}) = \frac{p(\text{data} \mid w) \, p(w)}{\int p(\text{data} \mid w) \, p(w) \, dw}
+p(w \mid \text{datos}) = \frac{p(\text{datos} \mid w) \, p(w)}{\int p(\text{datos} \mid w) \, p(w) \, dw}
 ```
 
 El denominador es una integral sobre todos los valores posibles de los parámetros. A menudo es intratable, y por eso usamos aproximaciones como MCMC e inferencia variacional.
@@ -337,10 +337,10 @@ La regla de la cadena no solo se aplica a funciones escalares en una línea. En 
 
 ```mermaid
 graph LR
-    x["x (input)"] -->|"*w"| z1["z1 = w*x"]
+    x["x (entrada)"] -->|"*w"| z1["z1 = w*x"]
     z1 -->|"+b"| z2["z2 = w*x + b"]
     z2 -->|"sigmoid"| a["a = sigmoid(z2)"]
-    a -->|"loss fn"| L["L = -(y*log(a) + (1-y)*log(1-a))"]
+    a -->|"pérdida"| L["L = -(y*log(a) + (1-y)*log(1-a))"]
 ```
 
 La pasada hacia atrás calcula los gradientes de derecha a izquierda:
@@ -378,14 +378,14 @@ Cada peso de una red neuronal obtiene un gradiente. El gradiente te dice cómo a
 
 ```mermaid
 graph LR
-    subgraph Forward["Forward Pass"]
-        I["input"] --> W1["W1"] --> R["relu"] --> W2["W2"] --> S["softmax"] --> L["loss"]
+    subgraph Forward["Pasada hacia adelante"]
+        I["entrada"] --> W1["W1"] --> R["relu"] --> W2["W2"] --> S["softmax"] --> L["pérdida"]
     end
 ```
 
 ```mermaid
 graph RL
-    subgraph Backward["Backward Pass"]
+    subgraph Backward["Pasada hacia atrás"]
         dL["dL/dloss"] --> dW2["dL/dW2"] --> d2["..."] --> dW1["dL/dW1"]
     end
 ```

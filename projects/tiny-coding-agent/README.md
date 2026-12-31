@@ -1,48 +1,48 @@
-# Tiny Coding Agent
+# Agente de programación mínimo
 
-A repair agent that exposes the patch/test evidence trail and refuses unsupported success claims.
+Un agente de reparación que expone la evidencia de parches y pruebas y rechaza afirmaciones de éxito sin respaldo.
 
-The Orchard basket repair runs in a disposable copy of a trusted Python workspace. Resolve every requested file under that root before opening it. A path may look local while a symlink redirects it outside the workspace.
+La reparación del cesto de Orchard se ejecuta en una copia desechable de un espacio de trabajo Python confiable. Resuelve cada archivo solicitado bajo esa raíz antes de abrirlo. Una ruta puede parecer local mientras un enlace simbólico la redirige fuera del espacio de trabajo.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendizaje
 
-[The agent loop](../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md), [Data management](../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Language foundation: [Python data structures](https://docs.python.org/3/tutorial/datastructures.html).
+[El bucle del agente](../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md), [Gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Base del lenguaje: [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html).
 
-Use Python 3.10+ and its standard library. POSIX is required where the project uses file locks or process-group supervision.
+Usa Python 3.10+ y su biblioteca estándar. Se requiere POSIX donde el proyecto usa bloqueos de archivo o supervisión de grupos de procesos.
 
 ```bash
 python3 scripts/project_test.py tiny-coding-agent --init learning-artifacts/tiny-coding-agent
 python3 scripts/project_test.py tiny-coding-agent --stage 1 --path learning-artifacts/tiny-coding-agent
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Confine file tools to a workspace](stages/01-confine-paths/docs/en.md)
-2. [Apply exact patches with preconditions](stages/02-apply-exact-patches/docs/en.md)
-3. [Run real tests through one allowed command](stages/03-run-real-tests/docs/en.md)
-4. [Stop the coding loop on evidence or budget](stages/04-bound-the-loop/docs/en.md)
+1. [Confina las herramientas de archivo a un espacio de trabajo](stages/01-confine-paths/docs/en.md)
+2. [Aplica parches exactos con precondiciones](stages/02-apply-exact-patches/docs/en.md)
+3. [Ejecuta pruebas reales mediante un único comando permitido](stages/03-run-real-tests/docs/en.md)
+4. [Detén el bucle de programación ante evidencia o presupuesto](stages/04-bound-the-loop/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Reemplaza las rutas de muestra por tus propios archivos.
 
 ```bash
 python3 learning-artifacts/tiny-coding-agent/cli.py projects/tiny-coding-agent/examples/workspace projects/tiny-coding-agent/examples/proposals.json --copy-to basket-repair --out repair-trace.json
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/tiny-coding-agent` with `projects/tiny-coding-agent/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, reemplaza `learning-artifacts/tiny-coding-agent` por `projects/tiny-coding-agent/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-The CLI copies a trusted Python workspace to a new destination, then runs its tests as local code. The supplied proposal planner selects prewritten repairs from observed failures; it does not invent patches. POSIX process-group timeout stops descendants, but memory and output quotas require an OS-level runner.
+La CLI copia un espacio de trabajo Python confiable a un destino nuevo y después ejecuta sus pruebas como código local. El planificador de propuestas provisto selecciona reparaciones preescritas a partir de fallos observados; no inventa parches. El tiempo límite de grupo de procesos de POSIX detiene a los descendientes, pero las cuotas de memoria y salida requieren un ejecutor del sistema operativo.
 
 ```bash
 python3 scripts/project_test.py tiny-coding-agent --all --solution --strict
 python3 scripts/project_test.py tiny-coding-agent --all --path learning-artifacts/tiny-coding-agent --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y pruebas publicados son evidencia de regresión, no una certificación de producción ni un benchmark no visto.
 
-## Primary references
+## Referencias principales
 
-- [Mechanism and API reference](https://docs.python.org/3/library/subprocess.html)
+- [Referencia del mecanismo y de la API](https://docs.python.org/3/library/subprocess.html)

@@ -1,4 +1,4 @@
-CLIP entrena un codificador de imágenes y un codificador de texto juntos. En un lote de $N$ pares, la imagen $i$ empareja con el texto $i$ y con ningún otro texto. La pérdida acerca los pares emparejados y aleja los otros $N^2 - N$. La clasificación zero-shot y la búsqueda de imágenes usan ambas los embeddings que entrena esta pérdida.
+CLIP entrena un codificador de imágenes y un codificador de texto juntos. En un lote de $N$ pares, la imagen $i$ se empareja con el texto $i$ y con ningún otro texto. La pérdida acerca los pares emparejados y aleja los otros $N^2 - N$. La clasificación zero-shot y la búsqueda de imágenes usan ambas los embeddings que entrena esta pérdida.
 
 ## Tarea
 
@@ -26,14 +26,14 @@ $$\mathcal{L} = \frac{\mathcal{L}_{img} + \mathcal{L}_{txt}}{2}$$
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `image_emb` | array float | `(N, d)` | un embedding de imagen en cada fila |
-| `text_emb` | array float | `(N, d)` | un embedding de texto en cada fila, la fila $i$ empareja con la imagen $i$ |
+| `image_emb` | arreglo de tipo float | `(N, d)` | un embedding de imagen en cada fila |
+| `text_emb` | arreglo de tipo float | `(N, d)` | un embedding de texto en cada fila, la fila $i$ empareja con la imagen $i$ |
 | `temperature` | float | | $\tau > 0$, los logits se dividen por ella |
-| `logits` | array float | `(N, N)` | una matriz de logits, las filas son imágenes y las columnas textos |
+| `logits` | arreglo de tipo float | `(N, N)` | una matriz de logits, las filas son imágenes y las columnas textos |
 
-- `similarity_logits` devuelve un array float de forma `(N, N)`.
+- `similarity_logits` devuelve un arreglo de tipo float de forma `(N, N)`.
 - `symmetric_infonce` devuelve un float de Python.
-- `symmetric_infonce_grad` devuelve un array float de forma `(N, N)`.
+- `symmetric_infonce_grad` devuelve un arreglo de tipo float de forma `(N, N)`.
 
 ## Restricciones
 
@@ -42,7 +42,7 @@ $$\mathcal{L} = \frac{\mathcal{L}_{img} + \mathcal{L}_{txt}}{2}$$
 - `0.01 <= temperature <= 1`.
 - `symmetric_infonce` y su gradiente reciben logits finitos cualesquiera, con valores absolutos hasta 1000. Los resultados deben permanecer finitos.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

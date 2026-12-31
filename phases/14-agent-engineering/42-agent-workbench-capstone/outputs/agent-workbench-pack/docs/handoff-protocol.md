@@ -1,14 +1,14 @@
-# Handoff Protocol
+# Protocolo de handoff
 
-Every session ends with a handoff packet containing:
+Toda sesión termina con un paquete de handoff que contiene:
 
 - summary
 - changed_files
 - commands_run
 - failed_attempts
-- open_risks (severity + detail)
-- next_action (one concrete step)
-- verdict_pointer (paths to verification + review reports)
+- open_risks (severidad + detalle)
+- next_action (un paso concreto)
+- verdict_pointer (rutas a los informes de verificación + revisión)
 
-The packet ships as both handoff.md (humans) and handoff.json (next agent).
-Missing fields halt the session-end hook.
+El paquete se entrega como handoff.md (humanos) y handoff.json (siguiente agente).
+Si falta algún campo, el gancho de fin de sesión se detiene.

@@ -1,3 +1,3 @@
-`Accept(dir,id,body,now)(Entry,created,error)`; `LoadEntry(dir,id)(Entry,error)`. Entry stores schemaVersion, deliveryId, base64 body, sha256 and acceptedAt. `ErrConflict` identifies reused delivery IDs. Corrupt stored records fail closed.
+`Accept(dir,id,body,now)(Entry,created,error)`; `LoadEntry(dir,id)(Entry,error)`. La entrada guarda schemaVersion, deliveryId, el cuerpo en base64, sha256 y acceptedAt. `ErrConflict` identifica identificadores de entrega reutilizados. Los registros almacenados corruptos fallan de forma cerrada.
 
-Persist accepted identity and body before acknowledging delivery.
+Persiste la identidad y el cuerpo aceptados antes de confirmar la entrega.

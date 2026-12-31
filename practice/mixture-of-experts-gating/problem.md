@@ -1,4 +1,4 @@
-Una capa mixture of experts manda cada token a unos pocos expertos de entre muchos. Un router da un logit por experto. La capa conserva los k expertos principales y mezcla sus salidas con pesos de puerta. El paper del Switch Transformer añade una pérdida auxiliar para que el router reparta los tokens entre todos los expertos.
+Una capa de mezcla de expertos dirige cada token a unos pocos expertos de entre muchos. Un enrutador asigna un logit por experto. La capa conserva los k expertos principales y mezcla sus salidas con pesos de puerta. El artículo sobre Switch Transformer añade una pérdida auxiliar para que el enrutador reparta los tokens entre todos los expertos.
 
 ## Tarea
 
@@ -25,12 +25,12 @@ Con $k = 1` es la pérdida del paper. La pérdida es 1 cuando el router es unifo
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `logits` | array float | `(T, E)` | el logit del router de cada token para cada experto |
+| `logits` | arreglo de tipo float | `(T, E)` | el logit del router de cada token para cada experto |
 | `top_k` | int | | el número de expertos por token |
 
 - `route` devuelve una tupla `(top_idx, gates)`.
-- `top_idx` es un array int de forma `(T, top_k)`. La fila `t` contiene los índices de los expertos elegidos, mayor logit primero.
-- `gates` es un array float de forma `(T, top_k)`.
+- `top_idx` es un arreglo de tipo int de forma `(T, top_k)`. La fila `t` contiene los índices de los expertos elegidos, mayor logit primero.
+- `gates` es un arreglo de tipo float de forma `(T, top_k)`.
 - `load_balancing_loss` devuelve un float de Python.
 
 ## Restricciones
@@ -39,7 +39,7 @@ Con $k = 1` es la pérdida del paper. La pérdida es 1 cuando el router es unifo
 - Los logits pueden llegar a un valor absoluto de 1000. Las puertas deben permanecer finitas.
 - $f_i$ viene de conteos. No uses las probabilidades para $f_i$.
 - No cambies el array de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

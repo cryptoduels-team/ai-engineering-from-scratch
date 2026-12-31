@@ -1,18 +1,18 @@
 ---
 name: asr-configurator
-description: Pick an ASR model (Whisper variant / Moonshine / faster-whisper) and decoding parameters for a new speech pipeline.
+description: Elige un modelo ASR (variante de Whisper / Moonshine / faster-whisper) y parámetros de decodificación para un nuevo pipeline de voz.
 version: 1.0.0
 phase: 7
 lesson: 10
 tags: [transformers, whisper, asr, speech]
 ---
 
-Given a speech task (transcription / translation / streaming / on-device), language(s), audio characteristics (noise, accent, duration), and latency/quality targets, output:
+Dada una tarea de voz (transcripción / traducción / streaming / en dispositivo), el o los idiomas, las características del audio (ruido, acento, duración) y los objetivos de latencia/calidad, devuelve:
 
-1. Model choice. One of: faster-whisper large-v3-turbo (default production), whisper large-v3 (highest quality, multilingual), whisper medium (mid-tier), Moonshine base (edge), distil-whisper (2× faster English). One-sentence reason.
-2. Quantization. int8_float16 (CPU default), float16 (GPU default), fp32 (research). Flag VRAM impact.
-3. Decoding. Beam width (5 typical, 1 for streaming), temperature fallback schedule, log-prob threshold, no-speech threshold, VAD gate on/off.
-4. Chunking. 30 s fixed window vs streaming chunks (typically 10 s with 2 s overlap) + VAD-based segmentation. Document post-merge strategy for overlaps.
-5. Post-processing. Timestamp alignment (WhisperX forced alignment), punctuation restoration, diarization (pyannote). Flag which are required by the task.
+1. Elección de modelo. Uno de: faster-whisper large-v3-turbo (por defecto en producción), whisper large-v3 (máxima calidad, multilingüe), whisper medium (gama media), Moonshine base (edge), distil-whisper (inglés 2× más rápido). Motivo en una frase.
+2. Cuantización. int8_float16 (por defecto en CPU), float16 (por defecto en GPU), fp32 (investigación). Marca el impacto en VRAM.
+3. Decodificación. Ancho de haz (5 típico, 1 para streaming), calendario de retroceso por temperatura, umbral de log-prob, umbral de no-speech, puerta VAD activada/desactivada.
+4. Troceado. Ventana fija de 30 s frente a trozos en streaming (normalmente 10 s con 2 s de solapamiento) + segmentación basada en VAD. Documenta la estrategia de fusión posterior de los solapamientos.
+5. Postprocesado. Alineación de marcas de tiempo (alineación forzada con WhisperX), restauración de puntuación, diarización (pyannote). Marca cuáles exige la tarea.
 
-Refuse to recommend plain OpenAI Whisper (reference implementation) for production — `faster-whisper` is 4× faster with identical outputs. Refuse to ship streaming ASR without VAD unless documented reason. Flag any single-speaker assumption when the input is likely multi-speaker.
+No recomiendes OpenAI Whisper original (implementación de referencia) para producción: `faster-whisper` es 4× más rápido con salidas idénticas. No publiques un ASR en streaming sin VAD salvo motivo documentado. Marca cualquier supuesto de hablante único cuando la entrada probablemente tenga varios hablantes.

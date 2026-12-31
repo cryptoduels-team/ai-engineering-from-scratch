@@ -1,0 +1,90 @@
+{
+  "lesson": "42-agent-workbench-capstone",
+  "title": "Proyecto final: Distribuye un paquete reutilizable de workbench de agentes",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué produce el proyecto final?",
+      "options": [
+        "Un panel de monitoreo",
+        "Un directorio drop-in versionado (agent-workbench-pack/) con las siete superficies más un bin/install.sh que las instala de forma idempotente",
+        "Un artículo de investigación",
+        "Un nuevo LLM"
+      ],
+      "correct": 1,
+      "explanation": "El pack es la receta; cada instalación es una porción."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál NO forma parte de la estructura del pack?",
+      "options": [
+        "vendor_proprietary_weights/",
+        "schemas/",
+        "AGENTS.md + docs/",
+        "scripts/"
+      ],
+      "correct": 0,
+      "explanation": "La estructura del pack es AGENTS.md, docs/, schemas/, scripts/, bin/, README.md. El pack no depende de ningún framework ni de ningún proveedor."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el pack incluye un archivo VERSION?",
+      "options": [
+        "Para medir el IQ del agente",
+        "Por SEO",
+        "Para hacer publicidad en Hacker News",
+        "Los incrementos mayores (major) para cambios de esquema o scripts que requieren migraciones; los menores (minor) para adiciones; los parches (patch) para cambios solo de documentación; el repositorio destino registra con qué versión se instaló"
+      ],
+      "correct": 3,
+      "explanation": "La misma forma que npm, Cargo, pyproject.toml; VERSION es el contrato, no el marketing."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se ve la distribución entre herramientas en este pack?",
+      "options": [
+        "Un solo archivo fuente con symlinks (ln -s AGENTS.md CLAUDE.md, .cursor/rules/, .github/copilot-instructions.md) para que la misma fuente se difunda a todos los agentes de codificación",
+        "Una copia manual por herramienta",
+        "Escribir la ruta de cada herramienta directamente en el código",
+        "Un bloqueo de proveedor por herramienta"
+      ],
+      "correct": 0,
+      "explanation": "El nx ai-setup de Nx es la referencia; el instalador del pack hace lo mismo con symlinks."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué comportamiento recomienda la lección para el desinstalador?",
+      "options": [
+        "Eliminar solo la documentación",
+        "Rechazar si hay un estado no trivial; nunca eliminar el agent_state.json, el task_board.json ni outputs/ del usuario; solo eliminar esquemas, scripts, docs y AGENTS.md (con opción de exclusión)",
+        "Eliminar todo, incluido el estado",
+        "Desactivar git"
+      ],
+      "correct": 1,
+      "explanation": "El estado pertenece al usuario; el pack no lo posee."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué queda FUERA del pack?",
+      "options": [
+        "Scripts",
+        "Esquemas",
+        "Tareas específicas del proyecto, llamadas al SDK del proveedor, textos de incorporación del equipo: el pack es agnóstico del framework y vive junto a la incorporación, no dentro de ella",
+        "El instalador"
+      ],
+      "correct": 2,
+      "explanation": "Las tareas pertenecen al tablero del repo de destino, no al pack; las llamadas al SDK del proveedor atarían el pack a un solo framework."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué canal llega el pack a muchos agentes de código a la vez?",
+      "options": [
+        "La distribución al estilo SkillKit (skillkit install agent-workbench-pack) lo instala en 32 agentes de IA desde una única fuente",
+        "Adjunto por correo electrónico",
+        "Copia manual",
+        "Solo las notas de la versión en GitHub"
+      ],
+      "correct": 0,
+      "explanation": "El repo del pack es la fuente de verdad; SkillKit es el canal de distribución; la dependencia del proveedor desaparece."
+    }
+  ]
+}

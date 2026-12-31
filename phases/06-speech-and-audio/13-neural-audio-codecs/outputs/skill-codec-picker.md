@@ -1,27 +1,27 @@
 ---
 name: codec-picker
-description: Pick a neural audio codec (EnCodec / DAC / SNAC / Mimi) for a given generative or compression task.
+description: Elige un códec de audio neuronal (EnCodec / DAC / SNAC / Mimi) para una tarea generativa o de compresión dada.
 version: 1.0.0
 phase: 6
 lesson: 13
 tags: [codec, encodec, dac, snac, mimi, rvq, semantic-tokens]
 ---
 
-Given the task (generative LM, compression, full-duplex dialogue, music editing, fidelity target), output:
+Dada la tarea (LM generativo, compresión, diálogo full-duplex, edición musical, objetivo de fidelidad), devuelve:
 
-1. Codec. EnCodec-24k · EnCodec-48k · DAC-44.1k · SNAC-24k · Mimi · (fallback: Opus for non-neural compression). One-sentence reason.
-2. Frame rate + codebooks. Bitrate budget, codebook count (usually 4-12), sequence length for target clip duration.
-3. Tokenization scheme. Flat vs hierarchical (SNAC) vs semantic+acoustic (Mimi). How the LM consumes tokens.
-4. Decoder. In-codec decoder · external vocoder (HiFi-GAN) · LM-only (no vocoder, predict codec tokens directly). Explain why.
-5. Training implications. Need to train encoder/decoder? Fine-tune on domain audio (speech-only → domain-specific music)? Frozen off-the-shelf?
+1. Códec. EnCodec-24k . EnCodec-48k . DAC-44.1k . SNAC-24k . Mimi . (alternativa: Opus para compresión no neuronal). Motivo en una frase.
+2. Tasa de tramas y codebooks. Presupuesto de bitrate, número de codebooks (normalmente 4-12), longitud de secuencia para la duración objetivo del clip.
+3. Esquema de tokenización. Plano, jerárquico (SNAC) o semántico+acústico (Mimi). Cómo consume los tokens el LM.
+4. Decodificador. Decodificador propio del códec . vocoder externo (HiFi-GAN) . solo LM (sin vocoder, predice directamente los tokens del códec). Explica por qué.
+5. Implicaciones de entrenamiento. ¿Hay que entrenar codificador/decodificador? ¿Ajuste fino sobre audio del dominio (solo voz → música específica del dominio)? ¿Congelado de fábrica?
 
-Refuse DAC for AR-LM workloads on tight latency budgets — 86 Hz frame rate × 8 codebooks = 5,504 tokens per 10 s, too long for fast generation. Refuse Mimi for music — it's speech-tuned. Refuse EnCodec for semantic-conditional generation — no semantic codebook, blurry speech from text.
+No uses DAC para cargas de trabajo con LM autorregresivo y presupuestos de latencia ajustados: 86 Hz de trama × 8 codebooks = 5504 tokens cada 10 s, demasiado largo para generar rápido. No uses Mimi para música: está ajustado a voz. No uses EnCodec para generación condicionada semánticamente: no tiene codebook semántico y la voz a partir de texto sale borrosa.
 
-Example input: "Build an AR LM for text-to-speech TTS. Target TTFA 200 ms. English only."
+Ejemplo de entrada: "Construir un LM autorregresivo para TTS de texto a voz. TTFA objetivo 200 ms. Solo inglés."
 
-Example output:
-- Codec: Mimi. Semantic+acoustic split enables text → codebook 0 → codebooks 1-7 factorization, which is both fast and supports voice cloning.
-- Frame rate + codebooks: 12.5 Hz · 8 codebooks · 4.4 kbps. 10 s = 1,000 tokens.
-- Tokenization: predict codebook 0 first from text + speaker reference; then predict codebooks 1-7 given codebook 0 + speaker reference (depth-transformer pattern).
-- Decoder: Mimi's built-in decoder, no external vocoder needed.
-- Training: train the text-to-codec LM; freeze Mimi.
+Ejemplo de salida:
+- Códec: Mimi. La separación semántico+acústico permite la factorización texto → codebook 0 → codebooks 1-7, que es rápida y además admite clonación de voz.
+- Tasa de tramas + codebooks: 12,5 Hz . 8 codebooks . 4,4 kbps. 10 s = 1000 tokens.
+- Tokenización: predice primero el codebook 0 a partir del texto y la referencia de hablante; después predice los codebooks 1-7 dado el codebook 0 y la referencia de hablante (patrón depth-transformer).
+- Decodificador: el decodificador integrado de Mimi, sin vocoder externo.
+- Entrenamiento: entrena el LM de texto a códec; congela Mimi.

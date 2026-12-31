@@ -1,47 +1,47 @@
 ---
 name: llm-observability
-description: Build a self-hosted LLM observability dashboard that ingests OpenTelemetry GenAI spans, runs evals, and catches injected regressions in under five minutes.
+description: Construye un tablero de observabilidad de LLM autoalojado que ingesta spans GenAI de OpenTelemetry, ejecuta evaluaciones y detecta regresiones inyectadas en menos de cinco minutos.
 version: 1.0.0
 phase: 19
 lesson: 11
 tags: [capstone, observability, otel, langfuse, phoenix, evals, drift, clickhouse]
 ---
 
-Given production LLM traffic across at least six SDK families (OpenAI, Anthropic, Google GenAI, LangChain, LlamaIndex, vLLM), deploy a self-hosted observability plane that ingests OTLP GenAI-semconv spans, runs evals, detects drift, and alerts.
+Dado tráfico de LLM en producción de al menos seis familias de SDK (OpenAI, Anthropic, Google GenAI, LangChain, LlamaIndex, vLLM), despliega un plano de observabilidad autoalojado que ingeste spans OTLP con las convenciones semánticas de GenAI, ejecute evaluaciones, detecte deriva y alerte.
 
-Build plan:
+Plan de construcción:
 
-1. OpenTelemetry Collector with OTLP HTTP receiver, tail-sampling processor (keep 100% errors, 10% success, 100% high-toxicity/PII), exporters to ClickHouse + S3.
-2. ClickHouse span schema mirroring GenAI semconv: gen_ai.system, gen_ai.request.model, usage.input/output_tokens, latency_ms, user_id, app_id, plus JSON bag for prompts/completions.
-3. Postgres metadata store for apps, users, sessions, annotation queue.
-4. OpenLLMetry auto-instrumentation on a client app per SDK family; verify canonical spans land.
-5. DeepEval + RAGAS + Phoenix evaluator pack scheduled over sampled traces; custom LLM-judge for PII and off-policy.
-6. Weekly PSI / KL drift detector on pooled prompt embeddings; alert threshold 0.2.
-7. Prometheus exporter for eval score aggregates and latency percentiles; Alertmanager to Slack (warning) + PagerDuty (critical).
-8. Next.js 15 App Router dashboard: overview, trace search + waterfall, eval trends, drift chart, alerts.
-9. Regression probe: inject a response pattern that leaks fake SSNs 1% of the time; measure MTTD (time from deploy to alert fire).
+1. Colector de OpenTelemetry con receptor OTLP HTTP, procesador de muestreo en cola (conserva 100% de errores, 10% de éxitos y 100% de casos de alta toxicidad o PII) y exportadores a ClickHouse + S3.
+2. Esquema de spans en ClickHouse que replica las convenciones semánticas de GenAI: gen_ai.system, gen_ai.request.model, usage.input/output_tokens, latency_ms, user_id, app_id, más un bolso JSON para prompts y completions.
+3. Almacén de metadatos en Postgres para aplicaciones, usuarios, sesiones y cola de anotación.
+4. Auto-instrumentación con OpenLLMetry en una aplicación cliente por familia de SDK; verifica que lleguen los spans canónicos.
+5. Paquete de evaluadores DeepEval + RAGAS + Phoenix programado sobre trazas muestreadas; juez LLM propio para PII y casos fuera de política.
+6. Detector de deriva PSI / KL semanal sobre los embeddings de prompts agrupados; umbral de alerta 0.2.
+7. Exportador de Prometheus para los agregados de puntuaciones de evaluación y los percentiles de latencia; Alertmanager hacia Slack (aviso) y PagerDuty (crítico).
+8. Tablero en Next.js 15 App Router: visión general, búsqueda de trazas con cascada, tendencias de evaluación, gráfico de deriva y alertas.
+9. Sonda de regresión: inyecta un patrón de respuesta que filtra SSN ficticios el 1% de las veces; mide el MTTD (tiempo desde el despliegue hasta que se dispara la alerta).
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | Trace-schema coverage | Number of SDK families producing canonical GenAI spans (target 6+) |
-| 20 | Eval correctness | DeepEval / RAGAS scores vs hand-labeled set |
-| 20 | Dashboard UX | MTTD on injected regression (target under 5 minutes) |
-| 20 | Cost / scale | Sustained 1k spans/sec ingest without backlog |
-| 15 | Alerting + drift detection | Prometheus/Alertmanager chain exercised end to end |
+| 25 | Cobertura del esquema de trazas | Número de familias de SDK que producen spans canónicos de GenAI (objetivo 6+) |
+| 20 | Corrección de las evaluaciones | Puntuaciones de DeepEval / RAGAS frente a un conjunto etiquetado a mano |
+| 20 | Experiencia del tablero | MTTD ante la regresión inyectada (objetivo bajo 5 minutos) |
+| 20 | Costo y escala | Ingesta sostenida de 1k spans/s sin acumulación pendiente |
+| 15 | Alertas y detección de deriva | Cadena Prometheus/Alertmanager ejercitada de extremo a extremo |
 
-Hard rejects:
+Rechazos duros:
 
-- Span schemas that invent attribute names not in the OpenTelemetry GenAI semconv.
-- Tail-sampling policies that drop errors (a well-known anti-pattern).
-- Evals that run at ingest rate without sampling (unacceptable cost).
-- Dashboards that show "latency" without p50/p95/p99 separation.
+- Esquemas de spans que inventen nombres de atributos que no están en las convenciones semánticas de GenAI de OpenTelemetry.
+- Políticas de muestreo en cola que descarten errores (un antipatrón muy conocido).
+- Evaluaciones que se ejecuten a la tasa de ingesta sin muestreo (costo inaceptable).
+- Tableros que muestren "latencia" sin separar p50/p95/p99.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to persist prompts or completions without a PII redaction policy.
-- Refuse to claim "multi-SDK support" without a per-SDK canonical-span regression test.
-- Refuse to ship drift detection without a baseline window; zero-shot drift is useless.
+- Niégate a persistir prompts o completions sin una política de redacción de PII.
+- Niégate a afirmar "soporte para varios SDK" sin una prueba de regresión de spans canónicos por SDK.
+- Niégate a entregar detección de deriva sin una ventana de línea base; la deriva sin referencia es inútil.
 
-Output: a repo containing the collector config, the ClickHouse schema, the Next.js 15 dashboard, the eval jobs, the drift detector, the alerting chain, the 10k-trace demo dataset with annotated regressions, and a write-up documenting MTTD for the injected PII regression plus the top three dashboard UX improvements that dropped MTTD over iteration.
+Entrega: un repositorio con la configuración del colector, el esquema de ClickHouse, el tablero en Next.js 15, los trabajos de evaluación, el detector de deriva, la cadena de alertas, el conjunto de demostración de 10k trazas con regresiones anotadas y un informe que documente el MTTD de la regresión de PII inyectada, además de las tres mejoras principales del tablero que redujeron el MTTD a lo largo de la iteración.

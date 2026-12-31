@@ -20,7 +20,7 @@ Corres tres tiers en una plataforma de GPU serverless: usuarios de pago en un ch
 
 ## Respuesta corta
 
-Dale al chat de pago una o dos réplicas cálidas, porque su objetivo de primer token no puede absorber un cold start de minutos en un modelo grande. Dale a los usuarios de prueba un margen menor, o déjalos montar sobre la capacidad de sobra del pool de pago, y deja que el pipeline batch escale a cero, porque tolera un cold start de varios minutos. La aritmética es el precio horario de la GPU por las horas ociosas contra las requests que perderían el objetivo durante un cold start, y después de un mes comparas la utilización medida, el conteo de cold starts y el conteo de objetivos perdidos por tier.
+Dale al chat de pago una o dos réplicas cálidas, porque su objetivo de primer token no puede absorber un cold start de minutos en un modelo grande. Dale a los usuarios de prueba un margen menor, o déjalos montar sobre la capacidad de sobra del pool de pago, y deja que el pipeline batch escale a cero, porque tolera un cold start de varios minutos. La aritmética es el precio horario de la GPU por las horas ociosas contra las solicitudes que perderían el objetivo durante un cold start, y después de un mes comparas la utilización medida, el conteo de cold starts y el conteo de objetivos perdidos por tier.
 
 ## Respuesta completa
 
@@ -52,13 +52,13 @@ Las réplicas cálidas corren con alta utilización, que es donde el billing por
 - Cold starts por día y su duración.
 - Requests que perdieron el objetivo de primer token, y si cayeron dentro de un cold start.
 - Conversiones de prueba para sesiones que tocaron un cold start contra sesiones que no.
-- La tasa de requests de break-even por tier desde el simulador de la lección, contra la tasa medida.
+- La tasa de solicitudes de break-even por tier desde el simulador de la lección, contra la tasa medida.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué no darle a los usuarios de prueba el mismo warm pool que a los de pago? Expected: una réplica cálida cuesta un mes de horas GPU llegue o no tráfico de prueba. La decisión es la pérdida de conversión de un cold start contra ese costo, y el mes de medición la responde.
-- **Nivel 4:** ¿Cómo cambia la política un cold start de 15 segundos? Expected: los tiers que toleran segundos escalan a cero, así que el warm pool se achica a las rutas con objetivos de un segundo o dos.
-- **Nivel 4:** ¿Qué señal dice que un conteo de réplicas cálidas es muy bajo? Expected: la porción de requests que pierden el objetivo de primer token durante scale-outs, junto con el conteo de cold starts por día.
+- **Nivel 3:** ¿Por qué no darle a los usuarios de prueba el mismo warm pool que a los de pago? Esperado: una réplica cálida cuesta un mes de horas GPU llegue o no tráfico de prueba. La decisión es la pérdida de conversión de un cold start contra ese costo, y el mes de medición la responde.
+- **Nivel 4:** ¿Cómo cambia la política un cold start de 15 segundos? Esperado: los tiers que toleran segundos escalan a cero, así que el warm pool se achica a las rutas con objetivos de un segundo o dos.
+- **Nivel 4:** ¿Qué señal dice que un conteo de réplicas cálidas es muy bajo? Esperado: la porción de solicitudes que pierden el objetivo de primer token durante scale-outs, junto con el conteo de cold starts por día.
 
 ## Respuestas equivocadas
 

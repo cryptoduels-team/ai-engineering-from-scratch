@@ -9,7 +9,7 @@ Cuando dos fuentes discrepan, gana la de mayor rango, y la página lo dice.
 | Rango | Fuente | Qué toma el manual de ella |
 |---|---|---|
 | 1 | el código fuente de vLLM en el release 0.31.0 | cada valor por defecto, cada nombre de flag, y cada mecanismo en la Parte 8 |
-| 2 | nuestros propios runs en una NVIDIA L4 y un DGX Spark | cada número marcado como medido |
+| 2 | nuestras propias ejecuciones en una NVIDIA L4 y un DGX Spark | cada número marcado como medido |
 | 3 | los issues y pull requests de vLLM | las fallas conocidas y la historia de cada función |
 | 4 | las notas de versión de vLLM | qué agregó, cambió, o eliminó cada release |
 | 5 | la documentación de vLLM en el release 0.31.0 | comportamiento documentado, comprobado contra el código fuente |

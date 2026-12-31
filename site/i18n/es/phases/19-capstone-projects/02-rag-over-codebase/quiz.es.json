@@ -1,6 +1,6 @@
 {
   "lesson": "02-rag-over-codebase",
-  "title": "Capstone 02 — RAG over Codebase (Cross-Repo Semantic Search)",
+  "title": "Proyecto final 02 — RAG sobre base de código (búsqueda semántica entre repositorios)",
   "questions": [
     {
       "stage": "pre",
@@ -40,7 +40,7 @@
     },
     {
       "stage": "check",
-      "question": "¿Cuál es el papel del reranker cross-encoder después del paso de recuperación híbrida?",
+      "question": "¿Cuál es el papel del modelo de reordenación basado en un codificador cruzado después del paso de recuperación híbrida?",
       "options": [
         "Puntúa cada par consulta-candidato en conjunto, lo que da mayor precisión que el coseno por sí solo",
         "Reescribe los fragmentos para eliminar el código generado",

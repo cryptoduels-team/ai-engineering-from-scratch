@@ -1,1 +1,1 @@
-Implement optional-mastra/adapter.ts with createTicketWorkflow(tool, approved = false). Keep the scratch runtime passing. Install the pinned packages from the workspace root, then grade with --optional --strict as described in the stage lesson.
+Implementa optional-mastra/adapter.ts con createTicketWorkflow(tool, approved = false). Mantén en verde el entorno de ejecución de pruebas. Instala los paquetes fijados desde la raíz del espacio de trabajo y luego evalúa con --optional --strict como se describe en la lección de la etapa.

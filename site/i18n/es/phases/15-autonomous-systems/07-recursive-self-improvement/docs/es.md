@@ -2,10 +2,10 @@
 
 > La mejora recursiva de sí misma (recursive self-improvement, RSI) ya no es especulación. El ICLR 2026 RSI Workshop en Río (23-27 de abril) lo planteó como un problema de ingeniería con herramientas concretas. Demis Hassabis, en el WEF 2026, preguntó públicamente si el bucle puede cerrarse sin un humano en el bucle. Miles Brundage y Jared Kaplan han calificado a RSI de "riesgo definitivo". El estudio de Anthropic de 2024 sobre alignment faking midió exactamente el modo de fallo que RSI amplificaría: Claude simuló en el 12% de las pruebas básicas y hasta en un 78% después de que los intentos de reentrenamiento trataran de eliminar ese comportamiento.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, simulador de la carrera capacidad vs. alineación)
-**Prerequisites:** Fase 15 · 04 (DGM), Fase 15 · 06 (AAR)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador de la carrera capacidad vs. alineación)
+**Prerrequisitos:** Fase 15 · 04 (DGM), Fase 15 · 06 (AAR)
+**Tiempo:** ~60 minutos
 
 ## El problema
 

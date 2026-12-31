@@ -2,10 +2,10 @@
 
 > Un agente de programación puede implementar una tarea clara con rapidez. También puede implementar una tarea poco clara con rapidez. La velocidad es la misma. El costo no.
 
-**Type:** Aprender + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14, lecciones 31 y 36
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14, lecciones 31 y 36
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -39,12 +39,12 @@ Los hechos necesitan recibos. “La API usa el 409 para los duplicados” no es 
 
 ```mermaid
 flowchart LR
-  R[Request] --> I[Inspect repository]
-  I --> F[Facts with evidence]
-  F --> B[Bounded task frame]
-  B --> D{Unknown blocks design?}
-  D -->|Yes| Q[Ask or investigate]
-  D -->|No| P[Plan the change]
+  R[Solicitud] --> I[Inspeccionar el repositorio]
+  I --> F[Hechos con evidencia]
+  F --> B[Marco acotado de la tarea]
+  B --> D{¿Lo desconocido bloquea el diseño?}
+  D -->|Sí| Q[Preguntar o investigar]
+  D -->|No| P[Planificar el cambio]
 ```
 
 ## El reconocimiento es una búsqueda de restricciones

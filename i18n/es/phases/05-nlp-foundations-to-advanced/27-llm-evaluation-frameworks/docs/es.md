@@ -25,7 +25,7 @@ Los tres se apoyan en LLM-as-judge. Esta lección desarrolla la intuición sobre
 
 ## El concepto
 
-![Four evaluation dimensions, LLM-as-judge architecture](../assets/llm-evaluation.svg)
+![Cuatro dimensiones de evaluación y arquitectura con un LLM como juez](../assets/llm-evaluation.svg)
 
 **LLM-as-judge.** Sustituye una métrica estática por un LLM que puntúa las salidas dada una rúbrica. Dado `(query, context, answer)`, envía un prompt a un LLM juez: "Puntúa de 0 a 1 la fidelidad." Devuelve la puntuación.
 
@@ -66,8 +66,8 @@ nli = pipeline("text-classification",
                model="MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
                top_k=None)
 
-# `llm` is any callable: prompt str -> generated str.
-# Example: llm = lambda p: client.messages.create(model="claude-haiku-4-5", ...).content[0].text
+# `llm` es cualquier objeto invocable que recibe el prompt como str y devuelve el texto generado como str.
+# Ejemplo: llm = lambda p: client.messages.create(model="claude-haiku-4-5", ...).content[0].text
 LLM = Callable[[str], str]
 
 
@@ -99,7 +99,7 @@ Descompón la respuesta en afirmaciones atómicas. Verifica cada afirmación con
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-# encoder: any model implementing .encode(texts, normalize_embeddings=True) -> ndarray
+# encoder: cualquier modelo que implemente .encode(texts, normalize_embeddings=True) -> ndarray
 # e.g., encoder = SentenceTransformer("BAAI/bge-small-en-v1.5")
 
 def answer_relevance(question: str, answer: str, encoder, llm: LLM, n: int = 3) -> float:
@@ -186,7 +186,7 @@ El stack de 2026:
 | Compuertas de regresión en CI/CD | DeepEval + pytest |
 | Criterios personalizados del dominio | G-Eval dentro de DeepEval |
 | Monitorización online del tráfico en vivo | RAGAS en modo sin referencia |
-| Comprobaciones puntuales human-in-the-loop | LangSmith o Phoenix con UI de anotación |
+| Comprobaciones puntuales con intervención humana | LangSmith o Phoenix con UI de anotación |
 | Red-teaming / evaluación de seguridad | Promptfoo + DeepEval |
 
 Stack típico: RAGAS para monitorización, DeepEval para CI, G-Eval para dimensiones nuevas. Ejecuta los tres; discrepan de forma útil.
@@ -198,22 +198,22 @@ Guarda como `outputs/skill-eval-architect.md`:
 ```markdown
 ---
 name: eval-architect
-description: Design an LLM evaluation plan with calibrated judge and CI gates.
+description: Diseña un plan de evaluación de LLM con juez calibrado y controles en CI.
 version: 1.0.0
 phase: 5
 lesson: 27
 tags: [nlp, evaluation, rag]
 ---
 
-Given a use case (RAG / agent / generative task), output:
+Dado un caso de uso (RAG / agente / tarea generativa), devuelves:
 
-1. Metrics. Faithfulness / relevance / context-precision / context-recall + any custom G-Eval metrics with criteria.
-2. Judge model. Named model + version, rationale for cost vs accuracy.
-3. Calibration. Hand-labeled set size, target Spearman rho vs human > 0.7.
-4. Dataset versioning. Tag strategy, change log, stratification.
-5. CI gate. Thresholds per metric, regression-window logic, bottom-quantile alert.
+1. Métricas. Fidelidad / relevancia / precisión de contexto / recall de contexto + cualquier métrica G-Eval personalizada con sus criterios.
+2. Modelo juez. Modelo con nombre + versión, justificación de coste frente a exactitud.
+3. Calibración. Tamaño del conjunto etiquetado a mano, objetivo de rho de Spearman frente a humans > 0.7.
+4. Versionado del conjunto de datos. Estrategia de etiquetas, registro de cambios, estratificación.
+5. Control en CI. Umbrales por métrica, lógica de ventana de regresión, alerta por cuantil inferior.
 
-Refuse to rely on a judge untested against ≥50 human-labeled examples. Refuse self-evaluation (same model generates + judges). Refuse aggregate-only reporting without bottom-10% surfacing. Flag any pipeline where judge upgrade lands without parallel baseline eval.
+Rechaza confiar en un juez no probado contra ≥50 ejemplos etiquetados a mano. Rechaza la autoevaluación (el mismo modelo genera y juzga). Rechaza informar solo del agregado sin sacar a la luz el 10% inferior. Señala cualquier pipeline en el que una actualización del juez llega sin una evaluación paralela de línea base.
 ```
 
 ## Ejercicios
@@ -227,7 +227,7 @@ Refuse to rely on a judge untested against ≥50 human-labeled examples. Refuse 
 | Término | Lo que dice la gente | Qué significa en realidad |
 |------|-----------------|-----------------------|
 | LLM-as-judge | Puntuar con un LLM | Envía un prompt a un modelo juez para que puntúe salidas de 0 a 1 dada una rúbrica. |
-| RAGAS | La librería de métricas de RAG | Framework de evaluación open-source con 4 métricas de RAG sin referencia. |
+| RAGAS | La biblioteca de métricas de RAG | Framework de evaluación open-source con 4 métricas de RAG sin referencia. |
 | Fidelidad | ¿Está fundamentada la respuesta? | Fracción de las afirmaciones de la respuesta que el contexto recuperado implica. |
 | Precisión del contexto | ¿Eran relevantes los chunks recuperados? | Fracción de los chunks del top-K que de verdad importaban. |
 | Recall del contexto | ¿La recuperación encontró todo? | Fracción de las afirmaciones de la respuesta gold respaldadas por los chunks recuperados. |

@@ -1,41 +1,41 @@
 ---
 name: obs-platform-wiring
-description: Pick an observability platform (Langfuse, Phoenix, Opik, Datadog) and wire traces + evals + prompt versions into an existing agent.
+description: Elige una plataforma de observabilidad (Langfuse, Phoenix, Opik, Datadog) y cablea trazas + evaluaciones + versiones de prompts en un agente existente.
 version: 1.0.0
 phase: 14
 lesson: 24
 tags: [observability, langfuse, phoenix, opik, datadog, tracing]
 ---
 
-Given an agent runtime and product requirements, pick an observability platform and scaffold the wiring.
+Dados un runtime de agente y los requisitos del producto, elige una plataforma de observabilidad y arma el esqueleto del cableado.
 
-Decision:
+Decisión:
 
-1. Need prompt management + session replay in one place -> **Langfuse**.
-2. Need deep RAG relevancy + drift/anomaly detection -> **Phoenix**.
-3. Need automated prompt optimization + PII guardrails -> **Opik**.
-4. Already run Datadog -> **Datadog LLM Observability** (maps GenAI natively from v1.37+).
-5. Need ELv2-free license -> **Langfuse** (MIT) or **Opik** (Apache 2.0); avoid Phoenix for pure OSS distribution.
+1. ¿Necesitas gestión de prompts + repetición de sesiones en un solo lugar? -> **Langfuse**.
+2. ¿Necesitas relevancia RAG profunda + detección de deriva/anomalías? -> **Phoenix**.
+3. ¿Necesitas optimización automática de prompts + salvaguardas de PII? -> **Opik**.
+4. ¿Ya usas Datadog? -> **Datadog LLM Observability** (mapea GenAI de forma nativa desde la v1.37+).
+5. ¿Necesitas una licencia sin ELv2? -> **Langfuse** (MIT) u **Opik** (Apache 2.0); evita Phoenix para distribución puramente OSS.
 
 Produce:
 
-1. OTel GenAI instrumentation (Lesson 23) — this is the common substrate.
-2. Platform-specific SDK or OTel exporter configuration.
-3. LLM-judge rubric for your domain (factual correctness, scope, tone, refusal quality).
-4. Prompt versioning wired to traces (Langfuse) or trace clustering config (Phoenix) or experiment definitions (Opik).
-5. Guardrails on logged content: PII redaction, secret scrubbing.
-6. Dashboards: session health, failure taxonomy, latency distribution, cost per session.
+1. Instrumentación de OTel GenAI (Lección 23): este es el sustrato común.
+2. Configuración del SDK específico de la plataforma o del exportador de OTel.
+3. Rúbrica de juez LLM para tu dominio (corrección factual, alcance, tono, calidad del rechazo).
+4. Versionado de prompts cableado a las trazas (Langfuse), configuración de agrupamiento de trazas (Phoenix) o definiciones de experimentos (Opik).
+5. Salvaguardas sobre el contenido registrado: redacción de PII y limpieza de secretos.
+6. Paneles: salud de sesiones, taxonomía de fallos, distribución de latencia y coste por sesión.
 
-Hard rejects:
+Rechazos duros:
 
-- Shipping without evals. Tracing alone is expensive logging.
-- Using a self-written LLM-judge with no external verification. CRITIC pattern (Lesson 05): judges need external tools for factual grounding.
-- Storing PII in span bodies. Always external store + reference IDs.
+- Entregar sin evaluaciones. El trazado por sí solo es logging caro.
+- Usar un juez LLM escrito a mano sin verificación externa. Patrón CRITIC (Lección 05): los jueces necesitan herramientas externas para el anclaje factual.
+- Guardar PII en los cuerpos de los spans. Siempre almacén externo + IDs de referencia.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the user asks for "one platform for everything," refuse and offer the decision above. No single platform dominates all three axes.
-- If the product has no acceptance criteria for each agent task, refuse to ship evals. An LLM-judge needs a rubric; a rubric needs product decisions.
-- If the user wants "no sampling, capture everything," refuse. Trace volume scales linearly with traffic; sampling (head-based or tail-based) is required at scale.
+- Si el usuario pide "una plataforma para todo", rechaza y ofrece la decisión anterior. Ninguna plataforma domina los tres ejes.
+- Si el producto no tiene criterios de aceptación para cada tarea de agente, rechaza entregar evaluaciones. Un juez LLM necesita una rúbrica; una rúbrica necesita decisiones de producto.
+- Si el usuario quiere "sin muestreo, captúralo todo", rechaza. El volumen de trazas escala linealmente con el tráfico; el muestreo (por cabecera o por cola) es necesario a escala.
 
-Output: `instrumentation.py`, `judge.py`, `dashboards.md`, `README.md` explaining platform choice, rubric, sampling strategy, and incident response. End with "what to read next" pointing to Lesson 30 (eval-driven development) or Lesson 26 (failure-mode taxonomy).
+Salida: `instrumentation.py`, `judge.py`, `dashboards.md` y `README.md` que explique la elección de plataforma, la rúbrica, la estrategia de muestreo y la respuesta a incidentes. Termina con "qué leer a continuación" que remita a la Lección 30 (desarrollo guiado por evaluaciones) o a la Lección 26 (taxonomía de modos de fallo).

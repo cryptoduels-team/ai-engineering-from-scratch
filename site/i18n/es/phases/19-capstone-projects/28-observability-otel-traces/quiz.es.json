@@ -1,6 +1,6 @@
 {
   "lesson": "phase-19/28-observability-otel-traces",
-  "title": "Observability: OTel GenAI Spans and Prometheus Metrics",
+  "title": "Lección de proyecto final 28: Observabilidad con spans de OTel GenAI y métricas de Prometheus",
   "questions": [
     {
       "stage": "pre",

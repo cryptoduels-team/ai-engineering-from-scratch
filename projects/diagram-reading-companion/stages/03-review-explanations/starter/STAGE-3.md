@@ -1,3 +1,3 @@
-# Review explanations and reading order
+# Revisa las explicaciones y el orden de lectura
 
-Keep the main.ts implementation from the previous stage. Add the functions documented in ../stages/03-review-explanations/docs/en.md from the repository. The initial workspace already declares every public signature.
+Conserva la implementación de main.ts de la etapa anterior. Agrega las funciones documentadas en ../stages/03-review-explanations/docs/en.md del repositorio. El espacio de trabajo inicial ya declara cada firma pública.

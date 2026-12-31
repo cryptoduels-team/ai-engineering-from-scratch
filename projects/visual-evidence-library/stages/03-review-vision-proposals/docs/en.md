@@ -1,67 +1,67 @@
-# Keep extraction proposals separate from labels
+# Mantén las propuestas de extracción separadas de las etiquetas
 
-> Call an optional vision endpoint and require review before indexing.
+> Llama a un extremo de visión opcional y exige revisión antes de indexar.
 
-**Type:** Build  
-**Language:** Python  
-**Stage:** 3 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Python  
+**Etapa:** 3 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-A model can propose visible text and can also classify an image as a sign or diagram. These are different outputs. A classification label has no text rectangle and must never become OCR evidence. Validate the transport and schema first, then require a person to inspect each proposed text span against the image.
+Un modelo puede proponer texto visible y también clasificar una imagen como cartel o diagrama. Son salidas distintas. Una etiqueta de clasificación no tiene rectángulo de texto y nunca debe convertirse en evidencia OCR. Valida primero el transporte y el esquema, y luego exige que una persona inspeccione cada tramo de texto propuesto contra la imagen.
 
 ```figure
 pj-visual-evidence-library-3
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-A provider returning regions=[{text: Return tools, bbox: [40,120,200,40]}] and labels=[notice] yields one model-proposed region with reviewed=False. The label notice stays in classification_labels. If a proposed box extends beyond the image, reject the proposal rather than clipping it into apparent validity.
+Un proveedor que devuelve regions=[{text: Return tools, bbox: [40,120,200,40]}] y labels=[notice] produce una región propuesta por el modelo con reviewed=False. La etiqueta notice permanece en classification_labels. Si un cuadro propuesto se sale de la imagen, rechaza la propuesta en lugar de recortarla hasta que parezca válida.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Guarda el resultado esperado junto a tu implementación para poder distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `validate_proposal(proposal: dict, width: int, height: int) -> dict`
 - `request_vision(path, endpoint, model, width, height, api_key="") -> dict`
 
-Return regions, classification_labels, status=review-required and a clear warning. Region IDs are assigned deterministically. Reject malformed, empty or out-of-bounds regions and nonstring labels. The HTTP adapter sends actual image bytes in a data URL to the configured chat-completions endpoint, with a timeout and response-size check. Support only PNG/JPEG uploads with matching signatures; SVG fixtures remain offline.
+Devuelve regions, classification_labels, status=review-required y un aviso claro. Los ID de región se asignan de forma determinista. Rechaza regiones mal formadas, vacías o fuera de límites y etiquetas que no sean cadenas. El adaptador HTTP envía los bytes reales de la imagen en una URL de datos al extremo de chat-completions configurado, con un timeout y una comprobación del tamaño de la respuesta. Admite solo cargas PNG/JPEG con firmas coincidentes; los fixtures SVG siguen sin conexión.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Conserva el funcionamiento de las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje y deja la solución de referencia cerrada mientras recorres el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Make the provider URL explicit. In tests, inspect the JSON request and return a controlled envelope with choices[0].message.content. A passing mock or local-wire test proves serialization and validation, not that a real model reads text accurately.
+Haz explícita la URL del proveedor. En las pruebas, inspecciona la solicitud JSON y devuelve un sobre controlado con choices[0].message.content. Una prueba con mock o de cable local que pase demuestra la serialización y la validación, no que un modelo real lea el texto con exactitud.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una vez desde la raíz del repositorio y luego ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py visual-evidence-library --init my-visual-evidence-library
 python3 scripts/project_test.py visual-evidence-library --stage 3 --path my-visual-evidence-library
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza deliberadamente un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado correcto exige ejecutar todas las pruebas seleccionadas; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-What remains unverified after valid JSON is received? Why does setting reviewed=True represent a human assertion rather than a model confidence threshold?
+¿Qué queda sin verificar después de recibir JSON válido? ¿Por qué establecer reviewed=True representa una afirmación humana y no un umbral de confianza del modelo?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-A standalone HTML evidence gallery with highlighted rectangles and evidence.json for reuse. The offline core indexes provided OCR metadata; it does not read pixels or perform OCR. The included SVG signs and metadata were authored for this project. Query coverage is lexical overlap, not confidence that the image says something. Dimensions and supplied text remain human assertions.
+Una galería de evidencia HTML autónoma con rectángulos resaltados y evidence.json para reutilizar. El núcleo sin conexión indexa los metadatos OCR suministrados; no lee píxeles ni hace OCR. Los carteles SVG y sus metadatos incluidos se escribieron para este proyecto. La cobertura de la consulta es solapamiento léxico, no confianza en que la imagen diga algo. Las dimensiones y el texto suministrado siguen siendo afirmaciones humanas.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba con tus propias entradas:
 
 ```bash
 cd my-visual-evidence-library
 python3 main.py --manifest ./fixtures/manifest.json --query "return dry seeds" --out ./visual-output
 ```
 
-Store reviewer name and review time in a separate local review log. Evaluate character errors and rectangle overlap against a held-out human-labeled set.
+Guarda el nombre del revisor y la hora de la revisión en un registro de revisión local aparte. Evalúa los errores de caracteres y el solapamiento de rectángulos contra un conjunto etiquetado a mano reservado.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/xml.etree.elementtree.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://docs.python.org/3/library/xml.etree.elementtree.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas específicas del proyecto se enuncian arriba.

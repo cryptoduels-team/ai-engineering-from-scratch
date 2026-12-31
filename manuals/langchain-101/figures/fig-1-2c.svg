@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 236" role="img" aria-labelledby="fig-1-2c-title fig-1-2c-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-1-2c-title">Deep Agents y el Claude Agent SDK en las mismas 30 tasks</title>
-  <desc id="fig-1-2c-desc">Una tabla de puntos para Claude Haiku 5.5 con las mismas herramientas y el mismo system prompt en los dos harnesses. Deep Agents: 30 de 30 pasadas, una mediana de 5 model calls y 23.7k input tokens por task, $0.0168 para todas las tasks; Claude Agent SDK: 30 de 30 pasadas, una mediana de 4.5 model calls y 9.3k input tokens por task, $0.0139 para todas las tasks. Los dos harnesses coincidieron en 30 de 30 resultados de tasks. Abajo, cada punto son los input tokens de una task.</desc>
-  <text x="168" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">TASKS PASADAS</text>
+  <title id="fig-1-2c-title">Deep Agents y el Claude Agent SDK en las mismas 30 tareas</title>
+  <desc id="fig-1-2c-desc">Una tabla de puntos para Claude Haiku 5.5 con las mismas herramientas y el mismo system prompt en los dos harnesses. Deep Agents: 30 de 30 pasadas, una mediana de 5 llamadas al modelo y 23.7k tokens de entrada por tarea, $0.0168 para todas las tareas; Claude Agent SDK: 30 de 30 pasadas, una mediana de 4.5 llamadas al modelo y 9.3k tokens de entrada por tarea, $0.0139 para todas las tareas. Los dos harnesses coincidieron en 30 de 30 resultados de tareas. Abajo, cada punto son los tokens de entrada de una tarea.</desc>
+  <text x="168" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">TAREAS PASADAS</text>
   <text x="168" y="38" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">DE 30</text>
-  <text x="286" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MODEL CALLS</text>
-  <text x="286" y="38" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">POR TASK</text>
-  <text x="404" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">INPUT TOKENS</text>
-  <text x="404" y="38" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">POR TASK</text>
-  <text x="522" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">DOLARES</text>
-  <text x="522" y="38" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PARA 30 TASKS</text>
+  <text x="286" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">LLAMADAS</text>
+  <text x="286" y="38" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">AL MODELO</text>
+  <text x="404" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">TOKENS</text>
+  <text x="404" y="38" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">DE ENTRADA</text>
+  <text x="522" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">DÓLARES</text>
+  <text x="522" y="38" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PARA 30 TAREAS</text>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <text x="16" y="66" font-size="12" font-weight="700" fill="var(--m-blue-ink, #2f5d9a)">Deep Agents</text>
   <line x1="168" y1="62" x2="272" y2="62" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.3"/>
@@ -22,7 +22,7 @@
   <text x="478.21" y="54" font-size="11" text-anchor="end">23.7k</text>
   <line x1="522" y1="62" x2="626" y2="62" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.3"/>
   <circle cx="609.16" cy="62" r="4.5" fill="var(--m-blue-ink, #2f5d9a)"/>
-  <text x="601.16" y="54" font-size="11" text-anchor="end">$0.0168</text>
+  <text x="601.16" y="54" font-size="11" text-anchor="end">0.0168</text>
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
   <text x="16" y="96" font-size="12" font-weight="700" fill="var(--m-olive-ink, #515f26)">Claude Agent SDK</text>
@@ -37,11 +37,11 @@
   <text x="444.08" y="84" font-size="11">9.3k</text>
   <line x1="522" y1="92" x2="626" y2="92" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.3"/>
   <circle cx="594.11" cy="92" r="4.5" fill="var(--m-olive-ink, #515f26)"/>
-  <text x="586.11" y="84" font-size="11" text-anchor="end">$0.0139</text>
+  <text x="586.11" y="84" font-size="11" text-anchor="end">0.0139</text>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
-  <text x="16" y="142" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">INPUT TOKENS</text>
-  <text x="16" y="158" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">POR TASK</text>
+  <text x="16" y="142" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">TOKENS DE ENTRADA</text>
+  <text x="16" y="158" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">POR TAREA</text>
   <line x1="168" y1="138" x2="626" y2="138" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.3"/>
   <circle cx="237.1" cy="135" r="2.2" fill="var(--m-blue-ink, #2f5d9a)"/>
   <circle cx="237.52" cy="138" r="2.2" fill="var(--m-blue-ink, #2f5d9a)"/>

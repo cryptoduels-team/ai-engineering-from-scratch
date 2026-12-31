@@ -44,7 +44,7 @@ const rows = [
 module.exports = figure('fig-6-4', {
   height: 600,
   title: 'Un interrupt y un resume',
-  desc: `Cinco líneas de vida: tu código, el loop del grafo, el nodo ${writeNode}, el nodo ${reviewNode}, y el checkpointer. Una sexta columna es el log de los cuerpos de nodo que corrieron, en orden, desde el capture. El primer invoke corre ${writeNode}, luego ${reviewNode} hasta su interrupt, guarda la pausa con next ${next.join(', ')}, y devuelve el interrupt "${pause.question}". El resume con Command resume ${resume} corre ${reviewNode} de nuevo desde su primera línea. El log muestra "${runs[1]}" ${repeated} veces, luego "${runs[3]}", y el verdict ${value.verdict} se guarda. ${writeNode} no corre de nuevo.`,
+  desc: `Cinco líneas de vida: tu código, el bucle del grafo, el nodo ${writeNode}, el nodo ${reviewNode}, y el checkpointer. Una sexta columna es el log de los cuerpos de nodo que corrieron, en orden, desde la captura. El primer invoke corre ${writeNode}, luego ${reviewNode} hasta su interrupt, guarda la pausa con next ${next.join(', ')}, y devuelve el interrupt "${pause.question}". El resume con Command resume ${resume} corre ${reviewNode} de nuevo desde su primera línea. El log muestra "${runs[1]}" ${repeated} veces, luego "${runs[3]}", y el veredicto ${value.verdict} se guarda. ${writeNode} no corre de nuevo.`,
 }, f => {
   lanes.forEach((lane, index) => {
     f.box({ x: cx(index), y: 8, w: 84, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11, anchor: 'middle', pad: 2 });

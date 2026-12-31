@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 820" role="img" aria-labelledby="title desc">
-  <title id="title">AI Engineering Learning Paths</title>
-  <desc id="desc">AI Engineering connects four vertically arranged core learning paths: building and deploying AI applications, software engineering fundamentals, agent-assisted engineering, and product judgment and delivery.</desc>
+  <title id="title">Rutas de aprendizaje de ingeniería de IA</title>
+  <desc id="desc">Ingeniería de IA conecta cuatro rutas de aprendizaje centrales dispuestas verticalmente: construcción y despliegue de aplicaciones de IA, fundamentos de ingeniería de software, ingeniería asistida por agentes y juicio de producto y entrega.</desc>
   <style>
     .bg{fill:#fafaf5}.line{fill:none;stroke:#3553ff;stroke-width:2}.node{fill:#fafaf5;stroke:#1a1a1a;stroke-width:2}.root{fill:#fafaf5;stroke:#1a1a1a;stroke-width:3}.label{fill:#1a1a1a;font:600 16px ui-monospace,SFMono-Regular,Menlo,monospace;text-anchor:middle}.small{fill:#555;font:400 11px ui-monospace,SFMono-Regular,Menlo,monospace;text-anchor:middle}
     @media(prefers-color-scheme:dark){.bg{fill:#080b18}.node,.root{fill:#10162c;stroke:#d9dded}.label{fill:#f4f1e8}.small{fill:#aab2cf}.line{stroke:#7892ff}}
@@ -8,27 +8,27 @@
   <rect class="bg" width="360" height="820"/>
   <path class="line" d="M180 112V158M180 282V306M180 430V454M180 578V602"/>
   <rect class="node root" x="42" y="34" width="276" height="78" rx="4"/>
-  <text class="label" x="180" y="67">AI ENGINEERING</text>
-  <text class="small" x="180" y="90">learn the system and shape the work</text>
+  <text class="label" x="180" y="67">INGENIERÍA DE IA</text>
+  <text class="small" x="180" y="90">aprende el sistema y da forma al trabajo</text>
   <g>
     <rect class="node" x="18" y="158" width="324" height="124" rx="4"/>
-    <text class="label" x="180" y="193"><tspan x="180">BUILDING AND DEPLOYING</tspan><tspan x="180" dy="22">AI APPLICATIONS</tspan></text>
-    <text class="small" x="180" y="247">models · data · evaluation · serving · release</text>
+    <text class="label" x="180" y="193"><tspan x="180">CONSTRUCCIÓN Y DESPLIEGUE</tspan><tspan x="180" dy="22">DE APLICACIONES DE IA</tspan></text>
+    <text class="small" x="180" y="241"><tspan x="180">modelos · datos · evaluación</tspan><tspan x="180" dy="15">serving · lanzamiento</tspan></text>
   </g>
   <g>
     <rect class="node" x="18" y="306" width="324" height="124" rx="4"/>
-    <text class="label" x="180" y="341"><tspan x="180">SOFTWARE ENGINEERING</tspan><tspan x="180" dy="22">FUNDAMENTALS</tspan></text>
-    <text class="small" x="180" y="395">repositories · interfaces · tests · security</text>
+    <text class="label" x="180" y="341"><tspan x="180">FUNDAMENTOS DE</tspan><tspan x="180" dy="22">INGENIERÍA DE SOFTWARE</tspan></text>
+    <text class="small" x="180" y="389"><tspan x="180">repositorios · interfaces</tspan><tspan x="180" dy="15">pruebas · seguridad</tspan></text>
   </g>
   <g>
     <rect class="node" x="18" y="454" width="324" height="124" rx="4"/>
-    <text class="label" x="180" y="489"><tspan x="180">AGENT-ASSISTED</tspan><tspan x="180" dy="22">ENGINEERING</tspan></text>
-    <text class="small" x="180" y="543">frame · plan · delegate · verify · improve</text>
+    <text class="label" x="180" y="489"><tspan x="180">INGENIERÍA ASISTIDA</tspan><tspan x="180" dy="22">POR AGENTES</tspan></text>
+    <text class="small" x="180" y="537"><tspan x="180">enmarcar · planificar · delegar</tspan><tspan x="180" dy="15">verificar · mejorar</tspan></text>
   </g>
   <g>
     <rect class="node" x="18" y="602" width="324" height="124" rx="4"/>
-    <text class="label" x="180" y="637"><tspan x="180">PRODUCT JUDGMENT</tspan><tspan x="180" dy="22">AND DELIVERY</tspan></text>
-    <text class="small" x="180" y="691">outcomes · evidence · risk · metrics · feedback</text>
+    <text class="label" x="180" y="637"><tspan x="180">JUICIO DE PRODUCTO</tspan><tspan x="180" dy="22">Y ENTREGA</tspan></text>
+    <text class="small" x="180" y="685"><tspan x="180">resultados · evidencia · riesgo</tspan><tspan x="180" dy="15">métricas · retroalimentación</tspan></text>
   </g>
-  <text class="small" x="180" y="780">FOUR DOMAINS · ONE ENGINEERING DISCIPLINE</text>
+  <text class="small" x="180" y="780">CUATRO DOMINIOS · UNA DISCIPLINA DE INGENIERÍA</text>
 </svg>

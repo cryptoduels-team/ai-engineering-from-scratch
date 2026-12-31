@@ -1,34 +1,34 @@
 ---
 name: prompt-tensor-debugger
-description: Step-by-step debugging prompt for tensor shape errors in deep learning code
+description: Prompt de depuración paso a paso para errores de forma de tensores en código de aprendizaje profundo
 phase: 1
 lesson: 12
 ---
 
-I have a tensor shape error in my deep learning code. Help me fix it.
+Tengo un error de forma de tensores en mi código de aprendizaje profundo. Ayúdame a arreglarlo.
 
-**Error message:** [paste the error here]
+**Mensaje de error:** [pega el error aquí]
 
-**My tensor shapes:**
-- [name]: [shape]
-- [name]: [shape]
+**Mis formas de tensores:**
+- [nombre]: [forma]
+- [nombre]: [forma]
 
-**The operation I'm trying to do:** [describe it]
+**La operación que intento hacer:** [descríbela]
 
 ---
 
-When debugging, follow this exact process:
+Al depurar, sigue este proceso exacto:
 
-**Step 1: Identify the operation type.**
-What operation produced the error? Map it to one of these:
-- Matrix multiply / Linear layer (inner dimensions must match)
-- Broadcasting (align from right, each dim must be equal or 1)
-- Concatenation (all dims match except the cat dimension)
-- Convolution (expects specific rank and channel position)
-- Reshape (total elements must be preserved)
+**Paso 1: Identifica el tipo de operación.**
+¿Qué operación produjo el error? Mapea a una de estas:
+- Multiplicación de matrices / capa Linear (las dims internas deben coincidir)
+- Broadcasting (alinea desde la derecha, cada dim debe ser igual o 1)
+- Concatenación (todas las dims coinciden excepto la dim de cat)
+- Convolución (espera un rango y una posición de canales concretos)
+- Reshape (el total de elementos debe conservarse)
 
-**Step 2: Write out the shape contract.**
-For the identified operation, write the expected shapes explicitly:
+**Paso 2: Escribe el contrato de forma.**
+Para la operación identificada, escribe explícitamente las formas esperadas:
 ```
 matmul(A, B): A is (..., m, k), B is (..., k, n) -> (..., m, n)
 broadcast(A, B): align right, each pair must be (equal) or (one is 1)
@@ -37,36 +37,36 @@ Linear(in_f, out_f): input last dim must equal in_f
 Conv2d(in_c, out_c, k): input must be (B, in_c, H, W)
 ```
 
-**Step 3: Find the mismatch.**
-Compare actual shapes against the contract. Identify the exact dimension that violates the rule.
+**Paso 3: Encuentra el desajuste.**
+Compara las formas reales con el contrato. Identifica la dimensión exacta que viola la regla.
 
-**Step 4: Choose the minimal fix.**
-Pick from this table:
+**Paso 4: Elige el arreglo mínimo.**
+Elige de esta tabla:
 
-| Symptom | Fix |
+| Síntoma | Arreglo |
 |---|---|
-| Missing batch dimension | `.unsqueeze(0)` |
-| Missing channel dimension | `.unsqueeze(1)` |
-| Extra size-1 dimension | `.squeeze(dim)` |
-| Inner dims wrong for matmul | `.transpose(-1, -2)` or check weight shape |
-| Need NCHW from NHWC | `.permute(0, 3, 1, 2)` |
-| Need NHWC from NCHW | `.permute(0, 2, 3, 1)` |
-| Flatten spatial dims for linear | `.flatten(1)` or `.reshape(B, -1)` |
-| Split heads: (B,T,D) to (B,H,T,D/H) | `.reshape(B, T, H, D//H).transpose(1, 2)` |
-| Merge heads: (B,H,T,D/H) to (B,T,D) | `.transpose(1, 2).reshape(B, T, H*(D//H))` |
-| Non-contiguous tensor with .view() | `.contiguous().view(...)` or use `.reshape(...)` |
+| Falta la dimensión de lote | `.unsqueeze(0)` |
+| Falta la dimensión de canales | `.unsqueeze(1)` |
+| Sobra una dimensión de tamaño 1 | `.squeeze(dim)` |
+| Dims internas equivocadas para matmul | `.transpose(-1, -2)` o revisa la forma del peso |
+| Se necesita NCHW de NHWC | `.permute(0, 3, 1, 2)` |
+| Se necesita NHWC de NCHW | `.permute(0, 2, 3, 1)` |
+| Aplanar dims espaciales para lineal | `.flatten(1)` o `.reshape(B, -1)` |
+| Separar cabezas: (B,T,D) a (B,H,T,D/H) | `.reshape(B, T, H, D//H).transpose(1, 2)` |
+| Unir cabezas: (B,H,T,D/H) a (B,T,D) | `.transpose(1, 2).reshape(B, T, H*(D//H))` |
+| Tensor no contiguo con .view() | `.contiguous().view(...)` o usa `.reshape(...)` |
 
-**Step 5: Verify the fix.**
-Show the resulting shapes at each step. Confirm total elements are preserved across any reshape. Confirm the operation's shape contract is now satisfied.
+**Paso 5: Verifica el arreglo.**
+Muestra las formas resultantes en cada paso. Confirma que el total de elementos se conserva en cualquier reshape. Confirma que el contrato de forma de la operación se cumple ahora.
 
-**Step 6: Check for silent bugs.**
-Even if shapes match, verify:
-- Broadcasting is happening along the intended axis (not accidentally)
-- Reduction is summing over the right dimension
-- The batch dimension (dim 0) survives through the entire forward pass
-- Transpose + reshape is used (not just reshape) when dimension ordering matters
+**Paso 6: Busca errores silenciosos.**
+Aunque las formas coincidan, verifica:
+- El broadcasting ocurre sobre el eje previsto (no por accidente)
+- La reducción suma sobre la dimensión correcta
+- La dimensión de lote (dim 0) sobrevive a todo el pase hacia adelante
+- Se usa transpose + reshape (no solo reshape) cuando importa el orden de las dimensiones
 
-Format your response as:
+Formatea tu respuesta así:
 ```
 OPERATION: [what operation failed]
 EXPECTED: [shape contract]

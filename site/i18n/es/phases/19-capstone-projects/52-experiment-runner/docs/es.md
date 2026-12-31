@@ -2,10 +2,10 @@
 
 > El bucle no es más honesto que sus mediciones. Construye el runner que toma una spec, la ejecuta en un subproceso aislado y emite un blob de métricas json en el que el evaluador puede confiar.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 19 Track A, lecciones 20-29
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 19 Track A, lecciones 20-29
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Codificar un experimento como una spec tipada que el runner pueda serializar a un subproceso.
@@ -24,14 +24,14 @@ Este runner no implementa un sandbox completo. No hay cgroup, ni filtro seccomp,
 
 ```text
 ExperimentSpec
-  spec_id        : str            (stable id, "exp_001")
-  hypothesis_id  : int            (link back to the queue from lesson 50)
-  script_path    : str            (path to the python script to run)
-  config         : dict           (passed to the script as one json arg)
-  seed           : int            (deterministic seed for the experiment)
-  wall_timeout_s : float          (hard timeout, killed on exceed)
-  memory_cap_mb  : int            (soft cap, polled; killed on exceed)
-  metric_keys    : list[str]      (which fields the evaluator will read)
+  spec_id        : str            (id estable, "exp_001")
+  hypothesis_id  : int            (enlace de vuelta a la cola de la lección 50)
+  script_path    : str            (ruta del script de python a ejecutar)
+  config         : dict           (pasado al script como un único arg json)
+  seed           : int            (semilla determinista del experimento)
+  wall_timeout_s : float          (timeout duro, se mata al excederlo)
+  memory_cap_mb  : int            (límite blando, sondeado; se mata al excederlo)
+  metric_keys    : list[str]      (qué campos leerá el evaluador)
 ```
 
 El script vive en disco; el runner escribe la config en una ruta de archivo temporal que el script lee. Se espera que el script imprima en stdout una única línea json cuyas claves sean un superconjunto de `metric_keys`. Cualquier otra cosa en stdout se captura, pero el parser de métricas la ignora.
@@ -44,16 +44,16 @@ cg-runner-limits
 
 ```mermaid
 flowchart TD
-    A[ExperimentSpec] --> B[serialise config to temp file]
-    B --> C[spawn subprocess]
-    C --> D[stdout / stderr pipes]
-    C --> E[wall clock timer]
-    C --> F[memory poller]
-    E -- exceeded --> K[kill process]
-    F -- exceeded --> K
-    D --> P[parse final json line]
-    K --> R[result with terminal=timeout or oom]
-    P --> R[result with metrics]
+    A[ExperimentSpec] --> B[serializar configuración a archivo temporal]
+    B --> C[lanzar subproceso]
+    C --> D[tuberías stdout / stderr]
+    C --> E[temporizador de reloj de pared]
+    C --> F[sondeador de memoria]
+    E -- excedido --> K[matar proceso]
+    F -- excedido --> K
+    D --> P[analizar línea json final]
+    K --> R[resultado con terminal=timeout u oom]
+    P --> R[resultado con métricas]
     R --> O[ExperimentResult]
 ```
 

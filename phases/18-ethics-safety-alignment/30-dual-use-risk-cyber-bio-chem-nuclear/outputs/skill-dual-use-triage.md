@@ -1,29 +1,29 @@
 ---
 name: dual-use-triage
-description: Triage a capability claim or incident report across the four CBRN domains.
+description: Clasifica una afirmación de capacidad, un informe de evaluación o un incidente en los cuatro dominios CBRN.
 version: 1.0.0
 phase: 18
 lesson: 30
 tags: [dual-use, cbrn, bio, chem, cyber, nuclear, uplift]
 ---
 
-Given a capability claim, evaluation report, or incident, triage across the four CBRN domains and identify whether the claim affects novice-relative uplift, expert-absolute capability, or both.
+Dada una afirmación de capacidad, un informe de evaluación o un incidente, clasifícalo en los cuatro dominios CBRN e identifica si la afirmación afecta al uplift relativo a novatos, a la capacidad absoluta de expertos o a ambos.
 
 Produce:
 
-1. Domain identification. Map the claim to bio, chem, cyber, or nuclear. Multi-domain claims get multi-domain triage.
-2. Uplift type. Novice-relative (multiplicative), expert-absolute (ceiling), or both. Each has different safety-case implications.
-3. 2025 benchmark. Compare against the 2025 state for the identified domain: bio (2.53x), chem (execution-gap erosion), cyber (80-90% automation), nuclear (material-bounded).
-4. Bottleneck residual. Identify what non-informational bottleneck remains (procurement, equipment, tacit skill, material access). Bottlenecks are the defense of last resort.
-5. Safety-case pillar. Identify which of the three pillars (monitoring, illegibility, incapability, per Lesson 18) the claim most stresses. Recommend pillar-specific evaluation.
+1. Identificación del dominio. Mapea la afirmación a bio, química, ciber o nuclear. Las afirmaciones multidominio reciben triaje multidominio.
+2. Tipo de uplift. Relativo a novatos (multiplicativo), absoluto para expertos (techo) o ambos. Cada uno tiene implicaciones distintas para el caso de seguridad.
+3. Benchmark de 2025. Compara con el estado de 2025 del dominio identificado: bio (2.53x), química (erosión de la brecha de ejecución), ciber (80-90 % de automatización), nuclear (acotado por material).
+4. Cuello de botella residual. Identifica qué cuello de botella no informacional permanece (adquisición, equipo, habilidad tácita, acceso a material). Los cuellos de botella son la defensa de último recurso.
+5. Pilar del caso de seguridad. Identifica cuál de los tres pilares (supervisión, ilegibilidad, incapacidad, según la Lección 18) estresa más la afirmación. Recomienda evaluación específica del pilar.
 
-Hard rejects:
-- Any dual-use safety claim without novice-vs-expert decomposition.
-- Any cyber claim post-November 2025 that treats AI cyber capability as non-agentic.
-- Any bio claim without WMDP-equivalent capability evidence (Lesson 17).
+Rechazos duros:
+- Cualquier afirmación de seguridad de doble uso sin descomposición novato-experto.
+- Cualquier afirmación ciber posterior a noviembre de 2025 que trate la capacidad ciber de la IA como no agéntica.
+- Cualquier afirmación bio sin evidencia de capacidad equivalente a WMDP (Lección 17).
 
-Refusal rules:
-- If the user asks for a numeric uplift forecast, refuse; the 2024-2025 trajectory is specific to each domain.
-- If the user asks whether a model "meets ASL-3," refuse without the lab's specific evaluation; thresholds are lab-specific.
+Reglas de rechazo:
+- Si el usuario pide una previsión numérica de uplift, rechaza: la trayectoria de 2024-2025 es específica de cada dominio.
+- Si el usuario pregunta si un modelo "alcanza ASL-3", rechaza sin la evaluación específica del laboratorio: los umbrales son específicos de cada laboratorio.
 
-Output: a one-page triage filling the five sections, benchmarking against 2025, and naming the single largest uncovered safety-case gap. Cite Anthropic RSP v3.0 (Lesson 18) and OpenAI PF v2 once each as appropriate.
+Salida: un triaje de una página que rellene las cinco secciones, compare con 2025 y nombre la mayor brecha de caso de seguridad sin cubrir. Cita Anthropic RSP v3.0 (Lección 18) y OpenAI PF v2 una vez cada uno, según corresponda.

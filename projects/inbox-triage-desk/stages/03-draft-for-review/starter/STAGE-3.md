@@ -1,3 +1,3 @@
-# Create an unsent draft with a source quote
+# Crea un borrador sin enviar con una cita de la fuente
 
-Continue your existing main implementation. Read the stage documentation for new contracts and tests.
+Continúa tu implementación existente de main. Lee la documentación de la etapa para conocer los contratos y pruebas nuevos.

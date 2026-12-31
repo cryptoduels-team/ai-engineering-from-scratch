@@ -26,7 +26,7 @@ Las entradas de allow se unen por fase, las entradas de deny se unen por fase, y
 
 ### Qué es una capability
 
-Un kit no se otorga nada a sí mismo. Cada entrada en `capabilities` es una petición tipada y versionada, `<namespace>/<name>@<version>`, que el host responde con granted, refused o prompted. El `config` se decodifica estrictamente para los tipos que define la especificación, así que una key desconocida es un error, y la razón es política: una key mal escrita que el parser ignorara sería una política que falta sin advertencia. Los tipos desconocidos están permitidos por diseño; un tipo desconocido requerido falla la resolución y uno opcional se salta y se registra.
+Un kit no se otorga nada a sí mismo. Cada entrada en `capabilities` es una petición tipada y versionada, `<namespace>/<name>@<version>`, que el host responde con granted, refused o prompted. El `config` se decodifica estrictamente para los tipos que define la especificación, así que una clave desconocida es un error, y la razón es política: una clave mal escrita que el analizador ignorara sería una política que falta sin advertencia. Los tipos desconocidos están permitidos por diseño; un tipo desconocido requerido falla la resolución y uno opcional se salta y se registra.
 
 ### network-policy@2 y credential@1
 
@@ -49,7 +49,7 @@ La lista de ampliación es explícita: una entrada de allow nueva, una entrada d
 
 ## Seguimientos
 
-- **Nivel 3:** ¿Por qué el decoder estricto trata una key desconocida como error en vez de advertencia? Esperado: una key ignorada en silencio es una política que está ausente sin que nadie lo sepa.
+- **Nivel 3:** ¿Por qué el decodificador estricto trata una clave desconocida como error en vez de advertencia? Esperado: una clave ignorada en silencio es una política que está ausente sin que nadie lo sepa.
 - **Nivel 3:** Quieres que se sostenga el grant solo-`GET` de B. ¿Qué cambias? Esperado: quita el allow sin restricciones de A, o agrega entradas de deny para los otros métodos en B, ya que un deny gana mientras un allow acotado se traga uno sin restricciones.
 - **Nivel 4:** ¿Qué tipos de capability nunca disparan aprobación al actualizarse, y por qué eso es seguro? Esperado: los seis tipos de restricción y lanzamiento, porque no piden nada del host.
 - **Nivel 4:** Un kit publicado no muestra anotación de descriptor en su índice. ¿Qué pasó y qué hace un consumidor? Esperado: el builder por defecto la descartó; un consumidor que no encuentra anotación en el índice lee el manifest de plataforma, y una imagen sin ninguna en ninguna parte no es un kit.

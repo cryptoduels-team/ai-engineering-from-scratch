@@ -4,7 +4,7 @@
 
 **Type:** Learn
 **Languages:** Python (stdlib, simulador de clasificador de dos etapas), TypeScript
-**Prerequisites:** Phase 15 · 01 (agentes de largo horizonte), Phase 15 · 09 (panorama de agentes de programación)
+**Prerequisites:** Fase 15 · 01 (agentes de largo horizonte), Fase 15 · 09 (panorama de agentes de programación)
 **Time:** ~45 minutos
 
 ## El problema
@@ -51,7 +51,7 @@ Los controles de presupuesto acompañan al clasificador:
 
 ### Qué se le puede escapar al sistema
 
-- **Inyección de prompt sutil** que modula el comportamiento sin producir ni una sola acción marcada. La inyección indirecta de prompt no es una vulnerabilidad totalmente parcheable (responsable de preparedness de OpenAI, 2025, sobre agentes de navegador — véase la Lección 11).
+- **Inyección de prompt (prompt injection) sutil** que modula el comportamiento sin producir ni una sola acción marcada. La inyección indirecta de prompt no es una vulnerabilidad totalmente parcheable (responsable de preparedness de OpenAI, 2025, sobre agentes de navegador — véase la Lección 11).
 - **Mal comportamiento a nivel semántico.** Cada acción individual puede parecer segura mientras la trayectoria compuesta es dañina. El clasificador juzga la acción; no re-deriva la intención del usuario.
 - **Exfiltración a través de canales legítimos.** Escribir datos en un archivo que te pertenece y luego hacer `git push` a un repositorio público es una secuencia de acciones permitidas cuya composición es el problema.
 

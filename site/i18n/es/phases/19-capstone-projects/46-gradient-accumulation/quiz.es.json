@@ -1,6 +1,6 @@
 {
   "lesson": "46-gradient-accumulation",
-  "title": "Gradient Accumulation",
+  "title": "Acumulación de gradientes",
   "questions": [
     {
       "stage": "pre",
@@ -57,22 +57,22 @@
         "Que la pérdida converge",
         "Que los gradientes son cero",
         "Que un único backward de lote completo y un backward fragmentado en accum_steps con loss / N producen el mismo buffer de gradientes y los mismos parámetros tras el paso, dentro de una pequeña tolerancia",
-        "Que el throughput es constante"
+        "Que el rendimiento es constante"
       ],
       "correct": 2,
       "explanation": "El límite de la aserción es una diferencia absoluta máxima por debajo de 1e-4. Sin el escalado de la pérdida, la diferencia se dispara; con el escalado, se queda en el ruido de punto flotante."
     },
     {
       "stage": "post",
-      "question": "Al leer la curva de throughput frente al lote efectivo, ¿qué se mantiene más o menos constante y qué escala?",
+      "question": "Al leer la curva de rendimiento frente al lote efectivo, ¿qué se mantiene más o menos constante y qué escala?",
       "options": [
-        "El throughput sube porque el modelo se vuelve más rápido",
+        "El rendimiento sube porque el modelo se vuelve más rápido",
         "Ambas métricas escalan linealmente con accum",
         "Las muestras por segundo se saturan cerca del límite del hardware, mientras que el tiempo real por paso del optimizador escala linealmente con accum_steps; lo que cae son los pasos del optimizador por segundo",
         "Las muestras por segundo bajan al aumentar el lote efectivo"
       ],
       "correct": 2,
-      "explanation": "Cada micro lote cuesta el mismo forward + backward. La acumulación compra suavizado estadístico por paso del optimizador, no throughput bruto; la curva es una comprobación útil frente a las creencias populares."
+      "explanation": "Cada micro lote cuesta el mismo forward + backward. La acumulación compra suavizado estadístico por paso del optimizador, no rendimiento bruto; la curva es una comprobación útil frente a las creencias populares."
     }
   ]
 }

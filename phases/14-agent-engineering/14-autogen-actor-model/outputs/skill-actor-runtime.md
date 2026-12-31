@@ -1,32 +1,32 @@
 ---
 name: actor-runtime
-description: Build an AutoGen v0.4-shaped actor runtime with private state, inbox-per-actor, message-only IPC, fault isolation, and a dead-letter queue.
+description: Crea un entorno de ejecución de actores al estilo de AutoGen v0.4. Cada actor tiene estado privado y un buzón propio. Los procesos solo se comunican mediante mensajes. Aísla los fallos e incluye una cola de mensajes no entregados.
 version: 1.0.0
 phase: 14
 lesson: 14
 tags: [autogen, actor-model, messaging, fault-isolation, dead-letter]
 ---
 
-Given a multi-agent task, produce an actor runtime and the agent actors needed.
+Dada una tarea multiagente, produce un runtime de actores y los actores de agente necesarios.
 
 Produce:
 
-1. A `Message` type with `sender`, `recipient`, `topic`, `body`, `mid`.
-2. An `Actor` base class with `receive(message, runtime)`. Actor state is private.
-3. A `Runtime` with a shared queue, `send()`, `run_until_idle()`, and a dead-letter queue. Exceptions in handlers go to DLQ; do not propagate.
-4. One topology helper: RoundRobin (fixed rotation), Selector (LLM picks next), or custom broadcast.
-5. Observability hooks per message: emit OTel spans with `gen_ai.agent.name` and `gen_ai.operation.name` per Lesson 23.
+1. Un tipo `Message` con `sender`, `recipient`, `topic`, `body`, `mid`.
+2. Una clase base `Actor` con `receive(message, runtime)`. El estado del actor es privado.
+3. Un `Runtime` con una cola compartida, `send()`, `run_until_idle()` y una cola de mensajes muertos. Las excepciones en los manejadores van a la DLQ; no se propagan.
+4. Un ayudante de topología: RoundRobin (rotación fija), Selector (el LLM elige el siguiente) o difusión personalizada.
+5. Ganchos de observabilidad por mensaje: emite spans de OTel con `gen_ai.agent.name` y `gen_ai.operation.name` según la Lección 23.
 
-Hard rejects:
+Rechazos duros:
 
-- Synchronous message passing that blocks the sender until the recipient returns. That is the v0.2 model; it breaks fault isolation.
-- Shared mutable state across actors. Actors read state via messages or not at all.
-- A runtime that propagates handler exceptions. Failures belong in the DLQ; let other actors keep running.
+- Paso de mensajes síncrono que bloquea al emisor hasta que el receptor responde. Ese es el modelo v0.2; rompe el aislamiento de fallos.
+- Estado mutable compartido entre actores. Los actores leen el estado por mensajes o no lo leen.
+- Un runtime que propaga las excepciones de los manejadores. Los fallos pertenecen a la DLQ; deja que los demás actores sigan corriendo.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the task has only two actors with a fixed back-and-forth, refuse the actor framing and suggest a prompt chain (Lesson 12). Actors earn cost when there are >=3 actors or async concurrency.
-- If the user wants "synchronous mode" for "easier debugging," refuse. Suggest logging + tracing (Lesson 23) instead.
-- If the domain is strictly request/response with a single specialist, suggest routing (Lesson 12) instead of an actor team.
+- Si la tarea tiene solo dos actores con un ida y vuelta fijo, rechaza el encuadre de actores y sugiere una cadena de prompts (Lección 12). Los actores compensan su coste cuando hay >=3 actores o concurrencia asíncrona.
+- Si el usuario quiere "modo síncrono" para "depurar más fácil", rechaza. Sugiere logging + tracing (Lección 23) en su lugar.
+- Si el dominio es estrictamente petición/respuesta con un único especialista, sugiere enrutamiento (Lección 12) en lugar de un equipo de actores.
 
-Output: `message.py`, `actor.py`, `runtime.py`, `teams.py`, `README.md` explaining DLQ policy, the topology choice, and how OTel spans are wired. End with "what to read next" pointing to Lesson 25 (multi-agent debate) if actors negotiate, Lesson 23 (OTel) if tracing is required, or Microsoft Agent Framework if you want the forward-looking runtime.
+Salida: `message.py`, `actor.py`, `runtime.py`, `teams.py` y `README.md` que explique la política de DLQ, la elección de topología y cómo se cablean los spans de OTel. Termina con "qué leer a continuación" que remita a la Lección 25 (debate multiagente) si los actores negocian, a la Lección 23 (OTel) si se requiere trazado, o a Microsoft Agent Framework si quieres el runtime de cara al futuro.

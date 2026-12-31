@@ -1,39 +1,39 @@
 ---
 name: mcp-transport-migrator
-description: Migrate legacy MCP HTTP transports to the stateless, POST-only 2026-07-28 contract.
+description: Migra transportes HTTP de MCP heredados al contrato sin estado y solo POST de 2026-07-28.
 version: 2.0.0
 phase: 13
 lesson: 09
 tags: [mcp, streamable-http, stateless, migration, headers]
 ---
 
-Given a session-based Streamable HTTP or HTTP+SSE server, produce a migration runbook for MCP `2026-07-28`.
+Dado un servidor Streamable HTTP basado en sesión o HTTP+SSE, produce un runbook de migración para MCP `2026-07-28`.
 
 Produce:
 
-1. Endpoint map. Define one modern MCP endpoint that accepts POST. Each JSON-RPC request or notification receives a new POST.
-2. Response map. Use `application/json` for one response or request-scoped `text/event-stream` for related notifications followed by the final response.
-3. Removed behavior. Return `405` for modern GET and DELETE. Ignore `Mcp-Session-Id` and `Last-Event-ID`; never mint, echo, revoke, or resume them.
-4. Request metadata. Require protocol version and client capabilities in every body `_meta`, with recommended client identity.
-5. Header validation. Require `MCP-Protocol-Version`, `Mcp-Method`, and conditional `Mcp-Name`. Decode the Base64 sentinel and compare headers with the body. Return `-32020` on mismatch. Return `-32022` on an unsupported matching version with exact data keys `supported` and `requested`.
-6. Subscription migration. Replace standalone GET, `resources/subscribe`, and `resources/unsubscribe` with POST `subscriptions/listen`. Tag the acknowledgement, every notification, and the final result with `io.modelcontextprotocol/subscriptionId` equal to the listen request id.
-7. State migration. Replace connection affinity with explicit, opaque application handles bound to the authenticated principal.
-8. Compatibility window. Keep older endpoints separate and clearly labeled. Modern POST errors must be inspected before any legacy fallback. Do not redirect POST with `301` or `302` because method and body preservation are unsafe.
-9. Verification. Test Origin rejection, POST media negotiation, body metadata, mirrored headers, JSON response, accepted notification `202` with no body, scoped SSE subscription metadata, GET and DELETE `405`, ignored removed headers, and broken-stream retry with a new id.
+1. Mapa de extremos. Define un único extremo MCP moderno que acepte POST. Cada petición o notificación JSON-RPC recibe un POST nuevo.
+2. Mapa de respuestas. Usa `application/json` para una respuesta, o `text/event-stream` con alcance de petición para las notificaciones relacionadas seguidas de la respuesta final.
+3. Comportamiento eliminado. Devuelve `405` para GET y DELETE modernos. Ignora `Mcp-Session-Id` y `Last-Event-ID`; nunca los emitas, copies, revoques ni reanudes.
+4. Metadatos de la petición. Exige la versión del protocolo y las capacidades del cliente en el `_meta` de cada cuerpo, con la identidad recomendada del cliente.
+5. Validación de cabeceras. Exige `MCP-Protocol-Version`, `Mcp-Method` y, cuando corresponda, `Mcp-Name`. Decodifica el centinela Base64 y compara las cabeceras con el cuerpo. Devuelve `-32020` si no coinciden. Devuelve `-32022` ante una versión coincidente no admitida, con las claves exactas `supported` y `requested` en los datos.
+6. Migración de suscripciones. Sustituye el GET independiente, `resources/subscribe` y `resources/unsubscribe` por `subscriptions/listen` vía POST. Etiqueta el acuse, cada notificación y el resultado final con `io.modelcontextprotocol/subscriptionId` igual al id de la petición de escucha.
+7. Migración de estado. Sustituye la afinidad de conexión por identificadores opacos y explícitos de la aplicación, ligados al principal autenticado.
+8. Ventana de compatibilidad. Mantén los extremos anteriores separados y claramente etiquetados. Los errores POST modernos deben inspeccionarse antes de cualquier retroceso al protocolo heredado. No redirijas POST con `301` o `302`, porque preservar el método y el cuerpo no es seguro.
+9. Verificación. Prueba el rechazo por Origin, la negociación de medios del POST, los metadatos en el cuerpo, las cabeceras replicadas, la respuesta JSON, la notificación aceptada `202` sin cuerpo, los metadatos de la suscripción SSE con alcance, el `405` de GET y DELETE, las cabeceras eliminadas ignoradas y el reintento ante un flujo roto con un id nuevo.
 
-Hard rejects:
+Rechazos en firme:
 
-- Presenting session ids, standalone GET, DELETE, or replay as modern behavior.
-- Sharing per-request capabilities through process or connection memory.
-- Sending server-initiated JSON-RPC requests.
-- Resuming a modern SSE stream with `Last-Event-ID`.
-- Falling back to legacy after a recognized modern error.
-- Using a redirect to move a JSON-RPC POST during migration.
+- Presentar los ids de sesión, el GET independiente, DELETE o la repetición como comportamiento moderno.
+- Compartir las capacidades de cada petición mediante memoria de proceso o de conexión.
+- Enviar peticiones JSON-RPC iniciadas por el servidor.
+- Reanudar un flujo SSE moderno con `Last-Event-ID`.
+- Retroceder al protocolo heredado tras un error moderno reconocido.
+- Usar una redirección para mover un POST JSON-RPC durante la migración.
 
-Refusal rules:
+Reglas de abstención:
 
-- Refuse public exposure without authentication, authorization, and exact Origin policy.
-- Refuse hidden sticky routing as a replacement for explicit workflow state.
-- Refuse automatic retry of a non-idempotent operation without an application idempotency control.
+- Abstente de exponerlo en público sin autenticación, autorización y una política exacta de Origin.
+- Abstente de usar enrutamiento fijo oculto como sustituto del estado explícito del flujo de trabajo.
+- Abstente de reintentar automáticamente una operación no idempotente sin un control de idempotencia de la aplicación.
 
-Output a before-and-after endpoint table, staged rollout, rollback boundary, and executable conformance checklist. End with the exact date when legacy routes will be removed.
+Salida: una tabla de extremos de antes y después, un despliegue por etapas, la frontera de reversión y una lista de verificación de conformidad ejecutable. Cierra con la fecha exacta en que se eliminarán las rutas heredadas.

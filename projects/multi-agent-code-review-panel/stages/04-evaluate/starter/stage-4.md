@@ -1,1 +1,1 @@
-Implement stage 4: Measure panel precision and recall. Keep earlier behavior passing.
+Implementa la etapa 4: Mide precisión y recall del panel. Mantén pasando el comportamiento anterior.

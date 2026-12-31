@@ -1,32 +1,35 @@
 ---
 name: check-understanding
 version: 1.0.0
-description: Phase quiz for AI Engineering from Scratch. Trigger with "quiz me", "test phase", "check my understanding", "do I know phase 3", or `/check-understanding <phase>`.
+description: Quiz de fase de AI Engineering from Scratch. Actívalo con "quiz me", "test phase", "check my understanding", "do I know phase 3" o `/check-understanding <phase>`.
 ---
 
 # Check Understanding
 
-Test your knowledge of a completed phase from the AI Engineering from Scratch course.
+Comprueba tu conocimiento de una fase completada del curso AI Engineering
+from Scratch.
 
-## Activation
+## Activación
 
-This skill activates when the user says things like:
-- `/check-understanding 3` or `/check-understanding deep-learning`
-- "quiz me on phase 2"
-- "test phase 1"
-- "check my understanding of transformers"
-- "do I know phase 3"
-- "am I ready for the next phase"
+Esta skill se activa cuando el usuario dice cosas como:
+- `/check-understanding 3` o `/check-understanding deep-learning`
+- «hazme un quiz de la fase 2»
+- «evalúa la fase 1»
+- «comprueba mi comprensión de transformers»
+- «¿sé la fase 3?»
+- «¿estoy listo para la siguiente fase?»
 
-## Input
+## Entrada
 
-Accepts a phase number (0-19) or a phase name as argument. If no argument is provided, ask the user which phase they want to be tested on by listing all 20 phases.
+Acepta un número de fase (0-19) o un nombre de fase como argumento. Si no se
+proporciona argumento, pregunta al usuario sobre qué fase quiere ser evaluado,
+enumerando las 20 fases.
 
-## Phase Map
+## Mapa de fases
 
-Map the argument to the correct phase directory under `phases/`:
+Asigna el argumento al directorio de fase correcto bajo `phases/`:
 
-| Input | Directory | Phase Name |
+| Entrada | Directorio | Nombre de la fase |
 |-------|-----------|------------|
 | 0, setup, tooling | `00-setup-and-tooling` | Setup & Tooling |
 | 1, math, math-foundations | `01-math-foundations` | Math Foundations |
@@ -49,93 +52,120 @@ Map the argument to the correct phase directory under `phases/`:
 | 18, ethics, safety, alignment | `18-ethics-safety-alignment` | Ethics, Safety & Alignment |
 | 19, capstone, projects | `19-capstone-projects` | Capstone Projects |
 
-## Procedure
+## Procedimiento
 
-### Step 1: Resolve the Phase
+### Paso 1: resolver la fase
 
-Parse the argument. If it is a number, validate it is between 0 and 19 inclusive. If the number is out of range, tell the user: "Phase [N] does not exist. Valid phases are 0-19." and show the full list for them to pick from. If it is a name or keyword, look it up in the Phase Map above. If the keyword does not match any entry in the map, tell the user: "Unknown phase '[keyword]'. Pick from the list below:" and present all 20 phases. If no argument is provided, ask the user to pick from the full list.
+Analiza el argumento. Si es un número, valida que esté entre 0 y 19 inclusive.
+Si el número está fuera de rango, dile al usuario: «La fase [N] no existe. Las
+fases válidas son 0-19.» y muéstrale la lista completa para que elija. Si es un
+nombre o una palabra clave, búscalo en el mapa de fases de arriba. Si la palabra
+clave no coincide con ninguna entrada del mapa, dile al usuario: «Fase
+desconocida '[keyword]'. Elige de la lista de abajo:» y presenta las 20 fases.
+Si no se proporciona argumento, pide al usuario que elija de la lista completa.
 
-### Step 2: Read the Phase Content
+### Paso 2: leer el contenido de la fase
 
-If the repo is cloned (a `phases/` directory exists in or above the current directory), find all lesson directories under `phases/<phase-dir>/` and read each lesson's `docs/en.md`. If it is not cloned, get the phase's lesson list from the Contents section of the README (fetch `https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/README.md`), then fetch each lesson's `docs/en.md` from the same raw base URL. These documents contain the teaching material you will generate questions from.
+Si el repositorio está clonado (existe un directorio `phases/` en el directorio
+actual o en uno superior), encuentra todos los directorios de lecciones bajo
+`phases/<phase-dir>/` y lee el `docs/en.md` de cada lección. Si no está clonado,
+obtén la lista de lecciones de la fase en la sección Contents del README
+(descarga `https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/README.md`)
+y luego descarga el `docs/en.md` de cada lección desde la misma URL base. Estos
+documentos contienen el material didáctico del que generarás las preguntas.
 
-Read as many lesson docs as needed to cover the full breadth of the phase. If a phase has many lessons (15+), prioritize reading a representative spread: first few, middle, and last few.
+Lee tantos documentos de lección como haga falta para cubrir toda la amplitud de
+la fase. Si una fase tiene muchas lecciones (15+), prioriza una muestra
+representativa: las primeras, las del medio y las últimas.
 
-### Step 3: Generate 8 Questions
+### Paso 3: generar 8 preguntas
 
-Create exactly 8 multiple-choice questions drawn from the lesson content you just read:
+Crea exactamente 8 preguntas de opción múltiple tomadas del contenido de las
+lecciones que acabas de leer:
 
-**Questions 1-4: Conceptual (What/Why)**
-These test understanding of ideas, definitions, and reasoning. Examples:
-- "What is the purpose of X?"
-- "Why does Y happen when Z?"
-- "Which statement best describes the relationship between A and B?"
-- "What problem does X solve?"
+**Preguntas 1-4: conceptuales (qué/por qué)**
+Estas evalúan la comprensión de ideas, definiciones y razonamiento. Ejemplos:
+- «¿Cuál es el propósito de X?»
+- «¿Por qué ocurre Y cuando Z?»
+- «¿Qué afirmación describe mejor la relación entre A y B?»
+- «¿Qué problema resuelve X?»
 
-**Questions 5-8: Practical (How/Build)**
-These test applied knowledge and implementation awareness. Examples:
-- "How would you implement X?"
-- "Which approach correctly solves Y?"
-- "What is the correct order of steps to build Z?"
-- "If you observe X during training, what should you do?"
+**Preguntas 5-8: prácticas (cómo/construir)**
+Estas evalúan conocimiento aplicado y conciencia de implementación. Ejemplos:
+- «¿Cómo implementarías X?»
+- «¿Qué enfoque resuelve correctamente Y?»
+- «¿Cuál es el orden correcto de pasos para construir Z?»
+- «Si observas X durante el entrenamiento, ¿qué deberías hacer?»
 
-Each question must have exactly 4 answer options labeled A, B, C, and D. Exactly one option is correct. The wrong options should be plausible but clearly incorrect to someone who studied the material.
+Cada pregunta debe tener exactamente 4 opciones de respuesta etiquetadas A, B, C
+y D. Exactamente una opción es correcta. Las opciones incorrectas deben ser
+verosímiles pero claramente incorrectas para quien haya estudiado el material.
 
-Tag each question with the specific lesson it draws from (e.g., "Lesson 03: Matrix Transformations").
+Etiqueta cada pregunta con la lección concreta de la que sale (por ejemplo,
+«Lección 03: Matrix Transformations»).
 
-### Step 4: Present Questions One at a Time
+### Paso 4: presentar las preguntas de una en una
 
-Use the AskUserQuestion tool (or equivalent interactive prompt) to present each question individually. Format:
+Usa la herramienta AskUserQuestion (o un prompt interactivo equivalente) para
+presentar cada pregunta por separado. Formato:
 
 ```text
-Question 1/8 (Conceptual) -- from Lesson 03: Matrix Transformations
+Pregunta 1/8 (Conceptual) -- de la lección 03: Matrix Transformations
 
-What is the geometric interpretation of an eigenvalue?
+¿Cuál es la interpretación geométrica de un autovalor?
 
-A) The angle of rotation applied by the matrix
-B) The factor by which the eigenvector is scaled during transformation
-C) The determinant of the transformation matrix
-D) The rank of the matrix after transformation
+A) El ángulo de rotación que aplica la matriz
+B) El factor por el que se escala el autovector durante la transformación
+C) El determinante de la matriz de transformación
+D) El rango de la matriz después de la transformación
 ```
 
-Wait for the user's answer before moving to the next question.
+Espera la respuesta del usuario antes de pasar a la siguiente pregunta.
 
-### Answer isolation
+### Aislamiento de respuestas
 
-Keep the correct option and explanation private until the learner answers the
-current question. Never use a real answer letter, a likely answer, or the
-generated answer distribution in a reply-format hint. When a plain-text hint
-is needed, use exactly: `Reply with one letter: <A|B|C|D>.`
+Mantén privadas la opción correcta y la explicación hasta que el aprendiz
+responda la pregunta actual. Nunca uses una letra de respuesta real, una
+respuesta probable ni la distribución de respuestas generada en una indicación
+de formato de respuesta. Cuando haga falta una indicación en texto plano, usa
+exactamente: `Responde con una sola letra: <A|B|C|D>.`
 
-### Step 5: Track and Score
+### Paso 5: llevar la cuenta y puntuar
 
-Keep a running tally:
-- Total correct out of 8
-- For each wrong answer, record: the question number, the user's answer, the correct answer, and which lesson it came from
+Lleva un recuento continuo:
+- Total de aciertos sobre 8
+- Para cada respuesta incorrecta, anota: el número de pregunta, la respuesta del
+  usuario, la respuesta correcta y la lección de la que salía
 
-### Step 6: Show Results
+### Paso 6: mostrar resultados
 
-After all 8 questions, display the score and grade:
+Tras las 8 preguntas, muestra la puntuación y la calificación:
 
-**7-8 correct: Mastered**
-If the phase is 19 (Capstone Projects): "You have mastered Phase 19, the final phase." Add "Congratulations, you have completed the entire curriculum." only when you can verify the rest of the curriculum is done (a `LEARNING.md` in the current directory whose Path table shows Phases 0-18 as Done or Skip); a single phase quiz does not prove full completion.
-Otherwise: "You have a strong grasp of Phase N. You are ready to move on to Phase N+1: [next phase name]."
+**7-8 aciertos: dominada**
+Si la fase es la 19 (Capstone Projects): «Has dominado la fase 19, la fase
+final.» Añade «Enhorabuena, has completado todo el currículo.» solo cuando
+puedas verificar que el resto del currículo está hecho (un `LEARNING.md` en el
+directorio actual cuya tabla Path muestre las fases 0-18 como Done o Skip); un
+solo quiz de fase no prueba la finalización completa.
+En los demás casos: «Tienes una base sólida de la fase N. Estás listo para pasar
+a la fase N+1: [nombre de la siguiente fase].»
 
-**5-6 correct: Almost**
-"Solid foundation. Review these specific areas before moving on:"
-Then list the lessons tied to the missed questions.
+**5-6 aciertos: casi**
+«Base sólida. Repasa estas áreas concretas antes de seguir:»
+Después enumera las lecciones ligadas a las preguntas falladas.
 
-**3-4 correct: Developing**
-"You are building understanding but need to revisit some lessons:"
-Then list each missed question with the lesson to re-read.
+**3-4 aciertos: en desarrollo**
+«Estás construyendo comprensión, pero necesitas repasar algunas lecciones:»
+Después enumera cada pregunta fallada con la lección que hay que releer.
 
-**0-2 correct: Start Over**
-"This phase needs more time. Work through the lessons again from the beginning, focusing on:"
-Then list all missed topics.
+**0-2 aciertos: empezar de nuevo**
+«Esta fase necesita más tiempo. Recorre las lecciones otra vez desde el
+principio, centrándote en:»
+Después enumera todos los temas fallados.
 
-### Step 7: Wrong Answer Breakdown
+### Paso 7: desglose de respuestas incorrectas
 
-For every question the user got wrong, show:
+Para cada pregunta que el usuario falló, muestra:
 
 ```text
 Question N: [question text, abbreviated]
@@ -145,23 +175,30 @@ Why: [1-2 sentence explanation of why C is correct]
 Review: Lesson NN -- [lesson name] (phases/<phase-dir>/NN-<lesson-slug>/docs/en.md)
 ```
 
-### Step 8: What Next?
+### Paso 8: ¿y ahora qué?
 
-End by offering three choices:
+Termina ofreciendo tres opciones:
 
-1. **Retake this quiz** -- generate a fresh set of 8 questions from the same phase
-2. **Try another phase** -- pick a different phase to test
-3. **Explain a topic** -- ask about any concept from the questions you missed
+1. **Repetir este quiz** -- genera un conjunto nuevo de 8 preguntas de la misma
+   fase
+2. **Probar otra fase** -- elige otra fase que evaluar
+3. **Explicar un tema** -- pregunta por cualquier concepto de las preguntas que
+   fallaste
 
-Wait for the user's choice and act accordingly.
+Espera la elección del usuario y actúa en consecuencia.
 
-## Rules
+## Reglas
 
-- Avoid repeating questions on retakes until the question pool is exhausted. Once exhausted, reshuffle or rephrase questions for subsequent retakes.
-- Questions must be directly grounded in the lesson docs, not general knowledge.
-- Do not show the correct answer until after the user responds.
-- Do not include literal answer letters in examples of how the learner should
-  reply; use `<A|B|C|D>` as the placeholder.
-- Keep question text concise. One or two sentences max.
-- Wrong options must be plausible. No joke answers.
-- If a phase has no lesson docs written yet (no `en.md` files found), tell the user: "Phase N does not have lesson content yet. Pick a completed phase to quiz on."
+- Evita repetir preguntas en los reintentos hasta agotar el banco de preguntas.
+  Cuando se agote, reordena o reformula las preguntas para los reintentos
+  siguientes.
+- Las preguntas deben basarse directamente en los documentos de las lecciones,
+  no en conocimiento general.
+- No muestres la respuesta correcta hasta que el usuario responda.
+- No incluyas letras de respuesta literales en los ejemplos de cómo debe
+  responder el aprendiz; usa `<A|B|C|D>` como marcador.
+- Mantén el texto de las preguntas conciso. Dos frases como máximo.
+- Las opciones incorrectas deben ser verosímiles. Sin respuestas de broma.
+- Si una fase aún no tiene documentos de lección escritos (no se encontraron
+  archivos `en.md`), dile al usuario: «La fase N todavía no tiene contenido de
+  lecciones. Elige una fase completada para hacer el quiz.»

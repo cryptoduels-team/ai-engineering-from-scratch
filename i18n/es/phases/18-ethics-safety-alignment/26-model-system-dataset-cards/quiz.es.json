@@ -1,0 +1,78 @@
+{
+  "lesson": "26-model-system-dataset-cards",
+  "title": "Fichas de modelos, sistemas y conjuntos de datos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál describe mejor la Model Card original de Mitchell et al. (2019)?",
+      "options": [
+        "Solo un manifiesto de checkpoint del modelo",
+        "Un contrato legal regulatorio",
+        "Una 'etiqueta nutricional' para modelos de aprendizaje automático: datos de entrenamiento, uso previsto, factores, métricas, datos de evaluación, análisis cuantitativos desagregados, consideraciones éticas, advertencias",
+        "Una especificación OpenAPI"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué encontraron Oreamuno et al. (2023) sobre la adopción de consideraciones éticas en las model cards de Hugging Face?",
+      "options": [
+        "Ninguna model card contiene texto alguno",
+        "Aproximadamente el 0,3% documenta consideraciones éticas",
+        "Aproximadamente el 80% documenta consideraciones éticas",
+        "Todas las model cards las documentan"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué aporta la estratificación telescópica / periscópica / microscópica de las Data Cards de Pushkarna et al. (Google 2022)?",
+      "options": [
+        "Una lista de verificación de auditoría previa a RLHF",
+        "Una biblioteca de visualización con temática de telescopios",
+        "Un enfoque de objeto fronterizo en el que el mismo documento sirve a distintos lectores (no expertos, profesionales del aprendizaje automático, auditores) mediante tres niveles de detalle con zoom",
+        "Una interfaz de consultas que preserva la privacidad"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué alcance cubre una System Card que las Model Cards no cubren?",
+      "options": [
+        "Solo el tokenizador",
+        "El sistema de IA completo, de extremo a extremo: modelo + stack de seguridad + contexto de despliegue, incluidas capacidades de seguridad, protección contra inyección de prompts, detección de exfiltración de datos, alineación y respuesta a incidentes",
+        "Solo la plantilla de prompt",
+        "Solo el conjunto de datos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué reportaron Liang et al. (2024) sobre el nivel de detalle de las model cards y la tasa de descargas en Hugging Face?",
+      "options": [
+        "Solo las secciones de consideraciones éticas afectaron las descargas",
+        "El detalle redujo las tasas de descarga",
+        "Las model cards detalladas generan un aumento del +29,0% semanal en las descargas en HF para el grupo de tratamiento frente al control (diferencias en diferencias); la presión por adoptarlas hoy es impulsada por el mercado, no solo por el cumplimiento normativo",
+        "El detalle no tuvo efecto en las descargas"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué aporta Laminator (Duddu et al. 2024) a la documentación?",
+      "options": [
+        "Un sistema automatizado de benchmarking",
+        "Atestaciones verificables mediante TEE de hardware / firmas criptográficas, de modo que la model card pueda incluir una prueba de la afirmación en lugar de solo la afirmación",
+        "Un generador de resúmenes basado en LLM",
+        "Un reemplazo del estándar Datasheets"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

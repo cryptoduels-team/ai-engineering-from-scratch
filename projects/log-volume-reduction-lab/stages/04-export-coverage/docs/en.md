@@ -1,42 +1,42 @@
-# Export compact context and coverage
+# Exporta contexto compacto y cobertura
 
-> Measure which diagnostic templates survive compression.
+> Mide qué plantillas de diagnóstico sobreviven a la compresión.
 
-**Type:** Build
-**Languages:** Rust, Python
-**Stage:** 4 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Rust, Python
+**Etapa:** 4 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Rust compact output emits one JSON object per retained template, with counts from the full source stream. Python validates the exported groups against the source and calculates rare-template coverage. The context can be read by any JSONL consumer.
+La salida compacta de Rust emite un objeto JSON por cada plantilla conservada, con recuentos tomados del flujo de origen completo. Python valida contra el origen los grupos exportados y calcula la cobertura de plantillas raras. El contexto puede leerlo cualquier consumidor de JSONL.
 
-## Worked example
+## Ejemplo resuelto
 
-Uniform output retains one template and represents 199 source records; rareCoverage is 0. Rarity output retains two templates representing all 200 records; rareCoverage is 1. This measures templates, not token savings or causal understanding.
+La salida uniforme conserva una plantilla y representa 199 registros de origen; rareCoverage es 0. La salida por rareza conserva dos plantillas que representan los 200 registros; rareCoverage es 1. Esto mide plantillas, no ahorro de tokens ni comprensión causal.
 
 ```figure
 pj-log-volume-reduction-lab-4
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-Rust `compact(&[Record],&[Record])->String`; JSONL fields `schemaVersion,level,template,count,firstLine,lastLine,example`. Python `coverage(source:str,compact:str,rare_max:int=2)->dict` rejects unknown groups, duplicates, count mismatches and invalid locators.
+En Rust, `compact(&[Record],&[Record])->String`; campos JSONL `schemaVersion,level,template,count,firstLine,lastLine,example`. En Python, `coverage(source:str,compact:str,rare_max:int=2)->dict` rechaza grupos desconocidos, duplicados, recuentos que no coinciden y localizadores inválidos.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados, separados de la fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py log-volume-reduction-lab --init /tmp/log-volume-reduction-lab-work
 python3 scripts/project_test.py log-volume-reduction-lab --stage 4 --path /tmp/log-volume-reduction-lab-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del starter de la primera etapa; las notas de los starters posteriores describen el comportamiento nuevo. Las pruebas importan el espacio de trabajo del aprendiz. Cuando apruebes la etapa, ejecuta con tus propios datos el comando del README.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Change rare_max and compare recall. Add a byte-size metric separately; a long example can make fewer rows larger than expected.
+Cambia rare_max y compara la exhaustividad (recall). Añade aparte una métrica de tamaño en bytes; un ejemplo largo puede hacer que menos filas ocupen más de lo esperado.
 
-[Rust collections](https://doc.rust-lang.org/std/collections/) and [Python JSON](https://docs.python.org/3/library/json.html).
+[Colecciones de Rust](https://doc.rust-lang.org/std/collections/) y [JSON de Python](https://docs.python.org/3/library/json.html).

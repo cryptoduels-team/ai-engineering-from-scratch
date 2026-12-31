@@ -4,11 +4,11 @@ lines: 83-90
 lang: text
 note: La primera opción es la de la que trata este ticket.
 ---
-## Decide what to change
+## Decide qué cambiar
 
-If the count is too small for your traffic, you have four choices. They are in order of cost:
+Si el conteo es demasiado pequeño para tu tráfico, tienes cuatro opciones. Están en orden de costo:
 
-1. Lower `--max-model-len` to the longest context that your users send. The pool stays the same size, and one long request can no longer take all of it.
-2. Use an FP8 KV cache. It halves the bytes per token. [The FP8 KV page](#s-fit-more-users-with-an-fp8-kv-cache) shows the cost.
-3. Use FP8 weights. They free memory for the cache. [The FP8 weights page](#s-fit-a-bigger-model-with-fp8-weights) shows when this pays.
-4. Use a GPU with more memory, or split the model across GPUs. [The parallelism page](#s-choose-tensor-pipeline-or-data-parallelism) covers this.
+1. Baja `--max-model-len` al contexto más largo que envían tus usuarios. El pool mantiene el mismo tamaño, y una petición larga ya no puede tomarlo todo.
+2. Usa una caché KV FP8. Reduce a la mitad los bytes por token. [La página de caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache) muestra el costo.
+3. Usa pesos FP8. Liberan memoria para la caché. [La página de pesos FP8](#s-fit-a-bigger-model-with-fp8-weights) muestra cuándo esto conviene.
+4. Usa una GPU con más memoria, o divide el modelo entre GPUs. [La página de paralelismo](#s-choose-tensor-pipeline-or-data-parallelism) cubre esto.

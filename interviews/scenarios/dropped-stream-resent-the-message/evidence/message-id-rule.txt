@@ -4,4 +4,4 @@ lines: 84-84
 lang: text
 note: Lee la última frase.
 ---
-Send Message operations are allowed to be idempotent, and an agent can use the `messageId` to find duplicate messages {{spec §3.3.1}}. So a retry of a send that timed out can reuse the same `messageId`. No SDK rejects a repeated id, and without a `taskId` each one creates another task for it.
+Las operaciones Send Message pueden ser idempotentes, y un agente puede usar el `messageId` para encontrar mensajes duplicados {{spec §3.3.1}}. Así que un reintento de un envío que hizo timeout puede reutilizar el mismo `messageId`. Ningún SDK rechaza un id repetido, y sin un `taskId` cada uno crea otra tarea para él.

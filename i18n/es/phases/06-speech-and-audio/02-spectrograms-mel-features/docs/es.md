@@ -17,7 +17,7 @@ Los espectrogramas de mel dan un paso más. Los humanos perciben el tono logarí
 
 ## El concepto
 
-![Waveform to STFT to mel spectrogram to MFCC ladder](../assets/mel-features.svg)
+![Escalera de forma de onda a STFT a espectrograma mel a MFCC](../assets/mel-features.svg)
 
 **STFT (transformada de Fourier de tiempo corto).** Corta la forma de onda en tramos superpuestos (típico: ventana de 25 ms, salto de 10 ms = 400 muestras / 160 muestras a 16 kHz). Multiplica cada tramo por una función de ventana (Hann es la opción por defecto; Hamming tiene un compromiso ligeramente distinto). Aplica la FFT a cada tramo. Apila los espectros de magnitud en una matriz de forma `(n_frames, n_freq_bins)`. Ese es tu espectrograma.
 

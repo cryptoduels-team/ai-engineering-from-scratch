@@ -1,96 +1,96 @@
-# Agent-Assisted Engineering: Task Evidence
+# Ingeniería asistida por agente: evidencia de tarea
 
-Copy this template into your own repository under `learning-artifacts/`. Replace the prompts with actual observations and relative evidence paths. Keep private data and secrets out of the evidence. Mark missing evidence `unverified`; never replace it with an invented result.
+Copia esta plantilla en tu propio repositorio bajo `learning-artifacts/`. Sustituye los prompts por observaciones reales y rutas de evidencia relativas. Mantén los datos privados y los secretos fuera de la evidencia. Marca la evidencia faltante como `unverified`; nunca la sustituyas por un resultado inventado.
 
-## Task contract
+## Contrato de tarea
 
-- Repository and starting revision:
-- Learner and intended user or operator:
-- Coding agent and relevant configuration:
-- Observable goal and non-goals:
-- Allowed paths and actions requiring approval:
-- Task frame and dependency-aware plan:
-- Acceptance claim and independently defined expected result:
+- Repositorio y revisión de partida:
+- Aprendiz y usuario u operador previsto:
+- Agente de programación y configuración relevante:
+- Objetivo observable y no objetivos:
+- Rutas permitidas y acciones que requieren aprobación:
+- Marco de tarea y plan consciente de dependencias:
+- Afirmación de aceptación y resultado esperado definido de forma independiente:
 
-## Autonomy and environment
+## Autonomía y entorno
 
-- Working mode and reason, considering uncertainty, consequences, and reversibility:
-- Wall-time budget; token or cost limit if available:
-- Stop or escalation conditions, next action, and decision owner:
-- Selected implementation, caller, tests, and instructions, with reasons:
-- Tool or extension retained, task need, permissions, and context cost:
-- Proposed skill, MCP tool, hook, or plugin rejected, with reason:
-- Stale memory or instruction rechecked, current source, and retirement or replacement decision:
-- Check rerun after that decision and its evidence:
+- Modo de trabajo y motivo, considerando incertidumbre, consecuencias y reversibilidad:
+- Presupuesto de tiempo de reloj; límite de tokens o coste si está disponible:
+- Condiciones de parada o escalado, siguiente acción y dueño de la decisión:
+- Implementación, llamador, tests e instrucciones seleccionados, con motivos:
+- Herramienta o extensión retenida, necesidad de la tarea, permisos y coste de contexto:
+- Habilidad, herramienta MCP, gancho o plugin propuestos y rechazados, con motivo:
+- Memoria obsoleta o instrucción revalidada, fuente actual y decisión de retiro o reemplazo:
+- Comprobación reejecutada tras esa decisión y su evidencia:
 
-Use only extensions this task needs. Record unavailable usage measurements as unavailable. A decision to retain a revalidated instruction is valid when removing it would lose a necessary constraint.
+Usa solo las extensiones que esta tarea necesite. Registra como no disponibles las mediciones de uso que no estén disponibles. Una decisión de retener una instrucción revalidada es válida cuando retirarla perdería una restricción necesaria.
 
-## Baseline and implementation
+## Línea base e implementación
 
-| Run | Revision or artifact | Exact command or observed journey | Actual result | Evidence path |
+| Ejecución | Revisión o artefacto | Comando exacto o recorrido observado | Resultado real | Ruta de evidencia |
 |---|---|---|---|---|
-| Before the change | | | | |
-| After the change | | | | |
+| Antes del cambio | | | | |
+| Después del cambio | | | | |
 
-- Why the selected proof observes the changed UI, wire response, CLI, or other surface:
-- What that proof does not establish:
-- Agent interventions, failed attempts, or contract changes, with reasons:
-- Final changed-file list and diff:
+- Por qué la prueba seleccionada observa la UI cambiada, la respuesta de red, la CLI u otra superficie:
+- Qué no establece esa prueba:
+- Intervenciones del agente, intentos fallidos o cambios de contrato, con motivos:
+- Lista final de archivos modificados y diff:
 
-## Test the acceptance check
+## Prueba de la comprobación de aceptación
 
-Use a disposable copy. Introduce one wrong behavior from the task contract without breaking the test runner. Keep the acceptance check unchanged for the first challenge.
+Usa una copia desechable. Introduce un comportamiento erróneo del contrato de tarea sin romper el runner de tests. Mantén la comprobación de aceptación sin cambios en el primer desafío.
 
-- Deliberately incorrect result:
-- Expected assertion or observation that should reject it:
-- Actual failure, exact command, revision, and evidence path:
-- If the incorrect result passed, what made the check too weak and how it was improved:
-- Restored correct result, passing rerun, and evidence path:
-- Confirmation the deliberate mutation is absent from the final diff:
+- Resultado deliberadamente incorrecto:
+- Aserción u observación esperada que debería rechazarlo:
+- Fallo real, comando exacto, revisión y ruta de evidencia:
+- Si el resultado incorrecto pasó, qué hizo que la comprobación fuera demasiado débil y cómo se mejoró:
+- Resultado correcto restaurado, reejecución aprobada y ruta de evidencia:
+- Confirmación de que la mutación deliberada está ausente del diff final:
 
-A syntax error, missing dependency, or failing setup is not evidence that the check detects the behavioral defect.
+Un error de sintaxis, una dependencia ausente o un setup fallido no son evidencia de que la comprobación detecte el defecto de comportamiento.
 
-## Independent review
+## Revisión independiente
 
-- Peer or separate reviewer session:
-- Evidence and diff inspected, including test changes:
-- Weakest acceptance check challenged or reproduced:
-- Findings, changes made, and remaining disagreements:
+- Sesión de un par o de un revisor separado:
+- Evidencia y diff inspeccionados, incluidos los cambios en tests:
+- Comprobación de aceptación más débil desafiada o reproducida:
+- Hallazgos, cambios realizados y desacuerdos restantes:
 
-## Operation and recovery
+## Operación y recuperación
 
-- Environment: `local`, `staging`, or `live`:
-- Running revision or artifact identity and observation time:
-- Failure signal, threshold, observation window, owner, and response:
-- Safe failure injection and observed evidence:
-- Known-good rollback target and recovery procedure:
-- Rollback rehearsal, restored behavior, and evidence:
-- Persistent-data implications, if any:
-- Unverified operational behavior and limits on the claim:
+- Entorno: `local`, `staging` o `live`:
+- Revisión en ejecución o identidad del artefacto y momento de la observación:
+- Señal de fallo, umbral, ventana de observación, dueño y respuesta:
+- Inyección segura de fallos y evidencia observada:
+- Objetivo de rollback bueno conocido y procedimiento de recuperación:
+- Ensayo de rollback, comportamiento restaurado y evidencia:
+- Implicaciones sobre datos persistentes, si las hay:
+- Comportamiento operativo sin verificar y límites de la afirmación:
 
-Local rehearsal is sufficient for this exercise. Label it accurately and do not imply that it proves production behavior.
+El ensayo local es suficiente para este ejercicio. Etiquétalo con precisión y no insinúes que prueba el comportamiento de producción.
 
-## Iteration and handoff
+## Iteración y handoff
 
-- Baseline versus final outcome:
-- Actual elapsed time, available usage data, and human interventions:
-- One correction promoted to a durable control:
-- Rerun proving the control works:
-- Final branch and revision, deliberate uncommitted work, and artifact locations:
-- Temporary changes removed, open risks, and remaining blockers:
-- Next action and the command or evidence the next session should start with:
+- Línea base frente al resultado final:
+- Tiempo transcurrido real, datos de uso disponibles e intervenciones humanas:
+- Una corrección promovida a control durable:
+- Reejecución que prueba que el control funciona:
+- Rama y revisión finales, trabajo deliberadamente sin confirmar y ubicaciones de artefactos:
+- Cambios temporales retirados, riesgos abiertos y bloqueos restantes:
+- Siguiente acción y el comando o la evidencia con la que debe arrancar la siguiente sesión:
 
-## Reviewer decision
+## Decisión del revisor
 
-Inspect the referenced artifacts and reproduce the weakest acceptance check. Use `demonstrated`, `needs revision`, or `unverified`, with a reason. This is a manual evidence review, not a score for completing prose fields.
+Inspecciona los artefactos referenciados y reproduce la comprobación de aceptación más débil. Usa `demonstrated`, `needs revision` o `unverified`, con un motivo. Esto es una revisión manual de evidencia, no una puntuación por completar campos de prosa.
 
-| Dimension | Status | Evidence inspected and reason |
+| Dimensión | Estado | Evidencia inspeccionada y motivo |
 |---|---|---|
-| Task contract and justified autonomy | | |
-| Context, tools, and retirement decision | | |
-| Before/after proof and rejected incorrect result | | |
-| Diff review and operational recovery | | |
-| Verified improvement and clean handoff | | |
+| Contrato de tarea y autonomía justificada | | |
+| Contexto, herramientas y decisión de retiro | | |
+| Prueba antes/después y resultado incorrecto rechazado | | |
+| Revisión del diff y recuperación operativa | | |
+| Mejora verificada y handoff limpio | | |
 
-- Defensible completion claim:
-- Required revisions or unverified limits:
+- Afirmación de finalización defendible:
+- Revisiones requeridas o límites sin verificar:

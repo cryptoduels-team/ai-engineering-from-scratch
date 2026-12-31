@@ -2,11 +2,11 @@
 
 > Un contenedor, un modelo pequeño y un script lanzador te dan un paso GRPO registrado en una sola GPU en unos diez minutos.
 
-Empezamos desde una carpeta vacía y terminamos con un paso GRPO completado, registrado en un archivo. El modelo es Qwen3-0.6B y los datos son GSM8K, así que el run cabe en una GPU y cada paso toma unos minutos.
+Empezamos desde una carpeta vacía y terminamos con un paso GRPO completado, registrado en un archivo. El modelo es Qwen3-0.6B y los datos son GSM8K, así que la ejecución cabe en una GPU y cada paso toma unos minutos.
 
-Al terminar esta sección puedes iniciar un run de GRPO en una GPU. También puedes encontrar las líneas del log que prueban que el primer paso terminó.
+Al terminar esta sección puedes iniciar una ejecución de GRPO en una GPU. También puedes encontrar las líneas del log que prueban que el primer paso terminó.
 
-**Nuestro resultado:** en un run de 12 pasos de Qwen3-0.6B en un GB10, el primer paso tomó 233 s y el paso mediano 167 s.
+**Nuestro resultado:** ejecutamos 12 pasos de Qwen3-0.6B en un GB10. El primer paso tardó 233 s y la mediana fue de 167 s.
 
 ```figure
 id: fig-1-1
@@ -40,7 +40,7 @@ Nuestra GPU fue un DGX Spark GB10 con 128 GB de memoria compartida. No probamos 
 
 ## Trae la imagen y registra lo que trajiste {#s-run-grpo-on-one-gpu-pull-the-image-and-record-what-you-pulled}
 
-La etiqueta `latest` se mueve. Registra el digest de la imagen y el commit de Miles antes del run, para poder comparar runs después.
+La etiqueta `latest` se mueve. Registra el digest de la imagen y el commit de Miles antes de la ejecución, para poder comparar runs después.
 
 ```bash
 docker pull radixark/miles:latest
@@ -71,13 +71,13 @@ mkdir -p ~/miles-lab/runs ~/.cache/huggingface
 curl -fsSL -o ~/miles-lab/miles_grpo.py https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/manuals/miles-101/capture/gpu/miles_grpo.py
 ```
 
-Si tienes un clon de este repositorio, ejecuta `cp manuals/miles-101/capture/gpu/miles_grpo.py ~/miles-lab/` desde su raíz en su lugar. La segunda carpeta es la cache de modelos que monta el run. Si no existe, Docker la crea como root, y las descargas posteriores en el host fallan.
+Si tienes un clon de este repositorio, ejecuta `cp manuals/miles-101/capture/gpu/miles_grpo.py ~/miles-lab/` desde su raíz en su lugar. La segunda carpeta es la cache de modelos que monta la ejecución. Si no existe, Docker la crea como root, y las descargas posteriores en el host fallan.
 
-El lanzador descarga `Qwen/Qwen3-0.6B` y el dataset `zhuzilin/gsm8k` en la carpeta en su primer run. Luego construye el comando de Miles y lo inicia.
+El lanzador descarga `Qwen/Qwen3-0.6B` y el dataset `zhuzilin/gsm8k` en la carpeta en su primera ejecución. Luego construye el comando de Miles y lo inicia.
 
 ## Lee las configuraciones que usa el lanzador
 
-El lanzador pasa 36 flags a Miles. La mayoría conserva sus valores por defecto. Estas son las que dan forma al run:
+El lanzador pasa 36 flags a Miles. La mayoría conserva sus valores por defecto. Estas son las que dan forma a la ejecución:
 
 | Bandera | Valor | Qué decide |
 |---|---|---|
@@ -94,14 +94,14 @@ El lanzador pasa 36 flags a Miles. La mayoría conserva sus valores por defecto.
 
 El rollout batch size cuenta prompts, y el global batch size cuenta muestras. Con 32 prompts y 8 respuestas cada uno, un rollout da 256 muestras, así que cada paso hace una actualización del optimizer.
 
-## Agrega flags a un run {#s-run-grpo-on-one-gpu-add-flags-to-a-run}
+## Agrega flags a una ejecución {#s-run-grpo-on-one-gpu-add-flags-to-a-run}
 
 El lanzador lee sus configuraciones desde variables de entorno. Define cada una con `-e` en la línea de `docker run`:
 
 | Variable | Por defecto | Qué define |
 |---|---|---|
 | `MILES_NUM_ROLLOUT` | 12 | el número de pasos |
-| `MILES_RUN` | `plain` | el nombre del run, que nombra la carpeta de los eventos del paso bajo `runs/` |
+| `MILES_RUN` | `plain` | el nombre de la ejecución, que nombra la carpeta de los eventos del paso bajo `runs/` |
 | `MILES_SEED` | sin definir | la semilla del entrenador y la semilla del rollout |
 | `MILES_MODEL` | `Qwen3-0.6B` | el modelo Qwen que descarga el lanzador |
 | `MILES_EXTRA_ARGS` | vacía | más flags de Miles, agregados después de los 36 flags del lanzador |
@@ -112,9 +112,9 @@ Cada receta de este manual agrega sus flags con `MILES_EXTRA_ARGS`. Por ejemplo,
 -e MILES_EXTRA_ARGS="--rollout-top-p 0.95 --rollout-top-k 64"
 ```
 
-Cuando un flag está en el lanzador y también en `MILES_EXTRA_ARGS`, gana el valor de `MILES_EXTRA_ARGS`, porque Miles conserva el último valor. Nuestros runs con una fracción de memoria del motor de 0.25 la definen así. Hay una excepción. Con `MILES_TRUE_ON_POLICY=1`, el lanzador agrega sus flags de true on-policy después de `MILES_EXTRA_ARGS`, así que esos flags ganan. Define los attention backends de ese modo con `MILES_SGLANG_ATTENTION` y `MILES_FSDP_ATTENTION` en su lugar.
+Cuando un flag está en el lanzador y también en `MILES_EXTRA_ARGS`, gana el valor de `MILES_EXTRA_ARGS`, porque Miles conserva el último valor. Nuestras ejecuciones con una fracción de memoria del motor de 0.25 la definen así. Hay una excepción. Con `MILES_TRUE_ON_POLICY=1`, el lanzador agrega sus flags de true on-policy después de `MILES_EXTRA_ARGS`, así que esos flags ganan. Define los attention backends de ese modo con `MILES_SGLANG_ATTENTION` y `MILES_FSDP_ATTENTION` en su lugar.
 
-## Inicia el run
+## Inicia la ejecución
 
 Ejecuta el contenedor con la GPU, la carpeta de laboratorio y tu cache de modelos montados:
 
@@ -126,19 +126,19 @@ docker run --rm --name miles-plain --gpus all --ipc=host --shm-size 32g --ulimit
   radixark/miles:latest python /root/lab/miles_grpo.py > runs/plain.log 2>&1
 ```
 
-Nuestro run de 12 pasos tomó 35 minutos en el GB10, desde la primera línea del log hasta la última. Inicia el watchdog de [la sección 1.2](#s-add-a-watchdog) en una segunda terminal antes de dejar el run solo.
+Nuestra ejecución de 12 pasos tomó 35 minutos en el GB10, desde la primera línea del log hasta la última. Inicia el watchdog de [la sección 1.2](#s-add-a-watchdog) en una segunda terminal antes de dejar la ejecución solo.
 
-Para terminar un run antes, detén su contenedor desde otra terminal:
+Para terminar una ejecución antes, detén su contenedor desde otra terminal:
 
 ```bash
 docker stop miles-plain
 ```
 
-Dale a cada run su propio nombre de contenedor, `MILES_RUN` y archivo de log, para que dos runs nunca compartan un log.
+Dale a cada ejecución su propio nombre de contenedor, `MILES_RUN` y archivo de log, para que dos ejecuciones nunca compartan un log.
 
 ## Lee las líneas de arranque
 
-Abre el log en otra terminal con `tail -f runs/plain.log`. El run inicia Ray, luego el motor de rollout, luego el entrenador. Estas líneas te dicen que cada parte arrancó:
+Abre el log en otra terminal con `tail -f runs/plain.log`. La ejecución inicia Ray, luego el motor de rollout, luego el entrenador. Estas líneas te dicen que cada parte arrancó:
 
 ```listing
 title: el arranque de un run colocitado
@@ -176,9 +176,9 @@ note: Cada línea está cortada a los campos que usa esta sección.
 (FSDPTrainRayActor pid=2551) [2026-10-17 15:58:15.688 actor_cell00000_rank00000] perf.py:56 - perf 0: {'perf/sleep_time': 2.1116080284118652, … 'perf/update_weights_time': 0.6647534370422363, … 'perf/step_time': 233.29494333267212, …
 ```
 
-En este run de 12 pasos, el primer paso tomó 233 s y el paso mediano tomó 167 s. En un paso típico, el rollout tomó 57 s y la fase de entrenamiento tomó 105 s. De eso, 25 s computó log probabilidades. La actualización de pesos del entrenador al motor tomó 0.65 s.
+En esta ejecución de 12 pasos, el primer paso tomó 233 s y el paso mediano tomó 167 s. En un paso típico, el rollout tomó 57 s y la fase de entrenamiento tomó 105 s. De eso, 25 s computó log probabilidades. La actualización de pesos del entrenador al motor tomó 0.65 s.
 
-Las dos figuras de esta página usan nuestro run de 48 pasos con la misma configuración. Su paso mediano fue 152.6 s y su rollout mediano 47.5 s. Sus pasos posteriores escribieron respuestas más cortas, así que sus medianas son más bajas.
+Las dos figuras de esta página usan nuestra ejecución de 48 pasos con la misma configuración. Su paso mediano fue 152.6 s y su rollout mediano 47.5 s. Sus pasos posteriores escribieron respuestas más cortas, así que sus medianas son más bajas.
 
 [La sección 1.3](#s-read-your-first-ten-steps) explica cómo leer estos números sobre los primeros diez pasos.
 ```figure

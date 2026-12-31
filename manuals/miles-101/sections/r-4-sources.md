@@ -4,9 +4,9 @@
 
 Cuando dos fuentes discrepan, gana la que está más arriba en esta lista, y la página lo dice.
 
-## 1. Nuestros runs
+## 1. Nuestras ejecuciones
 
-Cada número marcado como medido viene de runs que registramos en un NVIDIA DGX Spark con una GPU GB10, del 2026-10-17 al 2026-10-22. [Las notas de laboratorio](#s-ref-lab-notes) listan los runs, la imagen y la regla de timing.
+Cada número marcado como medido viene de ejecuciones que registramos en un NVIDIA DGX Spark con una GPU GB10, del 2026-10-17 al 2026-10-22. [Las notas de laboratorio](#s-ref-lab-notes) listan las ejecuciones, la imagen y la regla de timing.
 
 ## 2. El código de Miles que ejecutamos
 

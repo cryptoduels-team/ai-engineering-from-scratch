@@ -1,42 +1,42 @@
-# Group repetitions without losing timestamps
+# Agrupa repeticiones sin perder marcas de tiempo
 
-> Deduplicate event snapshots before summing distinct series.
+> Deduplica las instantáneas de eventos antes de sumar las series distintas.
 
-**Type:** Build
-**Languages:** Go, TypeScript
-**Stage:** 2 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go, TypeScript
+**Etapa:** 2 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Repeated exports of the same event UID are snapshots of one series. Keep their maximum count and union time range. Then group distinct event UIDs by object UID, reason and type, summing those counts. Sort by occurrence time and identity. The representative object reference comes from the first event UID in lexical order, while eventUIDs retains all contributing identities.
+Las exportaciones repetidas de un mismo UID de evento son instantáneas de una sola serie. Conserva su recuento máximo y la unión de sus rangos de tiempo. Después agrupa los UID de evento distintos por UID de objeto, motivo y tipo, sumando esos recuentos. Ordena por momento de ocurrencia e identidad. La referencia representativa al objeto sale del primer UID de evento en orden léxico, mientras que eventUIDs conserva todas las identidades que contribuyen.
 
-## Worked example
+## Ejemplo resuelto
 
-Two snapshots of event-fail with counts 2 and 4 contribute 4, not 6. A distinct event UID with the same reason and count 1 makes the grouped count 5. A reused pod name with a new UID forms a different row.
+Dos instantáneas de event-fail con recuentos 2 y 4 aportan 4, no 6. Un UID de evento distinto con el mismo motivo y recuento 1 lleva el recuento agrupado a 5. Un nombre de pod reutilizado con un UID nuevo forma una fila diferente.
 
 ```figure
 pj-kubernetes-event-storyboard-2
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Group(Bundle)([]Row,error)`. Rows preserve object, reason, type, count, firstOccurrence, lastOccurrence, observedAt and sorted eventUIDs. Reject an event UID reused for another object, reason or type.
+`Group(Bundle)([]Row,error)`. Las filas conservan object, reason, type, count, firstOccurrence, lastOccurrence, observedAt y eventUIDs ordenados. Rechaza un UID de evento reutilizado para otro objeto, motivo o tipo.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados, separados de la fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py kubernetes-event-storyboard --init /tmp/kubernetes-event-storyboard-work
 python3 scripts/project_test.py kubernetes-event-storyboard --stage 2 --path /tmp/kubernetes-event-storyboard-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del starter de la primera etapa; las notas de los starters posteriores describen el comportamiento nuevo. Las pruebas importan el espacio de trabajo del aprendiz. Cuando apruebes la etapa, ejecuta con tus propios datos el comando del README.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-What evidence is lost when two event messages have the same reason? Explain why this compact report does not replace the original event export.
+¿Qué evidencia se pierde cuando dos mensajes de evento tienen el mismo motivo? Explica por qué este informe compacto no reemplaza a la exportación original de eventos.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [biblioteca estándar de Node](https://nodejs.org/api/). Todas las fixtures y las implementaciones son originales.

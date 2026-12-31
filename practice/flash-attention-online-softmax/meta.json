@@ -1,8 +1,8 @@
 {
   "id": "flash-attention-online-softmax",
-  "title": "Atención por bloques con softmax online",
+  "title": "Atención por bloques con softmax incremental",
   "kind": "research",
-  "summary": "FlashAttention en numpy: un máximo y una suma en ejecución sobre bloques de keys dan atención exacta para cualquier tamaño de bloque.",
+  "summary": "Implementa FlashAttention en NumPy. Mantén un máximo y una suma acumulados al recorrer las claves para obtener atención exacta con cualquier tamaño de bloque.",
   "difficulty": "hard",
   "tags": [
     "attention",

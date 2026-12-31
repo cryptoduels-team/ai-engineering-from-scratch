@@ -1,0 +1,78 @@
+{
+  "lesson": "31-mcp-conformance-versioning-and-operations",
+  "title": "Ingeniería de conformidad MCP: versionado, evidencia y operaciones",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué una llamada exitosa de tools/list mediante el SDK es evidencia insuficiente de conformidad?",
+      "options": [
+        "El valor normalizado puede ocultar campos en el cable, el comportamiento de las versiones, los cambios del proxy y las respuestas inválidas",
+        "Los SDK no pueden llamar a las herramientas de MCP",
+        "Una llamada exitosa siempre selecciona la era legacy",
+        "La conformidad aplica solo a los publicadores del Registry"
+      ],
+      "correct": 0,
+      "explanation": "La conformidad debe inspeccionar la solicitud y la respuesta en bruto, la era de versión seleccionada, los intermediarios y la transformación realizada por el SDK."
+    },
+    {
+      "stage": "check",
+      "question": "Una sonda moderna devuelve el error -32021 de JSON-RPC. ¿Qué debe hacer un cliente con capacidad de fallback?",
+      "options": [
+        "Enviar de inmediato initialize para la era legacy",
+        "Tratar al par como fuera de línea",
+        "Mantener la era moderna y corregir o informar la declaración de capacidades faltante",
+        "Ignorar el error y reintentar sin capacidades"
+      ],
+      "correct": 2,
+      "explanation": "Un error moderno reconocido demuestra comportamiento moderno. Es evidencia para corregir, no permiso para degradar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debe manejar un cliente moderno un resultado con resultType complete y un campo aditivo desconocido?",
+      "options": [
+        "Cambiar resultType a input_required",
+        "Rechazar todo resultado que contenga una clave desconocida",
+        "Aceptar el tipo de resultado conocido y conservar o ignorar deliberadamente el campo aditivo según su rol",
+        "Tratar el campo desconocido como un handshake legacy"
+      ],
+      "correct": 2,
+      "explanation": "Los campos aditivos admiten.compatibilidad hacia adelante. Son distintos de un discriminador de ciclo de vida desconocido."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la respuesta JSON-RPC requerida para una notificación sin id?",
+      "options": [
+        "Un resultado de server/discover",
+        "Sin respuesta JSON-RPC",
+        "Un resultado completo con contenido null",
+        "Un error con id null"
+      ],
+      "correct": 1,
+      "explanation": "Las notificaciones son unidireccionales. El serializador final del transporte no debe emitir un éxito ni un error JSON-RPC."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué evidencia demuestra mejor que un proxy preservó un error de protocolo del origen?",
+      "options": [
+        "Evidencia censurada del estado y el cuerpo de entrada, origen y salida, con digests estables",
+        "Una captura de pantalla del panel del gateway",
+        "Solo la clase de excepción del SDK",
+        "El tiempo de actividad del proceso del proxy"
+      ],
+      "correct": 0,
+      "explanation": "La evidencia de los tres límites revela el colapso del estado, la reescritura del cuerpo y el salto exacto donde cambió el comportamiento."
+    },
+    {
+      "stage": "post",
+      "question": "Un candidato falla sus transcripciones negativas y la versión anterior no tiene evidencia de admisión ni de salud. ¿Qué debería hacer el control de liberación?",
+      "options": [
+        "Seleccionar la versión más reciente del Registry",
+        "Promocionar porque las transcripciones golden pasaron",
+        "Revertir al paquete etiquetado como latest",
+        "Retener la liberación hasta que se demuestre un objetivo de reversión elegible o un candidato corregido"
+      ],
+      "correct": 3,
+      "explanation": "Una reversión sin evidencia exacta de admisión y de salud es otra liberación sin verificar, por lo que la acción segura es retener."
+    }
+  ]
+}

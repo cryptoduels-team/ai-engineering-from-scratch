@@ -14,7 +14,7 @@ $$A_i = \frac{r_i - \mu}{\sigma + \varepsilon}$$
 
 Con recompensas de resultado, cada token de la respuesta $i$ recibe la misma ventaja $A_i$.
 
-**Estimador k3.** Para un token con log-probabilidades $\log \pi_\theta$ y $\log \pi_{ref}$:
+**Estimador k3.** Para un token con logaritmo de la probabilidades $\log \pi_\theta$ y $\log \pi_{ref}$:
 
 $$\hat{D}_{KL} = \frac{\pi_{ref}}{\pi_\theta} - \log \frac{\pi_{ref}}{\pi_\theta} - 1$$
 
@@ -28,18 +28,18 @@ Aquí $N$ es el número de respuestas, $o_i$ el conjunto de tokens válidos de l
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `rewards` | array float | `(num_groups, G)` | la recompensa de cada respuesta, un grupo en cada fila |
+| `rewards` | arreglo de tipo float | `(num_groups, G)` | la recompensa de cada respuesta, un grupo en cada fila |
 | `eps` | float | | el número pequeño añadido a la desviación estándar |
-| `logp` | array float | `(N, L)` | log-probabilidad de cada token muestreado bajo la política actual |
-| `old_logp` | array float | `(N, L)` | la misma bajo la política que muestreó las respuestas |
-| `ref_logp` | array float | `(N, L)` | la misma bajo la política de referencia |
-| `advantages` | array float | `(N,)` | una ventaja por respuesta |
+| `logp` | arreglo de tipo float | `(N, L)` | logaritmo de la probabilidad de cada token muestreado bajo la política actual |
+| `old_logp` | arreglo de tipo float | `(N, L)` | la misma bajo la política que muestreó las respuestas |
+| `ref_logp` | arreglo de tipo float | `(N, L)` | la misma bajo la política de referencia |
+| `advantages` | arreglo de tipo float | `(N,)` | una ventaja por respuesta |
 | `mask` | array bool | `(N, L)` | `True` para un token válido, `False` para padding |
-| `clip_eps` | float | | $\epsilon$, el rango de clip |
+| `clip_eps` | float | | $\epsilon$, el rango de recorte |
 | `beta` | float | | el peso de la penalización KL |
 
-- `group_advantages` devuelve un array float de forma `(num_groups, G)`.
-- `kl_k3` devuelve un array float con la forma de sus entradas.
+- `group_advantages` devuelve un arreglo de tipo float de forma `(num_groups, G)`.
+- `kl_k3` devuelve un arreglo de tipo float con la forma de sus entradas.
 - `grpo_objective` devuelve un float de Python.
 
 ## Restricciones
@@ -48,7 +48,7 @@ Aquí $N$ es el número de respuestas, $o_i$ el conjunto de tokens válidos de l
 - Cada respuesta tiene al menos un token válido.
 - Los tokens de padding pueden contener cualquier valor finito. No deben cambiar el resultado.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

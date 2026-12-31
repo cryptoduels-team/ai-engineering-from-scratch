@@ -2,10 +2,10 @@
 
 > Bytes a la entrada, ids a la salida, y de vuelta de ids a los mismos bytes. Construye el tokenizador del que todavía parte todo modelo de texto moderno.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** lecciones de la Phase 04, lecciones de transformer de la Phase 07
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** lecciones de la Fase 04, lecciones de transformer de la Fase 07
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Entrenar un vocabulario Byte-Pair Encoding a partir de un corpus de texto en bruto, fusionando repetidamente el par de símbolos adyacentes más frecuente.
@@ -30,16 +30,16 @@ Construiremos la variante a nivel de bytes. El alfabeto son los 256 bytes en bru
 
 ```mermaid
 flowchart LR
-    A[raw corpus text] --> B[byte split per word]
-    B --> C[count adjacent pair frequencies]
-    C --> D{pair table empty?}
-    D -- no --> E[merge most frequent pair]
-    E --> F[append merge to merge table]
-    F --> G[grow vocabulary by one id]
+    A[texto bruto del corpus] --> B[división en bytes por palabra]
+    B --> C[contar frecuencias de pares adyacentes]
+    C --> D{¿tabla de pares vacía?}
+    D -- no --> E[fusionar el par más frecuente]
+    E --> F[agregar la fusión a la tabla de fusiones]
+    F --> G[ampliar el vocabulario en un id]
     G --> C
-    D -- yes --> H[final vocab + merges]
-    H --> I[encode new text]
-    H --> J[decode ids back to bytes]
+    D -- sí --> H[vocabulario final + fusiones]
+    H --> I[codificar texto nuevo]
+    H --> J[decodificar ids a bytes]
 ```
 
 El lado de entrenamiento y el lado de inferencia comparten la tabla de fusiones. Ese compartir es el contrato. Si cambias el orden de las fusiones en la inferencia, decodificarás un flujo de ids distinto.
@@ -60,11 +60,11 @@ sequenceDiagram
     participant PairCount
     participant MergeTable
     participant Vocab
-    Corpus->>PairCount: count adjacent pairs
-    PairCount->>MergeTable: pick top pair (a,b)
-    MergeTable->>Vocab: assign new id = a+b
-    MergeTable->>Corpus: rewrite every (a,b) to new id
-    Corpus->>PairCount: recount for next step
+    Corpus->>PairCount: contar pares adyacentes
+    PairCount->>MergeTable: elegir el par más frecuente (a,b)
+    MergeTable->>Vocab: asignar nuevo id = a+b
+    MergeTable->>Corpus: reescribir cada (a,b) al nuevo id
+    Corpus->>PairCount: recontar para el siguiente paso
 ```
 
 El coste de cada paso es lineal en el tamaño del corpus expresado como una lista de secuencias de símbolos. Con un millón de palabras y un vocabulario objetivo de diez mil ids, el bucle completa su ejecución en segundos, porque las secuencias de símbolos se acortan a medida que las fusiones se aplican.

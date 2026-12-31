@@ -1,8 +1,8 @@
 # sbx mcp add, sbx mcp load y --static-mcp
 
-> Los servidores MCP se registran en el host, se sirven a la sandbox a través de un endpoint de gateway, y quedan fijados en la creación o se cargan en vivo con un aviso `tools/list_changed`.
+> Los servidores MCP se registran en el host y se sirven a la sandbox por un gateway, fijados en la creación o cargados en vivo con `tools/list_changed`.
 
-Quieres que el agente lea documentación a través de un servidor MCP, y no quieres el token de ese servidor dentro de la VM. `sbx mcp` mantiene el registro, los tokens de OAuth y cualquier proceso de servidor local en el host, y le da a la sandbox una URL.
+Quieres que el agente lea documentación a través de un servidor MCP, sin el token de ese servidor dentro de la VM. `sbx mcp` mantiene el registro, los tokens de OAuth y cualquier proceso de servidor local en el host, y le da a la sandbox una URL.
 
 Al terminar esta sección puedes registrar un servidor, elegir modo estático o dinámico, y cargar un servidor en una sandbox en marcha.
 
@@ -10,7 +10,7 @@ Al terminar esta sección puedes registrar un servidor, elegir modo estático o 
 
 **sbx mcp add:** registra un servidor MCP por nombre. `sbx` valida el servidor y guarda su especificación para `--static-mcp` en `sbx create` y `sbx run` {{help-sbx sbx mcp add}}.
 
-`--url` acepta cuatro formas: un endpoint remoto, una URL del registry de la comunidad, una URL de manifiesto `server.json` o `server.yaml`, y una referencia de imagen `dhi.io/`. Otras referencias de imagen se rechazan, y `--local` ejecuta un servidor OCI del registry en el host con `docker run` {{help-sbx sbx mcp add}}. La captura registró un servidor remoto y lo listó:
+`--url` acepta cuatro formas: un endpoint remoto, una URL del registry, una URL de manifiesto `server.json` o `server.yaml`, y una imagen `dhi.io/`. Otras referencias de imagen se rechazan. `--local` ejecuta un servidor OCI del registry en el host con `docker run` {{help-sbx sbx mcp add}}. La captura registró un servidor remoto y lo listó:
 
 ```listing
 title: el servidor registrado y su gateway
@@ -86,7 +86,7 @@ $ sbx mcp load m101-deepwiki --sandbox m101-mcp-dyn
 MCP server "m101-deepwiki" loaded into sandbox "m101-mcp-dyn" (live)
 ```
 
-El help promete el aviso: los agentes conectados ven las herramientas del servidor nuevo de inmediato, a través de la notificación MCP estándar `tools/list_changed` {{help-sbx sbx mcp load}}. La sonda abrió una sesión nueva para cada run, así que registró las dos listas y no la notificación en sí. Las herramientas integradas pertenecen al gateway: `mcp-exec`, `code-mode`, `mcp-find`, `mcp-add`, `mcp-config-set` y `<server>-authorize` para servidores OAuth {{docs-sbx Built-in gateway tools}}. En las políticas MCP de Cedar, esas son recursos `MCP::Primordial` y las herramientas de un servidor son recursos `MCP::Tool` {{docs-sbx Built-in gateway tools}}, a las que regresan [las políticas de org](#s-org-policies-profiles-and-the-audit-log).
+El help promete el aviso `tools/list_changed`: los agentes conectados ven de inmediato las herramientas del servidor nuevo {{help-sbx sbx mcp load}}. La sonda abrió una sesión nueva para cada ejecución, así que registró las dos listas y no la notificación en sí. Las herramientas integradas pertenecen al gateway: `mcp-exec`, `code-mode`, `mcp-find`, `mcp-add`, `mcp-config-set` y `<server>-authorize` para servidores OAuth {{docs-sbx Built-in gateway tools}}. En las políticas MCP de Cedar, esas son recursos `MCP::Primordial`, y las herramientas de un servidor son recursos `MCP::Tool` {{docs-sbx Built-in gateway tools}}. A ellas regresan [las políticas de org](#s-org-policies-profiles-and-the-audit-log).
 
 `sbx mcp catalog` se eliminó en v0.45.0 {{rel-sbx v0.45.0}}, y el `sbx mcp enable` de la página del producto nunca existió ([el conflicto C11](#s-ref-sources-and-the-conflicts-register)). [La figura](#fig-3-7) dibuja el almacén, los dos gateways y la carga. Para el protocolo en sí, lee [la lección de MCP](phases/13-tools-and-protocols/06-mcp-fundamentals).
 
@@ -94,7 +94,7 @@ El help promete el aviso: los agentes conectados ven las herramientas del servid
 id: fig-3-7
 kind: flow
 title: un registro, dos gateways, dos listas de herramientas
-claim: El almacén del host guarda m101-deepwiki una sola vez, cada sandbox recibe su propio gateway en una URL, y un conjunto estático queda fijado mientras load cambia uno dinámico en vivo.
+claim: El almacén guarda m101-deepwiki una vez, cada sandbox recibe su gateway en una URL, y un conjunto estático queda fijado mientras load cambia uno dinámico.
 caption: Lee desde el almacén a la izquierda hasta las dos sandboxes a la derecha. Las flechas ink sólidas son el registro que llega a un gateway. La flecha indigo punteada es el aviso tools/list_changed, y la flecha olive discontinua es el servidor remoto fuera de la VM. De capture/out/11-mcp-inspect.json, 11-static-inside.txt, 11-gateway-probe-static.txt, 11-gateway-probe-dynamic-before.txt, 11-load.txt y 11-gateway-probe-dynamic-after.txt.
 ```
 

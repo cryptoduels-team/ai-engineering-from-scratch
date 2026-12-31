@@ -1,57 +1,57 @@
-# Validate typed step inputs at runtime
+# Comprueba los tipos de entrada de cada paso al ejecutarlo
 
-> Find the workshop policy produces read intent. Update the workshop label produces write intent. A blank ID fails before a tool is chosen. The word change inside unchanged does not match the mutation-verb word boundary.
+> La política de búsqueda de talleres produce intención de lectura. La de actualización de la etiqueta del taller produce intención de escritura. Un id en blanco falla antes de elegir una herramienta. La palabra change dentro de unchanged no coincide con el límite de palabra de un verbo de mutación.
 
-**Type:** Build
-**Stage:** 1 of 4
-**Time:** About 2 hours
+**Tipo:** Construcción
+**Etapa:** 1 de 4
+**Tiempo:** Unas 2 horas
 
-## The useful boundary
+## Alcance práctico
 
-A TypeScript type does not validate a JSON file. Require a nonempty ID and message, trim both and reject messages beyond 10000 characters. Then use the explicit mutation verbs update, delete, change and cancel as an educational intent baseline. Keep the classifier's limits visible.
+Un tipo de TypeScript no valida un archivo JSON. Exige un id y un mensaje no vacíos, recorta ambos y rechaza los mensajes de más de 10000 caracteres. Después usa los verbos explícitos de mutación update, delete, change y cancel como línea base didáctica de intención. Mantén visibles los límites del clasificador.
 
 ```figure
 pj-typed-workflow-agent-with-mastra-1
 ```
 
-## Work the example
+## Resuelve el ejemplo
 
-Find the workshop policy produces read intent. Update the workshop label produces write intent. A blank ID fails before a tool is chosen. The word change inside unchanged does not match the mutation-verb word boundary.
+La política de búsqueda de talleres produce intención de lectura. La de actualización de la etiqueta del taller produce intención de escritura. Un id en blanco falla antes de elegir una herramienta. La palabra change dentro de unchanged no coincide con el límite de palabra de un verbo de mutación.
 
-Write the returned fields and the expected side-effect count before coding. Keep a second input that should fail so the successful example cannot become a hard-coded answer.
+Anota los campos devueltos y el número esperado de efectos secundarios antes de programar. Conserva una segunda entrada que deba fallar para que el ejemplo correcto no pueda convertirse en una respuesta fija.
 
-## Build the contract
+## Define el contrato
 
-Implement `parseTicket(raw), classify(raw) in main.ts` in your learner workspace. Preserve the exported names and continue using earlier stages rather than duplicating their policies.
+Implementa `parseTicket(raw), classify(raw) in main.ts` en tu espacio de trabajo de aprendizaje. Conserva los nombres exportados y sigue usando las etapas anteriores en lugar de duplicar sus políticas.
 
-The selected tool determines the later approval requirement. A word list cannot authorize real-world actions or reliably infer every natural-language intention. The output is a typed classification with the original validated ticket, intent and topic.
+La herramienta seleccionada determina el requisito de aprobación posterior. Una lista de palabras no puede autorizar acciones del mundo real ni inferir con fiabilidad toda intención en lenguaje natural. La salida es una clasificación tipada con el ticket original validado, la intención y el tema.
 
-## Hints
+## Pistas
 
-Write a table of phrases that expose false positives and false negatives. Test runtime input types separately from classification behavior. Node strips TypeScript annotations; it does not run a static type checker for you.
+Escribe una tabla de frases que exponga falsos positivos y falsos negativos. Prueba los tipos de entrada en tiempo de ejecución por separado del comportamiento de clasificación. Node elimina las anotaciones de TypeScript; no ejecuta por ti un comprobador de tipos estático.
 
-## Verify your work
+## Comprueba tu trabajo
 
 ```bash
 python3 scripts/project_test.py typed-workflow-agent-with-mastra --init my-typed-workflow-agent-with-mastra
 python3 scripts/project_test.py typed-workflow-agent-with-mastra --stage 1 --path my-typed-workflow-agent-with-mastra --strict
 ```
 
-Initialize once. Cumulative tests import your workspace and preserve your earlier source. A reference-solution run verifies the teaching implementation and never grants a learner certificate. Optional SDK checks require the dependencies and commands in the project README.
+Inicializa una vez. Las pruebas acumulativas importan tu espacio de trabajo y conservan tu código anterior. Una ejecución de la solución de referencia verifica la implementación didáctica y nunca otorga un certificado de aprendiz. Las comprobaciones opcionales del SDK requieren las dependencias y comandos del README del proyecto.
 
-## Inspect the result
+## Examina el resultado
 
-Which validation belongs at the transport boundary, and which decision belongs in a tool capability check?
+¿Qué validación corresponde al límite de transporte y qué decisión corresponde a una comprobación de capacidades de la herramienta?
 
-The completed project produces a scratch HTML/JSON workflow review and a real Mastra run stored in SQLite with a plan-bound approval document.
+El proyecto completado produce una revisión del flujo de trabajo en HTML/JSON de borrador y una ejecución real de Mastra almacenada en SQLite con un documento de aprobación vinculado al plan.
 
 ```bash
 cd projects/typed-workflow-agent-with-mastra/solution
 node --experimental-strip-types cli.ts --ticket fixtures/ticket.json --out workflow-output
 ```
 
-Replace the fixture with a small input from your own workflow. Keep expected outcomes and observed evidence together, then retain a separate set of cases for evaluation. Provider request tests establish serialization and control flow; they do not establish model quality.
+Sustituye el caso de prueba por una entrada pequeña de tu propio flujo de trabajo. Mantén juntos los resultados esperados y la evidencia observada, y conserva después un conjunto aparte de casos para evaluación. Las pruebas de solicitud al proveedor establecen la serialización y el flujo de control; no establecen la calidad del modelo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://mastra.ai/docs/workflows/suspend-and-resume). The implementation, policy choices and examples are original.
+[Documentación oficial de la API](https://mastra.ai/docs/workflows/suspend-and-resume). La implementación, las decisiones de política y los ejemplos son originales.

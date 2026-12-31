@@ -1,0 +1,90 @@
+{
+  "lesson": "16-github-issue-to-pr-agent",
+  "title": "Proyecto final 16 — Agente autónomo de GitHub: de la incidencia a la solicitud de incorporación de cambios",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cómo se activa en producción el agente de código asíncrono en la nube?",
+      "options": [
+        "Un webhook de GitHub activado por una etiqueta de un issue o un comentario en un PR, que se envía a un worker de sandbox",
+        "Una subida manual de archivos",
+        "Una sesión SSH de larga duración en una VM",
+        "Un cron job programado que consulta el repositorio"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el agente debe ejecutarse con un token de instalación de GitHub App de corta duración en lugar de un personal access token?",
+      "options": [
+        "Los personal access tokens no pueden abrir PRs",
+        "Los tokens de App otorgan credenciales de corta duración, con ámbitos definidos y permisos detallados, adecuadas para workers por tarea",
+        "Las Apps evitan por completo los límites de solicitudes de GitHub",
+        "Las Apps requieren menos código que los PAT"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué dos protecciones evitan que el agente sobrescriba main?",
+      "options": [
+        "Deshabilitar git en el worker",
+        "Protección de rama que impide el push directo o el force-push a main, con la app fuera de la lista de excepciones",
+        "Exigir un captcha por cada push",
+        "Cifrar el repositorio antes de clonarlo"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la protección con alcance por ruta para .github/workflows se aplica en el worker en lugar de como un permiso de GitHub App?",
+      "options": [
+        ".github/workflows es una ruta virtual",
+        "Los permisos de GitHub App no tienen alcance por ruta, por lo que la verificación de la lista de permitidos que hace el worker sobre el diff propuesto es el lugar adecuado para aplicarla",
+        "El alcance por ruta es imposible en cualquier forma",
+        "Los workflows se almacenan fuera del repositorio"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué tipo de validación (gating) se aplica después de que concluye el bucle del agente, antes de abrir un PR?",
+      "options": [
+        "El modelo revisor reescribe el diff",
+        "El PR se abre de inmediato, sin ninguna verificación",
+        "El CI completo se ejecuta en el sandbox; se calcula la diferencia de cobertura; los PR con una regresión que supere un umbral se etiquetan como needs-review",
+        "El repositorio se fuerza el push a main"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué controles de presupuesto aplica el dispatcher por repositorio y por día?",
+      "options": [
+        "Solo un límite de turnos",
+        "Un tope en dólares por PR, más un número máximo de PR por repositorio y por día",
+        "PRs ilimitados y costo ilimitado",
+        "Solo un límite de tiempo real"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué se incluye en el cuerpo del PR que publica el agente?",
+      "options": [
+        "La justificación, el resumen del diff, la URL del trace, el costo y la cantidad de turnos, para que los revisores puedan auditar y dar seguimiento",
+        "Solo el diff",
+        "Nada; el PR tiene el cuerpo vacío",
+        "Solo un changelog generado"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

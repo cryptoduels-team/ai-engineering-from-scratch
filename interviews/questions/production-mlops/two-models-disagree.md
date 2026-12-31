@@ -30,7 +30,7 @@ La lección nombra el patrón por un producto que lo envía: dos modelos analiza
 
 ### Dónde se sienta en la arquitectura
 
-Un supervisor parte el incidente en sub-queries. Agentes especializados con acceso a tools buscan en los logs, corren las queries de métricas y recuperan los runbooks. El supervisor ensambla una hipótesis con evidencia y se la muestra a una persona, que aprueba o redirige. Solo entonces corre una acción, y solo desde un conjunto estrecho aprobado. La verificación de dos modelos se sienta en el paso de hipótesis, antes de que la persona la vea.
+Un supervisor parte el incidente en sub-queries. Agentes especializados con acceso a tools buscan en los registros, corren las consultas de métricas y recuperan los runbooks. El supervisor ensambla una hipótesis con evidencia y se la muestra a una persona, que aprueba o redirige. Solo entonces corre una acción, y solo desde un conjunto estrecho aprobado. La verificación de dos modelos se sienta en el paso de hipótesis, antes de que la persona la vea.
 
 ### Qué hace la persona ante una discrepancia
 
@@ -42,13 +42,13 @@ Los runbooks y postmortems viven en un vector store, y ambos modelos recuperan d
 
 ### El límite del acuerdo
 
-Dos modelos que comparten datos de entrenamiento pueden acordar y estar equivocados juntos. El acuerdo eleva la confianza, no es prueba. Exige a cada hipótesis citar las líneas de log y las queries de métricas detrás de ella, para que el respondiente pueda revisar la evidencia y no la elocuencia.
+Dos modelos que comparten datos de entrenamiento pueden acordar y estar equivocados juntos. El acuerdo eleva la confianza, no es prueba. Exige a cada hipótesis citar las líneas de log y las consultas de métricas detrás de ella, para que el respondiente pueda revisar la evidencia y no la elocuencia.
 
 ## Preguntas de seguimiento
 
 - **Nivel 2:** ¿Por qué un veredicto dividido le sirve al respondiente? Esperado: marca el incidente como incierto y le da al respondiente dos causas candidatas con su evidencia.
 - **Nivel 3:** Ambos modelos coinciden y ambos están equivocados. ¿Cómo lo atrapas? Esperado: exige a cada hipótesis citar evidencia que el respondiente pueda revisar, y mantén la aprobación humana antes de cualquier acción.
-- **Nivel 3:** ¿Qué cuesta el patrón? Esperado: dos corridas de modelo por incidente más la latencia de la más lenta, lo que es pequeño al lado de los primeros veinte minutos de una investigación manual que la lección dice que son automatizables.
+- **Nivel 3:** ¿Qué cuesta el patrón? Esperado: dos ejecuciones de modelo por incidente más la latencia de la más lenta, lo que es pequeño al lado de los primeros veinte minutos de una investigación manual que la lección dice que son automatizables.
 
 ## Respuestas incorrectas
 

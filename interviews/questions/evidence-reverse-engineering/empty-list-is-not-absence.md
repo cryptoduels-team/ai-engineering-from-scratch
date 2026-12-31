@@ -20,13 +20,13 @@ En el registro, el dossier de la función `_grade` lista `callers: []` y `callee
 
 ## Respuesta corta
 
-`complete` significa que el motor devolvió toda referencia de call resuelta sin un límite de lectura conocido; el diagnóstico junto a ella dice que las calls computadas o indirectas no resueltas permanecen desconocidas. La única referencia entrante es una referencia `DATA` desde la tabla de function starts, no una instrucción call, así que el registro respalda "ninguna instrucción call resuelta apunta a esta función en este build". La regla de diseño es que la cobertura faltante es desconocida, no ausencia, y la frase del agent necesita o una corrida o un argumento que cubra las calls indirectas, así que la jugada honesta es registrar un unknown residual con la sonda que lo cerraría.
+`complete` significa que el motor devolvió toda referencia de call resuelta sin un límite de lectura conocido; el diagnóstico junto a ella dice que las calls computadas o indirectas no resueltas permanecen desconocidas. La única referencia entrante es una referencia `DATA` desde la tabla de function starts, no una instrucción call, así que el registro respalda "ninguna instrucción call resuelta apunta a esta función en este build". La regla de diseño es que la cobertura faltante es desconocida, no ausencia, y la frase del agent necesita o una ejecución o un argumento que cubra las calls indirectas, así que la jugada honesta es registrar un unknown residual con la sonda que lo cerraría.
 
 ## Respuesta completa
 
 ### Tres valores y un null
 
-`relationship_coverage` declara qué tan completos son los sets de callers y callees: `complete`, `partial` con sus limitaciones y la dirección limitada, o `unknown` con una razón, y `null` para una operación que no reporta relaciones de call. Las salvedades del provider se quedan en `limitations` y no hacen la cobertura partial. Una parte de un dossier sí declara su cobertura en números: el value flow reporta si fue truncado y cuántas operaciones, inputs y edges omitió. Un cero ahí es un conteo que la herramienta respalda; un array vacío en otro lugar es un conteo sin tal afirmación.
+`relationship_coverage` declara qué tan completos son los sets de callers y callees: `complete`, `partial` con sus limitaciones y la dirección limitada, o `unknown` con una razón, y `null` para una operación que no reporta relaciones de call. Las salvedades del proveedor se quedan en `limitations` y no hacen la cobertura partial. Una parte de un dossier sí declara su cobertura en números: el value flow reporta si fue truncado y cuántas operaciones, inputs y edges omitió. Un cero ahí es un conteo que la herramienta respalda; un array vacío en otro lugar es un conteo sin tal afirmación.
 
 ### La misma lección en otras dos listas vacías
 
@@ -34,7 +34,7 @@ Una comparación de bundles entre dos builds lista diez registros que están sol
 
 ### El registro de lo que sigue abierto
 
-Un unknown residual es un registro durable con un id `unk_`, una cadena de revisiones, un status y la evidencia que lo cerraría. El id es un hash del dominio, la pregunta con el whitespace colapsado, y el scope digest del objetivo, así que dos analistas que preguntan lo mismo sobre el mismo archivo obtienen el mismo id, y un segundo `record_unknown` responde `already-exists`. Cada cambio es una nueva revisión que nombra el digest de la anterior, cada mutación es en sí misma un registro de evidencia con autoridad `analyst-inference`, y solo un registro observado de la autoridad requerida puede marcar una resolución `verified`. El unknown de este dossier pregunta si algo llama a `_grade` en runtime, y su sonda es una corrida o una lectura de los objetivos computados.
+Un unknown residual es un registro durable con un id `unk_`, una cadena de revisiones, un status y la evidencia que lo cerraría. El id es un hash del dominio, la pregunta con el whitespace colapsado, y el scope digest del objetivo, así que dos analistas que preguntan lo mismo sobre el mismo archivo obtienen el mismo id, y un segundo `record_unknown` responde `already-exists`. Cada cambio es una nueva revisión que nombra el digest de la anterior, cada mutación es en sí misma un registro de evidencia con autoridad `analyst-inference`, y solo un registro observado de la autoridad requerida puede marcar una resolución `verified`. El unknown de este dossier pregunta si algo llama a `_grade` en runtime, y su sonda es una ejecución o una lectura de los objetivos computados.
 
 ## Seguimientos
 

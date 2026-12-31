@@ -2,10 +2,10 @@
 
 > El balanceo de carga round-robin es activamente perjudicial para la inferencia de LLM con caché. Una petición que no aterriza en el nodo que contiene su prefijo paga el coste completo de prefill — unos 800 ms en P50 con un prompt largo frente a ~80 ms con un acierto de caché. En 2026 el patrón de producción es un router consciente de la caché (vLLM Router en Rust, llm-d router) que consume eventos de caché KV y enruta por coincidencia de hash de prefijo. Investigación reciente (GORGO) hace de la latencia de red entre regiones un término explícito en el objetivo de enrutamiento. Las ofertas comerciales de "cross-region inference" (Bedrock cross-region inference, GKE multi-cluster gateways) tratan la inferencia como opaca — gestionan la disponibilidad, no el TTFT. JPMorgan y Mayo Clinic ejecutaron un failover de us-east-1 en noviembre de 2024 en ~22 minutos. La realidad de la DR: el 32% de los fallos de DR de LLM se deben a que los equipos respaldaron los pesos pero olvidaron los archivos del tokenizador o las configuraciones de cuantización.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, simulador de juguete de un router consciente de la caché de prefijos)
-**Prerequisites:** Fase 17 · 04 (vLLM Serving), Fase 17 · 06 (SGLang RadixAttention)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador de juguete de un router consciente de la caché de prefijos)
+**Prerrequisitos:** Fase 17 · 04 (vLLM Serving), Fase 17 · 06 (SGLang RadixAttention)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

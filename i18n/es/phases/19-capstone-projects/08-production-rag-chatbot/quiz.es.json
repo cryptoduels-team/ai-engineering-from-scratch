@@ -1,0 +1,90 @@
+{
+  "lesson": "08-production-rag-chatbot",
+  "title": "Proyecto final 08 — Asistente conversacional con RAG en producción para un sector regulado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué es tan importante el prompt caching en un chatbot RAG de un dominio regulado?",
+      "options": [
+        "Elimina las alucinaciones",
+        "Con una tasa de aciertos del 60-80%, reduce el costo por consulta entre 3 y 5 veces al aplicar descuentos a los tokens estables del prefijo",
+        "Elimina la necesidad de una base de datos vectorial",
+        "Mejora el exhaustividad en la etapa de reordenación"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué va en el encabezado de la cache frente al sufijo sin cache de cada solicitud?",
+      "options": [
+        "Relleno de texto aleatorio para alcanzar el tamaño de la cache",
+        "Solo los documentos recuperados",
+        "La pregunta del usuario primero y el system prompt al final",
+        "El system prompt y las políticas estáticas van en el encabezado de la cache, el contexto reordenado como extensión de la cache y la pregunta del usuario como el sufijo sin cache"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo respeta la capa de recuperación las etiquetas jurisdiccionales como GDPR o HIPAA?",
+      "options": [
+        "Reescribe la pregunta del usuario según la región",
+        "Bloquea la respuesta únicamente después de la generación",
+        "Ejecuta un índice separado por país",
+        "Los filtros de rol y jurisdicción se aplican antes de combinar los resultados de la búsqueda híbrida, de modo que los fragmentos fuera del alcance del usuario nunca llegan a la etapa de reordenación"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué combinación de salvaguardas por capas aplica la etapa de síntesis a la salida?",
+      "options": [
+        "Solo una expresión regular de PII en la salida",
+        "Únicamente Llama Guard 4 en la entrada",
+        "Llama Guard 4, los rieles de políticas de NeMo Guardrails y el filtrado de PII con Presidio, además de la aplicación de citas",
+        "Una única verificación de fidelidad con un LLM como juez"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Sobre qué alerta el panel de deriva?",
+      "options": [
+        "Un cambio en el proveedor de LLM subyacente",
+        "Latencia superior a 200 ms",
+        "Una caída en la calidad de la recuperación, por ejemplo, una disminución del 5% respecto a la semana anterior en nDCG o en la puntuación de citas",
+        "Cualquier documento nuevo agregado al índice"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿De qué tamaño es el golden set que se usa para aprobar la rúbrica de exactitud del entregable?",
+      "options": [
+        "200 pares de pregunta/respuesta etiquetados por expertos, con citas",
+        "5 consultas de demostración",
+        "2000 preguntas sintéticas",
+        "20 preguntas"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué puntuaciones de RAGAS se rastrean en línea por turno?",
+      "options": [
+        "BLEU, ROUGE y METEOR",
+        "Conteo de tokens y costo en dólares",
+        "Fidelidad, relevancia de la respuesta y precisión del contexto",
+        "Rendimiento, uso de GPU y profundidad de la cola"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

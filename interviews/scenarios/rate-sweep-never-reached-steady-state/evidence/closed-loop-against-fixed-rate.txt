@@ -4,8 +4,8 @@ lines: 115-119
 lang: text
 note: Lee el segundo párrafo: pasada la tasa que el servidor puede atender, la cola crece con cada solicitud.
 ---
-## Choose a closed loop or a fixed rate
+## Elige un lazo cerrado o una tasa fija
 
-`--max-concurrency` keeps a fixed number of users busy. When the server slows down, the users send their next request later, so the load drops by itself. This closed loop never falls behind.
+`--max-concurrency` mantiene un número fijo de usuarios ocupados. Cuando el servidor se vuelve lento, los usuarios envían su siguiente petición más tarde, así que la carga baja sola. Este lazo cerrado nunca se queda atrás.
 
-`--request-rate` sends requests at a fixed rate, whether the server keeps up or not. Past the rate the server can serve, the queue grows, and the first token takes longer with every request. Real traffic behaves more like a fixed rate. Run both before you set a capacity limit.
+`--request-rate` envía peticiones a una tasa fija, sin importar si el servidor sigue el ritmo o no. Pasada la tasa que el servidor puede servir, la cola crece, y el primer token tarda más con cada petición. El tráfico real se comporta más como una tasa fija. Corre ambos antes de fijar un límite de capacidad.

@@ -319,7 +319,7 @@
       .replace(/\s+([,.;:!?])/g, '$1')
       .trim();
     var replacements = [
-      [/\bCI\s*\/\s*CD\b/gi, 'C I slash C D'],
+      [/\bCI\s*\/\s*CD\b/gi, 'C I barra C D'],
       [/\bLLMs?\b/g, function (match) { return match === 'LLMs' ? 'L L M s' : 'L L M'; }],
       [/\bAPIs?\b/g, function (match) { return match === 'APIs' ? 'A P I s' : 'A P I'; }],
       [/\bMCP\b/g, 'M C P'],
@@ -328,9 +328,9 @@
       [/\bJSON\b/g, 'J S O N'],
       [/\bHTTP\b/g, 'H T T P'],
       [/\bSDKs?\b/g, function (match) { return match === 'SDKs' ? 'S D K s' : 'S D K'; }],
-      [/\s*[→⇒]\s*/g, ' leads to '],
-      [/\s*≤\s*/g, ' less than or equal to '],
-      [/\s*≥\s*/g, ' greater than or equal to '],
+      [/\s*[→⇒]\s*/g, ' conduce a '],
+      [/\s*≤\s*/g, ' menor o igual que '],
+      [/\s*≥\s*/g, ' mayor o igual que '],
     ];
     for (var i = 0; i < replacements.length; i++) value = value.replace(replacements[i][0], replacements[i][1]);
     return value.replace(/\s+/g, ' ').trim();
@@ -407,7 +407,7 @@
     var headerCells = table ? Array.prototype.slice.call(table.querySelectorAll('thead tr:first-child > th, thead tr:first-child > td')) : [];
     var inHead = !!row.closest('thead');
     if (inHead || cells.every(function (cell) { return cell.tagName === 'TH'; })) {
-      return 'Table columns. ' + cells.map(function (cell) { return clean(cell.textContent); }).filter(Boolean).join('. ');
+      return 'Columnas de la tabla. ' + cells.map(function (cell) { return clean(cell.textContent); }).filter(Boolean).join('. ');
     }
     return cells.map(function (cell, index) {
       var value = clean(cell.textContent);
@@ -461,11 +461,11 @@
           var letter = el.querySelector('.opt-letter');
           var label = letter ? clean(letter.textContent || '') : '';
           var rest = label ? clean(text.slice(label.length)) : text;
-          text = 'Option ' + (label ? label + '. ' : '') + rest;
+          text = 'Opción ' + (label ? label + '. ' : '') + rest;
         } else if (el.matches('.quiz-explanation')) {
-          text = 'Explanation. ' + text;
+          text = 'Explicación. ' + text;
         } else if (el.matches('.lf-label')) {
-          text = 'Interactive figure: ' + text + '.';
+          text = 'Figura interactiva: ' + text + '.';
         }
       }
       if (text.length < 2) continue;
@@ -909,13 +909,13 @@
 
   function start(silentIfEmpty, fromEl, scopeEl) {
     if (!supported) {
-      if (!silentIfEmpty) flash('Read aloud is unavailable in this browser');
+      if (!silentIfEmpty) flash('La lectura en voz alta no está disponible en este navegador');
       return false;
     }
     state.scope = scopeEl && document.contains(scopeEl) ? scopeEl : null;
     state.chunks = collect(state.scope);
     if (!state.chunks.length) {
-      if (!silentIfEmpty) flash('Nothing to read on this page');
+      if (!silentIfEmpty) flash('No hay nada que leer en esta página');
       state.scope = null;
       return false;
     }
@@ -1081,7 +1081,7 @@
     document.addEventListener('keydown', retry, true);
     setTimeout(function () {
       if (isPlaying() && !synth.speaking) {
-        flash('Press play or click the page to continue reading');
+        flash('Pulsa reproducir o haz clic en la página para continuar leyendo');
       }
     }, 1200);
   }
@@ -1178,7 +1178,7 @@
     state.stalls++;
     // Give up on the fourth ignored attempt; a fifth only skips one more chunk.
     if (state.stalls >= 4) {
-      fail('Speech engine stopped responding');
+      fail('El motor de voz dejó de responder');
       return;
     }
     var local = state.stalls >= 2 && !state.forcedLocal ? localVoice() : null;
@@ -1186,7 +1186,7 @@
       // A cloud voice that keeps dropping will not recover on its own; move to
       // an offline voice, which is plainer but does not cut out.
       state.forcedLocal = local;
-      flash('Switched to ' + local.name + ' — the previous voice kept cutting out');
+      flash('Cambiamos a ' + local.name + ' — la voz anterior se cortaba');
     } else if (state.stalls >= 3) {
       // Still stalling after the fallback: skip the chunk rather than retry it
       // forever, so the rest of the article is still read.
@@ -1257,12 +1257,12 @@
       els.toggle.setAttribute(
         'aria-label',
         isPaused()
-          ? 'Resume reading aloud'
+          ? 'Reanudar la lectura en voz alta'
           : state.mode === 'error'
-            ? 'Dismiss read aloud error'
+            ? 'Descartar el error de lectura en voz alta'
             : active
-              ? 'Stop reading aloud'
-              : 'Read this page aloud'
+              ? 'Detener la lectura en voz alta'
+              : 'Leer esta página en voz alta'
       );
       els.toggle.title = els.toggle.getAttribute('aria-label');
     }
@@ -1277,25 +1277,25 @@
     if (!active) return;
     setBarControlsDisabled(false);
     els.playPause.textContent = isPaused() ? '▶' : '⏸';
-    els.playPause.setAttribute('aria-label', isPaused() ? 'Resume' : 'Pause');
+    els.playPause.setAttribute('aria-label', isPaused() ? 'Reanudar' : 'Pausar');
     els.playPause.disabled = isWaiting() || state.mode === 'error';
     if (isWaiting()) {
-      els.status.textContent = 'Loading the next lesson…';
+      els.status.textContent = 'Cargando la siguiente lección…';
       els.progress.removeAttribute('value');
       return;
     }
     if (state.mode === 'error') {
-      els.status.textContent = state.message || 'Read aloud stopped';
+      els.status.textContent = state.message || 'Lectura en voz alta detenida';
       els.progress.value = 0;
       return;
     }
     var current = state.chunks[state.index] || {};
-    var section = current.section ? current.section.slice(0, 52) : 'Page';
+    var section = current.section ? current.section.slice(0, 52) : 'Página';
     var minutes = remainingMinutes();
     els.status.textContent =
-      (isPaused() ? 'Paused' : 'Reading') + ' · ' + section + ' · ' +
+      (isPaused() ? 'En pausa' : 'Leyendo') + ' · ' + section + ' · ' +
       Math.min(state.index + 1, state.chunks.length) + '/' + state.chunks.length +
-      (minutes ? ' · ' + minutes + ' min left' : '');
+      (minutes ? ' · ' + minutes + ' min restantes' : '');
     els.progress.max = Math.max(1, state.chunks.length);
     els.progress.value = Math.min(state.index + 1, state.chunks.length);
   }
@@ -1347,8 +1347,8 @@
     btn.id = 'ttsToggle';
     btn.setAttribute('data-header-persistent', 'true');
     btn.innerHTML = icon();
-    btn.setAttribute('aria-label', 'Read this page aloud');
-    btn.title = 'Read this page aloud';
+    btn.setAttribute('aria-label', 'Leer esta página en voz alta');
+    btn.title = 'Leer esta página en voz alta';
     btn.setAttribute('aria-pressed', 'false');
     placeToggle(btn);
     var compact = window.matchMedia && window.matchMedia('(max-width: 1100px)');
@@ -1359,8 +1359,8 @@
     }
     if (!supported) {
       btn.disabled = true;
-      btn.setAttribute('aria-label', 'Read aloud unavailable in this browser');
-      btn.title = 'Read aloud unavailable in this browser';
+      btn.setAttribute('aria-label', 'Lectura en voz alta no disponible en este navegador');
+      btn.title = 'Lectura en voz alta no disponible en este navegador';
       return btn;
     }
     btn.addEventListener('click', function () {
@@ -1411,9 +1411,9 @@
     if (els.collapse) {
       els.collapse.innerHTML = state.collapsed ? icon() : '▾';
       els.collapse.setAttribute('aria-expanded', state.collapsed ? 'false' : 'true');
-      var label = state.collapsed ? 'Expand read aloud controls' : 'Collapse controls';
+      var label = state.collapsed ? 'Expandir los controles de lectura en voz alta' : 'Contraer controles';
       els.collapse.setAttribute('aria-label', label);
-      els.collapse.title = label + ' (drag to move)';
+      els.collapse.title = label + ' (arrastra para mover)';
     }
     schedulePlacementBoundsRefresh();
   }
@@ -1705,24 +1705,24 @@
     bar.id = 'ttsBar';
     bar.hidden = true;
     bar.setAttribute('role', 'region');
-    bar.setAttribute('aria-label', 'Read aloud controls');
+    bar.setAttribute('aria-label', 'Controles de lectura en voz alta');
     bar.innerHTML =
-      '<button type="button" class="tts-btn" data-tts="prev" aria-label="Previous passage">⏪</button>' +
-      '<button type="button" class="tts-btn tts-btn-main" data-tts="playpause" aria-label="Pause">⏸</button>' +
-      '<button type="button" class="tts-btn" data-tts="next" aria-label="Next passage">⏩</button>' +
-      '<span class="tts-status" id="ttsStatus" aria-live="polite">Reading</span>' +
-      '<progress class="tts-progress" id="ttsProgress" max="1" value="0" aria-label="Narration progress"></progress>' +
-      '<label class="tts-field"><span>Speed</span>' +
-      '<select class="tts-select" id="ttsRate" aria-label="Reading speed">' +
+      '<button type="button" class="tts-btn" data-tts="prev" aria-label="Fragmento anterior">⏪</button>' +
+      '<button type="button" class="tts-btn tts-btn-main" data-tts="playpause" aria-label="Pausar">⏸</button>' +
+      '<button type="button" class="tts-btn" data-tts="next" aria-label="Fragmento siguiente">⏩</button>' +
+      '<span class="tts-status" id="ttsStatus" aria-live="polite">Leyendo</span>' +
+      '<progress class="tts-progress" id="ttsProgress" max="1" value="0" aria-label="Progreso de la narración"></progress>' +
+      '<label class="tts-field"><span>Velocidad</span>' +
+      '<select class="tts-select" id="ttsRate" aria-label="Velocidad de lectura">' +
       '<option value="0.75">0.75x</option><option value="1">1x</option>' +
       '<option value="1.25">1.25x</option><option value="1.5">1.5x</option>' +
       '<option value="1.75">1.75x</option><option value="2">2x</option></select></label>' +
-      '<label class="tts-field tts-field-voice"><span>Voice</span>' +
-      '<select class="tts-select" id="ttsVoice" aria-label="Voice"></select></label>' +
-      '<button type="button" class="tts-btn tts-btn-reset" data-tts="reset" aria-label="Reset player position" hidden>Dock</button>' +
-      '<button type="button" class="tts-btn tts-btn-stop" data-tts="stop" aria-label="Stop reading">Stop</button>' +
+      '<label class="tts-field tts-field-voice"><span>Voz</span>' +
+      '<select class="tts-select" id="ttsVoice" aria-label="Voz"></select></label>' +
+      '<button type="button" class="tts-btn tts-btn-reset" data-tts="reset" aria-label="Restablecer la posición del reproductor" hidden>Anclar</button>' +
+      '<button type="button" class="tts-btn tts-btn-stop" data-tts="stop" aria-label="Detener la lectura">Detener</button>' +
       '<button type="button" class="tts-btn tts-btn-collapse" data-tts="collapse" ' +
-      'aria-label="Collapse controls" aria-expanded="true" title="Collapse (drag to move)">▾</button>';
+      'aria-label="Contraer controles" aria-expanded="true" title="Contraer (arrastra para mover)">▾</button>';
     document.body.appendChild(bar);
 
     els.bar = bar;
@@ -1796,8 +1796,8 @@
     btn.className = 'tts-from-here';
     btn.id = 'ttsFromHere';
     btn.hidden = true;
-    btn.innerHTML = '<span aria-hidden="true">▶</span> Read from here';
-    btn.title = 'Read from here (Alt+R)';
+    btn.innerHTML = '<span aria-hidden="true">▶</span> Leer desde aquí';
+    btn.title = 'Leer desde aquí (Alt+R)';
     // mousedown would clear the selection before the click lands.
     btn.addEventListener('mousedown', function (e) {
       e.preventDefault();

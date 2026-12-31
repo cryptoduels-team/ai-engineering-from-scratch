@@ -1,51 +1,51 @@
 {
   "lesson": "14-speculative-decoding-server",
-  "title": "Capstone 14 — Speculative-Decoding Inference Server",
+  "title": "Proyecto final 14 — Servidor de inferencia con decodificación especulativa",
   "questions": [
     {
       "stage": "pre",
-      "question": "What is the two-layer mechanism behind speculative decoding?",
+      "question": "¿Cuál es el mecanismo de dos capas detrás de la decodificación especulativa?",
       "options": [
-        "Two target models alternate per token",
-        "An embedding model and a synthesizer",
-        "A retrieval cache and a reranker",
-        "A draft model proposes k candidate tokens; the target model verifies them in a single pass"
+        "Dos modelos objetivo se alternan por token",
+        "Un modelo de embeddings y un sintetizador",
+        "Una caché de recuperación y un modelo de reordenación",
+        "Un modelo draft propone k tokens candidatos; el modelo objetivo los verifica en una sola pasada"
       ],
       "correct": 3,
       "explanation": ""
     },
     {
       "stage": "pre",
-      "question": "What does EAGLE-3 do that ngram drafts do not?",
+      "question": "¿Qué hace EAGLE-3 que no hacen los drafts ngram?",
       "options": [
-        "It avoids tokenization entirely",
-        "It runs only on CPUs",
-        "It trains draft heads on the target model's hidden states for higher acceptance rates",
-        "It replaces the target model"
+        "Evita la tokenización por completo",
+        "Se ejecuta solo en CPUs",
+        "Entrena cabezas de draft sobre los estados ocultos del modelo objetivo para lograr tasas de aceptación más altas",
+        "Reemplaza al modelo objetivo"
       ],
       "correct": 2,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "Why is p99 tail latency reported across batch sizes 1, 8, and 32?",
+      "question": "¿Por qué se reporta la latencia de cola p99 en tamaños de batch 1, 8 y 32?",
       "options": [
-        "Steady-state tokens-per-second can hide that the verify pass on rejection is more expensive than vanilla decoding",
-        "vLLM cannot serve batch sizes below 8",
-        "p99 only matters at batch size 32",
-        "Tail latency is independent of batch size"
+        "Los tokens-por-segundo en estado estable pueden ocultar que la pasada de verificación ante rechazos es más costosa que la decodificación vanilla",
+        "vLLM no puede servir tamaños de batch por debajo de 8",
+        "La p99 solo importa en el tamaño de batch 32",
+        "La latencia de cola es independiente del tamaño de batch"
       ],
       "correct": 0,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "Why does acceptance rate drift when the traffic distribution shifts?",
+      "question": "¿Por qué deriva la tasa de aceptación cuando cambia la distribución del tráfico?",
       "options": [
-        "Draft alignment depends on the input distribution: ShareGPT, code, and domain data exercise different patterns",
-        "The OS scheduler reshuffles GPU memory",
-        "Quantization changes at runtime",
-        "vLLM rotates models hourly"
+        "La alineación del draft depende de la distribución de entrada: ShareGPT, código y datos de dominio ejercitan patrones diferentes",
+        "El scheduler del sistema operativo reorganiza la memoria de GPU",
+        "La cuantización cambia en tiempo de ejecución",
+        "vLLM rota modelos cada hora"
       ],
       "correct": 0,
       "explanation": ""
@@ -76,12 +76,12 @@
     },
     {
       "stage": "post",
-      "question": "¿Qué objetivo de throughput exige la rúbrica frente a la línea base no especulativa?",
+      "question": "¿Qué objetivo de rendimiento exige la rúbrica frente a la línea base no especulativa?",
       "options": [
         "Al menos 2.5x con calidad equivalente en dos modelos",
         "Cualquier mejora por encima de la línea base",
         "Aproximadamente 1.1x con calidad equivalente",
-        "Exactamente 10x de throughput con cualquier calidad"
+        "Exactamente 10x de rendimiento con cualquier calidad"
       ],
       "correct": 0,
       "explanation": ""

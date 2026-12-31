@@ -1,0 +1,78 @@
+{
+  "lesson": "27-data-provenance-training-governance",
+  "title": "Procedencia de datos y gobernanza de datos de entrenamiento",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué la ventana de cumplimiento para la gobernanza de los datos de entrenamiento está en el momento de la recolección, y no después del entrenamiento?",
+      "options": [
+        "Una vez que los datos entran en los pesos del modelo, el borrado quirúrgico no es posible; reentrenar desde cero es la única remediación completa y resulta prohibitivamente costosa",
+        "Porque el derecho al borrado del RGPD no se aplica a la IA",
+        "Porque los reguladores no auditan los modelos desplegados",
+        "Porque los marcos de consentimiento de cookies prohíben el uso posterior a la recolección"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Aproximadamente cuántos elementos legales exige la AB 2013 de California que los desarrolladores publiquen en un resumen del conjunto de datos?",
+      "options": [
+        "12",
+        "3",
+        "7",
+        "30"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué elemento de la AB 2013 es nuevo en relación con la estructura de la datasheet de Gebru et al. 2018?",
+      "options": [
+        "Fuentes o propietarios de los conjuntos de datos",
+        "Período durante el cual se recolectaron los datos",
+        "Si el sistema utiliza o utiliza de forma continua la generación de datos sintéticos",
+        "Limpieza, procesamiento u otras modificaciones"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el principio de 2025 al que convergen las autoridades de protección de datos (DPA) sobre el entrenamiento de LLM con contenido de primera parte disponible públicamente?",
+      "options": [
+        "El entrenamiento está prohibido en todas las circunstancias",
+        "El interés legítimo puede justificar el entrenamiento con contenido de primera parte disponible públicamente mediante opt-out y salvaguardas apropiadas; el consentimiento no es necesario",
+        "Siempre se requiere el consentimiento explícito del usuario",
+        "Solo se pueden usar datos sintéticos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál de estas NO es una remediación parcial para el problema de irreversibilidad que lista la lección?",
+      "options": [
+        "Unlearning (remoción aproximada medida por MIA)",
+        "Localización y actualización selectiva basadas en funciones de influencia",
+        "Borrado automático de pesos exigido por el RGPD",
+        "Supresión de ajuste fino de salidas derivadas de los datos"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué encontró 'Consent in Crisis' (julio de 2024) de la Data Provenance Initiative?",
+      "options": [
+        "Las tasas de consentimiento son estables en todas las fuentes",
+        "Los datos sintéticos han reemplazado por completo los datos web",
+        "Las restricciones de robots.txt disminuyen año tras año",
+        "Los editores están añadiendo restricciones de robots.txt a una tasa acelerada; el acervo de contenido entrenable abiertamente se está contrayendo con rapidez, con alrededor de un 25% de las principales fuentes de entrenamiento añadiendo restricciones entre 2023 y 2024"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

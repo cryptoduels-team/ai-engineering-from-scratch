@@ -20,13 +20,13 @@ Dos máquinas analizan el mismo objeto en carpetas diferentes y obtienen el mism
 
 ## Respuesta corta
 
-El id es un hash de contenido: `ev_` más un SHA-256 sobre el JSON canónico RFC 8785 de una proyección del registro, donde la proyección conserva el `digest`, `format` y `architecture` del sujeto, descarta `name` y `local_path`, y hashea todo lo demás, `raw_result` y toda limitation incluida. Así que un archivo movido conserva su id, una limitation eliminada cambia el contenido y el validador lo rechaza con "Evidence semantic identifier does not match its record", y el bundle más antiguo falla porque la regla del id misma se movió: la release más antigua dejaba fuera del hash un `relationship_coverage` en `null` y la actual lo hashea, así que el primer registro con cobertura `null` falla con `evidence_integrity_mismatch`. La evidencia guardada no se migra; regénerala con la release que corras.
+El id es un hash de contenido: `ev_` más un SHA-256 sobre el JSON canónico RFC 8785 de una proyección del registro, donde la proyección conserva el `digest`, `format` y `architecture` del sujeto, descarta `name` y `local_path`, y calcula el hash de todo lo demás, `raw_result` y toda limitation incluida. Así que un archivo movido conserva su id, una limitation eliminada cambia el contenido y el validador lo rechaza con "Evidence semantic identifier does not match its record", y el bundle más antiguo falla porque la regla del id misma se movió: la release más antigua dejaba fuera del hash un `relationship_coverage` en `null` y la actual lo calcula el hash de, así que el primer registro con cobertura `null` falla con `evidence_integrity_mismatch`. La evidencia guardada no se migra; regénerala con la release que corras.
 
 ## Respuesta completa
 
 ### La receta
 
-El JSON canónico ordena las llaves de los objetos, quita el whitespace y fija las formas de números y strings. Para registros cuyos números son enteros, un `json.dumps` de la librería estándar con llaves ordenadas y separadores compactos produce los mismos bytes, y por eso unas cuantas líneas de Python o Node recalculan todo id capturado. Los floats son rechazados antes de hashear, porque la forma canónica y el runtime del lenguaje pueden imprimirlos diferente. El digest del perfil de análisis es un SHA-256 separado sobre `{provider, parameters}`, y un perfil cuyo provider difiere del provider del registro es rechazado.
+El JSON canónico ordena las llaves de los objetos, quita el whitespace y fija las formas de números y strings. Para registros cuyos números son enteros, un `json.dumps` de la librería estándar con llaves ordenadas y separadores compactos produce los mismos bytes, y por eso unas cuantas líneas de Python o Node recalculan todo id capturado. Los floats son rechazados antes de calcular el hash de, porque la forma canónica y el runtime del lenguaje pueden imprimirlos diferente. El digest del perfil de análisis es un SHA-256 separado sobre `{provider, parameters}`, y un perfil cuyo provider difiere del proveedor del registro es rechazado.
 
 ### Qué está adentro y qué está afuera
 
@@ -43,14 +43,14 @@ Todo error tiene los mismos cinco campos: `code`, `category`, `message`, `retrya
 ## Seguimientos
 
 - **Nivel 2:** ¿Por qué dejar la ruta fuera del hash del todo? Esperado: la misma observación de los mismos bytes debería llevar un solo id en cualquier máquina y en cualquier carpeta; la identidad pertenece al contenido, no a dónde está el archivo.
-- **Nivel 3:** Un productor escribe una ruta absoluta en `locations`. ¿Qué pasa cuando un compañero importa el bundle? Esperado: el bundle intacto aún importa, porque la ruta guardada hashea al id guardado; pero la misma observación hecha en la máquina del compañero lleva su ruta y obtiene un id diferente, y cualquier edición que enmascare la ruta rompe el id. Locations guardan direcciones y rutas relativas de artefactos, no rutas del host.
-- **Nivel 3:** ¿Por qué una limitation cuenta como contenido y no como comentario? Esperado: sin ella el registro reclama más de lo que hizo el provider, y nadie aguas abajo puede darse cuenta.
+- **Nivel 3:** Un productor escribe una ruta absoluta en `locations`. ¿Qué pasa cuando un compañero importa el bundle? Esperado: el bundle intacto aún importa, porque la ruta guardada calcula el hash de al id guardado; pero la misma observación hecha en la máquina del compañero lleva su ruta y obtiene un id diferente, y cualquier edición que enmascare la ruta rompe el id. Locations guardan direcciones y rutas relativas de artefactos, no rutas del host.
+- **Nivel 3:** ¿Por qué una limitation cuenta como contenido y no como comentario? Esperado: sin ella el registro reclama más de lo que hizo el proveedor, y nadie aguas abajo puede darse cuenta.
 - **Nivel 4:** ¿Cómo manejas el bundle más antiguo? Esperado: regéneralo con la release actual, ya que la regla cambió y los ids no se migran; nunca parchees un id a mano.
 
 ## Respuestas incorrectas
 
 - "Los ids son identificadores aleatorios asignados al escribir." Son hashes de contenido, y por eso dos máquinas coinciden.
-- "Recorta las limitations para ahorrar tokens de contexto." Cada una se hashea. Un registro recortado con el viejo `evidence_id` es rechazado, y el lector pierde lo que el hecho no cubre.
+- "Recorta las limitations para ahorrar tokens de contexto." Cada una se calcula el hash de. Un registro recortado con el viejo `evidence_id` es rechazado, y el lector pierde lo que el hecho no cubre.
 - "Arregla el campo del id para que el bundle importe." El validador recalcula el hash desde el contenido, y un id parcheado sigue siendo un mismatch.
 
 ## Enseñado en

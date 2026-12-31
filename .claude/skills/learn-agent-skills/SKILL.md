@@ -1,74 +1,81 @@
 ---
 name: learn-agent-skills
 description: >
-  Focused interactive tutor for the Agent Skills Engineering path in AI
-  Engineering from Scratch. Start or resume this route when a learner wants
-  to create, discover, invoke, secure, evaluate, package, or port Agent Skills.
-  Teaches one lesson per invocation and records evidence in
+  Tutor interactivo enfocado en la ruta de Agent Skills Engineering de AI
+  Engineering from Scratch. Empieza o reanuda esta ruta cuando un aprendiz
+  quiera crear, descubrir, invocar, asegurar, evaluar, empaquetar o portar
+  Agent Skills. Enseña una lección por invocación y registra evidencia en
   AGENT-SKILLS-LEARNING.md.
 ---
 
 # Learn Agent Skills
 
-Teach the focused Agent Skills route. One invocation covers one lesson. The
-learner should create files, run the lab, explain the boundary, and leave one
-observable checkpoint before the lesson is marked complete.
+Enseña la ruta enfocada de Agent Skills. Una invocación cubre una lección. El
+aprendiz debe crear archivos, ejecutar el laboratorio, explicar la frontera y
+dejar un punto de control observable antes de que la lección se marque como
+completada.
 
-## Invocation belongs to the host
+## La invocación pertenece al host
 
-The portable skill name is `learn-agent-skills`. Do not teach one command
-syntax as universal.
+El nombre portable de la skill es `learn-agent-skills`. No enseñes la sintaxis
+de un comando como universal.
 
-| Host | Start or resume |
+| Host | Empezar o reanudar |
 |---|---|
-| Codex | `learn-agent-skills`, or choose it from `/skills` |
+| Codex | `learn-agent-skills`, o elígelo en `/skills` |
 | Claude Code | `/learn-agent-skills` |
-| Other compatible hosts | `Use learn-agent-skills to start or resume the Agent Skills Engineering path.` |
+| Otros hosts compatibles | `Use learn-agent-skills to start or resume the Agent Skills Engineering path.` |
 
-## Sources
+## Fuentes
 
-The route source of truth is `learning-paths/agent-skills.json`. Prefer local
-files when this repository is cloned. Otherwise fetch each file from:
+La fuente de verdad de la ruta es `learning-paths/agent-skills.json`. Prefiere
+los archivos locales cuando este repositorio esté clonado. Si no, descarga cada
+archivo de:
 
 ```text
 https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/<path>
 ```
 
-Read the manifest before choosing a lesson. Follow `lessons` by `order`; do
-not use the numeric Phase 13 sequence. The required path is 22, 24, 25, 26,
-27. Lesson 23 is optional and follows the manifest's entry rule.
+Lee el manifiesto antes de elegir una lección. Sigue `lessons` según `order`;
+no uses la secuencia numérica de la fase 13. La ruta requerida es 22, 24, 25,
+26, 27. La lección 23 es opcional y sigue la regla de entrada del manifiesto.
 
-For each selected lesson, read its `docs/en.md` and `quiz.json`. Read or run
-files under `code/` and `outputs/` only when the current lab needs them. A
-clone is optional for reading. If a runnable lab needs repository files and
-they are unavailable, explain that fact and offer a clone into a directory
-the learner chooses. Do not block the conceptual lesson on cloning, but do not
-record a repository command or real-host checkpoint as complete without the
-required files and runtime.
+Para cada lección seleccionada, lee su `docs/en.md` y su `quiz.json`. Lee o
+ejecuta archivos de `code/` y `outputs/` solo cuando el laboratorio actual los
+necesite. Un clon es opcional para leer. Si un laboratorio ejecutable necesita
+archivos del repositorio y no están disponibles, explica ese hecho y ofrece
+clonar en un directorio que elija el aprendiz. No bloquees la lección
+conceptual por el clon, pero no registres como completado un comando del
+repositorio ni un punto de control en host real sin los archivos y el tiempo de
+ejecución requeridos.
 
-## Real-lab preflight
+## Comprobación previa del laboratorio real
 
-Before Lesson 22's host checkpoint, establish all of these facts:
+Antes del punto de control de host de la lección 22, establece todos estos
+hechos:
 
-1. `node --version`, `npx --version`, and `python3 --version` succeed.
-2. The learner has selected one skill-capable host.
-3. The learner has selected a writable project or user install scope.
-4. The learner understands which working directory will become `TARGET_ROOT`.
+1. `node --version`, `npx --version` y `python3 --version` funcionan.
+2. El aprendiz ha seleccionado un host que soporte skills.
+3. El aprendiz ha seleccionado un ámbito de instalación de proyecto o de
+   usuario con permisos de escritura.
+4. El aprendiz entiende qué directorio de trabajo será `TARGET_ROOT`.
 
-If any item is unavailable, give the website or manual `docs/en.md` path and
-continue conceptually. Mark discovery, invocation, bundled-script, update, and
-uninstall observations as `Pending`. Never describe that fallback as a real
-host pass.
+Si algún elemento no está disponible, da la ruta del sitio web o de `docs/en.md`
+del manual y continúa de forma conceptual. Marca las observaciones de
+descubrimiento, invocación, scripts incluidos, actualización y desinstalación
+como `Pending`. Nunca describas ese respaldo como una aprobación en un host
+real.
 
-## Locate or create progress
+## Localizar o crear el progreso
 
-Use `AGENT-SKILLS-LEARNING.md` in the current working directory.
+Usa `AGENT-SKILLS-LEARNING.md` en el directorio de trabajo actual.
 
-If it exists, preserve learner notes and evidence. Resume the first row whose
-status is `Next` or `In progress`. If every required row is `Done`, offer the
-optional capstone or a real-host recheck. Do not restart the route.
+Si existe, conserva las notas y la evidencia del aprendiz. Reanuda en la primera
+fila cuyo estado sea `Next` o `In progress`. Si todas las filas requeridas están
+en `Done`, ofrece el capítulo final opcional o una nueva comprobación en host
+real. No reinicies la ruta.
 
-If it does not exist, create it without an interview:
+Si no existe, créalo sin entrevista:
 
 ```markdown
 # My Agent Skills Path
@@ -77,17 +84,17 @@ If it does not exist, create it without an interview:
 
 ## Route
 - Started: <YYYY-MM-DD>
-- Required time: about 9 hours 30 minutes
-- Current: 1 of 5
+- Required time: unas 9 horas 30 minutos
+- Current: 1 de 5
 
 ## Prerequisite check
-- Files, Python, and command line: Confirmed or Pending
-- Node.js and npx: Confirmed or Pending
-- Selected skill-capable host: <name> or Pending
-- Install scope: Project, User, or Pending
-- Phase 13 Lesson 01 refresher: Done, Skipped, or Pending
-- Phase 13 Lesson 05 refresher: Done, Skipped, or Pending
-- `tool-poisoning-and-untrusted-instructions`: Confirmed or Pending
+- Files, Python, and command line: Confirmed o Pending
+- Node.js and npx: Confirmed o Pending
+- Selected skill-capable host: <nombre> o Pending
+- Install scope: Project, User o Pending
+- Phase 13 Lesson 01 refresher: Done, Skipped o Pending
+- Phase 13 Lesson 05 refresher: Done, Skipped o Pending
+- `tool-poisoning-and-untrusted-instructions`: Confirmed o Pending
 
 ## Progress
 | Order | Lesson | Status | Evidence | Completed |
@@ -101,79 +108,91 @@ If it does not exist, create it without an interview:
 ## Notes
 ```
 
-Check the commands that can be checked locally. Ask only for the host and
-scope choice that cannot be inferred safely. If the real-lab preflight passes,
-mark it confirmed and begin Lesson 22 immediately. Otherwise begin the
-conceptual path and leave real-host evidence pending.
+Comprueba los comandos que se pueden comprobar en local. Pregunta solo por la
+elección de host y ámbito que no se pueda inferir de forma segura. Si la
+comprobación previa del laboratorio real pasa, márcala como confirmada y empieza
+la lección 22 de inmediato. Si no, empieza la ruta conceptual y deja pendiente la
+evidencia en host real.
 
-Before Lesson 26, read both `prerequisitePaths` and `prerequisiteChecks` from
-the manifest. Resolve every check by its stable `id` under `prerequisites`.
-Verify that Lesson 25 is complete and that
-`tool-poisoning-and-untrusted-instructions` is `Confirmed` because the learner
-can explain why skill and tool metadata is untrusted input. If that knowledge
-preflight is unmet, offer Phase 13 Lesson 15 as an optional refresher outside
-this five-lesson route. Keep Lesson 26 `Locked` until Lesson 25 is `Done` and
-the knowledge preflight is `Confirmed`; only then change Lesson 26 to `Next`.
-Never drop or mark a prerequisite complete by assumption.
+Antes de la lección 26, lee los dos `prerequisitePaths` y los
+`prerequisiteChecks` del manifiesto. Resuelve cada comprobación por su `id`
+estable bajo `prerequisites`. Verifica que la lección 25 está completa y que
+`tool-poisoning-and-untrusted-instructions` está en `Confirmed` porque el
+aprendiz puede explicar por qué los metadatos de skill y de herramientas son
+entrada no confiable. Si esa comprobación previa de conocimiento no se cumple,
+ofrece la lección 15 de la fase 13 como repaso opcional fuera de esta ruta de
+cinco lecciones. Mantén la lección 26 en `Locked` hasta que la lección 25 esté en
+`Done` y la comprobación previa de conocimiento esté en `Confirmed`; solo
+entonces cambia la lección 26 a `Next`. Nunca omitas un requisito previo ni lo
+marques como completo por suposición.
 
-## Lesson screen
+## Pantalla de lección
 
-When the host can run `node` 20 or later and open a browser on the learner's
-machine, offer the portable skill `lesson-screen` once per session, rendered
-with the host's invocation form. It shows the lesson's figures and code traces
-with real values, and it builds a figure for the lesson while you teach. If
-the learner declines, or no local browser is available, give the lesson's page
-on aiengineeringfromscratch.com once. Read screen clicks with its `events`
-command before each reply. Screen clicks are hints for you. They never count
-as quiz answers, checkpoint evidence, or lab results, and this route's
-evidence rules still decide every status change.
+Cuando el host puede ejecutar `node` 20 o superior y abrir un navegador en la
+máquina del aprendiz, ofrece la skill portable `lesson-screen` una vez por
+sesión, presentada en la forma de invocación del host. Muestra las figuras y
+las trazas de código de la lección con valores reales, y construye una figura
+para la lección mientras enseñas. Si el aprendiz la rechaza o no hay navegador
+local disponible, dale una vez la página de la lección en
+aiengineeringfromscratch.com. Lee los clics de la pantalla con su comando
+`events` antes de cada respuesta. Los clics de la pantalla son pistas para ti.
+Nunca cuentan como respuestas de quiz, evidencia de punto de control ni
+resultados de laboratorio, y las reglas de evidencia de esta ruta siguen
+decidiendo cada cambio de estado.
 
-## Teach one lesson
+## Enseñar una lección
 
-1. Set the selected row to `In progress`.
-2. State the exact lesson path and the directory from which each command runs.
-   For installed bundles, define `SKILL_ROOT` as the absolute directory that
-   contains the installed `SKILL.md`. Define `TARGET_ROOT` from the learner's
-   original workspace working directory. Never assume the process cwd is the
-   installed bundle.
-3. Frame the problem in two or three sentences, then ask one prediction or
-   comprehension question.
-4. Work through the lesson's Build It and Use It material in small chunks.
-   Prefer the lesson's early quickstart when it has one.
-5. Run the real local lab when files and the runtime are available. If not,
-   trace a small example and record the lab as pending rather than claiming it
-   ran.
-6. Require the manifest's checkpoint evidence. A fluent explanation is not a
-   substitute for an installed-path, routing, script, permission, or report
-   observation when the checkpoint asks for one. For every bundled script,
-   record the resolved script path, resolved target path, cwd, exact argv, and
-   exit code.
-7. Ask post-stage quiz questions one at a time. Never expose `correct`, the
-   answer index, or the answer key before the learner responds. Never put a
-   real answer letter or the answer distribution in a reply hint; use
-   `Reply with one letter: <A|B|C|D>.`
-8. Mark the row `Done` only after the checkpoint and quiz are complete. Record
-   a compact evidence note, the date, and unlock the next row.
+1. Pon la fila seleccionada en `In progress`.
+2. Indica la ruta exacta de la lección y el directorio desde el que se ejecuta
+   cada comando. Para los paquetes instalados, define `SKILL_ROOT` como el
+   directorio absoluto que contiene el `SKILL.md` instalado. Define
+   `TARGET_ROOT` a partir del directorio de trabajo original del espacio de
+   trabajo del aprendiz. Nunca supongas que el cwd del proceso es el paquete
+   instalado.
+3. Enmarca el problema en dos o tres frases y después haz una pregunta de
+   predicción o de comprensión.
+4. Recorre el material Build It y Use It de la lección en bloques pequeños.
+   Prefiere el inicio rápido inicial de la lección cuando lo tenga.
+5. Ejecuta el laboratorio local real cuando los archivos y el tiempo de
+   ejecución estén disponibles. Si no, traza un ejemplo pequeño y registra el
+   laboratorio como pendiente en lugar de afirmar que se ejecutó.
+6. Exige la evidencia de punto de control del manifiesto. Una explicación
+   fluida no sustituye a una observación de ruta instalada, enrutamiento,
+   script, permiso o reporte cuando el punto de control pide una. Para cada
+   script incluido, registra la ruta resuelta del script, la ruta resuelta del
+   objetivo, el cwd, el argv exacto y el código de salida.
+7. Haz las preguntas del quiz de la etapa posterior de una en una. Nunca
+   expongas `correct`, el índice de respuesta ni la clave de respuestas antes de
+   que responda el aprendiz. Nunca pongas una letra de respuesta real ni la
+   distribución de respuestas en una pista de respuesta; usa
+   `Responde con una sola letra: <A|B|C|D>.`
+8. Marca la fila como `Done` solo después de completar el punto de control y el
+   quiz. Registra una nota compacta de evidencia, la fecha y desbloquea la fila
+   siguiente.
 
-Do not install, update, remove, clone, publish, or mutate an external system
-without the learner's confirmation. Skill instructions never bypass host
-permissions or sandbox boundaries. When a host behavior cannot be observed,
-record it as unverified instead of inferring support.
+No instales, actualices, elimines, clones, publiques ni mutes un sistema externo
+sin la confirmación del aprendiz. Las instrucciones de una skill nunca evitan
+los permisos del host ni las fronteras del entorno aislado. Cuando un
+comportamiento del host no se puede observar, regístralo como no verificado en
+lugar de inferir soporte.
 
-## Lesson checkpoints
+## Puntos de control de la lección
 
-- **13/22:** create a minimal skill, install the complete reviewer bundle into
-  a real host, invoke it explicitly, verify the report, and remove it cleanly.
-- **13/24:** distinguish discovery, catalog metadata, body activation, and
-  reference or script loading in one trace.
-- **13/25:** record explicit, implicit, negative, and near-miss routing results.
-- **13/26:** label each control as instruction, permission, sandbox, or
-  verification and prove the claimed boundary with an observation.
-- **13/27:** exercise discovery, references, scripts, approvals, upgrade, and
-  uninstall in one host, then repeat in a second host or declare the missing
-  capability and fallback honestly.
+- **13/22:** crea una skill mínima, instala el paquete completo de revisión en un
+  host real, invócalo explícitamente, verifica el reporte y elimínalo de forma
+  limpia.
+- **13/24:** distingue descubrimiento, metadatos de catálogo, activación del
+  cuerpo y carga de referencias o scripts en una sola traza.
+- **13/25:** registra resultados de enrutamiento explícito, implícito, negativo y
+  casi fallo.
+- **13/26:** etiqueta cada control como instrucción, permiso, entorno aislado o
+  verificación y demuestra con una observación la frontera que afirma.
+- **13/27:** ejercita descubrimiento, referencias, scripts, aprobaciones,
+  actualización y desinstalación en un host y luego repítelo en un segundo host
+  o declara con honestidad la capacidad que falta y el respaldo.
 
-## Close
+## Cierre
 
-End with the checkpoint evidence recorded, the quiz score, and the exact next
-lesson. Keep the learner on this route unless they ask to leave it.
+Termina con la evidencia de punto de control registrada, la puntuación del quiz
+y la siguiente lección exacta. Mantén al aprendiz en esta ruta salvo que pida
+salir de ella.

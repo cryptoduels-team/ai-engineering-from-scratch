@@ -12,7 +12,7 @@ Al terminar esta sección puedes leer cualquier agent card campo por campo y dec
 
 El mensaje proto `AgentCard` tiene 14 campos, y ocho son REQUIRED: `name`, `description`, `supportedInterfaces`, `version`, `capabilities`, `defaultInputModes`, `defaultOutputModes` y `skills` {{proto AgentCard}}. Un campo REQUIRED debe estar presente y establecido en todo mensaje válido {{spec §5.7}}.
 
-Cuatro de esos campos son listas, y una lista obligatoria debe contener al menos un elemento {{spec §5.7}}. El ejemplo de firma de §8.4.1 mantiene una lista `skills` vacía de todos modos {{spec §8.4.1}} ([conflicto D19](#s-ref-sources), abierto como [issue #2122](https://github.com/a2aproject/A2A/issues/2122)), y las cards reales siguen §5.7.
+Cuatro de esos campos son listas, y una lista obligatoria debe contener al menos un elemento {{spec §5.7}}. El ejemplo de firma de §8.4.1 mantiene una lista `skills` vacía de todos modos {{spec §8.4.1}}. Ese es el [conflicto D19](#s-ref-sources), abierto como [issue #2122](https://github.com/a2aproject/A2A/issues/2122). Las cards reales siguen §5.7.
 
 [La figura](#fig-agent-card-fields) ordena la card completa de `test-runner` en cuatro grupos: quién es, dónde alcanzarlo, qué exige y qué ofrece. De los campos de identidad, `version` es la versión propia del agente, y [cards extendidas y firmas](#s-extended-cards-and-signatures) cubre `signatures`.
 
@@ -78,9 +78,9 @@ note: El array supportedInterfaces de la primera card del archivo, completo.
   ],
 ```
 
-El proto nombra tres bindings estándar: `JSONRPC`, `GRPC` y `HTTP+JSON` {{proto AgentInterface}}. El campo `protocolVersion` es la versión de A2A que se habla en esa URL, como `Major.Minor` {{spec §3.6}}, y [los headers de versión y de extensión](#s-version-and-extension-headers) cubren el header `A2A-Version` que le corresponde.
+El proto nombra tres bindings estándar: `JSONRPC`, `GRPC` y `HTTP+JSON` {{proto AgentInterface}}. El campo `protocolVersion` es la versión de A2A que se habla en esa URL, como `Major.Minor` {{spec §3.6}}. [Los headers de versión y de extensión](#s-version-and-extension-headers) cubren el header `A2A-Version` que le corresponde.
 
-En producción, cada URL debe ser una URL HTTPS absoluta válida {{proto AgentInterface}}, y el kit usa `http://localhost` en una sola máquina. La spec no dice qué forma toma una entrada `GRPC`, y la muestra del SDK de referencia escribe un host y un puerto simples {{sdk samples/hello_world_agent.py}} ([conflicto D34](#s-ref-sources)).
+En producción, cada URL debe ser una URL HTTPS absoluta válida {{proto AgentInterface}}, y el kit usa `http://localhost` en una sola máquina. La spec no dice qué forma toma una entrada `GRPC`. La muestra del SDK de referencia escribe un host y un puerto simples {{sdk samples/hello_world_agent.py}} ([conflicto D34](#s-ref-sources)).
 
 ## Qué exige: capabilities y seguridad
 

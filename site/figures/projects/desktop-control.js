@@ -3,7 +3,7 @@
   const controls = [
     {
       key: "x",
-      label: "Screenshot x coordinate",
+      label: "Coordenada x de la captura",
       type: "range",
       value: 200,
       min: 0,
@@ -12,7 +12,7 @@
     },
     {
       key: "y",
-      label: "Screenshot y coordinate",
+      label: "Coordenada y de la captura",
       type: "range",
       value: 100,
       min: 0,
@@ -21,7 +21,7 @@
     },
     {
       key: "scale",
-      label: "Display scale",
+      label: "Escala de pantalla",
       type: "range",
       value: 2,
       min: 1,
@@ -30,7 +30,7 @@
     },
     {
       key: "captured",
-      label: "Captured generation",
+      label: "Generación capturada",
       type: "range",
       value: 2,
       min: 0,
@@ -39,7 +39,7 @@
     },
     {
       key: "current",
-      label: "Required generation",
+      label: "Generación requerida",
       type: "range",
       value: 2,
       min: 0,
@@ -48,7 +48,7 @@
     },
     {
       key: "calls",
-      label: "Calls already consumed",
+      label: "Llamadas ya consumidas",
       type: "range",
       value: 4,
       min: 0,
@@ -61,20 +61,20 @@
       stale = v.captured !== v.current;
     return {
       summary: !valid
-        ? "Reject point outside frame"
+        ? "Rechaza punto fuera del marco"
         : stale
-          ? "Reject stale observation"
+          ? "Rechaza observación desactualizada"
           : v.calls >= 8
-            ? "Reject exhausted action budget"
-            : "Allow click using converted logical coordinates",
+            ? "Rechaza presupuesto de acciones agotado"
+            : "Permite clic usando coordenadas lógicas convertidas",
       metrics: [
-        { label: "Logical x", value: Math.floor(v.x / v.scale) },
-        { label: "Logical y", value: Math.floor(v.y / v.scale) },
-        { label: "Generation matches", value: !stale },
+        { label: "Lógico x", value: Math.floor(v.x / v.scale) },
+        { label: "Lógico y", value: Math.floor(v.y / v.scale) },
+        { label: "La generación coincide", value: !stale },
       ],
       bars: [
-        { label: "Consumed calls", value: v.calls, max: 8 },
-        { label: "Remaining calls", value: 8 - v.calls, max: 8 },
+        { label: "Llamadas consumidas", value: v.calls, max: 8 },
+        { label: "Llamadas restantes", value: 8 - v.calls, max: 8 },
       ],
     };
   };
@@ -82,24 +82,24 @@
     "pj-desktop-control-1",
     Object.assign(
       {
-        title: "Validate frames and coordinate spaces",
+        title: "Valida marcos y espacios de coordenadas",
         steps: [
           {
-            label: "Validate input",
+            label: "Validar la entrada",
             detail: "Frame.validate, Frame.logical_point",
           },
           {
-            label: "Apply the boundary",
+            label: "Aplicar el límite",
             detail:
-              "A screenshot has physical pixel dimensions while native desktop clicks may use logical coordinates. Validate positive bounded dimensions and a finite display scale, then reject points outside the frame before converting by floor division. The frame generation identifies which observation justified an action.",
+              "Una captura tiene dimensiones de píxeles físicos mientras que los clics nativos de escritorio pueden usar coordenadas lógicas. Valida dimensiones positivas acotadas y una escala de pantalla finita, luego rechaza puntos fuera del marco antes de convertir por división entera. La generación del marco identifica qué observación justificó una acción.",
           },
           {
-            label: "Inspect output",
+            label: "Inspeccionar la salida",
             detail:
-              "A pixel at 200,100 on a scale-two display maps to logical point 100,50; a point exactly on the right boundary is rejected.",
+              "Un píxel en 200,100 en una pantalla de escala dos mapea al punto lógico 100,50; un punto exactamente en el límite derecho se rechaza.",
           },
         ],
-        caption: "Reject invalid input before the side effect.",
+        caption: "Rechaza la entrada inválida antes del efecto secundario.",
       },
       { lab: { controls, calculate } },
     ),
@@ -108,21 +108,21 @@
     "pj-desktop-control-2",
     Object.assign(
       {
-        title: "Render and manipulate a fixture scene",
+        title: "Renderiza y manipula una escena de prueba",
         steps: [
-          { label: "Validate input", detail: "Backend, FixtureBackend" },
+          { label: "Validar la entrada", detail: "Backend, FixtureBackend" },
           {
-            label: "Apply the boundary",
+            label: "Aplicar el límite",
             detail:
-              "Define capture, click and type_text behind one Backend trait. The fixture draws a real PPM image from its state: a text field, a submit region and a green completed scene. Clicking the field changes focus, typing requires focus, and clicking submit completes only after text exists. The fixture makes transition bugs reproducible without controlling the user desktop.",
+              "Define capture, click y type_text detrás de un solo trait Backend. La fixture dibuja una imagen PPM real desde su estado: un campo de texto, una región de envío y una escena verde completada. Hacer clic en el campo cambia el foco, escribir requiere foco, y hacer clic en enviar solo completa después de que existe texto. La fixture hace reproducibles los bugs de transición sin controlar el escritorio del usuario.",
           },
           {
-            label: "Inspect output",
+            label: "Inspeccionar la salida",
             detail:
-              "The final PPM is a real rendered artifact. Fixture completion establishes backend logic only, not native OS control.",
+              "El PPM final es un artefacto renderizado real. La completación de la fixture establece solo la lógica del backend, no el control nativo del OS.",
           },
         ],
-        caption: "Reject invalid input before the side effect.",
+        caption: "Rechaza la entrada inválida antes del efecto secundario.",
       },
       { lab: { controls, calculate } },
     ),
@@ -131,25 +131,25 @@
     "pj-desktop-control-3",
     Object.assign(
       {
-        title: "Reject stale observations and exhausted budgets",
+        title: "Rechaza observaciones desactualizadas y presupuestos agotados",
         steps: [
           {
-            label: "Validate input",
+            label: "Validar la entrada",
             detail:
               "Controller.capture, Controller.click, Controller.type_text",
           },
           {
-            label: "Apply the boundary",
+            label: "Aplicar el límite",
             detail:
-              "Place a Controller around the backend. Reserve action budget before each backend call, require a captured frame before clicks, and invalidate that frame after a mutation. A stale generation must fail before clicking. Keep a trace of successful actions and count attempted backend calls even when the backend returns an error.",
+              "Coloca un Controller alrededor del backend. Reserva presupuesto de acciones antes de cada llamada al backend, requiere un marco capturado antes de los clics, e invalida ese marco después de una mutación. Una generación desactualizada debe fallar antes de hacer clic. Conserva una traza de las acciones exitosas y cuenta las llamadas al backend intentadas incluso cuando el backend devuelve un error.",
           },
           {
-            label: "Inspect output",
+            label: "Inspeccionar la salida",
             detail:
-              "A second click cannot reuse the pre-click screenshot. The caller must capture the changed scene first.",
+              "Un segundo clic no puede reutilizar la captura previa al clic. El llamador debe capturar primero la escena cambiada.",
           },
         ],
-        caption: "Reject invalid input before the side effect.",
+        caption: "Rechaza la entrada inválida antes del efecto secundario.",
       },
       { lab: { controls, calculate } },
     ),
@@ -158,24 +158,24 @@
     "pj-desktop-control-4",
     Object.assign(
       {
-        title: "Build an opt-in native boundary",
+        title: "Construye un límite nativo opt-in",
         steps: [
           {
-            label: "Validate input",
+            label: "Validar la entrada",
             detail: "click_argv, text_argv, png_dimensions, MacBackend",
           },
           {
-            label: "Apply the boundary",
+            label: "Aplicar el límite",
             detail:
-              "Construct macOS screencapture and AppleScript argument arrays without a shell. Pass typed text as an argument, never as executable script content. Read PNG dimensions from native screenshot headers and preserve the actual image payload. The default demo remains the fixture. Native capture requires an explicit --native-capture flag, OS permissions and a caller-supplied DESKTOP_SCALE when the display is scaled. Native click and typing are library methods, not automatic demo actions.",
+              "Construye arreglos de argumentos de screencapture de macOS y AppleScript sin un shell. Pasa el texto escrito como argumento, nunca como contenido de script ejecutable. Lee las dimensiones PNG de las cabeceras nativas de la captura y preserva la carga útil real de la imagen. La demo por defecto sigue siendo la fixture. La captura nativa requiere un flag --native-capture explícito, permisos del OS y un DESKTOP_SCALE suministrado por el llamador cuando la pantalla está escalada. El clic y la escritura nativos son métodos de la biblioteca, no acciones automáticas de la demo.",
           },
           {
-            label: "Inspect output",
+            label: "Inspeccionar la salida",
             detail:
-              "The tests verify native argument construction and image metadata parsing. Native macOS execution is explicitly unverified by the fixture suite; use it only against a disposable test application.",
+              "Las pruebas verifican la construcción de argumentos nativos y el análisis de metadatos de imagen. La ejecución nativa de macOS está explícitamente sin verificar por el suite de fixtures; úsala solo contra una aplicación de prueba desechable.",
           },
         ],
-        caption: "Reject invalid input before the side effect.",
+        caption: "Rechaza la entrada inválida antes del efecto secundario.",
       },
       { lab: { controls, calculate } },
     ),

@@ -10,6 +10,6 @@ La lección recorta $p$ a $[10^{-15}, 1 - 10^{-15}]$ antes del log. Eso mantiene
 
 La pérdida es convexa en $w$ y $b$, y su gradiente es suave. Con una tasa de aprendizaje pequeña en comparación con la curvatura, cada paso reduce la pérdida. Cuando las clases se separan por completo, los pesos crecen sin límite y la pérdida tiende a 0. La regularización detiene ese crecimiento.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-Un clasificador de red neuronal con dos clases termina con la misma sigmoid y la misma pérdida. Las lecciones de aprendizaje profundo añaden capas ocultas antes de $z$, y la retropropagación parte del mismo $p - y$.
+Un clasificador de red neuronal con dos clases termina con la misma sigmoide y la misma pérdida. Las lecciones de aprendizaje profundo añaden capas ocultas antes de $z$, y la retropropagación parte del mismo $p - y$.

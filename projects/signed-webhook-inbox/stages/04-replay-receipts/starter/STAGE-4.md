@@ -1,3 +1,3 @@
-`Replay(dir,id,run,now)(Processing,created,error)`; fields schemaVersion, deliveryId, runId, businessEventId, bodySHA256, processedAt and payload. CLI modes demo, serve, sign, inspect and replay compose the contracts. The processor writes a local artifact and does not call an external side-effecting service.
+`Replay(dir,id,run,now)(Processing,created,error)`; campos schemaVersion, deliveryId, runId, businessEventId, bodySHA256, processedAt y payload. Los modos de CLI demo, serve, sign, inspect y replay componen los contratos. El procesador escribe un artefacto local y no llama a ningún servicio externo con efectos secundarios.
 
-Make a new processing run explicit while keeping transport deduplication intact.
+Haz explícita una nueva ejecución de procesamiento sin romper la deduplicación del transporte.

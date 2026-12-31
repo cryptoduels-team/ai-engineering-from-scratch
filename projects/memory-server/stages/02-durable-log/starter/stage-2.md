@@ -1,1 +1,1 @@
-Implement stage 2: Serialize revisioned writes. Keep earlier behavior passing.
+Implementa la etapa 2: Serializa escrituras versionadas. Mantén pasando el comportamiento anterior.

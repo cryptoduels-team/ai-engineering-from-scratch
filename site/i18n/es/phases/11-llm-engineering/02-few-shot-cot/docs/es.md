@@ -1,22 +1,22 @@
-# Few-Shot, Chain-of-Thought, Tree-of-Thought
+# Few-Shot, Cadena de Pensamiento y Árbol de Pensamiento
 
 > Decirle a un modelo qué hacer es prompting. Mostrarle cómo pensar es ingeniería. La brecha entre 78% y 91% de precisión con el mismo modelo, la misma tarea, los mismos datos no es un modelo mejor. Es una mejor estrategia de razonamiento.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lección 11.01 (Ingeniería de Prompts)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lección 11.01 (Ingeniería de Prompts)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de Aprendizaje
 
 - Implementar prompting few-shot seleccionando y dando formato a demostraciones de ejemplos que maximicen la precisión de la tarea
-- Aplicar razonamiento chain-of-thought (CoT) para mejorar la precisión en problemas de múltiples pasos, como los problemas de matemáticas en lenguaje natural
-- Construir un prompt tree-of-thought que explore múltiples rutas de razonamiento y seleccione la mejor
+- Aplicar razonamiento de cadena de pensamiento (chain-of-thought, CoT) para mejorar la precisión en problemas de múltiples pasos, como los problemas de matemáticas en lenguaje natural
+- Construir un prompt de árbol de pensamiento (tree-of-thought, ToT) que explore múltiples rutas de razonamiento y seleccione la mejor
 - Medir la mejora de precisión de zero-shot vs few-shot vs CoT en un benchmark estándar
 
 ## El Problema
 
-Construyes una app de tutoría de matemáticas. Tu prompt dice: "Resuelve este problema." GPT-5 acierta el 94% de las veces en GSM8K, el benchmark estándar de matemáticas de escuela primaria. Crees que ya llegaste a tu máximo. No es así — chain-of-thought aún añade 3-4 puntos.
+Construyes una app de tutoría de matemáticas. Tu prompt dice: "Resuelve este problema." GPT-5 acierta el 94% de las veces en GSM8K, el benchmark estándar de matemáticas de escuela primaria. Crees que ya llegaste a tu máximo. No es así — la cadena de pensamiento aún añade 3-4 puntos.
 
 Añade cinco palabras -- "Let's think step by step" -- y la precisión salta al 91%. Añade unos ejemplos resueltos y llega al 95%. Mismo modelo. Misma temperatura. Mismo coste de API. La única diferencia es que le diste papel de borrador al modelo.
 
@@ -38,8 +38,8 @@ La intuición: los ejemplos son instrucciones comprimidas. En lugar de describir
 graph TD
     subgraph Comparison["Zero-Shot vs Few-Shot"]
         direction LR
-        Z["Zero-Shot\n'Classify this review'\nModel guesses format\n78% on GSM8K"]
-        F["Few-Shot\n'Here are 3 examples...\nNow classify this review'\nModel matches pattern\n85% on GSM8K"]
+        Z["Zero-Shot\n'Clasifica esta reseña'\nEl modelo adivina el formato\n78% en GSM8K"]
+        F["Few-Shot\n'Aquí tienes 3 ejemplos…'\nAhora clasifica esta reseña'\nEl modelo empareja el patrón\n85% en GSM8K"]
     end
 
     Z ~~~ F
@@ -62,18 +62,18 @@ No todos los ejemplos son iguales. Elegir ejemplos similares a la entrada objeti
 
 El número óptimo de ejemplos para la mayoría de las tareas es 3-5. Por debajo de 3, el modelo no tiene suficiente señal para extraer el patrón. Por encima de 5, te topas con rendimientos decrecientes y desperdicias tokens de la ventana de contexto. Para clasificación con muchas etiquetas, usa un ejemplo por etiqueta.
 
-### Chain-of-Thought: Dar Papel de Borrador a los Modelos
+### Cadena de Pensamiento: Dar Papel de Borrador a los Modelos
 
-El prompting Chain-of-Thought (CoT) fue introducido por Wei et al. (2022) en Google Brain. La idea es simple: en lugar de pedirle al modelo solo la respuesta, pídele que muestre primero sus pasos de razonamiento.
+El prompting de cadena de pensamiento (CoT) fue introducido por Wei et al. (2022) en Google Brain. La idea es simple: en lugar de pedirle al modelo solo la respuesta, pídele que muestre primero sus pasos de razonamiento.
 
 ```mermaid
 graph LR
-    subgraph Standard["Standard Prompting"]
-        Q1["Q: Roger has 5 balls.\nHe buys 2 cans of 3.\nHow many balls?"] --> A1["A: 11"]
+    subgraph Standard["Prompt estándar"]
+        Q1["P: Roger tiene 5 bolas.\nCompra 2 cajas de 3.\n¿Cuántas bolas tiene?"] --> A1["R: 11"]
     end
 
-    subgraph CoT["Chain-of-Thought Prompting"]
-        Q2["Q: Roger has 5 balls.\nHe buys 2 cans of 3.\nHow many balls?"] --> R2["Roger starts with 5.\n2 cans of 3 = 6.\n5 + 6 = 11."] --> A2["A: 11"]
+    subgraph CoT["Prompt con cadena de pensamiento"]
+        Q2["P: Roger tiene 5 bolas.\nCompra 2 cajas de 3.\n¿Cuántas bolas tiene?"] --> R2["Roger empieza con 5.\n2 cajas de 3 = 6.\n5 + 6 = 11."] --> A2["R: 11"]
     end
 
     style Q1 fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -97,7 +97,7 @@ graph LR
 | Llama 4 70B | 80% | 89% | 94% |
 | DeepSeek-V3.1 | 89% | 94% | 96% |
 
-**Nota sobre los modelos de razonamiento.** Modelos como la serie o de OpenAI (o3, o4-mini) y DeepSeek-R1 ejecutan chain-of-thought internamente antes de emitir su respuesta. Añadir "Let's think step by step" a un modelo de razonamiento es redundante y a veces contraproducente — ya lo han hecho.
+**Nota sobre los modelos de razonamiento.** Modelos como la serie o (o-series) de OpenAI (o3, o4-mini) y DeepSeek-R1 ejecutan cadena de pensamiento internamente antes de emitir su respuesta. Añadir "Let's think step by step" a un modelo de razonamiento es redundante y a veces contraproducente — ya lo han hecho.
 
 Dos variantes de CoT:
 
@@ -105,23 +105,23 @@ Dos variantes de CoT:
 
 **Few-shot CoT**: proporciona ejemplos que incluyan pasos de razonamiento. Más efectivo que el zero-shot CoT porque el modelo ve el formato exacto de razonamiento que esperas.
 
-**Cuando CoT perjudica**: recuperación factual simple ("¿Cuál es la capital de Francia?"), clasificación de un solo paso, tareas donde la velocidad importa más que la precisión. CoT añade 50-200 tokens de sobrecarga de razonamiento por consulta. Para tareas de alto throughput y baja complejidad, eso es coste desperdiciado.
+**Cuando CoT perjudica**: recuperación factual simple ("¿Cuál es la capital de Francia?"), clasificación de un solo paso, tareas donde la velocidad importa más que la precisión. CoT añade 50-200 tokens de sobrecarga de razonamiento por consulta. Para tareas de alto rendimiento y baja complejidad, eso es coste desperdiciado.
 
 ### Self-Consistency: Muestrear Mucho, Votar Una Vez
 
-Wang et al. (2023) introdujeron self-consistency. La idea clave: una única ruta de CoT puede contener errores de razonamiento. Pero si muestreas N rutas de razonamiento independientes (usando temperature > 0) y tomas el voto por mayoría sobre la respuesta final, los errores se cancelan.
+Wang et al. (2023) introdujeron self-consistency. La idea clave: una única ruta de CoT puede contener errores de razonamiento. Pero si muestreas N rutas de razonamiento independientes (usando temperatura > 0) y tomas el voto por mayoría sobre la respuesta final, los errores se cancelan.
 
 ```mermaid
 graph TD
-    P["Problem: 'A store has 48 apples.\nThey sell 1/3 on Monday\nand 1/4 of the rest on Tuesday.\nHow many are left?'"]
+    P["Problema: 'Una tienda tiene 48 manzanas.\nVenden 1/3 el lunes\ny 1/4 del resto el martes.\n¿Cuántas quedan?'"]
 
-    P --> Path1["Path 1: 48 - 16 = 32\n32 - 8 = 24\nAnswer: 24"]
-    P --> Path2["Path 2: 1/3 of 48 = 16\nRemaining: 32\n1/4 of 32 = 8\n32 - 8 = 24\nAnswer: 24"]
-    P --> Path3["Path 3: 48/3 = 16 sold\n48 - 16 = 32\n32/4 = 8 sold\n32 - 8 = 24\nAnswer: 24"]
-    P --> Path4["Path 4: Sell 1/3: 48 - 12 = 36\nSell 1/4: 36 - 9 = 27\nAnswer: 27"]
-    P --> Path5["Path 5: Monday: 48 * 2/3 = 32\nTuesday: 32 * 3/4 = 24\nAnswer: 24"]
+    P --> Path1["Ruta 1: 48 - 16 = 32\n32 - 8 = 24\nRespuesta: 24"]
+    P --> Path2["Ruta 2: 1/3 de 48 = 16\nRestan: 32\n1/4 de 32 = 8\n32 - 8 = 24\nRespuesta: 24"]
+    P --> Path3["Ruta 3: 48/3 = 16 vendidas\n48 - 16 = 32\n32/4 = 8 vendidas\n32 - 8 = 24\nRespuesta: 24"]
+    P --> Path4["Ruta 4: Vende 1/3: 48 - 12 = 36\nVende 1/4: 36 - 9 = 27\nRespuesta: 27"]
+    P --> Path5["Ruta 5: Lunes: 48 * 2/3 = 32\nMartes: 32 * 3/4 = 24\nRespuesta: 24"]
 
-    Path1 --> V["Majority Vote\n24: 4 votes\n27: 1 vote\nFinal: 24"]
+    Path1 --> V["Voto de mayoría\n24: 4 votos\n27: 1 voto\nFinal: 24"]
     Path2 --> V
     Path3 --> V
     Path4 --> V
@@ -140,31 +140,31 @@ Self-consistency mejoró la precisión en GSM8K de 56.5% (CoT único) a 74.4% co
 
 La contrapartida: N muestras significan Nx el coste y la latencia de API. En la práctica, N=5 captura la mayor parte del beneficio. N=3 es el mínimo para un voto significativo. N > 10 tiene rendimientos decrecientes para la mayoría de las tareas.
 
-### Tree-of-Thought: Exploración Ramificada
+### Árbol de Pensamiento: Exploración Ramificada
 
-Yao et al. (2023) introdujeron Tree-of-Thought (ToT). Mientras CoT sigue una única ruta de razonamiento lineal, ToT explora múltiples ramas y evalúa cuáles son las más prometedoras antes de continuar.
+Yao et al. (2023) introdujeron el árbol de pensamiento (ToT). Mientras CoT sigue una única ruta de razonamiento lineal, ToT explora múltiples ramas y evalúa cuáles son las más prometedoras antes de continuar.
 
 ```mermaid
 graph TD
-    Root["Problem"] --> B1["Thought 1a"]
-    Root --> B2["Thought 1b"]
-    Root --> B3["Thought 1c"]
+    Root["Problema"] --> B1["Pensamiento 1a"]
+    Root --> B2["Pensamiento 1b"]
+    Root --> B3["Pensamiento 1c"]
 
-    B1 --> E1["Eval: 0.8"]
-    B2 --> E2["Eval: 0.3"]
-    B3 --> E3["Eval: 0.9"]
+    B1 --> E1["Evaluación: 0.8"]
+    B2 --> E2["Evaluación: 0.3"]
+    B3 --> E3["Evaluación: 0.9"]
 
-    E1 -->|Continue| B1a["Thought 2a"]
-    E1 -->|Continue| B1b["Thought 2b"]
-    E3 -->|Continue| B3a["Thought 2a"]
-    E3 -->|Continue| B3b["Thought 2b"]
+    E1 -->|Continuar| B1a["Pensamiento 2a"]
+    E1 -->|Continuar| B1b["Pensamiento 2b"]
+    E3 -->|Continuar| B3a["Pensamiento 2a"]
+    E3 -->|Continuar| B3b["Pensamiento 2b"]
 
-    E2 -->|Prune| X["X"]
+    E2 -->|Podar| X["X"]
 
-    B1a --> E4["Eval: 0.7"]
-    B3a --> E5["Eval: 0.95"]
+    B1a --> E4["Evaluación: 0.7"]
+    B3a --> E5["Evaluación: 0.95"]
 
-    E5 -->|Best path| Final["Solution"]
+    E5 -->|Mejor ruta| Final["Solución"]
 
     style Root fill:#1a1a2e,stroke:#ffa500,color:#fff
     style E2 fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -199,15 +199,15 @@ Yao et al. (2022) combinaron trazas de razonamiento con acciones. El modelo alte
 
 ```mermaid
 graph LR
-    Q["Question:\nWhat is the\npopulation of the\ncountry where\nthe Eiffel Tower\nis located?"]
-    T1["Thought: I need to\nfind which country\nhas the Eiffel Tower"]
-    A1["Action: search\n'Eiffel Tower location'"]
-    O1["Observation:\nParis, France"]
-    T2["Thought: Now I need\nFrance's population"]
-    A2["Action: search\n'France population 2024'"]
-    O2["Observation:\n68.4 million"]
-    T3["Thought: I have\nthe answer"]
-    F["Answer:\n68.4 million"]
+    Q["Pregunta:\n¿Cuál es la\npoblación del\npaís donde está\nla Torre Eiffel?"]
+    T1["Pensamiento: necesito\nbuscar qué país\ntiene la Torre Eiffel"]
+    A1["Acción: buscar\n'ubicación Torre Eiffel'"]
+    O1["Observación:\nParís, Francia"]
+    T2["Pensamiento: ahora necesito\nla población de Francia"]
+    A2["Acción: buscar\n'población Francia 2024'"]
+    O2["Observación:\n68,4 millones"]
+    T3["Pensamiento: ya tengo\nla respuesta"]
+    F["Respuesta:\n68,4 millones"]
 
     Q --> T1 --> A1 --> O1 --> T2 --> A2 --> O2 --> T3 --> F
 
@@ -233,12 +233,12 @@ A medida que los prompts se vuelven complejos, la estructura evita que el modelo
 **Etiquetas XML** (funcionan mejor con Claude, sólidas en todas partes):
 ```
 <context>
-You are reviewing a pull request.
-The codebase uses TypeScript and React.
+Estás revisando una pull request.
+El codebase usa TypeScript y React.
 </context>
 
 <task>
-Review the following diff for bugs, security issues, and style violations.
+Revisa el siguiente diff en busca de errores, problemas de seguridad y violaciones de estilo.
 </task>
 
 <diff>
@@ -246,50 +246,50 @@ Review the following diff for bugs, security issues, and style violations.
 </diff>
 
 <output_format>
-List each issue with: file, line, severity (critical/warning/info), description.
+Lista cada problema con: archivo, línea, severidad (crítico/aviso/info), descripción.
 </output_format>
 ```
 
 **Encabezados Markdown** (universal):
 ```
-## Role
-Senior security engineer at a fintech company.
+## Rol
+Ingeniero de seguridad sénior en una empresa fintech.
 
-## Task
-Analyze this API endpoint for vulnerabilities.
+## Tarea
+Analiza este endpoint de API en busca de vulnerabilidades.
 
-## Input
+## Entrada
 {api_code}
 
-## Rules
-- Focus on OWASP Top 10
-- Rate each finding: critical, high, medium, low
-- Include remediation steps
+## Reglas
+- Enfócate en el OWASP Top 10
+- Clasifica cada hallazgo: crítico, alto, medio, bajo
+- Incluye pasos de remediación
 ```
 
 **Delimitadores** (minimalistas pero efectivos):
 ```
----INPUT---
+---ENTRADA---
 {user_text}
----END INPUT---
+---FIN-ENTRADA---
 
----INSTRUCTIONS---
-Summarize the above in 3 bullet points.
----END INSTRUCTIONS---
+---INSTRUCCIONES---
+Resume lo anterior en 3 viñetas.
+---FIN-INSTRUCCIONES---
 ```
 
-### Prompt Chaining: Descomposición Secuencial
+### Encadenamiento de Prompts: Descomposición Secuencial
 
-Algunas tareas son demasiado complejas para un solo prompt. El prompt chaining las divide en pasos, donde la salida de un prompt se convierte en la entrada del siguiente.
+Algunas tareas son demasiado complejas para un solo prompt. El encadenamiento de prompts las divide en pasos, donde la salida de un prompt se convierte en la entrada del siguiente.
 
 ```mermaid
 graph LR
-    I["Raw Input"] --> P1["Prompt 1:\nExtract\nkey facts"]
-    P1 --> O1["Facts"]
-    O1 --> P2["Prompt 2:\nAnalyze\nfacts"]
-    P2 --> O2["Analysis"]
-    O2 --> P3["Prompt 3:\nGenerate\nrecommendation"]
-    P3 --> F["Final Output"]
+    I["Entrada cruda"] --> P1["Prompt 1:\nExtrae\nlos datos clave"]
+    P1 --> O1["Datos"]
+    O1 --> P2["Prompt 2:\nAnaliza\nlos datos"]
+    P2 --> O2["Análisis"]
+    O2 --> P3["Prompt 3:\nGenera\nrecomendación"]
+    P3 --> F["Salida final"]
 
     style I fill:#1a1a2e,stroke:#808080,color:#fff
     style P1 fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -316,9 +316,9 @@ El encadenamiento supera al prompt único por tres razones:
 | Few-Shot CoT | Máxima precisión en una sola llamada | 98% | 1 | 300-600 tokens | Baja |
 | Self-Consistency (N=5) | Razonamiento de alto riesgo | 98.5% | 5 | 5x coste de tokens | Media |
 | Modelo de razonamiento (o4-mini) | Reemplazo directo de CoT | 97% | 1 | oculto (2-10x interno) | Trivial |
-| Tree-of-Thought | Problemas de búsqueda/planificación | N/A (74% en Game of 24) | 10-40+ | 10-40x coste de tokens | Alta |
+| Árbol de Pensamiento | Problemas de búsqueda/planificación | N/A (74% en Game of 24) | 10-40+ | 10-40x coste de tokens | Alta |
 | ReAct | Razonamiento fundamentado en conocimiento | N/A (35.1% en HotpotQA) | 3-10+ | Variable | Alta |
-| Prompt Chaining | Tareas complejas de múltiples pasos | 96% (pipeline) | 2-5 | 2-5x coste de tokens | Media |
+| Encadenamiento de Prompts | Tareas complejas de múltiples pasos | 96% (pipeline) | 2-5 | 2-5x coste de tokens | Media |
 
 La técnica adecuada depende de tres factores: requisito de precisión, presupuesto de latencia y tolerancia al coste. Para la mayoría de los sistemas en producción, few-shot CoT con un fallback de self-consistency de 3 muestras cubre el 90% de los casos de uso.
 
@@ -328,7 +328,7 @@ few-shot-curve
 
 ## Constrúyelo
 
-Construiremos un solver de problemas de matemáticas que combina prompting few-shot, razonamiento chain-of-thought y votación por self-consistency en un solo pipeline. Luego añadiremos tree-of-thought para los problemas difíciles.
+Construiremos un solver de problemas de matemáticas que combina prompting few-shot, razonamiento de cadena de pensamiento y votación por self-consistency en un solo pipeline. Luego añadiremos árbol de pensamiento para los problemas difíciles.
 
 La implementación completa está en `code/advanced_prompting.py`. Estos son los componentes clave.
 
@@ -349,7 +349,7 @@ GSM8K_EXAMPLES = [
 
 Cada ejemplo tiene tres partes: la pregunta, la cadena de razonamiento y la respuesta final. La cadena de razonamiento es lo que convierte un ejemplo few-shot normal en un ejemplo few-shot CoT.
 
-### Paso 2: Constructor de Prompts Chain-of-Thought
+### Paso 2: Constructor de Prompts de Cadena de Pensamiento
 
 El constructor de prompts ensambla un mensaje del sistema, ejemplos few-shot con cadenas de razonamiento y la pregunta objetivo en un solo prompt.
 
@@ -407,7 +407,7 @@ def self_consistency_solve(question, examples, client, model, n_samples=5):
 
 La temperatura 0.7 es importante. A temperatura 0.0, todas las N muestras serían idénticas, anulando el propósito. Necesitas suficiente aleatoriedad para tener rutas de razonamiento diversas, pero no tanta como para que el modelo produzca texto sin sentido.
 
-### Paso 4: Solver Tree-of-Thought
+### Paso 4: Solver de Árbol de Pensamiento
 
 Para problemas donde el razonamiento lineal falla, ToT explora múltiples enfoques y evalúa qué dirección es la más prometedora.
 
@@ -529,7 +529,7 @@ result = dspy.majority(
 | Control sobre el formato del prompt | Total | Basado en plantillas | Automático |
 | Self-consistency | Votación manual | Manual | Integrado (`dspy.majority`) |
 | Selección de ejemplos | Lógica personalizada | `ExampleSelector` | `dspy.BootstrapFewShot` |
-| Tree-of-Thought | Búsqueda de árbol personalizada | Cadenas de la comunidad | No integrado |
+| Árbol de Pensamiento | Búsqueda de árbol personalizada | Cadenas de la comunidad | No integrado |
 | Optimización de prompts | Iteración manual | Manual | Compilación automática |
 | Mejor para | Aprendizaje, pipelines personalizados | Flujos de trabajo estándar | Investigación, optimización |
 
@@ -551,7 +551,7 @@ Esta lección produce dos artefactos.
 
 4. **Construye un bucle ReAct**: Extiende el pipeline con una herramienta de calculadora. Cuando el modelo genere una expresión matemática, execútala con el `eval()` de Python (en un sandbox) y retroalimenta el resultado. Mide si el razonamiento fundamentado en herramientas supera al CoT puro.
 
-5. **ToT para tareas creativas**: Adapta el solver Tree-of-Thought para una tarea de escritura creativa: "Escribe un cuento de 6 palabras que sea a la vez gracioso y triste." Usa el LLM como evaluador. ¿La exploración ramificada produce mejores salidas creativas que la generación de una sola pasada?
+5. **ToT para tareas creativas**: Adapta el solver de árbol de pensamiento para una tarea de escritura creativa: "Escribe un cuento de 6 palabras que sea a la vez gracioso y triste." Usa el LLM como evaluador. ¿La exploración ramificada produce mejores salidas creativas que la generación de una sola pasada?
 
 ## Términos Clave
 
@@ -573,6 +573,6 @@ Esta lección produce dos artefactos.
 - [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) -- Yao et al. 2022. La base de los agentes de IA modernos. La sección 3 explica el bucle Thought-Action-Observation.
 - [Large Language Models are Zero-Shot Reasoners](https://arxiv.org/abs/2205.11916) -- Kojima et al. 2022. El paper de "Let's think step by step". Sorprendentemente efectivo para lo simple que es.
 - [DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines](https://arxiv.org/abs/2310.03714) -- Khattab et al. 2023. Trata el prompting como un problema de compilación. Léelo si quieres ir más allá de la ingeniería de prompts manual.
-- [OpenAI — Reasoning models guide](https://platform.openai.com/docs/guides/reasoning) -- guía del proveedor sobre cuándo chain-of-thought se convierte en un modo de "razonamiento" interno con precio por token frente a un truco a nivel de prompt.
+- [OpenAI — Reasoning models guide](https://platform.openai.com/docs/guides/reasoning) -- guía del proveedor sobre cuándo la cadena de pensamiento se convierte en un modo de "razonamiento" interno con precio por token frente a un truco a nivel de prompt.
 - [Lightman et al., "Let's Verify Step by Step" (2023)](https://arxiv.org/abs/2305.20050) -- modelos de recompensa por proceso (PRM) que califican cada paso de una cadena; la señal de supervisión del razonamiento que sucede a las recompensas basadas solo en el resultado.
 - [Snell et al., "Scaling LLM Test-Time Compute Optimally" (2024)](https://arxiv.org/abs/2408.03314) -- estudio sistemático de la longitud de CoT, el muestreo con self-consistency y MCTS; el destino de "think step by step" cuando la precisión importa más que la latencia.

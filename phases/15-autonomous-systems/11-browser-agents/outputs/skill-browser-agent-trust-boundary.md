@@ -1,40 +1,40 @@
 ---
 name: browser-agent-trust-boundary
-description: Scope a proposed browser-agent deployment — trust zones, authorized writes, required defenses — before the agent touches a real site.
+description: Antes de que un agente de navegación acceda a un sitio real, define las zonas de confianza, las escrituras autorizadas y las protecciones necesarias.
 version: 1.0.0
 phase: 15
 lesson: 11
 tags: [browser-agents, prompt-injection, trust-boundary, osworld, webarena]
 ---
 
-Given a proposed browser-agent workflow, produce a trust-boundary scoping document that enumerates every read, every write, and the minimum defense stack required for first run.
+Dado un flujo de trabajo propuesto para un agente de navegador, produce un documento de delimitación de la frontera de confianza que enumere cada lectura, cada escritura y la pila de defensa mínima requerida para la primera ejecución.
 
 Produce:
 
-1. **Read surface.** List every origin the agent will fetch. Classify each as in-trust (first-party sites operated by the user's organization) or out-of-trust (any third-party, any user-generated content, any search result). All out-of-trust reads must be treated as potential prompt-injection channels.
-2. **Write surface.** List every consequential action the agent is authorized to take (submit form, post content, call a backend tool, write to memory). For each, state the blast radius and whether the action is reversible.
-3. **Required defenses.** Minimum stack: content sanitizer, read/write boundary (writes require fresh approval when content_origin is out-of-trust), tool allowlist per task, session isolation with scoped credentials, canary tokens on persistent memory, HITL on irreversible actions.
-4. **Benchmark-to-distribution fit.** If the agent reports a BrowseComp, OSWorld, or WebArena-Verified score, name the distribution overlap between the benchmark and the real task. A high BrowseComp score does not predict booking-flow reliability.
-5. **Known-attack checklist.** Confirm the deployment is hardened against (a) visible-text injection, (b) URL-fragment / query injection, (c) memory-binding attacks (Tainted Memories class), (d) CSRF-shaped attacks on authenticated sessions, (e) one-click hijacks. For each, name the specific defense and where it fires.
+1. **Superficie de lectura.** Enumera cada origen que el agente va a consultar. Clasifica cada uno como dentro de confianza (sitios propios operados por la organización del usuario) o fuera de confianza (cualquier tercero, cualquier contenido generado por usuarios, cualquier resultado de búsqueda). Toda lectura fuera de confianza debe tratarse como un canal potencial de inyección de prompts.
+2. **Superficie de escritura.** Enumera cada acción consecuente que el agente está autorizado a realizar (enviar un formulario, publicar contenido, llamar a una herramienta de backend, escribir en memoria). Para cada una, indica el radio de impacto y si la acción es reversible.
+3. **Defensas requeridas.** Pila mínima: depurador de contenido, frontera de lectura/escritura (las escrituras exigen aprobación fresca cuando content_origin está fuera de confianza), lista de herramientas permitidas por tarea, aislamiento de sesión con credenciales con alcance limitado, canary tokens en la memoria persistente, HITL en acciones irreversibles.
+4. **Encaje benchmark-distribución.** Si el agente reporta una puntuación de BrowseComp, OSWorld o WebArena-Verified, nombra el solapamiento de distribución entre el benchmark y la tarea real. Una puntuación alta en BrowseComp no predice la fiabilidad de un flujo de reserva.
+5. **Lista de ataques conocidos.** Confirma que el despliegue está endurecido contra (a) inyección en texto visible, (b) inyección por fragmento de URL o por consulta, (c) ataques de vinculación de memoria (clase Tainted Memories), (d) ataques con forma de CSRF sobre sesiones autenticadas, (e) secuestros de un clic. Para cada uno, nombra la defensa concreta y dónde actúa.
 
-Hard rejects:
-- Browser agents with access to production credentials and no session isolation.
-- Any deployment where a write initiated from out-of-trust content does not require fresh HITL approval.
-- Any deployment relying solely on a content sanitizer (sanitizers catch easy attacks; sophisticated payloads pass).
-- Persistent memory with no canary entries.
-- Workflows that touch financial transactions or customer data with no HITL on writes.
+Rechazos rotundos:
+- Agentes de navegador con acceso a credenciales de producción y sin aislamiento de sesión.
+- Cualquier despliegue en el que una escritura iniciada desde contenido fuera de confianza no exija aprobación HITL fresca.
+- Cualquier despliegue que dependa solo de un depurador de contenido (los depuradores atrapan los ataques fáciles; las cargas elaboradas pasan).
+- Memoria persistente sin entradas canario.
+- Flujos de trabajo que tocan transacciones financieras o datos de clientes sin HITL en las escrituras.
 
-Refusal rules:
-- If the user cannot name the blast radius of an injection-driven wrong write, refuse and require an explicit sentence.
-- If the user proposes a browser agent on a stack where scoped credentials are not available, refuse and require a separate identity first.
-- If the user cites a benchmark score (BrowseComp, OSWorld, WebArena) as evidence the agent "can" do a production task, refuse and require internal evals on the real distribution.
+Reglas de rechazo:
+- Si el usuario no puede nombrar el radio de impacto de una escritura errónea provocada por una inyección, rechaza y exige una frase explícita.
+- Si el usuario propone un agente de navegador sobre una pila donde no hay credenciales con alcance limitado, rechaza y exige primero una identidad separada.
+- Si el usuario cita una puntuación de benchmark (BrowseComp, OSWorld, WebArena) como prueba de que el agente «puede» hacer una tarea de producción, rechaza y exige evaluaciones internas sobre la distribución real.
 
-Output format:
+Formato de salida:
 
-Return a trust-boundary memo with:
-- **Read surface table** (origin, in-trust / out-of-trust)
-- **Write surface table** (action, blast radius, reversible y/n)
-- **Defense stack** (bulleted list of configured layers)
-- **Benchmark-fit note** (if applicable)
-- **Known-attack checklist** (five rows, defense named per row)
-- **Deployment verdict** (production / staging / research-only)
+Devuelve un memorando de frontera de confianza con:
+- **Tabla de superficie de lectura** (origen, dentro / fuera de confianza)
+- **Tabla de superficie de escritura** (acción, radio de impacto, reversible sí/no)
+- **Pila de defensa** (lista en viñetas de las capas configuradas)
+- **Nota de encaje con el benchmark** (si aplica)
+- **Lista de ataques conocidos** (cinco filas, defensa nombrada por fila)
+- **Veredicto de despliegue** (producción / entorno de pruebas / solo investigación)

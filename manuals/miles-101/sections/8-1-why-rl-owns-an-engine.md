@@ -10,7 +10,7 @@ Miles pone un motor SGLang bajo el control del entrenador. Esta página explica 
 
 ## Qué pide RL del motor
 
-Un paso GRPO genera muchas respuestas para cada prompt. Nuestros runs generaron 8 respuestas para cada uno de 32 prompts, 256 respuestas por paso. Tres cosas hacen eso rápido:
+Un paso GRPO genera muchas respuestas para cada prompt. Nuestras ejecuciones generaron 8 respuestas para cada uno de 32 prompts, 256 respuestas por paso. Tres cosas hacen eso rápido:
 
 - **Batching.** El motor corre cientos de secuencias en una sola pasada.
 - **Una cache de prompt compartida.** Las 8 respuestas de un prompt comparten el mismo prompt, así que el motor puede computarlo una vez y reusarlo.
@@ -41,7 +41,7 @@ GRPO asume que el entrenador y el motor concuerdan en la probabilidad de cada to
 | Números | kernels distintos suman en distinto orden, o un lado usa menor precisión | correcciones de importance sampling, modo true on-policy |
 | Staleness | una muestra vino de pesos más antiguos que los que tiene ahora el entrenador | límites a la edad de las muestras, y correcciones |
 
-La mayoría de nuestros runs en un solo GB10 tenían solo la fuente de números. Un run muestreó con top-p y top-k, así que también tenía la fuente de sampling. En nuestros runs de Qwen3-0.6B, la brecha se mantuvo en 0.013 a 0.016 por token. [La sección 8.2](#s-the-correction-methods) empareja cada corrección con su fuente.
+La mayoría de nuestras ejecuciones en un solo GB10 tenían solo la fuente de números. Una ejecución muestreó con top-p y top-k, así que también tenía la fuente de sampling. En nuestras ejecuciones de Qwen3-0.6B, la brecha se mantuvo en 0.013 a 0.016 por token. [La sección 8.2](#s-the-correction-methods) empareja cada corrección con su fuente.
 
 Nuestra opinión: lo que más difícil hace a un framework de RL no es la función de loss. Es mantener estas cinco fuentes pequeñas y medidas mientras el motor corre a plena velocidad.
 

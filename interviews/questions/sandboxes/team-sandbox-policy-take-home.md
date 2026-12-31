@@ -16,21 +16,21 @@ related: [sandboxes/deny-wins-and-the-two-scopes, sandboxes/kit-grants-union-and
 updated: 2026-11-03
 ---
 
-Take-home. Seis ingenieros corren agentes de código contra un repositorio. Requisitos: los agentes alcanzan el registry de paquetes y una API interna, y en esa API solo `GET` y `POST`, nunca `DELETE`; un agente nunca puede cambiar hooks ni scripts en el repositorio del host; existe una key de provider compartida y nunca entra a una VM; un contribuyente nuevo recibe la misma configuración desde un archivo chequeado y ve un plan antes de que nada corra; y todo host que alcanzó un agente debe ser explicable después. Entrega la elección de política, el kit, el archivo de entorno, el manejo del secret, las pruebas que lanzas y la evidencia que un revisor debe esperar.
+Take-home. Seis ingenieros corren agentes de código contra un repositorio. Requisitos: los agentes alcanzan el registro de paquetes y una API interna, y en esa API solo `GET` y `POST`, nunca `DELETE`; un agente nunca puede cambiar hooks ni scripts en el repositorio del host; existe una clave de provider compartida y nunca entra a una VM; un contribuyente nuevo recibe la misma configuración desde un archivo comprobado y ve un plan antes de que nada corra; y todo host que alcanzó un agente debe ser explicable después. Entrega la elección de política, el kit, el archivo de entorno, el manejo del secret, las pruebas que lanzas y la evidencia que un revisor debe esperar.
 
 ## Respuesta corta
 
-Inicializa un preset global y registra `sbx policy ls --wide --json` antes de confiar en él. Pon los host compartidos en un `network-policy@2` del kit como entradas acotadas con `hosts` y `methods` más un deny de `DELETE`, para que el grant viaje con la referencia del kit y llegue como `created_via: provisioned`, no como allows locales de seis laptops. Usa modo clon a través del objeto de workspace del archivo de entorno para que el repositorio del host entre en solo lectura, guarda la key con `sbx secret set` y deja que `credential@1` la ligue para que la VM vea `proxy-managed`, y chequea `sbxenv.yaml` con `sbx env plan` como gate. Prueba con `check network --json` para un host permitido, uno negado y uno sin match, con una petición real desde adentro para la regla de método, y entrega el plan, el listado de política, los resultados del check y las filas del `policy log`.
+Inicializa un preset global y registra `sbx policy ls --wide --json` antes de confiar en él. Pon los host compartidos en un `network-policy@2` del kit como entradas acotadas con `hosts` y `methods` más un deny de `DELETE`, para que el grant viaje con la referencia del kit y llegue como `created_via: provisioned`, no como allows locales de seis laptops. Usa modo clon a través del objeto de workspace del archivo de entorno para que el repositorio del host entre en solo lectura, guarda la clave con `sbx secret set` y deja que `credential@1` la ligue para que la VM vea `proxy-managed`, y comprueba `sbxenv.yaml` con `sbx env plan` como gate. Prueba con `check network --json` para un host permitido, uno negado y uno sin match, con una petición real desde adentro para la regla de método, y entrega el plan, el listado de política, los resultados del check y las filas del `policy log`.
 
 ## Respuesta completa
 
 ### Preset de política
 
-`policy init` fija la primera política global una sola vez. `deny-all` convierte todo host sin match en una solicitud de aprobación; `balanced` lanza una lista de allow default larga que cambia entre versiones sin changelog. En cualquier caso, el listado grabado con la versión y la fecha es parte del entregable. Las reglas del equipo van en el kit, no en reglas globales, porque una regla de kit viaja con la referencia y no es editable por el dueño del sandbox. Bajo governance de organización, las reglas de allow locales y de kit quedan inactivas, así que los host del registry y la API entonces también necesitan reglas de allow de organización.
+`policy init` fija la primera política global una sola vez. `deny-all` convierte todo host sin match en una solicitud de aprobación; `balanced` lanza una lista de allow default larga que cambia entre versiones sin changelog. En cualquier caso, el listado grabado con la versión y la fecha es parte del entregable. Las reglas del equipo van en el kit, no en reglas globales, porque una regla de kit viaja con la referencia y no es editable por el dueño del sandbox. Bajo governance de organización, las reglas de allow locales y de kit quedan inactivas, así que los host del registro y la API entonces también necesitan reglas de allow de organización.
 
 ### Kit
 
-Una capability `network-policy@2` con una cadena de host para el registry y un objeto acotado para la API: `hosts`, `methods: [GET, POST]`, y una entrada de deny para `DELETE`. Una entrada acotada otorga esas peticiones y nada más en ese host, un deny gana en la unión, y el runtime responde a una petición rechazada con `403`. Agrega `credential@1` para el provider con `apiKey.proxyManaged`, y recuerda que todo dominio inject debe aparecer en la lista de allow de la misma fase. Construye con un builder `docker-container` y fija el digest.
+Una capability `network-policy@2` con una cadena de host para el registro y un objeto acotado para la API: `hosts`, `methods: [GET, POST]`, y una entrada de deny para `DELETE`. Una entrada acotada otorga esas peticiones y nada más en ese host, un deny gana en la unión, y el runtime responde a una petición rechazada con `403`. Agrega `credential@1` para el proveedor con `apiKey.proxyManaged`, y recuerda que todo dominio inject debe aparecer en la lista de allow de la misma fase. Construye con un builder `docker-container` y fija el digest.
 
 ### Archivo de entorno
 
@@ -38,7 +38,7 @@ Una capability `network-policy@2` con una cadena de host para el registry y un o
 
 ### Secrets
 
-La key entra con `sbx secret set`, acotada global o por sandbox, y el agente ve un centinela. Nunca `-e`, nunca `env:` en el archivo. Un plan muestra un valor de secret literal como su digest SHA-256, que es la pista de que fue a parar al lugar equivocado.
+La clave entra con `sbx secret set`, acotada global o por sandbox, y el agente ve un centinela. Nunca `-e`, nunca `env:` en el archivo. Un plan muestra un valor de secret literal como su digest SHA-256, que es la pista de que fue a parar al lugar equivocado.
 
 ### Pruebas a lanzar
 

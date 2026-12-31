@@ -20,11 +20,11 @@ Un pod que sirve un modelo MoE en una máquina de memoria unificada tomó unos o
 
 ## Respuesta corta
 
-La mayor parte del tiempo fue la carga de pesos. El log del manual muestra unos 330 segundos para copiar 57 GiB de pesos a la memoria en esa máquina, un tensor a la vez desde una página respaldada por archivo. El init del motor tomó 127.54 segundos, y sostiene las dos capturas de CUDA graph de 39 y 38 segundos y una porción de compilación de 18.67 segundos. Un reinicio reutiliza el compile cache y nada más, así que un reinicio caliente en esa máquina es apenas un poco más corto que el frío, a menos que los pesos estén stageados en memoria del host o exista un snapshot del proceso, lo que un reporte de campo llevó de un cold start de 695 segundos a 9.6 segundos.
+La mayor parte del tiempo fue la carga de pesos. El log del manual muestra unos 330 segundos para copiar 57 GiB de pesos a la memoria en esa máquina, un tensor a la vez desde una página respaldada por archivo. El init del motor tomó 127.54 segundos, y sostiene las dos capturas de CUDA graph de 39 y 38 segundos y una porción de compilación de 18.67 segundos. Un reinicio reutiliza el compile cache y nada más, así que un reinicio caliente en esa máquina es apenas un poco más corto que el frío, a menos que los pesos estén preparados en memoria del host o exista un snapshot del proceso, lo que un reporte de campo llevó de un cold start de 695 segundos a 9.6 segundos.
 
 ## Respuesta completa
 
-### Las partes, desde el log de arranque
+### Las partes, desde el registro de arranque
 
 | Fase | Medido | Dónde se registra |
 |---|---|---|
@@ -43,11 +43,11 @@ Cada tensor se copia desde el archivo de pesos memory-mapped hacia la asignació
 
 ### Qué salta un reinicio
 
-El compile cache vive bajo el directorio de cache del motor. Mantenlo en un volumen persistente, y un arranque posterior lo lee, así que la porción de compilación se encoge. SGLang apunta todos sus kernel caches a un directorio por la misma razón, y el manual lo monta en un volumen que sobrevive al pod. Las capturas de graph y la carga de pesos se repiten en cada arranque. Así que la estimación honesta de un reinicio caliente en esta máquina es el cold start menos la porción de compilación, que sigue siendo varios minutos.
+El compile cache vive bajo el directorio de caché del motor. Mantenlo en un volumen persistente, y un arranque posterior lo lee, así que la porción de compilación se encoge. SGLang apunta todos sus kernel caches a un directorio por la misma razón, y el manual lo monta en un volumen que sobrevive al pod. Las capturas de graph y la carga de pesos se repiten en cada arranque. Así que la estimación honesta de un reinicio caliente en esta máquina es el cold start menos la porción de compilación, que sigue siendo varios minutos.
 
 ### Llegar por debajo de un minuto
 
-La lección de cold starts mapea cada fase a una capa: una imagen pre-sembrada quita el pull de la imagen, el model streaming reduce a la mitad aproximadamente la carga de pesos, y un snapshot de memoria GPU restaura el estado cargado unas diez veces más rápido que una recarga. El manual de SGLang cita un reporte de campo con la misma forma en un motor distinto y ocho GPUs: un cold start de 695 segundos con 531 de ellos en carga de pesos, 88 segundos con los kernel caches conservados, y 9.6 segundos con un checkpoint del proceso y los pesos stageados en memoria del host. Por debajo de un minuto significa un snapshot o pesos stageados, no un disco más rápido.
+La lección de cold starts mapea cada fase a una capa: una imagen pre-sembrada quita el pull de la imagen, el model streaming reduce a la mitad aproximadamente la carga de pesos, y un snapshot de memoria GPU restaura el estado cargado unas diez veces más rápido que una recarga. El manual de SGLang cita un reporte de campo con la misma forma en un motor distinto y ocho GPUs: un cold start de 695 segundos con 531 de ellos en carga de pesos, 88 segundos con los kernel caches conservados, y 9.6 segundos con un checkpoint del proceso y los pesos preparados en memoria del host. Por debajo de un minuto significa un snapshot o pesos preparados, no un disco más rápido.
 
 ### Qué fija el número
 
@@ -55,14 +55,14 @@ El ejemplo de Kubernetes en el manual de vLLM da los chequeos del startup probe 
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Qué fase domina en esta máquina, y por qué? Expected: la carga de pesos con unos 330 segundos, porque cada tensor se copia desde una página respaldada por archivo, lo cual es lento en esta plataforma.
-- **Nivel 3:** ¿Qué ahorra un compile cache persistente en un reinicio? Expected: la porción de compilación del init del motor, 18.67 segundos aquí. La carga de pesos y las capturas de graph permanecen.
-- **Nivel 4:** ¿Cómo logras que el reinicio quede por debajo de un minuto? Expected: un checkpoint del proceso o un snapshot de memoria GPU con los pesos stageados en memoria del host, lo que el reporte de campo llevó a 9.6 segundos. Un disco más rápido solo no llega ahí.
-- **Nivel 4:** ¿Qué implica un arranque de ocho minutos para los probes y el autoscaler? Expected: una ventana de startup probe más larga que ocho minutos, una ventana de estabilización al menos tan larga, y una réplica caliente para la ruta interactiva.
+- **Nivel 3:** ¿Qué fase domina en esta máquina, y por qué? Esperado: la carga de pesos con unos 330 segundos, porque cada tensor se copia desde una página respaldada por archivo, lo cual es lento en esta plataforma.
+- **Nivel 3:** ¿Qué ahorra un compile cache persistente en un reinicio? Esperado: la porción de compilación del init del motor, 18.67 segundos aquí. La carga de pesos y las capturas de graph permanecen.
+- **Nivel 4:** ¿Cómo logras que el reinicio quede por debajo de un minuto? Esperado: un checkpoint del proceso o un snapshot de memoria GPU con los pesos preparados en memoria del host, lo que el reporte de campo llevó a 9.6 segundos. Un disco más rápido solo no llega ahí.
+- **Nivel 4:** ¿Qué implica un arranque de ocho minutos para los probes y el autoscaler? Esperado: una ventana de startup probe más larga que ocho minutos, una ventana de estabilización al menos tan larga, y una réplica caliente para la ruta interactiva.
 
 ## Respuestas equivocadas
 
-- "La compilación es la parte lenta, usa eager mode." La porción de compilación eran 18.67 segundos de un arranque de ocho minutos, y el eager mode cuesta velocidad de decode en cada request después.
+- "La compilación es la parte lenta, usa eager mode." La porción de compilación eran 18.67 segundos de un arranque de ocho minutos, y el eager mode cuesta velocidad de decode en cada solicitud después.
 - "Una GPU más rápida carga más rápido." La carga estaba limitada por el camino de copia desde la vista del archivo, no por la GPU.
 - "Reinicia seguido para recoger cambios de configuración." Cada reinicio paga la carga completa. El consejo del manual es arrancar una vez y mantener el servidor corriendo.
 

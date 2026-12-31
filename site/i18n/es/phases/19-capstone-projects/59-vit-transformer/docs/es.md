@@ -2,10 +2,10 @@
 
 > Los parches por sí solos no ven. Un transformer pre-LN de 12 capas con 12 cabezas de atención convierte la secuencia de tokens de parche en una secuencia de tokens contextuales, con el token CLS agrupando las características de toda la imagen en su estado oculto final. Esta lección es la sala de máquinas de todo modelo de visión-lenguaje moderno.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lecciones 30-37 de la Fase 19 (fundamentos del Track B)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lecciones 30-37 de la Fase 19 (fundamentos del Track B)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -24,18 +24,18 @@ La receta estándar es de doce bloques de profundidad y doce cabezas de anchura,
 
 ```mermaid
 flowchart TB
-  Input[token sequence B x 197 x 768] --> B1[Block 1]
+  Input[secuencia de tokens B x 197 x 768] --> B1[Block 1]
   B1 --> B2[Block 2]
   B2 --> Dots[...]
   Dots --> B12[Block 12]
-  B12 --> LN[Final LayerNorm]
-  LN --> Out[contextual tokens B x 197 x 768]
+  B12 --> LN[LayerNorm final]
+  LN --> Out[tokens contextuales B x 197 x 768]
 ```
 
 ```mermaid
 flowchart LR
   Token[token x] --> N1[LayerNorm]
-  N1 --> Attn[multi-head self-attention]
+  N1 --> Attn[autoatención multicsabeza]
   Attn --> R1[+ residual]
   R1 --> N2[LayerNorm]
   N2 --> MLP[FFN: linear -> GELU -> linear]

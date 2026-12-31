@@ -26,7 +26,7 @@ Lo decide la utilización sostenida. El billing por token cobra solo por lo que 
 
 ### Dos funciones de costo para una salida
 
-El pricing por token refleja la curva de utilización propia de la plataforma entre todos sus clientes, y pagas por nada de tiempo ocioso. El pricing por minuto o por segundo refleja exclusividad: la GPU es tuya, y la factura corre llegue o no una request. La salida, una respuesta del modelo, es la misma.
+El pricing por token refleja la curva de utilización propia de la plataforma entre todos sus clientes, y pagas por nada de tiempo ocioso. El pricing por minuto o por segundo refleja exclusividad: la GPU es tuya, y la factura corre llegue o no una solicitud. La salida, una respuesta del modelo, es la misma.
 
 ### El cruce
 
@@ -34,7 +34,7 @@ La lección de economía enuncia la regla: por encima de ~30 por ciento de utili
 
 ### Calcúlalo para tu propio tráfico
 
-1. Toma el conteo de requests por hora del día durante una semana, y los tokens por request.
+1. Toma el conteo de solicitudes por hora del día durante una semana, y los tokens por solicitud.
 2. La factura por token es el total de tokens por la tarifa.
 3. La factura por minuto son las horas rentadas por la tarifa. Eso es cada hora a menos que escales a cero de noche, lo que trae un cold start cada mañana.
 4. La utilización es el tiempo ocupado dividido entre el tiempo rentado. Compárala con el cruce.
@@ -51,10 +51,10 @@ Renta capacidad dedicada para el piso diurno, y manda el desborde y el batch noc
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué el pricing por token cuesta más por token que tu propio tiempo de GPU con alta utilización? Expected: el margen de la plataforma y su tiempo ocioso están construidos dentro de la tarifa por token. Con alta utilización pagas por idle que no tienes.
-- **Nivel 2:** ¿Qué cambia cuando escalas la GPU dedicada a cero de noche? Expected: dejas de pagar la noche y compras un cold start cada mañana, así que las primeras requests del día pagan en latencia.
-- **Nivel 3:** ¿Por qué la opción dedicada es más rápida en la cola? Expected: la capacidad compartida on-demand compite con el tráfico de todos los demás clientes, y la dedicada no. Esa es la brecha que mide la lección de plataformas managed entre la latencia de primer token reservada y on-demand.
-- **Nivel 3:** ¿Cómo cambia la comparación un modelo fine-tuned? Expected: una plataforma por token puede servir el fine-tune a la tarifa base o cobrar una prima por él. Una GPU dedicada lo sirve al mismo precio horario de cualquier forma.
+- **Nivel 2:** ¿Por qué el pricing por token cuesta más por token que tu propio tiempo de GPU con alta utilización? Esperado: el margen de la plataforma y su tiempo ocioso están construidos dentro de la tarifa por token. Con alta utilización pagas por idle que no tienes.
+- **Nivel 2:** ¿Qué cambia cuando escalas la GPU dedicada a cero de noche? Esperado: dejas de pagar la noche y compras un cold start cada mañana, así que las primeras requests del día pagan en latencia.
+- **Nivel 3:** ¿Por qué la opción dedicada es más rápida en la cola? Esperado: la capacidad compartida on-demand compite con el tráfico de todos los demás clientes, y la dedicada no. Esa es la brecha que mide la lección de plataformas managed entre la latencia de primer token reservada y on-demand.
+- **Nivel 3:** ¿Cómo cambia la comparación un modelo fine-tuned? Esperado: una plataforma por token puede servir el fine-tune a la tarifa base o cobrar una prima por él. Una GPU dedicada lo sirve al mismo precio horario de cualquier forma.
 
 ## Respuestas equivocadas
 

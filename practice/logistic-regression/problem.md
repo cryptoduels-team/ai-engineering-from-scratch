@@ -25,25 +25,25 @@ Valores grandes de $|z|$ desbordan `np.exp`. La sigmoid y la pérdida deben ser 
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `z` | array float | cualquier forma | la entrada de `sigmoid` |
-| `X` | array float | `(n, d)` | un ejemplo en cada fila |
-| `y` | array float | `(n,)` | la etiqueta de cada ejemplo, 0.0 o 1.0 |
-| `w` | array float | `(d,)` | los pesos |
+| `z` | arreglo de tipo float | cualquier forma | la entrada de `sigmoid` |
+| `X` | arreglo de tipo float | `(n, d)` | un ejemplo en cada fila |
+| `y` | arreglo de tipo float | `(n,)` | la etiqueta de cada ejemplo, 0.0 o 1.0 |
+| `w` | arreglo de tipo float | `(d,)` | los pesos |
 | `b` | float | escalar | el sesgo |
 | `learning_rate` | float | escalar | el tamaño de paso |
 | `epochs` | int | escalar | el número de pasos de gradiente, 0 o más |
 
-- `sigmoid` devuelve un array float con la forma de `z`.
+- `sigmoid` devuelve un arreglo de tipo float con la forma de `z`.
 - `compute_loss` devuelve un `float` de Python.
-- `compute_gradients` devuelve un array float de forma `(d,)` y un `float` de Python.
-- `fit` devuelve un array float de forma `(d,)`, un `float` de Python y una lista de `epochs` floats.
+- `compute_gradients` devuelve un arreglo de tipo float de forma `(d,)` y un `float` de Python.
+- `fit` devuelve un arreglo de tipo float de forma `(d,)`, un `float` de Python y una lista de `epochs` floats.
 
 ## Restricciones
 
 - `1 <= n <= 1000` y `1 <= d <= 50`.
 - `z` puede ser cualquier float finito, también valores como `1000.0` y `-1000.0`.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

@@ -10,7 +10,9 @@ Al terminar esta sección puedes activar el sampling replay y comprobar que baja
 
 ## Por qué el número del motor es más alto
 
-Top-p conserva el conjunto más pequeño de tokens cuyas probabilidades suman al menos el valor de top-p. El motor luego escala las probabilidades conservadas para que vuelvan a sumar 1. Toma dos lados que calculan las mismas puntuaciones antes del corte. Para un token conservado, la log probabilidad del motor es entonces más alta que la puntuación de vocabulario completo en menos el log de la masa conservada. Si los tokens conservados guardan 0.9 de la masa, la diferencia es de unos 0.105. Top-k recorta el conjunto del mismo modo, y encima se suma la brecha de los kernels.
+Top-p recorta el vocabulario al conjunto de tokens cuya suma de probabilidades alcanza el valor de top-p. El motor escala esas probabilidades para sumar 1. La masa conservada decide cuánto. La puntuación no cubre lo recortado.
+
+Para un token conservado, la log probabilidad del motor es entonces más alta que la puntuación de vocabulario completo. El log de la masa conservada se resta de esa puntuación. Si los tokens conservados guardan 0.9 de la masa, la diferencia es de unos 0.105. Top-k recorta el conjunto del mismo modo, y encima se suma la brecha de los kernels.
 
 Esa diferencia no es ruido. Es distinta para cada token, y siempre empuja la razón entre el entrenador y el motor en el mismo sentido. Un reporte de issue de 2026 de otra biblioteca de RL describe este sesgo en su razón de importance sampling. El sampling replay lo elimina, porque el entrenador pasa a puntuar sobre el mismo conjunto conservado.
 
@@ -29,14 +31,14 @@ SGLang return_logprob, ORIGINAL_LOGPROB=0        0.0000                         
 ```
 
 - vLLM puede devolver el valor después de top-p, con `--logprobs-mode processed_logprobs`. Ese valor era más alto que la referencia en menos el log de la masa conservada, con un residuo de 8e-9. Esta es la fórmula de arriba.
-- Con top-p 0.9 el desplazamiento mediano fue de unos 0.053, y la masa conservada estaba por debajo de 0.99 para la mayoría de los tokens muestreados.
+- Con top-p 0.9 el desplazamiento mediano fue de unos 0.053. La masa conservada estaba por debajo de 0.99 para la mayoría de los tokens muestreados.
 - SGLang 0.5.22 devolvió el valor de antes de top-p. Ajustar `SGLANG_RETURN_ORIGINAL_LOGPROB` no lo cambió con temperatura 1. Nuestra imagen de Miles ejecuta una compilación de desarrollo de la misma versión, y no repetimos la comprobación en ella.
 
 Así que el tamaño de esta brecha depende del valor que devuelva el motor. Compruébalo en tu versión de motor antes de leer la brecha.
 
 ## Activarlo
 
-Agrega las configuraciones del sampler al run de [la sección 1.1](#s-run-grpo-on-one-gpu) con `MILES_EXTRA_ARGS`:
+Agrega las configuraciones del sampler a la ejecución de [la sección 1.1](#s-run-grpo-on-one-gpu) con `MILES_EXTRA_ARGS`:
 
 ```bash
 -e MILES_EXTRA_ARGS="--rollout-top-p 0.95 --rollout-top-k 64"
@@ -61,12 +63,12 @@ e6a-base               flashinfer         False                           flashi
 e11-topp-topk          flashinfer         False                           flashinfer        0.95             64
 ```
 
-| Run, 12 steps, seed 1 | Median gap | Lowest and highest step | Median reward |
+| Run, 12 pasos, semilla 1 | Brecha mediana | Paso más bajo y más alto | Reward mediano |
 |---|---|---|---|
-| No top-p or top-k | 0.0153 | 0.0150 to 0.0159 | 0.66 |
-| Top-p 0.95, top-k 64 | 0.0135 | 0.0128 to 0.0141 | 0.68 |
+| Sin top-p ni top-k | 0.0153 | 0.0150 a 0.0159 | 0.66 |
+| Top-p 0.95, top-k 64 | 0.0135 | 0.0128 a 0.0141 | 0.68 |
 
-**Medimos** una brecha 11.5 por ciento más baja con replay. Ningún paso del run con replay alcanzó el paso más bajo del run sin él. El reward se mantuvo en el mismo rango.
+**Medimos** una brecha 11.5 por ciento más baja con replay. Ningún paso de la ejecución con replay alcanzó el paso más bajo de la ejecución sin él. El reward se mantuvo en el mismo rango.
 
 Esta es una semilla de 12 pasos en Qwen3-0.6B. Los rangos de pasos no se solaparon, así que reportamos la dirección. Ejecuta una segunda semilla antes de reportar el tamaño para tu propio modelo.
 

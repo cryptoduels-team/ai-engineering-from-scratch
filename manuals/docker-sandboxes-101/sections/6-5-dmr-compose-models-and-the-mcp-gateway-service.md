@@ -1,10 +1,10 @@
 # DMR, Compose models y el servicio docker/mcp-gateway
 
-> Un modelo local es un endpoint compatible con OpenAI sin autenticación en el puerto 12434, Compose lo liga a un servicio como dos variables, y cuatro cosas llamadas gateway siguen siendo distintas.
+> Un modelo local es un endpoint compatible con OpenAI sin autenticación en el puerto 12434, Compose lo liga a un servicio con dos variables, y cuatro gateways son distintos.
 
 Toda llamada al modelo en la Parte 5 y en esta parte corrió sin API key y sin cuenta de cloud. El modelo era `ai/qwen3:4b` en Docker Model Runner, en el mismo Mac que el agente.
 
-Al terminar esta sección puedes alcanzar el runner desde el host, desde un contenedor y desde una sandbox, y dárselo a un servicio de Compose.
+Al terminar esta sección puedes alcanzar el runner desde el host, un contenedor y una sandbox, y dárselo a un servicio de Compose.
 
 ## Docker Model Runner on port 12434
 
@@ -31,13 +31,13 @@ note: Los otros backends se cortan.
 
 La API de Model Runner no tiene autenticación {{docs-dmr Docker Model Runner}}. Cualquier cliente que alcance el puerto puede bajar, cargar y correr modelos. La base URL depende de dónde corre quien llama, y [la figura](#fig-6-5) mapea las cinco que encontró este manual:
 
-| Caller | Base URL | Evidence |
+| Quién llama | Base URL | Evidencia |
 |---|---|---|
-| a process on the host | `http://localhost:12434` | [capture](manuals/docker-sandboxes-101/capture/out/25-models.json) |
-| a container on Docker Desktop | `http://model-runner.docker.internal` | [capture](manuals/docker-sandboxes-101/capture/out/26-compose-up.txt) |
-| a container on Docker Engine | `http://172.17.0.1:12434` | {{docs-dmr DMR REST API}}, not captured |
-| a process on the host, through the Docker socket | `http://localhost/exp/vDD4.40` | [capture](manuals/docker-sandboxes-101/capture/out/25-model-status.json), `endpointHost` |
-| `docker-agent` inside a sandbox, through its proxy | `http://host.docker.internal:12434` | [capture](manuals/docker-sandboxes-101/capture/out/27-inside-run.txt) |
+| un proceso en el host | `http://localhost:12434` | [capture](manuals/docker-sandboxes-101/capture/out/25-models.json) |
+| un contenedor en Docker Desktop | `http://model-runner.docker.internal` | [capture](manuals/docker-sandboxes-101/capture/out/26-compose-up.txt) |
+| un contenedor en Docker Engine | `http://172.17.0.1:12434` | {{docs-dmr DMR REST API}}, sin captura |
+| un proceso en el host, a través del socket de Docker | `http://localhost/exp/vDD4.40` | [capture](manuals/docker-sandboxes-101/capture/out/25-model-status.json), `endpointHost` |
+| `docker-agent` dentro de una sandbox, a través de su proxy | `http://host.docker.internal:12434` | [capture](manuals/docker-sandboxes-101/capture/out/27-inside-run.txt) |
 
 Después de la base URL vienen los prefijos de ruta y los endpoints completos. Las rutas de OpenAI viven bajo `/engines/v1/`, y `/engines/llama.cpp/v1/` nombra el engine {{docs-dmr DMR REST API}}. La tabla de Anthropic lista `/anthropic/v1/messages`, mientras sus ejemplos llaman a `/v1/messages` ([conflicto C79](#s-ref-sources-and-the-conflicts-register)). Ninguna captura probó ninguna de las dos rutas. Los clientes de Ollama usan `/api/`. La captura también encontró la raíz `/v1/`, que `status` reporta como `endpoint`.
 
@@ -51,7 +51,7 @@ caption: Lee cada fila de izquierda a derecha, del caller al runner. El caller d
 
 La tag 8B `ai/qwen3:latest` falló al hacer pull en el Mac de la grabación, como explica [docker-agent run, new y doctor](#s-docker-agent-run-new-and-doctor) ([la captura](manuals/docker-sandboxes-101/capture/out/25-model-pull-latest.txt)). Con solo la tag 4B en pull, `doctor` resuelve `auto` a `dmr/docker.io/ai/qwen3:4b` ([la captura](manuals/docker-sandboxes-101/capture/out/25-doctor.txt)). Por defecto, Model Runner descarga un modelo ocioso después de unos minutos {{docs-agent Docker Model Runner}}, y `provider_opts.keep_alive` cambia ese tiempo. `provider_opts.context_size` fija la ventana de contexto por el endpoint `_configure` del runner {{docs-agent Docker Model Runner}}. Ninguna captura corrió `docker model configure`, así que [el conflicto C77](#s-ref-sources-and-the-conflicts-register) queda abierto.
 
-Un agent file también puede nombrar al runner en un bloque `providers:`. `fixtures/agents/dmr.yaml` fija `base_url: http://localhost:12434/engines/llama.cpp/v1`, y su run respondió `Hello` ([la captura](manuals/docker-sandboxes-101/capture/out/25-run-dmr.txt)). Un `base_url` explícito se salta el proxy de `--record`, así que ese run va en vivo en cada captura ([la captura](manuals/docker-sandboxes-101/capture/README.md)).
+Un agent file también puede nombrar al runner en un bloque `providers:`. `fixtures/agents/dmr.yaml` fija `base_url: http://localhost:12434/engines/llama.cpp/v1`, y su ejecución respondió `Hello` ([la captura](manuals/docker-sandboxes-101/capture/out/25-run-dmr.txt)). Un `base_url` explícito se salta el proxy de `--record`, así que esa ejecución va en vivo en cada captura ([la captura](manuals/docker-sandboxes-101/capture/README.md)).
 
 ## Compose models
 
@@ -106,7 +106,7 @@ Compose inyectó la raíz `/v1/`, donde el plan, leído de la fuente de model-ru
 
 ## El servicio docker/mcp-gateway
 
-El servicio `mcp-gateway` ejecuta el MCP gateway de código abierto con el socket de la API de Docker del host, para poder iniciar servidores MCP como contenedores. En la captura no encontró ningún profile ni ningún servidor, listó 0 herramientas y agregó sus propias herramientas de management como `mcp-find` y `mcp-add`. Imprimió `Gateway URL: http://localhost:8811/mcp` y un bearer token, y la petición de `printer` sin ese token recibió 401 ([la captura](manuals/docker-sandboxes-101/capture/out/26-compose-up.txt)). [La figura](#fig-6-6) dibuja el stack.
+El servicio `mcp-gateway` ejecuta el MCP gateway de código abierto con el socket de Docker del host, para iniciar servidores MCP como contenedores. En la captura no encontró ningún profile ni servidor y listó 0 herramientas, y agregó sus herramientas de management como `mcp-find` y `mcp-add`. Imprimió `Gateway URL: http://localhost:8811/mcp` y un bearer token, y la petición de `printer` sin ese token recibió 401 ([la captura](manuals/docker-sandboxes-101/capture/out/26-compose-up.txt)). [La figura](#fig-6-6) dibuja el stack.
 
 ```figure
 id: fig-6-6

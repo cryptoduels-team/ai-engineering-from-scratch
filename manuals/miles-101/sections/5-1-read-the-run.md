@@ -1,18 +1,18 @@
-# Lee el run desde sus señales
+# Lee la ejecución desde sus señales
 
-> Ocho señales del log te dicen en unos minutos si un run está sano.
+> Ocho señales del log te dicen en unos minutos si una ejecución está sano.
 
-El reward es la señal que todos leen primero, y es la más lenta para decirte que algo anda mal. Otras siete señales muestran un run roto antes.
+El reward es la señal que todos leen primero, y es la más lenta para decirte que algo anda mal. Otras siete señales muestran una ejecución fallida antes.
 
-Al terminar esta sección puedes decidir si un run está sano a partir de las señales que registró. También puedes saber qué cambios requieren acción.
+Al terminar esta sección puedes decidir si una ejecución está sano a partir de las señales que registró. También puedes saber qué cambios requieren acción.
 
 ## Las ocho señales
 
-Estos son los rangos sobre los 48 pasos de nuestras tres semillas base. Los runs entrenaron Qwen3-0.6B en GSM8K, con 32 prompts de 8 respuestas cada uno y un límite de 1,024 tokens.
+Estos son los rangos sobre los 48 pasos de nuestras tres semillas base. Las ejecuciones entrenaron Qwen3-0.6B en GSM8K, con 32 prompts de 8 respuestas cada uno y un límite de 1,024 tokens.
 
-| Señal | Nombre en el log | Rango en nuestros runs | Un run sano |
+| Señal | Nombre en el log | Rango en nuestras ejecuciones | Una ejecución correcta |
 |---|---|---|---|
-| reward | `rollout/raw_reward` | 0.53 a 0.87 por paso | sube a lo largo del run, con altibajos de un paso a otro |
+| reward | `rollout/raw_reward` | 0.53 a 0.87 por paso | sube a lo largo de la ejecución, con altibajos de un paso a otro |
 | longitud de respuesta | `rollout/response_lengths` | 396 a 787 tokens | baja a medida que el modelo aprende respuestas más cortas |
 | porción truncada | `rollout/truncated` | 0.02 a 0.43 | baja con la longitud |
 | brecha | `train/train_rollout_logprob_abs_diff` | 0.0136 a 0.0164 | se mantiene plana |
@@ -21,29 +21,29 @@ Estos son los rangos sobre los 48 pasos de nuestras tres semillas base. Los runs
 | fracción de clip | `train/pg_clipfrac` | 0 | se queda en 0 con una actualización por rollout |
 | tiempo de rollout | `perf/rollout_time` | varía con la longitud y el calor | baja con la longitud |
 
-**Fracción de clip:** la porción de tokens donde la actualización golpeó el límite de clip. Nuestros runs hicieron una actualización del optimizer por rollout. Así que la política del entrenador quedó siendo la que puntuó las muestras, y nada golpeó el clip.
+**Fracción de clip:** la porción de tokens donde la actualización golpeó el límite de clip. Nuestras ejecuciones hicieron una actualización del optimizer por rollout. Así que la política del entrenador quedó siendo la que puntuó las muestras, y nada golpeó el clip.
 
-Nuestros runs registraron `train/entropy_loss` en 0 en cada paso, así que esta configuración no muestra la entropía del modelo.
+Nuestras ejecuciones registraron `train/entropy_loss` en 0 en cada paso, así que esta configuración no muestra la entropía del modelo.
 
 ## Lee tendencias, no pasos
 
-De un paso al siguiente, el reward se movió hasta 0.21 en nuestros runs. Un solo paso te dice poco. Lee la media de cinco o más pasos.
+De un paso al siguiente, el reward se movió hasta 0.21 en nuestras ejecuciones. Un solo paso te dice poco. Lee la media de cinco o más pasos.
 
 Las tres semillas mostraron la misma tendencia: el reward subió y las respuestas se hicieron más cortas. [La sección 5.3](#s-repeat-a-run) da los números de cada semilla.
 
 ## Envía las señales a un dashboard
 
-El log basta para diez pasos. Para un run largo, un dashboard es más fácil de leer. Miles puede escribir las mismas métricas de `train/`, `rollout/` y `perf/` en Weights & Biases o en TensorBoard. Leímos todos los números de este manual desde el log. Probamos los dos rastreadores con un run de 2 pasos en nuestro GB10.
+El log basta para diez pasos. Para una ejecución larga, un dashboard es más fácil de leer. Miles puede escribir las mismas métricas de `train/`, `rollout/` y `perf/` en Weights & Biases o en TensorBoard. Leímos todos los números de este manual desde el log. Probamos los dos rastreadores con una ejecución de 2 pasos en nuestro GB10.
 
-Para Weights & Biases sin cuenta ni red, escribe el run a una carpeta local:
+Para Weights & Biases sin cuenta ni red, escribe la ejecución a una carpeta local:
 
 ```bash
 -e MILES_EXTRA_ARGS="--use-wandb --wandb-mode offline --wandb-project miles-lab --wandb-group plain --wandb-dir /root/lab/runs/plain/wandb"
 ```
 
-Keep `--wandb-group`. Without it, the run stops at start with `TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'`. The log should show `W&B offline mode enabled. Data will be saved locally.`, and an `offline-run-` folder appears under `~/miles-lab/runs/plain/wandb/wandb/`.
+Mantén `--wandb-group`. Sin él, la ejecución se detiene al iniciar con `TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'`. El log debería mostrar `W&B offline mode enabled. Data will be saved locally.`, y aparece una carpeta `offline-run-` debajo de `~/miles-lab/runs/plain/wandb/wandb/`.
 
-For an online run, leave out `--wandb-mode offline`. Keep the key out of the command line, because commands go to the shell history and the process list. Put `WANDB_API_KEY=<your key>` in a file that only you can read, such as `~/miles-lab/wandb.env` with mode 600, and add `--env-file ~/miles-lab/wandb.env` to the `docker run` line. Do not put the key in `MILES_EXTRA_ARGS`, because the launcher prints the full command in the log.
+Para una ejecución online, omite `--wandb-mode offline`. Mantén la key fuera de la línea de comandos, porque los comandos van al historial del shell y a la lista de procesos. Pon `WANDB_API_KEY=<tu key>` en un archivo que solo tú puedas leer, como `~/miles-lab/wandb.env` con modo 600, y agrega `--env-file ~/miles-lab/wandb.env` a la línea de `docker run`. No pongas la key en `MILES_EXTRA_ARGS`, porque el launcher imprime el comando completo en el log.
 
 Para TensorBoard, dale a Miles una carpeta y activa el writer:
 

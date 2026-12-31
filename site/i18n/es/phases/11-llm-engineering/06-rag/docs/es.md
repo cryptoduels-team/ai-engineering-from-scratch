@@ -1,25 +1,25 @@
-# RAG (Retrieval-Augmented Generation)
+# Generación aumentada por recuperación (RAG)
 
 > Tu LLM lo sabe todo hasta la fecha de corte de su entrenamiento. No sabe nada sobre los documentos de tu empresa, tu base de código ni las notas de la reunión de la semana pasada. RAG resuelve esto recuperando documentos relevantes e insertándolos en el prompt. Es el patrón más desplegado en IA de producción. Si vas a construir una sola cosa de este curso, construye un pipeline RAG.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 10 (LLMs desde cero), Lecciones 01-05 de la Fase 11
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 10 (LLMs desde cero), Lecciones 01-05 de la Fase 11
+**Tiempo:** ~90 minutos
 **Related:** Fase 5 · 23 (Estrategias de chunking para RAG) para los seis algoritmos de chunking y cuándo gana cada uno. Fase 5 · 22 (Análisis en profundidad de modelos de embeddings) para elegir el modelo de embeddings. Fase 11 · 07 (RAG avanzado) para búsqueda híbrida, reranking y transformación de consultas.
 
 ## Objetivos de aprendizaje
 
 - Construir un pipeline RAG completo: carga de documentos, chunking, embeddings, almacenamiento vectorial, recuperación y generación
 - Implementar búsqueda semántica usando una base de datos vectorial (ChromaDB, FAISS o Pinecone) con una indexación adecuada
-- Explicar por qué se prefiere RAG al fine-tuning para aplicaciones basadas en conocimiento (costo, frescura, atribución)
+- Explicar por qué se prefiere RAG al ajuste fino para aplicaciones basadas en conocimiento (costo, frescura, atribución)
 - Evaluar la calidad de RAG usando métricas de recuperación (precisión, recall) y métricas de generación (fidelidad, relevancia)
 
 ## El problema
 
 Construyes un chatbot para tu empresa. Un cliente pregunta: «¿Cuál es la política de reembolsos para los planes enterprise?» El LLM responde con una respuesta genérica sobre las políticas de reembolso típicas de las empresas SaaS. La política real, enterrada en una wiki interna de 200 páginas, dice que los clientes enterprise tienen un plazo de 60 días con reembolsos prorrateados. El LLM nunca ha visto ese documento. No puede saber lo que no vio durante su entrenamiento.
 
-El fine-tuning es una solución. Toma el LLM, entrénalo con tus documentos internos y despliega el modelo actualizado. Esto funciona, pero tiene problemas graves. El fine-tuning cuesta miles de dólares en cómputo. El modelo queda obsoleto en cuanto cambia un documento. No tienes forma de saber de qué fuente tomó la información el modelo. Y si la empresa adquiere otra línea de productos el mes que viene, tienes que hacer fine-tuning de nuevo.
+El ajuste fino es una solución. Toma el LLM, entrénalo con tus documentos internos y despliega el modelo actualizado. Esto funciona, pero tiene problemas graves. El ajuste fino cuesta miles de dólares en cómputo. El modelo queda obsoleto en cuanto cambia un documento. No tienes forma de saber de qué fuente tomó la información el modelo. Y si la empresa adquiere otra línea de productos el mes que viene, tienes que hacer un ajuste fino de nuevo.
 
 RAG es la otra solución. Deja el modelo intacto. Cuando llega una pregunta, busca los pasajes relevantes en tu almacén de documentos, pégalos en el prompt antes de la pregunta y deja que el modelo responda usando esos pasajes como contexto. El almacén de documentos puede actualizarse en minutos. Puedes ver exactamente qué documentos se recuperaron. El modelo en sí nunca cambia. Por eso RAG es el patrón dominante en producción: es más barato, más fresco, más auditable y funciona con cualquier LLM.
 
@@ -31,33 +31,33 @@ Todo el patrón cabe en cuatro pasos:
 
 ```mermaid
 graph LR
-    Q["User Query"] --> R["Retrieve"]
-    R --> A["Augment Prompt"]
-    A --> G["Generate"]
-    G --> Ans["Answer"]
+    Q["Consulta del usuario"] --> R["Recuperar"]
+    R --> A["Aumentar el prompt"]
+    A --> G["Generar"]
+    G --> Ans["Respuesta"]
 
-    subgraph "Retrieve"
-        R --> Embed["Embed query"]
-        Embed --> Search["Search vector store"]
-        Search --> TopK["Return top-k chunks"]
+    subgraph "Recuperar"
+        R --> Embed["Calcular el embedding de la consulta"]
+        Embed --> Search["Buscar en el almacén vectorial"]
+        Search --> TopK["Devolver los k mejores fragmentos"]
     end
 
-    subgraph "Augment"
-        TopK --> Format["Format chunks into prompt"]
-        Format --> Combine["Combine with user question"]
+    subgraph "Aumentar"
+        TopK --> Format["Dar formato a los fragmentos en el prompt"]
+        Format --> Combine["Combinar con la pregunta del usuario"]
     end
 
-    subgraph "Generate"
-        Combine --> LLM["LLM generates answer"]
-        LLM --> Cite["Answer grounded in retrieved docs"]
+    subgraph "Generar"
+        Combine --> LLM["El LLM genera la respuesta"]
+        LLM --> Cite["Respuesta fundamentada en los documentos recuperados"]
     end
 ```
 
 Consultar -> Recuperar -> Aumentar el prompt -> Generar. Todo sistema RAG sigue este patrón. Las diferencias entre los sistemas RAG de producción están en los detalles de cada paso: cómo haces el chunking, cómo calculas los embeddings, cómo buscas y cómo construyes el prompt.
 
-### Por qué RAG le gana al fine-tuning
+### Por qué RAG le gana al ajuste fino
 
-| Aspecto | Fine-tuning | RAG |
+| Aspecto | Ajuste fino | RAG |
 |---------|------------|-----|
 | Costo | $1,000-$100,000+ por ejecución de entrenamiento | $0.01-$0.10 por consulta (embedding + LLM) |
 | Frescura | Obsoleto hasta reentrenar | Actualizado en minutos al reindexar los documentos |
@@ -65,9 +65,9 @@ Consultar -> Recuperar -> Aumentar el prompt -> Generar. Todo sistema RAG sigue 
 | Alucinación | Sigue alucinando libremente | Fundamentado en los documentos recuperados |
 | Privacidad de los datos | Los datos de entrenamiento quedan incrustados en los pesos | Los documentos permanecen en tu almacén vectorial |
 
-El fine-tuning cambia los pesos del modelo de forma permanente. RAG cambia el contexto del modelo de forma temporal. Para la mayoría de las aplicaciones, el contexto temporal es lo que quieres.
+El ajuste fino cambia los pesos del modelo de forma permanente. RAG cambia el contexto del modelo de forma temporal. Para la mayoría de las aplicaciones, el contexto temporal es lo que quieres.
 
-El único caso en el que gana el fine-tuning: cuando necesitas que el modelo adopte un estilo, un tono o un patrón de razonamiento específico que no se puede conseguir solo con prompting. Para la recuperación de conocimiento factual, RAG gana siempre.
+El único caso en el que gana el ajuste fino: cuando necesitas que el modelo adopte un estilo, un tono o un patrón de razonamiento específico que no se puede conseguir solo con prompting. Para la recuperación de conocimiento factual, RAG gana siempre.
 
 ### Modelos de embeddings
 
@@ -149,20 +149,20 @@ En esta lección construimos un almacén vectorial simple en memoria. Guarda los
 
 ```mermaid
 graph TD
-    subgraph "Indexing (offline)"
-        D["Documents"] --> C["Chunk"]
-        C --> E["Embed each chunk"]
-        E --> S["Store vectors + text"]
+    subgraph "Indexación (offline)"
+        D["Documentos"] --> C["Chunking"]
+        C --> E["Calcular un embedding por fragmento"]
+        E --> S["Almacenar vectores + texto"]
     end
 
-    subgraph "Querying (online)"
-        Q["User query"] --> QE["Embed query"]
-        QE --> VS["Vector search (top-k)"]
-        VS --> P["Build prompt with chunks"]
-        P --> LLM["LLM generates answer"]
+    subgraph "Consultas (online)"
+        Q["Consulta del usuario"] --> QE["Calcular el embedding de la consulta"]
+        QE --> VS["Búsqueda vectorial (top-k)"]
+        VS --> P["Construir el prompt con los fragmentos"]
+        P --> LLM["El LLM genera la respuesta"]
     end
 
-    S -.->|"same vector space"| VS
+    S -.->|"mismo espacio <br/>vectorial"| VS
 ```
 
 La fase de indexación se ejecuta una vez por documento (o cuando los documentos se actualizan). La fase de consulta se ejecuta en cada solicitud del usuario. En producción, la indexación puede procesar millones de documentos a lo largo de horas. La consulta debe responder en menos de un segundo.

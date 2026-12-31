@@ -1,33 +1,33 @@
-# Scale consumables and shared equipment separately
+# Escala los consumibles y el equipo compartido por separado
 
-Stage 2 of 4. Scale consumables and reusable tools with different equations.
+Etapa 2 de 4. Escala los consumibles y las herramientas reutilizables con ecuaciones distintas.
 
-## Build the mechanism
+## Construye el mecanismo
 
-At eight participants, two sheets each means 16 sheets. One pair of scissors per three participants means ceil(8/3)=3 pairs.
+Con ocho participantes, dos hojas por persona son 16 hojas. Un par de tijeras por cada tres participantes son ceil(8/3)=3 pares.
 
 ```figure
 pj-workshop-materials-planner-2
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement scale(model,participants=None); preserve exact decimal quantities as strings.
+Implementa `scale(model,participants=None)`; conserva las cantidades decimales exactas como cadenas.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer espacio de trabajo inicial provee la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores porque las etapas posteriores las componen.
 
-## Verify it
+## Verifícalo
 
 ```bash
 python3 scripts/project_test.py workshop-materials-planner --stage 2 --path learning-artifacts/workshop-materials-planner --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Límite de fallo y extensión
 
-Nine participants still need three pairs, but ten need four. Test the discontinuity instead of multiplying every material linearly.
+Nueve participantes siguen necesitando tres pares, pero diez necesitan cuatro. Prueba la discontinuidad en lugar de multiplicar linealmente cada material.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Reemplaza la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

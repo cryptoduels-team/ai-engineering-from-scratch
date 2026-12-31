@@ -1,6 +1,6 @@
 {
   "lesson": "29-operational-use-cases",
-  "title": "Elegir la forma de MCP para el trabajo",
+  "title": "Cómo adaptar MCP a las necesidades de la tarea",
   "questions": [
     {
       "stage": "pre",
@@ -12,19 +12,19 @@
         "En qué lenguaje está escrito el servidor, porque MCP trata todos los runtime igual"
       ],
       "correct": 1,
-      "explanation": "MCP asigna el control de cada primitiva a una parte concreta: una tool la controla el modelo, un resource lo impulsa la aplicación y un prompt lo controla la persona, y esa división es lo que debe decidir quien inicia el caso de uso."
+      "explanation": "MCP asigna el control de cada primitiva a una parte concreta: una herramienta la controla el modelo, un recurso lo impulsa la aplicación y un prompt lo controla la persona, y esa división es lo que debe decidir quien inicia el caso de uso."
     },
     {
       "stage": "check",
       "question": "Un caso de uso de automatización de flujos de trabajo arranca una pipeline de despliegue que puede tardar veinte minutos en terminar. ¿Qué forma de resultado encaja con una petición tan larga?",
       "options": [
         "Un resultado complete normal, porque MCP no pone techo a cuánto puede tardar una respuesta",
-        "Una lectura de resource que streama la salida creciente de vuelta como un bloque de texto que solo crece",
-        "Un CreateTaskResult de la extensión de tasks, que devuelve un taskId que el cliente sondea hasta el final",
+        "Una lectura de recurso que streama la salida creciente de vuelta como un bloque de texto que solo crece",
+        "Un CreateTaskResult de la extensión de tareas, que devuelve un taskId que el cliente sondea hasta el final",
         "Un resultado input_required, porque el cliente debe suministrar un argumento antes de que nada pueda ejecutarse"
       ],
       "correct": 2,
-      "explanation": "El trabajo que arriesga un timeout de transporte encaja bien en la extensión de tasks, que devuelve un taskId y un status persistentes en vez de mantener la conexión abierta durante toda la duración."
+      "explanation": "El trabajo que puede superar el tiempo de espera del transporte encaja bien en la extensión de tareas, que devuelve un taskId y un status persistentes en vez de mantener la conexión abierta durante toda la duración."
     },
     {
       "stage": "check",
@@ -40,7 +40,7 @@
     },
     {
       "stage": "check",
-      "question": "El resultado tools/list de una tool interna de búsqueda de tickets solo tiene sentido dentro de una organización autenticada. ¿Qué debe llevar el resultado y qué no hace esa fijación?",
+      "question": "El resultado tools/list de una herramienta interna de búsqueda de tickets solo tiene sentido dentro de una organización autenticada. ¿Qué debe llevar el resultado y qué no hace esa fijación?",
       "options": [
         "cacheScope private, que limita el compartir entre contextos pero no es un control de acceso en sí",
         "cacheScope private, que el servidor también usa como su control de acceso para esta lista",
@@ -54,9 +54,9 @@
       "stage": "post",
       "question": "Una función formatea una cadena de moneda por completo dentro de un único proceso de aplicación, sin sistema externo, sin host separado y sin segundo consumidor. ¿Qué pide este escenario?",
       "options": [
-        "Un resource MCP, para que la aplicación pueda leer la cadena formateada como contexto añadido",
+        "Un recurso MCP, para que la aplicación pueda leer la cadena formateada como contexto añadido",
         "Una llamada directa a la función, porque ningún sistema externo ni segundo consumidor necesita una frontera de protocolo",
-        "Una tool MCP, para que el modelo pueda invocar el formateador cada vez que aparece un número",
+        "Una herramienta MCP, para que el modelo pueda invocar el formateador cada vez que aparece un número",
         "Un prompt MCP, para que la persona pueda elegir una plantilla de formato de un menú"
       ],
       "correct": 1,
@@ -64,7 +64,7 @@
     },
     {
       "stage": "post",
-      "question": "Una tool de usage-dashboard publica un resource de interfaz de MCP Apps. Un cliente que nunca declaró la extensión io.modelcontextprotocol/ui la llama. ¿Qué debe hacer un servidor bien llevado?",
+      "question": "Una herramienta de usage-dashboard publica un recurso de interfaz de MCP Apps. Un cliente que nunca declaró la extensión io.modelcontextprotocol/ui la llama. ¿Qué debe hacer un servidor bien llevado?",
       "options": [
         "Rechazar la llamada de plano, porque un servidor trata cada extensión que ofrece como obligatoria",
         "Devolver el mismo iframe interactivo, con independencia de qué capacidades declaró el cliente",
@@ -72,7 +72,7 @@
         "Añadir la extensión a las capacidades declaradas del cliente automáticamente para que la llamada pueda continuar"
       ],
       "correct": 2,
-      "explanation": "Las extensiones están desactivadas por defecto y nunca se suponen: un servidor que ofrece una tool enriquecida con interfaz debe seguir devolviendo contenido de texto con sentido para un cliente que no declaró soporte para ella."
+      "explanation": "Las extensiones están desactivadas por defecto y nunca se suponen: un servidor que ofrece una herramienta enriquecida con interfaz debe seguir devolviendo contenido de texto con sentido para un cliente que no declaró soporte para ella."
     }
   ]
 }

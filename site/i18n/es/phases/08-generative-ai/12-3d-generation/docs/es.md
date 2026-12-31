@@ -2,10 +2,10 @@
 
 > El 3D es la modalidad donde el aprovechamiento de 2D a 3D es más fuerte. El avance de 2023 fue 3D Gaussian Splatting. El impulso generativo de 2024-2026 superpone difusión multivista + reconstrucción 3D para producir objetos y escenas a partir de un único prompt o una sola foto.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 4 (Visión), Fase 8 · 07 (Latent Diffusion)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 4 (Visión), Fase 8 · 07 (Latent Diffusion)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -20,7 +20,7 @@ El stack de 2026 separa los dos problemas. Primero, genera *imágenes 2D multivi
 
 ## El concepto
 
-![3D generation: multi-view diffusion + 3D reconstruction](../assets/3d-generation.svg)
+![Generación 3D: difusión desde varias vistas y reconstrucción tridimensional](../assets/3d-generation.svg)
 
 ### Representación: 3D Gaussian Splatting (Kerbl et al., 2023)
 
@@ -34,7 +34,7 @@ Dos innovaciones de 2023-2024 por encima:
 
 ### Difusión multivista
 
-Haz fine-tuning de un modelo de difusión de imágenes preentrenado para generar múltiples vistas consistentes del mismo objeto a partir de un prompt de texto o de una única imagen. Zero123 (Liu et al., 2023), MVDream (Shi et al., 2023), SV3D (Stability, 2024), CAT3D (Google, 2024). Normalmente generan de 4 a 16 vistas alrededor del objeto, elevadas a 3D mediante gaussian splatting o NeRF.
+Haz un ajuste fino de un modelo de difusión de imágenes preentrenado para generar múltiples vistas consistentes del mismo objeto a partir de un prompt de texto o de una única imagen. Zero123 (Liu et al., 2023), MVDream (Shi et al., 2023), SV3D (Stability, 2024), CAT3D (Google, 2024). Normalmente generan de 4 a 16 vistas alrededor del objeto, elevadas a 3D mediante gaussian splatting o NeRF.
 
 ### Pipelines de texto-a-3D
 

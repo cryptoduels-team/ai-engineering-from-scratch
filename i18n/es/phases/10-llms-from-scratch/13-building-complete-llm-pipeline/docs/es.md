@@ -32,19 +32,19 @@ Cada lección de la Fase 10 es una etapa. Este es el grafo de dependencias compl
 
 ```mermaid
 graph TD
-    S1["01 Tokenizer vocab"] --> S2["02 Trained tokenizer"]
-    S2 --> S3["03 Sharded dataset"]
-    S3 --> S4["04 Base model checkpoint"]
-    S4 --> S5["05 Scaled training recipe"]
-    S5 --> S6["06 SFT checkpoint"]
-    S6 --> S7["07 Reward model + PPO policy"]
-    S6 --> S8["08 DPO policy"]
-    S7 --> S9["09 CAI / GRPO refined policy"]
+    S1["01 Vocabulario del tokenizador"] --> S2["02 Tokenizador entrenado"]
+    S2 --> S3["03 Conjunto de datos con shards"]
+    S3 --> S4["04 Checkpoint del modelo base"]
+    S4 --> S5["05 Receta de entrenamiento escalada"]
+    S5 --> S6["06 Checkpoint SFT"]
+    S6 --> S7["07 Modelo de recompensa + política PPO"]
+    S6 --> S8["08 Política DPO"]
+    S7 --> S9["09 Política refinada CAI / GRPO"]
     S8 --> S9
-    S9 --> S10["10 Eval report"]
-    S9 --> S11["11 Quantized weights"]
-    S11 --> S12["12 Inference server"]
-    S10 --> GATE["Ship gate"]
+    S9 --> S10["10 Informe de evaluaciones"]
+    S9 --> S11["11 Pesos cuantizados"]
+    S11 --> S12["12 Servidor de inferencia"]
+    S10 --> GATE["Puerta de lanzamiento"]
     S12 --> GATE
 
     style S1 fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -154,14 +154,14 @@ El entrenamiento moderno de LLMs es reproducible pero no determinista. El orden 
 
 ```mermaid
 graph LR
-    M["Manifest v1.2.3"] --> O["Orchestrator"]
-    O --> S["Stages 01 → 12"]
-    S --> AS["Artifact Store\n(content-addressed)"]
-    S --> ET["Experiment Tracker\n(metrics, curves)"]
-    AS --> GATE["Eval Gate"]
+    M["Manifiesto v1.2.3"] --> O["Orquestador"]
+    O --> S["Etapas 01 → 12"]
+    S --> AS["Almacén de artefactos\n(direccionado por contenido)"]
+    S --> ET["Rastreador de experimentos\n(métricas, curvas)"]
+    AS --> GATE["Puerta de evaluaciones"]
     ET --> GATE
-    GATE -->|pass| SHIP["Ship"]
-    GATE -->|fail| ROLL["Rollback plan"]
+    GATE -->|"pasa"| SHIP["Lanzar"]
+    GATE -->|"falla"| ROLL["Plan de reversión"]
 
     style M fill:#1a1a2e,stroke:#0f3460,color:#fff
     style GATE fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -217,9 +217,9 @@ El pipeline en `main.py` ejecuta doce etapas placeholder, produce un manifiesto 
 El flujo de trabajo canónico tiene tres comandos.
 
 ```bash
-python code/main.py plan    # validate manifest, compute cost estimate, print DAG
-python code/main.py run     # execute stages, writing to manifest.out.yaml
-python code/main.py gate    # read manifest.out.yaml, apply eval gates, ship-or-hold
+python code/main.py plan    # valida el manifiesto, estima el costo y muestra el DAG
+python code/main.py run     # ejecuta las etapas y guarda los resultados en manifest.out.yaml
+python code/main.py gate    # lee manifest.out.yaml, aplica los criterios de evaluación y decide si publicar o esperar
 ```
 
 El port a Rust ejecuta la misma etapa `plan`:
@@ -255,7 +255,7 @@ Esta lección produce `outputs/skill-llm-pipeline-reviewer.md`. Dale como entrad
 | Manifiesto | "El archivo de receta" | YAML o JSON que describe la versión del pipeline, la semilla, la config por etapa y los umbrales de las puertas — suficiente para repetir una ejecución |
 | Direccionado por contenido | "Por hash, no por nombre" | Artefactos almacenados por el SHA-256 de sus contenidos, así nunca puedes confundir la versión A con la versión B |
 | Puerta de evaluación | "Los criterios de entrega" | Umbrales numéricos sobre métricas de benchmarks y puntuaciones de seguridad que deben pasar antes de que un artefacto se marque como entregable |
-| Presupuesto de KL | "Cuánto se desvió el alineamiento" | Un tope sobre el $\mathrm{KL}(\text{policy} \Vert \text{reference})$ acumulado a lo largo de las etapas de alineamiento, aplicado como una puerta |
+| Presupuesto de KL | "Cuánto se desvió el alineamiento" | Un tope sobre el $\mathrm{KL}(\text{política} \Vert \text{referencia})$ acumulado a lo largo de las etapas de alineamiento, aplicado como una puerta |
 | MFU | "Cuánto de la GPU usaste" | Model FLOPs Utilization — FLOPs alcanzados divididos por el pico teórico. 40% es típico a escala 70B, 55% a 7B |
 | Plan de reversión | "Qué hacemos cuando algo se rompe" | Conjunto de acciones preescritas por etapa ante un fallo: re-ejecutar, caer al fallback, reentrenar con entradas revisadas |
 | Orquestador | "El director" | El proceso que lee el manifiesto, despacha etapas, verifica hashes y se detiene ante cualquier violación de contrato |

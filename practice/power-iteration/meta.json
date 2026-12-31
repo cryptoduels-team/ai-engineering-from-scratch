@@ -1,8 +1,8 @@
 {
   "id": "power-iteration",
-  "title": "Iteración de potencia para el mayor par autovalor-autovector",
+  "title": "Método de la potencia para el par propio dominante",
   "kind": "implement",
-  "summary": "El mayor autovalor y autovector de una matriz simétrica por iteración de potencia, con tolerancia, límite de iteraciones y regla de signo.",
+  "summary": "Calcula el valor propio dominante de una matriz simétrica y su vector propio con una tolerancia, un límite de iteraciones y una regla de signo.",
   "difficulty": "medium",
   "tags": [
     "eigenvalues",

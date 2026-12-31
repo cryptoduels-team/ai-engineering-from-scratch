@@ -20,7 +20,7 @@ Un equipo corrió un modelo frontier en una tarea pequeña de repo. El resultado
 
 ## Respuesta corta
 
-El modelo tuvo razón sobre el lenguaje y se equivocó sobre el trabajo, y un modelo más grande no arregla eso. Los agents confiables necesitan un workbench con siete superficies alrededor del modelo: instrucciones, state, scope, feedback, verificación, revisión y handoff. Cada síntoma de la corrida mapea a una superficie faltante. Puedes cambiar el modelo y mantener las superficies, pero no puedes soltar las superficies y mantener la confiabilidad.
+El modelo tuvo razón sobre el lenguaje y se equivocó sobre el trabajo, y un modelo más grande no arregla eso. Los agents confiables necesitan un workbench con siete superficies alrededor del modelo: instrucciones, state, scope, feedback, verificación, revisión y handoff. Cada síntoma de la ejecución mapea a una superficie faltante. Puedes cambiar el modelo y mantener las superficies, pero no puedes soltar las superficies y mantener la confiabilidad.
 
 ## Respuesta completa
 
@@ -31,12 +31,12 @@ El modelo tuvo razón sobre el lenguaje y se equivocó sobre el trabajo, y un mo
 | Instrucciones | Reglas de arranque, acciones prohibidas, la definición de done | El agent adivina qué significa done |
 | State | Tarea actual, archivos tocados, bloqueos, siguiente acción | Cada sesión empieza de cero |
 | Scope | Archivos permitidos, archivos prohibidos, criterios de aceptación | Las ediciones se esparcen a código no relacionado |
-| Feedback | Output real de comandos capturado al loop | El agent declara éxito sobre un error |
+| Feedback | Output real de comandos capturado al bucle | El agent declara éxito sobre un error |
 | Verificación | Tests, lint, smoke run, scope check | "Se ve bien" llega a la rama main |
 | Revisión | Una segunda pasada con un rol distinto | El constructor califica su propio trabajo |
 | Handoff | Qué cambió, por qué, qué queda | La sesión siguiente vuelve a encontrar todo de nuevo |
 
-### Mapea la corrida a la tabla
+### Mapea la ejecución a la tabla
 
 - Dos tests rojos y una afirmación de éxito: feedback y verificación faltaban.
 - Una edición en un archivo no relacionado: scope faltaba.
@@ -45,7 +45,7 @@ El modelo tuvo razón sobre el lenguaje y se equivocó sobre el trabajo, y un mo
 
 ### Por qué no un modelo más grande
 
-El loop cierra sobre el state file, no sobre el historial de chat. El chat es volátil. El repo es el system of record. La lección reúne los recibos: un coding agent pasó de fuera del top 30 al puesto cinco en un benchmark de terminal con el mismo modelo y un harness cambiado, y un equipo eliminó el 80 por ciento de las herramientas de su agent y vio la tasa de éxito pasar del 80 al 100 por ciento. La carga hoy la sostiene la ingeniería alrededor del modelo.
+El bucle cierra sobre el state file, no sobre el historial de chat. El chat es volátil. El repo es el system of record. La lección reúne los recibos: un coding agent pasó de fuera del top 30 al puesto cinco en un benchmark de terminal con el mismo modelo y un harness cambiado, y un equipo eliminó el 80 por ciento de las herramientas de su agent y vio la tasa de éxito pasar del 80 al 100 por ciento. La carga hoy la sostiene la ingeniería alrededor del modelo.
 
 ### Lo que un workbench no es
 
@@ -53,10 +53,10 @@ No es prompt engineering, que le dice al modelo lo que quieres este turno. No es
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Cuál de las siete superficies cubre una plantilla de pull request? Expected: handoff, porque registra qué cambió, por qué, y qué queda.
-- **Nivel 2:** ¿Qué superficie atrapa a un agent que escribe un archivo extra que nadie pidió? Expected: scope primero, porque la comprobación de diff compara los archivos tocados con el contrato, y luego verificación, que se niega a la escritura prohibida.
-- **Nivel 2:** ¿Por qué la lección dice que el loop cierra sobre un archivo y no sobre el chat? Expected: las sesiones terminan y las conversaciones se recortan, así que el archivo es el único registro en el que la sesión siguiente puede confiar.
-- **Nivel 3:** La lección mapea cada superficie a una primitiva de sistemas distribuidos. ¿Qué es la verificación? Expected: una función que es determinista sobre sus entradas, disparada cuando la tarea se cierra, y que falla cerrada.
+- **Nivel 1:** ¿Cuál de las siete superficies cubre una plantilla de pull request? Esperado: handoff, porque registra qué cambió, por qué, y qué queda.
+- **Nivel 2:** ¿Qué superficie atrapa a un agent que escribe un archivo extra que nadie pidió? Esperado: scope primero, porque la comprobación de diff compara los archivos tocados con el contrato, y luego verificación, que se niega a la escritura prohibida.
+- **Nivel 2:** ¿Por qué la lección dice que el bucle cierra sobre un archivo y no sobre el chat? Esperado: las sesiones terminan y las conversaciones se recortan, así que el archivo es el único registro en el que la sesión siguiente puede confiar.
+- **Nivel 3:** La lección mapea cada superficie a una primitiva de sistemas distribuidos. ¿Qué es la verificación? Esperado: una función que es determinista sobre sus entradas, disparada cuando la tarea se cierra, y que falla cerrada.
 
 ## Respuestas equivocadas
 

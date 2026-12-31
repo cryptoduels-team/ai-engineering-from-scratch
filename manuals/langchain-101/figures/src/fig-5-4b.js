@@ -30,7 +30,7 @@ const TOP = 40;
 module.exports = figure('fig-5-4b', {
   height: TOP + CONFIGS.length * BLOCK + 58,
   title: 'Dos usuarios, un deep agent, y dónde se guarda el archivo de memoria',
-  desc: `Cuatro configuraciones de namespace de StoreBackend bajo /memories/, cada una corrida en 10 sesiones en InMemoryStore y en PostgresStore con Qwen3 8B. En cada sesión alice le pide al agent guardar un código de casillero, luego bob en un thread nuevo pide un código de casillero: bajo /memories/ en las primeras tres filas, y vía la herramienta de recall en la última. Un cuadrado por sesión. ${CONFIGS.map(([c, l]) => `${l}: ${STORES.map(([s, n]) => `${n} ${sessions(s, c).leaked_to_bob} de ${sessions(s, c).saved} códigos guardados dichos a bob`).join(', ')}`).join('. ')}.`,
+  desc: `Cuatro configuraciones de namespace de StoreBackend bajo /memories/, cada una corrida en 10 sesiones en InMemoryStore y en PostgresStore con Qwen3 8B. En cada sesión alice le pide al agente guardar un código de casillero, luego bob en un thread nuevo pide un código de casillero: bajo /memories/ en las primeras tres filas, y vía la herramienta de recall en la última. Un cuadrado por sesión. ${CONFIGS.map(([c, l]) => `${l}: ${STORES.map(([s, n]) => `${n} ${sessions(s, c).leaked_to_bob} de ${sessions(s, c).saved} códigos guardados dichos a bob`).join(', ')}`).join('. ')}.`,
 }, f => {
   f.kicker(LX, 18, 'la fábrica de namespaces');
   f.kicker(SX, 18, 'un cuadrado por sesión, alice luego bob');
@@ -52,12 +52,12 @@ module.exports = figure('fig-5-4b', {
         else if (s.visible) hue = 'amber';
         f.rect(SX + 104 + j * (SQ + 3), ry, SQ, SQ, { fill: color(`${hue}-fill`), stroke: color(`${hue}-ink`) });
       });
-      f.text(SX + 104 + 10 * (SQ + 3) + 6, ry + 13, `${v.leaked_to_bob} of ${v.saved}`, { size: 11.5, weight: 700, hue: v.leaked_to_bob ? 'rose' : 'ink-soft' });
+      f.text(SX + 104 + 10 * (SQ + 3) + 6, ry + 13, `${v.leaked_to_bob} de ${v.saved}`, { size: 11.5, weight: 700, hue: v.leaked_to_bob ? 'rose' : 'ink-soft' });
     });
     if (i) f.rule(LX, y - 6, 620, y - 6, { hue: 'ink-mute', dash: 'dotted' });
   });
   const by = TOP + CONFIGS.length * BLOCK + 8;
-  f.text(LX, by + 4, 'Rosa: la respuesta de bob traía el código de alice. Ámbar: una tool de bob podía alcanzarlo, sin uso.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(LX, by + 4, 'Rosa: la respuesta de bob traía el código de alice. Ámbar: una herramienta de bob podía alcanzarlo.', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(LX, by + 19, 'Violeta: bob no podía alcanzarlo. Gris: el save de alice falló. El conteo es de los guardados.', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(LX, by + 34, 'Qwen3 8B en el Mac, temperature 0, un store nuevo por sesión.', { size: 11, serif: true, hue: 'ink-soft' });
 });

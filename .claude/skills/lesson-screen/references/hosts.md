@@ -1,56 +1,56 @@
-# Hosts
+# Anfitriones
 
-The lesson screen needs three things: Node.js 20 or later, a local port, and a browser on the learner's machine. This page lists the cases and what to do in each one.
+La pantalla de lección necesita tres cosas: Node.js 20 o posterior, un puerto local y un navegador en la máquina del aprendiz. Esta página lista los casos y qué hacer en cada uno.
 
-## The default case
+## El caso por defecto
 
-The agent runs on the learner's computer and keeps child processes alive.
+El agente corre en el ordenador del aprendiz y mantiene vivos los procesos hijos.
 
-1. Run `CLI start --open`.
-2. `start` starts the server as a separate process and returns at once.
-3. `--open` opens the browser. Give the learner the URL as well, because the open can fail.
+1. Ejecuta `CLI start --open`.
+2. `start` arranca el servidor como un proceso separado y vuelve enseguida.
+3. `--open` abre el navegador. Dale también la URL al aprendiz, porque la apertura puede fallar.
 
-## Hosts that end child processes
+## Anfitriones que terminan los procesos hijos
 
-Some hosts stop every process that a command started when the command returns. A screen that stops loading after the first turn shows this case.
+Algunos anfitriones detienen todo proceso que arrancó un comando cuando el comando vuelve. Una pantalla que deja de cargar tras el primer turno muestra este caso.
 
-1. Run `CLI start --foreground --open` with the host's option for a background shell command.
-2. The command keeps running and prints the start JSON first.
-3. In a later turn, run `CLI status` to read the URL again.
+1. Ejecuta `CLI start --foreground --open` con la opción del anfitrión para un comando de shell en segundo plano.
+2. El comando sigue corriendo e imprime primero el JSON de arranque.
+3. En un turno posterior, ejecuta `CLI status` para leer la URL otra vez.
 
-## Sandboxed hosts
+## Anfitriones en cuarentena (sandbox)
 
-A sandbox can block local ports or the browser launch. The start JSON or the error names the cause.
+Un sandbox puede bloquear los puertos locales o el lanzamiento del navegador. El JSON de arranque o el error nombra la causa.
 
-- A blocked port: ask the learner to allow local network access for this command, or skip the screen.
-- A blocked browser launch: run `start` without `--open` and give the URL.
+- Puerto bloqueado: pide al aprendiz que permita el acceso a la red local para este comando, o sáltate la pantalla.
+- Lanzamiento del navegador bloqueado: ejecuta `start` sin `--open` y da la URL.
 
-## Remote machines
+## Máquinas remotas
 
-The agent runs on another machine: over SSH, in a container, or in a cloud workspace.
+El agente corre en otra máquina: por SSH, en un contenedor o en un espacio de trabajo en la nube.
 
-- Prefer port forwarding. Start with `CLI start --port 4777`. Ask the learner to run `ssh -L 4777:127.0.0.1:4777 <host>`, then to open the URL on their computer.
-- A container can publish the port instead. Start with `--host 0.0.0.0 --url-host localhost` and publish port 4777.
-- Bind to `0.0.0.0` only when the learner asks for it. The key is then the only protection on the network.
+- Prefiere el reenvío de puertos. Arranca con `CLI start --port 4777`. Pide al aprendiz que ejecute `ssh -L 4777:127.0.0.1:4777 <host>` y que después abra la URL en su ordenador.
+- Un contenedor puede publicar el puerto en su lugar. Arranca con `--host 0.0.0.0 --url-host localhost` y publica el puerto 4777.
+- Enlaza a `0.0.0.0` solo cuando el aprendiz lo pida. La clave es entonces la única protección en la red.
 
-## Hosts with no shell
+## Anfitriones sin shell
 
-A chat app without a shell cannot run the server. Give the lesson page instead:
+Una aplicación de chat sin shell no puede ejecutar el servidor. Da la página de la lección en su lugar:
 
 ```text
 https://aiengineeringfromscratch.com/lesson?path=<phase-dir>/<lesson-dir>
 ```
 
-The lesson page shows the same registered figures. A built figure needs a shell to build and check, so describe the parts and flows in the terminal.
+La página de la lección muestra las mismas figuras registradas. Una figura construida necesita un shell para construirla y comprobarla, así que describe las partes y los flujos en la terminal.
 
-## Screenshots
+## Capturas
 
-`CLI shot` needs Chrome, Chromium, or Edge on the same machine. It looks in the usual install paths and reads `CHROME_PATH`, and `--chrome PATH` overrides both. Without a browser it fails with a clear error. Then tell the learner that the build was not checked by eye.
+`CLI shot` necesita Chrome, Chromium o Edge en la misma máquina. Busca en las rutas de instalación habituales y lee `CHROME_PATH`, y `--chrome PATH` anula ambas. Sin navegador falla con un error claro. Entonces dile al aprendiz que la construcción no se comprobó a ojo.
 
 ## Windows
 
-The commands work the same in PowerShell and in Command Prompt. Quote paths that contain spaces. `--open` uses the default browser.
+Los comandos funcionan igual en PowerShell y en Command Prompt. Pon entre comillas las rutas que contengan espacios. `--open` usa el navegador por defecto.
 
-## Offline learners
+## Aprendices sin conexión
 
-The figure runtime and the 3D library load from the network. Offline, the frame shows the text parts of each screen and a note in place of each figure. In a clone with a built site, `--assets local` loads the figure runtime from disk. A built page that uses three.js still needs cdn.jsdelivr.net, and it shows its steps and parts as text without it.
+El entorno de ejecución de figuras y la biblioteca 3D se cargan de la red. Sin conexión, el marco muestra las partes de texto de cada pantalla y una nota en lugar de cada figura. En un clon con el sitio construido, `--assets local` carga el entorno de figuras desde el disco. Una página construida que usa three.js sigue necesitando cdn.jsdelivr.net, y sin ella muestra sus pasos y partes como texto.

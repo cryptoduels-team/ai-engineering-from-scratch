@@ -2,10 +2,10 @@
 
 > El transporte entre un cliente de modelo y un servidor de herramientas es JSON-RPC sobre stdio. Implementarlo a mano una vez te enseña qué aporta cada capa de enmarcado.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13, lecciones 01-07; Fase 14, lección 01
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13, lecciones 01-07; Fase 14, lección 01
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Hablar JSON-RPC 2.0 enmarcado como JSON delimitado por saltos de línea sobre stdin y stdout.
@@ -34,9 +34,9 @@ sequenceDiagram
     participant Server
     Client->>Server: request {jsonrpc:"2.0", id:7, method:"foo", params:{...}}
     Server-->>Client: success {jsonrpc:"2.0", id:7, result:{...}}
-    Client->>Server: notification {jsonrpc:"2.0", method:"bar", params:{...}} (no id)
-    Note over Server: no response for notifications
-    Client->>Server: request that fails
+    Client->>Server: notificación {jsonrpc:"2.0", method:"bar", params:{...}} (sin id)
+    Note over Server: sin respuesta para notificaciones
+    Client->>Server: solicitud que falla
     Server-->>Client: error {jsonrpc:"2.0", id:7 or null, error:{code, message, data?}}
 ```
 
@@ -47,8 +47,8 @@ Un lote es un array JSON de peticiones o notificaciones. El servidor responde co
 ## Los cinco códigos de error
 
 ```text
--32700  Parse error      JSON could not be parsed
--32600  Invalid Request  Envelope shape is wrong
+-32700  Parse error      El JSON no se pudo analizar
+-32600  Invalid Request  La forma del sobre es incorrecta
 -32601  Method not found
 -32602  Invalid params
 -32603  Internal error
@@ -71,7 +71,7 @@ El transporte no sabe qué métodos existen. Lo delega a un callable `handler(me
 ```text
 MethodNotFound -> -32601
 InvalidParams  -> -32602
-Anything else  -> -32603 with exception name in data
+Cualquier otra  -> -32603 con el nombre de la excepción en data
 ```
 
 El transporte nunca ve un registro de herramientas. El registro queda detrás del handler. Esta es la separación en capas que queremos. El transporte habla JSON-RPC. El registro habla formas de herramientas. El dispatcher (lección veintitrés) los cose juntos.
@@ -79,12 +79,12 @@ El transporte nunca ve un registro de herramientas. El registro queda detrás de
 ## Comportamiento del flujo ante errores
 
 ```text
-client writes              server reads             server writes
+cliente escribe            servidor lee             servidor escribe
 ---------------            -----------              -------------
-{...valid request...}      parses ok                {...response, id matches...}
-{...broken json...         parse fails              {id:null, error: -32700}
-{...valid request...}      parses ok                {...response, id matches...}
-{...missing method...}     invalid envelope         {id:X, error: -32600}
+{...solicitud válida...}   analiza ok               {...respuesta, id coincide...}
+{...json roto...           falla el parseo          {id:null, error: -32700}
+{...solicitud válida...}   analiza ok               {...respuesta, id coincide...}
+{...sin method...}         sobre no válido          {id:X, error: -32600}
 ```
 
 Una línea con JSON mal formado no detiene el bucle. Un campo `method` ausente no detiene el bucle. Una excepción del handler no detiene el bucle. El transporte sigue leyendo hasta EOF.

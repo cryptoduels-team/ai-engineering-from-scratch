@@ -1,3 +1,3 @@
-# Stage 3
+# Etapa 3
 
-Implement `schedule(tasks, events, window, bufferMinutes=0)` in the workspace main module.
+Implementa `schedule(tasks, events, window, bufferMinutes=0)` en el módulo principal del espacio de trabajo.

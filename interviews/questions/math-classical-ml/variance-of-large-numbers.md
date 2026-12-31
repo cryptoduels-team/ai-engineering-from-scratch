@@ -16,7 +16,7 @@ related: [math-classical-ml/softmax-inf-at-large-logits, math-classical-ml/gradi
 updated: 2026-11-03
 ---
 
-Un pipeline de features computa la varianza de una columna con la fórmula media de x al cuadrado menos el cuadrado de la media, en float32. En una columna con valores cerca de un millón el resultado está lejos del valor verdadero y a veces es negativo. Explica la causa y propón una fórmula que se sostenga.
+Un pipeline de características computa la varianza de una columna con la fórmula media de x al cuadrado menos el cuadrado de la media, en float32. En una columna con valores cerca de un millón el resultado está lejos del valor verdadero y a veces es negativo. Explica la causa y propón una fórmula que se sostenga.
 
 ## Respuesta corta
 
@@ -41,7 +41,7 @@ mean = sum(x) / n
 variance = sum((x - mean)^2) / n
 ```
 
-Las desviaciones son números pequeños, sus cuadrados son pequeños, y no se resta ningún término grande casi igual. Para un stream de valores donde dos pasadas sobre los datos cuestan demasiado, el update de Welford mantiene una media en corrida y una suma en corrida de desviaciones al cuadrado, y actualiza ambas con cada valor nuevo. Ambos enfoques dan un resultado cercano a 0.6667 para los valores del ejercicio donde la fórmula ingenua falla.
+Las desviaciones son números pequeños, sus cuadrados son pequeños, y no se resta ningún término grande casi igual. Para un flujo de valores donde dos pasadas sobre los datos cuestan demasiado, el update de Welford mantiene una media en corrida y una suma en corrida de desviaciones al cuadrado, y actualiza ambas con cada valor nuevo. Ambos enfoques dan un resultado cercano a 0.6667 para los valores del ejercicio donde la fórmula ingenua falla.
 
 ### La misma forma en otro lugar
 
@@ -51,7 +51,7 @@ La lección lista los otros lugares donde aparece este patrón: restar log-proba
 
 - **Nivel 3:** ¿Por qué el resultado ingenuo puede ser negativo cuando una varianza no puede? Esperado: el resultado es ruido de redondeo, y nada en la fórmula acota el signo del ruido.
 - **Nivel 3:** ¿Arreglaría float64 el pipeline? Esperado: mueve el problema a valores más grandes, alrededor de 10 a la 15 dígitos de precisión, pero los mismos inputs escalados hacia arriba lo rompen de nuevo; la fórmula centrada lo arregla a cualquier escala.
-- **Nivel 4:** La columna llega como un stream y no puedes sostenerla en memoria para dos pasadas. ¿Qué haces? Esperado: usa el update de Welford, que mantiene una media en corrida y una suma en corrida de desviaciones al cuadrado en una sola pasada.
+- **Nivel 4:** La columna llega como un flujo y no puedes sostenerla en memoria para dos pasadas. ¿Qué haces? Esperado: usa el update de Welford, que mantiene una media en corrida y una suma en corrida de desviaciones al cuadrado en una sola pasada.
 - **Nivel 4:** ¿Dónde se esconde esta misma cancelación dentro de una capa de normalización? Esperado: una layer norm o batch norm que computa la varianza como media de cuadrados menos cuadrado de la media sobre activaciones con una media grande; las implementaciones céntran primero por esta razón.
 
 ## Respuestas incorrectas

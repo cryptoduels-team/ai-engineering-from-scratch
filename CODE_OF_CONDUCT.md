@@ -1,30 +1,30 @@
-# Code of Conduct
+# Código de conducta
 
-## Our Pledge
+## Nuestro compromiso
 
-We are committed to making participation in this project a harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
+Nos comprometemos a que la participación en este proyecto sea una experiencia libre de acoso para todas las personas, independientemente de su edad, tamaño corporal, discapacidad, etnia, identidad y expresión de género, nivel de experiencia, educación, situación socioeconómica, nacionalidad, apariencia personal, raza, religión, identidad sexual u orientación sexual.
 
-## Our Standards
+## Nuestras normas
 
-**Positive behavior:**
+**Comportamiento positivo:**
 
-- Using welcoming and inclusive language
-- Being respectful of differing viewpoints and experiences
-- Gracefully accepting constructive criticism
-- Focusing on what is best for the community
-- Showing empathy towards other community members
+- Usar un lenguaje acogedor e inclusivo
+- Respetar los distintos puntos de vista y experiencias
+- Aceptar con gracia la crítica constructiva
+- Centrarse en lo que es mejor para la comunidad
+- Mostrar empatía hacia las demás personas de la comunidad
 
-**Unacceptable behavior:**
+**Comportamiento inaceptable:**
 
-- Trolling, insulting/derogatory comments, and personal or political attacks
-- Public or private harassment
-- Publishing others' private information without explicit permission
-- Other conduct which could reasonably be considered inappropriate
+- Trolleo, comentarios insultantes o despectivos y ataques personales o políticos
+- Acoso público o privado
+- Publicar información privada de otras personas sin permiso explícito
+- Cualquier otra conducta que pueda considerarse razonablemente inapropiada
 
-## Enforcement
+## Cumplimiento
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by contacting the project maintainer at ghumare64@gmail.com. All complaints will be reviewed and investigated.
+Cualquier caso de comportamiento abusivo, acosador o inaceptable puede comunicarse al mantenedor del proyecto en ghumare64@gmail.com. Todas las quejas se revisarán e investigarán.
 
-## Attribution
+## Atribución
 
-This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1.
+Este Código de conducta está adaptado del [Contributor Covenant](https://www.contributor-covenant.org), versión 2.1.

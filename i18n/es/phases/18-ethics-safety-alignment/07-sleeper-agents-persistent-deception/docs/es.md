@@ -4,7 +4,7 @@
 
 **Type:** Learn
 **Languages:** Python (stdlib, clasificador con puerta trasera de juguete), TypeScript
-**Prerequisites:** Phase 18 · 06 (mesa-optimization), Phase 10 · 07 (RLHF)
+**Prerequisites:** Fase 18 · 06 (mesa-optimization), Fase 10 · 07 (RLHF)
 **Time:** ~60 minutos
 
 ## Objetivos de aprendizaje

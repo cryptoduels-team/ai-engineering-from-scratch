@@ -20,7 +20,7 @@ Un científico de datos reporta un clasificador de churn con un AUC de 0.91. Tre
 
 ## Respuesta corta
 
-Las fallas ocurrieron antes del entrenamiento: nadie nombró la acción que inicia un puntaje, los puntajes llegaban semanalmente mientras el equipo llamaba a clientes a diario, una feature filtraba la etiqueta a través de la razón de cancelación, y nadie comparó el modelo con la regla que el equipo ya usaba. El AUC promedia sobre todos los umbrales incluyendo los que nunca se usan; la decisión era contactar al 5 por ciento superior cada noche, así que el número offline correcto era la precisión en ese 5 por ciento superior, emparejada con métricas online, de negocio y de guardrail.
+Las fallas ocurrieron antes del entrenamiento: nadie nombró la acción que inicia un puntaje, los puntajes llegaban semanalmente mientras el equipo llamaba a clientes a diario, una característica filtraba la etiqueta a través de la razón de cancelación, y nadie comparó el modelo con la regla que el equipo ya usaba. El AUC promedia sobre todos los umbrales incluyendo los que nunca se usan; la decisión era contactar al 5 por ciento superior cada noche, así que el número offline correcto era la precisión en ese 5 por ciento superior, emparejada con métricas online, de negocio y de guardrail.
 
 ## Respuesta completa
 
@@ -37,7 +37,7 @@ Las capas discrepan a menudo. El puntaje offline viene de un pasado que no conte
 
 ### Elige la métrica offline desde la decisión
 
-El trabajo contacta una parte fija de usuarios, así que la métrica es la precisión de esa parte. El AUC rankea cada par de usuarios, la mayoría de los cuales nunca llega a la decisión. La guía de reglas citada en la lección lo pone primero: diseña las métricas antes de decidir qué hace el sistema.
+El trabajo contacta una parte fija de usuarios, así que la métrica es la precisión de esa parte. El AUC ordena cada par de usuarios, la mayoría de los cuales nunca llega a la decisión. La guía de reglas citada en la lección lo pone primero: diseña las métricas antes de decidir qué hace el sistema.
 
 ### Líneas base
 
@@ -46,7 +46,7 @@ Un F1 de 0.56 es bueno contra una mejor alternativa de 0.30 y pobre contra una r
 ### Las otras tres fallas
 
 - Frescura: puntajes semanales para un proceso diario significa que el equipo actuó sobre números viejos.
-- Filtración: una feature escrita después del outcome contenía la respuesta, así que el puntaje offline se infló.
+- Filtración: una característica escrita después del outcome contenía la respuesta, así que el puntaje offline se infló.
 - Decisión: un puntaje sin acción adjunta no puede cambiar una métrica de negocio.
 
 ## Seguimientos

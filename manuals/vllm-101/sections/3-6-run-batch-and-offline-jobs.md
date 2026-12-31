@@ -35,7 +35,7 @@ Usa el servidor cuando otros programas deban enviar el trabajo, o cuando el job 
 
 Cuando nadie espera un primer token, solo importa la salida total. Sube la concurrencia hasta que la salida deje de crecer.
 
-Corrimos `Qwen/Qwen3-8B` con prompts de 512 tokens en nuestra L4, en [la sesión a clock completo](#l4-sessions) del 2026-10-17. La salida creció de 13.5 tok/s con un usuario a 273.9 tok/s con 32 usuarios. En 64 usuarios cayó a 241.4 tok/s, porque el pool estaba lleno y la GPU hizo throttle. En un run aparte del 2026-10-18, una tasa fija de 4 peticiones por segundo dio 286.6 tok/s, a 1,245 contra 1,275 MHz. Así que en esta tarjeta, la máxima salida vino a unos 32 usuarios a la vez. Más usuarios solo hacían que cada petición esperara más.
+Corrimos `Qwen/Qwen3-8B` con prompts de 512 tokens en nuestra L4, en [la sesión a clock completo](#l4-sessions) del 2026-10-17. La salida creció de 13.5 tok/s con un usuario a 273.9 tok/s con 32 usuarios. En 64 usuarios cayó a 241.4 tok/s, porque el pool estaba lleno y la GPU hizo throttle. En una ejecución aparte del 2026-10-18, una tasa fija de 4 peticiones por segundo dio 286.6 tok/s, a 1,245 contra 1,275 MHz. Así que en esta tarjeta, la máxima salida vino a unos 32 usuarios a la vez. Más usuarios solo hacían que cada petición esperara más.
 
 El techo en tu configuración depende del modelo, de las longitudes de prompt y respuesta, y del pool. Corre [la barrida](#s-benchmark-your-server-in-15-minutes) con tus longitudes para encontrarlo.
 
@@ -44,7 +44,7 @@ El techo en tu configuración depende del modelo, de las longitudes de prompt y 
 Dos límites topan el lote. Sus valores por defecto dependen de la memoria de la GPU y de cómo corras vLLM:
 
 - `--max-num-seqs` topa las peticiones que corren a la vez.
-- `--max-num-batched-tokens` topa los tokens en un paso. La clase offline `LLM` tiene un valor por defecto más grande que el servidor. La documentación de vLLM sugiere un valor por encima de 8,192 para rendimiento, y más aún para modelos pequeños en GPUs grandes.
+- `--max-num-batched-tokens` topa los tokens en un paso. La clase offline `LLM` tiene un valor por defecto más grande que el servidor. La documentación de vLLM sugiere un valor por encima de 8,192 para rendimiento. Sugiere más aún para modelos pequeños en GPUs grandes.
 
 [La página del presupuesto de tokens](#s-keep-long-prompts-from-stalling-short-ones) da el valor por defecto de cada límite para tu GPU.
 
@@ -52,7 +52,7 @@ Un presupuesto de tokens más grande deja que los prompts largos terminen su pre
 
 Medimos el presupuesto en nuestro DGX Spark, donde 16,384 dio intervalos más largos entre tokens a una tasa baja. [La página de prompts largos](#s-keep-long-prompts-from-stalling-short-ones) tiene los números. No lo medimos para un job por lotes.
 
-## Comprueba el run
+## Comprueba la ejecución
 
 Observa `vllm:num_requests_running` y `vllm:kv_cache_usage_perc`. Si el uso de la caché se queda cerca de 1 y las peticiones esperan, el pool topa el lote. Agrega memoria con una caché KV en FP8 o una longitud máxima más corta. Si el conteo de activas se queda en el límite de `--max-num-seqs` con caché libre, sube el límite.
 

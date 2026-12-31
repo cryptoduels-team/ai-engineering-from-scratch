@@ -1,26 +1,27 @@
-# Phase 11: LLM Engineering
+# Fase 11: Ingeniería de LLM
 
-> Put LLMs to work in production applications.
+> Pon los LLM a trabajar en aplicaciones de producción.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 10 Lessons 01 through 05, or equivalent knowledge of
-tokenization, data pipelines, pretraining, and scaling.
+**Prerrequisitos:** Fase 10, lecciones 01 a 05, o un conocimiento equivalente de
+tokenización, canalizaciones de datos, preentrenamiento y escalado.
 
-**First lesson:** [Prompt Engineering](01-prompt-engineering/)
+**Primera lección:** [Ingeniería de prompts](01-prompt-engineering/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/11-llm-engineering/01-prompt-engineering/code/prompt_engineering.py
 ```
 
-Keep the command, exit code, generated prompt metadata, test results, and one
-prompt change with the output difference it caused. The demo uses simulated
-model responses and needs no API key.
+Conserva el comando, el código de salida, los metadatos del prompt generado, los
+resultados de las pruebas y un cambio de prompt junto con la diferencia de
+salida que provocó. La demo usa respuestas simuladas del modelo y no necesita
+clave de API.
 
-**Next action:** Explain which prompt variable changed behavior and why, then
-continue to [Few-Shot, Chain-of-Thought and Tree-of-Thought](02-few-shot-cot/).
+**Siguiente paso:** Explica qué variable del prompt cambió el comportamiento y
+por qué, y continúa en [Few-shot, cadena de pensamiento y árbol de pensamiento](02-few-shot-cot/).
 
-Browse the [full Phase 11 lesson list](../../README.md#phase-11) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 11](../../README.md#phase-11) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

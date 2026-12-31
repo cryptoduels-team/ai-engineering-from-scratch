@@ -2,10 +2,10 @@
 
 > Un codificador de visión convierte una imagen en tokens. Un proyector MLP lleva esos tokens al espacio de embeddings del LLM. Un modelo de lenguaje hace el resto. Ese patrón — ViT-MLP-LLM — es todo VLM de producción en 2026.
 
-**Type:** Aprender + Usar
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 14 (ViT), Fase 4 Lección 18 (CLIP), Fase 7 Lección 02 (Autoatención)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Usar
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 14 (ViT), Fase 4 Lección 18 (CLIP), Fase 7 Lección 02 (Autoatención)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,16 +28,16 @@ El trío de piezas (ViT, proyector, LLM) es el estándar. Las diferencias entre 
 
 ```mermaid
 flowchart LR
-    IMG["Image<br/>(H x W x 3)"] --> ViT["Vision encoder<br/>(ViT, CLIP-L,<br/>SigLIP, DINOv3)"]
-    ViT --> FEATS["Image tokens<br/>(N, d_vit)"]
-    FEATS --> PROJ["Projector<br/>(2-4 layer MLP<br/>or Q-former)"]
-    PROJ --> VTOK["Image tokens<br/>in LLM space<br/>(N, d_llm)"]
-    TXT["Text prompt"] --> TOK["LLM tokenizer"]
-    TOK --> TTOK["Text tokens<br/>(M, d_llm)"]
-    VTOK --> CONCAT["Interleave<br/>or concat"]
+    IMG["Imagen<br/>(H x W x 3)"] --> ViT["Codificador de visión<br/>(ViT, CLIP-L,<br/>SigLIP, DINOv3)"]
+    ViT --> FEATS["Tokens de imagen<br/>(N, d_vit)"]
+    FEATS --> PROJ["Proyector<br/>(MLP de 2-4 capas<br/>o Q-former)"]
+    PROJ --> VTOK["Tokens de imagen<br/>en el espacio del LLM<br/>(N, d_llm)"]
+    TXT["Prompt de texto"] --> TOK["Tokenizador del LLM"]
+    TOK --> TTOK["Tokens de texto<br/>(M, d_llm)"]
+    VTOK --> CONCAT["Intercalar<br/>o concatenar"]
     TTOK --> CONCAT
-    CONCAT --> LLM["Decoder LLM<br/>(Qwen3, LLaMA, etc.)"]
-    LLM --> OUT["Text answer"]
+    CONCAT --> LLM["LLM decodificador<br/>(Qwen3, LLaMA, etc.)"]
+    LLM --> OUT["Respuesta de texto"]
 
     style ViT fill:#dbeafe,stroke:#2563eb
     style PROJ fill:#fef3c7,stroke:#d97706
@@ -92,7 +92,7 @@ El 12% de los pares imagen-texto en un dataset rastreado contiene descripciones 
 Skywork.ai introdujo la **Cross-Modal Error Rate (CMER)** para monitorizarla:
 
 ```
-CMER = fraction of outputs where the text confidence is high but the image-text similarity (via a CLIP-family checker) is low
+CMER = fracción de salidas donde la confianza del texto es alta pero la similitud texto-imagen (vía un verificador de la familia CLIP) es baja
 ```
 
 Un CMER alto significa que el modelo dice con seguridad cosas no ancladas en la imagen. Monitorizar el CMER y tratarlo como un KPI de producción redujo la tasa de alucinación en ~35% en su despliegue. El truco no es "arreglar el modelo" sino "dirigir las salidas con CMER alto a revisión humana".
@@ -146,7 +146,7 @@ class MinimalVLM(nn.Module):
         self.vit = vit
         self.projector = projector
         self.llm = llm
-        self.image_token_id = image_token_id  # placeholder token in text prompt
+        self.image_token_id = image_token_id  # token que marca la posición de la imagen en el prompt de texto
 
     def forward(self, image, input_ids, attention_mask):
         # 1. vision features
@@ -156,10 +156,10 @@ class MinimalVLM(nn.Module):
         # 2. text embeddings
         text_embeds = self.llm.get_input_embeddings()(input_ids)  # (B, M, d_llm)
 
-        # 3. replace image placeholder tokens with vision embeds
+        # 3. sustituye los marcadores de imagen por embeddings visuales
         merged = self._merge(text_embeds, vision_embeds, input_ids)
 
-        # 4. run LLM
+        # 4. ejecuta el LLM
         return self.llm(inputs_embeds=merged, attention_mask=attention_mask)
 
     def _merge(self, text_embeds, vision_embeds, input_ids):

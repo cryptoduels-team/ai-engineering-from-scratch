@@ -1,25 +1,26 @@
-# Phase 10: LLMs from Scratch
+# Fase 10: LLM desde cero
 
-> Build, train, and understand large language models.
+> Construye, entrena y comprende los modelos de lenguaje grandes.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 5 NLP Foundations. Phase 7 Transformers is strongly
-recommended before the model-building lessons.
+**Prerrequisitos:** Fase 5, Fundamentos de NLP. La Fase 7, Transformers, se
+recomienda encarecidamente antes de las lecciones de construcción del modelo.
 
-**First lesson:** [Tokenizers](01-tokenizers/)
+**Primera lección:** [Tokenizadores](01-tokenizers/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/10-llms-from-scratch/01-tokenizers/code/main.py
 ```
 
-Keep the command, exit code, encode/decode round-trip results, learned merge
-count, and compression ratios. `tiktoken` is an optional comparison.
+Conserva el comando, el código de salida, los resultados del viaje de ida y
+vuelta de codificación y decodificación, el número de fusiones aprendidas y las
+tasas de compresión. `tiktoken` es una comparación opcional.
 
-**Next action:** Add a word the tiny corpus has not seen, inspect its pieces,
-then continue to [Building a Tokenizer from Scratch](02-building-a-tokenizer/).
+**Siguiente paso:** Añade una palabra que el corpus diminuto no ha visto, revisa
+sus piezas y continúa en [Construir un tokenizador desde cero](02-building-a-tokenizer/).
 
-Browse the [full Phase 10 lesson list](../../README.md#phase-10) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 10](../../README.md#phase-10) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

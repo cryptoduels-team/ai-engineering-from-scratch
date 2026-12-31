@@ -1,66 +1,66 @@
-# Give every answer a source location
+# Da a cada respuesta una ubicación en la fuente
 
-> Validate authored cards against immutable source passages.
+> Valida las tarjetas creadas a mano contra pasajes de origen inmutables.
 
-**Type:** Build  
-**Language:** TypeScript  
-**Stage:** 1 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** TypeScript  
+**Etapa:** 1 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-A practice card needs more than a question and answer. Store the source ID and start/end offsets for the supporting quote. A learner can then inspect why an answer is expected, and an editor can detect when a changed source invalidates a card. Validate before creating a practice queue.
+Una tarjeta de práctica necesita más que una pregunta y una respuesta. Guarda el ID de la fuente y los desplazamientos de inicio y fin de la cita que la respalda. Así la persona que aprende puede inspeccionar por qué se espera una respuesta, y una persona editora puede detectar cuándo una fuente modificada invalida una tarjeta. Valida antes de crear una cola de práctica.
 
 ```figure
 pj-source-grounded-study-coach-1
 ```
 
-## Work through an example
+## Trabaja con un ejemplo
 
-The source says Each packet records the harvest year. A card asking which year a packet records uses answer harvest year and evidence covering that sentence. If an editor changes the answer to purchase year while retaining the same source, validation rejects the card.
+La fuente dice Each packet records the harvest year. Una tarjeta que pregunta qué año registra un paquete usa la respuesta harvest year y una evidencia que cubre esa oración. Si una persona editora cambia la respuesta a purchase year manteniendo la misma fuente, la validación rechaza la tarjeta.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Mantén el resultado esperado junto a tu implementación para poder distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `validateDeck(value: unknown): Deck`
 
-Require sources and cards arrays, unique nonempty IDs, source titles and nonempty text. Every card names a known source, a nonempty question and answer, and integer offsets satisfying 0 <= start < end <= text.length. The canonical answer must occur verbatim within that quote. Accepted variants are explicit nonempty strings. Return a detached copy so later edits to the input object cannot alter the validated deck.
+Exige los arreglos de fuentes y tarjetas, IDs únicos no vacíos, títulos de fuente y texto no vacío. Cada tarjeta nombra una fuente conocida, una pregunta y una respuesta no vacías, y desplazamientos enteros que cumplan 0 <= start < end <= text.length. La respuesta canónica debe aparecer literalmente dentro de esa cita. Las variantes aceptadas son cadenas explícitas no vacías. Devuelve una copia separada para que las ediciones posteriores al objeto de entrada no puedan alterar el mazo validado.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén en funcionamiento las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje y deja cerrada la solución de referencia mientras trabajas el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Use a source-ID map for lookup. Treat offsets as UTF-16 positions because JavaScript slice uses that unit. Include an emoji before a quote in a held-out example to expose accidental code-point indexing.
+Usa un mapa de ID de fuente para la búsqueda. Trata los desplazamientos como posiciones UTF-16, porque slice de JavaScript usa esa unidad. Incluye un emoji antes de una cita en un ejemplo reservado para exponer una indexación accidental por puntos de código.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una vez desde la raíz del repositorio y después ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py source-grounded-study-coach --init my-source-grounded-study-coach
 python3 scripts/project_test.py source-grounded-study-coach --stage 1 --path my-source-grounded-study-coach
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza deliberadamente un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado aprobado exige que se ejecute cada prueba seleccionada; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Does an answer occurring in a passage prove that the question is well-written? Which parts need editorial review beyond these structural checks?
+¿Que una respuesta aparezca en un pasaje demuestra que la pregunta está bien escrita? ¿Qué partes necesitan revisión editorial más allá de estas comprobaciones estructurales?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-A standalone answer-reveal practice page and progress.json with due cards and reproducible schedule state. The core uses authored questions and exact normalized answer matching. It does not judge arbitrary essays or infer understanding. The review intervals are a deterministic teaching policy, not an empirically validated learning-outcome claim. Source offsets use JavaScript UTF-16 code units.
+Una página de práctica independiente con revelación de respuestas y un progress.json con tarjetas pendientes y estado de programación reproducible. El núcleo usa preguntas escritas a mano y coincidencia exacta de respuestas normalizadas. No juzga ensayos arbitrarios ni infiere comprensión. Los intervalos de repaso son una política didáctica determinista, no una afirmación validada empíricamente sobre resultados de aprendizaje. Los desplazamientos de origen usan unidades de código UTF-16 de JavaScript.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-source-grounded-study-coach
 node --experimental-strip-types main.ts --deck ./fixtures/deck.json --attempts ./fixtures/attempts.json --initial-date 2026-09-01 --date 2026-09-03 --out ./study-output
 ```
 
-Add a deck version or source digest and invalidate attempts only under an explicit migration policy. Do not silently remap evidence after source edits.
+Añade una versión del mazo o un resumen de la fuente e invalida los intentos solo bajo una política de migración explícita. No reasignes la evidencia en silencio después de editar la fuente.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://nodejs.org/api/typescript.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://nodejs.org/api/typescript.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas específicas del proyecto se indican arriba.

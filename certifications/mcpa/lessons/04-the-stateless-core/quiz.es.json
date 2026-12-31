@@ -9,7 +9,7 @@
         "Se obtiene de un registro de sesión ligado a la conexión",
         "Se construye gradualmente a lo largo de varias peticiones en una misma conexión",
         "Está contenida por completo en esa única petición, sin nada inferido",
-        "Se cachea desde el intercambio de handshake que abrió la conexión"
+        "Se guarda en caché desde el intercambio inicial que abrió la conexión"
       ],
       "correct": 2,
       "explanation": "MCP 2026-07-28 es un protocolo stateless: cada petición se describe a sí misma, y un servidor no debe inferir contexto de peticiones que llegaron antes, ni siquiera en la misma conexión."
@@ -28,7 +28,7 @@
     },
     {
       "stage": "check",
-      "question": "¿Por qué MCP 2026-07-28 hace que cada petición se describa a sí misma en lugar de depender de un handshake ligado a la conexión?",
+      "question": "¿Por qué MCP 2026-07-28 hace que cada petición se describa a sí misma en lugar de depender de un intercambio inicial ligado a la conexión?",
       "options": [
         "Para que cualquier réplica pueda responderla y un reintento sea seguro donde se envíe",
         "Para que un servidor pueda saltar la validación de capacidades en la mayoría de las peticiones",
@@ -56,11 +56,11 @@
       "options": [
         "Guardar el carrito bajo el identificador de conexión del cliente en el servidor",
         "Mantener el carrito en la memoria del servidor y confiar en el orden en que llegan las peticiones",
-        "Devolver un opaco handle desde una tool de creación y reutilizarlo después",
+        "Devolver un identificador opaco desde una herramienta de creación y reutilizarlo después",
         "Pedirle al cliente que reenvíe un identificador de sesión en cada petición del carrito"
       ],
       "correct": 2,
-      "explanation": "El estado que abarca varias peticiones debe referenciarse por un identificador explícito que el cliente pasa en cada petición: un handle emitido por el servidor, devuelto desde una tool de creación y tramitado en las llamadas posteriores como un argumento ordinario."
+      "explanation": "El estado que abarca varias peticiones debe referenciarse por un identificador explícito que el cliente pasa en cada petición: un identificador emitido por el servidor, devuelto desde una herramienta de creación y tramitado en las llamadas posteriores como un argumento ordinario."
     },
     {
       "stage": "post",
@@ -69,10 +69,10 @@
         "El método tools/call y su lista content de CallToolResult",
         "El campo _meta por petición y su valor protocolVersion",
         "El método server/discover y su lista supportedVersions",
-        "El handshake initialize y el encabezado Mcp-Session-Id"
+        "El intercambio inicial initialize y el encabezado Mcp-Session-Id"
       ],
       "correct": 3,
-      "explanation": "2026-07-28 elimina el handshake initialize, notifications/initialized y el encabezado Mcp-Session-Id; el _meta por petición con protocolVersion, y server/discover, son exactamente lo que los reemplazó y sigue vigente."
+      "explanation": "2026-07-28 elimina el intercambio inicial initialize, notifications/initialized y el encabezado Mcp-Session-Id; el _meta por petición con protocolVersion, y server/discover, son exactamente lo que los reemplazó y sigue vigente."
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Cuándo una dependencia está caída
 
-> Una petición a un actor en ejecución necesita Postgres y `ate-api-server`, y nunca necesita el API server de Kubernetes, y cada pérdida tiene su propio texto de error.
+> Una petición a un actor en ejecución necesita Postgres y `ate-api-server`, nunca el API server de Kubernetes, y cada pérdida tiene su texto de error.
 
 Todos los agentes empiezan a fallar al mismo minuto. Los pods worker están sanos, y los actores estaban en ejecución hace un momento. Tienes tres sospechosos: la base de datos, el API server de Substrate, y el API server de Kubernetes. El body de la respuesta te dice cuál, si conoces los tres patrones.
 
@@ -49,37 +49,39 @@ note: Una línea por cada tipo de fallo. Las columnas son la hora de inicio, el 
 
 Los 27 s importan. Un dashboard que vigila un actor en ejecución reporta recuperación medio minuto antes de que una sesión nueva pueda iniciar.
 
-Al principio ese retraso vino de un run en una máquina, y los runs abajo lo repiten. Un drill posterior corrió en otra máquina, un segundo guest de servidor x86 (16 vCPU, 31 GB), con Postgres fuera por unos 30 s. Ahí un actor suspendido respondió 0.4 s después de que Postgres estuvo listo. Los dos runs difieren en la máquina y en la duración de la caída, así que no encontramos diferencia entre ellos. Planea el retraso más largo. [Un drill de fallos](#s-a-failure-drill) muestra el caso corto.
+Al principio ese retraso vino de una ejecución en una máquina, y las ejecuciones abajo lo repiten. Un drill posterior corrió en otra máquina, un segundo guest de servidor x86 (16 vCPU, 31 GB), con Postgres fuera por unos 30 s. Ahí un actor suspendido respondió 0.4 s después de que Postgres estuvo listo. Las dos ejecuciones difieren en la máquina y en la duración de la caída, así que no encontramos diferencia entre ellos. Planea el retraso más largo. [Un drill de fallos](#s-a-failure-drill) muestra el caso corto.
 
-**Medimos** la causa del retraso largo en un tercer run, en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), una caída. Ese cluster usaba un Postgres fuera del cluster, y la base de datos estuvo fuera por 60.6 s. El actor en ejecución respondió de nuevo 0.7 s después de que Postgres estuvo listo. Los resumes de actores suspendidos siguieron fallando, y el último fallido se envió 28.7 s después de listo. Un resume fallido en el log de `ate-api-server` lleva el texto `worker cache not ready`. La línea de log `worker cache synced` llegó 29.5 s después de listo.
+**Medimos** el retraso en una tercera ejecución con una sola interrupción. Usamos una máquina virtual x86 (24 vCPU, 47 GB, KVM anidado). El clúster usaba una instancia externa de Postgres que dejó de estar disponible durante 60.6 s. El actor activo volvió a responder 0.7 s después de recuperarse Postgres.
 
-Así que el API server sirve a un actor en ejecución al instante, y no puede colocar un actor hasta que su lista de workers esté llena de nuevo. El retraso fue casi el mismo con la base de datos incluida y con la externa, 27 s y 29 s. [La sección 8.1](#s-postgres-and-the-object-store) tiene la instalación de esa base de datos.
+Los intentos de reanudar actores suspendidos siguieron fallando. El último intento fallido se envió 28.7 s después de la recuperación. El registro de `ate-api-server` muestra `worker cache not ready` para una reanudación fallida. El mensaje `worker cache synced` apareció 29.5 s después de la recuperación.
 
-**Medimos** dos caídas más de unos 63 s en un segundo guest de servidor x86 (16 vCPU, 23 GB). La base de datos corría en otro guest del mismo servidor. En la segunda caída un actor en ejecución falló 69 de 219 peticiones y respondió de nuevo 5.2 s después de que Postgres estuvo listo. Los resumes fallaron en 18 de 44 peticiones, y el último fallido se envió 23.2 s después de listo.
+Así que el API server sirve a un actor en ejecución al instante. No puede colocar un actor hasta que su lista de workers esté completa de nuevo. El retraso fue casi el mismo con la base de datos incluida y con la externa, 27 s y 29 s. [La sección 8.1](#s-postgres-and-the-object-store) tiene la instalación de esa base de datos.
+
+**Medimos** dos caídas más de unos 63 s en un segundo guest de servidor x86 (16 vCPU, 23 GB). La base de datos corría en otro guest del mismo servidor. En la segunda caída un actor en ejecución falló 69 de 219 peticiones. Respondió de nuevo 5.2 s después de que Postgres estuvo listo. Los resumes fallaron en 18 de 44 peticiones, y el último fallido se envió 23.2 s después de listo.
 
 El log de esa caída muestra por qué el retraso es de unos medio minuto. El worker cache de `ate-api-server` intentó leer la lista de workers de nuevo después de 1, 2, 4, 8, y 16 s. Su siguiente intento llegó 30 s después y tuvo éxito, 26.9 s después de que Postgres estuvo listo. Así que el retraso es un timer de reintento que creció durante la caída. No es trabajo que el API server deba hacer.
 
 **Medimos** tres caídas más de la base de datos incluida en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Cada una duró unos 63 s. Corrieron una después de otra en un cluster nuevo, con tres actores en ejecución y los mismos flujos. El worker cache estuvo en sync de nuevo 28.1, 25.8, y 29.3 s después de que Postgres estuvo listo.
 
-| Run | Actor en ejecución, servido durante la caída | Fallos en el run, y su tipo | Último resume fallido, enviado después de listo |
+| Run | Actor en ejecución, servido durante la caída | Fallos en la ejecución, y su tipo | Último resume fallido, enviado después de listo |
 |---|---|---|---|
 | 1 | 0 de 63 | 70 de 215: 61 en el límite de cliente de 9 s, y 9 con 500 | 24.4 s |
 | 2 | 0 de 63 | 67 de 215: 58 en el límite de cliente, y 9 con 500 | 24.8 s |
 | 3 | 4 de 63 | 60 de 214: 55 con 503 `unavailable` después de una mediana de 3.01 s, y 5 con 500 | 25.9 s |
 
-El texto de fallo cambió de run a run en el mismo cluster. Así que no distingas una caída de base de datos de una caída de API solo por el código. El tiempo hasta el último resume fallido no cambió. Tenemos siete caídas de la base de datos ahora, en dos guests y con tres ubicaciones de ella. En cada una, el último resume fallido se envió 23 a 29 s después de que Postgres estuvo listo.
+El texto de fallo cambió de ejecución a run en el mismo cluster. Así que no distingas una caída de base de datos de una caída de API solo por el código. El tiempo hasta el último resume fallido no cambió. Tenemos siete caídas de la base de datos ahora, en dos guests y con tres ubicaciones de ella. En cada una, el último resume fallido se envió 23 a 29 s después de que Postgres estuvo listo.
 
 Dos señales más apuntan a la base de datos. Ambos pods `ate-api-server` se quedaron en `Running` y cayeron a 1 de 2 contenedores listos. El CLI entonces imprimió `Error: failed to connect to ate-api-server: no ready api pods in ate-system`. Ese texto nombra al API server, y la causa era Postgres. Revisa la base de datos primero cuando lo veas.
 
 ### Un actor en ejecución se quedó en 504 hasta que reinició el router
 
-La primera de esas dos caídas terminó de otra forma. **Medimos** una vez. Después de que Postgres regresó, un actor en ejecución no sirvió ninguna petición en los 121 s que observamos. En ese run falló 185 de 232 peticiones, cada una en el timeout de cliente de 9 s. Con un timeout más largo, las siguientes 8 peticiones devolvieron cada una 504 después de 10.01 s. Dos otros actores en ejecución respondieron en 0.04 s, y la API reportó al actor como `ACTOR_STATE_RUNNING`.
+La primera de esas dos caídas terminó de otra forma. **Medimos** una vez. Después de que Postgres regresó, un actor en ejecución no sirvió ninguna petición en los 121 s que observamos. En esa ejecución falló 185 de 232 peticiones, cada una en el timeout de cliente de 9 s. Con un timeout más largo, las siguientes 8 peticiones devolvieron cada una 504 después de 10.01 s. Dos otros actores en ejecución respondieron en 0.04 s, y la API reportó al actor como `ACTOR_STATE_RUNNING`.
 
 El router registró `ResumeActor` para ese actor y ningún resultado. Un `kubectl ate resume actor` regresó en 0.17 s y no cambió nada. Un suspend síncrono funcionó en 0.67 s, y las siguientes dos peticiones aún devolvieron 504. Reiniciamos el Deployment `atenet-router` 357 s después de que Postgres estuvo listo, y el reinicio tomó 7 s. La siguiente petición devolvió 200 en 0.33 s con count 49, así que el actor había conservado su estado.
 
-Aún no encontramos la causa, y encontrarla está en la lista para la próxima edición. Ocurrió en 1 de estas 2 caídas. No ocurrió en la caída de la base de datos en la misma máquina, ni en cuatro caídas de la incluida. Después de cada una de las últimas tres, enviamos tres peticiones a cada uno de seis actores en ejecución, y 18 de 18 devolvieron 200 cada vez. Así que lo vimos en 1 de 7 caídas de base de datos.
+Aún no encontramos la causa, y encontrarla está en la lista para la próxima edición. Ocurrió en 1 de estas 2 caídas. No ocurrió en la caída de la base de datos en la misma máquina, ni en cuatro caídas de la incluida. Después de cada una de las últimas tres, enviamos tres peticiones a cada uno de seis actores en ejecución. 18 de 18 devolvieron 200 cada vez. Así que lo vimos en 1 de 7 caídas de base de datos.
 
-**Nuestra posición:** después de una caída de base de datos, envía una petición a cada actor en ejecución que importe. Si uno devuelve 504 después de 10 s mientras los otros responden, reinicia `atenet-router`. No hagas revert a ese actor, porque su estado está intacto.
+**Nuestra posición:** tras una caída de base de datos, envía una petición a cada actor en ejecución que importe. Si uno devuelve 504 después de 10 s mientras los otros responden, reinicia `atenet-router`. No hagas revert a ese actor, porque su estado está intacto.
 
 ## ate-api-server caído: 503 en 3 a 5 segundos
 
@@ -89,11 +91,11 @@ Escalamos el Deployment `ate-api-server` a cero por 60 s. Cada flujo devolvió e
 
 El primer fallo llegó 6 s después de bajar la escala, y el último 5 s después de subirla. La recuperación no necesita acción. El router encuentra los pods nuevos por sí solo.
 
-**Medimos** un segundo run en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), una vez, con los pods de API fuera por 70.1 s. El flujo running falló 75 de 235 peticiones, todas 503 `unavailable`, con una mediana de 3.01 s y un máximo de 5.02 s. El primer fallo llegó 5 s después de bajar la escala, y el último 5 s después de subirla. Ese es el primer run otra vez, al segundo.
+**Medimos** una segunda ejecución en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), una vez. Los pods de API estuvieron fuera por 70.1 s. El flujo running falló 75 de 235 peticiones, todas 503 `unavailable`, con una mediana de 3.01 s y un máximo de 5.02 s. El primer fallo llegó 5 s después de bajar la escala, y el último 5 s después de subirla. Ese es la primera ejecución otra vez, al segundo.
 
-Compara los dos patrones para el actor en ejecución de este run. Sin Postgres el cliente esperó más allá de su timeout. Sin `ate-api-server` el cliente recibió un 503 dentro de 5 s.
+Compara los dos patrones para el actor en ejecución de esta ejecución. Sin Postgres el cliente esperó más allá de su timeout. Sin `ate-api-server` el cliente recibió un 503 dentro de 5 s.
 
-No leas más al body de lo que dice. Un 503 con la palabra `unavailable` y nada después significa que el router no recibió respuesta de `ate-api-server`. No dice por qué. El mismo body apareció en la caída de Postgres: diez resumes de actores suspendidos lo recibieron en este run. En el drill de [la sección 9.4](#s-a-failure-drill), un actor en ejecución y un actor suspendido ambos lo recibieron mientras Postgres estaba fuera. Así que cuando veas este body, comprueba ambos: que los pods `ate-api-server` estén listos, y que Postgres esté arriba.
+No leas más al body de lo que dice. Un 503 con la palabra `unavailable` y nada después significa que el router no recibió respuesta de `ate-api-server`. No dice por qué. El mismo body apareció en la caída de Postgres: diez resumes de actores suspendidos lo recibieron en esta ejecución. En el drill de [la sección 9.4](#s-a-failure-drill), un actor en ejecución y un actor suspendido ambos lo recibieron mientras Postgres estaba fuera. Así que cuando veas este body, comprueba ambos: que los pods `ate-api-server` estén listos, y que Postgres esté arriba.
 
 [La Figura 8.2c](#fig-8-2c) traza el retraso de cada petición en el flujo running.
 
@@ -109,9 +111,11 @@ caption: Cada punto rosa es una petición fallida al actor en ejecución, en el 
 
 Movimos el manifest de kube-apiserver fuera del nodo por 86 s. `kubectl` imprimió `Unable to connect to the server: EOF`.
 
-**Medimos** 86 de 86 peticiones servidas en el flujo running durante la caída de 86 s, y 17 de 17 resumes de actores suspendidos. Eso son 103 de 103 peticiones desde dentro del cluster. Una ventana más amplia tiene 223 de 223. Corre desde 10 s antes de la caída hasta el final del run, 95 s después de que el manifest regresó. Un resume necesita un worker, un snapshot, Postgres, y `ate-api-server`. No necesita Kubernetes.
+**Medimos** 86 de 86 solicitudes atendidas en el flujo activo durante los 86 s de interrupción. También tuvieron éxito 17 de 17 reanudaciones de actores suspendidos. En total, se atendieron 103 de 103 solicitudes internas del clúster.
 
-**Medimos** los actores en ejecución de nuevo en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), una vez. El API server estuvo fuera por 90.7 s. Un actor en ejecución sirvió 91 de 91 peticiones durante la caída, y dos más sirvieron 182 de 182. Los resumes de ese run no son válidos, porque los actores en ejecución de los runs anteriores habían llenado el pool. Así que los 17 de 17 resumes de arriba se quedan en un run.
+En un intervalo más amplio se atendieron 223 de 223. Ese intervalo empezó 10 s antes de la caída y terminó al finalizar la ejecución, 95 s después de restaurar el manifiesto. La reanudación requiere un proceso de trabajo, una instantánea, Postgres y `ate-api-server`. No requiere Kubernetes.
+
+**Medimos** los actores en ejecución de nuevo en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), una vez. El API server estuvo fuera por 90.7 s. Un actor en ejecución sirvió 91 de 91 peticiones durante la caída, y dos más sirvieron 182 de 182. Los resumes de esa ejecución no son válidos, porque los actores en ejecución de las ejecuciones anteriores habían llenado el pool. Así que los 17 de 17 resumes de arriba se quedan en una ejecución.
 
 El flujo proxy es la excepción. `kubectl ate proxy` llega al router a través de un port-forward, y un port-forward pasa por el API server de Kubernetes. Sirvió 0 de 81 peticiones durante la caída, y siguió fallando por 21 s después de que el API server estuvo sano. Falló 105 peticiones en total. Cada comando `kubectl ate` falló de la misma forma.
 
@@ -121,9 +125,13 @@ El flujo proxy es la excepción. `kubectl ate proxy` llega al router a través d
 
 Repetimos las tres caídas en el dataplane agentgateway, con los mismos tres flujos. La afirmación se sostiene en ambos dataplanes. Postgres y `ate-api-server` están en cada ruta de petición, y el API server de Kubernetes no está en ninguna. Dos cosas difieren: el body de un fallo, y el tiempo hasta que un actor en ejecución responde de nuevo.
 
-**Medimos** un run para cada caída en un segundo guest de servidor x86 (16 vCPU, 23 GB), con un nodo kind y agentgateway v1.7.0. Antes de las caídas, la mediana fue 21 ms para el flujo running (n=29) y 470 ms para un resume fresco (n=6). Postgres estuvo fuera por 61 s. El flujo running falló desde los 6 s, en 81 de 160 peticiones. Una petición fallida tomó una mediana de 3.0 s y a lo más 5.0 s. El último fallo llegó 21 s después de que Postgres estuvo listo, contra 3 s en Envoy.
+**Medimos** cada caída una vez en otra máquina virtual x86 (16 vCPU, 23 GB). Usamos un nodo kind y agentgateway v1.7.0. Antes de las caídas, la mediana del flujo activo era de 21 ms (n=29). Para una nueva reanudación era de 470 ms (n=6).
 
-**Medimos** los otros flujos en el mismo run en ese guest, n=1 para cada caída. Los resumes nuevos fallaron desde el 1 s sin Postgres, en 19 de 32 peticiones, hasta los 26 s después de que estuvo listo. Sin `ate-api-server` por 61 s, el flujo running falló desde los 17 s, en 70 de 166 peticiones. Su último fallo llegó 15 s después de que los pods de API estuvieron listos. El API server de Kubernetes estuvo fuera por 87 s. En toda la ventana de esa caída, 188 de 188 peticiones al actor en ejecución y 38 de 38 resumes nuevos fueron servidos.
+Postgres estuvo inactivo durante 61 s. El flujo activo empezó a fallar a los 6 s. Fallaron 81 de 160 solicitudes. La duración mediana de las solicitudes fallidas fue de 3.0 s y la máxima, de 5.0 s.
+
+El último fallo llegó 21 s después de que Postgres estuvo listo, contra 3 s en Envoy.
+
+**Medimos** los otros flujos en la misma ejecución en ese guest, n=1 para cada caída. Los resumes nuevos fallaron desde el 1 s sin Postgres, en 19 de 32 peticiones, hasta los 26 s después de que estuvo listo. Sin `ate-api-server` por 61 s, el flujo running falló desde los 17 s, en 70 de 166 peticiones. Su último fallo llegó 15 s después de que los pods de API estuvieron listos. El API server de Kubernetes estuvo fuera por 87 s. En toda la ventana de esa caída, 188 de 188 peticiones al actor en ejecución y 38 de 38 resumes nuevos fueron servidos.
 
 ```listing
 title: cada fallo en agentgateway tiene el mismo body
@@ -148,13 +156,13 @@ En Envoy el body nombraba al actor y daba una pista: `actor lab-e/e-run unavaila
 id: fig-8-2e
 kind: timeline
 title: el actor en ejecución en tres caídas, en cada dataplane
-claim: Un actor en ejecución respondió de nuevo 3 s después de que Postgres estuvo listo en Envoy y 21 s después en agentgateway, en un run cada uno.
-caption: Lee cada par de filas de izquierda a derecha. Cero es el segundo en que la dependencia se fue, la banda gris es la caída, y la línea punteada es el segundo en que estuvo lista. Una barra está en verde mientras las peticiones tuvieron éxito y en rosa mientras fallaron. De capture/lab/summary/dependency-loss-x86.json y capture/lab/summary/dependency-loss-agw-x86.json.
+claim: Un actor en ejecución respondió 3 s después de que Postgres estuvo listo en Envoy, y 21 s después en agentgateway.
+caption: Lee cada par de filas de izquierda a derecha. Cero es el segundo en que la dependencia se fue y la banda gris es la caída. La línea punteada es el segundo en que estuvo lista. Una barra está en verde mientras las peticiones tuvieron éxito y en rosa mientras fallaron. De capture/lab/summary/dependency-loss-x86.json y capture/lab/summary/dependency-loss-agw-x86.json.
 ```
 
-Planea la recuperación más larga, y no la leas como una ley del dataplane. Cada dataplane tuvo un run. En el run con agentgateway, un segundo cluster ejecutó pruebas de nodo en el mismo guest al mismo tiempo. Tampoco encontramos por qué el primer fallo después de bajar la escala de `ate-api-server` llegó a los 17 s aquí y a los 6 s en Envoy.
+Planea la recuperación más larga, y no la leas como una ley del dataplane. Cada dataplane tuvo una ejecución. En la ejecución con agentgateway, un segundo cluster ejecutó pruebas de nodo en el mismo guest al mismo tiempo. Tampoco encontramos por qué el primer fallo tras bajar la escala de `ate-api-server` llegó a los 17 s aquí. En Envoy llegó a los 6 s.
 
-El flujo proxy falló aquí de la misma forma que en Envoy. A través de `kubectl ate proxy`, 103 de 173 peticiones fallaron durante la caída del API server de Kubernetes y por 19 s después de ella.
+El flujo proxy falló aquí de la misma forma que en Envoy. A través de `kubectl ate proxy`, 103 de 173 peticiones fallaron durante la caída del API server de Kubernetes. Y por 19 s después.
 
 ## Un actor se quedó en RESUMING
 
@@ -172,11 +180,11 @@ lab-e      e-s-007   lab-e/e-counter   ACTOR_STATE_RESUMING    lab-e/e-pool-77cc
 
 Cinco minutos después seguía siendo el único actor de 131 en `ACTOR_STATE_RESUMING`. Sostuvo un worker todo ese tiempo. Lo borramos. No probamos `RevertActor` ni un segundo resume en él, así que aún no podemos decirte cuál lo repara. Después de cualquier caída de base de datos, lista los actores y busca este estado.
 
-**Medimos** lo mismo en las tres caídas de la base de datos incluida en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Después de cada una, un actor más estaba en `ACTOR_STATE_RESUMING`: 1, luego 2, luego 3. Las caídas de `ate-api-server` y del API server de Kubernetes que siguieron no agregaron ninguno. Nuestros archivos tienen el conteo de actores en cada estado y no sus nombres, así que no podemos decir qué petición dejó cada uno.
+**Medimos** lo mismo en las tres caídas de la base incluida, en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Después de cada una, un actor más estaba en `ACTOR_STATE_RESUMING`: 1, luego 2, luego 3. Las caídas de `ate-api-server` y del API server de Kubernetes que siguieron no agregaron ninguno. Nuestros archivos tienen el conteo de actores en cada estado y no sus nombres, así que no podemos decir qué petición dejó cada uno.
 
-**Medimos** dos más en el run de ráfaga de [la sección 4.5](#s-sizing-a-pool), con cuatro réplicas de `ate-api-server` y el Postgres incluido sin conexiones. Dos actores recibieron un 500 con `error resuming actor`. Ambos seguían en `ACTOR_STATE_RESUMING` 4 s después y 4 min 12 s después. La siguiente petición a cada uno, unos 6 minutos después del 500, devolvió 200.
+**Medimos** dos más en la ejecución de ráfaga de [la sección 4.5](#s-sizing-a-pool). Cuatro réplicas de `ate-api-server` y el Postgres incluido sin conexiones. Dos actores recibieron un 500 con `error resuming actor`. Ambos seguían en `ACTOR_STATE_RESUMING` 4 s después y 4 min 12 s después. La siguiente petición a cada uno, unos 6 minutos después del 500, devolvió 200.
 
-El mismo run tuvo una segunda clase de estancamiento, sin caída. 4 de 2,800 peticiones de ráfaga no recibieron respuesta antes del límite de cliente de 90 s. Cada uno de esos actores respondió 200 en una ráfaga posterior. Aún no encontramos la causa de ninguno de los dos estancamientos. Ambas búsquedas están en la lista de [Lo que viene en la próxima edición](#s-next-edition).
+La misma ejecución tuvo una segunda clase de estancamiento, sin caída. 4 de 2,800 peticiones de ráfaga no recibieron respuesta antes del límite de cliente de 90 s. Cada uno de esos actores respondió 200 en una ráfaga posterior. Aún no encontramos la causa de ninguno de los dos estancamientos. Ambas búsquedas están en la lista de [Lo que viene en la próxima edición](#s-next-edition).
 
 ## Un reinicio de nodo: la API regresa en 8 s, los actores no
 
@@ -186,7 +194,7 @@ Un reinicio de nodo remueve cada dependencia a la vez, y las sandboxes y los reg
 id: fig-8-2b
 kind: timeline
 title: un reinicio de nodo, y qué devolvió el actor r1
-claim: La API de Kubernetes regresó después de 8 s y todos los pods después de 147 s, y el actor necesitó un revert y 78 segundos más.
+claim: La API de Kubernetes regresó a los 8 s y todos los pods a los 147 s, y el actor necesitó un revert y 78 s más.
 caption: Lee de izquierda a derecha. La pista de arriba es el nodo, y la pista de abajo es cada petición al actor r1 con su código de status. De capture/lab/D-durability/40-node-reboot.tsv y capture/lab/D-durability/46-after-reboot-followup.txt.
 ```
 
@@ -229,11 +237,11 @@ Un pod en ejecución no es un worker registrado. El proceso worker debe registra
 
 Un segundo reinicio, con un intento de resume cada 2 a 3 s, dio la causa del tercer resultado.
 
-**Medimos** esto en el mismo guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), un run. `ate-api-server` respondió primero 160 s después del comando de reinicio, y listó los 11 workers como activos. De 163 a 171 s marcó cada uno de esos workers `WORKER_STATE_UNAVAILABLE`. El primer resume funcionó a los 174 s, y los 11 workers estuvieron activos de nuevo a los 191 s.
+**Medimos** esto en el mismo guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), una ejecución. `ate-api-server` respondió primero 160 s después del comando de reinicio, y listó los 11 workers como activos. De 163 a 171 s marcó cada uno de esos workers `WORKER_STATE_UNAVAILABLE`. El primer resume funcionó a los 174 s, y los 11 workers estuvieron activos de nuevo a los 191 s.
 
 El control plane regresa con la lista de workers de antes del reinicio. Luego marca cada uno de esos workers como no disponible, hasta que el worker se registra de nuevo. En esa ventana el pool no tiene worker activo, así que un resume falla por falta de espacio o con el texto `is unavailable`. La ventana fue de 10 a 30 s.
 
-Nuestro reintento en el primer run llegó 78 s después, así que la ventana pareció más larga de lo que era. Planea el retraso, y no leas este 503 como un pool lleno. [La sección 4.3](#s-placement) tiene la línea de tiempo completa.
+Nuestro reintento en la primera ejecución llegó 78 s después, así que la ventana pareció más larga de lo que era. Planea el retraso, y no leas este 503 como un pool lleno. [La sección 4.3](#s-placement) tiene la línea de tiempo completa.
 
 Un actor que estaba en RUNNING durante el reinicio, `my-counter-1`, estuvo en `ACTOR_STATE_CRASHED` después. Devolvió el 503 `AssignWorker prerequisite` hasta un revert.
 
@@ -241,14 +249,16 @@ Un actor que estaba en RUNNING durante el reinicio, `my-counter-1`, estuvo en `A
 
 Un reinicio termina. Un nodo que se detiene y se queda caído es un fallo diferente, y Substrate v1.0.0 no lo repara. En un cluster con dos nodos worker, detuvimos uno de ellos en 13 casos. Ningún actor salió del nodo detenido por sí solo en ninguno. Esta subsección es el runbook, y [la sección 4.3](#s-placement) explica la regla de placement detrás de él.
 
-**Medimos** cada caso una vez, en un segundo guest de servidor x86 (16 vCPU, 23 GB), con el dataplane Envoy, gVisor, y los timers por defecto. El pool tenía dos pods worker en cada nodo worker, y el otro nodo tuvo workers libres en cada caso. El actor de prueba sostenía un contador y 50 MB en memoria, así que el conteo en una respuesta muestra de qué snapshot vino. Los workers del nodo detenido mostraron `WORKER_STATE_UNAVAILABLE` 45 a 52 s después del comando de paro, en cinco casos. Kubernetes echó los pods del pool después de 342 a 350 s, en dos casos. Un actor que estaba en `ACTOR_STATE_RESUMING` en el nodo se convirtió en `ACTOR_STATE_CRASHED` a los 342 a 350 s, en cuatro casos.
+**Medimos** cada caso una vez, en un segundo guest de servidor x86 (16 vCPU, 23 GB), con el dataplane Envoy y gVisor. Los timers eran los por defecto. El pool tenía dos pods worker en cada nodo worker, y el otro nodo tuvo workers libres en cada caso. El actor de prueba sostenía un contador y 50 MB en memoria, así que el conteo en una respuesta muestra de qué snapshot vino. Los workers del nodo detenido mostraron `WORKER_STATE_UNAVAILABLE` 45 a 52 s después del comando de paro, en cinco casos. Kubernetes echó los pods del pool después de 342 a 350 s, en dos casos.
+
+Un actor que estaba en `ACTOR_STATE_RESUMING` en el nodo se convirtió en `ACTOR_STATE_CRASHED` a los 342 a 350 s, en cuatro casos.
 
 | El actor cuando el nodo se detuvo | Qué ve el cliente | La secuencia que funcionó | Tiempo para recuperarse | Qué se pierde |
 |---|---|---|---|---|
 | Suspendido con `--mode sync`, y ninguna petición durante la caída | Nada, porque no se envía petición | Espera hasta que `kubectl ate get worker` muestre los workers del nodo como `UNAVAILABLE`. Luego `revert actor`, luego envía la petición | Revert 7.1 s. Primera petición 200 en 0.56 s, en el otro nodo | Nada. El conteo continuó desde el snapshot |
 | Lo mismo, con un `revert` antes de que los workers muestren `UNAVAILABLE` | El `revert` espera 20.2 s y falla en `atelet Terminate`. El actor está en `REVERTING`, y una petición recibe 503 al instante | Ninguno durante la caída: 4 de 4 reverts fallaron. Después de que el nodo y su `atelet` regresaron, un `revert` (0.2 s) y luego la petición | La caída, más 17 s. La petición devolvió 200 en 0.47 s | Nada desde el snapshot |
 | Suspendido, y llega una petición durante la caída | Un timeout de cliente a los 10 s, luego 503 `actor ... unavailable` después de unos 5 s cada una. El actor está en `RESUMING` en el nodo detenido, luego `CRASHED` a unos 345 s | Rápido: `create actor <new> --template <t> --tag <tag>` con un tag de antes del paro, luego envía peticiones al nombre nuevo. Lento: no envíes revert, espera al nodo, luego `revert` y petición | Con tag: primera petición 200 en 0.58 s, 1.2 s después del comando create. Sin: la caída, luego revert 0.3 s y petición 200 en 0.90 s | Con tag: todo el trabajo después del snapshot con tag, y el actor tiene un nombre nuevo. Sin: nada |
-| Lo mismo, y un `revert` durante la caída | El `revert` es rechazado mientras está en `RESUMING`, 19 de 19 veces: `not in a revertable state`. En `CRASHED` un revert falla en `atelet Terminate`, y el actor está en `REVERTING`. 0 de 144 peticiones fueron servidas | Ninguno durante la caída. En dos runs, 13 y 15 reverts más fallaron | No se recuperó en los 579 y 602 s que observamos | El actor no es usable hasta que el nodo regresa |
+| Lo mismo, y un `revert` durante la caída | El `revert` es rechazado mientras está en `RESUMING`, 19 de 19 veces: `not in a revertable state`. En `CRASHED` un revert falla en `atelet Terminate`, y el actor está en `REVERTING`. 0 de 144 peticiones fueron servidas | Ninguno durante la caída. En dos ejecuciones, 13 y 15 reverts más fallaron | No se recuperó en los 579 y 602 s que observamos | El actor no es usable hasta que el nodo regresa |
 | Suspendido en el modo por defecto, con su snapshot más nuevo aún en `PENDING` en el nodo | Un `revert` después de `UNAVAILABLE` falla en 0.8 s en `atelet Terminate`. El actor está en `REVERTING`, y una petición recibe 503 | No envíes comando durante la caída. Después de que el nodo regresa, envía la petición sin revert | Los workers estuvieron activos 25 s después del inicio del nodo. La petición devolvió 200 en 0.36 s | Nada: el conteo era 6 después de 5. Con un `revert` primero, las dos llamadas después del último snapshot durable se pierden |
 | `RUNNING` | 503 `upstream connect error or disconnect/reset before headers`. El estado se queda en `RUNNING` | Rápido: un actor nuevo desde un tag que hiciste antes. Funciona mientras el original sigue en `RUNNING`. Lento: espera al nodo. El actor estuvo en `CRASHED` 18 s después del inicio del nodo. Luego `revert` y petición | Con tag: 200 en 0.48 y 0.51 s, 1.2 s después de cada comando create. Sin: la caída, luego revert 0.3 s y petición 200 en 0.48 s | Todo el trabajo después del snapshot o el tag que uses |
 | `RUNNING`, y un `revert` durante la caída | El revert falla en `atelet Terminate`, y el actor está en `REVERTING`. 27 reverts más fallaron | Ninguno durante la caída | No se recuperó en los 718 s de la caída | El actor no es usable hasta que el nodo regresa |
@@ -256,7 +266,7 @@ Un reinicio termina. Un nodo que se detiene y se queda caído es un fallo difere
 
 El patrón detrás de la tabla es una llamada. Cada comando que cambia un actor en el nodo detenido llama a `atelet` en ese nodo: `revert`, `suspend`, `resume`, y `delete`. Mientras el nodo está caído, esa llamada falla. Un `revert` o `delete` fallido también deja al actor en `ACTOR_STATE_REVERTING` o `ACTOR_STATE_DELETING`, y ese estado se queda hasta que el nodo regresa. Siguen tres reglas.
 
-**Espera `UNAVAILABLE` antes de un `revert` en un actor tranquilo.** Un actor tranquilo está suspendido con `--mode sync` y no ha tenido petición desde el paro. Un `revert`, enviado 45 s después del comando de paro, liberó a un actor así, y su siguiente petición corrió en el otro nodo. En otro run enviamos el revert 10 s después del comando de paro. Falló después de 20.2 s, y el actor estuvo en `ACTOR_STATE_REVERTING` hasta que el nodo regresó.
+**Espera `UNAVAILABLE` antes de un `revert` en un actor tranquilo.** Un actor tranquilo está suspendido con `--mode sync` y no ha tenido petición desde el paro. Un `revert`, enviado 45 s después del comando de paro, liberó a un actor así. Su siguiente petición corrió en el otro nodo. En otra ejecución enviamos el revert 10 s después del comando de paro. Falló después de 20.2 s, y el actor estuvo en `ACTOR_STATE_REVERTING` hasta que el nodo regresó.
 
 **Nunca hagas `revert` ni `delete` a un actor que recibe peticiones durante la caída.** La primera petición liga al actor a un worker del nodo detenido, y de ahí en adelante ningún comando ayuda. La misma regla cubre a un actor que fue suspendido en el modo por defecto. Su estado más nuevo está en el nodo y regresa con el nodo, así que un `revert` solo tira ese estado a la basura.
 
@@ -286,11 +296,11 @@ caption: Lee cada fila de izquierda a derecha: el actor cuando el nodo se detuvo
 
 ### Cuando el nodo regresa
 
-**Medimos** el regreso del nodo en los mismos casos, en el mismo guest (16 vCPU, 23 GB), un regreso para cada caso. Kubernetes reportó el nodo `Ready` 2.6 a 4.7 s después del inicio. Después de una caída más corta que el tiempo de eviction, 51 a 263 s, el nodo aún tenía sus dos pods del pool. Sus workers estuvieron activos de nuevo después de 24 a 31 s, en cuatro regresos. El primer actor nuevo fue al nodo 23 a 45 s después del inicio, en cinco regresos.
+**Medimos** el regreso del nodo en los mismos casos, en el mismo guest (16 vCPU, 23 GB), un regreso para cada caso. Kubernetes reportó el nodo `Ready` 2.6 a 4.7 s después del inicio. Tras una caída más corta que el tiempo de eviction, el nodo aún tenía sus dos pods del pool. Duró 51 a 263 s. Sus workers estuvieron activos de nuevo después de 24 a 31 s, en cuatro regresos. El primer actor nuevo fue al nodo 23 a 45 s después del inicio, en cinco regresos.
 
 **Medimos** siete regresos después de una caída más larga que el tiempo de eviction, 372 a 718 s, en el mismo guest. El nodo regresó sin pod del pool. Los pods de reemplazo corrieron en el otro nodo y se quedaron ahí. Ningún actor nuevo fue al nodo que regresó en los 216 a 223 s que observamos. Borramos pods nosotros mismos, así que cada nodo tuvo dos de nuevo.
 
-Así que Substrate no reequilibra un pool. Después de una caída larga el nodo que regresa se queda vacío hasta que alguien mueva pods. Un actor que un comando dejó en `ACTOR_STATE_REVERTING` necesita un `revert` más después del regreso, y [la sección 3.5](#s-crashed-and-revertactor) tiene ese resultado y su advertencia.
+Así que Substrate no reequilibra un pool. Después de una caída larga el nodo que regresa se queda vacío hasta que alguien mueva pods. Un actor que un comando dejó en `ACTOR_STATE_REVERTING` necesita un `revert` más tras el regreso. [La sección 3.5](#s-crashed-and-revertactor) tiene ese resultado y su advertencia.
 
 ## Un nodo que drenas
 
@@ -316,7 +326,7 @@ El pool no tenía PodDisruptionBudget. En los dos casos sin petición durante el
 | Suspendido en el modo por defecto, snapshot más nuevo aún en `PENDING` en el nodo | Nada | Sí, en su primera petición | Envía la petición. Devolvió 200 en 1.19 s | Nada. El conteo era 6 después de 5 |
 | `RUNNING`, con una petición de 120 s abierta | La petición abierta recibió 503 `connection termination` 0.4 s después del comando de drain. Luego 16 de 16 peticiones recibieron 503 | No. Estuvo en `ACTOR_STATE_CRASHED` | Un `revert`, 0.2 s. La siguiente petición devolvió 200 0.7 s después | La petición abierta, y las 2 llamadas después del último snapshot durable |
 
-El script envió el revert 64.8 s después del drain en el primer caso y 24.8 s después en el último. Un revert anterior es un run para la próxima edición.
+El script envió el revert 64.8 s después del drain en el primer caso y 24.8 s después en el último. Un revert anterior es una ejecución para la próxima edición.
 
 Dos resultados destacan. Un drain no suspende a un actor en ejecución. Termina el pod worker, y el actor estuvo en `ACTOR_STATE_CRASHED` dentro de 7 s, en dos de dos casos. Los pods worker tenían un termination grace period de 3,600 s, y el drain aún regresó en unos 2 s.
 
@@ -330,11 +340,11 @@ Después de `kubectl uncordon` el nodo se quedó vacío, en cinco de cinco regre
 
 El runbook para un nodo detenido se apoya en un worker libre en el otro nodo. Llenamos el otro nodo y lo ejecutamos de nuevo. Cada worker de ese pool sostiene 1,984 Mi, y un actor con un límite de 1,900 Mi lo llena.
 
-**Medimos** dos runs de paro de nodo con el otro nodo lleno, en el mismo guest (16 vCPU, 23 GB), cada uno una vez. El `revert` después de `UNAVAILABLE` fue aceptado en 2.8 y 3.1 s, y el actor estuvo en `ACTOR_STATE_SUSPENDED`. Cada petición esperó entonces 5.05 a 5.07 s y recibió 503 con `no worker has room for the actor`, en 8 de 8 peticiones. `kubectl ate resume actor` falló con `ResourceExhausted`. `create actor --tag` fue aceptado, y una petición al actor nuevo recibió el mismo 503.
+**Medimos** dos ejecuciones de paro de nodo con el otro nodo lleno, en el mismo guest (16 vCPU, 23 GB), cada uno una vez. El `revert` después de `UNAVAILABLE` fue aceptado en 2.8 y 3.1 s, y el actor estuvo en `ACTOR_STATE_SUSPENDED`. Cada petición esperó entonces 5.05 a 5.07 s y recibió 503 con `no worker has room for the actor`, en 8 de 8 peticiones. `kubectl ate resume actor` falló con `ResourceExhausted`. `create actor --tag` fue aceptado, y una petición al actor nuevo recibió el mismo 503.
 
-La capacidad terminó la espera en ambos runs. En el primer run suspendimos un actor en el nodo lleno, lo que tomó 0.6 s. La petición devolvió entonces 200 en 0.80 s, 1.6 s después de ese comando. En el segundo run escalamos el pool de 4 workers a 6. La petición devolvió 200 en 1.55 s, 1.7 s después del comando de escala.
+La capacidad terminó la espera en ambas ejecuciones. En la primera ejecución suspendimos un actor en el nodo lleno, lo que tomó 0.6 s. La petición devolvió entonces 200 en 0.80 s, 1.6 s después de ese comando. En la segunda ejecución escalamos el pool de 4 workers a 6. La petición devolvió 200 en 1.55 s, 1.7 s después del comando de escala.
 
-Los actores nuevos desde el tag respondieron en 0.64 y 0.63 s. Nada se perdió en ningún run.
+Los actores nuevos desde el tag respondieron en 0.64 y 0.63 s. Nada se perdió en ninguna ejecución.
 
 Así que un nodo lleno no rompe el runbook. El revert y el rescate desde un tag aún tienen éxito, y ambos esperan entonces por un worker. Lee `no worker has room for the actor` después de una pérdida de nodo como un problema de capacidad, y libera un worker o agrega uno. [La sección 4.3](#s-placement) tiene el mismo caso con ambos nodos arriba.
 
@@ -342,7 +352,7 @@ Así que un nodo lleno no rompe el runbook. El revert y el rescate desde un tag 
 
 Un resume desde la copia de nodo no necesita el bucket. Un suspend síncrono sí lo necesita, y también un resume de un actor cuya única copia está en el bucket. Quitamos el bucket de dos formas. En la primera, cada conexión fue rechazada. En la segunda, se descartaron paquetes, así que cada llamada esperó.
 
-**Medimos** cada caso una vez, en el mismo guest (16 vCPU, 23 GB), con actores que no sostienen datos en memoria. El bucket para estos runs estaba fuera del cluster, como describe [la sección 8.1](#s-postgres-and-the-object-store).
+**Medimos** cada caso una vez, en el mismo guest (16 vCPU, 23 GB), con actores que no sostienen datos en memoria. El bucket para estas ejecuciones estaba fuera del cluster, como describe [la sección 8.1](#s-postgres-and-the-object-store).
 
 | Operación mientras el bucket fuera | Conexión rechazada | Paquetes descartados |
 |---|---|---|
@@ -371,15 +381,15 @@ Las dos primeras filas muestran una segunda diferencia. Una conexión rechazada 
 | Ese actor después de que el bucket regresó | 200 en 0.40 s desde la copia de nodo, con su conteo | 200 en 2.41 s desde el bucket, con su conteo |
 | `create actor` desde un template, luego una petición | 200 en 0.60 s | 200 en 0.47 s |
 
-Dos resultados se sostienen con datos en memoria. El suspend síncrono crashed de nuevo a un actor sano, y las 2 llamadas después de su último snapshot durable se perdieron, en 2 de 2 casos. El suspend por defecto no perdió nada, en 2 de 2 casos.
+Dos resultados se sostienen con datos en memoria. El suspend síncrono crashed de nuevo a un actor sano. Las 2 llamadas tras su último snapshot durable se perdieron, en 2 de 2 casos. El suspend por defecto no perdió nada, en 2 de 2 casos.
 
-Un resultado cambió. Con paquetes descartados, el actor cuya única copia estaba en el bucket terminó crashed, y necesitó un `revert`. En el primer run, el mismo caso sin datos en memoria se recuperó sin comando. Así que no cuentes con esa recuperación.
+Un resultado cambió. Con paquetes descartados, el actor cuya única copia estaba en el bucket terminó crashed, y necesitó un `revert`. En la primera ejecución, el mismo caso sin datos en memoria se recuperó sin comando. Así que no cuentes con esa recuperación.
 
-**Nuestra posición:** comprueba que el bucket responda antes de un lote de suspend síncronos, como el lote antes de un drain o un upgrade de worker. Si no responde, deja los actores en ejecución, o suspende en el modo por defecto y acepta la copia de nodo.
+**Nuestra posición:** comprueba que el bucket responda antes de un lote de suspend síncronos. Ese lote precede a un drain o un upgrade. Si no responde, deja los actores en ejecución, o suspende en el modo por defecto y acepta la copia de nodo.
 
 ## Lo que viene
 
-Cada caso de paro de nodo, cada caso de drain, y cada caso de bucket corrió una vez. En Envoy la caída de Postgres corrió siete veces en cuatro configuraciones, y las otras dos caídas dos veces cada una. En agentgateway cada caída corrió una vez. Cada caída corrió en un nodo kind. El egress desde un actor durante una caída, y una conexión que se queda abierta a través de una, son runs para la próxima edición.
+Cada caso de paro de nodo, cada caso de drain, y cada caso de bucket corrió una vez. En Envoy la caída de Postgres corrió siete veces en cuatro configuraciones, y las otras dos caídas dos veces cada una. En agentgateway cada caída corrió una vez. Cada caída corrió en un nodo kind. El egress de un actor durante una caída y una conexión abierta son runs para la próxima edición.
 
 Los casos de paro de nodo tienen cuatro brechas. Un paro aquí fue `docker stop`, que termina el kubelet y `atelet` limpiamente, así que una pérdida de energía o de red puede diferir. La próxima edición cambia los timers de nodo de Kubernetes, agrega un tercer nodo worker, y repite los casos en agentgateway. Llenamos el otro nodo por memoria. Un nodo lleno por CPU o por un conteo de actores está planeado después.
 
@@ -393,17 +403,17 @@ Los casos de bucket con datos en memoria corrieron una vez cada uno, con 200 MiB
 - Sondea la salud del actor desde un pod dentro del cluster, nunca a través de `kubectl ate proxy`.
 - Espera 30 s después de que Postgres esté listo antes de confiar en que las sesiones nuevas pueden iniciar.
 - Lista actores después de una caída de base de datos y busca `ACTOR_STATE_RESUMING`.
-- Después de un reinicio de nodo, sostén las peticiones de cliente hasta que un resume de prueba funcione, porque la primera lista de workers está desactualizada.
+- Tras un reinicio de nodo, sostén las peticiones de cliente hasta que un resume de prueba funcione. La primera lista de workers está desactualizada.
 - Ejecuta `kubectl ate revert actor` en cada actor que el reinicio crashed.
 - En agentgateway, lee el código de status y el retraso, porque cada body de fallo es `ingress failed`.
 - Haz un tag de cada actor suspendido que no puedes perder, antes de que un nodo se detenga.
 - Cuando un nodo se detiene, espera `WORKER_STATE_UNAVAILABLE` antes de revertir a un actor tranquilo.
 - No envíes `revert` ni `delete` a un actor que recibió una petición durante la caída.
-- Después de una caída de nodo larga, mueve los pods del pool de vuelta al nodo que regresó a mano.
-- Suspende actores en ejecución con `--mode sync` antes de un drain, porque un drain crashed a un actor en ejecución.
+- Tras una caída de nodo larga, mueve a mano los pods del pool al nodo que regresó.
+- Suspende actores en ejecución con `--mode sync` antes de un drain. Un drain crashed a un actor en ejecución.
 - Después de una pérdida de nodo, lee `no worker has room for the actor` como capacidad faltante, y libera o agrega un worker.
 - Comprueba que el bucket responda antes de un suspend síncrono, porque uno fallido crashed al actor.
-- Después de una caída de base de datos, envía una petición a cada actor en ejecución, y reinicia `atenet-router` si uno devuelve 504.
+- Tras una caída de base de datos, envía una petición a cada actor en ejecución. Reinicia `atenet-router` si uno devuelve 504.
 ```
 
 Sources: capture/lab/summary/dependency-reruns-x86.json, capture/lab/summary/bursts-one-node-x86.json, capture/lab/Z-bursts/10-run/40-errors/00-actors-065903.txt, capture/lab/Z-bursts/10-run/40-errors/01-actors-before-unstick.txt, capture/lab/Z-bursts/10-run/41-non-200-rows.tsv, capture/lab/summary/node-drain-x86.json, capture/lab/summary/full-node-x86.json, capture/lab/summary/object-store-x86.json, capture/lab/summary/external-postgres-x86.json, capture/lab/T-drain-store/20-b-suspended-sync-quiet.tsv, capture/lab/T-drain-store/04-pdb-and-grace.txt, capture/lab/T-drain-store/95-store-unreachable.tsv, capture/lab/T-drain-store/97-store-unreachable-recovery.tsv, capture/lab/U-pg-upgrade-scale/20-extpg-tests/34-api-server-log.excerpt.txt, capture/lab/N-demos/failure-drill/drill-run.log, capture/lab/summary/demos-x86.json, capture/lab/E-dependency-loss/10-timeline.tsv, capture/lab/E-dependency-loss/12-probe-incluster.tsv, capture/lab/E-dependency-loss/12-probe-proxy.tsv, capture/lab/E-dependency-loss/20-analysis.txt, capture/lab/E-dependency-loss/14-T1-pods-during.txt, capture/lab/E-dependency-loss/14-T1-cli-during.txt, capture/lab/E-dependency-loss/16-T3-kubectl-during.txt, capture/lab/E-dependency-loss/21-nonsteady-actors-after.txt, capture/lab/E-dependency-loss/22-actors-5min-later.txt, capture/lab/summary/dependency-loss-x86.json, capture/lab/D-durability/40-node-reboot.tsv, capture/lab/D-durability/46-after-reboot-followup.txt, capture/lab/D-durability/44-r1-after-reboot.yaml, capture/lab/summary/failures-x86.json, capture/lab/L-gaps/restart/10-poll.tsv, capture/lab/L-gaps/restart/11-workers-each-poll.txt, capture/lab/L-gaps/restart/23-ateapi.log, capture/lab/L-gaps/multinode/70-stop-after-upload.tsv, capture/lab/L-gaps/multinode/75-stop-after-upload-revert.tsv, capture/lab/L-gaps/multinode/80-stop-before-upload.tsv, capture/lab/L-gaps/multinode/90-stop-while-running.tsv, capture/lab/L-gaps/multinode/96-controller-events.log, capture/lab/Q-network/g-dependency-loss-agw/12-probe-incluster.tsv, capture/lab/Q-network/g-dependency-loss-agw/12-probe-proxy.tsv, capture/lab/Q-network/g-dependency-loss-agw/20-analysis.txt, capture/lab/summary/dependency-loss-agw-x86.json, capture/lab/summary/node-loss-x86.json, capture/lab/P-node-loss/10-a-quiet-revert.tsv, capture/lab/P-node-loss/74-second-revert.tsv, capture/lab/P-node-loss/80-tag-rescue.tsv, capture/lab/P-node-loss/20-b60-requests-revert-loop.tsv, capture/lab/P-node-loss/30-bevict-requests-revert-after-eviction.tsv, capture/lab/P-node-loss/40-balt-suspend-resume-delete.tsv, capture/lab/P-node-loss/50-c-pending-snapshot.tsv, capture/lab/P-node-loss/55-c-pending-snapshot-with-requests.tsv, capture/lab/P-node-loss/88-pending-snapshot-node-returns.tsv, capture/lab/P-node-loss/60-d-running.tsv, capture/lab/P-node-loss/85-tag-rescue-running-and-pending.tsv, capture/lab/P-node-loss/return-tag.tsv, capture/lab/P-node-loss/return-tag2.tsv, capture/lab/P-node-loss/return-b60.tsv, capture/lab/P-node-loss/return-balt.tsv; cmd/atenet/internal/router/ingress/parking.go (the 5 s parking budget) and cmd/ateapi/internal/controlapi/workflow_resume.go at v1.0.0., capture/lab/summary/remote-store-x86.json, capture/lab/summary/remote-postgres-x86.json, capture/lab/X-remote-store-pg/30-outage-stopped.tsv, capture/lab/X-remote-store-pg/30-outage-dropped.tsv, capture/lab/X-remote-store-pg/50-pg-tests/30-timeline.tsv, capture/lab/X-remote-store-pg/50-pg-tests/30-timeline-run2.tsv, capture/lab/X-remote-store-pg/50-pg-tests/33-probe.tsv, capture/lab/X-remote-store-pg/50-pg-tests/33-probe-run2.tsv, capture/lab/X-remote-store-pg/50-pg-tests/37-follow-up.txt, capture/lab/X-remote-store-pg/50-pg-tests/41-x-run-recovery.txt, capture/lab/X-remote-store-pg/50-pg-tests/42-x-run-router-restart.txt, capture/lab/X-remote-store-pg/50-pg-tests/47-worker-cache-lines.txt

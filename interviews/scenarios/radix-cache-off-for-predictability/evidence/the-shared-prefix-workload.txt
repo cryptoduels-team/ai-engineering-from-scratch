@@ -4,6 +4,6 @@ lines: 9-11
 lang: text
 note: Lee el segundo párrafo.
 ---
-## The same workload with and without the tree
+## La misma carga de trabajo con y sin el árbol
 
-The capture kit runs SGLang's own shared-prefix benchmark twice. Four groups of 16 prompts share a 2,048-token system prompt per group, and each prompt adds a 128-token question. The second server starts with `--disable-radix-cache`.
+El kit de captura corre dos veces el benchmark de prefijo compartido propio de SGLang. Cuatro grupos de 16 prompts comparten un system prompt de 2,048 tokens por grupo, y cada prompt agrega una pregunta de 128 tokens. El segundo servidor inicia con `--disable-radix-cache`.

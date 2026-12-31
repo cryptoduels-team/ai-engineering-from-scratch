@@ -1,8 +1,8 @@
 {
   "id": "scaled-dot-product-attention",
-  "title": "Atención por producto punto escalado con máscara",
+  "title": "Atención por producto escalar escalado con máscara",
   "kind": "implement",
-  "summary": "softmax(QK^T / sqrt(d_k)) V por lotes con una máscara booleana opcional, más la máscara causal que usa un decoder.",
+  "summary": "Calcula softmax(QK^T / sqrt(d_k)) V por lotes con una máscara booleana opcional. Construye también la máscara causal del decodificador.",
   "difficulty": "medium",
   "tags": [
     "attention",

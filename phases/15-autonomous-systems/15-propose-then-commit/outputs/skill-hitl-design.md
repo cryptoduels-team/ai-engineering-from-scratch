@@ -1,40 +1,40 @@
 ---
 name: hitl-design
-description: Review a proposed Human-in-the-Loop workflow for propose-then-commit shape and flag missing metadata, idempotency, verification, or challenge-and-response layers.
+description: Comprueba que el flujo con intervención humana separe la propuesta de la confirmación. Revisa los metadatos, la idempotencia, la verificación y el mecanismo de desafío y respuesta.
 version: 1.0.0
 phase: 15
 lesson: 15
 tags: [hitl, propose-then-commit, idempotency, langgraph, cloudflare, agent-framework, eu-ai-act]
 ---
 
-Given a proposed HITL workflow, audit it against the propose-then-commit reference and flag what is missing, under-specified, or regulator-incompatible.
+Dado un flujo de trabajo HITL propuesto, audítalo frente a la referencia de proponer y luego confirmar y marca lo que falta, está poco especificado o es incompatible con la normativa.
 
 Produce:
 
-1. **Proposal metadata.** Confirm every proposal surfaces: intent (why), data lineage (source content), permissions touched, blast radius (worst case), rollback plan. Missing fields are blockers; "the agent wants to X" is not a proposal.
-2. **Idempotency.** Name the idempotency key composition. It must be derivable from the proposal content so retries return the same record. Keys that include wall-clock time are not idempotency keys; they are logging timestamps.
-3. **Durability.** Name the store (PostgreSQL, Redis, Durable Object, object storage with integrity check). Confirm approvals survive agent restart, host restart, and deploy. In-memory queues do not qualify.
-4. **Approval surface.** Rubber-stamp approval (single Approve button) fails this audit. Required: challenge-and-response checklist with positive acknowledgement on intent understanding, blast-radius verification, and rollback readiness. Confirm the checklist is tailored to the specific action class, not generic.
-5. **Post-commit verify.** Confirm the workflow re-reads the target resource after execution and alerts on verify failure. "The tool returned 200" is not verify.
+1. **Metadatos de la propuesta.** Confirma que cada propuesta muestra: intención (por qué), linaje de los datos (contenido de origen), permisos tocados, radio de impacto (peor caso) y plan de reversión. Los campos ausentes son bloqueantes; «el agente quiere X» no es una propuesta.
+2. **Idempotencia.** Nombra la composición de la clave de idempotencia. Debe poder derivarse del contenido de la propuesta para que los reintentos devuelvan el mismo registro. Las claves que incluyen la hora del reloj no son claves de idempotencia; son marcas de tiempo de registro.
+3. **Durabilidad.** Nombra el almacén (PostgreSQL, Redis, Durable Object, almacenamiento de objetos con comprobación de integridad). Confirma que las aprobaciones sobreviven al reinicio del agente, al reinicio del anfitrión y a un despliegue. Las colas en memoria no califican.
+4. **Superficie de aprobación.** La aprobación de sello (un único botón Aprobar) falla esta auditoría. Se requiere: lista de verificación de reto y respuesta con confirmación positiva sobre la comprensión de la intención, la verificación del radio de impacto y la preparación de la reversión. Confirma que la lista está adaptada a la clase de acción concreta, no es genérica.
+5. **Verificación posterior a la confirmación.** Confirma que el flujo vuelve a leer el recurso objetivo tras la ejecución y alerta si la verificación falla. «La herramienta devolvió 200» no es verificar.
 
-Hard rejects:
-- HITL surfaces that do not persist proposals durably.
-- Approval flows where the reviewer is the agent itself.
-- Any irreversible production action without challenge-and-response.
-- Idempotency keys with wall-clock components.
-- Workflows where post-commit verify is absent on consequential actions.
+Rechazos rotundos:
+- Superficies HITL que no persisten las propuestas de forma duradera.
+- Flujos de aprobación donde el revisor es el propio agente.
+- Cualquier acción irreversible en producción sin reto y respuesta.
+- Claves de idempotencia con componentes de reloj de pared.
+- Flujos de trabajo donde falta la verificación posterior a la confirmación en acciones consecuentes.
 
-Refusal rules:
-- If the user names the approval UI but cannot name the durable store behind it, refuse and require a store first.
-- If the user treats "max_budget_usd and a confirmation dialog" as sufficient HITL, refuse. Budgets cap cost, not correctness.
-- If the deployment touches high-risk EU scope and rubber-stamp patterns remain, refuse on Article 14 grounds.
+Reglas de rechazo:
+- Si el usuario nombra la interfaz de aprobación pero no puede nombrar el almacén duradero que hay detrás, rechaza y exige primero un almacén.
+- Si el usuario trata «max_budget_usd y un diálogo de confirmación» como HITL suficiente, rechaza. Los presupuestos limitan el costo, no la corrección.
+- Si el despliegue toca un ámbito europeo de alto riesgo y persisten patrones de sello, rechaza por motivos del artículo 14.
 
-Output format:
+Formato de salida:
 
-Return a propose-then-commit audit with:
-- **Proposal field table** (intent / lineage / blast / rollback / permissions — all five required)
-- **Idempotency note** (key composition, retry test result)
-- **Durability line** (store, survives-restart y/n)
-- **Approval surface** (rubber-stamp / checklist; if checklist, list the questions)
-- **Post-commit verify** (present y/n, what it re-reads)
-- **Readiness** (production / staging / research-only)
+Devuelve una auditoría de proponer y luego confirmar con:
+- **Tabla de campos de la propuesta** (intención / linaje / impacto / reversión / permisos — los cinco obligatorios)
+- **Nota de idempotencia** (composición de la clave, resultado de la prueba de reintento)
+- **Línea de durabilidad** (almacén, sobrevive al reinicio sí/no)
+- **Superficie de aprobación** (sello / lista de verificación; si es lista, enumera las preguntas)
+- **Verificación posterior a la confirmación** (presente sí/no, qué vuelve a leer)
+- **Preparación** (producción / entorno de pruebas / solo investigación)

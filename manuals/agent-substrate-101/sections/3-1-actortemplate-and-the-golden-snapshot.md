@@ -2,13 +2,13 @@
 
 > Substrate hace snapshot de cada ActorTemplate una vez, y un actor creado después de eso arranca suspendido desde el snapshot, así que su primera llamada paga una restauración.
 
-La imagen de tu agente tarda varios segundos en importar sus librerías y cargar sus herramientas. Con un Deployment, cada pod nuevo paga esos segundos de nuevo. Substrate mueve ese costo al template. Inicia la imagen una vez, toma un snapshot, y crea cada actor nuevo desde ese snapshot. El costo no desaparece: la primera petición a un actor nuevo restaura el snapshot, y la restauración crece con la memoria que hay en él.
+La imagen de tu agente tarda varios segundos en importar sus librerías y cargar sus herramientas. Con un Deployment, cada pod nuevo paga esos segundos de nuevo. Substrate mueve ese costo al template. Inicia la imagen una vez, toma un snapshot, y crea cada actor nuevo desde ese snapshot. El costo no desaparece. La primera petición a un actor nuevo restaura el snapshot, y la restauración crece con la memoria del actor.
 
-Al terminar esta sección puedes escribir un ActorTemplate, comprobar que su golden snapshot existe, y predecir el tiempo de la primera llamada de un actor nuevo.
+Al terminar esta sección puedes escribir un ActorTemplate y comprobar que su golden snapshot existe. También puedes predecir el tiempo de la primera llamada de un actor nuevo.
 
 ## El template que usamos
 
-**ActorTemplate:** la descripción de un actor: sus contenedores, sus límites de recursos, sus volúmenes, los pools de workers en los que puede correr, y sus ajustes de snapshot. Un template pertenece a un atespace, y `ate-api-server` lo guarda en Postgres. No es un objeto de Kubernetes, así que `kubectl get` no lo lista.
+**ActorTemplate:** la descripción de un actor: sus contenedores, límites de recursos, volúmenes, pools de workers y ajustes de snapshot. Un template pertenece a un atespace, y `ate-api-server` lo guarda en Postgres. No es un objeto de Kubernetes, así que `kubectl get` no lo lista.
 
 Este es uno de los cinco templates de nuestras pruebas de resume. El actor es un servidor Go pequeño que sostiene 200 MiB de bytes aleatorios y cuenta sus peticiones.
 
@@ -63,7 +63,7 @@ note: Una línea de la traza. El tiempo y el nombre del evento al inicio de la l
 …Error: failed to update actor: rpc error: code = FailedPrecondition desc = actor must be ACTOR_STATE_SUSPENDED to change its actor template (got: ACTOR_STATE_RUNNING) 
 ```
 
-En el actor suspendido la actualización fue aceptada, y la siguiente llamada ejecutó la imagen nueva. El conteo en memoria volvió a empezar en 1, y también el conteo en el sistema de archivos raíz. El conteo en el volumen `durableDir` continuó en 4. Así que este movimiento conservó el volumen `durableDir` y descartó el viejo snapshot de memoria. Un movimiento con un volumen externo es un run para la próxima edición. Suspende primero, y espera un arranque en frío de la imagen nueva en la siguiente llamada.
+En el actor suspendido la actualización fue aceptada, y la siguiente llamada ejecutó la imagen nueva. El conteo en memoria volvió a empezar en 1, y también el conteo en el sistema de archivos raíz. El conteo en el volumen `durableDir` continuó en 4. Así que este movimiento conservó el volumen `durableDir` y descartó el viejo snapshot de memoria. Un movimiento con un volumen externo es una ejecución para la próxima edición. Suspende primero, y espera un arranque en frío de la imagen nueva en la siguiente llamada.
 
 ## El golden snapshot se construye una vez
 
@@ -97,7 +97,9 @@ Los timestamps muestran un resume de 9.84 segundos, porque el actor golden es el
 
 La compilación paga el arranque completo de tu aplicación, una vez.
 
-**Medimos** un template para un servidor Python en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con n=1. El servidor construye un dict de un millón de valores al iniciar. El golden tag estuvo listo 39.3 segundos después de `create actor-template`. El proceso tenía 32.9 segundos de edad en su primera petición, así que la mayor parte de ese tiempo fue el arranque de la aplicación bajo gVisor. Un actor nuevo de ese template luego respondió su primera llamada en una mediana de 0.63 segundos, con cinco actores nuevos. [La sección 3.3](#s-suspendactor-and-resumeactor) muestra el servidor.
+**Medimos** un template para un servidor Python en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con n=1. El servidor construye un dict de un millón de valores al iniciar. El golden tag estuvo listo 39.3 segundos después de `create actor-template`. El proceso tenía 32.9 segundos de edad en su primera petición. La mayor parte de ese tiempo fue el arranque de la aplicación bajo gVisor.
+
+Un actor nuevo de ese template luego respondió su primera llamada en una mediana de 0.63 segundos, con cinco actores nuevos. [La sección 3.3](#s-suspendactor-and-resumeactor) muestra el servidor.
 
 El golden tag no existe en el momento en que existe el template. En nuestras pruebas de resume listamos los cinco templates 21 segundos después de crearlos.
 
@@ -215,14 +217,14 @@ caption: Cada punto turquesa es la primera llamada de un actor nuevo, cinco por 
 
 Hasta 200 MiB la primera llamada cuesta casi lo mismo que un resume posterior. A 500 MiB y más arriba cuesta tres a cinco veces más, y la dispersión es amplia. No encontramos la causa de esa dispersión. Podemos decir dónde sostenía datos el nodo. Su directorio `snapshot-cache` tenía 1,765 MiB, y los cinco tamaños de snapshot de nuestros templates suman 1,760 MiB.
 
-Nuestra posición: el golden snapshot es un buen lugar para código de arranque lento y un mal lugar para memoria grande. Si tu template sostiene más de unos 200 MiB, envía una petición a cada actor nuevo antes de que lo haga un usuario. Usa una petición que no cambie estado: nuestro contador suma uno en cada llamada. Luego suspéndelo. Un resume posterior desde la copia del nodo sigue la línea baja.
+Nuestra posición: el golden snapshot es un buen lugar para código de arranque lento y un mal lugar para memoria grande. Si tu template sostiene más de unos 200 MiB, envía una petición a cada actor nuevo. Hazlo antes que cualquier usuario. Usa una petición que no cambie estado: nuestro contador suma uno en cada llamada. Luego suspéndelo. Un resume posterior desde la copia del nodo sigue la línea baja.
 
 ```takeaways
 - Fija la imagen de un template por digest, y fija ambos límites de recursos.
 - Dale a cada contenedor un wakeupProbe, para que el golden snapshot no necesite 20 segundos extra.
 - Espera la columna GOLDEN TAG antes de crear el primer actor.
 - Crea un template nuevo para código nuevo, suspende cada actor, y luego muévelo.
-- Envía una petición que no cambie estado a un actor nuevo grande antes de que lo haga un usuario.
+- Envía una petición que no cambie estado a un actor nuevo grande. Hazlo antes que un usuario.
 ```
 
 Sources: capture/lab/summary/resume-x86.json, capture/lab/C-resume-vs-size/tmpl-200.yaml, capture/lab/C-resume-vs-size/02-templates.txt, capture/lab/C-resume-vs-size/09-templates-at-start.txt, capture/lab/C-resume-vs-size/10-local.tsv, capture/lab/C-resume-vs-size/20-storage-footprint.txt, capture/lab/C-resume-vs-size/00-image.txt, capture/lab/B-lifecycle/00-actor-before.json, capture/lab/K-kagent/logs/actor-state-changes.tsv, capture/lab/summary/kagent-turns-x86.json, capture/lab/summary/footprint-x86.json, capture/lab/summary/validation-memory-x86.json, capture/lab/V-validation/02-python-runtime/10-python.tsv, capture/lab/V-validation/05-golden-race/10-race.tsv, capture/lab/V-validation/06-template-move/10-move.tsv. Agent Substrate v1.0.0: api/ateapi/v1/ateapi.proto (ActorTemplate, GoldenSnapshotMode, Snapshot, SnapshotOwner), cmd/ateapi/internal/controlapi/template_reconciler.go (goldenSnapshotWarmup), docs/reference/api-guide.md (The Golden Snapshot, Container Wakeup Probe, UpdateActor).

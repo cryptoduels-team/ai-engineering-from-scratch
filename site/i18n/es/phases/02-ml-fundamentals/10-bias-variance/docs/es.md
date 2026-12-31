@@ -2,10 +2,10 @@
 
 > Cada error de un modelo proviene de una de tres fuentes: sesgo, varianza o ruido. Solo puedes controlar las dos primeras.
 
-**Type:** Learn
-**Language:** Python
-**Prerequisites:** Fase 2, Lecciones 01-09 (fundamentos de ML, regresión, clasificación, evaluación)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 2, Lecciones 01-09 (fundamentos de ML, regresión, clasificación, evaluación)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -31,11 +31,11 @@ El sesgo mide qué tan lejos está la predicción promedio de tu modelo del valo
 Sesgo alto significa que el modelo es demasiado rígido para capturar el patrón real. Una línea recta ajustada a una parábola siempre fallará en capturar la curva, sin importar cuántos datos le des. Esto es subajuste (underfitting).
 
 ```
-High bias (underfitting):
-  Model always predicts roughly the same wrong thing.
-  Training error: HIGH
-  Test error: HIGH
-  Gap between them: SMALL
+Sesgo alto (subajuste):
+  El modelo siempre predice básicamente lo mismo y siempre se equivoca.
+  Error de entrenamiento: ALTO
+  Error de prueba: ALTO
+  Brecha entre ambos: PEQUEÑA
 ```
 
 ### Varianza: sensibilidad a los datos de entrenamiento
@@ -45,11 +45,11 @@ La varianza mide cuánto cambian tus predicciones cuando entrenas con diferentes
 Varianza alta significa que el modelo está ajustando el ruido en los datos de entrenamiento, no la señal subyacente. Un polinomio de grado 20 pasará por cada punto de entrenamiento pero oscilará de forma errática entre ellos. Esto es sobreajuste (overfitting).
 
 ```
-High variance (overfitting):
-  Model fits training data perfectly but fails on new data.
-  Training error: LOW
-  Test error: HIGH
-  Gap between them: LARGE
+Varianza alta (sobreajuste):
+  El modelo se ajusta perfectamento a los datos de entrenamiento pero falla con datos nuevos.
+  Error de entrenamiento: BAJO
+  Error de prueba: ALTO
+  Brecha entre ambos: GRANDE
 ```
 
 ### La descomposición
@@ -58,11 +58,11 @@ Para cualquier punto $x$, el error de predicción esperado bajo pérdida cuadrá
 
 ```math
 \begin{aligned}
-& \text{Expected Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise} \\[6pt]
-& \text{where:} \\
-& \quad \text{Bias}^2 = (\mathbb{E}[\hat{f}(x)] - f(x))^2 \\
-& \quad \text{Variance} = \mathbb{E}[(\hat{f}(x) - \mathbb{E}[\hat{f}(x)])^2] \\
-& \quad \text{Noise} = \mathbb{E}[(y - f(x))^2] \quad (\sigma^2)
+& \text{Error esperado} = \text{Sesgo}^2 + \text{Varianza} + \text{Ruido irreducible} \\[6pt]
+& \text{donde:} \\
+& \quad \text{Sesgo}^2 = (\mathbb{E}[\hat{f}(x)] - f(x))^2 \\
+& \quad \text{Varianza} = \mathbb{E}[(\hat{f}(x) - \mathbb{E}[\hat{f}(x)])^2] \\
+& \quad \text{Ruido} = \mathbb{E}[(y - f(x))^2] \quad (\sigma^2)
 \end{aligned}
 ```
 
@@ -71,14 +71,14 @@ Para cualquier punto $x$, el error de predicción esperado bajo pérdida cuadrá
 - $\mathbb{E}[\ldots]$ es el valor esperado sobre diferentes conjuntos de entrenamiento
 - $y$ es la etiqueta observada (función verdadera más ruido)
 
-El término de ruido es irreducible. Ningún modelo puede rendir mejor que $\sigma^2$ en datos ruidosos. Tu trabajo es encontrar el equilibrio adecuado entre $\text{bias}^2$ y la varianza.
+El término de ruido es irreducible. Ningún modelo puede rendir mejor que $\sigma^2$ en datos ruidosos. Tu trabajo es encontrar el equilibrio adecuado entre $\text{sesgo}^2$ y la varianza.
 
 ### Complejidad del modelo frente al error
 
 ```mermaid
 graph LR
-    A[Simple Model] -->|increase complexity| B[Sweet Spot]
-    B -->|increase complexity| C[Complex Model]
+    A[Modelo simple] -->|aumenta la complejidad| B[Punto óptimo]
+    B -->|aumenta la complejidad| C[Modelo complejo]
 
     style A fill:#f9f,stroke:#333
     style B fill:#9f9,stroke:#333
@@ -110,9 +110,9 @@ La teoría clásica dice: después del punto óptimo, más complejidad siempre p
 
 ```mermaid
 graph LR
-    A[Underfit Zone] --> B[Classical Sweet Spot]
-    B --> C[Interpolation Threshold]
-    C --> D[Double Descent - Error Drops Again]
+    A[Zona de subajuste] --> B[Punto óptimo clásico]
+    B --> C[Umbral de interpolación]
+    C --> D[Doble descenso: el error vuelve a bajar]
 
     style A fill:#fdd,stroke:#333
     style B fill:#dfd,stroke:#333
@@ -142,15 +142,15 @@ Para fines prácticos: si usas redes neuronales o ensambles de árboles grandes,
 
 ```mermaid
 flowchart TD
-    A[Compare train error vs test error] --> B{Large gap?}
-    B -->|Yes| C[High variance - overfitting]
-    B -->|No| D{Both errors high?}
-    D -->|Yes| E[High bias - underfitting]
-    D -->|No| F[Good fit]
+    A[Compara el error de entrenamiento con el de prueba] --> B{¿Brecha grande?}
+    B -->|Sí| C[Alta varianza - sobreajuste]
+    B -->|No| D{¿Ambos errores altos?}
+    D -->|Sí| E[Alto sesgo - subajuste]
+    D -->|No| F[Buen ajuste]
 
-    C --> G[More data / Regularize / Simpler model]
-    E --> H[More features / Complex model / Less regularization]
-    F --> I[Deploy]
+    C --> G[Más datos / Regularizar / Modelo más simple]
+    E --> H[Más características / Modelo complejo / Menos regularización]
+    F --> I[Despliega]
 ```
 
 | Síntoma | Diagnóstico | Solución |
@@ -200,24 +200,24 @@ Las curvas de aprendizaje grafican el error de entrenamiento y de validación en
 
 ```mermaid
 flowchart TD
-    subgraph HB["High Bias Learning Curve"]
+    subgraph HB["Curva de aprendizaje con alto sesgo"]
         direction LR
-        HB1["Small N: both errors high"]
-        HB2["Large N: both errors converge to HIGH error"]
+        HB1["N pequeña: ambos errores altos"]
+        HB2["N grande: ambos errores convergen a error ALTO"]
         HB1 --> HB2
     end
 
-    subgraph HV["High Variance Learning Curve"]
+    subgraph HV["Curva de aprendizaje con alta varianza"]
         direction LR
-        HV1["Small N: train low, test high (big gap)"]
-        HV2["Large N: gap shrinks but slowly"]
+        HV1["N pequeña: entrenamiento bajo, prueba alto (brecha grande)"]
+        HV2["N grande: la brecha se reduce pero despacio"]
         HV1 --> HV2
     end
 
-    subgraph GF["Good Fit Learning Curve"]
+    subgraph GF["Curva de aprendizaje con buen ajuste"]
         direction LR
-        GF1["Small N: some gap"]
-        GF2["Large N: both converge to LOW error"]
+        GF1["N pequeña: cierta brecha"]
+        GF2["N grande: ambos convergen a error BAJO"]
         GF1 --> GF2
     end
 ```
@@ -246,13 +246,13 @@ Ambos enfoques se complementan. El primero te dice si más datos ayudarán. El s
 
 ```mermaid
 flowchart TD
-    A[Model underperforming] --> B[Generate learning curve]
-    B --> C{Gap between train and val?}
-    C -->|Large gap, val still decreasing| D[More data will help]
-    C -->|Small gap, both high| E[More data will NOT help]
-    C -->|Large gap, val flat| F[Regularize or simplify]
-    E --> G[Generate validation curve]
-    G --> H[Try more complex model]
+    A[Modelo con bajo rendimiento] --> B[Genera la curva de aprendizaje]
+    B --> C{¿Brecha entre entrenamiento y validación?}
+    C -->|Brecha grande, validación <br/>aún bajando| D[Más datos ayudarán]
+    C -->|Brecha pequeña, ambos altos| E[Más datos NO ayudarán]
+    C -->|Brecha grande, validación plana| F[Regulariza o simplifica]
+    E --> G[Genera la curva de validación]
+    G --> H[Prueba un modelo más complejo]
 ```
 
 ```figure
@@ -310,7 +310,7 @@ total_error = np.mean(np.mean((predictions - y_true) ** 2, axis=1))
 - `mean_pred` es $\mathbb{E}[\hat{f}(x)]$ estimado a partir de muestras bootstrap
 - `bias_sq` es la brecha al cuadrado entre la predicción promedio y la verdad
 - `variance` es la dispersión promedio de las predicciones entre muestras bootstrap
-- `total_error` debería ser aproximadamente igual a $\text{bias}^2 + \text{variance} + \text{noise}$
+- `total_error` debería ser aproximadamente igual a $\text{sesgo}^2 + \text{varianza} + \text{ruido}$
 
 ### Paso 4: curvas de aprendizaje
 
@@ -333,7 +333,7 @@ def demo_learning_curves():
             test_mse = np.mean((test_pred - y_test) ** 2)
             train_errors.append(train_mse)
             test_errors.append(test_mse)
-        # Average over runs gives the learning curve point
+        # La media de las ejecuciones da el punto de la curva de aprendizaje
 ```
 
 Para un modelo con varianza alta (grado 5 con pocos datos), ves:
@@ -441,7 +441,7 @@ Esta lección produce: `outputs/prompt-model-diagnostics.md`
 
 2. Aumenta el tamaño del conjunto de entrenamiento de 30 a 300. ¿Cómo afecta esto a la componente de varianza? ¿Se desplaza el grado polinómico óptimo?
 
-3. Añade regularización L2 (regresión Ridge) al experimento. Para un polinomio fijo de grado alto (grado 15), haz un barrido de lambda de 0 a 100. Grafica $\text{bias}^2$ y la varianza como funciones de lambda.
+3. Añade regularización L2 (regresión Ridge) al experimento. Para un polinomio fijo de grado alto (grado 15), haz un barrido de lambda de 0 a 100. Grafica $\text{sesgo}^2$ y la varianza como funciones de lambda.
 
 4. Modifica la función verdadera de un polinomio a `sin(x)`. ¿Cómo cambia la descomposición sesgo-varianza? ¿Siguen existiendo un grado óptimo claro?
 

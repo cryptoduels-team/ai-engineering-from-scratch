@@ -2,10 +2,10 @@
 
 > Dale a un modelo un prompt de texto y una imagen, y obtén máscaras para cada objeto coincidente. SAM 3 convirtió eso en una sola pasada hacia adelante.
 
-**Type:** Use + Build
-**Languages:** Python
-**Prerequisites:** Phase 4 Lesson 07 (U-Net), Phase 4 Lesson 08 (Mask R-CNN), Phase 4 Lesson 18 (CLIP)
-**Time:** ~60 minutos
+**Tipo:** Usar + Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 lección 07 (U-Net), Fase 4 lección 08 (Mask R-CNN), Fase 4 lección 18 (CLIP)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -29,19 +29,19 @@ Esta lección trata sobre el cambio estructural que esto representa. La segmenta
 ```mermaid
 flowchart LR
     subgraph SAM1["SAM (2023)"]
-        A1["Image + point/box prompt"] --> A2["ViT encoder"] --> A3["Mask decoder"]
-        A3 --> A4["Mask for that prompt"]
+        A1["Imagen + prompt de punto/caja"] --> A2["Codificador ViT"] --> A3["Decodificador de máscaras"]
+        A3 --> A4["Máscara para ese prompt"]
     end
     subgraph GSAM2["Grounded SAM 2 (2024)"]
-        B1["Text"] --> B2["Grounding DINO"] --> B3["Boxes"] --> B4["SAM 2"] --> B5["Masks + tracking"]
-        B6["Image"] --> B2
+        B1["Texto"] --> B2["Grounding DINO"] --> B3["Cajas"] --> B4["SAM 2"] --> B5["Máscaras + seguimiento"]
+        B6["Imagen"] --> B2
         B6 --> B4
     end
     subgraph SAM3["SAM 3 (2025)"]
-        C1["Text OR image exemplar"] --> C2["Shared backbone"]
-        C3["Image"] --> C2
-        C2 --> C4["Image detector + memory tracker<br/>+ presence head"]
-        C4 --> C5["All matching masks<br/>+ instance IDs"]
+        C1["Texto o ejemplo de imagen"] --> C2["Backbone compartido"]
+        C3["Imagen"] --> C2
+        C2 --> C4["Detector de imágenes + rastreador de memoria<br/>+ cabeza de presencia"]
+        C4 --> C5["Todas las máscaras que coinciden<br/>+ IDs de instancia"]
     end
 
     style SAM1 fill:#e5e7eb,stroke:#6b7280
@@ -145,7 +145,7 @@ class ConceptDetection:
     instance_id: int
     box: tuple          # (x1, y1, x2, y2)
     score: float
-    mask_rle: str       # run-length encoded
+    mask_rle: str       # codificación por longitud de rachas
 
 
 def rle_encode(binary_mask):
@@ -247,7 +247,7 @@ Patrones de despliegue en producción:
 - **Anotación en tiempo real** — SAM 3 + la función de CVAT que usa la etiqueta como prompt de texto. Los anotadores seleccionan un nombre de etiqueta; SAM 3 preetiqueta cada instancia coincidente. Revisar y corregir.
 - **Analítica de video** — SAM 3.1 Object Multiplex para el tracking multiobjeto; alimenta los fotogramas al tracker basado en memoria.
 - **Robótica** — SAM 3 para manipulación de vocabulario abierto («recoge la taza roja»); se ejecuta como primitiva de planificación.
-- **Imagen médica** — SAM 3 con fine-tuning sobre conceptos médicos; requiere solicitar acceso en HF.
+- **Imagen médica** — SAM 3 con ajuste fino sobre conceptos médicos; requiere solicitar acceso en HF.
 
 Ultralytics integra SAM 3 en su paquete de Python:
 
@@ -271,7 +271,7 @@ Esta lección produce:
 
 1. **(Fácil)** Ejecuta SAM 3 en 10 imágenes con concept prompts que tú elijas. Compara con SAM 2 + Grounding DINO 1.5 en las mismas imágenes. Reporta qué conceptos pasó por alto cada modelo.
 2. **(Medio)** Construye una UI de «clic para incluir / clic para excluir» sobre SAM 3: un prompt de texto devuelve instancias candidatas; los clics del usuario determinan cuáles cuentan como positivas. Devuelve el conjunto final de conceptos como JSON.
-3. **(Difícil)** Haz fine-tuning de SAM 3 sobre un conjunto de conceptos personalizado (p. ej. 5 tipos de componentes electrónicos) con 20 imágenes etiquetadas cada uno. Compara con SAM 3 zero-shot en el mismo conjunto de prueba; mide la mejora en el IoU de las máscaras.
+3. **(Difícil)** Haz un ajuste fino de SAM 3 sobre un conjunto de conceptos personalizado (p. ej. 5 tipos de componentes electrónicos) con 20 imágenes etiquetadas cada uno. Compara con SAM 3 zero-shot en el mismo conjunto de prueba; mide la mejora en el IoU de las máscaras.
 
 ## Términos clave
 

@@ -1,31 +1,31 @@
 ---
 name: load-test-plan
-description: Design a realistic LLM load test — pick tool (LLMPerf, k6, GenAI-Perf, guidellm), build four patterns (steady, ramp, spike, soak), and gate in CI.
+description: Diseña una prueba de carga realista de LLM: elige herramienta (LLMPerf, k6, GenAI-Perf, guidellm), construye cuatro patrones (estable, rampa, pico, saturación sostenida) y define la compuerta en CI.
 version: 1.0.0
 phase: 17
 lesson: 22
 tags: [load-testing, llmperf, k6, genai-perf, guidellm, llm-locust, ci-gate]
 ---
 
-Given workload (endpoint, SLA for TTFT/TPOT/error), target scale (concurrency, RPS), and CI posture (PR gate or release-only), produce a load test plan.
+Dadas la carga (endpoint, SLA de TTFT/TPOT/error), la escala objetivo (concurrencia, RPS) y la postura de CI (compuerta por PR o solo en release), produce un plan de prueba de carga.
 
 Produce:
 
-1. Tool. LLMPerf for baseline runs; k6 + streaming extension for CI gates; GenAI-Perf for NVIDIA-reference runs; guidellm for large synthetic. LLM-Locust only if already on Locust.
-2. Prompt distribution. Mean + stddev input tokens from real traffic (if available) or published distribution (ShareGPT / HumanEval). Forbid loop-with-one-prompt.
-3. Four patterns. Steady, ramp, spike, soak. For each: target RPS, duration, expected failure mode.
-4. CI gate. Specific thresholds: TTFT P95 < X, 5xx < 5%, TPOT < Y. Runtime per PR: 3-5 min.
-5. Metric alignment. Note whether the reporting tool is GenAI-Perf-style (ITL excludes TTFT) or LLMPerf-style (ITL includes TTFT). Pick one and stay consistent.
-6. Output. A script file (k6 JS, LLMPerf CLI) committed to the repo.
+1. Herramienta. LLMPerf para ejecuciones de base; k6 + extensión de streaming para compuertas de CI; GenAI-Perf para ejecuciones de referencia de NVIDIA; guidellm para grandes volúmenes sintéticos. LLM-Locust solo si ya se usa Locust.
+2. Distribución de prompts. Media + desviación estándar de tokens de entrada a partir de tráfico real (si hay) o de una distribución publicada (ShareGPT / HumanEval). Prohíbe el bucle con un único prompt.
+3. Cuatro patrones. Estable, rampa, pico y saturación sostenida (soak). Para cada uno: RPS objetivo, duración y modo de fallo esperado.
+4. Compuerta de CI. Umbrales concretos: TTFT P95 < X, 5xx < 5%, TPOT < Y. Tiempo de ejecución por PR: 3-5 min.
+5. Alineación de métricas. Indica si la herramienta de informe es de estilo GenAI-Perf (ITL excluye TTFT) o de estilo LLMPerf (ITL incluye TTFT). Elige una y mantente coherente.
+6. Resultado. Un archivo de script (k6 JS, CLI de LLMPerf) versionado en el repo.
 
-Hard rejects:
-- Load test with uniform prompts. Refuse — the numbers lie.
-- Load test without streaming support. Refuse — LLM endpoints are streaming by default.
-- Comparing numbers across tools without acknowledging metric-definition differences. Refuse.
+Rechazos rotundos:
+- Prueba de carga con prompts uniformes. Recházala: los números mienten.
+- Prueba de carga sin soporte de streaming. Recházala: los endpoints LLM son de streaming por defecto.
+- Comparar números entre herramientas sin reconocer las diferencias de definición de métricas. Recházalo.
 
-Refusal rules:
-- If the team intends to run on Locust stock without LLM-Locust extension, refuse — GIL trap.
-- If CI gate budget is < 60s per PR, refuse full soak — propose a quick steady-state plus separate nightly soak.
-- If prompt distribution data is unavailable, require a documented published distribution (ShareGPT) and note the assumption.
+Reglas de rechazo:
+- Si el equipo pretende usar Locust estándar sin la extensión LLM-Locust, recházalo: trampa del GIL.
+- Si el presupuesto de la compuerta de CI es < 60s por PR, rechaza el soak completo: propón un estado estacionario rápido más un soak nocturno separado.
+- Si no hay datos de distribución de prompts, exige una distribución publicada documentada (ShareGPT) e indica la suposición.
 
-Output: a one-page plan with tool, prompt distribution, four patterns with targets, CI gate thresholds, metric alignment. End with the single CI output: PR green only if all thresholds met, 3-run stability.
+Resultado: un plan de una página con herramienta, distribución de prompts, cuatro patrones con objetivos, umbrales de la compuerta de CI y alineación de métricas. Termina con el único resultado de CI: PR en verde solo si se cumplen todos los umbrales, con estabilidad en 3 ejecuciones.

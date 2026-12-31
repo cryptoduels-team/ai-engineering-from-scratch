@@ -2,17 +2,17 @@
 
 > El mercado de inferencia de 2026 ya no es alquiler de tiempo de GPU. Se bifurca en silicio a medida (Groq, Cerebras, SambaNova), plataformas GPU (Baseten, Together, Fireworks, Modal) y marketplaces API-first (Replicate, DeepInfra). Fireworks subió precios $1/hr per GPU on May 1, 2026, and $4B de valoración sobre 10T+ tokens/día te dice que el modelo impulsado por volumen funciona. Baseten cerró $300M Series E at $5B en enero de 2026. La regla de posicionamiento competitivo es simple: Fireworks optimiza latencia, Together optimiza amplitud de catálogo, Baseten optimiza el acabado enterprise, Modal optimiza la DX Python-nativa, Replicate optimiza el alcance multimodal, Anyscale optimiza Python distribuido. Esta lección te da una matriz que puedes entregar a un fundador.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, comparador de juguete de economía por llamada)
-**Prerequisites:** Fase 17 · 01 (Plataformas LLM gestionadas), Fase 17 · 04 (Internos del motor de serving)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, comparador de juguete de economía por llamada)
+**Prerrequisitos:** Fase 17 · 01 (Plataformas LLM gestionadas), Fase 17 · 04 (Internos del motor de serving)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
 - Nombrar los tres segmentos de mercado (silicio a medida, plataformas GPU, API-first) y mapear cada proveedor a un segmento.
 - Explicar por qué el modelo de precios de API "por token" se comprime hacia la curva de costes del motor de serving, y no hacia la del hardware.
 - Calcular el coste efectivo por petición en al menos tres proveedores y explicar cuándo por minuto (Baseten, Modal) supera a por token.
-- Identificar qué plataforma es el valor por defecto adecuado para una carga de trabajo dada (serverless con ráfagas, throughput alto sostenido, variantes fine-tuned, multimodal).
+- Identificar qué plataforma es el valor por defecto adecuado para una carga de trabajo dada (serverless con ráfagas, rendimiento alto sostenido, variantes fine-tuned, multimodal).
 
 ## El problema
 
@@ -44,7 +44,7 @@ Esta lección modela los seis y te dice cuándo gana cada uno.
 
 - Más de 200 modelos, incluidos lanzamientos open-source a los pocos días de su publicación upstream.
 - 50-70% más barato que Replicate en modelos LLM equivalentes — el posicionamiento de "AI Native Cloud" se basa en volumen y catálogo.
-- Inferencia + fine-tuning + entrenamiento en una sola API.
+- Inferencia + ajuste fino + entrenamiento en una sola API.
 
 ### Baseten — optimizado para el acabado enterprise
 

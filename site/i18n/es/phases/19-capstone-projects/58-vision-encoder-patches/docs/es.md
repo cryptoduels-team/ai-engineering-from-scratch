@@ -2,10 +2,10 @@
 
 > Un modelo de visión que lee píxeles necesita un tokenizador para los píxeles. El patch embedding es ese tokenizador. Corta la imagen en una cuadrícula de cuadrados, aplana cada cuadrado, proyéctalo mediante una única capa lineal y añade una señal de posición 2D para que el transformer sepa dónde estaba cada cuadrado en la imagen original.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lecciones 30-37 de la Fase 19 (fundamentos del Track B)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lecciones 30-37 de la Fase 19 (fundamentos del Track B)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -24,13 +24,13 @@ El patch embedding resuelve esto con una única proyección lineal. Una imagen d
 
 ```mermaid
 flowchart LR
-  Image[224x224x3 image] --> Cut[cut into 16x16 patches]
-  Cut --> Grid[14x14 grid of patches]
-  Grid --> Flatten[flatten each patch]
-  Flatten --> Proj[linear projection]
-  Proj --> Tokens[196 tokens of dim hidden]
-  Tokens --> Pos[add 2D sinusoidal position]
-  Pos --> Out[final token sequence]
+  Image[imagen 224x224x3] --> Cut[dividir en parches 16x16]
+  Cut --> Grid[cuadrícula 14x14 de parches]
+  Grid --> Flatten[aplanar cada parche]
+  Flatten --> Proj[proyección lineal]
+  Proj --> Tokens[196 tokens de dimensión oculta]
+  Tokens --> Pos[sumar posición sinusoidal 2D]
+  Pos --> Out[secuencia final de tokens]
 ```
 
 ### Por qué parches y no píxeles

@@ -1,26 +1,26 @@
-# Load context within a character budget
+# Carga el contexto dentro de un presupuesto de caracteres
 
-**Stage 4 of 4.** Rust. Plan about 2 hours.
+**Etapa 4 de 4.** Rust. Planifica unas 2 horas.
 
-Discovery returns name and description. Activation appends the body only when the requested budget can hold the complete text. Refuse partial instructions rather than truncating in the middle of a constraint. The budget is characters, not a model-token estimate.
+El descubrimiento devuelve nombre y descripción. La activación agrega el cuerpo solo cuando el presupuesto solicitado puede contener el texto completo. Rechaza instrucciones parciales en lugar de truncar en medio de una restricción. El presupuesto es en caracteres, no una estimación de tokens de modelo.
 
 ```figure
 pj-skill-validator-4
 ```
 
-## Implementation boundary
+## Límite de implementación
 
 ```rust
 pub fn disclose(skill: &Skill, activate: bool, budget: usize) -> Result<String, Error>
 ```
 
-Primary reference: [Official reference](https://agentskills.io/specification).
+Referencia principal: [Referencia oficial](https://agentskills.io/specification).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 3](../../03-contain-resource-paths/docs/en.md) first.
+Antes de programar, repasa [Propiedad y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 3](../../03-contain-resource-paths/docs/en.md).
 
-Discovery loads metadata only; activation appends instructions. The CLI can then append one explicit reference if the complete context fits. Count characters, not bytes or model tokens, and never truncate half an instruction.
+El descubrimiento carga solo metadatos; la activación agrega instrucciones. La CLI puede entonces agregar una referencia explícita si el contexto completo cabe. Cuenta caracteres, no bytes ni tokens de modelo, y nunca trunces la mitad de una instrucción.
 
 ```text
 metadata length=80; body=120; separators=2
@@ -28,25 +28,25 @@ activation needs 202 characters
 budget 200 -> Limit
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Assemble the complete context before comparing its character count with the budget. Include separators and requested resource text.
+Ensambla el contexto completo antes de comparar su número de caracteres con el presupuesto. Incluye los separadores y el texto del recurso solicitado.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-validator --stage 4 --path learning-artifacts/skill-validator
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando aprueben las etapas acumulativas, ejecuta tu artefacto con la muestra original desde la raíz del repositorio:
 
 ```bash
 rustc --edition=2021 learning-artifacts/skill-validator/cli.rs -o learning-artifacts/skill-validator/validator
 learning-artifacts/skill-validator/validator projects/skill-validator/examples/orchard-release 2000 --activate references/restore.md
 ```
 
-The parser accepts plain single-line values and JSON-compatible quoted strings. It intentionally rejects multiline YAML, aliases, tags and flow collections. Discovery and activated context use character budgets, not model tokens. Existing canonical paths must remain within the supplied skill directory.
+El analizador acepta valores simples de una línea y cadenas entre comillas compatibles con JSON. Rechaza a propósito YAML multilínea, alias, etiquetas y colecciones de flujo. El descubrimiento y el contexto activado usan presupuestos de caracteres, no tokens de modelo. Las rutas canónicas existentes deben permanecer dentro del directorio de la skill suministrado.
 
-## Investigate next
+## Investiga a continuación
 
-How would you expose a tokenizer-based budget without confusing it with this character limit?
+¿Cómo expondrías un presupuesto basado en un tokenizador sin confundirlo con este límite de caracteres?

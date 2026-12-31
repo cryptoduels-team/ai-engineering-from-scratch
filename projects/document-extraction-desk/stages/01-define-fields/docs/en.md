@@ -1,71 +1,71 @@
-# Define the fields before extracting values
+# Define los campos antes de extraer valores
 
-**Type:** Build
-**Language:** Python
-**Stage:** 1 of 4
-**Time:** ~2 hours, after the linked prerequisites
-**Prerequisites:** [development environment](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+**Tipo:** Construcción
+**Lenguaje:** Python
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas, después de los requisitos previos enlazados
+**Requisitos previos:** [entorno de desarrollo](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-This stage contributes to Document Extraction Review Desk: extract structured fields from a text document, inspect exact source spans, and approve ambiguous values before export.
+Esta etapa contribuye a Document Extraction Review Desk: extraer campos estructurados de un documento de texto, inspeccionar los tramos exactos de origen y aprobar los valores ambiguos antes de exportar.
 
-Your public contract is `validate_schema(schema)`. The supplied CLI and sample files live in your workspace; implement the domain functions in `main.py`. Keep their signatures so another application can call the same boundary.
+Tu contrato público es `validate_schema(schema)`. La CLI y los archivos de muestra suministrados viven en tu espacio de trabajo; implementa las funciones del dominio en `main.py`. Conserva sus firmas para que otra aplicación pueda llamar al mismo límite.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-The schema is the agreement between the document reader and the consuming application. Each field has a stable machine name, accepted line labels, a type and a required flag. A label may belong to only one field; otherwise a source line would have two incompatible destinations before any model is involved.
+El esquema es el acuerdo entre el lector de documentos y la aplicación que consume. Cada campo tiene un nombre de máquina estable, etiquetas de línea admitidas, un tipo y un indicador de obligatorio. Una etiqueta puede pertenecer a un solo campo; si no, una línea de origen tendría dos destinos incompatibles antes de que intervenga ningún modelo.
 
-Keep schema validation separate from extraction. A missing required value is a document issue, while an invalid field type is an authoring issue. That distinction produces a useful error rather than an empty answer that looks successful.
+Mantén la validación del esquema separada de la extracción. Un valor obligatorio ausente es un problema del documento, mientras que un tipo de campo inválido es un problema de autoría. Esa distinción produce un error útil en lugar de una respuesta vacía que parece exitosa.
 
-| Field | Labels | Type | Required |
+| Campo | Etiquetas | Tipo | Obligatorio |
 |---|---|---|---|
-| requester | Requester, Requested by | text | yes |
-| seats | Seats, Attendees | integer | yes |
-| delivery | Delivery, Delivery date | date | yes |
+| requester | Requester, Requested by | text | sí |
+| seats | Seats, Attendees | integer | sí |
+| delivery | Delivery, Delivery date | date | sí |
 
-## Predict before running
+## Anticipa el resultado antes de ejecutar el código
 
-Add the label Seats to two fields and predict where the program should stop. No source reading is needed to find this conflict.
+Añade la etiqueta Seats a dos campos y predice dónde debe detenerse el programa. No hace falta leer el origen para encontrar este conflicto.
 
 ```figure
 pj-document-extraction-desk-1
 ```
 
-Change the figure input and check the computed values. Relate one changed result to a line in your implementation; the figure is an explanatory model, not a replacement for the real program.
+Cambia la entrada de la figura y comprueba los valores calculados. Relaciona un resultado modificado con una línea de tu implementación; la figura es un modelo explicativo, no un sustituto del programa real.
 
-## Build and verify
+## Construye y verifica
 
-From the repository root, initialize once. This copies public types, function stubs, a real command wrapper and original sample input. A fresh first-stage run should fail because the domain functions are not implemented.
+Desde la raíz del repositorio, inicializa una vez. Esto copia tipos públicos, esqueletos de funciones, un envoltorio de comandos real y datos de entrada originales. Una primera ejecución de la etapa 1 debe fallar porque las funciones del dominio no están implementadas.
 
 ```bash
 python3 scripts/project_test.py document-extraction-desk --init my-document-extraction-desk
 python3 scripts/project_test.py document-extraction-desk --stage 1 --path my-document-extraction-desk --strict
 ```
 
-Implement the contract with the standard library. Trace the worked example by hand first. Keep caller inputs unchanged and reject malformed data with an actionable error. Tests import your workspace, never the reference solution.
+Implementa el contrato con la biblioteca estándar. Recorre antes el ejemplo resuelto a mano. Mantén intactas las entradas del llamador y rechaza los datos mal formados con un error que indique qué hacer. Las pruebas importan tu espacio de trabajo, nunca la solución de referencia.
 
-## Hint ladder
+## Pistas progresivas
 
-1. Validate field shapes before iterating labels.
-2. Track field names and normalized label identities separately.
-3. Preserve display labels while comparing their case-folded form.
+1. Valida la forma de los campos antes de recorrer las etiquetas.
+2. Lleva por separado los nombres de campo y las identidades normalizadas de las etiquetas.
+3. Conserva las etiquetas de presentación al comparar su forma sin mayúsculas.
 
-## What you should see
+## Resultado esperado
 
-At this stage the grader reports real passing tests for stages 1 through 1. After completing all four stages, run the shipped tool on the supplied sample, then substitute your own input:
+En esta etapa, el calificador informa pruebas reales superadas de la etapa 1 a la 1. Después de completar las cuatro etapas, ejecuta la herramienta provista con la muestra suministrada y luego sustituye por tu propia entrada:
 
 ```bash
 cd my-document-extraction-desk
 python3 cli.py sample.txt --schema schema.json --output output/review.html
 ```
 
-The final artifact is a local HTML review desk that downloads source-bound approval decisions and an approved JSON value map. Open the HTML and inspect the companion JSON instead of trusting an exit code alone. Change one input and explain exactly which result must change.
+El artefacto final es una mesa de revisión HTML local que descarga decisiones de aprobación ligadas al origen y un mapa de valores JSON aprobado. Abre el HTML e inspecciona el JSON que lo acompaña en lugar de confiar solo en un código de salida. Cambia una entrada y explica exactamente qué resultado debe cambiar.
 
-## Extend it
+## Amplía la solución
 
-Add an optional contact field and show why its absence must not block required-field completion.
+Añade un campo opcional de contacto y muestra por qué su ausencia no debe bloquear la completitud de los campos obligatorios.
 
-Scope: The core consumes UTF-8 text and explicitly labelled fields; it does not claim OCR or PDF parsing. External OCR or model adapters may supply proposals through --proposals, but every quote and offset is checked. Correct provenance alone does not establish correct field meaning.
+Alcance: el núcleo consume texto UTF-8 y campos etiquetados de forma explícita; no afirma hacer OCR ni analizar PDF. Los adaptadores externos de OCR o de modelo pueden aportar propuestas mediante --proposals, pero se comprueba cada cita y cada desplazamiento. Una procedencia correcta por sí sola no establece el significado correcto del campo.
 
-Primary reference: [Python regular expression match offsets](https://docs.python.org/3/library/re.html#match-objects). The implementation and exercise data are original teaching examples.
+Referencia principal: [desplazamientos de coincidencia de expresiones regulares en Python](https://docs.python.org/3/library/re.html#match-objects). La implementación y los datos del ejercicio son ejemplos didácticos originales.

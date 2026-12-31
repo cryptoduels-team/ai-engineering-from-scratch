@@ -2,7 +2,7 @@
   "id": "q-learning-update",
   "title": "Actualizaciones de Q-learning y SARSA",
   "kind": "implement",
-  "summary": "Una actualización tabular de Q-learning o SARSA sin bootstrap en un paso terminal, y acciones epsilon-greedy de un rng sembrado con desempates por índice menor.",
+  "summary": "Actualiza tablas de Q-learning o SARSA sin valor futuro en estados terminales. Elige acciones ε-voraces con semilla fija y desempata por el índice menor.",
   "difficulty": "easy",
   "tags": [
     "reinforcement-learning",

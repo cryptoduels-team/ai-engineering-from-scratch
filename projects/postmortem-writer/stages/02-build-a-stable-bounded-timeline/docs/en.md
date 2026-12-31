@@ -1,56 +1,56 @@
-# Build a stable bounded timeline
+# Construye una línea de tiempo acotada y estable
 
 > event b at 5, event a at 1 -> a then b
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 2 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
 
-## Separate ingestion order from timeline order
+## Separa el orden de ingesta del orden de la línea de tiempo
 
-Logs can arrive out of order. A timeline orders the observed events without claiming that time order proves causality. Copy the input so another consumer can still inspect arrival order. Use event ID as the tie-breaker when two events share a second.
+Los registros pueden llegar desordenados. Una línea de tiempo ordena los eventos observados sin afirmar que el orden temporal pruebe causalidad. Copia la entrada para que otro consumidor pueda seguir inspeccionando el orden de llegada. Usa el id de evento como desempate cuando dos eventos comparten un segundo.
 
-## Work through one case
+## Resuelve un caso
 
-Suppose b arrives at second 35, a at second 0 and c at second 35. Sorting yields a, b, c. With a horizon of 30, the operation fails instead of dropping b and c. A dropped event could be the observation that contradicts the draft explanation.
+Supón que b llega en el segundo 35, a en el segundo 0 y c en el segundo 35. Al ordenar se obtiene a, b, c. Con un horizonte de 30, la operación falla en lugar de descartar b y c. Un evento descartado podría ser la observación que contradice la explicación del borrador.
 
 ```figure
 pj-postmortem-writer-2
 ```
 
-## Your task
+## Tu tarea
 
 ```go
 func Timeline(events []Event,horizon int)([]Event,error)
 ```
 
-Implement these public signatures in your workspace. Keep invalid input separate from a budget limit or state conflict. Preserve the original evidence or input record whenever an operation fails. Tests load your workspace directly, so implementing a different function in the checked-in solution does not advance your stage.
+Implementa estas firmas públicas en tu espacio de trabajo. Mantén la entrada inválida separada de un límite de presupuesto o de un conflicto de estado. Conserva la evidencia o el registro de entrada original cada vez que una operación falla. Las pruebas cargan tu espacio de trabajo directamente, así que implementar una función distinta en la solución versionada no hace avanzar tu etapa.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py postmortem-writer --stage 2 --path /tmp/postmortem-writer-work
 ```
 
-The stage checks Ordered, Tied, NoMutation, Bound, Empty. Use the failing case to locate the invariant you violated. Passing the normal example alone does not establish the boundary behavior.
+La etapa comprueba Ordered, Tied, NoMutation, Bound, Empty. Usa el caso que falla para localizar el invariante que violaste. Aprobar solo el ejemplo normal no demuestra el comportamiento límite.
 
-## Implementation hints
+## Pistas de implementación
 
-Validate the horizon and every event time first. Copy the slice, then sort with second as the primary key and ID as the secondary key. Check both the output order and the unchanged input in your tests.
+Valida primero el horizonte y el tiempo de cada evento. Copia el slice y luego ordena con el segundo como clave primaria y el id como clave secundaria. Comprueba en tus pruebas tanto el orden de salida como la entrada sin cambios.
 
-Start with one valid record, then add the rejection case before optimizing. Keep source data unchanged on failure so the caller can diagnose what happened. Use the smallest function that expresses the boundary; an extra framework would hide the mechanism you are learning.
+Empieza con un registro válido y añade el caso de rechazo antes de optimizar. Mantén los datos de origen sin cambios cuando algo falla para que quien llama pueda diagnosticar qué ocurrió. Usa la función más pequeña que exprese el límite; un framework extra ocultaría el mecanismo que estás aprendiendo.
 
-## Check your understanding
+## Comprueba tu comprensión
 
-What happens to the same three records with a horizon of exactly 35? Add a tied timestamp in a different arrival position and prove that the final packet is identical.
+¿Qué les pasa a esos mismos tres registros con un horizonte de exactamente 35? Añade una marca de tiempo empatada en otra posición de llegada y demuestra que el paquete final es idéntico.
 
-Write your prediction before running the test. If the result surprises you, trace the input through validation, state construction and output. A passing reference implementation is a comparison tool; your own workspace must pass the cumulative grader to establish completion.
+Escribe tu predicción antes de ejecutar la prueba. Si el resultado te sorprende, sigue la entrada por la validación, la construcción de estado y la salida. Una implementación de referencia que pasa es una herramienta de comparación; tu propio espacio de trabajo debe pasar el evaluador acumulado para dar la etapa por completa.
 
-## Use it with your own data
+## Prueba la solución con tus propios datos
 
-`--events FILE --review FILE --out DIRECTORY` produces index.html, packet.json and packet.txt. Run the supplied files with `--events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. With no arguments, the CLI prints a small original fixture. Evidence checks establish source provenance; causal judgment and reviewer identity remain human responsibilities.
+`--events FILE --review FILE --out DIRECTORY` produce index.html, packet.json y packet.txt. Ejecuta los archivos provistos con `--events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. Sin argumentos, la CLI imprime un pequeño fixture original. Las comprobaciones de evidencia establecen la procedencia de la fuente; el juicio causal y la identidad de quien revisa siguen siendo responsabilidad humana.
 
-## Sources
+## Fuentes
 
 [Google SRE postmortem practice](https://sre.google/workbook/postmortem-culture/).

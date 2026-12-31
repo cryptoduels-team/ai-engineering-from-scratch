@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la propiedad definitoria de una función convexa?",
+      "options": [
+        "Tiene exactamente un punto crítico",
+        "El segmento de recta entre dos puntos cualesquiera de su gráfica queda por encima o sobre la gráfica",
+        "Su derivada siempre es positiva",
+        "Solo puede definirse en los números reales positivos"
+      ],
+      "correct": 1,
+      "explanation": "Una función es convexa si para dos puntos cualesquiera x, y y cualquier t en [0,1]: f(tx + (1-t)y) <= t*f(x) + (1-t)*f(y). Geométricamente, la cuerda entre dos puntos cualesquiera de la gráfica nunca queda por debajo de la propia gráfica."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál de estos problemas de aprendizaje automático tiene un paisaje de pérdida convexo?",
+      "options": [
+        "Entrenar una red neuronal de 3 capas con activaciones ReLU",
+        "Factorización de matrices para recomendación",
+        "Agrupamiento k-means",
+        "Regresión logística con pérdida de entropía cruzada"
+      ],
+      "correct": 3,
+      "explanation": "La regresión logística tiene una pérdida convexa (la log-loss es convexa con respecto a los pesos). Las redes neuronales, k-means y la factorización de matrices son todos problemas no convexos. En los problemas convexos, cualquier mínimo local es el mínimo global."
+    },
+    {
+      "stage": "post",
+      "question": "¿En cuántos pasos converge el método de Newton al mínimo de f(x) = 5x^2 + 3x + 1?",
+      "options": [
+        "Alrededor de 100 pasos",
+        "1 paso (es exacto para funciones cuadráticas)",
+        "Alrededor de 10 pasos",
+        "Depende de la tasa de aprendizaje"
+      ],
+      "correct": 1,
+      "explanation": "El método de Newton ajusta una aproximación cuadrática local y salta directamente a su mínimo. Para una función realmente cuadrática, la aproximación es exacta, de modo que el método de Newton converge en un solo paso sin importar el punto de partida."
+    },
+    {
+      "stage": "post",
+      "question": "En las condiciones de KKT, ¿qué significa la 'holgura complementaria' (lambda_i * g_i(x) = 0)?",
+      "options": [
+        "Todas las restricciones deben estar activas en el óptimo",
+        "O bien la restricción está activa (g_i = 0) o bien su multiplicador es cero (lambda_i = 0) — una restricción inactiva no tiene ningún efecto",
+        "Los gradientes de todas las restricciones deben ser ortogonales",
+        "El lagrangiano siempre es cero en el óptimo"
+      ],
+      "correct": 1,
+      "explanation": "La holgura complementaria significa que cada restricción está o bien activa (g_i = 0, situada en la frontera) o bien es irrelevante (lambda_i = 0, sin afectar la solución). En las SVM, por eso solo los vectores de soporte (las restricciones activas con lambda_i > 0) determinan la frontera de decisión."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué SGD encuentra buenas soluciones en paisajes de redes neuronales no convexos a pesar de la falta de garantías de convexidad?",
+      "options": [
+        "SGD siempre encuentra el mínimo global",
+        "La función de pérdida es irrelevante para el rendimiento del modelo",
+        "En altas dimensiones, la mayoría de los puntos críticos son puntos de silla (no mínimos locales malos), y el ruido de SGD ayuda a escapar de ellos",
+        "Las redes neuronales son secretamente convexas en altas dimensiones"
+      ],
+      "correct": 2,
+      "explanation": "En espacios de parámetros de alta dimensión, los puntos críticos aleatorios son abrumadoramente puntos de silla. Los pocos mínimos locales que existen tienden a tener valores de pérdida cercanos al mínimo global. El ruido estocástico de SGD ayuda a escapar de los puntos de silla, y la sobreparametrización suaviza el paisaje."
+    }
+  ]
+}

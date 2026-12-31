@@ -2,10 +2,10 @@
 
 > El truco de Goodfellow en 2014 fue saltarse por completo la densidad. Dos redes. Una genera fakes. Otra los caza. Pelean hasta que los fakes son indistinguibles de lo real. No debería funcionar. A menudo no funciona. Cuando funciona, las muestras siguen siendo las más nítidas de la literatura para dominios estrechos.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 3 · 02 (Backprop), Fase 3 · 08 (Optimizadores), Fase 8 · 02 (VAE)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 3 · 02 (Backprop), Fase 3 · 08 (Optimizadores), Fase 8 · 02 (VAE)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -16,14 +16,14 @@ La idea de Goodfellow: entrenar un clasificador $D(x)$ para distinguir imágenes
 Esto es entrenamiento adversarial. La matemática es un juego minimax:
 
 ```math
-\min_G \max_D \; \mathbb{E}_{\text{real}}[\log D(x)] + \mathbb{E}_{\text{fake}}[\log(1 - D(G(z)))]
+\min_G \max_D \; \mathbb{E}_{\text{real}}[\log D(x)] + \mathbb{E}_{\text{falso}}[\log(1 - D(G(z)))]
 ```
 
 En 2026 las GANs ya no son el generador SOTA (la difusión y el flow matching se comieron esa corona). Pero StyleGAN 2/3 siguen siendo los modelos de rostros más nítidos jamás publicados, los discriminadores GAN se usan como *pérdidas perceptuales* en el entrenamiento de difusión, y el entrenamiento adversarial impulsa las destilaciones rápidas de 1 paso (SDXL-Turbo, SD3-Turbo, LCM) que permiten poner la difusión en tiempo real en producción.
 
 ## El concepto
 
-![GAN training: generator and discriminator in minimax](../assets/gan.svg)
+![Entrenamiento de una GAN: generador y discriminador en un juego minimax](../assets/gan.svg)
 
 **Generador $G(z)$.** Mapea un vector de ruido $z \sim \mathcal{N}(0, I)$ a una muestra $\hat{x}$. Una red con forma de decodificador (densa o de convolución transpuesta).
 
@@ -31,8 +31,8 @@ En 2026 las GANs ya no son el generador SOTA (la difusión y el flow matching se
 
 **Pérdida.** Dos actualizaciones alternantes:
 
-- **Entrenar $D$:** $\text{loss}_D = -[ \log D(x) + \log(1 - D(G(z))) ]$. Binary cross-entropy con real=1, fake=0.
-- **Entrenar $G$:** $\text{loss}_G = -\log D(G(z))$. Esta es la forma *no saturante* que usó Goodfellow (la original, $\log(1 - D(G(z)))$, satura y mata los gradientes cuando $D$ está seguro).
+- **Entrenar $D$:** $\text{pérdida}_D = -[ \log D(x) + \log(1 - D(G(z))) ]$. Entropía cruzada binaria con las etiquetas real=1 y falsa=0.
+- **Entrenar $G$:** $\text{pérdida}_G = -\log D(G(z))$. Esta es la forma *no saturante* que usó Goodfellow (la original, $\log(1 - D(G(z)))$, satura y mata los gradientes cuando $D$ está seguro).
 
 **Bucle de entrenamiento.** Un paso de $D$, un paso de $G$. Repetir.
 
@@ -130,7 +130,7 @@ Guarda `outputs/skill-gan-debugger.md`. La skill toma una ejecución de GAN que 
 ## Ejercicios
 
 1. **Fácil.** Ejecuta `code/main.py` con la configuración por defecto. Luego fija `D_LR = 5 * G_LR` y vuelve a ejecutar. ¿Qué tan rápido colapsa la pérdida de G a una constante?
-2. **Medio.** Reemplaza la pérdida BCE de Goodfellow por la pérdida WGAN: $\text{loss}_D = \mathbb{E}[D(\text{fake})] - \mathbb{E}[D(\text{real})]$, $\text{loss}_G = -\mathbb{E}[D(\text{fake})]$, y recorta los pesos de D a `[-0.01, 0.01]`. ¿Es más estable el entrenamiento? Compara la convergencia en tiempo de reloj (wall-clock).
+2. **Medio.** Reemplaza la pérdida BCE de Goodfellow por la pérdida WGAN: $\text{pérdida}_D = \mathbb{E}[D(\text{falso})] - \mathbb{E}[D(\text{real})]$, $\text{pérdida}_G = -\mathbb{E}[D(\text{falso})]$, y recorta los pesos de D a `[-0.01, 0.01]`. ¿Es más estable el entrenamiento? Compara la convergencia en tiempo de reloj (wall-clock).
 3. **Difícil.** Extiende el ejemplo 1-D a datos 2-D (mezcla de 8 gaussianas en un anillo). Registra cuántos de los 8 modos captura el generador en los pasos 1k, 5k, 10k. Implementa discriminación por minibatch y vuelve a medir.
 
 ## Términos clave

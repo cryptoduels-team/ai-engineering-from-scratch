@@ -1,56 +1,56 @@
-# Publish a deterministic incident packet
+# Publica un paquete de incidente determinista
 
 > validated claim + ordered evidence -> one complete packet
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 4 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
 
-## Publish a packet that exposes unfinished review
+## Publica un paquete que expone la revisión pendiente
 
-The text packet, HTML desk and JSON receipt describe the same validated input. The HTML includes source links, physical line locators, reported impact, claim decisions and owned follow-up actions. Pending claims and unassigned work remain visible rather than disappearing from the final report.
+El paquete de texto, la mesa HTML y el recibo JSON describen la misma entrada validada. El HTML incluye enlaces a las fuentes, localizadores de línea físicos, el impacto declarado, las decisiones sobre las afirmaciones y las acciones de seguimiento con responsable. Las afirmaciones pendientes y el trabajo sin asignar siguen visibles en lugar de desaparecer del informe final.
 
-## Work through one case
+## Resuelve un caso
 
-Run `go run . --events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. Open index.html and follow e2 back to its exact log line. To approve a claim, copy SourceSHA256 from packet.json into sourceSHA256 in the review file, set state to approved and provide a reviewer label, then rebuild.
+Ejecuta `go run . --events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. Abre index.html y sigue e2 hasta su línea exacta del registro. Para aprobar una afirmación, copia SourceSHA256 de packet.json en sourceSHA256 del archivo de revisión, fija state en approved y proporciona una etiqueta de revisor; luego reconstruye.
 
 ```figure
 pj-postmortem-writer-4
 ```
 
-## Your task
+## Tu tarea
 
 ```go
 func Report(events []Event,claims []Claim,maxClaims int)(string,error)
 ```
 
-Implement these public signatures in your workspace. Keep invalid input separate from a budget limit or state conflict. Preserve the original evidence or input record whenever an operation fails. Tests load your workspace directly, so implementing a different function in the checked-in solution does not advance your stage.
+Implementa estas firmas públicas en tu espacio de trabajo. Mantén la entrada inválida separada de un límite de presupuesto o de un conflicto de estado. Conserva la evidencia o el registro de entrada original cada vez que una operación falla. Las pruebas cargan tu espacio de trabajo directamente, así que implementar una función distinta en la solución versionada no hace avanzar tu etapa.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py postmortem-writer --stage 4 --path /tmp/postmortem-writer-work
 ```
 
-The stage checks Packet, Limit, InvalidAtomic, Escaped, Deterministic. Use the failing case to locate the invariant you violated. Passing the normal example alone does not establish the boundary behavior.
+La etapa comprueba Packet, Limit, InvalidAtomic, Escaped, Deterministic. Usa el caso que falla para localizar el invariante que violaste. Aprobar solo el ejemplo normal no demuestra el comportamiento límite.
 
-## Implementation hints
+## Pistas de implementación
 
-Call Verify for every claim before producing output, then order the timeline. Reject claim counts above the cap. HTML uses Go templates so a message containing a script tag remains text. Approval identity is a supplied label, not an authenticated signature.
+Llama a Verify para cada afirmación antes de producir la salida y luego ordena la línea de tiempo. Rechaza los recuentos de afirmaciones por encima del máximo. El HTML usa plantillas de Go para que un mensaje con una etiqueta script siga siendo texto. La identidad de aprobación es una etiqueta suministrada, no una firma autenticada.
 
-Start with one valid record, then add the rejection case before optimizing. Keep source data unchanged on failure so the caller can diagnose what happened. Use the smallest function that expresses the boundary; an extra framework would hide the mechanism you are learning.
+Empieza con un registro válido y añade el caso de rechazo antes de optimizar. Mantén los datos de origen sin cambios cuando algo falla para que quien llama pueda diagnosticar qué ocurrió. Usa la función más pequeña que exprese el límite; un framework extra ocultaría el mecanismo que estás aprendiendo.
 
-## Check your understanding
+## Comprueba tu comprensión
 
-Change a log byte after approval and confirm the build fails with a source conflict. The integration tests also reject fabricated quotations and missing timestamps. Connect a log exporter to JSONL as an extension; preserve the evidence contract rather than adding invented causal explanations.
+Cambia un byte del registro después de la aprobación y confirma que la compilación falla con un conflicto de fuente. Las pruebas de integración también rechazan citas textuales fabricadas y marcas de tiempo ausentes. Conecta un exportador de registros a JSONL como ampliación; conserva el contrato de evidencia en lugar de añadir explicaciones causales inventadas.
 
-Write your prediction before running the test. If the result surprises you, trace the input through validation, state construction and output. A passing reference implementation is a comparison tool; your own workspace must pass the cumulative grader to establish completion.
+Escribe tu predicción antes de ejecutar la prueba. Si el resultado te sorprende, sigue la entrada por la validación, la construcción de estado y la salida. Una implementación de referencia que pasa es una herramienta de comparación; tu propio espacio de trabajo debe pasar el evaluador acumulado para dar la etapa por completa.
 
-## Use it with your own data
+## Prueba la solución con tus propios datos
 
-`--events FILE --review FILE --out DIRECTORY` produces index.html, packet.json and packet.txt. Run the supplied files with `--events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. With no arguments, the CLI prints a small original fixture. Evidence checks establish source provenance; causal judgment and reviewer identity remain human responsibilities.
+`--events FILE --review FILE --out DIRECTORY` produce index.html, packet.json y packet.txt. Ejecuta los archivos provistos con `--events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. Sin argumentos, la CLI imprime un pequeño fixture original. Las comprobaciones de evidencia establecen la procedencia de la fuente; el juicio causal y la identidad de quien revisa siguen siendo responsabilidad humana.
 
-## Sources
+## Fuentes
 
 [Google SRE postmortem practice](https://sre.google/workbook/postmortem-culture/).

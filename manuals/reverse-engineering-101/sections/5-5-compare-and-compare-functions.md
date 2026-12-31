@@ -1,6 +1,6 @@
 # compare_functions y rea compare
 
-> compare_functions compara dos dossiers en ocho dimensiones y reporta cada una como unchanged, changed o unknown, y su dimensión de assembly es un diff de texto sin normalización de reubicaciones.
+> compare_functions compara dos dossiers en ocho dimensiones y reporta cada una como unchanged, changed o unknown, y su dimensión de assembly es un diff de texto sin normalizar reubicaciones.
 
 Reconstruiste `ledger.c` en `-O2` y quieres saber qué funciones cambió el compilador antes de confiar en una afirmación sobre el build `-O1`. La captura le hizo esa pregunta a rea sobre `_percent_change` y sobre `_total`, con los dos builds abiertos por turnos. Al terminar esta sección puedes leer un registro de comparación y decir qué compara cada una de sus ocho dimensiones. También puedes nombrar el límite que deja una prueba a nivel de byte fuera de rea.
 
@@ -27,7 +27,7 @@ note: El kit conservó cada evidence_id y reemplazó el dossier completo con un 
 }
 ```
 
-La respuesta es un nuevo registro Evidence del proveedor `rea-function-comparison` versión `1`. Su predicate type es `rea.function-comparison`, su confidence `derived` y su authority `analyst-inference`. Ambos ids de entrada aparecen como parámetros y como `evidence_links`. El registro no tiene subject, así que lleva la limitation automática sobre la identidad del artifact ([el registro Evidence](#s-the-evidence-record)). Antes de que se registre, ambas entradas se registran en el ledger de la sesión, y por eso [la importación](#s-evidence-bundles-export-and-import) después encontró dos records de O1 ya presentes.
+La respuesta es un nuevo registro Evidence del proveedor `rea-function-comparison` versión `1`. Su predicate type es `rea.function-comparison`, su confidence `derived` y su authority `analyst-inference`. Ambos ids de entrada aparecen como parámetros y como `evidence_links`. El registro no tiene subject, así que lleva la limitation automática sobre la identidad del artifact ([el registro Evidence](#s-the-evidence-record)). Antes de que se registre, ambas entradas se registran en el ledger de la sesión. Por eso [la importación](#s-evidence-bundles-export-and-import) después encontró dos records de O1 ya presentes.
 
 ```listing
 title: la cabeza de la comparación de _percent_change
@@ -158,7 +158,7 @@ rea adjunta estas cadenas antes de que corra cualquier diff. El assembly del dos
 
 Una dimensión de assembly `unchanged` significa entonces texto igual de un mismo motor, y una `changed` significa texto diferente. Ninguna es una afirmación sobre bytes. La prueba a nivel de byte pone en cero los campos de reubicación y compara la tabla referenciada también. [La lección 36](phases/13-tools-and-protocols/36-rebuild-and-prove-equal) construye esa prueba, y la Parte 7 la corre contra el mismo fixture. La dimensión de referencias tiene un límite propio, porque compara los endpoints y no las clases: "Reference endpoints differ independently of provider reference-kind metadata.".
 
-## rea compare on two bundles
+## rea compare sobre dos bundles
 
 `rea compare LEFT RIGHT`, también escrito `rea compare-bundles`, compara dos archivos de bundle sin una sesión. Funciona por `evidence_id`: un registro en ambos bundles se compara, y un registro en un bundle solo es una rama sin resolver. El status overall es `unknown` en cuanto un cambio queda sin resolver.
 

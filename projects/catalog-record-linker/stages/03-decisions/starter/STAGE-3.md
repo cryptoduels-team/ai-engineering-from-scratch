@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 3: Review matches and resolve conflicting fields. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 3: Revisa las coincidencias y resuelve los campos en conflicto. Consulta la lección de la etapa y API.md.

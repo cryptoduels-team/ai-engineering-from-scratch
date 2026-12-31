@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 4: Export evidence for an explicit release decision. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 4: Exporta la evidencia para una decisión de publicación explícita. Consulta la lección de la etapa y API.md.

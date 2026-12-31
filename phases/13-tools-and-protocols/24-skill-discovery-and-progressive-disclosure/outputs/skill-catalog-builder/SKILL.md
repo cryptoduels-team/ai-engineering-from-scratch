@@ -1,21 +1,21 @@
 ---
 name: skill-catalog-builder
-description: Build a bounded Agent Skill catalog across explicit discovery scopes and report collisions before loading instruction bodies.
+description: Construye un catálogo Agent Skill acotado a través de alcances de descubrimiento explícitos y reporta colisiones antes de cargar cuerpos de instrucción.
 license: MIT
 metadata:
   lesson: "24"
 ---
 
-# Skill catalog builder
+# Constructor de catálogo de skills
 
-Use this skill when an agent host needs deterministic discovery across more than one skill directory.
+Usa esta skill cuando un host de agente necesite descubrimiento determinista a través de más de un directorio de skills.
 
-1. Read `references/discovery-contract.md`.
-2. Review the example host policy in `assets/scope-policy.json`; do not assume its order is universal.
-3. Run `python3 scripts/build_catalog.py project=PATH user=PATH` with scopes listed from highest to lowest precedence.
-4. Inspect the JSON `collisions` and `omitted` arrays before activating a skill.
-5. Load only the selected SKILL.md body. Load a direct reference only when that body names it.
+1. Lee `references/discovery-contract.md`.
+2. Revisa la política de host de ejemplo en `assets/scope-policy.json`; no supongas que su orden es universal.
+3. Ejecuta `python3 scripts/build_catalog.py project=PATH user=PATH` con los alcances listados de mayor a menor precedencia.
+4. Inspecciona los arreglos JSON `collisions` y `omitted` antes de activar una skill.
+5. Carga solo el cuerpo del SKILL.md seleccionado. Carga una referencia directa solo cuando ese cuerpo la nombre.
 
-Never execute a bundled script during discovery. Never choose an equal-precedence duplicate by incidental filesystem order.
+Nunca ejecutes un script incluido en el paquete durante el descubrimiento. Nunca elijas un duplicado de igual precedencia por el orden accidental del sistema de archivos.
 
-Return the catalog budget, selected entries, collision resolutions, and omissions.
+Devuelve el presupuesto del catálogo, las entradas seleccionadas, las resoluciones de colisiones y las omisiones.

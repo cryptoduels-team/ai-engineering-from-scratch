@@ -2,10 +2,10 @@
 
 > Toda API de IA funciona igual: envías una petición, recibes una respuesta. Los detalles cambian, el patrón no.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 0, Lección 01
-**Time:** ~30 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 0, Lección 01
+**Tiempo:** ~30 minutos
 
 ## Objetivos de aprendizaje
 
@@ -22,10 +22,10 @@ A partir de la Fase 11, llamarás a APIs de LLM (Anthropic, OpenAI, Google). En 
 
 ```mermaid
 sequenceDiagram
-    participant C as Your Code
-    participant S as API Server
-    C->>S: HTTP Request (with API key)
-    S->>C: HTTP Response (JSON)
+    participant C as Tu código
+    participant S as Servidor de API
+    C->>S: Solicitud HTTP (con clave de API)
+    S->>C: Respuesta HTTP (JSON)
 ```
 
 Toda llamada a la API tiene:

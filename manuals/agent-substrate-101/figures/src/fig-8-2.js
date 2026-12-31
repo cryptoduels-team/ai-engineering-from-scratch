@@ -53,11 +53,11 @@ module.exports = figure('fig-8-2', {
   panels.forEach((panel, index) => {
     const data = outages[panel.key];
     const top = 46 + index * 100;
-    f.kicker(20, top + 4, `${panel.name}, ${data.outage_seconds} s`, { hue: 'ink-soft' });
-    f.text(620, top + 4, panel.sign, { size: 11, serif: true, anchor: 'end', hue: 'ink-soft' });
-    f.rect(px(0), top + 12, px(data.outage_seconds) - px(0), 64, { hue: 'grey', stroke: 'none' });
+    f.kicker(20, top + 88, `${panel.name}, ${data.outage_seconds} s`, { hue: 'ink-soft' });
+    f.text(620, top + 14, panel.sign, { size: 11, serif: true, anchor: 'end', hue: 'ink-soft' });
+    f.rect(px(0), top + 24, px(data.outage_seconds) - px(0), 60, { hue: 'grey', stroke: 'none' });
     streams.forEach((stream, row) => {
-      const y = top + 20 + row * 18;
+      const y = top + 32 + row * 18;
       const points = data.per_second[stream.key];
       const failed = points.filter(point => !point.ok).length;
       f.text(20, y + 9, stream.name, { size: 11, serif: true, hue: 'ink-soft' });
@@ -69,13 +69,13 @@ module.exports = figure('fig-8-2', {
       }
       f.text(620, y + 9, `${failed} fallidas`, { size: 11, anchor: 'end', weight: failed ? 700 : undefined, hue: failed ? 'rose' : 'green' });
     });
-    f.rule(px(data.dependency_ready_t), top + 12, px(data.dependency_ready_t), top + 76, { hue: 'ink', dash: 'dashed' });
+    f.rule(px(data.dependency_ready_t), top + 24, px(data.dependency_ready_t), top + 84, { hue: 'ink', dash: 'dashed' });
   });
 
-  f.rule(px(FIRST), 344, px(LAST), 344, { hue: 'ink' });
+  f.rule(px(FIRST), 352, px(LAST), 352, { hue: 'ink' });
   for (const t of [0, 30, 60, 90, 120]) {
-    f.rule(px(t), 340, px(t), 348, { hue: 'ink' });
-    f.text(px(t), 362, `${t} s`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
+    f.rule(px(t), 348, px(t), 356, { hue: 'ink' });
+    f.text(px(t), 370, `${t} s`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text((px(FIRST) + px(LAST)) / 2, 380, 'segundos desde que la dependencia se fue', { size: 11.5, serif: true, anchor: 'middle', hue: 'ink-soft' });
+  f.text((px(FIRST) + px(LAST)) / 2, 388, 'segundos desde que la dependencia se fue', { size: 11.5, serif: true, anchor: 'middle', hue: 'ink-soft' });
 });

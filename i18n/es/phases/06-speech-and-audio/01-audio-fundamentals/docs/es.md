@@ -21,7 +21,7 @@ Si aciertas con estas, el resto de la Fase 6 es manejable. Si te equivocas, hast
 
 ## El concepto
 
-![Waveform, sampling, DFT, and frequency bins visualized](../assets/audio-fundamentals.svg)
+![Forma de onda, muestreo, transformada discreta de Fourier e intervalos de frecuencia](../assets/audio-fundamentals.svg)
 
 **Forma de onda.** Un arreglo unidimensional de flotantes en `[-1.0, 1.0]`. Indexado por número de muestra. Para convertir a segundos, divide entre la frecuencia de muestreo: `t = n / sr`. Un clip de 10 segundos a 16 kHz es un arreglo de 160,000 flotantes.
 
@@ -58,7 +58,7 @@ mel-scale
 
 ```python
 import soundfile as sf
-waveform, sr = sf.read("clip.wav", dtype="float32")  # shape (T,), sr=int
+waveform, sr = sf.read("clip.wav", dtype="float32")  # forma (T,), sr=int
 ```
 
 ### Paso 2: sintetizar una onda senoidal desde primeros principios

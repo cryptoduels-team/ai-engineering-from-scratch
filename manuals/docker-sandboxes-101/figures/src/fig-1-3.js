@@ -26,15 +26,15 @@ const rows = [
   [4, 5, 'model', 'host.docker.internal:12434', 'vía HTTP_PROXY'],
   [5, 6, 'model', 'localhost:12434', 'la regla allow de la sandbox'],
   [6, 4, 'event', 'chat.completion.chunk', 'la respuesta en streaming'],
-  [4, 0, 'reply', 'README.md with 1 line', 'exit 0'],
+  [4, 0, 'reply', 'README.md con 1 línea', 'exit 0'],
   [0, 3, 'call', 'sbx rm --force', null],
   [3, 4, 'state', 'removed', null],
 ];
 
 module.exports = figure('fig-1-3', {
   height: 716,
-  title: 'Una run de docker-agent run --sandbox, paso a paso',
-  desc: 'Siete líneas de vida: el operador, docker-agent v1.149.0 en el host, los directorios de estado .m101 en el workspace, sbx con sandboxd, la sandbox VM, el proxy del host en el puerto 3128 y Docker Model Runner en el puerto 12434. Quince filas: sandbox allow escribe localhost:12434 en la allowlist persistente; run --sandbox --exec prepara el kit sandbox-kits/<hash>, pide a sbx crear docker-agent-<hash> desde docker-agent-sbx-templates:latest, la sandbox queda running con 10 CPUs y 32 GiB, y docker-agent permite models.dev y localhost:12434 en el proxy. Dentro de la VM el session store falla con readonly database (1032). Un sbx exec ejecuta entonces docker-agent adentro con sus datos en /tmp/m101; su llamada al modelo va a host.docker.internal:12434 a través del proxy, que la reenvía a localhost:12434; la respuesta vuelve en streaming como eventos chat.completion.chunk y el operador lee README.md with 1 line. sbx rm --force elimina la sandbox.',
+  title: 'Ejecución de docker-agent run --sandbox, paso a paso',
+  desc: 'Siete líneas de vida: el operador, docker-agent v1.149.0 en el host, los directorios de estado .m101 en el espacio de trabajo, sbx con sandboxd, la máquina virtual aislada, el proxy del host en el puerto 3128 y Docker Model Runner en el puerto 12434. Quince filas: sandbox allow escribe localhost:12434 en la lista persistente de destinos permitidos; run --sandbox --exec prepara el kit sandbox-kits/<hash>, pide a sbx crear docker-agent-<hash> desde docker-agent-sbx-templates:latest, la sandbox queda running con 10 CPUs y 32 GiB, y docker-agent permite models.dev y localhost:12434 en el proxy. Dentro de la VM el almacén de sesiones falla con readonly database (1032). Un sbx exec ejecuta entonces docker-agent adentro con sus datos en /tmp/m101; su llamada al modelo va a host.docker.internal:12434 a través del proxy, que la reenvía a localhost:12434; la respuesta llega en forma de eventos chat.completion.chunk y el operador lee README.md con 1 línea. sbx rm --force elimina la sandbox.',
 }, f => {
   lanes.forEach((lane, index) => {
     f.box({ x: cx(index), y: 8, w: 86, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11, anchor: 'middle', pad: 3 });

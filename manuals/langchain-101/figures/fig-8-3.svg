@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-8-3-title fig-8-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-8-3-title">Tiempo más allá del modelo en una run de tres calls de Qwen3 4B</title>
-  <desc id="fig-8-3-desc">Un gráfico de puntos de los milisegundos fuera del modelo en cada run en el Mac, 40 runs por programa, contra Qwen3 4B en Ollama vía un proxy que temporizó cada model call. Medianas: loop plain de openai 25.11 ms, loop bind_tools de ChatOpenAI 29.32 ms, create_agent 37.62 ms, create_agent con InMemorySaver 37.64 ms, StateGraph hecho a mano 36.71 ms.</desc>
+  <title id="fig-8-3-title">Tiempo más allá del modelo en una ejecución de tres llamadas de Qwen3 4B</title>
+  <desc id="fig-8-3-desc">Un gráfico de puntos de los milisegundos fuera del modelo en cada ejecución en el Mac, 40 ejecuciones por programa, contra Qwen3 4B en Ollama vía un proxy que temporizó cada llamada al modelo. Medianas: bucle plano de openai 25.11 ms, bucle bind_tools de ChatOpenAI 29.32 ms, create_agent 37.62 ms, create_agent con InMemorySaver 37.64 ms, StateGraph hecho a mano 36.71 ms.</desc>
   <line x1="70" y1="290" x2="610" y2="290" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="64" y="294" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0</text>
   <line x1="70" y1="227.5" x2="610" y2="227.5" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -43,6 +43,6 @@
   <text x="556" y="167.28" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">36.71 ms</text>
   <text x="556" y="308" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">StateGraph</text>
   <text x="556" y="322" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">hecho a mano</text>
-  <text x="70" y="356" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es una run de tres model calls y dos tool calls, 40 por programa.</text>
+  <text x="70" y="356" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es una ejecución de tres llamadas al modelo y dos a herramienta, 40 por programa.</text>
   <text x="70" y="372" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La línea negra es la mediana. Las rondas de warm-up quedan fuera.</text>
 </svg>

@@ -844,7 +844,7 @@ Las lecciones 22 y 24–27 forman la [ruta de Agent Skills](learning-paths/agent
 
 | # | Lección | Tipo | Idioma |
 |:---:|--------|:----:|------|
-| 01 | [El ciclo del agente](phases/14-agent-engineering/01-the-agent-loop/) | Construir | Python, TypeScript |
+| 01 | [El bucle del agente](phases/14-agent-engineering/01-the-agent-loop/) | Construir | Python, TypeScript |
 | 02 | [ReWOO y planificación y ejecución](phases/14-agent-engineering/02-rewoo-plan-and-execute/) | Construir | Python, TypeScript |
 | 03 | [Reflexion y aprendizaje por refuerzo verbal](phases/14-agent-engineering/03-reflexion-verbal-rl/) | Construir | Python, TypeScript |
 | 04 | [Árbol de pensamientos y LATS](phases/14-agent-engineering/04-tree-of-thoughts-lats/) | Construir | Python, TypeScript |
@@ -1075,7 +1075,7 @@ Las lecciones 31–46 forman la [ruta de ingeniería asistida por agentes](learn
 
 | # | Lección | Tipo | Idioma |
 |:---:|---------|----------|------|
-| 20 | [Contrato del ciclo del harness de agentes](phases/19-capstone-projects/20-agent-harness-loop-contract/) | A. Arnés de agentess | Python, TypeScript |
+| 20 | [Contrato del ciclo del harness de agentes](phases/19-capstone-projects/20-agent-harness-loop-contract/) | A. Arnés de agentes | Python, TypeScript |
 | 21 | [Registro de herramientas con validación de esquema](phases/19-capstone-projects/21-tool-registry-schema-validation/) | A. Arnés de agentes | Python, TypeScript |
 | 22 | [JSON-RPC 2.0 sobre stdio delimitado por saltos de línea](phases/19-capstone-projects/22-jsonrpc-stdio-transport/) | A. Arnés de agentes | Python, TypeScript |
 | 23 | [Despachador de llamadas a funciones](phases/19-capstone-projects/23-function-call-dispatcher/) | A. Arnés de agentes | Python, TypeScript |
@@ -1364,7 +1364,7 @@ El código de salida es distinto de cero si falla alguna regla. Las reglas L001�
 ## Patrocina el proyecto
 
 <!-- STATS:START (generated from site/stats.json by build.js — do not edit by hand) -->
-<p align="center"><sub><b>114,584</b> readers &nbsp;·&nbsp; <b>181,995</b> page views in the last 30 days &nbsp;·&nbsp; as of 2026-08-29</sub></p>
+<p align="center"><sub><b>114,584</b> lectores &nbsp;·&nbsp; <b>181,995</b> visitas a las páginas en los últimos 30 días &nbsp;·&nbsp; datos al 2026-08-29</sub></p>
 <!-- STATS:END -->
 
 Gratis, con licencia MIT y 542 lecciones. Gracias a los patrocinadores y colaboradores que hacen posible este trabajo. [Ver todos los patrocinadores y colaboradores](BACKERS.md).

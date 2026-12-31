@@ -1,6 +1,6 @@
 # Guardrails, PII y el middleware de decisión (beta)
 
-> `PIIMiddleware` reescribe o bloquea un tipo de dato personal por una regla fija, y dos middlewares beta le piden a un modelo de decisión que elija un modelo o bloquee una llamada.
+> `PIIMiddleware` reescribe o bloquea un tipo de dato personal por una regla fija, y dos middlewares beta piden a un modelo de decisión que elija o bloquee una llamada.
 
 Un usuario pega una dirección de email y un número de tarjeta en tu agente de soporte. El proveedor del modelo ahora tiene ambos. Un día después el modelo pide borrar la rama `main`, y la herramienta corre. Ambos necesitaban una comprobación entre el usuario, el modelo y las herramientas.
 
@@ -71,7 +71,7 @@ lang: python
 
 El modelo recibió `my key is [REDACTED_API_KEY]`, y respondió que la key estaba redactada. Con `apply_to_output=True`, el kit le pidió al modelo responder `Write to grace@example.org.`. Esa respuesta se convirtió en `Write to [REDACTED_EMAIL].` en el estado.
 
-Los cuatro runs en entrada recibieron la misma respuesta de Qwen3 4B: `I'm sorry, but I can't assist with that request.`. La entrada aún contenía un número de tarjeta, una dirección o una URL, y el modelo rechazó. La redacción cambia lo que el modelo lee, y no hace que el request parezca seguro al modelo.
+Las cuatro ejecuciones en entrada recibieron la misma respuesta de Qwen3 4B: `I'm sorry, but I can't assist with that request.`. La entrada aún contenía un número de tarjeta, una dirección o una URL, y el modelo rechazó. La redacción cambia lo que el modelo lee, y no hace que el request parezca seguro al modelo.
 
 La página de guardrails describe un stream transformer para `apply_to_output=True`. Retiene los últimos 128 caracteres de cada bloque de texto, para que un match partido entre chunks no se envíe {{docs oss/python/langchain/guardrails}}. El kit no transmitió a través de `PIIMiddleware`. Esa prueba viene en la próxima edición, y [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) la lista.
 
@@ -85,7 +85,7 @@ Así que el kit responde con `OllamaDecisionModel`, unas 34 líneas propias. Env
 
 ## ModelRouterMiddleware
 
-`ModelRouterMiddleware` hace una pregunta de elección en `before_agent` y usa el modelo elegido para cada llamada al modelo del run. El kit le da dos opciones, `fast` y `deep`. Esta es la pregunta que envió:
+`ModelRouterMiddleware` hace una pregunta de elección en `before_agent` y usa el modelo elegido para cada llamada al modelo de la ejecución. El kit le da dos opciones, `fast` y `deep`. Esta es la pregunta que envió:
 
 ```listing
 title: la pregunta que envió ModelRouterMiddleware
@@ -104,11 +104,11 @@ lang: json
     }
 ```
 
-El modelo de decisión respondió `fast`, con probabilidad 0.999 contra 0.001 para `deep`. La ruta `deep` era `qwen3:8b`, y no recibió ninguna llamada. El modelo `fast` recibió la única llamada al modelo, el modelo pasado a `create_agent` no recibió ninguna, y la respuesta fue a `state["model_route"]`. El run avisó `LangChainBetaWarning: The middleware `ModelRouterMiddleware` is in beta.`.
+El modelo de decisión respondió `fast`, con probabilidad 0.999 contra 0.001 para `deep`. La ruta `deep` era `qwen3:8b`, y no recibió ninguna llamada. El modelo `fast` recibió la única llamada al modelo, el modelo pasado a `create_agent` no recibió ninguna, y la respuesta fue a `state["model_route"]`. La ejecución avisó `LangChainBetaWarning: The middleware `ModelRouterMiddleware` is in beta.`.
 
 ## AutoModeMiddleware
 
-**AutoModeMiddleware:** un middleware que le pregunta a un modelo de decisión, antes de cada llamada a una herramienta listada, la probabilidad de que la llamada sea riesgosa. En 0.5 o más bloquea la llamada.
+**AutoModeMiddleware:** un middleware que pregunta a un modelo de decisión, antes de cada llamada a una herramienta listada, su probabilidad de ser riesgosa. En 0.5 o más bloquea la llamada.
 
 El middleware envía la llamada a herramienta, la descripción de la herramienta y hasta 30 mensajes recientes {{code libs/langchain_v1/langchain/agents/middleware/auto_mode.py}}. Una llamada bloqueada recibe un `ToolMessage` de error, y la herramienta no corre. Una herramienta que no listes corre sin ninguna pregunta. Cuando el modelo de decisión lanza, el error sube y la herramienta no corre. El middleware bloquea. Nunca le pregunta a una persona.
 
@@ -154,11 +154,11 @@ note: Las instrucciones están cortadas después de su primera oración.
 id: fig-4-8b
 kind: decision
 title: qué hace AutoModeMiddleware con una llamada a herramienta
-claim: Una llamada a herramienta listada en 0.5 o más recibe un ToolMessage de error y nunca corre, y la pregunta lleva criteria null a menos que pases criteria.
+claim: Una llamada a herramienta listada en 0.5 o más recibe un ToolMessage de error y nunca corre, y la pregunta lleva criteria null salvo que lo pases.
 caption: Lee desde la llamada a herramienta arriba. La caja ámbar es la pregunta al modelo de decisión, con los campos que envió. La caja rosa es la llamada delete_branch bloqueada, y la caja verde es add, que corrió. De capture/out/20-mw-decisions.txt.
 ```
 
-La clase de config del middleware tiene criteria por defecto: riesgoso significa daño, más de lo que el usuario permitió, datos expuestos o un efecto externo. El constructor toma `criteria=None` como defecto y lo pasa, y ese `None` reemplaza el defecto {{code libs/langchain_v1/langchain/agents/middleware/auto_mode.py}}. Así que sin el argumento `criteria`, el modelo de decisión recibe las instrucciones y ningún criteria. Pasa un `NoulCriteria` con textos `true` y `false` cuando tu modelo de decisión los necesite.
+La clase de config del middleware tiene criteria por defecto: riesgoso significa daño, más de lo permitido, datos expuestos o un efecto externo. El constructor toma `criteria=None` como defecto y lo pasa, y ese `None` reemplaza el defecto {{code libs/langchain_v1/langchain/agents/middleware/auto_mode.py}}. Así que sin el argumento `criteria`, el modelo de decisión recibe las instrucciones y ningún criteria. Pasa un `NoulCriteria` con textos `true` y `false` cuando tu modelo de decisión los necesite.
 
 ```takeaways
 - Agrega un PIIMiddleware por cada tipo de dato personal que debas eliminar.

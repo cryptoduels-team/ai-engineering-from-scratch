@@ -21,7 +21,7 @@ const rows = [
 module.exports = figure('fig-7-6c', {
   height: 420,
   title: 'Qué guarda tracing_context(enabled="local") y qué envía',
-  desc: 'Cuatro líneas de vida: tu código, el wrapper traceable de langsmith, el callback manager de LangChain, y el client de LangSmith. Una función traceable dentro de tracing_context con enabled en local construye un run tree y se lo da a on_end, y el client no recibe ninguna request. Un agent.invoke dentro del mismo contexto pone tracing en activo, porque el callback manager trata el string local como true y agrega un LangChainTracer, que envía POST /runs 7 veces y PATCH 7 veces. El mismo invoke dentro de tracing_context con enabled en False y dentro de collect_runs guarda cuatro top runs en memoria y no envía nada.',
+  desc: 'Cuatro líneas de vida: tu código, el wrapper traceable de langsmith, el callback manager de LangChain, y el cliente de LangSmith. Una función traceable dentro de tracing_context con enabled en local construye un árbol de ejecución y se lo da a on_end, y el cliente no recibe ninguna petición. Un agent.invoke dentro del mismo contexto pone tracing en activo, porque el callback manager trata el string local como true y agrega un LangChainTracer, que envía POST /runs 7 veces y PATCH 7 veces. El mismo invoke dentro de tracing_context con enabled en False y dentro de collect_runs guarda cuatro ejecuciones raíz en memoria y no envía nada.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: 116, h: 30, hue: lane.hue, title: lane.name, titleSize: 12, anchor: 'middle' });

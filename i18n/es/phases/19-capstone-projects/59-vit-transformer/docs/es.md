@@ -24,18 +24,18 @@ La receta estándar es de doce bloques de profundidad y doce cabezas de anchura,
 
 ```mermaid
 flowchart TB
-  Input[token sequence B x 197 x 768] --> B1[Block 1]
+  Input[secuencia de tokens B x 197 x 768] --> B1[Block 1]
   B1 --> B2[Block 2]
   B2 --> Dots[...]
   Dots --> B12[Block 12]
-  B12 --> LN[Final LayerNorm]
-  LN --> Out[contextual tokens B x 197 x 768]
+  B12 --> LN[LayerNorm final]
+  LN --> Out[tokens contextuales B x 197 x 768]
 ```
 
 ```mermaid
 flowchart LR
   Token[token x] --> N1[LayerNorm]
-  N1 --> Attn[multi-head self-attention]
+  N1 --> Attn[autoatención multicsabeza]
   Attn --> R1[+ residual]
   R1 --> N2[LayerNorm]
   N2 --> MLP[FFN: linear -> GELU -> linear]

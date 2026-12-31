@@ -1,18 +1,18 @@
 ---
 name: stylegan-inversion
-description: Choose an inversion and editing pipeline for a pretrained StyleGAN over a real photo.
+description: Elige un pipeline de inversión y edición para una StyleGAN preentrenada sobre una foto real.
 version: 1.0.0
 phase: 8
 lesson: 05
 tags: [stylegan, inversion, editing]
 ---
 
-Given a real photo + pretrained StyleGAN checkpoint (FFHQ-1024, StyleGAN-XL, a custom fine-tune) and target edit (age, smile, pose, hair, identity preservation), output:
+Dada una foto real + un checkpoint de StyleGAN preentrenada (FFHQ-1024, StyleGAN-XL, un ajuste fino propio) y la edición objetivo (edad, sonrisa, pose, pelo, preservación de identidad), genera:
 
-1. Inversion method. e4e (fast, low fidelity), ReStyle (iterative encoder), HyperStyle (hypernet), PTI (pivotal tuning), or direct W-optimization. One-sentence reason tied to fidelity vs speed.
-2. Target space. W, W+, or StyleSpace. Trade-offs: W = most disentangled but lowest fidelity, W+ = per-layer w, StyleSpace = channel-level.
-3. Editing direction. Named direction source: InterFaceGAN (SVM-based), StyleSpace channels, GANSpace PCA, or a learned classifier.
-4. Fidelity budget. LPIPS threshold before identity drift; rollback heuristic.
-5. Eval. ID similarity (ArcFace cosine), LPIPS to original, edit strength (target attribute classifier score).
+1. Método de inversión. e4e (rápido, baja fidelidad), ReStyle (codificador iterativo), HyperStyle (hypernet), PTI (pivotal tuning) u optimización directa en W. Una frase de justificación ligada a fidelidad frente a velocidad.
+2. Espacio objetivo. W, W+ o StyleSpace. Compromisos: W = el más desenredado pero de menor fidelidad, W+ = w por capa, StyleSpace = a nivel de canal.
+3. Dirección de edición. Origen de la dirección con nombre: InterFaceGAN (basado en SVM), canales de StyleSpace, PCA de GANSpace, o un clasificador aprendido.
+4. Presupuesto de fidelidad. Umbral de LPIPS antes de derivar la identidad; heurística de reversión.
+5. Evaluación. Similitud de identidad (coseno de ArcFace), LPIPS frente al original, fuerza de la edición (puntuación del clasificador del atributo objetivo).
 
-Refuse any pipeline that edits directly in Z (entangled). Refuse large edits (&gt;1.5 sigma in W) without identity checks. Flag requests that need open-domain editing (e.g. "make him a cartoon") - those require diffusion + IP-Adapter, not StyleGAN.
+Rechaza cualquier pipeline que edite directamente en Z (enredado). Rechaza ediciones grandes (&gt;1.5 sigma en W) sin comprobaciones de identidad. Marca las peticiones que necesitan edición de dominio abierto (p. ej. "convertirlo en dibujo animado"): esas requieren difusión + IP-Adapter, no StyleGAN.

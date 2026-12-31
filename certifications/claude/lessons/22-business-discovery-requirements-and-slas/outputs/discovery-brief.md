@@ -1,36 +1,45 @@
-# Discovery Brief: Billing Reply Pilot
+---
+description: "Propietario: operaciones de soporte. La mediana base de primera respuesta correcta según la política es de 11 minutos y el objetivo es menos de 3 minutos en un piloto de seis semanas."
+---
 
-## Outcome
+# Brief de descubrimiento: piloto de respuestas de facturación
 
-Owner: support operations. Baseline median policy-correct first response is 11
-minutes. Target is under 3 minutes during a six-week pilot, with zero
-unsupported refund execution.
+## Resultado
 
-## Requirements
+Propietario: operaciones de soporte. La mediana base de primera respuesta
+correcta según la política es de 11 minutos. El objetivo es menos de 3 minutos
+durante un piloto de seis semanas, con cero ejecuciones de reembolso sin
+respaldo.
 
-Draft a response from active policy and assigned account facts. Quality requires
-valid policy support. Performance requires P95 below 8 seconds. Safety constraint:
-refund execution remains outside the workflow.
+## Requisitos
 
-## Data and Authority
+Redacta una respuesta a partir de la política activa y los datos de cuenta
+asignados. La calidad exige respaldo válido en la política. El rendimiento exige
+un P95 por debajo de 8 segundos. Restricción de seguridad: la ejecución de
+reembolsos permanece fuera del flujo de trabajo.
 
-Internal ticket and policy data are minimized. The support agent may read an
-assigned case; only a finance-authorized human may approve a refund. No secrets
-or unrelated customer records enter context.
+## Datos y autoridad
 
-## Measures
+Los datos internos de tickets y políticas se minimizan. El agente de soporte
+puede leer un caso asignado; solo una persona autorizada por finanzas puede
+aprobar un reembolso. Ni secretos ni registros de clientes no relacionados entran
+en el contexto.
 
-SLI: percentage of evaluated drafts supported by active policy. SLO: at least
-98 percent over seven days. Also measure P95, cost per accepted draft, reviewer
-minutes, stale-source rate, and unsafe-action count.
+## Medidas
 
-## Assumptions
+SLI: porcentaje de borradores evaluados respaldados por la política activa. SLO:
+al menos el 98 por ciento en siete días. Mide también el P95, el coste por
+borrador aceptado, los minutos del revisor, la tasa de fuentes obsoletas y el
+recuento de acciones inseguras.
 
-Estimate: review time falls from four to two minutes; owner is support quality,
-evidence is pilot timing, decision date is week two. Constraint: no customer
-message is sent automatically. Preference: concise response format.
+## Supuestos
 
-## Non-Goals
+Estimación: el tiempo de revisión baja de cuatro a dos minutos; el propietario
+es calidad de soporte, la evidencia es el calendario del piloto, la fecha de
+decisión es la semana dos. Restricción: no se envía ningún mensaje al cliente
+automáticamente. Preferencia: formato de respuesta conciso.
 
-The first-release non-goal is autonomous sending, refunds, account closure,
-employee ranking, and languages beyond English.
+## Fuera de alcance
+
+Quedan fuera del primer lanzamiento el envío autónomo, los reembolsos, el cierre
+de cuentas, la clasificación de empleados y los idiomas distintos del inglés.

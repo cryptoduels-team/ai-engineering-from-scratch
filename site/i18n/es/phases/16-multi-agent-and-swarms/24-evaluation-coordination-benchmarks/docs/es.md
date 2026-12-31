@@ -2,10 +2,10 @@
 
 > Cinco benchmarks de 2025-2026 cubren el espacio de evaluación multi-agente. **MultiAgentBench / MARBLE** (ACL 2025, arXiv:2503.01935) evalúa topologías estrella/cadena/árbol/grafos con KPIs de hitos; **el grafo es el mejor para investigación**, la planificación cognitiva añade ~3% de logro de hitos. **COMMA** evalúa coordinación multimodal con información asimétrica; los modelos más avanzados, incluido GPT-4o, luchan por superar una línea base aleatoria. **MedAgentBoard** (arXiv:2505.12371) cubre cuatro categorías de tareas médicas y a menudo encuentra que multi-agente no domina al LLM único. **AgentArch** (arXiv:2509.10769) hace benchmarks de arquitecturas de agentes empresariales que combinan uso de herramientas + memoria + orquestación. **SWE-bench Pro** ([arXiv:2509.16941](https://arxiv.org/abs/2509.16941)) tiene 1865 problemas en 41 repositorios que abarcan aplicaciones de negocio, servicios B2B y herramientas de desarrollo; los modelos de frontera puntúan ~23% en Pro frente a 70%+ en Verified — una prueba de realidad frente a la contaminación. Se reporta que Claude Opus 4.7 (abril de 2026) alcanza **64.3%** en Pro con coordinación explícita de equipos de agentes (aún no hay fuente primaria de Anthropic publicada — trátalo como preliminar); Verdent (andamiaje de agentes) logra **76.1% pass@1** en Verified ([informe técnico de Verdent](https://www.verdent.ai/blog/swe-bench-verified-technical-report)). **AAAI 2026 Bridge Program WMAC** (https://multiagents.org/2026/) es el punto focal de la comunidad en 2026. Esta lección se basa en las métricas de MARBLE, ejecuta un barrido de topologías frente a métricas, y fija la regla de que "aprobar SWE-bench Verified no es evidencia de generalización".
 
-**Type:** Learn
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 15 (Topología de votación y debate), Fase 16 · 23 (Modos de fallo)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 15 (Topología de votación y debate), Fase 16 · 23 (Modos de fallo)
+**Tiempo:** ~75 minutos
 
 ## Problema
 

@@ -1,51 +1,51 @@
-# Validate a scoped cloud inspection plan
+# Valida un plan de inspección en la nube acotado
 
-Stage 1 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-The model proposes intent; a deterministic validator grants authority. Accept only explicitly named read operations and resource ids from the caller scope. Reject unknown keys and oversized plans so additional model-generated instructions cannot silently become executable parameters.
+El modelo propone intención; un validador determinista otorga autoridad. Acepta solo operaciones de lectura nombradas explícitamente y resource ids del alcance del llamador. Rechaza claves desconocidas y planes sobredimensionados para que las instrucciones adicionales generadas por el modelo no se conviertan en silencio en parámetros ejecutables.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-A checkout incident plan contains metrics.read checkout and logs.read checkout. Both fit scope={checkout}. Replacing logs.read with logs.delete must reject the complete proposal before the first provider call.
+Un plan de incidente de checkout contiene metrics.read checkout y logs.read checkout. Ambos caben en scope={checkout}. Reemplazar logs.read por logs.delete debe rechazar la propuesta completa antes de la primera llamada al proveedor.
 
 ```figure
 pj-cloud-agent-with-aws-strands-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `plan.py`: `validate_plan`. This artifact is stage 1 of Cloud Agent With AWS Strands. It consumes explicit inputs and returns an inspectable result that the next stage can use.
+Implementa `plan.py`: `validate_plan`. Este artefacto es la etapa 1 de Cloud Agent With AWS Strands. Consume entradas explícitas y devuelve un resultado inspeccionable que la siguiente etapa puede usar.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del starter. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Require exactly operation and resource keys. Do not let an extra shell or region property become an execution parameter because the model included it.
+Exige exactamente las claves operation y resource. No dejes que una propiedad extra shell o region se convierta en parámetro de ejecución porque el modelo la incluyó.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py cloud-agent-with-aws-strands --init learning-artifacts/cloud-agent-with-aws-strands`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py cloud-agent-with-aws-strands --init learning-artifacts/cloud-agent-with-aws-strands`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py cloud-agent-with-aws-strands --stage 1 --path learning-artifacts/cloud-agent-with-aws-strands --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/cloud-agent-with-aws-strands
 python3 cli.py samples/input.json --output incident.json
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Add a second resource inventory-api outside scope. The provider-call spy should remain empty after validation fails.
-
-
+Añade un segundo recurso inventory-api fuera del alcance. El espía de llamadas al proveedor debe quedar vacío después de que la validación falle.
 
 
-## References
 
-[Reference 1](https://strandsagents.com/docs/user-guide/concepts/model-providers/custom_model_provider/)
+
+## Referencias
+
+[Referencia 1](https://strandsagents.com/docs/user-guide/concepts/model-providers/custom_model_provider/)

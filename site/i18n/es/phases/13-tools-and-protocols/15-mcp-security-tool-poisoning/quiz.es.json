@@ -1,6 +1,6 @@
 {
   "lesson": "15-mcp-security-tool-poisoning",
-  "title": "MCP Security: Poisoned Metadata, Routing, and MRTR State",
+  "title": "Seguridad de MCP: Metadatos envenenados, Enrutamiento y Estado MRTR",
   "questions": [
     {
       "stage": "pre",

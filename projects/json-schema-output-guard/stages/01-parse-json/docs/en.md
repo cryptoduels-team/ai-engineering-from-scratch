@@ -1,54 +1,54 @@
-# Parse the untrusted boundary
+# Analiza los datos de entrada antes de confiar en ellos
 
-Stage 1 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-A model response is a byte string. Parse the entire string as JSON, reject markdown wrappers and trailing text, and cap its UTF-8 byte size before parsing. Accept JSON primitives as well as objects: the schema, not the parser, determines whether a primitive is useful. Do not remove text until it happens to parse because that hides the actual output contract.
+Una respuesta de modelo es una cadena de bytes. Analiza la cadena completa como JSON, rechaza los envoltorios en Markdown y el texto final sobrante, y limita su tamaño en bytes UTF-8 antes de analizarla. Acepta primitivos JSON además de objetos: el esquema, no el analizador, decide si un primitivo es útil. No elimines texto hasta que ocurra que se analiza, porque eso oculta el contrato real de salida.
 
-The boundary for this stage is `parseJSON`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `parseJSON`. Conserva intacto el comportamiento de las etapas anteriores: el calificador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-The string `{"answer":"yes"}` is valid JSON. Adding a trailing sentence makes the entire response invalid. Removing that sentence until parsing succeeds would hide a provider contract violation.
+La cadena `{"answer":"yes"}` es JSON válido. Agregar una oración al final vuelve inválida toda la respuesta. Quitar esa oración hasta que el análisis tenga éxito ocultaría un incumplimiento del contrato del proveedor.
 
 ```figure
 pj-json-schema-output-guard-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `parseJSON` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `parseJSON` en tu `main.ts` del espacio de trabajo. Lee los tipos exportados en la referencia solo después de intentar el contrato. Conserva los nombres públicos del espacio de trabajo inicial para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función del núcleo; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Count UTF-8 bytes before JSON.parse. A thousand non-ASCII characters need not occupy a thousand bytes. Keep JSON null distinct from an absent property.
+Cuenta los bytes UTF-8 antes de `JSON.parse`. Mil caracteres no ASCII no tienen por qué ocupar mil bytes. Mantén el `null` de JSON distinto de una propiedad ausente.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py json-schema-output-guard --init learning-artifacts/json-schema-output-guard`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py json-schema-output-guard --init learning-artifacts/json-schema-output-guard`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py json-schema-output-guard --stage 1 --path learning-artifacts/json-schema-output-guard --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/json-schema-output-guard
 node cli.ts --schema samples/schema.json --attempts samples/attempts.json --output guard.json --html guard.html
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Try a markdown code fence and a valid JSON primitive. The fence fails at parsing; the primitive waits for the schema stage to decide its suitability.
-
-
+Prueba una cerca de código Markdown y un primitivo JSON válido. La cerca falla al analizarse; el primitivo espera a la etapa del esquema para decidir su utilidad.
 
 
-## References
 
-[JSON Schema validation vocabulary](https://json-schema.org/draft/2020-12/json-schema-validation)
-[Node TypeScript execution](https://nodejs.org/api/typescript.html)
+
+## Referencias
+
+[Vocabulario de validación de JSON Schema](https://json-schema.org/draft/2020-12/json-schema-validation)
+[Ejecución de TypeScript en Node](https://nodejs.org/api/typescript.html)

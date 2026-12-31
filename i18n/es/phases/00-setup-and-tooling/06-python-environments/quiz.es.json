@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué problema resuelven los entornos virtuales?",
+      "options": [
+        "Proporcionan una interfaz gráfica para gestionar scripts de Python",
+        "Aíslan las dependencias del proyecto para que distintos proyectos puedan usar distintas versiones de paquetes",
+        "Actualizan automáticamente los paquetes a las versiones más recientes",
+        "Hacen que el código de Python se ejecute más rápido optimizando el intérprete"
+      ],
+      "correct": 1,
+      "explanation": "Los entornos virtuales le dan a cada proyecto su propio conjunto aislado de paquetes. Sin ellos, instalar PyTorch 2.4 para un proyecto sobrescribiría el PyTorch 2.1 que necesita otro."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué es un archivo de bloqueo (lockfile) en el contexto de la gestión de dependencias de Python?",
+      "options": [
+        "Un archivo que bloquea la versión del intérprete de Python",
+        "Un archivo que cifra las dependencias de tu proyecto",
+        "Un archivo que impide que otros usuarios editen tu código",
+        "Un archivo que fija cada paquete a una versión exacta para lograr instalaciones reproducibles"
+      ],
+      "correct": 3,
+      "explanation": "Un archivo de bloqueo (lockfile) registra la versión exacta de cada paquete (incluidas las dependencias transitivas) para que quien instale a partir de él obtenga paquetes idénticos, garantizando la reproducibilidad."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo puedes verificar que tus comandos pip y python están usando el entorno virtual y no el Python del sistema?",
+      "options": [
+        "Ejecuta 'python --check-env' para verificar",
+        "Ejecuta 'pip --version' y revisa el número de versión",
+        "Ejecuta 'which python' y confirma que muestra .venv/bin/python, no /usr/bin/python",
+        "Comprueba si el color de fondo de la terminal ha cambiado"
+      ],
+      "correct": 2,
+      "explanation": "'which python' (o 'where python' en Windows) muestra la ruta completa al intérprete. Si apunta a .venv/bin/python, estás en el entorno virtual."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué es problemático mezclar pip y conda en el mismo entorno?",
+      "options": [
+        "Los paquetes de pip son incompatibles con el intérprete de Python de conda",
+        "Las instalaciones con pip pueden romper el seguimiento de dependencias de conda, causando conflictos difíciles de depurar",
+        "Duplica el espacio en disco que usa cada paquete",
+        "Conda no puede instalar paquetes que pip ya ha instalado"
+      ],
+      "correct": 1,
+      "explanation": "Conda mantiene su propio solucionador de dependencias. Las instalaciones con pip lo omiten, por lo que conda ya no conoce el estado real del entorno. Esto genera conflictos de dependencias que son muy difíciles de resolver."
+    },
+    {
+      "stage": "post",
+      "question": "Tu código de PyTorch muestra 'CUDA not available' a pesar de tener una GPU NVIDIA. ¿Cuál es la causa más probable?",
+      "options": [
+        "PyTorch se instaló con una versión de CUDA incompatible con el driver de tu GPU",
+        "Tu GPU no admite CUDA",
+        "Olvidaste importar el módulo torch.cuda",
+        "Los entornos virtuales no pueden acceder al hardware de la GPU"
+      ],
+      "correct": 0,
+      "explanation": "PyTorch incluye bindings de CUDA compilados para versiones específicas de CUDA. Si la versión de CUDA de PyTorch supera la versión de CUDA de tu driver, CUDA no estará disponible. Compruébalo con nvidia-smi y torch.version.cuda."
+    }
+  ]
+}

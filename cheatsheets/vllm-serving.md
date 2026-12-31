@@ -76,7 +76,7 @@ from: manuals/vllm-101/sections/r-1-flags-and-defaults.md
 
 | Setting | Default | Note |
 |---|---|---|
-| `--host` | every network interface | Set `127.0.0.1` for a local test |
+| `--host` | sin fijar, así que escucha en toda interfaz de red | Fija `127.0.0.1` para una prueba local |
 | `--port` | 8000 | HTTP port of the server |
 | `--gpu-memory-utilization` | 0.92 | Share of total GPU memory for one instance |
 | `--max-num-batched-tokens` | 2048 | Under 70 GiB of GPU memory. 8192 from 70 GiB |

@@ -2,10 +2,10 @@
 
 > Un hallazgo sobre un programa compilado es un registro con un hash, una confianza, una autoridad y una lista de lo que no puede mostrar.
 
-**Type:** Build
-**Languages:** Python, C, TypeScript
-**Prerequisites:** Phase 13 · 32 (ELF from scratch), Phase 13 · 33 (disassembly and control flow), Phase 13 · 34 (lifting to pseudocode)
-**Time:** ~105 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, C, TypeScript
+**Prerrequisitos:** Fase 13 · 32 (ELF from scratch), Fase 13 · 33 (disassembly and control flow), Fase 13 · 34 (lifting to pseudocode)
+**Tiempo:** ~105 minutos
 
 ## Objetivos de aprendizaje
 

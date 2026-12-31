@@ -1,1 +1,1 @@
-Implement stage 3: Score vectors in a real Rust process. Keep earlier behavior passing.
+Implementa la etapa 3: Puntúa vectores en un proceso real de Rust. Mantén pasando el comportamiento anterior.

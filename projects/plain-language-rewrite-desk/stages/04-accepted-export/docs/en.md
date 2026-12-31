@@ -1,61 +1,61 @@
-# Export accepted revisions and a change record
+# Exporta revisiones aceptadas y un registro de cambios
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 4 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Apply only explicitly accepted, fact-checked proposals and retain all other original text.
+Aplica solo las propuestas aceptadas explícitamente y verificadas en cuanto a hechos, y conserva todo el texto original restante.
 
-## Public contract
+## Contrato público
 
 ```typescript
 exportRevisions(comparisons,value?):{markdown,changeRecord,decisions,unresolved}; renderDesk(comparisons,state):string
 ```
 
-Review `{schemaVersion:1,decisions:[{id,decision:"accept"|"reject"|"pending",candidate}]}` binds decisions to exact candidate text. Unknown, duplicated or stale decisions fail. An accept with issues fails. Pending and rejected paragraphs keep original text. Export accepted.md, changes.md, versioned decisions and pending IDs.
+Una revisión `{schemaVersion:1,decisions:[{id,decision:"accept"|"reject"|"pending",candidate}]}` vincula las decisiones al texto exacto del candidato. Las decisiones desconocidas, duplicadas o caducadas fallan. Una aceptación con problemas falla. Los párrafos pendientes y rechazados conservan el texto original. Exporta accepted.md, changes.md, las decisiones versionadas y los ids pendientes.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y las entradas originales de prueba. Cambia `main.ts`; la CLI ya viene provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-Accept p1 and reject p2 in the interface, download decisions, and rerun. accepted.md contains the shorter first paragraph and the unchanged second original. A modified review that accepts p2 is rejected by the CLI.
+Acepta p1 y rechaza p2 en la interfaz, descarga las decisiones y vuelve a ejecutar. accepted.md contiene el primer párrafo más corto y el original segundo sin cambios. Una revisión modificada que acepta p2 es rechazada por la CLI.
 
 ```figure
 pj-plain-language-rewrite-desk-4
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py plain-language-rewrite-desk --init my-plain-language-rewrite-desk
 python3 scripts/project_test.py plain-language-rewrite-desk --stage 4 --path my-plain-language-rewrite-desk --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa en un espacio nuevo falla de forma intencionada con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Mantén las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar la demostración por sí sola no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-A previous approval cannot carry over to changed proposal text. Rechecking on CLI import protects the boundary even if a downloaded file is edited.
+Una aprobación anterior no puede arrastrarse a un texto de propuesta cambiado. Volver a comprobar al importar la CLI protege la frontera aunque se edite un archivo descargado.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-plain-language-rewrite-desk
 node cli.ts sample.json output
 ```
 
-Accepted Markdown, a paragraph-level HTML comparison and revision-decisions.json. Open `output/report.html` and inspect the machine-readable companion files. Pass the downloaded revision-decisions.json as the third CLI argument. accepted.md is a complete document: accepted paragraphs use revisions; pending/rejected paragraphs retain originals.
+Markdown aceptado, una comparación HTML por párrafos y revision-decisions.json. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina. Pasa el revision-decisions.json descargado como tercer argumento de la CLI. accepted.md es un documento completo: los párrafos aceptados usan las revisiones; los pendientes y rechazados conservan los originales.
 
-## Extend it
+## Amplía la solución
 
-Record reviewer identity and timestamps supplied by the author.
+Registra la identidad de quien revisa y las marcas de tiempo que proporcione el autor.
 
-Scope: The baseline uses deterministic phrase substitutions and recorded author proposals. No live model adapter is shipped. Numeric, protected-term and definition checks are lexical safeguards, not a proof that every fact or nuance is preserved. The author reviews meaning.
+Alcance: La base usa sustituciones deterministas de frases y propuestas registradas por el autor. No se incluye ningún adaptador de modelo en vivo. Las comprobaciones de números, términos protegidos y definiciones son salvaguardas léxicas, no una prueba de que cada hecho o matiz se conserve. El autor revisa el significado.

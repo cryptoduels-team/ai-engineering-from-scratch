@@ -1,54 +1,54 @@
-# Repair with a finite budget
+# Repara con un presupuesto finito
 
-Stage 4 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 4 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Feed only structured validation feedback into a generation callback. Count each call before interpreting its output. Stop immediately after acceptance and return an explicit exhausted state after the final rejected attempt. Provider failures propagate instead of being disguised as schema failures. The trace records each attempt so a successful third response does not conceal two earlier contract violations.
+Alimenta a un callback de generación solo con retroalimentación estructurada de validación. Cuenta cada llamada antes de interpretar su salida. Detente de inmediato tras la aceptación y devuelve un estado explícito de agotado después del último intento rechazado. Los fallos del proveedor se propagan en lugar de disfrazarse de fallos de esquema. La traza registra cada intento para que una tercera respuesta exitosa no oculte dos incumplimientos previos del contrato.
 
-The boundary for this stage is `repair`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `repair`. Conserva intacto el comportamiento de las etapas anteriores: el calificador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-The sample records confidence 1.5 then 0.8. The first response emits an above-maximum issue; the callback receives that issue before attempt 2. Acceptance returns immediately and does not spend a third call.
+La muestra registra la confianza 1.5 y después 0.8. La primera respuesta emite un problema de valor por encima del máximo; el callback recibe ese problema antes del intento 2. La aceptación devuelve el resultado de inmediato y no gasta una tercera llamada.
 
 ```figure
 pj-json-schema-output-guard-4
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `repair` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `repair` en tu `main.ts` del espacio de trabajo. Lee los tipos exportados en la referencia solo después de intentar el contrato. Conserva los nombres públicos del espacio de trabajo inicial para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función del núcleo; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Call checkSchema before invoking generate so a broken schema cannot consume provider budget. Provider exceptions must remain provider failures, not be converted into an invitation to retry forever.
+Llama a `checkSchema` antes de invocar `generate` para que un esquema roto no consuma el presupuesto del proveedor. Las excepciones del proveedor deben seguir siendo fallos del proveedor, no convertirse en una invitación a reintentar para siempre.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py json-schema-output-guard --init learning-artifacts/json-schema-output-guard`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py json-schema-output-guard --init learning-artifacts/json-schema-output-guard`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py json-schema-output-guard --stage 4 --path learning-artifacts/json-schema-output-guard --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/json-schema-output-guard
 node cli.ts --schema samples/schema.json --attempts samples/attempts.json --output guard.json --html guard.html
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Supply two invalid responses with budget 2. Assert exhausted and exactly two trace rows; then replace only the second response with a valid object and inspect the accepted artifact.
+Suministra dos respuestas inválidas con presupuesto 2. Afirma el estado agotado y exactamente dos filas de traza; después reemplaza solo la segunda respuesta por un objeto válido e inspecciona el artefacto aceptado.
 
-This is an explicit JSON Schema subset. $ref, format and combinators are rejected. Schema acceptance does not establish whether an answer is factually correct. Recorded repair is not a live model call.
+Este es un subconjunto explícito de JSON Schema. Se rechazan `$ref`, `format` y los combinadores. Que el esquema se acepte no establece si una respuesta es factualmente correcta. La reparación grabada no es una llamada en vivo a un modelo.
 
 
-## References
+## Referencias
 
-[JSON Schema validation vocabulary](https://json-schema.org/draft/2020-12/json-schema-validation)
-[Node TypeScript execution](https://nodejs.org/api/typescript.html)
+[Vocabulario de validación de JSON Schema](https://json-schema.org/draft/2020-12/json-schema-validation)
+[Ejecución de TypeScript en Node](https://nodejs.org/api/typescript.html)

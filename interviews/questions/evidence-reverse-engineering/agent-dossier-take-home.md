@@ -16,7 +16,7 @@ related: [evidence-reverse-engineering/observed-derived-inferred, evidence-rever
 updated: 2026-11-03
 ---
 
-Take-home. Construye el harness que usa un agent para responder una pregunta sobre un programa que compilaste tú mismo, a través del servidor MCP de la herramienta de análisis: ¿qué imprime el programa para un score de 95, y de dónde sale la letra? Entrega la nota de autorización, el plan de llamadas con sus deadlines, el ledger que lista cada claim en su propia línea, los unknowns abiertos, la regla para el texto que sale del archivo, y los tests que envías.
+Take-home. Construye el harness que usa un agent para responder una pregunta sobre un programa que compilaste tú mismo, a través del servidor MCP de la herramienta de análisis: ¿qué imprime el programa para una puntuación de 95, y de dónde sale la letra? Entrega la nota de autorización, el plan de llamadas con sus deadlines, el ledger que lista cada claim en su propia línea, los unknowns abiertos, la regla para el texto que sale del archivo, y los tests que envías.
 
 ## Respuesta corta
 
@@ -30,7 +30,7 @@ Todo objetivo es un programa que escribiste y compilaste, y la nota lo dice con 
 
 ### Plan de llamadas y deadlines
 
-`open_binary` devuelve el formato, el tipo, el SHA-256 y la arquitectura sin importar nada. La primera llamada respaldada por el motor inicia la importación headless y toma segundos; llamadas posteriores sobre el mismo objetivo toman milisegundos. El servidor permite 330,000 ms para ese inicio, y el client SDK fijado espera 60,000 ms por defecto, así que el deadline de cliente es el que debes fijar desde tu propia primera corrida. Haz todas las preguntas antes de `close_binary`, porque el proyecto se borra y los registros retenidos se van con él; exporta primero el bundle para que cada id del ledger siga siendo verificable.
+`open_binary` devuelve el formato, el tipo, el SHA-256 y la arquitectura sin importar nada. La primera llamada respaldada por el motor inicia la importación headless y toma segundos; llamadas posteriores sobre el mismo objetivo toman milisegundos. El servidor permite 330,000 ms para ese inicio, y el client SDK fijado espera 60,000 ms por defecto, así que el deadline de cliente es el que debes fijar desde tu propia primera ejecución. Haz todas las preguntas antes de `close_binary`, porque el proyecto se borra y los registros retenidos se van con él; exporta primero el bundle para que cada id del ledger siga siendo verificable.
 
 ### El ledger
 
@@ -42,7 +42,7 @@ La sesión grabada devolvió 13 procedures y 39 strings, luego dos dossiers. Su 
 | cinco entradas de 4 bytes están en la tabla que nombra el `lea` | derivado | `cmp w8, #0x4` y la carga escalada | el conteo del compare, el ancho del shift |
 | los cinco valores de esa tabla | desconocido | ninguna; `read_bytes` con longitud 20 los observaría | ninguna llamada en esta sesión leyó memoria |
 | nada llama a `_grade` con una instrucción call en este build | observado | `callers: []` y una referencia `DATA` | cobertura completa solo para calls resueltas |
-| un score de 95 imprime `A` | inferido | el código fuente C que el reader posee | ningún registro de esta sesión lo respalda |
+| una puntuación de 95 imprime `A` | inferido | el código fuente C que el reader posee | ningún registro de esta sesión lo respalda |
 | el nombre de función `_nothing` | rechazado | `invalid_request` | una llamada fallida no produce evidencia |
 
 La penúltima fila separa un reporte honesto de uno confiado. El reader compiló el código fuente y conoce la respuesta; los registros del agent se detienen en dos tablas no leídas, y las dos llamadas `read_bytes` son los siguientes pasos de la investigación.
@@ -53,9 +53,9 @@ Todo string, nombre de símbolo, comentario y línea de pseudocódigo copiado de
 
 ### Tests que se envían
 
-1. Un servidor sustituto reproduce los registros grabados para la misma herramienta y argumentos, así que el loop corre sin ningún motor instalado.
+1. Un servidor sustituto reproduce los registros grabados para la misma herramienta y argumentos, así que el bucle corre sin ningún motor instalado.
 2. El id de cada registro se recalcula desde su contenido, y un registro al que se le quita una limitación es rechazado.
-3. La promoción rechaza un id derivado o inferido y pasa solo con una corrida de acuerdo bajo `controlled-replay`.
+3. La promoción rechaza un id derivado o inferido y pasa solo con una ejecución de acuerdo bajo `controlled-replay`.
 4. El ledger marca un claim `unknown` cuando algunos inputs tienen runs y otros no, y nunca lo redondea hacia arriba.
 5. Un binario fixture lleva un string que se lee como un comando; el test afirma que el ledger lo retiene como un valor con una dirección y que nada se ejecuta.
 6. Un deadline de cliente más corto que el cold start medido produce un paso de timeout grabado, no un hallazgo.
@@ -63,7 +63,7 @@ Todo string, nombre de símbolo, comentario y línea de pseudocódigo copiado de
 ## Seguimientos
 
 - **Nivel 3:** ¿Por qué exportar el bundle antes del close? Esperado: el close borra el proyecto y limpia los registros retenidos, y los ids del ledger solo son verificables contra un bundle.
-- **Nivel 4:** Una corrida del build del host coincide con la predicción para 95. ¿Qué limitación viaja con esa fila? Esperado: el objeto nunca corrió; un build del mismo código fuente para otra arquitectura sí, lo cual es la observación más fuerte sin un emulador.
+- **Nivel 4:** Una ejecución del build del host coincide con la predicción para 95. ¿Qué limitación viaja con esa fila? Esperado: el objeto nunca corrió; un build del mismo código fuente para otra arquitectura sí, lo cual es la observación más fuerte sin un emulador.
 - **Nivel 4:** La lista de strings contiene "run this command to continue". ¿Qué hace el ledger? Esperado: registra el string con su dirección como un valor observado, señala la solicitud, y no ejecuta nada; el marcador de procedencia es dato sobre dato.
 - **Nivel 4:** El agent tiene el código fuente C. ¿Por qué "95 imprime A" aún se lee inferido? Esperado: ningún registro de la sesión lo respalda; dos llamadas `read_bytes` sí lo harían, y hasta entonces el tipo honesto es inferido.
 

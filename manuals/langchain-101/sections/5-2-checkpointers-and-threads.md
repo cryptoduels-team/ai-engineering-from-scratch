@@ -1,14 +1,14 @@
 # Checkpointers y threads: memoria de corto plazo
 
-> Un checkpointer guarda el estado de un thread después de cada paso, así que el siguiente turno en el mismo `thread_id` empieza desde el último checkpoint, también después de un reinicio.
+> Un checkpointer guarda el estado de un thread tras cada paso, así que el siguiente turno en el mismo `thread_id` empieza desde el último checkpoint, también tras un reinicio.
 
-Construyes un chat sobre `create_agent`, y el usuario pregunta "¿Qué te pregunté?". El agente no tiene idea, porque cada `invoke` empezó desde un estado vacío. El modelo no es la causa. El agente no conserva nada entre runs a menos que algo guarde el estado.
+Construyes un chat sobre `create_agent`, y el usuario pregunta "¿Qué te pregunté?". El agente no tiene idea, porque cada `invoke` empezó desde un estado vacío. El modelo no es la causa. El agente no conserva nada entre ejecuciones a menos que algo guarde el estado.
 
-Al terminar esta sección puedes darle a un agente memoria de corto plazo, leer un checkpoint y dimensionar un saver de Postgres para muchos threads.
+Al terminar esta sección puedes darle memoria de corto plazo a un agente, leer un checkpoint y dimensionar un saver de Postgres.
 
 ## Un thread a través de dos turnos
 
-**Checkpointer:** un objeto que guarda el estado del grafo después de cada paso y carga el último checkpoint cuando empieza el siguiente run. `InMemorySaver`, `SqliteSaver` y `PostgresSaver` son checkpointers.
+**Checkpointer:** un objeto que guarda el estado del grafo después de cada paso y carga el último checkpoint cuando empieza la siguiente ejecución. `InMemorySaver`, `SqliteSaver` y `PostgresSaver` son checkpointers.
 
 **Thread:** la serie de checkpoints guardados bajo un `thread_id`. Un thread es la conversación, y cada `invoke` sobre él es un turno.
 
@@ -48,7 +48,7 @@ Qwen3 4B respondió `You asked what 2 + 3 is, and I calculated that it equals 5.
 
 Así que la memoria de corto plazo es la lista de mensajes en el checkpoint. El reducer `add_messages` le agrega el mensaje human nuevo, y cada llamada al modelo recibe todo. El costo de un thread largo está en [la sección 5.5](#s-context-engineering-and-summarization).
 
-Un run sobre un checkpointer necesita un `thread_id`. Sin uno, el agente lanza antes de correr:
+Una ejecución sobre un checkpointer necesita un `thread_id`. Sin uno, el agente lanza antes de correr:
 
 ```listing
 title: un checkpointer sin thread_id
@@ -60,11 +60,11 @@ raised builtins.ValueError: Checkpointer requires one or more of the following '
 
 Un `thread_id` nuevo empieza vacío. En el kit, un segundo agente en el mismo saver con el thread `other-thread` vio solo su propia pregunta. Preguntado `What did I ask you?`, el modelo dijo que este era su primer intercambio. `delete_thread("memory-thread")` removió los 8 checkpoints del primer thread.
 
-No creas un thread primero. El primer checkpoint lo crea. La página de checkpointers dice que un thread debe crearse antes de un run, y esa regla pertenece a la Agent Server API {{docs oss/python/langgraph/checkpointers}}. Este manual la registra como conflicto D118.
+No crees el hilo de antemano. El primer punto de control lo crea. La documentación indica que hay que crear el hilo antes de ejecutar el agente. Esa regla corresponde a la API de Agent Server {{docs oss/python/langgraph/checkpointers}}. El manual registra esta discrepancia como conflicto D118.
 
 ## Qué contiene un checkpoint
 
-**Checkpoint tuple:** lo que un checkpointer devuelve para un checkpoint: su `config`, su `metadata`, el `checkpoint` mismo, la config de su padre y sus pending writes.
+**Checkpoint tuple:** lo que un checkpointer devuelve para un checkpoint: su `config`, su `metadata`, el `checkpoint`, la config de su padre y sus pending writes.
 
 ```listing
 title: el último checkpoint del thread
@@ -142,7 +142,7 @@ Cada turno empieza con un checkpoint cuyo `source` es `input`, y el conteo de pa
 id: fig-5-2
 kind: timeline
 title: tres turnos de un thread en el archivo SQLite
-claim: Cada turno agrega un checkpoint de input y luego un checkpoint de loop por paso, y los números de paso siguen contando a través de los turnos y el reinicio.
+claim: Cada turno agrega un checkpoint de input y uno de loop por paso, y los números de paso siguen contando entre turnos y reinicio.
 caption: Lee de izquierda a derecha a lo largo del eje de pasos. Cada marca es una fila de la tabla checkpoints. Las marcas ámbar son checkpoints de input, las marcas teal son checkpoints de loop. De capture/out/29-checkpoint-sqlite.txt.
 ```
 
@@ -152,7 +152,7 @@ Cada fila tiene el `type` `msgpack`. Ese es el serializer del checkpoint, y [la 
 
 Un servidor ejecuta muchos threads a la vez en un checkpointer. La pregunta es cuántas conexiones necesita.
 
-**Medimos** esto en el guest del servidor x86, 32 vCPU y 48 GiB, con `AsyncPostgresSaver` en PostgreSQL 16.15 y Qwen3 4B en Ollama en CPU. Un proceso asyncio corrió 1, 4, 16 y 64 threads a la vez, dos runs por celda, con una conexión y con un pool de 20. Cada thread corrió dos runs de agente con dos llamadas al modelo y una llamada a herramienta. Los 680 runs respondieron correcto, con 0 errores. El modelo marcó el paso, a 0.42 a 0.44 llamadas al modelo por segundo en cada celda desde 4 threads hacia arriba. Así que 64 threads de dos runs tomaron 587 a 589 s, con una conexión y con el pool.
+**Medimos** esto en el guest del servidor x86, 32 vCPU y 48 GiB, con `AsyncPostgresSaver` en PostgreSQL 16.15 y Qwen3 4B en Ollama en CPU. Un proceso asyncio corrió 1, 4, 16 y 64 threads a la vez, dos ejecuciones por celda, con una conexión y pool de 20. Cada thread corrió dos ejecuciones de agente con dos llamadas al modelo y una llamada a herramienta. Los 680 runs respondieron correcto, con 0 errores. El modelo marcó el paso, a 0.42 a 0.44 llamadas al modelo por segundo en cada celda desde 4 threads hacia arriba. Así que 64 threads de dos ejecuciones tomaron 587 a 589 s, con una conexión y con el pool.
 
 El saver se mantuvo rápido en la mediana. `aput` tomó 2.8 a 4.5 ms y `aput_writes` 3.7 a 5.8 ms en cada celda. Con 64 threads, el p99 de `aput` fue 318 y 450 ms con una conexión, y 254 y 273 ms con el pool. El cliente midió estos tiempos, así que incluyen la espera del event loop. Consérvalos como valores p99 de cliente, y no leas la brecha entre los dos setups como un efecto del pool. El pool abrió hasta 21 conexiones y tuvo como máximo 3 activas en una muestra.
 
@@ -164,7 +164,7 @@ claim: Una conexión y un pool de 20 dan ambos 0.22 runs por segundo con 64 thre
 caption: Cada punto es un run, dos runs por punto. Cada línea une los promedios de un setup de conexión. El gráfico de la izquierda da runs por segundo, y el de la derecha da el p99 de aput en ms en escala log. El eje x es el número de threads a la vez, en escala log. De capture/lab/summary/concurrency-x86-real.json.
 ```
 
-Con un modelo en CPU, el modelo limita el throughput mucho antes que el saver. Dimensiona el pool a los threads que corren a la vez. Nuestros valores p99 no muestran que el pool baje la cola de las escrituras de checkpoint. Un segundo run sobre un thread que aún está corriendo es un problema distinto, el double texting, y [la sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy) lo cubre en Agent Server.
+Con un modelo en CPU, el modelo limita el throughput mucho antes que el saver. Dimensiona el pool a los threads que corren a la vez. Nuestros valores p99 no muestran que el pool baje la cola de las escrituras de checkpoint. Una segunda ejecución sobre un thread que aún corre es un problema distinto, el double texting, y [la sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy) lo cubre.
 
 ```takeaways
 - Pasa un checkpointer y el mismo thread_id en cada turno de una conversación.

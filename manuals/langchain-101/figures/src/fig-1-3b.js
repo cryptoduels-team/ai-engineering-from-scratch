@@ -28,15 +28,15 @@ const PITCH = 40;
 
 module.exports = figure('fig-1-3b', {
   height: 480,
-  title: 'Las runs de un turn de agent trazeado',
-  desc: `Un árbol indentado de ${runs.length} runs en el orden en que empezaron, una fila cada una: ${runs.map(run => `${run.type} ${run.name}`).join(', ')}. El agent_turn raíz es la función traceable del kit, dentro de tracing_context con enabled local, y se quedó en memoria. Cada una de las ${posts} runs de abajo tiene una flecha oliva punteada a un carril de cliente a la derecha, porque el cliente recibió un POST /runs cuando la run empezó y un PATCH cuando terminó: ${posts} POST y ${patches} PATCH en total. Cada nodo del grafo es una run chain, las dos llamadas al modelo son hojas llm, y la tool call es una hoja tool.`,
+  title: 'Las ejecuciones de un turno de agente con traza',
+  desc: `Un árbol indentado de ${runs.length} ejecuciones en el orden en que empezaron, una fila cada una: ${runs.map(run => `${run.type} ${run.name}`).join(', ')}. El agent_turn raíz es la función traceable del kit, dentro de tracing_context con enabled local, y se quedó en memoria. Cada una de las ${posts} ejecuciones de abajo tiene una flecha oliva punteada a un carril de cliente a la derecha, porque el cliente recibió un POST /runs cuando la ejecución empezó y un PATCH cuando terminó: ${posts} POST y ${patches} PATCH en total. Cada nodo del grafo es una ejecución chain, las dos llamadas al modelo son hojas llm, y la llamada a herramienta es una hoja tool.`,
 }, f => {
   flat.gateway(f, CLIENT, 6, 'olive', { w: 52, h: 36, ports: 4 });
   f.text(CLIENT, 58, 'el cliente', { size: 11, weight: 700, hue: 'olive', anchor: 'middle' });
   f.text(CLIENT, 72, 'registra cada petición', { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
   f.lifeline(CLIENT, 78, TOP + runs.length * PITCH - 10);
-  f.kicker(20, 20, 'árbol de runs, en el orden en que empezaron');
-  f.text(20, 38, 'nombre sobre su tipo de run', { size: 11, serif: true, hue: 'ink-soft' });
+  f.kicker(20, 20, 'árbol de ejecuciones, en el orden en que empezaron');
+  f.text(20, 38, 'nombre sobre su tipo de ejecución', { size: 11, serif: true, hue: 'ink-soft' });
 
   const parents = [];
   runs.forEach((run, index) => {
@@ -52,7 +52,7 @@ module.exports = figure('fig-1-3b', {
     const w = Math.max(run.name.length, run.type.length + 4) * 7.2 + 20;
     f.rect(x, y - 14, w, 30, { hue });
     f.text(x + 10, y, run.name, { size: 11.5, weight: 700, hue });
-    f.text(x + 10, y + 12, `${run.type} run`, { size: 11, serif: true, hue: 'ink-soft' });
+    f.text(x + 10, y + 12, `${run.type}`, { size: 11, serif: true, hue: 'ink-soft' });
     if (run.depth === 0) {
       f.text(x + w + 12, y + 4, `en memoria: tracing_context(enabled='local')`, { size: 11, serif: true, hue: 'ink-mute' });
       return;
@@ -63,7 +63,7 @@ module.exports = figure('fig-1-3b', {
   f.beat(0);
   const bottom = TOP + runs.length * PITCH + 8;
   f.rule(20, bottom, 620, bottom, { opacity: 0.4 });
-  f.text(20, bottom + 22, `${runs.length - 1} runs bajo la raíz, ${posts} POST /runs y ${patches} PATCH en el cliente.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, bottom + 22, `${runs.length - 1} ejecuciones bajo la raíz, ${posts} POST /runs y ${patches} PATCH en el cliente.`, { size: 11, serif: true, hue: 'ink-soft' });
   const key = [['indigo', 'un nodo del grafo'], ['plum', 'una llamada al modelo'], ['green', 'una tool call']];
   key.forEach(([hue, name], i) => {
     f.rect(20 + i * 150, bottom + 36, 14, 12, { hue });

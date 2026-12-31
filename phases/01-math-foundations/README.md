@@ -1,26 +1,26 @@
-# Phase 1: Math Foundations
+# Fase 1: Fundamentos matemáticos
 
-> The intuition behind every AI algorithm, through code, not textbooks.
+> La intuición detrás de cada algoritmo de IA, con código y no con manuales.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Complete Phase 0, or confirm that Python 3.11+ and Git work
-from the repository root.
+**Prerrequisitos:** Completa la Fase 0 o confirma que Python 3.11+ y Git
+funcionan desde la raíz del repositorio.
 
-**First lesson:** [Linear Algebra Intuition](01-linear-algebra-intuition/)
+**Primera lección:** [Intuición de álgebra lineal](01-linear-algebra-intuition/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/01-math-foundations/01-linear-algebra-intuition/code/vectors.py
 ```
 
-Keep the command, exit code, normalized-vector output, projection residual,
-and one sentence explaining why a matrix-vector product is a neural-network
-layer.
+Conserva el comando, el código de salida, la salida del vector normalizado, el
+residuo de la proyección y una frase que explique por qué un producto
+matriz-vector es una capa de red neuronal.
 
-**Next action:** Change one input vector, predict the result, run it again,
-then continue to [Vectors, Matrices and Operations](02-vectors-matrices-operations/).
+**Siguiente paso:** Cambia un vector de entrada, predice el resultado, vuelve a
+ejecutar y continúa en [Vectores, matrices y operaciones](02-vectors-matrices-operations/).
 
-Browse the [full Phase 1 lesson list](../../README.md#phase-1) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 1](../../README.md#phase-1) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

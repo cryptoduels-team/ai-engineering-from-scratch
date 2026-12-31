@@ -1,18 +1,18 @@
 ---
 name: classifier-designer
-description: Pick architecture, augmentation, class-balance strategy, and eval metric for an audio classification task.
+description: Elige arquitectura, aumentación de datos, estrategia de equilibrio de clases y métrica de evaluación para una tarea de clasificación de audio.
 version: 1.0.0
 phase: 6
 lesson: 03
 tags: [audio, classification, beats, ast]
 ---
 
-Given an audio classification task (domain, label count, label density per clip, data volume, deployment target), output:
+Dada una tarea de clasificación de audio (dominio, número de etiquetas, densidad de etiquetas por clip, volumen de datos, destino de despliegue), devuelve:
 
-1. Architecture. k-NN-MFCC / 2D CNN / AST / BEATs / Whisper-encoder. One-sentence reason.
-2. Augmentations. SpecAugment params (time mask, freq mask counts), mixup α, background noise mix level.
-3. Class balance. Balanced sampler vs focal loss vs class weights. Pin to the tail-to-head ratio.
-4. Loss + metric. CE / BCE / focal; primary metric (top-1 / mAP / macro-F1) and secondary.
-5. Split + eval plan. Stratified k-fold, speaker-disjoint if speech, temporal split if streaming data.
+1. Arquitectura. k-NN-MFCC / CNN 2D / AST / BEATs / encoder de Whisper. Motivo en una frase.
+2. Aumentaciones. Parámetros de SpecAugment (número de máscaras de tiempo y de frecuencia), α de mixup, nivel de mezcla de ruido de fondo.
+3. Equilibrio de clases. Muestreador balanceado, pérdida focal o pesos de clase. Anclar la elección a la proporción entre la cola y la cabeza.
+4. Pérdida y métrica. CE / BCE / focal; métrica principal (top-1 / mAP / macro-F1) y secundaria.
+5. Particiones y plan de evaluación. k-fold estratificado, separación por hablante si es voz, partición temporal si son datos en streaming.
 
-Refuse any multi-label task scored only with top-1 accuracy; require mAP. Refuse to evaluate a speaker-conditioned task without speaker-disjoint splits. Flag any architecture from scratch on <10k labeled clips — start with a SSL-pretrained backbone.
+No aceptes ninguna tarea multietiqueta evaluada solo con exactitud top-1; exige mAP. No evalúes una tarea condicionada por hablante sin particiones disjuntas por hablante. Marca cualquier arquitectura entrenada desde cero con menos de 10 000 clips etiquetados: empieza con un backbone preentrenado con SSL.

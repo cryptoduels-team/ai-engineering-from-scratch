@@ -12,7 +12,7 @@
 - Nombrar los tres segmentos de mercado (silicio a medida, plataformas GPU, API-first) y mapear cada proveedor a un segmento.
 - Explicar por qué el modelo de precios de API "por token" se comprime hacia la curva de costes del motor de serving, y no hacia la del hardware.
 - Calcular el coste efectivo por petición en al menos tres proveedores y explicar cuándo por minuto (Baseten, Modal) supera a por token.
-- Identificar qué plataforma es el valor por defecto adecuado para una carga de trabajo dada (serverless con ráfagas, throughput alto sostenido, variantes fine-tuned, multimodal).
+- Identificar qué plataforma es el valor por defecto adecuado para una carga de trabajo dada (serverless con ráfagas, rendimiento alto sostenido, variantes fine-tuned, multimodal).
 
 ## El problema
 
@@ -44,7 +44,7 @@ Esta lección modela los seis y te dice cuándo gana cada uno.
 
 - Más de 200 modelos, incluidos lanzamientos open-source a los pocos días de su publicación upstream.
 - 50-70% más barato que Replicate en modelos LLM equivalentes — el posicionamiento de "AI Native Cloud" se basa en volumen y catálogo.
-- Inferencia + fine-tuning + entrenamiento en una sola API.
+- Inferencia + ajuste fino + entrenamiento en una sola API.
 
 ### Baseten — optimizado para el acabado enterprise
 

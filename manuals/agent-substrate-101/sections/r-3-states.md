@@ -4,11 +4,11 @@
 
 Los nombres y números abajo vienen del archivo proto en v1.0.0. Guarda y compara los nombres. Los números cambiaron antes de 1.0.0, como explica [la sección 8.4](#s-upgrade-and-stale-advice).
 
-La columna "qué devolvió una petición" viene de nuestros runs, a través de `kubectl ate proxy`. La mayoría de las filas son del guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Las filas para un nodo detenido y para la caída de base de datos son de un segundo guest de servidor x86 (16 vCPU, 23 GB). Esas son `ACTOR_STATE_RESUMING` y `ACTOR_STATE_REVERTING` en la primera tabla, y las filas de nodo detenido de la segunda.
+La columna "qué devolvió una petición" viene de nuestras ejecuciones, a través de `kubectl ate proxy`. La mayoría de las filas son del guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Las filas de un nodo detenido y de la caída de base de datos son de otro guest x86 (16 vCPU, 23 GB). Esas son `ACTOR_STATE_RESUMING` y `ACTOR_STATE_REVERTING` en la primera tabla, y las filas de nodo detenido de la segunda.
 
 ## Estados de actor
 
-| Número | Estado | Significado | Qué devolvió una petición en nuestros runs |
+| Número | Estado | Significado | Qué devolvió una petición en nuestras ejecuciones |
 |---|---|---|---|
 | 1 | `ACTOR_STATE_RESUMING` | Un worker está ligado, y la sandbox se está restaurando. | 504 en el timeout de cliente, luego 503 `actor lab-n/u1 unavailable`, para un actor en un nodo detenido. Un actor más se quedó en este estado después de una caída de base de datos. |
 | 2 | `ACTOR_STATE_RUNNING` | El actor sostiene un worker, y la API lo cuenta como en ejecución. El estado no prueba que su proceso responda. | 200 en 0.06 a 0.09 s. Un actor cuyo proceso había salido se quedó en este estado y devolvió 503. |
@@ -30,11 +30,11 @@ caption: Lee desde SUSPENDED a la izquierda. El número en cada caja es el valor
 
 ## Transiciones
 
-| De | A | Disparador | Visto en nuestros runs |
+| De | A | Disparador | Visto en nuestras ejecuciones |
 |---|---|---|---|
 | ninguno | SUSPENDED | `CreateActor` | sí, en menos de 1 s |
 | SUSPENDED | RESUMING, luego RUNNING | `ResumeActor`, que el router llama por cada petición | sí |
-| RESUMING | CRASHED | El resume falló. En nuestros runs el snapshot node-local faltaba, o el worker no se había registrado después de un reinicio de nodo. La documentación agrega una sonda de wakeup que hace timeout. | sí, con un 500 `error resuming actor` |
+| RESUMING | CRASHED | El resume falló. En nuestras ejecuciones el snapshot node-local faltaba, o el worker no se había registrado después de un reinicio de nodo. La documentación agrega una sonda de wakeup que hace timeout. | sí, con un 500 `error resuming actor` |
 | RUNNING | SUSPENDING, luego SUSPENDED | `SuspendActor` | sí |
 | SUSPENDED | SUSPENDED | `SuspendActor` sobre un actor suspendido lo devuelve sin cambios. | del código |
 | SUSPENDING | CRASHED | El suspend no pudo registrar su snapshot. | del código |
@@ -47,7 +47,7 @@ caption: Lee desde SUSPENDED a la izquierda. El número en cada caja es el valor
 | RUNNING o CRASHED | REVERTING, luego SUSPENDED | `RevertActor` | sí, desde CRASHED en 0.22 s |
 | SUSPENDED con un snapshot node-local | REVERTING, luego SUSPENDED | `RevertActor`, que descarta la copia en el nodo. El snapshot mismo se pierde solo si su subida aún no está completa. | sí, después de que el nodo del actor regresó: la siguiente respuesta tenía count 4, y las dos llamadas posteriores se perdieron. Con el nodo caído, el actor se quedó en REVERTING |
 | REVERTING | REVERTING, luego SUSPENDED | Un segundo `RevertActor`, que continúa un revert que se detuvo a medio camino | sí, en 0.2 s, después de que el nodo y su `atelet` regresaron. Con el nodo caído, 4 de 4 reverts fallaron y el estado se quedó en REVERTING |
-| REVERTING | CRASHED | El nodo del actor regresó, y no enviamos comando. | sí, en un run, 15 s después del inicio del nodo. En cuatro runs el actor seguía en REVERTING después de 216 a 223 s |
+| REVERTING | CRASHED | El nodo del actor regresó, y no enviamos comando. | sí, en una ejecución, 15 s después del inicio del nodo. En cuatro ejecuciones el actor seguía en REVERTING después de 216 a 223 s |
 | RUNNING | RUNNING | `ResumeActor` sobre un actor en ejecución lo devuelve sin cambios, con `resumed=false`. El router depende de esto por cada petición. | sí, en cada petición a un actor en ejecución |
 | cualquiera | DELETING, luego removido | `DeleteActor` | sí |
 
@@ -60,12 +60,12 @@ Cuatro reglas siguen de la tabla.
 
 ## Estados de storage de snapshot
 
-| Estado | Significado | Cuánto, en nuestros runs |
+| Estado | Significado | Cuánto, en nuestras ejecuciones |
 |---|---|---|
 | `SNAPSHOT_STORAGE_STATE_PENDING` | El snapshot está en un nodo y no está en el bucket. | 5 min 1 s a 5 min 11 s después de un suspend asíncrono, con timers por defecto, para cuatro actores |
 | `SNAPSHOT_STORAGE_STATE_COMPLETED` | El snapshot está en el bucket. | alcanzado antes de que regresa un suspend síncrono |
 
-El campo `locality` de un snapshot nombra el nodo que aún tiene una copia local. Se fijó por 30 minutos después del suspend en nuestro run, y estuvo ausente después de eso. El campo `owner` es `SNAPSHOT_OWNER_ACTOR` para un snapshot del actor mismo y `SNAPSHOT_OWNER_TAG` para un snapshot golden o con tag.
+El campo `locality` de un snapshot nombra el nodo que aún tiene una copia local. Se fijó por 30 minutos después del suspend en nuestra ejecución, y estuvo ausente después de eso. El campo `owner` es `SNAPSHOT_OWNER_ACTOR` para un snapshot del actor mismo y `SNAPSHOT_OWNER_TAG` para un snapshot golden o con tag.
 
 ## Fidelidad de snapshot
 

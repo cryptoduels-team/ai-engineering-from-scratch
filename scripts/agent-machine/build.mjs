@@ -134,19 +134,19 @@ const html = `<!DOCTYPE html>
   <style>${kitCss}${css}</style>
 </head>
 <body data-am-depth="intro">
-  <a href="#main" class="skip-link">Skip to content</a>
+  <a href="#main" class="skip-link">Saltar al contenido</a>
   <header class="site-header">
     <div class="header-inner">
       <a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH</a>
       <nav class="header-nav">
-        <a href="index.html#contents">Contents</a>
-        <a href="catalog.html">Catalog</a>
-        <a href="roadmap.html">Roadmap</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="about.html">About</a>
-        <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">GitHub <span class="star-count" data-loading="true" aria-label="GitHub stars">…</span></a>
+        <a href="index.html#contents">Contenido</a>
+        <a href="catalog.html">Catálogo</a>
+        <a href="roadmap.html">Hoja de ruta</a>
+        <a href="glossary.html">Glosario</a>
+        <a href="about.html">Acerca de</a>
+        <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">GitHub <span class="star-count" data-loading="true" aria-label="estrellas de GitHub">…</span></a>
       </nav>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button"><span class="theme-icon" id="themeIcon">N</span></button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button"><span class="theme-icon" id="themeIcon">N</span></button>
     </div>
   </header>
 
@@ -195,7 +195,7 @@ const html = `<!DOCTYPE html>
 
       <aside class="am-left" aria-label="Escenarios">
         <h2>Prueba a romperla</h2>
-        <p class="am-muted">Cada opción ajusta los interruptores y reproduce la misma petición.</p>
+        <p class="am-muted">Cada opción ajusta los interruptores y repite la misma petición.</p>
         <div class="am-scenarios">${scenarios}</div>
         <div class="am-tourbox">
           <button type="button" class="am-btn am-btn--primary" data-am-tour-start>Haz el recorrido de 60 segundos</button>
@@ -275,13 +275,13 @@ ${STUDIO ? STUDIO_PANEL : `          <a class="am-btn am-poster" href="anatomy/i
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>© 2026 · open source · free forever</p>
+      <p>© 2026 · código abierto · gratis para siempre</p>
       <div class="footer-links">
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener">GitHub</a>
-        <a href="about.html">About</a>
-        <a href="catalog.html">Catalog</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="https://github.com/rohitg00/ai-engineering-from-scratch/issues/new/choose" target="_blank" rel="noopener">Report</a>
+        <a href="about.html">Acerca de</a>
+        <a href="catalog.html">Catálogo</a>
+        <a href="glossary.html">Glosario</a>
+        <a href="https://github.com/rohitg00/ai-engineering-from-scratch/issues/new/choose" target="_blank" rel="noopener">Reportar</a>
         <a href="sponsors.html">Patrocina el proyecto</a>
       </div>
     </div>

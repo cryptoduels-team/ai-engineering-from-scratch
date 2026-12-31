@@ -30,10 +30,10 @@ Un tensor es un arreglo multidimensional de números con un tipo de dato uniform
 
 ```mermaid
 graph LR
-    S["Scalar<br/>rank 0<br/>shape: ()"] --> V["Vector<br/>rank 1<br/>shape: (3,)"]
-    V --> M["Matrix<br/>rank 2<br/>shape: (2,3)"]
-    M --> T3["3D Tensor<br/>rank 3<br/>shape: (2,2,2)"]
-    T3 --> T4["4D Tensor<br/>rank 4<br/>shape: (B,C,H,W)"]
+    S["Escalar<br/>rango 0<br/>forma: ()"] --> V["Vector<br/>rango 1<br/>forma: (3,)"]
+    V --> M["Matriz<br/>rango 2<br/>forma: (2,3)"]
+    M --> T3["Tensor 3D<br/>rango 3<br/>forma: (2,2,2)"]
+    T3 --> T4["Tensor 4D<br/>rango 4<br/>forma: (B,C,H,W)"]
 ```
 
 Total de elementos = producto de todos los tamaños. Una shape `(2, 3, 4)` contiene $2 \cdot 3 \cdot 4 = 24$ elementos.
@@ -44,16 +44,16 @@ Por convención, los distintos tipos de datos se corresponden con shapes de tens
 
 ```mermaid
 graph TD
-    subgraph Vision
+    subgraph Vision["Visión"]
         V1["(B, C, H, W)<br/>32, 3, 224, 224"]
     end
     subgraph NLP
         N1["(B, T, D)<br/>16, 128, 768"]
     end
-    subgraph Attention
+    subgraph Attention["Atención"]
         A1["(B, H, T, D)<br/>16, 12, 128, 64"]
     end
-    subgraph Weights
+    subgraph Weights["Pesos"]
         W1["Linear: (out, in)<br/>Conv2D: (out_c, in_c, kH, kW)<br/>Embedding: (vocab, dim)"]
     end
 ```
@@ -66,10 +66,10 @@ Un arreglo 2D en memoria es una secuencia 1D de bytes. Los **strides** te indica
 
 ```mermaid
 graph LR
-    subgraph "Row-major (C order)"
+    subgraph "Orden de filas (C)"
         R["a b c d e f<br/>strides: (3, 1)"]
     end
-    subgraph "Column-major (F order)"
+    subgraph "Orden de columnas (F)"
         C["a d b e c f<br/>strides: (1, 2)"]
     end
 ```
@@ -94,8 +94,8 @@ La sumación de Einstein etiqueta cada eje con una letra. Los ejes que aparecen 
 ```mermaid
 graph LR
     subgraph "matmul: ik,kj -> ij"
-        A["A(I,K)"] --> |"sum over k"| C["C(I,J)"]
-        B["B(K,J)"] --> |"sum over k"| C
+        A["A(I,K)"] --> |"suma sobre k"| C["C(I,J)"]
+        B["B(K,J)"] --> |"suma sobre k"| C
     end
 ```
 
@@ -354,6 +354,6 @@ Esta lección produce dos prompts reutilizables:
 
 - [NumPy Broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html) -- Las reglas canónicas con ejemplos visuales
 - [PyTorch Tensor Views](https://pytorch.org/docs/stable/tensor_view.html) -- Cuándo las views funcionan y cuándo copian
-- [einops](https://github.com/arogozhnikov/einops) -- Una librería que hace el reshape de tensores legible y seguro
+- [einops](https://github.com/arogozhnikov/einops) -- Una biblioteca que hace el reshape de tensores legible y seguro
 - [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) -- Visualiza las shapes de los tensores que fluyen por la atención
 - [Einstein Summation in NumPy](https://numpy.org/doc/stable/reference/generated/numpy.einsum.html) -- La documentación completa de einsum con ejemplos

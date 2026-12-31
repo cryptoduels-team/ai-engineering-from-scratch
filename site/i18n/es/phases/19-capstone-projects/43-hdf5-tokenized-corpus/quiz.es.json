@@ -1,6 +1,6 @@
 {
   "lesson": "43-hdf5-tokenized-corpus",
-  "title": "HDF5 Tokenized Corpus",
+  "title": "Corpus tokenizado en HDF5",
   "questions": [
     {
       "stage": "pre",
@@ -24,7 +24,7 @@
         "Elige un chunk igual a la longitud del documento"
       ],
       "correct": 2,
-      "explanation": "Los chunks desalineados reducen a la mitad el throughput porque cada muestra abarca dos chunks en lugar de uno."
+      "explanation": "Los chunks desalineados reducen a la mitad el rendimiento porque cada muestra abarca dos chunks en lugar de uno."
     },
     {
       "stage": "check",

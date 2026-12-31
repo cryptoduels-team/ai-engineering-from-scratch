@@ -1,0 +1,78 @@
+{
+  "lesson": "75-end-to-end-eval-runner",
+  "title": "Ejecutor de evaluación de extremo a extremo",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la superficie más pequeña posible para la interfaz ModelAdapter?",
+      "options": [
+        "complete, embed, classify, summarise",
+        "init, login, generate, close",
+        "generate(prompt, task) que devuelve texto más la confianza opcional y el nll por token",
+        "load_weights, generate, save_weights"
+      ],
+      "correct": 2,
+      "explanation": "Un solo método cubre cualquier adaptador. Todo lo demás es decoración opcional. El runner no necesita una superficie más rica."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el runner acepta un flag de paralelismo en lugar de ejecutarse siempre en paralelo?",
+      "options": [
+        "Las pruebas necesitan un orden de ejecución determinista; el flag les permite cambiar a secuencial",
+        "La ejecución en paralelo no es segura en CPython",
+        "La ejecución en paralelo requiere GPU",
+        "ThreadPoolExecutor no está en la biblioteca estándar"
+      ],
+      "correct": 0,
+      "explanation": "Las pruebas buscan reproducibilidad. La producción busca rendimiento. El flag separa esas preocupaciones sin dos rutas de código."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo determina el runner el flag correcto para el buffer de calibración?",
+      "options": [
+        "Usa métricas estilo exact_match con umbral 1.0 y métricas graduadas con umbral 0.5 por defecto",
+        "Llama al adaptador dos veces y compara las salidas",
+        "Usa la confianza promedio del bin",
+        "Usa la descomposición de Brier"
+      ],
+      "correct": 0,
+      "explanation": "El umbral depende de la métrica: las métricas estilo exact_match usan un corte cercano a 1.0, mientras que las métricas graduadas usan 0.5 por defecto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el runner construye registros EvalRun y los entrega al agregador en lugar de calcular el leaderboard inline?",
+      "options": [
+        "Mantiene al runner agnóstico del agregador y permite que la capa del leaderboard evolucione sin tocar el runner",
+        "El agregador es más rápido con arrays de numpy que con dataclasses",
+        "JSON Schema exige EvalRun",
+        "EvalRun es más eficiente en memoria"
+      ],
+      "correct": 0,
+      "explanation": "Composición en lugar de inline. El runner produce registros; el agregador es dueño de la matemática del leaderboard. Cada lección tiene una sola responsabilidad."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el papel del bloque de perplejidad en el JSON final?",
+      "options": [
+        "Se calcula a partir del intervalo de confianza de bootstrap",
+        "Contiene el valor de modelado de lenguaje en el conjunto reservado para cada modelo, de forma independiente a la puntuación de las tareas",
+        "Es la entrada del informe de calibración",
+        "Es necesario para el ranking del leaderboard"
+      ],
+      "correct": 1,
+      "explanation": "La perplejidad va junto al leaderboard, no dentro de él. Usa la NLL por token de cada llamada del adaptador y los conteos de tokens."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el criterio de salida de una ejecución limpia en la demo que se autotermmina?",
+      "options": [
+        "Todas las tareas validadas, todas las tareas puntuadas, calibración agregada y el adaptador basado en reglas estrictamente por encima del adaptador aleatorio en el leaderboard",
+        "Todas las tareas puntuadas por encima de 0.9",
+        "ECE por debajo de 0.05 para cada modelo",
+        "El intervalo de confianza de bootstrap excluye cero para cada par"
+      ],
+      "correct": 0,
+      "explanation": "La demo aplica el contrato de extremo a extremo: todas las capas se ejecutaron y el adaptador más preciso queda clasificado en consecuencia."
+    }
+  ]
+}

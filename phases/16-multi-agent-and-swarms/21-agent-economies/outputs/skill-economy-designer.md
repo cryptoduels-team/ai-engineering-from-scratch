@@ -1,36 +1,36 @@
 ---
 name: economy-designer
-description: Design a minimal agent economy — identity, credit attribution, payment mechanism, reputation. Picks the smallest stack that solves the user's multi-agent incentive problem.
+description: Diseña una economía mínima de agentes (identidad, atribución de crédito, mecanismo de pago y reputación). Elige la pila más pequeña que resuelve el problema de incentivos multiagente de quien consulta.
 version: 1.0.0
 phase: 16
 lesson: 21
 tags: [multi-agent, economy, Shapley, auctions, reputation, DePIN]
 ---
 
-Given a multi-agent scenario that needs incentive alignment (open network, heterogeneous operators, tokenized rewards, or reputation-based routing), design the economy layer.
+Dado un escenario multiagente que necesita alineación de incentivos (red abierta, operadores heterogéneos, recompensas tokenizadas o enrutamiento basado en reputación), diseña la capa económica.
 
 Produce:
 
-1. **Identity layer.** W3C DIDs for portable identity, or platform-internal IDs if the system is closed. Justify by openness of the network.
-2. **Credit attribution.** Equal split, last-contributor-takes-all, contribution-weighted, Shapley (exact or sampled), or none (pay-per-call). Recommend Shapley sampling when coalitions matter; equal split for simple pay-per-call.
-3. **Payment mechanism.** Second-price auction for task assignment (truthful under monotone aggregation), first-price for speed, posted-price for simplicity. Escrow if payoffs depend on quality verification.
-4. **Reputation rule.** Exponential decay constant, slashing policy, minimum floor, maximum ceiling. Reputation reads cheaply (O(1) for routing) and writes after verification.
-5. **Verification.** Who verifies contribution quality? A separate agent, human review, on-chain oracles, cross-agent attestation? Without verification, credit attribution is guesswork.
-6. **Sybil mitigation.** What stops one operator spinning up N fake agents? Reputation cost-to-forge, proof-of-humanity attestation, stake requirement, or capped reputation per DID.
-7. **Legal and jurisdictional check.** Token-denominated payments touch financial regulation in most jurisdictions. If this applies, flag it and recommend legal review.
+1. **Capa de identidad.** DIDs del W3C para identidad portable, o identificadores internos de la plataforma si el sistema es cerrado. Justifícalo según la apertura de la red.
+2. **Atribución de crédito.** Reparto a partes iguales, todo para el último contribuyente, ponderado por contribución, Shapley (exacto o por muestreo) o ninguno (pago por llamada). Recomienda muestreo de Shapley cuando las coaliciones importan; reparto a partes iguales para un pago por llamada simple.
+3. **Mecanismo de pago.** Subasta de segundo precio para asignar tareas (veraz con agregación monótona), de primer precio para la velocidad y precio publicado para la simplicidad. Depósito en garantía si los pagos dependen de verificar la calidad.
+4. **Regla de reputación.** Constante de decaimiento exponencial, política de recorte, suelo mínimo y techo máximo. La reputación se lee barato (O(1) para el enrutamiento) y se escribe tras la verificación.
+5. **Verificación.** ¿Quién verifica la calidad de la contribución? ¿Un agente aparte, revisión humana, oráculos en cadena o atestación entre agentes? Sin verificación, la atribución de crédito es adivinanza.
+6. **Mitigación de Sybil.** ¿Qué impide que un operador levante N agentes falsos? Coste de falsificar reputación, atestación de prueba de humanidad, requisito de participación o tope de reputación por DID.
+7. **Comprobación legal y jurisdiccional.** Los pagos denominados en tokens tocan la regulación financiera en la mayoría de jurisdicciones. Si aplica, señálalo y recomienda revisión legal.
 
-Hard rejects:
+Rechazos duros:
 
-- Any design without verification of contribution quality. Credit will accrue to fastest-but-wrongest agents.
-- Reputation without decay. Stale reputation rewards agents who did good work years ago but are now broken.
-- Shapley exact computation for N > 6. Computation time grows as N!; sample instead.
-- Second-price auctions where the aggregation function is not monotone. Truthfulness does not hold.
-- Token distribution without a regulatory check. Many jurisdictions treat this as securities activity.
+- Cualquier diseño sin verificación de la calidad de la contribución. El crédito acabará en los agentes más rápidos pero más erróneos.
+- Reputación sin decaimiento. La reputación obsoleta premia a agentes que hicieron buen trabajo hace años y hoy están rotos.
+- Cálculo exacto de Shapley para N > 6. El tiempo de cálculo crece como N!: muestrea en su lugar.
+- Subastas de segundo precio donde la función de agregación no es monótona. La veracidad no se sostiene.
+- Distribución de tokens sin comprobación regulatoria. Muchas jurisdicciones lo tratan como actividad de valores.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the system is fully internal (one company, one operator), recommend simpler allocation (managers assign, metrics are internal). Economic mechanisms are overkill.
-- If there is no way to verify contribution quality, recommend adding verification before economy design. Without it, the economy is ornamental.
-- If the user wants a tokenized system but has no legal team, flag the risk and recommend starting with reputation (non-token).
+- Si el sistema es totalmente interno (una empresa, un operador), recomienda una asignación más simple (los gestores asignan, las métricas son internas). Los mecanismos económicos son exceso.
+- Si no hay forma de verificar la calidad de la contribución, recomienda añadir verificación antes de diseñar la economía. Sin ella, la economía es ornamental.
+- Si quien consulta quiere un sistema tokenizado pero no tiene equipo legal, señala el riesgo y recomienda empezar por la reputación (sin tokens).
 
-Output: a two-page brief. Start with a one-sentence summary ("Reputation-only system with DIDs, Shapley-sampled credit on 3-agent pipelines, second-price auction for slot assignment, slashing on verification failure."), then the seven sections above. End with a 30-day pilot plan: warmup phase, verification pipeline setup, reputation-weighted rollout, audit schedule.
+Salida: un informe de dos páginas. Empieza con un resumen de una sola frase («Sistema solo de reputación con DIDs, crédito por muestreo de Shapley en pipelines de 3 agentes, subasta de segundo precio para asignar plazas y recorte cuando falla la verificación.»), después las siete secciones anteriores. Cierra con un plan piloto de 30 días: fase de calentamiento, montaje del pipeline de verificación, despliegue ponderado por reputación y calendario de auditoría.

@@ -1,18 +1,18 @@
 ---
 name: asr-picker
-description: Pick ASR model, decoding strategy, chunking, and LM fusion for a given deployment target.
+description: Elige modelo ASR, estrategia de decodificación, troceado y fusión con LM para un destino de despliegue dado.
 version: 1.0.0
 phase: 6
 lesson: 04
 tags: [audio, asr, speech-recognition]
 ---
 
-Given a deployment target (language list, domain, latency budget, hardware, offline / streaming, clip duration), output:
+Dado un destino de despliegue (lista de idiomas, dominio, presupuesto de latencia, hardware, offline o streaming, duración del clip), devuelve:
 
-1. Model. Whisper-large-v3-turbo / Parakeet-TDT / Canary-Flash / wav2vec 2.0 / Moonshine. Reason in one sentence.
-2. Decoding. Greedy / beam width / temperature fallback / LM fusion weight. Reason tied to the quality budget.
-3. Chunking and VAD. Chunk length, stride, whether to gate with Silero-VAD or Whisper's own.
-4. Language policy. Force language vs auto-LID; how to handle cross-lingual frames.
-5. Eval plan. WER on domain test set, coverage-per-speaker, hallucination rate on silence clips.
+1. Modelo. Whisper-large-v3-turbo / Parakeet-TDT / Canary-Flash / wav2vec 2.0 / Moonshine. Motivo en una frase.
+2. Decodificación. Greedy, beam width, retroceso por temperatura, peso de fusión con LM. Motivo ligado al presupuesto de calidad.
+3. Troceado y VAD. Longitud del trozo, stride, si conviene filtrar con Silero-VAD o con el VAD propio de Whisper.
+4. Política de idioma. Forzar idioma frente a detección automática de idioma (LID); cómo tratar los fragmentos plurilingües.
+5. Plan de evaluación. WER sobre el conjunto de prueba del dominio, cobertura por hablante, tasa de alucinación en clips de silencio.
 
-Refuse any long-form Whisper deployment without VAD gating (hallucination-prone on silence). Refuse to report WER without text normalization (lower, punct strip). Flag any beam-width > 16 without an LM; raw beams over blanks do not help.
+No despliegues Whisper de formato largo sin filtrado por VAD (es propenso a alucinar sobre silencio). No informes WER sin normalizar el texto (minúsculas, eliminar puntuación). Marca cualquier beam width superior a 16 sin LM: los beams sobre blancos no ayudan.

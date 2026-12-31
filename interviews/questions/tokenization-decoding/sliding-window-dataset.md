@@ -33,17 +33,17 @@ def __getitem__(self, index):
     return window[:-1].clone(), window[1:].clone()
 ```
 
-¿Por qué cada ventana necesita un id más que la longitud de contexto, cómo cambia el conteo cuando reduce el stride a la mitad, y qué hace el loader para que dos corridas vean el mismo orden?
+¿Por qué cada ventana necesita un id más que la longitud de contexto, cómo cambia el conteo cuando reduce el stride a la mitad, y qué hace el loader para que dos ejecuciones vean el mismo orden?
 
 ## Respuesta corta
 
-El target es el input desplazado a la izquierda por uno, así que un ejemplo de T ids de input necesita T más 1 ids, y el conteo es 1 más el piso de (N menos T menos 1) sobre el stride, o cero cuando el stream es muy corto. Reducir el stride de T a T sobre 2 da unos dos veces los ejemplos con la mitad de cada ventana compartida con su vecina, y un stride de 1 multiplica el conteo por unas T veces. El loader siembra un generador con la seed base más el índice de epoch, de modo que el shuffle es el mismo en cada reinicio y cada epoch recibe un shuffle nuevo.
+El target es la entrada desplazada a la izquierda por uno, así que un ejemplo de T ids de entrada necesita T más 1 ids, y el conteo es 1 más el piso de (N menos T menos 1) sobre el stride, o cero cuando el flujo es muy corto. Reducir el stride de T a T sobre 2 da unos dos veces los ejemplos con la mitad de cada ventana compartida con su vecina, y un stride de 1 multiplica el conteo por unas T veces. El cargador siembra un generador con la semilla base más el índice de época (epoch), de modo que el orden aleatorio es el mismo en cada reinicio y cada época recibe un orden nuevo.
 
 ## Respuesta completa
 
 ### El contrato de forma
 
-Un modelo de lenguaje causal consume ids de input `(B, T)` e ids de target `(B, T)` donde el target en la posición t es el input en t más 1. Un slice de T más 1 ids da ambos tensors desde la misma memoria, lo cual hace imposible el error de shift: `window[:-1]` y `window[1:]`.
+Un modelo de lenguaje causal consume ids de entrada `(B, T)` e ids de target `(B, T)` donde el target en la posición t es la entrada en t más 1. Un slice de T más 1 ids da ambos tensores desde la misma memoria, lo cual hace imposible el error de desplazamiento: `window[:-1]` y `window[1:]`.
 
 ### El conteo
 
@@ -51,7 +51,7 @@ Un modelo de lenguaje causal consume ids de input `(B, T)` e ids de target `(B, 
 examples = max(0, 1 + (N - (T + 1)) // S)
 ```
 
-La última ventana se descarta cuando no puede llenar T más 1 ids. Rellenarla con padding también es válido, pero complica la máscara de pérdida, así que la lección la suelta.
+La última ventana se descarta cuando no puede llenar T más 1 ids. Rellenarla con padding también es válido, pero complica la máscara de pérdida, así que la lección la descarta.
 
 ### Stride contra redundancia
 
@@ -61,11 +61,11 @@ La última ventana se descarta cuando no puede llenar T más 1 ids. Rellenarla c
 | T sobre 2 | la mitad de cada ventana | ~dos veces tantos |
 | 1 | casi todos | ~T veces tantos |
 
-Más solapamiento mueve las fronteras de la ventana alrededor, de modo que el modelo ve más tareas distintas de predecir-el-siguiente-token por epoch, al precio de más cómputo por epoch. La mayoría de las corridas de pre-entrenamiento usan un stride igual a la longitud de contexto porque el corpus ya es más grande de lo que un epoch puede cubrir.
+Más solapamiento mueve las fronteras de la ventana, de modo que el modelo ve más tareas distintas de predecir el siguiente token por época, al precio de más cómputo por época. La mayoría de las ejecuciones de pre-entrenamiento usan un stride igual a la longitud de contexto porque el corpus ya es más grande de lo que una época puede cubrir.
 
 ### Memoria
 
-El dataset guarda una copia del stream de ids y computa el inicio de cada ventana sobre la marcha, así que el costo de memoria no crece con el número de ejemplos que el stride crea.
+El dataset guarda una copia del flujo de ids y computa el inicio de cada ventana sobre la marcha, así que el costo de memoria no crece con el número de ejemplos que el stride crea.
 
 ### Determinismo
 
@@ -74,21 +74,21 @@ generator = torch.Generator()
 generator.manual_seed(base_seed + epoch)
 ```
 
-La misma seed base da el mismo orden en cada epoch de cada corrida, y el índice de epoch le da a cada epoch un shuffle nuevo. Sin esto, dos corridas que difieren en un hiperparámetro también difieren en orden de datos, y las curvas de pérdida divergen por razones ajenas al cambio.
+La misma semilla base da el mismo orden en cada época de cada ejecución, y el índice de época le da a cada época un orden nuevo. Sin esto, dos ejecuciones que difieren en un hiperparámetro también difieren en el orden de los datos, y las curvas de pérdida divergen por razones ajenas al cambio.
 
 ## Seguimientos
 
-- **Nivel 2:** ¿Por qué no rellenar la última ventana en vez de soltarla? Esperado: el padding necesita una máscara de pérdida para que las posiciones de pad no cuenten; soltarla mantiene la pérdida simple.
-- **Nivel 3:** ¿Por qué sembrar por epoch y no una vez por corrida? Esperado: un generador sembrado una vez y avanzado a través de los epochs también es reproducible, pero el orden del epoch k depende entonces de reproducir cada epoch anterior; sembrar con la seed base más el índice de epoch construye el orden del epoch k directamente, lo cual una corrida reanudada necesita.
-- **Nivel 3:** ¿Qué cuesta y qué compra un stride de 1? Esperado: ~T veces el cómputo por epoch y redundancia pesada, contra la máxima diversidad de fronteras.
-- **Nivel 4:** Divides el stream de ids en train y validación después de windowing. ¿Qué sale mal? Esperado: las ventanas solapadas cruzan el split, así que texto de validación aparece en entrenamiento; divide el stream primero, luego ventana cada parte.
+- **Nivel 2:** ¿Por qué no rellenar la última ventana en vez de descartarla? Esperado: el padding necesita una máscara de pérdida para que las posiciones de relleno no cuenten; descartarla mantiene la pérdida simple.
+- **Nivel 3:** ¿Por qué sembrar por época y no una vez por corrida? Esperado: un generador sembrado una vez y avanzado a través de las épocas también es reproducible, pero el orden de la época k depende entonces de reproducir cada época anterior; sembrar con la semilla base más el índice de época construye el orden de la época k directamente, lo cual una ejecución reanudada necesita.
+- **Nivel 3:** ¿Qué cuesta y qué compra un stride de 1? Esperado: ~T veces el cómputo por época y redundancia pesada, contra la máxima diversidad de fronteras.
+- **Nivel 4:** Divides el flujo de ids en entrenamiento y validación después de crear las ventanas. ¿Qué sale mal? Esperado: las ventanas solapadas cruzan el split, así que texto de validación aparece en entrenamiento; divide el flujo primero y luego crea las ventanas de cada parte.
 
 ## Respuestas equivocadas
 
-- "El número de ejemplos es N dividido T." Eso ignora el id extra por ventana y el stride; la fórmula tiene ambos.
-- "Una seed fija hace que cada epoch vea el mismo orden." El índice de epoch se suma a la seed, así que cada epoch recibe un shuffle nuevo y cada corrida es reproducible.
-- "El target es la misma ventana que el input." Es la ventana desplazada a la izquierda por uno; los mismos ids dan ambos tensors desde un slice.
+- "El número de ejemplos es N dividido T." Eso ignora el id extra por ventana y el stride; la fórmula incluye ambos.
+- "Una semilla fija hace que cada época vea el mismo orden." El índice de época se suma a la semilla, así que cada época recibe un orden nuevo y cada ejecución es reproducible.
+- "El target es la misma ventana que la entrada." Es la ventana desplazada a la izquierda por uno; los mismos ids dan ambos tensores desde un slice.
 
 ## Enseñado en
 
-El [capstone del dataset de ventana deslizante](../../../phases/19-capstone-projects/31-tokenized-dataset-sliding-window/) da la fórmula del conteo, el slice shift-by-one y el loader sembrado.
+El [capstone del dataset de ventana deslizante](../../../phases/19-capstone-projects/31-tokenized-dataset-sliding-window/) da la fórmula del conteo, el slice desplazado por uno y el cargador sembrado.

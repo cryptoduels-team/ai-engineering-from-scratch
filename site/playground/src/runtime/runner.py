@@ -17,12 +17,12 @@ import warnings
 
 ROOT = "/repo"
 BACKEND = "playground_mpl"
-INPUT_MESSAGE = "input() is not available in the browser playground. Run this lesson on your computer to type input."
+INPUT_MESSAGE = "input() no está disponible en la zona de pruebas del navegador. Ejecuta esta lección en tu ordenador para poder escribir entrada."
 HINTS = {
-    "threads": "This program starts a thread. Threads do not work in the browser playground. Run the lesson on your computer.",
-    "process": "This program starts another process. Processes do not work in the browser playground. Run the lesson on your computer.",
-    "network": "This program uses the network, and the request failed in the browser playground. Run the lesson on your computer.",
-    "async": "This program uses asyncio. This browser cannot run asyncio code in the playground. Use a recent version of Chrome or Edge, or run the lesson on your computer.",
+    "threads": "Este programa inicia un hilo. Los hilos no funcionan en la zona de pruebas del navegador. Ejecuta la lección en tu ordenador.",
+    "process": "Este programa inicia otro proceso. Los procesos no funcionan en la zona de pruebas del navegador. Ejecuta la lección en tu ordenador.",
+    "network": "Este programa usa la red y la solicitud falló en la zona de pruebas del navegador. Ejecuta la lección en tu ordenador.",
+    "async": "Este programa usa asyncio. Este navegador no puede ejecutar código asyncio en la zona de pruebas. Usa una versión reciente de Chrome o Edge, o ejecuta la lección en tu ordenador.",
 }
 NETWORK_FILES = ("/socket.py", "/ssl.py", "/urllib/request.py", "/http/client.py", "/urllib3/", "/requests/", "/httpx/", "/httpcore/", "/aiohttp/", "/pyodide/http")
 PROCESS_FILES = ("/subprocess.py", "/multiprocessing/", "/concurrent/futures/process.py")
@@ -392,7 +392,7 @@ def _execute(code, namespace, directory):
         _send_figures()
         _send_saved_images(directory, started)
     except Exception as error:
-        print(f"The figures could not be drawn: {error}", file=sys.stderr)
+        print(f"No se pudieron dibujar las figuras: {error}", file=sys.stderr)
         _flush()
     return json.dumps(result)
 

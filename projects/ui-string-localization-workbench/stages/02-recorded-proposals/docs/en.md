@@ -1,61 +1,61 @@
-# Generate bounded translation proposals
+# Genera propuestas de traducción acotadas
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 2 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Bound recorded translation proposals and report contract problems before review.
+Acota las propuestas de traducción registradas e informa de los problemas de contrato antes de la revisión.
 
-## Public contract
+## Contrato público
 
 ```typescript
 proposeTranslations(messages:Message[],recorded:unknown,locale:string):Proposal[]
 ```
 
-Validate locale with Intl.Locale. Recorded proposals are keyed strings, each 1..2000 characters. Unknown keys fail; absent keys produce a null translation and a missing-proposal issue. Preserve placeholders exactly as a multiset and expose syntax/mismatch issues. Return `{key,translation,issues,needsContext}`.
+Valida la configuración regional con Intl.Locale. Las propuestas registradas son cadenas indexadas por clave, cada una de 1..2000 caracteres. Las claves desconocidas fallan; las claves ausentes producen una traducción nula y un problema de propuesta ausente. Conserva los marcadores exactamente como multiconjunto y expón los problemas de sintaxis y de discrepancia. Devuelve `{key,translation,issues,needsContext}`.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de función, la CLI y casos de entrada originales. Cambia `main.ts`; la CLI ya está suministrada. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo de aprendizaje seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-The sample Spanish proposal for borrow.count omits {count}, so it receives Placeholder multiset changed. borrow.return has no placeholder issue but remains ambiguous because Return could describe an action or navigation.
+La propuesta de muestra para borrow.count omite {count}, así que recibe Placeholder multiset changed. borrow.return no tiene problema de marcador pero sigue siendo ambiguo, porque Return podría describir una acción o una navegación.
 
 ```figure
 pj-ui-string-localization-workbench-2
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; la evaluación ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py ui-string-localization-workbench --init my-ui-string-localization-workbench
 python3 scripts/project_test.py ui-string-localization-workbench --stage 2 --path my-ui-string-localization-workbench --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una vez. La primera etapa recién inicializada falla a propósito con un error nombrado de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Mantén las entradas sin cambios. Cada etapa incluye entradas reservadas aparte; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-A proposal is not approved automatically. Missing placeholders are visible failures even if the translation reads naturally.
+Una propuesta no se aprueba automáticamente. Los marcadores ausentes son fallos visibles aunque la traducción se lea con naturalidad.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-ui-string-localization-workbench
 node cli.ts sample.json output
 ```
 
-Reviewed locale JSON, an interactive message preview and unresolved-strings.json. Open `output/report.html` and inspect the machine-readable companion files.
+JSON de configuración regional revisado, una vista previa interactiva de mensajes y unresolved-strings.json. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add a real provider adapter that records provider/version and never bypasses review.
+Añade un adaptador real de proveedor que registre proveedor/versión y nunca se salte la revisión.
 
-Scope: Translations are recorded original proposals supplied in the input, not a live provider integration or a quality guarantee. This teaching subset supports simple named placeholders, not ICU messages. Locale tags affect preview language metadata; reviewers judge translation meaning.
+Alcance: las traducciones son propuestas originales registradas y suministradas en la entrada, no una integración con un proveedor en vivo ni una garantía de calidad. Este subconjunto didáctico admite marcadores simples con nombre, no mensajes ICU. Las etiquetas de idioma afectan a los metadatos de idioma de la vista previa; quien revisa juzga el significado de la traducción.

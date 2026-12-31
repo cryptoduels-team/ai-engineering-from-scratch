@@ -4,8 +4,8 @@ lines: 179-183
 lang: text
 note: El objetivo era un primer token por debajo de 1 s y un tiempo por token por debajo de 100 ms.
 ---
-The scheduler log of the sweep shows the cause at concurrency 64. The BF16 server ran at most 38 requests, with token usage at 0.99 and 26 requests in the queue. The FP8 server ran all 64 requests at token usage 0.29 with an empty queue. The BF16 throughput fell from 32 to 64 because more requests waited, and each waiting request added its wait to TTFT.
+El log del scheduler del barrido muestra la causa con concurrencia 64. El servidor BF16 corrió como máximo 38 peticiones, con token usage en 0.99 y 26 peticiones en la cola. El servidor FP8 corrió las 64 peticiones con token usage 0.29 y la cola vacía. El rendimiento BF16 cayó de 32 a 64 porque más peticiones esperaron, y cada petición en espera sumó su espera a TTFT.
 
-At concurrency 1 the pool size does not matter, and FP8 was still faster: 39.66 ms per token against 60.16 ms. That is the GB10 effect again. Decode on an L4 reads every weight for every token, and FP8 weights are half the bytes.
+Con concurrencia 1 el tamaño del pool no importa, y FP8 aun fue más rápido: 39.66 ms por token contra 60.16 ms. Es otra vez el efecto del GB10. Decode en una L4 lee cada peso por cada token, y los pesos FP8 son la mitad de bytes.
 
-On this card the goodput result is clear. Our target was TTFT under 1 s and TPOT under 100 ms. BF16 served 0 requests per second within target at concurrency 32 and 64. FP8 served 2.87 requests per second within target at 64.
+En esta tarjeta el resultado de goodput es claro. Nuestra meta era TTFT debajo de 1 s y TPOT debajo de 100 ms. BF16 sirvió 0 peticiones por segundo dentro de la meta con concurrencia 32 y 64. FP8 sirvió 2.87 peticiones por segundo dentro de la meta con 64.

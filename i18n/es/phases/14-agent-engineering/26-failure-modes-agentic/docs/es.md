@@ -69,7 +69,7 @@ Puertas de verificación automatizadas en cada paso de una cadena de razonamient
 
 ### Dónde falla la monitorización de fallos
 
-- **Etiquetar solo los crashes.** La mayoría de los fallos de los agentes producen salidas que parecen válidas. Hacen falta comprobaciones a nivel de contenido.
+- **Etiquetar solo los fallos que interrumpen la ejecución.** La mayoría de los fallos de los agentes producen salidas que parecen válidas. Hacen falta comprobaciones a nivel de contenido.
 - **No tener línea base.** La detección de deriva necesita un último estado bueno conocido; sin él no puedes afirmar "esto va a peor".
 - **Alertar en exceso.** Cada fallo genera una alerta de pager. Agrupar y limitar la tasa.
 

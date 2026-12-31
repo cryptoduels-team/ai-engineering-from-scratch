@@ -1,24 +1,24 @@
-# Durable queue integration
+# Integración de cola durable
 
-Build `go build -o jobs .` inside the completed workspace. The CLI has no dependencies or network connection. JSON goes to stdout, errors to stderr; ordinary failures exit 1. Crash injection exits 86 by design.
+Compila `go build -o jobs .` dentro del espacio de trabajo completado. La CLI no tiene dependencias ni conexión de red. El JSON va a stdout, los errores a stderr; los fallos ordinarios salen con 1. La inyección de caída sale con 86 por diseño.
 
-| Command | Input | Result |
+| Comando | Entrada | Resultado |
 |---|---|---|
-| `enqueue --store DIR --input FILE` | JSON array of id/text objects | Count of requested records, including identical redelivery |
-| `worker --store DIR` | Existing persisted inputs | Schema1 events with id, claimed version, state and reused_effect |
-| `status --store DIR` | Existing or empty directory | Schema1 jobs, available effects and scope |
-| `demo --input FILE` | Same input format | Child-process crash/recovery transcript in a temporary store |
+| `enqueue --store DIR --input FILE` | Arreglo JSON de objetos id/text | Recuento de registros solicitados, incluida la reentrega idéntica |
+| `worker --store DIR` | Entradas persistidas existentes | Eventos Schema1 con id, versión reclamada, estado y reused_effect |
+| `status --store DIR` | Directorio existente o vacío | Trabajos Schema1, efectos disponibles y alcance |
+| `demo --input FILE` | Mismo formato de entrada | Transcripción de caída/recuperación de procesos hijo en un almacén temporal |
 
-Identifiers match `[a-z][a-z0-9-]{0,63}`. Text is limited to 1,000,000 UTF-8 bytes per record, request arrays to 10,000 records and each JSON document to 4 MiB. Unknown input fields and trailing JSON documents fail. An identifier permanently binds its original text; use a new identifier for a changed report.
+Los identificadores coinciden con `[a-z][a-z0-9-]{0,63}`. El texto está limitado a 1,000,000 bytes UTF-8 por registro, los arreglos de solicitud a 10,000 registros y cada documento JSON a 4 MiB. Los campos de entrada desconocidos y los documentos JSON posteriores fallan. Un identificador vincula permanentemente su texto original; usa un identificador nuevo para un informe cambiado.
 
-Worker options are `--lease-ms` (default 30000), `--max-attempts` (3), `--max-jobs` (1), `--delay-ms` (0..60000), `--crash-after claim|effect` and `--now-ms` (default -1 means current wall time). Explicit nonnegative now-ms supplies a fixed logical clock for demonstrations. Avoid mixing logical and real clocks in one store.
+Las opciones del trabajador son `--lease-ms` (predeterminado 30000), `--max-attempts` (3), `--max-jobs` (1), `--delay-ms` (0..60000), `--crash-after claim|effect` y `--now-ms` (predeterminado -1 significa la hora de pared actual). Un now-ms no negativo explícito suministra un reloj lógico fijo para las demostraciones. Evita mezclar relojes lógicos y reales en un mismo almacén.
 
-The store contains `ledger.lock`, `jobs.json`, immutable `inputs/<id>.json` and immutable `effects/<id>.json`. Job fields preserve the stage API's Go names: ID, State, Version, LeaseUntil and Attempts. Leases use integer milliseconds. Effect fields are id, input_sha256, bytes and words.
+El almacén contiene `ledger.lock`, `jobs.json`, `inputs/<id>.json` inmutable y `effects/<id>.json` inmutable. Los campos de trabajo preservan los nombres Go de la API de la etapa: ID, State, Version, LeaseUntil y Attempts. Los arrendamientos usan milisegundos enteros. Los campos de efecto son id, input_sha256, bytes y words.
 
-`Enqueue`, `ClaimNext`, `CompleteClaim`, `Work` and `Status` compose the stage functions. All ledger read-modify-write operations acquire the same advisory lock. ClaimNext reclaims expired running records, preserves attempts, saves the new claim, then releases the lock before execution. Completion reloads and checks the current version under that lock.
+`Enqueue`, `ClaimNext`, `CompleteClaim`, `Work` y `Status` componen las funciones de la etapa. Todas las operaciones de lectura-modificación-escritura del libro mayor adquieren el mismo bloqueo consultivo. ClaimNext reclama registros en ejecución caducados, conserva los intentos, guarda el nuevo reclamo y luego libera el bloqueo antes de la ejecución. La finalización recarga y comprueba la versión actual bajo ese bloqueo.
 
-Receipt publication uses a synced temporary file and an atomic hard link that refuses replacement. Existing receipt data must exactly match the expected input digest and counts. This tolerates two executions racing to publish the same local effect. It is an example of a receiver-owned idempotency contract, not an external exactly-once guarantee.
+La publicación de recibos usa un archivo temporal sincronizado y un enlace duro atómico que rechaza reemplazos. Los datos de recibo existentes deben coincidir exactamente con el digest y los recuentos de entrada esperados. Esto tolera dos ejecuciones que compitan por publicar el mismo efecto local. Es un ejemplo de contrato de idempotencia propiedad del receptor, no una garantía externa de exactamente una vez.
 
-A status call locks the job snapshot but then reads effect files separately. It can show a receipt whose completion is still pending. That is a real intermediate state, not a transactional combined snapshot. Do not interpret status as a cryptographic audit or edit storage files while workers run.
+Una llamada a status bloquea la instantánea de trabajos pero luego lee los archivos de efectos por separado. Puede mostrar un recibo cuya finalización aún está pendiente. Ese es un estado intermedio real, no una instantánea combinada transaccional. No interpretes status como una auditoría criptográfica ni edites archivos de almacenamiento mientras los trabajadores se ejecutan.
 
-To plug in a remote effect, retain the input identity and lease fence, then design the receiver's durable idempotency key and reconciliation protocol first. Copying only the `Finish` call cannot protect a receiver from duplicate requests.
+Para conectar un efecto remoto, conserva la identidad de entrada y la valla del arrendamiento, luego diseña primero la clave de idempotencia durable y el protocolo de reconciliación del receptor. Copiar solo la llamada `Finish` no puede proteger a un receptor de solicitudes duplicadas.

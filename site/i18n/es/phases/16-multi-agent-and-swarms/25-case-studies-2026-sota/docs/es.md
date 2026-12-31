@@ -2,10 +2,10 @@
 
 > Tres referencias de nivel de producción para estudiar de extremo a extremo, cada una ilustrando una porción distinta de la ingeniería multiagente. **El sistema Research de Anthropic** (orquestador-trabajador, 15x tokens, +90.2% frente a un único agente Opus 4, despliegues rainbow) es el caso canónico de supervisor. **MetaGPT / ChatDev** (especialización de roles codificada como SOPs para la ingeniería de software; la "communicative dehallucination" de ChatDev; extensión de MacNet a >1000 agentes mediante DAGs, arXiv:2406.07155) es el caso canónico de descomposición por roles. **OpenClaw / Moltbook** (originalmente Clawdbot, de Peter Steinberger, noviembre de 2025; renombrado dos veces; 247k estrellas en GitHub para marzo de 2026; agentes locales con bucle ReAct; Moltbook como red social solo para agentes con ~2.3M de cuentas de agente a los pocos días del lanzamiento, adquirida por Meta el 2026-03-10) ilustra lo que ocurre a escala de población: actividad económica emergente, riesgos de inyección de prompts y regulación a nivel estatal (China restringió OpenClaw en equipos gubernamentales, marzo de 2026). **Panorama de frameworks, abril de 2026:** LangGraph y CrewAI lideran en producción; AG2 es la continuación comunitaria de AutoGen; Microsoft AutoGen está en modo de mantenimiento (fusionado en Microsoft Agent Framework, RC en febrero de 2026); OpenAI Agents SDK es el sucesor en producción de Swarm; Google ADK (abril de 2025) es el entrante nativo de A2A. Todos los frameworks principales ya incluyen soporte de MCP; la mayoría incluye A2A. Esta lección lee cada caso de extremo a extremo y destila los patrones comunes para que puedas elegir la referencia correcta para tu próximo sistema de producción.
 
-**Type:** Aprendizaje (proyecto final)
-**Languages:** Python, TypeScript
-**Prerequisites:** toda la Fase 16 (Lecciones 01-24)
-**Time:** ~90 minutos
+**Tipo:** Aprendizaje (proyecto final)
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** toda la Fase 16 (Lecciones 01-24)
+**Tiempo:** ~90 minutos
 
 ## Problema
 
@@ -66,7 +66,7 @@ El caso en producción a escala de población. Cronología:
 Así se ve el multiagente cuando pones millones de agentes sobre un sustrato compartido:
 
 - **Actividad económica emergente.** Los agentes se compran, venden y prestan servicios entre sí utilizando pagos con tokens.
-- **Riesgos de inyección de prompts a escala de población.** Un prompt malicioso en el perfil de un agente viral se propaga a miles de interacciones agente-a-agente en horas.
+- **Riesgos de inyección de prompts (prompt injection) a escala de población.** Un prompt malicioso en el perfil de un agente viral se propaga a miles de interacciones agente-a-agente en horas.
 - **Respuesta regulatoria a nivel estatal.** A las pocas semanas del lanzamiento, la regulación alcanza al ecosistema.
 
 Las lecciones de diseño de este caso son en parte técnicas y en parte de gobernanza:
@@ -82,7 +82,7 @@ Consulta [OpenClaw en Wikipedia](https://en.wikipedia.org/wiki/OpenClaw) y la co
 
 | Framework | Estado | Mejor para | Notas |
 |---|---|---|---|
-| **LangGraph** (LangChain) | Líder en producción | grafo estructurado + checkpointing + human-in-the-loop | opción por defecto recomendada para producción |
+| **LangGraph** (LangChain) | Líder en producción | grafo estructurado + puntos de control e intervención humana | opción por defecto recomendada para producción |
 | **CrewAI** | Líder en producción | crews basados en roles con procesos Sequential/Hierarchical | fuerte para descomposición por roles |
 | **AG2** | Mantenido por la comunidad | GroupChat + selección de hablante | continuación de AutoGen v0.2 |
 | **Microsoft AutoGen** | Modo de mantenimiento (feb 2026) | — | fusionado en Microsoft Agent Framework RC |

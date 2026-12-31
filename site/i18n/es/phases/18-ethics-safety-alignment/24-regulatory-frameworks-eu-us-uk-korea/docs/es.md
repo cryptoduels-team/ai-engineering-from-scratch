@@ -2,10 +2,10 @@
 
 > Cuatro regímenes regulatorios principales definen el panorama de gobernanza de la IA en 2026. EU AI Act (en vigor desde el 1 de agosto de 2024) — prácticas prohibidas y alfabetización en IA desde el 2 de febrero de 2025; obligaciones GPAI desde el 2 de agosto de 2025; plena aplicabilidad y transparencia del Artículo 50 el 2 de agosto de 2026; GPAI heredados y sistemas de alto riesgo integrados el 2 de agosto de 2027; multas de hasta 15 M EUR o el 3 % de la facturación global. GPAI Code of Practice (10 de julio de 2025): tres capítulos — Transparency, Copyright, Safety and Security — 12 compromisos; la aplicación comienza en agosto de 2026. UK AISI -> AI Security Institute (febrero de 2025): el cambio de nombre señala un alcance más estrecho. US AISI -> CAISI (junio de 2025): Center for AI Standards and Innovation bajo NIST; giro hacia una postura pro-crecimiento. Korean AI Framework Act (aprobada en diciembre de 2024, en vigor desde enero de 2026): el Artículo 12 establece un AISI bajo MSIT; exige representantes locales para las empresas de IA extranjeras, evaluación de riesgos y medidas de seguridad para la IA de alto impacto y la IA generativa.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 18 · 18 (marcos de frontera), Fase 18 · 27 (gobernanza de datos)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 18 · 18 (marcos de frontera), Fase 18 · 27 (gobernanza de datos)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

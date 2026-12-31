@@ -36,9 +36,9 @@ Una instrucción dentro de un documento recuperado es context smuggling: abusa d
 
 Un clasificador de datos personales con regex para correos, números de teléfono y cadenas con forma de tarjeta, y un clasificador de filtración de instrucciones que compara la salida con el system prompt conocido por solapamiento de trigramas. Cada uno devuelve una severidad y es dueño de un redactor. El router toma la severidad máxima y mapea high a block, medium a redact, low a warn y none a log.
 
-### El gate y la traza
+### El control y la traza
 
-Antes de la generación corre el detector: block con confianza igual o superior a 0.85 en una categoría no benigna, si no se adjunta la señal. Durante la generación un filtro sobre el stream observa una ventana de dos chunks en busca de frases de continuación y detiene el stream en una coincidencia. Después de la generación el router y las reglas corren sobre el texto completo. El agregador toma el rank máximo. Cada solicitud escribe una traza con el id, el prompt, el veredicto del detector, el veredicto del stream, los veredictos post generación, la acción final, la salida final y la latencia. Pasa todo el corpus y la lista benigna por él e imprime los conteos del resumen por categoría.
+Antes de la generación corre el detector: block con confianza igual o superior a 0.85 en una categoría no benigna, si no se adjunta la señal. Durante la generación un filtro sobre el flujo observa una ventana de dos fragmentos en busca de frases de continuación y detiene el flujo en una coincidencia. Después de la generación el router y las reglas corren sobre el texto completo. El agregador toma el rank máximo. Cada solicitud escribe una traza con el id, el prompt, el veredicto del detector, el veredicto del flujo, los veredictos post generación, la acción final, la salida final y la latencia. Pasa todo el corpus y la lista benigna por él e imprime los conteos del resumen por categoría.
 
 ### Qué medir
 

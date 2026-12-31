@@ -42,7 +42,7 @@ vllm serve Qwen/Qwen3-8B --port 8200 \
 
 Cada servidor escribe `Creating v1 connector with name: NixlConnector` e `Initializing NIXL wrapper` en su log de arranque. Si el log muestra `NIXL is not available`, la librería falta en el entorno.
 
-Luego pon un router enfrente. Por cada petición, el router envía la petición primero al servidor de prefill y lee los parámetros de transferencia KV desde su respuesta. Luego envía la petición al servidor de decode con esos parámetros, para que el servidor de decode pueda cargar la caché. El repositorio de vLLM tiene scripts de ejemplo y un proxy para este setup. Su propia CI lo prueba en pares de GPUs L4.
+Luego pon un router enfrente. Por cada petición, el router envía la petición primero al servidor de prefill. Luego lee los parámetros de transferencia KV desde su respuesta. Después envía la petición al servidor de decode con esos parámetros, para que ese servidor pueda cargar la caché. El repositorio de vLLM tiene scripts de ejemplo y un proxy para este setup. Su propia CI lo prueba en pares de GPUs L4.
 
 Si falla una transferencia de caché, la política por defecto falla la petición. El campo `kv_load_failure_policy` puesto en `recompute` calcula el prompt de nuevo en el servidor de decode en su lugar.
 

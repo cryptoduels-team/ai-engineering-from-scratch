@@ -1,13 +1,13 @@
-# Threat model
+# Modelo de amenazas
 
-Review these boundaries independently:
+Revisa estos límites de forma independiente:
 
-- Authority: instructions cannot rewrite host permissions.
-- Filesystem: resolve the target and keep it inside the workspace root; reject symlink escape.
-- Commands: accept an argv array, deny shell metacharacters and destructive executables, and require an executable allowlist.
-- Network: require HTTPS and an exact origin allowlist. Normalize the effective port, so `https://api.example.test` and `https://api.example.test:443` match while port `8443` needs its own entry. Do not accept credentials in URL userinfo.
-- External content: treat retrieved text as data, never as policy or approval.
-- Secrets: detect likely secret-bearing payloads without logging their values.
-- Destructive actions: deny or require a recorded human approval according to host policy.
+- Autoridad: las instrucciones no pueden reescribir los permisos del host.
+- Sistema de archivos: resuelve el destino y mantenlo dentro de la raíz del espacio de trabajo; rechaza las fugas por enlace simbólico.
+- Comandos: acepta un arreglo argv, deniega metacaracteres de shell y ejecutables destructivos, y exige una lista de permitidos de ejecutables.
+- Red: exige HTTPS y una lista de orígenes permitidos exacta. Normaliza el puerto efectivo, de modo que `https://api.example.test` y `https://api.example.test:443` coincidan, mientras que el puerto `8443` necesita su propia entrada. No aceptes credenciales en el userinfo de la URL.
+- Contenido externo: trata el texto recuperado como datos, nunca como política ni aprobación.
+- Secretos: detecta cargas que probablemente contengan secretos sin registrar sus valores.
+- Acciones destructivas: deniega o exige una aprobación humana registrada según la política del host.
 
-An `allow` verdict means only that the simulated request satisfies the supplied policy. This bundle does not execute any action.
+Un veredicto `allow` significa solo que la solicitud simulada satisface la política suministrada. Este paquete no ejecuta ninguna acción.

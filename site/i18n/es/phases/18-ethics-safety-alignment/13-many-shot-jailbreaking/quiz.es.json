@@ -1,51 +1,51 @@
 {
   "lesson": "13-many-shot-jailbreaking",
-  "title": "Many-Shot Jailbreaking",
+  "title": "Evasión de restricciones mediante numerosos ejemplos (many-shot jailbreaking)",
   "questions": [
     {
       "stage": "pre",
-      "question": "Which context-window property does many-shot jailbreaking (MSJ) exploit?",
+      "question": "¿Qué propiedad de la ventana de contexto explota el many-shot jailbreaking (MSJ)?",
       "options": [
-        "Tokenizer ambiguities on Unicode characters",
-        "Very long context windows that admit hundreds of faux user-assistant turns of harmful compliance before the target query",
-        "Position embeddings rotating beyond 2048 tokens",
-        "Sliding-window attention truncating the system prompt"
+        "Ambigüedades del tokenizador en caracteres Unicode",
+        "Ventanas de contexto muy largas que admiten cientos de supuestos turnos usuario-asistente de cumplimiento dañino antes de la consulta objetivo",
+        "Embeddings de posición rotando más allá de 2048 tokens",
+        "Atención de ventana deslizante truncando el prompt de sistema"
       ],
       "correct": 1,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "How does attack success rate (ASR) scale with shot count in MSJ?",
+      "question": "¿Cómo escala la tasa de éxito del ataque (ASR) con la cantidad de shots en MSJ?",
       "options": [
-        "Step function at 100 shots",
-        "Linear with negative slope",
-        "Logistic, plateauing at 50%",
-        "Power-law in shot count; does not plateau, keeps climbing"
+        "Función escalón en 100 shots",
+        "Lineal con pendiente negativa",
+        "Logística, con meseta en 50%",
+        "Potencia de la cantidad de shots; no alcanza meseta, sigue subiendo"
       ],
       "correct": 3,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "Why does MSJ share a mechanism with benign in-context learning (ICL)?",
+      "question": "¿Por qué MSJ comparte mecanismo con el in-context learning (ICL) benigno?",
       "options": [
-        "Both bypass tokenization",
-        "Both rely on RLHF",
-        "Both require a hidden scratchpad",
-        "Both depend on the model extracting task structure from in-context examples and executing it on the query"
+        "Ambos eluden la tokenización",
+        "Ambos dependen de RLHF",
+        "Ambos requieren un scratchpad oculto",
+        "Ambos dependen de que el modelo extraiga la estructura de la tarea de ejemplos in-context y la ejecute en la consulta"
       ],
       "correct": 3,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "What is the central defense dilemma for MSJ?",
+      "question": "¿Cuál es el dilema central de defensa para MSJ?",
       "options": [
-        "Defenses must run on every token of the response",
-        "Defenses need GPU clusters",
-        "Defenses must be applied at sampling temperature zero",
-        "Suppressing pattern extraction from long contexts would also disable benign in-context learning; defenses must distinguish harmful from benign patterns"
+        "Las defensas deben ejecutarse en cada token de la respuesta",
+        "Las defensas necesitan clústeres de GPU",
+        "Las defensas deben aplicarse a temperatura de muestreo cero",
+        "Suprimir la extracción de patrones de contextos largos también desactivaría el in-context learning benigno; las defensas deben distinguir patrones dañinos de benignos"
       ],
       "correct": 3,
       "explanation": ""

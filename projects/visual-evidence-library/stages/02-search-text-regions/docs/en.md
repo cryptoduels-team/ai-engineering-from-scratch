@@ -1,67 +1,67 @@
-# Rank matches and preserve the rectangle
+# Ordena las coincidencias y conserva el rectángulo
 
-> Search region text with transparent lexical query coverage.
+> Busca en el texto de las regiones con cobertura léxica transparente de la consulta.
 
-**Type:** Build  
-**Language:** Python  
-**Stage:** 2 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Python  
+**Etapa:** 2 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-Index the text of each region separately. A query can match several images or several regions inside one image. Keeping region identity prevents a title match from appearing as though it came from the paragraph below it. The score counts unique query tokens found in that one region.
+Indexa el texto de cada región por separado. Una consulta puede coincidir con varias imágenes o con varias regiones dentro de una misma imagen. Conservar la identidad de la región evita que una coincidencia de título aparezca como si viniera del párrafo que está debajo. La puntuación cuenta los tokens de consulta únicos encontrados en esa única región.
 
 ```figure
 pj-visual-evidence-library-2
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-The query return dry seeds has three unique tokens. A region saying Return dry seeds in paper envelopes matches all three and scores 1. A different sign saying Return tools to the blue shelf matches only return and scores 1/3. The word seed does not automatically match seeds; this is a visible lexical baseline.
+La consulta return dry seeds tiene tres tokens únicos. Una región que diga Return dry seeds in paper envelopes coincide con los tres y puntúa 1. Otro cartel que diga Return tools to the blue shelf solo coincide con return y puntúa 1/3. La palabra seed no coincide automáticamente con seeds; esta es una línea base léxica visible.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Guarda el resultado esperado junto a tu implementación para poder distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `terms(text: str) -> set[str]`
 - `search(assets, query: str, limit: int = 20) -> list[dict]`
 
-Case-fold Unicode text and tokenize word characters. Empty queries return no matches. Limit must be an integer from 1 to 100. Return asset_id, region_id, original text, bbox, matched_terms, score and origin. Sort by descending score, then asset ID and region ID. Repeated query words do not increase the denominator.
+Normaliza el texto Unicode sin distinguir mayúsculas y tokeniza los caracteres de palabra. Las consultas vacías no devuelven coincidencias. Limit debe ser un entero de 1 a 100. Devuelve asset_id, region_id, el texto original, bbox, matched_terms, score y origin. Ordena por puntuación descendente y luego por ID de recurso y ID de región. Las palabras repetidas de la consulta no aumentan el denominador.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Conserva el funcionamiento de las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje y deja la solución de referencia cerrada mientras recorres el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Use sets for coverage but preserve the original text for display. Test an accented word and a score tie. Keep scores as numbers in JSON, formatting percentages only in the view.
+Usa conjuntos para la cobertura pero conserva el texto original para mostrarlo. Prueba una palabra con acento y un empate de puntuación. Deja las puntuaciones como números en JSON y formatea los porcentajes solo en la vista.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una vez desde la raíz del repositorio y luego ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py visual-evidence-library --init my-visual-evidence-library
 python3 scripts/project_test.py visual-evidence-library --stage 2 --path my-visual-evidence-library
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza deliberadamente un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado correcto exige ejecutar todas las pruebas seleccionadas; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Why is a 100% query score not evidence that a region contains the answer to a question? How would phrase matching change the contract?
+¿Por qué una puntuación de consulta del 100 % no es evidencia de que una región contenga la respuesta a una pregunta? ¿Cómo cambiaría el contrato el emparejamiento por frase?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-A standalone HTML evidence gallery with highlighted rectangles and evidence.json for reuse. The offline core indexes provided OCR metadata; it does not read pixels or perform OCR. The included SVG signs and metadata were authored for this project. Query coverage is lexical overlap, not confidence that the image says something. Dimensions and supplied text remain human assertions.
+Una galería de evidencia HTML autónoma con rectángulos resaltados y evidence.json para reutilizar. El núcleo sin conexión indexa los metadatos OCR suministrados; no lee píxeles ni hace OCR. Los carteles SVG y sus metadatos incluidos se escribieron para este proyecto. La cobertura de la consulta es solapamiento léxico, no confianza en que la imagen diga algo. Las dimensiones y el texto suministrado siguen siendo afirmaciones humanas.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba con tus propias entradas:
 
 ```bash
 cd my-visual-evidence-library
 python3 main.py --manifest ./fixtures/manifest.json --query "return dry seeds" --out ./visual-output
 ```
 
-Add a separate optional synonym table and measure precision on manually labeled queries. Show expanded terms so a user can explain unexpected matches.
+Añade una tabla de sinónimos opcional aparte y mide la precisión en consultas etiquetadas a mano. Muestra los términos expandidos para que un usuario pueda explicar las coincidencias inesperadas.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/xml.etree.elementtree.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://docs.python.org/3/library/xml.etree.elementtree.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas específicas del proyecto se enuncian arriba.

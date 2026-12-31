@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 3: Preview changes and review ambiguous values. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 3: Previsualiza cambios y revisa valores ambiguos. Consulta la lección de la etapa y API.md.

@@ -1,16 +1,16 @@
 ---
 name: skill-advanced-rag
-description: Build production-grade RAG with hybrid search, reranking, and evaluation
+description: Construye RAG de calidad de producción con búsqueda híbrida, reordenación y evaluación
 version: 1.0.0
 phase: 11
 lesson: 7
 tags: [rag, hybrid-search, bm25, reranking, hyde, evaluation]
 ---
 
-# Advanced RAG Pattern
+# Patrón RAG avanzado
 
-Basic RAG: embed query -> vector search -> top-k -> generate.
-Advanced RAG: embed query + BM25 -> fuse ranks -> rerank -> top-k -> generate.
+RAG básico: embed de consulta -> búsqueda vectorial -> top-k -> generar.
+RAG avanzado: embed de consulta + BM25 -> fusión de rankings -> reordenar -> top-k -> generar.
 
 ```
 query -> [vector search (top-50)] -+-> RRF fusion -> reranker (top-5) -> prompt -> LLM
@@ -18,44 +18,44 @@ query -> [vector search (top-50)] -+-> RRF fusion -> reranker (top-5) -> prompt 
 query -> [BM25 search (top-50)]  --+
 ```
 
-## When to upgrade from basic RAG
+## Cuándo subir de nivel desde el RAG básico
 
-- Retrieval quality drops below 70% Recall@5
-- Users report wrong or irrelevant answers
-- Corpus grows beyond 100K chunks
-- Queries use different vocabulary than documents
-- Multi-hop questions fail consistently
+- La calidad de recuperación cae por debajo del 70 % de recall@5
+- Los usuarios reportan respuestas incorrectas o irrelevantes
+- El corpus crece más allá de 100K trozos
+- Las consultas usan vocabulario distinto al de los documentos
+- Las preguntas multi-salto fallan de forma consistente
 
-## Implementation checklist
+## Lista de comprobación de implementación
 
-1. Add BM25 index alongside vector index
-2. Run both searches in parallel (top-50 each)
-3. Merge with Reciprocal Rank Fusion (k=60)
-4. Rerank top candidates with a cross-encoder
-5. Take top-5 for the final prompt
-6. Add faithfulness evaluation on a test set
+1. Añade un índice BM25 junto al índice vectorial
+2. Ejecuta ambas búsquedas en paralelo (top-50 cada una)
+3. Combina con Reciprocal Rank Fusion (k=60)
+4. Reordena los candidatos principales con un codificador cruzado
+5. Toma los 5 primeros para el prompt final
+6. Añade evaluación de fidelidad sobre un conjunto de pruebas
 
-## Technique selection guide
+## Guía de selección de técnicas
 
-- **Hybrid search**: always use in production. Costs nothing extra at query time.
-- **Reranking**: use when Recall@50 is good but Recall@5 is bad. Adds 50-200ms latency.
-- **HyDE**: use when queries are vague or use different vocabulary than docs. Adds one LLM call.
-- **Parent-child chunks**: use when small chunks lack context but large chunks dilute relevance.
-- **Metadata filtering**: use when corpus has clear categories (date, source type, department).
-- **Query decomposition**: use for multi-hop questions that require information from multiple docs.
+- **Búsqueda híbrida**: úsala siempre en producción. No cuesta nada extra en tiempo de consulta.
+- **Reordenación**: úsala cuando recall@50 sea bueno pero recall@5 sea malo. Añade 50-200ms de latencia.
+- **HyDE**: úsala cuando las consultas sean vagas o usen vocabulario distinto al de los documentos. Añade una llamada al LLM.
+- **Trozos padre-hijo**: úsalos cuando los trozos pequeños carezcan de contexto pero los grandes diluyan la relevancia.
+- **Filtrado por metadatos**: úsalo cuando el corpus tenga categorías claras (fecha, tipo de fuente, departamento).
+- **Descomposición de consultas**: úsala para preguntas multi-salto que requieren información de varios documentos.
 
-## Common mistakes
+## Errores frecuentes
 
-- Running BM25 and vector search with different chunk sets (they must search the same corpus)
-- Using too small a candidate pool for reranking (top-10 is too few; use top-50)
-- Adding HyDE for every query (only helps when vocabulary mismatch is the bottleneck)
-- Not evaluating changes (measure Recall@k before and after each technique)
-- Over-engineering the pipeline before measuring where it fails
+- Ejecutar BM25 y la búsqueda vectorial con conjuntos de trozos distintos (deben buscar en el mismo corpus)
+- Usar un conjunto de candidatos demasiado pequeño para reordenar (top-10 es demasiado poco; usa top-50)
+- Añadir HyDE a todas las consultas (solo ayuda cuando el desajuste de vocabulario es el cuello de botella)
+- No evaluar los cambios (mide recall@k antes y después de cada técnica)
+- Sobrecargar el pipeline antes de medir dónde falla
 
-## Evaluation workflow
+## Flujo de trabajo de evaluación
 
-1. Create 50+ test questions with known answer chunks
-2. Measure Recall@5 and Recall@10 for each retrieval method
-3. For queries where retrieval succeeds, measure faithfulness of generated answers
-4. Track metrics weekly as the corpus grows
-5. Investigate individual failures before adding more techniques
+1. Crea 50+ preguntas de prueba con los trozos de respuesta conocidos
+2. Mide recall@5 y recall@10 para cada método de recuperación
+3. En las consultas en que la recuperación acierta, mide la fidelidad de las respuestas generadas
+4. Sigue las métricas cada semana a medida que crece el corpus
+5. Investiga los fallos individuales antes de añadir más técnicas

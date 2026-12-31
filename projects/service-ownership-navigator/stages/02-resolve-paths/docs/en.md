@@ -1,61 +1,61 @@
-# Resolve paths and conflicting ownership evidence
+# Identifica al responsable de cada ruta y resuelve las contradicciones
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 2 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Resolve a concrete file using deterministic rule precedence and expose disagreement.
+Resuelve un archivo concreto con una precedencia de reglas determinista y expón el desacuerdo.
 
-## Public contract
+## Contrato público
 
 ```typescript
 matchesRule(pattern:string,path:string):boolean; resolveOwnership(catalog:Catalog,path:string):Ownership
 ```
 
-Leading slash or a slash-containing pattern anchors at repository root. Bare patterns match a final path segment. * matches within a segment, ** crosses segments, **/ can match zero directories, ? matches one non-slash character; trailing slash matches the directory subtree. Last matching rule wins. Fallback is the most-specific catalog root. Return owners, matchedRules, service, conflicts and source evidence.
+Una barra inicial o un patrón que contiene una barra se ancla a la raíz del repositorio. Los patrones sin barra coinciden con el último segmento de la ruta. * coincide dentro de un segmento, ** cruza segmentos, **/ puede coincidir con cero directorios, ? coincide con un carácter que no es barra; una barra final coincide con el subárbol del directorio. Gana la última regla que coincide. El respaldo es la raíz de catálogo más específica. Devuelve owners, matchedRules, service, conflicts y la evidencia de origen.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene tipos públicos, esqueletos de funciones, la CLI y fixtures de entrada originales. Cambia `main.ts`; la CLI ya viene dada. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-For services/images/cache/store.ts, all three sample rules match. The final cache rule wins with @fictional/cache. Earlier platform/media ownership and the service catalog disagreement remain explicit conflicts.
+Para services/images/cache/store.ts coinciden las tres reglas de muestra. Gana la última regla de caché con @fictional/cache. La propiedad anterior de platform/media y el desacuerdo con el catálogo de servicios siguen siendo conflictos explícitos.
 
 ```figure
 pj-service-ownership-navigator-2
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py service-ownership-navigator --init my-service-ownership-navigator
 python3 scripts/project_test.py service-ownership-navigator --stage 2 --path my-service-ownership-navigator --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas intactas. Cada etapa incluye entradas reservadas y separadas; pasar solo la demostración es insuficiente.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Earlier differing rules and catalog disagreement are conflicts to review, not reasons to silently combine owner lists. Unknown paths return unresolved ownership.
+Las reglas distintas anteriores y el desacuerdo con el catálogo son conflictos que revisar, no motivos para combinar listas de propietarios en silencio. Las rutas desconocidas devuelven propiedad sin resolver.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-service-ownership-navigator
 node cli.ts sample.json output
 ```
 
-Static service directory and source-backed ownership lookup JSON. Open `output/report.html` and inspect the machine-readable companion files.
+Directorio estático de servicios y JSON de búsqueda de propiedad respaldado por las fuentes. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Extend the subset only after testing official CODEOWNERS edge cases.
+Amplía el subconjunto solo después de probar los casos límite oficiales de CODEOWNERS.
 
-Scope: This project uses a documented local ownership-rule format. It does not implement the full GitHub CODEOWNERS format. It operates entirely on supplied local data. It checks runbook references without executing instructions or sending notifications.
+Alcance: este proyecto usa un formato local documentado de reglas de propiedad. No implementa el formato completo de CODEOWNERS de GitHub. Opera por completo sobre datos locales suministrados. Comprueba referencias de runbook sin ejecutar instrucciones ni enviar notificaciones.

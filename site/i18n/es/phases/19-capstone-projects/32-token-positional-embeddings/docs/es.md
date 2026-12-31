@@ -2,10 +2,10 @@
 
 > Los ids son enteros. El modelo quiere vectores. Dos tablas de búsqueda se sitúan entre ambos, y la elección de la posicional determina qué puede aprender el modelo.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lecciones de la Fase 04, lecciones de transformer de la Fase 07, y lecciones 30 y 31 de esta fase
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lecciones de la Fase 04, lecciones de transformer de la Fase 07, y lecciones 30 y 31 de esta fase
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Construir una tabla de búsqueda de embeddings de tokens que mapee los ids del vocabulario a vectores densos.
@@ -32,14 +32,14 @@ La entrada a la etapa de embedding es un lote de ids de tokens de forma `(B, T)`
 
 ```mermaid
 flowchart LR
-    A["(B, T) token ids"] --> B[token embedding lookup]
-    B --> C["(B, T, D) token vectors"]
-    A --> D[position broadcast 0..T-1]
-    D --> E[positional embedding lookup]
-    E --> F["(B, T, D) position vectors"]
-    C --> G[elementwise sum]
+    A["(B, T) ids de tokens"] --> B[búsqueda del embedding de tokens]
+    B --> C["(B, T, D) vectores de tokens"]
+    A --> D[difusión de posiciones 0..T-1]
+    D --> E[búsqueda del embedding posicional]
+    E --> F["(B, T, D) vectores de posición"]
+    C --> G[suma elemento a elemento]
     F --> G
-    G --> H["(B, T, D) input to attention"]
+    G --> H["(B, T, D) entrada a la atención"]
 ```
 
 La composición es una suma, no una concatenación. Sumar mantiene `D` constante a través de la red y deja que el modelo decida, característica por característica, si el significado del token o la posición domina en cada capa.
@@ -84,10 +84,10 @@ sequenceDiagram
     participant Layer
     participant TokEmb
     participant PosEmb
-    Caller->>Layer: forward(ids of shape (B, T))
+    Caller->>Layer: forward(ids de forma (B, T))
     Layer->>TokEmb: ids -> (B, T, D)
     Layer->>PosEmb: 0..T-1 -> (T, D)
-    Layer->>Layer: tok + pos (broadcast across B)
+    Layer->>Layer: tok + pos (difundido en B)
     Layer->>Caller: (B, T, D)
 ```
 

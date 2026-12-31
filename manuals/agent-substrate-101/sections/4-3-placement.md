@@ -6,7 +6,7 @@ Tu actor corrió en un pod worker esta mañana y en otro después del almuerzo. 
 
 Al terminar esta sección puedes listar los filtros que un worker debe pasar y predecir dónde se restaura un actor. También puedes explicar un error `no worker has room` en un pool que no está lleno.
 
-La mayoría de nuestros runs tenían un nodo. Para esta sección también construimos un cluster con un nodo de control plane y dos nodos worker, y detuvimos un nodo worker cuatro veces. Un resultado va contra lo que sugería el código, y la sección dice dónde.
+La mayoría de nuestras ejecuciones tenían un nodo. Para esta sección también construimos un cluster con un nodo de control plane y dos nodos worker. Detuvimos un nodo worker cuatro veces. Un resultado va contra lo que sugería el código, y la sección dice dónde.
 
 ## Dos schedulers, dos trabajos
 
@@ -43,7 +43,7 @@ Con un candidato, ese worker recibe al actor. Con más, el scheduler toma dos al
 
 El bind es una sola transacción de Postgres. Bloquea la fila del worker, comprueba el espacio de nuevo, y escribe la asignación. Dos resumes que compiten por el último lugar no pueden ganar ambos. El perdedor intenta de nuevo con otro worker.
 
-## Lo que mostraron nuestros runs
+## Lo que mostraron nuestras ejecuciones
 
 Creamos cuatro actores en un pool de dos workers y enviamos a cada uno una petición, uno tras otro.
 
@@ -63,7 +63,7 @@ lab-c      b0-5    lab-c/ballast-0    ACTOR_STATE_SUSPENDED   <none>            
 
 Los actores se alternan entre los dos pods. Con dos candidatos, el scheduler siempre compara ambos, y gana el más vacío. El quinto actor no encontró candidato y se quedó suspendido.
 
-El run de parking muestra la otra mitad de la regla. El actor `p3` esperó por un worker. Cuando suspendimos `p1`, `p3` se restauró en el pod que `p1` había usado {{run}}. Un actor no tiene worker hogar. Va a donde sea que haya un lugar libre en ese momento.
+La ejecución de parking muestra la otra mitad de la regla. El actor `p3` esperó por un worker. Cuando suspendimos `p1`, `p3` se restauró en el pod que `p1` había usado {{run}}. Un actor no tiene worker hogar. Va a donde sea que haya un lugar libre en ese momento.
 
 ### Entre dos nodos
 
@@ -82,7 +82,7 @@ worker lab-n/ballast-5d6cf97747-5cmpq 5
 worker lab-n/ballast-5d6cf97747-67bkm 4
 ```
 
-**Medimos** esta dispersión en el segundo guest de servidor x86 (16 vCPU, 23 GB), con un run de 20 actores en gVisor. Diez actores fueron a cada nodo, y los cuatro workers recibieron 6, 5, 5, y 4. Un create y un resume a través del CLI tomaron 0.95 a 1.19 segundos, con una mediana de 1.00 segundos.
+**Medimos** esta dispersión en el segundo guest de servidor x86 (16 vCPU, 23 GB), con una ejecución de 20 actores en gVisor. Diez actores fueron a cada nodo, y los cuatro workers recibieron 6, 5, 5, y 4. Un create y un resume a través del CLI tomaron 0.95 a 1.19 segundos, con una mediana de 1.00 segundos.
 
 ## El nodo del último suspend
 
@@ -98,11 +98,11 @@ note: Dos líneas del status. El resto del objeto está recortado.
   lastAssignedGeneration: 2
 ```
 
-Mientras `assignedNode` está fijo, solo los workers en ese nodo son candidatos. La razón es velocidad: un resume desde el disco local omite la descarga desde el object store. En nuestros runs el nodo conservó al actor durante 30 minutos después del suspend, el default de la flag de `atelet` `--snapshot-detach-delay`. Después de eso el campo estaba vacío y cualquier nodo podía tomar al actor. [Fidelidad del snapshot, y dónde vive un snapshot](#s-snapshot-fidelity-and-where-a-snapshot-lives) tiene la línea de tiempo medida.
+Mientras `assignedNode` está fijo, solo los workers en ese nodo son candidatos. La razón es velocidad: un resume desde el disco local omite la descarga desde el object store. En nuestras ejecuciones el nodo conservó al actor durante 30 minutos después del suspend, el default de la flag de `atelet` `--snapshot-detach-delay`. Después de eso el campo estaba vacío y cualquier nodo podía tomar al actor. [Fidelidad del snapshot, y dónde vive un snapshot](#s-snapshot-fidelity-and-where-a-snapshot-lives) tiene la línea de tiempo medida.
 
 En el cluster con dos nodos worker, la regla se sostuvo en cada resume.
 
-**Medimos** un actor en el segundo guest de servidor x86 (16 vCPU, 23 GB), con cinco suspends asíncronos y una petición después de cada uno. Los 5 resumes fueron al nodo del suspend. El pod worker cambió entre los dos workers de ese nodo. Luego ejecutamos `kubectl cordon` en el nodo. Los siguientes 2 resumes fueron igualmente a ese nodo, en 0.41 y 0.29 segundos.
+**Medimos** un actor en el segundo guest de servidor x86 (16 vCPU, 23 GB), con cinco suspends asíncronos. Una petición después de cada uno. Los 5 resumes fueron al nodo del suspend. El pod worker cambió entre los dos workers de ese nodo. Luego ejecutamos `kubectl cordon` en el nodo. Los siguientes 2 resumes fueron igualmente a ese nodo, en 0.41 y 0.29 segundos.
 
 ```listing
 title: dos resumes en un nodo cordoned
@@ -128,13 +128,13 @@ Un drain toma el mismo camino. Después de `kubectl drain`, el nodo no tenía wo
 
 ## Cuando el nodo se detiene
 
-Nuestra lectura del código decía que un actor con un snapshot durable olvida un nodo que está caído y se restaura en otro nodo. Nuestros runs no mostraron eso. Detuvimos un nodo worker cuatro veces, con el actor en una condición distinta cada vez. El otro nodo tenía dos workers activos con espacio en cada run.
+Nuestra lectura del código decía que un actor con un snapshot durable olvida un nodo caído y se restaura en otro nodo. Nuestras ejecuciones no mostraron eso. Detuvimos un nodo worker cuatro veces, con el actor en una condición distinta cada vez. El otro nodo tenía dos workers activos con espacio en cada ejecución.
 
 ```figure
 id: fig-4-3b
 kind: timeline
 title: un actor suspendido después de que su nodo se detiene
-claim: Un actor suspendido con un snapshot completo se quedó en RESUMING durante 5 min 33 s desde su primera petición, en un nodo detenido, y luego pasó a CRASHED.
+claim: Un actor suspendido con un snapshot completo se quedó en RESUMING 5 min 33 s en un nodo detenido, y luego pasó a CRASHED.
 caption: Lee de izquierda a derecha desde el comando de parada. Las pistas son el nodo, sus dos workers como los lista la API, el estado del actor u1, y una barra por cada petición. El ámbar es el estado de paso y el rosa es fallo. De capture/lab/L-gaps/multinode/70-stop-after-upload.tsv, capture/lab/L-gaps/multinode/96-controller-events.log y capture/lab/L-gaps/multinode/98-worker-state-rpcs.log.
 ```
 
@@ -151,9 +151,9 @@ note: Una línea de log, 43 segundos después del primer comando de parada.
 {"time":"2026-11-12T12:03:19.231654833Z","level":"INFO","msg":"Syncer: marking worker unavailable (pod not Ready)","worker":"090b9723-a53d-4e0c-a139-741942971a78","pod":"lab-n/ballast-5d6cf97747-67bkm"}
 ```
 
-La razón en esa línea es un pod que no está Ready. Substrate se enteró del nodo muerto desde Kubernetes, y en nuestros runs nada en Substrate lo reportó antes. Durante esos 43 a 51 segundos, el scheduler puede darle un resume nuevo a un worker en un nodo que ya se fue.
+La razón en esa línea es un pod que no está Ready. Substrate se enteró del nodo muerto desde Kubernetes, y en nuestras ejecuciones nada en Substrate lo reportó antes. Durante esos 43 a 51 segundos, el scheduler puede darle un resume nuevo a un worker en un nodo que ya se fue.
 
-Segundo, lo que le pasó al actor en cada uno de los cuatro runs.
+Segundo, lo que le pasó al actor en cada uno de las cuatro ejecuciones.
 
 | El actor cuando el nodo se detuvo | Lo que vio el llamador | El estado del actor |
 |---|---|---|
@@ -180,11 +180,13 @@ note: Siete líneas de la traza. Las 40 peticiones entre la segunda petición y 
 
 Nuestro cliente permitió 12 s para cada una de estas peticiones. Así que el 504 a los 10.06 s vino del dataplane, en el límite que [la sección 4.4](#s-request-parking) describe. Primero lo leímos como nuestro propio timeout.
 
-**Un actor suspendido no se movió al otro nodo.** Este es el resultado que va contra nuestra lectura del código. En el primer run el snapshot estaba completo en el object store, y el otro nodo tenía dos workers libres. El actor aún se quedó ligado al nodo detenido. Estuvo en `ACTOR_STATE_RESUMING` durante 5 min 33 s desde su primera petición, y estuvo `ACTOR_STATE_CRASHED` 5 min 44 s después del comando de parada. Substrate v1.0.0 no movió un actor fuera de un nodo muerto por sí solo en ninguno de nuestros runs.
+**Un actor suspendido no se movió al otro nodo.** Este es el resultado que va contra nuestra lectura del código. En la primera ejecución el snapshot estaba completo en el object store, y el otro nodo tenía dos workers libres. El actor aún se quedó ligado al nodo detenido.
 
-Un `revert` tampoco liberó al actor, en 4 de 4 intentos en tres runs. En el segundo run llegó demasiado pronto. Los workers del nodo detenido aún se listaban como activos, y la siguiente petición eligió uno de ellos. En el tercer run el resume en progreso bloqueó ambos intentos. En el cuarto run el revert necesitó `atelet` en el nodo detenido, y el actor se quedó en `ACTOR_STATE_REVERTING`.
+Estuvo en `ACTOR_STATE_RESUMING` 5 min 33 s desde su primera petición. Estuvo `ACTOR_STATE_CRASHED` 5 min 44 s después del comando de parada. Substrate v1.0.0 no movió un actor fuera de un nodo muerto por sí solo en ninguno de nuestras ejecuciones.
 
-Esos cuatro runs dejaron una pregunta: ¿ayuda un `revert` cuando lo envías después de que los workers se marcan unavailable? Un segundo conjunto de 13 casos de parada de nodo lo respondió. Sí, pero solo para una clase de actor.
+Un `revert` tampoco liberó al actor, en 4 de 4 intentos en tres ejecuciones. En la segunda ejecución llegó demasiado pronto. Los workers del nodo detenido aún se listaban como activos, y la siguiente petición eligió uno de ellos. En la tercera ejecución el resume en progreso bloqueó ambos intentos. En la cuarta ejecución el revert necesitó `atelet` en el nodo detenido, y el actor se quedó en `ACTOR_STATE_REVERTING`.
+
+Esas cuatro ejecuciones dejaron una pregunta: ¿ayuda un `revert` cuando lo envías después de que los workers se marcan unavailable? Un segundo conjunto de 13 casos de parada de nodo lo respondió. Sí, pero solo para una clase de actor.
 
 **Medimos** cada caso una vez, en un segundo guest de servidor x86 (16 vCPU, 23 GB). El cluster tenía dos nodos worker, el dataplane Envoy, y los timers por defecto. En el primer caso, un actor fue suspendido con `--mode sync` y no recibió petición después de la parada. Los workers del nodo mostraron `WORKER_STATE_UNAVAILABLE` a los 45 s. Un `revert` luego tomó 7.1 s y devolvió al actor sin nodo. La siguiente petición lo restauró en el otro nodo en 0.56 s, y el conteo continuó desde el snapshot.
 
@@ -200,27 +202,29 @@ note: Cuatro líneas de la traza. Las columnas son el tiempo, los segundos desde
 2026-11-12T12:54:26.821Z	t=53.1	first-request	200	0.560088	count=4 mb=50 sum=6613 process_age_s=4.9	|	ACTOR_STATE_RUNNING	multi-worker	SNAPSHOT_OWNER_ACTOR:SNAPSHOT_STORAGE_STATE_COMPLETED:gen2:-
 ```
 
-La condición es estrecha. La misma clase de actor, con revert 10 s después del comando de parada, fue a `ACTOR_STATE_REVERTING` y se quedó ahí hasta que el nodo volvió. Un actor que había recibido petición fue rechazado 19 de 19 veces mientras estaba `ACTOR_STATE_RESUMING`. Un actor con snapshot `PENDING`, y un actor `RUNNING`, fueron a `ACTOR_STATE_REVERTING` en el primer revert. En todos estos casos el revert llama a `atelet` en el nodo detenido, y esa llamada falla.
+La condición es estrecha. La misma clase de actor, con revert 10 s después del comando de parada, fue a `ACTOR_STATE_REVERTING`. Se quedó ahí hasta que el nodo volvió. Un actor que había recibido petición fue rechazado 19 de 19 veces mientras estaba `ACTOR_STATE_RESUMING`. Un actor con snapshot `PENDING`, y un actor `RUNNING`, fueron a `ACTOR_STATE_REVERTING` en el primer revert. En todos estos casos el revert llama a `atelet` en el nodo detenido, y esa llamada falla.
 
-Un camino funcionó en todos los estados: un tag que existe antes de que el nodo se detenga. Un actor nuevo desde el tag sirvió su primera petición en el otro nodo 1.2 s después del comando de creación, en 3 de 3 rescates. [La sección 8.2](#s-when-a-dependency-is-down) tiene el runbook para cada caso, y [la figura 8.2d](#fig-8-2d) lo pone en una página. Sin un tag, trata un nodo detenido como una caída para cada actor que recibió petición.
+Un camino funcionó en todos los estados: un tag que existe antes de que el nodo se detenga. Un actor nuevo desde el tag sirvió su primera petición en el otro nodo 1.2 s después del comando de creación. En 3 de 3 rescates. [La sección 8.2](#s-when-a-dependency-is-down) tiene el runbook para cada caso, y [la figura 8.2d](#fig-8-2d) lo pone en una página. Sin un tag, trata un nodo detenido como una caída para cada actor que recibió petición.
 
 Un actor `RUNNING` en un nodo muerto es el peor caso de ver. Su estado no cambió en 10 minutos, así que una lista de actores no muestra nada malo. [CRASHED y RevertActor](#s-crashed-and-revertactor) tiene los textos de error para cada caso.
 
-Cuando el nodo volvió, estuvo `Ready` en segundos. No tenía ninguno de los cuatro pods del pool en tres de los cuatro retornos, porque los pods nuevos corrían en el otro nodo. Kubernetes no los devuelve, y ningún actor nuevo fue al nodo retornado por más de 3 minutos. Después de que borramos dos pods del pool a mano, el primer actor fue al nodo retornado 23 a 35 segundos después del inicio del nodo.
+Cuando el nodo volvió, estuvo `Ready` en segundos. No tenía ninguno de los cuatro pods del pool en tres de los cuatro retornos. Los pods nuevos corrían en el otro nodo. Kubernetes no los devuelve, y ningún actor nuevo fue al nodo retornado por más de 3 minutos. Después de borrar dos pods del pool a mano, el primer actor llegó al nodo retornado 23 a 35 s tras el inicio.
 
 El segundo conjunto de casos dio la misma división, con más retornos. Después de una caída más corta que el tiempo de eviction, el nodo conservó sus pods del pool. El primer actor nuevo fue a él 23 a 45 segundos después del inicio, en cinco retornos. Después de una caída más larga el nodo no tenía ningún pod del pool, en siete de siete retornos. Ningún actor nuevo fue a él en los 216 a 223 segundos que vigilamos. Substrate no rebalancea un pool.
 
-**Medimos** el caso donde el otro nodo no tiene espacio, en dos runs en el mismo guest. El `revert` fue aceptado, y cada petición recibió 503 después de 5 s con `no worker has room for the actor`, en 8 de 8 peticiones. El actor se quedó `ACTOR_STATE_SUSPENDED`. Respondió 1.6 s después de que liberamos un worker en un run, y 1.7 s después de escalar el pool en el otro. [Cuando una dependencia está caída](#s-when-a-dependency-is-down) tiene ambos runs.
+**Medimos** dos veces el caso en que el otro nodo no tenía espacio. Usamos la misma máquina virtual. El sistema aceptó `revert`, pero devolvió 503 tras 5 s con el mensaje `no worker has room for the actor`. Ocurrió en 8 de 8 solicitudes.
 
-La próxima edición agrega un pool con workers de reserva en un tercer nodo y una pérdida de nodo con la clase microVM. También agrega un nodo que está vivo e inaccesible.
+El actor permaneció en `ACTOR_STATE_SUSPENDED`. En una ejecución respondió 1.6 s después de liberar un proceso de trabajo. En la otra respondió 1.7 s después de ampliar el grupo. [Cuando una dependencia está caída](#s-when-a-dependency-is-down) recoge ambas ejecuciones.
+
+La próxima edición agrega un pool con workers de reserva en un tercer nodo. También una pérdida de nodo con la clase microVM. También agrega un nodo que está vivo e inaccesible.
 
 ## Después de un reinicio de nodo
 
-Un reinicio del nodo remueve todos los workers de una vez. Eso lo hicimos dos veces en el nodo único del guest de servidor x86. El primer run envió una petición después de que los pods volvieron. El segundo run probó un resume cada 2 a 3 segundos y listó los workers cada vez.
+Un reinicio del nodo remueve todos los workers de una vez. Eso lo hicimos dos veces en el nodo único del guest de servidor x86. La primera ejecución envió una petición después de que los pods volvieron. La segunda ejecución probó un resume cada 2 a 3 segundos y listó los workers cada vez.
 
-**Medimos** la primera recuperación en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), un run. La API de Kubernetes volvió a responder después de 8 segundos, y todos los pods estaban corriendo después de 147 segundos. Una petición para un actor suspendido luego devolvió 503 con `no worker has room for the actor`. La misma petición devolvió 200 unos 80 segundos después.
+**Medimos** la primera recuperación en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), una ejecución. La API de Kubernetes volvió a responder después de 8 segundos, y todos los pods estaban corriendo después de 147 segundos. Una petición para un actor suspendido luego devolvió 503 con `no worker has room for the actor`. La misma petición devolvió 200 unos 80 segundos después.
 
-El segundo run muestra por qué.
+La segunda ejecución muestra por qué.
 
 | Segundos desde el comando de reinicio | Lo que vimos |
 |---|---|
@@ -235,11 +239,11 @@ El segundo run muestra por qué.
 
 El mecanismo tiene tres pasos. Cuando vuelve el control plane, primero sirve la lista de workers que tenía antes del reinicio. Luego marca cada uno de esos workers como unavailable. Cada worker vuelve a activo cuando se registra a través de `atelet`, como [WorkerPool](#s-workerpool) describe. Entre el segundo y el tercer paso, ningún worker del pool es candidato.
 
-Un resume en esa ventana falla por falta de espacio o por un worker unavailable. La ventana fue de 10 a 30 segundos en este run. En el primer run nuestro único retry vino 80 segundos después, así que la ventana pareció más larga de lo que era.
+Un resume en esa ventana falla por falta de espacio o por un worker unavailable. La ventana fue de 10 a 30 segundos en esta ejecución. En la primera ejecución nuestro único retry vino 80 segundos después, así que la ventana pareció más larga de lo que era.
 
 La parte larga de la recuperación es el control plane, no los workers. `ate-api-server` necesitó 160 de los 191 segundos.
 
-Planea esto después de un reinicio de nodo: ninguna llamada funciona hasta que `ate-api-server` responde, y los resumes pueden fallar por unos 30 segundos más. No uses una comprobación de que todos los pods están Running como señal. Kubernetes mostró el estado viejo de los pods al inicio: 0 pods sin correr a los 10 segundos, y 21 a los 18 segundos.
+Planea esto después de un reinicio de nodo: ninguna llamada funciona hasta que `ate-api-server` responde. Los resumes pueden fallar por unos 30 segundos más. No uses una comprobación de que todos los pods están Running como señal. Kubernetes mostró el estado viejo de los pods al inicio: 0 pods sin correr a los 10 segundos, y 21 a los 18 segundos.
 
 Un actor que estaba corriendo en un nodo que se reinicia queda `ACTOR_STATE_CRASHED`, y [CRASHED y RevertActor](#s-crashed-and-revertactor) lo cubre. Un nodo que se queda caído es distinto, como muestra la tabla de arriba. No repetimos el reinicio en un cluster donde el control plane y los workers están en nodos distintos.
 

@@ -1,33 +1,33 @@
-# Inventory files and compute content identities
+# Haz un inventario de archivos e identifícalos por su contenido
 
-Stage 1 of 4. Hash bytes and retain root-relative file identities.
+Etapa 1 de 4. Calcula el hash de los bytes y retiene identidades de archivo relativas a la raíz.
 
-## Build the mechanism
+## Construye el mecanismo
 
-handout.txt and duplicate.txt contain the same bytes. Their filenames differ while their SHA-256 values agree.
+handout.txt y duplicate.txt contienen los mismos bytes. Sus nombres de archivo difieren mientras sus valores SHA-256 coinciden.
 
 ```figure
 pj-download-folder-sort-desk-1
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement inventory(folder), streaming regular files and rejecting symlinks.
+Implementa `inventory(folder)`, leyendo archivos regulares por transmisión y rechazando enlaces simbólicos.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer espacio de trabajo inicial provee la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores porque las etapas posteriores las componen.
 
-## Verify it
+## Verifícalo
 
 ```bash
 python3 scripts/project_test.py download-folder-sort-desk --stage 1 --path learning-artifacts/download-folder-sort-desk --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Límite de fallo y extensión
 
-A symlink may escape the selected root. The inventory refuses it; file contents are never executed.
+Un enlace simbólico puede escaparse de la raíz seleccionada. El inventario lo rechaza; nunca se ejecuta el contenido de los archivos.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Reemplaza la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

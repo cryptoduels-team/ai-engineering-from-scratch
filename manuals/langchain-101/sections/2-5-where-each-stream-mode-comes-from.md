@@ -1,6 +1,6 @@
 # Stream modes en su fuente, y el buffer de proyección v3
 
-> Lee una proyección v3 por mensaje, o los eventos crudos, porque un bucle que lee el reasoning primero mostró la respuesta de un modelo de reasoning con 8.8 a 9.0 s de retraso.
+> Lee una proyección v3 por mensaje, o los eventos crudos: un bucle que lee el reasoning primero mostró la respuesta con 8.8 a 9.0 s de retraso.
 
 Cambias una UI de chat a un modelo de reasoning y a `stream_events(version="v3")`. Los streams de thinking viven media minute. Luego la respuesta aparece en un solo bloque, después de una pausa tan larga como la respuesta misma. El log de tu servidor muestra que el modelo envió la respuesta token por token. Los tokens estaban en el proceso todo el tiempo, en un buffer que no sabías que tenías.
 
@@ -19,7 +19,7 @@ Cada stream mode de `stream()` escribe a una cola. El bucle la drena entre final
 | `messages` | `StreamMessagesHandler.on_llm_new_token` {{code libs/langgraph/langgraph/pregel/_messages.py:175-188}} | por cada token del modelo, por callback |
 | `custom` | el closure `stream_writer` {{code libs/langgraph/langgraph/pregel/main.py:2954-2967}} | cuando tu código llama al writer |
 
-Dos filas importan en la práctica. `updates` llega por tarea, así que una tarea paralela lenta no retrasa la update de una rápida. `values` espera al superstep completo. Un run de `create_agent` con cada mode encendido, con Qwen3 4B en el guest del servidor x86, muestra el orden:
+Dos filas importan en la práctica. `updates` llega por tarea, así que una tarea paralela lenta no retrasa la update de una rápida. `values` espera al superstep completo. Una ejecución de `create_agent` con cada mode encendido, con Qwen3 4B en el guest del servidor x86, muestra el orden:
 
 ```listing
 title: cada mode de un run de agente, por tiempo
@@ -44,14 +44,14 @@ note: El final del primer paso del modelo, el paso de las herramientas y el inic
      2726.1 ms  messages    AIMessageChunk chunk text=' weather' node=model step=3
 ```
 
-El primer paso del modelo tomó 1.89 s y no transmitió texto, porque su respuesta fue una llamada a herramienta. El paso de las herramientas tomó 4.5 ms. La respuesta luego transmitió un token cada ~67 ms. Estos tiempos vienen de un run en un guest cargado, así que lee el orden de los modes y no los tiempos. [La figura](#fig-2-5) coloca cada mode en las fases del run.
+El primer paso del modelo tomó 1.89 s y no transmitió texto, porque su respuesta fue una llamada a herramienta. El paso de las herramientas tomó 4.5 ms. La respuesta luego transmitió un token cada ~67 ms. Estos tiempos vienen de una ejecución en un guest cargado, así que lee el orden de los modes y no los tiempos. [La figura](#fig-2-5) coloca cada mode en las fases de la ejecución.
 
 ```figure
 id: fig-2-5
 kind: timeline
 title: dónde se produce cada stream mode en un run de agente
 claim: updates, messages y custom se producen mientras las tareas corren, values después de la fase de update, y checkpoints solo cuando empieza el siguiente superstep.
-caption: El eje x son milisegundos desde el inicio de un run de create_agent, en tres tramos acercados con cortes entre ellos. Cada fila es un stream mode, y cada tick es un ítem. La banda sombreada es el superstep de las herramientas, las etiquetas de arriba nombran los pasos del modelo, y los números siguen las notas bajo el eje. De capture/lab/internals/05-streaming/trace.txt.
+caption: El eje x son milisegundos desde el inicio de un run de create_agent, en tres tramos acercados con cortes entre ellos. Cada fila es un stream mode, y cada tick es un ítem. La banda sombreada es el superstep de las herramientas, las etiquetas de arriba nombran los pasos del modelo, y los números siguen las notas. De capture/lab/internals/05-streaming/trace.txt.
 ```
 
 ## El stream v3 lo jala el lector
@@ -90,7 +90,7 @@ lang: python
 
 Mientras el bucle de reasoning espera, jala los deltas de texto a la lista de `message.text`. Cuando el mensaje termina, el segundo bucle los encuentra todos allí.
 
-**Medimos** los tres bucles en el guest del servidor x86 con Qwen3 8B, reasoning encendido, a través de `create_agent`, 5 runs por bucle, con los bucles intercalados. El tiempo de envío es cuando el stream HTTP de Ollama le dio la parte a LangChain. Cada run tuvo 211 deltas de reasoning y luego 60 deltas de texto:
+**Medimos** los tres bucles en el guest del servidor x86 con Qwen3 8B, reasoning encendido, a través de `create_agent`, 5 ejecuciones por bucle, intercalados. El tiempo de envío es cuando el stream HTTP de Ollama le dio la parte a LangChain. Cada ejecución tuvo 211 deltas de reasoning y luego 60 deltas de texto:
 
 ```listing
 title: el run 0 de cada bucle
@@ -102,23 +102,23 @@ lang: text
   run 0 raw_events           emitted r/t=211/60 received r/t=211/60 text emit [32819.0, 42027.1] spread 9208.1 ms; text receive [32819.8, 42027.8] spread 9208.0 ms; text lag median/max [0.7, 0.9]; reasoning lag median/max [0.7, 4.0]
 ```
 
-En 5 de 5 runs, el bucle que leyó el reasoning primero recibió los 60 deltas de texto dentro de 0.1 ms entre sí. El modelo los había enviado a lo largo de 8.6 a 8.9 s. Esto es un run en un guest cargado, así que léelo como un orden. Las filas del Mac en la sección 5.1 dan el lag como 4.0 a 8.5 s.
+En 5 de 5 ejecuciones, el bucle que leyó el reasoning primero recibió los 60 deltas de texto dentro de 0.1 ms entre sí. El modelo los había enviado a lo largo de 8.6 a 8.9 s. Esto es una ejecución en un guest cargado, así que léelo como un orden. Las filas del Mac en la sección 5.1 dan el lag como 4.0 a 8.5 s.
 
-Sus deltas de reasoning llegaron en vivo. El bucle text-only recibió el texto con un lag mediano de 0.7 ms y un máximo de 4.9 ms en 300 deltas. El bucle raw los recibió con una mediana de 0.7 ms y un máximo de 0.9 ms. [La figura](#fig-2-5b) pone el run 0 de cada bucle en un solo eje.
+Sus deltas de reasoning llegaron en vivo. El bucle text-only recibió el texto con un lag mediano de 0.7 ms y un máximo de 4.9 ms en 300 deltas. El bucle raw los recibió con una mediana de 0.7 ms y un máximo de 0.9 ms. [La figura](#fig-2-5b) pone la ejecución 0 de cada bucle en un solo eje.
 
 ```figure
 id: fig-2-5b
 kind: timeline
 title: deltas de texto enviados y recibidos bajo tres bucles consumidores v3
-claim: El bucle que lee el reasoning primero recibe los 60 deltas de texto de una vez, 8.8 s después del primer envío, y los otros bucles reciben cada uno dentro de 5 ms.
+claim: El bucle que lee el reasoning primero recibe los 60 deltas de texto juntos, 8.8 s tras el primer envío, y los otros, dentro de 5 ms.
 caption: Cada par de filas es un bucle, el run 0 de cinco. Los ticks oliva son envíos del modelo, y los ticks de abajo son los momentos en que el bucle recibió un delta. La banda rosa es el span en el que el texto esperó. El reasoning corrió antes del span mostrado. De capture/lab/internals/05-streaming/v3_38484.json y capture/lab/internals/05-streaming/trace.txt.
 ```
 
-Un pull request cerrado para el issue, #38533, pasó la run config a `model_.invoke` en `create_agent` {{code libs/langchain_v1/langchain/agents/factory.py:1509}}. Ese cambio no toca este mecanismo. En el mismo agente, los bucles text-only y raw ya recibían cada delta en vivo, así que los callbacks del modelo llegan al stream sin él.
+Un pull request cerrado para el issue, #38533, pasó la run config a `model_.invoke` en `create_agent` {{code libs/langchain_v1/langchain/agents/factory.py:1509}}. Ese cambio no toca este mecanismo. En el mismo agente, los bucles text-only y raw ya recibían cada delta en vivo, así que los callbacks llegan al stream sin él.
 
 ## El consumidor que hay que escribir
 
-Elige una de dos formas. Cuando muestres solo la respuesta, lee `message.text` solo. Cuando muestres reasoning y respuesta, lee los eventos crudos de cada mensaje y cambia según el tipo de delta, como hace la rama `raw_events` de arriba. Cada delta llega a tu UI en el orden en que el modelo lo envió.
+Elige una de dos formas. Cuando muestres solo la respuesta, lee `message.text` solo. Cuando muestres reasoning y respuesta, lee los eventos crudos de cada mensaje y cambia según el tipo de delta, igual que la rama `raw_events`. Cada delta llega a tu UI en el orden en que el modelo lo envió.
 
 No leas dos proyecciones de un mensaje una después de otra. La regla se sostiene para `message.tool_calls` también, que [la sección 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) midió. Una proyección que lees de segunda siempre espera el final del mensaje.
 

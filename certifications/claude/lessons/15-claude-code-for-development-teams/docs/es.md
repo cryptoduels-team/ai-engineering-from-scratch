@@ -4,12 +4,12 @@
 
 **Tipo:** Learn
 **Idiomas:** Python
-**Prerrequisitos:** [El Agent SDK es un harness, no un permiso](../../12-claude-agent-sdk-and-hooks/), [Los evals convierten el comportamiento del agente en evidencia de ingeniería](../../14-evals-testing-debugging-and-observability/)
+**Prerrequisitos:** [El Agent SDK proporciona un entorno de ejecución, no permisos](../../12-claude-agent-sdk-and-hooks/), [Cómo evaluar el comportamiento de un agente con pruebas verificables](../../14-evals-testing-debugging-and-observability/)
 **Tiempo:** ~170 minutos
 
 ## Objetivos de aprendizaje
 
-- Diseñar un `CLAUDE.md` compacto que funcione como onboarding del proyecto
+- Diseñar un `CLAUDE.md` compacto que sirva de guía de incorporación al proyecto
 - Colocar instrucciones, settings, Rules, Skills, agentes, hooks y configuración MCP en el alcance correcto
 - Operar modos de permiso, recuperación de contexto, goals, loops, worktrees y schedules sin perder las fronteras de aprobación
 - Versionar cambios de modelo, prompt, plugin y configuración de equipo
@@ -24,7 +24,7 @@ Claude lo lee en cada sesión. Los comandos importantes compiten con prosa obsol
 
 El equipo no ha creado memoria. Ha creado deuda de contexto.
 
-`CLAUDE.md` debería actuar como un script de onboarding preciso: qué es este repositorio, cómo navegarlo, cómo construirlo y testearlo, qué restricciones no son obvias y dónde vive la documentación más profunda.
+`CLAUDE.md` debería actuar como un guion de incorporación preciso: qué es este repositorio, cómo navegarlo, cómo construirlo y probarlo, qué restricciones no son obvias y dónde vive la documentación más profunda.
 
 ## Pon la información en su alcance durable más estrecho
 
@@ -32,12 +32,12 @@ Claude Code puede cargar configuración e instrucciones desde varios alcances. L
 
 ```mermaid
 flowchart TB
-    Managed[Organization-managed policy] --> User[User-level preferences]
-    User --> Project[Versioned project instructions and settings]
-    Project --> Directory[Directory-specific instructions or Rules]
-    Directory --> Skill[Task-triggered Skill]
-    Skill --> Session[Current user request and session state]
-    Managed --> Effective[Effective behavior]
+    Managed[Política administrada por la organización] --> User[Preferencias del usuario]
+    User --> Project[Instrucciones y configuración del proyecto bajo control de versiones]
+    Project --> Directory[Instrucciones o reglas por directorio]
+    Directory --> Skill[Habilidad activada por la tarea]
+    Skill --> Session[Solicitud actual del usuario y estado de la sesión]
+    Managed --> Effective[Comportamiento efectivo]
     User --> Effective
     Project --> Effective
     Directory --> Effective
@@ -45,7 +45,7 @@ flowchart TB
     Session --> Effective
 ```
 
-Los controles amplios no deberían ser fáciles de debilitar desde una tarea de proyecto. Las instrucciones estrechas no deberían copiarse globalmente. Consulta la documentación actual de [Claude Code settings](https://code.claude.com/docs/en/settings) y [Memory](https://code.claude.com/docs/en/memory) para la precedencia precisa, las ubicaciones de política gestionada, los imports y el comportamiento de descubrimiento en la versión instalada.
+Los controles amplios no deberían ser fáciles de debilitar desde una tarea de proyecto. Las instrucciones estrechas no deberían copiarse globalmente. Consulta la documentación actual de [Claude Code settings](https://code.claude.com/docs/en/settings) y [Memoria](https://code.claude.com/docs/en/memory) para la precedencia precisa, las ubicaciones de política gestionada, los imports y el comportamiento de descubrimiento en la versión instalada.
 
 Cuando las fuentes entren en conflicto, haz visible la precedencia. No dependas de dos sentencias contradictorias y esperes que el modelo elija la más segura.
 
@@ -54,25 +54,25 @@ Cuando las fuentes entren en conflicto, haz visible la precedencia. No dependas 
 Empieza con los hechos que Claude necesita repetidamente:
 
 ```markdown
-# Repository guide
+# Guía del repositorio
 
-## Purpose
-This repository is a Python service that routes support tickets.
+## Propósito
+Este repositorio contiene un servicio de Python que distribuye solicitudes de soporte.
 
-## Commands
-- Install: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
-- Focused tests: `python3 -m unittest discover tests -v`
-- Full validation: `./scripts/validate.sh`
+## Comandos
+- Instalación: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+- Pruebas específicas: `python3 -m unittest discover tests -v`
+- Validación completa: `./scripts/validate.sh`
 
-## Layout
-- `src/`: application code
-- `tests/`: unit and integration tests
-- `docs/architecture.md`: boundaries and decision records
+## Estructura
+- `src/`: código de la aplicación
+- `tests/`: pruebas unitarias y de integración
+- `docs/architecture.md`: límites y registros de decisiones
 
-## Constraints
-- Never commit credentials or `.env` files.
-- Preserve public API compatibility unless the task explicitly changes it.
-- Require explicit approval before deployment or external messages.
+## Restricciones
+- No incluyas credenciales ni archivos `.env` en los commits.
+- Mantén la compatibilidad con la API pública salvo que la tarea pida cambiarla expresamente.
+- Exige aprobación explícita antes de desplegar o enviar mensajes externos.
 ```
 
 Incluye:
@@ -103,7 +103,7 @@ Estas superficies resuelven problemas distintos.
 
 Usa Rules o instrucciones acotadas a directorio para restricciones que aplican a una familia de archivos o área del repositorio. Una regla de frontend no debería consumir contexto mientras se editan migraciones de base de datos.
 
-Mantén cada regla coherente y testeable. Declara el mecanismo y la fuente de verdad. Evita duplicar la misma instrucción entre archivos raíz y de directorio porque la deriva se vuelve inevitable.
+Mantén cada regla coherente y comprobable. Declara el mecanismo y la fuente de verdad. Evita duplicar la misma instrucción entre archivos raíz y de directorio porque la deriva se vuelve inevitable.
 
 ### Skills
 
@@ -138,7 +138,7 @@ Separa alcances:
 - Settings locales para rutas específicas de máquina o experimentos que no deberían commitearse.
 - Variables de entorno para nombres de secretos y valores específicos de despliegue.
 
-Nunca commitees tokens dentro de settings. Nunca asumas que un patrón de deny es un sandbox. Testea el comportamiento de permisos con fixtures inofensivos.
+Nunca commitees tokens dentro de settings. Nunca asumas que un patrón de deny es un sandbox. Prueba el comportamiento de permisos con fixtures inofensivos.
 
 Al cambiar settings:
 
@@ -151,24 +151,24 @@ Al cambiar settings:
 
 Un archivo de settings que parsea no es prueba de que la versión instalada honra cada clave.
 
-## Los modos de permiso fijan una baseline
+## Los modos de permiso fijan una línea base
 
 El modo de permiso controla qué pasa cuando Claude propone una llamada a herramienta. No cambia la política del repositorio, otorga una credencial ni hace reversible una acción externa.
 
-Nota de producto, verificada 2026-08-09: el Claude Code actual documenta estos modos exactos. Su disponibilidad y etiquetas de UI varían por superficie de producto, plan, proveedor, modelo, política de administrador y versión instalada.
+Nota de producto, verificada 2026-08-09: el Claude Code actual documenta estos modos exactos. Su disponibilidad y etiquetas de interfaz varían por superficie de producto, plan, proveedor, modelo, política de administrador y versión instalada.
 
 | Modo | Frontera práctica | Uso apropiado |
 |---|---|---|
-| `default` | Las lecturas proceden; ediciones y comandos pueden pedir prompt | Primer uso, repositorios sensibles |
-| `acceptEdits` | Las ediciones de archivo y operaciones filesystem comunes proceden; otros comandos aún piden prompt | Iteración local de código con revisión de diff |
+| `default` | Las lecturas proceden; las ediciones y los comandos pueden pedir confirmación | Primer uso, repositorios sensibles |
+| `acceptEdits` | Las ediciones de archivo y las operaciones de sistema de archivos comunes proceden; otros comandos aún piden confirmación | Iteración local de código con revisión de diff |
 | `plan` | Lecturas y exploración proceden; comandos aprobados por el clasificador pueden correr cuando el modo auto está disponible, pero las ediciones de fuente siguen bloqueadas | Aprobar primero alcance y enfoque |
-| `auto` | Un clasificador separado evalúa las acciones; los controles de ask explícitos aún pueden pedir prompt | Autonomía en preview de investigación en una dirección confiable |
-| `dontAsk` | Todo lo que pediría prompt se niega; solo procede el trabajo pre-aprobado | CI y scripts bloqueados |
+| `auto` | Un clasificador separado evalúa las acciones; los controles de ask explícitos aún pueden pedir confirmación | Autonomía en un modo experimental de investigación, en una dirección confiable |
+| `dontAsk` | Todo lo que requeriría confirmación se niega; solo procede el trabajo pre-aprobado | CI y scripts bloqueados |
 | `bypassPermissions` | Se evaden las comprobaciones de permiso integradas; los controles de deny, ask e interacción de usuario configurados aún aplican | Un contenedor o VM aislado sin credenciales valiosas |
 
-Usa `--permission-mode <mode>` para una sesión o el setting `permissions.defaultMode` donde se soporte. Las reglas de permiso luego estrechan las llamadas mediante patrones `deny`, `ask` y `allow`. Las reglas explícitas de deny y ask, los controles de connector de organización y la interacción de usuario requerida se evalúan en cada modo, incluyendo `bypassPermissions`. Una frontera dura pertenece a una regla de deny, sandbox, alcance de credencial, protección de rama o hook, no a una sentencia que un transcript en modo auto pueda compactar y desechar más tarde.
+Usa `--permission-mode <mode>` para una sesión o el ajuste `permissions.defaultMode` donde se soporte. Las reglas de permiso luego estrechan las llamadas mediante patrones `deny`, `ask` y `allow`. Las reglas explícitas de deny y ask, los controles de connector de organización y la interacción de usuario requerida se evalúan en cada modo, incluyendo `bypassPermissions`. Una frontera dura pertenece a una regla de deny, sandbox, alcance de credencial, protección de rama o hook, no a una sentencia que un transcript en modo auto pueda compactar y desechar más tarde.
 
-`acceptEdits` significa exactamente que las ediciones necesitan menos ceremonia. No auto-acepta publicación, deployment, comandos de shell arbitrarios ni mensajes. `auto` es un preview de investigación, no una prueba de seguridad. `bypassPermissions` no es apropiado en una laptop normal ni simplemente porque la sesión esté en un worktree de Git.
+`acceptEdits` significa exactamente que las ediciones necesitan menos ceremonia. No auto-acepta publicación, deployment, comandos de shell arbitrarios ni mensajes. `auto` es un modo experimental de investigación, no una prueba de seguridad. `bypassPermissions` no es apropiado en una laptop normal ni simplemente porque la sesión esté en un worktree de Git.
 
 ## Los hooks convierten consejo en comprobaciones
 
@@ -204,7 +204,7 @@ No los combines. Claude Code procesa JSON estructurado solo con exit `0`; el JSO
 }
 ```
 
-Un hook `PermissionRequest` corre solo cuando Claude Code está a punto de pedir prompt, o tendría que negar porque no puede pedirlo. Usa un objeto de decisión anidado:
+Un hook `PermissionRequest` se ejecuta solo cuando Claude Code está a punto de pedir confirmación, o tendría que negar porque no puede pedirla. Usa un objeto de decisión anidado:
 
 ```json
 {
@@ -238,7 +238,7 @@ La revisión de equipo debería cubrir:
 - Comportamiento en entornos headless o de CI.
 - Pasos de desinstalación y rollback.
 
-Prefiere un catálogo pequeño y aprobado. Fija versiones donde se soporte. Testea upgrades en un repositorio representativo y un set de eval. No instales un plugin grande solo para usar un procedimiento pequeño que podría ser una Skill local revisada.
+Prefiere un catálogo pequeño y aprobado. Fija versiones donde se soporte. Prueba las actualizaciones en un repositorio representativo y un set de eval. No instales un plugin grande solo para usar un procedimiento pequeño que podría ser una Skill local revisada.
 
 Plugins y MCP no son intercambiables. MCP estandariza conexiones de capacidad externa. Un plugin empaqueta extensiones de Claude Code. Una Skill porta procedimiento y material de soporte. Elige desde la necesidad, no desde la popularidad del mecanismo.
 
@@ -246,7 +246,7 @@ Plugins y MCP no son intercambiables. MCP estandariza conexiones de capacidad ex
 
 Las sesiones de Claude Code ayudan a los desarrolladores a reanudar trabajo, hacer fork de una investigación y retener contexto local. El historial de sesión no es el sistema de registro.
 
-Antes de reanudar trabajo consequential:
+Antes de reanudar trabajo con consecuencias:
 
 - Inspecciona el estado y el diff actuales de Git.
 - Re-ejecuta los tests relevantes.
@@ -269,7 +269,7 @@ Usa los comandos de sesión para trabajos distintos:
 | `/clear` | Inicia una conversación vacía; la vieja sigue siendo reanudable | Cambiar a trabajo no relacionado o una nueva frontera de confianza |
 | `/rewind` o `Esc` doble | Restaura código, conversación, o resume desde un checkpoint | Recuperar una edición trackeada o eliminar una rama conversacional mala |
 
-La compactación puede perder instrucciones ordinarias del transcript. El `CLAUDE.md` de la raíz del proyecto y la memoria automática se recargan, mientras que las reglas acotadas a ruta se recargan cuando un archivo coincidente se lee de nuevo. Pon restricciones durables en configuración versionada y reafirma la frontera de aceptación actual tras la compactación.
+La compactación puede perder instrucciones ordinarias de la transcripción. El `CLAUDE.md` de la raíz del proyecto y la memoria automática se recargan, mientras que las reglas acotadas a ruta se recargan cuando un archivo coincidente se lee de nuevo. Pon restricciones durables en configuración versionada y reafirma la frontera de aceptación actual tras la compactación.
 
 Rewind es una capa de conveniencia, no control de fuente. Rastrea ediciones directas de archivo de Claude Code, pero no cambios hechos por comandos de shell, sistemas externos ni la mayoría de subagentes. Las Skills en primer plano que corren con `context: fork` son una excepción: sus ediciones directas se trackean. Inspecciona Git y el estado externo antes de reintentar una operación.
 
@@ -277,27 +277,27 @@ Rewind es una capa de conveniencia, no control de fuente. Rastrea ediciones dire
 
 No trates cada flujo repetido como el mismo bucle.
 
-### Sesiones de goal
+### Sesiones con goal
 
 `/goal <condition>` inicia otro turno cada vez que termina el turno anterior hasta que un evaluador separado de modelo pequeño decida que la condición está satisfecha. El evaluador lee evidencia de la conversación; no ejecuta tests de forma independiente ni inspecciona archivos. Declara un resultado medible, el comando que lo prueba y las restricciones que deben permanecer ciertas. Una cláusula de tiempo o turnos es visible para el evaluador, pero no es un límite duro de runtime; impone límites duros fuera de la sesión de goal.
 
 ```text
-/goal tests/auth exits 0 and lint is clean, without changing fixtures, or stop after 15 turns
+/goal las pruebas de tests/auth terminan con código 0 y el análisis estático no detecta problemas, sin cambiar los datos de prueba; detente tras 15 turnos
 ```
 
-Puede haber un goal activo en una sesión. `/goal clear` lo detiene. Un goal no cambia los permisos, así que el modo default puede aún así pedir prompt. Emparejar un goal con el modo auto reduce los prompts ordinarios, pero los controles de ask explícitos aún pueden pedir prompt. También incrementa la necesidad de un entorno aislado, reglas de deny, presupuestos y evidencia observable.
+Puede haber un goal activo en una sesión. `/goal clear` lo detiene. Un goal no cambia los permisos, así que el modo default puede aun así pedir confirmación. Emparejar un goal con el modo auto reduce las confirmaciones ordinarias, pero los controles de ask explícitos aún pueden pedirla. También incrementa la necesidad de un entorno aislado, reglas de deny, presupuestos y evidencia observable.
 
-### Loops en sesión y prompts programados
+### Bucles en sesión y prompts programados
 
 `/loop 5m check whether CI finished` programa un prompt mientras la sesión CLI actual permanece abierta. Sin intervalo fijo, Claude puede elegir la siguiente demora. Estas tareas heredan las herramientas y permisos de la sesión, corren entre turnos y no son infraestructura durable de jobs.
 
 Usa el scheduler persistente correcto:
 
-- Una Routine en la nube para un prompt guardado, repositorios seleccionados, connectors y disparo de schedule, API o GitHub. Las Routines son un preview de investigación y corren autónomamente sin prompts de aprobación, así que elimina cada connector sin uso y mantén estrecha la autoridad de ramas.
+- Una rutina en la nube para un prompt guardado, repositorios seleccionados, connectors y disparo de schedule, API o GitHub. Las rutinas son un modo experimental de investigación y se ejecutan de forma autónoma sin prompts de aprobación, así que elimina cada connector sin uso y mantén estrecha la autoridad de ramas.
 - Una tarea programada de Desktop cuando la máquina y los archivos locales sin commitear son parte de la frontera intencionada.
 - GitHub Actions cuando el disparo y los permisos deberían vivir en la configuración de workflow del repositorio revisada.
 
-`/schedule` crea o gestiona Routines en la nube donde esté disponible. Los flags de producto, límites, elegibilidad de cuenta y comportamiento exacto de scheduling son sensibles a la versión; el diseño durable es un prompt autocontenido, una condición de éxito explícita, identidad mínima y un resultado auditable.
+`/schedule` crea o gestiona rutinas en la nube donde esté disponible. Los flags de producto, límites, elegibilidad de cuenta y comportamiento exacto de scheduling son sensibles a la versión; el diseño durable es un prompt autocontenido, una condición de éxito explícita, identidad mínima y un resultado auditable.
 
 ## El trabajo paralelo necesita archivos aislados
 
@@ -314,7 +314,7 @@ Los worktrees aíslan archivos de trabajo y ramas. Comparten los metadatos de Gi
 
 ## La revisión gestionada y la GitHub Action son distintas
 
-Nota de producto, verificada 2026-08-09: la integración de GitHub de Code Review gestionado de Anthropic es un preview de investigación para planes Team y Enterprise. Ejecuta una flota de agentes especializados contra pull requests y puede colocar hallazgos inline etiquetados por severidad. Puede leer `CLAUDE.md` y `REVIEW.md` para guía de revisión. Sus hallazgos no aprueban ni bloquean un pull request; la protección de ramas y las comprobaciones deterministas siguen decidiendo la puerta de merge.
+Nota de producto, verificada 2026-08-09: la integración de GitHub de Code Review gestionado de Anthropic es una vista previa de investigación para los planes Team y Enterprise. Ejecuta una flota de agentes especializados contra pull requests y puede colocar hallazgos inline etiquetados por severidad. Puede leer `CLAUDE.md` y `REVIEW.md` para guía de revisión. Sus hallazgos no aprueban ni bloquean un pull request; la protección de ramas y las comprobaciones deterministas siguen decidiendo la puerta de merge.
 
 La `anthropics/claude-code-action@v1` oficial ejecuta Claude Code dentro de tu propio workflow de GitHub Actions. Puede responder a una mención `@claude` autorizada o ejecutar un prompt fijo en eventos del repositorio y schedules de cron. El workflow controla profundidad de checkout, permisos del token de GitHub, fuente de secretos, herramientas, settings, modelo y límites de turnos.
 
@@ -349,12 +349,12 @@ Diseña el uso de CI como un job acotado:
 
 ```mermaid
 flowchart LR
-    Event[Pull request event] --> Checkout[Read-only or isolated checkout]
-    Checkout --> Agent[Headless Claude Code]
-    Agent --> Checks[Deterministic tests and policy]
-    Checks --> Artifact[Report or patch artifact]
-    Artifact --> Human[Human review]
-    Human --> Merge[Normal protected merge path]
+    Event[Evento de solicitud de cambios] --> Checkout[Copia de trabajo aislada o de solo lectura]
+    Checkout --> Agent[Claude Code sin interfaz interactiva]
+    Agent --> Checks[Política y pruebas deterministas]
+    Checks --> Artifact[Informe o parche]
+    Artifact --> Human[Revisión humana]
+    Human --> Merge[Proceso habitual de fusión protegida]
 ```
 
 Los controles incluyen:
@@ -362,7 +362,7 @@ Los controles incluyen:
 - Permisos mínimos de repositorio y token.
 - Sin acceso a secretos no relacionados.
 - Dependencias y configuración fijadas.
-- Allowlist de red.
+- Lista de permitidos de red.
 - Límites de turnos, tiempo y coste.
 - Schema de salida estructurada.
 - Retención de artefactos y traces.
@@ -371,7 +371,7 @@ Los controles incluyen:
 
 Usa credenciales de automatización de vida corta. Trata el texto de pull requests y los archivos del repositorio como no confiables. No expongas un token privilegiado a un job que evalúa contribuciones no confiables.
 
-Los flags headless actuales, los modos de streaming estructurado y las opciones de permiso cambian. Verifica la documentación oficial de [Headless mode](https://code.claude.com/docs/en/headless) del CLI instalado. Mantén los ejemplos de comandos con etiqueta de versión en tu propio repositorio.
+Los flags headless actuales, los modos de streaming estructurado y las opciones de permiso cambian. Verifica la documentación oficial de [Modo headless](https://code.claude.com/docs/en/headless) del CLI instalado. Mantén los ejemplos de comandos con etiqueta de versión en tu propio repositorio.
 
 ## Flujo de equipo de plan a prueba
 
@@ -466,7 +466,7 @@ Lleva la revisión completada al capstone Developer como el apéndice de configu
 - Trata settings, plugins y servidores MCP como código y capacidad revisados.
 - Usa `acceptEdits` para velocidad de edición, `dontAsk` para automatización pre-aprobada, y bypass solo en un runtime aislado desechable.
 - Usa `/context`, `/compact` enfocado, `/clear` y `/rewind` para sus distintos trabajos de recuperación.
-- Acota `/goal`, `/loop`, Routines y jobs programados por evidencia, autoridad, tiempo y coste.
+- Acota `/goal`, `/loop`, las rutinas y los trabajos programados por evidencia, autoridad, tiempo y coste.
 - Dale a los escritores paralelos worktrees separados y propiedad explícita.
 - Mantén los secretos en fronteras de entorno protegido o secret-manager.
 - Concilia Git y el estado externo antes de reanudar una sesión.
@@ -485,7 +485,7 @@ Lleva la revisión completada al capstone Developer como el apéndice de configu
 
 ## Lecturas adicionales
 
-- [Overview de Claude Code](https://code.claude.com/docs/en/overview)
+- [Descripción general de Claude Code](https://code.claude.com/docs/en/overview)
 - [Memoria de Claude Code](https://code.claude.com/docs/en/memory)
 - [Settings de Claude Code](https://code.claude.com/docs/en/settings)
 - [Guía de hooks de Claude Code](https://code.claude.com/docs/en/hooks-guide)
@@ -494,7 +494,7 @@ Lleva la revisión completada al capstone Developer como el apéndice de configu
 - [Checkpointing de Claude Code](https://code.claude.com/docs/en/checkpointing)
 - [Goals de Claude Code](https://code.claude.com/docs/en/goal)
 - [Tareas programadas de Claude Code](https://code.claude.com/docs/en/scheduled-tasks)
-- [Routines de Claude Code](https://code.claude.com/docs/en/routines)
+- [Rutinas de Claude Code](https://code.claude.com/docs/en/routines)
 - [Worktrees de Claude Code](https://code.claude.com/docs/en/worktrees)
 - [Code Review gestionado de Claude Code](https://code.claude.com/docs/en/code-review)
 - [GitHub Actions de Claude Code](https://code.claude.com/docs/en/github-actions)

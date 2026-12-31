@@ -18,14 +18,14 @@ Regla de desempate: `top_k` ordena las puntuaciones de mayor a menor. Cuando dos
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | array float | `(n, dim)` | cualquier matriz de vectores fila |
-| `Q` | array float | `(n_queries, dim)` | un embedding de consulta en cada fila |
-| `D` | array float | `(n_docs, dim)` | un embedding de documento en cada fila |
+| `X` | arreglo de tipo float | `(n, dim)` | cualquier matriz de vectores fila |
+| `Q` | arreglo de tipo float | `(n_queries, dim)` | un embedding de consulta en cada fila |
+| `D` | arreglo de tipo float | `(n_docs, dim)` | un embedding de documento en cada fila |
 | `k` | int | escalar | el número de documentos a devolver por consulta |
 
-- `normalize_rows` devuelve un array float nuevo de forma `(n, dim)`.
-- `cosine_similarity_matrix` devuelve un array float de forma `(n_queries, n_docs)`. La entrada `(i, j)` es la puntuación de la consulta `i` contra el documento `j`.
-- `top_k` devuelve un array int de forma `(n_queries, k)`. La fila `i` contiene índices de documentos, del mejor al peor.
+- `normalize_rows` devuelve un arreglo de tipo float nuevo de forma `(n, dim)`.
+- `cosine_similarity_matrix` devuelve un arreglo de tipo float de forma `(n_queries, n_docs)`. La entrada `(i, j)` es la puntuación de la consulta `i` contra el documento `j`.
+- `top_k` devuelve un arreglo de tipo int de forma `(n_queries, k)`. La fila `i` contiene índices de documentos, del mejor al peor.
 
 ## Restricciones
 
@@ -33,7 +33,7 @@ Regla de desempate: `top_k` ordena las puntuaciones de mayor a menor. Cuando dos
 - `1 <= k <= n_docs`.
 - Las filas de `Q` y `D` pueden ser vectores cero.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

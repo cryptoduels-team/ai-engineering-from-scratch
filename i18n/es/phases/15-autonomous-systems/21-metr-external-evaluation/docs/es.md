@@ -30,7 +30,7 @@ Metodología (del blog y los artículos de METR):
 
 1. Recopilar una suite de tareas que abarque tiempos de finalización de un experto desde escala de minutos hasta escala de horas. Suites actuales: HCAST (más de 180 tareas), RE-Bench (71 tareas), SWAA.
 2. Ejecutar el modelo en cada tarea; registrar éxito o fracaso.
-3. Ajustar una curva logística: $P(\text{success})$ como función de $\log(\text{expert completion time})$.
+3. Ajustar una curva logística: $P(\text{éxito})$ como función de $\log(\text{tiempo que tarda un experto en completar la tarea})$.
 4. El horizonte es el tiempo experto al cual P(éxito) = 0.5.
 
 La forma del ajuste logístico es la adecuada porque la capacidad, en general, tiene una relación creciente que se aproxima a una meseta con la dificultad de la tarea. El punto del 50 % es una elección (podría ser 10 %, 90 %); METR reporta múltiples umbrales en el artículo detallado, pero encabeza con el 50 % porque es el más intuitivo.
@@ -79,7 +79,7 @@ a5-horizon-fit
 
 ## Úsalo
 
-`code/main.py` implementa un ajuste logístico del éxito en tareas frente a $\log(\text{expert time})$, dado un conjunto de resultados sintético. Reporta el horizonte del 50 % (el titular de METR), el del 10 % (conservador) y el del 90 % (optimista). También demuestra qué cambia cuando la tasa de éxito se infla artificialmente mediante gaming del contexto de evaluación.
+`code/main.py` implementa un ajuste logístico del éxito en tareas frente a $\log(\text{tiempo del experto})$, dado un conjunto de resultados sintético. Reporta el horizonte del 50 % (el titular de METR), el del 10 % (conservador) y el del 90 % (optimista). También demuestra qué cambia cuando la tasa de éxito se infla artificialmente mediante gaming del contexto de evaluación.
 
 ## Llévalo a producción
 

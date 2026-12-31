@@ -1,56 +1,56 @@
-# Classify conventional subjects
+# Clasifica asuntos convencionales
 
-> feat(api)!: remove v1 -> type feat, scope api, breaking true
+> feat(api)!: remove v1 -> tipo feat, scope api, breaking true
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 2 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
 
-## Classify a subject without discarding migration risk
+## Clasifica un asunto sin descartar el riesgo de migración
 
-Conventional subjects are a useful language with a small grammar: type, optional scope, optional exclamation mark, colon-space, description. Real repositories also have merge commits and ordinary prose. Preserve those records as Other so the release editor can inspect them.
+Los asuntos convencionales son un lenguaje útil con una gramática pequeña: tipo, scope opcional, signo de exclamación opcional, dos puntos y espacio, y descripción. Los repositorios reales también tienen commits de combinación y prosa corriente. Conserva esos registros como Other para que quien edita la versión pueda inspeccionarlos.
 
-## Work through one case
+## Resuelve un caso
 
-`fix(api)!: rename timeout` gives kind fix, scope api, breaking true and description rename timeout. A separate `BREAKING CHANGE: Rename config.` footer also sets breaking true before this function runs. Your classifier must preserve that existing signal instead of overwriting it with the absence of an exclamation mark.
+`fix(api)!: rename timeout` da kind fix, scope api, breaking true y la descripción rename timeout. Un pie separado `BREAKING CHANGE: Rename config.` también establece breaking true antes de que se ejecute esta función. Tu clasificador debe conservar esa señal existente en lugar de sobrescribirla con la ausencia del signo de exclamación.
 
 ```figure
 pj-changelog-writer-from-git-2
 ```
 
-## Your task
+## Tu tarea
 
 ```go
 func Classify(c Commit)(Commit,error)
 ```
 
-Implement these public signatures in your workspace. Keep invalid input separate from a budget limit or state conflict. Preserve the original evidence or input record whenever an operation fails. Tests load your workspace directly, so implementing a different function in the checked-in solution does not advance your stage.
+Implementa estas firmas públicas en tu espacio de trabajo. Mantén separada la entrada inválida de un límite de presupuesto o de un conflicto de estado. Conserva la evidencia original o el registro de entrada siempre que una operación falle. Las pruebas cargan tu espacio de trabajo directamente, así que implementar otra función en la solución versionada no hace avanzar tu etapa.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py changelog-writer-from-git --stage 2 --path /tmp/changelog-writer-from-git-work
 ```
 
-The stage checks Feature, Scope, Breaking, Other, Blank. Use the failing case to locate the invariant you violated. Passing the normal example alone does not establish the boundary behavior.
+La etapa comprueba Feature, Scope, Breaking, Other y Blank. Usa el caso que falla para localizar el invariante que incumpliste. Aprobar solo el ejemplo normal no establece el comportamiento en los límites.
 
-## Implementation hints
+## Pistas de implementación
 
-Match the subject grammar once. Keep an unrecognized nonblank subject intact. Combine the incoming breaking flag with the marker using logical OR. An empty subject is invalid, not an Other entry.
+Contrasta la gramática del asunto una sola vez. Conserva intacto un asunto no en blanco que no se reconozca. Combina la bandera breaking entrante con el marcador mediante OR lógico. Un asunto vacío es inválido, no una entrada Other.
 
-Start with one valid record, then add the rejection case before optimizing. Keep source data unchanged on failure so the caller can diagnose what happened. Use the smallest function that expresses the boundary; an extra framework would hide the mechanism you are learning.
+Empieza con un registro válido y luego añade el caso de rechazo antes de optimizar. Mantén los datos de origen sin cambios cuando algo falle para que quien llama pueda diagnosticar lo ocurrido. Usa la función más pequeña que exprese el límite; un framework adicional ocultaría el mecanismo que estás aprendiendo.
 
-## Check your understanding
+## Comprueba lo que entendiste
 
-Classify the same subject with the incoming breaking flag false and true. Which fields change, and why would replacing the flag lose migration evidence?
+Clasifica el mismo asunto con la bandera breaking entrante en false y en true. ¿Qué campos cambian y por qué reemplazar la bandera perdería evidencia de migración?
 
-Write your prediction before running the test. If the result surprises you, trace the input through validation, state construction and output. A passing reference implementation is a comparison tool; your own workspace must pass the cumulative grader to establish completion.
+Escribe tu predicción antes de ejecutar la prueba. Si el resultado te sorprende, sigue la entrada por la validación, la construcción del estado y la salida. Una implementación de referencia que pasa es una herramienta de comparación; tu propio espacio de trabajo debe pasar el calificador acumulativo para establecer la finalización.
 
-## Use it with your own data
+## Prueba la solución con tus propios datos
 
-`--repo PATH --from REV --to REV` reads an immutable Git range. Alternatively, `--input FILE` accepts `git log --format=%H%x00%s%x00%b%x00 FROM..TO` output. Add `--output release.md --receipt release.json` for reusable artifacts. No argument means an original two-commit fixture. The supported repository profile uses SHA-1 commit IDs; SHA-256 repositories require a hash-format extension.
+`--repo PATH --from REV --to REV` lee un rango inmutable de Git. Como alternativa, `--input FILE` acepta la salida de `git log --format=%H%x00%s%x00%b%x00 FROM..TO`. Añade `--output release.md --receipt release.json` para obtener artefactos reutilizables. Sin argumentos se usa un fixture original de dos commits. El perfil de repositorio admitido usa identificadores de commit SHA-1; los repositorios SHA-256 requieren una extensión de formato de hash.
 
-## Sources
+## Fuentes
 
-[Git pretty formats](https://git-scm.com/docs/pretty-formats).
+[Formatos de impresión de Git](https://git-scm.com/docs/pretty-formats).

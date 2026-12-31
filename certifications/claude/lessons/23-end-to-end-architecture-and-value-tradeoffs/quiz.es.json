@@ -1,6 +1,6 @@
 {
   "lesson": "23-end-to-end-architecture-and-value-tradeoffs",
-  "title": "Arquitectura end-to-end y balance de valor",
+  "title": "Arquitectura de extremo a extremo: cómo equilibrar costos y beneficios",
   "questions": [
     {
       "stage": "pre",
@@ -8,7 +8,7 @@
       "options": [
         "Un solo prompt con herramientas",
         "Un par de agentes planificador-ejecutor",
-        "Un workflow determinista",
+        "Un flujo de trabajo determinista",
         "Un agente acotado"
       ],
       "correct": 2,

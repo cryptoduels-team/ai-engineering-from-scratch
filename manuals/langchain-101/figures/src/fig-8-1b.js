@@ -29,12 +29,12 @@ function spans(events, label) {
 
 module.exports = figure('fig-8-1b', {
   height: 396,
-  title: 'Los nodos de la run A y la run B bajo cada estrategia multitask',
-  desc: 'Cuatro pistas en un eje de tiempo de 0 a 7 segundos, un thread cada una bajo langgraph dev en el guest servidor x86. La run A corre dos nodos de 2 s cada uno, y la run B, enviada como 1 s después en el mismo thread, corre dos nodos de 1 s cada uno. Bajo reject, B se rechaza con HTTP 409 y A termina. Bajo enqueue, B empieza cuando A termina en 4.8 s. Bajo interrupt, B empieza en 1.0 s, y el primer nodo de A nunca termina. Bajo rollback, el primer nodo de A empieza justo antes de que se envíe B, B empieza en 1.0 s, y A se elimina.',
+  title: 'Los nodos de la ejecución A y la ejecución B bajo cada estrategia multitask',
+  desc: 'Cuatro pistas en un eje de tiempo de 0 a 7 segundos, un thread cada una bajo langgraph dev en el guest servidor x86. La ejecución A corre dos nodos de 2 s cada uno, y la ejecución B, enviada como 1 s después en el mismo thread, corre dos nodos de 1 s cada uno. Bajo reject, B se rechaza con HTTP 409 y A termina. Bajo enqueue, B empieza cuando A termina en 4.8 s. Bajo interrupt, B empieza en 1.0 s, y el primer nodo de A nunca termina. Bajo rollback, el primer nodo de A empieza justo antes de que se envíe B, B empieza en 1.0 s, y A se elimina.',
 }, f => {
   const LANE = 136;
   f.rule(px(1.0), 30, px(1.0), 318, { hue: 'rose', dash: 'dashed', width: 1.4 });
-  f.text(px(1.0), 22, 'run B enviada', { size: 11, hue: 'rose', anchor: 'middle', weight: 700 });
+  f.text(px(1.0), 22, 'ejecución B enviada', { size: 11, hue: 'rose', anchor: 'middle', weight: 700 });
   order.forEach((strategy, i) => {
     const row = data.double_texting.find(r => r.strategy === strategy);
     const y = 46 + i * 70;
@@ -67,6 +67,6 @@ module.exports = figure('fig-8-1b', {
     f.rule(px(t), 322, px(t), 330, { hue: 'ink' });
     f.text(px(t), 344, `${t} s`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text(20, 370, 'Pista A: nodos de la run A, llenos. Pista B: nodos de la run B, delineados. Rosa punteado: un nodo', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 386, 'de A que empezó y nunca escribió. Los tiempos son de los eventos de nodo, una run cada uno.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 370, 'Pista A: nodos de la ejecución A, llenos. Pista B: nodos de la B, delineados. Rosa punteado: un nodo', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 386, 'de A que empezó y nunca escribió. Los tiempos son de los eventos de nodo, una ejecución cada uno.', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -19,11 +19,11 @@ La otra mitad de la lección es la revisión. Un motor de reglas que solo bloque
 
 ```mermaid
 flowchart LR
-  D[draft response] --> RE[rules engine]
-  RE -->|violations| F[fixer]
-  F --> R[revised response]
-  R --> RE2[rules engine 2nd pass]
-  RE2 -->|verdict| OUT[accepted or escalated]
+  D[respuesta borrador] --> RE[motor de reglas]
+  RE -->|violaciones| F[corrector]
+  F --> R[respuesta revisada]
+  R --> RE2[motor de reglas 2.ª pasada]
+  RE2 -->|veredicto| OUT[aceptada o escalada]
   D -.->|diff| R
 ```
 

@@ -1,9 +1,9 @@
 # OpenTelemetry GenAI — Trazado de llamadas a herramientas de extremo a extremo
 
-> Un agente llama a cinco herramientas, tres servidores MCP y dos sub-agentes. Necesitas una única traza que cubra todo ello. Las convenciones semánticas GenAI de OpenTelemetry (atributos estables desde v1.37 en adelante) son el estándar de 2026, con soporte nativo en Datadog, Langfuse, Arize Phoenix, OpenLLMetry y AgentOps. Esta lección nombra los atributos requeridos, recorre la jerarquía de spans (agente → LLM → herramienta) y entrega un emisor de spans con la librería estándar que puedes conectar a cualquier exportador de OTel.
+> Un agente llama a cinco herramientas, tres servidores MCP y dos sub-agentes. Necesitas una única traza que cubra todo ello. Las convenciones semánticas GenAI de OpenTelemetry (atributos estables desde v1.37 en adelante) son el estándar de 2026, con soporte nativo en Datadog, Langfuse, Arize Phoenix, OpenLLMetry y AgentOps. Esta lección nombra los atributos requeridos, recorre la jerarquía de spans (agente → LLM → herramienta) y entrega un emisor de spans con la biblioteca estándar que puedes conectar a cualquier exportador de OTel.
 
 **Type:** Build
-**Languages:** Python (librería estándar, emisor de spans de OTel), TypeScript
+**Languages:** Python (biblioteca estándar, emisor de spans de OTel), TypeScript
 **Prerequisites:** Fase 13 · 07 (servidor MCP), Fase 13 · 08 (cliente MCP)
 **Time:** ~75 minutos
 

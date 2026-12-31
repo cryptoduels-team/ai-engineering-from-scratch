@@ -1,6 +1,6 @@
 {
   "lesson": "24-coreference-resolution",
-  "title": "Coreference Resolution",
+  "title": "Resolución de coreferencia",
   "questions": [
     {
       "stage": "pre",
@@ -68,7 +68,7 @@
       "options": [
         "La coreferencia requiere una CFG",
         "Los LLMs no pueden leer texto",
-        "Los tokenizers fallan",
+        "Los tokenizadores fallan",
         "Los LLMs con una sola llamada combinan de más o descartan menciones silenciosamente en más de 50 párrafos; requieren ventana deslizante más fusión"
       ],
       "correct": 3,

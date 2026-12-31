@@ -1,0 +1,90 @@
+{
+  "lesson": "12-video-understanding-pipeline",
+  "title": "Proyecto final 12 — Pipeline de comprensión de video (escenas, QA, búsqueda)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué sigue siendo necesario un índice a nivel de escena aunque un VLM de contexto largo pueda leer de forma nativa un video de 2 horas?",
+      "options": [
+        "Los cortes de escena son lo único que entiende un VLM",
+        "Los índices vectoriales no admiten archivos de video",
+        "Los VLM de contexto largo no pueden transmitir la salida en streaming",
+        "Ingerir 100 horas de video en un corpus consultable requiere recuperación a nivel de escena, incluso cuando los videos individuales se pueden leer completos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué tres tipos de vector recibe cada escena en el índice multi-vector?",
+      "options": [
+        "Forma de onda del audio, mel-espectrograma y MFCC",
+        "Pose, profundidad y flujo óptico",
+        "Hash, gzip y CRC",
+        "Embedding de la descripción, embedding del fotograma clave y embedding de la transcripción"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se combinan los resultados de las tres vías de recuperación en el momento de la consulta?",
+      "options": [
+        "Mediante fusión de rangos recíprocos entre las tres listas ordenadas",
+        "Promediando las similitudes del coseno",
+        "Tomando solo la coincidencia de la descripción",
+        "Tomando la unión sin puntuación"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué refina el paso de grounding temporal dentro de la escena principal?",
+      "options": [
+        "La ventana de marcas de tiempo (start, end) que contiene la respuesta",
+        "La dimensionalidad del embedding del fotograma clave",
+        "Las marcas de tiempo de cada palabra de la transcripción generada con Whisper",
+        "La cantidad de vectores almacenados en Qdrant"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué clase de preguntas se reporta por separado porque es un punto crítico conocido de alucinaciones?",
+      "options": [
+        "Preguntas de traducción",
+        "Preguntas de identificación del hablante",
+        "Preguntas de conteo y de tipo acción, donde los VLM cuentan mal o ordenan mal los eventos",
+        "Preguntas descriptivas sobre el paisaje"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué métrica de grounding mide la rúbrica en un conjunto reservado?",
+      "options": [
+        "Perplejidad",
+        "Intersección sobre unión (IoU) de grounding temporal",
+        "Tasa de aceptación",
+        "MRR@10"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el pipeline exige marcas de tiempo citadas en las respuestas?",
+      "options": [
+        "Las marcas de tiempo las exige la salida de Whisper",
+        "Las marcas de tiempo las exigen los payloads de Qdrant",
+        "Reducen la dimensión de los embeddings",
+        "Permiten que el espectador salte al punto exacto (video_id, start, end), de modo que los usuarios puedan verificar la afirmación"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

@@ -16,11 +16,11 @@ related: [evaluation/fifty-cases-is-not-enough]
 updated: 2026-11-03
 ---
 
-Tu reporte de eval muestra dos tipos de números: una tasa de pase, que es la porción de casos que puntuaron 4 o más, y una media de score de judge en una escala de 1 a 5. Un revisor pide barras de error para ambos. ¿Qué intervalo usas para cada uno, y por qué no el mismo?
+Tu reporte de eval muestra dos tipos de números: una tasa de pase, que es la porción de casos que puntuaron 4 o más, y una media de puntuación de judge en una escala de 1 a 5. Un revisor pide barras de error para ambos. ¿Qué intervalo usas para cada uno, y por qué no el mismo?
 
 ## Respuesta corta
 
-Usa un intervalo Wilson para la tasa de pase y un intervalo bootstrap para el score medio. Una tasa de pase es una proporción, y el intervalo Wilson se mantiene correcto en muestras pequeñas y cerca de cero o uno, donde la aproximación normal se rompe. Una media de scores ordinales de judge no tiene una forma cerrada limpia, y el bootstrap remuestrea los scores con reemplazo y funciona con cualquier distribución.
+Usa un intervalo Wilson para la tasa de pase y un intervalo bootstrap para el score medio. Una tasa de pase es una proporción, y el intervalo Wilson se mantiene correcto en muestras pequeñas y cerca de cero o uno, donde la aproximación normal se rompe. Una media de scores ordinales de judge no tiene una forma cerrada limpia, y el bootstrap remuestrea las puntuaciones con reemplazo y funciona con cualquier distribución.
 
 ## Respuesta completa
 
@@ -37,15 +37,15 @@ Con z en 1.96 para el 95 por ciento. El centro se mueve hacia medio cuando n es 
 
 Remuestrea los n scores con reemplazo, computa la media, repite mil veces, ordena las medias y lee los percentiles en alfa sobre dos desde cada extremo. Solo asume que la muestra representa a la población. No puede reparar una muestra sesgada o diminuta, y cuesta cómputo en vez de álgebra.
 
-### Comparando dos runs
+### Comparando dos ejecuciones
 
 Ningún intervalo compara dos sistemas por sí solo. Para dos versiones de prompt que corrieron sobre los mismos casos, construye el intervalo sobre la diferencia pareada por caso, por bootstrap sobre casos o un test pareado. Dos intervalos separados que se solapan no prueban igualdad, y dos que no se solapan no son necesarios para probar una diferencia.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Qué sale mal con un intervalo de más o menos una distancia estándar sobre una proporción? Expected: con n pequeño o cerca de cero o uno da límites fuera del rango unitario y el ancho equivocado; Wilson corrige ambas.
-- **Nivel 3:** ¿Qué asume un bootstrap? Expected: que la muestra representa a la población; no necesita forma de distribución, pero no puede arreglar una muestra sesgada o diminuta.
-- **Nivel 4:** Dos versiones de prompt corrieron sobre los mismos 200 casos. ¿Qué intervalo decide? Expected: un intervalo sobre la diferencia pareada por caso; dos intervalos solapados no prueban igualdad.
+- **Nivel 3:** ¿Qué sale mal con un intervalo de más o menos una distancia estándar sobre una proporción? Esperado: con n pequeño o cerca de cero o uno da límites fuera del rango unitario y el ancho equivocado; Wilson corrige ambas.
+- **Nivel 3:** ¿Qué asume un bootstrap? Esperado: que la muestra representa a la población; no necesita forma de distribución, pero no puede arreglar una muestra sesgada o diminuta.
+- **Nivel 4:** Dos versiones de prompt corrieron sobre los mismos 200 casos. ¿Qué intervalo decide? Esperado: un intervalo sobre la diferencia pareada por caso; dos intervalos solapados no prueban igualdad.
 
 ## Respuestas equivocadas
 

@@ -19,8 +19,8 @@ const median = values => {
 
 module.exports = figure('fig-5-5b', {
   height: 360,
-  title: 'Almacenamiento de un thread por steps, plain y DeltaChannel',
-  desc: `Un gráfico de puntos log-log del almacenamiento de un thread en MB contra steps, 10 a 5,000, en PostgresSaver en el guest servidor x86. El canal plain guarda ${cell('plain', 10).thread_mb[0]}, ${cell('plain', 100).thread_mb[0]}, ${cell('plain', 1000).thread_mb[0]} y ${cell('plain', 5000).thread_mb[0]} MB. DeltaChannel con un snapshot cada 100 steps guarda ${cell('delta100', 5000).thread_mb[0]} MB en 5,000 steps, y cada 1,000 steps guarda ${cell('delta1000', 5000).thread_mb[0]} MB.`,
+  title: 'Almacenamiento de un thread por pasos, simple y DeltaChannel',
+  desc: `Un gráfico de puntos log-log del almacenamiento de un thread en MB contra steps, 10 a 5,000, en PostgresSaver en el guest servidor x86. El canal simple guarda ${cell('plain', 10).thread_mb[0]}, ${cell('plain', 100).thread_mb[0]}, ${cell('plain', 1000).thread_mb[0]} y ${cell('plain', 5000).thread_mb[0]} MB. DeltaChannel con un snapshot cada 100 steps guarda ${cell('delta100', 5000).thread_mb[0]} MB en 5,000 steps, y cada 1,000 steps guarda ${cell('delta1000', 5000).thread_mb[0]} MB.`,
 }, f => {
   const c = chart(f, { x: 70, y: 40, w: 370, h: 250, xScale: 'log10', yScale: 'log10', xDomain: [7, 7000], yDomain: [0.01, 10000], xTicks: steps, yTicks: [0.01, 0.1, 1, 10, 100, 1000, 10000], yLabel: 'MB en un thread', xLabel: 'steps', yFormat: t => (t >= 1000 ? `${t / 1000}k` : String(t)) });
   const ends = [];
@@ -33,5 +33,5 @@ module.exports = figure('fig-5-5b', {
   ends.sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i += 1) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
   ends.forEach(end => f.text(c.px(7000) + 8, end.y + 4, end.name, { size: 11, hue: end.hue }));
-  f.text(70, 346, 'Cada punto es una run, durabilidad sync, un mensaje de 400 caracteres por step.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 346, 'Cada punto es una ejecución, durabilidad sync, un mensaje de 400 caracteres por paso.', { size: 11, serif: true, hue: 'ink-soft' });
 });

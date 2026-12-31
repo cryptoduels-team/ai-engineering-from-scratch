@@ -7,6 +7,8 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, clamp = LF.clamp, fmtInt = LF.fmtInt;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   function shell(host, label, hint, grid, outKids, cap) {
     host.appendChild(el('div', { class: 'lf' }, [
@@ -50,12 +52,12 @@
         x = PAD + c * CELL;
         svg.appendChild(svgEl('text', { x: (x + CELL / 2 - 1).toFixed(1), y: '24', 'text-anchor': 'middle', 'font-size': '10', 'font-family': 'monospace', fill: 'var(--ink-mute,#777)' }, [document.createTextNode(toks[c])]));
       }
-      meta.textContent = 'rows = queries, columns = keys  ·  each row softmaxes to 1  ·  ' + (T < 0.6 ? 'sharp / peaked' : T > 1.6 ? 'diffuse / blurred' : 'balanced');
-      formula.textContent = 'A = softmax(QKᵀ / T),  T = ' + T.toFixed(2) + '   ·   cell opacity = attention weight';
+      meta.textContent = 'filas = consultas, columnas = claves  ·  cada fila hace softmax hasta 1  ·  ' + (T < 0.6 ? 'afilada / concentrada' : T > 1.6 ? 'difusa / borrosa' : 'equilibrada');
+      formula.textContent = 'A = softmax(QKᵀ / T),  T = ' + esNum(T.toFixed(2)) + '   ·   opacidad de celda = peso de atención';
     };
-    var grid = el('div', {}, [slider(state, 'T', 'temperature', 0.2, 3.0, 0.05)]);
-    shell(host, 'ATTENTION HEATMAP', 'drag T', grid, [svg, meta, formula],
-      'Each query token scores every key token by dot product, divides by the temperature, then softmaxes the row so the weights sum to one. Darker cells take more attention. Lower temperature sharpens onto a single key; higher temperature spreads the focus.');
+    var grid = el('div', {}, [slider(state, 'T', 'temperatura', 0.2, 3.0, 0.05)]);
+    shell(host, 'MAPA DE CALOR DE ATENCIÓN', 'arrastra T', grid, [svg, meta, formula],
+      'Cada token de consulta puntúa cada token clave por producto punto, divide por la temperatura y luego hace softmax de la fila para que los pesos sumen uno. Las celdas más oscuras reciben más atención. Una temperatura más baja afila sobre una sola clave; una más alta dispersa el foco.');
     state._render();
   }
 
@@ -83,20 +85,20 @@
           svg.appendChild(svgEl('rect', { x: (x + 1).toFixed(1), y: splitY, width: (barW / h - 2).toFixed(1), height: barH, fill: 'var(--blueprint,#3553ff)', 'fill-opacity': (0.35 + 0.5 * (i % 2)).toFixed(2), stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '0.5' }));
           svg.appendChild(svgEl('line', { x1: (PAD + (i + 0.5) * (barW / h)).toFixed(1), y1: (rowY + barH).toFixed(1), x2: (PAD + (i + 0.5) * (barW / h)).toFixed(1), y2: splitY.toFixed(1), stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '0.5', 'stroke-dasharray': '2 2' }));
         }
-        svg.appendChild(svgEl('text', { x: (PAD + barW / 2).toFixed(1), y: (splitY + barH + 18).toFixed(1), 'text-anchor': 'middle', 'font-size': '11', 'font-family': 'monospace', fill: 'var(--ink-soft,#555)' }, [document.createTextNode(h + ' heads × d_head ' + dh)]));
-        meta.textContent = 'each head sees a ' + dh + '-dim slice  ·  total params unchanged: ' + h + ' × ' + dh + ' = ' + d;
+        svg.appendChild(svgEl('text', { x: (PAD + barW / 2).toFixed(1), y: (splitY + barH + 18).toFixed(1), 'text-anchor': 'middle', 'font-size': '11', 'font-family': 'monospace', fill: 'var(--ink-soft,#555)' }, [document.createTextNode(h + ' cabezas × d_head ' + dh)]));
+        meta.textContent = 'cada cabeza ve una porción de ' + dh + ' dims  ·  params totales sin cambio: ' + h + ' × ' + dh + ' = ' + d;
       } else {
-        svg.appendChild(svgEl('text', { x: (PAD + barW / 2).toFixed(1), y: (splitY + barH).toFixed(1), 'text-anchor': 'middle', 'font-size': '13', 'font-family': 'monospace', fill: 'var(--warn,#b8870f)' }, [document.createTextNode(d + ' is not divisible by ' + h)]));
-        meta.textContent = 'pick a head count that divides d_model evenly: ' + divisors.filter(function (x) { return d % x === 0; }).join(', ');
+        svg.appendChild(svgEl('text', { x: (PAD + barW / 2).toFixed(1), y: (splitY + barH).toFixed(1), 'text-anchor': 'middle', 'font-size': '13', 'font-family': 'monospace', fill: 'var(--warn,#b8870f)' }, [document.createTextNode(d + ' no es divisible por ' + h)]));
+        meta.textContent = 'elige un número de cabezas que divida d_model exactamente: ' + divisors.filter(function (x) { return d % x === 0; }).join(', ');
       }
-      formula.textContent = 'd_head = d_model / num_heads = ' + d + ' / ' + h + (even ? ' = ' + dh : ' (not integer)');
+      formula.textContent = 'd_head = d_model / num_heads = ' + d + ' / ' + h + (even ? ' = ' + dh : ' (no entero)');
     };
     var grid = el('div', { class: 'lf-grid' }, [
       slider(state, 'dModel', 'd_model', 64, 1024, 64),
       slider(state, 'heads', 'num_heads', 1, 32, 1)
     ]);
-    shell(host, 'MULTI-HEAD SPLIT', 'drag the dims', grid, [svg, meta, formula],
-      'Multi-head attention splits the model dimension into equal slices, one per head, so the head count must divide d_model evenly. Each head attends in its own subspace; the slices concatenate back to d_model, so adding heads costs nothing in total width.');
+    shell(host, 'DIVISIÓN MULTI-CABEZA', 'arrastra las dims', grid, [svg, meta, formula],
+      'La atención multi-cabeza divide la dimensión del modelo en porciones iguales, una por cabeza, así que el número de cabezas debe dividir d_model exactamente. Cada cabeza atiende en su propio subespacio; las porciones se concatenan de vuelta a d_model, así que añadir cabezas no cuesta ancho total.');
     state._render();
   }
 
@@ -128,12 +130,12 @@
         }
       }
       var total = n * n;
-      meta.textContent = visible + ' of ' + total + ' positions attend  ·  ' + (total - visible) + ' masked  ·  token i sees tokens 0..i';
-      formula.textContent = 'mask[i][j] = −∞ when j > i  →  softmax sends future weights to 0  (lower triangle = causal)';
+      meta.textContent = visible + ' de ' + total + ' posiciones atienden  ·  ' + (total - visible) + ' enmascaradas  ·  el token i ve los tokens 0..i';
+      formula.textContent = 'mask[i][j] = −∞ cuando j > i  →  softmax manda los pesos futuros a 0  (triángulo inferior = causal)';
     };
-    var grid = el('div', {}, [slider(state, 'n', 'sequence length N', 2, 14, 1)]);
-    shell(host, 'CAUSAL MASK', 'drag N', grid, [svg, meta, formula],
-      'A causal mask sets every future score to negative infinity before the softmax, so each token attends only to itself and the tokens before it. The grey upper triangle is the forbidden future. This single constraint is what lets a transformer generate left to right without peeking ahead.');
+    var grid = el('div', {}, [slider(state, 'n', 'longitud de secuencia N', 2, 14, 1)]);
+    shell(host, 'MÁSCARA CAUSAL', 'arrastra N', grid, [svg, meta, formula],
+      'Una máscara causal pone cada puntaje futuro en menos infinito antes del softmax, así que cada token atiende solo a sí mismo y a los tokens anteriores. El triángulo superior gris es el futuro prohibido. Esta única restricción es lo que permite a un transformer generar de izquierda a derecha sin mirar adelante.');
     state._render();
   }
 
@@ -166,20 +168,20 @@
         svg.appendChild(svgEl('rect', { x: (PAD + i * barW + 2).toFixed(1), y: (H - PAD - hh).toFixed(1), width: (barW - 4).toFixed(1), height: hh.toFixed(1), fill: 'var(--blueprint,#3553ff)', 'fill-opacity': '0.75' }));
       });
       svg.appendChild(svgEl('line', { x1: PAD, y1: H - PAD, x2: W - PAD, y2: H - PAD, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1' }));
-      status.innerHTML = (pmax * 100).toFixed(0) + '% <small>on top token</small>';
-      meta.textContent = (state.scaled ? 'scaled by 1/√d_k: ' : 'unscaled: ') + (pmax > 0.85 ? 'softmax saturated, gradients vanish' : 'distribution stays calibrated') + '  ·  entropy ' + ent.toFixed(2) + ' bits';
-      formula.textContent = state.scaled ? 'softmax(QKᵀ / √d_k),  d_k = ' + dk + ',  √d_k = ' + spread.toFixed(1) : 'softmax(QKᵀ),  variance grows with d_k = ' + dk;
+      status.innerHTML = (pmax * 100).toFixed(0) + '% <small>en el token principal</small>';
+      meta.textContent = (state.scaled ? 'escalado por 1/√d_k: ' : 'sin escalar: ') + (pmax > 0.85 ? 'softmax saturado, los gradientes se desvanecen' : 'la distribución se mantiene calibrada') + '  ·  entropía ' + esNum(ent.toFixed(2)) + ' bits';
+      formula.textContent = state.scaled ? 'softmax(QKᵀ / √d_k),  d_k = ' + dk + ',  √d_k = ' + esNum(spread.toFixed(1)) : 'softmax(QKᵀ),  la varianza crece con d_k = ' + dk;
     };
-    var sel = LF.select(state, 'scaled', 'scaling', [['scaled  (÷ √d_k)', 1], ['unscaled', 0]]);
+    var sel = LF.select(state, 'scaled', 'escalado', [['escalado  (÷ √d_k)', 1], ['sin escalar', 0]]);
     // select stores string; coerce on render
     var origRender = state._render;
     state._render = function () { state.scaled = Number(state.scaled); origRender(); };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'dk', 'head dim d_k', 8, 256, 8),
+      slider(state, 'dk', 'dim de cabeza d_k', 8, 256, 8),
       sel
     ]);
-    shell(host, 'SOFTMAX SCALING', 'toggle the √d_k divisor', grid, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula],
-      'Dot products grow with the head dimension, so without scaling the scores get large and the softmax saturates onto one token, killing the gradient. Dividing by the square root of d_k cancels that growth and keeps the attention distribution calibrated across any dimension.');
+    shell(host, 'ESCALADO DE SOFTMAX', 'alterna el divisor √d_k', grid, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula],
+      'Los productos punto crecen con la dimensión de cabeza, así que sin escalar los puntajes se vuelven grandes y el softmax satura sobre un token, matando el gradiente. Dividir por la raíz cuadrada de d_k cancela ese crecimiento y mantiene la distribución de atención calibrada en cualquier dimensión.');
     state._render();
   }
 
@@ -218,12 +220,12 @@
       dot('queen', pts.queen[0], pts.queen[1], 'var(--warn,#b8870f)');
       svg.appendChild(svgEl('circle', { cx: px(curX).toFixed(1), cy: py(curY).toFixed(1), r: '4', fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5' }));
       var dist = Math.sqrt(Math.pow(curX - pts.queen[0], 2) + Math.pow(curY - pts.queen[1], 2));
-      meta.textContent = 'result lands at (' + curX.toFixed(1) + ', ' + curY.toFixed(1) + ')  ·  distance to "queen" ' + dist.toFixed(2) + (dist < 0.05 ? '  ·  match' : '');
-      formula.textContent = 'king − man + woman ≈ queen   ·   the same offset (man→king) carries woman→queen';
+      meta.textContent = 'el resultado aterriza en (' + esNum(curX.toFixed(1)) + ', ' + esNum(curY.toFixed(1)) + ')  ·  distancia a "queen" ' + esNum(dist.toFixed(2)) + (dist < 0.05 ? '  ·  coincidencia' : '');
+      formula.textContent = 'king − man + woman ≈ queen   ·   el mismo offset (man→king) lleva woman→queen';
     };
-    var grid = el('div', {}, [slider(state, 't', 'walk the arithmetic', 0, 1, 0.02)]);
-    shell(host, 'WORD VECTOR ARITHMETIC', 'drag to add the vectors', grid, [svg, meta, formula],
-      'Word2Vec arranges words so that relationships become directions. The vector from man to king is the same as woman to queen, so subtracting man and adding woman to king lands almost exactly on queen. Meaning becomes geometry, and analogy becomes vector addition.');
+    var grid = el('div', {}, [slider(state, 't', 'recorre la aritmética', 0, 1, 0.02)]);
+    shell(host, 'ARITMÉTICA DE VECTORES DE PALABRAS', 'arrastra para sumar los vectores', grid, [svg, meta, formula],
+      'Word2Vec organiza palabras de modo que las relaciones se vuelven direcciones. El vector de man a king es el mismo que de woman a queen, así que restar man y sumar woman a king aterriza casi exactamente en queen. El significado se vuelve geometría, y la analogía se vuelve suma de vectores.');
     state._render();
   }
 
@@ -295,13 +297,13 @@
         rows.appendChild(line);
       });
       var tc = countTokens(toks), vc = vocabAt(s);
-      var nextStr = s < MAXSTEP ? 'next merge: "' + merges[s].pair.replace(' ', '" + "') + '" (freq ' + merges[s].count + ')' : 'no pair occurs twice — merging stops';
-      meta.textContent = 'step ' + s + ' of ' + MAXSTEP + '  ·  vocab ' + vc + ' symbols  ·  ' + tc + ' tokens across corpus';
+      var nextStr = s < MAXSTEP ? 'siguiente fusión: "' + merges[s].pair.replace(' ', '" + "') + '" (freq ' + merges[s].count + ')' : 'ningún par ocurre dos veces: las fusiones se detienen';
+      meta.textContent = 'paso ' + s + ' de ' + MAXSTEP + '  ·  vocabulario ' + vc + ' símbolos  ·  ' + tc + ' tokens en el corpus';
       formula.textContent = nextStr;
     };
-    var grid = el('div', {}, [slider(state, 'step', 'merge step', 0, MAXSTEP, 1)]);
-    shell(host, 'BPE MERGE', 'step through merges', grid, [rows, meta, formula],
-      'Byte-pair encoding starts from characters and repeatedly merges the most frequent adjacent pair into a new symbol. Each merge adds one entry to the vocabulary and shortens the corpus. Common sequences like "es" and "est" become single tokens, so frequent text packs into fewer tokens while rare words still fall back to pieces.');
+    var grid = el('div', {}, [slider(state, 'step', 'paso de fusión', 0, MAXSTEP, 1)]);
+    shell(host, 'FUSIÓN BPE', 'avanza en las fusiones', grid, [rows, meta, formula],
+      'El byte-pair encoding parte de los caracteres y fusiona repetidamente el par adyacente más frecuente en un nuevo símbolo. Cada fusión añade una entrada al vocabulario y acorta el corpus. Secuencias comunes como "es" y "est" se vuelven tokens únicos, así que el texto frecuente se empaqueta en menos tokens mientras las palabras raras siguen recurriendo a piezas.');
     state._render();
   }
 
@@ -331,7 +333,7 @@
         var kx = 30 + (i + 0.5) * kvStep;
         svg.appendChild(svgEl('rect', { x: (kx - 14).toFixed(1), y: kvY.toFixed(1), width: '28', height: '20', fill: 'var(--warn,#b8870f)', 'fill-opacity': '0.7' }));
       }
-      svg.appendChild(svgEl('text', { x: '30', y: (kvY + 38).toFixed(1), 'font-size': '10', 'font-family': 'monospace', fill: 'var(--ink-mute,#777)' }, [document.createTextNode(kv + ' kv head' + (kv > 1 ? 's' : ''))]));
+      svg.appendChild(svgEl('text', { x: '30', y: (kvY + 38).toFixed(1), 'font-size': '10', 'font-family': 'monospace', fill: 'var(--ink-mute,#777)' }, [document.createTextNode(kv + (kv > 1 ? ' cabezas kv' : ' cabeza kv'))]));
       for (i = 0; i < q; i++) {
         var qx = 30 + (i + 0.5) * qStep;
         var grp = Math.floor(i / perGroup);
@@ -339,19 +341,19 @@
         svg.appendChild(svgEl('line', { x1: qx.toFixed(1), y1: (qY + r).toFixed(1), x2: kx2.toFixed(1), y2: kvY.toFixed(1), stroke: 'var(--rule-soft,#ccc)', 'stroke-width': '1' }));
         svg.appendChild(svgEl('circle', { cx: qx.toFixed(1), cy: qY.toFixed(1), r: String(r), fill: 'var(--blueprint,#3553ff)', 'fill-opacity': '0.8' }));
       }
-      svg.appendChild(svgEl('text', { x: '30', y: '20', 'font-size': '10', 'font-family': 'monospace', fill: 'var(--ink-mute,#777)' }, [document.createTextNode(q + ' query heads')]));
-      var mode = kv === q ? 'MHA (one kv per query)' : kv === 1 ? 'MQA (all queries share one kv)' : 'GQA (' + perGroup + ' queries per kv)';
+      svg.appendChild(svgEl('text', { x: '30', y: '20', 'font-size': '10', 'font-family': 'monospace', fill: 'var(--ink-mute,#777)' }, [document.createTextNode(q + ' cabezas de consulta')]));
+      var mode = kv === q ? 'MHA (una kv por consulta)' : kv === 1 ? 'MQA (todas las consultas comparten una kv)' : 'GQA (' + perGroup + ' consultas por kv)';
       var factor = q / kv;
-      status.innerHTML = factor.toFixed(factor < 10 ? 1 : 0) + 'x <small>smaller kv-cache</small>';
-      meta.textContent = mode + '  ·  ' + q + ' query heads → ' + kv + ' kv heads';
-      formula.textContent = 'kv-cache reduction = query_heads / kv_heads = ' + q + ' / ' + kv + ' = ' + factor.toFixed(2) + 'x';
+      status.innerHTML = esNum(factor.toFixed(factor < 10 ? 1 : 0)) + 'x <small>kv-cache más pequeña</small>';
+      meta.textContent = mode + '  ·  ' + q + ' cabezas de consulta → ' + kv + ' cabezas kv';
+      formula.textContent = 'reducción de kv-cache = query_heads / kv_heads = ' + q + ' / ' + kv + ' = ' + esNum(factor.toFixed(2)) + 'x';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'qHeads', 'query heads', 1, 16, 1),
-      slider(state, 'kvHeads', 'kv heads (groups)', 1, 16, 1)
+      slider(state, 'qHeads', 'cabezas de consulta', 1, 16, 1),
+      slider(state, 'kvHeads', 'cabezas kv (grupos)', 1, 16, 1)
     ]);
-    shell(host, 'GQA KV-SHARING', 'drag the head counts', grid, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula],
-      'Every query head keeps its own projection, but several can share one key-value head. One kv per query is full multi-head attention; one kv for all is multi-query; a few groups in between is grouped-query attention. Fewer kv heads shrink the cache by the ratio of query to kv heads while keeping most of the quality.');
+    shell(host, 'COMPARTICIÓN KV GQA', 'arrastra los conteos de cabezas', grid, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula],
+      'Cada cabeza de consulta conserva su propia proyección, pero varias pueden compartir una cabeza key-value. Una kv por consulta es atención multi-cabeza completa; una kv para todas es multi-query; unos pocos grupos intermedios es atención grouped-query. Menos cabezas kv encogen el caché por la razón de cabezas de consulta a kv, conservando la mayoría de la calidad.');
     state._render();
   }
 
@@ -375,15 +377,15 @@
       var skip = state.skip ? 'var(--blueprint,#3553ff)' : 'var(--rule-soft,#eee)';
       // main spine
       flow(cx, 16, cx, 36);
-      box(lx, 36, bw, bh, 'self-attention', 'var(--blueprint,#3553ff)');
+      box(lx, 36, bw, bh, 'auto-atención', 'var(--blueprint,#3553ff)');
       var attnAdd = 86;
       flow(cx, 66, cx, attnAdd);
-      box(cx - 36, attnAdd, 72, 24, 'add & norm');
+      box(cx - 36, attnAdd, 72, 24, 'suma y norm');
       flow(cx, attnAdd + 24, cx, attnAdd + 44);
       box(lx, attnAdd + 44, bw, bh, 'FFN', 'var(--blueprint,#3553ff)');
       var ffnAdd = attnAdd + 78;
       flow(cx, attnAdd + 44 + bh, cx, ffnAdd);
-      box(cx - 36, ffnAdd, 72, 24, 'add & norm');
+      box(cx - 36, ffnAdd, 72, 24, 'suma y norm');
       flow(cx, ffnAdd + 24, cx, ffnAdd + 40);
       // input/output labels
       svg.appendChild(svgEl('text', { x: cx.toFixed(1), y: '12', 'text-anchor': 'middle', 'font-size': '10', 'font-family': 'monospace', fill: 'var(--ink-mute,#777)' }, [document.createTextNode('x in')]));
@@ -392,14 +394,14 @@
       var rx = cx + bw / 2 + 24;
       svg.appendChild(svgEl('path', { d: 'M ' + cx + ' 30 C ' + rx + ' 30, ' + rx + ' ' + attnAdd + ', ' + (cx + 36) + ' ' + (attnAdd + 12), fill: 'none', stroke: skip, 'stroke-width': '2', 'stroke-dasharray': '5 3' }));
       svg.appendChild(svgEl('path', { d: 'M ' + cx + ' ' + (attnAdd + 30) + ' C ' + rx + ' ' + (attnAdd + 30) + ', ' + rx + ' ' + ffnAdd + ', ' + (cx + 36) + ' ' + (ffnAdd + 12), fill: 'none', stroke: skip, 'stroke-width': '2', 'stroke-dasharray': '5 3' }));
-      meta.textContent = state.skip ? 'residual on: the input adds back after each sublayer, so gradients flow straight through' : 'residual off: deep stacks of these blocks stop training — gradients vanish';
-      formula.textContent = 'x → x + Attention(Norm(x)) → x + FFN(Norm(x))   ·   the + is the skip connection';
+      meta.textContent = state.skip ? 'residual activado: la entrada se vuelve a sumar después de cada subcapa, así que los gradientes fluyen directo' : 'residual desactivado: pilas profundas de estos bloques dejan de entrenar, los gradientes se desvanecen';
+      formula.textContent = 'x → x + Attention(Norm(x)) → x + FFN(Norm(x))   ·   el + es la conexión de salto';
     };
-    var grid = el('div', {}, [LF.select(state, 'skip', 'residual skip', [['on', 1], ['off', 0]])]);
+    var grid = el('div', {}, [LF.select(state, 'skip', 'salto residual', [['activado', 1], ['desactivado', 0]])]);
     var orig = state._render;
     state._render = function () { state.skip = Number(state.skip); orig(); };
-    shell(host, 'TRANSFORMER BLOCK', 'toggle the residual', grid, [svg, meta, formula],
-      'A transformer block is two sublayers: self-attention, then a feed-forward network, each wrapped in add-and-norm. The dashed lines are the residual skips that carry the input x forward and add it back after each sublayer. Those skips are what let hundreds of blocks stack without the gradient dying on the way down.');
+    shell(host, 'BLOQUE TRANSFORMER', 'alterna el residual', grid, [svg, meta, formula],
+      'Un bloque transformer son dos subcapas: auto-atención, luego una red de alimentación hacia adelante, cada una envuelta en suma y norm. Las líneas discontinuas son los saltos residuales que llevan la entrada x hacia adelante y la vuelven a sumar después de cada subcapa. Esos saltos son lo que permite apilar cientos de bloques sin que el gradiente muera en el descenso.');
     state._render();
   }
 
@@ -412,7 +414,7 @@
     var meta = el('div', { class: 'lf-meta' });
     var formula = el('div', { class: 'lf-formula' });
     var bytesPerEl = 2; // bf16 score
-    function human(x) { var u = ['B', 'KB', 'MB', 'GB', 'TB']; var i = 0; while (x >= 1024 && i < u.length - 1) { x /= 1024; i++; } return x.toFixed(x < 10 ? 1 : 0) + ' ' + u[i]; }
+    function human(x) { var u = ['B', 'KB', 'MB', 'GB', 'TB']; var i = 0; while (x >= 1024 && i < u.length - 1) { x /= 1024; i++; } return esNum(x.toFixed(x < 10 ? 1 : 0)) + ' ' + u[i]; }
     var NMIN = 9, NMAX = 18; // 2^9 .. 2^18 tokens
     function stdBytes(N) { return N * N * bytesPerEl; }
     function flashBytes(N) { var blk = 128; return N * blk * bytesPerEl; }
@@ -434,13 +436,13 @@
       svg.appendChild(svgEl('circle', { cx: sx.toFixed(1), cy: py(stdBytes(N)).toFixed(1), r: '4', fill: 'var(--warn,#b8870f)' }));
       svg.appendChild(svgEl('circle', { cx: sx.toFixed(1), cy: py(flashBytes(N)).toFixed(1), r: '4', fill: 'var(--blueprint,#3553ff)' }));
       var sb = stdBytes(N), fb = flashBytes(N), saved = sb / fb;
-      num.innerHTML = saved.toFixed(saved < 10 ? 1 : 0) + 'x <small>less memory</small>';
-      meta.textContent = 'N = ' + fmtInt(N) + '  ·  standard (orange) ' + human(sb) + '  ·  flash (blue) ' + human(fb);
-      formula.textContent = 'standard materializes the full N×N scores: O(N²)  ·  flash tiles and never stores it: O(N)';
+      num.innerHTML = esNum(saved.toFixed(saved < 10 ? 1 : 0)) + 'x <small>menos memoria</small>';
+      meta.textContent = 'N = ' + fmtInt(N) + '  ·  estándar (naranja) ' + human(sb) + '  ·  flash (azul) ' + human(fb);
+      formula.textContent = 'el estándar materializa la matriz completa N×N: O(N²)  ·  flash la trocea y nunca la almacena: O(N)';
     };
-    var grid = el('div', {}, [slider(state, 'logN', 'sequence length (2^x)', NMIN, NMAX, 1, function (v) { return fmtInt(Math.pow(2, v)); })]);
-    shell(host, 'FLASH ATTENTION MEMORY', 'drag the sequence length', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
-      'Standard attention writes the full N×N score matrix to memory, so it grows with the square of the sequence length and quickly dominates. FlashAttention computes attention in tiles and never materializes that matrix, so its memory grows linearly. The two curves separate fast: at long context the saving is orders of magnitude.');
+    var grid = el('div', {}, [slider(state, 'logN', 'longitud de secuencia (2^x)', NMIN, NMAX, 1, function (v) { return fmtInt(Math.pow(2, v)); })]);
+    shell(host, 'MEMORIA DE FLASH ATTENTION', 'arrastra la longitud de secuencia', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
+      'La atención estándar escribe la matriz completa de puntajes N×N en memoria, así que crece con el cuadrado de la longitud de secuencia y pronto domina. FlashAttention calcula la atención en bloques (tiles) y nunca materializa esa matriz, así que su memoria crece linealmente. Las dos curvas se separan rápido: en contexto largo el ahorro es de órdenes de magnitud.');
     state._render();
   }
 

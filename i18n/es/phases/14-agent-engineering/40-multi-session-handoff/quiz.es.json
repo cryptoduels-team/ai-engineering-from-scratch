@@ -1,0 +1,90 @@
+{
+  "lesson": "40-multi-session-handoff",
+  "title": "Traspaso multi-sesión",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el campo que sostiene la estructura de un paquete de traspaso?",
+      "options": [
+        "next_action (sin él, el documento es un reporte de estado, no un traspaso)",
+        "verdict_pointer",
+        "summary",
+        "commands_run"
+      ],
+      "correct": 0,
+      "explanation": "Un traspaso que tenga todo excepto next_action es un reporte de estado; el siguiente paso concreto es lo que hace productiva la siguiente sesión."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué los traspasos se generan en lugar de escribirse?",
+      "options": [
+        "Los traspasos escritos a mano se omiten en un día difícil; el generador lee los artefactos del workbench y emite el paquete, así que el agente solo tiene que dejar el workbench en un estado que el generador pueda resumir",
+        "Apache 2.0 lo requiere",
+        "Los generadores son más rápidos",
+        "Los generadores cifran mejor"
+      ],
+      "correct": 0,
+      "explanation": "La automatización cierra la brecha entre la intención y la consistencia."
+    },
+    {
+      "stage": "check",
+      "question": "¿En qué dos formatos se entrega el paquete?",
+      "options": [
+        "Correo electrónico y Slack",
+        "PDF y PNG",
+        "YAML y TOML",
+        "handoff.md (legible por humanos) y handoff.json (legible por máquinas, ambos a partir de los mismos artefactos de origen; JSON gana en caso de divergencia)"
+      ],
+      "correct": 3,
+      "explanation": "Markdown para los humanos, JSON para el siguiente agente; ambos provienen del mismo generador."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo distingue la lección la compactación del traspaso?",
+      "options": [
+        "Son lo mismo",
+        "La compactación se paga, el traspaso es gratis",
+        "El traspaso requiere GPU",
+        "La compactación extiende una sesión; el traspaso cierra una limpiamente y comienza la siguiente con un contexto nuevo. El paquete es lo que hace que esa transición sea barata"
+      ],
+      "correct": 3,
+      "explanation": "El planteamiento de Hermes Issue 20372: escribe un traspaso compacto antes de que la compresión in situ degrade la calidad y luego reanuda en una sesión nueva."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué recomienda la lección sobre cuándo cerrar una sesión?",
+      "options": [
+        "Antes de alcanzar el 50-75% del presupuesto de contexto, mientras el contexto esté intacto; es barato escribirlo antes de que los artefactos de compresión contaminen el estado",
+        "Al 100% del contexto, y luego entrar en pánico",
+        "Solo después de hacer un merge",
+        "Solo a medianoche"
+      ],
+      "correct": 0,
+      "explanation": "Cerrar la sesión temprano mantiene limpias las entradas del generador."
+    },
+    {
+      "stage": "post",
+      "question": "¿A qué recomienda la lección recortar el registro de retroalimentación dentro del paquete?",
+      "options": [
+        "Las últimas K entradas más todas las entradas con una salida distinta de cero, para que el paquete siga siendo pequeño y el historial de fallos se conserve",
+        "N entradas al azar",
+        "Solo las primeras K entradas",
+        "Solo la entrada más reciente"
+      ],
+      "correct": 0,
+      "explanation": "Recorte asimétrico: los fallos deben sobrevivir; la trivia al final es barata de conservar."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué metadatos hacen que funcione la coordinación entre sesiones multiagente?",
+      "options": [
+        "branch, last_known_good_commit y status (active | superseded | archived); solo un handoff activo por rama y tema",
+        "Un canal de Slack compartido",
+        "Una cola central",
+        "Cifrado top secret"
+      ],
+      "correct": 0,
+      "explanation": "Los handoffs obsoletos son el fallo dominante en los sistemas multiagente; status + branch + LKG mantienen el conjunto activo pequeño."
+    }
+  ]
+}

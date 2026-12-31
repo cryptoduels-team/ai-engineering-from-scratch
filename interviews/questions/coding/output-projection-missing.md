@@ -31,13 +31,13 @@ Encuentra ambos defectos y explica qué le hace cada uno al modelo.
 
 ## Respuesta corta
 
-El softmax normaliza sobre el eje de queries en vez del eje de keys, así que cada columna suma uno y los pesos de un query ya no forman una distribución sobre las keys. También falta la proyección de salida: los heads fusionados se devuelven sin la multiplicación por `w_o`, que es el único lugar donde los heads intercambian información. Normaliza sobre el último eje y multiplica el resultado fusionado por la matriz de salida.
+El softmax normaliza sobre el eje de consultas en vez del eje de claves, así que cada columna suma uno y los pesos de una consulta ya no forman una distribución sobre las claves. También falta la proyección de salida: los heads fusionados se devuelven sin la multiplicación por `w_o`, que es el único lugar donde los heads intercambian información. Normaliza sobre el último eje y multiplica el resultado fusionado por la matriz de salida.
 
 ## Respuesta completa
 
 ### Defecto uno: el eje del softmax
 
-Los scores tienen forma batch, heads, queries, keys. Cada fila de query debe volverse una distribución sobre las keys, así que el softmax corre sobre el último eje. Sobre el penúltimo eje cada columna de key suma uno a través de los queries en vez de eso, y la suma ponderada de values ya no significa "a qué atiende este token".
+Las puntuaciones tienen forma batch, heads, queries, keys. Cada fila de query debe volverse una distribución sobre las claves, así que el softmax corre sobre el último eje. Sobre el penúltimo eje cada columna de key suma uno a través de las consultas en vez de eso, y la suma ponderada de valores ya no significa "a qué atiende este token".
 
 ### Defecto dos: la proyección de salida
 
@@ -62,17 +62,17 @@ Ambos defectos viven después del split y antes del merge, o después del merge.
 
 ### Por qué la escala sigue siendo correcta
 
-La división usa el tamaño de head, no el ancho completo. Esa parte de la entrega es correcta; dividir por la raíz cuadrada del ancho completo es un tercer error común que la práctica también testea.
+La división usa el tamaño de head, no el ancho completo. Esa parte de la entrega es correcta; dividir por la raíz cuadrada del ancho completo es un tercer error común que la práctica también prueba.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué la proyección de salida tiene forma ancho completo por ancho completo? Expected: mapea la concatenación de todos los heads, que tiene el ancho completo, de vuelta al ancho del modelo, y es la única matriz que lee desde cada head.
-- **Nivel 3:** ¿Qué test agregarías para atrapar la proyección faltante temprano? Expected: un caso donde `w_o` no sea la identidad, para que las salidas proyectada y no proyectada difieran.
-- **Nivel 4:** Un estudio de probing encuentra que un head atiende al token anterior. ¿Dónde en este código llega el resultado de ese head al residual stream? Expected: solo a través de su bloque de columnas en la concatenación y las filas de `w_o` que lo leen; `w_o` decide cuánto de ese head ve la siguiente capa.
+- **Nivel 3:** ¿Por qué la proyección de salida tiene forma ancho completo por ancho completo? Esperado: mapea la concatenación de todos los heads, que tiene el ancho completo, de vuelta al ancho del modelo, y es la única matriz que lee desde cada head.
+- **Nivel 3:** ¿Qué test agregarías para atrapar la proyección faltante temprano? Esperado: un caso donde `w_o` no sea la identidad, para que las salidas proyectada y no proyectada difieran.
+- **Nivel 4:** Un estudio de probing encuentra que un head atiende al token anterior. ¿Dónde en este código llega el resultado de ese head al residual stream? Esperado: solo a través de su bloque de columnas en la concatenación y las filas de `w_o` que lo leen; `w_o` decide cuánto de ese head ve la siguiente capa.
 
 ## Respuestas equivocadas
 
-- "El eje del softmax no importa porque los scores son simétricos." Los scores son query por key y no son simétricos; las dos normalizaciones difieren para cada input real.
+- "El eje del softmax no importa porque los scores son simétricos." Las puntuaciones son query por clave y no son simétricos; las dos normalizaciones difieren para cada entrada real.
 - "Salta la proyección de salida para ahorrar parámetros; el merge ya recombina los heads." El merge solo concatena; sin la proyección los heads nunca interactúan.
 - "Usa la identidad como proyección de salida cuando un checkpoint no tiene una." Un checkpoint entrenado siempre tiene una; un tensor faltante significa que el mapa de nombres está mal.
 

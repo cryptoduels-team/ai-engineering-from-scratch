@@ -1,0 +1,78 @@
+{
+  "lesson": "29-mcp-reliability-cancellation-and-flow-control",
+  "title": "Fiabilidad, cancelación y control de flujo en MCP",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Se pierde la respuesta de una mutación y el cliente reintenta con un nuevo id de JSON-RPC. ¿Qué hace que el reintento sea seguro?",
+      "options": [
+        "El nuevo id de JSON-RPC deduplica automáticamente la mutación",
+        "El descriptor de la herramienta incluye un idempotentHint",
+        "Una clave de idempotencia duradera de la aplicación, reutilizada con argumentos idénticos",
+        "El reintento usa la misma conexión HTTP"
+      ],
+      "correct": 2,
+      "explanation": "Los ids de JSON-RPC correlacionan mensajes. La idempotencia de negocio requiere una clave duradera, una huella de los argumentos y un resultado confirmado almacenado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo cancela un cliente una solicitud en curso a través de stdio en MCP 2026-07-28?",
+      "options": [
+        "Llamar a tasks/cancel para el id de JSON-RPC",
+        "Enviar notifications/cancelled con el id de la solicitud activa",
+        "Cerrar un flujo SSE por solicitud",
+        "Enviar una solicitud DELETE al endpoint de MCP"
+      ],
+      "correct": 1,
+      "explanation": "stdio no tiene un flujo de respuesta por solicitud, así que el cliente envía la notificación notifications/cancelled de tipo fire-and-forget."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo cancela un cliente una solicitud en curso de Streamable HTTP?",
+      "options": [
+        "Cerrar el flujo de respuesta SSE de esa solicitud",
+        "Enviar notifications/cancelled por POST al endpoint de MCP",
+        "Esperar a que el servidor envíe notifications/cancelled",
+        "Enviar Last-Event-ID con un valor vacío"
+      ],
+      "correct": 0,
+      "explanation": "En el Streamable HTTP moderno, cerrar el flujo de respuesta específico de la solicitud es la señal de cancelación."
+    },
+    {
+      "stage": "check",
+      "question": "El progreso sigue llegando antes de cada tiempo de espera de inactividad. ¿Qué límite de tiempo aún debe finalizar una solicitud descontrolada?",
+      "options": [
+        "Un tiempo máximo absoluto medido desde el inicio de la solicitud",
+        "El vencimiento del siguiente cursor de paginación",
+        "El intervalo de keepalive del proxy",
+        "El intervalo de polling del Task"
+      ],
+      "correct": 0,
+      "explanation": "El progreso válido puede reiniciar el reloj de inactividad, pero un límite de tiempo máximo absoluto debe seguir vigente."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué demuestra una respuesta exitosa de tasks/cancel?",
+      "options": [
+        "El resultado durable fue eliminado",
+        "El worker ya se ha detenido",
+        "El servidor reconoció la intención de cancelación",
+        "El Task debe llegar eventualmente a cancelled"
+      ],
+      "correct": 2,
+      "explanation": "La cancelación de un Task es cooperativa. El Task puede seguir trabajando, terminar primero, o llegar a cancelled después de un checkpoint del worker."
+    },
+    {
+      "stage": "post",
+      "question": "Un stream de suscripción SSE se interrumpe después de varios eventos de progreso. ¿Qué plan de recuperación encaja con MCP 2026-07-28?",
+      "options": [
+        "Reanudar desde Last-Event-ID y reproducir cada mutación en curso",
+        "Abrir un stream de eventos GET y restaurar Mcp-Session-Id",
+        "Conservar el id de solicitud anterior y asumir que no se perdió ninguna actualización",
+        "Abrir una nueva solicitud de escucha, volver a obtener el estado autoritativo y evitar reproducir mutaciones de forma insegura"
+      ],
+      "correct": 3,
+      "explanation": "Los streams modernos de MCP no son reanudables con Last-Event-ID. La recuperación usa una nueva solicitud, la reobtención del estado autoritativo y una seguridad explícita ante reintentos."
+    }
+  ]
+}

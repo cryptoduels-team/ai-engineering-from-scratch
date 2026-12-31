@@ -2,10 +2,10 @@
 
 > Tres tecnologías estructuran la procedencia del contenido generado por IA en 2026. SynthID (Google DeepMind) — marca de agua de imagen lanzada en agosto de 2023, texto+video en mayo de 2024 (Gemini + Veo), texto de código abierto en octubre de 2024 vía Responsible GenAI Toolkit, detector multimedia unificado en noviembre de 2025 junto a Gemini 3 Pro. La marca de agua de texto ajusta de forma imperceptible las probabilidades de muestreo del siguiente token; las marcas de agua de imagen/video sobreviven a la compresión, el recorte, los filtros y las variaciones de frame rate. Stable Signature (Fernandez et al., ICCV 2023, arXiv:2303.15435) — realiza un ajuste fino del decodificador de difusión latente para que cada salida contenga un mensaje fijo; imágenes generadas recortadas (10% del contenido) detectadas >90% con FPR<1e-6. El trabajo de seguimiento «Stable Signature is Unstable» (arXiv:2405.07145, mayo de 2024) — el ajuste fino elimina la marca de agua preservando la calidad. C2PA — estándar de metadatos firmados criptográficamente y a prueba de manipulación (C2PA 2.2 Explainer 2025). La marca de agua y C2PA son complementarios: los metadatos pueden eliminarse pero contienen una procedencia más rica; las marcas de agua persisten a través de la transcodificación pero contienen menos información.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, embebido + detección de marca de agua de token)
-**Prerequisites:** Fase 10 · 04 (muestreo), Fase 01 · 09 (teoría de la información)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, embebido + detección de marca de agua de token)
+**Prerrequisitos:** Fase 10 · 04 (muestreo), Fase 01 · 09 (teoría de la información)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

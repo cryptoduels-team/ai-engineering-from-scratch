@@ -1,30 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" role="img" aria-labelledby="fig-guarantees-title fig-guarantees-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-guarantees-title">Lo que garantiza A2A y lo que construye el host</title>
-  <desc id="fig-guarantees-desc">Dos columnas de seis filas. A la izquierda, lo que garantiza la especificación A2A: una tarjeta en una ruta conocida, esquemas de seguridad declarados con credenciales en headers HTTP, ids y estados de tarea donde una tarea terminada nunca cambia, eventos ordenados por stream con al menos un intento por webhook, tareas legibles con GetTask mientras el servidor las conserva, y cuatro clases de part con media types. A la derecha, en gris, lo que construye el host: a qué agentes confiar, emitir credenciales, qué permite una aprobación, efectos exactly-once, sus propios registros de tareas y su retención, y en qué contenido creer.</desc>
+  <title id="fig-guarantees-title">Lo que garantiza A2A y lo que implementa el anfitrión</title>
+  <desc id="fig-guarantees-desc">Dos columnas de seis filas. A la izquierda, lo que garantiza la especificación A2A: una tarjeta en una ruta conocida, esquemas de seguridad declarados con credenciales en cabeceras HTTP, identificadores y estados de tarea donde una tarea terminada nunca cambia, eventos ordenados por flujo con al menos un intento por webhook, tareas legibles con GetTask mientras el servidor las conserva, y cuatro categorías de partes con sus tipos de contenido. A la derecha, en gris, lo que implementa el anfitrión: en qué agentes confiar, emitir credenciales, qué permite una aprobación, efectos una sola vez, sus propios registros de tareas y su retención, y en qué contenido creer.</desc>
   <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">A · LO QUE GARANTIZA EL PROTOCOLO</text>
-  <text x="336" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">B · LO QUE CONSTRUYE EL HOST</text>
+  <text x="336" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">B · LO QUE IMPLEMENTA EL ANFITRIÓN</text>
   <line x1="320" y1="8" x2="320" y2="422" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="5 4"/>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <rect x="20" y="30" width="284" height="50" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="162" y="50.25" font-size="12.5" text-anchor="middle" font-weight="700">una tarjeta en una ruta conocida</text>
   <text x="162" y="67.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">/.well-known/agent-card.json</text>
   <rect x="336" y="30" width="284" height="50" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
-  <text x="478" y="50.25" font-size="12.5" text-anchor="middle" font-weight="700">a qué agentes confiar</text>
-  <text x="478" y="67.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">registries, allowlists, claves de firma</text>
+  <text x="478" y="50.25" font-size="12.5" text-anchor="middle" font-weight="700">en qué agentes confiar</text>
+  <text x="478" y="67.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">registros, listas de acceso y firmas</text>
   <line x1="304" y1="55" x2="336" y2="55" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
   <rect x="20" y="96" width="284" height="50" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="162" y="116.25" font-size="12.5" text-anchor="middle" font-weight="700">esquemas de seguridad declarados</text>
-  <text x="162" y="133.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">las credenciales viajan en headers HTTP</text>
+  <text x="162" y="133.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">credenciales en cabeceras HTTP</text>
   <rect x="336" y="96" width="284" height="50" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="478" y="116.25" font-size="12.5" text-anchor="middle" font-weight="700">emitir las credenciales</text>
-  <text x="478" y="133.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tokens, OAuth, un canal de operator</text>
+  <text x="478" y="133.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tokens, OAuth, un canal del operador</text>
   <line x1="304" y1="121" x2="336" y2="121" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
   <rect x="20" y="162" width="284" height="50" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)"/>
-  <text x="162" y="182.25" font-size="12.5" text-anchor="middle" font-weight="700">ids y estados de tarea</text>
+  <text x="162" y="182.25" font-size="12.5" text-anchor="middle" font-weight="700">identificadores y estados de tarea</text>
   <text x="162" y="199.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una tarea terminada nunca cambia</text>
   <rect x="336" y="162" width="284" height="50" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="478" y="182.25" font-size="12.5" text-anchor="middle" font-weight="700">qué permite una aprobación</text>
@@ -33,29 +33,29 @@
   </g>
   <g data-beat="4"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.8;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.25s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.8;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.25s" begin="indefinite" fill="freeze"/>
   <rect x="20" y="228" width="284" height="50" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)"/>
-  <text x="162" y="248.25" font-size="12.5" text-anchor="middle" font-weight="700">eventos ordenados por stream</text>
+  <text x="162" y="248.25" font-size="12.5" text-anchor="middle" font-weight="700">eventos ordenados por flujo</text>
   <text x="162" y="265.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">al menos un intento por webhook</text>
   <rect x="336" y="228" width="284" height="50" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
-  <text x="478" y="248.25" font-size="12.5" text-anchor="middle" font-weight="700">efectos exactly-once</text>
-  <text x="478" y="265.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">dedupe y handlers idempotentes</text>
+  <text x="478" y="248.25" font-size="12.5" text-anchor="middle" font-weight="700">efectos una sola vez</text>
+  <text x="478" y="265.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">deduplicación y gestión idempotente</text>
   <line x1="304" y1="253" x2="336" y2="253" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   </g>
   <g data-beat="5"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/>
   <rect x="20" y="294" width="284" height="50" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="162" y="314.25" font-size="12.5" text-anchor="middle" font-weight="700">GetTask mientras se conserva</text>
-  <text x="162" y="331.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">no se fija periodo de retención</text>
+  <text x="162" y="331.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">sin plazo de retención fijo</text>
   <rect x="336" y="294" width="284" height="50" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="478" y="314.25" font-size="12.5" text-anchor="middle" font-weight="700">tus propios registros de tareas</text>
-  <text x="478" y="331.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">retención, historial, purge</text>
+  <text x="478" y="331.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">retención, historial y eliminación</text>
   <line x1="304" y1="319" x2="336" y2="319" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   </g>
   <g data-beat="6"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/>
   <rect x="20" y="360" width="284" height="50" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)"/>
-  <text x="162" y="380.25" font-size="12.5" text-anchor="middle" font-weight="700">cuatro clases de part</text>
-  <text x="162" y="397.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">cada una con su media type</text>
+  <text x="162" y="380.25" font-size="12.5" text-anchor="middle" font-weight="700">cuatro clases de partes</text>
+  <text x="162" y="397.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">cada una con su tipo de contenido</text>
   <rect x="336" y="360" width="284" height="50" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="478" y="380.25" font-size="12.5" text-anchor="middle" font-weight="700">en qué creer</text>
-  <text x="478" y="397.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">validación, chequeos de inyección</text>
+  <text x="478" y="397.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">validación y detección de inyecciones</text>
   <line x1="304" y1="385" x2="336" y2="385" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   </g>
 </svg>

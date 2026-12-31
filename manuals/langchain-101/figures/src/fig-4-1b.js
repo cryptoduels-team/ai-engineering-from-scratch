@@ -20,7 +20,7 @@ const s = gl.summary(graph);
 module.exports = figure('fig-4-1b', {
   height: 310,
   title: 'De las líneas de draw_mermaid a un dibujo',
-  desc: `La salida draw_mermaid del agent con una herramienta, línea por línea, junto al dibujo que describe. ${nodeRows.length} líneas de nodo le dan a cada nodo un id y una etiqueta: las clases :::first y :::last marcan __start__ y __end__, y la etiqueta de tools trae los metadatos __tools = add. Siguen ${edgeRows.length} líneas de arista: --> es una arista plain y -.-> es una conditional edge. El dibujo tiene ${s.nodes} nodos, ${s.plain} arista plain, y ${s.conditional} aristas conditional.`,
+  desc: `La salida draw_mermaid del agente con una herramienta, línea por línea, junto al dibujo que describe. ${nodeRows.length} líneas de nodo le dan a cada nodo un id y una etiqueta: las clases :::first y :::last marcan __start__ y __end__, y la etiqueta de tools trae los metadatos __tools = add. Siguen ${edgeRows.length} líneas de arista: --> es una arista simple y -.-> es una arista condicional. El dibujo tiene ${s.nodes} nodos, ${s.plain} arista simple, y ${s.conditional} aristas condicionales.`,
 }, f => {
   f.kicker(20, 20, 'las líneas de draw_mermaid()');
   f.kicker(420, 20, 'el dibujo');
@@ -33,7 +33,7 @@ module.exports = figure('fig-4-1b', {
     y += 24;
   });
   y += 6;
-  f.text(20, y, 'líneas de arista: --> plain, -.-> conditional', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y, 'líneas de arista: --> simple, -.-> condicional', { size: 11, serif: true, hue: 'ink-soft' });
   y += 22;
   for (const line of edgeRows) {
     const conditional = line.includes('-.->');

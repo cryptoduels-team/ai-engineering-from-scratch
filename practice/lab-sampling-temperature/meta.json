@@ -2,7 +2,7 @@
   "id": "lab-sampling-temperature",
   "title": "Barrido de la temperatura de muestreo",
   "kind": "lab",
-  "summary": "Barre la temperatura sobre logits fijos, mide entropía y probabilidad top-1, encuentra dónde la entropía cruza 2 bits y cuenta los tokens que conserva top-p.",
+  "summary": "Varía la temperatura con logits fijos. Mide la entropía y la probabilidad top-1, localiza el cruce de 2 bits y cuenta los tokens que conserva top-p.",
   "difficulty": "easy",
   "tags": [
     "sampling",

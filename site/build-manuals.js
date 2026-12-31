@@ -16,7 +16,7 @@ const SITE_ORIGIN = 'https://aiengineeringfromscratch.com';
 const RELEASE_URL = 'https://github.com/rohitg00/ai-engineering-from-scratch/releases/latest/download';
 const ISSUES_URL = 'https://github.com/rohitg00/ai-engineering-from-scratch/issues';
 const AUTHOR = 'Rohit Ghumare';
-const LICENSE = 'MIT license';
+const LICENSE = 'licencia MIT';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const KINDS = ['sequence', 'structure', 'flow', 'comparison', 'timeline', 'tree', 'state', 'decision', 'layers', 'chart'];
 const CONTINUATION = /^\s{2,}\S/;
@@ -26,7 +26,33 @@ const SCHEMA = JSON.parse(fs.readFileSync(path.join(MANUALS, 'manual.schema.json
 const FONT_LINK = 'https://fonts.googleapis.com/css2?family=VT323&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap';
 // Fork ES nativo: etiqueta UI del box de takeaways.
 const TAKEAWAYS_LABEL = 'Con esto puedes';
-const OUTCOME_PHRASE = 'When you finish this section, you can';
+const OUTCOME_PHRASE = 'Al terminar esta sección puedes';
+// Fork ES nativo: chrome de plantilla compartido por las páginas de manuales.
+const ESLABELS = {
+  contents: 'Contenido',
+  sections: 'Secciones',
+  fullLog: 'Registro completo',
+  rawRuns: 'Runs crudos',
+  seeSection: 've la sección',
+  noRollout: 'ninguna, el trabajo se detuvo antes de su primer rollout',
+  experiment: 'Experimento',
+  hardware: 'Hardware',
+  configurations: 'Configuraciones',
+  seedsPerPoint: 'Seeds por punto',
+  data: 'Datos',
+  part: 'Parte',
+  whatItCovers: 'Qué cubre',
+  figureClaim: 'La afirmación que hace',
+  reference: 'Referencia',
+  referenceFallback: 'Tablas de lookup para cada nombre del manual.',
+  plate: 'Lámina I',
+  edition: 'Edición',
+  previous: 'Anterior',
+  next: 'Siguiente',
+  readFull: 'Léelo en el manual completo',
+  manuals: 'Manuales',
+  kind: { sequence: 'secuencia', structure: 'estructura', flow: 'flujo', comparison: 'comparación', timeline: 'línea de tiempo', tree: 'árbol', state: 'estado', decision: 'decisión', layers: 'capas', chart: 'gráfico' },
+};
 const escapeHtml = figkit.escapeHtml;
 
 function ensure(condition, message) { if (!condition) throw new Error(message); }
@@ -321,24 +347,24 @@ function labRunsHtml(manual, where) {
   for (const name of fs.readdirSync(dir).filter(file => file.endsWith('.json')).sort()) {
     const file = path.join(dir, name);
     const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const link = evidenceLink(evidenceUrl(file, where), 'Raw runs');
+    const link = evidenceLink(evidenceUrl(file, where), ESLABELS.rawRuns);
     if (data.profile && data.environment) {
       for (const [sweep, configs] of Object.entries(data)) {
         if (['profile', 'slo', 'environment', 'quantiles'].includes(sweep) || !configs || typeof configs !== 'object') continue;
         const counts = Object.values(configs).flatMap(config => (config.points || []).map(point => (point.output_throughput && point.output_throughput.n) || 0)).filter(Boolean);
         const low = counts.length ? Math.min(...counts) : 0;
         const high = counts.length ? Math.max(...counts) : 0;
-        const seeds = !high ? 'see the section' : low === high ? String(high) : `${low} to ${high}`;
+        const seeds = !high ? ESLABELS.seeSection : low === high ? String(high) : `${low} a ${high}`;
         rows.push({ cells: [escapeHtml(sweep), escapeHtml(`${data.environment.gpu}${name.includes('throttled') ? ', throttled' : ''}`), String(Object.keys(configs).length), seeds, link] });
       }
     } else {
       for (const [run, result] of Object.entries(data)) {
         const started = result && Array.isArray(result.rollouts) && result.rollouts.length > 0;
-        rows.push({ cells: [escapeHtml(run), 'see the section', '1', started ? '1' : 'none, the job stopped before its first rollout', link] });
+        rows.push({ cells: [escapeHtml(run), ESLABELS.seeSection, '1', started ? '1' : ESLABELS.noRollout, link] });
       }
     }
   }
-  return tableHtml(['Experiment', 'Hardware', 'Configurations', 'Seeds per point', 'Data'], rows);
+  return tableHtml([ESLABELS.experiment, ESLABELS.hardware, ESLABELS.configurations, ESLABELS.seedsPerPoint, ESLABELS.data], rows);
 }
 
 function readerCaption(caption) {
@@ -461,7 +487,7 @@ function loadManual(dir) {
       need(entry.id === `R.${position + 1}`, `reference section ${position + 1} must have id "R.${position + 1}"`);
       return readDoc(entry.file, { kind: 'reference', id: entry.id, anchor: sectionAnchor(entry.file), prefix: 'R', accent });
     });
-    reference = { title: manual.reference.title || 'Reference', thesis: manual.reference.thesis || '', summary: manual.reference.summary || '', accent, anchor: 'p-r', sections };
+    reference = { title: manual.reference.title || ESLABELS.reference, thesis: manual.reference.thesis || '', summary: manual.reference.summary || '', accent, anchor: 'p-r', sections };
   }
   const anchors = new Set([...parts.map(part => part.anchor), ...(reference ? ['p-r'] : [])]);
   const figures = new Map();
@@ -552,7 +578,7 @@ function* proseSpans(manual) {
 }
 
 function frameHtml({ attrs, num, title, kind, svg, caption }) {
-  return `<figure ${attrs}><div class="m-fig-box"><div class="m-fig-head"><span class="m-fig-num">${num}</span><span class="m-fig-title">${escapeHtml(title)}</span>${kind ? `<span class="m-fig-kind">${kind}</span>` : ''}</div><div class="m-fig-art">${svg}</div></div><figcaption class="m-fig-cap">${caption}</figcaption></figure>`;
+  return `<figure ${attrs}><div class="m-fig-box"><div class="m-fig-head"><span class="m-fig-num">${num}</span><span class="m-fig-title">${escapeHtml(title)}</span>${kind ? `<span class="m-fig-kind">${ESLABELS.kind[kind] || kind}</span>` : ''}</div><div class="m-fig-art">${svg}</div></div><figcaption class="m-fig-cap">${caption}</figcaption></figure>`;
 }
 
 function figureHtml(block) {
@@ -575,7 +601,7 @@ function blockHtml(block, doc, manual, acc) {
         inline(block.text.replace(/^Sources:\s*/, ''));
         return '';
       }
-      return `<p${/^\*\*[^*]+:\*\*\s/.test(block.text) ? ' class="m-def"' : ''}>${inline(block.text)}${block.evidence ? ` ${evidenceLink(block.evidence, 'Raw runs')}` : ''}</p>`;
+      return `<p${/^\*\*[^*]+:\*\*\s/.test(block.text) ? ' class="m-def"' : ''}>${inline(block.text)}${block.evidence ? ` ${evidenceLink(block.evidence, ESLABELS.rawRuns)}` : ''}</p>`;
     }
     case 'list': {
       const tag = block.ordered ? 'ol' : 'ul';
@@ -588,12 +614,12 @@ function blockHtml(block, doc, manual, acc) {
     case 'parts': {
       const rows = manual.parts.map(part => ({ accent: part.accent, cells: [`<span class="m-kicker">${part.number} · ${escapeHtml(part.title)}</span>`, part.summaryHtml] }));
       if (manual.reference) rows.push({ accent: manual.reference.accent, cells: [`<span class="m-kicker">R · ${escapeHtml(manual.reference.title)}</span>`, manual.reference.summaryHtml] });
-      return tableHtml(['Part', 'What it covers'], rows);
+      return tableHtml([ESLABELS.part, ESLABELS.whatItCovers], rows);
     }
-    case 'figure-index': return tableHtml(['Fig.', 'The claim it makes'], [...manual.figures.values()].map(figure => ({ accent: figure.accent, cells: [`<a class="m-xref" href="#${figure.id}">${figure.number}</a>`, figure.claimHtml] })));
+    case 'figure-index': return tableHtml(['Fig.', ESLABELS.figureClaim], [...manual.figures.values()].map(figure => ({ accent: figure.accent, cells: [`<a class="m-xref" href="#${figure.id}">${figure.number}</a>`, figure.claimHtml] })));
     case 'contents': return tocHtml(manual, 'web');
     case 'lab-runs': return labRunsHtml(manual, where);
-    case 'listing': return `<figure class="m-listing">${code.render(block.code, block.lang, { extra: `<span class="m-listing-title">${inline(block.title)}</span>${block.sourceFile ? evidenceLink(evidenceUrl(block.sourceFile, where), 'Full log') : ''}` })}${block.note ? `<figcaption class="m-listing-note">${inline(block.note)}</figcaption>` : ''}</figure>`;
+    case 'listing': return `<figure class="m-listing">${code.render(block.code, block.lang, { extra: `<span class="m-listing-title">${inline(block.title)}</span>${block.sourceFile ? evidenceLink(evidenceUrl(block.sourceFile, where), ESLABELS.fullLog) : ''}` })}${block.note ? `<figcaption class="m-listing-note">${inline(block.note)}</figcaption>` : ''}</figure>`;
     case 'takeaways': return `<aside class="m-takeaways"><div class="m-box-label">${TAKEAWAYS_LABEL}</div><ul>${block.items.map(item => `<li>${inline(item)}</li>`).join('')}</ul></aside>`;
     case 'rule': return `<aside class="m-rule"><div class="m-box-label">${escapeHtml(block.label)}</div><p>${inline(block.quote)}</p></aside>`;
     default: throw new Error(`${where}: unknown block ${block.type}`);
@@ -608,7 +634,7 @@ function renderAll(manual, acc) {
   const label = manual.label;
   manual.paletteHtml = manual.palette.map(entry => ({ hue: entry.hue, html: inlineHtml(entry.meaning, `${label} palette`, acc) }));
   for (const part of manual.parts) part.summaryHtml = inlineHtml(part.summary || part.thesis, `${label} part ${part.number}`, acc);
-  if (manual.reference) manual.reference.summaryHtml = inlineHtml(manual.reference.summary || manual.reference.thesis || 'Lookup tables for every name in the manual.', `${label} reference`, acc);
+  if (manual.reference) manual.reference.summaryHtml = inlineHtml(manual.reference.summary || manual.reference.thesis || ESLABELS.referenceFallback, `${label} reference`, acc);
   if (manual.plate) manual.plate.captionHtml = inlineHtml(readerCaption(manual.plate.caption), `${label} plate caption`, acc);
   for (const doc of manual.documents) {
     for (const block of doc.blocks.filter(item => item.type === 'figure')) {
@@ -631,8 +657,8 @@ function tocHtml(manual, mode) {
   if (manual.front) groups.push(group('grey', 's-front', '00', manual.front.title));
   for (const part of manual.parts) groups.push(group(part.accent, part.anchor, String(part.number).padStart(2, '0'), part.title, part.sections));
   if (manual.reference) groups.push(group(manual.reference.accent, 'p-r', 'R', manual.reference.title, manual.reference.sections));
-  const head = mode === 'web' ? '<div class="m-kicker m-toc-label">Contents</div>' : '<div class="m-section-head"><div class="m-section-num">Contents</div></div>';
-  return `<nav class="m-toc" aria-label="Contents">${head}<ol>${groups.join('')}</ol></nav>`;
+  const head = mode === 'web' ? `<div class="m-kicker m-toc-label">${ESLABELS.contents}</div>` : `<div class="m-section-head"><div class="m-section-num">${ESLABELS.contents}</div></div>`;
+  return `<nav class="m-toc" aria-label="${ESLABELS.contents}">${head}<ol>${groups.join('')}</ol></nav>`;
 }
 
 function docHtml(doc, href = '') {
@@ -656,11 +682,11 @@ function sourceAction(manual) { return action(escapeHtml(githubSourceUrl(`manual
 
 function pinLine(manual) {
   const pin = manual.pin;
-  return `${escapeHtml(pin.subject)} ${escapeHtml(pin.version)} · ${escapeHtml(pin.commit.slice(0, 7))} · ${escapeHtml(pin.date)} · Edition ${escapeHtml(manual.edition)}`;
+  return `${escapeHtml(pin.subject)} ${escapeHtml(pin.version)} · ${escapeHtml(pin.commit.slice(0, 7))} · ${escapeHtml(pin.date)} · ${ESLABELS.edition} ${escapeHtml(manual.edition)}`;
 }
 
 function plateHtml(manual, attrs) {
-  return manual.plate ? frameHtml({ attrs, num: 'Plate I', title: manual.plate.title, svg: manual.plate.art.svg, caption: manual.plate.captionHtml }) : '';
+  return manual.plate ? frameHtml({ attrs, num: ESLABELS.plate, title: manual.plate.title, svg: manual.plate.art.svg, caption: manual.plate.captionHtml }) : '';
 }
 
 function partDots(manual) {
@@ -671,13 +697,13 @@ function copyLine(manual) { return `© ${manual.edition.slice(0, 4)} ${AUTHOR} �
 
 function editionHtml(manual) {
   const page = `${SITE_ORIGIN}/${pageName(manual.id)}`;
-  return `<div class="m-cover-edition"><div class="m-kicker">Edition ${escapeHtml(manual.edition)} · a snapshot of a living manual · the newest edition is at the link below</div><div class="m-cover-links"><a href="${page}">${page.replace('https://', '')}</a><a href="${escapeHtml(githubSourceUrl(`manuals/${manual.id}`))}">source on GitHub</a></div></div>`;
+  return `<div class="m-cover-edition"><div class="m-kicker">${ESLABELS.edition} ${escapeHtml(manual.edition)} · una instantánea de un manual vivo · la edición más nueva está en el enlace de abajo</div><div class="m-cover-links"><a href="${page}">${page.replace('https://', '')}</a><a href="${escapeHtml(githubSourceUrl(`manuals/${manual.id}`))}">fuente en GitHub</a></div></div>`;
 }
 
 function colophonHtml(manual) {
   const page = `${SITE_ORIGIN}/${pageName(manual.id)}`;
   const pin = manual.pin;
-  return `<section class="m-colophon" id="colophon"><div class="m-kicker">About this edition</div><p>${escapeHtml(manual.title)}, edition ${escapeHtml(manual.edition)}, by ${AUTHOR}. It is part of AI Engineering from Scratch, an open source course at <a href="${SITE_ORIGIN}">aiengineeringfromscratch.com</a>. The newest edition is always at <a href="${page}">${page.replace('https://', '')}</a>.</p><p>${escapeHtml(pin.subject)} ${escapeHtml(pin.version)} is the subject, at commit ${escapeHtml(pin.commit)} of ${escapeHtml(pin.date)}, checked on ${escapeHtml(pin.verified)}. Every listing comes from a recorded run of the capture kit in the manual's source directory, and every rule is written in our own words from a declared source.</p><p>${copyLine(manual)}. You can copy and share this manual. Keep this page and the copyright line with it. Report an error at <a href="${ISSUES_URL}">${ISSUES_URL.replace('https://', '')}</a>.</p></section>`;
+  return `<section class="m-colophon" id="colophon"><div class="m-kicker">Acerca de esta edición</div><p>${escapeHtml(manual.title)}, edición ${escapeHtml(manual.edition)}, de ${AUTHOR}. Forma parte de AI Engineering from Scratch, un curso de código abierto en <a href="${SITE_ORIGIN}">aiengineeringfromscratch.com</a>. La edición más nueva siempre está en <a href="${page}">${page.replace('https://', '')}</a>.</p><p>${escapeHtml(pin.subject)} ${escapeHtml(pin.version)} es el tema, en el commit ${escapeHtml(pin.commit)} de ${escapeHtml(pin.date)}, verificado el ${escapeHtml(pin.verified)}. Cada listing viene de un run grabado del capture kit en el directorio fuente del manual, y cada regla está escrita con nuestras propias palabras desde una fuente declarada.</p><p>${copyLine(manual)}. Puedes copiar y compartir este manual. Mantén esta página y la línea de copyright con ella. Reporta un error en <a href="${ISSUES_URL}">${ISSUES_URL.replace('https://', '')}</a>.</p></section>`;
 }
 
 function coverHtml(manual, mode) {
@@ -696,17 +722,17 @@ function manualArticle(manual, mode) {
   const sectionHtml = doc => docHtml(doc, mode === 'web' && manual.status === 'ready' ? sectionPath(manual, doc) : '');
   if (manual.front) body.push(sectionHtml(manual.front));
   for (const part of manual.parts) {
-    body.push(partHtml(part, `Part ${part.number}`, band(part.anchor, `Part ${part.number} · ${part.title}`)));
+    body.push(partHtml(part, `${ESLABELS.part} ${part.number}`, band(part.anchor, `${ESLABELS.part} ${part.number} · ${part.title}`)));
     for (const section of part.sections) body.push(sectionHtml(section));
   }
   if (manual.reference) {
-    body.push(partHtml(manual.reference, 'Reference', band('reference', manual.reference.title)));
+    body.push(partHtml(manual.reference, ESLABELS.reference, band('reference', manual.reference.title)));
     for (const section of manual.reference.sections) body.push(sectionHtml(section));
   }
   return `<article class="manual">${coverHtml(manual, mode)}${mode === 'print' ? tocHtml(manual, 'print') : ''}${body.join('\n')}\n${colophonHtml(manual)}</article>`;
 }
 
-const SITE_HEADER = '<header class="site-header"><div class="header-inner"><a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH</a><nav class="header-nav"><a href="index.html#contents">Contents</a><a href="catalog.html">Catalog</a><a href="projects.html">Projects</a><a href="manuals.html">Manuals</a><a href="roadmap.html">Roadmap</a><a href="glossary.html">Glossary</a><a href="about.html">About</a><a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github"><span>GitHub</span><span class="star-count" data-loading="true">…</span></a></nav><button class="search-toggle" type="button" data-cmd-palette aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="20" y2="20"/></svg></button><button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button"><span class="theme-icon" id="themeIcon">N</span></button></div></header>';
+const SITE_HEADER = '<header class="site-header"><div class="header-inner"><a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH</a><nav class="header-nav"><a href="index.html#contents">Contenido</a><a href="catalog.html">Catálogo</a><a href="projects.html">Proyectos</a><a href="manuals.html">Manuales</a><a href="roadmap.html">Hoja de ruta</a><a href="glossary.html">Glosario</a><a href="about.html">Acerca de</a><a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github"><span>GitHub</span><span class="star-count" data-loading="true">…</span></a></nav><button class="search-toggle" type="button" data-cmd-palette aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="20" y2="20"/></svg></button><button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button"><span class="theme-icon" id="themeIcon">N</span></button></div></header>';
 
 function highlightsScripts(highlights) {
   if (!highlights) return '';
@@ -739,7 +765,7 @@ function articleLd(manual, { url, headline, description, modified, extra = {} })
     headline,
     description,
     image: `${SITE_ORIGIN}/og/manual/${manual.id}.png`,
-    inLanguage: 'en',
+    inLanguage: 'es',
     isAccessibleForFree: true,
     dateModified: modified,
     version: manual.edition,
@@ -785,8 +811,8 @@ function lastModified(files, fallback, shallow) {
 function readingOrder(manual) {
   const order = [];
   if (manual.front) order.push({ doc: manual.front, part: null });
-  for (const part of manual.parts) for (const doc of part.sections) order.push({ doc, part: { label: `Part ${part.number}`, title: part.title, anchor: part.anchor } });
-  if (manual.reference) for (const doc of manual.reference.sections) order.push({ doc, part: { label: 'Reference', title: manual.reference.title, anchor: manual.reference.anchor } });
+  for (const part of manual.parts) for (const doc of part.sections) order.push({ doc, part: { label: `${ESLABELS.part} ${part.number}`, title: part.title, anchor: part.anchor } });
+  if (manual.reference) for (const doc of manual.reference.sections) order.push({ doc, part: { label: ESLABELS.reference, title: manual.reference.title, anchor: manual.reference.anchor } });
   return order;
 }
 
@@ -887,7 +913,7 @@ function sectionTocHtml(manual, current) {
   if (manual.front) groups.push(group('grey', sectionPath(manual, manual.front), '00', manual.front.title, [], manual.front === current));
   for (const part of manual.parts) groups.push(group(part.accent, `${base}#${part.anchor}`, String(part.number).padStart(2, '0'), part.title, part.sections));
   if (manual.reference) groups.push(group(manual.reference.accent, `${base}#p-r`, 'R', manual.reference.title, manual.reference.sections));
-  return `<nav class="m-toc" aria-label="Contents"><div class="m-kicker m-toc-label"><a href="${base}">${escapeHtml(manual.title)}</a></div><ol>${groups.join('')}</ol></nav>`;
+  return `<nav class="m-toc" aria-label="${ESLABELS.contents}"><div class="m-kicker m-toc-label"><a href="${base}">${escapeHtml(manual.title)}</a></div><ol>${groups.join('')}</ol></nav>`;
 }
 
 function sectionTargets(manual) {
@@ -906,14 +932,14 @@ function sectionPage(manual, order, index, targets) {
   const { doc, part } = order[index];
   const url = `${SITE_ORIGIN}${sectionPath(manual, doc)}`;
   const description = sectionDescription(doc);
-  const crumbs = [`<a href="/manuals">Manuals</a>`, `<a href="/manual-${manual.id}">${escapeHtml(manual.title)}</a>`];
+  const crumbs = [`<a href="/manuals">${ESLABELS.manuals}</a>`, `<a href="/manual-${manual.id}">${escapeHtml(manual.title)}</a>`];
   if (part) crumbs.push(`<a href="/manual-${manual.id}#${part.anchor}">${escapeHtml(`${part.label} · ${part.title}`)}</a>`);
   const pager = [];
-  if (index > 0) pager.push(`<a class="m-action" rel="prev" href="${sectionPath(manual, order[index - 1].doc)}">Previous: ${escapeHtml(order[index - 1].doc.title)}</a>`);
-  pager.push(action(`/manual-${manual.id}#${doc.anchor}`, 'Read it in the full manual'));
-  if (index < order.length - 1) pager.push(`<a class="m-action is-primary" rel="next" href="${sectionPath(manual, order[index + 1].doc)}">Next: ${escapeHtml(order[index + 1].doc.title)}</a>`);
+  if (index > 0) pager.push(`<a class="m-action" rel="prev" href="${sectionPath(manual, order[index - 1].doc)}">${ESLABELS.previous}: ${escapeHtml(order[index - 1].doc.title)}</a>`);
+  pager.push(action(`/manual-${manual.id}#${doc.anchor}`, ESLABELS.readFull));
+  if (index < order.length - 1) pager.push(`<a class="m-action is-primary" rel="next" href="${sectionPath(manual, order[index + 1].doc)}">${ESLABELS.next}: ${escapeHtml(order[index + 1].doc.title)}</a>`);
   const trail = [['Home', `${SITE_ORIGIN}/`], ['Manuals', `${SITE_ORIGIN}/manuals`], [manual.title, manualUrl(manual)], [doc.title, url]];
-  const article = `<article class="manual m-section-page"><div class="m-kicker m-crumbs">${crumbs.join(' / ')}</div>${retarget(docHtml(doc), manual, targets)}<nav class="m-cover-actions m-pager" aria-label="Sections">${pager.join('')}</nav><p class="m-kicker m-section-pin">${pinLine(manual)}</p></article>`;
+  const article = `<article class="manual m-section-page"><div class="m-kicker m-crumbs">${crumbs.join(' / ')}</div>${retarget(docHtml(doc), manual, targets)}<nav class="m-cover-actions m-pager" aria-label="${ESLABELS.sections}">${pager.join('')}</nav><p class="m-kicker m-section-pin">${pinLine(manual)}</p></article>`;
   return pageShell({
     title: `${doc.title} - ${manual.title} - AI Engineering from Scratch`,
     ogTitle: `${doc.title} · ${manual.title}`,
@@ -1026,7 +1052,7 @@ function indexPage(listed) {
   const ready = listed.filter(manual => manual.status === 'ready');
   const url = `${SITE_ORIGIN}/manuals`;
   const jsonld = ready.length ? [
-    { '@type': 'CollectionPage', '@id': `${url}#page`, url, name: 'Manuals', inLanguage: 'en', breadcrumb: { '@id': `${url}#breadcrumb` }, mainEntity: { '@type': 'ItemList', itemListElement: ready.map((manual, index) => ({ '@type': 'ListItem', position: index + 1, name: manual.title, url: manualUrl(manual) })) } },
+    { '@type': 'CollectionPage', '@id': `${url}#page`, url, name: 'Manuales', inLanguage: 'es', breadcrumb: { '@id': `${url}#breadcrumb` }, mainEntity: { '@type': 'ItemList', itemListElement: ready.map((manual, index) => ({ '@type': 'ListItem', position: index + 1, name: manual.title, url: manualUrl(manual) })) } },
     breadcrumbLd(url, [['Home', `${SITE_ORIGIN}/`], ['Manuals', url]]),
   ] : [];
   return pageShell({

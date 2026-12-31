@@ -13,7 +13,7 @@ const sub = node => `x = ${node.x === null ? 'null' : node.x}, next ${node.next.
 module.exports = figure('fig-6-6', {
   height: 400,
   title: 'Tres ramas de un thread',
-  desc: `Un árbol de los ${data.tree.length} checkpoints de un thread. La primera run guardó los steps -1 a 3 con x de none a 3. Desde el checkpoint en el step 1, cuyo siguiente nodo es b, un replay agregó un checkpoint fork en el step 2 con x 1 y dos checkpoints loop que terminan con x 3. update_state en el mismo checkpoint agregó un checkpoint update en el step 2 con x 100, y la run desde él terminó con x 102. Cada checkpoint viejo se quedó.`,
+  desc: `Un árbol de los ${data.tree.length} checkpoints de un thread. La primera ejecución guardó los pasos -1 a 3 con x de none a 3. Desde el checkpoint en el paso 1, cuyo siguiente nodo es b, una reproducción agregó un checkpoint fork en el paso 2 con x 1 y dos checkpoints loop que terminan con x 3. update_state en el mismo checkpoint agregó un checkpoint update en el paso 2 con x 100, y la ejecución desde él terminó con x 102. Cada checkpoint viejo se quedó.`,
 }, f => {
   const box = (node, cx, y, hue) => f.box({ x: cx, y, w: 176, h: 42, hue, title: label(node), sub: sub(node), anchor: 'middle', titleSize: 12 });
   const trunk = ['c0', 'c1', 'c2'];
@@ -38,5 +38,5 @@ module.exports = figure('fig-6-6', {
       y += 60;
     }
   });
-  f.text(20, 392, 'Cada caja es un checkpoint de una run en el Mac. Los checkpoints viejos nunca se eliminan.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 392, 'Cada caja es un checkpoint de una ejecución en el Mac. Los checkpoints viejos nunca se eliminan.', { size: 11, serif: true, hue: 'ink-soft' });
 });

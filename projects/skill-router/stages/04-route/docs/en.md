@@ -1,20 +1,20 @@
-# Abstain on ambiguous or blocked requests
+# Abstente de actuar ante solicitudes ambiguas o bloqueadas
 
-**Stage 4 of 4.** Typescript. Plan about 2 hours.
+**Etapa 4 de 4.** Typescript. Calcula unas 2 horas.
 
-Join ranking and dependency planning while preserving four distinct outcomes: ready, no-match, ambiguous and blocked. A score gap below the margin is ambiguous even if the tie-breaker produces a first result. A ranked winner can still be blocked by permissions. Return the ranked explanations in every outcome so a caller can display the decision.
+Combina la puntuación y la planificación de dependencias y conserva cuatro resultados distintos: ready, no-match, ambiguous y blocked. Una diferencia de puntuación inferior al margen es ambigua aunque el desempate produzca un primer resultado. Un ganador del ranking puede seguir bloqueado por permisos. Devuelve las explicaciones del ranking en todos los resultados para que quien llama pueda mostrar la decisión.
 
-The boundary for this stage is `route`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `route`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta cada etapa contra el mismo espacio de trabajo.
 
 ```figure
 pj-skill-router-4
 ```
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Tool schema design](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Complete [stage 3](../../03-dependencies/docs/en.md) first.
+Antes de programar, revisa [Objetos y tipos en TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Diseño de esquemas de herramientas](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Completa primero la [etapa 3](../../03-dependencies/docs/en.md).
 
-Abstain when two skills score too closely or the chosen plan needs unavailable permissions. An explanation of why routing stopped is more useful than an arbitrary winning skill.
+Abstente cuando dos habilidades obtienen puntuaciones demasiado cercanas o el plan elegido necesita permisos no disponibles. Una explicación de por qué se detuvo el enrutamiento resulta más útil que una habilidad ganadora arbitraria.
 
 ```text
 publish request -> release-publish score 2
@@ -22,24 +22,24 @@ allowed=[read]; publish requires network
 status=blocked, no execution plan
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Apply the score margin before dependency planning. Treat ranking as evidence for selection, not authority to execute a tool.
+Aplica el margen de puntuación antes de planificar las dependencias. Trata el ranking como evidencia para la selección, no como autoridad para ejecutar una herramienta.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-router --stage 4 --path learning-artifacts/skill-router
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando las etapas acumuladas pasen, ejecuta tu artefacto con la entrada de ejemplo original desde la raíz del repositorio:
 
 ```bash
 node learning-artifacts/skill-router/cli.ts projects/skill-router/examples/skills projects/skill-router/examples/request.json
 ```
 
-SKILL.md provides standard name and description; routing.json is this project's documented local extension. The router emits plans and explanations, and never executes a selected skill. Keyword tokenization is an ASCII lexical baseline; a multilingual routing model is an extension.
+SKILL.md aporta el name y la description estándar; routing.json es la extensión local documentada de este proyecto. El enrutador emite planes y explicaciones y nunca ejecuta la habilidad seleccionada. La tokenización de palabras clave es una línea base léxica ASCII; un modelo de enrutamiento multilingüe es una ampliación.
 
-## Investigate next
+## Qué investigar a continuación
 
-How would you tune one ambiguous keyword without overfitting to the example request?
+¿Cómo ajustarías una palabra clave ambigua sin sobreajustarla a la petición de ejemplo?

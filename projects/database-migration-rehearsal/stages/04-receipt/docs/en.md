@@ -1,33 +1,33 @@
-# Export evidence for an explicit release decision
+# Exporta las pruebas necesarias para decidir si desplegar
 
-Stage 4 of 4. Combine schema diffs, invariants and rollback into release evidence.
+Etapa 4 de 4. Combina las diferencias de esquema, los invariantes y la reversión en evidencia de despliegue.
 
-## Build the mechanism
+## Construye el mecanismo
 
-The sample adds a column then deletes one attendee. same_rows fails and the rollback cannot restore the missing person, so release_ready remains false.
+El ejemplo añade una columna y luego borra a un asistente. same_rows falla y la reversión no puede restaurar a la persona faltante, así que release_ready sigue en false.
 
 ```figure
 pj-database-migration-rehearsal-4
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Input JSON contains database (path relative to the JSON), migration SQL, rollback SQL, and invariants. Without database, the demo creates an authored SQLite fixture inside the output folder. Outputs rehearsal.json, schema-diff.json, review.html. A release gate consumes rehearsal.json and requires release_ready=true while retaining individual invariant and rollback evidence for human review.
+El JSON de entrada contiene database (ruta relativa al JSON), el SQL de la migración, el SQL de la reversión y invariants. Si falta database, la demo crea un fixture SQLite propio dentro de la carpeta de salida. Las salidas son rehearsal.json, schema-diff.json y review.html. Una puerta de despliegue consume rehearsal.json y exige release_ready=true, conservando la evidencia individual de invariantes y reversión para revisión humana.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py database-migration-rehearsal --stage 4 --path learning-artifacts/database-migration-rehearsal --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-The tool does not apply migrations to the original database or approve a deployment. Rehearsal can consume substantial memory for large tables; use small local snapshots. The two-second SQL progress deadline bounds statements, not all backup or hashing work.
+La herramienta no aplica migraciones a la base de datos original ni aprueba un despliegue. El ensayo puede consumir mucha memoria con tablas grandes; usa instantáneas locales pequeñas. El plazo de dos segundos para el progreso del SQL acota las sentencias, no todo el trabajo de copia de seguridad ni de hashing.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

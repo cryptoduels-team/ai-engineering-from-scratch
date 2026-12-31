@@ -44,9 +44,9 @@ Me detengo en los límites de ítem cuando puedo. Cuando no puedo, el plan aún 
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Dónde guardas el plan? Expected: en el repositorio junto al trabajo, como fuente de verdad, con cualquier renderizado como una vista Markdown generada a partir de él.
-- **Nivel 2:** Un ítem está marcado como hecho pero no tiene prueba registrada. ¿Qué hace el colega? Expected: lo trata como no hecho y corre su prueba; una casilla sin prueba es una creencia.
-- **Nivel 2:** ¿Por qué importa el tamaño del ítem para la reanudación? Expected: un ítem pequeño o terminó o no; un ítem grande a medio hacer obliga a la siguiente persona a reconstruir dónde se detuvo.
+- **Nivel 1:** ¿Dónde guardas el plan? Esperado: en el repositorio junto al trabajo, como fuente de verdad, con cualquier renderizado como una vista Markdown generada a partir de él.
+- **Nivel 2:** Un ítem está marcado como hecho pero no tiene prueba registrada. ¿Qué hace el colega? Esperado: lo trata como no hecho y corre su prueba; una casilla sin prueba es una creencia.
+- **Nivel 2:** ¿Por qué importa el tamaño del ítem para la reanudación? Esperado: un ítem pequeño o terminó o no; un ítem grande a medio hacer obliga a la siguiente persona a reconstruir dónde se detuvo.
 
 ## Respuestas equivocadas
 

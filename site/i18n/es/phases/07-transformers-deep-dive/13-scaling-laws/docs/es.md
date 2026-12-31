@@ -2,10 +2,10 @@
 
 > El artículo de Kaplan de 2020 decía: modelo más grande, menor pérdida. El de Hoffmann de 2022 decía: estabas subentrenando. El cómputo se reparte en dos cubetas — parámetros y tokens — y el reparto no es obvio.
 
-**Type:** Learn
-**Languages:** Python, Rust
-**Prerequisites:** Fase 7 · 05 (Transformer completo), Fase 7 · 07 (GPT)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, Rust
+**Prerrequisitos:** Fase 7 · 05 (Transformer completo), Fase 7 · 07 (GPT)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -24,7 +24,7 @@ Hoffmann et al. (2022), al entrenar una pequeña familia de modelos llamada Chin
 
 ## El concepto
 
-![Chinchilla curves: loss vs compute at various N/D ratios](../assets/scaling-laws.svg)
+![Curvas de Chinchilla: pérdida frente a costo de cómputo para distintas proporciones N/D](../assets/scaling-laws.svg)
 
 ### La ley de Hoffmann
 

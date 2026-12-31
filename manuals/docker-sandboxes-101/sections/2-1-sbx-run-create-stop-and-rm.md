@@ -10,7 +10,7 @@ Tienes un repositorio con dos commits y un README, y quieres que un agente de sh
 
 **Workspace:** el directorio después del agente, montado dentro de la microVM en la misma ruta absoluta. Dentro de `m101-demo`, `pwd` imprime `$CAPTURE/fixtures/repo`, y `mount` lista esa ruta como un mount `virtiofs`. `sbx run` monta el directorio actual cuando no das una ruta. `sbx create` sin una ruta crea una sandbox sin ningún mount.
 
-Ahí el agente trabaja dentro del filesystem del contenedor, no sobre tus archivos {{help-sbx sbx create}}. Las rutas extra siguen a la primera, y `:ro` monta una de ellas en solo lectura. Un argumento de solo lectura puede nombrar un solo archivo: así se deja un camino fuera de alcance en un workspace que la sandbox de otro modo podría escribir {{help-sbx sbx run}}.
+Ahí el agente trabaja dentro del filesystem del contenedor, no sobre tus archivos {{help-sbx sbx create}}. Las rutas extra siguen a la primera, y `:ro` monta una de ellas en solo lectura. Un argumento de solo lectura puede nombrar un solo archivo: eso deja un camino fuera de alcance en un workspace escribible por la sandbox {{help-sbx sbx run}}.
 
 ```listing
 title: el comando create y su resumen
@@ -97,7 +97,7 @@ Algunas flags actúan en cada conexión, y la mayoría actúa una sola vez, cuan
 
 | Flag | Cuándo aplica | Página de ayuda |
 |---|---|---|
-| `-e KEY=VALUE`, `--env-file FILE` | la sesión del agente en cada conexión, y se guarda en la sandbox cuando este run la crea | `sbx run` |
+| `-e KEY=VALUE`, `--env-file FILE` | la sesión del agente en cada conexión, y se guarda en la sandbox cuando esta ejecución la crea | `sbx run` |
 | `--cpus N`, `-m SIZE` | en la creación, la memoria usa por defecto la mitad de la memoria del host, entre 512 MiB y 32 GiB | `sbx create` |
 | `-p PORT`, `--deny-network HOST` | en la creación, y `-p` se ignora al reconectar | `sbx run` |
 | `--skills MODE`, `--static-mcp NAMES`, `--profile NAME` | solo en la creación | `sbx run` |
@@ -105,11 +105,11 @@ Algunas flags actúan en cada conexión, y la mayoría actúa una sola vez, cuan
 | `-d` | imprime el id de la sandbox y sale sin sesión | `sbx run` |
 | `--rm` | elimina la sandbox después de que sale la sesión del agente, nuevo en v0.47.0 | `sbx run` |
 
-El Mac de la grabación le dio a `m101-demo` `cpu 10` y `memory 32 GiB`, el límite superior del clamp de memoria. `--rm` no funciona junto con `--detached` {{rel-sbx v0.47.0}}, porque un run detached no tiene sesión que terminar.
+El Mac de la grabación le dio a `m101-demo` `cpu 10` y `memory 32 GiB`, el límite superior del clamp de memoria. `--rm` no funciona junto con `--detached` {{rel-sbx v0.47.0}}, porque una ejecución detached no tiene sesión que terminar.
 
 ## stop, rm y prune
 
-`sbx stop` conserva la sandbox y termina su microVM. La captura imprime `state preserved` con el comando de reinicio. Las docs listan lo que persiste a través de un stop y un reinicio {{docs-sbx usage}}. Esos son los paquetes instalados, las imágenes de Docker, los cambios de configuración, el historial de comandos y los archivos del workspace que no están en un mount. El daemon también detiene una sandbox por su cuenta. Después de que la captura cerró su última sesión y esperó, `sbx ls` mostró `m101-demo` como `stopped`, y `daemon.log` da la razón.
+`sbx stop` conserva la sandbox y termina su microVM. La captura imprime `state preserved` con el comando de reinicio. Las docs listan lo que persiste a través de un stop y un reinicio {{docs-sbx usage}}. Esos son los paquetes instalados, las imágenes de Docker, los cambios de configuración, el historial de comandos y los archivos fuera de mount. El daemon también detiene una sandbox por su cuenta. Después de que la captura cerró su última sesión y esperó, `sbx ls` mostró `m101-demo` como `stopped`, y `daemon.log` da la razón.
 
 ```listing
 title: el daemon detiene una sandbox ociosa
@@ -176,7 +176,7 @@ id: fig-2-1
 kind: state
 title: los cuatro estados de una sandbox local
 claim: Una sandbox está ausente, en marcha, detenida o eliminada, y cada verbo sbx de esta sección la mueve por exactamente una arista.
-caption: Lee de izquierda a derecha. Las flechas ámbar discontinuas son cambios de estado, los nombres son las dos sandboxes de la captura, y la caja discontinua no tiene ninguna microVM en marcha. De capture/out/04-create.txt, 04-stop.txt, 04-auto-stop.txt y 04-prune.txt.
+caption: Lee de izquierda a derecha. Las flechas ámbar discontinuas son cambios de estado, y los nombres son las dos sandboxes de la captura. La caja discontinua no tiene ninguna microVM en marcha. De capture/out/04-create.txt, 04-stop.txt, 04-auto-stop.txt y 04-prune.txt.
 ```
 
 ```takeaways

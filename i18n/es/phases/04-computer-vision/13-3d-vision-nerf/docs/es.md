@@ -54,12 +54,12 @@ Este es todo el núcleo de PointNet. Las variantes más profundas (PointNet++, P
 
 ```mermaid
 flowchart LR
-    PTS["N points<br/>(x, y, z)"] --> MLP1["shared MLP<br/>(64, 64)"]
-    MLP1 --> MLP2["shared MLP<br/>(64, 128, 1024)"]
-    MLP2 --> MAX["max pool<br/>(symmetric)"]
-    MAX --> FEAT["global feature<br/>(1024,)"]
-    FEAT --> FC["MLP classifier"]
-    FC --> CLS["class logits"]
+    PTS["N puntos<br/>(x, y, z)"] --> MLP1["MLP compartido<br/>(64, 64)"]
+    MLP1 --> MLP2["MLP compartido<br/>(64, 128, 1024)"]
+    MLP2 --> MAX["Agrupación por máximo<br/>(simétrica)"]
+    MAX --> FEAT["Característica global<br/>(1024,)"]
+    FEAT --> FC["Clasificador MLP"]
+    FC --> CLS["Logits de clase"]
 
     style MLP1 fill:#dbeafe,stroke:#2563eb
     style MAX fill:#fef3c7,stroke:#d97706
@@ -75,12 +75,12 @@ Los NeRFs (Mildenhall et al., 2020) tomaron la pregunta "¿podemos reconstruir u
 ```
 NeRF MLP:  (x, y, z, theta, phi) -> (sigma, r, g, b)
 
-To render a pixel (u, v) of a new view:
-  1. Cast a ray from the camera through pixel (u, v)
-  2. Sample points along the ray at distances t_1, t_2, ..., t_N
-  3. Query the MLP at each point
-  4. Composite the colours weighted by (1 - exp(-sigma * dt))
-  5. The sum is the rendered pixel colour
+Para renderizar un píxel (u, v) de una vista nueva:
+  1. Lanzar un rayo desde la cámara a través del píxel (u, v)
+  2. Muestrear puntos a lo largo del rayo en las distancias t_1, t_2, ..., t_N
+  3. Consultar el MLP en cada punto
+  4. Componer los colores ponderados por (1 - exp(-sigma * dt))
+  5. La suma es el color del píxel renderizado
 ```
 
 Una función de pérdida compara el píxel renderizado con el píxel de ground truth en las fotos de entrenamiento. La retropropagación a través del paso de renderizado actualiza el MLP. Sin ground truth 3D, sin geometría explícita — la escena queda almacenada en los pesos del MLP.
@@ -157,7 +157,7 @@ class PointNet(nn.Module):
         )
 
     def forward(self, x):
-        # x: (N, 3, num_points) — transposed for Conv1d
+        # x: (N, 3, num_points), transpuesta para Conv1d
         x = self.mlp1(x)
         x = self.mlp2(x)
         x = torch.max(x, dim=-1)[0]       # (N, 1024)

@@ -34,7 +34,7 @@ const SECTION = `# What demo is for
 
 > A demo exists so that tests have something small to render.
 
-Your test needs a manual. When you finish this section, you can render one and check it.
+Your test needs a manual. Al terminar esta sección puedes renderarlo y comprobarlo.
 
 ## The rule
 
@@ -95,7 +95,7 @@ function manifest(overrides = {}) {
     quoteSources: { spec: 'research/sources/spec.md' },
     front: 'front.md',
     parts: [{ number: 1, title: 'The Model', thesis: 'One idea.', accent: 'blue', sections: [{ id: '1.1', file: 'sections/1-1-intro.md' }] }],
-    reference: { title: 'Reference', sections: [{ id: 'R.1', file: 'sections/r-1-figures.md' }] },
+    reference: { title: 'Referencia', sections: [{ id: 'R.1', file: 'sections/r-1-figures.md' }] },
     ...overrides,
   }, null, 2);
 }
@@ -180,12 +180,12 @@ test('evidence is linked to the repository, never printed', () => {
   const manual = manuals.loadManual(path.join(__dirname, '..', 'manuals', 'sglang-101'));
   const html = manuals.printPage(manual);
   const listing = html.match(/<figure class="m-listing">[\s\S]*?<\/figure>/)[0];
-  assert.match(listing, /<a class="m-evidence" href="https:\/\/github\.com\/rohitg00\/ai-engineering-from-scratch\/blob\/[0-9a-f]{40}\/manuals\/sglang-101\/capture\/[^"]+" target="_blank" rel="noopener">Full log<\/a>/);
+  assert.match(listing, /<a class="m-evidence" href="https:\/\/github\.com\/rohitg00\/ai-engineering-from-scratch\/blob\/[0-9a-f]{40}\/manuals\/sglang-101\/capture\/[^"]+" target="_blank" rel="noopener">Registro completo<\/a>/);
   assert.doesNotMatch(listing.replace(/href="[^"]*"/g, ''), /capture\//);
-  assert.match(html, /<a class="m-evidence" href="[^"]+\/summary\/l4\.json"[^>]*>Raw runs<\/a>/);
-  assert.match(html, /<a class="m-evidence" href="[^"]+\/summary\/l4-throttled\.json"[^>]*>Raw runs<\/a>/);
+  assert.match(html, /<a class="m-evidence" href="[^"]+\/summary\/l4\.json"[^>]*>Runs crudos<\/a>/);
+  assert.match(html, /<a class="m-evidence" href="[^"]+\/summary\/l4-throttled\.json"[^>]*>Runs crudos<\/a>/);
   assert.match(html, /<td>plain-48-s2<\/td>/);
-  assert.match(html, /<td>true-on-policy<\/td><td>see the section<\/td><td>1<\/td><td>none, the job stopped before its first rollout<\/td>/);
+  assert.match(html, /<td>true-on-policy<\/td><td>ve la sección<\/td><td>1<\/td><td>ninguna, el trabajo se detuvo antes de su primer rollout<\/td>/);
   for (const [, kind, rel] of html.matchAll(/github\.com\/rohitg00\/ai-engineering-from-scratch\/(blob|tree)\/main\/([^"]+)"/g)) {
     const full = path.join(__dirname, '..', rel);
     assert.ok(fs.existsSync(full), rel);
@@ -280,7 +280,7 @@ test('sentences that open with code, a quote, or a section sign count on their o
 });
 
 test('audit enforces section shape', () => {
-  const shapeless = SECTION.replace('When you finish this section, you can render one and check it.', 'It renders.').replace(/```takeaways[\s\S]*?```\n/, '').replace(/\nSources:.*\n$/, '\n');
+  const shapeless = SECTION.replace('Al terminar esta sección puedes renderarlo y comprobarlo.', 'It renders.').replace(/```takeaways[\s\S]*?```\n/, '').replace(/\nSources:.*\n$/, '\n');
   const found = rules(fixture({ 'sections/1-1-intro.md': shapeless }).dir);
   for (const rule of ['outcome', 'takeaways', 'sources']) assert.ok(found.has(rule), `expected ${rule}`);
 });
@@ -465,7 +465,7 @@ test('print and web editions carry the author, license, and colophon', () => {
   const manual = manuals.loadManual(dir);
   const print = manuals.printPage(manual);
   assert.match(print, /<meta name="author" content="Rohit Ghumare">/);
-  assert.match(print, /<span class="m-kicker m-copy">© 2026 Rohit Ghumare · MIT license<\/span>/);
+  assert.match(print, /<span class="m-kicker m-copy">© 2026 Rohit Ghumare · licencia MIT<\/span>/);
   assert.match(print, /class="m-cover-edition"/);
   assert.match(print, /id="colophon"/);
   const site = tempDir('manuals-colophon-');

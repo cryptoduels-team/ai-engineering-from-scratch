@@ -2,10 +2,10 @@
 
 > Un agente se topa con un muro. La jugada inteligente no es un agente más grande - es más agentes.
 
-**Type:** Learn
-**Languages:** TypeScript
-**Prerequisites:** Fase 14 (Ingeniería de agentes)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** TypeScript
+**Prerrequisitos:** Fase 14 (Ingeniería de agentes)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

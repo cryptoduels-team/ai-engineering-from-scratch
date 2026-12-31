@@ -1,97 +1,104 @@
-# Contributing
+# Contribuir
 
-Lessons, manuals, cheat sheets, practice problems, projects, translations, fixes,
-outputs: all welcome. One contribution per pull request keeps reviews fast and
-lets contributor counts and credit work correctly.
+Lecciones, manuales, hojas de trucos, problemas de práctica, proyectos, traducciones,
+correcciones, outputs: todo es bienvenido. Una contribución por pull request mantiene
+las revisiones rápidas y hace que los conteos y el crédito de contribuidores funcionen
+correctamente.
 
-[AGENTS.md](AGENTS.md) is the full operating manual for this repo, for people
-and for AI agents. Read it before your first pull request. This page is the
-short map: what you can add, where the deeper rules live, and which commands
-to run before you push.
+[AGENTS.md](AGENTS.md) es el manual de operación completo de este repo, para personas
+y para agentes de IA. Léelo antes de tu primer pull request. Esta página es el mapa
+corto: qué puedes añadir, dónde viven las reglas más profundas y qué comandos
+ejecutar antes de hacer push.
 
-## Important: the README and ROADMAP feed the website
+## Importante: el README y el ROADMAP alimentan el sitio web
 
-`site/build.js` parses `README.md`, `ROADMAP.md`, and `glossary/terms.md` to
-generate `site/data.js`. These patterns must stay intact in any pull request
-that touches those files:
+`site/build.js` analiza `README.md`, `ROADMAP.md` y `glossary/terms.md` para
+generar `site/data.js`. Estos patrones deben permanecer intactos en cualquier pull
+request que toque esos archivos:
 
-- Phase headers in either `### Phase N: Name \`X lessons\`` form or the
-  `<details><summary><b>Phase N ...</b> ... <code>X lessons</code> ... <em>Description</em></summary>`
-  form. Copy an existing header line when you add one.
-- Lesson tables with the column shape `| # | Lesson | Type | Lang |` (or
-  `| # | Project | Combines | Lang |` for capstone tables). The `Lang` column
-  accepts plain text (`Python, TypeScript`) or the legacy emoji flags
-  (`🐍 🟦 🦀 🟣 ⚛️`); both are parser-equivalent.
-- Lesson rows link to the lesson folder: `[Title](phases/NN-phase/MM-lesson/)`.
-  The site takes the lesson URL from that link.
-- ROADMAP status glyphs (`✅`, `🚧`, `⬚`) on phase headers and lesson rows.
-  Do not replace them with text. The parser keys off the exact characters.
+- Encabezados de fase, en la forma `### Phase N: Name \`X lessons\`` o en la forma
+  `<details><summary><b>Phase N ...</b> ... <code>X lessons</code> ... <em>Description</em></summary>`.
+  Copia una línea de encabezado existente cuando añadas una.
+- Tablas de lecciones con la forma de columnas `| # | Lesson | Type | Lang |` (o
+  `| # | Project | Combines | Lang |` para las tablas de proyecto final). La columna
+  `Lang` acepta texto plano (`Python, TypeScript`) o las banderas emoji heredadas
+  (`🐍 🟦 🦀 🟣 ⚛️`); ambas son equivalentes para el analizador.
+- Las filas de lección enlazan a la carpeta de la lección: `[Title](phases/NN-phase/MM-lesson/)`.
+  El sitio toma la URL de la lección de ese enlace.
+- Los glifos de estado del ROADMAP (`✅`, `🚧`, `⬚`) en los encabezados de fase y en
+  las filas de lección. No los reemplaces por texto. El analizador depende de los
+  caracteres exactos.
 
-Run `node site/build.js` after editing those files. `git diff site/data.js`
-should show only the timestamp change if your edit was structural-safe. Then
-restore it with `git checkout -- site/data.js`: CI rebuilds it on every push
-to main, so it never goes in a pull request.
+Ejecuta `node site/build.js` después de editar esos archivos. `git diff site/data.js`
+solo debería mostrar el cambio de marca de tiempo si tu edición era estructuralmente
+segura. Luego restáuralo con `git checkout -- site/data.js`: la CI lo reconstruye en
+cada push a main, así que nunca va en un pull request.
 
-## Code blocks
+<a id="code-blocks"></a>
 
-Every fenced code block needs a language tag. The tag sets how the site shows
-the block and what its Copy button copies:
+## Bloques de código
 
-| Tag | Use it for | The page shows |
+Todo bloque de código cercado necesita una etiqueta de lenguaje. La etiqueta
+determina cómo muestra el sitio el bloque y qué copia su botón Copy:
+
+| Etiqueta | Úsala para | La página muestra |
 |---|---|---|
-| `bash`, `python`, `json` and other languages | commands or code that the reader runs or pastes | highlighted code with a Copy button |
-| `console` | a terminal session: each command starts with `$ `, and output lines have no prompt | the prompt, the command and the output in different colours. Copy copies the commands only |
-| `text` | program output, logs and plain text | output with no Copy button |
-| `ansi` | logs that keep their ANSI colour codes | coloured output with no Copy button |
+| `bash`, `python`, `json` y otros lenguajes | comandos o código que el lector ejecuta o pega | código resaltado con un botón Copy |
+| `console` | una sesión de terminal: cada comando empieza por `$ `, y las líneas de salida no llevan prompt | el prompt, el comando y la salida en distintos colores. Copy copia solo los comandos |
+| `text` | salida de programas, logs y texto plano | salida sin botón Copy |
+| `ansi` | logs que conservan sus códigos de color ANSI | salida con color y sin botón Copy |
 
-Do not put a `$ ` prompt in a `bash` block. Use `console` for a session, or
-remove the prompts. Practice pages, cheat sheets and manuals are highlighted at
-build time by `site/lib/code.js`. Lessons are highlighted in the browser and
-use the same block markup.
+No pongas un prompt `$ ` dentro de un bloque `bash`. Usa `console` para una sesión,
+o quita los prompts. Las páginas de práctica, las hojas de trucos y los manuales se
+resaltan en tiempo de construcción con `site/lib/code.js`. Las lecciones se resaltan
+en el navegador y usan el mismo marcado de bloque.
 
-## Ways to contribute
+## Formas de contribuir
 
-### 1. Add a new lesson
+### 1. Añadir una lección nueva
 
-Each lesson lives in `phases/NN-phase-name/MM-lesson-name/`:
+Cada lección vive en `phases/NN-phase-name/MM-lesson-name/`:
 
-| Path | What it holds |
+| Ruta | Qué contiene |
 |---|---|
-| `docs/en.md` | Lesson documentation (required) |
-| `code/` | `main.<lang>` for each language in the Languages field |
-| `code/tests/` | 5 or more tests, run with the language's stdlib runner |
-| `quiz.json` | 6 questions: 1 pre, 3 check, 2 post |
-| `notebook/` | Jupyter notebook for experimentation (optional) |
-| `outputs/` | Prompts, skills, or agents this lesson produces (if applicable) |
+| `docs/en.md` | Documentación de la lección (obligatoria) |
+| `code/` | `main.<lang>` para cada lenguaje del campo Languages |
+| `code/tests/` | 5 pruebas o más, ejecutadas con el runner de la biblioteca estándar del lenguaje |
+| `quiz.json` | 6 preguntas: 1 previa, 3 de control, 2 posteriores |
+| `notebook/` | Cuaderno de Jupyter para experimentar (opcional) |
+| `outputs/` | Prompts, habilidades o agentes que produce esta lección (si aplica) |
 
-`scripts/scaffold-lesson.sh <phase-dir> <lesson-slug> "<Title>"` creates the
-folders and a `docs/en.md` skeleton. [LESSON_TEMPLATE.md](LESSON_TEMPLATE.md)
-has the section order (The Problem, The Concept, Build It, Use It, Ship It,
-Exercises). The [Lesson contract](AGENTS.md#lesson-contract) in AGENTS.md has
-the exact frontmatter (`**Type:**`, `**Languages:**`, `**Prerequisites:**`,
-`**Time:**`), the `quiz.json` schema, and the rules for `code/`.
+`scripts/scaffold-lesson.sh <phase-dir> <lesson-slug> "<Title>"` crea las carpetas y
+un esqueleto de `docs/en.md`. [LESSON_TEMPLATE.md](LESSON_TEMPLATE.md) tiene el orden
+de las secciones (The Problem, The Concept, Build It, Use It, Ship It, Exercises). El
+[contrato de lecciones](AGENTS.md#lesson-contract) en AGENTS.md tiene el frontmatter
+exacto (`**Type:**`, `**Languages:**`, `**Prerequisites:**`, `**Time:**`), el esquema
+de `quiz.json` y las reglas para `code/`.
 
-Then:
+Luego:
 
-- Add the lesson row to `README.md` and its status row to `ROADMAP.md`.
-- Add the lesson to a topic in `cheatsheets/topics.yaml`. The cheat sheet
-  check fails when a lesson has no topic (see [Cheat sheets](#4-cheat-sheets)).
-- Add a term to `glossary/terms.md` when more than one lesson uses it.
+- Añade la fila de la lección a `README.md` y su fila de estado a `ROADMAP.md`.
+- Añade la lección a un tema en `cheatsheets/topics.yaml`. La comprobación de hojas
+  de trucos falla cuando una lección no tiene tema (ver
+  [Hojas de trucos](#4-cheat-sheets)).
+- Añade un término a `glossary/terms.md` cuando más de una lección lo use.
 
-Quizzes: keep the distractors comparable in length to the correct option, and
-spread the correct answers across positions. `python3 scripts/check_quiz_bias.py --check`
-and `python3 scripts/debias_quizzes.py --check` gate both in CI.
+Cuestionarios: mantén los distractores con una longitud comparable a la opción
+correcta y reparte las respuestas correctas entre las posiciones.
+`python3 scripts/check_quiz_bias.py --check` y
+`python3 scripts/debias_quizzes.py --check` controlan ambas cosas en la CI.
 
-Math: write formulas as LaTeX (`$...$` inline, `$$...$$` for a block) outside
-code. `python3 scripts/find_plain_math.py --phase NN --list` reports plain-text
-math that could be LaTeX. `node scripts/check_lesson_math.js --katex <path to katex.min.js> NN`
-renders every formula in a phase with the KaTeX build pinned in
-`site/lesson.html`, and `node --test site/test_lesson_math.js` runs in CI.
+Matemáticas: escribe las fórmulas como LaTeX (`$...$` en línea, `$$...$$` para un
+bloque) fuera del código. `python3 scripts/find_plain_math.py --phase NN --list`
+informa de las matemáticas en texto plano que podrían ser LaTeX.
+`node scripts/check_lesson_math.js --katex <path to katex.min.js> NN` renderiza todas
+las fórmulas de una fase con el build de KaTeX fijado en `site/lesson.html`, y
+`node --test site/test_lesson_math.js` se ejecuta en la CI.
 
-### 2. Figures for lessons
+### 2. Figuras para lecciones
 
-Diagrams are Mermaid or SVG only, never ASCII or box-drawing art. A lesson
-embeds a registered figure with a `figure` fence:
+Los diagramas son solo Mermaid o SVG, nunca arte ASCII ni de dibujo de cajas. Una
+lección incrusta una figura registrada con un bloque `figure`:
 
 ````text
 ```figure
@@ -99,9 +106,9 @@ ctc-collapse
 ```
 ````
 
-The figure ids are registered with `LF.register` in the `site/figures-*.js`
-files. An isometric machine that follows the Build It steps is one entry in
-`MACHINES` in `site/figures-iso.js`, embedded as:
+Los ids de figura se registran con `LF.register` en los archivos `site/figures-*.js`.
+Una máquina isométrica que sigue los pasos de Build It es una entrada en `MACHINES`
+dentro de `site/figures-iso.js`, incrustada así:
 
 ````text
 ```figure
@@ -109,38 +116,40 @@ iso-machine {"machine":"self-attention"}
 ```
 ````
 
-`node --test site/test_lesson_walkthrough.js` covers the step sync.
-`node scripts/audit_lesson_figures.js` mounts every lesson figure in Chrome at
-desktop and phone width and must print `TOTAL 0`: no label overlaps another or
-leaves the drawing, no text renders under 9 px (with 0.5 px allowed for rounding), and no drawing scrolls
-sideways at desktop width. It needs `CHROME_PATH` and `puppeteer-core` on
-`NODE_PATH`; `--only <name>` checks one figure and `--shots <dir>` saves a
-picture of each failing one. The skills
-in `skills/` describe the house look: `blueprint-figure` for static SVG,
-`motion-figure` for animated and interactive figures, `isometric-explainer`
-for full machine pages, and `course-style` for colour tokens and prose rules.
+`node --test site/test_lesson_walkthrough.js` cubre la sincronización de pasos.
+`node scripts/audit_lesson_figures.js` monta cada figura de lección en Chrome a ancho
+de escritorio y de teléfono y debe imprimir `TOTAL 0`: ninguna etiqueta solapa otra ni
+sale del dibujo, ningún texto se renderiza por debajo de 9 px (con 0,5 px permitidos
+por redondeo) y ningún dibujo se desplaza horizontalmente a ancho de escritorio.
+Necesita `CHROME_PATH` y `puppeteer-core` en `NODE_PATH`; `--only <name>` comprueba
+una sola figura y `--shots <dir>` guarda una captura de cada una que falla. Las
+habilidades en `skills/` describen el estilo de la casa: `blueprint-figure` para SVG
+estático, `motion-figure` para figuras animadas e interactivas, `isometric-explainer`
+para páginas de máquina completas, y `course-style` para los tokens de color y las
+reglas de prosa.
 
-### 3. Write or extend a 101 manual
+### 3. Escribir o extender un manual 101
 
-A manual under `manuals/<id>/` explains one subject at one pinned version.
-[manuals/AUTHORING.md](manuals/AUTHORING.md) is the contract: manual and
-section shape, the markdown subset, figure kinds and colours, the capture kit,
-and the prose limits. The short version:
+Un manual bajo `manuals/<id>/` explica un tema en una versión fijada.
+[manuals/AUTHORING.md](manuals/AUTHORING.md) es el contrato: la forma del manual y de
+las secciones, el subconjunto de markdown, los tipos de figura y los colores, el kit
+de captura y los límites de prosa. En resumen:
 
-- Every listing is cut from a capture file. The capture kit runs offline with
-  `python3 capture/run.py` and checks for drift with `python3 capture/run.py --check`,
-  both from the manual directory, as declared in `manual.json`.
-- Figures are drawn with the figure kit, `manuals/_shared/figkit.js`. Save the
-  source as `figures/src/<figure-id>.js` and run
-  `node manuals/_shared/figkit.js build manuals/<id>`. The audit fails when a
-  committed SVG differs from its source.
-- `status` in `manual.json` is `draft` or `ready`. A draft builds at
-  `/manual-<id>.html` with `noindex` and is not listed. A ready manual is
-  listed on the manuals page, gets a PDF on each release, and needs
+- Cada listado se corta de un archivo de captura. El kit de captura funciona sin
+  conexión con `python3 capture/run.py` y comprueba la deriva con
+  `python3 capture/run.py --check`, ambos desde el directorio del manual, según se
+  declara en `manual.json`.
+- Las figuras se dibujan con el kit de figuras, `manuals/_shared/figkit.js`. Guarda
+  la fuente como `figures/src/<figure-id>.js` y ejecuta
+  `node manuals/_shared/figkit.js build manuals/<id>`. La auditoría falla cuando un
+  SVG versionado difiere de su fuente.
+- `status` en `manual.json` es `draft` o `ready`. Un borrador se construye en
+  `/manual-<id>.html` con `noindex` y no aparece en la lista. Un manual listo aparece
+  en la página de manuales, obtiene un PDF en cada release y necesita
   `manuals/<id>/README.md`.
-- The build writes the manual page, one page per section under
-  `/manual-<id>/`, the manuals index, and `site/manuals-data.js`. All of them
-  are generated on deploy and never committed.
+- La construcción escribe la página del manual, una página por sección bajo
+  `/manual-<id>/`, el índice de manuales y `site/manuals-data.js`. Todos ellos se
+  generan al desplegar y nunca se versionan.
 
 ```bash
 node --test site/test_manuals.js
@@ -148,87 +157,92 @@ node site/build-manuals.js --drafts
 node scripts/audit_manuals.js --manual <id>    # must report TOTAL 0
 ```
 
-The `write-manual` skill in `skills/` walks through the same contract.
+La habilidad `write-manual` en `skills/` recorre el mismo contrato.
 
-### 4. Cheat sheets
+<a id="4-cheat-sheets"></a>
 
-A cheat sheet is one topic in `cheatsheets/<id>.md`, with an evidence file in
-`cheatsheets/evidence/<id>.md` and an entry in `cheatsheets/topics.yaml`.
-[cheatsheets/AUTHORING.md](cheatsheets/AUTHORING.md) has the block types, the
-fact rules, and the quality rubric.
+### 4. Hojas de referencia
+
+Una hoja de trucos es un tema en `cheatsheets/<id>.md`, con un archivo de evidencia en
+`cheatsheets/evidence/<id>.md` y una entrada en `cheatsheets/topics.yaml`.
+[cheatsheets/AUTHORING.md](cheatsheets/AUTHORING.md) tiene los tipos de bloque, las
+reglas de hechos y la rúbrica de calidad.
 
 ```bash
 node --test site/test_cheatsheets.js site/test_cheatsheet_topics.js scripts/cheatsheets/test_generate.js
 node site/build-cheatsheets.js --check            # coverage, facts, evidence, links, page count
 node site/build-cheatsheets.js --check-quality    # quality rubric on every sheet
-node site/build-cheatsheets.js --status           # missing and stale sheets
+node site/build-cheatsheets.js --status           # hojas ausentes o desactualizadas
 ```
 
-Most sheets are written by the generator. The `Cheat sheets generate` workflow
-runs once a week, writes the missing and stale topics with
-`scripts/cheatsheets/generate.js`, runs the gates, and opens a pull request for
-review. It has cost guards: Haiku by default with one escalation to Sonnet,
-Opus only on a manual run, at most 5 topics and 600,000 tokens per run in CI,
-and no scheduled run while another cheat sheet pull request is open. To write
-one sheet locally, set `ANTHROPIC_API_KEY`, install `@anthropic-ai/sdk`, and
-run `node scripts/cheatsheets/generate.js <id>`. Pass `--limit` and
-`--token-budget` to cap a local run.
+La mayoría de las hojas las escribe el generador. El workflow `Cheat sheets generate`
+se ejecuta una vez por semana, escribe los temas que faltan y los obsoletos con
+`scripts/cheatsheets/generate.js`, ejecuta las compuertas y abre un pull request para
+revisión. Tiene protecciones de costo: Haiku por defecto con una sola escalada a
+Sonnet, Opus solo en una ejecución manual, como máximo 5 temas y 600 000 tokens por
+ejecución en la CI, y ninguna ejecución programada mientras haya otro pull request de
+hoja de trucos abierto. Para escribir una hoja localmente, define
+`ANTHROPIC_API_KEY`, instala `@anthropic-ai/sdk` y ejecuta
+`node scripts/cheatsheets/generate.js <id>`. Pasa `--limit` y `--token-budget` para
+limitar una ejecución local.
 
-### 5. Practice problems and projects
+### 5. Problemas de práctica y proyectos
 
-- A practice problem lives in `practice/<id>/`. Read
-  [practice/AUTHORING.md](practice/AUTHORING.md), then run
-  `python3 scripts/practice/validate.py <id> --write` and
-  `python3 scripts/practice/validate.py`. The `Practice problems generate`
-  workflow drafts problems from lesson paths on a manual run, with the same
-  model choice and token budget inputs as the cheat sheet generator.
-- A project lives in `projects/<id>/`. Read
-  [projects/AUTHORING.md](projects/AUTHORING.md), then run
-  `python3 scripts/project_test.py <id> --all --solution --strict` and
-  `node site/build-projects.js --strict`. Unbuilt ideas go in
-  `projects/roadmap.json` under `planned`.
+- Un problema de práctica vive en `practice/<id>/`. Lee
+  [practice/AUTHORING.md](practice/AUTHORING.md) y luego ejecuta
+  `python3 scripts/practice/validate.py <id> --write` y
+  `python3 scripts/practice/validate.py`. El workflow `Practice problems generate`
+  redacta problemas a partir de rutas de lecciones en una ejecución manual, con las
+  mismas entradas de elección de modelo y presupuesto de tokens que el generador de
+  hojas de trucos.
+- Un proyecto vive en `projects/<id>/`. Lee
+  [projects/AUTHORING.md](projects/AUTHORING.md) y luego ejecuta
+  `python3 scripts/project_test.py <id> --all --solution --strict` y
+  `node site/build-projects.js --strict`. Las ideas sin construir van en
+  `projects/roadmap.json` bajo `planned`.
 
-### 6. Translations
+### 6. Traducciones
 
-English is canonical. Read [docs/i18n.md](docs/i18n.md) before you translate.
+El inglés es la fuente canónica. Lee [docs/i18n.md](docs/i18n.md) antes de traducir.
 
-- **Lesson translations are never committed to `main`.** They live on the
-  `translations` branch at `i18n/<lang>/phases/<phase>/<lesson>/docs/<lang>.md`.
-  Do not add `zh.md` or other locale files next to `docs/en.md`.
-- **Automatic languages** have `ci: true` in `languages.json`. The `translate`
-  workflow (`.github/workflows/translate.yml`) translates their lessons with
-  NLLB-200 inside the runner after each push to main that changes a
-  `docs/en.md`. Do not hand-edit those files; fix the English instead.
-- **Contributor-maintained languages** have `site: true`, such as `zh-TW`.
-  Send reviewed lesson translations as a pull request against the
-  `translations` branch. The workflow keeps them and does not overwrite them
-  when the English changes.
-- **The freshness table** in each translate run summary lists current, stale,
-  missing, and orphaned lessons per language. For a contributor-maintained
-  language, the stale rows are the translations to update after an English
-  fix. Run it locally with
+- **Las traducciones de lecciones nunca se versionan en `main`.** Viven en la rama
+  `translations` en `i18n/<lang>/phases/<phase>/<lesson>/docs/<lang>.md`. No añadas
+  `zh.md` ni otros archivos de idioma junto a `docs/en.md`.
+- **Los idiomas automáticos** tienen `ci: true` en `languages.json`. El workflow
+  `translate` (`.github/workflows/translate.yml`) traduce sus lecciones con NLLB-200
+  dentro del runner después de cada push a main que cambia un `docs/en.md`. No edites
+  esos archivos a mano; corrige el inglés en su lugar.
+- **Los idiomas mantenidos por contribuidores** tienen `site: true`, como `zh-TW`.
+  Envía las traducciones de lecciones revisadas como un pull request contra la rama
+  `translations`. El workflow las conserva y no las sobrescribe cuando cambia el
+  inglés.
+- **La tabla de frescura** de cada resumen de ejecución de translate lista las
+  lecciones actuales, obsoletas, faltantes y huérfanas por idioma. Para un idioma
+  mantenido por contribuidores, las filas obsoletas son las traducciones que hay que
+  actualizar tras una corrección en inglés. Ejecútala localmente con
   `git fetch origin translations:refs/remotes/origin/translations && python3 scripts/translation_freshness.py`.
-- **README translations** are full documents on `main` at
-  `i18n/<lang>/README.md`. When you change the English README, update every
-  locale and run `python3 scripts/build_readme_i18n.py --check` and
+- **Las traducciones del README** son documentos completos en `main` en
+  `i18n/<lang>/README.md`. Cuando cambies el README en inglés, actualiza todos los
+  idiomas y ejecuta `python3 scripts/build_readme_i18n.py --check` y
   `python3 scripts/test_audit_readme_locales.py`.
-- **To propose a new language**, open a pull request that adds its entry to
-  `languages.json` with its FLORES-200 `nllb` code, as
-  [Add a language](docs/i18n.md#add-a-language) describes. A new README
-  language must be a complete translation and joins `FULL_LOCALES` in
-  `scripts/audit_readme_locales.py`. Open an issue first if you are unsure
-  whether it should be automatic or contributor-maintained.
+- **Para proponer un idioma nuevo**, abre un pull request que añada su entrada a
+  `languages.json` con su código FLORES-200 `nllb`, como describe
+  [Add a language](docs/i18n.md#add-a-language). Un idioma nuevo del README debe ser
+  una traducción completa y se suma a `FULL_LOCALES` en
+  `scripts/audit_readme_locales.py`. Abre primero un issue si no tienes claro si debe
+  ser automático o mantenido por contribuidores.
 
-Certification lessons and manuals stay English-only.
+Las lecciones de certificación y los manuales son solo en inglés.
 
-### 7. Add an output
+### 7. Añadir un artefacto
 
-If a lesson should produce a reusable prompt, skill, agent, or MCP server:
+Si una lección debe producir un prompt, una habilidad, un agente o un servidor MCP
+reutilizables:
 
-1. Create it in the lesson's `outputs/` folder
-2. Add a reference in the top-level `outputs/` index
+1. Créalo en la carpeta `outputs/` de la lección
+2. Añade una referencia en el índice de nivel superior `outputs/`
 
-**Prompt format:**
+**Formato del prompt:**
 
 ```markdown
 ---
@@ -238,10 +252,10 @@ phase: 14
 lesson: 01
 ---
 
-[System prompt or template here]
+[Aquí va el mensaje de sistema o la plantilla]
 ```
 
-**Skill format:**
+**Formato de la habilidad:**
 
 ```markdown
 ---
@@ -253,12 +267,12 @@ lesson: 01
 tags: [agents, loops]
 ---
 
-[Skill content here]
+[Aquí va el contenido de la habilidad]
 ```
 
-### 8. Site work
+### 8. Trabajo en el sitio
 
-The site is static. Build it and run its tests before you push:
+El sitio es estático. Constrúyelo y ejecuta sus pruebas antes de hacer push:
 
 ```bash
 npm install --no-audit --no-fund
@@ -266,27 +280,29 @@ node site/build.js
 node --test site/test_*.js
 ```
 
-`npm install` gets the pinned build tools from `package.json`: Shiki for code
-highlighting and Pagefind for the search index. Without them the build still
-runs: code blocks fall back to the regex highlighter and the search index is
-skipped. Do not commit `package-lock.json`. `node site/build-search.js` writes
-the search index to `site/pagefind/` after the manuals build.
+`npm install` obtiene las herramientas de construcción fijadas desde `package.json`:
+Shiki para el resaltado de código y Pagefind para el índice de búsqueda. Sin ellas la
+construcción sigue funcionando: los bloques de código vuelven al resaltador de
+expresiones regulares y se omite el índice de búsqueda. No versiones
+`package-lock.json`. `node site/build-search.js` escribe el índice de búsqueda en
+`site/pagefind/` después de la construcción de manuales.
 
-`site/build.js` also bundles the Playground with esbuild. The sources in
-`site/playground/` become `site/playground/dist/`, with a content hash in
-every file name, and `site/playground-map.json` lists the code files of each
-lesson, whether it runs in the browser (from `scripts/playground/compat.json`),
-and the bundle file names. A lesson page reads the map and loads the bundle
-only when the learner selects Run in browser. Without esbuild the build skips
-both, and lesson pages show the local commands only.
-`node site/build-playground.js --budget-kb=250` builds the Playground alone and
-fails when its main chunk is over the gzip budget.
+`site/build.js` también empaqueta el Playground con esbuild. Las fuentes en
+`site/playground/` pasan a `site/playground/dist/`, con un hash de contenido en cada
+nombre de archivo, y `site/playground-map.json` lista los archivos de código de cada
+lección, si se ejecuta en el navegador (desde `scripts/playground/compat.json`) y los
+nombres de archivo del paquete. La página de una lección lee el mapa y carga el
+paquete solo cuando el aprendiz elige Run in browser. Sin esbuild la construcción
+omite ambas cosas y las páginas de lección muestran solo los comandos locales.
+`node site/build-playground.js --budget-kb=250` construye el Playground por sí solo y
+falla cuando su fragmento principal supera el presupuesto de gzip.
 
-A pull request that changes lesson code also runs the Playground runtime check
-in `.github/workflows/playground.yml`. It runs every lesson in Pyodide on
-Node.js and compares each result with `scripts/playground/compat.json`. When
-the check says that the file is stale, run the lessons you changed on Node.js
-24 or later, write the new result, and commit `compat.json`:
+Un pull request que cambia código de lección también ejecuta la comprobación del
+runtime del Playground en `.github/workflows/playground.yml`. Ejecuta cada lección en
+Pyodide sobre Node.js y compara cada resultado con `scripts/playground/compat.json`.
+Cuando la comprobación dice que el archivo está obsoleto, ejecuta las lecciones que
+cambiaste sobre Node.js 24 o posterior, escribe el resultado nuevo y versiona
+`compat.json`:
 
 ```bash
 npm install --no-audit --no-fund
@@ -294,39 +310,46 @@ node scripts/playground/verify.mjs --check --only 'phases/03-deep-learning-core/
 node scripts/playground/verify.mjs --write --only 'phases/03-deep-learning-core/06-optimizers'
 ```
 
-The verifier downloads the Python packages that a lesson imports from
-cdn.jsdelivr.net and keeps them in `~/.cache/pyodide-packages`.
+El verificador descarga los paquetes de Python que importa una lección desde
+cdn.jsdelivr.net y los guarda en `~/.cache/pyodide-packages`.
 
-`site/build.js` writes `site/data.js` and many other generated files
-(sitemaps, `site/langs.js`, the agent pages, hubs, and more; `.gitignore`
-lists them). Never commit `site/data.js`; CI rebuilds it on every push to
-main. A new static page needs an entry in `PAGES` in `lib/og-cards.js` for
-its social card, as [Social cards](AGENTS.md#social-cards) describes.
+`site/build.js` escribe `site/data.js` y muchos otros archivos generados (sitemaps,
+`site/langs.js`, las páginas de agentes, hubs y más; `.gitignore` los lista). Nunca
+versionees `site/data.js`; la CI lo reconstruye en cada push a main. Una página
+estática nueva necesita una entrada en `PAGES` dentro de `lib/og-cards.js` para su
+tarjeta social, como describe [Social cards](AGENTS.md#social-cards).
 
-### 9. Fix bugs or improve existing lessons
+### 9. Corregir errores o mejorar lecciones existentes
 
-- Fix code that doesn't run
-- Improve explanations
-- Add better diagrams
-- Update outdated information
+- Corrige código que no se ejecuta
+- Mejora las explicaciones
+- Añade mejores diagramas
+- Actualiza la información desactualizada
 
-## Guidelines
+## Guías
 
-- **Code must run.** Every code file should execute without errors with the listed dependencies.
-- **No inline comments in code.** The only comment is the short header that
-  names the lesson doc and its spec sources. Use the docs for explanation.
-- **Stdlib first.** Use only the dependencies on the [allowlist](AGENTS.md#dependencies).
-- **Best language for the job.** Don't force Python where TypeScript or Rust is the better choice.
-- **Build from scratch first.** Always implement the concept from first principles before showing the framework version.
-- **Keep it practical.** Theory serves practice, not the other way around.
-- **No AI slop.** Write like a human. Be direct. Cut filler.
+- **El código debe ejecutarse.** Cada archivo de código debe ejecutarse sin errores
+  con las dependencias listadas.
+- **Sin comentarios en línea en el código.** El único comentario es la cabecera corta
+  que nombra el doc de la lección y sus fuentes de especificación. Usa la
+  documentación para explicar.
+- **La biblioteca estándar primero.** Usa solo las dependencias de la
+  [lista permitida](AGENTS.md#dependencies).
+- **El mejor lenguaje para el trabajo.** No fuerces Python donde TypeScript o Rust
+  son la mejor opción.
+- **Construir desde cero primero.** Implementa siempre el concepto desde primeros
+  principios antes de mostrar la versión con framework.
+- **Mantenlo práctico.** La teoría sirve a la práctica, no al revés.
+- **Nada de relleno de IA.** Escribe como una persona. Sé directo. Corta el relleno.
 
-## Checks before you push
+<a id="checks-before-you-push"></a>
 
-Run the checks for what you changed. CI runs the same ones.
+## Comprobaciones antes de enviar los cambios
+
+Ejecuta las comprobaciones de lo que cambiaste. La CI ejecuta las mismas.
 
 ```bash
-python3 scripts/audit_lessons.py                  # every lesson; add --phase N for one phase
+python3 scripts/audit_lessons.py                  # todas las lecciones; añade --phase N para una sola fase
 python3 scripts/run_lesson_tests.py --phase NN-phase-name   # each lesson's own tests
 python3 scripts/audit_certifications.py           # when certifications/ changes
 node --test site/test_manuals.js && node scripts/audit_manuals.js --manual <id>   # manuals
@@ -334,48 +357,48 @@ node site/build-cheatsheets.js --check && node site/build-cheatsheets.js --check
 node site/build.js && node --test site/test_*.js  # site
 ```
 
-`run_lesson_tests.py` skips lessons whose tests need a scientific dependency
-you have not installed, and runs the rest.
+`run_lesson_tests.py` omite las lecciones cuyas pruebas necesitan una dependencia
+científica que no hayas instalado, y ejecuta las demás.
 
-## Pull Request Process
+## Proceso de pull request
 
-Sponsorship changes are not accepted through contributor pull requests. Sponsor
-names, logos, links, and tier assignments are managed by the maintainer. See
-[SPONSORS.md](SPONSORS.md) for sponsorship enquiries.
+Las propuestas de los colaboradores no pueden modificar los patrocinios mediante una solicitud de incorporación de cambios (pull request).
+El responsable del mantenimiento gestiona los nombres, logotipos, enlaces y niveles de patrocinio.
+Para consultas sobre patrocinios, consulta [SPONSORS.md](SPONSORS.md).
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b add-lesson-phase3-gradient-descent`)
-3. Make your changes
-4. Run the [checks](#checks-before-you-push) for what you changed
-5. Submit a pull request with a clear description
+1. Haz un fork del repositorio
+2. Crea una rama de característica (`git checkout -b add-lesson-phase3-gradient-descent`)
+3. Haz tus cambios
+4. Ejecuta las [comprobaciones](#checks-before-you-push) de lo que cambiaste
+5. Envía un pull request con una descripción clara
 
 ### Commits
 
-Size commits by judgment, not by a fixed count. A small fix is 1 or 2 commits.
-A large change is a few logical commits, each one a step a reviewer can read
-on its own. Use conventional subjects of 72 characters or less, such as
-`feat(phase-NN/MM): <slug>`, `feat(manual/<id>): <section slug>`, or
-`fix(site): <what>`. The body explains why.
+Dimensiona los commits por criterio, no por un conteo fijo. Un arreglo pequeño lleva
+**de 1 a 2 commits**. Un cambio grande lleva unos cuantos commits lógicos, cada uno un
+paso que quien revisa puede leer por sí solo. Usa asuntos de conventional commit de
+72 caracteres o menos, como `feat(phase-NN/MM): <slug>`,
+`feat(manual/<id>): <section slug>` o `fix(site): <what>`. El cuerpo explica el porqué.
 
-Do not force-push a branch that has open review comments. A force-push
-detaches them. To catch up with main, merge it in:
+No hagas force-push a una rama que tenga comentarios de revisión abiertos. Un
+force-push los desvincula. Para ponerte al día con main, combínala:
 `git fetch origin main && git merge --no-edit origin/main`.
 
-### Review bots
+### Bots de revisión
 
-CodeRabbit and Devin review every pull request. Answer every thread they open:
-fix the finding and say what changed, or reply with the reason it does not
-apply. Then resolve the thread. A pull request with unanswered bot threads is
-not ready for a maintainer review.
+CodeRabbit y Devin revisan cada pull request. Responde a cada hilo que abran: corrige
+el hallazgo y di qué cambió, o responde con el motivo por el que no aplica. Luego
+marca el hilo como resuelto. Un pull request con hilos de bot sin responder no está
+listo para la revisión de un mantenedor.
 
-## Code of Conduct
+## Código de conducta
 
-See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Be kind, be helpful, be constructive.
+Consulta [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Sé amable, sé útil, sé constructivo.
 
-## Style
+## Estilo
 
-- Direct prose. Cut filler. Match the manual's tone, not marketing copy.
-- No decorative emojis in headings. Lang column emoji flags are the one
-  exception and only because the parser maps them.
-- Code runs as-is with the dependencies listed in the lesson.
-- Build from scratch first, framework second.
+- Prosa directa. Corta el relleno. Iguala el tono del manual, no el de marketing.
+- Sin emojis decorativos en los encabezados. Las banderas emoji de la columna Lang son
+  la única excepción y solo porque el analizador las mapea.
+- El código se ejecuta tal cual con las dependencias listadas en la lección.
+- Construir desde cero primero, framework después.

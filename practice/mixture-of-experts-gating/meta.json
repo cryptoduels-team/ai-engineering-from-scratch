@@ -1,8 +1,8 @@
 {
   "id": "mixture-of-experts-gating",
-  "title": "Enrutado MoE top-k y la pérdida de balanceo Switch",
+  "title": "Selección de expertos y pérdida de equilibrio de carga",
   "kind": "research",
-  "summary": "Enruta tokens a los k expertos principales con gates softmax renormalizados y calcula la pérdida auxiliar del Switch Transformer E por sum f_i P_i.",
+  "summary": "Dirige cada token a los k expertos principales y renormaliza los pesos de softmax. Calcula la pérdida auxiliar de Switch Transformer: E por la suma de f_i P_i.",
   "difficulty": "medium",
   "tags": [
     "mixture-of-experts",

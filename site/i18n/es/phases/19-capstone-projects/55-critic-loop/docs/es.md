@@ -2,10 +2,10 @@
 
 > Un crítico que devuelve "está bien" a la primera está roto. Un crítico que siempre devuelve "necesita trabajo" está roto. El crítico interesante es el que converge, y la convergencia hay que Ingeniarla.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 19, lecciones 50-53
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 19, lecciones 50-53
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -27,14 +27,14 @@ Cinco dimensiones dan al harness un contrato.
 
 ```mermaid
 flowchart LR
-    Draft[Paper draft] --> Critic[Critic]
+    Draft[Borrador del artículo] --> Critic[Critic]
     Critic --> Scores
-    Scores --> Clar[clarity 0-10]
-    Scores --> Nov[novelty 0-10]
-    Scores --> Ev[evidence 0-10]
-    Scores --> Meth[methodology 0-10]
-    Scores --> Rel[related-work 0-10]
-    Scores --> Revs[revision suggestions]
+    Scores --> Clar[claridad 0-10]
+    Scores --> Nov[novedad 0-10]
+    Scores --> Ev[evidencia 0-10]
+    Scores --> Meth[metodología 0-10]
+    Scores --> Rel[relacionado 0-10]
+    Scores --> Revs[sugerencias de revisión]
 ```
 
 La puntuación es un vector. El harness observa cada dimensión a lo largo de las rondas. Una revisión que mejora la claridad pero hunde la evidencia es una regresión en evidencia, y la comprobación de convergencia lo detecta. Un crítico basado solo en un modelo no puede ofrecer esa garantía.
@@ -43,11 +43,11 @@ La puntuación es un vector. El harness observa cada dimensión a lo largo de la
 
 ```mermaid
 flowchart TB
-    Critique[Critique] --> Scores[scores dict]
-    Critique --> Sugg[suggestions list]
-    Sugg --> S1[Suggestion: dimension, target, edit]
-    Critique --> Round[round int]
-    Critique --> Reason[overall reason str]
+    Critique[Critique] --> Scores[dict de puntuaciones]
+    Critique --> Sugg[lista de sugerencias]
+    Sugg --> S1[Sugerencia: dimension, target, edit]
+    Critique --> Round[ronda int]
+    Critique --> Reason[razón global str]
 ```
 
 Cada sugerencia lleva la dimensión que mejora, la sección a la que apunta y una instrucción `edit` que el revisor puede aplicar. El revisor también es un callable. La lección incluye un revisor determinista que interpreta la instrucción de edición como una operación de anexo a la sección. Un revisor dirigido por un modelo interpretaría el mismo campo como un prompt. El contrato no cambia.
@@ -58,13 +58,13 @@ El bucle del crítico termina cuando se dispara cualquiera de tres condiciones.
 
 ```mermaid
 flowchart TB
-    Start[Round n complete] --> A{All five dimensions ge target?}
-    A -- yes --> Stop1[converged: target]
-    A -- no --> B{Plateau detected?}
-    B -- yes --> Stop2[converged: plateau]
-    B -- no --> C{Round ge max?}
-    C -- yes --> Stop3[stopped: budget]
-    C -- no --> Next[Run round n plus 1]
+    Start[Ronda n completada] --> A{¿Las cinco dimensiones son >= objetivo?}
+    A -- sí --> Stop1[convergido: objetivo]
+    A -- no --> B{¿Meseta detectada?}
+    B -- sí --> Stop2[convergido: meseta]
+    B -- no --> C{¿Ronda >= máximo?}
+    C -- sí --> Stop3[detenido: presupuesto]
+    C -- no --> Next[Ejecutar ronda n + 1]
 ```
 
 El objetivo es el caso más estricto: cada una de las cinco dimensiones (claridad, novedad, evidencia, metodología, related_work) debe alcanzar `>= target_score` (por defecto `8.0`) antes de que el bucle devuelva éxito. Una media alta con una dimensión débil no basta. La detección de meseta compara la media de la ronda actual con la de la ronda anterior. Si la mejora queda por debajo de `plateau_epsilon` (por defecto `0.1`) durante dos rondas consecutivas, el bucle termina con `plateau`. El presupuesto es un límite estricto de rondas (por defecto `5`) y termina con `budget`.
@@ -80,11 +80,11 @@ Una meseta de una sola ronda es ruido. Un crítico real devuelve una puntuación
 La lección no llama a un modelo. El crítico incluido es un callable que puntúa un borrador según tres señales: longitud media del cuerpo de las secciones (claridad), número de figuras y de citas (evidencia) y un campo `originality_tag` en los metadatos del artículo (novedad). El revisor sabe cómo empujar cada puntuación al alza.
 
 ```text
-clarity      grows when the average section body length increases
-novelty      grows when originality_tag is set to "high"
-evidence     grows when a section's figure_refs is non-empty
-methodology  grows when a section titled "Method" exists with body
-related-work grows when a section titled "Related Work" exists with body
+clarity      crece cuando la longitud media del cuerpo de las secciones aumenta
+novelty      crece cuando originality_tag se establece a "high"
+evidence     crece cuando el figure_refs de una sección no está vacío
+methodology  crece cuando existe una sección titulada "Method" con cuerpo
+related-work crece cuando existe una sección titulada "Related Work" con cuerpo
 ```
 
 El revisor interpreta cada sugerencia como un anexo dirigido. Tras la ronda uno, el harness puede observar que la puntuación sube. Las pruebas usan esta propiedad para comprobar que el bucle reduce la brecha.
@@ -100,10 +100,10 @@ sequenceDiagram
     H->>C: critique(draft, round=1)
     C-->>H: Critique{scores, suggestions}
     H->>R: revise(draft, suggestions)
-    R-->>H: revised draft
-    H->>H: convergence check
+    R-->>H: borrador revisado
+    H->>H: verificación de convergencia
     alt converged
-        H-->>H: stop with reason
+        H-->>H: detener con motivo
     else continue
         H->>C: critique(draft, round=2)
     end

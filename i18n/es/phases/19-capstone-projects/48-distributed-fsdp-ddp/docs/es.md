@@ -26,15 +26,15 @@ Esta lección corre en CPU. No se asume CUDA. El backend `gloo` viene incluido e
 
 ```mermaid
 flowchart TB
-  init[rank 0 process] --> seed[seed model on rank 0]
-  init --> spawn[spawn ranks 1..N-1]
+  init[proceso 0] --> seed[inicializar la semilla del modelo en el proceso 0]
+  init --> spawn[lanzar ranks 1..N-1]
   spawn --> pg[init_process_group: backend, world_size, master_addr, master_port]
-  pg --> bcast[broadcast model parameters from rank 0]
-  bcast --> loop[training loop per rank]
-  loop --> shard[each rank: own slice of the batch]
-  shard --> fwd[forward + backward locally]
-  fwd --> ar[all_reduce gradients, divide by world_size]
-  ar --> step[optimizer.step on every rank with the same gradient]
+  pg --> bcast[distribuir los parámetros del modelo desde el proceso 0]
+  bcast --> loop[bucle de entrenamiento por proceso]
+  loop --> shard[cada proceso recibe su parte del lote]
+  shard --> fwd[propagación hacia delante y retropropagación locales]
+  fwd --> ar[all_reduce de gradientes, dividir por world_size]
+  ar --> step[optimizer.step en cada proceso con el mismo gradiente]
   step --> loop
 ```
 
@@ -56,16 +56,16 @@ Un modelo entrenado con un batch de B ejemplos distribuido entre N ranks debe pr
 
 ```mermaid
 flowchart LR
-  param[full parameter] --> split[split into N equal flat shards]
-  split --> r0[rank 0 holds shard 0]
-  split --> r1[rank 1 holds shard 1]
-  split --> rN[rank N-1 holds shard N-1]
-  r0 --> gather[all_gather before forward]
+  param[parámetro completo] --> split[dividir en N fragmentos planos iguales]
+  split --> r0[proceso 0 tiene el fragmento 0]
+  split --> r1[proceso 1 tiene el fragmento 1]
+  split --> rN[proceso N-1 tiene el fragmento N-1]
+  r0 --> gather[all_gather antes de la propagación hacia delante]
   r1 --> gather
   rN --> gather
-  gather --> full[full tensor on every rank]
-  full --> fwd[forward through this layer]
-  fwd --> drop[drop full tensor, keep only the shard]
+  gather --> full[tensor completo en cada proceso]
+  full --> fwd[propagación hacia delante por esta capa]
+  fwd --> drop[descartar el tensor completo, conservar solo el fragmento]
 ```
 
 La ganancia de memoria es exacta: la memoria por rank para los parámetros cae a 1/N. El coste es el gather, que se paga en cada paso forward. El FSDP de producción solapa el gather con el cómputo de la capa anterior, de modo que el coste en tiempo de reloj es mucho menor de lo que predice la contabilidad ingenua. La lección hace la ida y vuelta sobre cada parámetro y comprueba que la reconstrucción es idéntica bit a bit al original.

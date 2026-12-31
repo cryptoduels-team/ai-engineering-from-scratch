@@ -15,8 +15,8 @@ const count = (rows, test) => rows.filter(test).length;
 
 module.exports = figure('fig-9-3', {
   height: 400,
-  title: 'Un worker matado después de la fila de refund, y el restart',
-  desc: `Arriba: un trial en el Mac con Qwen3 4B. El approve se envió a los 0 s, la fila de refund estaba en Postgres a los ${at('refund_row_seen').toFixed(1)} s, y SIGKILL llegó a los ${at('killed').toFixed(1)} s. Un proceso nuevo leyó el thread a los ${at('state_read').toFixed(1)} s y encontró next ${JSON.stringify(one.after_restart_next)} with the approval ${one.approval_re_asked ? 'pedida de nuevo' : 'respondida'}. Abajo: ${forms.map(k => `${k} resume value, ${count(data[k], t => t.refund_rows === 1 && t.refunded_cents === 8900)} de ${data[k].length} trials con una fila de refund, aprobación pedida de nuevo en ${count(data[k], t => t.approval_re_asked)}`).join('. ')}.`,
+  title: 'Un worker matado después de la fila de reembolso, y el reinicio',
+  desc: `Arriba: un trial en el Mac con Qwen3 4B. El approve se envió a los 0 s, la fila de reembolso estaba en Postgres a los ${at('refund_row_seen').toFixed(1)} s, y SIGKILL llegó a los ${at('killed').toFixed(1)} s. Un proceso nuevo leyó el thread a los ${at('state_read').toFixed(1)} s y encontró next ${JSON.stringify(one.after_restart_next)} with the approval ${one.approval_re_asked ? 'pedida de nuevo' : 'respondida'}. Abajo: ${forms.map(k => `${k} resume value, ${count(data[k], t => t.refund_rows === 1 && t.refunded_cents === 8900)} de ${data[k].length} ensayos con una fila de reembolso, aprobación pedida de nuevo en ${count(data[k], t => t.approval_re_asked)}`).join('. ')}.`,
 }, f => {
   const c = chart(f, { x: 150, y: 40, w: 460, h: 150, xDomain: [-1, end], yDomain: [0, 3], xTicks: Array.from({ length: Math.floor(end / 2) + 1 }, (_, i) => i * 2), yTicks: [], xLabel: 'segundos después de que se envió el primer approve' });
   const lane = (y, label, sub) => {
@@ -51,6 +51,6 @@ module.exports = figure('fig-9-3', {
     });
     const one = count(data[form], t => t.refund_rows === 1 && t.refunded_cents === 8900);
     const asked = count(data[form], t => t.approval_re_asked);
-    f.text(186, y + 32, `${one} de ${data[form].length} con una fila de refund, aprobación pedida de nuevo en ${asked}`, { size: 11, serif: true, hue: 'ink-soft' });
+    f.text(186, y + 32, `${one} de ${data[form].length} con una fila de reembolso, aprobación pedida de nuevo en ${asked}`, { size: 11, serif: true, hue: 'ink-soft' });
   });
 });

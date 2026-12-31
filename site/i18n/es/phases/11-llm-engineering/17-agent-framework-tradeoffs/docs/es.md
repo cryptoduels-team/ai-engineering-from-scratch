@@ -2,10 +2,10 @@
 
 > Cada framework vende la misma demo (un agente de investigación escribe un informe) y esconde el mismo bug (el esquema de estado choca con la capa de orquestación). Elige el framework cuyas abstracciones encajen con la forma de tu problema; todo lo demás es pegamento que acabas escribiendo dos veces.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Phase 11 · 09 (Function Calling), Phase 11 · 16 (LangGraph)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 11 · 09 (Function Calling), Fase 11 · 16 (LangGraph)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -17,13 +17,13 @@ La solución no es "elegir el mejor framework". Es hacer coincidir la abstracci�
 
 ## El concepto
 
-![Agent framework matrix: core abstraction vs problem shape](../assets/framework-matrix.svg)
+![Comparación de frameworks de agentes según su abstracción principal y el tipo de problema](../assets/framework-matrix.svg)
 
 Cuatro frameworks dominan el panorama de 2026. Sus abstracciones centrales no son las mismas.
 
 | Framework | Abstracción central | Mejor encaje | Peor encaje |
 |-----------|------------------|----------|-----------|
-| **LangGraph** | `StateGraph` — estado tipado, nodos, aristas condicionales, checkpointer. | Workflows con estado explícito e interrupciones human-in-the-loop; agentes en producción que necesitan depuración con time-travel. | Lluvia de ideas suelta y guiada por roles donde la topología es desconocida. |
+| **LangGraph** | `StateGraph` — estado tipado, nodos, aristas condicionales, checkpointer. | Workflows con estado explícito e interrupciones para revisión humana; agentes en producción que necesitan depuración con time-travel. | Lluvia de ideas suelta y guiada por roles donde la topología es desconocida. |
 | **CrewAI** | `Crew` — roles (goal, backstory), tasks, process (secuencial o jerárquico). | Workflows de role-playing o guiados por personas, con un plan lineal/jerárquico corto. | Cualquier cosa con estado más allá del historial de turnos de la crew; ramificación compleja. |
 | **AutoGen** | Par `ConversableAgent` — dos o más agentes que hablan por turnos hasta cumplir una condición de salida. | *Diálogo* multiagente (profesor-alumno, proponente-crítico, actor-revisor) donde el razonamiento emerge del chat. | Workflows deterministas con un DAG conocido; cualquier cosa que necesite estado duradero entre reinicios. |
 | **Agno** | `Agent` — un solo LLM + herramientas + memoria, combinables en equipos. | Agentes únicos de construcción rápida y equipos ligeros; buena multimodalidad y drivers de almacenamiento integrados. | Grafos profundos, con ramificación explícita y reducers personalizados. |

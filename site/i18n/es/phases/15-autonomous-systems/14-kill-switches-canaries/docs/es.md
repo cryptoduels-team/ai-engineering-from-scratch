@@ -2,10 +2,10 @@
 
 > Un kill switch es un booleano que reside fuera de la superficie de edición del agente — una clave de Redis, un feature flag, una configuración firmada — y que desactiva el agente por completo. Un circuit breaker es de grano más fino: se dispara ante un patrón específico (cinco llamadas idénticas de herramienta seguidas), pausa la ruta infractora y escala a un humano. Un canary token hereda del engaño clásico: una credencial falsa o un registro honeypot que el agente no tiene ninguna razón legítima para tocar, y cuyo acceso dispara una alerta. Los datapaths basados en eBPF (p. ej., Cilium) pueden reescribir el egress de un pod en cuarentena hacia un honeypot forense en la capa del kernel; los benchmarks publicados de Cilium reportan una latencia de datapath P99 de submilisegundo bajo carga (tu presupuesto de propagación depende de cómo llega una actualización de política al nodo, no del datapath en sí). Los detectores estadísticos (EWMA, CUSUM) que se adaptan a una línea base móvil aceptarán silenciosamente la deriva — aplícalos en capas con límites constitucionales duros que no se pliegan.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de tres detectores: kill switch, circuit breaker, canary), TypeScript
-**Prerequisites:** Fase 15 · 13 (Gobernadores de coste), Fase 15 · 10 (Modos de permisos)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de tres detectores: kill switch, circuit breaker, canary), TypeScript
+**Prerrequisitos:** Fase 15 · 13 (Gobernadores de coste), Fase 15 · 10 (Modos de permisos)
+**Tiempo:** ~60 minutos
 
 ## El problema
 

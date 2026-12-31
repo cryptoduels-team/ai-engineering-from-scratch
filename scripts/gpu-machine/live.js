@@ -237,7 +237,7 @@ function advance(dt) {
     state.pose.hot = [];
     render(state.sim.events.length - 1);
     const o = state.sim.outcome;
-    $("[data-gm-live]").textContent = `Corrida terminada: ${STATUS_TEXT[o.status] || o.status}. ${o.text}`;
+    $("[data-gm-live]").textContent = `Ejecución terminada: ${STATUS_TEXT[o.status] || o.status}. ${o.text}`;
     syncButtons();
     if (mode === "auto" && !renderMode) setTimeout(() => mode === "auto" && state.done && play(), 1600);
   }
@@ -631,7 +631,7 @@ function syncButtons() {
   run.textContent = state.playing ? "Pausa" : state.done ? "Ejecutar de nuevo" : state.shown >= 0 ? "Reanudar" : "Ejecutar";
   run.setAttribute("aria-pressed", String(state.playing));
   $("[data-gm-explode]").setAttribute("aria-pressed", String(Boolean(state.explode.target)));
-  $("[data-gm-explode]").textContent = state.explode.target ? "Ensamblar" : "Explotar";
+  $("[data-gm-explode]").textContent = state.explode.target ? "Ensamblar" : "Desarmar";
 }
 function writeUrl() {
   const params = new URLSearchParams(M.encode(state.config));
@@ -681,7 +681,7 @@ function renderStatic() {
   const status = $("[data-gm-status]");
   status.textContent = STATUS_TEXT[outcome.status] || outcome.status;
   status.dataset.status = outcome.status;
-  $("[data-gm-measured]").textContent = point ? `Corrida medida: ${sim.run.set === "l4-hot" ? "la barrida de la L4 caliente" : sim.run.set === "l4" ? "la barrida de la L4 enfriada" : "la barrida del GB10"}, ${sim.run.key}, tres semillas, mediana mostrada.` : "Ninguna corrida coincide con esta configuración. El pool y la aritmética siguen viniendo de los logs.";
+  $("[data-gm-measured]").textContent = point ? `Medición: ${sim.run.set === "l4-hot" ? "L4 a alta temperatura" : sim.run.set === "l4" ? "L4 con refrigeración" : "GB10"}, ${sim.run.key}. Se muestra la mediana de las pruebas con tres semillas distintas.` : "No se midió esta configuración. La memoria reservada y los cálculos se basan en los registros de ejecución.";
 }
 
 const stepButtons = $$("[data-gm-stepbtn]");

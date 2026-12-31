@@ -4,17 +4,17 @@
 
 El proto marca cuatro estados como terminales y dos como interrumpidos {{proto TaskState}}. Ni él ni la prosa dan una tabla de transiciones, así que el agente decide el orden. Un `SendMessage` bloqueante devuelve en un estado terminal o interrumpido {{spec §3.2.2}}. [Task, TaskStatus y TaskState](#s-task-and-task-state) clasifica los valores y reúne las transiciones que hace el kit. [Estados interrumpidos](#s-input-required-and-auth-required) y [CancelTask y estados terminales](#s-cancel-task-and-terminal-states) explican el siguiente paso del cliente.
 
-| State | Class | Set by | The client does next |
+| Estado | Clase | Lo fija | Qué hace el cliente después |
 |---|---|---|---|
-| TASK_STATE_UNSPECIFIED | none | Nobody: the zero value | Treat it, and any unknown name, as an error. |
-| TASK_STATE_SUBMITTED | active | The server, on creation | Wait, poll, or subscribe. |
-| TASK_STATE_WORKING | active | The agent, while it works | As for a submitted task |
-| TASK_STATE_INPUT_REQUIRED | interrupted | The agent, with a question | Answer with a new message that carries the same `taskId` and `contextId`. |
-| TASK_STATE_AUTH_REQUIRED | interrupted | The agent, for an authorization | Pass the request to whoever approves it, outside A2A, and subscribe, register a webhook, or poll. |
-| TASK_STATE_COMPLETED | terminal | The agent, when the work is done | Read the artifacts for the result. Follow up in a new task with `referenceTaskIds`. |
-| TASK_STATE_FAILED | terminal | The agent, unable to do the work | Read the status message, fix the input, and start a new task. |
-| TASK_STATE_CANCELED | terminal | The agent, after `CancelTask` | Start a new task in the same context. |
-| TASK_STATE_REJECTED | terminal | The agent, refusing the task | Stop the loop, and follow the status message. |
+| TASK_STATE_UNSPECIFIED | ninguno | Nadie: el valor cero | Trátalo, y cualquier nombre desconocido, como un error. |
+| TASK_STATE_SUBMITTED | activo | El servidor, al crearla | Espera, hace polling, o se suscribe. |
+| TASK_STATE_WORKING | activo | El agente, mientras trabaja | Igual que para una tarea en `TASK_STATE_SUBMITTED` |
+| TASK_STATE_INPUT_REQUIRED | interrumpido | El agente, con una pregunta | Responde con un mensaje nuevo que lleva el mismo `taskId` y `contextId`. |
+| TASK_STATE_AUTH_REQUIRED | interrumpido | El agente, por una autorización | Pasa la petición a quien la apruebe, fuera de A2A, y suscríbete, registra un webhook, o haz polling. |
+| TASK_STATE_COMPLETED | terminal | El agente, cuando el trabajo termina | Lee los artifacts para el resultado. Continúa en una tarea nueva con `referenceTaskIds`. |
+| TASK_STATE_FAILED | terminal | El agente, sin poder hacer el trabajo | Lee el mensaje de status, corrige la entrada, y arranca una tarea nueva. |
+| TASK_STATE_CANCELED | terminal | El agente, después de `CancelTask` | Arranca una tarea nueva en el mismo contexto. |
+| TASK_STATE_REJECTED | terminal | El agente, al rechazar la tarea | Detén el bucle, y sigue el mensaje de status. |
 
 Hasta que termina una tarea, `CancelTask` le pide al servidor detenerla, y el éxito no está garantizado {{spec §3.1.5}}. Una tarea terminal no cambia nunca. Un mensaje en su `taskId` y `SubscribeToTask` fallan con `UnsupportedOperationError`, y `CancelTask` falla con `TaskNotCancelableError` {{spec §3.1.1}} {{spec §3.1.5}} {{spec §3.1.6}}. `GetTask` aun la devuelve mientras el servidor la conserve {{spec §3.1.3}}.
 

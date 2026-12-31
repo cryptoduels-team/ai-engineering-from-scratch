@@ -58,7 +58,7 @@ Tres agentes trabajan en una tarea de investigación. El agente A es un agente d
 4. C, leyendo el estado compartido, escribe: «Recomiendo su adopción — una mejora del 42% es transformadora».
 5. El informe final cita una cifra del 42% que nunca existió.
 
-Ningún agente crasheó. Ningún test falló. El sistema «funcionó». La alucinación cruzó del contexto de un agente al razonamiento de todos los agentes aguas abajo a través del estado compartido.
+Ningún agente se detuvo y todas las pruebas pasaron. El sistema «funcionó». Sin embargo, el estado compartido propagó la alucinación de un agente al razonamiento de todos los que dependían de él.
 
 ### Por qué esto es estructural
 

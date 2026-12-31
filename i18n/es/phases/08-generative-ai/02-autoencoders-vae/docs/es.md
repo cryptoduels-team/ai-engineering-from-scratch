@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript
-**Prerequisites:** Phase 3 · 02 (Retropropagación), Phase 3 · 07 (CNNs), Phase 8 · 01 (Taxonomía)
+**Prerequisites:** Fase 3 · 02 (Retropropagación), Fase 3 · 07 (CNNs), Fase 8 · 01 (Taxonomía)
 **Time:** ~75 minutos
 
 ## El Problema
@@ -19,9 +19,9 @@ En 2026 los VAE rara vez se usan como modelos independientes — la difusión lo
 
 ## El Concepto
 
-![Autoencoder vs VAE: the reparameterization trick](../assets/vae.svg)
+![Autocodificador clásico frente a variacional: técnica de reparametrización](../assets/vae.svg)
 
-**Autoencoder.** $z = \text{encoder}(x)$, $\hat{x} = \text{decoder}(z)$, loss = $\lVert x - \hat{x} \rVert^2$. Espacio de código sin estructura.
+**Autoencoder.** $z = \text{codificador}(x)$, $\hat{x} = \text{decodificador}(z)$, pérdida = $\lVert x - \hat{x} \rVert^2$. Espacio de código sin estructura.
 
 **Encoder del VAE.** Produce dos vectores: $\mu(x)$ y $\log \sigma^2(x)$. Estos definen $q(z \mid x) = \mathcal{N}(\mu, \mathop{\mathrm{diag}}(\sigma^2))$.
 
@@ -31,7 +31,7 @@ En 2026 los VAE rara vez se usan como modelos independientes — la difusión lo
 
 ```math
 \begin{aligned}
-\text{loss} &= \text{reconstruction} + \beta \cdot \mathrm{KL}[q(z \mid x) \,\Vert\, \mathcal{N}(0, I)] \\
+\text{pérdida} &= \text{reconstrucción} + \beta \cdot \mathrm{KL}[q(z \mid x) \,\Vert\, \mathcal{N}(0, I)] \\
 &= \lVert x - \hat{x} \rVert^2 + \beta \cdot \sum_i \frac{\sigma_i^2 + \mu_i^2 - \log \sigma_i^2 - 1}{2}
 \end{aligned}
 ```
@@ -134,11 +134,11 @@ La Skill toma: perfil del dataset + dimensión latente objetivo + uso posterior 
 |------|-----------------|-----------------------|
 | Autoencoder | Red de encode-decode | $x \to z \to \hat{x}$, aprende MSE. No es generativo. |
 | VAE | AE con muestreador | El encoder produce una distribución, la penalización KL da forma al espacio de código. |
-| ELBO | Cota inferior de la evidencia | $\log p(x) \ge \text{recon} - \mathrm{KL}[q(z \mid x) \Vert p(z)]$; ajustada cuando $q = p(z \mid x)$. |
+| ELBO | Cota inferior de la evidencia | $\log p(x) \ge \text{reconstrucción} - \mathrm{KL}[q(z \mid x) \Vert p(z)]$; ajustada cuando $q = p(z \mid x)$. |
 | Reparametrización | $z = \mu + \sigma \cdot \epsilon$ | Reescribe el nodo estocástico como determinista + ruido puro. Habilita backprop a través del muestreo. |
 | Prior | $p(z)$ | Distribución objetivo del latente, típicamente $\mathcal{N}(0, I)$. |
 | Colapso posterior | "gana el término KL" | El encoder ignora $x$ y produce el prior; el decoder debe alucinar. |
-| β-VAE | Peso KL ajustable | $\text{loss} = \text{recon} + \beta \cdot \mathrm{KL}$. Mayor $\beta$ = más disentangled pero más borroso. |
+| β-VAE | Peso KL ajustable | $\text{pérdida} = \text{reconstrucción} + \beta \cdot \mathrm{KL}$. Mayor $\beta$ = factores latentes mejor separados, pero reconstrucciones más borrosas. |
 | VQ-VAE | Latente discreto | Reemplaza el $z$ continuo por el vector más cercano del codebook; habilita el modelado con transformer. |
 
 ## Nota de producción: el VAE es la ruta más caliente en un servidor de difusión

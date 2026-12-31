@@ -2,10 +2,10 @@
 
 > Todo agente de voz vive o muere según dos decisiones: ¿está hablando el usuario ahora, y ya terminó? El VAD responde a la primera. La detección de turnos (VAD + margen de silencio + modelo de endpoint semántico) responde a la segunda. Si te equivocas en cualquiera de las dos, tu asistente corta a los usuarios o no se calla nunca.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 11 (Audio en tiempo real), Fase 6 · 12 (Asistente de voz)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 11 (Audio en tiempo real), Fase 6 · 12 (Asistente de voz)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -19,7 +19,7 @@ La respuesta ingenua (umbral de energía) falla con cualquier ruido: tráfico, t
 
 ## El concepto
 
-![VAD cascade: energy → Silero → turn-detector → flush trick](../assets/vad-turn-taking.svg)
+![Detección de voz en cascada: energía, Silero, detector de fin de turno y vaciado del búfer](../assets/vad-turn-taking.svg)
 
 ### La cascada de VAD de tres niveles
 

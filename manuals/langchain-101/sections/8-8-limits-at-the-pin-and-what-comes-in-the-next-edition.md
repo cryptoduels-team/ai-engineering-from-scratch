@@ -1,14 +1,14 @@
 # Límites en el pin, y lo que viene en la próxima edición
 
-> Esta edición probó el stack offline, en dos máquinas y en una cuenta LangSmith gratuita, sin una license de Agent Server, así que los ítems de abajo aún no tienen run registrado.
+> Esta edición probó el stack offline, en dos máquinas y en una cuenta LangSmith gratuita, sin license de Agent Server: los ítems de abajo no tienen run.
 
-Lees una sección y descubres que un caso que te importa no se corrió. Esta sección reúne cada caso así en un solo lugar, agrupado por lo que cada uno necesita, con un link de vuelta a la sección que lo levantó.
+Lees una sección y descubres que un caso que te importa no se corrió. Esta sección reúne cada caso así en un solo lugar, agrupado por lo que cada uno necesita, con link a su sección.
 
-Al terminar esta sección puedes decir qué claims de este manual se apoyan en un run registrado. También puedes planear tu propia prueba de un caso abierto.
+Al terminar esta sección puedes decir qué claims de este manual se apoyan en una ejecución registrada. También puedes planear tu propia prueba de un caso abierto.
 
 Un ítem tiene un trial en un ejemplo resuelto, y su línea lo dice. Hasta la próxima edición, este manual no da ningún resultado medido para los otros ítems.
 
-## Por qué faltan estos runs
+## Por qué faltan estas ejecuciones
 
 Tres límites decidieron qué pudo correr esta edición. El Agent Server completo con Postgres y Redis no arranca sin una LangSmith API key o una license key, como muestra [la sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy).
 
@@ -18,7 +18,7 @@ Cada lista de abajo nombra el caso y la sección donde el texto se detiene. La m
 
 ## El servicio de producción
 
-Estos necesitan un run más del servicio de [la parte 9](#p-9), en el Mac.
+Estos necesitan una ejecución más del servicio de [la parte 9](#p-9), en el Mac.
 
 - Los trials de crash explícito con Qwen3 14B: tres kills de un worker con un monto y una razón en la petición. Ollama no cargó ese modelo por 9.5 minutos mientras otro job tenía la memoria, así que los detuvimos. [La sección 9.3](#s-approvals-and-the-idempotency-key)
 - Si una decisión enviada en la forma de reanudación plana sobrevive un crash en `checkpoint_writes`, y una reanudación sin decisión nueva. [La sección 9.3](#s-approvals-and-the-idempotency-key)
@@ -29,12 +29,12 @@ Estos necesitan un run más del servicio de [la parte 9](#p-9), en el Mac.
 
 Estos necesitan `langgraph up` con una key, o un deployment.
 
-- Exactly once en la cola de tareas de Postgres, con un worker matado a mitad de un run. [La sección 1.1](#s-langchain-langgraph-langsmith-and-deep-agents)
+- Exactly once en la cola de tareas de Postgres, con un worker matado a mitad de una ejecución. [La sección 1.1](#s-langchain-langgraph-langsmith-and-deep-agents)
 - Recuperación de una caída corta de Redis y una caída corta de Postgres. [La sección 1.1](#s-langchain-langgraph-langsmith-and-deep-agents)
-- Un run en un worker interrumpido, y el checkpoint desde el que reanuda. [La sección 1.1](#s-langchain-langgraph-langsmith-and-deep-agents)
-- Lo que guarda Redis durante un run, y por cuánto tiempo. [La sección 1.1](#s-langchain-langgraph-langsmith-and-deep-agents)
+- Una ejecución en un worker interrumpido, y el checkpoint desde el que reanuda. [La sección 1.1](#s-langchain-langgraph-langsmith-and-deep-agents)
+- Lo que guarda Redis durante una ejecución, y por cuánto tiempo. [La sección 1.1](#s-langchain-langgraph-langsmith-and-deep-agents)
 - Agent Server bajo un crash en los puntos de la matriz de crashes de la librería. [La sección 5.3](#s-durability-modes-and-a-crash-between-two-steps)
-- El piso de tiempo de un run, los jobs por worker y el límite de recursión bajo `langgraph up`. [La sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy)
+- El piso de tiempo de una ejecución, los jobs por worker y el límite de recursión bajo `langgraph up`. [La sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy)
 - Los permisos de store de custom auth, y lecturas entre usuarios a través del servidor. [La sección 5.4](#s-stores-and-long-term-memory) y [la sección 8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses)
 - `langgraph deploy`, sus tipos serverless y dedicated, y un cold start. [La sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy)
 - `langgraph up` con la key de una cuenta gratuita, y la comprobación de license dentro de la imagen del servidor, que Docker debe correr. [La sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy)
@@ -44,20 +44,20 @@ Estos necesitan `langgraph up` con una key, o un deployment.
 - Versiones y splits de un dataset, dados a `evaluate` por nombre. [La sección 7.7](#s-evaluation-with-langsmith)
 - Una comparación de dos experimentos. [La sección 7.7](#s-evaluation-with-langsmith)
 - Evaluadores online sobre traces de producción, y annotation queues. [La sección 7.7](#s-evaluation-with-langsmith)
-- Un evaluador judge sobre respuestas incorrectas, porque cada respuesta en nuestro run estuvo bien. [La sección 7.7](#s-evaluation-with-langsmith)
-- Tráfico que alcance los límites que reporta la cuenta: 100 runs por post, 1,000 runs por trace y los tiers de retención. [La sección 7.6](#s-langsmith-tracing)
+- Un evaluador judge sobre respuestas incorrectas, porque cada respuesta en nuestra ejecución estuvo bien. [La sección 7.7](#s-evaluation-with-langsmith)
+- Tráfico que alcance los límites de la cuenta: 100 ejecuciones por post, 1,000 runs por trace y los tiers de retención. [La sección 7.6](#s-langsmith-tracing)
 
 ## LangSmith sin una cuenta
 
-Estos no necesitan cuenta, solo un run de lab nuevo.
+Estos no necesitan cuenta, sola una ejecución de lab nuevo.
 
-- `evaluate` con un cliente que tú pases, para ver si los runs del agente siguen a ese cliente o al por defecto. [La sección 7.7](#s-evaluation-with-langsmith)
+- `evaluate` con un cliente que tú pases, para ver si las ejecuciones del agente siguen a ese cliente o al por defecto. [La sección 7.7](#s-evaluation-with-langsmith)
 - El plugin de pytest con `LANGSMITH_TEST_CACHE` y `vcrpy`, con pytest 7 y 9, con `pytest-xdist` y con pruebas async. [La sección 7.7](#s-evaluation-with-langsmith)
 
 ## MCP
 
 - OAuth, elicitation en modo URL y varias peticiones de entrada en una ronda. [La sección 7.3](#s-mcp-with-langchain-mcp)
-- Los dos casos de elicitation que lanzan `MCPError`, dentro de un run de agente, y los casos de elicitation sobre stdio. [La sección 7.3](#s-mcp-with-langchain-mcp)
+- Los dos casos de elicitation que lanzan `MCPError`, dentro de una ejecución de agente, y los casos de elicitation sobre stdio. [La sección 7.3](#s-mcp-with-langchain-mcp)
 
 ## Proveedores hospedados y modelos reales
 
@@ -97,9 +97,9 @@ Estos solo necesitan un escenario nuevo en el capture kit.
 
 - Una tarea por cada proyección v3, como fix para el batching del issue langchain#38484. [La sección 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode)
 - El timing de los tokens del agente interno, que el lab vio en eventos v3 raw pero no midió. [La sección 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode)
-- Un argumento de llamada a herramienta de 2,000 tokens a través de `ChatOllama`, y el streaming de llamadas a herramienta desde Ollama, que envía cada llamada entera. [La sección 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode)
+- Un argumento de herramienta de 2,000 tokens con `ChatOllama`, y el streaming de llamadas desde Ollama, que envía cada llamada entera. [La sección 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode)
 - Llamadas a herramienta paralelas desde Qwen3 8B, y el timing de llamadas paralelas en modo `messages`. [La sección 4.1](#s-create-agent-and-the-graph-it-builds)
-- Un run con un thread pool más grande que el defecto. El código deja que `max_concurrency` fije el tamaño del pool, y nuestros runs usaron 8 como máximo. [La sección 4.1](#s-create-agent-and-the-graph-it-builds)
+- Una ejecución con un thread pool más grande que el defecto. El código deja que `max_concurrency` fije el tamaño del pool, y nuestras ejecuciones usaron 8 como máximo. [La sección 4.1](#s-create-agent-and-the-graph-it-builds)
 
 ## Chat UI, reglas de archivos y namespaces de store
 
@@ -108,11 +108,11 @@ Estos solo necesitan un escenario nuevo en el capture kit.
 - Más de un trial de cada respuesta de aprobación y de un mensaje escrito sobre una aprobación pendiente. Approve, edit y reject corrieron una vez cada uno, y el mensaje escrito corrió una vez en cada modo. [La sección 8.2](#s-agent-chat-ui-in-front-of-langgraph-dev)
 - Una tasa para los ataques de reglas de archivos. Cada uno de los 20 prompts corrió una vez bajo cada lista de reglas, así que la tabla cuenta prompts y no trials repetidos. [La sección 8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses)
 - Reglas de archivos con modo `interrupt`, con una persona que responde, y con un backend sandbox que no tiene route `execute`. [La sección 8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses)
-- La factory de namespace de `StoreBackend` en otros modelos, y con prompts que no nombran `/memories/`. Un run con un prompt más vago no llamó ninguna herramienta. [La sección 5.4](#s-stores-and-long-term-memory)
+- La factory de namespace de `StoreBackend` en otros modelos, y con prompts que no nombran `/memories/`. Una ejecución con un prompt más vago no llamó ninguna herramienta. [La sección 5.4](#s-stores-and-long-term-memory)
 
-## Lo que se sostiene sin estos runs
+## Lo que se sostiene sin estas ejecuciones
 
-Los ítems de arriba le agregan al manual. No cambian ningún resultado registrado. Cada número medido en las partes 1 a 9 viene de un run en el Mac o en el guest del servidor x86. Los defectos, límites y versiones vienen del código o de las docs, y el texto los cita. Cada listing viene del capture kit en el pin. Cuando dependas de uno de los ítems abiertos, córrelo en tu propio stack antes de confiarte en las docs.
+Los ítems de arriba le agregan al manual. No cambian ningún resultado registrado. Cada número medido en las partes 1 a 9 viene de una ejecución en el Mac o en el guest del servidor x86. Los defectos, límites y versiones vienen del código o de las docs, y el texto los cita. Cada listing viene del capture kit en el pin. Cuando dependas de uno de los ítems abiertos, córrelo en tu propio stack antes de confiarte en las docs.
 
 ```takeaways
 - Comprueba esta lista antes de confiarte en un claim que ninguna sección midió.

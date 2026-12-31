@@ -1,0 +1,78 @@
+{
+  "lesson": "30-bpe-tokenizer-from-scratch",
+  "title": "Tokenizador BPE desde cero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué un tokenizador BPE a nivel de byte parte de un alfabeto de 256 símbolos?",
+      "options": [
+        "Es el alfabeto más pequeño que admite el idioma inglés",
+        "Garantiza que cualquier entrada UTF-8 pueda representarse antes de aprender ninguna fusión",
+        "Elimina la necesidad de almacenar una tabla de fusiones",
+        "Coincide con el tamaño de warp de la GPU en la mayoría de los aceleradores"
+      ],
+      "correct": 1,
+      "explanation": "Los 256 ids de bytes sin procesar cubren toda entrada UTF-8 posible. Nunca se necesita un token desconocido porque cualquier entrada puede expresarse como una secuencia de bytes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace cada paso de entrenamiento de BPE?",
+      "options": [
+        "Reduce el vocabulario eliminando el id menos común",
+        "Entrena una red neuronal pequeña para puntuar subpalabras",
+        "Divide una palabra aleatoria y le asigna un nuevo id",
+        "Cuenta los pares de símbolos adyacentes en todo el corpus y fusiona el más frecuente"
+      ],
+      "correct": 3,
+      "explanation": "Cada paso encuentra el par adyacente de mayor frecuencia en todo el corpus, lo fusiona en un nuevo símbolo y registra la fusión."
+    },
+    {
+      "stage": "check",
+      "question": "Al codificar texto nuevo, ¿en qué orden se aplican las fusiones?",
+      "options": [
+        "Por posición en la entrada, de izquierda a derecha, sin importar el rango de entrenamiento",
+        "Por el rango que la fusión recibió durante el entrenamiento, primero el de menor rango",
+        "Por los bytes del par, ordenados alfabéticamente",
+        "En orden aleatorio hasta que ninguna aplique"
+      ],
+      "correct": 1,
+      "explanation": "La inferencia aplica las fusiones en el orden en que se aprendieron. Gana la fusión más temprana de la tabla cuando varias fusiones podrían aplicarse."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el comportamiento del codificador con una cadena de token especial cuando allow_special es False?",
+      "options": [
+        "Lanza un error",
+        "Codifica los bytes literales de la cadena",
+        "Omite la cadena silenciosamente",
+        "Mapea la cadena a su id reservado"
+      ],
+      "correct": 1,
+      "explanation": "Con allow_special desactivado, una cadena como  se trata como bytes sin procesar y pasa por el bucle de fusiones como cualquier otra entrada."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el decodificador nunca necesita un id de token desconocido?",
+      "options": [
+        "Cada token aprendido es la concatenación de dos tokens conocidos, recursivamente hasta llegar a bytes individuales",
+        "El codificador elimina los tokens desconocidos antes de decodificar",
+        "El decodificador siempre devuelve la cadena vacía para ids desconocidos",
+        "El modelo rechaza los ids desconocidos durante el muestreo"
+      ],
+      "correct": 0,
+      "explanation": "Cada id se resuelve ya sea en un byte crudo o en dos ids conocidos previamente. La expansión recursiva siempre termina en bytes, que se decodifican a UTF-8."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué le ocurre a la longitud codificada de una frase fija a medida que crece el vocabulario objetivo?",
+      "options": [
+        "Tiende a disminuir porque los vocabularios más grandes cubren más subpalabras",
+        "Oscila de forma aleatoria porque BPE no es determinista",
+        "Se mantiene constante porque cada id codifica un solo byte",
+        "Aumenta linealmente con el tamaño del vocabulario"
+      ],
+      "correct": 0,
+      "explanation": "Los vocabularios más grandes aprenden más fusiones, así que las subpalabras comunes se colapsan en ids únicos y la secuencia codificada se vuelve más corta."
+    }
+  ]
+}

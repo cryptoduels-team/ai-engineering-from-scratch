@@ -24,7 +24,7 @@
         "La traza de pilas interna y los claims de identidad rechazados para que el agente pueda diagnosticar el acceso"
       ],
       "correct": 2,
-      "explanation": "La autorización no cambiará con un reintento a ciegas. El harness necesita una categoría segura y una acción de escalado sin fuga de información interna ni de credenciales."
+      "explanation": "La autorización no cambiará con un reintento a ciegas. El entorno de ejecución necesita una categoría segura y una acción de escalado sin fuga de información interna ni de credenciales."
     },
     {
       "stage": "check",

@@ -1,38 +1,38 @@
 ---
 name: skill-vit-patch-and-pos-embed-inspector
-description: Verify a ViT's patch embedding and positional embedding shapes match the model's expected sequence length
+description: Verifica que las formas de la incrustación de parches y de la incrustación posicional de un ViT coincidan con la longitud de secuencia esperada del modelo
 version: 1.0.0
 phase: 4
 lesson: 14
 tags: [vision-transformer, debugging, pytorch]
 ---
 
-# ViT Patch and Positional Embedding Inspector
+# Inspector de incrustaciones de parches y posicionales de ViT
 
-The most common ViT porting bug: loading a checkpoint pretrained at 224x224 into a model configured for 384x384 (or vice versa). The positional embedding has the wrong sequence length and the model silently produces garbage.
+El error de portado más común en ViT: cargar un checkpoint preentrenado a 224x224 en un modelo configurado para 384x384 (o viceversa). La incrustación posicional tiene la longitud de secuencia equivocada y el modelo produce basura en silencio.
 
-## When to use
+## Cuándo usarlo
 
-- Fine-tuning a pretrained ViT at a non-default resolution.
-- Auditing why a weight port between ViT-B/16 and ViT-B/32 fails; the inspector will flag the patch-size mismatch so the caller knows to swap architectures rather than force a port.
-- Debugging a ViT that loads without error but trains poorly.
+- Ajustar finamente un ViT preentrenado a una resolución no predeterminada.
+- Auditar por qué falla un portado de pesos entre ViT-B/16 y ViT-B/32; el inspector señalará el desajuste de tamaño de parche para que quien llama sepa que debe cambiar de arquitectura en lugar de forzar el portado.
+- Depurar un ViT que carga sin error pero entrena mal.
 
-## Inputs
+## Entradas
 
-- `model`: an instantiated ViT `nn.Module`.
-- `expected_image_size`: H x W the model will see in production.
-- `patch_size`: expected patch size.
+- `model`: un `nn.Module` de ViT instanciado.
+- `expected_image_size`: H x W que verá el modelo en producción.
+- `patch_size`: tamaño de parche esperado.
 
-## Steps
+## Pasos
 
-1. Locate the patch embedding conv inside the model. Report its `kernel_size`, `stride`, `in_channels`, `out_channels`.
-2. Compute the expected number of patches. For a square image: `(image_size / patch_size)^2`. For a rectangle: `(H / patch_size) * (W / patch_size)`. Require `H % patch_size == 0` and `W % patch_size == 0`; otherwise flag and refuse.
-3. Locate the learned positional embedding. Report its shape `(1, N, dim)`.
-4. Compare `N` against `num_patches + 1` (with CLS) or `num_patches` (without CLS). Mismatch means the checkpoint was pretrained at a different resolution or patch size.
-5. Check that `out_channels` of the patch conv equals `dim` of the positional embedding.
-6. If the model is supposed to interpolate positional embeddings for new resolutions, verify the interpolation utility exists (most `timm` ViTs do this automatically via `resize_pos_embed`).
+1. Localiza la convolución de incrustación de parches dentro del modelo. Informa de su `kernel_size`, `stride`, `in_channels`, `out_channels`.
+2. Calcula el número esperado de parches. Para una imagen cuadrada: `(image_size / patch_size)^2`. Para un rectángulo: `(H / patch_size) * (W / patch_size)`. Exige `H % patch_size == 0` y `W % patch_size == 0`; si no, señálalo y niégate.
+3. Localiza la incrustación posicional aprendida. Informa de su forma `(1, N, dim)`.
+4. Compara `N` con `num_patches + 1` (con CLS) o `num_patches` (sin CLS). Un desajuste significa que el checkpoint se preentrenó a otra resolución u otro tamaño de parche.
+5. Comprueba que `out_channels` de la convolución de parches sea igual a `dim` de la incrustación posicional.
+6. Si se supone que el modelo interpola las incrustaciones posicionales para resoluciones nuevas, verifica que exista la utilidad de interpolación (la mayoría de ViT de `timm` lo hacen automáticamente con `resize_pos_embed`).
 
-## Report
+## Informe
 
 ```
 [vit-inspector]
@@ -50,8 +50,8 @@ The most common ViT porting bug: loading a checkpoint pretrained at 224x224 into
   tool:    timm.models.vision_transformer.resize_pos_embed
 ```
 
-## Rules
+## Reglas
 
-- Never silently interpolate without warning; surface the action so the user knows the pretrained positional structure may have shifted.
-- If patch_size mismatches, refuse to recommend interpolation — swap to the correct architecture.
-- Do not try to fix the model in place; report and suggest.
+- Nunca interpoles en silencio sin avisar; muestra la acción para que el usuario sepa que la estructura posicional preentrenada puede haberse desplazado.
+- Si `patch_size` no coincide, niégate a recomendar interpolación: cambia a la arquitectura correcta.
+- No intentes arreglar el modelo en su lugar; informa y sugiere.

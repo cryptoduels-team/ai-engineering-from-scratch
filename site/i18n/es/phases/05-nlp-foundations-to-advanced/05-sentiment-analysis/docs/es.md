@@ -2,10 +2,10 @@
 
 > La tarea canónica de PLN. La mayor parte de lo que necesitas saber sobre la clasificación clásica de texto aparece aquí.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 5 · 02 (BoW + TF-IDF), Fase 2 · 14 (Naive Bayes)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 02 (BoW + TF-IDF), Fase 2 · 14 (Naive Bayes)
+**Tiempo:** ~75 minutos
 
 ## El Problema
 
@@ -222,19 +222,19 @@ Guarda como `outputs/prompt-sentiment-baseline.md`:
 ```markdown
 ---
 name: sentiment-baseline
-description: Design a sentiment analysis baseline for a new dataset.
+description: Diseña una línea base de análisis de sentimiento para un nuevo conjunto de datos.
 phase: 5
 lesson: 05
 ---
 
-Given a dataset description (domain, language, size, label granularity, latency budget), you output:
+Dada una descripción del conjunto de datos (dominio, idioma, tamaño, granularidad de etiquetas, presupuesto de latencia), devuelves:
 
-1. Feature extraction recipe. Specify tokenizer, n-gram range, stopword policy (usually keep), negation handling (scoped prefix or bigrams).
-2. Classifier. Naive Bayes for baseline, logistic regression for production, transformer only if the domain needs sarcasm / aspects / cross-lingual.
-3. Evaluation plan. Report precision, recall, F1, confusion matrix, and per-class error samples (not just scalars).
-4. One failure mode to monitor post-deployment. Domain drift and sarcasm are the top two.
+1. Receta de extracción de características. Especifica tokenizador, rango de n-gramas, política de stopwords (normalmente conservarlas) y manejo de la negación (prefijo acotado o bigramas).
+2. Clasificador. Naive Bayes como línea base, regresión logística para producción, transformer solo si el dominio necesita sarcasmo, aspectos o multilingüe.
+3. Plan de evaluación. Informa de precisión, exhaustividad, F1, matriz de confusión y muestras de errores por clase (no solo escalares).
+4. Un modo de fallo que vigilar tras el despliegue. La deriva del dominio y el sarcasmo son los dos principales.
 
-Refuse to recommend dropping stopwords for sentiment tasks. Refuse to report accuracy as the sole metric when classes are imbalanced (e.g., 90% positive). Flag subword-rich languages as needing FastText or transformer embeddings over word-level TF-IDF.
+Rechaza recomendar descartar las stopwords en tareas de sentimiento. Rechaza informar de la exactitud como única métrica cuando las clases están desbalanceadas (por ejemplo, 90% positivas). Señala que los idiomas ricos en subpalabras necesitan FastText o embeddings de transformer en lugar de TF-IDF a nivel de palabra.
 ```
 
 ## Ejercicios

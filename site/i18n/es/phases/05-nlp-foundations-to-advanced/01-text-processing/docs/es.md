@@ -2,10 +2,10 @@
 
 > El lenguaje es continuo. Los modelos son discretos. El preprocesamiento es el puente.
 
-**Type:** Construcción
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 2 · 14 (Naive Bayes)
-**Time:** ~45 minutos
+**Tipo:** Construcción
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 2 · 14 (Naive Bayes)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -206,7 +206,7 @@ spaCy oculta todo el pipeline detrás de `nlp(text)`. Tokenización, etiquetado 
 
 La mayoría de los tutoriales enseñan los algoritmos y se detienen ahí. Dos cosas pasarán factura a un pipeline de preprocesamiento real, y casi nunca se cubren.
 
-**Deriva de reproducibilidad.** NLTK y spaCy cambian el comportamiento de la tokenización y del lematizador entre versiones. Lo que producía `['do', "n't"]` en spaCy 2.x puede producir `["don't"]` en 3.x. Tu modelo se entrenó con una distribución. La inferencia ahora corre sobre otra distinta. La precisión se degrada en silencio y nadie sabe por qué. Fija las versiones de las librerías en `requirements.txt`. Escribe una prueba de regresión del preprocesamiento que congele la tokenización esperada de 20 frases de muestra. Ejecútala en cada actualización.
+**Deriva de reproducibilidad.** NLTK y spaCy cambian el comportamiento de la tokenización y del lematizador entre versiones. Lo que producía `['do', "n't"]` en spaCy 2.x puede producir `["don't"]` en 3.x. Tu modelo se entrenó con una distribución. La inferencia ahora corre sobre otra distinta. La precisión se degrada en silencio y nadie sabe por qué. Fija las versiones de las bibliotecas en `requirements.txt`. Escribe una prueba de regresión del preprocesamiento que congele la tokenización esperada de 20 frases de muestra. Ejecútala en cada actualización.
 
 **Desajuste entrenamiento / inferencia.** Entrena con preprocesamiento agresivo (minúsculas, eliminación de stopwords, stemming), despliega sobre entrada cruda del usuario y observa cómo se desploma el rendimiento. Este es, con diferencia, el fallo de PLN en producción más común. Si preprocesas durante el entrenamiento, debes ejecutar la función idéntica durante la inferencia. Entrega el preprocesamiento como una función dentro del paquete del modelo, no como una celda de notebook que el equipo de serving reescribe.
 
@@ -219,19 +219,19 @@ Guarda como `outputs/prompt-preprocessing-advisor.md`:
 ```markdown
 ---
 name: preprocessing-advisor
-description: Recommends a tokenization, stemming, and lemmatization setup for an NLP task.
+description: Recomienda una configuración de tokenización, stemming y lematización para una tarea de NLP.
 phase: 5
 lesson: 01
 ---
 
-You advise on classical NLP preprocessing. Given a task description, you output:
+Asesoras sobre preprocesamiento de NLP clásico. Dada la descripción de una tarea, devuelves:
 
-1. Tokenization choice (regex, NLTK word_tokenize, spaCy, or transformer tokenizer). Explain why.
-2. Whether to stem, lemmatize, both, or neither. Explain why.
-3. Specific library calls. Name the functions. Quote the POS-tag translation if NLTK is involved.
-4. One failure mode the user should test for.
+1. Elección de tokenización (regex, `word_tokenize` de NLTK, spaCy o tokenizador de transformer). Explica por qué.
+2. Si conviene aplicar stemming, lematización, ambas cosas o ninguna. Explica por qué.
+3. Llamadas concretas a la biblioteca. Nombra las funciones. Cita la traducción de etiquetas POS si interviene NLTK.
+4. Un modo de fallo que el usuario debe probar.
 
-Refuse to recommend stemming for user-visible text. Refuse to recommend lemmatization without POS tags. Flag non-English input as needing a different pipeline.
+Rechaza recomendar stemming para texto visible para el usuario. Rechaza recomendar lematización sin etiquetas POS. Señala como candidata a otro pipeline la entrada que no esté en inglés.
 ```
 
 ## Ejercicios

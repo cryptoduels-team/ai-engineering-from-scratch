@@ -1,11 +1,11 @@
-# Stack de serving en producción — Offloading de KV y enrutamiento consciente de la caché
+# Inferencia en producción: traslado de la caché KV y enrutamiento según su contenido
 
-> Un stack de serving en producción integra router, motores y observabilidad en un único despliegue de Kubernetes — y trata la caché KV como un recurso que puede salir de la GPU. El offloading de KV extrae la caché KV de la memoria de la GPU y la reutiliza entre consultas y motores (DRAM de CPU, luego disco/Ceph). El production-stack de vLLM es el despliegue de referencia; LMCache es la capa de offloading. El KV Offloading Connector de vLLM 0.11.0 (enero de 2026) hace esto asíncrono y conectable mediante la Connector API (v0.9.0+). La ruta de offload normalmente queda oculta respecto a la ruta de la petición, aunque los fallos de caché y las promociones pueden añadir latencia de extremo a extremo. LMCache aporta valor incluso sin prefijos compartidos — cuando una GPU se queda sin slots de KV, las peticiones preemptadas pueden restaurarse desde la CPU en lugar de recomputar el prefill. Benchmarks publicados sobre 16x H100 (80GB HBM) repartidas en 4 a3-highgpu-4g: cuando la caché KV excede la HBM, tanto el offload nativo a CPU como LMCache mejoran sustancialmente el throughput; con una huella de KV baja, todas las configuraciones igualan la línea base con una sobrecarga pequeña.
+> Un stack de serving en producción integra router, motores y observabilidad en un único despliegue de Kubernetes — y trata la caché KV como un recurso que puede salir de la GPU. El offloading de KV extrae la caché KV de la memoria de la GPU y la reutiliza entre consultas y motores (DRAM de CPU, luego disco/Ceph). El production-stack de vLLM es el despliegue de referencia; LMCache es la capa de offloading. El KV Offloading Connector de vLLM 0.11.0 (enero de 2026) hace esto asíncrono y conectable mediante la Connector API (v0.9.0+). La ruta de offload normalmente queda oculta respecto a la ruta de la petición, aunque los fallos de caché y las promociones pueden añadir latencia de extremo a extremo. LMCache aporta valor incluso sin prefijos compartidos — cuando una GPU se queda sin slots de KV, las peticiones preemptadas pueden restaurarse desde la CPU en lugar de recomputar el prefill. Benchmarks publicados sobre 16x H100 (80GB HBM) repartidas en 4 a3-highgpu-4g: cuando la caché KV excede la HBM, tanto el offload nativo a CPU como LMCache mejoran sustancialmente el rendimiento; con una huella de KV baja, todas las configuraciones igualan la línea base con una sobrecarga pequeña.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, simulador de KV-spill de juguete)
-**Prerequisites:** Fase 17 · 04 (Componentes internos del motor de serving), Fase 17 · 06 (SGLang/RadixAttention)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador de KV-spill de juguete)
+**Prerrequisitos:** Fase 17 · 04 (Componentes internos del motor de serving), Fase 17 · 06 (SGLang/RadixAttention)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -16,7 +16,7 @@
 
 ## El problema
 
-Tu serving de vLLM muestra las GPUs al 100% de la HBM con eventos de preempción cada vez que sube la concurrencia. Las peticiones se desalojan y vuelven a la cola, y haces re-prefill del mismo prompt de 2K tokens cuatro veces en un minuto. El cómputo de la GPU se gasta en prefills redundantes; el goodput queda muy por debajo del throughput bruto.
+Tu serving de vLLM muestra las GPUs al 100% de la HBM con eventos de preempción cada vez que sube la concurrencia. Las peticiones se desalojan y vuelven a la cola, y haces re-prefill del mismo prompt de 2K tokens cuatro veces en un minuto. El cómputo de la GPU se gasta en prefills redundantes; el goodput queda muy por debajo del rendimiento bruto.
 
 Añadir más GPUs tiene un coste lineal. Añadir más HBM no es posible. Pero la DRAM de CPU es barata — un socket tiene 512 GB+ con una latencia órdenes de magnitud peor que la HBM, pero suficiente para una caché KV "temporalmente caliente".
 
@@ -40,7 +40,7 @@ Se distribuye como Helm chart + operador.
 
 vLLM 0.9.0 introdujo una Connector API para backends de caché KV conectables. Tu motor hace offload de los bloques al conector; el conector los almacena (RAM, disco, almacenamiento de objetos, LMCache). Cuando una petición necesita un bloque, el conector lo carga de vuelta.
 
-vLLM 0.11.0 (enero de 2026) añade una ruta de offload asíncrona — el offload puede ocurrir en segundo plano, de modo que el motor no se bloquea por ello en el caso común. La latencia de extremo a extremo y el throughput siguen dependiendo de la forma de la carga de trabajo, de la tasa de aciertos de la caché KV y de la presión del sistema; las propias notas de vLLM advierten que el offload con kernels personalizados puede degradar el throughput con tasas de acierto bajas y que el scheduling asíncrono tiene problemas de interacción conocidos con el speculative decoding.
+vLLM 0.11.0 (enero de 2026) añade una ruta de offload asíncrona — el offload puede ocurrir en segundo plano, de modo que el motor no se bloquea por ello en el caso común. La latencia de extremo a extremo y el rendimiento siguen dependiendo de la forma de la carga de trabajo, de la tasa de aciertos de la caché KV y de la presión del sistema; las propias notas de vLLM advierten que el offload con kernels personalizados puede degradar el rendimiento con tasas de acierto bajas y que el scheduling asíncrono tiene problemas de interacción conocidos con el speculative decoding.
 
 ### Offload nativo a CPU vs LMCache
 
@@ -56,7 +56,7 @@ La prueba sobre 16x H100 (80 GB HBM) repartidas en 4 a3-highgpu-4g:
 
 - Huella de KV baja (prompts cortos, baja concurrencia): todas las configuraciones igualan la línea base; LMCache añade ~3-5% de sobrecarga.
 - Huella moderada: LMCache empieza a ayudar con la reutilización de prefijos entre motores.
-- KV excede la HBM: tanto el offload nativo a CPU como LMCache mejoran el throughput de forma sustancial; la ganancia es mayor con LMCache por el uso compartido entre motores.
+- KV excede la HBM: tanto el offload nativo a CPU como LMCache mejoran el rendimiento de forma sustancial; la ganancia es mayor con LMCache por el uso compartido entre motores.
 
 ### Cuando LMCache es decisivo
 
@@ -88,7 +88,7 @@ zero-sharding
 
 ## Úsalo
 
-`code/main.py` simula una carga de trabajo con mucha preempción, con y sin LMCache. Informa de los re-prefills evitados, de la ganancia de throughput y de la utilización de HBM en el punto de equilibrio (break-even).
+`code/main.py` simula una carga de trabajo con mucha preempción, con y sin LMCache. Informa de los re-prefills evitados, de la ganancia de rendimiento y de la utilización de HBM en el punto de equilibrio (break-even).
 
 ## Ponlo en producción
 

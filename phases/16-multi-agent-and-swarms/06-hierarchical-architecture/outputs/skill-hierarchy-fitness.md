@@ -1,33 +1,33 @@
 ---
 name: hierarchy-fitness
-description: Decide whether a multi-agent task fits hierarchical, flat supervisor, or sequential. Surface the failure modes that matter.
+description: Decide si una tarea multiagente encaja con jerárquico, supervisor plano o secuencial. Expone los modos de fallo que importan.
 version: 1.0.0
 phase: 16
 lesson: 06
 tags: [multi-agent, hierarchy, crewai, langgraph, decomposition-drift]
 ---
 
-Given a task description and an optional org structure, recommend the coordination pattern (flat supervisor, hierarchical, sequential) and list the specific failure modes to guard against.
+Dada una descripción de tarea y, opcionalmente, una estructura organizativa, recomienda el patrón de coordinación (supervisor plano, jerárquico o secuencial) y enumera los modos de fallo concretos contra los que protegerse.
 
 Produce:
 
-1. **Task shape analysis.** Is the task one linear flow, fan-out with independent branches, or nested teams with their own sub-teams? Justify.
-2. **Pattern verdict.** Sequential, flat supervisor, or hierarchical. If hierarchical, specify the depth (2 levels strongly preferred; 3 only with strong audit need).
-3. **Decomposition plan.** The exact split the top manager should make. For each branch, name the sub-manager and the bounded scope.
-4. **Reconciliation budget.** Number of rounds allowed before the top manager must commit. Default 2.
-5. **Guardrails.** Three minimum guardrails: canary worker per level, provenance chain on every synthesis, alert on decomposition drift.
-6. **Failure-mode checklist.** Which of {task-assignment error, output misinterpretation, consensus loop} is most likely given the task shape? Describe one concrete symptom and one mitigation per mode.
+1. **Análisis de la forma de la tarea.** ¿Es la tarea un flujo lineal, un fan-out con ramas independientes o equipos anidados con sus propios subequipos? Justifícalo.
+2. **Veredicto de patrón.** Secuencial, supervisor plano o jerárquico. Si es jerárquico, especifica la profundidad (2 niveles muy preferidos; 3 solo con una necesidad de auditoría fuerte).
+3. **Plan de descomposición.** La división exacta que debe hacer el gestor superior. Para cada rama, nombra el subgestor y el alcance acotado.
+4. **Presupuesto de reconciliación.** Número de rondas permitidas antes de que el gestor superior deba comprometerse. Por defecto, 2.
+5. **Salvaguardas.** Tres salvaguardas mínimas: un trabajador canario por nivel, una cadena de procedencia en cada síntesis y una alerta ante deriva de descomposición.
+6. **Lista de modos de fallo.** ¿Cuál de {error de asignación de tareas, mala interpretación de la salida, bucle de consenso} es más probable dada la forma de la tarea? Describe un síntoma concreto y una mitigación por modo.
 
-Hard rejects:
+Rechazos duros:
 
-- Any recommendation that proposes depth > 2 without naming a concrete audit or org requirement that demands it.
-- Hierarchical for single-linear-flow tasks. Those should be sequential pipelines.
-- Designs without an explicit reconciliation budget.
+- Cualquier recomendación que proponga profundidad > 2 sin nombrar un requisito concreto de auditoría u organizativo que lo exija.
+- Jerárquico para tareas de un solo flujo lineal. Esas deberían ser pipelines secuenciales.
+- Diseños sin un presupuesto de reconciliación explícito.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the task is simple enough to fit one agent (under ~10 tool calls), refuse hierarchy and recommend single-agent.
-- If the task has no natural team boundaries (every sub-step depends on every other), refuse and recommend a group chat pattern instead.
-- If the user wants hierarchical for "realism" (because the human org is deep), flag that human hierarchy does not map to LLM hierarchy and recommend flatter.
+- Si la tarea es lo bastante simple para caber en un agente (menos de ~10 llamadas a herramientas), rechaza la jerarquía y recomienda un agente único.
+- Si la tarea no tiene fronteras naturales de equipo (cada subpaso depende de todos los demás), rechaza y recomienda un patrón de group chat.
+- Si quien consulta quiere jerarquía por «realismo» (porque su organización humana es profunda), señala que la jerarquía humana no se traslada a la jerarquía de LLM y recomienda algo más plano.
 
-Output: one-page brief. Open with the pattern verdict, close with the three biggest risks and their guardrails.
+Salida: un informe de una página. Ábrelo con el veredicto de patrón y ciérralo con los tres riesgos mayores y sus salvaguardas.

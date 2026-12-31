@@ -2,102 +2,102 @@
   "schemaVersion": 1,
   "kind": "career-route",
   "id": "ai-data-engineer",
-  "title": "AI Data Systems",
-  "workFamily": "AI Data Systems",
-  "commonTitles": ["AI Data Engineer", "Machine Learning Data Engineer", "Retrieval Engineer"],
-  "summary": "Build reliable data, feature, embedding, retrieval, evaluation, and observability pipelines for AI systems.",
-  "keywords": "ai data engineer pipelines feature engineering embeddings retrieval rag quality observability",
-  "decisionPrompt": "Do you want to make the data behind training, retrieval, evaluation, and production behavior trustworthy?",
-  "mission": "Build on shared foundations to create traceable AI data systems that transform source data into measurable model and retrieval inputs.",
+  "title": "Sistemas de datos de IA",
+  "workFamily": "Sistemas de datos de IA",
+  "commonTitles": ["Ingeniero de datos de IA", "Ingeniero de datos de aprendizaje automático", "Ingeniero de recuperación"],
+  "summary": "Construye pipelines fiables de datos, features, embeddings, recuperación, evaluación y observabilidad para sistemas de IA.",
+  "keywords": "ingeniero datos ia pipelines feature engineering embeddings recuperación rag calidad observabilidad",
+  "decisionPrompt": "¿Quieres hacer confiables los datos detrás del entrenamiento, la recuperación, la evaluación y el comportamiento en producción?",
+  "mission": "Sobre los fundamentos compartidos, crea sistemas de datos de IA trazables que transforman datos de origen en entradas de modelo y de recuperación medibles.",
   "responsibilities": [
-    "Design reproducible ingestion, transformation, and feature pipelines.",
-    "Build embedding and retrieval paths with explicit quality measures.",
-    "Detect leakage, drift, missing data, and retrieval regressions.",
-    "Instrument data-dependent behavior from source through production."
+    "Diseña pipelines reproducibles de ingestión, transformación y features.",
+    "Construye rutas de embeddings y recuperación con medidas de calidad explícitas.",
+    "Detecta filtraciones, deriva, datos faltantes y regresiones de recuperación.",
+    "Instrumenta el comportamiento dependiente de datos desde el origen hasta producción."
   ],
   "goodFitIf": [
-    "You care about lineage, repeatability, and data quality more than demos.",
-    "You enjoy tracing model behavior back to data and retrieval decisions.",
-    "You want to connect data systems with measurable AI outcomes."
+    "Te importan el linaje, la reproducibilidad y la calidad de datos más que las demos.",
+    "Disfrutas rastrear el comportamiento del modelo hasta las decisiones de datos y recuperación.",
+    "Quieres conectar sistemas de datos con resultados de IA medibles."
   ],
   "baseline": [
-    "Complete the shared software engineering and AI foundations, or demonstrate equivalent working knowledge.",
-    "Be comfortable with tabular data, features, train and test splits, and basic evaluation.",
-    "Be able to inspect files, schemas, and pipeline output from code."
+    "Completa los fundamentos compartidos de ingeniería de software e IA, o demuestra conocimiento de trabajo equivalente.",
+    "Te sientes cómodo con datos tabulares, features, particiones de entrenamiento y prueba, y evaluación básica.",
+    "Puedes inspeccionar archivos, esquemas y salida de pipelines desde código."
   ],
-  "boundary": "This is a specialist overlay after shared foundations. It samples training, feature, and retrieval data work, but does not claim mastery of every warehouse, lake, streaming, or governance platform.",
-  "timeNote": "The estimate covers lesson time only. Portfolio work and practice take additional time.",
+  "boundary": "Esta es una superposición especializada tras los fundamentos compartidos. Muestra trabajo de datos de entrenamiento, features y recuperación, pero no reclama dominio de toda plataforma de almacén, lago, streaming o gobernanza.",
+  "timeNote": "La estimación cubre solo el tiempo de lecciones. El trabajo del portafolio y la práctica requieren tiempo adicional.",
   "portfolioProof": {
-    "title": "Traceable AI Data Pipeline",
-    "description": "Build a reproducible data and retrieval path whose inputs, transformations, quality checks, and downstream effects can be inspected.",
+    "title": "Pipeline de datos de IA trazable",
+    "description": "Construye una ruta de datos y recuperación reproducible cuyas entradas, transformaciones, verificaciones de calidad y efectos aguas abajo puedan inspeccionarse.",
     "evidence": [
-      "A reproducible ingestion and transformation pipeline",
-      "Leakage, schema, and data quality checks",
-      "Embedding and retrieval evaluation results",
-      "Observability for data-dependent failures",
-      "A provenance and rollback note"
+      "Un pipeline reproducible de ingestión y transformación",
+      "Verificaciones de filtración, esquema y calidad de datos",
+      "Resultados de evaluación de embeddings y recuperación",
+      "Observabilidad para fallos dependientes de datos",
+      "Una nota de procedencia y reversión"
     ]
   },
   "projects": ["csv-repair-workbench", "dataset-split-auditor", "dataset-contract-gate", "document-extraction-desk", "sensitive-text-redaction-gate", "rag-freshness-pipeline"],
   "readinessCriteria": [
-    "Can explain lineage from raw data to model or retrieval input.",
-    "Can prevent leakage and verify feature transformations.",
-    "Can measure retrieval quality separately from generation quality.",
-    "Can identify a data, embedding, retrieval, or model cause from evidence.",
-    "Can reproduce a pipeline result and document how to roll it back."
+    "Explicas el linaje desde datos sin procesar hasta la entrada del modelo o de la recuperación.",
+    "Previenes filtraciones y verificas transformaciones de features.",
+    "Mides la calidad de recuperación por separado de la calidad de generación.",
+    "Identificas desde la evidencia una causa de datos, embeddings, recuperación o modelo.",
+    "Reproduces un resultado de pipeline y documentas cómo revertirlo."
   ],
   "coverage": {
-    "strong": ["Data and feature pipelines", "Embeddings and retrieval", "RAG evaluation", "AI observability"],
-    "partial": ["Lineage and schema evolution", "Pipeline orchestration and backfills", "Data governance"],
-    "outsideCourse": ["Enterprise warehouse or lake ownership", "Compliance authority", "Live data platform on-call experience"]
+    "strong": ["Pipelines de datos y features", "Embeddings y recuperación", "Evaluación de RAG", "Observabilidad de IA"],
+    "partial": ["Linaje y evolución de esquemas", "Orquestación de pipelines y reprocesos", "Gobernanza de datos"],
+    "outsideCourse": ["Propiedad de almacén o lago empresarial", "Autoridad de cumplimiento", "Experiencia en guardias de plataformas de datos activas"]
   },
-  "completionClaim": "Completing this route shows that you can build and evaluate a traceable AI data pipeline. It does not guarantee a role or establish experience operating an enterprise data platform.",
+  "completionClaim": "Completar esta ruta muestra que puedes construir y evaluar un pipeline de datos de IA trazable. No garantiza un puesto ni establece experiencia operando una plataforma de datos empresarial.",
   "sourceBasis": {
     "reviewedAt": "2026-08-29",
-    "method": "Synthesized from current primary job descriptions across AI field, product, platform, data, developer, and evaluation teams."
+    "method": "Sintetizado a partir de descripciones de puesto primarias actuales de equipos de campo, producto, plataforma, datos, desarrollo y evaluación de IA."
   },
   "estimatedMinutes": 915,
   "stages": [
     {
       "id": "common-core",
-      "title": "Common Core",
-      "outcome": "Build reproducible data, feature, and language-model preparation pipelines.",
+      "title": "Núcleo común",
+      "outcome": "Construye pipelines reproducibles de preparación de datos, features y modelos de lenguaje.",
       "lessonPaths": [
         "phases/00-setup-and-tooling/09-data-management",
         "phases/02-ml-fundamentals/08-feature-engineering",
         "phases/02-ml-fundamentals/13-ml-pipelines",
         "phases/10-llms-from-scratch/03-data-pipelines"
       ],
-      "artifact": "A versioned pipeline with deterministic transforms, split checks, and a reproducible run record."
+      "artifact": "Un pipeline versionado con transformaciones deterministas, verificaciones de partición y un registro de ejecución reproducible."
     },
     {
       "id": "role-practice",
-      "title": "Role Practice",
-      "outcome": "Build context and retrieval paths whose quality can be measured independently.",
+      "title": "Práctica del rol",
+      "outcome": "Construye rutas de contexto y recuperación cuya calidad pueda medirse de forma independiente.",
       "lessonPaths": [
         "phases/11-llm-engineering/04-embeddings",
         "phases/11-llm-engineering/05-context-engineering",
         "phases/11-llm-engineering/06-rag",
         "phases/11-llm-engineering/07-advanced-rag"
       ],
-      "artifact": "A retrieval system with a documented corpus, index configuration, and retrieval metrics."
+      "artifact": "Un sistema de recuperación con un corpus documentado, configuración de índice y métricas de recuperación."
     },
     {
       "id": "proof-project",
-      "title": "Proof Project",
-      "outcome": "Connect the data path to an evaluated production-style application.",
+      "title": "Proyecto de prueba",
+      "outcome": "Conecta la ruta de datos con una aplicación estilo producción evaluada.",
       "lessonPaths": [
         "phases/11-llm-engineering/10-evaluation",
         "phases/11-llm-engineering/13-production-app"
       ],
-      "artifact": "A traceable AI data pipeline with end-to-end quality checks and application-level evaluation."
+      "artifact": "Un pipeline de datos de IA trazable con verificaciones de calidad de punta a punta y evaluación a nivel de aplicación."
     },
     {
       "id": "interview-readiness-evidence",
-      "title": "Interview and Readiness Evidence",
-      "outcome": "Show how telemetry separates data, retrieval, and generation failures.",
+      "title": "Evidencia de entrevista y preparación",
+      "outcome": "Muestra cómo la telemetría separa fallos de datos, recuperación y generación.",
       "lessonPaths": ["phases/17-infrastructure-and-production/13-llm-observability"],
-      "artifact": "A failure analysis that links a production symptom to the responsible data or retrieval stage."
+      "artifact": "Un análisis de fallos que vincula un síntoma de producción con la etapa de datos o recuperación responsable."
     }
   ],
   "lessons": [

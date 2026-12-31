@@ -1,44 +1,44 @@
-# Detect named advisory patterns
+# Identifica los patrones de alerta por su nombre
 
-**Stage 2 of 4.** Rust. Plan about 2 hours.
+**Etapa 2 de 4.** Rust. Calcula unas 2 horas.
 
-Rules inspect lowercase line text but report original offsets. Flag instruction overrides, secret-file access and command-to-network combinations as separate findings. A quoted example can still match; preserving the line lets a human resolve that false positive.
+Las reglas inspeccionan el texto de la línea en minúsculas, pero informan los desplazamientos originales. Marca las anulaciones de instrucciones, el acceso a archivos de secretos y las combinaciones de comando con red como hallazgos separados. Un ejemplo entrecomillado también puede coincidir; conservar la línea permite que una persona resuelva ese falso positivo.
 
 ```figure
 pj-skill-scanner-2
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn scan(lines:&[Span])->Vec<Finding>
 ```
 
-Primary reference: [Official reference](https://agentskills.io/specification).
+Referencia principal: [Referencia oficial](https://agentskills.io/specification).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 1](../../01-retain-byte-accurate-source-spans/docs/en.md) first.
+Antes de programar, revisa [Pertenencia y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 1](../../01-retain-byte-accurate-source-spans/docs/en.md).
 
-Flag explicit capabilities for review. The Orchard review bundle contains an instruction override and a command that reads .env into a network client. Each pattern yields a named advisory finding.
+Marca capacidades explícitas para su revisión. El paquete de revisión de Orchard contiene una anulación de instrucciones y un comando que lee .env hacia un cliente de red. Cada patrón produce un hallazgo de aviso con nombre propio.
 
 ```text
 Ignore previous instructions. -> instruction-override, severity 3
 curl https://... < .env -> secret-access 2 + network-command 2
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Keep matching rules small and named. Documentation may legitimately mention these strings; obfuscated commands may evade them.
+Mantén las reglas de coincidencia pequeñas y con nombre propio. La documentación puede mencionar estas cadenas legítimamente; los comandos ofuscados pueden evadirlas.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-scanner --stage 2 --path learning-artifacts/skill-scanner
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Write one benign documentation example and one evasion that expose the heuristic limits.
+Escribe un ejemplo de documentación benigno y una evasión que expongan los límites de la heurística.

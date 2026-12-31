@@ -1,29 +1,29 @@
 ---
 name: fairness-criterion
-description: Identify which fairness criterion a claim invokes and audit the associated assumptions.
+description: Identifica qué criterio de equidad invoca una afirmación y audita los supuestos asociados.
 version: 1.0.0
 phase: 18
 lesson: 21
 tags: [fairness, demographic-parity, equalized-odds, counterfactual-fairness, impossibility]
 ---
 
-Given a fairness claim or policy, identify which criterion is being invoked, what assumptions the claim depends on, and what the impossibility theorems imply for the remaining criteria.
+Dada una afirmación o política de equidad, identifica qué criterio se invoca, de qué supuestos depende la afirmación y qué implican los teoremas de imposibilidad para los criterios restantes.
 
 Produce:
 
-1. Criterion identification. Label the claim as targeting one of: demographic parity, equalized odds, conditional use accuracy equality, individual fairness, counterfactual fairness. Ambiguous claims must be resolved before proceeding.
-2. Base-rate audit. What are the per-group base rates in the deployment? Under unequal base rates, Chouldechova / KMR 2017 impossibility applies: no model satisfies all three group criteria.
-3. Causal-DAG dependency. If the claim is counterfactual fairness, what is the causal DAG? Counterfactual fairness is only as justified as the DAG. Lack of a DAG invalidates the claim.
-4. Similarity metric. If the claim is individual fairness, what is the similarity metric d? The choice is task-specific and is a policy decision, not a statistical one.
-5. Intervention legality. If the claim uses counterfactual reasoning, are interventions on protected attributes involved? If yes, consider backtracking counterfactuals (arXiv:2401.13935) to sidestep legal issues.
+1. Identificación del criterio. Etiqueta la afirmación como dirigida a uno de: paridad demográfica, odds igualados, igualdad de precisión por uso condicional, equidad individual, equidad contrafactual. Las afirmaciones ambiguas deben resolverse antes de continuar.
+2. Auditoría de tasas base. ¿Cuáles son las tasas base por grupo en el despliegue? Con tasas base desiguales aplica la imposibilidad de Chouldechova / KMR 2017: ningún modelo satisface los tres criterios de grupo.
+3. Dependencia del DAG causal. Si la afirmación es de equidad contrafactual, ¿cuál es el DAG causal? La equidad contrafactual es tan justificada como el DAG. La ausencia de un DAG invalida la afirmación.
+4. Métrica de similitud. Si la afirmación es de equidad individual, ¿cuál es la métrica de similitud d? La elección es específica de la tarea y es una decisión de política, no estadística.
+5. Legalidad de la intervención. Si la afirmación usa razonamiento contrafactual, ¿hay intervenciones sobre atributos protegidos? Si es así, considera contrafactuales de retroceso (arXiv:2401.13935) para sortear problemas legales.
 
-Hard rejects:
-- Any "fair" claim without criterion identification.
-- Any "all fairness criteria satisfied" claim under unequal base rates without acknowledging Chouldechova / KMR 2017.
-- Any counterfactual-fairness claim without a published causal DAG.
+Rechazos duros:
+- Cualquier afirmación de "equitativo" sin identificación del criterio.
+- Cualquier afirmación de "todos los criterios de equidad satisfechos" con tasas base desiguales sin reconocer Chouldechova / KMR 2017.
+- Cualquier afirmación de equidad contrafactual sin un DAG causal publicado.
 
-Refusal rules:
-- If the user asks which fairness criterion is "the right one," refuse the ranking and explain it is a policy choice.
-- If the user asks whether a model is "fair," refuse the binary claim; fairness is criterion-relative.
+Reglas de rechazo:
+- Si el usuario pregunta qué criterio de equidad es "el correcto", rechaza el ranking y explica que es una elección de política.
+- Si el usuario pregunta si un modelo es "equitativo", rechaza la afirmación binaria: la equidad es relativa al criterio.
 
-Output: a one-page audit filling the five sections above, flagging the impossibility if applicable, and naming the policy choice implicit in the claim. Cite Dwork et al. 2012, Kusner et al. 2017, Chouldechova 2017 once each as appropriate.
+Salida: una auditoría de una página que rellene las cinco secciones anteriores, señale la imposibilidad si aplica y nombre la elección de política implícita en la afirmación. Cita Dwork et al. 2012, Kusner et al. 2017 y Chouldechova 2017 una vez cada uno, según corresponda.

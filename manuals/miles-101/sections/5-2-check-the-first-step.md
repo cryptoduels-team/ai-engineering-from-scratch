@@ -1,10 +1,10 @@
-# Comprueba el primer paso antes de confiar en el run
+# Comprueba el primer paso antes de confiar en la ejecución
 
 > En el paso 0 el entrenador y el motor tienen los mismos pesos, así que el primer paso muestra si la configuración es correcta.
 
 El paso 0 es la prueba más barata que tienes. Aún no ha ocurrido entrenamiento, así que toda diferencia entre el entrenador y el motor viene de la configuración, no del aprendizaje.
 
-Al terminar esta sección puedes comprobar el primer paso de un run y detener un run roto antes de que entrene con números equivocados.
+Al terminar esta sección puedes comprobar el primer paso de una ejecución. También puedes detener una ejecución fallida antes de que entrene con números equivocados.
 
 ## Comprueba dos valores en el paso 0
 
@@ -15,15 +15,15 @@ En el paso 0, el entrenador calcula las log probabilidades de las muestras con l
 
 Miles comprueba ambos en sus propios tests: `train/ppo_kl` por debajo de 1e-9 y `train/pg_clipfrac` por debajo de 1e-10. Esa comprobación corre solo en el entrenador Megatron con `--ci-test`, en el primer paso del optimizer de cada rollout. `--ci-disable-kl-checker` la apaga. En el entrenador FSDP, o sin esa flag, lee los valores tú mismo.
 
-Todos nuestros runs registraron una fracción de clip de 0 en el paso 0.
+Todas nuestras ejecuciones registraron una fracción de clip de 0 en el paso 0.
 
 ## Compara la brecha con tu rango
 
-La brecha entre el entrenador y el motor nunca es 0 fuera del modo true on-policy, porque los dos lados usan kernels distintos. En el paso 0 aún debe situarse dentro del rango de tus runs sanos:
+La brecha entre el entrenador y el motor nunca es 0 fuera del modo true on-policy, porque los dos lados usan kernels distintos. En el paso 0 aún debe situarse dentro del rango de tus ejecuciones correctas:
 
-| Nuestros runs | Brecha en el paso 0 |
+| Nuestras ejecuciones | Brecha en el paso 0 |
 |---|---|
-| Qwen3-0.6B, sin top-p ni top-k, 17 runs | 0.0148 a 0.0157 |
+| Qwen3-0.6B, sin top-p ni top-k, 17 ejecuciones | 0.0148 a 0.0157 |
 | Qwen3-0.6B, top-p 0.95 y top-k 64 | 0.0136 |
 | Qwen3-1.7B | 0.0109 |
 
@@ -31,9 +31,9 @@ La brecha depende del modelo y del sampler, así que construye el rango para tu 
 
 ## Comprueba los pesos directamente
 
-Agrega `--check-weight-update-equal` a un run corto de prueba, con `-e MILES_NUM_ROLLOUT=2 -e MILES_EXTRA_ARGS="--check-weight-update-equal"` en el run de [la sección 1.1](#s-run-grpo-on-one-gpu). Después de la primera actualización de pesos, Miles compara los pesos del motor con los del entrenador. Con FP8 u otro motor de baja precisión, agrega `--check-weight-update-allow-quant-error` para que la comprobación permita el redondeo esperado.
+Agrega `--check-weight-update-equal` a una ejecución corta de prueba, con `-e MILES_NUM_ROLLOUT=2 -e MILES_EXTRA_ARGS="--check-weight-update-equal"` en la ejecución de [la sección 1.1](#s-run-grpo-on-one-gpu). Después de la primera actualización de pesos, Miles compara los pesos del motor con los del entrenador. Con FP8 u otro motor de baja precisión, agrega `--check-weight-update-allow-quant-error` para que la comprobación permita el redondeo esperado.
 
-Ejecuta esta comprobación una vez por cada modelo o imagen nueva, no en cada run largo.
+Ejecuta esta comprobación una vez por cada modelo o imagen nueva, no en cada ejecución larga.
 
 ```takeaways
 - Lee train/ppo_kl y train/pg_clipfrac en el paso 0, y espera ambos en 0.

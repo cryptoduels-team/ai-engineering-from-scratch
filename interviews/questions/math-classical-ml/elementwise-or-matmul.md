@@ -57,13 +57,13 @@ El orden importa. B por A da otros números. Los tamaños internos deben coincid
 
 ### Cuál usa una capa
 
-Una capa densa computa una activación de W por x más b. Cada salida mezcla todos los inputs con su propia fila de pesos, que es el producto punto dentro de un producto de matrices. El producto element-wise aparece en otros lugares del entrenamiento, por ejemplo cuando la learning rate escala un gradiente, o cuando una máscara pone a cero algunos valores. NumPy corre el producto de matrices con rutinas BLAS afinadas escritas en C y Fortran, que la lección mide como unas 100 veces más rápidas que un loop de Python sobre los mismos números.
+Una capa densa computa una activación de W por x más b. Cada salida mezcla todos los inputs con su propia fila de pesos, que es el producto punto dentro de un producto de matrices. El producto element-wise aparece en otros lugares del entrenamiento, por ejemplo cuando la tasa de aprendizaje escala un gradiente, o cuando una máscara pone a cero algunos valores. NumPy corre el producto de matrices con rutinas BLAS afinadas escritas en C y Fortran, que la lección mide como unas 100 veces más rápidas que un bucle de Python sobre los mismos números.
 
 ## Seguimientos
 
 - **Nivel 1:** ¿Importa el orden de A y B en cada caso? Esperado: no para el producto element-wise, sí para el producto de matrices.
-- **Nivel 2:** ¿Cuál de las dos operaciones usa un paso de learning rate? Esperado: un escalar por el gradiente, que es una escala element-wise.
-- **Nivel 2:** ¿Por qué el arroba es tan mucho más rápido que un loop en Python? Esperado: llama rutinas BLAS en C y Fortran. La lección da unas 100 veces.
+- **Nivel 2:** ¿Cuál de las dos operaciones usa un paso de tasa de aprendizaje? Esperado: un escalar por el gradiente, que es una escala element-wise.
+- **Nivel 2:** ¿Por qué el arroba es tan mucho más rápido que un bucle en Python? Esperado: llama rutinas BLAS en C y Fortran. La lección da unas 100 veces.
 - **Nivel 3:** Alguien escribe el asterisco para la capa y el código corre sin error. ¿Cómo es eso posible? Esperado: los shapes coincidieron por azar, así que corrió el producto element-wise y dio valores equivocados sin error.
 
 ## Respuestas incorrectas

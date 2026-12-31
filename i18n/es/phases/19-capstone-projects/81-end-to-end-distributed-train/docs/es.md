@@ -24,12 +24,12 @@ Esta lección ejecuta la demo de extremo a extremo y verifica cuatro invariantes
 
 ```mermaid
 flowchart TB
-  A[spawn 4 ranks] --> B[broadcast initial GPT params]
-  B --> C[for step in 20: forward + backward on rank-local batch]
-  C --> D[ZeRO-1 step: reduce_scatter grads + Adam on shard + allgather params]
-  D --> E[at step 10: save sharded checkpoint]
-  E --> F[continue to step 20]
-  F --> G[memory profile + resume verify + exit 0]
+  A[lanzar 4 ranks] --> B[difundir parámetros GPT iniciales]
+  B --> C[en cada uno de los 20 pasos: propagación y retropropagación con el lote local]
+  C --> D[paso ZeRO-1: reduce_scatter de gradientes + Adam sobre fragmento + allgather de parámetros]
+  D --> E[en el paso 10: guardar checkpoint fragmentado]
+  E --> F[continuar hasta el paso 20]
+  F --> G[perfil de memoria + verificar reanudación + salir 0]
 ```
 
 ### El mini GPT

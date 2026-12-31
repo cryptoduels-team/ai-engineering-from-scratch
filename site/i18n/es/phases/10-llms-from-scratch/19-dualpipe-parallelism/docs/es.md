@@ -1,11 +1,11 @@
 # Paralelismo DualPipe
 
-> DeepSeek-V3 se entrenó en 2.048 GPU H800 con expertos MoE dispersos entre los nodos. La comunicación all-to-all de expertos entre nodos costaba 1 hora-GPU de comunicación por cada 1 hora-GPU de cómputo. Las GPU estaban inactivas la mitad del tiempo. DualPipe (DeepSeek, dic. 2024) es un pipeline bidireccional que solapa el cómputo forward y backward con las comunicaciones all-to-all que estos disparan. Las burbujas caen, el throughput sube, y mantener dos copias de los parámetros del modelo (el "dual" que da nombre a la técnica) es barato una vez que el Expert Parallelism, de todos modos, ya está dispersando los expertos entre los rangos. Esta lección es un recorrido tipo Learn de lo que DualPipe hace realmente y de por qué el refinamiento DualPipeV de Sea AI Lab elimina el coste de parámetros 2x a costa de una burbuja marginalmente más ajustada.
+> DeepSeek-V3 se entrenó en 2.048 GPU H800 con expertos MoE dispersos entre los nodos. La comunicación all-to-all de expertos entre nodos costaba 1 hora-GPU de comunicación por cada 1 hora-GPU de cómputo. Las GPU estaban inactivas la mitad del tiempo. DualPipe (DeepSeek, dic. 2024) es un pipeline bidireccional que solapa el cómputo forward y backward con las comunicaciones all-to-all que estos disparan. Las burbujas caen, el rendimiento sube, y mantener dos copias de los parámetros del modelo (el "dual" que da nombre a la técnica) es barato una vez que el Expert Parallelism, de todos modos, ya está dispersando los expertos entre los rangos. Esta lección es un recorrido tipo Learn de lo que DualPipe hace realmente y de por qué el refinamiento DualPipeV de Sea AI Lab elimina el coste de parámetros 2x a costa de una burbuja marginalmente más ajustada.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de planificación), Rust
-**Prerequisites:** Fase 10 · 05 (entrenamiento distribuido, FSDP, DeepSpeed), Fase 10 · 14 (arquitecturas de modelos abiertos y MoE)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de planificación), Rust
+**Prerrequisitos:** Fase 10 · 05 (entrenamiento distribuido, FSDP, DeepSpeed), Fase 10 · 14 (arquitecturas de modelos abiertos y MoE)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -89,9 +89,8 @@ Sea AI Lab (2025) observó que la replicación 2x de parámetros es un desperdic
 
 El trade-off:
 
-| Feature | DualPipe | DualPipeV | 1F1B | Zero Bubble |
+| Característica | DualPipe | DualPipeV | 1F1B | Zero Bubble |
 |---------|---------|-----------|------|------------|
-| Feature | DualPipe | DualPipeV | 1F1B | Zero Bubble |
 | Copias de parámetros por dispositivo | 2 | 1 | 1 | 1 |
 | Burbuja vs micro-batches | constante | crecimiento pequeño | crece | crece |
 | Solapamiento cómputo-comunicación | total | parcial | mínimo | parcial |

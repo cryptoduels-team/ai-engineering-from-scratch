@@ -1,42 +1,42 @@
-# Compute comparable scores
+# Calcula puntuaciones comparables
 
-> Normalize units without hiding missing values or hard constraints.
+> Normaliza las unidades sin ocultar valores faltantes ni restricciones duras.
 
-**Type:** Build
-**Languages:** TypeScript
-**Stage:** 2 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** TypeScript
+**Etapa:** 2 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Benefit normalization is (value-min)/(max-min); cost normalization is (max-value)/(max-min). Normalize the active weights to sum to one. A cost limit is a maximum; a benefit limit is a minimum. Any missing value or limit violation makes the aggregate score null.
+La normalización de beneficio es (value-min)/(max-min); la de costo es (max-value)/(max-min). Normaliza los pesos activos para que sumen uno. Un límite de costo es un máximo; un límite de beneficio es un mínimo. Cualquier valor faltante o violación de límite deja la puntuación agregada en null.
 
-## Worked example
+## Ejemplo resuelto
 
-Open gallery normalizes to access .9, setup .2, flow .8. At weights .5,.3,.2 the score is .67. Pods scores .68 and ranks first. An unknown archive flow produces null rather than a renormalized score.
+Open gallery normaliza a access .9, setup .2, flow .8. Con pesos .5,.3,.2 la puntuación es .67. Pods obtiene .68 y ocupa el primer lugar. Un flow desconocido en el archivo produce null en lugar de una puntuación renormalizada.
 
 ```figure
 pj-decision-tradeoff-explorer-2
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`normalize(c:Criterion,v:number):number`; `score(data,weights={}):Row[]` sorted by descending score then ID. A row has `{id,label,score,missing,violations,normalized}`. Weight overrides are raw nonnegative magnitudes; invalid, overflowed or all-zero weights throw. Read weight overrides only from own properties; criterion IDs such as constructor are valid data.
+`normalize(c:Criterion,v:number):number`; `score(data,weights={}):Row[]` ordenado por puntuación descendente y luego por ID. Cada fila tiene `{id,label,score,missing,violations,normalized}`. Las sobrescrituras de peso son magnitudes no negativas sin normalizar; los pesos inválidos, desbordados o todos en cero lanzan error. Lee las sobrescrituras de peso solo de propiedades propias; los ID de criterio como constructor son datos válidos.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py decision-tradeoff-explorer --init /tmp/decision-tradeoff-explorer-work
 python3 scripts/project_test.py decision-tradeoff-explorer --stage 2 --path /tmp/decision-tradeoff-explorer-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de los esqueletos posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo. Ejecuta el comando del README con tu propia entrada después de superar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Why would rescaling each criterion from the current options change the answer when an irrelevant option is added?
+¿Por qué reescalar cada criterio a partir de las opciones actuales cambiaría la respuesta al añadir una opción irrelevante?
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Go standard library](https://pkg.go.dev/std) y [Node standard library](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

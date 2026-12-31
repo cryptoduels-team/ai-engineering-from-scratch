@@ -2,10 +2,10 @@
 
 > Generación de música en 2026: Suno v5 y Udio v4 dominan lo comercial; MusicGen, Stable Audio Open y ACE-Step lideran el open-source. El problema técnico está mayormente resuelto. El problema legal (el acuerdo de Warner Music por $500M, el acuerdo con UMG) reconfiguró el campo en 2025-2026.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 02 (Espectrogramas), Fase 4 · 10 (Modelos de difusión)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 02 (Espectrogramas), Fase 4 · 10 (Modelos de difusión)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ Texto → un clip musical de 30 segundos a 4 minutos, con letra, voces y estruct
 
 ## El concepto
 
-![Music generation: token-LM vs diffusion, the 2026 model map](../assets/music-generation.svg)
+![Generación musical: modelos de lenguaje con tokens frente a difusión y panorama de modelos de 2026](../assets/music-generation.svg)
 
 ### LM de tokens sobre tokens de códec neuronal
 
@@ -27,7 +27,7 @@ El **MusicGen** de Meta (2023, MIT) y muchos derivados: se condiciona con embedd
 
 ### Difusión sobre mels o latentes
 
-**Stable Audio (2023)** y **Stable Audio Open (2024)**: difusión latente sobre audio comprimido. Sobresale en loops, diseño de sonido y texturas ambientales. No es tan bueno en canciones completas estructuradas.
+**Stable Audio (2023)** y **Stable Audio Open (2024)**: difusión latente sobre audio comprimido. Sobresale en bucles musicales, diseño de sonido y texturas ambientales. No es tan bueno en canciones completas estructuradas.
 
 **AudioLDM / AudioLDM2**: texto a audio mediante difusión latente estilo T2I, generalizada a música, efectos de sonido y habla.
 
@@ -138,7 +138,7 @@ music = musicgen.generate([description], duration=30)
 - **Prompts de blanqueo de copyright.** "Canción al estilo de Taylor Swift" — los Suno/Udio comerciales ahora filtran esto; los modelos abiertos no. Añade tu propia lista de filtros.
 - **Repetición / deriva más allá de 30 s.** Los modelos AR entran en bucle. Haz crossfade de varias generaciones o usa ACE-Step para coherencia estructural.
 - **Deriva de tempo.** Los modelos se desvían del BPM. Usa etiquetas de BPM en el prompt y filtra a posteriori con el `beat_track` de librosa.
-- **Inteligibilidad vocal.** Suno es excelente; los modelos abiertos suelen ser confusos con las palabras. Si la letra importa, usa una API comercial o haz fine-tuning.
+- **Inteligibilidad vocal.** Suno es excelente; los modelos abiertos suelen ser confusos con las palabras. Si la letra importa, usa una API comercial o haz un ajuste fino.
 - **Salida mono.** Los modelos abiertos generan mono o falso estéreo. Mejórala con una reconstrucción estéreo adecuada (ezst, la difusión estéreo de Cartesia).
 
 ## Publícalo

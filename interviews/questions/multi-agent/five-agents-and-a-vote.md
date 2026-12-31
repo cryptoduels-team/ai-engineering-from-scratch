@@ -20,7 +20,7 @@ Un equipo agregó un ensemble a una tarea de question-answering: cinco agents so
 
 ## Respuesta corta
 
-Si el debate ayuda depende de la estructura, no del conteo: quién le habla a quién, cuántas rondas, si los agents son distintos, y si alguien argumenta en contra. Cinco copias de un modelo comparten sus errores, así que el voto está correlacionado, y debater hasta el acuerdo premia al agent más confiado a través de la conformidad. Cambia la composición antes que el conteo: empieza con self-consistency sobre un modelo fuerte, luego cambia un agent por un base model diferente, acota las rondas en dos o tres, y agrega un judge que no vote.
+Si el debate ayuda depende de la estructura, no del conteo: quién le habla a quién, cuántas rondas, si los agents son distintos, y si alguien argumenta en contra. Cinco copias de un modelo comparten sus errores, así que el voto está correlacionado, y debater hasta el acuerdo premia al agent más confiado a través de la conformidad. Cambia la composición antes que el conteo: empieza con self-consistency sobre un modelo fuerte, luego cambia un agent por un base model diferente, acota las rondas en dos o tres, y agrega un evaluador que no vote.
 
 ## Respuesta completa
 
@@ -34,7 +34,7 @@ Reemplazar uno de los agents por un base model diferente da una ganancia mayor q
 
 ### Rondas y conformidad
 
-El debate también puede degradar la precisión. Los agents ajustan su postura para calzar con un crítico aun cuando el crítico está equivocado, y debater hasta el acuerdo premia a quien empuja más fuerte. Acota las rondas, dos a tres es lo típico, y dale la llamada final a un judge separado que puntúa el consenso y no vota. Un survey de estrategias de debate encontró que las variantes estructuralmente iguales a la self-consistency a menudo rinden por debajo de ella con el mismo presupuesto, y que el debate ayuda más cuando los agents son heterogéneos y la estructura es adversarial.
+El debate también puede degradar la precisión. Los agents ajustan su postura para calzar con un crítico aun cuando el crítico está equivocado, y debater hasta el acuerdo premia a quien empuja más fuerte. Acota las rondas, dos a tres es lo típico, y dale la llamada final a un evaluador separado que puntúa el consenso y no vota. Un survey de estrategias de debate encontró que las variantes estructuralmente iguales a la self-consistency a menudo rinden por debajo de ella con el mismo presupuesto, y que el debate ayuda más cuando los agents son heterogéneos y la estructura es adversarial.
 
 ### Topología y el impuesto
 
@@ -57,7 +57,7 @@ En un grafo el impuesto de coordinación aparece pasado unos 4 agents: el wall-c
 ## Seguimientos
 
 - **Nivel 2:** ¿Por qué agregar una sexta copia del mismo modelo no ayuda? Esperado: agrega una sample correlacionada más, así que el sesgo compartido recibe un voto más.
-- **Nivel 2:** ¿Qué hace el judge que no puedan los votantes? Esperado: puntúa el consenso final sin haber tomado una posición, así que la presión de conformidad no lo mueve.
+- **Nivel 2:** ¿Qué hace el evaluador que no puedan los votantes? Esperado: puntúa el consenso final sin haber tomado una posición, así que la presión de conformidad no lo mueve.
 - **Nivel 3:** ¿Cuándo la self-consistency simple es la respuesta final correcta? Esperado: una tarea simple con un ground truth limpio, donde cinco samples de un modelo fuerte son tan precisos como cualquier ensemble y mucho más baratos.
 - **Nivel 3:** La tarea tiene forma de opinión. ¿Qué le pasa al voto? Esperado: los agents convergen en la respuesta de aspecto más confiado en vez de la más correcta, así que un voto es una encuesta de opinión y debería etiquetarse como tal.
 

@@ -16,7 +16,7 @@ related: [coding/loss-shift-flatten, coding/scale-by-sqrt-dk]
 updated: 2026-11-03
 ---
 
-Un candidato escribe este softmax para un batch de logits y los tests pasan con inputs pequeños pero devuelven NaN en una fila real de atención:
+Un candidato escribe este softmax para un lote de logits y los tests pasan con inputs pequeños pero devuelven NaN en una fila real de atención:
 
 ```python
 def softmax(x):
@@ -34,7 +34,7 @@ Un logit grande desborda la exponencial hacia el infinito, y infinito dividido i
 
 ### La falla
 
-Los scores de atención y los logits de modelos de lenguaje pueden alcanzar valores en las decenas o centenas. La exponencial de un valor así no cabe en un float, así que la fila se vuelve infinita y la división da NaN. Los inputs pequeños de test nunca lo muestran.
+Las puntuaciones de atención y los logits de modelos de lenguaje pueden alcanzar valores en las decenas o centenas. La exponencial de un valor así no cabe en un float, así que la fila se vuelve infinita y la división da NaN. Los inputs pequeños de test nunca lo muestran.
 
 ### La corrección
 
@@ -49,23 +49,23 @@ Después del shift la entrada más grande de cada fila es cero, así que la expo
 
 ### Por qué el resultado es el mismo
 
-El softmax de una fila divide cada exponencial por la suma de todas las exponenciales de esa fila. Restar una constante multiplica cada exponencial por el mismo factor, y ese factor se cancela en la razón. El shift debe ser por fila, sobre el último eje. Un máximo único tomado a través de todo el batch no cambia nada sobre la corrección pero deja que una fila one hot empuje todas las demás filas al underflow.
+El softmax de una fila divide cada exponencial por la suma de todas las exponenciales de esa fila. Restar una constante multiplica cada exponencial por el mismo factor, y ese factor se cancela en la razón. El shift debe ser por fila, sobre el último eje. Un máximo único tomado a través de todo el lote no cambia nada sobre la corrección pero deja que una fila one hot empuje todas las demás filas al underflow.
 
 ### Dos detalles más que muerden
 
-- Mantén la dimensión con `keepdims=True` para que la resta se propague a lo largo de la fila y no a lo largo del batch.
-- No restes in situ cuando el caller aún necesita los logits.
+- Mantén la dimensión con `keepdims=True` para que la resta se propague a lo largo de la fila y no a lo largo del lote.
+- No restes in situ cuando quien hace la llamada aún necesita los logits.
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Dónde aparece este mismo shift dentro de la atención? Expected: en el softmax sobre los scores escalados, que es por eso que la lección de atención escribe primero la versión desplazada.
-- **Nivel 2:** ¿Por qué un máximo global sobre todo el batch es un bug? Expected: una fila con un logit muy grande desplaza todas las demás filas mucho por debajo de cero, así que esas filas hacen underflow a ceros y dividen por cero.
-- **Nivel 2:** La tarea de práctica también pide el gradiente de la cross-entropy media. ¿Cuál es? Expected: el softmax menos el target one-hot, dividido por el tamaño del batch.
+- **Nivel 1:** ¿Dónde aparece este mismo shift dentro de la atención? Esperado: en el softmax sobre los scores escalados, que es por eso que la lección de atención escribe primero la versión desplazada.
+- **Nivel 2:** ¿Por qué un máximo global sobre todo el lote es un bug? Esperado: una fila con un logit muy grande desplaza todas las demás filas mucho por debajo de cero, así que esas filas hacen underflow a ceros y dividen por cero.
+- **Nivel 2:** La tarea de práctica también pide el gradiente de la cross-entropy media. ¿Cuál es? Esperado: el softmax menos el target one-hot, dividido por el tamaño del lote.
 
 ## Respuestas equivocadas
 
 - "Recorta los logits a un rango seguro." El recorte cambia la distribución; el shift no.
-- "Usa float64 y el problema se va." Mueve el umbral, y los scores de atención aún desbordan en filas largas.
+- "Usa float64 y el problema se va." Mueve el umbral, y las puntuaciones de atención aún desbordan en filas largas.
 - "Resta la media en vez del máximo." La media no acota la entrada más grande, así que una fila aún puede desbordar.
 
 ## Enseñado en

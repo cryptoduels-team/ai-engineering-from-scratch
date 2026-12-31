@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-labelledby="fig-5-2-title fig-5-2-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-5-2-title">Tres turnos de un thread en el archivo SQLite</title>
-  <desc id="fig-5-2-desc">11 filas de la tabla de checkpoints de SqliteSaver para el thread sqlite-thread, en un eje de steps desde -1 hasta 9. Turno 1, &quot;What is 2 + 3?&quot;, tiene un checkpoint de entrada en el step -1 y checkpoints del loop en los steps 0, 1, 2, 3, y deja 4 mensajes en el state. Turno 2, &quot;What did I ask you?&quot;, tiene un checkpoint de entrada en el step 4 y checkpoints del loop en los steps 5, 6, y deja 6 mensajes en el state. Turno 3, &quot;Remind me what my first question was.&quot;, tiene un checkpoint de entrada en el step 7 y checkpoints del loop en los steps 8, 9, y deja 8 mensajes en el state. Entre el turno 2 y el turno 3 se cerró la conexión y un proceso nuevo abrió el mismo archivo. El archivo guarda 11 filas de checkpoint y 13 filas de writes pendientes.</desc>
+  <desc id="fig-5-2-desc">11 filas de la tabla de checkpoints de SqliteSaver para el thread sqlite-thread, en un eje de steps desde -1 hasta 9. Turno 1, &quot;¿Cuánto es 2 + 3?&quot;, tiene un checkpoint de entrada en el step -1 y checkpoints del loop en los steps 0, 1, 2, 3, y deja 4 mensajes en el estado. Turno 2, &quot;¿Qué te pregunté?&quot;, tiene un checkpoint de entrada en el step 4 y checkpoints del loop en los steps 5, 6, y deja 6 mensajes en el estado. Turno 3, &quot;Recuérdame mi primera pregunta.&quot;, tiene un checkpoint de entrada en el step 7 y checkpoints del loop en los steps 8, 9, y deja 8 mensajes en el estado. Entre el turno 2 y el turno 3 se cerró la conexión y un proceso nuevo abrió el mismo archivo. El archivo guarda 11 filas de checkpoint y 13 filas de escrituras pendientes.</desc>
   <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">THREAD SQLITE-THREAD, UNA FILA POR CHECKPOINT</text>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <line x1="61" y1="62" x2="267" y2="62" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <line x1="61" y1="58" x2="61" y2="66" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <line x1="267" y1="58" x2="267" y2="66" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <text x="67" y="38" font-size="11" font-weight="700" fill="var(--m-violet-ink, #5b4fa3)">turno 1</text>
-  <text x="67" y="52" font-size="11" class="m-serif" fill="var(--m-violet-ink, #5b4fa3)">What is 2 + 3?</text>
+  <text x="67" y="52" font-size="11" class="m-serif" fill="var(--m-violet-ink, #5b4fa3)">¿Cuánto es 2 + 3?</text>
   <rect x="61" y="82" width="38" height="34" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.3"/>
   <text x="80" y="104" font-size="11" text-anchor="middle" fill="var(--m-amber-ink, #85590c)">input</text>
   <line x1="80" y1="116" x2="80" y2="150" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.5"/>
@@ -24,14 +24,14 @@
   <text x="248" y="104" font-size="11" text-anchor="middle" fill="var(--m-teal-ink, #18696a)">loop</text>
   <line x1="248" y1="116" x2="248" y2="150" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.5"/>
   <text x="164" y="210" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-teal-ink, #18696a)">4 mensajes</text>
-  <text x="164" y="224" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en el state después</text>
+  <text x="164" y="224" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en el estado después</text>
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
   <line x1="271" y1="62" x2="393" y2="62" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <line x1="271" y1="58" x2="271" y2="66" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <line x1="393" y1="58" x2="393" y2="66" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <text x="277" y="38" font-size="11" font-weight="700" fill="var(--m-violet-ink, #5b4fa3)">turno 2</text>
-  <text x="277" y="52" font-size="11" class="m-serif" fill="var(--m-violet-ink, #5b4fa3)">What did I ask you?</text>
+  <text x="277" y="52" font-size="11" class="m-serif" fill="var(--m-violet-ink, #5b4fa3)">¿Qué te pregunté?</text>
   <rect x="271" y="82" width="38" height="34" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.3"/>
   <text x="290" y="104" font-size="11" text-anchor="middle" fill="var(--m-amber-ink, #85590c)">input</text>
   <line x1="290" y1="116" x2="290" y2="150" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.5"/>
@@ -42,14 +42,14 @@
   <text x="374" y="104" font-size="11" text-anchor="middle" fill="var(--m-teal-ink, #18696a)">loop</text>
   <line x1="374" y1="116" x2="374" y2="150" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.5"/>
   <text x="332" y="210" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-teal-ink, #18696a)">6 mensajes</text>
-  <text x="332" y="224" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en el state después</text>
+  <text x="332" y="224" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en el estado después</text>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
   <line x1="397" y1="62" x2="519" y2="62" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <line x1="397" y1="58" x2="397" y2="66" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <line x1="519" y1="58" x2="519" y2="66" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <text x="403" y="38" font-size="11" font-weight="700" fill="var(--m-violet-ink, #5b4fa3)">turno 3</text>
-  <text x="403" y="52" font-size="11" class="m-serif" fill="var(--m-violet-ink, #5b4fa3)">Remind me what my first question was.</text>
+  <text x="403" y="52" font-size="11" class="m-serif" fill="var(--m-violet-ink, #5b4fa3)">Recuérdame mi primera pregunta.</text>
   <rect x="397" y="82" width="38" height="34" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.3"/>
   <text x="416" y="104" font-size="11" text-anchor="middle" fill="var(--m-amber-ink, #85590c)">input</text>
   <line x1="416" y1="116" x2="416" y2="150" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.5"/>
@@ -60,7 +60,7 @@
   <text x="500" y="104" font-size="11" text-anchor="middle" fill="var(--m-teal-ink, #18696a)">loop</text>
   <line x1="500" y1="116" x2="500" y2="150" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.5"/>
   <text x="458" y="210" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-teal-ink, #18696a)">8 mensajes</text>
-  <text x="458" y="224" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en el state después</text>
+  <text x="458" y="224" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en el estado después</text>
   </g>
   <line x1="60" y1="150" x2="520" y2="150" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <line x1="80" y1="150" x2="80" y2="155" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>

@@ -1,6 +1,6 @@
 # sub_agents, transfer_task y background_agents
 
-> `transfer_task` ejecuta un sub-agente en una sub-sesión limpia y devuelve su respuesta, `handoff` mueve toda la sesión a otro agente, y los agentes en segundo fondo necesitan aprobación para arrancar.
+> `transfer_task` ejecuta un sub-agente en una sub-sesión limpia y devuelve su respuesta, `handoff` mueve toda la sesión, y los agentes en segundo plano necesitan aprobación.
 
 Quieres un coordinador que le pida una frase a un escritor y luego deje que un revisor responda al usuario. Un solo agent file puede decir ambas cosas: una delegación que regresa, y un traslado que no.
 
@@ -52,7 +52,7 @@ Los tres agentes usan el modelo `local`, que es `dmr/ai/qwen3:4b`. Ni `transfer_
 title: una delegación y un traslado de sesión, como eventos
 source: capture/out/19-transcript.txt
 lang: text
-note: La línea sub_session_completed se corta después de la tarea, y la larga respuesta de herramienta del traslado de sesión se corta después de su primera frase.
+note: La línea sub_session_completed se corta tras la tarea, y la larga respuesta de herramienta del traslado se corta en su primera frase.
 ---
 user: Ask the writer for one sentence about microVMs.
 root -> tool_call transfer_task {"agent": "writer", "task": "Generate one sentence about microVMs", "expected_output": "A single sentence describing microVMs"}
@@ -73,7 +73,7 @@ stream_stopped (stop, normal)
 
 El escritor nunca vio el mensaje del usuario. Su sub-sesión arranca con un mensaje de sistema que lleva `<task>` y `<expected_output>`. Luego sigue un mensaje de usuario implícito, "Please proceed." La sub-sesión corrió bajo el `max_iterations: 3` propio del escritor, con `"tools_approved": false`. Después `agent_switching` devolvió el control a `root`, y la frase regresó como la respuesta de la herramienta.
 
-`transfer_task` es la única herramienta que se aprueba siempre sin prompt {{docs-agent Multi-Agent Systems}}, y la captura coincide: la llamada no lanzó ninguna confirmación bajo `--exec`. Una delegación a un agente que ya está en la cadena falla, y la profundidad tiene tope de 10 delegaciones anidadas {{docs-agent Transfer Task Tool}}. Una entrada de `sub_agents` también puede ser una referencia a un registry. Su tag se resuelve de nuevo en cada run salvo que la fijes a un digest {{schema AgentConfig}}.
+`transfer_task` es la única herramienta que se aprueba siempre sin prompt {{docs-agent Multi-Agent Systems}}, y la captura coincide: la llamada no lanzó ninguna confirmación bajo `--exec`. Una delegación a un agente que ya está en la cadena falla, y la profundidad tiene tope de 10 delegaciones anidadas {{docs-agent Transfer Task Tool}}. Una entrada de `sub_agents` también puede ser una referencia a un registry. Su tag se resuelve de nuevo en cada ejecución salvo que la fijes a un digest {{schema AgentConfig}}.
 
 ## El traslado de sesión
 
@@ -98,7 +98,7 @@ root <- tool_call_response Run Background Agent: The user rejected the tool call
 stderr: Error: Agent terminated: detected 5 consecutive identical calls to run_background_agent. This indicates a degenerate loop where the model is not making progress.
 ```
 
-Bajo `--exec` sin `--safety`, la llamada misma pidió aprobación, y sin terminal fue rechazada. El modelo envió la misma llamada otra vez hasta que el runtime detuvo el run con exit 1. El límite es `max_consecutive_tool_calls`, y 0 significa el default de 5 {{schema AgentConfig}}. Dentro de una tarea en marcha, una llamada a herramienta que normalmente pediría aprobación al usuario se deniega automáticamente {{docs-agent Background Agents Tool}}. Por eso un coordinador headless necesita una regla `allow` para `run_background_agent` y para las herramientas que llamen sus sub-agentes. La captura no probó eso.
+Bajo `--exec` sin `--safety`, la llamada misma pidió aprobación, y sin terminal fue rechazada. El modelo envió la misma llamada otra vez hasta que el runtime detuvo la ejecución con exit 1. El límite es `max_consecutive_tool_calls`, y 0 significa el default de 5 {{schema AgentConfig}}. Dentro de una tarea en marcha, una llamada a herramienta que normalmente pediría aprobación al usuario se deniega automáticamente {{docs-agent Background Agents Tool}}. Por eso un coordinador headless necesita una regla `allow` para `run_background_agent` y para las herramientas que llamen sus sub-agentes. La captura no probó eso.
 
 El kit pide una llamada a herramienta por mensaje. Un turno con dos llamadas en paralelo no se puede reproducir desde un cassette, como explica [session.db, sessions diff y eval](#s-session-db-sessions-diff-and-eval).
 
@@ -107,11 +107,11 @@ id: fig-5-4
 kind: sequence
 title: una delegación que regresa y después un traslado que se queda
 claim: `transfer_task` le manda a `writer` solo la tarea y devuelve su frase a `root`, mientras el traslado de sesión hace que `reviewer` responda todo mensaje posterior.
-caption: Lee de arriba a abajo, un paso por beat. La tinta sólida es una llamada, la tinta discontinua una respuesta, y el ámbar discontinuo la llamada `handoff` que cambia qué agente posee la sesión. La caja ámbar es la sub-sesión del escritor. De capture/out/19-transcript.txt y 19-transfer-task.json.
+caption: Lee de arriba a abajo, un paso por beat. La tinta sólida es una llamada, la discontinua una respuesta, y el ámbar la llamada `handoff`, que cambia el dueño. La caja ámbar es la sub-sesión. De capture/out/19-transcript.txt y 19-transfer-task.json.
 ```
 
 ```takeaways
-- Usa `sub_agents` cuando el padre necesita el resultado de vuelta, y escribe la tarea para que el hijo no necesite historial.
+- Usa `sub_agents` cuando el padre necesite el resultado de vuelta: escribe la tarea para que el hijo no necesite historial.
 - Usa `handoffs` cuando el siguiente agente deb poseer el resto de la conversación.
 - Dale a un coordinador headless una regla `allow` para `run_background_agent` antes de depender de él.
 - Fija las referencias externas de sub-agentes a un digest para que cada run no resuelva una tag.

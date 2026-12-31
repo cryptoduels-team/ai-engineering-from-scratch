@@ -1,24 +1,24 @@
-# Lift to IR and build SSA
+# Eleva a IR y construye SSA
 
-Stage 4 of 8. This stage applies [Lifting to Pseudocode](../../../../../phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md), sections "Stage 3: Lifting to a Small IR" and "Stage 5: SSA, One Name per Definition", and [Calling Conventions and Stack Frames](../../../../../phases/13-tools-and-protocols/38-calling-conventions-and-stack-frames/docs/en.md) for the frame-pointer prologue.
+Etapa 4 de 8. Esta etapa aplica [Elevación a pseudocódigo](../../../../../phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md), secciones "Etapa 3: elevar a una IR pequeña" y "Etapa 5: SSA, un nombre por definición", y [Convenciones de llamada y marcos de pila](../../../../../phases/13-tools-and-protocols/38-calling-conventions-and-stack-frames/docs/en.md) para el prólogo del puntero de marco.
 
-## What you build
+## Qué vas a construir
 
-You build two things.
+Construyes dos cosas.
 
-The lifter turns each decoded instruction into IR statements. The IR has assignments, stores, branches, jumps, a switch through a recovered table and returns. Its expressions are constants, variables with a width, binary operations, casts, loads, flag records and section addresses. Registers become variables named by their 64-bit family (`eax` writes `rax` at width 32). The flags register is an ordinary variable named `flags`. Frame bookkeeping (`push`, `pop`, `mov %rsp, %rbp`, stack adjustments) produces no statements, and a slot at a constant offset from `%rbp` becomes a local variable such as `local_8`.
+El elevador convierte cada instrucción decodificada en sentencias IR. La IR tiene asignaciones, almacenamientos, ramas, saltos, un switch a través de una tabla recuperada y retornos. Sus expresiones son constantes, variables con un ancho, operaciones binarias, conversiones, cargas, registros de banderas y direcciones de sección. Los registros pasan a ser variables nombradas por su familia de 64 bits (`eax` escribe `rax` con ancho 32). El registro de banderas es una variable normal llamada `flags`. La contabilidad de marco (`push`, `pop`, `mov %rsp, %rbp`, ajustes de pila) no produce sentencias, y una ranura a un desplazamiento constante de `%rbp` pasa a ser una variable local como `local_8`.
 
-The SSA builder gives every definition its own version. It places phi statements on the iterated dominance frontier of each variable's definition sites, renames uses over the dominator tree, and inserts a cast where a use has a different width than the definition it reads.
+El constructor de SSA da a cada definición su propia versión. Coloca sentencias phi en la frontera de dominancia iterada de los sitios de definición de cada variable, renombra los usos por el árbol de dominadores e inserta una conversión donde un uso tiene distinto ancho que la definición que lee.
 
-## Why it matters
+## Por qué importa
 
-x86-64 instructions do several things at once. `subl %edi, %esi` writes `%esi` and six flags. A later `jle` reads two of those flags. If the lifter writes the flags as a variable, stage 5 can see that `jle` after `testl %esi, %esi` means `esi <= 0`, and dead code removal can delete every flag write that no branch reads.
+Las instrucciones x86-64 hacen varias cosas a la vez. `subl %edi, %esi` escribe `%esi` y seis banderas. Un `jle` posterior lee dos de esas banderas. Si el elevador escribe las banderas como variable, la etapa 5 puede ver que `jle` tras `testl %esi, %esi` significa `esi <= 0`, y la eliminación de código muerto puede borrar cada escritura de banderas que ninguna rama lee.
 
-SSA makes every later question local. "Which value does this use read?" has one answer, the single definition with that version. A value that arrives from two paths is a phi, and the phi lists which predecessor provides which version.
+SSA hace local cada pregunta posterior. "¿Qué valor lee este uso?" tiene una sola respuesta, la única definición con esa versión. Un valor que llega por dos caminos es un phi, y el phi lista qué predecesor aporta qué versión.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-`fold` at `-O1` has five blocks. Before SSA, the lifted loop block 0x80 reads:
+`fold` con `-O1` tiene cinco bloques. Antes de SSA, el bloque de bucle elevado 0x80 dice:
 
 ```text
 block 0x80 -> 0x80, 0x92
@@ -34,9 +34,9 @@ block 0x80 -> 0x80, 0x92
   if jne(flags) goto 0x80 else goto 0x92
 ```
 
-The variables defined inside the loop are `eax`, `rdx`, `esi` and `flags`. The loop header 0x80 is in its own dominance frontier, because the back edge comes from 0x80 itself. So `insert_phis` places four phis at 0x80, one per variable. `ecx` is defined only in 0x74, whose frontier is empty, so it gets no phi.
+Las variables definidas dentro del bucle son `eax`, `rdx`, `esi` y `flags`. La cabecera del bucle 0x80 está en su propia frontera de dominancia, porque la arista de retroceso viene de 0x80 mismo. Así que `insert_phis` coloca cuatro phis en 0x80, uno por variable. `ecx` se define solo en 0x74, cuya frontera está vacía, así que no recibe phi.
 
-Renaming walks the dominator tree 0x70, 0x74, 0x80, then 0x92 and 0x93:
+El renombrado recorre el árbol de dominadores 0x70, 0x74, 0x80, luego 0x92 y 0x93:
 
 ```text
 block 0x74 -> 0x80
@@ -53,31 +53,31 @@ block 0x80 -> 0x80, 0x92
   flags_6 = cmp(zext64(ecx_1), rdx_3)
 ```
 
-Version 0 is the value at function entry: `esi_0` is the second argument and `rdi_0` the first. Two width facts appear here. `ecx_1` is a 32-bit definition and `cmp(rcx, rdx)` reads 64 bits, so the use becomes `zext64(ecx_1)`; writing a 32-bit register clears the upper half. The `rdx` phi has a 32-bit source (`edx_1 = 0`) and a 64-bit source (`rdx_3`), so the phi is widened to 64 bits.
+La versión 0 es el valor en la entrada de la función: `esi_0` es el segundo argumento y `rdi_0` el primero. Aquí aparecen dos hechos de ancho. `ecx_1` es una definición de 32 bits y `cmp(rcx, rdx)` lee 64 bits, así que el uso pasa a `zext64(ecx_1)`; escribir un registro de 32 bits limpia la mitad superior. El phi de `rdx` tiene una fuente de 32 bits (`edx_1 = 0`) y una de 64 bits (`rdx_3`), así que el phi se ensancha a 64 bits.
 
-At `-O0` the same loop keeps its values in stack slots. `movl %edi, -0x8(%rbp)` lifts to `local_8 = rdi`, and the loop header 0xd9 gets phis for `local_10` and `local_14`.
+Con `-O0` el mismo bucle guarda sus valores en ranuras de pila. `movl %edi, -0x8(%rbp)` se eleva a `local_8 = rdi`, y la cabecera del bucle 0xd9 recibe phis para `local_10` y `local_14`.
 
 ```figure
 pj-mini-decompiler-4
 ```
 
-Move the definitions of `x` between blocks in the lab. A definition in only one arm puts a phi at the join. With the back edge to the entry, the entry gets a phi whose first source is the entry value `x_0`.
+Mueve las definiciones de `x` entre bloques en el laboratorio. Una definición en una sola rama coloca un phi en la unión. Con la arista de retroceso a la entrada, la entrada recibe un phi cuya primera fuente es el valor de entrada `x_0`.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement these. The starter supplies the IR dataclasses, `LiftContext`, `children`, `rebuild`, `rewrite`, `iter_nodes`, `variables`, `stmt_exprs`, `map_stmt`, `IrPrinter` and `to_ssa`.
+Implementa estas piezas. El esqueleto suministra las dataclasses de IR, `LiftContext`, `children`, `rebuild`, `rewrite`, `iter_nodes`, `variables`, `stmt_exprs`, `map_stmt`, `IrPrinter` y `to_ssa`.
 
-| function | contract |
+| función | contrato |
 |---|---|
-| `lift_instruction(insn, ctx) -> list` | One instruction to IR statements. `sub` and `cmp` write `Flags("cmp", destination, source)`; `test` writes `Flags("test", ...)`; `xor r, r` and `sub r, r` write constant 0. `cltd` writes `rdx = signfill(rax)`; `idivl` writes `dividend = rdx:rax`, then the quotient and remainder. A RIP-relative operand with a relocation is a `Symbolic(section, offset)`. A call becomes `rax = call name(args)` using known signatures. An instruction with no rule raises `LiftError` with its address. Signedness evidence goes into `ctx.signedness`. |
-| `lift_function(elf, graph, signatures=None) -> Function` | Lift every reachable block in address order. Unreachable blocks and unresolved jumps go into `notes`. Copy the dominators from the graph into `fn.idom`. |
-| `insert_phis(fn) -> int` | Phis on the iterated dominance frontier of every variable's definition sites. A phi at the entry block also takes `Var(name, 0, 0)` keyed by `EXIT`. Returns the number placed. |
-| `rename(fn)` | One version stack per variable over the dominator tree; version 0 is the entry value. Record every definition width in `fn.def_width`, widen each phi to its widest source, and wrap each use whose width differs from its definition in `zext` or `trunc`. |
-| `check_single_assignment(fn) -> list[str]` | The `name_version` keys defined more than once. An empty list means the function is in SSA form. |
+| `lift_instruction(insn, ctx) -> list` | Una instrucción a sentencias IR. `sub` y `cmp` escriben `Flags("cmp", destination, source)`; `test` escribe `Flags("test", ...)`; `xor r, r` y `sub r, r` escriben la constante 0. `cltd` escribe `rdx = signfill(rax)`; `idivl` escribe `dividend = rdx:rax`, luego el cociente y el resto. Un operando relativo a RIP con reubicación es un `Symbolic(section, offset)`. Una llamada pasa a `rax = call name(args)` usando las firmas conocidas. Una instrucción sin regla lanza `LiftError` con su dirección. La evidencia de signo va a `ctx.signedness`. |
+| `lift_function(elf, graph, signatures=None) -> Function` | Eleva cada bloque alcanzable en orden de dirección. Los bloques inalcanzables y los saltos sin resolver van a `notes`. Copia los dominadores del grafo a `fn.idom`. |
+| `insert_phis(fn) -> int` | Phis en la frontera de dominancia iterada de los sitios de definición de cada variable. Un phi en el bloque de entrada también toma `Var(name, 0, 0)` con clave `EXIT`. Devuelve la cantidad colocada. |
+| `rename(fn)` | Una pila de versiones por variable sobre el árbol de dominadores; la versión 0 es el valor de entrada. Registra cada ancho de definición en `fn.def_width`, ensancha cada phi a su fuente más ancha y envuelve cada uso cuyo ancho difiere de su definición en `zext` o `trunc`. |
+| `check_single_assignment(fn) -> list[str]` | Las claves `name_version` definidas más de una vez. Una lista vacía significa que la función está en forma SSA. |
 
-IR statements are mutable and compared by identity. Expressions are frozen and compared by value.
+Las sentencias IR son mutables y se comparan por identidad. Las expresiones son inmutables y se comparan por valor.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py mini-decompiler --stage 4 --path learning-artifacts/mini-decompiler --strict
@@ -85,17 +85,17 @@ cd learning-artifacts/mini-decompiler
 python3 -m minidec decompile samples/samples-x86_64-O1.o --function fold --ir
 ```
 
-The `--ir` output prints the IR before SSA and the SSA form. The decompiled C at the end of the output needs stages 5 to 7.
+La salida `--ir` imprime la IR antes de SSA y la forma SSA. El C descompilado al final de la salida necesita las etapas 5 a 7.
 
-## Failure cases
+## Casos de fallo
 
-- `cmovg` (`0f 4f c1`) decodes, but the lifter has no rule for it and raises `LiftError` naming 0x40.
-- A use of a register before any write is version 0, and stage 6 decides whether it is an argument.
-- A phi that receives a 32-bit and a 64-bit version is widened; leaving it at 32 bits would truncate the loop index in the emitted C.
-- A loop whose header is the entry needs the entry value as a phi source. Without it, the first iteration reads an undefined version.
+- `cmovg` (`0f 4f c1`) se decodifica, pero el elevador no tiene regla para ella y lanza `LiftError` nombrando 0x40.
+- Un uso de un registro antes de cualquier escritura es la versión 0, y la etapa 6 decide si es un argumento.
+- Un phi que recibe una versión de 32 bits y otra de 64 bits se ensancha; dejarlo en 32 bits truncaría el índice del bucle en el C emitido.
+- Un bucle cuya cabecera es la entrada necesita el valor de entrada como fuente del phi. Sin él, la primera iteración lee una versión indefinida.
 
-## Extensions
+## Posibles ampliaciones
 
-- Lift `setcc` and `cmovcc` to conditional expressions and test them on a fixture with a ternary operator.
-- Split the flags variable into the six individual flags and show which branches read only ZF.
-- Replace the minimal phi placement with pruned SSA: skip a phi when the variable is not live at the join.
+- Eleva `setcc` y `cmovcc` a expresiones condicionales y pruébalas con un ejemplo que use el operador ternario.
+- Divide la variable de banderas en las seis banderas individuales y muestra qué ramas leen solo ZF.
+- Sustituye la colocación mínima de phis por SSA podada: omite un phi cuando la variable no está viva en la unión.

@@ -2,10 +2,10 @@
 
 > El primer gran desbloqueo de 2014-2017 fue controlar lo que genera una GAN. Adjunta una etiqueta, o una imagen, o una frase. Pix2Pix hizo la versión con imagen y sigue ganando a cualquier modelo genérico de texto-a-imagen en tareas estrechas de imagen-a-imagen.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 8 · 03 (GANs), Fase 4 · 06 (U-Net), Fase 3 · 07 (CNNs)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 8 · 03 (GANs), Fase 4 · 06 (U-Net), Fase 3 · 07 (CNNs)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -15,7 +15,7 @@ La GAN condicional (Mirza & Osindero, 2014) añade una condición $c$ como entra
 
 ## El concepto
 
-![Pix2Pix: U-Net generator, PatchGAN discriminator](../assets/pix2pix.svg)
+![Pix2Pix: generador U-Net y discriminador PatchGAN](../assets/pix2pix.svg)
 
 **G condicional.** $G(x, z) \to y$. En Pix2Pix, $z$ es dropout dentro de G (sin ruido de entrada — Isola descubrió que el ruido explícito era ignorado).
 
@@ -29,8 +29,8 @@ La GAN condicional (Mirza & Osindero, 2014) añade una condición $c$ como entra
 
 ```math
 \begin{aligned}
-\text{loss}_G &= -\log D(x, G(x)) + \lambda \cdot \lVert y - G(x) \rVert_1 \\
-\text{loss}_D &= -\log D(x, y) - \log(1 - D(x, G(x)))
+\text{pérdida}_G &= -\log D(x, G(x)) + \lambda \cdot \lVert y - G(x) \rVert_1 \\
+\text{pérdida}_D &= -\log D(x, y) - \log(1 - D(x, G(x)))
 \end{aligned}
 ```
 
@@ -141,7 +141,7 @@ Cuando tienes datos pareados y una tarea estrecha (boceto → render, mapa semá
 | SDXL-Turbo Img2Img | 1-4 | ~0.15-0.35 s |
 | ControlNet + SDXL base | 20-30 | ~3-5 s |
 
-Pix2Pix gana en throughput en lotes estáticos (cada petición consume los mismos FLOPs). La difusión gana en calidad y generalización. La jugada moderna suele ser desplegar un modelo destilado al estilo Pix2Pix para la tarea estrecha y una difusión de respaldo para las entradas de cola.
+Pix2Pix gana en rendimiento en lotes estáticos (cada petición consume los mismos FLOPs). La difusión gana en calidad y generalización. La jugada moderna suele ser desplegar un modelo destilado al estilo Pix2Pix para la tarea estrecha y una difusión de respaldo para las entradas de cola.
 
 ## Lectura adicional
 

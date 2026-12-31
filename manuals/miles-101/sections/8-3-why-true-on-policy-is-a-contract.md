@@ -2,7 +2,7 @@
 
 > La concordancia bit-exact necesita los mismos kernels en ambos lados, así que el modo true on-policy funciona solo para los modelos y GPU que lista.
 
-GRPO asume que la probabilidad que el motor dio a un token es la probabilidad que el entrenador computa para él. En cada run sano de Qwen3-0.6B en nuestro GB10, los dos lados discreparon en promedio por 0.013 a 0.016 por token. Esta página explica de dónde viene esa brecha, y por qué cerrarla requiere un contrato y no una flag.
+GRPO asume que la probabilidad que el motor dio a un token es la probabilidad que el entrenador computa para él. En cada ejecución correcta de Qwen3-0.6B en nuestro GB10, los dos lados discreparon en promedio por 0.013 a 0.016 por token. Esta página explica de dónde viene esa brecha, y por qué cerrarla requiere un contrato y no una flag.
 
 Al terminar esta sección puedes explicar por qué el modo true on-policy cubre solo algunos modelos y GPU.
 
@@ -18,7 +18,7 @@ Así que la brecha no es un bug en ningún lado. Es el costo de dos programas qu
 
 La inferencia determinista hace que el motor dé el mismo resultado para una petición, cualquiera sea el batch alrededor. Eso hace que el motor se repita. No hace que el motor compute como el entrenador.
 
-Nuestros runs muestran esto directamente. Con inferencia determinista activada, dos runs dieron la misma brecha en el paso 0, a seis decimales, y la brecha se quedó en 0.015. [La sección 4.5](#s-use-deterministic-inference) tiene los números.
+Nuestras ejecuciones muestran esto directamente. Con inferencia determinista activada, dos ejecuciones dieron la misma brecha en el paso 0, a seis decimales, y la brecha se quedó en 0.015. [La sección 4.5](#s-use-deterministic-inference) tiene los números.
 
 ```figure
 id: fig-8-3
@@ -74,9 +74,9 @@ FP16     FP32      0.0010    0.0068   0.0024   0.023
 - FP16 en un solo lado no ayudó. La brecha se quedó en 0.0079 y 0.0085.
 - Un motor BF16 se quedó en unos 0.0076 incluso contra un entrenador FP32, así que su propio redondeo fija ese piso.
 
-Esto respalda el estudio, con límites. Es un solo modelo 0.6B. Mide una brecha de logprob, no un run de entrenamiento, y no usó la imagen de Miles. La GPU era compartida y no tenía clock lock, lo que no cambia estos valores.
+Esto respalda el estudio, con límites. Es un solo modelo 0.6B. Mide una brecha de logprob, no una ejecución de entrenamiento, y no usó la imagen de Miles. La GPU era compartida y no tenía clock lock, lo que no cambia estos valores.
 
-Otros equipos también publican sus brechas sanas. Úsalos como referencia del tamaño de una brecha que funciona, no como meta para tu run:
+Otros equipos también publican las diferencias que observan cuando todo funciona bien. Usa esas cifras como referencia, no como objetivo:
 
 | Configuración, como se reporta | Brecha por token |
 |---|---|
@@ -86,7 +86,7 @@ Otros equipos también publican sus brechas sanas. Úsalos como referencia del t
 | DeepSeek-V4.1 en BF16 en GB300, con Miles | 0.019 a 0.023 |
 | GLM-5.3-Flash en GB300, con Miles y routing replay | 0.0068 a 0.0106, ver [la sección 3.4](#s-train-a-moe-model) |
 
-Nuestra opinión: en una GPU fuera del contrato, decide primero si la brecha importa para tu run. Si importa, la precisión, el tamaño de tensor parallel y los kernels bitwise son las palancas, y cada una cuesta velocidad o trabajo. Si no importa, mide la brecha en el paso 0 y mantenla dentro del rango de tus runs sanos. Luego elimina la parte que agrega el sampler.
+Nuestra opinión: en una GPU fuera del contrato, decide primero si la brecha importa para tu ejecución. Si importa, la precisión, el tamaño de tensor parallel y los kernels bitwise son las palancas, y cada una cuesta velocidad o trabajo. Si no importa, mide la brecha en el paso 0 y mantenla dentro del rango de tus ejecuciones correctas. Luego elimina la parte que agrega el sampler.
 
 ```takeaways
 - La brecha viene de dos programas que suman en distinto orden, no de un bug.

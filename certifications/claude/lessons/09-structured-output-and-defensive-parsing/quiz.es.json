@@ -1,6 +1,6 @@
 {
   "lesson": "09-structured-output-and-defensive-parsing",
-  "title": "La salida estructurada es un contrato no confiable",
+  "title": "Por qué debes validar las salidas estructuradas",
   "questions": [
     {
       "stage": "pre",

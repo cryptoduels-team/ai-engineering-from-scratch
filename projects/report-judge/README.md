@@ -1,44 +1,44 @@
-# Report Judge
+# Juez de informes
 
-An evidence-audit workbench showing uncertainty and claims requiring human review.
+Una mesa de trabajo de auditoría de evidencia que muestra la incertidumbre y las afirmaciones que requieren revisión humana.
 
-Audit each factual sentence separately. Orchard has a sourced retry limit and an unrelated deployment claim; one valid marker must not make the whole paragraph pass.
+Audita cada oración fáctica por separado. Orchard tiene un límite de reintentos con fuente y una afirmación de despliegue no relacionada; un marcador válido no debe hacer pasar todo el párrafo.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Retrieval augmented generation](../../phases/11-llm-engineering/06-rag/docs/en.md), [Model evaluation](../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md), [Verification gates](../../phases/14-agent-engineering/38-verification-gates/docs/en.md). Language foundation: [Python data structures](https://docs.python.org/3/tutorial/datastructures.html).
+[Generación aumentada por recuperación](../../phases/11-llm-engineering/06-rag/docs/en.md), [Evaluación de modelos](../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md), [Puertas de verificación](../../phases/14-agent-engineering/38-verification-gates/docs/en.md). Base del lenguaje: [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html).
 
-Use Python 3.10+ and its standard library. POSIX is required where the project uses file locks or process-group supervision.
+Usa Python 3.10+ y su biblioteca estándar. Se requiere POSIX donde el proyecto usa bloqueos de archivo o supervisión de grupos de procesos.
 
 ```bash
 python3 scripts/project_test.py report-judge --init learning-artifacts/report-judge
 python3 scripts/project_test.py report-judge --stage 1 --path learning-artifacts/report-judge
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Parse claims and citation references](stages/01-claims/docs/en.md)
-2. [Check evidence before averaging scores](stages/02-support/docs/en.md)
-3. [Report precision coverage and source recall](stages/03-metrics/docs/en.md)
-4. [Compare paired revisions with bootstrap intervals](stages/04-compare/docs/en.md)
+1. [Analiza afirmaciones y referencias de cita](stages/01-claims/docs/en.md)
+2. [Comprueba la evidencia antes de promediar puntuaciones](stages/02-support/docs/en.md)
+3. [Informa precisión, cobertura y exhaustividad de fuentes](stages/03-metrics/docs/en.md)
+4. [Compara revisiones emparejadas con intervalos de bootstrap](stages/04-compare/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 python3 learning-artifacts/report-judge/cli.py projects/report-judge/examples/claims.json --out evidence-audit.json --html evidence-audit.html
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/report-judge` with `projects/report-judge/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/report-judge` por `projects/report-judge/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-The judge provides conservative lexical evidence checks. Order, numbers and negation expose some false matches; paraphrases can still be rejected and other false matches remain. Missing recall/coverage labels are null. No automated score proves truth.
+El juez ofrece comprobaciones léxicas conservadoras de evidencia. El orden, los números y la negación exponen algunas coincidencias falsas; las paráfrasis todavía pueden rechazarse y otras coincidencias falsas permanecen. Las etiquetas de recall y cobertura faltantes son null. Ninguna puntuación automatizada prueba la verdad.
 
 ```bash
 python3 scripts/project_test.py report-judge --all --solution --strict
 python3 scripts/project_test.py report-judge --all --path learning-artifacts/report-judge --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.

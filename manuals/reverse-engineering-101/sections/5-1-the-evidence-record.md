@@ -2,7 +2,7 @@
 
 > Toda observación exitosa de rea es un registro estricto de dieciséis campos, y su id hashea el contenido semántico con el path del archivo fuera.
 
-Un agent te dice que `_percent_change` devuelve 0 cuando `before` es 0. Quieres saber qué observó rea, qué motor lo dijo, y si la misma afirmación desde otra máquina llevaría el mismo id. La captura guarda la respuesta en [un registro Evidence](manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json). Al terminar puedes leer los dieciséis campos de un registro Evidence y decir cuáles tres llevan la decisión. También puedes recalcular un id `ev_` desde un registro capturado.
+Un agent te dice que `_percent_change` devuelve 0 cuando `before` es 0. Quieres saber qué observó rea, qué motor lo dijo, y si la misma afirmación desde otra máquina llevaría el mismo id. La captura guarda la respuesta en [un registro Evidence](manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json). Al terminar esta sección puedes leer los dieciséis campos de un registro Evidence y decir cuáles tres llevan la decisión. También puedes recalcular un id `ev_` desde un registro capturado.
 
 ## Un registro por cada observación exitosa
 

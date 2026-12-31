@@ -4,4 +4,4 @@ lines: 123-123
 lang: text
 note: Un párrafo. Lee qué logs no se conservaron.
 ---
-We did not keep the server logs of those three starts. The guard log shows the scheduler growing by 36.7 GiB in 5 seconds, which is the size of a KV pool allocation. The guard was correct by its own rule: the scheduler was the fastest-growing process. Seconds later the guard logged "Back to normal", because the pool was complete. We agreed with the owner of the machine to stop the guard for the time of our runs.
+No conservamos los logs del servidor de esos tres arranques. El log del garde muestra al scheduler creciendo 36.7 GiB en 5 segundos, que es el tamaño de una asignación del pool KV. El garde tuvo razón por su propia regla: el scheduler era el proceso que más crecía. Segundos después el garde registró "Back to normal", porque el pool estaba completo. Acordamos con el dueño de la máquina detener el garde durante el tiempo de nuestras ejecuciones.

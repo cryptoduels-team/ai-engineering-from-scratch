@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 404" role="img" aria-labelledby="fig-5-1-title fig-5-1-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-5-1-title">Los chunks de una run de agent en cada stream mode</title>
-  <desc id="fig-5-1-desc">Ocho filas, una por cada stream de la misma run de agent, sobre cuatro columnas: la entrada, el nodo model en el step 1, el nodo tools en el step 2, y el nodo model en el step 3. Cada marca es un chunk leído del capture, coloreado por lo que trae: índigo un state completo, plum output del modelo, verde output de herramienta, ámbar una task que empieza o termina. updates tiene 3, values 4, messages 13, tasks 6, debug 6, custom 0, el modo tools 4 en el agent slow_sum, y stream_events v3 tiene 23 events. El stream v3 cierra cada step con un event de values.</desc>
+  <title id="fig-5-1-title">Los chunks de una ejecución de agente en cada stream mode</title>
+  <desc id="fig-5-1-desc">Ocho filas, una por cada stream de la misma ejecución de agente, sobre cuatro columnas: la entrada, el nodo model en el step 1, el nodo tools en el step 2, y el nodo model en el step 3. Cada marca es un chunk leído de la captura, coloreado por lo que trae: índigo un estado completo, plum salida del modelo, verde salida de herramienta, ámbar una tarea que empieza o termina. updates tiene 3, values 4, messages 13, tasks 6, debug 6, custom 0, el modo tools 4 en el agente slow_sum, y stream_events v3 tiene 23 eventos. El stream v3 cierra cada step con un evento de values.</desc>
   <text x="138" y="24" font-size="11" text-anchor="middle" fill="var(--m-violet-ink, #5b4fa3)">entrada</text>
   <line x1="106" y1="34" x2="106" y2="300" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="5 4"/>
   <text x="242" y="24" font-size="11" text-anchor="middle" fill="var(--m-indigo-ink, #4b4f9e)">model, step 1</text>
@@ -110,10 +110,10 @@
   <rect x="264" y="318" width="6" height="14" fill="var(--m-green-ink, #336b40)" stroke="var(--m-green-ink, #336b40)" stroke-width="1.2"/>
   <text x="276" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">output de tool</text>
   <rect x="386" y="318" width="6" height="14" fill="var(--m-paper, #fafaf5)" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.2"/>
-  <text x="398" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">task empieza</text>
+  <text x="398" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tarea empieza</text>
   <rect x="508" y="318" width="6" height="14" fill="var(--m-amber-ink, #85590c)" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.2"/>
-  <text x="520" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">task termina</text>
+  <text x="520" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tarea termina</text>
   <text x="20" y="362" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada marca es un chunk. tasks y debug corrieron sin checkpointer.</text>
-  <text x="20" y="380" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La fila tools es el agent slow_sum: empezó, dos deltas, terminó.</text>
-  <text x="20" y="398" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Un event de values v3 cierra cada columna.</text>
+  <text x="20" y="380" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La fila tools es el agente slow_sum: empezó, dos deltas, terminó.</text>
+  <text x="20" y="398" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Un evento de values v3 cierra cada columna.</text>
 </svg>

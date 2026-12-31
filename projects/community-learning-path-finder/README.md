@@ -1,17 +1,17 @@
-# Community Learning Path Finder
+# Buscador de rutas de aprendizaje comunitario
 
-Help a learner choose a feasible sequence from an explicit catalog of workshops and resources. Combine prerequisite graphs, stated goals and a time budget, explain why each resource was selected, and export an editable HTML learning map with a machine-readable path for another course platform.
+Ayuda a un aprendiz a elegir una secuencia factible a partir de un catálogo explícito de talleres y recursos. Combina grafos de requisitos previos, metas declaradas y un presupuesto de tiempo, explica por qué se seleccionó cada recurso y exporta un mapa de aprendizaje HTML editable con una ruta legible por máquina para otra plataforma de cursos.
 
-The implementation uses Python 3.10+ and standard libraries. Samples are original teaching data. Read [API.md](API.md) for exact input, output and error contracts.
+La implementación usa Python 3.10+ y la biblioteca estándar. Las muestras son datos didácticos originales. Lee [API.md](API.md) para los contratos exactos de entrada, salida y error.
 
-## Build your version
+## Construye tu versión
 
 ```bash
 python3 scripts/project_test.py community-learning-path-finder --init learning-artifacts/community-learning-path-finder
 python3 scripts/project_test.py community-learning-path-finder --stage 1 --path learning-artifacts/community-learning-path-finder --strict
 ```
 
-A fresh starter fails clearly until you implement the first contract. Later stages retain your source file. The supplied CLI and presentation helpers are scaffolding; all domain decisions call your implementation.
+Un espacio de trabajo nuevo falla con claridad hasta que implementes el primer contrato. Las etapas posteriores conservan tu archivo fuente. La CLI y los ayudantes de presentación provistos son andamiaje; todas las decisiones de dominio llaman a tu implementación.
 
 ```bash
 python3 scripts/project_test.py community-learning-path-finder --all --path learning-artifacts/community-learning-path-finder --strict
@@ -19,7 +19,7 @@ cd learning-artifacts/community-learning-path-finder
 python3 cli.py samples/input.json --output my-output
 ```
 
-## Run the reference and your own input
+## Ejecuta la referencia y tu propia entrada
 
 ```bash
 python3 scripts/project_test.py community-learning-path-finder --all --solution --strict
@@ -28,21 +28,21 @@ python3 cli.py samples/input.json --output demo-output
 python3 cli.py /absolute/path/to/your-input.json --output your-output
 ```
 
-Input JSON contains resources, goals, budget and optional completed IDs. Outputs learning-map.html, path.json, unmet-prerequisites.json. Edit the HTML progress JSON and download decisions.json, then rerun with --decisions decisions.json. A course platform imports path.json path entries in array order, retaining id, prerequisites, minutes and completed fields.
+El JSON de entrada contiene resources, goals, budget e ids completados opcionales. Las salidas son learning-map.html, path.json y unmet-prerequisites.json. Edita el JSON de progreso del HTML y descarga decisions.json, luego vuelve a ejecutar con --decisions decisions.json. Una plataforma de cursos importa las entradas de ruta de path.json en el orden del arreglo, conservando los campos id, prerequisites, minutes y completed.
 
-## Worked example and limits
+## Ejemplo resuelto y límites
 
-Neighborhood mapping starts with coordinate basics, then field collection, then publishing. Advanced analysis also asks for an external statistics prerequisite.
+El mapeo del vecindario empieza con conceptos básicos de coordenadas, luego la recolección en campo y después la publicación. El análisis avanzado además pide un requisito externo de estadística.
 
-HTML edits represent self-reported progress. The importer validates dependency consistency and fingerprints, not learner identity or assessment success.
+Las ediciones del HTML representan progreso autoinformado. El importador valida la coherencia de dependencias y las huellas, no la identidad del aprendiz ni el éxito en la evaluación.
 
-## Stages
+## Etapas
 
-1. [Model resources, goals and prerequisite relationships](stages/01-catalog/docs/en.md)
-2. [Find feasible paths and expose missing prerequisites](stages/02-closure/docs/en.md)
-3. [Rank alternatives under an explicit time budget](stages/03-rank/docs/en.md)
-4. [Export an editable learning map and integration contract](stages/04-progress/docs/en.md)
+1. [Modela recursos, metas y relaciones de requisitos previos](stages/01-catalog/docs/en.md)
+2. [Encuentra rutas factibles y expón los requisitos previos faltantes](stages/02-closure/docs/en.md)
+3. [Ordena las alternativas bajo un presupuesto de tiempo explícito](stages/03-rank/docs/en.md)
+4. [Exporta un mapa de aprendizaje editable y un contrato de integración](stages/04-progress/docs/en.md)
 
-## Primary references
+## Referencias principales
 
-- [Technical reference](https://docs.python.org/3/library/)
+- [Referencia técnica](https://docs.python.org/3/library/)

@@ -2,14 +2,14 @@
 
 > Un modelo base predice el siguiente token. Eso es todo. No sigue instrucciones, no responde preguntas ni rechaza solicitudes dañinas. SFT es el puente entre un predictor de tokens y un asistente útil. Cada modelo con el que has hablado alguna vez -- Claude, GPT, Llama Chat -- pasó por este paso.
 
-**Type:** Build
-**Languages:** Python (con numpy)
-**Prerequisites:** Fase 10, Lección 04 (Pre-entrenamiento de un Mini GPT)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (con numpy)
+**Prerrequisitos:** Fase 10, Lección 04 (Pre-entrenamiento de un Mini GPT)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
-- Implementar el fine-tuning supervisado (SFT) que convierte un modelo de lenguaje base en un asistente que sigue instrucciones
+- Implementar el ajuste fino supervisado (SFT) que convierte un modelo de lenguaje base en un asistente que sigue instrucciones
 - Formatear los datos de entrenamiento usando plantillas de chat con roles de sistema, usuario y asistente, y enmascarar la pérdida en los tokens que no son del asistente
 - Explicar por qué SFT es necesario: los modelos base continúan texto en lugar de responder preguntas
 - Evaluar la calidad de SFT comparando las respuestas del modelo base frente al modelo ajustado en un conjunto de instrucciones reservado (held-out)
@@ -22,7 +22,7 @@ Ahora prueba esto: aliméntalo con "What is the capital of France?" Un modelo ba
 
 Esta es la brecha entre GPT-3 (modelo base, publicado en junio de 2020) y ChatGPT (con instruction tuning, publicado en noviembre de 2022). Misma arquitectura. Mismo pre-entrenamiento. La diferencia son entre 20.000 y 100.000 pares (instruction, response) cuidadosamente elaborados que enseñaron al modelo a seguir el patrón conversacional.
 
-Stanford Alpaca demostró que no se necesitan millones de ejemplos. En marzo de 2023, hicieron fine-tuning de Llama 7B con apenas 52.000 pares instrucción-respuesta generados por GPT-3.5. Costo total: $600. El resultado fue un chatbot capaz de seguir instrucciones, responder preguntas y sostener conversaciones. No tan bueno como ChatGPT, pero sorprendentemente cercano por $600 y unas cuantas horas de entrenamiento.
+Stanford Alpaca demostró que no se necesitan millones de ejemplos. En marzo de 2023, hicieron ajuste fino de Llama 7B con apenas 52.000 pares instrucción-respuesta generados por GPT-3.5. Costo total: $600. El resultado fue un chatbot capaz de seguir instrucciones, responder preguntas y sostener conversaciones. No tan bueno como ChatGPT, pero sorprendentemente cercano por $600 y unas cuantas horas de entrenamiento.
 
 El Llama 2 Chat de Meta usó solo ~27.000 ejemplos de alta calidad para su etapa inicial de SFT. La idea clave: la calidad importa más que la cantidad. 27.000 ejemplos escritos por anotadores expertos superan a 1 millón de ejemplos ruidosos extraídos de internet.
 
@@ -30,7 +30,7 @@ El Llama 2 Chat de Meta usó solo ~27.000 ejemplos de alta calidad para su etapa
 
 ### Lo que realmente hace SFT
 
-El Fine-Tuning Supervisado continúa el mismo bucle de entrenamiento del pre-entrenamiento -- pase hacia adelante, cálculo de la pérdida, pase hacia atrás, actualización de pesos -- pero sobre un tipo de datos diferente. En lugar de texto crudo, entrenas con conversaciones estructuradas:
+El Ajuste fino Supervisado continúa el mismo bucle de entrenamiento del pre-entrenamiento -- pase hacia adelante, cálculo de la pérdida, pase hacia atrás, actualización de pesos -- pero sobre un tipo de datos diferente. En lugar de texto crudo, entrenas con conversaciones estructuradas:
 
 ```json
 {
@@ -87,7 +87,7 @@ What is the capital of France?<|im_end|>
 The capital of France is Paris.<|im_end|>
 ```
 
-Usa tokens especiales (`<|im_start|>`, `<|im_end|>`) para delimitar los roles. Estos tokens se agregan al vocabulario del tokenizador durante el fine-tuning. Qwen, Yi y muchos otros modelos usan ChatML.
+Usa tokens especiales (`<|im_start|>`, `<|im_end|>`) para delimitar los roles. Estos tokens se agregan al vocabulario del tokenizador durante el ajuste fino. Qwen, Yi y muchos otros modelos usan ChatML.
 
 Los tres formatos logran lo mismo: le dicen al modelo "esta es la instrucción, esta es la respuesta, aprende este patrón".
 
@@ -110,8 +110,8 @@ Durante el pre-entrenamiento, calculas la pérdida en cada token. El modelo apre
 En la práctica, creas una máscara de pérdida: 1 para los tokens de respuesta, 0 para los tokens de instrucción. Multiplica la pérdida por token por esta máscara antes de promediar.
 
 ```
-Tokens:    [SYS] You are helpful [USER] What is the capital? [ASST] Paris is the capital [EOS]
-Loss mask:   0    0    0     0      0     0   0  0     0       1     1    1   1     1      1
+Tokens:    [SYS] Eres útil [USER] ¿Cuál es la capital? [ASST] París es la capital [EOS]
+Máscara:    0    0    0    0     0    0   0  0     0       1     1    1   1     1      1
 ```
 
 Solo los tokens posteriores a `[ASST]` contribuyen a la pérdida. El modelo ve la conversación completa durante el pase hacia adelante (necesita la instrucción para producir la respuesta correcta), pero solo actualiza sus pesos según qué tan bien predijo la respuesta.
@@ -129,13 +129,13 @@ SFT usa hiperparámetros radicalmente diferentes a los del pre-entrenamiento. No
 | Weight decay | 0.1 | 0.0-0.1 |
 | Tamaño de datos | 2T tokens | 27.000 ejemplos |
 
-La tasa de aprendizaje es 15 veces más baja para SFT. Esto es crítico. Una tasa de aprendizaje alta durante el fine-tuning destruye el conocimiento pre-entrenado. El modelo "olvida" lo que aprendió y sobreajusta al pequeño conjunto de datos de fine-tuning. Esto es el olvido catastrófico.
+La tasa de aprendizaje es 15 veces más baja para SFT. Esto es crítico. Una tasa de aprendizaje alta durante el ajuste fino destruye el conocimiento pre-entrenado. El modelo "olvida" lo que aprendió y sobreajusta al pequeño conjunto de datos de ajuste fino. Esto es el olvido catastrófico.
 
 Dos épocas significa que el modelo ve cada ejemplo de entrenamiento dos veces. Más de 3 épocas sobre un conjunto de datos pequeño conduce a la memorización -- el modelo empieza a reproducir los ejemplos de entrenamiento textualmente en lugar de generalizar.
 
 ### Olvido catastrófico
 
-El fine-tuning puede destruir capacidades generales. Si entrenas demasiado tiempo con datos de seguir instrucciones, el modelo pierde su capacidad de escribir código, hacer matemáticas o producir texto creativo. Se vuelve muy bueno en el formato específico de sus datos de entrenamiento y terrible en todo lo demás.
+El ajuste fino puede destruir capacidades generales. Si entrenas demasiado tiempo con datos de seguir instrucciones, el modelo pierde su capacidad de escribir código, hacer matemáticas o producir texto creativo. Se vuelve muy bueno en el formato específico de sus datos de entrenamiento y terrible en todo lo demás.
 
 Tres mitigaciones:
 
@@ -147,38 +147,38 @@ Tres mitigaciones:
 
 ### Números reales
 
-Hacer fine-tuning de un modelo 7B con 10.000 pares de instrucciones de alta calidad toma aproximadamente 1 hora en una sola GPU NVIDIA A100 80GB. Aquí está el cálculo:
+Hacer un ajuste fino de un modelo 7B con 10.000 pares de instrucciones de alta calidad toma aproximadamente 1 hora en una sola GPU NVIDIA A100 80GB. Aquí está el cálculo:
 
 - 10.000 ejemplos x 512 tokens en promedio = 5.12M tokens
 - 2 épocas = 10.24M tokens en total
-- Throughput de la A100 para fine-tuning de un modelo 7B: ~3.000 tokens/segundo
+- Rendimiento de la A100 para ajuste fino de un modelo 7B: ~3.000 tokens/segundo
 - 10.24M / 3.000 = ~3.400 segundos = ~57 minutos
 
 Para nuestro mini GPT (4 capas, 128 dimensiones), el entrenamiento es casi instantáneo. La clave es entender la mecánica, no la escala.
 
 ```mermaid
 graph TD
-    subgraph SFT["Supervised Fine-Tuning Pipeline"]
+    subgraph SFT["Pipeline de Fine-Tuning Supervisado"]
         direction TB
-        D["Instruction Dataset\n(10K-100K examples)"] --> F["Format into\n(instruction, response) pairs"]
-        F --> T["Tokenize with\nchat template"]
-        T --> M["Create loss mask\n(1 for response, 0 for instruction)"]
-        M --> FW["Forward pass\n(full sequence)"]
-        FW --> L["Compute masked loss\n(response tokens only)"]
-        L --> BW["Backward pass"]
-        BW --> U["Update weights\n(lr=2e-5, 1-3 epochs)"]
+        D["Conjunto de datos de instrucciones\n(10K-100K ejemplos)"] --> F["Formatear en pares\n(instrucción, respuesta)"]
+        F --> T["Tokenizar con la\nplantilla de chat"]
+        T --> M["Crear máscara de pérdida\n(1 para respuesta, 0 para instrucción)"]
+        M --> FW["Pase hacia adelante\n(secuencia completa)"]
+        FW --> L["Calcular la pérdida enmascarada\n(solo tokens de respuesta)"]
+        L --> BW["Pase hacia atrás"]
+        BW --> U["Actualizar los pesos\n(lr=2e-5, 1-3 epochs)"]
     end
 
-    subgraph Base["Base Model\n(pre-trained)"]
-        B1["Knows language"]
-        B2["Knows facts"]
-        B3["No conversation pattern"]
+    subgraph Base["Modelo base (preentrenado)"]
+        B1["Conoce el lenguaje"]
+        B2["Conoce hechos"]
+        B3["Sin patrón de conversación"]
     end
 
-    subgraph Chat["Chat Model\n(after SFT)"]
-        C1["Knows language"]
-        C2["Knows facts"]
-        C3["Follows instructions"]
+    subgraph Chat["Modelo de chat (tras SFT)"]
+        C1["Conoce el lenguaje"]
+        C2["Conoce hechos"]
+        C3["Sigue instrucciones"]
     end
 
     Base --> SFT --> Chat
@@ -474,7 +474,7 @@ def measure_forgetting(model, test_text, seq_len=64):
     return total_loss / max(num_windows, 1)
 ```
 
-En un fine-tuning real, monitorearías esta métrica a lo largo del entrenamiento. Si la pérdida sobre texto crudo aumenta más de 10-15%, tu SFT es demasiado agresivo. Baja la tasa de aprendizaje o reduce el número de épocas.
+En un ajuste fino real, monitorearías esta métrica a lo largo del entrenamiento. Si la pérdida sobre texto crudo aumenta más de 10-15%, tu SFT es demasiado agresivo. Baja la tasa de aprendizaje o reduce el número de épocas.
 
 ## Úsalo
 
@@ -586,12 +586,12 @@ Esta lección produce `outputs/prompt-sft-data-curator.md` -- un prompt que te a
 
 | Término | Qué dice la gente | Qué significa en realidad |
 |------|----------------|----------------------|
-| SFT | "Fine-tuning con conversaciones" | Fine-Tuning Supervisado: continuar el entrenamiento con pares (instruction, response) calculando la pérdida solo en los tokens de respuesta |
+| SFT | "Ajuste fino con conversaciones" | Ajuste fino Supervisado: continuar el entrenamiento con pares (instruction, response) calculando la pérdida solo en los tokens de respuesta |
 | Instruction tuning | "Enseñar al modelo a seguir instrucciones" | Entrenamiento con pares explícitos instrucción-respuesta para que el modelo base aprenda el patrón de conversación, no conocimiento nuevo |
 | Loss masking | "Ignorar el prompt" | Poner la pérdida en cero para los tokens de instrucción, de modo que el gradiente solo fluya de las predicciones de los tokens de respuesta |
 | ChatML | "Chat Markup Language" | Un formato de tokens que usa los delimitadores `<\|im_start\|>` y `<\|im_end\|>` para marcar los roles de los hablantes en los datos de conversación |
 | Formato Alpaca | "El formato de Stanford" | Un formato JSON con campos instruction/input/output, usado para los 52K ejemplos generados por GPT-3.5 que costaron $600 |
-| Olvido catastrófico | "El modelo se vuelve tonto" | El fine-tuning destruye capacidades pre-entrenadas porque las actualizaciones de gradiente sobrescriben el conocimiento general con patrones específicos de la tarea |
+| Olvido catastrófico | "El modelo se vuelve tonto" | El ajuste fino destruye capacidades pre-entrenadas porque las actualizaciones de gradiente sobrescriben el conocimiento general con patrones específicos de la tarea |
 | Weight tying | "Embeddings compartidos" | Usar la misma matriz para los embeddings de los tokens de entrada y la cabeza de predicción de salida, ahorrando parámetros y mejorando la coherencia |
 | Chat template | "Cómo formateas el prompt" | La secuencia de tokens específica (marcadores de rol, delimitadores) que estructura una conversación para el modelo |
 

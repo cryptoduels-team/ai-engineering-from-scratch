@@ -38,14 +38,14 @@ Pass at k encubre una falla real. Un agent que pasa una vez en veinte intentos t
 
 ### El resto del reporte
 
-El harness existe para detener tres fallas: un pase sin verificar, donde el agent reclama éxito y nadie revisa; una regresión no detectada, donde un cambio de prompt hace la tarea ruidosa 4 por ciento mejor y la tarea silenciosa 14 por ciento peor; y deriva por tarea, donde el lunes corrieron 100 tareas y el viernes 95 porque cinco fueron renombradas. Así que el reporte lleva pass at one, pass at k, conteos por tarea, latencia media y de percentil 95, y costo medio, sobre la misma lista fija de tareas cada run.
+El harness existe para detener tres fallas: un pase sin verificar, donde el agent reclama éxito y nadie revisa; una regresión no detectada, donde un cambio de prompt hace la tarea ruidosa 4 por ciento mejor y la tarea silenciosa 14 por ciento peor; y deriva por tarea, donde el lunes corrieron 100 tareas y el viernes 95 porque cinco fueron renombradas. Así que el reporte lleva pass at one, pass at k, conteos por tarea, latencia media y de percentil 95, y costo medio, sobre la misma lista fija de tareas cada ejecución.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Qué necesitas en producción para convertir un pass at five alto en un pass at one alto? Expected: un verifier que seleccione la muestra aprobada, como tests que corran; sin él el usuario recibe la primera muestra.
-- **Nivel 2:** ¿Por qué el harness imprime los conteos crudos de pases junto a la tasa? Expected: para mostrar la varianza por tarea y exponer una tarea que pasa una vez en muchos intentos.
-- **Nivel 3:** La tasa de pase subió del lunes al viernes mientras cinco fixtures fueron renombradas. ¿Es real? Expected: no; el set de tareas cambió, así que los runs no son comparables, y el harness debe correr cada fixture cada vez en un orden fijo.
-- **Nivel 3:** ¿Cuáles tres modos de falla existe el harness para prevenir? Expected: pase sin verificar, regresión no detectada entre tareas, y deriva en el set de tareas.
+- **Nivel 2:** ¿Qué necesitas en producción para convertir un pass at five alto en un pass at one alto? Esperado: un verifier que seleccione la muestra aprobada, como tests que corran; sin él el usuario recibe la primera muestra.
+- **Nivel 2:** ¿Por qué el harness imprime los conteos crudos de pases junto a la tasa? Esperado: para mostrar la varianza por tarea y exponer una tarea que pasa una vez en muchos intentos.
+- **Nivel 3:** La tasa de pase subió del lunes al viernes mientras cinco fixtures fueron renombradas. ¿Es real? Esperado: no; el set de tareas cambió, así que las ejecuciones no son comparables, y el harness debe correr cada fixture cada vez en un orden fijo.
+- **Nivel 3:** ¿Cuáles tres modos de falla existe el harness para prevenir? Esperado: pase sin verificar, regresión no detectada entre tareas, y deriva en el set de tareas.
 
 ## Respuestas equivocadas
 

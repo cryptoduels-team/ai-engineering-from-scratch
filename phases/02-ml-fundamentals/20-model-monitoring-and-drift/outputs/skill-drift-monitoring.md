@@ -1,42 +1,42 @@
 ---
 name: skill-drift-monitoring
-description: Plan drift monitors for a deployed model and triage a drift alert
+description: Planifica monitores de deriva para un modelo desplegado y clasifica una alerta de deriva
 version: 1.0.0
 phase: 2
 lesson: 20
 tags: [monitoring, drift, psi, kolmogorov-smirnov, chi-square, alerting]
 ---
 
-# Drift Monitoring
+# Monitorización de deriva
 
-Use this skill in two situations. Use Part A when a model is about to launch and needs monitors. Use Part B when a drift alert fires.
+Usa esta skill en dos situaciones. Usa la Parte A cuando un modelo esté a punto de lanzarse y necesite monitores. Usa la Parte B cuando salte una alerta de deriva.
 
-## Part A: Plan the monitors
+## Parte A: Planifica los monitores
 
-### Step 1: List the signals per layer
+### Paso 1: Enumera las señales por capa
 
-| Layer | Minimum signals |
+| Capa | Señales mínimas |
 |---|---|
-| System health | p99 latency, error rate, requests per minute |
-| Inputs | One drift test per important feature, missing-value rate, new categories |
-| Predictions | Score distribution (PSI on score deciles), positive-prediction rate |
-| Outcomes | The offline metric from the design, computed on labeled events only |
+| Salud del sistema | Latencia p99, tasa de error, peticiones por minuto |
+| Entradas | Una prueba de deriva por característica importante, tasa de valores faltantes, categorías nuevas |
+| Predicciones | Distribución de puntuaciones (PSI sobre deciles de puntuación), tasa de predicciones positivas |
+| Resultados | La métrica fuera de línea del diseño, calculada solo sobre eventos etiquetados |
 
-### Step 2: Pick the test for each input
+### Paso 2: Elige la prueba para cada entrada
 
-- Numeric feature: PSI on reference deciles, plus the KS statistic `D`
-- Categorical feature: chi-square test on a two-row table, plus Cramér's V
-- Feature with five or fewer distinct values: treat it as categorical
+- Característica numérica: PSI sobre deciles de referencia, más el estadístico KS `D`
+- Característica categórica: prueba de chi-cuadrado sobre una tabla de dos filas, más la V de Cramér
+- Característica con cinco o menos valores distintos: trátala como categórica
 
-### Step 3: Set the windows
+### Paso 3: Fija las ventanas
 
-- Reference: the training data, or a production period that someone checked
-- Current: a window large enough that clean windows stay below the warning level. Run the tests on old clean data to measure this.
-- Cover a full weekly cycle in the reference when traffic changes by weekday
+- Referencia: los datos de entrenamiento, o un periodo de producción que alguien haya comprobado
+- Actual: una ventana lo bastante grande para que las ventanas limpias queden por debajo del nivel de aviso. Ejecuta las pruebas sobre datos limpios antiguos para medirlo.
+- Cubre un ciclo semanal completo en la referencia cuando el tráfico cambie según el día de la semana
 
-### Step 4: Set the alert policy
+### Paso 4: Fija la política de alertas
 
-Write these numbers down before launch:
+Anota estos números antes del lanzamiento:
 
 ```text
 family alpha          = 0.01
@@ -48,37 +48,37 @@ persistence           = 2 consecutive drift windows before an alert
 outcome alert         = metric below reference metric - tolerance, for 2 windows
 ```
 
-Send warnings to a dashboard. Send alerts to a person.
+Envía los avisos a un panel. Envía las alertas a una persona.
 
-### Step 5: Record the label delay
+### Paso 5: Registra el retraso de las etiquetas
 
-State how long labels take to arrive and what the team watches until they do. If the delay is longer than a week, add a performance estimate that uses calibrated probabilities. Such an estimate handles covariate drift but cannot detect concept drift.
+Indica cuánto tardan en llegar las etiquetas y qué vigila el equipo hasta entonces. Si el retraso es mayor que una semana, añade una estimación de rendimiento que use probabilidades calibradas. Esa estimación maneja la deriva de covariables pero no puede detectar la deriva de concepto.
 
-## Part B: Triage an alert
+## Parte B: Clasifica una alerta
 
-### Step 1: Rule out a pipeline defect
+### Paso 1: Descarta un defecto del pipeline
 
-Check these first, because they look like drift:
+Revisa esto primero, porque se parece a la deriva:
 
-- A schema change, a renamed column, or a unit change
-- A spike in missing values or in a default value
-- A new category that comes from a code change, not from users
-- A broken join that fills features with nulls
+- Un cambio de esquema, una columna renombrada o un cambio de unidades
+- Un pico de valores faltantes o de un valor por defecto
+- Una categoría nueva que viene de un cambio de código, no de los usuarios
+- Un join roto que rellena las características con nulos
 
-### Step 2: Name the kind of drift
+### Paso 2: Nombra el tipo de deriva
 
-| Evidence | Likely drift | Action |
+| Evidencia | Deriva probable | Acción |
 |---|---|---|
-| Inputs moved, outcome metric stable | Covariate drift | Keep watching. Retrain only if traffic moved into regions with little data. |
-| Positive rate moved, inputs per class look the same | Prior drift | Recalibrate scores or move the decision threshold |
-| Inputs stable, outcome metric dropped | Concept drift | Collect new labels, then retrain on recent labeled data |
-| Inputs moved and outcome metric dropped | Covariate drift with damage, or both kinds | Retrain on recent labeled data and check the new model on the newest period |
+| Las entradas se movieron, la métrica de resultado estable | Deriva de covariables | Sigue vigilando. Reentrena solo si el tráfico se movió a regiones con pocos datos. |
+| La tasa de positivos se movió, las entradas por clase parecen iguales | Deriva de prior | Recalibra las puntuaciones o mueve el umbral de decisión |
+| Entradas estables, la métrica de resultado cayó | Deriva de concepto | Recoge etiquetas nuevas y después reentrena con datos etiquetados recientes |
+| Las entradas se movieron y la métrica de resultado cayó | Deriva de covariables con daño, o ambos tipos | Reentrena con datos etiquetados recientes y comprueba el nuevo modelo en el periodo más reciente |
 
-### Step 3: Check the size of the effect
+### Paso 3: Comprueba el tamaño del efecto
 
-A small p-value with a large window says little. Report PSI, `D`, or Cramér's V, and the change in the outcome metric. Rank the drifted features by their importance to the model.
+Un p-valor pequeño con una ventana grande dice poco. Informa del PSI, de `D` o de la V de Cramér, y del cambio en la métrica de resultado. Ordena las características con deriva según su importancia para el modelo.
 
-### Step 4: Write the triage note
+### Paso 4: Escribe la nota de clasificación
 
 ```text
 Alert: <signal, window end, value, threshold>
@@ -89,4 +89,4 @@ Action: wait | recalibrate | collect labels | retrain | roll back
 Owner and review date: <name, date>
 ```
 
-After any retraining, reset the reference window to the new training data.
+Tras cualquier reentrenamiento, restablece la ventana de referencia a los nuevos datos de entrenamiento.

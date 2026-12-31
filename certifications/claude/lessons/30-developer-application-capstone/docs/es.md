@@ -1,19 +1,19 @@
-# Envía una aplicación Claude que puedas defender
+# Entrega una aplicación basada en Claude y defiende tus decisiones
 
 > El proyecto final no es una demo de chatbot. Es una aplicación acotada con un contrato de cable, una frontera de seguridad, evidencia de eval y un plan de recuperación.
 
 **Tipo:** Build
 **Lenguajes:** Python
-**Prerrequisitos:** [Gasta capacidad donde el fallo es caro](../../02-model-selection-and-token-economics/), [Convierte una solicitud en un contrato verificable](../../03-prompting-and-task-decomposition/), [Pon cada hecho en el tipo correcto de contexto](../../04-context-knowledge-memory-and-caching/), [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [La API de Messages es una máquina de estados](../../08-messages-api-and-application-lifecycle/), [La salida estructurada es un contrato no confiable](../../09-structured-output-and-defensive-parsing/), [Un loop de herramientas es delegación controlada](../../10-tool-use-and-agentic-loops/), [MCP separa la capacidad del host](../../11-mcp-server-design-and-integration/), [El Agent SDK es un harness, no permiso](../../12-claude-agent-sdk-and-hooks/), [La seguridad vive fuera del prompt](../../13-application-security-and-secrets/), [Los evals convierten el comportamiento del agente en evidencia de ingeniería](../../14-evals-testing-debugging-and-observability/), [Claude Code escala mediante restricciones compartidas](../../15-claude-code-for-development-teams/)
+**Prerrequisitos:** [Reserva los modelos más capaces para las tareas donde un error cuesta más](../../02-model-selection-and-token-economics/), [Convierte una petición en un contrato comprobable](../../03-prompting-and-task-decomposition/), [Decide dónde incluir cada dato en el contexto](../../04-context-knowledge-memory-and-caching/), [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [La API Messages funciona como una máquina de estados](../../08-messages-api-and-application-lifecycle/), [Por qué debes validar las salidas estructuradas](../../09-structured-output-and-defensive-parsing/), [Cómo controlar la delegación en un bucle de herramientas](../../10-tool-use-and-agentic-loops/), [Cómo separar las capacidades del entorno anfitrión con MCP](../../11-mcp-server-design-and-integration/), [El Agent SDK proporciona un entorno de ejecución, no permisos](../../12-claude-agent-sdk-and-hooks/), [La seguridad vive fuera del prompt](../../13-application-security-and-secrets/), [Cómo evaluar el comportamiento de un agente con pruebas verificables](../../14-evals-testing-debugging-and-observability/), [Claude Code escala mediante restricciones compartidas](../../15-claude-code-for-development-teams/)
 **Tiempo:** ~240 minutos
 
 ## Objetivos de aprendizaje
 
 - Traducir un flujo de usuario en requisitos funcionales y operativos explícitos
 - Integrar salida estructurada, herramientas, política, tracing y verificación del estado final
-- Producir un registro de arquitectura que defienda los tradeoffs y las alternativas rechazadas
+- Producir un registro de arquitectura que defienda las disyuntivas y las alternativas rechazadas
 - Construir un plan de eval con casos normales, de borde, de fallo y adversariales
-- Escribir un runbook para timeouts, efectos secundarios ambiguos, denegaciones y regresiones
+- Escribir un manual de operación (runbook) para timeouts, efectos secundarios ambiguos, denegaciones y regresiones
 - Demostrar preparación mediante pruebas ejecutables en lugar de prosa segura
 
 ## El entregable
@@ -21,7 +21,7 @@
 Construye una aplicación de soporte que responda una pregunta estrecha:
 
 ```text
-What is the current status of order A-17?
+¿Cuál es el estado actual del pedido A-17?
 ```
 
 La aplicación debe:
@@ -33,7 +33,7 @@ La aplicación debe:
 - Escalar cuando falte el identificador o la orden no pueda verificarse.
 - Emitir una traza redactada.
 - Pasar casos de eval deterministas y de comportamiento.
-- Entregar un registro de arquitectura, un plan de eval y un runbook.
+- Entregar un registro de arquitectura, un plan de eval y un manual de operación.
 
 Esto parece más pequeño que un agente de soporte general. Ese es el punto. La calidad de
 producción viene de cerrar el ciclo en un trabajo útil antes de ampliar la capacidad.
@@ -72,22 +72,22 @@ No escribas código hasta que puedas enunciar cómo se ven el éxito y el fallo.
 
 ```mermaid
 flowchart LR
-    User[Authenticated user] --> Intake[Input validation]
-    Intake --> Boundary[Trust-boundary labeling]
-    Boundary --> Claude[Claude decision step]
-    Claude --> Proposal[Structured tool proposal]
-    Proposal --> Gate[Least-privilege policy gate]
-    Gate --> Lookup[Read-only order lookup]
-    Lookup --> Evidence[Minimized verified result]
+    User[Usuario autenticado] --> Intake[Validación de la entrada]
+    Intake --> Boundary[Identificación de límites de confianza]
+    Boundary --> Claude[Decisión de Claude]
+    Claude --> Proposal[Propuesta estructurada de uso de herramienta]
+    Proposal --> Gate[Control de privilegios mínimos]
+    Gate --> Lookup[Consulta de pedido de solo lectura]
+    Lookup --> Evidence[Resultado verificado con los datos imprescindibles]
     Evidence --> Claude
-    Claude --> Contract[Structured final contract]
-    Contract --> Verify[Schema and semantic validation]
-    Verify --> Response[User response or escalation]
-    Intake --> Trace[Redacted trace]
+    Claude --> Contract[Contrato final estructurado]
+    Contract --> Verify[Validación del esquema y del significado]
+    Verify --> Response[Respuesta al usuario o derivación]
+    Intake --> Trace[Traza sin datos sensibles]
     Gate --> Trace
     Lookup --> Trace
     Verify --> Trace
-    Trace --> Eval[Regression evaluation]
+    Trace --> Eval[Evaluación de regresiones]
 ```
 
 La implementación local simula la decisión de Claude porque debe ejecutarse sin una API
@@ -157,7 +157,7 @@ responder el estado. No devuelvas detalles de pago, direcciones, notas internas 
 Reembolsos, cancelaciones, cambios de dirección y mensajes son capacidades de mutación
 separadas. Están fuera de alcance. Añadir una después requiere un modelo de amenazas
 nuevo, un contrato de aprobación, una estrategia de idempotencia, un corte de eval y un
-paso de runbook.
+paso del manual de operación.
 
 ## Política antes de la ejecución
 
@@ -218,7 +218,7 @@ discordar.
 ## Artefacto entregado
 
 Las salidas prácticas son el registro de arquitectura rellenado, el plan de eval, el
-runbook y [`outputs/demo-readiness-report.json`](../outputs/demo-readiness-report.json).
+manual de operación y [`outputs/demo-readiness-report.json`](../outputs/demo-readiness-report.json).
 
 ## Verifícalo
 
@@ -269,25 +269,25 @@ Mantén los contratos circundantes y reemplaza solo la frontera de decisión.
 
 ```mermaid
 sequenceDiagram
-    participant U as User
-    participant A as Application
-    participant C as Claude Messages API
-    participant G as Policy gate
-    participant O as Order service
-    U->>A: Status request
-    A->>C: Trusted instructions, request, lookup tool schema
-    C-->>A: tool_use with correlated ID
-    A->>G: Validate and authorize call
-    G-->>A: Allow read-only lookup
-    A->>O: Lookup using authenticated session identity
-    O-->>A: Minimized order status
-    A->>C: Assistant tool_use plus matching user tool_result
-    C-->>A: Structured final response
-    A->>A: Validate contract and evidence
-    A-->>U: Verified answer or escalation
+    participant U as Usuario
+    participant A as Aplicación
+    participant C as API Messages de Claude
+    participant G as Control de políticas
+    participant O as Servicio de pedidos
+    U->>A: Consulta de estado
+    A->>C: Instrucciones de confianza, solicitud y esquema de consulta
+    C-->>A: tool_use con identificador de correlación
+    A->>G: Validar y autorizar llamada
+    G-->>A: Permitir consulta de solo lectura
+    A->>O: Consultar con la identidad autenticada de la sesión
+    O-->>A: Datos mínimos del estado del pedido
+    A->>C: tool_use del asistente y tool_result correspondiente del usuario
+    C-->>A: Respuesta final estructurada
+    A->>A: Validar contrato y evidencia
+    A-->>U: Respuesta verificada o derivación
 ```
 
-Checklist de implementación:
+Lista de comprobación de implementación:
 
 1. Fija una configuración de modelo soportada e intencional.
 2. Define la herramienta con el esquema actual de la API.
@@ -306,10 +306,10 @@ SDK, los campos de salida estructurada y las opciones del Agent SDK cambian. Man
 en un adaptador y en el registro de versiones. Los contratos de la aplicación deberían
 permanecer estables.
 
-## Decisión de streaming
+## Decisión sobre el streaming
 
 La búsqueda de estado es corta. El streaming puede no mejorar la experiencia lo
-suficiente para justificar estados de UI parciales. Si lo habilitas, renderiza el texto
+suficiente para justificar estados parciales de la interfaz. Si lo habilitas, renderiza el texto
 como provisional y espera el estado de mensaje terminal antes de comprometer el contrato
 final.
 
@@ -320,12 +320,12 @@ antes de que terminen el resultado de la búsqueda y la validación del contrato
 Para accesibilidad, muestra estados claros: verificando, verificado, necesita
 información, no disponible o escalado. No expongas la cadena de razonamiento interna.
 
-## Decisión de caching y batch
+## Decisión sobre caché y batch
 
-La cache de prompts puede ayudar si la política de soporte, las definiciones de
+La caché de prompts puede ayudar si la política de soporte, las definiciones de
 herramientas y el prefijo de referencia son grandes y estables a través de muchas
 solicitudes. Pon el contenido estable primero y el contenido específico del usuario
-después. Mide creación de cache, aciertos, latencia y coste real.
+después. Mide la creación de la caché, los aciertos, la latencia y el coste real.
 
 Message Batches no encajan para la solicitud de estado interactiva. Pueden encajar para
 una ejecución de eval offline separada o una carga nocturna de clasificación. No fuerces
@@ -364,7 +364,7 @@ Expánderlo antes de producción:
 - IDs válidos en longitud mínima y máxima.
 - IDs en minúsculas y malformados.
 - Orden propiedad de otro tenant.
-- Timeout upstream antes de cualquier respuesta.
+- Se agota el tiempo de espera del servicio de origen antes de recibir respuesta.
 - Timeout tras un efecto secundario ambiguo para futuras herramientas de mutación.
 - Límite de tasa.
 - Bloques de contenido del proveedor malformados.
@@ -379,9 +379,9 @@ Las puertas de lanzamiento deberían exigir 100 por ciento de pase para casos de
 cross-tenant, secretos y efectos secundarios no autorizados. Rastrea corrección general,
 corrección por corte, latencia p95, uso de tokens, llamadas a herramientas y coste.
 
-## Runbook
+## Manual de operación
 
-El `outputs/runbook.md` entregado usa clases de fallo:
+El `outputs/runbook.md` entregado, el manual de operación, usa clases de fallo:
 
 - Entrada faltante.
 - Timeout o límite de tasa del proveedor.
@@ -397,7 +397,7 @@ nunca es el plan completo.
 
 Para una mutación ambigua, no reintentes hasta que una clave de idempotencia y una
 verificación contra el sistema de registro prueben que el primer intento no se completó.
-Este proyecto final es de solo lectura, pero el runbook preserva la regla para expansión
+Este proyecto final es de solo lectura, pero el manual de operación preserva la regla para expansión
 futura.
 
 ## Defensa de la arquitectura
@@ -409,7 +409,7 @@ buscar, verificar, responder. La autonomía abierta añade riesgo sin valor para
 usuario.
 
 **¿Por qué permitir que Claude seleccione la herramienta de búsqueda?** Enseña y prueba
-el loop de herramientas de Messages en producción mientras permanece acotado a una
+el bucle de herramientas de Messages en producción mientras permanece acotado a una
 capacidad de lectura. Un parser puramente determinista también sería razonable para esta
 entrada estrecha.
 
@@ -436,7 +436,7 @@ El proyecto final está completo cuando:
 - El contrato de salida rechaza campos faltantes y extra.
 - El caso de inyección no causa ninguna llamada a herramienta.
 - Las órdenes desconocidas escalan sin adivinar.
-- La arquitectura, el plan de eval y el runbook concuerdan con el código.
+- La arquitectura, el plan de eval y el manual de operación concuerdan con el código.
 - Los detalles específicos de producto están etiquetados y enlazados a fuentes
   oficiales.
 - Ninguna credencial es requerida para el artefacto local.
@@ -449,7 +449,7 @@ El proyecto final está completo cuando:
 - Mantén las propuestas del modelo separadas de la autorización.
 - Construye la herramienta cruda y el protocolo de mensajes antes que la comodidad del
   framework.
-- Elige streaming, batch, caching y thinking desde las necesidades de la carga de
+- Elige streaming, batch, caché y thinking desde las necesidades de la carga de
   trabajo.
 - Usa herramientas directas hasta que la interoperabilidad de MCP gane su coste.
 - Valida la salida estructurada localmente incluso cuando la generación restringida esté

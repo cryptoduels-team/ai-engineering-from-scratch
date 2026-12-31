@@ -1,6 +1,6 @@
 {
   "lesson": "03-gpu-autoscaling-kubernetes",
-  "title": "GPU Autoscaling on Kubernetes — Karpenter, KAI Scheduler, Gang Scheduling",
+  "title": "Autoescaling de GPU en Kubernetes — Karpenter, KAI Scheduler, Gang Scheduling",
   "questions": [
     {
       "stage": "pre",
@@ -18,7 +18,7 @@
       "stage": "check",
       "question": "¿Qué problema evita principalmente el gang scheduling en KAI Scheduler?",
       "options": [
-        "Contención del GIL del tokenizer",
+        "Contención del GIL del tokenizador",
         "La trampa de la asignación parcial, en la que 7 de las 8 GPUs quedan inactivas esperando la octava",
         "Latencia de arranque en frío",
         "Fragmentación de la memoria de la GPU"

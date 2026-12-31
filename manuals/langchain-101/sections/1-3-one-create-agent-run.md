@@ -1,14 +1,14 @@
-# Un run de create_agent, de invoke al último checkpoint
+# Una ejecución de create_agent, de invoke al último checkpoint
 
 > Un `invoke` de un agente `create_agent` ejecuta cuatro pasos del grafo, hace dos llamadas al modelo y una llamada a herramienta, y con un checkpointer guarda cinco checkpoints.
 
-Llamas a `agent.invoke` con una pregunta y recibes cuatro mensajes de vuelta. La respuesta parece un solo intercambio con un modelo. Detrás, un grafo ejecutó cuatro pasos, el modelo corrió dos veces y una herramienta corrió una vez. Cuando un run falla más tarde, el error nombra uno de esos pasos, así que necesitas conocer su orden.
+Llamas a `agent.invoke` con una pregunta y recibes cuatro mensajes de vuelta. La respuesta parece un solo intercambio con un modelo. Detrás, un grafo ejecutó cuatro pasos, el modelo corrió dos veces y una herramienta corrió una vez. Cuando una ejecución falla más tarde, el error nombra uno de esos pasos, así que necesitas conocer su orden.
 
-Al terminar esta sección puedes nombrar cada paso de un run de agente y el estado después de él. También puedes decir qué guarda un checkpointer en cada paso, y qué registra una traza.
+Al terminar esta sección puedes nombrar cada paso de una ejecución de agente y el estado después de él. También puedes decir qué guarda un checkpointer en cada paso, y qué registra una traza.
 
-## El run
+## La ejecución
 
-El agente del [primer run](#s-front) tiene una herramienta, `add`, y el system prompt `You add numbers.`. Su modelo es Qwen3 4B en Ollama. Llamó a `add` con 2 y 3, y luego respondió. Este es el estado al final del run:
+El agente del [primera ejecución](#s-front) tiene una herramienta, `add`, y el system prompt `You add numbers.`. Su modelo es Qwen3 4B en Ollama. Llamó a `add` con 2 y 3, y luego respondió. Este es el estado al final de la ejecución:
 
 ```listing
 title: el estado final de un run
@@ -51,7 +51,7 @@ note: La lista de claves y los metadata de cada respuesta están cortados. Se mu
     "id": "lc_run--<uuid-5>-0",
 ```
 
-El estado tiene una clave, `messages`. El system prompt no está en él. Las dos respuestas del modelo tienen ids que empiezan con `lc_run--`, porque LangChain le da a cada salida del modelo el id de su run. Los mensajes human y tool reciben un UUID simple cuando el grafo los agrega. El id de la llamada a herramienta también es un UUID, porque `ChatOllama` crea uno por cada llamada. Cada respuesta también trae `response_metadata` y `usage_metadata` de Ollama, con los conteos de tokens de la llamada.
+El estado solo contiene la clave `messages`. No incluye el prompt del sistema. Los identificadores de ambas respuestas empiezan por `lc_run--`: LangChain asigna a cada salida el identificador de su ejecución. Al añadir mensajes del usuario y de herramientas, el grafo les asigna un UUID. La llamada a la herramienta también tiene un UUID porque `ChatOllama` genera uno por llamada. Cada respuesta incluye los campos `response_metadata` y `usage_metadata` de Ollama con los recuentos de tokens.
 
 ## Lo que recibió el modelo
 
@@ -85,13 +85,13 @@ Así que el agente envía toda la conversación en cada llamada, y agrega el sys
 
 ## Paso a paso
 
-[La figura](#fig-1-3) dibuja el run. Los números de esta lista coinciden con las filas de la figura.
+[La figura](#fig-1-3) dibuja la ejecución. Los números de esta lista coinciden con las filas de la figura.
 
 ```figure
 id: fig-1-3
 kind: sequence
 title: un run de create_agent, paso a paso
-claim: El nodo model corre dos veces y el nodo tools una vez, y el checkpointer guarda el estado después de la entrada y después de cada uno de los cuatro pasos.
+claim: El nodo model corre dos veces y el nodo tools una vez, y el checkpointer guarda el estado tras la entrada y tras cada paso, cuatro en total.
 caption: Lee las filas de arriba hacia abajo. Cada flecha teal es un checkpoint, con su número de paso. La nota ámbar debajo de cada checkpoint es el nodo que corre después. Los chips a la derecha son los mensajes en cada checkpoint, y un chip en negrita es nuevo en ese paso. De capture/out/06-agent-run.txt, capture/out/05-agent-graph.txt y capture/out/30-state-history-forks.txt.
 ```
 
@@ -131,9 +131,9 @@ caption: Lee desde __start__ arriba. Las flechas sólidas son aristas simples, y
 
 ## Los checkpoints
 
-**Checkpoint:** el estado guardado de un thread después de un paso, con el número de paso, los siguientes nodos y el id del checkpoint anterior.
+**Checkpoint:** el estado guardado de un thread tras un paso, con el número de paso, los siguientes nodos y el id del checkpoint anterior.
 
-El run de arriba no tenía checkpointer. El kit ejecuta la misma forma de agente con `InMemorySaver` en otros dos escenarios. Uno pregunta `What is 2 + 3?` y luego una segunda pregunta en el mismo thread. Después de ambos turnos el thread tenía 8 checkpoints, y el último era el paso 6:
+La ejecución de arriba no tenía checkpointer. El kit ejecuta la misma forma de agente con `InMemorySaver` en otros dos escenarios. Uno pregunta `What is 2 + 3?` y luego una segunda pregunta en el mismo thread. Después de ambos turnos el thread tenía 8 checkpoints, y el último era el paso 6:
 
 ```listing
 title: el thread después de dos turnos
@@ -186,9 +186,9 @@ note: Cortado al paso, la fuente y los siguientes nodos de cada checkpoint. Los 
   ],
 ```
 
-Un checkpoint cuyo `next` nombra un nodo es un lugar donde el run puede detenerse y reanudarse. La Parte 5 dice cuándo se escribe cada checkpoint, y qué repite un crash entre dos de ellos.
+Un checkpoint cuyo `next` nombra un nodo es un lugar donde la ejecución puede detenerse y reanudarse. La Parte 5 dice cuándo se escribe cada checkpoint, y qué repite un crash entre dos de ellos.
 
-## El stream del mismo run
+## El stream de la misma ejecución
 
 Cada `StateGraph` compilado tiene el stream mode por defecto `updates`, y un agente es uno {{code libs/langgraph/langgraph/graph/state.py}}. Así que `agent.stream(input)` sin mode entrega un chunk por cada paso, con la clave del nodo que corrió:
 
@@ -214,11 +214,11 @@ chunk 2 keys:
 ]
 ```
 
-Tres chunks por tres runs de nodos. El paso `__start__` no entrega chunk. La Parte 5 muestra los otros stream modes.
+Tres chunks por tres ejecuciones de nodos. El paso `__start__` no entrega chunk. La Parte 5 muestra los otros stream modes.
 
 ## La traza
 
-Con el tracing encendido, LangChain envía un run a LangSmith por cada pieza de trabajo. El kit envuelve el mismo agente en una traza local y registra lo que el cliente enviaría:
+Con el tracing encendido, LangChain envía una ejecución a LangSmith por cada pieza de trabajo. El kit envuelve el mismo agente en una traza local y registra lo que el cliente enviaría:
 
 ```listing
 title: los runs de un turno de agente con traza
@@ -240,19 +240,19 @@ chain agent_turn
       llm ChatOllama
 ```
 
-El árbol tiene ocho runs. El `agent_turn` exterior es la función `traceable` del kit, y se quedó en memoria. Los siete runs de LangChain debajo de él recibieron uno por uno un `POST` cuando empezaron y un `PATCH` cuando terminaron. [La figura](#fig-1-3b) dibuja el árbol. Cada nodo del grafo es un run `chain`, y las llamadas al modelo y la llamada a herramienta son hojas.
+El árbol tiene ocho runs. El `agent_turn` exterior es la función `traceable` del kit, y se quedó en memoria. Las siete ejecuciones de LangChain debajo de él recibieron uno por uno un `POST` cuando empezaron y un `PATCH` cuando terminaron. [La figura](#fig-1-3b) dibuja el árbol. Cada nodo del grafo es una ejecución `chain`, y las llamadas al modelo y la llamada a herramienta son hojas.
 
 ```figure
 id: fig-1-3b
 kind: tree
 title: los runs de un turno de agente con traza
-claim: Un turno con traza es un árbol de runs, con un chain run por cada nodo del grafo y una hoja por cada llamada al modelo y llamada a herramienta.
+claim: Un turno con traza es un árbol de runs, con un chain run por cada nodo del grafo y una hoja por cada llamada a modelo o herramienta.
 caption: Lee desde la raíz arriba. Cada caja es un run, con su nombre sobre su tipo de run. La raíz violeta se quedó en memoria, y el cliente recibió los siete runs debajo de ella. Las hojas plum son llamadas al modelo y la hoja verde es la llamada a herramienta. De capture/out/42-langsmith.txt.
 ```
 
 ## El límite de recursión
 
-Cada paso cuenta contra el límite de recursión del run. `create_agent` pone ese límite en 9999 en el grafo compilado, justo debajo del defecto de LangGraph de 10007 para otros grafos:
+Cada paso cuenta contra el límite de recursión de la ejecución. `create_agent` pone ese límite en 9999 en el grafo compilado, justo debajo del defecto de LangGraph de 10007 para otros grafos:
 
 ```listing
 title: la config en el agente compilado
@@ -269,9 +269,9 @@ note: La config del grafo compilado, del mismo archivo.
 }
 ```
 
-Un modelo que nunca deja de pedir una herramienta corre hasta el límite. El kit le dijo a Qwen3 4B que contara hacia arriba con `add` y que nunca parara. Con `recursion_limit=6` en la config, el run se detuvo después de tres llamadas al modelo y dos llamadas a herramienta, con `GraphRecursionError: Recursion limit of 6 reached without hitting a stop condition.`
+Un modelo que nunca deja de pedir una herramienta corre hasta el límite. El kit le dijo a Qwen3 4B que contara hacia arriba con `add` y que nunca parara. Con `recursion_limit=6` en la config, la ejecución se detuvo después de tres llamadas al modelo y dos llamadas a herramienta, con `GraphRecursionError: Recursion limit of 6 reached without hitting a stop condition.`
 
-**Medimos** un agente en bucle en el guest del servidor x86. Con Qwen3 4B, hizo 121 llamadas al modelo antes de que el script lo detuviera en 1200 s, y no mostró señal de detenerse. `recursion_limit=25` lo detuvo después de 13 llamadas al modelo, en 3 de 3 runs. Fija un límite que quepa a tu tarea, porque un bucle cuesta cada llamada al modelo que hace.
+**Medimos** un agente en bucle en el guest del servidor x86. Con Qwen3 4B, hizo 121 llamadas al modelo antes de que el script lo detuviera en 1200 s, y no mostró señal de detenerse. `recursion_limit=25` lo detuvo después de 13 llamadas al modelo, en 3 de 3 ejecuciones. Fija un límite que quepa a tu tarea, porque un bucle cuesta cada llamada al modelo que hace.
 
 ```takeaways
 - Espera que el modelo reciba el system prompt y toda la conversación en cada llamada.

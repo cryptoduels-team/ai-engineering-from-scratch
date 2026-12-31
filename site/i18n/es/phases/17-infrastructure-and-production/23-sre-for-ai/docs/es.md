@@ -2,10 +2,10 @@
 
 > El AI SRE usa LLMs anclados a datos de infraestructura (logs, runbooks, topología de servicios) mediante RAG para automatizar las fases de investigación, documentación y coordinación. El patrón de arquitectura de 2026 es la orquestación multiagente — agentes especializados (logs, métricas, runbooks) coordinados por un supervisor; la IA propone hipótesis y consultas, y los humanos aprueban las decisiones de criterio. Datadog Bits AI y Azure SRE Agent lo ofrecen como productos gestionados. Los runbooks están evolucionando: NeuBird Hawkeye usa evaluación adversarial (dos modelos analizan el mismo incidente; acuerdo = confianza, desacuerdo = incertidumbre); la memoria operativa persiste a través de los cambios de equipo. La autorremediación se mantiene cautelosa: la IA sugiere, los humanos aprueban. La acción totalmente autónoma es reducida (reiniciar pod, hacer rollback de un despliegue específico) con guardarraíles estrictos — quien venda «configúralo y olvídate» está vendiendo de más. Frontera emergente: la predicción pre-incidente. Investigación del MIT reporta que un LLM entrenado con logs históricos + temperaturas de GPU + patrones de errores de API predijo el 89% de las caídas con 10-15 minutos de antelación. Proyección: el 95% de los LLM empresariales tendrán failover automatizado para finales de 2026.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, simulador toy de triage de incidentes multiagente)
-**Prerequisites:** Fase 17 · 13 (Observabilidad), Fase 17 · 24 (Chaos Engineering)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador toy de triage de incidentes multiagente)
+**Prerrequisitos:** Fase 17 · 13 (Observabilidad), Fase 17 · 24 (Chaos Engineering)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

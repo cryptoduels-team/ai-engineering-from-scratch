@@ -52,7 +52,7 @@
     },
     {
       "stage": "post",
-      "question": "Un timeout ocurre después de que una solicitud de reembolso pudo haberse completado. ¿Qué debe hacerse antes de reintentar?",
+      "question": "Se agota el tiempo de espera y es posible que el reembolso ya se haya efectuado. ¿Qué debe hacerse antes de reintentar?",
       "options": [
         "Reintentar de inmediato con la misma clave porque las solicitudes idénticas siempre son seguras",
         "Reanudar con un modelo mayor e inferir la finalización de la secuencia de eventos de la sesión",

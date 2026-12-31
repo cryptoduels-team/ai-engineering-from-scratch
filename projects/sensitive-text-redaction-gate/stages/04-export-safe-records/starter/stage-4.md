@@ -1,3 +1,3 @@
-# Export redacted records and bounded evidence
+# Exporta registros redactados y evidencia acotada
 
-Implement the stage-4 function in the main.py created at initialization. Preserve earlier behavior.
+Implementa la función de la etapa 4 en el main.py creado en la inicialización. Conserva el comportamiento anterior.

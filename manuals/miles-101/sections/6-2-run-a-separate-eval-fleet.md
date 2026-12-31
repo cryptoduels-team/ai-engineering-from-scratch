@@ -10,13 +10,13 @@ No podemos medir la flota dedicada en nuestro GB10 único, porque necesita GPUs 
 
 ## Tres lugares para ejecutar la evaluación
 
-| Where | How to select it | Cost |
+| Dónde | Cómo seleccionarlo | Costo |
 |---|---|---|
-| The training engines | the default | rollout production stops while the eval runs |
-| A dedicated fleet | `--eval-num-gpus N` | N GPUs of the job go to eval, and training never stops for it |
-| Your own service | `--eval-function-path` set to a checkpoint eval function | only the checkpoint export |
+| Los motores de entrenamiento | el valor por defecto | la producción de rollout se detiene mientras corre el eval |
+| Una flota dedicada | `--eval-num-gpus N` | N GPUs del trabajo van al eval, y el entrenamiento nunca se detiene por ello |
+| Tu propio servicio | `--eval-function-path` fijado a una función de eval de checkpoint | solo la exportación del checkpoint |
 
-You cannot select the fleet together with a checkpoint eval function for your own service. Rollout fault tolerance from [section 6.3](#s-survive-failures) also does not work with a fleet.
+No puedes seleccionar la flota junto con una función de eval de checkpoint para tu propio servicio. La tolerancia a fallas de rollout de [la sección 6.3](#s-survive-failures) tampoco funciona con una flota.
 
 ## Evalúa en los motores de entrenamiento
 
@@ -28,9 +28,9 @@ Define el intervalo y los datos:
 
 El lanzador de [la sección 1.1](#s-run-grpo-on-one-gpu) ya descarga el split de test de GSM8K a la carpeta de laboratorio.
 
-Rollout stops while the eval runs, and requests that are already running finish first. The engines already hold the current weights, so no extra weight transfer happens. Use this mode on one GPU, and for small eval sets.
+El rollout se detiene mientras corre el eval, y las peticiones que ya están corriendo terminan primero. Los motores ya tienen los pesos actuales, así que no ocurre una transferencia de pesos extra. Usa este modo en una GPU, y para conjuntos de eval pequeños.
 
-This command did not work on our GB10. We ran it twice on a 2-step run with `--eval-interval 1`. Both times the first eval sent the 1,319 test questions, the router answered with `503 Service Unavailable`, and the job stopped before step 0. We did not find the cause. Test the eval on a 2-step run before you add it to a long run.
+Este comando no funcionó en nuestro GB10. Lo corrimos dos veces en una ejecución de 2 pasos con `--eval-interval 1`. Ambas veces el primer eval envió las 1,319 preguntas de test, el router respondió `503 Service Unavailable`, y el trabajo se detuvo antes del paso 0. No encontramos la causa. Prueba el eval en una ejecución de 2 pasos antes de agregarlo a una ejecución larga.
 
 ## Evalúa en una flota dedicada
 

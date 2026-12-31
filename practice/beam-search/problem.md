@@ -1,4 +1,4 @@
-La decodificación greedy elige el mejor token en cada paso y nunca puede volver atrás. Beam search conserva las `beam_width` mejores secuencias parciales en cada paso y elige la mejor terminada al final. Los modelos de traducción y resumen decodifican con beam search.
+La decodificación voraz elige el mejor token en cada paso y nunca puede volver atrás. La búsqueda en haz conserva las `beam_width` mejores secuencias parciales en cada paso y elige la mejor terminada al final. Los modelos de traducción y resumen decodifican con búsqueda en haz.
 
 ## Tarea
 
@@ -8,7 +8,7 @@ Una hipótesis es una tupla de ids de tokens y una puntuación cruda. La búsque
 
 Repite como mucho `max_len` veces:
 
-1. Para cada hipótesis viva, llama `step_fn(tokens)` una vez. Devuelve los log-probs del siguiente token, un array float de longitud $V$.
+1. Para cada hipótesis viva, llama `step_fn(tokens)` una vez. Devuelve los log-probs del siguiente token, un arreglo de tipo float de longitud $V$.
 2. Forma un candidato por cada hipótesis viva y cada id de token de 0 a $V - 1$. La puntuación del candidato es la del padre más el log-prob del token.
 3. Ordena todos los candidatos por puntuación cruda, de mayor a menor. Para puntuaciones iguales, la tupla de tokens menor va primero, en orden de tuplas de Python. Conserva los primeros `beam_width` candidatos.
 4. Un candidato conservado que acaba en `eos_id` está terminado. Los demás candidatos conservados son las nuevas hipótesis vivas.
@@ -22,7 +22,7 @@ Devuelve todas las hipótesis terminadas como lista de pares `(tokens, final_sco
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `step_fn` | función | tupla de ints a array float `(V,)` | los log-probs del siguiente token tras un prefijo |
+| `step_fn` | función | tupla de ints a arreglo de tipo float `(V,)` | los log-probs del siguiente token tras un prefijo |
 | `bos_id` | int | escalar | el primer token de toda secuencia |
 | `eos_id` | int | escalar | el token que termina una secuencia, de 0 a `V - 1` |
 | `beam_width` | int | escalar | el número de candidatos que se conservan en cada paso, `>= 1` |

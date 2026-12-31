@@ -1,6 +1,6 @@
 {
   "lesson": "38-calling-conventions-and-stack-frames",
-  "title": "Calling Conventions and Stack Frames: System V, Windows x64, and AArch64",
+  "title": "Convenciones de llamada y marcos de pila: System V, Windows x64 y AArch64",
   "questions": [
     {
       "stage": "pre",

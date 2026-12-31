@@ -21,11 +21,11 @@
         "Usar dos LLM distintos"
       ],
       "correct": 0,
-      "explanation": "BM25 detecta coincidencias exactas de palabras clave (por ejemplo, «$47.2M» o «Q3»). La búsqueda semántica detecta coincidencias de significado. Combinarlas con un reranker da lo mejor de ambos mundos: precisión en términos específicos más recall en variantes semánticas.",
+      "explanation": "BM25 detecta coincidencias exactas de palabras clave (por ejemplo, «$47.2M» o «Q3»). La búsqueda semántica detecta coincidencias de significado. Un modelo de reordenación combina ambas búsquedas para mantener la precisión en los términos específicos y mejorar la exhaustividad al incluir expresiones de significado similar.",
       "stage": "pre"
     },
     {
-      "question": "¿Qué hace un reranker cross-encoder en un pipeline de RAG avanzado?",
+      "question": "¿Qué hace un modelo de reordenación basado en un codificador cruzado en un pipeline de RAG avanzado?",
       "options": [
         "Codifica los documentos en vectores",
         "Genera la respuesta final",

@@ -1,70 +1,70 @@
-# Symbols, string tables, and demangled names
+# Símbolos, tablas de cadenas y nombres reconstruidos
 
-Stage 3 of 6. This stage reads the ELF symbol records of lesson [32](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md) and the COFF and Mach-O symbol tables of lesson [40](../../../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md). The C++ names come from lesson [41](../../../../../phases/13-tools-and-protocols/41-recovering-data-and-types/docs/en.md).
+Etapa 3 de 6. Esta etapa lee los registros de símbolos ELF de la lección [32](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md) y las tablas de símbolos COFF y Mach-O de la lección [40](../../../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md). Los nombres de C++ vienen de la lección [41](../../../../../phases/13-tools-and-protocols/41-recovering-data-and-types/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-You write three functions in the `symbols` module:
+Escribes tres funciones en el módulo `symbols`:
 
-- `read_cstring(data, offset, end=None)` reads one NUL-terminated name and refuses a name that has no terminator before `end`.
-- `demangle(name)` turns a supported Itanium C++ name into its source form, or returns `None`.
-- `symbols(data)` returns every symbol of the file in one shape.
+- `read_cstring(data, offset, end=None)` lee un nombre terminado en NUL y rechaza un nombre sin terminador antes de `end`.
+- `demangle(name)` convierte un nombre de C++ Itanium admitido en su forma de origen, o devuelve `None`.
+- `symbols(data)` devuelve todos los símbolos del archivo en una sola forma.
 
-## Why it matters
+## Por qué importa
 
-Symbols are the names a reviewer reads first: which functions a build defines, which ones it needs from elsewhere, and what strip removed. All three formats store names as offsets into a string table. A name offset that points outside its table is the most common corruption in a damaged file. A reader that does not check it prints text from some other table.
+Los símbolos son los nombres que quien revisa lee primero: qué funciones define una compilación, cuáles necesita de otro sitio y qué eliminó strip. Los tres formatos guardan los nombres como desplazamientos dentro de una tabla de cadenas. Un desplazamiento de nombre que apunta fuera de su tabla es la corrupción más común en un archivo dañado. Un lector que no lo comprueba imprime texto de alguna otra tabla.
 
-The three record layouts:
+Los tres diseños de registro:
 
-| Format | Record | Size | Fields |
+| Formato | Registro | Tamaño | Campos |
 |---|---|---|---|
-| ELF `Elf64_Sym` | `<IBBHQQ` | 24 | name offset, info (binding high 4 bits, type low 4 bits), other, section index, value, size |
-| COFF symbol | `<8sIhHBB` | 18 | short name or `0` plus string table offset, value, section number (signed), type, storage class, auxiliary count |
-| Mach-O `nlist_64` | `<IBBHQ` | 16 | string offset, `n_type`, `n_sect`, `n_desc`, value |
+| ELF `Elf64_Sym` | `<IBBHQQ` | 24 | desplazamiento del nombre, info (enlace en los 4 bits altos, tipo en los 4 bits bajos), other, índice de sección, valor, tamaño |
+| Símbolo COFF | `<8sIhHBB` | 18 | nombre corto o `0` más desplazamiento en la tabla de cadenas, valor, número de sección (con signo), tipo, clase de almacenamiento, recuento auxiliar |
+| Mach-O `nlist_64` | `<IBBHQ` | 16 | desplazamiento en la tabla de cadenas, `n_type`, `n_sect`, `n_desc`, valor |
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-ELF. The `.symtab` of the tally object starts at offset 488. Entry 9 is:
+ELF. El `.symtab` del objeto tally empieza en el desplazamiento 488. La entrada 9 es:
 
 ```text
 59 00 00 00 12 00 02 00 00 00 00 00 00 00 00 00 92 00 00 00 00 00 00 00
 ```
 
-Name offset `0x59` into `.strtab` (offset 1064) gives `tally_sum`. Info `0x12` is binding 1 (`"global"`) and type 2 (`"func"`). Section index 2 is `.text`. Value 0, size `0x92` (146). `llvm-objdump -t` prints `0000000000000000 g F .text 0000000000000092 tally_sum`.
+El desplazamiento de nombre `0x59` dentro de `.strtab` (desplazamiento 1064) da `tally_sum`. Info `0x12` es enlace 1 (`"global"`) y tipo 2 (`"func"`). El índice de sección 2 es `.text`. Valor 0, tamaño `0x92` (146). `llvm-objdump -t` imprime `0000000000000000 g F .text 0000000000000092 tally_sum`.
 
-COFF. Record 28 of the COFF object is `00 00 00 00 6c 00 00 00 a0 00 00 00 01 00 20 00 02 00`. The first four bytes are zero, so the name is at offset `0x6c` in the string table that follows the 36 records: `tally_scale`. Value `0xa0`, section 1 (`.text`), type `0x20` (function), storage class 2 (external, so `"global"`), no auxiliary records. A section symbol such as `.text` has one auxiliary record. Skip it, and keep the raw index of each record, because relocations in stage 4 count auxiliary records too.
+COFF. El registro 28 del objeto COFF es `00 00 00 00 6c 00 00 00 a0 00 00 00 01 00 20 00 02 00`. Los primeros cuatro bytes son cero, así que el nombre está en el desplazamiento `0x6c` de la tabla de cadenas que sigue a los 36 registros: `tally_scale`. Valor `0xa0`, sección 1 (`.text`), tipo `0x20` (función), clase de almacenamiento 2 (externo, por tanto `"global"`), sin registros auxiliares. Un símbolo de sección como `.text` tiene un registro auxiliar. Sáltalo y conserva el índice crudo de cada registro, porque las reubicaciones de la etapa 4 también cuentan los registros auxiliares.
 
-Mach-O. Entry 9 of the executable is `62 00 00 00 0f 01 00 00 40 07 00 00 01 00 00 00`. `n_type` `0x0f` is `N_SECT 0x0e` plus `N_EXT 0x01`: defined, global. `n_sect` 1 is `__text`, which holds instructions, so the kind is `"func"`. Value `0x100000740`. Entry 14 is `_puts` with `n_type` 1 (undefined, external) and `n_desc` `0x0100`. Bits 8 to 15 of `n_desc` hold library ordinal 1, the first `LC_LOAD_DYLIB`.
+Mach-O. La entrada 9 del ejecutable es `62 00 00 00 0f 01 00 00 40 07 00 00 01 00 00 00`. `n_type` `0x0f` es `N_SECT 0x0e` más `N_EXT 0x01`: definido, global. `n_sect` 1 es `__text`, que contiene instrucciones, así que la clase es `"func"`. Valor `0x100000740`. La entrada 14 es `_puts` con `n_type` 1 (indefinido, externo) y `n_desc` `0x0100`. Los bits 8 a 15 de `n_desc` guardan el ordinal de biblioteca 1, el primer `LC_LOAD_DYLIB`.
 
-C++. `names.cpp` compiles to `_ZN5tally5resetEPNS_7CounterE`. Parse it:
+C++. `names.cpp` compila a `_ZN5tally5resetEPNS_7CounterE`. Analízalo:
 
-1. `_Z` starts an encoding. `N ... E` is a nested name: `5tally`, `5reset`. Record `tally` as substitution `S_`. The last part of a function name is not recorded.
-2. Parameters follow. `P` is a pointer to the next type.
-3. `N S_ 7Counter E` is a nested name. `S_` expands to `tally`, then `Counter`. Record `tally::Counter` as `S0_`.
-4. The pointer type `tally::Counter*` becomes `S1_`.
+1. `_Z` inicia una codificación. `N ... E` es un nombre anidado: `5tally`, `5reset`. Registra `tally` como sustitución `S_`. La última parte del nombre de una función no se registra.
+2. Siguen los parámetros. `P` es un puntero al tipo siguiente.
+3. `N S_ 7Counter E` es un nombre anidado. `S_` se expande a `tally`, luego `Counter`. Registra `tally::Counter` como `S0_`.
+4. El tipo de puntero `tally::Counter*` pasa a `S1_`.
 
-Result: `tally::reset(tally::Counter*)`, the same text that `c++filt` prints.
+Resultado: `tally::reset(tally::Counter*)`, el mismo texto que imprime `c++filt`.
 
 ```figure
 pj-binary-inspector-3
 ```
 
-Type a mangled name in the lab. It shows each token, the substitution table as it grows, and the result.
+Escribe un nombre manglado en el laboratorio. Muestra cada token, la tabla de sustituciones a medida que crece y el resultado.
 
-## Implement the contract
+## Implementa el contrato
 
-`read_cstring(data: bytes, offset: int, end: int | None = None) -> str`: raise `FormatError` when `offset` is outside `[0, end)` or there is no NUL before `end`. Decode UTF-8 with replacement.
+`read_cstring(data: bytes, offset: int, end: int | None = None) -> str`: lanza `FormatError` cuando `offset` está fuera de `[0, end)` o no hay NUL antes de `end`. Decodifica UTF-8 con reemplazo.
 
-`demangle(name) -> str | None`. Supported subset:
+`demangle(name) -> str | None`. Subconjunto admitido:
 
-- `_Z` and the Mach-O form `__Z`.
-- Plain and nested names (`N ... E`), const member functions (`NK`), constructors `C1` `C2` `C3` and destructors `D1` `D2` `D3`, and `St` for `std::`.
-- Builtin types `v b c a h s t i j l m x y f d e w z`, and `P`, `R`, `O`, `K` (pointer, reference, rvalue reference, const). Print `K` as a suffix: `char const*`.
-- Substitutions `S_`, `S0_`, `S1_`, and so on, with base 36 digits.
-- A function with the single parameter `v` prints `()`.
-- Return `None` for a name that is not mangled, for a non-string, and for anything outside the subset, such as templates (`I ... E`) or an undefined substitution. Never raise.
+- `_Z` y la forma Mach-O `__Z`.
+- Nombres simples y anidados (`N ... E`), funciones miembro const (`NK`), constructores `C1` `C2` `C3` y destructores `D1` `D2` `D3`, y `St` para `std::`.
+- Tipos incorporados `v b c a h s t i j l m x y f d e w z` y `P`, `R`, `O`, `K` (puntero, referencia, referencia rvalue, const). Imprime `K` como sufijo: `char const*`.
+- Sustituciones `S_`, `S0_`, `S1_`, etc., con dígitos en base 36.
+- Una función con el único parámetro `v` imprime `()`.
+- Devuelve `None` para un nombre que no está manglado, para algo que no es una cadena y para cualquier cosa fuera del subconjunto, como plantillas (`I ... E`) o una sustitución indefinida. Nunca lances.
 
-`symbols(data: bytes) -> list[dict]`, one dictionary per symbol:
+`symbols(data: bytes) -> list[dict]`, un diccionario por símbolo:
 
 ```python
 {"index": int, "name": str, "demangled": str | None, "value": int, "size": int | None,
@@ -72,33 +72,33 @@ Type a mangled name in the lab. It shows each token, the substitution table as i
  "section": str | None, "defined": bool, "table": "symtab" | "dynsym" | "coff" | "nlist"}
 ```
 
-- ELF: read every `SYMTAB` and `DYNSYM` section, skip entry 0, and take the string table from `sh_link`. Section index 0 is undefined (`None`), `0xfff1` is `"*ABS*"`, `0xfff2` is `"*COMMON*"`. An unnamed section symbol takes its section's name.
-- COFF: section number above 0 names a section, -1 is `"*ABS*"`, -2 is `"*DEBUG*"`, and 0 with a nonzero value on an external symbol is `"*COMMON*"`. Storage class 103 is `"file"`. A static symbol with the section's own name and an auxiliary record is `"section"`. Type `0x20` is `"func"`. A PE image has no symbol table, so return `[]`.
-- Mach-O: skip debug entries (`n_type & 0xe0`). `N_SECT` names a section, `N_ABS` is `"*ABS*"`, an undefined external with a nonzero value is `"*COMMON*"`. Add `library_ordinal` (bits 8 to 15 of `n_desc`) to undefined symbols.
-- `defined` is `section is not None`.
+- ELF: lee cada sección `SYMTAB` y `DYNSYM`, salta la entrada 0 y toma la tabla de cadenas de `sh_link`. El índice de sección 0 es indefinido (`None`), `0xfff1` es `"*ABS*"`, `0xfff2` es `"*COMMON*"`. Un símbolo de sección sin nombre toma el nombre de su sección.
+- COFF: un número de sección mayor que 0 nombra una sección, -1 es `"*ABS*"`, -2 es `"*DEBUG*"` y 0 con un valor no nulo en un símbolo externo es `"*COMMON*"`. La clase de almacenamiento 103 es `"file"`. Un símbolo estático con el nombre de la propia sección y un registro auxiliar es `"section"`. El tipo `0x20` es `"func"`. Una imagen PE no tiene tabla de símbolos, así que devuelve `[]`.
+- Mach-O: salta las entradas de depuración (`n_type & 0xe0`). `N_SECT` nombra una sección, `N_ABS` es `"*ABS*"`, un externo indefinido con valor no nulo es `"*COMMON*"`. Añade `library_ordinal` (bits 8 a 15 de `n_desc`) a los símbolos indefinidos.
+- `defined` es `section is not None`.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py binary-inspector --stage 3 --path learning-artifacts/binary-inspector --strict
 ```
 
-The tests compare names, values, sizes, bindings, and sections with `llvm-objdump -t` and `nm -m`, and the demangled names with `c++filt`.
+Las pruebas comparan nombres, valores, tamaños, enlaces y secciones con `llvm-objdump -t` y `nm -m`, y los nombres desmanglados con `c++filt`.
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-- Set the name offset of ELF entry 1 to `0x7ffffff0`. `symbols` must raise. It must not return an empty name.
-- Compare the unstripped and stripped arm64 builds. Strip keeps five records: four undefined imports that dyld needs to bind, and `__mh_execute_header`, which is referenced dynamically. The stripped dylib keeps no records at all.
-- Try `_Z1fS_`. There is no substitution yet, so the demangler must return `None`.
-- MSVC names such as `??_C@_03IMLOALHE@low?$AA@` use a different scheme. The demangler returns `None` for them.
+- Fija el desplazamiento de nombre de la entrada 1 del ELF a `0x7ffffff0`. `symbols` debe lanzar. No debe devolver un nombre vacío.
+- Compara las compilaciones arm64 con y sin símbolos. Strip conserva cinco registros: cuatro importaciones indefinidas que dyld necesita enlazar y `__mh_execute_header`, que se referencia de forma dinámica. La biblioteca dinámica sin símbolos no conserva ningún registro.
+- Prueba `_Z1fS_`. Todavía no hay sustitución, así que el desmanglador debe devolver `None`.
+- Los nombres de MSVC como `??_C@_03IMLOALHE@low?$AA@` usan otro esquema. El desmanglador devuelve `None` para ellos.
 
-## Extensions
+## Posibles ampliaciones
 
-- Add template arguments (`I ... E`) and template parameters (`T_`).
-- Read the ELF `.gnu.version` table and attach `@GLIBC_2.2.5` style versions to `.dynsym` names.
-- Print the COFF auxiliary section record: length, relocation count, checksum, and COMDAT selection.
+- Añade argumentos de plantilla (`I ... E`) y parámetros de plantilla (`T_`).
+- Lee la tabla `.gnu.version` del ELF y adjunta versiones al estilo `@GLIBC_2.2.5` a los nombres de `.dynsym`.
+- Imprime el registro auxiliar de sección COFF: longitud, recuento de reubicaciones, suma de comprobación y selección COMDAT.
 
-## References
+## Referencias
 
 - [System V gABI, symbol table](https://www.sco.com/developers/gabi/latest/ch4.symtab.html)
 - [Microsoft PE Format, COFF symbol table](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#coff-symbol-table)

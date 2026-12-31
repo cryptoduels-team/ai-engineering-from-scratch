@@ -88,7 +88,7 @@ Agent saved to localhost:15000_m101_agent:v1.yaml
 [exit 0]
 ```
 
-`share pull` nombra el archivo según la referencia, con `/` reemplazado por `_`, y `--force` sobrescribe una copia anterior. El YAML traído es byte a byte el `files.yaml` empujado ([la captura](manuals/docker-sandboxes-101/capture/out/24-share-pull-agent.yaml)). `run` toma la referencia en lugar de un path, y el run reproducido respondió desde la copia del registry:
+`share pull` nombra el archivo según la referencia, con `/` reemplazado por `_`, y `--force` sobrescribe una copia anterior. El YAML traído es byte a byte el `files.yaml` empujado ([la captura](manuals/docker-sandboxes-101/capture/out/24-share-pull-agent.yaml)). `run` toma la referencia en lugar de un path, y la ejecución reproducida respondió desde la copia del registry:
 
 ```listing
 title: run directo desde la referencia

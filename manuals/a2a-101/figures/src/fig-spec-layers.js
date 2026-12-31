@@ -25,7 +25,7 @@ module.exports = figure('fig-spec-layers', {
   f.kicker(20, 118, 'protocolo A2A');
   band(f, 126, 60, ['tarjeta y', 'bindings']);
   band(f, 192, 60, 'operaciones');
-  band(f, 258, 46, 'modelo de datos');
+  band(f, 258, 46, ['modelo de', 'datos']);
   bracket(f, 126, 304, ['A2A', 'lo define']);
   f.rule(20, 320, 540, 320, { dash: 'dashed' });
   f.kicker(20, 344, 'test-runner · localhost:41241');
@@ -34,7 +34,7 @@ module.exports = figure('fig-spec-layers', {
   bracket(f, 352, 500, ['dueño', 'construye']);
 
   f.beat(1);
-  f.box({ x: 20, y: 26, w: 400, h: 64, hue: 'violet', title: 'planner', sub: ['cache de tarjetas: agentes por skill id', 'interfaz: JSONRPC, version 1.0'] });
+  f.box({ x: 20, y: 26, w: 448, h: 64, hue: 'violet', title: 'planner', sub: ['cache de tarjetas: agentes por skill id', 'interfaz: JSONRPC, version 1.0'] });
 
   f.beat(2);
   f.box({ x: 96, y: 132, w: 212, h: 48, hue: 'blue', title: '/.well-known/agent-card.json', sub: 'la tarjeta, un GET simple', titleSize: 11.5, pad: 8 });
@@ -50,8 +50,8 @@ module.exports = figure('fig-spec-layers', {
     .forEach((line, index) => f.text(110, 209 + index * 15, line, { size: 11 }));
 
   f.beat(5);
-  ['AgentCard · Task · TaskStatus · Message · Part', 'Artifact · TaskStatusUpdateEvent · TaskArtifactUpdateEvent']
-    .forEach((line, index) => f.text(110, 276 + index * 15, line, { size: 11 }));
+  ['AgentCard · Task · TaskStatus · Message ·', 'Part · Artifact · TaskStatusUpdateEvent ·', 'TaskArtifactUpdateEvent']
+    .forEach((line, index) => f.text(110, 270 + index * 15, line, { size: 11 }));
 
   f.beat(6);
   f.box({ x: 84, y: 358, w: 100, h: 64, hue: 'grey', title: 'router HTTP', sub: ['Handler', 'enruta 3 rutas'], titleSize: 12, pad: 8 });

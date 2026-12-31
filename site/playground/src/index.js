@@ -19,7 +19,7 @@ const COMPARE_DELAY = 250;
 const STOP_GUARD = 250;
 const RUN_LIMIT_MS = 120000;
 const FEEDBACK = 1600;
-const PYTHON_SIZE = 'about 6 MB';
+const PYTHON_SIZE = 'unas 6 MB';
 const SCRATCH = 'scratch.py';
 const SCRATCH_TEXT = '# Your own Python for this lesson. It is not part of the lesson code.\n# Paste a snippet from the lesson, change it, and press Run.\n\nprint("Hello from the Playground")\n';
 
@@ -31,7 +31,7 @@ function formatDuration(ms, ticking) {
 }
 
 function spokenDuration(ms) {
-  return ms < 1000 ? Math.round(ms) + ' milliseconds' : (ms / 1000).toFixed(1) + ' seconds';
+  return ms < 1000 ? Math.round(ms) + ' milisegundos' : (ms / 1000).toFixed(1) + ' segundos';
 }
 
 function errorLabel(error) {
@@ -52,7 +52,7 @@ function copyButton(getText, label) {
   let timer = 0;
   button.addEventListener('click', async () => {
     const done = await copyText(getText());
-    text.textContent = done ? 'Copied' : 'Copy failed';
+    text.textContent = done ? 'Copiado' : 'Error al copiar';
     clearTimeout(timer);
     timer = setTimeout(() => {
       text.textContent = label;
@@ -62,7 +62,7 @@ function copyButton(getText, label) {
 }
 
 function commandBlock(command) {
-  return h('div.pg-cmd', null, h('code.pg-cmd-text', { text: command }), copyButton(() => command, 'Copy'));
+  return h('div.pg-cmd', null, h('code.pg-cmd-text', { text: command }), copyButton(() => command, 'Copiar'));
 }
 
 export function mount(container, { lesson, loadFile, runtime, storage = null, layout = 'dock', share = null, links = [] }) {
@@ -134,53 +134,53 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
 
   const ids = { code: uid('code'), log: uid('log'), plot: uid('plot'), compare: uid('compare'), local: uid('local'), hint: uid('hint') };
 
-  const root = h('section.pg', { 'data-layout': layout, 'data-run': 'idle', 'aria-label': 'Playground for ' + lesson.title });
+  const root = h('section.pg', { 'data-layout': layout, 'data-run': 'idle', 'aria-label': 'Zona de pruebas de ' + lesson.title });
   const live = h('span.pg-sr', { role: 'status' });
 
-  const fileTabs = createTabs({ label: 'Files', className: 'pg-files', onSelect: name => selectFile(name, true) });
-  const viewTabs = createTabs({ label: 'Views', className: 'pg-views', onSelect: (id, { keyboard }) => selectView(id, { instant: keyboard, fromTab: true }) });
+  const fileTabs = createTabs({ label: 'Archivos', className: 'pg-files', onSelect: name => selectFile(name, true) });
+  const viewTabs = createTabs({ label: 'Vistas', className: 'pg-views', onSelect: (id, { keyboard }) => selectView(id, { instant: keyboard, fromTab: true }) });
 
-  const runButton = h('button.pg-run', { type: 'button' }, h('span.pg-run-face', null, icon('play'), h('span', { text: 'Run' })));
-  const stopButton = h('button.pg-run.pg-run--stop', { type: 'button', hidden: true, 'data-tip': 'Stop the program' }, h('span.pg-run-face', null, icon('stop'), h('span', { text: 'Stop' })));
+  const runButton = h('button.pg-run', { type: 'button' }, h('span.pg-run-face', null, icon('play'), h('span', { text: 'Ejecutar' })));
+  const stopButton = h('button.pg-run.pg-run--stop', { type: 'button', hidden: true, 'data-tip': 'Detener el programa' }, h('span.pg-run-face', null, icon('stop'), h('span', { text: 'Detener' })));
   const runSlot = h('div.pg-runslot', { hidden: local }, runButton, stopButton);
 
   const notice = h('div.pg-notice', { hidden: true });
   const codeState = h('div.pg-code-state');
   const codeHost = h('div.pg-code', { id: ids.code, role: 'tabpanel' }, codeState);
   const statusText = h('span.pg-status-text');
-  const hint = h('span.pg-status-hint', { id: ids.hint, text: 'Esc then Tab leaves the editor' });
-  const undoButton = textButton('Undo', () => undoReset());
-  const undoBox = h('span.pg-status-undo', { hidden: true }, h('span', { text: 'Reset to lesson code.' }), undoButton);
-  const resetButton = h('button.pg-textbtn', { type: 'button', hidden: true, 'aria-label': 'Reset to lesson code', onclick: () => resetFile(activeFile) },
-    h('span.pg-long', { text: 'Reset to lesson code' }), h('span.pg-short', { text: 'Reset' }));
-  const shareLabel = h('span', { text: 'Share' });
-  const shareButton = h('button.pg-textbtn.pg-share', { type: 'button', hidden: true, 'data-tip': 'Copy a link to this code', onclick: () => shareFile(activeFile) }, shareLabel);
+  const hint = h('span.pg-status-hint', { id: ids.hint, text: 'Esc y luego Tab sale del editor' });
+  const undoButton = textButton('Deshacer', () => undoReset());
+  const undoBox = h('span.pg-status-undo', { hidden: true }, h('span', { text: 'Se restauró el código de la lección.' }), undoButton);
+  const resetButton = h('button.pg-textbtn', { type: 'button', hidden: true, 'aria-label': 'Volver al código de la lección', onclick: () => resetFile(activeFile) },
+    h('span.pg-long', { text: 'Volver al código de la lección' }), h('span.pg-short', { text: 'Restablecer' }));
+  const shareLabel = h('span', { text: 'Compartir' });
+  const shareButton = h('button.pg-textbtn.pg-share', { type: 'button', hidden: true, 'data-tip': 'Copiar un enlace a este código', onclick: () => shareFile(activeFile) }, shareLabel);
   const status = h('div.pg-status', null, statusText, hint, undoBox, shareButton, resetButton);
   const codeHead = h('div.pg-codehead', null, fileTabs.element, runSlot);
-  const codePane = h('section.pg-pane.pg-pane--code', { 'aria-label': 'Code' }, codeHead, notice, codeHost, status);
+  const codePane = h('section.pg-pane.pg-pane--code', { 'aria-label': 'Código' }, codeHead, notice, codeHost, status);
 
   const readoutLabel = h('span.pg-readout-label');
   const readoutTime = h('span.pg-readout-time');
   const readout = h('div.pg-readout', { 'aria-hidden': 'true', 'data-kind': 'quiet' }, readoutLabel, readoutTime);
-  const wrapButton = h('button.pg-iconbtn', { type: 'button', 'aria-pressed': 'false', 'aria-label': 'Wrap long lines', 'data-tip': 'Wrap long lines', onclick: () => setWrap(wrapButton.getAttribute('aria-pressed') !== 'true') }, icon('wrap'));
-  const copyOutput = h('button.pg-iconbtn', { type: 'button', 'aria-label': 'Copy all output', 'data-tip': 'Copy all output' }, icon('copy'));
-  const clearOutput = h('button.pg-iconbtn', { type: 'button', 'aria-label': 'Clear output', 'data-tip': 'Clear output', onclick: () => clearLog() }, icon('clear'));
+  const wrapButton = h('button.pg-iconbtn', { type: 'button', 'aria-pressed': 'false', 'aria-label': 'Ajustar líneas largas', 'data-tip': 'Ajustar líneas largas', onclick: () => setWrap(wrapButton.getAttribute('aria-pressed') !== 'true') }, icon('wrap'));
+  const copyOutput = h('button.pg-iconbtn', { type: 'button', 'aria-label': 'Copiar toda la salida', 'data-tip': 'Copiar toda la salida' }, icon('copy'));
+  const clearOutput = h('button.pg-iconbtn', { type: 'button', 'aria-label': 'Borrar la salida', 'data-tip': 'Borrar la salida', onclick: () => clearLog() }, icon('clear'));
   const actions = h('div.pg-actions', { hidden: local }, wrapButton, copyOutput, clearOutput);
   const meta = h('div.pg-meta', null, actions, readout);
   const outHead = h('div.pg-outhead', null, viewTabs.element, meta);
   const runline = h('div.pg-runline', { 'aria-hidden': 'true' }, h('span'));
   const outBody = h('div.pg-out');
-  const outPane = h('section.pg-pane.pg-pane--out', { 'aria-label': local ? 'How to run this lesson' : 'Output' }, outHead, runline, outBody);
+  const outPane = h('section.pg-pane.pg-pane--out', { 'aria-label': local ? 'Cómo ejecutar esta lección' : 'Salida' }, outHead, runline, outBody);
 
-  const divider = h('div.pg-divider', { role: 'separator', tabindex: '0', 'aria-label': 'Resize code and output', 'aria-controls': ids.code, 'aria-valuemin': '0', 'aria-valuemax': '100' });
+  const divider = h('div.pg-divider', { role: 'separator', tabindex: '0', 'aria-label': 'Redimensionar código y salida', 'aria-controls': ids.code, 'aria-valuemin': '0', 'aria-valuemax': '100' });
   const top = h('div.pg-top');
   const work = h('div.pg-work', null, top, codePane, divider, outPane);
 
   if (layout === 'page') {
     root.append(h('header.pg-head', null,
-      lesson.url ? h('a.pg-back', { href: lesson.url }, icon('back'), h('span', { text: 'Lesson' })) : null,
+      lesson.url ? h('a.pg-back', { href: lesson.url }, icon('back'), h('span', { text: 'Lección' })) : null,
       h('h1.pg-title', { text: lesson.title }),
-      lesson.sourceUrl ? h('a.pg-source', { href: lesson.sourceUrl, target: '_blank', rel: 'noopener' }, h('span', { text: 'Source' }), icon('out')) : null,
+      lesson.sourceUrl ? h('a.pg-source', { href: lesson.sourceUrl, target: '_blank', rel: 'noopener' }, h('span', { text: 'Fuente' }), icon('out')) : null,
     ));
   }
   root.append(work, live);
@@ -219,8 +219,8 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
   }
 
   function outputSummary() {
-    const lines = log.lineCount === 1 ? '1 line of output' : log.lineCount + ' lines of output';
-    return (log.figureCount ? lines + ' and ' + figuresText(log.figureCount) : lines) + '.';
+    const lines = log.lineCount === 1 ? '1 línea de salida' : log.lineCount + ' líneas de salida';
+    return (log.figureCount ? lines + ' y ' + figuresText(log.figureCount) : lines) + '.';
   }
 
   function prose(text, className = 'pg-prose') {
@@ -249,14 +249,14 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
   }
 
   function idleNote() {
-    const lines = [prose('Output appears here. Press ' + runKey + ' to run ' + target() + '.')];
+    const lines = [prose('La salida aparece aquí. Pulsa ' + runKey + ' para ejecutar ' + target() + '.')];
     const extra = [];
-    if (runtime.state === 'booting' && !pythonSeen) extra.push('Python is downloading now, ' + PYTHON_SIZE + '. This happens once. After that it starts from the browser cache.');
-    else if (runtime.state === 'idle' && !pythonSeen) extra.push('Python downloads on the first run, ' + PYTHON_SIZE + '. After that it starts from the browser cache.');
+    if (runtime.state === 'booting' && !pythonSeen) extra.push('Python se está descargando, ' + PYTHON_SIZE + '. Esto sucede una sola vez. Después se carga desde la caché del navegador.');
+    else if (runtime.state === 'idle' && !pythonSeen) extra.push('Python se descarga en la primera ejecución, ' + PYTHON_SIZE + '. Después se carga desde la caché del navegador.');
     const lessonTarget = target() === lessonEntry;
     const packages = lessonTarget ? lesson.run.packages || [] : [];
-    if (packages.length) extra.push('This lesson also loads ' + listNames(packages) + '.');
-    if (lessonTarget && lesson.run.seconds >= 5) extra.push('This program runs for about ' + Math.round(lesson.run.seconds) + ' seconds.');
+    if (packages.length) extra.push('Esta lección también carga ' + listNames(packages) + '.');
+    if (lessonTarget && lesson.run.seconds >= 5) extra.push('Este programa se ejecuta durante unos ' + Math.round(lesson.run.seconds) + ' segundos.');
     if (extra.length) lines.push(prose(extra.join(' '), 'pg-prose.pg-prose--soft'));
     return lines.concat(practiceLinks());
   }
@@ -273,12 +273,12 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     const file = fileOf(activeFile);
     const ready = file && loadState.get(file.name) === 'ready';
     let text = '';
-    if (ready && !isEditable(file)) text = languageName(file.language) + ', read-only';
+    if (ready && !isEditable(file)) text = languageName(file.language) + ', solo lectura';
     else if (ready && !edited.has(file.name)) text = 'Python';
-    else if (ready && arrivals.has(file.name)) text = 'From a shared link, not saved';
-    else if (ready && examples.has(file.name)) text = 'Lesson example, not saved';
-    else if (ready && unsaved.has(file.name)) text = drafts.available ? 'Edited, not saved. Browser storage is full or blocked.' : 'Edited, not saved';
-    else if (ready) text = 'Edited, saved in this browser';
+    else if (ready && arrivals.has(file.name)) text = 'De un enlace compartido, no guardado';
+    else if (ready && examples.has(file.name)) text = 'Ejemplo de la lección, no guardado';
+    else if (ready && unsaved.has(file.name)) text = drafts.available ? 'Editado, no guardado. El almacenamiento del navegador está lleno o bloqueado.' : 'Editado, no guardado';
+    else if (ready) text = 'Editado, guardado en este navegador';
     statusText.textContent = text;
     hint.hidden = !(ready && isEditable(file));
     const showUndo = Boolean(undoState && undoState.name === activeFile);
@@ -294,14 +294,14 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
   async function shareFile(name) {
     const fragment = await encodeShare(name, editor.text(name));
     const copied = fragment ? await copyText(shareUrl + '#' + fragment) : false;
-    let message = 'Copy failed';
-    if (!fragment) message = 'Too long for a link';
-    else if (copied) message = 'Link copied';
+    let message = 'Error al copiar';
+    if (!fragment) message = 'Demasiado largo para un enlace';
+    else if (copied) message = 'Enlace copiado';
     shareLabel.textContent = message;
-    announce(copied ? 'Link copied. Anyone who opens it sees this code.' : message + '.');
+    announce(copied ? 'Enlace copiado. Quien lo abra verá este código.' : message + '.');
     clearTimeout(shareTimer);
     shareTimer = setTimeout(() => {
-      shareLabel.textContent = 'Share';
+      shareLabel.textContent = 'Compartir';
     }, FEEDBACK);
   }
 
@@ -319,7 +319,7 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     editor.replace(name, previous);
     consumeShare();
     renderNotice();
-    announce('Shared code removed.');
+    announce('Código compartido eliminado.');
     editor.focus();
   }
 
@@ -328,7 +328,7 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     examples.delete(name);
     editor.replace(name, previous);
     renderNotice();
-    announce('Your code is back.');
+    announce('Tu código está de vuelta.');
     editor.focus();
   }
 
@@ -337,33 +337,33 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     const nodes = [];
     if (file && examples.has(file.name)) {
       nodes.push(
-        prose('This is code from the lesson. Your own ' + file.name + ' is kept until you edit this code.', 'pg-notice-text'),
-        h('div.pg-notice-actions', null, textButton('Restore my code', () => restoreDraft(file.name))),
+        prose('Este código es de la lección. Tu propio ' + file.name + ' se conserva hasta que edites este código.', 'pg-notice-text'),
+        h('div.pg-notice-actions', null, textButton('Restaurar mi código', () => restoreDraft(file.name))),
       );
     } else if (file && arrivals.has(file.name)) {
       nodes.push(
-        prose('This code came from a shared link, not from the lesson. Read it before you run it.', 'pg-notice-text'),
+        prose('Este código viene de un enlace compartido, no de la lección. Léelo antes de ejecutarlo.', 'pg-notice-text'),
         h('div.pg-notice-actions', null,
-          textButton('Compare with lesson code', () => selectView('compare')),
-          textButton('Keep this code', () => keepShared(file.name)),
-          textButton('Remove it', () => discardShared(file.name)),
+          textButton('Comparar con el código de la lección', () => selectView('compare')),
+          textButton('Conservar este código', () => keepShared(file.name)),
+          textButton('Eliminarlo', () => discardShared(file.name)),
         ),
       );
     } else if (file && upstream.has(file.name)) {
       nodes.push(
-        prose('The lesson code changed after you saved this draft.', 'pg-notice-text'),
+        prose('El código de la lección cambió después de guardar este borrador.', 'pg-notice-text'),
         h('div.pg-notice-actions', null,
-          textButton('Compare with lesson code', () => selectView('compare')),
-          textButton('Keep my draft', () => keepDraft(file.name)),
-          textButton('Use lesson code', () => resetFile(file.name)),
+          textButton('Comparar con el código de la lección', () => selectView('compare')),
+          textButton('Conservar mi borrador', () => keepDraft(file.name)),
+          textButton('Usar el código de la lección', () => resetFile(file.name)),
         ),
       );
     } else if (file && !local && file.language === 'python' && !isEditable(file) && loadState.get(file.name) === 'ready') {
-      nodes.push(prose(localReason(lesson.run) + ' This file is read-only here. Your own code runs in ' + SCRATCH + '.', 'pg-notice-text'));
+      nodes.push(prose(localReason(lesson.run) + ' Este archivo es de solo lectura aquí. Tu propio código se ejecuta en ' + SCRATCH + '.', 'pg-notice-text'));
       if (lesson.command) nodes.push(commandBlock(lesson.command));
     } else if (file && file.language !== 'python' && loadState.get(file.name) === 'ready' && (lesson.entry || file !== files[0])) {
       const command = fileCommand(lesson, file);
-      nodes.push(prose(file.name + ' is ' + languageName(file.language) + '. It does not run in the browser.' + (command ? ' To run it on your computer:' : ''), 'pg-notice-text'));
+      nodes.push(prose(file.name + ' es ' + languageName(file.language) + '. No se ejecuta en el navegador.' + (command ? ' Para ejecutarlo en tu computador:' : ''), 'pg-notice-text'));
       if (command) nodes.push(commandBlock(command));
     }
     notice.replaceChildren(...nodes);
@@ -377,13 +377,13 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     if (state === 'ready') return;
     if (state === 'failed') {
       codeState.replaceChildren(
-        prose('Could not load ' + name + '. Check your connection, then try again.'),
-        textButton('Try again', () => {
+        prose('No se pudo cargar ' + name + '. Comprueba tu conexión e inténtalo de nuevo.'),
+        textButton('Reintentar', () => {
           load(name).catch(() => {});
           renderCodeState();
         }, 'pg-textbtn.pg-textbtn--solid'),
       );
-    } else codeState.replaceChildren(prose('Loading ' + name, 'pg-code-loading'));
+    } else codeState.replaceChildren(prose('Cargando ' + name, 'pg-code-loading'));
   }
 
   function renderFile() {
@@ -402,7 +402,7 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     if (on === edited.has(name)) return;
     if (on) edited.add(name);
     else edited.delete(name);
-    fileTabs.mark(name, on, 'edited');
+    fileTabs.mark(name, on, 'editado');
     updateCompareTab();
   }
 
@@ -443,7 +443,7 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     if (upstream.delete(name)) renderNotice();
     undoState = { name, text: previous };
     renderStatus();
-    announce('Reset to lesson code.');
+    announce('Se restauró el código de la lección.');
     undoButton.focus();
   }
 
@@ -452,7 +452,7 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     const { name, text } = undoState;
     editor.replace(name, text);
     editor.focus();
-    announce('Your code is back.');
+    announce('Tu código está de vuelta.');
   }
 
   function keepDraft(name) {
@@ -507,12 +507,12 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
   }
 
   function fileTip(name) {
-    if (name === SCRATCH) return 'Your own code. Press Run while this file is open to run it.';
-    return name === lessonEntry ? 'Runs when you press Run' : null;
+    if (name === SCRATCH) return 'Tu propio código. Pulsa Ejecutar con este archivo abierto para ejecutarlo.';
+    return name === lessonEntry ? 'Se ejecuta al pulsar Ejecutar' : null;
   }
 
   function updateRunTip() {
-    runButton.dataset.tip = 'Run ' + target() + ' (' + runKey + ')';
+    runButton.dataset.tip = 'Ejecutar ' + target() + ' (' + runKey + ')';
   }
 
   function selectFile(name, fromTab = false) {
@@ -544,8 +544,8 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     log.clear();
     signals.reset();
     refreshPlot();
-    log.setNote(prose('Output cleared.'));
-    announce('Output cleared.');
+    log.setNote(prose('Salida borrada.'));
+    announce('Salida borrada.');
   }
 
   function refreshPlot() {
@@ -572,23 +572,23 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
   function showCompare() {
     const file = fileOf(activeFile);
     if (!file || !isEditable(file)) {
-      renderCompareMessage(prose(activeFile + ' is read-only. Open a Python file to compare your edits.'));
+      renderCompareMessage(prose(activeFile + ' es de solo lectura. Abre un archivo Python para comparar tus cambios.'));
       return;
     }
     if (!edited.has(file.name)) {
-      renderCompareMessage(prose(file.name + ' matches the lesson code.'));
+      renderCompareMessage(prose(file.name + ' coincide con el código de la lección.'));
       return;
     }
     if (!compareModule) {
       if (compareLoading) return;
-      compareHost.replaceChildren(prose('Loading the compare view.', 'pg-prose.pg-prose--soft'));
+      compareHost.replaceChildren(prose('Cargando la vista de comparación.', 'pg-prose.pg-prose--soft'));
       compareLoading = import('./ui/compare.js').then(module => {
         compareModule = module;
         if (!destroyed && view === 'compare') showCompare();
       }, () => {
         compareLoading = null;
         if (destroyed) return;
-        compareHost.replaceChildren(prose('The compare view did not load. Check your connection, then try again.'), textButton('Try again', () => showCompare(), 'pg-textbtn.pg-textbtn--solid'));
+        compareHost.replaceChildren(prose('La vista de comparación no se cargó. Comprueba tu conexión e inténtalo de nuevo.'), textButton('Reintentar', () => showCompare(), 'pg-textbtn.pg-textbtn--solid'));
       });
       return;
     }
@@ -605,10 +605,10 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
   }
 
   function replPlaceholder(usable) {
-    if (usable) return 'Type Python. Enter runs it.';
-    if (running) return 'This prompt is ready when the run ends.';
-    if (hasRun) return 'Run the file again to use this prompt.';
-    return 'Run the file. Then type Python here.';
+    if (usable) return 'Escribe Python. Enter lo ejecuta.';
+    if (running) return 'Este prompt estará listo cuando termine la ejecución.';
+    if (hasRun) return 'Ejecuta el archivo de nuevo para usar este prompt.';
+    return 'Ejecuta el archivo. Luego escribe Python aquí.';
   }
 
   function updateRepl() {
@@ -675,14 +675,14 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
   function failRuntime(detail) {
     loadFailed = true;
     stopClock();
-    setReadout('error', 'Python did not load');
+    setReadout('error', 'Python no se cargó');
     root.dataset.run = 'error';
     if (!log) return;
-    const nodes = [prose('Python did not load. Check your connection, then press Run to try again.')];
+    const nodes = [prose('Python no se cargó. Comprueba tu conexión y pulsa Ejecutar para reintentar.')];
     if (detail) nodes.push(h('p.pg-detail', { text: detail }));
     if (hasOutput()) log.setEnd(...nodes);
     else log.setNote(...nodes);
-    announce('Python did not load.');
+    announce('Python no se cargó.');
   }
 
   function finish(result) {
@@ -697,43 +697,43 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     const endNotes = [];
     let spoken = '';
     if (result.status === 'ok') {
-      setReadout('ok', 'Exit ' + result.exitCode, time);
+      setReadout('ok', 'Código ' + result.exitCode, time);
       root.dataset.run = 'ok';
-      spoken = 'Finished. Exit code ' + result.exitCode + ' in ' + spokenDuration(ms) + '. ' + outputSummary();
-      if (!hasOutput()) log.setNote(prose('The program ended with no output.'));
+      spoken = 'Terminado. Código de salida ' + result.exitCode + ' en ' + spokenDuration(ms) + '. ' + outputSummary();
+      if (!hasOutput()) log.setNote(prose('El programa terminó sin salida.'));
       endNotes.push(...practiceLinks());
     } else if (result.status === 'stopped') {
-      setReadout('warn', 'Stopped', time);
+      setReadout('warn', 'Detenido', time);
       root.dataset.run = 'stopped';
-      spoken = 'Stopped after ' + spokenDuration(ms) + '.';
-      const text = 'Stopped. Python starts again on the next run.';
+      spoken = 'Detenido después de ' + spokenDuration(ms) + '.';
+      const text = 'Detenido. Python se reinicia en la próxima ejecución.';
       if (hasOutput()) endNotes.push(prose(text, 'pg-prose.pg-prose--soft'));
       else log.setNote(prose(text));
     } else if (result.status === 'timeout') {
-      setReadout('error', 'Timed out', time);
+      setReadout('error', 'Tiempo agotado', time);
       root.dataset.run = 'error';
-      spoken = 'The program passed the time limit and was stopped.';
-      const stopped = 'The program passed the time limit of the browser and was stopped.';
-      if (runTarget === lessonEntry && lesson.command) endNotes.push(prose(stopped + ' To run all of it, use your computer:', 'pg-prose.pg-prose--soft'), commandBlock(lesson.command));
+      spoken = 'El programa superó el límite de tiempo y se detuvo.';
+      const stopped = 'El programa superó el límite de tiempo del navegador y se detuvo.';
+      if (runTarget === lessonEntry && lesson.command) endNotes.push(prose(stopped + ' Para ejecutarlo todo, usa tu computador:', 'pg-prose.pg-prose--soft'), commandBlock(lesson.command));
       else endNotes.push(prose(stopped, 'pg-prose.pg-prose--soft'));
     } else if (loadFailed || (result.error && result.error.type === 'LoadError')) {
       failRuntime(result.error ? result.error.message : '');
     } else {
       const error = result.error;
-      setReadout('error', 'Exit ' + result.exitCode, time);
+      setReadout('error', 'Código ' + result.exitCode, time);
       root.dataset.run = 'error';
       if (error && !error.traceback && error.message) log.write('stderr', errorLabel(error) + '\n');
-      const summary = error ? errorLabel(error) : 'The program stopped with an error.';
-      spoken = 'The program stopped with an error. ' + summary;
+      const summary = error ? errorLabel(error) : 'El programa se detuvo con un error.';
+      spoken = 'El programa se detuvo con un error. ' + summary;
       if (error && error.file && error.line && fileOf(error.file) && loadState.get(error.file) === 'ready') {
         selectFile(error.file);
         editor.setError(error.file, error.line, summary);
-        viewTabs.mark('code', true, 'an error line is marked');
-        spoken += ' Line ' + error.line + ' of ' + error.file + ' is marked.';
+        viewTabs.mark('code', true, 'una línea de error está marcada');
+        spoken += ' La línea ' + error.line + ' de ' + error.file + ' está marcada.';
       }
       log.settle();
     }
-    if (result.truncated) endNotes.push(prose('The output was cut here. The program printed more than the console keeps.', 'pg-prose.pg-prose--soft'));
+    if (result.truncated) endNotes.push(prose('La salida se cortó aquí. El programa imprimió más de lo que la consola conserva.', 'pg-prose.pg-prose--soft'));
     if (endNotes.length) log.setEnd(...endNotes);
     if (spoken) announce(spoken);
     updateRepl();
@@ -754,13 +754,13 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     signals.reset();
     refreshPlot();
     if (view === 'compare' || (mode === 'tabs' && face === 'code')) selectView(view === 'compare' ? 'output' : view, { instant: true });
-    if (runtime.state === 'ready') setReadout('busy', 'Starting');
-    else setReadout('busy', 'Loading Python');
+    if (runtime.state === 'ready') setReadout('busy', 'Iniciando');
+    else setReadout('busy', 'Cargando Python');
     startClock();
-    if (runtime.state !== 'ready') log.setNote(prose(pythonSeen ? 'Python is starting.' : 'Python is downloading, ' + PYTHON_SIZE + '. This happens once. After that it starts from the browser cache.', 'pg-prose.pg-prose--soft'));
+    if (runtime.state !== 'ready') log.setNote(prose(pythonSeen ? 'Python se está iniciando.' : 'Python se está descargando, ' + PYTHON_SIZE + '. Esto sucede una sola vez. Después se carga desde la caché del navegador.', 'pg-prose.pg-prose--soft'));
     else log.setNote();
     runTarget = target();
-    announce('Running ' + runTarget + '.');
+    announce('Ejecutando ' + runTarget + '.');
     let names = runNames;
     let supports = supportNames;
     let supportTexts = [];
@@ -778,13 +778,13 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
         supportTexts = await Promise.all(supportNames.map(name => named(name, loadSupport)));
       }
     } catch (failed) {
-      const what = typeof failed === 'string' ? failed.split('/').pop() : 'A lesson file';
+      const what = typeof failed === 'string' ? failed.split('/').pop() : 'Un archivo de la lección';
       stopClock();
       setRunning(false);
       root.dataset.run = 'error';
-      setReadout('error', 'Files did not load');
-      log.setNote(prose(what + ' did not load, so the program cannot run. Check your connection, then press Run.'));
-      announce('The lesson files did not load.');
+      setReadout('error', 'Los archivos no se cargaron');
+      log.setNote(prose(what + ' no se cargó, así que el programa no puede ejecutarse. Comprueba tu conexión y pulsa Ejecutar.'));
+      announce('Los archivos de la lección no se cargaron.');
       return;
     }
     if (destroyed || !running) return;
@@ -827,8 +827,8 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
       const timedOut = Boolean(result && result.status === 'timeout');
       stopped = timedOut || Boolean(result && result.status === 'stopped');
       const error = result && result.error;
-      if (timedOut) log.write('stderr', 'This code passed the time limit of the browser and was stopped. Run the program again to use this prompt.\n');
-      else if (stopped) log.write('stderr', 'Stopped. Run the program again to use this prompt.\n');
+      if (timedOut) log.write('stderr', 'Este código superó el límite de tiempo del navegador y se detuvo. Ejecuta el programa de nuevo para usar este prompt.\n');
+      else if (stopped) log.write('stderr', 'Detenido. Ejecuta el programa de nuevo para usar este prompt.\n');
       else if (error && !printed) log.write('stderr', (error.traceback || errorLabel(error)) + '\n');
     } catch (failure) {
       log.write('stderr', failureMessage(failure) + '\n');
@@ -845,10 +845,10 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     const command = lesson.entry ? lesson.command : fileCommand(lesson, files[0] || { language: '', name: '' });
     return h('div.pg-local', { id: ids.local, role: 'tabpanel', tabindex: '0' },
       prose(localReason(lesson.run)),
-      command ? prose('To run it, open a terminal in your copy of the repository and use this command:') : null,
+      command ? prose('Para ejecutarlo, abre una terminal en tu copia del repositorio y usa este comando:') : null,
       command ? commandBlock(command) : null,
-      lesson.sourceUrl ? h('p.pg-prose', null, h('a.pg-link', { href: lesson.sourceUrl, target: '_blank', rel: 'noopener' }, h('span', { text: 'Open the code folder on GitHub' }), icon('out'))) : null,
-      local ? null : prose('Your own Python still runs here. Open ' + SCRATCH + ' and press Run.'),
+      lesson.sourceUrl ? h('p.pg-prose', null, h('a.pg-link', { href: lesson.sourceUrl, target: '_blank', rel: 'noopener' }, h('span', { text: 'Abre la carpeta de código en GitHub' }), icon('out'))) : null,
+      local ? null : prose('Tu propio Python se sigue ejecutando aquí. Abre ' + SCRATCH + ' y pulsa Ejecutar.'),
       practiceLinks(),
     );
   }
@@ -860,20 +860,20 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     fileTabs.add(file.name, { text: file.name, tabId, controls: ids.code, tip: fileTip(file.name) });
   }
   const viewTabIds = { code: uid('view'), main: uid('view'), plot: uid('view'), compare: uid('view'), local: uid('view') };
-  viewTabs.add('code', { text: 'Code', tabId: viewTabIds.code, controls: ids.code });
+  viewTabs.add('code', { text: 'Código', tabId: viewTabIds.code, controls: ids.code });
   function addLocalPanel(tabId) {
-    viewTabs.add('local', { text: 'How to run', tabId, controls: ids.local });
+    viewTabs.add('local', { text: 'Cómo ejecutar', tabId, controls: ids.local });
     localPanel = buildLocalPanel();
     localPanel.setAttribute('aria-labelledby', tabId);
     outBody.append(localPanel);
   }
   if (local) {
     addLocalPanel(viewTabIds.main);
-    setReadout('quiet', 'Runs on your computer');
+    setReadout('quiet', 'Se ejecuta en tu computador');
   } else {
-    viewTabs.add('output', { text: 'Output', tabId: viewTabIds.main, controls: ids.log });
-    viewTabs.add('plot', { text: 'Plot', tabId: viewTabIds.plot, controls: ids.plot, tip: 'Curves of the values the program prints for each epoch or step' });
-    viewTabs.add('compare', { text: 'Compare', tabId: viewTabIds.compare, controls: ids.compare, tip: 'Compare with lesson code' });
+    viewTabs.add('output', { text: 'Salida', tabId: viewTabIds.main, controls: ids.log });
+    viewTabs.add('plot', { text: 'Gráfica', tabId: viewTabIds.plot, controls: ids.plot, tip: 'Curvas de los valores que el programa imprime en cada época o paso' });
+    viewTabs.add('compare', { text: 'Comparar', tabId: viewTabIds.compare, controls: ids.compare, tip: 'Comparar con el código de la lección' });
     viewTabs.show('plot', false);
     viewTabs.show('compare', false);
     log.element.id = ids.log;
@@ -892,8 +892,8 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     if (repl) outPane.append(repl.element);
     setWrap(preferences.get('wrap', false));
     let readyLabel = '';
-    if (runtime.state === 'ready') readyLabel = 'Ready';
-    else if (runtime.state === 'booting') readyLabel = 'Loading Python';
+    if (runtime.state === 'ready') readyLabel = 'Listo';
+    else if (runtime.state === 'booting') readyLabel = 'Cargando Python';
     setReadout('quiet', readyLabel);
     showIdleNote();
     runButton.addEventListener('click', run);
@@ -901,7 +901,7 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
     copyOutput.addEventListener('click', async () => {
       const done = await copyText(log.text());
       copyOutput.replaceChildren(icon(done ? 'check' : 'copy'));
-      announce(done ? 'Output copied.' : 'The output was not copied.');
+      announce(done ? 'Salida copiada.' : 'La salida no se copió.');
       setTimeout(() => copyOutput.replaceChildren(icon('copy')), FEEDBACK);
     });
   }
@@ -976,23 +976,23 @@ export function mount(container, { lesson, loadFile, runtime, storage = null, la
           preferences.set('python', true);
         }
         if (!running) {
-          if (!hasRun) setReadout('quiet', 'Ready');
+          if (!hasRun) setReadout('quiet', 'Listo');
           showIdleNote();
         }
       } else if (event.phase === 'runtime') {
-        if (running) setReadout('busy', 'Loading Python', readoutTime.textContent);
-        else if (!hasRun) setReadout('quiet', 'Loading Python');
+        if (running) setReadout('busy', 'Cargando Python', readoutTime.textContent);
+        else if (!hasRun) setReadout('quiet', 'Cargando Python');
         showIdleNote();
       } else if (event.phase === 'packages') {
         if (!running) return;
-        const loading = 'Loading ' + (event.detail || 'packages');
+        const loading = 'Cargando ' + (event.detail || 'paquetes');
         setReadout('busy', loading, readoutTime.textContent);
         log.setNote(prose(loading + '.', 'pg-prose.pg-prose--soft'));
       } else if (event.phase === 'running') {
         if (!running) return;
-        setReadout('busy', 'Running');
+        setReadout('busy', 'Ejecutando');
         startClock();
-        if (runTarget === lessonEntry && lesson.run.seconds >= 5) log.setNote(prose('This program runs for about ' + Math.round(lesson.run.seconds) + ' seconds. Output appears when the program prints it.', 'pg-prose.pg-prose--soft'));
+        if (runTarget === lessonEntry && lesson.run.seconds >= 5) log.setNote(prose('Este programa se ejecuta durante unos ' + Math.round(lesson.run.seconds) + ' segundos. La salida aparece cuando el programa la imprime.', 'pg-prose.pg-prose--soft'));
         else log.setNote();
       } else if (event.phase === 'failed') {
         if (running) loadFailed = true;

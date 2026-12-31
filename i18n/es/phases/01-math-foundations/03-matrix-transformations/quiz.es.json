@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué es un vector propio de una matriz?",
+      "options": [
+        "Un vector que la matriz solo escala (nunca rota) al multiplicarlo",
+        "Las entradas diagonales de la matriz expresadas como un vector",
+        "La fila más grande de la matriz",
+        "Un vector perpendicular a todas las columnas de la matriz"
+      ],
+      "correct": 0,
+      "explanation": "Un vector propio v satisface Av = lambda*v, lo que significa que la matriz A solo estira v por el factor escalar lambda (el valor propio) sin cambiar su dirección."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué representa geométricamente el determinante de una matriz de transformación 2D?",
+      "options": [
+        "El número de vectores propios que tiene la matriz",
+        "El ángulo de rotación aplicado por la matriz",
+        "El factor por el cual la matriz escala el área",
+        "La traza de la matriz"
+      ],
+      "correct": 2,
+      "explanation": "El determinante mide cuánto la transformación escala el área. det=1 preserva el área (rotación), det=2 duplica el área, det=0 aplasta a una dimensión inferior, y det=-1 preserva el área pero invierte la orientación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué importa el orden de las transformaciones de matrices? (es decir, ¿por qué R @ S es diferente de S @ R?)",
+      "options": [
+        "Un orden produce una matriz más grande que el otro",
+        "Los determinantes son diferentes para cada orden",
+        "La multiplicación de matrices no es conmutativa: rotar y luego escalar da un resultado diferente que escalar y luego rotar",
+        "La suma de matrices no es conmutativa"
+      ],
+      "correct": 2,
+      "explanation": "La multiplicación de matrices no es conmutativa. Rotar (1,0) 90 grados y luego escalar por (2,0.5) da (0,0.5), pero escalar primero y luego rotar da (0,2). Las operaciones geométricas se componen de manera diferente."
+    },
+    {
+      "stage": "post",
+      "question": "En una red neuronal recurrente, ¿qué sucede cuando la matriz de pesos tiene valores propios con magnitud mayor que 1?",
+      "options": [
+        "Los valores propios convergen a 1 durante el entrenamiento",
+        "La red se vuelve más estable",
+        "Las salidas explotan exponencialmente a lo largo de los pasos de tiempo (problema del gradiente explosivo)",
+        "La red aprende más rápido"
+      ],
+      "correct": 2,
+      "explanation": "La multiplicación repetida por una matriz amplifica las direcciones de los valores propios. Valores propios > 1 causan crecimiento exponencial (gradientes explosivos), mientras que valores propios < 1 causan decaimiento exponencial (gradientes que se desvanecen)."
+    },
+    {
+      "stage": "post",
+      "question": "La matriz A = [[2, 1], [1, 2]] tiene valores propios 3 y 1. ¿Qué revela la descomposición en valores y vectores propios A = V @ D @ V^(-1)?",
+      "options": [
+        "A tiene rango 1 y mapea todos los vectores a una recta",
+        "A es equivalente a dos rotaciones",
+        "A comprime todos los vectores por un factor de 2",
+        "A estira el espacio 3 veces a lo largo de la dirección [1,1] y deja la dirección [1,-1] sin cambios"
+      ],
+      "correct": 3,
+      "explanation": "El valor propio 3 con vector propio [1,1] significa que A estira 3 veces a lo largo de la diagonal. El valor propio 1 con vector propio [1,-1] significa que A deja la antidiagonal sin cambios. D contiene {3,1} y V contiene los vectores propios."
+    }
+  ]
+}

@@ -1,33 +1,33 @@
-# Profile columns and declare their roles and units
+# Perfila columnas y declara sus roles y unidades
 
-Stage 1 of 4. Declare column meanings and keep blanks separate from zero.
+Etapa 1 de 4. Declara el significado de las columnas y mantén los valores vacíos separados del cero.
 
-## Build the mechanism
+## Construye el mecanismo
 
-The authored attendance table has week 1 values 8 and 10, week 2 blank, and week 4 value 12. A blank has no numeric value.
+La tabla de asistencia tiene 8 y 10 en la semana 1, un valor vacío en la semana 2 y 12 en la semana 4. Un valor vacío no tiene valor numérico.
 
 ```figure
 pj-chart-storyboard-builder-1
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement parse_table(csv_text, roles), requiring group,value and unit.
+Implementa parse_table(csv_text, roles), que exige group,value y unit.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py chart-storyboard-builder --stage 1 --path learning-artifacts/chart-storyboard-builder --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-NaN and infinity do not belong on an axis. Refuse them before aggregation.
+NaN e infinito no pertenecen a un eje. Recházalos antes de agregar.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

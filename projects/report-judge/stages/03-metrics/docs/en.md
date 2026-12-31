@@ -1,27 +1,27 @@
-# Report precision coverage and source recall
+# Presenta la precisión, la cobertura y la exhaustividad de las fuentes
 
-**Stage 3 of 4.** Python. Plan about 2 hours.
+**Etapa 3 de 4.** Python. Calcula unas 2 horas.
 
-Keep metrics separate before combining them. Precision measures published support, source recall measures expected evidence selection, and fact coverage measures whether key phrases appear. An empty report has zero precision, preventing abstention from looking perfectly accurate.
+Mantén separadas las métricas antes de combinarlas. La precisión mide el respaldo publicado, la exhaustividad de fuentes mide la selección esperada de evidencia y la cobertura de hechos mide si aparecen las frases clave. Un informe vacío tiene precisión cero, lo que impide que abstenerse parezca perfectamente exacto.
 
 ```figure
 pj-report-judge-3
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def score_report(text,evidence,expected_sources=(),facts=()):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://www.rfc-editor.org/rfc/rfc8259).
+Referencia principal: [Reference 1](https://www.rfc-editor.org/rfc/rfc8259).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Complete [stage 2](../../02-support/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Completa primero la [etapa 2](../../02-support/docs/en.md).
 
-An empty report has no evidence and scores zero. Recall and fact coverage require labels; without labels they are unavailable, rather than automatically perfect. Only supported claims earn source recall or coverage.
+Un informe vacío no tiene evidencia y puntúa cero. La exhaustividad y la cobertura de hechos requieren etiquetas; sin etiquetas no están disponibles, en lugar de ser perfectas automáticamente. Solo las afirmaciones respaldadas ganan exhaustividad de fuentes o cobertura.
 
 ```text
 empty claims -> score 0, state no_evidence
@@ -29,18 +29,18 @@ empty claims -> score 0, state no_evidence
 score is computed only from available metrics
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Track supported claims once and derive all supported-evidence metrics from that collection. Do not let a dangling citation inflate source recall.
+Registra una sola vez las afirmaciones respaldadas y deriva de esa colección todas las métricas de evidencia respaldada. No dejes que una cita huérfana infle la exhaustividad de fuentes.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py report-judge --stage 3 --path learning-artifacts/report-judge
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Why can a 100 lexical-match score coexist with unavailable recall?
+¿Por qué puede una puntuación de 100 en coincidencias léxicas convivir con una exhaustividad no disponible?

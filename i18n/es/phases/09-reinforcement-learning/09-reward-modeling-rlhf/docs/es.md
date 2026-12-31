@@ -19,7 +19,7 @@ En 2026 el paso de PPO está reemplazado en su mayoría por DPO (Fase 10 · 08),
 
 ## El concepto
 
-![Three-stage RLHF: SFT, RM training on pairwise prefs, PPO with KL penalty](../assets/rlhf.svg)
+![Tres etapas de RLHF: ajuste supervisado, entrenamiento del modelo de recompensa con pares y PPO con penalización KL](../assets/rlhf.svg)
 
 **Etapa 1: Ajuste fino supervisado (SFT).** Parte de un modelo base preentrenado. Haz ajuste fino sobre demostraciones escritas por humanos del comportamiento objetivo (respuestas que siguen instrucciones, contestaciones útiles, etc.). Resultado: un modelo $\pi_{\text{SFT}}$ que está *sesgado hacia un buen comportamiento* pero que aún tiene un espacio de acciones no acotado.
 
@@ -107,7 +107,7 @@ def rlhf_step(theta, ref, w, prompt, rng, eps=0.2, beta=0.1, lr=0.05):
     logits_ref = policy_logits(ref, prompt)
     probs_ref = softmax(logits_ref)
     reward = dot(w, bag([token])) - beta * kl(probs, probs_ref)
-    # ppo-style update on theta, treating reward as the return
+    # actualiza theta como en PPO usando la recompensa como retorno
     ...
 ```
 
@@ -120,7 +120,7 @@ Registra la media de $\mathrm{KL}(\pi_\theta \Vert \pi_{\text{ref}})$ en cada ac
 Una vez entiendes el pipeline de juguete, este es el mismo bucle tal como lo escribiría un usuario real de la biblioteca. El [TRL](https://huggingface.co/docs/trl) de Hugging Face es la implementación de referencia — `RewardTrainer` para la Etapa 2 y `PPOTrainer` (con una KL respecto a la referencia incorporada) para la Etapa 3.
 
 ```python
-# Stage 2: reward model from pairwise preferences
+# Etapa 2: modelo de recompensa a partir de preferencias por pares
 from trl import RewardTrainer, RewardConfig
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
@@ -140,7 +140,7 @@ trainer.train()
 ```
 
 ```python
-# Stage 3: PPO against the RM with KL penalty to the SFT reference
+# Etapa 3: PPO con el modelo de recompensa y penalización KL respecto a la referencia de SFT
 from trl import PPOTrainer, PPOConfig, AutoModelForCausalLMWithValueHead
 
 policy = AutoModelForCausalLMWithValueHead.from_pretrained("./sft-checkpoint")
@@ -156,7 +156,7 @@ for batch in dataloader:
     responses = ppo.generate(batch["query_ids"], max_new_tokens=128)
     rewards   = rm(torch.cat([batch["query_ids"], responses], dim=-1)).logits[:, 0]
     stats     = ppo.step(batch["query_ids"], responses, rewards)
-    # stats includes: mean_kl, clip_frac, value_loss — the three PPO diagnostics
+    # stats incluye mean_kl, clip_frac y value_loss, los tres indicadores de diagnóstico de PPO
 ```
 
 Tres cosas que la biblioteca hace por ti. `adap_kl_ctrl=True` implementa el esquema de β adaptativa: si la KL observada excede `target_kl`, β se duplica; si está por debajo de la mitad, β se reduce a la mitad. El modelo de referencia queda congelado por convención — no debes compartir parámetros por accidente con `policy`. Y la cabeza de valor vive en el mismo backbone que la política (`AutoModelForCausalLMWithValueHead` acopla una cabeza MLP escalar), por eso TRL reporta `policy/kl` y `value/loss` por separado.
@@ -192,22 +192,22 @@ Guarda como `outputs/skill-rlhf-architect.md`:
 ```markdown
 ---
 name: rlhf-architect
-description: Design an RLHF / DPO / GRPO alignment pipeline for a language model, including RM, KL, and data strategy.
+description: Diseña una canalización de alineación RLHF / DPO / GRPO para un modelo de lenguaje, incluidos RM, KL y estrategia de datos.
 version: 1.0.0
 phase: 9
 lesson: 9
 tags: [rl, rlhf, alignment, llm]
 ---
 
-Given a base LM, a target behavior (alignment / reasoning / refusal / agent), and a preference or verifier budget, output:
+Dados un LM base, un comportamiento objetivo (alineación / razonamiento / rechazo / agente) y un presupuesto de preferencias o de verificador, produce:
 
-1. Stage. SFT? RM? DPO? GRPO? With justification.
-2. Preference or verifier source. Humans, AI feedback, rule-based, unit-test-pass, or reward distillation.
-3. KL strategy. Fixed β, adaptive β, or DPO (implicit KL).
-4. Diagnostics. Mean KL, reward stability, over-optimization guard (holdout human eval).
-5. Safety gate. Red-team set, refusal rate, safety RM separate from helpfulness RM.
+1. Etapa. ¿SFT? ¿RM? ¿DPO? ¿GRPO? Con justificación.
+2. Fuente de preferencias o del verificador. Humanos, retroalimentación de IA, basada en reglas, superación de pruebas unitarias o destilación de recompensas.
+3. Estrategia de KL. β fija, β adaptativa o DPO (KL implícita).
+4. Diagnósticos. KL media, estabilidad de la recompensa, salvaguarda contra la sobreoptimización (evaluación humana reservada).
+5. Puerta de seguridad. Conjunto de red team, tasa de rechazo, RM de seguridad separado del RM de utilidad.
 
-Refuse to ship RLHF-PPO without a KL monitor. Refuse to use an RM smaller than the target policy. Refuse length-only rewards. Flag any pipeline that does not hold back a blind human-eval set as lacking over-optimization protection.
+Rechaza entregar RLHF-PPO sin un monitor de KL. Rechaza usar un RM más pequeño que la política objetivo. Rechaza recompensas basadas solo en la longitud. Señala cualquier canalización que no reserve un conjunto de evaluación humana a ciegas como carente de protección contra la sobreoptimización.
 ```
 
 ## Ejercicios

@@ -1,56 +1,56 @@
 ---
 name: skill-conv-shape-calculator
-description: Walk a CNN spec layer by layer and report output shape, receptive field, and parameter count for every block
+description: Recorre una especificación de CNN capa por capa y reporta la forma de salida, el campo receptivo y el número de parámetros de cada bloque
 version: 1.0.0
 phase: 4
 lesson: 2
 tags: [computer-vision, cnn, architecture, debugging]
 ---
 
-# Conv Shape Calculator
+# Calculadora de formas de convolución
 
-A deterministic helper for planning or debugging a CNN. Given an input shape and a list of layer specs, trace shapes, receptive fields, and parameter counts without running the model.
+Ayudante determinista para planificar o depurar una CNN. Dada una forma de entrada y una lista de especificaciones de capas, traza formas, campos receptivos y conteos de parámetros sin ejecutar el modelo.
 
-## When to use
+## Cuándo usarla
 
-- Designing a new CNN and you want to verify every downsample lands on a clean size.
-- Reading a paper and translating its architecture table into code.
-- A pretrained backbone crashes with a shape mismatch at the classifier head and you need to know which layer changed the spatial size.
-- Comparing two backbones on parameter efficiency before training either.
+- Diseñas una CNN nueva y quieres verificar que cada reducción de muestreo cae en un tamaño limpio.
+- Lees un paper y trasladas su tabla de arquitectura a código.
+- Un backbone preentrenado falla con un desajuste de forma en la cabeza clasificadora y necesitas saber qué capa cambió el tamaño espacial.
+- Comparas dos backbones en eficiencia de parámetros antes de entrenar ninguno.
 
-## Inputs
+## Entradas
 
 - `input_shape`: `(C, H, W)`.
-- `layers`: ordered list of layer dicts. Each supports:
+- `layers`: lista ordenada de diccionarios de capa. Cada uno admite:
   - `{type: "conv", c_out, k, s, p, groups=1, bias=true}`
   - `{type: "pool", mode: "max"|"avg", k, s, p=0}`
   - `{type: "adaptive_pool", out_h, out_w}`
   - `{type: "flatten"}`
   - `{type: "linear", out_features, bias=true}`
 
-## Steps
+## Pasos
 
-1. **Initialise trace** with `(C, H, W)`, receptive field `1`, effective stride `1`, cumulative params `0`.
+1. **Inicializa el trazado** con `(C, H, W)`, campo receptivo `1`, stride efectivo `1`, parámetros acumulados `0`.
 
-2. **For each layer**, update in this order:
-   - Compute `C_out` (conv/linear), or carry `C_in` through (pool).
-   - Compute spatial output using `(H + 2P - K) / S + 1` for conv and pool, `out_h/out_w` for adaptive pool, `(1, 1)` for flatten output shape `(C * H * W, 1, 1)` before the linear, and scalar `1x1` for linear.
-   - Update receptive field and effective stride:
+2. **Para cada capa**, actualiza en este orden:
+   - Calcula `C_out` (conv/linear), o arrastra `C_in` (pool).
+   - Calcula la salida espacial con `(H + 2P - K) / S + 1` para conv y pool, `out_h/out_w` para adaptive pool, `(1, 1)` para la salida de flatten `(C * H * W, 1, 1)` antes de linear, y escalar `1x1` para linear.
+   - Actualiza el campo receptivo y el stride efectivo:
      - Conv/pool: `RF_new = RF_old + (K - 1) * effective_stride`, `effective_stride *= S`.
-     - Adaptive pool: treat as a pool with effective `S = H_in / out_h` (round down). `RF_new = RF_old + (H_in - 1) * effective_stride_old`; `effective_stride *= S`. Note that adaptive pool's RF equals the full previous spatial extent.
-     - Flatten / linear: RF and effective stride are no longer meaningful; freeze them to the values before the flatten and omit from subsequent rows.
-   - Compute params:
+     - Adaptive pool: trátalo como un pool con `S = H_in / out_h` efectivo (redondea hacia abajo). `RF_new = RF_old + (H_in - 1) * effective_stride_old`; `effective_stride *= S`. Ten en cuenta que el campo receptivo del adaptive pool equivale a toda la extensión espacial previa.
+     - Flatten / linear: el campo receptivo y el stride efectivo dejan de tener sentido; congélalos en los valores anteriores al flatten y omítelos en las filas siguientes.
+   - Calcula los parámetros:
      - Conv: `C_out * (C_in / groups) * K * K + (C_out if bias else 0)`.
      - Linear: `out_features * in_features + (out_features if bias else 0)`.
-     - Pool and flatten: 0.
+     - Pool y flatten: 0.
 
-3. **Detect problems** and flag them:
-   - Non-integer output size (misaligned stride/padding).
-   - `H_out <= 0` before the end of the stack.
-   - Receptive field exceeding input size (possible wasted compute after that point).
-   - Sudden 10x jumps in per-layer params that suggest the wrong channel plan.
+3. **Detecta problemas** y señálalos:
+   - Tamaño de salida no entero (stride/padding desalineados).
+   - `H_out <= 0` antes del final de la pila.
+   - Campo receptivo mayor que el tamaño de entrada (posible cómputo desperdiciado a partir de ese punto).
+   - Saltos repentinos de 10x en los parámetros por capa, que sugieren un plan de canales equivocado.
 
-4. **Report** as a single table:
+4. **Informe** como una única tabla:
 
 ```
 idx  layer                C_in  C_out  K  S  P  H_out  W_out  RF    params     cum_params
@@ -60,12 +60,12 @@ idx  layer                C_in  C_out  K  S  P  H_out  W_out  RF    params     c
 ...
 ```
 
-5. **Summary line**: final `(C, H, W)`, final receptive field, total params, warnings.
+5. **Línea de resumen**: `(C, H, W)` final, campo receptivo final, total de parámetros, advertencias.
 
-## Rules
+## Reglas
 
-- Always return integers for spatial sizes. If the formula produces a non-integer, flag as an error and do not silently floor.
-- When `groups > 1`, verify `C_in % groups == 0` and `C_out % groups == 0`; otherwise error.
-- For depthwise conv (`groups == C_in`), label it in the `layer` column so the reader sees why params are low.
-- If the user provides BatchNorm or activation layers, ignore them for shape purposes but carry params forward (`2 * C` per BatchNorm).
-- Never guess defaults for missing fields. Require `k`, `s`, `p` on every conv and pool.
+- Devuelve siempre enteros para los tamaños espaciales. Si la fórmula produce un no entero, márcalo como error y no apliques floor silenciosamente.
+- Cuando `groups > 1`, verifica `C_in % groups == 0` y `C_out % groups == 0`; en caso contrario, error.
+- Para conv depthwise (`groups == C_in`), etiquétala en la columna `layer` para que quien lee vea por qué los parámetros son pocos.
+- Si el usuario proporciona capas BatchNorm o de activación, ignóralas a efectos de forma pero arrastra sus parámetros (`2 * C` por BatchNorm).
+- Nunca adivines valores por defecto para campos ausentes. Exige `k`, `s`, `p` en toda conv y pool.

@@ -2,10 +2,10 @@
 
 > Los agentes negocian recursos, precios, asignaciones de tareas y condiciones. El conjunto de benchmarks de 2026 es claro: NegotiationArena (arXiv:2402.05863) muestra que los LLM pueden mejorar sus beneficios ~20% mediante manipulación de persona ("desesperación"); "Measuring Bargaining Abilities" (arXiv:2402.15813) muestra que el comprador tiene la parte más difícil y que la escala no ayuda — su **OG-Narrator** (generador de ofertas determinista + narrador LLM) elevó la tasa de acuerdos del 26.67% al 88.88%; la Large-Scale Autonomous Negotiation Competition (arXiv:2503.06416) ejecutó ~180k negociaciones y encontró que los agentes **que ocultan su cadena de razonamiento (chain-of-thought)** ganan escondiendo el razonamiento a las contrapartes; Bhattacharya et al. 2025, con métricas del Harvard Negotiation Project, clasificó a Llama-3 como el más efectivo, a Claude-3 como el agresivo y a GPT-4 como el más justo. Esta lección implementa el Contract Net Protocol (el ancestro de FIPA, Lección 02), conecta un comprador/vendedor estilo LLM, ejecuta una descomposición estilo OG-Narrator y mide cómo cambia la tasa de acuerdos con cada elección estructural.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 02 (Herencia FIPA-ACL), Fase 16 · 09 (Redes de enjambre paralelas)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 02 (Herencia FIPA-ACL), Fase 16 · 09 (Redes de enjambre paralelas)
+**Tiempo:** ~75 minutos
 
 ## Problema
 

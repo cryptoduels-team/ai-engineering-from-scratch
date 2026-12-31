@@ -146,11 +146,11 @@ export function createRuntime({
     if (slot === standby) standby = null;
     if (slot !== current) return;
     const job = active ? settle() : null;
-    const failed = { phase: 'failed', detail: 'The Python runtime stopped.' };
+    const failed = { phase: 'failed', detail: 'El runtime de Python se detuvo.' };
     current = null;
     if (!promote()) emit('idle', failed);
     else emit(current.ready ? 'ready' : 'booting', failed);
-    if (job) job.resolve(failure('RuntimeError', 'The Python runtime stopped. Run the program again.'));
+    if (job) job.resolve(failure('RuntimeError', 'El runtime de Python se detuvo. Vuelve a ejecutar el programa.'));
   }
 
   function scheduleSpare() {
@@ -175,7 +175,7 @@ export function createRuntime({
   }
 
   function start(message, { onOutput = () => {}, onFigure = () => {}, limitMs = 0, outputLimit } = {}) {
-    if (disposed) return Promise.resolve(failure('RuntimeError', 'The runtime was closed.'));
+    if (disposed) return Promise.resolve(failure('RuntimeError', 'El runtime se cerró.'));
     if (active) kill('stopped');
     ensure();
     const id = ++serial;

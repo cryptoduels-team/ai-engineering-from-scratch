@@ -1,1 +1,1 @@
-Implement stage 4: Expose REST and MCP tools. Keep earlier behavior passing.
+Implementa la etapa 4: Expón herramientas REST y MCP. Mantén pasando el comportamiento anterior.

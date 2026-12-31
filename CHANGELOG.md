@@ -1,46 +1,46 @@
-# Changelog
+# Registro de cambios
 
-What's new in the curriculum. Most recent first.
+Novedades del plan de estudios. Lo más reciente primero.
 
-Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Each entry names the phase, lesson, and what changed, so learners can jump straight to the delta.
+El formato sigue de forma flexible [Keep a Changelog](https://keepachangelog.com/). Cada entrada indica la fase, la lección y qué cambió, para que puedas ir directo a la novedad.
 
-## [Unreleased]
+## [Sin publicar]
 
-### Added
-- `scripts/scaffold-lesson.sh` — scaffolder that creates `phases/NN-phase/NN-lesson/` with the full folder structure and a `docs/en.md` skeleton prefilled from `LESSON_TEMPLATE.md`.
-- `.github/PULL_REQUEST_TEMPLATE.md` — contributor checklist (code runs, no code comments, built-from-scratch-first, atomic per-lesson commit, markdown-link ROADMAP row).
-- `.github/ISSUE_TEMPLATE/bug_report.md` and `new_lesson_proposal.md` — structured intake for bug reports and lesson pitches.
-- This `CHANGELOG.md`.
+### Añadido
+- `scripts/scaffold-lesson.sh`: generador que crea `phases/NN-phase/NN-lesson/` con toda la estructura de carpetas y un esqueleto de `docs/en.md` rellenado desde `LESSON_TEMPLATE.md`.
+- `.github/PULL_REQUEST_TEMPLATE.md`: lista de comprobación para colaboradores (el código se ejecuta, sin comentarios en el código, primero construido desde cero, commit atómico por lección, fila en la hoja de ruta con enlace en markdown).
+- `.github/ISSUE_TEMPLATE/bug_report.md` y `new_lesson_proposal.md`: formularios estructurados para informes de errores y propuestas de lecciones.
+- Este `CHANGELOG.md`.
 
-## 2026-04 — Phase 4: Computer Vision complete
+## 2026-04 — Fase 4: Visión por computadora completada
 
-### Added
-- All 28 Phase 4 lessons, covering image fundamentals through multi-modal vision (VLMs, 3D, video, self-supervised).
-- Phase 4 rows in `ROADMAP.md` linked as markdown to the lesson folders, so the website surfaces them.
+### Añadido
+- Las 28 lecciones de la Fase 4, que cubren desde los fundamentos de las imágenes hasta la visión multimodal (VLM, 3D, vídeo, autosupervisada).
+- Filas de la Fase 4 en `ROADMAP.md` enlazadas en markdown a las carpetas de las lecciones, para que el sitio web las muestre.
 
-### Fixed
-- Phase 4 precision pass across 15+ lessons:
-  - `phase-4/02`: shape calculator specifies RF/stride handling for adaptive pool, flatten, and linear.
-  - `phase-4/03`: backbone selector description lists all covered families; head guidance added for OCR, medical, industrial.
-  - `phase-4/04`: classification diagnostics use quantitative thresholds per failure mode; `n/a` declared for undefined metrics; guard for fewer than 3 classes.
-  - `phase-4/06`: detection metric reader uses `AP@0.5` (not `mAP@0.5`); per-class recall declared optional; anchor designer clarifies stride truncation and single-anchor-per-level path.
-  - `phase-4/10`: sampler picker declares `unet_forward_ms` as an input; ControlNet guard promoted to rule 0.
-  - `phase-4/14`: ViT inspector aligned with refusal rule — port attempts are audited, not endorsed.
-  - `phase-4/24`: open-vocab stack picker has explicit rule precedence and license-filter semantics; concept designer resolves step-5/rule-80 conflict.
-  - `phase-4/25`: VLM docs `_merge` raises descriptive `ValueError` on placeholder mismatch; CMER normalises internally.
-  - `phase-4/27`: `synthetic_frames` clips GT boxes to frame H/W.
-  - `phase-4/28`: `rope_3d` validates dim split; dropped unused `F` import from DiT block example.
+### Corregido
+- Pasada de precisión de la Fase 4 en más de 15 lecciones:
+  - `phase-4/02`: el calculador de formas especifica el tratamiento de RF/stride para adaptive pool, flatten y linear.
+  - `phase-4/03`: la descripción del selector de backbone enumera todas las familias cubiertas; se añadieron indicaciones sobre la cabeza para OCR, medicina e industria.
+  - `phase-4/04`: los diagnósticos de clasificación usan umbrales cuantitativos por modo de fallo; se declara `n/a` para métricas sin definir; guarda para menos de 3 clases.
+  - `phase-4/06`: el lector de métricas de detección usa `AP@0.5` (no `mAP@0.5`); el recall por clase se declara opcional; el diseñador de anclas aclara el truncamiento de stride y la ruta de una sola ancla por nivel.
+  - `phase-4/10`: el selector de sampler declara `unet_forward_ms` como entrada; la guarda de ControlNet se promovió a la regla 0.
+  - `phase-4/14`: el inspector de ViT se alinea con la regla de rechazo: los intentos de porte se auditan, no se respaldan.
+  - `phase-4/24`: el selector de stack open-vocab tiene precedencia de reglas explícita y semántica de filtrado de licencias; el diseñador de conceptos resuelve el conflicto entre el paso 5 y la regla 80.
+  - `phase-4/25`: el `_merge` de documentos VLM lanza un `ValueError` descriptivo ante un desajuste de marcadores; CMER normaliza internamente.
+  - `phase-4/27`: `synthetic_frames` recorta las cajas GT al alto/ancho del fotograma.
+  - `phase-4/28`: `rope_3d` valida la división de dimensiones; se eliminó la importación `F` sin usar del ejemplo del bloque DiT.
 
-## 2026-Q1 and earlier
+## 2026-Q1 y anteriores
 
-### Added
-- Phase 0 (Setup & Tooling): all 12 lessons.
-- Phase 1 (Math Foundations): all 22 lessons.
-- Phase 2 (ML Fundamentals): all 18 lessons.
-- Phase 3 (Deep Learning Core): core lessons through perceptron, backprop, optimizers.
-- Built-in Claude Code skills: `find-your-level` (placement quiz) and `check-understanding` (per-phase quiz).
-- Website at `aiengineeringfromscratch.com`: catalog, per-lesson pages, roadmap, 277-term glossary.
-- Initial scaffolding for all 20 phases (`phases/00-*` through `phases/19-*`).
+### Añadido
+- Fase 0 (Entorno y herramientas): las 12 lecciones.
+- Fase 1 (Fundamentos matemáticos): las 22 lecciones.
+- Fase 2 (Fundamentos de aprendizaje automático): las 18 lecciones.
+- Fase 3 (Núcleo de aprendizaje profundo): lecciones centrales sobre perceptrón, retropropagación y optimizadores.
+- Skills integradas de Claude Code: `find-your-level` (cuestionario de nivelación) y `check-understanding` (cuestionario por fase).
+- Sitio web en `aiengineeringfromscratch.com`: catálogo, páginas por lección, hoja de ruta y glosario de 277 términos.
+- Andamiaje inicial para las 20 fases (`phases/00-*` a `phases/19-*`).
 - `LESSON_TEMPLATE.md`, `CONTRIBUTING.md`, `ROADMAP.md`, `README.md`.
 
-[Unreleased]: https://github.com/rohitg00/ai-engineering-from-scratch/compare/HEAD...HEAD
+[Sin publicar]: https://github.com/rohitg00/ai-engineering-from-scratch/compare/HEAD...HEAD

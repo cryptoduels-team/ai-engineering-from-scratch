@@ -8,6 +8,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { buildData, loadProject, bundleContent } = require('./build-projects');
 const GRADER = path.resolve(__dirname, '../scripts/project_test.py');
+const PYTHON = process.env.PYTHON || 'python3';
 
 function write(root, file, value) {
   const target = path.join(root, file);
@@ -41,7 +42,7 @@ function fixture(t) {
 }
 function grade(f, args = []) {
   const boot = 'import importlib.util, pathlib, sys; spec=importlib.util.spec_from_file_location("grader",sys.argv[1]); g=importlib.util.module_from_spec(spec); spec.loader.exec_module(g); g.PROJECTS=pathlib.Path(sys.argv[2]); sys.exit(g.main(sys.argv[3:]))';
-  return spawnSync('python3', ['-c', boot, GRADER, path.join(f.root, 'projects'), ...args], { encoding: 'utf8', timeout: 30000 });
+  return spawnSync(PYTHON, ['-c', boot, GRADER, path.join(f.root, 'projects'), ...args], { encoding: 'utf8', timeout: 30000 });
 }
 function report(f, args) {
   const file = path.join(f.root, 'report.json');
@@ -151,7 +152,7 @@ test('zero tests, failing assertions, and timed out argv commands fail with evid
   let check = report(f, ['sample-project', '--solution', '--stage', '1']);
   assert.equal(check.result.status, 1);
   assert.match(check.report.projects[0].stages[0].reason, /no tests ran/);
-  f.meta.stages[0].runner = ['python3', '-c', 'import time; time.sleep(5)'];
+  f.meta.stages[0].runner = [PYTHON, '-c', 'import time; time.sleep(5)'];
   f.meta.stages[0].timeout = 0.1; f.save();
   check = report(f, ['sample-project', '--solution', '--stage', '1']);
   assert.equal(check.result.status, 1);
@@ -215,7 +216,7 @@ test('all-project dispatch and default TypeScript, Rust, and Go runners execute 
 test('Node versions below 22.18 and malformed versions skip before executing tests', t => {
   const f = fixture(t);
   const versions = ['v20.99.0', 'v22.0.0', 'v22.17.9', 'v22.18.0', 'v22.19.0', 'v23.0.0', 'v24.0.0', 'v22x18.0'];
-  const probe = spawnSync('python3', ['-c', [
+  const probe = spawnSync(PYTHON, ['-c', [
     'import json, pathlib, sys, project_test as grader',
     'root = pathlib.Path(sys.argv[1])',
     'grader.shutil.which = lambda name: name',
@@ -256,7 +257,7 @@ test('optional framework probes resolve dependencies without importing them and 
   assert.match(check.report.projects[0].stages[0].reason, /pip install aifs-absent-framework-97/);
   check = report(f, ['sample-project', '--solution', '--stage', '1', '--optional', '--strict']);
   assert.equal(check.result.status, 1);
-  const hintProbe = spawnSync('python3', ['-c', [
+  const hintProbe = spawnSync(PYTHON, ['-c', [
     'import json, pathlib, sys, project_test as grader',
     'root = pathlib.Path(sys.argv[1])',
     'grader.execute = lambda *args: (1, "", False)',

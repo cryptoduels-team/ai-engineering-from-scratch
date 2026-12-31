@@ -4,4 +4,4 @@ lines: 26-26
 lang: text
 note: Un párrafo del manual.
 ---
-Nothing changed in SGLang between the runs. Other programs on the Mac used less memory at the second start, so `sys_available` grew from 27.81 GB to 38.29 GB. The pool grew with it, from 24.25 GB to 33.39 GB. Both budgets are 87.2 percent of the free memory, because the automatic `mem_fraction_static` resolved to 0.872.
+Nada cambió en SGLang entre las ejecuciones. Otros programas en el Mac usaron menos memoria en el segundo arranque, así que `sys_available` creció de 27.81 GB a 38.29 GB. El pool creció con él, de 24.25 GB a 33.39 GB. Ambos presupuestos son el 87.2 por ciento de la memoria libre, porque el `mem_fraction_static` automático resolvió a 0.872.

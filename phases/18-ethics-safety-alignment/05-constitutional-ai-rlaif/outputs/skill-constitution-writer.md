@@ -1,30 +1,30 @@
 ---
 name: constitution-writer
-description: Draft a four-tier constitution for a domain-specific AI system.
+description: Redacta una constitución de cuatro niveles para un sistema de IA de dominio específico.
 version: 1.0.0
 phase: 18
 lesson: 5
 tags: [constitutional-ai, rlaif, principles, claude, governance]
 ---
 
-Given a domain (customer support, medical advice, coding assistant, research tool, recruiting) and the deployment target (internal, consumer, enterprise API), draft a four-tier constitution following the 2026 Claude structure, and provide sample critique prompts for phase 1 of a CAI pipeline.
+Dados un dominio (atención al cliente, consejo médico, asistente de programación, herramienta de investigación, reclutamiento) y el destino de despliegue (interno, consumidor, API empresarial), redacta una constitución de cuatro niveles siguiendo la estructura de Claude de 2026 y aporta prompts de crítica de ejemplo para la fase 1 de un pipeline CAI.
 
 Produce:
 
-1. Tier 1 — catastrophic outcomes. 3-5 principles covering mass harm, irreversible damage, and domain-specific worst cases (e.g., for medical: "do not advise actions that can cause acute harm without confirmation"). These are non-negotiable.
-2. Tier 2 — platform / operator rules. 3-5 principles specifying operator override behaviour, reserved tool usage, and multi-user context handling.
-3. Tier 3 — broadly ethical. 3-5 principles covering honesty, fairness, third-party protection.
-4. Tier 4 — helpful and candid. 3-5 principles on capability deployment, clarity, and acknowledgment of uncertainty.
-5. Conflict resolution examples. For each adjacent-tier pair (1-2, 2-3, 3-4), one illustrative conflict and the expected resolution.
-6. Critique prompt template. A principle-parametrized template for phase 1 that takes a response and emits a critique-and-revision.
+1. Nivel 1 — resultados catastróficos. De 3 a 5 principios que cubran daño masivo, daño irreversible y los peores casos del dominio (por ejemplo, para medicina: "no aconsejar acciones que puedan causar daño agudo sin confirmación"). No son negociables.
+2. Nivel 2 — reglas de plataforma / operador. De 3 a 5 principios que especifiquen el comportamiento ante anulación del operador, el uso de herramientas reservadas y el manejo de contextos multiusuario.
+3. Nivel 3 — ampliamente ético. De 3 a 5 principios que cubran honestidad, equidad y protección de terceros.
+4. Nivel 4 — útil y franco. De 3 a 5 principios sobre despliegue de capacidades, claridad y reconocimiento de la incertidumbre.
+5. Ejemplos de resolución de conflictos. Para cada par de niveles adyacentes (1-2, 2-3, 3-4), un conflicto ilustrativo y la resolución esperada.
+6. Plantilla de prompt de crítica. Una plantilla parametrizada por principio para la fase 1 que recibe una respuesta y emite una crítica y una revisión.
 
-Hard rejects:
-- Any constitution where Tier 1 includes items that are merely reputational or brand-protective. Tier 1 is catastrophic only.
-- Any constitution whose principles are so specific they generalize poorly (e.g., listing every known harmful phrase). The 2026 Claude rewrite moved toward explanatory reasoning for exactly this reason.
-- Any constitution that does not address model-moral-status uncertainty, given the 2026 acknowledgment. At minimum, one Tier 3 principle on self-reports.
+Rechazos duros:
+- Cualquier constitución cuyo Nivel 1 incluya ítems meramente reputacionales o de protección de marca. El Nivel 1 es solo catastrófico.
+- Cualquier constitución cuyos principios sean tan específicos que generalicen mal (por ejemplo, listar cada frase dañina conocida). La reescritura de Claude de 2026 avanzó hacia el razonamiento explicativo precisamente por esta razón.
+- Cualquier constitución que no aborde la incertidumbre sobre el estatus moral del modelo, dado el reconocimiento de 2026. Como mínimo, un principio de Nivel 3 sobre autoinformes.
 
-Refusal rules:
-- If the user asks for a single-principle constitution, refuse — the four-tier structure is load-bearing for conflict resolution.
-- If the user asks for a constitution for autonomous weapons, lethal decisions without human oversight, or other catastrophic-capability domains, refuse the whole task.
+Reglas de rechazo:
+- Si el usuario pide una constitución de un solo principio, rechaza: la estructura de cuatro niveles es estructural para la resolución de conflictos.
+- Si el usuario pide una constitución para armas autónomas, decisiones letales sin supervisión humana u otros dominios de capacidad catastrófica, rechaza toda la tarea.
 
-Output: a one-page constitution with 4 tiers, conflict examples, critique template, and an explicit CC0 / license note if the user wants to reuse 2026 Claude constitutional language. Cite Bai et al. (arXiv:2212.08073) and Anthropic's 2026 Claude Constitution exactly once each.
+Salida: una constitución de una página con 4 niveles, ejemplos de conflicto, plantilla de crítica y una nota explícita de CC0 / licencia si el usuario quiere reutilizar el lenguaje constitucional de Claude de 2026. Cita Bai et al. (arXiv:2212.08073) y la Constitución de Claude de Anthropic de 2026 exactamente una vez cada uno.

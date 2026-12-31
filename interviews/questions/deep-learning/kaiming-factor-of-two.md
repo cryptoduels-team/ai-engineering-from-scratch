@@ -20,7 +20,7 @@ La inicialización Xavier fija la varianza de los pesos en 2 sobre la suma de fa
 
 ## Respuesta corta
 
-La varianza de pre-activación de una capa es fan in por la varianza de los pesos por la varianza de la entrada, así que una varianza de pesos de 1 sobre fan in mantiene constante el tamaño de la señal a través de una capa lineal. Xavier equilibra esa condición entre el forward y el backward, lo que da 2 dividido entre el total de los dos conteos de fan, y le sienta bien a sigmoid y tanh, que son casi lineales alrededor de cero. ReLU pone en cero la mitad de sus inputs y reduce a la mitad la varianza en cada capa, así que Kaiming duplica la varianza de cada peso a 2 sobre fan in para compensar. Una normal estándar con un fan in de 512 multiplica la varianza por 512 en cada capa, y la señal explota en pocas capas.
+La varianza de pre-activación de una capa es fan in por la varianza de los pesos por la varianza de la entrada, así que una varianza de pesos de 1 sobre fan in mantiene constante el tamaño de la señal a través de una capa lineal. Xavier equilibra esa condición entre el forward y el backward, lo que da 2 dividido entre el total de los dos conteos de fan, y le sienta bien a sigmoid y tanh, que son casi lineales alrededor de cero. ReLU pone en cero la mitad de sus entradas y reduce a la mitad la varianza en cada capa, así que Kaiming duplica la varianza de cada peso a 2 sobre fan in para compensar. Una normal estándar con un fan in de 512 multiplica la varianza por 512 en cada capa, y la señal explota en pocas capas.
 
 ## Respuesta completa
 
@@ -48,10 +48,10 @@ Empuja inputs aleatorios a través de la red sin entrenar y registra la magnitud
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué falla la inicialización en cero aunque su varianza se mantenga constante? Expected: cada neurona computa la misma función y recibe el mismo gradiente, así que la capa tiene una neurona efectiva; los pesos aleatorios rompen la simetría.
-- **Nivel 3:** ¿Qué inicialización va con GELU? Expected: Kaiming, igual que para ReLU.
-- **Nivel 3:** ¿Cómo verificas una inicialización sin entrenar? Expected: empuja datos aleatorios por la red y registra la magnitud media de activación por capa; debería permanecer en una banda como 0.5 a 2.0 en toda profundidad.
-- **Nivel 4:** ¿Por qué las redes residuales necesitan un scale adicional más allá de Kaiming? Expected: cada suma residual agrega varianza, así que el stream crece con el conteo de capas; el esquema de GPT-2 escala los pesos residuales por 1 sobre la raíz cuadrada de 2N.
+- **Nivel 2:** ¿Por qué falla la inicialización en cero aunque su varianza se mantenga constante? Esperado: cada neurona computa la misma función y recibe el mismo gradiente, así que la capa tiene una neurona efectiva; los pesos aleatorios rompen la simetría.
+- **Nivel 3:** ¿Qué inicialización va con GELU? Esperado: Kaiming, igual que para ReLU.
+- **Nivel 3:** ¿Cómo verificas una inicialización sin entrenar? Esperado: empuja datos aleatorios por la red y registra la magnitud media de activación por capa; debería permanecer en una banda como 0.5 a 2.0 en toda profundidad.
+- **Nivel 4:** ¿Por qué las redes residuales necesitan un scale adicional más allá de Kaiming? Esperado: cada suma residual agrega varianza, así que el flujo crece con el conteo de capas; el esquema de GPT-2 escala los pesos residuales por 1 sobre la raíz cuadrada de 2N.
 
 ## Respuestas equivocadas
 

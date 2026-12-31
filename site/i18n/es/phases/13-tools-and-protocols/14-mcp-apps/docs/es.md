@@ -2,10 +2,10 @@
 
 > Un resultado interactivo sigue siendo un intercambio de herramientas y recursos de MCP. El core 2026-07-28 hace que ese intercambio sea autocontenido, mientras que la extensión Apps añade la superficie de navegador con sandbox.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13 · 07 (servidor MCP), Fase 13 · 10 (recursos)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 · 07 (servidor MCP), Fase 13 · 10 (recursos)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

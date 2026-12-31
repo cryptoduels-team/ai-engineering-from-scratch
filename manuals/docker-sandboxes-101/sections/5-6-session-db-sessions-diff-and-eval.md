@@ -1,10 +1,10 @@
 # session.db, sessions diff y eval
 
-> Cada run son filas en un solo archivo SQLite, un cassette reproduce sus llamadas al modelo, `sessions diff` encuentra la primera llamada a herramienta diferente, y `eval` puntúa sesiones guardadas en contenedores.
+> Cada ejecución son filas en un solo archivo SQLite, un cassette reproduce sus llamadas al modelo, `sessions diff` encuentra la primera herramienta distinta, y `eval` puntúa sesiones guardadas.
 
 Cambiaste una línea de la instrucción de un agente, y quieres saber si sigue haciendo el mismo trabajo. Un modelo en vivo redacta cada respuesta de manera distinta, así que necesitas registros que puedas reproducir y comparar.
 
-Al terminar esta sección puedes reproducir un run desde un cassette, comparar dos runs por llamadas a herramientas y puntuar un agente con `eval`.
+Al terminar esta sección puedes reproducir una ejecución grabada, comparar las llamadas a herramientas de dos ejecuciones y evaluar un agente con `eval`.
 
 ## session.db
 
@@ -27,7 +27,7 @@ $ sqlite3 work/data/session.db 'select id, title from sessions order by created_
 …
 ```
 
-La tabla tenía 12 sesiones: diez runs, y las dos sub-sesiones `Transferred task` de los runs del equipo, que llevan un id de padre (`19-transcript.txt`). Cada sesión guarda su `safety_policy`, y `session_items` guarda los mensajes. Las cinco más nuevas, todas runs `--exec`, se titulan `Running agent`, no un título armado a partir del primer mensaje como describen las docs {{docs-agent Sessions}}.
+La tabla tenía 12 sesiones: diez runs y las dos sub-sesiones `Transferred task`, con id de padre (`19-transcript.txt`). Cada sesión guarda su `safety_policy`, y `session_items` guarda los mensajes. Las cinco más nuevas, todas runs `--exec`, se titulan `Running agent`, no un título armado del primer mensaje como describen las docs {{docs-agent Sessions}}.
 
 ## Cassettes: --record y --fake
 
@@ -49,7 +49,7 @@ def replay(name):
     return ["--fake", f"{CASSETTE_WORK}/{name}"]
 ```
 
-La grabación encontró cuatro reglas que la ayuda no declara ([notas del kit](manuals/docker-sandboxes-101/capture/README.md)). `--record` toma su valor solo como `--record=PATH`, y una palabra separada se lee como la referencia del agente. La ruta es relativa a `--working-dir`, y se le agrega `.yaml`. Con el provider `dmr`, el proxy de grabación responde 400 salvo que el run traiga además `--models-gateway http://localhost:12434/engines`.
+La grabación encontró cuatro reglas que la ayuda no declara ([notas del kit](manuals/docker-sandboxes-101/capture/README.md)). `--record` toma su valor solo como `--record=PATH`, y una palabra separada se lee como la referencia del agente. La ruta es relativa a `--working-dir`, y se le agrega `.yaml`. Con el provider `dmr`, el proxy de grabación responde 400 salvo que la ejecución traiga además `--models-gateway http://localhost:12434/engines`.
 
 La reproducción hace match de cada petición por su body. Cuando un turno emite dos llamadas a herramienta, el runtime las ejecuta en paralelo y agrega los resultados en orden de finalización. El body de la petición siguiente entonces difiere, y la reproducción responde 500, "requested interaction not found". Por eso el kit envía una llamada a herramienta por mensaje.
 
@@ -87,13 +87,13 @@ Error: sessions diverged
 [exit 1]
 ```
 
-El propio ejemplo de la ayuda, `sessions diff -1 -2`, falla, porque el parser lee `-1` como una flag. Pon `--` antes de las referencias. `-1` y `-2` son dos reproducciones de `files.yaml` (`21-two-runs.txt`), con cinco turnos cada una, una por cada respuesta del modelo en `18-transcript.txt`. `-3` es el run con restricted de `guarded.yaml`, que llamó a `shell` primero. `--json` imprimió `{"turns_a": 5, "turns_b": 5, "turns_matched": 5}` para el par idéntico (`21-sessions-diff.json`).
+El propio ejemplo de la ayuda, `sessions diff -1 -2`, falla, porque el parser lee `-1` como una flag. Pon `--` antes de las referencias. `-1` y `-2` son dos reproducciones de `files.yaml` (`21-two-runs.txt`), con cinco turnos cada una, una por cada respuesta del modelo en `18-transcript.txt`. `-3` es la ejecución con restricted de `guarded.yaml`, que llamó a `shell` primero. `--json` imprimió `{"turns_a": 5, "turns_b": 5, "turns_matched": 5}` para el par idéntico (`21-sessions-diff.json`).
 
 ## eval
 
-**Sesión de eval:** una sesión JSON con un mensaje del usuario, las llamadas a herramienta esperadas y un bloque `evals` {{docs-agent Evaluation}}. El bloque guarda declaraciones de `relevance`, un `size` y un `working_dir`. `eval` reproduce cada una en un contenedor y puntúa el F1 de llamadas a herramienta, la relevancia con un modelo juez y el tamaño.
+**Sesión de eval:** una sesión JSON con un mensaje del usuario, las llamadas a herramienta esperadas y un bloque `evals` {{docs-agent Evaluation}}. El bloque guarda declaraciones de `relevance`, un `size` y un `working_dir`. `eval` reproduce cada una en un contenedor y puntúa el F1 de llamadas a herramienta, la relevancia con un juez y el tamaño.
 
-La captura necesitó tres intentos con `--judge-model dmr/ai/qwen3:4b`. En plano, ambas evals fallaron con `exec: "docker": executable file not found in $PATH`, porque la imagen `docker/docker-agent:1.149.0` no tiene la CLI `docker` para encontrar Model Runner (`22-eval.txt`). Con `--models-gateway http://model-runner.docker.internal/engines`, el chequeo del juez falló primero con HTTP 403. Las docs explican por qué: el juez LLM corre en el host, no en el contenedor de eval {{docs-agent Evaluation}}, y el host no alcanza ese nombre (`22-eval-gateway.txt`). Con `-e DOCKER_AGENT_MODELS_GATEWAY=…`, solo cambiaron los contenedores, y ambas evals corrieron.
+La captura necesitó tres intentos con `--judge-model dmr/ai/qwen3:4b`. En plano, ambas evals fallaron con `exec: "docker": executable file not found in $PATH`, porque la imagen `docker/docker-agent:1.149.0` no tiene la CLI `docker` para encontrar Model Runner (`22-eval.txt`). Con `--models-gateway http://model-runner.docker.internal/engines`, el chequeo del juez falló primero con HTTP 403. Las docs explican por qué: el juez LLM corre en el host, no en el contenedor de eval {{docs-agent Evaluation}}. El host no alcanza ese nombre (`22-eval-gateway.txt`). Con `-e DOCKER_AGENT_MODELS_GATEWAY=…`, solo cambiaron los contenedores, y ambas evals corrieron.
 
 ```listing
 title: el run de eval que sí funcionó
@@ -124,7 +124,7 @@ La segunda eval esperaba una llamada `list_directory`, y el modelo agregó una l
 id: fig-5-6
 kind: timeline
 title: dos runs en un eje de turnos y dos puntajes de eval
-claim: Las dos reproducciones de `files.yaml` coinciden en los cinco turnos, el run con guarded difiere en el turno 0, y `eval` puntúa al mismo agente por llamada a herramienta.
+claim: Las dos reproducciones de `files.yaml` coinciden en cinco turnos, el run con guarded difiere en el turno 0, y `eval` puntúa al mismo agente por llamada.
 caption: Lee las pistas de arriba de izquierda a derecha a lo largo del eje de turnos, una celda por respuesta del modelo. La celda rosa es la primera divergencia, y las celdas discontinuas no se comparan. Las filas de abajo son los puntajes de eval. De capture/out/18-transcript.txt, 20-restricted.txt, 21-sessions-diff.txt y 22-eval-container-env.txt.
 ```
 

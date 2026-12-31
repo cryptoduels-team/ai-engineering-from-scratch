@@ -31,7 +31,7 @@ Las convenciones semánticas GenAI de OpenTelemetry existen precisamente para es
 
 ```mermaid
 flowchart TD
-  Call[tool call / model call / gate decision] --> Span["SpanBuilder.span()<br/>context manager"]
+  Call[llamada a herramienta / llamada al modelo / decisión de compuerta] --> Span["SpanBuilder.span()<br/>context manager"]
   Span --> GenAI[GenAISpan<br/>trace_id / span_id / name<br/>attributes:<br/>gen_ai.system<br/>gen_ai.request.*<br/>gen_ai.usage.*<br/>start, end, status]
   GenAI --> Writer[JSONLWriter]
   GenAI --> Metrics[MetricsRegistry]
@@ -58,7 +58,7 @@ flowchart LR
   Harness[AgentHarness<br/>lessons 25-27] --> Span[SpanBuilder<br/>context mgr / attrs / status]
   Span --> Exporter[JSONLExporter<br/>traces.jsonl]
   Span --> Metrics[MetricsRegistry<br/>counters / histograms]
-  Metrics --> Prom[Prometheus text<br/>exposition]
+  Metrics --> Prom[texto de Prometheus<br/>exposición]
 ```
 
 El constructor de spans es una clase pequeña con un método `span(name, attrs)` que devuelve un gestor de contexto. El gestor de contexto registra la hora de inicio al entrar, registra la hora de fin al salir, adjunta una excepción si se lanzó alguna y envía el span finalizado al exportador.

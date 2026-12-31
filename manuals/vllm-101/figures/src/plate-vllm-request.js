@@ -19,7 +19,7 @@ const FREE = [5, 11, 12, 22, 29, 36, 39];
 module.exports = figure('plate-vllm-request', {
   height: 676,
   title: 'Un block pool en una L4',
-  desc: `El API server y EngineCore de vLLM 0.31.0 corren en la CPU del host y hablan por ZMQ. El Scheduler dentro de EngineCore construye un paso bajo un presupuesto de tokens de ${BUDGET.toLocaleString('en-US')}: las peticiones A y B decodean un token cada una, y la petición C agrega un chunk de prefill. La block table del KVCacheManager mapea cada petición a bloques que no están todos juntos. Abajo hay una NVIDIA L4 con su array de 58 SMs y 24 GB de GDDR6, donde la KV cache es una grilla de bloques de ${BLOCK} tokens: ${(pool / BLOCK).toLocaleString('en-US')} bloques sostienen ${pool.toLocaleString('en-US')} tokens, y la grilla muestra ${COLS * ROWS} de ellos: los bloques de A y B, algunos de los bloques de C y bloques libres.`,
+  desc: `El proceso servidor de la API y el proceso núcleo del motor de vLLM 0.31.0 corren en la CPU del host y hablan por ZMQ. El planificador dentro del núcleo del motor construye un paso bajo un presupuesto de tokens de ${BUDGET.toLocaleString('en-US')}: las peticiones A y B generan un token cada una, y la petición C agrega un chunk de prefill. La block table del KVCacheManager mapea cada petición a bloques que no están todos juntos. Abajo hay una NVIDIA L4 con su array de 58 SMs y 24 GB de GDDR6, donde la KV cache es una rejilla de bloques de ${BLOCK} tokens: ${(pool / BLOCK).toLocaleString('en-US')} bloques sostienen ${pool.toLocaleString('en-US')} tokens, y la rejilla muestra ${COLS * ROWS} de ellos: los bloques de A y B, algunos de los bloques de C y bloques libres.`,
 }, f => {
   const host = f.isoView({ ox: 0, oy: 150, angle: 'true' });
   const step = f.isoView({ ox: 0, oy: 326, angle: 'true' });
@@ -34,8 +34,8 @@ module.exports = figure('plate-vllm-request', {
   const owner = index => REQUESTS.find(r => r.blocks.includes(index));
 
   f.kicker(20, 18, 'CPU del host · procesos de vLLM 0.31.0');
-  f.box({ x: 20, y: 30, w: 150, h: 52, hue: 'blue', title: 'API server', sub: ['HTTP, tokenizer'] });
-  f.box({ x: 200, y: 30, w: 180, h: 66, hue: 'blue', title: 'EngineCore', sub: ['Scheduler', 'KVCacheManager'] });
+  f.box({ x: 20, y: 30, w: 150, h: 52, hue: 'blue', title: 'servidor de la API', titleSize: 11, sub: ['HTTP, tokenizador'] });
+  f.box({ x: 200, y: 30, w: 180, h: 66, hue: 'blue', title: 'núcleo del motor', titleSize: 11.5, sub: ['planificador', 'KVCacheManager'] });
   f.rect(410, 30, 210, 84, { hue: 'paper', stroke: color('ink-mute') });
   f.text(420, 48, 'block table', { size: 12, weight: 700 });
   REQUESTS.forEach((r, i) => f.text(420, 68 + i * 16, `${r.id} · ${r.blocks.join(', ')}${r.stage === 'decode' ? '' : ', más'}`, { size: 11, hue: r.hue, weight: 700 }));
@@ -70,7 +70,7 @@ module.exports = figure('plate-vllm-request', {
   f.rule(20, 216, 620, 216, { dash: 'dashed' });
 
   f.beat(3);
-  f.kicker(20, 236, 'un paso del scheduler');
+  f.kicker(20, 236, 'un paso del planificador');
   f.text(620, 236, `presupuesto ${BUDGET.toLocaleString('en-US')} tokens`, { size: 12, weight: 700, anchor: 'end' });
   f.isoBeam(step, { sx0: 20, sx1: 620, c: 8, back: 50, h: 34, hue: 'paper', inkHue: 'ink-mute', ink: 1.2, dash: 'dashed', shadow: false });
   const parts = [[24, 34], [36, 46], [48, 616]];
@@ -79,14 +79,14 @@ module.exports = figure('plate-vllm-request', {
     f.isoBeam(step, { sx0: parts[i][0], sx1: parts[i][1], c: 4, back: 42, h: 28, hue: r.hue, shadow: false });
   });
   f.beat(3);
-  f.text(20, 258, 'A decodea, 1 token', { size: 11.5, weight: 700, hue: REQUESTS[0].hue });
-  f.text(186, 258, 'B decodea, 1 token', { size: 11.5, weight: 700, hue: REQUESTS[1].hue });
+  f.text(20, 258, 'A genera, 1 token', { size: 11.5, weight: 700, hue: REQUESTS[0].hue });
+  f.text(186, 258, 'B genera, 1 token', { size: 11.5, weight: 700, hue: REQUESTS[1].hue });
   f.leader([29, 262], step.P(...step.at(29, -20), 28), { hue: REQUESTS[0].hue });
   f.leader([190, 262], step.P(...step.at(41, -30), 28), { hue: REQUESTS[1].hue });
   f.beat(5);
   f.text(332, 312, `C chunk de prefill, ${(BUDGET - 2).toLocaleString('en-US')} tokens`, { size: 12.5, weight: 700, hue: REQUESTS[2].hue, anchor: 'middle' });
   f.beat(3);
-  f.text(20, 350, 'Franjas de decode más anchas. Decodes primero; un chunk del prompt llena el resto.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 350, 'Franjas de decodificación más anchas. Primero la decodificación; un chunk del prompt llena el resto.', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.beat(0);
   f.kicker(20, 370, 'NVIDIA L4 · memoria de GPU');
@@ -147,5 +147,5 @@ module.exports = figure('plate-vllm-request', {
   f.polygon([[420, 600], [432, 600], [432, 612], [420, 612]], { fill: color('paper'), stroke: color('ink-mute'), strokeWidth: 0.8, dash: 'dashed' });
   f.text(438, 610, `libre · ${COLS * ROWS} de ${(pool / BLOCK).toLocaleString('en-US')} mostrados`, { size: 11, hue: 'ink-soft' });
   f.text(20, 642, 'Con 8 usuarios el log decía: GPU KV cache usage 77.2%, prefix cache hit rate 87.2%.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 662, 'Ids de bloque: solo el mapeo. Pool y presupuesto: de nuestros runs en la L4.', { size: 11, serif: true, hue: 'ink-mute' });
+  f.text(20, 662, 'Ids de bloque: solo el mapeo. Pool y presupuesto: de nuestras ejecuciones en la L4.', { size: 11, serif: true, hue: 'ink-mute' });
 });

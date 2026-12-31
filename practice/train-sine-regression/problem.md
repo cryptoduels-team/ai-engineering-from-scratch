@@ -17,13 +17,13 @@ Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | array float | `(N,)` | las entradas de entrenamiento, de $-\pi$ a $\pi$ |
-| `y` | array float | `(N,)` | los objetivos ruidosos |
+| `x` | arreglo de tipo float | `(N,)` | las entradas de entrenamiento, de $-\pi$ a $\pi$ |
+| `y` | arreglo de tipo float | `(N,)` | los objetivos ruidosos |
 | `rng` | `np.random.Generator` | | la única fuente de números aleatorios |
 | `model` | cualquiera | | el valor que devuelve `train` |
 
 - `train` devuelve el modelo. El modelo puede ser cualquier valor de Python, por ejemplo una lista de arrays de pesos.
-- `predict` devuelve un array float de forma `(M,)` para una entrada de forma `(M,)`.
+- `predict` devuelve un arreglo de tipo float de forma `(M,)` para una entrada de forma `(M,)`.
 
 ## Restricciones
 
@@ -32,9 +32,9 @@ Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez
 - Toma cada número aleatorio de `rng`. La misma semilla debe dar el mismo modelo.
 - No cambies `x` ni `y`, y no cambies su forma.
 - `predict` debe funcionar para un valor, forma `(1,)`.
-- Usa solo numpy. Un Envío completo tiene un límite de 20 segundos.
+- Usa solo NumPy. Un Envío completo tiene un límite de 20 segundos.
 
-## Examples
+## Ejemplos
 
 ```python
 x, y = make_sine(200, np.random.default_rng(0))

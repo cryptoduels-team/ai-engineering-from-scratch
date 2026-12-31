@@ -4,9 +4,9 @@ lines: 162-169
 lang: text
 note: Lee las dos columnas más a la derecha con 32 y 64 usuarios.
 ---
-**We measured** a pool of 24,094 tokens for BF16 and 142,369 tokens for FP8, 5.91 times as many. Each request in the sweep had 512 input tokens and 128 output tokens. The BF16 pool held about 37 such requests.
+**Medimos** un pool de 24,094 tokens para BF16 y 142,369 tokens para FP8, 5.91 veces más. Cada petición del barrido tenía 512 tokens de entrada y 128 tokens de salida. El pool BF16 contenía unas 37 peticiones así.
 
-| Concurrency | BF16 output tok/s | FP8 output tok/s | BF16 median TTFT | FP8 median TTFT |
+| Concurrencia | Salida tok/s BF16 | Salida tok/s FP8 | TTFT mediano BF16 | TTFT mediano FP8 |
 |---|---|---|---|---|
 | 1 | 13.42 | 24.53 | 189.16 ms | 140.72 ms |
 | 16 | 201.09 | 313.92 | 211.78 ms | 147.52 ms |

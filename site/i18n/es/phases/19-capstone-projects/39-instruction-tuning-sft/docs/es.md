@@ -1,11 +1,11 @@
-# Lección Capstone 39: Instruction tuning mediante fine-tuning supervisado
+# Proyecto final 39: Ajuste fino supervisado para seguir instrucciones
 
-> Un modelo base preentrenado puede continuar una secuencia pero no puede seguir una instrucción. El fine-tuning supervisado es el cambio más pequeño que corrige esto: alimentar al modelo con ejemplos emparejados de una instrucción y una respuesta deseada, y entrenar el cuerpo para predecir los tokens de la respuesta. El truco está en que solo quieres que la pérdida cuente la respuesta, no la instrucción. Esta lección construye un bucle SFT al estilo Alpaca con una función collate personalizada que enmascara los tokens de la instrucción con `ignore_index=-100`, entrena con 200 pares instrucción-respuesta y evalúa en una partición held-out mediante exact-match.
+> Un modelo base preentrenado puede continuar una secuencia pero no puede seguir una instrucción. El ajuste fino supervisado es el cambio más pequeño que corrige esto: alimentar al modelo con ejemplos emparejados de una instrucción y una respuesta deseada, y entrenar el cuerpo para predecir los tokens de la respuesta. El truco está en que solo quieres que la pérdida cuente la respuesta, no la instrucción. Esta lección construye un bucle SFT al estilo Alpaca con una función collate personalizada que enmascara los tokens de la instrucción con `ignore_index=-100`, entrena con 200 pares instrucción-respuesta y evalúa en una partición held-out mediante exact-match.
 
-**Type:** Build
-**Languages:** Python (torch, numpy)
-**Prerequisites:** Fase 19, lecciones 30-37 (trayectoria LLM de PLN: tokenizador, tabla de embeddings, bloque de atención, cuerpo del transformer, bucle de pre-entrenamiento, checkpointing, generación, perplejidad)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (torch, numpy)
+**Prerrequisitos:** Fase 19, lecciones 30-37 (trayectoria LLM de PLN: tokenizador, tabla de embeddings, bloque de atención, cuerpo del transformer, bucle de pre-entrenamiento, checkpointing, generación, perplejidad)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -33,12 +33,12 @@ Pero hay una trampa. Si alimentas la secuencia completa a una pérdida de entrop
 
 ```mermaid
 flowchart LR
-  Pair[instruction + response] --> Tmpl[apply template<br/>INST + RESP tokens]
-  Tmpl --> Tokens[token ids]
-  Tokens --> Mask[loss mask<br/>-100 on instruction]
-  Mask --> Model[transformer body + LM head]
-  Model --> CE[cross-entropy<br/>ignore_index=-100]
-  CE --> Step[backward + optimiser step]
+  Pair[instrucción + respuesta] --> Tmpl[aplicar plantilla<br/>tokens INST + RESP]
+  Tmpl --> Tokens[ids de tokens]
+  Tokens --> Mask[máscara de pérdida<br/>-100 en la instrucción]
+  Mask --> Model[cuerpo transformer + cabeza LM]
+  Model --> CE[entropía cruzada<br/>ignore_index=-100]
+  CE --> Step[retropropagación y paso del optimizador]
 ```
 
 `ignore_index` es una característica de `torch.nn.functional.cross_entropy`. Cualquier posición objetivo igual a `ignore_index` aporta pérdida cero y gradiente cero. La convención en PyTorch es `-100`. La función collate construye dos tensores por ejemplo: `input_ids` (la secuencia completa) y `labels` (una copia de `input_ids` con las posiciones de instrucción sobrescritas por `-100`).
@@ -79,10 +79,10 @@ La secuencia es `[INST] inst_bytes [RESP] resp_bytes [PAD]*`. La función collat
 
 ```mermaid
 flowchart TD
-  Batch[(examples)] --> Tok[encode + insert specials]
-  Tok --> Pad[pad to longest]
-  Pad --> Shift[shift labels by one]
-  Shift --> Mask[set -100 on<br/>inst / pad / boundary]
+  Batch[(ejemplos)] --> Tok[codificar + insertar especiales]
+  Tok --> Pad[rellenar al más largo]
+  Pad --> Shift[desplazar etiquetas uno]
+  Shift --> Mask[fijar -100 en<br/>inst / pad / frontera]
   Mask --> Out[(input_ids, labels)]
 ```
 
@@ -92,12 +92,12 @@ El desplazamiento es el truco causal estándar: la posición `i` de `input_ids` 
 
 ```mermaid
 flowchart LR
-  DL[Train loader<br/>200 pairs] --> Fwd[forward]
+  DL[Cargador de entrenamiento<br/>200 pares] --> Fwd[propagación hacia delante]
   Fwd --> Logits[B x T x V]
-  Logits --> Loss[CE with -100 mask]
-  Loss --> Bwd[backward]
-  Bwd --> Opt[Adam optimiser]
-  Opt --> Body[(updated body)]
+  Logits --> Loss[CE con máscara -100]
+  Loss --> Bwd[retropropagación]
+  Bwd --> Opt[Optimizador Adam]
+  Opt --> Body[(cuerpo actualizado)]
 ```
 
 El bucle es el bucle SFT estándar de PyTorch. Adam, tasa de aprendizaje en torno a 3e-4 a 1e-3, de diez a veinte épocas en este fixture, sin scheduler. El modelo es lo bastante pequeño (dimensión oculta 96, 2 bloques, longitud máxima 64) para entrenar hasta convergencia en CPU en menos de dos minutos.

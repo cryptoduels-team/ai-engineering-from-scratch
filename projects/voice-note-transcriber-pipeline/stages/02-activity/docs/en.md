@@ -1,57 +1,57 @@
-# Measure activity without claiming speech detection
+# Mide la actividad sin afirmar que detectas voz
 
-> At 1000 Hz, forty samples of amplitude 0.5, twenty silent samples and forty active samples merge into [0,100] when gap_ms is 40. The merged span lasts 100 ms. A 20 ms isolated burst is discarded when min_ms is 40.
+> A 1000 Hz, cuarenta muestras de amplitud 0.5, veinte muestras en silencio y cuarenta muestras activas se fusionan en [0,100] cuando gap_ms es 40. El intervalo fusionado dura 100 ms. Una ráfaga aislada de 20 ms se descarta cuando min_ms es 40.
 
-**Type:** Build
-**Stage:** 2 of 4
-**Time:** About 2 hours
+**Tipo:** Construcción
+**Etapa:** 2 de 4
+**Tiempo:** Unas 2 horas
 
-## The useful boundary
+## Alcance práctico
 
-Compute root-mean-square energy for each frame. Mark frames above the threshold, merge neighboring active spans separated by a short enough gap, and discard spans shorter than the minimum. Return half-open sample intervals so slicing and timestamps share one coordinate system.
+Calcula la energía cuadrática media (root-mean-square) de cada frame. Marca los frames que superan el umbral, fusiona los intervalos activos vecinos separados por un hueco lo bastante corto y descarta los intervalos más cortos que el mínimo. Devuelve intervalos de muestras semiabiertos para que el corte y las marcas de tiempo compartan un mismo sistema de coordenadas.
 
 ```figure
 pj-voice-note-transcriber-pipeline-2
 ```
 
-## Work the example
+## Resuelve el ejemplo
 
-At 1000 Hz, forty samples of amplitude 0.5, twenty silent samples and forty active samples merge into [0,100] when gap_ms is 40. The merged span lasts 100 ms. A 20 ms isolated burst is discarded when min_ms is 40.
+A 1000 Hz, cuarenta muestras de amplitud 0.5, veinte muestras en silencio y cuarenta muestras activas se fusionan en [0,100] cuando gap_ms es 40. El intervalo fusionado dura 100 ms. Una ráfaga aislada de 20 ms se descarta cuando min_ms es 40.
 
-Write the returned fields and the expected side-effect count before coding. Keep a second input that should fail so the successful example cannot become a hard-coded answer.
+Escribe los campos devueltos y el número esperado de efectos secundarios antes de programar. Guarda una segunda entrada que deba fallar para que el ejemplo correcto no se convierta en una respuesta fija.
 
-## Build the contract
+## Define el contrato
 
-Implement `activity(samples, rate, frame_ms=20, threshold=0.02, min_ms=40, gap_ms=40) in activity.py` in your learner workspace. Preserve the exported names and continue using earlier stages rather than duplicating their policies.
+Implementa `activity(samples, rate, frame_ms=20, threshold=0.02, min_ms=40, gap_ms=40) in activity.py` en tu espacio de trabajo del aprendiz. Conserva los nombres exportados y sigue usando las etapas anteriores en lugar de duplicar sus políticas.
 
-Reject nonfinite samples or parameters and invalid negative bounds. Acoustic energy does not identify words, language or speakers: a fan can pass and quiet speech can fail. The CLI sends the whole clip by default; --segment explicitly opts into this lossy energy-based split.
+Rechaza muestras o parámetros no finitos y cotas negativas inválidas. La energía acústica no identifica palabras, idioma ni hablantes: un ventilador puede pasar y un habla bajita puede fallar. La CLI envía el clip completo por defecto; --segment opta explícitamente por esta división con pérdida basada en energía.
 
-## Hints
+## Pistas
 
-Draw the active frame indices before merging. Separate the gap condition from the minimum-duration filter. Try a threshold just above and just below a frame's RMS and explain the changed output.
+Dibuja los índices de los frames activos antes de fusionar. Separa la condición de hueco del filtro de duración mínima. Prueba un umbral justo por encima y justo por debajo del RMS de un frame y explica cómo cambia la salida.
 
-## Verify your work
+## Comprueba tu trabajo
 
 ```bash
 python3 scripts/project_test.py voice-note-transcriber-pipeline --init my-voice-note-transcriber-pipeline
 python3 scripts/project_test.py voice-note-transcriber-pipeline --stage 2 --path my-voice-note-transcriber-pipeline --strict
 ```
 
-Initialize once. Cumulative tests import your workspace and preserve your earlier source. A reference-solution run verifies the teaching implementation and never grants a learner certificate. Optional SDK checks require the dependencies and commands in the project README.
+Inicializa una sola vez. Las pruebas acumulativas importan tu espacio de trabajo y conservan tu código anterior. Una ejecución de la solución de referencia verifica la implementación didáctica y nunca concede un certificado al aprendiz. Las comprobaciones opcionales del SDK requieren las dependencias y los comandos del README del proyecto.
 
-## Inspect the result
+## Examina el resultado
 
-What information can be lost by removing quiet regions? How would you evaluate this detector on your own recording conditions?
+¿Qué información se pierde al eliminar las regiones silenciosas? ¿Cómo evaluarías este detector en tus propias condiciones de grabación?
 
-The completed project produces audio.wav, captions.vtt, transcript.json and an HTML page with embedded playback and cue-seek buttons.
+El proyecto completo produce audio.wav, captions.vtt, transcript.json y una página HTML con reproducción incrustada y botones para saltar a cada cue.
 
 ```bash
 cd projects/voice-note-transcriber-pipeline/solution
 python3 pipeline.py --input fixtures/repair-note.wav --transcript-file fixtures/reference.json --out voice-output
 ```
 
-Replace the fixture with a small input from your own workflow. Keep expected outcomes and observed evidence together, then retain a separate set of cases for evaluation. Provider request tests establish serialization and control flow; they do not establish model quality.
+Sustituye la fixture por una entrada pequeña de tu propio flujo de trabajo. Conserva juntos los resultados esperados y la evidencia observada, y reserva después un conjunto aparte de casos para evaluar. Las pruebas de peticiones al proveedor establecen la serialización y el flujo de control; no establecen la calidad del modelo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/wave.html). The implementation, policy choices and examples are original.
+[Documentación oficial de la API](https://docs.python.org/3/library/wave.html). La implementación, las decisiones de política y los ejemplos son originales.

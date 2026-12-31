@@ -13,11 +13,11 @@ Entrenar un robot real es lento, peligroso y caro. Un bípedo necesita millones 
 
 Pero los simuladores están equivocados. Los rodamientos tienen más fricción que los modelos de MuJoCo. Las cámaras tienen distorsión de lente que el simulador no incluye. Los motores tienen retardos, holgura y saturación que el 99% de los modelos de simulación omiten. El viento, el polvo y la iluminación variable sabotean una política entrenada con un renderizado estéril. La **brecha de realidad** —la diferencia sistemática entre la distribución de la simulación y la distribución real— es el problema central del aprendizaje por refuerzo (RL) desplegado en robótica.
 
-Necesitas una política que sea *robusta al cambio de distribución sim-to-real*. Tres enfoques históricos: aleatorizar el simulador (aleatorización de dominios), adaptar la política con un poco de datos reales (adaptación de dominios / fine-tuning), o identificar los parámetros del sistema real y hacer que la simulación coincida (identificación de sistemas). En 2026 la receta dominante combina los tres con simulación paralela masiva (Isaac Sim, Isaac Lab, Mujoco MJX en GPU).
+Necesitas una política que sea *robusta al cambio de distribución sim-to-real*. Tres enfoques históricos: aleatorizar el simulador (aleatorización de dominios), adaptar la política con un poco de datos reales (adaptación de dominios / ajuste fino), o identificar los parámetros del sistema real y hacer que la simulación coincida (identificación de sistemas). En 2026 la receta dominante combina los tres con simulación paralela masiva (Isaac Sim, Isaac Lab, Mujoco MJX en GPU).
 
 ## El concepto
 
-![Three sim-to-real regimes: domain randomization, adaptation, system identification](../assets/sim-to-real.svg)
+![De la simulación a la realidad: aleatorización del dominio, adaptación e identificación del sistema](../assets/sim-to-real.svg)
 
 **Aleatorización de dominios (DR, Domain Randomization).** Tobin et al. 2017, Peng et al. 2018. Durante el entrenamiento, aleatoriza cada parámetro de la simulación que pueda diferir en el robot real: masas, coeficientes de fricción, ganancias PD de los motores, ruido de los sensores, posición de la cámara, iluminación, texturas, modelos de contacto. La política aprende una distribución condicional sobre "en qué simulación está hoy" y generaliza a lo largo de todo el rango. Si el robot real cae dentro del rango de entrenamiento, la política funciona.
 
@@ -29,7 +29,7 @@ Necesitas una política que sea *robusta al cambio de distribución sim-to-real*
 - **Ventaja:** objetivo de entrenamiento preciso y de bajo ruido.
 - **Desventaja:** el error residual del modelo es invisible para la política; pequeños efectos no identificados (p. ej., la zona muerta del motor) siguen rompiendo el despliegue.
 
-**Adaptación de dominios.** Entrena en simulación y haz fine-tuning con una pequeña cantidad de datos reales. Dos variantes:
+**Adaptación de dominios.** Entrena en simulación y haz un ajuste fino con una pequeña cantidad de datos reales. Dos variantes:
 
 - **Real2Sim2Real:** aprende un simulador residual $f(s, a, z) - f_{\text{sim}}(s, a)$ usando rollouts reales y entrena en la simulación corregida. Cierra la brecha sin muchos datos reales.
 - **Adaptación de observaciones:** entrena una política que mapea obs reales → obs propias de la simulación mediante un extractor de características aprendido (p. ej., una GAN de píxel a píxel). El controlador permanece en la simulación.
@@ -44,7 +44,7 @@ Necesitas una política que sea *robusta al cambio de distribución sim-to-real*
 2. Política maestra entrenada con información privilegiada (mapa del terreno, ground truth de la velocidad del cuerpo).
 3. Política alumno destilada del maestro usando solo propiocepción (encoders de las articulaciones de las patas).
 4. Adaptación de observaciones opcional mediante un autoencoder sobre el IMU real.
-5. Desplegar. Zero-shot en 10+ entornos. Si falla, hacer minutos de fine-tuning en el mundo real con PPO restringido por seguridad.
+5. Desplegar. Zero-shot en 10+ entornos. Si falla, hacer minutos de ajuste fino en el mundo real con PPO restringido por seguridad.
 
 ```figure
 f3-reality-gap
@@ -94,10 +94,10 @@ El stack sim-to-real de 2026:
 |--------|-------|
 | Locomoción con patas (ANYmal, Spot, humanoide) | Isaac Lab + DR + maestro / alumno con información privilegiada |
 | Manipulación (manos diestras, agarrar y colocar) | Isaac Lab + DR + DR-GAN para visión |
-| Conducción autónoma | CARLA / NVIDIA DRIVE Sim + DR + fine-tuning real |
+| Conducción autónoma | CARLA / NVIDIA DRIVE Sim + DR + ajuste fino real |
 | Carreras de drones | RotorS / Flightmare + DR + adaptación en línea |
 | Manipulación con dedos / en la mano | OpenAI Dactyl (DR a una escala sin precedentes) |
-| Brazos industriales | MuJoCo-Warp + SI + pequeño fine-tuning real |
+| Brazos industriales | MuJoCo-Warp + SI + pequeño ajuste fino real |
 
 Para el control a todas las escalas, el flujo de trabajo es consistente: ajusta la simulación lo mejor que puedas, aleatoriza lo que no puedas ajustar, entrena políticas enormes, destila y despliega con un escudo de seguridad.
 
@@ -108,22 +108,22 @@ Guarda como `outputs/skill-sim2real-planner.md`:
 ```markdown
 ---
 name: sim2real-planner
-description: Plan a sim-to-real transfer pipeline for a given robot + task, covering DR, SI, and safety.
+description: Planifica una canalización de transferencia sim-to-real para un robot y una tarea dados, cubriendo DR, SI y seguridad.
 version: 1.0.0
 phase: 9
 lesson: 11
 tags: [rl, sim2real, robotics, domain-randomization]
 ---
 
-Given a robot platform, a task, and access to real hardware time, output:
+Dados una plataforma robótica, una tarea y acceso a tiempo de hardware real, produce:
 
-1. Reality gap inventory. Suspected sources ranked by expected impact (contact, sensing, actuation delay, vision).
-2. DR parameters. Exact list, ranges, distribution. Justify each range against real measurements.
-3. SI steps. Which parameters to measure; measurement method.
-4. Teacher/student split. What privileged info the teacher uses; what obs the student uses.
-5. Safety envelope. Low-level limits, emergency stops, backup controller.
+1. Inventario de la brecha con la realidad. Fuentes sospechadas ordenadas por impacto esperado (contacto, sensores, retardo de actuación, visión).
+2. Parámetros de DR. Lista exacta, rangos, distribución. Justifica cada rango frente a mediciones reales.
+3. Pasos de SI. Qué parámetros medir; método de medición.
+4. Reparto profesor/alumno. Qué información privilegiada usa el profesor; qué observaciones usa el alumno.
+5. Envolvente de seguridad. Límites de bajo nivel, paradas de emergencia, controlador de respaldo.
 
-Refuse to deploy without (a) a zero-shot sim-variant test, (b) a safety shield, (c) a rollback plan. Flag any DR range wider than 3× measured real variability as likely over-randomized.
+Rechaza desplegar sin (a) una prueba zero-shot con una variante de la simulación, (b) un escudo de seguridad y (c) un plan de reversión. Señala cualquier rango de DR más ancho que 3× la variabilidad real medida como probablemente sobrerandomizado.
 ```
 
 ## Ejercicios
@@ -139,7 +139,7 @@ Refuse to deploy without (a) a zero-shot sim-variant test, (b) a safety shield, 
 | Brecha de realidad | "Diferencia sim-to-real" | Cambio de distribución entre la física/sensado de entrenamiento y el de despliegue. |
 | Aleatorización de dominios (DR) | "Entrenar entre simulaciones aleatorias" | Aleatorizar los parámetros de la simulación durante el entrenamiento para que la política generalice. |
 | Identificación de sistemas (SI) | "Medir lo real y ajustar la simulación" | Estimar los parámetros físicos reales; configurar la simulación para que coincida. |
-| Adaptación de dominios | "Fine-tune con datos reales" | Pequeño fine-tuning en el mundo real tras el entrenamiento en simulación; puede adaptar observaciones o dinámicas. |
+| Adaptación de dominios | "Fine-tune con datos reales" | Pequeño ajuste fino en el mundo real tras el entrenamiento en simulación; puede adaptar observaciones o dinámicas. |
 | Información privilegiada | "Ground truth para el maestro" | Información que solo posee la simulación; el alumno debe inferirla del historial de observaciones. |
 | Maestro/alumno | "Destilar de privilegiado -> observable" | El maestro se entrena con atajos; el alumno aprende a imitarlo sin ellos. |
 | ADR | "Automatic Domain Randomization" | Currículo que amplía los rangos de DR a medida que la política mejora. |

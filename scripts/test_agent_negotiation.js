@@ -39,8 +39,8 @@ test('returns 406 when the client rejects both supported types', () => {
   assert.equal(result.headers['content-type'], 'application/problem+json; charset=utf-8');
   assert.deepEqual(JSON.parse(result.body), {
     type: 'about:blank', title: 'Not Acceptable', status: 406,
-    code: 'representation_not_supported', detail: 'Request text/html or text/markdown.',
-    hint: 'See /docs and /openapi.json for supported requests.',
+    code: 'representation_not_supported', detail: 'Solicita text/html o text/markdown.',
+    hint: 'Consulta /docs y /openapi.json para las solicitudes admitidas.',
   });
   assert.equal(result.headers['cache-control'], 'no-store');
 });
@@ -74,7 +74,7 @@ test('unknown paths preserve HTML and Markdown recovery and offer typed API erro
     assert.match(html.body, /sitemap\.xml/);
     const markdown = request('text/markdown', route);
     assert.equal(markdown.res.statusCode, 404);
-    assert.match(markdown.body, /\[curriculum index\]\(\/llms\.txt\)/);
+    assert.match(markdown.body, /\[índice del currículo\]\(\/llms\.txt\)/);
     const json = request('application/json', route);
     assert.equal(json.res.statusCode, 404);
     assert.match(json.headers['content-type'], /^application\/problem\+json/);

@@ -1,8 +1,8 @@
 {
   "id": "rectified-flow-loss",
-  "title": "Pérdida rectified flow y muestreador de Euler",
+  "title": "Pérdida de flujo rectificado y muestreo de Euler",
   "kind": "research",
-  "summary": "Interpola por trayectorias rectas, hace regresión de la velocidad x1 − x0 con la pérdida flow matching e integra un campo de velocidades con pasos de Euler.",
+  "summary": "Interpola en línea recta, ajusta la velocidad x1 − x0 mediante emparejamiento de flujos e integra el campo de velocidades con el método de Euler.",
   "difficulty": "medium",
   "tags": [
     "rectified-flow",

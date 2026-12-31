@@ -1,32 +1,32 @@
 (function () {
   "use strict";
   const steps = [
-    { label: "Input", detail: "Inspect original message data." },
-    { label: "Rule", detail: "Apply an explicit contract." },
-    { label: "Evidence", detail: "Keep the result inspectable." },
+    { label: "Entrada", detail: "Inspecciona los datos del mensaje original." },
+    { label: "Regla", detail: "Aplica un contrato explícito." },
+    { label: "Evidencia", detail: "Mantén el resultado inspeccionable." },
   ];
   window.AIFSProjectFigures.register("pj-inbox-triage-desk-1", {
-    title: "What survives email parsing?",
+    title: "¿Qué sobrevive al análisis de correo?",
     steps,
     caption:
-      "Edit the plain-text message fields. MIME decoding is implemented in Python; this lab inspects the resulting record.",
+      "Edita los campos del mensaje en texto plano. El decodificado MIME está implementado en Python; este laboratorio inspecciona el registro resultante.",
     lab: {
       controls: [
         {
           key: "sender",
-          label: "Sender address",
+          label: "Dirección del remitente",
           type: "text",
           value: "mira@example.invalid",
         },
         {
           key: "body",
-          label: "Plain-text body",
+          label: "Cuerpo en texto plano",
           type: "text",
-          value: "Could you print six table labels?",
+          value: "¿Puedes imprimir seis etiquetas de mesa?",
         },
         {
           key: "hasId",
-          label: "Message has an ID",
+          label: "El mensaje tiene un ID",
           type: "checkbox",
           value: true,
         },
@@ -35,18 +35,18 @@
         const valid = /^[^\s@]+@[^\s@]+$/.test(v.sender);
         return {
           summary: valid
-            ? "Preserve the body beside its message identity."
-            : "Reject the record before classifying it.",
+            ? "Conserva el cuerpo junto a la identidad de su mensaje."
+            : "Rechaza el registro antes de clasificarlo.",
           metrics: [
             {
-              label: "Body bytes",
+              label: "Bytes del cuerpo",
               value: new TextEncoder().encode(v.body).length,
             },
             {
-              label: "Identity",
+              label: "Identidad",
               value: v.hasId
-                ? "Provided Message-ID"
-                : "Digest fallback required",
+                ? "Message-ID proporcionado"
+                : "Se requiere respaldo por digest",
             },
           ],
           rows: [
@@ -54,29 +54,29 @@
             ["text", v.body],
             ["body_status", v.body.trim() ? "plain" : "no-plain-body"],
           ],
-          columns: ["Field", "Parsed value"],
+          columns: ["Campo", "Valor analizado"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-inbox-triage-desk-2", {
-    title: "A rule match is evidence, not certainty",
+    title: "Una coincidencia de regla es evidencia, no certeza",
     steps,
     caption:
-      "Conflicting categories become uncertain. Change the message and inspect the exact phrases.",
+      "Las categorías en conflicto se vuelven inciertas. Cambia el mensaje e inspecciona las frases exactas.",
     lab: {
       controls: [
         {
           key: "text",
-          label: "Message body",
+          label: "Cuerpo del mensaje",
           type: "text",
-          value: "Please confirm. For your information, the room changed.",
+          value: "Confirma. Para tu información, la sala cambió.",
         },
       ],
       calculate(v) {
         const rules = {
-          action: ["please", "can you", "could you", "confirm"],
-          information: ["for your information", "newsletter", "receipt"],
+          action: ["por favor", "puedes", "podrías", "confirma"],
+          information: ["para tu información", "boletín", "recibo"],
         };
         const hits = [];
         for (const [category, phrases] of Object.entries(rules))
@@ -91,42 +91,42 @@
           categories.size === 1 ? [...categories][0] : "uncertain";
         return {
           summary:
-            category + " queue; every classification still needs review.",
+            category + " en cola; toda clasificación aún necesita revisión.",
           metrics: [
-            { label: "Matched categories", value: categories.size },
+            { label: "Categorías coincidentes", value: categories.size },
             {
-              label: "Priority",
+              label: "Prioridad",
               value: { action: 0, uncertain: 1, information: 2 }[category],
             },
           ],
-          rows: hits.length ? hits : [["uncertain", "No phrase matched", ""]],
-          columns: ["Category", "Source quote", "Start offset"],
+          rows: hits.length ? hits : [["uncertain", "Ninguna frase coincidió", ""]],
+          columns: ["Categoría", "Cita de origen", "Desplazamiento de inicio"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-inbox-triage-desk-3", {
-    title: "Validate the quote before drafting",
+    title: "Valida la cita antes de redactar",
     steps,
     caption:
-      "A draft leaves the commitment for a person to write. An invented quote stops the proposal.",
+      "Un borrador deja el compromiso en manos de una persona para que escriba. Una cita inventada detiene la propuesta.",
     lab: {
       controls: [
         {
           key: "source",
-          label: "Source body",
+          label: "Cuerpo de origen",
           type: "text",
-          value: "Please bring two folding chairs.",
+          value: "Por favor, trae dos sillas plegables.",
         },
         {
           key: "quote",
-          label: "Proposed evidence quote",
+          label: "Cita de evidencia propuesta",
           type: "text",
-          value: "two folding chairs",
+          value: "dos sillas plegables",
         },
         {
           key: "sameMessage",
-          label: "Decision has matching message ID",
+          label: "La decisión tiene un ID de mensaje coincidente",
           type: "checkbox",
           value: true,
         },
@@ -136,31 +136,31 @@
         const valid = found && v.sameMessage;
         return {
           summary: valid
-            ? "Build an unsent draft with an editable response placeholder."
-            : "Reject the decision; identity and exact evidence must both match.",
+            ? "Crea un borrador no enviado con un marcador de respuesta editable."
+            : "Rechaza la decisión; la identidad y la evidencia exacta deben coincidir ambas.",
           metrics: [
-            { label: "Quote found", value: found ? "yes" : "no" },
-            { label: "Messages sent", value: 0 },
+            { label: "Cita encontrada", value: found ? "sí" : "no" },
+            { label: "Mensajes enviados", value: 0 },
           ],
           rows: [
-            ["Source", v.source],
-            ["Draft response", "[Write and check your response here.]"],
+            ["Origen", v.source],
+            ["Respuesta del borrador", "[Escribe y revisa tu respuesta aquí.]"],
           ],
-          columns: ["Record", "Text"],
+          columns: ["Registro", "Texto"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-inbox-triage-desk-4", {
-    title: "Build the review queue",
+    title: "Construye la cola de revisión",
     steps,
     caption:
-      "Counts change the queue and draft total. Categories remain separate from thread identity.",
+      "Los conteos cambian la cola y el total de borradores. Las categorías permanecen separadas de la identidad del hilo.",
     lab: {
       controls: [
         {
           key: "action",
-          label: "Action messages",
+          label: "Mensajes de acción",
           type: "range",
           value: 3,
           min: 0,
@@ -168,7 +168,7 @@
         },
         {
           key: "uncertain",
-          label: "Uncertain messages",
+          label: "Mensajes inciertos",
           type: "range",
           value: 2,
           min: 0,
@@ -176,7 +176,7 @@
         },
         {
           key: "information",
-          label: "Information messages",
+          label: "Mensajes de información",
           type: "range",
           value: 5,
           min: 0,
@@ -191,10 +191,10 @@
         ]);
         const count = v.action + v.uncertain + v.information;
         return {
-          summary: `Export ${count} review entries and ${count} unsent drafts.`,
+          summary: `Exporta ${count} entradas de revisión y ${count} borradores no enviados.`,
           metrics: [
-            { label: "Draft files", value: count },
-            { label: "Messages sent", value: 0 },
+            { label: "Archivos de borrador", value: count },
+            { label: "Mensajes enviados", value: 0 },
           ],
           bars: rows.map((r) => ({
             label: r[1],
@@ -202,7 +202,7 @@
             max: 20,
           })),
           rows,
-          columns: ["Priority", "Category", "Messages"],
+          columns: ["Prioridad", "Categoría", "Mensajes"],
         };
       },
     },

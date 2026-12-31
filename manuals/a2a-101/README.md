@@ -1,38 +1,38 @@
 # A2A 101
 
-The Agent2Agent protocol at v1.0.1, from its purpose to each request and response. The web edition is at [aiengineeringfromscratch.com/manual-a2a-101.html](https://aiengineeringfromscratch.com/manual-a2a-101.html), and each release of the course attaches the PDF as `aiefs-manual-a2a-101.pdf`.
+El protocolo Agent2Agent en v1.0.1, desde su propósito hasta cada petición y cada respuesta. La edición web está en [aiengineeringfromscratch.com/manual-a2a-101.html](https://aiengineeringfromscratch.com/manual-a2a-101.html), y cada release del curso adjunta el PDF como `aiefs-manual-a2a-101.pdf`.
 
-## What is in it
+## Qué contiene
 
-- 28 sections in 7 parts: the protocol on one page, AgentCard, the data model, the operations, the bindings, security and extensions, and implementing A2A. Seven reference sections follow.
-- 31 figures, drawn with the figure kit from the capture files. They animate on the web and stay still in print.
-- A capture kit in `capture/`: three agents and a planner, in Python with no dependencies. Every listing in the manual comes from a file in `capture/out/`.
-- A register of 40 conflicts between the specification, the proto, the docs, and the reference SDK, with the status of each one upstream, plus 20 more discrepancies found while writing.
-- A comparison of 14 behaviors across the Python, JavaScript, Java, Go, .NET, and Rust SDKs, and a run of the official test kit against the capture kit.
+- 28 secciones en 7 partes: el protocolo en una página, AgentCard, el modelo de datos, las operaciones, los bindings, seguridad y extensiones, e implementar A2A. Siete secciones de referencia a continuación.
+- 31 figuras, dibujadas con el kit de figuras a partir de los archivos de captura. Se animan en la web y quedan quietas en impresión.
+- Un kit de captura en `capture/`: tres agentes y un planificador, en Python sin dependencias. Cada listado del manual proviene de un archivo en `capture/out/`.
+- Un registro de 40 conflictos entre la especificación, el proto, la documentación y el SDK de referencia, con el estado de cada uno río arriba, más 20 discrepancias adicionales encontradas al escribir.
+- Una comparación de 14 comportamientos entre los SDK de Python, JavaScript, Java, Go, .NET y Rust, y una ejecución del kit de pruebas oficial contra el kit de captura.
 
-## Files
+## Archivos
 
-| Path | Holds |
+| Ruta | Contiene |
 |---|---|
-| `manual.json` | the manifest: the pin, the parts, the palette, the sources |
-| `front.md`, `sections/` | the text, one file per section |
-| `figures/src/` | the figure sources, built to `figures/*.svg` |
-| `capture/` | the kit, and its recorded output in `capture/out/` |
-| `research/sources/` | the vendored specification, proto, and docs pages at v1.0.1, with their license |
-| `research/*.md` | the fact briefs and the research notes the sections cite |
+| `manual.json` | el manifiesto: el pin, las partes, la paleta, las fuentes |
+| `front.md`, `sections/` | el texto, un archivo por sección |
+| `figures/src/` | las fuentes de las figuras, convertidas en `figures/*.svg` |
+| `capture/` | el kit, y su salida grabada en `capture/out/` |
+| `research/sources/` | la especificación, el proto y las páginas de documentación incluidas en v1.0.1, con su licencia |
+| `research/*.md` | los informes de hechos y las notas de investigación que citan las secciones |
 
-## Run the kit
+## Ejecutar el kit
 
 ```bash
 cd manuals/a2a-101
 python3 capture/run.py --check
 ```
 
-The check starts the three agents on ports 41241 to 41243, replays every recorded exchange, and reports whether each file in `capture/out/` still matches. Run `python3 capture/run.py` to record the files again. `capture/README.md` explains each agent and where the kit differs from the reference SDK.
+La comprobación inicia los tres agentes en los puertos 41241 a 41243, reproduce cada intercambio grabado e informa si cada archivo en `capture/out/` sigue coincidiendo. Ejecuta `python3 capture/run.py` para grabar los archivos de nuevo. `capture/README.md` explica cada agente y en qué se diferencia el kit del SDK de referencia.
 
-## Build and check
+## Compilar y comprobar
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 node manuals/_shared/figkit.js build manuals/a2a-101
@@ -40,4 +40,4 @@ node site/build-manuals.js
 node scripts/audit_manuals.js --manual a2a-101
 ```
 
-The audit must report `TOTAL 0`. See [manuals/AUTHORING.md](../AUTHORING.md) for the contract.
+La auditoría debe informar `TOTAL 0`. Consulta [manuals/AUTHORING.md](../AUTHORING.md) para el contrato.

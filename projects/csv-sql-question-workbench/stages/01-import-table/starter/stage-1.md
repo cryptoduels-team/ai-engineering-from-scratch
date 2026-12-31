@@ -1,3 +1,3 @@
-# Stage 1
+# Etapa 1
 
-Implement `load_csv(text, max_rows=10000)` in the workspace main module.
+Implementa `load_csv(text, max_rows=10000)` en el módulo principal del espacio de trabajo.

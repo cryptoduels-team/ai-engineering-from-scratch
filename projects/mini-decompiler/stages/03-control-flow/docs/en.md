@@ -1,69 +1,69 @@
-# Recover control flow
+# Reconstruye el flujo de control
 
-Stage 3 of 8. This stage applies [Disassembly and Control Flow](../../../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md), sections "Recursive Descent", "Basic Blocks", "Dominators With the Iterative Algorithm" and "The Jump Table in grade at -O0", and [Compiler Idioms and Optimization](../../../../../phases/13-tools-and-protocols/39-compiler-idioms-and-optimization/docs/en.md) for the bounds-check idiom.
+Etapa 3 de 8. Esta etapa aplica [Desensamblado y flujo de control](../../../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md), secciones "Descenso recursivo", "Bloques básicos", "Dominadores con el algoritmo iterativo" y "La tabla de saltos en grade con -O0", y [Idiomas del compilador y optimización](../../../../../phases/13-tools-and-protocols/39-compiler-idioms-and-optimization/docs/en.md) para el idioma de comprobación de límites.
 
-## What you build
+## Qué vas a construir
 
-You build the control-flow graph of one function:
+Construyes el grafo de flujo de control de una función:
 
-1. `recursive_descent` decodes only the bytes that control flow reaches from the entry.
-2. A jump table resolver turns `jmpq *%rax` into a list of targets, with the table found through its relocation and its length taken from the bounds check.
-3. `ControlFlowGraph` splits the instructions into basic blocks with typed edges: `jump`, `taken`, `fallthrough` and `table`.
-4. The graph computes reverse postorder, immediate dominators, dominance frontiers, post-dominators, back edges and natural loops.
+1. `recursive_descent` decodifica solo los bytes que el flujo de control alcanza desde la entrada.
+2. Un resolutor de tabla de saltos convierte `jmpq *%rax` en una lista de destinos, con la tabla hallada por su reubicación y su longitud tomada de la comprobación de límites.
+3. `ControlFlowGraph` parte las instrucciones en bloques básicos con aristas tipadas: `jump`, `taken`, `fallthrough` y `table`.
+4. El grafo calcula posorden inverso, dominadores inmediatos, fronteras de dominancia, posdominadores, aristas de retroceso y bucles naturales.
 
-## Why it matters
+## Por qué importa
 
-A linear sweep decodes alignment padding as if it were code. Recursive descent decodes only what can run, but it stops at an indirect jump unless something tells it where the jump goes. For the fixtures that something is the relocation on the `lea` that loads the table base and the relocations inside the table.
+Un barrido lineal decodifica el relleno de alineación como si fuera código. El descenso recursivo decodifica solo lo que puede ejecutarse, pero se detiene en un salto indirecto salvo que algo le diga a dónde va el salto. En los datos de ejemplo, eso es la reubicación del `lea` que carga la base de la tabla y las reubicaciones dentro de la tabla.
 
-Dominators are the input of everything after this stage. SSA places phis on dominance frontiers (stage 4). A back edge is an edge to a block that dominates its source, and every loop that stage 7 emits starts from one. The immediate post-dominator of a branch is the place where its two arms join again, and stage 7 uses it to close an `if`.
+Los dominadores son la entrada de todo lo que viene después de esta etapa. SSA coloca phis en las fronteras de dominancia (etapa 4). Una arista de retroceso es una arista hacia un bloque que domina su origen, y cada bucle que emite la etapa 7 empieza en una. El posdominador inmediato de un salto es el punto donde sus dos ramas vuelven a unirse, y la etapa 7 lo usa para cerrar un `if`.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-`band` at `-O0` occupies 0x50 to 0xba, with 6 bytes of padding up to 0xc0.
+`band` con `-O0` ocupa de 0x50 a 0xba, con 6 bytes de relleno hasta 0xc0.
 
-Without a resolver, recursive descent from 0x50 decodes 16 instructions. It follows the `ja` at 0x62 to the default block at 0xae, falls through to 0x64, and stops at `jmpq *%rax` at 0x76. That jump is listed in `unresolved`, and the six case blocks are never reached.
+Sin resolutor, el descenso recursivo desde 0x50 decodifica 16 instrucciones. Sigue el `ja` en 0x62 hasta el bloque por defecto en 0xae, cae a 0x64 y se detiene en `jmpq *%rax` en 0x76. Ese salto aparece en `unresolved` y nunca se alcanzan los seis bloques de caso.
 
-The resolver walks back from the jump:
+El resolutor retrocede desde el salto:
 
-| address | instruction | role |
+| dirección | instrucción | papel |
 |---|---|---|
-| 0x5e | `subq $0x5, %rax` | bounds check against 5 |
-| 0x62 | `ja 0xae` | out of range goes to default |
-| 0x68 | `leaq (%rip), %rcx` | table base, relocation `.rodata-0x4` resolves to `.rodata+0x0` |
-| 0x6f | `movslq (%rcx,%rax,4), %rax` | load a 4-byte signed entry |
-| 0x73 | `addq %rcx, %rax` | entry plus base |
-| 0x76 | `jmpq *%rax` | the indirect jump |
+| 0x5e | `subq $0x5, %rax` | comprobación de límites contra 5 |
+| 0x62 | `ja 0xae` | fuera de rango va al caso por defecto |
+| 0x68 | `leaq (%rip), %rcx` | base de la tabla; la reubicación `.rodata-0x4` resuelve a `.rodata+0x0` |
+| 0x6f | `movslq (%rcx,%rax,4), %rax` | carga una entrada con signo de 4 bytes |
+| 0x73 | `addq %rcx, %rax` | entrada más base |
+| 0x76 | `jmpq *%rax` | el salto indirecto |
 
-The bounds check allows indexes 0 to 5, so the table has 6 entries. Each entry has a `.rodata` relocation against `.text`. Entry i is at `.rodata+4i`, so its target is `addend + (table base - entry offset)`: 0x78, 0x81, 0x8a, 0x93, 0x9c and 0xa5. With the resolver the descent decodes 28 instructions, and the linear sweep of the same range decodes 29 because it also decodes the `nopw` padding.
+La comprobación de límites admite índices de 0 a 5, así que la tabla tiene 6 entradas. Cada entrada tiene una reubicación de `.rodata` contra `.text`. La entrada i está en `.rodata+4i`, así que su destino es `addend + (table base - entry offset)`: 0x78, 0x81, 0x8a, 0x93, 0x9c y 0xa5. Con el resolutor el descenso decodifica 28 instrucciones, y el barrido lineal del mismo rango decodifica 29 porque también decodifica el relleno `nopw`.
 
-The graph has 10 blocks and 15 edges, six of them `table` edges. The immediate dominator of every case block is 0x64, the block that holds the jump. The default block 0xae and the return block 0xb5 have immediate dominator 0x50, because both the default path and the case paths reach them. The immediate post-dominator of the entry is 0xb5.
+El grafo tiene 10 bloques y 15 aristas, seis de ellas aristas `table`. El dominador inmediato de cada bloque de caso es 0x64, el bloque que contiene el salto. El bloque por defecto 0xae y el bloque de retorno 0xb5 tienen dominador inmediato 0x50, porque tanto la ruta por defecto como las rutas de caso llegan a ellos. El posdominador inmediato de la entrada es 0xb5.
 
-At `-O1` the same `switch` has no indirect jump. clang loaded the result from a value table with `movl (%rcx,%rax,4), %eax`. `find_value_tables` reports that table, reads its six 4-byte values from the bytes (5, 8, 12, 20, 20, 35), and marks the evidence as `bytes`, because no relocation is inside a value table.
+Con `-O1` el mismo `switch` no tiene salto indirecto. clang cargó el resultado de una tabla de valores con `movl (%rcx,%rax,4), %eax`. `find_value_tables` informa esa tabla, lee sus seis valores de 4 bytes desde los bytes (5, 8, 12, 20, 20, 35) y marca la evidencia como `bytes`, porque no hay reubicación dentro de una tabla de valores.
 
-`fold` at `-O1` is a rotated loop. Its blocks start at 0x70, 0x74, 0x80, 0x92 and 0x93. The block at 0x80 branches back to itself, so (0x80, 0x80) is the only back edge, the natural loop is `{0x80}`, and the dominance frontier of 0x80 is `{0x80}`. At `-O0` the loop has its exit test in the header: the back edge is 0xe1 to 0xd9, and the post-dominator of the header is the exit block 0xfe.
+`fold` con `-O1` es un bucle rotado. Sus bloques empiezan en 0x70, 0x74, 0x80, 0x92 y 0x93. El bloque en 0x80 salta hacia sí mismo, así que (0x80, 0x80) es la única arista de retroceso, el bucle natural es `{0x80}` y la frontera de dominancia de 0x80 es `{0x80}`. Con `-O0` el bucle tiene su prueba de salida en la cabecera: la arista de retroceso es de 0xe1 a 0xd9, y el posdominador de la cabecera es el bloque de salida 0xfe.
 
 ```figure
 pj-mini-decompiler-3
 ```
 
-Add the back edge to the entry in the lab. The entry has no predecessor inside the function but has an implicit edge from the caller, so the entry enters its own dominance frontier. The `dominance_frontiers` contract below requires that case.
+Añade la arista de retroceso a la entrada en el laboratorio. La entrada no tiene predecesor dentro de la función pero sí una arista implícita desde el llamador, así que la entrada entra en su propia frontera de dominancia. El contrato de `dominance_frontiers` de abajo exige ese caso.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement these in the `cfg` module. The starter supplies `JumpTable`, `Descent`, `Block`, `FunctionGraph`, `find_value_tables`, `build_cfg`, `dominates`, `ControlFlowGraph.dominators`, `summary` and the register helpers.
+Implementa estas piezas en el módulo `cfg`. El esqueleto suministra `JumpTable`, `Descent`, `Block`, `FunctionGraph`, `find_value_tables`, `build_cfg`, `dominates`, `ControlFlowGraph.dominators`, `summary` y los ayudantes de registros.
 
-| function | contract |
+| función | contrato |
 |---|---|
-| `recursive_descent(code, entries, end=None, resolver=None) -> Descent` | Worklist from `entries`. A jump continues at its target, a branch at both successors, a call after itself, a return stops. An address inside a decoded instruction is a conflict `(address, instruction start)`. An undecodable byte stops that path and is listed. An indirect jump stops unless `resolver` returns a `JumpTable`. An entry outside `[0, end)` raises `ValueError`. |
-| `bounds_check(instructions, before) -> (limit, address)` | The last `cmp $N` or `sub $N` followed by `ja` before `before`. Returns `(None, None)` when there is none. |
-| `recover_table(elf, instructions, load, jump, section=".text") -> JumpTable or None` | Find the RIP-relative `lea` that wrote the base register of `load`, resolve its relocation, take `limit + 1` entries of `scale` bytes, from relocations when present and from bytes otherwise. |
-| `jump_table_resolver(elf, section=".text") -> Resolver` | Match `lea table(%rip), base; movslq (base, index, 4), reg; add base, reg; jmp *reg` backwards from the jump. |
-| `ControlFlowGraph(entry, instructions, tables=None)` | `_leaders`, then `_build`: blocks with typed successor edges. The entry must be a decoded address or `ValueError` is raised. |
-| `reverse_postorder()`, `back_edges()`, `natural_loops()`, `post_dominators()` | As named. Post-dominators use a virtual `EXIT` node that every return block reaches. |
-| `immediate_dominators(entry, order, predecessors) -> dict` | The iterative algorithm of Cooper, Harvey and Kennedy over reverse postorder. |
-| `dominance_frontiers(idom, predecessors) -> dict[int, set[int]]` | For a join with two or more predecessors, walk each predecessor up the dominator tree to the join's immediate dominator. For the entry, a predecessor walk continues up to and including the entry. |
+| `recursive_descent(code, entries, end=None, resolver=None) -> Descent` | Lista de trabajo desde `entries`. Un salto continúa en su destino, un salto condicional en ambos sucesores, una llamada después de sí misma, un retorno se detiene. Una dirección dentro de una instrucción decodificada es un conflicto `(address, instruction start)`. Un byte no decodificable detiene esa ruta y se lista. Un salto indirecto se detiene salvo que `resolver` devuelva una `JumpTable`. Una entrada fuera de `[0, end)` lanza `ValueError`. |
+| `bounds_check(instructions, before) -> (limit, address)` | El último `cmp $N` o `sub $N` seguido de `ja` antes de `before`. Devuelve `(None, None)` cuando no hay ninguno. |
+| `recover_table(elf, instructions, load, jump, section=".text") -> JumpTable or None` | Encuentra el `lea` relativo a RIP que escribió el registro base de `load`, resuelve su reubicación y toma `limit + 1` entradas de `scale` bytes, desde reubicaciones cuando las hay y desde bytes en otro caso. |
+| `jump_table_resolver(elf, section=".text") -> Resolver` | Empareja `lea table(%rip), base; movslq (base, index, 4), reg; add base, reg; jmp *reg` hacia atrás desde el salto. |
+| `ControlFlowGraph(entry, instructions, tables=None)` | `_leaders` y luego `_build`: bloques con aristas de sucesor tipadas. La entrada debe ser una dirección decodificada o se lanza `ValueError`. |
+| `reverse_postorder()`, `back_edges()`, `natural_loops()`, `post_dominators()` | Como su nombre indica. Los posdominadores usan un nodo `EXIT` virtual al que llega cada bloque de retorno. |
+| `immediate_dominators(entry, order, predecessors) -> dict` | El algoritmo iterativo de Cooper, Harvey y Kennedy sobre el posorden inverso. |
+| `dominance_frontiers(idom, predecessors) -> dict[int, set[int]]` | Para una unión con dos o más predecesores, recorre cada predecesor por el árbol de dominadores hasta el dominador inmediato de la unión. Para la entrada, el recorrido del predecesor continúa hasta la entrada inclusive. |
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py mini-decompiler --stage 3 --path learning-artifacts/mini-decompiler --strict
@@ -71,17 +71,17 @@ cd learning-artifacts/mini-decompiler
 python3 -m minidec cfg samples/samples-x86_64-O0.o band
 ```
 
-The JSON shows `unresolvedWithoutTables: ["0x76"]`, the table with `"evidence": "relocation"`, 10 blocks and the immediate dominator of each block.
+El JSON muestra `unresolvedWithoutTables: ["0x76"]`, la tabla con `"evidence": "relocation"`, 10 bloques y el dominador inmediato de cada bloque.
 
-## Failure cases
+## Casos de fallo
 
-- An entry at 4 in a 1-byte range raises `ValueError`.
-- `74 03 b8 01 00 00 00 c3`: the `je` targets 5, which is inside the `mov` at 2. The descent records the conflict `(5, 2)` and keeps the instructions at 0, 2 and 7.
-- `31 c0 0f 0a c3`: the path stops at the undecodable byte at 2, which is listed as unresolved.
-- `48 8b 45 f0 ff e0 c3`: an indirect jump through a value loaded from the stack matches no idiom. It stays unresolved, and the graph summary lists `0x4`.
+- Una entrada en 4 en un rango de 1 byte lanza `ValueError`.
+- `74 03 b8 01 00 00 00 c3`: el `je` apunta a 5, que está dentro del `mov` en 2. El descenso registra el conflicto `(5, 2)` y conserva las instrucciones en 0, 2 y 7.
+- `31 c0 0f 0a c3`: la ruta se detiene en el byte no decodificable en 2, que se lista como no resuelto.
+- `48 8b 45 f0 ff e0 c3`: un salto indirecto a través de un valor cargado de la pila no coincide con ningún idioma. Queda sin resolver, y el resumen del grafo lista `0x4`.
 
-## Extensions
+## Posibles ampliaciones
 
-- Resolve the absolute jump table form `jmpq *table(,%rax,8)` that non-PIC code uses, with `R_X86_64_32S` relocations.
-- Detect a tail call: a `jmp` to another function symbol. Treat it as a call followed by a return.
-- Compute the loop nesting forest for irreducible graphs and report the extra entries of each loop.
+- Resuelve la forma absoluta de tabla de saltos `jmpq *table(,%rax,8)` que usa el código no PIC, con reubicaciones `R_X86_64_32S`.
+- Detecta una llamada de cola: un `jmp` a otro símbolo de función. Trátalo como una llamada seguida de un retorno.
+- Calcula el bosque de anidamiento de bucles para grafos irreducibles e informa las entradas extra de cada bucle.

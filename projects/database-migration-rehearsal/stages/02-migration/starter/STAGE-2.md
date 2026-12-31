@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 2: Apply migrations only to the disposable copy. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 2: Aplica las migraciones solo a la copia desechable. Consulta la lección de la etapa y API.md.

@@ -1,40 +1,40 @@
-# Check each record without coercion
+# Comprueba cada registro sin coerción
 
-> Quarantine invalid records and fail ingestion on explicit dataset rules.
+> Aísla los registros inválidos y bloquea la ingesta ante reglas de conjunto de datos explícitas.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** The previous project stages
-**Time:** ~120 minutes
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Requisitos previos:** Las etapas anteriores del proyecto
+**Tiempo:** ~120 minutos
 
-## Learning Objectives
+## Objetivos de aprendizaje
 
-- Implement the public function contract and reject unsupported input.
-- Predict the worked example before running the tool.
-- Explain the failure cases with stored evidence.
-- Reuse the output in the next pipeline stage.
+- Implementa el contrato de función público y rechaza la entrada no admitida.
+- Predice el ejemplo resuelto antes de ejecutar la herramienta.
+- Explica los casos de fallo con la evidencia almacenada.
+- Reutiliza la salida en la siguiente etapa del pipeline.
 
-## What you build
+## Qué vas a construir
 
-Consume a validated contract. Return ordered {field,rule} dictionaries. Missing required fields yield required; wrong scalar types yield type; numeric violations yield min or max; disallowed enum values yield enum. Unknown fields yield extra unless allow_extra=true. A non-object row yields {field:"",rule:"object"}.
+Usa un contrato ya validado y devuelve los diccionarios {field,rule} en orden. Si falta un campo obligatorio, indica required. Si el tipo escalar es incorrecto, indica type. Usa min o max para los valores fuera de los límites numéricos y enum para los valores no permitidos en una enumeración. Para los campos desconocidos, indica extra, salvo si allow_extra=true. Si la fila no es un objeto, devuelve {field:"",rule:"object"}.
 
 ```text
 row_issues(row, contract) -> list[dict]
 ```
 
-## Work through one example
+## Resuelve un ejemplo
 
 ```python
 row_issues({}, {'fields': {'id': {'type': 'string', 'required': True}}})
 ```
 
-Expected value:
+Valor esperado:
 
 ```text
 [{'field': 'id', 'rule': 'required'}]
 ```
 
-A string `31` is not an integer. Converting it during validation would conceal upstream drift. Check types before comparisons so an invalid value reports one useful type issue rather than raising from an unrelated numeric operation. Missing optional fields pass; explicit null fails every supported scalar type.
+Una cadena `31` no es un entero. Convertirla durante la validación ocultaría una deriva aguas arriba. Comprueba los tipos antes de las comparaciones para que un valor inválido informe un único problema de tipo útil en lugar de lanzar una operación numérica ajena. Los campos opcionales ausentes pasan; un null explícito falla en todos los tipos escalares admitidos.
 
 ## Interactive Lab
 
@@ -42,35 +42,33 @@ A string `31` is not an integer. Converting it during validation would conceal u
 pj-dataset-contract-gate-2
 ```
 
-Change one input in the mechanism. Predict which intermediate value should change, then compare the calculated receipt. The diagram illustrates this stage's contract; the local grader tests your actual Python code.
+Cambia una entrada del mecanismo. Predice qué valor intermedio debe cambiar y luego compara el recibo calculado. El diagrama ilustra el contrato de esta etapa; el calificador local prueba tu código Python real.
 
 ## Build it
 
-Open the `main.py` in your learner workspace. Implement this stage's function with explicit data structures. Preserve the prior stage contracts. The CLI and HTML renderer were supplied at initialization; they do not replace the implementation you are writing. Stage tests import `PROJECT_WORKSPACE`, so editing an instructor file does not complete your version.
+Abre el `main.py` de tu espacio de trabajo de aprendizaje. Implementa la función de esta etapa con estructuras de datos explícitas. Conserva los contratos de las etapas anteriores. La CLI y el renderizador HTML se suministraron en la inicialización; no sustituyen la implementación que estás escribiendo. Las pruebas de la etapa importan `PROJECT_WORKSPACE`, así que editar un archivo del instructor no completa tu versión.
 
-## Failure cases
+## Casos de fallo
 
-Boolean true fails integer and number fields. Non-finite floats fail number fields. The contract preserves original records and never invents missing values.
+El booleano true falla los campos integer y number. Los flotantes no finitos fallan los campos number. El contrato conserva los registros originales y nunca inventa valores faltantes.
 
-## Verify it
+## Comprueba el resultado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py dataset-contract-gate --stage 2 --path learning-artifacts/dataset-contract-gate --strict
 ```
 
-The grader is cumulative. Read the first failed assertion, reproduce it with the smallest input and fix the responsible function. It checks ordinary cases, boundary conditions, malformed values and independent fixtures. The instructor-only equivalent is `--stage 2 --solution --strict`.
+El calificador es acumulativo. Lee la primera aserción fallida, reprodúcela con la entrada más pequeña y corrige la función responsable. Comprueba casos ordinarios, condiciones de frontera, valores mal formados y fixtures independientes. El equivalente solo para instructores es `--stage 2 --solution --strict`.
 
-## Use it and extend it
+## Usa y amplía la solución
 
-After all four stages pass, use the supplied CLI with your own JSONL:
+Cuando pasen las cuatro etapas, usa la CLI suministrada con tu propio JSONL:
 
 ```bash
 cd learning-artifacts/dataset-contract-gate
 python3 cli.py samples/input.jsonl --contract samples/contract.json --output demo-output
 ```
 
-Write one additional held-out case that differs from the worked example. Explain why its result follows from the contract rather than matching a hardcoded sample.
-
-Keep unsupported behavior explicit. Extending the accepted input format requires new contract examples and tests before changing the implementation.
+Escribe un caso adicional reservado que difiera del ejemplo resuelto. Explica por qué su resultado se deduce del contrato y no de coincidir con una muestra fija. Mantén explícito el comportamiento no admitido. Ampliar el formato de entrada aceptado exige nuevos ejemplos de contrato y pruebas antes de cambiar la implementación.

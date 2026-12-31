@@ -52,6 +52,10 @@ function loadProductionAssets() {
       readMarkdown: function (lessonPath) {
         return fs.readFileSync(path.join(REPO_ROOT, lessonPath, 'docs', 'en.md'), 'utf8');
       },
+      // Native-Spanish fork: the default served body is the local Spanish doc.
+      readLocalMarkdown: function (lessonPath) {
+        return fs.readFileSync(spanishDocPath(lessonPath), 'utf8');
+      },
       readCode: function (lessonPath) {
         return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'site', 'lesson-code', `${lessonPath}.json`), 'utf8')).blocks;
       },
@@ -194,6 +198,45 @@ function replaceMarkedRegion(template, start, end, content) {
   return `${template.slice(0, bodyStart)}\n${content}\n  ${template.slice(endIndex)}`;
 }
 
+// Human labels of the lesson chrome. Spanish pages are the default in this fork;
+// every other language, English included, keeps the original English strings.
+const CHROME_EN = Object.freeze({
+  languageNav: 'Read this lesson in another language',
+  previous: '&larr; Previous',
+  next: 'Next &rarr;',
+  navLabel: 'Lesson navigation',
+  certNav: 'Independent certification preparation',
+  certTitle: 'Independent preparation',
+  helper: 'This free lesson is part of the AI Engineering from Scratch curriculum. Read the full explanation, run the lesson code, and verify the result in the interactive reader or from the repository source.',
+  catalogLink: 'Browse the complete course catalog',
+  sourceLink: 'open this lesson on GitHub',
+  hubNav: 'Phase and glossary links',
+  home: 'Home',
+  terms: 'Terms in this lesson:',
+  cheatSheets: 'Cheat sheets:',
+  practice: 'Practice this:',
+});
+const CHROME_ES = Object.freeze({
+  languageNav: 'Leer esta lección en otro idioma',
+  previous: '&larr; Anterior',
+  next: 'Siguiente &rarr;',
+  navLabel: 'Navegación de lecciones',
+  certNav: 'Preparación independiente para la certificación',
+  certTitle: 'Preparación independiente',
+  helper: 'Esta lección gratuita forma parte del currículo de AI Engineering from Scratch. Lee la explicación completa, ejecuta el código de la lección y verifica el resultado en el lector interactivo o desde la fuente del repositorio.',
+  catalogLink: 'Explora el catálogo completo del curso',
+  sourceLink: 'abre esta lección en GitHub',
+  hubNav: 'Enlaces de fase y glosario',
+  home: 'Inicio',
+  terms: 'Términos de esta lección:',
+  cheatSheets: 'Hojas de referencia:',
+  practice: 'Practica esto:',
+});
+
+function chrome(lang) {
+  return lang === 'es' ? CHROME_ES : CHROME_EN;
+}
+
 function contextLabel(context) {
   if (!context || typeof context !== 'object') return 'AI Engineering from Scratch';
   if (context.kind === 'course' && context.phaseName) {
@@ -231,19 +274,65 @@ function lessonReference(ref) {
   };
 }
 
-function lessonAlternates(entry, lessonPath) {
+function lessonAlternates(entry, lessonPath, defaultLang) {
   if (!entry.context || entry.context.kind !== 'course') return [];
   const english = lessonUrl(lessonPath);
-  return [{ lang: 'en', href: english }, { lang: 'x-default', href: english }]
-    .concat(translationsOf(entry).filter(isIndexedLanguage).map(lang => ({ lang, href: lessonUrl(lessonPath, lang) })));
+  // The bare URL is the default reader page (Spanish in this fork). English is an
+  // explicit reader contract, so it needs its own `?lang=en` alternate URL.
+  const defaultEntry = defaultLang === 'en' ? { lang: 'en', href: english } : { lang: defaultLang || 'es', href: english };
+  const englishUrl = explicitEnglishUrl(lessonPath);
+  const englishEntry = defaultLang === 'en' ? null : { lang: 'en', href: englishUrl };
+  const others = translationsOf(entry).filter(isIndexedLanguage)
+    .filter(lang => lang !== defaultEntry.lang && lang !== 'en');
+  return [defaultEntry, { lang: 'x-default', href: english }]
+    .concat(englishEntry ? [englishEntry] : [])
+    .concat(others.map(lang => ({ lang, href: lessonUrl(lessonPath, lang) })));
 }
 
-function pageInfo(entry, lessonPath, heading, lang, markdown) {
-  const alternates = lessonAlternates(entry, lessonPath);
+function readSafe(read, lessonPath) {
+  if (typeof read !== 'function') return null;
+  try {
+    const markdown = read(lessonPath);
+    return markdown.trim() ? markdown : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function readEnglish(assets, lessonPath) {
+  return readSafe(assets && assets.readMarkdown, lessonPath);
+}
+
+// Certification lessons ship their Spanish doc next to the source doc.
+const CERTIFICATION_LESSON = /^certifications\/[a-z0-9][a-z0-9-]*\/lessons\/[a-z0-9][a-z0-9-]*$/;
+
+function spanishDocPath(lessonPath) {
+  if (CERTIFICATION_LESSON.test(lessonPath)) return path.join(REPO_ROOT, lessonPath, 'docs', 'es.md');
+  return path.join(REPO_ROOT, 'site', 'i18n', 'es', lessonPath, 'docs', 'es.md');
+}
+
+
+// The bare lesson URL is the default (Spanish) page in this fork, so the
+// explicit English reader contract keeps its own `lang=en` URL. lessonUrl()
+// drops `en` by design, so the query is appended here.
+function explicitEnglishUrl(lessonPath) {
+  const base = lessonUrl(lessonPath);
+  return base + (lessonCleanPath(lessonPath) ? '?' : '&') + 'lang=en';
+}
+// The local Spanish doc of this fork comes from the assets reader; production
+// assets read it from disk, fixtures supply their own reader.
+function readSpanish(assets, lessonPath) {
+  return readSafe(assets && assets.readLocalMarkdown, lessonPath);
+}
+
+function pageInfo(entry, lessonPath, heading, lang, markdown, defaultLang) {
+  const alternates = lessonAlternates(entry, lessonPath, defaultLang);
   const hub = phaseHubPath(lessonPath);
-  if (lang === 'en') {
+  // The English page shape belongs to the English-default page, not to `?lang=en`.
+  if (lang === 'en' && defaultLang === 'en') {
     return {
       lang,
+      defaultLang,
       heading,
       title: entry.seoTitle || `${entry.title} - AI Engineering from Scratch`,
       description: entry.description || entry.excerpt || 'A lesson from the AI Engineering from Scratch curriculum.',
@@ -254,13 +343,16 @@ function pageInfo(entry, lessonPath, heading, lang, markdown) {
   }
   const document = lessonDocumentSeo(markdown, entry.title);
   const translatedHeading = document.title + (heading.startsWith(entry.title) ? heading.slice(entry.title.length) : '');
+  const translated = lang !== defaultLang;
   return {
     lang,
+    defaultLang,
     heading: translatedHeading,
     title: seoTitleFor(translatedHeading),
     description: document.description,
-    canonical: lessonUrl(lessonPath, lang),
-    original: lessonUrl(lessonPath),
+    // `?lang=en` is a reader contract, not the default page: it keeps its own URL.
+    canonical: lang === 'en' ? explicitEnglishUrl(lessonPath) : lessonUrl(lessonPath, translated ? lang : undefined),
+    original: translated ? lessonUrl(lessonPath) : '',
     alternates,
     hub,
   };
@@ -269,8 +361,9 @@ function pageInfo(entry, lessonPath, heading, lang, markdown) {
 function lessonHead(entry, page) {
   const { canonical, title, description, heading } = page;
   const courseName = contextLabel(entry.context);
-  let breadcrumbParent = { name: 'Course catalog', url: `${ORIGIN}/catalog.html` };
-  if (entry.context && entry.context.kind === 'certification') breadcrumbParent = { name: 'Certifications', url: `${ORIGIN}/certifications.html` };
+  const labels = chrome(page.lang);
+  let breadcrumbParent = { name: page.lang === 'es' ? 'Catálogo del curso' : 'Course catalog', url: `${ORIGIN}/catalog.html` };
+  if (entry.context && entry.context.kind === 'certification') breadcrumbParent = { name: page.lang === 'es' ? 'Certificaciones' : 'Certifications', url: `${ORIGIN}/certifications.html` };
   else if (page.hub) breadcrumbParent = { name: courseName, url: ORIGIN + page.hub };
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -300,7 +393,7 @@ function lessonHead(entry, page) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: ORIGIN },
+          { '@type': 'ListItem', position: 1, name: labels.home, item: ORIGIN },
           { '@type': 'ListItem', position: 2, name: breadcrumbParent.name, item: breadcrumbParent.url },
           { '@type': 'ListItem', position: 3, name: heading, item: canonical },
         ],
@@ -308,15 +401,15 @@ function lessonHead(entry, page) {
     ],
   };
 
-  const card = lessonCard(entry, page.lang);
+  const card = lessonCard(entry, page.lang === 'es' ? 'en' : page.lang);
   return [
     `  <title>${escapeHtml(title)}</title>`,
     `  <meta name="description" content="${escapeHtml(description)}">`,
     `  <link rel="canonical" href="${escapeHtml(canonical)}">`,
-    page.lang !== 'en' && !isIndexedLanguage(page.lang) ? '  <meta name="robots" content="noindex">' : '',
+    page.lang !== 'en' && page.lang !== 'es' && !isIndexedLanguage(page.lang) ? '  <meta name="robots" content="noindex">' : '',
     `  <meta property="og:title" content="${escapeHtml(title)}">`,
     `  <meta property="og:description" content="${escapeHtml(description)}">`,
-    ...cardTags(cardUrl('lesson', entry.path, card, page.lang), card).map(tag => `  ${tag}`),
+    ...cardTags(cardUrl('lesson', entry.path, card, page.lang === 'es' ? 'en' : page.lang), card).map(tag => `  ${tag}`),
     `  <meta property="og:url" content="${escapeHtml(canonical)}">`,
     OG_LOCALES[page.lang] ? `  <meta property="og:locale" content="${escapeHtml(OG_LOCALES[page.lang])}">` : '',
     '  <meta property="og:type" content="article">',
@@ -326,25 +419,23 @@ function lessonHead(entry, page) {
   ].concat(page.alternates.map(alternate => `  <link rel="alternate" hreflang="${escapeHtml(alternate.lang)}" href="${escapeHtml(alternate.href)}">`)).filter(Boolean).join('\n');
 }
 
-function lessonHref(ref, contextParams) {
+function lessonHref(ref, contextParams, defaultLang) {
   const params = new URLSearchParams();
   const cleanPath = lessonCleanPath(ref.path);
   if (!cleanPath) params.set('path', ref.path);
   for (const name of ['track', 'fromTrack', 'learningPath', 'lang']) {
     if (contextParams && contextParams[name]) params.set(name, contextParams[name]);
   }
+  // On a Spanish-default page English keeps an explicit URL; the bare URL is Spanish.
+  if (!params.has('lang') && defaultLang && defaultLang !== 'en') params.set('lang', defaultLang);
   const query = params.toString().replace(/&/g, '&amp;');
   return `${cleanPath || '/lesson'}${query ? `?${query}` : ''}`;
 }
 
-function readEnglishMarkdown(assets, lessonPath) {
-  if (typeof assets.readMarkdown !== 'function') return null;
-  try {
-    const markdown = assets.readMarkdown(lessonPath);
-    return markdown.trim() ? markdown : null;
-  } catch (_) {
-    return null;
-  }
+// Native-Spanish fork: `es` is the local doc, so it must not reach the network reader.
+function readTranslationResult(lang, lessonPath) {
+  if (lang === 'es') return Promise.resolve({ markdown: null, stale: false });
+  return readTranslationFromSource(lang, lessonPath);
 }
 
 function readLessonCode(assets, lessonPath) {
@@ -357,16 +448,17 @@ function readLessonCode(assets, lessonPath) {
   }
 }
 
-function renderBody(markdown, heading, blocks) {
+function renderBody(markdown, heading, blocks, spanishLessonPath) {
   if (!markdown) return null;
-  return { markdown, html: `<h1>${escapeHtml(heading)}</h1>` + parseMd(markdown, { renderCode: prerenderedCode(blocks) }).replace(/<h1 id="[^"]*">[\s\S]*?<\/h1>/, '') };
+  return { markdown, html: `<h1>${escapeHtml(heading)}</h1>` + parseMd(markdown, { renderCode: prerenderedCode(blocks), spanishLessonPath }).replace(/<h1 id="[^"]*">[\s\S]*?<\/h1>/, '') };
 }
 
-function languageLinks(page, lessonPath, contextParams) {
+function languageLinks(page, lessonPath, contextParams, defaultLang) {
   const languages = page.alternates.map(alternate => alternate.lang).filter(lang => lang !== 'x-default');
   if (languages.length < 2) return '';
-  return `          <nav class="lesson-languages" aria-label="Read this lesson in another language">${languages.map(lang => {
-    const href = lessonHref({ path: lessonPath }, Object.assign({}, contextParams, { lang: lang === 'en' ? '' : lang }));
+  return `          <nav class="lesson-languages" aria-label="${chrome(page.lang).languageNav}">${languages.map(lang => {
+    // The default reader has no lang parameter; every other language keeps its own.
+    const href = lessonHref({ path: lessonPath }, Object.assign({}, contextParams, { lang: lang === defaultLang ? '' : lang }));
     const current = lang === page.lang ? ' aria-current="page"' : '';
     return `<a href="${href}" hreflang="${escapeHtml(lang)}" lang="${escapeHtml(lang)}"${current}>${escapeHtml(NATIVE_NAMES[lang] || lang)}</a>`;
   }).join(' ')}</nav>`;
@@ -374,6 +466,7 @@ function languageLinks(page, lessonPath, contextParams) {
 
 function lessonFallback(entry, lessonPath, contextParams, page, body) {
   const heading = page.heading;
+  const defaultLang = page.defaultLang || (page.lang === 'en' ? 'en' : 'es');
   const trackId = contextParams && contextParams.track;
   const trackNavigation = trackId && entry.navigationByTrack && entry.navigationByTrack[trackId];
   const navigation = trackNavigation || entry;
@@ -384,11 +477,12 @@ function lessonFallback(entry, lessonPath, contextParams, page, body) {
     ? entry.sourceUrl
     : '';
   const links = [];
-  if (previous) links.push(`<a class="lesson-nav-btn prev" href="${lessonHref(previous, contextParams)}"><span class="nav-label">&larr; Previous</span><span class="nav-title">${escapeHtml(previous.title)}</span></a>`);
-  if (next) links.push(`<a class="lesson-nav-btn next" href="${lessonHref(next, contextParams)}"><span class="nav-label">Next &rarr;</span><span class="nav-title">${escapeHtml(next.title)}</span></a>`);
+  const labels = chrome(page.lang);
+  if (previous) links.push(`<a class="lesson-nav-btn prev" href="${lessonHref(previous, contextParams, defaultLang)}"><span class="nav-label">${labels.previous}</span><span class="nav-title">${escapeHtml(previous.title)}</span></a>`);
+  if (next) links.push(`<a class="lesson-nav-btn next" href="${lessonHref(next, contextParams, defaultLang)}"><span class="nav-label">${labels.next}</span><span class="nav-title">${escapeHtml(next.title)}</span></a>`);
   const excerpt = entry.excerpt || entry.description;
   const certification = entry.context && entry.context.kind === 'certification';
-  const disclaimer = certification ? entry.context.disclaimer : '';
+  const disclaimer = certification ? (entry.context.disclaimer || '') : '';
   const summary = body ? [body.html] : [
     `          <h1>${escapeHtml(heading)}</h1>`,
     excerpt ? `          <p class="motto">${escapeHtml(excerpt)}</p>` : '',
@@ -401,53 +495,56 @@ function lessonFallback(entry, lessonPath, contextParams, page, body) {
   return [
     '        <article class="lesson-article lesson-seo-fallback" data-server-rendered="true">',
     `          <p class="lesson-meta-tag">${escapeHtml(context)}</p>`,
-    disclaimer ? `          <aside class="cert-notice lesson-cert-notice" aria-label="Independent certification preparation"><strong>Independent preparation</strong><p>${escapeHtml(disclaimer)}</p></aside>` : '',
+    disclaimer ? `          <aside class="cert-notice lesson-cert-notice" aria-label="${labels.certNav}"><strong>${labels.certTitle}</strong><p>${escapeHtml(disclaimer)}</p></aside>` : '',
     ...summary,
-    `          <p>This free lesson is part of the AI Engineering from Scratch curriculum. Read the full explanation, run the lesson code, and verify the result in the interactive reader or from the repository source.</p>`,
-    '          <p><a href="catalog.html">Browse the complete course catalog</a>' + (sourceUrl ? ` or <a href="${escapeHtml(sourceUrl)}">open this lesson on GitHub</a>` : '') + '.</p>',
-    languageLinks(page, lessonPath, contextParams),
-    links.length ? `          <nav class="lesson-nav-bottom" aria-label="Lesson navigation">${links.join('')}</nav>` : '',
+    `          <p>${labels.helper}</p>`,
+    `          <p><a href="catalog.html">${labels.catalogLink}</a>` + (sourceUrl ? ` ${page.lang === 'es' ? 'o' : 'or'} <a href="${escapeHtml(sourceUrl)}">${labels.sourceLink}</a>` : '') + '.</p>',
+    languageLinks(page, lessonPath, contextParams, defaultLang),
+    links.length ? `          <nav class="lesson-nav-bottom" aria-label="${labels.navLabel}">${links.join('')}</nav>` : '',
     '        </article>',
     embedded,
   ].filter(Boolean).join('\n');
 }
 
-function sheetLinks(lessonPath, sheets) {
+function sheetLinks(lessonPath, sheets, lang) {
   const list = sheets && Object.prototype.hasOwnProperty.call(sheets, lessonPath) && Array.isArray(sheets[lessonPath]) ? sheets[lessonPath] : [];
   const links = list
     .filter(item => item && typeof item.title === 'string' && /^\/cheatsheets\/[a-z0-9-]+$/.test(item.href || ''))
     .map(item => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.title)}</a>`);
-  return links.length ? `        <p class="lesson-hub-terms"><span>Cheat sheets:</span> ${links.join(', ')}</p>` : '';
+  return links.length ? `        <p class="lesson-hub-terms"><span>${chrome(lang).cheatSheets}</span> ${links.join(', ')}</p>` : '';
 }
 
-function practiceLinks(lessonPath, practice) {
+function practiceLinks(lessonPath, practice, lang) {
   const list = practice && Object.prototype.hasOwnProperty.call(practice, lessonPath) && Array.isArray(practice[lessonPath]) ? practice[lessonPath] : [];
   const links = list
     .filter(item => item && typeof item.title === 'string' && /^\/practice\/[a-z0-9-]+$/.test(item.href || ''))
     .map(item => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.title)}</a>`);
-  return links.length ? `        <p class="lesson-hub-terms lesson-practice"><span>Practice this:</span> ${links.join(', ')}</p>` : '';
+  return links.length ? `        <p class="lesson-hub-terms lesson-practice"><span>${chrome(lang).practice}</span> ${links.join(', ')}</p>` : '';
 }
 
 function lessonHubLinks(entry, page, lessonTerms, sheets, practice) {
-  if (!page.hub || page.lang !== 'en') return '';
+  // The hub block belongs to the default reader page only: on a Spanish-default
+  // page that is Spanish, never the explicit `?lang=en` reader.
+  if (!page.hub || page.lang !== page.defaultLang) return '';
   const terms = lessonTerms && Object.prototype.hasOwnProperty.call(lessonTerms, entry.path) && Array.isArray(lessonTerms[entry.path])
     ? lessonTerms[entry.path]
     : [];
   const links = terms
     .filter(item => item && typeof item.term === 'string' && /^\/glossary[/#][a-z0-9-]+$/.test(item.href || ''))
     .map(item => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.term)}</a>`);
+  const labels = chrome(page.lang);
   return [
-    '      <nav class="lesson-hub-links" aria-label="Phase and glossary links">',
-    `        <ol class="lesson-hub-trail"><li><a href="/">Home</a></li><li><a href="${escapeHtml(page.hub)}">${escapeHtml(contextLabel(entry.context))}</a></li><li aria-current="page">${escapeHtml(page.heading)}</li></ol>`,
-    links.length ? `        <p class="lesson-hub-terms"><span>Terms in this lesson:</span> ${links.join(', ')}</p>` : '',
-    sheetLinks(entry.path, sheets),
-    practiceLinks(entry.path, practice),
+    `      <nav class="lesson-hub-links" aria-label="${labels.hubNav}">`,
+    `        <ol class="lesson-hub-trail"><li><a href="/">${labels.home}</a></li><li><a href="${escapeHtml(page.hub)}">${escapeHtml(contextLabel(entry.context))}</a></li><li aria-current="page">${escapeHtml(page.heading)}</li></ol>`,
+    links.length ? `        <p class="lesson-hub-terms"><span>${labels.terms}</span> ${links.join(', ')}</p>` : '',
+    sheetLinks(entry.path, sheets, page.lang),
+    practiceLinks(entry.path, practice, page.lang),
     '      </nav>',
   ].filter(Boolean).join('\n');
 }
 
 function errorPage(title, message) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex"><title>${escapeHtml(title)} - AI Engineering from Scratch</title></head><body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><nav aria-label="Recovery links"><ul><li><a href="/catalog.html">Course catalog</a></li><li><a href="/sitemap.xml">Sitemap</a></li><li><a href="/llms.txt">Agent curriculum index</a></li></ul></nav></main></body></html>`;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex"><title>${escapeHtml(title)} - AI Engineering from Scratch</title></head><body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><nav aria-label="Enlaces para continuar"><ul><li><a href="/catalog.html">Catálogo del curso</a></li><li><a href="/sitemap.xml">Mapa del sitio</a></li><li><a href="/llms.txt">Índice del currículo para agentes</a></li></ul></nav></main></body></html>`;
 }
 
 function send(res, method, status, body, cacheControl, type = 'text/html') {
@@ -513,7 +610,7 @@ function normalizedLessonLocation(req, lessonPath, entry, assets, cleanRequest) 
 
   if (hasQuery(req, 'lang')) {
     const lang = queryValue(req, 'lang');
-    if (!certificationLesson && lang !== 'en' && validLanguageCode(lang) && listedValue(assets.languageCodes, lang)) {
+    if (!certificationLesson && validLanguageCode(lang) && listedValue(assets.languageCodes, lang)) {
       params.set('lang', lang);
     } else {
       needsRedirect = true;
@@ -556,13 +653,22 @@ function sendRedirect(res, method, location) {
 }
 
 function localizedTemplate(template, lang) {
-  if (lang === 'en') return template;
-  if ((template.match(/<html lang="en"/g) || []).length !== 1) throw new Error('template-html-lang');
-  return template.replace('<html lang="en"', `<html lang="${escapeHtml(lang)}" dir="${RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr'}"`);
+  if ((template.match(/<html\b/g) || []).length !== 1) throw new Error('template-html-lang');
+  const opening = /<html\b[^>]*>/.exec(template)[0];
+  const dir = RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr';
+  const langAttribute = `lang="${escapeHtml(lang)}"`;
+  // Keep the template's own `data-theme`; the served language gets `lang` then `dir`.
+  const withLang = /\blang=/.test(opening)
+    ? opening.replace(/\blang="[^"]*"/, langAttribute)
+    : opening.replace('>', ` ${langAttribute}>`);
+  const withDir = /\sdir=/.test(withLang)
+    ? withLang.replace(/\sdir="[^"]*"/, ` dir="${dir}"`)
+    : withLang.replace(langAttribute, `${langAttribute} dir="${dir}"`);
+  return template.replace(opening, withDir);
 }
 
 function sendUnavailable(res, method) {
-  send(res, method, 500, errorPage('Lesson page unavailable', 'The lesson page could not be assembled. Continue from the course catalog while this page is restored.'), 'no-store');
+  send(res, method, 500, errorPage('Lección no disponible', 'No se pudo generar la página de la lección. Mientras se restablece, puedes seguir desde el catálogo del curso.'), 'no-store');
 }
 
 function createHandler(options) {
@@ -571,19 +677,19 @@ function createHandler(options) {
     : loadProductionAssets;
   const readTranslation = options && typeof options.readTranslation === 'function'
     ? options.readTranslation
-    : readTranslationFromSource;
+    : readTranslationResult;
   return function lessonHandler(req, res) {
     const method = String(req.method || 'GET').toUpperCase();
     if (method !== 'GET' && method !== 'HEAD') {
       res.setHeader('Allow', 'GET, HEAD');
-      send(res, method, 405, errorPage('Method not allowed', 'Use GET or HEAD for lesson pages.'), 'no-store');
+      send(res, method, 405, errorPage('Método no permitido', 'Usa GET o HEAD para consultar las lecciones.'), 'no-store');
       return;
     }
 
     const cleanRequest = cleanRequestPath(req);
     const queryPath = queryValue(req, 'path');
     if (!cleanRequest && !validLessonPath(queryPath)) {
-      send(res, method, 404, errorPage('Lesson not found', 'This lesson path does not exist. Use the catalog, sitemap, or agent curriculum index to continue.'), 'no-store');
+      send(res, method, 404, errorPage('Lección no encontrada', 'Esta ruta no existe. Consulta el catálogo, el mapa del sitio o el índice del currículo para agentes.'), 'no-store');
       return;
     }
     try {
@@ -597,7 +703,7 @@ function createHandler(options) {
         ? manifest.lessons[lessonPath]
         : null;
       if (!entry || entry.path !== lessonPath || !entry.title) {
-        send(res, method, 404, errorPage('Lesson not found', 'This lesson path is not part of the current curriculum. Use the catalog, sitemap, or agent curriculum index to continue.'), 'no-store');
+        send(res, method, 404, errorPage('Lección no encontrada', 'Esta ruta no forma parte del currículo actual. Consulta el catálogo, el mapa del sitio o el índice del currículo para agentes.'), 'no-store');
         return;
       }
       const normalized = normalizedLessonLocation(req, lessonPath, entry, assets, Boolean(cleanRequest));
@@ -611,7 +717,13 @@ function createHandler(options) {
         if (normalized.params.has(name)) contextParams[name] = normalized.params.get(name);
       }
       const heading = lessonHeading(entry, manifest);
-      const english = readEnglishMarkdown(assets, lessonPath);
+      // Native-Spanish fork: the default body is the local Spanish doc when present;
+      // `?lang=en` serves the English source and `?lang=<code>` the published translation.
+      const spanish = readSpanish(assets, lessonPath);
+      const english = readEnglish(assets, lessonPath);
+      const defaultLang = spanish ? 'es' : 'en';
+      const lang = contextParams.lang;
+      const local = spanish || english;
       const accept = req.headers && req.headers.accept;
       const markdownRequested = representation(accept) === 'text/markdown';
       const respond = function (markdown, servedLang, cacheControl) {
@@ -623,11 +735,11 @@ function createHandler(options) {
         }
         if (markdownRequested && !quality(accept, 'text/html')) {
           res.setHeader('Vary', 'Accept, Accept-Encoding');
-          problem({ method }, res, 406, 'representation_not_supported', 'This lesson has no Markdown source. Request text/html.');
+          problem({ method }, res, 406, 'representation_not_supported', 'Esta lección no tiene un archivo Markdown. Solicita text/html.');
           return;
         }
-        const page = pageInfo(entry, lessonPath, heading, servedLang, markdown);
-        const body = renderBody(markdown, page.heading, readLessonCode(assets, lessonPath));
+        const page = pageInfo(entry, lessonPath, heading, servedLang, markdown, defaultLang);
+        const body = renderBody(markdown, page.heading, readLessonCode(assets, lessonPath), servedLang === 'es' ? lessonPath : null);
         let html = replaceMarkedRegion(localizedTemplate(template, servedLang), SEO_START, SEO_END, lessonHead(entry, page));
         html = replaceMarkedRegion(html, FALLBACK_START, FALLBACK_END, lessonFallback(entry, lessonPath, contextParams, page, body));
         html = replaceMarkedRegion(html, HUBS_START, HUBS_END, lessonHubLinks(entry, page, assets.lessonTerms, assets.cheatsheets, assets.practice));
@@ -636,18 +748,23 @@ function createHandler(options) {
         res.setHeader('Content-Language', servedLang);
         send(res, method, 200, html, cacheControl);
       };
-      const lang = contextParams.lang;
-      if (!translationsOf(entry).includes(lang)) {
+      const defaultBody = spanish || english;
+      // `?lang=en` on a lesson without a published translation still asks for English.
+      if (lang === 'en' && english) {
         respond(english, 'en', PAGE_CACHE);
+        return;
+      }
+      if (!translationsOf(entry).includes(lang)) {
+        respond(defaultBody, defaultLang, PAGE_CACHE);
         return;
       }
       return Promise.resolve()
         .then(function () { return readTranslation(lang, lessonPath); })
-        .catch(function () { return null; })
-        .then(function (result) {
-          const markdown = result && typeof result === 'object' ? result.markdown : result;
-          if (typeof markdown === 'string' && markdown.trim() && markdown !== english) respond(markdown, lang, result.stale ? RETRY_CACHE : TRANSLATED_CACHE);
-          else respond(english, 'en', RETRY_CACHE);
+        .then(function (translation) { return translation; }, function () { return null; })
+        .then(function (translation) {
+          const markdown = translation && typeof translation === 'object' ? translation.markdown : translation;
+          if (typeof markdown === 'string' && markdown.trim() && markdown !== local) respond(markdown, lang, translation.stale ? RETRY_CACHE : TRANSLATED_CACHE);
+          else respond(defaultBody, defaultLang, RETRY_CACHE);
         })
         .catch(function () { sendUnavailable(res, method); });
     } catch (_) {

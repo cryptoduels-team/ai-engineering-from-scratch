@@ -1,45 +1,45 @@
-# Parse the capability request
+# Analiza la solicitud de capacidades
 
-**Stage 1 of 4.** Rust. Plan about 2 hours.
+**Etapa 1 de 4.** Rust. Calcula unas 2 horas.
 
-Represent the threat model as four explicit booleans: untrusted code, secret-bearing host, denied network and required kernel separation. Reject unknown keys and ambiguous boolean values. A policy evaluator is only as useful as the request it actually understood.
+Representa el modelo de amenaza con cuatro booleanos explícitos: código no confiable, host con secretos, red denegada y separación de kernel requerida. Rechaza las claves desconocidas y los valores booleanos ambiguos. Un evaluador de políticas es tan útil como la solicitud que de verdad entendió.
 
 ```figure
 pj-sandbox-ladder-1
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn needs(text:&str)->Result<Needs,Error>
 ```
 
-Primary reference: [Official reference](https://docs.docker.com/engine/security/).
+Referencia principal: [Referencia oficial](https://docs.docker.com/engine/security/).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Docker for AI](../../../../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md).
+Antes de codificar, revisa [Pertenencia y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Docker para IA](../../../../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md).
 
-Write the threat requirement as booleans before selecting a runtime. Here network=true means network denial is required, and host_kernel=true means a separate kernel is required. Neither name grants access.
+Escribe el requisito de amenaza como booleanos antes de elegir un entorno de ejecución. Aquí network=true significa que se exige denegar la red, y host_kernel=true significa que se exige un kernel separado. Ninguno de los dos nombres concede acceso.
 
 ```text
 untrusted=true,secrets=true,network=true,host_kernel=false
 required: filesystem boundary + denied network
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Reject duplicate keys and values other than exact true/false. Do not guess what network=yes means.
+Rechaza las claves duplicadas y los valores distintos de true/false exactos. No adivines qué significa network=yes.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py sandbox-ladder --init learning-artifacts/sandbox-ladder
 python3 scripts/project_test.py sandbox-ladder --stage 1 --path learning-artifacts/sandbox-ladder
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Which additional requirement would make a shared-kernel container insufficient?
+¿Qué requisito adicional haría insuficiente a un contenedor de kernel compartido?

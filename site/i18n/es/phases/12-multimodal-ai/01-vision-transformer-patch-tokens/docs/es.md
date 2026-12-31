@@ -2,10 +2,10 @@
 
 > Antes de cualquier cosa multimodal, una imagen tiene que convertirse en una secuencia de tokens que un transformer pueda digerir. El artículo de ViT de 2020 respondió a esto con parches de 16x16 píxeles, una proyección lineal y un embedding de posición. Cinco años después, todos los modelos frontera de 2026 (Claude Opus 4.7 con 2576px nativos, Gemini 3.1 Pro, Qwen3.5-Omni) siguen empezando así — el codificador cambió de ViT a DINOv2 a SigLIP 2, se añadieron register tokens, el esquema posicional pasó a ser 2D-RoPE, pero la primitiva se mantuvo. Esta lección recorre el pipeline de tokens de parche de principio a fin y lo construye en Python de stdlib para que el resto de la Fase 12 tenga un modelo mental concreto de los "tokens visuales."
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, tokenizador de parches + calculadora de geometría)
-**Prerequisites:** Fase 7 (Transformers), Fase 4 (Visión por computadora)
-**Time:** ~120 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, tokenizador de parches + calculadora de geometría)
+**Prerrequisitos:** Fase 7 (Transformers), Fase 4 (Visión por computadora)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 

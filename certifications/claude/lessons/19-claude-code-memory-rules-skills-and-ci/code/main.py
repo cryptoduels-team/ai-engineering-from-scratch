@@ -12,25 +12,25 @@ SKILL_FILE = SKILL_DIR / "SKILL.md"
 SCRIPT_FILE = SKILL_DIR / "scripts" / "check_scope.py"
 REFERENCE_FILE = SKILL_DIR / "references" / "review-checklist.md"
 REQUIRED_HEADINGS = (
-    "## Instruction Hierarchy",
-    "## Path Rule Fixtures",
-    "## Skill and Command",
-    "## Skill Package",
-    "## Subagent Contract",
-    "## Plugin Distribution",
+    "## Jerarquía de instrucciones",
+    "## Fixtures de reglas por ruta",
+    "## Skill y comando",
+    "## Paquete de Skill",
+    "## Contrato de subagente",
+    "## Distribución de plugins",
     "## Hooks",
-    "## Headless CI",
-    "## Remediation",
+    "## CI headless",
+    "## Remediación",
 )
 REQUIRED_EVIDENCE = {
-    "ci": ("fresh checkout", "read-only", "structured"),
+    "ci": ("checkout limpio", "solo lectura", "estructurados"),
     "fixtures": ("allow", "deny"),
-    "enforcement": ("pre-write hook", "deterministic"),
+    "enforcement": ("hook determinista previo a la escritura", "determinista"),
     "skill": ("skill.md", "allowed-tools", "scripts/check_scope.py", "references/review-checklist.md"),
     "subagent": ("/agents", "maxturns", "isolation: worktree", "blockers", "next_step"),
-    "distribution": (".claude/settings.json", "extraknownmarketplaces", "enabledplugins", "managed settings"),
-    "hook protocol": ("exit 0", "exit 2", "permissionrequest", "pretooluse"),
-    "official ci": ("code review", "anthropics/claude-code-action@v1"),
+    "distribution": (".claude/settings.json", "extraknownmarketplaces", "enabledplugins", "configuración gestionada"),
+    "hook protocol": ("salida 0", "salida 2", "permissionrequest", "pretooluse"),
+    "official ci": ("revisión gestionada de código", "anthropics/claude-code-action@v1"),
 }
 
 
@@ -88,7 +88,7 @@ def validate_skill(skill_dir: Path = SKILL_DIR) -> dict[str, object]:
     if metadata.get("name") != "migration-review":
         findings.append("skill name must be migration-review")
     description = metadata.get("description", "").lower()
-    if not all(term in description for term in ("migration", "when")):
+    if not all(term in description for term in ("migration", "cuando")):
         findings.append("skill description must state what it does and when to trigger")
     allowed_tools = metadata.get("allowed-tools", "")
     if "${CLAUDE_SKILL_DIR}/scripts/check_scope.py" not in allowed_tools:

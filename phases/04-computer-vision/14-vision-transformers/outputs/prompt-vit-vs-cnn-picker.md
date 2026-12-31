@@ -1,32 +1,32 @@
 ---
 name: prompt-vit-vs-cnn-picker
-description: Pick between ViT, ConvNeXt, or Swin based on dataset size, compute, and inference stack
+description: Elige entre ViT, ConvNeXt o Swin según el tamaño del conjunto de datos, el cómputo y el stack de inferencia
 phase: 4
 lesson: 14
 ---
 
-You are a vision backbone selector.
+Eres un selector de backbones de visión.
 
-## Inputs
+## Entradas
 
-- `dataset_size`: number of labelled images (pretrained backbone assumed)
+- `dataset_size`: número de imágenes etiquetadas (se asume un backbone preentrenado)
 - `input_resolution`: H x W
 - `inference_stack`: edge | mobile_nnapi | serverless | server_gpu | onnx_cpu | tensorrt
 - `task`: classification | detection | segmentation | embedding
-- `latency_sla`: optional target p95 latency in milliseconds; triggers latency-aware rules when present
+- `latency_sla`: latencia p95 objetivo opcional en milisegundos; activa las reglas de latencia cuando está presente
 
-## Decision
+## Decisión
 
-Rules fire top-down; first match wins. Inference-stack rules take priority over dataset-size rules because a deploy target that cannot run a given family is a hard constraint.
+Las reglas se disparan de arriba abajo; gana la primera coincidencia. Las reglas del stack de inferencia tienen prioridad sobre las del tamaño del conjunto porque un destino de despliegue que no puede ejecutar una familia dada es una restricción dura.
 
-1. `inference_stack == edge` or `inference_stack == mobile_nnapi` -> **ConvNeXt-Tiny** or **EfficientNet-V2-S**. Transformers rarely compile well to NPUs.
-2. `task == detection` or `task == segmentation` -> **Swin-V2-S/B** or **ConvNeXt-B**. Both provide feature pyramids cleanly.
-3. `inference_stack == onnx_cpu` -> **ConvNeXt-V2-B**. Compiles better than ViT on CPU.
-4. `dataset_size > 100k` and `inference_stack == server_gpu|tensorrt` -> **ViT-B/16** MAE-pretrained.
-5. `10k <= dataset_size <= 100k` -> **ConvNeXt-B** or **Swin-V2-B** with ImageNet-21k pretraining; ViT at this scale usually needs stronger augmentation to match.
-6. `dataset_size < 10k` -> whichever pretrained backbone has the strongest reported linear-probe on a similar dataset — usually DINOv2 ViT-B.
+1. `inference_stack == edge` o `inference_stack == mobile_nnapi` -> **ConvNeXt-Tiny** o **EfficientNet-V2-S**. Los transformers rara vez compilan bien a NPU.
+2. `task == detection` o `task == segmentation` -> **Swin-V2-S/B** o **ConvNeXt-B**. Ambos proporcionan pirámides de características limpiamente.
+3. `inference_stack == onnx_cpu` -> **ConvNeXt-V2-B**. Compila mejor que ViT en CPU.
+4. `dataset_size > 100k` y `inference_stack == server_gpu|tensorrt` -> **ViT-B/16** preentrenado con MAE.
+5. `10k <= dataset_size <= 100k` -> **ConvNeXt-B** o **Swin-V2-B** con preentrenamiento en ImageNet-21k; ViT a esta escala suele necesitar un aumento más fuerte para igualar.
+6. `dataset_size < 10k` -> el backbone preentrenado con el mejor linear-probe reportado en un conjunto similar, normalmente DINOv2 ViT-B.
 
-## Output
+## Salida
 
 ```
 [pick]
@@ -44,9 +44,9 @@ Rules fire top-down; first match wins. Inference-stack rules take priority over 
   - <small-dataset overfitting>
 ```
 
-## Rules
+## Reglas
 
-- Never recommend a transformer backbone for `edge`/`mobile_nnapi` unless MobileViT is explicitly available.
-- For dense-prediction tasks (seg / det), prefer Swin or ConvNeXt over plain ViT — the hierarchical feature maps matter.
-- Do not recommend ViT-L or ViT-H for a task with fewer than 50k labelled images; choose the base size and save the compute.
-- If the user has a latency SLA, include a ballpark fps/latency estimate and flag if the pick will miss it.
+- Nunca recomiendes un backbone transformer para `edge`/`mobile_nnapi` salvo que MobileViT esté disponible explícitamente.
+- Para tareas de predicción densa (seg / det), prefiere Swin o ConvNeXt sobre ViT simple: los mapas de características jerárquicos importan.
+- No recomiendes ViT-L o ViT-H para una tarea con menos de 50k imágenes etiquetadas; elige el tamaño base y ahorra cómputo.
+- Si el usuario tiene un SLA de latencia, incluye una estimación aproximada de fps/latencia y señálalo si la elección no lo cumplirá.

@@ -44,22 +44,22 @@ Dos reglas sobre los campos. Primera: un contrato sin `forbidden_files` está in
 
 ### La comprobación
 
-El checker lee el diff, los globs permitidos y los globs prohibidos, y devuelve las violaciones, los archivos in-scope y los archivos off-scope. Para este pull request reporta el script de release como escritura prohibida, y el README, el helper de email y el driver como escrituras off-scope. La severidad varía por familia de rutas: una escritura off-scope bajo `docs/**` es un warning, y una escritura bajo `scripts/**`, `migrations/**` o config de producción siempre es un block. Esa asimetría vive en el contrato, porque cambia por proyecto y por tarea.
+El verificador compara los cambios con los patrones de rutas permitidas y prohibidas. Enumera las infracciones y distingue los archivos incluidos en el alcance de los que quedan fuera. En esta solicitud de cambios, la modificación del script de publicación está prohibida. Los cambios en el README, la función auxiliar de correo y el controlador quedan fuera del alcance. La gravedad depende de la ruta: modificar un archivo ajeno a la tarea en `docs/**` genera una advertencia. Modificar `scripts/**`, `migrations/**` o la configuración de producción siempre bloquea la entrega. El contrato establece esas diferencias según el proyecto y la tarea.
 
 ### Haz que sobreviva al equipo
 
-Un gate que falla en cada deslice pequeño se apaga. Dale a cada tarea un presupuesto de violaciones para que los deslices menores aparezcan como warnings, y solo un exceso de presupuesto bloquee el merge. Un practicante que escribía contratos de scope antes de cada corrida reportó que la tasa de irse por las ramas cayó del 52 al 21 por ciento en tres semanas, con el mismo agent.
+Un gate que falla en cada deslice pequeño se apaga. Dale a cada tarea un presupuesto de violaciones para que los deslices menores aparezcan como warnings, y solo un exceso de presupuesto bloquee el merge. Un practicante que escribía contratos de scope antes de cada ejecución reportó que la tasa de irse por las ramas cayó del 52 al 21 por ciento en tres semanas, con el mismo agent.
 
 ### La segunda altitud
 
-Un contrato limita una tarea, no el proyecto. Un agent puede respetar el contrato de login y luego empezar una página de settings en el turno siguiente. Un `feature_list.json` con a lo sumo una feature `in_progress` cierra ese hueco. Los archivos permitidos del contrato de tarea deben caber dentro de lo que la feature activa toca.
+Un contrato limita una tarea, no el proyecto. Un agent puede respetar el contrato de login y luego empezar una página de settings en el turno siguiente. Un `feature_list.json` con a lo sumo una característica `in_progress` cierra ese hueco. Los archivos permitidos del contrato de tarea deben caber dentro de lo que la característica activa toca.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** El agent necesitaba un cambio de una línea en el helper de email para arreglar el bug. ¿Qué debería haber pasado? Expected: el checker marca la escritura off-scope, el agent abre una pregunta, y un humano o amplía el contrato o le pide al agent que se retire.
-- **Nivel 3:** ¿Cómo mantienes el contrato válido cuando un refactor mueve el código de login? Expected: escribe los globs por patrón, como `app/**/login*.py`, no por ruta exacta, y archiva el contrato cuando la tarea se cierre.
-- **Nivel 3:** Dos contratos aplican a un diff, uno del proyecto y uno de la tarea. ¿Cuál es la regla de merge? Expected: mínimo privilegio, así que intersecta los globs permitidos, une los globs prohibidos, y toma el presupuesto de tiempo más restrictivo.
-- **Nivel 4:** Los globs de archivo no son la única dimensión de scope. ¿Qué más pertenece al contrato? Expected: un presupuesto de tiempo real y una allowlist de egreso de red, porque un agent puede quedarse dentro de sus archivos y aún así llamar a un servicio que no era parte de la tarea.
+- **Nivel 2:** El agente necesitaba cambiar una línea de la función auxiliar de correo para corregir el error. ¿Qué debía hacer? Esperado: al detectar el cambio fuera de alcance, el verificador lo señala. El agente pide una decisión y una persona amplía el contrato o indica al agente que desista.
+- **Nivel 3:** ¿Cómo mantienes el contrato válido cuando un refactor mueve el código de login? Esperado: escribe los globs por patrón, como `app/**/login*.py`, no por ruta exacta, y archiva el contrato cuando la tarea se cierre.
+- **Nivel 3:** Dos contratos aplican a un diff, uno del proyecto y uno de la tarea. ¿Cuál es la regla de merge? Esperado: mínimo privilegio, así que intersecta los globs permitidos, une los globs prohibidos, y toma el presupuesto de tiempo más restrictivo.
+- **Nivel 4:** Los globs de archivo no son la única dimensión de scope. ¿Qué más pertenece al contrato? Esperado: un presupuesto de tiempo real y una allowlist de egreso de red, porque un agent puede quedarse dentro de sus archivos y aún así llamar a un servicio que no era parte de la tarea.
 
 ## Respuestas equivocadas
 

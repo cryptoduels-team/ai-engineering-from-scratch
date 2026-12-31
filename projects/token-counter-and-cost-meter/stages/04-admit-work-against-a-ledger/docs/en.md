@@ -1,26 +1,26 @@
-# Admit work against a ledger
+# Consulta el registro de gastos antes de aceptar más trabajo
 
-**Stage 4 of 4.** Rust. Plan about 2 hours.
+**Etapa 4 de 4.** Rust. Planifica unas 2 horas.
 
-Reserve a quoted amount only if spent plus quote is within the configured limit. An exact boundary is accepted; a rejected reservation never mutates the ledger. This example is single-process accounting and does not claim concurrent distributed guarantees.
+Reserva un monto cotizado solo si el gasto más la cotización cabe dentro del límite configurado. Un límite exacto se acepta; una reserva rechazada nunca modifica el libro de cuentas. Este ejemplo es contabilidad de un solo proceso y no promete garantías distribuidas concurrentes.
 
 ```figure
 pj-token-counter-and-cost-meter-4
 ```
 
-## Implementation boundary
+## Límite de implementación
 
 ```rust
 pub fn reserve(spent:&mut u64,quote:u64,limit:u64)->Result<u64,Error>
 ```
 
-Primary reference: [Official reference](https://doc.rust-lang.org/std/primitive.u64.html#method.checked_mul).
+Referencia principal: [Referencia oficial](https://doc.rust-lang.org/std/primitive.u64.html#method.checked_mul).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Tokenizers](../../../../../phases/10-llms-from-scratch/01-tokenizers/docs/en.md). Complete [stage 3](../../03-price-with-checked-integers/docs/en.md) first.
+Antes de programar, repasa [Propiedad y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Tokenizadores](../../../../../phases/10-llms-from-scratch/01-tokenizers/docs/en.md). Completa primero la [etapa 3](../../03-price-with-checked-integers/docs/en.md).
 
-Replay reservations against recorded usage. The first Orchard request reserves 600 and settles 260, releasing 340. A later request requiring 1,500 is blocked when only 430 remains. Saved JSON retains request ids and all settlement fields.
+Repite las reservas contra el uso grabado. La primera solicitud de Orchard reserva 600 y liquida 260, liberando 340. Una solicitud posterior que requiere 1.500 queda bloqueada cuando solo quedan 430. El JSON guardado conserva los ids de solicitud y todos los campos de liquidación.
 
 ```text
 limit=1000
@@ -29,24 +29,24 @@ request 2 actual=310 -> spent=570
 remaining=430; larger reservation -> blocked
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-A settlement must record actual usage even when it exceeds the estimate. Mark an overrun explicitly; do not hide it by capping the billed cost.
+Una liquidación debe registrar el uso real aunque supere la estimación. Marca explícitamente un exceso; no lo ocultes limitando el costo facturado.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py token-counter-and-cost-meter --stage 4 --path learning-artifacts/token-counter-and-cost-meter
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando aprueben las etapas acumulativas, ejecuta tu artefacto con la muestra original desde la raíz del repositorio:
 
 ```bash
 python3 learning-artifacts/token-counter-and-cost-meter/usage.py projects/token-counter-and-cost-meter/examples/usage.json --out usage-ledger.json
 ```
 
-Rates are explicit fixture inputs in integer nano-dollars per token, not current provider prices. usage.py normalizes recorded usage JSON and delegates checked arithmetic to Rust. Its ledger is a sequential replay saved with --out; it is not a live billing service or concurrent reservation store.
+Las tarifas son entradas de fixture explícitas en nanodólares enteros por token, no precios actuales de proveedores. `usage.py` normaliza el uso grabado en JSON y delega la aritmética verificada en Rust. Su libro de cuentas es una repetición secuencial guardada con `--out`; no es un servicio de facturación en vivo ni un almacén de reservas concurrentes.
 
-## Investigate next
+## Investiga a continuación
 
-Which fields can the agent-budget-planner reuse without confusing a quote with actual usage?
+¿Qué campos puede reutilizar el planificador de presupuesto para agentes sin confundir una cotización con el uso real?

@@ -1,68 +1,68 @@
 {
   "schemaVersion": 1,
   "id": "agent-skills",
-  "title": "Agent Skills Engineering",
-  "summary": "Build, route, secure, evaluate, package, and verify Agent Skills in real hosts.",
+  "title": "Ingeniería de Agent Skills",
+  "summary": "Construye, enruta, asegura, evalúa, empaqueta y verifica Agent Skills en hosts reales.",
   "estimatedMinutes": 570,
   "stateFile": "AGENT-SKILLS-LEARNING.md",
   "prerequisites": [
     {
       "type": "knowledge",
       "required": true,
-      "title": "Files, Python, and the command line",
-      "description": "You can edit a text file, inspect a directory, and run a Python command. No agent framework experience is required."
+      "title": "Archivos, Python y la línea de comandos",
+      "description": "Puedes editar un archivo de texto, inspeccionar un directorio y ejecutar un comando de Python. No se requiere experiencia con frameworks de agentes."
     },
     {
       "type": "software",
       "required": true,
-      "title": "Node.js, npx, and Python 3 for real labs",
-      "description": "The install and bundled-script checkpoints require working node, npx, and python3 commands. The website and docs remain a conceptual fallback when these commands are unavailable."
+      "title": "Node.js, npx y Python 3 para laboratorios reales",
+      "description": "Los puntos de control de instalación y scripts incluidos requieren los comandos node, npx y python3 funcionando. El sitio web y la docs siguen siendo un respaldo conceptual cuando estos comandos no están disponibles."
     },
     {
       "type": "host",
       "required": true,
-      "title": "One selected skill-capable host and install scope",
-      "description": "Choose a supported agent host plus a writable project or user skill scope before installation. Record the exact host, scope, and installed path; do not infer discovery from installer success."
+      "title": "Un host compatible con skills seleccionado y un alcance de instalación",
+      "description": "Elige un host de agentes compatible además de un alcance de skills de proyecto o usuario escribible antes de la instalación. Registra el host, el alcance y la ruta instalados exactos; no infieras descubrimiento a partir del éxito del instalador."
     },
     {
       "type": "lesson",
       "required": false,
-      "title": "The Tool Interface",
+      "title": "La interfaz de herramientas",
       "path": "phases/13-tools-and-protocols/01-the-tool-interface",
-      "description": "Skim this first if tool schemas and side-effect boundaries are new to you."
+      "description": "Repasa esto primero si los esquemas de herramientas y los límites de efectos secundarios son nuevos para ti."
     },
     {
       "type": "lesson",
       "required": false,
-      "title": "Tool Schema Design",
+      "title": "Diseño de esquemas de herramientas",
       "path": "phases/13-tools-and-protocols/05-tool-schema-design",
-      "description": "Skim this first if you have not designed typed tool contracts."
+      "description": "Repasa esto primero si no has diseñado contratos de herramientas tipados."
     },
     {
       "id": "tool-poisoning-and-untrusted-instructions",
       "type": "knowledge",
       "required": true,
-      "title": "Tool poisoning and untrusted instructions",
-      "description": "Before Lesson 26, explain why skill and tool metadata is untrusted input. Lesson 15 is an optional refresher outside this five-lesson route when this preflight is not yet confirmed."
+      "title": "Envenenamiento de herramientas e instrucciones no confiables",
+      "description": "Antes de la lección 26, explica por qué los metadatos de skills y herramientas son entrada no confiable. La lección 15 es un repaso opcional fuera de esta ruta de cinco lecciones cuando este preflight aún no está confirmado."
     }
   ],
   "invocation": {
-    "codex": "learn-agent-skills, or choose it from /skills",
+    "codex": "learn-agent-skills, o elige desde /skills",
     "claudeCode": "/learn-agent-skills",
-    "portableFallback": "Use learn-agent-skills to start or resume the Agent Skills Engineering path."
+    "portableFallback": "Usa learn-agent-skills para iniciar o reanudar la ruta de Ingeniería de Agent Skills."
   },
-  "conceptualFallback": "Read the website or each lesson's docs/en.md manually. Mark real-host discovery, invocation, script, update, and uninstall evidence pending until Node.js, npx, Python 3, a compatible host, and a writable install scope are available.",
+  "conceptualFallback": "Lee el sitio web o la docs/en.md de cada lección manualmente. Marca como pendientes la evidencia de descubrimiento, invocación, script, actualización y desinstalación en un host real hasta que Node.js, npx, Python 3, un host compatible y un alcance de instalación escribible estén disponibles.",
   "quickStart": {
     "estimatedMinutes": 10,
     "lessonPath": "phases/13-tools-and-protocols/22-skills-and-agent-sdks",
-    "goal": "Create a small skill, install the complete reviewer bundle into a real host, invoke it explicitly, verify its output, and remove it cleanly.",
+    "goal": "Crea un skill pequeño, instala el paquete completo del revisor en un host real, invócalo explícitamente, verifica su salida y elimínalo limpiamente.",
     "installCommand": "npx skills add rohitg00/ai-engineering-from-scratch --skill skill-contract-reviewer --full-depth",
-    "workingDirectory": "An empty learner workspace. Save its absolute path as TARGET_ROOT before installation.",
+    "workingDirectory": "Un espacio de trabajo de aprendizaje vacío. Guarda su ruta absoluta como TARGET_ROOT antes de la instalación.",
     "expectedEvidence": [
-      "The installer reports the selected host and destination.",
-      "The host discovers skill-contract-reviewer after a rescan or new session.",
-      "An explicit invocation returns a validation report and primitive choice, plus the resolved script path, target path, cwd, argv, and exit code.",
-      "The uninstall command removes only skill-contract-reviewer from the selected host."
+      "El instalador reporta el host y el destino seleccionados.",
+      "El host descubre skill-contract-reviewer después de un nuevo escaneo o una sesión nueva.",
+      "Una invocación explícita devuelve un informe de validación y una elección de primitiva, además de la ruta del script resuelta, la ruta de destino, cwd, argv y el código de salida.",
+      "El comando de desinstalación elimina solo skill-contract-reviewer del host seleccionado."
     ]
   },
   "lessons": [
@@ -74,7 +74,7 @@
       "path": "phases/13-tools-and-protocols/22-skills-and-agent-sdks",
       "minutes": 90,
       "required": true,
-      "checkpoint": "Create, install, invoke, verify, and remove one complete skill bundle in a real host."
+      "checkpoint": "Crea, instala, invoca, verifica y elimina un paquete de skill completo en un host real."
     },
     {
       "order": 2,
@@ -84,7 +84,7 @@
       "path": "phases/13-tools-and-protocols/24-skill-discovery-and-progressive-disclosure",
       "minutes": 105,
       "required": true,
-      "checkpoint": "Trace discovery, catalog publication, activation, and branch-specific resource loading separately."
+      "checkpoint": "Traza por separado el descubrimiento, la publicación del catálogo, la activación y la carga de recursos específica de la rama."
     },
     {
       "order": 3,
@@ -94,7 +94,7 @@
       "path": "phases/13-tools-and-protocols/25-skill-invocation-and-routing",
       "minutes": 105,
       "required": true,
-      "checkpoint": "Exercise explicit invocation, implicit selection, abstention, and a near-miss request."
+      "checkpoint": "Ejercita la invocación explícita, la selección implícita, la abstención y una solicitud al límite."
     },
     {
       "order": 4,
@@ -110,7 +110,7 @@
       "prerequisiteChecks": [
         "tool-poisoning-and-untrusted-instructions"
       ],
-      "checkpoint": "Distinguish instructions, permission prompts, sandbox containment, and independent verification with observed evidence."
+      "checkpoint": "Distingue instrucciones, avisos de permisos, contención del sandbox y verificación independiente con evidencia observada."
     },
     {
       "order": 5,
@@ -120,7 +120,7 @@
       "path": "phases/13-tools-and-protocols/27-skill-evals-packaging-and-portability",
       "minutes": 150,
       "required": true,
-      "checkpoint": "Run the release gate in a real host, record routing and authority evidence, and verify upgrade and uninstall behavior."
+      "checkpoint": "Ejecuta la puerta de lanzamiento en un host real, registra evidencia de enrutamiento y autoridad, y verifica el comportamiento de actualización y desinstalación."
     }
   ],
   "optionalLessons": [
@@ -131,7 +131,7 @@
       "path": "phases/13-tools-and-protocols/23-capstone-tool-ecosystem",
       "minutes": 120,
       "required": false,
-      "entryRule": "Complete the Agent Skills route and Phase 13 lessons 06 through 20 before starting this systems integration capstone."
+      "entryRule": "Completa la ruta de Agent Skills y las lecciones 06 a 20 de la Fase 13 antes de empezar este capstone de integración de sistemas."
     }
   ]
 }

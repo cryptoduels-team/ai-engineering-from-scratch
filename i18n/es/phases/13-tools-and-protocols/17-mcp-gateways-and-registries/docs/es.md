@@ -210,8 +210,8 @@ La pasarela autentica a quienes la llaman y, de forma separada, se autentica ant
 Mantenga explícitas estas vinculaciones:
 
 ```text
-outer principal -> gateway role and policy
-backend issuer + resource -> backend registration and token
+principal externo -> rol y política del gateway
+issuer del backend + resource -> registro del backend y su token
 ```
 
 Nunca pase el token externo de la pasarela a un backend. Nunca reutilice un token de backend en un issuer o recurso diferente. Si una herramienta actúa en nombre de un usuario final, preserve esa delegación con un modelo de intercambio (exchange) o de claims diseñado, en lugar de suplantar al usuario con una credencial de servicio compartida.
@@ -315,7 +315,7 @@ Si la pasarela debe atender a un cliente o backend antiguo:
 t3-gateway-funnel
 ```
 
-## Build It
+## Constrúyelo
 
 `code/main.py` implementa una pasarela de protocolo en proceso (in-process) y dos servidores de backend. Cada backend recibe una solicitud nueva del protocolo actual. La pasarela proporciona descubrimiento, `tools/list` determinista filtrado por usuario, enrutamiento con espacios de nombres, `server.json` del Registry más estado de admisión externo, anclajes de descriptor, RBAC, límites de tasa con clave por principal, decisiones de auditoría y un acuse de recibo SSE `subscriptions/listen` modelado.
 
@@ -332,7 +332,7 @@ python3 -m unittest discover code/tests -v
 
 La demo imprime el id de la solicitud externa y el id nuevo de la solicitud de backend para que el salto sin estado sea visible.
 
-## Use It
+## Úsalo
 
 Sustituya los objetos de backend en proceso por clientes reales del protocolo actual. Mantenga los mismos puntos de integración:
 
@@ -343,7 +343,7 @@ Sustituya los objetos de backend en proceso por clientes reales del protocolo ac
 - Metadatos por solicitud nuevos antes del reenvío.
 - Validación del resultado antes de devolverlo.
 
-## Ship It
+## Ponlo en producción
 
 Esta lección incluye `outputs/skill-gateway-bootstrap.md`. Produce un diseño de pasarela moderno que cubre ingress, descubrimiento, admisión, espacios de nombres, autorización, caché, streaming, suscripciones, MRTR, Tasks, observabilidad y aislamiento de lo heredado.
 

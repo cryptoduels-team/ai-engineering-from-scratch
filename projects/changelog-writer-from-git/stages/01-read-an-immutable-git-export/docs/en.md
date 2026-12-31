@@ -1,56 +1,56 @@
-# Read an immutable Git export
+# Lee una exportación inmutable de Git
 
-> git log --format=%h%x09%s -> hash and subject
+> git log --format=%h%x09%s -> hash y asunto
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 1 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
 
-## Read records without losing the evidence
+## Lee registros sin perder la evidencia
 
-A Git commit has a hash, a subject and a body. The first exercise deliberately starts with hash-tab-subject records so you can learn the parsing boundary before the provided Git adapter handles NUL-delimited bodies. Never split a full commit body on newlines and pretend each line is a new commit.
+Un commit de Git tiene un hash, un asunto y un cuerpo. El primer ejercicio empieza deliberadamente con registros de hash-tab-asunto para que aprendas el límite del análisis antes de que el adaptador de Git suministrado se encargue de los cuerpos delimitados por NUL. Nunca dividas un cuerpo completo de commit por saltos de línea y des por sentado que cada línea es un commit nuevo.
 
-## Work through one case
+## Resuelve un caso
 
-The two records `abc1234\tfeat: cache` and `abc1234\tfix: cache` conflict even though their subjects differ. Build a set of accepted hashes. Check the second hash before appending its record; return a conflict with no partial result.
+Los dos registros `abc1234\tfeat: cache` y `abc1234\tfix: cache` entran en conflicto aunque sus asuntos difieran. Construye un conjunto de hashes aceptados. Comprueba el segundo hash antes de añadir su registro; devuelve un conflicto sin resultado parcial.
 
 ```figure
 pj-changelog-writer-from-git-1
 ```
 
-## Your task
+## Tu tarea
 
 ```go
 func ParseLog(text string)([]Commit,error)
 ```
 
-Implement these public signatures in your workspace. Keep invalid input separate from a budget limit or state conflict. Preserve the original evidence or input record whenever an operation fails. Tests load your workspace directly, so implementing a different function in the checked-in solution does not advance your stage.
+Implementa estas firmas públicas en tu espacio de trabajo. Mantén separada la entrada inválida de un límite de presupuesto o de un conflicto de estado. Conserva la evidencia original o el registro de entrada siempre que una operación falle. Las pruebas cargan tu espacio de trabajo directamente, así que implementar otra función en la solución versionada no hace avanzar tu etapa.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py changelog-writer-from-git --stage 1 --path /tmp/changelog-writer-from-git-work
 ```
 
-The stage checks Valid, Duplicate, BadHash, NoSubject, Empty. Use the failing case to locate the invariant you violated. Passing the normal example alone does not establish the boundary behavior.
+La etapa comprueba Valid, Duplicate, BadHash, NoSubject y Empty. Usa el caso que falla para localizar el invariante que incumpliste. Aprobar solo el ejemplo normal no establece el comportamiento en los límites.
 
-## Implementation hints
+## Pistas de implementación
 
-Use SplitN with a limit of two so the first separator defines the boundary. Validate every hash character, then reject an empty subject. The integration adapter retains body text separately and caps exports at 4 MiB.
+Usa SplitN con un límite de dos para que el primer separador defina el límite. Valida cada carácter del hash y después rechaza un asunto vacío. El adaptador de integración conserva el texto del cuerpo por separado y limita las exportaciones a 4 MiB.
 
-Start with one valid record, then add the rejection case before optimizing. Keep source data unchanged on failure so the caller can diagnose what happened. Use the smallest function that expresses the boundary; an extra framework would hide the mechanism you are learning.
+Empieza con un registro válido y luego añade el caso de rechazo antes de optimizar. Mantén los datos de origen sin cambios cuando algo falle para que quien llama pueda diagnosticar lo ocurrido. Usa la función más pequeña que exprese el límite; un framework adicional ocultaría el mecanismo que estás aprendiendo.
 
-## Check your understanding
+## Comprueba lo que entendiste
 
-Why can a commit body contain a newline while a subject export cannot? Construct a truncated NUL export and explain why the adapter refuses it.
+¿Por qué un cuerpo de commit puede contener un salto de línea mientras que una exportación de asuntos no? Construye una exportación NUL truncada y explica por qué el adaptador la rechaza.
 
-Write your prediction before running the test. If the result surprises you, trace the input through validation, state construction and output. A passing reference implementation is a comparison tool; your own workspace must pass the cumulative grader to establish completion.
+Escribe tu predicción antes de ejecutar la prueba. Si el resultado te sorprende, sigue la entrada por la validación, la construcción del estado y la salida. Una implementación de referencia que pasa es una herramienta de comparación; tu propio espacio de trabajo debe pasar el calificador acumulativo para establecer la finalización.
 
-## Use it with your own data
+## Prueba la solución con tus propios datos
 
-`--repo PATH --from REV --to REV` reads an immutable Git range. Alternatively, `--input FILE` accepts `git log --format=%H%x00%s%x00%b%x00 FROM..TO` output. Add `--output release.md --receipt release.json` for reusable artifacts. No argument means an original two-commit fixture. The supported repository profile uses SHA-1 commit IDs; SHA-256 repositories require a hash-format extension.
+`--repo PATH --from REV --to REV` lee un rango inmutable de Git. Como alternativa, `--input FILE` acepta la salida de `git log --format=%H%x00%s%x00%b%x00 FROM..TO`. Añade `--output release.md --receipt release.json` para obtener artefactos reutilizables. Sin argumentos se usa un fixture original de dos commits. El perfil de repositorio admitido usa identificadores de commit SHA-1; los repositorios SHA-256 requieren una extensión de formato de hash.
 
-## Sources
+## Fuentes
 
-[Git pretty formats](https://git-scm.com/docs/pretty-formats).
+[Formatos de impresión de Git](https://git-scm.com/docs/pretty-formats).

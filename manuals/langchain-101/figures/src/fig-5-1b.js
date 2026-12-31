@@ -11,7 +11,7 @@ const columns = [
 module.exports = figure('fig-5-1b', {
   height: 270,
   title: 'El mismo resultado de herramienta en v1, v2 y v3',
-  desc: 'Tres columnas, una por API de stream, cada una trae el ToolMessage 5 de la herramienta add. v1 con dos modes devuelve una tuple del mode y los data, y los data son el ToolMessage con su metadata. v2 devuelve un dict StreamPart con type, ns y data. v3 devuelve un event frame con type, method, params y seq, donde method es tools y los data son el event tool-finished con el ToolMessage como output.',
+  desc: 'Tres columnas, una por API de stream, cada una trae el ToolMessage 5 de la herramienta add. v1 con dos modos devuelve una tupla del modo y los datos, y los datos son el ToolMessage con su metadata. v2 devuelve un dict StreamPart con type, ns y data. v3 devuelve un marco de evento con type, method, params y seq, donde method es tools y los datos son el evento tool-finished con el ToolMessage como output.',
 }, f => {
   columns.forEach(col => {
     f.kicker(col.x, 18, col.kicker);
@@ -22,5 +22,5 @@ module.exports = figure('fig-5-1b', {
   });
   f.rule(217, 10, 217, 226, { dash: 'dashed' });
   f.rule(423, 10, 423, 226, { dash: 'dashed' });
-  f.text(16, 254, 'Las tres traen el mismo ToolMessage, con content 5 y el tool_call_id de la call.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(16, 254, 'Las tres traen el mismo ToolMessage, con content 5 y el tool_call_id de la llamada.', { size: 11, serif: true, hue: 'ink-soft' });
 });

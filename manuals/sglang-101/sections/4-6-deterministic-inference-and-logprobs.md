@@ -8,7 +8,7 @@ Al terminar esta sección puedes explicar por qué el batching cambia la salida 
 
 ## El costo: el orden de la suma depende del batch
 
-La suma de punto flotante no es asociativa. Sumar los mismos números en otro orden puede cambiar los últimos bits del resultado. Una multiplicación de matrices, un softmax, o una normalización parte sus sumas en tiles, y muchos kernels eligen la partición de tiles desde el tamaño de batch. Una petición en un batch de 1 y la misma petición en un batch de 37 pasan por particiones distintas.
+La suma de punto flotante no es asociativa. Sumar los mismos números en otro orden puede cambiar los últimos bits del resultado. Una multiplicación de matrices, un softmax, o una normalización parte sus sumas en tiles. Muchos kernels eligen la partición de tiles desde el tamaño de batch. Una petición en un batch de 1 y la misma petición en un batch de 37 pasan por particiones distintas.
 
 Una diferencia en el último bit puede cambiar qué token tiene el logit más alto. Después de un token distinto, cada token posterior queda condicionado a un texto distinto. Thinking Machines describió este efecto en un post de 2025 sobre no determinismo en inference {{field Thinking Machines 2025-09}}, y SGLang construyó su modo determinista sobre el mismo enfoque.
 
@@ -39,7 +39,7 @@ El quinto punto importa más para un servidor. Con `flashinfer`, el modo determi
 
 **Logprob:** la probabilidad logarítmica de un token bajo la distribución desde la que muestreó el servidor. SGLang la devuelve cuando una petición fija `return_logprob` o el campo `logprobs` de OpenAI.
 
-El muestreador computa las logprobs devueltas como `log_softmax(logits / temperature)` cuando el batch no es todo greedy. Devuelve `log_softmax(logits)` sin la temperatura solo para batches todo greedy o cuando la variable de entorno `SGLANG_RETURN_ORIGINAL_LOGPROB` está fijada. Una petición con temperatura 0.7 recibe logprobs de la distribución afilada.
+El muestreador computa las logprobs devueltas como `log_softmax(logits / temperature)` cuando el batch no es todo greedy. Devuelve `log_softmax(logits)` sin la temperatura solo para lotes todo greedy o cuando la variable de entorno `SGLANG_RETURN_ORIGINAL_LOGPROB` está fijada. Una petición con temperatura 0.7 recibe logprobs de la distribución afilada.
 
 En nuestra prueba, top-p no cambió el valor devuelto. La prueba usó `return_logprob` con temperatura 1 y top-p 0.9. La corrimos en la segunda GPU de nuestro nodo L4 el 2026-10-23, con `Qwen/Qwen3-0.6B` en BF16. Enviamos 16 prompts de 48 tokens. Comparamos cada logprob devuelta con un pase de Transformers en float32 sobre el vocabulario completo.
 
@@ -55,9 +55,9 @@ SGLang return_logprob, ORIGINAL_LOGPROB=0        0.0000                         
 SGLang return_logprob, ORIGINAL_LOGPROB=1        0.0000                             0.0066
 ```
 
-SGLang devolvió la logprob de antes de top-p, con la variable de entorno en 0 o en 1. Con temperatura 1 los dos ajustes computan el mismo valor. En los mismos prompts, la logprob después de top-p era más alta por menos el logaritmo de la masa conservada, una mediana de unos 0.053. Así que un entrenador que renormaliza sobre los tokens conservados no debe comparar con este valor directamente. La GPU era compartida y no tenía reloj fijado, lo cual no cambia estos valores.
+SGLang devolvió la logprob de antes de top-p, con la variable de entorno en 0 o en 1. Con temperatura 1 los dos ajustes computan el mismo valor. En los mismos prompts, la logprob después de top-p era más alta por menos el logaritmo de la masa conservada. La mediana fue unos 0.053. Así que un entrenador que renormaliza sobre los tokens conservados no debe comparar con este valor directamente. La GPU era compartida y no tenía reloj fijado, lo cual no cambia estos valores.
 
-Con una temperatura distinta de 1, el valor escalado es correcto para el muestreo. Sorprende a quien compare esos números con un modelo corrido con temperatura 1. Un entrenador de aprendizaje por refuerzo que computa logprobs desde los logits crudos ve una diferencia en cada token, y la diferencia parece un bug numérico. [La sección 7.2](#s-sglang-as-an-rl-rollout-engine) muestra por qué eso importa para el entrenamiento.
+Con una temperatura distinta de 1, el valor escalado es correcto para el muestreo. Sorprende a quien compare esos números con un modelo corrido con temperatura 1. Un entrenador de aprendizaje por refuerzo que computa logprobs desde los logits crudos ve una diferencia en cada token. La diferencia parece un bug numérico. [La sección 7.2](#s-sglang-as-an-rl-rollout-engine) muestra por qué eso importa para el entrenamiento.
 
 ## En Apple silicon
 
@@ -85,7 +85,7 @@ note: Recortado de la lista de flags. Tres líneas sobre el overlap scheduler es
                         applied.
 ```
 
-Sin ese flag, cada paso de decode en MLX toma el token con el logit más alto, sea la temperatura que pida la petición. Las máscaras de gramática y las logprobs de salida también necesitan el flag, y los penaltis nunca se aplican en MLX. Nuestro kit de captura envía temperatura 0, así que sus resultados no dependen de este flag.
+Sin ese flag, cada paso de decode en MLX toma el token con el logit más alto, sea la temperatura que pida. Las máscaras de gramática y las logprobs de salida también necesitan el flag, y los penaltis nunca se aplican en MLX. Nuestro kit de captura envía temperatura 0, así que sus resultados no dependen de este flag.
 
 ## Qué medir
 
@@ -102,7 +102,7 @@ Corre contra tu modelo, tu backend de atención, y tu layout de paralelismo. Una
 
 Nuestra sonda envía un prompt con temperatura 0 y 128 tokens nuevos. Envía el prompt cinco veces solo, luego cinco veces dentro de un batch de 16 con 15 otros prompts. Lo corrimos contra `Qwen/Qwen3-30B-A3B-Instruct-2507` en un solo NVIDIA GB10, primero en el servidor por defecto y luego con `--enable-deterministic-inference`.
 
-**Medimos** dos respuestas distintas del servidor por defecto. La primera petición sola y las cinco peticiones en batch escribieron un texto. Las siguientes cuatro peticiones sola escribieron otro texto, que se separó del primero a los 238 caracteres. Nada en la petición cambió entre esos runs.
+**Medimos** dos respuestas distintas del servidor por defecto. La primera petición sola y las cinco peticiones en batch escribieron un texto. Las siguientes cuatro peticiones sola escribieron otro texto, que se separó del primero a los 238 caracteres. Nada en la petición cambió entre esas ejecuciones.
 
 Nuestra lectura es que la primera petición computó su prompt desde cero. Las cuatro posteriores encontraron ese prompt en la radix cache y corrieron otra ruta de prefill. El modo `radix_cache` de la prueba de arriba comprueba ese caso.
 
@@ -119,13 +119,13 @@ note: Tres líneas del log de arranque. Los timestamps y el final de la segunda 
 … Currently radix cache is not compatible with flashinfer attention backend for deterministic inference. It will be supported in the future.
 ```
 
-En un run por servidor, el precio con concurrencia 8 fue el 18 por ciento del rendimiento. La salida cayó de 78.92 a 64.83 tok/s, y el tiempo mediano por token subió de 97.30 a 117.43 ms. La radix cache estaba apagada, así que una carga de trabajo con prefijos compartidos paga más de lo que muestra esta prueba.
+En una ejecución por servidor, el precio con concurrencia 8 fue el 18 por ciento del rendimiento. La salida cayó de 78.92 a 64.83 tok/s, y el tiempo mediano por token subió de 97.30 a 117.43 ms. La radix cache estaba apagada, así que una carga de trabajo con prefijos compartidos paga más de lo que muestra esta prueba.
 
 ## Lo que medimos en una L4
 
-En una L4 con `Qwen/Qwen3-8B` en BF16, las cuatro peticiones posteriores sola también casaron entre sí y no con la primera. Las peticiones en batch escribieron dos textos más ahí, así que el servidor por defecto dio cuatro respuestas distintas a un prompt. Con el flag encendido, las diez casaron en la L4 también.
+En una L4 con `Qwen/Qwen3-8B` en BF16, las cuatro peticiones posteriores sola también coincidieron entre sí y no con la primera. Las peticiones en batch escribieron dos textos más ahí, así que el servidor por defecto dio cuatro respuestas distintas a un prompt. Con el flag encendido, las diez coincidieron en la L4 también.
 
-Una comprobación posterior usó `Qwen/Qwen3-8B-FP8` en la segunda GPU del mismo nodo L4. La primera petición sola volvió a diferir de las cuatro posteriores. Esta vez el batch agregó un texto más, no dos. Con el flag encendido, las diez casaron de nuevo.
+Una comprobación posterior usó `Qwen/Qwen3-8B-FP8` en la segunda GPU del mismo nodo L4. La primera petición sola volvió a diferir de las cuatro posteriores. Esta vez el batch agregó un texto más, no dos. Con el flag encendido, las diez coincidieron de nuevo.
 
 Esa comprobación también mostró un cambio de backend. Con el flag encendido y sin `--attention-backend`, SGLang eligió `fa3` en la L4, que es SM 8.9. El servidor por defecto en la misma GPU usa `flashinfer`.
 
@@ -143,7 +143,7 @@ Así que en esta GPU el flag cambia también el backend de atención. Con `fa3`,
 
 ## Lo que cambiaron la caché, el batch, y el dtype
 
-Contamos cuántas salidas greedy cambiaron entre dos runs. Los prompts fueron preguntas de ShareGPT después de un system prompt compartido de unos 170 tokens, con 128 tokens de salida y thinking apagado. Esto fue en la segunda GPU de nuestro nodo L4 con `Qwen/Qwen3-0.6B`, que su dueño comparte y que no tenía reloj fijado. Un reloj cambia la velocidad y no los tokens greedy.
+Contamos cuántas salidas greedy cambiaron entre dos ejecuciones. Los prompts fueron preguntas de ShareGPT después de un system prompt compartido de unos 170 tokens, con 128 tokens de salida y thinking apagado. Esto fue en la segunda GPU de nuestro nodo L4 con `Qwen/Qwen3-0.6B`, que su dueño comparte y que no tenía reloj fijado. Un reloj cambia la velocidad y no los tokens greedy.
 
 ```listing
 title: salidas que difieren con una concurrencia de 1, de 32
@@ -160,28 +160,28 @@ cache on against cache off     25 of 32 (26) 21 of 32 (48)
 
 - **Una petición a la vez, el mismo estado de caché.** Un repetido después de un flush, o un repetido con la radix cache apagada, dio el mismo texto para los 32 prompts.
 - **Una petición a la vez, una caché caliente.** Los mismos prompts contra una caché caliente cambiaron 21 de 32 salidas. La caché encendida contra la apagada cambió 25 de 32.
-- **64 peticiones a la vez.** Dos runs con la caché apagada difirieron en 27 de 64 salidas. El batch solo cambió muchas salidas, así que el efecto de la caché no pudo separarse con esa carga.
+- **64 peticiones a la vez.** Dos ejecuciones con la caché apagada difirieron en 27 de 64 salidas. El batch solo cambió muchas salidas, así que el efecto de la caché no pudo separarse con esa carga.
 - **El dtype.** Enviamos 64 preguntas con una concurrencia de 1 y la caché apagada. BF16 contra FP16 cambió 51 de 64 salidas para Qwen3-0.6B y 57 de 64 para Qwen3-1.7B. El primer token diferente llegó en una posición mediana de 41 y 54. Un repetido en el mismo dtype no cambió ninguno.
 
 Un estudio de 2026 sobre dos motores de serving encontró la misma separación de caché. Nuestros conteos vienen de modelos pequeños en una GPU, así que prueba tu propio modelo del mismo modo.
 
 ## Conoce los límites de nuestro resultado
 
-Nuestro 18 por ciento es un run con una concurrencia en un modelo. Otros equipos midieron el costo y las brechas de los modos deterministas. No medimos estos resultados nosotros mismos:
+Nuestro 18 por ciento es una ejecución con una concurrencia en un modelo. Otros equipos midieron el costo y las brechas de los modos deterministas. No medimos estos resultados nosotros mismos:
 
 - **El costo de velocidad.** Thinking Machines Lab corrió 1,000 peticiones de Qwen3-8B en vLLM en 26 s por defecto y en 55 s con kernels invariantes al batch. Un kernel de atención mejor lo llevó a 42 s.
 - **Un costo mayor bajo carga.** Un estudio de 2026, CoRun, midió kernels invariantes al batch con más del doble de latencia y hasta 74 por ciento menos rendimiento.
 - **Otros cambios en la ejecución.** Un estudio de verificación de 2026, Vosti, probó cambios como el chunking de prompts y la reutilización de la caché KV. El modo determinista de SGLang dio logits distintos bajo algunos de ellos.
 
-Así que mide el costo con la concurrencia a la que sirves. Prueba la configuración exacta: el modelo, el backend de atención, el layout de paralelismo, el tamaño de chunk, y el ajuste de la caché.
+Así que mide el costo con la concurrencia a la que sirves. Prueba la configuración exacta: modelo, backend de atención, layout de paralelismo, tamaño de chunk, y ajuste de la caché.
 
 ## Nuestra posición
 
-Trata `--enable-deterministic-inference` como una promesa para un modelo en un backend, y prueba esa promesa. Enciéndelo para rollouts de aprendizaje por refuerzo y para evaluaciones que quieras reproducir. Déjalo apagado para tráfico de producción, donde el prefix caching y los kernels más rápidos valen más que bits idénticos. No asumas que la temperatura 0 sola da texto idéntico. En el GB10 no lo dio.
+Trata `--enable-deterministic-inference` como una promesa para un modelo en un backend, y prueba esa promesa. Enciéndelo para rollouts de aprendizaje por refuerzo y para evaluaciones que quieras reproducir. Déjalo apagado para tráfico de producción, donde el prefix caching y los kernels rápidos valen más que bits idénticos. No asumas que la temperatura 0 sola da texto idéntico. En el GB10 no lo dio.
 
 Fija `sampling_seed` en cada petición que deba reproducirse. La semilla 42 para todos hace que cada petición muestreada saque los mismos números aleatorios.
 
-Corre la misma evaluación dos veces y compara las salidas token por token, no solo el puntaje. Entre los dos runs, llama a `POST /flush_cache` o reinicia el servidor, como muestra [la sección 5.1](#s-sglang-benchmark-serving). Escribe el ajuste de la caché y los tokens en caché junto al resultado.
+Corre la misma evaluación dos veces y compara las salidas token por token, no solo el puntaje. Entre las dos ejecuciones, llama a `POST /flush_cache` o reinicia el servidor, como muestra [la sección 5.1](#s-sglang-benchmark-serving). Escribe el ajuste de la caché y los tokens en caché junto al resultado.
 
 ## Incidentes
 

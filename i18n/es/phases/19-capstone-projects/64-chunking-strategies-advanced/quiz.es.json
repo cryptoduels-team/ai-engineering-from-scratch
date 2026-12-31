@@ -1,0 +1,78 @@
+{
+  "lesson": "64-chunking-strategies-advanced",
+  "title": "Estrategias de chunking, comparadas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué la elección de chunking es un límite superior de la calidad de la recuperación y no solo un hiperparámetro?",
+      "options": [
+        "Porque el LLM nunca lee los chunks",
+        "Porque BM25 no tiene ningún papel en el RAG moderno",
+        "Porque si el pasaje que contiene la respuesta se divide en fragmentos sin sentido, ni los embeddings ni el modelo de reordenación ni el LLM pueden reconstruirlo de forma fiable",
+        "Porque el modelo de embeddings queda fijo en el entrenamiento"
+      ],
+      "correct": 2,
+      "explanation": "Si el chunk que contiene el span de respuesta es incoherente, el embedding se mueve al cluster equivocado y los componentes posteriores no pueden reparar el daño."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la mejor estrategia por defecto cuando no tienes ningún conocimiento previo del corpus?",
+      "options": [
+        "Sentence packer",
+        "Ventana fija",
+        "División recursiva",
+        "Markdown estructural"
+      ],
+      "correct": 2,
+      "explanation": "La división recursiva se adapta por región: intenta primero el separador más fuerte y va retrocediendo, por lo que sobrevive a estructuras inconsistentes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué mide recall@k en esta lección?",
+      "options": [
+        "Si los chunks del top-k contienen la cadena literal de la consulta",
+        "La similitud coseno entre la consulta y los chunks del top-k",
+        "La cantidad de documentos únicos en el top-k",
+        "Si alguno de los chunks del top-k se superpone con el span de respuesta de referencia"
+      ],
+      "correct": 3,
+      "explanation": "Cada consulta lleva sus offsets de referencia; recall@k es 1 si algún chunk del top-k se superpone con el span de referencia, y 0 en caso contrario; se promedia entre las consultas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el chunking de ventana fija falla tanto en corpus de código o YAML?",
+      "options": [
+        "Corta a la mitad identificadores y pares clave-valor, y produce chunks que al generar sus embeddings terminan siendo ruido",
+        "Pierde caracteres Unicode",
+        "No se puede paralelizar",
+        "Produce chunks más grandes que la ventana de contexto del modelo de embeddings"
+      ],
+      "correct": 0,
+      "explanation": "Los cortes a nivel de carácter dentro de un símbolo destruyen el significado que el modelo de embeddings debería capturar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el criterio de terminación por deriva del centroide en la fragmentación semántica?",
+      "options": [
+        "La similitud del coseno entre el vector de media acumulada y la siguiente oración cae por debajo de un umbral",
+        "La cantidad de caracteres supera el máximo",
+        "La cantidad de oraciones supera un límite fijo en el código",
+        "El fragmentador ha consumido todo el presupuesto de embeddings"
+      ],
+      "correct": 0,
+      "explanation": "La fragmentación semántica corta cuando el centroide acumulado ya no coincide con la siguiente oración según un umbral de similitud configurado."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué modo de falla por embeddings desactualizados introduce la fragmentación semántica que las otras cuatro estrategias no presentan?",
+      "options": [
+        "Fragmentos demasiado pequeños para el contexto del modelo de embeddings",
+        "Los límites de los fragmentos cambian cada vez que cambias el modelo de fragmentación, lo que exige una reconstrucción coordinada",
+        "Los fragmentos ya no se pueden indexar con BM25",
+        "Los fragmentos pierden sus desplazamientos de inicio y de fin"
+      ],
+      "correct": 1,
+      "explanation": "La agrupación semántica depende de un modelo de embeddings; cambiar el modelo altera los límites, así que el modelo de fragmentación debe quedar fijado por separado o reconstruirse junto con el modelo de recuperación."
+    }
+  ]
+}

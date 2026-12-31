@@ -30,6 +30,10 @@
   <link rel="stylesheet" href="style.css?v=20261015a">
   <link rel="stylesheet" href="learning-paths.css?v=20261130a">
   <link rel="stylesheet" href="placement.css?v=20261130a">
+  <meta name="agent:instructions" content="Busca en este curso con palabras clave o con una pregunta en lenguaje natural en lugar de rastrear las páginas una por una. Los resultados son pasajes de lecciones, términos del glosario, manuales, tareas de práctica y preguntas de entrevista, devueltos en Markdown con la URL de cada página de origen.">
+  <meta name="agent:endpoint" content="https://aiengineeringfromscratch.com/.well-known/search?q={query}">
+  <meta name="agent:method" content="GET">
+  <meta name="agent:documentation" content="https://aiengineeringfromscratch.com/docs">
 </head>
 <body>
   <span class="pr-visually-hidden" aria-hidden="true">4 rutas centrales · 6 rutas de carrera</span>
@@ -53,18 +57,18 @@
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 19.896l-7.416 3.517 1.48-8.279L0 9.306l8.332-1.151z"/></svg>
-          <span class="star-count" data-loading="true" aria-label="GitHub stars">…</span>
+          <span class="star-count" data-loading="true" aria-label="Estrellas en GitHub">…</span>
         </a>
       </nav>
-      <button class="search-toggle" type="button" data-cmd-palette aria-label="Search (⌘K)" title="Search (⌘K)">
+      <button class="search-toggle" type="button" data-cmd-palette aria-label="Buscar (⌘K)" title="Buscar (⌘K)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </button>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme"><span class="theme-icon" id="themeIcon">N</span></button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema"><span class="theme-icon" id="themeIcon">N</span></button>
     </div>
   </header>
 
   <main class="learning-paths-page" id="main">
-    <section class="lp-hero learning-paths-container" aria-label="AI Engineering Learning Paths" aria-labelledby="learningPathsTitle">
+    <section class="lp-hero learning-paths-container" aria-label="Rutas de aprendizaje de ingeniería de IA" aria-labelledby="learningPathsTitle">
       <span class="learning-paths-eyebrow">4 rutas principales · 6 rutas de carrera</span>
       <h1 id="learningPathsTitle">Rutas de aprendizaje de ingeniería de IA</h1>
       <p class="lp-question" id="lpQuestion">¿Desde dónde partes?</p>
@@ -83,7 +87,7 @@
 
     <section class="lp-door-panel" id="door-new" data-door-panel="new" aria-labelledby="doorNewTitle">
       <div class="lp-panel-inner learning-paths-container">
-        <div class="lp-panel-bar"><span class="lp-panel-kicker">Punto de partida: Nuevo en IA</span><button class="lp-change" type="button" data-door-change aria-label="Change your starting point">Cambiar</button></div>
+        <div class="lp-panel-bar"><span class="lp-panel-kicker">Punto de partida: Nuevo en IA</span><button class="lp-change" type="button" data-door-change aria-label="Cambia tu punto de partida">Cambiar</button></div>
         <h2 id="doorNewTitle" tabindex="-1">Tus primeros dos minutos</h2>
         <div class="lp-panel-body" data-door-render="new"></div>
       </div>
@@ -91,7 +95,7 @@
 
     <section class="lp-door-panel" id="door-builder" data-door-panel="builder" aria-labelledby="doorBuilderTitle">
       <div class="lp-panel-inner learning-paths-container">
-        <div class="lp-panel-bar"><span class="lp-panel-kicker">Punto de partida: Sé programar</span><button class="lp-change" type="button" data-door-change aria-label="Change your starting point">Cambiar</button></div>
+        <div class="lp-panel-bar"><span class="lp-panel-kicker">Punto de partida: Sé programar</span><button class="lp-change" type="button" data-door-change aria-label="Cambia tu punto de partida">Cambiar</button></div>
         <h2 id="doorBuilderTitle" tabindex="-1">¿Qué quieres construir?</h2>
         <div class="lp-panel-body" data-door-render="builder"></div>
         <section class="lp-placement" aria-labelledby="placementTitle">
@@ -110,7 +114,7 @@
           <p>Los títulos de los puestos varían entre equipos. Elige el trabajo que quieres asumir, comprueba qué necesitas primero y usa las lecciones del rol en un solo proyecto.</p>
         </header>
 
-        <ol class="career-foundation-strip" aria-label="Build the basics before a role">
+        <ol class="career-foundation-strip" aria-label="Construye los básicos antes de asumir un rol">
           <li>
             <span>01</span>
             <div><a href="#software-fundamentals">Fundamentos de ingeniería</a><p>Límites full-stack, datos, arquitectura, fiabilidad, seguridad y operaciones de producción.</p></div>
@@ -131,11 +135,11 @@
             <h3 id="careerChooserTitle">¿Qué trabajo querrías repetir cada semana?</h3>
           </header>
           <p>Abre un rol para ver qué asumirías, qué necesitas primero y qué construir como prueba.</p>
-          <div class="career-guides" aria-label="Detailed career route guides">
+          <div class="career-guides" aria-label="Guías detalladas de rutas profesionales">
           <details class="career-guide" id="career-route-forward-deployed-ai-engineer" data-career-guide="forward-deployed-ai-engineer">
             <summary>
               <span class="career-guide-number">01</span>
-              <span class="career-guide-heading"><span>Rol</span><strong>Customer AI Deployment</strong><span class="career-guide-line">Trabaja junto a los usuarios y lleva un flujo de trabajo a producción.</span><small>Forward-Deployed AI Engineer · Field AI Engineer · AI Solutions Engineer</small></span>
+              <span class="career-guide-heading"><span>Rol</span><strong>Despliegue de IA en clientes</strong><span class="career-guide-line">Trabaja junto a los usuarios y lleva un flujo de trabajo a producción.</span><small>Ingeniero de IA desplegado en cliente · Ingeniero de IA de campo · Ingeniero de soluciones de IA</small></span>
               <span class="career-guide-disclosure" aria-hidden="true"><span>Abrir guía</span><span>Cerrar guía</span></span>
             </summary>
             <div class="career-guide-body">
@@ -156,7 +160,7 @@
           <details class="career-guide" id="career-route-ai-developer-relations-engineer" data-career-guide="ai-developer-relations-engineer">
             <summary>
               <span class="career-guide-number">02</span>
-              <span class="career-guide-heading"><span>Rol</span><strong>Developer Experience and Education</strong><span class="career-guide-line">Facilita a los desarrolladores las API, los ejemplos y el aprendizaje técnico.</span><small>AI Developer Relations Engineer · AI Developer Advocate · Developer Experience Engineer</small></span>
+              <span class="career-guide-heading"><span>Rol</span><strong>Experiencia de desarrollador y educación</strong><span class="career-guide-line">Facilita a los desarrolladores las API, los ejemplos y el aprendizaje técnico.</span><small>Ingeniero de relaciones con desarrolladores de IA · Defensor de desarrolladores de IA · Ingeniero de experiencia de desarrollador</small></span>
               <span class="career-guide-disclosure" aria-hidden="true"><span>Abrir guía</span><span>Cerrar guía</span></span>
             </summary>
             <div class="career-guide-body">
@@ -177,7 +181,7 @@
           <details class="career-guide" id="career-route-ai-data-engineer" data-career-guide="ai-data-engineer">
             <summary>
               <span class="career-guide-number">03</span>
-              <span class="career-guide-heading"><span>Rol</span><strong>AI Data Systems</strong><span class="career-guide-line">Construye los sistemas de datos, recuperación y calidad detrás de las funcionalidades de IA.</span><small>AI Data Engineer · Machine Learning Data Engineer · Retrieval Engineer</small></span>
+              <span class="career-guide-heading"><span>Rol</span><strong>Sistemas de datos de IA</strong><span class="career-guide-line">Construye los sistemas de datos, recuperación y calidad detrás de las funcionalidades de IA.</span><small>Ingeniero de datos de IA · Ingeniero de datos de aprendizaje automático · Ingeniero de recuperación</small></span>
               <span class="career-guide-disclosure" aria-hidden="true"><span>Abrir guía</span><span>Cerrar guía</span></span>
             </summary>
             <div class="career-guide-body">
@@ -198,7 +202,7 @@
           <details class="career-guide" id="career-route-agentic-ai-engineer" data-career-guide="agentic-ai-engineer">
             <summary>
               <span class="career-guide-number">04</span>
-              <span class="career-guide-heading"><span>Rol</span><strong>Agent Systems Engineering</strong><span class="career-guide-line">Construye bucles con uso de herramientas, memoria, orquestación y controles de runtime.</span><small>Agent Systems Engineer · Agentic AI Engineer · AI Agent Engineer</small></span>
+              <span class="career-guide-heading"><span>Rol</span><strong>Ingeniería de sistemas de agentes</strong><span class="career-guide-line">Construye bucles con uso de herramientas, memoria, orquestación y controles de runtime.</span><small>Ingeniero de sistemas de agentes · Ingeniero de IA agéntica · Ingeniero de agentes de IA</small></span>
               <span class="career-guide-disclosure" aria-hidden="true"><span>Abrir guía</span><span>Cerrar guía</span></span>
             </summary>
             <div class="career-guide-body">
@@ -219,7 +223,7 @@
           <details class="career-guide" id="career-route-applied-ai-engineer" data-career-guide="applied-ai-engineer">
             <summary>
               <span class="career-guide-number">05</span>
-              <span class="career-guide-heading"><span>Rol</span><strong>LLM Product Engineering</strong><span class="career-guide-line">Entrega comportamiento de producto impulsado por modelos, desde la interfaz hasta producción.</span><small>Applied AI Engineer · LLM Engineer · AI Product Engineer</small></span>
+              <span class="career-guide-heading"><span>Rol</span><strong>Ingeniería de producto LLM</strong><span class="career-guide-line">Entrega comportamiento de producto impulsado por modelos, desde la interfaz hasta producción.</span><small>Ingeniero de IA aplicada · Ingeniero de LLM · Ingeniero de producto de IA</small></span>
               <span class="career-guide-disclosure" aria-hidden="true"><span>Abrir guía</span><span>Cerrar guía</span></span>
             </summary>
             <div class="career-guide-body">
@@ -240,7 +244,7 @@
           <details class="career-guide" id="career-route-ai-evaluation-reliability-engineer" data-career-guide="ai-evaluation-reliability-engineer">
             <summary>
               <span class="career-guide-number">06</span>
-              <span class="career-guide-heading"><span>Rol</span><strong>AI Evaluation and Reliability</strong><span class="career-guide-line">Mide el fallo, filtra lanzamientos y opera sistemas de IA de forma confiable.</span><small>AI Evaluation Engineer · AI Reliability Engineer · Machine Learning Site Reliability Engineer</small></span>
+              <span class="career-guide-heading"><span>Rol</span><strong>Evaluación y fiabilidad de IA</strong><span class="career-guide-line">Mide el fallo, filtra lanzamientos y opera sistemas de IA de forma confiable.</span><small>Ingeniero de evaluación de IA · Ingeniero de fiabilidad de IA · Ingeniero SRE de aprendizaje automático</small></span>
               <span class="career-guide-disclosure" aria-hidden="true"><span>Abrir guía</span><span>Cerrar guía</span></span>
             </summary>
             <div class="career-guide-body">
@@ -285,7 +289,7 @@
 
     <section class="lp-door-panel" id="door-advanced" data-door-panel="advanced" aria-labelledby="doorAdvancedTitle">
       <div class="lp-panel-inner learning-paths-container">
-        <div class="lp-panel-bar"><span class="lp-panel-kicker">Punto de partida: Trabajo en IA</span><button class="lp-change" type="button" data-door-change aria-label="Change your starting point">Cambiar</button></div>
+        <div class="lp-panel-bar"><span class="lp-panel-kicker">Punto de partida: Trabajo en IA</span><button class="lp-change" type="button" data-door-change aria-label="Cambia tu punto de partida">Cambiar</button></div>
         <h2 id="doorAdvancedTitle" tabindex="-1">Ve directo a la profundidad que necesites</h2>
         <div class="lp-panel-body" data-door-render="advanced"></div>
       </div>
@@ -297,7 +301,7 @@
         <h2 id="learningPathsOverviewTitle">Cuatro rutas principales</h2>
         <p>Cada ruta anterior se apoya en estas cuatro. Elige una para ver por dónde empieza y qué cubre.</p>
       </header>
-      <nav class="learning-paths-domain-nav" aria-label="Choose a core AI engineering domain">
+      <nav class="learning-paths-domain-nav" aria-label="Elige un dominio central de ingeniería de IA">
         <div class="learning-paths-overview-root">Ingeniería de IA<span>aprende el sistema, el trabajo y la construcción</span></div>
         <div class="learning-paths-domain-links">
           <a class="learning-paths-domain-link" href="#building-and-deploying" aria-controls="building-and-deploying"><strong>Construcción y despliegue de aplicaciones de IA</strong><span>interfaces · fundamentación · evaluación · producción</span></a>
@@ -319,7 +323,7 @@
           </div>
           <details class="skills-domain-more">
             <summary><span>Ver las 6 capacidades</span></summary>
-            <div class="skills-domain-scroller" aria-label="Building and Deploying AI Applications competencies">
+            <div class="skills-domain-scroller" aria-label="Competencias de Construcción y despliegue de aplicaciones de IA">
             <div class="skills-domain-children" style="--child-count: 6;">
               <a class="skills-node" href="lesson?path=phases/11-llm-engineering/01-prompt-engineering&amp;learningPath=building-and-deploying-ai-applications"><span class="learning-paths-node-index">01 · interfaz</span><strong>Contratos de interacción con el modelo</strong><p>Convierte la intención en una solicitud acotada con entradas, salidas y comportamiento de fallo explícitos.</p><span class="skills-node-action">Abrir lección</span></a>
               <a class="skills-node" href="lesson?path=phases/11-llm-engineering/03-structured-outputs&amp;learningPath=building-and-deploying-ai-applications"><span class="learning-paths-node-index">02 · contratos</span><strong>Contratos de generación estructurada</strong><p>Haz que los datos generados sean analizables, validados y seguros de pasar al código de la aplicación.</p><span class="skills-node-action">Abrir lección</span></a>
@@ -346,7 +350,7 @@
           </div>
           <details class="skills-domain-more">
             <summary><span>Ver las 5 capacidades</span></summary>
-            <div class="skills-domain-scroller" aria-label="Software Engineering Fundamentals competencies">
+            <div class="skills-domain-scroller" aria-label="Competencias de Fundamentos de ingeniería de software">
             <div class="skills-domain-children skills-domain-children--five" style="--child-count: 5;">
               <a class="skills-node" href="lesson?path=phases/11-llm-engineering/13-production-app&amp;learningPath=building-and-deploying-ai-applications"><span class="learning-paths-node-index">01 · aplicación</span><strong>Entrega de aplicaciones de punta a punta</strong><p>Conecta manejo de solicitudes, streaming, persistencia, respaldos, chequeos de salud y despliegue en un solo sistema funcional.</p><span class="skills-node-action">Abrir lección representativa</span></a>
               <a class="skills-node" href="lesson?path=phases/00-setup-and-tooling/09-data-management&amp;learningPath=software-engineering-fundamentals"><span class="learning-paths-node-index">02 · datos</span><strong>Ciclo de vida y almacenamiento de datos</strong><p>Elige representaciones, validación, versionado, retención y frescura según los patrones de acceso que necesita la aplicación.</p><span class="skills-node-action">Abrir lección representativa</span></a>
@@ -372,7 +376,7 @@
           </div>
           <details class="skills-domain-more">
             <summary><span>Ver las 8 capacidades</span></summary>
-            <div class="skills-domain-scroller" aria-label="Agent-Assisted Engineering competencies">
+            <div class="skills-domain-scroller" aria-label="Competencias de Ingeniería asistida por agentes">
             <div class="skills-domain-children" style="--child-count: 8;">
               <a class="skills-node" href="lesson?path=phases/14-agent-engineering/43-frame-the-task-before-code&amp;learningPath=using-coding-agents"><span class="learning-paths-node-index">01 · enmarcar</span><strong>Enmarcado de la tarea</strong><p>Convierte una solicitud en alcance, restricciones, permisos, evidencia y una regla de parada.</p><span class="skills-node-action">Abrir lección</span></a>
               <a class="skills-node" href="lesson?path=phases/14-agent-engineering/44-plan-from-evidence&amp;learningPath=using-coding-agents"><span class="learning-paths-node-index">02 · planificar</span><strong>Planificación basada en evidencia</strong><p>Inspecciona el repositorio antes de proponer el cambio más pequeño y coherente.</p><span class="skills-node-action">Abrir lección</span></a>
@@ -401,7 +405,7 @@
           </div>
           <details class="skills-domain-more">
             <summary><span>Ver las 8 capacidades</span></summary>
-            <div class="skills-domain-scroller" aria-label="Product Judgment and Delivery competencies">
+            <div class="skills-domain-scroller" aria-label="Competencias de Juicio de producto y entrega">
             <div class="skills-domain-children" style="--child-count: 8;">
               <a class="skills-node" href="lesson?path=phases/14-agent-engineering/47-outcomes-before-output&amp;learningPath=shaping-the-build"><span class="learning-paths-node-index">01 · resultado</span><strong>Resultados antes que salida</strong><p>Define el estado modificado que quieres antes de discutir funcionalidades o implementación.</p><span class="skills-node-action">Abrir lección</span></a>
               <a class="skills-node" href="lesson?path=phases/14-agent-engineering/48-discover-the-real-workflow&amp;learningPath=shaping-the-build"><span class="learning-paths-node-index">02 · observar</span><strong>Descubrimiento del flujo de trabajo</strong><p>Estudia cómo ocurre el trabajo ahora, incluyendo excepciones, traspasos y trabajo oculto.</p><span class="skills-node-action">Abrir lección</span></a>

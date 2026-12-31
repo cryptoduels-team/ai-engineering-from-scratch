@@ -1,6 +1,6 @@
 {
   "lesson": "15-batch-apis",
-  "title": "Batch APIs — the 50% Discount as Industry Standard",
+  "title": "APIs de batch — el descuento del 50% como estándar de la industria",
   "questions": [
     {
       "stage": "pre",
@@ -52,24 +52,24 @@
     },
     {
       "stage": "post",
-      "question": "What is the output-schema trap across providers?",
+      "question": "¿Cuál es la trampa del esquema de salida entre proveedores?",
       "options": [
-        "All providers use the same OpenAI JSONL format",
-        "Batch file formats differ per provider (OpenAI JSONL, Anthropic JSONL, Vertex BigQuery/GCS), so a portable client needs per-provider adapters",
-        "Vertex requires Parquet only",
-        "JSONL is unsupported by Anthropic"
+        "Todos los proveedores usan el mismo formato JSONL de OpenAI",
+        "Los formatos de archivo de batch difieren por proveedor (JSONL de OpenAI, JSONL de Anthropic, Vertex BigQuery/GCS), así que un cliente portable necesita adaptadores por proveedor",
+        "Vertex solo requiere Parquet",
+        "Anthropic no soporta JSONL"
       ],
       "correct": 1,
       "explanation": ""
     },
     {
       "stage": "post",
-      "question": "Per the lesson, what is the simplest decision rule for triaging a workload to batch?",
+      "question": "Según la lección, ¿cuál es la regla de decisión más simple para triar una carga de trabajo hacia batch?",
       "options": [
-        "If the prompt is under 1k tokens, batch it",
-        "If the user wouldn't notice a 24-hour delivery, always batch (and stack caching)",
-        "Batch only when the gateway requires it",
-        "If it uses tools, batch it"
+        "Si el prompt tiene menos de 1k tokens, mándalo a batch",
+        "Si el usuario no notaría una entrega de 24 horas, siempre a batch (y apila caché)",
+        "A batch solo cuando el gateway lo requiera",
+        "Si usa herramientas, mándalo a batch"
       ],
       "correct": 1,
       "explanation": ""

@@ -23,11 +23,17 @@
   function supported(code) {
     return !!code && code !== 'en' && LANGS.some(function (l) { return l.code === code; });
   }
+  // `?lang=en` is an explicit reader contract: api/lesson.js serves the English
+  // source for it, so it must outrank the saved preference and the fork default.
+  function requested() {
+    var q = new URLSearchParams(location.search).get('lang');
+    return q === 'en' || supported(q) ? q : '';
+  }
   function current() {
     // Native-Spanish fork: certification lessons render in Spanish by default.
     if (isCertificationLesson()) return 'es';
-    var q = new URLSearchParams(location.search).get('lang');
-    if (supported(q)) return q;
+    var q = requested();
+    if (q) return q;
     if (applied) return applied;
     var saved = '';
     try { saved = localStorage.getItem('lang') || ''; } catch (_) {}
@@ -75,11 +81,11 @@
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-labelledby', id + 'Title');
     panel.hidden = true;
-    panel.innerHTML = '<div class="lang-panel-head" id="' + id + 'Title">LANGUAGE</div>'
-      + '<input class="lang-filter" type="text" placeholder="filter…" aria-label="Filter languages"'
+    panel.innerHTML = '<div class="lang-panel-head" id="' + id + 'Title">IDIOMA</div>'
+      + '<input class="lang-filter" type="text" placeholder="filtrar…" aria-label="Filtrar idiomas"'
       + ' role="combobox" aria-autocomplete="list" aria-expanded="false"'
       + ' aria-controls="' + id + 'List">'
-      + '<div class="lang-list" id="' + id + 'List" role="listbox" aria-label="Languages"></div>';
+      + '<div class="lang-list" id="' + id + 'List" role="listbox" aria-label="Lenguajes"></div>';
     host.appendChild(panel);
 
     var currentLabel = btn.querySelector('.lang-current');
@@ -90,7 +96,7 @@
     function updateButton() {
       var label = nativeOf(current());
       currentLabel.textContent = label;
-      btn.setAttribute('aria-label', 'Choose language. Current language: ' + label);
+      btn.setAttribute('aria-label', 'Elegir idioma. Idioma actual: ' + label);
     }
 
     function renderList(q) {
@@ -154,8 +160,10 @@
       var lang = supported(code) ? code : 'en';
       var url = new URL(location.href);
       if (lang === 'en') {
+        // Keep the explicit English reader URL: dropping `lang` would re-enter
+        // the fork default and re-hydrate Spanish over the chosen English.
         try { localStorage.removeItem('lang'); } catch (_) {}
-        url.searchParams.delete('lang');
+        url.searchParams.set('lang', 'en');
       } else {
         try { localStorage.setItem('lang', lang); } catch (_) {}
         url.searchParams.set('lang', lang);

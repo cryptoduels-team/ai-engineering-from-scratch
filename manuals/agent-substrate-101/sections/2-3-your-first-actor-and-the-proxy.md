@@ -1,6 +1,6 @@
 # Tu primer actor y kubectl ate proxy
 
-> `kubectl ate proxy` es una herramienta para tu propia máquina: tunela a través del Kubernetes API server, así que falla cuando ese servidor está caído mientras el tráfico de los actores continúa.
+> `kubectl ate proxy` es una herramienta para tu máquina, tunelada por el API server de Kubernetes: falla con ese servidor caído, pero no el tráfico de los actores.
 
 La instalación terminó, y quieres ver a un actor responder. El quickstart te da dos comandos y un `curl`. Funcionan. Luego metes el mismo comando de proxy en un script de prueba. El control plane del cluster se reinicia, y cada petición expira mientras los actores están bien.
 
@@ -14,7 +14,7 @@ El demo del contador creó un atespace llamado `ate-demo-counter` y un template 
 kubectl ate create actor my-counter-1 -a ate-demo-counter --template counter
 ```
 
-El comando imprime el actor nuevo. En nuestro run el estado era `ACTOR_STATE_SUSPENDED`, el pod worker era `<none>`, y la versión era 1. [La sección 2.2](#s-kubectl-ate) muestra esa salida.
+El comando imprime el actor nuevo. En nuestra ejecución el estado era `ACTOR_STATE_SUSPENDED`, el pod worker era `<none>`, y la versión era 1. [La sección 2.2](#s-kubectl-ate) muestra esa salida.
 
 Un actor nuevo no usa ningún worker. No se inició nada. La llamada de create escribió una fila en Postgres y apuntó al actor hacia el golden snapshot de su template. En una de nuestras pruebas creamos 131 actores sobre un pool de tres workers antes de que ninguno corriera.
 
@@ -81,7 +81,7 @@ Lee la columna `CPU(MILLICORES)`. Este solo actor toma los 1000 millicores de su
 
 Deja de enviar peticiones y observa al actor. Se queda en `ACTOR_STATE_RUNNING`. Substrate no lo suspende.
 
-**Medimos** esto en un guest de servidor x86 con 24 vCPU y 47 GB, en un solo run. Durante 900 s no enviamos ninguna petición y leímos el estado cada 15 s. Las 60 muestras fueron `ACTOR_STATE_RUNNING`. La siguiente petición tomó 0.080 s y devolvió count 6.
+**Medimos** esto en un guest de servidor x86 con 24 vCPU y 47 GB, en una sola ejecución. Durante 900 s no enviamos ninguna petición y leímos el estado cada 15 s. Las 60 muestras fueron `ACTOR_STATE_RUNNING`. La siguiente petición tomó 0.080 s y devolvió count 6.
 
 Para liberar el worker, suspende el actor:
 
@@ -105,7 +105,9 @@ claim: Con kube-apiserver caído durante 86 s el proxy no sirvió ninguna petici
 caption: La columna A es kubectl ate proxy en la máquina del operador. La columna B es un pod en el cluster con un certificado de cliente. Ambos enviaron una petición cada segundo al mismo actor en ejecución. De capture/lab/summary/dependency-loss-x86.json.
 ```
 
-**Medimos** ambos caminos en un guest de servidor x86 con 16 vCPU y 23 GB, en un solo run con una petición cada segundo. Quitamos kube-apiserver durante 86 s. A través del proxy, 0 de 81 peticiones en ese tiempo fueron servidas, y cada una chocó con el límite de 9 s del cliente. Desde el pod, 86 de 86 fueron servidas. El proxy siguió fallando durante 21 s después de que kube-apiserver estuvo listo de nuevo.
+**Medimos** ambas rutas en una máquina virtual x86 con 16 vCPU y 23 GB. En una sola ejecución enviamos una solicitud por segundo. Retiramos kube-apiserver durante 86 s. El proxy atendió 0 de 81 solicitudes durante ese intervalo. Todas agotaron el tiempo de espera del cliente, de 9 s.
+
+Desde el pod se atendieron 86 de 86. El proxy siguió fallando durante 21 s después de que kube-apiserver volviera a estar disponible.
 
 ```listing
 title: la caída de kube-apiserver en nuestro análisis

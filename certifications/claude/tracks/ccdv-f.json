@@ -60,7 +60,7 @@
     {"path": "certifications/claude/lessons/30-developer-application-capstone", "domains": ["agents-workflows", "applications-integration", "claude-code", "eval-testing-debugging", "model-selection-optimization", "prompt-context-engineering", "security-safety", "tools-mcps"], "role": "capstone", "required": true}
   ],
   "deepDives": [
-    {"path": "phases/14-agent-engineering/01-the-agent-loop", "label": "El ciclo del agente", "reason": "Construye el ciclo antes de usar un SDK"},
+    {"path": "phases/14-agent-engineering/01-the-agent-loop", "label": "El bucle del agente", "reason": "Construye el bucle antes de usar un SDK"},
     {"path": "phases/14-agent-engineering/17-claude-agent-sdk", "label": "Claude Agent SDK", "reason": "Profundiza en la superficie del SDK de producción"},
     {"path": "phases/13-tools-and-protocols/05-tool-schema-design", "label": "Diseño de esquemas de herramientas", "reason": "Diseña contratos de herramientas claros y testeables"},
     {"path": "phases/13-tools-and-protocols/07-building-an-mcp-server", "label": "Construir un servidor MCP", "reason": "Implementa el límite del servidor de extremo a extremo"},

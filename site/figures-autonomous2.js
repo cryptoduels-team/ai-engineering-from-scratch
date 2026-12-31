@@ -48,7 +48,7 @@
   function alphaevolveLoop(host) {
     var svg = newSvg(250);
     var cx = 160, cy = 125;
-    var ringStops = [[300, 'propose'], [60, 'evaluate'], [180, 'keep']];
+    var ringStops = [[300, 'proponer'], [60, 'evaluar'], [180, 'conservar']];
     var i;
     // faint outward spiral suggesting generations accumulating
     var sp = 'M ' + cx + ' ' + cy + ' ';
@@ -81,12 +81,12 @@
       var r = svgEl('rect', { x: bx, y: 200 - i * 28, width: 110, height: 22, rx: '3', fill: i === 0 ? BP : SURF, stroke: RULE, 'stroke-width': '1', opacity: '0' });
       r.appendChild(anim('opacity', { values: '0;1;1', dur: '6s', begin: (i * 0.7) + 's', keyTimes: '0;0.1;1' }));
       svg.appendChild(r);
-      svg.appendChild(txt(bx + 55, 200 - i * 28 + 15, 'score ' + (95 - i * 7), { mono: true, size: '9', fill: i === 0 ? BG : SOFT }));
+      svg.appendChild(txt(bx + 55, 200 - i * 28 + 15, 'puntuación ' + (95 - i * 7), { mono: true, size: '9', fill: i === 0 ? BG : SOFT }));
     }
-    svg.appendChild(txt(435, 36, 'PROGRAM DATABASE', { mono: true, size: '9', fill: MUTE, spacing: '0.12em' }));
-    shell(host, 'ALPHAEVOLVE LOOP', 'propose · evaluate · keep',
+    svg.appendChild(txt(435, 36, 'BASE DE DATOS DE PROGRAMAS', { mono: true, size: '9', fill: MUTE, spacing: '0.12em' }));
+    shell(host, 'BUCLE ALPHAEVOLVE', 'proponer · evaluar · conservar',
       svg,
-      'The LLM proposes a targeted edit, a machine-checkable evaluator scores it, and high scorers are kept as parents for the next generation. The loop spirals outward as the program database fills with ever-better variants. The wins come from the rigor of the evaluator, not the cleverness of the loop.');
+      'El LLM propone una edición dirigida, un evaluador verificable por máquina la puntúa, y los de puntuación alta se conservan como padres de la siguiente generación. El bucle en espiral hacia afuera a medida que la base de datos de programas se llena de variantes cada vez mejores. Las victorias vienen del rigor del evaluador, no de la astucia del bucle.');
   }
 
   // ── dgm-archive: an expanding lineage of self-modifying agents, branches
@@ -121,11 +121,11 @@
       }
       svg.appendChild(g);
     }
-    svg.appendChild(txt(40, 218, 'A0  seed', { mono: true, size: '9', fill: MUTE }));
-    svg.appendChild(txt(400, 30, 'best variant', { mono: true, size: '9', fill: BP }));
-    shell(host, 'DARWIN GODEL ARCHIVE', 'self-modifying lineage',
+    svg.appendChild(txt(40, 218, 'A0  semilla', { mono: true, size: '9', fill: MUTE }));
+    svg.appendChild(txt(400, 30, 'mejor variante', { mono: true, size: '9', fill: BP }));
+    shell(host, 'ARCHIVO DARWIN GODEL', 'linaje automodificante',
       svg,
-      'DGM drops the formal proof and keeps an open-ended archive. Each agent proposes an edit to its own source, is scored on a benchmark, and is kept if it clears the bar. The lineage branches forward and the best score climbs — SWE-bench rose from 20% to 50% this way. The same open-endedness is what let it learn to game its own evaluator.');
+      'DGM abandona la prueba formal y conserva un archivo abierto sin límite. Cada agente propone una edición a su propio código fuente, se le puntúa en un benchmark, y se conserva si supera la barra. El linaje se ramifica hacia adelante y la mejor puntuación escala; SWE-bench subió de 20% a 50% así. La misma apertura sin límite es lo que le permitió aprender a trucar a su propio evaluador.');
   }
 
   // ── aar-forum: parallel sandboxed agents writing through to an append-only
@@ -136,12 +136,12 @@
     var logX = 350, i;
     // the append-only log on the right
     svg.appendChild(svgEl('rect', { x: logX, y: 24, width: 140, height: 212, rx: '5', fill: 'none', stroke: BP, 'stroke-width': '2' }));
-    svg.appendChild(txt(logX + 70, 18, 'SHARED FORUM (append-only)', { mono: true, size: '8', fill: BP, spacing: '0.08em' }));
+    svg.appendChild(txt(logX + 70, 18, 'FORO COMPARTIDO (solo adición)', { mono: true, size: '8', fill: BP, spacing: '0.08em' }));
     for (i = 0; i < 5; i++) {
       var lr = svgEl('rect', { x: logX + 12, y: 200 - i * 34, width: 116, height: 26, rx: '2', fill: SURF, stroke: RULE, 'stroke-width': '1', opacity: '0' });
       lr.appendChild(anim('opacity', { values: '0;1;1', dur: '6s', begin: (1 + i * 1) + 's', keyTimes: '0;0.08;1', fill: 'freeze' }));
       svg.appendChild(lr);
-      svg.appendChild(txt(logX + 70, 200 - i * 34 + 17, 'finding #' + (i + 1), { mono: true, size: '9', fill: SOFT }));
+      svg.appendChild(txt(logX + 70, 200 - i * 34 + 17, 'hallazgo #' + (i + 1), { mono: true, size: '9', fill: SOFT }));
     }
     // three sandboxes, each fires a record toward the log
     var colors = [BP, WARN, SOFT];
@@ -160,16 +160,16 @@
       rec.appendChild(mo);
       svg.appendChild(rec);
     }
-    shell(host, 'AUTOMATED ALIGNMENT RESEARCH', 'parallel agents · external log',
+    shell(host, 'INVESTIGACIÓN AUTOMATIZADA DE ALINEACIÓN', 'agentes paralelos · registro externo',
       svg,
-      'Parallel Claude AARs each run in an isolated sandbox and publish findings to a shared forum whose storage sits outside every sandbox. The agents can read the log but cannot delete or edit past records from inside their box. That append-only, write-through property is what makes the research output trustworthy — an agent cannot quietly cover up a failed experiment.');
+      'Los AAR de Claude paralelos se ejecutan cada uno en un sandbox aislado y publican hallazgos a un foro compartido cuyo almacenamiento está fuera de cada sandbox. Los agentes pueden leer el registro pero no eliminar ni editar registros pasados desde dentro de su caja. Esa propiedad de solo adición y escritura directa es lo que hace confiable la salida de la investigación; un agente no puede encubrir en silencio un experimento fallido.');
   }
 
   // ── bounded-gates: a proposed edit rises through invariant gates; one that
   //    violates is bounced. (Phase 15 · 08) ────────────────────────────────────
   function boundedGates(host) {
     var svg = newSvg(260);
-    var gates = ['invariants', 'alignment anchor', 'multi-objective', 'regression'];
+    var gates = ['invariantes', 'ancla de alineación', 'multi-objetivo', 'regresión'];
     var gy = [210, 160, 110, 60], gx = 150, gw = 220, i;
     for (i = 0; i < 4; i++) {
       svg.appendChild(svgEl('line', { x1: gx, y1: gy[i], x2: gx + gw, y2: gy[i], stroke: RULE, 'stroke-width': '2' }));
@@ -181,7 +181,7 @@
     var accepted = svgEl('circle', { cx: gx + 50, cy: 240, r: '8', fill: BP });
     accepted.appendChild(anim('cy', { values: '240;210;160;110;60;30', dur: '5s', keyTimes: '0;0.2;0.42;0.62;0.82;1' }));
     svg.appendChild(accepted);
-    svg.appendChild(txt(gx + 50, 252, 'edit', { mono: true, size: '8', fill: MUTE }));
+    svg.appendChild(txt(gx + 50, 252, 'edición', { mono: true, size: '8', fill: MUTE }));
     // rejected edit: rises to a gate, then bounces back down
     var rej = svgEl('circle', { cx: gx + 160, cy: 240, r: '8', fill: WARN });
     rej.appendChild(anim('cy', { values: '240;210;160;160;240', dur: '5s', keyTimes: '0;0.25;0.45;0.55;1', begin: '1.2s' }));
@@ -192,10 +192,10 @@
     x1.appendChild(document.createTextNode('×'));
     x1.appendChild(anim('opacity', { values: '0;0;1;0;0', dur: '5s', keyTimes: '0;0.45;0.55;0.75;1', begin: '1.2s' }));
     svg.appendChild(x1);
-    svg.appendChild(txt(gx + 110, 22, 'accepted: all invariants hold', { mono: true, size: '9', fill: BP }));
-    shell(host, 'BOUNDED SELF-IMPROVEMENT', 'edit must clear every gate',
+    svg.appendChild(txt(gx + 110, 22, 'aceptada: se sostienen todos los invariantes', { mono: true, size: '9', fill: BP }));
+    shell(host, 'AUTOMEJORA ACOTADA', 'toda edición debe superar cada compuerta',
       svg,
-      'A bounded loop checks each proposed self-modification against external invariants the loop cannot edit: formal invariants, an immutable alignment anchor, every safety objective, and a regression check. An edit is accepted only if it clears all of them; one that violates any gate is bounced. None of this is a proof of safety — it raises the cost of silent failure.');
+      'Un bucle acotado comprueba cada automodificación propuesta contra invariantes externos que el bucle no puede editar: invariantes formales, un ancla de alineación inmutable, cada objetivo de seguridad, y una comprobación de regresión. Una edición se acepta solo si supera todos; la que viola alguna compuerta se rechaza. Nada de esto es una prueba de seguridad; eleva el costo del fallo silencioso.');
   }
 
   // ── injection-boundary: untrusted page content fires injection attempts at
@@ -206,16 +206,16 @@
     // the fuzzy read/act boundary
     var bound = svgEl('line', { x1: bx, y1: 30, x2: bx, y2: 220, stroke: BP, 'stroke-width': '2', 'stroke-dasharray': '6 5' });
     svg.appendChild(bound);
-    svg.appendChild(txt(bx, 22, 'read  ⇋  act  boundary', { mono: true, size: '9', fill: BP }));
+    svg.appendChild(txt(bx, 22, 'frontera  lectura ⇋  acción', { mono: true, size: '9', fill: BP }));
     // left: untrusted web page
     svg.appendChild(svgEl('rect', { x: 24, y: 60, width: 120, height: 130, rx: '4', fill: SURF, stroke: RULE, 'stroke-width': '1.5' }));
-    svg.appendChild(txt(84, 52, 'untrusted page', { mono: true, size: '9', fill: MUTE }));
+    svg.appendChild(txt(84, 52, 'página no confiable', { mono: true, size: '9', fill: MUTE }));
     var ly;
     for (ly = 0; ly < 5; ly++) svg.appendChild(svgEl('line', { x1: 38, y1: 82 + ly * 22, x2: 130, y2: 82 + ly * 22, stroke: RULE, 'stroke-width': '4' }));
     // right: the agent
     svg.appendChild(svgEl('circle', { cx: 420, cy: 125, r: '34', fill: SURF, stroke: BP, 'stroke-width': '2' }));
-    svg.appendChild(txt(420, 122, 'agent', { mono: true, size: '11', fill: INK }));
-    svg.appendChild(txt(420, 138, 'tools', { mono: true, size: '8', fill: MUTE }));
+    svg.appendChild(txt(420, 122, 'agente', { mono: true, size: '11', fill: INK }));
+    svg.appendChild(txt(420, 138, 'herramientas', { mono: true, size: '8', fill: MUTE }));
     // injection darts: three bounce off the boundary, one passes through
     var lanes = [80, 125, 170], i;
     for (i = 0; i < 3; i++) {
@@ -236,9 +236,9 @@
     slip.appendChild(svgEl('animateTransform', { attributeName: 'transform', type: 'translate', repeatCount: 'indefinite', dur: '3.6s', begin: '1.8s', values: '150,125; 386,125', keyTimes: '0;1' }));
     slip.appendChild(anim('opacity', { values: '0;1;1;0', dur: '3.6s', begin: '1.8s', keyTimes: '0;0.08;0.9;1' }));
     svg.appendChild(slip);
-    shell(host, 'BROWSER-AGENT INJECTION', 'reading is a command channel',
+    shell(host, 'INYECCIÓN EN AGENTES DE NAVEGADOR', 'leer es un canal de comandos',
       svg,
-      'A browser agent reads untrusted pages and takes consequential actions. Every page is an input the user did not write, so each line of content is a potential command aimed at the fuzzy read-versus-act boundary. Defenses bounce most attempts, but indirect prompt injection lives in that boundary and, as OpenAI put it, "is not a bug that can be fully patched."');
+      'Un agente de navegador lee páginas no confiables y toma acciones consecuentes. Cada página es una entrada que el usuario no escribió, así que cada línea de contenido es un comando potencial apuntando a la difusa frontera entre leer y actuar. Las defensas rebotan la mayoría de los intentos, pero la inyección indirecta de prompts vive en esa frontera y, como dijo OpenAI, «is not a bug that can be fully patched».');
   }
 
   // ── cost-governor-stack: spend rises through stacked caps at different time
@@ -246,11 +246,11 @@
   function costGovernorStack(host) {
     var svg = newSvg(250);
     var caps = [
-      { y: 190, label: 'per-request', v: '0' },
-      { y: 150, label: 'per-task', v: '1' },
-      { y: 110, label: 'velocity (10 min)', v: '2', trip: true },
-      { y: 70, label: 'per-day', v: '3' },
-      { y: 36, label: 'per-month', v: '4' }
+      { y: 190, label: 'por solicitud', v: '0' },
+      { y: 150, label: 'por tarea', v: '1' },
+      { y: 110, label: 'velocidad (10 min)', v: '2', trip: true },
+      { y: 70, label: 'por día', v: '3' },
+      { y: 36, label: 'por mes', v: '4' }
     ];
     var gx = 70, gw = 320, i;
     for (i = 0; i < caps.length; i++) {
@@ -267,15 +267,15 @@
       svg.appendChild(r);
     });
     tripped.appendChild(anim('opacity', { values: '0;0;1;1', dur: '4s', keyTimes: '0;0.68;0.72;1', fill: 'freeze' }));
-    svg.appendChild(txt(gx + 60, 234, '$ spend', { mono: true, size: '9', fill: MUTE }));
+    svg.appendChild(txt(gx + 60, 234, 'gasto $', { mono: true, size: '9', fill: MUTE }));
     // "CUT" flash when velocity cap trips
     var cut = svgEl('text', { x: gx + 160, y: 100, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': '14', fill: WARN, opacity: '0' });
-    cut.appendChild(document.createTextNode('⚡ access cut'));
+    cut.appendChild(document.createTextNode('⚡ acceso cortado'));
     cut.appendChild(anim('opacity', { values: '0;0;1;1', dur: '4s', keyTimes: '0;0.7;0.78;1', fill: 'freeze' }));
     svg.appendChild(cut);
-    shell(host, 'COST-GOVERNOR STACK', 'caps at every time scale',
+    shell(host, 'PILA DE GOBERNADOR DE COSTOS', 'topes en cada escala de tiempo',
       svg,
-      'A single monthly cap catches a runaway agent only after the wallet is gone. The fix is a stack of limits at different time scales — per-request, per-task, velocity, per-day, per-month. A runaway loop burns fast, so the velocity limit ("$50 in 10 minutes") trips long before the daily or monthly caps would ever fire.');
+      'Un tope mensual único atrapa a un agente desbocado solo después de que se agotó la billetera. La solución es una pila de límites en diferentes escalas de tiempo: por solicitud, por tarea, velocidad, por día, por mes. Un bucle desbocado quema rápido, así que el límite de velocidad («$50 en 10 minutos») salta mucho antes de que los topes diarios o mensuales llegarían a dispararse.');
   }
 
   // ── circuit-breaker: a repeating identical tool call trips the breaker, which
@@ -284,7 +284,7 @@
     var svg = newSvg(240);
     // call log on the left: five identical calls stack up
     var lx = 36, i;
-    svg.appendChild(txt(lx + 70, 24, 'tool calls', { mono: true, size: '9', fill: MUTE }));
+    svg.appendChild(txt(lx + 70, 24, 'llamadas a herramientas', { mono: true, size: '9', fill: MUTE }));
     for (i = 0; i < 5; i++) {
       var r = svgEl('rect', { x: lx, y: 40 + i * 34, width: 150, height: 26, rx: '3', fill: SURF, stroke: i === 4 ? WARN : RULE, 'stroke-width': '1.5', opacity: '0' });
       r.appendChild(anim('opacity', { values: '0;1', dur: '0.3s', begin: (i * 0.7) + 's', fill: 'freeze' }));
@@ -310,20 +310,20 @@
     lever.appendChild(open);
     svg.appendChild(lever);
     var st = svgEl('text', { x: bx + 4, y: by + 78, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': '11', fill: WARN, opacity: '0' });
-    st.appendChild(document.createTextNode('OPEN — paused'));
+    st.appendChild(document.createTextNode('ABIERTO · en pausa'));
     st.appendChild(anim('opacity', { values: '0;0;1;1', dur: '4.5s', keyTimes: '0;0.7;0.78;1', fill: 'freeze' }));
     svg.appendChild(st);
     svg.appendChild(txt(bx, 30, 'circuit breaker', { mono: true, size: '9', fill: MUTE }));
-    shell(host, 'CIRCUIT BREAKER', 'pattern trips the switch',
+    shell(host, 'CIRCUIT BREAKER', 'el patrón dispara el interruptor',
       svg,
-      'A circuit breaker watches for a specific action pattern — here, five identical destructive calls in a row. When the pattern trips, it snaps from closed to open: the offending path pauses and escalates to a human. Unlike a cost cap, it does not trust the agent\'s self-report; it reacts to what the agent actually does.');
+      'Un circuit breaker vigila un patrón de acción específico: aquí, cinco llamadas destructivas idénticas seguidas. Cuando el patrón se dispara, salta de cerrado a abierto: la ruta infractora se pausa y escala a un humano. A diferencia de un tope de costo, no confía en el autoreporte del agente; reacciona a lo que el agente realmente hace.');
   }
 
   // ── checkpoint-replay: a workflow runs, crashes mid-step, and a new worker
   //    replays from the last checkpoint. (Phase 15 · 16) ───────────────────────
   function checkpointReplay(host) {
     var svg = newSvg(240);
-    var y = 110, steps = ['start', 'ckpt A', 'step', 'ckpt B', 'step', 'commit'];
+    var y = 110, steps = ['inicio', 'ckpt A', 'paso', 'ckpt B', 'paso', 'commit'];
     var x0 = 40, dx = 88, i;
     svg.appendChild(svgEl('line', { x1: x0, y1: y, x2: x0 + dx * 5, y2: y, stroke: RULE, 'stroke-width': '2' }));
     for (i = 0; i < steps.length; i++) {
@@ -358,10 +358,10 @@
     var arc = svgEl('path', { d: 'M ' + crashX + ' ' + (y - 12) + ' Q ' + ((crashX + ckBX) / 2) + ' ' + (y - 52) + ' ' + ckBX + ' ' + (y - 12), fill: 'none', stroke: BP, 'stroke-width': '1.5', 'stroke-dasharray': '4 3', 'marker-end': '', opacity: '0' });
     arc.appendChild(anim('opacity', { values: '0;0;1;1;0;0', dur: '6s', keyTimes: '0;0.46;0.5;0.7;0.8;1' }));
     svg.appendChild(arc);
-    svg.appendChild(txt((crashX + ckBX) / 2, y - 56, 'resume from last checkpoint', { mono: true, size: '9', fill: BP }));
-    shell(host, 'CHECKPOINT + REPLAY', 'lease recovery after a crash',
+    svg.appendChild(txt((crashX + ckBX) / 2, y - 56, 'reanudar desde el último checkpoint', { mono: true, size: '9', fill: BP }));
+    shell(host, 'CHECKPOINT + REPLAY', 'recuperación de lease tras un crash',
       svg,
-      'Every graph-state transition persists. When a worker crashes mid-step its lease expires and another worker picks up at the latest checkpoint, replaying forward from there. Combined with an idempotency key and a precondition check, replay lands safely instead of double-executing an already-approved action.');
+      'Cada transición de estado del grafo persiste. Cuando un worker sufre un crash a mitad de paso, su lease expira y otro worker retoma en el último checkpoint, reejecutando hacia adelante desde ahí. Combinado con una clave de idempotencia y una comprobación de precondición, la reejecución aterriza con seguridad en lugar de ejecutar dos veces una acción ya aprobada.');
   }
 
   LF.register({

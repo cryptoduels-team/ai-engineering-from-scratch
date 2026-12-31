@@ -2,10 +2,10 @@
 
 > Los problemas convexos tienen un solo valle. Las redes neuronales tienen millones. Conocer la diferencia importa.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 1, Lecciones 04 (Cálculo para ML), 08 (Optimización)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 1, Lecciones 04 (Cálculo para ML), 08 (Optimización)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -95,14 +95,14 @@ Esto significa que el descenso de gradiente no puede quedar atrapado en un míni
 
 ```mermaid
 graph LR
-    subgraph "Convex: ONE answer"
+    subgraph "Convexo: UNA respuesta"
         direction TB
-        C1["Loss surface has no false valleys"] --> C2["Gradient descent with a suitable step converges to the global minimum"]
+        C1["La superficie de pérdida no tiene valles falsos"] --> C2["El descenso de gradiente con un paso adecuado converge al mínimo global"]
     end
-    subgraph "Non-convex: MANY traps"
+    subgraph "No convexo: MUCHAS trampas"
         direction TB
-        N1["Loss surface has multiple valleys and peaks"] --> N2["Gradient descent may get stuck in a local minimum"]
-        N2 --> N3["Global minimum might be missed"]
+        N1["La superficie de pérdida tiene múltiples valles y picos"] --> N2["El descenso de gradiente puede quedar atrapado en un mínimo local"]
+        N2 --> N3["El mínimo global podría perderse"]
     end
 ```
 
@@ -161,8 +161,8 @@ El descenso de gradiente usa información de primer orden (el gradiente). El mé
 
 ```math
 \begin{aligned}
-\text{Update rule:} \quad & x_{\text{new}} = x - H^{-1} \cdot \text{gradient} \\
-\text{Compare to gradient descent:} \quad & x_{\text{new}} = x - \text{lr} \cdot \text{gradient}
+\text{Regla de actualización:} \quad & x_{\text{new}} = x - H^{-1} \cdot \text{gradiente} \\
+\text{Comparación con el descenso por gradiente:} \quad & x_{\text{new}} = x - \text{lr} \cdot \text{gradiente}
 \end{aligned}
 ```
 
@@ -170,18 +170,18 @@ El método de Newton sustituye la tasa de aprendizaje escalar por la inversa de 
 
 ```mermaid
 graph TD
-    subgraph "Gradient Descent"
-        GD1["Start"] --> GD2["Step 1"]
-        GD2 --> GD3["Step 2"]
+    subgraph "Descenso de gradiente"
+        GD1["Inicio"] --> GD2["Paso 1"]
+        GD2 --> GD3["Paso 2"]
         GD3 --> GD4["..."]
-        GD4 --> GD5["Step ~500: Converged"]
-        GD_note["Follows gradient blindly — many small steps"]
+        GD4 --> GD5["Paso ~500: Convergió"]
+        GD_note["Sigue el gradiente a ciegas: muchos pasos pequeños"]
     end
-    subgraph "Newton's Method"
-        NM1["Start"] --> NM2["Step 1"]
+    subgraph "Método de Newton"
+        NM1["Inicio"] --> NM2["Paso 1"]
         NM2 --> NM3["..."]
-        NM3 --> NM4["Step ~5: Converged"]
-        NM_note["Uses curvature for optimal steps"]
+        NM3 --> NM4["Paso ~5: Convergió"]
+        NM_note["Usa la curvatura para pasos óptimos"]
     end
 ```
 
@@ -204,12 +204,12 @@ Los problemas reales tienen restricciones. Quieres minimizar el coste, pero tu p
 
 ```mermaid
 graph LR
-    subgraph "Unconstrained"
-        U1["Loss function"] --> U2["Free minimum: lowest point of the loss surface"]
+    subgraph "Sin restricciones"
+        U1["Función de pérdida"] --> U2["Mínimo libre: el punto más bajo de la superficie de pérdida"]
     end
-    subgraph "Constrained"
-        C1["Loss function"] --> C2["Constrained minimum: lowest point within the feasible region"]
-        C3["Constraint boundary limits the search space"]
+    subgraph "Con restricciones"
+        C1["Función de pérdida"] --> C2["Mínimo restringido: el punto más bajo dentro de la región factible"]
+        C3["La frontera de la restricción limita el espacio de búsqueda"]
     end
 ```
 
@@ -238,9 +238,9 @@ Intuición geométrica: en el mínimo con restricción, el gradiente de $f$ debe
 
 ```mermaid
 graph LR
-    A["Contours of f(x,y): concentric ellipses"] --- S["Solution point"]
-    B["Constraint curve g(x,y) = 0"] --- S
-    S --- C["At the solution, gradient of f is parallel to gradient of g"]
+    A["Curvas de nivel de f(x,y): elipses concéntricas"] --- S["Punto solución"]
+    B["Curva de restricción g(x,y) = 0"] --- S
+    S --- C["En la solución, el gradiente de f es paralelo al gradiente de g"]
 ```
 
 Ejemplo: minimizar $f(x,y) = x^2 + y^2$ sujeto a $x + y = 1$.
@@ -251,8 +251,8 @@ L &= x^2 + y^2 + \lambda(x + y - 1) \\[4pt]
 \frac{\partial L}{\partial x} &= 2x + \lambda = 0 \implies x = -\lambda/2 \\
 \frac{\partial L}{\partial y} &= 2y + \lambda = 0 \implies y = -\lambda/2 \\
 \frac{\partial L}{\partial \lambda} &= x + y - 1 = 0 \\[4pt]
-&\text{From first two: } x = y \\
-&\text{Substituting: } 2x = 1, \text{ so } x = y = 0.5, \ \lambda = -1
+&\text{De las dos primeras: } x = y \\
+&\text{Sustituyendo: } 2x = 1, \text{ luego } x = y = 0.5, \ \lambda = -1
 \end{aligned}
 ```
 
@@ -268,10 +268,10 @@ Las condiciones KKT (necesarias para la optimalidad):
 
 ```math
 \begin{aligned}
-&\text{1. Stationarity:} && \frac{\partial f}{\partial x} + \sum_i \lambda_i \frac{\partial g_i}{\partial x} = 0 \\
-&\text{2. Primal feasibility:} && g_i(x) \le 0 \quad \text{for all } i \\
-&\text{3. Dual feasibility:} && \lambda_i \ge 0 \quad \text{for all } i \\
-&\text{4. Complementary slackness:} && \lambda_i \, g_i(x) = 0 \quad \text{for all } i
+&\text{1. Estacionariedad:} && \frac{\partial f}{\partial x} + \sum_i \lambda_i \frac{\partial g_i}{\partial x} = 0 \\
+&\text{2. Factibilidad primal:} && g_i(x) \le 0 \quad \text{para todo } i \\
+&\text{3. Factibilidad dual:} && \lambda_i \ge 0 \quad \text{para todo } i \\
+&\text{4. Holgura complementaria:} && \lambda_i \, g_i(x) = 0 \quad \text{para todo } i
 \end{aligned}
 ```
 
@@ -287,9 +287,9 @@ La regularización L1 y L2 no son trucos arbitrarios. Son problemas de optimizac
 
 ```math
 \begin{aligned}
-&\text{minimize } \text{Loss}(w) \text{ subject to } \lVert w \rVert^2 \le t \\[4pt]
-&\text{Equivalent unconstrained form:} \\
-&\text{minimize } \text{Loss}(w) + \lambda \lVert w \rVert^2
+&\text{minimizar } \text{Pérdida}(w) \text{ sujeto a } \lVert w \rVert^2 \le t \\[4pt]
+&\text{Forma equivalente sin restricciones:} \\
+&\text{minimizar } \text{Pérdida}(w) + \lambda \lVert w \rVert^2
 \end{aligned}
 ```
 
@@ -299,9 +299,9 @@ La restricción $\lVert w \rVert^2 \le t$ define una bola (círculo en 2D, esfer
 
 ```math
 \begin{aligned}
-&\text{minimize } \text{Loss}(w) \text{ subject to } \lVert w \rVert_1 \le t \\[4pt]
-&\text{Equivalent unconstrained form:} \\
-&\text{minimize } \text{Loss}(w) + \lambda \lVert w \rVert_1
+&\text{minimizar } \text{Pérdida}(w) \text{ sujeto a } \lVert w \rVert_1 \le t \\[4pt]
+&\text{Forma equivalente sin restricciones:} \\
+&\text{minimizar } \text{Pérdida}(w) + \lambda \lVert w \rVert_1
 \end{aligned}
 ```
 
@@ -324,10 +324,10 @@ La función dual lagrangiana:
 
 ```math
 \begin{aligned}
-&\text{Primal:} && \text{minimize } f(x) \text{ subject to } g(x) \le 0 \\
-&\text{Lagrangian:} && L(x, \lambda) = f(x) + \lambda g(x) \\
-&\text{Dual function:} && d(\lambda) = \min_x L(x, \lambda) \\
-&\text{Dual problem:} && \text{maximize } d(\lambda) \text{ subject to } \lambda \ge 0
+&\text{Primal:} && \text{minimizar } f(x) \text{ sujeto a } g(x) \le 0 \\
+&\text{Lagrangiano:} && L(x, \lambda) = f(x) + \lambda g(x) \\
+&\text{Función dual:} && d(\lambda) = \min_x L(x, \lambda) \\
+&\text{Problema dual:} && \text{maximizar } d(\lambda) \text{ sujeto a } \lambda \ge 0
 \end{aligned}
 ```
 
@@ -339,14 +339,14 @@ Por qué importa la dualidad:
 Para las SVMs en concreto:
 
 ```
-Primal: find w, b that maximize the margin 2/||w|| subject to
-        y_i(w^T x_i + b) >= 1 for all i
+Primal: hallar w, b que maximizan el margen 2/||w|| sujeto a
+        y_i(w^T x_i + b) >= 1 para todo i
 
-Dual:   maximize sum(alpha_i) - 0.5 * sum_ij(alpha_i * alpha_j * y_i * y_j * x_i^T x_j)
-        subject to alpha_i >= 0 and sum(alpha_i * y_i) = 0
+Dual:   maximizar sum(alpha_i) - 0.5 * sum_ij(alpha_i * alpha_j * y_i * y_j * x_i^T x_j)
+        sujeto a alpha_i >= 0 y sum(alpha_i * y_i) = 0
 
-The dual only involves dot products x_i^T x_j.
-Replace x_i^T x_j with K(x_i, x_j) to get the kernel trick.
+El dual solo involucra productos punto x_i^T x_j.
+Reemplaza x_i^T x_j por K(x_i, x_j) para obtener el truco del kernel.
 ```
 
 ### Por qué el deep learning funciona a pesar de la no convexidad

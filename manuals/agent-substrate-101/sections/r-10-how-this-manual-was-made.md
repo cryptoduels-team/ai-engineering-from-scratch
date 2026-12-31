@@ -1,10 +1,10 @@
 # Cómo se hizo este manual
 
-> Esta página registra la versión, las máquinas, el método de laboratorio, y el capture kit detrás de cada hecho en el manual, y los runs que vienen después.
+> Esta página registra la versión, las máquinas, el método de laboratorio y el capture kit de cada hecho del manual, y las ejecuciones que vienen.
 
 ## La versión
 
-El manual fija Agent Substrate v1.0.0, lanzado el 2026-11-05 en el commit `b34fbee742906494b5eb4f1f36987176bf8770a4`. Las secciones de integración fijan kagent v1.0.0 y agentgateway v1.7.0. Cada cluster corrió Kubernetes 1.37.0 en kind v0.33.0. Grabamos los runs y verificamos los hechos el 2026-11-12.
+El manual fija Agent Substrate v1.0.0, lanzado el 2026-11-05 en el commit `b34fbee742906494b5eb4f1f36987176bf8770a4`. Las secciones de integración fijan kagent v1.0.0 y agentgateway v1.7.0. Cada cluster corrió Kubernetes 1.37.0 en kind v0.33.0. Grabamos las ejecuciones y verificamos los hechos el 2026-11-12.
 
 Agent Substrate cambió su instalador, sus nombres de API, y sus estados en las semanas antes de 1.0.0. Una afirmación en este manual es sobre v1.0.0 solamente. [La sección 8.4](#s-upgrade-and-stale-advice) lista qué difiere en textos viejos.
 
@@ -12,7 +12,7 @@ Agent Substrate cambió su instalador, sus nombres de API, y sus estados en las 
 
 Cada hecho lleva una de cuatro etiquetas, y [la página de fuentes](#s-ref-sources) las ordena.
 
-**Medimos:** el número viene de uno de nuestros runs grabados. El párrafo nombra la máquina y el número de muestras. Puedes volver a ejecutar el script y comparar.
+**Medimos:** el número viene de uno de nuestras ejecuciones grabadas. El párrafo nombra la máquina y el número de muestras. Puedes volver a ejecutar el script y comparar.
 
 **El código:** el valor por defecto o el mecanismo viene del código fuente en el tag de release. Lo leímos y no lo ejecutamos, a menos que el mismo párrafo diga que sí lo hicimos.
 
@@ -20,7 +20,7 @@ Cada hecho lleva una de cuatro etiquetas, y [la página de fuentes](#s-ref-sourc
 
 **Un issue:** un usuario o un mantenedor reportó el comportamiento en el tracker público. Nombramos el issue y no lo presentamos como nuestro resultado.
 
-Nuestros runs están primero. Donde un run y la documentación discrepan, el manual reporta el run y nombra la discrepancia. El caso más claro es el actor inactivo. El quickstart dice que Substrate lo suspende, y nuestro actor leyó RUNNING en 60 de 60 muestras por 900 s.
+Nuestras ejecuciones están primero. Donde una ejecución y la documentación discrepan, el manual reporta la ejecución y nombra la discrepancia. El caso más claro es el actor inactivo. El quickstart dice que Substrate lo suspende, y nuestro actor leyó RUNNING en 60 de 60 muestras por 900 s.
 
 ## Las cuatro mesas de pruebas
 
@@ -37,15 +37,15 @@ Tres secciones muestran números de dos máquinas lado a lado. [La sección 2.1]
 
 ## El método de laboratorio
 
-- **Un guest para cada pista.** Cada línea de trabajo tuvo su propia máquina virtual, para que una prueba destructiva en una no pudiera cambiar un número en otra. Nada se instaló en el servidor mismo.
-- **Discos en memoria.** Cada guest mantenía su disco en la memoria del servidor. Las escrituras de disco eran más rápidas que en un volume de nube, así que nuestros tiempos de suspend y upload son límites inferiores para un disco real.
+- **Un guest para cada pista.** Cada línea de trabajo tuvo su propia máquina virtual. Una prueba destructiva en una no podía cambiar un número en otra. Nada se instaló en el servidor mismo.
+- **Discos en memoria.** Cada guest mantenía su disco en la memoria del servidor. Las escrituras de disco eran más rápidas que en un volume de nube. Así que nuestros tiempos de suspend y upload son límites inferiores para un disco real.
 - **Un nodo, con una excepción.** Cada cluster excepto uno tenía un nodo kind. La excepción tenía un nodo de control plane y dos nodos worker. Dio los resultados de placement y de pérdida de nodo de [la sección 4.3](#s-placement) y el runbook de [la sección 8.2](#s-when-a-dependency-is-down).
-- **Dos experimentos compartieron un guest.** Los experimentos P y Q corrieron al mismo tiempo en un guest, cada uno en su propio cluster. La CPU se compartió, así que lee una diferencia de unos pocos milisegundos en esos runs como ruido.
+- **Dos experimentos compartieron un guest.** Los experimentos P y Q corrieron al mismo tiempo en un guest, cada uno en su propio cluster. La CPU se compartió, así que lee una diferencia de unos pocos milisegundos en esas ejecuciones como ruido.
 - **Un object store en la misma máquina.** Los snapshots fueron a rustfs en el mismo nodo y el mismo disco. En el experimento T el bucket corrió fuera del cluster, en el mismo guest, con un retraso emulado. En el experimento X corrió en un segundo guest del mismo servidor. Ningún bucket estuvo en una nube, y la ruta entre los guests no es un enlace de red real.
 - **Dos rutas de instalación.** Instalamos una vez desde fuente, como documenta el quickstart, y una vez desde las imágenes de release, en dos guests diferentes. Las dos rutas nos dieron el fallo de buildx y los tiempos de instalación de [la sección 2.1](#s-install-with-ate-setup).
 - **Un modelo mock, y luego uno real pequeño.** En el experimento K un servidor pequeño en el cluster respondía cada llamada de modelo con una respuesta fija. Esos tiempos de turno en [la sección 7.1](#s-kagent-on-substrate) no tienen casi tiempo de modelo. En el experimento S el modelo fue `qwen2.5`, un modelo open de 1 a 2 GB. Corrió en 12 CPUs sin GPU, a 7 a 14 tokens por segundo. Ambas tarjetas gráficas del servidor estaban en uso por otro equipo. Un modelo en una GPU o un modelo hospedado da otros tiempos de modelo.
-- **Tiempos del lado del cliente.** A menos que una sección diga lo contrario, un tiempo es lo que vio el cliente, a través de `kubectl ate proxy` o desde un pod en el cluster. Una llamada cálida a través del proxy tomó 0.058 a 0.068 s en el primer guest, y ese costo está dentro de cada número de proxy.
-- **Muestras pequeñas.** La mayoría de los puntos tienen 5 o 10 muestras, y algunos eventos se grabaron una vez. Cada párrafo da su conteo. Trata un resultado de un run como una observación.
+- **Tiempos del lado del cliente.** Salvo que una sección diga lo contrario, un tiempo es lo que vio el cliente. Puede ser a través de `kubectl ate proxy` o un pod del cluster. Una llamada cálida a través del proxy tomó 0.058 a 0.068 s en el primer guest. Ese costo está dentro de cada número de proxy.
+- **Muestras pequeñas.** La mayoría de los puntos tienen 5 o 10 muestras, y algunos eventos se grabaron una vez. Cada párrafo da su conteo. Trata un resultado de una ejecución como una observación.
 
 ## Los experimentos
 
@@ -65,18 +65,18 @@ Tres secciones muestran números de dos máquinas lado a lado. [La sección 2.1]
 | M | ¿Funciona v1.0.0 en Apple silicon? | Sí para actores gVisor hasta 200 MiB. Sin KVM, así que ninguna clase microVM. |
 | N | ¿Funcionan los patrones de la Parte 9 en una instalación nueva desde las imágenes de release? | Corrieron cuatro demos: un suspendedor por inactividad, un agente con estado, una sandbox de herramientas, y un drill de fallos. Las secciones 9.1 a 9.4 las reportan. |
 | P | ¿Qué puede hacer un operador cuando un nodo worker se detiene y queda caído? | Ningún actor salió del nodo por sí solo, en 13 casos. Un `revert` ayudó en una situación, y dejó al actor en REVERTING en las otras. Un tag de antes del paro dio un actor funcional en 1.2 s. El runbook está en [la sección 8.2](#s-when-a-dependency-is-down). |
-| Q | ¿Sostienen ocho afirmaciones abiertas sobre la red y el límite de CPU en un run? | La segunda tabla abajo tiene una fila para cada una. |
+| Q | ¿Sostienen ocho afirmaciones abiertas sobre la red y el límite de CPU en una ejecución? | La segunda tabla abajo tiene una fila para cada una. |
 | R | ¿Funciona Agent Executor en Substrate v1.0.0 como dicen sus páginas? | Un commit instaló y corrió tareas sin modelo. Una tarea se quedó en RUNNING por 600 s sin petición. Una tarea aún no puede ligar un gateway, así que un clon de workspace falló. [La sección 7.5](#s-agent-executor) lo reporta. |
-| S | ¿Qué cambia con un modelo real, y sostienen cinco afirmaciones abiertas sobre Agent Executor en un run? | Con un modelo pequeño en CPU, el modelo fue unas nueve décimas partes de un turno de kagent, y un turno de 50 no terminó. La tercera tabla abajo tiene una fila para cada elemento de Agent Executor. |
+| S | ¿Qué cambia con un modelo real, y sostienen cinco afirmaciones abiertas sobre Agent Executor en una ejecución? | Con un modelo pequeño en CPU, el modelo fue unas nueve décimas partes de un turno de kagent, y un turno de 50 no terminó. La tercera tabla abajo tiene una fila para cada elemento de Agent Executor. |
 | T | ¿Qué le hacen un drain, un nodo lleno, y un bucket fuera del cluster a un actor? | Un drain marca crashed a un actor en ejecución y no molesta a uno suspendido. La cuarta tabla abajo tiene una fila para cada elemento. |
 | U | ¿Funcionan un Postgres externo, un upgrade, y un conteo mayor de actores como dice el proyecto? | La instalación necesitó un arreglo, el upgrade marcó crashed al actor en ejecución, y un nodo terminó unos 37 resumes por segundo. La cuarta tabla abajo tiene las filas. |
-| V | ¿Sostienen doce afirmaciones que el primer borrador marcó como no probadas en un run? | La primera tabla abajo tiene una fila para cada una. |
-| W | ¿Se puede acotar un turno de kagent, y sostienen cuatro afirmaciones más abiertas sobre Agent Executor en un run? | Dos ajustes del ModelConfig acotaron un turno. La quinta tabla abajo tiene una fila para cada elemento. |
+| V | ¿Sostienen doce afirmaciones que el primer borrador marcó como no probadas en una ejecución? | La primera tabla abajo tiene una fila para cada una. |
+| W | ¿Se puede acotar un turno de kagent, y sostienen cuatro afirmaciones más abiertas sobre Agent Executor en una ejecución? | Dos ajustes del ModelConfig acotaron un turno. La quinta tabla abajo tiene una fila para cada elemento. |
 | X | ¿Cuánto cuestan un bucket y un Postgres en otra máquina, y qué pasa cuando cada uno está fuera? | Un resume que pasa 10 s devuelve 504 primero, y una petición posterior tiene éxito. Un actor en ejecución se quedó en 504 después de una caída de base de datos hasta que el router se reinició. La cuarta tabla abajo tiene las filas. |
 | Y | ¿Repiten las caídas y el upgrade, y funcionan un rollback y un upgrade desde v0.6.0? | Las caídas y el upgrade repitieron, y el rollback marcó crashed al mismo actor que el upgrade. Nada hecho en v0.6.0 sobrevivió. La sexta tabla abajo tiene las filas. |
 | Z | ¿Funcionan ráfagas por encima de 150 resumes en un nodo, y qué fija la tasa? | Hasta 300 a la vez, a 32 a 39 por segundo. Los restores dentro de los workers gVisor fijan la tasa, y el control plane no. La séptima tabla abajo tiene las filas. |
 
-Las letras H y O no están en la tabla. H fue una sola comprobación de que una imagen `scratch` simple funciona como actor, y no usamos la letra O. El experimento L cerró tres huecos de los runs anteriores, y las secciones de la Parte 4 lo reportan.
+Las letras H y O no están en la tabla. H fue una sola comprobación de que una imagen `scratch` simple funciona como actor, y no usamos la letra O. El experimento L cerró tres huecos de las ejecuciones anteriores, y las secciones de la Parte 4 lo reportan.
 
 El experimento V corrió en el primer guest, con un pool de dos workers que sostienen 16 actores de una CPU. Tomó doce frases del borrador que decían que no probábamos algo, y probó cada una.
 
@@ -95,7 +95,7 @@ El experimento V corrió en el primer guest, con un pool de dos workers que sost
 | 11 | ¿Encuentra Substrate alguna vez a un proceso que salió? | No en 20 minutos. El actor muerto conservó su reserva de CPU hasta que un suspend lo marcó crashed. | [3.5](#s-crashed-and-revertactor) |
 | 12 | ¿Espera un suspend a una petición abierta? | No. La petición recibió un 503 después de 2.2 s, y el suspend reportó éxito. | [3.3](#s-suspendactor-and-resumeactor) |
 
-El primer run del elemento 3 usó números de puerto incorrectos para 1 a 8 resumes, y lo descartamos. La tabla de [la sección 4.4](#s-request-parking) es el segundo run. Las ráfagas de 32 son del primer run. El primer intento del elemento 9 falló porque el actor pidió el nombre del host antes de que existiera la política, y [la sección 5.3](#s-actor-jwts) lo reporta.
+La primera ejecución del elemento 3 usó números de puerto incorrectos para 1 a 8 resumes, y lo descartamos. La tabla de [la sección 4.4](#s-request-parking) es la segunda ejecución. Las ráfagas de 32 son de la primera ejecución. El primer intento del elemento 9 falló porque el actor pidió el nombre del host antes de que existiera la política. [La sección 5.3](#s-actor-jwts) lo reporta.
 
 Los experimentos P y Q corrieron después de V, en el segundo guest (16 vCPU, 23 GB). Cada caso de paro de nodo de P corrió una vez. Q tomó ocho afirmaciones que el borrador tenía solo del código, o que marcó como no probadas. Ejecutó cada una en ambos dataplanes donde el dataplane importa.
 
@@ -110,7 +110,7 @@ Los experimentos P y Q corrieron después de V, en el segundo guest (16 vCPU, 23
 | m | ¿Qué puertos tiene el router en cada dataplane? | 443 y 8444 necesitan un certificado de cliente en ambos. agentgateway también tiene un puerto de stats que no necesita credenciales, y dos puertos de Service sin listener. | [6.1](#s-the-router-and-ingress) |
 | n | ¿El límite de CPU de un actor es un tope? | Sí, un tope duro de un cgroup por cada actor. El actor ve 2 CPUs en cada límite, y el tiempo de CPU leído dentro de él es incorrecto bajo el tope. | [4.1](#s-workerpool) |
 
-La primera prueba del elemento n detenía cada run cuando el tiempo de CPU dentro de la sandbox llegaba a 10 s. Ese tiempo de CPU no es válido bajo un tope. Conservamos el archivo como registro del error, y ejecutamos la prueba de nuevo con una cantidad fija de trabajo. La limpieza del experimento P borró los golden tags de dos templates, y [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) reporta qué rompió eso.
+La primera prueba del elemento n detenía cada ejecución cuando el tiempo de CPU dentro de la sandbox llegaba a 10 s. Ese tiempo de CPU no es válido bajo un tope. Conservamos el archivo como registro del error, y ejecutamos la prueba de nuevo con una cantidad fija de trabajo. La limpieza del experimento P borró los golden tags de dos templates, y [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) reporta qué rompió eso.
 
 El experimento S corrió después de P y Q, en el guest con 31 GB. Tomó las cinco cosas que [la sección 7.5](#s-agent-executor) listó como no ejecutadas, y reemplazó el modelo mock del experimento K con uno real.
 
@@ -118,7 +118,7 @@ El experimento S corrió después de P y Q, en el guest con 31 GB. Tomó las cin
 |---|---|---|---|
 | kagent | ¿Cuánto cuesta un turno con un modelo real? | 11 a 17 s en la mediana con un modelo pequeño en CPU, de los cuales resume y suspend fueron unos 0.7 s. Un turno de 50 no terminó, y nada lo acotó antes del timeout de cliente en 300 s. | [7.1](#s-kagent-on-substrate) |
 | model | ¿Puede una tarea llamar a un modelo a través de un objeto `Model`? | No. Ningún campo de una tarea nombra un `Model`. Con una regla `http` fijada en el actor, 20 de 20 llamadas devolvieron 200. | [7.5](#s-agent-executor) |
-| agent | ¿Corre la imagen del agente de ejemplo? | Sí, en un run con un prompt corto, sin una clave de vendor. La tarea se quedó en `Running` después de que el agente terminó. | [7.5](#s-agent-executor) |
+| agent | ¿Corre la imagen del agente de ejemplo? | Sí, en una ejecución con un prompt corto, sin una clave de vendor. La tarea se quedó en `Running` después de que el agente terminó. | [7.5](#s-agent-executor) |
 | clone | ¿Puede un workspace clonar? | No solo a través de Agent Executor. Con una regla `tlsPassthrough` en el puerto 443 fijada en el actor, el clon funcionó en un resume de 9.57 s. Una regla `https` falló en el certificado. | [7.5](#s-agent-executor) |
 | loss | ¿Qué pasa cuando un worker se va bajo una tarea? | El actor está `CRASHED` en unos 1 s. `ax resume task` lo reparó en 0.3 s. Un archivo que un suspend había guardado 8.7 s antes de la pérdida desapareció. | [7.5](#s-agent-executor) |
 | release | ¿Corre el release v0.3.1 en Substrate v1.0.0? | No. Llama un nombre de servicio gRPC que v1.0.0 no sirve. | [7.5](#s-agent-executor) |
@@ -146,26 +146,26 @@ El experimento W corrió en el guest con 31 GB, después de un reinicio de ese g
 | Elemento de W | Pregunta | Resultado | Sección |
 |---|---|---|---|
 | bound | ¿Un ajuste de kagent acota un turno? | Sí, dos en el ModelConfig. Con `maxTokens: 128` el turno completó con una respuesta cortada, en 3 de 3 turnos. Con `timeout: 20` el turno falló después de unos 21 s y el actor quedó suspendido, en 3 de 3. Un timeout de cliente solo dejó al actor `RUNNING` y al modelo ocupado por 10 minutos. | [7.1](#s-kagent-on-substrate) |
-| open command | ¿Qué pasa con un comando `ax ssh` abierto cuando se va el worker? | Terminó con un error dentro de 0.2 s, en 2 de 2 runs, y nada lo envió de nuevo. `ax resume task` reparó la tarea. | [7.5](#s-agent-executor) |
+| open command | ¿Qué pasa con un comando `ax ssh` abierto cuando se va el worker? | Terminó con un error dentro de 0.2 s, en 2 de 2 ejecuciones, y nada lo envió de nuevo. `ax resume task` reparó la tarea. | [7.5](#s-agent-executor) |
 | skills, MCP | ¿Qué alcanza el agente desde los campos de skills y MCP de un workspace? | Un directorio de skills vacío. Dos de cuatro servidores MCP, como un flag del comando del agente. El agente alcanzó un servidor MCP HTTP en 3 de 3 tareas, con una regla de egress que fijamos en el actor. | [7.5](#s-agent-executor) |
 | example | ¿Corre el ejemplo documentado con su propio prompt y repositorio? | Sí, después de dos arreglos: un límite de memoria más pequeño, y un delete, porque una tarea no se puede cambiar. El modelo 3b luego escribió un reporte que era falso. | [7.5](#s-agent-executor) |
-| second runs | ¿Repiten con un run dos resultados de S? | El clon sí, en 5.47 s. La imagen del agente no escribió su archivo en el segundo run, así que 1 de 2 runs sí lo hizo. | [7.5](#s-agent-executor) |
+| second runs | ¿Repiten con una ejecución dos resultados de S? | El clon sí, en 5.47 s. La imagen del agente no escribió su archivo en la segunda ejecución, así que 1 de 2 ejecuciones sí lo hizo. | [7.5](#s-agent-executor) |
 
-En W, los dos primeros intentos en la pérdida de worker se detuvieron antes del delete, porque la tarea no estaba en el pool de la prueba. Ejecutamos ambos de nuevo. El primer intento en el ejemplo se detuvo en un resume fallido que no explicamos. El capture kit nombra cada archivo que dejamos fuera.
+En W, los dos primeros intentos en la pérdida de worker se detuvieron antes del delete. La tarea no estaba en el pool de la prueba. Ejecutamos ambos de nuevo. El primer intento en el ejemplo se detuvo en un resume fallido que no explicamos. El capture kit nombra cada archivo que dejamos fuera.
 
 El experimento Y corrió después de W y X, en el primer guest (24 vCPU, 47 GB), en clusters kind nuevos. Tomó cinco cosas que esta página listó como no probadas. Cada caída, upgrade, y rollback corrió una vez.
 
 | Elemento de Y | Pregunta | Resultado | Sección |
 |---|---|---|---|
-| outages | ¿Repiten las tres caídas? | Sí. En tres caídas de la base de datos incluida, el último resume fallido se envió 24 a 26 s después de que estuvo lista, y el texto de fallo diferió en un run. El actor en ejecución que se quedó en 504 en X no regresó. Sin `ate-api-server` el 503 vino en 3 a 5 s de nuevo, y los actores en ejecución sirvieron cada petición sin el API server de Kubernetes. | [8.2](#s-when-a-dependency-is-down) |
+| outages | ¿Repiten las tres caídas? | Sí. En tres caídas de la base de datos incluida, el último resume fallido se envió 24 a 26 s después de que estuvo lista, y el texto de fallo diferió en una ejecución. El actor en ejecución que se quedó en 504 en X no regresó. Sin `ate-api-server` el 503 vino en 3 a 5 s de nuevo, y los actores en ejecución sirvieron cada petición sin el API server de Kubernetes. | [8.2](#s-when-a-dependency-is-down) |
 | upgrade | ¿Repite el upgrade? | Sí. El paso `atelet` falló suspends y resumes por 34 s, y el actor que sale en SIGTERM crashed en el paso del worker. Un actor en un loop de suspend también crashed ahí, y se quedó crashed hasta un `revert`. | [8.4](#s-upgrade-and-stale-advice) |
 | rollback | ¿Funciona un rollback en el orden inverso? | Sí, con el mismo crash en el paso del worker. Cada actor suspendido conservó su count. | [8.4](#s-upgrade-and-stale-advice) |
 | v0.6.0 | ¿Puede un cluster v0.6.0 moverse a v1.0.0? | No. El instalador se detiene en la versión guardada de un CRD. Una reinstalación en el mismo cluster necesitó dos arreglos y no conservó ningún actor. | [8.4](#s-upgrade-and-stale-advice) |
 | release v0.3.1 | ¿Corre el release en Substrate v0.6.0? | No. Crea un actor sin template, y v0.6.0 lo rechaza. | [7.5](#s-agent-executor) |
 
-En Y, los resumes de la caída del API server de Kubernetes no son válidos, porque actores en ejecución de los runs anteriores habían llenado el pool. Las ráfagas de 200 a 500 resumes en Y no dieron datos, porque el `kube-apiserver` de ese cluster se detuvo con 443 de 520 workers arriba.
+En Y, los resumes de la caída del API server de Kubernetes no son válidos. Actores en ejecución de ejecuciones anteriores habían llenado el pool. Las ráfagas de 200 a 500 resumes en Y no dieron datos. El `kube-apiserver` de ese cluster se detuvo con 443 de 520 workers arriba.
 
-El experimento Z corrió al final, en el primer guest (24 vCPU, 47 GB), en un cluster kind nuevo con un límite de 700 pods. Tomó las ráfagas que Y no pudo ejecutar, con el pool crecido 50 workers a la vez hasta 300.
+El experimento Z corrió al final, en el primer guest (24 vCPU, 47 GB). Un cluster kind nuevo con un límite de 700 pods. Tomó las ráfagas que Y no pudo ejecutar, con el pool crecido 50 workers a la vez hasta 300.
 
 | Elemento de Z | Pregunta | Resultado | Sección |
 |---|---|---|---|
@@ -174,7 +174,7 @@ El experimento Z corrió al final, en el primer guest (24 vCPU, 47 GB), en un cl
 | limit | ¿Qué fija unos 37 resumes por segundo? | No `ate-api-server`, el router, Postgres, el cliente, la CPU simple, ni la espera de disco. Unos 100 restores corrieron a la vez dentro de los workers gVisor, cada uno unas diez veces más lento que solo. | [4.5](#s-sizing-a-pool) |
 | replicas | ¿Ayudan más réplicas de `ate-api-server`? | No. Cuatro réplicas agotaron las 100 conexiones del Postgres incluido, fallaron 36 de 300 peticiones, y marcaron crashed 8 actores. | [4.5](#s-sizing-a-pool), [8.3](#s-symptom-cause-fix) |
 
-En Z, el primer conteo de workers usó el filtro incorrecto y leyó 0, y crecimos el pool de nuevo. La subida de 300 snapshots llenó el disco del guest rápido, así que borramos 150 actores y ejecutamos 200 y 300 a la vez dos veces cada uno. Antes de la prueba del router borramos un actor que creímos erróneamente que se había quedado en `ACTOR_STATE_RESUMING`. Sus dos peticiones posteriores recibieron 404, y el capture kit las marca.
+En Z, el primer conteo de workers usó el filtro incorrecto y leyó 0, y crecimos el pool de nuevo. La subida de 300 snapshots llenó el disco del guest rápido. Así que borramos 150 actores y ejecutamos 200 y 300 a la vez dos veces cada uno. Antes de la prueba del router borramos un actor que creímos erróneamente que se había quedado en `ACTOR_STATE_RESUMING`. Sus dos peticiones posteriores recibieron 404, y el capture kit las marca.
 
 ## El capture kit
 
@@ -201,7 +201,7 @@ Tus segundos diferirán de los nuestros. Los estados, los textos de error, y el 
 
 ## Lo que medimos, y lo que leímos
 
-| Tema | Medido en un run | Leído solo en el código o la documentación |
+| Tema | Medido en una ejecución | Leído solo en el código o la documentación |
 |---|---|---|
 | Install | build desde fuente, imágenes de release, el cambio a agentgateway, la instalación de kagent, Apple silicon | GKE, los ajustes para clusters grandes |
 | Lifecycle | create, resume, ambos modos de suspend, un suspend durante una petición, revert, delete, crash por pérdida de pod, reinicio de nodo, la pérdida de un nodo worker de dos en 17 casos, un revert y un segundo revert durante y después de esa pérdida, un rescate desde un tag, una pérdida de nodo con el otro nodo lleno, un drain de un nodo worker en cinco casos, memory kill, salida de proceso con una vigilancia de 20 minutos, un actor creado antes de su golden snapshot, un movimiento a otro template | un drain con un PodDisruptionBudget, el timeout del wakeup probe, un cambio del scope de un tag |
@@ -210,9 +210,9 @@ Tus segundos diferirán de los nuestros. Los estados, los textos de error, y el 
 | Network | default deny, el relay DNS, interceptación, pass-through, inyección, una regla removida con una conexión abierta y con una reusada, un suspend como corte, un Secret cambiado, una CA upstream privada, un model gateway detrás de una regla `https`, el nivel de log del egress gateway de agentgateway, cada puerto del router | egress processors externos, un MCP gateway |
 | Identity | la comprobación del certificado de ingress en ambos dataplanes, la advertencia de identidad compartida, un archivo de token, políticas de acceso con tres roles, el header y los claims de un JWT de actor | la comprobación de firma de un JWT de actor, rotación de claves, federación de JWTs de actor |
 | Preview features | los dos interruptores para `GoldenEgressPolicy` en `ate-api-server` | las otras dos características, el flag en cada componente |
-| Dependencies | la pérdida de Postgres, de `ate-api-server`, y del API server de Kubernetes, en Envoy y en agentgateway, y un segundo run de cada una en Envoy. También un Postgres fuera del cluster y su pérdida, y un bucket fuera del cluster con 20 y 100 ms de ida y vuelta agregada y su pérdida, todo en el mismo guest. También un bucket y un Postgres en un segundo guest del mismo servidor, con TLS, un rate limit, retraso agregado, y la pérdida de cada uno | un bucket de nube, un Postgres gestionado, un enlace real con 100 ms de retraso |
+| Dependencies | la pérdida de Postgres, de `ate-api-server`, y del API server de Kubernetes, en Envoy y en agentgateway, y una segunda ejecución de cada una en Envoy. También un Postgres fuera del cluster y su pérdida, y un bucket fuera del cluster con 20 y 100 ms de ida y vuelta agregada y su pérdida, todo en el mismo guest. También un bucket y un Postgres en un segundo guest del mismo servidor, con TLS, un rate limit, retraso agregado, y la pérdida de cada uno | un bucket de nube, un Postgres gestionado, un enlace real con 100 ms de retraso |
 | Upgrade | dos upgrades de v1.0.0-rc.3 a v1.0.0 en un nodo, una segunda vuelta del worker pool, un rollback, y una instalación de v0.6.0 con un upgrade directo y una reinstalación | un upgrade desde un release más viejo que conserve actores, un rollback que cruce un cambio de schema, las rutas soportadas |
 
-[Lo que viene en la próxima edición](#s-next-edition), en la sección 8.5, sostiene la lista completa de runs planeados.
+[Lo que viene en la próxima edición](#s-next-edition), en la sección 8.5, sostiene la lista completa de ejecuciones planeadas.
 
 Sources: capture/lab/summary/bursts-one-node-x86.json, capture/lab/summary/restore-limit-x86.json, capture/lab/summary/dependency-reruns-x86.json, capture/lab/summary/upgrade-rerun-x86.json, capture/lab/summary/v060-x86.json, capture/lab/summary/node-drain-x86.json, capture/lab/summary/full-node-x86.json, capture/lab/summary/object-store-x86.json, capture/lab/summary/external-postgres-x86.json, capture/lab/summary/upgrade-x86.json, capture/lab/summary/scale-x86.json, manual.json (pin, sources); capture/lab/summary/node-loss-x86.json, capture/lab/summary/network-x86.json, capture/lab/summary/rotation-x86.json, capture/lab/summary/cpu-limit-x86.json, capture/lab/summary/dependency-loss-agw-x86.json, capture/lab/Q-network/n-cpu-limit/10-burn.tsv, capture/lab/P-node-loss/96-golden-tag-deleted.txt, capture/lab/summary/microvm-x86.json, capture/lab/L-gaps/microvm/49-summary.tsv, capture/lab/L-gaps/multinode/52-placement-counts.txt, capture/lab/L-gaps/multinode/70-stop-after-upload.tsv, capture/lab/L-gaps/restart/10-poll.tsv, capture/lab/summary/kagent-model-x86.json, capture/lab/summary/agent-executor-followups-x86.json, capture/README.md, capture/run.py, capture/lab/REDACTIONS.txt, capture/lab/summary/install-steps.json, capture/lab/summary/resume-x86.json, capture/lab/summary/resume-mac.json, capture/lab/summary/failures-x86.json, capture/lab/summary/dependency-loss-x86.json, capture/lab/summary/kagent-turns-x86.json, capture/lab/A-quickstart/02-steps.tsv, capture/lab/B-lifecycle/10-trace.tsv, capture/lab/G-dataplane/00-install/steps.tsv, capture/lab/M-mac-arm64/02-steps.tsv, capture/lab/K-kagent/install/steps.tsv, capture/lab/summary/validation-memory-x86.json, capture/lab/summary/validation-parallel-x86.json, capture/lab/summary/validation-fidelity-x86.json, capture/lab/V-validation/00-setup/pool.yaml, capture/lab/V-validation/03-parallel-resume/24-summary.tsv, capture/lab/V-validation/05-golden-race/10-race.tsv, capture/lab/V-validation/06-template-move/10-move.tsv, capture/lab/V-validation/07-cross-namespace-pool/10-cross.tsv, capture/lab/V-validation/08-access-control/10-access.tsv, capture/lab/V-validation/09-actor-jwt/24-jwt-decoded.txt, capture/lab/V-validation/10-preview-feature/10-preview.tsv, capture/lab/V-validation/11-process-exit-long-watch/10-watch.tsv, capture/lab/V-validation/12-suspend-during-request/10-inflight.tsv; docs/get-started/quickstart.md at v1.0.0., capture/lab/summary/remote-store-x86.json, capture/lab/summary/remote-postgres-x86.json

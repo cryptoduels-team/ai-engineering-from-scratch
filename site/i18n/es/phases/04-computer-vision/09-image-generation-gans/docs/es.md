@@ -2,14 +2,14 @@
 
 > Un GAN son dos redes neuronales en un juego fijo. Una dibuja, la otra critica. Mejoran juntas hasta que los dibujos engañan al crítico.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 03 (CNNs), Fase 3 Lección 06 (Optimizadores), Fase 3 Lección 07 (Regularización)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 03 (CNNs), Fase 3 Lección 06 (Optimizadores), Fase 3 Lección 07 (Regularización)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
-- Explicar el juego minimax entre generador y discriminador y por qué el equilibrio corresponde a $p_{\text{model}} = p_{\text{data}}$
+- Explicar el juego minimax entre generador y discriminador y por qué el equilibrio corresponde a $p_{\text{modelo}} = p_{\text{datos}}$
 - Implementar un DCGAN en PyTorch y lograr que genere imágenes sintéticas coherentes de 32x32 en menos de 60 líneas
 - Estabilizar el entrenamiento de GANs con los tres trucos estándar: la pérdida no saturante, la norma espectral y TTUR (regla de actualización a dos escalas temporales)
 - Leer curvas de entrenamiento que distingan la convergencia sana del colapso de modos, la oscilación y la victoria total del discriminador
@@ -28,9 +28,9 @@ Los GANs (Goodfellow et al., 2014) definieron ese marco de trabajo. Para 2018, S
 
 ```mermaid
 flowchart LR
-    Z["z ~ N(0, I)<br/>noise"] --> G["Generator<br/>transposed convs"]
-    G --> FAKE["Fake image"]
-    REAL["Real image"] --> D["Discriminator<br/>conv classifier"]
+    Z["z ~ N(0, I)<br/>ruido"] --> G["Generador<br/>convs transpuestas"]
+    G --> FAKE["Imagen falsa"]
+    REAL["Imagen real"] --> D["Discriminador<br/>clasificador conv"]
     FAKE --> D
     D --> OUT["P(real)"]
 
@@ -60,7 +60,7 @@ Esta forma es numéricamente inestable. Al principio del entrenamiento, `D(G(z))
 ```math
 \begin{aligned}
 L_D &= -\mathbb{E}_x[\log D(x)] - \mathbb{E}_z[\log(1 - D(G(z)))] \\
-L_G &= -\mathbb{E}_z[\log D(G(z))] \qquad \text{(non-saturating)}
+L_G &= -\mathbb{E}_z[\log D(G(z))] \qquad \text{(no saturante)}
 \end{aligned}
 ```
 
@@ -82,9 +82,9 @@ Todo GAN moderno basado en convoluciones (StyleGAN, BigGAN, GigaGAN) todavía pa
 
 ```mermaid
 flowchart LR
-    M1["Mode collapse<br/>G produces a narrow<br/>set of outputs"] --> S1["D loss low,<br/>G loss oscillating,<br/>sample variety drops"]
-    M2["Vanishing gradients<br/>D wins completely"] --> S2["D accuracy ~100%,<br/>G loss huge and static"]
-    M3["Oscillation<br/>G and D keep trading<br/>wins forever"] --> S3["Both losses swing<br/>wildly with no downward trend"]
+    M1["Colapso de modos<br/>G produce un conjunto<br/>reducido de salidas"] --> S1["Pérdida de D baja,<br/>pérdida de G oscilando,<br/>la variedad de muestras cae"]
+    M2["Gradientes que se desvanecen<br/>D gana completamente"] --> S2["Exactitud de D ~100%,<br/>pérdida de G enorme y estática"]
+    M3["Oscilación<br/>G y D intercambian<br/>victorias para siempre"] --> S3["Ambas pérdidas oscilan<br/>con fuerza sin tendencia a la baja"]
 
     style M1 fill:#fecaca,stroke:#dc2626
     style M2 fill:#fecaca,stroke:#dc2626
@@ -180,7 +180,7 @@ def train_step(G, D, real, z, opt_g, opt_d, device):
     real = real.to(device)
     bs = real.size(0)
 
-    # D step
+    # Paso del discriminador D
     opt_d.zero_grad()
     d_real = D(real)
     d_fake = D(G(z).detach())
@@ -189,7 +189,7 @@ def train_step(G, D, real, z, opt_g, opt_d, device):
     loss_d.backward()
     opt_d.step()
 
-    # G step
+    # Paso del generador G
     opt_g.zero_grad()
     d_fake = D(G(z))
     loss_g = F.binary_cross_entropy_with_logits(d_fake, torch.ones_like(d_fake))
@@ -301,7 +301,7 @@ Esta lección produce:
 |------|----------------|----------------------|
 | Generador (G) | "La red que dibuja cosas" | Mapea ruido a imágenes; se entrena para engañar al discriminador |
 | Discriminador (D) | "El crítico" | Clasificador binario; se entrena para distinguir imágenes reales de generadas |
-| Minimax | "El juego" | Mínimo sobre G, máximo sobre D de una pérdida adversarial; el equilibrio es $p_G = p_{\text{data}}$ |
+| Minimax | "El juego" | Mínimo sobre G, máximo sobre D de una pérdida adversarial; el equilibrio es $p_G = p_{\text{datos}}$ |
 | Pérdida no saturante | "La versión numéricamente sensata" | La pérdida de G es $-\log(D(G(z)))$ en lugar de $\log(1 - D(G(z)))$ para evitar gradientes que se desvanecen al principio del entrenamiento |
 | Colapso de modos | "El generador hace una sola cosa" | G produce solo un subconjunto pequeño de la distribución de los datos; se corrige con SN, discriminación de minibatch o un batch más grande |
 | TTUR | "Dos tasas de aprendizaje" | D aprende más rápido que G, típicamente por un factor de 2-4; estabiliza el entrenamiento |

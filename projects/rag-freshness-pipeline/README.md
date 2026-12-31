@@ -1,30 +1,30 @@
-# RAG Freshness Pipeline
+# Pipeline de frescura de RAG
 
-A stale-answer incident lab proving an edited or deleted policy can no longer be cited.
+Un laboratorio de incidentes de respuestas obsoletas que prueba que una política editada o eliminada ya no puede citarse.
 
-The Orchard policy keeps the same document id when its timeout changes. Normalize Unicode and line endings before hashing the body, and retain updated time separately. A later observation of unchanged content is a refresh, not a rewrite.
+La política de Orchard conserva el mismo id de documento cuando cambia su tiempo de espera. Normaliza Unicode y los finales de línea antes de calcular el hash del cuerpo, y conserva por separado el tiempo de actualización. Una observación posterior de contenido sin cambios es una actualización, no una reescritura.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Data management](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Retrieval augmented generation](../../phases/11-llm-engineering/06-rag/docs/en.md). Language foundation: [Python data structures](https://docs.python.org/3/tutorial/datastructures.html).
+[Gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Generación aumentada por recuperación](../../phases/11-llm-engineering/06-rag/docs/en.md). Base del lenguaje: [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html).
 
-Use Python 3.10+ and its standard library. POSIX is required where the project uses file locks or process-group supervision.
+Usa Python 3.10+ y su biblioteca estándar. Se requiere POSIX donde el proyecto usa bloqueos de archivo o supervisión de grupos de procesos.
 
 ```bash
 python3 scripts/project_test.py rag-freshness-pipeline --init learning-artifacts/rag-freshness-pipeline
 python3 scripts/project_test.py rag-freshness-pipeline --stage 1 --path learning-artifacts/rag-freshness-pipeline
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Normalize documents and fingerprint content](stages/01-fingerprint/docs/en.md)
-2. [Plan inserts updates deletions and refreshes](stages/02-changes/docs/en.md)
-3. [Persist an index with atomic replacement](stages/03-snapshot/docs/en.md)
-4. [Exclude expired evidence at query time](stages/04-retrieve/docs/en.md)
+1. [Normaliza documentos y calcula la huella del contenido](stages/01-fingerprint/docs/en.md)
+2. [Planifica inserciones, actualizaciones, eliminaciones y refrescos](stages/02-changes/docs/en.md)
+3. [Persiste un índice con reemplazo atómico](stages/03-snapshot/docs/en.md)
+4. [Excluye la evidencia caducada en el momento de la consulta](stages/04-retrieve/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 python3 learning-artifacts/rag-freshness-pipeline/cli.py ingest orchard-index.json projects/rag-freshness-pipeline/examples/before.json
@@ -32,15 +32,15 @@ python3 learning-artifacts/rag-freshness-pipeline/cli.py ingest orchard-index.js
 python3 learning-artifacts/rag-freshness-pipeline/cli.py query orchard-index.json tokens --now 210 --max-age 60
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/rag-freshness-pipeline` with `projects/rag-freshness-pipeline/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/rag-freshness-pipeline` por `projects/rag-freshness-pipeline/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-The importer expects the complete corpus, not a partial change feed. POSIX flock coordinates local writers; it is not a distributed database lock. Retrieval is lexical and source timestamps are caller supplied.
+El importador espera el corpus completo, no un flujo parcial de cambios. POSIX flock coordina a los escritores locales; no es un bloqueo de base de datos distribuida. La recuperación es léxica y las marcas de tiempo de origen las suministra el llamador.
 
 ```bash
 python3 scripts/project_test.py rag-freshness-pipeline --all --solution --strict
 python3 scripts/project_test.py rag-freshness-pipeline --all --path learning-artifacts/rag-freshness-pipeline --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.

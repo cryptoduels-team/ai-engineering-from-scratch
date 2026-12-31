@@ -2,7 +2,7 @@
   "id": "kmeans-step",
   "title": "Asignación y actualización de k-means",
   "kind": "implement",
-  "summary": "Los pasos de asignación y actualización de k-means con una regla de desempate y una regla de cluster vacío, y una ejecución completa hasta que las asignaciones dejan de cambiar.",
+  "summary": "Asigna puntos y actualiza centroides hasta que las asignaciones no cambien. Define cómo resolver empates y tratar grupos vacíos.",
   "difficulty": "medium",
   "tags": [
     "clustering",

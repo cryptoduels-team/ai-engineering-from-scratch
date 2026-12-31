@@ -1,6 +1,6 @@
 # La elección de dataplane: Envoy o agentgateway
 
-> agentgateway hace el trabajo del dataplane Envoy en 38 MB y dos contenedores, pero guarda la llave de la CA de interceptación en el proceso que habla con los actores.
+> agentgateway hace el trabajo del dataplane Envoy en 38 MB y dos contenedores, pero guarda la llave de la CA de interceptación en el proceso que habla con actores.
 
 El instalador tiene un flag, `--atenet-dataplane`, con dos valores y ningún consejo. Si instalas kagent, la elección ya está hecha por ti: ejecuta agentgateway. De cualquier forma ahora operas uno de dos proxies. No se comportan igual cuando una petición se rechaza o una regla se remueve.
 
@@ -50,11 +50,11 @@ claim: El dataplane Envoy reparte su trabajo en cinco contenedores y 91 MB, y ag
 caption: Cada barra es un dataplane, cada caja es un contenedor, y cada corchete es un pod. El ancho de una caja es la memoria inactiva de ese contenedor en MB, de una muestra poco después del inicio. El contorno pesado marca el contenedor que guarda la llave de la CA. De capture/lab/G-dataplane/envoy/13-crictl-stats-atenet.txt y capture/lab/G-dataplane/agentgateway/13-crictl-stats-atenet.txt.
 ```
 
-**Medimos** memoria inactiva con una muestra por cada contenedor, poco después del inicio, en un segundo guest de servidor x86 (16 vCPU, 23 GB). Los cinco contenedores del dataplane Envoy tenían 25.6, 21.6, 22.8, 12.0, y 8.9 MB. Los dos contenedores de agentgateway tenían 19.9 y 17.8 MB. En ráfagas de hasta 300 resumes, el proceso Envoy del router usó 0.12 a 0.19 cores en promedio. No fijó la tasa, como muestra [la sección 4.5](#s-sizing-a-pool). No cargamos agentgateway, y no comparamos los dos dataplanes bajo carga.
+**Medimos** memoria inactiva con una muestra por contenedor, poco después del inicio, en un segundo guest de servidor x86 (16 vCPU, 23 GB). Los cinco contenedores del dataplane Envoy tenían 25.6, 21.6, 22.8, 12.0, y 8.9 MB. Los dos contenedores de agentgateway tenían 19.9 y 17.8 MB. En ráfagas de hasta 300 resumes, el proceso Envoy del router usó 0.12 a 0.19 cores en promedio. No fijó la tasa, como muestra [la sección 4.5](#s-sizing-a-pool). No cargamos agentgateway, y no comparamos los dos dataplanes bajo carga.
 
 Tres filas necesitan un comentario.
 
-La fila de logs es un tema de volumen y de contenido. En nivel debug, agentgateway imprime los headers de cada petición. En nuestro run enmascaró `authorization` y nunca imprimió un secret inyectado. Sí imprimió, en claro, un valor de header personalizado que envió el actor. Guarda esos logs con el mismo cuidado que los headers de petición.
+La fila de logs es un tema de volumen y de contenido. En nivel debug, agentgateway imprime los headers de cada petición. En nuestra ejecución enmascaró `authorization` y nunca imprimió un secret inyectado. Sí imprimió, en claro, un valor de header personalizado que envió el actor. Guarda esos logs con el mismo cuidado que los headers de petición.
 
 La fila de `securityContext` está como la escribió el instalador. No intentamos agregar uno a los contenedores de agentgateway.
 
@@ -64,9 +64,9 @@ La última fila favorece a agentgateway, y la siguiente subsección la pone en c
 
 Remueves un host de una política porque quieres que el actor deje de hablar con él. El gateway aplica la nueva política solo al trabajo nuevo. Este es un comportamiento conocido de v1.0.0 {{issue #3285}}, y ambos dataplanes lo tienen.
 
-Dos mecanismos están detrás. El gateway guarda la política de un actor en una caché, 10 segundos por defecto en Envoy, así que un cambio surte efecto tarde {{code}}. Y una decisión no se revisita: una decisión `http` o `https` vale para la petición, y una decisión `tlsPassthrough` vale para la conexión {{docs}}.
+Dos mecanismos están detrás. El gateway guarda la política de un actor en una caché, 10 segundos por defecto en Envoy. Así que un cambio surte efecto tarde {{code}}. Y una decisión no se revisita: una decisión `http` o `https` vale para la petición. Una decisión `tlsPassthrough` vale para la conexión {{docs}}.
 
-**Medimos** cada caso una vez para cada dataplane, en el segundo guest de servidor x86 (16 vCPU, 23 GB), con un sondeo cada 2 segundos aproximadamente. Cero es el momento en que regresó la actualización.
+**Medimos** cada caso una vez para cada dataplane, en el segundo guest de servidor x86 (16 vCPU, 23 GB). El sondeo era cada 2 segundos aproximadamente. Cero es el momento en que regresó la actualización.
 
 | Después de remover la regla | dataplane Envoy | dataplane agentgateway |
 |---|---|---|
@@ -78,7 +78,7 @@ Dos mecanismos están detrás. El gateway guarda la política de un actor en una
 | Siguiente petición en una conexión HTTP/1.1 reusada de una regla `http` | `200` a 6.5 s, `403` desde 8.5 s | `403` desde la primera petición, a 0.8 s |
 | Siguiente petición en una conexión HTTP/2 reusada de una regla `https` | `200` a 4.6 s, `403` desde 6.6 s | `403` desde la primera petición, a 0.7 s |
 
-**Medimos** las últimas dos filas en un run posterior en el mismo guest (16 vCPU, 23 GB), una vez para cada dataplane y cada protocolo. Un proceso curl en el actor envió 20 peticiones en una conexión, una cada 2 s. Removimos la regla unos 13 s después del inicio. La hora de inicio de cada run tiene una resolución de 1 s, así que cada hora en esas filas puede estar hasta 1 s tarde.
+**Medimos** las dos últimas filas en una prueba posterior en la misma máquina virtual (16 vCPU, 23 GB). Probamos una vez cada combinación de plano de datos y protocolo. Un proceso curl del actor envió 20 solicitudes por la misma conexión, una cada 2 s. Retiramos la regla unos 13 s después del inicio. La hora de inicio de cada ejecución tiene una resolución de 1 s. Cada hora indicada en esas filas puede retrasarse hasta 1 s.
 
 ```figure
 id: fig-6-6b
@@ -101,7 +101,7 @@ Date: Thu, 12 Nov 2026 10:58:13 GMT
 end=10:58:17
 ```
 
-Los 39 s y los 18 s marcan los finales de nuestras respuestas de prueba. En ningún run el gateway terminó una conexión abierta, así que no tenemos un límite superior para darte. Un actor que mantiene una conexión pass-through abierta mantiene su acceso.
+Los 39 s y los 18 s marcan los finales de nuestras respuestas de prueba. En ninguna ejecución el gateway terminó una conexión abierta, así que no tenemos un límite superior para darte. Un actor que mantiene una conexión pass-through abierta mantiene su acceso.
 
 Una conexión reusada es un caso diferente, y no mantiene viva una regla removida. Bajo una regla `http` o `https`, ambos dataplanes comprueban la política por cada petición. La siguiente petición en la conexión abierta recibió `403`, por HTTP/1.1 y por HTTP/2. El retraso fue el mismo que para una petición nueva: unos 1 s en agentgateway, y 5 a 9 s en Envoy. Una conexión nueva después de la remoción falló antes, porque el nombre no resolvía.
 
@@ -126,21 +126,21 @@ La conexión no vuelve. Después de un resume, ningún chunk nuevo llegó al act
 
 ## Nuestro veredicto
 
-Elige Envoy, el por defecto, para un cluster donde los actores ejecutan código en que no confías y las políticas tienen reglas `https`. La razón es la llave de la CA. Envoy la mantiene lejos del proceso que analiza el tráfico de los actores, y [la sección 6.4](#s-tls-interception) explica lo que esa llave puede hacer. Envoy también da mejores bodies de error en el router. Es el único dataplane que acepta el hook experimental para un filtro de egress extra {{code}}.
+Elige Envoy, el por defecto, para un cluster donde los actores ejecutan código en que no confías y las políticas usan `https`. La razón es la llave de la CA. Envoy la mantiene lejos del proceso que analiza el tráfico de los actores. [La sección 6.4](#s-tls-interception) explica lo que esa llave puede hacer. Envoy también da mejores bodies de error en el router. Es el único dataplane que acepta el hook experimental para un filtro de egress extra {{code}}.
 
 Elige agentgateway en tres casos. Ejecutas kagent, que lo instala. Ejecutas clusters pequeños donde importan 53 MB por cluster. O ya operas agentgateway y quieres conocer un proxy. [La sección 7.2](#s-agentgateway) cubre ese último caso.
 
 Si eliges agentgateway, haz tres cosas. Limita quién puede leer Secrets en `ate-system` y quién puede abrir un shell en `atenet-egress`. Envía los logs de egress a un store con reglas de acceso. Y fija `RUST_LOG=info` en el Deployment de egress.
 
-**Medimos** ese ajuste con 100 peticiones en cada nivel, en el mismo guest (16 vCPU, 23 GB), en un run. En `debug`, el valor por defecto del instalador, el gateway escribió 4,380 líneas y 1,590,006 bytes. En 200 de esas líneas imprimió el valor de un header personalizado que envió el actor. En `info` escribió 100 líneas y 46,300 bytes, una línea por cada petición, y ningún valor de header. En `warn` no escribió ninguna línea. Todas las peticiones devolvieron 200 en cada nivel.
+**Medimos** ese ajuste con 100 peticiones en cada nivel, en el mismo guest (16 vCPU, 23 GB), en una ejecución. En `debug`, el valor por defecto del instalador, el gateway escribió 4,380 líneas y 1,590,006 bytes. En 200 de esas líneas imprimió el valor de un header personalizado que envió el actor. En `info` escribió 100 líneas y 46,300 bytes, una línea por cada petición, y ningún valor de header. En `warn` no escribió ninguna línea. Todas las peticiones devolvieron 200 en cada nivel.
 
 ```bash
 kubectl -n ate-system set env deploy/atenet-egress RUST_LOG=info
 ```
 
-El comando reinicia el pod de egress. El instalador escribe `debug` de nuevo en su siguiente run, así que el ajuste te toca conservarlo. El nivel de `atenet-router`, y si `info` registra lo suficiente para depurar una petición denegada, son comprobaciones para la próxima edición.
+El comando reinicia el pod de egress. El instalador escribe `debug` de nuevo en su siguiente ejecución, así que el ajuste te toca conservarlo. El nivel de `atenet-router`, y si `info` registra lo suficiente para depurar una petición denegada, son comprobaciones para la próxima edición.
 
-No elijas por velocidad. Una petición permitida tomó 0.037 s en Envoy y 0.035 s en agentgateway en nuestras sondas, y una petición cada una no prueba nada sobre carga.
+No elijas por velocidad. Una petición permitida tomó 0.037 s en Envoy y 0.035 s en agentgateway en nuestras sondas. Una petición cada una no prueba nada sobre carga.
 
 ```takeaways
 - Elige Envoy cuando los actores ejecutan código no confiable y las políticas interceptan TLS.

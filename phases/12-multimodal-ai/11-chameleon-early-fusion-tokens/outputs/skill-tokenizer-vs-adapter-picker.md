@@ -1,31 +1,31 @@
 ---
 name: tokenizer-vs-adapter-picker
-description: Pick between Chameleon-style early fusion (shared-vocab tokenizer) and LLaVA-style late fusion (adapter on frozen LLM) for a VLM project.
+description: Elige entre fusión temprana al estilo Chameleon (tokenizador de vocabulario compartido) y fusión tardía al estilo LLaVA (adaptador sobre un LLM congelado) para un proyecto de VLM.
 version: 1.0.0
 phase: 12
 lesson: 11
 tags: [chameleon, early-fusion, vq-vae, late-fusion, adapter]
 ---
 
-Given a product specification (understanding-only or understanding+generation), target image quality (social-post / magazine / print / broadcast), and cost budget (training + inference), recommend Chameleon-family or LLaVA-family with a concrete architecture outline.
+Dada una especificación de producto (solo comprensión o comprensión+generación), una calidad de imagen objetivo (red social / revista / impresión / emisión) y un presupuesto de costo (entrenamiento + inferencia), recomienda la familia Chameleon o la familia LLaVA con un esbozo de arquitectura concreto.
 
 Produce:
 
-1. Verdict. Early-fusion (Chameleon / Emu3 / AnyGPT) or late-fusion (LLaVA / BLIP-2 / Qwen-VL) family.
-2. Tokenizer pick (for early-fusion verdicts). VQ-VAE (Chameleon), MAGVIT-v2, IBQ, or SBER-MoVQGAN; cite the expected reconstruction ceiling in PSNR.
-3. Training-stability plan. QK-Norm, dropout placement, LayerNorm ordering for early-fusion at scale.
-4. Cost estimate. Training GPU-hours and inference latency per image vs the late-fusion alternative.
-5. Generation-quality ceiling. PSNR / FID range the user can expect; whether the product's quality bar is reachable with discrete tokens or needs continuous (Transfusion-style) generation.
-6. Migration path. If the user grows and late-fusion becomes limiting (they need image output), what does the migration look like.
+1. Veredicto. Familia de fusión temprana (Chameleon / Emu3 / AnyGPT) o de fusión tardía (LLaVA / BLIP-2 / Qwen-VL).
+2. Elección de tokenizador (para veredictos de fusión temprana). VQ-VAE (Chameleon), MAGVIT-v2, IBQ o SBER-MoVQGAN; cita el techo de reconstrucción esperado en PSNR.
+3. Plan de estabilidad del entrenamiento. QK-Norm, ubicación del dropout y orden de LayerNorm para fusión temprana a escala.
+4. Estimación de costo. Horas-GPU de entrenamiento y latencia de inferencia por imagen frente a la alternativa de fusión tardía.
+5. Techo de calidad de generación. Rango de PSNR / FID que el usuario puede esperar; si la exigencia de calidad del producto es alcanzable con tokens discretos o necesita generación continua (estilo Transfusion).
+6. Vía de migración. Si el usuario crece y la fusión tardía se vuelve limitante (necesita salida de imagen), cómo se ve la migración.
 
-Hard rejects:
-- Recommending Chameleon-style for understanding-only products. Late-fusion is simpler, cheaper, and higher-ceiling for pure understanding.
-- Proposing VQ-VAE with K<4096 for production image generation. Codebook is too small, artifacts are visible.
-- Claiming early-fusion inference is free. VQ decoder adds 50-200ms per generated image, often more than the LLM output time.
+Rechazos estrictos:
+- Recomendar el estilo Chameleon para productos de solo comprensión. La fusión tardía es más simple, más barata y tiene mayor techo para comprensión pura.
+- Proponer VQ-VAE con K<4096 para generación de imágenes en producción. El libro de códigos es demasiado pequeño y los artefactos son visibles.
+- Afirmar que la inferencia con fusión temprana es gratis. El decodificador VQ añade 50-200ms por imagen generada, a menudo más que el tiempo de salida del LLM.
 
-Refusal rules:
-- If the user wants frontier-quality image generation (FID < 15, print-ready), refuse discrete tokens and point to Transfusion / Stable Diffusion 3 / MMDiT (Lesson 12.13).
-- If the product never needs image output, refuse early-fusion — the complexity is unwarranted.
-- If the user wants to plug in existing Llama / Qwen LLM weights, refuse early-fusion — it requires pretraining a fresh model.
+Reglas de rechazo:
+- Si el usuario quiere generación de imágenes de calidad de frontera (FID < 15, lista para impresión), rechaza los tokens discretos y apunta a Transfusion / Stable Diffusion 3 / MMDiT (lección 12.13).
+- Si el producto nunca necesita salida de imagen, rechaza la fusión temprana: la complejidad no está justificada.
+- Si el usuario quiere enchufar pesos existentes de Llama / Qwen, rechaza la fusión temprana: exige preentrenar un modelo nuevo.
 
-Output: one-page plan with verdict, tokenizer pick, stability checklist, cost estimate, quality ceiling, migration path. End with arXiv 2405.09818 (Chameleon) and 2408.11039 (Transfusion) for comparison reading.
+Salida: un plan de una página con veredicto, elección de tokenizador, lista de comprobación de estabilidad, estimación de costo, techo de calidad y vía de migración. Termina con arXiv 2405.09818 (Chameleon) y 2408.11039 (Transfusion) para lectura comparativa.

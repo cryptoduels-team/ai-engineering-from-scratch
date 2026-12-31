@@ -2,10 +2,10 @@
 
 > Las pruebas A/B tradicionales no se diseñaron para LLM no deterministas. La distinción crítica: las evals responden «¿puede el modelo hacer el trabajo?». Las pruebas A/B responden «¿les importa a los usuarios?». Ambas son necesarias; la era de desplegar basándose en «vibes checks» se acabó. Qué probar en 2026: ingeniería de prompts (redacción), selección de modelo (GPT-4 vs GPT-3.5 vs OSS; precisión vs costo vs latencia), parámetros de generación (temperature, top-p). Casos reales: una variante de modelo de recompensa en un chatbot obtuvo +70% de longitud de conversación y +30% de retención; los experimentos de líneas de asunto con IA de Nextdoor obtuvieron +1% de CTR tras refinar la función de recompensa; Khan Academy Khanmigo iteró sobre el eje latencia vs precisión matemática. Reparto de plataformas: **Statsig** (adquirida por OpenAI por 1.100 millones de dólares en septiembre de 2025) — pruebas secuenciales, CUPED, todo en uno. **GrowthBook** — código abierto, warehouse-native, motores bayesiano + frecuentista + secuencial, CUPED, comprobaciones SRM, correcciones Benjamini-Hochberg + Bonferroni. La elección depende de tu preferencia por SQL directo sobre el warehouse y de si «adquirida por OpenAI» importa en tu organización.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, simulador de prueba secuencial de juguete)
-**Prerequisites:** Fase 17 · 13 (Observabilidad), Fase 17 · 20 (Despliegue progresivo)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador de prueba secuencial de juguete)
+**Prerrequisitos:** Fase 17 · 13 (Observabilidad), Fase 17 · 20 (Despliegue progresivo)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -106,7 +106,7 @@ Esta lección produce `outputs/skill-ab-plan.md`. Dados un cambio de funcionalid
 
 1. Ejecuta `code/main.py`. Para un aumento esperado del 5% con una conversión base del 3%, ¿qué tamaño muestral se necesita para una potencia del 80%?
 2. Elige Statsig o GrowthBook para un cliente regulado del sector salud con despliegue on-prem.
-3. Diseña una prueba A/B que enfrente GPT-4 vs GPT-3.5 en costo por ticket resuelto. ¿Cuál es la métrica principal, la métrica de guardrail y la secundaria?
+3. Diseña una prueba A/B que enfrente GPT-4 vs GPT-3.5 en costo por ticket resuelto. ¿Cuál es la métrica principal, la métrica de salvaguarda y la secundaria?
 4. Tu canary pasa pero la prueba A/B muestra -1,2% de conversión. ¿Despliegas? Escribe los criterios de escalamiento.
 5. Aplica CUPED con una covariable del periodo previo que explica el 60% de la varianza del periodo posterior (correlación al cuadrado 0,6). Calcula el aumento del tamaño muestral efectivo.
 

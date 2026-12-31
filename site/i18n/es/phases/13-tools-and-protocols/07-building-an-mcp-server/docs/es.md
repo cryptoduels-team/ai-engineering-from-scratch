@@ -2,10 +2,10 @@
 
 > Un servidor MCP moderno no recuerda un apretón de manos. Valida los metadatos en cada solicitud, ejecuta un handler y devuelve un resultado tipado.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Phase 13, Lesson 06
-**Time:** ~85 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13, lección 06
+**Tiempo:** ~85 minutos
 
 ## Objetivos de aprendizaje
 
@@ -33,7 +33,7 @@ parse the envelope
 if it is a notification, do not respond
 validate params._meta for this request
 route by method
-wrap success with resultType and serverInfo
+envuelve el éxito con resultType y serverInfo
 write one JSON-RPC response line
 forget request-scoped metadata
 ```

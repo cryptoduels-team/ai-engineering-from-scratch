@@ -19,20 +19,20 @@ La varianza es la varianza sesgada. Divide por $D$, no por $D - 1$. El `eps` va 
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | array float | `(..., D)` | los vectores a normalizar, con cero o más ejes iniciales |
-| `gamma` | array float | `(D,)` | la escala LayerNorm de cada atributo |
-| `beta` | array float | `(D,)` | el desplazamiento LayerNorm de cada atributo |
-| `weight` | array float | `(D,)` | la escala RMSNorm de cada atributo |
+| `x` | arreglo de tipo float | `(..., D)` | los vectores a normalizar, con cero o más ejes iniciales |
+| `gamma` | arreglo de tipo float | `(D,)` | la escala LayerNorm de cada atributo |
+| `beta` | arreglo de tipo float | `(D,)` | el desplazamiento LayerNorm de cada atributo |
+| `weight` | arreglo de tipo float | `(D,)` | la escala RMSNorm de cada atributo |
 | `eps` | float | | el número pequeño añadido dentro de la raíz cuadrada |
 
-- Ambas funciones devuelven un array float con la forma de `x`.
+- Ambas funciones devuelven un arreglo de tipo float con la forma de `x`.
 
 ## Restricciones
 
 - `x` tiene de 1 a 4 ejes. `1 <= D <= 1024`.
 - Un vector puede ser constante o todo ceros. La salida no debe contener NaN.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

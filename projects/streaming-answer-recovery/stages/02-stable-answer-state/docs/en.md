@@ -1,42 +1,42 @@
-# Render text and citations by stable identity
+# Muestra el texto y las citas mediante identificadores estables
 
-> Make duplicate delivery harmless while preserving incomplete state.
+> Haz inofensiva la entrega duplicada sin dejar de conservar el estado incompleto.
 
-**Type:** Build
-**Languages:** TypeScript, Go
-**Stage:** 2 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** TypeScript, Go
+**Etapa:** 2 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-The answer protocol adds contiguous positive integer IDs and JSON payloads to SSE. Text appends content, citation adds a labelled HTTP(S) URL and complete marks the answer done. Equal duplicate IDs are ignored; conflicting duplicate payloads, gaps and events after completion fail.
+El protocolo de respuesta añade a SSE identificadores enteros positivos contiguos y cargas JSON. Texto añade contenido, citation añade una URL HTTP(S) con etiqueta y complete marca la respuesta como terminada. Los IDs duplicados iguales se ignoran; las cargas duplicadas en conflicto, los huecos y los eventos posteriores a la finalización fallan.
 
-## Worked example
+## Ejemplo resuelto
 
-Event 1 appends Caf. Replaying event 1 changes nothing. Event 2 appends é and more text. A citation does not imply completion. The answer remains draft until a complete event arrives.
+El evento 1 añade Caf. Repetir el evento 1 no cambia nada. El evento 2 añade é y más texto. Una cita no implica la finalización. La respuesta sigue en borrador hasta que llega un evento complete.
 
 ```figure
 pj-streaming-answer-recovery-2
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`initial():Answer`; `apply(state,event):Answer`. Answer contains text, citations, status, lastID and accepted events. `interrupt(state)` preserves text and marks interrupted. `cancel(state)` marks a noncompleted answer cancelled; cancelled answers ignore subsequent events.
+`initial():Answer`; `apply(state,event):Answer`. Answer contiene text, citations, status, lastID y los eventos aceptados. `interrupt(state)` conserva el texto y marca interrupted. `cancel(state)` marca la respuesta no completada como cancelada; las respuestas canceladas ignoran los eventos posteriores.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada malformada antes de producir un artefacto parcial. Las pruebas incluyen registros retenidos, separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py streaming-answer-recovery --init /tmp/streaming-answer-recovery-work
 python3 scripts/project_test.py streaming-answer-recovery --stage 2 --path /tmp/streaming-answer-recovery-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del arranque de la primera etapa; las notas de arranque de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo de aprendizaje. Cuando apruebes la etapa, ejecuta el comando del README con tu propia entrada.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Inject a javascript: citation and reject it before rendering. Citation text is content and is rendered with textContent.
+Inyecta una cita javascript: y recházala antes de renderizarla. El texto de la cita es contenido y se renderiza con textContent.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [Biblioteca estándar de Node](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

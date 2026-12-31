@@ -58,7 +58,7 @@ El KL protege el estilo y la distribución. No protege la habilidad de benchmark
 ## Respuestas incorrectas
 
 - "Suelta el modelo de referencia para ahorrar memoria y clipea la razón de PPO más fuerte." El clip acota un update; no acota la deriva a través de muchos updates, que es lo que hace el KL.
-- "Pon beta alto por seguridad." Un beta alto fija la política a SFT, y el run no compra nada por su compute.
+- "Pon beta alto por seguridad." Un beta alto fija la política a SFT, y la ejecución no compra nada por su compute.
 - "KL es un filtro de seguridad para texto dañino." Mide distancia desde la distribución SFT y no sabe nada de contenido; una referencia segura es lo que lo hace útil.
 
 ## Enseñado en

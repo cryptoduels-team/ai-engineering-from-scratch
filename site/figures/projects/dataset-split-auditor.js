@@ -14,9 +14,9 @@
     }).join("");
   }
   function textStages(text) {
-    if (typeof text !== "string") throw new Error("Text must be a string.");
+    if (typeof text !== "string") throw new Error("El texto debe ser un string.");
     if (Array.from(text).some(c => c.codePointAt(0) >= 0xd800 && c.codePointAt(0) <= 0xdfff)) {
-      throw new Error("An unpaired surrogate cannot be encoded as Python UTF-8 text.");
+      throw new Error("Un surrogate desaparejado no se puede codificar como texto UTF-8 de Python.");
     }
     const nfkc = text.normalize("NFKC"), folded = casefold(nfkc);
     // Python split includes U+001C..U+001F and U+0085, but excludes U+FEFF.
@@ -25,7 +25,7 @@
   }
   async function sha256(text) {
     if (!window.crypto || !window.crypto.subtle) {
-      throw new Error("SHA-256 requires Web Crypto. Open this page on HTTPS or localhost.");
+      throw new Error("SHA-256 requiere Web Crypto. Abre esta página en HTTPS o localhost.");
     }
     const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
@@ -47,10 +47,10 @@
     const seen = new Set();
     records.forEach(record => {
       if (!["id", "group", "text"].every(key => typeof record[key] === "string" && record[key].length > 0)) {
-        throw new Error("Each visible record needs a nonempty id, group and text.");
+        throw new Error("Cada registro visible necesita un id, group y text no vacíos.");
       }
       if (seen.has(record.id)) {
-        throw new Error("Duplicate record id " + JSON.stringify(record.id) + ". Give each row its own identity before auditing.");
+        throw new Error("Id de registro duplicado " + JSON.stringify(record.id) + ". Dale a cada fila su propia identidad antes de auditar.");
       }
       seen.add(record.id);
     });
@@ -59,7 +59,7 @@
     return { id: "record:" + record.id, label: record.id, value, detail, tone };
   }
   function rawItem(record) {
-    return rowItem(record, JSON.stringify(record.text), "Group: " + JSON.stringify(record.group));
+    return rowItem(record, JSON.stringify(record.text), "Grupo: " + JSON.stringify(record.group));
   }
   function partitions(train, test, render = rawItem) {
     return [{ id: "train", label: "Train", items: train.map(render) }, { id: "test", label: "Test", items: test.map(render) }];
@@ -87,7 +87,7 @@
   }
   function auditView(details) {
     const links = [];
-    [["contentEvidence", "Same normalized content"], ["groupEvidence", "Same original group"]].forEach(([kind, label]) => {
+    [["contentEvidence", "Mismo contenido normalizado"], ["groupEvidence", "Mismo grupo original"]].forEach(([kind, label]) => {
       details[kind].forEach(entry => entry.train_ids.forEach(trainId => entry.test_ids.forEach(testId => {
         links.push({ from: "record:" + trainId, to: "record:" + testId, label, tone: "bad" });
       })));
@@ -96,38 +96,38 @@
       lanes: partitions(details.train, details.test, record => {
         const content = details.audit.content_leaks.includes(record.fingerprint), group = details.audit.group_leaks.includes(record.group);
         return rowItem(record, JSON.stringify(record.text),
-          "Group: " + JSON.stringify(record.group) + ". " + (content ? "Content overlaps. " : "") + (group ? "Group overlaps." : ""),
+          "Grupo: " + JSON.stringify(record.group) + ". " + (content ? "El contenido se solapa. " : "") + (group ? "El grupo se solapa." : ""),
           content || group ? "bad" : "good");
       }),
       links,
       metrics: [
-        { label: "Shared fingerprints", value: details.audit.content_leaks.length },
-        { label: "Shared groups", value: details.audit.group_leaks.length },
-        { label: "Audit clean", value: details.audit.clean },
+        { label: "Fingerprint compartidos", value: details.audit.content_leaks.length },
+        { label: "Grupos compartidos", value: details.audit.group_leaks.length },
+        { label: "Auditoría limpia", value: details.audit.clean },
       ],
-      columns: ["Evidence", "Exact key", "Train record IDs", "Test record IDs"],
-      rows: details.contentEvidence.map(entry => ["Content", entry.value, entry.train_ids.join(", "), entry.test_ids.join(", ")])
-        .concat(details.groupEvidence.map(entry => ["Group", JSON.stringify(entry.value), entry.train_ids.join(", "), entry.test_ids.join(", ")])),
+      columns: ["Evidencia", "Clave exacta", "Ids de registro train", "Ids de registro test"],
+      rows: details.contentEvidence.map(entry => ["Contenido", entry.value, entry.train_ids.join(", "), entry.test_ids.join(", ")])
+        .concat(details.groupEvidence.map(entry => ["Grupo", JSON.stringify(entry.value), entry.train_ids.join(", "), entry.test_ids.join(", ")])),
     };
   }
   const field = (key, label, value) => ({ key, label, type: "text", value });
   const count = (key, label, value, max) => ({ key, label, type: "range", value, min: 0, max, step: 1 });
   function rowCount(value) {
-    if (!Number.isInteger(value) || value < 0 || value > 12) throw new Error("Row counts must be whole numbers between zero and twelve.");
+    if (!Number.isInteger(value) || value < 0 || value > 12) throw new Error("Los conteos de fila deben ser números enteros entre cero y doce.");
     return value;
   }
 
   window.AIFSProjectFigures.register("pj-dataset-split-auditor-1", {
-    title: "Watch two records become fingerprints",
-    caption: "Follow actual text through normalization, Unicode casefolding, whitespace collapse and SHA-256.",
+    title: "Observa cómo dos registros se vuelven fingerprints",
+    caption: "Sigue el texto real a través de la normalización, el casefolding Unicode, el colapso de espacios y SHA-256.",
     lab: {
-      question: "Will these two different text strings produce the same content fingerprint?",
-      controls: [field("textA", "Record A text", "  Straße\t"), field("textB", "Record B text", "STRASSE")],
+      question: "¿Estos dos strings de texto diferentes producirán el mismo fingerprint de contenido?",
+      controls: [field("textA", "Texto del registro A", "  Straße\t"), field("textB", "Texto del registro B", "STRASSE")],
       scenarios: [
-        { label: "German casefold", values: { textA: "  Straße\t", textB: "STRASSE" } },
-        { label: "Greek sigma", values: { textA: "ΟΣ", textB: "ος" } },
-        { label: "Compatible forms", values: { textA: "Ａ  ﬃ", textB: "a ffi" } },
-        { label: "Different meaning", values: { textA: "rollout passed", textB: "rollout failed" } },
+        { label: "Casefold alemán", values: { textA: "  Straße\t", textB: "STRASSE" } },
+        { label: "Sigma griego", values: { textA: "ΟΣ", textB: "ος" } },
+        { label: "Formas compatibles", values: { textA: "Ａ  ﬃ", textB: "a ffi" } },
+        { label: "Significado diferente", values: { textA: "despliegue aprobado", textB: "despliegue fallido" } },
       ],
       calculate: async values => {
         const records = await Promise.all([fingerprint({ id: "record-a", text: values.textA }), fingerprint({ id: "record-b", text: values.textB })]);
@@ -135,23 +135,23 @@
           record.utf8 = Array.from(new TextEncoder().encode(record.normalized), byte => byte.toString(16).padStart(2, "0")).join(" ");
         });
         const operations = [
-          ["Raw text", "raw", "Start with two independent record IDs. Quotation marks make spaces and control characters visible."],
-          ["Normalize compatible forms", "nfkc", "NFKC replaces compatible Unicode forms, such as full-width letters, before comparing content."],
-          ["Apply Unicode casefold", "folded", "Python casefold can expand characters: ß becomes ss, and both Greek sigma forms become σ."],
-          ["Collapse whitespace", "normalized", "Python split/join reduces whitespace runs to a single space and removes leading and trailing whitespace."],
-          ["Encode UTF-8", "utf8", "Hash these actual UTF-8 bytes. Byte values are hexadecimal; equal byte sequences produce equal digests."],
-          ["Compute SHA-256", "fingerprint", "The full SHA-256 digests below are computed by Web Crypto from the normalized UTF-8 bytes."],
+          ["Texto crudo", "raw", "Empieza con dos ids de registro independientes. Las comillas hacen visibles los espacios y los caracteres de control."],
+          ["Normalizar formas compatibles", "nfkc", "NFKC reemplaza formas Unicode compatibles, como letras de ancho completo, antes de comparar el contenido."],
+          ["Aplicar casefold Unicode", "folded", "El casefold de Python puede expandir caracteres: ß se vuelve ss, y ambas formas de sigma griego se vuelven σ."],
+          ["Colapsar espacios", "normalized", "El split/join de Python reduce las secuencias de espacios a un solo espacio y elimina los espacios iniciales y finales."],
+          ["Codificar UTF-8", "utf8", "Hashea estos bytes UTF-8 reales. Los valores de byte son hexadecimales; las secuencias de bytes iguales producen digestos iguales."],
+          ["Calcular SHA-256", "fingerprint", "Los digestos SHA-256 completos de abajo los calcula Web Crypto desde los bytes UTF-8 normalizados."],
         ];
         const frames = operations.map(([label, key, explanation], index) => ({
           label, explanation,
           lanes: [{ id: "records", label, items: records.map(record => rowItem(record,
-            index < 4 ? JSON.stringify(record[key]) : record[key] || "(zero bytes)",
-            "Record identity stays " + record.id, index === 5 ? "good" : "active")) }],
+            index < 4 ? JSON.stringify(record[key]) : record[key] || "(cero bytes)",
+            "La identidad del registro se mantiene " + record.id, index === 5 ? "good" : "active")) }],
         }));
         const same = records[0].fingerprint === records[1].fingerprint;
         Object.assign(frames.at(-1), {
-          summary: same ? "Two record identities share one content fingerprint." : "The records have different content fingerprints.",
-          metrics: [{ label: "Same normalized content", value: same }],
+          summary: same ? "Dos identidades de registro comparten un fingerprint de contenido." : "Los registros tienen fingerprints de contenido diferentes.",
+          metrics: [{ label: "Mismo contenido normalizado", value: same }],
           formula: "SHA-256(UTF-8(collapse_whitespace(casefold(NFKC(text)))))",
           receipt: { records },
         });
@@ -161,21 +161,21 @@
   });
 
   window.AIFSProjectFigures.register("pj-dataset-split-auditor-2", {
-    title: "Find the records behind an overlap",
-    caption: "Content equality and group equality are separate checks. Every connection names the two records involved.",
+    title: "Encuentra los registros detrás de un solapamiento",
+    caption: "La igualdad de contenido y la igualdad de grupo son comprobaciones separadas. Cada conexión nombra los dos registros implicados.",
     lab: {
-      question: "Do these partitions share normalized content, a group identity, both, or neither?",
+      question: "¿Estas particiones comparten contenido normalizado, una identidad de grupo, ambas, o ninguna?",
       controls: [
-        field("trainId", "Train record ID", "train-a"), field("trainGroup", "Train group", "incident-A"),
-        field("trainText", "Train text", "Timeout after rollout"), field("testId", "Test record ID", "test-b"),
-        field("testGroup", "Test group", "incident-B"), field("testText", "Test text", " timeout AFTER rollout "),
+        field("trainId", "Id de registro train", "train-a"), field("trainGroup", "Grupo train", "incident-A"),
+        field("trainText", "Texto train", "Tiempo de espera tras el despliegue"), field("testId", "Id de registro test", "test-b"),
+        field("testGroup", "Grupo test", "incident-B"), field("testText", "Texto test", " tiempo de espera TRAS EL DESPLIEGUE "),
       ],
       scenarios: [
-        { label: "Content only", values: {} },
-        { label: "Group only", values: { testGroup: "incident-A", testText: "Cache warmed" } },
-        { label: "Both", values: { testGroup: "incident-A" } },
-        { label: "Clean", values: { testText: "Cache warmed" } },
-        { label: "Duplicate ID", values: { testId: "train-a" } },
+        { label: "Solo contenido", values: {} },
+        { label: "Solo grupo", values: { testGroup: "incident-A", testText: "Caché calentada" } },
+        { label: "Ambas", values: { testGroup: "incident-A" } },
+        { label: "Limpia", values: { testText: "Caché calentada" } },
+        { label: "Id duplicado", values: { testId: "train-a" } },
       ],
       calculate: async values => {
         const train = [{ id: values.trainId, group: values.trainGroup, text: values.trainText }];
@@ -183,27 +183,27 @@
         const details = await inspect(train, test);
         return { frames: [
           {
-            label: "Validate record identities",
-            explanation: "Both records have nonempty IDs, groups and text. Their IDs are unique across the combined train and test arrays.",
-            lanes: partitions(train, test), metrics: [{ label: "Validated record IDs", value: train.length + test.length }],
+            label: "Validar identidades de registro",
+            explanation: "Ambos registros tienen ids, grupos y textos no vacíos. Sus ids son únicos a través de los arreglos combinados de train y test.",
+            lanes: partitions(train, test), metrics: [{ label: "Ids de registro validados", value: train.length + test.length }],
           },
           {
-            label: "Index normalized content",
-            explanation: "Each partition indexes full SHA-256 fingerprints. The record IDs remain separate even when their content keys match.",
-            lanes: partitions(details.train, details.test, record => rowItem(record, record.fingerprint, "Normalized text: " + JSON.stringify(record.normalized), "active")),
-            columns: ["Partition", "Record ID", "Normalized text", "Content key"],
+            label: "Indexar contenido normalizado",
+            explanation: "Cada partición indexa fingerprints SHA-256 completos. Los ids de registro permanecen separados incluso cuando sus claves de contenido coinciden.",
+            lanes: partitions(details.train, details.test, record => rowItem(record, record.fingerprint, "Texto normalizado: " + JSON.stringify(record.normalized), "active")),
+            columns: ["Partición", "Id de registro", "Texto normalizado", "Clave de contenido"],
             rows: details.train.map(record => ["train", record.id, record.normalized, record.fingerprint])
               .concat(details.test.map(record => ["test", record.id, record.normalized, record.fingerprint])),
           },
           {
-            label: "Index original groups",
-            explanation: "Group keys use the original strings. Unlike text fingerprints, group IDs are never casefolded or trimmed.",
-            lanes: partitions(details.train, details.test, record => rowItem(record, JSON.stringify(record.group), "Group membership for " + record.id, "active")),
+            label: "Indexar grupos originales",
+            explanation: "Las claves de grupo usan los strings originales. A diferencia de los fingerprints de texto, los ids de grupo nunca se casefolden ni se recortan.",
+            lanes: partitions(details.train, details.test, record => rowItem(record, JSON.stringify(record.group), "Membresía de grupo para " + record.id, "active")),
           },
           {
-            label: "Intersect the two indexes",
-            explanation: "Only keys present in both partitions are leaks. Follow each connection to inspect the named records.",
-            summary: details.audit.clean ? "Both intersections are empty." : "The shared keys identify the records to investigate.",
+            label: "Intersecar los dos índices",
+            explanation: "Solo las claves presentes en ambas particiones son fugas. Sigue cada conexión para inspeccionar los registros nombrados.",
+            summary: details.audit.clean ? "Ambas intersecciones están vacías." : "Las claves compartidas identifican los registros a investigar.",
             ...auditView(details),
             receipt: { audit: details.audit, content_evidence: details.contentEvidence, group_evidence: details.groupEvidence },
           },
@@ -216,38 +216,38 @@
     const rows = [];
     [["incident-A", "A", rowCount(values.groupASize)], ["incident-B", "B", rowCount(values.groupBSize)]].forEach(([group, prefix, size]) => {
       for (let index = 1; index <= size; index += 1) {
-        rows.push({ id: prefix + "-" + String(index).padStart(2, "0"), group, text: "Message " + index + " from " + group });
+        rows.push({ id: prefix + "-" + String(index).padStart(2, "0"), group, text: "Mensaje " + index + " de " + group });
       }
     });
     return values.reverseRows ? rows.reverse() : rows;
   }
-  function groupItem(group, detail, value = group.records.length + " records", tone = "neutral") {
+  function groupItem(group, detail, value = group.records.length + " registros", tone = "neutral") {
     return {
       id: "group:" + group.id, label: group.id, value,
-      detail: "Members: " + group.records.map(record => record.id).join(", ") + ". " + detail, tone,
+      detail: "Miembros: " + group.records.map(record => record.id).join(", ") + ". " + detail, tone,
     };
   }
 
   window.AIFSProjectFigures.register("pj-dataset-split-auditor-3", {
-    title: "Move whole groups across the split",
-    caption: "A stable hash chooses a partition for every group. Group size changes the resulting row balance, not its bucket.",
+    title: "Mueve grupos completos a través del split",
+    caption: "Un hash estable elige una partición para cada grupo. El tamaño del grupo cambia el balance de filas resultante, no su bucket.",
     lab: {
-      question: "Where will each incident group go, and why can the row split differ from the requested threshold?",
+      question: "¿A dónde irá cada grupo de incidente, y por qué el split de filas puede diferir del umbral solicitado?",
       controls: [
-        field("seed", "Split seed", "course"),
-        { key: "testFraction", label: "Requested test threshold", type: "range", value: 0.5, min: 0.01, max: 0.99, step: 0.01 },
-        count("groupASize", "Rows in incident-A", 9, 12), count("groupBSize", "Rows in incident-B", 1, 12),
-        { key: "reverseRows", label: "Reverse input row order", type: "checkbox", value: false },
+        field("seed", "Seed del split", "course"),
+        { key: "testFraction", label: "Umbral de test solicitado", type: "range", value: 0.5, min: 0.01, max: 0.99, step: 0.01 },
+        count("groupASize", "Filas en incident-A", 9, 12), count("groupBSize", "Filas en incident-B", 1, 12),
+        { key: "reverseRows", label: "Invertir el orden de filas de entrada", type: "checkbox", value: false },
       ],
       scenarios: [
-        { label: "Nine plus one", values: {} }, { label: "Change the seed", values: { seed: "experiment-1" } },
-        { label: "Equal group sizes", values: { groupASize: 5, groupBSize: 5 } },
-        { label: "Reverse rows", values: { reverseRows: true } }, { label: "No records", values: { groupASize: 0, groupBSize: 0 } },
+        { label: "Nueve más uno", values: {} }, { label: "Cambia la seed", values: { seed: "experiment-1" } },
+        { label: "Tamaños de grupo iguales", values: { groupASize: 5, groupBSize: 5 } },
+        { label: "Invertir filas", values: { reverseRows: true } }, { label: "Sin registros", values: { groupASize: 0, groupBSize: 0 } },
       ],
       calculate: async values => {
-        if (typeof values.seed !== "string") throw new Error("Seed must be text.");
+        if (typeof values.seed !== "string") throw new Error("La seed debe ser texto.");
         if (!Number.isFinite(values.testFraction) || values.testFraction <= 0 || values.testFraction >= 1) {
-          throw new Error("Test fraction must be strictly between zero and one.");
+          throw new Error("La fracción de test debe estar estrictamente entre cero y uno.");
         }
         textStages(values.seed);
         const rows = groupRecords(values);
@@ -259,41 +259,41 @@
         }));
         const frames = [
           {
-            label: "Read the input rows",
-            explanation: "These are the actual synthetic fixture records. Row order may change, but each ID and group travels together.",
-            lanes: [{ id: "input", label: "Input rows", items: rows.map(rawItem) }], metrics: [{ label: "Input records", value: rows.length }],
+            label: "Leer las filas de entrada",
+            explanation: "Estos son los registros de fixture sintéticos reales. El orden de filas puede cambiar, pero cada id y grupo viaja junto.",
+            lanes: [{ id: "input", label: "Filas de entrada", items: rows.map(rawItem) }], metrics: [{ label: "Registros de entrada", value: rows.length }],
           },
           {
-            label: "Collect whole groups",
-            explanation: "Collect all record IDs with the same incident key. The split will make one decision for each complete group.",
-            lanes: [{ id: "pending", label: "Groups awaiting a decision", items: groups.map(group => groupItem(group, "")) }],
-            metrics: [{ label: "Distinct groups", value: groups.length }],
+            label: "Recolectar grupos completos",
+            explanation: "Recolecta todos los ids de registro con la misma clave de incidente. El split hará una decisión para cada grupo completo.",
+            lanes: [{ id: "pending", label: "Grupos en espera de una decisión", items: groups.map(group => groupItem(group, "")) }],
+            metrics: [{ label: "Grupos distintos", value: groups.length }],
           },
           {
-            label: "Hash seed, NUL and group",
-            explanation: "The separator is a real NUL byte, shown escaped below. Interpret the full digest as an integer and divide by 2^256.",
+            label: "Hashear seed, NUL y grupo",
+            explanation: "El separador es un byte NUL real, mostrado escapado abajo. Interpreta el digesto completo como un entero y divide por 2^256.",
             formula: 'bucket = int(SHA-256(UTF-8(seed + "\\u0000" + group)), 16) / 2^256',
-            lanes: [{ id: "pending", label: "Stable group buckets", items: groups.map(group => groupItem(group, "SHA-256: " + group.digest, String(group.bucket), "active")) }],
-            columns: ["Group", "Exact hash input", "Full SHA-256", "Bucket"],
+            lanes: [{ id: "pending", label: "Buckets de grupo estables", items: groups.map(group => groupItem(group, "SHA-256: " + group.digest, String(group.bucket), "active")) }],
+            columns: ["Grupo", "Entrada de hash exacta", "SHA-256 completo", "Bucket"],
             rows: groups.map(group => [group.id, JSON.stringify(group.key), group.digest, group.bucket]),
           },
           {
-            label: "Compare with the threshold",
-            explanation: "A group enters test only when its bucket is strictly less than the requested threshold. Equality goes to train.",
-            formula: "test if bucket < " + values.testFraction + "; otherwise train",
-            lanes: [{ id: "pending", label: "Computed decisions", items: groups.map(group => groupItem(group,
+            label: "Comparar con el umbral",
+            explanation: "Un grupo entra en test solo cuando su bucket es estrictamente menor que el umbral solicitado. La igualdad va a train.",
+            formula: "test si bucket < " + values.testFraction + "; si no train",
+            lanes: [{ id: "pending", label: "Decisiones calculadas", items: groups.map(group => groupItem(group,
               group.bucket + " < " + values.testFraction + " is " + (group.bucket < values.testFraction), group.partition, "active")) }],
           },
         ];
         groups.forEach((movedGroup, movedIndex) => {
           const assigned = groups.slice(0, movedIndex + 1);
           frames.push({
-            label: "Move " + movedGroup.id,
-            explanation: movedGroup.records.length + " records move together into " + movedGroup.partition + ". No row is moved separately to force a balanced count.",
+            label: "Mueve " + movedGroup.id,
+            explanation: movedGroup.records.length + " registros se mueven juntos a " + movedGroup.partition + ". Ninguna fila se mueve por separado para forzar un conteo balanceado.",
             lanes: ["pending", "train", "test"].map(partition => {
               const members = partition === "pending" ? groups.slice(movedIndex + 1) : assigned.filter(group => group.partition === partition);
               return {
-                id: partition, label: partition === "pending" ? "Not moved yet" : partition === "train" ? "Train" : "Test",
+                id: partition, label: partition === "pending" ? "Aún no movido" : partition === "train" ? "Train" : "Test",
                 items: members.map(group => groupItem(group, "Bucket: " + group.bucket, undefined, group.id === movedGroup.id ? "active" : "neutral")),
               };
             }),
@@ -305,16 +305,16 @@
         const trainGroups = new Set(train.map(record => record.group));
         const overlap = Array.from(testGroups).filter(group => trainGroups.has(group));
         frames.push({
-          label: "Measure the resulting rows",
-          explanation: "The threshold controls each group's decision, not an exact row quota. An empty partition is a valid split result and must be reported honestly.",
-          summary: rows.length ? test.length + " of " + rows.length + " rows are in test (" + Math.round(observed * 10000) / 100 + "%)." : "No records were supplied; there is no observed row fraction.",
+          label: "Medir las filas resultantes",
+          explanation: "El umbral controla la decisión de cada grupo, no una cuota exacta de filas. Una partición vacía es un resultado de split válido y debe reportarse honestamente.",
+          summary: rows.length ? test.length + " de " + rows.length + " filas están en test (" + Math.round(observed * 10000) / 100 + "%)." : "No se suministraron registros; no hay una fracción de filas observada.",
           lanes: ["train", "test"].map(partition => ({
             id: partition, label: partition === "train" ? "Train" : "Test",
             items: groups.filter(group => group.partition === partition).map(group => groupItem(group, "Bucket: " + group.bucket, undefined, "good")),
           })),
-          metrics: [{ label: "Train rows", value: train.length }, { label: "Test rows", value: test.length }, { label: "Groups crossing partitions", value: overlap.length }],
-          bars: [{ label: "Requested test threshold", value: values.testFraction * 100, max: 100, unit: "%" }]
-            .concat(observed === null ? [] : [{ label: "Observed test row share", value: observed * 100, max: 100, unit: "%" }]),
+          metrics: [{ label: "Filas train", value: train.length }, { label: "Filas test", value: test.length }, { label: "Grupos cruzando particiones", value: overlap.length }],
+          bars: [{ label: "Umbral de test solicitado", value: values.testFraction * 100, max: 100, unit: "%" }]
+            .concat(observed === null ? [] : [{ label: "Proporción observada de filas test", value: observed * 100, max: 100, unit: "%" }]),
           receipt: {
             seed: values.seed, test_fraction: values.testFraction,
             groups: groups.map(group => ({ group: group.id, record_ids: group.records.map(record => record.id), hash_input: group.key, sha256: group.digest, bucket: group.bucket, partition: group.partition })),
@@ -327,19 +327,19 @@
   });
 
   window.AIFSProjectFigures.register("pj-dataset-split-auditor-4", {
-    title: "Decide whether the split is usable",
-    caption: "Count the visible records, inspect leakage evidence, and require two nonempty partitions plus a clean audit.",
+    title: "Decide si el split es utilizable",
+    caption: "Cuenta los registros visibles, inspecciona la evidencia de fuga, y requiere dos particiones no vacías más una auditoría limpia.",
     lab: {
-      question: "Can a clean audit still produce an unusable evaluation split?",
+      question: "¿Puede una auditoría limpia aún producir un split de evaluación no utilizable?",
       controls: [
-        count("trainRows", "Train record count", 1, 5), count("testRows", "Test record count", 1, 5),
-        field("trainGroup", "Train group", "incident-A"), field("testGroup", "Test group", "incident-B"),
-        field("trainText", "Text in each train record", "Rollout completed"), field("testText", "Text in each test record", "Cache warmed"),
+        count("trainRows", "Conteo de registros train", 1, 5), count("testRows", "Conteo de registros test", 1, 5),
+        field("trainGroup", "Grupo train", "incident-A"), field("testGroup", "Grupo test", "incident-B"),
+        field("trainText", "Texto en cada registro train", "Despliegue completado"), field("testText", "Texto en cada registro test", "Caché calentada"),
       ],
       scenarios: [
-        { label: "Clean and nonempty", values: {} }, { label: "Empty test", values: { testRows: 0 } },
-        { label: "Content leakage", values: { testText: "ROLLOUT completed" } },
-        { label: "Group leakage", values: { testGroup: "incident-A" } }, { label: "Both empty", values: { trainRows: 0, testRows: 0 } },
+        { label: "Limpia y no vacía", values: {} }, { label: "Test vacío", values: { testRows: 0 } },
+        { label: "Fuga de contenido", values: { testText: "DESPLIEGUE COMPLETADO" } },
+        { label: "Fuga de grupo", values: { testGroup: "incident-A" } }, { label: "Ambas vacías", values: { trainRows: 0, testRows: 0 } },
       ],
       calculate: async values => {
         const records = (partition, size, group, text) => Array.from({ length: rowCount(size) }, (_, index) => ({ id: partition + "-" + (index + 1), group, text }));
@@ -353,30 +353,30 @@
           audit: details.audit, usable: train.length > 0 && test.length > 0 && details.audit.clean,
         };
         const counts = [
-          { label: "Train rows", value: receipt.train_rows }, { label: "Test rows", value: receipt.test_rows },
-          { label: "Train groups", value: receipt.train_groups }, { label: "Test groups", value: receipt.test_groups },
+          { label: "Filas train", value: receipt.train_rows }, { label: "Filas test", value: receipt.test_rows },
+          { label: "Grupos train", value: receipt.train_groups }, { label: "Grupos test", value: receipt.test_groups },
         ];
         const lanes = partitions(train, test);
         const checks = [
-          { id: "check:train", label: "Train is nonempty", value: receipt.train_rows > 0, detail: receipt.train_rows + " > 0" },
-          { id: "check:test", label: "Test is nonempty", value: receipt.test_rows > 0, detail: receipt.test_rows + " > 0" },
-          { id: "check:audit", label: "Audit is clean", value: details.audit.clean, detail: details.audit.content_leaks.length + " content leaks; " + details.audit.group_leaks.length + " group leaks" },
+          { id: "check:train", label: "Train no está vacío", value: receipt.train_rows > 0, detail: receipt.train_rows + " > 0" },
+          { id: "check:test", label: "Test no está vacío", value: receipt.test_rows > 0, detail: receipt.test_rows + " > 0" },
+          { id: "check:audit", label: "La auditoría está limpia", value: details.audit.clean, detail: details.audit.content_leaks.length + " fugas de contenido; " + details.audit.group_leaks.length + " fugas de grupo" },
         ].map(check => ({ ...check, tone: check.value ? "good" : "bad" }));
         return { frames: [
-          { label: "Read the visible records", explanation: "Only these rows enter the report. Setting a count to zero removes those records entirely.", lanes },
-          { label: "Count rows and groups", explanation: "Count rows directly, then count the unique original group strings in each partition. Empty partitions have zero groups.", lanes, metrics: counts },
-          { label: "Inspect cross-partition evidence", explanation: "Run the content and group intersections against only the visible rows. Empty partitions cannot contribute an overlap.", ...auditView(details) },
+          { label: "Leer los registros visibles", explanation: "Solo estas filas entran al reporte. Poner un conteo en cero elimina esos registros por completo.", lanes },
+          { label: "Contar filas y grupos", explanation: "Cuenta las filas directamente, luego cuenta los strings de grupo originales únicos en cada partición. Las particiones vacías tienen cero grupos.", lanes, metrics: counts },
+          { label: "Inspeccionar evidencia cruzada de particiones", explanation: "Ejecuta las intersecciones de contenido y grupo solo contra las filas visibles. Las particiones vacías no pueden contribuir con un solapamiento.", ...auditView(details) },
           {
-            label: "Require all three conditions",
-            explanation: "A clean audit alone is insufficient. Both partitions must contain records, and neither kind of leakage may be present.",
-            lanes: [{ id: "conditions", label: "Required conditions", items: checks }],
+            label: "Requerir las tres condiciones",
+            explanation: "Una auditoría limpia sola es insuficiente. Ambas particiones deben contener registros, y ningún tipo de fuga puede estar presente.",
+            lanes: [{ id: "conditions", label: "Condiciones requeridas", items: checks }],
             formula: "usable = (train_rows > 0) && (test_rows > 0) && audit.clean",
           },
           {
-            label: "Write the audit receipt",
-            explanation: "This is the complete report produced from the visible records. The usable field is the Boolean conjunction of all three conditions.",
-            summary: receipt.usable ? "This split passes the three usability conditions." : "This split is not usable; inspect the failed condition.",
-            lanes: [{ id: "conditions", label: "Required conditions", items: checks }], metrics: counts.concat([{ label: "Usable", value: receipt.usable }]), receipt,
+            label: "Escribir el recibo de auditoría",
+            explanation: "Este es el reporte completo producido desde los registros visibles. El campo usable es la conjunción Booleana de las tres condiciones.",
+            summary: receipt.usable ? "Este split pasa las tres condiciones de usabilidad." : "Este split no es utilizable; inspecciona la condición fallida.",
+            lanes: [{ id: "conditions", label: "Condiciones requeridas", items: checks }], metrics: counts.concat([{ label: "Utilizable", value: receipt.usable }]), receipt,
           },
         ] };
       },

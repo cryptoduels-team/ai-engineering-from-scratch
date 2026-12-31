@@ -20,7 +20,7 @@ Take-home. Una empresa quiere un asistente de soporte construido desde un modelo
 
 ## Respuesta corta
 
-Tres etapas: primero, SFT con QLoRA sobre las conversaciones mejor calificadas en un chat template con la pérdida enmascarada a los turnos del asistente, con un learning rate bajo durante una a tres épocas con un pocos por ciento de texto crudo mezclado, medido por pérdida de instrucciones reservada, deriva de texto crudo y una lectura de muestras. Segundo, DPO contra el checkpoint SFT como referencia congelada, sobre pares construidos de respuestas alta y baja calificadas al mismo prompt con un beta conservador, medido por un eval ciego por pares y la log-probabilidad absoluta del chosen, no el margen de entrenamiento. Tercero, una puerta de lanzamiento: un set fijo de prompts evaluado a ciegas, un set de rechazos, y una comparación con el modelo base en tareas que los datos nunca cubrieron. Las guardas son el olvido catastrófico, las explotaciones de longitud y acuerdo en las calificaciones, y la sobreoptimización del proxy de preferencia.
+Tres etapas: primero, SFT con QLoRA sobre las conversaciones mejor calificadas en un chat template con la pérdida enmascarada a los turnos del asistente, con una tasa de aprendizaje bajo durante una a tres épocas con un pocos por ciento de texto crudo mezclado, medido por pérdida de instrucciones reservada, deriva de texto crudo y una lectura de muestras. Segundo, DPO contra el checkpoint SFT como referencia congelada, sobre pares construidos de respuestas alta y baja calificadas al mismo prompt con un beta conservador, medido por un eval ciego por pares y la log-probabilidad absoluta del chosen, no el margen de entrenamiento. Tercero, una puerta de lanzamiento: un set fijo de prompts evaluado a ciegas, un set de rechazos, y una comparación con el modelo base en tareas que los datos nunca cubrieron. Las guardas son el olvido catastrófico, las explotaciones de longitud y acuerdo en las calificaciones, y la sobreoptimización del proxy de preferencia.
 
 ## Respuesta completa
 
@@ -28,14 +28,14 @@ Tres etapas: primero, SFT con QLoRA sobre las conversaciones mejor calificadas e
 
 - Convierte cada conversación a un solo chat template, con un system prompt fijo.
 - Set de SFT: las respuestas mejor calificadas, filtradas por longitud, diversidad de vocabulario y una ratio limpia instrucción-a-respuesta. Decenas de miles de ejemplos limpios bastan; la etapa SFT de referencia en la lección usó unas 27,000.
-- Set de preferencia: para prompts con una respuesta alta calificada y una baja calificada, construye tríos de prompt, chosen y rejected. Donde los datos sean escasos, samplea el lado rejected desde el modelo SFT, para que los pares sean in-distribution para la referencia. Un evaluador o un juez debe confirmar que cada respuesta sampleada es peor que la chosen antes de que sea un par, porque el modelo SFT entrenado con respuestas mejor calificadas y sus samples pueden ser igual de buenos. Apunta a los 5,000 a 20,000 pares donde DPO funciona bien.
+- Set de preferencia: para prompts con una respuesta alta calificada y una baja calificada, construye tríos de prompt, chosen y rejected. Donde los datos sean escasos, muestrea el lado rejected desde el modelo SFT, para que los pares sean in-distribution para la referencia. Un evaluador o un juez debe confirmar que cada respuesta sampleada es peor que la chosen antes de que sea un par, porque el modelo SFT entrenado con respuestas mejor calificadas y sus samples pueden ser igual de buenos. Apunta a los 5,000 a 20,000 pares donde DPO funciona bien.
 - Un set de eval ciego de prompts nunca usados en entrenamiento, más un set de olvido de tareas fuera de soporte, como código corto y aritmética.
 
 ### Etapa 1: SFT con QLoRA
 
 Dos tarjetas de 24 GB no sostienen un update completo de este modelo; un update completo de 7B necesita unos 56 GB con gradientes y estados de optimizer. QLoRA mantiene la base en 4-bit y entrena adapters de rank 16 en las proyecciones de atención en unos 6 GB, así que cada tarjeta corre su propio experimento.
 
-Arranca desde: el learning rate de SFT de la lección de 2e-5 para un update completo, con una tasa más alta para adapters como muestra el trainer de la lección de LoRA; una a tres épocas; de 2 a 5 por ciento de texto crudo de preentrenamiento mezclado en los batches.
+Arranca desde: la tasa de aprendizaje de SFT de la lección de 2e-5 para un update completo, con una tasa más alta para adapters como muestra el trainer de la lección de LoRA; una a tres épocas; de 2 a 5 por ciento de texto crudo de preentrenamiento mezclado en los lotes.
 
 Mide: pérdida de instrucciones reservada, pérdida de texto crudo antes y después con un presupuesto de subida de 10 a 15 por ciento, exact match en las tareas templated donde aplica, y una lectura de cincuenta muestras.
 

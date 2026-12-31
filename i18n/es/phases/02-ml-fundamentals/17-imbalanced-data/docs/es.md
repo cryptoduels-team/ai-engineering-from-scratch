@@ -36,7 +36,7 @@ Considera un conjunto de datos con 1000 muestras: 990 negativas, 10 positivas. U
 | Negativo Real | 0 (FP) | 990 (TN) |
 
 ```math
-\text{Accuracy} = (0 + 990) / 1000 = 99.0\%
+\text{Exactitud} = (0 + 990) / 1000 = 99.0\%
 ```
 
 El modelo detecta cero fraudes. Cero enfermedades. Cero defectos. Pero la exactitud dice 99%. Por eso la exactitud es peligrosa en problemas desbalanceados.
@@ -47,31 +47,31 @@ El modelo detecta cero fraudes. Cero enfermedades. Cero defectos. Pero la exacti
 
 **Recall** = $\text{TP} / (\text{TP} + \text{FN})$. De todo lo que realmente es positivo, ¿cuánto detectamos? Un recall alto significa pocos positivos perdidos.
 
-**Puntuación F1** = $2 \cdot \text{precision} \cdot \text{recall} / (\text{precision} + \text{recall})$. La media armónica. Penaliza el desbalance extremo entre precisión y recall más de lo que lo haría la media aritmética.
+**Puntuación F1** = $2 \cdot \text{precisión} \cdot \text{exhaustividad} / (\text{precisión} + \text{exhaustividad})$. La media armónica. Penaliza el desbalance extremo entre precisión y exhaustividad más de lo que lo haría la media aritmética.
 
-**Puntuación F-beta** = $(1 + \beta^2) \cdot \text{precision} \cdot \text{recall} / (\beta^2 \cdot \text{precision} + \text{recall})$. Cuando $\beta > 1$, importa más el recall. Cuando $\beta < 1$, importa más la precisión. F2 es común en detección de fraude (perder un fraude es peor que una alarma falsa).
+**Puntuación F-beta** = $(1 + \beta^2) \cdot \text{precisión} \cdot \text{exhaustividad} / (\beta^2 \cdot \text{precisión} + \text{exhaustividad})$. Cuando $\beta > 1$, importa más la exhaustividad. Cuando $\beta < 1$, importa más la precisión. F2 es común en detección de fraude (perder un fraude es peor que una alarma falsa).
 
 **AUPRC** (área bajo la curva de Precisión-Recall). Como el AUC-ROC, pero más informativo para datos desbalanceados. Un clasificador aleatorio tiene un AUPRC igual a la tasa de la clase positiva (no 0.5 como en ROC). Esto hace que las mejoras sean más fáciles de ver.
 
 **Coeficiente de correlación de Matthews** = $(\text{TP} \cdot \text{TN} - \text{FP} \cdot \text{FN}) / \sqrt{(\text{TP}+\text{FP})(\text{TP}+\text{FN})(\text{TN}+\text{FP})(\text{TN}+\text{FN})}$. Va de -1 a +1. Solo da una puntuación alta cuando el modelo rinde bien en ambas clases. Está equilibrado incluso cuando las clases son de tamaños muy distintos.
 
-Para el modelo "siempre predice negativo" de arriba: $\text{precision} = 0/0$ (indefinida, a menudo se establece en 0), $\text{recall} = 0/10 = 0$, $\text{F1} = 0$, $\text{MCC} = 0$. Estas métricas identifican correctamente al modelo como inútil.
+Para el modelo "siempre predice negativo" de arriba: $\text{precisión} = 0/0$ (indefinida, a menudo se establece en 0), $\text{exhaustividad} = 0/10 = 0$, $\text{F1} = 0$, $\text{MCC} = 0$. Estas métricas identifican correctamente al modelo como inútil.
 
 ### El pipeline de datos desbalanceados
 
 ```mermaid
 flowchart TD
-    A[Imbalanced Dataset] --> B{Imbalance Ratio?}
-    B -->|Mild: 80/20| C[Class Weights]
-    B -->|Moderate: 95/5| D[SMOTE + Threshold Tuning]
-    B -->|Severe: 99/1| E[SMOTE + Class Weights + Threshold]
-    C --> F[Train Model]
+    A[Conjunto de datos desbalanceado] --> B{¿Ratio de desbalanceo?}
+    B -->|Leve: 80/20| C[Pesos de clase]
+    B -->|Moderado: 95/5| D[SMOTE + ajuste de umbral]
+    B -->|Severo: 99/1| E[SMOTE + pesos de clase + umbral]
+    C --> F[Entrenar el modelo]
     D --> F
     E --> F
-    F --> G[Evaluate with F1 / AUPRC / MCC]
-    G --> H{Good Enough?}
-    H -->|No| I[Try Different Strategy]
-    H -->|Yes| J[Deploy with Monitoring]
+    F --> G[Evaluar con F1 / AUPRC / MCC]
+    G --> H{¿Suficiente?}
+    H -->|No| I[Probar otra estrategia]
+    H -->|Sí| J[Desplegar con monitoreo]
     I --> B
 ```
 
@@ -91,25 +91,25 @@ Esto interpola entre puntos reales de la clase minoritaria, creando muestras en 
 
 ```mermaid
 flowchart LR
-    subgraph Original["Original Minority Points"]
+    subgraph Original["Puntos minoritarios originales"]
         P1["x1 (1.0, 2.0)"]
         P2["x2 (1.5, 2.5)"]
         P3["x3 (2.0, 1.5)"]
     end
-    subgraph SMOTE["SMOTE Generation"]
+    subgraph SMOTE["Generación con SMOTE"]
         direction TB
-        S1["Pick x1, neighbor x2"]
+        S1["Elige x1, vecino x2"]
         S2["random t = 0.4"]
         S3["new = x1 + 0.4*(x2-x1)"]
         S4["new = (1.2, 2.2)"]
         S1 --> S2 --> S3 --> S4
     end
     Original --> SMOTE
-    subgraph Result["Augmented Set"]
+    subgraph Result["Conjunto aumentado"]
         R1["x1 (1.0, 2.0)"]
         R2["x2 (1.5, 2.5)"]
         R3["x3 (2.0, 1.5)"]
-        R4["synthetic (1.2, 2.2)"]
+        R4["sintético (1.2, 2.2)"]
     end
     SMOTE --> Result
 ```
@@ -139,15 +139,15 @@ flowchart LR
 En lugar de cambiar los datos, cambia cómo trata el modelo los errores. Asigna un peso mayor a clasificar erróneamente la clase minoritaria.
 
 Para un problema binario con 950 muestras negativas y 50 positivas:
-- Peso de la clase negativa = $n_{\text{samples}} / (2 \cdot n_{\text{negative}}) = 1000 / (2 \cdot 950) = 0.526$
-- Peso de la clase positiva = $n_{\text{samples}} / (2 \cdot n_{\text{positive}}) = 1000 / (2 \cdot 50) = 10.0$
+- Peso de la clase negativa = $n_{\text{muestras}} / (2 \cdot n_{\text{negativas}}) = 1000 / (2 \cdot 950) = 0.526$
+- Peso de la clase positiva = $n_{\text{muestras}} / (2 \cdot n_{\text{positivas}}) = 1000 / (2 \cdot 50) = 10.0$
 
 La clase positiva recibe 19 veces el peso. Clasificar erróneamente una muestra positiva cuesta tanto como clasificar erróneamente 19 muestras negativas. El modelo se ve obligado a prestar atención a la clase minoritaria.
 
 En regresión logística, esto modifica la función de pérdida:
 
 ```math
-\text{weighted\_loss} = -\sum \bigl( w_i \cdot [y_i \log(p_i) + (1-y_i) \log(1-p_i)] \bigr)
+\text{pérdida\_ponderada} = -\sum \bigl( w_i \cdot [y_i \log(p_i) + (1-y_i) \log(1-p_i)] \bigr)
 ```
 
 donde $w_i$ depende de la clase de la muestra $i$.
@@ -156,7 +156,7 @@ Las ponderaciones de clase son matemáticamente equivalentes al sobremuestreo en
 
 ### Ajuste del umbral
 
-La mayoría de los clasificadores devuelven una probabilidad. El umbral por defecto es 0.5: si $P(\text{positive}) \ge 0.5$, predice positivo. Pero 0.5 es arbitrario. Cuando las clases están desbalanceadas, el umbral óptimo suele ser mucho más bajo.
+La mayoría de los clasificadores devuelven una probabilidad. El umbral por defecto es 0.5: si $P(\text{positiva}) \ge 0.5$, predice positivo. Pero 0.5 es arbitrario. Cuando las clases están desbalanceadas, el umbral óptimo suele ser mucho más bajo.
 
 El proceso:
 1. Entrena un modelo
@@ -167,14 +167,14 @@ El proceso:
 
 ```mermaid
 flowchart LR
-    A[Model] --> B[Predict Probabilities]
-    B --> C[Sweep Thresholds 0.0 to 1.0]
-    C --> D[Compute F1 at Each]
-    D --> E[Pick Best Threshold]
-    E --> F[Use in Production]
+    A[Modelo] --> B[Predecir probabilidades]
+    B --> C[Barrer umbrales de 0.0 a 1.0]
+    C --> D[Calcular F1 en cada uno]
+    D --> E[Elegir el mejor umbral]
+    E --> F[Usar en producción]
 ```
 
-Un modelo podría producir $P(\text{fraud}) = 0.15$ para una transacción fraudulenta. Con umbral 0.5, se clasifica como no fraude. Con umbral 0.10, se detecta correctamente. La calibración de la probabilidad importa menos que el ranking -- mientras el fraude reciba probabilidades más altas que el no fraude, existe un umbral que los separa.
+Un modelo podría producir $P(\text{fraude}) = 0.15$ para una transacción fraudulenta. Con umbral 0.5, se clasifica como no fraude. Con umbral 0.10, se detecta correctamente. La calibración de la probabilidad importa menos que el ranking -- mientras el fraude reciba probabilidades más altas que el no fraude, existe un umbral que los separa.
 
 ### Aprendizaje sensible al costo
 
@@ -193,24 +193,24 @@ Este es el enfoque más fundamentado cuando puedes estimar los costos del mundo 
 
 ```mermaid
 flowchart TD
-    A[Start: Imbalanced Dataset] --> B{How imbalanced?}
-    B -->|"< 70/30"| C["Mild: try class weights first"]
-    B -->|"70/30 to 95/5"| D["Moderate: SMOTE + class weights"]
-    B -->|"> 95/5"| E["Severe: combine multiple strategies"]
-    C --> F{Enough data?}
+    A[Inicio: conjunto de datos desbalanceado] --> B{¿Cuánto desbalanceo?}
+    B -->|"< 70/30"| C["Leve: prueba primero los pesos de clase"]
+    B -->|"70/30 a 95/5"| D["Moderado: SMOTE + pesos de clase"]
+    B -->|"> 95/5"| E["Severo: combina varias estrategias"]
+    C --> F{¿Datos suficientes?}
     D --> F
     E --> F
-    F -->|"< 1000 samples"| G["Oversample or SMOTE, avoid undersampling"]
-    F -->|"1000-10000"| H["SMOTE + threshold tuning"]
-    F -->|"> 10000"| I["Undersampling OK, or class weights"]
-    G --> J[Train + Evaluate with F1/AUPRC]
+    F -->|"< 1000 muestras"| G["Sobremuestreo o SMOTE, evita el submuestreo"]
+    F -->|"1000-10000"| H["SMOTE + ajuste de umbral"]
+    F -->|"> 10000"| I["Submuestreo OK, o pesos de clase"]
+    G --> J[Entrenar + evaluar con F1/AUPRC]
     H --> J
     I --> J
-    J --> K{Recall high enough?}
-    K -->|No| L[Lower threshold]
-    K -->|Yes| M{Precision acceptable?}
-    M -->|No| N[Raise threshold or add features]
-    M -->|Yes| O[Ship it]
+    J --> K{¿La exhaustividad es suficiente?}
+    K -->|No| L[Bajar el umbral]
+    K -->|Sí| M{¿Precisión aceptable?}
+    M -->|No| N[Subir el umbral o añadir características]
+    M -->|Sí| O[Desplegar]
 ```
 
 ```figure
@@ -455,7 +455,7 @@ w_cw, b_cw = logistic_regression_weighted(
 probs_cw = sigmoid(X_test @ w_cw + b_cw)
 preds_cw = (probs_cw >= 0.5).astype(int)
 
-# Threshold tuning (tune on a validation slice of the training set, not the test set)
+# Ajusta el umbral sobre una parte reservada para validación del conjunto de entrenamiento, no sobre el conjunto de prueba
 val_split = int(0.75 * len(y_train))
 X_tr, X_val = X_train[:val_split], X_train[val_split:]
 y_tr, y_val = y_train[:val_split], y_train[val_split:]

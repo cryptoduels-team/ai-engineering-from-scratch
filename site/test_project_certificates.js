@@ -7,14 +7,14 @@ function report() {
   return { schemaVersion: 1, generatedAt: '2026-09-28T00:00:00Z', projects: [{ id: 'test', mode: 'learner', manifestHash: project.manifestHash, allStagesPassed: true, certificateEligible: true, stages: project.stages.map(s => ({ id: s.id, status: 'pass', tests: 5, skippedTests: 0 })) }] };
 }
 test('full learner evidence is accepted', () => assert.equal(validate(report(), project).id, 'test'));
-test('reference solution evidence cannot earn a certificate', () => { const r = report(); r.projects[0].mode = 'solution'; assert.throws(() => validate(r, project), /own workspace/); });
-test('partial reports are rejected despite a forged summary', () => { const r = report(); r.projects[0].stages.pop(); assert.throws(() => validate(r, project), /every stage/); });
-test('skipped checks are rejected', () => { const r = report(); r.projects[0].stages[0].skippedTests = 1; assert.throws(() => validate(r, project), /no skips/); });
-test('zero tests are rejected', () => { const r = report(); r.projects[0].stages[0].tests = 0; assert.throws(() => validate(r, project), /passing tests/); });
-test('stage order and identity are checked', () => { const r = report(); r.projects[0].stages.reverse(); assert.throws(() => validate(r, project), /Every stage/); });
-test('stale manifest hash is rejected', () => { const r = report(); r.projects[0].manifestHash = 'b'.repeat(64); assert.throws(() => validate(r, project), /changed/); });
-test('duplicate matching results are rejected', () => { const r = report(); r.projects.push(r.projects[0]); assert.throws(() => validate(r, project), /one result/); });
-test('certificate escapes learner and project text', () => { const result = certificate(report(), project, '<img onerror=alert(1)>'); assert.ok(!result.includes('<img')); assert.ok(result.includes('&lt;project&gt;')); assert.ok(result.includes('not a proctored')); });
+test('reference solution evidence cannot earn a certificate', () => { const r = report(); r.projects[0].mode = 'solution'; assert.throws(() => validate(r, project), /espacio de trabajo/); });
+test('partial reports are rejected despite a forged summary', () => { const r = report(); r.projects[0].stages.pop(); assert.throws(() => validate(r, project), /todas las etapas/i); });
+test('skipped checks are rejected', () => { const r = report(); r.projects[0].stages[0].skippedTests = 1; assert.throws(() => validate(r, project), /ninguna omitida/); });
+test('zero tests are rejected', () => { const r = report(); r.projects[0].stages[0].tests = 0; assert.throws(() => validate(r, project), /pruebas aprobadas/); });
+test('stage order and identity are checked', () => { const r = report(); r.projects[0].stages.reverse(); assert.throws(() => validate(r, project), /Cada etapa/); });
+test('stale manifest hash is rejected', () => { const r = report(); r.projects[0].manifestHash = 'b'.repeat(64); assert.throws(() => validate(r, project), /cambió/); });
+test('duplicate matching results are rejected', () => { const r = report(); r.projects.push(r.projects[0]); assert.throws(() => validate(r, project), /un resultado/); });
+test('certificate escapes learner and project text', () => { const result = certificate(report(), project, '<img onerror=alert(1)>'); assert.ok(!result.includes('<img')); assert.ok(result.includes('&lt;project&gt;')); assert.ok(result.includes('<html lang="es">')); assert.ok(result.includes('no es una credencial supervisada')); });
 
 function fakeControl() {
   const listeners = {};
@@ -40,7 +40,7 @@ test('a slow earlier report cannot overwrite a newer pick', async () => {
   const second = file.fire('change', { target: { files: [slowFile('not json', 1)] } });
   await Promise.all([first, second]);
   assert.equal(controls['#pjCertificateDownload'].disabled, true);
-  assert.doesNotMatch(controls['#pjCertificateStatus'].textContent, /All stages passed/);
+  assert.doesNotMatch(controls['#pjCertificateStatus'].textContent, /Todas las etapas se superaron/);
 });
 
 test('a slow earlier failure cannot hide a newer valid report', async () => {
@@ -50,5 +50,5 @@ test('a slow earlier failure cannot hide a newer valid report', async () => {
   const second = file.fire('change', { target: { files: [slowFile(JSON.stringify(report()), 1)] } });
   await Promise.all([first, second]);
   assert.equal(controls['#pjCertificateDownload'].disabled, false);
-  assert.match(controls['#pjCertificateStatus'].textContent, /All stages passed/);
+  assert.match(controls['#pjCertificateStatus'].textContent, /Todas las etapas se superaron/);
 });

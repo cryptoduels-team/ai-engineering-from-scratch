@@ -1,4 +1,4 @@
-# Ingeniería de workbench para agentes: por qué los modelos capaces aún fallan
+# Entornos de trabajo para agentes: por qué fallan incluso los modelos avanzados
 
 > Un modelo capaz no basta. Los agentes fiables necesitan un workbench: instrucciones, estado, alcance, feedback, verificación, revisión y handoff. Quítalas y hasta un modelo frontera produce trabajo que no es seguro poner en producción.
 
@@ -40,13 +40,13 @@ El workbench es independiente del modelo. Puedes cambiar el modelo y conservar l
 
 ```mermaid
 flowchart LR
-  Task[Task] --> Scope[Scope Contract]
-  Scope --> State[Repo Memory]
-  State --> Agent[Agent Loop]
-  Agent --> Feedback[Runtime Feedback]
-  Feedback --> Verify[Verification Gate]
-  Verify --> Review[Reviewer]
-  Review --> Handoff[Handoff]
+  Task[Tarea] --> Scope[Contrato de alcance]
+  Scope --> State[Memoria del repositorio]
+  State --> Agent[Bucle del agente]
+  Agent --> Feedback[Resultados de la ejecución]
+  Feedback --> Verify[Control de verificación]
+  Verify --> Review[Revisor]
+  Review --> Handoff[Traspaso]
   Handoff --> State
 ```
 
@@ -74,7 +74,7 @@ Quita la etiqueta de agente por un momento. Una ejecución de agente es computac
 | Runtime | La frontera que decide qué se ejecuta dónde, con qué timeouts y recursos | El proceso de Claude Code, el runtime de LangGraph, un contenedor de worker |
 | HTTP / RPC | El cable entre quien llama y el worker | Protocolo de tool-call, petición MCP, API del modelo |
 | Cola | Buffer duradero entre trigger y worker; back-pressure, reintento, idempotencia | El tablero de tareas, el log de feedback, la bandeja de revisión |
-| Persistencia de sesión | Estado que sobrevive a crashes, reinicios y cambios de modelo | `agent_state.json`, checkpoints, almacenes KV, el propio repositorio |
+| Persistencia de sesión | Estado que se conserva tras fallos, reinicios y cambios de modelo | `agent_state.json`, checkpoints, almacenes KV, el propio repositorio |
 | Política de autorización | Quién puede llamar a qué función con qué alcance | Archivos permitidos/prohibidos, fronteras de aprobación, listas de capacidades MCP |
 
 Ahora mapea las siete superficies del workbench sobre esas primitivas.
@@ -132,7 +132,7 @@ Esta es la parte donde no hace falta ser diplomático.
 
 No hace falta discrepar de ninguna de estas piezas para notar el hueco. Ellos están escribiendo descripciones de UX de un sistema que ya existe. Nosotros estamos escribiendo el sistema. Cuando el sistema se construye bien, las siete superficies se desprenden de las primitivas. Cuando se construye mal, ningún pulido de `AGENTS.md` arregla la cola que falta.
 
-Así que cuando escuches "harness engineering" en otra parte, tradúcelo a primitivas. Los prompts y las reglas son política y funciones. El andamiaje es el runtime. Los guardrails son autorización + verificación. Los hooks son triggers. La memoria es persistencia de sesión. El Ralph Loop es volver a encolar. Los subagentes son workers. Los sandboxes son planos de cómputo. El vocabulario cambia; la ingeniería no. El workbench es la UX orientada al agente; el harness, en el sentido que sobrevive al próximo reencuadre de los proveedores, son funciones, workers, triggers, runtimes, colas, persistencia y política cableados correctamente.
+Así que cuando escuches "harness engineering" en otra parte, tradúcelo a primitivas. Los prompts y las reglas son política y funciones. El andamiaje es el runtime. Las salvaguardas son autorización + verificación. Los hooks son triggers. La memoria es persistencia de sesión. El Ralph Loop es volver a encolar. Los subagentes son workers. Los sandboxes son planos de cómputo. El vocabulario cambia; la ingeniería no. El workbench es la UX orientada al agente; el harness, en el sentido que sobrevive al próximo reencuadre de los proveedores, son funciones, workers, triggers, runtimes, colas, persistencia y política cableados correctamente.
 
 ```figure
 wb-seven-surfaces

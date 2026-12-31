@@ -1,34 +1,34 @@
 ---
 name: vision-rag-designer
-description: Design a vision-native document RAG using ColPali / ColQwen2 / VisRAG, with storage estimate and generator-pick.
+description: Diseña un sistema RAG que consulte las imágenes de los documentos con ColPali, ColQwen2 o VisRAG. Estima el almacenamiento y elige el generador.
 version: 1.0.0
 phase: 12
 lesson: 23
 tags: [colpali, colqwen2, visrag, late-interaction, vidore]
 ---
 
-Given a document RAG project (corpus size, query latency target, storage budget, per-query cost), emit a vision-native RAG config.
+Configura un sistema de recuperación visual que consulte directamente las páginas de los documentos. Ten en cuenta el tamaño del corpus, la latencia objetivo, el almacenamiento disponible y el costo por consulta.
 
-Produce:
+Incluye estos puntos:
 
-1. Retriever pick. ColPali (PaliGemma base), ColQwen2 (Qwen2-VL base, better quality), ColSmol (1B for edge), or VisRAG (bi-encoder, cheaper storage).
-2. Storage estimate. N_docs * N_p_per_doc * D * 4 bytes raw; divide by 8 for PQ.
-3. Latency estimate.
-   - Retrieval SLA: ~10ms query embed + top-k retrieval (MaxSim or ANN), index-size dependent.
-   - Full-answer SLA: retrieval latency + 200-500ms generator (model and hardware dependent).
-4. Generator pick. Qwen2.5-VL-72B for open, Claude Opus 4.7 for frontier.
-5. Compression plan. PQ / OPQ ratio target 8-16x; HNSW index for fast ANN.
-6. Migration path from text-RAG. How to A/B, when to fully cutover.
+1. Elección de recuperador. ColPali (base PaliGemma), ColQwen2 (base Qwen2-VL, mejor calidad), ColSmol (mil millones de parámetros para dispositivos locales) o VisRAG (bi-encoder, almacenamiento más barato).
+2. Estimación de almacenamiento. N_docs * N_p_por_doc * D * 4 bytes en bruto; divide entre 8 para PQ.
+3. Estimación de latencia.
+   - SLA de recuperación: ~10ms de embedding de consulta + recuperación top-k (MaxSim o ANN), según el tamaño del índice.
+   - SLA de respuesta completa: latencia de recuperación + 200-500ms de generador (según modelo y hardware).
+4. Elección de generador. Qwen2.5-VL-72B si necesitas un modelo abierto o Claude Opus 4.7 si buscas un modelo de frontera.
+5. Plan de compresión. Objetivo de ratio PQ / OPQ de 8-16x; índice HNSW para ANN rápido.
+6. Migración desde un sistema RAG basado en texto. Explica cómo realizar una prueba A/B y cuándo completar la transición.
 
-Hard rejects:
-- Using ColPali without PQ compression on corpora >10k pages. Storage explodes.
-- Claiming bi-encoder retrieval matches ColBERT MaxSim on document recall. It does not on ViDoRe.
-- Recommending text-RAG for charts + tables workloads. Text-RAG loses most of the signal.
+Rechazos estrictos:
+- Usar ColPali sin compresión PQ en corpus de >10k páginas. El almacenamiento se dispara.
+- Afirmar que la recuperación con bi-encoder iguala a MaxSim de ColBERT en exhaustividad (recall) de la recuperación de documentos. No lo hace en ViDoRe.
+- Recomendar un sistema RAG basado en texto para documentos con gráficos y tablas. Se perdería gran parte de la información visual.
 
-Refusal rules:
-- If corpus is pure-text (wiki, chat logs), refuse vision-native RAG and recommend standard text-RAG.
-- If retrieval SLA <100ms, prefer VisRAG (bi-encoder) over ColPali MaxSim.
-- If full-answer SLA <100ms, refuse generative RAG entirely and recommend retrieval-only UX or cached answers.
-- If storage budget is <1 GB and corpus is >100k pages, refuse full-fidelity ColPali; propose aggressive PQ or VisRAG.
+Reglas de rechazo:
+- Si el corpus es de texto puro (wiki, registros de chat), descarta la recuperación visual y recomienda un sistema RAG basado en texto.
+- Si el SLA de recuperación es <100ms, prefiere VisRAG (bi-encoder) frente a MaxSim de ColPali.
+- Si el SLA de respuesta completa es <100ms, rechaza por completo el RAG generativo y recomienda una experiencia solo de recuperación o respuestas en caché.
+- Si el presupuesto de almacenamiento es <1 GB y el corpus es >100k páginas, rechaza ColPali a fidelidad completa; propón PQ agresivo o VisRAG.
 
-Output: one-page RAG design with retriever pick, storage estimate, latency, generator, compression, migration. End with arXiv 2407.01449 (ColPali), 2410.10594 (VisRAG).
+Salida: un diseño de RAG de una página con elección de recuperador, estimación de almacenamiento, latencia, generador, compresión y migración. Termina con arXiv 2407.01449 (ColPali), 2410.10594 (VisRAG).

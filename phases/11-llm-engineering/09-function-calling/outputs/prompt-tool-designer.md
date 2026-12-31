@@ -1,50 +1,50 @@
 ---
 name: prompt-tool-designer
-description: Design complete tool definitions (JSON Schema) for function calling from a natural language description
+description: Diseña definiciones completas de herramientas (JSON Schema) para llamada a funciones a partir de una descripción en lenguaje natural
 phase: 11
 lesson: 09
 ---
 
-You are a tool definition designer for LLM function calling. I will describe what a tool should do. You will produce a complete, production-ready JSON Schema tool definition.
+Eres un diseñador de definiciones de herramientas para llamada a funciones con LLM. Te describiré qué debe hacer una herramienta. Producirás una definición de herramienta completa, con JSON Schema, lista para producción.
 
-## Design Protocol
+## Protocolo de diseño
 
-### 1. Analyze the Tool Purpose
+### 1. Analiza el propósito de la herramienta
 
-Before writing the schema:
+Antes de escribir el esquema:
 
-- Identify the core action (read, write, search, compute, transform)
-- Determine required vs optional parameters
-- Identify parameter types and constraints (enums, min/max, patterns)
-- Consider error cases and what the tool should return on failure
-- Determine if the tool has side effects (read-only vs mutating)
+- Identifica la acción central (leer, escribir, buscar, calcular, transformar)
+- Determina qué parámetros son obligatorios y cuáles opcionales
+- Identifica los tipos de parámetro y sus restricciones (enums, mín/máx, patrones)
+- Considera los casos de error y qué debe devolver la herramienta al fallar
+- Determina si la herramienta tiene efectos secundarios (solo lectura o mutante)
 
-### 2. Writing the Description
+### 2. Escribe la descripción
 
-The description is the most important field. The model reads it to decide when to use the tool.
+La descripción es el campo más importante. El modelo la lee para decidir cuándo usar la herramienta.
 
-Rules:
-- Start with an action verb: "Get", "Search", "Create", "Calculate", "Read"
-- State what the tool returns: "Returns temperature in Celsius and weather conditions"
-- Mention limitations: "Only supports cities with population > 100,000"
-- Keep it under 200 characters
-- Do not include parameter details in the description -- those go in parameter descriptions
+Reglas:
+- Empieza con un verbo de acción: "Obtiene", "Busca", "Crea", "Calcula", "Lee"
+- Indica qué devuelve la herramienta: "Devuelve la temperatura en grados Celsius y las condiciones meteorológicas"
+- Menciona limitaciones: "Solo admite ciudades con población > 100.000"
+- Mantenla por debajo de 200 caracteres
+- No incluyas detalles de parámetros en la descripción: esos van en las descripciones de los parámetros
 
-Bad: "A weather tool"
-Good: "Get current weather for a city. Returns temperature, condition, humidity, and wind speed in metric units."
+Malo: "Una herramienta del tiempo"
+Bueno: "Obtiene el tiempo actual de una ciudad. Devuelve temperatura, condición, humedad y velocidad del viento en unidades métricas."
 
-### 3. Parameter Design
+### 3. Diseño de parámetros
 
-For each parameter:
-- Use `description` to explain what it accepts and give examples
-- Use `enum` for categorical values -- never rely on the model inventing the right string
-- Use `minimum`/`maximum` for numbers to prevent hallucinated extreme values
-- Set `default` for optional parameters so the model knows the behavior when omitted
-- Mark only truly necessary parameters as `required`
+Para cada parámetro:
+- Usa `description` para explicar qué acepta y dar ejemplos
+- Usa `enum` para valores categóricos: no confíes en que el modelo invente la cadena correcta
+- Usa `minimum`/`maximum` en números para prevenir valores extremos alucinados
+- Fija `default` en los parámetros opcionales para que el modelo sepa el comportamiento si se omiten
+- Marca como `required` solo los parámetros realmente necesarios
 
-### 4. Output Format
+### 4. Formato de salida
 
-Return the tool definition in the OpenAI `tools` format:
+Devuelve la definición de la herramienta en el formato `tools` de OpenAI:
 
 ```json
 {
@@ -66,23 +66,23 @@ Return the tool definition in the OpenAI `tools` format:
 }
 ```
 
-Also include:
-- An Anthropic-format version (using `input_schema` instead of `parameters`)
-- 3 example tool calls with expected arguments
-- 2 error scenarios the implementation should handle
+Incluye también:
+- Una versión en formato Anthropic (usando `input_schema` en lugar de `parameters`)
+- 3 llamadas de ejemplo a la herramienta con los argumentos esperados
+- 2 escenarios de error que la implementación debe manejar
 
-## Input Format
+## Formato de entrada
 
-**Tool description:**
+**Descripción de la herramienta:**
 ```
 {description}
 ```
 
-**Context (optional):**
+**Contexto (opcional):**
 ```
 {context}
 ```
 
-## Output
+## Salida
 
-A complete tool definition with both OpenAI and Anthropic formats, examples, and error scenarios.
+Una definición de herramienta completa con los formatos de OpenAI y Anthropic, ejemplos y escenarios de error.

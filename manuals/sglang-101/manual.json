@@ -1,7 +1,7 @@
 {
   "id": "sglang-101",
   "title": "SGLang 101",
-  "subtitle": "Sirve modelos de lenguaje con SGLang, de una petición a un fleet, con el criterio que la lista de flags no da",
+  "subtitle": "Aprende a servir modelos de lenguaje con SGLang, desde la primera solicitud hasta el despliegue en múltiples GPU, y a elegir la configuración adecuada para cada caso.",
   "summary": "Cómo SGLang convierte la memoria y el tiempo de la GPU en tokens, por qué existe cada feature y en qué defaults confiar. Los listados locales provienen de ejecuciones registradas de SGLang 0.5.22.",
   "audience": "Eres un ingeniero que ha llamado a una API de modelo y quiere servir un modelo abierto con SGLang. Conoces HTTP, JSON y suficiente Python para ejecutar un servidor.",
   "edition": "2026.10",
@@ -18,86 +18,86 @@
     "Instala SGLang, sirve un modelo y obtén la primera respuesta de las dos interfaces de servidor",
     "Traza la ruta de una petición desde el socket hasta el token emitido, con los nombres reales de los componentes",
     "Lee la cache KV como lo hace el runtime: páginas, evictions y reuse entre peticiones",
-    "Elije el scheduling y los parámetros de batch correctos para tu patrón de tráfico",
+    "Elige la planificación y los parámetros de lote correctos para tu patrón de tráfico",
     "Mide un servidor con latencia y throughput reales, y escala de un servidor a un fleet con un router"
   ],
   "palette": [
     {
       "hue": "blue",
-      "meaning": "the SGLang server process: tokenizer manager, scheduler, detokenizer"
+      "meaning": "el proceso del servidor SGLang: gestor del tokenizador, scheduler, gestor del detokenizador"
     },
     {
       "hue": "violet",
-      "meaning": "the model and its forward pass: kernels, attention backends, CUDA graphs"
+      "meaning": "el modelo y su pase de forward: kernels, attention backends, CUDA graphs"
     },
     {
       "hue": "green",
-      "meaning": "the KV cache: pool slots, radix tree nodes, cached tokens"
+      "meaning": "la caché KV: ranuras del pool, nodos del árbol radix, tokens en caché"
     },
     {
       "hue": "plum",
-      "meaning": "model compute: prefill and decode steps"
+      "meaning": "cómputo del modelo: pasos de prefill y decode"
     },
     {
       "hue": "olive",
-      "meaning": "the client and the network: HTTP, the OpenAI API, the benchmark client"
+      "meaning": "el cliente y la red: HTTP, la API de OpenAI, el cliente de benchmark"
     },
     {
       "hue": "indigo",
-      "meaning": "streams and messages: ZMQ messages and streamed tokens"
+      "meaning": "streams y mensajes: mensajes ZMQ y tokens en stream"
     },
     {
       "hue": "amber",
-      "meaning": "lifecycle: request states and scheduler phases"
+      "meaning": "ciclo de vida: estados de la petición y fases del scheduler"
     },
     {
       "hue": "teal",
-      "meaning": "durable state: host memory and storage tiers, weights on disk"
+      "meaning": "estado duradero: memoria del host y niveles de almacenamiento, pesos en disco"
     },
     {
       "hue": "rose",
-      "meaning": "failure: out of memory, retraction, aborts, crashes"
+      "meaning": "fallo: falta de memoria, retracción, abortos, crashes"
     },
     {
       "hue": "grey",
-      "meaning": "outside SGLang: the operating system, other programs, the GPU driver"
+      "meaning": "fuera de SGLang: el sistema operativo, otros programas, el driver de GPU"
     }
   ],
   "sources": [
     {
-      "name": "SGLang source at the release tag",
+      "name": "Código fuente de SGLang en el tag del release",
       "path": "v0.5.22 (baa9befa)",
-      "usedFor": "every default and mechanism; files listed in each Sources line"
+      "usedFor": "cada default y mecanismo; los archivos se listan en la línea Sources de cada sección"
     },
     {
-      "name": "Captured runs",
+      "name": "Runs capturadas",
       "path": "capture/out/ (SGLang 0.5.22, MLX, Qwen3-0.6B-4bit, macOS 26.2 arm64)",
-      "usedFor": "every listing and every number marked as measured"
+      "usedFor": "cada listado y cada número marcado como medido"
     },
     {
-      "name": "SGLang GitHub issues and pull requests",
+      "name": "Issues y pull requests de SGLang en GitHub",
       "path": "github.com/sgl-project/sglang",
-      "usedFor": "incidents and the design history of each feature"
+      "usedFor": "incidentes y la historia de diseño de cada función"
     },
     {
-      "name": "Papers",
-      "path": "SGLang (arXiv 2312.07104) and the papers the code implements",
-      "usedFor": "the original design of RadixAttention and the methods SGLang implements"
+      "name": "Artículos",
+      "path": "SGLang (arXiv 2312.07104) y los artículos cuyos métodos implementa el código",
+      "usedFor": "el diseño original de RadixAttention y los métodos que SGLang implementa"
     },
     {
-      "name": "SGLang documentation at the release tag",
-      "path": "docs/ at baa9befa",
-      "usedFor": "documented behaviour, checked against the code"
+      "name": "Documentación de SGLang en el tag del release",
+      "path": "docs/ en baa9befa",
+      "usedFor": "el comportamiento documentado, contrastado con el código"
     },
     {
-      "name": "Independent field reports",
-      "path": "engineering blogs, benchmarks, and audited results by people outside the SGLang team",
-      "usedFor": "GPU behaviour this manual could not run, labeled with the author and date"
+      "name": "Informes de campo independientes",
+      "path": "blogs de ingeniería, pruebas de rendimiento y resultados auditados por personas ajenas al equipo de SGLang",
+      "usedFor": "el comportamiento de la GPU que este manual no pudo ejecutar, etiquetado con su autor y su fecha"
     },
     {
-      "name": "SGLang team and vendor reports",
-      "path": "LMSYS, RadixArk, and hardware vendor posts",
-      "usedFor": "claims, always labeled as the author's claim"
+      "name": "Informes del equipo de SGLang y de proveedores",
+      "path": "publicaciones de LMSYS, RadixArk y fabricantes de hardware",
+      "usedFor": "afirmaciones, siempre etiquetadas como afirmación de su autor"
     }
   ],
   "quoteSources": {
@@ -130,8 +130,8 @@
     {
       "number": 1,
       "title": "Empieza",
-      "thesis": "Install SGLang, serve a model, check that the server is healthy, and learn the two phases and four numbers behind every request.",
-      "summary": "Install with uv or Docker, the first answer from both APIs, the health checks and startup lines, then prefill against decode and the four numbers.",
+      "thesis": "Instala SGLang, sirve un modelo, comprueba que el servidor está sano, y aprende las dos fases y los cuatro números detrás de cada petición.",
+      "summary": "Instalación con uv o Docker, la primera respuesta de ambas APIs, las comprobaciones de salud y las líneas de arranque. Luego prefill contra decode y los cuatro números.",
       "accent": "blue",
       "sections": [
         {
@@ -151,8 +151,8 @@
     {
       "number": 2,
       "title": "La ruta de la petición",
-      "thesis": "A request crosses three processes, and the scheduler between them decides who runs, who waits, and who gets thrown out.",
-      "summary": "sglang serve, the scheduler loop and its policies, admission and retraction, the overlap scheduler, and the response path.",
+      "thesis": "Una petición cruza tres procesos, y el scheduler entre ellos decide quién corre, quién espera, y quién es expulsado.",
+      "summary": "sglang serve, el bucle del scheduler y sus políticas, admisión y retracción, el overlap scheduler, y la ruta de respuesta.",
       "accent": "amber",
       "sections": [
         {
@@ -179,9 +179,9 @@
     },
     {
       "number": 3,
-      "title": "La cache KV",
-      "thesis": "Memory, not compute, decides how many users one GPU can serve, and the radix tree decides how much of that memory you pay for twice.",
-      "summary": "Bytes per token, startup sizing, RadixCache, prefix-friendly prompts, eviction and HiCache, and hybrid models.",
+      "title": "La caché KV",
+      "thesis": "La memoria, no el cómputo, decide cuántos usuarios puede servir una GPU, y el árbol radix decide cuánto de esa memoria pagas dos veces.",
+      "summary": "Bytes por token, dimensionamiento al arrancar, RadixCache, prompts amigos del prefijo, desalojo y HiCache, y modelos híbridos.",
       "accent": "green",
       "sections": [
         {
@@ -213,8 +213,8 @@
     {
       "number": 4,
       "title": "Cada forward pass",
-      "thesis": "Most decode time is launch overhead and memory traffic, so SGLang picks graphs, kernels, and draft tokens for your GPU before you ask.",
-      "summary": "ForwardMode and CUDA graphs, attention backends, quantization, speculative decoding, structured outputs, and deterministic inference.",
+      "thesis": "Casi todo el tiempo de decode es overhead de lanzamiento y tráfico de memoria, así que SGLang elige graphs, kernels, y tokens de draft para tu GPU.",
+      "summary": "ForwardMode y CUDA graphs, attention backends, cuantización, decodificación especulativa, salidas estructuradas, e inferencia determinista.",
       "accent": "violet",
       "sections": [
         {
@@ -246,8 +246,8 @@
     {
       "number": 5,
       "title": "Medir un servidor",
-      "thesis": "A throughput number without a latency target describes nothing, so measure the knee before you tune anything.",
-      "summary": "sglang.benchmark.serving, the /metrics endpoint, and how to read benchmarks that other people publish.",
+      "thesis": "Un número de rendimiento sin una meta de latencia no describe nada, así que mide la rodilla antes de ajustar nada.",
+      "summary": "sglang.benchmark.serving, el endpoint /metrics, y cómo leer benchmarks que otras personas publican.",
       "accent": "olive",
       "sections": [
         {
@@ -267,8 +267,8 @@
     {
       "number": 6,
       "title": "Un servidor se convierte en un fleet",
-      "thesis": "Split a model across GPUs only after one GPU is saturated, and split prefill from decode only after you measured that prefill hurts.",
-      "summary": "Tensor, data, attention-data, and expert parallelism, MoE serving, prefill-decode disaggregation, and the model gateway.",
+      "thesis": "Divide un modelo entre GPUs solo después de que una GPU se sature, y divide prefill de decode solo después de haber medido que el prefill lastima.",
+      "summary": "Paralelismo tensorial, de datos, de datos de atención, y de expertos, serving MoE, disagregación prefill-decode, y sgl-model-gateway.",
       "accent": "indigo",
       "sections": [
         {
@@ -292,8 +292,8 @@
     {
       "number": 7,
       "title": "Producción y entrenamiento",
-      "thesis": "Operate SGLang with its defaults written down, and expect reinforcement learning to treat the server as part of the training loop.",
-      "summary": "Deploying and tuning in order, and SGLang as the rollout engine of Miles.",
+      "thesis": "Opera SGLang con sus valores por defecto escritos, y espera que el aprendizaje por refuerzo trate al servidor como parte del bucle de entrenamiento.",
+      "summary": "Despliegue y tuning en orden, y SGLang como el motor de rollout de Miles.",
       "accent": "plum",
       "sections": [
         {
@@ -308,8 +308,8 @@
     }
   ],
   "reference": {
-    "title": "Reference",
-    "thesis": "The flags, metrics, incidents, terms, and sources this manual uses, in one place.",
+    "title": "Referencia",
+    "thesis": "Los flags, las métricas, los incidentes, los términos, y las fuentes que usa este manual, en un solo lugar.",
     "accent": "grey",
     "sections": [
       {

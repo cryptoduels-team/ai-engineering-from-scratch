@@ -1,6 +1,6 @@
 {
   "lesson": "02-model-selection-and-token-economics",
-  "title": "Gasta capacidad donde el fallo es costoso",
+  "title": "Reserva los modelos más capaces para las tareas donde un error cuesta más",
   "questions": [
     {
       "stage": "pre",

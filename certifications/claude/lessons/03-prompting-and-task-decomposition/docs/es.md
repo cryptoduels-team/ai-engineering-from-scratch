@@ -1,10 +1,10 @@
-# Convierte una petición en un contrato testeable
+# Convierte una petición en un contrato comprobable
 
 > Un prompt fuerte no solo describe qué escribir. Hace el éxito observable antes de que comience la generación.
 
 **Tipo:** Learn
 **Idiomas:** Python
-**Prerrequisitos:** [Estudia las decisiones, no el vocabulario](../../00-certification-strategy/), [Prompt Engineering](../../../../../phases/11-llm-engineering/01-prompt-engineering/)
+**Prerrequisitos:** [Estudia las decisiones, no el vocabulario](../../00-certification-strategy/), [Ingeniería de prompts](../../../../../phases/11-llm-engineering/01-prompt-engineering/)
 **Tiempo:** ~100 minutos
 
 ## Objetivos de aprendizaje
@@ -45,27 +45,27 @@ El orden importa menos que la presencia de cada parte. Puedes etiquetar las secc
 
 ```text
 <outcome>
-Prepare the weekly support review so the director can choose two process fixes.
+Prepara la revisión semanal de soporte para que la dirección pueda elegir dos mejoras de proceso.
 </outcome>
 
 <sources>
-Use only the attached tickets and policy handbook. Treat the handbook as authoritative.
+Usa únicamente las solicitudes adjuntas y el manual de políticas. Da prioridad al manual.
 </sources>
 
 <task>
-Group complaints by root cause, quantify each group, and propose no more than three fixes.
+Agrupa las quejas por causa raíz, indica cuántas hay en cada grupo y propón como máximo tres mejoras.
 </task>
 
 <constraints>
-Do not infer customer intent. Mark missing dates as unknown. Do not include names.
+No deduzcas la intención del cliente. Marca las fechas ausentes como desconocidas. Omite los nombres.
 </constraints>
 
 <output>
-Return: executive summary, evidence table, recommendations, uncertainties.
+Incluye un resumen ejecutivo, una tabla de evidencias, recomendaciones e incertidumbres.
 </output>
 
 <checks>
-Every recommendation must cite at least two ticket IDs and one policy section.
+Cada recomendación debe citar al menos dos identificadores de solicitud y una sección del manual de políticas.
 </checks>
 ```
 
@@ -90,12 +90,12 @@ Las tareas largas son más seguras cuando cada etapa produce un artefacto que se
 
 ```mermaid
 flowchart LR
-    A["Clarify the decision"] --> B["Inventory and classify sources"]
-    B --> C["Extract claims and evidence"]
-    C --> D["Analyze patterns"]
-    D --> E["Draft for the audience"]
-    E --> F["Validate claims and constraints"]
-    F --> G["Approve or revise"]
+    A["Aclara la decisión"] --> B["Enumera y clasifica las fuentes"]
+    B --> C["Extrae afirmaciones y evidencias"]
+    C --> D["Analiza los patrones"]
+    D --> E["Redacta para el público destinatario"]
+    E --> F["Valida las afirmaciones y las restricciones"]
+    F --> G["Aprueba o revisa"]
 ```
 
 Esto no es lo mismo que dividir por número de páginas arbitrario. Cada frontera debería responder una pregunta:
@@ -123,12 +123,12 @@ Los prompts de rol pueden suministrar perspectiva, como "act as a compliance rev
 Prefiere una perspectiva concreta:
 
 ```text
-Review the draft from the perspective of the privacy owner.
-Identify each sentence that exposes personal data, cite the applicable supplied policy,
-and propose the smallest compliant revision.
+Revisa el borrador desde la perspectiva de la persona responsable de privacidad.
+Identifica cada oración que exponga datos personales, cita la política aplicable entre las suministradas
+y propón el cambio mínimo necesario para cumplirla.
 ```
 
-Esto es testeable. "You are the world's best privacy expert" no lo es.
+Esto es comprobable. "You are the world's best privacy expert" no lo es.
 
 ### La iteración necesita una hipótesis
 
@@ -149,14 +149,14 @@ Cuando los cambios repetidos fallan, deja de pulir frases. El problema puede ser
 Elige una tarea de trabajo recurrente. Escribe una tarjeta de aceptación corta antes de un prompt:
 
 ```text
-Decision supported:
-Primary reader:
-Authoritative sources:
-Required facts:
-Forbidden content or actions:
-Output structure:
-Pass conditions:
-Escalation conditions:
+Decisión que se busca fundamentar:
+Destinatario principal:
+Fuentes autorizadas:
+Datos necesarios:
+Contenidos o acciones prohibidos:
+Estructura de salida:
+Criterios de aceptación:
+Condiciones para derivar el caso:
 ```
 
 Haz cada condición de aprobación observable. "Professional" no es observable. "Uses no unexplained acronym and begins with a three-sentence summary" sí lo es.
@@ -166,12 +166,12 @@ Haz cada condición de aprobación observable. "Professional" no es observable. 
 Las fuentes en conflicto son normales. Dile a Claude qué fuente gana.
 
 ```text
-Authority order:
-1. Approved policy handbook dated 2026-07-01
-2. Current operating procedure
-3. Ticket notes
+Orden de prioridad de las fuentes:
+1. Manual de políticas aprobado con fecha 2026-07-01
+2. Procedimiento operativo vigente
+3. Notas de la solicitud
 
-If sources conflict, report the conflict. Do not silently choose the newer or longer text.
+Si hay discrepancias, indícalas. No elijas sin justificación el texto más reciente o el más largo.
 ```
 
 La recencia y la autoridad son distintas. Un mensaje de chat reciente no invalida automáticamente una política aprobada.
@@ -195,9 +195,9 @@ Esta tabla es una especificación de flujo. El prompt de cada etapa puede quedar
 Dile a Claude qué hacer cuando falta evidencia:
 
 ```text
-If a required fact is unavailable, write "Not established from supplied sources."
-List the missing source and explain which conclusion cannot be made.
-Do not estimate a number unless the task explicitly permits estimation.
+Si falta un dato necesario, escribe «Las fuentes suministradas no permiten establecerlo».
+Indica qué fuente falta y qué conclusión no se puede extraer.
+No estimes cifras salvo que la tarea lo permita expresamente.
 ```
 
 La abstención es una salida diseñada, no un defecto del modelo.
@@ -290,10 +290,10 @@ La respuesta más fuerte usualmente mejora el contrato o el flujo. Rara vez aña
 
 ## Lecturas adicionales
 
-- [Anthropic: Overview de prompt engineering](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
+- [Anthropic: descripción general de ingeniería de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
 - [Anthropic: Mejores prácticas de prompting](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-4-best-practices)
-- [Anthropic: Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
-- [AI Engineering from Scratch: Few-Shot Prompting and Chain of Thought](../../../../../phases/11-llm-engineering/02-few-shot-cot/)
-- [AI Engineering from Scratch: Anthropic Workflow Patterns](../../../../../phases/14-agent-engineering/12-anthropic-workflow-patterns/)
+- [Anthropic: define criterios de éxito y construye evaluaciones](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
+- [AI Engineering from Scratch: prompting few-shot y cadena de pensamiento](../../../../../phases/11-llm-engineering/02-few-shot-cot/)
+- [AI Engineering from Scratch: patrones de flujo de Anthropic](../../../../../phases/14-agent-engineering/12-anthropic-workflow-patterns/)
 
 El comportamiento oficial de producto y los consejos de prompting específicos por modelo pueden cambiar. Los enlaces anteriores se verificaron el 2026-08-08. Vuelve a comprobar la documentación actual de Anthropic antes de congelar un prompt de producción o estudiar una funcionalidad específica de un release.

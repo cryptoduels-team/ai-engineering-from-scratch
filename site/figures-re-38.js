@@ -20,7 +20,7 @@
   var TINT = 'var(--blueprint-tint,rgba(53,83,255,.08))';
   var MONO = 'var(--font-mono,monospace)';
 
-  var DATA = {"functions":["eight_args","keeps"],"signatures":{"eight_args":"i64 eight_args(i64, i64, i64, i64, i64, i64, i64, i64)","keeps":"int keeps(int)"},"abis":[{"id":"sysv","label":"System V AMD64","short":"SysV"},{"id":"win64","label":"Microsoft x64","short":"Win64"},{"id":"aapcs64","label":"AArch64 AAPCS64","short":"AArch64"}],"frames":{"eight_args":{"O0":{"sysv":{"frame":8,"fp":-8,"cells":[{"lo":16,"hi":24,"label":"argument h (caller's frame)","kind":"arg"},{"lo":8,"hi":16,"label":"argument g (caller's frame)","kind":"arg"},{"lo":0,"hi":8,"label":"return address","kind":"ret"},{"lo":-8,"hi":0,"label":"saved rbp","kind":"fp"},{"lo":-16,"hi":-8,"label":"spill of rdi (argument a)","kind":"spill"},{"lo":-24,"hi":-16,"label":"spill of rsi (argument b)","kind":"spill"},{"lo":-32,"hi":-24,"label":"spill of rdx (argument c)","kind":"spill"},{"lo":-40,"hi":-32,"label":"spill of rcx (argument d)","kind":"spill"},{"lo":-48,"hi":-40,"label":"spill of r8 (argument e)","kind":"spill"},{"lo":-56,"hi":-48,"label":"spill of r9 (argument f)","kind":"spill"},{"lo":-56,"hi":-8,"label":"red zone, 48 bytes used","kind":"redzone"}],"regs":[{"p":"a","r":"rdi"},{"p":"b","r":"rsi"},{"p":"c","r":"rdx"},{"p":"d","r":"rcx"},{"p":"e","r":"r8"},{"p":"f","r":"r9"}],"ret":["rax"],"prologue":["55  pushq %rbp","48 89 e5  movq %rsp, %rbp"],"epilogue":["5d  popq %rbp","c3  retq"],"calls":[],"agree":7,"checks":7},"win64":{"frame":32,"fp":null,"cells":[{"lo":64,"hi":72,"label":"argument h (caller's frame)","kind":"arg"},{"lo":56,"hi":64,"label":"argument g (caller's frame)","kind":"arg"},{"lo":48,"hi":56,"label":"argument f (caller's frame)","kind":"arg"},{"lo":40,"hi":48,"label":"argument e (caller's frame)","kind":"arg"},{"lo":32,"hi":40,"label":"shadow slot for r9","kind":"shadow"},{"lo":24,"hi":32,"label":"shadow slot for r8","kind":"shadow"},{"lo":16,"hi":24,"label":"shadow slot for rdx","kind":"shadow"},{"lo":8,"hi":16,"label":"shadow slot for rcx","kind":"shadow"},{"lo":0,"hi":8,"label":"return address","kind":"ret"},{"lo":-8,"hi":0,"label":"spill of r9 (argument d)","kind":"spill"},{"lo":-16,"hi":-8,"label":"spill of r8 (argument c)","kind":"spill"},{"lo":-24,"hi":-16,"label":"spill of rdx (argument b)","kind":"spill"},{"lo":-32,"hi":-24,"label":"spill of rcx (argument a)","kind":"spill"}],"regs":[{"p":"a","r":"rcx"},{"p":"b","r":"rdx"},{"p":"c","r":"r8"},{"p":"d","r":"r9"}],"ret":["rax"],"prologue":["48 83 ec 20  subq $0x20, %rsp"],"epilogue":["48 83 c4 20  addq $0x20, %rsp","c3  retq"],"calls":[],"agree":6,"checks":6},"aapcs64":{"frame":64,"fp":null,"cells":[{"lo":-8,"hi":0,"label":"spill of x0 (argument a)","kind":"spill"},{"lo":-16,"hi":-8,"label":"spill of x1 (argument b)","kind":"spill"},{"lo":-24,"hi":-16,"label":"spill of x2 (argument c)","kind":"spill"},{"lo":-32,"hi":-24,"label":"spill of x3 (argument d)","kind":"spill"},{"lo":-40,"hi":-32,"label":"spill of x4 (argument e)","kind":"spill"},{"lo":-48,"hi":-40,"label":"spill of x5 (argument f)","kind":"spill"},{"lo":-56,"hi":-48,"label":"spill of x6 (argument g)","kind":"spill"},{"lo":-64,"hi":-56,"label":"spill of x7 (argument h)","kind":"spill"}],"regs":[{"p":"a","r":"x0"},{"p":"b","r":"x1"},{"p":"c","r":"x2"},{"p":"d","r":"x3"},{"p":"e","r":"x4"},{"p":"f","r":"x5"},{"p":"g","r":"x6"},{"p":"h","r":"x7"}],"ret":["x0"],"prologue":["d10103ff  sub sp, sp, #0x40"],"epilogue":["910103ff  add sp, sp, #0x40","d65f03c0  ret"],"calls":[],"agree":5,"checks":5}},"O2":{"sysv":{"frame":0,"fp":null,"cells":[{"lo":16,"hi":24,"label":"argument h (caller's frame)","kind":"arg"},{"lo":8,"hi":16,"label":"argument g (caller's frame)","kind":"arg"},{"lo":0,"hi":8,"label":"return address","kind":"ret"}],"regs":[{"p":"a","r":"rdi"},{"p":"b","r":"rsi"},{"p":"c","r":"rdx"},{"p":"d","r":"rcx"},{"p":"e","r":"r8"},{"p":"f","r":"r9"}],"ret":["rax"],"prologue":[],"epilogue":["c3  retq"],"calls":[],"agree":5,"checks":5},"win64":{"frame":0,"fp":null,"cells":[{"lo":64,"hi":72,"label":"argument h (caller's frame)","kind":"arg"},{"lo":56,"hi":64,"label":"argument g (caller's frame)","kind":"arg"},{"lo":48,"hi":56,"label":"argument f (caller's frame)","kind":"arg"},{"lo":40,"hi":48,"label":"argument e (caller's frame)","kind":"arg"},{"lo":32,"hi":40,"label":"shadow slot for r9","kind":"shadow"},{"lo":24,"hi":32,"label":"shadow slot for r8","kind":"shadow"},{"lo":16,"hi":24,"label":"shadow slot for rdx","kind":"shadow"},{"lo":8,"hi":16,"label":"shadow slot for rcx","kind":"shadow"},{"lo":0,"hi":8,"label":"return address","kind":"ret"}],"regs":[{"p":"a","r":"rcx"},{"p":"b","r":"rdx"},{"p":"c","r":"r8"},{"p":"d","r":"r9"}],"ret":["rax"],"prologue":[],"epilogue":["c3  retq"],"calls":[],"agree":6,"checks":6},"aapcs64":{"frame":0,"fp":null,"cells":[],"regs":[{"p":"a","r":"x0"},{"p":"b","r":"x1"},{"p":"c","r":"x2"},{"p":"d","r":"x3"},{"p":"e","r":"x4"},{"p":"f","r":"x5"},{"p":"g","r":"x6"},{"p":"h","r":"x7"}],"ret":["x0"],"prologue":[],"epilogue":["d65f03c0  ret"],"calls":[],"agree":5,"checks":5}}},"keeps":{"O0":{"sysv":{"frame":24,"fp":-8,"cells":[{"lo":0,"hi":8,"label":"return address","kind":"ret"},{"lo":-8,"hi":0,"label":"saved rbp","kind":"fp"},{"lo":-12,"hi":-8,"label":"spill of rdi (argument n)","kind":"spill"},{"lo":-24,"hi":-16,"label":"locals or alignment","kind":"local"}],"regs":[{"p":"n","r":"rdi"}],"ret":["rax"],"prologue":["55  pushq %rbp","48 89 e5  movq %rsp, %rbp","48 83 ec 10  subq $0x10, %rsp"],"epilogue":["48 83 c4 10  addq $0x10, %rsp","5d  popq %rbp","c3  retq"],"calls":[24],"agree":6,"checks":6},"win64":{"frame":56,"fp":null,"cells":[{"lo":32,"hi":40,"label":"shadow slot for r9","kind":"shadow"},{"lo":24,"hi":32,"label":"shadow slot for r8","kind":"shadow"},{"lo":16,"hi":24,"label":"shadow slot for rdx","kind":"shadow"},{"lo":8,"hi":16,"label":"shadow slot for rcx","kind":"shadow"},{"lo":0,"hi":8,"label":"return address","kind":"ret"},{"lo":-4,"hi":0,"label":"spill of rcx (argument n)","kind":"spill"},{"lo":-16,"hi":-8,"label":"locals or alignment","kind":"local"},{"lo":-24,"hi":-16,"label":"locals or alignment","kind":"local"},{"lo":-32,"hi":-24,"label":"shadow space for the callees","kind":"shadow"},{"lo":-40,"hi":-32,"label":"shadow space for the callees","kind":"shadow"},{"lo":-48,"hi":-40,"label":"shadow space for the callees","kind":"shadow"},{"lo":-56,"hi":-48,"label":"shadow space for the callees","kind":"shadow"}],"regs":[{"p":"n","r":"rcx"}],"ret":["rax"],"prologue":["48 83 ec 38  subq $0x38, %rsp"],"epilogue":["48 83 c4 38  addq $0x38, %rsp","c3  retq"],"calls":[56],"agree":7,"checks":7},"aapcs64":{"frame":32,"fp":-16,"cells":[{"lo":-8,"hi":0,"label":"frame record: saved x30 (LR)","kind":"fp"},{"lo":-16,"hi":-8,"label":"frame record: saved x29","kind":"fp"},{"lo":-20,"hi":-16,"label":"spill of x0 (argument n)","kind":"spill"},{"lo":-32,"hi":-24,"label":"locals or alignment","kind":"local"}],"regs":[{"p":"n","r":"x0"}],"ret":["x0"],"prologue":["d10083ff  sub sp, sp, #0x20","a9017bfd  stp x29, x30, [sp, #0x10]","910043fd  add x29, sp, #0x10"],"epilogue":["b9400be0  ldr w0, [sp, #0x8]","a9417bfd  ldp x29, x30, [sp, #0x10]","910083ff  add sp, sp, #0x20","d65f03c0  ret"],"calls":[32],"agree":7,"checks":7}},"O2":{"sysv":{"frame":24,"fp":null,"cells":[{"lo":0,"hi":8,"label":"return address","kind":"ret"},{"lo":-8,"hi":0,"label":"saved rbp","kind":"save"},{"lo":-16,"hi":-8,"label":"saved r14","kind":"save"},{"lo":-24,"hi":-16,"label":"saved rbx","kind":"save"}],"regs":[{"p":"n","r":"rdi"}],"ret":["rax"],"prologue":["55  pushq %rbp","41 56  pushq %r14","53  pushq %rbx"],"epilogue":["5b  popq %rbx","41 5e  popq %r14","5d  popq %rbp","c3  retq"],"calls":[24],"agree":5,"checks":5},"win64":{"frame":56,"fp":null,"cells":[{"lo":32,"hi":40,"label":"shadow slot for r9","kind":"shadow"},{"lo":24,"hi":32,"label":"shadow slot for r8","kind":"shadow"},{"lo":16,"hi":24,"label":"shadow slot for rdx","kind":"shadow"},{"lo":8,"hi":16,"label":"shadow slot for rcx","kind":"shadow"},{"lo":0,"hi":8,"label":"return address","kind":"ret"},{"lo":-8,"hi":0,"label":"saved rsi","kind":"save"},{"lo":-16,"hi":-8,"label":"saved rdi","kind":"save"},{"lo":-24,"hi":-16,"label":"saved rbx","kind":"save"},{"lo":-32,"hi":-24,"label":"shadow space for the callees","kind":"shadow"},{"lo":-40,"hi":-32,"label":"shadow space for the callees","kind":"shadow"},{"lo":-48,"hi":-40,"label":"shadow space for the callees","kind":"shadow"},{"lo":-56,"hi":-48,"label":"shadow space for the callees","kind":"shadow"}],"regs":[{"p":"n","r":"rcx"}],"ret":["rax"],"prologue":["56  pushq %rsi","57  pushq %rdi","53  pushq %rbx","48 83 ec 20  subq $0x20, %rsp"],"epilogue":["48 83 c4 20  addq $0x20, %rsp","5b  popq %rbx","5f  popq %rdi","5e  popq %rsi","c3  retq"],"calls":[56],"agree":7,"checks":7},"aapcs64":{"frame":48,"fp":-48,"cells":[{"lo":-8,"hi":0,"label":"saved x19","kind":"save"},{"lo":-16,"hi":-8,"label":"saved x20","kind":"save"},{"lo":-24,"hi":-16,"label":"locals or alignment","kind":"local"},{"lo":-32,"hi":-24,"label":"saved x21","kind":"save"},{"lo":-40,"hi":-32,"label":"frame record: saved x30 (LR)","kind":"fp"},{"lo":-48,"hi":-40,"label":"frame record: saved x29","kind":"fp"}],"regs":[{"p":"n","r":"x0"}],"ret":["x0"],"prologue":["a9bd7bfd  stp x29, x30, [sp, #-0x30]!","f9000bf5  str x21, [sp, #0x10]","910003fd  mov x29, sp","a9024ff4  stp x20, x19, [sp, #0x20]"],"epilogue":["a9424ff4  ldp x20, x19, [sp, #0x20]","f9400bf5  ldr x21, [sp, #0x10]","a8c37bfd  ldp x29, x30, [sp], #0x30","d65f03c0  ret"],"calls":[48],"agree":7,"checks":7}}}}};
+  var DATA = {"functions":["eight_args","keeps"],"signatures":{"eight_args":"i64 eight_args(i64, i64, i64, i64, i64, i64, i64, i64)","keeps":"int keeps(int)"},"abis":[{"id":"sysv","label":"argumento h (marco del llamante)","short":"SysV"},{"id":"win64","label":"argumento g (marco del llamante)","short":"Win64"},{"id":"aapcs64","label":"rbp guardado","short":"AArch64"}],"frames":{"eight_args":{"O0":{"sysv":{"frame":8,"fp":-8,"cells":[{"lo":16,"hi":24,"label":"derrame de rdi (argumento a)","kind":"arg"},{"lo":8,"hi":16,"label":"derrame de rsi (argumento b)","kind":"arg"},{"lo":0,"hi":8,"label":"derrame de rdx (argumento c)","kind":"ret"},{"lo":-8,"hi":0,"label":"derrame de rcx (argumento d)","kind":"fp"},{"lo":-16,"hi":-8,"label":"derrame de r8 (argumento e)","kind":"spill"},{"lo":-24,"hi":-16,"label":"derrame de r9 (argumento f)","kind":"spill"},{"lo":-32,"hi":-24,"label":"zona roja, 48 bytes usados","kind":"spill"},{"lo":-40,"hi":-32,"label":"argumento h (marco del llamante)","kind":"spill"},{"lo":-48,"hi":-40,"label":"argumento g (marco del llamante)","kind":"spill"},{"lo":-56,"hi":-48,"label":"argumento f (marco del llamante)","kind":"spill"},{"lo":-56,"hi":-8,"label":"argumento e (marco del llamante)","kind":"redzone"}],"regs":[{"p":"a","r":"rdi"},{"p":"b","r":"rsi"},{"p":"c","r":"rdx"},{"p":"d","r":"rcx"},{"p":"e","r":"r8"},{"p":"f","r":"r9"}],"ret":["rax"],"prologue":["55  pushq %rbp","48 89 e5  movq %rsp, %rbp"],"epilogue":["5d  popq %rbp","c3  retq"],"calls":[],"agree":7,"checks":7},"win64":{"frame":32,"fp":null,"cells":[{"lo":64,"hi":72,"label":"ranura de sombra de r9","kind":"arg"},{"lo":56,"hi":64,"label":"ranura de sombra de r8","kind":"arg"},{"lo":48,"hi":56,"label":"ranura de sombra de rdx","kind":"arg"},{"lo":40,"hi":48,"label":"ranura de sombra de rcx","kind":"arg"},{"lo":32,"hi":40,"label":"derrame de r9 (argumento d)","kind":"shadow"},{"lo":24,"hi":32,"label":"derrame de r8 (argumento c)","kind":"shadow"},{"lo":16,"hi":24,"label":"derrame de rdx (argumento b)","kind":"shadow"},{"lo":8,"hi":16,"label":"derrame de rcx (argumento a)","kind":"shadow"},{"lo":0,"hi":8,"label":"derrame de x0 (argumento a)","kind":"ret"},{"lo":-8,"hi":0,"label":"derrame de x1 (argumento b)","kind":"spill"},{"lo":-16,"hi":-8,"label":"derrame de x2 (argumento c)","kind":"spill"},{"lo":-24,"hi":-16,"label":"derrame de x3 (argumento d)","kind":"spill"},{"lo":-32,"hi":-24,"label":"derrame de x4 (argumento e)","kind":"spill"}],"regs":[{"p":"a","r":"rcx"},{"p":"b","r":"rdx"},{"p":"c","r":"r8"},{"p":"d","r":"r9"}],"ret":["rax"],"prologue":["48 83 ec 20  subq $0x20, %rsp"],"epilogue":["48 83 c4 20  addq $0x20, %rsp","c3  retq"],"calls":[],"agree":6,"checks":6},"aapcs64":{"frame":64,"fp":null,"cells":[{"lo":-8,"hi":0,"label":"derrame de x5 (argumento f)","kind":"spill"},{"lo":-16,"hi":-8,"label":"derrame de x6 (argumento g)","kind":"spill"},{"lo":-24,"hi":-16,"label":"derrame de x7 (argumento h)","kind":"spill"},{"lo":-32,"hi":-24,"label":"argumento h (marco del llamante)","kind":"spill"},{"lo":-40,"hi":-32,"label":"argumento g (marco del llamante)","kind":"spill"},{"lo":-48,"hi":-40,"label":"argumento h (marco del llamante)","kind":"spill"},{"lo":-56,"hi":-48,"label":"argumento g (marco del llamante)","kind":"spill"},{"lo":-64,"hi":-56,"label":"argumento f (marco del llamante)","kind":"spill"}],"regs":[{"p":"a","r":"x0"},{"p":"b","r":"x1"},{"p":"c","r":"x2"},{"p":"d","r":"x3"},{"p":"e","r":"x4"},{"p":"f","r":"x5"},{"p":"g","r":"x6"},{"p":"h","r":"x7"}],"ret":["x0"],"prologue":["d10103ff  sub sp, sp, #0x40"],"epilogue":["910103ff  add sp, sp, #0x40","d65f03c0  ret"],"calls":[],"agree":5,"checks":5}},"O2":{"sysv":{"frame":0,"fp":null,"cells":[{"lo":16,"hi":24,"label":"argumento e (marco del llamante)","kind":"arg"},{"lo":8,"hi":16,"label":"ranura de sombra de r9","kind":"arg"},{"lo":0,"hi":8,"label":"ranura de sombra de r8","kind":"ret"}],"regs":[{"p":"a","r":"rdi"},{"p":"b","r":"rsi"},{"p":"c","r":"rdx"},{"p":"d","r":"rcx"},{"p":"e","r":"r8"},{"p":"f","r":"r9"}],"ret":["rax"],"prologue":[],"epilogue":["c3  retq"],"calls":[],"agree":5,"checks":5},"win64":{"frame":0,"fp":null,"cells":[{"lo":64,"hi":72,"label":"ranura de sombra de rdx","kind":"arg"},{"lo":56,"hi":64,"label":"ranura de sombra de rcx","kind":"arg"},{"lo":48,"hi":56,"label":"rbp guardado","kind":"arg"},{"lo":40,"hi":48,"label":"derrame de rdi (argumento n)","kind":"arg"},{"lo":32,"hi":40,"label":"locales o alineación","kind":"shadow"},{"lo":24,"hi":32,"label":"ranura de sombra de r9","kind":"shadow"},{"lo":16,"hi":24,"label":"ranura de sombra de r8","kind":"shadow"},{"lo":8,"hi":16,"label":"ranura de sombra de rdx","kind":"shadow"},{"lo":0,"hi":8,"label":"ranura de sombra de rcx","kind":"ret"}],"regs":[{"p":"a","r":"rcx"},{"p":"b","r":"rdx"},{"p":"c","r":"r8"},{"p":"d","r":"r9"}],"ret":["rax"],"prologue":[],"epilogue":["c3  retq"],"calls":[],"agree":6,"checks":6},"aapcs64":{"frame":0,"fp":null,"cells":[],"regs":[{"p":"a","r":"x0"},{"p":"b","r":"x1"},{"p":"c","r":"x2"},{"p":"d","r":"x3"},{"p":"e","r":"x4"},{"p":"f","r":"x5"},{"p":"g","r":"x6"},{"p":"h","r":"x7"}],"ret":["x0"],"prologue":[],"epilogue":["d65f03c0  ret"],"calls":[],"agree":5,"checks":5}}},"keeps":{"O0":{"sysv":{"frame":24,"fp":-8,"cells":[{"lo":0,"hi":8,"label":"derrame de rcx (argumento n)","kind":"ret"},{"lo":-8,"hi":0,"label":"locales o alineación","kind":"fp"},{"lo":-12,"hi":-8,"label":"locales o alineación","kind":"spill"},{"lo":-24,"hi":-16,"label":"espacio de sombra para los llamados","kind":"local"}],"regs":[{"p":"n","r":"rdi"}],"ret":["rax"],"prologue":["55  pushq %rbp","48 89 e5  movq %rsp, %rbp","48 83 ec 10  subq $0x10, %rsp"],"epilogue":["48 83 c4 10  addq $0x10, %rsp","5d  popq %rbp","c3  retq"],"calls":[24],"agree":6,"checks":6},"win64":{"frame":56,"fp":null,"cells":[{"lo":32,"hi":40,"label":"espacio de sombra para los llamados","kind":"shadow"},{"lo":24,"hi":32,"label":"espacio de sombra para los llamados","kind":"shadow"},{"lo":16,"hi":24,"label":"espacio de sombra para los llamados","kind":"shadow"},{"lo":8,"hi":16,"label":"registro de marco: x30 (LR) guardado","kind":"shadow"},{"lo":0,"hi":8,"label":"registro de marco: x29 guardado","kind":"ret"},{"lo":-4,"hi":0,"label":"derrame de x0 (argumento n)","kind":"spill"},{"lo":-16,"hi":-8,"label":"locales o alineación","kind":"local"},{"lo":-24,"hi":-16,"label":"rbp guardado","kind":"local"},{"lo":-32,"hi":-24,"label":"r14 guardado","kind":"shadow"},{"lo":-40,"hi":-32,"label":"rbx guardado","kind":"shadow"},{"lo":-48,"hi":-40,"label":"ranura de sombra de r9","kind":"shadow"},{"lo":-56,"hi":-48,"label":"ranura de sombra de r8","kind":"shadow"}],"regs":[{"p":"n","r":"rcx"}],"ret":["rax"],"prologue":["48 83 ec 38  subq $0x38, %rsp"],"epilogue":["48 83 c4 38  addq $0x38, %rsp","c3  retq"],"calls":[56],"agree":7,"checks":7},"aapcs64":{"frame":32,"fp":-16,"cells":[{"lo":-8,"hi":0,"label":"ranura de sombra de rdx","kind":"fp"},{"lo":-16,"hi":-8,"label":"ranura de sombra de rcx","kind":"fp"},{"lo":-20,"hi":-16,"label":"rsi guardado","kind":"spill"},{"lo":-32,"hi":-24,"label":"rdi guardado","kind":"local"}],"regs":[{"p":"n","r":"x0"}],"ret":["x0"],"prologue":["d10083ff  sub sp, sp, #0x20","a9017bfd  stp x29, x30, [sp, #0x10]","910043fd  add x29, sp, #0x10"],"epilogue":["b9400be0  ldr w0, [sp, #0x8]","a9417bfd  ldp x29, x30, [sp, #0x10]","910083ff  add sp, sp, #0x20","d65f03c0  ret"],"calls":[32],"agree":7,"checks":7}},"O2":{"sysv":{"frame":24,"fp":null,"cells":[{"lo":0,"hi":8,"label":"rbx guardado","kind":"ret"},{"lo":-8,"hi":0,"label":"espacio de sombra para los llamados","kind":"save"},{"lo":-16,"hi":-8,"label":"espacio de sombra para los llamados","kind":"save"},{"lo":-24,"hi":-16,"label":"espacio de sombra para los llamados","kind":"save"}],"regs":[{"p":"n","r":"rdi"}],"ret":["rax"],"prologue":["55  pushq %rbp","41 56  pushq %r14","53  pushq %rbx"],"epilogue":["5b  popq %rbx","41 5e  popq %r14","5d  popq %rbp","c3  retq"],"calls":[24],"agree":5,"checks":5},"win64":{"frame":56,"fp":null,"cells":[{"lo":32,"hi":40,"label":"espacio de sombra para los llamados","kind":"shadow"},{"lo":24,"hi":32,"label":"x19 guardado","kind":"shadow"},{"lo":16,"hi":24,"label":"x20 guardado","kind":"shadow"},{"lo":8,"hi":16,"label":"locales o alineación","kind":"shadow"},{"lo":0,"hi":8,"label":"x21 guardado","kind":"ret"},{"lo":-8,"hi":0,"label":"registro de marco: x30 (LR) guardado","kind":"save"},{"lo":-16,"hi":-8,"label":"registro de marco: x29 guardado","kind":"save"},{"lo":-24,"hi":-16,"label":"rbx guardado","kind":"save"},{"lo":-32,"hi":-24,"label":"espacio de sombra para los llamados","kind":"shadow"},{"lo":-40,"hi":-32,"label":"espacio de sombra para los llamados","kind":"shadow"},{"lo":-48,"hi":-40,"label":"espacio de sombra para los llamados","kind":"shadow"},{"lo":-56,"hi":-48,"label":"espacio de sombra para los llamados","kind":"shadow"}],"regs":[{"p":"n","r":"rcx"}],"ret":["rax"],"prologue":["56  pushq %rsi","57  pushq %rdi","53  pushq %rbx","48 83 ec 20  subq $0x20, %rsp"],"epilogue":["48 83 c4 20  addq $0x20, %rsp","5b  popq %rbx","5f  popq %rdi","5e  popq %rsi","c3  retq"],"calls":[56],"agree":7,"checks":7},"aapcs64":{"frame":48,"fp":-48,"cells":[{"lo":-8,"hi":0,"label":"x19 guardado","kind":"save"},{"lo":-16,"hi":-8,"label":"x20 guardado","kind":"save"},{"lo":-24,"hi":-16,"label":"locales o alineación","kind":"local"},{"lo":-32,"hi":-24,"label":"x21 guardado","kind":"save"},{"lo":-40,"hi":-32,"label":"registro de marco: x30 (LR) guardado","kind":"fp"},{"lo":-48,"hi":-40,"label":"registro de marco: x29 guardado","kind":"fp"}],"regs":[{"p":"n","r":"x0"}],"ret":["x0"],"prologue":["a9bd7bfd  stp x29, x30, [sp, #-0x30]!","f9000bf5  str x21, [sp, #0x10]","910003fd  mov x29, sp","a9024ff4  stp x20, x19, [sp, #0x20]"],"epilogue":["a9424ff4  ldp x20, x19, [sp, #0x20]","f9400bf5  ldr x21, [sp, #0x10]","a8c37bfd  ldp x29, x30, [sp], #0x30","d65f03c0  ret"],"calls":[48],"agree":7,"checks":7}}}}};
 
   var W = 720;
   var COL_W = 220;
@@ -116,12 +116,12 @@
   function columnSummary(abi, frame) {
     var counts = countKinds(frame);
     var parts = [];
-    parts.push(frame.regs.length + (frame.regs.length === 1 ? ' register argument' : ' register arguments'));
-    if (counts.arg) parts.push(counts.arg + ' stack ' + (counts.arg === 1 ? 'argument' : 'arguments'));
-    if (counts.shadow) parts.push('32-byte shadow space');
-    if (counts.save || counts.fp) parts.push(((counts.save || 0) + (counts.fp || 0)) + ' saved ' + (((counts.save || 0) + (counts.fp || 0)) === 1 ? 'register' : 'registers'));
-    if (counts.redzone) parts.push('red zone in use');
-    parts.push(frame.frame + ' frame bytes');
+    parts.push(frame.regs.length + (frame.regs.length === 1 ? ' argumento de registro' : ' argumentos de registro'));
+    if (counts.arg) parts.push(counts.arg + (counts.arg === 1 ? ' argumento en pila' : ' argumentos en pila'));
+    if (counts.shadow) parts.push('espacio de sombra de 32 bytes');
+    if (counts.save || counts.fp) parts.push(((counts.save || 0) + (counts.fp || 0)) + (((counts.save || 0) + (counts.fp || 0)) === 1 ? ' registro guardado' : ' registros guardados'));
+    if (counts.redzone) parts.push('zona roja en uso');
+    parts.push(frame.frame + ' bytes de marco');
     return abi.short + ': ' + parts.join(', ');
   }
 
@@ -129,7 +129,7 @@
     var lines = [];
     var i;
     for (i = 0; i < DATA.abis.length; i++) lines.push(columnSummary(DATA.abis[i], frameOf(state, DATA.abis[i].id)));
-    return state.fn + ' at -' + state.level + '. ' + lines.join('. ') + '.';
+    return state.fn + ' en -' + state.level + '. ' + lines.join('. ') + '.';
   }
 
   function drawColumn(svg, state, abi, index, rng) {
@@ -139,15 +139,15 @@
     var cellW = COL_W - LABEL_W;
     var i;
     svg.appendChild(text(x, 20, abi.label, INK, 'start', 12, '600'));
-    var fpText = frame.fp === null ? 'no frame pointer' : 'frame pointer at ' + signed(frame.fp);
-    svg.appendChild(text(x, 36, frame.frame + ' frame bytes, ' + fpText, MUTE, 'start', 10.5));
+    var fpText = frame.fp === null ? 'sin puntero de marco' : 'puntero de marco en ' + signed(frame.fp);
+    svg.appendChild(text(x, 36, frame.frame + ' bytes de marco, ' + fpText, MUTE, 'start', 10.5));
     var entryY = yFor(0, rng);
     svg.appendChild(svgEl('line', { x1: x, y1: entryY, x2: x + COL_W, y2: entryY, stroke: INK, 'stroke-width': '1.5' }));
-    svg.appendChild(text(x + COL_W, entryY + 12, 'entry sp', INK, 'end', 9.5));
+    svg.appendChild(text(x + COL_W, entryY + 12, 'sp de entrada', INK, 'end', 9.5));
     if (frame.frame > 0) {
       var spY = yFor(-frame.frame, rng) + GAP;
       svg.appendChild(svgEl('line', { x1: x, y1: spY, x2: x + COL_W, y2: spY, stroke: BP, 'stroke-width': '1.5' }));
-      svg.appendChild(text(x + COL_W, spY + 11, 'sp after prologue', BP, 'end', 9.5));
+      svg.appendChild(text(x + COL_W, spY + 11, 'sp tras el prólogo', BP, 'end', 9.5));
     }
     for (i = 0; i < frame.cells.length; i++) {
       var cell = frame.cells[i];
@@ -171,20 +171,20 @@
     var lines = regLines(frame);
     for (i = 0; i < lines.length; i++) svg.appendChild(text(x, footY + i * 14, lines[i], INK, 'start', 9.5));
     footY += lines.length * 14;
-    svg.appendChild(text(x, footY, 'result in ' + frame.ret.join(', '), INK, 'start', 9.5));
-    svg.appendChild(text(x, footY + 14, frame.agree + ' of ' + frame.checks + ' checks agree with the rule', BP, 'start', 9.5));
+    svg.appendChild(text(x, footY, 'resultado en ' + frame.ret.join(', '), INK, 'start', 9.5));
+    svg.appendChild(text(x, footY + 14, frame.agree + ' de ' + frame.checks + ' comprobaciones coinciden con la regla', BP, 'start', 9.5));
   }
 
   function regLines(frame) {
     var lines = [];
     var i;
-    if (!frame.regs.length) return ['registers: none'];
-    if (frame.regs.length === 1) return ['registers: ' + frame.regs[0].p + ' in ' + frame.regs[0].r];
-    lines.push('registers:');
+    if (!frame.regs.length) return ['registros: ninguno'];
+    if (frame.regs.length === 1) return ['registros: ' + frame.regs[0].p + ' en ' + frame.regs[0].r];
+    lines.push('registros:');
     for (i = 0; i < frame.regs.length; i += 3) {
       var chunk = [];
       var j;
-      for (j = i; j < Math.min(i + 3, frame.regs.length); j++) chunk.push(frame.regs[j].p + ' in ' + frame.regs[j].r);
+      for (j = i; j < Math.min(i + 3, frame.regs.length); j++) chunk.push(frame.regs[j].p + ' en ' + frame.regs[j].r);
       lines.push('  ' + chunk.join(', ') + (j < frame.regs.length ? ',' : ''));
     }
     return lines;
@@ -198,9 +198,9 @@
   }
 
   function prologueBlock(abi, frame) {
-    var lines = frame.prologue.length ? frame.prologue.join('\n') : '(no prologue: leaf function without a frame)';
+    var lines = frame.prologue.length ? frame.prologue.join('\n') : '(sin prólogo: función hoja sin marco)';
     var block = el('div', { class: 're38__prologue' });
-    block.appendChild(el('b', {}, [abi.short + ' prologue']));
+    block.appendChild(el('b', {}, ['prólogo ' + abi.short]));
     block.appendChild(document.createTextNode('\n' + lines));
     return block;
   }
@@ -223,10 +223,10 @@
       var i;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + height);
-      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Stack frame of ' + state.fn + ' under three ABIs at -' + state.level)]));
+      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Marco de pila de ' + state.fn + ' bajo tres ABI en -' + state.level)]));
       svg.appendChild(svgEl('desc', { id: descId }, [document.createTextNode(verdictText(state))]));
       for (i = 0; i < DATA.abis.length; i++) drawColumn(svg, state, DATA.abis[i], i, rng);
-      signature.textContent = DATA.signatures[state.fn] + '   compiled at -' + state.level;
+      signature.textContent = DATA.signatures[state.fn] + '   compilado en -' + state.level;
       while (prologues.firstChild) prologues.removeChild(prologues.firstChild);
       for (i = 0; i < DATA.abis.length; i++) prologues.appendChild(prologueBlock(DATA.abis[i], frameOf(state, DATA.abis[i].id)));
       for (i = 0; i < fnButtons.length; i++) fnButtons[i].button.setAttribute('aria-pressed', fnButtons[i].id === state.fn ? 'true' : 'false');
@@ -234,14 +234,14 @@
       verdict.textContent = verdictText(state);
     }
 
-    var fnRow = el('div', { class: 're38__row', role: 'group', 'aria-label': 'Function' });
+    var fnRow = el('div', { class: 're38__row', role: 'group', 'aria-label': 'Función' });
     DATA.functions.forEach(function (name) {
       var button = el('button', { type: 'button', 'aria-pressed': 'false' }, [name]);
       button.addEventListener('click', function () { state.fn = name; render(); });
       fnButtons.push({ id: name, button: button });
       fnRow.appendChild(button);
     });
-    var levelRow = el('div', { class: 're38__row', role: 'group', 'aria-label': 'Optimization level' });
+    var levelRow = el('div', { class: 're38__row', role: 'group', 'aria-label': 'Nivel de optimización' });
     ['O0', 'O2'].forEach(function (level) {
       var button = el('button', { type: 'button', 'aria-pressed': 'false' }, ['-' + level]);
       button.addEventListener('click', function () { state.level = level; render(); });
@@ -250,21 +250,21 @@
     });
 
     var controls = el('div', { class: 're38__controls' }, [
-      el('div', {}, [el('div', { class: 're38__group-label' }, ['function']), fnRow]),
-      el('div', {}, [el('div', { class: 're38__group-label' }, ['optimization']), levelRow])
+      el('div', {}, [el('div', { class: 're38__group-label' }, ['función']), fnRow]),
+      el('div', {}, [el('div', { class: 're38__group-label' }, ['optimización']), levelRow])
     ]);
 
     host.appendChild(el('div', { class: 'lf re38' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['THREE FRAMES']), el('span', {}, ['one C function, three ABIs'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TRES MARCOS']), el('span', {}, ['una función de C, tres ABI'])]),
       el('div', { class: 'lf-body' }, [
-        el('p', { class: 're38__note' }, ['Pick a function and an optimization level. Each column is the stack frame that Apple clang 17.0.0 built for that ABI, read back from the object file by the analyzer in this lesson. Offsets are bytes from the stack pointer at entry. Higher addresses are at the top.']),
+        el('p', { class: 're38__note' }, ['Elige una función y un nivel de optimización. Cada columna es el marco de pila que Apple clang 17.0.0 construyó para esa ABI, leído del archivo objeto por el analizador de esta lección. Los offsets son bytes desde el puntero de pila en la entrada. Las direcciones más altas quedan arriba.']),
         controls,
         signature,
         el('div', { class: 're38__scroll' }, [svg]),
         prologues,
         verdict
       ]),
-      el('div', { class: 'lf-cap' }, ['The black line is the stack pointer at entry. On x86-64 the return address sits just above it. Cells above the line belong to the caller: stack arguments and, on Microsoft x64, the 32-byte shadow space. Cells below the line are the callee\'s frame: saved registers, the frame record on AArch64, spilled argument registers at -O0, and the amber dashed box is the System V red zone when the function uses it.'])
+      el('div', { class: 'lf-cap' }, ['La línea negra es el puntero de pila en la entrada. En x86-64 la dirección de retorno queda justo por encima. Las celdas por encima de la línea pertenecen al caller: los argumentos en pila y, en Microsoft x64, el espacio de sombra de 32 bytes. Las celdas por debajo de la línea son el marco del callee: los registros guardados, el frame record en AArch64, los registros de argumento derramados en -O0, y el recuadro ámbar discontinuo es la zona roja de System V cuando la función la usa.'])
     ]));
     render();
   }

@@ -1,8 +1,8 @@
 {
   "id": "ppo-clip-loss",
-  "title": "Pérdida surrogate recortada de PPO",
+  "title": "Pérdida del objetivo sustituto recortado de PPO",
   "kind": "implement",
-  "summary": "La pérdida PPO a minimizar a partir de log-probabilidades nuevas y antiguas y ventajas, la fracción de clip y el gradiente respecto de las log-probabilidades nuevas.",
+  "summary": "Calcula la pérdida de PPO con las ventajas y los logaritmos de las probabilidades anteriores y nuevas. Obtén la fracción recortada y el gradiente de las nuevas.",
   "difficulty": "medium",
   "tags": [
     "reinforcement-learning",

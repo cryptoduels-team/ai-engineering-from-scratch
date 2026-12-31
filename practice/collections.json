@@ -1,14 +1,14 @@
 [
-  {"id": "math-foundations", "title": "Fundamentos matemáticos", "summary": "Operaciones de matrices, gradientes y optimización escritos con numpy."},
-  {"id": "classical-ml", "title": "ML clásico", "summary": "Los modelos que preceden al aprendizaje profundo, escritos desde las ecuaciones."},
+  {"id": "math-foundations", "title": "Fundamentos matemáticos", "summary": "Operaciones con matrices, cálculo de gradientes y optimización con NumPy."},
+  {"id": "classical-ml", "title": "ML clásico", "summary": "Construye modelos clásicos de aprendizaje automático a partir de sus ecuaciones."},
   {"id": "deep-learning-core", "title": "Núcleo del aprendizaje profundo", "summary": "Funciones de pérdida, retropropagación, normalización y optimizadores."},
-  {"id": "optimizers", "title": "Optimizadores", "summary": "Descenso de gradiente, momentum y Adam, una regla de actualización cada vez."},
+  {"id": "optimizers", "title": "Optimizadores", "summary": "Compara las reglas de actualización del descenso por gradiente, el método del momento y Adam."},
   {"id": "transformers-from-scratch", "title": "Transformers desde cero", "summary": "Atención, cabezas, posiciones y normalización: las partes de un bloque transformer."},
-  {"id": "llm-inference", "title": "Inferencia de LLMs", "summary": "Tokenizadores, muestreo, beam search, la KV cache y LoRA."},
+  {"id": "llm-inference", "title": "Inferencia con LLM", "summary": "Tokenizadores, muestreo, búsqueda en haz, caché KV y LoRA."},
   {"id": "rl-basics", "title": "Fundamentos de RL", "summary": "Retornos, ventajas y el objetivo de PPO."},
-  {"id": "rag-building-blocks", "title": "Bloques de RAG", "summary": "Puntuaciones de recuperación densas y dispersas con las que ordena un sistema RAG."},
-  {"id": "agent-building-blocks", "title": "Bloques de agentes", "summary": "El código de parseo y validación alrededor del bucle de un agente."},
-  {"id": "papers-to-code", "title": "De papers a código", "summary": "Implementa el método central de un paper de investigación y pruébalo contra sus ecuaciones."},
-  {"id": "train-tiny-models", "title": "Entrena modelos pequeños", "summary": "Entrena un modelo pequeño en tu navegador hasta una puntuación objetivo dentro de un presupuesto de pasos."},
+  {"id": "rag-building-blocks", "title": "Bloques de RAG", "summary": "Ordena los resultados de un sistema RAG con puntuaciones de recuperación densa y dispersa."},
+  {"id": "agent-building-blocks", "title": "Bloques de agentes", "summary": "Analiza y valida los datos que entran y salen del bucle de un agente."},
+  {"id": "papers-to-code", "title": "Del artículo científico al código", "summary": "Implementa el método de un artículo científico y comprueba que reproduzca sus ecuaciones."},
+  {"id": "train-tiny-models", "title": "Entrena modelos pequeños", "summary": "Alcanza la puntuación objetivo en tu navegador sin superar el límite de pasos de entrenamiento."},
   {"id": "experiment-labs", "title": "Laboratorios de experimentos", "summary": "Cambia una variable, mide el efecto y responde con números."}
 ]

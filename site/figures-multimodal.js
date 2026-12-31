@@ -7,6 +7,7 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, clamp = LF.clamp, fmtInt = LF.fmtInt;
+  function esNum(s) { return String(s).replace('.', ','); }
 
   function shell(host, label, hint, grid, outKids, cap) {
     host.appendChild(el('div', { class: 'lf' }, [
@@ -62,12 +63,12 @@
         svg.appendChild(txt((x + CELL / 2).toFixed(1), '27', labels[c], 'middle', 'var(--ink-mute,#777)'));
       }
       var acc = diag / n;
-      meta.textContent = 'matched-pair mass ' + (acc * 100).toFixed(0) + '%  ·  diagonal outlined  ·  ' + (state.tau < 0.06 ? 'low τ: matrix sharpens to a clear diagonal' : state.tau > 0.25 ? 'high τ: rows flatten, pairs blur together' : 'balanced');
-      formula.textContent = 'L = −log softmax(sim / τ)[matched],  τ = ' + tau.toFixed(2) + '   ·   each image-row and text-column softmaxes to the matched pair';
+      meta.textContent = 'masa del par emparejado ' + (acc * 100).toFixed(0) + '%  ·  diagonal contorneada  ·  ' + (state.tau < 0.06 ? 'τ baja: la matriz se afila hasta una diagonal clara' : state.tau > 0.25 ? 'τ alta: las filas se aplanan, los pares se confunden' : 'equilibrado');
+      formula.textContent = 'L = −log softmax(sim / τ)[matched],  τ = ' + tau.toFixed(2) + '   ·   cada fila de imagen y cada columna de texto hacen softmax al par emparejado';
     };
-    var grid = el('div', {}, [slider(state, 'tau', 'temperature τ', 0.02, 0.5, 0.01)]);
-    shell(host, 'CONTRASTIVE MATRIX', 'drag τ', grid, [svg, meta, formula],
-      'CLIP scores every image against every caption in the batch, forming a similarity matrix. The contrastive loss pulls the matched diagonal pairs together and pushes the off-diagonal apart. Dividing by a small temperature sharpens the softmax so the diagonal lights up; a large temperature flattens it and the model stops distinguishing pairs.');
+    var grid = el('div', {}, [slider(state, 'tau', 'temperatura τ', 0.02, 0.5, 0.01)]);
+    shell(host, 'MATRIZ CONTRASTIVA', 'arrastra τ', grid, [svg, meta, formula],
+      'CLIP puntúa cada imagen contra cada caption del lote, formando una matriz de similitud. La pérdida contrastiva acerca los pares emparejados de la diagonal y aleja los que quedan fuera. Dividir por una temperatura pequeña afila el softmax para que la diagonal se ilumine; una temperatura grande la aplana y el modelo deja de distinguir pares.');
     state._render();
   }
 
@@ -111,15 +112,15 @@
         x = PAD + c * CELL;
         svg.appendChild(txt((x + CELL / 2).toFixed(1), '24', 'p' + c, 'middle', 'var(--ink-mute,#777)', 9));
       }
-      meta.textContent = '"' + texts[state.focus] + '" puts ' + (peak * 100).toFixed(0) + '% of its attention on patch ' + peakCol + '  ·  rows = text queries, columns = image patches';
-      formula.textContent = 'A = softmax(Q_text · Kᵀ_image),  rows sum to 1   ·   higher sharpness peaks each query onto its patch';
+      meta.textContent = '"' + texts[state.focus] + '" pone el ' + (peak * 100).toFixed(0) + '% de su atención en el parche ' + peakCol + '  ·  filas = consultas de texto, columnas = parches de imagen';
+      formula.textContent = 'A = softmax(Q_text · Kᵀ_image),  las filas suman 1   ·   más nitidez concentra cada consulta en su parche';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'focus', 'highlighted text token', 0, nt - 1, 1),
-      slider(state, 'sharp', 'attention sharpness', 0.3, 4.0, 0.1)
+      slider(state, 'focus', 'token de texto resaltado', 0, nt - 1, 1),
+      slider(state, 'sharp', 'nitidez de la atención', 0.3, 4.0, 0.1)
     ]);
-    shell(host, 'CROSS-ATTENTION FUSION', 'drag the query and sharpness', grid, [svg, meta, formula],
-      'In a vision-language model, each text token is a query that attends across the image patch keys. The grid is one attention map: rows are text tokens, columns are image patches, and each row softmaxes to one. The content words like "bird" concentrate onto the patches that contain the object, which is how language grounds itself in pixels.');
+    shell(host, 'FUSIÓN DE ATENCIÓN CRUZADA', 'arrastra la consulta y la nitidez', grid, [svg, meta, formula],
+      'En un modelo de visión y lenguaje, cada token de texto es una consulta que atiende a través de las claves de los parches de imagen. La cuadrícula es un mapa de atención: las filas son tokens de texto, las columnas son parches de imagen, y cada fila hace softmax hasta sumar uno. Las palabras de contenido como "bird" se concentran en los parches que contienen el objeto, y así el lenguaje ancla su significado en píxeles.');
     state._render();
   }
 
@@ -146,16 +147,16 @@
       var imgDeg = imgDeg0 + t * (target - imgDeg0);
       var txtDeg = txtDeg0 + t * (target - txtDeg0);
       svg.appendChild(svgEl('path', { d: 'M ' + CX + ' ' + CY + ' L ' + (CX + R) + ' ' + CY, stroke: 'var(--rule-soft,#eee)', 'stroke-width': '1' }));
-      vec(imgDeg, 'var(--blueprint,#3553ff)', 'image');
-      vec(txtDeg, 'var(--warn,#b8870f)', 'text');
+      vec(imgDeg, 'var(--blueprint,#3553ff)', 'imagen');
+      vec(txtDeg, 'var(--warn,#b8870f)', 'texto');
       var cos = Math.cos((imgDeg - txtDeg) * Math.PI / 180);
-      num.innerHTML = cos.toFixed(3) + ' <small>cosine</small>';
-      meta.textContent = 'angle between projections ' + Math.abs(imgDeg - txtDeg).toFixed(0) + '°  ·  ' + (cos > 0.97 ? 'aligned: the matched pair points the same way' : cos > 0.6 ? 'partly aligned' : 'misaligned: separate subspaces');
-      formula.textContent = 'enc_img(x) → ℝ^d ← enc_txt(y),  train to maximize cos(z_img, z_txt) for matched pairs';
+      num.innerHTML = esNum(cos.toFixed(3)) + ' <small>coseno</small>';
+      meta.textContent = 'ángulo entre proyecciones ' + Math.abs(imgDeg - txtDeg).toFixed(0) + '°  ·  ' + (cos > 0.97 ? 'alineados: el par emparejado apunta en la misma dirección' : cos > 0.6 ? 'parcialmente alineados' : 'desalineados: subespacios separados');
+      formula.textContent = 'enc_img(x) → ℝ^d ← enc_txt(y),  entrena para maximizar cos(z_img, z_txt) en pares emparejados';
     };
-    var grid = el('div', {}, [slider(state, 'align', 'projection training progress', 0, 1, 0.02)]);
-    shell(host, 'MODALITY PROJECTION', 'drag to align the pair', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
-      'A separate image encoder and text encoder land in their own spaces, so a matched pair starts pointing in different directions. A learned projection maps both into one shared d-dimensional space, and training rotates the matched vectors together until their cosine approaches one. Once aligned, a single distance compares across modalities.');
+    var grid = el('div', {}, [slider(state, 'align', 'progreso del entrenamiento de proyección', 0, 1, 0.02)]);
+    shell(host, 'PROYECCIÓN DE MODALIDADES', 'arrastra para alinear el par', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
+      'Un codificador de imagen y un codificador de texto separados caen en sus propios espacios, así que un par emparejado empieza apuntando en direcciones distintas. Una proyección aprendida mapea ambos a un espacio compartido de d dimensiones, y el entrenamiento rota los vectores emparejados juntos hasta que su coseno se acerca a uno. Una vez alineados, una sola distancia compara entre modalidades.');
     state._render();
   }
 
@@ -191,19 +192,19 @@
       // diversity / sharpness bars
       var diversity = clamp(1 / (1 + 0.5 * w), 0, 1);
       var sharp = clamp(w / 12, 0, 1);
-      svg.appendChild(txt(PAD.toFixed(1), '200', 'diversity', 'start', 'var(--ink-soft,#555)', 10));
+      svg.appendChild(txt(PAD.toFixed(1), '200', 'diversidad', 'start', 'var(--ink-soft,#555)', 10));
       svg.appendChild(svgEl('rect', { x: String(PAD), y: '204', width: (diversity * 180).toFixed(1), height: '8', fill: 'var(--ink-mute,#999)' }));
-      svg.appendChild(txt((W / 2 + 20).toFixed(1), '200', 'prompt adherence', 'start', 'var(--ink-soft,#555)', 10));
+      svg.appendChild(txt((W / 2 + 20).toFixed(1), '200', 'adherencia al prompt', 'start', 'var(--ink-soft,#555)', 10));
       svg.appendChild(svgEl('rect', { x: String(W / 2 + 20), y: '204', width: (sharp * 180).toFixed(1), height: '8', fill: 'var(--blueprint,#3553ff)' }));
-      num.innerHTML = 'w = ' + w.toFixed(1);
-      meta.textContent = w <= 1.05 ? 'w ≈ 1: prediction sits near unconditional, diverse but loosely on-prompt'
-        : w >= 9 ? 'w very high: saturated, sharp but less diverse and prone to artifacts'
-          : 'guided estimate pushed ' + ((guided - uncond)).toFixed(1) + ' past unconditional toward the prompt';
-      formula.textContent = 'ε_guided = ε_uncond + w · (ε_cond − ε_uncond),  w = ' + w.toFixed(1) + '   ·   w=1 is plain conditional, larger w over-extrapolates';
+      num.innerHTML = 'w = ' + esNum(w.toFixed(1));
+      meta.textContent = w <= 1.05 ? 'w ≈ 1: la predicción queda cerca de la incondicional, diversa pero suelta respecto al prompt'
+        : w >= 9 ? 'w muy alta: saturada, nítida pero menos diversa y propensa a artefactos'
+          : 'estimación guiada desplazada ' + esNum((guided - uncond).toFixed(1)) + ' más allá de la incondicional hacia el prompt';
+      formula.textContent = 'ε_guided = ε_uncond + w · (ε_cond − ε_uncond),  w = ' + w.toFixed(1) + '   ·   w=1 es condicional simple, w mayor sobreextrapola';
     };
-    var grid = el('div', {}, [slider(state, 'w', 'guidance scale w', 1.0, 12.0, 0.1)]);
-    shell(host, 'CLASSIFIER-FREE GUIDANCE', 'drag w', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
-      'Classifier-free guidance runs the diffusion model twice, once with the prompt and once without, then extrapolates along the difference. A scale of one is the plain conditional prediction; higher scales push further toward the prompt, trading diversity for adherence. Push too far and the sample saturates and breaks, so practical scales sit in a middle band.');
+    var grid = el('div', {}, [slider(state, 'w', 'escala de guía w', 1.0, 12.0, 0.1)]);
+    shell(host, 'GUÍA LIBRE DE CLASIFICADOR', 'arrastra w', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
+      'La guía libre de clasificador ejecuta el modelo de difusión dos veces, una con el prompt y otra sin él, y luego extrapola a lo largo de la diferencia. Una escala de uno es la predicción condicional simple; escalas más altas empujan más hacia el prompt, cambiando diversidad por adherencia. Si te pasas, la muestra se satura y se rompe, así que las escalas prácticas quedan en una banda media.');
     state._render();
   }
 
@@ -259,15 +260,15 @@
       });
       var usage = Object.keys(used).length;
       var avgErr = totErr / enc.length;
-      num.innerHTML = K + ' <small>codes</small>';
-      meta.textContent = usage + ' of ' + K + ' codes used by ' + enc.length + ' vectors  ·  avg quantization error ' + avgErr.toFixed(3) + '  ·  bits/token ' + state.logK;
-      formula.textContent = 'z_q = argmin_k ‖z_e − e_k‖,  codebook size K = ' + K + '   ·   larger K → lower error but more codes to learn';
+      num.innerHTML = K + ' <small>códigos</small>';
+      meta.textContent = usage + ' de ' + K + ' códigos usados por ' + enc.length + ' vectores  ·  error medio de cuantización ' + esNum(avgErr.toFixed(3)) + '  ·  bits/token ' + state.logK;
+      formula.textContent = 'z_q = argmin_k ‖z_e − e_k‖,  tamaño del codebook K = ' + K + '   ·   K más grande → menos error pero más códigos que aprender';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'logK', 'codebook size (2^x)', 2, 8, 1, function (v) { return String(Math.round(Math.pow(2, v))); })
+      slider(state, 'logK', 'tamaño del codebook (2^x)', 2, 8, 1, function (v) { return String(Math.round(Math.pow(2, v))); })
     ]);
-    shell(host, 'VQ CODEBOOK', 'drag the codebook size', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
-      'A VQ-VAE encoder produces continuous vectors (blue dots), but the model needs discrete tokens. Each vector snaps to its nearest codebook entry (orange square), turning the image into a sequence of integer codes. A bigger codebook quantizes more finely, lowering reconstruction error, but spends more bits per token and risks codes that never get used.');
+    shell(host, 'CODEBOOK VQ', 'arrastra el tamaño del codebook', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
+      'Un codificador VQ-VAE produce vectores continuos (puntos azules), pero el modelo necesita tokens discretos. Cada vector salta a su entrada de codebook más cercana (cuadrado naranja), convirtiendo la imagen en una secuencia de códigos enteros. Un codebook más grande cuantiza con más finura y baja el error de reconstrucción, pero gasta más bits por token y arriesga códigos que nunca se usan.');
     state._render();
   }
 
@@ -301,24 +302,24 @@
         svg.appendChild(svgEl('line', { x1: (ox + i * face / perSide).toFixed(1), y1: String(oy), x2: (ox + i * face / perSide).toFixed(1), y2: String(oy + face), stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '0.6', 'stroke-opacity': '0.55' }));
         svg.appendChild(svgEl('line', { x1: String(ox), y1: (oy + i * face / perSide).toFixed(1), x2: String(ox + face), y2: (oy + i * face / perSide).toFixed(1), stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '0.6', 'stroke-opacity': '0.55' }));
       }
-      svg.appendChild(txt((ox + face / 2).toFixed(1), String(oy + (stack - 1) * depth * 2 + face + 18), perSide + ' × ' + perSide + ' patches/frame', 'middle', 'var(--ink-soft,#555)', 10));
+      svg.appendChild(txt((ox + face / 2).toFixed(1), String(oy + (stack - 1) * depth * 2 + face + 18), perSide + ' × ' + perSide + ' parches/frame', 'middle', 'var(--ink-soft,#555)', 10));
       // readout on the right
       svg.appendChild(txt('300', '60', F + ' frames', 'start', 'var(--ink-soft,#555)', 11));
-      svg.appendChild(txt('300', '82', '÷ ' + tub + ' (tubelet) = ' + temporal + ' temporal', 'start', 'var(--ink-mute,#777)', 10));
-      svg.appendChild(txt('300', '108', spatial + ' spatial patches', 'start', 'var(--ink-soft,#555)', 11));
+      svg.appendChild(txt('300', '82', '÷ ' + tub + ' (tubelet) = ' + temporal + ' temporales', 'start', 'var(--ink-mute,#777)', 10));
+      svg.appendChild(txt('300', '108', spatial + ' parches espaciales', 'start', 'var(--ink-soft,#555)', 11));
       svg.appendChild(txt('300', '134', temporal + ' × ' + spatial + ' =', 'start', 'var(--ink-mute,#777)', 11));
       svg.appendChild(txt('300', '160', fmtInt(tokens) + ' tokens', 'start', 'var(--blueprint,#3553ff)', 15));
       num.innerHTML = fmtInt(tokens) + ' <small>tokens</small>';
-      meta.textContent = F + ' frames · ' + GRID + '² px · patch ' + p + ' · tubelet ' + tub + '  ·  ' + spatial + ' spatial × ' + temporal + ' temporal';
-      formula.textContent = 'tokens = ⌊frames / tubelet⌋ · (H/p)·(W/p) = ' + temporal + ' · ' + spatial + ' = ' + fmtInt(tokens) + '   ·   token count drives the attention cost';
+      meta.textContent = F + ' frames · ' + GRID + '² px · parche ' + p + ' · tubelet ' + tub + '  ·  ' + spatial + ' espaciales × ' + temporal + ' temporales';
+      formula.textContent = 'tokens = ⌊frames / tubelet⌋ · (H/p)·(W/p) = ' + temporal + ' · ' + spatial + ' = ' + fmtInt(tokens) + '   ·   el conteo de tokens determina el costo de la atención';
     };
     var grid = el('div', { class: 'lf-grid' }, [
       slider(state, 'frames', 'frames', 1, 64, 1),
-      slider(state, 'patch', 'patch size (px)', 8, 56, 4),
+      slider(state, 'patch', 'tamaño de parche (px)', 8, 56, 4),
       slider(state, 'tubelet', 'tubelet (frames/token)', 1, 8, 1)
     ]);
-    shell(host, 'VIDEO TEMPORAL PATCHES', 'drag frames and patch size', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
-      'Video tokenizes in space and time at once. Each 224-pixel frame splits into a grid of spatial patches, and frames group into tubelets along time. The total token count is the temporal count times the spatial count, and since attention cost grows with the square of tokens, long clips at fine patches explode the budget. Larger patches and tubelets are the main levers to keep it tractable.');
+    shell(host, 'PARCHES TEMPORALES DE VIDEO', 'arrastra frames y tamaño de parche', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
+      'El video se tokeniza en espacio y tiempo a la vez. Cada frame de 224 píxeles se divide en una cuadrícula de parches espaciales, y los frames se agrupan en tubelets a lo largo del tiempo. El conteo total de tokens es el conteo temporal por el conteo espacial, y como el costo de la atención crece con el cuadrado de los tokens, los clips largos con parches finos explotan el presupuesto. Parches y tubelets más grandes son las palancas principales para mantenerlo manejable.');
     state._render();
   }
 
@@ -363,7 +364,7 @@
         svg.appendChild(svgEl('rect', { x: (x + 1).toFixed(1), y: '40', width: (cellW - 2).toFixed(1), height: '34', fill: isBlank ? 'var(--bg-surface,#eee)' : 'var(--blueprint,#3553ff)', 'fill-opacity': isBlank ? '0.5' : '0.8', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '0.5' }));
         svg.appendChild(txt((x + cellW / 2).toFixed(1), '62', emit[f] === '_' ? '∅' : emit[f], 'middle', isBlank ? 'var(--ink-mute,#999)' : 'var(--bg,#fafaf5)', 12));
       }
-      svg.appendChild(txt(PAD.toFixed(1), '32', T + ' audio frames (∅ = blank)', 'start', 'var(--ink-mute,#777)', 10));
+      svg.appendChild(txt(PAD.toFixed(1), '32', T + ' frames de audio (∅ = blank)', 'start', 'var(--ink-mute,#777)', 10));
       // alignment path arrows down to collapsed text
       var ty = 150, tStep = (W - 2 * PAD) / Math.max(1, target.length);
       for (k = 0; k < target.length; k++) {
@@ -371,18 +372,18 @@
         svg.appendChild(svgEl('rect', { x: (tx - 16).toFixed(1), y: ty.toFixed(1), width: '32', height: '30', fill: 'var(--warn,#b8870f)', 'fill-opacity': '0.75', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '0.5' }));
         svg.appendChild(txt(tx.toFixed(1), (ty + 20).toFixed(1), target[k], 'middle', 'var(--bg,#fafaf5)', 13));
       }
-      svg.appendChild(txt(PAD.toFixed(1), (ty - 8).toFixed(1), 'collapse repeats, drop blanks →', 'start', 'var(--ink-mute,#777)', 10));
+      svg.appendChild(txt(PAD.toFixed(1), (ty - 8).toFixed(1), 'colapsa repeticiones, quita blanks →', 'start', 'var(--ink-mute,#777)', 10));
       var ok = collapsed.join('') === target.join('');
       num.innerHTML = T + ' → ' + collapsed.length + ' <small>frames → chars</small>';
-      meta.textContent = 'emitted "' + emit.join('') + '" collapses to "' + collapsed.join('') + '"  ·  ' + (ok ? 'matches target CAT' : 'does not yet spell CAT');
-      formula.textContent = 'CTC: many alignments map to one label · collapse(a a _ b) = a b   ·   blanks separate repeats so "AA" survives';
+      meta.textContent = '"' + emit.join('') + '" colapsa a "' + collapsed.join('') + '"  ·  ' + (ok ? 'coincide con el objetivo CAT' : 'aún no deletrea CAT');
+      formula.textContent = 'CTC: muchas alineaciones apuntan a una etiqueta · colapso(a a _ b) = a b   ·   los blanks separan repeticiones para que "AA" sobreviva';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'frames', 'audio frames', 4, 24, 1),
-      slider(state, 'dup', 'frames per letter', 1, 4, 1)
+      slider(state, 'frames', 'frames de audio', 4, 24, 1),
+      slider(state, 'dup', 'frames por letra', 1, 4, 1)
     ]);
-    shell(host, 'AUDIO-TEXT CTC', 'drag frames and duration', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
-      'Audio is a long frame sequence; the transcript is short. CTC lets the model emit a label or a blank at every frame, then collapses the output by merging repeats and dropping blanks. The alignment stays monotonic, time only moves forward, and the blank token is what keeps a genuine double letter from collapsing into one. Many frame-level alignments map onto the same final text.');
+    shell(host, 'CTC AUDIO-TEXTO', 'arrastra frames y duración', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
+      'El audio es una secuencia larga de frames; la transcripción es corta. CTC permite al modelo emitir una etiqueta o un blank en cada frame, y luego colapsa la salida fusionando repeticiones y quitando blanks. La alineación permanece monótona, el tiempo solo avanza, y el token blank es lo que evita que una letra doble genuina colapse en una. Muchas alineaciones a nivel de frame apuntan al mismo texto final.');
     state._render();
   }
 

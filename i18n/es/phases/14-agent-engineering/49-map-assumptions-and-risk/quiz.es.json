@@ -1,0 +1,78 @@
+{
+  "lesson": "49-map-assumptions-and-risk",
+  "title": "Mapear los supuestos y resolver primero el más riesgoso",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué expone un mapa de supuestos que una hoja de ruta de funcionalidades oculta?",
+      "options": [
+        "Condiciones que deben cumplirse para que el desarrollo merezca inversión",
+        "Fechas de lanzamiento",
+        "Código fuente",
+        "Nombres de los equipos"
+      ],
+      "correct": 0,
+      "explanation": "Los supuestos sacan a la luz apuestas de valor, usabilidad, factibilidad, viabilidad y seguridad."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál supuesto es falsable?",
+      "options": [
+        "El diseño es moderno",
+        "A los usuarios les encantará",
+        "Ocho de cada diez ingenieros identifican el servicio correcto más rápido en la repetición",
+        "La funcionalidad es útil"
+      ],
+      "correct": 2,
+      "explanation": "Un supuesto falsable tiene una población, una observación y un posible fallo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué puntuar por separado el impacto, la incertidumbre y la irreversibilidad?",
+      "options": [
+        "Para garantizar el éxito",
+        "Para hacer explícita la razón del ordenamiento de riesgos",
+        "Para eliminar la subjetividad",
+        "Para crear una fórmula universal"
+      ],
+      "correct": 1,
+      "explanation": "Las dimensiones revelan por qué una incógnita debe resolverse temprano."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe apuntar el siguiente experimento?",
+      "options": [
+        "El riesgo abierto más alto con una prueba decisiva y barata",
+        "La idea más popular",
+        "La funcionalidad más fácil",
+        "La tarea más larga"
+      ],
+      "correct": 0,
+      "explanation": "El orden guiado por riesgos maximiza el aprendizaje antes del compromiso."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace que un experimento sea decisivo?",
+      "options": [
+        "Produce una demo",
+        "Cada resultado lleva a seguir construyendo",
+        "Los resultados aprobados, fallidos y ambiguos llevan a decisiones siguientes explícitas",
+        "Utiliza autoridad de producción"
+      ],
+      "correct": 2,
+      "explanation": "Una prueba debe poder cambiar de dirección."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo debería cambiar el orden de construcción cuando la reversibilidad es distinta?",
+      "options": [
+        "El trabajo irreversible siempre va primero",
+        "Solo importa el costo",
+        "No lo hace",
+        "Las pruebas reversibles deberían preceder a compromisos irreversibles de alto impacto"
+      ],
+      "correct": 3,
+      "explanation": "Aprende con seguridad antes de asumir autoridad o costos de migración."
+    }
+  ]
+}

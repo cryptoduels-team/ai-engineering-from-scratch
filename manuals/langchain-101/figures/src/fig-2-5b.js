@@ -27,10 +27,10 @@ const s1 = v => v.toFixed(1);
 
 module.exports = figure('fig-2-5b', {
   height: 432,
-  title: 'Deltas de texto enviados y recibidos en tres consumer loops v3',
-  desc: `Tres pares de filas en un eje de tiempo en segundos, run 0 de cinco por consumer loop sobre stream_events versión v3 de una run de create_agent. El modelo es Qwen3 8B con reasoning activo, en Ollama en el guest servidor x86. Enviaron unos 211 deltas de reasoning desde el primer segundo hasta cerca de ${s1(buffered.reasoningEnd)} s, luego 60 deltas de texto en unos 8.6 s. La fila superior de cada par marca cuándo se envió cada delta de texto, y la inferior cuándo el loop lo recibió. Los loops de solo texto y eventos crudos recibieron cada delta en unos pocos milisegundos; en las cinco runs sus mayores lags fueron ${allMax[0]} y ${allMax[1]} ms. El loop que lee message.reasoning primero recibió los 60 deltas de texto en ${s1(buffered.got[0])} s, hasta ${s1(lagMax(buffered))} ms después del envío. En cinco runs su primer delta de texto llegó con ${Math.min(...firstLags)} a ${Math.max(...firstLags)} ms de retraso.`,
+  title: 'Deltas de texto enviados y recibidos en tres bucles consumidores v3',
+  desc: `Tres pares de filas en un eje de tiempo en segundos, ejecución 0 de cinco por bucle consumidor sobre stream_events versión v3 de una ejecución de create_agent. El modelo es Qwen3 8B con reasoning activo, en Ollama en el guest servidor x86. Enviaron unos 211 deltas de reasoning desde el primer segundo hasta cerca de ${s1(buffered.reasoningEnd)} s, luego 60 deltas de texto en unos 8.6 s. La fila superior de cada par marca cuándo se envió cada delta de texto, y la inferior cuándo el bucle lo recibió. Los bucles de solo texto y eventos crudos recibieron cada delta en unos pocos milisegundos; en las cinco ejecuciones sus mayores lags fueron ${allMax[0]} y ${allMax[1]} ms. El bucle que lee message.reasoning primero recibió los 60 deltas de texto en ${s1(buffered.got[0])} s, hasta ${s1(lagMax(buffered))} ms después del envío. En cinco ejecuciones su primer delta de texto llegó con ${Math.min(...firstLags)} a ${Math.max(...firstLags)} ms de retraso.`,
 }, f => {
-  f.kicker(20, 26, 'consumer loop');
+  f.kicker(20, 26, 'bucle consumidor');
   order.forEach((p, k) => {
     const y = 64 + k * 92;
     f.beat(k + 1);
@@ -49,7 +49,7 @@ module.exports = figure('fig-2-5b', {
       f.rect(a, y + 60, b - a, 8, { fill: color('rose-fill'), stroke: color('rose-ink'), dash: 'dashed' });
       f.text((a + b) / 2, y + 84, `los 60 deltas esperan en la lista message.text, hasta ${s1(lagMax(p) / 1000)} s`, { size: 11, anchor: 'middle', hue: 'rose' });
     } else {
-      f.text(612, y + 72, `mayor lag ${lagMax(p).toFixed(1)} ms en esta run`, { size: 11, anchor: 'end', serif: true, hue: 'ink-soft' });
+      f.text(612, y + 72, `mayor lag ${lagMax(p).toFixed(1)} ms en esta ejecución`, { size: 11, anchor: 'end', serif: true, hue: 'ink-soft' });
     }
   });
   const axisY = 64 + 3 * 92 + 4;
@@ -60,5 +60,5 @@ module.exports = figure('fig-2-5b', {
   f.text(X0 - 24, axisY + 18, 's', { size: 11, anchor: 'end', hue: 'ink-soft' });
   f.beat(0);
   f.text(20, axisY + 44, `el reasoning se transmitió en vivo antes de ${s1(buffered.reasoningEnd)} s y no se dibuja`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, axisY + 66, `primer delta de texto con ${(Math.min(...firstLags) / 1000).toFixed(2)} a ${(Math.max(...firstLags) / 1000).toFixed(2)} s de retraso en 5 de 5 runs`, { size: 11.5, weight: 700, hue: 'rose' });
+  f.text(20, axisY + 66, `primer delta de texto con ${(Math.min(...firstLags) / 1000).toFixed(2)} a ${(Math.max(...firstLags) / 1000).toFixed(2)} s de retraso en 5 de 5 ejecuciones`, { size: 11.5, weight: 700, hue: 'rose' });
 });

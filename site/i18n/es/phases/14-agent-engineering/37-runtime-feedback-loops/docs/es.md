@@ -1,11 +1,11 @@
-# Bucles de feedback en tiempo de ejecución
+# Ciclos de retroalimentación durante la ejecución
 
 > Los agentes que no ven la salida real de los comandos adivinan. Un runner de feedback captura stdout, stderr, el código de salida y los tiempos en un registro estructurado que el siguiente turno puede leer. Así el agente reacciona a los hechos en lugar de a su propia predicción de los hechos.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 32 (Workbench mínimo), Fase 14 · 35 (Script de inicialización)
-**Time:** ~50 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 32 (Workbench mínimo), Fase 14 · 35 (Script de inicialización)
+**Tiempo:** ~50 minutos
 
 ## Objetivos de aprendizaje
 
@@ -24,12 +24,12 @@ Un runner de feedback elimina ese vacío. Cada comando pasa por el runner. Cada 
 
 ```mermaid
 flowchart LR
-  Agent[Agent Loop] --> Runner[run_with_feedback.py]
-  Runner --> Shell[subprocess]
-  Shell --> Capture[stdout / stderr / exit / duration]
+  Agent[Bucle del agente] --> Runner[run_with_feedback.py]
+  Runner --> Shell[Subproceso]
+  Shell --> Capture[stdout / stderr / código de salida / duración]
   Capture --> Record[feedback_record.jsonl]
   Record --> Agent
-  Record --> Gate[Verification Gate]
+  Record --> Gate[Control de verificación]
 ```
 
 ### Qué contiene un registro de feedback

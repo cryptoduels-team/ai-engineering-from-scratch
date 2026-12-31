@@ -1,67 +1,67 @@
-# Route and authorize as separate decisions
+# Separa las decisiones de enrutamiento y autorización
 
-> invoice refund selects billing and can use read_invoice. invoice login ties billing and access, so it escalates. A billing route requesting read_account is rejected even though that tool is valid for another specialist.
+> invoice refund elige billing y puede usar read_invoice. invoice login empata billing y access, así que escala. Una ruta de billing que pide read_account se rechaza aunque esa herramienta sea válida para otro especialista.
 
-**Type:** Build
-**Stage:** 2 of 4
-**Time:** About 2 hours
+**Tipo:** Construcción
+**Etapa:** 2 de 4
+**Tiempo:** Unas 2 horas
 
-## The useful boundary
+## Alcance práctico
 
-Count distinct domain words for billing, access and platform. Choose a route only when one domain has a unique positive score. Unknown topics and ties go to human review. Then check the selected specialist against a read-capability allowlist. A domain label never grants access to every tool.
+Cuenta las palabras de dominio distintas para billing, access y platform. Elige una ruta solo cuando un dominio tiene la única puntuación positiva. Los temas desconocidos y los empates van a revisión humana. Después contrasta el especialista seleccionado con una lista de capacidades de lectura permitidas. Una etiqueta de dominio nunca concede acceso a todas las herramientas.
 
 ```figure
 pj-support-agent-with-google-adk-2
 ```
 
-## Work the example
+## Resuelve el ejemplo
 
-invoice refund selects billing and can use read_invoice. invoice login ties billing and access, so it escalates. A billing route requesting read_account is rejected even though that tool is valid for another specialist.
+invoice refund elige billing y puede usar read_invoice. invoice login empata billing y access, así que escala. Una ruta de billing que pide read_account se rechaza aunque esa herramienta sea válida para otro especialista.
 
-Write the returned fields and the expected side-effect count before coding. Keep a second input that should fail so the successful example cannot become a hard-coded answer.
+Escribe los campos devueltos y el número esperado de efectos secundarios antes de programar. Guarda una segunda entrada que deba fallar para que el ejemplo correcto no se convierta en una respuesta fija.
 
-## Build the contract
+## Define el contrato
 
-Implement `route(text), authorize(specialist, tool) in routing.py` in your learner workspace. Preserve the exported names and continue using earlier stages rather than duplicating their policies.
+Implementa `route(text), authorize(specialist, tool) in routing.py` en tu espacio de trabajo del aprendiz. Conserva los nombres exportados y sigue usando las etapas anteriores en lugar de duplicar sus políticas.
 
-The router is a transparent keyword baseline, not a semantic model. The capability check is deterministic and independent of classification confidence. The composed workflow calls it before selecting support evidence or constructing an agent graph.
+El enrutador es una línea base transparente de palabras clave, no un modelo semántico. La comprobación de capacidades es determinista e independiente de la confianza de la clasificación. El flujo de trabajo compuesto la llama antes de seleccionar la evidencia de soporte o de construir un grafo de agentes.
 
-The starter supplies these original policy inputs. Keep them separate from the scoring algorithm so a later policy change does not require rewriting the classifier.
+El starter suministra estas entradas de política originales. Mantenlas separadas del algoritmo de puntuación para que un cambio posterior de política no obligue a reescribir el clasificador.
 
-| Specialist | Distinct lowercase words | Allowed capability |
+| Especialista | Palabras distintas en minúsculas | Capacidad permitida |
 | --- | --- | --- |
 | billing | invoice, refund, payment | read_invoice |
 | access | password, login, account | read_account |
 | platform | outage, latency, error | read_status |
 
-`route` returns one specialist name or `human`. `authorize` returns a boolean; an unknown specialist or capability returns false. Compare whole word tokens, so `payment` matches but `repayment` does not.
+`route` devuelve el nombre de un especialista o `human`. `authorize` devuelve un booleano; un especialista o una capacidad desconocidos devuelven false. Compara tokens de palabra completa, de modo que `payment` coincide pero `repayment` no.
 
-## Hints
+## Pistas
 
-Use a set of words so repeating invoice twenty times does not dominate the score. Test unknown tool names and human as a specialist. Keep ties explicit rather than choosing alphabetically.
+Usa un conjunto de palabras para que repetir invoice veinte veces no domine la puntuación. Prueba nombres de herramienta desconocidos y human como especialista. Mantén los empates explícitos en lugar de elegir por orden alfabético.
 
-## Verify your work
+## Comprueba tu trabajo
 
 ```bash
 python3 scripts/project_test.py support-agent-with-google-adk --init my-support-agent-with-google-adk
 python3 scripts/project_test.py support-agent-with-google-adk --stage 2 --path my-support-agent-with-google-adk --strict
 ```
 
-Initialize once. Cumulative tests import your workspace and preserve your earlier source. A reference-solution run verifies the teaching implementation and never grants a learner certificate. Optional SDK checks require the dependencies and commands in the project README.
+Inicializa una sola vez. Las pruebas acumulativas importan tu espacio de trabajo y conservan tu código anterior. Una ejecución de la solución de referencia verifica la implementación didáctica y nunca concede un certificado al aprendiz. Las comprobaciones opcionales del SDK requieren las dependencias y los comandos del README del proyecto.
 
-## Inspect the result
+## Examina el resultado
 
-Why would using a model to label a request still leave this authorization function necessary? What evidence would you need before adding a write capability?
+¿Por qué usar un modelo para etiquetar una solicitud dejaría igualmente necesaria esta función de autorización? ¿Qué evidencia necesitarías antes de añadir una capacidad de escritura?
 
-The completed project produces an HTML review page and support.json with the redacted ticket, selected capability, source guidance, reply or escalation and state history.
+El proyecto completo produce una página HTML de revisión y support.json con el ticket censurado, la capacidad seleccionada, la guía de origen, la respuesta o la escalada y el historial de estado.
 
 ```bash
 cd projects/support-agent-with-google-adk/solution
 python3 main.py --ticket fixtures/ticket.json --out support-output
 ```
 
-Replace the fixture with a small input from your own workflow. Keep expected outcomes and observed evidence together, then retain a separate set of cases for evaluation. Provider request tests establish serialization and control flow; they do not establish model quality.
+Sustituye la fixture por una entrada pequeña de tu propio flujo de trabajo. Conserva juntos los resultados esperados y la evidencia observada, y reserva después un conjunto aparte de casos para evaluar. Las pruebas de peticiones al proveedor establecen la serialización y el flujo de control; no establecen la calidad del modelo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://google.github.io/adk-docs/). The implementation, policy choices and examples are original.
+[Documentación oficial de la API](https://google.github.io/adk-docs/). La implementación, las decisiones de política y los ejemplos son originales.

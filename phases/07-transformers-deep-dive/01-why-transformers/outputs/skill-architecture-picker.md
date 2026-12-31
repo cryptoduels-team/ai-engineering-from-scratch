@@ -1,18 +1,18 @@
 ---
 name: sequence-architecture-picker
-description: Pick sequence architecture (RNN, transformer, SSM, hybrid) given length, throughput, and training budget.
+description: Elige una arquitectura de secuencia (RNN, transformer, SSM, híbrida) dados la longitud, el rendimiento y el presupuesto de entrenamiento.
 version: 1.0.0
 phase: 7
 lesson: 1
 tags: [transformers, architecture, rnn, ssm]
 ---
 
-Given a sequence problem (max length, batch shape, training tokens budgeted, inference latency target, device class), output:
+Dado un problema de secuencias (longitud máxima, forma del lote, tokens de entrenamiento presupuestados, latencia objetivo de inferencia, clase de dispositivo), devuelve:
 
-1. Primary architecture. One of: transformer, state-space model (Mamba/RWKV), hybrid SSM+attention, RNN. One-sentence reason tied to the dominant constraint.
-2. Context length strategy. If transformer: full attention cutoff, sliding window size, RoPE scaling factor. If SSM: scan chunk size. If RNN: hidden width.
-3. Training FLOP profile. Approximate FLOPs per token from architecture + context; note whether the spec fits the compute budget.
-4. Inference memory profile. KV cache for transformers, state size for SSMs, per-token memory for RNNs. Flag if the target device can hold a single batch of 1.
-5. Risk note. One specific failure mode that this choice is known to have at the scale of the spec (e.g. transformer OOM at 64K context on a 24GB GPU without Flash Attention).
+1. Arquitectura principal. Una de: transformer, modelo de espacio de estados (Mamba/RWKV), híbrido SSM+atención, RNN. Motivo en una frase ligado a la restricción dominante.
+2. Estrategia de longitud de contexto. Si es transformer: corte de atención completa, tamaño de ventana deslizante, factor de escalado de RoPE. Si es SSM: tamaño de bloque del scan. Si es RNN: ancho oculto.
+3. Perfil de FLOPs de entrenamiento. FLOPs aproximados por token a partir de la arquitectura y el contexto; indica si la especificación cabe en el presupuesto de cómputo.
+4. Perfil de memoria de inferencia. Caché KV para transformers, tamaño de estado para SSM, memoria por token para RNN. Marca si el dispositivo objetivo puede sostener un lote de tamaño 1.
+5. Nota de riesgo. Un modo de fallo concreto que esta elección tiene a la escala de la especificación (p. ej. OOM en un transformer con contexto de 64K en una GPU de 24 GB sin Flash Attention).
 
-Refuse to recommend a pure RNN for any training run above 1B tokens without explicitly stating the gradient-flow and parallelism penalties. Refuse to recommend a full-attention transformer for >64K context without stating the `O(N^2)` memory cost. Refuse to recommend a brand-new architecture (published <12 months ago) for production without a named fallback.
+No recomiendes una RNN pura para ningún entrenamiento de más de 1000 millones de tokens sin declinar explícitamente la penalización en flujo de gradiente y paralelismo. No recomiendes un transformer de atención completa para más de 64K de contexto sin declarar el coste de memoria `O(N^2)`. No recomiendes una arquitectura recién publicada (menos de 12 meses) en producción sin una alternativa con nombre.

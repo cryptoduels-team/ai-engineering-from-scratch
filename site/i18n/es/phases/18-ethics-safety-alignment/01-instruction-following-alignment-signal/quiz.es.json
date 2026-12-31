@@ -1,6 +1,6 @@
 {
   "lesson": "01-instruction-following-alignment-signal",
-  "title": "Instruction-Following as Alignment Signal",
+  "title": "El seguimiento de instrucciones como señal de alineación",
   "questions": [
     {
       "stage": "pre",
@@ -30,7 +30,7 @@
       "stage": "check",
       "question": "¿Contra qué protege principalmente la penalización KL en la etapa 3 de InstructGPT?",
       "options": [
-        "Olvido catastrófico de las estadísticas del tokenizer",
+        "Olvido catastrófico de las estadísticas del tokenizador",
         "El optimizador encontrando cadenas adversarias de alta recompensa que explotan el modelo de recompensa",
         "Desbordar las ventanas de contexto durante el muestreo",
         "Inestabilidad numérica en las actualizaciones de gradiente de PPO"
@@ -43,7 +43,7 @@
       "question": "¿Qué problema mitiga PPO-ptx al incluirlo en el objetivo de RL?",
       "options": [
         "El impuesto de alineación: regresión en benchmarks que RLHF no buscaba mejorar",
-        "Desajuste del tokenizer entre SFT y RM",
+        "Desajuste del tokenizador entre SFT y RM",
         "El término KL volviéndose negativo",
         "El modelo de recompensa desviándose durante PPO"
       ],

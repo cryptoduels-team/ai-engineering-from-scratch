@@ -130,7 +130,7 @@
             out += '<div class="mermaid-container">';
             out += '<div class="mermaid-block" data-mermaid-index="' + mermaidBlocks + '">';
             out += '<div class="mermaid-toolbar">';
-            out += '<button type="button" class="mermaid-btn mermaid-expand" data-mermaid-index="' + mermaidBlocks + '">Expand</button>';
+            out += '<button type="button" class="mermaid-btn mermaid-expand" data-mermaid-index="' + mermaidBlocks + '">Ampliar</button>';
             out += '</div>';
             out += '<pre class="mermaid mermaid-source" id="mermaid-' + mermaidBlocks + '">' + escapeHtml(raw) + '</pre>';
             out += '<div class="mermaid-render" id="mermaid-render-' + mermaidBlocks + '"></div>';
@@ -308,6 +308,13 @@
       }
 
       if (line.trim() === '') {
+        continue;
+      }
+
+      var image = options && options.spanishLessonPath && line.match(/^!\[([^\]]*)\]\(\.\.\/assets\/([a-zA-Z0-9_-]+\.svg)\)$/);
+      if (image && /^phases\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/.test(options.spanishLessonPath)) {
+        out += '<img class="lesson-illustration" loading="lazy" src="/i18n/es/' +
+          options.spanishLessonPath + '/assets/' + image[2] + '" alt="' + escapeAttr(image[1]) + '">';
         continue;
       }
 
@@ -625,7 +632,7 @@
 
   function codeBlockHtml(block) {
     var head = '<div class="cb-head"><span class="cb-label">' + escapeHtml(block.label) + '</span>' + (block.extra || '') +
-      (block.copy ? '<button type="button" class="cb-copy">Copy</button>' : '') + '</div>';
+      (block.copy ? '<button type="button" class="cb-copy">Copiar</button>' : '') + '</div>';
     return '<div class="cb" data-kind="' + block.kind + '"' + (block.lang ? ' data-lang="' + escapeAttr(block.lang) + '"' : '') + '>' +
       head + '<pre><code>' + block.body + '</code></pre></div>';
   }

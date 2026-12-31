@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la principal diferencia entre la profundidad relativa y la profundidad métrica?",
+      "options": [
+        "La profundidad relativa solo ofrece distancias ordenadas, sin unidades del mundo real; la profundidad métrica ofrece distancias en metros y requiere que el modelo haya aprendido la escala absoluta a partir de los datos de entrenamiento",
+        "La profundidad métrica usa una salida en escala de grises; la relativa usa color",
+        "La profundidad relativa siempre tiene menor resolución",
+        "No hay ninguna diferencia"
+      ],
+      "correct": 0,
+      "explanation": "La profundidad relativa conserva el orden y las proporciones, pero no tiene un anclaje a unidades del mundo real: una predicción de MiDaS o Depth Anything necesita alinearse antes de poder compararla con una medición de ground truth en metros. Los modelos de profundidad métrica (ZoeDepth, UniDepth, Metric3D) producen distancias calibradas a costa de ser sensibles a los intrínsecos de la cámara y a la cobertura de los datos de entrenamiento."
+    },
+    {
+      "stage": "pre",
+      "question": "Depth Anything V3 usa un encoder DINOv2 congelado más un decoder estilo DPT. ¿Por qué congelar el encoder?",
+      "options": [
+        "DINOv2 aprendería malas características de lo contrario",
+        "Congelar es un requisito legal",
+        "Ahorro de cómputo solo durante el entrenamiento",
+        "Las features auto-supervisadas de DINOv2 ya codifican estructura de escena, gradientes de textura y semántica de objetos que correlacionan con la profundidad; congelarlas permite entrenar el decoder con una cabeza pequeña sobre datos limitados con supervisión de profundidad, conservando la fuerte capacidad de generalización del encoder"
+      ],
+      "correct": 3,
+      "explanation": "Los ViT auto-supervisados como DINOv2 / DINOv3 ya tienen features que se transfieren a tareas densas con un ajuste fino mínimo. Un encoder congelado más un decoder de profundidad ligero significa que entrenas una cantidad muy pequeña de parámetros con datos de profundidad, y heredas gratis la generalización cross-domain de DINOv2 (interior, exterior, médico, satelital). El ajuste fino del backbone a veces perjudica si el dataset de profundidad es más estrecho que la distribución de preentrenamiento de DINOv2."
+    },
+    {
+      "stage": "post",
+      "question": "Para elevar un píxel (u, v) con profundidad predicha d a 3D, usas X = (u - cx) * d / fx, Y = (v - cy) * d / fy, Z = d. ¿Qué son fx, fy, cx, cy?",
+      "options": [
+        "Pesos de la función de pérdida del entrenamiento",
+        "Constantes de normalización",
+        "Intrínsecos de una cámara pinhole: distancias focales y punto principal en píxeles, obtenidos de los metadatos EXIF o de la calibración de la cámara",
+        "Pesos aprendidos por el decoder de profundidad"
+      ],
+      "correct": 2,
+      "explanation": "La fórmula de la cámara pinhole necesita los intrínsecos de la cámara. fx, fy son las distancias focales en unidades de píxel; cx, cy son el punto principal (usualmente cerca del centro de la imagen). Sin los intrínsecos solo puedes asumir un FOV genérico (~60 grados), lo cual basta para visualización pero no para medición. Muchos pipelines de 2026 estiman los intrínsecos automáticamente a partir del contenido de la imagen (Perspective Fields, UniDepth)."
+    },
+    {
+      "stage": "post",
+      "question": "Al evaluar un modelo de profundidad relativa (MiDaS, Depth Anything), ¿por qué aplicas una alineación de escala y desplazamiento antes de calcular AbsRel?",
+      "options": [
+        "Las predicciones de profundidad relativa tienen escala y offset arbitrarios; alinearlas con el ground truth mediante un ajuste por mínimos cuadrados de a * pred + b = target da una medición justa de la calidad del orden, que es lo que los modelos relativos realmente están entrenados para producir",
+        "Para inflar la puntuación de la métrica",
+        "Pytorch no puede calcular AbsRel sin alineación",
+        "Para habilitar la inferencia en GPU"
+      ],
+      "correct": 0,
+      "explanation": "Los modelos estilo MiDaS producen salidas donde solo el orden y las proporciones son significativas. Calcular AbsRel directamente sin alineación mide el desajuste de escala, no la calidad real del modelo. La alineación por mínimos cuadrados ajusta una transformación lineal que minimiza el error cuadrático; el residual después de la alineación es lo que reportas. Todos los papers de MiDaS / Depth Anything usan este protocolo."
+    },
+    {
+      "stage": "post",
+      "question": "Tu predicción de Depth Anything sobre un mostrador de recepción con frente de vidrio reporta una profundidad verosímil pero claramente incorrecta para la región de vidrio. ¿Por qué?",
+      "options": [
+        "La resolución de tu imagen es incorrecta",
+        "El modelo está dañado",
+        "El modelo se entrenó sin datos de vidrio",
+        "El vidrio, los espejos y las superficies muy reflectantes rompen las pistas monculares en las que se apoya el modelo; la red ve la textura o el contenido que hay detrás del vidrio y reporta una profundidad plausible coherente con eso, no la distancia real de la superficie de vidrio"
+      ],
+      "correct": 3,
+      "explanation": "La profundidad monocular se basa en gradientes de textura, el orden de oclusión y las pistas de perspectiva. Las superficies reflectantes o transparentes confunden todas ellas: un espejo muestra una escena con su propia profundidad; el vidrio muestra el contenido que hay detrás. El modelo completa una profundidad plausible y se equivoca con total seguridad. Este es un límite fundamental de la profundidad monocular, no un error. Se corrige combinándola con cámaras estéreo, LiDAR o de polarización cuando importan materiales como el vidrio."
+    }
+  ]
+}

@@ -2,10 +2,10 @@
 
 > Un sistema de visión de producción es una cadena de modelos y reglas cosida con contratos de datos. Las piezas ya están en esta fase; el proyecto final las conecta de extremo a extremo.
 
-**Type:** Construcción
-**Languages:** Python
-**Prerequisites:** Fase 4, Lecciones 01-15
-**Time:** ~120 minutos
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4, Lecciones 01-15
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,13 +28,13 @@ Este proyecto final monta el pipeline mínimo viable: detección + clasificació
 
 ```mermaid
 flowchart LR
-    REQ["HTTP request<br/>+ image bytes"] --> LOAD["Decode<br/>+ preprocess"]
+    REQ["Petición HTTP<br/>+ bytes de imagen"] --> LOAD["Decodificar<br/>+ preprocesar"]
     LOAD --> DET["Detector<br/>(YOLO / Mask R-CNN)"]
-    DET --> CROP["Crop + resize<br/>each detection"]
-    CROP --> CLS["Classifier<br/>(ConvNeXt-Tiny)"]
-    CLS --> AGG["Aggregate<br/>detections + classes"]
-    AGG --> SCHEMA["Pydantic<br/>validation"]
-    SCHEMA --> RESP["JSON response"]
+    DET --> CROP["Recortar + redimensionar<br/>cada detección"]
+    CROP --> CLS["Clasificador<br/>(ConvNeXt-Tiny)"]
+    CLS --> AGG["Agregar<br/>detecciones + clases"]
+    AGG --> SCHEMA["Validación<br/>Pydantic"]
+    SCHEMA --> RESP["Respuesta JSON"]
 
     REQ -.->|error| RESP
 
@@ -53,8 +53,8 @@ Cada frontera de modelo se convierte en un objeto tipado. Esto convierte los fal
 Detection(
     box: tuple[float, float, float, float],   # (x1, y1, x2, y2), absolute pixels
     score: float,                              # [0, 1]
-    class_id: int,                             # from detector's label map
-    mask_rle: Optional[str],                   # RLE string if present
+    class_id: int,                             # del mapa de etiquetas del detector
+    mask_rle: Optional[str],                   # cadena RLE, si existe
 )
 
 PipelineResult(
@@ -223,14 +223,14 @@ Cada interfaz está tipada. Cada camino de fallo tiene una decisión de gestión
 from torchvision.models.detection import maskrcnn_resnet50_fpn_v2
 from torchvision.models import convnext_tiny
 
-# Use ImageNet-pretrained weights for a realistic pipeline without training
+# Usa pesos preentrenados en ImageNet para un pipeline realista sin entrenar el modelo
 detector = maskrcnn_resnet50_fpn_v2(weights="DEFAULT")
 classifier = convnext_tiny(weights="DEFAULT")
 class_names = [f"imagenet_class_{i}" for i in range(1000)]
 
 pipe = VisionPipeline(detector, classifier, class_names)
 
-# Smoke test with a synthetic image
+# Prueba básica con una imagen sintética
 test_image = (np.random.rand(400, 600, 3) * 255).astype(np.uint8)
 result = pipe.run(test_image, image_id="demo")
 print(result.model_dump_json(indent=2)[:500])
@@ -243,7 +243,7 @@ from fastapi import FastAPI, UploadFile, HTTPException
 from io import BytesIO
 
 app = FastAPI()
-pipe = None  # initialised on startup
+pipe = None  # se inicializa al arrancar
 
 @app.on_event("startup")
 def load():
@@ -350,5 +350,5 @@ Esta lección produce:
 
 - [Full Stack Deep Learning — Deploying Models](https://fullstackdeeplearning.com/course/2022/lecture-5-deployment/) — la visión general canónica del despliegue de ML en producción
 - [BentoML docs](https://docs.bentoml.com) — framework de servicio con batching, versionado y métricas
-- [torchserve docs](https://pytorch.org/serve/) — la librería oficial de servicio de PyTorch
+- [torchserve docs](https://pytorch.org/serve/) — la biblioteca oficial de servicio de PyTorch
 - [NVIDIA Triton Inference Server](https://developer.nvidia.com/triton-inference-server) — servicio de alto rendimiento con batching y soporte multi-modelo

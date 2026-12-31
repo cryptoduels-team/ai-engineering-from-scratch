@@ -1,46 +1,46 @@
 ---
 name: skill-anchor-designer
-description: Given a dataset of ground-truth boxes, run k-means on (w, h) and return anchor sets per FPN level plus coverage statistics
+description: Dado un dataset de cajas ground-truth, ejecuta k-means sobre (w, h) y devuelve conjuntos de anchors por nivel FPN más estadísticas de cobertura
 version: 1.0.0
 phase: 4
 lesson: 6
 tags: [computer-vision, detection, anchors, kmeans]
 ---
 
-# Anchor Designer
+# Diseñador de anclas
 
-Anchors are the single most dataset-specific hyperparameter in an anchor-based detector. Default COCO anchors underperform on cell-culture images, satellite tiles, or small-object surveillance. This skill derives anchors that actually match the target data.
+Las anclas son el hiperparámetro más específico del conjunto de datos en un detector basado en anclas. Las anclas COCO por defecto rinden mal en imágenes de cultivo celular, teselas satelitales o vigilancia de objetos pequeños. Esta skill deriva anclas que realmente coinciden con los datos objetivo.
 
-## When to use
+## Cuándo usarla
 
-- Before a first training run on a new dataset.
-- When recall on very small or very large objects is weak on an otherwise healthy model.
-- After a major dataset expansion where box size distribution may have shifted.
+- Antes de una primera ejecución de entrenamiento en un conjunto de datos nuevo.
+- Cuando el recall de objetos muy pequeños o muy grandes es débil en un modelo por lo demás saludable.
+- Después de una expansión mayor del conjunto de datos en la que la distribución de tamaños de caja puede haberse desplazado.
 
-## Inputs
+## Entradas
 
-- `boxes`: numpy array of shape (N, 4) in either `(cx, cy, w, h)` or `(x1, y1, x2, y2)` format; at least 1000 positive boxes recommended.
-- `num_anchors_per_level`: usually 3.
-- `num_fpn_levels`: usually 3 (P3, P4, P5) or 4.
-- `input_size`: training-resolution HxW.
-- Optional `strides`: per-level strides; when omitted, take the first `num_fpn_levels` entries of `[8, 16, 32, 64]`. Pass a longer or shorter array explicitly if the detector's FPN has different strides.
+- `boxes`: arreglo de numpy con forma (N, 4) en formato `(cx, cy, w, h)` o `(x1, y1, x2, y2)`; se recomiendan al menos 1000 cajas positivas.
+- `num_anchors_per_level`: normalmente 3.
+- `num_fpn_levels`: normalmente 3 (P3, P4, P5) o 4.
+- `input_size`: resolución de entrenamiento HxW.
+- Opcional `strides`: strides por nivel; si se omite, toma las primeras `num_fpn_levels` entradas de `[8, 16, 32, 64]`. Pasa explícitamente un arreglo más largo o más corto si el FPN del detector usa otros strides.
 
-## Steps
+## Pasos
 
-1. **Normalise boxes** to `(w, h)` pairs in pixel units at `input_size`. Drop any with w or h < 2 pixels.
+1. **Normaliza las cajas** a pares `(w, h)` en unidades de píxel a `input_size`. Descarta cualquiera con w o h < 2 píxeles.
 
-2. **Run k-means** on `(w, h)` pairs, with `k = num_anchors_per_level * num_fpn_levels`. Use `1 - IoU(box, cluster)` as the distance function, not Euclidean distance — Euclidean on `(w, h)` collapses thin tall boxes and square boxes together. All boxes contribute equally (unweighted); if you have a class-imbalanced dataset and want larger-box recall, repeat rare-class boxes in the input array rather than passing a weight vector.
+2. **Ejecuta k-means** sobre los pares `(w, h)`, con `k = num_anchors_per_level * num_fpn_levels`. Usa `1 - IoU(box, cluster)` como función de distancia, no la distancia euclidiana: la euclidiana sobre `(w, h)` colapsa juntas las cajas altas y delgadas con las cuadradas. Todas las cajas contribuyen por igual (sin ponderación); si tienes un conjunto de datos desbalanceado entre clases y quieres mayor recall de cajas grandes, repite las cajas de clases raras en el arreglo de entrada en lugar de pasar un vector de pesos.
 
-3. **Sort clusters by area** ascending. Split into `num_fpn_levels` groups of `num_anchors_per_level`. Smallest areas go to the highest-resolution level (smallest stride).
+3. **Ordena los clústeres por área** de forma ascendente. Divídelos en `num_fpn_levels` grupos de `num_anchors_per_level`. Las áreas más pequeñas van al nivel de mayor resolución (el stride más pequeño).
 
-4. **Compute coverage statistics** per level:
-   - `median IoU` of each ground-truth box to its best anchor at that level.
-   - `recall@IoU=0.5` — percentage of boxes whose best anchor has IoU >= 0.5.
-   - `area coverage` — fraction of boxes whose area falls within `[anchor_min_area / 4, anchor_max_area * 4]` of the level.
+4. **Calcula estadísticas de cobertura** por nivel:
+   - `median IoU` de cada caja de verdad de referencia con su mejor ancla en ese nivel.
+   - `recall@IoU=0.5`: porcentaje de cajas cuya mejor ancla tiene IoU >= 0.5.
+   - `area coverage`: fracción de cajas cuya área cae dentro de `[anchor_min_area / 4, anchor_max_area * 4]` del nivel.
 
-5. **Report per-level anchors** and flag levels where `recall@IoU=0.5 < 0.9`; that level's anchors do not match the data well and should be retuned or the number of anchors per level increased.
+5. **Reporta las anclas por nivel** y marca los niveles donde `recall@IoU=0.5 < 0.9`; las anclas de ese nivel no coinciden bien con los datos y deben reajustarse o aumentar el número de anclas por nivel.
 
-## Report format
+## Formato del informe
 
 ```
 [anchor-designer]
@@ -65,10 +65,10 @@ Anchors are the single most dataset-specific hyperparameter in an anchor-based d
   recommendation:         <one sentence if any level flagged>
 ```
 
-## Rules
+## Reglas
 
-- Always use IoU-based distance; Euclidean k-means produces visually reasonable but empirically worse anchors.
-- Sort clusters by area, then assign to levels in ascending order.
-- When `num_anchors_per_level = 1`, skip k-means entirely: split boxes into `num_fpn_levels` bins by area quantile (e.g. terciles for 3 levels), and set each level's anchor to the per-bin median (w, h). This is more robust than running k-means with `k = num_fpn_levels` on small datasets.
-- Never output negative anchor dimensions; clamp at 1.
-- If the dataset has < 200 boxes, warn the user that anchor search is unreliable and recommend using default COCO anchors plus more training data.
+- Usa siempre distancia basada en IoU; el k-means euclidiano produce anclas visualmente razonables pero empíricamente peores.
+- Ordena los clústeres por área y luego asígnalos a los niveles en orden ascendente.
+- Cuando `num_anchors_per_level = 1`, omite k-means por completo: divide las cajas en `num_fpn_levels` contenedores por cuantil de área (p. ej., terciles para 3 niveles) y fija el ancla de cada nivel a la mediana (w, h) por contenedor. Esto es más robusto que ejecutar k-means con `k = num_fpn_levels` en conjuntos de datos pequeños.
+- Nunca emitas dimensiones de ancla negativas; acota a 1.
+- Si el conjunto de datos tiene < 200 cajas, advierte al usuario de que la búsqueda de anclas no es confiable y recomienda usar las anclas COCO por defecto más más datos de entrenamiento.

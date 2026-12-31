@@ -1,20 +1,20 @@
-# Resolve dependencies before execution
+# Resuelve las dependencias antes de ejecutar
 
-**Stage 3 of 4.** Typescript. Plan about 2 hours.
+**Etapa 3 de 4.** Typescript. Calcula unas 2 horas.
 
-Use depth-first traversal with separate active and visited sets. Active membership catches a cycle; visited membership avoids duplicate execution through a diamond. Validate permission requirements on dependencies as well as the selected skill. Emit dependencies before their consumers and reject unknown dependency ids instead of silently skipping work.
+Usa un recorrido en profundidad con conjuntos separados de nodos activos y visitados. La pertenencia a activos detecta un ciclo; la pertenencia a visitados evita la ejecución duplicada en un diamante. Valida los requisitos de permisos tanto en las dependencias como en la habilidad seleccionada. Emite las dependencias antes que sus consumidores y rechaza los ids de dependencia desconocidos en lugar de omitir trabajo en silencio.
 
-The boundary for this stage is `plan`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `plan`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta cada etapa contra el mismo espacio de trabajo.
 
 ```figure
 pj-skill-router-3
 ```
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Tool schema design](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Complete [stage 2](../../02-score/docs/en.md) first.
+Antes de programar, revisa [Objetos y tipos en TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Diseño de esquemas de herramientas](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Completa primero la [etapa 2](../../02-score/docs/en.md).
 
-Selecting release-review first requires check-tests. A depth-first traversal emits dependencies before the selected skill and validates permissions throughout the graph. A denied dependency blocks the whole plan.
+Seleccionar release-review requiere primero check-tests. Un recorrido en profundidad emite las dependencias antes que la habilidad seleccionada y valida los permisos en todo el grafo. Una dependencia denegada bloquea el plan completo.
 
 ```text
 release-review requires check-tests
@@ -22,18 +22,18 @@ allowed=[read]
 plan=[check-tests,release-review]
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Track active and visited sets separately: active finds cycles, visited prevents repeated execution. Do not append a parent before its dependencies.
+Rastrea los conjuntos de activos y visitados por separado: los activos encuentran ciclos, los visitados impiden la ejecución repetida. No agregues un padre antes que sus dependencias.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-router --stage 3 --path learning-artifacts/skill-router
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What would happen if check-tests secretly required a network permission?
+¿Qué ocurriría si check-tests requiriera en secreto un permiso de red?

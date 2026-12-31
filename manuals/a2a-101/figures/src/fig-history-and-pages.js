@@ -18,8 +18,8 @@ const tasks = [
 ];
 
 const pages = [
-  { first: 0, count: 2, title: 'página 1', sub: 'retorna cursor 1', dash: undefined, hue: 'indigo' },
-  { first: 2, count: 2, title: 'página 2', sub: 'retorna cursor 2', dash: undefined, hue: 'indigo' },
+  { first: 0, count: 2, title: 'página 1', sub: ['devuelve el cursor 1'], dash: undefined, hue: 'indigo' },
+  { first: 2, count: 2, title: 'página 2', sub: ['devuelve el cursor 2'], dash: undefined, hue: 'indigo' },
   { first: 4, count: 1, title: 'no pedida', sub: null, dash: 'dashed', hue: 'grey' },
 ];
 
@@ -29,10 +29,10 @@ const taskY = index => 280 + index * 24;
 module.exports = figure('fig-history-and-pages', {
   height: 452,
   title: 'Régimen de historial y páginas de lista',
-  desc: 'Arriba: el historial almacenado de la tarea de review e5c95b09, cuatro mensajes de history[0] a history[3], más el status message 2 findings, que nunca es parte del historial. Con historyLength sin definir GetTask retorna los cuatro mensajes, con historyLength 1 solo history[3], y con historyLength 0 ningún campo history. Abajo: las cinco tareas de test-runner ordenadas por status timestamp, la más reciente primero. ListTasks con pageSize 2 retorna f22ed7af y 8ae21dcb, luego 728ba084 y d0c28826, y cada página termina con un cursor opaco para la siguiente. La quinta tarea, 3d8f7801, no fue pedida. Ninguna página lleva artifacts ni historial. Una tercera llamada filtra por TASK_STATE_CANCELED sin historyLength y obtiene f22ed7af con su historial completo.',
+  desc: 'Arriba: el historial almacenado de la tarea de review e5c95b09, cuatro mensajes de history[0] a history[3], más el status message 2 findings, que nunca es parte del historial. Con historyLength sin definir GetTask devuelve los cuatro mensajes, con historyLength 1 solo history[3], y con historyLength 0 ningún campo history. Abajo: las cinco tareas de test-runner ordenadas por status timestamp, la más reciente primero. ListTasks con pageSize 2 devuelve f22ed7af y 8ae21dcb, luego 728ba084 y d0c28826, y cada página termina con un cursor opaco para la siguiente. La quinta tarea, 3d8f7801, no fue pedida. Ninguna página lleva artifacts ni historial. Una tercera llamada filtra por TASK_STATE_CANCELED sin historyLength y obtiene f22ed7af con su historial completo.',
 }, f => {
   f.kicker(20, 16, 'A · historial');
-  f.text(126, 16, 'GetTask sobre la tarea de review e5c95b09, guardada por code-reviewer', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(126, 16, 'GetTask · tarea de review e5c95b09, guardada por code-reviewer', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(560, 16, 'historyLength', { size: 11, anchor: 'middle', hue: 'ink-mute' });
   f.text(530, 36, 'sin definir', { size: 11, anchor: 'middle', hue: 'ink-soft' });
   f.text(590, 36, '1', { size: 11, anchor: 'middle', hue: 'ink-soft' });
@@ -55,10 +55,10 @@ module.exports = figure('fig-history-and-pages', {
   f.beat(2);
   f.rect(20, 148, 600, 24, { fill: color('blue-fill'), stroke: color('blue-ink') });
   f.text(30, 164, 'status.message', { size: 11, hue: 'blue' });
-  f.text(184, 164, '2 findings, retornados siempre, nunca en el historial', { size: 11, serif: true });
+  f.text(184, 164, '2 findings, devueltos siempre, nunca en el historial', { size: 11, serif: true });
 
   f.beat(3);
-  f.text(30, 192, 'mensajes de historial retornados', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(30, 192, 'mensajes de historial devueltos', { size: 11, serif: true, hue: 'ink-soft' });
   history.forEach((row, index) => f.dot(530, rowY(index) + 12, { r: 3.5 }));
   f.dot(530, 160, { r: 3.5 });
   f.text(530, 192, '4', { size: 12, anchor: 'middle', weight: 700 });

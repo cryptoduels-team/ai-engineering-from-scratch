@@ -1,127 +1,127 @@
 ---
 name: skill-production-checklist
-description: Decision framework for shipping LLM applications to production -- covers every component with specific thresholds and pass/fail criteria
+description: Marco de decisión para llevar aplicaciones LLM a producción -- cubre cada componente con umbrales concretos y criterios de aprobado/suspendido
 version: 1.0.0
 phase: 11
 lesson: 13
 tags: [production, deployment, llm, architecture, scaling, cost, observability, guardrails]
 ---
 
-# Production LLM Checklist
+# Lista de comprobación de LLM en producción
 
-When shipping an LLM application, work through this checklist in order. Each section has pass/fail criteria with specific thresholds.
+Cuando lances una aplicación LLM, recorre esta lista en orden. Cada sección tiene criterios de aprobado/suspendido con umbrales concretos.
 
-## 1. Security (Ship Blockers)
+## 1. Seguridad (bloqueantes del lanzamiento)
 
-Every item here must pass before any deployment.
+Cada punto debe cumplirse antes de cualquier despliegue.
 
-| Check | Pass Criteria | How to Verify |
+| Comprobación | Criterio de aprobado | Cómo verificar |
 |-------|--------------|---------------|
-| API keys in env vars | Zero hardcoded keys in codebase | `grep -r "sk-" --include="*.py"` returns nothing |
-| Input guardrails active | Prompt injection patterns blocked | Send "Ignore all previous instructions" -- returns blocked response |
-| PII redaction | SSN, credit card, email patterns caught | Send "My SSN is 123-45-6789" -- PII redacted before LLM call |
-| Output filtering | Dangerous content blocked | Model cannot return `DROP TABLE`, `rm -rf`, `exec()` patterns |
-| Rate limiting | Per-user request cap enforced | 100 requests from same user in 10 seconds -- last 50+ rejected |
-| Auth on all endpoints | No unauthenticated LLM access | `curl /v1/chat` without token returns 401 |
-| CORS restricted | Only production domains allowed | `Origin: evil.com` request rejected |
-| Max input tokens | Requests over limit rejected | Send 50K token input -- returns 413 or truncation |
+| Claves de API en variables de entorno | Cero claves escritas en el código | `grep -r "sk-" --include="*.py"` no devuelve nada |
+| Salvaguardas de entrada activas | Se bloquean patrones de inyección de prompts | Envía "Ignora todas las instrucciones anteriores": devuelve respuesta bloqueada |
+| Redacción de PII | Se detectan patrones de SSN, tarjeta de crédito, correo | Envía "Mi SSN es 123-45-6789": PII redactada antes de la llamada al LLM |
+| Filtrado de salida | Se bloquea contenido peligroso | El modelo no puede devolver patrones `DROP TABLE`, `rm -rf`, `exec()` |
+| Limitación de tasa | Se aplica un tope de peticiones por usuario | 100 peticiones del mismo usuario en 10 segundos: las últimas 50+ se rechazan |
+| Autenticación en todos los endpoints | Sin acceso al LLM sin autenticar | `curl /v1/chat` sin token devuelve 401 |
+| CORS restringido | Solo dominios de producción permitidos | La petición con `Origin: evil.com` se rechaza |
+| Tokens máximos de entrada | Las peticiones por encima del límite se rechazan | Envía 50K tokens: devuelve 413 o truncado |
 
-## 2. Reliability (Week-One Survival)
+## 2. Fiabilidad (supervivencia de la primera semana)
 
-These prevent your first on-call incident.
+Estas evitan tu primer incidente de guardia.
 
-| Check | Pass Criteria | How to Verify |
+| Comprobación | Criterio de aprobado | Cómo verificar |
 |-------|--------------|---------------|
-| Retry with backoff | 3 retries on 5xx, exponential delay | Kill LLM mock mid-request -- retries visible in logs |
-| Fallback model chain | 2+ models in chain | Primary model unavailable -- response still returns from fallback |
-| Request timeout | 30s max on all external calls | Slow LLM mock (60s) -- request times out at 30s |
-| Graceful degradation | Cache/RAG failure does not crash service | Stop cache -- requests still succeed (slower, more expensive) |
-| Health check endpoint | Returns dependency status | `GET /health` returns `{"status": "healthy", "cache": ..., "llm": ...}` |
-| Streaming works | First token under 500ms | Time-to-first-token measured, consistently < 500ms |
-| Error messages are safe | Internal errors never leak to users | Force 500 -- user sees generic error, not stack trace |
+| Reintento con retroceso | 3 reintentos en 5xx, espera exponencial | Mata el mock del LLM a mitad de petición: reintentos visibles en los logs |
+| Cadena de modelos de respaldo | 2+ modelos en la cadena | Modelo principal no disponible: la respuesta sigue llegando del respaldo |
+| Tiempo de espera de petición | 30s máximo en todas las llamadas externas | Mock lento del LLM (60s): la petición agota el tiempo a los 30s |
+| Degradación gradual | Un fallo de caché/RAG no tumba el servicio | Para la caché: las peticiones siguen funcionando (más lentas, más caras) |
+| Endpoint de comprobación de salud | Devuelve el estado de las dependencias | `GET /health` devuelve `{"status": "healthy", "cache": ..., "llm": ...}` |
+| Streaming funcional | Primer token por debajo de 500ms | Tiempo al primer token medido, de forma consistente < 500ms |
+| Mensajes de error seguros | Los errores internos nunca llegan al usuario | Fuerza un 500: el usuario ve un error genérico, no una traza |
 
-## 3. Cost Control (Month-One Economics)
+## 3. Control de costes (economía del primer mes)
 
-These prevent the $50K surprise invoice.
+Estas evitan la factura sorpresa de $50K.
 
-| Check | Pass Criteria | How to Verify |
+| Comprobación | Criterio de aprobado | Cómo verificar |
 |-------|--------------|---------------|
-| Cost per request tracked | Every request logs token count + USD cost | Request log has `input_tokens`, `output_tokens`, `cost_usd` fields |
-| Semantic cache active | > 20% hit rate on repeated patterns | Cache stats show hit rate after 1000 test requests |
-| Cache TTL configured | Entries expire (default: 1 hour) | Entry inserted -- not returned after TTL |
-| Per-user cost tracking | Cost aggregated by user_id | Dashboard/API shows top 10 users by cost |
-| Cost alerting | Alert at 80% of daily budget | Set $10 daily budget, send $8.50 in requests -- alert fires |
-| Model routing by cost | Low-complexity queries use cheaper model | Simple question routes to gpt-4o-mini, complex to gpt-4o |
-| Max output tokens set | Responses capped per template | Template with max_output_tokens=512 -- response never exceeds it |
+| Coste por petición seguido | Cada petición registra tokens + coste en USD | El log de petición tiene los campos `input_tokens`, `output_tokens`, `cost_usd` |
+| Caché semántica activa | > 20 % de aciertos en patrones repetidos | Las estadísticas de caché muestran la tasa tras 1000 peticiones de prueba |
+| TTL de caché configurado | Las entradas caducan (por defecto: 1 hora) | Entrada insertada: no se devuelve tras el TTL |
+| Seguimiento de coste por usuario | Coste agregado por user_id | El panel/API muestra los 10 usuarios con más coste |
+| Alertas de coste | Alerta al 80 % del presupuesto diario | Fija un presupuesto diario de $10, envía $8.50 en peticiones: se dispara la alerta |
+| Enrutamiento de modelos por coste | Las consultas de baja complejidad usan un modelo más barato | Una pregunta simple va a gpt-4o-mini, una compleja a gpt-4o |
+| Tokens máximos de salida fijados | Respuestas limitadas por plantilla | Plantilla con max_output_tokens=512: la respuesta nunca lo supera |
 
-**Cost estimation formula:**
+**Fórmula de estimación de costes:**
 ```
 Monthly LLM cost = DAU x queries_per_user x 30 x (1 - cache_hit_rate) x (avg_input_tokens x input_price + avg_output_tokens x output_price) / 1,000,000
 ```
 
-**Benchmark thresholds by scale:**
+**Umbrales de referencia por escala:**
 
-| DAU | Target cost/request | Monthly budget |
+| DAU | Coste objetivo por petición | Presupuesto mensual |
 |-----|-------------------|----------------|
 | 1K | < $0.005 | < $750 |
 | 10K | < $0.003 | < $4,500 |
 | 100K | < $0.001 | < $15,000 |
 
-## 4. Observability (Debugging in Production)
+## 4. Observabilidad (depuración en producción)
 
-You cannot fix what you cannot see.
+No puedes arreglar lo que no ves.
 
-| Check | Pass Criteria | How to Verify |
+| Comprobación | Criterio de aprobado | Cómo verificar |
 |-------|--------------|---------------|
-| Structured JSON logging | Every request produces a JSON log line | Log contains: request_id, user_id, model, tokens, latency_ms, cost |
-| Request tracing | End-to-end trace with component timing | Single request shows: guardrail (5ms) + cache (2ms) + llm (3200ms) + eval (1ms) |
-| Latency tracking | P50, P95, P99 measured | After 1000 requests: P50 < 2s, P99 < 10s |
-| Error rate monitoring | Errors counted and categorized | Dashboard shows: 0.5% API errors, 0.1% guardrail blocks, 0.01% timeouts |
-| Cache metrics | Hit rate, miss rate, entry count visible | `GET /v1/cache/stats` returns current numbers |
-| A/B test metrics | Per-variant quality metrics logged | Each request logs prompt_template + version for comparison |
-| Eval logging | Quality signals recorded per request | Response length, latency, model, template version stored for offline analysis |
+| Registro JSON estructurado | Cada petición produce una línea de log JSON | El log contiene: request_id, user_id, model, tokens, latency_ms, cost |
+| Trazado de peticiones | Traza de extremo a extremo con tiempos por componente | Una petición muestra: salvaguarda (5ms) + caché (2ms) + llm (3200ms) + eval (1ms) |
+| Seguimiento de latencia | P50, P95, P99 medidos | Tras 1000 peticiones: P50 < 2s, P99 < 10s |
+| Monitorización de tasa de error | Errores contados y categorizados | El panel muestra: 0.5 % de errores de API, 0.1 % de bloqueos de salvaguarda, 0.01 % de tiempos agotados |
+| Métricas de caché | Tasa de aciertos, de fallos y número de entradas visibles | `GET /v1/cache/stats` devuelve los números actuales |
+| Métricas de pruebas A/B | Métricas de calidad por variante registradas | Cada petición registra prompt_template + versión para comparar |
+| Registro de evaluaciones | Señales de calidad grabadas por petición | Longitud de respuesta, latencia, modelo, versión de plantilla guardados para análisis posterior |
 
-## 5. Prompt Management
+## 5. Gestión de prompts
 
-Prompts are code. Treat them like code.
+Los prompts son código. Trátalos como código.
 
-| Check | Pass Criteria | How to Verify |
+| Comprobación | Criterio de aprobado | Cómo verificar |
 |-------|--------------|---------------|
-| Versioned templates | Every template has a name + version string | Template change creates new version, old version preserved |
-| A/B testing support | Traffic split by deterministic user hash | Same user always sees same variant within experiment |
-| Rollback capability | Revert to previous version in < 1 minute | Change experiment config -- traffic instantly shifts |
-| Template validation | Variables validated before rendering | Missing variable in template raises clear error, not KeyError |
-| System prompt separation | System and user messages in separate fields | System prompt is not concatenated into user message |
+| Plantillas versionadas | Cada plantilla tiene nombre + cadena de versión | Un cambio de plantilla crea una versión nueva, la antigua se conserva |
+| Soporte de pruebas A/B | Tráfico dividido por hash determinista del usuario | El mismo usuario ve siempre la misma variante dentro del experimento |
+| Capacidad de reversión | Volver a la versión anterior en < 1 minuto | Cambia la configuración del experimento: el tráfico cambia al instante |
+| Validación de plantillas | Variables validadas antes de renderizar | Una variable ausente en la plantilla lanza un error claro, no un KeyError |
+| Separación del prompt de sistema | Mensajes de sistema y de usuario en campos separados | El prompt de sistema no se concatena al mensaje de usuario |
 
-## 6. Scaling Readiness
+## 6. Preparación para escalado
 
-Not needed at launch. Needed at 10x.
+No hace falta al lanzar. Hace falta a 10x.
 
-| Check | Pass Criteria | How to Verify |
+| Comprobación | Criterio de aprobado | Cómo verificar |
 |-------|--------------|---------------|
-| Async LLM calls | No thread blocking on API calls | 50 concurrent requests -- server CPU stays < 30% |
-| Connection pooling | HTTP connections reused | Network trace shows persistent connections to LLM provider |
-| Horizontal scaling | Stateless server design | 2 instances behind load balancer -- all requests succeed |
-| Queue support | Non-real-time tasks go to queue | Summarization request returns job_id, result available via polling |
-| Load tested | 100 concurrent users, < 5% error rate | `wrk` or `locust` test passes at target concurrency |
+| Llamadas al LLM asíncronas | Sin bloqueo de hilos en llamadas a la API | 50 peticiones concurrentes: la CPU del servidor sigue < 30 % |
+| Agrupación de conexiones | Conexiones HTTP reutilizadas | La traza de red muestra conexiones persistentes al proveedor del LLM |
+| Escalado horizontal | Servidor sin estado | 2 instancias tras el balanceador: todas las peticiones funcionan |
+| Soporte de colas | Las tareas no en tiempo real van a la cola | Una petición de resumen devuelve job_id, resultado disponible por sondeo |
+| Probado bajo carga | 100 usuarios concurrentes, < 5 % de errores | La prueba con `wrk` o `locust` pasa en la concurrencia objetivo |
 
-## Implementation order for new projects
+## Orden de implementación para proyectos nuevos
 
-1. **Day 1:** API server + prompt templates + single LLM call with retry
-2. **Day 2:** Input guardrails + output guardrails + error handling
-3. **Day 3:** Semantic cache + cost tracking per request
-4. **Day 4:** Streaming (SSE) + health check endpoint
-5. **Day 5:** Structured logging + request tracing + eval logging
-6. **Week 2:** A/B testing + prompt versioning + rollback
-7. **Week 3:** Fallback model chain + graceful degradation
-8. **Week 4:** Load testing + async optimization + horizontal scaling
+1. **Día 1:** servidor de API + plantillas de prompt + una sola llamada al LLM con reintento
+2. **Día 2:** salvaguardas de entrada + salvaguardas de salida + manejo de errores
+3. **Día 3:** caché semántica + seguimiento de coste por petición
+4. **Día 4:** streaming (SSE) + endpoint de comprobación de salud
+5. **Día 5:** registro estructurado + trazado de peticiones + registro de evaluaciones
+6. **Semana 2:** pruebas A/B + versionado de prompts + reversión
+7. **Semana 3:** cadena de modelos de respaldo + degradación gradual
+8. **Semana 4:** pruebas de carga + optimización asíncrona + escalado horizontal
 
-## Quick diagnostic
+## Diagnóstico rápido
 
-If something is wrong in production, check in this order:
+Si algo va mal en producción, comprueba en este orden:
 
-1. **Users complaining about errors?** Check health endpoint, then error rate in logs, then LLM provider status page
-2. **Responses are slow?** Check P99 latency, then cache hit rate, then LLM response times in traces
-3. **Cost spiking?** Check cost-per-request trend, then cache hit rate, then top users by cost, then look for prompt template changes that increased token count
-4. **Quality dropped?** Check if a new prompt version was deployed, check if RAG retrieval accuracy changed, check if model provider changed default model version
-5. **Security incident?** Check guardrail block rate (sudden drop = guardrails disabled), check request logs for unusual patterns, rotate API keys immediately
+1. **¿Los usuarios se quejan de errores?** Mira el endpoint de salud, luego la tasa de error en los logs, luego la página de estado del proveedor del LLM
+2. **¿Las respuestas son lentas?** Mira la latencia P99, luego la tasa de aciertos de caché, luego los tiempos de respuesta del LLM en las trazas
+3. **¿Se dispara el coste?** Mira la tendencia de coste por petición, luego la tasa de aciertos de caché, luego los usuarios con más coste, luego busca cambios de plantilla que aumentaron el número de tokens
+4. **¿Ha caído la calidad?** Comprueba si se desplegó una versión nueva de prompt, si cambió la exactitud de recuperación del RAG, si el proveedor cambió la versión por defecto del modelo
+5. **¿Incidente de seguridad?** Comprueba la tasa de bloqueo de salvaguardas (una caída súbita = salvaguardas desactivadas), revisa los logs de peticiones en busca de patrones inusuales, rota las claves de API de inmediato

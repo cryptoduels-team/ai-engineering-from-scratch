@@ -1,10 +1,10 @@
 title: la brecha con y sin replay de sampling, 12 steps, un seed
 source: manuals/miles-101/sections/4-4-lower-the-logprob-gap.md
-lines: 64-67
+lines: 66-69
 lang: text
 note: La segunda run evaluó cada token sobre el set retenido también en el trainer.
 ---
-| Run, 12 steps, seed 1 | Median gap | Lowest and highest step | Median reward |
+| Run, 12 pasos, semilla 1 | Brecha mediana | Paso más bajo y más alto | Reward mediano |
 |---|---|---|---|
-| No top-p or top-k | 0.0153 | 0.0150 to 0.0159 | 0.66 |
-| Top-p 0.95, top-k 64 | 0.0135 | 0.0128 to 0.0141 | 0.68 |
+| Sin top-p ni top-k | 0.0153 | 0.0150 a 0.0159 | 0.66 |
+| Top-p 0.95, top-k 64 | 0.0135 | 0.0128 a 0.0141 | 0.68 |

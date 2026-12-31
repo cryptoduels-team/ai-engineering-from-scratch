@@ -2,10 +2,10 @@
 
 > El panorama de doble uso de 2026, dominio por dominio. Bio/química: la Lección 17 cubre WMDP; el ensayo de Anthropic sobre adquisición de armas biológicas (2.53x de uplift) y la advertencia del Preparedness Framework v2 de OpenAI de abril de 2025 ("a punto de ayudar de manera significativa a los novatos a crear amenazas biológicas conocidas") marcan el punto de inflexión. Ciber (informe de Anthropic de noviembre de 2025): actores estatales vinculados a China usaron la herramienta de codificación agéntica de Claude para automatizar hasta el 90% de una campaña de ciberataque, con intervención humana solo en 4-6 pasos; el piloto de "trusted access" de OpenAI da acceso a capacidades a organizaciones de seguridad verificadas para trabajo defensivo de doble uso. Erosión de la brecha de ejecución en química/bio: la defensa clásica era "el acceso a la información por sí solo es insuficiente". Los modelos frontera con visión (GPT-5.2, Gemini 3 Pro, Claude Opus 4.5, Grok 4.1) pueden observar video de laboratorio húmedo y aportar corrección en tiempo real. Diciembre de 2025: OpenAI mostró a GPT-5 iterando sobre experimentos de laboratorio húmedo, logrando una mejora de eficiencia de 79x mediante optimización de protocolos impulsada por IA. Patrón novato-vs-experto: la IA aporta mayor uplift relativo a los novatos pero mayor capacidad absoluta a los expertos.
 
-**Type:** Aprendizaje
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 18 · 17 (WMDP), Fase 18 · 18 (marcos de seguridad), Fase 18 · 28 (ecosistema)
-**Time:** ~75 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 18 · 17 (WMDP), Fase 18 · 18 (marcos de seguridad), Fase 18 · 28 (ecosistema)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

@@ -7,8 +7,8 @@ const zoom = t => 40 + t * 40;
 
 module.exports = figure('fig-8-2b', {
   height: 338,
-  title: 'Un restart de node, y lo que regresó el actor r1',
-  desc: 'Una línea de tiempo de un restart de node kind. La API de Kubernetes responde de nuevo tras 8 segundos y todos los pods corren tras 147 segundos. La primera petición al actor r1 entonces regresa 500, la segunda regresa 503 porque el actor está crashed, y tras un revert la tercera espera 5.06 segundos y regresa 503 porque ningún worker tiene espacio. Una petición 78 segundos después regresa 200.',
+  title: 'Un reinicio de node, y lo que devolvió el actor r1',
+  desc: 'Una línea de tiempo de un reinicio de node kind. La API de Kubernetes responde de nuevo tras 8 segundos y todos los pods corren tras 147 segundos. La primera petición al actor r1 entonces regresa 500, la segunda regresa 503 porque el actor está crashed, y tras un revert la tercera espera 5.06 segundos y regresa 503 porque ningún worker tiene espacio. Una petición 78 segundos después regresa 200.',
 }, f => {
   f.kicker(20, 20, 'el node, por hora de reloj');
   f.rect(main(0), 52, main(159.1) - main(0), 12, { hue: 'grey' });

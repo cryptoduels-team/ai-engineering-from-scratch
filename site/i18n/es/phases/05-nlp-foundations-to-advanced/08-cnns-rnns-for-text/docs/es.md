@@ -2,10 +2,10 @@
 
 > Convoluciones aprenden n-gramas. Las recurrencias recuerdan. Ambas fueron superadas por la atención. Ambas siguen importando en hardware limitado.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 3 · 11 (Introducción a PyTorch), Fase 5 · 03 (Embeddings de palabras), Fase 4 · 02 (Convoluciones desde cero)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 3 · 11 (Introducción a PyTorch), Fase 5 · 03 (Embeddings de palabras), Fase 4 · 02 (Convoluciones desde cero)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -102,7 +102,7 @@ def vanishing_gradient_sim(seq_len, recurrent_weight=0.9):
 
 # At weight=0.9 over 100 steps:
 #   0.9 ^ 100 ≈ 2.7e-5
-# The gradient from step 100 to step 1 is effectively zero.
+# El gradiente del paso 100 al paso 1 es prácticamente cero.
 ```
 
 Las LSTM corrigen esto con un **estado de celda** que atraviesa la red con interacciones únicamente aditivas (la puerta de olvido lo escala multiplicativamente, pero los gradientes siguen fluyendo por la "autopista"). Las GRU hacen algo similar con menos parámetros. Ambas te dan un entrenamiento estable en secuencias de más de 100 pasos.
@@ -162,19 +162,19 @@ Guarda como `outputs/prompt-text-encoder-picker.md`:
 ```markdown
 ---
 name: text-encoder-picker
-description: Pick a text encoder architecture for a given constraint set.
+description: Elige una arquitectura de codificador de texto para un conjunto de restricciones dado.
 phase: 5
 lesson: 08
 ---
 
-Given constraints (task, data volume, latency budget, deploy target, compute budget), output:
+Dadas las restricciones (tarea, volumen de datos, presupuesto de latencia, destino de despliegue, presupuesto de cómputo), devuelves:
 
-1. Encoder architecture: TextCNN, BiLSTM, BiLSTM-CRF, transformer fine-tune, or "use a pretrained transformer as a frozen encoder + small head".
-2. Embedding input: random init, GloVe / fastText frozen, or contextualized transformer embeddings.
-3. Training recipe in 5 lines: optimizer, learning rate, batch size, epochs, regularization.
-4. One monitoring signal. For RNN/CNN models: attention mechanism absence means they miss long-range deps; check per-length accuracy. For transformers: fine-tuning collapse if LR too high; check train loss.
+1. Arquitectura del codificador: TextCNN, BiLSTM, BiLSTM-CRF, ajuste de un transformer o "usar un transformer preentrenado como codificador congelado + una cabeza pequeña".
+2. Entrada de embeddings: inicialización aleatoria, GloVe / fastText congelados o embeddings contextualizados de transformer.
+3. Receta de entrenamiento en 5 líneas: optimizador, tasa de aprendizaje, tamaño de lote, épocas, regularización.
+4. Una señal de monitorización. Para modelos RNN/CNN: la ausencia de mecanismo de atención hace que pierdan dependencias de largo alcance; comprueba la exactitud por longitud. Para transformers: el colapso del ajuste si la tasa de aprendizaje es demasiado alta; vigila la pérdida de entrenamiento.
 
-Refuse to recommend fine-tuning a transformer when data is under ~500 labeled examples without showing that a TextCNN / BiLSTM baseline has plateaued. Flag edge deployment as needing architecture-before-everything.
+Rechaza recomendar ajustar un transformer cuando haya menos de ~500 ejemplos etiquetados sin demostrar que una línea base TextCNN / BiLSTM se ha estancado. Señala que el despliegue en el borde exige la arquitectura antes que cualquier otra cosa.
 ```
 
 ## Ejercicios

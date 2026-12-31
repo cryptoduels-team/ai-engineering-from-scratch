@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el entrenamiento de una GAN usa la pérdida no saturante del generador -log(D(G(z))) en lugar de log(1 - D(G(z)))?",
+      "options": [
+        "Son matemáticamente distintas y producen mejores equilibrios",
+        "Lo exige PyTorch",
+        "Acelera al discriminador",
+        "Al inicio del entrenamiento D(G(z)) está cerca de cero, así que log(1 - D(G(z))) tiene un gradiente que se desvanece; -log(D(G(z))) tiene un gradiente grande en esa zona, así que G recibe una señal útil"
+      ],
+      "correct": 3,
+      "explanation": "Las dos pérdidas comparten la misma dirección de gradiente pero magnitudes muy diferentes cuando D(G(z)) es pequeño. log(1 - D(G(z))) se aplana en gradiente cero en esa zona. La forma no saturante sigue siendo informativa en todo el rango. Goodfellow señaló este ajuste en el artículo original y toda GAN moderna lo usa."
+    },
+    {
+      "stage": "pre",
+      "question": "Las reglas de DCGAN dicen que se deben usar convoluciones con stride en lugar de pooling. ¿Por qué?",
+      "options": [
+        "El pooling no es aprendible y descarta información que el generador podría necesitar; las convoluciones con stride permiten que la red aprenda su propio submuestreo, lo que empíricamente produce imágenes generadas más nítidas",
+        "El pooling es incompatible con la normalización por lotes",
+        "El pooling es más lento en las GPU",
+        "El pooling interrumpe el flujo del gradiente"
+      ],
+      "correct": 0,
+      "explanation": "Max-pool es un submuestreo elegido a mano que descarta todo menos el máximo. En un escenario generativo, el modelo se beneficia de un submuestreo aprendido que puede preservar información a través del stride. Las convoluciones con stride en D y las convoluciones transpuestas con stride en G fueron el cambio arquitectónico que hizo entrenables a las DCGAN."
+    },
+    {
+      "stage": "post",
+      "question": "Entrenas una GAN y notas que G produce muestras casi idénticas sin importar el ruido de entrada. ¿Qué fallo es este?",
+      "options": [
+        "Oscilación",
+        "Gradientes que se desvanecen",
+        "Colapso de modos: G encontró una región estrecha de la distribución de datos que engaña de forma consistente a D y no tiene incentivo para explorar; entre las soluciones están la norma espectral, la discriminación por minibatch o un batch más grande",
+        "El conjunto de datos es demasiado pequeño"
+      ],
+      "correct": 2,
+      "explanation": "El colapso de modos es el fallo característico de las GAN en el que las muestras carecen de diversidad. El diagnóstico es obvio: entra ruido, sale la misma imagen. Todas las soluciones apuntan a la capacidad del discriminador para castigar la falta de diversidad, ya sea haciendo que D sea más expresiva (norma espectral, discriminación por minibatch) o dándole a G menos espacio para colapsar (batch más grande, etiquetas condicionales)."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los scripts de entrenamiento de DCGAN usan Adam con betas=(0.5, 0.999) en lugar del valor predeterminado (0.9, 0.999)?",
+      "options": [
+        "Es un error tipográfico que se propagó a través de los tutoriales",
+        "Un beta1 más bajo reduce el momento; en un juego adversarial, un momento alto mantiene a cada optimizador en la dirección equivocada demasiado tiempo cuando cambia el comportamiento de la otra red, lo que causa inestabilidad",
+        "El valor predeterminado está mal",
+        "Adam solo se admite con beta1=0.5 en CUDA"
+      ],
+      "correct": 1,
+      "explanation": "El beta1=0.9 predeterminado de Adam promedia los gradientes en unos 10 pasos. En un objetivo estacionario eso resulta útil. En un juego adversarial donde el paisaje de pérdida cambia con cada actualización de D y de G, ese promediado retrasa la respuesta del optimizador y provoca oscilación. Radford et al. encontraron que beta1=0.5 era mucho más estable, y hoy es el valor predeterminado en las GAN."
+    },
+    {
+      "stage": "post",
+      "question": "Un compañero reporta una GAN con la pérdida de D cerca de cero y la pérdida de G aumentando durante el entrenamiento. ¿Qué está pasando y cómo se arregla?",
+      "options": [
+        "El generador se está sobreajustando correctamente",
+        "Nada: este es el equilibrio",
+        "El discriminador se volvió demasiado fuerte y lleva el gradiente de G a cero; las soluciones incluyen una D más pequeña, norma espectral, suavizado de etiquetas en las etiquetas reales (0.9 en lugar de 1.0) o cambiar a WGAN-GP",
+        "Ambas redes están mejorando correctamente"
+      ],
+      "correct": 2,
+      "explanation": "Que la pérdida de D esté cerca de cero significa que D es perfecta tanto con las reales como con las falsas. En ese punto, el gradiente de la BCE hacia G desaparece: G recibe una señal casi nula sin importar lo que produzca. La solución es debilitar D o usar una pérdida que no se sature. La norma espectral (limita la constante de Lipschitz de D) y WGAN-GP (usa la distancia Earth-Mover en lugar de BCE) son los dos recursos estándar para rescatar la situación."
+    }
+  ]
+}

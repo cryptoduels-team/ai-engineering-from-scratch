@@ -2,7 +2,9 @@
 
 > Cada clave que `sbx settings list` imprimió el 2026-10-08, cada variable de entorno que ambas herramientas leen y cada path que usan en macOS, cada una con su fuente.
 
-`sbx settings list` imprimió 31 claves en la máquina de la captura, todas con SOURCE `default` ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/probes/sbx-settings-list.txt)). Un valor viene, en orden, de la variable de entorno de la clave, luego de un override de usuario escrito con `sbx settings set`, y luego del defecto integrado {{docs-sbx Settings}}. RESTART `yes` significa que los consumidores del lado del daemon que ya existen necesitan `sbx daemon restart`, mientras que las sandboxes nuevas y los clientes CLI soportados usan el valor nuevo de inmediato {{help-sbx sbx settings list}}. La tabla de la CLI corta las descripciones largas. La columna Significado las completa desde la página de settings de las docs cuando la página tiene una entrada. Cuando la página no tiene ninguna, la columna lo dice y da el texto completo de `sbx settings list --json` ([la captura](manuals/docker-sandboxes-101/capture/out/02-settings.json)).
+`sbx settings list` imprimió 31 claves en la máquina de la captura, todas con SOURCE `default` ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/probes/sbx-settings-list.txt)). Un valor viene, en orden, de la variable de entorno, luego de un override escrito con `sbx settings set`, y luego del defecto integrado {{docs-sbx Settings}}. RESTART `yes` significa que los consumidores del daemon necesitan `sbx daemon restart`. Las sandboxes nuevas y los clientes CLI soportados usan el valor nuevo de inmediato {{help-sbx sbx settings list}}. La tabla de la CLI corta las descripciones largas. La columna Significado las completa desde la página de settings de las docs cuando la página tiene una entrada.
+
+Cuando la página no tiene ninguna, la columna lo dice y da el texto completo de `sbx settings list --json` ([la captura](manuals/docker-sandboxes-101/capture/out/02-settings.json)).
 
 ## Las claves de configuración
 
@@ -40,11 +42,11 @@
 | `ssh.workspaceRoot` | string | empty | sí | Directorio del host que guarda los workspaces de sandboxes creadas automáticamente por SSH (vacío = sin mount, dentro del contenedor). Las docs no tienen entrada |
 | `tls.allowNegativeSerial` | bool | `false` | sí | Acepta certificados de servidor con número de serie negativo, como emiten algunos proxies que inspeccionan TLS (docs) |
 
-Los tipos de valor son `bool`, `int`, `float`, `string` y `json`, y un override que entre en conflicto con una restricción del administrador se rechaza {{help-sbx sbx settings set}}. La mayoría de los cambios aplican en unos cinco segundos {{help-sbx sbx settings}}.
+Los tipos de valor son `bool`, `int`, `float`, `string` y `json`. Un override en conflicto con una restricción del administrador se rechaza {{help-sbx sbx settings set}}. La mayoría de los cambios aplican en unos cinco segundos {{help-sbx sbx settings}}.
 
 ## Claves que nombran las docs que la CLI no imprimió
 
-La página de settings de las docs, tres guías y una nota de versión nombran claves que `sbx settings list` no devolvió ([el conflicto C19](#s-ref-sources-and-the-conflicts-register)). El manual las imprime aquí y en ningún otro lugar.
+La página de settings, tres guías y una nota de versión nombran claves ausentes de la CLI ([el conflicto C19](#s-ref-sources-and-the-conflicts-register)). El manual las imprime aquí y en ningún otro lugar.
 
 | Clave | Dónde la usan las docs | Qué dicen las docs |
 |---|---|---|
@@ -119,7 +121,7 @@ Las variables de credencial de provider como `ANTHROPIC_API_KEY` están listadas
 
 ## Paths en macOS
 
-La máquina de la captura corre macOS, así que la tabla da primero los paths de macOS y las formas de Linux y Windows donde las docs las afirman. Reemplaza `rohitghumare` con tu nombre de usuario.
+La máquina de la captura corre macOS: la tabla da esos paths y las formas de Linux y Windows donde las docs las afirman. Reemplaza `rohitghumare` con tu nombre de usuario.
 
 | Path | Guarda | Herramienta |
 | --- | --- | --- |
@@ -144,7 +146,7 @@ La máquina de la captura corre macOS, así que la tabla da primero los paths de
 | `~/.cagent/plans/`, `~/.cagent/session_plans/` | planes compartidos y planes por sesión | docker-agent |
 | `~/.cagent/memory/<config-name>/memory.db` | la base de datos por defecto del toolset `memory` | docker-agent |
 | `~/.cagent/themes/<name>.yaml` | temas de TUI personalizados | docker-agent |
-| `<data-dir>/runs/<pid>.json` | el registro de descubrimiento de un run iniciado con `--listen` | docker-agent |
+| `<data-dir>/runs/<pid>.json` | el registro de descubrimiento de una ejecución iniciada con `--listen` | docker-agent |
 | `~/Library/Caches/cagent/` | el directorio de caché en macOS | docker-agent |
 | `~/Library/Caches/cagent/sandbox-kits/<hash>` | el kit que prepara `run --sandbox`, con clave la referencia del agente | docker-agent |
 | un archivo privado bajo el directorio de caché | el bearer token de Docker en caché. Su nombre no está documentado | docker-agent |

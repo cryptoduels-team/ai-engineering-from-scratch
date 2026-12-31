@@ -16,11 +16,11 @@ related: [multi-agent/a-number-that-never-existed, multi-agent/four-primitives-f
 updated: 2026-11-03
 ---
 
-Un equipo de cuatro agents comparte un log de mensajes, y cada agent lee todo. El equipo está por crecer a unos cuantos docenas de agents, y el contexto que carga cada agent ya es grande. Compara mantener el log único con pasarse a topics a los que los agents se suscriben, y di cómo manejarías a varios agents escribiendo a la vez.
+Un equipo de cuatro agents comparte un registro de mensajes, y cada agent lee todo. El equipo está por crecer a unos cuantos docenas de agents, y el contexto que carga cada agent ya es grande. Compara mantener el log único con pasarse a topics a los que los agents se suscriben, y di cómo manejarías a varios agents escribiendo a la vez.
 
 ## Respuesta corta
 
-Un pool completo es simple, transparente y fácil de inspeccionar, y deja de escalar a unos 10 agents porque la ventana de cada agent se llena con el trabajo de los demás. Un blackboard con suscripciones enruta solo los mensajes relevantes a cada agent, así que escala más lejos, y cuesta un schema previo que hace que los topics signifiquen algo. Muchos sistemas mezclan los dos: un pool pequeño en la capa de planeación y blackboards debajo de ella. Para las escrituras, la mayoría de los sistemas serializa a través de un solo writer, porque las llamadas al modelo son lo bastante lentas como para que la contención sea rara.
+Un pool completo es simple, transparente y fácil de inspeccionar, y deja de escalar a unos 10 agents porque la ventana de cada agent se llena con el trabajo de los demás. Un blackboard con suscripciones enruta solo los mensajes relevantes a cada agent, así que escala más lejos, y cuesta un esquema previo que hace que los topics signifiquen algo. Muchos sistemas mezclan los dos: un pool pequeño en la capa de planeación y blackboards debajo de ella. Para las escrituras, la mayoría de los sistemas serializa a través de un solo writer, porque las llamadas al modelo son lo bastante lentas como para que la contención sea rara.
 
 ## Respuesta completa
 
@@ -29,13 +29,13 @@ Un pool completo es simple, transparente y fácil de inspeccionar, y deja de esc
 | Topología | Quién lee qué | Gana cuando | Cuesta |
 |---|---|---|---|
 | Pool completo de mensajes | Cada agent lee cada mensaje | Pocos agents, roles mixtos, horizonte corto | El contexto crece con cada turno, y el envenenamiento se propaga a todos |
-| Blackboard con suscripciones | Los agents declaran topics y reciben solo esos | Muchos agents, roles similares, vida larga | Debe existir un schema antes de que los topics signifiquen algo |
+| Blackboard con suscripciones | Los agents declaran topics y reciben solo esos | Muchos agents, roles similares, vida larga | Debe existir un esquema antes de que los topics signifiquen algo |
 
-El pool gana cuando razonar sobre quién dijo qué es barato porque todos vieron todo. El blackboard gana cuando rutear ahorra tokens y mantiene el trabajo no relacionado fuera de cada ventana.
+El pool gana cuando razonar sobre quién dijo qué es barato porque todos vieron todo. El blackboard gana cuando dirigir ahorra tokens y mantiene el trabajo no relacionado fuera de cada ventana.
 
 ### La proyección va un paso más allá
 
-Un blackboard le da a cada suscriptor de un topic la misma vista. Una proyección por agent le da a cada rol una vista computada desde el estado global, que es lo que hacen los state reducers en los runtimes de grafo. Escala más lejos y necesita un schema, y sin uno cada agent reconstruye su propia proyección en su prompt.
+Un blackboard le da a cada suscriptor de un topic la misma vista. Una proyección por agent le da a cada rol una vista computada desde el estado global, que es lo que hacen los state reducers en los runtimes de grafo. Escala más lejos y necesita un esquema, y sin uno cada agent reconstruye su propia proyección en su prompt.
 
 ### Las escrituras
 

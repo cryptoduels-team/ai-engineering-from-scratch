@@ -1,1 +1,1 @@
-Implement stage 5: Strings with sections and recovered function starts. Keep earlier stages passing.
+Implementa la etapa 5: Cadenas con secciones e inicios de función recuperados. Mantén pasando las etapas anteriores.

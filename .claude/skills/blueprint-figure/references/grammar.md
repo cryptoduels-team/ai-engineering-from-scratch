@@ -1,24 +1,24 @@
-# Figure grammar: tokens, hues, arrows, sizes
+# Gramática de figuras: tokens, tonos, flechas, tamaños
 
-This file holds the exact values that a figure uses. The sibling skill `course-style` holds the full course tokens. The values below are copied here so this skill works alone.
+Este archivo guarda los valores exactos que usa una figura. La habilidad hermana `course-style` guarda los tokens completos del curso. Los valores de abajo se copian aquí para que esta habilidad funcione sola.
 
-## Neutral tokens
+## Tokens neutros
 
-| Token | Light | Dark | Use |
+| Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--m-paper` | `#fafaf5` | `#0a0d1a` | page, step circle fill, table row fill |
-| `--m-panel` | `#f3f1e8` | `#121729` | figure background, label knock patch |
-| `--m-panel-edge` | `#e4e1d4` | `#232a45` | table row border, figure frame |
-| `--m-ink` | `#1a1a1a` | `#e8e6dc` | default text, call and reply arrows |
-| `--m-ink-soft` | `#4a4a4a` | `#b4b2aa` | sub lines, notes, field names |
-| `--m-ink-mute` | `#6f6f6a` | `#8a8882` | kickers, lifelines, tree edges, hatch |
-| `--m-accent` | `#3553ff` | `#6b8eff` | blueprint accent, outside figure bodies |
+| `--m-paper` | `#fafaf5` | `#0a0d1a` | página, relleno del círculo de paso, relleno de fila de tabla |
+| `--m-panel` | `#f3f1e8` | `#121729` | fondo de figura, parche de recorte de etiqueta |
+| `--m-panel-edge` | `#e4e1d4` | `#232a45` | borde de fila de tabla, marco de figura |
+| `--m-ink` | `#1a1a1a` | `#e8e6dc` | texto por defecto, flechas de llamada y respuesta |
+| `--m-ink-soft` | `#4a4a4a` | `#b4b2aa` | líneas secundarias, notas, nombres de campo |
+| `--m-ink-mute` | `#6f6f6a` | `#8a8882` | rótulos, líneas de vida, aristas de árbol, rayado |
+| `--m-accent` | `#3553ff` | `#6b8eff` | acento de plano técnico, fuera del cuerpo de la figura |
 
-## Hue tokens
+## Tokens de tono
 
-Each hue has an ink (strokes, arrow lines, coloured text) and a fill (box background).
+Cada tono tiene una tinta (trazos, líneas de flecha, texto de color) y un relleno (fondo de caja).
 
-| Hue | Ink light | Fill light | Ink dark | Fill dark |
+| Tono | Tinta clara | Relleno claro | Tinta oscura | Relleno oscuro |
 |---|---|---|---|---|
 | `grey` | `#5e5e59` | `#ecebe3` | `#b9b7ae` | `rgba(232, 230, 220, 0.08)` |
 | `blue` | `#2f5d9a` | `#e6edf6` | `#8fb3e8` | `rgba(110, 150, 220, 0.16)` |
@@ -31,56 +31,56 @@ Each hue has an ink (strokes, arrow lines, coloured text) and a fill (box backgr
 | `indigo` | `#4b4f9e` | `#e9e9f6` | `#a9adf0` | `rgba(140, 145, 235, 0.16)` |
 | `rose` | `#b0344d` | `#f7e4e7` | `#f08aa0` | `rgba(235, 110, 135, 0.16)` |
 
-Write every colour in the SVG as `var(--m-<token>, <light hex>)`. Example: `fill="var(--m-teal-fill, #e1efee)"`. The host page sets the dark values on `[data-theme="dark"]`. A file shown without the host stylesheet, such as a README image, uses the light hex.
+Escribe todos los colores del SVG como `var(--m-<token>, <light hex>)`. Ejemplo: `fill="var(--m-teal-fill, #e1efee)"`. La página anfitriona fija los valores oscuros en `[data-theme="dark"]`. Un archivo que se muestra sin la hoja de estilos del anfitrión, como una imagen de README, usa el hex claro.
 
-To add dark mode to a host page, copy the `Dark` column into a `[data-theme="dark"] { ... }` rule with the same `--m-` names.
+Para añadir modo oscuro a una página anfitriona, copia la columna `Dark` en una regla `[data-theme="dark"] { ... }` con los mismos nombres `--m-`.
 
-## Fixed hue meanings
+## Significados de tono fijos
 
-Four hues mean the same thing in every figure set:
+Cuatro tonos significan lo mismo en todos los conjuntos de figuras:
 
-| Hue | Meaning |
+| Tono | Significado |
 |---|---|
-| `rose` | failure: errors, crashes, aborts, lost work |
-| `grey` | outside the subject: the host, the operator, out of scope |
-| `amber` | lifecycle: tasks, phases, state machines |
-| `teal` | durable state: storage and committed records |
+| `rose` | fallo: errores, caídas, abortos, trabajo perdido |
+| `grey` | fuera del tema: el host, el operador, fuera de alcance |
+| `amber` | ciclo de vida: tareas, fases, máquinas de estados |
+| `teal` | estado duradero: almacenamiento y registros confirmados |
 
-Assign `blue`, `violet`, `green`, `plum`, `olive` and `indigo` once per figure set. Write the table down (hue and meaning) before you draw the first figure. One worked table from a manual about an agent protocol:
+Asigna `blue`, `violet`, `green`, `plum`, `olive` e `indigo` una vez por conjunto de figuras. Escribe la tabla (tono y significado) antes de dibujar la primera figura. Una tabla de ejemplo de un manual sobre un protocolo de agentes:
 
-| Hue | Meaning |
+| Tono | Significado |
 |---|---|
-| `violet` | the client agent and what it sends |
-| `blue` | remote agents, their cards, and the messages they send back |
-| `green` | parts and artifacts: the content a task produces |
-| `indigo` | streams, subscriptions, and push notifications |
-| `plum` | the model or logic inside an agent |
-| `olive` | tools and systems an agent calls on its own |
+| `violet` | el agente cliente y lo que envía |
+| `blue` | los agentes remotos, sus tarjetas y los mensajes que devuelven |
+| `green` | partes y artefactos: el contenido que produce una tarea |
+| `indigo` | flujos, suscripciones y notificaciones push |
+| `plum` | el modelo o la lógica dentro de un agente |
+| `olive` | herramientas y sistemas que un agente llama por sí solo |
 
-## Arrow styles
+## Estilos de flecha
 
-Eight styles. Use no others.
+Ocho estilos. No uses otros.
 
-| Style key | Line | Means |
+| Clave de estilo | Línea | Significa |
 |---|---|---|
-| `call` | solid ink | a call or request |
-| `reply` | dashed ink | a reply |
-| `write` | solid teal | a durable write |
-| `state` | dashed amber | a state change |
-| `model` | solid plum | a model call or compute |
-| `effect` | dashed olive | an effect outside the system |
-| `event` | dotted indigo | a stream or an event |
-| `fail` | dashed rose | a failure |
+| `call` | tinta sólida | una llamada o petición |
+| `reply` | tinta discontinua | una respuesta |
+| `write` | teal sólido | una escritura duradera |
+| `state` | ámbar discontinuo | un cambio de estado |
+| `model` | ciruela sólido | una llamada al modelo o cómputo |
+| `effect` | oliva discontinuo | un efecto fuera del sistema |
+| `event` | índigo punteado | un flujo o un evento |
+| `fail` | rosa discontinuo | un fallo |
 
-Stroke values:
+Valores de trazo:
 
-- Line width `1.2`.
-- Dashed: `stroke-dasharray="5 4"`.
-- Dotted: `stroke-dasharray="1.5 3.5"` with `stroke-linecap="round"`.
-- Paths: `fill="none"` and `stroke-linejoin="round"`.
-- Edges in a tree: style `call` with hue `ink-mute` and no arrowhead.
+- Ancho de línea `1.2`.
+- Discontinua: `stroke-dasharray="5 4"`.
+- Punteada: `stroke-dasharray="1.5 3.5"` con `stroke-linecap="round"`.
+- Trazados: `fill="none"` y `stroke-linejoin="round"`.
+- Aristas de un árbol: estilo `call` con tono `ink-mute` y sin punta de flecha.
 
-Arrowhead marker, one per hue, with the id `<figure-id>-head-<hue>`:
+Marcador de punta de flecha, uno por tono, con el id `<figure-id>-head-<hue>`:
 
 ```xml
 <marker id="fig-1-1-head-teal" viewBox="0 0 10 10" refX="9" refY="5"
@@ -90,63 +90,63 @@ Arrowhead marker, one per hue, with the id `<figure-id>-head-<hue>`:
 </marker>
 ```
 
-End an arrow 1 unit before the target edge: `x2 = target.x - 1` for a box on the right, `target.x + target.w + 1` for a box on the left. The marker tip then touches the border.
+Termina una flecha 1 unidad antes del borde de destino: `x2 = target.x - 1` para una caja a la derecha, `target.x + target.w + 1` para una caja a la izquierda. Así la punta del marcador toca el borde.
 
-In the first figure of a set (figure 0.1), show each arrow style that the set uses. Label each one with its meaning, for example `a durable write · solid teal`.
+En la primera figura de un conjunto (figura 0.1), muestra cada estilo de flecha que use el conjunto. Etiqueta cada uno con su significado, por ejemplo `a durable write · solid teal`.
 
-## Borders
+## Bordes
 
-| Border | Means |
+| Borde | Significa |
 |---|---|
-| solid, hue ink | a normal part or state |
-| dashed (`5 4`) | interrupted, optional, or not present |
-| double (second rect inset 3 units) | terminal state |
-| hatched fill | waiting time on a timeline bar, never under text |
+| sólido, tinta del tono | una parte o un estado normal |
+| discontinuo (`5 4`) | interrumpido, opcional o ausente |
+| doble (segundo rect insertado 3 unidades) | estado terminal |
+| relleno rayado | tiempo de espera sobre una barra de línea de tiempo, nunca bajo texto |
 
-## Text sizes and metrics
+## Tamaños de texto y métricas
 
-| Element | Size | Weight and face | Colour |
+| Elemento | Tamaño | Peso y tipo | Color |
 |---|---|---|---|
-| box title | 12.5 | 700, mono | ink |
-| box sub line | 11 | serif (`class="m-serif"` and `font-family`) | ink-soft |
-| kicker (column or group heading) | 11, upper case, `letter-spacing="1.2"` | mono | ink-mute |
-| arrow label | 11.5 | mono | the arrow hue, or ink for call and reply |
-| arrow note | 11, 15 units below the arrow | serif | ink-soft |
-| step number | 11 in a circle of r 9 | mono | ink |
-| table cell text | 12 | mono | ink or ink-soft |
+| título de caja | 12.5 | 700, mono | ink |
+| línea secundaria de caja | 11 | serif (`class="m-serif"` y `font-family`) | ink-soft |
+| rótulo (encabezado de columna o grupo) | 11, mayúsculas, `letter-spacing="1.2"` | mono | ink-mute |
+| etiqueta de flecha | 11.5 | mono | el tono de la flecha, o ink para llamada y respuesta |
+| nota de flecha | 11, 15 unidades debajo de la flecha | serif | ink-soft |
+| número de paso | 11 en un círculo de r 9 | mono | ink |
+| texto de celda de tabla | 12 | mono | ink o ink-soft |
 
-Every text element carries its own font and colour. Then the figure looks the same inline on a page, in a README image, and in a manual:
+Cada elemento de texto lleva su propia fuente y su propio color. Así la figura se ve igual insertada en una página, en una imagen de README y en un manual:
 
-- The root sets `font-family="JetBrains Mono, ui-monospace, monospace"` and `fill="var(--m-ink, #1a1a1a)"`. Text with no `fill` takes the ink colour from the root.
-- Each serif line sets `class="m-serif"` and `font-family="Source Serif 4, Georgia, serif"`.
-- Keep the explicit `fill` on every shape and on every text that uses another hue.
+- La raíz fija `font-family="JetBrains Mono, ui-monospace, monospace"` y `fill="var(--m-ink, #1a1a1a)"`. El texto sin `fill` toma el color de tinta de la raíz.
+- Cada línea serif fija `class="m-serif"` y `font-family="Source Serif 4, Georgia, serif"`.
+- Mantén el `fill` explícito en cada forma y en cada texto que use otro tono.
 
-Measure text width with these factors:
+Mide el ancho del texto con estos factores:
 
 - mono: `characters × size × 0.6`
 - serif: `characters × size × 0.54`
-- letter spacing adds `(characters − 1) × spacing`
-- the text box runs from `y − 0.78 × size` to `y + 0.22 × size`
+- el espaciado de letras suma `(characters − 1) × spacing`
+- la caja de texto va de `y − 0.78 × size` a `y + 0.22 × size`
 
-Without the `font-family` attribute, a serif line renders in mono on a page that has no `.m-serif` rule. Then long lines run past their boxes.
+Sin el atributo `font-family`, una línea serif se dibuja en mono en una página que no tiene la regla `.m-serif`. Entonces las líneas largas se salen de sus cajas.
 
-## Shapes
+## Formas
 
-| Shape | Values |
+| Forma | Valores |
 |---|---|
-| lifeline | `ink-mute`, width 1, `stroke-dasharray="2 3"` |
-| step circle | r 9, fill paper, stroke ink width 1, number at `y + 4` |
-| dot | r 2.5 |
-| rule | width 1, ink-mute unless the rule carries meaning |
-| knock patch | `class="m-knock"`, fill panel, 3 units wider each side, 2 above the text top, height size + 4 |
-| hatch pattern | 6 × 6 user units, `patternTransform="rotate(45)"`, ink-mute line at opacity 0.4, rect stroke ink-mute at opacity 0.35 |
+| línea de vida | `ink-mute`, ancho 1, `stroke-dasharray="2 3"` |
+| círculo de paso | r 9, relleno paper, trazo ink de ancho 1, número en `y + 4` |
+| punto | r 2.5 |
+| regla | ancho 1, ink-mute salvo que la regla lleve significado |
+| parche de recorte | `class="m-knock"`, relleno panel, 3 unidades más ancho de cada lado, 2 por encima del texto, altura size + 4 |
+| patrón de rayado | 6 × 6 unidades de usuario, `patternTransform="rotate(45)"`, línea ink-mute con opacidad 0.4, rect con trazo ink-mute y opacidad 0.35 |
 
-## Beats (optional animation)
+## Compases (animación opcional)
 
-A figure can reveal its parts in numbered beats. The figure stays complete and readable when nothing plays. Each beat is a `<g data-beat="n">` (n from 1 to 40) that holds:
+Una figura puede revelar sus partes en compases numerados. La figura sigue completa y legible cuando no se reproduce nada. Cada compás es un `<g data-beat="n">` (n de 1 a 40) que contiene:
 
-- an `<animate attributeName="opacity" values="0;0;1">`
-- an `<animateTransform type="translate" values="0 4;0 4;0 0">`
+- un `<animate attributeName="opacity" values="0;0;1">`
+- un `<animateTransform type="translate" values="0 4;0 4;0 0">`
 - `begin="indefinite"`, `fill="freeze"`, `calcMode="spline"`, `keySplines="0 0 1 1;0.23 1 0.32 1"`
 
-Beat n starts at `(n − 1) × 0.6` s and fades over 0.45 s. The host page script starts the animations. For animation inside lessons, use the sibling skill `motion-figure`.
+El compás n empieza en `(n − 1) × 0.6` s y aparece con un fundido de 0.45 s. El script de la página anfitriona inicia las animaciones. Para animación dentro de lecciones, usa la habilidad hermana `motion-figure`.

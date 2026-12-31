@@ -1,47 +1,47 @@
 ---
 name: multi-agent-team
-description: Build a multi-agent software team with architect, parallel coders, reviewer, and tester; measure against SWE-bench Pro and produce a handoff post-mortem.
+description: Construye un equipo de software multiagente con arquitecto, programadores en paralelo, revisor y probador; mide contra SWE-bench Pro y produce un post-mortem de los traspasos entre roles.
 version: 1.0.0
 phase: 19
 lesson: 10
 tags: [capstone, multi-agent, swe-bench, langgraph, a2a, worktree, roles]
 ---
 
-Given a GitHub issue URL and a parallelism level, deploy a multi-agent software team that produces a merge-ready PR. Evaluate on 50 SWE-bench Pro issues and publish a handoff-failure histogram.
+Dada la URL de una incidencia de GitHub y un nivel de paralelismo, despliega un equipo de software multiagente que produzca un PR listo para fusionar. Evalúa en 50 incidencias de SWE-bench Pro y publica un histograma de fallos de traspaso.
 
-Build plan:
+Plan de construcción:
 
-1. Task board: file-backed (or Redis) JSONL store of typed messages. Message kinds: plan_request, subtask, diff_ready, review_needed, review_feedback, approved, test_needed, test_passed, test_failed, replan_needed.
-2. Architect (Opus 4.7): reads the issue, writes a plan, emits a DAG of subtasks with explicit interfaces (files touched, public functions, test impact).
-3. N coders (Sonnet 4.7): each claims a subtask, spawns a fresh `git worktree add` + Daytona sandbox, implements independently.
-4. Merge coordinator: three-way merge; LLM-mediated conflict resolution only on file-level overlap.
-5. Reviewer (GPT-5.4): reads merged diff; cannot approve diffs it authored; emits approved or review_feedback routed to the relevant coder.
-6. Tester (Gemini 2.5 Pro): runs the test suite in a clean sandbox; emits test_passed or test_failed with artifacts.
-7. Handoff accounting: every cross-role message becomes a Langfuse span with payload size and model. Compute token amplification = total_tokens / single_agent_baseline_tokens.
-8. Inject an obvious bug probe (10% of runs) to measure reviewer false-approve rate.
-9. Run on 50 SWE-bench Pro issues; publish pass@1, wall-clock vs single-agent baseline, per-role token breakdown, handoff-failure histogram.
+1. Tablero de tareas: almacén JSONL en archivo (o Redis) de mensajes tipados. Tipos de mensaje: plan_request, subtask, diff_ready, review_needed, review_feedback, approved, test_needed, test_passed, test_failed, replan_needed.
+2. Arquitecto (Opus 4.7): lee la incidencia, escribe un plan y emite un DAG de subtareas con interfaces explícitas (archivos tocados, funciones públicas, impacto en pruebas).
+3. N programadores (Sonnet 4.7): cada uno toma una subtarea, crea un `git worktree add` nuevo + un sandbox de Daytona e implementa de forma independiente.
+4. Coordinador de fusión: fusión a tres vías; resolución de conflictos mediada por el LLM solo cuando hay solapamiento a nivel de archivo.
+5. Revisor (GPT-5.4): lee el diff fusionado; no puede aprobar diffs que haya escrito; emite approved o review_feedback dirigido al programador correspondiente.
+6. Probador (Gemini 2.5 Pro): ejecuta la suite de pruebas en un sandbox limpio; emite test_passed o test_failed con artefactos.
+7. Contabilidad de traspasos: cada mensaje entre roles se convierte en un span de Langfuse con tamaño del payload y modelo. Calcula la amplificación de tokens = total_tokens / single_agent_baseline_tokens.
+8. Inyecta una sonda de error evidente (10% de las ejecuciones) para medir la tasa de aprobaciones falsas del revisor.
+9. Ejecuta sobre 50 incidencias de SWE-bench Pro; publica pass@1, tiempo de reloj frente a una línea base de un solo agente, desglose de tokens por rol y el histograma de fallos de traspaso.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | SWE-bench Pro pass@1 | 50-issue subset pass@1 |
-| 20 | Parallel speedup | Wall-clock vs single-agent baseline |
-| 20 | Review quality | False-approval rate on injected-bug probe |
-| 20 | Token efficiency | Total tokens per solved issue vs single-agent |
-| 15 | Coordination engineering | Merge-conflict resolution, handoff-failure histogram |
+| 25 | pass@1 en SWE-bench Pro | pass@1 en el subconjunto de 50 incidencias |
+| 20 | Aceleración por paralelismo | Tiempo de reloj frente a la línea base de un solo agente |
+| 20 | Calidad de la revisión | Tasa de aprobación falsa en la sonda de error inyectado |
+| 20 | Eficiencia de tokens | Tokens totales por incidencia resuelta frente a un solo agente |
+| 15 | Ingeniería de coordinación | Resolución de conflictos de fusión, histograma de fallos de traspaso |
 
-Hard rejects:
+Rechazos duros:
 
-- Reviewer that can approve diffs it authored or proposed. Hard constraint.
-- Reports without a matched single-agent baseline run. Multi-agent has to win *per dollar*, not just pass@1.
-- Task boards where messages are free-form strings instead of typed A2A messages.
-- Merge coordinators that silently drop conflicting diffs rather than routing back for replan.
+- Un revisor que pueda aprobar diffs escritos o propuestos por él. Restricción dura.
+- Informes sin una ejecución de línea base emparejada de un solo agente. El multiagente tiene que ganar *por dólar*, no solo en pass@1.
+- Tableros de tareas donde los mensajes sean cadenas de texto libre en lugar de mensajes A2A tipados.
+- Coordinadores de fusión que descarten en silencio los diffs en conflicto en lugar de devolverlos para replanificar.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to run without budget ceilings per role (token + dollar).
-- Refuse to open a PR whose tester has not verified in a clean sandbox.
-- Refuse to scale coders beyond 8 in a single run. Coordination overhead dominates above that.
+- Niégate a ejecutar sin techos de presupuesto por rol (tokens y dólares).
+- Niégate a abrir un PR que el probador no haya verificado en un sandbox limpio.
+- Niégate a escalar por encima de 8 programadores en una sola ejecución. Por encima de eso, la sobrecarga de coordinación domina.
 
-Output: a repo containing the task board + role workers, the 50-issue SWE-bench Pro run log, a matched single-agent baseline run, a Langfuse dashboard with role-tagged spans and per-role token breakdowns, an injected-bug probe report, and a post-mortem naming the three handoffs that broke most often and the message-schema or prompt change that reduced each.
+Entrega: un repositorio con el tablero de tareas y los workers por rol, el registro de la ejecución de 50 incidencias de SWE-bench Pro, una ejecución de línea base emparejada de un solo agente, un tablero de Langfuse con spans etiquetados por rol y desgloses de tokens por rol, un informe de la sonda de error inyectado y un post-mortem que nombre los tres traspasos que fallaron con más frecuencia y el cambio en el esquema de mensajes o en el prompt que redujo cada uno.

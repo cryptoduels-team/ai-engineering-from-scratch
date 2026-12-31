@@ -113,7 +113,7 @@
   }
 
   function phaseLabel(phase) {
-    return 'Phase ' + (phase < 10 ? '0' : '') + phase;
+    return 'Fase ' + (phase < 10 ? '0' : '') + phase;
   }
 
   function sourceUrls(path) {
@@ -188,8 +188,8 @@
   function droppedLine(dropped) {
     if (!dropped.length) return null;
     var names = dropped.map(function (anchor) { return anchor.name; }).join(', ');
-    var verb = dropped.length === 1 ? 'it is' : 'they are';
-    return h('p', { className: 'placement-notice', role: 'note', text: 'Could not load questions for ' + names + ', so ' + verb + ' left out and counted as not yet checked.' });
+    var verb = dropped.length === 1 ? 'se omitió' : 'se omitieron';
+    return h('p', { className: 'placement-notice', role: 'note', text: 'No se pudieron cargar las preguntas de ' + names + ', así que ' + verb + ' y se cuentan como aún sin comprobar.' });
   }
 
   function mount(el) {
@@ -223,29 +223,29 @@
       var count = anchors.length * PER_ANCHOR;
       var savedAnchor = saved ? anchorFor(saved.phase) : null;
       var savedBlock = saved ? h('div', { className: 'placement-saved' }, [
-        h('span', { className: 'placement-label', text: 'Your last result' }),
+        h('span', { className: 'placement-label', text: 'Tu último resultado' }),
         h('p', { className: 'placement-saved-title' }, [
-          'Start at ',
-          h('a', { href: lessonHref(saved.start), text: savedAnchor ? savedAnchor.name : 'your saved lesson' })
+          'Empieza en ',
+          h('a', { href: lessonHref(saved.start), text: savedAnchor ? savedAnchor.name : 'tu lección guardada' })
         ]),
-        h('p', { className: 'placement-saved-meta', text: (saved.known || []).length + ' of ' + anchors.length + ' phases marked known.' })
+        h('p', { className: 'placement-saved-meta', text: (saved.known || []).length + ' de ' + anchors.length + ' fases marcadas como conocidas.' })
       ]) : null;
 
       screen('start', [
         h('div', { className: 'placement-head' }, [
-          h('span', { className: 'placement-label', text: 'Placement check' }),
-          h('h2', { className: 'placement-title', id: uid + '-title', tabindex: '-1', text: 'Skip what you already know' })
+          h('span', { className: 'placement-label', text: 'Prueba de nivel' }),
+          h('h2', { className: 'placement-title', id: uid + '-title', tabindex: '-1', text: 'Sáltate lo que ya sabes' })
         ]),
-        h('p', { className: 'placement-lede', text: 'Answer ' + count + ' short questions from the curriculum, about 10 minutes. Each phase you get fully right is marked known, and you start at the first phase that is not.' }),
+        h('p', { className: 'placement-lede', text: 'Responde ' + count + ' preguntas breves del plan de estudios, unos 10 minutos. Cada fase que aciertes por completo se marca como conocida y empiezas en la primera que no.' }),
         h('ul', { className: 'placement-facts' }, [
-          h('li', { text: count + ' questions' }),
-          h('li', { text: 'About 10 minutes' }),
-          h('li', { text: 'Nothing is sent anywhere. Answers stay in this browser.' })
+          h('li', { text: count + ' preguntas' }),
+          h('li', { text: 'Unos 10 minutos' }),
+          h('li', { text: 'Nada se envía a ningún sitio. Las respuestas se quedan en este navegador.' })
         ]),
         savedBlock,
         note ? h('p', { className: 'placement-notice', role: 'alert', text: note }) : null,
         h('div', { className: 'placement-actions' }, [
-          h('button', { type: 'button', className: 'placement-btn placement-btn--primary', 'data-action': 'start', onclick: begin, text: saved ? 'Retake the check' : 'Start the check' })
+          h('button', { type: 'button', className: 'placement-btn placement-btn--primary', 'data-action': 'start', onclick: begin, text: saved ? 'Repetir la prueba' : 'Empezar la prueba' })
         ])
       ]);
     }
@@ -253,8 +253,8 @@
     function renderLoading() {
       screen('loading', [
         h('div', { className: 'placement-head' }, [
-          h('span', { className: 'placement-label', text: 'Placement check' }),
-          h('p', { className: 'placement-loading', role: 'status', text: 'Loading questions...' })
+          h('span', { className: 'placement-label', text: 'Prueba de nivel' }),
+          h('p', { className: 'placement-loading', role: 'status', text: 'Cargando preguntas...' })
         ])
       ]);
     }
@@ -262,12 +262,12 @@
     function renderFailed() {
       screen('failed', [
         h('div', { className: 'placement-head' }, [
-          h('span', { className: 'placement-label', text: 'Placement check' }),
-          h('h2', { className: 'placement-title', tabindex: '-1', text: 'The questions did not load' })
+          h('span', { className: 'placement-label', text: 'Prueba de nivel' }),
+          h('h2', { className: 'placement-title', tabindex: '-1', text: 'Las preguntas no se cargaron' })
         ]),
-        h('p', { className: 'placement-lede', role: 'alert', text: 'Check your connection and try again. Nothing was saved.' }),
+        h('p', { className: 'placement-lede', role: 'alert', text: 'Comprueba tu conexión e inténtalo de nuevo. No se guardó nada.' }),
         h('div', { className: 'placement-actions' }, [
-          h('button', { type: 'button', className: 'placement-btn placement-btn--primary', 'data-action': 'retry', onclick: begin, text: 'Try again' })
+          h('button', { type: 'button', className: 'placement-btn placement-btn--primary', 'data-action': 'retry', onclick: begin, text: 'Intentar de nuevo' })
         ])
       ]);
       focusFirst('[data-action="retry"]');
@@ -320,7 +320,7 @@
       screen('question', [
         h('div', { className: 'placement-progress' }, [
           h('span', { className: 'placement-label', text: phaseLabel(item.phase) + ' / ' + item.name }),
-          h('span', { className: 'placement-count', 'data-role': 'count', text: 'Question ' + (state.index + 1) + ' of ' + total })
+          h('span', { className: 'placement-count', 'data-role': 'count', text: 'Pregunta ' + (state.index + 1) + ' de ' + total })
         ]),
         h('div', { className: 'placement-bar', 'aria-hidden': 'true' }, [
           h('span', { className: 'placement-bar-fill', 'data-role': 'bar', style: 'transform: scaleX(' + (state.index / total).toFixed(4) + ')' })
@@ -330,7 +330,7 @@
         group,
         h('div', { className: 'placement-feedback', 'data-role': 'feedback', role: 'status', 'aria-live': 'polite' }),
         h('div', { className: 'placement-actions placement-actions--question', 'data-role': 'actions' }, [
-          h('button', { type: 'button', className: 'placement-btn placement-btn--ghost', 'data-action': 'skip', onclick: function () { choose(-1); }, text: "I don't know" })
+          h('button', { type: 'button', className: 'placement-btn placement-btn--ghost', 'data-action': 'skip', onclick: function () { choose(-1); }, text: 'No lo sé' })
         ])
       ]);
     }
@@ -365,11 +365,11 @@
         var mark = button.querySelector('.placement-option-mark');
         if (i === q.correct) {
           button.classList.add('is-correct');
-          mark.textContent = 'Answer';
+          mark.textContent = 'Respuesta';
         }
         if (i === picked && !right) {
           button.classList.add('is-wrong');
-          mark.textContent = 'Your pick';
+          mark.textContent = 'Tu elección';
         }
         if (i === picked) button.classList.add('is-picked');
       });
@@ -377,15 +377,15 @@
       var finished = isFinished(items, state.answers, state.index);
       var total = plannedTotal(items, state.answers);
       var left = total - state.index - 1;
-      el.querySelector('[data-role="count"]').textContent = 'Question ' + (state.index + 1) + ' of ' + total;
+      el.querySelector('[data-role="count"]').textContent = 'Pregunta ' + (state.index + 1) + ' de ' + total;
       el.querySelector('[data-role="bar"]').style.transform = 'scaleX(' + ((state.index + 1) / total).toFixed(4) + ')';
 
-      var verdict = right ? 'Right.' : picked < 0 ? 'Skipped. That counts as a miss.' : 'Not this one.';
-      var answerLine = right ? null : 'The answer is ' + LETTERS[q.correct] + ': ' + q.options[q.correct];
+      var verdict = right ? 'Correcto.' : picked < 0 ? 'Omitida. Cuenta como fallo.' : 'No es esta.';
+      var answerLine = right ? null : 'La respuesta es ' + LETTERS[q.correct] + ': ' + q.options[q.correct];
       var stopping = total < items.length;
       var after = finished
-        ? 'That was the last question you need.'
-        : left + (left === 1 ? ' question' : ' questions') + ' left' + (stopping ? ' in this phase, then your result.' : '.');
+        ? 'Era la última pregunta que necesitas.'
+        : 'Quedan ' + left + (left === 1 ? ' pregunta' : ' preguntas') + (stopping ? ' en esta fase y luego tu resultado.' : '.');
       var feedback = el.querySelector('[data-role="feedback"]');
       feedback.textContent = '';
       feedback.classList.add(right ? 'is-right' : 'is-miss');
@@ -410,7 +410,7 @@
             focusFirst('.placement-option');
           }
         },
-        text: finished ? 'See where to start' : 'Next question'
+        text: finished ? 'Ver dónde empezar' : 'Siguiente pregunta'
       });
       actions.appendChild(next);
       el.setAttribute('data-screen', 'feedback');
@@ -437,10 +437,10 @@
       var title = state.queue && state.queue.titles[result.start];
       var rows = anchors.map(function (anchor) {
         var status = 'ahead';
-        var tag = 'Not checked';
+        var tag = 'Sin comprobar';
         var got = state.answers[anchor.phase];
-        if (known.indexOf(anchor.phase) >= 0 || (got && got.total && got.right === got.total)) { status = 'known'; tag = 'Known'; }
-        if (anchor.phase === result.phase && !result.done) { status = 'start'; tag = 'Start here'; }
+        if (known.indexOf(anchor.phase) >= 0 || (got && got.total && got.right === got.total)) { status = 'known'; tag = 'Conocida'; }
+        if (anchor.phase === result.phase && !result.done) { status = 'start'; tag = 'Empieza aquí'; }
         return h('li', { className: 'placement-phase is-' + status }, [
           h('span', { className: 'placement-phase-num', text: phaseLabel(anchor.phase) }),
           h('a', { className: 'placement-phase-name', href: lessonHref(anchor.lesson), text: anchor.name }),
@@ -449,23 +449,23 @@
       });
 
       var summary = result.done
-        ? 'You got every question right. Start with ' + result.name + ', or pick a goal and go straight to a project.'
+        ? 'Acertaste todas las preguntas. Empieza por ' + result.name + ' o elige un objetivo y ve directo a un proyecto.'
         : known.length
-          ? 'You know ' + known.length + (known.length === 1 ? ' phase' : ' phases') + ' already. ' + result.name + ' is the first one with a gap.'
-          : result.name + ' is the first phase with a gap, so start from the top.';
+          ? 'Ya conoces ' + known.length + (known.length === 1 ? ' fase' : ' fases') + '. ' + result.name + ' es la primera con una laguna.'
+          : result.name + ' es la primera fase con una laguna, así que empieza desde el principio.';
 
       screen('result', [
         h('div', { className: 'placement-head' }, [
-          h('span', { className: 'placement-label', text: 'Your result' }),
-          h('h2', { className: 'placement-title', tabindex: '-1', text: 'Start at ' + result.name })
+          h('span', { className: 'placement-label', text: 'Tu resultado' }),
+          h('h2', { className: 'placement-title', tabindex: '-1', text: 'Empieza en ' + result.name })
         ]),
         h('p', { className: 'placement-lede', text: summary }),
         h('div', { className: 'placement-actions' }, [
-          h('a', { className: 'placement-btn placement-btn--primary', 'data-action': 'open', href: lessonHref(result.start), text: 'Open ' + (title || result.name) }),
-          h('button', { type: 'button', className: 'placement-btn placement-btn--ghost', 'data-action': 'retake', onclick: begin, text: 'Retake' })
+          h('a', { className: 'placement-btn placement-btn--primary', 'data-action': 'open', href: lessonHref(result.start), text: 'Abrir ' + (title || result.name) }),
+          h('button', { type: 'button', className: 'placement-btn placement-btn--ghost', 'data-action': 'retake', onclick: begin, text: 'Repetir' })
         ]),
-        h('ol', { className: 'placement-phases', 'aria-label': 'Phases' }, rows),
-        h('p', { className: 'placement-note', text: 'Phases marked known stay open. Read any of them anytime. Your result is saved in this browser only.' })
+        h('ol', { className: 'placement-phases', 'aria-label': 'Fases' }, rows),
+        h('p', { className: 'placement-note', text: 'Las fases marcadas como conocidas siguen abiertas. Puedes leer cualquiera cuando quieras. Tu resultado se guarda solo en este navegador.' })
       ]);
       focusFirst('.placement-title');
     }

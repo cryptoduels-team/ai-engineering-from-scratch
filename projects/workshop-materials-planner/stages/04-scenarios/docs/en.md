@@ -1,33 +1,33 @@
-# Export packing lists and participant-count scenarios
+# Exporta listas de empaque y escenarios de conteo de participantes
 
-Stage 4 of 4. Compare participant counts and export a packing receipt.
+Etapa 4 de 4. Compara conteos de participantes y exporta un recibo de empaque.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Move the HTML participant slider from 8 to 12. Requirements and shortages are computed from the same materials model for each count.
+Mueve el control deslizante de participantes del HTML de 8 a 12. Los requisitos y faltantes se calculan a partir del mismo modelo de materiales para cada conteo.
 
 ```figure
 pj-workshop-materials-planner-4
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Input JSON contains participants, materials, inventory, conversions and optional compare counts. Outputs packing-list.csv, shortages.json, planner.html. The slider supports 0 through 100 participants; the CLI supports arbitrary nonnegative integers. Download decisions.json to save the chosen count, rerun with --decisions decisions.json, then import packing-list.csv into a spreadsheet with csv.DictReader.
+La entrada JSON contiene `participants`, `materials`, `inventory`, `conversions` y conteos `compare` opcionales. Salidas: packing-list.csv, shortages.json, planner.html. El control deslizante admite de 0 a 100 participantes; la CLI admite enteros no negativos arbitrarios. Descarga decisions.json para guardar el conteo elegido, vuelve a ejecutar con `--decisions decisions.json` e importa packing-list.csv a una hoja de cálculo con `csv.DictReader`.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer espacio de trabajo inicial provee la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores porque las etapas posteriores las componen.
 
-## Verify it
+## Verifícalo
 
 ```bash
 python3 scripts/project_test.py workshop-materials-planner --stage 4 --path learning-artifacts/workshop-materials-planner --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Límite de fallo y extensión
 
-Sharing assumes one concurrent session and unlimited reuse within each group. It does not schedule sequential workshops, procurement lead times or material substitutions.
+El reparto supone una sesión concurrente y reutilización ilimitada dentro de cada grupo. No programa talleres secuenciales, plazos de adquisición ni sustituciones de material.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Reemplaza la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

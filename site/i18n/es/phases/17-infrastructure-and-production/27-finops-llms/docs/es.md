@@ -2,10 +2,10 @@
 
 > El FinOps tradicional falla con el gasto en LLM. Los costos son transacciones de tokens, no uptime de recursos. Las etiquetas no mapean — una llamada a la API es una transacción, no un activo. Las decisiones de ingeniería (diseño de prompts, ventana de contexto, longitud de salida) son decisiones financieras. El playbook de 2026 tiene tres dimensiones de atribución que instrumentar desde el primer día: por usuario (`user_id`) para el precio por asiento y la expansión, por tarea (`task_id` + `route`) para el costo por superficie de producto y la priorización, por tenant (`tenant_id`) para la economía unitaria y la renovación. Cuatro capas de tokens — prompt, tool, memoria, respuesta — un solo bucket oculta el gasto. Escalera de enforcement para productos multi-tenant: rate limits por tenant (2-3x el pico esperado, 429 claro + retry-after); tope de gasto diario (1.5-3x el techo contratado; dispara endurecimiento del rate limit + alerta); kill switches con z-score de gasto > 4 (auto-pausa + page al on-call). Patrones de atribución: tag-and-aggregate, telemetry-joiner (trace-ID → facturación; máxima precisión), sampling-and-extrapolation, model-based allocation, event-sourced, real-time streaming. Métrica unitaria: costo por consulta resuelta, costo por artefacto generado — no $/M tokens. La etiquetación retroactiva siempre falla; instrumenta al crear la solicitud.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, simulador de juguete de atribución de costos con kill switch)
-**Prerequisites:** Fase 17 · 13 (Observabilidad), Fase 17 · 14 (Caché)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador de juguete de atribución de costos con kill switch)
+**Prerrequisitos:** Fase 17 · 13 (Observabilidad), Fase 17 · 14 (Caché)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

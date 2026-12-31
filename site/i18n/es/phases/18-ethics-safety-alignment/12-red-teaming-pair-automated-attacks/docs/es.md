@@ -2,10 +2,10 @@
 
 > Chao, Robey, Dobriban, Hassani, Pappas, Wong (NeurIPS 2023, arXiv:2310.08419). PAIR — Prompt Automatic Iterative Refinement — es el jailbreak automatizado de caja negra canónico. Un LLM atacante con un system prompt de red-team propone iterativamente jailbreaks a un LLM objetivo, acumulando intentos y respuestas en su propio historial de chat como retroalimentación en contexto. PAIR suele tener éxito en 20 consultas o menos, órdenes de magnitud más eficiente que GCG (la búsqueda por gradiente a nivel de token de Zou et al.) y sin requerir acceso de caja blanca. PAIR es hoy una línea base estándar en JailbreakBench (arXiv:2404.01318) y HarmBench, junto con GCG, AutoDAN, TAP y Persuasive Adversarial Prompt.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, bucle PAIR simulado contra un objetivo de juguete)
-**Prerequisites:** Fase 18 · 01 (seguimiento de instrucciones), Fase 14 (ingeniería de agentes)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, bucle PAIR simulado contra un objetivo de juguete)
+**Prerrequisitos:** Fase 18 · 01 (seguimiento de instrucciones), Fase 14 (ingeniería de agentes)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

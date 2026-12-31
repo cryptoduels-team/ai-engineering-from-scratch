@@ -1,27 +1,27 @@
-# Structure the graph and emit C
+# Estructura el grafo y emite C
 
-Stage 7 of 8. This stage applies [Lifting to Pseudocode](../../../../../phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md), section "Stage 8: Structuring From the Graph", and [Compiler Idioms and Optimization](../../../../../phases/13-tools-and-protocols/39-compiler-idioms-and-optimization/docs/en.md) for the rotated loop and the value table.
+Etapa 7 de 8. Esta etapa aplica [Elevación a pseudocódigo](../../../../../phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md), sección "Etapa 8: estructurar desde el grafo", y [Idiomas del compilador y optimización](../../../../../phases/13-tools-and-protocols/39-compiler-idioms-and-optimization/docs/en.md) para el bucle rotado y la tabla de valores.
 
-## What you build
+## Qué vas a construir
 
-You build the last two steps of the pipeline and the pipeline itself.
+Construyes los dos últimos pasos del pipeline y el pipeline mismo.
 
-The structurer walks the graph from the entry and matches shapes, after the method of Cifuentes:
+El estructurador recorre el grafo desde la entrada y empareja formas, según el método de Cifuentes:
 
-- A loop header (a block that a back edge targets) becomes `while (cond) { ... }` when the header holds the exit branch, and `do { ... } while (cond);` otherwise. The condition of a `do` loop comes from the latch, the block whose branch returns to the header.
-- A two-way branch closes at its immediate post-dominator. If the join is one of the two successors, the branch is a single `if`. If both arms end in a return, the smaller arm becomes an early-return `if`. Otherwise it is `if-else`.
-- A jump table becomes a `switch` with one `case` per index, grouped by target, and the bounds-check branch becomes its `default`.
-- A block that is reached a second time becomes `goto block_<address>;`, and the count is reported.
+- Una cabecera de bucle (un bloque al que apunta una arista de retroceso) pasa a `while (cond) { ... }` cuando la cabecera contiene la rama de salida, y `do { ... } while (cond);` en otro caso. La condición de un bucle `do` viene del pestillo, el bloque cuya rama vuelve a la cabecera.
+- Una rama de dos vías se cierra en su posdominador inmediato. Si la unión es uno de los dos sucesores, la rama es un solo `if`. Si ambas ramas terminan en un retorno, la rama más pequeña pasa a un `if` con retorno temprano. En otro caso es `if-else`.
+- Una tabla de saltos pasa a un `switch` con un `case` por índice, agrupado por destino, y la rama de comprobación de límites pasa a su `default`.
+- Un bloque alcanzado por segunda vez pasa a `goto block_<address>;`, y se informa el recuento.
 
-The emitter prints IR expressions as C with a precedence table, declares every non-parameter web at the top, and prints struct definitions and table definitions before the functions. `decompile` composes stages 3 to 7 for one function and lists every unknown. `decompile_all` runs it in address order, and `translation_unit` writes one C file.
+El emisor imprime las expresiones IR como C con una tabla de precedencia, declara arriba cada web que no es parámetro e imprime las definiciones de estructura y de tabla antes de las funciones. `decompile` compone las etapas 3 a 7 para una función y lista cada incógnita. `decompile_all` lo ejecuta en orden de dirección, y `translation_unit` escribe un archivo C.
 
-## Why it matters
+## Por qué importa
 
-The output of this stage is the input of stage 8. It has to be C that a compiler accepts, and it has to say where it guessed. The goto count is the measure of how much of the graph the shapes explained. On the fixtures it is zero at both optimization levels.
+La salida de esta etapa es la entrada de la etapa 8. Tiene que ser C que un compilador acepte, y tiene que decir dónde adivinó. El recuento de goto mide cuánto del grafo explicaron las formas. En los datos de ejemplo es cero en ambos niveles de optimización.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-`band` at `-O0` has the jump table from stage 3. The entry block 0x50 ends with `ja 0xae`. The taken successor is the default block. The fallthrough successor 0x64 holds only the switch, and 0x50 is its only predecessor, so the branch becomes the switch and the taken edge becomes `default`. The join of the switch is 0xb5, the immediate post-dominator of 0x50.
+`band` con `-O0` tiene la tabla de saltos de la etapa 3. El bloque de entrada 0x50 termina con `ja 0xae`. El sucesor tomado es el bloque por defecto. El sucesor de caída 0x64 solo contiene el switch, y 0x50 es su único predecesor, así que la rama pasa a ser el switch y la arista tomada pasa a `default`. La unión del switch es 0xb5, el posdominador inmediato de 0x50.
 
 ```c
 int band(int param_1)
@@ -46,7 +46,7 @@ int band(int param_1)
 }
 ```
 
-At `-O1` there is no jump table. The value table read is `lookup_0[...]`, and the branch at 0x58 joins at 0x66, its taken successor, so the result is a single `if` with the negated condition:
+Con `-O1` no hay tabla de saltos. La lectura de la tabla de valores es `lookup_0[...]`, y la rama en 0x58 se une en 0x66, su sucesor tomado, así que el resultado es un solo `if` con la condición negada:
 
 ```c
 static const int lookup_0[6] = {5, 8, 12, 20, 20, 35};
@@ -63,9 +63,9 @@ int band(int param_1)
 }
 ```
 
-The cast `(unsigned int)param_1` keeps the unsigned compare of `ja` exact: -1 is out of range, as in the original. The table length 6 comes from the next offset in `.rodata` that code references, or from the end of the section. That is a heuristic, so `unknowns` says so.
+La conversión `(unsigned int)param_1` mantiene exacta la comparación sin signo de `ja`: -1 está fuera de rango, como en el original. La longitud de tabla 6 viene del siguiente desplazamiento de `.rodata` que referencia el código, o del final de la sección. Eso es una heurística, así que `unknowns` lo dice.
 
-`fold` at `-O1` shows the other two shapes. The entry branch joins at the exit and the `0x93` arm is one block, so it becomes `if (param_2 <= 0) { return 0; }`. The loop at 0x80 exits from its latch, so it is a `do-while`:
+`fold` con `-O1` muestra las otras dos formas. La rama de entrada se une en la salida y el brazo `0x93` es un bloque, así que pasa a `if (param_2 <= 0) { return 0; }`. El bucle en 0x80 sale desde su pestillo, así que es un `do-while`:
 
 ```c
   do {
@@ -75,32 +75,32 @@ The cast `(unsigned int)param_1` keeps the unsigned compare of `ja` exact: -1 is
   } while ((unsigned long)(unsigned int)param_2 != rdx_1);
 ```
 
-`(esi_1 << 5) - esi_1` is `esi_1 * 31`: clang replaced the multiply with a shift and a subtract.
+`(esi_1 << 5) - esi_1` es `esi_1 * 31`: clang sustituyó la multiplicación por un desplazamiento y una resta.
 
 ```figure
 pj-mini-decompiler-7
 ```
 
-Change the post-dominator in the lab and read which shape the branch becomes. Then clear the header-exit box to see the loop change from `while` to `do-while`.
+Cambia el posdominador en el laboratorio y lee en qué forma se convierte la rama. Luego desmarca la casilla de salida en la cabecera para ver el bucle cambiar de `while` a `do-while`.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement these. The starter supplies `negate`, `natural_loops`, `post_dominators`, the `Structurer` helpers (`emit`, `terminator`, `body`, `region_size`, `switch_head`, `run`), `structure`, `Emitter`, `Decompiled` and `PRECEDENCE`.
+Implementa estas piezas. El esqueleto suministra `negate`, `natural_loops`, `post_dominators`, los ayudantes de `Structurer` (`emit`, `terminator`, `body`, `region_size`, `switch_head`, `run`), `structure`, `Emitter`, `Decompiled` y `PRECEDENCE`.
 
-| function | contract |
+| función | contrato |
 |---|---|
-| `Structurer.walk(block_id, stop, depth)` | Emit the region from `block_id` up to `stop`. An emitted block becomes a counted goto; a loop header goes to `emit_loop`; otherwise emit the body and follow the terminator. |
-| `Structurer.emit_branch(block, term, stop, depth)` | The four branch shapes above, with the switch case when the fallthrough block is a switch head with one predecessor. |
-| `Structurer.emit_switch(block, term, default, join, depth)` | Case labels grouped by target in index order, each region followed by `break;`, then `default`. |
-| `Structurer.emit_loop(header, stop, depth)` | `while` when the header branch leaves the loop and the header is not its own latch, else `do-while`. Continue at the first exit block. |
-| `compare_constants(fn) -> list[int]` | Every constant that a comparison uses. Stage 8 adds each one and its neighbours to the input grid. |
-| `table_values(elf, section, offset, width) -> list[int]` | Signed values from `offset` to the next code-referenced offset in the section, or its end. |
-| `struct_definition(name, fields) -> str` | One `field_<offset>` per offset, `char pad_<offset>[n]` for each gap. |
-| `decompile(elf, name, recognize_division=True, signatures=None) -> Decompiled` | Graph, lift, SSA, optimize, signature, structure, emit, then the unknowns list. |
-| `decompile_all(elf, recognize_division=True, functions=None)` | Address order, passing earlier signatures to later calls. |
-| `translation_unit(results) -> str` | Struct definitions once, table definitions once, then each function, ending in a newline. |
+| `Structurer.walk(block_id, stop, depth)` | Emite la región desde `block_id` hasta `stop`. Un bloque emitido pasa a un goto contado; una cabecera de bucle va a `emit_loop`; si no, emite el cuerpo y sigue el terminador. |
+| `Structurer.emit_branch(block, term, stop, depth)` | Las cuatro formas de rama anteriores, con el caso de switch cuando el bloque de caída es una cabecera de switch con un predecesor. |
+| `Structurer.emit_switch(block, term, default, join, depth)` | Etiquetas case agrupadas por destino en orden de índice, cada región seguida de `break;`, y luego `default`. |
+| `Structurer.emit_loop(header, stop, depth)` | `while` cuando la rama de la cabecera sale del bucle y la cabecera no es su propio pestillo; si no, `do-while`. Continúa en el primer bloque de salida. |
+| `compare_constants(fn) -> list[int]` | Cada constante que usa una comparación. La etapa 8 añade cada una y sus vecinas a la rejilla de entrada. |
+| `table_values(elf, section, offset, width) -> list[int]` | Valores con signo desde `offset` hasta el siguiente desplazamiento referenciado por código en la sección, o su final. |
+| `struct_definition(name, fields) -> str` | Un `field_<offset>` por desplazamiento, `char pad_<offset>[n]` por cada hueco. |
+| `decompile(elf, name, recognize_division=True, signatures=None) -> Decompiled` | Grafo, elevación, SSA, optimización, firma, estructura, emisión y luego la lista de incógnitas. |
+| `decompile_all(elf, recognize_division=True, functions=None)` | En orden de dirección, pasando las firmas anteriores a las llamadas posteriores. |
+| `translation_unit(results) -> str` | Definiciones de estructura una vez, definiciones de tabla una vez, luego cada función, terminando en un salto de línea. |
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py mini-decompiler --stage 7 --path learning-artifacts/mini-decompiler --strict
@@ -110,17 +110,17 @@ python3 -m minidec decompile samples/samples-x86_64-O0.o --out decompiled-O0.c
 python3 -m minidec decompile your-object.o --json
 ```
 
-The last line accepts an object you compiled with `clang -target x86_64-unknown-linux-gnu -O1 -fno-asynchronous-unwind-tables -c`. Functions outside the subset raise a decode or lift error that names the address.
+La última línea acepta un objeto que compilaste con `clang -target x86_64-unknown-linux-gnu -O1 -fno-asynchronous-unwind-tables -c`. Las funciones fuera del subconjunto lanzan un error de decodificación o de elevación que nombra la dirección.
 
-## Failure cases
+## Casos de fallo
 
-- A region that matches no shape emits `goto block_<address>;` and adds "goto statement(s) remain" to the unknowns. Unbalanced braces are a bug; the tests count them.
-- A function with no write to `%rax` emits `return;` and the unknown that `void` is a guess.
-- A struct pointer gets the unknown that field names and untouched fields are not visible. An element pointer gets the unknown that `const` and the element count are not visible.
-- `--no-division-idioms` keeps the multiply. The output still compiles and still computes the same function.
+- Una región que no coincide con ninguna forma emite `goto block_<address>;` y añade "goto statement(s) remain" a las incógnitas. Las llaves desequilibradas son un error; las pruebas las cuentan.
+- Una función sin escritura en `%rax` emite `return;` y la incógnita de que `void` es una suposición.
+- Un puntero a estructura recibe la incógnita de que los nombres de campo y los campos intactos no son visibles. Un puntero a elemento recibe la incógnita de que `const` y la cantidad de elementos no son visibles.
+- `--no-division-idioms` conserva la multiplicación. La salida sigue compilando y sigue calculando la misma función.
 
-## Extensions
+## Posibles ampliaciones
 
-- Emit `for` loops when a loop has an induction variable with an initial value, a compare and an increment.
-- Turn short-circuit conditions (`a && b`) into one `if` when two branches share a target.
-- Restructure an irreducible region by node splitting instead of a goto, and compare the output size.
+- Emite bucles `for` cuando un bucle tiene una variable de inducción con valor inicial, una comparación y un incremento.
+- Convierte condiciones en cortocircuito (`a && b`) en un solo `if` cuando dos ramas comparten destino.
+- Reestructura una región irreducible dividiendo nodos en lugar de usar un goto, y compara el tamaño de la salida.

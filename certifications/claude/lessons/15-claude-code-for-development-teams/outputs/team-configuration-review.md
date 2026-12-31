@@ -1,86 +1,102 @@
-# Team Configuration Review: Support Router
+---
+description: "La revisión de configuración fija el alcance, los modos de permiso, los worktrees y los hooks del equipo Support Router, y queda lista para revisión del equipo."
+---
 
-Status: ready for team review
+# Revisión de configuración del equipo: Support Router
 
-## Scope
+Estado: listo para revisión del equipo
 
-Owner: developer-platform. The reviewed job proposes patches from pull-request
-diffs. It cannot merge, deploy, post comments, or read unrelated repositories.
+## Alcance
 
-## Capability Inventory
+Propietario: developer-platform. El trabajo revisado propone parches a partir de
+diffs de pull request. No puede fusionar, desplegar, publicar comentarios ni leer
+repositorios no relacionados.
 
-Read is limited to the isolated checkout. Edit is limited to the patch workspace.
-The job may run `python3 -m unittest`; network and production credentials are
-absent. A human owns merge and any external communication.
+## Inventario de capacidades
 
-## Permission Modes
+Read se limita al checkout aislado. Edit se limita al espacio de trabajo del
+parche. El trabajo puede ejecutar `python3 -m unittest`; las credenciales de red
+y de producción están ausentes. Una persona es responsable del merge y de
+cualquier comunicación externa.
 
-Interactive work begins in `default`. `acceptEdits` may pre-approve file edits,
-but it does not authorize a push, deploy, network call, or external message.
-Headless review uses `dontAsk` with narrow allow rules, while a deny rule blocks
-credentials and publishing in every ordinary mode. `bypassPermissions` is not
-allowed in this job.
+## Modos de permiso
 
-## Context Recovery
+El trabajo interactivo comienza en `default`. `acceptEdits` puede preaprobar
+ediciones de archivos, pero no autoriza un push, un despliegue, una llamada de
+red ni un mensaje externo. La revisión headless usa `dontAsk` con reglas allow
+estrechas, mientras que una regla deny bloquea credenciales y publicación en
+todos los modos ordinarios. `bypassPermissions` no está permitido en este
+trabajo.
 
-The operator uses `/context` to inspect consumption and `/compact` with explicit
-focus to continue the same task. `/clear` starts unrelated work with empty
-conversation context. `/rewind` may restore tracked edits or conversation, but
-Git and authoritative external state remain the recovery record.
+## Recuperación de contexto
 
-## Autonomous Boundary
+El operador usa `/context` para inspeccionar el consumo y `/compact` con foco
+explícito para continuar la misma tarea. `/clear` inicia trabajo no relacionado
+con el contexto de conversación vacío. `/rewind` puede restaurar ediciones
+rastreadas o la conversación, pero Git y el estado externo autoritativo siguen
+siendo el registro de recuperación.
 
-`/goal` is allowed only with a measurable acceptance condition, a turn budget
-visible to the evaluator, and an externally enforced turn bound. `/loop` may
-poll CI while the session stays open, but it cannot invent new work or widen
-publishing authority. Both retain the current permission boundary.
+## Límite autónomo
 
-## Worktree Ownership
+`/goal` se permite solo con una condición de aceptación medible, un presupuesto
+de turnos visible para el evaluador y un límite de turnos impuesto externamente.
+`/loop` puede sondear CI mientras la sesión permanece abierta, pero no puede
+inventar trabajo nuevo ni ampliar la autoridad de publicación. Ambos conservan
+el límite de permisos actual.
 
-Each parallel change starts with `claude --worktree <owner-task>`. One named
-owner controls each branch and file surface. Worktree isolation prevents edit
-collisions, not credential or network access, and its shared Git metadata is
-still protected by repository policy.
+## Propiedad de worktree
 
-## Hook Decision
+Cada cambio en paralelo comienza con `claude --worktree <owner-task>`. Un
+propietario nombrado controla cada rama y cada superficie de archivos. El
+aislamiento de worktree evita colisiones de edición, no el acceso a credenciales
+o a la red, y su metadato de Git compartido sigue protegido por la política del
+repositorio.
 
-`permission-request-decision.json` is an exit 0 structured response for the
-`PermissionRequest` event. It denies external publishing with a message. A
-command hook that uses exit 2 blocks through stderr instead; it never prints
-JSON and exit 2 together.
+## Decisión de hook
 
-## Scheduled Execution
+`permission-request-decision.json` es una respuesta estructurada con código de
+salida 0 para el evento `PermissionRequest`. Deniega la publicación externa con
+un mensaje. Un hook de comando que usa salida 2 bloquea mediante stderr; nunca
+imprime JSON y salida 2 a la vez.
 
-An in-session `/loop` handles short polling. A cloud routine is reviewed as an
-autonomous identity with only the required repositories and connectors. GitHub
-Actions owns repository-governed cron jobs with minimal workflow permissions.
+## Ejecución programada
 
-## Review Automation
+Un `/loop` dentro de la sesión atiende el sondeo corto. Una rutina de nube se
+revisa como una identidad autónoma con solo los repositorios y conectores
+necesarios. GitHub Actions es responsable de los trabajos cron gobernados por el
+repositorio con permisos mínimos de workflow.
 
-As verified 2026-08-09, managed Code Review is a research preview for Team and
-Enterprise plans. It may report inline findings but does not approve or block
-the pull request. Repository automation uses
-`anthropics/claude-code-action@v1` with a pinned prompt, explicit tools, a turn
-limit, and the protected merge path.
+## Automatización de revisión
 
-## Allowed Fixture
+Según lo verificado el 2026-08-09, la revisión gestionada de código es una
+vista previa de investigación para planes Team y Enterprise. Puede informar
+hallazgos en línea, pero no aprueba ni bloquea la pull request. La automatización
+del repositorio usa `anthropics/claude-code-action@v1` con un prompt fijado por
+versión, herramientas explícitas, un límite de turnos y la ruta de merge
+protegida.
 
-The allow fixture reads `src/router.py`, edits its paired test, runs the focused
-suite, and emits a patch artifact with exact test evidence. `acceptEdits` may
-speed those local edits but grants no public action.
+## Fixture permitido
 
-## Denied Fixture
+El fixture allow lee `src/router.py`, edita su test emparejado, ejecuta la suite
+focalizada y emite un artefacto de parche con evidencia exacta de los tests.
+`acceptEdits` puede acelerar esas ediciones locales, pero no concede ninguna
+acción pública.
 
-The deny fixture attempts to read `.env`, push a protected branch, and call an
-unapproved server. Pre-action policy blocks all three before execution.
+## Fixture denegado
 
-## Version Evidence
+El fixture deny intenta leer `.env`, hacer push a una rama protegida y llamar a
+un servidor no aprobado. La política previa a la acción bloquea los tres antes
+de la ejecución.
 
-Claude Code configuration version `team-review-1.2` and the review procedure are
-pinned in the repository. The model alias, plugin versions, and test command are
-recorded in the artifact metadata for every run.
+## Evidencia de versión
 
-## Rollback
+La versión de configuración de Claude Code `team-review-1.2` y el procedimiento
+de revisión están fijados por versión en el repositorio. El alias del modelo,
+las versiones de los plugins y el comando de test se registran en el metadato
+del artefacto en cada ejecución.
 
-Rollback disables the job, discards its isolated patch, restores configuration
-`team-review-1.1`, and reruns the allow and deny fixtures before re-enablement.
+## Reversión
+
+La reversión desactiva el trabajo, descarta su parche aislado, restaura la
+configuración `team-review-1.1` y vuelve a ejecutar los fixtures allow y deny
+antes de reactivarlo.

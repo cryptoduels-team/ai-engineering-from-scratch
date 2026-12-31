@@ -31,12 +31,12 @@ const pass = (m, n, s) => (get(m, n, s) ? get(m, n, s).pass : null);
 
 module.exports = figure('fig-4-4', {
   height,
-  title: 'Diez tasks de chain en cuatro conteos de tools, con y sin LLMToolSelectorMiddleware',
-  desc: `Una cuadrícula de las diez tasks de chain para cada modelo, conteo de tools y ajuste del selector, create_agent en el Mac y Claude Haiku 5.5 por la API. Un cuadrado azul o plum es un pass, un cuadrado rosa sólido una llamada a un distractor o ninguna llamada al lookup necesario, un cuadrado rosa claro otro fallo, y un cuadrado negro una run que lanzó. Sin el selector Haiku pasó 10 de 10 en 5, 20, 50 y 100 tools, y con él ${[5, 20, 50, 100].map(n => pass('claude-haiku-5-5', n, 'on')).join(', ')}. Qwen3 4B pasó ${SIZES.map(n => pass(Q4, n, 'off')).join(', ')} sin él y ${SIZES.map(n => pass(Q4, n, 'on')).join(', ')} con él. Qwen3 8B solo corrió 5 y 50 tools. Los passes son passes laxos.`,
+  title: 'Diez tareas de chain en cuatro conteos de herramientas, con y sin LLMToolSelectorMiddleware',
+  desc: `Una cuadrícula de las diez tareas de chain para cada modelo, conteo de herramientas y ajuste del selector, create_agent en el Mac y Claude Haiku 5.5 por la API. Un cuadrado azul o plum es una aprobación, un cuadrado rosa sólido una llamada a un distractor o ninguna llamada a la búsqueda necesaria, un cuadrado rosa claro otro fallo, y un cuadrado negro una ejecución que lanzó. Sin el selector Haiku pasó 10 de 10 en 5, 20, 50 y 100 herramientas, y con él ${[5, 20, 50, 100].map(n => pass('claude-haiku-5-5', n, 'on')).join(', ')}. Qwen3 4B pasó ${SIZES.map(n => pass(Q4, n, 'off')).join(', ')} sin él y ${SIZES.map(n => pass(Q4, n, 'on')).join(', ')} con él. Qwen3 8B solo corrió 5 y 50 herramientas. Las aprobaciones son aprobaciones laxas.`,
 }, f => {
   f.kicker(20, 22, 'modelo, ajuste');
   SIZES.forEach((n, i) => {
-    f.text(gx(i) + 5 * SQ, 22, `${n} tools`, { size: 11, hue: 'ink', anchor: 'middle', weight: 700 });
+    f.text(gx(i) + 5 * SQ, 22, `${n} herramientas`, { size: 11, hue: 'ink', anchor: 'middle', weight: 700 });
     f.rule(gx(i), 30, gx(i) + 10 * SQ, 30, { hue: 'ink-mute' });
   });
   let y = Y0;
@@ -66,13 +66,13 @@ module.exports = figure('fig-4-4', {
   const ly = y + 22;
   f.rect(20, ly - 10, 6, 12, { fill: color('blue-ink'), stroke: 'none' });
   f.rect(28, ly - 10, 6, 12, { fill: color('plum-ink'), stroke: 'none' });
-  f.text(40, ly, 'pass', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(40, ly, 'aprobación', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(86, ly - 10, 6, 12, { fill: color('rose-ink'), stroke: 'none' });
-  f.text(98, ly, 'tool incorrecta: distractor o lookup faltante', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(120, ly, 'herramienta incorrecta', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(390.5, ly - 9.5, 5, 11, { fill: color('rose-fill'), stroke: color('rose-ink') });
-  f.text(402, ly, 'otro fallo', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(300, ly, 'otro fallo', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(510, ly - 10, 6, 12, { fill: color('ink'), stroke: 'none' });
   f.text(522, ly, 'lanzó', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 22, 'El número después de cada grupo cuenta los passes de 10. Tools: 5 lookups, distractors y submit_answer.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 40, 'selector + lista: nuestro propio system prompt que agrega el nombre y la descripción de cada tool.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 22, 'El número tras cada grupo cuenta las aprobaciones de 10: 5 búsquedas, distractores y submit_answer.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 40, 'selector + lista: nuestro system prompt que agrega el nombre y la descripción de cada herramienta.', { size: 11, serif: true, hue: 'ink-soft' });
 });

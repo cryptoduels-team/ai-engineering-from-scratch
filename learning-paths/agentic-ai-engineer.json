@@ -2,66 +2,66 @@
   "schemaVersion": 1,
   "kind": "career-route",
   "id": "agentic-ai-engineer",
-  "title": "Agent Systems Engineering",
-  "workFamily": "Agent Systems Engineering",
-  "commonTitles": ["Agent Systems Engineer", "Agentic AI Engineer", "AI Agent Engineer"],
-  "summary": "Engineer tool-using agent loops with explicit context, memory, orchestration, safety, evaluation, and production control.",
-  "keywords": "agentic ai engineer agents tools mcp memory orchestration safety evaluation runtime observability",
-  "decisionPrompt": "Do you want to engineer tool-using systems whose state, decisions, failures, and controls remain observable?",
-  "mission": "Build on shared foundations to create agent systems with explicit tool contracts, state, safety boundaries, evaluation, and runtime evidence.",
+  "title": "Ingeniería de sistemas de agentes",
+  "workFamily": "Ingeniería de sistemas de agentes",
+  "commonTitles": ["Ingeniero de sistemas de agentes", "Ingeniero de IA agéntica", "Ingeniero de agentes de IA"],
+  "summary": "Diseña bucles de agentes que usan herramientas con contexto, memoria, orquestación, seguridad, evaluación y control de producción explícitos.",
+  "keywords": "ingeniero ia agéntica agentes herramientas mcp memoria orquestación seguridad evaluación runtime observabilidad",
+  "decisionPrompt": "¿Quieres diseñar sistemas que usan herramientas cuyo estado, decisiones, fallos y controles siguen siendo observables?",
+  "mission": "Sobre los fundamentos compartidos, crea sistemas de agentes con contratos de herramientas, estado, límites de seguridad, evaluación y evidencia de runtime explícitos.",
   "responsibilities": [
-    "Design tool contracts and close the thought, action, observation loop.",
-    "Control context, memory, state transitions, and orchestration.",
-    "Model failures and defend tool and instruction boundaries.",
-    "Evaluate behavior and operate the runtime from traces and controls."
+    "Diseña contratos de herramientas y cierra el bucle de pensamiento, acción y observación.",
+    "Controla el contexto, la memoria, las transiciones de estado y la orquestación.",
+    "Modela fallos y defiende los límites de herramientas e instrucciones.",
+    "Evalúa el comportamiento y opera el runtime desde trazas y controles."
   ],
   "goodFitIf": [
-    "You enjoy reasoning about stateful systems, control flow, and failure recovery.",
-    "You want autonomy to be bounded by explicit contracts and evidence.",
-    "You prefer testable orchestration over opaque agent demos."
+    "Disfrutas razonar sobre sistemas con estado, flujo de control y recuperación de fallos.",
+    "Quieres que la autonomía esté acotada por contratos y evidencia explícitos.",
+    "Prefieres orquestación comprobable antes que demos de agentes opacos."
   ],
   "baseline": [
-    "Complete the shared software engineering and AI foundations, or demonstrate equivalent working knowledge.",
-    "Be able to build an API-backed LLM application and read structured traces.",
-    "Understand basic testing, state management, and security boundaries."
+    "Completa los fundamentos compartidos de ingeniería de software e IA, o demuestra conocimiento de trabajo equivalente.",
+    "Puedes construir una aplicación LLM respaldada por API y leer trazas estructuradas.",
+    "Entiendes pruebas básicas, gestión de estado y límites de seguridad."
   ],
-  "boundary": "This is a specialist overlay after shared foundations. MCP is one integration surface, not the definition of agent systems engineering, and the route does not replace distributed systems or live operations experience.",
-  "timeNote": "The estimate covers lesson time only. Portfolio work and practice take additional time.",
+  "boundary": "Esta es una superposición especializada tras los fundamentos compartidos. MCP es una superficie de integración, no la definición de la ingeniería de sistemas de agentes, y la ruta no reemplaza la experiencia en sistemas distribuidos ni en operaciones en vivo.",
+  "timeNote": "La estimación cubre solo el tiempo de lecciones. El trabajo del portafolio y la práctica requieren tiempo adicional.",
   "portfolioProof": {
-    "title": "Observable Agent System",
-    "description": "Build a bounded agent workflow whose tools, state, memory, failure behavior, and release evidence can be inspected.",
+    "title": "Sistema de agentes observable",
+    "description": "Construye un flujo de trabajo de agentes acotado cuyas herramientas, estado, memoria, comportamiento ante fallos y evidencia de lanzamiento puedan inspeccionarse.",
     "evidence": [
-      "A typed tool registry and agent loop",
-      "Explicit state and memory behavior",
-      "Failure and prompt injection tests",
-      "An agent evaluation suite",
-      "Runtime traces with stop, retry, and escalation evidence"
+      "Un registro de herramientas tipado y un bucle de agentes",
+      "Comportamiento explícito de estado y memoria",
+      "Pruebas de fallos y de inyección de prompts",
+      "Un suite de evaluación de agentes",
+      "Trazas de runtime con evidencia de parada, reintento y escalado"
     ]
   },
   "projects": ["tiny-coding-agent", "skill-router", "agent-trace-debugger", "memory-server", "tool-call-firewall", "durable-agent-jobs", "browser-agent"],
   "readinessCriteria": [
-    "Can separate tool capability from agent decision policy.",
-    "Can explain what enters context, what persists, and what expires.",
-    "Can model state transitions and orchestration failure paths.",
-    "Can test prompt injection, tool misuse, loops, and false completion claims.",
-    "Can evaluate behavior from trajectories and operate it from traces."
+    "Separas la capacidad de la herramienta de la política de decisión del agente.",
+    "Explicas qué entra al contexto, qué persiste y qué expira.",
+    "Modelas transiciones de estado y rutas de fallo de la orquestación.",
+    "Compruebas inyección de prompts, mal uso de herramientas, bucles y falsas declaraciones de completitud.",
+    "Evalúas el comportamiento desde trayectorias y lo operas desde trazas."
   ],
   "coverage": {
-    "strong": ["Tool contracts and agent loops", "Context, memory, and state", "Orchestration and failure modes", "Agent safety, evaluation, and observability"],
-    "partial": ["Distributed agent systems", "Human approval experience", "Long-running workflow durability"],
-    "outsideCourse": ["Production fleet ownership", "Provider-internal model control", "Years of live on-call experience"]
+    "strong": ["Contratos de herramientas y bucles de agentes", "Contexto, memoria y estado", "Orquestación y modos de fallo", "Seguridad, evaluación y observabilidad de agentes"],
+    "partial": ["Sistemas de agentes distribuidos", "Experiencia con aprobaciones humanas", "Durabilidad de flujos de trabajo de larga duración"],
+    "outsideCourse": ["Propiedad de flotas en producción", "Control interno de modelos del proveedor", "Años de experiencia en guardias activas"]
   },
-  "completionClaim": "Completing this route shows that you can build and evaluate an observable agent system. It does not guarantee a role or prove experience operating a production agent fleet.",
+  "completionClaim": "Completar esta ruta muestra que puedes construir y evaluar un sistema de agentes observable. No garantiza un puesto ni prueba experiencia operando una flota de agentes en producción.",
   "sourceBasis": {
     "reviewedAt": "2026-08-29",
-    "method": "Synthesized from current primary job descriptions across AI field, product, platform, data, developer, and evaluation teams."
+    "method": "Sintetizado a partir de descripciones de puesto primarias actuales de equipos de campo, producto, plataforma, datos, desarrollo y evaluación de IA."
   },
   "estimatedMinutes": 865,
   "stages": [
     {
       "id": "common-core",
-      "title": "Common Core",
-      "outcome": "Build a typed tool surface and a bounded agent loop.",
+      "title": "Núcleo común",
+      "outcome": "Construye una superficie de herramientas tipada y un bucle de agentes acotado.",
       "lessonPaths": [
         "phases/13-tools-and-protocols/01-the-tool-interface",
         "phases/13-tools-and-protocols/05-tool-schema-design",
@@ -69,40 +69,40 @@
         "phases/14-agent-engineering/01-the-agent-loop",
         "phases/14-agent-engineering/06-tool-use-and-function-calling"
       ],
-      "artifact": "A deterministic agent loop with typed tools, validation, stop conditions, and a transcript."
+      "artifact": "Un bucle de agentes determinista con herramientas tipadas, validación, condiciones de parada y una transcripción."
     },
     {
       "id": "role-practice",
-      "title": "Role Practice",
-      "outcome": "Make context, memory, state, and orchestration explicit and testable.",
+      "title": "Práctica del rol",
+      "outcome": "Hace explícitos y comprobables el contexto, la memoria, el estado y la orquestación.",
       "lessonPaths": [
         "phases/11-llm-engineering/05-context-engineering",
         "phases/14-agent-engineering/07-memory-virtual-context-memgpt",
         "phases/14-agent-engineering/13-langgraph-stateful-graphs",
         "phases/14-agent-engineering/28-orchestration-patterns"
       ],
-      "artifact": "A stateful workflow with a context budget, memory policy, checkpoints, and recovery paths."
+      "artifact": "Un flujo con estado que incluye presupuesto de contexto, política de memoria, puntos de control y rutas de recuperación."
     },
     {
       "id": "proof-project",
-      "title": "Proof Project",
-      "outcome": "Stress the system against realistic failures and unsafe inputs before release.",
+      "title": "Proyecto de prueba",
+      "outcome": "Somete el sistema a fallos realistas y entradas no seguras antes del lanzamiento.",
       "lessonPaths": [
         "phases/14-agent-engineering/26-failure-modes-agentic",
         "phases/14-agent-engineering/27-prompt-injection-defense",
         "phases/14-agent-engineering/30-eval-driven-agent-development"
       ],
-      "artifact": "An observable agent system with adversarial tests, trajectory evaluations, and explicit release gates."
+      "artifact": "Un sistema de agentes observable con pruebas adversariales, evaluaciones de trayectorias y puertas de lanzamiento explícitas."
     },
     {
       "id": "interview-readiness-evidence",
-      "title": "Interview and Readiness Evidence",
-      "outcome": "Show that the runtime can be operated from controls and trace evidence.",
+      "title": "Evidencia de entrevista y preparación",
+      "outcome": "Muestra que el runtime puede operarse desde controles y evidencia de trazas.",
       "lessonPaths": [
         "phases/14-agent-engineering/29-production-runtimes",
         "phases/14-agent-engineering/24-agent-observability-platforms"
       ],
-      "artifact": "A case study with architecture, failure evidence, runtime controls, traces, and justified tradeoffs."
+      "artifact": "Un caso de estudio con arquitectura, evidencia de fallos, controles de runtime, trazas y compensaciones justificadas."
     }
   ],
   "lessons": [

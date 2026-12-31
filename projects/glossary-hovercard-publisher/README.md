@@ -1,21 +1,21 @@
-# Glossary Hovercard Publisher
+# Publicador de tarjetas de glosario
 
-Help an educator add contextual definitions to existing lesson HTML using a reviewed glossary and longest-phrase matching. Preserve code and links, support keyboard-accessible definitions, and export a standalone annotated lesson with a reusable glossary file.
+Ayuda a un educador a agregar definiciones contextuales a una lección HTML existente mediante un glosario revisado y coincidencia de la frase más larga. Conserva el código y los enlaces, admite definiciones accesibles por teclado y exporta una lección anotada independiente con un archivo de glosario reutilizable.
 
-You build an annotated HTML lesson, glossary.json and a term-coverage report.
+Construyes una lección HTML anotada, glossary.json y un informe de cobertura de términos.
 
-## Run the tool on your own input
+## Ejecuta la herramienta con tu propia entrada
 
-Requires Node 22.18 or newer. No package install, API key, network account or provider is needed.
+Requiere Node 22.18 o posterior. No hace falta instalar paquetes, ni clave de API, ni cuenta de red, ni proveedor.
 
 ```bash
 cd projects/glossary-hovercard-publisher/solution
 node cli.ts sample.json output
 ```
 
-`sample.json` is original project data. Copy it, edit the values, and pass the new filename to the same command. `node cli.ts --help` documents the arguments. The report is output/report.html. JSON files preserve the evidence used by the interface.
+`sample.json` son datos originales del proyecto. Cópialo, edita los valores y pasa el nombre de archivo nuevo al mismo comando. `node cli.ts --help` documenta los argumentos. El informe es output/report.html. Los archivos JSON conservan la evidencia que usa la interfaz.
 
-## Build it yourself
+## Constrúyelo tú mismo
 
 ```bash
 python3 scripts/project_test.py glossary-hovercard-publisher --init my-glossary-hovercard-publisher
@@ -23,28 +23,28 @@ python3 scripts/project_test.py glossary-hovercard-publisher --stage 1 --path my
 python3 scripts/project_test.py glossary-hovercard-publisher --all --path my-glossary-hovercard-publisher --strict --report completion.json
 ```
 
-The first run fails until you implement the first stage. The initial starter supplies every public type, function signature, CLI wrapper and input fixture. Later stages add behavior in the same file.
+La primera ejecución falla hasta que implementes la primera etapa. El espacio de trabajo inicial provee cada tipo público, firma de función, envoltorio de CLI y fixture de entrada. Las etapas posteriores agregan comportamiento en el mismo archivo.
 
-1. [Validate terms, aliases and original definitions](stages/01-validate-glossary/docs/en.md)
-2. [Match phrases inside eligible text nodes](stages/02-match-text/docs/en.md)
-3. [Render accessible definitions in context](stages/03-accessible-definitions/docs/en.md)
-4. [Export the lesson and reusable glossary bundle](stages/04-publish-bundle/docs/en.md)
+1. [Valida términos, alias y definiciones originales](stages/01-validate-glossary/docs/en.md)
+2. [Empareja frases dentro de nodos de texto elegibles](stages/02-match-text/docs/en.md)
+3. [Renderiza definiciones accesibles en contexto](stages/03-accessible-definitions/docs/en.md)
+4. [Exporta la lección y el paquete de glosario reutilizable](stages/04-publish-bundle/docs/en.md)
 
-## Contracts and integration
+## Contratos e integración
 
 - `validateGlossary(value: unknown): Term[]`
 - `matchTerms(text: string, terms: Term[]): Match[]`
 - `annotateLesson(html: string, terms: Term[]): {html: string; coverage: Coverage[]}`
 - `publishGlossary(lesson: string, terms: Term[]): {html: string; glossary: Term[]; coverage: Coverage[]}`
 
-Read the stage documentation for exact input and return shapes, worked intermediate values, failure behavior and held-out cases. Import these functions from `main.ts` to reuse the tool from another TypeScript program. The HTML runs locally and its review downloads can be passed back to the CLI when documented; it never submits data to a third-party service.
+Lee la documentación de cada etapa para conocer las formas exactas de entrada y retorno, los valores intermedios resueltos, el comportamiento ante fallos y los casos reservados. Importa estas funciones desde `main.ts` para reutilizar la herramienta desde otro programa TypeScript. El HTML se ejecuta localmente y sus descargas de revisión se pueden devolver a la CLI cuando esté documentado; nunca envía datos a un servicio de terceros.
 
-## Verification and scope
+## Verificación y alcance
 
 ```bash
 python3 scripts/project_test.py glossary-hovercard-publisher --all --solution --strict
 ```
 
-Input HTML is a balanced fragment in a deliberately small subset, not arbitrary web-page HTML. Phrases never cross elements or entity boundaries. Native buttons supply keyboard interaction; glossary quality remains an editorial decision.
+El HTML de entrada es un fragmento balanceado dentro de un subconjunto deliberadamente pequeño, no una página web arbitraria. Las frases nunca cruzan elementos ni límites de entidad. Los botones nativos aportan la interacción por teclado; la calidad del glosario sigue siendo una decisión editorial.
 
-The core implementation, fixtures and lesson prose are original. Local reference checks do not grant a learner certificate. Learner completion is self-reported evidence from the full grader, not external certification.
+La implementación del núcleo, los fixtures y la prosa de la lección son originales. Las comprobaciones locales de referencia no otorgan un certificado al aprendiz. La finalización del aprendiz es evidencia autoinformada del calificador completo, no una certificación externa.

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" role="img" aria-labelledby="fig-2-4-title fig-2-4-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-2-4-title">Tres calls que responden tres preguntas en dos nodos en paralelo</title>
-  <desc id="fig-2-4-desc">Una cuadrícula de cuatro nodos contra cuatro calls en un thread con InMemorySaver y Qwen3 4B en el guest servidor x86. ask, approve y other corren en paralelo después de START, y after corre al final. ask y approve le piden al modelo una pregunta antes de llamar interrupt. Call 1 inicia la run: ask se detiene en su primer interrupt con id 462dc352, approve se detiene con id 11314d20, y other termina. Call 2a reanuda con un valor plain y lanza RuntimeError, porque hay dos interrupts en espera, y no hace ninguna llamada al modelo. Call 2b reanuda con un mapa de id a respuesta: approve le vuelve a preguntar al modelo, recibe OK, y termina. ask le vuelve a preguntar al modelo, reproduce su primera respuesta, pide su segunda pregunta, y se detiene con id 177b6fc6. other no corre, porque sus writes guardadas se reaplican. Call 3 reanuda con A2: ask corre una tercera vez con dos model calls y termina, y after corre. Las calls hicieron 3, 0, 3 y 3 model calls, 9 para cinco prompts. El thread guarda 4 checkpoints, steps -1, 0, 1, 2.</desc>
-  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CALL</text>
+  <title id="fig-2-4-title">Tres llamadas que responden tres preguntas en dos nodos en paralelo</title>
+  <desc id="fig-2-4-desc">Una cuadrícula de cuatro nodos contra cuatro llamadas en un thread con InMemorySaver y Qwen3 4B en el guest servidor x86. ask, approve y other corren en paralelo después de START, y after corre al final. ask y approve le piden al modelo una pregunta antes de llamar interrupt. La llamada 1 inicia la ejecución: ask se detiene en su primer interrupt con id 462dc352, approve se detiene con id 11314d20, y other termina. La llamada 2a reanuda con un valor plano y lanza RuntimeError, porque hay dos interrupts en espera, y no hace ninguna llamada al modelo. La llamada 2b reanuda con un mapa de id a respuesta: approve le vuelve a preguntar al modelo, recibe OK, y termina. ask le vuelve a preguntar al modelo, reproduce su primera respuesta, pide su segunda pregunta, y se detiene con id 177b6fc6. other no corre, porque sus escrituras guardadas se reaplican. La llamada 3 reanuda con A2: ask corre una tercera vez con dos llamadas al modelo y termina, y after corre. Las llamadas hicieron 3, 0, 3 y 3 llamadas al modelo, 9 para cinco prompts. El thread guarda 4 checkpoints, steps -1, 0, 1, 2.</desc>
+  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">LLAMADA</text>
   <text x="20" y="40" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">valor de resume</text>
   <text x="181" y="22" font-size="11" text-anchor="middle" fill="var(--m-ink-mute, #6f6f6a)">run 1</text>
   <text x="181" y="40" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--m-violet-ink, #5b4fa3)">invoke(input)</text>
@@ -22,17 +22,17 @@
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <rect x="108" y="62" width="146" height="66" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)"/>
   <text x="114" y="77" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">enter, list []</text>
-  <text x="114" y="92" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 model call</text>
+  <text x="114" y="92" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 llamada a modelo</text>
   <text x="114" y="107" font-size="11" fill="var(--m-amber-ink, #85590c)">call #0 se detiene</text>
   <text x="114" y="122" font-size="11" fill="var(--m-amber-ink, #85590c)">id 462dc352</text>
   <rect x="108" y="138" width="146" height="66" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)"/>
   <text x="114" y="153" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">enter, list []</text>
-  <text x="114" y="168" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 model call</text>
+  <text x="114" y="168" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 llamada a modelo</text>
   <text x="114" y="183" font-size="11" fill="var(--m-amber-ink, #85590c)">call #0 se detiene</text>
   <text x="114" y="198" font-size="11" fill="var(--m-amber-ink, #85590c)">id 11314d20</text>
   <rect x="108" y="214" width="146" height="66" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="114" y="229" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">corre una vez</text>
-  <text x="114" y="244" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 model call</text>
+  <text x="114" y="244" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 llamada a modelo</text>
   <text x="114" y="259" font-size="11" fill="var(--m-teal-ink, #18696a)">listo</text>
   <text x="114" y="274" font-size="11" fill="var(--m-teal-ink, #18696a)">writes guardadas</text>
   <text x="181" y="326" font-size="11" text-anchor="middle" fill="var(--m-ink-mute, #6f6f6a)">-</text>
@@ -40,17 +40,17 @@
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
   <rect x="334" y="62" width="146" height="66" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)"/>
   <text x="340" y="77" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">enter, list [A1]</text>
-  <text x="340" y="92" font-size="11" fill="var(--m-plum-ink, #8a3d72)">2 model calls</text>
+  <text x="340" y="92" font-size="11" fill="var(--m-plum-ink, #8a3d72)">2 llamadas a modelo</text>
   <text x="340" y="107" font-size="11" fill="var(--m-amber-ink, #85590c)">#0 devuelve A1</text>
   <text x="340" y="122" font-size="11" fill="var(--m-amber-ink, #85590c)">#1 para en 177b6fc6</text>
   <rect x="334" y="138" width="146" height="66" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="340" y="153" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">enter, list [OK]</text>
-  <text x="340" y="168" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 model call</text>
+  <text x="340" y="168" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 llamada a modelo</text>
   <text x="340" y="183" font-size="11" fill="var(--m-teal-ink, #18696a)">#0 devuelve OK</text>
   <text x="340" y="198" font-size="11" fill="var(--m-teal-ink, #18696a)">listo</text>
   <rect x="334" y="214" width="146" height="66" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)" stroke-dasharray="5 4"/>
   <text x="340" y="229" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">sin correr</text>
-  <text x="340" y="244" font-size="11" fill="var(--m-plum-ink, #8a3d72)">0 model calls</text>
+  <text x="340" y="244" font-size="11" fill="var(--m-plum-ink, #8a3d72)">0 llamadas a modelo</text>
   <text x="340" y="259" font-size="11" fill="var(--m-teal-ink, #18696a)">writes guardadas</text>
   <text x="340" y="274" font-size="11" fill="var(--m-teal-ink, #18696a)">reaplicadas</text>
   <text x="407" y="326" font-size="11" text-anchor="middle" fill="var(--m-ink-mute, #6f6f6a)">-</text>
@@ -58,26 +58,28 @@
   <g data-beat="4"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.8;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.25s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.8;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.25s" begin="indefinite" fill="freeze"/>
   <rect x="486" y="62" width="136" height="66" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="492" y="77" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">enter, list [A1]</text>
-  <text x="492" y="92" font-size="11" fill="var(--m-plum-ink, #8a3d72)">2 model calls</text>
+  <text x="492" y="92" font-size="11" fill="var(--m-plum-ink, #8a3d72)">2 llamadas a modelo</text>
   <text x="492" y="107" font-size="11" fill="var(--m-teal-ink, #18696a)">#0 replay de A1</text>
   <text x="492" y="122" font-size="11" fill="var(--m-teal-ink, #18696a)">#1: A2, listo</text>
   <text x="554" y="174" font-size="11" text-anchor="middle" fill="var(--m-ink-mute, #6f6f6a)">-</text>
   <text x="554" y="250" font-size="11" text-anchor="middle" fill="var(--m-ink-mute, #6f6f6a)">-</text>
   <rect x="486" y="290" width="136" height="66" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="492" y="305" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">corre</text>
-  <text x="492" y="320" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 model call</text>
+  <text x="492" y="320" font-size="11" fill="var(--m-plum-ink, #8a3d72)">1 llamada a modelo</text>
   <text x="492" y="335" font-size="11" fill="var(--m-teal-ink, #18696a)">listo</text>
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
   <rect x="260" y="62" width="68" height="218" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)" stroke-dasharray="5 4"/>
   <text x="294" y="102" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-rose-ink, #b0344d)">Runtime</text>
   <text x="294" y="118" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-rose-ink, #b0344d)">Error</text>
-  <text x="294" y="150" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">2 esperando</text>
-  <text x="294" y="166" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">ningún nodo</text>
-  <text x="294" y="182" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">corrió</text>
+  <text x="294" y="150" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">2</text>
+  <text x="294" y="166" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">esperando</text>
+  <text x="294" y="182" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">no corre</text>
+  <text x="294" y="198" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">ningún</text>
+  <text x="294" y="214" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">nodo</text>
   </g>
   <g data-beat="5"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="388" font-size="11.5" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">model calls</text>
+  <text x="20" y="388" font-size="11.5" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">llamadas al modelo</text>
   <text x="20" y="414" font-size="11.5" font-weight="700" fill="var(--m-teal-ink, #18696a)">checkpoints</text>
   <text x="181" y="388" font-size="12" text-anchor="middle" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">3</text>
   <text x="181" y="414" font-size="11" text-anchor="middle" fill="var(--m-teal-ink, #18696a)">step -1, step 0</text>
@@ -96,5 +98,5 @@
   <text x="248" y="486" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">termina</text>
   <rect x="340" y="475" width="22" height="14" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)" stroke-dasharray="5 4"/>
   <text x="368" y="486" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">writes reaplicadas, sin run</text>
-  <text x="20" y="508" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">list: la lista de resume al entrar, 9 model calls para cinco prompts en total</text>
+  <text x="20" y="508" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">list: la lista de resume al entrar, 9 llamadas al modelo para cinco prompts en total</text>
 </svg>

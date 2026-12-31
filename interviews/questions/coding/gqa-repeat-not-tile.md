@@ -16,7 +16,7 @@ related: [coding/gqa-checkpoint-pooling, coding/split-heads-reshape]
 updated: 2026-11-03
 ---
 
-Una implementación de GQA repite las key y value heads hasta el conteo de query heads con esta línea, donde `kv` tiene forma batch, grupos, tokens, tamaño de head:
+Una implementación de GQA repite las clave y value heads hasta el conteo de cabezas de consulta con esta línea, donde `kv` tiene forma batch, grupos, tokens, tamaño de head:
 
 ```python
 kv_full = np.tile(kv, (1, n_heads // n_kv_heads, 1, 1))
@@ -32,7 +32,7 @@ El tiling repite el bloque completo de grupos, así que el query head `h` lee el
 
 ### Los dos layouts
 
-Con cuatro query heads y dos grupos el factor de repetición es dos. La expansión correcta da la secuencia de grupos `0, 0, 1, 1`: los dos primeros query heads comparten el grupo cero y los dos siguientes comparten el grupo uno. Tilear da `0, 1, 0, 1`, así que los heads uno y dos intercambian compañero. Cada head aún tiene un tensor de key y value de la forma correcta, por eso ningún chequeo de forma falla, pero la mitad de los heads atiende con las keys incorrectas.
+Con cuatro cabezas de consulta y dos grupos el factor de repetición es dos. La expansión correcta da la secuencia de grupos `0, 0, 1, 1`: los dos primeros query heads comparten el grupo cero y los dos siguientes comparten el grupo uno. Tilear da `0, 1, 0, 1`, así que los heads uno y dos intercambian compañero. Cada head aún tiene un tensor de clave y value de la forma correcta, por eso ningún chequeo de forma falla, pero la mitad de los heads atiende con las claves incorrectas.
 
 ### La corrección
 
@@ -57,15 +57,15 @@ Solo `G` key y value heads viven en el cache en vez de `H`, así que el cache se
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** Con un grupo, ¿qué calcula la función? Expected: multi-query attention; cada query head comparte el único key y value head.
-- **Nivel 3:** ¿De dónde sale el factor de escala después del repeat? Expected: de la raíz cuadrada del tamaño de head, la misma que en multi-head attention; dividir por la raíz de todo el ancho es un bug común aparte.
-- **Nivel 4:** ¿Cómo evita un framework materializar las copias repetidas? Expected: propagación (broadcast) del eje de grupos dentro del kernel de atención, o la llamada de atención acepta directamente menos key y value heads, para que la memoria sostenga solo los grupos.
+- **Nivel 3:** Con un grupo, ¿qué calcula la función? Esperado: multi-query attention; cada consulta head comparte el único key y value head.
+- **Nivel 3:** ¿De dónde sale el factor de escala después del repeat? Esperado: de la raíz cuadrada del tamaño de head, la misma que en multi-head attention; dividir por la raíz de todo el ancho es un bug común aparte.
+- **Nivel 4:** ¿Cómo evita un framework materializar las copias repetidas? Esperado: propagación (broadcast) del eje de grupos dentro del kernel de atención, o la llamada de atención acepta directamente menos key y value heads, para que la memoria sostenga solo los grupos.
 
 ## Respuestas equivocadas
 
 - "Tile y repeat dan el mismo resultado cuando las formas coinciden." Dan asignaciones head-a-grupo distintas; solo una coincide con los pesos entrenados.
 - "Promedia los grupos y usa un solo tensor de key para todos los heads." Eso convierte el modelo en multi-query attention con pesos para los que no fue entrenado.
-- "El mapeo no importa porque la atención es invariante a permutaciones." La atención es invariante sobre las keys dentro de un head, no sobre qué key head lee un query head.
+- "El mapeo no importa porque la atención es invariante a permutaciones." La atención es invariante sobre las claves dentro de un head, no sobre qué key head lee una cabeza de consulta.
 
 ## Enseñado en
 

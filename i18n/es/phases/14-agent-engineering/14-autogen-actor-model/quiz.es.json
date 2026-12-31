@@ -1,0 +1,90 @@
+{
+  "lesson": "14-autogen-actor-model",
+  "title": "El modelo de actores para agentes — Mensajes asíncronos y runtimes tipados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la única forma legal en que los actores interactúan en AutoGen v0.4?",
+      "options": [
+        "Acceso directo a un dict compartido",
+        "Mutuar los prompts entre sí",
+        "Transacciones SQL compartidas",
+        "Mensajes asíncronos intercambiados mediante bandejas de entrada; sin memoria compartida"
+      ],
+      "correct": 3,
+      "explanation": "Los actores tienen un estado privado y una bandeja de entrada; los mensajes son la única forma de interacción."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las tres capas de API de AutoGen v0.4?",
+      "options": [
+        "Core, AgentChat, Extensions",
+        "Frontend, Backend, Base de datos",
+        "Herramientas, Modelos, Memoria",
+        "Planificar, Actuar, Reflexionar"
+      ],
+      "correct": 0,
+      "explanation": "Core es el framework de actores de bajo nivel, AgentChat es la API de alto nivel orientada a tareas y Extensions son las integraciones."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué desacoplar la entrega del manejo aporta aislamiento de fallos?",
+      "options": [
+        "El runtime captura los fallos del handler en B sin que A se caiga; el send() de A retornó de inmediato y nunca se bloqueó",
+        "Cada actor se ejecuta en una máquina separada",
+        "Los handlers son funciones puras",
+        "El runtime reinicia el sistema operativo ante un fallo"
+      ],
+      "correct": 0,
+      "explanation": "send() coloca el mensaje en la bandeja de entrada del destinatario y retorna; un fallo del handler queda local en ese actor."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué topología de AgentChat rota los agentes en un orden fijo?",
+      "options": [
+        "SelectorGroupChat",
+        "Magentic-One",
+        "RoundRobinGroupChat",
+        "Supervisor"
+      ],
+      "correct": 2,
+      "explanation": "RoundRobinGroupChat es una rotación fija; SelectorGroupChat usa un selector para elegir al siguiente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es Magentic-One en esta lección?",
+      "options": [
+        "Un equipo multiagente de referencia para navegación web, ejecución de código y manejo de archivos, construido sobre AgentChat",
+        "Un exporter de OTel",
+        "Un nuevo modelo LLM",
+        "Un formato de serialización"
+      ],
+      "correct": 0,
+      "explanation": "Magentic-One es el equipo de referencia de Microsoft que demuestra la API de AgentChat."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el estado de AutoGen v0.4 según la lección a principios de 2026?",
+      "options": [
+        "Obsoleto y eliminado",
+        "Reemplazado por LangGraph",
+        "Anunciado recientemente",
+        "Estable pero en modo de mantenimiento; Microsoft Agent Framework es el camino a seguir"
+      ],
+      "correct": 3,
+      "explanation": "AutoGen v0.7.x es estable para investigación; el desarrollo activo se ha trasladado a Microsoft Agent Framework."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué estándar de observabilidad emite AutoGen v0.4 de forma predeterminada?",
+      "options": [
+        "Datadog APM",
+        "Solo métricas de Prometheus",
+        "Spans de OpenTelemetry con atributos gen_ai.* según las convenciones semánticas de OTel GenAI",
+        "StatsD"
+      ],
+      "correct": 2,
+      "explanation": "Cada mensaje emite un span; las llamadas a herramientas llevan atributos gen_ai.* según las convenciones de OTel GenAI."
+    }
+  ]
+}

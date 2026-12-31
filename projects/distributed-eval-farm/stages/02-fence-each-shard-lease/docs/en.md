@@ -1,57 +1,57 @@
-# Fence each shard lease
+# Controla la vigencia de cada asignación temporal
 
-> A lease must survive the process that acquired it. The next process must advance the same version.
+> La asignación temporal (lease) debe persistir aunque termine el proceso que la obtuvo. El siguiente proceso debe incrementar la versión registrada.
 
-**Type:** Build
-**Languages:** Go
-**Prerequisites:** Complete stage 1; understand its exported types and failure contracts.
-**Stage:** 2 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Requisitos previos:** completa la etapa 1; entiende sus tipos exportados y sus contratos de fallo.
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Let another process take over safely. Implement `stage2.go` in your initialized workspace. The supplied CLI calls your implementation; it does not import the reference solution.
+Deja que otro proceso tome el control de forma segura. Implementa `stage2.go` en tu espacio de trabajo inicializado. La CLI provista llama a tu implementación; no importa la solución de referencia.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-The first worker claims shard-0 at 100 ms with a 10 ms lease. Its stored record has owner old, version 1 and until 110. A second worker at 109 cannot acquire it. At 110 it can become owner new with version 2. Completed shards stay closed regardless of time.
+A los 100 ms, el primer proceso obtiene la partición shard-0 por 10 ms. El registro indica owner old, versión 1 y until 110. A los 109 ms, otro proceso todavía no puede obtenerla. A los 110 ms, el proceso new puede asumir el control con la versión 2. Una partición completada no se vuelve a abrir por el paso del tiempo.
 
-`Acquire` changes one Lease in memory. `ClaimShard` composes it with a whole-run snapshot under `ledger.lock`. It reloads while holding the lock, chooses an eligible shard, calls Acquire, saves, and only then returns cases to the worker. Starting an evaluation before the claim is durable would leave no recoverable owner after a crash.
+`Acquire` modifica una estructura Lease en memoria. `ClaimShard` aplica esa operación a una instantánea de la ejecución completa bajo el bloqueo de `ledger.lock`. Sin liberar el bloqueo, vuelve a cargar el estado, elige una partición disponible, llama a Acquire y guarda el resultado. Solo entonces entrega los casos al proceso. Si la evaluación empezara antes de guardar la asignación, tras un fallo no se podría determinar qué proceso tenía el control.
 
-Run `farm worker --crash-after-claim` after initialization. This starts a real process and exits 86 after the rename, leaving its lease on disk. A replacement process at the expiry boundary can recover the shard. No network, model service or synthetic callback is needed to observe that failure.
+Tras la inicialización, ejecuta `farm worker --crash-after-claim`. El proceso termina con el código 86 después de cambiar el nombre del archivo y deja la asignación en disco. En el instante en que vence el plazo, otro proceso puede recuperar la partición. Para observar el fallo no necesitas una red, un servicio de modelos ni una función de prueba que simule el trabajo.
 
-All participants must use the locking wrapper on a local Linux or macOS filesystem. A raw call to Acquire does not coordinate processes. A network filesystem or remote database requires its own transaction and clock contract.
+Todos los participantes deben usar el envoltorio de bloqueo en un sistema de archivos local de Linux o macOS. Una llamada directa a Acquire no coordina procesos. Un sistema de archivos en red o una base de datos remota requiere su propio contrato de transacciones y de reloj.
 
 ```figure
 pj-distributed-eval-farm-2
 ```
 
-## Your contract
+## Tu contrato
 
 ```go
 func Acquire(l *Lease, worker string, now, ttl int64) error
 ```
 
-Keep the public signature and errors in `types.go`. Rejected calls must preserve the caller's prior state. Read [the project API](../../../API.md) for the final artifact's file and process boundaries.
+Conserva la firma pública y los errores en `types.go`. Las llamadas rechazadas deben preservar el estado previo del llamador. Lee [la API del proyecto](../../../API.md) para conocer los límites de archivos y procesos del artefacto final.
 
-## Implementation hint
+## Pista de implementación
 
-Check Done and a currently owned unexpired lease before mutation. Validate clock arithmetic. Keep owner, version and expiry changes together.
+Antes de modificar el estado, comprueba Done y si existe una asignación vigente con un titular. Valida los cálculos de tiempo. Actualiza juntos el titular (owner), la versión y el vencimiento.
 
-## Verify your work
+## Comprueba tu trabajo
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py distributed-eval-farm --stage 2 --path /tmp/distributed-eval-farm-work --strict
 ```
 
-The grader exercises your selected workspace, including the earlier stages. Its reference mode is a separate instructor check and does not earn learner completion.
+El evaluador ejercita tu espacio de trabajo seleccionado, incluidas las etapas anteriores. Su modo de referencia es una comprobación separada del instructor y no otorga la finalización del aprendiz.
 
-## Investigate a failure
+## Investiga un fallo
 
-Pause a worker after it claims, then run another at the same logical time. Confirm that pending work is reported instead of stolen. Resume at 110 and inspect the persisted version.
+Pausa un worker después de que reclame y luego ejecuta otro en el mismo tiempo lógico. Confirma que se informa trabajo pendiente en lugar de robarlo. Reanuda a los 110 e inspecciona la versión persistida.
 
-## Sources and limits
+## Fuentes y limitaciones
 
-Study the standard-library [os package](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) and [Go pipelines guide](https://go.dev/blog/pipelines) as needed. These exercises and samples are original. Process recovery is demonstrated on one host; the README names the filesystem and evaluation limits you must preserve when adapting the artifact.
+Estudia según el caso el [paquete os](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) y la [guía de pipelines de Go](https://go.dev/blog/pipelines) de la biblioteca estándar. Estos ejercicios y muestras son originales. La recuperación de procesos se demuestra en un solo host; el README nombra los límites de sistema de archivos y de evaluación que debes conservar al adaptar el artefacto.

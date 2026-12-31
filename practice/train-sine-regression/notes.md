@@ -8,8 +8,8 @@ Los objetivos de entrenamiento tienen ruido con varianza 0.01. Un modelo que cop
 
 ## Por qué tanh y no una función escalón
 
-La derivada de tanh, $1 - \tanh^2$, nunca es 0, así que cada unidad siempre recibe algún gradiente. La lección de las funciones de activación compara esto con sigmoid y ReLU. Una red ReLU también ajusta un seno, pero construye la curva con piezas rectas.
+La derivada de tanh, $1 - \tanh^2$, nunca es 0, así que cada unidad siempre recibe algún gradiente. La lección de las funciones de activación compara esto con la función sigmoide y ReLU. Una red ReLU también ajusta un seno, pero construye la curva con piezas rectas.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-El mismo bucle de entrenamiento con otra pérdida entrena todos los modelos de regresión del curso. La lección del mini framework pone las capas, la pérdida y Adam en módulos reutilizables.
+El mismo bucle de entrenamiento con otra pérdida entrena todos los modelos de regresión del curso. La lección del framework didáctico pone las capas, la pérdida y Adam en módulos reutilizables.

@@ -1,26 +1,26 @@
-# Evaluate role and path policy
+# Evalúa la política de rol y ruta
 
-**Stage 2 of 4.** Rust. Plan about 2 hours.
+**Etapa 2 de 4.** Rust. Calcula unas 2 horas.
 
-Only reader and editor roles exist. Reads use relative paths; writes require the editor role and approval. Reject parent components, absolute paths, hidden top-level paths and unknown tools. This checks lexical policy; the actual file adapter must enforce symlink-safe containment.
+Solo existen los roles reader y editor. Las lecturas usan rutas relativas; las escrituras requieren el rol editor y aprobación. Rechaza los componentes padre, las rutas absolutas, las rutas ocultas de primer nivel y las herramientas desconocidas. Esto comprueba una política léxica; el adaptador de archivos real debe imponer una contención segura frente a enlaces simbólicos.
 
 ```figure
 pj-tool-call-firewall-2
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn decide(c:&Call)->Decision
 ```
 
-Primary reference: [Official reference](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices).
+Referencia principal: [Referencia oficial](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Tool schema design](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Complete [stage 1](../../01-validate-an-unambiguous-call-envelope/docs/en.md) first.
+Antes de programar, repasa [Propiedad y Result de Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Diseño de esquemas de herramientas](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Completa primero la [etapa 1](../../01-validate-an-unambiguous-call-envelope/docs/en.md).
 
-Policy denies unknown roles, unsupported tools and unsafe path components. A reader may read a contained note; an editor write needs approval. A lexical allow is still followed by actual filesystem containment in dispatch.
+La política deniega roles desconocidos, herramientas no admitidas y componentes de ruta inseguros. Un lector puede leer una nota contenida; una escritura del editor necesita aprobación. Un permiso léxico sigue yendo seguido de la contención real del sistema de archivos en el despacho.
 
 ```text
 reader + read notes.md -> Allow
@@ -28,18 +28,18 @@ reader + write notes.md -> Deny
 editor + write notes.md -> ApprovalRequired
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Make Deny the default branch. Check canonical paths before real file access; do not mistake a policy verdict for OS isolation.
+Haz que Deny sea la rama por defecto. Comprueba las rutas canónicas antes de acceder de verdad al archivo; no confundas un veredicto de política con aislamiento del sistema operativo.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py tool-call-firewall --stage 2 --path learning-artifacts/tool-call-firewall
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Why can a symlink escape even when its relative name contains no parent component?
+¿Por qué puede escaparse un enlace simbólico aunque su nombre relativo no contenga ningún componente padre?

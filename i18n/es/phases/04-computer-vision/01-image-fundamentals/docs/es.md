@@ -30,15 +30,15 @@ Todo sistema de visión en producción es la misma secuencia de transformaciones
 
 ```mermaid
 flowchart LR
-    A["Image file<br/>(JPEG/PNG)"] --> B["Decode<br/>uint8 HWC"]
-    B --> C["Convert<br/>colorspace<br/>(RGB/BGR/YCbCr)"]
-    C --> D["Resize<br/>shorter side"]
-    D --> E["Center crop<br/>model size"]
-    E --> F["Divide by 255<br/>float32 [0,1]"]
-    F --> G["Subtract mean<br/>Divide by std"]
-    G --> H["Transpose<br/>HWC → CHW"]
-    H --> I["Batch<br/>CHW → NCHW"]
-    I --> J["Model"]
+    A["Archivo de imagen<br/>(JPEG/PNG)"] --> B["Decodificar<br/>uint8 HWC"]
+    B --> C["Convertir<br/>espacio de color<br/>(RGB/BGR/YCbCr)"]
+    C --> D["Redimensionar<br/>lado más corto"]
+    D --> E["Recorte central<br/>tamaño del modelo"]
+    E --> F["Dividir entre 255<br/>float32 [0,1]"]
+    F --> G["Restar la media<br/>Dividir por la desviación estándar"]
+    G --> H["Transponer<br/>HWC → CHW"]
+    H --> I["Lote<br/>CHW → NCHW"]
+    I --> J["Modelo"]
 
     style A fill:#fef3c7,stroke:#d97706
     style J fill:#ddd6fe,stroke:#7c3aed
@@ -75,14 +75,14 @@ Un píxel no es un cuadrado de color con área. Es una única medición. Cuando 
 Un detector cuenta fotones a lo largo de todo el espectro visible — eso es escala de grises. Para obtener color, el sensor cubre la cuadrícula con un mosaico de filtros rojo, verde y azul. Tras el demosaicing, cada posición espacial tiene tres enteros: la respuesta del detector con filtro rojo, con filtro verde y con filtro azul cercano. Esos tres enteros son el triplete RGB de un píxel.
 
 ```
-One pixel in memory:
+Un píxel en memoria:
 
-    (R, G, B) = (210, 140, 30)   <- reddish-orange
+    (R, G, B) = (210, 140, 30)   <- naranja rojizo
 
-An H x W RGB image:
+Una imagen RGB de H x W:
 
-    shape (H, W, 3)     stored as   H rows of W pixels of 3 values
-                                    each in [0, 255] for uint8
+    forma (H, W, 3)    almacenada como  H filas de W píxeles de 3 valores
+                                    cada uno en [0, 255] para uint8
 ```
 
 Tres no es magia. Las cámaras de profundidad añaden un canal Z. Los satélites añaden bandas de infrarrojo y ultravioleta. Los escaneos médicos suelen tener un canal (rayos X, CT) o muchos (hiperespectral). El número de canales es el último eje; las capas conv aprenden a mezclar a lo largo de él.
@@ -120,15 +120,15 @@ Layout de memoria, visualizado:
 
 ```mermaid
 flowchart TB
-    subgraph HWC["HWC — pixels stored interleaved (PIL, OpenCV, JPEG)"]
-        H1["row 0: R G B | R G B | R G B ..."]
-        H2["row 1: R G B | R G B | R G B ..."]
-        H3["row 2: R G B | R G B | R G B ..."]
+    subgraph HWC["HWC: píxeles almacenados entrelazados (PIL, OpenCV, JPEG)"]
+        H1["fila 0: R G B | R G B | R G B ..."]
+        H2["fila 1: R G B | R G B | R G B ..."]
+        H3["fila 2: R G B | R G B | R G B ..."]
     end
-    subgraph CHW["CHW — channels stored as stacked planes (PyTorch, cuDNN)"]
-        C1["plane R: entire H x W of red values"]
-        C2["plane G: entire H x W of green values"]
-        C3["plane B: entire H x W of blue values"]
+    subgraph CHW["CHW: canales almacenados como planos apilados (PyTorch, cuDNN)"]
+        C1["plano R: todo el H x W de valores rojos"]
+        C2["plano G: todo el H x W de valores verdes"]
+        C3["plano B: todo el H x W de valores azules"]
     end
     HWC -->|"transpose(2, 0, 1)"| CHW
     CHW -->|"transpose(1, 2, 0)"| HWC
@@ -151,18 +151,20 @@ Las redes convolucionales fueron entrenadas con entradas estandarizadas. Las est
 RGB es el formato de captura, pero no siempre es la representación más útil para un modelo.
 
 ```
- RGB               HSV                       YCbCr / YUV
+ RGB               VHS                       YCbCr / YUV
 
- R red             H hue (angle 0-360)       Y luminance (brightness)
- G green           S saturation (0-1)        Cb chroma blue-yellow
- B blue            V value/brightness (0-1)  Cr chroma red-green
+ R rojo            H matiz (ángulo 0-360)     Y luminancia (brillo)
+ G verde           S saturación (0-1)        Cb croma azul-amarillo
+ B azul            V valor/brillo (0-1)      Cr croma rojo-verde
 
- Linear to         Separates color from      Separates brightness from
- sensor output     brightness. Useful for    color. JPEG and most video
-                   color thresholding, UI    codecs compress the chroma
-                   sliders, simple filters   channels harder because the
-                                             human eye is less sensitive
-                                             to chroma detail than to Y.
+ Lineal desde     Separa el color del       Separa el brillo del
+ sensor           brillo. Útil para         color. JPEG y la mayoría
+                  umbrales de color,        de los códecs de vídeo
+                  deslizadores simples,     comprimen más los canales
+                  filtros                   de croma
+                                            porque el ojo humano es
+                                            menos sensible al detalle
+                                            de croma que al de Y.
 ```
 
 Para la mayoría de las CNN modernas se alimenta RGB. Te encuentras con otros espacios cuando:
@@ -174,7 +176,7 @@ Para la mayoría de las CNN modernas se alimenta RGB. Te encuentras con otros es
 La escala de grises a partir de RGB es una suma ponderada, no un promedio, porque el ojo humano es más sensible al verde que al rojo o al azul:
 
 ```math
-Y = 0.299 R + 0.587 G + 0.114 B \qquad \text{(ITU-R BT.601, the classic weights)}
+Y = 0.299 R + 0.587 G + 0.114 B \qquad \text{(ITU-R BT.601, los pesos clásicos)}
 ```
 
 ### Relación de aspecto, redimensionado e interpolación

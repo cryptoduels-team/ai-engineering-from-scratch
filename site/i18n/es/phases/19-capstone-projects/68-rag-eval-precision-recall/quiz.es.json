@@ -1,6 +1,6 @@
 {
   "lesson": "68-rag-eval-precision-recall",
-  "title": "RAG Evaluation: Precision, Recall, MRR, nDCG, Faithfulness, Answer Relevance",
+  "title": "Evaluación de RAG: Precision, Recall, MRR, nDCG, Faithfulness, Answer Relevance",
   "questions": [
     {
       "stage": "pre",
@@ -57,7 +57,7 @@
         "El generador",
         "El chunker",
         "El ingestor del corpus",
-        "El reranker, porque el chunk correcto está en el top-k pero no en la primera posición"
+        "El modelo de reordenación, porque el fragmento correcto está en el top-k pero no en la primera posición"
       ],
       "correct": 3,
       "explanation": "Recall@5 significa que la respuesta gold está en el top-5; un MRR bajo significa que no está al principio de la lista. Eso es tarea de la etapa de reranking."

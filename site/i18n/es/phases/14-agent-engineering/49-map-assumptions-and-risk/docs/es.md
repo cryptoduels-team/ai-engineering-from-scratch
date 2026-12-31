@@ -2,10 +2,10 @@
 
 > Una hoja de ruta oculta la incertidumbre dentro de las funcionalidades. Un mapa de supuestos expone lo que debe ser verdadero antes de que esas funcionalidades merezcan existir.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14, lección 48
-**Time:** ~65 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14, lección 48
+**Tiempo:** ~65 minutos
 
 ## Objetivos de aprendizaje
 
@@ -50,12 +50,12 @@ La puntuación del ejemplo multiplica impacto e incertidumbre y luego suma irrev
 
 ```mermaid
 flowchart LR
-  A[Assumptions] --> S[Score risk]
-  S --> H[Highest open risk]
-  H --> X[Cheapest decisive experiment]
-  X --> E{Evidence}
-  E -->|Supports| B[Bounded build]
-  E -->|Rejects| R[Reframe or stop]
+  A[Supuestos] --> S[Valorar el riesgo]
+  S --> H[Mayor riesgo pendiente]
+  H --> X[Experimento concluyente de menor costo]
+  X --> E{Evidencia}
+  E -->|Respalda| B[Desarrollo acotado]
+  E -->|Refuta| R[Replantear o detenerse]
 ```
 
 ## Diseñar un experimento, no un ritual de confirmación

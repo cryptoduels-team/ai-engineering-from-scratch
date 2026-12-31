@@ -1,15 +1,15 @@
-# Haz el contexto largo observable
+# Cómo observar el uso de contextos largos
 
 > Una ventana de contexto larga puede contener más evidencia. No puede decirte qué evidencia se notó, está vigente, es autoritativa o es segura para actuar.
 
 **Tipo:** Reference
 **Idiomas:** Python
-**Prerrequisitos:** [Sesiones, subagentes y contexto del Agent SDK](../../17-agent-sdk-sessions-subagents-and-context/), [Contratos de herramientas, errores y descubrimiento progresivo](../../18-tool-contracts-errors-and-progressive-discovery/), [Extracción confiable, batch y revisores independientes](../../20-reliable-extraction-batch-and-reviewers/)
+**Prerrequisitos:** [Sesiones, subagentes y contexto del Agent SDK](../../17-agent-sdk-sessions-subagents-and-context/), [Contratos de herramientas, errores y descubrimiento progresivo](../../18-tool-contracts-errors-and-progressive-discovery/), [Extracción fiable, procesamiento por lotes y revisión independiente](../../20-reliable-extraction-batch-and-reviewers/)
 **Tiempo:** ~150 minutos
 
 ## Objetivos de aprendizaje
 
-- Colocar y recuperar hechos críticos para reducir los fallos de "lost in the middle".
+- Colocar y recuperar hechos críticos para reducir los fallos por "perder el medio" (lost in the middle).
 - Recortar la salida de herramientas sin perder procedencia, errores, conflictos ni detalle relevante para la decisión.
 - Propagar resultados completos, parciales y bloqueados a través de workflows agénticos.
 - Usar manifiestos, borradores, subagentes y compactación para trabajos distintos de bases de código grandes.
@@ -44,8 +44,8 @@ decisiones cuando la evidencia es insuficiente.
 
 Los modelos no tratan cada token como igualmente útil en cada tarea. Las
 entradas largas pueden hacer la evidencia más difícil de localizar, sobre todo
-cuando el hecho relevante está rodeado de material similar o conflictivo. A
-esto se le llama a menudo lost in the middle.
+cuando el hecho relevante está rodeado de material similar o conflictivo.
+A esto se le llama a menudo «perder el medio» (lost in the middle).
 
 Usa la colocación de forma deliberada:
 
@@ -60,11 +60,11 @@ amplificar instrucciones obsoletas. Promociona solo los invariantes cuya omisió
 causaría un fallo material.
 
 ```text
-goal and hard constraints
-current manifest and unresolved gaps
-relevant evidence blocks with metadata
-decision-specific question
-required result and escalation schema
+objetivo y restricciones obligatorias
+manifiesto actual y carencias pendientes
+bloques de evidencia pertinentes con metadatos
+pregunta específica de la decisión
+resultado requerido y esquema de derivación
 ```
 
 Si la evidencia puede seleccionarse de forma fiable, la recuperación suele ser
@@ -166,13 +166,13 @@ síntesis interprete el trabajo faltante como sin problema.
 
 ```mermaid
 flowchart TD
-    A["Subtask result"] --> B{"State?"}
-    B -->|"complete"| C["Validate schema and provenance"]
-    B -->|"partial"| D["Keep valid output and schedule named gaps"]
-    B -->|"blocked"| E["Escalate missing authority, policy, or state"]
-    C --> F["Merge"]
-    D --> G{"Gaps safe to defer?"}
-    G -->|"yes"| F
+    A["Resultado de la subtarea"] --> B{"¿Estado?"}
+    B -->|"completo"| C["Validar el esquema y la procedencia"]
+    B -->|"parcial"| D["Conservar lo válido y programar las tareas pendientes"]
+    B -->|"bloqueado"| E["Solicitar los permisos, la política o el estado que faltan"]
+    C --> F["Combinar"]
+    D --> G{"¿Es seguro aplazar lo pendiente?"}
+    G -->|"sí"| F
     G -->|"no"| E
 ```
 
@@ -210,9 +210,9 @@ dependencias, estado de revisión, hashes, hallazgos y trabajo sin resolver.
 Sostiene la cobertura y la recuperación. El manifiesto permanece autoritativo
 fuera de la conversación.
 
-#### Borrador (scratchpad)
+#### Borrador de trabajo (scratchpad)
 
-Un borrador sostiene razonamiento temporal para la tarea acotada actual:
+Un borrador de trabajo sostiene razonamiento temporal para la tarea acotada actual:
 hipótesis de búsqueda, archivos candidatos y próximas comprobaciones. Puede
 descartarse. Nunca guardes ahí la única copia de una decisión, aprobación o
 acción completada.
@@ -234,10 +234,10 @@ verdad ni estado durable.
 Úsalos juntos:
 
 ```text
-manifest says what exists and what is done
-scratchpad helps decide the next bounded search
-subagent isolates one reasoning responsibility
-compaction rebuilds a smaller current working set
+el manifiesto indica qué existe y qué está terminado
+las notas de trabajo orientan la siguiente búsqueda acotada
+el subagente se ocupa de un aspecto concreto del razonamiento
+la compactación reconstruye un conjunto de trabajo actualizado y más pequeño
 ```
 
 Para un repositorio grande, empieza con mapas de estructura y dependencias,
@@ -261,12 +261,12 @@ decimales. Expresa la confianza a través de evidencia observable:
 Un registro de decisión puede decir:
 
 ```text
-Evidence class: direct in two approved sources
-Coverage: 24 of 24 required files
-Conflicts: one resolved by architecture owner on 2026-08-07
-Automated checks: 18 passed, 0 failed
-Residual uncertainty: runtime behavior not observed under network partition
-Disposition: human review required before production rollout
+Tipo de evidencia: directa en dos fuentes aprobadas
+Cobertura: 24 de 24 archivos requeridos
+Conflictos: uno resuelto por el responsable de arquitectura el 2026-08-07
+Comprobaciones automáticas: 18 superadas, 0 fallidas
+Incertidumbre residual: no se observó el comportamiento durante una partición de red
+Decisión: se requiere revisión humana antes del despliegue en producción
 ```
 
 Esto es más útil que "un 92 por ciento de confianza".
@@ -448,9 +448,9 @@ Para escenarios de confiabilidad con contexto largo:
 - [Anthropic: ventanas de contexto](https://platform.claude.com/docs/en/build-with-claude/context-windows)
 - [Anthropic: citas](https://platform.claude.com/docs/en/build-with-claude/citations)
 - [Anthropic: gestión de contexto del Agent SDK](https://platform.claude.com/docs/en/agent-sdk/context-management)
-- [AI Engineering from Scratch: Context Engineering](../../../../../phases/11-llm-engineering/05-context-engineering/)
-- [AI Engineering from Scratch: Repository Memory and State](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/)
-- [AI Engineering from Scratch: Multi-Session Handoff](../../../../../phases/14-agent-engineering/40-multi-session-handoff/)
+- [AI Engineering from Scratch: ingeniería de contexto](../../../../../phases/11-llm-engineering/05-context-engineering/)
+- [AI Engineering from Scratch: memoria y estado del repositorio](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/)
+- [AI Engineering from Scratch: traspaso entre sesiones](../../../../../phases/14-agent-engineering/40-multi-session-handoff/)
 
 Los límites de contexto, el comportamiento de la compactación, las citas, las
 funciones del SDK, el soporte de modelos y las capacidades de procesamiento de

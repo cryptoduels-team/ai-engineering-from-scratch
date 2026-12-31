@@ -39,12 +39,12 @@ Los hechos necesitan recibos. “La API usa el 409 para los duplicados” no es 
 
 ```mermaid
 flowchart LR
-  R[Request] --> I[Inspect repository]
-  I --> F[Facts with evidence]
-  F --> B[Bounded task frame]
-  B --> D{Unknown blocks design?}
-  D -->|Yes| Q[Ask or investigate]
-  D -->|No| P[Plan the change]
+  R[Solicitud] --> I[Inspeccionar el repositorio]
+  I --> F[Hechos con evidencia]
+  F --> B[Marco acotado de la tarea]
+  B --> D{¿Lo desconocido bloquea el diseño?}
+  D -->|Sí| Q[Preguntar o investigar]
+  D -->|No| P[Planificar el cambio]
 ```
 
 ## El reconocimiento es una búsqueda de restricciones

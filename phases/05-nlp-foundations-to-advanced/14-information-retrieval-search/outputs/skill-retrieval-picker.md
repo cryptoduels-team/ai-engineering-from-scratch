@@ -1,17 +1,17 @@
 ---
 name: retrieval-picker
-description: Pick a retrieval stack for a given corpus and query pattern.
+description: Elige una estrategia de recuperación para un corpus y un patrón de consulta dados.
 version: 1.0.0
 phase: 5
 lesson: 14
 tags: [nlp, retrieval, rag, search]
 ---
 
-Given requirements (corpus size, query pattern, latency budget, quality bar, infra constraints), output:
+Dados los requisitos (tamaño del corpus, patrón de consulta, presupuesto de latencia, nivel de calidad, restricciones de infraestructura), produce:
 
-1. Stack. BM25 only, dense only, hybrid (BM25 + dense + RRF), hybrid + cross-encoder rerank, or three-way (BM25 + dense + learned-sparse).
-2. Dense encoder. Name the specific model (`all-MiniLM-L6-v2`, `bge-large-en-v1.5`, `e5-large-v2`, `paraphrase-multilingual-MiniLM-L12-v2`). Match to language, domain, context length.
-3. Reranker. Name the cross-encoder model if used (`cross-encoder/ms-marco-MiniLM-L-6-v2`, `BAAI/bge-reranker-large`). Flag ~30-100ms added latency on top-30.
-4. Evaluation plan. Recall@10 is the primary retriever metric. MRR for multi-answer. Baseline first, incremental improvements measured against it.
+1. Estrategia. Elige entre BM25, recuperación densa, búsqueda híbrida (BM25 + recuperación densa + RRF), búsqueda híbrida con reordenación mediante un codificador cruzado (cross-encoder) o una combinación de BM25, recuperación densa y recuperación dispersa aprendida.
+2. Codificador denso. Nombra el modelo concreto (`all-MiniLM-L6-v2`, `bge-large-en-v1.5`, `e5-large-v2`, `paraphrase-multilingual-MiniLM-L12-v2`). Ajústalo al idioma, al dominio y a la longitud de contexto.
+3. Reordenador. Nombra el modelo cross-encoder si se usa (`cross-encoder/ms-marco-MiniLM-L-6-v2`, `BAAI/bge-reranker-large`). Señala los ~30-100 ms de latencia adicional sobre el top-30.
+4. Plan de evaluación. Recall@10 es la métrica principal del recuperador. MRR para varias respuestas. Primero la línea base, y mide las mejoras incrementales frente a ella.
 
-Refuse to recommend dense-only for corpora with named entities, error codes, or product SKUs unless the user has evidence dense handles exact matches. Refuse to skip reranking for high-stakes retrieval (legal, medical) where the final top-5 decides the user's answer.
+No recomiendes la recuperación exclusivamente densa para corpus con entidades nombradas, códigos de error o SKU de productos, salvo que el usuario tenga evidencia de que el enfoque denso resuelve las coincidencias exactas. No omitas la reordenación en ámbitos de alto riesgo, como el jurídico o el médico, cuando los cinco primeros resultados determinen la respuesta.

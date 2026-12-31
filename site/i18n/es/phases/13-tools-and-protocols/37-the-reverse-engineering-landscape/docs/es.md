@@ -2,10 +2,10 @@
 
 > Cinco herramientas leen el mismo objeto y dan cuatro direcciones, tres conteos de bloques y dos respuestas para un switch, y esta lección construye el harness que muestra cuál es cuál.
 
-**Type:** Build
-**Languages:** Python, TypeScript, C, ensamblador x86-64, Java (un script de Ghidra)
-**Prerequisites:** Fase 13 · 32 (ELF desde cero), Fase 13 · 33 (desensamblado y flujo de control), Fase 13 · 34 (lifting a pseudocódigo)
-**Time:** ~150 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript, C, ensamblador x86-64, Java (un script de Ghidra)
+**Prerrequisitos:** Fase 13 · 32 (ELF desde cero), Fase 13 · 33 (desensamblado y flujo de control), Fase 13 · 34 (lifting a pseudocódigo)
+**Tiempo:** ~150 minutos
 
 ## Objetivos de aprendizaje
 

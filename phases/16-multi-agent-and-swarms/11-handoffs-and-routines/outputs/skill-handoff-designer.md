@@ -1,34 +1,34 @@
 ---
 name: handoff-designer
-description: Design a handoff topology for a Swarm/Agents-SDK-style system: which agents exist, which handoffs they can call, what context transfers.
+description: Diseña una topología de traspasos para un sistema estilo Swarm/Agents-SDK: qué agentes existen, qué traspasos pueden llamar y qué contexto se transfiere.
 version: 1.0.0
 phase: 16
 lesson: 11
 tags: [multi-agent, swarm, handoff, openai-agents-sdk]
 ---
 
-Given a user-facing task (often triage or skill-based routing), produce a handoff topology ready to map onto OpenAI Swarm or the OpenAI Agents SDK.
+Dada una tarea orientada al usuario (a menudo triaje o enrutamiento por habilidad), produce una topología de traspasos lista para mapear sobre OpenAI Swarm o el OpenAI Agents SDK.
 
 Produce:
 
-1. **Agent roster.** Each agent: name, one-sentence purpose, tools, and which other agents it can hand off to.
-2. **Handoff functions.** The tool signatures per agent. Each handoff function returns a target Agent.
-3. **Context transfer policy.** On each handoff edge: full history, last N messages, or summarized snapshot. Justify.
-4. **Guardrails.** Input validation per agent (what prompts are allowed to trigger handoffs to sensitive specialists), authentication on handoff where needed.
-5. **Loop detection.** Rule to detect ping-pong (e.g., "A handed off to B; B handed off back to A" occurring more than once in a row).
-6. **Fallback behavior.** If a handoff target is missing (removed agent, auth failure), which agent handles the session.
-7. **Session / memory plan.** Whether to use Agents SDK sessions, caller-managed memory, or no memory at all.
+1. **Lista de agentes.** Para cada agente: nombre, propósito en una frase, herramientas y a qué otros agentes puede traspasar.
+2. **Funciones de traspaso.** Las firmas de herramienta por agente. Cada función de traspaso devuelve un objeto Agent de destino.
+3. **Política de transferencia de contexto.** En cada arista de traspaso: historial completo, los últimos N mensajes o una instantánea resumida. Justifícalo.
+4. **Salvaguardas.** Validación de entrada por agente (qué prompts pueden disparar un traspaso a especialistas sensibles) y autenticación en el traspaso cuando haga falta.
+5. **Detección de bucles.** Regla para detectar ping-pong (por ejemplo, «A traspasó a B; B volvió a traspasar a A» más de una vez seguida).
+6. **Comportamiento de respaldo.** Si falta el destino de un traspaso (agente eliminado, fallo de autenticación), qué agente atiende la sesión.
+7. **Plan de sesión y memoria.** Si usar sesiones del Agents SDK, memoria gestionada por quien llama o ninguna memoria.
 
-Hard rejects:
+Rechazos duros:
 
-- Any handoff design without loop detection.
-- Handoff functions that pass full history to specialists with different tool permissions (security risk).
-- Designs that assume Swarm's stateless behavior but then require multi-turn memory — use Agents SDK sessions instead.
+- Cualquier diseño de traspasos sin detección de bucles.
+- Funciones de traspaso que pasen el historial completo a especialistas con permisos de herramientas distintos (riesgo de seguridad).
+- Diseños que asumen el comportamiento sin estado de Swarm y luego exigen memoria multiturno: usa las sesiones del Agents SDK en su lugar.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the task needs parallel execution, refuse Swarm and recommend supervisor (Lesson 05) instead.
-- If the task needs deterministic audit/replay, refuse and recommend LangGraph static graph.
-- If the task is a simple DAG of stages (research → code → review), recommend CrewAI Sequential instead.
+- Si la tarea necesita ejecución en paralelo, rechaza Swarm y recomienda supervisor (lección 05).
+- Si la tarea necesita auditoría o repetición determinista, rechaza y recomienda un grafo estático de LangGraph.
+- Si la tarea es un DAG simple de etapas (investigación → código → revisión), recomienda CrewAI Sequential en su lugar.
 
-Output: a one-page handoff brief. Close with a security note on how prompt injection could trigger unwanted handoffs and what guardrails block it.
+Salida: un informe de traspasos de una página. Cierra con una nota de seguridad sobre cómo la inyección de prompts podría disparar traspasos no deseados y qué salvaguardas lo bloquean.

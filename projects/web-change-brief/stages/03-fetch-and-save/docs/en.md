@@ -1,68 +1,68 @@
-# Fetch one page without losing the baseline
+# Obtén una página sin perder la línea base
 
-> Bound live HTTP work and verify saved snapshot integrity.
+> Acota el trabajo HTTP en vivo y verifica la integridad de la instantánea guardada.
 
-**Type:** Build  
-**Language:** Go  
-**Stage:** 3 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Go  
+**Etapa:** 3 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué construyes
 
-A failed fetch must not become the next baseline. Fetch and validate first; compute and write the report; replace a prior baseline only through an explicit action. The CLI does this once per invocation. It does not create a recurring monitor.
+Una obtención fallida no debe convertirse en la siguiente línea base. Obtén y valida primero; calcula y escribe el informe; reemplaza una línea base anterior solo mediante una acción explícita. La CLI hace esto una vez por invocación. No crea un monitor recurrente.
 
 ```figure
 pj-web-change-brief-3
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-A page returning HTTP 503 fails before parsing. A successful HTML response larger than 2 MB also fails. A redirect to a different host requires a new explicit URL. A valid saved baseline round-trips through JSON, while changing its block text without updating the digest makes LoadSnapshot fail.
+Una página que devuelve HTTP 503 falla antes de analizarse. Una respuesta HTML exitosa de más de 2 MB también falla. Una redirección a otro host exige una URL nueva explícita. Una línea base guardada válida hace el viaje de ida y vuelta por JSON, mientras que cambiar el texto de sus bloques sin actualizar el resumen hace fallar `LoadSnapshot`.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Conserva el resultado esperado junto a tu implementación para distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `FetchHTML(ctx context.Context, rawURL string, client *http.Client) (string, error)`
 - `SaveSnapshot(path string, snapshot Snapshot) error`
 - `LoadSnapshot(path string) (Snapshot, error)`
 
-Accept only HTTP(S) URLs without credentials, status 200, and text/html or application/xhtml+xml. Read through a limit of MaxHTMLBytes+1 to detect overflow. Apply cancellation and a default 15-second client timeout, with at most three requests and same-host redirects (including an unchanged explicit port). When the selected URL uses HTTPS, every redirect must keep HTTPS. An explicitly selected HTTP URL remains supported. Save via a temporary file in the same directory followed by rename. Load validates the canonical URL and content checksum.
+Acepta solo URL HTTP(S) sin credenciales, estado 200 y `text/html` o `application/xhtml+xml`. Lee hasta un límite de `MaxHTMLBytes+1` para detectar desbordamiento. Aplica cancelación y un tiempo límite de cliente de 15 segundos por defecto, con como máximo tres solicitudes y redirecciones al mismo host (incluido un puerto explícito sin cambios). Cuando la URL seleccionada usa HTTPS, toda redirección debe mantener HTTPS. Una URL HTTP elegida explícitamente sigue siendo compatible. Guarda mediante un archivo temporal en el mismo directorio seguido de un renombrado. La carga valida la URL canónica y la suma de verificación del contenido.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén pasando las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje, dejando cerrada la solución de referencia mientras recorres el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Use httptest.NewServer to test actual responses without the internet. Test timeout/cancellation separately from status handling. A same-directory temporary file keeps rename semantics local to one filesystem. Delete temporary files even on errors.
+Usa `httptest.NewServer` para probar respuestas reales sin internet. Prueba el tiempo límite y la cancelación por separado del manejo de estados. Un archivo temporal en el mismo directorio mantiene la semántica de renombrado local a un solo sistema de archivos. Borra los archivos temporales incluso ante errores.
 
-## Run your stage
+## Ejecuta tu etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una sola vez desde la raíz del repositorio y después ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py web-change-brief --init my-web-change-brief
 python3 scripts/project_test.py web-change-brief --stage 3 --path my-web-change-brief
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El espacio de trabajo inicial lanza a propósito un error de implementación. La inicialización posterior conserva tu fuente en lugar de reemplazarla. Un resultado aprobado exige que se ejecuten todas las pruebas seleccionadas; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Does a successful fetch mean you saw content produced by client-side JavaScript? Which server or rate-limit behavior should remain visible to the person running this tool?
+¿Una obtención exitosa significa que viste contenido producido por JavaScript del lado del cliente? ¿Qué comportamiento del servidor o del límite de tasa debe seguir siendo visible para quien ejecuta esta herramienta?
 
-## Connect it to the finished artifact
+## Conéctalo al artefacto terminado
 
-A standalone change report, changes.json and a reusable baseline.json snapshot. The extractor is a deliberately limited readable-block scanner, not an HTML5 DOM or browser. It does not execute JavaScript, evaluate CSS visibility or fetch linked resources. Block order is ignored; repeated text counts are retained. Filtering phrases can hide useful changes, so use the same explicit filter policy for both snapshots.
+Alcance: un informe de cambios independiente, changes.json y una instantánea baseline.json reutilizable. El extractor es un escáner de bloques legibles deliberadamente limitado, no un DOM HTML5 ni un navegador. No ejecuta JavaScript, no evalúa visibilidad CSS ni obtiene recursos enlazados. El orden de los bloques se ignora; se conservan los conteos de texto repetido. Filtrar frases puede ocultar cambios útiles, así que usa la misma política explícita de filtro para ambas instantáneas.
 
-After completing the project, try your own inputs:
+Después de completar el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-web-change-brief
 go run . --before fixtures/before.html --after fixtures/after.html --url https://example.invalid/makerspace --out ./web-change-output
 ```
 
-Support conditional requests with ETag or Last-Modified, preserving the distinction between unchanged content, a failed request and an empty page. Keep scheduling outside the fetch function.
+Admite solicitudes condicionales con `ETag` o `Last-Modified`, conservando la distinción entre contenido sin cambios, una solicitud fallida y una página vacía. Mantén la programación fuera de la función de obtención.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://pkg.go.dev/net/http). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://pkg.go.dev/net/http). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas propias del proyecto se indican arriba.

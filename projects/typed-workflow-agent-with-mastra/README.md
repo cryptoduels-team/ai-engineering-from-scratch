@@ -1,8 +1,8 @@
-# Typed Workflow Agent with Mastra
+# Agente de flujo de trabajo tipado con Mastra
 
-Build a typed approval workflow, then suspend and resume it through real Mastra steps. A local SQLite store preserves the pending plan across separate runs. Approval names both the ticket and the plan digest before any update tool is called.
+Construye un flujo de trabajo de aprobación tipado y después suspéndelo y reanúdalo mediante pasos reales de Mastra. Un almacén SQLite local conserva el plan pendiente entre ejecuciones separadas. La aprobación nombra el ticket y el resumen del plan antes de llamar a cualquier herramienta de actualización.
 
-Use Node 22.18 or newer and Python 3 for the grader. Begin with TypeScript object types, async functions and runtime validation of JSON. The required scratch runtime has no dependencies.
+Usa Node 22.18 o posterior y Python 3 para el calificador. Empieza con tipos de objeto de TypeScript, funciones asíncronas y validación en tiempo de ejecución de JSON. El entorno de ejecución mínimo requerido no tiene dependencias.
 
 ```bash
 python3 scripts/project_test.py typed-workflow-agent-with-mastra --init my-workflow
@@ -12,44 +12,44 @@ cd projects/typed-workflow-agent-with-mastra/solution
 node --experimental-strip-types cli.ts --ticket fixtures/ticket.json --out workflow-output
 ```
 
-The scratch CLI writes index.html, workflow.json and a checkpoint when approval is required. Its tool is explicitly a local simulation; it does not change any external account. Resume the saved checkpoint only after review:
+La CLI mínima escribe index.html, workflow.json y un checkpoint cuando se requiere aprobación. Su herramienta es explícitamente una simulación local; no cambia ninguna cuenta externa. Reanuda el checkpoint guardado solo después de revisarlo:
 
 ```bash
 node --experimental-strip-types cli.ts --checkpoint workflow-output/checkpoint.json --approved --out resumed-output
 ```
 
-The scratch runtime can replay a saved plan but cannot recover an interrupted side effect. Real write adapters need idempotency keys and authenticated approval.
+El entorno de ejecución mínimo puede reproducir un plan guardado pero no puede recuperar un efecto secundario interrumpido. Los adaptadores de escritura reales necesitan claves de idempotencia y aprobación autenticada.
 
-## Persistent Mastra workflow
+## Flujo de trabajo persistente de Mastra
 
-Install the pinned optional dependencies at your chosen workspace root. From the repository root:
+Instala las dependencias opcionales fijadas en la raíz del espacio de trabajo que elijas. Desde la raíz del repositorio:
 
 ```bash
 npm install --prefix projects/typed-workflow-agent-with-mastra/solution --ignore-scripts --package-lock=false --save-exact @mastra/core@1.71.0 zod@4.3.6 @mastra/libsql@1.23.3
 python3 scripts/project_test.py typed-workflow-agent-with-mastra --all --solution --optional --strict
 ```
 
-Use your learner workspace with --prefix and --path to test your implementation. A missing package produces SKIP; strict optional grading fails. The actual SDK tests check parity, bounded failures, suspension, false or mismatched approval, successful resumption and recovery through a fresh SQLite-backed workflow instance. No model credentials are needed.
+Usa tu espacio de trabajo de aprendiz con --prefix y --path para probar tu implementación. Un paquete faltante produce SKIP; la calificación opcional estricta falla. Las pruebas reales del SDK comprueban la paridad, los fallos acotados, la suspensión, la aprobación falsa o no coincidente, la reanudación exitosa y la recuperación mediante una instancia nueva de flujo de trabajo respaldada por SQLite. No se necesitan credenciales de modelo.
 
-Start a durable local run from the solution directory:
+Inicia una ejecución local duradera desde el directorio de la solución:
 
 ```bash
 node --experimental-strip-types optional-mastra/cli.ts --ticket fixtures/ticket.json --db ./runs.db --out pending-output
 ```
 
-It reports a runId and writes workflow.json plus approval.json with approved=false. Inspect the original query and plan in the report. To approve that exact plan, edit approved to true while preserving ticketId and planHash, then invoke a new process:
+Informa un runId y escribe workflow.json más approval.json con approved=false. Inspecciona la consulta original y el plan en el informe. Para aprobar ese plan exacto, edita approved a true conservando ticketId y planHash, y después invoca un proceso nuevo:
 
 ```bash
 node --experimental-strip-types optional-mastra/cli.ts --resume RUN_ID_FROM_OUTPUT --approval pending-output/approval.json --db ./runs.db --out resumed-output
 ```
 
-The stored execution step resumes through Mastra's own resume API. A wrong ticket or digest fails before the injected tool. A false approval remains suspended. The digest binds context, not reviewer identity; a public endpoint would need authentication and authorization around this operation.
+El paso de ejecución almacenado se reanuda mediante la propia API de reanudación de Mastra. Un ticket o un resumen equivocado falla antes de la herramienta inyectada. Una aprobación falsa permanece suspendida. El resumen ata el contexto, no la identidad del revisor; un endpoint público necesitaría autenticación y autorización alrededor de esta operación.
 
-The default createTicketWorkflow factory uses an in-memory store. persistentWorkflow uses the explicit local file: database URL. Both share the same domain validation and call budgets. File-backed persistence does not establish exactly-once effects in an external system.
+La fábrica predeterminada createTicketWorkflow usa un almacén en memoria. persistentWorkflow usa la URL de archivo explícita de la base de datos. Ambos comparten la misma validación de dominio y los mismos presupuestos de llamadas. La persistencia en archivo no establece efectos exactamente una vez en un sistema externo.
 
-1. [Validate typed inputs](stages/01-contracts/docs/en.md)
-2. [Make approval part of the plan](stages/02-plan/docs/en.md)
-3. [Suspend and count attempts](stages/03-runtime/docs/en.md)
-4. [Persist and resume with Mastra](stages/04-framework-boundary/docs/en.md)
+1. [Valida entradas tipadas](stages/01-contracts/docs/en.md)
+2. [Haz la aprobación parte del plan](stages/02-plan/docs/en.md)
+3. [Suspende y cuenta intentos](stages/03-runtime/docs/en.md)
+4. [Persiste y reanuda con Mastra](stages/04-framework-boundary/docs/en.md)
 
-[Official suspend/resume documentation](https://mastra.ai/docs/workflows/suspend-and-resume). The workflow policies, code, examples and fixtures are original.
+[Documentación oficial de suspensión y reanudación](https://mastra.ai/docs/workflows/suspend-and-resume). Las políticas del flujo de trabajo, el código, los ejemplos y los fixtures son originales.

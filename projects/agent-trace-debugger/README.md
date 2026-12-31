@@ -1,19 +1,19 @@
-# Agent Trace Debugger
+# Depurador de trazas de agentes
 
-A before-and-after regression report that explains overlap, own time and failed-token spending.
+Un informe de regresión antes y después que explica el solapamiento, el tiempo propio y el gasto en tokens fallidos.
 
-Node 22.18+ and Python 3 for the grader; TypeScript objects, arrays, Map, sorting and interval arithmetic. The core uses standard libraries. The grader checks your selected workspace; it never fills in missing behavior from the reference.
+Node 22.18+ y Python 3 para el calificador; objetos, arreglos, Map, ordenación y aritmética de intervalos en TypeScript. El núcleo usa la biblioteca estándar. El calificador revisa el espacio de trabajo que elijas; nunca completa el comportamiento que falta a partir de la solución de referencia.
 
-## Build and run your version
+## Construye y ejecuta tu versión
 
-From the repository root, initialize once. A fresh starter fails intentionally.
+Desde la raíz del repositorio, inicializa una sola vez. Un espacio de trabajo nuevo falla a propósito.
 
 ```bash
 python3 scripts/project_test.py agent-trace-debugger --init learning-artifacts/agent-trace-debugger
 python3 scripts/project_test.py agent-trace-debugger --stage 1 --path learning-artifacts/agent-trace-debugger --strict
 ```
 
-Implement each stage, then run the cumulative grader and the supplied input driver:
+Implementa cada etapa y después ejecuta el calificador acumulativo y el controlador de entrada incluido:
 
 ```bash
 python3 scripts/project_test.py agent-trace-debugger --all --path learning-artifacts/agent-trace-debugger --strict
@@ -21,11 +21,11 @@ cd learning-artifacts/agent-trace-debugger
 node cli.ts --input samples/trace.jsonl --baseline samples/before.jsonl --output trace.html --json trace.json
 ```
 
-The driver and offline samples are provided scaffolding. Its imports resolve to your implementation. Public input types and function signatures live in the starter and [API contract](API.md).
+El controlador y las muestras sin conexión son andamiaje ya provisto. Sus importaciones resuelven contra tu implementación. Los tipos públicos de entrada y las firmas de las funciones viven en el espacio de trabajo inicial y en el [contrato de API](API.md).
 
-## Inspect the reference separately
+## Inspecciona la referencia por separado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py agent-trace-debugger --all --solution --strict
@@ -33,37 +33,37 @@ cd projects/agent-trace-debugger/solution
 node cli.ts --input samples/trace.jsonl --baseline samples/before.jsonl --output trace.html --json trace.json
 ```
 
-## Observe the change
+## Observa el cambio
 
-The supplied run keeps 100 ms wall time while failed-span tokens rise by 200 and the error count rises by one. The timeline exposes the changed span instead of treating unchanged wall time as unchanged behavior.
+La ejecución provista mantiene 100 ms de tiempo de reloj mientras los tokens del tramo fallido suben 200 y el conteo de errores sube uno. La línea de tiempo expone el tramo cambiado en lugar de tratar un tiempo de reloj igual como un comportamiento igual.
 
-Edit a copy of the sample and rerun the command. Keep the input beside the output so someone else can reproduce the result; the supplied samples are authored teaching data.
+Edita una copia de la muestra y vuelve a ejecutar el comando. Conserva la entrada junto a la salida para que otra persona pueda reproducir el resultado; las muestras provistas son datos didácticos creados para este proyecto.
 
-## Integration and limits
+## Integración y límites
 
-Export one Span JSON object per line from your instrumentation and retain trace.json beside trace.html in CI.
+Exporta un objeto JSON Span por línea desde tu instrumentación y conserva trace.json junto a trace.html en CI.
 
-Input is the documented JSONL Span contract or the bounded OTLP JSON adapter described below. Tokens must be exclusive per-span usage. Cross-machine clocks must be normalized before import.
+La entrada es el contrato JSONL Span documentado o el adaptador JSON de OTLP acotado que se describe abajo. Los tokens deben ser uso exclusivo por tramo. Los relojes entre máquinas deben normalizarse antes de importar.
 
-## Stages
+## Etapas
 
-1. [Read a JSONL trace](stages/01-parse/docs/en.md)
-2. [Validate parent relationships](stages/02-tree/docs/en.md)
-3. [Separate work time from waiting time](stages/03-timing/docs/en.md)
-4. [Render an inspectable timeline](stages/04-timeline/docs/en.md)
+1. [Lee una traza JSONL](stages/01-parse/docs/en.md)
+2. [Valida las relaciones de padre](stages/02-tree/docs/en.md)
+3. [Separa el tiempo de trabajo del tiempo de espera](stages/03-timing/docs/en.md)
+4. [Genera una línea de tiempo inspeccionable](stages/04-timeline/docs/en.md)
 
 
-## Primary references
+## Referencias principales
 
-[OpenTelemetry traces concepts](https://opentelemetry.io/docs/concepts/signals/traces/)
-[Node test runner](https://nodejs.org/api/test.html)
+[Conceptos de trazas de OpenTelemetry](https://opentelemetry.io/docs/concepts/signals/traces/)
+[Ejecutor de pruebas de Node](https://nodejs.org/api/test.html)
 
-## Import OTLP JSON
+## Importa JSON de OTLP
 
-`otlp.ts` accepts the resourceSpans/scopeSpans/spans JSON shape. It normalizes nanosecond timestamps with BigInt before converting differences to milliseconds, prefixes span ids with trace ids and reads gen_ai.usage.input_tokens/output_tokens attributes. Missing parents still fail the tree validator; this is a JSON adapter, not a collector or protobuf decoder.
+`otlp.ts` acepta la forma JSON resourceSpans/scopeSpans/spans. Normaliza las marcas de tiempo en nanosegundos con BigInt antes de convertir las diferencias a milisegundos, prefija los ids de span con los ids de traza y lee los atributos gen_ai.usage.input_tokens/output_tokens. Los padres faltantes siguen fallando el validador de árbol; este es un adaptador JSON, no un colector ni un decodificador de protobuf.
 
 ```bash
 node cli.ts --format otlp --input samples/otlp.json --output otlp-trace.html --json otlp-trace.json
 ```
 
-The authored export has one 15 ms error span and 60 tokens. Keep token attributes local to each span to avoid double counting.
+La exportación creada tiene un span de error de 15 ms y 60 tokens. Mantén los atributos de tokens locales a cada span para evitar el doble conteo.

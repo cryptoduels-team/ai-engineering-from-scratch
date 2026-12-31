@@ -16,18 +16,18 @@ class SessionRecoveryPacketTests(unittest.TestCase):
         self.assertEqual(main.validate_text(self.text)["status"], "safe_to_resume")
 
     def test_durable_state_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("## Durable State", "## Removed"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("## Estado durable", "## Removed"))["status"], "blocked")
 
     def test_hash_and_manifest_are_required(self):
-        text = self.text.replace("hash", "digest").replace("manifest", "list")
+        text = self.text.replace("hash", "digest").replace("manifiesto", "lista")
         self.assertTrue(any("checkpoint" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_unknown_outcome_needs_idempotency(self):
-        text = self.text.replace("idempotency", "retry").replace("unknown outcome", "timeout")
+        text = self.text.replace("idempotencia", "reintento").replace("resultado desconocido", "timeout")
         self.assertTrue(any("safe retry" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_isolated_review_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("isolated", "shared"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("aislado", "compartido"))["status"], "blocked")
 
     def test_placeholder_blocks(self):
         self.assertEqual(main.validate_text(self.text + "\nTBD\n")["status"], "blocked")

@@ -1,33 +1,33 @@
-# Export the crosswalk and merged catalog
+# Exporta el cruce de referencias y el catálogo combinado
 
-Stage 4 of 4. Export a source-preserving crosswalk and reviewed entities.
+Etapa 4 de 4. Exporta un cruce de referencias que conserva las fuentes y las entidades revisadas.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Read crosswalk.csv with csv.DictReader, join its source_id to the original catalog and locate the resulting entity in merged-catalog.json.
+Lee crosswalk.csv con csv.DictReader, une su source_id al catálogo original y localiza la entidad resultante en merged-catalog.json.
 
 ```figure
 pj-catalog-record-linker-4
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La figura explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Input has left_csv, right_csv and optional threshold. Outputs are crosswalk.csv, merged-catalog.json, review.html. Download decisions.json, add {left,right,match,values} entries in pairs, then pass --decisions decisions.json. A fingerprint rejects reviews for different source inputs.
+La entrada tiene left_csv, right_csv y un threshold opcional. Las salidas son crosswalk.csv, merged-catalog.json y review.html. Descarga decisions.json, añade entradas `{left,right,match,values}` por pares y después pasa `--decisions decisions.json`. Una huella rechaza las revisiones hechas para otras entradas de origen.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos devueltos y el comportamiento ante fallos. El primer esqueleto suministra la lectura de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py catalog-record-linker --stage 4 --path learning-artifacts/catalog-record-linker --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demostración, límites, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-No similarity automatically merges records. ready reports resolved accepted merges; it does not claim every candidate was inspected.
+Ninguna similitud combina registros automáticamente. ready informa de las combinaciones aceptadas y resueltas; no afirma que se haya inspeccionado cada candidato.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Cuando termines las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

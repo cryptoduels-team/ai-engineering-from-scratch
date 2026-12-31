@@ -2,7 +2,7 @@
 
 > Las flags de Miles que usa este manual, agrupadas por el trabajo que hacen.
 
-La columna de valor da la configuración de nuestros runs de laboratorio donde la definimos. Un guion significa que nuestros runs no definieron la flag.
+La columna de valor da la configuración de nuestras ejecuciones de laboratorio donde la definimos. Un guion significa que nuestras ejecuciones no definieron la flag.
 
 ## Modelo y datos
 
@@ -18,14 +18,14 @@ La columna de valor da la configuración de nuestros runs de laboratorio donde l
 
 | Flag | Nuestro valor | Qué define |
 |---|---|---|
-| `--num-rollout` | 12, 24 o 48, y 4 en los runs de tamaño de modelo | el número de pasos |
+| `--num-rollout` | 12, 24 o 48, y 4 en las ejecuciones de tamaño de modelo | el número de pasos |
 | `--rollout-batch-size` | 32 | prompts por paso |
 | `--n-samples-per-prompt` | 8 | respuestas por prompt |
-| `--rollout-max-response-len` | 1024, y 256 en los runs de tamaño de modelo | el límite de respuestas en tokens |
+| `--rollout-max-response-len` | 1024, y 256 en las ejecuciones de tamaño de modelo | el límite de respuestas en tokens |
 | `--rollout-temperature` | 1 | la temperatura de muestreo |
-| `--rollout-top-p`, `--rollout-top-k` | 0.95, 64 en un run | el sampler, y sampling replay cuando se definen |
+| `--rollout-top-p`, `--rollout-top-k` | 0.95, 64 en una ejecución | el sampler, y sampling replay cuando se definen |
 | `--rollout-num-gpus-per-engine` | 1 | GPU por motor |
-| `--rollout-seed` | la semilla del run | la semilla de muestreo |
+| `--rollout-seed` | la semilla de la ejecución | la semilla de muestreo |
 | `--partial-rollout` | - | continúa respuestas largas en un paso posterior |
 | `--over-sampling-batch-size` | - | el batch de prompts nuevos cuando se acaban los grupos terminados |
 | `--dynamic-sampling-filter-path` | - | el group filter |
@@ -51,9 +51,9 @@ La columna de valor da la configuración de nuestros runs de laboratorio donde l
 | `--colocate` | on | entrenador y motor en la misma GPU, con offload |
 | `--train-backend` | `fsdp` | el entrenador |
 | `--actor-num-nodes`, `--actor-num-gpus-per-node` | 1, 1 | GPU del entrenador |
-| `--sglang-mem-fraction-static` | 0.4, 0.25 en tres runs, 0.2 en un run 4B | la porción del motor de la memoria GPU |
-| `--offload-rollout-level` | el por defecto, `kv_cache` en un run | lo que el motor devuelve entre fases |
-| `--no-offload-rollout`, `--no-offload-train` | en dos runs y en un run | mantener un lado cargado |
+| `--sglang-mem-fraction-static` | 0.4, 0.25 en tres ejecuciones, 0.2 en una ejecución 4B | la porción del motor de la memoria GPU |
+| `--offload-rollout-level` | el por defecto, `kv_cache` en una ejecución | lo que el motor devuelve entre fases |
+| `--no-offload-rollout`, `--no-offload-train` | en dos ejecuciones y en una ejecución | mantener un lado cargado |
 | `--update-weight-buffer-size` | 536870912 | el bucket de actualización de pesos, en bytes |
 | `--update-weight-transfer-mode` | - | el método de transferencia de pesos en un layout split |
 
@@ -62,7 +62,7 @@ La columna de valor da la configuración de nuestros runs de laboratorio donde l
 | Flag | Nuestro valor | Qué define |
 |---|---|---|
 | `--sglang-attention-backend` | el por defecto, o `triton` o `flashinfer` | el kernel de atención del motor |
-| `--sglang-enable-deterministic-inference` | en tres runs | kernels deterministas del motor |
+| `--sglang-enable-deterministic-inference` | en tres ejecuciones | kernels deterministas del motor |
 | `--sglang-enable-metrics` | on | las métricas del motor |
 | `--use-session-server` | - | sesiones token-in, token-out para agentes |
 | `--use-miles-router` | - | el router de Python en vez del por defecto |
@@ -71,8 +71,8 @@ La columna de valor da la configuración de nuestros runs de laboratorio donde l
 
 | Flag | Nuestro valor | Qué define |
 |---|---|---|
-| `--seed` | la semilla del run | la semilla del entrenador |
-| `--save-debug-event-data` | una carpeta por run | los eventos de cada paso |
+| `--seed` | la semilla de la ejecución | la semilla del entrenador |
+| `--save-debug-event-data` | una carpeta por ejecución | los eventos de cada paso |
 | `--save-debug-rollout-data`, `--load-debug-rollout-data` | - | guarda y reproduce muestras de rollout |
 | `--debug-train-only`, `--debug-rollout-only` | - | corre un lado solo |
 | `--check-weight-update-equal` | - | compara los pesos del motor y del entrenador tras la primera actualización |

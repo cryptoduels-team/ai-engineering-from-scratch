@@ -1,65 +1,69 @@
-# Tool Result Anatomy
+---
+description: Una referencia de una página para el dominio "Interactions and Execution" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "Interactions and Execution" domain, aligned to MCP 2026-07-28.
+# Anatomía del resultado de una herramienta
 
-## tools/list, at a glance
+Una referencia de una página para el dominio "Interactions and Execution" de MCPA, alineada a MCP 2026-07-28.
 
-| Field | Where | Meaning |
-|-------|-------|---------|
-| `cursor` | request, optional | opaque token from a previous page; omitted on the first request |
-| `tools` | result | the page's tool definitions |
-| `nextCursor` | result, optional | present, even as an empty string, whenever more tools remain |
-| `ttlMs` | result, required | freshness hint in milliseconds; the client may cache until it lapses |
-| `cacheScope` | result, required | `public` (shareable) or `private` (this authorization context only) |
+## tools/list, de un vistazo
 
-The tool list must not vary per connection or as a side effect of another request. It may vary by the authorization presented on the request itself.
+| Campo | Dónde | Significado |
+|-------|-------|-------------|
+| `cursor` | request, opcional | token opaco de una página anterior; se omite en la primera petición |
+| `tools` | result | las definiciones de herramientas de la página |
+| `nextCursor` | result, opcional | presente, aunque sea como cadena vacía, siempre que queden más herramientas |
+| `ttlMs` | result, obligatorio | indicación de frescura en milisegundos; el cliente puede guardar en caché hasta que caduque |
+| `cacheScope` | result, obligatorio | `public` (compartible) o `private` (solo este contexto de autorización) |
 
-## tools/call and CallToolResult
+La lista de herramientas no debe variar por conexión ni como efecto secundario de otra petición. Puede variar según la autorización presentada en la propia petición.
 
-| Field | Required | Meaning |
-|-------|----------|---------|
-| `content` | yes | list of content blocks; never omitted, may be empty |
-| `structuredContent` | no | any JSON value; should conform to the tool's `outputSchema` when one exists |
-| `isError` | no | absent or false means success; true means a tool execution error the model can read and correct |
+## tools/call y CallToolResult
 
-## Content block catalog
+| Campo | Obligatorio | Significado |
+|-------|-------------|-------------|
+| `content` | sí | lista de bloques de contenido; nunca se omite, puede estar vacía |
+| `structuredContent` | no | cualquier valor JSON; debería cumplir el `outputSchema` de la herramienta cuando exista |
+| `isError` | no | ausente o false significa éxito; true significa un error de ejecución de herramienta que el modelo puede leer y corregir |
 
-| Block type | Required fields | Used for |
-|------------|------------------|----------|
-| `text` | `text` | plain natural-language output |
-| `image` | `data` (base64), `mimeType` | pictures meant for the user |
-| `audio` | `data` (base64), `mimeType` | spoken or sound output |
-| `resource_link` | `uri`, `name` | pointing at a resource instead of inlining it |
-| `resource` | `resource` object with `uri`, `mimeType`, and `text` or `blob` | embedding a resource's contents directly |
+## Catálogo de bloques de contenido
 
-Any block may carry `annotations`: `audience` (`user`, `assistant`, or both), `priority` (0 to 1), and `lastModified`. These sit beside the block's other fields, siblings of `data` or `resource`, never nested one level deeper.
+| Tipo de bloque | Campos obligatorios | Se usa para |
+|----------------|---------------------|-------------|
+| `text` | `text` | salida en lenguaje natural sin formato |
+| `image` | `data` (base64), `mimeType` | imágenes destinadas al usuario |
+| `audio` | `data` (base64), `mimeType` | salida hablada o sonora |
+| `resource_link` | `uri`, `name` | apuntar a un recurso en lugar de incrustarlo |
+| `resource` | objeto `resource` con `uri`, `mimeType` y `text` o `blob` | incrustar directamente el contenido de un recurso |
 
-## Tool annotation defaults
+Cualquier bloque puede llevar `annotations`: `audience` (`user`, `assistant` o ambos), `priority` (de 0 a 1) y `lastModified`. Van junto a los demás campos del bloque, como hermanos de `data` o `resource`, nunca anidados un nivel más abajo.
 
-| Annotation | Default | Note |
-|------------|---------|------|
-| `readOnlyHint` | false | true means the tool never modifies its environment |
-| `destructiveHint` | true | meaningful only when `readOnlyHint` is false |
-| `idempotentHint` | false | true means repeat calls with the same arguments add nothing new |
-| `openWorldHint` | true | false means the tool's domain of interaction is closed |
+## Valores por defecto de las anotaciones de herramientas
 
-All four are hints, not guarantees. Treat them as untrusted unless the server itself is trusted, and never make a safety decision from an annotation alone.
+| Anotación | Valor por defecto | Nota |
+|-----------|-------------------|------|
+| `readOnlyHint` | false | true significa que la herramienta nunca modifica su entorno |
+| `destructiveHint` | true | significativo solo cuando `readOnlyHint` es false |
+| `idempotentHint` | false | true significa que repetir llamadas con los mismos argumentos no añade nada nuevo |
+| `openWorldHint` | true | false significa que el dominio de interacción de la herramienta es cerrado |
 
-## The two error channels for a tool call
+Las cuatro son indicaciones, no garantías. Trátalas como no confiables salvo que el propio servidor sea confiable, y nunca tomes una decisión de seguridad a partir de una anotación sola.
 
-| Situation | Channel | Example |
-|-----------|---------|---------|
-| The named tool does not exist | JSON-RPC error | `-32602` |
-| The tool ran but hit a problem the model can fix | result with `isError: true` | a bad date, a value out of range |
+## Los dos canales de error de una llamada a herramienta
 
-## listChanged in one line
+| Situación | Canal | Ejemplo |
+|-----------|-------|---------|
+| La herramienta nombrada no existe | Error JSON-RPC | `-32602` |
+| La herramienta se ejecutó pero encontró un problema que el modelo puede corregir | Resultado con `isError: true` | una fecha mal formada, un valor fuera de rango |
 
-A client opens `subscriptions/listen` with `toolsListChanged: true`, gets `notifications/subscriptions/acknowledged` first, then a `notifications/tools/list_changed` (tagged with that stream's subscription id) whenever the set changes, and re-fetches with an ordinary `tools/list`.
+## listChanged en una línea
 
-## Remember for the exam
+Un cliente abre `subscriptions/listen` con `toolsListChanged: true`, recibe primero `notifications/subscriptions/acknowledged` y luego un `notifications/tools/list_changed` (etiquetado con el id de suscripción de ese flujo) cada vez que el conjunto cambia, y vuelve a consultar con un `tools/list` ordinario.
 
-- `nextCursor` presence, not truthiness, decides whether to keep paging; an empty string is a legal cursor value.
-- Tool annotations describe intent, not enforcement; content annotations describe one block, not the whole tool.
-- `isError` is normal result data meant for the model, not a protocol-level error.
+## Recuerda para el examen
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 10.
+- La presencia de `nextCursor`, no su valor de verdad, decide si hay que seguir paginando; una cadena vacía es un valor de cursor válido.
+- Las anotaciones de herramientas describen intención, no cumplimiento; las anotaciones de contenido describen un bloque, no la herramienta entera.
+- `isError` es dato normal del resultado destinado al modelo, no un error de nivel de protocolo.
+
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 10.

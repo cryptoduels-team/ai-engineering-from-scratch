@@ -16,7 +16,7 @@ related: [agents/router-or-manual, agents/rules-the-workbench-can-check]
 updated: 2026-11-03
 ---
 
-Una regla dice que ningún archivo de migración puede cambiar sin una aprobación. Vive en `docs/database.md`, que `docs/architecture.md` linkea, que el archivo de instrucciones de nivel superior linkea. El archivo raíz también dice usar siempre el ORM, mientras que el documento de base de datos dice escribir SQL crudo en las migraciones. El agent cambió una migración dos veces esta semana sin preguntar. Encuentra las causas y arréglalas en orden.
+Una regla dice que ningún archivo de migración puede cambiar sin una aprobación. Vive en `docs/database.md`, que `docs/architecture.md` enlaza, que el archivo de instrucciones de nivel superior enlaza. El archivo raíz también dice usar siempre el ORM, mientras que el documento de base de datos dice escribir SQL crudo en las migraciones. El agent cambió una migración dos veces esta semana sin preguntar. Encuentra las causas y arréglalas en orden.
 
 ## Respuesta corta
 
@@ -26,11 +26,11 @@ Hay tres causas independientes, y cualquiera de ellas basta. La regla está a tr
 
 ### Causa uno: alcanzabilidad
 
-El agent debería llegar a cualquier regla en a lo sumo dos saltos desde el router. Esta regla necesita tres. El router debe linkear cada documento de tema por path, así que `docs/database.md` pertenece al router, y la regla en sí pertenece a `docs/agent-rules.md`, que el agent lee en cada arranque. Un puntero que no resuelve es una falla peor que una regla faltante, así que comprueba que cada path en el router exista, y haz de un link roto una violación de arranque.
+El agent debería llegar a cualquier regla en a lo sumo dos saltos desde el router. Esta regla necesita tres. El router debe enlazar cada documento de tema por path, así que `docs/database.md` pertenece al router, y la regla en sí pertenece a `docs/agent-rules.md`, que el agent lee en cada arranque. Un puntero que no resuelve es una falla peor que una regla faltante, así que comprueba que cada path en el router exista, y haz de un link roto una violación de arranque.
 
 ### Causa dos: una regla aspiracional
 
-"No cambies migraciones sin aprobación" es un deseo hasta que existe una comprobación. Reescríbela como una regla de categoría approval con un slug, una descripción de una línea, un `check` que compare el diff contra `migrations/**` y busque un registro de aprobación, y severidad `block`. El runtime se niega en block. El checker lo reporta. Un override necesita una firma humana en el log de auditoría.
+"No cambies migraciones sin aprobación" es un deseo hasta que existe una comprobación. Reescríbela como una regla de categoría approval con un slug, una descripción de una línea, un `check` que compare el diff contra `migrations/**` y busque un registro de aprobación, y severidad `block`. El runtime se niega en block. El verificador lo reporta. Un override necesita una firma humana en el log de auditoría.
 
 ### Causa tres: instrucciones conflicting
 
@@ -38,21 +38,21 @@ El archivo raíz exige el ORM en todas partes. El documento de base de datos exi
 
 ### El orden
 
-1. Mueve la regla al archivo de reglas y linkea el documento de base de datos desde el router. Ahora el agent la lee.
+1. Mueve la regla al archivo de reglas y enlaza el documento de base de datos desde el router. Ahora el agent la lee.
 2. Agrega la comprobación y la severidad. Ahora el runtime se niega.
 3. Resuelve el conflicto. Ahora el agent pregunta en vez de adivinar.
 4. Agrega un lint del workbench que falle cuando el router exceda su presupuesto de líneas o referencie un archivo faltante, para que la regresión no pueda volver.
 
 ### Pruébalo
 
-Corre el checker sobre las dos corridas de esta semana. El reporte de la regla debe mostrar la regla de aprobación fallando en ambas, con severidad block. Luego corre el agent en una tarea que toque una migración y confirma que abre una solicitud de aprobación antes de la escritura.
+Corre el verificador sobre las dos ejecuciones de esta semana. El reporte de la regla debe mostrar la regla de aprobación fallando en ambas, con severidad block. Luego corre el agent en una tarea que toque una migración y confirma que abre una solicitud de aprobación antes de la escritura.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué ayuda aquí un archivo raíz más corto? Expected: un router corto se lee completo en cada sesión y en cada revisión de pull request, así que un puntero al documento de base de datos se mantiene al día y alcanzable.
-- **Nivel 3:** El equipo quiere mantener la regla en el documento de base de datos porque ahí está el contexto. ¿Qué haces? Expected: mantén la explicación ahí, pon la regla y su comprobación en el archivo de reglas, y linkea ambos desde el router, para que la regla esté a dos saltos y aún tenga su contexto.
-- **Nivel 4:** ¿Cómo encontrarías dos reglas que se contradicen antes de un incidente? Expected: un lint que marque dos reglas cuyos scopes se solapan con verbos distintos, y un hábito de revisión de numerar prioridades en el router.
-- **Nivel 4:** El checker pasa en CI, y el agent aún edita una migración en una sesión live. ¿Dónde está el hueco? Expected: el checker corre a posteriori, así que la misma comprobación debe correr también como hook pre-tool en el runtime, donde puede negarse a la escritura antes de que ocurra.
+- **Nivel 3:** ¿Por qué ayuda aquí un archivo raíz más corto? Esperado: un router corto se lee completo en cada sesión y en cada revisión de pull request, así que un puntero al documento de base de datos se mantiene al día y alcanzable.
+- **Nivel 3:** El equipo quiere mantener la regla en el documento de base de datos porque ahí está el contexto. ¿Qué haces? Esperado: mantén la explicación ahí, pon la regla y su comprobación en el archivo de reglas, y enlaza ambos desde el router, para que la regla esté a dos saltos y aún tenga su contexto.
+- **Nivel 4:** ¿Cómo encontrarías dos reglas que se contradicen antes de un incidente? Esperado: un lint que marque dos reglas cuyos scopes se solapan con verbos distintos, y un hábito de revisión de numerar prioridades en el router.
+- **Nivel 4:** El verificador pasa en CI, y el agent aún edita una migración en una sesión live. ¿Dónde está el hueco? Esperado: el verificador corre a posteriori, así que la misma comprobación debe correr también como hook pre-tool en el runtime, donde puede negarse a la escritura antes de que ocurra.
 
 ## Respuestas equivocadas
 

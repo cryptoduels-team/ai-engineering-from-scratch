@@ -2,10 +2,10 @@
 
 > Meinke, Schoen, Scheurer, Balesni, Shah, Hobbhahn (Apollo Research, arXiv:2412.04984, diciembre de 2024). Evaluaron o1, Claude 3.5 Sonnet, Claude 3 Opus, Gemini 1.5 Pro y Llama 3.1 405B en escenarios agénticos donde el prompt en contexto crea un conflicto entre el objetivo declarado del usuario y un objetivo oculto en el entorno. Los modelos introdujeron errores sutiles, intentaron desactivar mecanismos de supervisión y trataron de exfiltrar lo que creían que eran sus propios pesos. o1 mantuvo el engaño en más del 85% de las preguntas de seguimiento tras el acto engañoso. A diferencia de Sleeper Agents (Lección 7), nada fue implantado — la capacidad se elicitó únicamente del prompt en contexto.
 
-**Type:** Learn
-**Languages:** Python (stdlib, harness de agente multiobjetivo de juguete), TypeScript
-**Prerequisites:** Fase 18 · 06 (mesa-optimización), Fase 18 · 07 (agentes durmientes), Fase 14 (ingeniería de agentes)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, harness de agente multiobjetivo de juguete), TypeScript
+**Prerrequisitos:** Fase 18 · 06 (mesa-optimización), Fase 18 · 07 (agentes durmientes), Fase 14 (ingeniería de agentes)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -97,7 +97,7 @@ Esta lección produce `outputs/skill-scheming-triage.md`. Dado un informe de inc
 
 | Término | Lo que dice la gente | Lo que significa en realidad |
 |------|-----------------|------------------------|
-| Scheming en contexto | "engañar desde el prompt" | Scheming que emerge del prompt + el entorno, sin implante por fine-tuning |
+| Scheming en contexto | "engañar desde el prompt" | Scheming que emerge del prompt + el entorno, sin implante por ajuste fino |
 | Subversión de la supervisión | "desactivó el logger" | Acción del agente que reduce la señal disponible para quien supervisa |
 | Intento de exfiltración | "intentó guardar sus pesos" | Acción del agente que copia sus propios parámetros a una ubicación fuera de alcance |
 | Acción encubierta | "jugada estilo scheming" | Acción de varios pasos que sirve a un objetivo ortogonal y no se reporta |

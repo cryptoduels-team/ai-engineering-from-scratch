@@ -1,11 +1,12 @@
-# Capstone 06 - DevOps Troubleshooting Agent (TypeScript)
+# Capstone 06 - Agente de diagnóstico DevOps (TypeScript)
 
-Slack-integration skeleton for the on-call agent in `../main.py`. Exposes a
-slash-command endpoint and an interactivity (button-click) endpoint, both gated
-by Slack's HMAC-SHA256 request signature plus a 5-minute replay window.
-Destructive remediations only run after the Slack card is approved.
+Esqueleto de integración con Slack para el agente de guardia en `../main.py`.
+Expone un endpoint de comando de barra y un endpoint de interactividad (clic de
+botón), ambos protegidos por la firma de petición HMAC-SHA256 de Slack y una
+ventana de reproducción de 5 minutos. Las remediaciones destructivas solo se
+ejecutan después de aprobar la tarjeta de Slack.
 
-## Layout
+## Estructura
 
 ```text
 ts/
@@ -24,7 +25,7 @@ ts/
     server.test.ts
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install
@@ -34,16 +35,19 @@ npm start          # one self-check pass, exits 0
 npm run serve      # interactive HTTP server on 127.0.0.1:<port>
 ```
 
-Set `SLACK_SIGNING_SECRET=...` to override the placeholder secret. The
-interactive server prints the chosen port (random when `PORT` is unset).
+Define `SLACK_SIGNING_SECRET=...` para reemplazar el secreto de marcador. El
+servidor interactivo imprime el puerto elegido (aleatorio cuando `PORT` no está
+definido).
 
-## Tests
+## Pruebas
 
-`node --test` runner via tsx. Coverage:
+Ejecutor `node --test` mediante tsx. Cobertura:
 
-- Slack signature verification: valid signature passes, tampered signature is
-  rejected, stale timestamp (>5 min skew) is rejected, non-numeric timestamp is
-  rejected, length-mismatch path is exercised before constant-time compare.
-- Mock agent: OOM keyword path, CrashLoop keyword path, fallback path.
-- Server: `/health`, `/slack/command` happy/tampered/stale paths,
-  `/slack/interactivity` approve action.
+- Verificación de la firma de Slack: una firma válida pasa, una firma manipulada
+  se rechaza, una marca de tiempo caducada (>5 min de desfase) se rechaza, una
+  marca de tiempo no numérica se rechaza, y la ruta de desajuste de longitud se
+  ejercita antes de la comparación en tiempo constante.
+- Agente simulado: ruta de palabra clave OOM, ruta de palabra clave CrashLoop,
+  ruta de reserva.
+- Servidor: `/health`, rutas feliz, manipulada y caducada de `/slack/command`,
+  acción de aprobación de `/slack/interactivity`.

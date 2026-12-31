@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 3: Attach annotations to the actual plotted values. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 3: Vincula las anotaciones con los valores realmente representados. Consulta la lección de la etapa y API.md.

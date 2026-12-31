@@ -10,7 +10,7 @@ Al terminar esta sección puedes reconstruir un artifact en chunks, nombrar lo q
 
 **Artifact:** una salida que el agente produce como resultado de una tarea, hecha de parts. Puede ser un documento, una imagen o datos estructurados {{spec §2.2}}. Dos campos son REQUIRED: `artifactId`, que debe ser único dentro de la tarea, y `parts`, que debe contener al menos un part {{proto Artifact}}. Los campos opcionales son `name`, `description`, `metadata` y `extensions`.
 
-Los resultados van en artifacts y la conversación va en mensajes, una de [las reglas centrales](#s-what-a2a-standardizes): un mensaje no debería llevar la salida de una tarea {{spec §3.7}}.
+Los resultados van en artifacts y la conversación va en mensajes. Es una de [las reglas centrales](#s-what-a2a-standardizes): un mensaje no debería llevar la salida de una tarea {{spec §3.7}}.
 
 ## Chunks en el stream
 
@@ -43,7 +43,7 @@ claim: Los cinco chunks de `test-log.txt` se convierten en cinco parts de un art
 caption: Arriba, los nueve frames de la captura de streaming en el reloj del kit. Los frames 1, 2 y 9 se sitúan en sus timestamps, y los frames 3 a 8 quedan espaciados uniformemente entre medias. En medio, lo que llevan los frames 3 a 8 y qué le hace cada uno a la tarea almacenada. Abajo, el test-log.txt almacenado tal como lo devuelve GetTask en la captura de polling. Los parts 1 y 2 son las líneas de progreso de los dos archivos de prueba, dadas completas en la captura.
 ```
 
-Un `lastChunk` cierra un artifact y nada más: dos frames lo siguen en este stream. Un evento de artifact no tiene campo timestamp, así que el único orden entre chunks es el orden del stream, que todo binding debe conservar {{spec §3.5.2}}.
+Un `lastChunk` cierra un artifact y nada más: dos frames lo siguen en este stream. Un evento de artifact no tiene campo timestamp. Así que el único orden entre chunks es el orden del stream, que todo binding debe conservar {{spec §3.5.2}}.
 
 ## Unir los chunks
 
@@ -63,7 +63,7 @@ La especificación no dice qué significa `append` para un id que el servidor nu
 
 Así que el mismo chunk puede hacer fallar la tarea, desaparecer o convertirse en un artifact nuevo. Envía el primer chunk de cada artifact sin `append`. La especificación también calla sobre si el metadata posterior se combina o reemplaza.
 
-No tomes nombres de campos de la guía de migración ([conflictos D9 y D10](#s-ref-sources)). Envuelve el evento como `taskArtifactUpdate` y le da un campo `index` {{docs whats-new-v1}}. El proto nombra el wrapper `artifactUpdate` {{proto StreamResponse}}, y su evento no tiene campo `index` {{proto TaskArtifactUpdateEvent}}. [PR #2056](https://github.com/a2aproject/A2A/pull/2056) arregló los nombres del wrapper en main y dejó la afirmación del `index`, y aún ninguna versión publicada lleva ese arreglo.
+No tomes nombres de campos de la guía de migración ([conflictos D9 y D10](#s-ref-sources)). Envuelve el evento como `taskArtifactUpdate` y le da un campo `index` {{docs whats-new-v1}}. El proto nombra el wrapper `artifactUpdate` {{proto StreamResponse}}, y su evento no tiene campo `index` {{proto TaskArtifactUpdateEvent}}. [PR #2056](https://github.com/a2aproject/A2A/pull/2056) arregló los nombres del wrapper en main y dejó la afirmación del `index`. Aún ninguna versión publicada lleva ese arreglo.
 
 ## Confiar en la copia almacenada
 

@@ -4,9 +4,9 @@
 
 Dos equipos comparten un cluster. El equipo A no debe poder suspender, leer, ni copiar los actores del equipo B. Buscas una forma de otorgar acceso a un actor o un template, y la API no tiene ninguna. La unidad de acceso es el atespace, y ese hecho moldea cómo divides tu trabajo.
 
-Al terminar esta sección puedes escribir una política de acceso, decir qué permite cada rol, y nombrar las cosas que una política no puede separar.
+Al terminar esta sección puedes escribir una política de acceso y decir qué permite cada rol. También nombrar lo que una política no puede separar.
 
-La mayoría de nuestros runs usaron el owner por defecto. Para esta sección usamos una ServiceAccount, `alice`, y el atespace `lab-v`. Le dimos ningún rol, luego el rol viewer, luego el rol editor, y registramos qué permitió la API. Los textos de denegación y los listados de políticas de abajo vienen de ese run. Las reglas que no ejecutamos están marcadas como código o documentación.
+La mayoría de nuestras ejecuciones usaron el owner por defecto. Para esta sección usamos una ServiceAccount, `alice`, y el atespace `lab-v`. Le dimos ningún rol, luego el rol viewer, luego el rol editor, y registramos qué permitió la API. Los textos de denegación y los listados de políticas de abajo vienen de esa ejecución. Las reglas que no ejecutamos están marcadas como código o documentación.
 
 ## Cómo se comprueba una llamada
 
@@ -164,7 +164,7 @@ El atespace es la única frontera. Cinco límites se siguen, y debes diseñar al
 - **Los nombres cargan los grants.** Si eliminas un atespace y creas uno con el mismo nombre, una petición tardía para el viejo puede aplicar al nuevo. Nunca uses un nombre de atespace dos veces. [Atespaces y nombres](#s-atespaces) explica las reglas de nombres.
 - **El router no lee políticas.** Un cliente en la lista del router alcanza actores en cada atespace.
 
-Nuestro run con kagent agrega un caso práctico {{run}}. kagent puso cada sesión de cada agente en un atespace llamado `kagent`. En esa instalación, las políticas de Substrate no pueden separar a dos usuarios de kagent. Ese trabajo le pertenece a kagent.
+Nuestra ejecución con kagent agrega un caso práctico {{run}}. kagent puso cada sesión de cada agente en un atespace llamado `kagent`. En esa instalación, las políticas de Substrate no pueden separar a dos usuarios de kagent. Ese trabajo le pertenece a kagent.
 
 ## Roles de sistema
 
@@ -182,7 +182,7 @@ Dos filas merecen una segunda mirada. El router puede restaurar cada actor, y po
 
 ## Nuestra posición
 
-Usa un atespace para cada grupo de personas que no deba leer los actores de los otros, y acepta que esta es la única línea que consigues. Reemplaza el bootstrap owner por defecto antes de que una segunda persona use el cluster. No cuentes con Substrate para separar a los usuarios finales de tu producto. Tu propio servicio debe hacerlo, delante tanto de la API como del router.
+Usa un atespace para cada grupo que no deba leer los actores de los otros. Acepta que esta es la única línea que consigues. Reemplaza el bootstrap owner por defecto antes de que una segunda persona use el cluster. No cuentes con Substrate para separar a los usuarios finales de tu producto. Tu propio servicio debe hacerlo, delante tanto de la API como del router.
 
 ```takeaways
 - Divide los equipos por atespace, porque no existe ningún grant más pequeño.

@@ -1,46 +1,50 @@
-# Notification Routing Table
+---
+description: Una referencia de una página para el dominio "Interactions and Execution" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "Interactions and Execution" domain, aligned to MCP 2026-07-28.
+# Tabla de enrutamiento de notificaciones
 
-## Two channels, never mixed
+Una referencia de una página para el dominio "Interactions and Execution" de MCPA, alineada a MCP 2026-07-28.
 
-| Channel | Opened by | Tag every message carries | Notification methods |
+## Dos canales, nunca mezclados
+
+| Canal | Lo abre | Etiqueta que lleva cada mensaje | Métodos de notificación |
 |---|---|---|---|
-| Listen stream | `subscriptions/listen` (a request) | `_meta["io.modelcontextprotocol/subscriptionId"]`, equal to the listen request id | `notifications/subscriptions/acknowledged`, `notifications/tools/list_changed`, `notifications/prompts/list_changed`, `notifications/resources/list_changed`, `notifications/resources/updated` |
-| A request's own response | Any ordinary request | Nothing shared across requests; `progress` carries `progressToken`, `message` requires that request's own `logLevel` | `notifications/progress`, `notifications/message` |
+| Flujo de escucha | `subscriptions/listen` (una petición) | `_meta["io.modelcontextprotocol/subscriptionId"]`, igual al id de la petición de escucha | `notifications/subscriptions/acknowledged`, `notifications/tools/list_changed`, `notifications/prompts/list_changed`, `notifications/resources/list_changed`, `notifications/resources/updated` |
+| La respuesta propia de una petición | Cualquier petición ordinaria | Nada compartido entre peticiones; `progress` lleva `progressToken`, `message` requiere el `logLevel` propio de esa petición | `notifications/progress`, `notifications/message` |
 
-## Opening and closing a subscription
+## Abrir y cerrar una suscripción
 
-1. Client sends `subscriptions/listen` with a `notifications` filter: `toolsListChanged`, `promptsListChanged`, `resourcesListChanged` (booleans), and `resourceSubscriptions` (a URI list).
-2. The server's first reply on that stream is `notifications/subscriptions/acknowledged`, echoing the granted subset and the subscription id, which equals the listen request's own id. Nothing else is sent before it.
-3. Every later message on the stream repeats that same subscription id, which is how a client demultiplexes several open subscriptions sharing one channel.
-4. A subscription ends by client cancellation (close the SSE stream on HTTP, or send `notifications/cancelled` on stdio), by server-initiated graceful closure (a `complete` result on the original listen request, subscription id in `_meta`), or by an abrupt transport drop, which carries no message at all.
-5. On stdio, a reconnect after a crash or restart carries no memory: the client resends `subscriptions/listen`, with a fresh id, to rebuild every stream it still wants.
+1. El cliente envía `subscriptions/listen` con un filtro `notifications`: `toolsListChanged`, `promptsListChanged`, `resourcesListChanged` (booleanos) y `resourceSubscriptions` (una lista de URIs).
+2. La primera respuesta del servidor en ese flujo es `notifications/subscriptions/acknowledged`, que devuelve el subconjunto concedido y el id de suscripción, que es igual al id de la propia petición de escucha. No se envía nada más antes de eso.
+3. Cada mensaje posterior del flujo repite ese mismo id de suscripción, que es como un cliente demultiplexa varias suscripciones abiertas que comparten un canal.
+4. Una suscripción termina por cancelación del cliente (cerrar el flujo SSE en HTTP o enviar `notifications/cancelled` en stdio), por cierre ordenado iniciado por el servidor (un resultado `complete` en la petición de escucha original, con el id de suscripción en `_meta`) o por una caída abrupta del transporte, que no lleva mensaje alguno.
+5. En stdio, una reconexión tras una caída o un reinicio no conserva memoria: el cliente reenvía `subscriptions/listen`, con un id nuevo, para reconstruir cada flujo que aún quiera.
 
-## Progress
+## Progreso
 
-- The client opts in with `_meta.progressToken` (a string or integer, unique among its own active requests).
-- `progress` must strictly increase with every notification, even if `total` is unknown; `total` and `message` are optional.
-- Notifications stop once the request completes; both sides should rate-limit rather than flood the channel.
-- Progress never carries a subscription id and never appears on a listen stream.
+- El cliente se apunta con `_meta.progressToken` (una cadena o un entero, único entre sus propias peticiones activas).
+- `progress` debe aumentar estrictamente en cada notificación, aunque `total` sea desconocido; `total` y `message` son opcionales.
+- Las notificaciones se detienen cuando la petición termina; ambos lados deberían limitar el ritmo en lugar de inundar el canal.
+- El progreso nunca lleva id de suscripción y nunca aparece en un flujo de escucha.
 
-## Cancellation by transport
+## Cancelación según el transporte
 
-| Transport | How the client cancels | What the server sends |
+| Transporte | Cómo cancela el cliente | Qué envía el servidor |
 |---|---|---|
-| Streamable HTTP | Closes the request's SSE response stream | Nothing; the closed stream is the cancellation signal by itself |
-| stdio | Sends `notifications/cancelled` with `requestId` and an optional `reason` | Nothing for an ordinary request; `notifications/cancelled` only to tear down a listen stream the server itself is ending |
+| Streamable HTTP | Cierra el flujo de respuesta SSE de la petición | Nada; el flujo cerrado es la señal de cancelación por sí mismo |
+| stdio | Envía `notifications/cancelled` con `requestId` y un `reason` opcional | Nada para una petición ordinaria; `notifications/cancelled` solo para desmontar un flujo de escucha que el propio servidor está cerrando |
 
-## Races are normal, not errors
+## Las carreras son normales, no errores
 
-A message generated before a cancellation takes effect can still arrive after the receiver has already stopped tracking it. Neither side treats this as a failure: the sender may find there is nothing left to cancel, and the receiver drops a message it no longer recognizes instead of routing it anywhere.
+Un mensaje generado antes de que una cancelación surta efecto puede seguir llegando cuando el receptor ya dejó de rastrearlo. Ninguno de los dos lados lo trata como un fallo: el emisor puede descubrir que ya no queda nada que cancelar, y el receptor descarta un mensaje que ya no reconoce en lugar de enrutarlo a alguna parte.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- Progress and the deprecated logging `message` notification never carry a subscription id; a subscription notification always does.
-- A server may originate `notifications/cancelled` for exactly one reason: tearing down a subscription stream it is ending. Never for anything else.
-- `resources/subscribe` and `resources/unsubscribe` do not exist in 2026-07-28; watch a resource through `subscriptions/listen` with `resourceSubscriptions`.
-- Closing a stdio process is not itself a cancellation; on stdio, cancellation is always an explicit `notifications/cancelled` message naming the request.
-- A graceful closure result and an abrupt transport drop are different signals; only the first tells the client the subscription ended cleanly.
+- El progreso y la notificación `message` de logging, ya obsoleta, nunca llevan id de suscripción; una notificación de suscripción siempre lo lleva.
+- Un servidor puede originar `notifications/cancelled` por una única razón: desmontar un flujo de suscripción que está cerrando. Nunca por ninguna otra.
+- `resources/subscribe` y `resources/unsubscribe` no existen en 2026-07-28; vigila un recurso mediante `subscriptions/listen` con `resourceSubscriptions`.
+- Cerrar un proceso stdio no es en sí una cancelación; en stdio, la cancelación es siempre un mensaje `notifications/cancelled` explícito que nombra la petición.
+- Un resultado de cierre ordenado y una caída abrupta del transporte son señales distintas; solo el primero le dice al cliente que la suscripción terminó limpiamente.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 8.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 8.

@@ -1,37 +1,34 @@
 ---
 name: skill-contract-reviewer
-description: Validate an Agent Skill package and choose the right instruction, capability, or lifecycle primitive before implementation.
+description: Valida un paquete de Agent Skill y elige la primitiva correcta de instrucción, capacidad o ciclo de vida antes de implementarlo.
 license: MIT
 metadata:
   lesson: "22"
 ---
 
-# Skill contract reviewer
+# Revisor del contrato de skills
 
-Use this skill when a workflow is about to become a reusable agent artifact.
+Usa esta skill cuando un flujo de trabajo esté a punto de convertirse en un artefacto de agente reutilizable.
 
-1. Set `SKILL_ROOT` to the absolute directory containing this installed
-   `SKILL.md`. Do not assume the process working directory is the bundle.
-2. Set `TARGET_ROOT` to the absolute original workspace working directory and
-   resolve the proposed skill directory under that root.
-3. Read `$SKILL_ROOT/references/contract.md` and validate the portable
-   `SKILL.md` identity fields.
-4. Read `$SKILL_ROOT/references/decision-model.md` and separate repository
-   context, reusable method, external capability, lifecycle timing,
-   deterministic logic, and isolated delegation.
-5. Before execution, show the exact resolved argument vector. Run
-   `python3 "$SKILL_ROOT/scripts/check_skill.py" "$TARGET_SKILL"`, where
-   `TARGET_SKILL` is the absolute proposed skill directory under
+1. Fija `SKILL_ROOT` al directorio absoluto que contiene este `SKILL.md`
+   instalado. No supongas que el directorio de trabajo del proceso es el paquete.
+2. Fija `TARGET_ROOT` al directorio de trabajo original del espacio de trabajo y
+   resuelve el directorio propuesto de la skill bajo esa raíz.
+3. Lee `$SKILL_ROOT/references/contract.md` y valida los campos de identidad
+   portables de `SKILL.md`.
+4. Lee `$SKILL_ROOT/references/decision-model.md` y separa el contexto del
+   repositorio, el método reutilizable, la capacidad externa, el momento del
+   ciclo de vida, la lógica determinista y la delegación aislada.
+5. Antes de ejecutar, muestra el vector de argumentos resuelto exacto. Ejecuta
+   `python3 "$SKILL_ROOT/scripts/check_skill.py" "$TARGET_SKILL"`, donde
+   `TARGET_SKILL` es el directorio absoluto propuesto de la skill bajo
    `TARGET_ROOT`.
-6. Inspect the JSON report. Fix every error before discussing host-specific
-   extensions.
-7. Compare the proposed artifact with
-   `$SKILL_ROOT/assets/task-shapes.json` and return the smallest composable set
-   of primitives.
+6. Inspecciona el informe JSON. Corrige todos los errores antes de hablar de
+   extensiones específicas del host.
+7. Compara el artefacto propuesto con
+   `$SKILL_ROOT/assets/task-shapes.json` y devuelve el conjunto componible más
+   pequeño de primitivas.
 
-Do not claim that a runtime extension is part of the portable contract. Do not treat a valid skill as permission to run scripts or access tools.
+No afirmes que una extensión en tiempo de ejecución forme parte del contrato portable. No trates una skill válida como permiso para ejecutar scripts o acceder a herramientas.
 
-Return the validation report, the selected primitives, and one sentence
-explaining each selection. Include execution evidence with the resolved script
-path, resolved target path, cwd, exact argv, and exit code. If the host cannot
-expose one of those observations, mark it unverified instead of inventing it.
+Devuelve el informe de validación, las primitivas seleccionadas y una frase que explique cada selección. Incluye evidencia de ejecución con la ruta resuelta del script, la ruta resuelta del objetivo, el cwd, el argv exacto y el código de salida. Si el host no puede exponer alguna de esas observaciones, márcala como no verificada en lugar de inventarla.

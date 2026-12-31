@@ -2,10 +2,10 @@
 
 > Sin estado no significa sin confianza. Significa que cada solicitud expone la evidencia que un servidor y una pasarela necesitan para validar la llamada de forma independiente.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13 · 07 (servidor MCP), Fase 13 · 08 (cliente MCP)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 · 07 (servidor MCP), Fase 13 · 08 (cliente MCP)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

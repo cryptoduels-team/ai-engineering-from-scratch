@@ -1,34 +1,34 @@
 window.AIFSProjectFigures.register("pj-field-notes-map-builder-1", {
-  title: "Import coordinates, timestamps and evidence",
+  title: "Importa coordenadas, timestamps y evidencia",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Keep each location and its original evidence as an independent observation.",
+        "Mantén cada ubicación y su evidencia original como una observación independiente.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail: "importObservations(value: unknown): Observation[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo didáctico calculado original. Los artefactos exportados reales vienen de la implementación TypeScript.",
   lab: {
     controls: [
-      { key: "lon", label: "Longitude", type: "number", value: 77.59 },
-      { key: "lat", label: "Latitude", type: "number", value: 12.97 },
+      { key: "lon", label: "Longitud", type: "number", value: 77.59 },
+      { key: "lat", label: "Latitud", type: "number", value: 12.97 },
     ],
     calculate(v) {
       const ok = Math.abs(v.lon) <= 180 && Math.abs(v.lat) <= 90;
       return {
         summary: ok
-          ? "Valid WGS84 coordinates."
-          : "Reject out-of-range location.",
-        columns: ["GeoJSON coordinate array"],
+          ? "Coordenadas WGS84 válidas."
+          : "Rechaza la ubicación fuera de rango.",
+        columns: ["Arreglo de coordenadas GeoJSON"],
         rows: [[JSON.stringify([v.lon, v.lat])]],
       };
     },
@@ -36,30 +36,30 @@ window.AIFSProjectFigures.register("pj-field-notes-map-builder-1", {
 });
 
 window.AIFSProjectFigures.register("pj-field-notes-map-builder-2", {
-  title: "Compute distances and explain nearby groups",
+  title: "Calcula distancias y explica grupos cercanos",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Group nearby records using a reproducible distance rule and retained pairwise evidence.",
+        "Agrupar registros cercanos usando una regla de distancia reproducible y evidencia pairwise retenida.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "distanceMeters(a,b): number; groupNearby(items:Observation[],radiusMeters:number):Groups",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo didáctico calculado original. Los artefactos exportados reales vienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "delta",
-        label: "Longitude separation at equator (degrees)",
+        label: "Separación de longitud en el ecuador (grados)",
         type: "range",
         value: 0.001,
         min: 0,
@@ -68,7 +68,7 @@ window.AIFSProjectFigures.register("pj-field-notes-map-builder-2", {
       },
       {
         key: "radius",
-        label: "Grouping radius (meters)",
+        label: "Radio de agrupación (metros)",
         type: "range",
         value: 120,
         min: 0,
@@ -81,15 +81,15 @@ window.AIFSProjectFigures.register("pj-field-notes-map-builder-2", {
       return {
         summary:
           d <= v.radius
-            ? "Add a nearby edge."
-            : "Keep these points disconnected.",
+            ? "Añade una arista cercana."
+            : "Mantén estos puntos desconectados.",
         metrics: [
-          { label: "Distance", value: d.toFixed(2) + " m" },
-          { label: "Radius", value: v.radius + " m" },
+          { label: "Distancia", value: d.toFixed(2) + " m" },
+          { label: "Radio", value: v.radius + " m" },
         ],
         bars: [
-          { label: "Distance", value: d, max: 1200 },
-          { label: "Threshold", value: v.radius, max: 1200 },
+          { label: "Distancia", value: d, max: 1200 },
+          { label: "Umbral", value: v.radius, max: 1200 },
         ],
       };
     },
@@ -97,44 +97,44 @@ window.AIFSProjectFigures.register("pj-field-notes-map-builder-2", {
 });
 
 window.AIFSProjectFigures.register("pj-field-notes-map-builder-3", {
-  title: "Review groups without merging observations",
+  title: "Revisa grupos sin fusionar observaciones",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Let reviewers split a computed group without deleting any observation.",
+        "Permite a los revisores dividir un grupo calculado sin borrar ninguna observación.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "reviewGroups(groups:Groups,value?:unknown):{schemaVersion:1;groups;decisions}",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo didáctico calculado original. Los artefactos exportados reales vienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "members",
-        label: "Component members",
+        label: "Miembros del componente",
         type: "range",
         value: 3,
         min: 1,
         max: 10,
         step: 1,
       },
-      { key: "split", label: "Keep separate", type: "checkbox", value: true },
+      { key: "split", label: "Mantener separados", type: "checkbox", value: true },
     ],
     calculate(v) {
       return {
-        summary: "Review changes groups without deleting evidence.",
+        summary: "Los cambios de revisión modifican grupos sin borrar evidencia.",
         metrics: [
-          { label: "Exported groups", value: v.split ? v.members : 1 },
-          { label: "Original observations", value: v.members },
+          { label: "Grupos exportados", value: v.split ? v.members : 1 },
+          { label: "Observaciones originales", value: v.members },
         ],
       };
     },
@@ -142,31 +142,31 @@ window.AIFSProjectFigures.register("pj-field-notes-map-builder-3", {
 });
 
 window.AIFSProjectFigures.register("pj-field-notes-map-builder-4", {
-  title: "Export GeoJSON and a portable map report",
+  title: "Exporta GeoJSON y un reporte de mapa portable",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Produce a mapping interchange artifact and a reviewable offline map.",
+        "Produce un artefacto de intercambio de mapeo y un mapa offline revisable.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "exportGeoJSON(items:Observation[],review):{type:string;features:any[]}; renderMap(items,groups,review):string",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo didáctico calculado original. Los artefactos exportados reales vienen de la implementación TypeScript.",
   lab: {
     controls: [
-      { key: "lon", label: "Longitude", type: "number", value: -179.999 },
+      { key: "lon", label: "Longitud", type: "number", value: -179.999 },
       {
         key: "origin",
-        label: "First observation longitude",
+        label: "Longitud de la primera observación",
         type: "number",
         value: 179.999,
       },
@@ -175,10 +175,10 @@ window.AIFSProjectFigures.register("pj-field-notes-map-builder-4", {
       const x = v.origin + ((v.lon - v.origin + 540) % 360) - 180;
       return {
         summary:
-          "Unwrap around the first point for the schematic view; keep original GeoJSON coordinates.",
+          "Desenvuelve alrededor del primer punto para la vista esquemática; conserva las coordenadas GeoJSON originales.",
         metrics: [
-          { label: "Display longitude", value: x.toFixed(3) },
-          { label: "Export longitude", value: v.lon },
+          { label: "Longitud de display", value: x.toFixed(3) },
+          { label: "Longitud de exportación", value: v.lon },
         ],
       };
     },

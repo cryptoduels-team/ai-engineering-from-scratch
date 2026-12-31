@@ -2,10 +2,10 @@
 
 > Toolformer (Schick et al., 2023) inició la anotación auto-supervisada de herramientas. Berkeley Function Calling Leaderboard V4 (Patil et al., 2025) marca el listón de 2026: 40% agéntico, 30% multi-turno, 10% en vivo, 10% no en vivo, 10% alucinación. El turno único está resuelto. La memoria, la toma de decisiones dinámica y las cadenas de herramientas de horizonte largo, no.
 
-**Type:** Build
-**Languages:** Python (stdlib)
-**Prerequisites:** Fase 14 · 01 (Bucle de agente), Fase 13 · 01 (Llamada a funciones en profundidad)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib)
+**Prerrequisitos:** Fase 14 · 01 (Bucle de agente), Fase 13 · 01 (Llamada a funciones en profundidad)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -137,4 +137,4 @@ Cada proveedor tiene su propio esquema de herramientas — Anthropic, OpenAI, Ge
 - [Schick et al., Toolformer (arXiv:2302.04761)](https://arxiv.org/abs/2302.04761) — anotación auto-supervisada de herramientas
 - [Berkeley Function Calling Leaderboard (V4)](https://gorilla.cs.berkeley.edu/leaderboard.html) — benchmark de evaluación de 2026
 - [Anthropic, documentación de uso de herramientas](https://platform.claude.com/docs/en/agent-sdk/overview) — esquema de herramientas de producción en el Claude Agent SDK
-- [Documentación de OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) — tipo de herramienta de función y Guardrails
+- [Documentación de OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) — tipo de herramienta de función y Salvaguardas

@@ -824,7 +824,7 @@
   "functions": {
     "api/lesson.js": {
       "maxDuration": 10,
-      "includeFiles": "{site/lesson{.html,-seo.json,-code/**},site/lesson-terms.json,site/cheatsheet-map.json,site/practice-map.json,site/lesson-markdown.js,languages.json,phases/*/*/docs/en.md,certifications/*/lessons/*/docs/en.md,lib/og-render.js,lib/og-fonts/*.json}"
+      "includeFiles": "{site/lesson{.html,-seo.json,-markdown.js,-code/**},site/{lesson-terms,cheatsheet-map,practice-map}.json,languages.json,phases/*/*/docs/en.md,certifications/*/lessons/*/docs/{en,es}.md,site/i18n/es/phases/*/*/docs/es.md,lib/og-{render.js,fonts/*.json}}"
     },
     "api/certification.js": {
       "maxDuration": 10,

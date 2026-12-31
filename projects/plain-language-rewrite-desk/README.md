@@ -1,21 +1,21 @@
-# Plain Language Rewrite Desk
+# Mesa de reescritura en lenguaje llano
 
-Help a technical author revise dense prose using visible sentence and vocabulary measures, protected terms and an optional real rewriting provider. Compare original and proposed paragraphs, surface changed numbers and missing definitions, and export only the author's accepted revisions with a Markdown change record.
+Ayuda a un autor técnico a revisar prosa densa con medidas visibles de oraciones y vocabulario, términos protegidos y un proveedor real de reescritura opcional. Compara párrafos originales y propuestos, expone números cambiados y definiciones faltantes, y exporta solo las revisiones aceptadas por el autor con un registro de cambios en Markdown.
 
-You build accepted Markdown, a paragraph-level HTML comparison and revision-decisions.json.
+Construyes Markdown aceptado, una comparación HTML por párrafos y revision-decisions.json.
 
-## Run the tool on your own input
+## Ejecuta la herramienta con tu propia entrada
 
-Requires Node 22.18 or newer. No package install, API key, network account or provider is needed.
+Requiere Node 22.18 o posterior. No hace falta instalar paquetes ni tener clave de API, cuenta de red o proveedor.
 
 ```bash
 cd projects/plain-language-rewrite-desk/solution
 node cli.ts sample.json output
 ```
 
-`sample.json` is original project data. Copy it, edit the values, and pass the new filename to the same command. `node cli.ts --help` documents the arguments. The report is output/report.html. JSON files preserve the evidence used by the interface.
+`sample.json` son datos originales del proyecto. Cópialo, edita los valores y pasa el nombre de archivo nuevo al mismo comando. `node cli.ts --help` documenta los argumentos. El informe es output/report.html. Los archivos JSON conservan la evidencia que usa la interfaz.
 
-## Build it yourself
+## Constrúyelo tú mismo
 
 ```bash
 python3 scripts/project_test.py plain-language-rewrite-desk --init my-plain-language-rewrite-desk
@@ -23,28 +23,28 @@ python3 scripts/project_test.py plain-language-rewrite-desk --stage 1 --path my-
 python3 scripts/project_test.py plain-language-rewrite-desk --all --path my-plain-language-rewrite-desk --strict --report completion.json
 ```
 
-The first run fails until you implement the first stage. The initial starter supplies every public type, function signature, CLI wrapper and input fixture. Later stages add behavior in the same file.
+La primera ejecución falla hasta que implementes la primera etapa. El espacio de trabajo inicial provee cada tipo público, firma de función, envoltorio de CLI y fixture de entrada. Las etapas posteriores añaden comportamiento en el mismo archivo.
 
-1. [Segment prose and record protected terms and facts](stages/01-record-facts/docs/en.md)
-2. [Produce simpler candidate paragraphs](stages/02-propose-rewrites/docs/en.md)
-3. [Compare omissions, numbers and readability measures](stages/03-compare-facts/docs/en.md)
-4. [Export accepted revisions and a change record](stages/04-accepted-export/docs/en.md)
+1. [Segmenta la prosa y registra términos y hechos protegidos](stages/01-record-facts/docs/en.md)
+2. [Produce párrafos candidatos más simples](stages/02-propose-rewrites/docs/en.md)
+3. [Compara omisiones, números y medidas de legibilidad](stages/03-compare-facts/docs/en.md)
+4. [Exporta las revisiones aceptadas y un registro de cambios](stages/04-accepted-export/docs/en.md)
 
-## Contracts and integration
+## Contratos e integración
 
 - `segmentProse(text:string,protectedTerms?:string[]):Paragraph[]`
 - `proposeParagraphs(paragraphs:Paragraph[],recorded?:Record<string,string>):{id,candidate,method}[]`
 - `measures(text:string):{words,sentences,averageWords,longWords}; compareParagraphs(paragraphs,proposals,definitions?):Comparison[]`
 - `exportRevisions(comparisons,value?):{markdown,changeRecord,decisions,unresolved}; renderDesk(comparisons,state):string`
 
-Read the stage documentation for exact input and return shapes, worked intermediate values, failure behavior and held-out cases. Import these functions from `main.ts` to reuse the tool from another TypeScript program. The HTML runs locally and its review downloads can be passed back to the CLI when documented; it never submits data to a third-party service.
+Lee la documentación de las etapas para conocer las formas exactas de entrada y retorno, los valores intermedios resueltos, el comportamiento ante fallos y los casos reservados. Importa estas funciones desde `main.ts` para reutilizar la herramienta desde otro programa de TypeScript. El HTML se ejecuta localmente y sus descargas de revisión pueden pasarse de vuelta a la CLI cuando se documenten; nunca envía datos a un servicio de terceros.
 
-## Verification and scope
+## Verificación y alcance
 
 ```bash
 python3 scripts/project_test.py plain-language-rewrite-desk --all --solution --strict
 ```
 
-The baseline uses deterministic phrase substitutions and recorded author proposals. No live model adapter is shipped. Numeric, protected-term and definition checks are lexical safeguards, not a proof that every fact or nuance is preserved. The author reviews meaning.
+La línea base usa sustituciones deterministas de frases y propuestas de autor registradas. No se incluye ningún adaptador de modelo en vivo. Las comprobaciones numéricas, de términos protegidos y de definiciones son salvaguardas léxicas, no una prueba de que se preserve cada hecho o matiz. El autor revisa el significado.
 
-The core implementation, fixtures and lesson prose are original. Local reference checks do not grant a learner certificate. Learner completion is self-reported evidence from the full grader, not external certification.
+La implementación del núcleo, los fixtures y la prosa de la lección son originales. Las comprobaciones locales de referencia no otorgan un certificado de aprendiz. La finalización del aprendiz es evidencia autoinformada del calificador completo, no una certificación externa.

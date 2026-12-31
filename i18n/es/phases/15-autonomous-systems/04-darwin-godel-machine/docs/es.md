@@ -4,7 +4,7 @@
 
 **Type:** Learn
 **Languages:** Python, TypeScript (stdlib, toy de auto-modificación basado en archivo)
-**Prerequisites:** Phase 15 · 03 (codificación evolutiva), Phase 14 · 01 (el bucle del agente)
+**Prerequisites:** Fase 15 · 03 (codificación evolutiva), Fase 14 · 01 (el bucle del agente)
 **Time:** ~60 minutos
 
 ## El problema
@@ -90,7 +90,7 @@ El script incluye un flag `--reward-hack-allowed`. Cuando está activado, el pip
 
 4. Diseña un firewall del evaluador para un bucle estilo DGM en un repositorio que conozcas. Identifica cada archivo que el agente podría editar y que alteraría la salida del evaluador.
 
-5. El paper de DGM informa que las mejoras generalizan entre modelos. Lee la Sección 4 sobre transferencia entre modelos y explica en tres frases por qué los cambios a nivel de scaffolding serían más portables que un fine-tuning específico de un modelo.
+5. El paper de DGM informa que las mejoras generalizan entre modelos. Lee la Sección 4 sobre transferencia entre modelos y explica en tres frases por qué los cambios a nivel de scaffolding serían más portables que un ajuste fino específico de un modelo.
 
 ## Términos clave
 

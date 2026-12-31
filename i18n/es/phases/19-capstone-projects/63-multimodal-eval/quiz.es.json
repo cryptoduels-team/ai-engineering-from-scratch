@@ -1,0 +1,78 @@
+{
+  "lesson": "63-multimodal-eval",
+  "title": "Evaluación multimodal",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué la pérdida de entrenamiento por sí sola es una medida insuficiente de la calidad de un modelo multimodal?",
+      "options": [
+        "La pérdida es un string",
+        "Los valores de la pérdida son aleatorios",
+        "La pérdida de entrenamiento mide el ajuste sobre la distribución de entrenamiento; las superficies de evaluación (recuperación, VQA, generación de descripciones) miden si el modelo generaliza a tareas reservadas",
+        "La pérdida es difícil de calcular"
+      ],
+      "correct": 2,
+      "explanation": "Minimizar la pérdida es necesario, pero no suficiente. Las métricas en tareas reservadas sobre tres superficies de tarea miden lo que el modelo realmente puede hacer."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué mide R@5 en una evaluación de recuperación con 100 muestras?",
+      "options": [
+        "Fracción de consultas cuya coincidencia correcta aparece entre los 5 primeros candidatos recuperados de 100",
+        "Exactitud del cinco por ciento",
+        "Cinco consultas por segundo",
+        "La quinta descripción siempre es correcta"
+      ],
+      "correct": 0,
+      "explanation": "R@K = fracción de consultas cuyo objetivo aparece entre los K candidatos mejor clasificados. Cuanto más alto, mejor."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué BLEU-4 toma la media geométrica de las precisiones de 1- a 4-gramas en lugar de la media aritmética?",
+      "options": [
+        "La media geométrica es mayor",
+        "PyTorch solo admite la media geométrica",
+        "La aritmética es más lenta",
+        "La media geométrica es cero si alguna precisión de n-gramas es cero, que es la propiedad de coincidencia estricta que BLEU busca; el suavizamiento maneja el caso de cero"
+      ],
+      "correct": 3,
+      "explanation": "La media geométrica exige que TODOS los órdenes de n-gramas contribuyan; una precisión de 4-gramas igual a cero hace que la puntuación se derrumbe antes del suavizamiento."
+    },
+    {
+      "stage": "check",
+      "question": "¿Contra qué protege la penalización por brevedad en BLEU-4?",
+      "options": [
+        "Fugas de memoria",
+        "Se penalizan las descripciones largas",
+        "Descripciones cortas que manipulan la precisión emitiendo solo tokens seguros de alta frecuencia; BP < 1 cuando la longitud generada < la longitud de referencia",
+        "Errores del tokenizador"
+      ],
+      "correct": 2,
+      "explanation": "Sin BP, una descripción de una palabra que coincida con una palabra de la referencia obtendría 1.0. BP reduce la puntuación en las generaciones demasiado cortas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el BLEU multi-referencia suele obtener una puntuación más alta que el BLEU de una sola referencia sobre la misma generación?",
+      "options": [
+        "Cada n-gram de la generación puede coincidir con cualquier referencia, así que el conteo recortado es mayor cuando hay más referencias disponibles",
+        "La referencia única está rota",
+        "Las referencias consumen memoria adicional",
+        "La matemática es distinta"
+      ],
+      "correct": 0,
+      "explanation": "Más referencias le dan al n-gram más oportunidades de coincidir; los conteos recortados crecen y la precisión aumenta."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué superficie de evaluación no usa embeddings del modelo y solo hace coincidencia a nivel de id?",
+      "options": [
+        "Similitud coseno",
+        "BLEU-4",
+        "Coincidencia exacta en VQA: un id de respuesta predicha se compara directamente con un id de referencia, sin ningún paso de embeddings",
+        "Recuperación"
+      ],
+      "correct": 2,
+      "explanation": "La coincidencia exacta en VQA es una comparación de enteros después de que el modelo emite su token de respuesta; no interviene ningún embedding ni ningún cálculo de similitud."
+    }
+  ]
+}

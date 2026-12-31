@@ -1,0 +1,78 @@
+{
+  "lesson": "12-mcp-roots-and-elicitation",
+  "title": "Alcance explícito y elicitation sin estado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué garantía de seguridad proporcionaba MCP Roots?",
+      "options": [
+        "Orientación informativa sobre el espacio de trabajo, no autorización ni sandboxing",
+        "Aislamiento a nivel del sistema operativo para cada proceso del servidor",
+        "Prueba de que quien realiza la llamada es propietario de todos los archivos por debajo de la raíz",
+        "Prevención automática de escapes mediante enlaces simbólicos"
+      ],
+      "correct": 0,
+      "explanation": "Roots era informativo y quedó obsoleto en 2026-07-28. Los servidores siguen necesitando autorización, contención y sandboxing."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el reemplazo moderno más claro cuando el alcance del espacio de trabajo cambia con cada llamada a la herramienta?",
+      "options": [
+        "Un valor oculto almacenado en una sesión de transporte",
+        "Una solicitud roots/list enviada después de la mutación",
+        "El nombre autodeclarado en clientInfo",
+        "Un argumento URI de espacio de trabajo explícito que el servidor autoriza"
+      ],
+      "correct": 3,
+      "explanation": "Un handle explícito es visible y repetible, pero el servidor todavía debe autorizarlo para el principal autenticado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se entrega la elicitation en modo form bajo MCP 2026-07-28?",
+      "options": [
+        "Como una redirección HTTP desde server/discover",
+        "Mediante notifications/roots/list_changed",
+        "Como una solicitud inversa sobre un stream de Mcp-Session-Id",
+        "Dentro de inputRequests en un resultado input_required"
+      ],
+      "correct": 3,
+      "explanation": "MRTR incorpora elicitation/create en inputRequests y luego el cliente reintenta la operación original con inputResponses. Elicitation {} y elicitation.form admiten el modo form; el soporte solo para URL devuelve -32021 con data.requiredCapabilities.elicitation.form."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué valor nunca debe recopilarse mediante elicitation en modo form?",
+      "options": [
+        "Una confirmación booleana de una acción destructiva",
+        "Un id de nota seleccionado de un enum",
+        "Un token de acceso a la API",
+        "Una preferencia de visualización no sensible"
+      ],
+      "correct": 2,
+      "explanation": "Los secretos y las credenciales no deben transitar por el cliente MCP. Usa un flujo de modo URL cuidadosamente vinculado para interacciones externas sensibles."
+    },
+    {
+      "stage": "post",
+      "question": "Un usuario rechaza una elicitación de eliminación. ¿Cuál es el resultado seguro?",
+      "options": [
+        "Eliminar porque el modelo ya seleccionó la nota",
+        "Tratar el contenido faltante como consentimiento implícito",
+        "Devolver un resultado de rechazo completo y sin error, y conservar la nota",
+        "Repetir el mismo diálogo hasta que el usuario acepte"
+      ],
+      "correct": 2,
+      "explanation": "El decline es un rechazo explícito. No debe convertirse en consentimiento, en un bucle de prompts tras errores ni en una mutación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué diseño vincula de forma segura una confirmación destructiva a lo que el usuario vio?",
+      "options": [
+        "Codificar en Base64 el id de la nota elegida sin una firma",
+        "Firmar el principal, el digest de los argumentos originales, los ids de los candidatos, la fase y la expiración, y luego volver a verificar el objetivo en vivo",
+        "Usar clientInfo como identidad de usuario autoritativa",
+        "Confiar en cualquier id de nota devuelto con la acción accept"
+      ],
+      "correct": 1,
+      "explanation": "Un estado protegido por integridad evita la manipulación. Un claim de nonce de un solo uso, compartido y atómico, evita el replay, mientras que las comprobaciones finales en vivo abordan las condiciones de carrera antes de la mutación."
+    }
+  ]
+}

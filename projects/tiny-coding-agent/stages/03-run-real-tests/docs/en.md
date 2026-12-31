@@ -1,22 +1,22 @@
-# Run real tests through one allowed command
+# Ejecuta pruebas reales mediante un único comando permitido
 
-**Stage 3 of 4.** Python. Plan about 2 hours.
+**Etapa 3 de 4.** Python. Planifica unas 2 horas.
 
-The test tool owns its argv. Model text never becomes a shell command. Run the current Python interpreter with unittest discovery, disable interactive stdin, capture output, and enforce a timeout.
+La herramienta de pruebas es dueña de su `argv`. El texto del modelo nunca se convierte en un comando de shell. Ejecuta el intérprete actual de Python con descubrimiento de `unittest`, desactiva la entrada estándar interactiva, captura la salida y aplica un tiempo límite.
 
-A zero-test run or a suite with skipped tests is a failure even when unittest exits zero. Read the final unittest summary from stderr; text printed by a fixture to stdout is not runner evidence. The tool executes trusted Python, so path confinement alone is not an OS security boundary.
+Una ejecución con cero pruebas o una suite con pruebas omitidas es un fallo aunque `unittest` termine con código cero. Lee el resumen final de `unittest` en la salida de error; el texto que un fixture imprime en la salida estándar no es evidencia del ejecutor. La herramienta ejecuta Python confiable, así que el confinamiento de rutas por sí solo no es una frontera de seguridad del sistema operativo.
 
 ```figure
 pj-tiny-coding-agent-3
 ```
 
-Primary reference: [Primary technical reference](https://docs.python.org/3/library/subprocess.html).
+Referencia principal: [Referencia técnica principal](https://docs.python.org/3/library/subprocess.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [The agent loop](../../../../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md). Complete [stage 2](../../02-apply-exact-patches/docs/en.md) first.
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [El bucle del agente](../../../../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md). Completa primero la [etapa 2](../../02-apply-exact-patches/docs/en.md).
 
-Run the actual unittest suite before claiming a repair. In the original basket example, total(7,3) returns 10 instead of 21; total(7,0) returns 7 instead of 0. Both failures should disappear after the patch.
+Ejecuta la suite real de `unittest` antes de afirmar una reparación. En el ejemplo original del cesto, `total(7,3)` devuelve 10 en lugar de 21; `total(7,0)` devuelve 7 en lugar de 0. Ambos fallos deberían desaparecer después del parche.
 
 ```text
 before: 2 failed assertions
@@ -24,18 +24,18 @@ after: 2 executed tests, OK
 zero tests or skipped tests -> not success
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Read the final unittest summary from stderr and require a positive executed test count. On POSIX, stop the process group when the test deadline expires.
+Lee el resumen final de `unittest` en la salida de error y exige un conteo positivo de pruebas ejecutadas. En POSIX, detén el grupo de procesos cuando vence el plazo de la prueba.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py tiny-coding-agent --stage 3 --path learning-artifacts/tiny-coding-agent
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Why must a printed "Ran 999 tests" line not count as test evidence?
+¿Por qué una línea impresa `Ran 999 tests` no debe contar como evidencia de pruebas?

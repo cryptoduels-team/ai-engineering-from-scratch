@@ -2,10 +2,10 @@
 
 > La atención es invariante ante las permutaciones. «The cat sat on the mat» y «mat the on sat cat the» producen la misma salida sin señal posicional. Tres algoritmos lo corrigen — cada uno con una apuesta distinta sobre lo que significa «posición».
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 7 · 02 (Autoatención), Fase 7 · 03 (Atención multi-cabeza)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 7 · 02 (Autoatención), Fase 7 · 03 (Atención multi-cabeza)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -23,7 +23,7 @@ En 2026, esencialmente todo modelo abierto de frontera usa RoPE: Llama 2/3/4, Qw
 
 ## El concepto
 
-![Sinusoidal absolute vs RoPE rotations vs ALiBi distance bias](../assets/positional-encoding.svg)
+![Posiciones sinusoidales absolutas, rotaciones RoPE y sesgo por distancia de ALiBi](../assets/positional-encoding.svg)
 
 ### Sinusoidal absoluta
 
@@ -44,7 +44,7 @@ Rota los vectores Q y K (no los embeddings). Para un par de dimensiones $(2i, 2i
 
 ```math
 \begin{bmatrix} q'_{2i} \\ q'_{2i+1} \end{bmatrix} = \begin{bmatrix} \cos(pos \cdot \theta_i) & -\sin(pos \cdot \theta_i) \\ \sin(pos \cdot \theta_i) & \cos(pos \cdot \theta_i) \end{bmatrix} \begin{bmatrix} q_{2i} \\ q_{2i+1} \end{bmatrix}
-\qquad \theta_i = \text{base}^{-2i / d_{\text{head}}}, \quad \text{base} = 10000 \text{ by default}
+\qquad \theta_i = \text{base}^{-2i / d_{\text{head}}}, \quad \text{base} = 10000 \text{ por defecto}
 ```
 
 Aplica la misma rotación a las claves con posición `pos_k`. El producto punto $q'_m \cdot k'_n$ se convierte en una función de $(m - n)$ solamente. Es decir: **la puntuación de atención depende solo de la distancia relativa**, aunque la rotación se basara en posiciones absolutas. Un truco elegante.
@@ -68,10 +68,10 @@ Donde $m_h$ es una pendiente específica por cabeza (p. ej., $1 / 2^{8h/H}$). Lo
 | Sinusoidal absoluta | pobre | nulo | transformer original, BERT temprano |
 | Absoluta aprendida | ninguna | mínimo | GPT-2, GPT-3 |
 | RoPE | buena con escalado | nulo | Llama 2/3/4, Qwen 2/3, Mistral, DeepSeek-V3, Kimi |
-| RoPE + YaRN | excelente | etapa de fine-tuning | Qwen2-1M, Llama 3.1 128K |
+| RoPE + YaRN | excelente | etapa de ajuste fino | Qwen2-1M, Llama 3.1 128K |
 | ALiBi | excelente | nulo | BLOOM, MPT, Baichuan |
 
-RoPE ganó porque encaja en la atención sin cambiar la arquitectura, codifica posición relativa y su hiperparámetro `base` ofrece un control limpio para el fine-tuning de contexto largo.
+RoPE ganó porque encaja en la atención sin cambiar la arquitectura, codifica posición relativa y su hiperparámetro `base` ofrece un control limpio para el ajuste fino de contexto largo.
 
 ```figure
 rope-explorer
@@ -119,13 +119,13 @@ Crucial: aplica la misma función a Q en la posición $m$ y a K en la posición 
 
 ```python
 def alibi_bias(n_heads, seq_len):
-    # slope_h = 2 ** (-8 * h / n_heads) for h = 1..n_heads
+    # slope_h = 2 ** (-8 * h / n_heads) para h = 1..n_heads
     slopes = [2 ** (-8 * (h + 1) / n_heads) for h in range(n_heads)]
     bias = []
     for m in slopes:
         row = [[-m * abs(i - j) for j in range(seq_len)] for i in range(seq_len)]
         bias.append(row)
-    return bias  # add to attention scores before softmax
+    return bias  # suma este valor a las puntuaciones de atención antes de softmax
 ```
 
 Suma `bias[h]` a la matriz de puntuaciones de atención `(seq_len, seq_len)` de la cabeza `h`, y luego softmax.
@@ -149,7 +149,7 @@ model = AutoModel.from_pretrained("meta-llama/Llama-3.2-3B")
 - **Interpolación NTK-aware.** Reescala `base` a `base * (scale_factor)^(d/(d-2))` al extender de 4K a 16K+.
 - **YaRN.** Una interpolación más inteligente que preserva la entropía de atención en contextos largos. Llama 3.1 128K la usa.
 - **LongRoPE.** El método de Microsoft de 2024 que usa búsqueda evolutiva para elegir factores de escala por dimensión. Phi-3-Long lo usa.
-- **Interpolación posicional + fine-tuning.** Simplemente encoge las posiciones por el factor de extensión y haz fine-tuning con 1–5B de tokens. Sorprendentemente efectivo.
+- **Interpolación posicional + ajuste fino.** Simplemente encoge las posiciones por el factor de extensión y haz un ajuste fino con 1–5B de tokens. Sorprendentemente efectivo.
 
 ## Ponlo en producción
 

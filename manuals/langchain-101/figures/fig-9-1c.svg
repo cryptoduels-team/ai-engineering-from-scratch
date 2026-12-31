@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 236" role="img" aria-labelledby="fig-9-1c-title fig-9-1c-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-9-1c-title">Qué vieron 50 clients, sin y con un heartbeat en el stream</title>
-  <desc id="fig-9-1c-desc">sin heartbeat: 102 done, 5 interrumpidas, 2 409 en approve, 48 ReadTimeout, 0.208 runs cada segundo. con heartbeat cada 15 s: 150 done, 42 interrumpidas, 8 409 en approve, 0 ReadTimeout, 0.231 runs cada segundo. Un worker, Qwen3 4B en el Mac, read timeout 120 s.</desc>
+  <desc id="fig-9-1c-desc">sin heartbeat: 102 done, 5 interrumpidas, 2 409 en approve, 48 ReadTimeout, 0.208 ejecuciones cada segundo. con heartbeat cada 15 s: 150 done, 42 interrumpidas, 8 409 en approve, 0 ReadTimeout, 0.231 ejecuciones cada segundo. Un worker, Qwen3 4B en el Mac, read timeout 120 s.</desc>
   <text x="16" y="32" font-size="11.5" font-weight="700">sin heartbeat</text>
-  <text x="16" y="48" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">0.208 runs cada segundo, mediana 165 s por run</text>
+  <text x="16" y="48" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">0.208 ejecuciones cada segundo, mediana 165 s por ejecución</text>
   <rect x="16" y="58" width="306" height="26" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="169" y="75" font-size="11" text-anchor="middle">102</text>
   <rect x="322" y="58" width="15" height="26" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)"/>
@@ -10,7 +10,7 @@
   <rect x="343" y="58" width="144" height="26" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="415" y="75" font-size="11" text-anchor="middle">48</text>
   <text x="16" y="118" font-size="11.5" font-weight="700">con heartbeat cada 15 s</text>
-  <text x="16" y="134" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">0.231 runs cada segundo, mediana 195 s por run</text>
+  <text x="16" y="134" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">0.231 ejecuciones cada segundo, mediana 195 s por ejecución</text>
   <rect x="16" y="144" width="450" height="26" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="241" y="161" font-size="11" text-anchor="middle">150</text>
   <rect x="466" y="144" width="126" height="26" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)"/>

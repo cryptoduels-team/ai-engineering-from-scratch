@@ -1,57 +1,57 @@
-# Send real WAV bytes through a recognizer boundary
+# Envía datos WAV reales a la interfaz de reconocimiento
 
-> A provider timeout followed by success records attempts=2. Each output row retains start, end, text and the SHA256 of the exact encoded segment. A second segment cannot overlap the previous one, and fractional sample indices are invalid.
+> Un timeout del proveedor seguido de un acierto registra attempts=2. Cada fila de salida conserva start, end, text y el SHA256 del segmento codificado exacto. Un segundo segmento no puede solaparse con el anterior, y los índices de muestra fraccionarios no son válidos.
 
-**Type:** Build
-**Stage:** 3 of 4
-**Time:** About 2 hours
+**Tipo:** Construcción
+**Etapa:** 3 de 4
+**Tiempo:** Unas 2 horas
 
-## The useful boundary
+## Alcance práctico
 
-Encode each selected span as a complete WAV before calling the provider. The real HTTP adapter sends multipart form data with model and file fields to an explicitly configured audio/transcriptions endpoint. It parses the returned text and rejects an empty or malformed result. Endpoint selection is the explicit upload boundary.
+Codifica cada intervalo seleccionado como un WAV completo antes de llamar al proveedor. El adaptador HTTP real envía datos de formulario multiparte con los campos model y file a un endpoint audio/transcriptions configurado explícitamente. Analiza el texto devuelto y rechaza un resultado vacío o mal formado. La elección del endpoint es la frontera explícita de subida.
 
 ```figure
 pj-voice-note-transcriber-pipeline-3
 ```
 
-## Work the example
+## Resuelve el ejemplo
 
-A provider timeout followed by success records attempts=2. Each output row retains start, end, text and the SHA256 of the exact encoded segment. A second segment cannot overlap the previous one, and fractional sample indices are invalid.
+Un timeout del proveedor seguido de un acierto registra attempts=2. Cada fila de salida conserva start, end, text y el SHA256 del segmento codificado exacto. Un segundo segmento no puede solaparse con el anterior, y los índices de muestra fraccionarios no son válidos.
 
-Write the returned fields and the expected side-effect count before coding. Keep a second input that should fail so the successful example cannot become a hard-coded answer.
+Escribe los campos devueltos y el número esperado de efectos secundarios antes de programar. Guarda una segunda entrada que deba fallar para que el ejemplo correcto no se convierta en una respuesta fija.
 
-## Build the contract
+## Define el contrato
 
-Implement `transcribe(...) in transcribe.py; http_recognizer(endpoint, model, api_key, timeout) in provider.py` in your learner workspace. Preserve the exported names and continue using earlier stages rather than duplicating their policies.
+Implementa `transcribe(...) in transcribe.py; http_recognizer(endpoint, model, api_key, timeout) in provider.py` en tu espacio de trabajo del aprendiz. Conserva los nombres exportados y sigue usando las etapas anteriores en lugar de duplicar sus políticas.
 
-Allow zero through five retries, retry only TimeoutError, and count attempts. The adapter requires HTTPS remotely and permits HTTP only for localhost or an explicit loopback IPv4/IPv6 address. Validate a hostname and port, rejecting URL credentials, fragments and whitespace. Reject every redirect with a dedicated urllib opener whose HTTPRedirectHandler.redirect_request returns None; credentials and audio stay tied to the selected endpoint. It also checks a WAV signature, a 20 MB upload bound, a 1 MB response bound and a timeout of at most 120 seconds. TRANSCRIPTION_API_KEY supplies optional authentication. Controlled transport tests verify real multipart serialization; they do not measure recognition accuracy.
+Permite de cero a cinco reintentos, reintenta solo ante TimeoutError y cuenta los intentos. El adaptador exige HTTPS en remoto y solo admite HTTP para localhost o una dirección IPv4/IPv6 de bucle local explícita. Valida el nombre de host y el puerto, rechazando credenciales en la URL, fragmentos y espacios en blanco. Rechaza todas las redirecciones con un opener dedicado de urllib cuyo HTTPRedirectHandler.redirect_request devuelve None; las credenciales y el audio quedan ligados al endpoint seleccionado. También comprueba la firma WAV, un límite de subida de 20 MB, un límite de respuesta de 1 MB y un timeout de 120 segundos como máximo. TRANSCRIPTION_API_KEY aporta la autenticación opcional. Las pruebas de transporte controladas verifican la serialización multiparte real; no miden la exactitud del reconocimiento.
 
-## Hints
+## Pistas
 
-Capture the outgoing request in a test and confirm it contains the WAV bytes rather than a filename string. Return a distinct held-out sentence from the test endpoint. Keep source hashes next to text so a reviewed transcript can be related to its actual audio.
+Captura la petición saliente en una prueba y confirma que contiene los bytes WAV y no una cadena con el nombre del archivo. Devuelve una frase reservada distinta desde el endpoint de prueba. Mantén los hashes de origen junto al texto para poder relacionar una transcripción revisada con su audio real.
 
-## Verify your work
+## Comprueba tu trabajo
 
 ```bash
 python3 scripts/project_test.py voice-note-transcriber-pipeline --init my-voice-note-transcriber-pipeline
 python3 scripts/project_test.py voice-note-transcriber-pipeline --stage 3 --path my-voice-note-transcriber-pipeline --strict
 ```
 
-Initialize once. Cumulative tests import your workspace and preserve your earlier source. A reference-solution run verifies the teaching implementation and never grants a learner certificate. Optional SDK checks require the dependencies and commands in the project README.
+Inicializa una sola vez. Las pruebas acumulativas importan tu espacio de trabajo y conservan tu código anterior. Una ejecución de la solución de referencia verifica la implementación didáctica y nunca concede un certificado al aprendiz. Las comprobaciones opcionales del SDK requieren las dependencias y los comandos del README del proyecto.
 
-## Inspect the result
+## Examina el resultado
 
-Why should an authentication error fail immediately instead of consuming the timeout retry budget? What does the audio hash establish, and what does it not establish?
+¿Por qué debería un error de autenticación fallar de inmediato en lugar de consumir el presupuesto de reintentos por timeout? ¿Qué establece el hash del audio y qué no establece?
 
-The completed project produces audio.wav, captions.vtt, transcript.json and an HTML page with embedded playback and cue-seek buttons.
+El proyecto completo produce audio.wav, captions.vtt, transcript.json y una página HTML con reproducción incrustada y botones para saltar a cada cue.
 
 ```bash
 cd projects/voice-note-transcriber-pipeline/solution
 python3 pipeline.py --input fixtures/repair-note.wav --transcript-file fixtures/reference.json --out voice-output
 ```
 
-Replace the fixture with a small input from your own workflow. Keep expected outcomes and observed evidence together, then retain a separate set of cases for evaluation. Provider request tests establish serialization and control flow; they do not establish model quality.
+Sustituye la fixture por una entrada pequeña de tu propio flujo de trabajo. Conserva juntos los resultados esperados y la evidencia observada, y reserva después un conjunto aparte de casos para evaluar. Las pruebas de peticiones al proveedor establecen la serialización y el flujo de control; no establecen la calidad del modelo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/wave.html). The implementation, policy choices and examples are original.
+[Documentación oficial de la API](https://docs.python.org/3/library/wave.html). La implementación, las decisiones de política y los ejemplos son originales.

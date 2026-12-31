@@ -4,7 +4,7 @@
 
 **Tipo:** Reference
 **Idiomas:** Python
-**Prerrequisitos:** [Un tool loop es delegación controlada](../../10-tool-use-and-agentic-loops/), [MCP separa capacidad de host](../../11-mcp-server-design-and-integration/), Fase 13, lección 05
+**Prerrequisitos:** [Cómo controlar la delegación en un bucle de herramientas](../../10-tool-use-and-agentic-loops/), [Cómo separar las capacidades del entorno anfitrión con MCP](../../11-mcp-server-design-and-integration/), Fase 13, lección 05
 **Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
@@ -113,13 +113,13 @@ autoridad y que los recursos referenciados pertenecen al tenant.
 
 ```mermaid
 flowchart LR
-    C["Tool call"] --> V{"Validate"}
-    V -->|"bad input"| E1["validation\nnon-retryable until changed"]
-    V -->|"no authority"| E2["authorization\nrequires access or approval"]
-    V -->|"conflict"| E3["conflict\nrefresh and reconcile"]
-    V -->|"dependency"| E4["dependency\nretry by policy"]
-    V -->|"valid"| X["Execute"]
-    X --> R["Structured success"]
+    C["Llamada a herramienta"] --> V{"Validar"}
+    V -->|"entrada incorrecta"| E1["Validación\ncorregir antes de reintentar"]
+    V -->|"faltan permisos"| E2["Autorización\nrequiere acceso o aprobación"]
+    V -->|"conflicto"| E3["Conflicto\nactualizar y conciliar"]
+    V -->|"dependencia"| E4["Dependencia\nreintentar según la política"]
+    V -->|"válido"| X["Ejecutar"]
+    X --> R["Resultado satisfactorio estructurado"]
 ```
 
 Un contrato de error debería incluir:
@@ -152,7 +152,7 @@ es trabajo del modelo. No fuerces una acción del mundo real solo para obtener J
 Separa extracción de ejecución.
 
 Si se permite uso de herramientas en paralelo, asegúrate de que las llamadas sean
-independientes y de que el harness pueda asociar cada resultado con el identificador
+independientes y de que el entorno de ejecución pueda asociar cada resultado con el identificador
 de llamada correcto.
 
 ### Distribuye menos herramientas
@@ -176,7 +176,7 @@ El descubrimiento progresivo puede mejorar:
 
 - el uso de contexto
 - la selección de herramientas
-- la estabilidad de la cache de prompts
+- la estabilidad de la caché de prompts
 - la superficie de revisión de seguridad
 
 El descubrimiento debe aplicar identidad y alcance. No debe filtrar nombres ni
@@ -258,7 +258,7 @@ El quiz prueba las mismas reglas de selección.
 Lleva el artefacto al capstone de Architect Foundations como el índice de contratos
 de herramientas y MCP.
 
-Audita un catálogo de herramientas con esta checklist.
+Audita un catálogo de herramientas con esta lista de comprobación.
 
 | Pregunta | Evidencia |
 |----------|-----------|
@@ -269,7 +269,7 @@ Audita un catálogo de herramientas con esta checklist.
 | ¿Los errores están categorizados y consciente del reintento? | Fixtures de fallo |
 | ¿Cada efecto secundario está nombrado y acotado? | Modelo de amenaza |
 | ¿Las herramientas son mínimas para cada rol? | Matriz de capacidades |
-| ¿Los catálogos grandes pueden cargarse progresivamente? | Medición de contexto y cache |
+| ¿Los catálogos grandes pueden cargarse progresivamente? | Medición de contexto y caché |
 | ¿Las configs de proyecto y usuario están separadas? | Revisión de configuración |
 | ¿Los secretos están referenciados, nunca almacenados? | Escaneo de repositorio |
 
@@ -278,7 +278,7 @@ razonablemente coincidir con dos herramientas. El eval pasa solo cuando el model
 selecciona la herramienta correcta o correctamente elige ninguna herramienta.
 
 Inyecta fallos de validación, autorización, conflicto, rate limit, timeout y
-resultado parcial. Afirma que el harness cambia su comportamiento según la
+resultado parcial. Afirma que el entorno de ejecución cambia su comportamiento según la
 categoría.
 
 ## Úsalo
@@ -290,7 +290,7 @@ reutilices una herramienta de escritura de producción como esquema de salida.
 
 Para un catálogo empresarial grande, usa un registro para encontrar capacidades por
 tarea y alcance. Carga solo las definiciones seleccionadas. Monitoriza tamaño de
-catálogo, precisión de descubrimiento, selección de herramientas, hits de cache e
+catálogo, precisión de descubrimiento, selección de herramientas, aciertos de caché e
 intentos de descubrimiento no autorizado.
 
 ## Patrones de decisión para el examen

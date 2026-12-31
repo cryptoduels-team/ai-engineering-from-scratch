@@ -2,7 +2,7 @@
   "id": "train-xor-mlp",
   "title": "Entrena una red 2-4-1 sobre XOR",
   "kind": "train",
-  "summary": "Entrena una red sigmoid pequeña con descenso de gradiente por lote completo hasta que etiquete puntos XOR ruidosos con 95% de precisión reservada.",
+  "summary": "Entrena una red sigmoide por lotes completos para clasificar puntos XOR con ruido. Alcanza un 95% de exactitud en los datos reservados.",
   "difficulty": "easy",
   "tags": [
     "mlp",

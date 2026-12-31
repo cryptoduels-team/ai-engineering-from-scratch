@@ -4,8 +4,8 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-4-2', {
   height: 300,
-  title: 'Qué batches de decode hacen replay de un graph',
-  desc: 'Un batch de decode llega al decode CUDA graph runner en una GPU de 80 GB con tensor parallel size 1, donde max_bs es 256. Un batch de 13 cabe y hace replay del graph capturado para 16. Un batch de 256 hace replay del graph más grande. Un batch de 300 está arriba de max_bs y corre eager, un launch por kernel, y el log del scheduler muestra cuda graph False.',
+  title: 'Qué lotes de decode hacen replay de un graph',
+  desc: 'Un lote de decode llega al decode CUDA graph runner en una GPU de 80 GB con tensor parallel size 1, donde max_bs es 256. Un lote de 13 cabe y hace replay del graph capturado para 16. Un lote de 256 hace replay del graph más grande. Un lote de 300 está arriba de max_bs y corre eager, un launch por kernel, y el log del scheduler muestra cuda graph False.',
 }, f => {
   f.kicker(20, 18, 'decode batch');
   f.kicker(250, 18, 'can_run_graph');

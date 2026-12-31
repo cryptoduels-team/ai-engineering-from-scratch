@@ -1,33 +1,33 @@
-# Generate candidate pairs and explain similarity
+# Genera pares candidatos y explica su similitud
 
-Stage 2 of 4. Rank explainable pairs with weighted token overlap.
+Etapa 2 de 4. Ordena los pares explicables por solapamiento ponderado de tokens.
 
-## Build the mechanism
+## Construye el mecanismo
 
-"River Atlas" versus "Atlas" has title overlap 1/2. Matching creator Ada yields 0.8×0.5+0.2×1=0.6.
+"River Atlas" frente a "Atlas" tiene un solapamiento de título de 1/2. Que coincida el creador Ada da 0.8×0.5+0.2×1=0.6.
 
 ```figure
 pj-catalog-record-linker-2
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La figura explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement candidates(left,right,threshold=0.25), reporting both component scores.
+Implementa candidates(left, right, threshold=0.25) e informa las puntuaciones de ambos componentes.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos devueltos y el comportamiento ante fallos. El primer esqueleto suministra la lectura de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py catalog-record-linker --stage 2 --path learning-artifacts/catalog-record-linker --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demostración, límites, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-Matching words are only candidates. "River Atlas" and "River Atlas Junior" may be different editions.
+Las palabras coincidentes son solo candidatos. "River Atlas" y "River Atlas Junior" pueden ser ediciones distintas.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Cuando termines las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

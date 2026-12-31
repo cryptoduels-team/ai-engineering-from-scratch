@@ -25,7 +25,7 @@ Una tarea, tres usos en producción. Por eso todo framework de evaluación de RA
 
 ## El Concepto
 
-![NLI: three-way classification, premise vs hypothesis](../assets/nli.svg)
+![Inferencia de lenguaje natural: clasificación de la relación entre premisa e hipótesis en tres categorías](../assets/nli.svg)
 
 **Las tres etiquetas.**
 
@@ -59,7 +59,7 @@ from transformers import pipeline
 
 nli = pipeline("text-classification",
                model="facebook/bart-large-mnli",
-               top_k=None)  # return all labels; replaces deprecated return_all_scores=True
+               top_k=None)  # devuelve todas las etiquetas; sustituye al parámetro obsoleto return_all_scores=True
 
 premise = "The cat is sleeping on the couch."
 hypothesis = "There is a cat in the room."
@@ -87,7 +87,7 @@ print(result)
 #  'scores': [0.92, 0.05, 0.02, 0.01]}
 ```
 
-Por defecto, la plantilla es «This example is about {label}.». Personalízala con `hypothesis_template`. No requiere datos de entrenamiento. Sin fine-tuning. Funciona de inmediato.
+Por defecto, la plantilla es «This example is about {label}.». Personalízala con `hypothesis_template`. No requiere datos de entrenamiento. Sin ajuste fino. Funciona de inmediato.
 
 ### Paso 3: comprobación de fidelidad para RAG
 
@@ -134,21 +134,21 @@ Guarda como `outputs/skill-nli-picker.md`:
 ```markdown
 ---
 name: nli-picker
-description: Pick an NLI model, label template, and evaluation setup for a classification / faithfulness / zero-shot task.
+description: Elige un modelo de NLI, una plantilla de etiquetas y una configuración de evaluación para una tarea de clasificación, fidelidad o cero-shot.
 version: 1.0.0
 phase: 5
 lesson: 21
 tags: [nlp, nli, zero-shot]
 ---
 
-Given a use case (faithfulness check, zero-shot classification, document-level inference), output:
+Dado un caso de uso (comprobación de fidelidad, clasificación cero-shot, inferencia a nivel de documento), devuelves:
 
-1. Model. Named NLI checkpoint. Reason tied to domain, length, language.
-2. Template (if zero-shot). Verbalization pattern. Example.
-3. Threshold. Entailment cutoff for the decision rule. Reason based on calibration.
-4. Evaluation. Accuracy on held-out labeled set, hypothesis-only baseline, adversarial subset.
+1. Modelo. Checkpoint de NLI con nombre. Motivo ligado al dominio, la longitud y el idioma.
+2. Plantilla (si es cero-shot). Patrón de verbalización. Ejemplo.
+3. Umbral. Punto de corte de implicación para la regla de decisión. Motivo basado en la calibración.
+4. Evaluación. Exactitud en un conjunto etiquetado reservado, línea base solo con la hipótesis, subconjunto adversario.
 
-Refuse to ship zero-shot classification without a 100-example labeled sanity check. Refuse to use a sentence-level NLI model on document-length premises. Flag any claim that NLI solves hallucination — it reduces it; it does not eliminate it.
+Rechaza publicar una clasificación cero-shot sin una comprobación de sensatez con 100 ejemplos etiquetados. Rechaza usar un modelo de NLI a nivel de frase sobre premisas de longitud de documento. Señala cualquier afirmación de que la NLI resuelve la alucinación: la reduce, pero no la elimina.
 ```
 
 ## Ejercicios

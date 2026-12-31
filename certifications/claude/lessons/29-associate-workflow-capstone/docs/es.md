@@ -1,10 +1,10 @@
-# Envía una semana de trabajo, no un prompt perfecto
+# Entrega el trabajo de una semana, no un prompt perfecto
 
-> Tu proyecto final es un flujo de decisión gobernado: fuentes dentro, afirmaciones verificadas, autoridad humana preservada y estado traspasado.
+> En el proyecto final, organiza un proceso de decisión que parta de fuentes verificables, compruebe las afirmaciones, reserve las decisiones a las personas y deje constancia del estado del trabajo.
 
 **Tipo:** Build
 **Lenguajes:** Python
-**Prerrequisitos:** [Elige la superficie más pequeña que pueda cargar el trabajo](../../01-claude-product-and-model-landscape/), [Convierte una solicitud en un contrato verificable](../../03-prompting-and-task-decomposition/), [Pon cada hecho en el tipo correcto de contexto](../../04-context-knowledge-memory-and-caching/), [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [Pon autoridad alrededor de la capacidad](../../06-governance-safety-and-responsible-use/), [Diseña el traspaso antes que la automatización](../../07-workflow-design-and-human-handoffs/)
+**Prerrequisitos:** [Elige el producto más sencillo que permita realizar la tarea](../../01-claude-product-and-model-landscape/), [Convierte una petición en un contrato comprobable](../../03-prompting-and-task-decomposition/), [Decide dónde incluir cada dato en el contexto](../../04-context-knowledge-memory-and-caching/), [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [Distingue lo que el modelo puede hacer de lo que tiene permiso para hacer](../../06-governance-safety-and-responsible-use/), [Diseña el traspaso de responsabilidades antes de automatizar](../../07-workflow-design-and-human-handoffs/)
 **Tiempo:** ~4 horas repartidas en una semana laboral simulada
 
 ## Objetivos de aprendizaje
@@ -24,7 +24,7 @@ para la semana siguiente.
 
 El proceso actual es frágil. Los líderes regionales envían actualizaciones en formatos
 distintos. Un analista copia hechos a un documento, reconcilia fechas en conflicto y
-pide aprobación a tres personas. El brief final a veces omite una región o arrastra un
+pide aprobación a tres personas. El resumen a veces omite una región o arrastra un
 número corregido de un mensaje antiguo.
 
 El grupo directivo te pide "automatizar el informe semanal con Claude". Esa solicitud no
@@ -35,7 +35,7 @@ decisión equivocada.
 
 Tu trabajo es diseñar un flujo asistido por Claude con límites claros. Claude puede
 extraer, comparar y redactar. Verificaciones deterministas validan propiedades exactas.
-Una persona autorizada es dueña de la publicación y de las decisiones consequenceles.
+Una persona autorizada es dueña de la publicación y de las decisiones de consecuencias.
 
 ## El concepto
 
@@ -44,23 +44,23 @@ Una persona autorizada es dueña de la publicación y de las decisiones conseque
 Vas a producir cinco artefactos conectados:
 
 1. Un registro de caso de uso y selección de producto.
-2. Un registro de fuentes mantenido y un snapshot semanal fijo.
+2. Un registro de fuentes mantenido y una instantánea semanal fija.
 3. Un contrato de prompt por etapas.
 4. Un resultado de validación de evidencia-afirmación y gobernanza.
 5. Un paquete de traspaso humano con respaldo.
 
 ```mermaid
 flowchart LR
-    A["Monday: scope and select"] --> B["Tuesday: govern sources"]
-    B --> C["Wednesday: extract and draft"]
-    C --> D["Thursday: validate and challenge"]
-    D --> E["Friday: hand off and review"]
-    E -->|"new failure"| F["Add evaluation case"]
+    A["Lunes: definir el alcance y elegir"] --> B["Martes: gestionar las fuentes"]
+    B --> C["Miércoles: extraer y redactar"]
+    C --> D["Jueves: validar y cuestionar"]
+    D --> E["Viernes: entregar y revisar"]
+    E -->|"nuevo fallo"| F["Añadir un caso de evaluación"]
     F --> A
 ```
 
 Cada día termina en una puerta. Si la puerta falla, no empujes la incertidumbre
-downstream.
+aguas abajo.
 
 ### El validador Python está intencionalmente limitado
 
@@ -72,7 +72,7 @@ El validador comprueba si:
 - Existen las secciones requeridas del paquete.
 - Cada fuente activa tiene dueño, autoridad, fecha, sensibilidad e ID estable.
 - Las afirmaciones referencian fuentes conocidas.
-- Las afirmaciones consequenceles usan soporte directo o calculado.
+- Las afirmaciones con consecuencias usan soporte directo o calculado.
 - La evidencia obsoleta y en conflicto es visible.
 - La superficie elegida está aprobada para la clase de datos.
 - El trabajo de alta consecuencia o irreversible tiene un dueño humano autorizado.
@@ -101,7 +101,7 @@ puertas de superficie, fuente, soporte de afirmación, autoridad y traspaso, una
 
 ## Artefacto entregado
 
-El checklist entregado y el
+La lista de comprobación entregada y el
 [`outputs/demo-readiness-report.json`](../outputs/demo-readiness-report.json)
 rellenado son las salidas prácticas.
 
@@ -121,8 +121,8 @@ por otra persona.
 Escribe una frase para la decisión:
 
 ```text
-By Friday at 15:00, the operations director will choose no more than two
-staffing or process changes for the following week using the approved regional snapshot.
+A más tardar el viernes a las 15:00, la dirección de operaciones usará los datos regionales aprobados
+para elegir hasta dos cambios de personal o de proceso para la semana siguiente.
 ```
 
 Define lo que queda fuera del alcance:
@@ -143,12 +143,12 @@ no para reemplazar política interna aprobada.
 Registra la decisión, no solo el nombre del producto:
 
 ```text
-Surface:
-Why it fits:
-Data class allowed:
-Current terms checked on:
-Unsupported requirements:
-Fallback surface or manual path:
+Producto elegido:
+Motivo de la elección:
+Clase de datos permitida:
+Fecha de revisión de las condiciones vigentes:
+Requisitos no cubiertos:
+Producto alternativo o procedimiento manual:
 ```
 
 Puerta: el dueño aprueba el propósito, la superficie, la clase de datos y las acciones
@@ -168,17 +168,17 @@ Cada fuente necesita un ID estable, dueño, clase de autoridad, fecha de vigenci
 de revisión y sensibilidad. Marca las notas de discusión como referencia, no como
 política. Elimina nombres de clientes si la decisión no los requiere.
 
-Congela el snapshot semanal de fuentes a una hora documentada. Un hecho que cambia
+Congela la instantánea semanal de fuentes a una hora documentada. Un hecho que cambia
 después pertenece a un proceso de revisión o excepción. De lo contrario, el borrador, el
 revisor y el líder pueden ver mundos distintos.
 
 Define el orden de autoridad:
 
 ```text
-1. Approved service policy and signed incident status
-2. Current regional status submitted before the cutoff
-3. Prior decision record
-4. Discussion notes, for leads only and never as sole support
+1. Política de servicio aprobada y estado de incidentes firmado
+2. Estado regional actualizado y presentado antes del cierre
+3. Registro de la decisión anterior
+4. Notas de la discusión, solo como pistas y nunca como único respaldo
 ```
 
 Puerta: las siete regiones están presentes o explícitamente marcadas como faltantes; las
@@ -186,7 +186,7 @@ fuentes pasan las verificaciones de frescura y permiso; los conflictos tienen un
 
 ### Miércoles: descompón el trabajo
 
-No pidas el brief final en un solo paso. Usa cuatro etapas acotadas.
+No pidas el resumen final en un solo paso. Usa cuatro etapas acotadas.
 
 **Etapa 1, extracción:** Devuelve filas estructuradas con región, retraso, servicio
 afectado, ID de incidente, excepción de política, ID de fuente e incertidumbre. No
@@ -207,7 +207,7 @@ Usa un contrato de prompt para cada etapa. Incluye jerarquía de fuentes, compor
 de abstención, forma de salida y criterios de aceptación. Guarda versiones para que un
 resultado fallido pueda reproducirse.
 
-Puerta: la extracción estructurada se reconcilia con el snapshot antes de que comience el
+Puerta: la extracción estructurada se reconcilia con la instantánea antes de que comience el
 análisis.
 
 ### Jueves: valida y cuestiona
@@ -257,20 +257,20 @@ Completa [`outputs/checklist.md`](../outputs/checklist.md). Construye el paquete
 revisión:
 
 ```text
-Decision: Choose up to two next-week interventions.
-Owner: Operations director.
-Deadline: Friday 15:00.
-Snapshot: Weekly source registry version and cutoff.
-Candidate: Brief version and prompt version.
-Evidence: Claim IDs, source IDs, calculations.
-Checks: Passed, failed, and manually reviewed.
-Uncertainty: Missing region, conflicting date, or weak support.
-Options: Approve, revise, reject, escalate.
-Fallback: Publish the manual template or delay with notice.
+Decisión: elegir hasta dos intervenciones para la próxima semana.
+Responsable: dirección de operaciones.
+Plazo: viernes a las 15:00.
+Datos de referencia: versión del registro semanal de fuentes y fecha de corte.
+Propuesta: versión del informe y del prompt.
+Evidencia: identificadores de afirmaciones y fuentes, cálculos.
+Comprobaciones: superadas, fallidas y revisadas manualmente.
+Incertidumbre: región ausente, fechas contradictorias o evidencia insuficiente.
+Opciones: aprobar, revisar, rechazar o derivar.
+Alternativa: publicar la plantilla manual o aplazar la publicación con aviso previo.
 ```
 
 El director aprueba la decisión, no "la IA". Registra quién aprobó qué, con base en qué
-snapshot. Si la fuente cambia tras la aprobación, invalida la puerta de publicación y
+instantánea. Si la fuente cambia tras la aprobación, invalida la puerta de publicación y
 revisa el delta.
 
 Tras el lanzamiento simulado, ejecuta una retrospectiva corta:
@@ -298,7 +298,7 @@ Tu envío debería contener:
 - Una matriz evidencia-afirmación para cada afirmación consecuencial.
 - Salida del validador para un paquete que pasa y tres que fallan.
 - Salida de pruebas unitarias que pasan.
-- Un checklist de traspaso humano completado.
+- Una lista de comprobación de traspaso humano completada.
 - Una retrospectiva de una página con un cambio concreto al flujo.
 
 ### Patrones de decisión del proyecto final
@@ -339,13 +339,13 @@ Tu envío debería contener:
 4. Compara un prompt gigante con el flujo de cuatro etapas sobre los mismos diez casos.
 5. Pide a un revisor que complete el traspaso usando solo tu paquete. Registra cada
    hecho que tuvo que solicitar.
-6. Calcula el coste por brief aceptado, incluyendo tiempo de revisión y retrabajo.
+6. Calcula el coste por resumen aceptado, incluyendo tiempo de revisión y retrabajo.
 
 ## Términos clave
 
 - **Flujo de decisión:** Una secuencia que convierte evidencia gobernada en una acción
   o recomendación revisada.
-- **Snapshot de fuentes:** El conjunto de evidencia fijo y versionado usado para una
+- **Instantánea de fuentes:** el conjunto de evidencia fijo y versionado usado para una
   ejecución.
 - **Afirmación consecuencial:** Una afirmación que afecta materialmente una decisión o
   acción.
@@ -361,14 +361,14 @@ Tu envío debería contener:
 ## Lecturas adicionales
 
 - [Guía del examen Claude Certified Associate Foundations](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542847%2FClaude+Certified+Associate+%E2%80%93+Foundations+Exam+Guide.pdf)
-- [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)
-- [Anthropic: Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
-- [Anthropic: API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)
-- [AI Engineering from Scratch: Scope Contracts](../../../../../phases/14-agent-engineering/36-scope-contracts/)
-- [AI Engineering from Scratch: Verification Gates](../../../../../phases/14-agent-engineering/38-verification-gates/)
-- [AI Engineering from Scratch: Multi-Session Handoff](../../../../../phases/14-agent-engineering/40-multi-session-handoff/)
+- [Anthropic: construir agentes eficaces](https://www.anthropic.com/research/building-effective-agents)
+- [Anthropic: define criterios de éxito y construye evaluaciones](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
+- [Anthropic: API y retención de datos](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)
+- [AI Engineering from Scratch: contratos de alcance](../../../../../phases/14-agent-engineering/36-scope-contracts/)
+- [AI Engineering from Scratch: puertas de verificación](../../../../../phases/14-agent-engineering/38-verification-gates/)
+- [AI Engineering from Scratch: traspaso entre sesiones](../../../../../phases/14-agent-engineering/40-multi-session-handoff/)
 
-El blueprint oficial del examen y el comportamiento de los productos Claude pueden
+El temario oficial del examen y el comportamiento de los productos Claude pueden
 cambiar. Este proyecto final está alineado con la guía vigente en julio de 2026 y
 fuentes verificadas el 2026-08-08. Confirma la guía actual, los términos de producto,
 modelos, límites y controles antes de confiar en hechos específicos de una versión.

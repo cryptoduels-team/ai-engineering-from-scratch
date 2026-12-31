@@ -2,7 +2,7 @@
 
 > `agents` es el único bloque requerido, una referencia de modelo es `provider/model` o un nombre de `models`, y `providers` fija un endpoint reutilizable como Docker Model Runner.
 
-Abres `capture/fixtures/agents/files.yaml` y encuentras `model: local` en el agente, una entrada `local` bajo `models` y `provider: dmr` dentro de esa entrada. Un segundo archivo, `dmr.yaml`, agrega un bloque `providers` con una URL, y su run nunca llega al grabador.
+Abres `capture/fixtures/agents/files.yaml` y encuentras `model: local` en el agente, una entrada `local` bajo `models` y `provider: dmr` dentro de esa entrada. Un segundo archivo, `dmr.yaml`, agrega un bloque `providers` con una URL, y su ejecución nunca llega al grabador.
 
 Al terminar esta sección puedes seguir el valor `model` de un agente hasta el endpoint que llama, y predecir qué elige `auto`.
 
@@ -63,11 +63,11 @@ models:
 - un alloy: dos referencias con una coma entre ellas, que el runtime alterna en una conversación.
 - `auto`: el primer proveedor de nube que tiene una credencial configurada, y luego un modelo de Model Runner traído {{docs-agent Set Up a Model}}.
 
-`run --model [agent=]provider/model` reemplaza la referencia para un solo run {{help-agent docker-agent run}}. En el Mac de la grabación, `doctor` resolvió `auto` a `dmr/docker.io/ai/qwen3:4b` con solo el tag 4B traído (`25-doctor.txt`). Sin Model Runner, nombró `dmr/ai/qwen3:latest` y reportó que no hay ningún modelo usable (`16-doctor.txt`).
+`run --model [agent=]provider/model` reemplaza la referencia para una sola ejecución {{help-agent docker-agent run}}. En el Mac de la grabación, `doctor` resolvió `auto` a `dmr/docker.io/ai/qwen3:4b` con solo el tag 4B traído (`25-doctor.txt`). Sin Model Runner, nombró `dmr/ai/qwen3:latest` y reportó que no hay ningún modelo usable (`16-doctor.txt`).
 
 ## providers y el endpoint de Model Runner
 
-**Definición de provider:** una entrada bajo `providers` con un `provider` subyacente (defecto `openai`), un `base_url`, un `token_key` y valores por defecto que heredan sus modelos {{docs-agent Provider Definitions}}.
+**Definición de provider:** una entrada bajo `providers` con un `provider` subyacente (defecto `openai`), un `base_url`, un `token_key` y valores que heredan sus modelos {{docs-agent Provider Definitions}}.
 
 ```listing
 title: un provider con nombre para Docker Model Runner
@@ -92,9 +92,9 @@ models:
 
 `files.yaml` nombra `provider: dmr` sin `base_url`, y entonces Docker Agent encuentra el endpoint de DMR por sí solo {{docs-agent Docker Model Runner}}. Ejecuta `docker model status --json`, que `16-dry-run.txt` imprime dentro de su error cuando ningún daemon de Docker responde. Un contenedor de eval no tiene la CLI `docker`, así que el mismo descubrimiento falla ahí, como muestra [eval](#s-session-db-sessions-diff-and-eval).
 
-Con un `base_url` explícito, `dmr.yaml` respondió `Hello` ([la captura](manuals/docker-sandboxes-101/capture/out/25-run-dmr.txt)). Ese run está en vivo en todas las capturas, porque un `base_url` explícito evita el proxy de `--record` y deja el cassette vacío ([notas del kit](manuals/docker-sandboxes-101/capture/README.md)). Define `base_url` cuando el descubrimiento no pueda funcionar, y omítelo cuando quieras un cassette.
+Al indicar `base_url`, `dmr.yaml` respondió `Hello` ([captura](manuals/docker-sandboxes-101/capture/out/25-run-dmr.txt)). La solicitud se ejecuta en directo en todas las capturas. Especificar `base_url` evita el proxy de `--record` y deja la grabación vacía ([notas](manuals/docker-sandboxes-101/capture/README.md)). Define `base_url` si falla el descubrimiento automático. Omítelo si quieres grabar el intercambio.
 
-Los ids de provider también cambiaron. `doctor` imprime `fireworks-ai`, `togetherai` y `moonshotai`, y la tabla Models de las docs lista `fireworks`, `together` y `moonshot`. Este manual imprime los ids que imprime `doctor` ([el conflicto C58](#s-ref-sources-and-the-conflicts-register)), y [la tabla de providers](#s-ref-providers-and-models) tiene el resto. Un parche con nombre bajo `flavors` cambia cualquiera de estos bloques en tiempo de run con `--flavor` {{help-agent docker-agent run}}, y la captura no corrió ninguno.
+Los ids de provider también cambiaron. `doctor` imprime `fireworks-ai`, `togetherai` y `moonshotai`, y la tabla Models de las docs lista `fireworks`, `together` y `moonshot`. Este manual imprime los ids que imprime `doctor` ([el conflicto C58](#s-ref-sources-and-the-conflicts-register)), y [la tabla de providers](#s-ref-providers-and-models) tiene el resto. Un parche con nombre bajo `flavors` cambia cualquiera de estos bloques en tiempo de ejecución con `--flavor` {{help-agent docker-agent run}}, y la captura no corrió ninguno.
 
 ```figure
 id: fig-5-2

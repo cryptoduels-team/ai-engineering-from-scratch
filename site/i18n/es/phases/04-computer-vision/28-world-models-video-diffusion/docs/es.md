@@ -2,10 +2,10 @@
 
 > Un modelo de video que predice los próximos segundos de una escena es un simulador del mundo. Condiciona esa predicción con acciones y tienes un motor de juego aprendido.
 
-**Type:** Aprender + Construir
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 10 (Difusión), Fase 4 Lección 12 (Comprensión de video), Fase 4 Lección 23 (DiT + Rectified Flow)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 10 (Difusión), Fase 4 Lección 12 (Comprensión de video), Fase 4 Lección 23 (DiT + Rectified Flow)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,15 +28,15 @@ Esta lección es la lección de «visión general» de la Fase 4. Conecta la gen
 
 ```mermaid
 flowchart LR
-    subgraph GEN["Pure video generation"]
-        G1["Text / image prompt"] --> G2["Video DiT"] --> G3["Video frames"]
+    subgraph GEN["Generación de video pura"]
+        G1["Prompt de texto / imagen"] --> G2["Video DiT"] --> G3["Fotogramas de video"]
     end
-    subgraph ACTION["Action-conditioned world model"]
-        A1["Past frames + action"] --> A2["Latent-action video DiT"] --> A3["Next frames"]
+    subgraph ACTION["Modelo de mundo condicionado por acción"]
+        A1["Fotogramas pasados + acción"] --> A2["Video DiT con acción latente"] --> A3["Fotogramas siguientes"]
         A3 --> A1
     end
-    subgraph RL["World models for RL (DreamerV3)"]
-        R1["State + action"] --> R2["Latent transition model"] --> R3["Next latent + reward"]
+    subgraph RL["Modelos de mundo para RL (DreamerV3)"]
+        R1["Estado + acción"] --> R2["Modelo de transición latente"] --> R3["Latente siguiente + recompensa"]
         R3 --> R1
     end
 
@@ -53,9 +53,9 @@ flowchart LR
 
 ```
 Video latent:          (C, T, H, W)
-Patchify (spatial):    grid of P_h x P_w patches per frame
-Patchify (temporal):   group P_t frames into a temporal patch
-Resulting tokens:      (T / P_t) * (H / P_h) * (W / P_w) tokens
+Patchify (espacial):    retícula de P_h x P_w parches por fotograma
+Patchify (temporal):   agrupa P_t fotogramas en un parche temporal
+Tokens resultantes:    (T / P_t) * (H / P_h) * (W / P_w) tokens
 ```
 
 La codificación posicional es 3D: un embedding rotatorio o aprendido por cada coordenada (t, h, w). La atención puede ser:
@@ -173,7 +173,7 @@ def rope_3d(tokens, t_dim, h_dim, w_dim, grid):
     t_idx = torch.arange(T, device=tokens.device).repeat_interleave(H * W)
     h_idx = torch.arange(H, device=tokens.device).repeat_interleave(W).repeat(T)
     w_idx = torch.arange(W, device=tokens.device).repeat(T * H)
-    # Simplified: just scale channels by frequencies. Real RoPE rotates pairs.
+    # Simplificación: se escalan los canales por frecuencia. RoPE en realidad rota pares.
     freqs_t = torch.exp(-torch.log(torch.tensor(10000.0)) * torch.arange(t_dim // 2, device=tokens.device) / (t_dim // 2))
     freqs_h = torch.exp(-torch.log(torch.tensor(10000.0)) * torch.arange(h_dim // 2, device=tokens.device) / (h_dim // 2))
     freqs_w = torch.exp(-torch.log(torch.tensor(10000.0)) * torch.arange(w_dim // 2, device=tokens.device) / (w_dim // 2))

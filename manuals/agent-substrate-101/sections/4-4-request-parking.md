@@ -52,7 +52,7 @@ La quinta fila es por qué un 503 después de 5 segundos y un 503 después de 60
 
 ## Una petición, tres resultados
 
-El demo de parking de Substrate crea un pool de dos workers con espacio para un actor cada uno, y cuatro actores llamados `p1` a `p4`. Enviamos una petición a `p1` y a `p2`, así que ambos workers estaban ocupados. Luego enviamos una petición a `p3` dos veces.
+El demo de parking de Substrate crea un pool de dos workers, con espacio para un actor cada uno. Cuatro actores llamados `p1` a `p4`. Enviamos una petición a `p1` y a `p2`, así que ambos workers estaban ocupados. Luego enviamos una petición a `p3` dos veces.
 
 ```figure
 id: fig-4-4
@@ -76,7 +76,7 @@ note: El encabezado y las primeras dos filas están recortados. Las columnas son
 
 La primera petición a `p3` no encontró worker durante todo el presupuesto. La segunda empezó igual. Dos segundos dentro de su espera suspendimos `p1`, y eso liberó un worker. El siguiente retry del router encontró el worker, `p3` se restauró ahí, y el cliente recibió su respuesta.
 
-**Medimos** la espera en un pool lleno en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado, dataplane Envoy). Nueve peticiones que no encontraron worker devolvieron cada una 503 después de 5.05 a 5.06 segundos. La petición para la que liberamos un worker devolvió 200 después de 2.65 segundos. El suspend de `p1` terminó 2.37 segundos dentro de esa espera. El router luego necesitó unos 0.3 segundos para reintentar, restaurar al actor, y enrutar la petición. Ese último número viene de un solo run.
+**Medimos** la espera en un pool lleno en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado, dataplane Envoy). Nueve peticiones que no encontraron worker devolvieron cada una 503 después de 5.05 a 5.06 segundos. La petición para la que liberamos un worker devolvió 200 después de 2.65 segundos. El suspend de `p1` terminó 2.37 segundos dentro de esa espera. El router luego necesitó unos 0.3 segundos para reintentar, restaurar al actor, y enrutar la petición. Ese último número viene de una sola ejecución.
 
 El cuerpo del 503 lento es siempre el mismo texto, con el atespace y el nombre del actor en él:
 
@@ -107,7 +107,7 @@ note: Las líneas antes de los resultados están recortadas.
     200 latency    : avg 0.847s, slowest 4.269406s  <- parked requests sit here
 ```
 
-**Medimos** este run de carga en el mismo guest de servidor x86, un run de 30 segundos, 92 peticiones. El router sirvió 90 peticiones y devolvió 503 para 2. Las peticiones servidas tomaron 0.85 segundos en promedio, y la más lenta tomó 4.27 segundos. Una petición a un worker libre en el mismo pool tomó unos 0.35 segundos.
+**Medimos** esta ejecución de carga en el mismo guest de servidor x86, una ejecución de 30 segundos, 92 peticiones. El router sirvió 90 peticiones y devolvió 503 para 2. Las peticiones servidas tomaron 0.85 segundos en promedio, y la más lenta tomó 4.27 segundos. Una petición a un worker libre en el mismo pool tomó unos 0.35 segundos.
 
 Lee esos números juntos. El parking convirtió un pool que era dos veces demasiado pequeño en un servicio que respondió el 98% de las peticiones. Lo hizo con latencia. La petición promedio tomó más del doble de tiempo que una petición a un worker libre. La más lenta tomó doce veces más. Dos peticiones aún fallaron, en un demo que estaba armado para mostrar el parking en su mejor momento.
 
@@ -145,36 +145,36 @@ El pool tenía 14 lugares libres y no 16 por una razón que [la sección 3.5](#s
 
 El presupuesto de parking no es el único reloj. Envoy espera un tiempo fijo a que el router decida a dónde va una petición. **El código** fija ese tiempo en el presupuesto de parking más 5 segundos {{code}}. Con el presupuesto por defecto eso es 10 segundos. Un resume que toma más recibe un 504 de Envoy, y el resume no se cancela.
 
-**Medimos** esto en un segundo guest de servidor x86 (16 vCPU, 23 GB), en los runs de bucket de [la sección 8.1](#s-postgres-and-the-object-store). En 32 de 61 ciclos el resume tuvo que leer un snapshot grande desde un bucket lejano o lento. En cada uno de los 32, la primera petición devolvió 504 después de 10.05 s con el cuerpo vacío. El cliente envió la petición de nuevo cada segundo y no envió ningún otro comando. Cada uno de los 32 luego devolvió 200 con el conteo correcto. En el ciclo más lento el primer 200 vino después de 213 s y 19 peticiones.
+**Medimos** esto en un segundo guest de servidor x86 (16 vCPU, 23 GB), en las ejecuciones de bucket de [la sección 8.1](#s-postgres-and-the-object-store). En 32 de 61 ciclos el resume tuvo que leer un snapshot grande desde un bucket lejano o lento. En cada uno de los 32, la primera petición devolvió 504 después de 10.05 s con el cuerpo vacío. El cliente envió la petición de nuevo cada segundo y no envió ningún otro comando. Cada uno de los 32 luego devolvió 200 con el conteo correcto. En el ciclo más lento el primer 200 vino después de 213 s y 19 peticiones.
 
-El límite está en la decisión del router, y no en la petición completa. En un run anterior, tres peticiones devolvieron 200 después de 10.09 a 10.87 s.
+El límite está en la decisión del router, y no en la petición completa. En una ejecución anterior, tres peticiones devolvieron 200 después de 10.09 a 10.87 s.
 
 Un 504 después de 10 s tiene una segunda causa, y el estado del actor separa las dos. Durante un resume lento el actor lee `ACTOR_STATE_RESUMING`. Después de una caída de base de datos, un actor que leía `ACTOR_STATE_RUNNING` devolvió el mismo 504 en cada petición. [La sección 8.2](#s-when-a-dependency-is-down) tiene ese caso.
 
 ## Nuestra posición
 
-El parking oculta una escasez corta. No agrega capacidad. Un pool que hace parking de peticiones todo el día es demasiado pequeño, y tus usuarios lo pagan con segundos en cada petición.
+El parking oculta una escasez corta. No agrega capacidad. Un pool que hace parking de peticiones todo el día es demasiado pequeño. Tus usuarios lo pagan con segundos en cada petición.
 
 Tres cosas se siguen para tu cliente y tus alertas:
 
-- **Timeout de cliente.** Permite al menos 10 segundos para una petición a un actor que puede estar suspendido. El presupuesto es de 5 segundos, un resume que empezó tarde aún se completa, y el dataplane Envoy termina la espera 5 segundos después del presupuesto {{docs}}.
+- **Timeout de cliente.** Permite al menos 10 segundos para una petición a un actor que puede estar suspendido. El presupuesto es de 5 segundos, y un resume que empezó tarde aún se completa. El dataplane Envoy termina la espera 5 segundos después del presupuesto {{docs}}.
 - **Reintenta un 504 también.** Un 504 después de 10 segundos en una petición a un actor suspendido significa que el resume aún está trabajando. Envía la petición de nuevo después de una pausa, y no envíes un `revert`. Un revert de un actor en `ACTOR_STATE_RESUMING` se rechaza, como [la sección 8.2](#s-when-a-dependency-is-down) muestra.
 - **Retry.** Reintenta un 503 con el texto `no worker has room` después de una pausa. No lo reintentes en un bucle cerrado, porque cada retry toma un lugar entre las peticiones en parking.
 - **Alerta.** El router cuenta las peticiones en parking en la métrica `atenet.router.parking.active` y las peticiones sobre el límite en `atenet.router.parking.rejected` {{docs}}. Alerta cuando la primera se queda arriba de cero.
 
-Toda esta sección es el dataplane Envoy, donde el proceso router de Substrate maneja cada petición. No vimos un 503 de un pool lleno en el dataplane agentgateway. El run con kagent usa agentgateway, y sí llenó su único worker: 16 actores corrieron, y 8 de 24 turnos en paralelo esperaron y luego completaron. [Dimensionar un pool](#s-sizing-a-pool) tiene ese run.
+Toda esta sección es el dataplane Envoy, donde el proceso router de Substrate maneja cada petición. No vimos un 503 de un pool lleno en el dataplane agentgateway. La ejecución con kagent usa agentgateway, y sí llenó su único worker: 16 actores corrieron. Ocho de 24 turnos en paralelo esperaron y luego completaron. [Dimensionar un pool](#s-sizing-a-pool) tiene esa ejecución.
 
 No probamos más de 1,024 peticiones en parking. Nuestras ráfagas a un pool lleno pararon en 32 peticiones, y cada petición tenía su propio `kubectl ate proxy`. Ráfagas posteriores de hasta 300 fueron a través del router ingress para liberar workers. Ninguna petición recibió el 503 de un pool lleno. [Dimensionar un pool](#s-sizing-a-pool) tiene esas.
 
-El sitio del proyecto declara `500+/s` activaciones de suspend y resume. Un nodo nuestro completó 32 a 39 resumes por segundo con hasta 300 a la vez. Sirvió 600 de 600 a 300. [Dimensionar un pool](#s-sizing-a-pool) tiene los runs.
+El sitio del proyecto declara `500+/s` activaciones de suspend y resume. Un nodo nuestro completó 32 a 39 resumes por segundo con hasta 300 a la vez. Sirvió 600 de 600 a 300. [Dimensionar un pool](#s-sizing-a-pool) tiene las ejecuciones.
 
 ```takeaways
-- Lee un 503 después de 5 segundos con el texto no worker has room como un pool demasiado pequeño.
+- Lee un 503 a los 5 segundos con el texto no worker has room. Es un pool demasiado pequeño.
 - Lee el texto de un 503 rápido antes de actuar: nombra un estado crashed o un router lleno.
 - Fija el timeout de cliente en 10 segundos o más para actores que pueden estar suspendidos.
 - Alerta sobre atenet.router.parking.active, y agrega workers cuando se queda arriba de cero.
 - Reintenta un 503 de capacidad con una pausa, nunca en un bucle cerrado.
-- Envía la petición de nuevo después de un 504 a los 10 segundos en un resume, porque el resume aún está trabajando.
+- Tras un 504 a los 10 segundos en un resume, envía la petición de nuevo. El resume aún está trabajando.
 ```
 
 Sources: capture/lab/summary/bursts-one-node-x86.json, capture/lab/summary/scale-x86.json, capture/lab/I-capacity/13-parking-trace.tsv, capture/lab/I-capacity/16-load-30s.log, capture/lab/I-capacity/17-router-args.txt, capture/lab/I-capacity/01-unplanned-full-pool-503.tsv, capture/lab/I-capacity/12-pool-spec.yaml, capture/lab/I-capacity/14-workers-full.txt, capture/lab/I-capacity/15-actors-after.txt, capture/lab/summary/parking-x86.json, capture/lab/summary/validation-parallel-x86.json, capture/lab/V-validation/03-parallel-resume/20-parallel.tsv, capture/lab/V-validation/03-parallel-resume/24-summary.tsv, capture/lab/V-validation/03-parallel-resume/10-parallel-first-run-n16-n32.tsv, capture/lab/V-validation/03-parallel-resume/11-workers-before-32.txt, capture/lab/V-validation/03-parallel-resume/12-ateapi-error-lines-during-bursts.txt, capture/lab/B-lifecycle/20-trace-ops.tsv, capture/lab/summary/kagent-turns-x86.json; cmd/atenet/internal/router/ingress/parking.go, cmd/atenet/internal/router/ingress/resumer.go, cmd/atenet/internal/router/cmd.go at v1.0.0; docs/concepts/request-parking.md and site/layouts/_shortcodes/home.html at v1.0.0., capture/lab/summary/remote-store-x86.json, capture/lab/X-remote-store-pg/22-store-cycles.tsv, capture/lab/summary/object-store-x86.json

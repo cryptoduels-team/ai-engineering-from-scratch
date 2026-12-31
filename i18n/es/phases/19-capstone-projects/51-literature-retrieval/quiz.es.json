@@ -1,0 +1,78 @@
+{
+  "lesson": "51-literature-retrieval",
+  "title": "Recuperación de literatura",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el cliente de recuperación ejecuta una pasada de BM25 y una pasada por el grafo de citas?",
+      "options": [
+        "Porque las API simuladas lo requieren",
+        "Porque el parser fallaría de lo contrario",
+        "Porque BM25 necesita el grafo para construir su índice",
+        "Porque los resultados léxicos pasan por alto artículos fundacionales con vocabulario distinto, y los resultados del grafo pasan por alto artículos que no comparten ninguna cita con la semilla"
+      ],
+      "correct": 3,
+      "explanation": "Cada pasada captura lo que la otra pasa por alto. La léxica cubre el vocabulario compartido; el grafo cubre los artículos antecesores y descendientes sin importar el vocabulario."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el recorrido por el grafo de citas se limita a dos saltos?",
+      "options": [
+        "Porque el límite de recursión de Python prohíbe tres saltos",
+        "Porque, más allá de dos saltos, el conjunto de resultados tiende a desviarse del tema y saturar el ranking posterior",
+        "Porque BM25 solo puntúa a dos saltos de distancia",
+        "Porque el corpus solo almacena dos capas de citas"
+      ],
+      "correct": 1,
+      "explanation": "Dos saltos es el límite práctico. Tres saltos hace explotar el conjunto de resultados en un grafo conectado y rara vez devuelve más artículos relevantes."
+    },
+    {
+      "stage": "check",
+      "question": "¿A qué evalúa idf para un término que aparece en todos los documentos?",
+      "options": [
+        "Infinito negativo",
+        "Un valor positivo grande",
+        "indefinido; la implementación de BM25 lo omite",
+        "Un valor cercano a cero"
+      ],
+      "correct": 3,
+      "explanation": "Cuando df es igual a N, el numerador y el denominador dentro del log son cercanos, y el +1 mantiene el término no negativo pero pequeño. La contribución de los términos universalmente comunes es cercana a cero."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué claves usa el paso de fusión para deduplicar los resultados de las dos pasadas?",
+      "options": [
+        "El bucket de puntaje de BM25",
+        "Un id de artículo estable",
+        "El año y el primer autor",
+        "El texto del título"
+      ],
+      "correct": 1,
+      "explanation": "El id del artículo es la referencia estable. El título y los autores se duplican entre versiones, y el año por sí solo es ambiguo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué devuelve graph_score para un artículo que está a dos saltos del conjunto semilla?",
+      "options": [
+        "La puntuación BM25 dividida entre diez",
+        "0.3 por defecto",
+        "1.0 por defecto",
+        "Cero"
+      ],
+      "correct": 1,
+      "explanation": "La escala de puntuación del grafo por defecto es 1.0 a cero saltos, 0.6 a un salto, 0.3 a dos saltos y cero a partir de ahí."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el corpus se carga una sola vez en un RetrievalClient en lugar de volver a recuperarse en cada consulta?",
+      "options": [
+        "Porque la puntuación de recencia lo requiere",
+        "Porque el índice BM25 y el grafo de citas se construyen una sola vez en el momento de la construcción y se reutilizan entre consultas",
+        "Porque las API simuladas son lentas en cada llamada",
+        "Porque el analizador es global"
+      ],
+      "correct": 1,
+      "explanation": "La construcción del índice es el paso costoso. Reutilizar el índice amortiza ese costo entre todas las consultas que atiende el cliente."
+    }
+  ]
+}

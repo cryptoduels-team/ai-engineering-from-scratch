@@ -2,10 +2,10 @@
 
 > Du et al. (ICML 2024, "Society of Minds") ejecutan N instancias del modelo que proponen respuestas de forma independiente y luego se critican entre sí iterativamente durante R rondas hasta converger. Mejora la factualidad, el seguimiento de reglas y el razonamiento. La topología dispersa supera a la malla completa en costo de tokens.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 12 (Patrones de flujo de trabajo), Fase 14 · 05 (Self-Refine y CRITIC)
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 12 (Patrones de flujo de trabajo), Fase 14 · 05 (Self-Refine y CRITIC)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

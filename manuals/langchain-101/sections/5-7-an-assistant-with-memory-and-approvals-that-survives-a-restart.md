@@ -1,14 +1,14 @@
 # Un asistente con memoria y aprobaciones que sobrevive un reinicio
 
-> Un asistente que deba sobrevivir un reinicio necesita un checkpointer durable, un store, revisión per-call, un trigger de resumen y una idempotency key, y un crash aun así le pregunta al revisor dos veces.
+> Un asistente que sobreviva un reinicio necesita un checkpointer durable, un store, revisión per-call, un trigger de resumen y una idempotency key: un crash aun así pregunta dos veces.
 
-Tu asistente pide aprobación antes de enviar un email. El revisor hace clic en aprobar, y el servidor se reinicia un momento después. ¿Salió el email? ¿El asistente volverá a preguntar, o lo enviará de nuevo? El usuario también espera que el asistente recuerde a su jefe la próxima semana, en una conversación nueva.
+Tu asistente pide aprobación antes de enviar un email. El revisor hace clic en aprobar, y el servidor se reinicia un momento después. ¿Salió el email? ¿El asistente preguntará otra vez? El usuario también espera que el asistente recuerde a su jefe la próxima semana, en una conversación nueva.
 
-Al terminar esta sección puedes construir un asistente que conserva sus threads, sus memorias y sus aprobaciones pendientes a través de procesos. También puedes predecir qué hace un crash después de un efecto secundario aprobado, y limitar ese efecto a un solo run.
+Al terminar esta sección puedes construir un asistente que conserva sus threads, sus memorias y sus aprobaciones pendientes a través de procesos. También puedes predecir qué hace un crash después de un efecto secundario aprobado, y limitar ese efecto a una sola ejecución.
 
 ## Qué construye la demo
 
-La demo es un asistente `create_agent` con tres herramientas: `remember` y `recall` para datos sobre el usuario, y `send_email`. Cada paso del run es un proceso Python nuevo, así que cada reanudación es un reinicio. El modelo es Qwen3 4B en Ollama.
+La demo es un asistente `create_agent` con tres herramientas: `remember` y `recall` para datos sobre el usuario, y `send_email`. Cada paso de la ejecución es un proceso Python nuevo, así que cada reanudación es un reinicio. El modelo es Qwen3 4B en Ollama.
 
 La demo aplica estas secciones:
 
@@ -44,7 +44,7 @@ def build(saver, store):
 
 Las herramientas leen el id del usuario desde `runtime.context`, que fija tu código. El modelo no puede nombrar a otro usuario, y `context_schema` tipa el contexto como una dataclass.
 
-`send_email` usa su `tool_call_id` como idempotency key. La clave es la llave primaria de la tabla `sent`, así que un segundo insert con la misma clave no cambia nada. Cada run de la herramienta también escribe una fila en `attempts`, para que el run pueda contar cuántas veces corrió la herramienta:
+`send_email` usa `tool_call_id` como clave de idempotencia. Es la clave primaria de la tabla `sent`, de modo que un segundo intento con la misma clave no cambia nada. Cada ejecución de la herramienta añade una fila a `attempts`. Así se pueden contar los intentos:
 
 ```listing
 title: el efecto secundario con su clave
@@ -68,9 +68,9 @@ def send_email(to: str, subject: str, body: str, runtime: ToolRuntime[Context]) 
 
 Un servicio de email real necesita la misma comprobación de su lado. Envía la clave con el request, y deja que el servicio rechace un segundo request con una clave que ya ha visto.
 
-## El run registrado
+## La ejecución registrada
 
-`run.sh` corre siete pasos. En el paso 1 el usuario da dos datos, y el asistente los guarda. En el paso 2 el usuario pide el email. El asistente llama a `recall`, luego `send_email`, y el run se detiene en la aprobación:
+`run.sh` corre siete pasos. En el paso 1 el usuario da dos datos, y el asistente los guarda. En el paso 2 el usuario pide el email. El asistente llama a `recall`, luego `send_email`, y la ejecución se detiene en la aprobación:
 
 ```listing
 title: paso 2, la aprobación espera en el checkpoint
@@ -110,7 +110,7 @@ lang: text
   exit       0
 ```
 
-La aprobación se había ido. El thread tenía 18 checkpoints antes del paso 3 y 18 después de él, y el mismo interrupt volvió a esperar con el mismo `tool_call_id`. El revisor ve una petición de un email que ya está en el outbox. El paso 5 aprueba de nuevo. La herramienta corre una segunda vez, encuentra su clave y se salta el envío:
+La aprobación se había ido. El thread tenía 18 checkpoints antes del paso 3 y 18 después, y el mismo interrupt volvió a esperar con el mismo `tool_call_id`. El revisor ve una petición de un email que ya está en el outbox. El paso 5 aprueba de nuevo. La herramienta corre una segunda vez, encuentra su clave y se salta el envío:
 
 ```listing
 title: paso 5, la segunda aprobación
@@ -140,7 +140,7 @@ claim: El crash perdió el paso aprobado, así que el revisor aprobó dos veces 
 caption: Lee una fila por proceso, de arriba hacia abajo. Los conteos se leyeron cuando el proceso terminó. La fila rosa es el proceso que fue matado y no dejó estado. De capture/lab/summary/demos-mac.json.
 ```
 
-El run terminó con estas filas en los tres archivos:
+La ejecución terminó con estas filas en los tres archivos:
 
 ```listing
 title: el outbox, los checkpoints y el store después del run
@@ -155,19 +155,19 @@ checkpoints|t1|27
 checkpoints|t2|9
 ```
 
-## Qué muestra el run
+## Qué muestra la ejecución
 
-**Medimos** dos runs de los siete pasos en el Mac, Apple M1 Max, 10 núcleos, 64 GiB. Uno usó la durabilidad por defecto, y uno usó `durability="sync"`. Cada run es un ensayo, así que lee los conteos como un ejemplo, no como una tasa.
+**Medimos** dos ejecuciones de los siete pasos en el Mac, Apple M1 Max, 10 núcleos, 64 GiB. Uno usó la durabilidad por defecto, y uno usó `durability="sync"`. Cada ejecución es un ensayo, así que lee los conteos como un ejemplo, no como una tasa.
 
-Los dos runs dieron los mismos conteos en cada paso. En ambos, la aprobación no sobrevivió el crash. El conteo de checkpoints no cambió en el paso 3, y la reanudación volvió a lanzar el mismo interrupt. En ambos, `send_email` corrió dos veces y el outbox contuvo un email. [La sección 5.3](#s-durability-modes-and-a-crash-between-two-steps) corrió su matriz de agentes sin clave, y estos dos runs son un primer ensayo de un agente con una.
+Las dos ejecuciones dieron los mismos conteos en cada paso. En ambos, la aprobación no sobrevivió el crash. El conteo de checkpoints no cambió en el paso 3, y la reanudación volvió a lanzar el mismo interrupt. En ambos, `send_email` corrió dos veces y el outbox contuvo un email. [La sección 5.3](#s-durability-modes-and-a-crash-between-two-steps) corrió su matriz de agentes sin clave, y estas dos ejecuciones son un primer ensayo de un agente con una.
 
-El paso de resumen tomó 10.2 s en el run por defecto, contra 1.4 s del paso 2. `SummarizationMiddleware` escribe el resumen con una llamada al modelo propia, y el run no cronometró esa llamada por aparte. La aprobación pendiente, el store y el resumen vivieron en los dos archivos SQLite, así que cada proceso nuevo los encontró.
+El paso de resumen tomó 10.2 s en la ejecución por defecto, contra 1.4 s del paso 2. `SummarizationMiddleware` escribe el resumen con una llamada al modelo propia, y la ejecución no cronometró esa llamada por aparte. La aprobación pendiente, el store y el resumen vivieron en los dos archivos SQLite, así que cada proceso nuevo los encontró.
 
 Dos resultados vienen del modelo. Qwen3 4B siguió la regla de llamar a `recall` antes de escribir, y respondió el paso 6 a partir del resumen. Un modelo que se salte `recall` tiene que adivinar la dirección, y la revisión es el lugar para detener eso.
 
 ## Qué cambiar para producción
 
-- Muéstrale al revisor lo que el outbox contiene para la clave de la llamada, para que un segundo request después de un crash quede claro.
+- Muéstrale al revisor lo que el outbox contiene para la clave, para aclarar requests repetidos tras un crash.
 - Pon la comprobación de la clave en el servicio que envía, no solo en tu herramienta.
 - Mantén el store y el checkpointer en una base de datos a la que tus otros procesos puedan llegar, como Postgres.
 - Espera que la llamada al modelo de resumen agregue tiempo al turno que dispara el trigger.

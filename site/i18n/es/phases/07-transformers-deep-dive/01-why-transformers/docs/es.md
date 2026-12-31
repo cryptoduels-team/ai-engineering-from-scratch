@@ -2,10 +2,10 @@
 
 > Las RNN procesan los tokens de uno en uno. Los Transformers procesan todos los tokens a la vez. Esa única apuesta arquitectónica cambió todas las curvas de escalado del aprendizaje profundo después de 2017.
 
-**Type:** Learn
-**Languages:** Python
-**Prerequisites:** Fase 3 (Núcleo de Aprendizaje Profundo), Fase 5 · 09 (Sequence-to-Sequence), Fase 5 · 10 (Mecanismo de Atención)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 3 (Núcleo de Aprendizaje Profundo), Fase 5 · 09 (Sequence-to-Sequence), Fase 5 · 10 (Mecanismo de Atención)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -23,7 +23,7 @@ Para 2026 el resultado domina todas las modalidades. Lenguaje (GPT-5, Claude 4, 
 
 ## El concepto
 
-![RNN sequential compute vs Transformer parallel attention](../assets/rnn-vs-transformer.svg)
+![Cálculo secuencial de una RNN frente a atención paralela de un transformer](../assets/rnn-vs-transformer.svg)
 
 **La recurrencia como cuello de botella.** Una RNN calcula $h_t = f(h_{t-1}, x_t)$. Cada paso depende del anterior. No se puede calcular $h_5$ antes que $h_4$. En las GPU modernas con 10.000+ núcleos paralelos, esto desperdicia el 99% del silicio en una secuencia larga.
 
@@ -51,11 +51,11 @@ Véase `code/main.py`. Construimos dos funciones. Una codifica una secuencia com
 def rnn_style(xs):
     h = 0.0
     for x in xs:
-        h = 0.9 * h + x   # can't parallelize: h depends on previous h
+        h = 0.9 * h + x   # no se puede paralelizar: h depende del valor anterior de h
     return h
 
 def attention_style(xs):
-    return sum(xs) / len(xs)  # every x is independent
+    return sum(xs) / len(xs)  # cada x es independiente
 ```
 
 Cronometramos ambas en secuencias de hasta 100.000 elementos. La versión RNN es $O(N)$ y un único pipeline de CPU. Incluso en Python puro, la reducción estilo atención lo supera con longitudes ≥ 1.000, porque el `sum()` de Python está implementado en C e itera sin sobrecarga de intérprete por paso.
@@ -83,7 +83,7 @@ Los modelos de espacio de estados (SSM) como Mamba son esencialmente RNN con una
 
 ## Lánzalo
 
-Véase `outputs/skill-architecture-picker.md`. La skill elige una arquitectura para un nuevo problema de secuencia dadas las restricciones de longitud, throughput y presupuesto de entrenamiento. Debe negarse siempre a recomendar una RNN pura para entrenamientos de más de 1B de tokens sin declarar el trade-off.
+Véase `outputs/skill-architecture-picker.md`. La skill elige una arquitectura para un nuevo problema de secuencia dadas las restricciones de longitud, rendimiento y presupuesto de entrenamiento. Debe negarse siempre a recomendar una RNN pura para entrenamientos de más de 1B de tokens sin declarar el trade-off.
 
 ## Ejercicios
 

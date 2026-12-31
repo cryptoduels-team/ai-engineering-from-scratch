@@ -12,7 +12,7 @@
 - Recorrer la arquitectura de Mask R-CNN de extremo a extremo: backbone, FPN, RPN, RoIAlign, cabeza de cajas, cabeza de máscaras
 - Implementar RoIAlign desde cero y explicar por qué RoIPool ya no se usa
 - Usar el modelo preentrenado `maskrcnn_resnet50_fpn_v2` de torchvision para máscaras de instancias con calidad de producción y leer correctamente su formato de salida
-- Hacer fine-tuning de Mask R-CNN en un pequeño dataset propio reemplazando las cabezas de cajas y de máscaras y manteniendo el backbone congelado
+- Hacer un ajuste fino de Mask R-CNN en un pequeño dataset propio reemplazando las cabezas de cajas y de máscaras y manteniendo el backbone congelado
 
 ## El problema
 
@@ -28,16 +28,16 @@ El problema de ingeniería difícil es el muestreo: ¿cómo recortas una región
 
 ```mermaid
 flowchart LR
-    IMG["Input"] --> BB["ResNet<br/>backbone"]
-    BB --> FPN["Feature<br/>Pyramid Network"]
-    FPN --> RPN["Region<br/>Proposal<br/>Network"]
+    IMG["Entrada"] --> BB["Red base<br/>ResNet"]
+    BB --> FPN["Red piramidal<br/>de características"]
+    FPN --> RPN["Red de propuestas<br/>de regiones"]
     FPN --> RA["RoIAlign"]
-    RPN -->|"top-K proposals"| RA
-    RA --> BH["Box head<br/>(class + refine)"]
-    RA --> MH["Mask head<br/>(14x14 conv)"]
+    RPN -->|"Las K mejores propuestas"| RA
+    RA --> BH["Cabeza de detección<br/>(clase y ajuste del recuadro)"]
+    RA --> MH["Cabeza de máscaras<br/>(convolución de 14x14)"]
     BH --> NMS["NMS"]
     MH --> NMS
-    NMS --> OUT["boxes +<br/>classes + masks"]
+    NMS --> OUT["Recuadros, clases<br/>y máscaras"]
 
     style BB fill:#dbeafe,stroke:#2563eb
     style FPN fill:#fef3c7,stroke:#d97706
@@ -60,14 +60,14 @@ El Fast R-CNN original usaba RoIPool, que divide la caja de propuesta en una rej
 ```
 RoIPool:
   box (34.7, 51.3, 98.2, 142.9)
-  round -> (34, 51, 98, 142)
-  split grid -> round each cell boundary
-  misalignment accumulates at every step
+  redondea -> (34, 51, 98, 142)
+  divide la cuadrícula -> redondea cada borde de celda
+  la desalineación se acumula en cada paso
 
 RoIAlign:
   box (34.7, 51.3, 98.2, 142.9)
-  sample at exact float coordinates using bilinear interpolation
-  no rounding anywhere
+  muestrea en coordenadas decimales exactas con interpolación bilineal
+  sin redondeo en ninguna parte
 ```
 
 RoIAlign sube el AP de máscaras 3-4 puntos en COCO gratis. Todo detector que se preocupa por la localización lo usa hoy — YOLOv7 seg, RT-DETR y Mask2Former incluidos.
@@ -87,7 +87,7 @@ Haz upsampling de la máscara de 28x28 al tamaño original en píxeles de la pro
 Mask R-CNN suma cinco pérdidas:
 
 ```math
-L = L_{\text{rpn\_cls}} + L_{\text{rpn\_box}} + L_{\text{box\_cls}} + L_{\text{box\_reg}} + L_{\text{mask}}
+L = L_{\text{rpn\_cls}} + L_{\text{rpn\_caja}} + L_{\text{caja\_cls}} + L_{\text{caja\_reg}} + L_{\text{máscara}}
 ```
 
 - `L_rpn_cls`, `L_rpn_box` — objectness + regresión de cajas para las propuestas de la RPN.
@@ -103,10 +103,10 @@ Cada pérdida tiene su propio peso por defecto; la implementación de torchvisio
 
 ```
 {
-    "boxes":  (N, 4) in (x1, y1, x2, y2) pixel coordinates,
-    "labels": (N,) class IDs, 0 = background so indices are 1-based,
-    "scores": (N,) confidence scores,
-    "masks":  (N, 1, H, W) float masks in [0, 1] — threshold at 0.5 for binary,
+    "boxes":  (N, 4) en coordenadas de píxeles (x1, y1, x2, y2),
+    "labels": (N,) IDs de clase, 0 = fondo, así que los índices empiezan en 1,
+    "scores": (N,) puntuaciones de confianza,
+    "masks":  (N, 1, H, W) máscaras float en [0, 1] ; umbral en 0.5 para binarias,
 }
 ```
 
@@ -205,7 +205,7 @@ binary_masks = (p['masks'] > 0.5).squeeze(1)  # (N, H, W) boolean
 
 ### Paso 5: Cambiar las cabezas para un número de clases propio
 
-La receta habitual de fine-tuning: reutilizar el backbone, la FPN y la RPN; reemplazar las dos cabezas clasificadoras.
+La receta habitual de ajuste fino: reutilizar el backbone, la FPN y la RPN; reemplazar las dos cabezas clasificadoras.
 
 ```python
 from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
@@ -232,9 +232,9 @@ En datasets pequeños, congela el backbone y la FPN. Solo aprenden el objectness
 
 ```python
 def freeze_backbone_and_fpn(model):
-    # torchvision Mask R-CNN packs the FPN inside `model.backbone` (as
-    # `model.backbone.fpn`), so iterating `model.backbone.parameters()` covers
-    # both the ResNet feature layers and the FPN lateral/output convs.
+    # En torchvision, Mask R-CNN incluye la FPN en `model.backbone` (como
+    # `model.backbone.fpn`), por lo que recorrer `model.backbone.parameters()` abarca
+    # tanto las capas de características de ResNet como las convoluciones laterales y de salida de la FPN.
     for p in model.backbone.parameters():
         p.requires_grad = False
     return model
@@ -275,7 +275,7 @@ Esta lección produce:
 ## Ejercicios
 
 1. **(Fácil)** Verifica tu RoIAlign contra `torchvision.ops.roi_align` en 100 cajas aleatorias. Reporta la diferencia absoluta máxima. Ejecuta también RoIPool (comportamiento pre-2017) y muestra que diverge en ~1-2 píxeles del mapa de características en cajas cercanas al borde.
-2. **(Medio)** Haz fine-tuning de `maskrcnn_resnet50_fpn_v2` en un dataset propio de 50 imágenes (dos clases cualesquiera: globos, peces, baches, logotipos). Congela el backbone, entrena 20 epochs y reporta el mask AP@0.5.
+2. **(Medio)** Haz un ajuste fino de `maskrcnn_resnet50_fpn_v2` en un dataset propio de 50 imágenes (dos clases cualesquiera: globos, peces, baches, logotipos). Congela el backbone, entrena 20 epochs y reporta el mask AP@0.5.
 3. **(Difícil)** Reemplaza la cabeza de máscaras de Mask R-CNN por una que prediga a 56x56 en lugar de 28x28. Mide el mAP@IoU=0.75 antes y después. Explica por qué la ganancia (o su ausencia) coincide con el compromiso esperado entre precisión de bordes y memoria.
 
 ## Términos clave
@@ -295,5 +295,5 @@ Esta lección produce:
 
 - [Mask R-CNN (He et al., 2017)](https://arxiv.org/abs/1703.06870) — el artículo; la sección 3 sobre RoIAlign es la lectura clave
 - [FPN: Feature Pyramid Networks (Lin et al., 2017)](https://arxiv.org/abs/1612.03144) — el artículo de la FPN; todo detector moderno la usa
-- [Tutorial de Mask R-CNN de torchvision](https://pytorch.org/tutorials/intermediate/torchvision_tutorial.html) — la referencia para el bucle de fine-tuning
+- [Tutorial de Mask R-CNN de torchvision](https://pytorch.org/tutorials/intermediate/torchvision_tutorial.html) — la referencia para el bucle de ajuste fino
 - [Model zoo de Detectron2](https://github.com/facebookresearch/detectron2/blob/main/MODEL_ZOO.md) — implementaciones de producción con pesos entrenados para casi todas las variantes de detección y segmentación

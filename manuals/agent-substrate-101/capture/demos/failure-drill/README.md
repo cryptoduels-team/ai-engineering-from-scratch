@@ -1,16 +1,16 @@
-# Failure drill
+# Simulacro de fallos
 
-One script that puts a test cluster through six failures and prints, for each, the symptom a client sees, the actor state, the command that fixes it, and the time to recover.
+Un solo script que somete a un clúster de pruebas a seis fallos e imprime, para cada uno, el síntoma que ve un cliente, el estado del actor, el comando que lo arregla y el tiempo de recuperación.
 
-Use it on a kind cluster that you can break. It deletes a worker pod, removes a snapshot from the node disk, and stops Postgres for about 30 seconds.
+Úsalo en un clúster kind que puedas romper. Borra un pod de worker, quita una instantánea del disco del nodo y detiene Postgres durante unos 30 segundos.
 
-## Files
+## Archivos
 
-- `drill_actor.py`: a counter over HTTP, with `/exit` and `/oom` to make it fail.
-- `Dockerfile`, `pool.yaml`, `template.yaml`: the image, a pool of two workers with one CPU each, and the template.
-- `drill.sh`: `setup` builds and deploys, `run` does the drill.
+- `drill_actor.py`: un contador sobre HTTP, con `/exit` y `/oom` para hacerlo fallar.
+- `Dockerfile`, `pool.yaml`, `template.yaml`: la imagen, un pool de dos workers con una CPU cada uno, y la plantilla.
+- `drill.sh`: `setup` compila y despliega, `run` ejecuta el simulacro.
 
-## Run
+## Ejecutar
 
 ```bash
 export REGISTRY=localhost:5001
@@ -19,19 +19,19 @@ export KIND_NODE=kind-control-plane
 ./drill.sh run | tee my-drill.log
 ```
 
-Compare `my-drill.log` with our recorded run in `capture/lab/N-demos/failure-drill/drill-run.log`.
+Compara `my-drill.log` con nuestra ejecución grabada en `capture/lab/N-demos/failure-drill/drill-run.log`.
 
-Three changes came after the recording. `setup` now stops at the first step that fails. A wait that times out now prints `no CRASHED state in` or `did not answer in`, where it printed the elapsed time as a success. An interrupt during case 6 now scales Postgres back to one replica. A run with no failure prints the same lines as the recording.
+Tres cambios llegaron después de la grabación. `setup` ahora se detiene en el primer paso que falla. Una espera que agota su tiempo ahora imprime `no CRASHED state in` o `did not answer in`, donde antes imprimía el tiempo transcurrido como éxito. Una interrupción durante el caso 6 ahora devuelve Postgres a una réplica. Una ejecución sin fallos imprime las mismas líneas que la grabación.
 
-## The six cases
+## Los seis casos
 
-1. A worker pod is deleted under a running actor.
-2. The node-local snapshot is removed before the upload.
-3. The actor process exits inside the sandbox.
-4. The actor uses more memory than its limit.
-5. More actors run than the pool has room for.
-6. Postgres is away for 30 seconds.
+1. Se borra un pod de worker bajo un actor en ejecución.
+2. Se quita la instantánea local del nodo antes de la subida.
+3. El proceso del actor sale dentro del sandbox.
+4. El actor usa más memoria que su límite.
+5. Corren más actores de los que caben en el pool.
+6. Postgres está ausente 30 segundos.
 
-## Needs
+## Necesita
 
-`kubectl`, `kubectl-ate`, `docker`, `jq`, `curl`, and Agent Substrate v1.0.0 installed as in the quickstart.
+`kubectl`, `kubectl-ate`, `docker`, `jq`, `curl` y Agent Substrate v1.0.0 instalado como en el inicio rápido.

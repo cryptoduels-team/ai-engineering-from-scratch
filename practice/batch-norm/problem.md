@@ -19,25 +19,25 @@ $$\text{new mean} = (1 - m) \cdot \text{running mean} + m \cdot \mu, \quad \text
 
 Aquí $m$ es `momentum`.
 
-En modo inferencia (`training=False`), usa `running_mean` y `running_var` en lugar de $\mu$ y $\sigma^2$. Devuelve copias de las estadísticas en ejecución sin cambios. La cache en modo inferencia puede ser `None`.
+En modo inferencia (`training=False`), usa `running_mean` y `running_var` en lugar de $\mu$ y $\sigma^2$. Devuelve copias de las estadísticas en ejecución sin cambios. La caché en modo inferencia puede ser `None`.
 
-`batchnorm_backward` recibe el gradiente de la pérdida respecto de `out` y la cache de una llamada en modo entrenamiento. Devuelve los gradientes de la pérdida respecto de `x`, `gamma` y `beta`. El gradiente `dx` debe incluir el efecto de `x` sobre $\mu$ y sobre $\sigma^2$.
+`batchnorm_backward` recibe el gradiente de la pérdida respecto de `out` y la caché de una llamada en modo entrenamiento. Devuelve los gradientes de la pérdida respecto de `x`, `gamma` y `beta`. El gradiente `dx` debe incluir el efecto de `x` sobre $\mu$ y sobre $\sigma^2$.
 
-La cache queda a tu elección. Las comprobaciones pasan la cache de tu pasada hacia adelante a tu hacia atrás y no la leen.
+La caché queda a tu elección. Las comprobaciones pasan la caché de tu pasada hacia adelante a tu hacia atrás y no la leen.
 
 ## Entrada y salida
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | array float | `(N, D)` | el lote, una fila por ejemplo, una columna por atributo |
-| `gamma` | array float | `(D,)` | la escala de cada atributo |
-| `beta` | array float | `(D,)` | el desplazamiento de cada atributo |
-| `running_mean` | array float | `(D,)` | la media en ejecución antes de esta llamada |
-| `running_var` | array float | `(D,)` | la varianza en ejecución antes de esta llamada |
+| `x` | arreglo de tipo float | `(N, D)` | el lote, una fila por ejemplo, una columna por atributo |
+| `gamma` | arreglo de tipo float | `(D,)` | la escala de cada atributo |
+| `beta` | arreglo de tipo float | `(D,)` | el desplazamiento de cada atributo |
+| `running_mean` | arreglo de tipo float | `(D,)` | la media en ejecución antes de esta llamada |
+| `running_var` | arreglo de tipo float | `(D,)` | la varianza en ejecución antes de esta llamada |
 | `momentum` | float | | el peso de las estadísticas del lote, de 0 a 1 |
 | `eps` | float | | el número pequeño añadido a la varianza dentro de la raíz cuadrada |
 | `training` | bool | | `True` para modo entrenamiento, `False` para modo inferencia |
-| `grad_output` | array float | `(N, D)` | el gradiente de la pérdida respecto de `out` |
+| `grad_output` | arreglo de tipo float | `(N, D)` | el gradiente de la pérdida respecto de `out` |
 
 - `batchnorm_forward` devuelve una tupla `(out, cache, new_running_mean, new_running_var)`. `out` tiene forma `(N, D)`. Los dos arrays en ejecución tienen forma `(D,)`.
 - `batchnorm_backward` devuelve una tupla `(dx, dgamma, dbeta)` con formas `(N, D)`, `(D,)` y `(D,)`.
@@ -47,7 +47,7 @@ La cache queda a tu elección. Las comprobaciones pasan la cache de tu pasada ha
 - `1 <= N <= 64` y `1 <= D <= 32`.
 - Una columna puede ser constante. Su varianza es entonces 0.
 - No cambies ningún array de entrada. Devuelve arrays nuevos para las estadísticas en ejecución.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

@@ -2,7 +2,7 @@
 id: a2a
 title: A2A Protocol
 code: AP
-subtitle: Cards, messages, tasks, states, the three bindings, errors and the 0.3 layer of A2A 1.0.1. Facts from the manual.
+subtitle: Agent Cards, mensajes, tareas, estados, tres transportes, errores y compatibilidad con A2A 0.3 en A2A 1.0.1.
 hue: 200
 sources: manuals/a2a-101
 source_hash: ad21d385000c4e28
@@ -13,17 +13,17 @@ type: architecture
 from: manuals/a2a-101/sections/1-1-what-a2a-standardizes.md, manuals/a2a-101/sections/2-1-agentcard-fields.md, manuals/a2a-101/sections/2-2-discovery-and-supported-interfaces.md, manuals/a2a-101/sections/5-1-json-rpc.md, manuals/a2a-101/sections/5-2-http-json.md, manuals/a2a-101/sections/7-2-a-server.md
 
 ```arch
-node | planner | 1,1 | Planner | client, reads cards | client
+node | planner | 1,1 | Planificador | cliente, lee las cards | client
 node | card | 1,2 | AgentCard | /.well-known/agent-card.json | client
 node | jsonrpc | 2,1 | JSON-RPC | /a2a/jsonrpc | process
-node | handler | 3,1 | Handler | checks, then executor | process
+node | handler | 3,1 | Handler | comprueba y luego ejecuta | process
 node | rest | 3,2 | HTTP+JSON | /a2a/rest | process
-node | store | 4,1 | Task store | record of each task | store
+node | store | 4,1 | Almacén de tareas | registro de cada tarea | store
 edge | planner | card | GET
 edge | planner | jsonrpc | POST
-edge | jsonrpc | handler | method
-edge | rest | handler | route
-edge | handler | store | task
+edge | jsonrpc | handler | método
+edge | rest | handler | ruta
+edge | handler | store | tarea
 ```
 
 ## Enviar y leer una tarea
@@ -32,11 +32,11 @@ from: manuals/a2a-101/sections/2-2-discovery-and-supported-interfaces.md, manual
 
 | Tarea | Código |
 |---|---|
-| Leer la agent card | `GET /.well-known/agent-card.json HTTP/1.1` |
+| Leer la tarjeta del agente | `GET /.well-known/agent-card.json HTTP/1.1` |
 | Enviar un mensaje | `"method": "SendMessage"` publicado en `/a2a/jsonrpc` |
 | Enviar la versión | `A2A-Version: 1.0` |
 | Enviar y volver de inmediato | `"returnImmediately": true` en `configuration` |
-| Abrir un stream | `"method": "SendStreamingMessage"` |
+| Abrir un flujo | `"method": "SendStreamingMessage"` |
 
 ## Comandos sobre HTTP+JSON
 type: command-table
@@ -46,7 +46,7 @@ from: manuals/a2a-101/sections/5-2-http-json.md, manuals/a2a-101/sections/4-4-ca
 |---|---|
 | `POST /a2a/rest/message:send` | Envía un mensaje. La respuesta es una tarea o un mensaje. |
 | `POST /a2a/rest/tasks/<task id>:cancel` | Pide al servidor detener una tarea que no es terminal. |
-| `GET /.well-known/agent-card.json` | Lee la agent card desde la ruta well-known. |
+| `GET /.well-known/agent-card.json` | Obtiene la tarjeta del agente desde la ruta estándar. |
 | `POST /a2a/rest/tasks/<task id>:cancel` | Devuelve un error de tarea cuando la tarea ya es terminal. |
 
 ## Ajustes y valores por defecto
@@ -56,12 +56,12 @@ from: manuals/a2a-101/sections/4-1-send-message.md, manuals/a2a-101/sections/4-3
 | Ajuste | Valor por defecto | Nota |
 |---|---|---|
 | `returnImmediately` | false | Un envío espera un estado terminal o interrumpido |
-| `historyLength` | sin definir | El servidor decide cuánto historial devolver. `0` no devuelve historial. |
+| `historyLength` | sin fijar | El servidor decide cuánto historial devolver. `0` no devuelve historial. |
 | `pageSize` | 50 | El máximo en `ListTasks` es 100 |
-| `includeArtifacts` | false | Los artifacts quedan fuera de los resultados de lista |
-| `A2A-Version` | 1.0 | Requerida en cada request, sin número de patch |
+| `includeArtifacts` | false | La lista no incluye los artefactos |
+| `A2A-Version` | 1.0 | Obligatoria en cada solicitud, sin versión de parche |
 
-## Comparar los bindings
+## Formas de comunicación
 type: comparison
 from: manuals/a2a-101/sections/5-1-json-rpc.md, manuals/a2a-101/sections/5-2-http-json.md, manuals/a2a-101/sections/5-3-grpc.md, manuals/a2a-101/sections/5-5-errors.md, manuals/a2a-101/sections/5-4-version-and-extension-headers.md
 
@@ -69,9 +69,9 @@ from: manuals/a2a-101/sections/5-1-json-rpc.md, manuals/a2a-101/sections/5-2-htt
 |---|---|---|---|
 | Operación nombrada por | `method`, como `SendMessage` | ruta, como `POST /message:send` | rpc `SendMessage` en `A2AService` |
 | A dónde se envía | una URL, `/a2a/jsonrpc` en el kit | una ruta por operación | `lf.a2a.v1.A2AService` sobre HTTP/2 con TLS |
-| Frame de stream | una línea `data:` con una respuesta JSON-RPC completa | una línea `data:` con el `StreamResponse` solo | un rpc de server-streaming de `StreamResponse` |
+| Unidad del flujo | línea `data:` con respuesta JSON-RPC completa | línea `data:` con solo `StreamResponse` | RPC con flujo desde el servidor |
 | `TaskNotFoundError` | `-32001` con HTTP 200 | HTTP 404 | `NOT_FOUND` |
-| Header de versión | header `A2A-Version` | header `A2A-Version` | clave de metadata `a2a-version` |
+| Versión | cabecera `A2A-Version` | cabecera `A2A-Version` | metadato `a2a-version` |
 
 ## Estados de la tarea
 type: concepts
@@ -86,30 +86,30 @@ from: manuals/a2a-101/sections/3-4-task-and-task-state.md, manuals/a2a-101/secti
 type: flow
 from: manuals/a2a-101/sections/1-1-what-a2a-standardizes.md, manuals/a2a-101/sections/3-1-message.md, manuals/a2a-101/sections/4-1-send-message.md, manuals/a2a-101/sections/4-2-input-required-and-auth-required.md, manuals/a2a-101/sections/4-3-get-task-and-list-tasks.md
 
-1. **Client**: envía un `SendMessage` bloqueante con un `messageId` nuevo y sin `taskId`.
-2. **Server**: crea la tarea y acuña su `taskId` y `contextId`.
-3. **Agent**: se detiene en `TASK_STATE_INPUT_REQUIRED`, y la llamada devuelve la tarea con su pregunta.
-4. **Client**: responde con un segundo `SendMessage` con el mismo `taskId` y `contextId`.
-5. **Server**: devuelve la misma tarea en `TASK_STATE_COMPLETED`, con su artifact.
-6. **Client**: llama `GetTask` con el `taskId` para volver a leer la tarea almacenada.
+1. **Cliente**: envía un `SendMessage` bloqueante con un `messageId` nuevo y sin `taskId`.
+2. **Servidor**: crea la tarea y asigna `taskId` y `contextId`.
+3. **Agente**: se detiene en `TASK_STATE_INPUT_REQUIRED`. La llamada devuelve la tarea con una pregunta.
+4. **Cliente**: responde con otro `SendMessage` sin cambiar `taskId` ni `contextId`.
+5. **Servidor**: devuelve la misma tarea en `TASK_STATE_COMPLETED`, con su artefacto.
+6. **Cliente**: llama a `GetTask` con el `taskId` para volver a leer la tarea almacenada.
 
-## Request JSON-RPC
+## Solicitud JSON-RPC
 type: annotated-code
 lang: bash
 from: manuals/a2a-101/sections/5-1-json-rpc.md, manuals/a2a-101/sections/3-1-message.md, manuals/a2a-101/sections/5-4-version-and-extension-headers.md, manuals/a2a-101/capture/out/02-message-reply.http
 
 ```bash
-curl -s http://localhost:41242/a2a/jsonrpc \  # one URL for every operation
-  -H 'Content-Type: application/json' \  # JSON body
-  -H 'A2A-Version: 1.0' \  # required on every request
+curl -s http://localhost:41242/a2a/jsonrpc \  # una URL para todas las operaciones
+  -H 'Content-Type: application/json' \  # cuerpo JSON
+  -H 'A2A-Version: 1.0' \  # obligatoria en cada solicitud
   -d '{
-    "jsonrpc": "2.0",  # envelope version, always 2.0
-    "id": 1,  # the reply repeats this id
-    "method": "SendMessage",  # PascalCase operation name
+    "jsonrpc": "2.0",  # versión del mensaje, siempre 2.0
+    "id": 1,  # la respuesta repite este ID
+    "method": "SendMessage",  # nombre de operación en PascalCase
     "params": {"message": {
-      "messageId": "d95bafc8-f2a4-427b-9cf4-bb99f4bea973",  # minted by the client
-      "role": "ROLE_USER",  # the client always sends ROLE_USER
-      "parts": [{"text": "What languages can you review?"}]  # at least one part
+      "messageId": "d95bafc8-f2a4-427b-9cf4-bb99f4bea973",  # generado por el cliente
+      "role": "ROLE_USER",  # el cliente siempre envía ROLE_USER
+      "parts": [{"text": "What languages can you review?"}]  # al menos una parte
     }}
   }'
 ```
@@ -120,26 +120,26 @@ from: manuals/a2a-101/sections/5-4-version-and-extension-headers.md, manuals/a2a
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| `-32009` en cada llamada | Falta el header `A2A-Version` | Envía `A2A-Version: 1.0` |
+| `-32009` en cada llamada | Falta la cabecera `A2A-Version` | Envía `A2A-Version: 1.0` |
 | `-32601` con `message/send` | Un nombre de método de 0.3 | Envía `SendMessage` |
 | `-32004` en una tarea terminada | La tarea es terminal | Inicia una tarea con `referenceTaskIds` en el mismo contexto |
-| `-32003` en una llamada de push config | La card no tiene el flag `pushNotifications` | Lee la card antes de la llamada |
-| `-32602` con un detalle `BadRequest` | Falta `message.messageId` | Acuña un `messageId` para cada mensaje |
-| `-32001` o HTTP 404 | El id es desconocido, purgado u oculto | Verifica el id, y luego para |
+| `-32003` al configurar notificaciones | La tarjeta no incluye `pushNotifications` | Consulta la tarjeta antes de llamar |
+| `-32602` con un detalle `BadRequest` | Falta `message.messageId` | Genera un `messageId` para cada mensaje |
+| `-32001` o HTTP 404 | ID desconocido, eliminado u oculto | Comprueba el ID y detente |
 
 ## Preguntas y respuestas
 type: qa
 from: manuals/a2a-101/sections/4-1-send-message.md, manuals/a2a-101/sections/3-1-message.md, manuals/a2a-101/sections/3-3-artifact-and-chunks.md, manuals/a2a-101/sections/6-1-security-schemes-and-in-task-authorization.md
 
 - **¿Por qué espera un envío?** El `returnImmediately` por defecto es false. La llamada se retiene hasta un estado terminal o interrumpido.
-- **¿Dónde está el resultado?** En `artifacts`. Un mensaje no debería llevar el output de una tarea.
-- **¿Por qué responder `TaskNotFoundError` por la tarea de otro llamador?** La spec prohíbe revelar que un recurso existe.
+- **¿Dónde está el resultado?** En `artifacts`. Un mensaje no debería llevar la salida de una tarea.
+- **¿Por qué devolver `TaskNotFoundError` si la tarea es de otro cliente?** La especificación prohíbe revelar su existencia.
 
 ## Consejos
 type: tips
 from: manuals/a2a-101/sections/3-1-message.md, manuals/a2a-101/sections/3-2-part.md, manuals/a2a-101/sections/4-3-get-task-and-list-tasks.md, manuals/a2a-101/sections/2-2-discovery-and-supported-interfaces.md
 
-- Acuña un `messageId` nuevo para cada mensaje nuevo. Reúsalo solo para reintentar.
-- Envía `ROLE_USER` desde el client y `ROLE_AGENT` desde el server.
+- Genera un `messageId` para cada mensaje. Reutilízalo solo al reintentar.
+- Envía `ROLE_USER` desde el cliente y `ROLE_AGENT` desde el servidor.
 - Envía `historyLength` 0 para una consulta de estado.
-- Lee la card y verifica sus capability flags antes de una llamada opcional.
+- Consulta la tarjeta y comprueba las capacidades antes de usar una operación opcional.

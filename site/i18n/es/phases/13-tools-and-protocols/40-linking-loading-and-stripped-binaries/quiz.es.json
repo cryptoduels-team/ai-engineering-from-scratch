@@ -1,6 +1,6 @@
 {
   "lesson": "40-linking-loading-and-stripped-binaries",
-  "title": "Linking, Loading, and Stripped Binaries: PLT, GOT, Imports, Fixups, and Function Identification",
+  "title": "Enlazado, carga y binarios sin símbolos: PLT, GOT, imports, fixups e identificación de funciones",
   "questions": [
     {
       "stage": "pre",

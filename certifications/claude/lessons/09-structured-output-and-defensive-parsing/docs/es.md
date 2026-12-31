@@ -1,10 +1,10 @@
-# La salida estructurada es un contrato no confiable
+# Por qué debes validar las salidas estructuradas
 
 > Un JSON válido no es una decisión de negocio válida. Parsea los bytes, valida la forma, verifica el significado y luego permite la acción.
 
 **Tipo:** Build
 **Idiomas:** Python
-**Prerrequisitos:** [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [La Messages API es una máquina de estados](../../08-messages-api-and-application-lifecycle/)
+**Prerrequisitos:** [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [La API Messages funciona como una máquina de estados](../../08-messages-api-and-application-lifecycle/)
 **Tiempo:** ~95 minutos
 
 ## Objetivos de aprendizaje
@@ -14,7 +14,7 @@
 - Parsear la salida de Claude sin limpieza insegura ni coerción optimista
 - Reparar respuestas inválidas con reintentos acotados y ricos en evidencia
 - Hacer evolucionar contratos de salida sin romper a los consumidores en silencio
-- Testear salida estructurada en fronteras adversarias y de streaming
+- Probar la salida estructurada en fronteras adversarias y de streaming
 
 ## El JSON que debería haber fallado
 
@@ -29,7 +29,7 @@ Tu aplicación de soporte solicita una prioridad de 1 a 5. La respuesta es:
 }
 ```
 
-El parser de JSON tiene éxito. El objeto tiene cada clave esperada. La aplicación lo enruta como la máxima prioridad de emergencia, se salta la revisión humana y activa al ingeniero on-call.
+El parser de JSON tiene éxito. El objeto tiene cada clave esperada. La aplicación lo enruta como la máxima prioridad de emergencia, se salta la revisión humana y activa al ingeniero de guardia.
 
 El modelo no violó JSON. Tu aplicación no hizo cumplir el contrato.
 
@@ -44,15 +44,15 @@ Pasar una puerta temprana nunca implica pasar una posterior.
 
 ```mermaid
 flowchart LR
-    Raw[Raw model output] --> Parse[Strict JSON parse]
-    Parse --> Schema[Schema validation]
-    Schema --> Meaning[Semantic checks]
-    Meaning --> Policy[Authorization and policy]
-    Policy --> Consume[Typed application object]
-    Parse --> Repair[Bounded repair]
+    Raw[Salida original del modelo] --> Parse[Análisis estricto de JSON]
+    Parse --> Schema[Validación del esquema]
+    Schema --> Meaning[Comprobaciones semánticas]
+    Meaning --> Policy[Autorización y políticas]
+    Policy --> Consume[Objeto tipado de la aplicación]
+    Parse --> Repair[Corrección acotada]
     Schema --> Repair
-    Meaning --> Escalate[Human review or safe fallback]
-    Policy --> Deny[Deterministic denial]
+    Meaning --> Escalate[Revisión humana o alternativa segura]
+    Policy --> Deny[Denegación determinista]
     Repair --> Raw
 ```
 
@@ -62,7 +62,7 @@ flowchart LR
 
 Cuando el modelo y la API actuales soportan structured outputs, puedes suministrar un JSON Schema y pedirle a la plataforma que restrinja la generación. Esto reduce fallos de sintaxis y de forma. Aun así no prueba que un pedido citado exista, que un reembolso esté autorizado o que la categoría sea correcta.
 
-Nota de producto, verificada 2026-08-09: la disponibilidad de structured outputs, las palabras clave de schema soportadas, las incompatibilidades con otras funcionalidades y el soporte de modelos pueden cambiar. Consulta [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) antes de enviar a producción. Mantén la validación del lado de la aplicación incluso cuando el decoding restringido esté activado.
+Nota de producto, verificada 2026-08-09: la disponibilidad de structured outputs, las palabras clave de schema soportadas, las incompatibilidades con otras funcionalidades y el soporte de modelos pueden cambiar. Consulta [Salidas estructuradas](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) antes de enviar a producción. Mantén la validación del lado de la aplicación incluso cuando el decoding restringido esté activado.
 
 La aplicación posee el schema. Versionéalo como una API.
 
@@ -142,7 +142,7 @@ raw = raw.replace("```json", "").replace("```", "")
 payload = json.loads(raw)
 ```
 
-Parece amigable, pero cambia el contrato después de la generación. Una respuesta que contiene comentario, dos objetos JSON o texto de fence controlado por el usuario puede transformarse en algo que el modelo nunca devolvió realmente como un solo valor.
+Parece amigable, pero cambia el contrato después de la generación. Una respuesta que contiene comentario, dos objetos JSON o texto de valla (fence) controlado por el usuario puede transformarse en algo que el modelo nunca devolvió realmente como un solo valor.
 
 Prefiere parsing estricto:
 
@@ -194,17 +194,17 @@ Un bucle de reparación debería incluir:
 5. Un fallback terminal o escalación.
 
 ```text
-Repair the previous output.
-Return one JSON object and no surrounding text.
-Validation errors:
-- $.priority: expected integer from 1 through 5
-- $.needs_human: required field is missing
-Do not invent evidence that was not present in the source.
+Corrige la salida anterior.
+Devuelve un único objeto JSON sin texto adicional.
+Errores de validación:
+- $.priority: se esperaba un entero del 1 al 5
+- $.needs_human: falta un campo obligatorio
+No inventes evidencia que no estuviera en la fuente.
 ```
 
-No pegues dumps de excepciones crudas, secretos, registros de base de datos ni strings no confiables arbitrarios en un área de instrucción de mayor confianza. El feedback de validación es datos. Delimítalo y mantén separadas las instrucciones de reparación confiables.
+No pegues volcados de excepciones crudas, secretos, registros de base de datos ni strings no confiables arbitrarios en un área de instrucción de mayor confianza. El feedback de validación es datos. Delimítalo y mantén separadas las instrucciones de reparación confiables.
 
-Dos intentos a menudo revelan si el fallo es formateo estocástico o un desajuste de contrato más profundo. Los reintentos infinitos queman presupuesto y pueden amplificar un payload de prompt injection. Cuenta intentos, tokens, latencia y huellas de error repetidas.
+Dos intentos a menudo revelan si el fallo es formateo estocástico o un desajuste de contrato más profundo. Los reintentos infinitos queman presupuesto y pueden amplificar una carga de prompt injection. Cuenta intentos, tokens, latencia y huellas de error repetidas.
 
 Si la fuente carece de la evidencia requerida, reparar el JSON es la operación equivocada. Devuelve un estado incompleto explícito o escala.
 
@@ -238,14 +238,14 @@ La guía pública CCAR-F nombra Pydantic junto con la validación JSON Schema y 
 Este repositorio se mantiene stdlib-first, así que el laboratorio ejecutable implementa las comprobaciones relevantes directamente. Si tu aplicación de producción ya usa Pydantic, mapea explícitamente las mismas cuatro puertas:
 
 ```text
-JSON parse -> Pydantic shape validation -> domain validation -> authorization
+Análisis de JSON -> validación de la estructura con Pydantic -> validación del dominio -> autorización
 ```
 
 Inspecciona el comportamiento de coerción. Un validador que convierte `"4"` en `4` en silencio puede ser apropiado en una frontera externa y inaceptable en otra. Alimenta errores de validación acotados y por campo hacia la reparación, y escala cuando la fuente carece de la evidencia requerida.
 
 ## El streaming produce sintaxis parcial
 
-El JSON recibido a través de un stream está incompleto hasta que termina el content block relevante. El prefix `{"category":"bill` aún no es inválido. Está sin terminar.
+El JSON recibido a través de un stream está incompleto hasta que termina el bloque de contenido relevante. El prefijo `{"category":"bill` aún no es inválido. Está sin terminar.
 
 Buffera el bloque estructurado. No parsees repetidamente cada carácter a menos que uses un parser diseñado para JSON incremental y entiendas su semántica de estado parcial. No lances acciones aguas abajo cuando un campo requerido ocurra aparecer temprano.
 
@@ -257,7 +257,7 @@ Cuando el bloque se completa:
 4. Valida semántica y política.
 5. Confirma la transición de estado aguas abajo atómicamente.
 
-Si el stream se desconecta, descarta o pon en cuarentena el objeto parcial. Una UI puede mostrar texto provisional, pero el contrato de la aplicación no está completo.
+Si el stream se desconecta, descarta o pon en cuarentena el objeto parcial. Una interfaz puede mostrar texto provisional, pero el contrato de la aplicación no está completo.
 
 ## La evolución de schema es una migración de API
 
@@ -338,9 +338,9 @@ El cuestionario comprueba qué puerta posee cada fallo. Usa el objeto validado y
 
 ## Lecturas adicionales
 
-- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+- [Salidas estructuradas](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
 - [Referencia de la Messages API](https://platform.claude.com/docs/en/api/messages)
-- [Overview de uso de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)
-- [Increase output consistency](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency)
+- [Descripción general del uso de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)
+- [Aumentar la consistencia de la salida](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency)
 - [Especificación de JSON Schema](https://json-schema.org/specification)
 - [Guía del examen Claude Certified Architect Foundations](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542750%2FClaude+Certified+Architect+%E2%80%93+Foundations+Exam+Guide.pdf)

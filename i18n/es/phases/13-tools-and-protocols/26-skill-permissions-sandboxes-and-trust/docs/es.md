@@ -1,4 +1,4 @@
-# Permisos de skills, sandboxes y confianza
+# Permisos de las habilidades, entornos aislados y confianza
 
 > Un skill puede sugerir una acción. Solo el host puede autorizarla, solo un límite de aislamiento puede contenerla y solo la verificación puede decirte si funcionó.
 
@@ -333,16 +333,16 @@ Confundir `ask` con `deny` enseña a los usuarios a eludir la política. Confund
 Antes de activar un skill de terceros o recién cambiado, inspecciona:
 
 ```text
-[ ] complete package tree and entry metadata
-[ ] every executable script and declared dependency
-[ ] every referenced command and external HTTPS origin, including non-default ports
-[ ] required read and write roots
-[ ] required credentials and their scope
-[ ] user versus model invocation policy
-[ ] approval points and displayed consequences
-[ ] actual executor isolation
-[ ] output verification and rollback plan
-[ ] installation provenance and upgrade diff
+[ ] revisa el árbol completo del paquete y los metadatos del punto de entrada
+[ ] cada script ejecutable y cada dependencia declarada
+[ ] cada comando referenciado y cada origen HTTPS externo, incluidos puertos no predeterminados
+[ ] raíces de lectura y escritura requeridas
+[ ] credenciales requeridas y su alcance
+[ ] política de invocación: usuario frente a modelo
+[ ] puntos de aprobación y consecuencias mostradas
+[ ] aislamiento real del executor
+[ ] verificación de la salida y plan de rollback
+[ ] procedencia de la instalación y diff de la actualización
 ```
 
 Si no puedes responder un punto, reduce la capacidad hasta que puedas. Las instrucciones que piden al modelo «tener cuidado» no son un sustituto.

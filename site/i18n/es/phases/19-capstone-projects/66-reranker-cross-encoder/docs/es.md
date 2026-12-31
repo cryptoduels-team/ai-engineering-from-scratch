@@ -1,11 +1,11 @@
-# Cross-Encoder Reranker
+# Reordenación de resultados con un codificador cruzado
 
 > Un bi-encoder incrusta la consulta y el documento de forma independiente. Un cross-encoder los concatena y los lee a la vez. El cross-encoder es el lector más inteligente y el más lento. Usado como segunda etapa sobre el top-k del bi-encoder, se amortiza.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 11 lección 06 (RAG), Fase 11 lección 07 (RAG avanzado); fundamentos de la Track B de la Fase 19 (lecciones 20-29); Fase 19 lección 65 (recuperación híbrida que alimenta esta etapa)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 11 lección 06 (RAG), Fase 11 lección 07 (RAG avanzado); fundamentos de la Track B de la Fase 19 (lecciones 20-29); Fase 19 lección 65 (recuperación híbrida que alimenta esta etapa)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Distinguir un retriever bi-encoder de un reranker cross-encoder por su forma de entrada, su número de parámetros y su costo por consulta.
@@ -21,7 +21,7 @@ El costo es la precisión. Dos documentos con el mismo tema general pueden tener
 
 Un cross-encoder resuelve esto leyendo la consulta y el documento juntos. El modelo recibe `[query] [SEP] [document]` como una única secuencia, aplica atención completa sobre la unión y produce un único escalar de relevancia. Cada token del documento puede atender a cada token de la consulta. El modelo decide la puntuación con contexto completo.
 
-El costo es el throughput. Mientras el bi-encoder computa los embeddings una vez y consulta indefinidamente, el cross-encoder se ejecuta una vez por par (consulta, documento). Para un corpus de 10 millones de documentos eso son 10 millones de pases forward por consulta. Inejecutable dentro de un presupuesto de petición.
+El costo es el rendimiento. Mientras el bi-encoder computa los embeddings una vez y consulta indefinidamente, el cross-encoder se ejecuta una vez por par (consulta, documento). Para un corpus de 10 millones de documentos eso son 10 millones de pases forward por consulta. Inejecutable dentro de un presupuesto de petición.
 
 La solución es el escalonamiento. Usa el bi-encoder para recuperar el top-N. Usa el cross-encoder para reordenar el N a un top-K. N es pequeño (de 50 a 200) y la mejora de calidad del cross-encoder se concentra donde importa. La latencia total se mantiene dentro del presupuesto de petición. La calidad total es la calidad del cross-encoder, limitada por el recall del bi-encoder a N.
 
@@ -29,12 +29,12 @@ La solución es el escalonamiento. Usa el bi-encoder para recuperar el top-N. Us
 
 ```mermaid
 flowchart LR
-  Query[Query] --> Bi[Bi-Encoder Retriever]
+  Query[Consulta] --> Bi[Recuperador con codificador dual]
   Corpus[Corpus] --> Bi
-  Bi --> TopN[Top-N Candidates]
-  TopN --> Cross[Cross-Encoder]
+  Bi --> TopN[Candidatos top-N]
+  TopN --> Cross[Codificador cruzado]
   Query --> Cross
-  Cross --> TopK[Top-K Reranked]
+  Cross --> TopK[Top-K reranked]
 ```
 
 ### La forma de entrada del cross-encoder
@@ -45,7 +45,7 @@ Un cross-encoder de 22M de parámetros (la clase de pesos publicada de `ms-marco
 
 ### Por qué esta lección entrena uno diminuto
 
-Un cross-encoder real es un transformer encoder con fine-tuning. En producción cargas un checkpoint y lo ejecutas. En esta lección el objetivo es mostrarte la forma del modelo y la forma de la curva latencia-calidad, no entrenar un ranker de última generación. Así que construimos un pequeño `nn.Module` con un bloque transformer, multi-head attention (4 cabezas por defecto) y una cabeza de regresión. Se inicializa de forma determinista a partir de una semilla para que la demo sea reproducible sin pesos en disco.
+Un cross-encoder real es un transformer encoder con ajuste fino. En producción cargas un checkpoint y lo ejecutas. En esta lección el objetivo es mostrarte la forma del modelo y la forma de la curva latencia-calidad, no entrenar un ranker de última generación. Así que construimos un pequeño `nn.Module` con un bloque transformer, multi-head attention (4 cabezas por defecto) y una cabeza de regresión. Se inicializa de forma determinista a partir de una semilla para que la demo sea reproducible sin pesos en disco.
 
 El modelo de juguete aprende la forma correcta del corpus fixture: los pares consulta-documento relevantes tienen puntuaciones predichas más altas que los pares irrelevantes. El pipeline end-to-end reordena la salida del bi-encoder y el top-k del rerank correlaciona con las etiquetas gold.
 

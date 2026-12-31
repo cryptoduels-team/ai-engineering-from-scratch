@@ -45,7 +45,7 @@ El seguimiento de sleeper agents mostró que sondas lineales sobre activaciones 
 
 ### El caso para lanzarlo de todos modos
 
-El método funciona en la métrica de conducta en las corridas de referencia. El punto no es rechazarlo sino pagar por él con una medición que no dependa del monitoreo contra el que entrenaste.
+El método funciona en la métrica de conducta en las ejecuciones de referencia. El punto no es rechazarlo sino pagar por él con una medición que no dependa del monitoreo contra el que entrenaste.
 
 ## Seguimientos
 

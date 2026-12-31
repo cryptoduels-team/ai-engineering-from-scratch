@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 692" role="img" aria-labelledby="fig-9-6-title fig-9-6-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-9-6-title">Los mismos 27 tests en tres modelos reales</title>
-  <desc id="fig-9-6-desc">Cada fila es un test del service de referencia, y cada columna es una run de toda la suite. Qwen3 4B: 16 de 27, 16 de 27, 16 de 27. Qwen3 14B: 22 de 27, 21 de 27, 21 de 27. Claude Haiku 5.5: 20 de 20. Una letra en una celda fallida nombra la causa, con la llave debajo de la cuadrícula.</desc>
+  <title id="fig-9-6-title">Las mismas 27 pruebas en tres modelos reales</title>
+  <desc id="fig-9-6-desc">Cada fila es una prueba del servicio de referencia, y cada columna es una ejecución de toda la suite. Qwen3 4B: 16 de 27, 16 de 27, 16 de 27. Qwen3 14B: 22 de 27, 21 de 27, 21 de 27. Claude Haiku 5.5: 20 de 20. Una letra en una celda fallida nombra la causa, con la llave debajo de la cuadrícula.</desc>
   <text x="293" y="22" font-size="11" text-anchor="middle" font-weight="700">Qwen3 4B</text>
   <text x="271" y="40" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">1</text>
   <text x="271" y="54" font-size="11" text-anchor="middle" fill="var(--m-plum-ink, #8a3d72)">16</text>
@@ -18,8 +18,8 @@
   <text x="483" y="22" font-size="11" text-anchor="middle" font-weight="700">Haiku 5.5</text>
   <text x="483" y="40" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">1</text>
   <text x="483" y="54" font-size="11" text-anchor="middle" fill="var(--m-plum-ink, #8a3d72)">20</text>
-  <text x="16" y="40" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">run de la suite</text>
-  <text x="16" y="54" font-size="11" class="m-serif" fill="var(--m-plum-ink, #8a3d72)">tests pasados en la run</text>
+  <text x="16" y="40" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">ejecución de la suite</text>
+  <text x="16" y="54" font-size="11" class="m-serif" fill="var(--m-plum-ink, #8a3d72)">pruebas pasadas en la ejecución</text>
   <text x="16" y="73" font-size="11">faq: ventana de devolución</text>
   <rect x="262" y="63" width="18" height="14" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
   <rect x="284" y="63" width="18" height="14" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
@@ -287,7 +287,7 @@
   <rect x="390" y="479" width="18" height="14" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
   <rect x="412" y="479" width="18" height="14" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
   <rect x="474" y="479" width="18" height="14" fill="none" stroke="var(--m-ink-mute, #6f6f6a)" stroke-dasharray="1.5 3.5"/>
-  <text x="506" y="410" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tests del service,</text>
+  <text x="506" y="410" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">pruebas del servicio,</text>
   <text x="506" y="426" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">no corridos en Claude</text>
   <text x="16" y="524" font-size="11" font-weight="700" fill="var(--m-rose-ink, #b0344d)">a</text>
   <text x="32" y="524" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">model asked for the amount and the reason, and proposed no refund_order call</text>

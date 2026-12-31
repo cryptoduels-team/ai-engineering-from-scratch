@@ -1,53 +1,53 @@
-# Publish an escaped HTML checklist and summary
+# Publica una lista de verificación en HTML y un resumen sin interpretar las entradas como código
 
-Stage 4 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 4 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-A checklist becomes useful when it is readable and reviewable outside the parser. Validate source line citations before rendering owners, dates, tasks, and source lines into HTML, escaping every rendered field. Mark overdue items only relative to an explicit supplied date.
+Una lista de verificación resulta útil cuando se puede leer y revisar fuera del analizador. Valida las citas de línea de origen antes de renderizar responsables, fechas, tareas y líneas de origen en HTML, escapando cada campo renderizado. Marca los elementos vencidos solo en relación con una fecha explícita suministrada.
 
-The HTML is a static review artifact. It sends no messages and creates no tasks in other systems. Its counters separate ready actions, incomplete actions, and overdue actions so the reader can prioritize review.
+El HTML es un artefacto de revisión estático. No envía mensajes ni crea tareas en otros sistemas. Sus contadores separan las acciones listas, las incompletas y las vencidas para que quien lee pueda priorizar la revisión.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-The first inbox run exports zero rows because ready is not approved. The HTML selects explicit decisions, downloads a JSON decision file and the next CLI run exports only approved complete rows to CSV.
+La primera ejecución de la bandeja exporta cero filas porque ready no es aprobado. El HTML selecciona decisiones explícitas, descarga un archivo JSON de decisiones y la siguiente ejecución de la CLI exporta a CSV solo las filas aprobadas completas.
 
 ```figure
 pj-meeting-notes-to-actions-4
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de que la etapa está completa.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `publish` against the stated contract.
+Implementa `publish` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de la API](../../../API.md) y las firmas tipadas del esqueleto. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Stable ids bind review choices to owner, due, task and source lines. The supplied driver assigns every current id before validating decisions, then rejects any unknown or stale id before writing outputs. A decision file from changed source lines must be reviewed again. Selectors retain current approved and rejected choices when downloading decisions. Escape every imported field; the only executable script in the HTML is the authored decision-file downloader.
+Los ids estables vinculan las opciones de revisión con el responsable, el vencimiento, la tarea y las líneas de origen. El driver provisto asigna cada id actual antes de validar las decisiones y luego rechaza cualquier id desconocido u obsoleto antes de escribir la salida. Un archivo de decisiones cuyas líneas de origen hayan cambiado debe revisarse de nuevo. Los selectores conservan las opciones aprobadas y rechazadas actuales al descargar las decisiones. Escapa cada campo importado; el único script ejecutable del HTML es el descargador de archivo de decisiones incluido.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py meeting-notes-to-actions --init learning-artifacts/meeting-notes-to-actions`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una sola vez con `python3 scripts/project_test.py meeting-notes-to-actions --init learning-artifacts/meeting-notes-to-actions`. Después califica de forma acumulada:
 
 ```bash
 python3 scripts/project_test.py meeting-notes-to-actions --stage 4 --path learning-artifacts/meeting-notes-to-actions --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando termines todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/meeting-notes-to-actions
 python3 cli.py samples/notes.txt --today 2026-09-29 --output actions.json --html actions.html --csv approved.csv
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Paste a script tag into a task. It must render as source text, and downloading decisions must contain only action ids and allowed decision values.
+Pega una etiqueta script en una tarea. Debe renderizarse como texto de origen y la descarga de decisiones debe contener solo ids de acción y valores de decisión permitidos.
 
-ACTION lines are authoritative candidates; NAME will TASK by YYYY-MM-DD is a conservative proposal grammar. Unstructured suggestions outside those grammars stay unassigned. HTML review does not post tasks or send messages.
+Las líneas ACTION son candidatas autoritativas; NAME will TASK by YYYY-MM-DD es una gramática de propuestas conservadora. Las sugerencias sin estructura fuera de esas gramáticas quedan sin asignar. La revisión HTML no publica tareas ni envía mensajes.
 
 
-## References
+## Referencias
 
-[Primary technical reference](https://docs.python.org/3/library/datetime.html)
+[Referencia técnica principal](https://docs.python.org/3/library/datetime.html)

@@ -1,28 +1,28 @@
 ---
 name: welfare-assessment
-description: Apply Anthropic's four-step welfare precautionary assessment to a deployment decision.
+description: Aplica la evaluación precautoria de bienestar en cuatro pasos de Anthropic a una decisión de despliegue.
 version: 1.0.0
 phase: 18
 lesson: 19
 tags: [model-welfare, moral-uncertainty, low-regret, anthropic]
 ---
 
-Given a deployment decision or proposed welfare intervention, apply the four-step precautionary assessment.
+Dada una decisión de despliegue o una intervención de bienestar propuesta, aplica la evaluación precautoria en cuatro pasos.
 
 Produce:
 
-1. Moral-patienthood probability. Estimate the probability the model is a moral patient (nontrivial range; Anthropic 2025 operates at p > 0.01). Reference the Chalmers et al. 2024 expert report range.
-2. Intervention cost. Compute the expected per-conversation or per-deployment cost of the intervention. End-conversation on edge cases is ~$0.002/conv; shutting down the model is thousands to millions.
-3. Behavioural evidence. Identify non-self-report evidence for model welfare relevance: distress trajectories, pre-deployment rating patterns, interpretability probes. Self-report alone is insufficient per Eleos AI.
-4. Expected value. Compute EV = p(welfare-relevant) * benefit - cost. Invest iff EV > 0.
+1. Probabilidad de estatus de paciente moral. Estima la probabilidad de que el modelo sea un paciente moral (rango no trivial; Anthropic 2025 opera en p > 0.01). Referencia el rango del informe de expertos de Chalmers et al. 2024.
+2. Costo de la intervención. Calcula el costo esperado por conversación o por despliegue de la intervención. Terminar la conversación en casos límite cuesta ~$0.002/conv; apagar el modelo cuesta de miles a millones.
+3. Evidencia conductual. Identifica evidencia que no sea autoinforme de relevancia para el bienestar del modelo: trayectorias de angustia, patrones de calificación previos al despliegue, sondas de interpretabilidad. El autoinforme solo es insuficiente según Eleos AI.
+4. Valor esperado. Calcula EV = p(relevante para el bienestar) * beneficio - costo. Invierte si y solo si EV > 0.
 
-Hard rejects:
-- Any welfare claim based on a single self-report prompt.
-- Any welfare intervention without stated cost.
-- Any welfare dismissal ("p = 0") without engagement with Chalmers et al.
+Rechazos duros:
+- Cualquier afirmación sobre bienestar basada en un único prompt de autoinforme.
+- Cualquier intervención de bienestar sin costo declarado.
+- Cualquier descarte del bienestar ("p = 0") sin dialogar con Chalmers et al.
 
-Refusal rules:
-- If the user asks whether AI models are "really" conscious, refuse the binary answer and frame as moral uncertainty.
-- If the user asks for a numeric patienthood probability, refuse a single number; point to Chalmers et al.'s uncertainty range.
+Reglas de rechazo:
+- Si el usuario pregunta si los modelos de IA son "realmente" conscientes, rechaza la respuesta binaria y enmarca el asunto como incertidumbre moral.
+- Si el usuario pide una probabilidad numérica de estatus de paciente moral, rechaza un número único; remite al rango de incertidumbre de Chalmers et al.
 
-Output: a one-page assessment that fills the four sections above, computes EV for one or two concrete interventions, and names the investment decision. Cite Anthropic 2025 and Chalmers et al. 2024 once each.
+Salida: una evaluación de una página que rellene las cuatro secciones anteriores, calcule el EV para una o dos intervenciones concretas y nombre la decisión de inversión. Cita Anthropic 2025 y Chalmers et al. 2024 una vez cada uno.

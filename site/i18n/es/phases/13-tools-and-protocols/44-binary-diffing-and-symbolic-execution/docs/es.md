@@ -2,10 +2,10 @@
 
 > Un emparejamiento entre dos funciones es una afirmación hecha por una firma con una calidad, y una entrada resuelta es un modelo de una condición de camino; esta lección construye ambos y los contrasta contra radiff2, Ghidra, angr y z3.
 
-**Type:** Build
-**Languages:** Python, C, ensamblador x86-64, Java (un script de Ghidra)
-**Prerequisites:** Fase 13 · 33 (desensamblado y flujo de control), 34 (elevación a pseudocódigo), 36 (reconstruir y probar igualdad)
-**Time:** ~150 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, C, ensamblador x86-64, Java (un script de Ghidra)
+**Prerrequisitos:** Fase 13 · 33 (desensamblado y flujo de control), 34 (elevación a pseudocódigo), 36 (reconstruir y probar igualdad)
+**Tiempo:** ~150 minutos
 
 ## Objetivos de aprendizaje
 
@@ -355,7 +355,7 @@ La verificación debe probar:
 - las tablas de símbolos dan las cuatro funciones con tamaños 46, 118, 66, 39 en `-O0`, 16, 46, 31, 63 en `-O1` y 16, 46, 140, 63 en `-O2`
 - los registros `.rela.text` del objeto `-O1` se describen tal como los imprime `llvm-objdump -r`
 - cada instrucción listada cae dentro de la extensión de su símbolo y sus bytes coinciden con el objeto, y un byte cambiado lanza un error
-- `total` en `-O1` tiene cinco bloques, cinco aristas y un self loop, y su cadena de forma es determinista
+- `total` en `-O1` tiene cinco bloques, cinco aristas y un bucle sobre el mismo nodo, y su cadena de forma es determinista
 - `grade` en `-O0` recupera cinco destinos de tabla de saltos desde `.rela.rodata` y tiene ocho bloques y once aristas
 - sin la tabla, `grade` en `-O0` alcanza 82 bytes en cuatro bloques
 - `percent_change` en `-O0` y `grade_label` en `-O1` tienen la misma forma de cuatro bloques

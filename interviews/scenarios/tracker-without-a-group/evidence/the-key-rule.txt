@@ -4,4 +4,4 @@ lines: 46-46
 lang: text
 note: El launcher imprime el comando completo en el log, así que la key no debe estar en él.
 ---
-For an online run, leave out `--wandb-mode offline`. Keep the key out of the command line, because commands go to the shell history and the process list. Put `WANDB_API_KEY=<your key>` in a file that only you can read, such as `~/miles-lab/wandb.env` with mode 600, and add `--env-file ~/miles-lab/wandb.env` to the `docker run` line. Do not put the key in `MILES_EXTRA_ARGS`, because the launcher prints the full command in the log.
+Para una ejecución online, omite `--wandb-mode offline`. Mantén la key fuera de la línea de comandos, porque los comandos van al historial del shell y a la lista de procesos. Pon `WANDB_API_KEY=<tu key>` en un archivo que solo tú puedas leer, como `~/miles-lab/wandb.env` con modo 600, y agrega `--env-file ~/miles-lab/wandb.env` a la línea de `docker run`. No pongas la key en `MILES_EXTRA_ARGS`, porque el launcher imprime el comando completo en el log.

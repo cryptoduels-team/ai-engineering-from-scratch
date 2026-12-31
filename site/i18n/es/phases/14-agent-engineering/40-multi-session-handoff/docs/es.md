@@ -2,10 +2,10 @@
 
 > La sesión va a terminar. El trabajo no. El paquete de traspaso es el artefacto que convierte «el agente trabajó una hora» en «la siguiente sesión es productiva en el primer minuto». Constrúyelo a propósito, no como algo que se deja para el final.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 34 (Memoria del repo), Fase 14 · 38 (Verificación), Fase 14 · 39 (Revisor)
-**Time:** ~50 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 34 (Memoria del repo), Fase 14 · 38 (Verificación), Fase 14 · 39 (Revisor)
+**Tiempo:** ~50 minutos
 
 ## Objetivos de aprendizaje
 
@@ -29,7 +29,7 @@ flowchart LR
   Review[review_report.json] --> Generator
   Feedback[feedback_record.jsonl] --> Generator
   Generator --> Handoff[handoff.md + handoff.json]
-  Handoff --> Next[Next Session]
+  Handoff --> Next[Siguiente sesión]
 ```
 
 ### Los siete campos que todo traspaso lleva

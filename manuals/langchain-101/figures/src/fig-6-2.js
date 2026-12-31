@@ -31,8 +31,8 @@ const KEYS = ['subjects', 'jokes', 'best', 'log'];
 
 module.exports = figure('fig-6-2', {
   height: 480,
-  title: 'El grafo de chistes y una run',
-  desc: `Arriba está el grafo del capture: __start__ a plan, luego tres flechas Send de plan a tres tareas write_joke para ${subjects.join(', ')} en un step, luego aristas plain a pick. pick devuelve un Command con best igual a "${pick.write.best}" y goto ${goto}, así que ${goto} corre y luego __end__. El nodo ${skipped.join(' y ')}, el otro destino de pick, no corrió. Abajo está una tabla de lo que cada nodo escribió en el state en cada uno de los ${step} steps, leída del stream de updates: plan escribió subjects, cada write_joke escribió un chiste, operator.add unió los tres en una lista de ${final.jokes.length}, y pick escribió best. La key log termina con ${final.log.length} entradas.`,
+  title: 'El grafo de chistes y una ejecución',
+  desc: `Arriba está el grafo de la captura: __start__ a plan, luego tres flechas Send de plan a tres tareas write_joke para ${subjects.join(', ')} en un paso, luego aristas simples a pick. pick devuelve un Command con best igual a "${pick.write.best}" y goto ${goto}, así que ${goto} corre y luego __end__. El nodo ${skipped.join(' y ')}, el otro destino de pick, no corrió. Abajo está una tabla de lo que cada nodo escribió en el estado en cada uno de los ${step} pasos, leída del stream de updates: plan escribió subjects, cada write_joke escribió un chiste, operator.add unió los tres en una lista de ${final.jokes.length}, y pick escribió best. La key log termina con ${final.log.length} entradas.`,
 }, f => {
   const start = f.box({ x: 12, y: 76, w: 74, h: 40, hue: 'grey', title: '__start__', titleSize: 11.5, pad: 4 });
   const plan = f.box({ x: 104, y: 76, w: 66, h: 40, hue: 'indigo', title: 'plan', sub: 'step 1', pad: 4 });
@@ -53,7 +53,7 @@ module.exports = figure('fig-6-2', {
   f.path('M534 56 H546 V90 H559', { style: 'call' });
   f.path('M534 144 H546 V102 H559', { style: 'call', hue: 'grey' });
 
-  f.kicker(20, 186, 'qué escribió cada step en el state');
+  f.kicker(20, 186, 'qué escribió cada paso en el estado');
   Object.entries(COL).forEach(([n, x]) => {
     f.text(x, 210, `step ${n}`, { size: 11, anchor: 'middle', weight: 700, hue: 'amber' });
     f.rule(x - 60, 216, x - 60, 418, { hue: 'ink-mute', opacity: 0.3 });
@@ -73,11 +73,11 @@ module.exports = figure('fig-6-2', {
     });
     if (key === 'jokes') {
       f.arrow([COL[2] + 60, y + 20], [COL[3] - 30, y + 20], { style: 'write' });
-      f.text(COL[3] - 24, y + 16, `operator.add: ${final.jokes.length} items`, { size: 11, hue: 'teal', weight: 700, knock: true });
-      f.text(COL[3] - 24, y + 30, 'una lista en el state', { size: 11, serif: true, hue: 'ink-soft', knock: true });
+      f.text(COL[3] - 24, y + 16, `operator.add: ${final.jokes.length} elementos`, { size: 11, hue: 'teal', weight: 700, knock: true });
+      f.text(COL[3] - 24, y + 30, 'una lista en el estado', { size: 11, serif: true, hue: 'ink-soft', knock: true });
     }
     y += lines * 20 + 14;
   }
-  f.text(20, 450, `Tres writes a jokes en un step se unieron en una lista. La key log termina con ${final.log.length} entradas.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 450, `Tres escrituras a jokes en un paso se unieron en una lista. La llave log termina con ${final.log.length} entradas.`, { size: 11, serif: true, hue: 'ink-soft' });
   f.text(20, 468, 'Cada celda teal es un valor que devolvió un nodo, leído del stream de updates.', { size: 11, serif: true, hue: 'ink-soft' });
 });

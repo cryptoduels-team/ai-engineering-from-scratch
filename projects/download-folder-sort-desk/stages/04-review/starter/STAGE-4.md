@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 4: Export a reviewed filing plan for a file manager. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 4: Exporta un plan de archivo revisado para un gestor de archivos. Consulta la lección de la etapa y API.md.

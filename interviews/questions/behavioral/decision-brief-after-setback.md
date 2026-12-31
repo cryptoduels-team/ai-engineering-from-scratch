@@ -44,16 +44,16 @@ El brief es para alguien que no necesita el detalle de implementación:
 
 Pido a un par que represente a un stakeholder afectado y cuestione un tradeoff, y registro si la objeción cambia la recomendación. El role-play queda etiquetado; no puede sustituir el acuerdo del stakeholder real.
 
-### Cierra el loop
+### Cierra el bucle
 
 Recomiendo continuar, cambiar o detenerme contra criterios declarados de antemano. Si la evidencia es inconclusa, nombro la observación faltante y el siguiente test acotado. La respuesta del dueño de la decisión entra al registro, o queda pendiente si no se dio ninguna. La revisión humana y el tiempo de corrección cuentan como parte del workflow: una respuesta más rápida del modelo puede volver la tarea completa más lenta o más difícil de confiar.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué incluir una opción de no construir siempre que sea creíble? Expected: acotar el workflow o mantener un paso manual puede ser la mejor decisión; sin esa opción el brief solo pide permiso para continuar.
-- **Nivel 3:** ¿Qué va junto a cada número en la comparación de resultados? Expected: los conteos de muestra, las exclusiones y los enlaces de evidencia, con la misma definición de métrica y ventanas comparables para baseline y seguimiento.
-- **Nivel 4:** Un walkthrough simulado pasó cada paso. ¿Qué afirmación puedes hacer? Expected: solo una afirmación de aprendizaje acotado; el comportamiento real no observado de usuarios queda como una brecha nombrada con la siguiente observación necesaria para cerrarla.
-- **Nivel 4:** ¿Cómo conviertes el contratiempo en un cambio en cómo entrega el equipo? Expected: elige una mejora de proceso con dueño y fecha de revisión, luego mantenla, revísala o retírala con evidencia.
+- **Nivel 3:** ¿Por qué incluir una opción de no construir siempre que sea creíble? Esperado: acotar el workflow o mantener un paso manual puede ser la mejor decisión; sin esa opción el brief solo pide permiso para continuar.
+- **Nivel 3:** ¿Qué va junto a cada número en la comparación de resultados? Esperado: los conteos de muestra, las exclusiones y los enlaces de evidencia, con la misma definición de métrica y ventanas comparables para referencia y seguimiento.
+- **Nivel 4:** Un walkthrough simulado pasó cada paso. ¿Qué afirmación puedes hacer? Esperado: solo una afirmación de aprendizaje acotado; el comportamiento real no observado de usuarios queda como una brecha nombrada con la siguiente observación necesaria para cerrarla.
+- **Nivel 4:** ¿Cómo conviertes el contratiempo en un cambio en cómo entrega el equipo? Esperado: elige una mejora de proceso con dueño y fecha de revisión, luego mantenla, revísala o retírala con evidencia.
 
 ## Respuestas equivocadas
 

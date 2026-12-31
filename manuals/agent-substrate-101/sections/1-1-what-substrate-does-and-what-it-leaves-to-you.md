@@ -1,8 +1,8 @@
 # Qué hace Substrate, y qué te deja a ti
 
-> Substrate ejecuta muchos actores con estado sobre unos pocos pods worker y restaura uno cuando llega una petición, y te deja a ti la llamada de suspensión, el tamaño del pool, y el trabajo de GPU.
+> Substrate ejecuta muchos actores con estado sobre unos pocos pods worker, y te deja la llamada de suspensión, el tamaño del pool, y el trabajo de GPU.
 
-Ejecutas un pod por cada sesión de agente. La mayoría de las sesiones esperan a una persona o a un modelo, y cada pod en espera sigue sosteniendo su CPU y su memoria. Si eliminas el pod, la sesión pierde su memoria. Si conservas el pod, pagas por un proceso que no hace nada.
+Ejecutas un pod por cada sesión de agente. La mayoría de las sesiones esperan a una persona o a un modelo. Cada pod en espera sigue sosteniendo su CPU y su memoria. Si eliminas el pod, la sesión pierde su memoria. Si conservas el pod, pagas por un proceso que no hace nada.
 
 Al terminar esta sección puedes decir qué hace Agent Substrate sobre ese problema y nombrar los trabajos que te deja. También puedes encontrar la sección que demuestra cada una de nuestras ocho posiciones.
 
@@ -48,21 +48,21 @@ El proyecto declara que mantiene esta API compatible desde v1.0.0 {{docs}}. Esa 
 
 Substrate no suspende un actor inactivo. No tiene temporizador de inactividad. Un actor que recibió una petición se queda en `ACTOR_STATE_RUNNING` y sostiene su worker hasta que un llamador envía `SuspendActor`.
 
-**Medimos** esto en un guest de servidor x86 con 24 vCPU y 47 GB, en un solo run. Enviamos cinco peticiones a `my-counter-1` y luego no enviamos nada durante 900 s. Leímos el estado cada 15 s, y las 60 muestras fueron `ACTOR_STATE_RUNNING`.
+**Medimos** esto en un guest de servidor x86 con 24 vCPU y 47 GB, en una sola ejecución. Enviamos cinco peticiones a `my-counter-1` y luego no enviamos nada durante 900 s. Leímos el estado cada 15 s, y las 60 muestras fueron `ACTOR_STATE_RUNNING`.
 
-La página de quickstart del proyecto dice que un actor inactivo se suspende por ti. La guía de API del mismo proyecto dice que no {{docs}}. Nuestro run coincide con la guía de API. Si planificas capacidad desde la frase del quickstart, tu pool se llenará de actores inactivos.
+La página de quickstart del proyecto dice que un actor inactivo se suspende por ti. La guía de API del mismo proyecto dice que no {{docs}}. Nuestra ejecución coincide con la guía de API. Si planificas capacidad desde la frase del quickstart, tu pool se llenará de actores inactivos.
 
-El programa que controla al actor tiene ese trabajo. kagent lo toma: en nuestro run con kagent, 98 de 98 turnos terminaron con un suspend. [La sección 7.1](#s-kagent-on-substrate) muestra ese run. Si escribes tu propio harness, la llamada de suspend es parte de tu harness.
+El programa que controla al actor se encarga de suspenderlo. En nuestra prueba con kagent, 98 de 98 turnos terminaron con una suspensión. [La sección 7.1](#s-kagent-on-substrate) muestra esa ejecución. Si implementas tu propio controlador, debes incluir la llamada de suspensión.
 
 ### El tamaño del pool
 
 Substrate no tiene autoscaler {{code}}. Un WorkerPool tiene un campo `spec.replicas` y un subrecurso de escala, así que un autoscaler de Kubernetes puede cambiarlo. Nada en Substrate lo hace. Cuando todos los workers están llenos, una petición para un actor más espera y luego falla.
 
-**Medimos** ese fallo en el mismo guest, en ocho peticiones a cuatro actores de un run. Cada petición esperó 5.06 s en la mediana (n=8) y luego devolvió 503 con el texto `no worker has room for the actor`. [La sección 4.4](#s-request-parking) explica la espera, y [la sección 4.5](#s-sizing-a-pool) dimensiona un pool.
+**Medimos** ese fallo en el mismo guest, en ocho peticiones a cuatro actores de una ejecución. Cada petición esperó 5.06 s en la mediana (n=8) y luego devolvió 503 con el texto `no worker has room for the actor`. [La sección 4.4](#s-request-parking) explica la espera, y [la sección 4.5](#s-sizing-a-pool) dimensiona un pool.
 
 ### Trabajo de GPU
 
-Substrate v1.0.0 no le da un GPU a un actor. La guía de API marca los dispositivos como no soportados por ahora {{docs}}, así que esta edición no tiene run con GPU. Mantén la inferencia de modelos en un sistema de serving, y deja que el actor la llame a través de una política de egress.
+Substrate v1.0.0 no le da un GPU a un actor. La guía de API marca los dispositivos como no soportados por ahora {{docs}}, así que esta edición no tiene run con GPU. Mantén la inferencia de modelos en un sistema de serving. Deja que el actor la llame a través de una política de egress.
 
 ### Recuperación
 
@@ -72,17 +72,19 @@ Substrate marca un actor como crashed, y luego espera por ti. Un actor crashed d
 
 Substrate tampoco mueve un actor fuera de un nodo que se detiene.
 
-**Medimos** esto en un segundo guest de servidor x86 (16 vCPU, 23 GB), en un cluster con dos nodos worker, un run por cada caso. Un actor suspendido tenía su snapshot en el object store. Se quedó en `ACTOR_STATE_RESUMING` en el nodo detenido durante 5 min 33 s desde su primera petición. Estuvo crashed 5 min 44 s después del comando de parada. Un actor running leyó `ACTOR_STATE_RUNNING` durante los 10 minutos de nuestra sonda. El otro nodo tenía workers libres todo el tiempo, y [la sección 4.3](#s-placement) tiene los cuatro casos.
+**Medimos** cada caso una vez en otra máquina virtual x86 (16 vCPU, 23 GB). El clúster tenía dos nodos de trabajo. Un actor suspendido tenía su instantánea en el almacén de objetos. Permaneció en `ACTOR_STATE_RESUMING` en el nodo detenido durante 5 min 33 s desde su primera solicitud. Pasó al estado de fallo 5 min 44 s después del comando de parada.
 
-**Medimos** 13 casos más en el mismo guest (16 vCPU, 23 GB), uno cada uno, para encontrar lo que puede hacer un operador. Ningún actor salió del nodo detenido por sí solo. Un `revert` liberó un actor en 7.1 s, y solo para un actor que estaba suspendido con `--mode sync` y no había recibido petición. En los otros casos un `revert` durante la caída dejó al actor en `ACTOR_STATE_REVERTING` hasta que el nodo volvió. Un actor nuevo de un tag que habíamos creado antes de la parada sirvió una petición 1.2 s después del comando de creación. Así que la recuperación ante pérdida de nodo es tuya, y [la sección 8.2](#s-when-a-dependency-is-down) tiene el runbook.
+El actor activo indicó `ACTOR_STATE_RUNNING` durante los 10 minutos de observación. El otro nodo siempre tuvo capacidad libre. [La sección 4.3](#s-placement) recoge los cuatro casos.
+
+**Medimos** 13 casos más en el mismo guest (16 vCPU, 23 GB), uno cada uno, para encontrar lo que puede hacer un operador. Ningún actor salió del nodo detenido por sí solo. Un `revert` liberó un actor en 7.1 s, y solo para un actor que estaba suspendido con `--mode sync` y no había recibido petición. En los otros casos un `revert` durante la caída dejó al actor en `ACTOR_STATE_REVERTING` hasta que el nodo volvió. Un actor nuevo de un tag creado antes de la parada sirvió una petición 1.2 s después del comando de creación. Así que la recuperación ante pérdida de nodo es tuya, y [la sección 8.2](#s-when-a-dependency-is-down) tiene el runbook.
 
 Substrate tampoco tiene opinión sobre el agente. No elige un modelo, ejecuta una herramienta, ni guarda una conversación. Eso pertenece al harness.
 
 ## Nuestras ocho posiciones
 
-Cada posición viene de un run en nuestros propios clusters. La tabla es el mapa de este manual.
+Cada posición viene de una ejecución en nuestros propios clusters. La tabla es el mapa de este manual.
 
-**Medimos** cada número de esta tabla en dos guests de servidor x86, un run cada uno salvo que la sección diga más. La sección de la última columna nombra la máquina y el conteo. Los guests son máquinas distintas, así que no compares un número de una fila contra un número de otra.
+**Medimos** los valores de la tabla en dos máquinas virtuales x86. Salvo indicación contraria, hicimos una ejecución por máquina. La sección de la última columna identifica la máquina y el número de mediciones. Como las máquinas son distintas, no compares las cifras de filas diferentes.
 
 | Posición | El número detrás de ella | Sección |
 |---|---|---|
@@ -99,9 +101,9 @@ Lee las posiciones como una lista de cosas que comprobar en tu propio cluster. T
 
 ## Lo que dice el sitio del proyecto, y lo que medimos
 
-El sitio del proyecto, ate.dev, llegó a la versión 1.0 con el release. Lo leímos el 2026-11-12. Sus páginas de documentación están construidas con los mismos archivos que el tag del release, y no encontramos diferencia en el contenido {{docs}}. Su primera página hace afirmaciones cortas, algunas con números y ninguna con condiciones. La tabla pone cada afirmación junto a nuestro resultado.
+El sitio del proyecto, ate.dev, llegó a la versión 1.0 con el release. Lo leímos el 2026-11-12. Sus páginas de documentación usan los mismos archivos que el tag del release. No encontramos diferencia en el contenido {{docs}}. Su primera página hace afirmaciones cortas, algunas con números y ninguna con condiciones. La tabla pone cada afirmación junto a nuestro resultado.
 
-**Medimos** cada resultado de esta tabla en guests de servidor x86, un run cada uno salvo que la sección diga más. La sección de la última columna nombra la máquina y el conteo.
+**Medimos** cada resultado de esta tabla en guests de servidor x86, una ejecución cada uno salvo que la sección diga más. La sección de la última columna nombra la máquina y el conteo.
 
 | El sitio dice | Nuestro resultado | Sección |
 |---|---|---|
@@ -114,13 +116,13 @@ El sitio del proyecto, ate.dev, llegó a la versión 1.0 con el release. Lo leí
 | Sin acceso de entrada sin autenticación | Confirmado para los dos puertos del actor en ambos dataplanes. El puerto de stats del router agentgateway respondió `/metrics` sin credenciales. | [6.1](#s-the-router-and-ingress) |
 | Sin acceso de salida sin una política | Confirmado. Un nombre recibe `NXDOMAIN`, y una IP recibe un reset o un 403. | [6.2](#s-egresspolicy-and-default-deny) |
 | El actor no sostiene el secreto | Confirmado para el intercambio del placeholder. Un upstream que devuelve sus headers de petición le da el secreto al actor. | [6.5](#s-credential-injection) |
-| `500+/s` activaciones de suspend y resume | No reproducido en un nodo. Un nodo con 24 vCPU completó 32 a 39 resumes por segundo, con 50 a 300 a la vez, en dos runs. El control plane no fue el límite, y nuestra lectura lo pone en los restores de gVisor en el nodo. Un run en más nodos está planeado para la próxima edición, así que esto aún no es un resultado para un cluster más grande. | [4.5](#s-sizing-a-pool) |
+| `500+/s` activaciones de suspend y resume | No reproducido en un nodo. Un nodo con 24 vCPU completó 32 a 39 resumes por segundo, con 50 a 300 a la vez, en dos ejecuciones. El control plane no fue el límite, y nuestra lectura lo pone en los restores de gVisor en el nodo. Una ejecución en más nodos está planeado para la próxima edición, así que esto aún no es un resultado para un cluster más grande. | [4.5](#s-sizing-a-pool) |
 | `10×` la densidad de los runtimes de contenedores | Planeado para la próxima edición. Hasta ahora: un actor suspendido usó 0 workers y 12.9 MB de disco del nodo, y un worker inactivo usó 16.7 MB de memoria. No lo comparamos con ningún runtime de contenedores. | [4.5](#s-sizing-a-pool) |
 | Millones de agentes | Planeado para la próxima edición, en más de un nodo. Hasta ahora: con 10,750 filas de actores en un nodo, la base de datos tenía 20 MB y un resume simple tomó los mismos 0.36 s. | [4.5](#s-sizing-a-pool) |
-| El estado del worker se limpia entre runs | Planeado para la próxima edición. La página de seguridad lista esta garantía como en progreso. | ninguna sección |
+| El estado del worker se limpia entre ejecuciones | Planeado para la próxima edición. La página de seguridad lista esta garantía como en progreso. | ninguna sección |
 | Los JWT se federan con cada proveedor de nube | Decodificamos un token. La federación está planeada para la próxima edición. | [5.3](#s-actor-jwts) |
 
-Tres afirmaciones coinciden con nuestros runs tal como están escritas. Cuatro se sostienen bajo una condición que el sitio no declara. Dos no coincidieron con lo que vimos. Una no la reproducimos en un nodo, y cuatro están planeadas para la próxima edición. Las dos que no coincidieron son las que hay que planificar. Debes enviar el suspend, y debes actuar cuando un nodo se detiene.
+Tres afirmaciones coinciden con nuestras ejecuciones tal como están escritas. Cuatro se sostienen bajo una condición que el sitio no declara. Dos no coincidieron con lo que vimos. Una no la reproducimos en un nodo, y cuatro están planeadas para la próxima edición. Las dos que no coincidieron son las que hay que planificar. Debes enviar el suspend, y debes actuar cuando un nodo se detiene.
 
 ## Cuándo esta es la herramienta equivocada
 

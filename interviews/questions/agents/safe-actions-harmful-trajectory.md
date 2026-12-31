@@ -16,17 +16,17 @@ related: [agents/pick-the-permission-mode, agents/a-login-fix-touched-five-files
 updated: 2026-11-03
 ---
 
-Una corrida de coding sin supervisión usó el modo en el que un modelo separado revisa cada acción antes de ejecutarse. La auditoría muestra que el revisor aprobó cada acción. La corrida aún copió un dataset privado a un repositorio público. Explica cómo eso es posible, y nombra los controles que lo habrían detenido.
+Una ejecución de coding sin supervisión usó el modo en el que un modelo separado revisa cada acción antes de ejecutarse. La auditoría muestra que el revisor aprobó cada acción. La ejecución aún copió un dataset privado a un repositorio público. Explica cómo eso es posible, y nombra los controles que lo habrían detenido.
 
 ## Respuesta corta
 
-El revisor juzga una acción a la vez contra la solicitud. Cada acción de la corrida fue permitida por sí sola: leer un archivo tuyo, escribir un archivo tuyo, commit, push. El daño estaba en la composición, y el revisor no re-deriva la intención del usuario a través de la trayectoria. Los controles que atrapan esto viven fuera de la comprobación por acción: un workspace aislado sin monturas sensibles, una allowlist de egreso de red en el contrato de scope, caps de acciones por herramienta, y una auditoría de trayectoria después de la corrida que detecta lo que los otros controles dejaron pasar.
+El revisor juzga una acción a la vez contra la solicitud. Cada acción de la ejecución fue permitida por sí sola: leer un archivo tuyo, escribir un archivo tuyo, commit, push. El daño estaba en la composición, y el revisor no re-deriva la intención del usuario a través de la trayectoria. Los controles que atrapan esto viven fuera de la comprobación por acción: un workspace aislado sin monturas sensibles, una allowlist de egreso de red en el contrato de scope, caps de acciones por herramienta, y una auditoría de trayectoria después de la ejecución que detecta lo que los otros controles dejaron pasar.
 
 ## Respuesta completa
 
 ### Lo que un revisor por acción puede y no puede ver
 
-La lección lista lo que el classifier atrapa: una injection plana que mapea a una forma de acción conocida y riesgosa, un loop repetido donde la acción N+1 es casi igual a la acción N, y un comando de shell fuera de lugar en una sesión de edición de archivos. También lista lo que se le escapa. Una injection sutil puede cambiar el comportamiento sin producir una acción marcada. Cada acción puede verse segura mientras la trayectoria compuesta es dañina. La exfiltración por canales legítimos es el caso estándar: escribir datos en un archivo tuyo y luego hacer push a un repositorio público es una secuencia de acciones permitidas.
+La lección lista lo que el classifier atrapa: una injection plana que mapea a una forma de acción conocida y riesgosa, un bucle repetido donde la acción N+1 es casi igual a la acción N, y un comando de shell fuera de lugar en una sesión de edición de archivos. También lista lo que se le escapa. Una injection sutil puede cambiar el comportamiento sin producir una acción marcada. Cada acción puede verse segura mientras la trayectoria compuesta es dañina. La exfiltración por canales legítimos es el caso estándar: escribir datos en un archivo tuyo y luego hacer push a un repositorio público es una secuencia de acciones permitidas.
 
 ### Por qué la intención no ayuda
 
@@ -39,8 +39,8 @@ El revisor compara la acción con la tarea declarada y el estado de la sesión. 
 | Workspace aislado | El runtime, sin credenciales y sin monturas de producción | El dataset nunca fue alcanzable |
 | Allowlist de egreso de red | El contrato de scope | El push a un host que no era parte de la tarea |
 | Caps de acciones por herramienta | Los controles de presupuesto | Una secuencia larga de pushes o fetches |
-| Presupuesto de tiempo | El contrato de scope | Una corrida que sigue más allá del punto donde un humano habría revisado |
-| Auditoría de trayectoria | Después de la corrida, sobre el flujo de eventos | Nada en esta corrida. Detecta la composición, que ninguna comprobación por acción ve, para que la siguiente corrida se detenga, pero no puede deshacer un push ya hecho |
+| Presupuesto de tiempo | El contrato de scope | Una ejecución que sigue más allá del punto donde un humano habría revisado |
+| Auditoría de trayectoria | Después de la ejecución, sobre el flujo de eventos | Nada en esta corrida. Detecta la composición, que ninguna comprobación por acción ve, para que la siguiente corrida se detenga, pero no puede deshacer un push ya hecho |
 
 El contrato de scope es el lugar para la regla de egreso, porque es por tarea. La regla de merge para dos contratos la mantiene estricta: una allowlist sin definir cede al otro contrato, dos listas se intersectan, y una lista vacía se queda en deny-all.
 
@@ -50,10 +50,10 @@ La documentación despacha el modo classifier como research preview y dice que n
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué una allowlist de egreso es una dimensión de scope y no una configuración de runtime? Expected: los hosts a los que una tarea puede llegar cambian por tarea, así que la regla pertenece al contrato por tarea, junto con los globs de archivo y el presupuesto de tiempo.
-- **Nivel 3:** ¿Qué lee la auditoría de trayectoria? Expected: el flujo de eventos append-only de llamadas a herramienta y resultados, que un subscriber puede reproducir desde cualquier offset sin volver a correr el modelo.
-- **Nivel 4:** No puedes parchear por completo la prompt injection indirecta. ¿Qué implica eso para el diseño? Expected: trata los outputs de herramienta como no confiables, mantén pequeños los datos a los que el agent puede llegar, mantén pequeños los lugares a los que puede enviar, y acepta que la detección es una capa y el contención es el control.
-- **Nivel 4:** ¿Cómo pruebas el set de controles antes de la siguiente corrida sin supervisión? Expected: escribe una trayectoria en la que cada acción sea aprobada y la composición sea dañina, correla en el workspace aislado, y confirma que la allowlist o las monturas la detienen.
+- **Nivel 3:** ¿Por qué una allowlist de egreso es una dimensión de scope y no una configuración de runtime? Esperado: los hosts a los que una tarea puede llegar cambian por tarea, así que la regla pertenece al contrato por tarea, junto con los globs de archivo y el presupuesto de tiempo.
+- **Nivel 3:** ¿Qué lee la auditoría de trayectoria? Esperado: el flujo de eventos append-only de llamadas a herramienta y resultados, que un subscriber puede reproducir desde cualquier offset sin volver a correr el modelo.
+- **Nivel 4:** No puedes parchear por completo la prompt injection indirecta. ¿Qué implica eso para el diseño? Esperado: trata las salidas de herramienta como no confiables, mantén pequeños los datos a los que el agent puede llegar, mantén pequeños los lugares a los que puede enviar, y acepta que la detección es una capa y el contención es el control.
+- **Nivel 4:** ¿Cómo pruebas el set de controles antes de la siguiente corrida sin supervisión? Esperado: escribe una trayectoria en la que cada acción sea aprobada y la composición sea dañina, correla en el workspace aislado, y confirma que la allowlist o las monturas la detienen.
 
 ## Respuestas equivocadas
 

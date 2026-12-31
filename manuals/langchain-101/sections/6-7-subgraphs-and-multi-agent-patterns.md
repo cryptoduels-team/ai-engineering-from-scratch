@@ -1,8 +1,8 @@
 # Subgrafos y patrones multi-agente
 
-> Un subgrafo comparte las claves de su padre y corre en su propio namespace, y toda su salida pasa por los reducers del padre, que pueden agregar entradas viejas dos veces.
+> Un subgrafo comparte las claves de su padre y corre en su namespace, y toda su salida pasa por los reducers del padre, que pueden duplicar entradas viejas.
 
-Construyes un grafo que revisa un borrador y lo agregas como nodo de un grafo más grande. El run funciona, pero el log de steps del padre sostiene la primera entrada dos veces. Nada en el subgrafo la escribió dos veces. El reducer del padre agregó toda la salida del subgrafo a su propia lista.
+Construyes un grafo que revisa un borrador y lo agregas como nodo de un grafo más grande. La ejecución funciona, pero el log de steps del padre sostiene la primera entrada dos veces. Nada en el subgrafo la escribió dos veces. El reducer del padre agregó toda la salida del subgrafo a su propia lista.
 
 Al terminar esta sección puedes agregar un grafo o un agente como nodo y leer el namespace de sus chunks. También puedes pausar dentro de él y elegir un patrón para varios agentes.
 
@@ -10,7 +10,7 @@ Al terminar esta sección puedes agregar un grafo o un agente como nodo y leer e
 
 **Subgrafo:** un grafo compilado usado como nodo de otro grafo. Cuando los dos schemas de estado comparten claves, el subgrafo lee y escribe las claves del padre.
 
-El grafo interno del kit pone en mayúsculas un texto y pregunta si el resultado está bien. El grafo externo agrega `!`, corre el grafo interno y termina. Los dos usan el schema `Inner`, cuya clave `steps` tiene el reducer `operator.add`:
+El grafo interno del kit escribe un texto en versal y pregunta si el resultado está bien. El grafo externo agrega `!`, corre el grafo interno y termina. Los dos usan el schema `Inner`, cuya clave `steps` tiene el reducer `operator.add`:
 
 ```listing
 title: el grafo interno y el grafo externo
@@ -49,7 +49,7 @@ caption: Lee cada columna de arriba hacia abajo. La caja punteada de la derecha 
 
 ## Namespaces
 
-**Namespace:** el camino de un run de subgrafo dentro de su padre, como `inner:<task id>`. Los chunks del stream, los checkpoints y el estado lo llevan.
+**Namespace:** el camino de una ejecución de subgrafo dentro de su padre, como `inner:<task id>`. Los chunks del stream, los checkpoints y el estado lo llevan.
 
 `stream(..., subgraphs=True)` entrega pares de un namespace y un chunk. El grafo raíz tiene el namespace vacío. El interrupt de `ask_ok` vino dos veces, una del subgrafo y otra de la raíz:
 
@@ -80,7 +80,7 @@ note: Los cuatro chunks del primer run, cortados al namespace y la primera clave
     "__interrupt__": [
 ```
 
-Mientras el run espera, `get_state(config, subgraphs=True)` muestra los dos niveles. El padre espera en el nodo `inner`, y el subgrafo espera en `ask_ok`. El estado de la tarea sostiene los valores dentro del subgrafo. Una reanudación con `"yes"` en el thread del padre llegó a `ask_ok` y terminó ambos grafos.
+Mientras la ejecución espera, `get_state(config, subgraphs=True)` muestra los dos niveles. El padre espera en el nodo `inner`, y el subgrafo espera en `ask_ok`. El estado de la tarea sostiene los valores dentro del subgrafo. Una reanudación con `"yes"` en el thread del padre llegó a `ask_ok` y terminó ambos grafos.
 
 ## La salida pasa por el reducer del padre
 
@@ -103,7 +103,7 @@ lang: json
 }
 ```
 
-`outer.prepare` aparece dos veces, y ningún nodo lo escribió dos veces. El subgrafo arrancó con `steps` fijado en `["outer.prepare"]` y agregó sus dos entradas. Devolvió las tres como su salida. El padre aplicó esa salida como una actualización, y `operator.add` la unió a la lista que ya sostenía `outer.prepare`. [La figura](#fig-6-7) sigue la lista a través del run.
+`outer.prepare` aparece dos veces, y ningún nodo lo escribió dos veces. El subgrafo arrancó con `steps` fijado en `["outer.prepare"]` y agregó sus dos entradas. Devolvió las tres como su salida. El padre aplicó esa salida como una actualización, y `operator.add` la unió a la lista que ya sostenía `outer.prepare`. [La figura](#fig-6-7) sigue la lista a través de la ejecución.
 
 ```figure
 id: fig-6-7
@@ -123,7 +123,7 @@ El `compile` de un subgrafo toma `checkpointer=None`, `True` o `False`. `None`, 
 
 ## Un agente como nodo
 
-Un grafo de `create_agent` es un grafo compilado, así que puede ser un nodo. El kit agrega un agente nombrado `adder` a un grafo con `MessagesState`. El stream con `subgraphs=True` mostró los tres runs de nodo del agente en su propio namespace, y luego un chunk para `adder` en la raíz:
+Un grafo de `create_agent` es un grafo compilado, así que puede ser un nodo. El kit agrega un agente nombrado `adder` a un grafo con `MessagesState`. El stream con `subgraphs=True` mostró las tres ejecuciones de nodo del agente en su namespace, y luego un chunk para `adder` en la raíz:
 
 ```listing
 title: un agente en un grafo padre
@@ -148,7 +148,7 @@ note: El primero y el último de cuatro chunks.
 }
 ```
 
-El lab de aprobaciones de [la sección 6.5](#s-human-in-the-loop-batched-and-per-call) también corrió un agente Qwen3 4B en modo per-call como subgrafo, 3 runs. Dos llamadas que necesitaban aprobación fueron respondidas una por una, y cada herramienta corrió una vez.
+El lab de aprobaciones de [la sección 6.5](#s-human-in-the-loop-batched-and-per-call) también corrió un agente Qwen3 4B en modo per-call como subgrafo, 3 ejecuciones. Dos llamadas que necesitaban aprobación fueron respondidas una por una, y cada herramienta corrió una vez.
 
 ## Patrones para varios agentes
 
@@ -156,7 +156,7 @@ La página multi-agente de las docs nombra cinco patrones: subagentes, `handoffs
 
 **Subagente:** un agente que otro agente llama como una herramienta. Quien llama solo ve el último mensaje del subagente.
 
-Deep Agents le da a cada agente una herramienta `task` que arranca un subagente. En el run del kit, el agente principal llamó `task` con una descripción que él escribió, y el subagente respondió en una frase:
+Deep Agents le da a cada agente una herramienta `task` que arranca un subagente. En la ejecución del kit, el agente principal llamó `task` con una descripción que él escribió, y el subagente respondió en una frase:
 
 ```listing
 title: la llamada task y su respuesta
@@ -189,9 +189,9 @@ La llamada a modelo del subagente fue la quinta de seis llamadas. Recibió dos m
 - **skills:** un agente con una herramienta `load_skill` que agrega una guía de dominio a su prompt.
 - **router:** un clasificador que envía peticiones paralelas a los agentes de dominio, y luego un agente sintetizador.
 
-Claude Haiku 5.5 corrió por la API desde el Mac. Qwen3 14B corrió en Ollama 0.31.1 en el mismo Mac, con temperature 0 y seed 42. Cada celda es un run por cada una de 30 tareas.
+Claude Haiku 5.5 corrió por la API desde el Mac. Qwen3 14B corrió en Ollama 0.31.1 en el mismo Mac, con temperature 0 y seed 42. Cada celda es una ejecución por cada una de 30 tareas.
 
-El Mac estaba compartido. El load average estuvo entre 2.7 y 9.1 en las seis muestras que registramos. El servidor Ollama estaba ocupado con otros jobs. Detuvimos un run de gpt-oss 20B antes de su primera tarea, así que no tiene fila.
+El Mac estaba compartido. El load average estuvo entre 2.7 y 9.1 en las seis muestras que registramos. El servidor Ollama estaba ocupado con otros jobs. Detuvimos una ejecución de gpt-oss 20B antes de su primera tarea, así que no tiene fila.
 
 | Patrón | Haiku pasó | Llamadas Haiku | Prompt tokens Haiku | Dólares Haiku | 14B pasó | Llamadas 14B | Prompt tokens 14B |
 |---|---|---|---|---|---|---|---|
@@ -211,7 +211,7 @@ claim: En una tarea chain los cinco patrones usaron 5 a 7 llamadas a modelo, y e
 caption: Cada caja es una llamada a modelo, numerada en orden, en el carril del agente que la hizo. Los triángulos marcan llamadas a herramienta. De capture/lab/summary/multiagent-mac.json.
 ```
 
-Una tarea con tres turnos de usuario muestra el costo de un patrón más claro. En `multi07` todos los patrones pasaron. El agente single hizo 9 llamadas a modelo y leyó 30.2k prompt tokens. El patrón de subagentes hizo 16 llamadas y leyó 72.6k, y el router hizo 18 llamadas. [La figura](#fig-6-7d) dibuja los cinco runs, con el inicio de cada turno de usuario.
+Una tarea con tres turnos de usuario muestra el costo de un patrón más claro. En `multi07` todos los patrones pasaron. El agente single hizo 9 llamadas a modelo y leyó 30.2k prompt tokens. El patrón de subagentes hizo 16 llamadas y leyó 72.6k, y el router hizo 18 llamadas. [La figura](#fig-6-7d) dibuja las cinco ejecuciones, con el inicio de cada turno de usuario.
 
 ```figure
 id: fig-6-7d
@@ -223,9 +223,9 @@ caption: Cada caja es una llamada a modelo, numerada en orden, en el carril del 
 
 En Qwen3 14B la imagen es distinta. El agente single pasó 22 de 30, y ningún patrón hizo mejor. Subagents pasó 17 y skills pasó 15. Ambos pasaron 0 de 6 tareas de archivos y 0 de 6 tareas multiturn. Subagents falló 13 tareas y skills falló 15, la mayoría con `wrong_final_state`. Los intervalos de las cinco celdas se solapan, así que solo esos ceros son claros.
 
-Cada celda de 14B es un run por tarea en un Mac compartido y cargado, así que un segundo run puede mover tareas individuales.
+Cada celda del modelo de 14B corresponde a una ejecución por tarea en un Mac compartido con carga alta. Al repetir la prueba, algunos resultados pueden cambiar.
 
-El wall time de 14B por tarea fue de 91 s a 315 s, y dice más sobre la carga que sobre el patrón.
+El wall time de 14B por tarea fue de 91 s a 315 s, y dice más de la carga que del patrón.
 
 
 

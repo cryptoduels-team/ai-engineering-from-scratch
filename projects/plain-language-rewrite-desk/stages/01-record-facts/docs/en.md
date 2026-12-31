@@ -1,61 +1,61 @@
-# Segment prose and record protected terms and facts
+# Segmenta la prosa y registra términos protegidos y hechos
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 1 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Separate paragraphs while recording the facts later revisions must preserve.
+Separa los párrafos y registra los hechos que las revisiones posteriores deben conservar.
 
-## Public contract
+## Contrato público
 
 ```typescript
 segmentProse(text:string,protectedTerms?:string[]):Paragraph[]
 ```
 
-Split at blank lines, trim each nonempty paragraph, assign p1,p2,... Return `{id,text,numbers,protectedTerms}`. Numbers are sorted literal numeric expressions with optional percent or common units km,cm,mm,ms,kg,m,s. Protected terms are case-sensitive exact strings present in that paragraph.
+Divide por líneas en blanco, recorta cada párrafo no vacío y asigna p1,p2,... Devuelve `{id,text,numbers,protectedTerms}`. Los números son expresiones numéricas literales ordenadas, con porcentaje opcional o unidades comunes km,cm,mm,ms,kg,m,s. Los términos protegidos son cadenas exactas sensibles a mayúsculas presentes en ese párrafo.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y las entradas originales de prueba. Cambia `main.ts`; la CLI ya viene provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-The paragraph `A projection uses 15%.` records numbers ["15%"] and protectedTerms ["projection"]. Blank lines create new identities; line wrapping alone does not.
+El párrafo `A projection uses 15%.` registra numbers ["15%"] y protectedTerms ["projection"]. Las líneas en blanco crean nuevas identidades; un simple salto de línea no lo hace.
 
 ```figure
 pj-plain-language-rewrite-desk-1
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py plain-language-rewrite-desk --init my-plain-language-rewrite-desk
 python3 scripts/project_test.py plain-language-rewrite-desk --stage 1 --path my-plain-language-rewrite-desk --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa en un espacio nuevo falla de forma intencionada con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Mantén las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar la demostración por sí sola no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Repeated numeric occurrences matter; use a multiset, not only a set. These checks cannot establish semantic equivalence.
+Las apariciones numéricas repetidas importan; usa un multiconjunto, no solo un conjunto. Estas comprobaciones no pueden establecer equivalencia semántica.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-plain-language-rewrite-desk
 node cli.ts sample.json output
 ```
 
-Accepted Markdown, a paragraph-level HTML comparison and revision-decisions.json. Open `output/report.html` and inspect the machine-readable companion files.
+Markdown aceptado, una comparación HTML por párrafos y revision-decisions.json. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add date and identifier extractors with explicit tests.
+Añade extractores de fechas e identificadores con pruebas explícitas.
 
-Scope: The baseline uses deterministic phrase substitutions and recorded author proposals. No live model adapter is shipped. Numeric, protected-term and definition checks are lexical safeguards, not a proof that every fact or nuance is preserved. The author reviews meaning.
+Alcance: La base usa sustituciones deterministas de frases y propuestas registradas por el autor. No se incluye ningún adaptador de modelo en vivo. Las comprobaciones de números, términos protegidos y definiciones son salvaguardas léxicas, no una prueba de que cada hecho o matiz se conserve. El autor revisa el significado.

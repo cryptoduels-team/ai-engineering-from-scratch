@@ -1,0 +1,78 @@
+{
+  "lesson": "29-moderation-systems-openai-perspective-llamaguard",
+  "title": "Sistemas de moderación — OpenAI, Perspective, Llama Guard",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué es omni-moderation-latest (2024) de OpenAI?",
+      "options": [
+        "Un endpoint de marcas de agua C2PA",
+        "Un clasificador de moderación basado en GPT-4o que procesa texto e imágenes en una sola llamada y devuelve un esquema de respuesta de 13 categorías (harassment, hate, self-harm, sexual, violence, illicit, con subcategorías), gratuito para la mayoría de los desarrolladores",
+        "Un modelo de recompensa de RLHF",
+        "Un modelo de frontera enfocado en el razonamiento"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estas NO es una de las categorías principales de primer nivel de OpenAI Moderation?",
+      "options": [
+        "election-interference",
+        "violence",
+        "self-harm",
+        "harassment"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son las tres capas del patrón estándar de moderación de 2026?",
+      "options": [
+        "Moderación de entrada (pre-generación), moderación de salida (post-generación), moderación personalizada (reglas del dominio)",
+        "Telescópico / periscópico / microscópico",
+        "Sonda / detector / harness",
+        "Tokenizador / modelo / detokenizador"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué está diseñado para puntuar principalmente Perspective API (Google Jigsaw)?",
+      "options": [
+        "La recompensa por encima de la satisfacción del usuario",
+        "La calidad del razonamiento",
+        "La fuerza de la marca de agua",
+        "La toxicidad (con subdimensiones severe-toxicity, insult, profanity, threat e identity-attack) como línea base de moderación de contenido de la era anterior a los LLM"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es un modo de falla de la moderación solo de entrada?",
+      "options": [
+        "No detecta fallas en la salida del modelo ni alucinaciones; los ataques de codificación (lecciones 12-14) pueden eludir por completo los clasificadores de entrada",
+        "No puede ejecutarse en GPU",
+        "Siempre bloquea contenido legítimo",
+        "Elimina la necesidad de clasificadores de salida"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la descontinuación de Azure Content Moderator y su destino de migración?",
+      "options": [
+        "Se integró en Llama Guard 4",
+        "Fue reemplazada por Perspective API",
+        "Descontinuada en febrero de 2024, retirada el 15 de marzo de 2027; el destino de migración es Azure AI Content Safety (basado en LLM, integrado con Azure OpenAI)",
+        "Descontinuada de inmediato, sin reemplazo"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

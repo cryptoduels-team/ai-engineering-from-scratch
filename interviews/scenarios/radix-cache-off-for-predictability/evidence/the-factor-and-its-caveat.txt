@@ -4,12 +4,12 @@ lines: 86-94
 lang: text
 note: Los dos párrafos bajo la tabla acotan el factor.
 ---
-| Shared prompt | Median TTFT, cache on | Median TTFT, cache off | Output tok/s, cache on | Output tok/s, cache off |
+| Prompt compartido | TTFT mediano, caché encendida | TTFT mediano, caché apagada | Salida tok/s, caché encendida | Salida tok/s, caché apagada |
 |---|---|---|---|---|
 | 0 | 349 ms | 379 ms | 113.56 | 113.33 |
 | 1,024 | 462 ms | 2,202 ms | 105.76 | 70.15 |
 | 4,096 | 479 ms | 14,706 ms | 88.87 | 20.80 |
 
-The median SM clock was 1,440 MHz with the cache and 930 MHz without it at 4,096 shared tokens. Every seed of the run without the cache stayed under our floor of 1,000 MHz.
+El reloj SM mediano fue de 1,440 MHz con la caché y de 930 MHz sin ella con 4,096 tokens compartidos. Cada seed de la ejecución sin la caché se quedó debajo de nuestro piso de 1,000 MHz.
 
-**We measured** a 30.7 times shorter median wait and 4.3 times the throughput at 4,096 shared tokens. Treat both factors as upper bounds. The run without the cache had a thermal throttle flag in 62 percent of its samples and a 35 percent lower clock. A cool card would shrink the factor, but a 35 percent clock gap cannot explain a factor of 30. With no shared prompt, the median TTFT differed by 8 percent, inside the seed spread, and the throughput was the same.
+**Medimos** una espera mediana 30.7 veces más corta y un rendimiento 4.3 veces mayor con 4,096 tokens compartidos. Toma ambos factores como límites superiores. La ejecución sin la caché tuvo una bandera de throttle térmico en el 62 por ciento de sus muestras. Su reloj fue un 35 por ciento más bajo. Una tarjeta fría reduciría el factor, pero una brecha de reloj del 35 por ciento no puede explicar un factor de 30. Sin prompt compartido, el TTFT mediano diferó en un 8 por ciento, dentro de la dispersión entre seeds, y el rendimiento fue el mismo.

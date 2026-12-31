@@ -50,12 +50,12 @@ La puntuación del ejemplo multiplica impacto e incertidumbre y luego suma irrev
 
 ```mermaid
 flowchart LR
-  A[Assumptions] --> S[Score risk]
-  S --> H[Highest open risk]
-  H --> X[Cheapest decisive experiment]
-  X --> E{Evidence}
-  E -->|Supports| B[Bounded build]
-  E -->|Rejects| R[Reframe or stop]
+  A[Supuestos] --> S[Valorar el riesgo]
+  S --> H[Mayor riesgo pendiente]
+  H --> X[Experimento concluyente de menor costo]
+  X --> E{Evidencia}
+  E -->|Respalda| B[Desarrollo acotado]
+  E -->|Refuta| R[Replantear o detenerse]
 ```
 
 ## Diseñar un experimento, no un ritual de confirmación

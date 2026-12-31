@@ -46,7 +46,7 @@ El span marca una llamada al modelo como INTERNAL, no tiene padre, y usa un nomb
 |---|---|---|
 | `parentSpanId: ""` | un span huérfano; ningún backend puede mostrar qué paso del agente hizo la llamada | pasa el contexto del padre desde el span `invoke_agent` |
 | `kind: INTERNAL` | una llamada al modelo cruza una frontera de proceso | `CLIENT` |
-| `gen_ai.content.prompt` | texto de prompt con datos de cliente en un store que los operadores leen | capture apagado por default; almacena el contenido fuera y pon un reference id en el span |
+| `gen_ai.content.prompt` | texto de prompt con datos de cliente en un store que los operadores leen | capture apagado por defecto; almacena el contenido fuera y pon un reference id en el span |
 | `gen_ai.usage.prompt_tokens` | el attribute fue renombrado; los backends leen `gen_ai.usage.input_tokens` | usa el nombre actual y añade `gen_ai.usage.output_tokens` |
 | sin `gen_ai.provider.name` | los dashboards de costo y error no pueden dividir por proveedor | fíjalo en cada span de modelo |
 | sin `gen_ai.response.model` | con ruteo, el modelo servido puede diferir del alias solicitado | registra lo que devolvió el proveedor |
@@ -54,11 +54,11 @@ El span marca una llamada al modelo como INTERNAL, no tiene padre, y usa un nomb
 
 ### Por qué la línea del contenido es la que hay que pelear
 
-Las convenciones dicen que las instrumentaciones no deberían capturar entradas y salidas por default. El capture es opt-in mediante una variable de ambiente, y el patrón de producción almacena el contenido en tu propio log store y registra un puntero en el span. Un prompt con un número de tarjeta en un backend de traces es una fuga de datos con una política de retención que no escogiste.
+Las convenciones dicen que las instrumentaciones no deberían capturar entradas y salidas por defecto. El capture es opt-in mediante una variable de ambiente, y el patrón de producción almacena el contenido en tu propio log store y registra un puntero en el span. Un prompt con un número de tarjeta en un backend de traces es una fuga de datos con una política de retención que no escogiste.
 
 ### Por qué el attribute renombrado volverá
 
-Las convenciones GenAI aún están marcadas como in development, y ya han renombrado attributes antes. Fija la versión de convenciones que emites, activa el stability opt-in, y testea los nombres de attribute de los spans emitidos, o el siguiente upgrade de SDK reabre esta revisión.
+Las convenciones GenAI aún están marcadas como in development, y ya han renombrado attributes antes. Fija la versión de convenciones que emites, activa el stability opt-in, y prueba los nombres de attribute de los spans emitidos, o el siguiente upgrade de SDK reabre esta revisión.
 
 ## Preguntas de seguimiento
 
@@ -69,7 +69,7 @@ Las convenciones GenAI aún están marcadas como in development, y ya han renomb
 ## Respuestas incorrectas
 
 - "Tiene un trace id y un nombre de modelo, así que está bien." Un trace id solo no enlaza el span con su padre, y un nombre de modelo sin proveedor no se puede atribuir.
-- "Mantén el prompt en el span, es útil." Los prompts llevan datos personales y secretos a un store que los operadores leen. El default es apagado, y producción almacena el contenido fuera del span.
+- "Mantén el prompt en el span, es útil." Los prompts llevan datos personales y secretos a un store que los operadores leen. El valor predeterminado es apagado, y producción almacena el contenido fuera del span.
 - "Los dos nombres de token son sinónimos." Los backends leen el nombre actual. El viejo aterriza en un attribute desconocido, y el dashboard de tokens no muestra nada.
 
 ## Enseñado en

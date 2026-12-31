@@ -1,8 +1,8 @@
 {
   "id": "cosine-top-k",
-  "title": "Búsqueda top-k por similitud coseno",
+  "title": "Búsqueda top-k por similitud del coseno",
   "kind": "implement",
-  "summary": "Normaliza las filas de embeddings, puntúa consultas contra documentos con similitud coseno y devuelve los k documentos principales con una regla de desempate fija.",
+  "summary": "Normaliza los embeddings por fila, calcula la similitud del coseno entre consultas y documentos y devuelve los k mejores con una regla de desempate fija.",
   "difficulty": "easy",
   "tags": [
     "embeddings",

@@ -35,11 +35,11 @@ El error esperado se parte en bias al cuadrado, varianza y ruido irreducible. Lo
 
 ### Por qué el bagging le calza a los árboles profundos
 
-Cada árbol se entrena con una bootstrap sample, un sorteo con reemplazo del mismo tamaño que los datos, que sostiene cerca del 63.2 por ciento de las filas únicas. El resto, cerca del 36.8 por ciento, son out-of-bag y dan un set de validación gratis. El promedio de N predicciones independientes con varianza sigma al cuadrado tiene varianza sigma al cuadrado sobre N. Los árboles no son independientes, porque ven datos similares, así que la ganancia es menor que eso, y un random forest agrega un subset aleatorio de features en cada split, raíz cuadrada del conteo de features para clasificación, para hacer que los árboles discrepen más. Agregar árboles baja la varianza y nunca agrega bias, así que la precisión de test se aplana y no cae.
+Cada árbol se entrena con una bootstrap sample, un sorteo con reemplazo del mismo tamaño que los datos, que sostiene cerca del 63.2 por ciento de las filas únicas. El resto, cerca del 36.8 por ciento, son out-of-bag y dan un set de validación gratis. El promedio de N predicciones independientes con varianza sigma al cuadrado tiene varianza sigma al cuadrado sobre N. Los árboles no son independientes, porque ven datos similares, así que la ganancia es menor que eso, y un random forest agrega un subset aleatorio de características en cada split, raíz cuadrada del conteo de características para clasificación, para hacer que los árboles discrepen más. Agregar árboles baja la varianza y nunca agrega bias, así que la precisión de test se aplana y no cae.
 
 ### Por qué el boosting le calza a los stumps
 
-El boosting entrena learners en secuencia. AdaBoost sube el peso de las filas que el ensemble falla, así que el siguiente stump trabaja sobre ellas. Gradient boosting ajusta cada árbol nuevo a el gradiente negativo de la loss, que para el error cuadrático es el residuo. Cada ronda remueve parte del error sistemático, que es el bias. La learning rate escala la contribución de cada árbol; la lección da de 0.01 a 0.3, y un valor más pequeño necesita más árboles y generaliza mejor. Como las rondas posteriores persiguen las filas más difíciles, el boosting puede ajustar ruido, así que necesita early stopping en una loss de validación.
+El boosting entrena learners en secuencia. AdaBoost sube el peso de las filas que el ensemble falla, así que el siguiente stump trabaja sobre ellas. Gradient boosting ajusta cada árbol nuevo a el gradiente negativo de la pérdida, que para el error cuadrático es el residuo. Cada ronda remueve parte del error sistemático, que es el bias. La tasa de aprendizaje escala la contribución de cada árbol; la lección da de 0.01 a 0.3, y un valor más pequeño necesita más árboles y generaliza mejor. Como las rondas posteriores persiguen las filas más difíciles, el boosting puede ajustar ruido, así que necesita early stopping en una pérdida de validación.
 
 ### Por qué no al revés
 
@@ -48,8 +48,8 @@ Hacer boosting de los árboles profundos deja poco bias por remover y apila lear
 ## Seguimientos
 
 - **Nivel 3:** ¿Por qué hacer bagging de los árboles profundos no arregla el bias? Esperado: el promedio de muchos modelos que fallan el mismo patrón también lo falla; promediar solo remueve su desacuerdo.
-- **Nivel 3:** ¿Qué hace la learning rate en gradient boosting? Esperado: escala la contribución de cada árbol; una rate más pequeña necesita más árboles y generaliza mejor.
-- **Nivel 4:** El error de entrenamiento del boosting sigue cayendo mientras el error de validación sube. ¿Qué pasó y qué haces? Esperado: las rondas posteriores ajustan filas ruidosas o mal etiquetadas; detente temprano en la loss de validación, o baja la learning rate y la profundidad del árbol.
+- **Nivel 3:** ¿Qué hace la tasa de aprendizaje en gradient boosting? Esperado: escala la contribución de cada árbol; una rate más pequeña necesita más árboles y generaliza mejor.
+- **Nivel 4:** El error de entrenamiento del boosting sigue cayendo mientras el error de validación sube. ¿Qué pasó y qué haces? Esperado: las rondas posteriores ajustan filas ruidosas o mal etiquetadas; detente temprano en la pérdida de validación, o baja la tasa de aprendizaje y la profundidad del árbol.
 - **Nivel 4:** ¿Por qué la precisión de test de un forest se aplana pero no cae al agregar árboles? Esperado: cada árbol baja la varianza y ninguno agrega bias, así que más árboles no pueden sobreajustar de la forma en que más rondas de boosting sí pueden.
 
 ## Respuestas incorrectas

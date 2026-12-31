@@ -1,52 +1,52 @@
 ---
 name: skill-ml-design-review
-description: Review an ML system design document before training starts, blocking gaps first
+description: Revisa un documento de diseño de sistema de ML antes de entrenar, primero los huecos bloqueantes
 version: 1.0.0
 phase: 2
 lesson: 19
 tags: [ml-system-design, design-review, baselines, serving, rollout]
 ---
 
-# ML Design Review
+# Revisión de diseño de ML
 
-Use this skill when someone shares a design document, a proposal, or a plan for a model that will make real decisions. Review the document in the order below. Report the blocking gaps first, then the other gaps, then the questions.
+Usa esta skill cuando alguien comparta un documento de diseño, una propuesta o un plan de un modelo que tomará decisiones reales. Revisa el documento en el orden de abajo. Informa primero de los huecos bloqueantes, después del resto de huecos y después de las preguntas.
 
-## Step 1: Check the six blocking items
+## Paso 1: Revisa los seis puntos bloqueantes
 
-Stop the review and ask for a fix when any of these items is missing:
+Detén la revisión y pide un arreglo cuando falte cualquiera de estos puntos:
 
-1. **Decision.** The document names the action that uses each prediction and who or what takes it.
-2. **Business metric.** The document names the company outcome that the decision must change and how an experiment measures it.
-3. **Strong baseline.** The document compares the model with a heuristic rule or with the current system. A majority-class baseline alone does not count.
-4. **No leakage.** The document confirms that every feature exists at the moment of the prediction.
-5. **Rollout and rollback.** The plan has a shadow or canary stage and a rollback that takes minutes.
-6. **Failure defaults.** Every failure mode has a default action, such as the heuristic rule or the last good score.
+1. **Decisión.** El documento nombra la acción que usa cada predicción y quién o qué la toma.
+2. **Métrica de negocio.** El documento nombra el resultado de la empresa que la decisión debe cambiar y cómo lo mide un experimento.
+3. **Línea base sólida.** El documento compara el modelo con una regla heurística o con el sistema actual. Una línea base de clase mayoritaria no basta.
+4. **Sin fuga.** El documento confirma que cada característica existe en el momento de la predicción.
+5. **Despliegue y reversión.** El plan tiene una etapa en sombra o canario y una reversión que tarda minutos.
+6. **Valores por defecto ante fallos.** Cada modo de fallo tiene una acción por defecto, como la regla heurística o la última puntuación válida.
 
-## Step 2: Check the problem framing
+## Paso 2: Revisa el planteamiento del problema
 
-- The prediction names an entity, a target, and a horizon, such as "user cancels in the next 30 days".
-- The document says why a rule or a lookup table is not enough.
-- The ML task type matches the decision: classification, regression, ranking, forecasting, or anomaly detection.
+- La predicción nombra una entidad, un objetivo y un horizonte, como «el usuario cancela en los próximos 30 días».
+- El documento explica por qué no basta una regla o una tabla de búsqueda.
+- El tipo de tarea de ML encaja con la decisión: clasificación, regresión, ordenación, pronóstico o detección de anomalías.
 
-## Step 3: Check the metrics
+## Paso 3: Revisa las métricas
 
-| Layer | Ask |
+| Capa | Pregunta |
 |---|---|
-| Offline | Does the metric match the decision threshold? Use precision in the top 5 percent if the job acts on the top 5 percent. |
-| Online | Which live signals show that the model works: acceptance rate, share of requests scored, score distribution? |
-| Business | Which experiment measures the outcome, and how long until the result? |
-| Guardrails | Which metrics must not get worse: cost, latency, complaints, unsubscribes? |
+| Fuera de línea | ¿La métrica coincide con el umbral de decisión? Usa precisión en el 5% superior si el trabajo actúa sobre el 5% superior. |
+| En línea | ¿Qué señales en vivo muestran que el modelo funciona: tasa de aceptación, proporción de peticiones puntuadas, distribución de puntuaciones? |
+| Negocio | ¿Qué experimento mide el resultado y cuánto tarda en llegar? |
+| Salvaguardas | ¿Qué métricas no deben empeorar: coste, latencia, quejas, bajas? |
 
-## Step 4: Check the data and labels
+## Paso 4: Revisa los datos y las etiquetas
 
-- Where the labels come from and who owns that table
-- The label delay in days, and what the team monitors until labels arrive
-- The number of positive examples
-- A time-based holdout set, with the most recent period held out
+- De dónde vienen las etiquetas y quién es dueño de esa tabla
+- El retraso de las etiquetas en días y qué monitoriza el equipo hasta que lleguen
+- El número de ejemplos positivos
+- Un conjunto de reserva basado en el tiempo, con el periodo más reciente apartado
 
-## Step 5: Check the serving choice with arithmetic
+## Paso 5: Revisa la elección de servicio con aritmética
 
-Ask for five numbers: entities, requests per day, peak QPS, maximum staleness in hours, and the p99 latency budget. Then price both modes:
+Pide cinco números: entidades, peticiones por día, QPS pico, antigüedad máxima en horas y presupuesto de latencia p99. Después calcula el precio de ambos modos:
 
 ```text
 batch runs per day   = 24 / (max_staleness_hours - batch_job_hours)
@@ -55,23 +55,23 @@ online replicas      = max(2, ceil(peak_qps / qps per replica))
 online cost per day  = replicas * price per replica hour * 24
 ```
 
-- Batch cannot work when the staleness limit is shorter than one batch job.
-- Online cannot work when model latency is above the p99 budget.
-- When both work, prefer the cheaper one, and check how many batch scores nobody reads.
-- New entities with no history need an online path or a rule.
+- El lote no puede funcionar cuando el límite de antigüedad es menor que un trabajo por lotes.
+- En línea no puede funcionar cuando la latencia del modelo supera el presupuesto p99.
+- Cuando ambos funcionan, prefiere el más barato y comprueba cuántas puntuaciones por lotes nadie lee.
+- Las entidades nuevas sin historial necesitan una vía en línea o una regla.
 
-## Step 6: Check feedback loops
+## Paso 6: Revisa los bucles de retroalimentación
 
-Ask how the model's decisions change its future training data:
+Pregunta cómo las decisiones del modelo cambian sus futuros datos de entrenamiento:
 
-- Does an intervention, such as an offer or a block, hide the true outcome?
-- Do only the items that the model shows collect feedback?
-- Is there a random holdout group or an exploration share that keeps clean data?
-- Does the system log the score and the decision with each example?
+- ¿Una intervención, como una oferta o un bloqueo, oculta el resultado verdadero?
+- ¿Solo los elementos que el modelo muestra recogen retroalimentación?
+- ¿Hay un grupo de reserva aleatorio o una cuota de exploración que mantenga datos limpios?
+- ¿El sistema registra la puntuación y la decisión con cada ejemplo?
 
-## Step 7: Write the review
+## Paso 7: Escribe la revisión
 
-Use this format:
+Usa este formato:
 
 ```text
 Verdict: ready for review | revise
@@ -81,4 +81,4 @@ Serving check: <batch $/day, online $/day, chosen mode, pass or fail>
 Questions: <at most five questions for the author>
 ```
 
-To score a JSON version of the document, run `python3 code/main.py path/to/design_doc.json` from the lesson folder.
+Para puntuar una versión JSON del documento, ejecuta `python3 code/main.py path/to/design_doc.json` desde la carpeta de la lección.

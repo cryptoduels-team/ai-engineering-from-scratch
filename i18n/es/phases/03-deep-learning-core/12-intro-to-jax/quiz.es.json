@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Cuál es la diferencia fundamental de diseño entre PyTorch y JAX?",
+      "options": [
+        "PyTorch es más rápido",
+        "PyTorch muta los tensores de forma eager mientras que JAX compila funciones puras sin efectos secundarios",
+        "PyTorch no soporta la diferenciación automática",
+        "JAX no soporta GPU"
+      ],
+      "correct": 1,
+      "explanation": "PyTorch usa ejecución eager con estado mutable (por ejemplo, tensor.grad se modifica in place). JAX adopta la programación funcional: las funciones son puras, el estado es explícito y la compilación con jit optimiza grafos computacionales completos.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué hace jax.jit?",
+      "options": [
+        "Agrega regularización dropout",
+        "Compila una función de Python en código XLA optimizado que se ejecuta mucho más rápido que el Python interpretado",
+        "Calcula gradientes",
+        "Inicializa los pesos del modelo"
+      ],
+      "correct": 1,
+      "explanation": "jax.jit traza una función y la compila a código máquina de XLA (Accelerated Linear Algebra). La primera llamada es lenta (compilación), pero las llamadas posteriores ejecutan la versión compilada y optimizada.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué hace jax.vmap?",
+      "options": [
+        "Calcula gradientes de segundo orden",
+        "Gestiona la memoria de la GPU",
+        "Valida la arquitectura del modelo",
+        "Vectoriza una función para que se ejecute sobre una dimensión de batch sin escribir bucles explícitos"
+      ],
+      "correct": 3,
+      "explanation": "jax.vmap vectoriza automáticamente una función escrita para un solo ejemplo para procesar un batch completo. Escribes código para una sola muestra y vmap se encarga del batching, a menudo de manera más eficiente que los bucles de batch manuales.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cómo maneja JAX el estado del modelo (los pesos) de forma diferente a PyTorch?",
+      "options": [
+        "JAX requiere pasar el estado de forma explícita: los pesos son argumentos de la función, no atributos mutables de un objeto",
+        "JAX y PyTorch manejan el estado de manera idéntica",
+        "JAX no soporta pesos entrenables",
+        "JAX almacena los pesos solo en la CPU"
+      ],
+      "correct": 0,
+      "explanation": "En PyTorch, los pesos viven dentro de los objetos nn.Module y se mutan in place. En JAX, los pesos se pasan de forma explícita como argumentos de la función y se devuelven como valores nuevos. Sin mutación, sin estado oculto.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuándo elegirías JAX en lugar de PyTorch?",
+      "options": [
+        "Cuando necesitas el ecosistema más grande de modelos preentrenados",
+        "Para despliegue en dispositivos móviles",
+        "Para prototipado rápido de modelos pequeños",
+        "Cuando entrenas a escala masiva en pods de TPU, donde la compilación y las transformaciones funcionales proporcionan aceleraciones significativas"
+      ],
+      "correct": 3,
+      "explanation": "JAX destaca a gran escala: la compilación con jit elimina la sobrecarga de Python, pmap maneja el paralelismo multidispositivo de forma natural, y la optimización de XLA en todo el grafo de cómputo ofrece aceleraciones significativas en clústeres de TPU.",
+      "stage": "post"
+    }
+  ]
+}

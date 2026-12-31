@@ -1,6 +1,6 @@
 # Error handlers, timeouts de nodo y el límite de recursión
 
-> Un intento de nodo fallido va a su `RetryPolicy` y luego a su `error_handler`, un timeout cuenta como un fallo, y el límite de recursión detiene un run sin fin.
+> Un intento de nodo fallido va a su `RetryPolicy` y luego a su `error_handler`, un timeout cuenta como fallo, y el límite de recursión corta una ejecución.
 
 Un nodo llama a un servicio que falla, y quieres que el grafo lo intente de nuevo y luego continúe hacia un reporte. Otro nodo espera un servicio que nunca responde. Un tercer bucle nunca encuentra su condición de parada. LangGraph tiene un ajuste para cada uno de estos, y actúan en un orden fijo.
 
@@ -26,7 +26,7 @@ lang: python
     g.add_node("flaky", flaky, retry_policy=RetryPolicy(max_attempts=3, initial_interval=0.0, jitter=False, retry_on=ValueError), error_handler=handler)
 ```
 
-`compile` agrega un nodo nombrado `__error_handler__flaky` para el handler. El run hizo tres intentos, luego corrió el handler, y el grafo terminó:
+`compile` agrega un nodo nombrado `__error_handler__flaky` para el handler. La ejecución hizo tres intentos, luego corrió el handler, y el grafo terminó:
 
 ```listing
 title: tres intentos, y luego el handler
@@ -46,13 +46,13 @@ tries:
 ]
 ```
 
-`max_attempts` cuenta el primer intento. La página de fault tolerance declara el orden: la retry policy decide primero, y el handler corre solo cuando ya no queda ningún intento {{docs oss/python/langgraph/fault-tolerance}}. `set_node_defaults(error_handler=...)` en el `StateGraph` le da a cada nodo el mismo handler. En el kit, un nodo que lanzó `KeyError` fue a él, y el run terminó con `default handler: KeyError in boom`.
+`max_attempts` cuenta el primer intento. La página de fault tolerance declara el orden: la retry policy decide primero, y el handler corre solo cuando no quedan intentos {{docs oss/python/langgraph/fault-tolerance}}. `set_node_defaults(error_handler=...)` en el `StateGraph` le da a cada nodo el mismo handler. En el kit, un nodo que lanzó `KeyError` fue a él, y la ejecución terminó con `default handler: KeyError in boom`.
 
 ## El retry_on por defecto no reintenta ValueError
 
 Un `RetryPolicy()` sin argumentos hace 3 intentos, espera 0.5 s antes del segundo, duplica cada espera hasta 128 s, y agrega jitter {{code libs/langgraph/langgraph/types.py}}. Su `retry_on` es `default_retry_on`. Esa función reintenta `ConnectionError` y errores de status HTTP de 500 a 599 de `httpx` y `requests`. Un `requests.HTTPError` sin response también se reintenta. No reintenta `ValueError`, `TypeError`, `ArithmeticError`, `ImportError`, `LookupError`, `NameError`, `SyntaxError`, `RuntimeError`, `ReferenceError`, `StopIteration`, `StopAsyncIteration`, ni otro `OSError`. Reintenta cualquier otra excepción {{code libs/langgraph/langgraph/_internal/_retry.py}}.
 
-El kit le dio a `flaky` una policy de 2 intentos con el `retry_on` por defecto. El nodo corrió una vez, y el run lanzó:
+El kit le dio a `flaky` una policy de 2 intentos con el `retry_on` por defecto. El nodo corrió una vez, y la ejecución lanzó:
 
 ```listing
 title: un ValueError con el retry_on por defecto
@@ -67,9 +67,9 @@ tries:
 ]
 ```
 
-Así que una policy que agregas para un servicio inestable no hace nada para un error de parseo, y eso a menudo es lo que quieres. `KeyError` es un `LookupError`, así que tampoco se reintenta. Nombra los tipos de excepción en `retry_on` cuando quieras que se reintenten.
+Así que una policy para un servicio inestable no hace nada ante un error de parseo, y eso a menudo es lo que quieres. `KeyError` es un `LookupError`, así que tampoco se reintenta. Nombra los tipos de excepción en `retry_on` cuando quieras que se reintenten.
 
-Un reintento corre el nodo entero de nuevo. La página de fault tolerance dice que las escrituras de un intento fallido se descartan, y que un efecto secundario dentro del nodo no {{docs oss/python/langgraph/fault-tolerance}}. Envía una idempotency key con cada efecto secundario. La sección 1.1 muestra qué hizo una clave así en el lab de crash.
+Un reintento corre el nodo entero de nuevo. La página de fault tolerance dice que las escrituras de un intento fallido se descartan, y un efecto secundario dentro del nodo no {{docs oss/python/langgraph/fault-tolerance}}. Envía una idempotency key con cada efecto secundario. La sección 1.1 muestra qué hizo una clave así en el lab de crash.
 
 ## Timeouts de nodo
 
@@ -85,7 +85,7 @@ lang: text
 raised langgraph.errors.NodeTimeoutError: Node 'slow' exceeded its run timeout of 0.050s (elapsed: <seconds>).
 ```
 
-Un timeout es un intento fallido, así que la retry policy y luego el error handler lo ven. Con un handler, el mismo nodo dio el estado `NodeTimeoutError: Node 'slow' exceeded its run timeout of 0.050s (elapsed: <seconds>).` en `status`, y el run continuó. [La figura](#fig-6-8) dibuja el camino de un fallo.
+Un timeout es un intento fallido, así que la retry policy y luego el error handler lo ven. Con un handler, el mismo nodo dio el estado `NodeTimeoutError: Node 'slow' exceeded its run timeout of 0.050s (elapsed: <seconds>).` en `status`, y la ejecución continuó. [La figura](#fig-6-8) dibuja el camino de un fallo.
 
 ```figure
 id: fig-6-8
@@ -99,7 +99,7 @@ Un timeout aplica solo a nodos async. El código rechaza un timeout en un nodo s
 
 ## El límite de recursión
 
-**Límite de recursión:** el número de steps después del cual un run lanza `GraphRecursionError`. Cada step del bucle Pregel cuenta una vez, sea cual sea el número de nodos que corran en él.
+**Límite de recursión:** el número de steps después del cual una ejecución lanza `GraphRecursionError`. Cada step del bucle Pregel cuenta una vez, sea cual sea el número de nodos que corran en él.
 
 Un bucle con `recursion_limit=5` en el config lanzó después de cinco steps:
 
@@ -122,15 +122,15 @@ Tres números son el límite por defecto en lugares distintos, y se confunden f�
 
 La página de la graph API da 10,007 desde `langgraph` 1.1.4, y 10,000 entre 1.0.6 y 1.1.3 {{docs oss/python/langgraph/graph-api}}. Un consejo más viejo nombra 25 como el defecto del grafo. En el pin, 25 es el defecto de un config de runnable de `langchain_core`, y un grafo no lo usa {{code libs/core/langchain_core/runnables/config.py}}. Pasa `recursion_limit` al nivel superior del config, no bajo `configurable` {{docs oss/python/langgraph/graph-api}}. Este manual registra los números distintos como el conflicto D105, y [la sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy) muestra el límite de Agent Server.
 
-**Medimos** cada defecto de un bucle plano en el Mac, un run de cada caso, sin modelo. Un bucle plano se detuvo en 10007 steps. Con la variable fijada en 25, o con `recursion_limit=25`, se detuvo en 25.
+**Medimos** cada defecto de un bucle plano en el Mac, una ejecución de cada caso, sin modelo. Un bucle plano se detuvo en 10007 steps. Con la variable fijada en 25, o con `recursion_limit=25`, se detuvo en 25.
 
-El agente corrió con Qwen3 4B en el guest del servidor x86, con la instrucción de llamar una herramienta hasta que la herramienta respondiera finished, lo cual nunca hizo. Con `recursion_limit=25`, el agente hizo 13 llamadas a modelo (Qwen3 4B, guest del servidor x86, 3 de 3). Hizo 51 con `recursion_limit` 101. Sin límite, el script del lab lo detuvo en 1200 s, después de 121 llamadas a modelo. [La figura](#fig-6-8b) muestra cada run.
+El agente corrió con Qwen3 4B en el guest x86, con la instrucción de llamar una herramienta hasta que respondiera finished: nunca lo hizo. Con `recursion_limit=25`, el agente hizo 13 llamadas a modelo (Qwen3 4B, guest del servidor x86, 3 de 3). Hizo 51 con `recursion_limit` 101. Sin límite, el script del lab lo detuvo en 1200 s, después de 121 llamadas a modelo. [La figura](#fig-6-8b) muestra cada ejecución.
 
 ```figure
 id: fig-6-8b
 kind: chart
 title: steps antes de GraphRecursionError
-claim: Un grafo plano se detiene en 10007 steps, y cada step de un agente es una llamada a modelo o una llamada a herramienta, así que 25 steps permiten 13 llamadas a modelo.
+claim: Un grafo plano se detiene en 10007 steps, cada step de agente es una llamada a modelo o herramienta, y 25 steps dan 13 llamadas.
 caption: Lee un punto por cada caso, en escala log. Los runs del grafo son del Mac y los runs del agente de Qwen3 4B en el guest del servidor x86. La etiqueta nombra el caso y sus llamadas a modelo. De capture/lab/summary/recursion-mac.json y capture/lab/summary/recursion-x86.json.
 ```
 
@@ -140,7 +140,7 @@ Así que cada turno de un agente son dos steps, uno en `model` y uno en `tools`.
 
 **RemainingSteps:** un valor manejado que declaras como clave del estado. LangGraph lo llena con el número de steps que quedan antes del límite, y un nodo o una arista puede leerlo.
 
-El bucle del kit enruta a `END` cuando `remaining_steps` es 2 o menos. Con `recursion_limit=5`, el run se detuvo solo con `n` en 3 y no lanzó nada. Úsalo para terminar un run largo con una respuesta parcial en lugar de una excepción.
+El bucle del kit pasa a `END` cuando quedan `remaining_steps` de 2 o menos. Con `recursion_limit=5`, la ejecución se detuvo cuando `n` llegó a 3, sin lanzar una excepción. Usa esta condición para terminar una ejecución larga con una respuesta parcial.
 
 ```takeaways
 - Nombra los tipos de excepción en retry_on, porque el defecto salta ValueError y RuntimeError.

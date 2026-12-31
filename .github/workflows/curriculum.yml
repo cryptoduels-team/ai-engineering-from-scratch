@@ -215,7 +215,7 @@ jobs:
       - name: llms.txt keeps one discovery section after the summary
         run: node --test site/test_build_agents.js
       - name: build the static site
-        run: node site/build.js && node site/build-projects.js --strict && node site/build-agents.js && node site/build-agents.js && test "$(grep -c '^## API and MCP$' site/llms.txt)" = 1
+        run: node site/build.js && node site/build-projects.js --strict && node site/build-agents.js && node site/build-agents.js && test "$(grep -c '^## API y MCP$' site/llms.txt)" = 1
       - name: deployment bundles stay small and preserve runtime assets
         run: |
           npm install --prefix "$RUNNER_TEMP/function-trace" --no-save --no-package-lock @vercel/nft@1.5.0

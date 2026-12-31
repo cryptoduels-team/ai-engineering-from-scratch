@@ -1,61 +1,61 @@
-# Import coordinates, timestamps and evidence
+# Importa coordenadas, marcas de tiempo y evidencia
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 1 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Keep each location and its original evidence as an independent observation.
+Conserva cada ubicación y su evidencia original como una observación independiente.
 
-## Public contract
+## Contrato público
 
 ```typescript
 importObservations(value: unknown): Observation[]
 ```
 
-Require unique id, finite longitude [-180,180], latitude [-90,90], valid explicit ISO UTC timestamp and nonempty note. Optional photo is an HTTP(S) evidence link. Return copied `{id,longitude,latitude,timestamp,note,photo?}` records.
+Exige un id único, longitud finita en [-180,180], latitud en [-90,90], una marca de tiempo ISO UTC explícita y válida y una nota no vacía. La foto opcional es un enlace de evidencia HTTP(S). Devuelve registros copiados `{id,longitude,latitude,timestamp,note,photo?}`.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los stubs de funciones, la CLI y los fixtures de entrada originales. Modifica `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-A bench at longitude 77.59, latitude 12.97 remains one observation with its timestamp and note. A latitude string "12.97" is rejected so accidental CSV typing cannot silently change geometry.
+Un banco en longitud 77.59 y latitud 12.97 sigue siendo una observación con su marca de tiempo y su nota. Una latitud en cadena "12.97" se rechaza para que un tipado accidental de CSV no cambie la geometría en silencio.
 
 ```figure
 pj-field-notes-map-builder-1
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py field-notes-map-builder --init my-field-notes-map-builder
 python3 scripts/project_test.py field-notes-map-builder --stage 1 --path my-field-notes-map-builder --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa, recién creada, falla de forma intencionada con un error con nombre de «no implementado». Conserva las firmas y rechaza las entradas mal formadas con errores útiles. No modifiques las entradas. Cada etapa incluye entradas retenidas propias; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Reject numeric strings, impossible dates, duplicate identities and unsafe photo schemes. Coordinates are longitude first in interchange data.
+Rechaza cadenas numéricas, fechas imposibles, identidades duplicadas y esquemas de foto inseguros. En los datos de intercambio, la coordenada va primero la longitud.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Cuando termines la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-field-notes-map-builder
 node cli.ts sample.json output
 ```
 
-A GeoJSON FeatureCollection, a standalone HTML map and reviewed observation groups. Open `output/report.html` and inspect the machine-readable companion files.
+Una FeatureCollection de GeoJSON, un mapa HTML autónomo y los grupos de observaciones revisados. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add an explicit CSV adapter with column mapping.
+Añade un adaptador CSV explícito con asignación de columnas.
 
-Scope: Distances use a spherical earth and connected components, appropriate for inspection rather than surveying. The map is a schematic plot with no network tiles. Photo evidence is linked, not downloaded. GeoJSON follows WGS84 longitude/latitude order (RFC 7946).
+Alcance: Las distancias usan una tierra esférica y componentes conectados, adecuados para inspección y no para agrimensura. El mapa es un trazado esquemático sin teselas de red. La evidencia de las fotos se enlaza, no se descarga. GeoJSON sigue el orden longitud/latitud de WGS84 (RFC 7946).

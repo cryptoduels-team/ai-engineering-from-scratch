@@ -1,8 +1,8 @@
 {
   "id": "grouped-query-attention",
-  "title": "Atención grouped-query",
+  "title": "Atención con consultas agrupadas",
   "kind": "research",
-  "summary": "Paso hacia adelante GQA con H cabezas de consulta y G grupos compartidos de key y value, más el mean pooling de un checkpoint multi-cabeza en grupos.",
+  "summary": "Implementa GQA con H cabezas de consulta y G grupos de claves y valores. Agrupa por promedio los pesos de un modelo de atención multicabeza.",
   "difficulty": "medium",
   "tags": [
     "attention",

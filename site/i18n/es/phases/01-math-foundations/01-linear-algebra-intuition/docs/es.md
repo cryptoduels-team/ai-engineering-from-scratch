@@ -2,10 +2,10 @@
 
 > Todo modelo de IA es solo matemática de matrices con un sombrero elegante.
 
-**Type:** Aprendizaje
-**Languages:** Python, Julia
-**Prerequisites:** Fase 0
-**Time:** ~60 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, Julia
+**Prerrequisitos:** Fase 0
+**Tiempo:** ~60 minutos
 
 ## Objetivos de Aprendizaje
 
@@ -46,15 +46,15 @@ Una matriz transforma un vector en otro. Puede rotar, escalar, estirar o proyect
 ```mermaid
 graph LR
     subgraph Before
-        A["Point A"]
-        B["Point B"]
+        A["Punto A"]
+        B["Punto B"]
     end
-    subgraph Matrix["Matrix Multiplication"]
-        M["M (transformation)"]
+    subgraph Matrix["Multiplicación de matrices"]
+        M["M (transformación)"]
     end
     subgraph After
-        A2["Point A'"]
-        B2["Point B'"]
+        A2["Punto A'"]
+        B2["Punto B'"]
     end
     A --> M
     B --> M
@@ -74,9 +74,9 @@ El producto punto de dos vectores te dice qué tan similares son.
 ```math
 \begin{aligned}
 a \cdot b &= a_1 \times b_1 + a_2 \times b_2 + \cdots + a_n \times b_n \\[4pt]
-\text{Same direction:} \quad a \cdot b &> 0 \quad \text{(similar)} \\
-\text{Perpendicular:} \quad a \cdot b &= 0 \quad \text{(unrelated)} \\
-\text{Opposite direction:} \quad a \cdot b &< 0 \quad \text{(dissimilar)}
+\text{Misma dirección:} \quad a \cdot b &> 0 \quad \text{(similares)} \\
+\text{Perpendiculares:} \quad a \cdot b &= 0 \quad \text{(sin relación)} \\
+\text{Dirección opuesta:} \quad a \cdot b &< 0 \quad \text{(opuestos)}
 \end{aligned}
 ```
 
@@ -106,15 +106,15 @@ Una base es un conjunto mínimo de vectores linealmente independientes que gener
 
 La base estándar del espacio 3D es {[1,0,0], [0,1,0], [0,0,1]}. Pero cualquier tres vectores independientes en 3D forman una base válida. La elección de base es una elección de sistema de coordenadas.
 
-El rango de una matriz = número de columnas linealmente independientes = número de filas linealmente independientes. Si $\text{rank} < \min(\text{rows}, \text{cols})$, la matriz es deficiente en rango. Esto significa:
+El rango de una matriz = número de columnas linealmente independientes = número de filas linealmente independientes. Si $\text{rango} < \min(\text{filas}, \text{columnas})$, la matriz es deficiente en rango. Esto significa:
 - El sistema tiene infinitas soluciones (o ninguna)
 - Se pierde información en la transformación
 - La matriz no puede invertirse
 
 | Situación | Rango | Qué significa para ML |
 |-----------|------|---------------------|
-| Rango completo $(\text{rank} = \min(m, n))$ | Máximo posible | Con al menos tantas filas como columnas (rango de columnas completo), la solución por mínimos cuadrados es única. Con menos filas que columnas, hay infinitas soluciones que ajustan exactamente. |
-| Rango deficiente $(\text{rank} < \min(m, n))$ | Por debajo del máximo | Las características son redundantes. Infinitas soluciones de pesos. Se necesita regularización. |
+| Rango completo $(\text{rango} = \min(m, n))$ | Máximo posible | Con al menos tantas filas como columnas (rango de columnas completo), la solución por mínimos cuadrados es única. Con menos filas que columnas, hay infinitas soluciones que ajustan exactamente. |
+| Rango deficiente $(\text{rango} < \min(m, n))$ | Por debajo del máximo | Las características son redundantes. Infinitas soluciones de pesos. Se necesita regularización. |
 | Rango 1 | 1 | Cada columna es una copia escalada de un único vector. Todos los datos están sobre una recta. |
 | Casi deficiente en rango (valores singulares pequeños) | Numéricamente bajo | La matriz está mal condicionada. Un ruido minúsculo en la entrada provoca grandes cambios en la salida. Usa truncamiento por SVD o regresión ridge. |
 
@@ -135,12 +135,12 @@ La proyección está por todas partes en ML:
 
 ```mermaid
 graph LR
-    subgraph Projection["Projection of a onto b"]
+    subgraph Projection["Proyección de a sobre b"]
         direction TB
-        O["Origin"] --> |"b (direction)"| B["b"]
+        O["Origen"] --> |"b (dirección)"| B["b"]
         O --> |"a (original)"| A["a"]
-        O --> |"proj_b(a)"| P["projection"]
-        A -.-> |"residual (perpendicular)"| P
+        O --> |"proj_b(a)"| P["proyección"]
+        A -.-> |"residual <br/>(perpendicular)"| P
     end
 ```
 
@@ -438,7 +438,7 @@ Todo en esta lección se conecta con partes específicas de la IA moderna:
 | Gram-Schmidt / QR | Solvers numéricos, cálculo de valores propios |
 | Base ortonormal | Computación numérica estable, transformaciones de whitening |
 
-LoRA merece una mención especial. Realiza fine-tuning de modelos de lenguaje grandes descomponiendo las actualizaciones de pesos en matrices de bajo rango. En lugar de actualizar una matriz de pesos de 4096x4096 (16M de parámetros), LoRA actualiza dos matrices de tamaño 4096x16 y 16x4096 (131K de parámetros). La restricción de rango 16 significa que LoRA asume que la actualización de pesos vive en un subespacio de 16 dimensiones del espacio completo de 4096 dimensiones. Eso es álgebra lineal haciendo trabajo real.
+LoRA merece una mención especial. Realiza ajuste fino de modelos de lenguaje grandes descomponiendo las actualizaciones de pesos en matrices de bajo rango. En lugar de actualizar una matriz de pesos de 4096x4096 (16M de parámetros), LoRA actualiza dos matrices de tamaño 4096x16 y 16x4096 (131K de parámetros). La restricción de rango 16 significa que LoRA asume que la actualización de pesos vive en un subespacio de 16 dimensiones del espacio completo de 4096 dimensiones. Eso es álgebra lineal haciendo trabajo real.
 
 ## Ejercicios
 
@@ -487,6 +487,6 @@ LoRA merece una mención especial. Realiza fine-tuning de modelos de lenguaje gr
 | $y = Ax, y_i = \sum_j A_{ij} x_j$ | Producto matriz-vector. Una capa de red neuronal lo aplica a cada entrada |
 | $\text{proj}_b a = \frac{a \cdot b}{b \cdot b} b$ | Proyección de $a$ sobre $b$, la parte de $a$ a lo largo de $b$ |
 | $b^\perp = a - \text{proj}_b a$ | Componente de $a$ perpendicular a $b$, usada en Gram-Schmidt |
-| $\text{rank}(A) \leq \min(m,n)$ | Rango, el número de columnas independientes. Decide si $Ax = b$ tiene solución |
+| $\text{rango}(A) \leq \min(m,n)$ | Rango, el número de columnas independientes. Decide si $Ax = b$ tiene solución |
 | $\Delta W = BA$, $B$ es 4096×16, $A$ es 16×4096 | Actualización de bajo rango. LoRA reemplaza una actualización de 4096×4096 (16M de parámetros) con dos factores de rango 16 (131K de parámetros) |
 | Base ortonormal: $\lvert v_i\rvert = 1, v_i \cdot v_j = 0$ | Transformaciones estables y reversibles, como el whitening y la descomposición QR |

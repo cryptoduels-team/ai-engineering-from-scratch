@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué SimCLR necesita tamaños de lote de 512-8192 mientras que el entrenamiento supervisado en ImageNet funciona con un lote de 256?",
+      "options": [
+        "Cada muestra necesita muchos ejemplos negativos para producir una señal de contraste útil; el lote mismo es el conjunto de negativos. Los lotes pequeños privan a la pérdida InfoNCE de negativos y el entrenamiento colapsa o se estanca",
+        "La normalización por lote lo requiere",
+        "La pérdida de contraste divide por el tamaño del lote",
+        "SimCLR es más lento"
+      ],
+      "correct": 0,
+      "explanation": "La pérdida InfoNCE compara el par positivo contra todas las demás muestras del lote. Un lote de 32 da 30 negativos por positivo; 1024 da 2046. Más negativos = señal de contraste más nítida. MoCo introdujo una cola con momento de características pasadas para que los negativos efectivos escalen más allá del tamaño del lote; este es el truco estándar cuando la memoria de la GPU limita el tamaño del lote."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué evita que DINO colapse a una salida constante?",
+      "options": [
+        "Un tamaño de lote grande",
+        "El programa de momento",
+        "Solo la augmentación fuerte",
+        "Una combinación de centrado (restar la media EMA por dimensión de la salida del maestro) y realce (temperatura baja del maestro); el centrado evita que una dimensión domine y el realce evita que la salida colapse a una distribución uniforme"
+      ],
+      "correct": 3,
+      "explanation": "DINO no usa negativos explícitos. Sin el centrado, una dimensión de la salida puede dominar y el estudiante aprende a predecirla siempre. Sin el realce (temperatura baja del maestro), la salida del maestro se vuelve casi uniforme y el estudiante aprende a imitar esa distribución uniforme, lo cual también es un colapso. Juntas, ambas técnicas mantienen la salida diversa entre dimensiones y concentrada en cada muestra."
+    },
+    {
+      "stage": "post",
+      "question": "MAE enmascara el 75% de los parches. BERT enmascara el 15% de los tokens. ¿Por qué la diferencia?",
+      "options": [
+        "El 75% es arbitrario",
+        "BERT requiere 15% por diseño",
+        "Los parches de imagen tienen baja entropía: los vecinos están muy correlacionados, así que enmascarar solo el 15% sería trivialmente resoluble por extrapolación local. Enmascarar el 75% obliga al codificador a aprender características semánticas globales para reconstruir los parches faltantes",
+        "Los tokens de texto son más grandes que los parches de imagen"
+      ],
+      "correct": 2,
+      "explanation": "La proporción de enmascarado debe coincidir con la densidad de información de la modalidad. Texto: el 15% basta porque cada token tiene muchas completaciones plausibles. Imágenes: los píxeles vecinos se determinan casi entre sí, así que proporciones bajas de enmascarado se resuelven sin un verdadero aprendizaje de representaciones. El 75% de MAE está calibrado para forzar la comprensión semántica."
+    },
+    {
+      "stage": "post",
+      "question": "Tras el preentrenamiento autosupervisado, ¿qué entrena únicamente la evaluación de 'linear probe'?",
+      "options": [
+        "Una cabeza clasificadora MLP completa",
+        "Todo el codificador",
+        "El embedding posicional",
+        "Un único clasificador lineal sobre las características del codificador congelado; esto aísla la calidad de las características de la dinámica del ajuste fino"
+      ],
+      "correct": 3,
+      "explanation": "El linear probe congela el codificador y ajusta Linear(features -> num_classes) sobre un conjunto de datos etiquetado posterior. La precisión es una medida directa de la separabilidad lineal del espacio de características, un proxy de la calidad de las características. El ajuste fino de toda la red de base añade capacidad no lineal y suele elevar la precisión unos puntos, pero mezcla efectos de optimización. Ambos números se reportan en los artículos sobre aprendizaje autosupervisado (SSL)."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué MAE usa un diseño asimétrico codificador-decodificador (un codificador grande sobre el 25% de los parches visibles y un decodificador pequeño sobre todos los tokens)?",
+      "options": [
+        "El decodificador necesita su propio backbone",
+        "Restricciones de memoria",
+        "Los tokens enmascarados confunden a la autoatención",
+        "El codificador nunca procesa los tokens de máscara; un decodificador pequeño se encarga únicamente de la reconstrucción. Esto hace que los FLOPs del codificador sean proporcionales a los parches visibles (1/4 de la entrada completa) y permite que el preentrenamiento se ejecute 3x más rápido que los diseños ingenuos que procesan todos los tokens con el codificador completo"
+      ],
+      "correct": 3,
+      "explanation": "La clave de la eficiencia en MAE: el codificador costoso solo ve los parches visibles, que representan el 25% de la entrada. Los tokens de máscara aparecen únicamente en el decodificador poco profundo. Esto hace que el preentrenamiento sea aproximadamente 3x más rápido que BEiT (que procesa todos los tokens con el codificador), con una precisión igual o mejor en las tareas posteriores."
+    }
+  ]
+}

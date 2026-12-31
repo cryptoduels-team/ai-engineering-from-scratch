@@ -1,4 +1,4 @@
-# Capstone 05 — Agente de investigación autónomo (clase AI-Scientist)
+# Proyecto final 05 — Agente de investigación autónomo (clase AI-Scientist)
 
 > La AI-Scientist-v2 de Sakana publicó artículos completos. Agent Laboratory ejecutó los experimentos. Allen AI compartió trazas. La forma de 2026 es una búsqueda en árbol plan-execute-verify sobre experimentos, con coste presupuestado, ejecución de código en sandbox, un escritor LaTeX con retroalimentación visual y un ensemble de revisores automatizado estilo NeurIPS. El capstone consiste en construir uno, ejecutarlo de extremo a extremo dentro de $30 por artículo y sobrevivir al red team de escapes del sandbox que Sakana documentó.
 
@@ -127,7 +127,7 @@ $ ai-scientist run --seed "attention sparsity in sub-1B transformers" --budget 3
 
 1. Ejecuta el pipeline contra tres ideas semilla distintas en el mismo dominio. Compara qué partes de la búsqueda en árbol se solapan. Identifica el cómputo desperdiciado duplicado.
 
-2. Añade una puerta human-in-the-loop antes de la ejecución de los experimentos para los nodos con coste estimado superior a $5. Mide cuánto baja el coste total.
+2. Añade un control de aprobación humana antes de la ejecución de los experimentos para los nodos con coste estimado superior a $5. Mide cuánto baja el coste total.
 
 3. Sustituye el ensemble de revisores por un único juez. Mide la tasa de falsas aceptaciones sobre un conjunto held-out de artículos sabidamente malos.
 

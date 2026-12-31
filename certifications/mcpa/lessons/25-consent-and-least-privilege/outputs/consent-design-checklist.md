@@ -1,53 +1,57 @@
-# Consent and Least Privilege Design Checklist
+---
+description: Una referencia de una página para el dominio MCPA Security and Governance, alineada a MCP 2026-07-28. Úsala para revisar un diseño, no solo para memorizar conceptos. Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 7, 11 y 12.
+---
 
-A one-page reference for the MCPA Security and Governance domain, aligned to MCP 2026-07-28. Use it to review a design, not just to memorize it. Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 7, 11, and 12.
+# Lista de comprobación de diseño de consentimiento y mínimo privilegio
 
-## When to ask a human
+Una referencia de una página para el dominio MCPA Security and Governance, alineada a MCP 2026-07-28. Úsala para revisar un diseño, no solo para memorizar conceptos. Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 7, 11 y 12.
 
-- [ ] A call that only reads or reports (read-only, closed-world) may proceed without a prompt.
-- [ ] A call that writes, deletes, sends, purchases, or otherwise changes something outside the conversation needs explicit, informed approval before it runs.
-- [ ] A call that reaches into the open world (the public internet, a third-party system) is treated as needing approval even when it is read-only, because openWorldHint defaults to true.
-- [ ] A tool that ships no annotations at all is treated as destructive and open-world by default, never as safe by default.
+## Cuándo preguntar a una persona
 
-## How consent is collected
+- [ ] Una llamada que solo lee o informa (solo lectura, mundo cerrado) puede proceder sin preguntar.
+- [ ] Una llamada que escribe, borra, envía, compra o de otro modo cambia algo fuera de la conversación necesita aprobación explícita e informada antes de ejecutarse.
+- [ ] Una llamada que sale al mundo abierto (internet pública, un sistema de terceros) se trata como necesitada de aprobación incluso si es de solo lectura, porque openWorldHint vale true por defecto.
+- [ ] Una herramienta que no entrega anotación alguna se trata como destructiva y de mundo abierto por defecto, nunca como segura por defecto.
 
-- [ ] Consent travels through a Multi Round-Trip Request: the server answers with `resultType: "input_required"`, an `inputRequests` entry whose method is `elicitation/create`, and usually a `requestState`.
-- [ ] The client's retry uses a brand new JSON-RPC id, carries the answer under `inputResponses` keyed the way the server named it, and echoes `requestState` back exactly.
-- [ ] The user's answer is one of three actions: `accept` (with matching `content` for form mode), `decline`, or `cancel`. Only `accept` is consent; the other two both block the call but are not the same event.
-- [ ] `requestState` is treated as attacker-controlled input. When it matters, it is signed, bound to the specific call it was issued for, and accepted only once.
-- [ ] A withheld or refused consent is reported as a normal tool result with `isError: true`, never as a JSON-RPC error and never as an invented error code.
+## Cómo se recoge el consentimiento
 
-## How consent is scoped
+- [ ] El consentimiento viaja a través de un Multi Round-Trip Request: el servidor responde con `resultType: "input_required"`, una entrada de `inputRequests` cuyo método es `elicitation/create` y normalmente un `requestState`.
+- [ ] El reintento del cliente usa un id JSON-RPC totalmente nuevo, lleva la respuesta en `inputResponses` con las claves que el servidor nombró y devuelve `requestState` exactamente.
+- [ ] La respuesta del usuario es una de tres acciones: `accept` (con el `content` correspondiente en modo formulario), `decline` o `cancel`. Solo `accept` es consentimiento; las otras dos bloquean la llamada pero no son el mismo evento.
+- [ ] `requestState` se trata como entrada controlada por un atacante. Cuando importa, va firmado, ligado a la llamada concreta para la que se emitió, y se acepta solo una vez.
+- [ ] Un consentimiento retenido o denegado se informa como un resultado normal de herramienta con `isError: true`, nunca como un error JSON-RPC ni como un código de error inventado.
 
-- [ ] A grant is recorded against one named tool, never against a server, a category, or a naming pattern.
-- [ ] Approving one destructive tool never authorizes a different destructive tool, even on the same server, even moments later.
-- [ ] A tool's `readOnlyHint`, `destructiveHint`, and `openWorldHint` inform when to prompt, but they are server-declared and untrusted unless the server itself is trusted. The client's own record of what a human actually approved is what enforces the boundary, not the server's claim about its tools.
+## Cómo se acota el consentimiento
 
-## Step-up authorization (a separate, lower gate)
+- [ ] Una concesión se registra contra una herramienta nombrada, nunca contra un servidor, una categoría ni un patrón de nombres.
+- [ ] Aprobar una herramienta destructiva nunca autoriza a otra herramienta destructiva distinta, ni siquiera en el mismo servidor, ni siquiera momentos después.
+- [ ] El `readOnlyHint`, el `destructiveHint` y el `openWorldHint` de una herramienta informan cuándo preguntar, pero los declara el servidor y no son confiables salvo que el propio servidor sea confiable. Lo que impone la frontera es el registro propio del cliente sobre lo que una persona aprobó realmente, no lo que el servidor afirma sobre sus herramientas.
 
-- [ ] Insufficient scope is answered with HTTP `403` and a `WWW-Authenticate` header naming every required scope in one challenge, not one scope per round trip.
-- [ ] The client's next request uses the union of its previously held scopes and the challenged scopes, never a replacement of one set with the other.
-- [ ] Choosing an initial scope (no prior grant yet) is a different rule: use the `scope` from the first challenge if one was given, otherwise fall back to `scopes_supported` as the minimal starting set.
-- [ ] Step-up retries are capped at a small number of attempts; past the cap, treat the operation as a permanent authorization failure instead of looping.
+## Autorización escalonada (una puerta aparte, más baja)
 
-## Least privilege in what a server admits
+- [ ] El permiso insuficiente se responde con HTTP `403` y una cabecera `WWW-Authenticate` que nombre todos los alcances requeridos en un solo desafío, no un alcance por ida y vuelta.
+- [ ] La siguiente petición del cliente usa la unión de los alcances que ya tenía y los desafiados, nunca la sustitución de un conjunto por otro.
+- [ ] Elegir un alcance inicial (cuando aún no hay concesión previa) es otra regla: usa el `scope` del primer desafío si se dio alguno; si no, recurre a `scopes_supported` como conjunto inicial mínimo.
+- [ ] Los reintentos de escalada se limitan a un número pequeño de intentos; pasado el límite, trata la operación como un fallo de autorización permanente en lugar de repetir en bucle.
 
-- [ ] `tools/list` (and similar list results) may vary by the authorization presented on the request, even though it must never vary as a side effect of some other, unrelated request.
-- [ ] A list result that differs by caller authorization is cached with `cacheScope: "private"`, never `"public"`.
-- [ ] A caller only sees the tools its current scopes actually permit, rather than seeing everything and being rejected only once it tries to call something out of reach.
+## Mínimo privilegio en lo que un servidor admite
 
-## Failure patterns to reject in a design review
+- [ ] `tools/list` (y resultados de lista similares) puede variar según la autorización presentada en la petición, aunque nunca debe variar como efecto secundario de otra petición no relacionada.
+- [ ] Un resultado de lista que difiere según la autorización del llamador se cachea con `cacheScope: "private"`, nunca `"public"`.
+- [ ] Un llamador solo ve las herramientas que sus alcances actuales permiten de verdad, en lugar de verlo todo y ser rechazado solo al intentar llamar algo fuera de su alcance.
 
-- A single "connect to this server" prompt that silently covers every tool the server will ever expose.
-- A custom error code (for example something in the `-32000` to `-32019` legacy range, or an undefined code in `-32020` to `-32099`) invented to mean "consent required."
-- A step-up retry that requests only the newly challenged scope and drops scopes the client already held.
-- Scope challenges that trickle out one scope at a time across several round trips instead of naming everything the operation needs at once.
-- A `tools/list` result that shows every tool to every caller regardless of granted scope.
-- Trusting a tool's own annotations as the enforcement mechanism instead of treating them as a prompting hint.
-- An unbounded step-up retry loop with no cap and no path to a permanent failure.
+## Patrones de fallo que rechazar en una revisión de diseño
 
-## Exam facts for this domain
+- Un único aviso de "conéctate a este servidor" que cubre en silencio todas las herramientas que el servidor vaya a exponer.
+- Un código de error personalizado (por ejemplo, algo en el rango heredado `-32000` a `-32019`, o un código sin definir en `-32020` a `-32099`) inventado para significar "se requiere consentimiento".
+- Un reintento de escalada que pide solo el alcance recién desafiado y suelta alcances que el cliente ya tenía.
+- Desafíos de alcance que van saliendo de uno en uno a lo largo de varias idas y vueltas en lugar de nombrar de una vez todo lo que la operación necesita.
+- Un resultado de `tools/list` que muestra todas las herramientas a todo llamador sin importar el alcance concedido.
+- Confiar en las anotaciones de la propia herramienta como mecanismo de cumplimiento en lugar de tratarlas como una indicación para preguntar.
+- Un bucle de reintentos de escalada sin límite, sin techo y sin camino hacia un fallo permanente.
 
-- Security and Governance carries the largest single share of the MCPA blueprint.
-- The exam is aligned to MCP specification 2026-07-28, a stateless protocol with no `initialize` handshake and no session.
-- Two error channels exist for tools: a JSON-RPC error for a malformed request, and a result with `isError: true` for anything the model can read and act on, including a withheld consent.
+## Datos de examen para este dominio
+
+- Security and Governance tiene la mayor cuota individual del temario de MCPA.
+- El examen está alineado a la especificación MCP 2026-07-28, un protocolo sin estado, sin handshake `initialize` y sin sesión.
+- Existen dos canales de error para las herramientas: un error JSON-RPC para una petición mal formada, y un resultado con `isError: true` para todo lo que el modelo pueda leer y atender, incluido un consentimiento retenido.

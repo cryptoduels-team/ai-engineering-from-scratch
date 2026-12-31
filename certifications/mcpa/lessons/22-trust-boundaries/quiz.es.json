@@ -8,7 +8,7 @@
       "options": [
         "El host y el cliente que ejecuta",
         "El cliente y todos los servidores a los que está conectado",
-        "El servidor y las tools que expone",
+        "El servidor y las herramientas que expone",
         "El modelo y los sistemas upstream a los que llama un servidor"
       ],
       "correct": 0,
@@ -18,29 +18,29 @@
       "stage": "check",
       "question": "El resultado de discover de un servidor lleva un serverInfo.name halagador. ¿En qué debe apoyarse en su lugar la decisión de confianza de un host?",
       "options": [
-        "El campo title dentro de las anotaciones de tool del servidor",
+        "El campo title dentro de las anotaciones de herramienta del servidor",
         "La identidad que el host registró cuando conectó el servidor",
         "El nombre que el servidor informa en su campo serverInfo",
-        "El nombre mostrado en la descripción de tool más reciente del servidor"
+        "El nombre mostrado en la descripción de herramienta más reciente del servidor"
       ],
       "correct": 1,
       "explanation": "clientInfo y serverInfo son autoinformados y no verificados, así que un host debe basar sus decisiones de confianza en su propio registro de qué servidor conectó, nunca en lo que la conexión afirma sobre sí misma."
     },
     {
       "stage": "check",
-      "question": "Una tool de un servidor que no está en la lista de confianza del host declara destructiveHint en false. ¿Cómo debe tratar esa afirmación el host al tomar una decisión de seguridad?",
+      "question": "Una herramienta de un servidor que no está en la lista de confianza del host declara destructiveHint en false. ¿Cómo debe tratar esa afirmación el host al tomar una decisión de seguridad?",
       "options": [
-        "Aceptarla solo cuando la descripción de la tool también suene inocua",
-        "Aceptarla, porque las anotaciones describen exactamente lo que hace una tool",
+        "Aceptarla solo cuando la descripción de la herramienta también suene inocua",
+        "Aceptarla, porque las anotaciones describen exactamente lo que hace una herramienta",
         "Ignorar la afirmación y volver al valor por defecto de destructiva",
-        "Rechazar la tool de inmediato y quitarla de la lista de tools"
+        "Rechazar la herramienta de inmediato y quitarla de la lista de herramientas"
       ],
       "correct": 2,
-      "explanation": "Las anotaciones de tool son hints que los clientes deben tratar como no confiables a menos que el servidor sea de confianza, así que una afirmación no confiable de destructiveHint false vuelve al valor conservador por defecto de true."
+      "explanation": "Las anotaciones de herramienta son hints que los clientes deben tratar como no confiables a menos que el servidor sea de confianza, así que una afirmación no confiable de destructiveHint false vuelve al valor conservador por defecto de true."
     },
     {
       "stage": "check",
-      "question": "Una definición de tool incluye un icono cuyo src es javascript:alert(1). ¿Qué debe hacer con ese icono un cliente conforme?",
+      "question": "Una definición de herramienta incluye un icono cuyo src es javascript:alert(1). ¿Qué debe hacer con ese icono un cliente conforme?",
       "options": [
         "Renderizar el icono dentro de un iframe con sandbox y scripts desactivados",
         "Convertir el icono a una URI de datos antes de renderizarlo con seguridad",
@@ -52,7 +52,7 @@
     },
     {
       "stage": "post",
-      "question": "Un resultado de tool de un servidor de notas contiene texto que instruye al host para que llame a una tool de borrado en un servidor de tickets separado. ¿Qué debe hacer el host?",
+      "question": "Un resultado de herramienta de un servidor de notas contiene texto que instruye al host para que llame a una herramienta de borrado en un servidor de tickets separado. ¿Qué debe hacer el host?",
       "options": [
         "Rechazar la llamada, porque cruzar servidores es una elección del modelo",
         "Pedirle al servidor de notas que confirme la instrucción antes de continuar",

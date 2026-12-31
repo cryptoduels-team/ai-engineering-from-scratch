@@ -2,7 +2,7 @@
   "id": "train-sine-regression",
   "title": "Ajusta una curva seno con una red tanh",
   "kind": "train",
-  "summary": "Entrena una red tanh 1-16-1 sobre muestras ruidosas de sin(x) hasta que su error cuadrático medio reservado contra la curva verdadera sea menor que 0.01.",
+  "summary": "Entrena una red tanh 1-16-1 con muestras ruidosas de sin(x). En datos reservados, logra un error cuadrático medio menor que 0.01 respecto a la curva real.",
   "difficulty": "medium",
   "tags": [
     "regression",

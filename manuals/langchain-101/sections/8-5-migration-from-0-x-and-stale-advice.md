@@ -1,10 +1,10 @@
 # Migración desde 0.x, y consejos desactualizados
 
-> La mayoría del código 0.x se movió a `langchain-classic` o cambió de nombre, y el consejo viejo sobrevive en tutoriales, notebooks y algunas páginas de docs, así que comprueba cada import contra el pin.
+> La mayoría del código 0.x se movió a `langchain-classic` o cambió de nombre, y el consejo viejo sobrevive en tutoriales y páginas de docs: comprueba cada import.
 
 Abres un proyecto de 2024. Importa `AgentExecutor` de `langchain.agents`, un loader de `langchain_community` y `MultiServerMCPClient` de `langchain_mcp_adapters`. En `langchain` 1.5.0 el primer import falla, el segundo viene de un paquete en sunset, y el tercero entra en conflicto con `langchain[mcp]`.
 
-Al terminar esta sección puedes mover código 0.x a los nombres 1.x, y distinguir una página o un notebook desactualizado de uno actual.
+Al terminar esta sección puedes mover código 0.x a los nombres 1.x, y distinguir una página desactualizada de una actual.
 
 ## La ventana de soporte
 
@@ -59,7 +59,7 @@ La guía de migración del release v1 lista cada argumento que cambió {{docs os
 
 ## Nombres de LangGraph que cambiaron
 
-Dos deprecations aparecen en el kit como warnings. La primera viene de un run de grafo con el argumento viejo `checkpoint_during`:
+Dos deprecations aparecen en el kit como warnings. La primera viene de una ejecución de grafo con el argumento viejo `checkpoint_during`:
 
 ```listing
 title: checkpoint_during en el pin
@@ -87,7 +87,7 @@ Tres cambios más no traen warning, y el código viejo los lee mal:
 
 ## Páginas desactualizadas en las docs
 
-El sitio de las docs sirve su rama principal, así que la mayoría de las páginas describe el pin o un estado más nuevo. Buscamos en cada página de docs que guardamos nombres viejos, como `AgentExecutor`, `initialize_agent`, `create_react_agent`, `MultiServerMCPClient` y `LangGraph Platform`. Los dos primeros y los nombres viejos de la plataforma no tuvieron hit. Los otros aparecieron solo en páginas de migración y de release, que es donde pertenecen.
+El sitio de las docs sirve su rama principal, así que la mayoría describe el pin o un estado más nuevo. Buscamos en cada página de docs que guardamos nombres viejos, como `AgentExecutor`, `initialize_agent`, `create_react_agent`, `MultiServerMCPClient` y `LangGraph Platform`. Los dos primeros y los nombres viejos de la plataforma no tuvieron hit. Los otros aparecieron solo en páginas de migración y de release, que es donde pertenecen.
 
 Estas páginas aún enseñan un estado más viejo en el commit de docs `04d4d4a`. Cada una tiene una entrada en el registro de conflictos de este manual.
 
@@ -104,7 +104,7 @@ Estas páginas aún enseñan un estado más viejo en el commit de docs `04d4d4a`
 
 ## Notebooks y tutoriales viejos
 
-Un notebook o un tutorial corre sobre las versiones que su autor fijó. Un piso como `langchain>=0.3.9` deja que pip instale 1.5.0, así que el código corre entonces sobre una línea que su autor nunca probó. Lee el lockfile primero, y luego corre el código con los warnings a la vista. La tabla de imports moved de arriba da el fix para cada nombre viejo.
+Un notebook o un tutorial corre sobre las versiones que su autor fijó. Un piso como `langchain>=0.3.9` deja que pip instale 1.5.0, así que el código corre sobre una línea que su autor nunca probó. Lee el lockfile primero, y luego corre el código con los warnings a la vista. La tabla de imports moved de arriba da el fix para cada nombre viejo.
 
 Dos de esos nombres viejos aún importan en el pin y avisan. `NodeInterrupt` avisa que está deprecado y apunta a `interrupt` {{code libs/langgraph/langgraph/errors.py}}. Un import de `Send` desde `langgraph.constants` avisa y apunta a `langgraph.types` {{code libs/langgraph/langgraph/constants.py}}.
 

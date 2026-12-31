@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-labelledby="fig-8-7-title fig-8-7-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-8-7-title">Siete fallos del drill, antes y después de cada fix</title>
-  <desc id="fig-8-7-desc">Una tabla de siete filas, una por caso del failure drill con Qwen3 4B en el guest servidor x86, con el síntoma a la izquierda y el resultado después del fix a la derecha. Capas de retry: 9 requests contra 3. Un crash tras un cobro: 4 cobros contra 2 con la key, porque el modelo pidió dos cobros. Un middleware que salta la revisión: la tool corrió antes de cualquier decisión, y el modo por call la detuvo. Sin structured output: None sin excepción en 3 de 5 prompts, y un check que lanza. Un endpoint de tracing caído: sale 16.9 s después de la run contra 0.3 s. El mismo nombre de tool dos veces: una tool ligada sin error. Tool calls infinitas: GraphRecursionError en el límite 10, y un límite de 3 model calls que termina la run después de 3 calls, con el recursion limit subido a 25.</desc>
+  <title id="fig-8-7-title">Siete fallos del drill, antes y después de cada arreglo</title>
+  <desc id="fig-8-7-desc">Una tabla de siete filas, una por caso del failure drill con Qwen3 4B en el guest servidor x86, con el síntoma a la izquierda y el resultado después del arreglo a la derecha. Capas de retry: 9 peticiones contra 3. Un crash tras un cobro: 4 cobros contra 2 con la llave, porque el modelo pidió dos cobros. Un middleware que salta la revisión: la herramienta corrió antes de cualquier decisión, y el modo por llamada la detuvo. Sin structured output: None sin excepción en 3 de 5 prompts, y una verificación que lanza. Un endpoint de tracing caído: sale 16.9 s después de la ejecución contra 0.3 s. El mismo nombre de herramienta dos veces: una herramienta ligada sin error. Llamadas a herramienta infinitas: GraphRecursionError en el límite 10, y un límite de 3 llamadas al modelo que termina la ejecución después de 3 llamadas, con el recursion limit subido a 25.</desc>
   <text x="176" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">EL SÍNTOMA</text>
-  <text x="408" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">DESPUÉS DEL FIX</text>
+  <text x="408" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">DESPUÉS DEL ARREGLO</text>
   <text x="20" y="59" font-size="11.5" font-weight="700">capas de retry</text>
   <rect x="176" y="32" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="188" y="50.1" font-size="12" font-weight="700">9 requests, 6.83 s</text>
@@ -16,7 +16,7 @@
   <text x="188" y="125.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">SIGKILL, luego un resume</text>
   <rect x="408" y="90" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="420" y="108.1" font-size="12" font-weight="700">2 con la key</text>
-  <text x="420" y="125.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">uno por call id del modelo</text>
+  <text x="420" y="125.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">uno por id de llamada al modelo</text>
   <text x="20" y="175" font-size="11.5" font-weight="700">salta la revisión</text>
   <rect x="176" y="148" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="188" y="166.1" font-size="12" font-weight="700">corrió 1 vez, sin decisión</text>
@@ -34,7 +34,7 @@
   <text x="20" y="291" font-size="11.5" font-weight="700">endpoint de tracing</text>
   <rect x="176" y="264" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="188" y="282.1" font-size="12" font-weight="700">sale 16.9 s tras la run</text>
-  <text x="188" y="299.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una run, nada escucha</text>
+  <text x="188" y="299.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una ejecución, nada escucha</text>
   <rect x="408" y="264" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="420" y="282.1" font-size="12" font-weight="700">sale 0.3 s tras la run</text>
   <text x="420" y="299.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">probe, luego tracing apagado</text>
@@ -45,12 +45,12 @@
   <rect x="408" y="322" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="420" y="340.1" font-size="12" font-weight="700">duplicado encontrado</text>
   <text x="420" y="357.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">revisa los nombres primero</text>
-  <text x="20" y="407" font-size="11.5" font-weight="700">tool calls infinitas</text>
+  <text x="20" y="407" font-size="11.5" font-weight="700">llamadas sin fin</text>
   <rect x="176" y="380" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="188" y="398.1" font-size="12" font-weight="700">lanzó en 5 model calls</text>
   <text x="188" y="415.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">recursion_limit 10</text>
   <rect x="408" y="380" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="420" y="398.1" font-size="12" font-weight="700">terminó en 3 calls</text>
-  <text x="420" y="415.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">límite de calls 3, recursion 25</text>
-  <text x="20" y="452" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La primera de tres runs de drill.py con Qwen3 4B en Ollama, en el guest servidor x86.</text>
+  <text x="420" y="415.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tope 3 llamadas, recursion 25</text>
+  <text x="20" y="452" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La primera de tres ejecuciones de drill.py con Qwen3 4B en Ollama, en el guest servidor x86.</text>
 </svg>

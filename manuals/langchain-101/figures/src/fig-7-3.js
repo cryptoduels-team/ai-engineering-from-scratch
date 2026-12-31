@@ -14,16 +14,16 @@ const rows = [
 
 module.exports = figure('fig-7-3', {
   height: 470,
-  title: 'Qué le hace cada fallo de MCP a una run',
-  desc: 'Siete filas, cada una va de un caso a la izquierda a su resultado a la derecha. Un destino string que no es una URL http o https lanza ValueError y no lanza nada. Una herramienta que reporta isError y una herramienta que lanza una excepción de Python se vuelven ambas un ToolMessage con status error, y la run sigue. Una herramienta lenta con el client default devuelve después de 2.0 segundos, porque el adapter no tiene timeout. Un Client de FastMCP con timeout 1 lanza MCPError timed out después de 1.0 segundos. Un crash del server por stdio lanza MCPError Connection closed y aborta la run, y la siguiente llamada vuelve a iniciar el server. Un crash del server por HTTP lanza RemoteProtocolError en la llamada, y la run del agent y las llamadas posteriores luego fallan al conectar, porque nada vuelve a iniciar el server.',
+  title: 'Qué le hace cada fallo de MCP a una ejecución',
+  desc: 'Siete filas, cada una va de un caso a la izquierda a su resultado a la derecha. Un destino string que no es una URL http o https lanza ValueError y no lanza nada. Una herramienta que reporta isError y una herramienta que lanza una excepción de Python se vuelven ambas un ToolMessage con status error, y la ejecución sigue. Una herramienta lenta con el cliente por defecto devuelve después de 2.0 segundos, porque el adapter no tiene timeout. Un Client de FastMCP con timeout 1 lanza MCPError timed out después de 1.0 segundos. Un crash del servidor por stdio lanza MCPError Connection closed y aborta la ejecución, y la siguiente llamada vuelve a iniciar el servidor. Un crash del servidor por HTTP lanza RemoteProtocolError en la llamada, y la ejecución del agente y las llamadas posteriores luego fallan al conectar, porque nada vuelve a iniciar el servidor.',
 }, f => {
   f.kicker(20, 20, 'el caso');
-  f.kicker(360, 20, 'qué recibe la run');
+  f.kicker(360, 20, 'qué recibe la ejecución');
   rows.forEach(([kind, detail, result, after, hue], i) => {
     const y = 32 + i * 60;
     const left = f.box({ x: 20, y, w: 270, h: 48, hue: 'grey', title: kind, sub: detail, align: 'left' });
     const right = f.box({ x: 360, y, w: 260, h: 48, hue, title: result, sub: after, align: 'left' });
     f.arrow(left.right(), [right.x - 1, left.cy], { style: hue === 'rose' ? 'fail' : 'reply' });
   });
-  f.text(20, 462, 'Desde el Mac, una run de cada caso, langchain 1.5.0 con fastmcp 4.2.0.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 462, 'Desde el Mac, una ejecución de cada caso, langchain 1.5.0 con fastmcp 4.2.0.', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -1,45 +1,45 @@
 ---
 name: skill-perceptron
-description: Understand the perceptron pattern and when to use single-layer vs multi-layer architectures
+description: Entiende el patrón del perceptrón y cuándo usar arquitecturas de una capa frente a multicapa
 version: 1.0.0
 phase: 3
 lesson: 1
 tags: [perceptron, neural-networks, classification, deep-learning]
 ---
 
-# The Perceptron Pattern
+# El patrón del perceptrón
 
-A perceptron computes a weighted sum of inputs plus a bias, then applies a step function to produce a binary output. It is the fundamental unit of neural networks.
+Un perceptrón calcula una suma ponderada de las entradas más un sesgo y luego aplica una función escalón para producir una salida binaria. Es la unidad fundamental de las redes neuronales.
 
 ```
 output = step(w1*x1 + w2*x2 + ... + wn*xn + bias)
 ```
 
-## When a single perceptron is enough
+## Cuándo basta un solo perceptrón
 
-- The problem is linearly separable: a straight line (or hyperplane) can divide the two classes
-- Logic gates: AND, OR, NOT, NAND
-- Simple threshold decisions: "is the score above X?"
-- Binary classifiers on data that clusters into two non-overlapping regions
+- El problema es linealmente separable: una línea recta (o hiperplano) puede dividir las dos clases
+- Puertas lógicas: AND, OR, NOT, NAND
+- Decisiones simples por umbral: «¿la puntuación supera X?»
+- Clasificadores binarios sobre datos que se agrupan en dos regiones que no se solapan
 
-## When you need multiple layers
+## Cuándo necesitas varias capas
 
-- The problem is not linearly separable: no single line can separate the classes
-- XOR and parity problems
-- Any task requiring "this but not that" reasoning (combinations of conditions)
-- Real-world classification: images, text, audio - almost always non-linear
+- El problema no es linealmente separable: ninguna línea recta puede separar las clases
+- Los problemas XOR y de paridad
+- Cualquier tarea que requiera razonamiento «esto pero no aquello» (combinaciones de condiciones)
+- Clasificación del mundo real: imágenes, texto, audio, casi siempre no lineal
 
-## Decision checklist
+## Lista de comprobación para decidir
 
-1. Plot or inspect your data. Can you draw a single straight boundary between classes?
-   - Yes: single perceptron works
-   - No: you need at least two layers
-2. Can the problem be decomposed into AND/OR of simpler linear decisions?
-   - This decomposition tells you the minimum network structure
-   - XOR = (A OR B) AND (NOT (A AND B)) = 3 perceptrons in 2 layers
-3. For problems with more than two classes, you need one output node per class
+1. Grafica o inspecciona tus datos. ¿Puedes dibujar una única frontera recta entre las clases?
+   - Sí: un solo perceptrón funciona
+   - No: necesitas al menos dos capas
+2. ¿Se puede descomponer el problema en AND/OR de decisiones lineales más simples?
+   - Esta descomposición te dice la estructura mínima de la red
+   - XOR = (A OR B) AND (NOT (A AND B)) = 3 perceptrones en 2 capas
+3. Para problemas con más de dos clases, necesitas un nodo de salida por clase
 
-## The training rule
+## La regla de entrenamiento
 
 ```
 error = expected - predicted
@@ -47,11 +47,11 @@ weight_new = weight_old + learning_rate * error * input
 bias_new = bias_old + learning_rate * error
 ```
 
-If the prediction is correct, nothing changes. If wrong, weights shift to reduce the error. This only works for single-layer perceptrons. Multi-layer networks require backpropagation.
+Si la predicción es correcta, nada cambia. Si es errónea, los pesos se desplazan para reducir el error. Esto solo funciona con perceptrones de una capa. Las redes multicapa requieren retropropagación.
 
-## Common mistakes
+## Errores comunes
 
-- Trying to learn non-linear patterns with a single perceptron (it will never converge)
-- Setting the learning rate too high (weights oscillate) or too low (training takes forever)
-- Forgetting the bias term (without it, the decision boundary must pass through the origin)
-- Confusing perceptron convergence (guaranteed for linearly separable data) with general neural network convergence (not guaranteed)
+- Intentar aprender patrones no lineales con un solo perceptrón (nunca convergerá)
+- Fijar la tasa de aprendizaje demasiado alta (los pesos oscilan) o demasiado baja (el entrenamiento tarda una eternidad)
+- Olvidar el término de sesgo (sin él, la frontera de decisión debe pasar por el origen)
+- Confundir la convergencia del perceptrón (garantizada para datos linealmente separables) con la convergencia general de una red neuronal (no garantizada)

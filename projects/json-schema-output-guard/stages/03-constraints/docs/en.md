@@ -1,54 +1,54 @@
-# Reject ambiguous and unsupported contracts
+# Rechaza los contratos ambiguos o incompatibles
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Add numeric bounds, enum membership, minimum Unicode string length, array bounds, and closed objects. Escape slash and tilde inside property paths. A keyword outside this educational subset is a configuration error, not silent success. This implementation intentionally does not claim complete JSON Schema conformance: references, formats and combinators require additional work.
+Agrega límites numéricos, pertenencia a `enum`, longitud mínima Unicode de cadenas, límites de arreglos y objetos cerrados. Escapa la barra y la tilde dentro de las rutas de propiedad. Una palabra clave fuera de este subconjunto didáctico es un error de configuración, no un éxito silencioso. Esta implementación no afirma intencionalmente conformidad completa con JSON Schema: las referencias, los formatos y los combinadores requieren trabajo adicional.
 
-The boundary for this stage is `validate, guard`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `validate, guard`. Conserva intacto el comportamiento de las etapas anteriores: el calificador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-A required key a/b~c is reported at $/a~1b~0c. Escape ~ first, then /; reversing or skipping escapes makes the diagnostic point at the wrong field. A minimum string length counts Unicode code points.
+Una clave requerida `a/b~c` se informa en `$/a~1b~0c`. Escapa `~` primero y después `/`; invertir u omitir los escapes hace que el diagnóstico apunte al campo equivocado. Una longitud mínima de cadena cuenta puntos de código Unicode.
 
 ```figure
 pj-json-schema-output-guard-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `validate, guard` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `validate` y `guard` en tu `main.ts` del espacio de trabajo. Lee los tipos exportados en la referencia solo después de intentar el contrato. Conserva los nombres públicos del espacio de trabajo inicial para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función del núcleo; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Treat unsupported vocabulary as a configuration exception and ordinary value mismatches as Issue[] results. Validate all schema shapes, including minItems and nested properties, before inspecting model data.
+Trata el vocabulario no soportado como una excepción de configuración y las discrepancias ordinarias de valor como resultados `Issue[]`. Valida todas las formas del esquema, incluidas `minItems` y las propiedades anidadas, antes de inspeccionar los datos del modelo.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py json-schema-output-guard --init learning-artifacts/json-schema-output-guard`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py json-schema-output-guard --init learning-artifacts/json-schema-output-guard`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py json-schema-output-guard --stage 3 --path learning-artifacts/json-schema-output-guard --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/json-schema-output-guard
 node cli.ts --schema samples/schema.json --attempts samples/attempts.json --output guard.json --html guard.html
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Use an empty array with items containing $ref. Empty input must not bypass schema-vocabulary validation.
-
-
+Usa un arreglo vacío con `items` que contiene `$ref`. Una entrada vacía no debe saltarse la validación del vocabulario del esquema.
 
 
-## References
 
-[JSON Schema validation vocabulary](https://json-schema.org/draft/2020-12/json-schema-validation)
-[Node TypeScript execution](https://nodejs.org/api/typescript.html)
+
+## Referencias
+
+[Vocabulario de validación de JSON Schema](https://json-schema.org/draft/2020-12/json-schema-validation)
+[Ejecución de TypeScript en Node](https://nodejs.org/api/typescript.html)

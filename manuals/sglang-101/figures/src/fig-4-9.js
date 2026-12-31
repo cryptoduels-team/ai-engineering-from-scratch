@@ -4,8 +4,8 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-4-9', {
   height: 340,
-  title: 'Una fila reducida en dos batches',
-  desc: 'Dos columnas. A la izquierda, un kernel por defecto de multiplicación de matrices reduce la misma fila de petición en dos tiles cuando el batch tiene 1 petición y en cuatro tiles cuando el batch tiene 37 peticiones, así que las sumas parciales se suman en órdenes distintos y los últimos bits del resultado pueden diferir. A la derecha, un kernel batch-invariant usa la misma división fija en ambos batches, así que el resultado son los mismos bits en ambos.',
+  title: 'Una fila reducida en dos lotes',
+  desc: 'Dos columnas. A la izquierda, un kernel por defecto de multiplicación de matrices reduce la misma fila de petición en dos tiles cuando el lote tiene 1 petición y en cuatro tiles cuando el lote tiene 37 peticiones, así que las sumas parciales se suman en órdenes distintos y los últimos bits del resultado pueden diferir. A la derecha, un kernel batch-invariant usa la misma división fija en ambos lotes, así que el resultado son los mismos bits en ambos.',
 }, f => {
   f.kicker(20, 18, 'A · kernel por defecto');
   f.kicker(336, 18, 'B · batch-invariant kernel');
@@ -21,11 +21,11 @@ module.exports = figure('fig-4-9', {
     });
   };
   column(20, [
-    { label: 'batch de 1', tiles: 2, result: 'logit x', hue: 'plum' },
-    { label: 'batch de 37', tiles: 4, result: 'logit x, últimos bits pueden diferir', titleSize: 11, hue: 'rose', dash: 'dashed' },
+    { label: 'lote de 1', tiles: 2, result: 'logit x', hue: 'plum' },
+    { label: 'lote de 37', tiles: 4, result: 'logit x, últimos bits pueden diferir', titleSize: 11, hue: 'rose', dash: 'dashed' },
   ]);
   column(336, [
-    { label: 'batch de 1', tiles: 4, result: 'logit x', hue: 'plum' },
-    { label: 'batch de 37', tiles: 4, result: 'logit x, mismos bits', hue: 'plum' },
+    { label: 'lote de 1', tiles: 4, result: 'logit x', hue: 'plum' },
+    { label: 'lote de 37', tiles: 4, result: 'logit x, mismos bits', hue: 'plum' },
   ]);
 });

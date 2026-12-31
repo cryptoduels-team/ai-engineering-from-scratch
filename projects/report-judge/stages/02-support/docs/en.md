@@ -1,27 +1,27 @@
-# Check evidence before averaging scores
+# Comprueba la evidencia antes de promediar puntuaciones
 
-**Stage 2 of 4.** Python. Plan about 2 hours.
+**Etapa 2 de 4.** Python. Calcula unas 2 horas.
 
-Treat missing evidence as a categorical failure before calculating overlap. Number and negation checks catch cases where word overlap would otherwise reward a contradictory claim. The overlap score is an inspectable heuristic; it is not a truth detector and can reject good paraphrases.
+Trata la evidencia ausente como un fallo categórico antes de calcular el solapamiento. Las comprobaciones de números y negación detectan casos en los que el solapamiento de palabras premiaría una afirmación contradictoria. La puntuación de solapamiento es una heurística inspeccionable; no es un detector de verdad y puede rechazar buenas paráfrasis.
 
 ```figure
 pj-report-judge-2
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def support(claim, source):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://www.rfc-editor.org/rfc/rfc8259).
+Referencia principal: [Reference 1](https://www.rfc-editor.org/rfc/rfc8259).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Complete [stage 1](../../01-claims/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Completa primero la [etapa 1](../../01-claims/docs/en.md).
 
-Word overlap misses relationships. The claim "Bob defeated Alice" shares every word with "Alice defeated Bob" but reverses who did what. Reject the ordering mismatch for human review; do not label this check semantic understanding.
+El solapamiento de palabras pierde las relaciones. La afirmación "Bob defeated Alice" comparte todas las palabras con "Alice defeated Bob" pero invierte quién hizo qué. Rechaza la discordancia de orden para revisión humana; no etiquetes esta comprobación como comprensión semántica.
 
 ```text
 source: Alice defeated Bob
@@ -30,18 +30,18 @@ word overlap=1; order check=false
 result: order_requires_review
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Compare ordered content tokens only after the negation and numeric guards. This conservative rule can reject valid paraphrases, so keep the reason visible.
+Compara los tokens de contenido ordenados solo después de las protecciones de negación y números. Esta regla conservadora puede rechazar paráfrasis válidas, así que mantén visible el motivo.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py report-judge --stage 2 --path learning-artifacts/report-judge
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Write one true paraphrase that your lexical rule rejects. What evidence would a human need to resolve it?
+Escribe una paráfrasis verdadera que tu regla léxica rechace. ¿Qué evidencia necesitaría una persona para resolverla?

@@ -1,3 +1,3 @@
-# Preview strings with supplied interpolation values
+# Previsualiza cadenas con los valores de interpolación indicados
 
-Keep the main.ts implementation from the previous stage. Add the functions documented in ../stages/03-message-preview/docs/en.md from the repository. The initial workspace already declares every public signature.
+Mantén la implementación de main.ts de la etapa anterior. Añade las funciones documentadas en ../stages/03-message-preview/docs/en.md del repositorio. El espacio de trabajo inicial ya declara todas las firmas públicas.

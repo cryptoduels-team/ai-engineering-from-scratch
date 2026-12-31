@@ -16,7 +16,7 @@
 
 ## El problema
 
-El testing de caos en stacks tradicionales está establecido. Los stacks de LLMs añaden nuevos modos de fallo. Un prompt de 4K tokens con un carácter envenenado bloquea el tokenizer durante 12 segundos. Un proveedor upstream responde 429; tu gateway reintenta; tu servicio sufre OOM por la concurrencia amplificada por los reintentos. Una tormenta de desalojo de la caché KV bajo carga de ráfaga provoca cascadas de re-prefill que saturan el cómputo.
+Las pruebas de caos son habituales en los sistemas tradicionales. Los sistemas con LLM presentan nuevos modos de fallo. Un prompt de 4K tokens con un carácter problemático bloquea el tokenizador durante 12 segundos. Un proveedor devuelve el código 429. La pasarela reintenta las solicitudes. El aumento de solicitudes simultáneas agota la memoria del servicio. Una tormenta de desalojo de la caché KV bajo carga de ráfaga provoca cascadas de re-prefill que saturan el cómputo.
 
 Ninguno de estos aparece en las pruebas unitarias. La ingeniería del caos es la forma de descubrirlos antes que los usuarios.
 
@@ -60,7 +60,7 @@ Si falta alguno, el caos se convierte en un incidente real.
 
 3. **Simulación de caída de proveedor** — 100% de 429 desde OpenAI. Observar: ¿el routing hace failover a Anthropic? (Fase 17 · 16, 19)
 
-4. **Prompt malformado** — inyectar un payload que bloquea el tokenizer (p. ej., unicode profundamente anidado, un codepoint UTF-8 enorme). Observar: ¿una sola solicitud deja bloqueado a un worker?
+4. **Prompt malformado** — usar una entrada de prueba que bloquee el tokenizador (p. ej., unicode profundamente anidado, un codepoint UTF-8 enorme). Comprueba si una sola solicitud bloquea un proceso de trabajo.
 
 5. **Tormenta de desalojo KV** — forzar el desalojo saturando el block budget de vLLM. Observar: ¿LMCache se recupera o el servicio se degrada?
 
@@ -122,7 +122,7 @@ Esta lección produce `outputs/skill-chaos-plan.md`. Dado el stack y la madurez,
 | LitmusChaos | "workflow de CNCF" | Herramienta de caos para Kubernetes graduada en CNCF |
 | Chaos Mesh | "CRD de CNCF" | Caos nativo de Kubernetes, en sandbox de CNCF |
 | Harness CE | "comercial, asistido por IA" | Caos de Harness con recomendaciones de IA |
-| Malformed prompt | "bomba de tokenizer" | Entrada que bloquea la tokenización |
+| Prompt malformado | «Bomba de tokenización» | Entrada que bloquea la tokenización |
 | KV eviction storm | "cascada de preemption" | Desalojo masivo que desencadena re-prefills |
 
 ## Lecturas adicionales

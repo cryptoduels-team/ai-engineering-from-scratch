@@ -25,7 +25,7 @@ Cada tarea de audio tiene varias métricas, y cada una mide un eje distinto. Usa
 
 ## El concepto
 
-![Audio evaluation matrix — metrics vs tasks vs 2026 leaderboards](../assets/eval-landscape.svg)
+![Evaluación de audio: relación entre métricas, tareas y clasificaciones de 2026](../assets/eval-landscape.svg)
 
 ### Métricas de ASR
 

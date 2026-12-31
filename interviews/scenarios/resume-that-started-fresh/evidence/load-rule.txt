@@ -4,4 +4,4 @@ lines: 25-25
 lang: text
 note: Lee lo que --load debe nombrar y qué le hace el redirect al log viejo.
 ---
-Start the same command again after a failure, with a new log file, such as `> runs/plain-resume.log`. The redirect of [section 1.1](#s-run-grpo-on-one-gpu) empties the old log, and you need it to find the cause of the failure. `--load` names the parent folder, never one `iter_` folder inside it. Miles reads its tracker file to find the last saved step. On the first run, the folder is empty, and Miles starts fresh.
+Vuelve a arrancar el mismo comando después de una falla, con un archivo de log nuevo, como `> runs/plain-resume.log`. La redirección de [la sección 1.1](#s-run-grpo-on-one-gpu) vacía el log viejo, y lo necesitas para encontrar la causa de la falla. `--load` nombra la carpeta padre, nunca una carpeta `iter_` dentro de ella. Miles lee su archivo de seguimiento para encontrar el último paso guardado. En la primera ejecución, la carpeta está vacía, y Miles empieza de cero.

@@ -60,16 +60,16 @@ La búsqueda aleatoria muestrea hiperparámetros a partir de distribuciones en l
 
 ```mermaid
 flowchart LR
-    subgraph Grid Search
-        G1[3 unique learning rates]
-        G2[3 unique max depths]
-        G3[9 total evaluations]
+    subgraph "Búsqueda en cuadrícula"
+        G1[3 tasas de aprendizaje distintas]
+        G2[3 profundidades máximas distintas]
+        G3[9 evaluaciones en total]
     end
 
-    subgraph Random Search
-        R1[9 unique learning rates]
-        R2[9 unique max depths]
-        R3[9 total evaluations]
+    subgraph "Búsqueda aleatoria"
+        R1[9 tasas de aprendizaje distintas]
+        R2[9 profundidades máximas distintas]
+        R3[9 evaluaciones en total]
     end
 ```
 
@@ -86,13 +86,13 @@ La búsqueda aleatoria ignora los resultados. No aprende que las tasas de aprend
 
 ```mermaid
 flowchart TD
-    A[Define search space] --> B[Evaluate initial random points]
-    B --> C[Fit surrogate model to results]
-    C --> D[Use acquisition function to pick next point]
-    D --> E[Evaluate the model at that point]
-    E --> F{Budget exhausted?}
+    A[Definir el espacio de búsqueda] --> B[Evaluar puntos iniciales al azar]
+    B --> C[Ajustar un modelo sustituto a los resultados]
+    C --> D[Elegir el siguiente punto<br/>con la función de adquisición]
+    D --> E[Evaluar el modelo en ese punto]
+    E --> F{¿Se agotó el presupuesto?}
     F -->|No| C
-    F -->|Yes| G[Return best hyperparameters found]
+    F -->|Sí| G[Devolver los mejores hiperparámetros encontrados]
 ```
 
 Los dos componentes clave:
@@ -155,11 +155,11 @@ Ajusta primero los importantes y deja el resto con sus valores por defecto.
 
 ```mermaid
 flowchart TD
-    A[Start with defaults] --> B[Coarse random search: 20-50 trials]
-    B --> C[Identify important hyperparameters]
-    C --> D[Fine random or Bayesian search: 50-100 trials in narrowed space]
-    D --> E[Final model with best hyperparameters]
-    E --> F[Retrain on full training data]
+    A[Empezar con los valores predeterminados] --> B[Búsqueda aleatoria inicial: 20-50 ensayos]
+    B --> C[Identificar los hiperparámetros más influyentes]
+    C --> D[Búsqueda aleatoria o bayesiana detallada:<br/>50-100 ensayos en un espacio reducido]
+    D --> E[Modelo final con los mejores hiperparámetros]
+    E --> F[Volver a entrenar con todos los datos de entrenamiento]
 ```
 
 El flujo de trabajo concreto:
@@ -179,19 +179,19 @@ Ajustar hiperparámetros con una única división de validación es arriesgado. 
 
 ```mermaid
 flowchart TD
-    D[Full Dataset] --> O1[Outer Fold 1: Test]
-    D --> O2[Outer Fold 2: Test]
-    D --> O3[Outer Fold 3: Test]
-    D --> O4[Outer Fold 4: Test]
-    D --> O5[Outer Fold 5: Test]
+    D[Conjunto de datos completo] --> O1[Partición externa 1: prueba]
+    D --> O2[Partición externa 2: prueba]
+    D --> O3[Partición externa 3: prueba]
+    D --> O4[Partición externa 4: prueba]
+    D --> O5[Partición externa 5: prueba]
 
-    O1 --> I1[Inner 5-fold CV on remaining data]
-    I1 --> T1[Best hyperparams for fold 1]
-    T1 --> E1[Evaluate on outer test fold 1]
+    O1 --> I1[Validación cruzada interna de 5 particiones<br/>con los datos restantes]
+    I1 --> T1[Mejores hiperparámetros para la partición 1]
+    T1 --> E1[Evaluar en la partición externa de prueba 1]
 
-    O2 --> I2[Inner 5-fold CV on remaining data]
-    I2 --> T2[Best hyperparams for fold 2]
-    T2 --> E2[Evaluate on outer test fold 2]
+    O2 --> I2[Validación cruzada interna de 5 particiones<br/>con los datos restantes]
+    I2 --> T2[Mejores hiperparámetros para la partición 2]
+    T2 --> E2[Evaluar en la partición externa de prueba 2]
 ```
 
 Cada fold externo encuentra sus propios mejores hiperparámetros de forma independiente. Las puntuaciones del bucle externo son una estimación sin sesgo del rendimiento de generalización.

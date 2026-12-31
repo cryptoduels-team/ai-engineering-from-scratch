@@ -2,17 +2,17 @@
 
 > Un agente es una máquina de estados; los nodos son funciones; las aristas son transiciones; se toma un checkpoint del estado después de cada nodo. Reanuda desde cualquier fallo en el último checkpoint exitoso. LangGraph es la referencia de 2026 para este modelo de orquestación de bajo nivel con estado.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib)
-**Prerequisites:** Fase 14 · 01 (Agent Loop), Fase 14 · 12 (Workflow Patterns)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib)
+**Prerrequisitos:** Fase 14 · 01 (Agent Loop), Fase 14 · 12 (Workflow Patterns)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
 - Describir el modelo central de LangGraph: máquina de estados con estado tipado, nodos función, aristas condicionales y checkpoints posteriores a cada nodo.
-- Nombrar las cuatro capacidades que destaca la documentación: ejecución duradera, streaming, human-in-the-loop y memoria integral.
+- Nombrar las cuatro capacidades que destaca la documentación: ejecución duradera, transmisión continua, supervisión humana y memoria integrada.
 - Explicar las tres topologías de orquestación que LangGraph admite: supervisor, peer-to-peer (swarm) y jerárquica (subgrafos anidados).
-- Implementar un grafo de estados con la librería estándar (stdlib), con estado tipado, aristas condicionales y un ciclo de checkpoint/reanudación.
+- Implementar un grafo de estados con la biblioteca estándar (stdlib), con estado tipado, aristas condicionales y un ciclo de checkpoint/reanudación.
 
 ## El problema
 
@@ -43,7 +43,7 @@ La documentación de LangGraph destaca explícitamente usuarios en producción d
 
 Cada nodo puede emitir salida parcial. El grafo transmite al invocador eventos de delta por nodo, de modo que las UIs se actualizan mientras el grafo se ejecuta.
 
-### Human-in-the-loop
+### Intervención humana
 
 Inspeccionar y modificar el estado entre nodos. Implementaciones: pausar antes de un nodo crítico, mostrar el estado a un humano, aceptar modificaciones, reanudar. El checkpointer lo facilita porque el estado ya está serializado.
 
@@ -69,7 +69,7 @@ langgraph-state
 
 ## Constrúyelo
 
-`code/main.py` implementa un grafo con estado con la librería estándar (stdlib):
+`code/main.py` implementa un grafo con estado con la biblioteca estándar (stdlib):
 
 - `State` — un dict tipado con `messages`, `step`, `route`, `output`, `human_approval`.
 - `Node` — un callable que toma el estado y devuelve un dict de actualización.

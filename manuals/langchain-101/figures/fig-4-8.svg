@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 468" role="img" aria-labelledby="fig-4-8-title fig-4-8-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-4-8-title">Cuatro estrategias de PII sobre una entrada</title>
-  <desc id="fig-4-8-desc">Un mensaje human contiene un correo electrónico, un número de tarjeta, una dirección IP y una URL, cada uno subrayado en el color de la fila que lo coincidió. Cinco filas ejecutaron cada una un PIIMiddleware. email con redact reemplazó &quot;ada@example.com&quot; por &quot;[REDACTED_EMAIL]&quot;. credit_card con mask reemplazó &quot;4111 1111 1111&quot; por &quot;**** **** ****&quot;. ip con hash reemplazó &quot;192.168.1.20&quot; por &quot;&lt;ip_hash:55235459&gt;&quot;. url con redact reemplazó &quot;https://example.com/x&quot; por &quot;[REDACTED_URL]&quot;. email con block lanzó PIIDetectionError, &quot;Detected 1 instance(s) of email in text content&quot;, y el modelo recibió 0 calls. Cada otra run hizo 1 model call, y solo cambió el span coincidente del mensaje human más reciente.</desc>
+  <desc id="fig-4-8-desc">Un mensaje human contiene un correo electrónico, un número de tarjeta, una dirección IP y una URL, cada uno subrayado en el color de la fila que lo coincidió. Cinco filas ejecutaron cada una un PIIMiddleware. email con redact reemplazó &quot;ada@example.com&quot; por &quot;[REDACTED_EMAIL]&quot;. credit_card con mask reemplazó &quot;4111 1111 1111&quot; por &quot;**** **** ****&quot;. ip con hash reemplazó &quot;192.168.1.20&quot; por &quot;&lt;ip_hash:55235459&gt;&quot;. url con redact reemplazó &quot;https://example.com/x&quot; por &quot;[REDACTED_URL]&quot;. email con block lanzó PIIDetectionError, &quot;Detected 1 instance(s) of email in text content&quot;, y el modelo recibió 0 llamadas. Cada otra ejecución hizo 1 llamada al modelo, y solo cambió el span coincidente del mensaje human más reciente.</desc>
   <defs><marker id="fig-4-8-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-4-8-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker></defs>
   <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">EL MENSAJE HUMAN</text>
   <rect x="20" y="28" width="600" height="76" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
@@ -16,7 +16,7 @@
   <text x="32" y="92" font-size="12">from 192.168.1.20, see https://example.com/x</text>
   <text x="32" y="128" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PIIMIDDLEWARE</text>
   <text x="250" y="128" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">EL SPAN COINCIDENTE SE VUELVE</text>
-  <text x="620" y="128" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MODEL CALLS</text>
+  <text x="620" y="128" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">LLAMADAS AL MODELO</text>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="162" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="16" y="166" font-size="11" text-anchor="middle">1</text>
@@ -82,6 +82,6 @@
   <circle class="m-packet" r="3.5" fill="var(--m-rose-ink, #b0344d)" opacity="0"><animateMotion path="M222 386 L249 386" keyPoints="0;0;1;1" keyTimes="0;0.75;0.922;1" calcMode="linear" dur="3.2s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.75;0.775;0.922;1" dur="3.2s" begin="indefinite" fill="freeze"/></circle>
   <text x="600" y="391" font-size="13" text-anchor="middle" font-weight="700" fill="var(--m-rose-ink, #b0344d)">0</text>
   </g>
-  <text x="20" y="442" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada fila es una run. Gris: lo que traía la entrada. Negrita: lo que se guardó y envió en su lugar.</text>
+  <text x="20" y="442" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada fila es una ejecución. Gris: la entrada. Negrita: lo que se guardó y envió en su lugar.</text>
   <text x="20" y="458" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Solo cambió el mensaje human más reciente, porque apply_to_input es el default.</text>
 </svg>

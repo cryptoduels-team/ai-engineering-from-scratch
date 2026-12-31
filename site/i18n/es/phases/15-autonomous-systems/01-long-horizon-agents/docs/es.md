@@ -2,10 +2,10 @@
 
 > En 2023 un chatbot respondía una pregunta en un solo turno. En 2026 un modelo de frontera trabaja de forma rutinaria minutos u horas en una sola tarea. El benchmark Time Horizon 1.1 de METR (enero de 2026) sitúa a Claude Opus 4.6 en más de 14 horas de trabajo experto con una fiabilidad del 50%. El horizonte se ha duplicado aproximadamente cada siete meses desde GPT-2. Cada suposición que construimos en torno al chat de un solo turno — contexto, confianza, modos de fallo, coste, observabilidad — se rompe cuando las ejecuciones duran más que el almuerzo.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, simulador de curva de horizonte)
-**Prerequisites:** Fase 14 · 01 (El bucle del agente)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador de curva de horizonte)
+**Prerrequisitos:** Fase 14 · 01 (El bucle del agente)
+**Tiempo:** ~45 minutos
 
 ## El problema
 

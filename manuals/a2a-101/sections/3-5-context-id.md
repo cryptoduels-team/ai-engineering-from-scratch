@@ -16,7 +16,7 @@ El servidor normalmente también crea el contexto. Un agente puede generar un `c
 
 Un cliente debería tratar un `contextId` del servidor como un identificador opaco {{spec §3.4.1}}. Detrás del id, el agente puede guardar estado interno, historial de conversación o contexto de LLM a través de muchas interacciones {{spec §3.4.1}}.
 
-Propón tu propio id de contexto solo cuando entiendas cómo lo va a procesar el servidor {{spec §3.4.1}}. Un servidor que no pueda aceptarlo debe rechazar la petición con un error, y no debe generar un `contextId` nuevo para la respuesta {{spec §3.4.1}}. La guía de conceptos describe el id de contexto como un identificador que genera el servidor {{docs key-concepts}}, lo que no deja espacio a una propuesta ([conflicto D28](#s-ref-sources)). Gana la especificación, así que espera cualquiera de las dos respuestas.
+Propón tu propio id de contexto solo cuando entiendas cómo lo va a procesar el servidor {{spec §3.4.1}}. Un servidor que no pueda aceptarlo debe rechazar la petición con un error, y no debe generar un `contextId` nuevo para la respuesta {{spec §3.4.1}}. La guía de conceptos describe el id de contexto como un identificador que genera el servidor {{docs key-concepts}}. Eso no deja espacio a una propuesta ([conflicto D28](#s-ref-sources)). Gana la especificación, así que espera cualquiera de las dos respuestas.
 
 ## Continuar una tarea
 
@@ -34,7 +34,7 @@ Las capturas se detienen antes de un seguimiento así. El servidor del kit acept
 id: fig-context-and-tasks
 kind: tree
 title: un contexto, dos tareas
-claim: La tarea de revisión contiene ambos intercambios de la conversación, y una revisión de seguimiento se une al mismo contexto como tarea nueva, porque la tarea de revisión es terminal.
+claim: La tarea de revisión contiene ambos intercambios, y una revisión de seguimiento se une al mismo contexto como tarea nueva porque la revisión es terminal.
 caption: Lee de arriba abajo: el contexto, sus tareas y el historial de cada tarea en orden. La tarea discontinua y su mensaje muestran lo que envía un cliente a continuación, porque las capturas se detienen antes. Ids acortados a 8 caracteres. From capture/out/06-input-required.http and capture/out/13-history.http.
 ```
 

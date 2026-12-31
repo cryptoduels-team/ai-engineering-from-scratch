@@ -1,46 +1,46 @@
 ---
 name: voice-agent
-description: Build a real-time voice agent with sub-800ms first-audio-out, barge-in handling, and mid-conversation tool use.
+description: Construye un agente de voz en tiempo real con primer audio de salida bajo 800ms, manejo de interrupción del usuario y uso de herramientas a mitad de conversación.
 version: 1.0.0
 phase: 19
 lesson: 03
 tags: [capstone, voice, webrtc, livekit, pipecat, asr, tts, streaming]
 ---
 
-Given a domain (customer support, scheduling, retail assistant), deploy a WebRTC voice agent that keeps end-to-end first-audio-out under 800ms while handling barge-in, tool calls, and packet loss.
+Dado un dominio (atención al cliente, agenda de citas, asistente de ventas), despliega un agente de voz sobre WebRTC que mantenga el primer audio de salida de extremo a extremo por debajo de 800ms mientras maneja interrupciones, llamadas a herramientas y pérdida de paquetes.
 
-Build plan:
+Plan de construcción:
 
-1. Stand up a LiveKit Agents 1.0 room with a web client that streams microphone audio. Add a Twilio PSTN gateway for phone coverage.
-2. Run streaming ASR (Deepgram Nova-3 hosted or faster-whisper Whisper-v3-turbo on a g5.xlarge). Subscribe to partial and final transcripts.
-3. Run Silero VAD v5 on 20ms frames. On speech-end, score the latest partial with the LiveKit turn-detector; commit to turn-complete only when VAD silence >= 500ms and completion score >= 0.6.
-4. Stream the LLM (GPT-4o-realtime, Gemini 2.5 Flash Live, or cascaded Claude Haiku 4.5). Hand the first token to TTS within 200ms.
-5. Stream TTS (Cartesia Sonic-2 or ElevenLabs Flash v3). First audio chunk must leave the server within 200ms of first LLM token.
-6. Barge-in: when VAD detects new user speech during SPEAKING or THINKING, cancel TTS, drop remaining LLM output, re-arm ASR. Publish a `tts_canceled` span.
-7. Tool side-channel: run function calls concurrently; if latency > 300ms, emit an acknowledgment filler so the audio stream never stalls.
-8. Record 100 calls. Measure WER against held-out transcripts, false-cutoff rate on the Hamming VAD benchmark, first-audio-out p50, NISQA MOS, and behavior under 3% packet drop.
-9. Load-test 50 concurrent calls on a single g5.xlarge with a synthetic caller; report sustained first-audio-out p95.
+1. Levanta una sala de LiveKit Agents 1.0 con un cliente web que transmita el audio del micrófono. Añade una pasarela PSTN de Twilio para cobertura telefónica.
+2. Ejecuta ASR en streaming (Deepgram Nova-3 alojado o faster-whisper Whisper-v3-turbo en una g5.xlarge). Suscríbete a las transcripciones parciales y finales.
+3. Ejecuta Silero VAD v5 sobre tramas de 20ms. Al terminar el habla, puntúa la última transcripción parcial con el detector de turnos de LiveKit; confirma el turno como completo solo cuando el silencio del VAD sea >= 500ms y la puntuación de completitud sea >= 0.6.
+4. Transmite en streaming el LLM (GPT-4o-realtime, Gemini 2.5 Flash Live o un Claude Haiku 4.5 en cascada). Entrega el primer token al TTS en menos de 200ms.
+5. Transmite el TTS en streaming (Cartesia Sonic-2 o ElevenLabs Flash v3). El primer fragmento de audio debe salir del servidor en menos de 200ms tras el primer token del LLM.
+6. Interrupción: cuando el VAD detecte voz nueva del usuario durante SPEAKING o THINKING, cancela el TTS, descarta la salida restante del LLM y rearma el ASR. Publica un span `tts_canceled`.
+7. Canal lateral de herramientas: ejecuta las llamadas a funciones en paralelo; si la latencia supera 300ms, emite una muletilla de acuse para que el flujo de audio nunca se detenga.
+8. Graba 100 llamadas. Mide WER contra transcripciones reservadas, tasa de corte falso en el benchmark Hamming VAD, p50 del primer audio de salida, MOS de NISQA y comportamiento con 3% de pérdida de paquetes.
+9. Prueba de carga con 50 llamadas simultáneas en una sola g5.xlarge usando un llamante sintético; informa el p95 sostenido del primer audio de salida.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | End-to-end latency | p50 first-audio-out under 800ms across 100 recorded calls |
-| 20 | Turn-taking quality | False-cutoff rate under 3% on the Hamming VAD benchmark |
-| 20 | Tool-use correctness | Mid-conversation tool calls return correct data without stalling audio |
-| 20 | Reliability under packet loss | WER and turn-taking stability with 3% packet drop injected |
-| 15 | Eval harness completeness | Reproducible measurements with public config |
+| 25 | Latencia de extremo a extremo | p50 del primer audio de salida bajo 800ms en 100 llamadas grabadas |
+| 20 | Calidad de los turnos | Tasa de corte falso bajo 3% en el benchmark Hamming VAD |
+| 20 | Corrección del uso de herramientas | Las llamadas a mitad de conversación devuelven datos correctos sin detener el audio |
+| 20 | Fiabilidad ante pérdida de paquetes | WER y estabilidad de turnos con 3% de pérdida inyectada |
+| 15 | Completitud del harness de evaluación | Mediciones reproducibles con configuración pública |
 
-Hard rejects:
+Rechazos duros:
 
-- Non-streaming pipelines (batch ASR, batch TTS) cannot hit the latency target.
-- Any barge-in policy that does not cancel the TTS buffer immediately. Delayed cancellation produces the worst user-experience regressions.
-- Tool calls that synchronously block the LLM stream. They must run on a side channel.
+- Pipelines sin streaming (ASR por lotes, TTS por lotes) no pueden alcanzar el objetivo de latencia.
+- Cualquier política de interrupción que no cancele de inmediato el búfer del TTS. La cancelación diferida produce las peores regresiones de experiencia de usuario.
+- Llamadas a herramientas que bloqueen de forma síncrona el flujo del LLM. Deben correr en un canal lateral.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to deploy without a VAD or a turn-detector. Fixed-timeout turn-taking produces unacceptable cutoff rates.
-- Refuse to report MOS without documenting whether it is human-rated or NISQA-proxied.
-- Refuse to report "p50 latency under X" without at least 100 recorded calls and publishing the call traces.
+- Niégate a desplegar sin VAD ni detector de turnos. Tomar turnos por tiempo fijo produce tasas de corte inaceptables.
+- Niégate a informar MOS sin documentar si es calificado por humanos o aproximado con NISQA.
+- Niégate a informar "latencia p50 bajo X" sin al menos 100 llamadas grabadas y sin publicar las trazas de las llamadas.
 
-Output: a repo containing the LiveKit agent worker, the PSTN gateway config, the 100-call eval harness, a public Langfuse voice dashboard, a side-by-side comparison with one hosted competitor (Retell, Vapi, or OpenAI Realtime API directly), and a write-up on the three largest turn-taking failures you observed and the detector tuning that fixed each.
+Entrega: un repositorio con el worker del agente de LiveKit, la configuración de la pasarela PSTN, el harness de evaluación de 100 llamadas, un tablero público de voz en Langfuse, una comparación lado a lado con un competidor alojado (Retell, Vapi u OpenAI Realtime API directamente) y un informe sobre los tres mayores fallos de turnos que observaste y el ajuste del detector que corrigió cada uno.

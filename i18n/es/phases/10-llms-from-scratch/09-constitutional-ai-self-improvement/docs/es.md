@@ -30,26 +30,26 @@ Estos dos bucles -- Constitutional AI para el comportamiento subjetivo y RL basa
 
 Bai et al. (2022) estructuraron el pipeline en dos etapas.
 
-**Etapa 1: Supervised Learning from AI Feedback (SL-CAI).** Empieza con un modelo SFT que es útil pero potencialmente dañino. Envíale solicitudes potencialmente dañinas como prompts. Para cada respuesta, pide al *mismo modelo* que critique su respuesta contra un principio constitucional y luego la revise. Haz fine-tuning sobre las respuestas revisadas. El dataset consiste en pares (prompt, revised_response).
+**Etapa 1: Supervised Learning from AI Feedback (SL-CAI).** Empieza con un modelo SFT que es útil pero potencialmente dañino. Envíale solicitudes potencialmente dañinas como prompts. Para cada respuesta, pide al *mismo modelo* que critique su respuesta contra un principio constitucional y luego la revise. Haz un ajuste fino sobre las respuestas revisadas. El dataset consiste en pares (prompt, revised_response).
 
 **Etapa 2: Reinforcement Learning from AI Feedback (RLAIF).** Muestrea pares de respuestas. Pregunta al modelo cuál sigue mejor la constitución. Las preferencias por pares entrenan un modelo de recompensa. Luego ejecuta PPO o DPO sobre el modelo usando esa recompensa. La diferencia clave respecto a RLHF: las preferencias provienen del modelo, no de humanos.
 
 ```mermaid
 graph TD
-    subgraph SL["Stage 1: SL-CAI"]
-        P1["Harmful prompt"] --> R1["Initial response\n(possibly harmful)"]
-        R1 --> C1["Model critiques\nagainst principle"]
-        C1 --> REV["Model revises\nresponse"]
-        REV --> SFT["SFT on\n(prompt, revised)"]
+    subgraph SL["Etapa 1: SL-CAI"]
+        P1["Prompt dañino"] --> R1["Respuesta inicial\n(posiblemente dañina)"]
+        R1 --> C1["El modelo critica\nsegún el principio"]
+        C1 --> REV["El modelo revisa\nla respuesta"]
+        REV --> SFT["SFT sobre\n(prompt, revisada)"]
     end
 
-    subgraph RL["Stage 2: RLAIF"]
-        P2["Prompt"] --> S1["Sample response A"]
-        P2 --> S2["Sample response B"]
-        S1 --> J["Model judges\nA vs B via constitution"]
+    subgraph RL["Etapa 2: RLAIF"]
+        P2["Prompt"] --> S1["Muestra la respuesta A"]
+        P2 --> S2["Muestra la respuesta B"]
+        S1 --> J["El modelo juzga\nA vs B mediante la constitución"]
         S2 --> J
-        J --> RM["Preference dataset"]
-        RM --> TRAIN["DPO / PPO training"]
+        J --> RM["Conjunto de datos de preferencias"]
+        RM --> TRAIN["Entrenamiento DPO / PPO"]
     end
 
     SL --> RL
@@ -130,7 +130,7 @@ Una vez que tienes el patrón de dos bucles (criticar/revisar y RL relativo al g
 2. Genera muchas respuestas candidatas por prompt.
 3. Puntúalas con una recompensa basada en reglas (para tareas verificables) o un crítico constitucional (para tareas subjetivas).
 4. Conserva las mejores candidatas como nuevos datos SFT o como pares de preferencias.
-5. Haz fine-tuning. Vuelve al paso 2 con el modelo mejorado.
+5. Haz un ajuste fino. Vuelve al paso 2 con el modelo mejorado.
 
 DeepSeek llamó a esto "rejection sampling fine-tuning" cuando lo aplicó tras R1-Zero. Anthropic llamó "destilación de Constitutional AI" a una versión anterior de esto. El patrón es: cada iteración amplifica la señal que ya está en el modelo. No añade señal nueva. Si el modelo no puede resolver la clase de problema X en absoluto, ninguna cantidad de automejora creará esa capacidad.
 
@@ -138,14 +138,14 @@ El peligro es el colapso de modos (mode collapse). Los datos autogenerados son s
 
 ```mermaid
 graph LR
-    M0["SFT Model v0"] --> G["Generate G responses\nper prompt"]
-    G --> S["Score with rule\nor constitution"]
-    S --> F["Filter / rank"]
-    F --> T["Fine-tune\n(SFT or GRPO)"]
-    T --> M1["SFT Model v1"]
-    M1 -.->|iterate| G
+    M0["Modelo SFT v0"] --> G["Genera G respuestas\npor prompt"]
+    G --> S["Puntúa con una regla\no la constitución"]
+    S --> F["Filtra / ordena"]
+    F --> T["Ajuste fino\n(SFT o GRPO)"]
+    T --> M1["Modelo SFT v1"]
+    M1 -.->|iterar| G
 
-    H["Human data\n(small fraction)"] --> T
+    H["Datos humanos\n(una pequeña fracción)"] --> T
 
     style M0 fill:#1a1a2e,stroke:#e94560,color:#fff
     style M1 fill:#1a1a2e,stroke:#51cf66,color:#fff
@@ -295,7 +295,7 @@ def self_improvement_round(prompts: list[str], policy_sampler, group_size: int =
 
 ## Úsalo
 
-Ejecutar `code/main.py` corre ambos bucles de extremo a extremo. El bucle de CAI produce un pequeño conjunto de pares (initial, revised) sobre los que podrías hacer fine-tuning. El bucle de GRPO produce estadísticas de recompensa por prompt para problemas de aritmética, mostrando cómo las ventajas relativas al grupo permiten que un muestreador débil mejore sin función de valor ni etiquetas humanas.
+Ejecutar `code/main.py` corre ambos bucles de extremo a extremo. El bucle de CAI produce un pequeño conjunto de pares (initial, revised) sobre los que podrías hacer un ajuste fino. El bucle de GRPO produce estadísticas de recompensa por prompt para problemas de aritmética, mostrando cómo las ventajas relativas al grupo permiten que un muestreador débil mejore sin función de valor ni etiquetas humanas.
 
 Los números no son lo importante. En una ejecución real con un modelo entrenado, la media de la recompensa debe subir entre rondas, la desviación estándar de la recompensa debe mantenerse positiva (si colapsa a cero, la política ha sufrido un colapso de modos y deberías detenerte), y la KL respecto a la referencia debe crecer lentamente. Esas tres curvas -- media de recompensa al alza, std estable, KL acotada -- son el chequeo de salud en producción de un pipeline de GRPO o CAI.
 

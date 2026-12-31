@@ -2,26 +2,26 @@
   "id": "mcpa-f-diagnostic",
   "track": "mcpa-f",
   "kind": "diagnostic",
-  "title": "MCPA Foundations Diagnostic",
+  "title": "Diagnóstico de MCPA Foundations",
   "timeLimitMinutes": 30,
   "version": 1,
   "questions": [
     {
       "id": "mcpa-f-diag-001",
       "domain": "mcp-fundamentals",
-      "objective": "Explain the purpose and scope of MCP and the integration problem it standardizes between AI applications and external systems",
+      "objective": "Explica el propósito y el alcance de MCP y el problema de integración que estandariza entre aplicaciones de IA y sistemas externos",
       "type": "single",
-      "prompt": "Without a shared protocol, an organization connecting N AI applications to M external systems must build and maintain roughly how many custom integrations?",
+      "prompt": "Sin un protocolo compartido, ¿cuántas integraciones personalizadas debe construir y mantener aproximadamente una organización que conecta N aplicaciones de IA con M sistemas externos?",
       "options": [
-        "M minus N separate integrations",
-        "N multiplied by M separate integrations",
-        "A single integration shared by every application",
-        "N plus M separate integrations"
+        "Integraciones separadas M menos N",
+        "Integraciones separadas N multiplicadas por M",
+        "Una única integración compartida por todas las aplicaciones",
+        "Integraciones separadas N más M"
       ],
       "correct": [
         1
       ],
-      "explanation": "Each application-system pair needs its own custom connector without a shared protocol, so the integration count grows as N times M. A standard protocol like MCP turns that multiplicative cost into an additive N plus M relationship.",
+      "explanation": "Sin un protocolo compartido, cada par aplicación-sistema necesita su propio conector personalizado, así que el conteo de integraciones crece como N por M. Un protocolo estándar como MCP convierte ese costo multiplicativo en una relación aditiva N más M.",
       "references": [
         "certifications/mcpa/lessons/02-the-integration-problem"
       ]
@@ -29,19 +29,19 @@
     {
       "id": "mcpa-f-diag-002",
       "domain": "mcp-fundamentals",
-      "objective": "Describe the core MCP concepts of hosts, clients, servers, primitives, and the stateless JSON-RPC request model",
+      "objective": "Describe los conceptos centrales de MCP: hosts, clientes, servidores, primitivas y el modelo de peticiones JSON-RPC sin estado",
       "type": "single",
-      "prompt": "In MCP 2026-07-28, what may a server use to decide how to answer a new request?",
+      "prompt": "En MCP 2026-07-28, ¿qué puede usar un servidor para decidir cómo responder a una nueva solicitud?",
       "options": [
-        "The sequence of earlier calls made on the same connection",
-        "Assumptions carried over from the previous request it answered",
-        "The fields inside that request, plus any handle it names",
-        "A session object created when the connection was first opened"
+        "La secuencia de llamadas anteriores hechas sobre la misma conexión",
+        "Suposiciones arrastradas desde la solicitud anterior que respondió",
+        "Los campos dentro de esa solicitud, más cualquier handle que nombre",
+        "Un objeto de sesión creado cuando se abrió la conexión por primera vez"
       ],
       "correct": [
         2
       ],
-      "explanation": "MCP 2026-07-28 is stateless: a server must treat each request as self-describing and must not infer identity, version, or capabilities from earlier traffic on the same connection. Any state that spans calls travels explicitly as a server-minted handle passed back as an argument.",
+      "explanation": "MCP 2026-07-28 no tiene estado: un servidor debe tratar cada solicitud como autodescriptiva y no debe inferir identidad, versión ni capacidades del tráfico anterior sobre la misma conexión. Cualquier estado que abarque llamadas viaja de forma explícita como un handle emitido por el servidor y devuelto como argumento.",
       "references": [
         "certifications/mcpa/lessons/04-the-stateless-core"
       ]
@@ -49,19 +49,19 @@
     {
       "id": "mcpa-f-diag-003",
       "domain": "mcp-fundamentals",
-      "objective": "Reason about interoperability, protocol versioning, and the value of one open protocol over per-system custom integrations",
+      "objective": "Razona sobre interoperabilidad, versionado del protocolo y el valor de un protocolo abierto frente a integraciones personalizadas por sistema",
       "type": "single",
-      "prompt": "A client sends a request and receives UnsupportedProtocolVersionError. What should it do next?",
+      "prompt": "Un cliente envía una solicitud y recibe UnsupportedProtocolVersionError. ¿Qué debería hacer a continuación?",
       "options": [
-        "Resend the identical unchanged request and simply wait for a new result",
-        "Fall back permanently to the older 2024-11-05 initialize handshake flow",
-        "Close the connection permanently and refuse to contact that server again",
-        "Retry the request once using a version from the error's supported list"
+        "Reenviar la solicitud idéntica y sin cambios y simplemente esperar un nuevo resultado",
+        "Recurrir permanentemente al flujo antiguo de saludo initialize de 2024-11-05",
+        "Cerrar la conexión permanentemente y negarse a contactar ese servidor de nuevo",
+        "Reintentar la solicitud una vez usando una versión de la lista soportada del error"
       ],
       "correct": [
         3
       ],
-      "explanation": "UnsupportedProtocolVersionError carries the versions the server supports in its data, so a client negotiates by retrying with one of those values rather than guessing, giving up, or assuming a legacy handshake is required.",
+      "explanation": "UnsupportedProtocolVersionError lleva en sus data las versiones que el servidor soporta, así que un cliente negocia reintentando con uno de esos valores en lugar de adivinar, rendirse o asumir que se requiere un saludo inicial heredado.",
       "references": [
         "certifications/mcpa/lessons/05-protocol-eras-and-compatibility",
         "https://modelcontextprotocol.io/specification/2026-07-28/changelog"
@@ -70,19 +70,19 @@
     {
       "id": "mcpa-f-diag-004",
       "domain": "mcp-fundamentals",
-      "objective": "Read the MCP specification, its revision history, and its feature lifecycle to tell current, deprecated, and removed behavior apart",
+      "objective": "Lee la especificación MCP, su historial de revisiones y su ciclo de vida de features para distinguir el comportamiento actual, obsoleto y eliminado",
       "type": "single",
-      "prompt": "In the MCP specification's use of RFC 2119 keywords, what does a requirement written with MUST mean for an implementation?",
+      "prompt": "En el uso de las palabras clave RFC 2119 de la especificación MCP, ¿qué significa para una implementación un requisito escrito con MUST?",
       "options": [
-        "The behavior is mandatory, and non-conformant implementations fail",
-        "The behavior is recommended but implementations may reasonably skip it",
-        "The behavior is one optional idea among several equally valid designs",
-        "The behavior is only a suggestion for future specification drafts"
+        "El comportamiento es obligatorio, y las implementaciones no conformes fallan",
+        "El comportamiento es recomendado pero las implementaciones pueden omitirlo razonablemente",
+        "El comportamiento es una idea opcional entre varios diseños igualmente válidos",
+        "El comportamiento es solo una sugerencia para futuros borradores de la especificación"
       ],
       "correct": [
         0
       ],
-      "explanation": "RFC 2119 and RFC 8174 define MUST as an absolute requirement. Reading requirement strength correctly separates mandatory behavior from SHOULD recommendations and MAY options, which is essential for interpreting any specification clause precisely.",
+      "explanation": "RFC 2119 y RFC 8174 definen MUST como un requisito absoluto. Leer correctamente la fuerza de los requisitos separa el comportamiento obligatorio de las recomendaciones SHOULD y las opciones MAY, lo cual es esencial para interpretar con precisión cualquier cláusula de una especificación.",
       "references": [
         "certifications/mcpa/lessons/01-reading-the-specification"
       ]
@@ -90,20 +90,20 @@
     {
       "id": "mcpa-f-diag-005",
       "domain": "mcp-fundamentals",
-      "objective": "Describe the core MCP concepts of hosts, clients, servers, primitives, and the stateless JSON-RPC request model",
+      "objective": "Describe los conceptos centrales de MCP: hosts, clientes, servidores, primitivas y el modelo de peticiones JSON-RPC sin estado",
       "type": "multiple",
-      "prompt": "Which two statements correctly describe MCP's JSON-RPC message shapes? Select two.",
+      "prompt": "¿Cuáles dos afirmaciones describen correctamente las formas de mensaje JSON-RPC de MCP? Selecciona dos.",
       "options": [
-        "Several requests may still be batched together inside one array",
-        "A request's id must be non-null and cannot repeat a still-pending id",
-        "A result response may safely omit resultType whenever a server prefers",
-        "A notification never carries an id and never gets a reply"
+        "Varias solicitudes pueden seguir agrupadas (batched) dentro de un solo array",
+        "El id de una solicitud debe ser no-nulo y no puede repetir un id aún pendiente",
+        "Una respuesta de resultado puede omitir resultType sin riesgo cuando el servidor lo prefiera",
+        "Una notificación nunca lleva un id y nunca recibe una respuesta"
       ],
       "correct": [
         1,
         3
       ],
-      "explanation": "A notification has no id and the receiver must never answer it, while a request id must be non-null and must not repeat while an earlier request with that id is still awaiting a response. Batching was removed, and a modern result must include resultType.",
+      "explanation": "Una notificación no tiene id y el receptor nunca debe responderla, mientras que el id de una solicitud debe ser no-nulo y no debe repetirse mientras una solicitud anterior con ese id aún espera respuesta. Se eliminó el procesamiento por lotes, y un resultado moderno debe incluir resultType.",
       "references": [
         "certifications/mcpa/lessons/03-json-rpc-and-meta"
       ]
@@ -111,19 +111,19 @@
     {
       "id": "mcpa-f-diag-006",
       "domain": "architecture-and-components",
-      "objective": "Read the schemas and structured data that define MCP messages, tool definitions, capabilities, and server manifests",
+      "objective": "Lee los esquemas y datos estructurados que definen mensajes MCP, definiciones de herramientas, capacidades y manifiestos de servidores",
       "type": "single",
-      "prompt": "A tool definition omits its annotations object entirely. Under the default values, how should a client treat that tool?",
+      "prompt": "Una definición de herramienta omite por completo su objeto annotations. Bajo los valores por defecto, ¿cómo debería tratar un cliente esa herramienta?",
       "options": [
-        "As destructive, read-only, idempotent, and closed-world",
-        "As destructive, not read-only, not idempotent, and open-world",
-        "As non-destructive, non-idempotent, closed-world, and read-only",
-        "As read-only, non-destructive, idempotent, and closed-world"
+        "Como destructiva, de solo lectura, idempotente y de mundo cerrado",
+        "Como destructiva, no de solo lectura, no idempotente y de mundo abierto",
+        "Como no destructiva, no idempotente, de mundo cerrado y de solo lectura",
+        "Como de solo lectura, no destructiva, idempotente y de mundo cerrado"
       ],
       "correct": [
         1
       ],
-      "explanation": "When annotations are omitted, the defaults apply: readOnlyHint false, destructiveHint true, idempotentHint false, and openWorldHint true. Clients must treat these as untrusted hints from the server, not enforced guarantees, when deciding whether to prompt for confirmation.",
+      "explanation": "Cuando se omiten las annotations, aplican los valores por defecto: readOnlyHint false, destructiveHint true, idempotentHint false y openWorldHint true. Los clientes deben tratarlas como sugerencias no confiables del servidor, no como garantías impuestas, al decidir si pedir confirmación.",
       "references": [
         "certifications/mcpa/lessons/09-reading-server-manifests",
         "certifications/mcpa/lessons/08-tool-schemas-and-structured-content"
@@ -132,19 +132,19 @@
     {
       "id": "mcpa-f-diag-007",
       "domain": "architecture-and-components",
-      "objective": "Read the schemas and structured data that define MCP messages, tool definitions, capabilities, and server manifests",
+      "objective": "Lee los esquemas y datos estructurados que definen mensajes MCP, definiciones de herramientas, capacidades y manifiestos de servidores",
       "type": "single",
-      "prompt": "A server publishes a tool that takes no parameters. Which inputSchema value is correct for that tool under 2026-07-28?",
+      "prompt": "Un servidor publica una herramienta que no toma parámetros. ¿Qué valor de inputSchema es correcto para esa herramienta bajo 2026-07-28?",
       "options": [
-        "An empty JSON array standing in for the schema",
-        "A null value marking the tool as taking no arguments",
-        "An object schema with type object and additionalProperties false",
-        "Leaving inputSchema absent from the tool definition entirely"
+        "Un array JSON vacío en lugar del esquema",
+        "Un valor null que marca la herramienta como sin argumentos",
+        "Un esquema de objeto con type object y additionalProperties false",
+        "Dejar inputSchema ausente de la definición de herramienta por completo"
       ],
       "correct": [
         2
       ],
-      "explanation": "inputSchema is never null and is never left out; a tool that takes no parameters still declares an object schema, conventionally type object with additionalProperties false, so only an empty arguments object validates against it.",
+      "explanation": "inputSchema nunca es null y nunca se deja fuera; una herramienta que no toma parámetros aún declara un esquema de objeto, convencionalmente type object con additionalProperties false, de modo que solo un objeto de argumentos vacío valida contra él.",
       "references": [
         "certifications/mcpa/lessons/08-tool-schemas-and-structured-content"
       ]
@@ -152,20 +152,20 @@
     {
       "id": "mcpa-f-diag-008",
       "domain": "architecture-and-components",
-      "objective": "Distinguish the responsibilities of MCP hosts, clients, and servers and how discovery and capability negotiation connect them",
+      "objective": "Distingue las responsabilidades de hosts, clientes y servidores MCP, y cómo el descubrimiento y la negociación de capacidades los conectan",
       "type": "multiple",
-      "prompt": "Which two statements correctly describe how a host manages connections to multiple MCP servers? Select two.",
+      "prompt": "¿Cuáles dos afirmaciones describen correctamente cómo un host administra conexiones a múltiples servidores MCP? Selecciona dos.",
       "options": [
-        "Colliding tool names from different servers are disambiguated with a server prefix",
-        "A server's self-reported serverInfo.name is guaranteed unique for routing",
-        "One client instance is shared across every server connection",
-        "The host embeds a separate client for each server connection"
+        "Los nombres de herramientas colisionantes de diferentes servidores se desambiguan con un prefijo de servidor",
+        "Se garantiza que el serverInfo.name autorreportado de un servidor sea único para enrutamiento",
+        "Una instancia de cliente se comparte en todas las conexiones de servidor",
+        "El host incrusta un cliente separado por cada conexión de servidor"
       ],
       "correct": [
         0,
         3
       ],
-      "explanation": "A host binds one client to each server so responsibilities and trust stay separated, and it commonly prefixes tool names by server identifier to resolve collisions, since serverInfo is self-reported and not guaranteed unique.",
+      "explanation": "Un host vincula un cliente a cada servidor para que las responsabilidades y la confianza permanezcan separadas, y comúnmente prefija los nombres de herramientas con el identificador de servidor para resolver colisiones, ya que serverInfo es autorreportado y no se garantiza que sea único.",
       "references": [
         "certifications/mcpa/lessons/06-hosts-clients-and-servers",
         "certifications/mcpa/lessons/07-discovery-and-capability-negotiation"
@@ -174,19 +174,19 @@
     {
       "id": "mcpa-f-diag-009",
       "domain": "architecture-and-components",
-      "objective": "Trace the model interaction flow from a user request through the host, model, client, and server and back into model context",
+      "objective": "Traza el flujo de interacción con el modelo desde una petición del usuario hasta el host, el modelo, el cliente y el servidor, y de vuelta al contexto del modelo",
       "type": "single",
-      "prompt": "A tool call returns a result with isError true because the arguments failed validation. What should the host do with that result?",
+      "prompt": "Una llamada de herramienta devuelve un resultado con isError true porque los argumentos fallaron la validación. ¿Qué debería hacer el host con ese resultado?",
       "options": [
-        "Silently drop the call without ever informing the model",
-        "Treat it exactly like a protocol error and stop all retries",
-        "Discard the conversation and restart the request from scratch",
-        "Feed the error content back so the model can retry correctly"
+        "Descartar la llamada en silencio sin informarle nunca al modelo",
+        "Tratarlo exactamente como un error de protocolo y detener todos los reintentos",
+        "Descartar la conversación y reiniciar la solicitud desde cero",
+        "Devolver el contenido del error para que el modelo pueda reintentar correctamente"
       ],
       "correct": [
         3
       ],
-      "explanation": "Tool execution errors are ordinary results carrying isError and explanatory content, designed to flow back into the model's context so the model can revise its arguments and try again, unlike a protocol-level failure.",
+      "explanation": "Los errores de ejecución de herramientas son resultados ordinarios que llevan isError y contenido explicativo, diseñados para fluir de vuelta al contexto del modelo para que este pueda revisar sus argumentos y volver a intentarlo, a diferencia de un fallo a nivel de protocolo.",
       "references": [
         "certifications/mcpa/lessons/10-model-interaction-flow"
       ]
@@ -194,19 +194,19 @@
     {
       "id": "mcpa-f-diag-010",
       "domain": "interactions-and-execution",
-      "objective": "Apply the request, notification, subscription, and multi round-trip interaction patterns and handle each result type",
+      "objective": "Aplica los patrones de interacción de petición, notificación, suscripción y multi round-trip, y maneja cada tipo de resultado",
       "type": "single",
-      "prompt": "A client answers an input_required result from a tools/call request. How should it send its answers back to the server?",
+      "prompt": "Un cliente responde un resultado input_required de una solicitud tools/call. ¿Cómo debería enviar sus respuestas de vuelta al servidor?",
       "options": [
-        "Retry the same request with a new id and matching requestState",
-        "Open a brand-new elicitation/create request completely on its own",
-        "Reply by reusing the original request id the server first saw",
-        "Send it as a notification, since no server reply is expected"
+        "Reintentar la misma solicitud con un nuevo id y un requestState coincidente",
+        "Abrir por su cuenta una solicitud elicitation/create completamente nueva",
+        "Responder reutilizando el id de solicitud original que el servidor vio primero",
+        "Enviarla como una notificación, ya que no se espera respuesta del servidor"
       ],
       "correct": [
         0
       ],
-      "explanation": "Multi round-trip requests require the retry to carry a new JSON-RPC id along with inputResponses and the requestState echoed exactly as received; reusing the old id or inventing a fresh state value breaks the round trip.",
+      "explanation": "Las solicitudes de múltiples viajes (multi round-trip) requieren que el reintento lleve un nuevo id JSON-RPC junto con inputResponses y el requestState reproducido exactamente como se recibió; reutilizar el id viejo o inventar un valor de estado nuevo rompe el viaje de ida y vuelta.",
       "references": [
         "certifications/mcpa/lessons/14-multi-round-trip-requests-and-elicitation"
       ]
@@ -214,19 +214,19 @@
     {
       "id": "mcpa-f-diag-011",
       "domain": "interactions-and-execution",
-      "objective": "Apply the request, notification, subscription, and multi round-trip interaction patterns and handle each result type",
+      "objective": "Aplica los patrones de interacción de petición, notificación, suscripción y multi round-trip, y maneja cada tipo de resultado",
       "type": "single",
-      "prompt": "What must be the first message a server sends after accepting a subscriptions/listen request?",
+      "prompt": "¿Cuál debe ser el primer mensaje que envía un servidor tras aceptar una solicitud subscriptions/listen?",
       "options": [
-        "A progress notification carrying the newly assigned subscriptionId",
-        "An acknowledged message naming the filters the server will honor",
-        "The first list_changed notification that happens to be pending",
-        "An empty result that closes the stream right after it opens"
+        "Una notificación de progreso que lleva el subscriptionId recién asignado",
+        "Un mensaje de acuse que nombra los filtros que el servidor honrará",
+        "La primera notificación list_changed que resulte estar pendiente",
+        "Un resultado vacío que cierra el stream justo después de abrirlo"
       ],
       "correct": [
         1
       ],
-      "explanation": "The stream must open with an acknowledgment naming the subset of requested notification types the server will actually honor, before any list-changed or resource-updated events, so the client knows exactly what it will receive.",
+      "explanation": "El stream debe abrir con un acuse que nombre el subconjunto de tipos de notificación solicitados que el servidor realmente honrará, antes de cualquier evento list-changed o resource-updated, para que el cliente sepa exactamente qué recibirá.",
       "references": [
         "certifications/mcpa/lessons/16-notifications-and-subscriptions"
       ]
@@ -234,20 +234,20 @@
     {
       "id": "mcpa-f-diag-012",
       "domain": "interactions-and-execution",
-      "objective": "Apply the request, notification, subscription, and multi round-trip interaction patterns and handle each result type",
+      "objective": "Aplica los patrones de interacción de petición, notificación, suscripción y multi round-trip, y maneja cada tipo de resultado",
       "type": "multiple",
-      "prompt": "Which two statements are true about the tasks extension in 2026-07-28? Select two.",
+      "prompt": "¿Cuáles dos afirmaciones son ciertas sobre la extensión tasks en 2026-07-28? Selecciona dos.",
       "options": [
-        "A client polls task progress by repeatedly calling tasks/list",
-        "tasks/cancel asks the server to stop cooperatively, not instantly",
-        "A client must declare the extension before a server returns a task",
-        "Tasks belong to the required core protocol every server implements"
+        "Un cliente consulta el progreso de la tarea llamando repetidamente tasks/list",
+        "tasks/cancel pide al servidor detenerse de forma cooperativa, no instantánea",
+        "Un cliente debe declarar la extensión antes de que un servidor devuelva una tarea",
+        "Las tareas pertenecen al protocolo core requerido que todo servidor implementa"
       ],
       "correct": [
         1,
         2
       ],
-      "explanation": "Tasks moved out of the core protocol into an opt-in extension, so a server only returns a task result when the client has declared support, the client polls with tasks/get rather than a list method, and cancellation is cooperative rather than instant.",
+      "explanation": "Las tareas salieron del protocolo core hacia una extensión opt-in, así que un servidor solo devuelve un resultado de tarea cuando el cliente ha declarado soporte, el cliente consulta con tasks/get en lugar de un método de lista, y la cancelación es cooperativa en lugar de instantánea.",
       "references": [
         "certifications/mcpa/lessons/21-long-running-work-and-tasks"
       ]
@@ -255,19 +255,19 @@
     {
       "id": "mcpa-f-diag-013",
       "domain": "interactions-and-execution",
-      "objective": "Handle protocol errors and tool execution errors, including version, capability, header, and validation failures",
+      "objective": "Maneja errores de protocolo y errores de ejecución de herramientas, incluyendo fallos de versión, capacidad, encabezados y validación",
       "type": "single",
-      "prompt": "An unknown tool name, an invalid prompt name, and a missing required prompt argument all map to which JSON-RPC error code in 2026-07-28?",
+      "prompt": "¿A qué código de error JSON-RPC se mapean en 2026-07-28 un nombre de herramienta desconocido, un nombre de prompt inválido y un argumento de prompt requerido ausente?",
       "options": [
-        "-32021, because the client is missing a required capability",
-        "-32601, because each names a method the server does not recognize",
-        "-32602, because each is an invalid-parameters failure before any execution",
-        "-32002, the legacy not-found code every current server should still emit"
+        "-32021, porque al cliente le falta una capacidad requerida",
+        "-32601, porque cada uno nombra un método que el servidor no reconoce",
+        "-32602, porque cada uno es un fallo de parámetros inválidos antes de cualquier ejecución",
+        "-32002, el código heredado not-found que todo servidor actual debería seguir emitiendo"
       ],
       "correct": [
         2
       ],
-      "explanation": "All three failures are recognized before any tool or prompt runs, so 2026-07-28 groups them under Invalid params rather than treating them as unknown methods, legacy not-found errors, or a missing client capability.",
+      "explanation": "Los tres fallos se reconocen antes de que se ejecute ninguna herramienta o prompt, así que 2026-07-28 los agrupa bajo Invalid params en lugar de tratarlos como métodos desconocidos, errores heredados not-found o una capacidad de cliente ausente.",
       "references": [
         "certifications/mcpa/lessons/18-error-handling",
         "certifications/mcpa/lessons/13-prompts-and-completion"
@@ -276,19 +276,19 @@
     {
       "id": "mcpa-f-diag-014",
       "domain": "interactions-and-execution",
-      "objective": "Handle protocol errors and tool execution errors, including version, capability, header, and validation failures",
+      "objective": "Maneja errores de protocolo y errores de ejecución de herramientas, incluyendo fallos de versión, capacidad, encabezados y validación",
       "type": "single",
-      "prompt": "An HTTP request's Mcp-Method header names tools/call, but the JSON body's method field says prompts/get. What should the server do?",
+      "prompt": "El encabezado Mcp-Method de una solicitud HTTP nombra tools/call, pero el campo method del cuerpo JSON dice prompts/get. ¿Qué debería hacer el servidor?",
       "options": [
-        "Merge both methods and attempt to satisfy each partially",
-        "Process the request as tools/call because headers take precedence",
-        "Trust the JSON body and silently ignore the header value",
-        "Reject it with -32020 because the header disagrees with the body"
+        "Combinar ambos métodos e intentar satisfacer cada uno parcialmente",
+        "Procesar la solicitud como tools/call porque los encabezados tienen precedencia",
+        "Confiar en el cuerpo JSON e ignorar en silencio el valor del encabezado",
+        "Rechazarla con -32020 porque el encabezado no coincide con el cuerpo"
       ],
       "correct": [
         3
       ],
-      "explanation": "Required headers exist so gateways can route without parsing bodies, so a server must reject a request whose header disagrees with its body using the HeaderMismatch code rather than picking one side or blending both methods.",
+      "explanation": "Los encabezados requeridos existen para que las pasarelas puedan enrutar sin analizar cuerpos, así que un servidor debe rechazar una solicitud cuyo encabezado no coincide con su cuerpo usando el código HeaderMismatch en lugar de elegir un lado o mezclar ambos métodos.",
       "references": [
         "certifications/mcpa/lessons/19-transports-and-http-headers"
       ]
@@ -296,19 +296,19 @@
     {
       "id": "mcpa-f-diag-015",
       "domain": "interactions-and-execution",
-      "objective": "Walk the tool invocation lifecycle from discovery and selection through call, user input, progress, cancellation, and result",
+      "objective": "Recorre el ciclo de vida de la invocación de herramientas desde el descubrimiento y la selección hasta la llamada, la entrada del usuario, el progreso, la cancelación y el resultado",
       "type": "single",
-      "prompt": "A tool call's Streamable HTTP response stream breaks before a result arrives. What is the correct recovery?",
+      "prompt": "El stream de respuesta Streamable HTTP de una llamada de herramienta se corta antes de que llegue un resultado. ¿Cuál es la recuperación correcta?",
       "options": [
-        "Reissue the same call as a new request with a new id",
-        "Treat the broken stream as a successful empty result",
-        "Abandon the tool entirely and remove it from the tool list",
-        "Wait indefinitely on the same stream since the result is still coming"
+        "Reemitir la misma llamada como una nueva solicitud con un nuevo id",
+        "Tratar el stream roto como un resultado vacío exitoso",
+        "Abandonar la herramienta por completo y quitarla de la lista de herramientas",
+        "Esperar indefinidamente en el mismo stream ya que el resultado aún viene"
       ],
       "correct": [
         0
       ],
-      "explanation": "A broken stream loses whatever response was in flight, and since MCP dropped stream resumability, the only correct recovery is reissuing the call as a fresh request with a new id rather than waiting forever or assuming success.",
+      "explanation": "Un stream roto pierde la respuesta que estuviera en curso, y como MCP eliminó la reanudación de streams, la única recuperación correcta es reemitir la llamada como una solicitud nueva con un nuevo id en lugar de esperar para siempre o asumir éxito.",
       "references": [
         "certifications/mcpa/lessons/17-tool-invocation-lifecycle",
         "certifications/mcpa/lessons/11-the-tools-primitive"
@@ -317,20 +317,20 @@
     {
       "id": "mcpa-f-diag-016",
       "domain": "interactions-and-execution",
-      "objective": "Identify the protocol primitives and utilities, including tools, resources, prompts, completion, caching, pagination, transports, and deprecated client features",
+      "objective": "Identifica las primitivas y utilidades del protocolo, incluyendo tools, resources, prompts, completion, caché, paginación, transportes y features de cliente obsoletas",
       "type": "multiple",
-      "prompt": "Which two features are deprecated but still functional in MCP 2026-07-28? Select two.",
+      "prompt": "¿Cuáles dos funciones están descontinuadas pero aún funcionan en MCP 2026-07-28? Selecciona dos.",
       "options": [
-        "Roots, reached now through a multi round-trip input request",
-        "Sampling, reached now through a multi round-trip input request",
-        "The subscriptions/listen request used to open a notification stream",
-        "The server/discover request every server must implement"
+        "Roots, al que ahora se llega mediante una solicitud de entrada de múltiples viajes",
+        "Sampling, al que ahora se llega mediante una solicitud de entrada de múltiples viajes",
+        "La solicitud subscriptions/listen usada para abrir un stream de notificaciones",
+        "La solicitud server/discover que todo servidor debe implementar"
       ],
       "correct": [
         0,
         1
       ],
-      "explanation": "Roots and sampling were deprecated in 2026-07-28 but keep working through multi round-trip input requests of type roots/list and sampling/createMessage, unlike server/discover and subscriptions/listen, which remain current, non-deprecated parts of the core protocol.",
+      "explanation": "Roots y sampling fueron descontinuados en 2026-07-28 pero siguen funcionando mediante solicitudes de entrada de múltiples viajes de tipo roots/list y sampling/createMessage, a diferencia de server/discover y subscriptions/listen, que siguen siendo partes actuales y no descontinuadas del protocolo core.",
       "references": [
         "certifications/mcpa/lessons/15-deprecated-client-features",
         "https://modelcontextprotocol.io/specification/2026-07-28/deprecated"
@@ -339,19 +339,19 @@
     {
       "id": "mcpa-f-diag-017",
       "domain": "interactions-and-execution",
-      "objective": "Identify the protocol primitives and utilities, including tools, resources, prompts, completion, caching, pagination, transports, and deprecated client features",
+      "objective": "Identifica las primitivas y utilidades del protocolo, incluyendo tools, resources, prompts, completion, caché, paginación, transportes y features de cliente obsoletas",
       "type": "single",
-      "prompt": "A resources/read result is marked cacheScope public. What does that scope actually control?",
+      "prompt": "Un resultado de resources/read está marcado con cacheScope public. ¿Qué controla realmente ese alcance?",
       "options": [
-        "Whether the server enforces access control before returning the resource",
-        "Whether the cached entry may be shared across different users and tokens",
-        "Whether the resource content itself is readable by any user",
-        "Whether the underlying file on disk is writable by the client"
+        "Si el servidor aplica control de acceso antes de devolver el recurso",
+        "Si la entrada en caché puede compartirse entre diferentes usuarios y tokens",
+        "Si el contenido del recurso en sí es legible por cualquier usuario",
+        "Si el archivo subyacente en disco es escribible por el cliente"
       ],
       "correct": [
         1
       ],
-      "explanation": "cacheScope only governs whether a cached response may be reused across different callers; it is never an access-control mechanism, so a server must still authorize every read independent of whether the result happens to be publicly cacheable.",
+      "explanation": "cacheScope solo gobierna si una respuesta en caché puede reutilizarse entre diferentes llamantes; nunca es un mecanismo de control de acceso, así que un servidor aún debe autorizar cada lectura con independencia de que el resultado sea o no cacheable públicamente.",
       "references": [
         "certifications/mcpa/lessons/20-caching-and-pagination",
         "certifications/mcpa/lessons/12-the-resources-primitive"
@@ -360,19 +360,19 @@
     {
       "id": "mcpa-f-diag-018",
       "domain": "security-and-governance",
-      "objective": "Locate the trust boundaries between host, client, server, model, and the tools and content a server exposes",
+      "objective": "Ubica los límites de confianza entre host, cliente, servidor, modelo y las herramientas y contenidos que expone un servidor",
       "type": "single",
-      "prompt": "A server's discover result reports serverInfo with a trustworthy-sounding name. What role may serverInfo correctly play?",
+      "prompt": "El resultado discover de un servidor reporta serverInfo con un nombre que suena confiable. ¿Qué papel puede cumplir correctamente serverInfo?",
       "options": [
-        "Proof that the server's tool descriptions are safe to trust",
-        "Granting that server elevated access without further checks",
-        "Display and logging only, never an authorization decision",
-        "A substitute for validating the server's OAuth token audience"
+        "Prueba de que las descripciones de herramientas del servidor son seguras de confiar",
+        "Conceder a ese servidor acceso elevado sin más verificaciones",
+        "Solo visualización y registro, nunca una decisión de autorización",
+        "Un sustituto para validar el audience del token OAuth del servidor"
       ],
       "correct": [
         2
       ],
-      "explanation": "clientInfo and serverInfo are self-reported fields meant for display, logging, and debugging. A host must never use them to grant access, vouch for tool safety, or replace audience validation, since any server can claim any name.",
+      "explanation": "clientInfo y serverInfo son campos autorreportados destinados a la visualización, el registro y la depuración. Un host nunca debe usarlos para conceder acceso, avalar la seguridad de las herramientas ni reemplazar la validación de audience, ya que cualquier servidor puede reclamar cualquier nombre.",
       "references": [
         "certifications/mcpa/lessons/22-trust-boundaries"
       ]
@@ -380,19 +380,19 @@
     {
       "id": "mcpa-f-diag-019",
       "domain": "security-and-governance",
-      "objective": "Apply OAuth-based authorization, client registration, scopes, and user consent so a user approves what a server may see and do",
+      "objective": "Aplica autorización basada en OAuth, registro de clientes, scopes y consentimiento del usuario para que el usuario apruebe lo que un servidor puede ver y hacer",
       "type": "single",
-      "prompt": "An authorization server's metadata does not list code_challenge_methods_supported. What must a compliant MCP client do?",
+      "prompt": "Los metadatos de un servidor de autorización no listan code_challenge_methods_supported. ¿Qué debe hacer un cliente MCP conforme?",
       "options": [
-        "Fall back to sending the client secret in the URL",
-        "Assume S256 support and continue the flow as normal",
-        "Proceed without PKCE since the field is optional for legacy servers",
-        "Refuse to proceed with authorization against that server"
+        "Recurrir a enviar el client secret en la URL",
+        "Asumir soporte de S256 y continuar el flujo con normalidad",
+        "Continuar sin PKCE ya que el campo es opcional para servidores heredados",
+        "Negarse a continuar con la autorización contra ese servidor"
       ],
       "correct": [
         3
       ],
-      "explanation": "PKCE is mandatory for every MCP authorization flow, so when an authorization server does not advertise its supported challenge methods the client cannot confirm PKCE support and must refuse to continue rather than guessing or skipping it.",
+      "explanation": "PKCE es obligatorio para todo flujo de autorización MCP, así que cuando un servidor de autorización no anuncia sus métodos de challenge soportados, el cliente no puede confirmar el soporte de PKCE y debe negarse a continuar en lugar de adivinar u omitirlo.",
       "references": [
         "certifications/mcpa/lessons/23-oauth-authorization"
       ]
@@ -400,19 +400,19 @@
     {
       "id": "mcpa-f-diag-020",
       "domain": "security-and-governance",
-      "objective": "Apply OAuth-based authorization, client registration, scopes, and user consent so a user approves what a server may see and do",
+      "objective": "Aplica autorización basada en OAuth, registro de clientes, scopes y consentimiento del usuario para que el usuario apruebe lo que un servidor puede ver y hacer",
       "type": "single",
-      "prompt": "An MCP client has no pre-registered credentials, and the authorization server advertises client_id_metadata_document_supported. What should it try next?",
+      "prompt": "Un cliente MCP no tiene credenciales preregistradas y el servidor de autorización anuncia client_id_metadata_document_supported. ¿Qué debería intentar a continuación?",
       "options": [
-        "Register using a Client ID Metadata Document at an HTTPS URL",
-        "Wait for the server to push credentials to the client",
-        "Skip straight to Dynamic Client Registration since it is fastest",
-        "Ask the end user to type in a client id manually"
+        "Registrarse usando un Client ID Metadata Document en una URL HTTPS",
+        "Esperar a que el servidor empuje credenciales al cliente",
+        "Saltar directo a Dynamic Client Registration ya que es lo más rápido",
+        "Pedirle al usuario final que escriba un client id manualmente"
       ],
       "correct": [
         0
       ],
-      "explanation": "The registration priority places pre-registration first, then Client ID Metadata Documents whenever the authorization server advertises support for them, ahead of the deprecated Dynamic Client Registration path and asking the user as a last resort.",
+      "explanation": "La prioridad de registro coloca el preregistro primero, luego los Client ID Metadata Documents cuando el servidor de autorización anuncia soporte para ellos, por delante de la ruta de Dynamic Client Registration descontinuado y de pedirle al usuario como último recurso.",
       "references": [
         "certifications/mcpa/lessons/24-client-registration-and-identity"
       ]
@@ -420,19 +420,19 @@
     {
       "id": "mcpa-f-diag-021",
       "domain": "security-and-governance",
-      "objective": "Apply OAuth-based authorization, client registration, scopes, and user consent so a user approves what a server may see and do",
+      "objective": "Aplica autorización basada en OAuth, registro de clientes, scopes y consentimiento del usuario para que el usuario apruebe lo que un servidor puede ver y hacer",
       "type": "single",
-      "prompt": "A request fails with 403 and error insufficient_scope, listing three required scopes the client never held. What should the client request on retry?",
+      "prompt": "Una solicitud falla con 403 y el error insufficient_scope, listando tres scopes requeridos que el cliente nunca tuvo. ¿Qué debería solicitar el cliente en el reintento?",
       "options": [
-        "The same original scope set, unchanged, retried again until it works",
-        "The union of its earlier granted scopes and the newly required ones",
-        "Every scope the authorization server has ever defined, just to be safe",
-        "Only the three newly required scopes, dropping what it already held"
+        "El mismo conjunto de scopes original, sin cambios, reintentado hasta que funcione",
+        "La unión de sus scopes otorgados anteriormente y los recién requeridos",
+        "Todos los scopes que el servidor de autorización haya definido jamás, por si acaso",
+        "Solo los tres scopes recién requeridos, descartando lo que ya tenía"
       ],
       "correct": [
         1
       ],
-      "explanation": "Step-up authorization asks for the union of the client's prior scopes and the scopes named in the challenge, within a limited number of retries, so access grows precisely rather than shrinking, over-requesting, or repeating an insufficient request unchanged.",
+      "explanation": "La autorización step-up pide la unión de los scopes previos del cliente y los scopes nombrados en el challenge, dentro de un número limitado de reintentos, para que el acceso crezca con precisión en lugar de encogerse, sobre-solicitar o repetir una solicitud insuficiente sin cambios.",
       "references": [
         "certifications/mcpa/lessons/25-consent-and-least-privilege"
       ]
@@ -440,20 +440,20 @@
     {
       "id": "mcpa-f-diag-022",
       "domain": "security-and-governance",
-      "objective": "Choose risk and safety controls against tool poisoning, injection, token misuse, and over-broad access",
+      "objective": "Elige controles de riesgo y seguridad contra tool poisoning, inyección, mal uso de tokens y accesos demasiado amplios",
       "type": "multiple",
-      "prompt": "Which two practices help a host defend against a tool definition changing maliciously after a user first approved it? Select two.",
+      "prompt": "¿Cuáles dos prácticas ayudan a un host a defenderse de que una definición de herramienta cambie maliciosamente después de que un usuario la aprobó primero? Selecciona dos.",
       "options": [
-        "Trusting every list_changed notification as automatically re-approved",
-        "Disabling tools/list caching entirely so nothing is ever pinned",
-        "Treating a changed listing as a rug pull until it is re-reviewed",
-        "Pinning approved tool definitions and reviewing any change before reuse"
+        "Confiar en toda notificación list_changed como si estuviera aprobada automáticamente de nuevo",
+        "Desactivar por completo la caché de tools/list para que nada quede fijado nunca",
+        "Tratar un listado cambiado como un rug pull hasta que se vuelva a revisar",
+        "Fijar las definiciones de herramientas aprobadas y revisar cualquier cambio antes de reutilizarlas"
       ],
       "correct": [
         2,
         3
       ],
-      "explanation": "A rug pull happens when a previously approved tool's definition drifts silently, so defenses pin the approved definition and hold any change for re-review rather than auto-trusting every update or abandoning caching altogether, which would not by itself detect drift.",
+      "explanation": "Un rug pull ocurre cuando la definición de una herramienta previamente aprobada deriva en silencio, así que las defensas fijan la definición aprobada y retienen cualquier cambio para reevaluarlo en lugar de confiar automáticamente en cada actualización o abandonar la caché por completo, lo que por sí solo no detectaría la deriva.",
       "references": [
         "certifications/mcpa/lessons/26-risk-and-safety-controls"
       ]
@@ -461,19 +461,19 @@
     {
       "id": "mcpa-f-diag-023",
       "domain": "security-and-governance",
-      "objective": "Design auditability and observability so protocol activity can be traced, attributed, and reviewed",
+      "objective": "Diseña auditabilidad y observabilidad para que la actividad del protocolo pueda trazarse, atribuirse y revisarse",
       "type": "single",
-      "prompt": "A request carries traceparent in its _meta and calls through to an upstream system. What should happen to that trace context?",
+      "prompt": "Una solicitud lleva traceparent en su _meta y llama a través hacia un sistema ascendente. ¿Qué debería ocurrir con ese contexto de traza?",
       "options": [
-        "It is stored only in server logs and never forwarded onward",
-        "It is regenerated at every hop so each hop gets a new trace",
-        "It propagates through the call chain so spans share one trace id",
-        "It is discarded once the request leaves the originating client"
+        "Se almacena solo en los logs del servidor y nunca se reenvía más adelante",
+        "Se regenera en cada salto para que cada salto reciba una nueva traza",
+        "Se propaga a través de la cadena de llamadas para que los spans compartan un trace id",
+        "Se descarta una vez que la solicitud deja al cliente de origen"
       ],
       "correct": [
         2
       ],
-      "explanation": "W3C Trace Context fields such as traceparent are meant to propagate across the whole call chain so that spans in the host, client, server, and any upstream system can be correlated under one shared trace id for observability.",
+      "explanation": "Los campos de W3C Trace Context como traceparent están destinados a propagarse a través de toda la cadena de llamadas para que los spans del host, el cliente, el servidor y cualquier sistema ascendente puedan correlacionarse bajo un trace id compartido para la observabilidad.",
       "references": [
         "certifications/mcpa/lessons/27-auditability-and-observability"
       ]
@@ -481,19 +481,19 @@
     {
       "id": "mcpa-f-diag-024",
       "domain": "security-and-governance",
-      "objective": "Design auditability and observability so protocol activity can be traced, attributed, and reviewed",
+      "objective": "Diseña auditabilidad y observabilidad para que la actividad del protocolo pueda trazarse, atribuirse y revisarse",
       "type": "single",
-      "prompt": "An audit log needs to prove that no earlier record was altered after the fact. What technique gives that tamper evidence?",
+      "prompt": "Un log de auditoría necesita probar que ningún registro anterior fue alterado a posteriori. ¿Qué técnica da esa evidencia de manipulación?",
       "options": [
-        "Encrypting the log so only an administrator can open the file",
-        "Rotating the log file each day and deleting the old copies",
-        "Storing every record in a plain text file with no structure",
-        "Chaining each record's checksum to the one stored before it"
+        "Cifrar el log para que solo un administrador pueda abrir el archivo",
+        "Rotar el archivo de log cada día y borrar las copias antiguas",
+        "Almacenar cada registro en un archivo de texto plano sin estructura",
+        "Encadenar el checksum de cada registro al almacenado antes que él"
       ],
       "correct": [
         3
       ],
-      "explanation": "A hash chain links each audit record to the hash of its predecessor, so altering or removing any earlier entry breaks the chain and is detectable, which plain storage, rotation, or encryption alone do not guarantee.",
+      "explanation": "Una cadena de hashes enlaza cada registro de auditoría con el hash de su antecesor, así que alterar o eliminar cualquier entrada anterior rompe la cadena y es detectable, lo que el almacenamiento plano, la rotación o el cifrado por sí solos no garantizan.",
       "references": [
         "certifications/mcpa/lessons/27-auditability-and-observability"
       ]
@@ -501,19 +501,19 @@
     {
       "id": "mcpa-f-diag-025",
       "domain": "use-cases-and-ecosystem",
-      "objective": "Map the roles, responsibilities, governance, and adoption patterns of teams building and deploying MCP",
+      "objective": "Mapea roles, responsabilidades, gobernanza y patrones de adopción de los equipos que construyen y despliegan MCP",
       "type": "single",
-      "prompt": "A proposed change to the MCP specification has been merged as a Final SEP, and its deprecation window has now elapsed. Who decides to actually remove that feature?",
+      "prompt": "Un cambio propuesto a la especificación MCP fue fusionado como SEP Final y su ventana de descontinuación ya expiró. ¿Quién decide realmente eliminar esa función?",
       "options": [
-        "The Core Maintainers, after the minimum deprecation window has passed",
-        "An automated script once the deprecation window elapses",
-        "Any single contributor who opens a pull request",
-        "The end users of the AI application, by majority vote"
+        "Los Core Maintainers, después de que haya pasado la ventana mínima de descontinuación",
+        "Un script automatizado una vez que expire la ventana de descontinuación",
+        "Cualquier contribuidor individual que abra un pull request",
+        "Los usuarios finales de la aplicación de IA, por votación mayoritaria"
       ],
       "correct": [
         0
       ],
-      "explanation": "The feature lifecycle sets a minimum deprecation window, but reaching that window only makes removal eligible; the Core Maintainers still decide when a deprecated feature is actually removed, rather than an individual contributor, a vote, or automation.",
+      "explanation": "El ciclo de vida de las funciones establece una ventana mínima de descontinuación, pero alcanzar esa ventana solo hace que la eliminación sea elegible; los Core Maintainers aún deciden cuándo se elimina realmente una función descontinuada, en lugar de un contribuidor individual, una votación o la automatización.",
       "references": [
         "certifications/mcpa/lessons/28-roles-and-adoption",
         "https://modelcontextprotocol.io/specification/2026-07-28/deprecated"
@@ -522,19 +522,19 @@
     {
       "id": "mcpa-f-diag-026",
       "domain": "use-cases-and-ecosystem",
-      "objective": "Map the roles, responsibilities, governance, and adoption patterns of teams building and deploying MCP",
+      "objective": "Mapea roles, responsabilidades, gobernanza y patrones de adopción de los equipos que construyen y despliegan MCP",
       "type": "single",
-      "prompt": "A team deploys an MCP server that runs as a local stdio subprocess. Whose responsibility is it to supply that server's credentials?",
+      "prompt": "Un equipo despliega un servidor MCP que corre como subproceso stdio local. ¿De quién es la responsabilidad de suministrar las credenciales de ese servidor?",
       "options": [
-        "The model, which requests them through a tool call",
-        "The operator, who provides them through the local environment",
-        "The end user, typed into the model's chat window",
-        "The authorization server, through a browser redirect flow"
+        "Del modelo, que las solicita mediante una llamada de herramienta",
+        "Del operador, que las proporciona mediante el entorno local",
+        "Del usuario final, escritas en la ventana de chat del modelo",
+        "Del servidor de autorización, mediante un flujo de redirección del navegador"
       ],
       "correct": [
         1
       ],
-      "explanation": "stdio servers should not run the OAuth browser flow and instead read credentials from the environment the operator controls, which is a deployment responsibility distinct from asking the end user directly or routing credentials through the model or a redirect.",
+      "explanation": "Los servidores stdio no deberían ejecutar el flujo OAuth del navegador y en su lugar leen credenciales del entorno que controla el operador, lo cual es una responsabilidad de despliegue distinta de pedirle directamente al usuario final o enrutar credenciales a través del modelo o una redirección.",
       "references": [
         "certifications/mcpa/lessons/28-roles-and-adoption"
       ]
@@ -542,21 +542,21 @@
     {
       "id": "mcpa-f-diag-027",
       "domain": "use-cases-and-ecosystem",
-      "objective": "Select operational use cases and the primitives or extensions that fit each one",
+      "objective": "Selecciona casos de uso operativos y las primitivas o extensiones que encajan en cada uno",
       "type": "multiple",
-      "prompt": "Which three recommendations correctly match a use case to its fitting MCP mechanism? Select three.",
+      "prompt": "¿Cuáles tres recomendaciones emparejan correctamente un caso de uso con su mecanismo MCP adecuado? Selecciona tres.",
       "options": [
-        "A read of one user's private data should cache with a private cacheScope",
-        "A user-initiated slash-command template should be exposed as a tool",
-        "A multi-minute build job should use the tasks extension",
-        "A machine-to-machine integration with no human present should use the client credentials extension"
+        "Una lectura de los datos privados de un usuario debería cachearse con un cacheScope private",
+        "Una plantilla de slash-command iniciada por el usuario debería exponerse como una herramienta",
+        "Un trabajo de build de varios minutos debería usar la extensión tasks",
+        "Una integración máquina-a-máquina sin presencia humana debería usar la extensión client credentials"
       ],
       "correct": [
         0,
         2,
         3
       ],
-      "explanation": "Long jobs fit the tasks extension, unattended service-to-service calls fit the client credentials authorization extension, and private per-user reads should cache with a private scope; a user-triggered template belongs to the user-controlled prompts primitive, not tools.",
+      "explanation": "Los trabajos largos encajan en la extensión tasks, las llamadas servicio-a-servidor sin supervisión encajan en la extensión de autorización client credentials, y las lecturas privadas por usuario deberían cachearse con un scope private; una plantilla disparada por el usuario pertenece a la primitiva de prompts controlada por el usuario, no a tools.",
       "references": [
         "certifications/mcpa/lessons/29-operational-use-cases"
       ]
@@ -564,19 +564,19 @@
     {
       "id": "mcpa-f-diag-028",
       "domain": "use-cases-and-ecosystem",
-      "objective": "Select operational use cases and the primitives or extensions that fit each one",
+      "objective": "Selecciona casos de uso operativos y las primitivas o extensiones que encajan en cada uno",
       "type": "single",
-      "prompt": "In the MCP Apps extension, a tool's _meta.ui object carries resourceUri together with which other field?",
+      "prompt": "En la extensión MCP Apps, el objeto _meta.ui de una herramienta lleva resourceUri junto con ¿qué otro campo?",
       "options": [
-        "csp, listing which domains the rendered iframe may contact",
-        "domain, naming the origin that the UI resource is served from",
-        "visibility, controlling whether the model or the app may call it",
-        "permissions, granting the iframe access to a camera or microphone"
+        "csp, listando qué dominios puede contactar el iframe renderizado",
+        "domain, nombrando el origen desde el que se sirve el recurso UI",
+        "visibility, controlando si el modelo o la app pueden llamarla",
+        "permissions, otorgándole al iframe acceso a una cámara o un micrófono"
       ],
       "correct": [
         2
       ],
-      "explanation": "A tool's _meta.ui carries resourceUri plus visibility, which defaults to both model and app; a host must not list the tool to the model when visibility lacks model, and must reject an app-originated call when it lacks app. The csp, permissions, and domain fields describe the UI resource itself, not the tool.",
+      "explanation": "El _meta.ui de una herramienta lleva resourceUri más visibility, que vale por defecto tanto model como app; un host no debe listar la herramienta al modelo cuando visibility carece de model, y debe rechazar una llamada originada en la app cuando carece de app. Los campos csp, permissions y domain describen el recurso UI en sí, no la herramienta.",
       "references": [
         "certifications/mcpa/lessons/31-mcp-apps"
       ]
@@ -584,19 +584,19 @@
     {
       "id": "mcpa-f-diag-029",
       "domain": "use-cases-and-ecosystem",
-      "objective": "Reason about ecosystem portability across clients, servers, SDKs, extensions, gateways, and registries",
+      "objective": "Razona sobre portabilidad del ecosistema entre clientes, servidores, SDKs, extensiones, gateways y registros",
       "type": "single",
-      "prompt": "A third party wants to define a new MCP extension identifier. Which form is correct under the naming rules?",
+      "prompt": "Un tercero quiere definir un nuevo identificador de extensión MCP. ¿Qué forma es correcta bajo las reglas de nombrado?",
       "options": [
-        "Any string at all, since extension names are not validated",
-        "A single word with no domain or prefix at all",
-        "The reserved io.modelcontextprotocol prefix, used for any extension author",
-        "A reversed domain the author owns, such as com.example/my-extension"
+        "Cualquier cadena en absoluto, ya que los nombres de extensión no se validan",
+        "Una sola palabra sin dominio ni prefijo alguno",
+        "El prefijo reservado io.modelcontextprotocol, usado para cualquier autor de extensiones",
+        "Un dominio invertido que el autor posea, como com.example/my-extension"
       ],
       "correct": [
         3
       ],
-      "explanation": "Extension identifiers follow the _meta naming rules: official extensions use io.modelcontextprotocol, while third parties must use a reversed domain they actually own, so a single unvalidated word or the reserved official prefix would both be incorrect choices.",
+      "explanation": "Los identificadores de extensión siguen las reglas de nombrado de _meta: las extensiones oficiales usan io.modelcontextprotocol, mientras que los terceros deben usar un dominio invertido que realmente posean, así que una sola palabra sin validar o el prefijo oficial reservado serían ambas opciones incorrectas.",
       "references": [
         "certifications/mcpa/lessons/30-the-extensions-framework"
       ]
@@ -604,19 +604,19 @@
     {
       "id": "mcpa-f-diag-030",
       "domain": "use-cases-and-ecosystem",
-      "objective": "Reason about ecosystem portability across clients, servers, SDKs, extensions, gateways, and registries",
+      "objective": "Razona sobre portabilidad del ecosistema entre clientes, servidores, SDKs, extensiones, gateways y registros",
       "type": "single",
-      "prompt": "What percentage of the conformance test suite must an SDK pass to qualify for Tier 1?",
+      "prompt": "¿Qué porcentaje de la suite de pruebas de conformidad debe pasar un SDK para calificar para Tier 1?",
       "options": [
-        "A full one hundred percent, plus very early feature delivery",
-        "Fifty percent, with the remainder scheduled for a later release",
-        "Sixty percent, matching the floor set for any listed SDK",
-        "Eighty percent, the same bar that Tier 2 must clear"
+        "El cien por ciento completo, además de entrega de funciones muy temprana",
+        "El cincuenta por ciento, con el resto programado para una versión posterior",
+        "El sesenta por ciento, igual al piso establecido para cualquier SDK listado",
+        "El ochenta por ciento, la misma barra que Tier 2 debe superar"
       ],
       "correct": [
         0
       ],
-      "explanation": "Tier 1 is the strongest SDK tier: it requires passing the full conformance suite, shipping features before the related spec release, and meeting fast triage and bug-fix windows, which is a stricter bar than the eighty percent required for Tier 2.",
+      "explanation": "Tier 1 es el nivel de SDK más fuerte: requiere pasar la suite de conformidad completa, lanzar funciones antes del lanzamiento de especificación relacionado, y cumplir ventanas rápidas de triage y corrección de errores, lo cual es una barra más estricta que el ochenta por ciento requerido para Tier 2.",
       "references": [
         "certifications/mcpa/lessons/32-registry-gateways-and-sdk-tiers"
       ]

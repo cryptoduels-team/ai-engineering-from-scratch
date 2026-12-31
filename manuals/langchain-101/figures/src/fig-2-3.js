@@ -40,8 +40,8 @@ const fmt = v => v.toFixed(1);
 
 module.exports = figure('fig-2-3', {
   height: 400,
-  title: 'Cuánto espera cada task terminada por su put_writes, en una run sync',
-  desc: `Cuatro paneles, uno por superstep de una run de create_agent con Qwen3 4B, durabilidad sync, sobre SqliteSaver en el guest servidor x86. Cada panel abarca ${SPAN} ms después de que la primera task del step regresó. El carril superior es el loop: un punto por cada task que regresó y una línea ámbar donde empieza el siguiente superstep. El carril inferior es el saver en background: los bloques rellenos son llamadas put que guardan un checkpoint, y los bloques contorneados son llamadas put_writes que guardan las writes de una task. Una banda rosa va de la regreso de cada task al final de su put_writes. Esos intervalos fueron ${fmt(lo)} a ${fmt(hi)} ms, en una run en un guest cargado. En el step ${late.step}, el put del checkpoint terminó antes que el put_writes de la task ${late.tasks[0].id}. Entre los panels el modelo corrió por segundos.`,
+  title: 'Cuánto espera cada tarea terminada por su put_writes, en una ejecución sync',
+  desc: `Cuatro paneles, uno por superstep de una ejecución de create_agent con Qwen3 4B, durabilidad sync, sobre SqliteSaver en el guest servidor x86. Cada panel abarca ${SPAN} ms después de que la primera tarea del step regresó. El carril superior es el bucle: un punto por cada tarea que regresó y una línea ámbar donde empieza el siguiente superstep. El carril inferior es el saver en background: los bloques rellenos son llamadas put que guardan un checkpoint, y los bloques contorneados son llamadas put_writes que guardan las escrituras de una tarea. Una banda rosa va del regreso de cada tarea al final de su put_writes. Esos intervalos fueron ${fmt(lo)} a ${fmt(hi)} ms, en una ejecución en un guest cargado. En el step ${late.step}, el put del checkpoint terminó antes que el put_writes de la tarea ${late.tasks[0].id}. Entre los paneles el modelo corrió por segundos.`,
 }, f => {
   f.text(20, LOOP_Y + 4, 'loop', { size: 12, weight: 700, hue: 'indigo' });
   f.text(20, SAVER_Y + 4, 'saver', { size: 12, weight: 700, hue: 'teal' });
@@ -95,7 +95,7 @@ module.exports = figure('fig-2-3', {
   });
   const ky = 360;
   f.dot(26, ky - 4, { hue: 'indigo', r: 3.5 });
-  f.text(36, ky, 'task regresó', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(36, ky, 'tarea regresó', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(150, ky - 11, 12, 12, { hue: 'teal' });
   f.text(168, ky, 'put', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(214, ky - 11, 12, 12, { fill: color('paper'), stroke: color('teal-ink') });
@@ -104,5 +104,5 @@ module.exports = figure('fig-2-3', {
   f.text(342, ky, `no duradero, ${fmt(lo)} a ${fmt(hi)} ms`, { size: 11, serif: true, hue: 'ink-soft' });
   f.rule(26, ky + 10, 26, ky + 24, { hue: 'amber', width: 1.6 });
   f.text(36, ky + 22, 'empieza el siguiente superstep', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(232, ky + 22, 'entre panels: la siguiente task y sus segundos', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(232, ky + 22, 'entre paneles: la siguiente tarea y sus segundos', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -1,0 +1,78 @@
+{
+  "lesson": "11-mcp-sampling",
+  "title": "Entrada de modelo MCP: migración de Sampling y MRTR sin estado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un nuevo servidor MCP necesita inferencia de modelo. ¿Cuál es la arquitectura predeterminada bajo 2026-07-28?",
+      "options": [
+        "Integrarse directamente con un proveedor de modelos",
+        "Enviar sampling/createMessage antes de cada llamada a una herramienta",
+        "Almacenar la clave de modelo del cliente en una sesión de protocolo",
+        "Abrir un flujo SSE permanente para Sampling"
+      ],
+      "correct": 0,
+      "explanation": "Sampling está obsoleto para nuevos diseños. La integración directa con el proveedor es la opción predeterminada recomendada cuando un servidor necesita inferencia de modelo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo solicita un servidor 2026-07-28 el Sampling por compatibilidad durante tools/call?",
+      "options": [
+        "Escribe el prompt en server/discover",
+        "Coloca el prompt en un encabezado Mcp-Session-Id",
+        "Devuelve resultType input_required con sampling/createMessage en inputRequests",
+        "Envía una solicitud JSON-RPC inversa en la misma conexión"
+      ],
+      "correct": 2,
+      "explanation": "MRTR transporta las solicitudes de servidor a cliente dentro de un resultado input_required, evitando un canal de solicitudes inverso. La herramienta summarize_repo anunciada debe estar disponible primero a través de un tools/list determinista con un inputSchema válido."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué propiedad demuestra que un reintento de MRTR es una solicitud JSON-RPC independiente?",
+      "options": [
+        "Omite los metadatos por solicitud",
+        "Usa el mismo id que la solicitud original",
+        "Usa un id nuevo mientras repite el método y los argumentos originales",
+        "Elimina los argumentos de la herramienta original"
+      ],
+      "correct": 2,
+      "explanation": "El cliente repite la operación original con un nuevo id JSON-RPC, los inputResponses actuales y el requestState devuelto en eco."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe proteger a requestState cuando afecta el acceso a recursos?",
+      "options": [
+        "HMAC o cifrado autenticado vinculado al principal, a la solicitud y a la expiración",
+        "Solo codificación Base64",
+        "Un nombre de clientInfo",
+        "Una sesión de transporte de larga duración"
+      ],
+      "correct": 0,
+      "explanation": "requestState pasa por un cliente no confiable. La protección de integridad y la vinculación evitan la manipulación y la repetición entre solicitudes."
+    },
+    {
+      "stage": "post",
+      "question": "El cliente no anunció Sampling en sus capacidades por solicitud. ¿Qué respuesta exacta del protocolo debe usar el servidor?",
+      "options": [
+        "Enviar de todos modos la solicitud de Sampling incrustada",
+        "Devolver -32021 con data.requiredCapabilities, o elegir una ruta sin Sampling",
+        "Añadir la capacidad a los metadatos del cliente",
+        "Asumir la capacidad de una solicitud anterior"
+      ],
+      "correct": 1,
+      "explanation": "El servidor no debe emitir una solicitud de entrada que el cliente no haya declarado admitir en la solicitud actual. El código exacto de capacidad faltante es -32021."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué migración mantiene un bucle de compatibilidad de dos rondas sin estado en la capa de protocolo?",
+      "options": [
+        "Transportar solo los inputResponses de la ronda actual y el estado de fase firmado en cada nuevo reintento",
+        "Almacenar el estado de fase bajo Mcp-Session-Id",
+        "Reutilizar el id de solicitud original hasta la finalización",
+        "Acumular todas las respuestas del modelo en una sesión oculta"
+      ],
+      "correct": 0,
+      "explanation": "Cada reintento es autocontenido. El requestState firmado transporta el estado intermedio validado, e inputResponses contiene solo la ronda actual."
+    }
+  ]
+}

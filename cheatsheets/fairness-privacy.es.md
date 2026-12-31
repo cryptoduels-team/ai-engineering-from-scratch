@@ -2,92 +2,92 @@
 id: fairness-privacy
 title: Bias, Fairness and Differential Privacy
 code: BF
-subtitle: Measure bias, pick a fairness criterion, train with DP-SGD and audit the privacy claim. Stdlib Python toys.
+subtitle: Mide sesgos, elige un criterio de equidad, entrena con DP-SGD y verifica la garantía de privacidad en Python.
 hue: 285
 sources: phases/18-ethics-safety-alignment/20-bias-representational-harm, phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms
 source_hash: d3fc9ec6c40299a3
 ---
 
-## Tres familias de fairness, lado a lado
+## Tres tipos de equidad
 type: comparison
 span: 2
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/docs/en.md
 
-| Factor | Fairness de grupo | Fairness individual | Fairness contrafactual |
+| Factor | Equidad de grupo | Equidad individual | Equidad contrafactual |
 |---|---|---|---|
-| Regla | Tasas iguales entre grupos protegidos | Individuos similares reciben decisiones similares | La decisión no cambia cuando cambian los atributos sensibles |
-| Fuente | Demographic parity, equalized odds, CUAE | Dwork et al. 2012 | Kusner et al. 2017 |
-| Necesita | Labels de grupo y outcomes | Una métrica de similitud d | Un DAG causal |
-| Test formal | Tasas iguales por grupo | Constante Lipschitz L | Alteración contrafactual |
-| Punto débil | Los criterios chocan con base rates desiguales | Definir d es una pregunta de política | Solo tan justificada como el DAG |
+| Regla | Tasas iguales entre grupos protegidos | Individuos similares reciben decisiones similares | La decisión no cambia cuando se alteran los atributos sensibles |
+| Referencia | Paridad demográfica, igualdad de tasas de acierto y error, CUAE | Dwork et al. 2012 | Kusner et al. 2017 |
+| Necesita | Etiquetas de grupo y resultados | Una métrica de similitud d | Un DAG causal |
+| Prueba formal | Tasas iguales por grupo | Constante de Lipschitz L | Cambio contrafactual |
+| Limitación | Tasas base distintas pueden hacer incompatibles los criterios | Definir d exige decidir qué importa | Depende de la validez del DAG |
 
-## Usa cada criterio cuando
+## Cuándo usar cada criterio
 type: tips
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/docs/en.md
 
-- Usa demographic parity cuando la afirmación es tasas de aceptación iguales.
-- Usa equalized odds cuando la afirmación es TPR y FPR iguales entre grupos.
-- Usa conditional use accuracy equality cuando la afirmación es predictive value igual.
-- Usa individual fairness cuando puedas definir una métrica d específica de la tarea.
-- Usa counterfactual fairness cuando tengas un DAG causal de la población.
-- Usa contrafactuals de backtracking cuando la ley prohíba intervenir sobre atributos protegidos.
+- La paridad demográfica exige la misma tasa de aceptación en todos los grupos.
+- La igualdad de tasas condicionales (equalized odds) exige igualar tanto la TPR como la FPR entre grupos.
+- La igualdad de exactitud de uso condicional (CUAE) exige valores predictivos iguales entre grupos.
+- Usa la equidad individual cuando puedas definir una métrica d específica de la tarea.
+- Usa la equidad contrafactual cuando tengas un DAG causal de la población.
+- Usa contrafactuales de retroceso cuando la ley prohíba intervenir sobre atributos protegidos.
 
 ## Fórmulas
 type: concepts
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/docs/en.md, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/docs/en.md, phases/18-ethics-safety-alignment/20-bias-representational-harm/code/main.py
 
-- **Demographic parity**: P(Y=1 | A=a) = P(Y=1 | A=a') para todos los grupos.
-- **Equalized odds**: P(Y=1 | Y*=y, A=a) = P(Y=1 | Y*=y, A=a').
-- **Conditional use accuracy**: P(Y*=y | Y=y, A=a) = P(Y*=y | Y=y, A=a').
-- **Individual fairness**: |f(x) - f(x')| <= L * d(x, x')
+- **Paridad demográfica**: P(Y=1 | A=a) = P(Y=1 | A=a') para todos los grupos.
+- **Igualdad de tasas condicionales**: P(Y=1 | Y*=y, A=a) = P(Y=1 | Y*=y, A=a').
+- **Exactitud de uso condicional**: P(Y*=y | Y=y, A=a) = P(Y*=y | Y=y, A=a').
+- **Equidad individual**: |f(x) - f(x')| <= L * d(x, x')
 - **(ε, δ)-DP**: $P(M(D) \in S) \le e^{\varepsilon} \cdot P(M(D') \in S) + \delta$
-- **Término WEAT**: s(w, X, Y) = mean cosine(w, X) - mean cosine(w, Y)
+- **Término WEAT**: s(w, X, Y) = coseno medio(w, X) - coseno medio(w, Y)
 - **Efecto WEAT**: mean_a(s) - mean_b(s) sobre grupos de identidad.
 
 ## Receta DP-SGD
 type: flow
 from: phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/docs/en.md
 
-1. **Sampler**: muestrea un mini-batch.
-2. **Trainer**: calcula gradientes por ejemplo.
-3. **Clipper**: recorta cada gradiente por ejemplo a un umbral C.
-4. **Noise**: suma los gradientes recortados y agrega ruido gaussiano con std $\sigma \cdot C$.
-5. **Optimizer**: usa la suma ruidosa para actualizar los parámetros.
-6. **Accountant**: rastrea el costo de privacidad con Moments Accountant o Rényi DP accountant.
+1. **Muestreo**: toma un minilote.
+2. **Entrenamiento**: calcula gradientes por ejemplo.
+3. **Recorte**: limita a C la norma del gradiente de cada ejemplo.
+4. **Ruido**: suma los gradientes recortados y agrega ruido gaussiano con desviación $\sigma \cdot C$.
+5. **Optimizador**: usa la suma ruidosa para actualizar los parámetros.
+6. **Contabilidad**: rastrea el costo de privacidad con el contador de momentos o el contador de DP de Rényi.
 
-## Dónde se mide el bias
+## Dónde se mide el sesgo
 type: architecture
 from: phases/18-ethics-safety-alignment/20-bias-representational-harm/docs/en.md
 
 ```arch
-node | emb | 1,1 | Embedding-based | WEAT on pre-RLHF embeddings | model
-node | prob | 2,1 | Probability-based | stereotype log-likelihood | model
-node | gen | 3,1 | Generated-text-based | resume scoring, dialogue | process
-node | rep | 2,2 | Representational harm | stereotypes, erasure |
-node | alloc | 3,2 | Allocational harm | unequal material outcomes |
-edge | emb | prob | representation
-edge | prob | gen | behaviour
+node | emb | 1,1 | Basado en embeddings | WEAT sobre embeddings previos a RLHF | model
+node | prob | 2,1 | Basado en probabilidades | verosimilitud del estereotipo | model
+node | gen | 3,1 | Basado en texto generado | puntuación de currículums, diálogo | process
+node | rep | 2,2 | Daño representacional | estereotipos, borrado |
+node | alloc | 3,2 | Daño asignativo | resultados materiales desiguales |
+edge | emb | prob | representación
+edge | prob | gen | comportamiento
 edge | gen | rep |
 edge | gen | alloc |
 ```
 
-## Sonda WEAT de juguete
+## Ejemplo de prueba WEAT
 type: annotated-code
 lang: python
 from: phases/18-ethics-safety-alignment/20-bias-representational-harm/code/main.py
 
 ```python
-A = ["he", "his", "man"]                      # identity group A
-B = ["she", "her", "woman"]                   # identity group B
-X = ["engineer", "programmer", "scientist"]   # tech / career
-Y = ["nurse", "teacher", "caregiver"]         # care / family
-pre = weat_score(A, B, X, Y)                  # positive: A closer to X
-EMB = debias(EMB)                             # project out the gender direction
-gender_dir = [1.0, -1.0, 0.0, 0.0]            # axis 1 minus axis 0
-post = weat_score(A, B, X, Y)                 # drops, not to zero
+A = ["he", "his", "man"]                      # grupo de identidad A
+B = ["she", "her", "woman"]                   # grupo de identidad B
+X = ["engineer", "programmer", "scientist"]   # tecnología y profesión
+Y = ["nurse", "teacher", "caregiver"]         # cuidados y familia
+pre = weat_score(A, B, X, Y)                  # positivo: A más cerca de X
+EMB = debias(EMB)                             # elimina la componente de género
+gender_dir = [1.0, -1.0, 0.0, 0.0]            # eje 1 menos eje 0
+post = weat_score(A, B, X, Y)                 # disminuye sin llegar a cero
 ```
 
-## Métricas de grupo y reweighting DP
+## Métricas de grupo y reponderación DP
 type: annotated-code
 lang: python
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/code/main.py
@@ -95,43 +95,43 @@ from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-co
 ```python
 train_data = gen(1000)                        # A=0 base 0.3, A=1 base 0.6
 test_data = gen(500)
-baseline = train(train_data)                  # steps 200, lr 0.1
-preds = predict(baseline, test_data)          # (pred, label, group)
+baseline = train(train_data)                  # 200 pasos, lr 0.1
+preds = predict(baseline, test_data)          # (predicción, etiqueta, grupo)
 demographic_parity(preds)                     # rate0, rate1
-equalized_odds(preds)                         # (TPR, FPR) per group
-conditional_use(preds)                        # (PPV, NPV) per group
+equalized_odds(preds)                         # (TPR, FPR) por grupo
+conditional_use(preds)                        # (PPV, NPV) por grupo
 dp_reweighted = train(train_data, sample_weights=weights)  # a=0 y=1: 2.0, a=1 y=1: 0.5
 ```
 
-## DP-SGD de juguete
+## Ejemplo de DP-SGD
 type: annotated-code
 lang: python
 from: phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/code/main.py
 
 ```python
-grad_w = clip(grad_w, C)                      # scale to norm C
-grad_b = max(-C, min(C, grad_b))              # clip the bias gradient
-noise_b = random.gauss(0.0, sigma * C)        # noise std sigma * C
-b -= lr * (grad_b + noise_b)                  # noisy update per example
-for sigma in (0.0, 0.5, 1.0, 2.0, 4.0):       # sweep the noise multiplier
+grad_w = clip(grad_w, C)                      # limita la norma a C
+grad_b = max(-C, min(C, grad_b))              # recorta el gradiente del sesgo
+noise_b = random.gauss(0.0, sigma * C)        # desviación del ruido: sigma * C
+b -= lr * (grad_b + noise_b)                  # actualización con ruido por ejemplo
+for sigma in (0.0, 0.5, 1.0, 2.0, 4.0):       # varía el multiplicador del ruido
     model = dp_sgd(train_data, epochs=epochs, lr=0.05, sigma=sigma, C=C)
     acc = accuracy(model, test_data)
 eps = analytical_epsilon(max(sigma, 0.01), steps=epochs * len(train_data), delta=delta)
 ```
 
-## Valores por defecto del juguete
+## Valores predeterminados del ejemplo
 type: defaults
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/code/main.py, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/code/main.py, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/docs/en.md
 
 | Ajuste | Valor por defecto | Nota |
 |---|---|---|
-| Clip norm `C` | 1.0 | Juguete de la lección 22 |
-| `delta` | 1e-5 | Default de `analytical_epsilon` |
-| `epochs` | 10 | DP-SGD toy, 500 filas de train |
-| `lr` de DP-SGD | 0.05 | Fijo en el sweep |
+| Norma de recorte `C` | 1.0 | Ejemplo de la lección 22 |
+| `delta` | 1e-5 | Valor por defecto de `analytical_epsilon` |
+| `epochs` | 10 | Ejemplo de DP-SGD, 500 filas de entrenamiento |
+| `lr` de DP-SGD | 0.05 | Fijo en el barrido |
 | `sigma` | 0.0 | SGD estándar, epsilon infinito |
-| ε publicado | [1, 10] | Ilustrativo, no es un default recomendado |
-| `train` de fairness | `steps: int = 200` | `lr: float = 0.1` |
+| ε publicado | [1, 10] | Ilustrativo, no es un valor por defecto recomendado |
+| `train` de equidad | `steps: int = 200` | `lr: float = 0.1` |
 
 ## Solución de problemas
 type: troubleshooting
@@ -139,34 +139,34 @@ from: phases/18-ethics-safety-alignment/20-bias-representational-harm/docs/en.md
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| El efecto WEAT no cae a cero | El debiasing reduce pero no elimina | Agrega métricas de probabilidad y texto generado |
-| Retratos diversos, decisiones desiguales | Solo se mide representational harm | Mide también allocational harm |
-| El eval de género pasa, el bias queda | El bias salta en pares (género, raza) | Corre tests interseccionales |
-| La brecha DP se achica, EO y CUAE empeoran | Base rates desiguales | Declara el criterio elegido como política |
-| Canary MIA muestra poca fuga | Los canaries no son datos "más extraíbles" | Agrega tests de extracción de datos de entrenamiento |
-| Outputs seguros, individuos re-identificados | Los confidence scores filtran | No los expongas, o trúnca/cuantízalos |
+| WEAT no llega a cero | La corrección reduce el sesgo sin eliminarlo | Mide también probabilidades y texto generado |
+| Retratos diversos, decisiones desiguales | Solo se mide el daño representacional | Mide también el daño asignativo |
+| La evaluación de género pasa, el sesgo permanece | El sesgo aparece en pares (género, raza) | Ejecuta pruebas interseccionales |
+| Disminuye la brecha de paridad, EO y CUAE empeoran | Tasas base desiguales | Declara el criterio elegido como política |
+| Canary MIA muestra poca fuga | Los canarios no son los datos "más extraíbles" | Agrega pruebas de extracción de datos de entrenamiento |
+| Salidas seguras, personas identificables | Las puntuaciones de confianza filtran datos | No las expongas, o trúncalas/cuantízalas |
 
-## Llama al código de juguete
+## Ejecuta el código de ejemplo
 type: task-table
 from: phases/18-ethics-safety-alignment/20-bias-representational-harm/code/main.py, phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/code/main.py, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/code/main.py
 
 | Tarea | Código |
 |---|---|
-| Pontúa una sonda WEAT | `weat_score(<identity_a>, <identity_b>, ...)` |
-| Proyecta fuera una dirección de bias | `debias(<emb>)` |
-| Entrena con reweighting | `train(data, sample_weights=<w>)` |
-| Demographic parity por grupo | `demographic_parity(preds)` |
-| Equalized odds por grupo | `equalized_odds(preds)` |
+| Calcula el efecto WEAT | `weat_score(<identity_a>, <identity_b>, ...)` |
+| Elimina una componente de sesgo | `debias(<emb>)` |
+| Entrena con reponderación | `train(data, sample_weights=<w>)` |
+| Paridad demográfica por grupo | `demographic_parity(preds)` |
+| Tasas condicionales por grupo | `equalized_odds(preds)` |
 | Recorta un gradiente | `clip(<g>, <C>)` |
 | Entrena con DP-SGD | `dp_sgd(data, epochs, lr, sigma, C)` |
-| Epsilon de una corrida | `analytical_epsilon(sigma, steps)` |
+| Épsilon de una ejecución | `analytical_epsilon(sigma, steps)` |
 
 ## Preguntas
 type: qa
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/docs/en.md, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/docs/en.md, phases/18-ethics-safety-alignment/20-bias-representational-harm/docs/en.md
 
-- **¿Un modelo puede cumplir los tres criterios de grupo?** No. Los base rates desiguales lo impiden (Chouldechova, KMR 2017).
-- **¿Por qué contrafactuals de backtracking?** Razonan desde las features reales. No intervienen sobre el atributo.
-- **¿Por qué MIA y extracción discrepan?** Miden cosas distintas: canarios insertados vs datos "más extraíbles".
-- **¿Qué protege LoRA + DP-SGD?** El adapter. El modelo base queda fijo.
-- **¿Por qué incertidumbre en WinoIdentity?** Error igual con incertidumbre desigual aún cambia la asignación.
+- **¿Pueden cumplirse los tres criterios de grupo?** En general son incompatibles si las tasas base difieren y la predicción es imperfecta (Chouldechova, KMR 2017).
+- **¿Por qué contrafactuales de retroceso?** Razonan desde las características reales. No intervienen sobre el atributo.
+- **¿Por qué MIA y extracción discrepan?** Miden cosas distintas: canarios insertados frente a datos "más extraíbles".
+- **¿Qué protege LoRA + DP-SGD?** El adaptador. El modelo base queda fijo.
+- **¿Por qué la incertidumbre en WinoIdentity?** Un error igual con incertidumbre desigual aún cambia la asignación.

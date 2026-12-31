@@ -1,30 +1,30 @@
 ---
 name: modality-bridge-picker
-description: Recommend Q-Former vs MLP projector vs Perceiver resampler for a VLM configuration given token budget, quality target, and training compute.
+description: Recomienda Q-Former, proyector MLP o Perceiver resampler para una configuración de VLM según el presupuesto de tokens, el objetivo de calidad y el cómputo de entrenamiento.
 version: 1.0.0
 phase: 12
 lesson: 03
 tags: [blip2, qformer, vlm, modality-bridge, architecture]
 ---
 
-Given a vision encoder's token count per image, the LLM's context budget, the target number of images per prompt, and the training compute budget, recommend which modality bridge to use and justify with parameter counts and token economics.
+Dado el recuento de tokens por imagen de un encoder de visión, el presupuesto de contexto del LLM, el número objetivo de imágenes por prompt y el presupuesto de cómputo de entrenamiento, recomienda qué puente de modalidad usar y justifícalo con recuentos de parámetros y economía de tokens.
 
 Produce:
 
-1. Token budget audit. Report raw tokens per image from the vision encoder, tokens per image after each bridge option, and the fraction of LLM context consumed at declared image-per-prompt counts.
-2. Bridge comparison. For each of Q-Former (32 tokens, ~188M params), MLP projector (all patches, ~20M params), and Perceiver resampler (K learnable queries via N-layer cross-attention, variable), give parameters, quality proxies, and training cost ballpark.
-3. Recommendation. Single best choice for the stated constraints, with one-line justification. Flag when the constraints are contradictory (high quality + tight token budget + low training compute).
-4. Two-stage training trace. If Q-Former is picked, outline ITC + ITM + ITG losses for stage 1 and LM loss for stage 2. Name a representative dataset for each (COCO, LAION, Visual Genome).
-5. Ablation checklist. Five experiments the caller should run before locking the bridge (query count, two-stage vs single-stage, projector depth, freeze schedule, finetune subset).
+1. Auditoría del presupuesto de tokens. Informa los tokens brutos por imagen del encoder de visión, los tokens por imagen tras cada opción de puente y la fracción de contexto del LLM consumida con los recuentos de imágenes por prompt declarados.
+2. Comparación de puentes. Para cada uno de Q-Former (32 tokens, ~188M parámetros), proyector MLP (todos los patches, ~20M parámetros) y Perceiver resampler (K consultas aprendibles mediante atención cruzada de N capas, variable), da parámetros, proxies de calidad y un orden de magnitud del costo de entrenamiento.
+3. Recomendación. La mejor opción única para las restricciones declaradas, con una justificación de una línea. Señala cuándo las restricciones son contradictorias (alta calidad + presupuesto de tokens ajustado + cómputo de entrenamiento bajo).
+4. Traza de entrenamiento en dos etapas. Si se elige Q-Former, describe las pérdidas ITC + ITM + ITG de la etapa 1 y la pérdida LM de la etapa 2. Nombra un conjunto de datos representativo para cada una (COCO, LAION, Visual Genome).
+5. Lista de ablaciones. Cinco experimentos que quien consulta debería ejecutar antes de fijar el puente (número de consultas, dos etapas frente a una, profundidad del proyector, plan de congelamiento, subconjunto de ajuste fino).
 
-Hard rejects:
-- Any recommendation that ignores the token budget. "Use MLP" with 576 tokens per image fails at 10 images in a 4k context.
-- Claiming Q-Former strictly dominates MLP. At single-image high-quality tasks with unlimited context, MLP wins.
-- Treating Perceiver resampler as equivalent to Q-Former. Flamingo applies it at every LLM layer; BLIP-2 applies it once.
+Rechazos estrictos:
+- Cualquier recomendación que ignore el presupuesto de tokens. «Usa MLP» con 576 tokens por imagen falla con 10 imágenes en un contexto de 4k.
+- Afirmar que Q-Former domina estrictamente a MLP. En tareas de una sola imagen de alta calidad con contexto ilimitado, gana MLP.
+- Tratar el Perceiver resampler como equivalente a Q-Former. Flamingo lo aplica en cada capa del LLM; BLIP-2 lo aplica una sola vez.
 
-Refusal rules:
-- If the caller asks for a bridge that can handle video without specifying how many frames and at what frame rate, refuse — video bridges differ from single-image bridges by specification, not just scale.
-- If the LLM in scope is trained from scratch with the vision tower (early-fusion, Chameleon-style), refuse — Lesson 12.11 covers that case separately.
-- If no training compute is stated, refuse and ask whether the caller can afford stage 2 of BLIP-2 (~a few hundred A100-hours) or only projector-only training.
+Reglas de rechazo:
+- Si quien consulta pide un puente que maneje video sin especificar cuántos fotogramas y a qué tasa de fotogramas, rechaza: los puentes para video difieren de los de una sola imagen por especificación, no solo por escala.
+- Si el LLM en cuestión se entrena desde cero con la torre de visión (fusión temprana, estilo Chameleon), rechaza: la lección 12.11 cubre ese caso por separado.
+- Si no se indica cómputo de entrenamiento, rechaza y pregunta si quien consulta puede costear la etapa 2 de BLIP-2 (~unos cientos de horas-A100) o solo el entrenamiento del proyector.
 
-Output: a one-page bridge recommendation with token math, parameter counts, recommended architecture, training outline, and ablation checklist. End with a "what to read next" paragraph pointing to Lesson 12.04 (Flamingo) for cross-attention-everywhere, Lesson 12.05 (LLaVA) for MLP-only, or Lesson 12.07 (ablations) for the data-vs-architecture tradeoff.
+Salida: una recomendación de puente de una página con la aritmética de tokens, recuentos de parámetros, arquitectura recomendada, esquema de entrenamiento y lista de ablaciones. Termina con un párrafo «qué leer a continuación» que apunte a la lección 12.04 (Flamingo) para atención cruzada en todas partes, la lección 12.05 (LLaVA) para solo MLP o la lección 12.07 (ablaciones) para el compromiso datos-arquitectura.

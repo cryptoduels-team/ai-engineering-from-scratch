@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué es el 'techo del agente único'?",
+      "options": [
+        "El punto en el que un único agente falla porque la tarea excede una ventana de contexto, requiere distintas especialidades o necesita trabajo en paralelo",
+        "El tamaño máximo de modelo que puede ejecutarse en una sola GPU",
+        "El número máximo de herramientas que un agente puede usar",
+        "El límite de cuántas llamadas a la API puede hacer un agente por minuto"
+      ],
+      "correct": 0,
+      "explanation": "Un único agente tiene una ventana de contexto, un system prompt y procesa de forma secuencial. Cuando las tareas requieren leer 50 archivos (desbordamiento de contexto), alternar entre investigación y programación (especialidades mixtas) o realizar trabajos independientes al mismo tiempo (paralelismo), un único agente se queda corto."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué podrías usar varios agentes especializados en lugar de un único agente general potente?",
+      "options": [
+        "Cada agente puede tener un system prompt enfocado, un contexto más pequeño y herramientas especializadas, lo que se traduce en un mejor rendimiento en su subtarea específica",
+        "Varios agentes siempre son más baratos que un único modelo grande",
+        "Los agentes generales no pueden usar herramientas",
+        "Varios agentes pueden compartir la misma ventana de contexto"
+      ],
+      "correct": 0,
+      "explanation": "Un agente investigador optimizado para la búsqueda, un agente programador optimizado para la implementación y un agente revisor optimizado para la calidad del código hacen cada uno su trabajo mejor que un único agente que intenta ser los tres al mismo tiempo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo es mejor un patrón multiagente de pipeline (secuencial) que un patrón fan-out paralelo?",
+      "options": [
+        "Cuando cada etapa depende del resultado de la etapa anterior, por ejemplo: investigación, luego código y luego revisión",
+        "Cuando tienes más GPUs que tareas",
+        "Cuando quieres minimizar la latencia total",
+        "Cuando todas las subtareas son independientes entre sí"
+      ],
+      "correct": 0,
+      "explanation": "Los patrones de pipeline son los adecuados cuando el trabajo es inherentemente secuencial: el programador necesita el resultado del investigador y el revisor necesita el resultado del programador. El fan-out paralelo es mejor cuando las subtareas son independientes."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es el patrón supervisor en los sistemas multiagente?",
+      "options": [
+        "Una persona asigna manualmente las tareas a cada agente",
+        "Un patrón en el que los agentes votan por la mejor respuesta",
+        "Un agente orquestador central que descompone la tarea, la delega en agentes trabajadores, recopila los resultados y decide los siguientes pasos",
+        "Un sistema de monitoreo que registra las acciones de los agentes para depuración"
+      ],
+      "correct": 2,
+      "explanation": "El agente supervisor actúa como un gestor de proyectos: divide la tarea en subtareas, las asigna a trabajadores especializados, revisa sus resultados y decide si iterar o finalizar. Esto brinda un control centralizado sobre el flujo de trabajo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la principal contrapartida de los sistemas multiagente en comparación con los agentes individuales?",
+      "options": [
+        "Los sistemas multiagente siempre producen resultados de menor calidad",
+        "Los sistemas multiagente no pueden usar herramientas externas",
+        "Los sistemas multiagente requieren más datos de entrenamiento",
+        "Mayor complejidad, latencia y costo por múltiples llamadas a LLM y comunicación entre agentes, a cambio de un mejor manejo de tareas complejas"
+      ],
+      "correct": 3,
+      "explanation": "Cada agente adicional implica más llamadas a LLM (costo), más viajes de ida y vuelta (latencia) y más modos de falla (complejidad de la depuración). Lo multiagente solo vale la pena cuando la tarea realmente supera lo que un solo agente puede manejar."
+    }
+  ]
+}

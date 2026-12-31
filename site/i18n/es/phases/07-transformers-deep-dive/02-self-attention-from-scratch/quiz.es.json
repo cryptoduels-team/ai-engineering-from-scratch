@@ -17,12 +17,12 @@
       "question": "¿Cuáles son las tres proyecciones en la autoatención?",
       "options": [
         "Codificador, decodificador y atención cruzada",
-        "Query, key y value: cada uno es una proyección lineal aprendida de la misma entrada",
+        "Consulta, clave y valor: cada uno resulta de una proyección lineal aprendida de la misma entrada",
         "Embedding, posición y segmento",
         "Entrada, oculta y salida"
       ],
       "correct": 1,
-      "explanation": "La autoatención proyecta la entrada mediante tres matrices de pesos distintas para producir queries (¿qué estoy buscando?), keys (¿qué contengo?) y values (¿qué produzco si hay coincidencia?)."
+      "explanation": "La autoatención proyecta la entrada mediante tres matrices de pesos distintas para producir consultas (¿qué busco?), claves (¿qué contengo?) y valores (¿qué aporto si hay una coincidencia?)."
     },
     {
       "stage": "post",

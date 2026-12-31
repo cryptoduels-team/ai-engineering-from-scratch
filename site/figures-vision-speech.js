@@ -11,6 +11,8 @@
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, select = LF.select;
   var clamp = LF.clamp;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   function shell(label, hint, grid, outKids, caption) {
     return el('div', { class: 'lf' }, [
@@ -55,8 +57,8 @@
     state._render = function () {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var cell = 22, gx = 8, gy = 18, gx2 = 300, r, c;
-      svg.appendChild(svgEl('text', { x: gx, y: 12, fill: 'var(--ink-mute,#777)', 'font-size': '10', 'font-family': 'monospace' }, [tnode('input 8x8')]));
-      svg.appendChild(svgEl('text', { x: gx2, y: 12, fill: 'var(--ink-mute,#777)', 'font-size': '10', 'font-family': 'monospace' }, [tnode('output 6x6')]));
+      svg.appendChild(svgEl('text', { x: gx, y: 12, fill: 'var(--ink-mute,#777)', 'font-size': '10', 'font-family': 'monospace' }, [tnode('entrada 8x8')]));
+      svg.appendChild(svgEl('text', { x: gx2, y: 12, fill: 'var(--ink-mute,#777)', 'font-size': '10', 'font-family': 'monospace' }, [tnode('salida 6x6')]));
       for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
         svg.appendChild(svgEl('rect', { x: gx + c * cell, y: gy + r * cell, width: cell - 1, height: cell - 1, fill: 'var(--blueprint,#3553ff)', opacity: gray(IMG[r][c]).toFixed(3) }));
       }
@@ -69,20 +71,20 @@
         svg.appendChild(svgEl('rect', { x: gx2 + c * ocell, y: gy + r * ocell, width: ocell - 1, height: ocell - 1, fill: 'var(--blueprint,#3553ff)', opacity: gray(ov).toFixed(3), stroke: hot ? 'var(--warn,#b8870f)' : 'none', 'stroke-width': '2' }));
       }
       var out = conv(wx, wy);
-      meta.textContent = 'window at (' + wx + ',' + wy + ')  ·  output = ' + out.toFixed(1) + (DIV[state.kernel] > 1 ? '  (sum / ' + DIV[state.kernel] + ')' : '');
+      meta.textContent = 'ventana en (' + wx + ',' + wy + ')  ·  salida = ' + esNum(out.toFixed(1)) + (DIV[state.kernel] > 1 ? '  (suma / ' + DIV[state.kernel] + ')' : '');
       var k = KERNELS[state.kernel];
-      formula.textContent = 'output = Σ kernel · patch   ·   kernel rows [' + k[0].join(' ') + '] [' + k[1].join(' ') + '] [' + k[2].join(' ') + ']';
+      formula.textContent = 'salida = Σ kernel · parche   ·   filas del kernel [' + k[0].join(' ') + '] [' + k[1].join(' ') + '] [' + k[2].join(' ') + ']';
     };
     function tnode(t) { return document.createTextNode(t); }
 
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'kernel', 'kernel', [['edge detect', 'edge'], ['blur (box)', 'blur'], ['sharpen', 'sharpen'], ['identity', 'identity']]),
-      slider(state, 'wx', 'window x', 0, OUT - 1, 1),
-      slider(state, 'wy', 'window y', 0, OUT - 1, 1)
+      select(state, 'kernel', 'kernel', [['detección de bordes', 'edge'], ['blur (caja)', 'blur'], ['sharpen', 'sharpen'], ['identity', 'identity']]),
+      slider(state, 'wx', 'ventana x', 0, OUT - 1, 1),
+      slider(state, 'wy', 'ventana y', 0, OUT - 1, 1)
     ]);
-    host.appendChild(shell('CONVOLUTION KERNEL', 'pick a kernel, slide the window',
+    host.appendChild(shell('KERNEL DE CONVOLUCIÓN', 'elige un kernel, desliza la ventana',
       grid, [svg, meta, formula],
-      'A convolution lays a small kernel over every 3x3 patch of the image and sums the elementwise products. The edge kernel cancels flat regions and lights up the vertical band; blur averages neighbors; sharpen amplifies the center against its surround. The output is two pixels smaller per side because the window cannot center on the border.'));
+      'Una convolución coloca un kernel pequeño sobre cada parche 3x3 de la imagen y suma los productos elemento a elemento. El kernel de bordes cancela las regiones planas y enciende la banda vertical; el blur promedia los vecinos; el sharpen amplifica el centro contra su alrededor. La salida es dos píxeles más pequeña por lado porque la ventana no puede centrarse en el borde.'));
     state._render();
   }
 
@@ -114,8 +116,8 @@
     state._render = function () {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var cell = 40, gx = 14, gy = 30, gx2 = 320, r, c;
-      svg.appendChild(svgEl('text', { x: gx, y: 20, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [tx('input 4x4')]));
-      svg.appendChild(svgEl('text', { x: gx2, y: 20, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [tx('output 2x2')]));
+      svg.appendChild(svgEl('text', { x: gx, y: 20, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [tx('entrada 4x4')]));
+      svg.appendChild(svgEl('text', { x: gx2, y: 20, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [tx('salida 2x2')]));
       for (r = 0; r < 4; r++) for (c = 0; c < 4; c++) {
         var win = poolWindow(Math.floor(r / 2) * 2, Math.floor(c / 2) * 2);
         var local = (r % 2) * 2 + (c % 2);
@@ -126,21 +128,21 @@
       for (r = 0; r < 2; r++) for (c = 0; c < 2; c++) {
         var p = poolWindow(r * 2, c * 2);
         svg.appendChild(svgEl('rect', { x: gx2 + c * cell, y: gy + r * cell, width: cell - 2, height: cell - 2, fill: 'var(--blueprint,#3553ff)', opacity: (0.18 + 0.72 * p.val / MAXV).toFixed(3) }));
-        svg.appendChild(svgEl('text', { x: gx2 + c * cell + (cell - 2) / 2, y: gy + r * cell + (cell - 2) / 2 + 4, fill: 'var(--bg,#fafaf5)', 'font-size': '13', 'font-family': 'monospace', 'text-anchor': 'middle' }, [tx(state.mode === 'max' ? String(p.val) : p.val.toFixed(1))]));
+        svg.appendChild(svgEl('text', { x: gx2 + c * cell + (cell - 2) / 2, y: gy + r * cell + (cell - 2) / 2 + 4, fill: 'var(--bg,#fafaf5)', 'font-size': '13', 'font-family': 'monospace', 'text-anchor': 'middle' }, [tx(state.mode === 'max' ? String(p.val) : esNum(p.val.toFixed(1)))]));
       }
       meta.textContent = state.mode === 'max'
-        ? 'each 2x2 window keeps its largest value (outlined in the input)'
-        : 'each 2x2 window keeps the average of its four values';
-      formula.textContent = '2x2 window, stride 2  ·  4x4 → 2x2  ·  ' + (state.mode === 'max' ? 'out = max(window)' : 'out = mean(window)');
+        ? 'cada ventana 2x2 conserva su valor más grande (delimitado en la entrada)'
+        : 'cada ventana 2x2 conserva el promedio de sus cuatro valores';
+      formula.textContent = 'ventana 2x2, stride 2  ·  4x4 → 2x2  ·  ' + (state.mode === 'max' ? 'salida = max(ventana)' : 'salida = mean(ventana)');
     };
     function tx(t) { return document.createTextNode(t); }
 
     var grid = el('div', { class: 'lf-grid' }, [
       select(state, 'mode', 'pooling', [['max', 'max'], ['average', 'average']])
     ]);
-    host.appendChild(shell('POOLING', 'max or average',
+    host.appendChild(shell('POOLING', 'max o average',
       grid, [svg, meta, formula],
-      'Pooling downsamples a feature map by summarizing each window into one value. A 2x2 window with stride 2 halves both dimensions, turning the 4x4 grid into 2x2. Max pooling forwards the strongest activation in each window (highlighted); average pooling forwards the mean. The result is smaller, translation-tolerant, and cheaper for the next layer.'));
+      'Pooling downsamples un feature map resumiendo cada ventana en un valor. Una ventana 2x2 con stride 2 reduce a la mitad ambas dimensiones, convirtiendo la cuadrícula 4x4 en 2x2. Max pooling transmite la activación más fuerte en cada ventana (resaltada); average pooling transmite la media. El resultado es más pequeño, tolerante a traslaciones, y más barato para la capa siguiente.'));
     state._render();
   }
 
@@ -157,18 +159,18 @@
         rf = rf + (state.k - 1) * jump;
         jump = jump * state.stride;
       }
-      num.innerHTML = rf + ' <small>x ' + rf + ' pixels</small>';
-      meta.textContent = state.layers + ' conv layers  ·  kernel ' + state.k + '  ·  stride ' + state.stride + '  ·  one output neuron sees a ' + rf + '-pixel-wide region';
-      formula.textContent = 'RF grows by (k − 1) · Π(strides) per layer   ·   RF = 1 + Σ (k − 1) · s^(layer−1)';
+      num.innerHTML = rf + ' <small>x ' + rf + ' píxeles</small>';
+      meta.textContent = state.layers + ' capas conv  ·  kernel ' + state.k + '  ·  stride ' + state.stride + '  ·  una neurona de salida ve una región de ' + rf + ' píxeles de ancho';
+      formula.textContent = 'El RF crece por (k − 1) · Π(strides) por capa   ·   RF = 1 + Σ (k − 1) · s^(capa−1)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'layers', 'conv layers', 1, 12, 1),
-      slider(state, 'k', 'kernel size', 1, 7, 2),
+      slider(state, 'layers', 'capas conv', 1, 12, 1),
+      slider(state, 'k', 'tamaño del kernel', 1, 7, 2),
       slider(state, 'stride', 'stride', 1, 3, 1)
     ]);
-    host.appendChild(shell('RECEPTIVE FIELD', 'stack the layers',
+    host.appendChild(shell('CAMPO RECEPTIVO', 'apila las capas',
       grid, [num, meta, formula],
-      'A neuron deep in a CNN does not see the whole image, only the patch that fed into it through every layer below. Each kernel widens that patch by (kernel − 1), and any stride multiplies the reach of all later layers. Stacking small kernels is how a network builds a large receptive field cheaply, without one giant filter.'));
+      'Una neurona profunda en una CNN no ve toda la imagen, solo el parche que la alimentó a través de cada capa de abajo. Cada kernel ensancha ese parche por (kernel − 1), y cualquier stride multiplica el alcance de todas las capas posteriores. Apilar kernels pequeños es cómo una red construye un campo receptivo grande de forma barata, sin un filtro gigante.'));
     state._render();
   }
 
@@ -200,23 +202,23 @@
         var cx = x0 + (i * state.S + state.K / 2) * unit;
         svg.appendChild(svgEl('circle', { cx: cx.toFixed(1), cy: y0 + 60, r: '2.4', fill: 'var(--blueprint,#3553ff)' }));
       }
-      svg.appendChild(svgEl('text', { x: x0, y: y0 - 12, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [t('padded input = ' + (state.W + 2 * state.P) + ' (grey = padding, box = kernel)')]));
-      svg.appendChild(svgEl('text', { x: x0, y: y0 + 90, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [t('output positions = ' + (valid ? out : 0))]));
+      svg.appendChild(svgEl('text', { x: x0, y: y0 - 12, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [t('entrada con padding = ' + (state.W + 2 * state.P) + ' (gris = padding, caja = kernel)')]));
+      svg.appendChild(svgEl('text', { x: x0, y: y0 + 90, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [t('posiciones de salida = ' + (valid ? out : 0))]));
       num.innerHTML = (valid ? out : 0) + ' <small>x ' + (valid ? out : 0) + '</small>';
-      meta.textContent = valid ? 'W ' + state.W + '  K ' + state.K + '  S ' + state.S + '  P ' + state.P + '  →  ' + out + ' per side'
-        : 'kernel larger than padded input: no valid output';
-      formula.textContent = 'out = floor((W − K + 2P) / S) + 1 = floor((' + state.W + ' − ' + state.K + ' + ' + (2 * state.P) + ') / ' + state.S + ') + 1';
+      meta.textContent = valid ? 'W ' + state.W + '  K ' + state.K + '  S ' + state.S + '  P ' + state.P + '  →  ' + out + ' por lado'
+        : 'kernel más grande que la entrada con padding: sin salida válida';
+      formula.textContent = 'salida = floor((W − K + 2P) / S) + 1 = floor((' + state.W + ' − ' + state.K + ' + ' + (2 * state.P) + ') / ' + state.S + ') + 1';
     };
     function t(s) { return document.createTextNode(s); }
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'W', 'input W', 4, 64, 1),
+      slider(state, 'W', 'entrada W', 4, 64, 1),
       slider(state, 'K', 'kernel K', 1, 11, 1),
       slider(state, 'S', 'stride S', 1, 4, 1),
       slider(state, 'P', 'padding P', 0, 5, 1)
     ]);
-    host.appendChild(shell('CONV OUTPUT SIZE', 'drag W, K, S, P',
+    host.appendChild(shell('TAMAÑO DE SALIDA CONV', 'arrastra W, K, S, P',
       grid, [svg, num, meta, formula],
-      'The spatial size out of a convolution follows one formula: floor((W − K + 2P) / S) + 1. Padding P adds border so the kernel can reach the edges and keep size; stride S skips positions and shrinks the output. "Same" padding picks P so the output matches the input; "valid" padding uses P = 0 and shrinks by K − 1.'));
+      'El tamaño espacial de la salida de una convolución sigue una fórmula: floor((W − K + 2P) / S) + 1. El padding P añade borde para que el kernel alcance los bordes y conserve el tamaño; el stride S salta posiciones y encoge la salida. El padding "Same" elige P para que la salida coincida con la entrada; el padding "valid" usa P = 0 y encoge por K − 1.'));
     state._render();
   }
 
@@ -236,20 +238,20 @@
       var outFeat = state.cout * state.hw * state.hw;
       var dense = (inFeat + 1) * outFeat;
       var ratio = dense / conv;
-      num.innerHTML = human(conv) + ' <small>conv params</small>';
+      num.innerHTML = esNum(human(conv)) + ' <small>params conv</small>';
       bar.style.width = clamp(state.k * state.k * state.cin * state.cout / 1e6 * 4, 2, 100) + '%';
-      meta.textContent = 'a dense layer on the same ' + state.hw + 'x' + state.hw + ' map = ' + human(dense) + ' params  ·  ' + human(ratio) + 'x more';
-      formula.textContent = 'conv = (K·K·Cin + 1)·Cout = (' + state.k + '·' + state.k + '·' + state.cin + ' + 1)·' + state.cout + '   ·   independent of spatial size';
+      meta.textContent = 'una capa densa sobre el mismo mapa ' + state.hw + 'x' + state.hw + ' = ' + esNum(human(dense)) + ' params  ·  ' + esNum(human(ratio)) + 'x más';
+      formula.textContent = 'conv = (K·K·Cin + 1)·Cout = (' + state.k + '·' + state.k + '·' + state.cin + ' + 1)·' + state.cout + '   ·   independiente del tamaño espacial';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'cin', 'in channels', 1, 512, 1),
-      slider(state, 'cout', 'out channels', 1, 512, 1),
-      slider(state, 'k', 'kernel size', 1, 7, 1),
-      slider(state, 'hw', 'feature map side', 8, 64, 1)
+      slider(state, 'cin', 'canales de entrada', 1, 512, 1),
+      slider(state, 'cout', 'canales de salida', 1, 512, 1),
+      slider(state, 'k', 'tamaño del kernel', 1, 7, 1),
+      slider(state, 'hw', 'lado del mapa de features', 8, 64, 1)
     ]);
-    host.appendChild(shell('CNN PARAM COUNT', 'conv vs dense',
+    host.appendChild(shell('CONTEO DE PARAMS CNN', 'conv vs densa',
       grid, [num, barWrap, meta, formula],
-      'A convolution layer costs (K·K·Cin + 1)·Cout weights and reuses that one kernel at every spatial position. A dense layer wiring the same feature map would need a separate weight per input-output pixel pair, which explodes with image size. Weight sharing is why CNNs stay small enough to train on images at all.'));
+      'Una capa de convolución cuesta (K·K·Cin + 1)·Cout pesos y reutiliza ese único kernel en cada posición espacial. Una capa densa conectando el mismo mapa de features necesitaría un peso separado por par de píxeles entrada-salida, lo que explota con el tamaño de la imagen. Compartir pesos es por lo que las CNN se mantienen lo bastante pequeñas para entrenar en imágenes en absoluto.'));
     state._render();
   }
 
@@ -276,17 +278,17 @@
         var op = 0.12 + 0.55 * (0.5 * timeSpread * (1 - Math.abs((c + 0.5) / cols - 0.5) * 2) + 0.5 * freqSpread * (1 - Math.abs((r + 0.5) / rows - 0.5) * 2));
         svg.appendChild(svgEl('rect', { x: x0 + c * cw, y: y0 + r * ch, width: cw - 1.5, height: ch - 1.5, fill: 'var(--blueprint,#3553ff)', opacity: clamp(op, 0.05, 0.95).toFixed(3) }));
       }
-      svg.appendChild(svgEl('text', { x: x0, y: y0 + gh + 16, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [t('time →')]));
-      svg.appendChild(svgEl('text', { x: 8, y: y0 + 8, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [t('freq')]));
-      meta.textContent = 'window ' + state.win + ' samples = ' + (winSec * 1000).toFixed(1) + ' ms  ·  freq bins every ' + freqRes.toFixed(1) + ' Hz  ·  '
-        + (state.win <= 256 ? 'sharp in time, blurry in frequency' : state.win >= 1024 ? 'sharp in frequency, blurry in time' : 'balanced');
-      formula.textContent = 'time res = window / SR,  freq res = SR / window   ·   product is fixed (uncertainty)';
+      svg.appendChild(svgEl('text', { x: x0, y: y0 + gh + 16, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [t('tiempo →')]));
+      svg.appendChild(svgEl('text', { x: 8, y: y0 + 8, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace' }, [t('frec')]));
+      meta.textContent = 'ventana de ' + state.win + ' muestras = ' + esNum((winSec * 1000).toFixed(1)) + ' ms  ·  bins de frecuencia cada ' + esNum(freqRes.toFixed(1)) + ' Hz  ·  '
+        + (state.win <= 256 ? 'nítido en tiempo, borroso en frecuencia' : state.win >= 1024 ? 'nítido en frecuencia, borroso en tiempo' : 'balanceado');
+      formula.textContent = 'res de tiempo = ventana / SR,  res de frecuencia = SR / ventana   ·   el producto es fijo (incertidumbre)';
     };
     function t(s) { return document.createTextNode(s); }
-    var grid = el('div', {}, [slider(state, 'win', 'STFT window (samples)', 64, 2048, 64)]);
-    host.appendChild(shell('SPECTROGRAM WINDOW', 'drag the window size',
+    var grid = el('div', {}, [slider(state, 'win', 'ventana STFT (muestras)', 64, 2048, 64)]);
+    host.appendChild(shell('VENTANA DE ESPECTROGRAMA', 'arrastra el tamaño de ventana',
       grid, [svg, meta, formula],
-      'A spectrogram chops the signal into windows and takes a Fourier transform of each. A short window pins down when something happened but spreads its energy across frequency; a long window resolves pitch finely but smears it across time. The product of the two resolutions is fixed, so every choice trades one for the other.'));
+      'Un espectrograma corta la señal en ventanas y toma una transformada de Fourier de cada una. Una ventana corta fija cuándo pasó algo pero dispersa su energía a través de la frecuencia; una ventana larga resuelve el tono con finura pero lo emborrona a través del tiempo. El producto de las dos resoluciones es fijo, así que cada elección intercambia una por la otra.'));
     state._render();
   }
 
@@ -318,14 +320,14 @@
       svg.appendChild(svgEl('text', { x: PAD - 6, y: PAD + 10, fill: 'var(--ink-mute,#777)', 'font-size': '11', 'font-family': 'monospace', 'text-anchor': 'end' }, [tx('mel')]));
       num.innerHTML = Math.round(m) + ' <small>mel</small>';
       var fracHz = state.f / FMAX, fracMel = m / MELMAX;
-      meta.textContent = state.f + ' Hz is ' + Math.round(fracHz * 100) + '% of the Hz axis but only ' + Math.round(fracMel * 100) + '% up the mel axis  ·  high frequencies are compressed';
-      formula.textContent = 'mel = 2595 · log10(1 + f / 700)   ·   dashed line is the linear identity for comparison';
+      meta.textContent = state.f + ' Hz es ' + Math.round(fracHz * 100) + '% del eje de Hz pero solo ' + Math.round(fracMel * 100) + '% arriba del eje mel  ·  las frecuencias altas se comprimen';
+      formula.textContent = 'mel = 2595 · log10(1 + f / 700)   ·   la línea punteada es la identidad lineal para comparación';
     };
     function tx(s) { return document.createTextNode(s); }
-    var grid = el('div', {}, [slider(state, 'f', 'frequency (Hz)', 100, FMAX, 100)]);
-    host.appendChild(shell('MEL SCALE', 'drag the frequency',
+    var grid = el('div', {}, [slider(state, 'f', 'frecuencia (Hz)', 100, FMAX, 100)]);
+    host.appendChild(shell('ESCALA MEL', 'arrastra la frecuencia',
       grid, [svg, num, meta, formula],
-      'Human hearing resolves low frequencies finely and high ones coarsely. The mel scale bends linear Hz to match: it is near-linear below 1 kHz and compresses steeply above it, so a jump from 8 to 9 kHz spans far fewer mels than 200 to 300 Hz. Mel filterbanks spend their resolution where the ear actually cares.'));
+      'La audición humana resuelve las frecuencias bajas con finura y las altas con grosería. La escala mel dobla los Hz lineales para cuadrar: es casi lineal por debajo de 1 kHz y se comprime empinadamente por encima, así que un salto de 8 a 9 kHz abarca muchos menos mels que 200 a 300 Hz. Los filterbanks mel gastan su resolución donde el oído realmente importa.'));
     state._render();
   }
 
@@ -359,17 +361,17 @@
       for (k = 0; k < sx.length; k++) { ad += (k ? 'L' : 'M') + px(sx[k]).toFixed(1) + ' ' + py(sy[k]).toFixed(1) + ' '; }
       svg.appendChild(svgEl('path', { d: ad, fill: 'none', stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.5', 'stroke-dasharray': '5 3' }));
       for (k = 0; k < sx.length; k++) { svg.appendChild(svgEl('circle', { cx: px(sx[k]), cy: py(sy[k]), r: '3', fill: 'var(--blueprint,#3553ff)' })); }
-      status.innerHTML = over ? 'aliased → ' + fa.toFixed(1) + ' Hz' : 'sampled cleanly';
-      meta.textContent = 'signal ' + state.f + ' Hz  ·  sample rate ' + state.fs + ' Hz  ·  Nyquist = ' + (state.fs / 2) + ' Hz  ·  ' + (over ? 'above Nyquist: dots trace a false ' + fa.toFixed(1) + ' Hz wave' : 'below Nyquist: faithfully captured');
-      formula.textContent = 'alias appears when f > fs/2   ·   f_alias = |f − round(f/fs)·fs|';
+      status.innerHTML = over ? 'alias → ' + esNum(fa.toFixed(1)) + ' Hz' : 'muestrado limpiamente';
+      meta.textContent = 'señal ' + state.f + ' Hz  ·  tasa de muestreo ' + state.fs + ' Hz  ·  Nyquist = ' + (state.fs / 2) + ' Hz  ·  ' + (over ? 'sobre Nyquist: los puntos trazan una onda falsa de ' + esNum(fa.toFixed(1)) + ' Hz' : 'bajo Nyquist: capturada fielmente');
+      formula.textContent = 'el alias aparece cuando f > fs/2   ·   f_alias = |f − round(f/fs)·fs|';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'f', 'signal frequency (Hz)', 1, 30, 1),
-      slider(state, 'fs', 'sample rate (Hz)', 4, 40, 1)
+      slider(state, 'f', 'frecuencia de la señal (Hz)', 1, 30, 1),
+      slider(state, 'fs', 'tasa de muestreo (Hz)', 4, 40, 1)
     ]);
-    host.appendChild(shell('NYQUIST & ALIASING', 'drag frequency and rate',
+    host.appendChild(shell('NYQUIST Y ALIASING', 'arrastra frecuencia y tasa',
       grid, [svg, status, meta, formula],
-      'Grey is the true signal, blue dots are the samples, the dashed line is the wave those dots imply. As long as the sample rate exceeds twice the signal frequency, the samples reconstruct the original. Push the frequency past Nyquist (fs/2) and the same dots trace a lower, false frequency: that is aliasing, and it is why audio is low-pass filtered before sampling.'));
+      'El gris es la señal verdadera, los puntos azules son las muestras, la línea punteada es la onda que esos puntos implican. Mientras la tasa de muestreo exceda el doble de la frecuencia de la señal, las muestras reconstruyen la original. Empuja la frecuencia pasado Nyquist (fs/2) y los mismos puntos trazan una frecuencia más baja y falsa: eso es aliasing, y por eso el audio se filtra pasa-bajo antes de muestrearse.'));
     state._render();
   }
 

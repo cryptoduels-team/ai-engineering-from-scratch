@@ -44,7 +44,7 @@ AutoGen v0.4 divide su superficie en tres:
 
 En el modelo de v0.2, llamar `agent_a.chat(agent_b)` de forma síncrona bloquea a agent_a hasta que agent_b retorna. En v0.4, `send(agent_b, msg)` coloca el mensaje en la bandeja de entrada de agent_b y retorna. El runtime entrega más tarde. Tres consecuencias:
 
-- **Aislamiento de fallos.** Que el Agente B crashee no crashea al Agente A — el runtime captura el fallo en el manejador de B y decide qué hacer (registrar en log, reintentar, dead-letter).
+- **Aislamiento de fallos.** Si el agente B falla, el agente A sigue funcionando. El entorno de ejecución detecta el error en el manejador de B y decide si lo registra, reintenta la operación o envía el mensaje a la cola de mensajes fallidos.
 - **Concurrencia natural.** Muchos mensajes en vuelo a la vez; los actores procesan su bandeja de entrada de manera concurrente.
 - **Listo para distribución.** Bandeja de entrada + transporte es la misma abstracción sin importar si el actor está en el mismo proceso o en otro host.
 
@@ -82,7 +82,7 @@ python3 code/main.py
 npx tsx code/main.ts
 ```
 
-La traza muestra la entrega de mensajes, un fallo simulado en un actor que no crashea al otro y la convergencia hacia un veredicto compartido.
+La traza muestra la entrega de mensajes, cómo un actor sigue funcionando cuando se simula un fallo en el otro y la convergencia hacia un veredicto compartido.
 
 ## Úsalo
 
@@ -112,7 +112,7 @@ La traza muestra la entrega de mensajes, un fallo simulado en un actor que no cr
 | Bandeja de entrada | "Mailbox" | Cola por actor de mensajes pendientes |
 | Runtime | "Host de agentes" | Bucle de eventos que enruta mensajes y aísla fallos |
 | Tema | "Canal" | Ruta con nombre de publicación-suscripción entre actores |
-| Aislamiento de fallos | "Let it crash" | Que un actor falle no crashea a los demás |
+| Aislamiento de fallos | "Let it crash" | El fallo de un actor no interrumpe a los demás |
 | RoundRobinGroupChat | "Equipo de rotación fija" | Los agentes se turnan en orden |
 | SelectorGroupChat | "Equipo enrutado por contexto" | El selector elige quién va a continuación |
 | Magentic-One | "Equipo de referencia" | Escuadrón multiagente para web + código + archivos |

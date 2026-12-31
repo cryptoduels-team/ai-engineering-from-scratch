@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/38-classifier-finetuning",
+  "title": "Proyecto final 38: ajuste fino de un clasificador mediante sustitución de la cabeza",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de leer: un modelo de lenguaje preentrenado tiene un cuerpo con 5M de parámetros y una cabeza de salida que proyecta a un vocabulario de 30K. Quieres un clasificador de 2 clases. ¿Cuál es la primera medida más defendible?",
+      "options": [
+        "Congela la cabeza y entrena solo el cuerpo.",
+        "Descarta el cuerpo y entrena un transformer nuevo desde cero con el conjunto etiquetado de 800 ejemplos.",
+        "Mantén la cabeza original, pero enmascara todos los logits de salida salvo dos.",
+        "Sustituye solo la cabeza por una capa lineal de 2 clases y decide después si entrenas el cuerpo."
+      ],
+      "correct": 3,
+      "explanation": "El cuerpo es la parte costosa y codifica una estructura útil del preentrenamiento. Cambia la cabeza primero. Si conviene congelar el cuerpo es una decisión aparte, determinada por el tamaño de los datos y el desplazamiento de dominio."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la lección usa mean pooling con un ponderado por la máscara de atención en lugar de una media simple a lo largo del eje de la secuencia?",
+      "options": [
+        "La media simple ignora la dimensión del batch.",
+        "El mean pooling exige enmascarar por convención, incluso cuando no hay pads.",
+        "La media simple no está definida matemáticamente para los transformers.",
+        "Las posiciones de padding aportan estados ocultos irrelevantes que arrastrarían el vector agregado hacia cero."
+      ],
+      "correct": 3,
+      "explanation": "Los tokens de padding no llevan señal, pero el cuerpo sigue produciendo estados ocultos para ellos. Sin enmascarar, las posiciones de padding corrompen la representación agregada, sobre todo en secuencias cortas dentro de un batch rellenado hasta el ejemplo más largo."
+    },
+    {
+      "stage": "check",
+      "question": "En `train_classifier`, el optimizador se construye con `[p for p in model.parameters() if p.requires_grad]`. ¿Qué garantiza este patrón?",
+      "options": [
+        "Lo exige el constructor de Adam.",
+        "Le dice a PyTorch que aplique autograd a los parámetros congelados de todos modos.",
+        "Ignora la cabeza en silencio cuando el cuerpo está congelado.",
+        "Construye el grupo de parámetros solo con el subconjunto entrenable, de modo que los casos de solo cabeza y de ajuste fino completo comparten la misma ruta de código."
+      ],
+      "correct": 3,
+      "explanation": "El optimizador solo actualiza los parámetros de su lista. Al filtrar por `requires_grad`, la misma función de entrenamiento sirve para ambos regímenes; el interruptor es la llamada a freeze, no el bucle."
+    },
+    {
+      "stage": "check",
+      "question": "La precisión es 0.9 y el recall es 0.6 en la clase spam. ¿Cuál es el F1?",
+      "options": [
+        "0.30",
+        "0.50",
+        "0.75",
+        "0.72"
+      ],
+      "correct": 3,
+      "explanation": "El F1 es la media armónica de la precisión y el recall: 2 * 0.9 * 0.6 / (0.9 + 0.6) = 1.08 / 1.5 = 0.72."
+    },
+    {
+      "stage": "post",
+      "question": "Vuelves a entrenar el modelo con ajuste fino completo a la misma tasa de aprendizaje que el entrenamiento solo de la cabeza. El F1 se desploma de 0.90 a 0.55. ¿Cuál es la causa más probable?",
+      "options": [
+        "PyTorch desactiva silenciosamente las gradientes durante el ajuste fino completo.",
+        "Los parámetros del cuerpo necesitaban una tasa de aprendizaje menor que la cabeza.",
+        "La pérdida de entropía cruzada no está definida para problemas de dos clases.",
+        "Adam es incompatible con los objetivos de clasificación."
+      ],
+      "correct": 1,
+      "explanation": "Un cuerpo preentrenado normalmente necesita una tasa de aprendizaje menor que una cabeza nueva. Un patrón común son dos grupos de parámetros: LR alta en la cabeza y LR menor en el cuerpo. Usar la misma LR para ambos destruye la señal del preentrenamiento."
+    },
+    {
+      "stage": "post",
+      "question": "Tu equipo quiere desplegar el clasificador y pregunta cómo registrar qué régimen produjo el checkpoint de producción. ¿Qué artefacto responde a esa pregunta de forma reproducible?",
+      "options": [
+        "El valor final de la pérdida, ya que la pérdida del modo solo-cabeza siempre es mayor que la del ajuste fino completo.",
+        "El conteo de `trainable` en `TrainReport`, que difiere en órdenes de magnitud entre los regímenes.",
+        "La matriz de confusión, que identifica de forma única el régimen.",
+        "El trío precisión-recall-F1."
+      ],
+      "correct": 1,
+      "explanation": "`trainable` registra la cantidad de parámetros que recibieron gradientes durante el entrenamiento. El modo solo-cabeza tiene del orden de `hidden * num_classes`; el ajuste fino completo incluye todo el modelo. Ese número es el registro de auditoría."
+    }
+  ]
+}

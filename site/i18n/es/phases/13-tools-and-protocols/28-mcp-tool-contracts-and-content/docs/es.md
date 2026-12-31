@@ -2,10 +2,10 @@
 
 > Una herramienta es segura de automatizar solo cuando el descubrimiento, los argumentos, los resultados, la paginación y los metadatos de transporte concuerdan en un mismo contrato.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13, Lecciones 07, 09 y 10
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13, Lecciones 07, 09 y 10
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 

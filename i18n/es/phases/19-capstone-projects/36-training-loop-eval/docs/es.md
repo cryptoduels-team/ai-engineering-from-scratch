@@ -26,18 +26,18 @@ El bucle de esta lección mide de tres maneras. Pérdida en el lote de entrenami
 
 ```mermaid
 flowchart TB
-  D[(Token tensor<br/>train + val)] --> B[Make batches<br/>input + target shift by one]
-  B --> F[Forward<br/>logits]
-  F --> L[Cross entropy<br/>flatten over batch and time]
-  L --> Bw[Backward]
-  Bw --> Cg[Clip grad norm]
-  Cg --> Step[AdamW step]
-  Step --> Sched[Cosine LR schedule]
-  Sched --> JL[Append step record<br/>to losses.jsonl]
-  JL --> Probe{Step is a probe step?}
-  Probe -- yes --> Eval[evaluate_model on val]
-  Probe -- yes --> Sample[generate_and_print_sample]
-  Probe -- no --> Next[Next step]
+  D[(Tensor de tokens<br/>entrenamiento + validación)] --> B[Hacer lotes<br/>entrada + objetivo desplazado uno]
+  B --> F[Propagación hacia delante<br/>logits]
+  F --> L[Entropía cruzada<br/>aplanar lote y tiempo]
+  L --> Bw[Retropropagación]
+  Bw --> Cg[Recortar norma del gradiente]
+  Cg --> Step[Paso de AdamW]
+  Step --> Sched[Tasa de aprendizaje con decaimiento cosenoidal]
+  Sched --> JL[Agregar registro de paso<br/>a losses.jsonl]
+  JL --> Probe{¿Toca evaluar en este paso?}
+  Probe -- sí --> Eval[evaluate_model con datos de validación]
+  Probe -- sí --> Sample[generate_and_print_sample]
+  Probe -- no --> Next[Siguiente paso]
   Eval --> Next
   Sample --> Next
 ```

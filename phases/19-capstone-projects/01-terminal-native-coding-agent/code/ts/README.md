@@ -1,9 +1,9 @@
-# Capstone 19/01 — Terminal-Native Coding Agent (TypeScript)
+# Capstone 19/01 — Agente de programación nativo de terminal (TypeScript)
 
-Multi-file TypeScript harness for the plan/act/observe loop described in
-`../docs/en.md`. Offline, deterministic, zero network calls.
+Arnés de TypeScript multiarchivo para el bucle planificar-actuar-observar
+descrito en `../docs/en.md`. Sin conexión, determinista, sin llamadas de red.
 
-## Layout
+## Estructura
 
 ```text
 src/
@@ -21,7 +21,7 @@ tests/
   tools.test.ts
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install
@@ -31,6 +31,6 @@ npm test                 # node --test runner via tsx
 npm run typecheck        # tsc --noEmit
 ```
 
-The non-interactive `npm start` path asserts that the eval reports `passed=3
-failed=0` and that the scripted run converges to an all-done plan. Any drift
-fails the run.
+La ruta no interactiva de `npm start` comprueba que la evaluación informa
+`passed=3 failed=0` y que la ejecución programada converge a un plan con todas
+las tareas hechas. Cualquier desviación hace fallar la ejecución.

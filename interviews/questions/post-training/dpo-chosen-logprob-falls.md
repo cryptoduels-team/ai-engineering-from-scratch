@@ -16,7 +16,7 @@ related: [post-training/dpo-implicit-reward]
 updated: 2026-11-03
 ---
 
-Durante un run de DPO la pérdida baja y el reward margin que registra el trainer crece cada época. Aun así los samples del modelo se hacen más cortos y menos fluidos, y la política ahora da a las respuestas elegidas del entrenamiento una probabilidad más baja que la que tenían bajo la referencia. Explica el mecanismo y qué cambias.
+Durante una ejecución de DPO la pérdida baja y el reward margin que registra el trainer crece cada época. Aun así los samples del modelo se hacen más cortos y menos fluidos, y la política ahora da a las respuestas elegidas del entrenamiento una probabilidad más baja que la que tenían bajo la referencia. Explica el mecanismo y qué cambias.
 
 ## Respuesta corta
 

@@ -52,7 +52,7 @@ module.exports = figure('fig-8-2c', {
     const x0 = panel.x + (0 - FIRST) * scale;
     f.rect(x0, TOP, panel.data.outage_seconds * scale, HEIGHT, { hue: 'grey', stroke: 'none' });
     const c = chart(f, { x: panel.x, y: TOP, w: WIDTH, h: HEIGHT, xDomain: [FIRST, LAST], yDomain: [0, 10], xTicks: [0, 30, 60, 90], yTicks: [0, 3, 6, 9], xFormat: t => `${t}`, yLabel: index ? undefined : 'segundos hasta la respuesta' });
-    f.kicker(panel.x, 48, names[panel.key], { hue: 'ink-soft' });
+    f.kicker(panel.x, 50, names[panel.key], { hue: 'ink-soft' });
     f.rule(c.px(panel.data.dependency_ready_t), TOP, c.px(panel.data.dependency_ready_t), TOP + HEIGHT, { hue: 'ink', dash: 'dashed' });
     for (const run of stretches(panel.points)) c.series(run.map(point => [point.t, point.seconds]), { hue: 'green', dots: run.length === 1, width: 2.2, r: 2 });
     for (const point of panel.failed) f.dot(c.px(point.t), c.py(point.seconds), { hue: 'rose', r: 2 });
@@ -61,13 +61,14 @@ module.exports = figure('fig-8-2c', {
 
   const [pg, api, kube] = panels;
   const lines = [
-    [pg, 'rose', `code 000: un timeout a los ${pg.slowest.toFixed(0)} s,`, `luego ${pg.failed.filter(point => point.code === '500').length} requests recibieron un 500`],
+    [pg, 'rose', `code 000: timeout a los ${pg.slowest.toFixed(0)} s,`, `luego ${pg.failed.filter(point => point.code === '500').length} requests recibieron un 500`],
     [api, 'rose', `${codes(api).join(', ')} tras 0.5 a ${api.slowest.toFixed(2)} s:`, 'el parking budget del router'],
     [kube, 'green', 'cada request regresó 200', `en unos ${kube.median.toFixed(2)} s`],
   ];
   for (const [panel, hue, first, second] of lines) {
-    f.text(panel.x, 64, first, { size: 11, serif: true, hue });
-    f.text(panel.x, 79, second, { size: 11, serif: true, hue });
+    const end = panel !== api;
+    f.text(end ? panel.x : panel.x + 174, 78, first, { size: 11, serif: true, hue, anchor: end ? undefined : 'end' });
+    f.text(end ? panel.x : panel.x + 174, 93, second, { size: 11, serif: true, hue, anchor: end ? undefined : 'end' });
   }
   f.text(320, 340, 'segundo en que se envió la request, contado desde la pérdida de la dependencia', { size: 11.5, serif: true, anchor: 'middle', hue: 'ink-soft' });
 });

@@ -1,1 +1,1 @@
-Implement stage 2: Score words and repository paths. Keep earlier behavior passing.
+Implementa la etapa 2: Puntúa palabras y rutas del repositorio. Mantén pasando el comportamiento anterior.

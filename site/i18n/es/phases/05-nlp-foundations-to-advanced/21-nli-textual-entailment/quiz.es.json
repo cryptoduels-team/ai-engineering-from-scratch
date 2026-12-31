@@ -1,6 +1,6 @@
 {
   "lesson": "21-nli-textual-entailment",
-  "title": "Natural Language Inference — Textual Entailment",
+  "title": "Inferencia de Lenguaje Natural — Implicación Textual",
   "questions": [
     {
       "stage": "pre",
@@ -33,7 +33,7 @@
         "Es barato",
         "Comprobar si el contexto recuperado implica cada afirmación de la respuesta es exactamente la formulación sobre la que se entrenó NLI",
         "Es multilingüe",
-        "Usa tokenizers"
+        "Usa tokenizadores"
       ],
       "correct": 1,
       "explanation": "Alucinación = afirmaciones de la respuesta que no están implicadas por el contexto recuperado; NLI mide directamente la implicación."
@@ -42,7 +42,7 @@
       "stage": "check",
       "question": "¿Qué expone la línea base de solo hipótesis?",
       "options": [
-        "Deriva del tokenizer",
+        "Deriva del tokenizador",
         "Inferencia lenta",
         "Brechas multilingües",
         "Conjuntos de datos donde la hipótesis por sí sola (sin la premisa) resulta predictiva de la etiqueta, lo que señala fuga de etiquetas"
@@ -69,7 +69,7 @@
         "Se entrenaron con premisas cortas y fallan en la inferencia multi-oración y multi-salto; los modelos ajustados con DocNLI manejan entradas más largas",
         "Las entradas más largas se procesan más lento",
         "La similitud coseno decae",
-        "Los documentos provocan deriva del tokenizer"
+        "Los documentos provocan deriva del tokenizador"
       ],
       "correct": 0,
       "explanation": "Desajuste de la distribución de entrenamiento: los modelos NLI de una sola oración pierden más de 20 puntos de F1 en entradas de longitud de documento."
@@ -80,7 +80,7 @@
       "options": [
         "Las plantillas cambian el conjunto de etiquetas",
         "Los modelos son sensibles a la redacción; por ejemplo, 'This text is about {label}' frente a '{label}' a solas altera las probabilidades de implicación",
-        "Las plantillas cambian el comportamiento del tokenizer",
+        "Las plantillas cambian el comportamiento del tokenizador",
         "Las plantillas afectan los pesos del modelo"
       ],
       "correct": 1,

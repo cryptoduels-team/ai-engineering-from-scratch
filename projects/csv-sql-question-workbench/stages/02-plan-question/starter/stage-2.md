@@ -1,3 +1,3 @@
-# Stage 2
+# Etapa 2
 
-Implement `plan_question(question, data)` in the workspace main module.
+Implementa `plan_question(question, data)` en el módulo principal del espacio de trabajo.

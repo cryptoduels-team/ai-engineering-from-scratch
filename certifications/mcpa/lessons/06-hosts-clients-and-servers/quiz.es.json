@@ -18,7 +18,7 @@
       "stage": "check",
       "question": "Un servidor de filesystem arranca como subproceso local por stdio, mientras un servidor de facturación se ejecuta en la infraestructura de otra empresa y se alcanza por Streamable HTTP. ¿Qué se desprende de esa diferencia?",
       "options": [
-        "Los servidores Streamable HTTP solo pueden exponer resources y prompts, nunca tools",
+        "Los servidores Streamable HTTP solo pueden exponer recursos y prompts, nunca herramientas",
         "El servidor stdio debe usar OAuth mientras el servidor HTTP lee credenciales del entorno",
         "El servidor local cruza una frontera de proceso, el remoto una frontera de red",
         "Nada cambia: las formas de mensaje de MCP se mantienen idénticas sin importar qué transporte las lleva"
@@ -31,24 +31,24 @@
       "question": "¿Qué pareja empareja correctamente una primitiva de servidor MCP con quién decide cuándo se usa?",
       "options": [
         "Tools las controla el usuario, resources las controla el modelo, prompts las dirige la aplicación",
-        "Resources las controla el modelo, prompts las dirige la aplicación, tools las controla el usuario",
+        "El modelo controla los recursos, la aplicación selecciona los prompts y el usuario controla las herramientas",
         "Las tres primitivas las selecciona el operador del servidor antes de abrir la conexión",
         "Tools las controla el modelo, resources las dirige la aplicación, prompts las controla el usuario"
       ],
       "correct": 3,
-      "explanation": "El modelo decide cuándo llamar a una tool, la aplicación host decide qué resources entran en el contexto y el usuario selecciona explícitamente qué prompt ejecutar."
+      "explanation": "El modelo decide cuándo llamar a una herramienta, la aplicación host decide qué recursos entran en el contexto y el usuario selecciona explícitamente qué prompt ejecutar."
     },
     {
       "stage": "check",
       "question": "Un servidor necesita una completion de modelo de lenguaje bajo demanda, enrutada a través del propio acceso al modelo del cliente, sin incorporar un SDK de modelo él mismo. ¿Qué función del cliente existe para eso y cuál es su estado en 2026-07-28?",
       "options": [
-        "Sampling, que está deprecado con migración a llamar a las APIs de proveedores de LLM directamente",
+        "Sampling, que está obsoleto con migración a llamar a las APIs de proveedores de LLM directamente",
         "Elicitation, y es el mecanismo actual y activamente recomendado para esto",
-        "Logging, que está deprecado con migración a stderr o OpenTelemetry",
-        "Roots, que está deprecado con migración a pasar rutas como argumentos de tool"
+        "Logging, que está obsoleto con migración a stderr o OpenTelemetry",
+        "Roots, que está obsoleto con migración a pasar rutas como argumentos de herramienta"
       ],
       "correct": 0,
-      "explanation": "Sampling permite que un servidor pida al cliente que ejecute una completion de modelo en su nombre, pero está deprecado en 2026-07-28 y las nuevas implementaciones deberían llamar directamente a las APIs de proveedores de LLM."
+      "explanation": "Sampling permite que un servidor pida al cliente que ejecute una completion de modelo en su nombre, pero está obsoleto en 2026-07-28 y las nuevas implementaciones deberían llamar directamente a las APIs de proveedores de LLM."
     },
     {
       "stage": "post",
@@ -57,22 +57,22 @@
         "La cadena de versión de protocolo que el servidor declara en sus capacidades",
         "El identificador de conexión que el propio host asignó al conectarse",
         "El servidor que por casualidad responda primero a la petición de descubrimiento",
-        "El valor autoinformado de serverInfo.name devuelto por el discover result de ese servidor"
+        "El valor declarado por el propio servidor de serverInfo.name devuelto por el discover result de ese servidor"
       ],
       "correct": 1,
-      "explanation": "serverInfo es autoinformado y nunca está garantizado único entre servidores escritos de forma independiente, por lo que un host debe enrutar por el identificador de conexión que él mismo asignó, no por el nombre que el servidor afirma."
+      "explanation": "serverInfo es declarado por el propio servidor y nunca está garantizado único entre servidores escritos de forma independiente, por lo que un host debe enrutar por el identificador de conexión que él mismo asignó, no por el nombre que el servidor afirma."
     },
     {
       "stage": "post",
-      "question": "Un host se conecta a un servidor de archivos y a un servidor de notas. Ambos declaran una tool llamada literalmente search. Después de que el host construye su registro agregado, ¿cómo expone la segunda?",
+      "question": "Un host se conecta a un servidor de archivos y a un servidor de notas. Ambos declaran una herramienta llamada literalmente search. Después de que el host construye su registro agregado, ¿cómo expone la segunda?",
       "options": [
-        "Fusiona ambas en una única tool search combinada que consulta a los dos servidores a la vez",
+        "Fusiona ambas en una única herramienta search combinada que consulta a los dos servidores a la vez",
         "Sobrescribe en silencio la primera entrada para que solo quede la search más reciente",
         "Mantiene la primera search como canónica y antepone a la segunda el id del servidor",
-        "Descarta por completo la segunda tool search para que el modelo nunca la vea"
+        "Descarta por completo la segunda herramienta search para que el modelo nunca la vea"
       ],
       "correct": 2,
-      "explanation": "Un agregador seguro ante colisiones mantiene el nombre canónico de la primera tool y expone una colisión posterior con un nombre antepuesto por servidor, como notes/search, de modo que el modelo pueda seguir alcanzar ambas tools por nombres distintos."
+      "explanation": "Un agregador seguro ante colisiones mantiene el nombre canónico de la primera herramienta y expone una colisión posterior con un nombre antepuesto por servidor, como notes/search, de modo que el modelo pueda seguir alcanzar ambas tools por nombres distintos."
     }
   ]
 }

@@ -1,41 +1,41 @@
-# Validate rankings and graded judgments
+# Valida las listas de resultados y los grados de relevancia
 
-**Stage 1 of 4.** Python. Plan about 2 hours.
+**Etapa 1 de 4.** Python. Calcula unas 2 horas.
 
-Evaluation assumes a document appears once in a ranking. If the same relevant document is repeated, naive precision and gain can count it many times. Validate ranking ids and relevance grades before measuring anything.
+La evaluación supone que un documento aparece una sola vez en una lista ordenada. Si el mismo documento relevante se repite, la precisión y la ganancia ingenuas pueden contarlo muchas veces. Valida los identificadores de la lista y las notas de relevancia antes de medir nada.
 
-Grades use integers from zero to three. Missing documents are treated as unjudged and receive zero gain, but the final report also counts them so incomplete labeling remains visible.
+Las notas usan enteros de cero a tres. Los documentos ausentes se tratan como no puntuados y reciben ganancia cero, pero el informe final también los cuenta para que un etiquetado incompleto siga siendo visible.
 
 ```figure
 pj-retrieval-evaluation-lab-1
 ```
 
-Primary reference: [Primary technical reference](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html).
+Referencia principal: [Referencia técnica principal](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md).
+Antes de codificar, revisa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md).
 
-A ranking is an ordered list of unique document ids. The Orchard restore query has graded evidence: a recovery procedure is more useful than a passing mention in release notes.
+La lista de resultados contiene identificadores de documentos sin repetir, ordenados por relevancia. La consulta de restauración de Orchard tiene evidencia graduada: un procedimiento de recuperación es más útil que una mención de pasada en las notas de versión.
 
 ```text
 judgments: restore=3, release=1, cafe=0
 ranking: [release, restore, restore] -> duplicate error
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Validate rankings and judgments before scoring. Keep unjudged documents visible instead of assuming they were reviewed and found irrelevant.
+Valida las listas ordenadas y los juicios antes de puntuar. Mantén visibles los documentos no puntuados en lugar de suponer que se revisaron y resultaron irrelevantes.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py retrieval-evaluation-lab --init learning-artifacts/retrieval-evaluation-lab
 python3 scripts/project_test.py retrieval-evaluation-lab --stage 1 --path learning-artifacts/retrieval-evaluation-lab
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What does a missing judgment mean when your corpus has just gained a new note?
+¿Qué significa un juicio ausente cuando tu corpus acaba de ganar una nota nueva?

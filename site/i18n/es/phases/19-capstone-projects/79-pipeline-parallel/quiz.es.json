@@ -1,6 +1,6 @@
 {
   "lesson": "79-pipeline-parallel",
-  "title": "Pipeline Parallel and Bubble Analysis",
+  "title": "Paralelismo de pipeline y análisis del bubble",
   "questions": [
     {
       "stage": "pre",
@@ -30,7 +30,7 @@
       "stage": "check",
       "question": "¿En qué mejora 1F1B respecto a GPipe?",
       "options": [
-        "Mayor throughput",
+        "Mayor rendimiento",
         "La misma burbuja, pero con la memoria de activaciones acotada; en cuanto el forward del mb 0 llega a la última etapa, comienza su backward y las activaciones se liberan",
         "Modelo más pequeño",
         "Menor burbuja"

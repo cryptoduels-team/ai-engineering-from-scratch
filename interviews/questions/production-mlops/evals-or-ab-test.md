@@ -34,12 +34,12 @@ Un A/B test corre online con usuarios en vivo asignados al azar. Responde: ¿la 
 
 Todo ingeniero senior puede nombrar una funcionalidad que se lanzó porque se sentía mejor, sin experimento. Muchas degradaron una métrica de producto que nadie vigiló durante meses. El eval no puede ver la preferencia del usuario. El experimento no puede atrapar una regresión antes de la exposición. Cada uno cubre el punto ciego del otro.
 
-### Qué testear online
+### Qué probar online
 
 La lección nombra tres ejes testeables:
 
-1. Redacción y estructura del prompt. Métricas: éxito de tarea, retención, costo por request.
-2. Elección de modelo. Métricas: precisión de tarea, costo por request y latencia P99 juntos.
+1. Redacción y estructura del prompt. Métricas: éxito de tarea, retención, costo por solicitud.
+2. Elección de modelo. Métricas: precisión de tarea, costo por solicitud y latencia P99 juntos.
 3. Parámetros de generación como temperatura y top-p. Métrica: específica de tarea.
 
 ### El orden
@@ -49,7 +49,7 @@ Eval primero. Luego shadow y un canary para probar que la variante es estable. L
 ## Preguntas de seguimiento
 
 - **Nivel 1:** Nombra una métrica que produce un experimento y un eval no. Esperado: una métrica a nivel de usuario como la retención, la conversión o la tasa de no-me-gusta.
-- **Nivel 2:** El canary pasó, y el experimento muestra una caída pequeña en conversión. ¿Lo envías? Esperado: no por default. Escribe el criterio de escalación antes de que arranque el test, y trata una métrica primaria negativa como una parada.
+- **Nivel 2:** El canary pasó, y el experimento muestra una caída pequeña en conversión. ¿Lo envías? Esperado: no por defecto. Escribe el criterio de escalación antes de que arranque el test, y trata una métrica primaria negativa como una parada.
 - **Nivel 2:** ¿Cuándo te saltas el experimento después de un canary? Esperado: cuando la versión nueva es una mejora del mismo comportamiento, no una alternativa con una curva de costo o un tono distinto.
 - **Nivel 3:** ¿Por qué el no-determinismo del modelo cambia el tamaño de muestra? Esperado: entradas idénticas dan salidas distintas, así que la muestra efectiva es menor que la nominal. La lección multiplica la muestra requerida por unos 1.3 a 1.5.
 

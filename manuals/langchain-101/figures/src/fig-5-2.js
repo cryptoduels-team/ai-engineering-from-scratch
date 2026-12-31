@@ -15,6 +15,9 @@ const table = name => Number(new RegExp(`^${name}: (\\d+) rows`, 'm').exec(text)
 const turn2 = arrayAfter('messages after turn 2:');
 const turn3 = arrayAfter('## a new process opens the same file');
 const humans = turn3.filter(line => line.startsWith('human: ')).map(line => line.slice(7));
+// Los prompts del kit se grabaron en inglés; el español solo cambia la prosa de la figura.
+const ASK_ES = { 'What is 2 + 3?': '¿Cuánto es 2 + 3?', 'What did I ask you?': '¿Qué te pregunté?', 'Remind me what my first question was.': 'Recuérdame mi primera pregunta.' };
+const es = text => ASK_ES[text] || text;
 const counts = [turn2.indexOf(turn2.filter(line => line.startsWith('human: '))[1]), turn2.length, turn3.length];
 if (rows.length !== table('checkpoints')) throw new Error('fig-5-2: the listed rows and the row count disagree');
 
@@ -29,7 +32,7 @@ const restart = (turns[1][turns[1].length - 1].step + turns[2][0].step) / 2;
 module.exports = figure('fig-5-2', {
   height: 300,
   title: 'Tres turnos de un thread en el archivo SQLite',
-  desc: `${rows.length} filas de la tabla de checkpoints de SqliteSaver para el thread ${rows[0].thread}, en un eje de steps desde ${rows[0].step} hasta ${rows[rows.length - 1].step}. ${turns.map((turn, i) => `Turno ${i + 1}, "${humans[i]}", tiene un checkpoint de entrada en el step ${turn[0].step} y checkpoints del loop en los steps ${turn.slice(1).map(r => r.step).join(', ')}, y deja ${counts[i]} mensajes en el state`).join('. ')}. Entre el turno 2 y el turno 3 se cerró la conexión y un proceso nuevo abrió el mismo archivo. El archivo guarda ${table('checkpoints')} filas de checkpoint y ${table('writes')} filas de writes pendientes.`,
+  desc: `${rows.length} filas de la tabla de checkpoints de SqliteSaver para el thread ${rows[0].thread}, en un eje de steps desde ${rows[0].step} hasta ${rows[rows.length - 1].step}. ${turns.map((turn, i) => `Turno ${i + 1}, "${es(humans[i])}", tiene un checkpoint de entrada en el step ${turn[0].step} y checkpoints del loop en los steps ${turn.slice(1).map(r => r.step).join(', ')}, y deja ${counts[i]} mensajes en el estado`).join('. ')}. Entre el turno 2 y el turno 3 se cerró la conexión y un proceso nuevo abrió el mismo archivo. El archivo guarda ${table('checkpoints')} filas de checkpoint y ${table('writes')} filas de escrituras pendientes.`,
 }, f => {
   f.kicker(20, 18, `thread ${rows[0].thread}, una fila por checkpoint`);
   turns.forEach((turn, i) => {
@@ -40,7 +43,7 @@ module.exports = figure('fig-5-2', {
     f.rule(x1, 58, x1, 66, { hue: 'violet' });
     f.rule(x2, 58, x2, 66, { hue: 'violet' });
     f.text(x1 + 6, 38, `turno ${i + 1}`, { size: 11, hue: 'violet', weight: 700 });
-    f.text(x1 + 6, 52, humans[i], { size: 11, serif: true, hue: 'violet' });
+    f.text(x1 + 6, 52, es(humans[i]), { size: 11, serif: true, hue: 'violet' });
     turn.forEach(row => {
       const hue = row.source === 'input' ? 'amber' : 'teal';
       f.rect(px(row.step) - 19, 82, 38, 34, { fill: color(`${hue}-fill`), stroke: color(`${hue}-ink`), strokeWidth: 1.3 });
@@ -48,7 +51,7 @@ module.exports = figure('fig-5-2', {
       f.rule(px(row.step), 116, px(row.step), 150, { hue: 'ink-mute', opacity: 0.5 });
     });
     f.text((x1 + x2) / 2, 210, `${counts[i]} mensajes`, { size: 11, anchor: 'middle', hue: 'teal', weight: 700 });
-    f.text((x1 + x2) / 2, 224, 'en el state después', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' });
+    f.text((x1 + x2) / 2, 224, 'en el estado después', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' });
   });
   f.beat(0);
   f.rule(px(rows[0].step) - 20, 150, px(rows[rows.length - 1].step) + 20, 150, { hue: 'ink' });

@@ -2,10 +2,10 @@
 
 > Una única trayectoria de chain-of-thought no tiene espacio para retroceder. ToT (Yao et al., 2023) convierte el razonamiento en un árbol con autoevaluación en cada nodo. LATS (Zhou et al., 2024) unifica ToT con ReAct y Reflexion bajo Monte Carlo Tree Search. Game of 24 pasa del 4% (CoT) al 74% (ToT); LATS alcanza un 92.7% pass@1 en HumanEval.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 01 (Bucle de agente), Fase 14 · 03 (Reflexion)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 01 (Bucle de agente), Fase 14 · 03 (Reflexion)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -44,7 +44,7 @@ LATS unifica ToT, ReAct y Reflexion bajo MCTS. El LLM desempeña tres roles:
 - **Función de valor**: puntuar una trayectoria parcial (autoevaluación estilo ToT).
 - **Autorreflexor**: ante un fallo, escribir una reflexión en lenguaje natural (estilo Reflexion) y usarla para resembrar los rollouts futuros.
 
-La retroalimentación del entorno (las observaciones) se mezcla en la función de valor, de modo que la búsqueda se informa de resultados reales de herramientas, y no solo de opiniones del modelo. Resultados en la fecha del artículo: HumanEval pass@1 92.7% con GPT-4 (SOTA), media de 75.9 en WebShop con GPT-3.5 (acercándose al fine-tuning basado en gradientes).
+La retroalimentación del entorno (las observaciones) se mezcla en la función de valor, de modo que la búsqueda se informa de resultados reales de herramientas, y no solo de opiniones del modelo. Resultados en la fecha del artículo: HumanEval pass@1 92.7% con GPT-4 (SOTA), media de 75.9 en WebShop con GPT-3.5 (acercándose al ajuste fino basado en gradientes).
 
 ### MCTS, en versión mínima
 

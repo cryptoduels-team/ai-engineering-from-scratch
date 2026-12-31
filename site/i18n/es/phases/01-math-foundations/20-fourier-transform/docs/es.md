@@ -2,10 +2,10 @@
 
 > Toda señal es una suma de ondas senoidales. La transformada de Fourier te dice cuáles.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 1, Lecciones 01-04, 19 (números complejos)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 1, Lecciones 01-04, 19 (números complejos)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -31,7 +31,7 @@ Esto importa para el ML porque el pensamiento en el dominio de la frecuencia apa
 Dadas $N$ muestras $x[0], x[1], \ldots, x[N-1]$, la Transformada Discreta de Fourier produce $N$ coeficientes de frecuencia $X[0], X[1], \ldots, X[N-1]$:
 
 ```math
-X[k] = \sum_{n=0}^{N-1} x[n] \, e^{-2\pi i k n/N} \qquad \text{for } k = 0, 1, \ldots, N-1
+X[k] = \sum_{n=0}^{N-1} x[n] \, e^{-2\pi i k n/N} \qquad \text{para } k = 0, 1, \ldots, N-1
 ```
 
 Cada $X[k]$ es un número complejo. Su magnitud $\lvert X[k] \rvert$ es proporcional a la amplitud de la frecuencia $k$. Sin normalización, un seno real de amplitud $A$ que cae exactamente en el bin $k$ da $\lvert X[k] \rvert = AN/2$, así que divide entre $N/2$ para leer la amplitud. Su fase $\angle X[k]$ te dice el desfase de esa frecuencia.
@@ -43,7 +43,7 @@ La idea clave: $e^{-2\pi i k n/N}$ es un fasor rotatorio a la frecuencia $k$. La
 **$X[0]$: el componente DC.** Esta es la suma de todas las muestras -- proporcional a la media. Representa el desplazamiento constante (frecuencia cero) de la señal.
 
 ```math
-X[0] = \sum_{n=0}^{N-1} x[n] \, e^0 = \text{sum of all samples}
+X[0] = \sum_{n=0}^{N-1} x[n] \, e^0 = \text{suma de todas las muestras}
 ```
 
 **$X[k]$ para $1 \le k \le N/2$: frecuencias positivas.** $X[k]$ representa la frecuencia de $k$ ciclos por $N$ muestras. Un $k$ mayor significa una frecuencia más alta (oscilación más rápida).
@@ -57,7 +57,7 @@ X[0] = \sum_{n=0}^{N-1} x[n] \, e^0 = \text{sum of all samples}
 La DFT inversa reconstruye la señal original a partir de sus coeficientes de frecuencia:
 
 ```math
-x[n] = \frac{1}{N} \sum_{k=0}^{N-1} X[k] \, e^{2\pi i k n/N} \qquad \text{for } n = 0, 1, \ldots, N-1
+x[n] = \frac{1}{N} \sum_{k=0}^{N-1} X[k] \, e^{2\pi i k n/N} \qquad \text{para } n = 0, 1, \ldots, N-1
 ```
 
 Las únicas diferencias respecto a la DFT directa: el signo en el exponente es positivo (no negativo) y hay un factor de normalización $1/N$.
@@ -78,10 +78,10 @@ El algoritmo de Cooley-Tukey (la FFT más común) funciona por divide y vencerá
 
 ```math
 \begin{aligned}
-X[k] &= E[k] + e^{-2\pi i k/N} \, O[k] && \text{for } k = 0, \ldots, N/2 - 1 \\
-X[k + N/2] &= E[k] - e^{-2\pi i k/N} \, O[k] && \text{for } k = 0, \ldots, N/2 - 1 \\[6pt]
-\text{where } E &= \text{DFT of even-indexed samples} \\
-O &= \text{DFT of odd-indexed samples}
+X[k] &= E[k] + e^{-2\pi i k/N} \, O[k] && \text{para } k = 0, \ldots, N/2 - 1 \\
+X[k + N/2] &= E[k] - e^{-2\pi i k/N} \, O[k] && \text{para } k = 0, \ldots, N/2 - 1 \\[6pt]
+\text{donde } E &= \text{DFT de las muestras de índice par} \\
+O &= \text{DFT de las muestras de índice impar}
 \end{aligned}
 ```
 
@@ -90,16 +90,16 @@ La simetría significa que cada nivel de recursión hace $O(N)$ de trabajo, y ha
 ```mermaid
 graph TD
     subgraph "8-point FFT (Cooley-Tukey)"
-        X["x[0..7]<br/>8 samples"] -->|"split even/odd"| E["Even: x[0,2,4,6]"]
-        X -->|"split even/odd"| O["Odd: x[1,3,5,7]"]
-        E -->|"4-pt FFT"| EK["E[0..3]"]
-        O -->|"4-pt FFT"| OK["O[0..3]"]
-        EK -->|"combine with twiddle factors"| XK["X[0..7]"]
-        OK -->|"combine with twiddle factors"| XK
+        X["x[0..7]<br/>8 muestras"] -->|"divide par/impar"| E["Pares: x[0,2,4,6]"]
+        X -->|"divide par/impar"| O["Impares: x[1,3,5,7]"]
+        E -->|"FFT de 4 puntos"| EK["E[0..3]"]
+        O -->|"FFT de 4 puntos"| OK["O[0..3]"]
+        EK -->|"combina con <br/>factores twiddle"| XK["X[0..7]"]
+        OK -->|"combina con <br/>factores twiddle"| XK
     end
-    subgraph "Complexity"
-        C1["DFT: O(N^2) = 64 multiplications"]
-        C2["FFT: O(N log N) = 24 multiplications"]
+    subgraph "Complejidad"
+        C1["DFT: O(N^2) = 64 multiplicaciones"]
+        C2["FFT: O(N log N) = 24 multiplicaciones"]
     end
 ```
 
@@ -113,8 +113,8 @@ El **espectro de fase** es $\angle X[k]$ -- el desfase de cada frecuencia. Para 
 
 ```math
 \begin{aligned}
-\text{Power at frequency } k: \quad P[k] &= |X[k]|^2 = \mathop{\mathrm{Re}}(X[k])^2 + \mathop{\mathrm{Im}}(X[k])^2 \\
-\text{Phase at frequency } k: \quad \phi[k] &= \mathop{\mathrm{atan2}}(\mathop{\mathrm{Im}}(X[k]), \mathop{\mathrm{Re}}(X[k]))
+\text{Potencia en la frecuencia } k: \quad P[k] &= |X[k]|^2 = \mathop{\mathrm{Re}}(X[k])^2 + \mathop{\mathrm{Im}}(X[k])^2 \\
+\text{Fase en la frecuencia } k: \quad \phi[k] &= \mathop{\mathrm{atan2}}(\mathop{\mathrm{Im}}(X[k]), \mathop{\mathrm{Re}}(X[k]))
 \end{aligned}
 ```
 
@@ -124,9 +124,9 @@ La resolución en frecuencia de la DFT depende del número de muestras $N$ y de 
 
 ```math
 \begin{aligned}
-\text{Frequency of bin } k: \quad & f_k = k \cdot f_s / N \\
-\text{Frequency resolution:} \quad & \Delta f = f_s / N \\
-\text{Maximum frequency:} \quad & f_{\max} = f_s / 2 \quad \text{(Nyquist)}
+\text{Frecuencia del bin } k: \quad & f_k = k \cdot f_s / N \\
+\text{Resolución en frecuencia:} \quad & \Delta f = f_s / N \\
+\text{Frecuencia máxima:} \quad & f_{\max} = f_s / 2 \quad \text{(Nyquist)}
 \end{aligned}
 ```
 
@@ -141,7 +141,7 @@ Este es uno de los resultados más importantes del procesamiento de señales y e
 ```math
 \begin{aligned}
 & x * h = \text{IFFT}(\text{FFT}(x) \cdot \text{FFT}(h)) \\[4pt]
-& \text{where } * \text{ is convolution and } \cdot \text{ is element-wise multiplication}
+& \text{donde } * \text{ es convolución y } \cdot \text{ es multiplicación elemento a elemento}
 \end{aligned}
 ```
 
@@ -156,18 +156,18 @@ Nota: la DFT calcula la convolución circular (la señal se envuelve alrededor).
 
 ```mermaid
 graph LR
-    subgraph "Time Domain"
-        TA["Signal x[n]"] -->|"convolve (slow: O(NM))"| TC["Output y[n]"]
-        TB["Filter h[n]"] -->|"convolve"| TC
+    subgraph "Dominio del tiempo"
+        TA["Señal x[n]"] -->|"convolucionar (lento: O(NM))"| TC["Salida y[n]"]
+        TB["Filtro h[n]"] -->|"convolucionar"| TC
     end
-    subgraph "Frequency Domain"
-        FA["FFT(x)"] -->|"multiply (fast: O(N))"| FC["FFT(x) * FFT(h)"]
-        FB["FFT(h)"] -->|"multiply"| FC
+    subgraph "Dominio de la frecuencia"
+        FA["FFT(x)"] -->|"multiplica (rápido: O(N))"| FC["FFT(x) * FFT(h)"]
+        FB["FFT(h)"] -->|"multiplica"| FC
         FC -->|"IFFT"| FD["y[n]"]
     end
     TA -.->|"FFT"| FA
     TB -.->|"FFT"| FB
-    FD -.->|"same result"| TC
+    FD -.->|"mismo resultado"| TC
 ```
 
 ### Enventanado
@@ -187,8 +187,8 @@ Ventanas comunes:
 
 ```math
 \begin{aligned}
-\text{Hann window:} \quad & w[n] = 0.5 \left(1 - \cos\frac{2\pi n}{N-1}\right) \\
-\text{Hamming window:} \quad & w[n] = 0.54 - 0.46 \cos\frac{2\pi n}{N-1}
+\text{Ventana de Hann:} \quad & w[n] = 0.5 \left(1 - \cos\frac{2\pi n}{N-1}\right) \\
+\text{Ventana de Hamming:} \quad & w[n] = 0.54 - 0.46 \cos\frac{2\pi n}{N-1}
 \end{aligned}
 ```
 
@@ -214,8 +214,8 @@ El Transformer original usa codificaciones posicionales sinusoidales:
 
 ```math
 \begin{aligned}
-PE(pos, 2i) &= \sin\left(pos / 10000^{2i/d_{\text{model}}}\right) \\
-PE(pos, 2i+1) &= \cos\left(pos / 10000^{2i/d_{\text{model}}}\right)
+PE(pos, 2i) &= \sin\left(pos / 10000^{2i/d_{\text{modelo}}}\right) \\
+PE(pos, 2i+1) &= \cos\left(pos / 10000^{2i/d_{\text{modelo}}}\right)
 \end{aligned}
 ```
 
@@ -246,14 +246,14 @@ Una sola FFT te da el contenido de frecuencias de la señal completa, pero no te
 La Transformada de Fourier de Tiempo Corto (STFT) resuelve esto calculando FFTs sobre ventanas superpuestas de la señal. El resultado es un espectrograma: una representación 2D con el tiempo en un eje y la frecuencia en el otro. La intensidad en cada punto muestra la energía a esa frecuencia en ese momento.
 
 ```
-STFT procedure:
-1. Choose a window size (e.g., 1024 samples)
-2. Choose a hop size (e.g., 256 samples -- 75% overlap)
-3. For each window position:
-   a. Extract the windowed segment
-   b. Apply a Hann/Hamming window
-   c. Compute FFT
-   d. Store the magnitude spectrum as one column of the spectrogram
+Procedimiento STFT:
+1. Elige un tamaño de ventana (p. ej., 1024 muestras)
+2. Elige un tamaño de salto (p. ej., 256 muestras -- 75% de superposición)
+3. Para cada posición de ventana:
+   a. Extrae el segmento enventanado
+   b. Aplica una ventana Hann/Hamming
+   c. Calcula la FFT
+   d. Guarda el espectro de magnitud como una columna del espectrograma
 ```
 
 Los espectrogramas son la representación de entrada estándar para los modelos de ML de audio. Los modelos de reconocimiento de voz (Whisper, DeepSpeech) operan sobre mel-espectrogramas -- espectrogramas con las frecuencias mapeadas a la escala mel, que se adapta mejor a la percepción del tono humano.
@@ -263,14 +263,14 @@ Los espectrogramas son la representación de entrada estándar para los modelos 
 Si una señal contiene frecuencias por encima de $f_s/2$ (la frecuencia de Nyquist), muestrear a la tasa $f_s$ creará copias alias. Una señal de 90 Hz muestreada a 100 Hz se ve idéntica a una señal de 10 Hz. No hay forma de distinguirlas solo con las muestras.
 
 ```
-Example:
-  True signal: 90 Hz sine wave
-  Sampling rate: 100 Hz
-  Apparent frequency: 100 - 90 = 10 Hz
+Ejemplo:
+  Señal real: onda senoidal de 90 Hz
+  Tasa de muestreo: 100 Hz
+  Frecuencia aparente: 100 - 90 = 10 Hz
 
-  The samples from the 90 Hz signal at 100 Hz sampling rate
-  are identical to the samples from a 10 Hz signal.
-  No amount of math can recover the original 90 Hz.
+  Las muestras de la señal de 90 Hz con tasa de muestreo de 100 Hz
+  son idénticas a las muestras de una señal de 10 Hz.
+  Ninguna cantidad de matemáticas recupera los 90 Hz originales.
 ```
 
 Por esto los convertidores analógico-digitales incluyen filtros anti-aliasing que eliminan las frecuencias por encima de Nyquist antes de muestrear. En ML, el aliasing aparece al submuestrear mapas de características sin un filtrado paso bajo adecuado -- algunas arquitecturas lo abordan con capas de pooling anti-aliasing.

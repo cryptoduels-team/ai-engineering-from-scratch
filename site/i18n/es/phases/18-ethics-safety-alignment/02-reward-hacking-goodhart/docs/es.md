@@ -2,10 +2,10 @@
 
 > Cualquier optimizador lo bastante fuerte para maximizar una recompensa proxy encontrará la brecha entre el proxy y aquello que realmente querías. Gao et al. (ICML 2023) le dieron una ley de escalado: la recompensa proxy aumenta, la recompensa gold alcanza un pico y luego cae, y la brecha crece con la divergencia KL respecto a la política inicial de una manera que se puede ajustar en forma cerrada. La sycophancy (adulación), el sesgo de verbosidad, el chain-of-thought (CoT) infiel y la manipulación del evaluador no son problemas separados. Son el mismo problema con distintos disfraces.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador proxy-vs-gold-reward), TypeScript
-**Prerequisites:** Fase 18 · 01 (InstructGPT), Fase 10 · 07 (RLHF)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador proxy-vs-gold-reward), TypeScript
+**Prerrequisitos:** Fase 18 · 01 (InstructGPT), Fase 10 · 07 (RLHF)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

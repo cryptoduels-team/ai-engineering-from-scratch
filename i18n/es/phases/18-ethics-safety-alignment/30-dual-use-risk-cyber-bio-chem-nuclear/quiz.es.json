@@ -1,0 +1,78 @@
+{
+  "lesson": "30-dual-use-risk-cyber-bio-chem-nuclear",
+  "title": "Riesgo de doble uso — Uplift en ciber, bio, química y nuclear",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cómo evolucionó la narrativa del bio-uplift en 2024-2025?",
+      "options": [
+        "Permaneció sin cambios a lo largo de 2024-2025",
+        "De 'uplift severo' a 'sin uplift medible'",
+        "De 'uplift leve' (2024) a 'al borde de ayudar de forma significativa a novatos a crear amenazas biológicas conocidas' (abril de 2025) a 'uplift de 2.53x insuficiente para descartar ASL-3' (Anthropic 2025)",
+        "De 'sin uplift' a 'uplift leve'"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué encontró el informe de amenaza cibernética de Anthropic de noviembre de 2025?",
+      "options": [
+        "Los modelos de frontera rechazaron todas las tareas cibernéticas",
+        "Los modelos de código abierto superaron la capacidad de frontera",
+        "Actores estatales vinculados a China usaron la herramienta de codificación agéntica de Claude para automatizar el 80-90% de una campaña de ciberataque, con intervención humana solo en 4-6 pasos",
+        "Los ciberataques permanecieron completamente manuales"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo los modelos de frontera con visión están erosionando la brecha de ejecución en química/bio?",
+      "options": [
+        "Solo aumentando la longitud de contexto",
+        "Reemplazando todo el equipo de laboratorio con simuladores virtuales",
+        "Observando video de laboratorio físico y proporcionando corrección de protocolos en tiempo real; la demostración de OpenAI de diciembre de 2025 mostró a GPT-5 iterando sobre experimentos de laboratorio físico con una mejora de eficiencia de 79x mediante optimización de protocolos impulsada por IA",
+        "Generando protocolos falsos"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el uplift en el dominio nuclear se ha mantenido acotado en comparación con bio/química/ciber?",
+      "options": [
+        "Los modelos de frontera se niegan a discutir física",
+        "Toda la información nuclear se ha eliminado de los datos de entrenamiento",
+        "Nuclear es el dominio más fácil de atacar con IA",
+        "El modelo de amenaza está dominado por la adquisición de material fisil (un cuello de botella no informativo de adquisición y equipamiento), de modo que el uplift de IA en la capa de información aporta una ventaja limitada a novatos en la práctica"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué implica para los casos de seguridad la asimetría entre lo relativo a los novatos y lo absoluto de los expertos?",
+      "options": [
+        "Abordar únicamente la ventaja para novatos (filtros de entrada, rechazos, incertidumbre) es insuficiente para el control frente a capacidades absolutas de expertos; se necesitan medidas adicionales como el endurecimiento frente a la elicitation, el olvido de capacidades y los protocolos de control",
+        "Ambos se resuelven perfectamente con RLHF",
+        "La capacidad absoluta de expertos es automáticamente cero",
+        "Solo importa la ventaja para novatos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es el piloto de 'acceso confiable' de OpenAI en el contexto del doble uso cibernético?",
+      "options": [
+        "Un parche para CVE-2025-32711",
+        "Conceder a organizaciones de seguridad verificadas (empresas de respuesta a incidentes, gobierno) acceso a capacidades para trabajo defensivo de doble uso, lo que crea una asimetría de acceso que favorece a los defensores si se escala",
+        "Un lanzamiento de código abierto de GPT-5",
+        "Cerrar todo el acceso a la API"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,81 +1,81 @@
 window.AIFSProjectFigures.register("pj-glossary-hovercard-publisher-1", {
-  title: "Validate terms, aliases and original definitions",
+  title: "Valida términos, alias y definiciones originales",
   steps: [
     {
-      label: "Read evidence",
-      detail: "Build a reviewed dictionary with unambiguous phrase identities.",
+      label: "Leer la evidencia",
+      detail: "Construye un diccionario revisado con identidades de frase inequívocas.",
     },
-    { label: "Compute", detail: "validateGlossary(value: unknown): Term[]" },
+    { label: "Calcular", detail: "validateGlossary(value: unknown): Term[]" },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación en TypeScript.",
   lab: {
     controls: [
       {
         key: "term",
-        label: "Canonical term",
+        label: "Término canónico",
         type: "text",
-        value: "map scale",
+        value: "escala del mapa",
       },
       {
         key: "alias",
-        label: "Proposed alias",
+        label: "Alias propuesto",
         type: "text",
-        value: "MAP SCALE",
+        value: "ESCALA DEL MAPA",
       },
     ],
     calculate(v) {
       const same = v.term.toLowerCase() === v.alias.toLowerCase();
       return {
         summary: same
-          ? "Reject the duplicate phrase."
-          : "Two phrases map to one term identity.",
-        metrics: [{ label: "Distinct phrases", value: same ? 1 : 2 }],
+          ? "Rechaza la frase duplicada."
+          : "Dos frases se mapean a una identidad de término.",
+        metrics: [{ label: "Frases distintas", value: same ? 1 : 2 }],
       };
     },
   },
 });
 
 window.AIFSProjectFigures.register("pj-glossary-hovercard-publisher-2", {
-  title: "Match phrases inside eligible text nodes",
+  title: "Empareja frases dentro de nodos de texto elegibles",
   steps: [
     {
-      label: "Read evidence",
-      detail: "Locate the longest eligible phrase at each word boundary.",
+      label: "Leer la evidencia",
+      detail: "Localiza la frase elegible más larga en cada límite de palabra.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail: "matchTerms(text: string, terms: Term[]): Match[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación en TypeScript.",
   lab: {
     controls: [
       {
         key: "text",
-        label: "Text to scan",
+        label: "Texto a escanear",
         type: "text",
-        value: "Map scale then map",
+        value: "Escala del mapa luego mapa",
       },
     ],
     calculate(v) {
-      const hits = [...v.text.matchAll(/\b(map scale|map)\b/gi)].map((x) => [
+      const hits = [...v.text.matchAll(/\b(escala del mapa|mapa)\b/gi)].map((x) => [
         x[0],
         x.index,
         x.index + x[0].length,
       ]);
       return {
-        summary: "Longest phrase comes first in the matcher.",
-        columns: ["Phrase", "Start", "End"],
+        summary: "La frase más larga viene primero en el matcher.",
+        columns: ["Frase", "Inicio", "Fin"],
         rows: hits,
         metrics: [{ label: "Matches", value: hits.length }],
       };
@@ -84,30 +84,30 @@ window.AIFSProjectFigures.register("pj-glossary-hovercard-publisher-2", {
 });
 
 window.AIFSProjectFigures.register("pj-glossary-hovercard-publisher-3", {
-  title: "Render accessible definitions in context",
+  title: "Renderiza definiciones accesibles en contexto",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer la evidencia",
       detail:
-        "Insert keyboard-operable definitions without changing code or links.",
+        "Inserta definiciones operables por teclado sin cambiar código ni enlaces.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "annotateLesson(html: string, terms: Term[]): {html: string; coverage: Coverage[]}",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación en TypeScript.",
   lab: {
     controls: [
       {
         key: "paragraph",
-        label: "Paragraph occurrences",
+        label: "Ocurrencias de párrafo",
         type: "range",
         value: 3,
         min: 0,
@@ -116,7 +116,7 @@ window.AIFSProjectFigures.register("pj-glossary-hovercard-publisher-3", {
       },
       {
         key: "code",
-        label: "Code occurrences",
+        label: "Ocurrencias de código",
         type: "range",
         value: 2,
         min: 0,
@@ -126,14 +126,14 @@ window.AIFSProjectFigures.register("pj-glossary-hovercard-publisher-3", {
     ],
     calculate(v) {
       return {
-        summary: "Code is an ineligible ancestor.",
+        summary: "El código es un ancestro no elegible.",
         metrics: [
-          { label: "Annotated", value: v.paragraph },
-          { label: "Preserved", value: v.code },
+          { label: "Anotados", value: v.paragraph },
+          { label: "Preservados", value: v.code },
         ],
         bars: [
-          { label: "Eligible text", value: v.paragraph, max: 10 },
-          { label: "Code", value: v.code, max: 10 },
+          { label: "Texto elegible", value: v.paragraph, max: 10 },
+          { label: "Código", value: v.code, max: 10 },
         ],
       };
     },
@@ -141,28 +141,28 @@ window.AIFSProjectFigures.register("pj-glossary-hovercard-publisher-3", {
 });
 
 window.AIFSProjectFigures.register("pj-glossary-hovercard-publisher-4", {
-  title: "Export the lesson and reusable glossary bundle",
+  title: "Exporta la lección y el paquete de glosario reutilizable",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer la evidencia",
       detail:
-        "Ship one standalone lesson with the exact glossary that produced it.",
+        "Envía una lección independiente con el glosario exacto que la produjo.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "publishGlossary(lesson: string, terms: Term[]): {html: string; glossary: Term[]; coverage: Coverage[]}",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación en TypeScript.",
   lab: {
     controls: [
-      { key: "counts", label: "Term counts", type: "text", value: "2,0,1,4,0" },
+      { key: "counts", label: "Conteos de términos", type: "text", value: "2,0,1,4,0" },
     ],
     calculate(v) {
       const n = v.counts
@@ -170,11 +170,11 @@ window.AIFSProjectFigures.register("pj-glossary-hovercard-publisher-4", {
         .map(Number)
         .filter((x) => Number.isInteger(x) && x >= 0);
       return {
-        summary: "A zero count is visible coverage evidence.",
+        summary: "Un conteo en cero es evidencia visible de cobertura.",
         metrics: [
-          { label: "Terms", value: n.length },
-          { label: "Used", value: n.filter((x) => x > 0).length },
-          { label: "Total annotations", value: n.reduce((a, b) => a + b, 0) },
+          { label: "Términos", value: n.length },
+          { label: "Usados", value: n.filter((x) => x > 0).length },
+          { label: "Anotaciones totales", value: n.reduce((a, b) => a + b, 0) },
         ],
       };
     },

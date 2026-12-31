@@ -1,27 +1,27 @@
-# Plan inserts updates deletions and refreshes
+# Planifica altas, bajas y cambios de contenido o metadatos
 
-**Stage 2 of 4.** Python. Plan about 2 hours.
+**Etapa 2 de 4.** Python. Calcula unas 2 horas.
 
-Compute the whole plan before changing the index. A missing id is a deletion, a changed hash is an update, and unchanged content with new metadata is a refresh. Treat duplicate ids as an error because silently keeping one would make ingestion depend on input order.
+Planifica todos los cambios antes de modificar el índice. Si un identificador anterior ya no aparece, elimina la entrada. Si cambia el hash, actualiza el contenido. Si el contenido sigue igual y solo cambian los metadatos, actualiza únicamente esos campos. Rechaza los identificadores duplicados: si eligieras uno sin avisar, el resultado dependería del orden de entrada.
 
 ```figure
 pj-rag-freshness-pipeline-2
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def diff(previous,incoming):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://docs.python.org/3/library/os.html#os.replace).
+Referencia principal: [Reference 1](https://docs.python.org/3/library/os.html#os.replace).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 1](../../01-fingerprint/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 1](../../01-fingerprint/docs/en.md).
 
-Ingestion receives a complete corpus snapshot. The after fixture replaces a retired backup note and edits the token lifetime. Missing ids must be deleted so obsolete evidence cannot remain searchable.
+La ingesta recibe una instantánea completa del corpus. La entrada de después sustituye una nota de respaldo retirada y edita la vigencia del token. Los ids ausentes deben eliminarse para que la evidencia obsoleta no siga siendo buscable.
 
 ```text
 before ids: orchard-auth, retired-backup
@@ -29,18 +29,18 @@ after ids: orchard-auth, restore-runbook
 update: orchard-auth; delete: retired-backup; insert: restore-runbook
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Build the incoming id map before deciding any operation. A duplicate incoming id is an error, not last-write-wins.
+Construye el mapa de ids entrantes antes de decidir cualquier operación. Un id entrante duplicado es un error, no el que escribe el último gana.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py rag-freshness-pipeline --stage 2 --path learning-artifacts/rag-freshness-pipeline
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-How would the contract change if the importer received only a partial change feed?
+¿Cómo cambiaría el contrato si el importador recibiera solo un flujo de cambios parcial?

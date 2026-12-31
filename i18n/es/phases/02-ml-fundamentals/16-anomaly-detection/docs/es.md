@@ -38,13 +38,13 @@ La mayoría de los métodos detectan anomalías puntuales. Las anomalías contex
 
 ```mermaid
 flowchart TD
-    A[Anomaly Types] --> B[Point Anomaly]
-    A --> C[Contextual Anomaly]
-    A --> D[Collective Anomaly]
+    A[Tipos de anomalías] --> B[Anomalía puntual]
+    A --> C[Anomalía contextual]
+    A --> D[Anomalía colectiva]
 
-    B --> B1["Single unusual value<br/>Temperature: 500F"]
-    C --> C1["Unusual in context<br/>90F in January"]
-    D --> D1["Unusual sequence<br/>50 failed logins"]
+    B --> B1["Valor aislado atípico<br/>Temperatura: 500 °F"]
+    C --> C1["Valor atípico en su contexto<br/>90 °F en enero"]
+    D --> D1["Secuencia inusual<br/>50 inicios de sesión fallidos"]
 
     style B fill:#fdd,stroke:#333
     style C fill:#ffd,stroke:#333
@@ -126,13 +126,13 @@ La idea clave: las anomalías son pocas y diferentes. En una partición aleatori
 
 ```mermaid
 flowchart TD
-    A[All Data Points] --> B{Random Feature + Random Split}
-    B --> C[Left Partition]
-    B --> D[Right Partition]
-    C --> E{Random Feature + Random Split}
-    E --> F[Normal Point - deep in tree]
-    E --> G[More splits needed...]
-    D --> H["Anomaly - isolated quickly (short path)"]
+    A[Todos los puntos] --> B{Característica y corte al azar}
+    B --> C[Partición izquierda]
+    B --> D[Partición derecha]
+    C --> E{Característica y corte al azar}
+    E --> F[Punto normal: zona profunda del árbol]
+    E --> G[Hacen falta más divisiones…]
+    D --> H["Anomalía: se aísla pronto (ruta corta)"]
 
     style H fill:#fdd,stroke:#333
     style F fill:#dfd,stroke:#333
@@ -149,7 +149,7 @@ flowchart TD
 La puntuación de anomalía se basa en la longitud de camino promedio entre todos los árboles, normalizada por la longitud de camino esperada de un árbol de búsqueda binaria aleatorio:
 
 ```math
-\text{score}(x) = 2^{-\text{average\_path\_length}(x) / c(n)}
+\text{score}(x) = 2^{-\text{longitud\_promedio\_ruta}(x) / c(n)}
 ```
 
 Donde `c(n)` es la longitud de camino esperada para $n$ muestras. Una puntuación cercana a 1 indica anomalía. Una puntuación cercana a 0.5 indica normalidad. Una puntuación cercana a 0 indica muy normal (profundo dentro de clústeres densos).
@@ -203,11 +203,11 @@ Evaluar detectores de anomalías es más difícil que evaluar clasificadores:
 
 ```mermaid
 flowchart LR
-    A[Raw Data] --> B[Train on Normal Data Only]
-    B --> C[Score All Test Data]
-    C --> D[Rank by Anomaly Score]
-    D --> E[Evaluate Top-K Flagged Items]
-    E --> F[Precision at K / AUPRC]
+    A[Datos sin procesar] --> B[Entrenar solo con datos normales]
+    B --> C[Puntuar todos los datos de prueba]
+    C --> D[Ordenar por puntuación de anomalía]
+    D --> E[Evaluar los K casos con mayor puntuación]
+    E --> F[Precisión en los primeros K resultados / AUPRC]
 
     style A fill:#f9f,stroke:#333
     style F fill:#9f9,stroke:#333
@@ -442,7 +442,7 @@ Considera dos escenarios:
 - **Detección de fraude.** Omitir fraude es costoso (contracargos, confianza del cliente). Las alarmas falsas le cuestan a un analista humano 5 minutos de investigación. Pon el umbral bajo para captar más fraude y acepta más alarmas falsas.
 - **Mantenimiento de equipos.** Una alarma falsa significa una parada innecesaria que cuesta $50,000. A missed failure means a $500,000 en reparación. Establece el umbral para equilibrar estos costos.
 
-En ambos casos, el umbral óptimo depende de la razón de costos entre falsos positivos y falsos negativos. Grafica precisión y recall a diferentes umbrales, superpón la función de costo y elige el punto de costo mínimo.
+En ambos casos, el umbral óptimo depende de la razón de costos entre falsos positivos y falsos negativos. Grafica precisión y exhaustividad a diferentes umbrales, superpón la función de costo y elige el punto de costo mínimo.
 
 ### Escalando a producción
 
@@ -455,7 +455,7 @@ Para detección de anomalías en tiempo real en producción:
 
 ## Ejercicios
 
-1. **Ajuste del umbral.** Ejecuta el detector Z-score con umbrales de 1.0 a 5.0 en pasos de 0.5. Grafica la precisión y el recall en cada umbral. ¿Dónde está el punto óptimo para tus datos?
+1. **Ajuste del umbral.** Ejecuta el detector Z-score con umbrales de 1.0 a 5.0 en pasos de 0.5. Grafica la precisión y la exhaustividad en cada umbral. ¿Dónde está el punto óptimo para tus datos?
 
 2. **Anomalías multivariadas.** Crea datos en 2D donde cada característica individualmente parece normal, pero la combinación es anómala (por ejemplo, puntos lejos de la diagonal del clúster principal). Demuestra que Z-score por característica los pasa por alto, pero Isolation Forest los captura.
 
@@ -474,7 +474,7 @@ Para detección de anomalías en tiempo real en producción:
 | Anomalía contextual | "Valor normal, contexto equivocado" | Una observación que es inusual dado su contexto (tiempo, ubicación, etc.) pero podría ser normal en otro contexto |
 | Isolation Forest | "Divisiones aleatorias para encontrar valores atípicos" | Un ensemble de árboles aleatorios que aísla anomalías con menos divisiones que los puntos normales |
 | Local Outlier Factor | "Comparar la densidad con los vecinos" | Un método que marca puntos cuya densidad local es mucho más baja que la densidad de sus vecinos |
-| Z-score | "Desviaciones estándar desde la media" | $(x - \text{mean}) / \text{std}$, que mide qué tan lejos está un punto del centro en unidades de desviación estándar |
+| Z-score | "Desviaciones estándar desde la media" | $(x - \text{media}) / \text{desv\_típ}$, que mide qué tan lejos está un punto del centro en unidades de desviación estándar |
 | IQR | "Rango intercuartílico" | $Q3 - Q1$, que mide la dispersión del 50% central de los datos, usado para la detección robusta de valores atípicos |
 | Contamination | "Fracción esperada de anomalías" | Un hiperparámetro que indica al detector qué proporción de los datos debe marcar como anómala |
 | Precision@k | "De las k marcas principales, cuántas son reales" | Precisión calculada solo sobre los $k$ puntos más sospechosos, útil para la detección de anomalías con datos desbalanceados |

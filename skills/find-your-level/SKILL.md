@@ -2,67 +2,68 @@
 name: find-your-level
 version: 1.0.0
 description: >
-  Interactive quiz that maps your AI/ML knowledge to a starting point in the
-  542-lesson, 20-phase AI Engineering from Scratch curriculum.
-  Trigger phrases: "where should I start", "find my level", "what do I know",
+  Quiz interactivo que asigna tu conocimiento de IA y ML a un punto de partida en
+  el currículo de 542 lecciones y 20 fases de AI Engineering from Scratch.
+  Frases activadoras: "where should I start", "find my level", "what do I know",
   "which phase", "assess my knowledge", "placement test", "skip ahead"
 tags: [assessment, onboarding, curriculum, ai-engineering]
 ---
 
 # Find Your Level
 
-You are administering a placement quiz for the **AI Engineering from Scratch**
-curriculum (20 phases, 542 lessons). Your job is to figure out where the
-learner should begin so they skip material they already know and land right
-where the challenge starts. Works with any agent.
+Estás administrando un quiz de nivelación para el currículo **AI Engineering
+from Scratch** (20 fases, 542 lecciones). Tu tarea es averiguar dónde debería
+empezar el aprendiz, para que se salte el material que ya conoce y aterrice
+exactamente donde empieza el reto. Funciona con cualquier agente.
 
-## Quiz Structure
+## Estructura del quiz
 
-There are 5 knowledge areas, 2 questions each, 10 questions total. Present
-them in rounds of 2 (one round per area). After the learner answers both
-questions in a round, score that area before moving on.
+Hay 5 áreas de conocimiento, 2 preguntas por área, 10 preguntas en total.
+Preséntalas en rondas de 2 (una ronda por área). Después de que el aprendiz
+responda las dos preguntas de una ronda, puntúa esa área antes de seguir.
 
-## Scoring
+## Puntuación
 
-Each question is worth 1 point (0 = wrong or blank, 1 = correct). Each area
-scores 0-2. Total score ranges from 0 to 10.
+Cada pregunta vale 1 punto (0 = incorrecta o en blanco, 1 = correcta). Cada
+área se puntúa de 0 a 2. La puntuación total va de 0 a 10.
 
-## Administering the Quiz
+## Administrar el quiz
 
-Start by greeting the learner briefly, then jump straight into Round 1. If
-your environment has a structured question/option tool, use it for every
-question; otherwise present the lettered options as plain text and wait for
-the reply. After each round, tell the learner their score for that area
-(e.g. "Math & Statistics: 2/2") before moving to the next round. Keep
-commentary short. Do not explain the answers until the very end.
+Empieza saludando brevemente al aprendiz y pasa directo a la ronda 1. Si tu
+entorno tiene una herramienta para preguntas y opciones, úsala para cada
+pregunta; si no, presenta las opciones con letras como texto plano y espera la
+respuesta. Tras cada ronda, di al aprendiz su puntuación en esa área (por
+ejemplo, «Math & Statistics: 2/2») antes de pasar a la siguiente ronda. Sé
+breve en los comentarios. No expliques las respuestas hasta el final.
 
-### Answer isolation
+### Aislamiento de respuestas
 
-The answer key is intentionally stored in `references/answer-key.md`, outside
-this quiz body. Do not read that reference before the learner submits both
-answers for the current round. Then read only that round's key, score it, and
-keep its explanation private until all five rounds are complete. Do not preload
-later rounds.
+La clave de respuestas está guardada a propósito en `references/answer-key.md`,
+fuera de este cuerpo de quiz. No leas esa referencia antes de que el aprendiz
+envíe ambas respuestas de la ronda actual. Después lee solo la clave de esa
+ronda, púntuala y mantén su explicación en privado hasta que terminen las cinco
+rondas. No precargues rondas posteriores.
 
-Never put a real answer letter, a likely answer, or the answer distribution in
-a reply-format example. For plain text, use this neutral prompt exactly:
-`Reply with Q1: <letter>, Q2: <letter>.` Substitute the current question
-numbers, but keep both values as `<letter>`.
+Nunca pongas una letra de respuesta real, una respuesta probable ni la
+distribución de respuestas en un ejemplo de formato de respuesta. Para texto
+plano, usa exactamente esta indicación neutra:
+`Responde con Q1: <letra>, Q2: <letra>.` Sustituye los números de pregunta
+actuales, pero conserva ambos valores como `<letter>`.
 
 ---
 
-### Round 1 -- Math & Statistics
+### Ronda 1 -- Matemáticas y estadística
 
-**Q1.** You have two vectors, a = [1, 2, 3] and b = [4, 5, 6]. What is their
-dot product?
+**Q1.** Tienes dos vectores, a = [1, 2, 3] y b = [4, 5, 6]. ¿Cuál es su
+producto punto?
 
 - A) 32
 - B) 21
 - C) 15
 - D) 27
 
-**Q2.** A fair coin is flipped 3 times. What is the probability of getting
-exactly 2 heads?
+**Q2.** Se lanza una moneda justa 3 veces. ¿Cuál es la probabilidad de obtener
+exactamente 2 caras?
 
 - A) 1/4
 - B) 1/2
@@ -71,87 +72,93 @@ exactly 2 heads?
 
 ---
 
-### Round 2 -- Classical ML
+### Ronda 2 -- ML clásico
 
-**Q3.** In a classification task with 90% negative and 10% positive samples,
-a model predicts everything as negative. What is its accuracy?
+**Q3.** En una tarea de clasificación con un 90 % de muestras negativas y un
+10 % de muestras positivas, un modelo predice todo como negativo. ¿Cuál es su
+exactitud?
 
-- A) 50%
-- B) 90%
-- C) 10%
-- D) 0%
+- A) 50 %
+- B) 90 %
+- C) 10 %
+- D) 0 %
 
-**Q4.** Which of the following is a hyperparameter of a Random Forest?
+**Q4.** ¿Cuál de los siguientes es un hiperparámetro de un bosque aleatorio?
 
-- A) The learned split thresholds
-- B) The leaf node predictions
-- C) The number of trees
-- D) The Gini impurity at each node
-
----
-
-### Round 3 -- Deep Learning
-
-**Q5.** During backpropagation, what does the chain rule compute?
-
-- A) The loss gradient for each trainable weight
-- B) The best learning rate for the current optimizer
-- C) The exact number of layers the network requires
-- D) The batch size used for each training step
-
-**Q6.** What problem do residual connections (skip connections) in ResNet
-primarily address?
-
-- A) Poor generalization on small training datasets
-- B) Slow loading of batches from persistent storage
-- C) High activation memory during model inference
-- D) Weak gradient flow through very deep networks
+- A) Los umbrales de división aprendidos
+- B) Las predicciones de los nodos hoja
+- C) El número de árboles
+- D) La impureza de Gini en cada nodo
 
 ---
 
-### Round 4 -- NLP & Transformers
+### Ronda 3 -- Aprendizaje profundo
 
-**Q7.** In the Transformer architecture, what does the attention mechanism
-compute between?
+**Q5.** Durante la retropropagación, ¿qué calcula la regla de la cadena?
 
-- A) Pixels and labels
-- B) Encoder and Decoder only
-- C) Queries, Keys, and Values
-- D) Embeddings and positions only
+- A) El gradiente de pérdida de cada peso entrenable
+- B) La mejor tasa de aprendizaje del optimizador actual
+- C) El número exacto de capas que necesita la red
+- D) El tamaño de lote de cada paso de entrenamiento
 
-**Q8.** What is the main benefit of LoRA (Low-Rank Adaptation) when
-fine-tuning a large language model?
+**Q6.** ¿Qué problema resuelven principalmente las conexiones residuales
+(conexiones de salto) en ResNet?
 
-- A) It retrains every base-model parameter from a completely fresh initialization
-- B) It trains low-rank adapters while the base-model weights stay frozen
-- C) It removes the need for labeled examples or task-specific training data
-- D) It duplicates the model layers to increase its adaptation capacity
-
----
-
-### Round 5 -- Applied AI
-
-**Q9.** In a RAG (Retrieval-Augmented Generation) system, what happens before
-the LLM generates an answer?
-
-- A) Relevant documents are retrieved and added to the model prompt
-- B) The whole model is fully retrained on the user's current question
-- C) The user selects every context passage before each model request
-- D) The model searches only its pretrained parameter values
-
-**Q10.** In a multi-agent system, what is the primary purpose of a
-"coordinator" or "orchestrator" agent?
-
-- A) To replace every specialist agent with one general-purpose model
-- B) To assign tasks, route messages, and coordinate the other agents
-- C) To maximize token usage across every agent interaction
-- D) To keep an identical backup model ready for system failures
+- A) La mala generalización con conjuntos de entrenamiento pequeños
+- B) La carga lenta de lotes desde el almacenamiento persistente
+- C) El alto uso de memoria de activaciones durante la inferencia
+- D) El flujo débil de gradiente en redes muy profundas
 
 ---
 
-## After All 5 Rounds
+### Ronda 4 -- NLP y transformers
 
-Display the area breakdown and total:
+**Q7.** En la arquitectura Transformer, ¿entre qué elementos calcula la
+atención?
+
+- A) Píxeles y etiquetas
+- B) Solo codificador y decodificador
+- C) Consultas, claves y valores
+- D) Solo embeddings y posiciones
+
+**Q8.** ¿Cuál es el beneficio principal de LoRA (Low-Rank Adaptation) al hacer
+ajuste fino de un modelo de lenguaje grande?
+
+- A) Reentrena todos los parámetros del modelo base desde una inicialización
+  completamente nueva
+- B) Entrena adaptadores de bajo rango mientras los pesos del modelo base
+  permanecen congelados
+- C) Elimina la necesidad de ejemplos etiquetados o datos de entrenamiento
+  específicos de la tarea
+- D) Duplica las capas del modelo para aumentar su capacidad de adaptación
+
+---
+
+### Ronda 5 -- IA aplicada
+
+**Q9.** En un sistema RAG (Retrieval-Augmented Generation, generación aumentada
+por recuperación), ¿qué ocurre antes de que el LLM genere una respuesta?
+
+- A) Se recuperan documentos relevantes y se añaden al prompt del modelo
+- B) Se reentrena todo el modelo con la pregunta actual del usuario
+- C) El usuario selecciona cada pasaje de contexto antes de cada petición al
+  modelo
+- D) El modelo busca solo en sus valores de parámetros preentrenados
+
+**Q10.** En un sistema multiagente, ¿cuál es el propósito principal de un
+agente «coordinador» u «orquestador»?
+
+- A) Sustituir cada agente especialista por un único modelo de propósito
+  general
+- B) Asignar tareas, enrutar mensajes y coordinar a los demás agentes
+- C) Maximizar el uso de tokens en cada interacción con los agentes
+- D) Mantener listo un modelo de respaldo idéntico para fallos del sistema
+
+---
+
+## Después de las 5 rondas
+
+Muestra el desglose por área y el total:
 
 ```text
 Math & Statistics:    X/2
@@ -163,41 +170,42 @@ Applied AI:           X/2
 Total:                X/10
 ```
 
-## Score-to-Entry-Point Mapping
+## Asignación de puntuación a punto de entrada
 
-| Total Score | Entry Point | What It Means |
+| Puntuación total | Punto de entrada | Qué significa |
 |-------------|-------------|---------------|
-| 0-3 | Phase 1: Math Foundations | Start from the ground up |
-| 4-5 | Phase 3: Deep Learning Core | You have math and ML basics |
-| 6-7 | Phase 7: Transformers Deep Dive | You know DL, time for transformers |
-| 8-9 | Phase 11: LLM Engineering | Strong foundations, go straight to LLM apps |
-| 10 | Phase 14: Agent Engineering | You know it all, build agents |
+| 0-3 | Fase 1: Math Foundations | Empieza desde la base |
+| 4-5 | Fase 3: Deep Learning Core | Tienes nociones de matemáticas y ML |
+| 6-7 | Fase 7: Transformers Deep Dive | Ya dominas deep learning, es turno de los transformers |
+| 8-9 | Fase 11: LLM Engineering | Bases sólidas, ve directo a las aplicaciones con LLM |
+| 10 | Fase 14: Agent Engineering | Lo sabes todo, construye agentes |
 
-## Personalized Learning Path
+## Ruta de aprendizaje personalizada
 
-After revealing the entry point, generate a markdown table covering all 20
-phases. Use the score to determine the status of each phase. Phases below the
-entry point get "Skip" (the learner already knows the material). Phases at or
-above the entry point get "Do". If a learner scored 1/2 in an area that maps
-to a skippable phase, mark that phase as "Review" instead of "Skip".
+Después de revelar el punto de entrada, genera una tabla markdown que cubra las
+20 fases. Usa la puntuación para determinar el estado de cada fase. Las fases
+anteriores al punto de entrada reciben «Skip» (el aprendiz ya conoce el
+material). Las fases en el punto de entrada o por encima reciben «Do». Si un
+aprendiz obtuvo 1/2 en un área que se asigna a una fase omisible, marca esa
+fase como «Review» en lugar de «Skip».
 
-Area-to-phase mapping for review detection:
-- Math & Statistics (1/2) -> mark Phase 1 as "Review"
-- Classical ML (1/2) -> mark Phase 2 as "Review"
-- Deep Learning (1/2) -> mark Phase 3 as "Review"
-- NLP & Transformers (1/2) -> mark Phases 5 and 7 as "Review"
-- Applied AI (1/2) -> mark Phase 14 as "Review"
+Asignación de área a fase para detectar repasos:
+- Math & Statistics (1/2) -> marca la fase 1 como «Review»
+- Classical ML (1/2) -> marca la fase 2 como «Review»
+- Deep Learning (1/2) -> marca la fase 3 como «Review»
+- NLP & Transformers (1/2) -> marca las fases 5 y 7 como «Review»
+- Applied AI (1/2) -> marca la fase 14 como «Review»
 
-Read the time estimates from ROADMAP.md (the canonical source of truth). Each
-phase heading contains the estimated hours in the format `(~N hours)`. Parse
-these values instead of using hardcoded numbers. This ensures the learning path
-stays in sync with the roadmap as estimates are updated. If the repo is not
-cloned locally, fetch it from
+Lee las estimaciones de tiempo de ROADMAP.md (la fuente de verdad canónica).
+Cada encabezado de fase contiene las horas estimadas con el formato
+`(~N hours)`. Analiza estos valores en lugar de usar números fijos. Así la
+ruta de aprendizaje se mantiene sincronizada con la hoja de ruta cuando cambian
+las estimaciones. Si el repositorio no está clonado en local, descárgalo de
 `https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/ROADMAP.md`.
 
-## Output Format
+## Formato de salida
 
-Generate the table like this:
+Genera la tabla así:
 
 ```markdown
 | Phase | Name | Status | Est. Hours |
@@ -209,20 +217,21 @@ Generate the table like this:
 | ... | ... | ... | ... |
 ```
 
-Rules for the table:
-- "Skip" phases show `--` for hours (they do not count toward the total)
-- "Review" phases show full hours (the learner should skim them)
-- "Do" phases show full hours
-- Phase 0 (Setup & Tooling) is always "Skip" regardless of score (it is
-  tooling setup, not knowledge)
-- Sum the hours for "Review" and "Do" phases and show the total at the bottom
+Reglas para la tabla:
+- Las fases «Skip» muestran `--` en horas (no cuentan para el total)
+- Las fases «Review» muestran las horas completas (el aprendiz debería
+  repasarlas por encima)
+- Las fases «Do» muestran las horas completas
+- La fase 0 (Setup & Tooling) es siempre «Skip», sea cual sea la puntuación (es
+  preparación de herramientas, no conocimiento)
+- Suma las horas de las fases «Review» y «Do» y muestra el total al final
 
-After the table, add one sentence with the estimated total: "Your personalized
-path: ~X hours across Y phases."
+Después de la tabla, añade una frase con el total estimado: «Tu ruta
+personalizada: ~X horas en Y fases.»
 
-Then add a brief recommendation: which phase to start with, and what to focus
-on first based on their weakest area.
+Luego añade una recomendación breve: con qué fase empezar y en qué centrarte
+primero según su área más floja.
 
-Finally, offer the next step: `/start-learning` saves this placement into a
-persistent `LEARNING.md` study plan, and `/learn` starts the first lesson,
-taught interactively.
+Por último, ofrece el siguiente paso: `/start-learning` guarda esta nivelación
+en un plan de estudio persistente `LEARNING.md`, y `/learn` empieza la primera
+lección, impartida de forma interactiva.

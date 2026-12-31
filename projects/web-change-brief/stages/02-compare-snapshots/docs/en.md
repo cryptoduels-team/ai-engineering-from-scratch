@@ -1,68 +1,68 @@
-# Compare exact text and preserve duplicates
+# Compara texto exacto y conserva los duplicados
 
-> Build stable snapshots and count added and removed text occurrences.
+> Construye instantáneas estables y cuenta apariciones de texto agregadas y eliminadas.
 
-**Type:** Build  
-**Language:** Go  
-**Stage:** 2 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Go  
+**Etapa:** 2 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué construyes
 
-A set loses repeated text. Use counts per normalized block so one repeated notice disappearing is still a change. The comparison ignores block order deliberately: moving an unchanged notice between sections is not a text edit in this project. Sort output rows for stable reports.
+Un conjunto pierde el texto repetido. Usa conteos por bloque normalizado para que la desaparición de un aviso repetido siga siendo un cambio. La comparación ignora el orden de los bloques a propósito: mover un aviso sin cambios entre secciones no es una edición de texto en este proyecto. Ordena las filas de salida para informes estables.
 
 ```figure
 pj-web-change-brief-2
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-Before contains A, A, B; after contains A, B, C. The report removes one occurrence of A, adds one C and counts two unchanged blocks. Reordering A and B alone changes neither the report nor the content hash.
+Antes contiene A, A, B; después contiene A, B, C. El informe quita una aparición de A, agrega una C y cuenta dos bloques sin cambios. Reordenar A y B por sí solo no cambia ni el informe ni el hash de contenido.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Conserva el resultado esperado junto a tu implementación para distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `CanonicalURL(raw string) (string, error)`
 - `NewSnapshot(rawURL, input string, ignores []string) (Snapshot, error)`
 - `Compare(before, after Snapshot) (Brief, error)`
 
-Canonicalize HTTP(S) URLs by rejecting credentials, lowercasing the host, dropping fragments and supplying / for an empty path. Preserve query strings. Compare only snapshots with exactly the same canonical URL. Hash the JSON serialization of sorted blocks with SHA-256. Added and removed entries contain text and count; unchanged counts preserved occurrences.
+Canonicaliza las URL HTTP(S) rechazando credenciales, pasando el host a minúsculas, quitando fragmentos y poniendo `/` para una ruta vacía. Conserva las cadenas de consulta. Compara solo instantáneas con exactamente la misma URL canónica. Calcula el hash SHA-256 de la serialización JSON de los bloques ordenados. Las entradas agregadas y eliminadas contienen texto y conteo; los conteos sin cambios conservan las apariciones.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén pasando las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje, dejando cerrada la solución de referencia mientras recorres el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Build two maps of block counts, then use the minimum for unchanged occurrences and positive differences for additions/removals. JSON serialization avoids ambiguity between a single block containing separators and several blocks.
+Construye dos mapas de conteos por bloque y después usa el mínimo para las apariciones sin cambios y las diferencias positivas para agregados y eliminados. La serialización JSON evita la ambigüedad entre un solo bloque con separadores y varios bloques.
 
-## Run your stage
+## Ejecuta tu etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una sola vez desde la raíz del repositorio y después ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py web-change-brief --init my-web-change-brief
 python3 scripts/project_test.py web-change-brief --stage 2 --path my-web-change-brief
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El espacio de trabajo inicial lanza a propósito un error de implementación. La inicialización posterior conserva tu fuente en lugar de reemplazarla. Un resultado aprobado exige que se ejecuten todas las pruebas seleccionadas; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Why does a content hash not establish who published the page or when? Which changes are intentionally invisible when order is ignored?
+¿Por qué un hash de contenido no establece quién publicó la página ni cuándo? ¿Qué cambios son invisibles a propósito cuando se ignora el orden?
 
-## Connect it to the finished artifact
+## Conéctalo al artefacto terminado
 
-A standalone change report, changes.json and a reusable baseline.json snapshot. The extractor is a deliberately limited readable-block scanner, not an HTML5 DOM or browser. It does not execute JavaScript, evaluate CSS visibility or fetch linked resources. Block order is ignored; repeated text counts are retained. Filtering phrases can hide useful changes, so use the same explicit filter policy for both snapshots.
+Alcance: un informe de cambios independiente, changes.json y una instantánea baseline.json reutilizable. El extractor es un escáner de bloques legibles deliberadamente limitado, no un DOM HTML5 ni un navegador. No ejecuta JavaScript, no evalúa visibilidad CSS ni obtiene recursos enlazados. El orden de los bloques se ignora; se conservan los conteos de texto repetido. Filtrar frases puede ocultar cambios útiles, así que usa la misma política explícita de filtro para ambas instantáneas.
 
-After completing the project, try your own inputs:
+Después de completar el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-web-change-brief
 go run . --before fixtures/before.html --after fixtures/after.html --url https://example.invalid/makerspace --out ./web-change-output
 ```
 
-Add a separate order-change report using a sequence algorithm. Keep text additions distinct so a moved paragraph does not become a misleading deletion plus addition.
+Agrega un informe aparte de cambios de orden usando un algoritmo de secuencias. Mantén distintas las adiciones de texto para que un párrafo movido no se convierta en una eliminación más una adición engañosas.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://pkg.go.dev/net/http). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://pkg.go.dev/net/http). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas propias del proyecto se indican arriba.

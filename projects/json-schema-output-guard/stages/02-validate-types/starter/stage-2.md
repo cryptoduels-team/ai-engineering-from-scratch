@@ -1,1 +1,1 @@
-Implement stage 2: Walk a schema recursively. Keep earlier behavior passing.
+Implementa la etapa 2: Recorre un esquema de forma recursiva. Mantén pasando el comportamiento anterior.

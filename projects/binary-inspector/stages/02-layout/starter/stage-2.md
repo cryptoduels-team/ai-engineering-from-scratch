@@ -1,1 +1,1 @@
-Implement stage 2: Sections, segments, permissions, and entropy. Keep earlier stages passing.
+Implementa la etapa 2: Secciones, segmentos, permisos y entropía. Mantén pasando las etapas anteriores.

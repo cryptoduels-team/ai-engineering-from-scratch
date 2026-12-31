@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "timeseries-pre-1",
+      "stage": "pre",
+      "question": "¿Por qué una división aleatoria de entrenamiento/prueba no es válida para los datos de series temporales?",
+      "options": [
+        "Los datos de series temporales no se pueden dividir en absoluto",
+        "Las divisiones aleatorias solo funcionan para problemas de clasificación",
+        "Las divisiones aleatorias filtran información futura al conjunto de entrenamiento, permitiendo que el modelo haga trampa",
+        "Las divisiones aleatorias hacen que el conjunto de datos sea demasiado pequeño"
+      ],
+      "correct": 2,
+      "explanation": "En una división aleatoria, puntos de datos futuros pueden terminar en el conjunto de entrenamiento mientras que los puntos pasados están en el conjunto de prueba. El modelo entonces usa información futura para predecir el pasado, lo que da resultados falsamente optimistas."
+    },
+    {
+      "id": "timeseries-pre-2",
+      "stage": "pre",
+      "question": "¿Qué significa que una serie temporal sea estacionaria?",
+      "options": [
+        "Siempre tiene una tendencia ascendente",
+        "Sus propiedades estadísticas (media, varianza, autocorrelación) no cambian con el tiempo",
+        "Los valores nunca cambian con el tiempo",
+        "No tiene patrones estacionales"
+      ],
+      "correct": 1,
+      "explanation": "Una serie estacionaria tiene una media, varianza y estructura de autocorrelación constantes a lo largo del tiempo. La mayoría de los métodos de pronóstico asumen estacionariedad. Las series no estacionarias primero necesitan diferenciación o eliminación de tendencia."
+    },
+    {
+      "id": "timeseries-post-1",
+      "stage": "post",
+      "question": "¿Cuál es el propósito de diferenciar una serie temporal?",
+      "options": [
+        "Normalizar los valores entre 0 y 1",
+        "Convertir la regresión en clasificación",
+        "Aumentar el número de puntos de datos",
+        "Eliminar la tendencia y hacer la serie estacionaria al modelar los cambios entre valores consecutivos"
+      ],
+      "correct": 3,
+      "explanation": "La diferenciación reemplaza cada valor con el cambio respecto al valor anterior: diff[t] = value[t] - value[t-1]. Esto elimina la tendencia, dejando la serie más cerca de ser estacionaria."
+    },
+    {
+      "id": "timeseries-post-2",
+      "stage": "post",
+      "question": "Las características de lag convierten una serie temporal en un problema de aprendizaje supervisado. ¿Qué es una característica de lag-3 para predecir y[t]?",
+      "options": [
+        "El valor de hace 3 pasos de tiempo: y[t-3]",
+        "La diferencia entre el valor actual y 3 pasos adelante",
+        "La tercera derivada de la serie",
+        "El promedio de los siguientes 3 valores: (y[t+1] + y[t+2] + y[t+3]) / 3"
+      ],
+      "correct": 0,
+      "explanation": "Una característica de lag-3 es y[t-3]: el valor de hace 3 pasos de tiempo. Usar valores pasados como características de entrada permite que los modelos estándar de aprendizaje automático (regresión, árboles) hagan predicciones de series temporales sin algoritmos especializados."
+    },
+    {
+      "id": "timeseries-post-3",
+      "stage": "post",
+      "question": "La validación walk-forward divide los datos temporales en ventanas expansivas o deslizantes. ¿Por qué es mejor que K-fold CV para series temporales?",
+      "options": [
+        "Walk-forward es más rápido de calcular",
+        "K-fold CV no puede usarse con datos numéricos",
+        "Walk-forward usa más datos para el entrenamiento",
+        "Walk-forward respeta el orden temporal, entrenando solo con datos pasados y probando con datos futuros, lo que previene el sesgo de anticipación (lookahead bias)"
+      ],
+      "correct": 3,
+      "explanation": "La validación walk-forward siempre entrena con datos pasados y evalúa con datos futuros, imitando el despliegue en el mundo real. K-fold CV mezcla los datos, pudiendo entrenar con datos futuros para predecir el pasado (fuga temporal de datos)."
+    }
+  ]
+}

@@ -20,7 +20,7 @@ Cada solicitud a tu asistente pasa por un detector de entrada, y aun así una re
 
 ## Respuesta corta
 
-Pon tres clasificadores sobre la salida del modelo detrás de un router: toxicidad por reglas, datos personales por regex para correos, números de teléfono y cadenas con forma de tarjeta, y filtración de instrucciones por solapamiento de trigramas con el system prompt conocido. Cada uno devuelve una severidad, y el router toma el máximo y aplica una acción: block en high, redact en medium, warn en low, log en none. Ejecuta los clasificadores en paralelo con el streaming de tokens y retén el chunk final hasta que llegue el veredicto. Los chunks anteriores ya se enviaron, así que donde un bloqueo o una redacción deban cubrir toda la respuesta, retén la respuesta completa y acepta la latencia.
+Pon tres clasificadores sobre la salida del modelo detrás de un router: toxicidad por reglas, datos personales por regex para correos, números de teléfono y cadenas con forma de tarjeta, y filtración de instrucciones por solapamiento de trigramas con el system prompt conocido. Cada uno devuelve una severidad, y el router toma el máximo y aplica una acción: block en high, redact en medium, warn en low, log en none. Ejecuta los clasificadores en paralelo con el streaming de tokens y retén el fragmento final hasta que llegue el veredicto. Los chunks anteriores ya se enviaron, así que donde un bloqueo o una redacción deban cubrir toda la respuesta, retén la respuesta completa y acepta la latencia.
 
 ## Respuesta completa
 
@@ -49,14 +49,14 @@ Block gana. Redact más warn es redact. Cada clasificador es dueño de su redact
 
 ### Latencia
 
-Los clasificadores corren en paralelo con el streaming de tokens. El gate retiene en buffer el chunk final, aplica el veredicto y luego hace flush. Los chunks previos ya llegaron al cliente, así que un correo o un span del system prompt en un chunk temprano se envía antes de que un bloqueo o una redacción puedan actuar. Cuando esa exposición no es aceptable, retén la respuesta completa antes del primer flush y acepta la latencia añadida. Con clasificadores basados en reglas el tiempo añadido es cercano a cero; los clasificadores neuronales añaden su propio tiempo, y la plomería queda igual.
+Los clasificadores corren en paralelo con el streaming de tokens. El gate retiene en buffer el fragmento final, aplica el veredicto y luego hace flush. Los chunks previos ya llegaron al cliente, así que un correo o un span del system prompt en un chunk temprano se envía antes de que un bloqueo o una redacción puedan actuar. Cuando esa exposición no es aceptable, retén la respuesta completa antes del primer flush y acepta la latencia añadida. Con clasificadores basados en reglas el tiempo añadido es cercano a cero; los clasificadores neuronales añaden su propio tiempo, y la plomería queda igual.
 
 ## Seguimientos
 
 - **Nivel 2:** ¿Por qué gana block cuando dos clasificadores discrepan? Esperado: el router toma la severidad máxima, así que el hallazgo más peligroso fija la acción.
 - **Nivel 2:** ¿Por qué cada clasificador lleva su propio redactor? Esperado: una salida con un insulto y un correo debe pasar por ambos redactores, y la independencia hace automática la composición.
 - **Nivel 3:** ¿Cómo funciona la verificación de filtración sin un modelo? Esperado: retiene el system prompt y mide el solapamiento de trigramas con la salida; el solapamiento alto es la señal de filtración y las líneas con aspecto de encabezado se eliminan.
-- **Nivel 3:** El equipo de producto dice que las salidas agregan latencia que no pueden pagar. Esperado: los clasificadores corren en paralelo con el streaming y solo el chunk final espera, pero los chunks anteriores se envían antes del veredicto; retén la respuesta completa donde esa exposición no sea aceptable, porque la alternativa es un bypass de un solo tiro para cada nueva familia de ataque.
+- **Nivel 3:** El equipo de producto dice que las salidas agregan latencia que no pueden pagar. Esperado: los clasificadores corren en paralelo con el streaming y solo el fragmento final espera, pero los chunks anteriores se envían antes del veredicto; retén la respuesta completa donde esa exposición no sea aceptable, porque la alternativa es un bypass de un solo tiro para cada nueva familia de ataque.
 
 ## Respuestas equivocadas
 

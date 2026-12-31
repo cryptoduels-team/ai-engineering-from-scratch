@@ -1,6 +1,6 @@
-# La primitiva de herramientas: llamar acciones y leer sus resultados
+# Herramientas: cómo invocar acciones e interpretar los resultados
 
-> Una llamada de herramienta es una petición como cualquier otra. Lo que se gana su propia lección es todo lo que el resultado puede llevar de vuelta: texto plano, una imagen, audio, un enlace a un recurso, o un recurso entero embebido, cada uno etiquetado con pistas sobre para quién es y qué tan fresco está.
+> Una llamada de herramienta es una petición como cualquier otra. Lo que se gana su propia lección es todo lo que el resultado puede llevar de vuelta: texto plano, una imagen, audio, un enlace a un recurso, o un recurso entero incrustado, cada uno etiquetado con pistas sobre para quién es y qué tan fresco está.
 
 **Tipo:** Referencia
 **Idiomas:** Python
@@ -11,9 +11,9 @@
 
 - Leer una página de `tools/list` por sus pistas de paginación y caché, y explicar por qué la lista de herramientas que recibe un cliente no debe depender de qué conexión la pidió
 - Llamar una herramienta y leer un `CallToolResult` separado en sus tres campos: `content`, `structuredContent` e `isError`
-- Identificar cada tipo de bloque de contenido que un resultado de herramienta puede llevar, texto, imagen, audio, un enlace de recurso y un recurso embebido, y qué describen sus propias anotaciones
-- Aplicar el valor default de cada anotación de herramienta cuando un servidor omite el objeto de anotaciones, y explicar por qué esos defaults se inclinan a la cautela en vez de a la permisividad
-- Trazar cómo un cambio en la lista de herramientas de un servidor llega a un cliente que ya abrió un stream `subscriptions/listen`
+- Identificar cada tipo de bloque de contenido que un resultado de herramienta puede llevar, texto, imagen, audio, un enlace de recurso y un recurso incrustado, y qué describen sus propias anotaciones
+- Aplicar el valor predeterminado de cada anotación de herramienta cuando un servidor omite el objeto de anotaciones, y explicar por qué esos valores se inclinan a la cautela en vez de a la permisividad
+- Trazar cómo un cambio en la lista de herramientas de un servidor llega a un cliente que ya abrió un flujo `subscriptions/listen`
 
 ## El problema
 
@@ -21,7 +21,7 @@ Un servidor puede exponer una herramienta o varias cientos. Si `tools/list` resp
 
 Llamar una herramienta plantea una versión más afilada del mismo problema. El trabajo de una herramienta puede ser decir una frase, dibujar un cuadro, o devolver los bytes reales de un archivo, y un único contrato de "devuelve una cadena" no puede describir nada de eso con honestidad. Si cada resultado fuera forzado a una sola forma, un cliente tendría que adivinar si el texto que recibió estaba destinado a que lo leyera el modelo, a que lo viera el usuario, o a que fetcheara él solo como un recurso, y no tendría manera limpia de distinguir una llamada que falló de entrada de una que simplemente devolvió algo que el modelo aún necesita leer y corregir.
 
-La revisión 2026-07-28 responde ambos problemas con el mismo instinto: dar al wire estructura suficiente para que un cliente nunca tenga que adivinar. Las pistas de paginación y caché viajan sobre la lista, el contenido vuelve tipado bloque a bloque, y el modo de fallo de una llamada es un campo que comprobar en vez de una forma que hacer ingeniería inversa.
+La revisión 2026-07-28 responde ambos problemas con el mismo instinto: dar a los mensajes suficiente estructura para que un cliente nunca tenga que adivinar. Las pistas de paginación y caché viajan sobre la lista, el contenido vuelve tipado bloque a bloque, y el modo de fallo de una llamada es un campo que comprobar en vez de una forma que hacer ingeniería inversa.
 
 ## El concepto
 
@@ -59,7 +59,7 @@ Invocar una herramienta es `tools/call`, con `name` y `arguments` en `params`. L
 }
 ```
 
-`content` es una lista porque una llamada puede devolver más de un tipo de cosa a la vez, y cinco tipos de bloque cubren cada caso que la especificación define. Un bloque `text` lleva `text`. Un bloque `image` lleva `data` en base64 y un `mimeType`. Un bloque `audio` lleva los mismos dos campos para sonido. Un bloque `resource_link` apunta a un recurso por `uri` y `name` en vez de inlinearlo, útil cuando el contenido es grande o el modelo puede que nunca necesite leerlo. Un bloque `resource` embebe los contenidos del recurso mismo (`uri`, `mimeType`, y `text` o `blob`) directamente en el resultado. Cualquiera de estos bloques puede llevar sus propias `annotations`: un `audience` que nombra para quién es el bloque (`user`, `assistant`, o ambos), un `priority` entre 0 y 1, y un timestamp `lastModified`. Estas anotaciones de contenido van al lado de los otros campos del bloque, hermanas de `data` o `resource`, nunca anidadas un nivel más profundas, una colocación que merece leerse dos veces porque es fácil suponer que las anotaciones de un recurso embebido viven dentro de su objeto `resource` cuando el schema las mantiene al lado en su lugar.
+`content` es una lista porque una llamada puede devolver más de un tipo de cosa a la vez, y cinco tipos de bloque cubren cada caso que la especificación define. Un bloque `text` lleva `text`. Un bloque `image` lleva `data` en base64 y un `mimeType`. Un bloque `audio` lleva los mismos dos campos para sonido. Un bloque `resource_link` apunta a un recurso por `uri` y `name` en vez de incluirlo en el mensaje, útil cuando el contenido es grande o el modelo puede que nunca necesite leerlo. Un bloque `resource` incrusta los contenidos del recurso mismo (`uri`, `mimeType`, y `text` o `blob`) directamente en el resultado. Cualquiera de estos bloques puede llevar sus propias `annotations`: un `audience` que nombra para quién es el bloque (`user`, `assistant`, o ambos), un `priority` entre 0 y 1, y un timestamp `lastModified`. Estas anotaciones de contenido van al lado de los otros campos del bloque, hermanas de `data` o `resource`, nunca anidadas un nivel más profundas, una colocación que merece leerse dos veces porque es fácil suponer que las anotaciones de un recurso incrustado viven dentro de su objeto `resource` cuando el schema las mantiene al lado en su lugar.
 
 ```json
 {
@@ -69,9 +69,9 @@ Invocar una herramienta es `tools/call`, con `name` y `arguments` en `params`. L
 }
 ```
 
-Un conjunto distinto de anotaciones describe la herramienta misma, no el contenido de ningún resultado: `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`, más un `title` de display. Ninguna es una garantía. Un cliente debe tratarlas como no confiables salvo que el servidor mismo sea confiable, y un servidor que no dice nada sobre una herramienta deja igualmente al cliente defaults a los que recurrir: `readOnlyHint` false, `destructiveHint` true (significativa solo una vez `readOnlyHint` es false), `idempotentHint` false, y `openWorldHint` true. Esos defaults se inclinan a la cautela a propósito. Una herramienta sin ninguna anotación se trata como si llamarla dos veces pudiera hacer algo distinto la segunda vez, no porque eso sea probable, sino porque nada le dijo al cliente lo contrario.
+Un conjunto distinto de anotaciones describe la herramienta misma, no el contenido de ningún resultado: `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`, más un `title` para mostrarlo. Ninguna es una garantía. Un cliente debe tratarlas como no confiables salvo que el servidor mismo sea confiable, y un servidor que no dice nada sobre una herramienta deja igualmente al cliente valores predeterminados a los que recurrir: `readOnlyHint` false, `destructiveHint` true (significativa solo una vez `readOnlyHint` es false), `idempotentHint` false, y `openWorldHint` true. Esos valores predeterminados se inclinan a la cautela a propósito. Una herramienta sin ninguna anotación se trata como si llamarla dos veces pudiera hacer algo distinto la segunda vez, no porque eso sea probable, sino porque nada le dijo al cliente lo contrario.
 
-Un servidor que declara `tools: {listChanged: true}` promete decir algo cuando su conjunto de herramientas cambia, y lo dice en un stream en vez de en la conexión en general. Un cliente lo abre con `subscriptions/listen`, nombrando `toolsListChanged` en `params.notifications`. El primer mensaje de vuelta es siempre `notifications/subscriptions/acknowledged`, haciendo eco de qué tipos solicitados aceptó el servidor honrar, etiquetado en `_meta` con `io.modelcontextprotocol/subscriptionId`, el mismo valor que el `id` propio de la petición listen. Cada `notifications/tools/list_changed` posterior en ese stream lleva el mismo id de suscripción, así que un cliente que malabarea varios streams abiertos sabe cuál acaba de hablar. La notificación no lleva lista propia, solo la noticia de que la anterior está obsoleta; el cliente la re-trae con un `tools/list` ordinario.
+Un servidor que declara `tools: {listChanged: true}` promete decir algo cuando su conjunto de herramientas cambia, y lo dice en un flujo en vez de en la conexión en general. Un cliente lo abre con `subscriptions/listen`, nombrando `toolsListChanged` en `params.notifications`. El primer mensaje de vuelta es siempre `notifications/subscriptions/acknowledged`, haciendo eco de qué tipos solicitados aceptó el servidor honrar, etiquetado en `_meta` con `io.modelcontextprotocol/subscriptionId`, el mismo valor que el `id` propio de la petición listen. Cada `notifications/tools/list_changed` posterior en ese flujo lleva el mismo id de suscripción, así que un cliente que malabarea varios flujos abiertos sabe cuál acaba de hablar. La notificación no lleva lista propia, solo la noticia de que la anterior está obsoleta; el cliente la re-trae con un `tools/list` ordinario.
 
 ```figure
 mcpa-11-tool-call
@@ -89,11 +89,11 @@ Abre `code/main.py`. Construye un servidor `release-desk` con seis herramientas,
 python3 code/main.py
 ```
 
-Lee las páginas impresas contra la sección de concepto: las dos primeras páginas terminan cada una en un `nextCursor` que el cliente nunca interpreta, y solo la tercera página termina sin ninguna clave `nextCursor`, la única señal de que la paginación realmente terminó. Luego encuentra `render_for_audience` cerca del principio del archivo y obsérvalo mantener la imagen del badge fuera de un render para `"assistant"` mientras la mantiene para `"user"`, usando la lista exacta `annotations.audience` que `render_badge` adjuntó a su propio bloque. Por último mira el intercambio `subscriptions/listen` cerca del final de la transcripción: un acknowledgment, luego un `notifications/tools/list_changed` en el momento en que una séptima herramienta, `triage_incident`, se registra a mitad del stream, y luego un recorrido `tools/list` fresco que ahora necesita una cuarta página para alcanzarla. Añade una octava herramienta tuya a `build_tool_server`, vuelve a ejecutar, y confirma que tanto el corte de páginas como los defaults de `effective_tool_annotations` se ajustan sin tocar una sola línea de código de cliente.
+Lee las páginas impresas contra la sección de concepto: las dos primeras páginas terminan cada una en un `nextCursor` que el cliente nunca interpreta, y solo la tercera página termina sin ninguna clave `nextCursor`, la única señal de que la paginación realmente terminó. Luego encuentra `render_for_audience` cerca del principio del archivo y obsérvalo mantener la imagen del badge fuera de un render para `"assistant"` mientras la mantiene para `"user"`, usando la lista exacta `annotations.audience` que `render_badge` adjuntó a su propio bloque. Por último mira el intercambio `subscriptions/listen` cerca del final de la transcripción: un acuse de recibo, luego un `notifications/tools/list_changed` en el momento en que una séptima herramienta, `triage_incident`, se registra a mitad del flujo, y luego un recorrido `tools/list` fresco que ahora necesita una cuarta página para alcanzarla. Añade una octava herramienta tuya a `build_tool_server`, vuelve a ejecutar, y confirma que tanto el corte de páginas como los valores predeterminados de `effective_tool_annotations` se ajustan sin tocar una sola línea de código de cliente.
 
 ## Artefacto entregado
 
-`outputs/tool-result-anatomy.md` es una referencia de una página para el trozo de este examen de esta lección: los campos de paginación y caché de `tools/list`, la forma de `CallToolResult`, una tabla de los cinco tipos de bloque de contenido con sus campos requeridos, los defaults de anotaciones de herramientas, y la versión de una línea del flujo listChanged. Tenla al lado de las definiciones de herramientas de un servidor real las primeras veces que revises una; cada fila remonta a un campo que el código de esta lección realmente fija.
+`outputs/tool-result-anatomy.md` es una referencia de una página para el trozo de este examen de esta lección: los campos de paginación y caché de `tools/list`, la forma de `CallToolResult`, una tabla de los cinco tipos de bloque de contenido con sus campos requeridos, los valores predeterminados de anotaciones de herramientas, y la versión de una línea del flujo listChanged. Tenla al lado de las definiciones de herramientas de un servidor real las primeras veces que revises una; cada fila remonta a un campo que el código de esta lección realmente fija.
 
 ## Verifícalo
 
@@ -103,15 +103,15 @@ Ejecuta los tests desde el directorio de la lección:
 python3 -m unittest discover code/tests
 ```
 
-Comprueban las afirmaciones de esta lección: que cada tipo de bloque de contenido vuelve bien formado, que un `resource_link` siempre lleva un `uri` y un `name`, que un recurso embebido mantiene sus `annotations` junto al objeto `resource` en vez de dentro de él, que filtrar contenido por audience realmente excluye bloques destinados a alguien más, que `isError` sigue ausente en un éxito normal, que `tools/list` pagina correctamente a través de un cursor de cadena vacía sin parar antes, que un cursor no reconocido es rechazado, que una petición a la que le faltan sus metadatos es rechazada, que la lista de herramientas es idéntica desde dos conexiones independientes, que las anotaciones de herramienta omitidas resuelven a los defaults documentados, y que un stream `subscriptions/listen` hace acknowledgment antes de reportar un cambio nunca. El verificador wire del repositorio también valida la transcripción de esta lección contra las reglas de 2026-07-28:
+Comprueban las afirmaciones de esta lección: que cada tipo de bloque de contenido vuelve bien formado, que un `resource_link` siempre lleva un `uri` y un `name`, que un recurso incrustado mantiene sus `annotations` junto al objeto `resource` en vez de dentro de él, que filtrar contenido por audience realmente excluye bloques destinados a alguien más, que `isError` sigue ausente en un éxito normal, que `tools/list` pagina correctamente a través de un cursor de cadena vacía sin parar antes, que un cursor no reconocido es rechazado, que una petición a la que le faltan sus metadatos es rechazada, que la lista de herramientas es idéntica desde dos conexiones independientes, que las anotaciones de herramienta omitidas resuelven a los valores predeterminados documentados, y que un flujo `subscriptions/listen` manda un acuse de recibo antes de reportar cualquier cambio. El verificador de mensajes del protocolo del repositorio también valida la transcripción de esta lección contra las reglas de 2026-07-28:
 
 ```bash
 python3 scripts/check_mcpa_wire.py certifications/mcpa/lessons/11-the-tools-primitive
 ```
 
-## Conexión con el capstone
+## Conexión con el proyecto final
 
-El único intercambio largo del capstone llama una herramienta, valida sus argumentos contra un schema, y lee un resultado `isError` de vuelta en un reintento corregido. Ambas jugadas son el `CallToolResult` de esta lección, leído de la misma manera sea que la llamada esté sola o dentro de un script más largo: `content` es lo que ve el modelo, `structuredContent` es en lo que un programa puede confiar sin re-parsear texto, e `isError` es la diferencia entre una petición que estaba mal y una herramienta que se topó con un problema que vale la pena explicar.
+El único intercambio largo del proyecto final llama una herramienta, valida sus argumentos contra un schema, y lee un resultado `isError` de vuelta en un reintento corregido. Ambas jugadas son el `CallToolResult` de esta lección, leído de la misma manera sea que la llamada esté sola o dentro de un script más largo: `content` es lo que ve el modelo, `structuredContent` es en lo que un programa puede confiar sin re-parsear texto, e `isError` es la diferencia entre una petición que estaba mal y una herramienta que se topó con un problema que vale la pena explicar.
 
 ## Términos clave
 
@@ -121,12 +121,12 @@ El único intercambio largo del capstone llama una herramienta, valida sus argum
 | `tools/list` | La petición paginada y cacheable que enumera las herramientas de un servidor |
 | `tools/call` | La petición que invoca una herramienta por nombre con argumentos |
 | `CallToolResult` | La forma del resultado de una llamada de herramienta: `content`, `structuredContent` opcional, `isError` opcional |
-| Bloque de contenido | Un ítem de la lista `content` de un resultado de herramienta: texto, imagen, audio, un enlace de recurso, o un recurso embebido |
-| `resource_link` | Un bloque de contenido que apunta a un recurso por URI en vez de inlinearlo |
+| Bloque de contenido | Un ítem de la lista `content` de un resultado de herramienta: texto, imagen, audio, un enlace de recurso, o un recurso incrustado |
+| `resource_link` | Un bloque de contenido que apunta a un recurso por URI en vez de incluirlo en el mensaje |
 | Anotaciones de contenido | `audience`, `priority` y `lastModified` en un bloque de contenido, describiendo quién debería verlo y qué tan fresco está |
 | Anotaciones de herramienta | `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`: pistas no confiables sobre el comportamiento de una herramienta |
 | `nextCursor` | El token opaco que lleva un resultado paginado cuando quedan más herramientas; su presencia, no su verdad, decide |
-| `subscriptions/listen` | La petición que abre un stream que un servidor usa para anunciar `notifications/tools/list_changed` |
+| `subscriptions/listen` | La petición que abre un flujo que un servidor usa para anunciar `notifications/tools/list_changed` |
 
 ## Lecturas adicionales
 

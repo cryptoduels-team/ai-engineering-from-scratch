@@ -1,0 +1,90 @@
+{
+  "lesson": "38-verification-gates",
+  "title": "Compuertas de verificación",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿A qué única pregunta responde la puerta de verificación?",
+      "options": [
+        "¿Está realmente completa esta tarea? (leyendo el alcance, la regla, el feedback y los artefactos de diff)",
+        "¿Es óptimo el prompt?",
+        "¿Es rápido el modelo?",
+        "¿Es saludable el presupuesto de tokens?"
+      ],
+      "correct": 0,
+      "explanation": "La puerta es una función determinista sobre los artefactos del workbench que produce un veredicto de aprobado/reprobado."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué debe ser determinista la puerta?",
+      "options": [
+        "El mismo conjunto de artefactos debe producir el mismo veredicto todas las veces; los jueces LLM pertenecen al reviewer (cualitativo), no a la puerta (estado)",
+        "Los proveedores lo exigen",
+        "El determinismo es gratis",
+        "Ahorra dinero"
+      ],
+      "correct": 0,
+      "explanation": "Mezclar el juicio del modelo dentro de la puerta colapsa la división entre lo determinista y lo cualitativo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la disciplina de anulación de la puerta?",
+      "options": [
+        "Los hallazgos de severidad block solo pueden ser anulados por una persona con un override_reason y un id de usuario overridden_by registrados en un registro de auditoría firmado",
+        "Las anulaciones están prohibidas",
+        "Cualquiera puede anular en silencio",
+        "Anular requiere el correo de un manager"
+      ],
+      "correct": 0,
+      "explanation": "Las anulaciones firmadas se guardan en outputs/verification/overrides.jsonl; el agente no puede anularse a sí mismo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el par de la Norma Híbrida que cita la lección?",
+      "options": [
+        "División entre GPU y CPU",
+        "Prompts calientes/fríos",
+        "Las recompensas verificables (tests, esquemas, códigos de salida) responden '¿resolvió el problema?'; las rúbricas LLM responden '¿es legible, seguro, se ajusta al estilo?'",
+        "Cache vs. no-cache"
+      ],
+      "correct": 2,
+      "explanation": "La guía de Anthropic de 2026: la puerta ejecuta la primera clase; el reviewer (Lección 39) ejecuta la segunda."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo organiza la defensa en profundidad las capas de control?",
+      "options": [
+        "Hook de pre-commit -> verificación de estado de CI -> hook de autorización previo a la herramienta -> control previo al merge; cada capa es determinista, así que un fallo en una es detectado por la siguiente",
+        "Un único control en el momento del merge",
+        "Solo un recordatorio en el chat",
+        "Solo advertencias del IDE"
+      ],
+      "correct": 0,
+      "explanation": "Varias capas que no se pueden omitir detectan lo que una sola capa dejaría pasar."
+    },
+    {
+      "stage": "post",
+      "question": "¿Contra qué protege una verificación de coverage_floor?",
+      "options": [
+        "Latencia en la ruta crítica",
+        "Agentes que eliminan en silencio las pruebas que fallan; el control falla si la cobertura medida cae por debajo del mínimo o del último merge en más de 1 punto porcentual",
+        "Arranques en frío",
+        "Lockfiles desactualizados"
+      ],
+      "correct": 1,
+      "explanation": "Sin un mínimo, los agentes pueden bajar la cobertura en silencio para mantener el veredicto en verde."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo debería el modo --strict convertir cada warn en block?",
+      "options": [
+        "Siempre",
+        "Nunca",
+        "Solo los domingos",
+        "Ramas de release, PR que bloquean el lanzamiento, triage posterior a un incidente; no como valor predeterminado diario, porque aplicar strict a todo erosiona el flujo"
+      ],
+      "correct": 3,
+      "explanation": "--strict se activa de forma opt-in por rama; resérvalo para momentos de alto riesgo."
+    }
+  ]
+}

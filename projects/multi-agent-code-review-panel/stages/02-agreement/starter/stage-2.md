@@ -1,1 +1,1 @@
-Implement stage 2: Aggregate independent support. Keep earlier behavior passing.
+Implementa la etapa 2: Agrega respaldo independiente. Mantén pasando el comportamiento anterior.

@@ -83,13 +83,13 @@ note: El objeto de política exterior y el campo remove_command se cortan.
 
 **El deny gana:** para el mismo nombre de host o CIDR, una regla de deny gana sobre una regla de allow. Un nombre de host permitido no se comprueba contra las reglas CIDR por la dirección IP a la que resuelve {{help-sbx sbx policy deny network}}.
 
-La CLI rechaza un deny que entre en conflicto con un allow en el mismo scope: `deny: "example.com" conflicts with existing allow rule "<uuid>"` ([la captura](manuals/docker-sandboxes-101/capture/out/09-deny-conflict.txt)). La captura eliminó el allow con `sbx policy rm network --sandbox m101-policy --id <uuid> --force` antes de que el deny fuera aceptado. Bajo governance de organización, solo las reglas de allow de organización otorgan acceso, mientras que las reglas de deny locales y de kit siguen aplicando {{docs-sbx Precedence}}, y [org policies](#s-org-policies-profiles-and-the-audit-log) imprime esa tabla.
+La CLI rechaza un deny que entre en conflicto con un allow en el mismo scope: `deny: "example.com" conflicts with existing allow rule "<uuid>"` ([la captura](manuals/docker-sandboxes-101/capture/out/09-deny-conflict.txt)). La captura eliminó el allow con `sbx policy rm network --sandbox m101-policy --id <uuid> --force` antes de que el deny fuera aceptado. Bajo governance de organización, solo las reglas de allow de organización otorgan acceso. Las reglas de deny locales y de kit siguen aplicando {{docs-sbx Precedence}}, y [org policies](#s-org-policies-profiles-and-the-audit-log) imprime esa tabla.
 
 `policy ls` filtra con `--source local|org|kit`, `--decision`, `--type`, `--created-via default|added|provisioned|approval`, `--protocol`, `--wide` para obtener `RULE_ID`, y `--json` {{help-sbx sbx policy ls}}. Una fila wide trae columnas `METHOD` y `PATH`. Las docs las llenan con las flags `--method` y `--path`. La ayuda de `sbx policy allow network` en v0.47.0 no lista ninguna de las dos flags, así que este manual marca las reglas HTTP locales como sin verificar. [El proxy](#s-sbx-policy-log-and-the-proxy) vuelve sobre ellas.
 
 ## check network
 
-**policy check network:** una llamada de solo lectura que ejecuta en el daemon el mismo autorizador de políticas que aplica la red de la sandbox {{help-sbx sbx policy check}}. Un host sin puerto se evalúa con el puerto 443, y el comando comprueba solo el acceso de red, no el método ni la ruta HTTP {{help-sbx sbx policy check network}}. Sale con 1 ante una denegación. La captura lo corrió sobre `example.com` en el contexto `m101-policy` antes de cualquier regla, después del allow y después del deny:
+**policy check network:** una llamada de solo lectura que ejecuta en el daemon el mismo autorizador de red que la sandbox {{help-sbx sbx policy check}}. Un host sin puerto se evalúa con el puerto 443. El comando comprueba solo el acceso de red, no el método ni la ruta HTTP {{help-sbx sbx policy check network}}. Sale con 1 ante una denegación. La captura lo corrió sobre `example.com` en el contexto `m101-policy` antes de cualquier regla, después del allow y después del deny:
 
 ```listing
 title: la denegación explícita después de la regla de deny
@@ -121,7 +121,7 @@ Después del allow, la misma llamada regresó `"allowed": true` sin el campo `ru
 id: fig-3-3
 kind: decision
 title: cómo se decide una petición a example.com:443
-claim: Un deny que hace match termina el recorrido de inmediato, un allow de cualquier scope activo admite el host, y una petición que no hace match con nada se deniega como implícita.
+claim: Un deny que hace match termina el recorrido, un allow de cualquier scope activo admite el host, y una petición sin match se deniega como implícita.
 caption: Lee de arriba a abajo. Cada caja de la izquierda es una pregunta que hace el autorizador, y la caja de la derecha es la respuesta que grabó la captura. Las flechas discontinuas en rosa son denegaciones. De capture/out/09-check-deny.json, 09-check-allowed.json, 03-policy-check-anthropic.json, 09-check-verbose.json y 09-blocked.txt.
 ```
 

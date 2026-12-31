@@ -1,67 +1,67 @@
 ---
 name: skill-feature-skew-audit
-description: Audit a feature pipeline for time travel and training-serving skew
+description: Audita un pipeline de características en busca de viajes en el tiempo y sesgo de entrenamiento-servicio
 version: 1.0.0
 phase: 2
 lesson: 21
 tags: [feature-store, point-in-time, training-serving-skew, leakage, backfill]
 ---
 
-# Feature Skew Audit
+# Auditoría de sesgo de características
 
-Use this skill when a model scores well offline and worse in production. Also use it when a team adds a feature store, and before a new feature goes live. Work through the steps in order and record each finding.
+Usa esta skill cuando un modelo puntúe bien fuera de línea y peor en producción. Úsala también cuando un equipo añada un almacén de características y antes de que una característica nueva salga a producción. Recorre los pasos en orden y registra cada hallazgo.
 
-## Step 1: Map both paths
+## Paso 1: Mapea ambas rutas
 
-For every feature, write down two lines:
+Para cada característica, escribe dos líneas:
 
 ```text
 training path: <source table> -> <transformation code> -> <join to labels>
 serving path:  <source> -> <transformation code> -> <store or request-time compute>
 ```
 
-If the two lines name different transformation code, mark the feature "two code paths". That is the first skew risk.
+Si las dos líneas nombran código de transformación distinto, marca la característica como «dos rutas de código». Ese es el primer riesgo de sesgo.
 
-## Step 2: Check the training join for time travel
+## Paso 2: Revisa el join de entrenamiento en busca de viajes en el tiempo
 
-- The join uses the label timestamp, not only the entity key.
-- The join takes the latest row with event time at or before the label time.
-- The join drops rows older than the TTL.
-- Backfilled or corrected rows carry a created timestamp, and the join ignores rows created after the label time.
-- Aggregation windows end at the label time. A window such as "the 30 days around the label" leaks.
+- El join usa la marca de tiempo de la etiqueta, no solo la clave de entidad.
+- El join toma la última fila con hora de evento igual o anterior a la hora de la etiqueta.
+- El join descarta las filas más antiguas que el TTL.
+- Las filas rellenadas o corregidas llevan una marca de tiempo de creación, y el join ignora las filas creadas después de la hora de la etiqueta.
+- Las ventanas de agregación terminan en la hora de la etiqueta. Una ventana como «los 30 días alrededor de la etiqueta» filtra información.
 
-Quick test: count the training rows whose feature row is later than the label. Any count above zero is a leak.
+Prueba rápida: cuenta las filas de entrenamiento cuya fila de característica es posterior a la etiqueta. Cualquier cuenta por encima de cero es una fuga.
 
-## Step 3: Compare the definitions
+## Paso 3: Compara las definiciones
 
-For each feature, compare the two paths on these points:
+Para cada característica, compara las dos rutas en estos puntos:
 
-| Point | Question |
+| Punto | Pregunta |
 |---|---|
-| Window edges | Is each window edge inclusive or exclusive in both paths? |
-| Missing values | Do both paths use the same default for no history and for expired values? |
-| Units and types | Same currency, same time zone, same integer or float type? |
-| Rounding | Same rounding, at the same step? |
-| Category mapping | Same vocabulary, same handling of unknown values? |
+| Bordes de ventana | ¿Cada borde de ventana es inclusivo o exclusivo en ambas rutas? |
+| Valores faltantes | ¿Ambas rutas usan el mismo valor por defecto para sin historial y para valores caducados? |
+| Unidades y tipos | ¿Misma moneda, misma zona horaria, mismo tipo entero o float? |
+| Redondeo | ¿Mismo redondeo, en el mismo paso? |
+| Mapeo de categorías | ¿Mismo vocabulario, mismo manejo de valores desconocidos? |
 
-## Step 4: Compare freshness
+## Paso 4: Compara la frescura
 
-- How old is a training value at its label time, on average and at most?
-- How old is a serving value at request time, on average and at most?
-- What happens when materialization fails? The TTL must turn old values into defaults, not serve them silently.
+- ¿Cuán antiguo es un valor de entrenamiento en la hora de su etiqueta, de media y como máximo?
+- ¿Cuán antiguo es un valor de servicio en la hora de la petición, de media y como máximo?
+- ¿Qué ocurre cuando falla la materialización? El TTL debe convertir los valores antiguos en valores por defecto, no servirlos en silencio.
 
-A model that trained on values up to a week old can behave differently on fresh values. Match the freshness, or retrain on values with the serving freshness.
+Un modelo que se entrenó con valores de hasta una semana de antigüedad puede comportarse distinto con valores frescos. Iguala la frescura, o reentrena con valores de la frescura de servicio.
 
-## Step 5: Measure skew
+## Paso 5: Mide el sesgo
 
-1. Log the feature values that the serving path used, with the entity and the request time.
-2. Recompute the same keys with the training path.
-3. Per feature, report the mismatch rate and the mean absolute difference.
-4. Split the cause with three comparisons: store read versus training, fresh compute versus training, second path versus fresh compute.
+1. Registra los valores de características que usó la ruta de servicio, con la entidad y la hora de la petición.
+2. Recalcula las mismas claves con la ruta de entrenamiento.
+3. Por característica, informa de la tasa de discrepancias y de la diferencia absoluta media.
+4. Separa la causa con tres comparaciones: lectura del almacén frente a entrenamiento, cálculo fresco frente a entrenamiento, segunda ruta frente a cálculo fresco.
 
-Flag a feature when more than 1 percent of values differ, unless the difference is a documented freshness gap.
+Señala una característica cuando más del 1% de los valores difieran, salvo que la diferencia sea una brecha de frescura documentada.
 
-## Step 6: Write the audit result
+## Paso 6: Escribe el resultado de la auditoría
 
 ```text
 Feature: <name, version>
@@ -73,4 +73,4 @@ Measured skew: <mismatch rate, mean |diff|>
 Fix: <move both paths to one registry definition | fix join | align default | align TTL>
 ```
 
-Fix order: remove time travel first, then move both paths to one definition, then align freshness.
+Orden de arreglo: elimina primero los viajes en el tiempo, después mueve ambas rutas a una definición única y luego iguala la frescura.

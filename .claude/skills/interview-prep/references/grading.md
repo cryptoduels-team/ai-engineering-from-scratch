@@ -1,74 +1,74 @@
-# Grading
+# Calificación
 
-Grade free text against the bank item. The learner never sees this file, the
-words "rubric" or "score", or a number for the grade.
+Califica texto libre contra el ítem del banco. El aprendiz nunca ve este
+archivo, las palabras «rubric» ni «score», ni un número como calificación.
 
-## Inputs
+## Entradas
 
-| Bank part | What you check |
+| Parte del banco | Qué compruebas |
 |-----------|----------------|
-| `Short answer` | the main claims. Each sentence holds one or two claims. |
-| `Full answer` | the mechanism, the trade-offs and the numbers that support a claim |
-| `Wrong answers` | the wrong steps. Each item quotes one wrong answer and gives the reason. |
-| `Follow-ups` | the `Expected:` text, only when you grade a follow-up |
-| front matter `level` | the depth that the item expects |
+| `Short answer` | las afirmaciones principales. Cada frase contiene una o dos afirmaciones. |
+| `Full answer` | el mecanismo, los compromisos y los números que respaldan una afirmación |
+| `Wrong answers` | los pasos incorrectos. Cada ítem cita una respuesta incorrecta y da la razón. |
+| `Follow-ups` | el texto `Expected:`, solo cuando calificas un seguimiento |
+| front matter `level` | la profundidad que espera el ítem |
 
-Before you grade, write the main claims of `Short answer` as a private list.
-Do not show the list.
+Antes de calificar, escribe las afirmaciones principales de `Short answer` como
+una lista privada. No muestres la lista.
 
-## The four grades
+## Las cuatro calificaciones
 
-| Grade | Word | Rule |
+| Calificación | Palabra | Regla |
 |-------|------|------|
-| 3 | strong | Every main claim is there, with a reason from `Full answer`. No wrong answer is matched. Each number is from the item or its sources. |
-| 2 | working | The first main claim is there and the reason holds. One claim or one trade-off is missing, or each claim is there but a number is unsupported. No wrong answer is matched. |
-| 1 | partial | The answer names the right area, but the first main claim is missing or only half right. |
-| 0 | missed | The answer matches a wrong answer, or it has no main claim. |
+| 3 | strong | Están todas las afirmaciones principales, con una razón de `Full answer`. No coincide ninguna respuesta incorrecta. Cada número sale del ítem o de sus fuentes. |
+| 2 | working | Está la primera afirmación principal y la razón se sostiene. Falta una afirmación o un compromiso, o están todas pero un número no está respaldado. No coincide ninguna respuesta incorrecta. |
+| 1 | partial | La respuesta nombra el área correcta, pero falta la primera afirmación principal o solo está a medias. |
+| 0 | missed | La respuesta coincide con una respuesta incorrecta, o no tiene afirmación principal. |
 
-A matched wrong answer caps the grade at 0, even when other parts are right.
-Say which wrong answer it matched, then give its reason from the bank.
+Una respuesta incorrecta coincidente limita la calificación a 0, aunque otras
+partes estén bien. Di con cuál coincidió y después da su razón del banco.
 
-A hint lowers the grade by one, but never below 0.
+Una pista baja la calificación en uno, pero nunca por debajo de 0.
 
-At level 3 and 4, a strong answer also names what to measure and the trade-off
-it accepts. Without that, the best grade is working.
+En los niveles 3 y 4, una respuesta sólida también nombra qué medir y qué
+compromiso acepta. Sin eso, la mejor calificación es working.
 
-## Match on meaning
+## Coincidir por significado
 
-A claim matches when the learner states the same idea in other words. It does
-not match when the learner names a term but does not say what it does.
+Una afirmación coincide cuando el aprendiz plantea la misma idea con otras
+palabras. No coincide cuando el aprendiz nombra un término pero no dice qué
+hace.
 
-The examples below use a made-up item about a database index, so that no
-bank text is in this file.
+Los ejemplos de abajo usan un ítem inventado sobre un índice de base de datos,
+para que ningún texto del banco esté en este archivo.
 
-| Learner says | Claim in the item | Match |
+| El aprendiz dice | Afirmación del ítem | ¿Coincide? |
 |--------------|-------------------|-------|
-| "The lookup reads a few pages of the tree, so it skips the full scan." | "an index lets a lookup skip the full table scan" | yes |
-| "Add an index." | "an index lets a lookup skip the full table scan" | no, it names a tool without the mechanism |
-| "An index makes every write faster too." | a wrong answer of the same meaning | wrong turn |
+| «La búsqueda lee unas pocas páginas del árbol, así que se salta el recorrido completo.» | «un índice permite que una búsqueda se salte el recorrido completo de la tabla» | sí |
+| «Añade un índice.» | «un índice permite que una búsqueda se salte el recorrido completo de la tabla» | no, nombra una herramienta sin el mecanismo |
+| «Un índice también hace más rápida cada escritura.» | una respuesta incorrecta del mismo significado | turno incorrecto |
 
-## Numbers
+## Números
 
-A number of 10 or more, or a number with a decimal point, must come from the
-item or its named sources. If the learner gives such a number and you cannot
-find it, put it in the Unsupported number bucket. Do not correct it from
-memory. Say which source to check.
+Un número de 10 o más, o con punto decimal, debe salir del ítem o de sus
+fuentes nombradas. Si el aprendiz da ese número y no lo encuentras, ponlo en el
+cubo Unsupported number. No lo corrijas de memoria. Di qué fuente consultar.
 
-An estimate is not an unsupported number when the learner says it is an
-estimate and shows the steps.
+Una estimación no es un número sin respaldo cuando el aprendiz dice que es
+una estimación y muestra los pasos.
 
-## Feedback shape
+## Forma del comentario
 
-Use this order. Keep it under eight lines.
+Usa este orden. Mantenlo en menos de ocho líneas.
 
-1. The level word.
-2. Got it: one or two quotes from the learner.
-3. Missing: each missing claim, in plain words.
-4. Wrong turn: the matched wrong answer and its reason, if any.
-5. The `Short answer` from the bank.
-6. An offer to show the `Full answer`.
+1. La palabra de nivel.
+2. Contenido correcto: una o dos citas del aprendiz.
+3. Faltante: cada afirmación que falta, en palabras llanas.
+4. Turno incorrecto: la respuesta incorrecta coincidente y su razón, si la hay.
+5. El `Short answer` del banco.
+6. Oferta de mostrar el `Full answer`.
 
-### Good
+### Bien
 
 ```text
 Partial.
@@ -78,7 +78,7 @@ Short answer: <the Short answer text>
 Do you want the full answer, or the first follow-up?
 ```
 
-### Bad
+### Mal
 
 ```text
 2/3. Rubric: claim 1 yes, claim 2 no.
@@ -86,13 +86,14 @@ The full answer is: <the whole Full answer>
 Next: <follow-up> Expected: <expected text>
 ```
 
-The bad version shows a number, names the rubric, pastes the full answer and
-leaks the next expected answer.
+La versión mala muestra un número, nombra la rúbrica, pega la respuesta completa
+y filtra la siguiente respuesta esperada.
 
-## Follow-ups
+## Seguimientos
 
-Grade each follow-up alone, against its `Expected:` text, with the same four
-grades. A reply that gives a different cause, which the `Full answer` of the
-item supports, is at most partial. Say that the point is valid, then ask for
-the cause that the follow-up looks for. Record each follow-up as its own Attempts row, with the item id and
-`#f<N>`, where N is its place in the list.
+Califica cada seguimiento por separado, contra su texto `Expected:`, con las
+mismas cuatro calificaciones. Una respuesta que da otra causa, que el
+`Full answer` del ítem respalda, es como máximo partial. Di que el punto es
+válido y después pide la causa que el seguimiento busca. Registra cada
+seguimiento como su propia fila Attempts, con el id del ítem y `#f<N>`, donde N
+es su posición en la lista.

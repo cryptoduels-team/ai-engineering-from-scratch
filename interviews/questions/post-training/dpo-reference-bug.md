@@ -16,7 +16,7 @@ related: [post-training/dpo-implicit-reward]
 updated: 2026-11-03
 ---
 
-Un compañero escribió el núcleo de un trainer de DPO. La pérdida se queda en su valor inicial durante todo el run, y el margen registrado nunca se mueve. Lee el código y encuentra qué está mal.
+Un compañero escribió el núcleo de un trainer de DPO. La pérdida se queda en su valor inicial durante toda la ejecución, y el margen registrado nunca se mueve. Lee el código y encuentra qué está mal.
 
 ```python
 policy = TinyGPT(config)
@@ -58,7 +58,7 @@ La pérdida es menos el log sigmoid de beta por el log ratio del chosen menos el
 
 `sequence_log_prob` suma sobre cada posición, el prompt incluido. Con un prompt compartido, los términos del prompt se cancelan en el margen, así que el valor está bien. Pero el trainer computa y hace backpropagation por posiciones que no llevan señal de preferencia, y la cancelación se rompe cuando una secuencia larga se corta a una longitud máxima. Empieza la suma en la primera posición de respuesta, como hace el capstone.
 
-### Cómo testear el arreglo
+### Cómo probar el arreglo
 
 - La pérdida sobre un par baja cuando subes a mano la log-probabilidad del chosen.
 - Las log-probabilidades de la referencia son idénticas entre épocas.

@@ -1,0 +1,78 @@
+{
+  "lesson": "53-result-evaluator",
+  "title": "Evaluador de resultados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el evaluador usa una prueba t pareada en lugar de comparar dos números individuales?",
+      "options": [
+        "Porque numpy requiere arreglos pareados",
+        "Porque el runner no puede emitir un solo número",
+        "Porque emparejar la misma semilla entre el candidato y la línea base aísla el cambio de configuración del ruido de la inicialización aleatoria",
+        "Porque el IRB siempre exige pruebas t"
+      ],
+      "correct": 2,
+      "explanation": "Emparejar por semilla cancela los efectos de la inicialización aleatoria. La diferencia que queda se le atribuye al cambio de configuración, y eso es lo que mide la prueba."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el evaluador lleva un campo direction en cada métrica?",
+      "options": [
+        "Porque numpy necesita la dirección para la varianza",
+        "Porque la exactitud y la pérdida apuntan en direcciones opuestas; el signo de la mejora depende de qué dirección es mejor para la métrica que se compara",
+        "Porque el runner lo requiere",
+        "Porque el parser lo espera"
+      ],
+      "correct": 1,
+      "explanation": "Las métricas donde más es mejor mejoran cuando suben; las métricas donde menos es mejor mejoran cuando bajan. El campo direction le indica a la función de mejora qué convención de signo aplicar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué devuelve la ruta de veredicto cuando |improvement| está por debajo del umbral, incluso si el valor p es significativo?",
+      "options": [
+        "ruido",
+        "regresionó",
+        "falló",
+        "mejoró"
+      ],
+      "correct": 0,
+      "explanation": "Un cambio estadísticamente significativo que es demasiado pequeño para actuar sobre él sigue siendo ruido desde el punto de vista del bucle. El filtro de umbral se aplica antes que el filtro de significancia."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el evaluador transforma las métricas en escala logarítmica antes de calcular la mejora?",
+      "options": [
+        "Porque el valor p depende de eso",
+        "Porque los logaritmos de numpy son más rápidos",
+        "Porque el runner solo emite métricas en escala logarítmica",
+        "Porque la perplejidad y métricas similares crecen exponencialmente con la pérdida; transformar al espacio logarítmico hace que un umbral como dos por ciento tenga sentido tanto en métricas lineales como en logarítmicas"
+      ],
+      "correct": 3,
+      "explanation": "La perplejidad es exp(loss). Un cambio pequeño en la pérdida produce un cambio grande en la perplejidad. Tomar el logaritmo mantiene las mejoras relativas comparables con las métricas lineales bajo un mismo umbral."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo la función auxiliar de la prueba t pareada devuelve p_value = None?",
+      "options": [
+        "Cuando la varianza es cero",
+        "Cuando las medias son iguales",
+        "Cuando la escala de la métrica es logarítmica",
+        "Cuando hay menos de dos muestras pareadas disponibles"
+      ],
+      "correct": 3,
+      "explanation": "La distribución t necesita al menos un grado de libertad. Con n menor que dos no hay estimación de la varianza y la función auxiliar devuelve None, para que la ruta de veredicto pueda marcar la ejecución como ruido."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué ocurre si aunque sea un solo resultado candidato tiene una etiqueta terminal distinta de ok?",
+      "options": [
+        "El evaluador devuelve un veredicto failed y registra los terminales defectuosos en la justificación",
+        "El evaluador descarta esa semilla y continúa",
+        "El evaluador reintenta la ejecución",
+        "El evaluador recurre a una prueba unilateral"
+      ],
+      "correct": 0,
+      "explanation": "Una ejecución fallida invalida el conjunto de candidatos. El evaluador interrumpe de inmediato la ruta de veredicto y devuelve failed con los terminales problemáticos enumerados, de modo que el orquestador no saque ninguna conclusión a partir de una ejecución que se bloqueó."
+    }
+  ]
+}

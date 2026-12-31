@@ -1,26 +1,26 @@
-# Agent Rules
+# Reglas de agente
 
 ## startup/state-file-fresh
 - category: startup
 - check: state_file_fresh
-Agent must read agent_state.json before any tool call.
+El agente debe leer agent_state.json antes de cualquier llamada a herramienta.
 
 ## forbidden/no-out-of-scope-writes
 - category: forbidden
 - check: no_out_of_scope_writes
-Never edit a file outside the active task's scope contract.
+Nunca edites un archivo fuera del contrato de alcance de la tarea activa.
 
 ## done/tests-pass
 - category: definition_of_done
 - check: tests_pass
-A task is done only when every acceptance command exits zero.
+Una tarea está terminada solo cuando cada comando de aceptación sale con cero.
 
 ## uncertainty/open-question-note
 - category: uncertainty
 - check: opened_question_when_unsure
-When confidence is below threshold, open a question note instead of guessing.
+Cuando la confianza esté por debajo del umbral, abre una nota de pregunta en lugar de adivinar.
 
 ## approval/new-dependency
 - category: approval
 - check: new_dependency_approved
-Adding a runtime dependency requires explicit human approval.
+Añadir una dependencia de runtime requiere aprobación humana explícita.

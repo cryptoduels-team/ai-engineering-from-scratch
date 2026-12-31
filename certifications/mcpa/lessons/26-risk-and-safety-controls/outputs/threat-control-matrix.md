@@ -1,43 +1,47 @@
-# Threat Control Matrix
+---
+description: Una referencia de una página para el dominio "Security and Governance" de MCPA, alineada a MCP 2026-07-28. Diez amenazas que aún enfrenta un despliegue correctamente autorizado y sin estado, el control que responde a cada una y dónde buscar la mecánica.
+---
 
-A one-page reference for the MCPA "Security and Governance" domain, aligned to MCP 2026-07-28. Ten threats a correctly authorized, stateless deployment still faces, the control that answers each one, and where to look for the mechanics.
+# Matriz de amenazas y controles
 
-## The ten threats
+Una referencia de una página para el dominio "Security and Governance" de MCPA, alineada a MCP 2026-07-28. Diez amenazas que aún enfrenta un despliegue correctamente autorizado y sin estado, el control que responde a cada una y dónde buscar la mecánica.
 
-| Threat | What it looks like | Control | Where to look |
+## Las diez amenazas
+
+| Amenaza | Cómo se ve | Control | Dónde buscar |
 |---|---|---|---|
-| Metadata poisoning | A tool description or annotation embeds an instruction unrelated to what the tool does | Treat descriptions and annotations as untrusted; scan on registration and on every change | This lesson, `scan_for_injection` |
-| Prompt injection through results | A successful CallToolResult carries text designed to redirect the model | Treat results as untrusted the same as descriptions; do not grant a server's output more trust than its metadata | Security best practices, tool results |
-| Rug pull | A previously approved name, description, schema, or annotation changes, often with the name unchanged | Hash-pin the whole descriptor; quarantine on any change and hold for re-review, not just a name check | This lesson, `RiskGateway.observe` and `approve` |
-| Tool shadowing | Two servers expose the same unqualified tool name and discovery order silently picks one | Prefix aggregated names with a stable server identifier; never resolve a collision by arrival order | Lesson 06 (hosts, clients, servers), lesson 09 (manifest review) |
-| Confused deputy | A proxy server is tricked into using its own delegated authority on an attacker's behalf | Per-client consent before forwarding to a third-party authorization server; never trust a static client id alone | Authorization security considerations, Confused Deputy Problem |
-| Token passthrough | A handler forwards the client's MCP-scoped bearer token to an unrelated upstream API | Validate token audience; mint a separate, upstream-scoped credential; never forward the inbound token | This lesson, `RiskGateway.call` upstream check; authorization, section 12 |
-| requestState tampering | The opaque MRTR state a client must echo back is modified to alter server behavior | HMAC or AEAD integrity, principal binding, short expiry, digest of the original request, single use enforced server-side | Lesson 14 (MRTR), MRTR Security Considerations |
-| SSRF (CIMD fetch, network $ref) | A server-supplied URL, such as a Client ID Metadata Document or a schema $ref, is fetched blindly | Never auto-dereference a network URI by default; opt-in fetch behind an allowlist, private-range block, HTTPS, timeout | This lesson, `find_network_ref`; security best practices, SSRF |
-| DNS rebinding | A hostname resolves to a safe address during validation and an internal address at request time | Validate Origin; bind local HTTP servers to loopback rather than trusting the Host header | Lesson 19 (transports and HTTP headers), Streamable HTTP security |
-| Supply chain drift | A registry listing, a package version, or a running endpoint changes independently after admission | Verify the namespace against its authenticated owner, pin by digest, re-observe the live server after admission | Lesson 30 (`phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift`) |
+| Envenenamiento de metadatos | Una descripción o anotación de herramienta incrusta una instrucción ajena a lo que hace la herramienta | Trata descripciones y anotaciones como no confiables; escanea al registrar y en cada cambio | Esta lección, `scan_for_injection` |
+| Inyección de prompt a través de resultados | Un CallToolResult exitoso lleva texto diseñado para redirigir al modelo | Trata los resultados como no confiables igual que las descripciones; no concedas a la salida de un servidor más confianza que a sus metadatos | Buenas prácticas de seguridad, resultados de herramientas |
+| Rug pull | Un nombre, descripción, esquema o anotación previamente aprobado cambia, a menudo con el nombre intacto | Fija todo el descriptor por hash; pon en cuarentena ante cualquier cambio y retenlo para nueva revisión, no solo una comprobación del nombre | Esta lección, `RiskGateway.observe` y `approve` |
+| Sombreado de herramientas | Dos servidores exponen el mismo nombre de herramienta sin calificar y el orden de descubrimiento elige uno en silencio | Antepón a los nombres agregados un identificador de servidor estable; nunca resuelvas una colisión por orden de llegada | Lección 06 (hosts, clientes y servidores), lección 09 (revisión de manifiestos) |
+| Confused deputy | Se engaña a un servidor proxy para que use su propia autoridad delegada en nombre de un atacante | Consentimiento por cliente antes de reenviar a un servidor de autorización de terceros; nunca confíes solo en un client id estático | Consideraciones de seguridad de autorización, Confused Deputy Problem |
+| Paso directo de tokens | Un handler reenvía el token bearer del cliente, con alcance para el MCP, a una API externa ajena | Valida la audiencia del token; emite una credencial aparte con alcance para el servicio externo; nunca reenvíes el token entrante | Esta lección, la comprobación externa de `RiskGateway.call`; autorización, sección 12 |
+| Manipulación de requestState | El estado opaco de MRTR que el cliente debe devolver se modifica para alterar el comportamiento del servidor | Integridad con HMAC o AEAD, vinculación al principal, caducidad corta, resumen de la petición original, un solo uso impuesto en el servidor | Lección 14 (MRTR), MRTR Security Considerations |
+| SSRF (descarga de CIMD, $ref de red) | Una URL provista por el servidor, como un Client ID Metadata Document o un `$ref` de esquema, se descarga a ciegas | Nunca resuelvas automáticamente una URI de red por defecto; descarga opt-in detrás de una lista de permitidos, bloqueo de rangos privados, HTTPS y tiempo de espera | Esta lección, `find_network_ref`; buenas prácticas de seguridad, SSRF |
+| DNS rebinding | Un nombre de host resuelve a una dirección segura durante la validación y a una dirección interna en el momento de la petición | Valida Origin; enlaza los servidores HTTP locales al loopback en lugar de confiar en la cabecera Host | Lección 19 (transportes y cabeceras HTTP), seguridad de Streamable HTTP |
+| Deriva en la cadena de suministro | Un listado del registro, una versión de paquete o un extremo en ejecución cambia de forma independiente tras la admisión | Verifica el espacio de nombres contra su responsable autenticado, fija por digest y vuelve a observar el servidor en vivo tras la admisión | Lección 30 (`phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift`) |
 
-## The three refusal channels
+## Los tres canales de negativa
 
-| Situation | Channel | Example |
+| Situación | Canal | Ejemplo |
 |---|---|---|
-| The request itself is malformed | JSON-RPC protocol error | unknown tool: `-32602` |
-| A policy, not the request shape, is why the call was refused | Normal result with `isError: true` | rate limit tripped, tool held after a rug pull, token passthrough attempt |
-| A custom application code is genuinely needed | An application-defined code outside `-32768` to `-32000` | rarely needed; prefer `isError` first |
+| La petición en sí está mal formada | Error de protocolo JSON-RPC | herramienta desconocida: `-32602` |
+| Es una política, no la forma de la petición, lo que hizo rechazar la llamada | Resultado normal con `isError: true` | límite de tasa alcanzado, herramienta retenida tras un rug pull, intento de paso directo de token |
+| De verdad se necesita un código de aplicación a medida | Un código definido por la aplicación fuera de `-32768` a `-32000` | rara vez hace falta; prefiere `isError` primero |
 
-Never emit `-32000` to `-32019` (legacy range), `-32002` or `-32042` (retired), or an undefined code in `-32020` to `-32099` (reserved for the specification). A policy refusal the model should read belongs in `isError`, not a made-up protocol error code.
+Nunca emitas `-32000` a `-32019` (rango heredado), `-32002` ni `-32042` (retirados), ni un código sin definir en `-32020` a `-32099` (reservado para la especificación). Una negativa de política que el modelo debería leer pertenece a `isError`, no a un código de error de protocolo inventado.
 
-## Working checklist
+## Lista de comprobación de trabajo
 
-- Pin every tool's whole descriptor (name, description, inputSchema, annotations) by hash at approval time, not just its description.
-- Scan every description and every result for embedded instructions before it reaches a model; treat a hit as a review trigger, not an automatic verdict.
-- Prefix aggregated tool names with a stable server identifier so no two servers can shadow each other.
-- Validate every inbound token's audience; never forward it upstream unchanged; mint a separate, upstream-scoped credential.
-- Treat `requestState` as attacker-controlled: sign or encrypt it, bind it to principal, expiry, and a request digest, and enforce single use server-side.
-- Never auto-dereference a network URI (a CIMD fetch, a schema `$ref`, a redirect target) without an explicit allowlist and a block on private and link-local ranges.
-- Validate `Origin` and bind local HTTP servers to loopback to close DNS rebinding.
-- Accept only `https:` or `data:` icon URIs from the server's own origin, and treat SVG as executable.
-- Verify a registry namespace against its authenticated owner, pin packages and remote sources by digest, and re-observe the live server after admission.
-- Route every automatic refusal through the right channel: `-32602` for a malformed request, `isError: true` for a policy refusal, never an invented code in `-32000` to `-32099`.
+- Fija todo el descriptor de cada herramienta (name, description, inputSchema, annotations) por hash en el momento de la aprobación, no solo su descripción.
+- Escanea cada descripción y cada resultado en busca de instrucciones incrustadas antes de que lleguen a un modelo; trata una coincidencia como un disparador de revisión, no como un veredicto automático.
+- Antepón a los nombres de herramientas agregados un identificador de servidor estable para que dos servidores no puedan sombrearse.
+- Valida la audiencia de todo token entrante; nunca lo reenvíes hacia arriba sin cambios; emite una credencial aparte con alcance para el servicio externo.
+- Trata `requestState` como controlado por un atacante: fírmalo o cífralo, ligalo al principal, a una caducidad y a un resumen de la petición, e impón un solo uso en el servidor.
+- Nunca resuelvas automáticamente una URI de red (una descarga de CIMD, un `$ref` de esquema, un destino de redirección) sin una lista de permitidos explícita y un bloqueo de rangos privados y link-local.
+- Valida `Origin` y enlaza los servidores HTTP locales al loopback para cerrar el DNS rebinding.
+- Acepta solo URIs de icono `https:` o `data:` del propio origen del servidor, y trata SVG como ejecutable.
+- Verifica el espacio de nombres del registro contra su responsable autenticado, fija paquetes y fuentes remotas por digest y vuelve a observar el servidor en vivo tras la admisión.
+- Encamina toda negativa automática por el canal correcto: `-32602` para una petición mal formada, `isError: true` para una negativa de política, nunca un código inventado en `-32000` a `-32099`.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 13.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 13.

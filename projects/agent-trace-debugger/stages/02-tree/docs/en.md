@@ -1,54 +1,54 @@
-# Validate parent relationships
+# Valida las relaciones entre padres e hijos
 
-Stage 2 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 2 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-A child span must reference an existing parent and fit inside the parent interval. Check every ancestor chain for cycles and reject duplicate ids. Multiple roots are allowed because a trace can contain overlapping independent runs. Validation happens before aggregation so corrupted graphs cannot produce convincing charts.
+Un span hijo debe referenciar un padre existente y caber dentro del intervalo del padre. Revisa cada cadena de ancestros en busca de ciclos y rechaza ids duplicados. Se permiten varias raíces porque una traza puede contener ejecuciones independientes superpuestas. La validación ocurre antes de la agregación para que los grafos corruptos no puedan producir gráficos convincentes.
 
-The boundary for this stage is `validateTree`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `validateTree`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-The root runs 0..100 and childA runs 10..80. A childB ending 110 violates containment even though each individual interval has a nonnegative duration. A->B->A violates ancestry even if every time is identical.
+La raíz corre de 0 a 100 y childA de 10 a 80. Un childB que termina en 110 viola la contención aunque cada intervalo individual tenga duración no negativa. A->B->A viola la ascendencia aunque todos los tiempos sean idénticos.
 
 ```figure
 pj-agent-trace-debugger-2
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `validateTree` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `validateTree` en tu `main.ts` del espacio de trabajo. Lee los tipos exportados de la referencia solo después de intentar el contrato. Conserva los nombres públicos del starter para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función central; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del starter. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Build an id map before walking ancestors. A fresh visited set per span catches cycles without confusing an ancestor shared by two valid children.
+Construye un mapa de ids antes de recorrer los ancestros. Un conjunto de visitados nuevo por cada span detecta ciclos sin confundir a un ancestro compartido por dos hijos válidos.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py agent-trace-debugger --init learning-artifacts/agent-trace-debugger`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py agent-trace-debugger --init learning-artifacts/agent-trace-debugger`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py agent-trace-debugger --stage 2 --path learning-artifacts/agent-trace-debugger --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/agent-trace-debugger
 node cli.ts --input samples/trace.jsonl --baseline samples/before.jsonl --output trace.html --json trace.json
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Create two independent roots that overlap. They are valid; stage 3 must merge their time intervals instead of summing wall time.
-
-
+Crea dos raíces independientes que se superpongan. Son válidas; la etapa 3 debe fusionar sus intervalos de tiempo en lugar de sumar el tiempo de reloj de pared.
 
 
-## References
+
+
+## Referencias
 
 [OpenTelemetry traces concepts](https://opentelemetry.io/docs/concepts/signals/traces/)
 [Node test runner](https://nodejs.org/api/test.html)

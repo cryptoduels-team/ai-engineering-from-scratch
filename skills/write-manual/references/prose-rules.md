@@ -1,63 +1,63 @@
-# Prose rules
+# Reglas de prosa
 
-A manual uses limits from Simplified Technical English. The audit checks each limit on every prose span: paragraphs, list items, table cells, takeaways, figure claims, figure captions, and listing notes. Quotes, inline code, fenced code, and citations are exempt.
+Un manual usa los límites del inglés técnico simplificado. La auditoría comprueba cada límite en cada tramo de prosa: párrafos, elementos de lista, celdas de tabla, conclusiones, afirmaciones de figura, pies de figura y notas de listado. Las citas, el código en línea, el código cercado y las referencias están exentos.
 
-## Voice
+## Voz
 
-- Write to one reader, in the second person, about the mechanism.
-- Start each section from a situation the reader has been in.
-- Define a term once, use it the same way everywhere, and add it to the glossary.
-- Keep one topic per paragraph.
+- Escríbele a un solo lector, en segunda persona, sobre el mecanismo.
+- Empieza cada sección desde una situación en la que el lector haya estado.
+- Define un término una vez, úsalo igual en todas partes y añádelo al glosario.
+- Un tema por párrafo.
 
-## Limits
+## Límites
 
-| Span | Limit |
+| Tramo | Límite |
 |---|---|
-| sentence | at most 25 words |
-| thesis | one sentence, at most 30 words |
-| figure claim | one sentence, at most 28 words, ends with a period |
-| takeaway | an instruction, at most 20 words |
-| paragraph | at most 6 sentences |
+| frase | 25 palabras como máximo |
+| tesis | una frase, 30 palabras como máximo |
+| afirmación de figura | una frase, 28 palabras como máximo, termina en punto |
+| conclusión | una instrucción, 20 palabras como máximo |
+| párrafo | 6 frases como máximo |
 
-A word is a run of letters, digits, or the characters `$ % . ' / -`. Inline code counts as one word. Citations count as zero words.
+Una palabra es una secuencia de letras, dígitos o los caracteres `$ % . ' / -`. El código en línea cuenta como una palabra. Las referencias cuentan como cero palabras.
 
-## Banned forms
+## Formas prohibidas
 
-- No semicolons. Split the sentence.
-- No em dashes and no en dashes. Use a colon, a comma, or a period.
-- No contractions, such as `don't`, `it's`, or `you're`.
-- No `may` at all. Use "can", or state the condition.
-- No filler intensifiers: `crucially`, `importantly`, `notably`, `ultimately`, `essentially`, `fundamentally`.
-- No inflation: `game-changing`, `paradigm`, `pivotal`, `groundbreaking`, `revolutionary`, `unprecedented`, `cutting-edge`.
-- No phrases that avoid "is" or "has": `serves as`, `stands as`, `acts as a testament`, `underscores`, `highlights the`.
-- No staged run-ups, such as `here's why` or `here's the thing`.
-- No sentence shaped as `not X but Y`. State what is true.
+- Sin puntos y coma. Divide la frase.
+- Sin rayas ni semirrayas. Usa dos puntos, una coma o un punto.
+- Sin contracciones, como `don't`, `it's` o `you're`.
+- Sin `may` en absoluto. Usa «can» o enuncia la condición.
+- Sin intensificadores de relleno: `crucially`, `importantly`, `notably`, `ultimately`, `essentially`, `fundamentally`.
+- Sin inflación: `game-changing`, `paradigm`, `pivotal`, `groundbreaking`, `revolutionary`, `unprecedented`, `cutting-edge`.
+- Sin frases que eviten «is» o «has»: `serves as`, `stands as`, `acts as a testament`, `underscores`, `highlights the`.
+- Sin preámbulos escenificados, como `here's why` o `here's the thing`.
+- Sin frases con forma `not X but Y`. Di lo que es verdad.
 
-## Banned words
+## Palabras prohibidas
 
-Each row lists the words and what to write instead.
+Cada fila lista las palabras y qué escribir en su lugar.
 
-| Words | Write instead |
+| Palabras | Escribe en su lugar |
 |---|---|
-| `wire`, `wires`, `wired`, `wiring` | the real thing: the request, the response, the stream, the network |
-| `stick`, `sticky`, `stuck` | stay, remain, or keep |
-| `glue`, `plumbing`, `knob`, `gotcha`, `footgun` | the code, the setting, or the defect |
-| `under the hood`, `escape hatch`, `sharp edge`, `first-class`, `out of the box`, `heavy lifting`, `moving parts`, `sweet spot`, `deep dive` | plain words |
-| `boil down`, `spin up`, `kick off`, `bake in`, `fall back`, `fallback` | one plain verb |
-| `gate`, `surface`, `front` (as verbs), `land`, `ship`, `fan out`, `catch` | a plain verb. Do not use a noun or a metaphor as a verb. |
-| `in flight`, `out of band`, `bare`, `hand off`, `hand over`, `hand to`, `handoff` | concrete words: outside the protocol, plain, send, give |
-| `delve`, `robust`, `seamless`, `crucial`, `comprehensive`, `landscape`, `tapestry`, `testament` | a plain word |
-| `furthermore`, `moreover`, `leverage`, `additionally`, `actually`, `foster`, `garner`, `intricate` | a plain word |
-| `meticulous`, `quietly`, `showcase`, `underscore`, `vibrant`, `enhance`, `interplay`, `align with` | a plain word |
-| `enduring`, `bolster`, `highlight`, `valuable`, `journey`, `unlock`, `supercharge` | a plain word |
+| `wire`, `wires`, `wired`, `wiring` | la cosa real: the request, the response, the stream, the network |
+| `stick`, `sticky`, `stuck` | stay, remain o keep |
+| `glue`, `plumbing`, `knob`, `gotcha`, `footgun` | the code, the setting o the defect |
+| `under the hood`, `escape hatch`, `sharp edge`, `first-class`, `out of the box`, `heavy lifting`, `moving parts`, `sweet spot`, `deep dive` | palabras llanas |
+| `boil down`, `spin up`, `kick off`, `bake in`, `fall back`, `fallback` | un verbo llano |
+| `gate`, `surface`, `front` (como verbos), `land`, `ship`, `fan out`, `catch` | un verbo llano. No uses un sustantivo ni una metáfora como verbo. |
+| `in flight`, `out of band`, `bare`, `hand off`, `hand over`, `hand to`, `handoff` | palabras concretas: outside the protocol, plain, send, give |
+| `delve`, `robust`, `seamless`, `crucial`, `comprehensive`, `landscape`, `tapestry`, `testament` | una palabra llana |
+| `furthermore`, `moreover`, `leverage`, `additionally`, `actually`, `foster`, `garner`, `intricate` | una palabra llana |
+| `meticulous`, `quietly`, `showcase`, `underscore`, `vibrant`, `enhance`, `interplay`, `align with` | una palabra llana |
+| `enduring`, `bolster`, `highlight`, `valuable`, `journey`, `unlock`, `supercharge` | una palabra llana |
 
-The checks match each word with all its endings, so `gated`, `ships`, and `landing` fail too. Name the real action, such as `the operator approves the deploy outside the protocol`.
+Las comprobaciones emparejan cada palabra con todas sus terminaciones, así que `gated`, `ships` y `landing` también fallan. Nombra la acción real, como `el operador aprueba el despliegue fuera del protocolo`.
 
-## Rewrite patterns
+## Patrones de reescritura
 
-| Instead of | Write |
+| En lugar de | Escribe |
 |---|---|
-| `The server may close the stream.` | `The server can close the stream.` or `The server closes the stream when the job ends.` |
+| `The server may close the stream.` | `The server can close the stream.` o `The server closes the stream when the job ends.` |
 | `The client sends a cancel; the server ignores it.` | `The client sends a cancel. The server ignores it.` |
 | `Errors surface in the response.` | `The response holds the errors.` |
 | `This ships in 1.0.` | `Version 1.0 adds this.` |

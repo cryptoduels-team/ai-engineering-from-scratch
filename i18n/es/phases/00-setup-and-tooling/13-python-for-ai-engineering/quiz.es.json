@@ -1,0 +1,78 @@
+{
+  "lesson": "13-python-for-ai-engineering",
+  "title": "Python para ingeniería de IA",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Ejecutas un script de entrenamiento dos veces y obtienes una puntuación de prueba diferente en cada ocasión. ¿Qué cambio hace que la división entre entrenamiento y prueba sea la misma en cada ejecución?",
+      "options": [
+        "Usa una fracción de prueba mayor para la división",
+        "Baraja los índices con random.Random(42)",
+        "Llama a random.shuffle dos veces en lugar de una",
+        "Convierte la lista del conjunto de datos en una tupla primero"
+      ],
+      "correct": 1,
+      "explanation": "Un generador con una semilla fija produce la misma secuencia en cada ejecución. Así, el orden barajado y la división se mantienen iguales. Los demás cambios dejan el barajado al azar o no tienen efecto sobre el orden."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué devuelve una llamada a una función generadora?",
+      "options": [
+        "Un objeto generador que ejecuta el cuerpo en cada llamada a next()",
+        "Una lista que contiene todos los valores que la función produce",
+        "El primer valor que produce la función y luego se detiene",
+        "None, porque el cuerpo de la función no tiene una sentencia return"
+      ],
+      "correct": 0,
+      "explanation": "La llamada no ejecuta nada del cuerpo. Devuelve un objeto generador. Cada llamada a next() ejecuta el cuerpo hasta el siguiente yield y se pausa allí."
+    },
+    {
+      "stage": "check",
+      "question": "La llamada batches(range(10), 4) usa el valor predeterminado drop_last=False. ¿Qué tamaños de lote da?",
+      "options": [
+        "2, 4, 4",
+        "4, 4, 2",
+        "4, 4, 4",
+        "4, 4"
+      ],
+      "correct": 1,
+      "explanation": "islice toma hasta cuatro elementos a la vez. Diez elementos dan dos lotes completos y un último lote de dos elementos. Con drop_last=True, el generador elimina el último lote."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué un producto punto en Python puro sobre un millón de flotantes es mucho más lento que el producto punto de NumPy?",
+      "options": [
+        "Los flotantes de Python tienen menos precisión que los valores float64 de NumPy",
+        "El bucle for hace una copia completa de la lista en cada pasada",
+        "El intérprete hace comprobaciones de tipo y crea objetos por cada elemento",
+        "La función zip() ordena ambas listas de entrada antes de emparejar los elementos"
+      ],
+      "correct": 2,
+      "explanation": "Ambas versiones hacen la misma aritmética con flotantes de 64 bits. El bucle de Python ejecuta unas diez instrucciones de bytecode por elemento y crea un objeto float por cada resultado. NumPy ejecuta un único bucle compilado sobre valores en bruto de 8 bytes."
+    },
+    {
+      "stage": "post",
+      "question": "La función def add(item, bucket=[]) añade item a bucket y devuelve bucket. Llamas a add(1) y luego a add(2). ¿Qué devuelve la segunda llamada?",
+      "options": [
+        "[1]",
+        "[2, 1]",
+        "[2]",
+        "[1, 2]"
+      ],
+      "correct": 3,
+      "explanation": "Python evalúa la lista por defecto una sola vez, cuando ejecuta la sentencia def. Ambas llamadas añaden elementos a esa misma lista. Usa None como valor por defecto y crea la lista dentro de la función."
+    },
+    {
+      "stage": "post",
+      "question": "Estandarizas las características antes de entrenar un modelo. ¿De dónde deben provenir las medias y las desviaciones estándar?",
+      "options": [
+        "Solo el conjunto de entrenamiento",
+        "Solo el conjunto de prueba",
+        "Cada mini-batch por separado",
+        "Los conjuntos de entrenamiento y de prueba juntos"
+      ],
+      "correct": 0,
+      "explanation": "Las estadísticas del conjunto de prueba introducen información de la prueba en el entrenamiento, y entonces la puntuación de la prueba resulta demasiado alta. Calcúlalas con el conjunto de entrenamiento y aplica los mismos valores al conjunto de prueba."
+    }
+  ]
+}

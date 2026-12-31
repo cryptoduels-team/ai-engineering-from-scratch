@@ -1,6 +1,6 @@
 # Human in the loop: HumanInTheLoopMiddleware, batched y per call
 
-> `HumanInTheLoopMiddleware` pausa llamadas a herramientas para revisión, y el modo `per_call` es la elección segura, porque el modo batched deja que una edición cambie de herramienta y un middleware que salta se salte la revisión.
+> `HumanInTheLoopMiddleware` pausa llamadas a herramientas para revisión, y `per_call` es el modo seguro: batched deja que una edición cambie de herramienta y se salte la revisión.
 
 Tu agente puede enviar correo y borrar archivos, y una persona debe aprobar cada una de esas llamadas antes de que corra. Agregas un middleware con una lista de nombres de herramientas. El revisor edita una llamada para que apunte a una herramienta distinta, y en un modo esa herramienta corre. En el otro modo la misma edición lanza un error.
 
@@ -39,7 +39,7 @@ Una herramienta que no está en el mapa corre sin pausa. El middleware pausa con
 
 **Modo batched:** el `interrupt_mode` por defecto. Un interrupt sostiene todas las llamadas pausadas de un mensaje del modelo, y una reanudación responde todas en orden.
 
-El kit le pidió a Qwen3 4B que llamara `add` y `lookup_order` en una sola respuesta, y lo hizo. El run pausó con un interrupt. Su valor lista las llamadas y las decisiones que cada una permite:
+El kit le pidió a Qwen3 4B que llamara `add` y `lookup_order` en una sola respuesta, y lo hizo. La ejecución pausó con un interrupt. Su valor lista las llamadas y las decisiones que cada una permite:
 
 ```listing
 title: un interrupt para dos llamadas
@@ -82,7 +82,7 @@ interrupts:
       ]
 ```
 
-Mientras el run espera, `next` es `HumanInTheLoopMiddleware.after_model`. La reanudación envía una lista de decisiones, una por cada llamada, en el orden de `action_requests`. El kit editó `add` a 20 y 30, y rechazó `lookup_order`:
+Mientras la ejecución espera, `next` es `HumanInTheLoopMiddleware.after_model`. La reanudación envía una lista de decisiones, una por cada llamada, en el orden de `action_requests`. El kit editó `add` a 20 y 30, y rechazó `lookup_order`:
 
 ```listing
 title: la reanudación para dos llamadas en modo batched
@@ -134,7 +134,7 @@ lang: python
     agent = create_agent(m, tools=[add], middleware=[HumanInTheLoopMiddleware(interrupt_on={"add": True}, interrupt_mode="per_call")], checkpointer=InMemorySaver())
 ```
 
-El modelo pidió `add` dos veces en una respuesta, para 2 y 3, y para 4 y 5. El run pausó con dos interrupts, y `next` fue `["tools", "tools"]`. Cada interrupt nombra una llamada:
+El modelo pidió `add` dos veces en una respuesta, para 2 y 3, y para 4 y 5. La ejecución pausó con dos interrupts, y `next` fue `["tools", "tools"]`. Cada interrupt nombra una llamada:
 
 ```listing
 title: el interrupt para la primera llamada
@@ -172,7 +172,7 @@ note: Una definición del schema del primer interrupt.
         },
 ```
 
-El kit reanudó con un mapa de cada interrupt id a su decisión: aprobar la primera llamada, rechazar la segunda. El primer `add` devolvió `5`, y el segundo recibió el motivo con status `error`. El modelo no reportó el 5. Respondió `I see that the tool call was rejected.` y ofreció intentarlo de nuevo. Una respuesta que el schema rechaza lanza, y el run sigue esperando. El kit permitió solo `approve` en una herramienta y envió `reject`:
+El kit reanudó con un mapa de cada interrupt id a su decisión: aprobar la primera llamada, rechazar la segunda. El primer `add` devolvió `5`, y el segundo recibió el motivo con status `error`. El modelo no reportó el 5. Respondió `I see that the tool call was rejected.` y ofreció intentarlo de nuevo. Una respuesta que el schema rechaza lanza, y la ejecución sigue esperando. El kit permitió solo `approve` en una herramienta y envió `reject`:
 
 ```listing
 title: una decisión fuera de las decisiones permitidas
@@ -197,21 +197,21 @@ caption: Lee cada fila a través de las dos columnas. Las filas son la pausa, la
 
 ## Lo que encontró el lab
 
-**Medimos** el middleware en el guest del servidor x86 en 25 casos de modelo, 3 runs de cada uno. El modelo fue Qwen3 4B en Ollama (temperature 0, seed 42). Los casos de grafo G1 y G2 no tienen modelo y vienen del Mac. Las herramientas eran `send_email` y `delete_file`, ambas bajo revisión.
+**Medimos** el middleware en el guest del servidor x86 en 25 casos de modelo, 3 ejecuciones de cada uno. El modelo fue Qwen3 4B en Ollama (temperature 0, seed 42). Los casos de grafo G1 y G2 no tienen modelo y vienen del Mac. Las herramientas eran `send_email` y `delete_file`, ambas bajo revisión.
 
-Cada inicio y cada reanudación corrió en un proceso nuevo contra `SqliteSaver`, así que cada reanudación fue un reinicio. Los 3 runs de cada caso dieron los mismos runs de herramientas. [La figura](#fig-6-5b) muestra cada run.
+Cada inicio y cada reanudación corrió en un proceso nuevo contra `SqliteSaver`, así que cada reanudación fue un reinicio. Las 3 ejecuciones de cada caso dieron las mismas ejecuciones de herramientas. [La figura](#fig-6-5b) muestra cada ejecución.
 
 ```figure
 id: fig-6-5b
 kind: chart
 title: runs de herramientas en cada caso de aprobación
 claim: Cada caso dio los mismos runs de herramientas en 3 de 3 runs, y solo los casos batched corrieron una herramienta que ninguna aprobación permitía.
-caption: Lee una columna por cada uno de los 22 casos de middleware. Los casos de grafo y de reanudación estricta G1 a G3, S1 y S2 no están dibujados. Cada punto es un run en el guest del servidor x86. Un punto en la línea es un run cuyas herramientas coincidieron con las decisiones, y un punto rosa corrió una herramienta que ninguna aprobación permitía. De capture/lab/summary/approvals-x86.json.
+caption: Lee una columna por cada uno de los 22 casos de middleware. Los casos de grafo y de reanudación estricta G1 a G3, S1 y S2 no están dibujados. Cada punto es un run en el guest del servidor x86. Un punto en la línea es un run cuyas herramientas coincidieron con las decisiones, y un punto rosa corrió una herramienta no permitida. De capture/lab/summary/approvals-x86.json.
 ```
 
-La línea gris de la figura es el número de runs de herramientas que el revisor permitió en cada caso. El código de la figura sostiene estos conteos como constantes. Vienen de las decisiones en la tabla de abajo y de los scripts de casos en `capture/lab/T07-approvals-x86/`. Los casos tienen códigos cortos. `B` es batched, `P` es per call, `J` agrega un middleware que salta a `tools`, y `G` es un grafo plano.
+La línea gris de la figura es el número de ejecuciones de herramientas que el revisor permitió en cada caso. El código de la figura sostiene estos conteos como constantes. Vienen de las decisiones en la tabla de abajo y de los scripts de casos en `capture/lab/T07-approvals-x86/`. Los casos tienen códigos cortos. `B` es batched, `P` es per call, `J` agrega un middleware que salta a `tools`, y `G` es un grafo plano.
 
-| Caso | Lo que hizo el revisor | Resultado, en 3 de 3 runs |
+| Caso | Lo que hizo el revisor | Resultado, en 3 de 3 ejecuciones |
 |---|---|---|
 | B2, P2 | editar los argumentos de `send_email` | solo corrió la llamada editada |
 | B3 | editar `send_email` en una llamada de `delete_file` | corrió `delete_file` |
@@ -237,7 +237,7 @@ Dos issues más viejos no se reprodujeron. El issue langchain#33787 dijo que una
 
 ## La configuración segura
 
-Estos ajustes mantuvieron cada revisión en su lugar en los runs del lab:
+Estos ajustes mantuvieron cada revisión en su lugar en las ejecuciones del lab:
 
 1. Fija `interrupt_mode="per_call"`, así una edición se queda en su herramienta y un jump a `tools` no se salta la revisión.
 2. Usa un checkpointer que sobreviva un reinicio, como `SqliteSaver` o `PostgresSaver`.
@@ -248,7 +248,7 @@ Estos ajustes mantuvieron cada revisión en su lugar en los runs del lab:
 
 Agent Chat UI responde solo aprobaciones batched, y un mensaje escrito cierra una aprobación pendiente como un éxito. Mira [la sección del chat UI](#s-agent-chat-ui-in-front-of-langgraph-dev).
 
-Las docs también advierten sobre una respuesta inválida entre varias enviadas juntas. Las herramientas de las respuestas válidas pueden correr mientras sus interrupts aún se ven pendientes, y una segunda respuesta las corre dos veces {{docs oss/python/langchain/human-in-the-loop}}. Así que responde un interrupt a la vez, y haz que los efectos secundarios sean idempotentes. Después de una reanudación combinada fallida, comprueba qué hicieron las herramientas antes de enviar la respuesta de nuevo. El lab no corrió ese caso, ni ningún caso con `PostgresSaver`. Ambos vienen en la próxima edición, con los otros ítems abiertos de [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
+Las docs también advierten sobre una respuesta inválida entre varias enviadas juntas. Las herramientas de respuestas válidas pueden correr mientras sus interrupts aún se ven pendientes, y una segunda respuesta las corre dos veces {{docs oss/python/langchain/human-in-the-loop}}. Así que responde un interrupt a la vez, y haz que los efectos secundarios sean idempotentes. Después de una reanudación combinada fallida, comprueba qué hicieron las herramientas antes de enviar la respuesta de nuevo. El lab no corrió ese caso, ni ningún caso con `PostgresSaver`. Ambos vienen en la próxima edición, con los otros ítems abiertos de [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
 ```takeaways
 - Fija interrupt_mode="per_call" en todo agente nuevo con revisión.

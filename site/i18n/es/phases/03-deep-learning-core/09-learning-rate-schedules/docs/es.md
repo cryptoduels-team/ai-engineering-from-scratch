@@ -2,10 +2,10 @@
 
 > La tasa de aprendizaje es el hiperparámetro más importante, con diferencia. No la arquitectura. No el tamaño del dataset. No la función de activación. La tasa de aprendizaje. Si no vas a ajustar nada más, ajusta esta.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Lección 03.06 (Optimizadores), Lección 03.08 (Inicialización de pesos)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Lección 03.06 (Optimizadores), Lección 03.08 (Inicialización de pesos)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -22,7 +22,7 @@ La tasa de aprendizaje óptima no es una constante. Cambia durante el entrenamie
 
 Cada modelo importante publicado en los últimos tres años usa una programación de tasa de aprendizaje. Llama 3 usó un lr pico de 3e-4 con 2000 pasos de warmup y decaimiento coseno hasta 3e-5. GPT-3 usó lr=6e-4 con warmup a lo largo de 375 millones de tokens. No son decisiones arbitrarias. Son el resultado de barridos extensivos de hiperparámetros que costaron millones de dólares.
 
-Necesitas entender las programaciones porque los valores por defecto no funcionarán para tu problema. Cuando haces fine-tuning de un modelo preentrenado, la programación correcta es distinta a la de entrenar desde cero. Cuando aumentas el tamaño de batch, el período de warmup tiene que cambiar. Cuando el entrenamiento se rompe en el paso 10.000, necesitas saber si es un problema de programación o de otra cosa.
+Necesitas entender las programaciones porque los valores por defecto no funcionarán para tu problema. Cuando haces un ajuste fino de un modelo preentrenado, la programación correcta es distinta a la de entrenar desde cero. Cuando aumentas el tamaño de batch, el período de warmup tiene que cambiar. Cuando el entrenamiento se rompe en el paso 10.000, necesitas saber si es un problema de programación o de otra cosa.
 
 ## El concepto
 
@@ -41,7 +41,7 @@ Rara vez es óptima. O es demasiado alta para el final del entrenamiento (oscila
 El enfoque de la vieja escuela, de la época de ResNet. Reduce la tasa de aprendizaje por un factor (normalmente 10x) en épocas fijas.
 
 ```math
-\text{lr}(t) = \text{lr}_0 \cdot \gamma^{\lfloor \text{epoch} / \text{step\_size} \rfloor}
+\text{lr}(t) = \text{lr}_0 \cdot \gamma^{\lfloor \text{época} / \text{tamaño\_paso} \rfloor}
 ```
 
 Donde $\gamma = 0.1$ y step_size = 30 significa: el lr cae 10x cada 30 épocas. ResNet-50 usaba esto -- lr=0.1, con reducción de 10x en las épocas 30, 60 y 90.
@@ -69,7 +69,7 @@ Adam y otros optimizadores adaptativos mantienen estimaciones móviles de la med
 El warmup corrige esto. Empieza con una tasa de aprendizaje diminuta (a menudo lr_max / warmup_steps o incluso cero) y auméntala linealmente hasta $\text{lr}_{\max}$ durante los primeros $N$ pasos. Para cuando alcanzas la tasa de aprendizaje completa, las estadísticas de Adam ya se han estabilizado.
 
 ```math
-\text{lr}(t) = \text{lr}_{\max} \cdot \frac{t}{\text{warmup\_steps}} \quad \text{for } t < \text{warmup\_steps}
+\text{lr}(t) = \text{lr}_{\max} \cdot \frac{t}{\text{pasos\_calentamiento}} \quad \text{para } t < \text{pasos\_calentamiento}
 ```
 
 Warmup típico: 1-5% del total de pasos de entrenamiento. Llama 3 entrenó con ~1.8 billones de tokens y hizo warmup durante 2000 pasos. GPT-3 hizo warmup a lo largo de 375 millones de tokens.
@@ -95,8 +95,8 @@ El descubrimiento de Leslie Smith (2018): subir la tasa de aprendizaje desde un 
 La teoría: una tasa de aprendizaje alta actúa como regularización al añadir ruido a la trayectoria de optimización. El modelo explora más del paisaje de pérdidas durante la fase de subida y encuentra mejores cuencas. La fase de bajada refina después la solución dentro de la mejor cuenca encontrada.
 
 ```
-Phase 1 (0 to T/2):    lr ramps from lr_max/25 to lr_max
-Phase 2 (T/2 to T):    lr ramps from lr_max to lr_max/10000
+Fase 1 (0 a T/2):    lr sube de lr_max/25 a lr_max
+Fase 2 (T/2 a T):    lr sube de lr_max a lr_max/10000
 ```
 
 1cycle suele entrenar más rápido que el annealing coseno con un presupuesto de cómputo fijo. La contrapartida: debes conocer de antemano el número total de pasos.
@@ -105,20 +105,20 @@ Phase 2 (T/2 to T):    lr ramps from lr_max to lr_max/10000
 
 ```mermaid
 graph LR
-    subgraph "Constant"
+    subgraph "Constante"
         C1["lr"] --- C2["lr"] --- C3["lr"]
     end
 
-    subgraph "Step Decay"
+    subgraph "Decaimiento por pasos"
         S1["0.1"] --- S2["0.1"] --- S3["0.01"] --- S4["0.001"]
     end
 
-    subgraph "Cosine Annealing"
-        CS1["lr_max"] --> CS2["gradual"] --> CS3["steep"] --> CS4["lr_min"]
+    subgraph "Annealing coseno"
+        CS1["lr_max"] --> CS2["gradual"] --> CS3["empinada"] --> CS4["lr_min"]
     end
 
-    subgraph "Warmup + Cosine"
-        WC1["0"] --> WC2["lr_max"] --> WC3["cosine"] --> WC4["lr_min"]
+    subgraph "Warmup + Coseno"
+        WC1["0"] --> WC2["lr_max"] --> WC3["coseno"] --> WC4["lr_min"]
     end
 ```
 
@@ -126,29 +126,29 @@ graph LR
 
 ```mermaid
 flowchart TD
-    Start["Choosing a LR schedule"] --> Know{"Know total<br/>training steps?"}
+    Start["Elegir un schedule de lr"] --> Know{"¿Conoces los pasos<br/>totales de entrenamiento?"}
 
-    Know -->|"Yes"| Budget{"Compute budget?"}
-    Know -->|"No"| Constant["Use constant LR<br/>with manual decay"]
+    Know -->|"Sí"| Budget{"¿Presupuesto de cómputo?"}
+    Know -->|"No"| Constant["Usa lr constante<br/>con decay manual"]
 
-    Budget -->|"Large (days/weeks)"| WarmCos["Warmup + Cosine Decay<br/>(Llama/GPT default)"]
-    Budget -->|"Small (hours)"| OneCycle["1cycle Policy<br/>(fastest convergence)"]
-    Budget -->|"Moderate"| Cosine["Cosine Annealing<br/>(safe default)"]
+    Budget -->|"Grande (días/semanas)"| WarmCos["Warmup + decay coseno<br/>(default de Llama/GPT)"]
+    Budget -->|"Pequeño (horas)"| OneCycle["Política 1cycle<br/>(convergencia más rápida)"]
+    Budget -->|"Moderado"| Cosine["Annealing coseno<br/>(default seguro)"]
 
-    WarmCos --> Warmup["Warmup = 1-5% of steps"]
-    OneCycle --> FindLR["Find lr_max with LR range test"]
-    Cosine --> MinLR["Set lr_min = lr_max / 10"]
+    WarmCos --> Warmup["Warmup = 1-5% de los pasos"]
+    OneCycle --> FindLR["Busca lr_max probando varias tasas de aprendizaje"]
+    Cosine --> MinLR["Fija lr_min = lr_max / 10"]
 ```
 
 ### Números reales de modelos publicados
 
 ```mermaid
 graph TD
-    subgraph "Published LR Configs"
-        L3["Llama 3 (405B)<br/>Peak: 3e-4<br/>Warmup: 2000 steps<br/>Schedule: Cosine to 3e-5"]
-        G3["GPT-3 (175B)<br/>Peak: 6e-4<br/>Warmup: 375M tokens<br/>Schedule: Cosine to 0"]
-        R50["ResNet-50<br/>Peak: 0.1<br/>Warmup: none<br/>Schedule: Step decay x0.1 at 30,60,90"]
-        B["BERT (340M)<br/>Peak: 1e-4<br/>Warmup: 10K steps<br/>Schedule: Linear decay"]
+    subgraph "Configs de lr publicadas"
+        L3["Llama 3 (405B)<br/>Pico: 3e-4<br/>Warmup: 2000 pasos<br/>Schedule: coseno a 3e-5"]
+        G3["GPT-3 (175B)<br/>Pico: 6e-4<br/>Warmup: 375M tokens<br/>Schedule: coseno a 0"]
+        R50["ResNet-50<br/>Pico: 0.1<br/>Warmup: ninguno<br/>Schedule: decaimiento por pasos x0.1 en 30,60,90"]
+        B["BERT (340M)<br/>Pico: 1e-4<br/>Warmup: 10K pasos<br/>Schedule: decaimiento lineal"]
     end
 ```
 
@@ -389,7 +389,7 @@ scheduler = get_cosine_schedule_with_warmup(
 )
 ```
 
-La función de HuggingFace es la que usan la mayoría de los scripts de fine-tuning de Llama y GPT. Ante la duda, usa warmup + coseno con warmup = 3-5% del total de pasos. Funciona para casi todo.
+La función de HuggingFace es la que usan la mayoría de los scripts de ajuste fino de Llama y GPT. Ante la duda, usa warmup + coseno con warmup = 3-5% del total de pasos. Funciona para casi todo.
 
 ## Publícalo
 

@@ -1,17 +1,17 @@
 ---
 name: chatbot-architect
-description: Design a chatbot stack for a given use case.
+description: Diseña la arquitectura de un asistente conversacional para un caso de uso dado.
 version: 1.0.0
 phase: 5
 lesson: 17
 tags: [nlp, agents, chatbot]
 ---
 
-Given a product context (user need, compliance constraints, available tools, data volume), output:
+Dado un contexto de producto (necesidad del usuario, restricciones de cumplimiento, herramientas disponibles, volumen de datos), produce:
 
-1. Architecture. Rule-based, retrieval, neural, LLM agent, or hybrid (specify which paths go where).
-2. LLM choice if applicable. Name the model family (Claude, GPT-4, Llama-3.1, Mixtral). Match to tool-use quality and cost.
-3. Grounding strategy. RAG sources, retrieval method (lesson 14), tool contracts.
-4. Evaluation plan. Task success rate, tool-call correctness, off-task rate, hallucination rate on held-out dialogs.
+1. Arquitectura. Basada en reglas, de recuperación, neuronal, agente con LLM o híbrida (especifica qué rutas van por dónde).
+2. Elección del LLM si aplica. Nombra la familia del modelo (Claude, GPT-4, Llama-3.1, Mixtral). Ajústala a la calidad en llamada de herramientas y al coste.
+3. Estrategia de anclaje. Fuentes de RAG, método de recuperación (lección 14) y contratos de herramientas.
+4. Plan de evaluación. Mide la tasa de éxito de las tareas, la corrección de las llamadas a herramientas y la frecuencia de desvíos y alucinaciones en diálogos reservados para la evaluación.
 
-Refuse to recommend a pure-LLM agent for any destructive action (payments, account deletion, data modification) without a structured confirmation flow. Refuse to skip the prompt-injection audit if the agent has write access to anything.
+Niégate a recomendar un agente solo con LLM para cualquier acción destructiva (pagos, borrado de cuentas, modificaciones de datos) sin un flujo de confirmación estructurado. Niégate a omitir la auditoría de inyección de prompts si el agente tiene permiso de escritura sobre cualquier cosa.

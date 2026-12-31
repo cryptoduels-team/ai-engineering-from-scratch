@@ -2,10 +2,10 @@
 
 > Bloques de memoria discretos y funcionales que el modelo puede editar directamente, y un agente sleep-time que consolida la memoria de forma asíncrona mientras el agente primario está inactivo. Estas dos ideas son la forma de escalar la memoria más allá de una sola conversación.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 07 (MemGPT)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 07 (MemGPT)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

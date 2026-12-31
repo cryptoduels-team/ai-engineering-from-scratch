@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 14 · 07 (MemGPT), Phase 14 · 08 (Letta Blocks)
+**Prerequisites:** Fase 14 · 07 (MemGPT), Fase 14 · 08 (Letta Blocks)
 **Time:** ~75 minutos
 
 ## Objetivos de aprendizaje

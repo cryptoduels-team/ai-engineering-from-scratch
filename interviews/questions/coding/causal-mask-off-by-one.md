@@ -37,11 +37,11 @@ El mask usa un offset de diagonal cero, así que cada token se bloquea a sí mis
 
 ### Bug uno: la diagonal
 
-Un causal mask deja que la posición `i` vea las posiciones cero hasta `i`, incluida ella misma. `np.triu` con `k=0` mantiene la diagonal dentro del conjunto bloqueado. Para el primer query todas las keys están bloqueadas, así que este código pone toda la primera fila de pesos en cero y la primera fila de salida es cero. Si solo mueves el mask antes del softmax y rellenas con infinito negativo, esa fila no tiene nada que normalizar y la división produce NaN. Usa `k=1` para que la diagonal permanezca visible.
+Un causal mask deja que la posición `i` vea las posiciones cero hasta `i`, incluida ella misma. `np.triu` con `k=0` mantiene la diagonal dentro del conjunto bloqueado. Para el primer query todas las claves están bloqueadas, así que este código pone toda la primera fila de pesos en cero y la primera fila de salida es cero. Si solo mueves el mask antes del softmax y rellenas con infinito negativo, esa fila no tiene nada que normalizar y la división produce NaN. Usa `k=1` para que la diagonal permanezca visible.
 
 ### Bug dos: masking después del softmax
 
-Poner pesos en cero después de la normalización deja cada fila sumando menos de uno, exactamente en la masa que recibieron las keys futuras. La salida entonces se encoge y el modelo entrena contra una escala móvil. El mask debe actuar sobre los scores antes del softmax, poniendo las entradas bloqueadas en un valor muy negativo, para que sus exponenciales sean cero y las entradas restantes se renormalicen.
+Poner pesos en cero después de la normalización deja cada fila sumando menos de uno, exactamente en la masa que recibieron las claves futuras. La salida entonces se encoge y el modelo entrena contra una escala móvil. El mask debe actuar sobre las puntuaciones antes del softmax, poniendo las entradas bloqueadas en un valor muy negativo, para que sus exponenciales sean cero y las entradas restantes se renormalicen.
 
 ### El código corregido
 
@@ -54,20 +54,20 @@ weights = softmax(scores)
 out = weights @ V
 ```
 
-### Por qué ambos bugs pueden pasar un test de forma
+### Por qué una prueba de dimensiones puede pasar por alto ambos errores
 
 Ningún bug cambia una forma. Solo una comprobación de los pesos, o una comprobación de que la primera fila de salida no es cero, los expone. La tarea de práctica revisa los pesos causales contra una referencia e incluye la primera fila.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué un número muy negativo y no infinito negativo? Expected: el infinito funciona en la mayoría de frameworks, pero una fila completamente bloqueada entonces produce NaN, mientras que un valor finito mantiene la aritmética definida.
-- **Nivel 2:** ¿Cómo interactúa el mask con la dimensión de batch? Expected: el mask es tokens por tokens y se propaga sobre batches y heads; se construye una vez por longitud de secuencia.
-- **Nivel 3:** El mismo modelo se usa para prefill y luego un token a la vez. ¿Cambia el mask? Expected: en decode el query único ve cada key cacheada, así que no se necesita mask para ese paso; la regla causal ya se aplicó cuando esas keys se produjeron.
-- **Nivel 3:** Un padding mask y un causal mask deben aplicarse ambos. ¿Cómo los combinas? Expected: combina los masks booleanos con un or lógico antes de que se bloqueen los scores, para que una key de padding esté bloqueada para cada query.
+- **Nivel 2:** ¿Por qué un número muy negativo y no infinito negativo? Esperado: el infinito funciona en la mayoría de frameworks, pero una fila completamente bloqueada entonces produce NaN, mientras que un valor finito mantiene la aritmética definida.
+- **Nivel 2:** ¿Cómo interactúa el mask con la dimensión de lote? Esperado: el mask es tokens por tokens y se propaga sobre batches y heads; se construye una vez por longitud de secuencia.
+- **Nivel 3:** El mismo modelo se usa para prefill y luego un token a la vez. ¿Cambia el mask? Esperado: en decode el query único ve cada key almacenada en caché, así que no se necesita mask para ese paso; la regla causal ya se aplicó cuando esas keys se produjeron.
+- **Nivel 3:** Un padding mask y un causal mask deben aplicarse ambos. ¿Cómo los combinas? Esperado: combina los masks booleanos con un or lógico antes de que se bloqueen las puntuaciones, para que una clave de padding esté bloqueada para cada consulta.
 
 ## Respuestas equivocadas
 
-- "Pon los pesos bloqueados en cero y renormaliza las filas." Funciona numéricamente pero duplica el trabajo; bloquear los scores antes del softmax hace la renormalización gratis.
+- "Pon los pesos bloqueados en cero y renormaliza las filas." Funciona numéricamente pero duplica el trabajo; bloquear las puntuaciones antes del softmax hace la renormalización gratis.
 - "El primer token no debe atender a nada." El primer token debe atenderse a sí mismo; una fila vacía no tiene distribución válida.
 - "Usa una matriz de unos triangular inferior como mask." Una matriz de unos marca las entradas permitidas, así que debe invertirse antes de usarse como mask de entradas bloqueadas.
 

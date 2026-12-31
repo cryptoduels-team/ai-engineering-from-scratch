@@ -31,7 +31,7 @@ No corrimos Prometheus contra nuestros servidores.
 
 Fija las metas de latencia desde tu producto, no desde los valores por defecto de un dashboard. Nuestras barridas usaron 1,000 ms para el primer token y 100 ms por cada token de salida.
 
-Las dos métricas de latencia son histogramas, así que el percentil 99 viene de una consulta PromQL. Esta expresión está por encima de 0 cuando el P99 del tiempo hasta el primer token en los últimos cinco minutos es más de 1 segundo:
+Las dos métricas de latencia son histogramas, así que el percentil 99 viene de una consulta PromQL. Esta expresión está por encima de 0 cuando el P99 del tiempo hasta el primer token supera 1 segundo en los últimos cinco minutos:
 
 ```text
 histogram_quantile(0.99, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[5m]))) > 1
@@ -59,10 +59,10 @@ Dos pares más de contadores te dicen si una función paga:
 
 Las métricas de vLLM no muestran el clock ni la temperatura de la GPU. Una GPU caliente o compartida corre más lento, y toda latencia sube sin ningún cambio en las métricas de vLLM. Exporta datos de `nvidia-smi` o usa el exporter de NVIDIA DCGM junto a las métricas de vLLM.
 
-Sin medir en nuestro hardware. Nuestras barridas no hicieron scrape de `/metrics`. Nuestro run con un pool pequeño hizo que las peticiones esperaran en la cola, pero no guardamos su log ni sus métricas. [La página de chat](#s-tune-chat-for-many-users) muestra ese run.
+Sin medir en nuestro hardware. Nuestras barridas no hicieron scrape de `/metrics`. Nuestra ejecución con un pool pequeño hizo que las peticiones esperaran en la cola, pero no guardamos su log ni sus métricas. [La página de chat](#s-tune-chat-for-many-users) muestra esa ejecución.
 
 ```takeaways
-- Alerta sobre el conteo de en espera, el uso de caché, las preemptions, y el percentil 99 de TTFT e ITL.
+- Alerta sobre el conteo de en espera, el uso de caché y las preemptions. Vigila también el percentil 99 de TTFT e ITL.
 - Lee el conteo de en espera junto con el uso de caché para encontrar el límite.
 - Exporta el clock y la temperatura de la GPU junto a las métricas de vLLM.
 ```

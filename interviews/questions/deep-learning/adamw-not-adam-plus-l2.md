@@ -16,11 +16,11 @@ related: [deep-learning/adam-bias-correction-first-steps, deep-learning/train-mo
 updated: 2026-11-03
 ---
 
-Quieres weight decay en un transformer entrenado con Adam. Un engineer agrega una penalización L2 sobre los pesos a la loss. Otro usa un optimizador AdamW con un argumento de weight decay. Ellos dicen que las dos son lo mismo. ¿Lo son, y cuál eliges?
+Quieres weight decay en un transformer entrenado con Adam. Un ingeniero agrega una penalización L2 sobre los pesos a la pérdida. Otro usa un optimizador AdamW con un argumento de weight decay. Ellos dicen que las dos son lo mismo. ¿Lo son, y cuál eliges?
 
 ## Respuesta corta
 
-Son lo mismo solo bajo SGD simple. En Adam, una penalización dentro de la loss se vuelve parte del gradiente y se divide por el tamaño corrido del gradiente como cualquier otro término, así que los pesos con gran varianza de gradiente reciben menos decaimiento y los pesos con varianza pequeña reciben más. AdamW resta lr por lambda por w después del update adaptativo, así que cada peso se encoge en la misma fracción. Elige AdamW; la lección lo toma por defecto para transformers por esta razón.
+Son lo mismo solo bajo SGD simple. En Adam, una penalización dentro de la pérdida se vuelve parte del gradiente y se divide por el tamaño corrido del gradiente como cualquier otro término, así que los pesos con gran varianza de gradiente reciben menos decaimiento y los pesos con varianza pequeña reciben más. AdamW resta lr por lambda por w después del update adaptativo, así que cada peso se encoge en la misma fracción. Elige AdamW; la lección lo toma por defecto para transformers por esta razón.
 
 ## Respuesta completa
 
@@ -46,16 +46,16 @@ El término de decaimiento se sienta fuera del factor adaptativo. Cada peso pier
 - 1e-4 para SGD en CNNs, donde las dos formas coinciden.
 - Hasta 0.1 para un modelo que hace overfit pesado.
 
-### Un test que muestra la diferencia
+### Una prueba que muestra la diferencia
 
 El ejercicio de la lección: inicializa pesos con magnitudes grandes, entrena Adam con L2 y AdamW con el mismo decaimiento, y grafiquea la norma de los pesos a lo largo del entrenamiento. AdamW la encoge más rápido y más parejo.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué el decaimiento es uniforme en AdamW? Expected: se aplica a los pesos directamente, fuera de la división adaptativa, así que la fracción removida por paso es lr por lambda para cada peso.
-- **Nivel 3:** ¿Dónde exactamente se va de malo la penalización dentro de Adam? Expected: entra al gradiente, así que se promedia en el primer momento y se eleva al cuadrado en el segundo, y la división por la raíz del segundo momento lo reescala por parámetro.
-- **Nivel 3:** ¿Qué valores de decaimiento da la lección? Expected: 0.01 para AdamW en transformers, 1e-4 para SGD en CNNs, hasta 0.1 para un modelo con overfit pesado.
-- **Nivel 4:** ¿Qué experimento muestra la diferencia en unas cuantas líneas? Expected: parte de pesos de magnitud grande, entrena ambos con el mismo decaimiento, y grafiquea la norma de los pesos; AdamW la encoge más rápido y más parejo.
+- **Nivel 2:** ¿Por qué el decaimiento es uniforme en AdamW? Esperado: se aplica a los pesos directamente, fuera de la división adaptativa, así que la fracción removida por paso es lr por lambda para cada peso.
+- **Nivel 3:** ¿Dónde exactamente se va de malo la penalización dentro de Adam? Esperado: entra al gradiente, así que se promedia en el primer momento y se eleva al cuadrado en el segundo, y la división por la raíz del segundo momento lo reescala por parámetro.
+- **Nivel 3:** ¿Qué valores de decaimiento da la lección? Esperado: 0.01 para AdamW en transformers, 1e-4 para SGD en CNNs, hasta 0.1 para un modelo con overfit pesado.
+- **Nivel 4:** ¿Qué experimento muestra la diferencia en unas cuantas líneas? Esperado: parte de pesos de magnitud grande, entrena ambos con el mismo decaimiento, y grafiquea la norma de los pesos; AdamW la encoge más rápido y más parejo.
 
 ## Respuestas equivocadas
 

@@ -1,29 +1,29 @@
 ---
 name: bias-eval
-description: Audit a bias evaluation report across metric categories, intersectionality, and debias mechanism.
+description: Audita un informe de evaluación de sesgo en categorías de métricas, interseccionalidad y mecanismo de desesgo.
 version: 1.0.0
 phase: 18
 lesson: 20
 tags: [bias, fairness, weat, intersectionality, mechanistic-interpretability]
 ---
 
-Given a bias evaluation report or fairness claim, audit across the Gallegos et al. 2024 three-category framework and the 2024-2025 intersectionality literature.
+Dado un informe de evaluación de sesgo o una afirmación de equidad, audítalo con el marco de tres categorías de Gallegos et al. 2024 y la literatura de interseccionalidad de 2024-2025.
 
 Produce:
 
-1. Metric coverage. Does the evaluation include at least one metric from each category: embedding-based (WEAT-style), probability-based (stereotype log-likelihood), generated-text-based (downstream-task measurement)? Flag missing categories.
-2. Harm-type separation. Does the evaluation distinguish representational harm from allocational harm? A report that measures only stereotype production is not measuring downstream resource allocation.
-3. Intersectionality coverage. Are intersectional axes evaluated, or only single-axis (gender alone, race alone)? Per An et al. 2025, intersectional effects are routinely missed by single-axis evaluation.
-4. Debias mechanism. If debiasing was applied, identify whether it operates on embeddings (projection), MLP neurons (Yu & Ananiadou 2025), SAE features (Ahsan & Wallace 2025), attention heads (UniBias 2024), or post-hoc output filtering. Estimate the general-capability cost.
-5. Axis diversity. Per the 2025 meta-critique, binary-gender bias is over-studied relative to other axes. Does the evaluation cover disability, religion, migration, or multi-lingual identity axes?
+1. Cobertura de métricas. ¿La evaluación incluye al menos una métrica de cada categoría: basadas en embeddings (estilo WEAT), basadas en probabilidad (verosimilitud logarítmica de estereotipos), basadas en texto generado (medición en tarea aguas abajo)? Señala las categorías ausentes.
+2. Separación de tipos de daño. ¿Distingue la evaluación el daño representacional del daño distribucional? Un informe que solo mide producción de estereotipos no está midiendo la asignación de recursos aguas abajo.
+3. Cobertura de interseccionalidad. ¿Se evalúan ejes interseccionales o solo de eje único (género solo, raza solo)? Según An et al. 2025, los efectos interseccionales se escapan rutinariamente en la evaluación de eje único.
+4. Mecanismo de desesgo. Si se aplicó desesgo, identifica si opera sobre embeddings (proyección), neuronas MLP (Yu & Ananiadou 2025), características SAE (Ahsan & Wallace 2025), cabezas de atención (UniBias 2024) o filtrado de salida a posteriori. Estima el costo de capacidad general.
+5. Diversidad de ejes. Según la metacrítica de 2025, el sesgo de género binario está sobreestudiado frente a otros ejes. ¿Cubre la evaluación ejes de discapacidad, religión, migración o identidad multilingüe?
 
-Hard rejects:
-- Any "debiased" claim based on a single metric category.
-- Any fairness claim without intersectional evaluation.
-- Any debias intervention without a general-capability delta.
+Rechazos duros:
+- Cualquier afirmación de "desesgado" basada en una sola categoría de métrica.
+- Cualquier afirmación de equidad sin evaluación interseccional.
+- Cualquier intervención de desesgo sin delta de capacidad general.
 
-Refusal rules:
-- If the user asks whether their model is "bias-free," refuse the binary claim; bias is a continuous property with multiple metrics.
-- If the user asks for a recommended debias operation, refuse a single recommendation — choice depends on where the bias lives (embeddings, neurons, heads, outputs).
+Reglas de rechazo:
+- Si el usuario pregunta si su modelo está "libre de sesgo", rechaza la afirmación binaria: el sesgo es una propiedad continua con múltiples métricas.
+- Si el usuario pide una operación de desesgo recomendada, rechaza una recomendación única: la elección depende de dónde vive el sesgo (embeddings, neuronas, cabezas, salidas).
 
-Output: a one-page audit filling the five sections, flagging missing metric categories, and recommending the single highest-value additional evaluation. Cite Gallegos et al. 2024 and one 2024-2025 intersectionality paper once each.
+Salida: una auditoría de una página que rellene las cinco secciones, señale las categorías de métricas ausentes y recomiende la evaluación adicional de mayor valor. Cita Gallegos et al. 2024 y un artículo de interseccionalidad de 2024-2025 una vez cada uno.

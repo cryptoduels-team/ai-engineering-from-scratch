@@ -17,7 +17,7 @@ La respuesta es **speech-to-speech full-duplex**. Latencia teórica de 160 ms (8
 
 ## El concepto
 
-![Moshi architecture: two parallel Mimi streams + inner-monologue text](../assets/moshi-hibiki.svg)
+![Arquitectura de Moshi: dos flujos paralelos de Mimi y texto del monólogo interno](../assets/moshi-hibiki.svg)
 
 ### La arquitectura de Moshi
 

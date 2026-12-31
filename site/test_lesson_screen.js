@@ -64,7 +64,7 @@ test('publish copies a built page as the next screen and keeps its title', (t) =
 });
 
 test('findChrome honours an explicit path and fails with a clear message', async (t) => {
-  const { findChrome } = await import(script);
+  const { findChrome } = await import(require('node:url').pathToFileURL(script).href);
   const dir = tmpdir(t);
   const fake = path.join(dir, 'chrome');
   fs.writeFileSync(fake, '');
@@ -76,7 +76,7 @@ test('findChrome honours an explicit path and fails with a clear message', async
 
 test('the server gates, serves, records events and shuts down', async (t) => {
   const dir = tmpdir(t);
-  const { createServer, readEvents } = await import(script);
+  const { createServer, readEvents } = await import(require('node:url').pathToFileURL(script).href);
   const srv = await createServer({ dir });
   t.after(() => srv.close());
   const { port, key, origin } = srv;
@@ -193,7 +193,7 @@ test('the server lists screens over SSE and honours local assets', async (t) => 
   fs.mkdirSync(path.join(repo, 'phases'), { recursive: true });
   fs.writeFileSync(path.join(repo, 'site', 'lesson-figures.js'), 'window.lessonFiguresLocal = true;');
 
-  const { createServer } = await import(script);
+  const { createServer } = await import(require('node:url').pathToFileURL(script).href);
   const srv = await createServer({ dir: path.join(dir, 'ls'), assets: 'local', repo });
   t.after(() => srv.close());
   const { port, key, origin } = srv;
@@ -234,7 +234,7 @@ test('the server lists screens over SSE and honours local assets', async (t) => 
 });
 
 test('the server idles out and stops on demand', async (t) => {
-  const { createServer } = await import(script);
+  const { createServer } = await import(require('node:url').pathToFileURL(script).href);
   const dirA = tmpdir(t);
   const idleSrv = await createServer({ dir: dirA, idleMs: 300 });
   const stoppedFile = path.join(dirA, 'state', 'stopped');
@@ -275,7 +275,7 @@ test('the frame pins mermaid, defines every token, and styles every documented c
 });
 
 test('the shot command captures a real page when a browser is installed', async (t) => {
-  const { findChrome, takeShot } = await import(script);
+  const { findChrome, takeShot } = await import(require('node:url').pathToFileURL(script).href);
   try {
     findChrome({});
   } catch {
@@ -299,12 +299,12 @@ test('the tutor skills point at the lesson screen', () => {
   for (const name of tutors) {
     const text = fs.readFileSync(path.join(root, 'skills', name, 'SKILL.md'), 'utf8').replace(/\s+/g, ' ');
     assert.ok(text.includes('lesson-screen'), name);
-    assert.ok(text.includes('never count as quiz answers'), name);
+    assert.ok(text.includes('Nunca cuentan como respuestas de quiz'), name);
   }
 });
 
 test('redact hides session keys and IPv6 hosts get brackets', async () => {
-  const { redact, urlHost } = await import(script);
+  const { redact, urlHost } = await import(require('node:url').pathToFileURL(script).href);
   assert.equal(redact('http://127.0.0.1:4777/s/a.html?key=d90f3dccaed5eca0a89d47d69d2a384655e5ce3bd1b23b15'), 'http://127.0.0.1:4777/s/a.html?key=...');
   assert.equal(urlHost('::1'), '[::1]');
   assert.equal(urlHost('[::1]'), '[::1]');
@@ -331,7 +331,7 @@ test('the CLI starts, reports, and stops a background server', (t) => {
 });
 
 test('shot captures a full page in a folder that has no session yet', async (t) => {
-  const { findChrome } = await import(script);
+  const { findChrome } = await import(require('node:url').pathToFileURL(script).href);
   try {
     findChrome({});
   } catch {
@@ -380,7 +380,7 @@ const LESSON_MD = [
 ].join('\n');
 
 test('parseLesson reads the parts a practice page needs', async () => {
-  const { parseLesson } = await import(script);
+  const { parseLesson } = await import(require('node:url').pathToFileURL(script).href);
   const info = parseLesson(LESSON_MD);
   assert.equal(info.title, 'Tiny Lesson');
   assert.equal(info.hook, 'A hook with α and code.');
@@ -393,7 +393,7 @@ test('parseLesson reads the parts a practice page needs', async () => {
 });
 
 test('quiz questions accept the course schema and term questions are stable', async () => {
-  const { quizQuestions, termQuestions, parseLesson } = await import(script);
+  const { quizQuestions, termQuestions, parseLesson } = await import(require('node:url').pathToFileURL(script).href);
   const one = { stage: 'post', question: 'Q?', options: ['a', 'b', 'c', 'd'], correct: 2, explanation: 'because' };
   assert.equal(quizQuestions({ questions: [one] }).length, 1);
   assert.equal(quizQuestions([one]).length, 1);
@@ -458,7 +458,7 @@ test('the practice page reads a real lesson and never reports answers to the tut
 });
 
 test('practice text keeps math relations, distinct options, and masks the term', async () => {
-  const { parseLesson, quizQuestions, termQuestions } = await import(script);
+  const { parseLesson, quizQuestions, termQuestions } = await import(require('node:url').pathToFileURL(script).href);
   const info = parseLesson('# T\n\n## Learning Objectives\n- Compare $a \\le b$ with $a \\ge b$ and $x \\neq y$ using $\\text{softmax}$ and $\\foo$\n');
   assert.deepEqual(info.objectives, ['Compare a ≤ b with a ≥ b and x ≠ y using softmax and foo']);
   assert.deepEqual(quizQuestions([{ question: 'q', options: ['**MCP**', 'MCP'], correct: 0 }])[0].options, ['**MCP**', 'MCP']);

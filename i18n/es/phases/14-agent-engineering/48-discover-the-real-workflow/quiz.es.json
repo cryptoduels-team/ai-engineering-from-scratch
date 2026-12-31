@@ -1,0 +1,78 @@
+{
+  "lesson": "48-discover-the-real-workflow",
+  "title": "Descubre el flujo de trabajo que las personas realmente realizan",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué empezar con el comportamiento actual en lugar de las funciones solicitadas?",
+      "options": [
+        "El flujo de trabajo real revela soluciones alternativas, traspasos, estado y restricciones",
+        "Las funciones nunca son útiles",
+        "Garantiza que esté listo para producción",
+        "Evita a los usuarios"
+      ],
+      "correct": 0,
+      "explanation": "Los requisitos surgen de cómo ocurre realmente el trabajo, no solo de lo que la gente solicita."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la evidencia directa más sólida?",
+      "options": [
+        "Un usuario dice qué suele pasar",
+        "Una hoja de ruta",
+        "Una traza del sistema de la acción",
+        "Una suposición del equipo"
+      ],
+      "correct": 2,
+      "explanation": "Una traza observa el comportamiento directamente en lugar de reportarlo o inferirlo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles cuatro superficies del flujo de trabajo merecen atención especial?",
+      "options": [
+        "Ramas, commits, etiquetas, lanzamientos",
+        "Fricción, estado oculto, autoridad y excepciones",
+        "Color, fuente, diseño, animación",
+        "Modelo, tokens, temperatura, prompt"
+      ],
+      "correct": 1,
+      "explanation": "Estas superficies suelen contener el problema y el riesgo reales."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué conservar las variantes del flujo de trabajo?",
+      "options": [
+        "Un promedio puede no describir a nadie y borrar diferencias válidas de rol o riesgo",
+        "Las variantes son más fáciles de programar",
+        "Todos los usuarios son idénticos",
+        "Elimina la necesidad de evidencia"
+      ],
+      "correct": 0,
+      "explanation": "Las diferencias pueden reflejar roles, políticas, experiencia o estado heredado."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué comunica una proporción de evidencia directa?",
+      "options": [
+        "Costo de despliegue",
+        "Precisión del modelo",
+        "Integridad de las características",
+        "Cuánto del flujo de trabajo se basa en la observación en lugar de en el reporte o la inferencia"
+      ],
+      "correct": 3,
+      "explanation": "Mantiene visible la solidez de la evidencia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es un paso oculto del flujo de trabajo?",
+      "options": [
+        "Una API pública",
+        "Una prueba unitaria",
+        "Una transición de CSS",
+        "Trabajo que se realiza en la memoria, el chat o notas personales, fuera del proceso formal"
+      ],
+      "correct": 3,
+      "explanation": "El estado oculto a menudo explica por qué el proceso visible está incompleto."
+    }
+  ]
+}

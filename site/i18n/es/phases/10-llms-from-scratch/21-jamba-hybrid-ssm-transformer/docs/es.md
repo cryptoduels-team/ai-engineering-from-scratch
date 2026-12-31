@@ -2,10 +2,10 @@
 
 > Los modelos de espacio de estados (SSMs) y los Transformers quieren cosas distintas. Los Transformers compran calidad mediante atención a un coste cuadrático. Los SSMs compran inferencia en tiempo lineal y memoria constante mediante una recurrencia, pero quedan rezagados en calidad. El Jamba de AI21 (marzo de 2024) y Jamba 1.5 (agosto de 2024) los ponen en el mismo modelo: 1 capa Transformer por cada 7 capas Mamba, MoE en bloques alternos y una ventana de contexto de 256k que cabe en una sola GPU de 80GB. Mamba-3 (ICLR 2026) refuerza el lado SSM con espacios de estados de valores complejos y proyecciones MIMO. Esta lección lee ambas arquitecturas de principio a fin y explica por qué la receta híbrida ha sobrevivido tres años de escalado mientras los intentos de contexto largo puramente SSM y puramente Transformer no lo han logrado.
 
-**Type:** Learn
-**Languages:** Python (stdlib, layer-mix calculator), Rust
-**Prerequisites:** Phase 10 · 14 (arquitecturas de modelos abiertos), Phase 10 · 17 (atención dispersa nativa)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, layer-mix calculator), Rust
+**Prerrequisitos:** Fase 10 · 14 (arquitecturas de modelos abiertos), Fase 10 · 17 (atención dispersa nativa)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

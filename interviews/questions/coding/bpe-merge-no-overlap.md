@@ -50,21 +50,21 @@ Con un paso de uno después de un match, el scan ve el par en las posiciones cer
             i += 2
 ```
 
-Scan de izquierda a derecha y continúa después del segundo símbolo del match. El loop de merge en el capítulo de tokenizers es exactamente esto, y la tarea de práctica tiene un mutante para el paso único que falla en `[a, a, a]`.
+Scan de izquierda a derecha y continúa después del segundo símbolo del match. El bucle de merge en el capítulo de tokenizers es exactamente esto, y la tarea de práctica tiene un mutante para el paso único que falla en `[a, a, a]`.
 
 ### Por qué importa la regla de izquierda a derecha
 
-El reemplazo no superpuesto desde la izquierda es una convención, y el training loop y el encoder deben compartirla. Si el entrenamiento fusionaba desde la izquierda y el encoder fusiona desde la derecha, la misma palabra recibiría distintos ids en entrenamiento y en inferencia. La tabla de merge solo funciona cuando ambos lados la aplican igual.
+El reemplazo no superpuesto desde la izquierda es una convención, y el training loop y el codificador deben compartirla. Si el entrenamiento fusionaba desde la izquierda y el codificador fusiona desde la derecha, la misma palabra recibiría distintos ids en entrenamiento y en inferencia. La tabla de merge solo funciona cuando ambos lados la aplican igual.
 
 ### Una comprobación relacionada
 
-La función devuelve una tupla nueva. No debe escribir en la secuencia del caller, porque el training loop aún sostiene el corpus viejo mientras construye el nuevo.
+La función devuelve una tupla nueva. No debe escribir en la secuencia de quien hace la llamada, porque el training loop aún sostiene el corpus viejo mientras construye el nuevo.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Qué mismo bug le hace a los conteos de pares del siguiente paso de entrenamiento? Expected: cuenta pares que no existen en el corpus real, así que los merges posteriores se eligen sobre números incorrectos.
-- **Nivel 2:** Da un input donde el bug produzca una respuesta correcta. Expected: solo una palabra sin match para el par, como `(7, 8, 7)` con `(7, 7)`; cada match deja una copia extra de su segundo símbolo.
-- **Nivel 3:** ¿Cómo atrapa un test de round-trip este bug? Expected: codifica un string con un byte repetido, decodifica los ids y compara los bytes; el símbolo fusionado extra expande a más bytes de los que tenía el input.
+- **Nivel 2:** ¿Qué mismo bug le hace a los conteos de pares del siguiente paso de entrenamiento? Esperado: cuenta pares que no existen en el corpus real, así que los merges posteriores se eligen sobre números incorrectos.
+- **Nivel 2:** Da una entrada donde el bug produzca una respuesta correcta. Esperado: solo una palabra sin match para el par, como `(7, 8, 7)` con `(7, 7)`; cada match deja una copia extra de su segundo símbolo.
+- **Nivel 3:** ¿Cómo atrapa un test de round-trip este bug? Esperado: codifica un string con un byte repetido, decodifica los ids y compara los bytes; el símbolo fusionado extra expande a más bytes de los que tenía la entrada.
 
 ## Respuestas equivocadas
 

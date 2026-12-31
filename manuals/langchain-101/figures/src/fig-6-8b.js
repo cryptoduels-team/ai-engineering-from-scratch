@@ -22,8 +22,8 @@ const points = [
 
 module.exports = figure('fig-6-8b', {
   height: 356,
-  title: 'Steps antes de GraphRecursionError',
-  desc: `Un gráfico de puntos en escala log de los steps que hizo cada run antes de detenerse. Un loop de StateGraph en el Mac, sin modelo, se detuvo en 25 steps con recursion_limit 25 y con la variable de entorno en 25, y en ${graph.cases.stategraph_loop_no_config.limit_reached} sin config. Un agent create_agent con Qwen3 4B en el guest servidor x86 se detuvo en 25 steps después de ${points[3].calls} model calls y en 101 después de ${points[4].calls}, en 3 de 3 runs cada uno. Con el límite default, el script de lab lo detuvo en ${capped.steps} steps después de ${capped.model_calls} model calls en ${Math.round(capped.wall_s / 60)} minutos.`,
+  title: 'Pasos antes de GraphRecursionError',
+  desc: `Un gráfico de puntos en escala log de los pasos que hizo cada ejecución antes de detenerse. Un bucle de StateGraph en el Mac, sin modelo, se detuvo en 25 pasos con recursion_limit 25 y con la variable de entorno en 25, y en ${graph.cases.stategraph_loop_no_config.limit_reached} sin config. Un agente create_agent con Qwen3 4B en el guest servidor x86 se detuvo en 25 pasos después de ${points[3].calls} llamadas al modelo y en 101 después de ${points[4].calls}, en 3 de 3 ejecuciones cada uno. Con el límite por defecto, el script de lab lo detuvo en ${capped.steps} pasos después de ${capped.model_calls} llamadas al modelo en ${Math.round(capped.wall_s / 60)} minutos.`,
 }, f => {
   const c = chart(f, { x: 70, y: 40, w: 540, h: 200, xDomain: [0, 7.5], yDomain: [10, 30000], yScale: 'log10', yTicks: [10, 100, 1000, 10000], yLabel: 'steps antes de la parada, escala log' });
   points.forEach((p, i) => {
@@ -32,10 +32,10 @@ module.exports = figure('fig-6-8b', {
     f.dot(x, c.py(p.steps), { hue: p.hue, r: 3.5 });
     f.text(x, c.py(p.steps) - 10, String(p.steps), { size: 11, anchor: 'middle', hue: p.hue, knock: true });
     f.text(x, 258, p.label, { size: 11, anchor: 'middle', hue: 'ink-soft' });
-    if (p.calls) f.text(x, 274, `${p.calls} calls`, { size: 11, anchor: 'middle', serif: true, hue: 'ink-soft' });
+    if (p.calls) f.text(x, 274, `${p.calls} llamadas`, { size: 11, anchor: 'middle', serif: true, hue: 'ink-soft' });
   });
-  f.text((c.px(1) + c.px(3)) / 2, 296, 'loop de StateGraph, el Mac', { size: 11.5, anchor: 'middle', weight: 700, hue: 'indigo' });
+  f.text((c.px(1) + c.px(3)) / 2, 296, 'bucle de StateGraph, el Mac', { size: 11.5, anchor: 'middle', weight: 700, hue: 'indigo' });
   f.text((c.px(4.5) + c.px(6.5)) / 2, 296, 'create_agent, Qwen3 4B', { size: 11.5, anchor: 'middle', weight: 700, hue: 'blue' });
-  f.text(70, 326, 'Las calls bajo un caso de agent son sus model calls. El agent corrió en el guest servidor x86.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(70, 344, `La run default rosa no alcanzó el límite: el script de lab la detuvo después de ${Math.round(capped.wall_s)} s.`, { size: 11, serif: true, hue: 'rose' });
+  f.text(70, 326, 'Las llamadas de un caso de agente son sus llamadas al modelo. El agente corrió en el guest.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 344, `La ejecución rosa no alcanzó el límite: el script la detuvo después de ${Math.round(capped.wall_s)} s.`, { size: 11, serif: true, hue: 'rose' });
 });

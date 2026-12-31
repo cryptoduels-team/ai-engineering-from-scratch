@@ -77,10 +77,10 @@ Los sistemas multiagente en producción usan ambos. Un par A2A llama a herramien
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
-    participant S as Agent server
+    participant C as Cliente
+    participant S as Servidor del agente
     C->>S: GET /.well-known/agent-card.json
-    S-->>C: Agent Card JSON
+    S-->>C: Ficha del agente en JSON
     C->>S: POST /message:send (returnImmediately)
     S-->>C: task, TASK_STATE_SUBMITTED
     C->>S: GET /tasks/{id}

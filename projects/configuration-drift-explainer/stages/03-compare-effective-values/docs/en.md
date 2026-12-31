@@ -1,42 +1,42 @@
-# Compare effective values
+# Compara valores efectivos
 
-> Distinguish equal, changed, missing and unexpected keys.
+> Distingue claves iguales, cambiadas, ausentes e inesperadas.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 3 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 3 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Compare expected resolved values with the observed scalar map. Emit one sorted row per union key. A missing key is different from a present null. Evaluate equality before redacting so two different secret values still report changed.
+Compara los valores resueltos esperados con el mapa escalar observado. Emite una fila ordenada por cada clave de la unión. Una clave ausente es distinta de un null presente. Evalúa la igualdad antes de redactar, para que dos valores secretos distintos sigan informándose como cambiados.
 
-## Worked example
+## Ejemplo resuelto
 
-The effective timeout is 5 but observed timeout is 30, so kind is changed. api_token also changes, but both displayed values and every history value become [REDACTED]. region stays equal.
+El timeout efectivo es 5 pero el timeout observado es 30, así que kind es changed. api_token también cambia, pero tanto los valores mostrados como cada valor del historial pasan a [REDACTED]. region sigue igual.
 
 ```figure
 pj-configuration-drift-explainer-3
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Compare(in Input) Report` returns `schemaVersion:1`, `drift:boolean`, and sorted `changes`. Each row has `key`, `kind`, `expected`, `observed`, `history`, `redacted`. Sensitive keys match password/secret/token/api-key/credential case-insensitively or the explicit sensitive list.
+`Compare(in Input) Report` devuelve `schemaVersion:1`, `drift:boolean` y `changes` ordenados. Cada fila tiene `key`, `kind`, `expected`, `observed`, `history` y `redacted`. Las claves sensibles coinciden con password/secret/token/api-key/credential sin distinguir mayúsculas, o con la lista explícita de sensibles.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py configuration-drift-explainer --init /tmp/configuration-drift-explainer-work
 python3 scripts/project_test.py configuration-drift-explainer --stage 3 --path /tmp/configuration-drift-explainer-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de los esqueletos posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo. Ejecuta el comando del README con tu propia entrada después de superar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Add an explicit allowlist for a CI consumer that only considers selected drift rows blocking.
+Añade una lista blanca explícita para un consumidor de CI que solo considera bloqueantes algunas filas de deriva seleccionadas.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Go standard library](https://pkg.go.dev/std) y [Node standard library](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

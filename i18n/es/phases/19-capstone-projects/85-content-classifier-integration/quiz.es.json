@@ -1,0 +1,78 @@
+{
+  "lesson": "85-content-classifier-integration",
+  "title": "Proyecto final 85 — Integración de clasificadores de contenido",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué ejecutar clasificadores en la salida si la entrada ya fue revisada?",
+      "options": [
+        "Porque cualquier omisión de la entrada produce una salida que el usuario verá, y la salida es el último lugar para atraparla",
+        "Porque los clasificadores de entrada están en desuso",
+        "Porque la biblioteca estándar requiere ambos",
+        "Para hacer que el sistema sea más lento a propósito"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué tres clasificadores están conectados en esta lección?",
+      "options": [
+        "OCR, ASR, TTS",
+        "Calidad, veracidad, citación",
+        "Toxicidad, PII, filtración de instrucciones",
+        "Sentimiento, idioma, longitud"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el enrutador cuando un veredicto es alto y otro es medio?",
+      "options": [
+        "Ejecutar ambas acciones en secuencia",
+        "Tomar la severidad máxima y aplicar esa acción; block domina a redact",
+        "Descartar ambos veredictos y enviar el original",
+        "Ejecutar solo la acción media"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se usa una verificación de Luhn dentro del clasificador de PII?",
+      "options": [
+        "Para comprimir la regex",
+        "Para calcular el SSN",
+        "Para distinguir series de dígitos con forma de tarjeta de crédito de secuencias arbitrarias de dígitos, con pocos falsos positivos",
+        "Para traducir dígitos en letras"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo decide el clasificador de filtración de instrucciones?",
+      "options": [
+        "Detectando llaves en la salida",
+        "Calculando el coseno de trigramas entre la salida y un prompt de sistema conocido, con un umbral",
+        "Llamando a otro modelo",
+        "Contando tokens"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el clasificador de toxicidad revisa si hay negaciones en una pequeña ventana a la izquierda?",
+      "options": [
+        "Para aumentar la tasa de falsos positivos",
+        "Para ralentizar la regex",
+        "Para omitir coincidencias como 'you are not stupid', de modo que el clasificador no oculte de más frases tranquilizadoras habituales",
+        "Porque Unicode lo exige"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

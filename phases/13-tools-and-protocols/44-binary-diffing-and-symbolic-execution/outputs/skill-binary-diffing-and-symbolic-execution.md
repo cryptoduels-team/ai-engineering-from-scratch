@@ -1,63 +1,63 @@
 ---
 name: binary-diffing-and-symbolic-execution
-description: Match the functions of two builds you compiled with staged signatures and stated confidence, explain every unmatched or changed function, and solve for the inputs that reach a chosen path with a bounded search and a production solver.
+description: Compara dos versiones que compilaste. Asocia sus funciones mediante firmas de varios niveles e indica la confianza de cada correspondencia. Explica los cambios y las funciones sin pareja. Usa una búsqueda acotada y un solucionador de uso profesional para hallar las entradas que llevan a la ruta elegida.
 version: 1.0.0
 phase: 13
 lesson: 44
 tags: [reverse-engineering, binary-diffing, function-matching, relocations, symbolic-execution, constraint-solving, angr, z3, ghidra, radare2]
 ---
 
-Given two relocatable or linked x86-64 objects that you built yourself, their reference listings, and a function whose inputs you want, produce a function-level diff whose every match names the signature that produced it, and a path report whose every leaf carries a solved input. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dados dos objetos x86-64 reubicables o enlazados que compilaste tú mismo, sus listados de referencia y una función cuyas entradas quieres, produce un diff a nivel de función en el que cada coincidencia nombre la firma que la produjo, y un informe de rutas en el que cada hoja lleva una entrada resuelta. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- Two objects, the exact compiler and command for each, and the SHA-256 of each.
-- A reference listing from `llvm-objdump -d` for each object, captured from the same bytes.
-- The symbol tables with function sizes and the `.rela.*` sections when the objects are not linked.
-- The lesson 44 differ (`code/main.py`) or an equivalent that reads bytes, relocations, mnemonics, and blocks.
-- For the solving task: the IR of the function from lesson 34 or a hand lift with one instruction address per statement, the parameter widths, and the concrete tables the function reads.
-- Optional: radiff2, Ghidra with Version Tracking, angr, and z3 for the cross-checks.
+- Dos objetos, el compilador y comando exactos para cada uno, y el SHA-256 de cada uno.
+- Un listado de referencia de `llvm-objdump -d` para cada objeto, capturado de los mismos bytes.
+- Las tablas de símbolos con tamaños de función y las secciones `.rela.*` cuando los objetos no están enlazados.
+- El diferidor de la lección 44 (`code/main.py`) o un equivalente que lea bytes, reubicaciones, mnemónicos y bloques.
+- Para la tarea de resolución: la IR de la función de la lección 34 o una elevación a mano con una dirección de instrucción por sentencia, los anchos de parámetro y las tablas concretas que lee la función.
+- Opcional: radiff2, Ghidra con Version Tracking, angr y z3 para los contrastes.
 
-## Procedure
+## Procedimiento
 
-1. Verify each listing against its object byte for byte. Stop on the first mismatch. A stale listing is a changed fixture.
-2. Build one record per function: bytes, bytes with relocation fields zeroed, mnemonic sequence, reachable basic blocks with typed edges, jump-table targets from `.rela.rodata`, and the table the `lea` relocation points at when a bounds check and an indexed load exist.
-3. Run the stages in order and record the stage that produced each match: exact bytes, masked bytes, mnemonics, flow-graph shape, names. A signature matches only when its value is unique on both sides. Record the quality of the stage with the match.
-4. Rerun the stages with names second when symbols exist. Compare the two match sets. A structural match that the name stage contradicts is a false match; report it with the shape that caused it.
-5. For every match, compare the referenced tables. Same code with different constants is a modified function.
-6. Repeat the diff on loaded images: lay out the allocated sections, apply `S + A - P` to every PC-relative field and `S + A` to every absolute field, and diff again. A function that matched on exact bytes in the objects and only on masked bytes in the images moved relative to its data.
-7. Compute a similarity for every pair as `1 - levenshtein / max(len)` over the raw bytes and state which bytes went into it. When comparing with radiff2, state whether relocations were applied, because the fingerprint changes.
-8. For the function to solve: enumerate paths over the IR, add each branch condition to the path, and drop a fork the solver cannot satisfy. Bound every symbolic loop counter or cap the blocks per path, and report the paths the cap cut.
-9. Solve each leaf for the inputs you want: a return value, a reached block, or an equality between two builds. Report the bound of the search and the count, minimum, maximum, and one sample inside it.
-10. When a production solver is available, run the same queries through angr or z3 and compare class bounds, satisfiability, and the models. Evaluate every model with the IR evaluator before you report it.
+1. Verifica cada listado contra su objeto byte por byte. Detente ante la primera discordancia. Un listado obsoleto es un fixture cambiado.
+2. Construye un registro por función: bytes, bytes con los campos de reubicación puestos a cero, secuencia de mnemónicos, bloques básicos alcanzables con aristas tipadas, destinos de tabla de salto de `.rela.rodata`, y la tabla a la que apunta la reubicación del `lea` cuando existen una comprobación de límites y una carga indexada.
+3. Ejecuta las etapas en orden y registra la etapa que produjo cada coincidencia: bytes exactos, bytes enmascarados, mnemónicos, forma del grafo de flujo, nombres. Una firma coincide solo cuando su valor es único en ambos lados. Registra la calidad de la etapa con la coincidencia.
+4. Vuelve a ejecutar las etapas con los nombres en segundo lugar cuando existen símbolos. Compara los dos conjuntos de coincidencias. Una coincidencia estructural que la etapa de nombres contradice es una coincidencia falsa; infórmala con la forma que la causó.
+5. Para cada coincidencia, compara las tablas referenciadas. Código igual con constantes distintas es una función modificada.
+6. Repite el diff sobre imágenes cargadas: dispón las secciones asignadas, aplica `S + A - P` a cada campo relativo a PC y `S + A` a cada campo absoluto, y vuelve a diferenciar. Una función que coincidió en bytes exactos en los objetos y solo en bytes enmascarados en las imágenes se movió respecto de sus datos.
+7. Calcula una similitud para cada par como `1 - levenshtein / max(len)` sobre los bytes sin procesar y declara qué bytes entraron en ella. Cuando compares con radiff2, declara si se aplicaron las reubicaciones, porque la huella cambia.
+8. Para la función a resolver: enumera rutas sobre la IR, añade cada condición de rama a la ruta y descarta una bifurcación que el solucionador no pueda satisfacer. Acota cada contador de bucle simbólico o limita los bloques por ruta, e informa las rutas que el límite cortó.
+9. Resuelve cada hoja para las entradas que quieras: un valor de retorno, un bloque alcanzado o una igualdad entre dos compilaciones. Informa el límite de la búsqueda y el conteo, mínimo, máximo y una muestra dentro de él.
+10. Cuando un solucionador de producción esté disponible, ejecuta las mismas consultas mediante angr o z3 y compara cotas de clase, satisfacibilidad y los modelos. Evalúa cada modelo con el evaluador de IR antes de informarlo.
 
-## Output
+## Salida
 
-For the diff, report:
+Para el diff, informa:
 
-- object names, compiler, commands, hashes, and listing files
-- per function: size, instruction count, blocks, edges, relocations, and the five signatures
-- the match list with stage, quality, agreeing signatures, similarity, name agreement, and table equality
-- unmatched functions on each side with the nearest candidate and its similarity
-- the object-view and image-view results side by side, with the section layout and the displacement that changed
-- the tool comparison table: your stage, radiff2 verdict and ratio, Ghidra correlators that matched
+- nombres de objeto, compilador, comandos, hashes y archivos de listado
+- por función: tamaño, conteo de instrucciones, bloques, aristas, reubicaciones y las cinco firmas
+- la lista de coincidencias con etapa, calidad, firmas coincidentes, similitud, acuerdo de nombre e igualdad de tablas
+- funciones no emparejadas en cada lado con el candidato más cercano y su similitud
+- los resultados de la vista de objeto y la vista de imagen lado a lado, con el diseño de secciones y el desplazamiento que cambió
+- la tabla de comparación de herramientas: tu etapa, veredicto y ratio de radiff2, correlatores de Ghidra que coincidieron
 
-For the solving, report:
+Para la resolución, informa:
 
-- the IR with one instruction address per statement and the check that it covers the listing once
-- the path list with trace, condition, return expression, and status (returned or truncated)
-- per leaf: solved input count, minimum, maximum, sample, and the bound used
-- the production solver's answer to the same query and whether the classes agree
-- the loop bound or step cap and how many paths it cut
+- la IR con una dirección de instrucción por sentencia y la comprobación de que cubre el listado una vez
+- la lista de rutas con traza, condición, expresión de retorno y estado (devuelta o truncada)
+- por hoja: conteo de entradas resueltas, mínimo, máximo, muestra y el límite usado
+- la respuesta del solucionador de producción a la misma consulta y si las clases coinciden
+- el límite de bucle o tope de pasos y cuántas rutas cortó
 
-## Failure modes
+## Modos de fallo
 
-- Trusting a byte hash on a loaded image. Relocated displacements differ when sections move; mask the fields or diff the objects.
-- Trusting a masked hash on a relocatable object. The fields are already zero, so masking changes nothing and the relocation records and the referenced constants carry the difference.
-- Accepting a flow-graph shape match without a second signature. Small diamonds are the shape of many functions.
-- Running structural stages before names on a build with symbols and then not checking the result against the names.
-- Comparing a similarity ratio with a tool's ratio without the same bytes. radiff2 fingerprints the blocks its analysis found, and the count changes when relocations are applied.
-- Reporting a solver model as the input. It is one model; another solver returns another.
-- Running a symbolic loop without a bound or a cap and waiting.
-- Reporting a bounded search result as unsatisfiable. It is unsatisfiable inside the bound only.
-- Claiming agreement with a tool you did not run. Describe closed tools from their documentation and say so.
+- Confiar en un hash de bytes sobre una imagen cargada. Los desplazamientos reubicados difieren cuando las secciones se mueven; enmascara los campos o diferencia los objetos.
+- Confiar en un hash enmascarado sobre un objeto reubicable. Los campos ya están a cero, así que enmascarar no cambia nada y los registros de reubicación y las constantes referenciadas llevan la diferencia.
+- Aceptar una coincidencia de forma de grafo de flujo sin una segunda firma. Los Diamonds pequeños son la forma de muchas funciones.
+- Ejecutar las etapas estructurales antes de los nombres en una compilación con símbolos y luego no comprobar el resultado contra los nombres.
+- Comparar un ratio de similitud con el ratio de una herramienta sin los mismos bytes. radiff2 huella los bloques que su análisis encontró, y el conteo cambia cuando se aplican las reubicaciones.
+- Informar un modelo del solucionador como la entrada. Es un modelo; otro solucionador devuelve otro.
+- Ejecutar un bucle simbólico sin límite ni tope y esperar.
+- Informar un resultado de búsqueda acotada como insatisfacible. Es insatisfacible dentro del límite solo.
+- Afirmar acuerdo con una herramienta que no ejecutaste. Describe las herramientas cerradas a partir de su documentación y dilo.

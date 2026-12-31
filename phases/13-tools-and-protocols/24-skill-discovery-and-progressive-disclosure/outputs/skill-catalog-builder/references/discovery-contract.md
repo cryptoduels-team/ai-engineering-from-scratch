@@ -1,11 +1,11 @@
-# Discovery contract
+# Contrato de descubrimiento
 
-Discovery has three disclosure levels:
+El descubrimiento tiene tres niveles de divulgación:
 
-1. Catalog: read the `name`, `description`, scope, and path required for routing.
-2. Activation: load the selected SKILL.md body under an explicit size budget.
-3. Execution support: load a directly named file such as `references/schema.md` only when needed.
+1. Catálogo: lee el `name`, la `description`, el alcance y la ruta necesarios para el enrutamiento.
+2. Activación: carga el cuerpo del SKILL.md seleccionado bajo un presupuesto de tamaño explícito.
+3. Soporte de ejecución: carga un archivo nombrado directamente, como `references/schema.md`, solo cuando haga falta.
 
-The host owns scope locations, precedence, collision behavior, and budgets. The catalog builder must keep those choices visible in its output.
+El host es dueño de las ubicaciones de alcance, la precedencia, el comportamiento ante colisiones y los presupuestos. El constructor de catálogo debe mantener esas decisiones visibles en su salida.
 
-A portable one-level reference is a regular file in the skill directory or one immediate subdirectory. Reject absolute paths, `..`, backslashes, symlinks, and deeper chains.
+Una referencia portátil de un nivel es un archivo regular dentro del directorio de la skill o en un subdirectorio inmediato. Rechaza rutas absolutas, `..`, barras invertidas, enlaces simbólicos y cadenas más profundas.

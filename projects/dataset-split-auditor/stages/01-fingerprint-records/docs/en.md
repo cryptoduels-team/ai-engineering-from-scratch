@@ -1,53 +1,53 @@
-# Fingerprint normalized records
+# Calcula la huella de cada registro normalizado
 
-Stage 1 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-A random split can place the same example in both train and test under different ids. Normalize Unicode, whitespace, and case before hashing the content. Keep ids separate from content fingerprints so renamed records still collide.
+Una partición aleatoria puede colocar el mismo ejemplo en train y en test con ids distintos. Normaliza Unicode, espacios y mayúsculas antes de calcular el hash del contenido. Mantén los ids separados de las huellas de contenido para que los registros renombrados sigan colisionando.
 
-Normalization is an explicit policy. It detects exact normalized duplicates, not paraphrases, images, or semantically equivalent code. Hashing does not make content anonymous when the input space is guessable.
+La normalización es una política explícita. Detecta duplicados normalizados exactos, no paráfrasis, imágenes ni código semánticamente equivalente. Calcular el hash no vuelve anónimo el contenido cuando el espacio de entrada es adivinable.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-The strings "Ｒetry  NOW" and "retry now" normalize to the same text under NFKC, case folding and whitespace collapse. Their record ids may differ, but their content fingerprints must agree.
+Las cadenas "Ｒetry  NOW" y "retry now" se normalizan al mismo texto bajo NFKC, plegado de mayúsculas y colapso de espacios. Sus ids de registro pueden diferir, pero sus huellas de contenido deben coincidir.
 
 ```figure
 pj-dataset-split-auditor-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `fingerprint` against the stated contract.
+Implementa `fingerprint` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Apply normalization before UTF-8 encoding and hashing. Never hash a dictionary representation, whose ordering and incidental metadata change independently of content.
+Aplica la normalización antes de la codificación UTF-8 y del hash. Nunca calcules el hash de la representación de un diccionario, cuyo orden y metadatos incidentales cambian con independencia del contenido.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py dataset-split-auditor --init learning-artifacts/dataset-split-auditor`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py dataset-split-auditor --init learning-artifacts/dataset-split-auditor`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py dataset-split-auditor --stage 1 --path learning-artifacts/dataset-split-auditor --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/dataset-split-auditor
 python3 cli.py samples/input.json --output split-audit.json --html split-audit.html
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Try "retry now!". Punctuation remains meaningful, so this contract should not claim that it matches "retry now".
-
-
+Prueba "retry now!". La puntuación sigue siendo significativa, así que este contrato no debería afirmar que coincide con "retry now".
 
 
-## References
 
-[Primary technical reference](https://scikit-learn.org/stable/common_pitfalls.html)
+
+## Referencias
+
+[Referencia técnica principal](https://scikit-learn.org/stable/common_pitfalls.html)

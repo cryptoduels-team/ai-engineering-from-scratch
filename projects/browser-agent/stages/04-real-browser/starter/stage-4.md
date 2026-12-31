@@ -1,1 +1,1 @@
-Implement stage 4: Drive the real fixture and score the run. Keep earlier behavior passing.
+Implementa la etapa 4: Conduce el fixture real y puntúa la ejecución. Mantén pasando el comportamiento anterior.

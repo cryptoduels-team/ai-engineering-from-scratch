@@ -37,7 +37,7 @@ Aquí no aparecieron falsos positivos porque el programa es pequeño. Patrones d
 
 ### Qué deja strip por formato
 
-Los nombres que liga el loader sobreviven en todas partes: imports y exports en la dynamic symbol table, los directorios de import y export de una imagen PE, la tabla de imports encadenados y el trie de exports de un Mach-O. Los function starts sobreviven como datos de unwind (`.eh_frame` salvo que se construya sin unwind tables), como entradas `.pdata` para funciones no hoja en una imagen PE, y como `LC_FUNCTION_STARTS`. La static symbol table y las secciones de debug se van. Una librería totalmente stripped cuya symbol table guarda cero registros aun linkea, porque el link editor lee el trie de exports.
+Los nombres que liga el loader sobreviven en todas partes: imports y exports en la dynamic symbol table, los directorios de import y export de una imagen PE, la tabla de imports encadenados y el trie de exports de un Mach-O. Los function starts sobreviven como datos de unwind (`.eh_frame` salvo que se construya sin unwind tables), como entradas `.pdata` para funciones no hoja en una imagen PE, y como `LC_FUNCTION_STARTS`. La static symbol table y las secciones de debug se van. Una librería totalmente stripped cuya symbol table guarda cero registros aun enlaza, porque el link editor lee el trie de exports.
 
 ### Las firmas y la colisión
 

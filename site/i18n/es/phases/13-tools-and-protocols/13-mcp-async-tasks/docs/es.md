@@ -2,10 +2,10 @@
 
 > MCP sin estado no significa que cada operación deba terminar en una sola petición. La extensión oficial Tasks da al trabajo de larga duración un manejador duradero explícito. Un servidor puede devolver ese manejador desde `tools/call`, cualquier instancia puede responder a `tasks/get` y la entrada del cliente llega a través de `tasks/update` sin revivir sesiones de protocolo.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Phase 13 · 09 (transportes), Phase 13 · 11 (MRTR sin estado), Phase 13 · 12 (elicitation)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 · 09 (transportes), Fase 13 · 11 (MRTR sin estado), Fase 13 · 12 (elicitation)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -191,8 +191,8 @@ La propia `tasks/get` se completó, así que su resultado siempre tiene `resultT
 Esta distinción evita un error de parser común:
 
 ```text
-result.resultType = complete    means the tasks/get RPC finished
-result.status = working        means the represented job is still running
+result.resultType = complete    significa que el RPC tasks/get terminó
+result.status = working        significa que el trabajo representado sigue en ejecución
 ```
 
 No existe una llamada `tasks/result`. Cuando la tarea se completa, la siguiente respuesta de `tasks/get` inserta en línea la `CallToolResult` original bajo `result`:

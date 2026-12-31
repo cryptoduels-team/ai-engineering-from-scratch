@@ -2,10 +2,10 @@
 
 > La atención softmax reparte una pequeña cantidad de probabilidad sobre cada token no coincidente. A lo largo de 100k tokens ese ruido se acumula y ahoga la señal. Differential Transformer (Ye et al., ICLR 2025) lo corrige calculando la atención como la diferencia de dos softmax, restando el piso de ruido compartido. DIFF V2 (Microsoft, enero de 2026) es la reescritura de la pila de producción: iguala la latencia de decodificación del Transformer baseline, sin kernels personalizados, compatible con FlashAttention. Esta lección cubre de V1 a V2 de extremo a extremo, con una implementación de juguete funcional de la operación de diferencia que puedes ejecutar en Python con la stdlib.
 
-**Type:** Build
-**Languages:** Python (stdlib), Rust
-**Prerequisites:** Fase 7 · 02 (autoatención), Fase 7 · 15 (variantes de atención), Fase 10 · 14 (recorrido de la arquitectura)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), Rust
+**Prerrequisitos:** Fase 7 · 02 (autoatención), Fase 7 · 15 (variantes de atención), Fase 10 · 14 (recorrido de la arquitectura)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -157,7 +157,7 @@ DIFF V2 aún no se despliega en todos los servidores de inferencia de producció
 Cuándo recurrirías a esto en 2026:
 
 - Entrenar un modelo nuevo desde cero apuntando a un contexto efectivo de 64k o más. Añade atención diferencial desde el principio; reentrenar más adelante es costoso.
-- Hacer fine-tuning de un modelo de contexto largo donde los fallos lost-in-the-middle dominan tu eval. Un LoRA sobre las proyecciones Q puede aproximar la estructura DIFF.
+- Hacer un ajuste fino de un modelo de contexto largo donde los fallos lost-in-the-middle dominan tu eval. Un LoRA sobre las proyecciones Q puede aproximar la estructura DIFF.
 
 Cuándo no:
 

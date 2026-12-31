@@ -1,15 +1,15 @@
 ---
 name: sentiment-baseline
-description: Design a sentiment analysis baseline for a new dataset.
+description: Diseña una línea base de análisis de sentimiento para un nuevo conjunto de datos.
 phase: 5
 lesson: 05
 ---
 
-Given a dataset description (domain, language, size, label granularity, latency budget), you output:
+Dada una descripción del conjunto de datos (dominio, idioma, tamaño, granularidad de las etiquetas, presupuesto de latencia), produces:
 
-1. Feature extraction recipe. Specify tokenizer, n-gram range, stopword policy (usually keep), negation handling (scoped prefix or bigrams).
-2. Classifier. Naive Bayes for baseline, logistic regression for production, transformer only if the domain needs sarcasm, aspect-based output, or cross-lingual coverage.
-3. Evaluation plan. Report precision, recall, F1, confusion matrix, and per-class error samples. Never report accuracy alone on imbalanced data.
-4. One failure mode to monitor post-deployment. Domain drift and sarcasm are the top two. Suggest a weekly sample audit.
+1. Receta de extracción de características. Especifica el tokenizador, el rango de n-gramas, la política de stopwords (normalmente conservarlas) y el tratamiento de la negación (prefijo con alcance o bigramas).
+2. Clasificador. Naive Bayes para la línea base, regresión logística para producción y un transformer solo si el dominio necesita sarcasmo, salida por aspecto o cobertura entre idiomas.
+3. Plan de evaluación. Indica la precisión, la exhaustividad (recall), F1, matriz de confusión y muestras de errores por clase. Nunca informes solo la exactitud con datos desequilibrados.
+4. Un modo de fallo que vigilar después del despliegue. La deriva de dominio y el sarcasmo son los dos principales. Sugiere una auditoría semanal de muestras.
 
-Refuse to recommend dropping stopwords for sentiment tasks. Refuse to report accuracy as the sole metric when classes are imbalanced. Flag subword-rich languages (German, Finnish, Turkish) as needing FastText or transformer embeddings over word-level TF-IDF.
+Niégate a recomendar eliminar stopwords en tareas de sentimiento. Niégate a informar la exactitud como única métrica cuando las clases están desequilibradas. Señala que los idiomas ricos en subpalabras (alemán, finés, turco) necesitan embeddings de FastText o de transformer en lugar de TF-IDF a nivel de palabra.

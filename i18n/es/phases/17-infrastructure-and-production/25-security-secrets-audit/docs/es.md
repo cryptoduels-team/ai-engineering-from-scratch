@@ -1,4 +1,4 @@
-# Seguridad — Secretos, rotación de claves de API, registros de auditoría, guardrails
+# Seguridad: secretos, rotación de claves de API, registros de auditoría y medidas de protección
 
 > Elimina la dispersión de secretos mediante vaults centralizados (HashiCorp Vault, AWS Secrets Manager, Azure Key Vault). Nunca almacenes credenciales en archivos de configuración, archivos de entorno en el VCS ni hojas de cálculo. Usa roles de IAM en lugar de claves estáticas; OIDC para CI/CD. El patrón de AI gateway es la solución de 2026: apps → gateway → proveedor de modelos, con el gateway obteniendo las credenciales del vault en tiempo de ejecución. Rota en el vault y todas las apps adoptan el cambio en minutos — sin redespliegues y sin mensajes de Slack del tipo "¿quién tiene la nueva clave?". Política de rotación ≤90 días; escanea con TruffleHog / GitGuardian / Gitleaks en cada commit. Zero-trust: MFA, SSO, RBAC/ABAC, tokens de corta duración, postura de dispositivos. El scrubbing de PII usa reconocimiento de entidades para enmascarar PHI/PII antes de reenviar; la tokenización consistente (enfoque Mesh) mapea los valores sensibles a placeholders estables para que el LLM preserve la semántica de código/relaciones. Egreso de red: servicios de LLM en una subred VPC/VNet dedicada con lista blanca únicamente para `api.openai.com`, `api.anthropic.com`, etc.; bloquea todo lo demás saliente. El detonante del incidente de 2026: un ataque de cadena de suministro a Vercel mediante credenciales de CI/CD comprometidas exfiltró variables de entorno en miles de despliegues de clientes.
 
@@ -65,7 +65,7 @@ Antes de que el prompt salga de tu infraestructura:
 
 Los filtros regex estáticos capturan patrones básicos; el NER captura más. Usa ambos.
 
-### Guardrails de entrada y salida
+### Salvaguardas de entrada y salida
 
 Entrada: bloquear jailbreaks conocidos, temas prohibidos; límite de tasa por usuario.
 
@@ -88,7 +88,7 @@ Registro inmutable de cada llamada al LLM con:
 - Recuento de tokens.
 - Costo.
 - Hash de la respuesta.
-- Cualquier activación de guardrails.
+- Cualquier activación de salvaguardas.
 
 Conservar según el requisito regulatorio (SOC 2: 1 año, HIPAA: 6 años).
 
@@ -142,7 +142,7 @@ Esta lección produce `outputs/skill-llm-security-plan.md`. Dado el alcance regu
 
 - [Doppler — Seguridad avanzada de LLM](https://www.doppler.com/blog/advanced-llm-security)
 - [Portkey — Gestionar claves de API de LLM con referencias a secretos](https://portkey.ai/blog/secret-references-ai-api-key-management/)
-- [Datadog — Buenas prácticas de guardrails para LLM](https://www.datadoghq.com/blog/llm-guardrails-best-practices/)
+- [Datadog — Buenas prácticas de salvaguardas para LLM](https://www.datadoghq.com/blog/llm-guardrails-best-practices/)
 - [JumpServer — Buenas prácticas de gestión de secretos 2026](https://www.jumpserver.com/blog/secret-management-best-practices-2026)
 - [Microsoft Presidio](https://github.com/microsoft/presidio) — Detección y anonimización de PII.
 - [Documentación de HashiCorp Vault](https://developer.hashicorp.com/vault/docs)

@@ -16,7 +16,7 @@ const rows = [
   { y: 226, from: 2, to: 1, style: 'reply', label: 'MicroVMs are lightweight', note: 'la frase vuelve a root' },
   { y: 276, from: 1, to: 3, style: 'state', label: '{"agent": "reviewer"}', note: 'la sesión pasa a reviewer' },
   { y: 326, from: 3, to: 0, style: 'reply', label: 'APPROVED: MicroVMs are lightweight', note: 'responde reviewer' },
-  { y: 376, from: 0, to: 3, style: 'call', label: 'Now hand the conversation to the reviewer.', note: 'mensaje 2' },
+  { y: 376, from: 0, to: 3, style: 'call', label: 'Ahora entrega la conversación al reviewer.', note: 'mensaje 2' },
   { y: 426, from: 3, to: 0, style: 'reply', label: 'APPROVED: MicroVMs are lightweight', note: 'a root ya no se le pregunta' },
 ];
 

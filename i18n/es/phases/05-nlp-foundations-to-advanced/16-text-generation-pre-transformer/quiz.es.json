@@ -1,0 +1,102 @@
+{
+  "lesson": "16-text-generation-pre-transformer",
+  "title": "Generación de texto antes de los Transformers — Modelos de lenguaje de n-gramas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué estima un modelo de lenguaje de n-gramas?",
+      "options": [
+        "Embeddings de documentos",
+        "Distancia de edición entre palabras",
+        "P(siguiente palabra | n-1 palabras anteriores) a partir de estadísticas de conteo",
+        "P(etiqueta | documento)"
+      ],
+      "correct": 2,
+      "explanation": "Un LM de n-gramas modela P(w | últimas n-1 palabras) mediante ocurrencias contadas."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué problema resuelve el suavizado en los modelos de n-gramas?",
+      "options": [
+        "Precisión numérica",
+        "Asignación de probabilidad cero a n-gramas no vistos en el entrenamiento, lo que colapsa la verosimilitud de las oraciones a cero",
+        "Uso de memoria",
+        "Desajuste en la tokenización"
+      ],
+      "correct": 1,
+      "explanation": "El suavizado reasigna la masa de probabilidad para que los n-gramas no vistos reciban una probabilidad distinta de cero."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué idea hace que el suavizado de Kneser-Ney sea mejor que el descuento absoluto ingenuo?",
+      "options": [
+        "Usa un n más grande",
+        "Usa TF-IDF",
+        "Usa descenso de gradiente",
+        "Estima la distribución de orden inferior con la probabilidad de continuación (número de contextos distintos en los que aparece una palabra) en lugar de la frecuencia bruta"
+      ],
+      "correct": 3,
+      "explanation": "La probabilidad de continuación premia la diversidad de contextos, no solo el conteo bruto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué mide la perplejidad?",
+      "options": [
+        "Número de n-gramas distintos",
+        "exp de la log-verosimilitud negativa promedio por token en un conjunto de prueba reservado; mientras más baja, mejor",
+        "Entropía cruzada de las etiquetas",
+        "Rendimiento de la generación"
+      ],
+      "correct": 1,
+      "explanation": "Perplejidad = exp(- media de log P); un valor más bajo indica que el modelo está menos sorprendido por el texto de prueba."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué los conjuntos de entrenamiento y de prueba deben usar la misma tokenización al comparar valores de perplejidad?",
+      "options": [
+        "Para evitar OOV",
+        "La perplejidad depende del esquema de tokenización; los tokenizadores distintos producen puntuaciones no comparables",
+        "Lo requiere el descenso por gradiente",
+        "Para controlar el tamaño del batch"
+      ],
+      "correct": 1,
+      "explanation": "Diferentes tokenizaciones cambian la cantidad de tokens y la verosimilitud, lo que hace que los valores de perplejidad no sean comparables."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las oraciones generadas por un LM de trigramas se sienten localmente fluidas pero globalmente incoherentes?",
+      "options": [
+        "El contexto local de trigramas guía cada palabra siguiente, pero el modelo no tiene memoria de largo alcance más allá de n-1 tokens",
+        "Eliminan la puntuación",
+        "Usan el suavizado de Laplace",
+        "El beam search falla"
+      ],
+      "correct": 0,
+      "explanation": "Condicionar solo en los últimos n-1 tokens hace que la coherencia de largo alcance sea accidental."
+    },
+    {
+      "stage": "post",
+      "question": "¿Dónde siguen desplegándose modelos de n-gramas en producción en 2026?",
+      "options": [
+        "Traducción multilingüe",
+        "Resumen de texto",
+        "Chatbots de dominio abierto",
+        "Rutas con requisitos estrictos de latencia, como el rescoring en reconocimiento de voz y el autocompletado en el dispositivo mediante bibliotecas como KenLM"
+      ],
+      "correct": 3,
+      "explanation": "Los modelos de n-gramas al estilo de KenLM siguen sirviendo como componentes rápidos en el dispositivo o de rescoring."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué sigue recomendado calcular una línea base de n-gramas antes de declarar 'bueno' a un LM neuronal?",
+      "options": [
+        "Acelera el entrenamiento",
+        "Lo requiere ROUGE",
+        "Elimina los OOV",
+        "Si un LM de transformer no supera por un amplio margen a una línea base de Kneser-Ney ajustada con la misma tokenización, algo anda mal en el pipeline de entrenamiento"
+      ],
+      "correct": 3,
+      "explanation": "Las líneas base de KN son sorprendentemente fuertes; un LM neuronal debería ganar por un margen amplio o tienes un bug."
+    }
+  ]
+}

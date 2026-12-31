@@ -1,6 +1,6 @@
 {
   "lesson": "11-multi-region-kv-locality",
-  "title": "Multi-Region LLM Serving and KV Cache Locality",
+  "title": "Servicio de LLM multi-región y localidad de la caché KV",
   "questions": [
     {
       "stage": "pre",
@@ -54,7 +54,7 @@
       "stage": "post",
       "question": "¿Qué cita la lección como el factor de fallo del 32% en la DR de LLM?",
       "options": [
-        "Copias de seguridad que incluyen los pesos pero omiten los archivos del tokenizer o las configuraciones de cuantización",
+        "Copias de seguridad que incluyen los pesos pero omiten los archivos del tokenizador o las configuraciones de cuantización",
         "Agotamiento de la cuota de la región",
         "Balanceadores de carga mal configurados",
         "Copias de seguridad sin cifrar"

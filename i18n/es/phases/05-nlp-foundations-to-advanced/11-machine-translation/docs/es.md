@@ -17,7 +17,7 @@ Esta lección se salta la lección de historia y enseña el pipeline funcional d
 
 ## El concepto
 
-![MT pipeline: tokenize → encode → decode with attention → detokenize](../assets/mt-pipeline.svg)
+![Traducción automática: tokenización, codificación, decodificación con atención y destokenización](../assets/mt-pipeline.svg)
 
 La MT moderna es un encoder-decoder Transformer entrenado sobre texto paralelo. El encoder lee el origen con la tokenización de su idioma. El decoder genera el destino, una subpalabra cada vez, usando la salida del encoder mediante cross-attention (lección 10). La decodificación usa beam search para evitar la trampa del greedy decoding. La salida se detokeniza, se le aplica detruecasing y se puntúa frente a una referencia.
 
@@ -99,12 +99,12 @@ El pipeline de arriba traducirá con fluidez el 80% de las veces y fallará en s
 - **Alucinación.** El modelo inventa contenido que no estaba en el origen. Común con vocabulario de dominio desconocido. Síntoma: la salida es fluida pero afirma hechos que el origen no declaraba. Mitigación: constrained decoding sobre términos del dominio, revisión humana del contenido regulado, monitorización de salidas mucho más largas que la entrada.
 - **Generación fuera de objetivo (off-target).** El modelo traduce al idioma equivocado. NLLB es sorprendentemente propenso a esto en pares de idiomas poco frecuentes. Mitigación: verifica `forced_bos_token_id` y decodifica siempre con una comprobación de identificación de idioma sobre la salida.
 - **Deriva terminológica.** "Sign up" se convierte en "s'inscrire" en el documento 1 y en "créer un compte" en el documento 2. Para texto de interfaz y cadenas de cara al usuario, la consistencia importa más que la calidad bruta. Mitigación: decodificación restringida por glosario o diccionario de posedición.
-- **Desajuste de formalidad.** El "tu" frente al "vous" del francés, los niveles de cortesía del japonés. El modelo elige la forma que resultó más común en el entrenamiento. Para contenido de cara al cliente esto suele estar mal. Mitigación: prefijo de prompt con un token de formalidad si el modelo lo admite, o fine-tuning de un modelo pequeño con corpus solo formales.
+- **Desajuste de formalidad.** El "tu" frente al "vous" del francés, los niveles de cortesía del japonés. El modelo elige la forma que resultó más común en el entrenamiento. Para contenido de cara al cliente esto suele estar mal. Mitigación: prefijo de prompt con un token de formalidad si el modelo lo admite, o ajuste fino de un modelo pequeño con corpus solo formales.
 - **Explosión de longitud con entradas cortas.** Las frases de entrada muy cortas suelen producir traducciones demasiado largas porque la penalización de longitud se desploma por debajo de ~5 tokens de origen. Mitigación: límite duro de longitud máxima proporcional a la longitud del origen.
 
-### Paso 4: fine-tuning para un dominio
+### Paso 4: ajuste fino para un dominio
 
-Los modelos preentrenados son generalistas. La traducción legal, médica o de diálogos de videojuegos se beneficia de forma medible del fine-tuning con datos paralelos del dominio. La receta no es exótica:
+Los modelos preentrenados son generalistas. La traducción legal, médica o de diálogos de videojuegos se beneficia de forma medible del ajuste fino con datos paralelos del dominio. La receta no es exótica:
 
 ```python
 from transformers import Trainer, TrainingArguments
@@ -156,28 +156,28 @@ Guarda como `outputs/skill-mt-evaluator.md`:
 ```markdown
 ---
 name: mt-evaluator
-description: Evaluate a machine translation output for shipping.
+description: Evalúa una salida de traducción automática antes de publicarla.
 version: 1.0.0
 phase: 5
 lesson: 11
 tags: [nlp, translation, evaluation]
 ---
 
-Given a source text and a candidate translation, output:
+Dado un texto origen y una traducción candidata, devuelves:
 
-1. Automatic score estimate. BLEU and chrF ranges you would expect. State whether a reference is available.
-2. Five-point human-verifiable check list: (a) content preservation (no hallucinations), (b) correct language, (c) register / formality match, (d) terminology consistency with glossary if provided, (e) no truncation or length explosion.
-3. One domain-specific issue to probe. E.g., for legal: named entities and statute citations. For medical: drug names and dosages. For UI: placeholder variables `{name}`.
-4. Confidence flag. "Ship" / "Ship with review" / "Do not ship". Tie to the severity of issues found in step 2.
+1. Estimación automática de la puntuación. Rangos de BLEU y chrF que cabría esperar. Indica si hay una referencia disponible.
+2. Lista de comprobación verificable por una persona, con cinco puntos: (a) preservación del contenido (sin alucinaciones), (b) idioma correcto, (c) adecuación de registro y formalidad, (d) consistencia terminológica con el glosario, si se aporta, (e) sin truncamiento ni explosión de longitud.
+3. Un problema específico del dominio que sondear. Por ejemplo, para textos legales: entidades nombradas y citas de leyes. Para textos médicos: nombres de fármacos y dosis. Para interfaces: variables de marcador `{name}`.
+4. Indicador de confianza. "Publicar" / "Publicar con revisión" / "No publicar". Ata el resultado a la gravedad de los problemas hallados en el paso 2.
 
-Refuse to ship a translation without a language-ID check on output. Refuse to evaluate without a reference unless the user explicitly opts in to reference-free scoring (COMET-QE, BLEURT-QE). Flag any content over 1000 tokens as likely needing chunked translation.
+Rechaza publicar una traducción sin una comprobación de identificación de idioma sobre la salida. Rechaza evaluar sin referencia, salvo que el usuario acepte explícitamente la puntuación sin referencia (COMET-QE, BLEURT-QE). Señala que cualquier contenido de más de 1000 tokens probablemente necesite traducción por fragmentos.
 ```
 
 ## Ejercicios
 
 1. **Fácil.** Traduce un párrafo en inglés de 5 frases al francés y de vuelta al inglés usando `nllb-200-distilled-600M`. Mide cuánto se parece el resultado del recorrido de ida y vuelta al original. Deberías ver preservación semántica con deriva en la elección de palabras.
 2. **Medio.** Implementa una comprobación de identificación de idioma sobre las salidas de traducción usando `fasttext lid.176` o `langdetect`. Intégrala en la llamada de MT para que las generaciones fuera de objetivo se detecten antes de devolverlas.
-3. **Difícil.** Haz fine-tuning de `nllb-200-distilled-600M` sobre un corpus de dominio de 5000 pares a tu elección. Mide BLEU en un conjunto reservado (held-out) antes y después del fine-tuning. Informa qué tipos de frases mejoraron y cuáles empeoraron.
+3. **Difícil.** Haz un ajuste fino de `nllb-200-distilled-600M` sobre un corpus de dominio de 5000 pares a tu elección. Mide BLEU en un conjunto reservado (held-out) antes y después del ajuste fino. Informa qué tipos de frases mejoraron y cuáles empeoraron.
 
 ## Términos clave
 
@@ -195,4 +195,4 @@ Refuse to ship a translation without a language-ID check on output. Refuse to ev
 - [Costa-jussà et al. (2022). No Language Left Behind: Scaling Human-Centered Machine Translation](https://arxiv.org/abs/2207.04672) — el artículo de NLLB.
 - [Post (2018). A Call for Clarity in Reporting BLEU Scores](https://aclanthology.org/W18-6319/) — por qué `sacrebleu` es la única forma correcta de reportar BLEU.
 - [Popović (2015). chrF: character n-gram F-score for automatic MT evaluation](https://aclanthology.org/W15-3049/) — el artículo de chrF.
-- [Guía de MT de Hugging Face](https://huggingface.co/docs/transformers/tasks/translation) — guía práctica de fine-tuning paso a paso.
+- [Guía de MT de Hugging Face](https://huggingface.co/docs/transformers/tasks/translation) — guía práctica de ajuste fino paso a paso.

@@ -12,19 +12,19 @@
   });
   const classify = (status) => {
     if (!Number.isInteger(status) || status < 100 || status > 599)
-      return "invalid";
-    if (status >= 200 && status < 300) return "success";
-    if (status === 429 || status >= 500) return "retry";
+      return "inválido";
+    if (status >= 200 && status < 300) return "éxito";
+    if (status === 429 || status >= 500) return "reintento";
     return "terminal";
   };
   function config(title, detail, lab) {
     return {
       title,
       steps: [
-        { label: "Inspect the boundary", detail },
+        { label: "Inspecciona el límite", detail },
         {
-          label: "Change the input",
-          detail: "The result below is computed from the current controls.",
+          label: "Cambia la entrada",
+          detail: "El resultado de abajo se calcula a partir de los controles actuales.",
         },
       ],
       caption: detail,
@@ -34,13 +34,13 @@
   window.AIFSProjectFigures.register(
     "pj-llm-gateway-with-fallbacks-1",
     config(
-      "Validate provider order",
-      "Only configured endpoints are eligible; duplicate URLs do not create extra attempts.",
+      "Valida el orden de proveedores",
+      "Solo los endpoints configurados son elegibles; las URLs duplicadas no crean intentos extra.",
       {
         controls: [
           text(
             "urls",
-            "Comma-separated provider URLs",
+            "URLs de proveedores separadas por comas",
             "https://primary.example/v1/chat/completions, http://127.0.0.1:11434/v1/chat/completions",
           ),
         ],
@@ -48,7 +48,7 @@
           const seen = new Set();
           const rows = v.urls.split(",").map((raw) => {
             raw = raw.trim();
-            let status = "accepted";
+            let status = "aceptada";
             try {
               const u = new URL(raw);
               const local = ["localhost", "127.0.0.1", "[::1]"].includes(
@@ -61,25 +61,25 @@
                 u.search ||
                 (u.protocol !== "https:" && !(u.protocol === "http:" && local))
               )
-                status = "invalid";
-              else if (seen.has(raw)) status = "duplicate";
+                status = "inválida";
+              else if (seen.has(raw)) status = "duplicada";
             } catch {
-              status = "invalid";
+              status = "inválida";
             }
             seen.add(raw);
             return [raw, status];
           });
-          const accepted = rows.filter((r) => r[1] === "accepted").length;
-          const invalid = rows.some((r) => r[1] === "invalid");
+          const accepted = rows.filter((r) => r[1] === "aceptada").length;
+          const invalid = rows.some((r) => r[1] === "inválida");
           return {
             summary: invalid
-              ? "Reject the provider list before any request"
-              : `${accepted} distinct providers in input order`,
-            metrics: [{ label: "Eligible", value: invalid ? 0 : accepted }],
+              ? "Rechaza la lista de proveedores antes de cualquier solicitud"
+              : `${accepted} proveedores distintos en el orden de entrada`,
+            metrics: [{ label: "Elegibles", value: invalid ? 0 : accepted }],
             bars: [
-              { label: "Accepted entries", value: accepted, max: rows.length },
+              { label: "Entradas aceptadas", value: accepted, max: rows.length },
             ],
-            columns: ["Endpoint", "Decision"],
+            columns: ["Endpoint", "Decisión"],
             rows,
           };
         },
@@ -89,16 +89,16 @@
   window.AIFSProjectFigures.register(
     "pj-llm-gateway-with-fallbacks-2",
     config(
-      "Classify an observed status",
-      "429 and server errors allow fallback; other errors stop this route.",
+      "Clasifica un estado observado",
+      "429 y los errores de servidor permiten fallback; otros errores detienen esta ruta.",
       {
-        controls: [number("status", "HTTP status", 503, 0, 650)],
+        controls: [number("status", "Estado HTTP", 503, 0, 650)],
         calculate(v) {
           const kind = classify(v.status);
           return {
             summary: `${v.status} → ${kind}`,
-            metrics: [{ label: "Can fall back", value: kind === "retry" }],
-            bars: ["success", "retry", "terminal", "invalid"].map((label) => ({
+            metrics: [{ label: "Puede hacer fallback", value: kind === "reintento" }],
+            bars: ["éxito", "reintento", "terminal", "inválido"].map((label) => ({
               label,
               value: kind === label ? 1 : 0,
               max: 1,
@@ -111,45 +111,45 @@
   window.AIFSProjectFigures.register(
     "pj-llm-gateway-with-fallbacks-3",
     config(
-      "Bound response reading",
-      "Byte limits and deadlines are independent. The timing here is a model, not a network measurement.",
+      "Lectura de respuesta acotada",
+      "Los límites de bytes y los plazos son independientes. El tiempo aquí es un modelo, no una medición de red.",
       {
         controls: [
-          text("body", "Response body", '{"answer":"ready"}'),
-          number("limit", "Response byte limit", 24, 1, 128),
-          number("delay", "Modeled response time (ms)", 70, 0, 200),
-          number("deadline", "Remaining deadline (ms)", 100, 1, 200),
+          text("body", "Cuerpo de la respuesta", '{"answer":"ready"}'),
+          number("limit", "Límite de bytes de la respuesta", 24, 1, 128),
+          number("delay", "Tiempo de respuesta modelado (ms)", 70, 0, 200),
+          number("deadline", "Plazo restante (ms)", 100, 1, 200),
         ],
         calculate(v) {
           const bytes = new TextEncoder().encode(v.body).length;
           const read = Math.min(bytes, v.limit + 1);
-          let summary = "Response accepted";
+          let summary = "Respuesta aceptada";
           if (v.delay > v.deadline)
-            summary = "Cancelled before the response completes";
+            summary = "Cancelada antes de que la respuesta se complete";
           else if (bytes > v.limit)
-            summary = "Response rejected: byte limit exceeded";
+            summary = "Respuesta rechazada: límite de bytes excedido";
           return {
             summary,
             metrics: [
-              { label: "UTF-8 bytes", value: bytes },
-              { label: "Bounded bytes read if complete", value: read },
+              { label: "Bytes UTF-8", value: bytes },
+              { label: "Bytes acotados leídos si se completa", value: read },
             ],
             bars: [
               {
-                label: "Response bytes",
+                label: "Bytes de la respuesta",
                 value: bytes,
                 max: Math.max(bytes, v.limit),
               },
               {
-                label: "Time consumed",
+                label: "Tiempo consumido",
                 value: Math.min(v.delay, v.deadline),
                 max: v.deadline,
               },
             ],
-            columns: ["Limit", "Value"],
+            columns: ["Límite", "Valor"],
             rows: [
-              ["Body read ceiling", v.limit + 1],
-              ["Remaining time", Math.max(0, v.deadline - v.delay)],
+              ["Techo de lectura del cuerpo", v.limit + 1],
+              ["Tiempo restante", Math.max(0, v.deadline - v.delay)],
             ],
           };
         },
@@ -159,26 +159,26 @@
   window.AIFSProjectFigures.register(
     "pj-llm-gateway-with-fallbacks-4",
     config(
-      "Share one deadline across fallbacks",
-      "Simulate ordered observed responses; each attempt spends the same overall time budget.",
+      "Comparte un plazo entre fallbacks",
+      "Simula respuestas observadas ordenadas; cada intento gasta el mismo presupuesto de tiempo global.",
       {
         controls: [
           text(
             "providers",
-            "Provider observations JSON",
+            "JSON de observaciones de proveedores",
             '[{"status":503,"ms":35,"bytes":40},{"status":200,"ms":50,"bytes":90}]',
           ),
-          number("attempts", "Maximum attempts", 2, 1, 5),
-          number("deadline", "Total deadline (ms)", 65, 1, 250),
-          number("limit", "Maximum response bytes", 128, 1, 256),
+          number("attempts", "Intentos máximos", 2, 1, 5),
+          number("deadline", "Plazo total (ms)", 65, 1, 250),
+          number("limit", "Bytes máximos de respuesta", 128, 1, 256),
         ],
         calculate(v) {
           const providers = JSON.parse(v.providers);
           if (!Array.isArray(providers) || !providers.length)
-            throw new Error("Expected provider observations");
+            throw new Error("Se esperaban observaciones de proveedores");
           let elapsed = 0,
             attempts = 0,
-            state = "exhausted";
+            state = "agotado";
           const rows = [];
           for (const p of providers) {
             if (
@@ -186,41 +186,41 @@
               p.ms < 0 ||
               !Number.isFinite(p.bytes) ||
               p.bytes < 0 ||
-              classify(p.status) === "invalid"
+              classify(p.status) === "inválido"
             )
-              throw new Error("Use valid status, nonnegative ms and bytes");
+              throw new Error("Usa un estado válido, ms y bytes no negativos");
             if (attempts >= v.attempts) break;
             attempts++;
             if (elapsed + p.ms >= v.deadline) {
               elapsed = v.deadline;
-              state = "cancelled";
-              rows.push([attempts, "deadline", elapsed, 0]);
+              state = "cancelado";
+              rows.push([attempts, "plazo", elapsed, 0]);
               break;
             }
             elapsed += p.ms;
             const kind = classify(p.status);
             rows.push([attempts, p.status, elapsed, v.deadline - elapsed]);
             if (p.bytes > v.limit) {
-              state = "response-limit";
+              state = "límite de respuesta";
               break;
             }
-            if (kind === "success") {
-              state = "completed";
+            if (kind === "éxito") {
+              state = "completado";
               break;
             }
             if (kind === "terminal") {
-              state = "terminal-error";
+              state = "error terminal";
               break;
             }
           }
           return {
-            summary: `${state} after ${attempts} attempts and ${elapsed} ms`,
-            metrics: [{ label: "Time remaining", value: v.deadline - elapsed }],
+            summary: `${state} tras ${attempts} intentos y ${elapsed} ms`,
+            metrics: [{ label: "Tiempo restante", value: v.deadline - elapsed }],
             bars: [
-              { label: "Spent milliseconds", value: elapsed, max: v.deadline },
-              { label: "Attempts", value: attempts, max: v.attempts },
+              { label: "Milisegundos gastados", value: elapsed, max: v.deadline },
+              { label: "Intentos", value: attempts, max: v.attempts },
             ],
-            columns: ["Attempt", "Outcome", "Elapsed ms", "Remaining ms"],
+            columns: ["Intento", "Resultado", "Ms transcurridos", "Ms restantes"],
             rows,
           };
         },

@@ -1,6 +1,6 @@
 {
   "lesson": "08-messages-api-and-application-lifecycle",
-  "title": "La Messages API es una máquina de estados",
+  "title": "La API Messages funciona como una máquina de estados",
   "questions": [
     {
       "stage": "pre",

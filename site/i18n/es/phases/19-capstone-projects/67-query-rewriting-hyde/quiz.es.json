@@ -1,6 +1,6 @@
 {
   "lesson": "67-query-rewriting-hyde",
-  "title": "Query Rewriting: HyDE, Multi-Query, and Decomposition",
+  "title": "Reescritura de consultas: HyDE, Multi-Query y Descomposición",
   "questions": [
     {
       "stage": "pre",
@@ -18,7 +18,7 @@
       "stage": "pre",
       "question": "¿Por qué es aceptable que el documento hipotético generado por el LLM en HyDE sea factualmente incorrecto?",
       "options": [
-        "El reranker corrige los errores factuales",
+        "El modelo de reordenación corrige los errores factuales",
         "La llamada al LLM se revierte cuando es incorrecta",
         "Al recuperador le importa la distribución de tokens, no la corrección factual; el vector del hipotético queda cerca del pasaje real",
         "El usuario nunca ve el hipotético"

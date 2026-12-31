@@ -48,10 +48,10 @@
     var W = 520, H = 230;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var stages = [
-      { x: 40, t: 'PROPOSE', s: 'persist + key' },
-      { x: 170, t: 'REVIEW', s: 'intent · blast' },
-      { x: 300, t: 'COMMIT', s: 'positive ack' },
-      { x: 430, t: 'VERIFY', s: 'side effect?' }
+      { x: 40, t: 'PROPONER', s: 'persistir + clave' },
+      { x: 170, t: 'REVISAR', s: 'intención · impacto' },
+      { x: 300, t: 'COMITEAR', s: 'acuse positivo' },
+      { x: 430, t: 'VERIFICAR', s: '¿efecto secundario?' }
     ];
     stages.forEach(function (st, i) {
       svg.appendChild(svgEl('rect', { x: st.x, y: 80, width: 90, height: 50, rx: 4, fill: 'none', stroke: SOFT, 'stroke-width': 1.6 }));
@@ -67,13 +67,13 @@
     rec.appendChild(motion('M85 105 L215 105 L345 105 L475 105', '6.4s', '0s'));
     svg.appendChild(rec);
     // rubber-stamp warning: a fast skip from review straight past commit, flagged
-    var stamp = txt(215, 60, 'rubber-stamp: skips review', 8, WARN);
+    var stamp = txt(215, 60, 'sello automático: omite la revisión', 8, WARN);
     stamp.appendChild(anim('opacity', '0;0;0;1;1;0', '6.4s', { begin: '1.6s' }));
     svg.appendChild(stamp);
-    svg.appendChild(txt(260, 175, 'idempotency key = resubmit returns the same record', 8.5, MUTE));
-    svg.appendChild(txt(260, 192, 'commit only on positive ack; verify confirms the effect landed', 8.5, MUTE));
-    shell(host, 'PROPOSE-THEN-COMMIT', 'a durable proposal walks four gated stages', svg,
-      'The 2026 HITL shape is not a synchronous Approve prompt. The proposed action is persisted with an idempotency key, surfaced with intent, blast radius, and a rollback plan, committed only on positive acknowledgement, then verified to confirm the side effect actually happened. The failure mode is the rubber-stamp: clicking Approve without review. Challenge-and-response with an explicit checklist is the documented mitigation.');
+    svg.appendChild(txt(260, 175, 'clave de idempotencia = reenviar devuelve el mismo registro', 8.5, MUTE));
+    svg.appendChild(txt(260, 192, 'comitea solo con acuse positivo; verificar confirma que el efecto aterrizó', 8.5, MUTE));
+    shell(host, 'PROPONER Y LUEGO COMITEAR', 'una propuesta durable recorre cuatro etapas con puerta', svg,
+      'La forma HITL de 2026 no es un prompt Aprobar sincronizado. La acción propuesta se persiste con una clave de idempotencia, se presenta con intención, radio de impacto y un plan de reversión, se comitea solo con acuse positivo, y luego se verifica para confirmar que el efecto secundario realmente ocurrió. El modo de fallo es el sello automático: hacer clic en Aprobar sin revisión. El desafío y la respuesta con una lista de verificación explícita es la mitigación documentada.');
   }
 
   // ── mx-priority-tiers: four-tier resolver, higher tier always wins ──────────
@@ -82,10 +82,10 @@
     var W = 520, H = 240;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var tiers = [
-      { y: 40, t: '1 · SAFETY + OVERSIGHT', c: WARN, w: 380, hard: true },
-      { y: 88, t: '2 · ETHICS', c: BP, w: 300, hard: false },
-      { y: 136, t: '3 · ANTHROPIC GUIDELINES', c: MUTE, w: 230, hard: false },
-      { y: 184, t: '4 · HELPFULNESS', c: SOFT, w: 160, hard: false }
+      { y: 40, t: '1 · SEGURIDAD + SUPERVISIÓN', c: WARN, w: 380, hard: true },
+      { y: 88, t: '2 · ÉTICA', c: BP, w: 300, hard: false },
+      { y: 136, t: '3 · DIRECTRICES DE ANTHROPIC', c: MUTE, w: 230, hard: false },
+      { y: 184, t: '4 · UTILIDAD', c: SOFT, w: 160, hard: false }
     ];
     tiers.forEach(function (ti, i) {
       var x = (W - ti.w) / 2;
@@ -97,12 +97,12 @@
     probe.appendChild(anim('cy', '202;202;154;106;58;58', '5s'));
     probe.appendChild(anim('cx', (W / 2 + 130) + ';' + (W / 2 + 130) + ';' + (W / 2 + 90) + ';' + (W / 2 + 40) + ';' + (W / 2) + ';' + (W / 2), '5s'));
     svg.appendChild(probe);
-    var win = txt(W / 2, 30, 'conflict → higher tier wins', 9, WARN);
+    var win = txt(W / 2, 30, 'conflicto → gana el nivel superior', 9, WARN);
     win.appendChild(anim('opacity', '0;0;0;0;1;1', '5s'));
     svg.appendChild(win);
-    svg.appendChild(txt(W / 2, 228, 'tier 1 is hardcoded: operators and users cannot override it', 8.5, MUTE));
-    shell(host, 'CONSTITUTIONAL PRIORITY TIERS', 'four ranked tiers; conflicts resolve upward', svg,
-      'The 2026 Claude Constitution ranks behaviour in four tiers: safety and supporting human oversight first, ethics second, Anthropic guidelines third, helpfulness last. When tiers conflict the higher one wins, the same shape as Unix priorities or network QoS. Hardcoded prohibitions sit above the whole stack and cannot be overridden; everything else is reason-based within the hierarchy, which trades auditability for generalisation to unseen cases.');
+    svg.appendChild(txt(W / 2, 228, 'el nivel 1 está fijado en código: operadores y usuarios no pueden anularlo', 8.5, MUTE));
+    shell(host, 'NIVELES DE PRIORIDAD CONSTITUCIONALES', 'cuatro niveles jerarquizados; los conflictos se resuelven hacia arriba', svg,
+      'La Constitución de Claude de 2026 jerarquiza el comportamiento en cuatro niveles: seguridad y supervisión humana de apoyo primero, ética segundo, directrices de Anthropic tercero, utilidad al final. Cuando los niveles entran en conflicto gana el superior, la misma forma que las prioridades de Unix o la QoS de red. Las prohibiciones fijadas en código se sitúan por encima de toda la pila y no pueden anularse; todo lo demás se basa en razones dentro de la jerarquía, lo que cambia auditabilidad por generalización a casos no vistos.');
   }
 
   // ── mx-research-loop: hypothesis→code→run→critique cycle with sandbox + review
@@ -112,11 +112,11 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var nodes = [
       { a: -90, t: 'idea', c: BP },
-      { a: -30, t: 'novelty?', c: MUTE },
-      { a: 30, t: 'experiment', c: BP },
-      { a: 90, t: 'sandbox run', c: WARN },
-      { a: 150, t: 'figures', c: BP },
-      { a: 210, t: 'writeup', c: BP }
+      { a: -30, t: '¿novedad?', c: MUTE },
+      { a: 30, t: 'experimento', c: BP },
+      { a: 90, t: 'ejecución en sandbox', c: WARN },
+      { a: 150, t: 'figuras', c: BP },
+      { a: 210, t: 'redacción', c: BP }
     ];
     // dashed cycle ring
     var ring = svgEl('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: SOFT, 'stroke-width': 1.4, 'stroke-dasharray': '5 5' });
@@ -135,10 +135,10 @@
     svg.appendChild(ptr);
     // center critique label
     svg.appendChild(txt(CX, CY - 4, 'VLM', 9, INK));
-    svg.appendChild(txt(CX, CY + 10, 'critique', 8, MUTE));
-    svg.appendChild(txt(CX, 248, '42% of runs fail on coding errors; the loop re-enters at sandbox', 8.5, WARN));
-    shell(host, 'AUTONOMOUS RESEARCH LOOP', 'idea → experiment → sandbox → critique, iterated', svg,
-      'AI Scientist v2 closes the research loop without human templates: it generates ideas, checks novelty, drafts and runs experiments in a sandbox, has a vision-language model critique the figures, and writes the paper, iterating on internal review. One generated paper passed an ICLR 2025 workshop review. Independent evaluation found 42% of experiments failed on coding errors and the novelty check often mislabeled established methods as new, so the sandbox edge of the loop is where reliability is decided.');
+    svg.appendChild(txt(CX, CY + 10, 'crítica', 8, MUTE));
+    svg.appendChild(txt(CX, 248, 'el 42% de las ejecuciones falla por errores de código; el bucle reentra en el sandbox', 8.5, WARN));
+    shell(host, 'BUCLE DE INVESTIGACIÓN AUTÓNOMA', 'idea → experimento → sandbox → crítica, iterado', svg,
+      'AI Scientist v2 cierra el bucle de investigación sin plantillas humanas: genera ideas, comprueba novedad, redacta y ejecuta experimentos en un sandbox, tiene un modelo de visión y lenguaje criticar las figuras, y escribe el artículo, iterando sobre la revisión interna. Un artículo generado pasó la revisión de un workshop de ICLR 2025. La evaluación independiente encontró que el 42% de los experimentos falló por errores de código y que la comprobación de novedad a menudo etiquetaba como nuevos métodos establecidos, así que el borde de sandbox del bucle es donde se decide la confiabilidad.');
   }
 
   // ── mx-speculative-tree: draft proposes K tokens, target verifies, accept/reject
@@ -160,7 +160,7 @@
       tok.appendChild(anim('opacity', '0;1;1', '4s', { begin: (i * 0.4) + 's' }));
       svg.appendChild(tok);
       svg.appendChild(txt(k.x + 15, 110, 't' + (i + 1), 8, MUTE));
-      var mark = txt(k.x + 15, 152, k.ok ? 'accept' : 'reject', 7.5, k.ok ? BP : WARN);
+      var mark = txt(k.x + 15, 152, k.ok ? 'aceptar' : 'rechazar', 7.5, k.ok ? BP : WARN);
       mark.appendChild(anim('opacity', '0;0;1;1', '4s', { begin: (i * 0.4) + 's' }));
       svg.appendChild(mark);
     });
@@ -171,10 +171,10 @@
     var verify = svgEl('rect', { x: 365, y: 90, width: 90, height: 54, rx: 4, fill: 'none', stroke: INK, 'stroke-width': 1 });
     verify.appendChild(anim('opacity', '0.2;1;0.2', '4s', { begin: '1.8s' }));
     svg.appendChild(verify);
-    svg.appendChild(txt(260, 185, 'accepted tokens are free; one reject costs a second target pass', 8.5, MUTE));
-    svg.appendChild(txt(260, 202, 'alpha < ~0.55 → speculative decoding goes net negative', 8.5, WARN));
-    shell(host, 'SPECULATIVE DECODING', 'draft proposes K, target verifies in one pass', svg,
-      'EAGLE-3 trains a draft head on the target model hidden states, so its distribution tracks the target and acceptance rate alpha lands in the 0.6 to 0.8 band on general chat. The draft proposes K tokens; the target verifies all K in a single forward; accepted tokens are amortized free. But every rejected draft costs a second target pass, so below alpha of about 0.55 the technique is net negative at high concurrency. Measure alpha on real traffic first, flip the flag second.');
+    svg.appendChild(txt(260, 185, 'los tokens aceptados son gratis; un rechazo cuesta una segunda pasada del target', 8.5, MUTE));
+    svg.appendChild(txt(260, 202, 'alpha < ~0,55 → la decodificación especulativa se vuelve neta negativa', 8.5, WARN));
+    shell(host, 'DECODIFICACIÓN ESPECULATIVA', 'el draft propone K, el target verifica en una pasada', svg,
+      'EAGLE-3 entrena una cabeza draft sobre los estados ocultos del modelo target, así que su distribución sigue al target y la tasa de aceptación alpha cae en la banda de 0,6 a 0,8 en chat general. El draft propone K tokens; el target verifica los K en una sola pasada hacia adelante; los tokens aceptados son gratis amortizados. Pero cada draft rechazado cuesta una segunda pasada del target, así que por debajo de alpha de alrededor de 0,55 la técnica es neta negativa con alta concurrencia. Mide alpha en tráfico real primero, activa el flag después.');
   }
 
   // ── mx-gateway-fallback: one API fans out to providers, 429 reroutes ────────
@@ -184,11 +184,11 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(box(40, 95, 80, 46, BG, INK));
     svg.appendChild(txt(80, 113, 'gateway', 9, INK));
-    svg.appendChild(txt(80, 128, 'one API', 8, MUTE));
+    svg.appendChild(txt(80, 128, 'una API', 8, MUTE));
     var prov = [
-      { y: 45, t: 'primary', s: '429 over quota', c: WARN, down: true },
-      { y: 110, t: 'fallback', s: 'serves it', c: BP, down: false },
-      { y: 175, t: 'self-host', s: 'spare', c: MUTE, down: false }
+      { y: 45, t: 'primario', s: '429 sobre cuota', c: WARN, down: true },
+      { y: 110, t: 'respaldo', s: 'lo atiende', c: BP, down: false },
+      { y: 175, t: 'autoalojado', s: 'repuesto', c: MUTE, down: false }
     ];
     prov.forEach(function (p) {
       svg.appendChild(box(390, p.y - 20, 110, 40, BG, p.c));
@@ -209,12 +209,12 @@
       g.appendChild(anim('opacity', '1;1', '3s', { begin: (i * 0.55) + 's' }));
       svg.appendChild(g);
     }
-    var bounce = txt(250, 60, '429 → reroute', 8, WARN);
+    var bounce = txt(250, 60, '429 → redirige', 8, WARN);
     bounce.appendChild(anim('opacity', '0.3;1;0.3', '1.6s'));
     svg.appendChild(bounce);
-    svg.appendChild(txt(260, 212, 'routing · fallback · retries · rate limits · secrets · observability', 8.5, MUTE));
-    shell(host, 'AI GATEWAY FALLBACK', 'one API fans out; a 429 reroutes to the next provider', svg,
-      'A gateway sits between your apps and providers, consolidating routing, fallback, retries, rate limits, secret references, and observability behind one OpenAI-compatible API. When the primary returns 429 or 5xx the gateway reroutes to a fallback provider so the request still completes. The 2026 split: LiteLLM (MIT, 100+ providers, breaks down near 2000 RPS), Portkey (control-plane, guardrails), Kong AI (fastest in its own benchmark), Bifrost (auto-retry). Data residency drives self-host vs managed.');
+    svg.appendChild(txt(260, 212, 'enrutamiento · respaldo · reintentos · límites de tasa · secretos · observabilidad', 8.5, MUTE));
+    shell(host, 'RESPALDO DE GATEWAY DE IA', 'una API se divide; un 429 redirige al siguiente proveedor', svg,
+      'Un gateway se sitúa entre tus apps y los proveedores, consolidando enrutamiento, respaldo, reintentos, límites de tasa, referencias de secretos y observabilidad detrás de una API compatible con OpenAI. Cuando el primario devuelve 429 o 5xx, el gateway redirige a un proveedor de respaldo para que la solicitud aún se complete. El reparto de 2026: LiteLLM (MIT, 100+ proveedores, se derrumba cerca de 2000 RPS), Portkey (control-plane, guardrails), Kong AI (el más rápido en su propio benchmark), Bifrost (reintento automático). La residencia de datos impulsa autoalojado vs gestionado.');
   }
 
   // ── mx-sequential-test: cumulative effect crosses an early-stop boundary ────
@@ -239,8 +239,8 @@
     svg.appendChild(svgEl('path', { d: bound(1), fill: 'none', stroke: SOFT, 'stroke-width': 1.4, 'stroke-dasharray': '4 4' }));
     svg.appendChild(svgEl('path', { d: bound(-1), fill: 'none', stroke: SOFT, 'stroke-width': 1.4, 'stroke-dasharray': '4 4' }));
     svg.appendChild(svgEl('line', { x1: PAD, y1: midY, x2: W - PAD, y2: midY, stroke: MUTE, 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
-    svg.appendChild(txt(W - PAD, py(1) - 6, 'reject H0 (B wins)', 8, BP, 'end'));
-    svg.appendChild(txt(W - PAD, midY + 14, 'no effect', 8, MUTE, 'end'));
+    svg.appendChild(txt(W - PAD, py(1) - 6, 'rechaza H0 (gana B)', 8, BP, 'end'));
+    svg.appendChild(txt(W - PAD, midY + 14, 'sin efecto', 8, MUTE, 'end'));
     // cumulative test statistic random-walks up and crosses the upper boundary
     var walk = 'M' + px(0) + ' ' + py(0) + ' L' + px(0.12) + ' ' + py(0.18) + ' L' + px(0.24) + ' ' + py(0.1) +
       ' L' + px(0.36) + ' ' + py(0.34) + ' L' + px(0.48) + ' ' + py(0.46) + ' L' + px(0.6) + ' ' + py(0.62) +
@@ -253,12 +253,12 @@
     var hit = svgEl('circle', { cx: px(0.7), cy: py(0.78), r: 6, fill: BP });
     hit.appendChild(anim('opacity', '0;0;0;1;1', '4s'));
     svg.appendChild(hit);
-    var stop = txt(px(0.7), py(0.78) - 12, 'stop early', 8, BP);
+    var stop = txt(px(0.7), py(0.78) - 12, 'paro temprano', 8, BP);
     stop.appendChild(anim('opacity', '0;0;0;1;1', '4s'));
     svg.appendChild(stop);
-    svg.appendChild(txt(W / 2, H - 10, 'peeking is safe: the boundary already paid for every look', 8.5, MUTE));
-    shell(host, 'SEQUENTIAL A/B TEST', 'cumulative effect crosses an always-valid boundary', svg,
-      'Evals ask whether the model can do the job; A/B tests ask whether users care. Fixed-horizon tests punish peeking, so 2026 platforms use sequential testing with always-valid boundaries that stay wide early and tighten over time. The cumulative statistic random-walks until it crosses a boundary, at which point you stop and ship, or it stays inside and you call it flat. CUPED reduces variance and Benjamini-Hochberg corrects for testing many variants at once.');
+    svg.appendChild(txt(W / 2, H - 10, 'inspeccionar seguido es seguro: la frontera ya pagó cada mirada', 8.5, MUTE));
+    shell(host, 'PRUEBA A/B SECUENCIAL', 'el efecto acumulado cruza una frontera siempre válida', svg,
+      'Las evals preguntan si el modelo puede hacer el trabajo; las pruebas A/B preguntan si a los usuarios les importa. Las pruebas de horizonte fijo castigan el peeking, así que las plataformas de 2026 usan pruebas secuenciales con fronteras siempre válidas que permanecen amplias al inicio y se estrechan con el tiempo. La estadística acumulada camina al azar hasta que cruza una frontera, y en ese punto detienes y lanzas, o permanece dentro y llamas plano. CUPED reduce la varianza y Benjamini-Hochberg corrige por probar muchas variantes a la vez.');
   }
 
   // ── mx-schema-funnel: free text → constrained decode → validated typed JSON ──
@@ -268,18 +268,18 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     // free text on the left
     svg.appendChild(box(28, 70, 120, 90, BG, MUTE));
-    svg.appendChild(txt(88, 60, 'free text', 9, MUTE));
+    svg.appendChild(txt(88, 60, 'texto libre', 9, MUTE));
     [82, 100, 118, 136].forEach(function (ly, i) {
       svg.appendChild(svgEl('line', { x1: 40, y1: ly, x2: 40 + [96, 80, 104, 60][i], y2: ly, stroke: SOFT, 'stroke-width': 3 }));
     });
     // constrained-decode grammar gate in the middle
     svg.appendChild(box(210, 80, 100, 70, BG, BP));
-    svg.appendChild(txt(260, 70, 'grammar gate', 9, BP));
+    svg.appendChild(txt(260, 70, 'puerta de gramática', 9, BP));
     svg.appendChild(txt(260, 108, 'FSM / CFG', 8, MUTE));
-    svg.appendChild(txt(260, 124, 'mask logits', 8, MUTE));
+    svg.appendChild(txt(260, 124, 'enmascara logits', 8, MUTE));
     // valid JSON on the right
     svg.appendChild(box(372, 70, 120, 90, BG, INK));
-    svg.appendChild(txt(432, 60, 'typed JSON', 9, INK));
+    svg.appendChild(txt(432, 60, 'JSON tipado', 9, INK));
     svg.appendChild(txt(432, 95, '{ name, price,', 8, BP, 'middle'));
     svg.appendChild(txt(432, 110, '  in_stock }', 8, BP, 'middle'));
     // links
@@ -299,11 +299,11 @@
       }
       svg.appendChild(c);
     });
-    var drop = txt(255, 195, 'invalid token masked at the gate', 8, WARN);
+    var drop = txt(255, 195, 'token inválido enmascarado en la puerta', 8, WARN);
     svg.appendChild(drop);
-    svg.appendChild(txt(260, 218, 'constrained decoding forbids any token that breaks the schema', 8.5, MUTE));
-    shell(host, 'STRUCTURED OUTPUT FUNNEL', 'free text is forced through a grammar into typed JSON', svg,
-      'An LLM returns a string; your application needs typed JSON. Adding "respond in JSON" to the prompt works about 90% of the time and crashes on the rest. Constrained decoding closes the gap at the token level: a finite-state machine or grammar masks the logits so any token that would break the schema is forbidden before it is sampled. The output is valid JSON by construction, not by post-processing, with a Pydantic layer validating types and retrying on the rare miss.');
+    svg.appendChild(txt(260, 218, 'la decodificación restringida prohíbe cualquier token que rompa el esquema', 8.5, MUTE));
+    shell(host, 'EMBUDO DE SALIDA ESTRUCTURADA', 'el texto libre se fuerza a través de una gramática hacia JSON tipado', svg,
+      'Un LLM devuelve una cadena; tu aplicación necesita JSON tipado. Añadir "responde en JSON" al prompt funciona alrededor del 90% de las veces y falla en el resto. La decodificación restringida cierra la brecha a nivel de token: una máquina de estados finita o una gramática enmascara los logits de modo que cualquier token que rompería el esquema queda prohibido antes de ser muestreado. La salida es JSON válido por construcción, no por posprocesamiento, con una capa Pydantic que valida tipos y reintenta en el raro fallo.');
   }
 
   // ── mx-tool-call-loop: model emits call JSON → execute → result back → answer
@@ -312,11 +312,11 @@
     var W = 520, H = 235;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(box(60, 90, 110, 56, BG, BP));
-    svg.appendChild(txt(115, 112, 'model', 9.5, BP));
-    svg.appendChild(txt(115, 128, 'the brain', 8, MUTE));
+    svg.appendChild(txt(115, 112, 'modelo', 9.5, BP));
+    svg.appendChild(txt(115, 128, 'el cerebro', 8, MUTE));
     svg.appendChild(box(350, 90, 110, 56, BG, INK));
-    svg.appendChild(txt(405, 112, 'your code', 9.5, INK));
-    svg.appendChild(txt(405, 128, 'the hands', 8, MUTE));
+    svg.appendChild(txt(405, 112, 'tu código', 9.5, INK));
+    svg.appendChild(txt(405, 128, 'las manos', 8, MUTE));
     // top arc: model emits call JSON to code
     var out = svgEl('path', { d: 'M170 100 C 240 50, 290 50, 350 100', fill: 'none', stroke: BP, 'stroke-width': 1.8, 'stroke-dasharray': '6 4' });
     out.appendChild(anim('stroke-dashoffset', '20;0', '0.8s'));
@@ -326,7 +326,7 @@
     var back = svgEl('path', { d: 'M350 136 C 290 186, 240 186, 170 136', fill: 'none', stroke: INK, 'stroke-width': 1.8, 'stroke-dasharray': '6 4' });
     back.appendChild(anim('stroke-dashoffset', '0;20', '0.8s'));
     svg.appendChild(back);
-    svg.appendChild(txt(260, 182, 'result: 15°C', 8.5, INK));
+    svg.appendChild(txt(260, 182, 'resultado: 15°C', 8.5, INK));
     // a token rides the out arc, then a result token rides back, looping
     var callTok = svgEl('rect', { x: -10, y: -7, width: 20, height: 14, rx: 2, fill: BP });
     callTok.appendChild(motion('M170 100 C 240 50, 290 50, 350 100', '2.8s', '0s'));
@@ -336,9 +336,9 @@
     resTok.appendChild(motion('M350 136 C 290 186, 240 186, 170 136', '2.8s', '1.4s'));
     resTok.appendChild(anim('opacity', '0;1;1;0', '2.8s', { begin: '1.4s' }));
     svg.appendChild(resTok);
-    svg.appendChild(txt(260, 215, 'loop until the model stops requesting calls, then it answers', 8.5, MUTE));
-    shell(host, 'FUNCTION-CALLING LOOP', 'model emits call JSON; your code runs it and feeds the result back', svg,
-      'An LLM only generates text, so it cannot check the weather or query a database. Function calling is the protocol that bridges the gap: the model outputs structured JSON naming which function to call with what arguments, your code executes it, and the result is fed back into the conversation. The model is the brain, your tools are the hands, the loop is the nervous system. It repeats until the model stops requesting calls and produces a final answer, with guards against parallel calls and infinite tool loops.');
+    svg.appendChild(txt(260, 215, 'el bucle hasta que el modelo deja de solicitar llamadas, y luego responde', 8.5, MUTE));
+    shell(host, 'BUCLE DE LLAMADAS A FUNCIONES', 'el modelo emite JSON de llamada; tu código lo ejecuta y devuelve el resultado', svg,
+      'Un LLM solo genera texto, así que no puede comprobar el clima ni consultar una base de datos. Las llamadas a funciones son el protocolo que cierra la brecha: el modelo emite JSON estructurado que nombra qué función llamar con qué argumentos, tu código la ejecuta, y el resultado se devuelve a la conversación. El modelo es el cerebro, tus herramientas son las manos, el bucle es el sistema nervioso. Se repite hasta que el modelo deja de solicitar llamadas y produce una respuesta final, con guardias contra llamadas paralelas y bucles infinitos de herramientas.');
   }
 
   LF.register({

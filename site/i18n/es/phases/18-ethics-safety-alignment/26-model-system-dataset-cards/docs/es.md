@@ -1,11 +1,11 @@
-# Model Cards, System Cards y Dataset Cards
+# Fichas de modelos, sistemas y conjuntos de datos
 
 > Tres formatos de documentación estructuran la transparencia de la IA. Model Cards (Mitchell et al. 2019) — etiquetas nutricionales para modelos: datos de entrenamiento, análisis cuantitativos desagregados, consideraciones éticas, advertencias; solo el 0.3% de las model cards de Hugging Face documentan consideraciones éticas (Oreamuno et al. 2023). Datasheets for Datasets (Gebru et al. 2018, CACM) — motivación, composición, proceso de recolección, etiquetado, distribución, mantenimiento; analogía con la datasheet de electrónica. Data Cards (Pushkarna et al., Google 2022) — detalle modular por capas (telescópico, periscópico, microscópico) como objetos frontera para lectores diversos. Desarrollos 2024-2025: generación automatizada vía LLMs (CardGen, Liu et al. 2024); el detalle de las model cards se correlaciona con hasta un 29% de aumento en descargas en HF (Liang et al. 2024); atestaciones verificables (Laminator, Duddu et al. 2024); adiciones de reporte de sostenibilidad para carbono/agua (Jouneaux et al., julio de 2025); emergen las tarjetas regulatorias UE/ISO. System Cards (Sidhpurwala 2024; transparencia a nivel de sistema de Meta; "Blueprints of Trust" arXiv:2509.20394) — documentación del sistema de IA de extremo a extremo que cubre capacidades de seguridad, protección contra inyección de prompts, detección de exfiltración de datos, alineación con valores humanos.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, generador de model card + datasheet + system card)
-**Prerequisites:** Fase 18 · 18 (marcos de seguridad), Fase 18 · 24 (regulatorio)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, generador de model card + datasheet + system card)
+**Prerrequisitos:** Fase 18 · 18 (marcos de seguridad), Fase 18 · 24 (regulatorio)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de Aprendizaje
 

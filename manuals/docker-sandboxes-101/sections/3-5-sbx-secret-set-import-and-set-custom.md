@@ -4,15 +4,17 @@
 
 Exportaste `ANTHROPIC_API_KEY` en `~/.zshrc`, como decía un tutorial de 2026, y el agente dentro de la sandbox sigue sin llave. Desde v0.35.0 el entorno del host no se lee {{rel-sbx v0.35.0}} ([conflicto C7](#s-ref-sources-and-the-conflicts-register)). `-e KEY` pasa una variable simple, no un secreto, y los tres comandos `sbx secret` son la única puerta de entrada.
 
-Al terminar esta sección puedes guardar el secreto de un servicio, vincular uno personalizado a un host y leer lo que el proxy envió.
+Al terminar esta sección puedes guardar un secreto de servicio, vincular uno personalizado a un host y leer lo que el proxy envió.
 
 ## Secretos de servicio
 
-**Secreto de servicio:** un valor guardado bajo uno de 13 nombres de servicio, `anthropic, copilot, cursor, devin, droid, github, google, groq, mistral, nebius, openai, openrouter, xai` {{help-sbx sbx secret set}}, dos más que la tabla de las docs ([conflicto C21](#s-ref-sources-and-the-conflicts-register)). El valor viene de `-t`, de stdin, de `--command` o de `--ref` con una referencia `op://` de 1Password o un ARN de AWS Secrets Manager. `--oauth` es la quinta fuente, y en local solo funciona para `openai` en el scope global {{help-sbx sbx secret set}} ([conflicto C22](#s-ref-sources-and-the-conflicts-register)). El OAuth de Anthropic viene del inicio de sesión del propio agente. Desde v0.46.0, un helper de comando corre desde un directorio temporal nuevo en el host {{help-sbx sbx secret set}}, así que una ruta relativa de helper ya no resuelve ([conflicto C38](#s-ref-sources-and-the-conflicts-register)). `--refresh` fija el tiempo de caché, 55 minutos por defecto.
+**Secreto de servicio:** un valor guardado bajo uno de 13 nombres de servicio, `anthropic, copilot, cursor, devin, droid, github, google, groq, mistral, nebius, openai, openrouter, xai` {{help-sbx sbx secret set}}. Son dos más que la tabla de las docs ([conflicto C21](#s-ref-sources-and-the-conflicts-register)). El valor viene de `-t`, de stdin, de `--command` o de `--ref` con una referencia `op://` de 1Password o un ARN de AWS Secrets Manager. `--oauth` es la quinta fuente, y en local solo funciona para `openai` en el scope global {{help-sbx sbx secret set}} ([conflicto C22](#s-ref-sources-and-the-conflicts-register)). El OAuth de Anthropic viene del inicio de sesión del propio agente.
+
+Desde v0.46.0, un helper de comando corre desde un directorio temporal nuevo en el host {{help-sbx sbx secret set}}. Una ruta relativa de helper ya no resuelve ([conflicto C38](#s-ref-sources-and-the-conflicts-register)). `--refresh` fija el tiempo de caché, 55 minutos por defecto.
 
 El scope es global salvo que `--sandbox` lo estreche. `secret ls` filtra con `-g`, `--sandbox`, `--service` y `--json`, y `secret rm` toma `--all`, `--placeholder` y `--registry` {{help-sbx sbx secret rm}}. El almacén es el Keychain de macOS, el Credential Manager de Windows o el Secret Service de Linux {{docs-sbx Where secrets are stored}}. Sin keyring, Linux usa un archivo bajo `~/.config/com.docker.sandboxes` en modo `0700`. Las aprobaciones de kits viven aparte de los valores, en `~/.config/sbx/credentials.yaml` {{docs-sbx Credential bindings}}.
 
-**secret import:** lee el entorno del host una sola vez, ofrece cada variable con una vista previa de los últimos 4 caracteres, y toma `--all`, `--force` y `--dry-run` {{help-sbx sbx secret import}}. Un servicio que ya tenga un token OAuth se salta. En el host de la captura no había nada exportado:
+**secret import:** lee el entorno del host una sola vez, y ofrece cada variable con una vista previa de los últimos 4 caracteres. Toma `--all`, `--force` y `--dry-run` {{help-sbx sbx secret import}}. Un servicio que ya tenga un token OAuth se salta. En el host de la captura no había nada exportado:
 
 ```listing
 title: un import sin nada que importar
@@ -71,7 +73,7 @@ Host: localhost:18080
 Authorization: m101-dummy-receiver-0000
 ```
 
-El receptor vio el valor real en todos los lugares donde aparecía el placeholder: dentro de `Bearer`, en `X-Demo` y como el valor completo de `Authorization`. Su `Host` era `localhost:18080`: el proxy mapea `host.docker.internal` a `localhost` {{docs-sbx Accessing host services from a sandbox}}. Así que el intercambio ocurre sobre HTTP simple, y es un reemplazo de subcadena. Eso zanja [el conflicto C34](#s-ref-sources-and-the-conflicts-register) para los secretos personalizados. El planteamiento de Hacker News de que el secreto debe ser todo el header describe los secretos de servicio, donde el kit declara el header y su formato {{docs-sbx Services declared by kits}}.
+El receptor vio el valor real donde aparecía el placeholder: dentro de `Bearer`, en `X-Demo` y como el valor completo de `Authorization`. Su `Host` era `localhost:18080`: el proxy mapea `host.docker.internal` a `localhost` {{docs-sbx Accessing host services from a sandbox}}. Así que el intercambio ocurre sobre HTTP simple, y es un reemplazo de subcadena. Eso zanja [el conflicto C34](#s-ref-sources-and-the-conflicts-register) para los secretos personalizados. El planteamiento de Hacker News describe los secretos de servicio: todo el header, con el formato declarado por el kit {{docs-sbx Services declared by kits}}.
 
 La cuarta petición fue a `gateway.docker.internal:18080`, un nombre que está en `NO_PROXY`, así que se saltó el proxy forward. El proxy transparente la bloqueó con `Empty reply from server` y no intercambió nada ([la captura](manuals/docker-sandboxes-101/capture/out/10-swap-curl.txt)). [La figura](#fig-3-6) anima los cuatro pasos. La sandbox existente `m101-demo` no recibió `M101_RECV_KEY` ([la captura](manuals/docker-sandboxes-101/capture/out/10-env-existing.txt)), así que una variable personalizada llega solo a sandboxes nuevas. La eliminación es inmediata: `sbx secret rm --placeholder sbx-cs-<rand> -f` imprimió `Applied secret updates for <n> running sandbox(es)` ([la captura](manuals/docker-sandboxes-101/capture/out/10-secret-rm.txt)).
 
@@ -83,7 +85,7 @@ Un camino de credenciales sí cruza el límite. El forwarding del agente SSH vie
 id: fig-3-6
 kind: sequence
 title: un secreto personalizado del keychain al receptor
-claim: La sandbox solo guarda sbx-cs-<rand>; el proxy forward lo intercambia por el valor almacenado en el host vinculado, y una conexión directa no recibe ningún intercambio.
+claim: La sandbox solo guarda sbx-cs-<rand>, el proxy forward lo cambia por el valor del host vinculado, y una conexión directa no recibe intercambio.
 caption: Lee de arriba a abajo. Las líneas de vida son la CLI de sbx, el almacén de secretos, m101-secret, el proxy forward y el receptor en 127.0.0.1:18080. Las flechas sólidas en verde azulado son escrituras al almacén. La flecha discontinua en rosa es la conexión directa que bloquea el proxy transparente. De capture/out/10-set-custom.txt, 10-env-sentinel.txt, 10-swap-curl.txt y 10-receiver.log.
 ```
 

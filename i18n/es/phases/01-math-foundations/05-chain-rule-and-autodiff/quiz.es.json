@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué establece la regla de la cadena en cálculo?",
+      "options": [
+        "Las funciones solo pueden derivarse si son lineales",
+        "La derivada de funciones compuestas es el producto de sus derivadas individuales",
+        "La derivada de una suma es la suma de las derivadas",
+        "La integral de un producto es el producto de las integrales"
+      ],
+      "correct": 1,
+      "explanation": "Para y = f(g(x)), la regla de la cadena dice que dy/dx = f'(g(x)) * g'(x). Multiplicas las derivadas en cada eslabón de la cadena. Esta es la base matemática de la retropropagación."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué es un grafo computacional?",
+      "options": [
+        "Un grafo dirigido donde los nodos son operaciones y las aristas llevan valores hacia adelante o gradientes hacia atrás",
+        "Un diagrama que muestra la arquitectura de una red neuronal",
+        "Una base de datos de grafos usada para almacenar datos de entrenamiento",
+        "Un gráfico de la pérdida frente a los pasos de entrenamiento"
+      ],
+      "correct": 0,
+      "explanation": "Un grafo computacional representa la secuencia de operaciones en un cálculo. Los datos fluyen hacia adelante a través del grafo, y los gradientes fluyen hacia atrás durante la retropropagación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué PyTorch usa autodiferenciación en modo inverso (retropropagación) en lugar del modo hacia adelante?",
+      "options": [
+        "El modo hacia adelante no puede manejar funciones no lineales",
+        "El modo inverso calcula todos los gradientes en un solo pase hacia atrás, mientras que el modo hacia adelante necesita un pase por cada variable de entrada -- las redes neuronales tienen millones de entradas pero una sola salida de pérdida",
+        "El modo inverso es más preciso numéricamente",
+        "El modo inverso usa menos memoria"
+      ],
+      "correct": 1,
+      "explanation": "Las redes neuronales tienen millones de entradas de pesos pero producen una única pérdida escalar. El modo inverso necesita un solo pase hacia atrás en total. El modo hacia adelante necesitaría un pase por cada peso -- millones de pases -- lo que lo hace poco práctico."
+    },
+    {
+      "stage": "post",
+      "question": "En el motor de autograd de la clase Value, ¿por qué la función backward usa '+=' en lugar de '=' para acumular gradientes?",
+      "options": [
+        "Porque un valor usado en múltiples operaciones recibe contribuciones de gradiente de cada una, las cuales deben sumarse",
+        "Para promediar los gradientes entre varias muestras",
+        "Para evitar el desbordamiento numérico en los gradientes",
+        "Porque Python no admite el operador '=' en clausuras"
+      ],
+      "correct": 0,
+      "explanation": "Cuando un valor alimenta múltiples operaciones (por ejemplo, x usado tanto en x*y como en x+z), su gradiente total es la suma de todas las contribuciones de gradiente entrantes. Usar '=' sobrescribiría las contribuciones anteriores."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la comprobación de gradientes y cuándo deberías usarla?",
+      "options": [
+        "Comprobar que los gradientes están por debajo de un umbral para evitar gradientes explosivos",
+        "Comparar los gradientes de autodiff con los gradientes numéricos obtenidos por diferencias finitas para verificar la corrección del pase hacia atrás",
+        "Comprobar que todos los parámetros recibieron gradientes distintos de cero durante el entrenamiento",
+        "Monitorear la magnitud de los gradientes durante el entrenamiento para detectar el desvanecimiento de gradientes"
+      ],
+      "correct": 1,
+      "explanation": "La comprobación de gradientes calcula derivadas numéricas mediante (f(x+h) - f(x-h)) / 2h y las compara con los gradientes de autodiff. Úsala cuando agregues nuevas operaciones a tu motor de autograd o cuando depures fallos de entrenamiento."
+    }
+  ]
+}

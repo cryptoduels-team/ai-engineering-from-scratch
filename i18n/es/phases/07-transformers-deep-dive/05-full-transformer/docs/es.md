@@ -1,4 +1,4 @@
-# El Transformer completo — Encoder + Decoder
+# El transformer completo: codificador y decodificador
 
 > La atención es la estrella. Todo lo demás — conexiones residuales, normalización, feed-forward, atención cruzada — es el andamiaje que permite apilarla en profundidad.
 
@@ -17,7 +17,7 @@ Esta lección es el esqueleto. Las siguientes lecciones lo especializan — 06 p
 
 ## El concepto
 
-![Encoder and decoder block internals, wired](../assets/full-transformer.svg)
+![Componentes y conexiones internas de los bloques del codificador y del decodificador](../assets/full-transformer.svg)
 
 ### Las seis piezas
 

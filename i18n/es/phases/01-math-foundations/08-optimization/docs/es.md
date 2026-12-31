@@ -29,9 +29,9 @@ Cada optimizador en el aprendizaje profundo es una respuesta a la misma pregunta
 La optimización consiste en encontrar los valores de entrada que minimizan (o maximizan) una función. En el aprendizaje automático, la función es la pérdida. Las entradas son los pesos del modelo. Entrenar es optimizar.
 
 ```
-minimize L(w) where:
-  L = loss function
-  w = model weights (could be millions of parameters)
+minimiza L(w) donde:
+  L = función de pérdida
+  w = pesos del modelo (pueden ser millones de parámetros)
 ```
 
 ### Descenso de gradiente (vanilla)
@@ -39,16 +39,16 @@ minimize L(w) where:
 El optimizador más simple. Calcula el gradiente de la pérdida respecto a cada peso. Mueve cada peso en la dirección opuesta a su gradiente. Escala el paso por la tasa de aprendizaje.
 
 ```math
-w = w - \text{lr} \cdot \text{gradient}
+w = w - \text{lr} \cdot \text{gradiente}
 ```
 
 Ese es todo el algoritmo. Una línea.
 
 ```mermaid
 graph TD
-    A["* Starting point (high loss)"] --> B["Moving downhill, against the gradient"]
-    B --> C["Approaching minimum"]
-    C --> D["o Minimum (low loss)"]
+    A["* Punto de partida (pérdida alta)"] --> B["Bajando la ladera, contra el gradiente"]
+    B --> C["Acercándose al mínimo"]
+    C --> D["o Mínimo (pérdida baja)"]
 ```
 
 ### Tasa de aprendizaje: el hiperparámetro más importante
@@ -57,18 +57,18 @@ La tasa de aprendizaje controla el tamaño del paso. Determina todo lo que respe
 
 ```mermaid
 graph LR
-    subgraph TooLarge["Too Large (lr = 1.0)"]
-        A1["Step 1"] -->|overshoot| A2["Step 2"]
-        A2 -->|overshoot| A3["Step 3"]
-        A3 -->|diverging| A4["..."]
+    subgraph TooLarge["Demasiado grande (lr = 1.0)"]
+        A1["Paso 1"] -->|sobrepaso| A2["Paso 2"]
+        A2 -->|sobrepaso| A3["Paso 3"]
+        A3 -->|divergiendo| A4["..."]
     end
-    subgraph TooSmall["Too Small (lr = 0.0001)"]
-        B1["Step 1"] -->|tiny step| B2["Step 2"]
-        B2 -->|tiny step| B3["Step 3"]
-        B3 -->|10,000 steps later| B4["Minimum"]
+    subgraph TooSmall["Demasiado pequeño (lr = 0.0001)"]
+        B1["Paso 1"] -->|paso diminuto| B2["Paso 2"]
+        B2 -->|paso diminuto| B3["Paso 3"]
+        B3 -->|10.000 pasos después| B4["Mínimo"]
     end
-    subgraph JustRight["Just Right (lr = 0.01)"]
-        C1["Start"] --> C2["..."] --> C3["Converged in ~100 steps"]
+    subgraph JustRight["En el punto justo (lr = 0.01)"]
+        C1["Inicio"] --> C2["..."] --> C3["Convergencia en ~100 pasos"]
     end
 ```
 
@@ -96,7 +96,7 @@ El descenso de gradiente vanilla solo mira el gradiente actual. Si el gradiente 
 
 ```math
 \begin{aligned}
-v &= \beta \cdot v + \text{gradient} \\
+v &= \beta \cdot v + \text{gradiente} \\
 w &= w - \text{lr} \cdot v
 \end{aligned}
 ```
@@ -105,16 +105,16 @@ La analogía: una pelota que rueda cuesta abajo. No se detiene y vuelve a arranc
 
 ```mermaid
 graph TD
-    subgraph Without["Without Momentum (zigzag, slow)"]
-        W1["Start"] -->|left| W2[" "]
-        W2 -->|right| W3[" "]
-        W3 -->|left| W4[" "]
-        W4 -->|right| W5[" "]
-        W5 -->|left| W6[" "]
-        W6 --> W7["Minimum"]
+    subgraph Without["Sin momentum (zigzag, lento)"]
+        W1["Inicio"] -->|izquierda| W2[" "]
+        W2 -->|derecha| W3[" "]
+        W3 -->|izquierda| W4[" "]
+        W4 -->|derecha| W5[" "]
+        W5 -->|izquierda| W6[" "]
+        W6 --> W7["Mínimo"]
     end
-    subgraph With["With Momentum (smooth, fast)"]
-        M1["Start"] --> M2[" "] --> M3[" "] --> M4["Minimum"]
+    subgraph With["Con momentum (suave, rápido)"]
+        M1["Inicio"] --> M2[" "] --> M3[" "] --> M4["Mínimo"]
     end
 ```
 
@@ -131,10 +131,10 @@ Adam (Adaptive Moment Estimation) registra dos cantidades por peso:
 
 ```math
 \begin{aligned}
-m &= \beta_1 \cdot m + (1 - \beta_1) \cdot \text{gradient} \\
-v &= \beta_2 \cdot v + (1 - \beta_2) \cdot \text{gradient}^2 \\[4pt]
-\hat{m} &= m / (1 - \beta_1^t) \quad \text{bias correction} \\
-\hat{v} &= v / (1 - \beta_2^t) \quad \text{bias correction} \\[4pt]
+m &= \beta_1 \cdot m + (1 - \beta_1) \cdot \text{gradiente} \\
+v &= \beta_2 \cdot v + (1 - \beta_2) \cdot \text{gradiente}^2 \\[4pt]
+\hat{m} &= m / (1 - \beta_1^t) \quad \text{corrección de sesgo} \\
+\hat{v} &= v / (1 - \beta_2^t) \quad \text{corrección de sesgo} \\[4pt]
 w &= w - \text{lr} \cdot \hat{m} / (\sqrt{\hat{v}} + \epsilon)
 \end{aligned}
 ```
@@ -164,15 +164,15 @@ Las funciones de pérdida de las redes neuronales no son convexas. Tienen muchos
 
 ```mermaid
 graph LR
-    subgraph Convex["Convex: One valley, one answer"]
+    subgraph Convex["Convexa: Un valle, una respuesta"]
         direction TB
-        CV1["High loss"] --> CV2["Global minimum"]
+        CV1["Pérdida alta"] --> CV2["Mínimo global"]
     end
-    subgraph NonConvex["Non-convex: Multiple valleys, saddle points"]
+    subgraph NonConvex["No convexa: Varios valles, puntos de silla"]
         direction TB
-        NC1["Start"] --> NC2["Local minimum"]
-        NC1 --> NC3["Saddle point"]
-        NC1 --> NC4["Global minimum"]
+        NC1["Inicio"] --> NC2["Mínimo local"]
+        NC1 --> NC3["Punto de silla"]
+        NC1 --> NC4["Mínimo global"]
     end
 ```
 
@@ -184,11 +184,11 @@ La pérdida es una función de todos los pesos. Para un modelo con 1 millón de 
 
 ```mermaid
 graph TD
-    HL["High loss region"] --> SP["Saddle point"]
-    HL --> LM["Local minimum"]
+    HL["Región de pérdida alta"] --> SP["Punto de silla"]
+    HL --> LM["Mínimo local"]
     SP --> LM
-    SP --> GM["Global minimum"]
-    LM -.->|"shallow barrier"| GM
+    SP --> GM["Mínimo global"]
+    LM -.->|"barrera somera"| GM
     style HL fill:#ff6666,color:#000
     style SP fill:#ffcc66,color:#000
     style LM fill:#66ccff,color:#000

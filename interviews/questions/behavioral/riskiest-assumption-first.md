@@ -20,11 +20,11 @@ Te unes a un equipo con un roadmap de un trimestre para un asistente que recomie
 
 ## Respuesta corta
 
-Un roadmap esconde la incertidumbre dentro de las features. Reescribo las features como suposiciones falsables sobre valor, usabilidad, factibilidad, viabilidad y seguridad, luego puntúo cada una en impacto, incertidumbre e irreversibilidad. La semana uno va al test decisivo más barato del riesgo abierto más alto, que usualmente no es el primer ítem del roadmap.
+Un roadmap esconde la incertidumbre dentro de las características. Reescribo las características como suposiciones falsables sobre valor, usabilidad, factibilidad, viabilidad y seguridad, luego puntúo cada una en impacto, incertidumbre e irreversibilidad. La semana uno va al test decisivo más barato del riesgo abierto más alto, que usualmente no es el primer ítem del roadmap.
 
 ## Respuesta completa
 
-### Las features son apuestas
+### Las características son apuestas
 
 El asistente solo rinde si se cumplen varias condiciones: el contexto de la alerta contiene suficiente información para nombrar un servicio, los engineers confían en una recomendación que ellos no derivaron, el tiempo de respuesta importa operacionalmente, los datos son alcanzables sin autoridad insegura, y el workflow ocurre con suficiente frecuencia para justificar el mantenimiento. Ninguna de estas es una tarea de implementación. Son condiciones para que el build valga la pena.
 
@@ -38,7 +38,7 @@ El asistente solo rinde si se cumplen varias condiciones: el contexto de la aler
 | Viabilidad | ¿La organización puede sostener el costo, el ownership y la operación? |
 | Seguridad | ¿Puede fallar sin una consecuencia inaceptable? |
 
-Una suposición debe escribirse de forma que pueda ser falsa. "La feature es útil" no se puede testear. "Ocho de cada diez engineers on-call nombran el servicio correcto más rápido con el resultado de solo lectura" sí.
+Una suposición debe escribirse de forma que pueda ser falsa. "La feature es útil" no se puede probar. "Ocho de cada diez engineers on-call nombran el servicio correcto más rápido con el resultado de solo lectura" sí.
 
 ### El riesgo son tres números, no uno
 
@@ -50,10 +50,10 @@ Un test útil tiene una afirmación que podría ser falsa, una muestra realista,
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** La suposición de mayor riesgo se testea y se sostiene. ¿Qué cambia? Expected: pasa de abierta a testeada con su evidencia adjunta, y el siguiente experimento apunta al siguiente riesgo abierto más alto.
-- **Nivel 2:** ¿Qué clase de suposición omiten más seguido las listas de features? Expected: la seguridad, la pregunta de si la feature puede fallar sin una consecuencia inaceptable.
-- **Nivel 3:** El dueño del roadmap dice que el ranking ya refleja el riesgo. ¿Cómo lo compruebas? Expected: compara el ranking de riesgo con el orden del roadmap y explica cada discrepancia; donde difieran, uno de los dos está equivocado sobre la evidencia.
-- **Nivel 3:** Escribe un umbral que detendría el build. Expected: por ejemplo, menos de una proporción enunciada de engineers en el replay confían lo suficiente en la recomendación de solo lectura como para actuar sobre ella.
+- **Nivel 2:** La suposición de mayor riesgo se prueba y se sostiene. ¿Qué cambia? Esperado: pasa de abierta a probada con su evidencia adjunta, y el siguiente experimento apunta al siguiente riesgo abierto más alto.
+- **Nivel 2:** ¿Qué clase de suposición omiten más seguido las listas de características? Esperado: la seguridad, la pregunta de si la característica puede fallar sin una consecuencia inaceptable.
+- **Nivel 3:** El dueño del roadmap dice que el ranking ya refleja el riesgo. ¿Cómo lo compruebas? Esperado: compara el ranking de riesgo con el orden del roadmap y explica cada discrepancia; donde difieran, uno de los dos está equivocado sobre la evidencia.
+- **Nivel 3:** Escribe un umbral que detendría el build. Esperado: por ejemplo, menos de una proporción enunciada de engineers en el replay confían lo suficiente en la recomendación de solo lectura como para actuar sobre ella.
 
 ## Respuestas equivocadas
 

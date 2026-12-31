@@ -34,7 +34,7 @@ SS_tot = sum of (y_true - y_mean)^2
 
 La suma total de cuadrados es el error del modelo más simple: predecir la media cada vez. Cuando los residuales del modelo son más grandes que eso, la razón está por encima de 1 y la métrica se vuelve negativa. No hay cota inferior.
 
-### Cómo pasa en un set de test
+### Cómo ocurre en un conjunto de prueba
 
 El modelo se ajustó en el set de entrenamiento. En el set de test, un modelo que sobreajustó los datos de entrenamiento, o datos cuya distribución se movió, puede dar predicciones más lejos de los targets que la media del test. La lección de evaluación imprime una línea base de la media junto al modelo por esta razón, y un modelo debe ganarle. Esa línea base usa la media de los targets de entrenamiento. Pontúa cerca de 0 solo cuando la media del test está cerca de la media de entrenamiento, y por debajo de 0 cuando las dos medias difieren.
 

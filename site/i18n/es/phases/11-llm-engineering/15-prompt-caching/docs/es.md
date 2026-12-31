@@ -2,10 +2,10 @@
 
 > Tu prompt de sistema tiene 4.000 tokens. Tu contexto RAG tiene 20.000 tokens. Envías ambos con cada petición. Y pagas por ambos — cada vez. La caché de prompts permite al proveedor mantener ese prefijo caliente de su lado y facturarte el 10% de la tarifa normal en cada reutilización. Bien usada, recorta el coste de inferencia en un 50–90% y la latencia del primer token en un 40–85%.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 11 · 01 (Ingeniería de prompts), Fase 11 · 05 (Ingeniería de contexto), Fase 11 · 11 (Caché y coste)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 11 · 01 (Ingeniería de prompts), Fase 11 · 05 (Ingeniería de contexto), Fase 11 · 11 (Caché y coste)
+**Tiempo:** ~60 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ Esa jugada es la caché de prompts. Anthropic la lanzó en agosto de 2024 (con u
 
 ## El concepto
 
-![Prompt caching: write once, read cheap](../assets/prompt-caching.svg)
+![Caché de prompts: una escritura y lecturas de menor costo](../assets/prompt-caching.svg)
 
 **La mecánica.** Cuando el prefijo de una petición coincide con el de una petición reciente, el proveedor sirve el KV-cache de la ejecución anterior en lugar de volver a codificar los tokens. Pagas una pequeña prima de escritura la primera vez y un gran descuento de lectura todas las veces siguientes.
 
@@ -121,11 +121,11 @@ client = OpenAI()
 resp = client.chat.completions.create(
     model="gpt-5",
     messages=[
-        {"role": "system", "content": SYSTEM_PROMPT},   # long and stable
+        {"role": "system", "content": SYSTEM_PROMPT},   # largo y estable
         {"role": "user", "content": user_msg},
     ],
 )
-resp.usage.prompt_tokens_details.cached_tokens  # the discounted portion
+resp.usage.prompt_tokens_details.cached_tokens  # la parte con descuento
 ```
 
 Vale la misma regla de estructura compatible con la caché. Dos cosas matan la caché de OpenAI que no matan la de Anthropic: cambiar el campo `user` (usado como componente de la clave de caché) y reordenar las herramientas.
@@ -192,22 +192,22 @@ Guarda `outputs/skill-prompt-caching-planner.md`:
 ```markdown
 ---
 name: prompt-caching-planner
-description: Design a cache-friendly prompt layout and pick the right provider caching mode.
+description: Diseña una disposición de prompt compatible con la caché y elige el modo de caché adecuado del proveedor.
 version: 1.0.0
 phase: 11
 lesson: 15
 tags: [llm-engineering, caching, cost]
 ---
 
-Given a prompt (system + tools + few-shot + retrieval + history + user) and a usage profile (requests per hour, TTL needed, provider), output:
+Dados un prompt (sistema + herramientas + few-shot + recuperación + historial + usuario) y un perfil de uso (peticiones por hora, TTL necesario, proveedor), produce:
 
-1. Layout. Reordered sections with a single cache breakpoint marked; explain which sections are stable, which are volatile.
-2. Provider mode. Anthropic cache_control, OpenAI automatic, or Gemini CachedContent. Justify from TTL and reuse pattern.
-3. Break-even. Expected reads per write within TTL; net cost vs no-cache with math.
-4. Verification plan. CI assertion that cache_read_input_tokens > 0 on the second identical request; dashboard split by cached vs uncached tokens.
-5. Failure modes. List the three most likely reasons the cache will miss in this setup (dynamic timestamp, tool reorder, near-duplicate text) and how you will prevent each.
+1. Disposición. Secciones reordenadas con un único punto de corte de caché marcado; explica qué secciones son estables y cuáles volátiles.
+2. Modo del proveedor. `cache_control` de Anthropic, automático de OpenAI o `CachedContent` de Gemini. Justifícalo por el TTL y el patrón de reutilización.
+3. Punto de equilibrio. Lecturas esperadas por escritura dentro del TTL; coste neto frente a no usar caché con cuentas explícitas.
+4. Plan de verificación. Aserción de CI de que `cache_read_input_tokens` > 0 en la segunda petición idéntica; panel dividido por tokens en caché y sin caché.
+5. Modos de fallo. Enumera los tres motivos más probables de que la caché falle en esta configuración (marca de tiempo dinámica, reordenación de herramientas, texto casi duplicado) y cómo vas a prevenir cada uno.
 
-Refuse to ship a cache plan that places a dynamic field above the breakpoint. Refuse to enable 1h TTL without a reuse count that makes the 2x write premium pay back.
+Rechaza entregar un plan de caché que coloque un campo dinámico por encima del punto de corte. Rechaza activar el TTL de 1h sin un recuento de reutilización que amortice la prima de escritura de 2x.
 ```
 
 ## Ejercicios

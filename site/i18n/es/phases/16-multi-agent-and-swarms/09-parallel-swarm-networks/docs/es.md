@@ -2,10 +2,10 @@
 
 > Contraste con el supervisor: no hay un decisor central. Los agentes leen un bus de eventos compartido, toman trabajo de forma asíncrona y escriben los resultados de vuelta. LangGraph admite explícitamente la "Swarm Architecture" para entornos descentralizados y dinámicos. Matrix (arXiv:2511.21686) representa tanto el flujo de control como el de datos como mensajes serializados que pasan por colas distribuidas para eliminar el cuello de botella del orquestador. La contrapartida es explícita: determinismo y trazabilidad a cambio de escalabilidad. El enjambre encaja en tareas con muchos subproblemas independientes; no encaja en tareas que necesitan un único plan coherente.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib, `threading`, `queue`), TypeScript
-**Prerequisites:** Fase 16 · 05 (Patrón Supervisor), Fase 16 · 04 (Modelo Primitivo)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib, `threading`, `queue`), TypeScript
+**Prerrequisitos:** Fase 16 · 05 (Patrón Supervisor), Fase 16 · 04 (Modelo Primitivo)
+**Tiempo:** ~75 minutos
 
 ## Problema
 

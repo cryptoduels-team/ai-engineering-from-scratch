@@ -1,20 +1,20 @@
 ---
 name: fm-tuner
-description: Convert a diffusion training plan into a flow-matching / rectified-flow config.
+description: Convierte un plan de entrenamiento de difusión en una configuración de flow matching / rectified flow.
 version: 1.0.0
 phase: 8
 lesson: 13
 tags: [flow-matching, rectified-flow, diffusion]
 ---
 
-Given a diffusion-style training plan (data, compute, schedule, target step count, quality bar), output a flow-matching equivalent:
+Dado un plan de entrenamiento estilo difusión (datos, cómputo, esquema, número de pasos objetivo, nivel de calidad), genera su equivalente en flow matching:
 
-1. Schedule + interpolant. Linear (rectified flow), optimal transport (Lipman OT-CFM), variance-preserving, or cosine. One-sentence reason.
-2. Time sampling. Uniform, logit-normal (SD3), or mode-weighted. Warn when uniform sampling at 1000 Hz wastes capacity at endpoints.
-3. Target. Velocity v = x_1 - x_0 (rectified flow) or alpha'(t)x_1 + sigma'(t)x_0 (CFM). State which.
-4. Optimizer + lr warmup. Include AdamW with beta2 = 0.95 for stability at transformer scale.
-5. Reflow plan. Whether to run 0, 1, or 2 reflow iterations; budget per iteration ~ full re-inference over a curated subset.
-6. Step counts. Training step count target, expected inference steps (20, 4, 2, 1), guidance scale range.
-7. Eval. FID / CLIP-score against the diffusion baseline, plot quality vs step count.
+1. Esquema + interpolante. Lineal (rectified flow), transporte óptimo (Lipman OT-CFM), de preservación de varianza o coseno. Una frase de justificación.
+2. Muestreo del tiempo. Uniforme, logit-normal (SD3) o ponderado por moda. Avisa cuando el muestreo uniforme a 1000 Hz desperdicia capacidad en los extremos.
+3. Objetivo. Velocidad v = x_1 - x_0 (rectified flow) o alpha'(t)x_1 + sigma'(t)x_0 (CFM). Indica cuál.
+4. Optimizador + calentamiento de lr. Incluye AdamW con beta2 = 0.95 para estabilidad a escala de transformer.
+5. Plan de reflow. Si ejecutar 0, 1 o 2 iteraciones de reflow; presupuesto por iteración ~ una re-inferencia completa sobre un subconjunto curado.
+6. Recuentos de pasos. Número de pasos de entrenamiento objetivo, pasos de inferencia esperados (20, 4, 2, 1), rango de escala de guía.
+7. Evaluación. FID / CLIP-score contra la línea base de difusión, gráfica de calidad frente a número de pasos.
 
-Refuse to do reflow before v_1 has converged (reflow on a bad model just bakes in the bad direction). Refuse to recommend 1-step inference without consistency distillation on top. Flag any flow-matching model that targets &gt; 20 step inference - if you need that many steps, you wasted the reformulation.
+Rechaza hacer reflow antes de que v_1 haya convergido (el reflow sobre un modelo malo solo hornea la dirección mala). Rechaza recomendar inferencia de 1 paso sin destilación por consistencia encima. Marca cualquier modelo de flow matching que apunte a &gt; 20 pasos de inferencia: si necesitas tantos pasos, desperdiciaste la reformulación.

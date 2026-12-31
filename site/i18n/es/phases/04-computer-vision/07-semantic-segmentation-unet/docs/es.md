@@ -2,10 +2,10 @@
 
 > La segmentación es clasificación en cada píxel. U-Net lo consigue emparejando un encoder de downsampling con un decoder de upsampling y tendiendo skip connections entre ambos.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 03 (CNNs), Fase 4 Lección 04 (Clasificación de imágenes)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 03 (CNNs), Fase 4 Lección 04 (Clasificación de imágenes)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,9 +28,9 @@ El problema arquitectónico es sencillo de plantear y no sencillo de resolver: n
 
 ```mermaid
 flowchart LR
-    IN["Input image"] --> SEM["Semantic<br/>(pixel → class)"]
-    IN --> INS["Instance<br/>(pixel → object id,<br/>only foreground classes)"]
-    IN --> PAN["Panoptic<br/>(every pixel → class + id)"]
+    IN["Imagen de entrada"] --> SEM["Semántica<br/>(píxel → clase)"]
+    IN --> INS["Instancia<br/>(píxel → id de objeto,<br/>solo clases de primer plano)"]
+    IN --> PAN["Panóptica<br/>(cada píxel → clase + id)"]
 
     style SEM fill:#dbeafe,stroke:#2563eb
     style INS fill:#fef3c7,stroke:#d97706
@@ -47,7 +47,7 @@ Esta lección cubre la segmentación semántica. La siguiente lección (Mask R-C
 
 ```mermaid
 flowchart LR
-    subgraph ENC["Encoder (contracting)"]
+    subgraph ENC["Codificador (contracción)"]
         E1["64<br/>H x W"] --> E2["128<br/>H/2 x W/2"]
         E2 --> E3["256<br/>H/4 x W/4"]
         E3 --> E4["512<br/>H/8 x W/8"]
@@ -55,7 +55,7 @@ flowchart LR
     subgraph BOT["Bottleneck"]
         B1["1024<br/>H/16 x W/16"]
     end
-    subgraph DEC["Decoder (expanding)"]
+    subgraph DEC["Decodificador (expansión)"]
         D4["512<br/>H/8 x W/8"] --> D3["256<br/>H/4 x W/4"]
         D3 --> D2["128<br/>H/2 x W/2"]
         D2 --> D1["64<br/>H x W"]
@@ -65,7 +65,7 @@ flowchart LR
     E2 -. skip .-> D2
     E3 -. skip .-> D3
     E4 -. skip .-> D4
-    D1 --> OUT["1x1 conv<br/>classes"]
+    D1 --> OUT["conv 1x1<br/>clases"]
 
     style ENC fill:#dbeafe,stroke:#2563eb
     style BOT fill:#fef3c7,stroke:#d97706
@@ -90,7 +90,7 @@ Ambas aparecen en la práctica. Para una primera U-Net, la bilineal es más segu
 Para segmentación semántica con $C$ clases, la salida del modelo es `(N, C, H, W)`. El objetivo es `(N, H, W)` con identificadores de clase enteros. La entropía cruzada es idéntica al caso de clasificación, solo que aplicada en todas las posiciones espaciales:
 
 ```math
-\text{Loss} = \mathop{\mathrm{mean}}\limits_{(n, h, w)} \left[ -\log\left( \mathop{\mathrm{softmax}}(\text{logits}[n, :, h, w])[\text{target}[n, h, w]] \right) \right]
+\text{Pérdida} = \mathop{\mathrm{media}}\limits_{(n, h, w)} \left[ -\log\left( \mathop{\mathrm{softmax}}(\text{logits}[n, :, h, w])[\text{objetivo}[n, h, w]] \right) \right]
 ```
 
 `F.cross_entropy` en PyTorch gestiona esta forma de manera nativa. No hace falta hacer reshape.
@@ -104,7 +104,7 @@ La pérdida Dice lo resuelve optimizando directamente el solapamiento entre la m
 ```math
 \begin{aligned}
 \mathop{\mathrm{Dice}}(p, y) &= \frac{2 \sum (p \cdot y)}{\sum p + \sum y + \epsilon} \\
-\text{Dice}_{\text{loss}} &= 1 - \text{Dice}
+\text{Dice}_{\text{pérdida}} &= 1 - \text{Dice}
 \end{aligned}
 ```
 
@@ -113,7 +113,7 @@ donde `p` es el mapa de probabilidades sigmoide/softmax de una clase y `y` es la
 En la práctica, usa la **pérdida combinada**:
 
 ```math
-L = L_{\text{cross\_entropy}} + \lambda \cdot L_{\text{dice}} \qquad (\lambda \approx 1)
+L = L_{\text{entropía\_cruzada}} + \lambda \cdot L_{\text{dice}} \qquad (\lambda \approx 1)
 ```
 
 La entropía cruzada aporta gradientes estables al principio del entrenamiento; Dice focaliza el tramo final del entrenamiento en ajustar de verdad la forma de la máscara. Esta combinación es el estándar por defecto en imagen médica y es difícil de superar en cualquier dataset con desequilibrio de clases.

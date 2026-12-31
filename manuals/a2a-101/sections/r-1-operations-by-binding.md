@@ -1,6 +1,6 @@
 # Operaciones por binding
 
-> Cada operación A2A tiene un nombre en JSON-RPC y gRPC, una ruta en HTTP+JSON, un mensaje de petición y uno de respuesta, y una lista fija de errores.
+> Cada operación A2A tiene un nombre en JSON-RPC y gRPC, una ruta en HTTP+JSON, mensajes de petición y respuesta, y una lista fija de errores.
 
 El proto define once operaciones en un servicio gRPC, `A2AService`, y el `method` de JSON-RPC lleva el mismo nombre que el rpc {{proto A2AService}} {{spec §5.3}}. Las rutas son las plantillas `google.api.http` del proto {{proto A2AService}}. La primera columna liga cada operación a la sección que la explica.
 
@@ -20,7 +20,7 @@ El proto define once operaciones en un servicio gRPC, `A2AService`, y el `method
 
 Cada rpc tiene una segunda ruta en sus `additional_bindings`, la misma ruta bajo un prefijo `/{tenant}`, como `POST /{tenant}/message:send` {{proto A2AService}}. La prosa en §5.3, §11.3, y §11.5 lista solo las rutas simples ([discrepancia N12](#s-ref-sources-discrepancies-found-after-the-register)). En JSON-RPC el mismo valor viaja como `params.tenant`, y en gRPC como el campo `tenant` de la petición. En todo binding debe coincidir con el `tenant` de la interface escogida cuando está fijado {{proto SendMessageRequest}}, como explica [HTTP+JSON](#s-http-json).
 
-`SendMessageResponse` guarda un `task` o un `message`. Un envío requiere `message`, y get, cancel, y subscribe requieren el `id` de la tarea. Las peticiones de get, list, y delete de configuración requieren `taskId`; get y delete también requieren `id`, y create requiere `url`. JSON-RPC hace POST de cada llamada como un envelope, con el nombre en `method` y el mensaje de petición en `params` {{spec §9.3}}.
+`SendMessageResponse` guarda un `task` o un `message`. Un envío requiere `message`, y get, cancel, y subscribe requieren el `id` de la tarea. Las peticiones de get, list, y delete de configuración requieren `taskId`. Get y delete también requieren `id`, y create requiere `url`. JSON-RPC hace POST de cada llamada como un envelope, con el nombre en `method` y el mensaje de petición en `params` {{spec §9.3}}.
 
 Cada operación puede lanzar los errores que §3.1 lista para ella. La última columna nombra la capacidad de la card que debe estar en `true`. Cuando está en `false` o falta, los métodos de configuración de push fallan con `PushNotificationNotSupportedError` y los otros con `UnsupportedOperationError` {{spec §3.3.4}}.
 

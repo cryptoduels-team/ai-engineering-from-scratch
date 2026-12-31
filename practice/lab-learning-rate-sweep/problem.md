@@ -6,7 +6,7 @@ La tasa de aprendizaje decide si el descenso de gradiente converge, avanza a ras
 
 Escribe cinco funciones auxiliares y `answers()`.
 
-1. `run_sweep(X, y, lrs, steps=STEPS)` devuelve un array float de forma `(len(lrs), steps + 1)`. La fila $i$ es `train(X, y, lrs[i], steps)`.
+1. `run_sweep(X, y, lrs, steps=STEPS)` devuelve un arreglo de tipo float de forma `(len(lrs), steps + 1)`. La fila $i$ es `train(X, y, lrs[i], steps)`.
 2. `is_diverged(losses)` devuelve `True` cuando la pérdida final no es finita o es mayor que la primera. Si no, devuelve `False`.
 3. `best_lr(lrs, curves)` devuelve la tasa con la menor pérdida final entre las ejecuciones que no divergieron. Si dos ejecuciones tienen la misma pérdida final, devuelve la tasa menor. Si todas divergieron, devuelve `None`.
 4. `smallest_diverging_lr(lrs, curves)` devuelve la tasa menor, por valor, cuya ejecución divergió. Si ninguna divergió, devuelve `None`.
@@ -24,14 +24,14 @@ Haz después el experimento en `answers()`.
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | array float | `(n, d)` | las entradas, una fila por ejemplo |
-| `y` | array float | `(n,)` | los objetivos |
+| `X` | arreglo de tipo float | `(n, d)` | las entradas, una fila por ejemplo |
+| `y` | arreglo de tipo float | `(n,)` | los objetivos |
 | `lrs` | lista de floats | `(k,)` | las tasas de aprendizaje, en cualquier orden |
 | `steps` | int | escalar | el número de pasos de gradiente |
-| `losses` | array float | `(steps + 1,)` | una curva de pérdida |
-| `curves` | array float | `(k, steps + 1)` | una curva de pérdida por tasa, en el orden de `lrs` |
+| `losses` | arreglo de tipo float | `(steps + 1,)` | una curva de pérdida |
+| `curves` | arreglo de tipo float | `(k, steps + 1)` | una curva de pérdida por tasa, en el orden de `lrs` |
 
-- `run_sweep` devuelve un array float de forma `(k, steps + 1)`.
+- `run_sweep` devuelve un arreglo de tipo float de forma `(k, steps + 1)`.
 - `is_diverged` devuelve un bool.
 - `best_lr` y `smallest_diverging_lr` devuelven un elemento de `lrs` o `None`.
 - `stability_bound` devuelve un float.
@@ -42,7 +42,7 @@ Haz después el experimento en `answers()`.
 - Una curva puede contener `inf` o `nan`.
 - No cambies los arrays de entrada.
 - No redondees las respuestas. Las comprobaciones aceptan una diferencia relativa de `1e-6` respecto de la ejecución de referencia.
-- Usa solo numpy y la biblioteca estándar.
+- Usa solo NumPy y la biblioteca estándar.
 
 ## Ejemplos
 

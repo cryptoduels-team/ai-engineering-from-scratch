@@ -78,7 +78,9 @@ note: Siete líneas de 142. La tabla de ajustes, los secrets, y las otras línea
   (rollout status deployment/k8s-credential-provider took 0.003s)
 ```
 
-Las dos primeras líneas muestran una descarga que las imágenes de release no eliminan. El instalador obtiene los archivos guest de la clase microVM desde GitHub en la primera instalación desde un directorio, y los conserva bajo `bin/microvm-assets`. Una instalación posterior desde el mismo directorio omite la descarga cuando los archivos y su sello de versión están presentes {{code}}. El instalador documenta `--sandbox-classes=gvisor` para instalar solo gVisor {{docs}}. Ejecutamos esa flag en una instalación, en un cluster con tres nodos kind en el segundo guest de servidor x86 (16 vCPU, 23 GB). El paso del sistema tomó 114 s.
+Las dos primeras líneas muestran una descarga que las imágenes de release no eliminan. El instalador obtiene los archivos guest de la clase microVM desde GitHub en la primera instalación desde un directorio, y los conserva bajo `bin/microvm-assets`. Una instalación posterior desde el mismo directorio omite la descarga cuando los archivos y su sello de versión están presentes {{code}}. El instalador documenta `--sandbox-classes=gvisor` para instalar solo gVisor {{docs}}. Ejecutamos esa flag en una instalación, en un cluster con tres nodos kind.
+
+Fue en el segundo guest de servidor x86 (16 vCPU, 23 GB). El paso del sistema tomó 114 s.
 
 ## Despliega el demo del contador
 
@@ -108,7 +110,7 @@ caption: Cada barra es un paso de una instalación, en un eje en segundos. Las d
 
 **Medimos** la instalación desde imágenes de release una vez en un laptop Apple silicon bajo Docker Desktop. El cluster kind tomó 119 s, y `deploy ate-system` tomó 702 s. La espera más larga en su log fue de 178 s por el pod del object store. El nodo kind tenía 2.7 GiB de memoria después de la instalación.
 
-Las dos instalaciones x86 corrieron en guests distintos, así que la diferencia de 104 s entre 162 s y 266 s es solo indicativa. No es una comparación controlada. Lo que podemos afirmar sin un número es lo que hace cada camino. El camino de imágenes de release omite las compilaciones de imágenes y la compilación de Rust, y el siguiente encabezado muestra ambas en el log de fuente. El laptop es una tercera máquina en otra red, así que mantén sus segundos aparte de los segundos de los guests.
+Las dos instalaciones x86 corrieron en guests distintos, así que la diferencia de 104 s entre 162 s y 266 s es solo indicativa. No es una comparación controlada. Lo que podemos afirmar sin un número es lo que hace cada camino. El camino de imágenes de release omite las compilaciones de imágenes y la compilación de Rust. El siguiente encabezado muestra ambas en el log de fuente. El laptop es una tercera máquina en otra red, así que mantén sus segundos aparte de los segundos de los guests.
 
 ## Cuánto cuesta la compilación desde fuente
 
@@ -169,7 +171,7 @@ go run ./cmd/ate-setup deploy ate-system \
 | Lo que ves | Causa | Reparación |
 |---|---|---|
 | `unknown flag: --platform`, luego `exit status 125` | Una compilación desde fuente sin el plugin Docker buildx | Instala el plugin, o instala desde las imágenes de release |
-| El instalador se detiene e imprime `retry with: ate-setup deploy ate-system --config` y un archivo | Un paso falló, y el instalador guardó los ajustes del run | Repara la causa, luego ejecuta el comando impreso. Empieza con `go run ./cmd/ate-setup`, porque el release no trae un binario `ate-setup` |
+| El instalador se detiene e imprime `retry with: ate-setup deploy ate-system --config` y un archivo | Un paso falló, y el instalador guardó los ajustes de la ejecución | Repara la causa, luego ejecuta el comando impreso. Empieza con `go run ./cmd/ate-setup`, porque el release no trae un binario `ate-setup` |
 | `kubectl` muestra pods que no conoces | El contexto de kubeconfig no es el de tu cluster kind | Ejecuta `kubectl config use-context kind-kind`. Con tu propio `KIND_CLUSTER_NAME`, el contexto es `kind-` y ese nombre |
 
 La última fila nos pasó en el laptop. Tras un reinicio de Docker Desktop, `kubectl` apuntó al cluster que incluye Docker Desktop, y nuestra primera prueba corrió ahí.

@@ -73,21 +73,21 @@ Aquí está la config de DeepSeek-V3 (simplificada):
 
 ```
 hidden_size: 7168
-intermediate_size: 18432   (dense MLP hidden size, used on first few layers)
-moe_intermediate_size: 2048 (expert MLP hidden size)
+intermediate_size: 18432   (tamaño oculto del MLP denso, usado en las primeras capas)
+moe_intermediate_size: 2048 (tamaño oculto del MLP experto)
 num_hidden_layers: 61
-first_k_dense_layers: 3    (first 3 layers use dense MLP)
+first_k_dense_layers: 3    (las primeras 3 capas usan MLP denso)
 num_attention_heads: 128
-num_key_value_heads: 128   (formally equal to num_heads under MLA, but
-                           the real compression is in kv_lora_rank)
+num_key_value_heads: 128   (formalmente igual a num_heads bajo MLA, pero
+                           la compresión real está en kv_lora_rank)
 kv_lora_rank: 512          (MLA latent dimension)
-num_experts: 256            (MoE expert count per block)
+num_experts: 256            (cantidad de expertos MoE por bloque)
 num_experts_per_tok: 8      (top-8 routing)
-shared_experts: 1           (always-on shared expert per block)
+shared_experts: 1           (el shared expert siempre activo por bloque)
 max_position_embeddings: 163840
 rope_theta: 10000.0
 vocab_size: 129280
-mtp_module: 1               (1 MTP module at depth 1)
+mtp_module: 1               (1 módulo MTP en la profundidad 1)
 ```
 
 Analízala:

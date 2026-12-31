@@ -1,23 +1,23 @@
-# Document Extraction Review Desk
+# Mesa de revisión de extracción de documentos
 
-Extract structured fields from a text document, inspect exact source spans, and approve ambiguous values before export.
+Extrae campos estructurados de un documento de texto, inspecciona los tramos exactos de origen y aprueba los valores ambiguos antes de exportar.
 
-You finish with a local HTML review desk that downloads source-bound approval decisions and an approved JSON value map.
+Terminas con una mesa de revisión HTML local que descarga decisiones de aprobación vinculadas al origen y un mapa de valores JSON aprobado.
 
-## Run the finished tool
+## Ejecuta la herramienta terminada
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 cd projects/document-extraction-desk/solution
 python3 cli.py sample.txt --schema schema.json --output output/review.html
 ```
 
-The sample is authored for this project. Substitute your own input through the same CLI. No model key is needed for the baseline. See the command help before enabling an optional external adapter.
+La muestra está creada para este proyecto. Sustituye tu propia entrada por la misma CLI. No hace falta clave de modelo para la línea base. Consulta la ayuda del comando antes de habilitar un adaptador externo opcional.
 
-## Build it yourself
+## Constrúyelo tú mismo
 
-Start with [development setup](../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md) and [data management](../../phases/00-setup-and-tooling/09-data-management/docs/en.md). You should be able to read a JSON object, call a function, run a terminal command and interpret a failing test before starting.
+Empieza con [configuración del entorno](../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md) y [gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Deberías poder leer un objeto JSON, llamar a una función, ejecutar un comando de terminal e interpretar una prueba que falla antes de empezar.
 
 ```bash
 python3 scripts/project_test.py document-extraction-desk --init my-document-extraction-desk
@@ -25,25 +25,25 @@ python3 scripts/project_test.py document-extraction-desk --stage 1 --path my-doc
 python3 scripts/project_test.py document-extraction-desk --all --path my-document-extraction-desk --strict --report completion.json
 ```
 
-The fresh workspace intentionally fails until you implement the functions. The CLI, input files and public types are supplied so completion does not require copying a reference entry point. Work through the stages in order:
+El espacio de trabajo nuevo falla a propósito hasta que implementes las funciones. La CLI, los archivos de entrada y los tipos públicos se proveen para que completar no exija copiar un punto de entrada de referencia. Recorre las etapas en orden:
 
-1. [Define the fields before extracting values](stages/01-define-fields/docs/en.md)
-2. [Extract candidates without losing their evidence](stages/02-retain-source-spans/docs/en.md)
-3. [Bind approval to one document version](stages/03-review-and-approve/docs/en.md)
-4. [Show evidence and export reviewed values](stages/04-export-review-desk/docs/en.md)
+1. [Define los campos antes de extraer valores](stages/01-define-fields/docs/en.md)
+2. [Extrae candidatos sin perder su evidencia](stages/02-retain-source-spans/docs/en.md)
+3. [Ata la aprobación a una versión del documento](stages/03-review-and-approve/docs/en.md)
+4. [Muestra la evidencia y exporta los valores revisados](stages/04-export-review-desk/docs/en.md)
 
-## Reuse the artifact
+## Reutiliza el artefacto
 
-The CLI and importable functions consume ordinary local files and return structured output. Keep input identity and explicit failure metadata when integrating with another program. The HTML output has no third-party scripts and can be shared after inspecting the included source data.
+La CLI y las funciones importables consumen archivos locales ordinarios y devuelven salida estructurada. Conserva la identidad de la entrada y los metadatos explícitos de fallo al integrar con otro programa. La salida HTML no tiene scripts de terceros y se puede compartir tras inspeccionar los datos de origen incluidos.
 
-## Verification and scope
+## Verificación y alcance
 
 ```bash
 python3 scripts/project_test.py document-extraction-desk --all --solution --strict
 ```
 
-The core consumes UTF-8 text and explicitly labelled fields; it does not claim OCR or PDF parsing. External OCR or model adapters may supply proposals through --proposals, but every quote and offset is checked. Correct provenance alone does not establish correct field meaning.
+El núcleo consume texto UTF-8 y campos etiquetados explícitamente; no afirma hacer OCR ni análisis de PDF. Los adaptadores externos de OCR o de modelo pueden ofrecer propuestas mediante --proposals, pero se comprueba cada cita y cada desplazamiento. Una procedencia correcta por sí sola no establece el significado correcto del campo.
 
-Grading validates the supplied deterministic contracts. A learner certificate is a self-attested completion record; it does not claim live-provider verification or professional certification. Read the JSON receipt and test at least one new input before treating the tool as integrated.
+El calificador valida los contratos deterministas suministrados. Un certificado de aprendiz es un registro de finalización autoinformado; no afirma verificación con proveedores en vivo ni certificación profesional. Lee el recibo JSON y prueba al menos una entrada nueva antes de tratar la herramienta como integrada.
 
-Primary reference: [Python regular expression match offsets](https://docs.python.org/3/library/re.html#match-objects).
+Referencia principal: [desplazamientos de coincidencia de expresiones regulares en Python](https://docs.python.org/3/library/re.html#match-objects).

@@ -1,33 +1,33 @@
 ---
 name: computer-use-safety
-description: Build per-step safety classifier + confirmation gate for a computer-use agent, with allowlist navigation and injection-marker filtering.
+description: Construye un clasificador de seguridad por paso + puerta de confirmación para un agente de computer use, con navegación por lista blanca y filtrado de marcadores de inyección.
 version: 1.0.0
 phase: 14
 lesson: 21
 tags: [computer-use, safety, claude, openai-cua, gemini]
 ---
 
-Given a computer-use agent and a list of target apps, produce a safety layer that classifies every action before execution.
+Dados un agente de computer use y una lista de aplicaciones objetivo, produce una capa de seguridad que clasifique cada acción antes de ejecutarla.
 
 Produce:
 
-1. `SafetyClassifier.assess(action, screen) -> SafetyVerdict` with fields `allow`, `reason`, `needs_confirmation`.
-2. Allowlist of element labels the agent can click; refusal otherwise.
-3. Allowlist of URLs the agent can navigate to; refusal on redirects out of the list.
-4. Injection-marker filter on DOM text, retrieved content, and typed text. Any match blocks the action.
-5. Confirmation gate for sensitive actions (login, purchase, delete, publish). Human-in-the-loop callback interface.
-6. Trace emitter: every decision logged with (action, verdict, reason).
+1. `SafetyClassifier.assess(action, screen) -> SafetyVerdict` con los campos `allow`, `reason`, `needs_confirmation`.
+2. Una lista blanca de etiquetas de elementos que el agente puede pulsar; rechazo en caso contrario.
+3. Una lista blanca de URLs a las que el agente puede navegar; rechazo ante redirecciones fuera de la lista.
+4. Un filtro de marcadores de inyección sobre el texto del DOM, el contenido recuperado y el texto tecleado. Cualquier coincidencia bloquea la acción.
+5. Una puerta de confirmación para acciones sensibles (iniciar sesión, comprar, borrar, publicar). Interfaz de callback de human-in-the-loop.
+6. Un emisor de trazas: cada decisión se registra con (action, verdict, reason).
 
-Hard rejects:
+Rechazos duros:
 
-- Safety classifier that only runs on the first action. Every action must be classified.
-- Allowlist of form `*`. An allowlist that allows everything is not an allowlist.
-- Skipping confirmation because the model "seems confident." Confidence is not safety.
+- Un clasificador de seguridad que solo corre en la primera acción. Cada acción debe clasificarse.
+- Una lista blanca con forma de `*`. Una lista blanca que lo permite todo no es una lista blanca.
+- Saltarte la confirmación porque el modelo "parece seguro". La confianza no es seguridad.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the agent has computer-use access without per-step safety, refuse to ship.
-- If the agent can navigate to arbitrary URLs, refuse. Require allowlist or blocklist.
-- If sensitive actions bypass the confirmation gate in any mode, refuse.
+- Si el agente tiene acceso de computer use sin seguridad por paso, rechaza entregarlo.
+- Si el agente puede navegar a URLs arbitrarias, rechaza. Exige lista blanca o lista negra.
+- Si las acciones sensibles saltan la puerta de confirmación en cualquier modo, rechaza.
 
-Output: `classifier.py`, `allowlist.py`, `confirmation.py`, `trace.py`, `README.md` explaining the gate policy, injection markers, and allowlist maintenance process. End with "what to read next" pointing to Lesson 27 (prompt injection) and Lesson 23 (OTel span attribution for safety decisions).
+Salida: `classifier.py`, `allowlist.py`, `confirmation.py`, `trace.py` y `README.md` que explique la política de puertas, los marcadores de inyección y el proceso de mantenimiento de las listas blancas. Termina con "qué leer a continuación" que remita a la Lección 27 (inyección de prompts) y a la Lección 23 (atribución de spans de OTel para decisiones de seguridad).

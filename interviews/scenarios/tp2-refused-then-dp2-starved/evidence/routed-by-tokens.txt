@@ -4,4 +4,4 @@ lines: 169-169
 lang: text
 note: Compara los tres números de throughput con 64 usuarios, y lee la advertencia del clock.
 ---
-At 64 users the pair gave 114.7 tok/s routed by tokens, against 41.7 with round robin and 250.9 on one L4. At 8 users it gave 92.1 against 64.2 and 112.6. The median TTFT at 64 users fell from 4,763 to 3,977 ms. The median clock at 64 users was 1,020 MHz, against 675 MHz in the round-robin run. So part of the gain can be the card.
+Con 64 usuarios el par dio 114.7 tok/s ruteado por tokens, contra 41.7 con round robin y 250.9 en una L4. Con 8 usuarios dio 92.1 contra 64.2 y 112.6. El TTFT mediano con 64 usuarios cayó de 4,763 a 3,977 ms. El reloj mediano con 64 usuarios fue de 1,020 MHz, contra 675 MHz en la ejecución con round robin. Así que parte de la ganancia puede ser la tarjeta.

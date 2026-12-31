@@ -1,6 +1,6 @@
 # --tp-size, --dp-size, y --attn-dp-size
 
-> El paralelismo tensorial hace que quepa un modelo, el paralelismo de datos agrega capacidad, y el data parallelism de atención elimina las copias de KV que el paralelismo tensorial crea para los modelos MLA.
+> El paralelismo tensorial hace que quepa un modelo, el de datos agrega capacidad, y el data parallelism de atención elimina las copias de KV que el TP crea.
 
 Tienes ocho GPUs y un modelo grande. El primer comando que la mayoría escribe es `--tp-size 8`, y el modelo carga. Luego un compañero pregunta por qué el servidor contiene tan pocos tokens de caché KV para un modelo DeepSeek en 640 GB de memoria. La respuesta está en cómo SGLang divide un modelo entre GPUs, y en un flag cuyo significado cambió en v0.5.22.
 
@@ -38,7 +38,7 @@ claim: El round robin alterna peticiones entre dos mundos que no comparten cach�
 caption: Lee de arriba abajo. El controlador es el método round_robin por defecto. Cada mundo es un grupo TP de cuatro GPUs con su propia caché. Del código del controlador de data parallel y el hook de serving en v0.5.22.
 ```
 
-**Data parallelism de atención:** dentro de un grupo TP, las capas de atención corren data parallel mientras las capas feed-forward o de expertos siguen divididas entre todas las GPUs. Cada grupo de atención tiene su propio scheduler, sus propias peticiones, y su propia caché KV. `--attn-dp-size 4` con `--tp-size 8` da cuatro grupos de atención de dos GPUs cada uno.
+**Data parallelism de atención:** dentro de un grupo TP, las capas de atención corren data parallel. Las feed-forward o de expertos siguen divididas entre todas las GPUs. Cada grupo de atención tiene su propio scheduler, sus propias peticiones, y su propia caché KV. `--attn-dp-size 4` con `--tp-size 8` da cuatro grupos de atención de dos GPUs cada uno.
 
 Antes de v0.5.22, un flag carryaba ambos significados. `--dp-size` contaba copias del modelo, salvo que `--enable-dp-attention` estuviera también fijado, cuando contaba grupos de atención. El pull request [#41818](https://github.com/sgl-project/sglang/pull/41818) dio la razón del cambio en una frase: "`--dp-size` means two different things... Every reader has to look at both flags to know which meaning it has." Se hizo merge el 2026-09-30.
 
@@ -71,11 +71,11 @@ El primer cambio es el que sorprende a la gente. Un equipo que midió TTFT con `
 
 ## Nuestra posición
 
-Usa el paralelismo tensorial para que quepa el modelo, y nada más. Agrega capacidad con copias de data parallel, dentro de un servidor con `--dp-size` o como servidores separados detrás del gateway en [la sección 6.4](#s-sgl-model-gateway). Dale a cada copia casi el mismo pool. Nuestro único par tenía pools desiguales, y perdió en cada carga. Usa `--attn-dp-size` igual a `--tp-size` para modelos mixture-of-experts MLA como DeepSeek y Kimi, y déjalo en 1 para modelos densos GQA.
+Usa el paralelismo tensorial para que quepa el modelo, y nada más. Agrega capacidad con copias de data parallel, dentro de un servidor con `--dp-size` o como servidores separados tras el gateway en [la sección 6.4](#s-sgl-model-gateway). Dale a cada copia casi el mismo pool. Nuestro único par tenía pools desiguales, y perdió en cada carga. Usa `--attn-dp-size` igual a `--tp-size` para modelos mixture-of-experts MLA como DeepSeek y Kimi, y déjalo en 1 para modelos densos GQA.
 
 Un reporte de campo apoya el orden. Un equipo estudiantil ajustó DeepSeek-R1 para una competencia en nodos H100 y H200 {{field Lowndes 2025-11}}. Un `--tp 16` simple dio unos 5.9k tokens por segundo offline. Su mejor layout, TP4 con DP4, PP2, y data parallelism de atención en un nodo H200, dio 17,417 tokens por segundo. Usa sus números como un punto de datos, porque el [write-up](https://luca.lowndes.net/blog/sglang-optimisations) explica `--mem-fraction-static` incorrectamente.
 
-Ant Group hizo el mismo tipo de elección en producción. Sus runs de decode de DeepSeek-R1 corren en dos nodos con 16 grupos de atención y expert parallelism de 16 {{field Ant-Group 2025-09}}.
+Ant Group hizo el mismo tipo de elección en producción. Sus ejecuciones de decode de DeepSeek-R1 corren en dos nodos con 16 grupos de atención y expert parallelism de 16 {{field Ant-Group 2025-09}}.
 
 ## Varios nodos
 
@@ -87,17 +87,17 @@ Un mundo de modelo puede abarcar máquinas. Tres flags lo describen {{code}}:
 | `--node-rank` | 0 | la posición de esta máquina, desde 0 |
 | `--dist-init-addr` | ninguno | el `host:port` donde todos los ranks se encuentran para construir sus grupos |
 
-Solo el nodo 0 corre el tokenizador y la API HTTP. Los otros nodos corren sus procesos de scheduler, un pequeño servidor de salud, y nada más {{code}}. Apunta tu balanceador de carga al nodo 0. También mantén los ranks adyacentes en la misma máquina, porque los grupos TP son rangos contiguos de rank y sus colectivos necesitan los enlaces rápidos dentro de una caja.
+Solo el nodo 0 corre el tokenizador y la API HTTP. Los otros nodos corren sus procesos de scheduler, un pequeño servidor de salud, y nada más {{code}}. Apunta tu balanceador de carga al nodo 0. También mantén los ranks adyacentes en la misma máquina, porque los grupos TP son rangos contiguos de rank. Sus colectivos necesitan los enlaces rápidos dentro de una caja.
 
 Un incidente real muestra cómo un detalle de red puede detener todo esto. Un usuario corrió data parallelism de atención entre nodos con una dirección IPv6 en `--dist-init-addr` ([issue #19953](https://github.com/sgl-project/sglang/issues/19953)). El servidor se colgó en su primer mensaje a los schedulers, y nunca se sirvió ninguna petición. La causa fue un socket ZeroMQ que el controlador enlazó sin IPv6 encendido. Se propuso un arreglo en el hilo. No pudimos confirmar que se hiciera merge.
 
 ## Qué medir
 
-Antes de agregar GPUs, mide una copia con el benchmark de [la sección 5.1](#s-sglang-benchmark-serving). Vigila `sglang:num_queue_reqs` y `sglang:token_usage` desde [la sección 5.2](#s-the-metrics-endpoint). Una cola que crece mientras el uso de tokens se mantiene bajo apunta a límites de cómputo, y más copias ayudan. Un uso de tokens cerca de 1.0 apunta a límites de memoria KV, y una caché KV más pequeña por token ayuda primero.
+Antes de agregar GPUs, mide una copia con el benchmark de [la sección 5.1](#s-sglang-benchmark-serving). Vigila `sglang:num_queue_reqs` y `sglang:token_usage` desde [la sección 5.2](#s-the-metrics-endpoint). Una cola que crece mientras el uso de tokens se mantiene bajo apunta a límites de cómputo, y más copias ayudan. Un uso de tokens cerca de 1.0 apunta a límites de memoria KV, y una caché más pequeña por token ayuda primero.
 
 Para el data parallelism de atención, vigila `sglang:dp_attention_token_imbalance_ratio`. Reporta los tokens del grupo más ocupado sobre el promedio, y 1.0 significa balanceado. Nuestra captura de `/metrics` lo lista aun en una sola Mac, así que tus dashboards pueden incluirlo antes de necesitarlo.
 
-## What happened on two L4s
+## Lo que pasó en dos L4
 
 Teníamos dos tarjetas NVIDIA L4 en una máquina, y la segunda tarjeta también corría dos pods pequeños para otro equipo. Cada pod contenía 1,746 MiB. Arrancamos `Qwen/Qwen3-8B` con `--tp-size 2`, y el servidor se detuvo dos segundos después de que arrancó NCCL.
 
@@ -110,13 +110,13 @@ note: La excepción del scheduler desde el log del servidor, con las otras líne
 RuntimeError: The memory capacity is unbalanced. Some GPUs may be occupied by other processes. pre_model_load_memory=18.28375244140625, local_gpu_memory=21.70391845703125, local_gpu_memory * 0.9=19.533526611328124
 ```
 
-Before it loads weights, each rank measures its free memory, and the group keeps the smallest value. If that value is less than 90 percent of the local free memory, the server stops {{code}}. The second card had 18.28 GB free against the 19.53 GB that the check required. No flag turns the check off at v0.5.22.
+Antes de cargar los pesos, cada rank mide su memoria libre, y el grupo conserva el valor más pequeño. Si ese valor es menor al 90 por ciento de la memoria libre local, el servidor se detiene {{code}}. La segunda tarjeta tenía 18.28 GB libres contra los 19.53 GB que exigía la comprobación. Ninguna flag apaga la comprobación en v0.5.22.
 
-The check is right to stop. Each rank of a TP group holds the same share of weights and the same pool. The smallest card sets the size for all of them. On a shared machine, give a TP group whole GPUs. `--dp-size 2` does not have this check, because each copy sizes its own pool, so it started on the same pair.
+La comprobación tiene razón al detenerse. Cada rank de un grupo TP guarda la misma porción de pesos y el mismo pool. La tarjeta más pequeña fija el tamaño para todas. En una máquina compartida, dale a un grupo TP GPUs enteras. `--dp-size 2` no tiene esta comprobación, porque cada copia dimensiona su propio pool, así que arrancó en el mismo par.
 
-## Data parallelism on the same pair lost
+## El data parallelism en el mismo par perdió
 
-Esperábamos que dos copias sirvieran cerca del doble que una. Sirvieron menos que una. Corrimos el barrido de lazo cerrado de [la sección 4.3](#s-quantization) con tres seeds por punto. Cada petición tenía 512 tokens de entrada y 128 de salida. El primer run usó una L4, y el segundo usó `--dp-size 2` en ambas.
+Esperábamos que dos copias sirvieran cerca del doble que una. Sirvieron menos que una. Corrimos el barrido de lazo cerrado de [la sección 4.3](#s-quantization) con tres seeds por punto. Cada petición tenía 512 tokens de entrada y 128 de salida. La primera ejecución usó una L4, y el segundo usó `--dp-size 2` en ambas.
 
 ```listing
 title: dos copias, dos pools muy distintos
@@ -134,9 +134,9 @@ note: Líneas de arranque, y cuatro líneas de decode registradas con 64 peticio
 … DP0] Decode batch, #running-req: 3, #token: 1665, token usage: 0.07, cuda graph: True, gen throughput (token/s): 9.49, #queue-req: 0
 ```
 
-The second card had 3.17 GB free after the weights, against 6.59 GB on the first, because the two pods held the rest. **We measured** a pool of 2,925 tokens on that copy, an eighth of the first. Four requests of 640 tokens fill it.
+La segunda tarjeta tenía 3.17 GB libres tras los pesos, contra 6.59 GB en la primera, porque ambos pods retenían el resto. **Medimos** un pool de 2,925 tokens en esa copia, un octavo del primero. Cuatro peticiones de 640 tokens lo llenan.
 
-The controller still sent every second request to that copy, because `round_robin` does not look at pools or queues. The benchmark keeps 64 requests open at a time. At concurrency 64, 63 of them sat on the small copy, 4 running and 59 waiting. The large copy had one to three requests and used 2 to 7 percent of its pool. The client could not send it more work until the small copy gave a slot back.
+El controlador aun enviaba cada segunda petición a esa copia, porque `round_robin` no mira pools ni colas. El benchmark mantiene 64 peticiones abiertas a la vez. Con concurrencia 64, 63 de ellas estaban en la copia pequeña, 4 corriendo y 59 esperando. La copia grande tenía de una a tres peticiones y usaba del 2 al 7 por ciento de su pool. El client no podía enviarle más trabajo hasta que la copia pequeña devolviera una ranura.
 
 ```figure
 id: fig-6-1c
@@ -146,7 +146,7 @@ claim: Una L4 alcanzó 270 tokens por segundo, y el par compartido con --dp-size
 caption: Rendimiento de salida contra concurrencia máxima, tres seeds por punto. El ciruelo es una L4 y el rosa es --dp-size 2 en dos L4 con la segunda tarjeta compartida. De capture/gpu/summary/l4.json.
 ```
 
-**Medimos** el costo en la cola también. Con concurrencia 64, el TTFT p99 mediano de tres seeds fue 33.4 segundos en una L4 y 391 segundos con dos copias. El run de una tarjeta fue el 2026-10-16 y el par el 2026-10-17. A 32 y 64 usuarios el par corrió a 765 y 675 MHz, por debajo de nuestro piso de reloj. Una tarjeta corrió a 1,320 y 1,080 MHz, así que parte de esa pérdida es el reloj.
+**Medimos** el costo en la cola también. Con concurrencia 64, el TTFT p99 mediano de tres seeds fue 33.4 segundos en una L4 y 391 segundos con dos copias. La ejecución de una tarjeta fue el 2026-10-16 y el par el 2026-10-17. A 32 y 64 usuarios el par corrió a 765 y 675 MHz, por debajo de nuestro piso de reloj. Una tarjeta corrió a 1,320 y 1,080 MHz, así que parte de esa pérdida es el reloj.
 
 Hasta la concurrencia 4, las dos copias ya eran un 16 al 41 por ciento más lentas, por una razón que no aislamos. Con 1 usuario el par tomó 79.6 ms por token contra 60.2 ms, con un reloj más alto.
 
@@ -164,14 +164,14 @@ note: Los dos pools al arrancar. La segunda tarjeta seguía compartida, así que
 [2026-10-19 00:24:06 DP1] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2925, K size: 0.20 GB, V size: 0.20 GB
 ```
 
-**Medimos** una gran ganancia sobre el round robin, y aun así una pérdida contra una tarjeta. Los tres runs fueron el 2026-10-19, 2026-10-17, y 2026-10-16.
+**Medimos** una gran ganancia sobre el round robin, y aun así una pérdida contra una tarjeta. Las tres ejecuciones fueron el 2026-10-19, 2026-10-17, y 2026-10-16.
 
-At 64 users the pair gave 114.7 tok/s routed by tokens, against 41.7 with round robin and 250.9 on one L4. At 8 users it gave 92.1 against 64.2 and 112.6. The median TTFT at 64 users fell from 4,763 to 3,977 ms. The median clock at 64 users was 1,020 MHz, against 675 MHz in the round-robin run. So part of the gain can be the card.
+Con 64 usuarios el par dio 114.7 tok/s ruteado por tokens, contra 41.7 con round robin y 250.9 en una L4. Con 8 usuarios dio 92.1 contra 64.2 y 112.6. El TTFT mediano con 64 usuarios cayó de 4,763 a 3,977 ms. El reloj mediano con 64 usuarios fue de 1,020 MHz, contra 675 MHz en la ejecución con round robin. Así que parte de la ganancia puede ser la tarjeta.
 
 El otro ajuste es dos servidores separados detrás del gateway en [la sección 6.4](#s-sgl-model-gateway), cada uno con un peso. No lo medimos. Tampoco medimos un par con pools iguales. En nuestro par desigual, `--dp-size 2` perdió en cada carga. Esperamos que el data parallelism agregue capacidad solo cuando cada copia tiene casi el mismo pool. Comprueba la línea `#tokens` de cada rank `DP` antes de confiar en la suma.
 
 ```takeaways
-- Fija --tp-size al número más pequeño de GPUs que le caben al modelo y a su caché KV.
+- Fija --tp-size al número más pequeño de GPUs donde caben el modelo y su caché KV.
 - Agrega capacidad con copias --dp-size o servidores separados solo cuando cada copia tiene casi el mismo pool.
 - Usa --attn-dp-size igual a --tp-size solo para modelos mixture-of-experts MLA.
 - Comprueba la línea #tokens de cada rank DP antes de contar con --dp-size.

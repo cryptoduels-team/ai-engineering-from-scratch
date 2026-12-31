@@ -8,18 +8,18 @@ from pathlib import Path
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "governance-control-packet.md"
 REQUIRED_HEADINGS = (
-    "## Risk Register",
-    "## Data Map",
-    "## Control Matrix",
-    "## Human Review",
-    "## Fallback",
-    "## Reassessment",
+    "## Registro de riesgos",
+    "## Mapa de datos",
+    "## Matriz de controles",
+    "## Revisión humana",
+    "## Respaldo",
+    "## Reevaluación",
 )
 REQUIRED_EVIDENCE = {
-    "control types": ("preventive", "detective", "corrective", "governance"),
-    "accountability": ("owner", "qualified"),
-    "operations": ("manual urgent-triage queue", "queue slo"),
-    "lifecycle": ("material change",),
+    "control types": ("preventivo", "detectivo", "correctivo", "gobernanza"),
+    "accountability": ("propietario", "cualificada"),
+    "operations": ("cola manual de triaje urgente", "slo de la cola"),
+    "lifecycle": ("cambio material",),
 }
 
 

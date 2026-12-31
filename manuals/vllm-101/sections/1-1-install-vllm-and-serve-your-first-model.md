@@ -4,7 +4,7 @@
 
 Tienes una GPU NVIDIA y un nombre de modelo, y quieres tu propio endpoint compatible con OpenAI. Al terminar esta sección puedes instalar vLLM, arrancar un servidor, enviarle una petición y leer el log de arranque.
 
-Usamos vLLM 0.31.0 en cada comando. vLLM publica una versión menor cada dos semanas más o menos, así que fija la versión en tu comando de instalación.
+Usamos vLLM 0.31.0 en cada comando. vLLM publica una versión menor cada dos semanas más o menos. Fija la versión en tu comando de instalación.
 
 ## Revisa la GPU primero
 
@@ -57,7 +57,7 @@ La imagen arranca el servidor por ti, así que con Docker te saltas el siguiente
 
 Comprueba la instalación con `vllm --version`. Ves `0.31.0`.
 
-En los caminos de uv y pip, el primer arranque compila kernels de FlashInfer, así que necesita un CUDA toolkit con `nvcc`, y `CUDA_HOME` apuntando a él. La imagen Docker ya trae uno. Instalamos vLLM 0.31.0 con uv en un host que solo tenía un driver, y cada arranque paraba con `Could not find nvcc`. Instala el toolkit, fija `CUDA_HOME`, y arranca de nuevo. [La página de troubleshooting](#s-troubleshoot-by-symptom) cubre esto y un toolkit que no coincide.
+En los caminos de uv y pip, el primer arranque compila kernels de FlashInfer. Ese paso necesita un CUDA toolkit con `nvcc`, y `CUDA_HOME` apuntando a él. La imagen Docker ya trae uno. Instalamos vLLM 0.31.0 con uv en un host que solo tenía un driver, y cada arranque paraba con `Could not find nvcc`. Instala el toolkit, fija `CUDA_HOME`, y arranca de nuevo. [La página de troubleshooting](#s-troubleshoot-by-symptom) cubre esto y un toolkit que no coincide.
 
 ## Arranca el servidor
 
@@ -104,7 +104,7 @@ El servidor está listo cuando el log muestra `Application startup complete.`. E
 id: fig-1-2
 kind: structure
 title: las seis líneas de arranque que hay que leer
-claim: Seis líneas de arranque muestran la versión, el runner, el backend de atención, la memoria de pesos, la memoria KV libre, y el tamaño del pool.
+claim: Seis líneas de arranque muestran la versión, el runner, el backend de atención, la memoria de pesos, la memoria KV libre y el pool.
 caption: Lee cada fila de izquierda a derecha: la línea del log, nuestro valor en el DGX Spark, y lo que decide. De capture/gpu/out-gb10/server-load-vllm.log.
 ```
 

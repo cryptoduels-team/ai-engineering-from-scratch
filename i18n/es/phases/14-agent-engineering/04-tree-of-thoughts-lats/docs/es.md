@@ -44,7 +44,7 @@ LATS unifica ToT, ReAct y Reflexion bajo MCTS. El LLM desempeña tres roles:
 - **Función de valor**: puntuar una trayectoria parcial (autoevaluación estilo ToT).
 - **Autorreflexor**: ante un fallo, escribir una reflexión en lenguaje natural (estilo Reflexion) y usarla para resembrar los rollouts futuros.
 
-La retroalimentación del entorno (las observaciones) se mezcla en la función de valor, de modo que la búsqueda se informa de resultados reales de herramientas, y no solo de opiniones del modelo. Resultados en la fecha del artículo: HumanEval pass@1 92.7% con GPT-4 (SOTA), media de 75.9 en WebShop con GPT-3.5 (acercándose al fine-tuning basado en gradientes).
+La retroalimentación del entorno (las observaciones) se mezcla en la función de valor, de modo que la búsqueda se informa de resultados reales de herramientas, y no solo de opiniones del modelo. Resultados en la fecha del artículo: HumanEval pass@1 92.7% con GPT-4 (SOTA), media de 75.9 en WebShop con GPT-3.5 (acercándose al ajuste fino basado en gradientes).
 
 ### MCTS, en versión mínima
 

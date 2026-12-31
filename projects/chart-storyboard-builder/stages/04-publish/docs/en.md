@@ -1,33 +1,33 @@
-# Export an accessible visual storyboard and data receipt
+# Exporta un guion gráfico accesible y un comprobante de los datos
 
-Stage 4 of 4. Produce portable SVG charts and machine-readable receipts.
+Etapa 4 de 4. Produce gráficos SVG portables y recibos legibles por máquina.
 
-## Build the mechanism
+## Construye el mecanismo
 
-The line chart breaks around weeks 2 and 3. The gap remains visible in both the SVG and the exported null values.
+El gráfico de líneas se corta entre las semanas 2 y 3. El hueco sigue siendo visible tanto en el SVG como en los valores null exportados.
 
 ```figure
 pj-chart-storyboard-builder-4
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Input JSON contains csv, roles, optional periods, and charts [{grammar,reducer,annotations}]. Outputs chart-N.svg, chart-specs.json, storyboard.html. The consumer loads chart-specs.json, selects each charts entry and calls render_svg(spec); this reproduces the portable visual without the input CSV.
+El JSON de entrada contiene csv, roles, periods opcional y charts con [{grammar,reducer,annotations}]. Las salidas son chart-N.svg, chart-specs.json y storyboard.html. El consumidor carga chart-specs.json, selecciona cada entrada de charts y llama a render_svg(spec); así reproduce la visualización portable sin el CSV de entrada.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py chart-storyboard-builder --stage 4 --path learning-artifacts/chart-storyboard-builder --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-This tool supports categorical bars and ordered lines with explicit period order. It does not infer dates, causation or confidence intervals; use a separate statistical analysis for those.
+Esta herramienta admite barras categóricas y líneas ordenadas con un orden de periodos explícito. No infiere fechas, causalidad ni intervalos de confianza; usa un análisis estadístico aparte para eso.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

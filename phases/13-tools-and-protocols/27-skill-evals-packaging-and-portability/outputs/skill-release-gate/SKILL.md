@@ -1,62 +1,82 @@
 ---
 name: skill-release-gate
-description: Evaluate an Agent Skill bundle for structural integrity, trigger quality, artifact improvement, script correctness, safety, installed-tree integrity, and target-host portability before release.
+description: Evalúa un paquete Agent Skill en busca de integridad estructural, calidad de los disparadores, mejora del artefacto, corrección de scripts, seguridad, integridad del árbol instalado y portabilidad al host objetivo antes del lanzamiento.
 license: MIT
 metadata:
   lesson: "27"
 ---
 
-# Skill release gate
+# Compuerta de lanzamiento de skills
 
-Use this skill before publishing or distributing an Agent Skill directory bundle.
+Usa esta skill antes de publicar o distribuir un paquete de directorio Agent Skill.
 
-## Workflow
+## Flujo de trabajo
 
-1. Resolve `SKILL_ROOT` to the absolute directory containing this installed
-   `SKILL.md`. Do not assume the process cwd is the installed bundle.
-2. Resolve `TARGET_ROOT` from the original workspace working directory and
-   resolve the user-supplied candidate as an absolute `TARGET_BUNDLE`.
-3. Read `references/eval-contract.md` from `SKILL_ROOT`.
-4. Inspect the positive and near-miss trigger cases in
-   `evals/cases.json` under `TARGET_BUNDLE`.
-5. Inspect the shared baseline and with-skill assertions in
-   `evals/artifacts.json` under `TARGET_BUNDLE`.
-6. Inspect the explicit script and safety results in
-   `evals/evidence.json` under `TARGET_BUNDLE`.
-7. Inspect the declared runtime capabilities in
-   `assets/hosts.json` under `TARGET_BUNDLE` and verify the target file hashes
-   against its `assets/manifest.json`.
-8. For production, replace deterministic predictions, artifacts, evidence,
-   and host capabilities with captured results; set all four captured modes;
-   and bind every raw trigger observation, both artifacts, the complete
-   evidence set, and the non-empty host matrix to non-empty sources and
-   matching SHA-256 provenance digests. These local checks can set
-   `localEvidenceReady`, but locally recomputable hashes do not prove capture.
-9. Obtain an external JSON attestation whose `evidenceRoot` matches the report,
-   plus the SHA-256 of its exact bytes from a separate trusted policy or
-   release channel. The attestation must be a regular file outside the target
-   bundle.
-10. Before execution, show the exact resolved argv. The installed evaluator is
-    `scripts/evaluate_skill.py` under `SKILL_ROOT`. For the shipped lesson
-    fixture, build argv from `python3`, that absolute evaluator path,
-    `--fixture-demo`, and the absolute `TARGET_BUNDLE`. For production, use the
-    same installed script with `--attestation`,
-    `--trusted-attestation-sha256`, and the absolute `TARGET_BUNDLE`, without
+1. Resuelve `SKILL_ROOT` como el directorio absoluto que contiene este
+   `SKILL.md` instalado. No supongas que el cwd del proceso es el paquete
+   instalado.
+2. Resuelve `TARGET_ROOT` desde el directorio de trabajo original del espacio
+   de trabajo y resuelve el candidato suministrado por el usuario como un
+   `TARGET_BUNDLE` absoluto.
+3. Lee `references/eval-contract.md` desde `SKILL_ROOT`.
+4. Inspecciona los casos de disparador positivos y casi-aciertos en
+   `evals/cases.json` bajo `TARGET_BUNDLE`.
+5. Inspecciona las aserciones de línea base compartida y con skill en
+   `evals/artifacts.json` bajo `TARGET_BUNDLE`.
+6. Inspecciona los resultados explícitos de script y seguridad en
+   `evals/evidence.json` bajo `TARGET_BUNDLE`.
+7. Inspecciona las capacidades de runtime declaradas en `assets/hosts.json`
+   bajo `TARGET_BUNDLE` y verifica los hashes de los archivos del destino
+   contra su `assets/manifest.json`.
+8. Para producción, reemplaza las predicciones, artefactos, evidencias y
+   capacidades de host deterministas por resultados capturados; establece los
+   cuatro modos capturados; y vincula cada observación cruda de disparador,
+   ambos artefactos, el conjunto completo de evidencias y la matriz de hosts no
+   vacía a fuentes no vacías y a resúmenes de procedencia SHA-256 coincidentes.
+   Estas comprobaciones locales pueden fijar `localEvidenceReady`, pero los
+   hashes recomputables localmente no prueban la captura.
+9. Obtén una atestiguación JSON externa cuyo `evidenceRoot` coincida con el
+   informe, además del SHA-256 de sus bytes exactos desde una política o canal
+   de lanzamiento de confianza separado. La atestiguación debe ser un archivo
+   regular fuera del paquete de destino.
+10. Antes de la ejecución, muestra el argv exacto resuelto. El evaluador
+    instalado es `scripts/evaluate_skill.py` bajo `SKILL_ROOT`. Para el
+    fixture de la lección incluida, arma argv con `python3`, esa ruta absoluta
+    del evaluador, `--fixture-demo` y el `TARGET_BUNDLE` absoluto. Para
+    producción, usa el mismo script instalado con `--attestation`,
+    `--trusted-attestation-sha256` y el `TARGET_BUNDLE` absoluto, sin
     `--fixture-demo`.
-11. Return `checksPassed`, `fixturePassed`, `localEvidenceReady`,
-    `trustAnchorValid`, `productionReady`, and `passed` with the evidence root,
-    evaluation modes, failed checks, precision, recall, every raw trigger
-    observation, per-case repeated-run rates, artifact comparison, script and
-    safety evidence, installed-tree verification, and portability matrix.
-    Include the resolved script path, resolved target path, cwd, exact argv,
-    and exit code. Mark unavailable observations unverified.
+11. Devuelve `checksPassed`, `fixturePassed`, `localEvidenceReady`,
+    `trustAnchorValid`, `productionReady` y `passed` junto con la raíz de
+    evidencias, los modos de evaluación, las comprobaciones fallidas, la
+    precisión, la exhaustividad (recall), cada observación cruda de disparador,
+    las tasas por caso de ejecuciones repetidas, la comparación de artefactos,
+    la evidencia de script y seguridad, la verificación del árbol instalado y la
+    matriz de portabilidad. Incluye la ruta del script resuelta, la ruta del
+    destino resuelta, el cwd, el argv exacto y el código de salida. Marca las
+    observaciones no disponibles como no verificadas.
 
-## Output contract
+## Contrato de salida
 
-Return the complete JSON evaluation report. Preserve every layer-specific check and its evidence so a passing aggregate cannot hide a routing, artifact, script, safety, installed-tree, or portability failure. `fixturePassed` reports a successful teaching fixture. `localEvidenceReady` reports only local digest integrity. `passed` is true only when `productionReady` also has a valid out-of-bundle trust anchor.
+Devuelve el informe de evaluación JSON completo. Conserva cada comprobación
+propia de una capa y su evidencia para que un agregado aprobado no pueda ocultar
+un fallo de enrutamiento, artefacto, script, seguridad, árbol instalado o
+portabilidad. `fixturePassed` informa un fixture didáctico exitoso.
+`localEvidenceReady` informa solo la integridad local de los resúmenes. `passed`
+es verdadero solo cuando `productionReady` también tiene un ancla de confianza
+válida fuera del paquete.
 
-## Failure behavior
+## Comportamiento ante fallos
 
-If configuration is invalid, provenance is absent or mismatched, the trusted attestation is missing or invalid, a file hash differs, a required capability is absent, or any production gate fails, stop with a nonzero result and report the failed layer. The explicit `--fixture-demo` path may exit successfully only when `fixturePassed` is true, and it never makes a release claim. Never publish, install elsewhere, repair evidence, create the trust decision, or weaken a threshold automatically.
+Si la configuración no es válida, la procedencia falta o no coincide, la
+atestiguación de confianza falta o no es válida, un hash de archivo difiere,
+falta una capacidad requerida o falla cualquier compuerta de producción, detente
+con un resultado distinto de cero e informa la capa fallida. La ruta explícita
+`--fixture-demo` puede salir con éxito solo cuando `fixturePassed` es verdadero,
+y nunca respalda una afirmación de lanzamiento. Nunca publiques, instales en otro
+lugar, repares evidencias, crees la decisión de confianza ni debilites un umbral
+automáticamente.
 
-Do not publish a bundle merely because SKILL.md parses or one positive prompt activates. Do not label a package portable when a target drops required companion files or ignores required runtime extensions.
+No publiques un paquete solo porque SKILL.md se analice o un prompt positivo lo
+active. No etiquetes un paquete como portátil cuando un destino omita archivos
+acompañantes requeridos o ignore extensiones de runtime requeridas.

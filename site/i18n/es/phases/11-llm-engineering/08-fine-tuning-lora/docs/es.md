@@ -1,31 +1,31 @@
-# Fine-tuning con LoRA y QLoRA
+# Ajuste fino con LoRA y QLoRA
 
-> Hacer fine-tuning completo a un modelo de 7B requiere 56 GB de VRAM. No tienes eso. Tampoco la mayoría de las empresas. LoRA te permite hacer fine-tuning al mismo modelo en 6 GB entrenando menos del 1% de los parámetros. Esto no es una solución de compromiso -- iguala la calidad del fine-tuning completo en la mayoría de las tareas. Todo el ecosistema de fine-tuning de código abierto funciona gracias a este único truco.
+> Hacer un ajuste fino completo a un modelo de 7B requiere 56 GB de VRAM. No tienes eso. Tampoco la mayoría de las empresas. LoRA te permite hacer un ajuste fino al mismo modelo en 6 GB entrenando menos del 1% de los parámetros. Esto no es una solución de compromiso -- iguala la calidad del ajuste fino completo en la mayoría de las tareas. Todo el ecosistema de ajuste fino de código abierto funciona gracias a este único truco.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 10, Lección 06 (Instruction Tuning / SFT)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 10, Lección 06 (Instruction Tuning / SFT)
+**Tiempo:** ~75 minutos
 **Relacionado:** La Fase 10 cubre los bucles SFT/DPO desde cero. Esta lección los conecta con los toolkits PEFT de 2026 (PEFT, TRL, Unsloth, Axolotl, LLaMA-Factory).
 
 ## Objetivos de aprendizaje
 
 - Implementar LoRA inyectando matrices de adaptador de bajo rango (A y B) en las capas de atención de un modelo preentrenado
-- Calcular el ahorro de parámetros de LoRA frente al fine-tuning completo: un rango $r$ con $d_{\text{model}}$ dimensiones entrena $2 \cdot r \cdot d$ parámetros en lugar de $d^2$
-- Hacer fine-tuning a un modelo usando QLoRA (base cuantizada a 4 bits + adaptadores LoRA) para que quepa en la memoria de una GPU de consumo
+- Calcular el ahorro de parámetros de LoRA frente al ajuste fino completo: un rango $r$ con $d_{\text{model}}$ dimensiones entrena $2 \cdot r \cdot d$ parámetros en lugar de $d^2$
+- Hacer un ajuste fino a un modelo usando QLoRA (base cuantizada a 4 bits + adaptadores LoRA) para que quepa en la memoria de una GPU de consumo
 - Fusionar los pesos LoRA de vuelta en el modelo base para el despliegue y comparar la velocidad de inferencia con y sin adaptadores
 
 ## El problema
 
 Tienes un modelo base. Llama 3 8B. Quieres que responda tickets de soporte al cliente con la voz de tu empresa. SFT es la respuesta. Pero SFT tiene un problema de coste.
 
-El fine-tuning completo actualiza cada parámetro del modelo. Llama 3 8B tiene 8000 millones de parámetros. En fp16, cada parámetro ocupa 2 bytes. Eso son 16 GB solo para cargar los pesos. Durante el entrenamiento, también necesitas gradientes (16 GB), estados del optimizador para Adam (32 GB para momento + varianza) y activaciones. Total: unos 56 GB de VRAM para un solo modelo 8B.
+El ajuste fino completo actualiza cada parámetro del modelo. Llama 3 8B tiene 8000 millones de parámetros. En fp16, cada parámetro ocupa 2 bytes. Eso son 16 GB solo para cargar los pesos. Durante el entrenamiento, también necesitas gradientes (16 GB), estados del optimizador para Adam (32 GB para momento + varianza) y activaciones. Total: unos 56 GB de VRAM para un solo modelo 8B.
 
 Una A100 de 80 GB apenas puede alojar esto. Dos A100 cuestan $3-4/hour on cloud providers. Training for 3 epochs on 50,000 examples takes 6-10 hours. That's $30-40 por experimento. Ejecuta 10 experimentos para dar con los hiperparámetros correctos y habrás gastado $400 antes de desplegar nada.
 
 Escala esto a Llama 3 70B y las cifras se vuelven absurdas. 140 GB solo en pesos. Necesitas un clúster. Más de $100 por experimento.
 
-También hay un problema más profundo. El fine-tuning completo modifica cada peso del modelo. Si haces fine-tuning con datos de soporte al cliente, puedes degradar las capacidades generales del modelo. Se llama olvido catastrófico. El modelo mejora en tu tarea y empeora en todo lo demás.
+También hay un problema más profundo. El ajuste fino completo modifica cada peso del modelo. Si haces un ajuste fino con datos de soporte al cliente, puedes degradar las capacidades generales del modelo. Se llama olvido catastrófico. El modelo mejora en tu tarea y empeora en todo lo demás.
 
 Necesitas un método que entrene menos parámetros, use menos memoria y no destruya el conocimiento existente del modelo.
 
@@ -33,7 +33,7 @@ Necesitas un método que entrene menos parámetros, use menos memoria y no destr
 
 ### LoRA: Low-Rank Adaptation
 
-Edward Hu y sus colegas de Microsoft publicaron LoRA en junio de 2021. La idea central del artículo: las actualizaciones de pesos durante el fine-tuning tienen un rango intrínseco bajo. No necesitas actualizar los 16,7 millones de parámetros de una matriz de pesos de 4096x4096. La información útil de la actualización puede capturarse con una matriz de rango 16 o 32.
+Edward Hu y sus colegas de Microsoft publicaron LoRA en junio de 2021. La idea central del artículo: las actualizaciones de pesos durante el ajuste fino tienen un rango intrínseco bajo. No necesitas actualizar los 16,7 millones de parámetros de una matriz de pesos de 4096x4096. La información útil de la actualización puede capturarse con una matriz de rango 16 o 32.
 
 Aquí está la matemática. Una capa lineal estándar calcula:
 
@@ -60,12 +60,12 @@ Entrenas el 0,78% de los parámetros y obtienes el 95-100% de la calidad.
 
 ```mermaid
 graph LR
-    X["Input x"] --> W["Frozen W (d x d)"]
+    X["Entrada x"] --> W["W congelada (d x d)"]
     X --> A["A (r x d)"]
     A --> B["B (d x r)"]
-    W --> Plus["+ (merge)"]
+    W --> Plus["+ (fusión)"]
     B --> Plus
-    Plus --> Y["Output y"]
+    Plus --> Y["Salida y"]
 
     style W fill:#1a1a2e,stroke:#e94560,color:#fff
     style A fill:#0f3460,stroke:#16213e,color:#fff
@@ -125,7 +125,7 @@ Esto cambia drásticamente la ecuación de memoria:
 
 | Método | Memoria de pesos (7B) | Memoria de entrenamiento (7B) | GPU requerida |
 |--------|-------------------|---------------------|-------------|
-| Fine-tuning completo (fp16) | 14 GB | ~56 GB | 1x A100 80GB |
+| Ajuste fino completo (fp16) | 14 GB | ~56 GB | 1x A100 80GB |
 | LoRA (base fp16) | 14 GB | ~18 GB | 1x A100 40GB |
 | QLoRA (base de 4 bits) | 3,5 GB | ~6 GB | 1x RTX 3090 24GB |
 
@@ -143,26 +143,26 @@ QLoRA hace tres contribuciones técnicas:
 
 | Método | MMLU (5-shot) | MT-Bench | HumanEval |
 |--------|--------------|----------|-----------|
-| Fine-tuning completo (Llama 2 7B) | 48,3 | 6,72 | 14,6 |
+| Ajuste fino completo (Llama 2 7B) | 48,3 | 6,72 | 14,6 |
 | LoRA r=16 | 47,9 | 6,68 | 14,0 |
 | QLoRA r=16 (NF4) | 47,5 | 6,61 | 13,4 |
 | QLoRA r=64 (NF4) | 48,1 | 6,70 | 14,2 |
 
-LoRA con $r=16$ se queda a menos del 1% del fine-tuning completo en la mayoría de los benchmarks. QLoRA con $r=16$ pierde otra fracción de punto porcentual. QLoRA con $r=64$ iguala esencialmente al fine-tuning completo usando un 90% menos de memoria.
+LoRA con $r=16$ se queda a menos del 1% del ajuste fino completo en la mayoría de los benchmarks. QLoRA con $r=16$ pierde otra fracción de punto porcentual. QLoRA con $r=64$ iguala esencialmente al ajuste fino completo usando un 90% menos de memoria.
 
 ### Costes en el mundo real
 
-Fine-tuning de Llama 3 8B con 50.000 ejemplos (3 épocas):
+Ajuste fino de Llama 3 8B con 50.000 ejemplos (3 épocas):
 
 | Método | GPU | Tiempo | Coste |
 |--------|-----|------|------|
-| Fine-tuning completo | 2x A100 80GB | 8 horas | ~$32 |
+| Ajuste fino completo | 2x A100 80GB | 8 horas | ~$32 |
 | LoRA r=16 | 1x A100 40GB | 4 horas | ~$8 |
 | QLoRA r=16 | 1x RTX 4090 24GB | 6 horas | ~$5 |
 | QLoRA r=16 (Unsloth) | 1x RTX 4090 24GB | 2,5 horas | ~$2 |
 | QLoRA r=16 | 1x T4 16GB | 12 horas | ~$4 |
 
-QLoRA en una sola GPU de consumo cuesta menos que un almuerzo. Por eso la comunidad de fine-tuning de pesos abiertos explotó en 2023, y por eso todos los frameworks de entrenamiento que aparecen abajo incluyen QLoRA por defecto en 2026.
+QLoRA en una sola GPU de consumo cuesta menos que un almuerzo. Por eso la comunidad de ajuste fino de pesos abiertos explotó en 2023, y por eso todos los frameworks de entrenamiento que aparecen abajo incluyen QLoRA por defecto en 2026.
 
 ### El stack PEFT de 2026
 
@@ -172,7 +172,7 @@ QLoRA en una sola GPU de consumo cuesta menos que un almuerzo. Por eso la comuni
 | **TRL** | Los trainers de refuerzo a partir de feedback de HF (SFT, DPO, GRPO, PPO, ORPO) | Necesitas DPO/GRPO tras SFT; construido sobre PEFT |
 | **Unsloth** | Reescritura del pase forward/backward con kernels Triton | Quieres una aceleración de 2-5x + la mitad de VRAM sin pérdida de precisión; familia Llama/Mistral/Qwen |
 | **Axolotl** | Envoltorio con configuración YAML sobre PEFT + TRL + DeepSpeed + Unsloth | Quieres ejecuciones de entrenamiento reproducibles y con control de versiones |
-| **LLaMA-Factory** | GUI/CLI/API sobre PEFT + TRL | Quieres fine-tuning sin código; se soportan más de 100 familias de modelos |
+| **LLaMA-Factory** | GUI/CLI/API sobre PEFT + TRL | Quieres ajuste fino sin código; se soportan más de 100 familias de modelos |
 | **torchtune** | Recetas nativas de PyTorch, sin dependencia de `transformers` | Quieres dependencias mínimas y tu organización ya está estandarizada en PyTorch |
 
 Regla general: uso de investigación o experimento puntual → PEFT. Pipeline de producción repetible → Axolotl con los kernels de Unsloth activados. Prototipado desechable → LLaMA-Factory.
@@ -181,7 +181,7 @@ Regla general: uso de investigación o experimento puntual → PEFT. Pipeline de
 
 Tras el entrenamiento, quedan dos cosas: el modelo base congelado y un pequeño adaptador LoRA (normalmente de 10-100 MB). Puedes:
 
-1. **Mantenerlos separados**: Cargas el modelo base, cargas el adaptador encima. Intercambias adaptadores para distintas tareas. Así es como sirves múltiples variantes con fine-tuning desde un solo modelo base.
+1. **Mantenerlos separados**: Cargas el modelo base, cargas el adaptador encima. Intercambias adaptadores para distintas tareas. Así es como sirves múltiples variantes con ajuste fino desde un solo modelo base.
 
 2. **Fusionarlos permanentemente**: Calculas $W' = W + (\alpha/r) \cdot BA$ y guardas el resultado como un nuevo modelo completo. El modelo fusionado tiene el mismo tamaño que el original. Sin sobrecarga de inferencia. Sin adaptador que gestionar.
 
@@ -193,25 +193,25 @@ Técnicas avanzadas de fusión para combinar varios adaptadores:
 - **DARE** (Yu et al. 2023): Elimina parámetros del adaptador al azar antes de fusionar y reescala el resto. Sorprendentemente eficaz para combinar capacidades.
 - **Aritmética de tareas (task arithmetic)**: Simplemente suma o resta pesos de adaptadores. Añadir un adaptador de "código" y otro de "matemáticas" a menudo produce un modelo bueno en ambas.
 
-### Cuándo NO hacer fine-tuning
+### Cuándo NO hacer un ajuste fino
 
-El fine-tuning es la tercera opción, no la primera.
+El ajuste fino es la tercera opción, no la primera.
 
-**Primero: prompt engineering.** Escribe un mejor system prompt. Añade ejemplos few-shot. Usa chain-of-thought. Esto no cuesta nada y toma minutos. Si el prompting te lleva al 80% del camino, probablemente no necesitas hacer fine-tuning.
+**Primero: prompt engineering.** Escribe un mejor system prompt. Añade ejemplos few-shot. Usa chain-of-thought. Esto no cuesta nada y toma minutos. Si el prompting te lleva al 80% del camino, probablemente no necesitas hacer un ajuste fino.
 
 **Segundo: RAG.** Si el modelo necesita conocer tus datos específicos (documentos, base de conocimiento, catálogo de productos), la recuperación es más barata y mantenible que hornearlo en los pesos. Ver la Lección 06.
 
-**Tercero: fine-tuning.** Úsalo cuando necesitas que el modelo adopte un estilo, formato o patrón de razonamiento específico que no se puede lograr con prompting. Cuando necesitas salida estructurada consistente. Cuando necesitas destilar un modelo más grande en uno más pequeño. Cuando la latencia importa y no puedes permitirte los tokens extra del prompting few-shot.
+**Tercero: ajuste fino.** Úsalo cuando necesitas que el modelo adopte un estilo, formato o patrón de razonamiento específico que no se puede lograr con prompting. Cuando necesitas salida estructurada consistente. Cuando necesitas destilar un modelo más grande en uno más pequeño. Cuando la latencia importa y no puedes permitirte los tokens extra del prompting few-shot.
 
 ```mermaid
 graph TD
-    Start["Need better model behavior?"] --> PE["Try prompt engineering"]
-    PE -->|"Works"| Done["Ship it"]
-    PE -->|"Not enough"| RAG["Need external knowledge?"]
-    RAG -->|"Yes"| RAGBuild["Build RAG pipeline"]
-    RAG -->|"No, need style/format change"| FT["Fine-tune with LoRA/QLoRA"]
-    RAGBuild -->|"Works"| Done
-    RAGBuild -->|"Also need style change"| FT
+    Start["¿Necesitas mejor comportamiento del modelo?"] --> PE["Prueba la ingeniería de prompts"]
+    PE -->|"Funciona"| Done["Llévalo a producción"]
+    PE -->|"No basta"| RAG["¿Necesitas conocimiento externo?"]
+    RAG -->|"Sí"| RAGBuild["Construye un pipeline RAG"]
+    RAG -->|"No, necesitas cambio <br/>de estilo/formato"| FT["Ajuste fino con LoRA/QLoRA"]
+    RAGBuild -->|"Funciona"| Done
+    RAGBuild -->|"También necesitas <br/>cambio de estilo"| FT
     FT --> Done
 
     style Start fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -224,7 +224,7 @@ lora-params
 
 ## Constrúyelo
 
-Implementamos LoRA desde cero en PyTorch puro. Sin librerías. Sin magia. Construirás la capa LoRA, la inyectarás en un modelo, la entrenarás y fusionarás los pesos de vuelta.
+Implementamos LoRA desde cero en PyTorch puro. Sin bibliotecas. Sin magia. Construirás la capa LoRA, la inyectarás en un modelo, la entrenarás y fusionarás los pesos de vuelta.
 
 ### Paso 1: La capa LoRA
 
@@ -510,7 +510,7 @@ El adaptador guardado ocupa 10-100 MB. El modelo base queda intacto. Puedes comp
 
 Esta lección produce:
 - `outputs/prompt-lora-advisor.md` -- un prompt que te ayuda a decidir el rango de LoRA, los módulos objetivo y los hiperparámetros para tu tarea específica
-- `outputs/skill-fine-tuning-guide.md` -- una skill que enseña a los agentes el árbol de decisión sobre cuándo y cómo hacer fine-tuning
+- `outputs/skill-fine-tuning-guide.md` -- una skill que enseña a los agentes el árbol de decisión sobre cuándo y cómo hacer un ajuste fino
 
 ## Ejercicios
 
@@ -520,7 +520,7 @@ Esta lección produce:
 
 3. **Análisis del error de cuantización.** Toma las matrices de pesos del modelo entrenado antes y después de quantize_to_nf4 / dequantize_from_nf4. Calcula el error cuadrático medio, el error absoluto máximo y la correlación entre los pesos originales y los reconstruidos. Experimenta con valores de block_size de 32, 64, 128 y 256.
 
-4. **Servicio multiadaptador.** Entrena dos adaptadores LoRA en subconjuntos distintos de los datos (índices pares vs índices impares). Guarda ambos adaptadores. Carga el modelo base una sola vez, intercambia los adaptadores y verifica que cada uno produce salidas diferentes para la misma entrada. Así es como los sistemas de producción sirven múltiples modelos con fine-tuning desde una sola base.
+4. **Servicio multiadaptador.** Entrena dos adaptadores LoRA en subconjuntos distintos de los datos (índices pares vs índices impares). Guarda ambos adaptadores. Carga el modelo base una sola vez, intercambia los adaptadores y verifica que cada uno produce salidas diferentes para la misma entrada. Así es como los sistemas de producción sirven múltiples modelos con ajuste fino desde una sola base.
 
 5. **Inferencia fusionada vs. sin fusionar.** Compara la salida del modelo LoRA antes y después de merge_lora_weights con las mismas 100 entradas. Verifica que las salidas son idénticas (dentro de una tolerancia de coma flotante de 1e-5). Después mide la velocidad de inferencia de ambas: la fusionada debería ser ligeramente más rápida, ya que es una sola multiplicación de matrices en lugar de dos.
 
@@ -528,8 +528,8 @@ Esta lección produce:
 
 | Término | Lo que dice la gente | Lo que realmente significa |
 |------|----------------|----------------------|
-| LoRA | "Fine-tuning eficiente" | Low-Rank Adaptation: congelar los pesos base y entrenar dos matrices pequeñas A y B cuyo producto aproxima la actualización completa de pesos |
-| QLoRA | "Fine-tuning en un portátil" | LoRA cuantizado: cargar el modelo base en NF4 de 4 bits, entrenar adaptadores LoRA en fp16 encima, lo que permite fine-tuning de 7B en 6 GB de VRAM |
+| LoRA | "Ajuste fino eficiente" | Low-Rank Adaptation: congelar los pesos base y entrenar dos matrices pequeñas A y B cuyo producto aproxima la actualización completa de pesos |
+| QLoRA | "Ajuste fino en un portátil" | LoRA cuantizado: cargar el modelo base en NF4 de 4 bits, entrenar adaptadores LoRA en fp16 encima, lo que permite ajuste fino de 7B en 6 GB de VRAM |
 | Rango (r) | "Cuánto puede aprender el modelo" | La dimensión interna de las matrices A y B; controla la expresividad frente a la cantidad de parámetros |
 | Alpha | "Tasa de aprendizaje de LoRA" | Factor de escala aplicado a la salida de LoRA; $\alpha/r$ escala la contribución de la adaptación a la salida final |
 | NF4 | "Cuantización de 4 bits" | Normal Float 4: un tipo de dato de 4 bits con niveles de cuantización en los cuantiles de la distribución normal, óptimo para pesos de redes neuronales |
@@ -537,15 +537,15 @@ Esta lección produce:
 | Módulos objetivo | "A qué capas aplicar LoRA" | Las capas lineales específicas (q_proj, v_proj, etc.) donde se inyectan los adaptadores LoRA |
 | Fusión | "Hornearlo en los pesos" | Calcular $W + (\alpha/r) \cdot BA$ y reemplazar el peso original, eliminando la sobrecarga del adaptador en la inferencia |
 | Optimizadores paginados | "No OOM durante el entrenamiento" | Descargar los estados del optimizador (momento y varianza de Adam) a la CPU cuando se agota la memoria de la GPU |
-| Olvido catastrófico | "El fine-tuning rompió todo lo demás" | Cuando actualizar todos los pesos hace que el modelo pierda capacidades aprendidas previamente |
+| Olvido catastrófico | "El ajuste fino perjudicó las demás tareas" | Cuando actualizar todos los pesos hace que el modelo pierda capacidades aprendidas previamente |
 
 ## Lecturas adicionales
 
 - Hu et al., "LoRA: Low-Rank Adaptation of Large Language Models" (2021) -- el artículo original que introduce el método de descomposición de bajo rango, probado en GPT-3 175B con rangos tan bajos como 4
-- Dettmers et al., "QLoRA: Efficient Finetuning of Quantized Language Models" (2023) -- introduce NF4, la doble cuantización y los optimizadores paginados, permitiendo fine-tuning de 65B en una sola GPU de 48 GB
+- Dettmers et al., "QLoRA: Efficient Finetuning of Quantized Language Models" (2023) -- introduce NF4, la doble cuantización y los optimizadores paginados, permitiendo ajuste fino de 65B en una sola GPU de 48 GB
 - Documentación de la biblioteca PEFT (huggingface.co/docs/peft) -- la biblioteca estándar para LoRA, QLoRA y otros métodos de eficiencia de parámetros en el ecosistema de Hugging Face
 - Yadav et al., "TIES-Merging: Resolving Interference When Merging Models" (2023) -- técnicas para combinar múltiples adaptadores LoRA sin degradación de calidad
 - [Rafailov et al., "Direct Preference Optimization: Your Language Model is Secretly a Reward Model" (NeurIPS 2023)](https://arxiv.org/abs/2305.18290) -- derivación de DPO; la etapa de ajuste por preferencias que sigue a SFT, sin necesidad de modelo de recompensa.
 - [Documentación de TRL](https://huggingface.co/docs/trl/) -- referencia oficial de `SFTTrainer`, `DPOTrainer`, `KTOTrainer` y de la superficie de integración con PEFT/bitsandbytes/Unsloth.
-- [Documentación de Unsloth](https://docs.unsloth.ai/) -- kernels fusionados que duplican el rendimiento del fine-tuning y reducen la memoria a la mitad; la capa de rendimiento bajo TRL.
+- [Documentación de Unsloth](https://docs.unsloth.ai/) -- kernels fusionados que duplican el rendimiento del ajuste fino y reducen la memoria a la mitad; la capa de rendimiento bajo TRL.
 - [Documentación de Axolotl](https://axolotl-ai-cloud.github.io/axolotl/) -- trainer multi-GPU SFT/DPO/QLoRA configurado con YAML; la alternativa de configuración como código a los scripts escritos a mano.

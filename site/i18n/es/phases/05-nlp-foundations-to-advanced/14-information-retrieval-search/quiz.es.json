@@ -1,6 +1,6 @@
 {
   "lesson": "14-information-retrieval-search",
-  "title": "Information Retrieval and Search",
+  "title": "Recuperación de información y búsqueda",
   "questions": [
     {
       "stage": "pre",
@@ -40,7 +40,7 @@
     },
     {
       "stage": "check",
-      "question": "¿Por qué se ejecuta un reranker de cross-encoder solo en el top-30 de resultados fusionados?",
+      "question": "¿Por qué se ejecuta un modelo de reordenación basado en un codificador cruzado solo sobre los 30 primeros resultados de la lista combinada?",
       "options": [
         "Los cross-encoders son lentos por par; amortizarlos en un pool pequeño de candidatos ofrece alta precisión con una latencia aceptable",
         "Los rerankers reducen el recall",
@@ -68,7 +68,7 @@
       "options": [
         "De la ingesta y el chunking, no del modelo; un mal contexto arruina a buenos lectores",
         "Verbosidad del prompt",
-        "Ajuste del reranker",
+        "Ajuste del modelo de reordenación",
         "La elección del LLM"
       ],
       "correct": 0,

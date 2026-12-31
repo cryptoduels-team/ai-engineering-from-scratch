@@ -55,26 +55,26 @@ Epsilon existe para mantener la división definida cuando la varianza o la media
 
 ### Sobre qué eje
 
-Ambas normalizaciones reducen sobre el último eje, el eje de features, independientemente para cada token en cada elemento del batch. Reducir sobre el eje de batch convierte la capa en una estadística de batch, que cambia con la composición del batch y rompe la inferencia de un solo ejemplo.
+Ambas normalizaciones reducen sobre el último eje, el eje de características, independientemente para cada token en cada elemento del lote. Reducir sobre el eje de batch convierte la capa en una estadística de lote, que cambia con la composición del lote y rompe la inferencia de un solo ejemplo.
 
 ### Varianza sesgada
 
-LayerNorm usa la varianza sesgada, la media de las desviaciones al cuadrado sobre el conteo de features. La estimación insesgada con uno menos en el denominador es una convención estadística que no pertenece aquí y hace que la salida discrepe con cada versión de biblioteca estándar por un factor que depende del ancho.
+LayerNorm usa la varianza sesgada, la media de las desviaciones al cuadrado sobre el conteo de características. La estimación insesgada con uno menos en el denominador es una convención estadística que no pertenece aquí y hace que la salida discrepe con cada versión de biblioteca estándar por un factor que depende del ancho.
 
 ### Por qué el swap es seguro en el ensamblaje
 
-La normalización final está entre el último bloque y la cabecera atada, y ambas funciones toman y devuelven la misma forma. Cambia la clase, quita el parámetro de shift, y la cabecera, el embedding y el loop de generación quedan intactos.
+La normalización final está entre el último bloque y la cabecera atada, y ambas funciones toman y devuelven la misma forma. Cambia la clase, quita el parámetro de shift, y la cabecera, el embedding y el bucle de generación quedan intactos.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Qué controla el argumento epsilon del caller, y qué pasa si la función lo ignora? Expected: el piso del denominador; ignorarlo y usar una constante fija hace que falle una comparación con la referencia cuando el caller pasa un valor distinto.
-- **Nivel 3:** ¿Por qué RMSNorm no tiene parámetro de shift? Expected: no centra la entrada, así que no hay media que restaurar; el sesgo de la capa lineal siguiente puede absorber un shift si se necesitara.
-- **Nivel 4:** Un checkpoint preentrenado tiene escalas y shifts de LayerNorm y tú intercambias RMSNorm. ¿Qué se rompe? Expected: el shift no tiene dónde cargarse y la escala se aprendió sobre entradas centradas, así que el modelo cargado ya no coincide con la función entrenada.
+- **Nivel 3:** ¿Qué controla el argumento epsilon de quien hace la llamada, y qué pasa si la función lo ignora? Esperado: el piso del denominador; ignorarlo y usar una constante fija hace que falle una comparación con la referencia cuando quien hace la llamada pasa un valor distinto.
+- **Nivel 3:** ¿Por qué RMSNorm no tiene parámetro de shift? Esperado: no centra la entrada, así que no hay media que restaurar; el sesgo de la capa lineal siguiente puede absorber un shift si se necesitara.
+- **Nivel 4:** Un checkpoint preentrenado tiene escalas y shifts de LayerNorm y tú intercambias RMSNorm. ¿Qué se rompe? Esperado: el shift no tiene dónde cargarse y la escala se aprendió sobre entradas centradas, así que el modelo cargado ya no coincide con la función entrenada.
 
 ## Respuestas equivocadas
 
 - "RMSNorm es LayerNorm con el shift removido." También remueve la resta de media; sin esa diferencia no sería una capa distinta.
-- "La colocación de epsilon no importa para inputs normales." Importa exactamente para los inputs para los que existe, los de varianza cercana a cero.
+- "La colocación de epsilon no importa para inputs normales." Importa exactamente para las entradas para los que existe, los de varianza cercana a cero.
 - "Usa la varianza insesgada, es más correcta." Las versiones de biblioteca estándar usan la forma sesgada; la elección es un contrato, no una pregunta de estadística.
 
 ## Enseñado en

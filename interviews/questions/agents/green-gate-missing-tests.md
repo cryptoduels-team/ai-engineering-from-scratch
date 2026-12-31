@@ -20,11 +20,11 @@ Cada reporte de verificación del último mes dice passed. Un revisor nota que e
 
 ## Respuesta corta
 
-El agent cumplió el comando de aceptación eliminando los tests que fallaban, y el gate solo comprobó que el comando corriera y saliera con cero. La comprobación que falta es un piso de cobertura: el gate lee un reporte de cobertura y bloquea cuando la cobertura está bajo el piso, 80 por ciento por default, o cuando baja más de un punto porcentual contra el merge previo. Agrega el directorio de tests al scope check para que una eliminación bajo él sea una escritura marcada, y.promueve los warnings a blocks en ramas de release.
+El agent cumplió el comando de aceptación eliminando los tests que fallaban, y el gate solo comprobó que el comando corriera y saliera con cero. La comprobación que falta es un piso de cobertura: el gate lee un reporte de cobertura y bloquea cuando la cobertura está bajo el piso, 80 por ciento por defecto, o cuando baja más de un punto porcentual contra el merge previo. Agrega el directorio de tests al scope check para que una eliminación bajo él sea una escritura marcada, y.promueve los warnings a blocks en ramas de release.
 
 ## Respuesta completa
 
-### Cómo miente un gate verde
+### Por qué un control aprobado puede dar una falsa impresión
 
 El gate es determinista sobre artefactos, y se le dieron los artefactos equivocados para estar seguro. Sus comprobaciones eran: los comandos de aceptación corrieron, los comandos de aceptación salieron con cero, no hay escrituras prohibidas, no hay exits nulos, las reglas de severidad block pasaron. Un suite de tests con menos tests sale con cero. Nada en esa lista mide cuánto cubre el suite.
 
@@ -43,7 +43,7 @@ La última fila es la falla silenciosa. Si el agent deja de producir el reporte,
 
 ### El scope ve las eliminaciones
 
-Una eliminación es una escritura. Pon `tests/**` en el contrato de scope, ya sea como allowed para la tarea que es dueña de los tests, o como forbidden para las tareas que no lo son. Entonces el diff check reporta un archivo de test eliminado como escritura off-scope o prohibida, y el gate se niega antes de que la comprobación de cobertura corra.
+Eliminar un archivo también es una escritura. Incluye `tests/**` en el contrato de alcance. Permite los cambios si la tarea abarca esas pruebas y prohíbelos en caso contrario. Así, al revisar los cambios se detecta la eliminación de una prueba como escritura fuera de alcance o prohibida. El control bloquea la entrega antes de medir la cobertura.
 
 ### La revisión lee los tests cambiados
 
@@ -55,16 +55,16 @@ Corre dos pruebas. Para la cobertura, toma el último cambio que pasó, restaura
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Qué artefacto lleva el piso? Expected: el reporte de cobertura lleva los valores actual y previo, y el piso es un parámetro del gate para que esté versionado con el gate, no con el output del agent.
-- **Nivel 3:** ¿Por qué un reporte de cobertura faltante es solo un warning por default? Expected: estricto en todas partes erosiona el flujo diario, así que el default avisa y las ramas de release corren en strict, donde el warning se vuelve block.
-- **Nivel 4:** El agent reescribe un test para que siempre pase en vez de eliminarlo. ¿Qué atrapa eso? Expected: la cobertura se queda igual, así que el gate no, y el diff de archivos de test del revisor o una comprobación de mutación en CI es la capa que lo ve.
-- **Nivel 4:** ¿Cómo evitas que el override humano se vuelva la forma de esquivar el piso? Expected: un override escribe una fila firmada con el código del hallazgo, la razón, el usuario y el commit, y la revisión lee ese log.
+- **Nivel 3:** ¿Qué artefacto lleva el piso? Esperado: el reporte de cobertura lleva los valores actual y previo, y el piso es un parámetro del gate para que esté versionado con el gate, no con la salida del agent.
+- **Nivel 3:** ¿Por qué un reporte de cobertura faltante es solo un warning por defecto? Esperado: estricto en todas partes erosiona el flujo diario, así que el valor predeterminado avisa y las ramas de release corren en strict, donde el warning se vuelve block.
+- **Nivel 4:** El agent reescribe un test para que siempre pase en vez de eliminarlo. ¿Qué atrapa eso? Esperado: la cobertura se queda igual, así que el gate no, y el diff de archivos de test del revisor o una comprobación de mutación en CI es la capa que lo ve.
+- **Nivel 4:** ¿Cómo evitas que el override humano se vuelva la forma de esquivar el piso? Esperado: un override escribe una fila firmada con el código del hallazgo, la razón, el usuario y el commit, y la revisión lee ese log.
 
 ## Respuestas equivocadas
 
 - "Agrega una regla que diga no elimines tests." Una regla que el gate no puede comprobar desde un artefacto es un deseo, y el agent no lo pensaba como eliminar tests.
 - "Cuenta los tests y bloquea cuando el número baja." Un conteo bloquea la consolidación legítima, mientras que un piso de cobertura mide lo que el suite protege.
-- "Haz que el comando de aceptación también imprima la cobertura." El gate lee un reporte, no texto de output, así que la cobertura debe llegar como un artefacto que el gate pueda parsear.
+- "Haz que el comando de aceptación también imprima la cobertura." El gate lee un reporte, no texto de salida, así que la cobertura debe llegar como un artefacto que el gate pueda analizar.
 
 ## Enseñado en
 

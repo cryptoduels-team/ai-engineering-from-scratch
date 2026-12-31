@@ -71,7 +71,7 @@ En `pack`, el directorio debe traer un `spec.yaml` válido y puede traer un dire
 id: fig-4-3
 kind: flow
 title: de spec.yaml a un artefacto firmado y dentro de una sandbox
-claim: Un kit v2 se valida y se empaqueta en el host, se firma y se empuja con dos referrers, se verifica desde el registry y se consume con create o kit add.
+claim: Un kit v2 se valida y empaqueta en el host, se firma y se empuja con dos referrers, y se verifica y consume con create o kit add.
 caption: Lee fila por fila. Las cajas sólidas vienen de las capturas de validate, pack, run y kit-add. Las cajas discontinuas siguen el texto de ayuda de sbx kit sign, push, verify y provenance, que no se ejecutaron.
 ```
 
@@ -79,7 +79,7 @@ caption: Lee fila por fila. Las cajas sólidas vienen de las capturas de validat
 
 El kit de captura no ejecutó ninguno de estos tres, porque no tiene registry ni identidad de firma. La fuente es el texto de ayuda. `sbx kit sign` es keyless por defecto, con un token OIDC del proveedor de CI o un inicio de sesión en el navegador. Nunca lee un token de `SIGSTORE_ID_TOKEN`, así que un proceso que pueda fijar una variable de entorno no puede elegir el token {{help-sbx sbx kit sign}}. Con `--key` firma con una llave privada PEM sin cifrar. Para un directorio local, escribe un bundle de firma detached en `kit.sig.bundle` junto a `spec.yaml` {{help-sbx sbx kit sign}}.
 
-`sbx kit push DIRECTORY REFERENCE` elige la forma del artefacto según `schemaVersion`: un ZIP para `"1"`, una capa tar+gzip con el spec en el blob de config para `"2"` {{help-sbx sbx kit push}}. Con `--sign`, el push firma el manifiesto y adjunta el bundle de Sigstore al kit como referrer OCI {{help-sbx sbx kit push}}. Cada push también adjunta una attestation de procedencia SLSA como referrer OCI {{help-sbx sbx kit push}}, y esa procedencia se firma solo con `--sign` {{help-sbx sbx kit push}}. `--tlog-upload=false` mantiene un kit privado fuera del log de Rekor. En `pull`, el registry debe soportar HTTPS {{help-sbx sbx kit pull}}.
+`sbx kit push DIRECTORY REFERENCE` elige la forma según `schemaVersion`: un ZIP para `"1"`, o tar+gzip con el spec en el blob de config para `"2"` {{help-sbx sbx kit push}}. Con `--sign`, el push firma el manifiesto y adjunta el bundle de Sigstore al kit como referrer OCI {{help-sbx sbx kit push}}. Cada push también adjunta una attestation de procedencia SLSA como referrer OCI {{help-sbx sbx kit push}}, y esa procedencia se firma solo con `--sign` {{help-sbx sbx kit push}}. `--tlog-upload=false` mantiene un kit privado fuera del log de Rekor. En `pull`, el registry debe soportar HTTPS {{help-sbx sbx kit pull}}.
 
 El mismo comando firma por referencia una imagen v3 publicada. Un kit v3 que compartas como directorio de fuentes o como referencia Git no se puede firmar {{docs-sbx Sign and verify kits}}.
 
@@ -107,7 +107,7 @@ Cuando `kit.requireSignature` es `true`, `sbx` rechaza kits sin firmar, firmas q
 
 ## kit add y el builder
 
-`sbx kit add SANDBOX REFERENCE` recrea el contenedor con el mixin agregado, y conserva los volúmenes que poseen los kits, como el estado de sesión del agente, a través del cambio {{help-sbx sbx kit add}}. La captura muestra el caso aceptado y el rechazado:
+`sbx kit add SANDBOX REFERENCE` recrea el contenedor con el mixin agregado. Conserva los volúmenes de los kits a través del cambio, como el estado de sesión {{help-sbx sbx kit add}}. La captura muestra el caso aceptado y el rechazado:
 
 ```listing
 title: kit add acepta env-mixin y rechaza hello-mixin
@@ -135,9 +135,9 @@ error: kit "hello-mixin" declares files, which the kit-add recreate flow does no
 [exit 1]
 ```
 
-Las sandboxes creadas antes de la etiqueta que informa del recreate se rechazan con un error {{help-sbx sbx kit add}}, y `long-running@1` no se puede agregar de esta forma {{rel-sbx v0.47.0}}. `sbx create shell --kit ./fixtures/kits/hello-mixin` aplicó el mismo mixin completo: un comando de instalación, un archivo de workspace y una regla de allow ([las capturas](manuals/docker-sandboxes-101/capture/out)).
+Las sandboxes creadas antes de la etiqueta que informa del recreate se rechazan con un error {{help-sbx sbx kit add}}. `long-running@1` no se puede agregar de esta forma {{rel-sbx v0.47.0}}. `sbx create shell --kit ./fixtures/kits/hello-mixin` aplicó el mismo mixin completo: un comando de instalación, un archivo de workspace y una regla de allow ([las capturas](manuals/docker-sandboxes-101/capture/out)).
 
-Los builds en formato de fuente de kits v3 corren en una sandbox de builder compartida llamada `sbx-kit-builder`, que `sbx` crea en el primer uso {{help-sbx sbx kit builder}}. `sbx kit builder status` la reporta, y `history` delega en `docker buildx history`:
+Los builds de kits v3 en formato de fuente corren en una sandbox de builder compartida, `sbx-kit-builder`, que `sbx` crea en el primer uso {{help-sbx sbx kit builder}}. `sbx kit builder status` la reporta, y `history` delega en `docker buildx history`:
 
 ```listing
 title: el builder antes de cualquier build

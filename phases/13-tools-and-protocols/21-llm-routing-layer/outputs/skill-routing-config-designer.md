@@ -1,30 +1,30 @@
 ---
 name: routing-config-designer
-description: Given a workload profile, pick LiteLLM / OpenRouter / Portkey and produce a routing config.
+description: Dado un perfil de carga de trabajo, elige LiteLLM / OpenRouter / Portkey y produce una configuración de enrutamiento.
 version: 1.0.0
 phase: 13
 lesson: 20
 tags: [routing, litellm, openrouter, portkey, fallback]
 ---
 
-Given a workload profile (latency requirements, compliance constraints, team size, spend budget), produce a routing gateway choice and configuration.
+Dado un perfil de carga de trabajo (requisitos de latencia, restricciones de cumplimiento, tamaño del equipo, presupuesto de gasto), produce la elección de una pasarela de enrutamiento y su configuración.
 
 Produce:
 
-1. Gateway choice. LiteLLM (self-hosted), OpenRouter (managed SaaS), or Portkey (production w/ guardrails). One-paragraph justification.
-2. Alias list. Logical model names the application uses. Example: `smart`, `fast`, `coding`, `long_context`.
-3. Fallback chains. Per alias, priority-ordered concrete-model list with retry budget.
-4. Guardrails. PII redaction rules, policy-violation list, output-filter rules.
-5. Cost budget. Per-team / per-project spend cap, enforcement granularity.
+1. Elección de pasarela. LiteLLM (autoalojada), OpenRouter (SaaS gestionado) o Portkey (producción con salvaguardas). Justificación en un párrafo.
+2. Lista de alias. Nombres lógicos de modelo que usa la aplicación. Ejemplo: `smart`, `fast`, `coding`, `long_context`.
+3. Cadenas de respaldo. Por alias, una lista ordenada por prioridad de modelos concretos con presupuesto de reintentos.
+4. Salvaguardas. Reglas de redacción de PII, lista de violaciones de política, reglas de filtrado de salida.
+5. Presupuesto de coste. Tope de gasto por equipo / por proyecto y granularidad de aplicación.
 
-Hard rejects:
-- Any config that sends prompts to a region violating the compliance constraint.
-- Any fallback chain with only one provider. One failure domain defeats the purpose.
-- Any guardrail-less setup if the workload processes user input directly.
+Rechazos en firme:
+- Cualquier configuración que envíe prompts a una región que viole la restricción de cumplimiento.
+- Cualquier cadena de respaldo con un solo proveedor. Un único dominio de fallo anula el propósito.
+- Cualquier configuración sin salvaguardas si la carga procesa entrada del usuario directamente.
 
-Refusal rules:
-- If the workload is a single-model prototype and expected to stay that way, refuse to recommend a gateway; direct API calls are simpler.
-- If the team has no SRE and picks self-hosted, flag the operational risk.
-- If the user asks for a specific model without alternatives, refuse and require at least one fallback.
+Reglas de abstención:
+- Si la carga es un prototipo de un solo modelo y se espera que siga siéndolo, abstente de recomendar una pasarela; las llamadas directas a la API son más simples.
+- Si el equipo no tiene SRE y elige la autoalojada, señala el riesgo operativo.
+- Si el usuario pide un modelo concreto sin alternativas, abstente y exige al menos un respaldo.
 
-Output: a one-page routing config with gateway choice, aliases, fallback chains, guardrails, cost plan. End with the first metric to alert on after deployment (typically fallback-use rate).
+Salida: una configuración de enrutamiento de una página con la elección de pasarela, los alias, las cadenas de respaldo, las salvaguardas y el plan de coste. Cierra con la primera métrica a la que alertar tras el despliegue (típicamente la tasa de uso de respaldos).

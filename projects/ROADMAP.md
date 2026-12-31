@@ -1,648 +1,648 @@
-# Project roadmap
+# Hoja de ruta de proyectos
 
-The catalog contains **104 projects: 79 ready to build and 25 planned**. The plans below describe future work; they do not have runnable stages, completion tests or certificates yet.
+El catálogo contiene **104 proyectos: 79 listos para construir y 25 planificados**. Los planes de abajo describen trabajo futuro; aún no tienen etapas ejecutables, pruebas de finalización ni certificados.
 
-Ready project manifests own implementation metadata; `roadmap.json` owns the remaining plans. These briefs give each plan a concrete deliverable, a starting path through existing projects and four proposed milestones. Milestones can expand into four to eight tested stages during implementation. No delivery dates are promised.
+Los manifiestos de los proyectos listos son dueños de los metadatos de implementación; `roadmap.json` es dueño de los planes restantes. Estos resúmenes dan a cada plan un entregable concreto, una ruta de inicio por proyectos existentes y cuatro hitos propuestos. Los hitos pueden ampliarse a cuatro u ocho etapas probadas durante la implementación. No se promete ninguna fecha de entrega.
 
-| Level | Ready | Planned | Total |
+| Nivel | Listos | Planificados | Total |
 |---|---:|---:|---:|
-| 1. Starter | 12 | 1 | 13 |
-| 2. Builder | 30 | 2 | 32 |
-| 3. Engineer | 24 | 6 | 30 |
-| 4. Systems | 9 | 12 | 21 |
-| 5. Frontier | 4 | 4 | 8 |
+| 1. Inicial | 12 | 1 | 13 |
+| 2. Constructor | 30 | 2 | 32 |
+| 3. Ingeniero | 24 | 6 | 30 |
+| 4. Sistemas | 9 | 12 | 21 |
+| 5. Frontera | 4 | 4 | 8 |
 
-## Build order
+## Orden de construcción
 
-Start with a project at your level and complete its linked prerequisites. Links identify whether a prerequisite is ready or also planned. Starter plans with no project prerequisite assume basic familiarity with their chosen language. Every future implementation should first produce a useful result on an authored local fixture, then explain one visible failure, and finally add a reusable export or adapter. External SDK and provider checks stay explicit.
+Empieza por un proyecto de tu nivel y completa sus prerrequisitos enlazados. Los enlaces indican si un prerrequisito está listo o también planificado. Los planes iniciales sin prerrequisito de proyecto suponen familiaridad básica con el lenguaje elegido. Toda implementación futura debe producir primero un resultado útil sobre un fixture local creado para el curso, luego explicar un fallo visible y por último agregar una exportación o un adaptador reutilizable. Las comprobaciones de SDK externos y proveedores siguen siendo explícitas.
 
-Each brief defines its own task and acceptance boundary. During implementation, add original fixtures, a held-out case, source-backed explanations, an editable mechanism figure and a recording of the real output. Reference links describe protocols and formats, not evidence that the planned tool is already implemented.
+Cada resumen define su propia tarea y su límite de aceptación. Durante la implementación, agrega fixtures originales, un caso reservado, explicaciones con fuentes, una figura de mecanismo editable y una grabación de la salida real. Los enlaces de referencia describen protocolos y formatos, no son evidencia de que la herramienta planificada ya esté implementada.
 
-## Level 1: Starter
+## Nivel 1: Inicial
 
 <a id="photo-burst-contact-sheet"></a>
 
 ### Photo Burst Contact Sheet
 
-Help a creator review repeated shots by computing simple pixel fingerprints and an inspectable sharpness measure. Group candidate duplicates, preserve the photographer's final choice, and export a contact sheet plus a selection manifest for an editor.
+Ayuda a un creador a revisar tomas repetidas calculando huellas de píxeles simples y una medida de nitidez inspeccionable. Agrupa los candidatos duplicados, conserva la elección final del fotógrafo y exporta una hoja de contactos más un manifiesto de selección para un editor.
 
-**Distinct focus:** Visual Evidence Library searches supplied text regions; this compares actual image pixels for photo selection.
+**Enfoque distinto:** Visual Evidence Library busca regiones de texto suministradas; este proyecto compara píxeles reales de imagen para la selección de fotos.
 
-**First demo to build:** Group original geometric scene images with blur, crop and exposure variations while leaving a different scene separate.
+**Primera demostración a construir:** Agrupa imágenes originales de escenas geométricas con variaciones de desenfoque, recorte y exposición, dejando aparte una escena diferente.
 
-**Languages:** Python
+**Lenguajes:** Python
 
-**Deliverable:** HTML and PNG contact sheets, similarity explanations and selections.json
+**Entregable:** Hojas de contactos en HTML y PNG, explicaciones de similitud y selections.json
 
-**Builds on:** None; begin with the basics of the selected language.
+**Se apoya en:** Ninguno; empieza con los conceptos básicos del lenguaje seleccionado.
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Decode images and preserve source dimensions
-2. Compute pixel fingerprints and sharpness measures
-3. Group similar shots for manual selection
-4. Export a contact sheet and editor selection manifest
+1. Decodificar imágenes y preservar las dimensiones de origen
+2. Calcular huellas de píxeles y medidas de nitidez
+3. Agrupar tomas similares para la selección manual
+4. Exportar una hoja de contactos y un manifiesto de selección del editor
 
-## Level 2: Builder
+## Nivel 2: Constructor
 
 <a id="dependency-upgrade-impact-map"></a>
 
 ### Dependency Upgrade Impact Map
 
-Help a maintainer review an upgrade using supplied before/after API signatures and a bounded source parser. Map changed symbols to actual call sites, distinguish confirmed incompatibilities from unresolved uses, and emit a targeted test checklist. An optional model can explain evidence but cannot invent removed APIs.
+Ayuda a un mantenedor a revisar una actualización usando firmas de API de antes y después suministradas y un analizador acotado de código fuente. Asigna los símbolos cambiados a sus sitios reales de llamada, distingue las incompatibilidades confirmadas de los usos sin resolver y emite una lista de pruebas dirigida. Un modelo opcional puede explicar la evidencia, pero no puede inventar API eliminadas.
 
-**Distinct focus:** PR Review Reporter checks changed lines; this connects old and new dependency contracts to call sites throughout a repository.
+**Enfoque distinto:** PR Review Reporter revisa las líneas cambiadas; este proyecto conecta los contratos nuevos y antiguos de las dependencias con los sitios de llamada en todo el repositorio.
 
-**First demo to build:** Change an authored library signature and identify two affected callers plus one unresolved dynamic call.
+**Primera demostración a construir:** Cambia la firma de una biblioteca creada para el curso e identifica dos llamadores afectados más una llamada dinámica sin resolver.
 
-**Languages:** Python, TypeScript
+**Lenguajes:** Python, TypeScript
 
-**Deliverable:** Call-site impact graph, SARIF findings and targeted test checklist
+**Entregable:** Grafo de impacto en los sitios de llamada, hallazgos SARIF y lista de pruebas dirigida
 
-**Builds on:** [PR Review Reporter](pr-review-reporter/)
+**Se apoya en:** [PR Review Reporter](pr-review-reporter/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Read supplied old and new API contracts
-2. Index supported import and call-site forms
-3. Link changed signatures to affected code
-4. Export findings with unresolved cases visible
+1. Leer contratos de API antiguos y nuevos suministrados
+2. Indexar las formas de importación y de sitio de llamada admitidas
+3. Enlazar las firmas cambiadas con el código afectado
+4. Exportar hallazgos con los casos sin resolver visibles
 
 <a id="gesture-shortcut-pad"></a>
 
 ### Gesture Shortcut Pad
 
-Help a presenter or educator control a local practice application with a few self-recorded gestures. Normalize pointer strokes, compare them with an explicit sequence-distance algorithm, expose uncertain matches, and export a portable gesture profile plus a small browser integration demo.
+Ayuda a un presentador o educador a controlar una aplicación local de práctica con unos pocos gestos grabados por uno mismo. Normaliza los trazos del puntero, los compara con un algoritmo explícito de distancia entre secuencias, expone las coincidencias inciertas y exporta un perfil de gestos portátil más una pequeña demostración de integración en el navegador.
 
-**Distinct focus:** Desktop Control executes coordinate actions; this learns labels from pointer gestures and integrates them into a local application.
+**Enfoque distinto:** Desktop Control ejecuta acciones por coordenadas; este proyecto aprende etiquetas a partir de gestos del puntero y las integra en una aplicación local.
 
-**First demo to build:** Draw three original gesture classes to navigate a fictional slide deck and inspect an ambiguous stroke.
+**Primera demostración a construir:** Dibuja tres clases originales de gestos para navegar una presentación de diapositivas ficticia e inspecciona un trazo ambiguo.
 
-**Languages:** TypeScript
+**Lenguajes:** TypeScript
 
-**Deliverable:** An interactive gesture pad, gesture-profile.json and label events for another browser app
+**Entregable:** Un pad de gestos interactivo, gesture-profile.json y eventos de etiqueta para otra aplicación del navegador
 
-**Builds on:** None; begin with the basics of the selected language.
+**Se apoya en:** Ninguno; empieza con los conceptos básicos del lenguaje seleccionado.
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Capture and normalize original pointer strokes
-2. Compare strokes with an inspectable distance function
-3. Review uncertain matches and add better examples
-4. Export the gesture profile and demonstrate app integration
+1. Capturar y normalizar trazos originales del puntero
+2. Comparar trazos con una función de distancia inspeccionable
+3. Revisar coincidencias inciertas y agregar mejores ejemplos
+4. Exportar el perfil de gestos y demostrar la integración en la aplicación
 
-## Level 3: Engineer
+## Nivel 3: Ingeniero
 
 <a id="ci-failure-reproducer"></a>
 
 ### CI Failure Reproducer
 
-Help a contributor reproduce a failed job from an exported workflow log, commit identity and declared environment. Identify the first failing command, distinguish infrastructure failures from test failures, and produce an allowlisted local replay recipe. Retain the original log lines beside every generated instruction.
+Ayuda a un contribuyente a reproducir un trabajo fallido a partir de un registro de flujo de trabajo exportado, la identidad del commit y un entorno declarado. Identifica el primer comando que falla, distingue los fallos de infraestructura de los fallos de pruebas y produce una receta local de reproducción en lista de permitidos. Conserva las líneas originales del registro junto a cada instrucción generada.
 
-**Distinct focus:** Tiny Coding Agent patches a local workspace; this recovers the environment and minimal replay steps from a failed CI job.
+**Enfoque distinto:** Tiny Coding Agent aplica parches a un espacio de trabajo local; este proyecto recupera el entorno y los pasos mínimos de reproducción de un trabajo de CI fallido.
 
-**First demo to build:** Reduce an authored failed job to a three-step local reproduction while retaining the original failure lines.
+**Primera demostración a construir:** Reduce un trabajo fallido creado para el curso a una reproducción local de tres pasos, conservando las líneas originales del fallo.
 
-**Languages:** Python, TypeScript
+**Lenguajes:** Python, TypeScript
 
-**Deliverable:** Reproduction manifest, shell-free replay CLI and HTML failure brief
+**Entregable:** Manifiesto de reproducción, CLI de reproducción sin shell e informe HTML del fallo
 
-**Builds on:** [Tiny Coding Agent](tiny-coding-agent/), [PR Review Reporter](pr-review-reporter/)
+**Se apoya en:** [Tiny Coding Agent](tiny-coding-agent/), [PR Review Reporter](pr-review-reporter/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Normalize job steps and source line ranges
-2. Separate the initiating failure from downstream noise
-3. Build an explicit replay recipe
-4. Run an approved local command and compare evidence
+1. Normalizar los pasos del trabajo y los rangos de líneas de origen
+2. Separar el fallo inicial del ruido posterior
+3. Construir una receta de reproducción explícita
+4. Ejecutar un comando local aprobado y comparar la evidencia
 
-Primary references: [Reference 1](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs).
+Referencias principales: [Referencia 1](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs).
 
 <a id="label-adjudication-desk"></a>
 
 ### Label Adjudication Desk
 
-Help a small team create useful evaluation labels without silently replacing disagreement with majority vote. Import independently labeled records, blind annotator identities during review, group disagreements and capture an explicit final decision with its evidence. Export a local review page and versioned JSONL that preserves both original labels and adjudication history.
+Ayuda a un equipo pequeño a crear etiquetas de evaluación útiles sin reemplazar en silencio el desacuerdo por un voto de mayoría. Importa registros etiquetados de forma independiente, oculta la identidad de los anotadores durante la revisión, agrupa los desacuerdos y registra una decisión final explícita con su evidencia. Exporta una página local de revisión y JSONL versionado que conserva tanto las etiquetas originales como el historial de adjudicación.
 
-**Distinct focus:** Dataset Split Auditor checks dataset separation and Feedback Theme Board groups comments; this project produces accountable human reference labels for evaluations.
+**Enfoque distinto:** Dataset Split Auditor comprueba la separación de conjuntos de datos y Feedback Theme Board agrupa comentarios; este proyecto produce etiquetas de referencia humanas y responsabilizables para evaluaciones.
 
-**First demo to build:** Review three disagreements in an authored annotation set and export both accepted decisions and one unresolved case.
+**Primera demostración a construir:** Revisa tres desacuerdos en un conjunto de anotaciones creado para el curso y exporta tanto las decisiones aceptadas como un caso sin resolver.
 
-**Languages:** Python, TypeScript
+**Lenguajes:** Python, TypeScript
 
-**Deliverable:** Local adjudication UI, agreement report and provenance-preserving labeled JSONL
+**Entregable:** Interfaz local de adjudicación, informe de acuerdo y JSONL etiquetado que preserva la procedencia
 
-**Builds on:** [Dataset Split Auditor](dataset-split-auditor/), [Feedback Theme Board](feedback-theme-board/)
+**Se apoya en:** [Dataset Split Auditor](dataset-split-auditor/), [Feedback Theme Board](feedback-theme-board/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Import independent labels and preserve record provenance
-2. Measure agreement and build a blinded review queue
-3. Capture evidence-backed adjudication decisions
-4. Export versioned labels with unresolved cases visible
+1. Importar etiquetas independientes y preservar la procedencia del registro
+2. Medir el acuerdo y construir una cola de revisión a ciegas
+3. Registrar decisiones de adjudicación respaldadas por evidencia
+4. Exportar etiquetas versionadas con los casos sin resolver visibles
 
-**Scope boundary:** Retain unresolved judgments and raw agreement counts. Inter-annotator agreement measures consistency, not the objective truth of a label.
+**Límite de alcance:** Conserva los juicios sin resolver y los recuentos de acuerdo sin procesar. El acuerdo entre anotadores mide la consistencia, no la verdad objetiva de una etiqueta.
 
 <a id="lost-item-match-desk"></a>
 
 ### Lost Item Match Desk
 
-Help a community venue match lost-item descriptions with photographed found objects. Combine explicit text features, simple image-color descriptors and optional reviewed vision proposals, then export an HTML candidate-pair desk and a decision file for the venue's existing records.
+Ayuda a un recinto comunitario a emparejar descripciones de objetos perdidos con objetos encontrados fotografiados. Combina características textuales explícitas, descriptores simples de color de imagen y propuestas opcionales de visión revisadas; luego exporta un mostrador HTML de pares candidatos y un archivo de decisiones para los registros existentes del recinto.
 
-**Distinct focus:** Catalog Record Linker reconciles structured records; this teaches multimodal candidate matching with separate text and image evidence.
+**Enfoque distinto:** Catalog Record Linker concilia registros estructurados; este proyecto enseña emparejamiento multimodal de candidatos con evidencia textual y de imagen separadas.
 
-**First demo to build:** Compare original photos of two similar bottles and one umbrella against authored descriptions and leave an ambiguous bottle unresolved.
+**Primera demostración a construir:** Compara fotos originales de dos botellas similares y un paraguas con descripciones creadas para el curso y deja sin resolver una botella ambigua.
 
-**Languages:** Python
+**Lenguajes:** Python
 
-**Deliverable:** An HTML object-pair review desk, feature explanations and match-decisions.json
+**Entregable:** Un mostrador HTML de revisión de pares de objetos, explicaciones de características y match-decisions.json
 
-**Builds on:** [Catalog Record Linker](catalog-record-linker/), [Photo Burst Contact Sheet](#photo-burst-contact-sheet) (planned)
+**Se apoya en:** [Catalog Record Linker](catalog-record-linker/), [Photo Burst Contact Sheet](#photo-burst-contact-sheet) (planificado)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Import object descriptions, photos and intake identifiers
-2. Compute text and image features independently
-3. Rank candidate pairs and review conflicting evidence
-4. Export match decisions with their source records
+1. Importar descripciones de objetos, fotos e identificadores de recepción
+2. Calcular características de texto e imagen de forma independiente
+3. Clasificar pares candidatos y revisar la evidencia contradictoria
+4. Exportar las decisiones de emparejamiento con sus registros de origen
 
 <a id="presentation-rehearsal-coach"></a>
 
 ### Presentation Rehearsal Coach
 
-Help a speaker improve a rehearsal by aligning supplied slide text and timed transcript segments. Compute explicit pacing and topic-coverage signals, show the source phrases behind suggested practice targets, and export a slide-by-slide HTML report with a reusable rehearsal comparison file.
+Ayuda a un orador a mejorar un ensayo alineando el texto suministrado de las diapositivas con segmentos cronometrados de la transcripción. Calcula señales explícitas de ritmo y cobertura de temas, muestra las frases de origen detrás de los objetivos de práctica sugeridos y exporta un informe HTML diapositiva a diapositiva con un archivo de comparación de ensayos reutilizable.
 
-**Distinct focus:** Meeting Notes to Actions extracts commitments; this aligns a speaker's delivery to planned visual material and supports deliberate rehearsal.
+**Enfoque distinto:** Meeting Notes to Actions extrae compromisos; este proyecto alinea la exposición del orador con el material visual planificado y apoya el ensayo deliberado.
 
-**First demo to build:** Compare two original three-slide rehearsals and identify a skipped definition with its supporting transcript ranges.
+**Primera demostración a construir:** Compara dos ensayos originales de tres diapositivas e identifica una definición omitida con sus rangos de transcripción de apoyo.
 
-**Languages:** Python
+**Lenguajes:** Python
 
-**Deliverable:** A slide-linked HTML rehearsal report, coverage.json and a comparison between two rehearsals
+**Entregable:** Un informe HTML de ensayo enlazado a las diapositivas, coverage.json y una comparación entre dos ensayos
 
-**Builds on:** [Voice Note Transcriber Pipeline](voice-note-transcriber-pipeline/), [Semantic Notes Search](semantic-notes-search/)
+**Se apoya en:** [Voice Note Transcriber Pipeline](voice-note-transcriber-pipeline/), [Semantic Notes Search](semantic-notes-search/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Import slide text and timed rehearsal segments
-2. Align spoken segments to candidate slides
-3. Measure pacing and review apparent coverage gaps
-4. Export a rehearsal report and compare a second attempt
+1. Importar el texto de las diapositivas y los segmentos cronometrados del ensayo
+2. Alinear los segmentos hablados con las diapositivas candidatas
+3. Medir el ritmo y revisar las aparentes lagunas de cobertura
+4. Exportar un informe de ensayo y comparar un segundo intento
 
 <a id="semantic-cache-correctness-lab"></a>
 
 ### Semantic Cache Correctness Lab
 
-Build an opt-in answer cache that binds entries to tenant, model, source revision and expiry. Compare exact and semantic candidate matching using authored near-miss questions, including changed numbers and negation. Export a local HTTP adapter and a false-hit report; similarity alone must not authorize cross-user reuse.
+Construye una caché de respuestas opcional que vincula las entradas a inquilino, modelo, revisión de la fuente y caducidad. Compara el emparejamiento exacto y el semántico de candidatos usando preguntas cercanas creadas para el curso, incluidas las que cambian números y negación. Exporta un adaptador HTTP local y un informe de falsos positivos; la similitud por sí sola no debe autorizar la reutilización entre usuarios.
 
-**Distinct focus:** RAG Freshness Pipeline versions source content; this decides whether a prior answer can be reused for a new query under identity and freshness constraints.
+**Enfoque distinto:** RAG Freshness Pipeline versiona el contenido de las fuentes; este proyecto decide si una respuesta anterior puede reutilizarse para una consulta nueva bajo restricciones de identidad y vigencia.
 
-**First demo to build:** Show a cache hit for a paraphrase and a miss when the question changes a critical number or tenant.
+**Primera demostración a construir:** Muestra un acierto de caché para una paráfrasis y un fallo cuando la pregunta cambia un número crítico o el inquilino.
 
-**Languages:** Go, Python
+**Lenguajes:** Go, Python
 
-**Deliverable:** Local cache adapter and false-hit, latency and invalidation report
+**Entregable:** Adaptador de caché local e informe de falsos positivos, latencia e invalidación
 
-**Builds on:** [Semantic Notes Search](semantic-notes-search/), [RAG Freshness Pipeline](rag-freshness-pipeline/)
+**Se apoya en:** [Semantic Notes Search](semantic-notes-search/), [RAG Freshness Pipeline](rag-freshness-pipeline/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Define identity, freshness and privacy boundaries
-2. Implement exact-match lookup and invalidation
-3. Evaluate semantic candidates against adversarial pairs
-4. Export a bounded HTTP adapter and reuse evidence
+1. Definir los límites de identidad, vigencia y privacidad
+2. Implementar la búsqueda exacta y la invalidación
+3. Evaluar candidatos semánticos frente a pares adversariales
+4. Exportar un adaptador HTTP acotado y evidencia de reutilización
 
-Primary references: [Reference 1](https://www.rfc-editor.org/rfc/rfc9111.html).
+Referencias principales: [Referencia 1](https://www.rfc-editor.org/rfc/rfc9111.html).
 
 <a id="video-highlight-storyboard"></a>
 
 ### Video Highlight Storyboard
 
-Help a tutorial creator assemble short excerpts from a supplied video, frame samples and timed transcript. Combine visible shot changes with transcript topic scores, preserve exact source time ranges, and export a playable storyboard and edit-decision JSON for a video editor.
+Ayuda a un creador de tutoriales a armar extractos cortos de un video suministrado, muestras de fotogramas y una transcripción cronometrada. Combina los cambios visibles de plano con puntuaciones de temas de la transcripción, conserva los rangos exactos de tiempo de origen y exporta un guion gráfico reproducible y un JSON de decisiones de edición para un editor de video.
 
-**Distinct focus:** Voice Note Transcriber Pipeline creates captions; this combines visual and transcript timing to select an editable video sequence.
+**Enfoque distinto:** Voice Note Transcriber Pipeline crea subtítulos; este proyecto combina el tiempo visual y el de la transcripción para seleccionar una secuencia de video editable.
 
-**First demo to build:** Select a concise introduction and demonstration from an original paper-folding tutorial without cutting a sentence midway.
+**Primera demostración a construir:** Selecciona una introducción y una demostración breves de un tutorial original de origami sin cortar una frase por la mitad.
 
-**Languages:** Python
+**Lenguajes:** Python
 
-**Deliverable:** A timestamped HTML storyboard, selected thumbnails and edit-decisions.json
+**Entregable:** Un guion gráfico HTML cronometrado, miniaturas seleccionadas y edit-decisions.json
 
-**Builds on:** [Voice Note Transcriber Pipeline](voice-note-transcriber-pipeline/), [Photo Burst Contact Sheet](#photo-burst-contact-sheet) (planned)
+**Se apoya en:** [Voice Note Transcriber Pipeline](voice-note-transcriber-pipeline/), [Photo Burst Contact Sheet](#photo-burst-contact-sheet) (planificado)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Align video metadata, frame samples and transcript time
-2. Generate shot and topic boundary candidates
-3. Review clip selections under a duration budget
-4. Export the storyboard and editor-facing time ranges
+1. Alinear los metadatos del video, las muestras de fotogramas y el tiempo de la transcripción
+2. Generar candidatos de límite de plano y de tema
+3. Revisar las selecciones de clips bajo un presupuesto de duración
+4. Exportar el guion gráfico y los rangos de tiempo para el editor
 
-## Level 4: Systems
+## Nivel 4: Sistemas
 
 <a id="a2a-task-handoff-workbench"></a>
 
 ### A2A Task Handoff Workbench
 
-Help teams connect agents that expose different capabilities and task lifecycles. Read Agent Cards, choose a mutually supported binding, and run a handoff that includes a request for more input, cancellation and a final artifact. Export a local client-server pair and a replayable receipt showing every state transition and artifact owner.
+Ayuda a los equipos a conectar agentes que exponen capacidades y ciclos de vida de tareas distintos. Lee Agent Cards, elige un enlace mutuamente admitido y ejecuta un traspaso que incluye una solicitud de más información, una cancelación y un artefacto final. Exporta un par cliente-servidor local y un recibo reproducible que muestra cada transición de estado y el dueño de cada artefacto.
 
-**Distinct focus:** Multi-Agent Code Review Panel coordinates local reviewers for one purpose; this project tests task exchange between independent protocol participants.
+**Enfoque distinto:** Multi-Agent Code Review Panel coordina revisores locales para un solo propósito; este proyecto prueba el intercambio de tareas entre participantes independientes del protocolo.
 
-**First demo to build:** Have two local agents assemble an authored workshop brief, pause for one missing input and exchange the final artifact.
+**Primera demostración a construir:** Haz que dos agentes locales armen un resumen de taller creado para el curso, se detengan por una entrada faltante e intercambien el artefacto final.
 
-**Languages:** Python, TypeScript
+**Lenguajes:** Python, TypeScript
 
-**Deliverable:** Two local agent endpoints, handoff client and task/artifact replay bundle
+**Entregable:** Dos endpoints locales de agente, cliente de traspaso y paquete reproducible de tareas y artefactos
 
-**Builds on:** [Typed Workflow Agent with Mastra](typed-workflow-agent-with-mastra/), [Agent Trace Debugger](agent-trace-debugger/)
+**Se apoya en:** [Typed Workflow Agent with Mastra](typed-workflow-agent-with-mastra/), [Agent Trace Debugger](agent-trace-debugger/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Read Agent Cards and select supported interfaces
-2. Create a task and preserve message identity
-3. Handle input requests and cancellation
-4. Exchange artifacts and replay the complete handoff
+1. Leer Agent Cards y seleccionar las interfaces admitidas
+2. Crear una tarea y preservar la identidad de los mensajes
+3. Gestionar solicitudes de entrada y cancelaciones
+4. Intercambiar artefactos y reproducir el traspaso completo
 
-**Scope boundary:** Select and pin the A2A protocol revision, binding and SDK versions at implementation time. Verify their wire compatibility and capability declarations with real local endpoints before claiming support; optional extensions remain explicit.
+**Límite de alcance:** Selecciona y fija la revisión del protocolo A2A, el enlace y las versiones del SDK en el momento de la implementación. Verifica su compatibilidad de cable y sus declaraciones de capacidad con endpoints locales reales antes de afirmar soporte; las extensiones opcionales siguen siendo explícitas.
 
-Primary references: [Reference 1](https://a2a-protocol.org/latest/specification/).
+Referencias principales: [Referencia 1](https://a2a-protocol.org/latest/specification/).
 
 <a id="abstention-calibration-workbench"></a>
 
 ### Abstention Calibration Workbench
 
-Help teams set a defensible accept-or-defer rule for a bounded task. Tune a score threshold on labeled development records under explicit error costs, freeze that policy, and evaluate held-out risk and coverage across slices. Export a decision-policy file and audit that shows how many requests need human review.
+Ayuda a los equipos a definir una regla defendible de aceptar o diferir para una tarea acotada. Ajusta un umbral de puntuación sobre registros de desarrollo etiquetados con costos de error explícitos, congela esa política y evalúa el riesgo y la cobertura reservados en distintas franjas. Exporta un archivo de política de decisión y una auditoría que muestra cuántas solicitudes necesitan revisión humana.
 
-**Distinct focus:** Local Model Evaluation Harness reports model performance and calibration; this project turns scores into an operational defer policy with a separate threshold-selection phase.
+**Enfoque distinto:** Local Model Evaluation Harness informa sobre el rendimiento y la calibración del modelo; este proyecto convierte puntuaciones en una política operativa de diferimiento con una fase separada de selección de umbral.
 
-**First demo to build:** Tune a defer threshold on an authored development split, freeze it and reveal its different coverage on the held-out split.
+**Primera demostración a construir:** Ajusta un umbral de diferimiento sobre una partición de desarrollo creada para el curso, congélalo y revela su cobertura distinta en la partición reservada.
 
-**Languages:** Python
+**Lenguajes:** Python
 
-**Deliverable:** Frozen accept/defer policy JSON, risk-coverage curves and held-out slice audit
+**Entregable:** Política JSON congelada de aceptar o diferir, curvas de riesgo y cobertura y auditoría de franjas reservadas
 
-**Builds on:** [Dataset Split Auditor](dataset-split-auditor/), [Local Model Evaluation Harness](local-model-eval-harness/)
+**Se apoya en:** [Dataset Split Auditor](dataset-split-auditor/), [Local Model Evaluation Harness](local-model-eval-harness/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Validate separated development and holdout records
-2. Tune thresholds under declared error costs
-3. Freeze and evaluate the policy on holdout slices
-4. Export a decision adapter and review-volume estimate
+1. Validar registros separados de desarrollo y reserva
+2. Ajustar umbrales bajo costos de error declarados
+3. Congelar y evaluar la política en las franjas reservadas
+4. Exportar un adaptador de decisiones y una estimación del volumen de revisión
 
-**Scope boundary:** Input scores are not automatically probabilities. Report empirical results and uncertainty without promising a deployment-wide error bound from a small dataset.
+**Límite de alcance:** Las puntuaciones de entrada no son automáticamente probabilidades. Informa resultados empíricos e incertidumbre sin prometer un límite de error para todo el despliegue a partir de un conjunto de datos pequeño.
 
 <a id="artifact-provenance-gate"></a>
 
 ### Artifact Provenance Gate
 
-Help a maintainer inspect a downloaded agent plugin or release artifact before integrating it. Verify the subject digest and attestation signature, evaluate declared builder and source identities against an explicit policy, and preserve the reason for every rejection. Export a CI gate with authored signed fixtures and a separately verified external-verifier adapter.
+Ayuda a un mantenedor a inspeccionar un plugin de agente o un artefacto de lanzamiento descargado antes de integrarlo. Verifica el resumen del sujeto y la firma de la atestación, evalúa las identidades declaradas del constructor y de las fuentes contra una política explícita y conserva el motivo de cada rechazo. Exporta una puerta de CI con fixtures firmados creados para el curso y un adaptador de verificador externo verificado por separado.
 
-**Distinct focus:** Cross-Agent Skill Installer writes a local skill package; this project checks artifact origin and build evidence before accepting a package or binary from an external build process.
+**Enfoque distinto:** Cross-Agent Skill Installer escribe un paquete de habilidades local; este proyecto comprueba el origen del artefacto y la evidencia de compilación antes de aceptar un paquete o binario de un proceso de compilación externo.
 
-**First demo to build:** Verify an authored signed artifact, then change one byte and separately reject a signature from an untrusted builder.
+**Primera demostración a construir:** Verifica un artefacto firmado creado para el curso, luego cambia un byte y rechaza por separado una firma de un constructor no confiable.
 
-**Languages:** Go, Python
+**Lenguajes:** Go, Python
 
-**Deliverable:** Artifact verification CLI, trust-policy file and provenance decision JSON
+**Entregable:** CLI de verificación de artefactos, archivo de política de confianza y JSON de decisión de procedencia
 
-**Builds on:** [Cross-Agent Skill Installer](skill-installer/), [SKILL.md Validator and Loader](skill-validator/)
+**Se apoya en:** [Cross-Agent Skill Installer](skill-installer/), [SKILL.md Validator and Loader](skill-validator/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Bind artifact bytes to the attestation subject
-2. Verify signatures against an explicit trust root
-3. Evaluate builder and source-material policies
-4. Export a CI gate with reproducible rejection fixtures
+1. Vincular los bytes del artefacto con el sujeto de la atestación
+2. Verificar firmas contra una raíz de confianza explícita
+3. Evaluar las políticas de constructor y de material de origen
+4. Exportar una puerta de CI con fixtures de rechazo reproducibles
 
-**Scope boundary:** Pin the supported attestation formats and verifier versions. Provenance verification establishes particular origin claims, not content safety or automatic SLSA certification.
+**Límite de alcance:** Fija los formatos de atestación admitidos y las versiones del verificador. La verificación de procedencia establece determinadas afirmaciones de origen, no la seguridad del contenido ni una certificación SLSA automática.
 
-Primary references: [Reference 1](https://slsa.dev/spec/v1.2/provenance).
+Referencias principales: [Referencia 1](https://slsa.dev/spec/v1.2/provenance).
 
 <a id="context-compaction-verifier"></a>
 
 ### Context Compaction Verifier
 
-Help agent developers avoid losing a user constraint during a long session. Track explicit facts and constraints with source locators, create an extractive compressed context, and test candidate summaries against a declared retention contract. Export compaction middleware that keeps the prior snapshot when required evidence disappears.
+Ayuda a los desarrolladores de agentes a evitar perder una restricción del usuario durante una sesión larga. Registra hechos y restricciones explícitos con localizadores de origen, crea un contexto comprimido extractivo y prueba resúmenes candidatos contra un contrato de retención declarado. Exporta un middleware de compactación que conserva la instantánea anterior cuando desaparece la evidencia requerida.
 
-**Distinct focus:** Persistent Memory Server stores persistent records; this project validates one active-session compression step against explicit constraints before replacing working context.
+**Enfoque distinto:** Persistent Memory Server almacena registros persistentes; este proyecto valida un paso de compresión de la sesión activa contra restricciones explícitas antes de reemplazar el contexto de trabajo.
 
-**First demo to build:** Compress an authored session whose required output format is easy to omit and restore the previous snapshot when that constraint disappears.
+**Primera demostración a construir:** Comprime una sesión creada para el curso cuyo formato de salida requerido es fácil de omitir y restaura la instantánea anterior cuando esa restricción desaparece.
 
-**Languages:** Python, Rust
+**Lenguajes:** Python, Rust
 
-**Deliverable:** Compaction middleware, constraint-retention receipt and restorable context snapshots
+**Entregable:** Middleware de compactación, recibo de retención de restricciones e instantáneas de contexto restaurables
 
-**Builds on:** [Persistent Memory Server](memory-server/), [Token Counter and Cost Meter](token-counter-and-cost-meter/)
+**Se apoya en:** [Persistent Memory Server](memory-server/), [Token Counter and Cost Meter](token-counter-and-cost-meter/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Build a source-linked fact and constraint ledger
-2. Create a bounded extractive context snapshot
-3. Check retention and authored contradiction cases
-4. Commit or restore context with an audit receipt
+1. Construir un registro de hechos y restricciones enlazado a las fuentes
+2. Crear una instantánea de contexto extractiva y acotada
+3. Comprobar la retención y los casos de contradicción creados para el curso
+4. Confirmar o restaurar el contexto con un recibo de auditoría
 
-**Scope boundary:** The baseline verifies explicit structured constraints and authored lexical relations. Optional model summaries require separate evaluation and do not turn these checks into general semantic-equivalence proof.
+**Límite de alcance:** La línea base verifica restricciones estructuradas explícitas y relaciones léxicas creadas para el curso. Los resúmenes opcionales con modelo requieren una evaluación aparte y no convierten estas comprobaciones en una prueba general de equivalencia semántica.
 
 <a id="local-inference-capacity-planner"></a>
 
 ### Local Inference Capacity Planner
 
-Help a team choose a concurrency limit for its own model endpoint. Replay an authored arrival schedule, record queue wait separately from service time, and compare observed percentiles and timeouts across bounded runs. Export a capacity curve and editable operating limit based on measured requests, not model-name lookup tables.
+Ayuda a un equipo a elegir un límite de concurrencia para su propio endpoint de modelos. Reproduce un calendario de llegadas creado para el curso, registra la espera en cola por separado del tiempo de servicio y compara los percentiles observados y los tiempos de espera agotados en ejecuciones acotadas. Exporta una curva de capacidad y un límite operativo editable basados en solicitudes medidas, no en tablas de consulta por nombre de modelo.
 
-**Distinct focus:** Local Model Evaluation Harness scores outputs; this measures queue behavior under controlled arrival schedules and concurrency.
+**Enfoque distinto:** Local Model Evaluation Harness puntúa salidas; este proyecto mide el comportamiento de las colas bajo calendarios de llegada y concurrencia controlados.
 
-**First demo to build:** Replay the same authored arrivals at three concurrency limits and compare queue wait with service latency.
+**Primera demostración a construir:** Reproduce las mismas llegadas creadas para el curso con tres límites de concurrencia y compara la espera en cola con la latencia de servicio.
 
-**Languages:** Python, Go
+**Lenguajes:** Python, Go
 
-**Deliverable:** Load-replay manifest, capacity curve and measured operating-limit receipt
+**Entregable:** Manifiesto de reproducción de carga, curva de capacidad y recibo medido del límite operativo
 
-**Builds on:** [Local Model Evaluation Harness](local-model-eval-harness/), [Agent Budget Planner](agent-budget-planner/)
+**Se apoya en:** [Local Model Evaluation Harness](local-model-eval-harness/), [Agent Budget Planner](agent-budget-planner/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Define an arrival schedule and resource limits
-2. Measure queue and service time independently
-3. Compare concurrency settings on the same workload
-4. Export a reproducible capacity decision
+1. Definir un calendario de llegadas y límites de recursos
+2. Medir el tiempo de cola y el de servicio por separado
+3. Comparar ajustes de concurrencia sobre la misma carga de trabajo
+4. Exportar una decisión de capacidad reproducible
 
 <a id="mcp-protocol-compatibility-doctor"></a>
 
 ### MCP Compatibility Doctor
 
-Help an integration author diagnose a client that connects but cannot use a server correctly. Run authored negotiation, request-correlation and capability probes through a bounded transport adapter. Export a compatibility matrix and the smallest wire transcript that explains a failure, with credentials removed.
+Ayuda a un autor de integraciones a diagnosticar un cliente que se conecta pero no puede usar correctamente un servidor. Ejecuta sondas de negociación, correlación de solicitudes y capacidades creadas para el curso a través de un adaptador de transporte acotado. Exporta una matriz de compatibilidad y la transcripción de cable más pequeña que explica un fallo, con las credenciales eliminadas.
 
-**Distinct focus:** MCP Tool Discovery Workbench teaches serving and discovering a tool inventory; this project diagnoses disagreements between independently implemented clients and servers.
+**Enfoque distinto:** MCP Tool Discovery Workbench enseña a servir y descubrir un inventario de herramientas; este proyecto diagnostica desacuerdos entre clientes y servidores implementados de forma independiente.
 
-**First demo to build:** Connect two authored local participants whose declared capabilities disagree and export the first failing exchange.
+**Primera demostración a construir:** Conecta dos participantes locales creados para el curso cuyas capacidades declaradas no coinciden y exporta el primer intercambio que falla.
 
-**Languages:** TypeScript, Python
+**Lenguajes:** TypeScript, Python
 
-**Deliverable:** Protocol probe CLI, compatibility JSON and redacted reproduction transcript
+**Entregable:** CLI de sondas de protocolo, JSON de compatibilidad y transcripción de reproducción censurada
 
-**Builds on:** [MCP Tool Discovery Workbench](mcp-at-scale/), [Agent Trace Debugger](agent-trace-debugger/)
+**Se apoya en:** [MCP Tool Discovery Workbench](mcp-at-scale/), [Agent Trace Debugger](agent-trace-debugger/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Record initialization and negotiated capabilities
-2. Probe supported operations and request correlation
-3. Reduce a failing exchange to its required messages
-4. Export a client-server compatibility receipt
+1. Registrar la inicialización y las capacidades negociadas
+2. Sondear las operaciones admitidas y la correlación de solicitudes
+3. Reducir un intercambio fallido a los mensajes necesarios
+4. Exportar un recibo de compatibilidad cliente-servidor
 
-**Scope boundary:** Pin the selected MCP specification revision and transport during implementation; validate probes against that revision and report unsupported capabilities explicitly. Planned probes are not a universal conformance certification.
+**Límite de alcance:** Fija la revisión de la especificación MCP seleccionada y el transporte durante la implementación; valida las sondas contra esa revisión e informa explícitamente las capacidades no admitidas. Las sondas planificadas no son una certificación de conformidad universal.
 
-Primary references: [Reference 1](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle).
+Referencias principales: [Referencia 1](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle).
 
 <a id="metamorphic-evaluation-workbench"></a>
 
 ### Metamorphic Evaluation Workbench
 
-Help evaluators catch inconsistent behavior across related inputs. Author transformations such as unit conversion, record reordering and equivalent formatting, define the output relationship each should preserve, and shrink violating examples. Export a property-based evaluation runner and small failure bundles that can be consumed by CI.
+Ayuda a los evaluadores a detectar comportamiento inconsistente entre entradas relacionadas. Crea transformaciones como conversión de unidades, reordenamiento de registros y formato equivalente, define la relación de salida que cada una debe preservar y reduce los ejemplos que la violan. Exporta un ejecutor de evaluaciones basado en propiedades y paquetes de fallo pequeños que CI pueda consumir.
 
-**Distinct focus:** Prompt Regression Tester compares known cases across prompt revisions; this project generates related inputs and checks domain invariants between their outputs.
+**Enfoque distinto:** Prompt Regression Tester compara casos conocidos entre revisiones de un prompt; este proyecto genera entradas relacionadas y comprueba invariantes del dominio entre sus salidas.
 
-**First demo to build:** Reorder an authored table, change equivalent unit notation and isolate the transformation that violates the answer contract.
+**Primera demostración a construir:** Reordena una tabla creada para el curso, cambia la notación equivalente de unidades y aísla la transformación que viola el contrato de respuesta.
 
-**Languages:** Python, TypeScript
+**Lenguajes:** Python, TypeScript
 
-**Deliverable:** Transformation/property runner, minimized counterexample JSON and CI results
+**Entregable:** Ejecutor de transformaciones y propiedades, JSON del contraejemplo minimizado y resultados para CI
 
-**Builds on:** [Prompt Regression Tester](prompt-regression-tester/), [JSON Schema Output Guard](json-schema-output-guard/)
+**Se apoya en:** [Prompt Regression Tester](prompt-regression-tester/), [JSON Schema Output Guard](json-schema-output-guard/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Define input transformations and expected relations
-2. Run paired cases with recorded response provenance
-3. Check relations and shrink violations
-4. Export reproducible property failures for CI
+1. Definir transformaciones de entrada y relaciones esperadas
+2. Ejecutar casos emparejados con la procedencia de la respuesta registrada
+3. Comprobar las relaciones y reducir las violaciones
+4. Exportar fallos de propiedades reproducibles para CI
 
-**Scope boundary:** Relations are authored assumptions about a particular task. Passing them does not establish general model quality, and stochastic adapters must retain repeated-run evidence.
+**Límite de alcance:** Las relaciones son supuestos creados para una tarea particular. Aprobarlas no establece calidad general del modelo, y los adaptadores estocásticos deben conservar evidencia de ejecuciones repetidas.
 
 <a id="oauth-resource-boundary-lab"></a>
 
 ### OAuth Resource Boundary Lab
 
-Help developers integrate delegated authorization without accepting a token intended for another service. Build local authorization and resource fixtures, follow metadata discovery, bind authorization to the requested resource, and check audience and scope at the server. Export reusable validation middleware and a redacted explanation of rejected requests.
+Ayuda a los desarrolladores a integrar autorización delegada sin aceptar un token destinado a otro servicio. Construye fixtures locales de autorización y de recursos, sigue el descubrimiento de metadatos, vincula la autorización con el recurso solicitado y comprueba la audiencia y el alcance en el servidor. Exporta un middleware de validación reutilizable y una explicación censurada de las solicitudes rechazadas.
 
-**Distinct focus:** Tool Call Firewall checks a proposed tool action; this project establishes which resource and permissions a delegated credential actually authorizes.
+**Enfoque distinto:** Tool Call Firewall comprueba una acción de herramienta propuesta; este proyecto establece qué recurso y qué permisos autoriza realmente una credencial delegada.
 
-**First demo to build:** Use a locally issued token against two fictional resources and explain why the second resource rejects it.
+**Primera demostración a construir:** Usa un token emitido localmente contra dos recursos ficticios y explica por qué el segundo recurso lo rechaza.
 
-**Languages:** Go, TypeScript
+**Lenguajes:** Go, TypeScript
 
-**Deliverable:** Local authorization fixture, resource-server middleware and authorization decision transcript
+**Entregable:** Fixture local de autorización, middleware de servidor de recursos y transcripción de la decisión de autorización
 
-**Builds on:** [MCP Tool Discovery Workbench](mcp-at-scale/), [Tool Call Firewall](tool-call-firewall/)
+**Se apoya en:** [MCP Tool Discovery Workbench](mcp-at-scale/), [Tool Call Firewall](tool-call-firewall/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Model the client, issuer and resource identities
-2. Discover metadata and bind a proof-key authorization flow
-3. Reject wrong audiences and insufficient scopes
-4. Integrate middleware and export redacted decisions
+1. Modelar las identidades del cliente, del emisor y del recurso
+2. Descubrir metadatos y vincular un flujo de autorización con clave de prueba
+3. Rechazar audiencias incorrectas y alcances insuficientes
+4. Integrar el middleware y exportar decisiones censuradas
 
-**Scope boundary:** Pin the MCP authorization revision and underlying OAuth requirements before coding. Use a local issuer by default and verify any external identity-provider adapter separately; do not describe OAuth 2.1 draft material as a finalized RFC.
+**Límite de alcance:** Fija la revisión de autorización de MCP y los requisitos subyacentes de OAuth antes de escribir código. Usa un emisor local por defecto y verifica por separado cualquier adaptador de proveedor de identidad externo; no describas material de borrador de OAuth 2.1 como un RFC finalizado.
 
-Primary references: [Reference 1](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization), [Reference 2](https://www.rfc-editor.org/info/rfc8707/).
+Referencias principales: [Referencia 1](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization), [Referencia 2](https://www.rfc-editor.org/info/rfc8707/).
 
 <a id="outbound-request-policy-proxy"></a>
 
 ### Outbound Request Policy Proxy
 
-Help developers constrain a fetch tool that follows URLs supplied by untrusted documents. Evaluate the scheme, host, resolved address and each redirect, then connect using the validated destination under explicit size and time limits. Export a local egress adapter and loopback cases that reveal redirect and address-policy mistakes.
+Ayuda a los desarrolladores a limitar una herramienta de descarga que sigue URL suministradas por documentos no confiables. Evalúa el esquema, el host, la dirección resuelta y cada redirección; luego conecta con el destino validado bajo límites explícitos de tamaño y tiempo. Exporta un adaptador de salida local y casos de loopback que revelan errores de redirección y de política de direcciones.
 
-**Distinct focus:** LLM Gateway With Fallbacks selects configured providers; this project constrains network destinations for arbitrary URL-fetch operations, including redirect transitions.
+**Enfoque distinto:** LLM Gateway With Fallbacks selecciona proveedores configurados; este proyecto limita los destinos de red para operaciones arbitrarias de descarga por URL, incluidas las transiciones por redirección.
 
-**First demo to build:** Follow an authored local redirect chain whose final destination violates the declared address policy and inspect the blocked hop.
+**Primera demostración a construir:** Sigue una cadena local de redirecciones creada para el curso cuyo destino final viola la política de direcciones declarada e inspecciona el salto bloqueado.
 
-**Languages:** Go
+**Lenguajes:** Go
 
-**Deliverable:** Policy-aware HTTP adapter, destination decision receipts and adversarial local fixtures
+**Entregable:** Adaptador HTTP consciente de políticas, recibos de decisión de destino y fixtures locales adversariales
 
-**Builds on:** [LLM Gateway With Fallbacks](llm-gateway-with-fallbacks/), [Tool Call Firewall](tool-call-firewall/)
+**Se apoya en:** [LLM Gateway With Fallbacks](llm-gateway-with-fallbacks/), [Tool Call Firewall](tool-call-firewall/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Parse destinations and define address policies
-2. Bind resolution decisions to actual connections
-3. Revalidate redirects and bound responses
-4. Export an adapter and replay denied requests
+1. Analizar destinos y definir políticas de direcciones
+2. Vincular las decisiones de resolución con las conexiones reales
+3. Revalidar redirecciones y acotar las respuestas
+4. Exportar un adaptador y reproducir solicitudes denegadas
 
-**Scope boundary:** Document the supported DNS, proxy and network assumptions. A process-level adapter is not an operating-system sandbox or a guarantee about traffic that bypasses it.
+**Límite de alcance:** Documenta los supuestos admitidos sobre DNS, proxy y red. Un adaptador a nivel de proceso no es un sandbox del sistema operativo ni una garantía sobre el tráfico que lo elude.
 
 <a id="release-canary-decision-lab"></a>
 
 ### Release Canary Decision Lab
 
-Help a team decide whether an agent behavior change is ready for wider exposure. Assign stable request cohorts, compare candidate and baseline error and latency windows, and distinguish insufficient evidence from a failed gate. Export replayable decision receipts and a local shadow adapter that exercises the policy without deploying anything.
+Ayuda a un equipo a decidir si un cambio de comportamiento de un agente está listo para una exposición mayor. Asigna cohortes estables de solicitudes, compara ventanas de error y latencia del candidato y de la referencia, y distingue la evidencia insuficiente de una puerta fallida. Exporta recibos de decisión reproducibles y un adaptador local en modo sombra que ejercita la política sin desplegar nada.
 
-**Distinct focus:** Harness Bench compares policies on a fixed dataset; this project studies sequential release decisions, cohort assignment and evidence accumulated over time.
+**Enfoque distinto:** Harness Bench compara políticas sobre un conjunto de datos fijo; este proyecto estudia decisiones de lanzamiento secuenciales, la asignación de cohortes y la evidencia acumulada en el tiempo.
 
-**First demo to build:** Replay authored baseline and candidate requests through windows that first lack evidence and then trigger an explicit stop decision.
+**Primera demostración a construir:** Reproduce solicitudes de referencia y de candidato creadas para el curso en ventanas que primero carecen de evidencia y luego disparan una decisión explícita de detención.
 
-**Languages:** Python, Go
+**Lenguajes:** Python, Go
 
-**Deliverable:** Canary policy runner, local shadow adapter and stop/continue/insufficient-evidence receipts
+**Entregable:** Ejecutor de políticas canario, adaptador local en modo sombra y recibos de detener, continuar o evidencia insuficiente
 
-**Builds on:** [Harness Bench](harness-bench/), [Agent Trace Debugger](agent-trace-debugger/)
+**Se apoya en:** [Harness Bench](harness-bench/), [Agent Trace Debugger](agent-trace-debugger/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Assign stable cohorts and define release signals
-2. Accumulate comparable baseline and candidate windows
-3. Apply minimum-sample and stopping rules
-4. Replay decisions through a local shadow adapter
+1. Asignar cohortes estables y definir señales de lanzamiento
+2. Acumular ventanas comparables de referencia y de candidato
+3. Aplicar reglas de muestra mínima y de detención
+4. Reproducir las decisiones a través de un adaptador local en modo sombra
 
-**Scope boundary:** Export recommendations only. State the chosen statistical assumptions and do not interpret a small passing window as universal release safety.
+**Límite de alcance:** Exporta solo recomendaciones. Declara los supuestos estadísticos elegidos y no interpretes una ventana pequeña aprobada como seguridad universal del lanzamiento.
 
 <a id="secret-injection-sidecar"></a>
 
 ### Secret Injection Sidecar
 
-Help developers keep service credentials out of model-visible tool arguments and routine traces. Build a local broker that resolves opaque handles, binds each handle to a destination and operation, and inserts environment-supplied credentials at the network boundary. Test echoed credential markers and export decision receipts with bounded response filtering.
+Ayuda a los desarrolladores a mantener las credenciales de servicio fuera de los argumentos de herramientas visibles al modelo y de las trazas habituales. Construye un intermediario local que resuelve manejadores opacos, vincula cada manejador a un destino y a una operación e inserta credenciales del entorno en el límite de la red. Prueba marcadores de credencial replicados y exporta recibos de decisión con filtrado acotado de respuestas.
 
-**Distinct focus:** Tool Call Firewall authorizes actions, while this project removes raw credentials from the agent-facing interface and tests the broker's observable boundaries.
+**Enfoque distinto:** Tool Call Firewall autoriza acciones, mientras que este proyecto elimina las credenciales sin procesar de la interfaz visible para el agente y prueba los límites observables del intermediario.
 
-**First demo to build:** Call a local fixture using an opaque handle and demonstrate that its exact echoed credential marker is absent from the returned trace.
+**Primera demostración a construir:** Llama a un fixture local con un manejador opaco y demuestra que su marcador exacto de credencial replicada está ausente de la traza devuelta.
 
-**Languages:** Rust, Python
+**Lenguajes:** Rust, Python
 
-**Deliverable:** Local credential broker, handle-based client adapter and redacted request receipts
+**Entregable:** Intermediario local de credenciales, adaptador de cliente basado en manejadores y recibos censurados de solicitudes
 
-**Builds on:** [Tool Call Firewall](tool-call-firewall/), [Streaming Agent Shell in Rust](rust-agent-shell/)
+**Se apoya en:** [Tool Call Firewall](tool-call-firewall/), [Streaming Agent Shell in Rust](rust-agent-shell/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Define opaque handles and destination-bound grants
-2. Inject credentials inside the broker boundary
-3. Exercise response and trace redaction fixtures
-4. Integrate a client using handles alone
+1. Definir manejadores opacos y concesiones vinculadas al destino
+2. Insertar credenciales dentro del límite del intermediario
+3. Ejercitar fixtures de censura de respuestas y trazas
+4. Integrar un cliente que use solo manejadores
 
-**Scope boundary:** Use environment secrets and loopback test services. Exact-marker filtering demonstrates a bounded property and cannot guarantee that an arbitrary upstream service never leaks a transformed secret.
+**Límite de alcance:** Usa secretos del entorno y servicios de prueba en loopback. El filtrado por marcador exacto demuestra una propiedad acotada y no garantiza que un servicio ascendente arbitrario nunca filtre un secreto transformado.
 
 <a id="tenant-fairness-scheduler"></a>
 
 ### Tenant Fairness Scheduler
 
-Help platform developers share a finite worker pool across tenants with different job sizes. Implement weighted deficit scheduling, bounded admission and aging, then compare per-tenant wait distributions under authored bursts. Export a queue adapter and workload receipts that make starvation and unused capacity visible.
+Ayuda a los desarrolladores de plataformas a compartir un grupo finito de workers entre inquilinos con tamaños de trabajo distintos. Implementa planificación por déficit ponderado, admisión acotada y envejecimiento; luego compara las distribuciones de espera por inquilino ante ráfagas creadas para el curso. Exporta un adaptador de cola y recibos de carga que hacen visibles la inanición y la capacidad sin usar.
 
-**Distinct focus:** Agent Budget Planner accounts for caller-supplied usage and deadlines; this project decides which tenant receives the next shared execution slot and measures fairness.
+**Enfoque distinto:** Agent Budget Planner contabiliza el uso y los plazos suministrados por el llamador; este proyecto decide qué inquilino recibe la siguiente ranura compartida de ejecución y mide la equidad.
 
-**First demo to build:** Replay a burst from one fictional tenant while a second submits small jobs, then compare their waits under two queue policies.
+**Primera demostración a construir:** Reproduce una ráfaga de un inquilino ficticio mientras un segundo envía trabajos pequeños y luego compara sus esperas bajo dos políticas de cola.
 
-**Languages:** Rust, Python
+**Lenguajes:** Rust, Python
 
-**Deliverable:** Fair queue adapter, workload replay CLI and per-tenant wait/throughput report
+**Entregable:** Adaptador de cola justa, CLI de reproducción de carga e informe de espera y rendimiento por inquilino
 
-**Builds on:** [Durable Agent Jobs](durable-agent-jobs/), [Agent Budget Planner](agent-budget-planner/)
+**Se apoya en:** [Durable Agent Jobs](durable-agent-jobs/), [Agent Budget Planner](agent-budget-planner/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Represent tenant queues and declared job costs
-2. Implement weighted deficit scheduling
-3. Bound admission and detect starvation
-4. Compare fairness on replayed burst workloads
+1. Representar colas de inquilinos y costos declarados de los trabajos
+2. Implementar planificación por déficit ponderado
+3. Acotar la admisión y detectar la inanición
+4. Comparar la equidad en cargas de ráfaga reproducidas
 
-**Scope boundary:** Define fairness against declared or measured service units and expose errors in cost estimates. The local adapter does not claim distributed consensus.
+**Límite de alcance:** Define la equidad contra unidades de servicio declaradas o medidas y expón los errores de las estimaciones de costo. El adaptador local no afirma consenso distribuido.
 
-## Level 5: Frontier
+## Nivel 5: Frontera
 
 <a id="agent-resource-deadlock-lab"></a>
 
 ### Agent Resource Deadlock Lab
 
-Help developers coordinate agents that need several exclusive resources, such as a browser session and a workspace. Build wait-for graphs, explore bounded schedules, and compare ordered acquisition with timeout-and-release policies. Export deadlock traces and a resource-coordinator adapter with explicit acquisition receipts.
+Ayuda a los desarrolladores a coordinar agentes que necesitan varios recursos exclusivos, como una sesión de navegador y un espacio de trabajo. Construye grafos de espera, explora planificaciones acotadas y compara la adquisición ordenada con políticas de tiempo de espera y liberación. Exporta trazas de interbloqueo y un adaptador de coordinador de recursos con recibos explícitos de adquisición.
 
-**Distinct focus:** Durable Agent Jobs coordinates queue leases; this project studies circular wait when tasks hold multiple scarce resources while requesting others.
+**Enfoque distinto:** Durable Agent Jobs coordina concesiones de cola; este proyecto estudia la espera circular cuando las tareas retienen varios recursos escasos mientras solicitan otros.
 
-**First demo to build:** Replay two local agents acquiring a browser and workspace in opposite order, then demonstrate a schedule that completes.
+**Primera demostración a construir:** Reproduce dos agentes locales que adquieren un navegador y un espacio de trabajo en orden opuesto y luego demuestra una planificación que termina.
 
-**Languages:** Rust, TypeScript
+**Lenguajes:** Rust, TypeScript
 
-**Deliverable:** Bounded schedule explorer, deadlock replay traces and resource-coordinator adapter
+**Entregable:** Explorador acotado de planificaciones, trazas reproducibles de interbloqueo y adaptador de coordinador de recursos
 
-**Builds on:** [Durable Agent Jobs](durable-agent-jobs/), [Multi-Agent Code Review Panel](multi-agent-code-review-panel/)
+**Se apoya en:** [Durable Agent Jobs](durable-agent-jobs/), [Multi-Agent Code Review Panel](multi-agent-code-review-panel/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Model resource ownership and wait-for edges
-2. Explore bounded interleavings and detect cycles
-3. Compare ordering and timeout-release policies
-4. Export a coordinator and replayable deadlock evidence
+1. Modelar la propiedad de recursos y las aristas de espera
+2. Explorar intercalaciones acotadas y detectar ciclos
+3. Comparar políticas de ordenación y de liberación por tiempo de espera
+4. Exportar un coordinador y evidencia reproducible de interbloqueo
 
-**Scope boundary:** A bounded explorer proves only the schedules it actually examines. Define resource semantics explicitly and distinguish deadlock from slow work, starvation and crashed ownership.
+**Límite de alcance:** Un explorador acotado demuestra solo las planificaciones que examina realmente. Define explícitamente la semántica de los recursos y distingue el interbloqueo del trabajo lento, la inanición y la propiedad caída.
 
 <a id="judge-bias-calibration-lab"></a>
 
 ### Judge Bias Calibration Lab
 
-Help evaluators decide whether an automated pairwise judge is useful for their task. Blind candidate identities, swap answer positions, run authored length counterfactuals and compare decisions with held-out human anchors. Export disagreement and bias breakdowns plus a versioned rubric and judge configuration receipt.
+Ayuda a los evaluadores a decidir si un juez automático de pares es útil para su tarea. Oculta las identidades de los candidatos, intercambia las posiciones de las respuestas, ejecuta contrafactuales de longitud creados para el curso y compara las decisiones con anclas humanas reservadas. Exporta desgloses de desacuerdo y sesgo más una rúbrica versionada y un recibo de configuración del juez.
 
-**Distinct focus:** Report Judge checks report evidence and citation support; this project evaluates the reliability and biases of the evaluator itself.
+**Enfoque distinto:** Report Judge comprueba la evidencia del informe y el respaldo de las citas; este proyecto evalúa la fiabilidad y los sesgos del propio evaluador.
 
-**First demo to build:** Swap the positions of two authored answers and expose a recorded judge that changes preference without new evidence.
+**Primera demostración a construir:** Intercambia las posiciones de dos respuestas creadas para el curso y expone un juez registrado que cambia de preferencia sin evidencia nueva.
 
-**Languages:** Python, TypeScript
+**Lenguajes:** Python, TypeScript
 
-**Deliverable:** Pairwise judging runner, bias scorecard and versioned rubric/configuration bundle
+**Entregable:** Ejecutor de juicio por pares, tarjeta de puntuación de sesgo y paquete versionado de rúbrica y configuración
 
-**Builds on:** [Report Judge](report-judge/), [Dataset Split Auditor](dataset-split-auditor/), [Local Model Evaluation Harness](local-model-eval-harness/)
+**Se apoya en:** [Report Judge](report-judge/), [Dataset Split Auditor](dataset-split-auditor/), [Local Model Evaluation Harness](local-model-eval-harness/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Create blinded pairs and separated human anchors
-2. Run position swaps and length counterfactuals
-3. Measure disagreement and slice-specific bias
-4. Export a rubric with held-out validation evidence
+1. Crear pares a ciegas y anclas humanas separadas
+2. Ejecutar intercambios de posición y contrafactuales de longitud
+3. Medir el desacuerdo y el sesgo por franja
+4. Exportar una rúbrica con evidencia de validación reservada
 
-**Scope boundary:** Recorded judge responses form the offline baseline. Any live model judge must retain its model/configuration receipt, and calibration findings apply only to the tested task distribution.
+**Límite de alcance:** Las respuestas registradas del juez forman la línea base offline. Cualquier juez con modelo en vivo debe conservar su recibo de modelo y configuración, y los hallazgos de calibración se aplican solo a la distribución de tareas probada.
 
 <a id="trajectory-counterexample-minimizer"></a>
 
 ### Trajectory Counterexample Minimizer
 
-Help agent developers diagnose failures that depend on action order. Express bounded temporal rules such as approval preceding an effect, check event traces, and remove irrelevant events while preserving declared causal dependencies. Export a minimal replay bundle with the violated rule and exact event identities.
+Ayuda a los desarrolladores de agentes a diagnosticar fallos que dependen del orden de las acciones. Expresa reglas temporales acotadas, como que una aprobación preceda a un efecto, comprueba trazas de eventos y elimina eventos irrelevantes preservando las dependencias causales declaradas. Exporta un paquete mínimo de reproducción con la regla violada y las identidades exactas de los eventos.
 
-**Distinct focus:** Agent Trace Debugger explains execution timing; this project checks event-order properties and automatically reduces a failing trajectory.
+**Enfoque distinto:** Agent Trace Debugger explica los tiempos de ejecución; este proyecto comprueba propiedades del orden de los eventos y reduce automáticamente una trayectoria fallida.
 
-**First demo to build:** Reduce a twenty-event authored run to the approval and effect events that reproduce a stale-approval violation.
+**Primera demostración a construir:** Reduce una ejecución creada para el curso de veinte eventos a los eventos de aprobación y efecto que reproducen una violación de aprobación obsoleta.
 
-**Languages:** Rust, Python
+**Lenguajes:** Rust, Python
 
-**Deliverable:** Temporal trace checker, dependency-preserving reducer and minimal replay bundle
+**Entregable:** Comprobador temporal de trazas, reductor que preserva dependencias y paquete mínimo de reproducción
 
-**Builds on:** [Agent Trace Debugger](agent-trace-debugger/), [Tool Call Firewall](tool-call-firewall/)
+**Se apoya en:** [Agent Trace Debugger](agent-trace-debugger/), [Tool Call Firewall](tool-call-firewall/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Normalize events and declared causal dependencies
-2. Check bounded temporal rules
-3. Minimize failures without breaking prerequisites
-4. Export the smallest reproducible violation
+1. Normalizar los eventos y las dependencias causales declaradas
+2. Comprobar reglas temporales acotadas
+3. Minimizar los fallos sin romper los prerrequisitos
+4. Exportar la violación reproducible más pequeña
 
-**Scope boundary:** Causal preservation depends on recorded dependencies and the supported rule language. A minimal trace is relative to the chosen reducer and replay oracle, not a proof of global minimality.
+**Límite de alcance:** La preservación causal depende de las dependencias registradas y del lenguaje de reglas admitido. Una traza mínima es relativa al reductor elegido y al oráculo de reproducción, no una prueba de minimalidad global.
 
 <a id="transactional-workspace-patch-broker"></a>
 
 ### Transactional Workspace Patch Broker
 
-Help concurrent coding agents avoid overwriting each other's files halfway through a multi-file change. Bind a patch bundle to content hashes, apply it to a private versioned workspace, run declared checks, and publish by switching one workspace pointer. Export a transaction API with conflict evidence and an explicit rollback journal.
+Ayuda a los agentes de programación concurrentes a evitar sobrescribir los archivos de otros a mitad de un cambio de varios archivos. Vincula un paquete de parches con hashes de contenido, lo aplica a un espacio de trabajo privado y versionado, ejecuta las comprobaciones declaradas y publica cambiando un único puntero del espacio de trabajo. Exporta una API de transacciones con evidencia de conflictos y un diario de reversión explícito.
 
-**Distinct focus:** Tiny Coding Agent teaches a coding loop; this project makes publication and conflicts explicit when several agents produce overlapping multi-file changes.
+**Enfoque distinto:** Tiny Coding Agent enseña un bucle de programación; este proyecto hace explícitas la publicación y los conflictos cuando varios agentes producen cambios solapados en varios archivos.
 
-**First demo to build:** Let two local workers propose overlapping edits and show one complete publication alongside the other worker's revision conflict.
+**Primera demostración a construir:** Haz que dos workers locales propongan ediciones solapadas y muestra una publicación completa junto al conflicto de revisión del otro worker.
 
-**Languages:** Rust, TypeScript
+**Lenguajes:** Rust, TypeScript
 
-**Deliverable:** Workspace transaction API, reviewable patch bundle and conflict/rollback journal
+**Entregable:** API de transacciones del espacio de trabajo, paquete de parches revisable y diario de conflictos y reversión
 
-**Builds on:** [Tiny Coding Agent](tiny-coding-agent/), [Sandbox Policy Planner](sandbox-ladder/)
+**Se apoya en:** [Tiny Coding Agent](tiny-coding-agent/), [Sandbox Policy Planner](sandbox-ladder/)
 
-Proposed milestones:
+Hitos propuestos:
 
-1. Bind a multi-file patch to its input revision
-2. Stage edits in a private versioned workspace
-3. Reject conflicts and run declared validation
-4. Publish a workspace pointer and record rollback
+1. Vincular un parche de varios archivos con su revisión de entrada
+2. Preparar las ediciones en un espacio de trabajo privado y versionado
+3. Rechazar conflictos y ejecutar la validación declarada
+4. Publicar un puntero del espacio de trabajo y registrar la reversión
 
-**Scope boundary:** Atomicity applies to the versioned workspace pointer and readers that honor it. Do not claim arbitrary multi-file writes into an existing checkout are atomic.
+**Límite de alcance:** La atomicidad se aplica al puntero versionado del espacio de trabajo y a los lectores que lo respetan. No afirmes que las escrituras arbitrarias de varios archivos en una copia de trabajo existente sean atómicas.

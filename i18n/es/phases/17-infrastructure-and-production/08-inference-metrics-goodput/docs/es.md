@@ -1,6 +1,6 @@
 # Métricas de inferencia — TTFT, TPOT, ITL, goodput, P99
 
-> Cinco métricas deciden si un despliegue de inferencia funciona. TTFT es prefill más cola más red. TPOT (a menudo reportado como ITL, aunque las herramientas no coinciden en si ITL cuenta el primer token) es el coste de decode limitado por memoria por token. La latencia de extremo a extremo es TTFT más TPOT por la longitud de salida. El throughput son los tokens por segundo agregados a través de la flota. Pero la que importa para el producto es el goodput — la fracción de peticiones que cumplieron todos los SLO simultáneamente. Un throughput alto con goodput bajo significa que estás procesando tokens que nunca llegan a tiempo a los usuarios. Números de referencia para Llama-3.1-8B-Instruct en TRT-LLM en 2026: TTFT medio 162 ms, TPOT medio 7,33 ms, E2E medio 1.093 ms. Reporta siempre P50, P90, P99 — nunca solo la media. Y cuidado con la trampa de medición: GenAI-Perf excluye TTFT del cálculo de ITL, LLMPerf lo incluye; dos herramientas dan cifras de TPOT distintas para la misma ejecución.
+> Cinco métricas deciden si un despliegue de inferencia funciona. TTFT es prefill más cola más red. TPOT (a menudo reportado como ITL, aunque las herramientas no coinciden en si ITL cuenta el primer token) es el coste de decode limitado por memoria por token. La latencia de extremo a extremo es TTFT más TPOT por la longitud de salida. El rendimiento son los tokens por segundo agregados a través de la flota. Pero la que importa para el producto es el goodput — la fracción de peticiones que cumplieron todos los SLO simultáneamente. Un rendimiento alto con goodput bajo significa que estás procesando tokens que nunca llegan a tiempo a los usuarios. Números de referencia para Llama-3.1-8B-Instruct en TRT-LLM en 2026: TTFT medio 162 ms, TPOT medio 7,33 ms, E2E medio 1.093 ms. Reporta siempre P50, P90, P99 — nunca solo la media. Y cuidado con la trampa de medición: GenAI-Perf excluye TTFT del cálculo de ITL, LLMPerf lo incluye; dos herramientas dan cifras de TPOT distintas para la misma ejecución.
 
 **Type:** Learn
 **Languages:** Python, TypeScript (stdlib, calculadora de percentiles de juguete y generador de informes de goodput)
@@ -9,14 +9,14 @@
 
 ## Objetivos de aprendizaje
 
-- Definir TTFT, TPOT, ITL, E2E, throughput y goodput con precisión y nombrar el componente que mide cada uno.
+- Definir TTFT, TPOT, ITL, E2E, rendimiento y goodput con precisión y nombrar el componente que mide cada uno.
 - Explicar por qué la media es la estadística equivocada para el serving de LLM y cómo leer P50/P90/P99.
 - Construir un SLO multi-restricción (p. ej. TTFT<500 ms AND TPOT<15 ms AND E2E<2 s) y calcular el goodput contra él.
 - Nombrar dos herramientas de benchmark que dan valores de TPOT distintos para la misma ejecución y explicar por qué.
 
 ## El problema
 
-"Nuestro throughput es de 15.000 tokens por segundo." ¿Y qué? Si el 40% de las peticiones superó los 2 segundos de extremo a extremo, los usuarios abandonaron la sesión. El throughput por sí solo no te dice si el producto funciona.
+"Nuestro rendimiento es de 15.000 tokens por segundo." ¿Y qué? Si el 40% de las peticiones superó los 2 segundos de extremo a extremo, los usuarios abandonaron la sesión. El rendimiento por sí solo no te dice si el producto funciona.
 
 La inferencia tiene múltiples ejes de latencia y cada uno falla de forma distinta. El prefill está limitado por cómputo y escala con la longitud del prompt. El decode está limitado por memoria y escala con el tamaño de batch. El retraso de cola es un problema operativo. La red es un problema de distancia física. Necesitas métricas distintas para cada uno, necesitas percentiles, y necesitas un único compuesto que diga "¿el usuario obtuvo lo que esperaba?" — eso es el goodput.
 
@@ -42,7 +42,7 @@ En el mismo stack de Llama-3.3-70B H100 con chunked prefill, el TPOT medio es ~7
 
 Para salidas largas (>500 tokens), E2E está dominado por TPOT. Para salidas cortas con prompts largos, E2E está dominado por TTFT. Reporta E2E condicionado a la longitud de salida.
 
-### Throughput
+### Rendimiento
 
 `throughput = total_output_tokens / elapsed_time`
 
@@ -52,7 +52,7 @@ Métrica agregada. Te dice la eficiencia de la flota. No te dice la salud de las
 
 `goodput = fraction of requests meeting (TTFT <= a) AND (TPOT <= b) AND (E2E <= c)`
 
-El SLO es multi-restricción. Una petición es "buena" solo si se cumplió cada restricción. El goodput es la proporción. Algunos papers y dashboards reportan el goodput como una tasa en su lugar: peticiones por segundo que cumplen todos los SLO. Multiplica la proporción por la tasa de peticiones para convertir. Alto throughput con 60% de goodput es un fallo. Menor throughput con 99% de goodput es el objetivo.
+El SLO es multi-restricción. Una petición es "buena" solo si se cumplió cada restricción. El goodput es la proporción. Algunos papers y dashboards reportan el goodput como una tasa en su lugar: peticiones por segundo que cumplen todos los SLO. Multiplica la proporción por la tasa de peticiones para convertir. Alto rendimiento con 60% de goodput es un fallo. Menor rendimiento con 99% de goodput es el objetivo.
 
 En 2026, el goodput es la métrica usada en las presentaciones a MLPerf Inference v6.0 y en el seguimiento interno de SLA en proveedores de plataformas de IA.
 
@@ -112,7 +112,7 @@ La máquina [Dentro de una GPU de serving de LLM](https://aiengineeringfromscrat
 
 ## Lánzalo
 
-Esta lección produce `outputs/skill-slo-goodput-gate.md`. Dada una carga de trabajo y un SLO, produce una receta de benchmark lista para CI/CD que condiciona los despliegues al goodput en lugar del throughput.
+Esta lección produce `outputs/skill-slo-goodput-gate.md`. Dada una carga de trabajo y un SLO, produce una receta de benchmark lista para CI/CD que condiciona los despliegues al goodput en lugar del rendimiento.
 
 ## Ejercicios
 
@@ -130,7 +130,7 @@ Esta lección produce `outputs/skill-slo-goodput-gate.md`. Dada una carga de tra
 | TPOT | "tiempo por token de salida" | Coste de decode limitado por memoria por token después del primero |
 | ITL | "latencia entre tokens" | Igual que TPOT en la mayoría de las herramientas (no en todas — ver GenAI-Perf) |
 | E2E | "extremo a extremo" | TTFT + TPOT * output_len; más la red del lado de la respuesta |
-| Throughput | "tok/s" | Eficiencia de la flota; inútil sin percentiles de latencia |
+| Rendimiento | "tok/s" | Eficiencia de la flota; inútil sin percentiles de latencia |
 | Goodput | "tasa de SLO cumplidos" | Fracción de peticiones que cumplen todas las restricciones del SLO simultáneamente |
 | P99 | "cola" | Latencia del peor caso 1 entre 100; la métrica de la experiencia de usuario |
 | SLO multi-restricción | "la conjunta" | AND de los tres límites de latencia; una petición falla si se incumple cualquiera |

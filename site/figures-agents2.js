@@ -7,6 +7,8 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   function arrowDefs() {
     var marker = svgEl('marker', { id: 'lf-a2-arrow', viewBox: '0 0 8 8', refX: '7', refY: '4', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' }, [
@@ -42,36 +44,36 @@
       svg.appendChild(arrowDefs());
       var i;
       // ReWOO row: one planner, then a worker runs the whole plan
-      svg.appendChild(label(W / 2, 16, 'ReWOO: plan once, then execute', 'var(--blueprint,#3553ff)', '11'));
-      svg.appendChild(box(18, 30, 90, 34, 'PLANNER', true));
+      svg.appendChild(label(W / 2, 16, 'ReWOO: planear una vez, luego ejecutar', 'var(--blueprint,#3553ff)', '11'));
+      svg.appendChild(box(18, 30, 90, 34, 'PLANIFICADOR', true));
       var plX = 130;
       for (i = 0; i < n; i++) {
         var bx = plX + i * ((W - plX - 18) / n);
-        svg.appendChild(box(bx, 30, (W - plX - 18) / n - 8, 34, 'call ' + (i + 1), false));
+        svg.appendChild(box(bx, 30, (W - plX - 18) / n - 8, 34, 'llamada ' + (i + 1), false));
         if (i === 0) { svg.appendChild(arrow(108, 47, bx, 47)); }
         else { svg.appendChild(arrow(bx - 8, 47, bx, 47)); }
       }
       // ReAct row: interleaved think/act/observe, one LLM call per action
-      svg.appendChild(label(W / 2, 120, 'ReAct: interleave a model call per step', 'var(--warn,#b8870f)', '11'));
+      svg.appendChild(label(W / 2, 120, 'ReAct: intercalar una llamada al modelo por paso', 'var(--warn,#b8870f)', '11'));
       var rx = 18, ry = 134;
       for (i = 0; i < n; i++) {
         svg.appendChild(box(rx, ry, 58, 30, 'LLM', false));
         svg.appendChild(arrow(rx + 58, ry + 15, rx + 78, ry + 15));
-        svg.appendChild(box(rx + 78, ry, 42, 30, 'act', false));
+        svg.appendChild(box(rx + 78, ry, 42, 30, 'actuar', false));
         if (i < n - 1) { svg.appendChild(arrow(rx + 120, ry + 15, rx + 138, ry + 15)); }
         rx += 138;
         if (rx > W - 120) { rx = 18; ry += 40; }
       }
       var rewooCalls = 1;
       var reactCalls = n;
-      meta.textContent = 'ReWOO uses ' + rewooCalls + ' planning call for ' + n + ' tools; ReAct uses ' + reactCalls + ' model calls, one before each tool';
-      formula.textContent = 'ReWOO model calls = 1 (plan) + 1 (solve) = 2  vs  ReAct model calls = ' + n + '  ->  2 total vs ' + n + ', but ReWOO front-loads the context once';
+      meta.textContent = 'ReWOO usa ' + rewooCalls + ' llamada de planeación para ' + n + ' herramientas; ReAct usa ' + reactCalls + ' llamadas al modelo, una antes de cada herramienta';
+      formula.textContent = 'llamadas al modelo de ReWOO = 1 (plan) + 1 (resolver) = 2  vs  llamadas al modelo de ReAct = ' + n + '  ->  2 total vs ' + n + ', pero ReWOO carga el contexto al inicio una vez';
     };
-    var grid = el('div', {}, [LF.slider(state, 'steps', 'tool calls in the plan', 2, 6, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'steps', 'llamadas a herramientas en el plan', 2, 6, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['REWOO PLAN-EXECUTE']), el('span', {}, ['drag the plan size'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['REWOO PLAN-EJECUCIÓN']), el('span', {}, ['arrastra el tamaño del plan'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['ReWOO separates reasoning from observation. A planner writes the full chain of tool calls in one pass, then a worker executes them without calling the model again between steps. ReAct instead invokes the model before every action, re-reading the whole growing trajectory each time, which costs more tokens as the run gets longer.'])
+      el('div', { class: 'lf-cap' }, ['ReWOO separa el razonamiento de la observación. Un planificador escribe la cadena completa de llamadas a herramientas en una pasada, luego un trabajador las ejecuta sin volver a llamar al modelo entre pasos. ReAct en cambio invoca al modelo antes de cada acción, releyendo toda la trayectoria creciente cada vez, lo que cuesta más tokens conforme la ejecución se alarga.'])
     ]));
     state._render();
   }
@@ -121,18 +123,18 @@
         lastBest = ranked[0];
       }
       var explored = totalNodes - 1;
-      meta.textContent = explored + ' thoughts explored across ' + depth + ' levels  ·  beam keeps the top ' + Math.min(state.beam, b) + ' per level (blue), prunes the rest';
-      formula.textContent = 'breadth ' + b + ' x depth ' + depth + ' = up to ' + Math.pow(b, depth) + ' leaves; beam search caps the frontier at ' + Math.min(state.beam, b) + ' to stay tractable';
+      meta.textContent = explored + ' pensamientos explorados en ' + depth + ' niveles  ·  beam conserva los ' + Math.min(state.beam, b) + ' mejores por nivel (azul), poda el resto';
+      formula.textContent = 'anchura ' + b + ' x profundidad ' + depth + ' = hasta ' + Math.pow(b, depth) + ' hojas; la búsqueda beam limita el frente a ' + Math.min(state.beam, b) + ' para mantenerse manejable';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      LF.slider(state, 'breadth', 'breadth (thoughts per node)', 2, 4, 1),
-      LF.slider(state, 'depth', 'depth (reasoning steps)', 1, 4, 1),
-      LF.slider(state, 'beam', 'beam width kept', 1, 4, 1)
+      LF.slider(state, 'breadth', 'anchura (pensamientos por nodo)', 2, 4, 1),
+      LF.slider(state, 'depth', 'profundidad (pasos de razonamiento)', 1, 4, 1),
+      LF.slider(state, 'beam', 'anchura de beam conservada', 1, 4, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TREE OF THOUGHTS']), el('span', {}, ['drag breadth and depth'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TREE OF THOUGHTS']), el('span', {}, ['arrastra la anchura y la profundidad'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Tree of Thoughts turns a single chain into a search. At each step the model proposes several candidate thoughts; a scorer ranks them and a beam keeps only the best few to expand. Pruning the weak branches is what makes the exponential tree affordable while still letting the agent backtrack from a bad line of reasoning.'])
+      el('div', { class: 'lf-cap' }, ['Tree of Thoughts convierte una cadena única en una búsqueda. En cada paso el modelo propone varios pensamientos candidatos; un puntuador los ordena y un beam conserva solo los mejores para expandir. Podar las ramas débiles es lo que hace asequible el árbol exponencial mientras permite al agente retroceder de una línea de razonamiento mala.'])
     ]));
     state._render();
   }
@@ -153,7 +155,7 @@
       var n = state.iters;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.appendChild(svgEl('line', { x1: PAD, y1: py(94), x2: W - PAD, y2: py(94), stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
-      svg.appendChild(label(W - PAD - 30, py(94) - 6, 'ceiling', 'var(--ink-mute,#777)', '9'));
+      svg.appendChild(label(W - PAD - 30, py(94) - 6, 'techo', 'var(--ink-mute,#777)', '9'));
       var d = '', k;
       for (k = 0; k <= IMAX; k++) { d += (k ? 'L' : 'M') + px(k).toFixed(1) + ' ' + py(quality(k)).toFixed(1) + ' '; }
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--rule-soft,#ccc)', 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }));
@@ -161,16 +163,16 @@
         svg.appendChild(svgEl('circle', { cx: px(k), cy: py(quality(k)), r: k === n ? '5' : '3.5', fill: 'var(--blueprint,#3553ff)' }));
       }
       var q = quality(n), gain = quality(n) - quality(n - 1 < 0 ? 0 : n - 1);
-      num.innerHTML = q.toFixed(1) + ' <small>/ 100 quality</small>';
-      meta.textContent = n === 0 ? 'first draft, no self-critique yet'
-        : 'iteration ' + n + ' gained +' + (n >= 1 ? (quality(n) - quality(n - 1)).toFixed(1) : '0') + ' points  ·  ' + (n >= 4 ? 'returns have flattened, stop refining' : 'still improving');
-      formula.textContent = 'each pass: critique own output -> revise.  gain_k = ceiling - draft shrinks geometrically, so quality plateaus';
+      num.innerHTML = esNum(q.toFixed(1)) + ' <small>/ 100 calidad</small>';
+      meta.textContent = n === 0 ? 'primer borrador, aún sin autocrítica'
+        : 'la iteración ' + n + ' ganó +' + (n >= 1 ? esNum((quality(n) - quality(n - 1)).toFixed(1)) : '0') + ' puntos  ·  ' + (n >= 4 ? 'los rendimientos se aplanaron, deja de refinar' : 'aún mejora');
+      formula.textContent = 'cada pasada: critica la propia salida -> revisa.  gain_k = techo - borrador se reduce geométricamente, así que la calidad se aplana';
     };
-    var grid = el('div', {}, [LF.slider(state, 'iters', 'refinement iterations', 0, IMAX, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'iters', 'iteraciones de refinamiento', 0, IMAX, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SELF-REFINE']), el('span', {}, ['drag the iterations'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SELF-REFINE']), el('span', {}, ['arrastra las iteraciones'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Self-Refine has one model write an answer, critique its own work, and revise, looping the output back as input. The first few passes catch the obvious flaws and gain the most; later passes find less to fix, so quality climbs toward a ceiling and flattens. The skill is knowing when extra iterations stop paying for their tokens.'])
+      el('div', { class: 'lf-cap' }, ['Self-Refine tiene a un modelo escribir una respuesta, criticar su propio trabajo y revisar, devolviendo la salida como entrada. Las primeras pasadas atrapan los defectos obvios y ganan más; las posteriores encuentran menos que corregir, así que la calidad sube hacia un techo y se aplana. La destreza es saber cuándo las iteraciones extra dejan de pagar sus tokens.'])
     ]));
     state._render();
   }
@@ -183,21 +185,21 @@
     var meta = el('div', { class: 'lf-meta' });
     var formula = el('div', { class: 'lf-formula' });
     var CORE = 4; // fixed core slots
-    var archival = ['proj specs', 'api keys note', 'user prefs', 'past bug', 'design doc', 'meeting log', 'schema v2', 'todo list'];
+    var archival = ['specs de proyecto', 'nota de claves api', 'prefs de usuario', 'bug pasado', 'doc de diseño', 'log de reuniones', 'esquema v2', 'lista de tareas'];
     state._render = function () {
       var paged = state.paged;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.appendChild(arrowDefs());
       // context window column (core memory, fixed)
-      svg.appendChild(label(110, 18, 'context window', 'var(--blueprint,#3553ff)', '11'));
+      svg.appendChild(label(110, 18, 'ventana de contexto', 'var(--blueprint,#3553ff)', '11'));
       var cy = 30, slot;
       for (slot = 0; slot < CORE; slot++) {
         var filled = slot < paged;
-        svg.appendChild(box(40, cy, 140, 38, filled ? archival[slot] : 'free slot', filled));
+        svg.appendChild(box(40, cy, 140, 38, filled ? archival[slot] : 'espacio libre', filled));
         cy += 46;
       }
       // archival store (unbounded)
-      svg.appendChild(label(400, 18, 'archival store (unbounded)', 'var(--ink-mute,#777)', '11'));
+      svg.appendChild(label(400, 18, 'almacén de archivo (ilimitado)', 'var(--ink-mute,#777)', '11'));
       var ax = 320, ay = 30, j;
       for (j = 0; j < archival.length; j++) {
         var inCtx = j < paged;
@@ -208,15 +210,15 @@
         }
       }
       svg.appendChild(arrow(186, 120, 314, 120, '5 4'));
-      svg.appendChild(label(250, 112, 'page in / out', 'var(--ink-soft,#555)', '9'));
-      meta.textContent = paged + ' of ' + CORE + ' core slots filled  ·  ' + (archival.length - paged) + ' items stay in archival until retrieved (outlined = currently paged in)';
-      formula.textContent = 'core memory is fixed and always in context; archival is unbounded on disk.  agent pages relevant items in and evicts stale ones to respect the window';
+      svg.appendChild(label(250, 112, 'paginar dentro / fuera', 'var(--ink-soft,#555)', '9'));
+      meta.textContent = paged + ' de ' + CORE + ' ranuras núcleo llenas  ·  ' + (archival.length - paged) + ' elementos quedan en archivo hasta recuperarse (contorno = actualmente dentro)';
+      formula.textContent = 'la memoria núcleo es fija y siempre está en contexto; el archivo es ilimitado en disco.  el agente pagina elementos relevantes hacia dentro y desaloja los obsoletos para respetar la ventana';
     };
-    var grid = el('div', {}, [LF.slider(state, 'paged', 'items paged into core', 0, 4, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'paged', 'elementos dentro del núcleo', 0, 4, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MEMORY BLOCKS']), el('span', {}, ['drag what is paged in'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BLOQUES DE MEMORIA']), el('span', {}, ['arrastra lo que está dentro'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Structured agent memory splits a fixed core block that always sits in the context window from an unbounded archival store on disk. The agent reads and writes its own memory: when core fills, it summarizes or evicts the least relevant items into archival and pages others back in on demand. This is how an agent keeps an effectively limitless history inside a finite window.'])
+      el('div', { class: 'lf-cap' }, ['La memoria estructurada del agente separa un bloque núcleo fijo que siempre está en la ventana de contexto de un almacén de archivo ilimitado en disco. El agente lee y escribe su propia memoria: cuando el núcleo se llena, resume o desaloja los elementos menos relevantes al archivo y paginar de vuelta otros bajo demanda. Así el agente conserva un historial aparentemente ilimitado dentro de una ventana finita.'])
     ]));
     state._render();
   }
@@ -247,15 +249,15 @@
         if (active) { svg.appendChild(label(PAD + i * bw + bw / 2, H - PAD - h - 5, String(sizes[i]), 'var(--blueprint,#3553ff)', '10')); }
         svg.appendChild(label(PAD + i * bw + bw / 2, H - PAD + 14, 'ep' + (i + 1), 'var(--ink-mute,#777)', '9'));
       }
-      svg.appendChild(label(W / 2, 16, 'skills in the library after each episode', 'var(--ink-soft,#555)', '11'));
-      meta.textContent = 'episode ' + ep + ': library holds ' + libSize + ' reusable skills  ·  this run reused ' + reusePerEp[ep - 1] + ' existing skills before writing new ones';
-      formula.textContent = 'each solved task is distilled into a named, reusable skill.  later tasks are solved by composing skills already in the library, so the curve compounds';
+      svg.appendChild(label(W / 2, 16, 'skills en la biblioteca tras cada episodio', 'var(--ink-soft,#555)', '11'));
+      meta.textContent = 'episodio ' + ep + ': la biblioteca guarda ' + libSize + ' skills reutilizables  ·  esta corrida reusó ' + reusePerEp[ep - 1] + ' skills existentes antes de escribir nuevas';
+      formula.textContent = 'cada tarea resuelta se destila en una skill con nombre y reutilizable.  las tareas posteriores se resuelven componiendo skills ya en la biblioteca, así que la curva se acumula';
     };
-    var grid = el('div', {}, [LF.slider(state, 'episodes', 'episodes completed', 1, 8, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'episodes', 'episodios completados', 1, 8, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['VOYAGER SKILL LIBRARY']), el('span', {}, ['drag the episodes'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BIBLIOTECA DE SKILLS VOYAGER']), el('span', {}, ['arrastra los episodios'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A lifelong agent turns each solved task into a named, reusable skill and stores it. As episodes accumulate, the library grows, and later tasks are solved faster by composing skills already on the shelf instead of starting from scratch. The capability compounds: every success makes the next problem cheaper.'])
+      el('div', { class: 'lf-cap' }, ['Un agente de por vida convierte cada tarea resuelta en una skill con nombre y reutilizable y la almacena. Conforme se acumulan episodios, la biblioteca crece, y las tareas posteriores se resuelven más rápido componiendo skills ya en el estante en vez de empezar de cero. La capacidad se acumula: cada éxito abarata el siguiente problema.'])
     ]));
     state._render();
   }
@@ -310,13 +312,13 @@
       var keys = ['query', 'docs', 'draft', 'grade'], lines = [];
       keys.forEach(function (k) { if (st[k] !== undefined) lines.push(k + ': ' + st[k]); });
       stateOut.appendChild(document.createTextNode('state = { ' + lines.join(',  ') + ' }'));
-      meta.textContent = 'step ' + (s + 1) + ' of ' + walk.length + ': node "' + nodes[cur].label + '" ran  ·  ' + (walk[s] === 4 ? 'grade failed, conditional edge loops back to rewrite' : nodes[cur].label === 'grade' ? 'a conditional edge branches on the grade' : 'state object updated and passed to the next node');
+      meta.textContent = 'paso ' + (s + 1) + ' de ' + walk.length + ': el nodo "' + nodes[cur].label + '" corrió  ·  ' + (walk[s] === 4 ? 'la calificación falló, la arista condicional regresa a rewrite' : nodes[cur].label === 'grade' ? 'una arista condicional depende de la calificación' : 'objeto de estado actualizado y pasado al siguiente nodo');
     };
-    var grid = el('div', {}, [LF.slider(state, 'step', 'step through the graph', 0, 6, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'step', 'avanza por el grafo', 0, 6, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['STATEFUL GRAPH']), el('span', {}, ['drag to step through'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['GRAFO CON ESTADO']), el('span', {}, ['arrastra para avanzar'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [stateOut]), meta])]),
-      el('div', { class: 'lf-cap' }, ['A stateful graph models an agent as nodes connected by edges, threading one shared state object through every node. Each node reads the state, does its work, and writes back. Conditional edges branch on the state, so a failed grade can loop back to rewrite instead of finishing. The graph makes control flow explicit and the state inspectable at every step.'])
+      el('div', { class: 'lf-cap' }, ['Un grafo con estado modela un agente como nodos conectados por aristas, hilando un objeto de estado compartido por cada nodo. Cada nodo lee el estado, hace su trabajo y escribe de vuelta. Las aristas condicionales ramifican según el estado, así que una calificación fallida puede regresar a rewrite en vez de terminar. El grafo hace explícito el flujo de control y el estado es inspeccionable en cada paso.'])
     ]));
     state._render();
   }
@@ -343,7 +345,7 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       // shared-answer line
       svg.appendChild(svgEl('line', { x1: PAD, y1: py(TRUTH), x2: W - PAD - 40, y2: py(TRUTH), stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
-      svg.appendChild(label(W - PAD - 18, py(TRUTH) + 3, 'answer', 'var(--ink-mute,#777)', '9'));
+      svg.appendChild(label(W - PAD - 18, py(TRUTH) + 3, 'respuesta', 'var(--ink-mute,#777)', '9'));
       function track(fn, st) {
         var d = '', r; for (r = 0; r <= RMAX; r++) { d += (r ? 'L' : 'M') + px(r).toFixed(1) + ' ' + py(fn(r)).toFixed(1) + ' '; }
         svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: st, 'stroke-width': '1.4', 'stroke-dasharray': '4 3', opacity: '0.5' }));
@@ -355,18 +357,18 @@
         svg.appendChild(svgEl('circle', { cx: px(r), cy: py(posA(r)), r: r === n ? '5' : '3', fill: 'var(--blueprint,#3553ff)' }));
         svg.appendChild(svgEl('circle', { cx: px(r), cy: py(posB(r)), r: r === n ? '5' : '3', fill: 'var(--warn,#b8870f)' }));
       }
-      svg.appendChild(label(PAD + 20, py(posA(0)) - 8, 'agent A', 'var(--blueprint,#3553ff)', '9'));
-      svg.appendChild(label(PAD + 20, py(posB(0)) + 14, 'agent B', 'var(--warn,#b8870f)', '9'));
+      svg.appendChild(label(PAD + 20, py(posA(0)) - 8, 'agente A', 'var(--blueprint,#3553ff)', '9'));
+      svg.appendChild(label(PAD + 20, py(posB(0)) + 14, 'agente B', 'var(--warn,#b8870f)', '9'));
       var gap = Math.abs(posA(n) - posB(n));
-      num.innerHTML = acc(n).toFixed(0) + ' <small>% accuracy</small>';
-      meta.textContent = 'round ' + n + ': positions differ by ' + (gap * 100).toFixed(0) + ' points  ·  ' + (gap < 0.06 ? 'agents have converged' : n >= 4 ? 'gains have flattened, extra rounds rarely help' : 'still converging');
-      formula.textContent = 'each round, agents read the other transcript and update.  convergence is geometric, so accuracy rises with diminishing returns';
+      num.innerHTML = acc(n).toFixed(0) + ' <small>% de exactitud</small>';
+      meta.textContent = 'ronda ' + n + ': las posiciones difieren por ' + (gap * 100).toFixed(0) + ' puntos  ·  ' + (gap < 0.06 ? 'los agentes han convergido' : n >= 4 ? 'las ganancias se aplanaron, rondas extra rara vez ayudan' : 'aún convergiendo');
+      formula.textContent = 'en cada ronda, los agentes leen la transcripción del otro y actualizan.  la convergencia es geométrica, así que la exactitud sube con rendimientos decrecientes';
     };
-    var grid = el('div', {}, [LF.slider(state, 'rounds', 'debate rounds', 0, RMAX, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'rounds', 'rondas de debate', 0, RMAX, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MULTI-AGENT DEBATE']), el('span', {}, ['drag the rounds'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DEBATE MULTIAGENTE']), el('span', {}, ['arrastra las rondas'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['In debate, several agents answer independently, then read each other transcripts and revise across rounds. Disagreement forces each to defend or correct its reasoning, and the positions usually converge toward a better shared answer. The first one or two rounds capture most of the accuracy gain; beyond that the agents agree and extra rounds mostly burn tokens.'])
+      el('div', { class: 'lf-cap' }, ['En el debate, varios agentes responden de forma independiente, luego leen las transcripciones mutuas y revisan a través de rondas. El desacuerdo obliga a cada uno a defender o corregir su razonamiento, y las posiciones usualmente convergen hacia una mejor respuesta compartida. La primera o dos rondas capturan la mayor ganancia de exactitud; más allá los agentes coinciden y las rondas extra queman tokens.'])
     ]));
     state._render();
   }
@@ -394,7 +396,7 @@
         svg.appendChild(dot(sx, sy, true));
         for (k = 0; k < N; k++) { svg.appendChild(dot(workers[k].x, workers[k].y, false)); }
         svg.appendChild(label(sx, sy - 16, 'supervisor', 'var(--blueprint,#3553ff)', '10'));
-        formula.textContent = 'one supervisor routes to N workers: ' + N + ' edges, O(N).  central planning, single point of control and failure';
+        formula.textContent = 'un supervisor enruta a N trabajadores: ' + N + ' aristas, O(N).  planeación central, punto único de control y de fallo';
       } else if (state.pat === 'swarm') {
         var pts = [], a;
         for (i = 0; i < N; i++) { a = -Math.PI / 2 + 2 * Math.PI * i / N; pts.push({ x: W / 2 + 80 * Math.cos(a), y: 110 + 70 * Math.sin(a) }); }
@@ -403,7 +405,7 @@
           edges++;
         } }
         for (i = 0; i < N; i++) { svg.appendChild(dot(pts[i].x, pts[i].y, false)); }
-        formula.textContent = 'peers hand off directly: ' + edges + ' edges, O(N^2).  no central bottleneck, but coordination cost grows fast';
+        formula.textContent = 'los pares se traspasan directamente: ' + edges + ' aristas, O(N^2).  sin cuello de botella central, pero el costo de coordinación crece rápido';
       } else {
         // hierarchical: root -> 2 mids -> leaves
         var rootX = W / 2, rootY = 30;
@@ -421,18 +423,18 @@
           }
           svg.appendChild(dot(m.x, m.y, false));
         });
-        svg.appendChild(label(rootX, rootY - 14, 'root', 'var(--blueprint,#3553ff)', '10'));
-        formula.textContent = 'tree of supervisors: ' + edges + ' edges, depth-limited fan-out.  delegation scales but adds latency per layer';
+        svg.appendChild(label(rootX, rootY - 14, 'raíz', 'var(--blueprint,#3553ff)', '10'));
+        formula.textContent = 'árbol de supervisores: ' + edges + ' aristas, fan-out limitado por profundidad.  la delegación escala pero añade latencia por capa';
       }
-      meta.textContent = 'pattern "' + state.pat + '"  ·  ' + edges + ' coordination edges among ' + (state.pat === 'hierarchical' ? '7' : N) + ' agents';
+      meta.textContent = 'patrón "' + (state.pat === 'hierarchical' ? 'jerárquico' : state.pat === 'swarm' ? 'enjambre' : 'supervisor') + '"  ·  ' + edges + ' aristas de coordinación entre ' + (state.pat === 'hierarchical' ? '7' : N) + ' agentes';
     };
-    var grid = el('div', {}, [LF.select(state, 'pat', 'orchestration pattern', [
-      ['supervisor', 'supervisor'], ['swarm (peer-to-peer)', 'swarm'], ['hierarchical', 'hierarchical']
+    var grid = el('div', {}, [LF.select(state, 'pat', 'patrón de orquestación', [
+      ['supervisor', 'supervisor'], ['enjambre (par a par)', 'swarm'], ['jerárquico', 'hierarchical']
     ])]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ORCHESTRATION PATTERN']), el('span', {}, ['pick a topology'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PATRÓN DE ORQUESTACIÓN']), el('span', {}, ['elige una topología'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The three common multi-agent topologies trade control for resilience. A supervisor centralizes routing in O(N) edges but is a single point of failure. A peer-to-peer swarm has no bottleneck yet pays O(N squared) coordination cost. A hierarchy delegates through layers of supervisors, scaling fan-out at the price of added latency per level. The right choice depends on how much the agents must talk to each other.'])
+      el('div', { class: 'lf-cap' }, ['Las tres topologías multiagente comunes intercambian control por resiliencia. Un supervisor centraliza el ruteo en O(N) aristas pero es un punto único de fallo. Un enjambre par a par no tiene cuello de botella pero paga costo de coordinación O(N al cuadrado). Una jerarquía delega por capas de supervisores, escalando el fan-out al precio de latencia añadida por nivel. La elección correcta depende de cuánto deben hablarse los agentes.'])
     ]));
     state._render();
   }

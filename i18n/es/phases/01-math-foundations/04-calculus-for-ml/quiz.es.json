@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué te dice la derivada de una función en un punto?",
+      "options": [
+        "El valor máximo que puede alcanzar la función",
+        "El área bajo la función hasta ese punto",
+        "La tasa de cambio (pendiente) de la función en ese punto",
+        "El valor de la función en ese punto"
+      ],
+      "correct": 2,
+      "explanation": "La derivada f'(x) mide cuánto cambia la salida por cada unidad de cambio de la entrada. Geométricamente, es la pendiente de la recta tangente en ese punto."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué es un gradiente en el contexto del aprendizaje automático?",
+      "options": [
+        "La diferencia entre los valores predichos y los reales",
+        "Una medida de la precisión del modelo",
+        "Un vector de todas las derivadas parciales que apunta en la dirección de mayor ascenso",
+        "La tasa de aprendizaje utilizada durante el entrenamiento"
+      ],
+      "correct": 2,
+      "explanation": "El gradiente reúne todas las derivadas parciales en un solo vector. Apunta en la dirección que aumenta la función más rápido. Para minimizar la pérdida, te mueves en dirección opuesta al gradiente."
+    },
+    {
+      "stage": "post",
+      "question": "En el descenso de gradiente, ¿qué logra la regla de actualización 'w = w - lr * dL/dw'?",
+      "options": [
+        "Normaliza el peso para que tenga magnitud 1",
+        "Aumenta la pérdida para probar la robustez del modelo",
+        "Restablece el peso a su valor inicial menos el gradiente",
+        "Ajusta cada peso en la dirección que reduce la pérdida, escalado por la tasa de aprendizaje"
+      ],
+      "correct": 3,
+      "explanation": "dL/dw te indica en qué dirección aumenta la pérdida. Restarla (multiplicada por la tasa de aprendizaje) mueve el peso en la dirección que disminuye la pérdida. Esto se repite para cada peso del modelo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué no se puede aplicar directamente el método de Newton (que usa la matriz hessiana) a redes neuronales con millones de parámetros?",
+      "options": [
+        "El método de Newton converge demasiado lentamente para redes profundas",
+        "La matriz hessiana es una matriz de N x N, que requiere O(N^2) de almacenamiento y O(N^3) de cómputo por paso, lo cual es inviable para millones de parámetros",
+        "El método de Newton requiere derivadas analíticas que no se pueden calcular para redes neuronales",
+        "El método de Newton solo funciona para funciones convexas"
+      ],
+      "correct": 1,
+      "explanation": "Para N=1 millón de parámetros, la matriz hessiana tiene 1 billón de entradas. Calcularla e invertirla es imposible. Por eso usamos métodos de primer orden (SGD, Adam) que aproximan la información de segundo orden a bajo costo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la aproximación numérica (diferencia central) de f'(x)?",
+      "options": [
+        "(f(x+h) - f(x)) / h",
+        "f(x) * h",
+        "(f(x+h) - f(x-h)) / (2*h)",
+        "f(x+h) / h"
+      ],
+      "correct": 2,
+      "explanation": "La diferencia central (f(x+h) - f(x-h)) / (2h) es más precisa que la diferencia hacia adelante porque promedia la pendiente a ambos lados de x, cancelando el término de error principal."
+    }
+  ]
+}

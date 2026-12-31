@@ -1,6 +1,6 @@
 # Self-Refine y CRITIC: mejora iterativa de las salidas
 
-> Self-Refine (Madaan et al., 2023) usa un único LLM en tres roles — generar, dar feedback, refinar — en un bucle. Ganancia media: +20 puntos absolutos en 7 tareas. CRITIC (Gou et al., 2023) refuerza el paso de feedback al enrutar la verificación a través de herramientas externas. En 2026 este patrón viene incluido en todos los frameworks como "evaluator-optimizer" (Anthropic) o como un bucle de guardrails (OpenAI Agents SDK).
+> Self-Refine (Madaan et al., 2023) usa un único LLM en tres roles — generar, dar feedback, refinar — en un bucle. Ganancia media: +20 puntos absolutos en 7 tareas. CRITIC (Gou et al., 2023) refuerza el paso de feedback al enrutar la verificación a través de herramientas externas. En 2026 este patrón viene incluido en todos los frameworks como "evaluator-optimizer" (Anthropic) o como un bucle de salvaguardas (OpenAI Agents SDK).
 
 **Type:** Build
 **Languages:** Python (stdlib), TypeScript
@@ -12,7 +12,7 @@
 - Enunciar los tres prompts de Self-Refine (generar, feedback, refinar) y explicar por qué el historial es importante para el prompt de refine.
 - Explicar la idea clave de CRITIC: los LLM no son fiables en la autoverificación sin anclaje externo.
 - Implementar un bucle Self-Refine con la stdlib, con historial y con un verificador externo opcional.
-- Mapear este patrón al flujo de trabajo "evaluator-optimizer" de Anthropic y a los output guardrails del OpenAI Agents SDK.
+- Mapear este patrón al flujo de trabajo "evaluator-optimizer" de Anthropic y a las salvaguardas de salida del OpenAI Agents SDK.
 
 ## El problema
 
@@ -59,7 +59,7 @@ Cifra principal: CRITIC supera a Self-Refine en tareas fácticas porque la crít
 
 Dos formas habituales:
 
-1. **El verificador pasa.** Una prueba externa devuelve éxito. Es la opción preferible cuando está disponible (tests unitarios, comprobador de tipos, aserción de guardrail).
+1. **El verificador pasa.** Una prueba externa devuelve éxito. Es la opción preferible cuando está disponible (tests unitarios, comprobador de tipos, aserción de salvaguarda).
 2. **No se emite feedback.** El modelo dice "la salida está bien". Más barato pero poco fiable; combinar con un límite máximo de iteraciones.
 
 Por defecto en 2026: combinarlas. "Parar si el verificador pasa O el modelo dice que está bien Y las iteraciones >= 2 O las iteraciones >= max_iterations."
@@ -73,9 +73,9 @@ El post de diciembre de 2024 de Anthropic nombra este patrón como uno de los ci
 
 Se itera hasta que el evaluator aprueba. Esto es Self-Refine/CRITIC en el encuadre de Anthropic. El detalle de ingeniería crítico que añade Anthropic: los prompts del evaluator y del optimizer deben ser sustancialmente diferentes para que el modelo no se limite a dar el visto bueno.
 
-### Output guardrails del OpenAI Agents SDK
+### Salvaguardas de salida del OpenAI Agents SDK
 
-El OpenAI Agents SDK incluye este patrón como "output guardrails". Un guardrail es un validador que se ejecuta sobre la salida final de un agente. Si el guardrail se dispara (lanza `OutputGuardrailTripwireTriggered`), la salida se rechaza y el agente puede reintentar. Los guardrails pueden llamar a herramientas (al estilo CRITIC) o ser funciones puras (al estilo Self-Refine).
+El OpenAI Agents SDK incluye este patrón como "output guardrails". Una salvaguarda es un validador que se ejecuta sobre la salida final de un agente. Si la salvaguarda se dispara (lanza `OutputGuardrailTripwireTriggered`), la salida se rechaza y el agente puede reintentar. Las salvaguardas pueden llamar a herramientas (al estilo CRITIC) o ser funciones puras (al estilo Self-Refine).
 
 ### Errores típicos en 2026
 
@@ -110,7 +110,7 @@ Compara las ejecuciones con Self-Refine y con CRITIC. CRITIC detecta un error f�
 
 ## Úsalo
 
-El evaluator-optimizer de Anthropic es este patrón en un lenguaje amigable para Claude. Los output guardrails del OpenAI Agents SDK tienen forma de CRITIC (los guardrails pueden llamar a herramientas). LangGraph incluye un nodo de reflexión que se lee como Self-Refine. Gemini 2.5 Computer Use de Google añade un evaluador de seguridad por paso que es una variante de CRITIC: cada acción se verifica antes de confirmarse.
+El evaluator-optimizer de Anthropic es este patrón en un lenguaje amigable para Claude. Las salvaguardas de salida del OpenAI Agents SDK tienen forma de CRITIC (las salvaguardas pueden llamar a herramientas). LangGraph incluye un nodo de reflexión que se lee como Self-Refine. Gemini 2.5 Computer Use de Google añade un evaluador de seguridad por paso que es una variante de CRITIC: cada acción se verifica antes de confirmarse.
 
 ## Ponlo en producción
 
@@ -119,7 +119,7 @@ El evaluator-optimizer de Anthropic es este patrón en un lenguaje amigable para
 ## Ejercicios
 
 1. Ejecuta el ejemplo de juguete con max_iterations=1. ¿Sigue siendo útil CRITIC?
-2. Reemplaza el verificador externo por uno ruidoso (30% de falsos positivos aleatorios). ¿Qué hace el bucle? Esa es la realidad de 2026 para la mayoría de los stacks de guardrails.
+2. Reemplaza el verificador externo por uno ruidoso (30% de falsos positivos aleatorios). ¿Qué hace el bucle? Esa es la realidad de 2026 para la mayoría de los stacks de salvaguardas.
 3. Implementa una variante de "generador y crítico en modelos distintos": un modelo grande genera, uno pequeño critica. ¿Supera a la variante de un solo modelo?
 4. Lee la Sección 3 de CRITIC (arXiv:2305.11738 v4). Nombra las tres categorías de herramientas de verificación y da un ejemplo de cada una.
 5. Mapea el `output_guardrails` del OpenAI Agents SDK al rol de verificador de CRITIC. ¿Qué hace mal el SDK y qué hace bien?
@@ -131,7 +131,7 @@ El evaluator-optimizer de Anthropic es este patrón en un lenguaje amigable para
 | Self-Refine | "LLM que se corrige a sí mismo" | Bucle generar -> feedback -> refine en un solo modelo, con historial |
 | CRITIC | "Verificación anclada en herramientas" | Reemplazar el feedback por un verificador externo (búsqueda, código, cálculo, tests) |
 | Evaluator-Optimizer | "Patrón de flujo de trabajo de Anthropic" | Dos roles — el evaluator puntúa, el optimizer revisa — iterados hasta la convergencia |
-| Output guardrail | "Comprobación a posteriori" | Validador del OpenAI Agents SDK que se ejecuta después de que un agente produce su salida |
+| Output salvaguarda | "Comprobación a posteriori" | Validador del OpenAI Agents SDK que se ejecuta después de que un agente produce su salida |
 | Paso de verificación | "Fase de crítica" | La decisión que lo sostiene todo: anclada o autoevaluada |
 | Historial de refine | "Lo que el modelo ya probó" | Salidas anteriores + críticas anteuestas al prompt de refine; si se elimina, la calidad se derrumba |
 | Bucle de visto bueno automático | "Fallo de autoacuerdo" | La crítica con el mismo prompt devuelve "me parece bien"; se corrige con prompts estructuralmente diferentes |
@@ -142,4 +142,4 @@ El evaluator-optimizer de Anthropic es este patrón en un lenguaje amigable para
 - [Madaan et al., Self-Refine (arXiv:2303.17651)](https://arxiv.org/abs/2303.17651) — el artículo canónico
 - [Gou et al., CRITIC (arXiv:2305.11738)](https://arxiv.org/abs/2305.11738) — verificación anclada en herramientas
 - [Anthropic, Building Effective Agents](https://www.anthropic.com/research/building-effective-agents) — patrón de flujo de trabajo evaluator-optimizer
-- [Documentación del OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) — output guardrails como verificadores con forma de CRITIC
+- [Documentación del OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) — salvaguardas de salida como verificadores con forma de CRITIC

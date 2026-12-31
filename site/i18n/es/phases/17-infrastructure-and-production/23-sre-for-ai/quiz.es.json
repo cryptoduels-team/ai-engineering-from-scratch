@@ -1,6 +1,6 @@
 {
   "lesson": "23-sre-for-ai",
-  "title": "SRE for AI — Multi-Agent Incident Response, Runbooks, Predictive Detection",
+  "title": "SRE para IA — Respuesta a incidentes multiagente, runbooks, detección predictiva",
   "questions": [
     {
       "stage": "pre",

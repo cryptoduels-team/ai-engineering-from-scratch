@@ -26,7 +26,7 @@ La operación debe esperar para devolver hasta que la tarea alcance un estado te
 
 En `03-blocking-task.http`, un `SendMessage` sin `configuration` obtiene la tarea `3d8f7801` en `TASK_STATE_COMPLETED`, con todos los artifacts {{spec §3.2.2}}. El cliente nunca ve `TASK_STATE_SUBMITTED` ni `TASK_STATE_WORKING`. La especificación no fija límite de tiempo, y un cliente que hace timeout nunca llega a saber el id de la tarea {{spec §3.4.2}}.
 
-Una frase de la especificación dice lo contrario ([conflicto D2](#s-ref-sources)): la operación debe devolver al instante o bien información de la tarea o bien un mensaje de respuesta {{spec §3.1.1}}. El proto hace de `false` el default {{proto SendMessageConfiguration}}, y el proto es normativo {{spec §1.4}}. El kit y el SDK de referencia bloquean {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
+Una frase de la especificación dice lo contrario ([conflicto D2](#s-ref-sources)). La operación debe devolver al instante o bien información de la tarea o bien un mensaje de respuesta {{spec §3.1.1}}. El proto hace de `false` el default {{proto SendMessageConfiguration}}, y el proto es normativo {{spec §1.4}}. El kit y el SDK de referencia bloquean {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
 
 Los SDK discrepan sobre si `historyLength` en la configuración recorta la tarea devuelta:
 
@@ -43,7 +43,7 @@ Los SDK discrepan sobre si `historyLength` en la configuración recorta la tarea
 
 `SendMessage` devuelve un `SendMessageResponse` cuyo payload es un `oneof` de dos miembros, `task` y `message` {{proto SendMessageResponse}}. El agente decide, y la especificación no le da ninguna regla. El agente puede crear un `Task` nuevo y procesar el mensaje de forma asíncrona. También puede devolver un `Message` directo para un intercambio simple {{spec §3.1.1}}.
 
-En el kit, `test-runner` y `deployer` crean una tarea por cada mensaje. `code-reviewer` responde con un mensaje cuando la petición no tiene ningún part `text/x-diff` y su texto termina en signo de interrogación ([el código de agente del kit](manuals/a2a-101/capture/agents.py)). Una vez que existe una tarea, la elección terminó: de ahí en adelante, el agente solo devuelve objetos `Task` en respuesta a mensajes {{docs life-of-a-task}}.
+En el kit, `test-runner` y `deployer` crean una tarea por cada mensaje. `code-reviewer` responde con un mensaje cuando la petición no tiene ningún part `text/x-diff`. Ese texto además termina en signo de interrogación ([el código de agente del kit](manuals/a2a-101/capture/agents.py)). Una vez que existe una tarea, la elección terminó: de ahí en adelante, el agente solo devuelve objetos `Task` en respuesta a mensajes {{docs life-of-a-task}}.
 
 Un mensaje es la respuesta completa, sin id que hacer poll, cancelar o suscribir. Lleva un `contextId` {{proto Message}}, así que guárdalo para un seguimiento. Una tarea es un manejador de un trabajo que puede sobrevivir a la llamada. [La figura](#fig-message-or-task) pone lado a lado las dos respuestas de `code-reviewer`. `SendStreamingMessage` hace la misma elección en su primer evento, como muestra [SendStreamingMessage y SubscribeToTask](#s-streaming-and-subscribe-to-task).
 
@@ -86,7 +86,7 @@ note: El envío y la primera petición GetTask están recortados a sus líneas c
       "state": "TASK_STATE_COMPLETED",
 ```
 
-El envío devuelve `TASK_STATE_SUBMITTED`, mientras que los ejemplos de la especificación nombran `TASK_STATE_WORKING` y `TASK_STATE_INPUT_REQUIRED` {{spec §3.2.2}}, así que bifurca según el estado que obtengas. El primer poll encuentra `TASK_STATE_WORKING` y un part de log. El segundo encuentra `TASK_STATE_COMPLETED` con todos los artifacts. [La figura](#fig-blocking-and-return) pone la llamada bloqueante junto a la devolución inmediata y sus dos polls.
+El envío devuelve `TASK_STATE_SUBMITTED`, mientras que los ejemplos de la especificación nombran `TASK_STATE_WORKING` y `TASK_STATE_INPUT_REQUIRED` {{spec §3.2.2}}. Bifurca según el estado que obtengas. El primer poll encuentra `TASK_STATE_WORKING` y un part de log. El segundo encuentra `TASK_STATE_COMPLETED` con todos los artifacts. [La figura](#fig-blocking-and-return) pone la llamada bloqueante junto a la devolución inmediata y sus dos polls.
 
 ```figure
 id: fig-blocking-and-return

@@ -20,13 +20,13 @@ Un modelo debe recibir un prompt con cualquier cantidad de imágenes, unas peque
 
 ## Respuesta corta
 
-Un resampler con un conjunto fijo de vectores latentes aprendidos convierte los tokens de parche de cada imagen en una cantidad fija de tokens visuales. En el diseño de referencia, 64 latentes hacen attention sobre los patches que haya producido el encoder, 196 para una imagen pequeña o 900 para una grande, a través de seis bloques de cross-attention y self-attention, y cada imagen sale como 64 tokens de un mismo ancho. Los tokens de texto luego leen esos tokens a través de capas de gated cross-attention insertadas entre los bloques del language model congelado, y una máscara permite que cada token de texto atienda solo a los latentes de la imagen más reciente antes de él en la secuencia.
+Un resampler con un conjunto fijo de vectores latentes aprendidos convierte los tokens de parche de cada imagen en una cantidad fija de tokens visuales. En el diseño de referencia, 64 latentes hacen attention sobre los patches que haya producido el codificador, 196 para una imagen pequeña o 900 para una grande, a través de seis bloques de cross-attention y self-attention, y cada imagen sale como 64 tokens de un mismo ancho. Los tokens de texto luego leen esos tokens a través de capas de gated cross-attention insertadas entre los bloques del language model congelado, y una máscara permite que cada token de texto atienda solo a los latentes de la imagen más reciente antes de él en la secuencia.
 
 ## Respuesta completa
 
 ### El resampler
 
-Cada bloque hace dos cosas. Los K latentes hacen cross-attention sobre los N tokens de parche, con queries de los latentes y keys y values de los parches; luego los latentes hacen self-attention y una capa feed-forward entre ellos. Después de seis bloques la salida es K tokens de ancho 1024, fuera cual fuera N. Para video el resampler corre sobre cada frame, con un encoding de posición temporal, de modo que el conteo de frames por 64 es el conteo de tokens del clip.
+Cada bloque hace dos cosas. Los K latentes hacen cross-attention sobre los N tokens de parche, con consultas de los latentes y keys y values de los parches; luego los latentes hacen self-attention y una capa feed-forward entre ellos. Después de seis bloques la salida es K tokens de ancho 1024, fuera cual fuera N. Para video el resampler corre sobre cada frame, con un encoding de posición temporal, de modo que el conteo de frames por 64 es el conteo de tokens del clip.
 
 ### Por qué importa lo fijo
 
@@ -46,11 +46,11 @@ Tres pares de imagen y caption seguidos de una imagen nueva forman un prompt que
 
 ### Frente al bridge de entrada única
 
-El bridge basado en queries de la lección anterior también usa queries aprendidos, pero una sola vez, en la capa de entrada, con 32 queries. El resampler más la gated cross-attention leen los latentes cada pocas capas, lo que cuesta más parámetros y compute y compra intercalado y comportamiento few-shot.
+El bridge basado en consultas de la lección anterior también usa queries aprendidos, pero una sola vez, en la capa de entrada, con 32 queries. El resampler más la gated cross-attention leen los latentes cada pocas capas, lo que cuesta más parámetros y compute y compra intercalado y comportamiento few-shot.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué el lado latente suministra los vectores de query y el lado de parches el resto, y no al revés? Esperado: la salida tiene una fila por query, así que los queries de los latentes dan una cantidad fija de filas; lo inverso daría una fila por parche de nuevo.
+- **Nivel 2:** ¿Por qué el lado latente suministra los vectores de consulta y el lado de parches el resto, y no al revés? Esperado: la salida tiene una fila por consulta, así que las consultas de los latentes dan una cantidad fija de filas; lo inverso daría una fila por parche de nuevo.
 - **Nivel 2:** ¿Qué hace el encoding temporal para video? Esperado: cada frame da los mismos 64 latentes, así que sin una señal de tiempo el modelo no puede distinguir el primer frame del último; el encoding marca el índice del frame.
 - **Nivel 3:** ¿Por qué enmascarar hasta la imagen más reciente en vez de todas las anteriores? Esperado: mantiene constante la forma que ve cada token de texto y coincide con el orden de lectura intercalado, donde un caption describe la imagen anterior a él; ver todas las imágenes es la alternativa con otro trade-off.
 - **Nivel 3:** Un fine-tune de un modelo así perdió calidad solo de texto. ¿Dónde miras? Esperado: el gate; si se abrió demasiado ancho demasiado rápido, el ruido visual sobrescribió el residual stream de texto, así que compara los valores del gate por capa con el base.

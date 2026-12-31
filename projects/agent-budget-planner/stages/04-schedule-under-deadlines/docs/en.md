@@ -1,53 +1,53 @@
-# Schedule within cost and time limits
+# Planifica las tareas según el presupuesto y el tiempo disponible
 
-Stage 4 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 4 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-A bounded agent needs more than a money counter. Apply a deadline and a cost limit before each sequential job, then append an explicit completed or rejected event. Test deterministic durations rather than sleeping.
+Un agente acotado necesita más que un contador de dinero. Aplica una fecha límite y un límite de costo antes de cada trabajo secuencial y después agrega un evento explícito de `completed` o `rejected`. Prueba duraciones deterministas en lugar de dormir.
 
-This is a simulator for admission decisions, clearly separated from execution. The JSON trace lets you inspect which constraint rejected each job. It is not a benchmark of model latency.
+Este es un simulador de decisiones de admisión, separado con claridad de la ejecución. La traza JSON te permite inspeccionar qué restricción rechazó cada trabajo. No es un benchmark de latencia de modelos.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-Two jobs each reserve 70 against limit 100. In execution mode, the first settles 20; the second now fits and settles 20. In conservative replay with costs 70 and 70, only the first fits. The different traces follow different evidence.
+Dos trabajos reservan 70 cada uno contra un límite de 100. En modo de ejecución, el primero liquida 20; el segundo ya cabe y liquida 20. En la repetición conservadora con costos 70 y 70, solo cabe el primero. Las trazas distintas siguen evidencias distintas.
 
 ```figure
 pj-agent-budget-planner-4
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `schedule` against the stated contract. Emit each outcome in `events[].status`: `completed` for an admitted job, or `rejected` with its deadline or budget reason. The execution driver uses the same status field and adds `needs_reconciliation` for uncertain receipts.
+Implementa `schedule` según el contrato indicado. Emite cada desenlace en `events[].status`: `completed` para un trabajo admitido, o `rejected` con su motivo de fecha límite o presupuesto. El controlador de ejecución usa el mismo campo de estado y agrega `needs_reconciliation` para los recibos inciertos.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Keep schedule as a deterministic admission replay. The supplied execute_jobs driver calls your reserve and settle functions around an actual callback; do not substitute predicted duration for the callback's elapsed clock.
+Mantén `schedule` como una repetición determinista de admisión. El controlador `execute_jobs` provisto llama a tus funciones `reserve` y `settle` alrededor de un callback real; no sustituyas el reloj transcurrido del callback por la duración prevista.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py agent-budget-planner --init learning-artifacts/agent-budget-planner`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py agent-budget-planner --init learning-artifacts/agent-budget-planner`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py agent-budget-planner --stage 4 --path learning-artifacts/agent-budget-planner --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/agent-budget-planner
 python3 cli.py samples/input.json --mode execute --output budget.json
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Add an invocation that sleeps past the deadline. The next dispatch must stop, but this synchronous implementation cannot interrupt the already-running callback.
+Agrega una invocación que duerma más allá de la fecha límite. El siguiente despacho debe detenerse, pero esta implementación sincrónica no puede interrumpir el callback que ya se está ejecutando.
 
-Costs are caller-supplied integer receipts. A monotonic deadline gates dispatch but cannot interrupt a synchronous callback. The ledger is single-process and in-memory.
+Los costos son recibos enteros suministrados por quien llama. Una fecha límite monótona condiciona el despacho, pero no puede interrumpir un callback sincrónico. El libro mayor es de un solo proceso y vive en memoria.
 
 
-## References
+## Referencias
 
-[Primary technical reference](https://docs.python.org/3/library/decimal.html)
+[Referencia técnica principal](https://docs.python.org/3/library/decimal.html)

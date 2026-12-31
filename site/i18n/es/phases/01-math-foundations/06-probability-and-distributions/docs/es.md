@@ -2,10 +2,10 @@
 
 > La probabilidad es el lenguaje que la IA usa para expresar la incertidumbre.
 
-**Type:** Learn
-**Language:** Python
-**Prerequisites:** Phase 1, Lessons 01-04
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 1, lecciones 01-04
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -39,7 +39,7 @@ Single die roll:
 Tres axiomas definen toda la probabilidad:
 1. $P(A) \ge 0$ para cualquier evento $A$
 2. $P(S) = 1$ (algo siempre ocurre)
-3. $P(A \text{ or } B) = P(A) + P(B)$ cuando $A$ y $B$ no pueden ocurrir ambos
+3. $P(A \text{ o } B) = P(A) + P(B)$ cuando $A$ y $B$ no pueden ocurrir ambos
 
 Todo lo demás (el teorema de Bayes, los valores esperados, las distribuciones) se deriva de estas tres reglas.
 
@@ -48,20 +48,20 @@ Todo lo demás (el teorema de Bayes, los valores esperados, las distribuciones) 
 $P(A \mid B)$ es la probabilidad de $A$ dado que $B$ ocurrió.
 
 ```
-P(A|B) = P(A and B) / P(B)
+P(A|B) = P(A y B) / P(B)
 
-Example: deck of cards
-  P(King | Face card) = P(King and Face card) / P(Face card)
-                      = (4/52) / (12/52)
-                      = 4/12 = 1/3
+Ejemplo: una baraja
+  P(Rey | Carta de la figura) = P(Rey y carta de la figura) / P(carta de la figura)
+                              = (4/52) / (12/52)
+                              = 4/12 = 1/3
 ```
 
 Dos eventos son independientes cuando conocer uno no te dice nada sobre el otro:
 
 ```math
 \begin{aligned}
-\text{Independent:} \quad & P(A \mid B) = P(A) \\
-\text{Equivalent to:} \quad & P(A \text{ and } B) = P(A) \cdot P(B)
+\text{Independientes:} \quad & P(A \mid B) = P(A) \\
+\text{Equivale a:} \quad & P(A \text{ y } B) = P(A) \cdot P(B)
 \end{aligned}
 ```
 
@@ -74,13 +74,13 @@ Las variables aleatorias discretas tienen una función de masa de probabilidad (
 ```
 PMF: P(X = k)
 
-Fair die:
+Dado justo:
   P(X = 1) = 1/6
   P(X = 2) = 1/6
   ...
   P(X = 6) = 1/6
 
-  Sum of all probabilities = 1
+  Suma de todas las probabilidades = 1
 ```
 
 Las variables aleatorias continuas tienen una función de densidad de probabilidad (PDF). La densidad en un punto único no es una probabilidad. La probabilidad se obtiene integrando la densidad sobre un intervalo.
@@ -88,10 +88,10 @@ Las variables aleatorias continuas tienen una función de densidad de probabilid
 ```
 PDF: f(x)
 
-P(a <= X <= b) = integral of f(x) from a to b
+P(a <= X <= b) = integral de f(x) desde a hasta b
 
-f(x) can be greater than 1 (density, not probability)
-integral from -inf to +inf of f(x) dx = 1
+f(x) puede ser mayor que 1 (densidad, no probabilidad)
+integral desde -inf hasta +inf de f(x) dx = 1
 ```
 
 Esta distinción importa en ML. Las salidas de clasificación son PMFs (elecciones discretas). Los espacios latentes de los VAE usan PDFs (continuos).
@@ -104,7 +104,7 @@ Esta distinción importa en ML. Las salidas de clasificación son PMFs (eleccion
 \begin{aligned}
 P(X = 1) &= p \\
 P(X = 0) &= 1 - p \\
-\text{Mean} = p, &\quad \text{Variance} = p(1-p)
+\text{Media} = p, &\quad \text{Varianza} = p(1-p)
 \end{aligned}
 ```
 
@@ -112,8 +112,8 @@ P(X = 0) &= 1 - p \\
 
 ```math
 \begin{aligned}
-& P(X = i) = p_i, \quad \text{where } \textstyle\sum_i p_i = 1 \\
-& \text{Example: } P(\text{cat}) = 0.7, \quad P(\text{dog}) = 0.2, \quad P(\text{bird}) = 0.1
+& P(X = i) = p_i, \quad \text{donde } \textstyle\sum_i p_i = 1 \\
+& \text{Ejemplo: } P(\text{gato}) = 0.7, \quad P(\text{perro}) = 0.2, \quad P(\text{pájaro}) = 0.1
 \end{aligned}
 ```
 
@@ -121,8 +121,8 @@ P(X = 0) &= 1 - p \\
 
 ```math
 \begin{aligned}
-\text{Discrete:} \quad & P(X = k) = 1/n \text{ for } k \in \lbrace 1, \ldots, n \rbrace \\
-\text{Continuous:} \quad & f(x) = 1/(b-a) \text{ for } x \in [a, b]
+\text{Discreta:} \quad & P(X = k) = 1/n \text{ para } k \in \lbrace 1, \ldots, n \rbrace \\
+\text{Continua:} \quad & f(x) = 1/(b-a) \text{ para } x \in [a, b]
 \end{aligned}
 ```
 
@@ -131,10 +131,10 @@ P(X = 0) &= 1 - p \\
 ```
 f(x) = (1 / sqrt(2*pi*sigma^2)) * exp(-(x - mu)^2 / (2*sigma^2))
 
-Standard normal: mu = 0, sigma = 1
-  68% of data within 1 sigma
-  95% within 2 sigma
-  99.7% within 3 sigma
+Normal estándar: mu = 0, sigma = 1
+  68% de los datos dentro de 1 sigma
+  95% dentro de 2 sigmas
+  99.7% dentro de 3 sigmas
 ```
 
 **Poisson:** conteos de eventos raros en un intervalo fijo. Modela tasas de eventos.
@@ -142,7 +142,7 @@ Standard normal: mu = 0, sigma = 1
 ```math
 \begin{aligned}
 P(X = k) &= \frac{\lambda^k e^{-\lambda}}{k!} \\
-\text{Mean} = \lambda, &\quad \text{Variance} = \lambda
+\text{Media} = \lambda, &\quad \text{Varianza} = \lambda
 \end{aligned}
 ```
 
@@ -152,8 +152,8 @@ El valor esperado es el promedio ponderado de los resultados.
 
 ```math
 \begin{aligned}
-\text{Discrete:} \quad & \mathbb{E}[X] = \sum_i x_i \, P(X = x_i) \\
-\text{Continuous:} \quad & \mathbb{E}[X] = \int x \, f(x) \, dx
+\text{Discreta:} \quad & \mathbb{E}[X] = \sum_i x_i \, P(X = x_i) \\
+\text{Continua:} \quad & \mathbb{E}[X] = \int x \, f(x) \, dx
 \end{aligned}
 ```
 
@@ -162,7 +162,7 @@ La varianza mide la dispersión alrededor de la media.
 ```math
 \begin{aligned}
 \mathrm{Var}(X) &= \mathbb{E}[(X - \mathbb{E}[X])^2] = \mathbb{E}[X^2] - (\mathbb{E}[X])^2 \\
-\text{Standard deviation} &= \sqrt{\mathrm{Var}(X)}
+\text{Desviación estándar} &= \sqrt{\mathrm{Var}(X)}
 \end{aligned}
 ```
 
@@ -193,11 +193,11 @@ Los totales de filas y columnas de la tabla anterior son las marginales.
 El Teorema del Límite Central: el promedio de muchas variables aleatorias independientes de la misma distribución, una vez centrado y escalado por $\sqrt{n}$, se aproxima a una distribución normal, sea cual sea la forma de la distribución original, siempre que su varianza sea finita. Lo mismo vale para la suma centrada y escalada.
 
 ```
-Roll 1 die:  uniform distribution (flat)
-Average of 2 dice:  triangular (peaked)
-Average of 30 dice: nearly perfect bell curve
+Lanza 1 dado:   distribución uniforme (plana)
+Promedio de 2 dados:  triangular (con pico)
+Promedio de 30 dados: campana casi perfecta
 
-This works for ANY starting distribution with finite variance.
+Esto funciona para CUALQUIER distribución inicial con varianza finita.
 ```
 
 Por esto:
@@ -212,9 +212,9 @@ Las probabilidades en bruto causan problemas numéricos. Multiplicar muchas prob
 
 ```math
 \begin{aligned}
-P(\text{sentence}) &= P(\text{word}_1) \cdot P(\text{word}_2) \cdot \ldots \cdot P(\text{word}_n) \\
+P(\text{oración}) &= P(\text{palabra}_1) \cdot P(\text{palabra}_2) \cdot \ldots \cdot P(\text{palabra}_n) \\
 &= 0.01 \cdot 0.003 \cdot 0.02 \cdot \ldots \\
-&\to 0.0 \quad \text{(underflow after } \sim 30 \text{ terms)}
+&\to 0.0 \quad \text{(desbordamiento a cero tras } \sim 30 \text{ términos)}
 \end{aligned}
 ```
 
@@ -222,9 +222,9 @@ Las log-probabilidades solucionan esto. Las multiplicaciones se convierten en su
 
 ```math
 \begin{aligned}
-\log P(\text{sentence}) &= \log P(\text{word}_1) + \log P(\text{word}_2) + \ldots + \log P(\text{word}_n) \\
+\log P(\text{oración}) &= \log P(\text{palabra}_1) + \log P(\text{palabra}_2) + \ldots + \log P(\text{palabra}_n) \\
 &= -4.6 + -5.8 + -3.9 + \ldots \\
-&\to \text{finite number (no underflow)}
+&\to \text{número finito (sin desbordamiento)}
 \end{aligned}
 ```
 
@@ -239,13 +239,13 @@ Reglas:
 Las redes neuronales producen puntuaciones en bruto (logits). Softmax las convierte en una distribución de probabilidad válida.
 
 ```
-softmax(z_i) = exp(z_i) / sum(exp(z_j) for all j)
+softmax(z_i) = exp(z_i) / sum(exp(z_j) para todo j)
 
-Properties:
-  - All outputs are in (0, 1)
-  - All outputs sum to 1
-  - Preserves relative ordering of inputs
-  - exp() amplifies differences between logits
+Propiedades:
+  - Todas las salidas están en (0, 1)
+  - Todas las salidas suman 1
+  - Preserva el ordenamiento relativo de las entradas
+  - exp() amplifica las diferencias entre logits
 ```
 
 El truco del softmax: restar el logit máximo antes de exponenciar para evitar overflow.
@@ -255,9 +255,9 @@ z = [100, 101, 102]
 exp(102) = overflow
 
 z_shifted = z - max(z) = [-2, -1, 0]
-exp(0) = 1  (safe)
+exp(0) = 1  (seguro)
 
-Same result, no overflow.
+Mismo resultado, sin overflow.
 ```
 
 El log-softmax combina softmax y log para la estabilidad numérica. PyTorch usa esto internamente para la pérdida de entropía cruzada.
@@ -465,8 +465,8 @@ Construiste todo esto desde cero. Ahora sabes qué hacen las llamadas a la bibli
 | Espacio muestral | "Todas las posibilidades" | El conjunto $S$ de todos los resultados posibles de un experimento |
 | PMF | "La función de probabilidad" | Una función que da la probabilidad exacta de cada resultado discreto, cuya suma es 1 |
 | PDF | "La curva de probabilidad" | Una función de densidad para variables continuas. Intégrala sobre un intervalo para obtener la probabilidad |
-| Probabilidad condicional | "Probabilidad dado algo" | $P(A \mid B) = P(A \text{ and } B) / P(B)$. La base del razonamiento bayesiano y del teorema de Bayes |
-| Independencia | "No se afectan entre sí" | $P(A \text{ and } B) = P(A) \cdot P(B)$. Conocer un evento no te dice nada sobre el otro |
+| Probabilidad condicional | "Probabilidad dado algo" | $P(A \mid B) = P(A \text{ y } B) / P(B)$. La base del razonamiento bayesiano y del teorema de Bayes |
+| Independencia | "No se afectan entre sí" | $P(A \text{ y } B) = P(A) \cdot P(B)$. Conocer un evento no te dice nada sobre el otro |
 | Valor esperado | "El promedio" | La suma de todos los resultados ponderada por su probabilidad. La función de pérdida es un valor esperado |
 | Varianza | "Cuánto se dispersa" | La desviación cuadrática esperada respecto a la media. Varianza alta = estimaciones ruidosas e inestables |
 | Distribución normal | "La curva de campana" | $f(x) = (1/\sqrt{2\pi\sigma^2}) \cdot \exp(-(x-\mu)^2/(2\sigma^2))$. Aparece en todas partes gracias al TLC |
@@ -475,7 +475,7 @@ Construiste todo esto desde cero. Ahora sabes qué hacen las llamadas a la bibli
 | Distribución marginal | "Sumar la otra variable" | $P(X) = \sum_y P(X, Y)$. Recupera la distribución de una variable a partir de la conjunta |
 | Log-probabilidad | "El logaritmo de la probabilidad" | $\log P(x)$. Convierte productos en sumas, evitando el underflow numérico en secuencias largas |
 | Softmax | "Convierte puntuaciones en probabilidades" | $\text{softmax}(z_i) = \exp(z_i) / \sum_j \exp(z_j)$. Mapea logits con valores reales a una distribución de probabilidad válida |
-| Entropía cruzada | "La función de pérdida" | $-\sum p_{\text{true}} \cdot \log(p_{\text{predicted}})$. Mide cuán diferentes son dos distribuciones. Cuanto más baja, mejor |
+| Entropía cruzada | "La función de pérdida" | $-\sum p_{\text{verdadera}} \cdot \log(p_{\text{predicha}})$. Mide cuán diferentes son dos distribuciones. Cuanto más baja, mejor |
 | Logits | "Salidas en bruto del modelo" | Puntuaciones sin normalizar antes del softmax. Deben su nombre a la función logística |
 | Muestreo | "Extraer valores aleatorios" | Generar valores de acuerdo con una distribución de probabilidad. Así es como los modelos generan su salida |
 

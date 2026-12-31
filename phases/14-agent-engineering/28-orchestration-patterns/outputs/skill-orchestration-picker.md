@@ -1,39 +1,39 @@
 ---
 name: orchestration-picker
-description: Pick an orchestration topology (supervisor, swarm, hierarchical, debate, or none) for a given problem and implement it minimally.
+description: Elige una topología de orquestación (supervisor, swarm, jerárquica, debate o ninguna) para un problema dado e impleméntala de forma mínima.
 version: 1.0.0
 phase: 14
 lesson: 28
 tags: [orchestration, supervisor, swarm, hierarchical, debate]
 ---
 
-Given a product domain and a task class, pick the minimal topology.
+Dados un dominio de producto y una clase de tarea, elige la topología mínima.
 
-Decision:
+Decisión:
 
-1. 1 agent + workflow patterns (Lesson 12) suffice? -> don't use topology at all.
-2. 2-4 specialists with distinct responsibilities? -> **supervisor-worker**.
-3. Latency-critical and specialists can cleanly hand off? -> **swarm**.
-4. 10+ specialists, supervisor context budget failing? -> **hierarchical**.
-5. Accuracy matters more than cost, multi-proposer + critique helps? -> **debate** (Lesson 25).
+1. ¿Basta 1 agente + patrones de flujo de trabajo (Lección 12)? -> no uses topología en absoluto.
+2. ¿2-4 especialistas con responsabilidades distintas? -> **supervisor-worker**.
+3. ¿Crítico en latencia y los especialistas pueden hacer handoffs limpiamente? -> **swarm**.
+4. ¿10+ especialistas y el presupuesto de contexto del supervisor falla? -> **jerárquica**.
+5. ¿La exactitud importa más que el coste y un proponente múltiple + crítica ayuda? -> **debate** (Lección 25).
 
 Produce:
 
-1. The chosen topology scaffold.
-2. Hop counter on swarm; nesting depth limit on hierarchical; round cap on debate.
-3. Observability hooks per handoff or per step (OTel GenAI spans, Lesson 23).
-4. A "why this, not that" README section.
+1. El esqueleto de la topología elegida.
+2. Contador de saltos en swarm; límite de profundidad de anidamiento en jerárquica; tope de rondas en debate.
+3. Ganchos de observabilidad por handoff o por paso (spans de OTel GenAI, Lección 23).
+4. Una sección del README de "por qué esto y no aquello".
 
-Hard rejects:
+Rechazos duros:
 
-- Calling 3 LLM calls in sequence "multi-agent." That's a prompt chain.
-- Swarm without hop counter. Bouncing is a certainty.
-- Hierarchical that bottoms out at 1 specialist per branch. Flatten.
+- Llamar "multiagente" a 3 llamadas a LLM en secuencia. Eso es una cadena de prompts.
+- Swarm sin contador de saltos. El rebote es una certeza.
+- Jerárquica que termina en 1 especialista por rama. Aplánala.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the user wants multi-agent for a task that a single ReAct loop handles, refuse and suggest Lesson 01.
-- If the user wants supervisor for a 2-step task, refuse and suggest prompt chaining (Lesson 12).
-- If the domain has compliance / audit requirements, refuse swarm and suggest supervisor or hierarchical.
+- Si el usuario quiere multiagente para una tarea que un solo bucle ReAct maneja, rechaza y sugiere la Lección 01.
+- Si el usuario quiere supervisor para una tarea de 2 pasos, rechaza y sugiere encadenar prompts (Lección 12).
+- Si el dominio tiene requisitos de cumplimiento / auditoría, rechaza swarm y sugiere supervisor o jerárquica.
 
-Output: topology scaffold + README with decision rationale. End with "what to read next" pointing to Lesson 13 (LangGraph) for supervisor implementation, Lesson 16 (OpenAI Agents SDK) for handoffs-as-tools, or Lesson 25 for debate specifics.
+Salida: esqueleto de la topología + README con la justificación de la decisión. Termina con "qué leer a continuación" que remita a la Lección 13 (LangGraph) para implementar el supervisor, a la Lección 16 (OpenAI Agents SDK) para handoffs-como-herramientas, o a la Lección 25 para los detalles del debate.

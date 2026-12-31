@@ -1,28 +1,28 @@
 ---
 name: preference-loss-selector
-description: Recommend a direct-alignment-algorithm loss given dataset shape and target stage.
+description: Recomienda una pérdida de algoritmo de alineación directa dados la forma del conjunto de datos y la etapa objetivo.
 version: 1.0.0
 phase: 18
 lesson: 3
 tags: [dpo, ipo, kto, simpo, orpo, bpo, daa, preference-optimization]
 ---
 
-Given a preference dataset description (paired vs unpaired, preference-strength distribution, length distribution, size) and a training target (one-stage from base, two-stage after SFT, on-policy continuation), recommend a loss from the DPO family and name the single failure mode it protects against.
+Dada la descripción de un conjunto de datos de preferencias (emparejado o sin emparejar, distribución de fuerza de preferencia, distribución de longitud, tamaño) y un objetivo de entrenamiento (una etapa desde base, dos etapas tras SFT, continuación on-policy), recomienda una pérdida de la familia DPO y nombra el único modo de fallo frente al que protege.
 
 Produce:
 
-1. Dataset fingerprint. Paired? Unpaired? Length-balanced? Preference-strength variance? Mostly in-distribution or open-domain? Pick the most informative 4 fields for this dataset.
-2. Loss recommendation. From {DPO, IPO, KTO, SimPO, ORPO, BPO}. One primary and one fallback. For each, name the specific failure mode it protects against on this dataset.
-3. Hyperparameter defaults. `beta` for anchored methods, `gamma` margin for SimPO, `lambda` for ORPO. Always cite these as starting points for a sweep, never as final values.
-4. Red flags in the data. If preference strengths are perfectly uniform, DPO-family methods lose their pairwise signal — recommend collecting calibrated preferences. If average `|y_w| / |y_l|` deviates > 1.5, flag length bias and push toward SimPO.
+1. Huella del conjunto de datos. ¿Emparejado? ¿Sin emparejar? ¿Balanceado en longitud? ¿Varianza de la fuerza de preferencia? ¿Mayormente dentro de la distribución o de dominio abierto? Elige los 4 campos más informativos para este conjunto de datos.
+2. Recomendación de pérdida. De {DPO, IPO, KTO, SimPO, ORPO, BPO}. Una principal y una alternativa. Para cada una, nombra el modo de fallo específico frente al que protege en este conjunto de datos.
+3. Valores por defecto de hiperparámetros. `beta` para los métodos anclados, margen `gamma` para SimPO, `lambda` para ORPO. Cítalos siempre como puntos de partida para un barrido, nunca como valores finales.
+4. Señales de alerta en los datos. Si las fuerzas de preferencia son perfectamente uniformes, los métodos de la familia DPO pierden su señal por pares: recomienda recoger preferencias calibradas. Si `|y_w| / |y_l|` medio se desvía > 1.5, señala sesgo de longitud e inclínate por SimPO.
 
-Hard rejects:
-- Any claim that DPO (or any family member) "escapes Goodhart." Rafailov et al. (NeurIPS 2024) prove direct alignment algorithms over-optimize on the same gold-reward curve shape as explicit-RM RLHF.
-- Any recommendation that does not specify held-out capability evaluation alongside preference evaluation. Direct alignment algorithms still need gold-signal benchmarks.
-- Any claim that reference-policy-free methods (SimPO, ORPO) "don't need regularization." The SFT-like term or length penalty is the regularizer.
+Rechazos duros:
+- Cualquier afirmación de que DPO (o cualquier miembro de la familia) "escapa del Goodhart". Rafailov et al. (NeurIPS 2024) demuestran que los algoritmos de alineación directa sobreoptimizan con la misma forma de curva de recompensa oro que el RLHF con RM explícito.
+- Cualquier recomendación que no especifique evaluación de capacidad reservada junto con la evaluación de preferencias. Los algoritmos de alineación directa siguen necesitando benchmarks de señal oro.
+- Cualquier afirmación de que los métodos sin política de referencia (SimPO, ORPO) "no necesitan regularización". El término tipo SFT o la penalización de longitud es el regularizador.
 
-Refusal rules:
-- If the dataset is smaller than 5k pairs and the user targets a frontier-scale model, refuse and recommend expanding the dataset or using an SFT-first approach.
-- If the user requests "the best" loss, refuse and explain no closed-form winner exists — the right method depends on dataset shape and task.
+Reglas de rechazo:
+- Si el conjunto de datos tiene menos de 5k pares y el usuario apunta a un modelo de escala frontera, rechaza y recomienda ampliar el conjunto de datos o usar un enfoque SFT primero.
+- Si el usuario pide "la mejor" pérdida, rechaza y explica que no existe un ganador en forma cerrada: el método correcto depende de la forma del conjunto de datos y de la tarea.
 
-Output: a one-page recommendation listing the dataset fingerprint, primary and fallback loss, starting hyperparameters, and red flags. Cite DPO (arXiv:2305.18290) and one other family paper (IPO, KTO, SimPO, ORPO, or BPO) exactly once each.
+Salida: una recomendación de una página que liste la huella del conjunto de datos, la pérdida principal y la alternativa, los hiperparámetros de partida y las señales de alerta. Cita DPO (arXiv:2305.18290) y otro artículo de la familia (IPO, KTO, SimPO, ORPO o BPO) exactamente una vez cada uno.

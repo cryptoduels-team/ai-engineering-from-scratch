@@ -29,7 +29,7 @@ Monitorea cuatro capas: salud del sistema, distribuciones de entrada, distribuci
 | Capa | Señales | Disponible | Pregunta |
 |---|---|---|---|
 | Salud del sistema | Latencia p50 y p99, tasa de error, throughput | Al instante | ¿El servicio responde? |
-| Entradas | Distribuciones de features, tasas de faltantes, schema, categorías nuevas | Al instante | ¿El dato live se parece al dato de entrenamiento? |
+| Entradas | Distribuciones de características, tasas de faltantes, schema, categorías nuevas | Al instante | ¿El dato live se parece al dato de entrenamiento? |
 | Predicciones | Distribución de puntajes, tasa de positivos, parte de respuestas por defecto | Al instante | ¿El modelo se comporta como antes? |
 | Outcomes | Exactitud, precisión, calibración, métrica de negocio | Después del retraso de etiqueta | ¿El modelo sigue teniendo razón? |
 
@@ -58,7 +58,7 @@ El drift de covariable con precisión estable a menudo no necesita acción. El d
 - **Nivel 2:** ¿Por qué fijar la ventana de referencia en vez de deslizarla también? Esperado: una referencia deslizante sigue el drift y lo esconde; la referencia cambia solo en el reentrenamiento.
 - **Nivel 2:** Una ventana limpia muestra un p-valor de chi-cuadrado diminuto. ¿Por qué es un aviso y no una alerta? Esperado: el tamaño de efecto está bajo el umbral, así que la política registra un aviso; el p-valor solo no basta.
 - **Nivel 3:** Las etiquetas llegan 500 eventos tarde. ¿Cómo lo maneja el monitor de outcomes? Esperado: une las etiquetas a medida que llegan y computa métricas sobre la parte etiquetada, mirando siempre esa distancia hacia el pasado.
-- **Nivel 3:** ¿Qué drift queda invisible a todo este diseño salvo la última capa? Esperado: el drift de concepto, donde los inputs no cambian y solo los outcomes revelan la nueva relación.
+- **Nivel 3:** ¿Qué drift queda invisible a todo este diseño salvo la última capa? Esperado: el drift de concepto, donde las entradas no cambian y solo los outcomes revelan la nueva relación.
 
 ## Respuestas equivocadas
 

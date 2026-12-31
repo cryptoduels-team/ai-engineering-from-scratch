@@ -16,8 +16,8 @@ const refused = more.clone.resume_with_https_rule;
 const kept = more.clone.resume_after_clone;
 const firsts = [
   { name: 'sin workspace', note: '1 run', value: data.first_resume.no_workspace, hue: 'green' },
-  { name: 'clone, sin egress rule', note: '1 run, 5 tries fallan', value: data.first_resume.workspace_clone_blocked, hue: 'rose' },
-  { name: 'clone, regla https', note: `mediana de ${refused.seconds.n}, 5 tries fallan`, value: refused.seconds.median, hue: 'rose' },
+  { name: 'clone, sin egress rule', note: '1 run, 5 intentos fallan', value: data.first_resume.workspace_clone_blocked, hue: 'rose' },
+  { name: 'clone, regla https', note: `mediana de ${refused.seconds.n}, 5 intentos fallan`, value: refused.seconds.median, hue: 'rose' },
   { name: 'clone, regla tlsPassthrough', note: '1 run, el clone funciona', value: more.clone.resume_with_passthrough_rule_seconds, hue: 'violet' },
   { name: 'siguientes resumes, checkout conservado', note: `mediana de ${kept.seconds.n}`, value: kept.seconds.median, hue: 'green' },
 ];
@@ -33,7 +33,7 @@ function ranked(values, py) {
 module.exports = figure('fig-7-5b', {
   height: 346,
   title: 'Comandos de Agent Executor en un task sin workspace, y el resume de un task que clona',
-  desc: `Dos gráficos de nuestras runs de un commit de Agent Executor. A la izquierda, cada run de ${columns[0].stat.n} ciclos en un task sin workspace, un punto cada uno: ax suspend task tomó una mediana de ${seconds(columns[0].stat.median)}, ax resume task ${seconds(columns[1].stat.median)}, y un comando vía ax ssh ${seconds(columns[2].stat.median)}. A la derecha, el tiempo de ax resume task cuando el runner prepara un workspace: ${seconds(firsts[0].value)} sin workspace, ${seconds(firsts[1].value)} cuando el clone no tiene egress rule, una mediana de ${seconds(firsts[2].value)} sobre ${refused.seconds.n} resumes cuando una regla https deja al gateway interceptar TLS y git rechaza el certificado, ${seconds(firsts[3].value)} cuando una regla tlsPassthrough deja al clone funcionar, y una mediana de ${seconds(firsts[4].value)} para los siguientes resumes, que conservan el checkout. Los resumes largos son cinco tries del runner, y no el costo de un resume.`,
+  desc: `Dos gráficos de nuestras runs de un commit de Agent Executor. A la izquierda, cada run de ${columns[0].stat.n} ciclos en un task sin workspace, un punto cada uno: ax suspend task tomó una mediana de ${seconds(columns[0].stat.median)}, ax resume task ${seconds(columns[1].stat.median)}, y un comando vía ax ssh ${seconds(columns[2].stat.median)}. A la derecha, el tiempo de ax resume task cuando el runner prepara un workspace: ${seconds(firsts[0].value)} sin workspace, ${seconds(firsts[1].value)} cuando el clone no tiene egress rule, una mediana de ${seconds(firsts[2].value)} sobre ${refused.seconds.n} resumes cuando una regla https deja al gateway interceptar TLS y git rechaza el certificado, ${seconds(firsts[3].value)} cuando una regla tlsPassthrough deja al clone funcionar, y una mediana de ${seconds(firsts[4].value)} para los siguientes resumes, que conservan el checkout. Los resumes largos son cinco intentos del runner, y no el costo de un resume.`,
 }, f => {
   const left = chart(f, { x: 56, y: TOP, w: 250, h: HEIGHT, xDomain: [0, columns.length], yDomain: [0, 1], yTicks: [0, 0.25, 0.5, 0.75, 1], xLabel: 'comando ax, 10 runs cada uno', yLabel: 'segundos en el client, cada run' });
   f.kicker(left.px(1.5), 24, 'tras el primer resume', { hue: 'amber', anchor: 'middle' });

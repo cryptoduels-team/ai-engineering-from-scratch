@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué una CNN común no puede procesar una nube de puntos directamente?",
+      "options": [
+        "Las nubes de puntos requieren cuaterniones",
+        "Una CNN asume que los píxeles de entrada están dispuestos en una rejilla regular con estructura de vecindad; una nube de puntos es un conjunto desordenado de puntos en R^3, sin rejilla y de tamaño variable, lo que viola ambas suposiciones",
+        "Las CNN solo funcionan en escala de grises",
+        "Las nubes de puntos son demasiado grandes"
+      ],
+      "correct": 1,
+      "explanation": "Las convoluciones de una CNN necesitan una vecindad regular. Una nube de puntos no tiene ni rejilla ni un número fijo de puntos. Voxelizar la nube devuelve la rejilla (la que usan las CNN 3D), pero consume mucha memoria. PointNet esquivó esto con una arquitectura invariante a las permutaciones que trata cada punto de forma independiente y luego agrega de manera simétrica."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué truco hace que PointNet sea invariante a las permutaciones de los puntos de entrada?",
+      "options": [
+        "Ordenar los puntos antes del forward pass",
+        "Normalización por lotes",
+        "Una función de pérdida especial",
+        "Un MLP compartido aplicado a cada punto de forma independiente, seguido de una agregación simétrica (max pool o suma); como la agregación ignora el orden de los puntos, la salida de toda la red es invariante al orden"
+      ],
+      "correct": 3,
+      "explanation": "El truco de las funciones simétricas es la base de toda la familia de redes para nubes de puntos desde 2017. Ejecuta el mismo MLP en cada punto (mismos pesos, sin dependencia del orden) y luego agrega con una función que no dependa del orden. Máximo y suma son las dos opciones canónicas; el máximo es el que usa PointNet y la mayoría de sus descendientes."
+    },
+    {
+      "stage": "post",
+      "question": "Un MLP clásico de NeRF alimentado con coordenadas (x, y, z) sin procesar produce resultados borrosos. ¿Qué lo soluciona?",
+      "options": [
+        "Agregar más datos de entrenamiento",
+        "Cambiar a una CNN",
+        "Codificación posicional: proyectar las coordenadas a características de Fourier (sin/cos de 2^l * pi * x para múltiples l) antes del MLP; esto permite que el MLP, sesgado hacia las bajas frecuencias, represente detalles de alta frecuencia",
+        "Usar precisión de 16 bits"
+      ],
+      "correct": 2,
+      "explanation": "Los MLP tienen un sesgo espectral: ajustan con facilidad funciones suaves y les cuesta con las altas frecuencias. La codificación posicional eleva cada coordenada a un vector que ya contiene señales de alta frecuencia. Así, al MLP le resulta mucho más fácil componer esas características en una geometría y una textura nítidas. El mismo truco se usa en la codificación posicional de los transformers y en el embeddings de tiempo de los modelos de difusión."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo se calcula un píxel renderizado con NeRF?",
+      "options": [
+        "Lanzando un rayo desde la cámara a través del píxel, muestreando N puntos a lo largo del rayo, consultando al MLP en cada punto por (densidad, color) y componiendo las muestras con una ecuación de renderizado volumétrico que acumula colores ponderados por alpha a lo largo del rayo",
+        "Ejecutando una convolución sobre un mapa de profundidad",
+        "Consultando una rejilla de vóxeles precomputada",
+        "Como la salida de la última capa del MLP"
+      ],
+      "correct": 0,
+      "explanation": "El renderizado con NeRF es renderizado volumétrico clásico con un campo de densidad neuronal. Para cada píxel se elige un rayo, se muestrea a lo largo de él, se consulta (sigma, c) en cada muestra y se compone usando alphas (1 - exp(-sigma * delta)) y transmitancia acumulada. La retropropagación a través de este paso de renderizado es lo que entrena el MLP a partir de fotos 2D: nunca aparece una supervisión 3D explícita."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el splatting gaussiano 3D ha reemplazado en gran medida a NeRF en producción?",
+      "options": [
+        "Se demostró que los NeRF eran matemáticamente incorrectos",
+        "Es una representación explícita (millones de gaussianos 3D con opacidad y color) que se renderiza en tiempo real mediante rasterización en lugar de consultas a una MLP sobre rayos muestreados; el entrenamiento toma minutos en vez de horas, el renderizado es 100x más rápido y la calidad es comparable",
+        "Los gaussianos son más comprimibles",
+        "Produce imágenes de mayor calidad"
+      ],
+      "correct": 1,
+      "explanation": "3D Gaussian Splatting (SIGGRAPH 2023) reemplaza la escena implícita basada en MLP por una nube explícita de primitivas gaussianas 3D. El renderizado pasa a ser rasterización en GPU, lo cual es órdenes de magnitud más rápido que el muestreo de rayos píxel por píxel a través de una MLP. La mayoría de los productos NeRF de 2026 se lanzan con splatting gaussiano o sus sucesores; el paradigma de NeRF sigue influyendo en la función objetivo del entrenamiento y en las matemáticas."
+    }
+  ]
+}

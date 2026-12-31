@@ -10,6 +10,6 @@ La parada no da los mejores clústeres. El ejemplo de la línea en el problema p
 
 Un centroide puede perder todos sus puntos. La media de ningún punto no está definida, y numpy devuelve NaN. Conservar el centroide viejo es la regla más simple. La lección mueve el centroide a un punto aleatorio. Algunas bibliotecas lo mueven al punto que está más lejos de su centroide.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 El paso de asignación es la matriz de distancias por pares y un argmin. La cuantización vectorial, la cuantización de producto para búsqueda vectorial, y los codebooks de algunos tokenizadores de audio e imagen usan los mismos dos pasos.

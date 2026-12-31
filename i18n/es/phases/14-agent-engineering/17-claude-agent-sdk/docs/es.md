@@ -1,4 +1,4 @@
-# El harness como biblioteca — Subagentes y almacén de sesiones
+# El entorno de ejecución como biblioteca: subagentes y almacenamiento de sesiones
 
 > Un harness que puedes importar: herramientas integradas, subagentes para el aislamiento de contexto, hooks, propagación de traza W3C, persistencia de sesiones. El Claude Agent SDK es el ejemplo de referencia — la forma de biblioteca del harness de Claude Code — y Claude Managed Agents es la alternativa alojada para trabajo asíncrono de larga duración.
 

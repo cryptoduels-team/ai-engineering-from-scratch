@@ -4,7 +4,7 @@
 
 Tu modelo cabe, pero solo con un pool KV pequeño. Al terminar esta sección puedes decidir entre un checkpoint BF16 y uno FP8 con el mismo presupuesto de memoria.
 
-**Nuestro resultado:** en nuestra L4 con clock fijo, el checkpoint FP8 dio un 36 por ciento más de salida que BF16 a 32 usuarios, con el mismo pool.
+**Nuestro resultado:** en nuestra L4 con clock fijo, el checkpoint FP8 dio un 36 por ciento más de salida que BF16. Fue a 32 usuarios y con el mismo pool.
 
 ## Elige un checkpoint
 
@@ -26,9 +26,9 @@ Las GPUs anteriores a Ada, como la A100, no tienen matemática FP8. En esas, vLL
 
 Los pesos ocupan casi la mitad de la memoria en FP8. vLLM entrega al pool KV la memoria que libera. Para `Qwen/Qwen3-8B`, cada GiB de pool KV contiene unos 7,300 tokens en BF16, como muestra [la página de caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache).
 
-En nuestros runs mantuvimos el pool en 24,096 tokens como un [pool fijo](#s-count-the-memory-before-you-pick-a-gpu), para que ambos runs tuvieran el mismo espacio. Así que no medimos el pool más grande. La ganancia de espacio viene de los bytes, no de un run.
+En nuestras ejecuciones mantuvimos el pool en 24,096 tokens como un [pool fijo](#s-count-the-memory-before-you-pick-a-gpu), para que ambas ejecuciones tuvieran el mismo espacio. Así que no medimos el pool más grande. La ganancia de espacio viene de los bytes, no de una ejecución.
 
-## Ve lo que muestran nuestros runs
+## Ve lo que muestran nuestras ejecuciones
 
 **Medimos** `Qwen/Qwen3-8B-FP8` contra `Qwen/Qwen3-8B` en nuestra L4 el 2026-10-22, en [la sesión con el clock fijado a 900 MHz](#l4-sessions). Corrimos 1 y 32 usuarios con dos semillas cada uno.
 
@@ -47,11 +47,11 @@ caption: Cada barra es la mediana de dos semillas. El run BF16 tuvo un clock med
 
 A 32 usuarios, FP8 dio un 36 por ciento más de salida y recortó un 30 por ciento el tiempo por token. Los rangos de las semillas no overlapaban en ninguno de los dos números. El clock de BF16 estuvo unos 2 por ciento más bajo, mucho menos que la brecha.
 
-Con un usuario, el run BF16 cayó a 210 MHz, por debajo del clock fijado, porque la GPU hizo throttle. Así que no comparamos los dos con un usuario.
+Con un usuario, la ejecución BF16 cayó a 210 MHz, por debajo del clock fijado, porque la GPU hizo throttle. Así que no comparamos los dos con un usuario.
 
 ## Usa un checkpoint de 4 o 8 bits
 
-FP8 reduce los pesos a la mitad. Un checkpoint de 4 bits guarda la mayoría de los pesos en medio byte, así que puede caber un modelo con el doble de parámetros. En una GPU de 24 GB como la L4, un checkpoint de 4 bits es una forma común de servir un modelo de 14B.
+FP8 reduce los pesos a la mitad. Un checkpoint de 4 bits guarda la mayoría de los pesos en medio byte. Así puede caber un modelo con el doble de parámetros. En una GPU de 24 GB como la L4, un checkpoint de 4 bits es una forma común de servir un modelo de 14B.
 
 vLLM 0.31.0 lee estos formatos de la config del checkpoint, así que no fijas ningún flag para un checkpoint ya publicado:
 
@@ -75,7 +75,7 @@ También arrancamos dos de los otros formatos en la segunda GPU compartida de nu
 - **bitsandbytes.** Sin el plugin, `--quantization bitsandbytes` se para al arrancar con `Unknown quantization method: bitsandbytes`. Instala primero el plugin, con `uv pip install vllm-bnb-plugin`, o `pip install vllm-bnb-plugin` en el camino de pip. Con él, `Qwen/Qwen3-1.7B` cargó en 1.33 GiB contra 3.22 GiB en BF16, que es un 41 por ciento. El pool creció de 92,960 a 108,512 tokens.
 - **GGUF.** Con el plugin instalado, `vllm serve unsloth/Qwen3-0.6B-GGUF:Q4_K_M --tokenizer Qwen/Qwen3-0.6B` cargó 0.55 GiB de pesos, y una petición de chat devolvió HTTP 200.
 
-El 41 por ciento es de un modelo pequeño. Incluye los embeddings y la capa de salida, que se quedan en 16 bits, así que la proporción puede diferir en un modelo más grande. No medimos la accuracy de ninguno de los dos formatos.
+El 41 por ciento es de un modelo pequeño. Incluye los embeddings y la capa de salida, que se quedan en 16 bits. Por eso la proporción puede diferir en un modelo más grande. No medimos la accuracy de ninguno de los dos formatos.
 
 Un modelo de 4 bits puede perder más accuracy que uno FP8, y la pérdida depende del modelo y del método. Prueba ambos formatos con tus propios prompts.
 
@@ -97,7 +97,7 @@ vLLM     FP8 KV cache               454/500   90.8%      87.9 to 93.0
 vLLM     FP8 weights + FP8 KV       453/500   90.6%      87.7 to 92.9
 ```
 
-Los pesos FP8 puntuaron 1.2 puntos más abajo, y los dos intervalos overlapan. Así que este run no mostró diferencia, y no puede descartar una pérdida de unos pocos puntos. Es un modelo y un benchmark. Corre tus propios prompts en los dos checkpoints, y compara las respuestas antes de pasar a producción. No corrimos este chequeo en los formatos de 4 bits.
+Los pesos FP8 puntuaron 1.2 puntos más abajo, y los dos intervalos overlapan. Así que esta ejecución no mostró diferencia, y no puede descartar una pérdida de unos pocos puntos. Es un modelo y un benchmark. Corre tus propios prompts en los dos checkpoints, y compara las respuestas antes de pasar a producción. No corrimos este chequeo en los formatos de 4 bits.
 
 ```takeaways
 - Sirve un checkpoint FP8 ya publicado, sin ningún flag extra.

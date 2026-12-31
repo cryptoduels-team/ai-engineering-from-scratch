@@ -22,9 +22,9 @@ const trial = (f, x, y, t, cell, r) => {
 module.exports = figure('fig-5-3', {
   height: 340,
   title: 'Intentos de crash que cobraron la orden dos veces',
-  desc: `Una cuadrícula de puntos, un punto por intento, para seis filas de saver y modo de durabilidad y cinco puntos de kill, en dos paneles. El panel izquierdo es el grafo en el Mac sin modelo, cinco intentos por celda: ${mac.graph.twice} de ${mac.graph.trials} corrieron el efecto dos veces. El panel derecho es el agent Qwen3 4B en el guest servidor x86 sin key, una barra de veinte intentos por celda con el conteo que cobró dos veces: ${none.twice} de ${none.killed} intentos matados cobraron dos veces. Cada kill dentro de la tool cobró dos veces, y sync con un kill después del step cobró una vez.`,
+  desc: `Una cuadrícula de puntos, un punto por intento, para seis filas de saver y modo de durabilidad y cinco puntos de kill, en dos paneles. El panel izquierdo es el grafo en el Mac sin modelo, cinco intentos por celda: ${mac.graph.twice} de ${mac.graph.trials} corrieron el efecto dos veces. El panel derecho es el agente Qwen3 4B en el guest servidor x86 sin key, una barra de veinte intentos por celda con el conteo que cobró dos veces: ${none.twice} de ${none.killed} intentos matados cobraron dos veces. Cada kill dentro de la herramienta cobró dos veces, y sync con un kill después del step cobró una vez.`,
 }, f => {
-  const panels = [{ x: 140, title: 'grafo, el Mac, sin modelo' }, { x: 390, title: 'agent, x86, Qwen3 4B' }];
+  const panels = [{ x: 140, title: 'grafo, el Mac, sin modelo' }, { x: 390, title: 'agente, x86, Qwen3 4B' }];
   panels.forEach(panel => {
     f.kicker(panel.x, 20, panel.title);
     points.forEach((_, k) => f.text(panel.x + k * colW + colW / 2, 42, String(k + 1), { size: 11, anchor: 'middle', weight: 700 }));

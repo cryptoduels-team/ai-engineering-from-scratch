@@ -4,6 +4,6 @@ lines: 137-139
 lang: text
 note: Lee cuántas solicitudes quedaron en la copia pequeña con una concurrencia de 64.
 ---
-The second card had 3.17 GB free after the weights, against 6.59 GB on the first, because the two pods held the rest. **We measured** a pool of 2,925 tokens on that copy, an eighth of the first. Four requests of 640 tokens fill it.
+La segunda tarjeta tenía 3.17 GB libres tras los pesos, contra 6.59 GB en la primera, porque ambos pods retenían el resto. **Medimos** un pool de 2,925 tokens en esa copia, un octavo del primero. Cuatro peticiones de 640 tokens lo llenan.
 
-The controller still sent every second request to that copy, because `round_robin` does not look at pools or queues. The benchmark keeps 64 requests open at a time. At concurrency 64, 63 of them sat on the small copy, 4 running and 59 waiting. The large copy had one to three requests and used 2 to 7 percent of its pool. The client could not send it more work until the small copy gave a slot back.
+El controlador aun enviaba cada segunda petición a esa copia, porque `round_robin` no mira pools ni colas. El benchmark mantiene 64 peticiones abiertas a la vez. Con concurrencia 64, 63 de ellas estaban en la copia pequeña, 4 corriendo y 59 esperando. La copia grande tenía de una a tres peticiones y usaba del 2 al 7 por ciento de su pool. El client no podía enviarle más trabajo hasta que la copia pequeña devolviera una ranura.

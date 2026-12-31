@@ -1,76 +1,76 @@
-# Export redacted records and bounded evidence
+# Exporta los registros sin datos sensibles y limita las pruebas que los acompañan
 
-> Remove bounded sensitive-text patterns before records enter a model pipeline.
+> Elimina patrones acotados de texto sensible antes de que los registros entren a un pipeline de modelos.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** The previous project stages
-**Time:** ~120 minutes
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Requisitos previos:** Las etapas anteriores del proyecto
+**Tiempo:** ~120 minutos
 
-## Learning Objectives
+## Objetivos de aprendizaje
 
-- Implement the public function contract and reject unsupported input.
-- Predict the worked example before running the tool.
-- Explain the failure cases with stored evidence.
-- Reuse the output in the next pipeline stage.
+- Implementa el contrato de la función pública y rechaza la entrada no soportada.
+- Predice el ejemplo resuelto antes de ejecutar la herramienta.
+- Explica los casos de fallo con la evidencia almacenada.
+- Reutiliza la salida en la siguiente etapa del pipeline.
 
-## What you build
+## Qué vas a construir
 
-Accept up to ten thousand records with exactly id and text. IDs must match [A-Za-z0-9_-]{1,64} and be unique. Return schema_version=1, records, ledger, totals and scope. The provided CLI writes JSONL and a receipt without raw input text. The HTML escapes redacted content and lets a reviewer expand the offset ledger.
+Acepta hasta diez mil registros con exactamente id y text. Los ids deben coincidir con [A-Za-z0-9_-]{1,64} y ser únicos. Devuelve schema_version=1, records, ledger, totals y scope. La CLI provista escribe JSONL y un registro sin el texto de entrada original. El HTML escapa el contenido redactado y permite a quien revisa desplegar el registro de desplazamientos.
 
 ```text
 process(records, literals=()) -> dict; render_html(report) -> str
 ```
 
-## Work through one example
+## Resuelve un ejemplo
 
 ```python
 process([{'id': 'case-1', 'text': 'a@example.test'}])['totals']['spans']
 ```
 
-Expected value:
+Valor esperado:
 
 ```text
 1
 ```
 
-The final tests invoke the CLI on a held-out address, load redacted.jsonl in a second consumer, and assert no supported detector remains. They also inspect every exported file for the original address. A malformed JSONL file must fail without echoing its contents.
+Las pruebas finales invocan la CLI sobre una dirección retenida, cargan redacted.jsonl en un segundo consumidor y comprueban que no queda ningún detector soportado. También inspeccionan cada archivo exportado en busca de la dirección original. Un archivo JSONL mal formado debe fallar sin repetir su contenido.
 
-## Interactive Lab
+## Laboratorio interactivo
 
 ```figure
 pj-sensitive-text-redaction-gate-4
 ```
 
-Change one input in the mechanism. Predict which intermediate value should change, then compare the calculated receipt. The diagram illustrates this stage's contract; the local grader tests your actual Python code.
+Cambia una entrada del mecanismo. Predice qué valor intermedio debe cambiar y luego compara el resultado calculado. El diagrama ilustra el contrato de esta etapa; el evaluador local prueba tu código Python real.
 
-## Build it
+## Impleméntalo
 
-Open the `main.py` in your learner workspace. Implement this stage's function with explicit data structures. Preserve the prior stage contracts. The CLI and HTML renderer were supplied at initialization; they do not replace the implementation you are writing. Stage tests import `PROJECT_WORKSPACE`, so editing an instructor file does not complete your version.
+Abre el `main.py` de tu espacio de trabajo del aprendiz. Implementa la función de esta etapa con estructuras de datos explícitas. Conserva los contratos de las etapas anteriores. La CLI y el renderizador HTML se suministraron en la inicialización; no sustituyen a la implementación que estás escribiendo. Las pruebas de la etapa importan `PROJECT_WORKSPACE`, así que editar un archivo del instructor no completa tu versión.
 
-## Failure cases
+## Casos de fallo
 
-Reject extra metadata rather than silently copying an unscanned field to output. A non-sensitive ID is a caller obligation; syntax validation cannot prove that an ID is public.
+Rechaza metadatos adicionales en lugar de copiar en silencio al campo de salida uno que no se escaneó. Un id no sensible es una obligación de quien llama; la validación sintáctica no puede demostrar que un id sea público.
 
-## Verify it
+## Comprueba el resultado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py sensitive-text-redaction-gate --stage 4 --path learning-artifacts/sensitive-text-redaction-gate --strict
 ```
 
-The grader is cumulative. Read the first failed assertion, reproduce it with the smallest input and fix the responsible function. It checks ordinary cases, boundary conditions, malformed values and independent fixtures. The instructor-only equivalent is `--stage 4 --solution --strict`.
+El evaluador es acumulado. Lee la primera aserción que falla, repítela con la entrada más pequeña y corrige la función responsable. Comprueba casos ordinarios, condiciones límite, valores mal formados y fixtures independientes. El equivalente solo para el instructor es `--stage 4 --solution --strict`.
 
-## Use it and extend it
+## Usa y amplía la solución
 
-At the final stage, run the CLI from your workspace and inspect every exported artifact:
+En la etapa final, ejecuta la CLI desde tu espacio de trabajo e inspecciona cada artefacto exportado:
 
 ```bash
 cd learning-artifacts/sensitive-text-redaction-gate
 python3 cli.py samples/input.jsonl --literals samples/literals.json --output demo-output
 ```
 
-The three authored notes produce four replacement spans: two emails, one IPv4 address and one explicit case identifier. The third note survives unchanged. The exported JSONL can be read directly by a dataset or prompt preprocessing step; keep receipt.json beside it to show the exact supported scope.
+Las tres notas incluidas producen cuatro rangos de reemplazo: dos correos, una dirección IPv4 y un identificador de caso explícito. La tercera nota sobrevive sin cambios. El JSONL exportado puede leerse directamente en un paso de preprocesado de datos o de prompts; conserva receipt.json junto a él para mostrar el alcance soportado exacto.
 
-This is a bounded pattern-based redactor, not a general PII detector or an anonymization guarantee. It recognizes ASCII email syntax, valid dotted IPv4 addresses and case-sensitive literal strings. Names, phone numbers, IPv6, obfuscated addresses and encoded secrets can remain. IDs must be non-sensitive. Review remaining text before sharing it. The HTML contains only redacted text and offset receipts, never the original values or the configured literal dictionary.
+Este es un redactor acotado basado en patrones, no un detector general de PII ni una garantía de anonimización. Reconoce la sintaxis de correo ASCII, direcciones IPv4 válidas con puntos y cadenas literales sensibles a mayúsculas. Pueden quedar nombres, números de teléfono, IPv6, direcciones ofuscadas y secretos codificados. Los ids deben ser no sensibles. Revisa el texto restante antes de compartirlo. El HTML contiene solo el texto redactado y los registros de desplazamiento, nunca los valores originales ni el diccionario de literales configurado.

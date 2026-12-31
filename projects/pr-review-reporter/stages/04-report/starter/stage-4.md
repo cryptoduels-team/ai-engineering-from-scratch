@@ -1,1 +1,1 @@
-Implement stage 4: Publish a local escaped report. Keep earlier behavior passing.
+Implementa la etapa 4: Publica un reporte local escapado. Mantén pasando el comportamiento anterior.

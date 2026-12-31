@@ -18,30 +18,30 @@ $$x \leftarrow x + \Delta t \cdot v(x, k \Delta t)$$
 
 En el paso $k`, pasa `t` como array float de forma `(B,)` con cada entrada igual a $k \Delta t$. Devuelve $x$ tras el último paso.
 
-**Tiempo.** En `interpolate`, `t` es un float o un array float de forma `(B,)`. Un array da un tiempo a cada fila y se difunde sobre los demás ejes.
+**Tiempo.** En `interpolate`, `t` es un float o un arreglo de tipo float de forma `(B,)`. Un array da un tiempo a cada fila y se difunde sobre los demás ejes.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x0` | array float | `(B, ...)` | the source samples |
-| `x1` | array float | igual que `x0` | las muestras destino, la fila $b$ empareja con la fila $b$ de `x0` |
-| `t` | float o array float | escalar o `(B,)` | el tiempo de cada fila, de 0 a 1 |
+| `x0` | arreglo de tipo float | `(B, ...)` | las muestras de origen |
+| `x1` | arreglo de tipo float | igual que `x0` | las muestras destino, la fila $b$ empareja con la fila $b$ de `x0` |
+| `t` | float o arreglo de tipo float | escalar o `(B,)` | el tiempo de cada fila, de 0 a 1 |
 | `velocity_fn` | función | | `velocity_fn(x, t)` recibe `x` de forma `(B, ...)` y `t` de forma `(B,)` y devuelve un array con la forma de `x` |
 | `num_steps` | int | | el número de pasos de Euler |
 
 - `interpolate` y `target_velocity` devuelven arrays float con la forma de `x0`.
 - `flow_matching_loss` devuelve un float de Python. En esta función `t` es siempre un array de forma `(B,)`.
-- `euler_sample` devuelve un array float con la forma de `x0`.
+- `euler_sample` devuelve un arreglo de tipo float con la forma de `x0`.
 
-## Constraints
+## Restricciones
 
-- `1 <= B <= 256` and `1 <= num_steps <= 1000`.
-- `x0` can hold integers. Work in float.
+- `1 <= B <= 256` y `1 <= num_steps <= 1000`.
+- `x0` puede contener enteros. Haz los cálculos en coma flotante.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
-## Examples
+## Ejemplos
 
 ```python
 x0 = np.array([[0.0, 1.0], [2.0, -1.0]])

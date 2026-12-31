@@ -2,10 +2,10 @@
 
 > LDA: los documentos son mezclas de temas, los temas son distribuciones sobre palabras. BERTopic: los documentos se agrupan en el espacio de embeddings, los clústeres son temas. Mismo objetivo, distintas descomposiciones.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Phase 5 · 02 (BoW + TF-IDF), Phase 5 · 03 (Word2Vec)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 02 (BoW + TF-IDF), Fase 5 · 03 (Word2Vec)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -21,7 +21,7 @@ Esta lección desarrolla la intuición de ambos e indica cuál elegir para un co
 
 ## El concepto
 
-![LDA mixture model vs BERTopic clustering](../assets/topic-modeling.svg)
+![Modelo de mezcla de LDA frente al agrupamiento de BERTopic](../assets/topic-modeling.svg)
 
 **Historia generativa de LDA.** Cada tema es una distribución sobre palabras. Cada documento es una mezcla de temas. Para generar una palabra en un documento, se muestrea un tema de la mezcla del documento y luego se muestrea una palabra de la distribución de ese tema. La inferencia invierte el proceso: dadas las palabras observadas, se infiere la distribución de temas por documento y la distribución de palabras por tema. El muestreo de Gibbs colapsado o el Bayes variacional se encargan del cálculo.
 
@@ -143,21 +143,21 @@ Guarda como `outputs/skill-topic-picker.md`:
 ```markdown
 ---
 name: topic-picker
-description: Pick LDA or BERTopic for a corpus. Specify library, knobs, evaluation.
+description: Elige LDA o BERTopic para un corpus. Especifica biblioteca, parámetros y evaluación.
 version: 1.0.0
 phase: 5
 lesson: 15
 tags: [nlp, topic-modeling]
 ---
 
-Given a corpus description (document count, avg length, domain, language, compute budget), output:
+Dada una descripción del corpus (número de documentos, longitud media, dominio, idioma, presupuesto de cómputo), devuelves:
 
-1. Algorithm. LDA / NMF / BERTopic / Top2Vec / FASTopic. One-sentence reason.
-2. Configuration. Number of topics: `recommended = max(5, round(sqrt(n_docs)))`, clamped to 200 for corpora under 40,000 docs; permit >200 only when the corpus is genuinely large (>40k) and note the increased compute cost. `min_df` / `max_df` filters and embedding model for neural approaches also belong here.
-3. Evaluation. Topic coherence (c_v) via `gensim.models.CoherenceModel`, topic diversity, and a 20-sample human read.
-4. Failure mode to probe. For LDA, "junk topics" absorbing stopwords and frequent terms. For BERTopic, the -1 outlier cluster swallowing ambiguous documents.
+1. Algoritmo. LDA / NMF / BERTopic / Top2Vec / FASTopic. Motivo en una frase.
+2. Configuración. Número de temas: `recommended = max(5, round(sqrt(n_docs)))`, limitado a 200 para corpus de menos de 40 000 documentos; permite >200 solo cuando el corpus sea realmente grande (>40k) e indica el mayor coste de cómputo. Los filtros `min_df` / `max_df` y el modelo de embeddings para enfoques neuronales también van aquí.
+3. Evaluación. Coherencia de temas (c_v) mediante `gensim.models.CoherenceModel`, diversidad de temas y una lectura humana de 20 muestras.
+4. Modo de fallo que sondear. En LDA, los "temas basura" que absorben stopwords y términos frecuentes. En BERTopic, el clúster de valores atípicos -1 que se traga documentos ambiguos.
 
-Refuse BERTopic on documents longer than the embedding model's context window without a chunking strategy. Refuse LDA on very short text (tweets, reviews under 10 tokens) as coherence collapses. Flag any n_topics choice below 5 as likely wrong; flag >200 on corpora under 40k docs as likely over-splitting.
+Rechaza BERTopic en documentos más largos que la ventana de contexto del modelo de embeddings sin una estrategia de fragmentación. Rechaza LDA en texto muy corto (tuits, reseñas de menos de 10 tokens), ya que la coherencia se desploma. Señala como probablemente errónea cualquier elección de n_topics por debajo de 5, y como probable sobre-división >200 en corpus de menos de 40k documentos.
 ```
 
 ## Ejercicios

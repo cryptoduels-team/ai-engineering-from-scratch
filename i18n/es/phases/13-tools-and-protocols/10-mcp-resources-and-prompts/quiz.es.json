@@ -1,0 +1,78 @@
+{
+  "lesson": "10-mcp-resources-and-prompts",
+  "title": "Recursos y prompts de MCP: contexto direccionable para servidores sin estado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un host necesita recuperar una nota de arquitectura estable mediante un URI. ¿Qué primitiva de MCP encaja mejor?",
+      "options": [
+        "Un recurso",
+        "Una notificación de cancelación",
+        "Una sesión de protocolo",
+        "Una herramienta destructiva"
+      ],
+      "correct": 0,
+      "explanation": "Un recurso expone contenido direccionable a través de un URI. Una herramienta realiza una operación, mientras que las sesiones y la cancelación no modelan contenido legible."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe devolver un servidor de la versión 2026-07-28 cuando resources/read recibe un URI de recurso desconocido?",
+      "options": [
+        "Una notificación resources/list_changed",
+        "Error JSON-RPC -32601",
+        "Una respuesta exitosa con un array contents vacío",
+        "Error JSON-RPC -32602"
+      ],
+      "correct": 3,
+      "explanation": "El contrato actual de Resources usa parámetros inválidos, código -32602, para un URI de recurso inválido o desconocido. Una respuesta exitosa vacía ocultaría el error de quien invoca."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué política de cache es la más segura para una nota propiedad de un usuario devuelta por resources/read?",
+      "options": [
+        "Pública porque el URI es estable",
+        "Compartida entre usuarios cuando el tipo MIME coincide",
+        "Privada con un TTL acotado",
+        "Pública con un TTL ilimitado"
+      ],
+      "correct": 2,
+      "explanation": "Un resultado propiedad de un usuario no debe cruzar los límites de identidad. Una cache privada acotada puede reducir las lecturas repetidas mientras preserva el contexto de autorización."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué identifica cada notificación en un flujo de respuestas de subscriptions/listen?",
+      "options": [
+        "El ID de la solicitud listen original en los metadatos de la suscripción",
+        "El tipo MIME del recurso",
+        "Una sesión de protocolo recién generada",
+        "El ID del proceso del servidor"
+      ],
+      "correct": 0,
+      "explanation": "El ID JSON-RPC de subscriptions/listen se convierte en io.modelcontextprotocol/subscriptionId y se repite en el acuse de recibo y en cada evento posterior."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué resources/list y prompts/list deben ser deterministas para las mismas entradas de la solicitud?",
+      "options": [
+        "Para otorgar acceso público a todas las entradas devueltas",
+        "Para evitar validar los cursores de paginación",
+        "Para estabilizar las caches, las instantáneas y las interfaces del host",
+        "Para hacer que la pertenencia a la lista dependa de una lectura previa"
+      ],
+      "correct": 2,
+      "explanation": "Una pertenencia y un orden estables evitan cache misses ruidosos y interfaces cambiantes. La autorización todavía puede afectar la visibilidad, porque las credenciales son una entrada explícita de la solicitud."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué debe exponer un servidor MCP actual incluso cuando los clientes pueden llamar a resources/list directamente?",
+      "options": [
+        "Un método resources/subscribe para cada URI",
+        "Un método initialize que crea una sesión de protocolo",
+        "Un flujo de eventos HTTP GET independiente",
+        "server/discover con las revisiones y capacidades admitidas"
+      ],
+      "correct": 3,
+      "explanation": "Los servidores deben implementar server/discover para que los clientes puedan obtener una única instantánea de capacidades y versión. Llamarlo sigue siendo opcional para un cliente, que puede llamar a otro método y manejar un error de versión estructurado."
+    }
+  ]
+}

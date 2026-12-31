@@ -16,11 +16,11 @@ related: [agents/error-paths-the-model-can-fix]
 updated: 2026-11-03
 ---
 
-Tu harness ha crecido a unas doscientas herramientas entre varios equipos. El modelo no puede sostenerlas todas en contexto, dos equipos registraron una vez el mismo nombre y el segundo reemplazó silenciosamente al primero, y la tasa de éxito ha caído a medida que el catálogo creció. Diseña el registry y la política para lo que el modelo ve en cada turno.
+Tu harness ha crecido a unas doscientas herramientas entre varios equipos. El modelo no puede sostenerlas todas en contexto, dos equipos registraron una vez el mismo nombre y el segundo reemplazó silenciosamente al primero, y la tasa de éxito ha caído a medida que el catálogo creció. Diseña el registro y la política para lo que el modelo ve en cada turno.
 
 ## Respuesta corta
 
-Haz del registry la única fuente de verdad de qué existe, qué forma llevan los argumentos y qué handler corre, y muestra solo de diez a cuarenta herramientas por turno. El registry guarda un registro tipado por herramienta, rechaza un segundo registro de un nombre a menos que el caller pida override, y valida cada llamada contra un subset pequeño de schema con errores en forma de pointer. La política de exposición carga metadata de herramientas al contexto solo cuando la tarea lo necesita, y cuanto menos herramientas vea el modelo, mejor las llama.
+Haz del registry la única fuente de verdad de qué existe, qué forma llevan los argumentos y qué handler corre, y muestra solo de diez a cuarenta herramientas por turno. El registro guarda un registro tipado por herramienta, rechaza un segundo registro de un nombre a menos que quien hace la llamada pida override, y valida cada llamada contra un subset pequeño de esquema con errores en forma de pointer. La política de exposición carga metadata de herramientas al contexto solo cuando la tarea lo necesita, y cuanto menos herramientas vea el modelo, mejor las llama.
 
 ## Respuesta completa
 
@@ -33,15 +33,15 @@ Haz del registry la única fuente de verdad de qué existe, qué forma llevan lo
 | `schema` | Un subset de JSON Schema con ocho keywords |
 | `handler` | El callable, opaco para el validador |
 | `idempotent` | Le deja al dispatcher decidir si un reintento es seguro |
-| `timeout_ms` | Override por herramienta del default del dispatcher |
+| `timeout_ms` | Override por herramienta del valor predeterminado del dispatcher |
 
-El schema son datos y el handler es código. Mantenlos separados para que la validación nunca termine dentro de los handlers.
+El esquema son datos y el controlador es código. Mantenlos separados para que la validación nunca termine dentro de los controladores.
 
-### Tres reglas del registry
+### Tres reglas del registro
 
 1. **Sin sobreescritura silenciosa.** `register` lanza en un nombre conocido a menos que `override=True`. El incidente del prompt es esta regla faltante.
-2. **Valida antes de despachar.** Un recorrido puro y recursivo sobre el schema devuelve `Ok` o una lista de errores con paths de JSON pointer. Sin coerción, sin llamada al handler, sin I/O, así que el validador puede correr de nuevo sobre un log de reproducción.
-3. **El registry es forma, no seguridad.** Los timeouts y el sandboxing viven en el dispatcher. Una llamada validada aún puede comportarse mal.
+2. **Valida antes de despachar.** Un recorrido puro y recursivo sobre el esquema devuelve `Ok` o una lista de errores con paths de JSON pointer. Sin coerción, sin llamada al handler, sin I/O, así que el validador puede correr de nuevo sobre un registro de reproducción.
+3. **El registro es forma, no seguridad.** Los tiempos de espera y el sandboxing viven en el dispatcher. Una llamada validada aún puede comportarse mal.
 
 ### La política de exposición
 
@@ -55,15 +55,15 @@ Pasadas unas cincuenta herramientas, agrega `$ref` contra un bloque local de def
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** Dos equipos quieren el mismo nombre de herramienta para handlers distintos. ¿Qué haces? Expected: rechaza la colisión, usa namespace por segmento con punto, y deja que la política de exposición elija la familia que la tarea necesita.
-- **Nivel 3:** ¿Cómo pruebas que el validador sigue siendo correcto tras un refactor? Expected: córrelo sobre un log de reproducción guardado de llamadas reales, lo que funciona porque no tiene I/O, ni reloj, ni globals.
-- **Nivel 4:** ¿Qué se rompe si la política de exposición es en sí una llamada al modelo? Expected: un segundo paso no determinista en cada turno, así que la selección debería ser por reglas desde el contrato y el tablero, permitiendo al modelo solo solicitar una familia nombrada.
-- **Nivel 4:** El dispatcher reintenta una llamada fallida. ¿Qué campo del registro decide si puede? Expected: `idempotent`, porque un reintento de una herramienta no idempotente puede repetir un efecto secundario.
+- **Nivel 3:** Dos equipos quieren el mismo nombre de herramienta para handlers distintos. ¿Qué haces? Esperado: rechaza la colisión, usa namespace por segmento con punto, y deja que la política de exposición elija la familia que la tarea necesita.
+- **Nivel 3:** ¿Cómo pruebas que el validador sigue siendo correcto tras un refactor? Esperado: córrelo sobre un registro de reproducción guardado de llamadas reales, lo que funciona porque no tiene I/O, ni reloj, ni globals.
+- **Nivel 4:** ¿Qué se rompe si la política de exposición es en sí una llamada al modelo? Esperado: un segundo paso no determinista en cada turno, así que la selección debería ser por reglas desde el contrato y el tablero, permitiendo al modelo solo solicitar una familia nombrada.
+- **Nivel 4:** El dispatcher reintenta una llamada fallida. ¿Qué campo del registro decide si puede? Esperado: `idempotent`, porque un reintento de una herramienta no idempotente puede repetir un efecto secundario.
 
 ## Respuestas equivocadas
 
 - "Dale al modelo el catálogo entero y deja que elija." El modelo no puede sostener doscientos schemas, y el éxito cayó a medida que el catálogo creció, así que el arreglo es menos herramientas a la vista.
-- "Pon la validación en cada handler, cerca del código que protege." La validación dentro de los handlers se desvía por equipo y convierte al dispatcher en un juego de adivinar que termina en un stack trace.
+- "Pon la validación en cada handler, cerca del código que protege." La validación dentro de los controladores se desvía por equipo y convierte al dispatcher en un juego de adivinar que termina en un stack trace.
 - "Permite el re-registro para que los equipos puedan hot-fixear una herramienta." Un replace silencioso es el incidente del prompt, y un arreglo debería pasar un override explícito que aparezca en revisión.
 
 ## Enseñado en

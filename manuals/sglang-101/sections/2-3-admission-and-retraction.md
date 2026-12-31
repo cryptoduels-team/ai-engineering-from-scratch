@@ -1,16 +1,16 @@
 # Admisión y retracción
 
-> SGLang admite una petición solo cuando una predicción de sus tokens futuros cabe en la caché KV, así que un servidor lleno pone a los usuarios nuevos en cola en vez de romper a los que ya corren.
+> SGLang admite una petición solo si la predicción de sus tokens futuros cabe en la caché KV, y el resto espera en cola.
 
 Tu panel dice que la GPU tiene memoria libre, y aun así las peticiones nuevas esperan 28 segundos por su primer token. Nada falló, nada se descartó, y la velocidad por token está bien. Los usuarios sienten que el servicio está caído. Así se ve el control de admisión cuando hace su trabajo, y necesitas saber por qué decidió hacerlos esperar.
 
-Al terminar esta sección puedes explicar el presupuesto de tokens que decide la admisión y calcular cuántas peticiones caben en una caché. También puedes distinguir una cola sana de un problema de retracción en el log.
+Al terminar esta sección puedes explicar el presupuesto de tokens de la admisión y calcular cuántas peticiones caben en una caché. También puedes distinguir una cola sana de un problema de retracción en el log.
 
 ## El costo: memoria que necesitarás después
 
 Una petición necesita caché KV para su prompt ahora, y para cada token que genere después. El scheduler no sabe cuántos tokens va a generar una petición. Solo conoce `max_new_tokens`, el límite superior.
 
-Hay dos soluciones obvias, y ambas fallan. Reserva el `max_new_tokens` completo para todos, y la mayor parte de la caché se queda vacía, porque la mayoría de las peticiones terminan antes en un token de fin de secuencia. No reserves nada, y la caché se llena durante decode, y el servidor tiene que tirar trabajo.
+Hay dos soluciones obvias, y ambas fallan. Reserva el `max_new_tokens` completo para todos, y la mayor parte de la caché se queda vacía. La mayoría de las peticiones terminan antes en un token de fin de secuencia. No reserves nada, y la caché se llena durante decode, y el servidor tiene que tirar trabajo.
 
 ## La predicción
 
@@ -27,7 +27,7 @@ La proporción cae porque la mayoría de las peticiones terminan antes. El sched
 id: fig-2-3
 kind: comparison
 title: por qué cinco peticiones caben en 4,096 tokens y seis no
-claim: Con ignore_eos, cada petición reserva sus 256 tokens de prompt y los 512 de salida, así que cinco peticiones usan 3,840 tokens y una sexta necesitaría 4,608.
+claim: Con ignore_eos, cada petición reserva 256 tokens de prompt y 512 de salida, y cinco usan 3,840 y una sexta necesitaría 4,608.
 caption: Cada barra es la caché KV de --max-total-tokens 4096. El verde es KV de prompt reservado, el ámbar es salida futura reservada, y el gris es libre. De capture/out/server-small-pool.log y small-pool-bench-long-output-c16.txt.
 ```
 
@@ -81,7 +81,7 @@ La predicción puede ser demasiado audaz, porque la proporción decae hasta 0.09
 
 Cuando la comprobación falla, SGLang registra `KV cache pool is full. Retract requests.`. Retrae primero las peticiones con menos tokens de salida, y entre ellas las de prompt más largo primero, porque perdieron menos trabajo {{code}}. Restablece la proporción a una nueva estimación: tokens decodificados hasta ahora más 20 por petición, dividido entre el total de `max_new_tokens`. En v0.5.22, si ni la última petición cabe, aborta esa petición con "Out of memory even after retracting all other requests" en vez de entrar en un bucle.
 
-Nuestro run con caché pequeña no tuvo ninguna retracción. Su log de servidor no tiene ninguna línea `Retract requests`. El endpoint de métricas coincide, con un límite. `num_retracted_reqs` es un gauge que el scheduler restablece después de cada intervalo de log. Así que una lectura de 0 cubre solo el último intervalo. El contador `num_retracted_requests_total` cubre todo el run.
+Nuestra ejecución con caché pequeña no tuvo ninguna retracción. Su log de servidor no tiene ninguna línea `Retract requests`. El endpoint de métricas coincide, con un límite. `num_retracted_reqs` es un gauge que el scheduler restablece después de cada intervalo de log. Así que una lectura de 0 cubre solo el último intervalo. El contador `num_retracted_requests_total` cubre toda la ejecución.
 
 ```listing
 title: cero retracciones en el run con caché pequeña
@@ -91,21 +91,21 @@ lang: text
 sglang:num_retracted_reqs{engine_type="unified",model_name="mlx-community/Qwen3-0.6B-4bit",moe_ep_rank="0",pid="38678",pp_rank="0",tp_rank="0"} 0.0
 ```
 
-La predicción no tuvo nada que corregir. Con `ignore_eos`, la reserva fue exacta. El tráfico real termina antes, así que la proporción decae y la admisión se vuelve más audaz, y la retracción se vuelve posible.
+La predicción no tuvo nada que corregir. Con `ignore_eos`, la reserva fue exacta. El tráfico real termina antes, así que la proporción decae y la admisión se vuelve más audaz. Así la retracción se vuelve posible.
 
 ```figure
 id: fig-2-3b
 kind: timeline
 title: la nueva proporción de tokens a lo largo de 600 pasos de decode
-claim: La proporción empieza en 0.7, cae a 0.098 después de 600 pasos de decode, y vuelve a saltar hacia arriba después de una retracción, así que la admisión se vuelve más audaz hasta que falla.
+claim: La proporción empieza en 0.7, cae a 0.098 después de 600 pasos de decode, y vuelve a saltar tras una retracción.
 caption: Lee de izquierda a derecha a lo largo de los pasos de decode. La línea ámbar es la proporción por defecto para peticiones sin ignore_eos. La marca rosa es una retracción. Constantes de new_token_ratio_tracker.py en v0.5.22.
 ```
 
 ## Incidentes: cuando la retracción es el problema
 
-Un servidor que corría DeepSeek-R1 en ocho GPUs H20 registró `KV cache pool is full. Retract requests.` en cada rank, una y otra vez, y luego dejó de responder a las comprobaciones de salud {{issue #8463}}. Un comentarista lo trazó hasta una retracción que no podía liberar memoria suficiente y se repetía para siempre. El issue se cerró sin solución. En v0.5.22 el scheduler aborta la última petición cuando aun le falta memoria después de retraer todas las demás. Ese abort está pensado para terminar el bucle. No reprodujimos el issue.
+Un servidor con DeepSeek-R1 en ocho GPUs H20 registró `KV cache pool is full. Retract requests.` en cada rank, y luego dejó de responder a las comprobaciones de salud {{issue #8463}}. Un comentarista lo trazó hasta una retracción que no podía liberar memoria suficiente y se repetía para siempre. El issue se cerró sin solución. En v0.5.22 el scheduler aborta la última petición cuando aun le falta memoria después de retraer todas las demás. Ese abort está pensado para terminar el bucle. No reprodujimos el issue.
 
-Otro usuario vio que el rendimiento de decode cayó de unos 429 a entre 20 y 38 tokens por segundo después de una retracción, y se quedó ahí {{issue #26248}}. Ese issue se cerró por inactividad sin causa registrada. La lección se mantiene: una retracción en el log es una alarma de rendimiento.
+Otro usuario vio el rendimiento de decode caer de unos 429 a entre 20 y 38 tokens por segundo después de una retracción. Se quedó ahí {{issue #26248}}. Ese issue se cerró por inactividad sin causa registrada. La lección se mantiene: una retracción en el log es una alarma de rendimiento.
 
 ## Nuestra posición
 
@@ -113,7 +113,7 @@ Poner en cola es la falla honesta. Una cola mantiene rápida cada petición en m
 
 La documentación de ajuste de SGLang dice que una retracción ocasional, una por minuto aproximadamente, está bien. Trata cualquier cosa mayor como un bug de configuración. Sube `--schedule-conservativeness`, por ejemplo a 1.3, para que la predicción empiece más alta. O baja `--max-running-requests`. No lo arregles solo con un `--mem-fraction-static` más grande, porque [la sección 3.2](#s-mem-fraction-static-and-startup-sizing) muestra lo que eso cuesta.
 
-Fija `max_new_tokens` realistas en tus clientes. Un cliente que pide 4,096 tokens y usa 200 hace que la reserva de salida de cada petición nueva sea unas 20 veces demasiado grande.
+Fija `max_new_tokens` realistas en tus clientes. Un cliente que pide 4,096 tokens y usa 200 hace la reserva de salida de cada petición nueva 20 veces más grande.
 
 ```takeaways
 - Computa la admisión como prompt sin caché más max_new_tokens, contra la caché libre.

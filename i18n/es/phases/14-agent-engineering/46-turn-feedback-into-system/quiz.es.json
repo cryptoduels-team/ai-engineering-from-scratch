@@ -1,0 +1,78 @@
+{
+  "lesson": "46-turn-feedback-into-system",
+  "title": "Convierte cada corrección del agente en una mejora del sistema",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué revela una corrección repetida del agente?",
+      "options": [
+        "Un control ausente o débil en el sistema de trabajo",
+        "Una razón para omitir pruebas",
+        "La necesidad de más historial de chat",
+        "Solo un modelo débil"
+      ],
+      "correct": 0,
+      "explanation": "Las correcciones son observaciones sobre pruebas, límites, ejemplos, herramientas o decisiones faltantes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Dónde debería volverse duradera una corrección de regresión?",
+      "options": [
+        "Un prompt más largo",
+        "Una prueba o una evaluación",
+        "Un nuevo modelo",
+        "Una nota de reunión"
+      ],
+      "correct": 1,
+      "explanation": "Una prueba ejecutable evita que el mismo resultado incorrecto reaparezca en silencio."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué encontrar la causa raíz antes de escribir una regla?",
+      "options": [
+        "Elimina la necesidad de evidencia",
+        "Las reglas requieren citas",
+        "Evita toda la complejidad",
+        "Los síntomas pueden surgir de distintos controles faltantes"
+      ],
+      "correct": 3,
+      "explanation": "Una regla basada solo en el síntoma falla cuando la misma causa aparece con una forma diferente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo justifica una corrección puntual un control permanente?",
+      "options": [
+        "Siempre",
+        "Nunca",
+        "Cuando la recurrencia o la consecuencia justifican una complejidad duradera",
+        "Solo después del lanzamiento"
+      ],
+      "correct": 2,
+      "explanation": "El mecanismo de trinquete debe conservar el juicio significativo sin acumular cada preferencia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué hacer fingerprint de los controles promovidos?",
+      "options": [
+        "Para ocultar la autoría",
+        "Por diseño visual",
+        "Para reemplazar la verificación",
+        "Para colapsar lecciones repetidas sin perder las causas diferenciadas"
+      ],
+      "correct": 3,
+      "explanation": "La identidad estable evita que se agregue repetidamente el mismo control."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué cada control necesita una revisión de retiro?",
+      "options": [
+        "Los controles pueden quedar obsoletos, contradictorios o reemplazados",
+        "A los agentes no les gustan las instrucciones",
+        "Las pruebas no pueden persistir",
+        "Todas las reglas expiran a diario"
+      ],
+      "correct": 0,
+      "explanation": "El sistema de trabajo debe seguir siendo mínimo y estar al día, no limitarse a acumular políticas."
+    }
+  ]
+}

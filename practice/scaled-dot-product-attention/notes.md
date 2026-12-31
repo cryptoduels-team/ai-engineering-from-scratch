@@ -10,6 +10,6 @@ El softmax divide por la suma sobre la fila. Cuando pones un peso a 0 después d
 
 Las filas enmascaradas y las puntuaciones grandes necesitan la misma corrección: resta el máximo de la fila antes de `np.exp`. Una fila sin ninguna clave permitida tiene un máximo de menos infinito, y el resultado es NaN. Los modelos reales evitan esas filas. Algunas implementaciones usan en su lugar un número negativo grande como `-1e9` en vez de menos infinito por esta razón.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-La atención multi-cabeza ejecuta esta función una vez por cada cabeza. El cache KV la ejecuta para una query nueva a la vez. En las lecciones de BERT y GPT, la única diferencia entre los dos modelos es la máscara.
+La atención multi-cabeza ejecuta esta función una vez por cada cabeza. La caché KV la ejecuta para una consulta nueva a la vez. En las lecciones de BERT y GPT, la única diferencia entre los dos modelos es la máscara.

@@ -17,7 +17,7 @@ const medians = points => points.map(p => `${two(p.seconds.median)} s a ${p.x} M
 module.exports = figure('fig-3-3b', {
   height: 352,
   title: 'Cuánto le cuesta al llamador un suspend síncrono',
-  desc: `Segundos hasta que kubectl ate suspend actor regresa, contra los MiB de memoria aleatoria que retiene el actor, en el guest servidor x86. Cada uno de los ${total} suspends es un punto pequeño, y una línea une las medianas. El suspend asíncrono por defecto regresa cuando el snapshot está en el node, y su mediana es ${medians(fast)}, con diez suspends para cada tamaño. Con --mode sync el comando regresa tras el upload al object store, y su mediana es ${medians(slow)}, con cinco suspends para cada tamaño. A 1000 MiB el suspend síncrono toma ${gap.toFixed(1)} s más.`,
+  desc: `Segundos hasta que kubectl ate suspend actor regresa, contra los MiB de memoria aleatoria que retiene el actor, en el guest servidor x86. Cada uno de los ${total} suspends es un punto pequeño, y una línea une las medianas. El suspend asíncrono por defecto regresa cuando el snapshot está en el node, y su mediana es ${medians(fast)}, con diez suspends para cada tamaño. Con --mode sync el comando regresa tras la subida al object store, y su mediana es ${medians(slow)}, con cinco suspends para cada tamaño. A 1000 MiB el suspend síncrono toma ${gap.toFixed(1)} s más.`,
 }, f => {
   const c = chart(f, { x: 46, y: 40, w: 440, h: 270, xDomain: [0, 1000], yDomain: [0, 8], xTicks: [0, 50, 200, 500, 1000], yTicks: [0, 2, 4, 6, 8], xFormat: v => String(v), xLabel: 'memoria que retiene el actor, MiB', yLabel: 'segundos hasta que regresa kubectl ate suspend actor' });
   const strip = (points, hue, dx) => {
@@ -35,7 +35,7 @@ module.exports = figure('fig-3-3b', {
   const lx = c.px(1000) + 14;
   f.text(lx, c.py(slowLast.seconds.median) + 4, '--mode sync', { size: 11.5, weight: 700, hue: 'teal' });
   f.text(lx, c.py(slowLast.seconds.median) + 19, `${two(slowLast.seconds.median)} s mediana de ${slowLast.seconds.n}`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(lx, c.py(slowLast.seconds.median) + 33, 'tras el upload', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(lx, c.py(slowLast.seconds.median) + 33, 'tras la subida', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(lx, c.py(fastLast.seconds.median) + 4, 'async, el default', { size: 11.5, weight: 700, hue: 'violet' });
   f.text(lx, c.py(fastLast.seconds.median) + 19, `${two(fastLast.seconds.median)} s mediana de ${fastLast.seconds.n}`, { size: 11, serif: true, hue: 'ink-soft' });
   f.text(lx, c.py(fastLast.seconds.median) + 33, 'snapshot en el node', { size: 11, serif: true, hue: 'ink-soft' });
@@ -43,7 +43,7 @@ module.exports = figure('fig-3-3b', {
   const bx = c.px(1000) - 22;
   f.path(`M${bx} ${c.py(fastLast.seconds.median) - 5} V${c.py(slowLast.seconds.median) + 5}`, { hue: 'ink-soft', both: true, width: 1, packet: false });
   f.text(bx - 8, c.py((slowLast.seconds.median + fastLast.seconds.median) / 2) + 4, `${gap.toFixed(1)} s más de espera`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'end', knock: true });
-  f.text(bx - 8, c.py((slowLast.seconds.median + fastLast.seconds.median) / 2) + 18, 'por el upload', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end', knock: true });
+  f.text(bx - 8, c.py((slowLast.seconds.median + fastLast.seconds.median) / 2) + 18, 'por la subida', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end', knock: true });
 
   f.dot(c.px(20) + 3, c.py(7.4) - 4, { hue: 'ink-soft', r: 1.9 });
   f.text(c.px(20) + 12, c.py(7.4), 'un suspend', { size: 11, serif: true, hue: 'ink-soft' });

@@ -35,27 +35,27 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por comas");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      text("command", "Proposed action", "search Restore\trelease.md"),
+      text("command", "Acción propuesta", "search Restore\trelease.md"),
       text(
         "content",
-        "release.md text",
+        "Texto de release.md",
         "Orchard release. Restore evidence verified.",
       ),
-      number("used", "Actions already used", 1, 0, 10),
-      number("limit", "Action limit", 3, 1, 10),
-      number("byteLimit", "File byte budget", 64, 1, 200),
+      number("used", "Acciones ya usadas", 1, 0, 10),
+      number("limit", "Límite de acciones", 3, 1, 10),
+      number("byteLimit", "Presupuesto de bytes del archivo", 64, 1, 200),
     ],
     calculate(v) {
       const match = v.command.match(
         /^(help|pwd|quit|list|read|search)(?: (.*))?$/,
       );
-      let reason = "accepted",
+      let reason = "aceptado",
         result = "";
       const bytes = new TextEncoder().encode(v.content).length;
       const args = match?.[2] || "";
@@ -66,43 +66,43 @@
         pattern = p[0];
         file = p[1] || "";
         if (p.length !== 2 || !pattern || !file)
-          reason = "search needs pattern<TAB>path";
+          reason = "search requiere patrón<TAB>ruta";
       }
-      if (!match) reason = "unsupported grammar";
-      else if (v.used >= v.limit) reason = "budget exhausted";
+      if (!match) reason = "gramática no admitida";
+      else if (v.used >= v.limit) reason = "presupuesto agotado";
       else if (file.startsWith("/") || file.split("/").includes(".."))
-        reason = "path rejected";
+        reason = "ruta rechazada";
       else if (["read", "search"].includes(match[1]) && bytes > v.byteLimit)
-        reason = "file budget exceeded";
-      if (reason === "accepted")
+        reason = "presupuesto de archivo excedido";
+      if (reason === "aceptado")
         result =
           match[1] === "search"
             ? v.content.includes(pattern)
               ? "1:" + v.content
-              : "no match"
+              : "sin coincidencia"
             : match[1] === "read"
               ? v.content
               : match[1] === "quit"
-                ? "session closed"
+                ? "sesión cerrada"
                 : match[1];
       return {
         summary: reason + (result ? ": " + result : ""),
         metrics: [
-          metric("Input bytes", new TextEncoder().encode(v.command).length),
-          metric("File bytes", bytes),
-          metric("Next sequence", Math.min(v.used + 1, v.limit)),
-          metric("Path model", "lexical only; runtime also canonicalizes"),
+          metric("Bytes de entrada", new TextEncoder().encode(v.command).length),
+          metric("Bytes del archivo", bytes),
+          metric("Siguiente secuencia", Math.min(v.used + 1, v.limit)),
+          metric("Modelo de ruta", "solo léxico; el runtime también canoniza"),
         ],
         bars: [
-          bar("Actions used", v.used, v.limit),
-          bar("Action limit", v.limit),
-          bar("File bytes", bytes, v.byteLimit),
+          bar("Acciones usadas", v.used, v.limit),
+          bar("Límite de acciones", v.limit),
+          bar("Bytes del archivo", bytes, v.byteLimit),
         ],
-        columns: ["Boundary", "Value"],
+        columns: ["Límite", "Valor"],
         rows: [
-          ["Grammar", match?.[1] || "rejected"],
-          ["Path", file],
-          ["Result", result || reason],
+          ["Gramática", match?.[1] || "rechazado"],
+          ["Ruta", file],
+          ["Resultado", result || reason],
         ],
       };
     },
@@ -111,26 +111,26 @@
     "pj-rust-agent-shell-1",
     Object.assign(
       {
-        title: "Parse a deliberately small action language",
+        title: "Analiza un lenguaje de acciones deliberadamente pequeño",
         steps: [
           {
-            label: "Validate input",
+            label: "Valida la entrada",
             detail:
-              "The Rust process accepts a deliberately small tool language. Its Python adapter accepts JSONL with caller ids and tool arguments, then translates only known commands. No argument becomes an operating-system shell command.",
+              "El proceso Rust acepta un lenguaje de herramientas deliberadamente pequeño. Su adaptador Python acepta JSONL con ids del solicitante y argumentos de herramientas, y luego traduce solo los comandos conocidos. Ningún argumento se convierte en un comando del shell del sistema operativo.",
           },
           {
-            label: "Apply the boundary",
+            label: "Aplica el límite",
             detail:
               '{"id":"evidence","tool":"search","arguments":{"pattern":"Restore","path":"release.md"}}\nwire: search Restore<TAB>release.md',
           },
           {
-            label: "Inspect output",
+            label: "Inspecciona la salida",
             detail:
-              "Reject control characters in adapter arguments so a path cannot inject a second command. Distinguish parse rejection from execution failure.",
+              "Rechaza caracteres de control en los argumentos del adaptador para que una ruta no pueda inyectar un segundo comando. Distingue el rechazo de análisis del fallo de ejecución.",
           },
         ],
         caption:
-          "Why must a literal newline in a caller path be rejected before stdin serialization?",
+          "¿Por qué debe rechazarse una nueva línea literal en una ruta del solicitante antes de la serialización de stdin?",
       },
       { lab: buildLab(1) },
     ),
@@ -139,26 +139,26 @@
     "pj-rust-agent-shell-2",
     Object.assign(
       {
-        title: "Confine file tools to a bounded root",
+        title: "Confina las herramientas de archivo a una raíz acotada",
         steps: [
           {
-            label: "Validate input",
+            label: "Valida la entrada",
             detail:
-              "Resolve release.md under the workspace root before reading it. A lexical path can look harmless while a symlink targets a file outside the workspace. The result is application-level containment, not a process sandbox.",
+              "Resuelve release.md bajo la raíz del espacio de trabajo antes de leerlo. Una ruta léxica puede parecer inofensiva mientras un symlink apunta a un archivo fuera del espacio de trabajo. El resultado es contención a nivel de aplicación, no un sandbox de proceso.",
           },
           {
-            label: "Apply the boundary",
+            label: "Aplica el límite",
             detail:
               "workspace=/work/orchard\nrelease.md -> /work/orchard/release.md -> allowed\nlink.md -> /outside/credentials -> rejected",
           },
           {
-            label: "Inspect output",
+            label: "Inspecciona la salida",
             detail:
-              "Canonicalize the root and target, then compare path components. Bound the bytes read as well as the initial metadata length.",
+              "Canoniza la raíz y el destino, y luego compara los componentes de la ruta. Acota los bytes leídos así como la longitud inicial de los metadatos.",
           },
         ],
         caption:
-          "Which race remains if another process replaces a path after canonicalization?",
+          "¿Qué carrera permanece si otro proceso reemplaza una ruta después de canonizarla?",
       },
       { lab: buildLab(2) },
     ),
@@ -167,26 +167,26 @@
     "pj-rust-agent-shell-3",
     Object.assign(
       {
-        title: "Track budgets and terminal state",
+        title: "Rastrea presupuestos y estado terminal",
         steps: [
           {
-            label: "Validate input",
+            label: "Valida la entrada",
             detail:
-              "The session owns a request budget and terminal state. Invalid requests consume an attempt too. Expose the budget through the executable argument and adapter --limit so callers can reason about bounded work.",
+              "La sesión posee un presupuesto de solicitudes y un estado terminal. Las solicitudes inválidas también consumen un intento. Expone el presupuesto mediante el argumento ejecutable y --limit del adaptador para que los solicitantes puedan razonar sobre trabajo acotado.",
           },
           {
-            label: "Apply the boundary",
+            label: "Aplica el límite",
             detail:
               "limit=2\nrequest 1: list -> step 1\nrequest 2: rejected grammar -> step 2\nrequest 3 -> terminal budget_exhausted",
           },
           {
-            label: "Inspect output",
+            label: "Inspecciona la salida",
             detail:
-              "Increment once per received request, before dispatch. Once closed, the session must not read more files.",
+              "Incrementa una vez por solicitud recibida, antes del despacho. Una vez cerrada, la sesión no debe leer más archivos.",
           },
         ],
         caption:
-          "How should a client handle output ending before its request id receives an event?",
+          "¿Cómo debe manejar un cliente una salida que termina antes de que su id de solicitud reciba un evento?",
       },
       { lab: buildLab(3) },
     ),
@@ -195,25 +195,25 @@
     "pj-rust-agent-shell-4",
     Object.assign(
       {
-        title: "Stream bounded JSON events through real stdin",
+        title: "Transmite eventos JSON acotados a través de stdin real",
         steps: [
           {
-            label: "Validate input",
+            label: "Valida la entrada",
             detail:
-              "A client reads one JSON event at a time and matches it to the request id added by the adapter. Flushing every line allows a UI to display observations without waiting for the process to exit.",
+              "Un cliente lee un evento JSON a la vez y lo empareja con el id de solicitud añadido por el adaptador. Vaciar cada línea permite que una UI muestre observaciones sin esperar a que el proceso termine.",
           },
           {
-            label: "Apply the boundary",
+            label: "Aplica el límite",
             detail:
               "request evidence -> {request_id:evidence, seq:2, kind:ok}\noutput: 2:Restore evidence: rehearsal completed at 09:20 UTC.",
           },
           {
-            label: "Inspect output",
+            label: "Inspecciona la salida",
             detail:
-              "Use BufRead chunks to bound allocation before constructing a command string. JSON-escape tool output rather than concatenating raw file text.",
+              "Usa bloques BufRead para acotar la asignación antes de construir una cadena de comando. Escapa en JSON la salida de las herramientas en lugar de concatenar texto crudo de archivos.",
           },
         ],
-        caption: "What happens if a file contains quotes, tabs or a newline?",
+        caption: "¿Qué sucede si un archivo contiene comillas, tabuladores o una nueva línea?",
       },
       { lab: buildLab(4) },
     ),

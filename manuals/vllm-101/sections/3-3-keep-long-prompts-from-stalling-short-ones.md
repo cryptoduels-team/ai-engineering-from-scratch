@@ -10,7 +10,7 @@ Llegan prompts largos y las peticiones cortas se estancan detrás de ellos. Al t
 
 vLLM siempre divide los prompts largos en chunks. En cada paso, los streams activos reciben primero su siguiente token, y un prompt en espera llena el resto del presupuesto. `--max-num-batched-tokens` fija el presupuesto. [La página del token budget](#s-why-one-token-budget-replaces-a-prefill-phase) explica el orden.
 
-Un presupuesto más grande deja que un prompt largo termine su prefill en menos pasos, así que su primer token llega antes. Pero cada uno de esos pasos tarda más, y cada stream activo lo espera. Así que con carga baja, un presupuesto más grande puede dar un primer token más rápido y brechas más largas entre tokens.
+Un presupuesto más grande deja que un prompt largo termine su prefill en menos pasos, así que su primer token llega antes. Pero cada uno de esos pasos tarda más, y cada stream activo lo espera. Así que con carga baja, un presupuesto más grande puede dar un primer token más rápido. También da brechas más largas entre tokens.
 
 ## Conoce tu valor por defecto
 
@@ -24,7 +24,7 @@ vLLM fija el presupuesto y el tope de peticiones activas desde la memoria de GPU
 
 Nuestro DGX Spark tiene 121.69 GiB de memoria que comparten la CPU y la GPU. Su log de arranque aún muestra un presupuesto de 2,048, el valor para una GPU pequeña o desconocida. Lee el valor que usa tu servidor antes de cambiarlo. El log de 0.31.0 no imprime el presupuesto bajo su propio nombre. Busca `compile_ranges_endpoints` en la línea de config del engine. El número más grande de esa lista es el presupuesto.
 
-## Ve lo que muestran nuestros runs
+## Ve lo que muestran nuestras ejecuciones
 
 **Medimos** presupuestos de 2,048 y 16,384 tokens en nuestro DGX Spark con `Qwen3-30B-A3B` el 2026-10-21. Los prompts tenían de 1,024 a 4,096 tokens, y cada petición pedía de 64 a 256 tokens. Enviamos peticiones a una tasa fija, con tres semillas por punto.
 
@@ -45,7 +45,7 @@ caption: Cada barra es la mediana de tres semillas. Los tiempos del primer token
 | 2 | 2,048 | 560 ms | 205.5 ms | 587 ms |
 | 2 | 16,384 | 595 ms | 205.1 ms | 586 ms |
 
-A 0.5 peticiones por segundo, el presupuesto más grande subió el P99 ITL un 39 por ciento, y los rangos de las semillas no overlapaban. El primer token llegó antes, pero los rangos de las semillas del primer token overlapaban. Así que el costo es claro, y la ganancia no está confirmada.
+A 0.5 peticiones por segundo, el presupuesto más grande subió el P99 ITL un 39 por ciento. Los rangos de las semillas no overlapaban. El primer token llegó antes, pero los rangos de las semillas del primer token overlapaban. Así que el costo es claro, y la ganancia no está confirmada.
 
 El primer token mediano a 0.5 peticiones por segundo fue más lento que a 1 petición por segundo, en ambos presupuestos. Con el presupuesto de 2,048, las tres semillas a 0.5 estaban por encima de 900 ms. Las tres a 1 estaban por debajo de 600 ms. Así que una semilla lenta no lo explica. No encontramos la causa.
 
@@ -53,20 +53,20 @@ A 1 y 2 peticiones por segundo, los dos presupuestos dieron los mismos números 
 
 Lee nuestro resultado como estrecho: dos presupuestos, tres tasas bajas, un modelo, y una máquina. El paper de 2026 "P-PAS: Prefill-Pressure Adaptive Scheduling for Long-Context LLM Serving" encontró que ningún presupuesto fijo único en vLLM era el mejor en toda carga. Un presupuesto grande dio latencia más baja con presión baja. Un presupuesto pequeño ganó cuando varios prefills competían con streams activos. Nosotros no medimos ese cruce.
 
-El run sin flag de presupuesto igualó al run con 2,048 en cada tasa. Eso coincide con el 2,048 del log de arranque. Todos los runs mantuvieron un clock mediano de 2,398 a 2,411 MHz.
+La ejecución sin flag de presupuesto igualó a la ejecución con 2,048 en cada tasa. Eso coincide con el 2,048 del log de arranque. Todas las ejecuciones mantuvieron un clock mediano de 2,398 a 2,411 MHz.
 
 ## Ajústalo
 
 1. Lee el presupuesto que usa tu servidor.
 2. Si el P99 ITL es demasiado alto y llegan prompts largos, baja el presupuesto. Prueba 2,048 si tu valor por defecto es más grande.
 3. Si el primer token de los prompts largos es demasiado lento y el P99 ITL tiene margen, súbelo.
-4. Mide a tu tasa real de peticiones, porque el efecto cambió con la tasa en nuestros runs.
+4. Mide a tu tasa real de peticiones, porque el efecto cambió con la tasa en nuestras ejecuciones.
 5. Mide de nuevo cuando cambie tu carga, porque el mejor presupuesto se mueve con la carga.
 
 vLLM también tiene `--long-prefill-token-threshold`. Capa los tokens que recibe un prompt largo en un paso cuando otras peticiones esperan. Viene apagado por defecto, y no lo probamos.
 
 ```takeaways
-- Con carga baja, un presupuesto más grande puede dar un primer token más rápido y brechas más largas entre tokens.
+- Con carga baja, un presupuesto más grande puede dar un primer token más rápido. También da brechas más largas entre tokens.
 - En nuestro DGX Spark, 16,384 subió el P99 ITL un 39 por ciento con carga baja.
 - Lee el presupuesto que usa tu servidor, porque el valor por defecto depende de la memoria que lee vLLM.
 - Mide a tu tasa real de peticiones, y de nuevo cuando cambie tu carga.

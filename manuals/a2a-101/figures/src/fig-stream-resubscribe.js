@@ -1,11 +1,11 @@
 'use strict';
 
-const { figure } = require('../../../_shared/figkit.js');
+const { figure, measure } = require('../../../_shared/figkit.js');
 
 const lanes = [
   { x: 96, title: 'planner', sub: 'agente cliente', hue: 'violet' },
   { x: 338, title: 'test-runner', sub: 'localhost:41241', hue: 'blue' },
-  { x: 556, title: 'almacén', sub: ['dentro de', 'test-runner'], hue: 'teal' },
+  { x: 572, title: 'almacén', sub: ['dentro de', 'test-runner'], hue: 'teal' },
 ];
 
 const rows = [
@@ -35,9 +35,10 @@ module.exports = figure('fig-stream-resubscribe', {
   title: 'Un stream caído y su resuscripción',
   desc: 'Tres líneas de vida: el planner, test-runner y su almacén de tareas. El planner abre SendStreamingMessage y recibe cuatro frames: la tarea en TASK_STATE_SUBMITTED, el status de working y dos chunks artifactUpdate de test-log.txt. Luego el planner cierra la conexión. test-runner añade los chunks 03 y 04 a la tarea almacenada mientras no hay ningún stream abierto, así que ningún cliente los ve. El planner llama SubscribeToTask, test-runner lee la tarea almacenada, y el primer frame es un snapshot del Task cuyo test-log.txt ya guarda cuatro parts. Los frames 2 a 5 llevan los chunks 05 a 08, el frame 6 el status de completed, y el stream cierra. Un segundo SubscribeToTask sobre la tarea terminada falla con -32004 UnsupportedOperationError.',
 }, f => {
+  const width = lane => Math.ceil(Math.max(measure(lane.title, 12), ...[].concat(lane.sub).map(line => measure(line, 11, true))) + 24);
   for (const lane of lanes) {
-    f.box({ x: lane.x, y: 10, w: 136, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 12, anchor: 'middle' });
-    f.lifeline(lane.x, 50, height - 8);
+    f.box({ x: lane.x, y: 10, w: width(lane), h: 54, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 12, anchor: 'middle' });
+    f.lifeline(lane.x, 64, height - 8);
   }
   let step = 0;
   rows.forEach((row, index) => {

@@ -2,10 +2,10 @@
 
 > Un descompilador imprime `a->balance` cuando tiene una tabla de tipos y `*(int *)(param_1 + 4)` cuando no la tiene. Esta lección construye la tabla a partir de los accesos, lee la real desde DWARF 5 y muestra dónde coinciden ambas.
 
-**Type:** Build
-**Languages:** Python, TypeScript, C, C++, ensamblador x86-64
-**Prerequisites:** Fase 13 · 33 (desensamblado y flujo de control), Fase 13 · 34 (elevación a pseudocódigo)
-**Time:** ~140 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript, C, C++, ensamblador x86-64
+**Prerrequisitos:** Fase 13 · 33 (desensamblado y flujo de control), Fase 13 · 34 (elevación a pseudocódigo)
+**Tiempo:** ~140 minutos
 
 ## Objetivos de aprendizaje
 

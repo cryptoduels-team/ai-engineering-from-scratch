@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 382" role="img" aria-labelledby="fig-7-4c-title fig-7-4c-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-7-4c-title">Las 20 tasks de files: loop plain, deep agent, y deep agent en el disco</title>
-  <desc id="fig-7-4c-desc">Una cuadrícula de las 20 tasks de files para tres modelos y tres harnesses. Un cuadrado lleno es un pass, un cuadrado rosa un fail. Un punto verde bajo un cuadrado marca una run donde el modelo escribió con una tool de archivos de Deep Agents, y un punto gris una run donde solo leyó con una. Con el backend default esas tools escriben en el state del agent, y el checker lee el disco. Qwen3 4B pasó 16 plain, 2 como deep agent default, y 16 con FilesystemBackend. Qwen3 8B pasó 17, 5 y 9. Claude Haiku 5.5 pasó 20, 20 y 19.</desc>
+  <title id="fig-7-4c-title">Las 20 tareas de files: bucle plano, deep agent, y deep agent en el disco</title>
+  <desc id="fig-7-4c-desc">Una cuadrícula de las 20 tareas de files para tres modelos y tres harnesses. Un cuadrado lleno es una aprobación, un cuadrado rosa un fallo. Un punto verde bajo un cuadrado marca una ejecución donde el modelo escribió con una herramienta de archivos de Deep Agents, y un punto gris una ejecución donde solo leyó con una. Con el backend por defecto esas herramientas escriben en el estado del agente, y el verificador lee el disco. Qwen3 4B pasó 16 en el bucle plano, 2 como deep agent por defecto, y 16 con FilesystemBackend. Qwen3 8B pasó 17, 5 y 9. Claude Haiku 5.5 pasó 20, 20 y 19.</desc>
   <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MODELO, HARNESS</text>
   <text x="204" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">FILES01 A FILES20</text>
-  <text x="620" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PASS</text>
-  <text x="566" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">BUILT-IN</text>
+  <text x="620" y="34" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">APROBADAS</text>
+  <text x="560" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">BUILT-IN</text>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <text x="20" y="65" font-size="11" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">Haiku 5.5</text>
   <text x="100" y="65" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">loop plain</text>
@@ -293,6 +293,6 @@
   <text x="34" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">escribió con write_file, edit_file o delete</text>
   <circle cx="344" cy="326" r="2" fill="var(--m-ink-mute, #6f6f6a)"/>
   <text x="354" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">solo lectura: ls, glob, read_file</text>
-  <text x="20" y="352" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">default: StateBackend, los archivos viven en el state. en disco: FilesystemBackend en la carpeta.</text>
-  <text x="20" y="370" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada fila también tenía las cinco tools de task que escriben la carpeta. El checker lee la carpeta.</text>
+  <text x="20" y="352" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">por defecto: StateBackend, los archivos viven en el estado. en disco: FilesystemBackend en la carpeta.</text>
+  <text x="20" y="370" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada fila tenía cinco herramientas de tarea que escriben la carpeta. El verificador la lee.</text>
 </svg>

@@ -1,6 +1,6 @@
 {
   "lesson": "45-gradient-clipping-amp",
-  "title": "Gradient Clipping and Mixed Precision",
+  "title": "Recorte de gradientes y precisión mixta",
   "questions": [
     {
       "stage": "pre",

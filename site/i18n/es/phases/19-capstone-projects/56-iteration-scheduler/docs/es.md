@@ -2,10 +2,10 @@
 
 > Un bucle de investigación sin planificador es una cola con delirios. El planificador es donde el bucle decide qué dejar de explorar, y esa decisión es todo el juego.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 19, lecciones 50-53
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 19, lecciones 50-53
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -29,16 +29,16 @@ La decisión de diseño interesante es la regla de puntuación. Un puntuador cod
 
 ```mermaid
 flowchart LR
-    Queue[Hypothesis queue] --> Sched[Scheduler]
-    Sched --> Slot1[Slot 1]
-    Sched --> Slot2[Slot 2]
-    Sched --> Slot3[Slot 3]
-    Slot1 --> Bus[Result bus]
+    Queue[Cola de hipótesis] --> Sched[Scheduler]
+    Sched --> Slot1[Ranura 1]
+    Sched --> Slot2[Ranura 2]
+    Sched --> Slot3[Ranura 3]
+    Slot1 --> Bus[Bus de resultados]
     Slot2 --> Bus
     Slot3 --> Bus
-    Bus --> Score[UCB scorer]
+    Bus --> Score[Puntuador UCB]
     Score --> Queue
-    Bus --> Paper[Paper write fan-out]
+    Bus --> Paper[Abanico de escritura de papers]
 ```
 
 La cola contiene hipótesis. El planificador elige la hipótesis con el UCB más alto cuando se libera una ranura. Cada ranura ejecuta un experimento de forma asíncrona. Los experimentos terminados depositan su resultado en el bus. El bus actualiza las estadísticas UCB de la rama de origen y reparte hacia la etapa de escritura de artículos cuando el rendimiento de una rama cruza un umbral.
@@ -48,11 +48,11 @@ La cola contiene hipótesis. El planificador elige la hipótesis con el UCB más
 ```mermaid
 flowchart TB
     Hyp[Hypothesis] --> Id[id]
-    Hyp --> Branch[branch id]
-    Hyp --> Payload[payload dict]
-    Hyp --> Stats[runs and reward sum]
+    Hyp --> Branch[id de rama]
+    Hyp --> Payload[dict de carga útil]
+    Hyp --> Stats[runs y suma de recompensa]
     Stats --> Runs[runs int]
-    Stats --> Sum[reward sum float]
+    Stats --> Sum[suma de recompensa float]
 ```
 
 `branch` es la clave de las estadísticas UCB. Varias hipótesis pueden compartir una rama (la rama es la dirección de investigación; la hipótesis es una prueba dentro de ella). `runs` es el número de experimentos completados de esa rama y `reward_sum` es la recompensa acumulada. UCB lee ambos.
@@ -62,7 +62,7 @@ flowchart TB
 La fórmula UCB empleada en esta lección es la clásica UCB1.
 
 ```math
-\text{ucb}(\text{branch}) = \text{mean\_reward}(\text{branch}) + c \sqrt{ \frac{\ln(\text{total\_runs})}{\text{runs}(\text{branch})} }
+\text{ucb}(\text{rama}) = \text{recompensa media}(\text{rama}) + c \sqrt{ \frac{\ln(\text{ejecuciones totales})}{\text{ejecuciones}(\text{rama})} }
 ```
 
 `total_runs` es el número total de experimentos completados en todas las ramas. `c` es el peso de exploración; la lección usa por defecto `sqrt(2)`. Una rama sin ninguna ejecución recibe `+inf`, de modo que las ramas todavía sin probar se planifican siempre primero. Una rama con una recompensa media alta mantiene una puntuación alta hasta que otras ramas la alcanzan; una rama que se ejecuta muchas veces sin obtener mucha recompensa queda eclipsada por alternativas ejecutadas menos veces.
@@ -80,12 +80,12 @@ sequenceDiagram
     participant Q as Hypothesis queue
     participant R as Experiment runner
     participant T as In-flight tasks
-    S->>Q: pop highest UCB
+    S->>Q: sacar el UCB más alto
     S->>R: create_task(run(hypothesis))
-    R-->>T: Result (task completes)
+    R-->>T: Resultado (la tarea termina)
     S->>T: await wait(FIRST_COMPLETED)
-    S->>S: update UCB stats
-    S->>Q: re-queue follow-ups
+    S->>S: actualizar estadísticas UCB
+    S->>Q: reenviar seguimientos a la cola
 ```
 
 Tres ranuras se ejecutan de forma concurrente. El bucle principal nunca se bloquea en un solo experimento. El planificador sigue lanzando tareas nuevas en cuanto se libera una ranura, hasta que la cola esté vacía y no queden tareas en curso.
@@ -103,8 +103,8 @@ Cuando llega un resultado de alto rendimiento, el planificador puede invocar el 
 Dos presupuestos protegen al planificador de los bucles descontrolados.
 
 ```text
-max_experiments    : total count of experiments run across all branches
-max_seconds        : wall-clock cap (asyncio time)
+max_experiments    : conteo total de experimentos ejecutados en todas las ramas
+max_seconds        : límite de reloj real (tiempo de asyncio)
 ```
 
 Cuando uno de ellos se activa, el planificador deja de planificar tareas nuevas, espera a las que están en curso y devuelve la traza final. La traza incluye un `stop_reason`.

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué es importante tener particiones separadas de entrenamiento, validación y prueba en el aprendizaje automático?",
+      "options": [
+        "Para asegurar que cada partición use un formato de archivo diferente",
+        "Para hacer que el conjunto de datos sea más pequeño y el entrenamiento sea más rápido",
+        "Para distribuir los datos entre varias GPUs",
+        "Para evaluar el rendimiento del modelo con datos no vistos y evitar el sobreajuste"
+      ],
+      "correct": 3,
+      "explanation": "El conjunto de entrenamiento le enseña al modelo, el conjunto de validación ajusta los hiperparámetros durante el entrenamiento, y el conjunto de prueba proporciona una evaluación final e imparcial con datos que el modelo nunca ha visto."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Para qué se usa principalmente el Hugging Face Hub en los flujos de trabajo de IA/ML?",
+      "options": [
+        "Gestionar entornos virtuales de Python",
+        "Hacer control de versiones del código fuente, como GitHub",
+        "Ejecutar trabajos de entrenamiento en GPU en la nube",
+        "Alojar y compartir conjuntos de datos, modelos y artefactos de ML"
+      ],
+      "correct": 3,
+      "explanation": "Hugging Face Hub es una plataforma para alojar y compartir modelos preentrenados, conjuntos de datos y demos de ML. La biblioteca 'datasets' ofrece una forma estándar de cargar datos desde ella."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué ventaja tiene el formato Parquet sobre CSV para almacenar conjuntos de datos de ML?",
+      "options": [
+        "Parquet admite más tipos de datos que CSV",
+        "Los archivos Parquet son legibles en cualquier editor de texto",
+        "Parquet usa almacenamiento columnar para lograr archivos más pequeños y velocidades de lectura más rápidas",
+        "Los archivos Parquet se pueden editar en aplicaciones de hojas de cálculo"
+      ],
+      "correct": 2,
+      "explanation": "Parquet es un formato binario columnar que se comprime mejor que CSV y permite lecturas rápidas a nivel de columna. Es el formato de almacenamiento preferido para conjuntos de datos de ML."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace 'streaming=True' al cargar un conjunto de datos con la biblioteca datasets de Hugging Face?",
+      "options": [
+        "Convierte el conjunto de datos a un formato de video en streaming",
+        "Permite actualizaciones en tiempo real a medida que se agregan nuevos datos al Hub",
+        "Carga los datos fila por fila sin descargar el conjunto de datos completo al disco",
+        "Descarga el conjunto de datos más rápido mediante conexiones paralelas"
+      ],
+      "correct": 2,
+      "explanation": "El modo streaming crea un IterableDataset que obtiene filas a demanda. El uso de memoria se mantiene constante sin importar el tamaño del conjunto de datos, lo cual es esencial para conjuntos de datos demasiado grandes para caber en el disco."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo deberías usar DVC (Data Version Control) en lugar de solo .gitignore para archivos grandes?",
+      "options": [
+        "Cuando necesitas reproducir experimentos exactos entre máquinas con datos versionados",
+        "Cuando solo tienes archivos CSV en tu proyecto",
+        "Cuando tu conjunto de datos pesa menos de 1 MB",
+        "Cuando trabajas solo en un proyecto personal"
+      ],
+      "correct": 0,
+      "explanation": "DVC realiza el seguimiento de las versiones de los datos mediante pequeños archivos puntero en git, mientras almacena los datos reales en almacenamiento remoto (S3, GCS). Esto garantiza que cualquier persona pueda reproducir tu experimento exacto con los mismos datos."
+    }
+  ]
+}

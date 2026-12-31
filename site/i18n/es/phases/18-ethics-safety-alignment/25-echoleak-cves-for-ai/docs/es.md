@@ -2,10 +2,10 @@
 
 > CVE-2025-32711 "EchoLeak" (CVSS 9.3) fue la primera inyección de prompt (prompt injection) zero-click documentada públicamente en un sistema LLM en producción (Microsoft 365 Copilot). Descubierto por Aim Labs (Aim Security), divulgado a MSRC, corregido mediante una actualización del lado del servidor en junio de 2025. Ataque: el atacante envía un correo electrónico manipulado a cualquier empleado; el Copilot de la víctima recupera el correo como contexto RAG durante una consulta rutinaria; las instrucciones ocultas se ejecutan; Copilot exfiltra datos organizacionales sensibles a través de un dominio de Microsoft aprobado por la CSP. Eludió los filtros XPIA de inyección de prompt y los mecanismos de ocultación de enlaces de Copilot. Término de Aim Labs: "LLM Scope Violation" (violación de ámbito de LLM): una entrada externa no confiable manipula el modelo para acceder y filtrar datos confidenciales. Relacionado: CamoLeak (CVSS 9.6, GitHub Copilot Chat) explotó el proxy de imágenes Camo; corregido desactivando por completo el renderizado de imágenes. RCE en GitHub Copilot, CVE-2025-53773. NIST calificó la inyección indirecta de prompt como "el mayor fallo de seguridad de la IA generativa"; OWASP 2025 la sitúa como la amenaza n.º 1 para las aplicaciones LLM.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, reconstrucción de la traza de violación de ámbito)
-**Prerequisites:** Fase 18 · 15 (inyección de prompt indirecta)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, reconstrucción de la traza de violación de ámbito)
+**Prerrequisitos:** Fase 18 · 15 (inyección de prompt indirecta)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 

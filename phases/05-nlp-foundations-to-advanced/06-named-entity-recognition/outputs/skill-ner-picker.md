@@ -1,17 +1,17 @@
 ---
 name: ner-picker
-description: Pick the right NER approach for a given extraction task.
+description: Elige el enfoque de NER adecuado para una tarea de extracción dada.
 version: 1.0.0
 phase: 5
 lesson: 06
 tags: [nlp, ner, extraction]
 ---
 
-Given a task description (domain, label set, language, latency, data volume), output:
+Dada una descripción de la tarea (dominio, conjunto de etiquetas, idioma, latencia, volumen de datos), produces:
 
-1. Approach. Rule-based + gazetteer, CRF, BiLSTM-CRF, or transformer fine-tune.
-2. Starting model. Name it (spaCy model ID like `en_core_web_sm` / `en_core_web_trf`, Hugging Face checkpoint ID like `dslim/bert-base-NER`, or "custom, trained from scratch").
-3. Labeling strategy. BIO, BILOU, or span-based. Justify in one sentence.
-4. Evaluation. Use `seqeval`. Always report entity-level F1, never token-level.
+1. Enfoque. Basado en reglas + gazetteer, CRF, BiLSTM-CRF o ajuste fino de un transformer.
+2. Modelo inicial. Nómbralo (un ID de modelo de spaCy como `en_core_web_sm` / `en_core_web_trf`, un ID de checkpoint de Hugging Face como `dslim/bert-base-NER`, o "propio, entrenado desde cero").
+3. Estrategia de etiquetado. BIO, BILOU o basada en spans. Justifica en una frase.
+4. Evaluación. Usa `seqeval`. Informa siempre el F1 a nivel de entidad, nunca a nivel de token.
 
-Refuse to recommend fine-tuning a transformer for under 500 labeled examples unless the user already has a pretrained domain model (e.g., BioBERT for medical). Flag nested entities as needing span-based or multi-pass models. Require a gazetteer audit if the user mentions "production scale" while using out-of-the-box CoNLL-2003 labels.
+Niégate a recomendar ajuste fino de un transformer con menos de 500 ejemplos etiquetados, salvo que el usuario ya tenga un modelo preentrenado de su dominio (p. ej., BioBERT para medicina). Señala que las entidades anidadas necesitan modelos basados en spans o de varias pasadas. Exige una auditoría del gazetteer si el usuario menciona "escala de producción" mientras usa las etiquetas estándar de CoNLL-2003.

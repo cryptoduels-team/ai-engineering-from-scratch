@@ -1,53 +1,53 @@
-# Measure confidence calibration
+# Mide la calibración de confianza
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-A model that is wrong with 99 percent confidence is more dangerous to an automated router than a model that admits uncertainty. Expected calibration error groups predictions by confidence and compares average confidence with actual correctness.
+Un modelo que se equivoca con un 99 por ciento de confianza es más peligroso para un enrutador automático que un modelo que admite su incertidumbre. El error de calibración esperado agrupa las predicciones por confianza y compara la confianza promedio con la corrección real.
 
-ECE depends on bin choice and sample count. Report every nonempty bin, its size, and its gap. A tiny sample or an apparently low ECE does not establish calibrated probabilities on new tasks.
+ECE depende de la elección de bins y del conteo de muestras. Informa cada bin no vacío, su tamaño y su brecha. Una muestra diminuta o un ECE aparentemente bajo no establecen probabilidades calibradas en tareas nuevas.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-Four predictions at confidence 0.9 contain three correct answers. Their observed accuracy is0.75 and their single-bin gap is0.15. A second bin with one confident wrong answer must be weighted by one sample, not equally with the four-sample bin.
+Cuatro predicciones con confianza 0.9 contienen tres respuestas correctas. Su exactitud observada es 0.75 y la brecha de su único bin es 0.15. Un segundo bin con una respuesta incorrecta y segura debe ponderarse por una muestra, no igual que el bin de cuatro muestras.
 
 ```figure
 pj-local-model-eval-harness-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `calibration` against the stated contract.
+Implementa `calibration` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del starter. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Place confidence 1.0 in the final bin with min(index,bins-1). Report nonempty bin counts beside ECE so the average cannot conceal tiny evidence.
+Coloca la confianza 1.0 en el bin final con min(index,bins-1). Informa los conteos de bins no vacíos junto al ECE para que el promedio no pueda ocultar evidencia diminuta.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py local-model-eval-harness --init learning-artifacts/local-model-eval-harness`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py local-model-eval-harness --init learning-artifacts/local-model-eval-harness`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py local-model-eval-harness --stage 3 --path learning-artifacts/local-model-eval-harness --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/local-model-eval-harness
 python3 cli.py samples/input.json --output scorecard.json --html reliability.html
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Split the same records into five and ten bins. Explain why the ECE changes even though the model answers did not.
-
-
+Divide los mismos registros en cinco y en diez bins. Explica por qué cambia el ECE aunque las respuestas del modelo no cambiaron.
 
 
-## References
 
-[Primary technical reference](https://docs.python.org/3/library/statistics.html)
+
+## Referencias
+
+[Referencia técnica principal](https://docs.python.org/3/library/statistics.html)

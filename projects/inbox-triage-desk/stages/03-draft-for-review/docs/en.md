@@ -1,67 +1,67 @@
-# Create an unsent draft with a source quote
+# Crea un borrador sin enviar con una cita de origen
 
-> Generate reviewable email drafts without inventing commitments.
+> Genera borradores de correo revisables sin inventar compromisos.
 
-**Type:** Build  
-**Language:** Python  
-**Stage:** 3 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Python  
+**Etapa:** 3 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-A classification does not tell you what the reply should promise. The offline draft quotes the first source line, then leaves a clearly marked place for your response. Use EmailMessage to serialize headers and line endings. Do not assemble raw headers by string concatenation.
+Una clasificación no te dice qué debe prometer la respuesta. El borrador sin conexión cita la primera línea de origen y luego deja un lugar claramente marcado para tu respuesta. Usa EmailMessage para serializar cabeceras y finales de línea. No armes cabeceras en bruto con concatenación de cadenas.
 
 ```figure
 pj-inbox-triage-desk-3
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-For a sender asking Could you lend two chairs?, the draft points to that sentence and contains [Write and check your response here.]. It does not say that chairs are available. X-Unsent: 1 identifies the intended draft workflow; the project has no SMTP call.
+Para un remitente que pregunta Could you lend two chairs?, el borrador señala esa frase y contiene [Write and check your response here.]. No afirma que haya sillas disponibles. X-Unsent: 1 identifica el flujo de borrador previsto; el proyecto no hace ninguna llamada SMTP.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de escribir código, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Guarda el resultado esperado junto a tu implementación para distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `build_draft(message: dict, decision: dict) -> dict`
 - `provider_proposal(message, endpoint, model, api_key="") -> dict`
 
-Check that the decision belongs to the message and every supplied evidence span matches. Return message_id, to, subject, body, eml, status=draft-only and source_quote. Add In-Reply-To and deduplicated References. The optional HTTP classifier must reject unsupported categories, empty quotes and quotes absent from the body. It returns review_required=True. Require HTTPS for remote endpoints. Permit HTTP only for localhost or an explicit loopback IP address (IPv4 or IPv6), with a valid hostname and port. Reject URL credentials, fragments and whitespace. Use a dedicated urllib opener whose HTTPRedirectHandler.redirect_request returns None, so all redirects fail before a second request can forward credentials.
+Comprueba que la decisión pertenece al mensaje y que cada rango de evidencia suministrado coincide con el cuerpo. Devuelve message_id, to, subject, body, eml, status=draft-only y source_quote. Añade In-Reply-To y References deduplicados. El clasificador HTTP opcional debe rechazar categorías no soportadas, citas vacías y citas ausentes del cuerpo. Devuelve review_required=True. Exige HTTPS para los endpoints remotos. Permite HTTP solo para localhost o una dirección de loopback explícita (IPv4 o IPv6), con un nombre de host y un puerto válidos. Rechaza credenciales en la URL, fragmentos y espacios en blanco. Usa un opener de urllib dedicado cuyo HTTPRedirectHandler.redirect_request devuelva None, de modo que todas las redirecciones fallen antes de que una segunda petición pueda reenviar credenciales.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén funcionando las etapas anteriores. Implementa estas funciones en tu espacio de trabajo del aprendiz y deja la solución de referencia cerrada mientras trabajas el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Parse your generated .eml again with BytesParser and inspect the recipient and thread headers. For the adapter, test the serialized request against a local server or a mocked transport; an offline test does not establish live model quality.
+Analiza de nuevo tu .eml generado con BytesParser e inspecciona las cabeceras de destinatario e hilo. Para el adaptador, prueba la petición serializada contra un servidor local o un transporte simulado; una prueba sin conexión no demuestra la calidad de un modelo real.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una sola vez desde la raíz del repositorio y después ejecuta las pruebas acumuladas:
 
 ```bash
 python3 scripts/project_test.py inbox-triage-desk --init my-inbox-triage-desk
 python3 scripts/project_test.py inbox-triage-desk --stage 3 --path my-inbox-triage-desk
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza de forma intencionada un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado aprobado exige que se ejecute cada prueba seleccionada; una prueba omitida no demuestra que la etapa esté completa.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Why is a grounded quote insufficient to verify a model's chosen category? Which component would you change to draft more useful replies while preserving review?
+¿Por qué una cita fundamentada no basta para verificar la categoría elegida por un modelo? ¿Qué componente cambiarías para redactar respuestas más útiles sin perder la revisión?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-An HTML review desk, triage.json, and downloadable unsent .eml drafts. The default classifier uses explicit phrase rules, not an LLM. It handles a folder of exported messages and never connects to your mailbox or sends replies. Dates, urgency and promised actions are not inferred.
+Una mesa de revisión HTML, triage.json y borradores .eml sin enviar y descargables. El clasificador por defecto usa reglas de frases explícitas, no un LLM. Procesa una carpeta de mensajes exportados y nunca se conecta a tu buzón ni envía respuestas. Las fechas, la urgencia y las acciones prometidas no se infieren.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-inbox-triage-desk
 python3 main.py --input ./fixtures --out ./inbox-output
 ```
 
-Compare model proposals with your phrase baseline on a held-out set you label yourself. Report disagreements; do not call every model output an improvement.
+Compara las propuestas del modelo con tu línea base de frases en un conjunto retenido que etiquetes tú mismo. Informa de las discrepancias; no llames mejora a cualquier salida del modelo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/email.parser.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://docs.python.org/3/library/email.parser.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas propias del proyecto se indican arriba.

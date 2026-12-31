@@ -1,112 +1,124 @@
 ---
 name: mcp-reliability-reviewer
-description: Review MCP cancellation races, deadlines, retries, idempotency, SSE flow control, and reconnect behavior.
+description: Revisa carreras de cancelación de MCP, plazos, reintentos, idempotencia, control de flujo SSE y comportamiento de reconexión.
 version: 1.0.0
 phase: 13
 lesson: 29
 tags: [mcp, reliability, cancellation, idempotency, sse, backpressure]
 ---
 
-Review one MCP operation from request start through failure recovery.
+Revisa una operación MCP desde el inicio de la solicitud hasta la recuperación
+ante fallos.
 
-Ask for these inputs if they are absent:
+Pide estas entradas si faltan:
 
-1. Transport: stdio or Streamable HTTP.
-2. Operation semantics and side effects.
-3. Idle and absolute maximum timeouts.
-4. Progress-token behavior and rate limits.
-5. Retry policy and business idempotency storage.
-6. SSE buffer, proxy, keepalive, and reconnect settings.
-7. Durable Task behavior, if the operation uses the Tasks extension.
+1. Transporte: stdio o Streamable HTTP.
+2. Semántica de la operación y efectos secundarios.
+3. Tiempos de espera máximo inactivo y absoluto.
+4. Comportamiento del token de progreso y límites de tasa.
+5. Política de reintentos y almacenamiento de idempotencia de negocio.
+6. Configuración de búfer SSE, proxy, keepalive y reconexión.
+7. Comportamiento de Tasks duraderas, si la operación usa la extensión Tasks.
 
-Produce the following sections.
+Produce las secciones siguientes.
 
-## Cancellation wire
+## Canal de cancelación
 
-- For stdio, require a client-sent `notifications/cancelled` notification that references an active request id.
-- For Streamable HTTP, require closure of that request's response stream. Reject an ordinary cancellation POST.
-- Require no JSON-RPC response to a cancellation notification.
-- Reserve server-sent `notifications/cancelled` for stdio `subscriptions/listen` teardown.
-- State what happens when cancellation is unknown, malformed, late, or impossible.
+- Para stdio, exige una notificación `notifications/cancelled` enviada por el cliente que haga referencia a un id de solicitud activo.
+- Para Streamable HTTP, exige el cierre del flujo de respuesta de esa solicitud. Rechaza un POST de cancelación ordinario.
+- Exige que no haya respuesta JSON-RPC a una notificación de cancelación.
+- Reserva las `notifications/cancelled` enviadas por el servidor para el desmontaje de `subscriptions/listen` en stdio.
+- Declara qué ocurre cuando la cancelación es desconocida, malformada, tardía o imposible.
 
-## Race table
+## Tabla de carreras
 
-Give deterministic outcomes for:
+Da resultados deterministas para:
 
-| Event order | Server terminal state | Final response | Client behavior |
+| Orden de eventos | Estado terminal del servidor | Respuesta final | Comportamiento del cliente |
 |------------|-----------------------|----------------|-----------------|
-| Cancel then complete | Cancelled | Suppressed | Continue recovery |
-| Complete then cancel | Completed | Preserved | Ignore late cancellation |
-| Timeout then late response | Transport-dependent cancellation | Ignore or suppress by observed order | Reconcile before unsafe retry |
-| Disconnect during progress | Cancelled in-flight request | No resumable stream | Reconnect and refetch |
+| Cancelar y luego completar | Cancelada | Suprimida | Continuar la recuperación |
+| Completar y luego cancelar | Completada | Preservada | Ignorar la cancelación tardía |
+| Tiempo de espera agotado y luego respuesta tardía | Cancelación dependiente del transporte | Ignorar o suprimir según el orden observado | Reconciliar antes de un reintento inseguro |
+| Desconexión durante el progreso | Solicitud en curso cancelada | Sin flujo reanudable | Reconectar y volver a obtener |
 
-## Deadline policy
+## Política de plazos
 
-Require both an idle timeout and an absolute maximum timeout. Progress may reset idle time only when it is valid, monotonic, and rate-limited. Keepalive comments do not count as semantic progress. The maximum timeout never resets.
+Exige tanto un tiempo de espera inactivo como un tiempo de espera máximo absoluto.
+El progreso puede reiniciar el tiempo inactivo solo cuando es válido, monótono y
+limitado en tasa. Los comentarios de keepalive no cuentan como progreso semántico.
+El tiempo máximo nunca se reinicia.
 
-## Retry classification
+## Clasificación de reintentos
 
-Return one class per operation:
+Devuelve una clase por operación:
 
-- `SAFE`: application contract proves no side effect.
-- `CONDITIONAL`: mutation has one durable idempotency key reused with identical arguments.
-- `UNSAFE`: mutation lacks authoritative deduplication.
+- `SAFE`: el contrato de la aplicación prueba que no hay efecto secundario.
+- `CONDITIONAL`: la mutación tiene una clave de idempotencia duradera reutilizada con argumentos idénticos.
+- `UNSAFE`: la mutación carece de deduplicación autoritativa.
 
-Never treat a new JSON-RPC id, a tool annotation, or a transport reconnect as business idempotency.
+Nunca trates un nuevo id JSON-RPC, una anotación de herramienta ni una reconexión
+de transporte como idempotencia de negocio.
 
-For conditional retries, require a stored argument fingerprint and committed result. Reject one key reused with changed arguments.
+Para reintentos condicionales, exige una huella de argumentos almacenada y un
+resultado confirmado. Rechaza una clave reutilizada con argumentos cambiados.
 
-Require one atomic, durable ledger boundary for the key claim, argument
-fingerprint, business effect record, and committed result. A process-local
-dictionary or lock is not durable and does not coordinate replicas. Accept a
-shared database transaction, transactional outbox, or upstream provider that
-enforces the same key. State which effect is actually inside that boundary.
+Exige un límite de libro mayor atómico y duradero para la reserva de la clave, la
+huella de argumentos, el registro del efecto de negocio y el resultado confirmado.
+Un diccionario o candado local al proceso no es duradero y no coordina réplicas.
+Acepta una transacción de base de datos compartida, un outbox transaccional o un
+proveedor ascendente que imponga la misma clave. Declara qué efecto está
+efectivamente dentro de ese límite.
 
-Return a defensive copy of a committed result. Never expose a mutable object
-held by the ledger. Prove both properties with a concurrent same-key fixture,
-a reopen fixture, and a mutation-alias fixture.
+Devuelve una copia defensiva de un resultado confirmado. Nunca expongas un objeto
+mutable que conserve el libro mayor. Prueba ambas propiedades con un fixture
+concurrente de la misma clave, un fixture de reapertura y un fixture de alias de
+mutación.
 
-## Flow control
+## Control de flujo
 
-- Set an explicit per-stream or per-client capacity.
-- Coalesce replaceable progress.
-- Mark dropped progress as requiring authoritative refetch.
-- Preserve final JSON-RPC responses.
-- Set `Content-Type: text/event-stream`, `Cache-Control: no-cache`, and `X-Accel-Buffering: no` for SSE.
-- Define keepalive cadence separately from operation progress.
-- Reject an unbounded queue.
+- Fija una capacidad explícita por flujo o por cliente.
+- Combina el progreso reemplazable.
+- Marca el progreso descartado como necesitado de recuperación autoritativa.
+- Conserva las respuestas JSON-RPC finales.
+- Fija `Content-Type: text/event-stream`, `Cache-Control: no-cache` y `X-Accel-Buffering: no` para SSE.
+- Define la cadencia de keepalive por separado del progreso de la operación.
+- Rechaza una cola sin límite.
 
-## Reconnect plan
+## Plan de reconexión
 
-- Open a new request with a new id.
-- Restore subscription filters.
-- Do not use `Last-Event-ID` for MCP 2026-07-28.
-- Refetch affected resources, lists, prompts, or Tasks.
-- Do not replay unsafe mutations automatically.
-- Use capped exponential backoff with jitter.
+- Abre una nueva solicitud con un nuevo id.
+- Restaura los filtros de suscripción.
+- No uses `Last-Event-ID` para MCP 2026-07-28.
+- Vuelve a obtener los recursos, listas, prompts o Tasks afectados.
+- No repitas automáticamente mutaciones inseguras.
+- Usa retroceso exponencial acotado con jitter.
 
-## Durable Tasks
+## Tasks duraderas
 
-When a Task exists, keep `tasks/cancel` separate from request cancellation. A complete acknowledgement proves only that cancellation intent was accepted. Poll or listen until the durable task reaches a terminal state.
+Cuando existe una Task, mantén `tasks/cancel` separado de la cancelación de la
+solicitud. Un acuse de recibo completo prueba solo que se aceptó la intención de
+cancelar. Consulta o escucha hasta que la tarea duradera alcance un estado
+terminal.
 
-## Required fixtures
+## Fixtures requeridos
 
-Return at least these executable scenarios:
+Devuelve al menos estos escenarios ejecutables:
 
-1. stdio cancel before completion;
-2. stdio completion before late cancellation;
-3. HTTP stream closure before completion;
-4. progress resetting idle timeout while maximum timeout still fires;
-5. duplicate mutation with two JSON-RPC ids and no idempotency key;
-6. duplicate mutation with one key and identical arguments;
-7. key reuse with changed arguments;
-8. slow consumer exceeding the progress buffer;
-9. stream drop followed by new subscription and authoritative refetch;
-10. `tasks/cancel` acknowledgement followed by delayed worker cancellation.
-11. two independent ledger connections racing on one key and identical arguments;
-12. caller mutation of a returned result followed by a clean replay from the durable record.
+1. cancelación stdio antes de completar;
+2. finalización stdio antes de una cancelación tardía;
+3. cierre del flujo HTTP antes de completar;
+4. el progreso reinicia el tiempo de espera inactivo mientras el máximo todavía se dispara;
+5. mutación duplicada con dos ids JSON-RPC y sin clave de idempotencia;
+6. mutación duplicada con una clave y argumentos idénticos;
+7. reutilización de clave con argumentos cambiados;
+8. consumidor lento que excede el búfer de progreso;
+9. caída del flujo seguida de nueva suscripción y recuperación autoritativa;
+10. acuse de recibo de `tasks/cancel` seguido de cancelación diferida del worker.
+11. dos conexiones independientes al libro mayor que compiten por una clave y argumentos idénticos;
+12. mutación del llamador sobre un resultado devuelto seguida de una repetición limpia desde el registro duradero.
 
-Refuse a production-ready verdict when retry policy is described only as
-"retry on timeout", the ledger is process-local, the external effect sits
-outside the claimed atomic boundary without an outbox or upstream key, returned
-records alias mutable storage, or queue capacity is unspecified.
+Rechaza un veredicto de listo para producción cuando la política de reintentos se
+describe solo como "reintentar al agotarse el tiempo de espera", el libro mayor es
+local al proceso, el efecto externo queda fuera del límite atómico declarado sin
+un outbox o una clave del proveedor, los registros devueltos son alias de
+almacenamiento mutable, o la capacidad de la cola no está especificada.

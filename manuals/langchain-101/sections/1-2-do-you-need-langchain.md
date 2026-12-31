@@ -4,7 +4,7 @@
 
 Tienes un bucle de herramientas de unas 40 líneas alrededor de un SDK de proveedor, y funciona. Un compañero quiere moverlo a `create_agent`, y otra persona quiere Deep Agents. Los dos dicen que el agente va a mejorar. Nadie tiene un número, porque nadie corrió las mismas tareas por cada opción.
 
-Nosotros sí. Al terminar esta sección puedes decir qué cambia una harness en un run de agente y qué no cambia. También puedes elegir entre un bucle plano, `create_agent`, un `StateGraph` hecho a mano y Deep Agents a partir de tasas de aprobación, tiempo, tokens y dólares medidos.
+Nosotros sí. Al terminar esta sección puedes decir qué cambia una harness en una ejecución de agente y qué no cambia. También puedes elegir entre un bucle plano, `create_agent`, un `StateGraph` hecho a mano y Deep Agents, según aprobaciones, tiempo, tokens y dólares.
 
 ## La posición
 
@@ -23,10 +23,10 @@ Nosotros sí. Al terminar esta sección puedes decir qué cambia una harness en 
 | chain | 20 | lookup de ítems, tipo de cambio, tarifa de transportista, conversión de unidades, calculadora, `submit_answer` | los lookups hechos con el ítem correcto, y el número enviado |
 | sql | 19 | listar tablas, describir, un `SELECT` de solo lectura, calculadora, `submit_answer` | la herramienta de consulta usada, un hash de la base de datos que no cambió, y la respuesta |
 | retrieval | 20 | búsqueda por palabra clave sobre 26 documentos locales, leer un documento, `submit_answer` | el documento de respaldo abierto, y la respuesta |
-| files | 20 | listar, leer, escribir, renombrar y borrar en una carpeta de tarea | cada archivo de la carpeta, byte por byte, después del run |
+| files | 20 | listar, leer, escribir, renombrar y borrar en una carpeta de tarea | cada archivo de la carpeta, byte por byte, después de la ejecución |
 | multiturn | 20 | un store de notas con set, get, delete y list, una calculadora, un tipo de cambio | cada clave y valor en el store después del último turno, y la respuesta cuando se pide una |
 
-Las tareas se generan a partir de datos fijos: un catálogo de 12 ítems, una tienda SQLite con 240 órdenes y un conjunto de documentos inventados. Un script comprueba que la secuencia correcta de llamadas a herramientas pasa cada tarea, y que un agente sin llamadas a herramientas falla todas.
+Las tareas se generan a partir de datos fijos: un catálogo de 12 ítems, una tienda SQLite con 240 órdenes y documentos inventados. Un script comprueba que la secuencia correcta de llamadas a herramientas pasa cada tarea, y que un agente sin llamadas a herramientas falla todas.
 
 Quitamos una tarea, `sql19`, de cada tabla de este manual. Pregunta cuál categoría tiene más productos, y dos categorías tienen 5 cada una. El checker aceptó solo una de ellas, así que una respuesta correcta podía fallar.
 
@@ -43,7 +43,7 @@ note: Una fila de Qwen3 8B con el bucle plano, cortada al resultado, las llamada
 
 La suma de 17, 25 y 8 es 50, y el resultado es 150. El modelo guardó 129. Su respuesta es verdadera sobre la acción y falsa sobre el valor, y solo el store lo muestra.
 
-**Aprobación:** los checks de una tarea se sostienen al final del run. Una pregunta cuenta como respondida cuando `submit_answer` recibió el valor correcto. También cuenta cuando el texto final contiene el valor y ninguna llamada a herramienta está escrita como texto.
+**Aprobación:** los checks de una tarea se sostienen al final de la ejecución. Una pregunta cuenta como respondida cuando `submit_answer` recibió el valor correcto. También cuenta cuando el texto final contiene el valor y ninguna llamada a herramienta está escrita como texto.
 
 **Aprobación estricta:** una aprobación donde la respuesta también vino por `submit_answer`. Qwen3 4B con el bucle plano pasó 70 de 99 tareas y 20 de forma estricta. A menudo escribía el número correcto en la respuesta y nunca llamó a la herramienta. Claude Haiku 5.5 la llamó todas las veces.
 
@@ -60,7 +60,7 @@ Los modelos locales corrieron en Ollama con temperature 0 y seed 42. Claude no t
 
 ## Resultados
 
-**Medimos** cada fila en el Mac. Los modelos locales corrieron en Ollama allí, y Claude corrió a través de la API de Anthropic desde el mismo Mac. Qwen3 4B, Qwen3 8B y Claude Haiku 5.5 corrieron las 99 tareas. Los otros modelos corrieron un subconjunto estratificado de 30 tareas, seis de cada familia. Cada celda es un run por tarea, y el intervalo es un intervalo Wilson del 95%.
+**Medimos** cada fila en el Mac. Los modelos locales corrieron en Ollama allí, y Claude corrió a través de la API de Anthropic desde el mismo Mac. Qwen3 4B, Qwen3 8B y Claude Haiku 5.5 corrieron las 99 tareas. Los otros modelos corrieron un subconjunto estratificado de 30 tareas, seis de cada familia. Cada celda es una ejecución por tarea, y el intervalo es un intervalo Wilson del 95%.
 
 ```figure
 id: fig-1-2
@@ -100,7 +100,7 @@ En Qwen3 4B coincidieron en 42 de 99 tareas. El bucle plano solo pasó 36, y el 
 | retrieval | 15 de 20 | 7 de 20 | 13 de 20 | 6 de 20 |
 | las otras 59 tareas | 39 | 46 | 44 | 47 |
 
-La pérdida de archivos viene del backend por defecto de Deep Agents, cuyas herramientas de archivos escriben en el estado del agente y no en el disco. [La sección 7.4](#s-deep-agents-0-7) muestra cada uno de esos runs. En retrieval, el deep agent 4B respondió 6 de 20 preguntas sin llamada a herramienta y dijo que no tenía acceso a los datos. El bucle plano no lo hizo en ninguna. En las otras 59 tareas el deep agent pasó más: 46 contra 39 en Qwen3 4B, y 47 contra 44 en Qwen3 8B.
+La pérdida de archivos viene del backend por defecto de Deep Agents: sus herramientas escriben en el estado y no en el disco. [La sección 7.4](#s-deep-agents-0-7) muestra cada uno de esas ejecuciones. En retrieval, el deep agent 4B respondió 6 de 20 preguntas sin llamada a herramienta y dijo que no tenía acceso a los datos. El bucle plano no lo hizo en ninguna. En las otras 59 tareas el deep agent pasó más: 46 contra 39 en Qwen3 4B, y 47 contra 44 en Qwen3 8B.
 
 ### Tres settings más y el Claude Agent SDK
 
@@ -108,21 +108,21 @@ Corrimos más variantes después del primer bench. [La sección 7.4](#s-deep-age
 
 La herramienta eval de `langchain-quickjs` no dio ganancia en cuatro modelos. [La sección 4.6](#s-the-built-in-middleware) mide un middleware grader.
 
-**Medimos** el Claude Agent SDK 0.2.182, con su Claude Code CLI 2.1.325 incluido, contra el deep agent en el subconjunto de 30 tareas. Ambos corrieron Claude Haiku 5.5 en el Mac con las mismas cinco herramientas de tarea, un run por tarea. El SDK recibió las herramientas a través de un servidor MCP in-process. [La figura](#fig-1-2c) muestra los dos.
+**Medimos** el Claude Agent SDK 0.2.182, con su Claude Code CLI 2.1.325 incluido, contra el deep agent en el subconjunto de 30 tareas. Ambos corrieron Claude Haiku 5.5 en el Mac con las mismas cinco herramientas de tarea, una ejecución por tarea. El SDK recibió las herramientas a través de un servidor MCP in-process. [La figura](#fig-1-2c) muestra los dos.
 
 ```figure
 id: fig-1-2c
 kind: chart
 title: el Claude Agent SDK y Deep Agents sobre las mismas 30 tareas
 claim: Ambas harnesses pasaron 30 de 30 tareas en Haiku, y el SDK leyó 9.3k input tokens por tarea contra 23.7k del deep agent.
-caption: Las filas de arriba dan el conteo de aprobaciones, las llamadas a modelo medianas, los input tokens medianos y los dólares de las 30 tareas. Cada punto de abajo es una tarea. Los conteos son como cada harness los reportó. De capture/lab/summary/multiagent-mac.json.
+caption: Las filas de arriba dan conteo de aprobaciones, llamadas a modelo medianas, input tokens medianos y dólares de las 30 tareas. Cada punto de abajo es una tarea. Los conteos son como cada harness los reportó. De capture/lab/summary/multiagent-mac.json.
 ```
 
 Las dos harnesses dieron el mismo resultado en 30 de 30 tareas, así que la suite no puede rankearlas por calidad. Las 30 tareas costaron $0.0168 como deep agent y $0.0139 con el SDK, usando el costo que cada una reportó.
 
 ### El modelo pone la puntuación
 
-En el subconjunto de 30 tareas con el bucle plano, los cinco modelos locales pasaron de 15 a 28 tareas, y ambos modelos Claude pasaron 30. En un modelo, las tres harnesses planas movieron la puntuación en 0 tareas. Gasta tu esfuerzo en el modelo antes que en la harness.
+En el subconjunto de 30 tareas con el bucle plano, los cinco modelos locales pasaron de 15 a 28, y ambos modelos Claude pasaron 30. En un modelo, las tres harnesses planas movieron la puntuación en 0 tareas. Gasta tu esfuerzo en el modelo antes que en la harness.
 
 El tamaño del modelo solo no ordena los modelos locales. Qwen3 4B Instruct pasó 23 del subconjunto y Qwen3 8B pasó 18, pero en las 99 tareas pasaron 70 y 74. Sus intervalos se solapan. Qwen3 30B-A3B corrió con thinking activado, y escribió una llamada a herramienta como texto en 10 de sus 15 fallos del bucle plano.
 
@@ -136,7 +136,7 @@ El tamaño del modelo solo no ordena los modelos locales. Qwen3 4B Instruct pas�
 id: fig-1-2b
 kind: chart
 title: el tiempo fuera del modelo, y los prompt tokens de un deep agent
-claim: El framework tomó de 6 a 67 ms por tarea en la mediana contra segundos de tiempo de modelo, y un deep agent envió de 3.6 a 4.3 veces los tokens.
+claim: El framework tomó 6 a 67 ms por tarea, mediana contra segundos de tiempo de modelo, y un deep agent envió 3.6 a 4.3 veces los tokens.
 caption: A la izquierda, cada punto es una tarea, en escala log, y la línea negra es la mediana. A la derecha, cada punto es una tarea: los prompt tokens del deep agent sobre los del bucle plano. La línea negra es la razón de las sumas. De capture/lab/bench/summary-mac.json.
 ```
 
@@ -206,9 +206,9 @@ La Parte 2 muestra qué te da `create_agent` por esos milisegundos: el bucle de 
 
 ## Lo que esta suite no puede decirte
 
-Las filas de Claude están en el techo. Una suite que ambos modelos Claude pasan completa no puede rankearlos, y no puede mostrar un efecto de harness de unos pocos puntos porcentuales en ellos. Una suite más difícil sí. No corrimos una, para mantener el gasto de API pequeño.
+Las filas de Claude están en el techo. Una suite que ambos modelos Claude pasan completa no puede rankearlos ni mostrar un efecto de harness de pocos puntos porcentuales en ellos. Una suite más difícil sí. No corrimos una, para mantener el gasto de API pequeño.
 
-Cada tarea de Claude corrió una vez, con el sampling por defecto de la API. Cada tarea local también corrió una vez, y [la nota de método](#s-ref-the-bench-method) muestra por qué un run greedy basta allí. La suite prueba tareas cortas de 1 a 12 llamadas a modelo, con una mediana de 4. No dice nada sobre threads de cientos de turnos, que [la sección 5.5](#s-context-engineering-and-summarization) cubre. Tampoco dice nada sobre un servicio bajo carga, que [la sección 9.7](#s-workers-the-advisory-lock-and-cost) mide.
+Cada tarea de Claude corrió una vez, con el sampling por defecto de la API. Cada tarea local también corrió una vez, y [la nota de método](#s-ref-the-bench-method) muestra por qué una ejecución greedy basta allí. La suite prueba tareas cortas de 1 a 12 llamadas a modelo, con una mediana de 4. No dice nada sobre threads de cientos de turnos, que [la sección 5.5](#s-context-engineering-and-summarization) cubre. Tampoco dice nada sobre un servicio bajo carga, que [la sección 9.7](#s-workers-the-advisory-lock-and-cost) mide.
 
 ```takeaways
 - Elige la harness por persistencia, streaming, aprobaciones o archivos, nunca por la calidad de la respuesta.

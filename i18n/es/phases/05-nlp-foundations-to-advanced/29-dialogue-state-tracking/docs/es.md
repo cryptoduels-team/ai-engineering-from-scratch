@@ -19,11 +19,11 @@ Por qué sigue siendo importante en 2026 a pesar de los LLM:
 - Los agentes con uso de herramientas siguen necesitando resolver los slots antes de llamar a las APIs.
 - La corrección en múltiples turnos es más difícil de lo que parece: «en realidad no, hazlo para el jueves».
 
-El pipeline moderno: conceptos clásicos de DST + extractores LLM + guardrails de salida estructurada.
+El pipeline moderno: conceptos clásicos de DST + extractores LLM + salvaguardas de salida estructurada.
 
 ## El concepto
 
-![DST: dialog history → slot-value state](../assets/dst.svg)
+![Seguimiento del diálogo: del historial a los campos y valores del estado](../assets/dst.svg)
 
 **Estructura de la tarea.** Un esquema define dominios (restaurante, hotel, taxi) y sus slots (cuisine, area, price, people). Cada slot puede estar vacío, rellenarse con un valor de un conjunto cerrado (price: {cheap, moderate, expensive}) o contener un valor libre (name: «The Copper Kettle»).
 
@@ -173,22 +173,22 @@ Guarda como `outputs/skill-dst-designer.md`:
 ```markdown
 ---
 name: dst-designer
-description: Design a dialogue state tracker — schema, extractor, update policy, evaluation.
+description: Diseña un rastreador de estado de diálogo: esquema, extractor, política de actualización y evaluación.
 version: 1.0.0
 phase: 5
 lesson: 29
 tags: [nlp, dialogue, task-oriented]
 ---
 
-Given a use case (domain, languages, vocab openness, compliance needs), output:
+Dado un caso de uso (dominio, idiomas, apertura del vocabulario, necesidades de cumplimiento), devuelves:
 
-1. Schema. Domain list, slots per domain, open vs closed vocabulary per slot.
-2. Extractor. Rule-based / seq2seq / LLM-with-Pydantic. Reason.
-3. Update policy. Regenerate-whole-state / incremental; correction handling; negation handling.
-4. Evaluation. Joint Goal Accuracy on a held-out dialogue set, slot-level precision/recall, confusion on the hardest slot.
-5. Confirmation flow. When to explicitly ask the user to confirm (destructive actions, low-confidence extractions).
+1. Esquema. Lista de dominios, slots por dominio, vocabulario abierto frente a cerrado por slot.
+2. Extractor. Basado en reglas / seq2seq / LLM con Pydantic. Motivo.
+3. Política de actualización. Regenerar todo el estado / incremental; manejo de correcciones; manejo de la negación.
+4. Evaluación. Exactitud conjunta de objetivos en un conjunto reservado de diálogos, precisión/exhaustividad por slot, confusión en el slot más difícil.
+5. Flujo de confirmación. Cuándo pedir explícitamente confirmación al usuario (acciones destructivas, extracciones de baja confianza).
 
-Refuse LLM-only DST for compliance-sensitive slots without a rule-based secondary check. Refuse any DST that cannot roll back a slot on user correction. Flag schemas without version tags.
+Rechaza DST solo con LLM para slots sensibles al cumplimiento sin una comprobación secundaria basada en reglas. Rechaza cualquier DST que no pueda revertir un slot ante una corrección del usuario. Señala los esquemas sin etiquetas de versión.
 ```
 
 ## Ejercicios

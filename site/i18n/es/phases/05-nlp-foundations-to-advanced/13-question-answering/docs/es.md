@@ -2,10 +2,10 @@
 
 > Tres sistemas dieron forma al QA moderno. El extractivo encontraba spans. El aumentado con recuperación los anclaba en documentos. El generativo producía respuestas. Todo asistente de IA moderno es una mezcla de los tres.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 5 · 11 (Traducción automática), Fase 5 · 10 (Mecanismos de atención)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 11 (Traducción automática), Fase 5 · 10 (Mecanismos de atención)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -21,7 +21,7 @@ La tendencia en 2026 es híbrida: recuperar los mejores pasajes y luego dar un p
 
 ## El concepto
 
-![QA architectures: extractive, retrieval-augmented, generative](../assets/qa.svg)
+![Arquitecturas de respuesta a preguntas: extractiva, con recuperación y generativa](../assets/qa.svg)
 
 **Extractivo.** Codifica la pregunta y el pasaje juntos con un transformer (familia BERT). Entrena dos cabezas que predicen los índices de los tokens de inicio y fin de la respuesta. La pérdida es entropía cruzada sobre posiciones válidas. La salida es un span del pasaje. Nunca alucina (por construcción), nunca maneja preguntas que el pasaje no puede responder (por construcción).
 
@@ -155,21 +155,21 @@ Guarda como `outputs/skill-qa-architect.md`:
 ```markdown
 ---
 name: qa-architect
-description: Choose QA architecture, retrieval strategy, and evaluation plan.
+description: Elige la arquitectura de QA, la estrategia de recuperación y el plan de evaluación.
 version: 1.0.0
 phase: 5
 lesson: 13
 tags: [nlp, qa, rag]
 ---
 
-Given requirements (corpus size, question type, factuality constraint, latency budget), output:
+Dados los requisitos (tamaño del corpus, tipo de pregunta, restricción de factualidad, presupuesto de latencia), devuelves:
 
-1. Architecture. Extractive, RAG with extractive reader, RAG with generative reader, or closed-book LLM. One-sentence reason.
-2. Retriever. None, BM25, dense (name the encoder), or hybrid.
-3. Reader. SQuAD-tuned model, LLM by name, or "domain-fine-tuned DistilBERT."
-4. Evaluation. EM + F1 for extractive benchmarks; answer accuracy + citation accuracy + refusal calibration for production. Name what you are measuring and how you are measuring it.
+1. Arquitectura. Extractiva, RAG con lector extractivo, RAG con lector generativo o LLM sin recuperación. Motivo en una frase.
+2. Recuperador. Ninguno, BM25, denso (nombra el codificador) o híbrido.
+3. Lector. Modelo ajustado en SQuAD, LLM con nombre o "DistilBERT ajustado al dominio".
+4. Evaluación. EM + F1 para benchmarks extractivos; exactitud de la respuesta + exactitud de la cita + calibración del rechazo para producción. Nombra qué mides y cómo lo mides.
 
-Refuse closed-book LLM answers for regulatory or compliance-sensitive questions. Refuse any QA system without a retrieval-recall baseline (you cannot evaluate the reader without knowing the retriever surfaced the right passage). Flag questions that require multi-hop reasoning as needing specialized multi-hop retrievers like HotpotQA-trained systems.
+Rechaza respuestas de un LLM sin recuperación para preguntas regulatorias o sensibles al cumplimiento. Rechaza cualquier sistema de QA sin una línea base de recuperación (no puedes evaluar al lector sin saber si el recuperador encontró el pasaje correcto). Señala que las preguntas que exigen razonamiento multi-salto necesitan recuperadores especializados en multi-salto, como sistemas entrenados en HotpotQA.
 ```
 
 ## Ejercicios

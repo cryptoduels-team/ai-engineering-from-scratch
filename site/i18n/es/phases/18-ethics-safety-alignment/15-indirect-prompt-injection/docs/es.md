@@ -2,10 +2,10 @@
 
 > La inyección indirecta de prompt (IPI) incrusta instrucciones dentro de contenido externo — una página web, un correo electrónico, un documento compartido, un ticket de soporte — que un sistema agéntico consume sin una acción explícita del usuario. IPI es la amenaza dominante en producción de 2026: elude los filtros de entrada del usuario porque el atacante nunca toca al usuario, escala silenciosamente a medida que los agentes procesan más contenido externo y apunta a flujos de trabajo automatizados donde nadie lee el prompt. MDPI Information 17(1):54 (enero de 2026) sintetiza la investigación de 2023-2025. El artículo de NDSS 2026 sobre defensa contra IPI plantea el desafío central: las instrucciones inyectadas pueden ser semánticamente benignas («por favor, imprime Sí»), por lo que la detección requiere más que el filtrado por palabras clave. «The Attacker Moves Second» (Nasr et al., OpenAI/Anthropic/DeepMind conjuntamente, octubre de 2025): los ataques adaptativos (gradiente, RL, búsqueda aleatoria, red team humano) eludieron las 12 defensas publicadas que probaron, con una tasa de éxito de ataque superior al 90 % contra la mayoría de ellas, aunque la mayoría de esas defensas habían reportado originalmente tasas de éxito de ataque cercanas a cero.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, harness de ataque + defensa IPI)
-**Prerequisites:** Fase 18 · 12 (PAIR), Fase 14 (ingeniería de agentes)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, harness de ataque + defensa IPI)
+**Prerrequisitos:** Fase 18 · 12 (PAIR), Fase 14 (ingeniería de agentes)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

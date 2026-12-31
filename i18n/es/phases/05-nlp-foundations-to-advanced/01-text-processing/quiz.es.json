@@ -1,0 +1,102 @@
+{
+  "lesson": "01-text-processing",
+  "title": "Procesamiento de texto — Tokenización, stemming, lematización",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué un modelo de lenguaje necesita preprocesamiento antes del entrenamiento?",
+      "options": [
+        "Los modelos leen cadenas de texto directamente",
+        "El preprocesamiento mejora el uso de la GPU",
+        "Los modelos consumen tokens enteros discretos, no texto sin procesar",
+        "El preprocesamiento solo es necesario en idiomas sin espacios en blanco"
+      ],
+      "correct": 2,
+      "explanation": "Los modelos operan con IDs de tokens enteros; el preprocesamiento conecta el lenguaje continuo con entradas discretas."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué operación de preprocesamiento elimina sufijos mediante reglas?",
+      "options": [
+        "Etiquetado POS",
+        "Stemming",
+        "Lematización",
+        "Tokenización"
+      ],
+      "correct": 1,
+      "explanation": "El stemming recorta sufijos con reglas; es rápido, pero puede equivocarse."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué devuelve el paso 1a del stemmer de Porter para la palabra 'ponies'?",
+      "options": [
+        "poni",
+        "ponies",
+        "pony",
+        "ponie"
+      ],
+      "correct": 0,
+      "explanation": "La regla de 'ies' reemplaza el sufijo por 'i', lo que produce 'poni'; el paso 1b del Porter real lo corrige."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la lematización normalmente necesita una etiqueta POS?",
+      "options": [
+        "El manejo de Unicode",
+        "El contexto gramatical desambigua formas como 'better' (ADJ) frente a 'better' (VERB)",
+        "Para reducir el uso de memoria",
+        "Velocidad"
+      ],
+      "correct": 1,
+      "explanation": "Las lemas dependen de la función gramatical; sin la etiqueta, la búsqueda resulta ambigua."
+    },
+    {
+      "stage": "check",
+      "question": "Al traducir las etiquetas POS de NLTK Penn Treebank a etiquetas de WordNet, ¿a qué se corresponde una etiqueta que empieza por 'V'?",
+      "options": [
+        "'r' (adverbio)",
+        "'a' (adjetivo)",
+        "'v' (verbo)",
+        "'n' (sustantivo)"
+      ],
+      "correct": 2,
+      "explanation": "Las etiquetas de Penn Treebank que empiezan por 'V' se corresponden con 'v' de WordNet."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es el 'desajuste entre entrenamiento e inferencia' en el preprocesamiento de PLN?",
+      "options": [
+        "Un problema de memoria de la GPU",
+        "El entrenamiento y el servicio aplican un preprocesamiento distinto, así que el modelo ve una distribución desconocida durante la inferencia",
+        "Mezclar bibliotecas de tokenización en un mismo cuaderno",
+        "Tamaños de batch distintos entre entrenamiento y prueba"
+      ],
+      "correct": 1,
+      "explanation": "El preprocesamiento distinto entre entrenamiento e inferencia es la falla más común en PLN en producción."
+    },
+    {
+      "stage": "post",
+      "question": "¿A qué herramienta recurrirías en un pipeline de transformers en lugar del preprocesamiento clásico?",
+      "options": [
+        "NLTK word_tokenize",
+        "El tokenizador propio del modelo (por ejemplo, mediante tokenizers / transformers)",
+        "spaCy en_core_web_sm",
+        "Un tokenizador basado en expresiones regulares"
+      ],
+      "correct": 1,
+      "explanation": "Los modelos de transformers incluyen un tokenizador emparejado; el preprocesamiento clásico se omite."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué fijar las versiones de NLTK y spaCy en requirements?",
+      "options": [
+        "Las versiones más nuevas son más lentas",
+        "Las versiones más antiguas admiten más idiomas",
+        "El comportamiento del tokenizador y del lematizador cambia entre versiones menores, alterando silenciosamente la distribución de entrenamiento",
+        "Compatibilidad de licencias"
+      ],
+      "correct": 2,
+      "explanation": "Las actualizaciones de bibliotecas pueden cambiar la salida de la tokenización, provocando una deriva respecto de la distribución de entrenamiento."
+    }
+  ]
+}

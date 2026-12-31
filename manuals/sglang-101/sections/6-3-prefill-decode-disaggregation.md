@@ -1,20 +1,20 @@
 # Disagregación prefill-decode: --disaggregation-mode
 
-> La disagregación mueve el prefill a sus propios servidores para que los prompts largos dejen de retrasar los tokens de otros usuarios, y solo rinde cuando ese retraso es tu problema medido.
+> La disagregación mueve el prefill a servidores propios para que los prompts largos no retrasen los tokens de otros, y solo rinde cuando ese retraso es tu problema medido.
 
 Tus usuarios de chat ven streaming suave hasta que alguien pega un documento largo. Entonces cada stream se pausa mientras el servidor hace prefill del documento. El prefill es trabajo de cómputo en muchos tokens a la vez, y el decode es un token por petición por paso. En un servidor, comparten los mismos pasos de GPU, y el prefill largo se lleva el paso. El chunked prefill hace la pausa más corta pero no puede eliminarla.
 
-Al terminar esta sección puedes explicar cómo SGLang mueve la caché KV de una petición desde un servidor de prefill a un servidor de decode. También puedes arrancar la configuración disagregada más pequeña y decidir desde mediciones si la necesitas.
+Al terminar esta sección puedes explicar cómo SGLang mueve la caché KV de una petición del servidor de prefill al de decode. También puedes arrancar la configuración disagregada más pequeña y decidir desde mediciones si la necesitas.
 
 ## Dos servidores, una petición
 
 **Disagregación prefill-decode (PD):** dos tipos de servidores SGLang, arrancados con `--disaggregation-mode prefill` y `--disaggregation-mode decode`. El valor por defecto es `null`, lo que significa que un servidor hace ambas cosas {{code}}. Un servidor de prefill computa la caché KV del prompt y el primer token. Un servidor de decode recibe esa caché KV y genera el resto.
 
-La documentación de SGLang da dos razones para la división {{docs}}. Los batches de prefill interrumpen a los batches de decode. Con data parallelism de atención, un grupo puede hacer prefill mientras otro decodifica, así que el grupo que decodifica espera al grupo más lento en cada paso. Servidores separados eliminan ambos tipos de espera. Cada pool también puede usar su propio layout de paralelismo, por ejemplo un TP ancho para prefill y data parallelism de atención para decode.
+La documentación de SGLang da dos razones para la división {{docs}}. Los lotes de prefill interrumpen a los lotes de decode. Con data parallelism de atención, un grupo puede hacer prefill mientras otro decodifica. Así, el grupo que decodifica espera al grupo más lento en cada paso. Servidores separados eliminan ambos tipos de espera. Cada pool puede usar su propio layout de paralelismo, por ejemplo un TP ancho para prefill y data parallelism de atención para decode.
 
 ## Cómo se mueve la caché KV
 
-El gateway en [la sección 6.4](#s-sgl-model-gateway) inicia cada intercambio. Elige un servidor de prefill y un servidor de decode. Agrega tres campos a la petición: el host de bootstrap del servidor de prefill, su puerto de bootstrap, y un número aleatorio de 63 bits llamado bootstrap room. Luego envía la misma petición a ambos servidores al mismo tiempo {{code}}.
+El gateway en [la sección 6.4](#s-sgl-model-gateway) inicia cada intercambio. Elige un servidor de prefill y un servidor de decode. Agrega tres campos a la petición: el host de bootstrap del prefill, su puerto de bootstrap, y un número aleatorio de 63 bits. Ese número se llama bootstrap room. Luego envía la misma petición a ambos servidores al mismo tiempo {{code}}.
 
 **Bootstrap room:** el número que usan ambos servidores para encontrarse entre sí en la mitad de una petición. Piénsalo como un número de reserva: el servidor de decode reserva ranuras KV, y el servidor de prefill escribe en ellas.
 
@@ -26,11 +26,11 @@ claim: El servidor de decode reserva ranuras KV y publica sus direcciones, luego
 caption: Lee de arriba abajo. Las flechas sólidas son peticiones, las flechas teal son escrituras de memoria, y la flecha punteada es el stream de tokens al cliente. Del router PD del gateway, los schedulers de prefill y decode, y el código de conexión Mooncake en v0.5.22.
 ```
 
-1. El servidor de decode crea un receptor, encuentra el rank de prefill a través del servidor de bootstrap, y reserva ranuras KV para el prompt.
+1. El servidor de decode crea un receptor, encuentra el rank de prefill vía el servidor de bootstrap, y reserva ranuras KV para el prompt.
 2. Envía las direcciones de esas ranuras al lado de prefill.
 3. El servidor de prefill corre un pase de prefill normal para el prompt.
 4. Escribe las páginas KV en las ranuras reservadas del servidor de decode. Con el backend Mooncake por defecto, esto es una escritura RDMA de un solo lado. Mooncake agrupa páginas contiguas en ambos lados en una sola transferencia por lote {{code}}.
-5. El servidor de decode ve terminar la transferencia y agrega la petición a su batch en marcha sin otro prefill.
+5. El servidor de decode ve terminar la transferencia y agrega la petición a su lote en marcha sin otro prefill.
 6. El stream del cliente viene del servidor de decode.
 
 El servidor de bootstrap corre en el host de prefill. Su puerto por defecto es 8998 {{code}}. Cada lado rastrea una transferencia con cinco estados: Failed, Bootstrapping, WaitingForInput, Transferring, y Success {{code}}.
@@ -50,7 +50,7 @@ caption: Lee de izquierda a derecha. Los números son los valores de la clase KV
 | `--disaggregation-mode` | `null` | `prefill` o `decode` para los dos roles |
 | `--disaggregation-transfer-backend` | `mooncake` | también `mooncake_tcp`, `nixl`, `mori`, `ascend`, `fake` |
 | `--disaggregation-bootstrap-port` | 8998 | el puerto del servidor de bootstrap en el host de prefill |
-| `--num-reserved-decode-tokens` | 512 | tokens de decode reservados en memoria cuando una petición se une al batch en marcha |
+| `--num-reserved-decode-tokens` | 512 | tokens de decode reservados en memoria cuando una petición se une al lote en marcha |
 | `SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT` | 300 | segundos que prefill espera las direcciones de ranuras del lado de decode |
 | `SGLANG_DISAGGREGATION_WAITING_TIMEOUT` | 300 | segundos que decode espera las páginas KV |
 | `SGLANG_DISAGGREGATION_QUEUE_SIZE` | 4 | colas de transferencia paralelas |
@@ -61,7 +61,7 @@ No envíes peticiones directo a un servidor de prefill o decode. El scheduler af
 
 ## Nuestra posición
 
-No empieces por la disagregación. Empieza con un servidor, luego agrega copias de data parallel detrás del gateway. Divide prefill de decode solo después de haber medido que la interferencia de prefill daña tu latencia inter-token con la concurrencia a la que sirves. La disagregación agrega un segundo conjunto de fallos: el paso de bootstrap, la transferencia RDMA, dos timeouts, y un router que debe emparejar servidores correctamente.
+No empieces por la disagregación. Empieza con un servidor, luego agrega copias de data parallel detrás del gateway. Divide prefill de decode solo después de medir que la interferencia de prefill daña tu latencia inter-token con la concurrencia que sirves. La disagregación agrega un segundo conjunto de fallos: el paso de bootstrap, la transferencia RDMA, dos timeouts, y un router que debe emparejar servidores.
 
 Incluso para la cola, la ganancia es una condición, no un valor por defecto. Un estudio de 2025 comparó servidores divididos con servidores que corren ambas etapas. Encontró que la ganancia no está garantizada, y que depende de la carga de peticiones y de la ruta que mueve la caché KV. No medimos esto nosotros mismos. Antes de conservar una división, compárala con las mismas GPUs corriendo como servidores simples, con tu carga real.
 
@@ -77,13 +77,13 @@ Novita AI encontró una demora distinta con GLM-4.7 en H200 {{field Novita 2026-
 
 ## Cuántos servidores de prefill por servidor de decode
 
-La razón depende de tu tráfico. dstack probó gpt-oss-120b en ocho GPUs H200 con SGLang disaggregation y paralelismo tensorial solamente {{field dstack 2025-09}}. Con alta concurrencia, un servidor de prefill por tres servidores de decode ganó cada métrica, para cargas pesadas en prefill, pesadas en decode, y balanceadas. Con baja concurrencia, tres a uno y dos a dos dieron un mejor tiempo hasta el primer token. Su [post](https://dstack.ai/blog/benchmarking-pd-ratios/) muestra gráficas sin números absolutos, así que úsalo solo para la dirección.
+La razón depende de tu tráfico. dstack probó gpt-oss-120b en ocho GPUs H200 con SGLang disaggregation y paralelismo tensorial solamente {{field dstack 2025-09}}. Con alta concurrencia, un servidor de prefill por tres de decode ganó cada métrica, para cargas pesadas en prefill, pesadas en decode, y balanceadas. Con baja concurrencia, tres a uno y dos a dos dieron un mejor tiempo hasta el primer token. Su [post](https://dstack.ai/blog/benchmarking-pd-ratios/) muestra gráficas sin números absolutos, así que úsalo solo para la dirección.
 
 A la mayor escala, el equipo de SGLang corrió DeepSeek en 12 nodos de ocho GPUs H100 {{team 2025-05}}. Reportaron 52.3k tokens de entrada y 22.3k de salida por segundo por nodo para entradas de 2000 tokens. Medieron prefill en 4 nodos y decode en 9 nodos, en runs separados. El equipo de Mooncake reportó Kimi K2 en 128 GPUs H200 con 4 nodos de prefill y 12 de decode {{team 2025-07}}. Le dieron más nodos a decode para que el pool KV pudiera contener un batch de 480. Ambos son reportes de los equipos que construyeron el sistema.
 
 ## Qué pasó en dos L4
 
-Dividimos Qwen3-8B en un servidor de prefill en la primera L4 y un servidor de decode en la segunda. Nuestras dos tarjetas no tienen RDMA, así que usamos `--disaggregation-transfer-backend mooncake_tcp`. La segunda tarjeta también corría los pods de otro equipo, así que el pool de decode contenía 2,925 tokens contra 24,094 en prefill. Luego corrimos el barrido de lazo abierto de [la sección 5.1](#s-sglang-benchmark-serving) a través del router.
+Dividimos Qwen3-8B en un servidor de prefill en la primera L4 y un servidor de decode en la segunda. Nuestras dos tarjetas no tienen RDMA, así que usamos `--disaggregation-transfer-backend mooncake_tcp`. La segunda tarjeta también corría pods de otro equipo: el pool de decode tenía 2,925 tokens contra 24,094 en prefill. Luego corrimos el barrido de lazo abierto de [la sección 5.1](#s-sglang-benchmark-serving) a través del router.
 
 ```listing
 title: la cola de transferencia KV se llena y la sesión muere
@@ -104,7 +104,7 @@ Decode solo podía correr dos peticiones a la vez, y 19 más esperaban memoria d
 
 La parte peligrosa vino después. Cada petición fallida aun contaba como éxito a través del router, sin texto. El benchmark contó 240 peticiones exitosas de 240 a 8 peticiones por segundo. Imprimió 751.85 tokens de salida por segundo, más alto que los 728.61 del servidor FP8 con la misma rate. Solo dos números lo delataron: cero tokens de salida retokenizados y un TTFT medio de 0.00 ms.
 
-No publicamos esos números de rendimiento. Nuestro kit ahora rechaza un run en el que cada petición tiene un TTFT de 0.
+No publicamos esos números de rendimiento. Nuestro kit ahora rechaza una ejecución en el que cada petición tiene un TTFT de 0.
 
 Luego corrimos la división al revés. Decode tenía el pool completo de 24,094 tokens, y prefill tenía la tarjeta compartida con 2,925. De 1 a 8 usuarios, cada petición volvió con texto. Con 16 usuarios, solo 2,048 de 8,192 tokens generados volvieron como texto. Con 32 usuarios, cada petición volvió vacía, y el kit detuvo el barrido.
 

@@ -2,7 +2,7 @@
 
 > Esta página explica el API server, el engine core, y los workers, y por qué son procesos separados.
 
-`vllm serve` con una GPU arranca tres procesos, y el conteo crece con cada GPU que agregas. Al terminar esta sección puedes nombrar cada proceso, decir qué posee, y predecir el conteo de procesos para una configuración en paralelo.
+`vllm serve` con una GPU arranca tres procesos, y el conteo crece con cada GPU que agregas. Al terminar esta sección puedes nombrar cada proceso, decir qué posee y predecir el conteo de procesos de una configuración en paralelo.
 
 ## Tres trabajos que compiten por una CPU
 
@@ -30,7 +30,7 @@ Esto importa cuando algo sale mal. Una caída en un worker aparece en el log del
 id: fig-8-1
 kind: tree
 title: seis procesos para cuatro GPUs
-claim: Un servidor con tamaño de paralelismo de tensores 4 corre seis procesos: un API server, un engine core, y cuatro workers de GPU.
+claim: Un servidor con tamaño de paralelismo de tensores 4 corre seis procesos: un API server, un engine core y cuatro workers de GPU.
 caption: Lee de arriba hacia abajo. Cada worker posee una GPU. De los documentos de diseño de vLLM en v0.31.0.
 ```
 
@@ -42,7 +42,7 @@ Los procesos separados tienen un costo: cada petición y cada salida se copia a 
 
 ```takeaways
 - El API server, el engine core, y los workers corren cada uno en su propio proceso.
-- Cuenta los procesos como API servers más engine cores más workers de GPU, más un coordinador para el paralelismo de datos.
+- Cuenta los procesos como API servers más engine cores más workers de GPU. Añade un coordinador para el paralelismo de datos.
 - Encuentra el proceso que escribió una línea del log antes de leer la línea.
 ```
 

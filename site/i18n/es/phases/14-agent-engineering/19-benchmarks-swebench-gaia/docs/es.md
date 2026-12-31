@@ -2,10 +2,10 @@
 
 > Tres benchmarks sirven de ancla para la evaluación de agentes en 2026. SWE-bench pone a prueba la aplicación de parches de código. GAIA pone a prueba el uso de herramientas generalista. AgentBench pone a prueba el razonamiento en múltiples entornos. Conoce su composición, su historia de contaminación y lo que no miden.
 
-**Type:** Aprendizaje
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 06 (Uso de herramientas)
-**Time:** ~60 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 06 (Uso de herramientas)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

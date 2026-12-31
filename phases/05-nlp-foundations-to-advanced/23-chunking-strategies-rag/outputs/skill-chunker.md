@@ -1,18 +1,18 @@
 ---
 name: chunker
-description: Pick a chunking strategy, size, and overlap for a given corpus and query distribution.
+description: Elige una estrategia de fragmentación, un tamaño y un solapamiento para un corpus y una distribución de consultas dados.
 version: 1.0.0
 phase: 5
 lesson: 23
 tags: [nlp, rag, chunking]
 ---
 
-Given a corpus (document types, avg length, domain) and query distribution (factoid / analytical / multi-hop), output:
+Dado un corpus (tipos de documento, longitud media, dominio) y una distribución de consultas (puntuales / analíticas / de varios saltos), produce:
 
-1. Strategy. Recursive / sentence / semantic / parent-document / late / contextual. Reason.
-2. Chunk size. Token count. Reason tied to query type.
-3. Overlap. Default 0; justify if >0.
-4. Min/max enforcement. `min_tokens`, `max_tokens` guards.
-5. Evaluation plan. Recall@5 on 50-query stratified eval set (factoid, analytical, multi-hop).
+1. Estrategia. Recursiva / por frases / semántica / por documento padre / tardía / contextual. Motivo.
+2. Tamaño de fragmento. Número de tokens. Motivo ligado al tipo de consulta.
+3. Solapamiento. Por defecto, 0; justifícalo si es >0.
+4. Control de mínimo y máximo. Guardas `min_tokens` y `max_tokens`.
+5. Plan de evaluación. Recall@5 en un conjunto de evaluación estratificado de 50 consultas (puntuales, analíticas, de varios saltos).
 
-Refuse any chunking strategy without min/max chunk size enforcement. Refuse overlap above 20% without an ablation showing it helps. Flag semantic chunking recommendations without a min-token floor.
+Niégate a cualquier estrategia de fragmentación sin control del tamaño mínimo y máximo de fragmento. Niégate a un solapamiento superior al 20 % sin una ablación que demuestre que ayuda. Señala las recomendaciones de fragmentación semántica sin un mínimo de tokens.

@@ -2,10 +2,10 @@
 
 > METR (ex-ARC Evals) es una organización 501(c)(3) independiente desde diciembre de 2023. Su benchmark Time Horizon 1.1 (enero de 2026) ajusta una curva logística a la probabilidad de éxito en tareas frente a log(tiempo de finalización de un experto humano); la intersección al 50 % de probabilidad define el horizonte de tiempo del modelo. El conjunto de colaboraciones de 2025–2026 cubre GPT-5.1, GPT-5.1-Codex-Max y evaluaciones de monitoreo en prototipo (puede un monitor detectar tareas laterales; puede el agente evadirlo). Suites de benchmark: HCAST (más de 180 tareas de ML, ciberseguridad, SWE y razonamiento; de 1 minuto a más de 8 horas), RE-Bench (71 tareas de ingeniería de investigación en ML con línea base experta), SWAA. La nota honesta: las mediciones de METR están idealizadas — sin humanos, sin consecuencias reales — y el equipo ha documentado la brecha de comportamiento entre evaluación y despliegue (Lección 1). Un horizonte de tiempo es un límite superior, no una predicción de despliegue.
 
-**Type:** Aprendizaje
-**Languages:** Python (stdlib, estimador de horizonte por ajuste logístico), TypeScript
-**Prerequisites:** Fase 15 · 01 (agentes de largo horizonte), Fase 15 · 19 (RSP)
-**Time:** ~60 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python (stdlib, estimador de horizonte por ajuste logístico), TypeScript
+**Prerrequisitos:** Fase 15 · 01 (agentes de largo horizonte), Fase 15 · 19 (RSP)
+**Tiempo:** ~60 minutos
 
 ## El problema
 
@@ -30,7 +30,7 @@ Metodología (del blog y los artículos de METR):
 
 1. Recopilar una suite de tareas que abarque tiempos de finalización de un experto desde escala de minutos hasta escala de horas. Suites actuales: HCAST (más de 180 tareas), RE-Bench (71 tareas), SWAA.
 2. Ejecutar el modelo en cada tarea; registrar éxito o fracaso.
-3. Ajustar una curva logística: $P(\text{success})$ como función de $\log(\text{expert completion time})$.
+3. Ajustar una curva logística: $P(\text{éxito})$ como función de $\log(\text{tiempo que tarda un experto en completar la tarea})$.
 4. El horizonte es el tiempo experto al cual P(éxito) = 0.5.
 
 La forma del ajuste logístico es la adecuada porque la capacidad, en general, tiene una relación creciente que se aproxima a una meseta con la dificultad de la tarea. El punto del 50 % es una elección (podría ser 10 %, 90 %); METR reporta múltiples umbrales en el artículo detallado, pero encabeza con el 50 % porque es el más intuitivo.
@@ -79,7 +79,7 @@ a5-horizon-fit
 
 ## Úsalo
 
-`code/main.py` implementa un ajuste logístico del éxito en tareas frente a $\log(\text{expert time})$, dado un conjunto de resultados sintético. Reporta el horizonte del 50 % (el titular de METR), el del 10 % (conservador) y el del 90 % (optimista). También demuestra qué cambia cuando la tasa de éxito se infla artificialmente mediante gaming del contexto de evaluación.
+`code/main.py` implementa un ajuste logístico del éxito en tareas frente a $\log(\text{tiempo del experto})$, dado un conjunto de resultados sintético. Reporta el horizonte del 50 % (el titular de METR), el del 10 % (conservador) y el del 90 % (optimista). También demuestra qué cambia cuando la tasa de éxito se infla artificialmente mediante gaming del contexto de evaluación.
 
 ## Llévalo a producción
 

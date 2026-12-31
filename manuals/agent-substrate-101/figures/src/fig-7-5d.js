@@ -42,7 +42,7 @@ module.exports = figure('fig-7-5d', {
     f.rect(px(run.stream_ended_after_delete_seconds) - 1.5, y + 2, 3, 22, { fill: color('rose-ink'), stroke: 'none' });
     f.rule(px(run.crashed_seen_after_seconds), y - 2, px(run.crashed_seen_after_seconds), y + 34, { hue: 'ink', dash: 'dashed' });
     const kept = run.file_from_before_last_suspend_kept;
-    f.text(RIGHT + 14, y + 12, `error tras ${two(run.stream_ended_after_delete_seconds)} s, sin retry`, { size: 11, weight: 700, hue: 'rose' });
+    f.text(RIGHT + 14, y + 12, `error tras ${two(run.stream_ended_after_delete_seconds)} s, sin reintento`, { size: 11, weight: 700, hue: 'rose' });
     f.text(RIGHT + 14, y + 27, `${short(run.durable_snapshot_at_last_suspend)}: nota ${kept ? 'ok' : 'perdida'}, nuevo perdido`, { size: 11, serif: true, hue: 'ink-soft' });
   });
 

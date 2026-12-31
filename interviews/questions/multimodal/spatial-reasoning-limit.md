@@ -57,7 +57,7 @@ Lanza un sistema medido, no una demo. Diez imágenes es un smoke test. El eval d
 - **Nivel 2:** ¿Por qué un modelo que hace buenos captions falla en qué objeto está encima? Esperado: los captions describen contenido, no geometría; los pares de entrenamiento rara vez contienen relaciones precisas, y la posición fina se desvanece a medida que el language model razona sobre tokens proyectados.
 - **Nivel 2:** ¿Qué pierde la ruta del detector? Esperado: la interfaz en lenguaje natural y el vocabulario abierto; solo responde las relaciones que calculas de las cajas, para las clases que etiquetaste.
 - **Nivel 3:** ¿Cuántos frames necesita el eval, y cómo lo decides? Esperado: suficientes para que cada tipo de pregunta y cada condición de cámara tengan decenas de ejemplos; unos cientos en total es el piso, y lo haces crecer donde la matriz de confusión es inestable.
-- **Nivel 3:** ¿Cómo cambia el panorama un encoder más fuerte? Esperado: los encoders auto-supervisados llevan más features espaciales densas y lideran los benchmarks centrados en visión; cambiar el encoder y reentrenar el projector es el ejercicio difícil de la lección para estas tareas.
+- **Nivel 3:** ¿Cómo cambia el panorama un codificador más fuerte? Esperado: los encoders auto-supervisados llevan más features espaciales densas y lideran los benchmarks centrados en visión; cambiar el codificador y reentrenar el projector es el ejercicio difícil de la lección para estas tareas.
 
 ## Respuestas incorrectas
 

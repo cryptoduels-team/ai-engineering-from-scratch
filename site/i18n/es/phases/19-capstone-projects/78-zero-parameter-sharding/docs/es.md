@@ -2,10 +2,10 @@
 
 > Adam guarda dos estimaciones de momentos por parámetro, ambas en float32. Un modelo de 7B parámetros arrastra 56 GB de estado del optimizador. ZeRO stage 1 divide eso entre N ranks; cada rank posee 1/N del optimizador. Tras el step local, los shards de parámetros actualizados se difunden de vuelta, cada rank reconstruye el modelo completo y comienza el siguiente step. La ganancia es una caída de memoria lineal en la mayor asignación individual del stack de entrenamiento.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 19, Track C, lecciones 42-49
-**Time:** ~90 min
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 19, Track C, lecciones 42-49
+**Tiempo:** ~90 min
 
 ## Objetivos de aprendizaje
 
@@ -18,19 +18,19 @@
 
 DDP vanilla replica todo: parámetros, gradientes y estado del optimizador están presentes por completo en cada rank. Para un modelo de 7B parámetros en fp16 eso significa 14 GB de parámetros, 14 GB de gradientes y 56 GB de estado del optimizador (los dos momentos float32 de Adam) por rank. El entrenamiento en precisión mixta añade encima una copia maestra float32 de los pesos de 28 GB. El estado del optimizador es el término más grande y el más fácil de dividir porque solo se toca durante el step, no durante el forward ni el backward.
 
-ZeRO stage 1 divide el estado del optimizador. Cada rank guarda 1/N de los momentos de Adam. Tras el backward, en lugar de hacer allreduce del gradiente completo y hacer el step localmente, ZeRO hace reduce_scatter para que cada rank reciba solo el gradiente sumado de su shard. El rank aplica el step del optimizador a su shard de los parámetros maestros. Los shards de parámetros actualizados se difunden después vía allgather de vuelta, de modo que cada rank tenga el modelo completo para el siguiente forward. La memoria del optimizador se reduce en un factor N. El tráfico en el cable por step es el mismo que en DDP: un reduce_scatter más un allgather equivale a un allreduce en ancho de banda. Gana la memoria y el throughput se mantiene.
+ZeRO stage 1 divide el estado del optimizador. Cada rank guarda 1/N de los momentos de Adam. Tras el backward, en lugar de hacer allreduce del gradiente completo y hacer el step localmente, ZeRO hace reduce_scatter para que cada rank reciba solo el gradiente sumado de su shard. El rank aplica el step del optimizador a su shard de los parámetros maestros. Los shards de parámetros actualizados se difunden después vía allgather de vuelta, de modo que cada rank tenga el modelo completo para el siguiente forward. La memoria del optimizador se reduce en un factor N. El tráfico en el cable por step es el mismo que en DDP: un reduce_scatter más un allgather equivale a un allreduce en ancho de banda. Gana la memoria y el rendimiento se mantiene.
 
 ## El concepto
 
 ```mermaid
 flowchart TD
-  A[forward + backward on full model] --> B[grads complete on every rank]
-  B --> C[reduce_scatter grads]
-  C --> D[rank r holds summed grad shard r]
-  D --> E[Adam step on shard r using local optimiser state]
-  E --> F[updated param shard r]
-  F --> G[allgather param shards]
-  G --> H[next forward sees full model again]
+  A[propagación hacia delante y retropropagación del modelo completo] --> B[gradientes completos en cada proceso]
+  B --> C[reduce_scatter de gradientes]
+  C --> D[el proceso r recibe el fragmento r del gradiente sumado]
+  D --> E[paso de Adam sobre el fragmento r usando estado local del optimizador]
+  E --> F[fragmento de parámetro r actualizado]
+  F --> G[allgather de fragmentos de parámetros]
+  G --> H[la siguiente pasada hacia delante vuelve a usar el modelo completo]
 ```
 
 ### Stages de ZeRO

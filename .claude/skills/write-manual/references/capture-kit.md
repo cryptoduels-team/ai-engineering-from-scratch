@@ -1,13 +1,13 @@
-# The capture kit
+# El kit de captura
 
-Every request, response, and event that a manual shows comes from a run. The capture kit is the program that makes those runs and writes them to files. Listings and figures are cut from those files, and never typed from memory.
+Cada petición, respuesta y evento que muestra un manual sale de una ejecución. El kit de captura es el programa que hace esas ejecuciones y las escribe en archivos. Los listados y las figuras se cortan de esos archivos, y nunca se escriben de memoria.
 
-## Requirements
+## Requisitos
 
-- The kit lives in `capture/` and writes its output to `capture/out/`.
-- It runs offline. It needs no network and no keys.
-- It uses the smallest set of dependencies that you can. The worked example uses the Python standard library only.
-- It has two commands, declared in `manual.json` as argv arrays and run from the manual directory:
+- El kit vive en `capture/` y escribe su salida en `capture/out/`.
+- Corre sin conexión. No necesita red ni claves.
+- Usa el conjunto de dependencias más pequeño que puedas. El ejemplo resuelto usa solo la biblioteca estándar de Python.
+- Tiene dos comandos, declarados en `manual.json` como listas de argv y ejecutados desde la carpeta del manual:
 
 ```json
 "capture": {
@@ -17,51 +17,51 @@ Every request, response, and event that a manual shows comes from a run. The cap
 }
 ```
 
-- `run` writes `capture/out/`.
-- `check` writes to a temporary directory, compares with `capture/out/`, and exits with a non-zero status on any difference.
-- The audit runs `check` and reports drift as a finding. The default time limit is 300 seconds.
+- `run` escribe `capture/out/`.
+- `check` escribe en un directorio temporal, compara con `capture/out/` y sale con un estado distinto de cero ante cualquier diferencia.
+- La auditoría ejecuta `check` e informa de la deriva como un hallazgo. El límite de tiempo por defecto es de 300 segundos.
 
-## Make the output deterministic
+## Haz determinista la salida
 
-A check compares bytes, so two runs must write the same files. Remove each source of change:
+Una comprobación compara bytes, así que dos ejecuciones deben escribir los mismos archivos. Elimina cada fuente de cambio:
 
-| Source of change | Fix |
+| Fuente de cambio | Arreglo |
 |---|---|
-| generated ids | seed the generators, so ids repeat on every run |
-| timestamps | use a fixed clock that starts at a set time and moves a set step, such as 250 ms per stamp |
-| order of steps | run every scenario in a fixed order, one at a time |
-| ports | bind fixed ports on `127.0.0.1` and list them in the front matter |
-| values you cannot fix | mask them in both outputs before the comparison |
+| ids generados | siembra los generadores, para que los ids se repitan en cada ejecución |
+| marcas de tiempo | usa un reloj fijo que empieza en un tiempo dado y avanza un paso dado, como 250 ms por marca |
+| orden de los pasos | ejecuta cada escenario en un orden fijo, uno cada vez |
+| puertos | enlaza puertos fijos en `127.0.0.1` y lístalos en el front matter |
+| valores que no puedes fijar | enmascáralos en las dos salidas antes de la comparación |
 
-Aim to fix every value. Then the check is a plain byte comparison with nothing masked.
+Apunta a fijar cada valor. Entonces la comprobación es una comparación de bytes simple, sin nada enmascarado.
 
-## Scenarios and files
+## Escenarios y archivos
 
-Write one scenario per behavior that a section explains. Number the output files in reading order, such as `01-discovery.http`, `02-reply.http`, and `03-blocking-job.http`. Write each stream to its own file of pretty-printed frames, such as `05-streaming.events.json`. Write a log of the client's decisions when a section explains a client.
+Escribe un escenario por comportamiento que explica una sección. Numera los archivos de salida en orden de lectura, como `01-discovery.http`, `02-reply.http` y `03-blocking-job.http`. Escribe cada flujo en su propio archivo de tramas impresas con formato, como `05-streaming.events.json`. Escribe un registro de las decisiones del cliente cuando una sección explica un cliente.
 
-Each file must hold the full record of the exchange: the request line, the headers that matter, and the body. A listing then cuts lines from it, and the reader can open the full file.
+Cada archivo debe guardar el registro completo del intercambio: la línea de petición, los encabezados que importan y el cuerpo. Un listado corta después líneas de él, y el lector puede abrir el archivo completo.
 
-## The kit README
+## El README del kit
 
-Write `capture/README.md` with:
+Escribe `capture/README.md` con:
 
-1. What the kit runs and how to run it, in two commands.
-2. How the output stays deterministic.
-3. A table of the agents, servers, or processes, with their ports and what each one shows.
-4. A table of the output files and what each one shows.
-5. A list of every place where the kit differs from the reference SDK, with the reason.
+1. Qué ejecuta el kit y cómo ejecutarlo, en dos comandos.
+2. Cómo se mantiene determinista la salida.
+3. Una tabla de los agentes, servidores o procesos, con sus puertos y qué muestra cada uno.
+4. Una tabla de los archivos de salida y qué muestra cada uno.
+5. Una lista de cada sitio donde el kit difiere del SDK de referencia, con el motivo.
 
-## Subjects that cannot run offline
+## Temas que no se pueden ejecutar sin conexión
 
-A subject that is a proprietary binary or a hosted service cannot run in a CI job without the network. For such a subject:
+Un tema que es un binario propietario o un servicio alojado no se puede ejecutar en un trabajo de CI sin la red. Para tal tema:
 
-- Record the captures on your own machine, with the pinned binaries installed.
-- Make `check` compare the stored outputs after masking.
-- When the subject is not installed, make `check` print `skipped`, give the reason, and exit 0.
-- Name those captures, and the machine you recorded them on, in the front matter.
+- Graba las capturas en tu propia máquina, con los binarios fijados instalados.
+- Haz que `check` compare las salidas guardadas después de enmascarar.
+- Cuando el tema no está instalado, haz que `check` imprima `skipped`, dé el motivo y salga con 0.
+- Nombra esas capturas, y la máquina en la que las grabaste, en el front matter.
 
-## Add the first run to the front matter
+## Añade la primera ejecución al front matter
 
-Give the reader the commands to run the kit and check it, the ports it needs, and the runtime version. The reader then sees the same files that the manual quotes.
+Dale al lector los comandos para ejecutar el kit y comprobarlo, los puertos que necesita y la versión del entorno. El lector ve entonces los mismos archivos que cita el manual.
 
-Inside the AI Engineering from Scratch repo, see `manuals/a2a-101/capture/`. It runs three agents and a planner through 19 numbered scenarios.
+Dentro del repositorio AI Engineering from Scratch, ver `manuals/a2a-101/capture/`. Ejecuta tres agentes y un planificador a lo largo de 19 escenarios numerados.

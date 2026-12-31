@@ -1,42 +1,42 @@
-# Export redacted CI evidence
+# Exporta las pruebas de CI sin exponer datos sensibles
 
-> Produce a report an assistant can consume without receiving secret values.
+> Produce un informe que un asistente puede consumir sin recibir valores secretos.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 4 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 4 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Compose the stages in the CLI. Output JSON to stdout and optionally a mode-0600 file. The report is the only exported data structure. `--check` exits 2 when drift is present, 0 when equal, and 1 for invalid input or I/O failures.
+Compón las etapas en la CLI. Emite JSON por la salida estándar y, opcionalmente, un archivo con modo 0600. El informe es la única estructura de datos exportada. `--check` termina con 2 cuando hay deriva, con 0 cuando son iguales y con 1 ante entrada inválida o fallos de E/S.
 
-## Worked example
+## Ejemplo resuelto
 
-Run the README command and use Python to load the report: schemaVersion is 1 and changed keys are api_token and timeout. Searching the serialized bytes for either fixture token must find nothing.
+Ejecuta el comando del README y carga el informe con Python: schemaVersion es 1 y las claves cambiadas son api_token y timeout. Buscar cualquiera de los tokens del fixture en los bytes serializados no debe encontrar nada.
 
 ```figure
 pj-configuration-drift-explainer-4
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Export(in Input) ([]byte,error)` serializes only `Compare(in)`. CLI: `go run . --input PATH --out PATH [--check]`. Go run wraps child exit codes, so build a binary when checking exact exit code 2.
+`Export(in Input) ([]byte,error)` serializa solo `Compare(in)`. CLI: `go run . --input PATH --out PATH [--check]`. go run envuelve los códigos de salida del proceso hijo, así que compila un binario cuando compruebes el código de salida exacto 2.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py configuration-drift-explainer --init /tmp/configuration-drift-explainer-work
 python3 scripts/project_test.py configuration-drift-explainer --stage 4 --path /tmp/configuration-drift-explainer-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de los esqueletos posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo. Ejecuta el comando del README con tu propia entrada después de superar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Integrate the built binary into CI and pass the redacted JSON as an assistant attachment. Source names and nonsecret values remain visible; select sensitive keys deliberately.
+Integra el binario compilado en CI y entrega el JSON redactado como adjunto de un asistente. Los nombres de origen y los valores no secretos siguen visibles; selecciona las claves sensibles a conciencia.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Go standard library](https://pkg.go.dev/std) y [Node standard library](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

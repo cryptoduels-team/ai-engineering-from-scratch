@@ -288,7 +288,7 @@ No hace falta recorrer las 542 lecciones antes de empezar. Elige un objetivo. Ca
 | Estoy empezando y quiero una base completa | [Fase 0: Configuración y herramientas](../../phases/00-setup-and-tooling/) | [Entorno de desarrollo](https://aiengineeringfromscratch.com/learn/setup-and-tooling/dev-environment) |
 | Sé Python y quiero fundamentos de matemáticas y ML | [Fase 1: Fundamentos matemáticos](../../phases/01-math-foundations/) | [Intuición de álgebra lineal](https://aiengineeringfromscratch.com/learn/math-foundations/linear-algebra-intuition) |
 | Quiero crear aplicaciones de LLM para producción | [Fase 11: Ingeniería de LLM](../../phases/11-llm-engineering/) | [Ingeniería de prompts](https://aiengineeringfromscratch.com/learn/llm-engineering/prompt-engineering) |
-| Quiero crear agentes | [Fase 14: Ingeniería de agentes](../../phases/14-agent-engineering/) | [El ciclo del agente](https://aiengineeringfromscratch.com/learn/agent-engineering/the-agent-loop) |
+| Quiero crear agentes | [Fase 14: Ingeniería de agentes](../../phases/14-agent-engineering/) | [El bucle del agente](https://aiengineeringfromscratch.com/learn/agent-engineering/the-agent-loop) |
 | Quiero usar agentes de programación en repositorios reales | [Ruta de ingeniería asistida por agentes](../../learning-paths/using-coding-agents.json) | [Ingeniería asistida por agentes](https://aiengineeringfromscratch.com/learn/agent-engineering/agent-workbench-why-models-fail?learningPath=using-coding-agents) |
 | Quiero definir la solución antes de implementarla | [Ruta de criterio de producto y entrega](../../learning-paths/shaping-the-build.json) | [Criterio de producto y entrega](https://aiengineeringfromscratch.com/learn/agent-engineering/outcomes-before-output?learningPath=shaping-the-build) |
 
@@ -802,7 +802,7 @@ Las lecciones 22 y 24–27 forman la [ruta de Agent Skills](../../learning-paths
 
 | # | Lección | Tipo | Idioma |
 |:---:|--------|:----:|------|
-| 01 | [El ciclo del agente](../../phases/14-agent-engineering/01-the-agent-loop/) | Construir | Python, TypeScript |
+| 01 | [El bucle del agente](../../phases/14-agent-engineering/01-the-agent-loop/) | Construir | Python, TypeScript |
 | 02 | [ReWOO y planificación y ejecución](../../phases/14-agent-engineering/02-rewoo-plan-and-execute/) | Construir | Python, TypeScript |
 | 03 | [Reflexion y aprendizaje por refuerzo verbal](../../phases/14-agent-engineering/03-reflexion-verbal-rl/) | Construir | Python, TypeScript |
 | 04 | [Árbol de pensamientos y LATS](../../phases/14-agent-engineering/04-tree-of-thoughts-lats/) | Construir | Python, TypeScript |
@@ -1028,7 +1028,7 @@ Las lecciones 31–46 forman la [ruta de ingeniería asistida por agentes](../..
 
 | # | Lección | Tipo | Idioma |
 |:---:|---------|----------|------|
-| 20 | [Contrato del ciclo del harness de agentes](../../phases/19-capstone-projects/20-agent-harness-loop-contract/) | A. Arnés de agentess | Python, TypeScript |
+| 20 | [Contrato del ciclo del harness de agentes](../../phases/19-capstone-projects/20-agent-harness-loop-contract/) | A. Arnés de agentes | Python, TypeScript |
 | 21 | [Registro de herramientas con validación de esquema](../../phases/19-capstone-projects/21-tool-registry-schema-validation/) | A. Arnés de agentes | Python, TypeScript |
 | 22 | [JSON-RPC 2.0 sobre stdio delimitado por saltos de línea](../../phases/19-capstone-projects/22-jsonrpc-stdio-transport/) | A. Arnés de agentes | Python, TypeScript |
 | 23 | [Despachador de llamadas a funciones](../../phases/19-capstone-projects/23-function-call-dispatcher/) | A. Arnés de agentes | Python, TypeScript |
@@ -1317,7 +1317,7 @@ El código de salida es distinto de cero si falla alguna regla. Las reglas L001�
 ## Patrocina el proyecto
 
 <!-- STATS:START (generated from site/stats.json by build.js — do not edit by hand) -->
-<p align="center"><sub><b>114,584</b> lectores &nbsp;·&nbsp; <b>181,995</b> visitas a las páginas en los últimos 30 días &nbsp;·&nbsp; desde el 2026-08-29</sub></p>
+<p align="center"><sub><b>114,584</b> lectores &nbsp;·&nbsp; <b>181,995</b> visitas a las páginas en los últimos 30 días &nbsp;·&nbsp; datos al 2026-08-29</sub></p>
 <!-- STATS:END -->
 
 Gratis, con licencia MIT y 542 lecciones. Gracias a los patrocinadores y colaboradores que hacen posible este trabajo. [Ver todos los patrocinadores y colaboradores](../../BACKERS.md).

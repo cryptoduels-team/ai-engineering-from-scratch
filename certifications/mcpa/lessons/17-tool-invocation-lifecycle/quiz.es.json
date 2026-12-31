@@ -4,7 +4,7 @@
   "questions": [
     {
       "stage": "pre",
-      "question": "¿Qué dos puntos de control de la invocación de una tool nunca producen su propio mensaje JSON-RPC?",
+      "question": "¿Qué dos puntos de control de la invocación de una herramienta nunca producen su propio mensaje JSON-RPC?",
       "options": [
         "Discover y list, porque el caching implica que se saltan",
         "Select y confirm, porque ambas ocurren solo dentro del host",
@@ -12,19 +12,19 @@
         "Validate y execute, porque ambas ocurren solo en el servidor"
       ],
       "correct": 1,
-      "explanation": "Select es el modelo eligiendo una tool y confirm es la propia puerta de aprobación del host; ninguna de las dos es un método del cable, por lo que ninguna puede aparecer como petición ni como respuesta."
+      "explanation": "En select, el modelo elige una herramienta. En confirm, el host comprueba si se autoriza su uso; ninguna de las dos es un método del protocolo, por lo que ninguna puede aparecer como petición ni como respuesta."
     },
     {
       "stage": "check",
-      "question": "Un tools/call nombra una tool que el servidor nunca ha registrado. ¿Qué respuesta es la correcta para 2026-07-28?",
+      "question": "Una solicitud tools/call nombra una herramienta que el servidor nunca ha registrado. ¿Qué respuesta es la correcta para 2026-07-28?",
       "options": [
-        "Un resultado input_required pidiendo al cliente que suministre otro nombre de tool",
+        "Un resultado input_required pidiendo al cliente que suministre otro nombre de herramienta",
         "Un resultado complete con isError true, porque el modelo puede reintentar con un nombre nuevo",
-        "Un error JSON-RPC con código -32602, porque la tool nunca fue registrada",
+        "Un error JSON-RPC con código -32602, porque la herramienta nunca fue registrada",
         "Un error JSON-RPC con código -32601, porque el método en sí es desconocido"
       ],
       "correct": 2,
-      "explanation": "El método tools/call se reconoció bien; solo el nombre de tool dentro de él era inválido, lo cual es Invalid params, -32602, y no el -32601 reservado a un método no reconocido."
+      "explanation": "El método tools/call se reconoció bien; solo el nombre de herramienta dentro de él era inválido, lo cual es Invalid params, -32602, y no el -32601 reservado a un método no reconocido."
     },
     {
       "stage": "check",
@@ -36,7 +36,7 @@
         "En execute, como resultado complete con isError en true"
       ],
       "correct": 3,
-      "explanation": "Validate solo confirma que la tool es conocida; un argumento ausente o malformado se detecta cuando execute comprueba los argumentos contra el propio schema de la tool, y vuelve como un resultado isError que el modelo puede atender."
+      "explanation": "Validate solo confirma que la herramienta es conocida; un argumento ausente o malformado se detecta cuando execute comprueba los argumentos contra el propio schema de la herramienta, y vuelve como un resultado isError que el modelo puede atender."
     },
     {
       "stage": "check",
@@ -44,20 +44,20 @@
       "options": [
         "No existe tal resultado: el que llamó simplemente deja de esperar",
         "\"timed_out\", un resultType dedicado que el servidor devuelve en este caso",
-        "\"complete\", con isError true y un mensaje sobre el timeout",
+        "\"complete\", con isError true y un mensaje sobre el tiempo de espera",
         "\"cancelled\", porque el cliente se rindió y derribó la petición"
       ],
       "correct": 0,
-      "explanation": "Ni el timeout ni la cancelación son resultType; el servidor nunca llega a enviar un resultado del que el cliente siga necesitando algo, así que el que llama simplemente deja de esperar y continúa."
+      "explanation": "Ni el tiempo de espera ni la cancelación son resultType; el servidor nunca llega a enviar un resultado del que el cliente siga necesitando algo, así que el que llama simplemente deja de esperar y continúa."
     },
     {
       "stage": "post",
-      "question": "get_build_status está en medio de una sondeada y el stream se rompe antes de que llegue ninguna respuesta. ¿Qué debe hacer el cliente a continuación?",
+      "question": "get_build_status está en medio de una sondeada y el flujo se rompe antes de que llegue ninguna respuesta. ¿Qué debe hacer el cliente a continuación?",
       "options": [
-        "Lanzar un build completamente nuevo, porque el handle original quedó invalidado permanentemente",
+        "Lanzar un build completamente nuevo, porque el identificador original quedó invalidado permanentemente",
         "Enviar un id nuevo para el mismo handle, porque idempotentHint lo marca como seguro",
         "Reutilizar el mismo id JSON-RPC, porque el servidor sigue procesando esa petición",
-        "Esperar indefinidamente, porque un stream roto siempre se reanuda cuando la conexión recupera"
+        "Esperar indefinidamente, porque un flujo roto siempre se reanuda cuando la conexión recupera"
       ],
       "correct": 1,
       "explanation": "Nada de este transporte es reanudable, así que la petición perdida debe reemitirse con un id nuevo; get_build_status está anotado con idempotentHint true, y es lo que hace razonable aquí una reemisión ciega."

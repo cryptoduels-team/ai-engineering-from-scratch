@@ -339,7 +339,8 @@ function auditManual(manual, add) {
 
 function checkCapture(manual, add) {
   if (!manual.capture) return;
-  const [command, ...args] = manual.capture.check;
+  const [rawCommand, ...args] = manual.capture.check;
+  const command = rawCommand === 'python3' && process.env.PYTHON ? process.env.PYTHON : rawCommand;
   const result = spawnSync(command, args, { cwd: manual.dir, encoding: 'utf8', timeout: (manual.capture.timeoutSeconds || 300) * 1000 });
   if (result.status !== 0) {
     const tail = `${result.stdout || ''}${result.stderr || ''}`.trim().split('\n').slice(-6).join(' | ');

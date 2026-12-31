@@ -1,29 +1,37 @@
-# Phase 14: Agent Engineering
+# Fase 14: Ingeniería de agentes
 
-> The core of modern AI engineering. Build agents from first principles.
+> El núcleo de la ingeniería de IA moderna. Construye agentes desde los primeros
+> principios.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 11 LLM Engineering and Phase 13 Tools and Protocols.
+**Prerrequisitos:** Fase 11, Ingeniería de LLM, y Fase 13, Herramientas y
+protocolos.
 
-**First lesson:** [The Agent Loop](01-the-agent-loop/)
+**Primera lección:** [El bucle del agente](01-the-agent-loop/)
 
-Two focused routes are available when you do not need the full phase:
+Hay dos rutas enfocadas cuando no necesitas la fase completa:
 
-- [Agent-Assisted Engineering](../../learning-paths/using-coding-agents.json) covers task framing, repository evidence, harnesses, isolation, verification, review, and durable feedback.
-- [Product Judgment and Delivery](../../learning-paths/shaping-the-build.json) covers outcomes, workflow discovery, assumptions, slices, specifications, metrics, staged release, and feedback ownership.
+- [Ingeniería asistida por agentes](../../learning-paths/using-coding-agents.json)
+  cubre el encuadre de tareas, la evidencia del repositorio, los arneses, el
+  aislamiento, la verificación, la revisión y la retroalimentación duradera.
+- [Criterio de producto y entrega](../../learning-paths/shaping-the-build.json)
+  cubre resultados, descubrimiento de flujos de trabajo, supuestos, porciones,
+  especificaciones, métricas, publicación por etapas y propiedad de la
+  retroalimentación.
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/14-agent-engineering/01-the-agent-loop/code/main.py
 ```
 
-Keep the command, exit code, thought-action-observation trace, final answer,
-turn count, and the exact stop condition that ended the run.
+Conserva el comando, el código de salida, la traza
+pensamiento-acción-observación, la respuesta final, el número de turnos y la
+condición de parada exacta que terminó la ejecución.
 
-**Next action:** Change the scripted task or turn budget, predict the effect,
-then continue to [ReWOO and Plan-and-Execute](02-rewoo-plan-and-execute/).
+**Siguiente paso:** Cambia la tarea programada o el presupuesto de turnos,
+predice el efecto y continúa en [ReWOO y Plan-and-Execute](02-rewoo-plan-and-execute/).
 
-Browse the [full Phase 14 lesson list](../../README.md#phase-14) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 14](../../README.md#phase-14) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

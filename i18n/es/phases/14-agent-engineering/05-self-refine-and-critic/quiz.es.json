@@ -1,0 +1,90 @@
+{
+  "lesson": "05-self-refine-and-critic",
+  "title": "Self-Refine y CRITIC: mejora iterativa de las salidas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué tres prompts componen un bucle de Self-Refine?",
+      "options": [
+        "Planificar, ejecutar, resolver",
+        "Generar, retroalimentar, refinar",
+        "Actor, evaluador, reflexionador",
+        "Buscar, puntuar, sintetizar"
+      ],
+      "correct": 1,
+      "explanation": "Self-Refine usa un solo modelo en tres roles: generar, retroalimentar y refinar."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué Self-Refine necesita el historial en el paso de refinar?",
+      "options": [
+        "El historial se necesita para la facturación",
+        "Los proveedores hacen cache solo a partir del historial",
+        "Acelera la generación de tokens",
+        "Sin las salidas y las críticas anteriores, el paso de refinar repite los errores previos; la ablación muestra que la calidad cae de forma pronunciada"
+      ],
+      "correct": 3,
+      "explanation": "El prompt de refinar se condiciona a todo el historial para que el modelo no repita sus errores anteriores."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué cambia CRITIC respecto a Self-Refine?",
+      "options": [
+        "Usa un modelo más grande para generar",
+        "Ejecuta el paso de retroalimentación en paralelo",
+        "Reemplaza el paso de auto-retroalimentación con un verificador externo basado en herramientas",
+        "Elimina el paso de refinar"
+      ],
+      "correct": 2,
+      "explanation": "CRITIC sustituye la autocrítica por un paso de verificación que se enruta a través de búsqueda, intérprete de código, calculadora o verificadores de dominio."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué patrón de flujo de trabajo de Anthropic corresponde a Self-Refine y CRITIC en un lenguaje amigable para Claude?",
+      "options": [
+        "Muestreo paralelo",
+        "Cadena de prompts",
+        "Evaluator-Optimizer",
+        "Router"
+      ],
+      "correct": 2,
+      "explanation": "Anthropic llama a este patrón Evaluator-Optimizer: un evaluador puntúa, un optimizador revisa y el bucle continúa hasta la convergencia."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es un bucle de aprobación automática y cómo recomienda la lección evitarlo?",
+      "options": [
+        "Una salvaguarda que agota el tiempo de espera; amplía el tiempo de espera",
+        "Un reintento que siempre falla; aumenta el presupuesto",
+        "El mismo modelo y el mismo prompt criticando y aprobando su propia salida; usa prompts estructuralmente diferentes o un crítico más pequeño y separado",
+        "Una prueba que siempre pasa; elimina la prueba"
+      ],
+      "correct": 2,
+      "explanation": "Una autocrítica del mismo estilo converge en 'me parece bien'; diferencia el evaluador del optimizador."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué función del OpenAI Agents SDK tiene forma de CRITIC?",
+      "options": [
+        "Sesiones",
+        "Trazado",
+        "Traspasos",
+        "Salvaguardas de salida (que pueden llamar a herramientas)"
+      ],
+      "correct": 3,
+      "explanation": "Las salvaguardas de salida validan la salida final del agente y pueden llamar a herramientas, lo que coincide con el rol de verificador de CRITIC."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué condición de parada recomienda la lección para los bucles evaluador-optimizador de 2026?",
+      "options": [
+        "Detente solo cuando el modelo diga 'bien'",
+        "Nunca pares; deja que el agente se mejore a sí mismo indefinidamente",
+        "Detente solo cuando el verificador apruebe",
+        "Combínalo: el verificador aprueba O (el modelo dice 'bien' Y iteraciones >= 2) O iteraciones >= max_iterations"
+      ],
+      "correct": 3,
+      "explanation": "Una condición combinada evita los modos de fallo de una sola condición."
+    }
+  ]
+}

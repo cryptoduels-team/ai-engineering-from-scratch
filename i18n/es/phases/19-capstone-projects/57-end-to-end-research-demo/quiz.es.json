@@ -1,0 +1,78 @@
+{
+  "lesson": "57-end-to-end-research-demo",
+  "title": "Demo de investigación de extremo a extremo",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la función de la demo en esta lección?",
+      "options": [
+        "Comparar el rendimiento del planificador contra una línea base",
+        "Llamar a un modelo de lenguaje real en cada rama",
+        "Reemplazar las lecciones anteriores con un único framework nuevo",
+        "Componer las primitivas de las lecciones anteriores mediante importaciones simples de Python"
+      ],
+      "correct": 3,
+      "explanation": "La demo es una prueba de composición. Cada etapa existe en su propia lección. La demo las importa y conecta el informe. Sin frameworks nuevos, sin nuevas abstracciones."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué la lección carga las lecciones anteriores con importlib en lugar de una importación normal de paquete?",
+      "options": [
+        "Porque importlib es más rápido",
+        "Porque cada lección anterior es una carpeta code/ independiente, no un paquete instalado; importlib las carga por ruta de archivo",
+        "Porque asyncio requiere importlib",
+        "Porque las lecciones comparten un nombre de módulo y entrarían en conflicto"
+      ],
+      "correct": 1,
+      "explanation": "Las lecciones no son paquetes instalados. Cada una incluye un main.py dentro de su propia carpeta code/. importlib.util.spec_from_file_location las carga por ruta sin contaminar el espacio de nombres global de módulos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo decide el selector de mejores resultados entre ramas cuando más de una activó un paper?",
+      "options": [
+        "Elige la rama con la recompensa media más alta y desempata alfabéticamente por id de rama",
+        "Elige la rama con más experimentos ejecutados",
+        "Elige al azar para ser justo",
+        "Elige la primera rama que se activó"
+      ],
+      "correct": 0,
+      "explanation": "Gana la media más alta. Los empates se resuelven por id de rama para que la demo sea determinista. Lo aleatorio anularía la prueba de determinismo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué error lanza el selector cuando el planificador reporta cero activaciones de paper?",
+      "options": [
+        "ValueError",
+        "Devuelve None",
+        "PaperValidationError",
+        "NoTriggerError, que corta la ejecución de la demo antes de que se ejecute el writer"
+      ],
+      "correct": 3,
+      "explanation": "NoTriggerError es el modo de fallo tipado. Devolver None permitiría que el writer se ejecutara con una entrada incorrecta y fallara más adelante con un error menos fácil de diagnosticar."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la demo se ejecuta dos veces con la misma semilla en la prueba de determinismo?",
+      "options": [
+        "Para detectar una fuga de memoria",
+        "Para verificar que los ids de la rama elegida, la recompensa y la sección del paper sean idénticos entre ejecuciones",
+        "Para ejercitar asyncio dos veces",
+        "Para demostrar que el scheduler es justo"
+      ],
+      "correct": 1,
+      "explanation": "El determinismo es parte del contrato. Dos ejecuciones con la misma semilla deben producir los mismos artefactos. La prueba lo fija."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué contiene el reporte de la demo después de una ejecución exitosa?",
+      "options": [
+        "Solo el archivo LaTeX final",
+        "Solo el conteo de experimentos y una cadena de estado",
+        "Un prompt del modelo y un log de completiones",
+        "scheduler_report, best_branch, best_reward, critic_result, paper_manifest y stop_reason"
+      ],
+      "correct": 3,
+      "explanation": "Se conserva la salida de cada etapa. El reporte es una composición de las salidas de las etapas previas, no un resumen transformado. Las herramientas posteriores leen el manifest; los depuradores leen la traza dentro de scheduler_report."
+    }
+  ]
+}

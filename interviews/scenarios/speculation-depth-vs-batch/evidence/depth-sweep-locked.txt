@@ -4,7 +4,7 @@ lines: 40-48
 lang: text
 note: Lee la columna de salida con 32 usuarios de profundidad 1 a 5, luego el tiempo por token con un usuario.
 ---
-| Users, L4 locked session | Config | Median TPOT | Output tok/s | Median SM clock |
+| Usuarios, sesión L4 con clock fijado | Config | TPOT mediano | Salida tok/s | Reloj SM mediano |
 |---|---|---|---|---|
 | 32 | no speculation | 119.9 ms | 208.8 | 881 MHz |
 | 32 | depth 1 | 100.4 ms | 271.1 | 900 MHz |

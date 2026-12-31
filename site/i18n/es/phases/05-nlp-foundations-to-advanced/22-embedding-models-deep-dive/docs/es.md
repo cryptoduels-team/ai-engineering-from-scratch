@@ -2,10 +2,10 @@
 
 > Word2Vec te daba un vector por palabra. Los modelos de embeddings modernos te dan un vector por pasaje, multilingüe, con vistas dispersas, densas y multi-vector, con un tamaño ajustado a tu índice. Si eliges mal, tu RAG recupera lo equivocado.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Phase 5 · 03 (Word2Vec), Phase 5 · 14 (Information Retrieval)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 03 (Word2Vec), Fase 5 · 14 (Information Retrieval)
+**Tiempo:** ~60 minutos
 
 ## El problema
 
@@ -23,7 +23,7 @@ Esta lección nombra los tradeoffs para que puedas elegir con base en evidencia,
 
 ## El concepto
 
-![Dense, sparse, and multi-vector embeddings](../assets/embedding-modes.svg)
+![Embeddings densos, dispersos y multivectoriales](../assets/embedding-modes.svg)
 
 **Embeddings densos.** Un vector por pasaje (normalmente 384-3,072 dimensiones). La similitud coseno ordena los pasajes por proximidad semántica. OpenAI `text-embedding-3-large`, modo denso de BGE-M3, Voyage-3. La elección por defecto.
 
@@ -104,8 +104,8 @@ output = model.encode(
     return_colbert_vecs=True,
 )
 # output["dense_vecs"]:    (n_docs, 1024)
-# output["lexical_weights"]: list of dict {token_id: weight}
-# output["colbert_vecs"]:  list of (n_tokens, 1024) arrays
+# output["lexical_weights"]: lista de diccionarios {token_id: peso}
+# output["colbert_vecs"]: lista de arreglos de forma (n_tokens, 1024)
 ```
 
 Tres índices, una llamada de inferencia. Fusión de puntuaciones:
@@ -133,7 +133,7 @@ Ejecuta tus modelos candidatos sobre un subconjunto *representativo*. No confíe
 
 ### Paso 5: similitud coseno implementada desde cero
 
-Ver `code/main.py`. Embeddings de Averaged Hashing Trick (solo librería estándar). No compiten con los embeddings de transformer, pero muestran la forma: tokenizar → vector → normalizar → producto punto.
+Ver `code/main.py`. Embeddings de Averaged Hashing Trick (solo biblioteca estándar). No compiten con los embeddings de transformer, pero muestran la forma: tokenizar → vector → normalizar → producto punto.
 
 ## Errores comunes
 
@@ -166,22 +166,22 @@ Guarda como `outputs/skill-embedding-picker.md`:
 ```markdown
 ---
 name: embedding-picker
-description: Pick embedding model, dimension, and retrieval mode for a given corpus and deployment.
+description: Elige modelo de embeddings, dimensión y modo de recuperación para un corpus y un despliegue dados.
 version: 1.0.0
 phase: 5
 lesson: 22
 tags: [nlp, embeddings, retrieval]
 ---
 
-Given a corpus (size, languages, domain, avg length), deployment target (cloud / edge / on-prem), latency budget, and storage budget, output:
+Dados un corpus (tamaño, idiomas, dominio, longitud media), un destino de despliegue (nube / borde / local), un presupuesto de latencia y un presupuesto de almacenamiento, devuelves:
 
-1. Model. Named checkpoint or API. One-sentence reason.
-2. Dimension. Full / Matryoshka-truncated / int8-quantized. Reason tied to storage budget.
-3. Mode. Dense / sparse / multi-vector / hybrid. Reason.
-4. Query prefix / template if required by the model card.
-5. Evaluation plan. MTEB tasks relevant to domain + held-out domain eval with nDCG@10.
+1. Modelo. Checkpoint o API con nombre. Motivo en una frase.
+2. Dimensión. Completa / truncada con Matryoshka / cuantificada a int8. Motivo ligado al presupuesto de almacenamiento.
+3. Modo. Denso / disperso / multivector / híbrido. Motivo.
+4. Prefijo o plantilla de consulta si la ficha del modelo lo exige.
+5. Plan de evaluación. Tareas de MTEB relevantes para el dominio + evaluación reservada del dominio con nDCG@10.
 
-Refuse recommendations that truncate Matryoshka to <64 dims without domain validation. Refuse ColBERTv2 for corpora under 10k passages (overhead not justified). Flag long-document corpora (>8k tokens) routed to models with 512-token windows.
+Rechaza las recomendaciones que truncan Matryoshka a <64 dimensiones sin validación en el dominio. Rechaza ColBERTv2 para corpus de menos de 10k pasajes (el sobrecoste no se justifica). Señala corpus de documentos largos (>8k tokens) dirigidos a modelos con ventanas de 512 tokens.
 ```
 
 ## Ejercicios

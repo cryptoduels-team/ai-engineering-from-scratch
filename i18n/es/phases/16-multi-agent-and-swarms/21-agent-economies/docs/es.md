@@ -11,7 +11,7 @@
 
 Los sistemas multiagente se complican cuando los agentes producen valor de forma conjunta pero necesitan ser recompensados individualmente. Los mecanismos clásicos — reparto equitativo, el último contribuyente se lo lleva todo — son injustos o manipulables. La recompensa basada en coaliciones mediante valores de Shapley es justa por construcción, pero costosa de calcular. La literatura de 2025-2026 impulsa aproximaciones útiles: muestreo de Shapley, subastas con agregación monótona y reputación en cadena que se acumula a partir de contribuciones confirmadas.
 
-Más allá de la atribución de crédito, el campo se ha volcado en agentes económicos reales: Bittensor TAO recompensa el cómputo de minería dedicado a fine-tuning de modelos específicos por subnet, Fetch.ai/ASI recompensa el uso del LLM ASI-1 Mini con tokens FET, y Gonka reasigna el proof-of-work de transformers hacia tareas de IA productivas. Los agentes que transaccionan de forma autónoma ya existen hoy; la pregunta es cómo alinear los incentivos.
+Más allá de la atribución de crédito, el campo se ha volcado en agentes económicos reales: Bittensor TAO recompensa el cómputo de minería dedicado a ajuste fino de modelos específicos por subnet, Fetch.ai/ASI recompensa el uso del LLM ASI-1 Mini con tokens FET, y Gonka reasigna el proof-of-work de transformers hacia tareas de IA productivas. Los agentes que transaccionan de forma autónoma ya existen hoy; la pregunta es cómo alinear los incentivos.
 
 Esta lección trata las economías de agentes como una familia específica de problemas — atribución de crédito, diseño de mecanismos y reputación — y construye cada una con la matemática mínima para que las ideas perduren.
 
@@ -44,7 +44,7 @@ Tres agentes colaboran en una tarea. La salida puntúa 0.8. ¿Quién contribuyó
 Valor de Shapley: la única asignación de crédito que satisface cuatro axiomas (eficiencia, simetría, linealidad, nulidad). Para el agente `i`:
 
 ```
-shapley(i) = (1/N!) * sum over all orderings O of (v(S_i_O ∪ {i}) - v(S_i_O))
+shapley(i) = (1/N!) * suma sobre todas las ordenaciones O de (v(S_i_O ∪ {i}) - v(S_i_O))
 ```
 
 donde `S_i_O` es el conjunto de agentes anteriores a `i` en el ordenamiento `O`. En la práctica: enumerar todas las permutaciones, registrar la contribución marginal de cada agente en cada permutación y promediar.
@@ -62,7 +62,7 @@ Por qué importa para sistemas LLM: puedes externalizar tareas de completion a m
 Una puntuación de reputación ligada al DID se acumula a partir de contribuciones confirmadas. Una regla de actualización simple:
 
 ```math
-\text{rep}(i, t+1) = \alpha \cdot \text{rep}(i, t) + (1 - \alpha) \cdot \text{contribution\_quality}(i, t)
+\text{rep}(i, t+1) = \alpha \cdot \text{rep}(i, t) + (1 - \alpha) \cdot \text{calidad de la contribución}(i, t)
 ```
 
 Con factor de decaimiento `alpha` cercano a 1. La reputación:

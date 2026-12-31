@@ -19,7 +19,7 @@ Las tres se ejecutan sobre el mismo sustrato: codec de audio neuronal + generado
 
 ## El concepto
 
-![Audio generation: codec tokens + transformer or diffusion](../assets/audio-generation.svg)
+![Generación de audio mediante tokens de códec y un transformer o mediante difusión](../assets/audio-generation.svg)
 
 ### Codecs de audio neuronales
 
@@ -129,7 +129,7 @@ Guarda `outputs/skill-audio-brief.md`. La Skill toma un brief de audio (tarea, d
 
 ## Nota de producción: el audio es un problema de streaming
 
-El audio es la única modalidad de salida que los usuarios esperan recibir *a medida que se genera*, no todo de golpe. En términos de producción, esto significa que el TPOT importa (Time Per Output Token), porque la velocidad de escucha del usuario es el throughput objetivo — no su velocidad de lectura. Para audio de 16 kHz tokenizado a ~75 tokens/segundo (Encodec), el servidor debe generar ≥75 tokens/seg por usuario para que la reproducción sea fluida.
+El audio es la única modalidad de salida que los usuarios esperan recibir *a medida que se genera*, no todo de golpe. En términos de producción, esto significa que el TPOT importa (Time Per Output Token), porque la velocidad de escucha del usuario es el rendimiento objetivo — no su velocidad de lectura. Para audio de 16 kHz tokenizado a ~75 tokens/segundo (Encodec), el servidor debe generar ≥75 tokens/seg por usuario para que la reproducción sea fluida.
 
 Dos consecuencias arquitectónicas:
 

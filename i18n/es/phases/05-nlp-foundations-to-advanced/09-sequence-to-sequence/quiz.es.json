@@ -1,0 +1,102 @@
+{
+  "lesson": "09-sequence-to-sequence",
+  "title": "Modelos secuencia a secuencia",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el papel del encoder en un modelo seq2seq estilo 2014?",
+      "options": [
+        "Genera los tokens objetivo",
+        "Realiza beam search",
+        "Calcula los pesos de atención",
+        "Lee la fuente y produce un vector de contexto de tamaño fijo que la resume"
+      ],
+      "correct": 3,
+      "explanation": "La RNN del encoder comprime la fuente en un estado oculto final que usa el decoder."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué es teacher forcing durante el entrenamiento seq2seq?",
+      "options": [
+        "Etiquetar manualmente cada paso del decoder",
+        "Agregar una red docente durante la inferencia",
+        "Duplicar el tamaño del batch",
+        "Alimentar al decoder con el token anterior real (en lugar de la predicción del modelo) como entrada"
+      ],
+      "correct": 3,
+      "explanation": "Teacher forcing estabiliza el entrenamiento al usar los tokens anteriores reales; sin él, los errores iniciales se acumulan en cascada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué cae la precisión de un seq2seq con vector de contexto fijo a medida que crece la longitud de la entrada?",
+      "options": [
+        "La entropía cruzada diverge",
+        "Los tokens de relleno se acumulan",
+        "El vocabulario se vuelve demasiado grande",
+        "Toda la información sobre la fuente debe caber en un único estado oculto del encoder de tamaño fijo, lo que hace perder detalle en entradas largas"
+      ],
+      "correct": 3,
+      "explanation": "El cuello de botella del vector de contexto fijo implica que las entradas largas no se pueden resumir sin pérdida."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el exposure bias?",
+      "options": [
+        "Sesgo por desbalance de clases",
+        "Sesgo en los embeddings del encoder",
+        "Desacuerdo entre anotadores",
+        "La brecha entre entrenamiento e inferencia que surge de entrenar con tokens reales pero generar a partir de las propias predicciones del modelo durante la inferencia"
+      ],
+      "correct": 3,
+      "explanation": "El modelo nunca practicó recuperarse de sus propios errores durante el entrenamiento, así que los fallos se acumulan en cascada durante la inferencia."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el beam search suele superar a la decodificación voraz en la generación?",
+      "options": [
+        "El beam search es más rápido",
+        "El beam search mantiene vivas las k mejores secuencias parciales en cada paso, en lugar de comprometerse de forma irrevocable con un solo token",
+        "El beam search evita el sesgo de exposición",
+        "El beam search reduce la pérdida"
+      ],
+      "correct": 1,
+      "explanation": "La decodificación voraz se compromete en cada paso; el beam search explora varias hipótesis y luego elige la mejor completa."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué familia arquitectónica reemplazó a las RNN seq2seq en tareas generales de generación?",
+      "options": [
+        "Naive Bayes",
+        "Redes neuronales de grafos",
+        "CNN 1D",
+        "Modelos transformer codificador-decargador (BART, T5, mBART, NLLB)"
+      ],
+      "correct": 3,
+      "explanation": "Los codificador-decargador transformer dejaron de usar recurrencia y hoy dominan las tareas de generación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace el muestreo programado?",
+      "options": [
+        "Añade ruido aleatorio a los embeddings",
+        "Reduce gradualmente la proporción de teacher forcing durante el entrenamiento para que el modelo aprenda a recuperarse de sus propias predicciones",
+        "Reordena el conjunto de entrenamiento",
+        "Programa el decaimiento de la tasa de aprendizaje"
+      ],
+      "correct": 1,
+      "explanation": "El muestreo programado incorpora gradualmente las predicciones del modelo para cerrar la brecha entre entrenamiento e inferencia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la decodificación voraz por sí sola suele fallar en la generación de cara al usuario?",
+      "options": [
+        "Siempre elige <EOS> primero",
+        "No puede usar embeddings",
+        "La decodificación voraz puede repetir o entrar en bucles y no puede retroceder ante una elección de token que es buena localmente pero mala en el conjunto",
+        "Requiere más memoria"
+      ],
+      "correct": 2,
+      "explanation": "La elección irrevocable en cada paso de la decodificación voraz provoca bucles y repeticiones si no se usa beam search ni muestreo."
+    }
+  ]
+}

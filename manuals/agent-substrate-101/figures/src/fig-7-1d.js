@@ -36,8 +36,7 @@ module.exports = figure('fig-7-1d', {
 }, f => {
   const c = chart(f, { x: 56, y: 62, w: 560, h: 222, xDomain: [0, span], yDomain: [0, TOP], yTicks: [0, 5, 10, 15, 20], yLabel: 'segundos de cada turno en el client' });
   f.kicker(56, 22, 'peticiones al modelo', { hue: 'plum' });
-  f.kicker(206, 22, 'el resto del turno', { hue: 'amber' });
-  f.kicker(616, 22, 'sin respuesta, o esperó', { hue: 'rose', anchor: 'end' });
+  f.kicker(248, 22, 'el resto del turno', { hue: 'amber' });
   groups.forEach((group, index) => {
     const left = c.px(group.from);
     const right = c.px(group.from + group.turns.length);

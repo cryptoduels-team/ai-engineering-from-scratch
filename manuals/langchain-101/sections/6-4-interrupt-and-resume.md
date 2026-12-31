@@ -1,6 +1,6 @@
 # interrupt y resume
 
-> `interrupt` guarda el run y devuelve la pregunta al llamador, y `Command(resume=...)` ejecuta el nodo pausado de nuevo desde su primera línea con la respuesta.
+> `interrupt` guarda la ejecución y devuelve la pregunta al llamador, y `Command(resume=...)` ejecuta el nodo pausado de nuevo desde su primera línea con la respuesta.
 
 Agregas un paso de revisión a un grafo. El nodo escribe una línea de log, le pide a una persona que apruebe, y luego registra el veredicto. Después de que la persona responde, la línea de log aparece dos veces. El nodo no continuó desde la pregunta. Corrió de nuevo desde su primera línea.
 
@@ -8,7 +8,7 @@ Al terminar esta sección puedes pausar un nodo con `interrupt`, reanudarlo con 
 
 ## Un nodo que hace una pregunta
 
-**Interrupt:** una llamada a `interrupt(value)` dentro de un nodo. Detiene el run, guarda un checkpoint, y le da `value` al llamador como la pregunta.
+**Interrupt:** una llamada a `interrupt(value)` dentro de un nodo. Detiene la ejecución, guarda un checkpoint, y le da `value` al llamador como la pregunta.
 
 El grafo del kit tiene dos nodos. `write` fija un borrador, y `review` pide aprobación. `runs` registra cada línea que el nodo alcanza:
 
@@ -57,7 +57,7 @@ El valor del interrupt debe ser JSON-serializable {{docs oss/python/langgraph/in
 
 **Resume:** una llamada `invoke` o `stream` cuya entrada es `Command(resume=value)`, en el mismo thread que la pausa. La llamada `interrupt` devuelve `value`.
 
-La reanudación con `"yes"` terminó el run con el veredicto `approved`. El log de líneas de nodos muestra qué corrió:
+La reanudación con `"yes"` terminó la ejecución con el veredicto `approved`. El log de líneas de nodos muestra qué corrió:
 
 ```listing
 title: las líneas que alcanzaron los nodos
@@ -73,7 +73,7 @@ node runs:
 ]
 ```
 
-`write` corrió una vez, porque terminó antes de la pausa. `review` corrió dos veces, y la línea antes de `interrupt` corrió en ambos runs. La página de interrupts dice lo mismo: el runtime arranca el nodo de nuevo desde el inicio {{docs oss/python/langgraph/interrupts}}. [La figura](#fig-6-4) dibuja las dos llamadas.
+`write` corrió una vez, porque terminó antes de la pausa. `review` corrió dos veces, y la línea antes de `interrupt` corrió en ambas ejecuciones. La página de interrupts dice lo mismo: el runtime arranca el nodo de nuevo desde el inicio {{docs oss/python/langgraph/interrupts}}. [La figura](#fig-6-4) dibuja las dos llamadas.
 
 ```figure
 id: fig-6-4
@@ -87,9 +87,9 @@ Así que el código antes de un `interrupt` debe ser seguro de correr dos veces.
 
 ## Dos preguntas en un nodo
 
-Un nodo puede llamar a `interrupt` más de una vez. El nodo del kit pide un título y luego un cuerpo. El primer run devolvió la pregunta del título. La reanudación con `"Release"` ejecutó el nodo desde su inicio, y el primer `interrupt` devolvió `"Release"`. El segundo `interrupt` detuvo entonces el run con la pregunta del cuerpo. La reanudación con `"Friday"` lo terminó con el borrador `Release: Friday`.
+Un nodo puede llamar a `interrupt` más de una vez. El nodo del kit pide un título y luego un cuerpo. La primera ejecución devolvió la pregunta del título. La reanudación con `"Release"` ejecutó el nodo desde su inicio, y el primer `interrupt` devolvió `"Release"`. El segundo `interrupt` detuvo entonces la ejecución con la pregunta del cuerpo. La reanudación con `"Friday"` lo terminó con el borrador `Release: Friday`.
 
-LangGraph empareja cada respuesta con una llamada `interrupt` por su posición en el nodo. La docs advierte contra el código que se saltó o reordenó llamadas `interrupt` entre runs, y contra un `interrupt` dentro de un bucle `while True` {{docs oss/python/langgraph/interrupts}}. Desde `langgraph` 1.2.20, cada `interrupt` en una tarea tiene su propio id (las release notes de `langgraph` 1.2.20, no comprobadas en el código). El kit registró dos ids distintos para las dos preguntas.
+LangGraph empareja cada respuesta con una llamada `interrupt` por su posición en el nodo. La docs advierte contra código que salta o reordena llamadas `interrupt` entre ejecuciones, y contra un `interrupt` dentro de un bucle `while True` {{docs oss/python/langgraph/interrupts}}. Desde `langgraph` 1.2.20, cada `interrupt` en una tarea tiene su propio id (las release notes de `langgraph` 1.2.20, no comprobadas en el código). El kit registró dos ids distintos para las dos preguntas.
 
 ## Una respuesta con un schema
 
@@ -106,7 +106,7 @@ approve
   Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='maybe', input_type=str]
 ```
 
-Después del error, el run aún esperaba en el nodo `typed`, y la respuesta `{'approve': True}` lo terminó. Así que una respuesta mala deja la pausa como estaba, y el llamador puede volver a preguntar. El interrupt también lleva el JSON schema de `Verdict`, así que una interfaz de usuario puede construir su formulario a partir de él.
+Después del error, la ejecución aún esperaba en el nodo `typed`, y la respuesta `{'approve': True}` lo terminó. Así que una respuesta mala deja la pausa como estaba, y el llamador puede volver a preguntar. El interrupt también lleva el JSON schema de `Verdict`, así que una interfaz de usuario puede construir su formulario a partir de él.
 
 ## Cuatro casos que hay que conocer
 
@@ -158,14 +158,14 @@ La respuesta `x` no fue a ninguna parte, y el llamador no recibió señal de ell
 
 **Una respuesta vieja.** Una respuesta a un interrupt que una reanudación ya usó también es aceptada e ignorada. LangGraph puede rechazarla con un modo de reanudación estricta, pero en el pin el único switch es la clave de config interna `__pregel_strict_resume` {{code libs/langgraph/langgraph/_internal/_constants.py}}. Su comprobación de una respuesta vieja aplica solo a un mapa de reanudación claveado por id de interrupt {{code libs/langgraph/langgraph/pregel/_loop.py:1037-1063}}. El nombre empieza con `__pregel`, así que trátalo como privado y no dependas de él.
 
-**Medimos** ambos modos en el guest del servidor x86 con Qwen3 4B, 3 runs de cada caso. Cada paso corrió en un proceso nuevo en `SqliteSaver`. Un agente en modo `per_call` hizo dos llamadas que necesitaban aprobación. La primera reanudación aprobó una llamada por su id de interrupt, y la segunda reanudación envió la misma respuesta de nuevo. Con `__pregel_strict_resume` fijado, la segunda reanudación lanzó `UnknownInterruptError: Unknown or already-consumed interrupt` en 3 de 3 runs.
+**Medimos** ambos modos en el guest del servidor x86 con Qwen3 4B, 3 ejecuciones de cada caso. Cada paso corrió en un proceso nuevo en `SqliteSaver`. Un agente en modo `per_call` hizo dos llamadas que necesitaban aprobación. La primera reanudación aprobó una llamada por su id de interrupt, y la segunda reanudación envió la misma respuesta de nuevo. Con `__pregel_strict_resume` fijado, la segunda reanudación lanzó `UnknownInterruptError: Unknown or already-consumed interrupt` en 3 de 3 ejecuciones.
 
-Sin él, la segunda reanudación no lanzó ni corrió nada en 3 de 3 runs. En cada run, `send_email` corrió una vez y el modelo corrió una vez.
+Sin él, la segunda reanudación no lanzó ni corrió nada en 3 de 3 ejecuciones. En cada ejecución, `send_email` corrió una vez y el modelo corrió una vez.
 
 **NodeInterrupt.** El código antiguo lanza `NodeInterrupt` en un nodo. La clase está deprecada en el pin, y su aviso apunta a `interrupt` {{code libs/langgraph/langgraph/errors.py}}.
 
 ```takeaways
-- Haz que el código antes de un interrupt sea seguro de correr dos veces, o muévelo a otro nodo.
+- Haz que el código antes de un interrupt sea seguro de repetir, o muévelo a otro nodo.
 - Reanuda con Command(resume=...) en el mismo thread_id que la pausa.
 - Compila con un checkpointer antes de llamar a interrupt.
 - Comprueba get_state().next y sus interrupts antes de enviar una reanudación.

@@ -16,7 +16,7 @@ related: [sandboxes/hypervisor-is-the-boundary]
 updated: 2026-11-03
 ---
 
-Publicas `18081:8080` con `sbx ports`. Un cliente en el host que se conecta a `[::1]:18081` recibe una conexión rechazada, mientras `127.0.0.1:18081` responde 200. Explica el default, escribe la spec que lo arregla, y nombra los otros dos verbos de `sbx` cuyas reglas difieren de sus contrapartes de `docker`.
+Publicas `18081:8080` con `sbx ports`. Un cliente en el host que se conecta a `[::1]:18081` recibe una conexión rechazada, mientras `127.0.0.1:18081` responde 200. Explica el valor predeterminado, escribe la spec que lo arregla, y nombra los otros dos verbos de `sbx` cuyas reglas difieren de sus contrapartes de `docker`.
 
 ## Respuesta corta
 

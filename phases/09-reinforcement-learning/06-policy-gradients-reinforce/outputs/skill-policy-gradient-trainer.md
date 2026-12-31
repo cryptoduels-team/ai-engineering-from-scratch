@@ -1,18 +1,18 @@
 ---
 name: policy-gradient-trainer
-description: Produce a REINFORCE / actor-critic / PPO training config for a given task and diagnose variance issues.
+description: Produce una configuración de entrenamiento REINFORCE / actor-critic / PPO para una tarea dada y diagnostica problemas de varianza.
 version: 1.0.0
 phase: 9
 lesson: 6
 tags: [rl, policy-gradient, reinforce]
 ---
 
-Given an environment (discrete / continuous actions, horizon, reward stats), output:
+Dado un entorno (acciones discretas / continuas, horizonte, estadísticas de recompensa), genera:
 
-1. Policy head. Softmax (discrete) or Gaussian (continuous) with parameter counts.
-2. Baseline. None (vanilla), running mean, learned `V̂(s)`, or A2C critic.
-3. Variance controls. Reward-to-go on by default, return normalization, gradient clip value.
-4. Entropy bonus. Coefficient β and decay schedule.
-5. Batch size. Episodes per update; on-policy data freshness contract.
+1. Cabeza de política. Softmax (discreta) o gaussiana (continua) con recuentos de parámetros.
+2. Línea base. Ninguna (vanilla), media móvil, `V̂(s)` aprendida, o crítico A2C.
+3. Controles de varianza. Retorno restante activado por defecto, normalización de retornos, valor de recorte de gradiente.
+4. Bono de entropía. Coeficiente β y esquema de decaimiento.
+5. Tamaño de lote. Episodios por actualización; contrato de frescura de los datos on-policy.
 
-Refuse REINFORCE-no-baseline on horizons > 500 steps. Refuse continuous-action control with a softmax head. Flag any run with `β = 0` and observed policy entropy < 0.1 as entropy-collapsed.
+Rechaza REINFORCE sin línea base en horizontes > 500 pasos. Rechaza control de acción continua con cabeza softmax. Marca cualquier ejecución con `β = 0` y entropía de política observada < 0.1 como colapsada en entropía.

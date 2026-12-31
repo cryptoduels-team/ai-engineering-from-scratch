@@ -2,10 +2,10 @@
 
 > RSP v3.0 entró en vigor el 24 de febrero de 2026, reemplazando la política de 2023. Mitigación en dos niveles: lo que Anthropic hará unilateralmente frente a lo que se presenta como una recomendación para toda la industria (incluidos los estándares de seguridad RAND SL-4). Añade los Frontier Safety Roadmaps y los Risk Reports como documentos permanentes en lugar de entregables puntuales. Elimina el compromiso de pausa de 2023. Introduce el umbral AI R&D-4: una vez cruzado, Anthropic debe publicar un caso afirmativo que identifique riesgos de desalineación y mitigaciones. Claude Opus 4.6 no lo cruza. Anthropic señala en el anuncio de la v3.0 que «descartar esto con confianza se está volviendo cada vez más difícil». SaferAI calificó la RSP de 2023 con un 2.2; rebajó la v3.0 a 1.9, colocando a Anthropic en la categoría de RSP «débil» junto a OpenAI y DeepMind. Los umbrales cualitativos reemplazaron a los compromisos cuantitativos de 2023; eliminar la cláusula de pausa es la regresión más marcada.
 
-**Type:** Learn
-**Languages:** Python (stdlib, motor de decisión de umbrales de la RSP), TypeScript
-**Prerequisites:** Fase 15 · 06 (AAR), Fase 15 · 07 (RSI)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, motor de decisión de umbrales de la RSP), TypeScript
+**Prerrequisitos:** Fase 15 · 06 (AAR), Fase 15 · 07 (RSI)
+**Tiempo:** ~45 minutos
 
 ## El problema
 

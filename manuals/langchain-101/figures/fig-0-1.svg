@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-labelledby="fig-0-1-title fig-0-1-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-0-1-title">Cómo leer una figura de secuencia en este manual</title>
-  <desc id="fig-0-1-desc">Seis líneas de vida: tu código, el grafo del agent de create_agent, el modelo de chat Qwen3 4B en Ollama, una herramienta, el checkpointer, y LangSmith fuera del proceso. Ocho filas numeradas usan los ocho estilos de flecha: invoke con What is 2 + 3? como una call en tinta sólida, el system prompt You add numbers. como una model call en plum sólido, la tool call add con a=2 y b=3 como un reply en tinta punteada, checkpoint step 1 como una write duradera en teal sólido, next tools como un cambio de state en ámbar punteado, el valor de stream custom lookup A-17 como un stream en índigo punteado, siete peticiones POST /runs como un outside effect en oliva punteado, y RuntimeError disk on fire como una fail en rosa punteada.</desc>
+  <desc id="fig-0-1-desc">Seis líneas de vida: tu código, el grafo del agente de create_agent, el modelo de chat Qwen3 4B en Ollama, una herramienta, el checkpointer, y LangSmith fuera del proceso. Ocho filas numeradas usan los ocho estilos de flecha: invoke con What is 2 + 3? como una llamada en tinta sólida, el system prompt You add numbers. como una llamada al modelo en plum sólido, la llamada a herramienta add con a=2 y b=3 como una respuesta en tinta punteada, checkpoint step 1 como una escritura duradera en teal sólido, next tools como un cambio de estado en ámbar punteado, el valor de stream custom lookup A-17 como un stream en índigo punteado, siete peticiones POST /runs como un efecto externo en oliva punteado, y RuntimeError disk on fire como un fallo en rosa punteada.</desc>
   <defs><marker id="fig-0-1-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-0-1-head-plum" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-plum-ink, #8a3d72)"/></marker><marker id="fig-0-1-head-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-teal-ink, #18696a)"/></marker><marker id="fig-0-1-head-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-amber-ink, #85590c)"/></marker><marker id="fig-0-1-head-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-indigo-ink, #4b4f9e)"/></marker><marker id="fig-0-1-head-olive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-olive-ink, #515f26)"/></marker><marker id="fig-0-1-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker></defs>
   <rect x="10" y="8" width="100" height="40" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="60" y="22.8" font-size="11" text-anchor="middle" font-weight="700">tu código</text>
   <text x="60" y="39.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">agent.invoke</text>
   <line x1="60" y1="48" x2="60" y2="460" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <rect x="114" y="8" width="100" height="40" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)"/>
-  <text x="164" y="22.8" font-size="11" text-anchor="middle" font-weight="700">grafo de agent</text>
+  <text x="164" y="22.8" font-size="11" text-anchor="middle" font-weight="700">grafo agent</text>
   <text x="164" y="39.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">create_agent</text>
   <line x1="164" y1="48" x2="164" y2="460" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <rect x="218" y="8" width="100" height="40" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
@@ -33,8 +33,8 @@
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M60 84 L163 84" keyPoints="0;0;1;1" keyTimes="0;0;0.688;1" calcMode="linear" dur="0.8s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0;0.1;0.688;1" dur="0.8s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="32.6" y="67.03" width="157.8" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="111.5" y="78" font-size="11.5" text-anchor="middle">invoke: What is 2 + 3?</text>
-  <rect class="m-knock" x="40.19" y="88.42" width="142.62" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="111.5" y="99" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una call · tinta sólida</text>
+  <rect class="m-knock" x="31.28" y="88.42" width="160.44" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="111.5" y="99" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una llamada · tinta sólida</text>
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="132" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -43,8 +43,8 @@
   <circle class="m-packet" r="3.5" fill="var(--m-plum-ink, #8a3d72)" opacity="0"><animateMotion path="M164 132 L267 132" keyPoints="0;0;1;1" keyTimes="0;0.429;0.821;1" calcMode="linear" dur="1.4s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.429;0.486;0.821;1" dur="1.4s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="129.7" y="115.03" width="171.6" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="215.5" y="126" font-size="11.5" text-anchor="middle" fill="var(--m-plum-ink, #8a3d72)">system: You add numbers.</text>
-  <rect class="m-knock" x="129.34" y="136.42" width="172.32" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="215.5" y="147" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una model call · plum sólido</text>
+  <rect class="m-knock" x="108.55" y="136.42" width="213.9" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="215.5" y="147" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una llamada al modelo · plum sólido</text>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="180" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -53,8 +53,8 @@
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M268 180 L165 180" keyPoints="0;0;1;1" keyTimes="0;0.6;0.875;1" calcMode="linear" dur="2s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.64;0.875;1" dur="2s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="127.25" y="163.03" width="178.5" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="216.5" y="174" font-size="11.5" text-anchor="middle">tool_calls: add(a=2, b=3)</text>
-  <rect class="m-knock" x="139.25" y="184.42" width="154.5" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="216.5" y="195" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un reply · tinta punteada</text>
+  <rect class="m-knock" x="124.4" y="184.42" width="184.2" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="216.5" y="195" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una respuesta · tinta punteada</text>
   </g>
   <g data-beat="4"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.8;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.25s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.8;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.25s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="228" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -63,8 +63,8 @@
   <circle class="m-packet" r="3.5" fill="var(--m-teal-ink, #18696a)" opacity="0"><animateMotion path="M164 228 L475 228" keyPoints="0;0;1;1" keyTimes="0;0.692;0.904;1" calcMode="linear" dur="2.6s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.692;0.723;0.904;1" dur="2.6s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="257.85" y="211.03" width="123.3" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="319.5" y="222" font-size="11.5" text-anchor="middle" fill="var(--m-teal-ink, #18696a)">checkpoint step 1</text>
-  <rect class="m-knock" x="221.46" y="232.42" width="196.08" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="319.5" y="243" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una write duradera · teal sólido</text>
+  <rect class="m-knock" x="209.58" y="232.42" width="219.84" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="319.5" y="243" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una escritura duradera · teal sólido</text>
   </g>
   <g data-beat="5"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="276" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -73,8 +73,8 @@
   <circle class="m-packet" r="3.5" fill="var(--m-amber-ink, #85590c)" opacity="0"><animateMotion path="M164 276 L371 276" keyPoints="0;0;1;1" keyTimes="0;0.75;0.922;1" calcMode="linear" dur="3.2s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.75;0.775;0.922;1" dur="3.2s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="226.55" y="259.03" width="81.9" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="267.5" y="270" font-size="11.5" text-anchor="middle" fill="var(--m-amber-ink, #85590c)">next: tools</text>
-  <rect class="m-knock" x="160.55" y="280.42" width="213.9" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="267.5" y="291" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un cambio de state · ámbar punteado</text>
+  <rect class="m-knock" x="157.58" y="280.42" width="219.84" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="267.5" y="291" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un cambio de estado · ámbar punteado</text>
   </g>
   <g data-beat="6"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="324" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -84,7 +84,7 @@
   <rect class="m-knock" x="43.95" y="307.03" width="137.1" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="112.5" y="318" font-size="11.5" text-anchor="middle" fill="var(--m-indigo-ink, #4b4f9e)">custom: lookup A-17</text>
   <rect class="m-knock" x="29.31" y="328.42" width="166.38" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="112.5" y="339" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un stream · índigo punteado</text>
+  <text x="112.5" y="339" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un evento · índigo punteado</text>
   </g>
   <g data-beat="7"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.889;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.889;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.05s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="372" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -94,7 +94,7 @@
   <rect class="m-knock" x="302.95" y="355.03" width="137.1" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="371.5" y="366" font-size="11.5" text-anchor="middle" fill="var(--m-olive-ink, #515f26)">POST /runs, 7 veces</text>
   <rect class="m-knock" x="267.52" y="376.42" width="207.96" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="371.5" y="387" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un outside effect · oliva punteado</text>
+  <text x="371.5" y="387" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un efecto externo · oliva punteado</text>
   </g>
   <g data-beat="8"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.903;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.903;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.65s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="420" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1"/>
@@ -104,6 +104,6 @@
   <rect class="m-knock" x="175.8" y="403.03" width="185.4" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="268.5" y="414" font-size="11.5" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">RuntimeError: disk on fire</text>
   <rect class="m-knock" x="194.22" y="424.42" width="148.56" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="268.5" y="435" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una fail · rosa punteada</text>
+  <text x="268.5" y="435" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un fallo · rosa punteada</text>
   </g>
 </svg>

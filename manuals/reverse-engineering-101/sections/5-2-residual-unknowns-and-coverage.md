@@ -4,7 +4,7 @@
 
 El [dossier](manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json) de `_percent_change` lista `"callees": []`. Un agent lee esa línea y escribe que la función no llama a nada. El registro apoya menos que eso. Dice qué llamadas resolvió Ghidra, y rea tiene un tipo de registro para lo que sigue abierto. Al terminar esta sección puedes leer los campos de un ResidualUnknown, abrir uno con `record_unknown`, y decir qué prueba una lista vacía.
 
-## What an empty list proves
+## Lo que prueba una lista vacía
 
 El dossier tiene un array `callees` vacío y, 840 líneas después, una limitation sobre él. Los callees guardan solo objetivos resueltos. El registro dice que este conjunto es completo: `relationship_coverage.status` es `complete`, y `unresolved_calls` está vacío. Completo significa que Ghidra devolvió cada referencia de llamada resuelta. No significa que Ghidra encontró cada llamada que el programa puede hacer en runtime.
 
@@ -21,7 +21,7 @@ note: La línea 1052 y la línea 1894 del archivo. Todo lo que hay entre medio e
 
 La documentación del proveedor dice el mismo límite: las listas de callers y callees guardan solo funciones que Ghidra resolvió {{ghidra Admitted function-analysis semantics}}.
 
-La regla de diseño detrás de toda herramienta de rea es todavía más corta: una coverage faltante significa unknown, no ausencia {{design Define the contract}}.
+La regla de diseño detrás de toda herramienta de rea es más corta: una coverage faltante significa unknown, no ausencia {{design Define the contract}}.
 
 **Relationship coverage:** el campo `relationship_coverage` de un registro Evidence, que dice qué tan completos están los conjuntos de callers y callees. Su status es `complete`, `partial` o `unknown`. Un valor `partial` lista sus limitations y puede nombrar la dirección limitada. Un valor `unknown` da una razón. Cuando un proveedor no reporta coverage para `procedure_callers` o `procedure_callees`, rea escribe `unknown`. Un registro de cualquier otra operación que no reporta coverage tiene `null`.
 
@@ -57,7 +57,7 @@ Dos listas vacías más en la captura llevan la misma lección. `rea compare` en
 id: fig-5-3
 kind: comparison
 title: tres listas vacías y qué prueba cada una
-claim: Un array callees vacío con coverage completa, un conteo de unknown en cero, y un registro de un solo lado de un bundle prueban cada uno que nada fue observado, nunca que nada existe.
+claim: Un array callees vacío con coverage completa, un unknown en cero y un bundle de un solo lado prueban que nada fue observado, no que nada existe.
 caption: Lee cada columna de arriba abajo, desde el valor capturado hasta las palabras del propio registro hasta lo que puedes decir. De capture/out/10-mcp-09-analyze-function-percent-change-O1.json, 10-mcp-14-export-evidence-bundle-O1.json y 14-compare-bundles.json.
 ```
 
@@ -88,7 +88,7 @@ El schema rechaza un registro que rompa una de las once reglas. Cuatro de ellas 
 
 Las otras siete comprueban la evidencia y los links. Un unknown contradicted necesita evidencia que contradiga. Un unknown no puede relacionarse consigo mismo, y ninguna relación puede aparecer dos veces. Ningún id de evidencia puede aparecer dos veces en una lista, y ningún id puede apoyar y contradecir el unknown a la vez. Un comparison scope debe nombrar una comparación que apoye o contradiga el unknown. Se permite solo en el dominio `function-comparison`.
 
-El id hace que la pregunta sea la identidad. `createResidualUnknown` colapsa los espacios en la pregunta, luego hashea el JSON canónico de `domain`, `question`, `scope_digest` y el comparison scope cuando el unknown lo tiene. La misma pregunta en el mismo dominio sobre el mismo objetivo siempre tiene el mismo id `unk_`. Un segundo `record_unknown` con esa pregunta responde por tanto `already-exists`. El primer status es `contradicted` cuando la entrada nombra evidencia que contradice, y `open` en otro caso.
+El id hace que la pregunta sea la identidad. `createResidualUnknown` colapsa los espacios en la pregunta, luego hashea el JSON canónico de `domain`, `question`, `scope_digest` y el comparison scope del unknown. La misma pregunta en el mismo dominio sobre el mismo objetivo siempre tiene el mismo id `unk_`. Un segundo `record_unknown` con esa pregunta responde por tanto `already-exists`. El primer status es `contradicted` cuando la entrada nombra evidencia que contradice, y `open` en otro caso.
 
 Un cambio es una revisión nueva, nunca una edición. `update_unknown` toma `expected_revision` y el estado nuevo completo. El ledger responde `not-found` para un id de unknown y `revision-conflict` cuando la revisión esperada está vieja. La revisión nueva tiene `revision` más uno y el viejo `revision_digest` como su `previous_revision_digest`.
 
@@ -106,15 +106,15 @@ caption: Lee de izquierda a derecha. La revisión 1 es el unknown que registerFu
 
 ## Unknowns que rea abre solo
 
-Los agents abren unknowns con `record_unknown`, y rea abre algunos solo. `compare_functions` registra uno cada vez que su status no es `unchanged`. El dominio es `function-comparison`. Una comparación `changed` recibe severity `medium`. Su evidencia de apoyo es el dossier izquierdo y el registro de comparación, y su evidencia que contradice es el dossier derecho, así que su primer status es `contradicted`.
+Los agents abren unknowns con `record_unknown`, y rea abre algunos solo. `compare_functions` registra uno cada vez que su status no es `unchanged`. El dominio es `function-comparison`. Una comparación `changed` recibe severity `medium`. Su evidencia de apoyo es el dossier izquierdo y el registro de comparación. Su evidencia que contradice es el dossier derecho, así que su primer status es `contradicted`.
 
 Una comparación `unknown` recibe severity `high`, y los tres registros la apoyan. Cada unknown nombra la comparación en `comparison_conclusion_scope`. Una comparación `changed` nombra ahí sus dimensiones cambiadas. Una comparación `unknown` nombra sus dimensiones unknown y agrega la dimensión `overall`. Ambos piden authority `shipped-artifact` y confidence `observed`, y ambos recomiendan una probe: `analyze_function`, con la rationale "Capture complete dossiers for both functions under the same target context."
 
 La captura tocó esta regla dos veces. La comparación de `_total` en `10-mcp-21-compare-functions-total.json` fue `changed`, así que abrió un unknown `medium` con status `contradicted`. La comparación de `_percent_change` en `10-mcp-20-compare-functions-percent-change.json` fue `unknown` en su dimensión de referencias. Abrió un unknown `high` con status `open`, acotado a `overall` y `references`.
 
-Ningún archivo muestra ninguno de los dos registros, porque ambas exportaciones de bundle corrieron antes que cualquier comparación. Cada conteo en la captura lee por tanto `"unknowns": 0` o `"unknown_revisions": 0`. El summary de `rea compare` lleva contadores separados para la historia de unknowns, `unknowns_added`, `unknowns_advanced` y `unknowns_diverged` (`14-compare-bundles.json`), y todos están en cero por la misma razón.
+Ningún archivo muestra ninguno de los dos registros, porque ambas exportaciones de bundle corrieron antes que cualquier comparación. Cada conteo en la captura lee por tanto `"unknowns": 0` o `"unknown_revisions": 0`. El summary de `rea compare` lleva contadores separados para la historia de unknowns (`14-compare-bundles.json`): `unknowns_added`, `unknowns_advanced` y `unknowns_diverged`. Todos están en cero por la misma razón.
 
-Las herramientas de workflow hacen lo mismo cuando no pueden terminar. El catálogo de errores visibles para el usuario en el tag lista la pregunta que cada una registra, por ejemplo "Does the reconstruction satisfy every declared claim?" para la verificación de reconstrucción. [La lección 35](phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns) construye el mismo ledger en Python, con la pregunta como identidad y la authority requerida como condición de cierre.
+Las herramientas de workflow hacen lo mismo cuando no pueden terminar. El catálogo de errores visibles para el usuario en el tag lista la pregunta que cada error registra. Por ejemplo, "Does the reconstruction satisfy every declared claim?" para la verificación de reconstrucción. [La lección 35](phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns) construye el mismo ledger en Python, con la pregunta como identidad y la authority requerida como condición de cierre.
 
 ```takeaways
 - Lee `relationship_coverage` y `limitations` antes de llamar "ninguno" a una lista vacía.

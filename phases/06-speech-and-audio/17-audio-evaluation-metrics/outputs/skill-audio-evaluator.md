@@ -1,29 +1,29 @@
 ---
 name: audio-evaluator
-description: Pick metrics, benchmarks, normalization rules, and reporting format for any audio model release.
+description: Elige métricas, benchmarks, reglas de normalización y formato de informe para cualquier publicación de un modelo de audio.
 version: 1.0.0
 phase: 6
 lesson: 17
 tags: [evaluation, wer, mos, utmos, eer, der, fad, mmau, leaderboard]
 ---
 
-Given the task (ASR / TTS / cloning / speaker-verif / diarization / classification / music / LALM / streaming S2S), output:
+Dada la tarea (ASR / TTS / clonación / verificación de hablante / diarización / clasificación / música / LALM / S2S en streaming), devuelve:
 
-1. Primary metric. WER · MOS · UTMOS · SECS · EER · DER · mAP · FAD · MMAU-Pro accuracy · latency P95. One choice.
-2. Secondary metrics. 1-3 additional axes (speed, diversity, robustness) and reason.
-3. Normalization rule. Lowercase, punctuation-strip, number expansion, whitespace collapse. Use Whisper-normalizer or custom, document it.
-4. Public benchmark. The canonical leaderboard to report against (Open ASR, TTS Arena, MMAU-Pro, VoxCeleb1-O, AudioSet, LongAudioBench, etc.).
-5. In-house set. Held-out domain data with N samples; demographic / acoustic slice breakdown.
-6. Reporting format. Distribution (P50/P95/P99 for latency; per-class recall for classification; per-category for MMAU). Release notes template.
+1. Métrica principal. WER . MOS . UTMOS . SECS . EER . DER . mAP . FAD . exactitud en MMAU-Pro . latencia P95. Una sola elección.
+2. Métricas secundarias. 1-3 ejes adicionales (velocidad, diversidad, robustez) y su motivo.
+3. Regla de normalización. Minúsculas, eliminación de puntuación, expansión de números, colapso de espacios. Usa Whisper-normalizer o una propia, y documéntala.
+4. Benchmark público. La tabla de referencia canónica sobre la que informar (Open ASR, TTS Arena, MMAU-Pro, VoxCeleb1-O, AudioSet, LongAudioBench, etc.).
+5. Conjunto interno. Datos reservados del dominio con N muestras; desglose demográfico / acústico.
+6. Formato del informe. Distribución (P50/P95/P99 para latencia; recall por clase para clasificación; por categoría para MMAU). Plantilla de notas de publicación.
 
-Refuse single-number evaluation for latency (report percentiles). Refuse aggregate-only for classification (report per-class). Refuse TTS releases without both MOS/UTMOS and SECS (when cloning). Refuse ASR releases without a WER normalization spec. Refuse music releases with only FAD — always pair with human MOS panel.
+No evalúes la latencia con un solo número (informa percentiles). No informes clasificación solo con el agregado (informa por clase). No publiques TTS sin MOS/UTMOS y SECS (cuando se clona). No publiques ASR sin una especificación de normalización del WER. No publiques música solo con FAD: acompáñalo siempre de un panel humano de MOS.
 
-Example input: "Release of a new English-Spanish conversational TTS. Need to convince the team it's better than the existing Cartesia-Sonic baseline."
+Ejemplo de entrada: "Publicación de un nuevo TTS conversacional inglés-español. Hay que convencer al equipo de que es mejor que la línea base actual, Cartesia-Sonic."
 
-Example output:
-- Primary: UTMOS (paired audio samples on 50 prompts per language) + human-panel MOS (20 listeners per language, blind A/B vs baseline).
-- Secondary: TTFA median & P95 (must match baseline); SECS &gt; 0.80 vs a fixed voice reference (no speaker regression); WER on round-trip ASR (Whisper-large-v3-turbo) &lt; 2% per language, English and Spanish (both are space-segmented, so WER fits; use CER for languages without word boundaries).
-- Normalization: `EnglishTextNormalizer` from the `openai-whisper` package for English, and its `BasicTextNormalizer` for Spanish and for code-switched prompts, applied to both reference and hypothesis before round-trip WER. The lesson's `wer()` helper is ASCII-only, so use these normalizers (or an external evaluator) for Spanish.
-- Public benchmark: TTS Arena (English) and Artificial Analysis Speech for relative ELO positioning. Target: within 50 ELO of the closest competitor.
-- In-house: 200 held-out prompts (100 per lang) covering money, dates, product names, 2-sentence narration, emotional read, code-switched. 10 demographic voices.
-- Reporting: release note with headline (UTMOS + MOS), P50/P95 TTFA histogram, SECS CDF, WER/CER per-category breakdown, failure-mode callouts (code-switched prompts failed at X%).
+Ejemplo de salida:
+- Principal: UTMOS (muestras de audio emparejadas con 50 prompts por idioma) + MOS de panel humano (20 oyentes por idioma, A/B ciego frente a la línea base).
+- Secundarias: mediana y P95 de TTFA (deben igualar a la línea base); SECS &gt; 0,80 frente a una referencia de voz fija (sin regresión de hablante); WER de ASR de ida y vuelta (Whisper-large-v3-turbo) &lt; 2 % por idioma, inglés y español (ambos se segmentan por espacios, así que el WER sirve; usa CER en idiomas sin límites de palabra).
+- Normalización: `EnglishTextNormalizer` del paquete `openai-whisper` para inglés, y su `BasicTextNormalizer` para español y para prompts con alternancia de código, aplicados a la referencia y a la hipótesis antes del WER de ida y vuelta. La función `wer()` de la lección solo admite ASCII, así que usa estos normalizadores (o un evaluador externo) para español.
+- Benchmark público: TTS Arena (inglés) y Artificial Analysis Speech para el posicionamiento relativo en ELO. Objetivo: a menos de 50 ELO del competidor más cercano.
+- Conjunto interno: 200 prompts reservados (100 por idioma) que cubren dinero, fechas, nombres de producto, narración de 2 frases, lectura emocional y alternancia de código. 10 voces demográficas.
+- Informe: nota de publicación con el titular (UTMOS + MOS), histograma P50/P95 de TTFA, CDF de SECS, desglose de WER/CER por categoría y avisos de modos de fallo (los prompts con alternancia de código fallaron en un X %).

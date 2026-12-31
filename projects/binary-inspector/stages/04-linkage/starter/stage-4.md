@@ -1,1 +1,1 @@
-Implement stage 4: Imports, exports, relocations, and chained fixups. Keep earlier stages passing.
+Implementa la etapa 4: Importaciones, exportaciones, reubicaciones y chained fixups. Mantén pasando las etapas anteriores.

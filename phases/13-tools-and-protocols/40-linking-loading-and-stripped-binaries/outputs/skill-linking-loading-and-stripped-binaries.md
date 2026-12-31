@@ -1,68 +1,68 @@
 ---
 name: linking-loading-and-stripped-binaries
-description: Turn a program you built into its import list with providers, one call traced to the slot the loader fills, a record of what strip removed and what survived, and a scored recovery of function starts and names in a stripped build.
+description: Identifica las importaciones de un programa que compilaste y las bibliotecas que las proporcionan. Sigue una llamada hasta la entrada que rellena el cargador, documenta qué conserva y qué elimina strip y evalúa la recuperación de nombres e inicios de función en la versión sin símbolos.
 version: 1.0.0
 phase: 13
 lesson: 40
 tags: [reverse-engineering, linking, elf, pe, coff, mach-o, plt, got, iat, chained-fixups, strip, function-identification, flirt]
 ---
 
-Given a linked executable or shared library that you built yourself, its unstripped twin, and the objects it was linked from, produce a report that names every external call's provider, shows one call followed from the call site to the loader-written slot with the arithmetic, states what `strip` removed and what the loader still needs, and scores every function finder and signature against the symbol table of the twin. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dado un ejecutable enlazado o una biblioteca compartida que compilaste tú mismo, su gemelo sin despojar y los objetos con los que se enlazó, produce un informe que nombre el proveedor de cada llamada externa, muestre una llamada seguida desde el sitio de llamada hasta el slot escrito por el cargador con la aritmética, declare qué eliminó `strip` y qué sigue necesitando el cargador, y puntúe cada buscador de funciones y firma contra la tabla de símbolos del gemelo. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- The linked file, the exact link command, and the toolchain versions.
-- The unstripped twin, or the file before `strip`, as ground truth for function starts and names.
-- The relocatable objects the file was linked from, with their relocation records, for the signatures and the link plan.
-- Captured tool text from the same files: `llvm-objdump -h -p -T -R -d` or `-h -t -r` for ELF and COFF, `llvm-objdump -p` for PE, and `otool -h -l -Iv`, `dyld_info -fixups -fixup_chain_details -imports -exports -function_starts`, and `nm -m` for Mach-O.
-- The readers from lesson 40 (`code/main.py`) or equivalents that refuse unknown formats instead of guessing.
+- El archivo enlazado, el comando de enlace exacto y las versiones de la cadena de herramientas.
+- El gemelo sin despojar, o el archivo antes de `strip`, como verdad de referencia para inicios y nombres de función.
+- Los objetos reubicables con los que se enlazó el archivo, con sus registros de reubicación, para las firmas y el plan de enlace.
+- Texto de herramienta capturado de los mismos archivos: `llvm-objdump -h -p -T -R -d` o `-h -t -r` para ELF y COFF, `llvm-objdump -p` para PE, y `otool -h -l -Iv`, `dyld_info -fixups -fixup_chain_details -imports -exports -function_starts` y `nm -m` para Mach-O.
+- Los lectores de la lección 40 (`code/main.py`) o equivalentes que rechacen formatos desconocidos en lugar de adivinar.
 
-## Procedure
+## Procedimiento
 
-1. Read the headers and name the format and the kind. Record magic, type or filetype, machine, and the flags with their names. Stop on anything the reader does not know.
-2. List the imports with their providers. ELF: `DT_NEEDED` and the undefined `.dynsym` entries, with version names when `.gnu.version_r` exists. PE: every import descriptor with its DLL, lookup table, IAT, and hint/name entries. Mach-O: the chained imports table with library ordinals mapped to `LC_LOAD_DYLIB` order, or the `nlist` library ordinals.
-3. Follow one call to its slot. Record the call bytes and address, the stub or PLT entry bytes with the displacement arithmetic, the slot address, the word in the file, and what the loader writes. For a PLT entry, record the `pushq` index and the `DT_JMPREL` record. For a chained fixup, decode bind or rebase, `next`, ordinal or target. For an IAT slot, show that the lookup table and the IAT are equal before binding.
-4. From the objects, plan the link: for each relocation decide in place, direct, PLT and GOT slot, GOT slot only, or a dynamic relocation, with the Table 4.9 formula. Compare the planned PLT, GOT, and `.rela.plt` sizes with the linked file where one exists.
-5. Compare the symbol table before and after `strip`. List the removed names, the kept names with the reason the loader needs each one, and the tables that survived: exports, function starts, unwind tables, section or load command headers. Run the stripped program and record its output next to the original.
-6. In the stripped file, run every finder you can: the link editor's starts table (`LC_FUNCTION_STARTS`, `.pdata`, `.eh_frame`), prologue scans with the exact byte pattern or mask, and call targets plus the entry point. Score each against the twin: hits, true positives, false positives, missed.
-7. Build signatures from the objects: the first 32 bytes with relocated bytes marked variant, the CRC16 of the bytes after 32 up to the first variant byte, the function length, and the referenced names. Match them at the recovered starts. Record every collision and the tail byte or referenced name that split it, or that nothing did.
-8. Write every claim with the captured tool line that supports it, and every mismatch between the reader and the tool as an unknown with the address.
+1. Lee los encabezados y nombra el formato y el tipo. Registra magia, tipo o filetype, máquina y los flags con sus nombres. Detente ante cualquier cosa que el lector no conozca.
+2. Enumera las importaciones con sus proveedores. ELF: `DT_NEEDED` y las entradas indefinidas de `.dynsym`, con nombres de versión cuando exista `.gnu.version_r`. PE: cada descriptor de importación con su DLL, tabla de búsqueda, IAT y entradas hint/name. Mach-O: la tabla de importaciones encadenadas con ordinales de biblioteca mapeados al orden de `LC_LOAD_DYLIB`, o los ordinales de biblioteca de `nlist`.
+3. Sigue una llamada hasta su slot. Registra los bytes y la dirección de la llamada, los bytes de la entrada de stub o PLT con la aritmética del desplazamiento, la dirección del slot, la palabra en el archivo y lo que escribe el cargador. Para una entrada PLT, registra el índice del `pushq` y el registro `DT_JMPREL`. Para una corrección encadenada, decodifica bind o rebase, `next`, ordinal o destino. Para un slot IAT, muestra que la tabla de búsqueda y la IAT son iguales antes del binding.
+4. A partir de los objetos, planifica el enlace: para cada reubicación decide in place, directo, slot PLT y GOT, solo slot GOT o reubicación dinámica, con la fórmula de Table 4.9. Compara los tamaños planificados de PLT, GOT y `.rela.plt` con el archivo enlazado cuando exista uno.
+5. Compara la tabla de símbolos antes y después de `strip`. Enumera los nombres eliminados, los nombres conservados con el motivo por el que el cargador necesita cada uno, y las tablas que sobrevivieron: exportaciones, inicios de función, tablas de unwind, encabezados de sección o de comando de carga. Ejecuta el programa sin símbolos y registra su salida junto a la del original.
+6. En el archivo sin símbolos, ejecuta cada buscador que puedas: la tabla de inicios del editor de enlaces (`LC_FUNCTION_STARTS`, `.pdata`, `.eh_frame`), barridos de prólogo con el patrón de bytes o máscara exactos, y destinos de llamada más el punto de entrada. Puntúa cada uno contra el gemelo: aciertos, verdaderos positivos, falsos positivos, perdidos.
+7. Construye firmas a partir de los objetos: los primeros 32 bytes con los bytes reubicados marcados como variante, el CRC16 de los bytes después de 32 hasta el primer byte variante, la longitud de la función y los nombres referenciados. Hazlas coincidir en los inicios recuperados. Registra cada colisión y el byte de cola o el nombre referenciado que la separó, o que nada la separó.
+8. Escribe cada afirmación con la línea de herramienta capturada que la respalda, y cada discrepancia entre el lector y la herramienta como desconocido con la dirección.
 
-## Required report
+## Informe requerido
 
-- file, format, kind, flags, link command, toolchain versions, and the capture commands
-- imports with provider, ordinal or version, and the slot each one binds
-- the traced call: call site, stub or entry, slot, word in the file, loader action, with the arithmetic shown
-- the link plan with counts per decision and the planned sizes, and the measured sizes when a linked file exists
-- strip comparison: records before and after, removed names, kept names with reasons, surviving tables, program output before and after
-- finder scores: for each method, found, true positives, false positives, missed, recall
-- signatures: every `.pat` line, every name assigned, every collision with its resolution
-- unknowns: every address where the reader and the tool disagree or where no method named a function
+- archivo, formato, tipo, flags, comando de enlace, versiones de la cadena de herramientas y los comandos de captura
+- importaciones con proveedor, ordinal o versión, y el slot al que se enlaza cada una
+- la llamada rastreada: sitio de llamada, stub o entrada, slot, palabra en el archivo, acción del cargador, con la aritmética mostrada
+- el plan de enlace con conteos por decisión y los tamaños planificados, y los tamaños medidos cuando existe un archivo enlazado
+- comparación de strip: registros antes y después, nombres eliminados, nombres conservados con motivos, tablas sobrevivientes, salida del programa antes y después
+- puntajes de buscadores: por método, encontrados, verdaderos positivos, falsos positivos, perdidos, exhaustividad (recall)
+- firmas: cada línea `.pat`, cada nombre asignado, cada colisión con su resolución
+- desconocidos: cada dirección donde el lector y la herramienta discrepan o donde ningún método nombró una función
 
-## Hard rejects
+## Rechazos duros
 
-- Reading a GOT, IAT, or `__got` word from the file and calling it an address without decoding it as the format defines it.
-- Reporting a PLT entry for a call whose symbol is defined in the inputs.
-- Treating `nm` output on a stripped file as the function count when a starts table exists.
-- Scoring a finder without the unstripped twin.
-- Claiming partial or full RELRO without reading `PT_GNU_RELRO` and `DF_BIND_NOW`.
-- Comparing COFF `REL32` with ELF `PC32` without accounting for the addend in the ELF record.
-- Naming a function from a signature that collided with another signature and was not split by a tail byte or a referenced name.
-- Building a signature from bytes under a relocation without marking them variant.
-- Quoting a number from a tool run on another build or another machine.
-- Stripping a shared library below the level the loader needs without recording what the exports table still carries.
+- Leer una palabra de GOT, IAT o `__got` del archivo y llamarla dirección sin decodificarla como define el formato.
+- Informar una entrada PLT para una llamada cuyo símbolo está definido en las entradas.
+- Tratar la salida de `nm` sobre un archivo sin símbolos como el conteo de funciones cuando existe una tabla de inicios.
+- Puntuar un buscador sin el gemelo sin despojar.
+- Afirmar RELRO parcial o total sin leer `PT_GNU_RELRO` y `DF_BIND_NOW`.
+- Comparar COFF `REL32` con ELF `PC32` sin contabilizar el addend en el registro ELF.
+- Nombrar una función a partir de una firma que colisionó con otra y no se separó por un byte de cola o un nombre referenciado.
+- Construir una firma con bytes bajo una reubicación sin marcarlos como variante.
+- Citar un número de una ejecución de herramienta sobre otra compilación u otra máquina.
+- Despojar una biblioteca compartida por debajo del nivel que necesita el cargador sin registrar qué sigue llevando la tabla de exportaciones.
 
 ## Produce
 
-Return these sections:
+Devuelve estas secciones:
 
-1. Identity: format, kind, flags, machine, toolchain, commands.
-2. Imports: provider per name, the slot each binds, and the binding time (lazy, at load, or none).
-3. One Call: the traced path with bytes and arithmetic.
-4. Link Plan: decisions, counts, planned and measured sizes.
-5. Strip: before and after, removed, kept with reasons, surviving tables, program output.
-6. Finders: scores per method with the misses named.
-7. Signatures: `.pat` lines, assignments, collisions and their resolution.
-8. Unknowns: every disagreement and every unnamed start.
+1. Identidad: formato, tipo, flags, máquina, cadena de herramientas, comandos.
+2. Importaciones: proveedor por nombre, el slot al que se enlaza cada una y el momento de binding (perezoso, al cargar o ninguno).
+3. Una llamada: la ruta rastreada con bytes y aritmética.
+4. Plan de enlace: decisiones, conteos, tamaños planificados y medidos.
+5. Strip: antes y después, eliminados, conservados con motivos, tablas sobrevivientes, salida del programa.
+6. Buscadores: puntajes por método con los perdidos nombrados.
+7. Firmas: líneas `.pat`, asignaciones, colisiones y su resolución.
+8. Desconocidos: cada discrepancia y cada inicio sin nombre.
 
-End with the first unknown. If there is none, state the number of fixups or relocations that matched the tool text and the number of functions named.
+Termina con el primer desconocido. Si no hay ninguno, declara el número de fixups o reubicaciones que coincidieron con el texto de la herramienta y el número de funciones nombradas.

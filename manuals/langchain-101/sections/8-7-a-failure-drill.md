@@ -1,8 +1,8 @@
 # Un failure drill
 
-> Un script causa siete fallos con Qwen3 4B en un Ollama local e imprime el síntoma, el estado, el fix y el tiempo de cada uno, en unos 100 segundos.
+> Un script causa siete fallos con Qwen3 4B en Ollama local e imprime el síntoma, el estado, el fix y el tiempo de cada uno en unos 100 s.
 
-Tu agente falla en producción con un síntoma que los logs no explican. Una llamada a modelo tomó seis segundos y nada lanzó. Un cliente tiene dos cobros. Salió un correo que nadie aprobó. Cada uno de estos fallos tiene una sección en este manual, y cada uno es más fácil de arreglar cuando ya lo viste.
+Tu agente falla en producción con un síntoma que los logs no explican. Una llamada a modelo tomó seis segundos y nada lanzó. Un cliente tiene dos cobros. Salió un correo que nadie aprobó. Cada uno de estos fallos tiene una sección en este manual, y cada uno se arregla más fácil cuando ya lo viste.
 
 Al terminar esta sección puedes correr siete fallos documentados en tu propia máquina. También puedes leer el síntoma de cada uno y aplicar su fix.
 
@@ -24,7 +24,7 @@ Para cada caso, el drill imprime cinco líneas: el síntoma, el estado, el fix, 
 | 1 | las capas de retry se apilan en una llamada a modelo | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
 | 2 | un crash entre un efecto secundario y su checkpoint | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
 | 3 | una aprobación saltada por un middleware que salta a tools | [6.5](#s-human-in-the-loop-batched-and-per-call) |
-| 4 | un run que termina sin respuesta estructurada | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
+| 4 | una ejecución que termina sin respuesta estructurada | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
 | 5 | un endpoint de tracing que está caído | [7.6](#s-langsmith-tracing) |
 | 6 | dos herramientas con el mismo nombre | [3.4](#s-tools-toolruntime-and-tool-errors) |
 | 7 | un modelo que llama una herramienta por siempre | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
@@ -66,9 +66,9 @@ lang: python
         return f"charged {amount}"
 ```
 
-## El run registrado
+## La ejecución registrada
 
-**Medimos** tres runs en el guest del servidor x86, n=3 para cada caso. Cada run tomó 101 a 103 s. La mayor parte se fue en llamadas a modelo en CPU. El caso de tracing tomó el más largo, unos 27 s, porque esperó por la salida.
+**Medimos** tres ejecuciones en el guest del servidor x86, n=3 para cada caso. Cada ejecución tomó 101 a 103 s. La mayor parte se fue en llamadas a modelo en CPU. El caso de tracing tomó el más largo, unos 27 s, porque esperó por la salida.
 
 El drill imprime los números de sección del layout anterior de este manual. Lee las secciones 3.5, 4.3, 5.5, 3.2, 6.4, 2.4 y 5.8 en su output como las secciones 4.7, 5.3, 6.5, 4.2, 7.6, 3.4 y 6.8.
 
@@ -95,11 +95,13 @@ note: El primero de tres runs.
   time      14.32 s
 ```
 
-En el caso 1, `ChatOpenAI` hizo 3 intentos dentro de cada uno de los 3 intentos de `ModelRetryMiddleware`. El run luego terminó con el error como texto de un `AIMessage`, así que un llamador que solo lee el último mensaje ve una respuesta. En el caso 2, el código de salida `-9` es el SIGKILL. El modelo pidió dos cobros en una respuesta, y la key no puede detener esa segunda llamada. Comprueba la orden antes del cobro.
+En el caso 1, `ChatOpenAI` hizo 3 intentos por cada uno de los 3 intentos de `ModelRetryMiddleware`. El error acabó como texto en un `AIMessage`. Quien solo lee el último mensaje puede confundirlo con una respuesta.
 
-Sin la key, los tres runs dejaron 4, 4 y 3 cobros. Con la key, cada run dejó 2: uno por cada call id. El mensaje AI guardado conserva sus call ids, así que la key hizo match con cada llamada en la reanudación.
+En el caso 2, el código de salida `-9` corresponde a SIGKILL. El modelo pidió dos cobros en la misma respuesta. La clave no evita la segunda llamada. Comprueba el pedido antes de cobrar.
 
-Los siguientes dos casos cambian lo que hace un run sin un error:
+Sin la key, las tres ejecuciones dejaron 4, 4 y 3 cobros. Con la key, cada ejecución dejó 2: uno por cada call id. El mensaje AI guardado conserva sus call ids, así que la key hizo match con cada llamada en la reanudación.
+
+Los siguientes dos casos cambian lo que hace una ejecución sin un error:
 
 ```listing
 title: una aprobación saltada y una respuesta estructurada que falta
@@ -122,7 +124,7 @@ note: El primero de tres runs. Los últimos mensajes de los tres runs con None e
   time      15.56 s
 ```
 
-En el caso 4, los dos prompts aritméticos dieron una respuesta estructurada. Los otros tres terminaron con texto plano y sin excepción, en 3 de 3 runs. Para el orden vacío, el modelo escribió `Answer(total=0)` como texto en lugar de una llamada a la herramienta `Answer`.
+En el caso 4, los dos prompts aritméticos dieron una respuesta estructurada. Los otros tres terminaron con texto plano y sin excepción, en 3 de 3 ejecuciones. Para el orden vacío, el modelo escribió `Answer(total=0)` como texto en lugar de una llamada a la herramienta `Answer`.
 
 Los últimos tres casos son una salida lenta, una herramienta perdida y un bucle sin fin:
 
@@ -157,7 +159,7 @@ note: El primero de tres runs. El resto del mensaje GraphRecursionError está co
 
 El caso 6 es un fallo que las secciones anteriores no muestran. El nodo de herramienta de `create_agent` conserva sus herramientas en un dict claveado por nombre, así que el segundo `lookup` reemplazó al primero {{code libs/prebuilt/langgraph/prebuilt/tool_node.py}}. El modelo vio una herramienta, el agente no lanzó nada, y cada llamada fue a la función de refunds. Así que la respuesta dijo que no encontró nada sobre el orden 7 en la tabla de refunds. Dos instancias de un middleware lanzan un `AssertionError`, como muestra [la sección 4.5](#s-middleware-hooks-and-their-order). Dos herramientas con un nombre no lanzan nada.
 
-El caso 7 muestra un fix que necesita un segundo cambio. `ModelCallLimitMiddleware` agrega su propio nodo a cada bucle del agente, así que tres llamadas a modelo necesitaron más de 10 steps. Con `recursion_limit` 10 el run aún lanzó. Con 25 terminó solo después de la tercera llamada. [La figura](#fig-8-7) pone cada síntoma al lado de su resultado después del fix.
+El caso 7 muestra un fix que necesita un segundo cambio. `ModelCallLimitMiddleware` agrega su propio nodo a cada bucle del agente, así que tres llamadas a modelo necesitaron más de 10 steps. Con `recursion_limit` 10 la ejecución aún lanzó. Con 25 terminó solo después de la tercera llamada. [La figura](#fig-8-7) pone cada síntoma al lado de su resultado después del fix.
 
 ```figure
 id: fig-8-7
@@ -169,22 +171,22 @@ caption: Lee cada fila desde el síntoma a la izquierda hasta el resultado despu
 
 ## Lo que el drill agrega a las secciones anteriores
 
-Tres casos repiten un resultado medido de una parte anterior a una escala más pequeña. Compara los conteos, no los segundos, porque los runs difieren en tamaño y máquina.
+Tres casos repiten un resultado medido de una parte anterior a una escala más pequeña. Compara los conteos, no los segundos, porque las ejecuciones difieren en tamaño y máquina.
 
 | Caso | Resultado anterior | El drill |
 |---|---|---|
-| capas de retry | 9 peticiones de modelo por una conexión caída en cada llamada, 3 runs, sección 3.2 | 9 peticiones, 3 runs |
+| capas de retry | 9 peticiones de modelo por una conexión caída en cada llamada, 3 ejecuciones, sección 3.2 | 9 peticiones, 3 ejecuciones |
 | crash después de un efecto secundario | el efecto corrió dos veces en 80 de 150 trials de grafo, sección 5.3 | 3 o 4 cobros sin la key, 2 con ella, 3 trials |
-| endpoint de tracing caído | la salida esperó 9.9 s después de 50 runs, sección 7.6 | la salida esperó 16.9 a 17.3 s después de 1 run |
+| endpoint de tracing caído | la salida esperó 9.9 s después de 50 ejecuciones, sección 7.6 | la salida esperó 16.9 a 17.3 s después de 1 ejecución |
 
-Los números de tracing vienen de procesos de tamaños distintos, 350 runs tracados contra 7, así que no compares sus segundos. Ambos muestran el mismo síntoma: un proceso con tracing encendido espera en la salida por un endpoint que no responde. El probe en el caso 5 es nuestro propio fix. La sección 7.6 da otros dos: llama `wait_for_all_tracers()` en un punto que elijas, y pon un timeout en el job.
+Los números de tracing vienen de procesos de tamaños distintos, 350 ejecuciones con trazas contra 7, así que no compares sus segundos. Ambos muestran el mismo síntoma: un proceso con tracing encendido espera en la salida por un endpoint que no responde. El probe en el caso 5 es nuestro propio fix. La sección 7.6 da otros dos: llama `wait_for_all_tracers()` en un punto que elijas, y pon un timeout en el job.
 
 ## Límites del drill
 
 - El mensaje AI guardado conserva sus call ids, así que la key hace match en la reanudación. Un modelo real aún puede pedir el mismo cobro dos veces en una respuesta.
 - El caso de retry usa `ChatOpenAI` a través de un relay que cae conexiones. Otros paquetes de proveedor tienen sus propios reintentos de cliente. `ChatOllama` hace 1 intento.
 - El drill cubre los fallos que solo necesitan Ollama. Los fallos de MCP, Postgres y Agent Server de las partes 7 y 8 necesitan sus servicios. [La parte 9](#p-9) corre los fallos de Postgres en un servicio: un crash después de un reembolso, un SIGTERM y una herramienta colgada.
-- Tres runs muestran que los casos se repiten, no qué tan seguido fallan en otros modelos.
+- Tres ejecuciones muestran que los casos se repiten, no qué tan seguido fallan en otros modelos.
 
 ```takeaways
 - Corre el drill después de cada upgrade del stack, y compara su log con el registrado.

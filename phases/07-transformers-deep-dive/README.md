@@ -1,25 +1,26 @@
-# Phase 7: Transformers Deep Dive
+# Fase 7: Transformers en profundidad
 
-> The architecture that changed everything. Understand every layer.
+> La arquitectura que lo cambió todo. Comprende cada capa.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 3 Deep Learning Core, Phase 5 Lesson 09 on
-sequence-to-sequence models, and Phase 5 Lesson 10 on attention.
+**Prerrequisitos:** Fase 3, Núcleo del aprendizaje profundo; Fase 5, lección 09,
+sobre modelos secuencia a secuencia; y Fase 5, lección 10, sobre atención.
 
-**First lesson:** [Why Transformers](01-why-transformers/)
+**Primera lección:** [Por qué Transformers](01-why-transformers/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/07-transformers-deep-dive/01-why-transformers/code/main.py
 ```
 
-Keep the command, exit code, serial and parallel depth table, equivalence
-check, and one sentence describing the speed-versus-memory tradeoff.
+Conserva el comando, el código de salida, la tabla de profundidad serie y
+paralela, la comprobación de equivalencia y una frase que describa el
+compromiso entre velocidad y memoria.
 
-**Next action:** Explain why parallel depth changes the hardware story, then
-continue to [Self-Attention from Scratch](02-self-attention-from-scratch/).
+**Siguiente paso:** Explica por qué la profundidad paralela cambia el panorama
+del hardware y continúa en [Autoatención desde cero](02-self-attention-from-scratch/).
 
-Browse the [full Phase 7 lesson list](../../README.md#phase-7) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 7](../../README.md#phase-7) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

@@ -1,39 +1,39 @@
 ---
 name: skill-image-text-retriever
-description: Build an image embedding index with any CLIP checkpoint; support query-by-text and query-by-image
+description: Construye un índice de incrustaciones de imágenes con cualquier checkpoint de CLIP; admite consulta por texto y consulta por imagen
 version: 1.0.0
 phase: 4
 lesson: 18
 tags: [clip, retrieval, faiss, zero-shot]
 ---
 
-# Image-Text Retriever
+# Recuperador imagen-texto
 
-Turn a folder of images into a searchable index using CLIP embeddings.
+Convierte una carpeta de imágenes en un índice buscable usando incrustaciones de CLIP.
 
-## When to use
+## Cuándo usarlo
 
-- Building a zero-shot image search on an internal catalog.
-- Deduplicating near-identical images by embedding distance.
-- Building a quick "find similar" component without a labelled dataset.
+- Construir una búsqueda de imágenes en zero-shot sobre un catálogo interno.
+- Deduplicar imágenes casi idénticas por distancia de incrustación.
+- Construir un componente rápido de "encontrar similares" sin conjunto etiquetado.
 
-## Inputs
+## Entradas
 
-- `image_folder`: directory of image files.
-- `clip_model`: HuggingFace id like `openai/clip-vit-base-patch32` or `google/siglip-base-patch16-224`.
+- `image_folder`: directorio con archivos de imagen.
+- `clip_model`: id de HuggingFace como `openai/clip-vit-base-patch32` o `google/siglip-base-patch16-224`.
 - `index_type`: flat | IVF | HNSW.
-- `embedding_dim`: inferred from the model.
+- `embedding_dim`: inferida del modelo.
 
-## Steps
+## Pasos
 
-1. Load the CLIP model and preprocessor.
-2. Batch-encode every image in the folder. Save embeddings as (N, D) float32 + filename list.
-3. Build a FAISS index over the embeddings. Use inner-product on L2-normalised vectors for cosine similarity.
-4. Expose two query interfaces:
-   - `search_by_text(text, k)` — embed the text, search.
-   - `search_by_image(image_path, k)` — embed the image, search.
+1. Carga el modelo CLIP y el preprocesador.
+2. Codifica por lotes todas las imágenes de la carpeta. Guarda las incrustaciones como (N, D) float32 + lista de nombres de archivo.
+3. Construye un índice FAISS sobre las incrustaciones. Usa producto interno sobre vectores normalizados en L2 para la similitud del coseno.
+4. Expón dos interfaces de consulta:
+   - `search_by_text(text, k)`: incrusta el texto, busca.
+   - `search_by_image(image_path, k)`: incrusta la imagen, busca.
 
-## Output template
+## Plantilla de salida
 
 ```python
 import os
@@ -100,7 +100,7 @@ class ImageTextRetriever:
         return [(self.filenames[i], float(d)) for d, i in zip(dist[0], idx[0])]
 ```
 
-## Report
+## Informe
 
 ```
 [retriever]
@@ -111,10 +111,10 @@ class ImageTextRetriever:
   index_size_mb:  <float>
 ```
 
-## Rules
+## Reglas
 
-- Always L2-normalise embeddings before indexing; FAISS's inner product on normalised vectors equals cosine similarity.
-- For < 100k images, `IndexFlatIP` (exact) is simplest and fastest.
-- For 100k-10M, `IndexIVFFlat` is the standard trade-off.
-- For > 10M, use HNSW or a product-quantised variant.
-- Never rebuild the index on every query; embed once, search many times.
+- Normaliza siempre las incrustaciones en L2 antes de indexar; el producto interno de FAISS sobre vectores normalizados equivale a la similitud del coseno.
+- Para < 100k imágenes, `IndexFlatIP` (exacto) es el más simple y el más rápido.
+- Para 100k-10M, `IndexIVFFlat` es el compromiso estándar.
+- Para > 10M, usa HNSW o una variante cuantizada por producto.
+- Nunca reconstruyas el índice en cada consulta; incrusta una vez, busca muchas veces.

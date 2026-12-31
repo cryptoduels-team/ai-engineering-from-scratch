@@ -20,7 +20,7 @@ Un proveedor te muestra que su modelo nuevo puntúa 89 por ciento en un benchmar
 
 ## Respuesta corta
 
-Los benchmarks públicos dejan de separar modelos una vez que todos los modelos frontier se sientan en una banda estrecha cerca del tope. Tres mecanismos causan esto: datos de entrenamiento que contienen el test, mezclas de entrenamiento ajustadas al formato del test, y saturación, donde las preguntas que quedan son ambiguas o están mal etiquetadas. Una brecha de dos puntos en esa banda es ruido o memorización. Pide un run sobre tu tarea con tus datos.
+Los benchmarks públicos dejan de separar modelos una vez que todos los modelos frontier se sientan en una banda estrecha cerca del tope. Tres mecanismos causan esto: datos de entrenamiento que contienen el test, mezclas de entrenamiento ajustadas al formato del test, y saturación, donde las preguntas que quedan son ambiguas o están mal etiquetadas. Una brecha de dos puntos en esa banda es ruido o memorización. Pide una ejecución sobre tu tarea con tus datos.
 
 ## Respuesta completa
 
@@ -44,10 +44,10 @@ Los benchmarks aún ayudan en la selección gruesa de modelos. La decisión fina
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** Nombra las tres categorías de evaluación. Expected: benchmarks públicos, custom evals sobre tus propios datos, y evals humanos.
-- **Nivel 2:** Un modelo no conoce una respuesta. ¿Cómo le ayuda aún el formato del test? Expected: el test tiene cuatro opciones con una distribución de respuestas casi uniforme, así que el conocimiento del formato solo ya sube el score.
-- **Nivel 2:** ¿Para qué sirven aún los benchmarks? Expected: selección gruesa de modelos antes de construir un custom eval.
-- **Nivel 3:** ¿Cómo probarías si un benchmark se filtró al entrenamiento? Expected: busca las preguntas del eval y sus paráfrasis cercanas en el corpus de entrenamiento, y reporta la porción que aparece.
+- **Nivel 1:** Nombra las tres categorías de evaluación. Esperado: benchmarks públicos, custom evals sobre tus propios datos, y evals humanos.
+- **Nivel 2:** Un modelo no conoce una respuesta. ¿Cómo le ayuda aún el formato del test? Esperado: el test tiene cuatro opciones con una distribución de respuestas casi uniforme, así que el conocimiento del formato solo ya sube la puntuación.
+- **Nivel 2:** ¿Para qué sirven aún los benchmarks? Esperado: selección gruesa de modelos antes de construir un custom eval.
+- **Nivel 3:** ¿Cómo probarías si un benchmark se filtró al entrenamiento? Esperado: busca las preguntas del eval y sus paráfrasis cercanas en el corpus de entrenamiento, y reporta la porción que aparece.
 
 ## Respuestas equivocadas
 

@@ -1,1 +1,1 @@
-Implement stage 1: Capture corrections with provenance. Keep earlier behavior passing.
+Implementa la etapa 1: Captura correcciones con procedencia. Mantén pasando el comportamiento anterior.

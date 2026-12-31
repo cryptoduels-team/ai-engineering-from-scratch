@@ -35,25 +35,25 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por coma");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      text("text", "Text to estimate", "Explain Orchard guest tokens"),
-      number("ratio", "Characters per estimated token", 4, 1, 8),
-      number("input", "Recorded input tokens", 100, 0, 500),
-      number("cached", "Cached input tokens", 40, 0, 500),
-      number("output", "Recorded output tokens", 20, 0, 200),
-      number("inputRate", "Input nano-dollars/token", 2, 0, 20),
-      number("cachedRate", "Cached nano-dollars/token", 1, 0, 20),
-      number("outputRate", "Output nano-dollars/token", 5, 0, 20),
-      number("reservation", "Reserved nano-dollars", 600, 0, 2000),
+      text("text", "Texto a estimar", "Explain Orchard guest tokens"),
+      number("ratio", "Caracteres por token estimado", 4, 1, 8),
+      number("input", "Tokens de entrada registrados", 100, 0, 500),
+      number("cached", "Tokens de entrada en caché", 40, 0, 500),
+      number("output", "Tokens de salida registrados", 20, 0, 200),
+      number("inputRate", "nano-dólares de entrada/token", 2, 0, 20),
+      number("cachedRate", "nano-dólares en caché/token", 1, 0, 20),
+      number("outputRate", "nano-dólares de salida/token", 5, 0, 20),
+      number("reservation", "nano-dólares reservados", 600, 0, 2000),
     ],
     calculate(v) {
       if (v.cached > v.input)
-        throw Error("Cached tokens cannot exceed input tokens");
+        throw Error("Los tokens en caché no pueden exceder los tokens de entrada");
       const uncached = (v.input - v.cached) * v.inputRate,
         cache = v.cached * v.cachedRate,
         output = v.output * v.outputRate,
@@ -61,28 +61,28 @@
       return {
         summary:
           stage === 1
-            ? "Approximation: " +
+            ? "Aproximación: " +
               Math.ceil([...v.text].length / v.ratio) +
-              " tokens, not a provider count"
+              " tokens, no un conteo del proveedor"
             : total > v.reservation
-              ? "Recorded usage exceeds reservation"
-              : "Settle recorded usage and release unused reservation",
+              ? "El uso registrado excede la reserva"
+              : "Liquida el uso registrado y libera la reserva sin usar",
         metrics: [
-          metric("Estimated tokens", Math.ceil([...v.text].length / v.ratio)),
-          metric("Actual nano-dollars", total),
-          metric("Unused reservation", Math.max(0, v.reservation - total)),
-          metric("Overrun", Math.max(0, total - v.reservation)),
+          metric("Tokens estimados", Math.ceil([...v.text].length / v.ratio)),
+          metric("nano-dólares reales", total),
+          metric("Reserva sin usar", Math.max(0, v.reservation - total)),
+          metric("Exceso", Math.max(0, total - v.reservation)),
         ],
         bars: [
-          bar("Uncached input charge", uncached),
-          bar("Cached input charge", cache),
-          bar("Output charge", output),
+          bar("Cobro de entrada sin caché", uncached),
+          bar("Cobro de entrada en caché", cache),
+          bar("Cobro de salida", output),
         ],
-        columns: ["Component", "Tokens", "Rate", "Charge"],
+        columns: ["Componente", "Tokens", "Tarifa", "Cobro"],
         rows: [
-          ["Input", v.input - v.cached, v.inputRate, uncached],
-          ["Cached", v.cached, v.cachedRate, cache],
-          ["Output", v.output, v.outputRate, output],
+          ["Entrada", v.input - v.cached, v.inputRate, uncached],
+          ["En caché", v.cached, v.cachedRate, cache],
+          ["Salida", v.output, v.outputRate, output],
         ],
       };
     },
@@ -91,25 +91,25 @@
     "pj-token-counter-and-cost-meter-1",
     Object.assign(
       {
-        title: "Estimate text with a documented bound",
+        title: "Estima texto con un límite documentado",
         steps: [
           {
-            label: "Count scalars",
+            label: "Contar escalares",
             detail:
-              "Start with a visible approximation. At four characters per token, 21 Unicode scalar values estimate six tokens. This is a baseline for preflight planning; actual provider counts can differ by language, punctuation and tokenizer.",
+              "Empieza con una aproximación visible. A cuatro caracteres por token, 21 valores escalares Unicode estiman seis tokens. Esta es una línea base para la planificación de preflight; los conteos reales del proveedor pueden diferir por idioma, puntuación y tokenizer.",
           },
           {
-            label: "Read ratio",
-            detail: "characters=21; ratio=4\nceil(21/4)=6 estimated tokens",
+            label: "Leer la razón",
+            detail: "characters=21; ratio=4\nceil(21/4)=6 tokens estimados",
           },
           {
-            label: "Ceiling division",
+            label: "División por exceso",
             detail:
-              "Use quotient plus a remainder check, avoiding overflow from adding ratio-1. Never label this result a provider tokenizer count.",
+              "Usa el cociente más una comprobación de residuo, evitando desbordamiento por sumar ratio-1. Nunca etiquetes este resultado como un conteo del tokenizer del proveedor.",
           },
         ],
         caption:
-          "Why might the same number of characters cost different token counts in two languages?",
+          "¿Por qué el mismo número de caracteres puede costar conteos de tokens distintos en dos idiomas?",
       },
       { lab: buildLab(1) },
     ),
@@ -118,26 +118,26 @@
     "pj-token-counter-and-cost-meter-2",
     Object.assign(
       {
-        title: "Validate recorded usage",
+        title: "Valida el uso registrado",
         steps: [
           {
-            label: "Parse counters",
+            label: "Analizar contadores",
             detail:
-              "The JSON adapter reads recorded input/output usage and cached input details. Rust validates the corresponding input,output,cached triplet. Cached tokens are a subset of input tokens, not an additional input charge.",
+              "El adaptador JSON lee el uso registrado de entrada/salida y los detalles de entrada en caché. Rust valida el trío input,output,cached correspondiente. Los tokens en caché son un subconjunto de los tokens de entrada, no un cobro de entrada adicional.",
           },
           {
-            label: "Check unsigned",
+            label: "Comprobar sin signo",
             detail:
-              "input_tokens=100; output_tokens=20; cached_tokens=40\nwire=100,20,40\nuncached input=60",
+              "input_tokens=100; output_tokens=20; cached_tokens=40\nwire=100,20,40\nentrada sin caché=60",
           },
           {
-            label: "Cached subset",
+            label: "Subconjunto en caché",
             detail:
-              "Reject booleans, negative values and cached counts above input. Keep provider response normalization outside the arithmetic core.",
+              "Rechaza booleanos, valores negativos y conteos en caché por encima de la entrada. Mantén la normalización de la respuesta del proveedor fuera del núcleo aritmético.",
           },
         ],
         caption:
-          "What should happen when a provider response omits required input usage?",
+          "¿Qué debería pasar cuando una respuesta del proveedor omite el uso de entrada requerido?",
       },
       { lab: buildLab(2) },
     ),
@@ -146,26 +146,26 @@
     "pj-token-counter-and-cost-meter-3",
     Object.assign(
       {
-        title: "Price with checked integers",
+        title: "Precifica con enteros comprobados",
         steps: [
           {
-            label: "Uncached charge",
+            label: "Cobro sin caché",
             detail:
-              "Use supplied integer rate cards in nano-dollars per token. With input=2, output=5 and cached=1, the recorded request costs 260 nano-dollars. These fixture rates are not current provider prices.",
+              "Usa tarjetas de tarifa entera suministradas en nano-dólares por token. Con input=2, output=5 y cached=1, la solicitud registrada cuesta 260 nano-dólares. Estas tarifas de fixture no son precios actuales del proveedor.",
           },
           {
-            label: "Cache charge",
+            label: "Cobro de caché",
             detail:
-              "60 uncached * 2 = 120\n40 cached * 1 = 40\n20 output * 5 = 100\ntotal=260 nano_dollars",
+              "60 sin caché * 2 = 120\n40 en caché * 1 = 40\n20 salida * 5 = 100\ntotal=260 nano_dollars",
           },
           {
-            label: "Output charge",
+            label: "Cobro de salida",
             detail:
-              "Multiply and add with checked u64 operations. Do not round each component through floating-point dollars.",
+              "Multiplica y suma con operaciones u64 comprobadas. No redondees cada componente a través de dólares de punto flotante.",
           },
         ],
         caption:
-          "How would an overflow affect budget admission if arithmetic wrapped silently?",
+          "¿Cómo afectaría un desbordamiento a la admisión de presupuesto si la aritmética envolvió silenciosamente?",
       },
       { lab: buildLab(3) },
     ),
@@ -174,26 +174,26 @@
     "pj-token-counter-and-cost-meter-4",
     Object.assign(
       {
-        title: "Admit work against a ledger",
+        title: "Admite trabajo contra un libro mayor",
         steps: [
           {
-            label: "Read ledger",
+            label: "Leer el libro mayor",
             detail:
-              "Replay reservations against recorded usage. The first Orchard request reserves 600 and settles 260, releasing 340. A later request requiring 1,500 is blocked when only 430 remains. Saved JSON retains request ids and all settlement fields.",
+              "Reproduce las reservas contra el uso registrado. La primera solicitud de Orchard reserva 600 y liquida 260, liberando 340. Una solicitud posterior que requiere 1,500 se bloquea cuando solo quedan 430. El JSON guardado retiene los ids de solicitud y todos los campos de liquidación.",
           },
           {
-            label: "Checked addition",
+            label: "Suma comprobada",
             detail:
-              "limit=1000\nrequest 1 reserved=600 actual=260 unused=340\nrequest 2 actual=310 -> spent=570\nremaining=430; larger reservation -> blocked",
+              "limit=1000\nsolicitud 1 reserved=600 actual=260 unused=340\nsolicitud 2 actual=310 -> spent=570\nremaining=430; reserva mayor -> bloqueado",
           },
           {
-            label: "Compare limit",
+            label: "Comparar el límite",
             detail:
-              "A settlement must record actual usage even when it exceeds the estimate. Mark an overrun explicitly; do not hide it by capping the billed cost.",
+              "Una liquidación debe registrar el uso real incluso cuando excede la estimación. Marca un exceso explícitamente; no lo escondas acotando el costo facturado.",
           },
         ],
         caption:
-          "Which fields can the agent-budget-planner reuse without confusing a quote with actual usage?",
+          "¿Qué campos puede reutilizar el agent-budget-planner sin confundir una cotización con el uso real?",
       },
       { lab: buildLab(4) },
     ),

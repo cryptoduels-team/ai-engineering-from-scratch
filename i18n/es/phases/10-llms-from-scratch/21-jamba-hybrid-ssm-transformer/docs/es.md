@@ -4,7 +4,7 @@
 
 **Type:** Learn
 **Languages:** Python (stdlib, layer-mix calculator), Rust
-**Prerequisites:** Phase 10 · 14 (arquitecturas de modelos abiertos), Phase 10 · 17 (atención dispersa nativa)
+**Prerequisites:** Fase 10 · 14 (arquitecturas de modelos abiertos), Fase 10 · 17 (atención dispersa nativa)
 **Time:** ~60 minutos
 
 ## Objetivos de aprendizaje

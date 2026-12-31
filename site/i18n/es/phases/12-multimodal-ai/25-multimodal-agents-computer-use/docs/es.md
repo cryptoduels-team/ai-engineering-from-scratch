@@ -2,10 +2,10 @@
 
 > El producto de frontera de 2026 es un agente multimodal que lee capturas de pantalla, hace clic en botones, navega interfaces web, rellena formularios y completa flujos de trabajo de extremo a extremo. SeeClick y CogAgent (2024) demostraron la primitiva de grounding en GUI. Ferret-UI añadió el móvil. ChartAgent introdujo el uso visual de herramientas para gráficos. VisualWebArena y AgentVista (2026) son los benchmarks que persigue la frontera — y hasta Gemini 3 Pro y Claude Opus 4.7 puntúan ~30% en las tareas difíciles de AgentVista. Este proyecto final reúne todos los hilos de la Fase 12: percepción (VLM de alta resolución), razonamiento (LLM con uso de herramientas), grounding (salida de coordenadas), memoria de largo horizonte y evaluación.
 
-**Type:** Proyecto final
-**Languages:** Python (stdlib, esquema de acciones + esqueleto del bucle del agente), TypeScript
-**Prerequisites:** Fase 12 · 05 (LLaVA), Fase 12 · 09 (Qwen-VL JSON), Fase 14 (Ingeniería de agentes)
-**Time:** ~240 minutos
+**Tipo:** Proyecto final
+**Lenguajes:** Python (stdlib, esquema de acciones + esqueleto del bucle del agente), TypeScript
+**Prerrequisitos:** Fase 12 · 05 (LLaVA), Fase 12 · 09 (Qwen-VL JSON), Fase 14 (Ingeniería de agentes)
+**Tiempo:** ~240 minutos
 
 ## Objetivos de aprendizaje
 

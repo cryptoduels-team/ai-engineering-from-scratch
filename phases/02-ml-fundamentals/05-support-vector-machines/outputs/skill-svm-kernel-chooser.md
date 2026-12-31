@@ -1,40 +1,40 @@
 ---
 name: skill-svm-kernel-chooser
-description: Choose the right SVM kernel and tune C and gamma for your problem
+description: Elige el kernel SVM adecuado y ajusta C y gamma para tu problema
 version: 1.0.0
 phase: 2
 lesson: 5
 tags: [svm, kernel, classification, hyperparameter-tuning]
 ---
 
-# SVM Kernel Selection Guide
+# Guía de selección de kernel SVM
 
-SVMs are defined by two choices: the kernel (which determines the shape of the decision boundary) and the regularization parameters (which control the tradeoff between margin width and classification errors). Getting these right is the difference between a useless model and a strong one.
+Las SVM se definen por dos elecciones: el kernel (que determina la forma de la frontera de decisión) y los parámetros de regularización (que controlan el equilibrio entre el ancho del margen y los errores de clasificación). Acertar con estos es la diferencia entre un modelo inútil y uno fuerte.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. Is the data linearly separable (or close to it)?
-   - Yes: use linear kernel. It is faster and more interpretable.
-   - No: go to step 2.
+1. ¿Los datos son linealmente separables (o casi)?
+   - Sí: usa kernel lineal. Es más rápido y más interpretable.
+   - No: pasa al paso 2.
 
-2. How many features vs samples?
-   - Features >> samples (e.g., text with TF-IDF): use linear kernel. High-dimensional data is often linearly separable. RBF adds complexity for no gain.
-   - Samples >> features (e.g., tabular data with 10-50 features): RBF kernel is the default choice.
+2. ¿Cuántas características frente a muestras?
+   - Características >> muestras (p. ej. texto con TF-IDF): usa kernel lineal. Los datos de alta dimensión suelen ser linealmente separables. RBF añade complejidad sin ganancia.
+   - Muestras >> características (p. ej. datos tabulares con 10-50 características): el kernel RBF es la opción por defecto.
 
-3. Is the decision boundary expected to be smooth?
-   - Smooth, continuous boundary: RBF kernel
-   - Polynomial-shaped boundary: polynomial kernel (start with degree 2 or 3)
-   - Domain knowledge suggests specific interaction terms: polynomial kernel with matching degree
+3. ¿Se espera que la frontera de decisión sea suave?
+   - Frontera suave y continua: kernel RBF
+   - Frontera de forma polinómica: kernel polinómico (empieza con grado 2 o 3)
+   - El conocimiento del dominio sugiere términos de interacción concretos: kernel polinómico con el grado correspondiente
 
-4. How large is the dataset?
-   - Under 10,000 samples: any kernel works, RBF is the safe default
-   - 10,000 to 100,000: linear kernel or LinearSVC (primal formulation, O(n) per epoch)
-   - Over 100,000: do not use kernel SVM. Switch to linear SVM, gradient boosting, or neural networks.
+4. ¿Cuán grande es el conjunto de datos?
+   - Menos de 10.000 muestras: cualquier kernel funciona, RBF es la opción segura por defecto
+   - De 10.000 a 100.000: kernel lineal o LinearSVC (formulación primal, O(n) por época)
+   - Más de 100.000: no uses SVM con kernel. Cambia a SVM lineal, gradient boosting o redes neuronales.
 
-5. Did you scale the features?
-   - SVMs require feature scaling. Always standardize (zero mean, unit variance) before fitting. Unscaled features distort the margin geometry.
+5. ¿Escalaste las características?
+   - Las SVM requieren escalado de características. Estandariza siempre (media cero, varianza unitaria) antes de ajustar. Las características sin escalar distorsionan la geometría del margen.
 
-## Kernel selection flowchart
+## Diagrama de flujo de selección de kernel
 
 ```
 Start
@@ -47,64 +47,64 @@ Features > 1000 or features >> samples?
             No  --> Linear kernel (kernel SVMs are O(n^2) to O(n^3))
 ```
 
-If RBF does not work well, try polynomial degree 2-3. If that fails, the problem may not be suited to SVMs.
+Si RBF no funciona bien, prueba polinómico de grado 2-3. Si eso falla, puede que el problema no se preste a SVM.
 
-## Tuning C (regularization)
+## Ajuste de C (regularización)
 
-C controls the penalty for misclassifications. It is inversely related to regularization strength.
+C controla la penalización por clasificaciones erróneas. Es inversamente proporcional a la fuerza de regularización.
 
-| C value | Effect | When to use |
+| Valor de C | Efecto | Cuándo usarlo |
 |---------|--------|-------------|
-| 0.001 - 0.01 | Wide margin, many violations allowed | Noisy data, want generalization |
-| 0.1 - 1.0 | Balanced | Good starting range |
-| 10 - 1000 | Narrow margin, few violations | Clean data, need high accuracy |
+| 0.001 - 0.01 | Margen ancho, se permiten muchas violaciones | Datos ruidosos, quieres generalización |
+| 0.1 - 1.0 | Equilibrado | Buen rango de partida |
+| 10 - 1000 | Margen estrecho, pocas violaciones | Datos limpios, necesitas alta exactitud |
 
-Tuning strategy:
-- Start with C=1.0
-- Search on a log scale: [0.001, 0.01, 0.1, 1, 10, 100, 1000]
-- Use cross-validation to pick the best value
-- If best C is at the edge of your range, extend the range in that direction
+Estrategia de ajuste:
+- Empieza con C=1.0
+- Busca en escala logarítmica: [0.001, 0.01, 0.1, 1, 10, 100, 1000]
+- Usa validación cruzada para elegir el mejor valor
+- Si el mejor C está en el borde de tu rango, amplía el rango en esa dirección
 
-## Tuning gamma (RBF kernel)
+## Ajuste de gamma (kernel RBF)
 
-Gamma controls how far the influence of a single training point reaches. It defines the width of the Gaussian.
+Gamma controla hasta dónde llega la influencia de un solo punto de entrenamiento. Define la anchura de la gaussiana.
 
-| gamma value | Effect | When to use |
+| Valor de gamma | Efecto | Cuándo usarlo |
 |-------------|--------|-------------|
-| Small (0.001) | Each point influences a large area. Smooth, simple boundary | Underfitting or few features |
-| Medium (auto: 1/n_features) | sklearn default. Reasonable starting point | General use |
-| Large (10+) | Each point influences only nearby points. Complex, wiggly boundary | Risk of overfitting |
+| Pequeño (0.001) | Cada punto influye en un área grande. Frontera suave y simple | Subajuste o pocas características |
+| Medio (auto: 1/n_features) | Valor por defecto de sklearn. Punto de partida razonable | Uso general |
+| Grande (10+) | Cada punto influye solo en puntos cercanos. Frontera compleja y ondulada | Riesgo de sobreajuste |
 
-Tuning strategy:
-- Start with gamma="scale" (1 / (n_features * X.var()), the sklearn default)
-- Search on a log scale: [0.001, 0.01, 0.1, 1, 10]
-- Low gamma + high C tends to overfit
-- High gamma + low C tends to underfit
+Estrategia de ajuste:
+- Empieza con gamma="scale" (1 / (n_features * X.var()), el valor por defecto de sklearn)
+- Busca en escala logarítmica: [0.001, 0.01, 0.1, 1, 10]
+- Gamma baja + C alta tiende a sobreajustar
+- Gamma alta + C baja tiende a subajustar
 
-## Joint C and gamma tuning
+## Ajuste conjunto de C y gamma
 
-C and gamma interact. Always tune them together, not independently.
+C y gamma interactúan. Ajústalos siempre juntos, no por separado.
 
-Recommended approach:
-1. Coarse grid search: C in [0.01, 0.1, 1, 10, 100], gamma in [0.001, 0.01, 0.1, 1, 10] (25 combos)
-2. Find the best region
-3. Fine grid search around the best region (e.g., C in [5, 10, 20, 50], gamma in [0.05, 0.1, 0.2])
-4. Use 5-fold cross-validation throughout
+Enfoque recomendado:
+1. Búsqueda en cuadrícula gruesa: C en [0.01, 0.1, 1, 10, 100], gamma en [0.001, 0.01, 0.1, 1, 10] (25 combinaciones)
+2. Encuentra la mejor región
+3. Búsqueda en cuadrícula fina alrededor de la mejor región (p. ej. C en [5, 10, 20, 50], gamma en [0.05, 0.1, 0.2])
+4. Usa validación cruzada de 5 folds en todo el proceso
 
-## Common mistakes
+## Errores comunes
 
-- Using RBF kernel on high-dimensional sparse data (linear is better and 100x faster)
-- Forgetting to scale features (the single most common SVM mistake)
-- Setting C too high on noisy data (memorizes noise instead of learning the boundary)
-- Using kernel SVM on datasets over 50k samples (training time is prohibitive)
-- Not tuning C and gamma together (they compensate for each other)
-- Defaulting to polynomial degree 5+ (overfits aggressively, try 2 or 3 first)
+- Usar kernel RBF con datos dispersos de alta dimensión (el lineal es mejor y 100 veces más rápido)
+- Olvidar escalar las características (el error más común con SVM)
+- Fijar C demasiado alta en datos ruidosos (memoriza el ruido en lugar de aprender la frontera)
+- Usar SVM con kernel en conjuntos de datos de más de 50k muestras (el tiempo de entrenamiento es prohibitivo)
+- No ajustar C y gamma juntos (se compensan entre sí)
+- Quedarte por defecto con polinómico de grado 5+ (sobreajusta con agresividad, prueba primero 2 o 3)
 
-## Quick reference
+## Referencia rápida
 
-| Kernel | When to use | Key parameters | Training complexity |
+| Kernel | Cuándo usarlo | Parámetros clave | Complejidad de entrenamiento |
 |--------|------------|----------------|-------------------|
-| Linear | Text/TF-IDF, many features, large data | C only | O(n) per epoch |
-| RBF | General-purpose, under 10k samples | C, gamma | O(n^2) to O(n^3) |
-| Polynomial | Known polynomial relationships | C, degree, coef0 | O(n^2) to O(n^3) |
-| Sigmoid | Rarely useful (equivalent to two-layer neural net) | C, gamma, coef0 | O(n^2) to O(n^3) |
+| Lineal | Texto/TF-IDF, muchas características, datos grandes | Solo C | O(n) por época |
+| RBF | Uso general, menos de 10k muestras | C, gamma | O(n^2) a O(n^3) |
+| Polinómico | Relaciones polinómicas conocidas | C, degree, coef0 | O(n^2) a O(n^3) |
+| Sigmoid | Rara vez útil (equivale a una red neuronal de dos capas) | C, gamma, coef0 | O(n^2) a O(n^3) |

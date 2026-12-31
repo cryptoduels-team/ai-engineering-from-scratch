@@ -198,11 +198,11 @@ test('the Spanish poster carries no English residuals', () => {
   const spanish = [
     'Conceptos y términos', 'Tareas y comandos', 'Código anotado', 'Diagramas',
     'Valores por defecto y números', 'Solución de problemas', 'Preguntas y consejos',
-    'Clave de colores', 'salida de la propagación hacia',
-    'regla de la cadena llena los', 'licencia MIT', 'Lección 03.03',
+    'Clave de colores', 'resultado del paso hacia',
+    'calcula gradientes con la regla', 'licencia MIT', 'Lección 03.03',
     'Clic para copiar', 'Copiar código',
     'Herramientas de decisión, cambios y tutoriales',
-    'Delegación, aislamiento y trinquetes de retroalimentación',
+    'Delegación, aislamiento y mejora continua',
   ];
   for (const text of spanish) assert.ok(page.html.includes(text), `missing Spanish text: ${text}`);
 });
@@ -263,7 +263,7 @@ test('lesson and phase pages learn which topics cover them', () => {
   const rewrites = new Map(vercel.rewrites.map(rule => [rule.source, rule.destination]));
   assert.equal(rewrites.get('/cheatsheets'), '/cheatsheets/index.html');
   assert.equal(rewrites.get('/cheatsheets/:topic([a-z0-9-]+)'), '/cheatsheets/:topic.html');
-  assert.ok(vercel.functions && JSON.stringify(vercel.functions).includes('site/cheatsheet-map.json'));
+  assert.ok(path.matchesGlob('site/cheatsheet-map.json', vercel.functions['api/lesson.js'].includeFiles));
 });
 
 test('search covers every table row and term', () => {
@@ -272,6 +272,11 @@ test('search covers every table row and term', () => {
   assert.equal(index.length, built.topics.length);
   for (const topic of built.topics) {
     const entry = index.find(item => item.i === topic.id);
+    const page = built.pages.find(item => item.file === topic.id + '.html');
+    const ids = [...page.html.matchAll(/<section class="cs-block[^>]*id="([^"]+)"/g)].map(match => match[1]);
+    // The print layout can place blocks on a different page from their source order.
+    assert.deepEqual([...entry.b].sort(), ids.sort(), topic.id);
+    assert.ok(page.html.includes('<span>Fuente: ' + topic.hash + '</span>'), topic.id);
     const rows = topic.blocks.filter(block => block.rows).reduce((sum, block) => sum + block.rows.length, 0);
     assert.ok(entry.r.length >= rows, topic.id);
     for (const row of entry.r) assert.ok(topic.blocks[row[2]] && entry.b[row[2]] === topic.blocks[row[2]].id);
@@ -290,13 +295,31 @@ test('the search index stays small and still finds flags in long cells', () => {
 test('the print edition carries the attribution and renders math ahead of time', () => {
   const built = sheets.buildCheatsheets({ edition: '2026-10-01' });
   const html = sheets.printHtml(built);
+  assert.match(built.pages[0].html, /placeholder="fracción de memoria, máscara causal, presupuesto"/);
+  const search = JSON.parse(built.search);
+  const titles = require('../i18n/es/site/cheatsheets-titles.json');
+  const originals = new Map(sheets.loadTopics(root, { preferSpanish: false }).map(t => [t.id, t]));
+  for (const topic of sheets.loadTopics()) {
+    const title = titles[topic.title];
+    const subtitle = titles[originals.get(topic.id).subtitle];
+    assert.equal(topic.subtitle, subtitle, topic.id);
+    const renderedSubtitle = '<p class="cs-sub">' + subtitle.replaceAll('&', '&amp;') + '</p>';
+    assert.ok(html.includes(renderedSubtitle), topic.id);
+    assert.equal(search.find(item => item.i === topic.id).t, title, topic.id);
+    const page = built.pages.find(item => item.file === topic.id + '.html');
+    assert.ok(page.html.includes(renderedSubtitle), topic.id);
+    assert.ok(page.html.includes('<title>' + title.replaceAll('&', '&amp;') + ' - Hoja de referencia'), topic.id);
+    assert.ok(html.includes('<h1>' + title.replaceAll('&', '&amp;') + '</h1>'), topic.id);
+  }
+  assert.match(html, /<h1>Hojas de referencia<\/h1>/);
+  assert.match(html, /Acerca de esta edición/);
   assert.match(html, /<meta name="author" content="Rohit Ghumare">/);
-  assert.match(html, /<meta name="subject" content="[^"]+edition 2026-10-01">/);
+  assert.match(html, /<meta name="subject" content="[^"]+edición 2026-10-01">/);
   assert.match(html, /<meta name="keywords" content="[^"]+">/);
-  assert.match(html, /class="cs-cover-copy">© 2026 Rohit Ghumare · MIT license</);
+  assert.match(html, /class="cs-cover-copy">© 2026 Rohit Ghumare · licencia MIT</);
   const printer = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'print_cheatsheets.js'), 'utf8');
   assert.match(printer, /querySelector\('\.cs-cover-copy'\)/);
-  assert.match(html, /Keep this page and the copyright line with them/);
+  assert.match(html, /Conserva esta página y el aviso de derechos de autor/);
   const fake = { renderToString: (tex, options) => `<span class="katex">${options.displayMode ? 'D' : 'I'}:${tex}</span>` };
   const rendered = sheets.prerenderMath('<head></head><span class="math-inline" data-math="inline">a &lt; b</span>', fake);
   assert.match(rendered, /katex\.min\.css/);

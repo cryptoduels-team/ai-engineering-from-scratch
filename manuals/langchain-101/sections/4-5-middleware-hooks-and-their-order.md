@@ -1,6 +1,6 @@
 # Middleware: hooks y su orden
 
-> Un middleware tiene seis hooks, los cuatro hooks de nodo se vuelven nodos del grafo, y los hooks `before_*` corren en orden de lista mientras que los hooks `after_*` corren en reversa.
+> Un middleware tiene seis hooks, los cuatro hooks de nodo se vuelven nodos del grafo, y los hooks `before_*` corren en orden de lista y los `after_*` en reversa.
 
 Agregas un middleware de logging y un middleware de redacción a un agente. El log muestra el texto redactado en la entrada y el texto crudo en la salida. El orden de la lista `middleware` hizo eso, y funciona en dos direcciones.
 
@@ -16,12 +16,12 @@ Al terminar esta sección puedes escribir un middleware y decir dónde corre cad
 
 | Hook | Tipo | Cuándo corre | Devuelve |
 |---|---|---|---|
-| `before_agent` | nodo | una vez, al inicio de cada run | una update de estado o `None` |
+| `before_agent` | nodo | una vez, al inicio de cada ejecución | una update de estado o `None` |
 | `before_model` | nodo | antes de cada llamada al modelo | una update de estado o `None` |
 | `wrap_model_call` | wrap | alrededor de cada llamada al modelo, dentro del nodo `model` | un `ModelResponse`, un `AIMessage` o un `ExtendedModelResponse` |
 | `after_model` | nodo | después de cada llamada al modelo | una update de estado o `None` |
 | `wrap_tool_call` | wrap | alrededor de cada llamada a herramienta, dentro del nodo `tools` | un `ToolMessage` o un `Command` |
-| `after_agent` | nodo | una vez, al final de cada run | una update de estado o `None` |
+| `after_agent` | nodo | una vez, al final de cada ejecución | una update de estado o `None` |
 
 Cada hook tiene un gemelo async con una `a` delante, como `abefore_model`. Un middleware con solo un `wrap_model_call` sync lanza `NotImplementedError` cuando el agente corre bajo `ainvoke` {{code libs/langchain_v1/langchain/agents/middleware/types.py}}. Un middleware también puede declarar `tools` y un `state_schema`, y `create_agent` agrega ambos al agente.
 
@@ -83,7 +83,7 @@ note: Cortado a las aristas after_model.
   "model -> C.after_model",
 ```
 
-`A.after_model` es el último hook de nodo después del modelo. Sus tres aristas van a `tools`, al final a través de `C.after_agent`, o de vuelta a `A.before_model` para un jump. Después de `tools`, el bucle vuelve a `A.before_model`, así que los hooks `before_agent` corren una vez por cada run.
+`A.after_model` es el último hook de nodo después del modelo. Sus tres aristas van a `tools`, al final a través de `C.after_agent`, o de vuelta a `A.before_model` para un jump. Después de `tools`, el bucle vuelve a `A.before_model`, así que los hooks `before_agent` corren una vez por cada ejecución.
 
 [La figura](#fig-4-5b) dibuja el mismo grafo a partir de su texto de Mermaid. Los hooks before corren hacia abajo hasta `model`, y los hooks after corren hacia abajo hasta el final en orden inverso.
 
@@ -143,7 +143,7 @@ Tres reglas dan este orden, y [la figura](#fig-4-5) las dibuja:
 id: fig-4-5
 kind: flow
 title: el orden de hooks de tres middlewares
-claim: Los hooks de nodo corren A, B, C antes del modelo y C, B, A después de él, y los hooks wrap se anidan con A como la capa externa.
+claim: Los hooks de nodo corren A, B, C antes del modelo y C, B, A después, y los hooks wrap se anidan con A como capa externa.
 caption: Lee la traza de izquierda a derecha. Cada punto es un hook de nodo en el carril A, B o C, y cada barra es un hook wrap desde enter hasta exit. Las fases numeradas tienen su clave debajo de la traza, y la fila de abajo son las aristas alrededor del nodo del modelo. De capture/out/09-middleware-order.txt.
 ```
 
@@ -155,7 +155,7 @@ Pon un middleware primero cuando deba ver el request crudo y la respuesta final.
 
 El orden inverso de `after_model` tiene un costo. Un middleware que fija `jump_to` desde `after_model` corre antes que los hooks `after_model` de cada middleware delante de él. Si uno de ellos es `HumanInTheLoopMiddleware`, el jump puede saltarse la revisión. El otro orden también falló en modo batched: una llamada rechazada corrió de todos modos. [La sección 6.5](#s-human-in-the-loop-batched-and-per-call) muestra ambos casos, como reporta el issue langchain#40492, y el modo per-call fue seguro en ambos órdenes {{issue langchain#40492}}. La página de human in the loop dice listar `HumanInTheLoopMiddleware` antes que los middlewares de retry y error {{docs oss/python/langchain/human-in-the-loop}}.
 
-**jump_to:** una clave que un hook de nodo devuelve para mover el run a `model`, `tools` o `end`. Un hook puede usarla solo cuando declara los destinos con `hook_config(can_jump_to=...)` o la opción `can_jump_to` de un decorador.
+**jump_to:** una clave que un hook de nodo devuelve para mover la ejecución a `model`, `tools` o `end`. Un hook puede usarla solo cuando declara los destinos con `hook_config(can_jump_to=...)` o la opción `can_jump_to` de un decorador.
 
 ## Los nombres deben ser únicos
 

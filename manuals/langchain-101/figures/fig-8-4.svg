@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 452" role="img" aria-labelledby="fig-8-4-title fig-8-4-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-8-4-title">Dónde la entrada cruza al código, por default y con el setting</title>
-  <desc id="fig-8-4-desc">Cuatro filas, cada una va de una entrada a la izquierda a dos resultados a la derecha: el resultado default en rosa y el resultado con un setting en violeta. Una fila de checkpoint de SqliteSaver editada que nombra una clase hace que get_state construya la clase, y LANGGRAPH_STRICT_MSGPACK=true devuelve los campos crudos. Un user id de asterisco hace que list_namespaces liste a todos los users, mientras que search con el mismo prefijo devuelve solo un user. Una revisión batched deja que una edición de send_email en delete_file corra delete_file, y la revisión por call lanza ValidationError. Un agent dentro de tracing_context con enabled local envía requests a api.smith.langchain.com, y enabled False no envía ninguna run, solo un GET /info.</desc>
+  <title id="fig-8-4-title">Dónde la entrada cruza al código, por defecto y con el setting</title>
+  <desc id="fig-8-4-desc">Cuatro filas, cada una va de una entrada a la izquierda a dos resultados a la derecha: el resultado por defecto en rosa y el resultado con un ajuste en violeta. Una fila de checkpoint de SqliteSaver editada que nombra una clase hace que get_state construya la clase, y LANGGRAPH_STRICT_MSGPACK=true devuelve los campos crudos. Un user id de asterisco hace que list_namespaces liste a todos los usuarios, mientras que search con el mismo prefijo devuelve solo un usuario. Una revisión batched deja que una edición de send_email en delete_file corra delete_file, y la revisión por llamada lanza ValidationError. Un agente dentro de tracing_context con enabled local envía peticiones a api.smith.langchain.com, y enabled False no envía ninguna ejecución, solo un GET /info.</desc>
   <defs><marker id="fig-8-4-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker><marker id="fig-8-4-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
   <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">LA ENTRADA</text>
-  <text x="300" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">EL DEFAULT, LUEGO EL CAMBIO</text>
+  <text x="300" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">POR DEFECTO, LUEGO EL CAMBIO</text>
   <rect x="20" y="34" width="252" height="76" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="32" y="59.75" font-size="12.5" font-weight="700">fila de checkpoint con clase</text>
   <text x="32" y="77.05" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una fila de SqliteSaver editada,</text>
@@ -44,6 +44,6 @@
   <text x="312" y="384.45" font-size="11.5" font-weight="700">enabled=False: ninguna run enviada</text>
   <path d="M272 339 H299" fill="none" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.2" stroke-dasharray="5 4" stroke-linejoin="round" marker-end="url(#fig-8-4-head-rose)"/>
   <path d="M272 381 H299" fill="none" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#fig-8-4-head-ink)"/>
-  <text x="20" y="428" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Rosa: el resultado con el default. Violeta: el resultado después del cambio.</text>
-  <text x="20" y="444" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada resultado es una run grabada en el Mac o en el guest servidor x86, o un capture del kit.</text>
+  <text x="20" y="428" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Rosa: el resultado por defecto. Violeta: el resultado después del cambio.</text>
+  <text x="20" y="444" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada resultado es una ejecución grabada en el Mac o en el guest servidor x86, o una captura del kit.</text>
 </svg>

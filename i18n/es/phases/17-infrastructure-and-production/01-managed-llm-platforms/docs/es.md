@@ -28,7 +28,7 @@ Esta lección traza las tres apuestas, la brecha de latencia, la brecha de FinOp
 
 **AWS Bedrock** — el marketplace. Claude (Anthropic), Llama (Meta), Titan (primera parte de AWS), Stability (imagen), Cohere (embeddings), Mistral, más subcatálogos de imagen y de embeddings. Una API, una superficie de IAM, una exportación a CloudWatch. La apuesta de Bedrock es que los clientes quieren opcionalidad más de lo que quieren un único modelo.
 
-**Azure OpenAI** — la alianza exclusiva. Obtienes GPT-4 / 4o / 5 / o-series, DALL·E, Whisper y fine-tuning de modelos de OpenAI en centros de datos de Azure. Ningún modelo fuera de OpenAI en el catálogo de "Azure OpenAI Service" — esos van a Azure AI Foundry (producto aparte). La apuesta de Azure es que OpenAI sigue siendo la frontera y que los clientes quieren controles empresariales sobre esa relación concreta.
+**Azure OpenAI** — la alianza exclusiva. Obtienes GPT-4 / 4o / 5 / o-series, DALL·E, Whisper y ajuste fino de modelos de OpenAI en centros de datos de Azure. Ningún modelo fuera de OpenAI en el catálogo de "Azure OpenAI Service" — esos van a Azure AI Foundry (producto aparte). La apuesta de Azure es que OpenAI sigue siendo la frontera y que los clientes quieren controles empresariales sobre esa relación concreta.
 
 **Vertex AI** — Gemini primero, todo lo demás después. Gemini 1.5 / 2.0 / 2.5 Flash y Pro, más Model Garden (de terceros). La apuesta de Vertex es el contexto largo multimodal — el contexto de 1M de tokens de Gemini es el diferenciador.
 
@@ -64,7 +64,7 @@ El patrón que adoptan los equipos que funcionan: mínimo de dos proveedores par
 
 ### Residencia de datos, BAAs y sectores regulados
 
-Bedrock: BAAs en la mayoría de las regiones; endpoints de VPC; guardrails. El valor por defecto típico en fintech.
+Bedrock: BAAs en la mayoría de las regiones; endpoints de VPC; salvaguardas. El valor por defecto típico en fintech.
 Azure OpenAI: HIPAA, SOC 2, ISO 27001; residencia de datos en la UE; el valor por defecto para entornos regulados de empresa.
 Vertex: HIPAA, GDPR, residencia de datos por región; el stack de cumplimiento de Google Cloud.
 
@@ -117,6 +117,6 @@ Esta lección produce `outputs/skill-managed-platform-picker.md`. Dado un perfil
 - [Precios de AWS Bedrock](https://aws.amazon.com/bedrock/pricing/) — tarifario oficial y precios de Provisioned Throughput.
 - [Precios de Azure OpenAI Service](https://azure.microsoft.com/en-us/pricing/details/azure-openai/) — economía de las PTU y tarifarios.
 - [Precios de Vertex AI Generative AI](https://cloud.google.com/vertex-ai/generative-ai/pricing) — niveles de Gemini y recargos del Model Garden.
-- [LLM Leaderboard de Artificial Analysis](https://artificialanalysis.ai/) — benchmarks continuos de latencia y throughput entre proveedores.
+- [LLM Leaderboard de Artificial Analysis](https://artificialanalysis.ai/) — benchmarks continuos de latencia y rendimiento entre proveedores.
 - [The AI Journal — Guía CTO de AWS Bedrock vs Azure OpenAI 2026](https://theaijournal.co/2026/03/aws-bedrock-vs-azure-openai/) — marco de decisión empresarial.
 - [Finout — Bedrock vs Vertex vs Azure FinOps](https://www.finout.io/blog/bedrock-vs.-vertex-vs.-azure-cognitive-a-finops-comparison-for-ai-spend) — la mecánica de la atribución, lado a lado.

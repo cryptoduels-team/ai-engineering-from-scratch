@@ -4,10 +4,10 @@
 >
 > **Nota de especificación (2026-07-28):** Dynamic Client Registration está deprecado en favor de Client ID Metadata Documents. DCR sigue siendo un mecanismo de compatibilidad. Cuando se usa, el cliente declara el `application_type` correcto. Un cliente valida el valor `iss` RFC 9207 cuando está presente y nunca reutiliza credenciales entre emisores de servidores de autorización.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 13 · 16 (máquina de estados OAuth 2.1), Fase 13 · 17 (pasarelas)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 13 · 16 (máquina de estados OAuth 2.1), Fase 13 · 17 (pasarelas)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 

@@ -15,7 +15,7 @@ const rows = [
     y: 34,
     decides: 'decide: quién entra, a qué hosts llega un actor, un header inyectado',
     kicker: 'A · el dataplane de Substrate, a tu elección',
-    note: 'ate-setup --atenet-dataplane=agentgateway. En idle: 38 MB en 2 containers. Envoy: 91 MB en 5.',
+    note: 'ate-setup --atenet-dataplane=agentgateway. En reposo: 38 MB en 2 contenedores. Envoy: 91 MB en 5.',
     boxes: [
       { hue: 'olive', title: 'client', sub: 'mTLS client' },
       { hue: 'indigo', title: 'atenet-router', sub: 'agentgateway' },
@@ -54,7 +54,7 @@ const rows = [
 module.exports = figure('fig-7-2', {
   height: 432,
   title: 'Tres lugares donde agentgateway puede sentarse junto a Substrate',
-  desc: `Tres filas. Fila A: agentgateway es el proxy en atenet-router y atenet-egress cuando instalas Substrate con el dataplane agentgateway. Fila B: la distribución kagent instala los mismos dos proxies y no tiene opción Envoy. Fila C: un agentgateway aparte es un model gateway al que el actor llega vía una egress rule, y ese gateway elige el modelo. En nuestra run con dos mock backends, una petición en una conexión TLS interceptada nueva tomó ${fresh[0]} milisegundos en el dataplane agentgateway y ${fresh[1]} en Envoy, y una petición en una conexión reusada tomó ${reused[0]} y ${reused[1]} milisegundos.`,
+  desc: `Tres filas. Fila A: agentgateway es el proxy en atenet-router y atenet-egress cuando instalas Substrate con el dataplane agentgateway. Fila B: la distribución kagent instala los mismos dos proxy y no tiene opción Envoy. Fila C: un agentgateway aparte es un model gateway al que el actor llega vía una egress rule, y ese gateway elige el modelo. En nuestra run con dos mock backends, una petición en una conexión TLS interceptada nueva tomó ${fresh[0]} milisegundos en el dataplane agentgateway y ${fresh[1]} en Envoy, y una petición en una conexión reusada tomó ${reused[0]} y ${reused[1]} milisegundos.`,
 }, f => {
   for (const row of rows) {
     f.kicker(20, row.y - 10, row.kicker);

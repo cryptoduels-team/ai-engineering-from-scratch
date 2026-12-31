@@ -1,48 +1,48 @@
-# Semantic Notes Search
+# Búsqueda semántica en notas
 
-Local notes search explaining each match and showing when aliases help or harm.
+Búsqueda local de notas que explica cada coincidencia y muestra cuándo los alias ayudan o perjudican.
 
-Orchard operators type café with different Unicode encodings. Apply case folding and NFC normalization to both text and alias keys so equivalent spellings share tokens. An alias is one explicit lexical substitution.
+Los operadores de Orchard escriben café con codificaciones Unicode distintas. Aplica plegado de mayúsculas y normalización NFC tanto al texto como a las claves de alias para que las grafías equivalentes compartan tokens. Un alias es una sustitución léxica explícita.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendizaje
 
-[Data management](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Retrieval augmented generation](../../phases/11-llm-engineering/06-rag/docs/en.md). Language foundation: [Python data structures](https://docs.python.org/3/tutorial/datastructures.html).
+[Gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Generación aumentada por recuperación](../../phases/11-llm-engineering/06-rag/docs/en.md). Base del lenguaje: [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html).
 
-Use Python 3.10+ and its standard library. POSIX is required where the project uses file locks or process-group supervision.
+Usa Python 3.10+ y su biblioteca estándar. Se requiere POSIX donde el proyecto usa bloqueos de archivo o supervisión de grupos de procesos.
 
 ```bash
 python3 scripts/project_test.py semantic-notes-search --init learning-artifacts/semantic-notes-search
 python3 scripts/project_test.py semantic-notes-search --stage 1 --path learning-artifacts/semantic-notes-search
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Normalize notes without losing identity](stages/01-normalize-notes/docs/en.md)
-2. [Weight terms by document rarity](stages/02-weight-the-index/docs/en.md)
-3. [Rank queries with a stable tie rule](stages/03-rank-queries/docs/en.md)
-4. [Measure retrieval before adding embeddings](stages/04-measure-recall/docs/en.md)
+1. [Normaliza las notas sin perder identidad](stages/01-normalize-notes/docs/en.md)
+2. [Pondera los términos por rareza en los documentos](stages/02-weight-the-index/docs/en.md)
+3. [Ordena las consultas con una regla de desempate estable](stages/03-rank-queries/docs/en.md)
+4. [Mide la recuperación antes de agregar embeddings](stages/04-measure-recall/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Reemplaza las rutas de muestra por tus propios archivos.
 
 ```bash
 python3 learning-artifacts/semantic-notes-search/cli.py projects/semantic-notes-search/examples/notes "release replicas" --aliases projects/semantic-notes-search/examples/aliases.json --out matches.json
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/semantic-notes-search` with `projects/semantic-notes-search/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, reemplaza `learning-artifacts/semantic-notes-search` por `projects/semantic-notes-search/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-This is an explainable lexical TF-IDF baseline with explicit aliases, not a learned embedding model. The title preserves the project route; every match exposes its lexical terms. The folder reader accepts bounded UTF-8 markdown and rejects symlink files.
+Esta es una línea base léxica TF-IDF explicable con alias explícitos, no un modelo de embeddings entrenado. El título conserva la ruta del proyecto; cada coincidencia expone sus términos léxicos. El lector de carpetas acepta Markdown UTF-8 acotado y rechaza archivos de enlace simbólico.
 
 ```bash
 python3 scripts/project_test.py semantic-notes-search --all --solution --strict
 python3 scripts/project_test.py semantic-notes-search --all --path learning-artifacts/semantic-notes-search --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y pruebas publicados son evidencia de regresión, no una certificación de producción ni un benchmark no visto.
 
-## Primary references
+## Referencias principales
 
-- [Mechanism and API reference](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html)
+- [Referencia del mecanismo y de la API](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html)

@@ -2,10 +2,10 @@
 
 > Una implementación rápida aumenta la penalización por elegir el problema equivocado. Da forma al resultado primero para que la velocidad apunte en la dirección correcta.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Ninguno
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Ninguno
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -37,11 +37,11 @@ Esa frase puede satisfacerse con software, un runbook, una reparación de datos 
 
 ```mermaid
 flowchart LR
-  U[User and situation] --> C[Current behavior]
-  C --> O[Desired outcome]
-  O --> K[Constraints]
-  K --> N[Non-goals]
-  N --> E[Evidence question]
+  U[Usuario y situación] --> C[Comportamiento actual]
+  C --> O[Resultado deseado]
+  O --> K[Restricciones]
+  K --> N[No objetivos]
+  N --> E[Pregunta de evidencia]
 ```
 
 ## Detectar la filtración de la solución

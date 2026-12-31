@@ -12,17 +12,17 @@
 - Implementar la caché KV para eliminar el cómputo redundante durante la generación autorregresiva de tokens
 - Explicar las fases de prefill y decode de la inferencia de LLMs y por qué cada una tiene cuellos de botella distintos (limitada por cómputo vs limitada por memoria)
 - Implementar batching continuo y los conceptos de PagedAttention para maximizar la utilización de la GPU bajo solicitudes concurrentes
-- Comparar las técnicas de optimización de inferencia (caché KV, decodificación especulativa, flash attention) y sus compromisos entre throughput y latencia
+- Comparar las técnicas de optimización de inferencia (caché KV, decodificación especulativa, flash attention) y sus compromisos entre rendimiento y latencia
 
 ## El problema
 
-Despliegas Llama 3 70B en 4 GPUs A100. Un solo usuario obtiene ~50 tokens por segundo. Se siente rápido. Luego 100 usuarios acceden al endpoint simultáneamente. El throughput cae a 3 tokens/segundo/usuario. Tu factura GPU de $25,000/mes sirve respuestas más despacio de lo que escribe una persona.
+Despliegas Llama 3 70B en 4 GPUs A100. Un solo usuario obtiene ~50 tokens por segundo. Se siente rápido. Luego 100 usuarios acceden al endpoint simultáneamente. El rendimiento cae a 3 tokens/segundo/usuario. Tu factura GPU de $25,000/mes sirve respuestas más despacio de lo que escribe una persona.
 
 El modelo en sí no cambia entre 1 usuario y 100 usuarios. Mismos pesos, misma arquitectura, mismas matemáticas. Lo que cambia es cómo programas el trabajo. La inferencia ingenua desperdicia más del 90% del cómputo de GPU disponible. Un usuario que espera el token 47 mantiene ocupado un slot completo del batch mientras el bus de memoria de la GPU permanece inactivo entre matmuls. Mientras tanto, el prompt de 2,000 tokens de un usuario nuevo podría llenar ese tiempo muerto con cómputo útil.
 
 Esto no es un problema de escalado. Es un problema de planificación. Las técnicas de esta lección — caché KV, batching continuo, PagedAttention, decodificación especulativa, caché de prefijos — son las que separan un $25k/month inference bill from a $5k/mes que sirve el mismo tráfico.
 
-vLLM sirviendo Llama 3 70B en 4xA100-80GB alcanza ~50 tokens/segundo/usuario con baja concurrencia, y sostiene 15-25 TPS/usuario con 100 solicitudes concurrentes mediante batching continuo y PagedAttention. Sin estas optimizaciones, el mismo hardware sirve 5 TPS/usuario a esa concurrencia. Mismas GPUs, mismo modelo, 4x el throughput.
+vLLM sirviendo Llama 3 70B en 4xA100-80GB alcanza ~50 tokens/segundo/usuario con baja concurrencia, y sostiene 15-25 TPS/usuario con 100 solicitudes concurrentes mediante batching continuo y PagedAttention. Sin estas optimizaciones, el mismo hardware sirve 5 TPS/usuario a esa concurrencia. Mismas GPUs, mismo modelo, 4x el rendimiento.
 
 ## El concepto
 
@@ -36,14 +36,14 @@ Cada solicitud de inferencia de LLM tiene dos fases distintas.
 
 ```mermaid
 graph LR
-    subgraph "Prefill (compute-bound)"
-        P1["All prompt tokens"] --> P2["Parallel attention"]
-        P2 --> P3["Full matmul utilization"]
+    subgraph "Prefill (ligado a cómputo)"
+        P1["Todos los tokens del prompt"] --> P2["Atención paralela"]
+        P2 --> P3["Aprovechamiento completo del matmul"]
     end
 
-    subgraph "Decode (memory-bound)"
-        D1["One token at a time"] --> D2["Sequential generation"]
-        D2 --> D3["Waiting on memory reads"]
+    subgraph "Decode (ligado a memoria)"
+        D1["Un token a la vez"] --> D2["Generación secuencial"]
+        D2 --> D3["Esperando lecturas de memoria"]
     end
 
     P3 --> D1
@@ -52,7 +52,7 @@ graph LR
 La **relación ops:byte** (también llamada intensidad aritmética) captura este compromiso. Mide cuántas operaciones realizas por cada byte cargado desde la memoria.
 
 ```
-ops:byte ratio = FLOPs per token / bytes read from memory
+ops:byte = FLOPs por token / bytes leídos de memoria
 ```
 
 Durante el prefill con un batch de 4,096 tokens, realizas ~4,096 operaciones de multiplicación-acumulación por cada peso cargado. La relación es alta — estás limitado por cómputo. Durante el decode con tamaño de batch 1, realizas ~1 operación por peso cargado. La relación es baja — estás limitado por memoria.
@@ -67,16 +67,16 @@ La caché KV almacena las proyecciones de key y value de todos los tokens anteri
 
 ```mermaid
 graph TD
-    subgraph "Without KV Cache"
-        A1["Token 5: recompute K,V for tokens 1-4"]
-        A2["Token 6: recompute K,V for tokens 1-5"]
-        A3["Token 7: recompute K,V for tokens 1-6"]
+    subgraph "Sin caché KV"
+        A1["Token 5: recalcula K,V de los tokens 1-4"]
+        A2["Token 6: recalcula K,V de los tokens 1-5"]
+        A3["Token 7: recalcula K,V de los tokens 1-6"]
     end
 
-    subgraph "With KV Cache"
-        B1["Token 5: compute K5,V5, read K1-4,V1-4 from cache"]
-        B2["Token 6: compute K6,V6, read K1-5,V1-5 from cache"]
-        B3["Token 7: compute K7,V7, read K1-6,V1-6 from cache"]
+    subgraph "Con caché KV"
+        B1["Token 5: calcula K5,V5, lee K1-4,V1-4 de la caché"]
+        B2["Token 6: calcula K6,V6, lee K1-5,V1-5 de la caché"]
+        B3["Token 7: calcula K7,V7, lee K1-6,V1-6 de la caché"]
     end
 ```
 
@@ -89,9 +89,9 @@ KV cache size = 2 * num_layers * num_kv_heads * head_dim * seq_len * bytes_per_p
 Para Llama 3 70B (80 capas, 8 KV heads con GQA, head_dim=128, BF16):
 
 ```
-per token: 2 * 80 * 8 * 128 * 2 bytes = 327,680 bytes = 320 KB
-at 4,096 tokens: 320 KB * 4,096 = 1.28 GB
-at 128K tokens: 320 KB * 131,072 = 40 GB
+por token: 2 * 80 * 8 * 128 * 2 bytes = 327,680 bytes = 320 KB
+con 4,096 tokens: 320 KB * 4,096 = 1.28 GB
+con 128K tokens: 320 KB * 131,072 = 40 GB
 ```
 
 Una sola conversación con contexto de 128K para Llama 3 70B consume 40 GB de caché KV — la mitad de la memoria de una A100. Con 100 usuarios concurrentes a 4K tokens cada uno, solo la caché KV requiere 128 GB. Por eso la gestión de la caché KV es el reto central de la optimización de inferencia.
@@ -105,27 +105,27 @@ El batching continuo (también llamado batching a nivel de iteración) inserta n
 ```mermaid
 sequenceDiagram
     participant GPU
-    participant R1 as Request 1 (50 tokens)
-    participant R2 as Request 2 (10 tokens)
-    participant R3 as Request 3 (30 tokens)
-    participant R4 as Request 4 (waiting)
+    participant R1 as Solicitud 1 (50 tokens)
+    participant R2 as Solicitud 2 (10 tokens)
+    participant R3 as Solicitud 3 (30 tokens)
+    participant R4 as Solicitud 4 (en espera)
 
-    Note over GPU: Static batching
-    GPU->>R1: Process batch [R1, R2, R3]
-    Note over R2: R2 done at step 10
-    Note over R2: Wasting 40 steps...
-    Note over R3: R3 done at step 30
-    Note over R3: Wasting 20 steps...
-    GPU->>R4: Finally start R4 at step 50
+    Note over GPU: Batching estático
+    GPU->>R1: Procesa el lote [R1, R2, R3]
+    Note over R2: R2 termina en el paso 10
+    Note over R2: Desperdicia 40 pasos...
+    Note over R3: R3 termina en el paso 30
+    Note over R3: Desperdicia 20 pasos...
+    GPU->>R4: Por fin arranca R4 en el paso 50
 
-    Note over GPU: Continuous batching
-    GPU->>R1: Process batch [R1, R2, R3]
-    Note over R2: R2 done at step 10
-    GPU->>R4: Insert R4 at step 11
-    Note over R3: R3 done at step 30
+    Note over GPU: Batching continuo
+    GPU->>R1: Procesa el lote [R1, R2, R3]
+    Note over R2: R2 termina en el paso 10
+    GPU->>R4: Inserta R4 en el paso 11
+    Note over R3: R3 termina en el paso 30
 ```
 
-La mejora del throughput depende de cuánto varían las longitudes de salida. Con longitudes uniformes, el batching continuo se equipara al batching estático. Con longitudes variables (el caso común), el batching continuo puede entregar un throughput 2-5x mayor porque los slots de la GPU nunca quedan vacíos.
+La mejora del rendimiento depende de cuánto varían las longitudes de salida. Con longitudes uniformes, el batching continuo se equipara al batching estático. Con longitudes variables (el caso común), el batching continuo puede entregar un rendimiento 2-5x mayor porque los slots de la GPU nunca quedan vacíos.
 
 ### PagedAttention
 
@@ -135,18 +135,18 @@ PagedAttention (de vLLM) aplica memoria virtual al estilo de los sistemas operat
 
 ```mermaid
 graph TD
-    subgraph "Contiguous allocation"
-        C1["Request A: 2GB block"]
-        C2["[free: 0.5GB]"]
-        C3["Request B: 1GB block"]
-        C4["[free: 1.5GB -- but fragmented]"]
+    subgraph "Asignación contigua"
+        C1["Solicitud A: bloque de 2GB"]
+        C2["[libre: 0.5GB]"]
+        C3["Solicitud B: bloque de 1GB"]
+        C4["[libre: 1.5GB, pero fragmentado]"]
     end
 
     subgraph "PagedAttention"
-        P1["Page pool: 256 pages of 16 tokens each"]
-        P2["Request A: pages 3,7,12,45,88..."]
-        P3["Request B: pages 1,4,9,22,67..."]
-        P4["No fragmentation, no waste"]
+        P1["Pool de páginas: 256 páginas de 16 tokens"]
+        P2["Solicitud A: páginas 3,7,12,45,88..."]
+        P3["Solicitud B: páginas 1,4,9,22,67..."]
+        P4["Sin fragmentación, sin desperdicio"]
     end
 ```
 
@@ -162,11 +162,11 @@ La decodificación especulativa usa un **modelo draft** pequeño y rápido para 
 
 ```mermaid
 graph LR
-    D["Draft model (1B)"] -->|"Generate 5 tokens<br/>~5ms"| C["Candidates: the cat sat on the"]
-    C --> T["Target model (70B)"]
-    T -->|"Verify all 5 in one pass<br/>~70ms"| V{"Match?"}
-    V -->|"4 of 5 match"| A["Accept 4 tokens in 75ms<br/>vs 280ms sequential"]
-    V -->|"Mismatch at pos 5"| R["Reject token 5<br/>Resample from target"]
+    D["Modelo preliminar (1B)"] -->|"Genera 5 tokens<br/>~5ms"| C["Candidatos: the cat sat on the"]
+    C --> T["Modelo objetivo (70B)"]
+    T -->|"Verifica los 5 en una pasada<br/>~70ms"| V{"¿Coincide?"}
+    V -->|"4 de 5 coinciden"| A["Acepta 4 tokens en 75ms<br/>vs 280ms secuencial"]
+    V -->|"No coincide <br/>en la pos 5"| R["Rechaza el token 5<br/>Remuestrea del objetivo"]
 ```
 
 La aceleración depende de la **tasa de aceptación** — con qué frecuencia las predicciones del modelo draft coinciden con el modelo objetivo. Para un Llama 3 8B sirviendo de draft para Llama 3 70B, tasas de aceptación de 70-85% son típicas en lenguaje natural. Esto se traduce en una aceleración del decode de 2-3x.
@@ -203,20 +203,20 @@ Tres motores dominan el serving de LLMs en producción:
 |--------|---------------|----------|
 | vLLM | PagedAttention, batching continuo | Serving de propósito general, la mayor compatibilidad |
 | SGLang | RadixAttention (caché de prefijos), generación estructurada | Chatbots multiturno, decodificación restringida |
-| TensorRT-LLM | Fusión de kernels de NVIDIA, cuantización FP8 | Throughput máximo por GPU en hardware NVIDIA |
+| TensorRT-LLM | Fusión de kernels de NVIDIA, cuantización FP8 | Rendimiento máximo por GPU en hardware NVIDIA |
 
-**vLLM** es el punto de partida por defecto. Soporta la gama más amplia de modelos, corre en cualquier fabricante de GPU (NVIDIA, AMD, Intel) y logra un throughput sólido mediante PagedAttention + batching continuo. La API compatible con OpenAI significa que puedes colocarlo como reemplazo directo de cualquier llamada a la API de OpenAI.
+**vLLM** es el punto de partida por defecto. Soporta la gama más amplia de modelos, corre en cualquier fabricante de GPU (NVIDIA, AMD, Intel) y logra un rendimiento sólido mediante PagedAttention + batching continuo. La API compatible con OpenAI significa que puedes colocarlo como reemplazo directo de cualquier llamada a la API de OpenAI.
 
 **SGLang** se construye sobre las mismas bases que vLLM pero añade RadixAttention para la caché de prefijos y un lenguaje específico de dominio para programas LLM estructurados. Si tu carga de trabajo implica conversaciones multiturno, uso de herramientas o decodificación restringida (salida JSON, generación guiada por regex), SGLang suele superar a vLLM por 2-5x gracias a la reutilización de prefijos.
 
-**TensorRT-LLM** compila modelos en kernels optimizados para GPUs NVIDIA. Fusiona operaciones (atención + lineal + activación en un solo kernel), usa FP8 en GPUs H100 y se integra con NVIDIA Triton Inference Server para el despliegue en producción. Logra el mayor throughput por GPU en hardware NVIDIA, pero requiere más configuración y solo funciona en GPUs NVIDIA.
+**TensorRT-LLM** compila modelos en kernels optimizados para GPUs NVIDIA. Fusiona operaciones (atención + lineal + activación en un solo kernel), usa FP8 en GPUs H100 y se integra con NVIDIA Triton Inference Server para el despliegue en producción. Logra el mayor rendimiento por GPU en hardware NVIDIA, pero requiere más configuración y solo funciona en GPUs NVIDIA.
 
 Cifras reales para Llama 3 70B (4xA100-80GB, BF16):
 
 | Métrica | vLLM | SGLang | TensorRT-LLM |
 |--------|------|--------|---------------|
-| Throughput (1 usuario) | ~50 TPS | ~55 TPS | ~65 TPS |
-| Throughput (100 usuarios) | ~2,500 TPS total | ~3,200 TPS total | ~3,000 TPS total |
+| Rendimiento (1 usuario) | ~50 TPS | ~55 TPS | ~65 TPS |
+| Rendimiento (100 usuarios) | ~2,500 TPS total | ~3,200 TPS total | ~3,000 TPS total |
 | Tiempo hasta el primer token | ~400ms | ~300ms (acierto de prefijo) | ~350ms |
 | Contexto máximo | 128K | 128K | 128K |
 
@@ -225,8 +225,8 @@ Cifras reales para Llama 3 70B (4xA100-80GB, BF16):
 No puedes optimizar lo que no mides. La relación ops:byte te dice si estás limitado por cómputo o por memoria, lo cual determina qué optimizaciones importan.
 
 ```
-Compute roof: peak FLOPS of the GPU
-Memory roof:  peak bandwidth * ops:byte ratio
+Techo de cómputo: pico de FLOPS de la GPU
+Techo de memoria:  ancho de banda pico * razón ops:byte
 ```
 
 Cuando ops:byte es bajo (decode, batches pequeños), tocas el techo de ancho de banda de memoria. Añadir más cómputo (reloj más alto, más núcleos) no ayuda. Necesitas reducir las lecturas de memoria (cuantización, compresión de la caché KV) o aumentar el tamaño de batch para amortizar las lecturas entre más trabajo útil.

@@ -13,8 +13,8 @@ const count = (key, outcome) => data.cells[key].outcomes.filter(o => o === outco
 
 module.exports = figure('fig-4-2b', {
   height: 400,
-  title: 'El resultado de cada run de structured output',
-  desc: `Una matriz de puntos de 400 runs en el Mac con cuatro modelos Qwen3 en Ollama. Las filas son los schemas flat, nested, union y enum bajo ToolStrategy y ProviderStrategy, y las columnas son los modelos 0.6B, 1.7B, 4B y 8B. Los puntos azules son válidos en la primera call, los puntos ámbar son válidos después de un retry, y los puntos rosas lanzaron. ProviderStrategy lanzó en cada run de union en tiempo de build y en ${count('qwen3:4b-instruct-2507-q4_K_M enum provider', 'raised')} runs de enum en el modelo 4B, y fue válido en lo demás. ToolStrategy lanzó en ${count('qwen3:0.6b nested tool', 'raised')} de 20 runs nested en 0.6B y ${count('qwen3:8b nested tool', 'raised')} de 10 en 8B. El resumen guarda ${data.runs} runs, y el resto usa AutoStrategy.`,
+  title: 'El resultado de cada ejecución de salida estructurada',
+  desc: `Una matriz de puntos de 400 ejecuciones en el Mac con cuatro modelos Qwen3 en Ollama. Las filas son los esquemas flat, nested, union y enum bajo ToolStrategy y ProviderStrategy, y las columnas son los modelos 0.6B, 1.7B, 4B y 8B. Los puntos azules son válidos en la primera llamada, los puntos ámbar son válidos después de un reintento, y los puntos rosas lanzaron. ProviderStrategy lanzó en cada ejecución de union en tiempo de build y en ${count('qwen3:4b-instruct-2507-q4_K_M enum provider', 'raised')} ejecuciones de enum en el modelo 4B, y fue válido en lo demás. ToolStrategy lanzó en ${count('qwen3:0.6b nested tool', 'raised')} de 20 ejecuciones nested en 0.6B y ${count('qwen3:8b nested tool', 'raised')} de 10 en 8B. El resumen guarda ${data.runs} ejecuciones, y el resto usa AutoStrategy.`,
 }, f => {
   const x0 = 170;
   const colW = 112;
@@ -45,5 +45,5 @@ module.exports = figure('fig-4-2b', {
     const box = f.text(lx + 14, y + 20, label, { size: 11.5, hue });
     lx = box.right + 24;
   });
-  f.text(20, y + 42, 'Cada punto es una run en el Mac. Cada run de union con ProviderStrategy lanzó en create_agent.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 42, 'Cada punto es una ejecución en el Mac. Cada union con ProviderStrategy lanzó en create_agent.', { size: 11, serif: true, hue: 'ink-soft' });
 });

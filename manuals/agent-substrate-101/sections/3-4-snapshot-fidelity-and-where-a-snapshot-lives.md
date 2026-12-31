@@ -51,11 +51,11 @@ El otro extremo es `SNAPSHOT_FIDELITY_MEMORY`, que usaron nuestro contador y nue
 | `SNAPSHOT_FIDELITY_ROOTFS` | volvió a 1 | continuó a 25 | continuó a 25 | nuevos, 0.2 a 0.3 s de edad | 72 KiB | 0.50 s |
 | `SNAPSHOT_FIDELITY_MEMORY` | continuó a 25 | continuó a 25 | continuó a 25 | los mismos, con el mismo hijo | 56.9 MiB | 0.25 s |
 
-**Medimos** estos tres actores en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con gVisor y un actor por nivel. Cada actor recibió 25 peticiones con 13 suspends entre ellas, y las 75 peticiones devolvieron 200. La columna de resume es una petición al actor suspendido, medida en el cliente, con el snapshot en el nodo. Un suspend asíncrono tomó una mediana de 0.32 segundos en los dos niveles inferiores y 0.54 segundos en el nivel de memoria, con 10 suspends cada uno.
+**Medimos** estos tres actores en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con gVisor y un actor por nivel. Cada actor recibió 25 peticiones con 13 suspends entre ellas, y las 75 peticiones devolvieron 200. La columna de resume es una petición al actor suspendido, medida en el cliente, con el snapshot en el nodo. Un suspend asíncrono tomó una mediana de 0.32 segundos en los dos niveles inferiores. En el nivel de memoria tomó 0.54 segundos.
 
-Un resume en los dos niveles inferiores es un arranque en frío del contenedor. El snapshot son unos pocos KiB, así que el costo es el tiempo de arranque de tu aplicación. Nuestro actor Go arranca en 0.3 segundos, y su resume tomó 0.5 segundos, el doble del resume en el nivel de memoria. El run de kagent fue en un segundo guest de servidor x86 (16 vCPU, 31 GB). Ahí la imagen del harness se restauró en una mediana de 0.38 segundos bajo `SNAPSHOT_FIDELITY_VOLUMES`.
+Un resume en los dos niveles inferiores es un arranque en frío del contenedor. El snapshot son unos pocos KiB, así que el costo es el tiempo de arranque de tu aplicación. Nuestro actor Go arranca en 0.3 segundos, y su resume tomó 0.5 segundos, el doble del resume en el nivel de memoria. La ejecución de kagent fue en un segundo guest de servidor x86 (16 vCPU, 31 GB). Ahí la imagen del harness se restauró en una mediana de 0.38 segundos bajo `SNAPSHOT_FIDELITY_VOLUMES`.
 
-Un agente Python arranca más lento. Ejecutamos uno en el mismo guest, en el cluster de los demos de la Parte 9, con tres turnos en cada nivel. Un turno después de un suspend tomó 4.5 a 5.1 segundos bajo `SNAPSHOT_FIDELITY_VOLUMES`. Tomó 0.30 a 0.32 segundos bajo `SNAPSHOT_FIDELITY_MEMORY`. [Un actor agente con estado](#s-a-stateful-agent-actor) muestra ese run.
+Un agente Python arranca más lento. Ejecutamos uno en el mismo guest, en el cluster de los demos de la Parte 9, con tres turnos en cada nivel. Un turno después de un suspend tomó 4.5 a 5.1 segundos bajo `SNAPSHOT_FIDELITY_VOLUMES`. Tomó 0.30 a 0.32 segundos bajo `SNAPSHOT_FIDELITY_MEMORY`. [Un actor agente con estado](#s-a-stateful-agent-actor) muestra esa ejecución.
 
 ```figure
 id: fig-3-4b
@@ -65,7 +65,7 @@ claim: Solo SNAPSHOT_FIDELITY_MEMORY conserva los procesos, y los dos niveles in
 caption: Lee cada columna de arriba abajo. Las capas turquesa están en el snapshot, y las capas grises se pierden en el suspend. Las últimas filas dan el resume mediano y los tres conteos de un actor por nivel, medidos en el guest de servidor x86. De capture/lab/summary/validation-fidelity-x86.json.
 ```
 
-`preferredFidelity` es un límite superior, y un snapshot de memoria puede restaurar con menos. Un snapshot de memoria registra la arquitectura de CPU, las features de CPU, y el build del sandbox del worker que lo tomó. Solo se restaura en un worker que coincida. Si ningún worker con esas coincidencias tiene espacio, Substrate restaura los archivos en otro worker e inicia los procesos nuevos {{docs}}. No vimos esa degradación en ningún run. Escribe tu actor de modo que sobreviva a un arranque desde sus archivos, también en el nivel de memoria.
+`preferredFidelity` es un límite superior, y un snapshot de memoria puede restaurar con menos. Un snapshot de memoria registra la arquitectura de CPU, las features de CPU, y el build del sandbox del worker que lo tomó. Solo se restaura en un worker que coincida. Si ningún worker con esas coincidencias tiene espacio, Substrate restaura los archivos en otro worker e inicia los procesos nuevos {{docs}}. No vimos esa degradación en ninguna ejecución. Escribe tu actor de modo que sobreviva a un arranque desde sus archivos, también en el nivel de memoria.
 
 ## Un snapshot es tan grande como la memoria con datos
 
@@ -179,7 +179,7 @@ id: fig-3-4
 kind: timeline
 title: dónde vive un snapshot después de un suspend asíncrono
 claim: Durante los primeros cinco minutos después de un suspend asíncrono, la única copia del snapshot nuevo está en un solo nodo.
-caption: Cada fila es un actor, con su memoria en MiB. El rosa es el tiempo con una copia, el violeta es el tiempo con dos, y el turquesa es el tiempo con la copia del object store solamente. El punto ámbar es el resume que terminó nuestra vigilancia, con su tiempo en el cliente. Los puntos bajo las filas son el tamaño de los snapshots en el disco del nodo. De capture/lab/summary/timers-x86.json y capture/lab/summary/resume-x86.json.
+caption: Cada fila es un actor, con su memoria en MiB. El rosa es el tiempo con una copia, el violeta con dos, y el turquesa con la copia del object store solamente. El punto ámbar es el resume que terminó nuestra vigilancia, con su tiempo en el cliente. Los puntos bajo las filas son el tamaño de los snapshots en el disco del nodo. De capture/lab/summary/timers-x86.json y capture/lab/summary/resume-x86.json.
 ```
 
 Los tres períodos significan tres cosas distintas para ti.
@@ -212,7 +212,9 @@ lab-n      keep-u1                                TAG_SCOPE_ATESPACE    Ready   
 lab-n      pend-u1                                TAG_SCOPE_ATESPACE    Ready   gs://ate-snapshots/atespaces/lab-n/tags/cfefcc57-5a75-418c-ae29-424958706266   SNAPSHOT_FIDELITY_MEMORY   69s
 ```
 
-**Medimos** tres tags en los casos de parada de nodo, en un segundo guest de servidor x86 (16 vCPU, 23 GB), con un run por caso. Un tag de un actor suspendido con `--mode sync` estaba `Ready` en menos de 1 s. Igual un tag de un actor cuyo snapshot más nuevo aún estaba `PENDING` en el nodo, y sostenía ese estado más nuevo. Luego detuvimos el nodo. Un actor nuevo desde cada tag sirvió su primera petición 1.2 s después del comando de creación, en el otro nodo. Esa primera petición tomó 0.48 a 0.58 s.
+**Medimos** tres tags en los casos de parada de nodo, en un segundo guest de servidor x86 (16 vCPU, 23 GB). Una ejecución por caso. Un tag de un actor suspendido con `--mode sync` estaba `Ready` en menos de 1 s. Igual un tag de un actor cuyo snapshot más nuevo aún estaba `PENDING` en el nodo. Ese tag sostenía el estado más nuevo.
+
+Luego detuvimos el nodo. Un actor nuevo desde cada tag sirvió su primera petición 1.2 s después del comando de creación, en el otro nodo. Esa primera petición tomó 0.48 a 0.58 s.
 
 Un tag tiene tres límites. Es tan viejo como el suspend que copió, así que el trabajo posterior no está en él. El actor que creas desde él tiene un nombre nuevo. Y no puedes hacerlo después del hecho: `create tag` sobre un actor que estaba sostenido en el nodo detenido falló con `must be ACTOR_STATE_SUSPENDED to be tagged`. [La sección 8.2](#s-when-a-dependency-is-down) usa tags en su runbook para un nodo detenido.
 

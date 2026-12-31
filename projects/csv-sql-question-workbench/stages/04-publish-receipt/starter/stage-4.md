@@ -1,3 +1,3 @@
-# Stage 4
+# Etapa 4
 
-Implement `render_report(report)` in the workspace main module.
+Implementa `render_report(report)` en el módulo principal del espacio de trabajo.

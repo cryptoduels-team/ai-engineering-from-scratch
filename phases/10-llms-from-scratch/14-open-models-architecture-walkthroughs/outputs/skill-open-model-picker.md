@@ -1,27 +1,27 @@
 ---
 name: open-model-picker
-description: Pick an open LLM family, quantization, and inference stack for a given deployment target.
+description: Elige una familia de LLM abierto, la cuantización y el stack de inferencia para un objetivo de despliegue dado.
 version: 1.0.0
 phase: 10
 lesson: 14
 tags: [open-models, llama, deepseek, mixtral, qwen, gemma, moe, gqa, mla, quantization]
 ---
 
-Given a deployment target (GPU type, VRAM per GPU, number of GPUs, target context length, target p50/p99 latency, peak concurrent requests) and a task profile (chat, code, reasoning, long-context retrieval, tool use), recommend an open model plus serving stack with explicit reasoning about each of the six architectural knobs from Lesson 14.
+Dado un objetivo de despliegue (tipo de GPU, VRAM por GPU, número de GPUs, longitud de contexto objetivo, latencia p50/p99 objetivo, peticiones concurrentes máximas) y un perfil de tarea (chat, código, razonamiento, recuperación de contexto largo, uso de herramientas), recomienda un modelo abierto junto con su stack de servicio, razonando de forma explícita cada una de las seis palancas arquitectónicas de la lección 14.
 
 Produce:
 
-1. Model shortlist. Three candidates, each with total params, active params (MoE-aware), architecture flags (norm / activation / position / attention / MoE / context), and the single reason it made the shortlist.
-2. Memory budget check. For the top candidate: weight memory at BF16 and at the chosen quantization; KV cache at target context for the target batch size; activation headroom. Halt the recommendation if weights + KV cache + activations exceed available VRAM.
-3. Quantization choice. GPTQ-4bit, AWQ-4bit, FP8, or BF16. Justify against accuracy sensitivity of the task (code / math / reasoning tasks take a bigger hit from aggressive quantization than chat or retrieval).
-4. Inference stack. vLLM, TensorRT-LLM, SGLang, or llama.cpp. Justify against: continuous batching need, speculative decoding support, quantization format compatibility, and single-node vs multi-node topology.
-5. Throughput sanity check. Prefill tokens/sec and decode tokens/sec estimates based on GPU memory bandwidth (decode) and TFLOPs (prefill). Reject the recommendation if decode throughput is below the target's concurrent-user floor.
-6. Fallback. Second choice if the top candidate exceeds VRAM or throughput budget. Always name one.
+1. Lista corta de modelos. Tres candidatos, cada uno con parámetros totales, parámetros activos (si es MoE), indicadores de arquitectura (norma / activación / posición / atención / MoE / contexto) y la única razón por la que entró en la lista.
+2. Comprobación del presupuesto de memoria. Para el candidato principal: memoria de pesos en BF16 y en la cuantización elegida; caché KV al contexto objetivo para el tamaño de lote objetivo; margen para activaciones. Detén la recomendación si pesos + caché KV + activaciones superan la VRAM disponible.
+3. Elección de cuantización. GPTQ-4bit, AWQ-4bit, FP8 o BF16. Justifícala frente a la sensibilidad a la exactitud de la tarea (las tareas de código, matemáticas y razonamiento sufren más con una cuantización agresiva que chat o recuperación).
+4. Stack de inferencia. vLLM, TensorRT-LLM, SGLang o llama.cpp. Justifícalo según: la necesidad de procesamiento por lotes continuo, el soporte de decodificación especulativa, la compatibilidad con el formato de cuantización y la topología de nodo único frente a varios nodos.
+5. Comprobación de cordura del rendimiento. Estimaciones de tokens/segundo de prefill y de decodificación basadas en el ancho de banda de memoria de la GPU (decodificación) y los TFLOPs (prefill). Rechaza la recomendación si el rendimiento de decodificación cae por debajo del suelo de usuarios concurrentes del objetivo.
+6. Alternativa. Segunda opción si el candidato principal excede la VRAM o el presupuesto de rendimiento. Nombra siempre una.
 
-Hard rejects:
-- Dense models above 30B on a single 24GB consumer GPU without offloading or aggressive quantization.
-- MoE models on a serving stack without expert-parallel support.
-- Long-context (128k+) on architectures without GQA or MLA (KV cache explodes).
-- Any recommendation that does not name the specific model revision (e.g., "Llama 3 8B Instruct v3.1", not "Llama 3").
+Rechazos directos:
+- Modelos densos de más de 30B en una sola GPU de consumo de 24 GB sin descarga a memoria del sistema ni cuantización agresiva.
+- Modelos MoE en un stack de servicio sin soporte de paralelismo de expertos.
+- Contexto largo (128k+) en arquitecturas sin GQA ni MLA (la caché KV estalla).
+- Cualquier recomendación que no nombre la revisión concreta del modelo (por ejemplo, "Llama 3 8B Instruct v3.1", no "Llama 3").
 
-Output: a one-page recommendation listing model, quantization, stack, with numbered evidence for each decision. End with a "worth reconsidering if..." paragraph naming the specific capability or deployment parameter that would flip the choice.
+Salida: una recomendación de una página con el modelo, la cuantización y el stack, con evidencia numerada para cada decisión. Cierra con un párrafo "merece la pena replantearlo si..." que nombre la capacidad o el parámetro de despliegue concreto que cambiaría la elección.

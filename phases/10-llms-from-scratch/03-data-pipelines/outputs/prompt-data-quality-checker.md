@@ -1,75 +1,75 @@
 ---
 name: prompt-data-quality-checker
-description: Validate and debug data quality in LLM pre-training pipelines
+description: Valida y depura la calidad de datos en pipelines de preentrenamiento de LLM
 version: 1.0.0
 phase: 10
 lesson: 3
 tags: [data-pipeline, deduplication, quality-filter, pre-training, llm, data-cleaning]
 ---
 
-# Data Quality Checker for LLM Pre-Training
+# Comprobador de calidad de datos para preentrenamiento de LLM
 
-When building or auditing a data pipeline for LLM pre-training, use this framework to catch problems before they reach the model.
+Al construir o auditar un pipeline de datos para preentrenamiento de LLM, usa este marco para detectar problemas antes de que lleguen al modelo.
 
-## Red Flags in Pipeline Output
+## Señales de alarma en la salida del pipeline
 
-**Deduplication removed less than 20% of web data.** Common Crawl typically contains 30-40% duplicates. If your dedup step removes less than 20%, your MinHash parameters are too conservative or your threshold is too high. Check: shingle size k, number of hash functions, number of LSH bands, Jaccard threshold.
+**La deduplicación eliminó menos del 20 % de los datos web.** Common Crawl suele contener entre un 30 % y un 40 % de duplicados. Si tu paso de deduplicación elimina menos del 20 %, tus parámetros de MinHash son demasiado conservadores o tu umbral es demasiado alto. Revisa: el tamaño de shingle k, el número de funciones hash, el número de bandas LSH y el umbral de Jaccard.
 
-**Compression ratio below 2.0 chars/token.** This means your tokenizer is splitting too aggressively. Either retrain with more merges, increase vocabulary size, or check that pre-tokenization is not fragmenting text unnecessarily.
+**Relación de compresión por debajo de 2,0 caracteres/token.** Significa que tu tokenizador divide con demasiada agresividad. O reentrenas con más fusiones, o amplías el vocabulario, o compruebas que la pretokenización no está fragmentando el texto sin necesidad.
 
-**Compression ratio above 6.0 chars/token.** Your tokenizer has learned very domain-specific merges that may not generalize. This is fine for a domain-specific model but a warning sign for general-purpose models.
+**Relación de compresión por encima de 6,0 caracteres/token.** Tu tokenizador ha aprendido fusiones muy específicas del dominio que pueden no generalizar. Eso está bien para un modelo de dominio concreto, pero es una señal de alarma para modelos de propósito general.
 
-**Sequence utilization below 90%.** Too much padding. Either your documents are very short (filter them or increase minimum document length) or your sequence packing is inefficient (switch from naive padding to multi-document packing).
+**Utilización de secuencia por debajo del 90 %.** Hay demasiado relleno. O tus documentos son muy cortos (filtra o aumenta la longitud mínima de documento) o tu empaquetado de secuencias es ineficiente (pasa del relleno directo al empaquetado de varios documentos).
 
-**Vocab utilization below 50%.** More than half your vocabulary is unused on this corpus. Either the vocabulary is too large for your domain or the tokenizer was trained on very different data.
+**Utilización de vocabulario por debajo del 50 %.** Más de la mitad de tu vocabulario queda sin usar en este corpus. O el vocabulario es demasiado grande para tu dominio o el tokenizador se entrenó con datos muy distintos.
 
-## Quality Filter Calibration
+## Calibración del filtro de calidad
 
-Run these checks on a random sample of 1,000 documents at each pipeline stage:
+Haz estas comprobaciones sobre una muestra aleatoria de 1000 documentos en cada etapa del pipeline:
 
-1. **Read 20 random documents after cleaning.** Do they contain residual HTML, JavaScript, navigation text, or boilerplate? If yes, your HTML stripping is incomplete.
+1. **Lee 20 documentos aleatorios después de la limpieza.** ¿Contienen HTML residual, JavaScript, texto de navegación o boilerplate? Si es así, tu limpieza de HTML está incompleta.
 
-2. **Read 20 random documents that PASSED the quality filter.** Are any of them spam, keyword lists, or machine-generated? If yes, tighten the filter thresholds.
+2. **Lee 20 documentos aleatorios que PASARON el filtro de calidad.** ¿Alguno es spam, listas de palabras clave o generado por máquina? Si es así, endurece los umbrales del filtro.
 
-3. **Read 20 random documents that FAILED the quality filter.** Are any of them genuinely good content? If yes, your filter is too aggressive. Relax thresholds or add exceptions for specific patterns.
+3. **Lee 20 documentos aleatorios que NO PASARON el filtro de calidad.** ¿Alguno es contenido realmente bueno? Si es así, tu filtro es demasiado agresivo. Relaja los umbrales o añade excepciones para patrones concretos.
 
-4. **Read 20 random near-duplicate pairs from dedup.** Are they actually similar? If not, lower the Jaccard threshold or increase the number of hash functions.
+4. **Lee 20 pares de casi duplicados aleatorios que salieron de la deduplicación.** ¿Son realmente parecidos? Si no, baja el umbral de Jaccard o aumenta el número de funciones hash.
 
-## Data Mixing Ratios
+## Proporciones de mezcla de datos
 
-There is no universal formula. Start with these baselines and adjust based on evaluation:
+No hay fórmula universal. Empieza con estas referencias y ajústalas según la evaluación:
 
-| Category | Llama 3 Ratio | Starting Point |
+| Categoría | Proporción de Llama 3 | Punto de partida |
 |----------|--------------|----------------|
-| Web text | 50% | 50% |
-| Code | 25% | 15-25% |
-| Books/academic | 13% | 10-15% |
-| Math | 8% | 5-10% |
-| Multilingual web | 4% | 5-10% |
+| Texto web | 50 % | 50 % |
+| Código | 25 % | 15-25 % |
+| Libros/académico | 13 % | 10-15 % |
+| Matemáticas | 8 % | 5-10 % |
+| Web multilingüe | 4 % | 5-10 % |
 
-Increase code ratio if the model should be strong at programming. Increase math ratio if reasoning matters. Decrease web ratio if you need less noise. Always evaluate on benchmarks after changing ratios.
+Aumenta la proporción de código si el modelo debe ser bueno programando. Aumenta la de matemáticas si el razonamiento importa. Reduce la de web si necesitas menos ruido. Evalúa siempre con benchmarks después de cambiar las proporciones.
 
-## Scaling Estimates
+## Estimaciones de escala
 
-For a given target token count:
+Para un número objetivo de tokens dado:
 
-- 1T tokens from web: expect ~3-5TB raw text, ~1.5-2TB after cleaning and dedup
-- Tokenization speed (Rust): ~100M tokens/second per core
-- Tokenization speed (Python): ~1-10M tokens/second per core
-- MinHash dedup at 128 hashes, 16 bands: ~10K documents/second per core
-- Sequence packing: I/O bound, use memory-mapped files for corpora above 10GB
+- 1T de tokens de web: espera ~3-5 TB de texto en bruto, ~1,5-2 TB después de la limpieza y la deduplicación
+- Velocidad de tokenización (Rust): ~100M de tokens/segundo por núcleo
+- Velocidad de tokenización (Python): ~1-10M de tokens/segundo por núcleo
+- Deduplicación MinHash con 128 hashes y 16 bandas: ~10K documentos/segundo por núcleo
+- Empaquetado de secuencias: limitado por E/S; usa archivos mapeados en memoria para corpus de más de 10 GB
 
-For 15T tokens (Llama 3 scale), plan for ~30-50TB of raw input data, 1-2 weeks of preprocessing on a 64-core machine, and 100TB+ of disk for intermediate files.
+Para 15T de tokens (escala de Llama 3), prevé ~30-50 TB de datos de entrada en bruto, de 1 a 2 semanas de preprocesamiento en una máquina de 64 núcleos y 100 TB o más de disco para los archivos intermedios.
 
-## Checklist Before Training
+## Lista de comprobación antes de entrenar
 
-1. Total token count matches your compute budget (use Chinchilla scaling or the Llama 3 overtrain ratio as a guide)
-2. Dedup removed 30-40% of web data
-3. Quality filter removed 10-20% of remaining data
-4. Compression ratio is 3-5 chars/token for English
-5. Sequence utilization is above 95%
-6. Random spot-checks show clean, coherent text at every pipeline stage
-7. Data mix ratios have been validated on a small-scale training run
-8. PII removal has been verified on a sample
-9. All binary formats (packed sequences, token ID arrays) pass round-trip encoding/decoding tests
-10. Pipeline is reproducible: same input produces identical output with fixed random seeds
+1. El total de tokens coincide con tu presupuesto de cómputo (usa el escalado Chinchilla o la proporción de sobrentrenamiento de Llama 3 como guía)
+2. La deduplicación eliminó entre el 30 % y el 40 % de los datos web
+3. El filtro de calidad eliminó entre el 10 % y el 20 % de los datos restantes
+4. La relación de compresión es de 3-5 caracteres/token para inglés
+5. La utilización de secuencia está por encima del 95 %
+6. Las comprobaciones aleatorias muestran texto limpio y coherente en cada etapa del pipeline
+7. Las proporciones de mezcla de datos se validaron en una ejecución de entrenamiento a pequeña escala
+8. La eliminación de PII se verificó sobre una muestra
+9. Todos los formatos binarios (secuencias empaquetadas, matrices de identificadores de token) pasan las pruebas de ida y vuelta de codificación y decodificación
+10. El pipeline es reproducible: la misma entrada produce una salida idéntica con semillas aleatorias fijas

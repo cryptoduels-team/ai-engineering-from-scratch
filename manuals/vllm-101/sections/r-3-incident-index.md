@@ -13,9 +13,9 @@ Los estados son al 2026-10-22. Los números son de issues en el repositorio de v
 | 44740 | una estimación negativa de memoria de CUDA graphs con especulación MTP en el GB10, que hace la caché KV demasiado grande | abierto | [DGX Spark](#s-size-memory-on-a-dgx-spark) |
 | 46307 | uso de memoria por encima de la parte de `--gpu-memory-utilization` durante el profile de arranque en el GB10, que detuvo el host | cerrado como obsoleto el 2026-10-22, sin arreglo | [DGX Spark](#s-size-memory-on-a-dgx-spark) |
 | 52479 | un wake de nivel 2 desde sleep que no recarga el draft especulativo, así que no se acepta ningún token de draft | abierto | [rollouts de RL](#s-use-vllm-as-an-rl-rollout-engine) |
-| 54623 | the Qwen3.5 family never loads checkpoint KV scales, so an FP8 KV cache runs at scale 1.0 | open | [FP8 KV cache](#s-fit-more-users-with-an-fp8-kv-cache) |
-| 57853 | a weight update sent while the engine sleeps segfaults the engine core | open | [RL rollouts](#s-use-vllm-as-an-rl-rollout-engine) |
-| 60333 | one MTP draft loader drops FP8 KV scales, and the draft layers use scale 1.0 | open | [FP8 KV cache](#s-fit-more-users-with-an-fp8-kv-cache) |
+| 54623 | la familia Qwen3.5 nunca carga los KV scales del checkpoint, así que una caché KV FP8 corre con scale 1.0 | abierto | [caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache) |
+| 57853 | una actualización de pesos enviada mientras el engine duerme provoca un segfault en el engine core | abierto | [rollouts de RL](#s-use-vllm-as-an-rl-rollout-engine) |
+| 60333 | un loader de draft MTP descarta los KV scales FP8, y las capas de draft usan scale 1.0 | abierto | [caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache) |
 | 58726 | carga lenta de pesos en el GB10, por copias por tensor desde el file map | abierto | [DGX Spark](#s-size-memory-on-a-dgx-spark) |
 | 59770 | decode NVFP4 más lento para un modelo en el GB10 desde 0.29.0 | abierto | [troubleshooting](#s-troubleshoot-by-symptom) |
 | 60174 | un token repetido después de un acierto de la caché de prefijos con especulación DFlash2 o DSpark en 0.30 y 0.31 | cerrado el 2026-10-22 | [troubleshooting](#s-troubleshoot-by-symptom) |

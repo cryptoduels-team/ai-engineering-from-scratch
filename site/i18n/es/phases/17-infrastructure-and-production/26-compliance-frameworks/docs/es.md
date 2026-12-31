@@ -2,10 +2,10 @@
 
 > La cobertura multimarco es el mínimo indispensable para los acuerdos empresariales en 2026. **EU AI Act**: en vigor desde el 1 de agosto de 2024. La mayoría de los requisitos de alto riesgo se aplican a partir del 2 de agosto de 2026. Multas de hasta €15M o el 3% de la facturación anual global por obligaciones de sistemas de alto riesgo (Art. 99(4)); hasta €35M o el 7% por prácticas de IA prohibidas (Art. 99(3)). Se aplica globalmente si se sirve a usuarios de la UE. **Colorado AI Act**: en vigor desde el 30 de junio de 2026 (retrasado desde febrero de 2026 por SB25B-004) — evaluaciones de impacto para sistemas de alto riesgo, derecho a apelar las decisiones de IA. Virginia tiene algo similar para crédito/empleo/vivienda/educación. **SOC 2 Type II**: requisito de facto para IA en B2B (Type II, no Type I, para fintech). **GDPR**: la mayor multa documentada específica de IA es de €30.5M contra Clearview AI (DPA neerlandesa, septiembre de 2024); el Garante italiano impuso €15M a OpenAI en diciembre de 2024 (posteriormente anulada en apelación en marzo de 2026). La eliminación de PII en tiempo real en la inferencia es el estándar defendible; la limpieza en posprocesamiento no es suficiente. **HIPAA**: obliga al sector salud — no se puede enviar PHI a servicios de IA externos sin un BAA. **PCI-DSS**: la cobertura de la capa de interacción con IA requiere configuración + acuerdos contractuales, no es automática. **ISO 42001**: estándar emergente de gobernanza de IA, requisito de compras en crecimiento junto a ISO 27001. Perfil de referencia: OpenAI mantiene SOC 2 Type 2, ISO/IEC 27001:2022, ISO/IEC 27701:2019, GDPR/CCPA/HIPAA (BAA)/FERPA, PCI-DSS para los componentes de pago de ChatGPT. El mapeo entre marcos reduce la fatiga de auditoría: los controles de acceso se mapean a través de ISO 27001 A.5.15-5.18, GDPR Art. 32, HIPAA §164.312(a).
 
-**Type:** Learn
-**Languages:** (Python, TypeScript opcional: el cumplimiento es política + proceso, no código)
-**Prerequisites:** Fase 17 · 25 (Seguridad), Fase 17 · 13 (Observabilidad)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** (Python, TypeScript opcional: el cumplimiento es política + proceso, no código)
+**Prerrequisitos:** Fase 17 · 25 (Seguridad), Fase 17 · 13 (Observabilidad)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

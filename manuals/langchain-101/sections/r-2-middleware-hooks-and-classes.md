@@ -27,7 +27,7 @@ Un middleware con solo la forma sync de un wrap hook lanza `NotImplementedError`
 | El `name` por defecto es el nombre de la clase. Dos middlewares con un nombre lanzan `AssertionError`. | {{code libs/langchain_v1/langchain/agents/middleware/types.py:425-431}} {{code libs/langchain_v1/langchain/agents/factory.py:1163-1165}} |
 | `before_agent` y `before_model` corren en el orden de la lista. | {{code libs/langchain_v1/langchain/agents/factory.py:1816-1857}} |
 | `after_model` corre en el orden inverso de la lista, porque el nodo `model` lleva al último. | {{code libs/langchain_v1/langchain/agents/factory.py:1858-1873}} |
-| `after_agent` también corre en el orden inverso de la lista, una vez al final del run. | {{code libs/langchain_v1/langchain/agents/factory.py:1875-1898}} |
+| `after_agent` también corre en el orden inverso de la lista, una vez al final de la ejecución. | {{code libs/langchain_v1/langchain/agents/factory.py:1875-1898}} |
 | El primer middleware de la lista es la capa exterior de cada wrap hook. | {{code libs/langchain_v1/langchain/agents/middleware/types.py:515-517}} |
 | Un hook de nodo puede devolver `jump_to` solo a targets que declare con `hook_config(can_jump_to=...)`. | {{code libs/langchain_v1/langchain/agents/middleware/types.py:881}} |
 
@@ -63,7 +63,7 @@ Los decoradores de hook de nodo toman los keywords `state_schema`, `tools`, `can
 
 ## Las 19 clases
 
-Cada fila da los hooks, los defaults del constructor que cambian el comportamiento, y el archivo y la línea de la clase y de su `__init__`. Un parámetro sin defecto es obligatorio.
+Cada fila da los hooks, los defaults del constructor que cambian el comportamiento, y la línea de la clase y su `__init__`. Un parámetro sin defecto es obligatorio.
 
 | Clase | Hooks | Defaults del constructor | Archivo y línea |
 |---|---|---|---|

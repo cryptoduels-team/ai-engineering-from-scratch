@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="fig-5-1c-title fig-5-1c-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-5-1c-title">Retardo de entrega del primer token de cada run, por API de stream</title>
-  <desc id="fig-5-1c-desc">Un gráfico de puntos en escala log del tiempo entre cuando el proxy pasa el primer token de Qwen3 4B y cuando el consumidor lo ve, en el Mac, 24 runs por API. Medianas: plain openai 1.28 ms, ChatOpenAI 1.74 ms, mode messages 1.69 ms, v3 loop de docs 1.55 ms, y el consumidor async v3 que lee reasoning primero 2662.92 ms.</desc>
+  <title id="fig-5-1c-title">Retardo de entrega del primer token de cada ejecución, por API de stream</title>
+  <desc id="fig-5-1c-desc">Un gráfico de puntos en escala log del tiempo entre cuando el proxy pasa el primer token de Qwen3 4B y cuando el consumidor lo ve, en el Mac, 24 ejecuciones por API. Medianas: plain openai 1.28 ms, ChatOpenAI 1.74 ms, modo messages 1.69 ms, bucle v3 de docs 1.55 ms, y el consumidor async v3 que lee reasoning primero 2662.92 ms.</desc>
   <line x1="196" y1="328" x2="548" y2="328" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <line x1="196" y1="40" x2="196" y2="328" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <line x1="196" y1="328" x2="196" y2="332" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -54,6 +54,6 @@
   <line x1="507.55" y1="299" x2="507.55" y2="325" stroke="var(--m-ink, #1a1a1a)" stroke-width="2"/>
   <text x="20" y="316" font-size="11" fill="var(--m-rose-ink, #b0344d)">async v3, lee reasoning</text>
   <text x="630" y="316" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-rose-ink, #b0344d)">2663 ms</text>
-  <text x="20" y="392" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es una run de 80 tokens de Qwen3 4B, 24 runs por API. La marca alta es la mediana.</text>
-  <text x="20" y="408" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La fila rosa hace loop sobre message.reasoning antes de message.text, así el texto espera al final.</text>
+  <text x="20" y="392" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es una ejecución de 80 tokens de Qwen3 4B, 24 por API. La marca alta es la mediana.</text>
+  <text x="20" y="408" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La fila rosa itera sobre message.reasoning antes de message.text, así el texto espera al final.</text>
 </svg>

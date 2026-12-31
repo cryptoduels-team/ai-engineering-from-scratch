@@ -31,9 +31,9 @@
     var markerId = LF.uid('lf-agent-loop-arrow');
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
     var title = svgEl('title', { id: LF.uid('lf-agent-loop-title') });
-    title.appendChild(document.createTextNode('Twelve-step agent loop causal trace'));
+    title.appendChild(document.createTextNode('Traza causal del bucle de agent de doce pasos'));
     var desc = svgEl('desc', { id: LF.uid('lf-agent-loop-desc') });
-    desc.appendChild(document.createTextNode('A persistent Think, Act, Tool, Observe, and Context loop. The selected step highlights the active node, causal edge, and accumulated evidence.'));
+    desc.appendChild(document.createTextNode('Un bucle persistente de Pensar, Actuar, Tool, Observar y Contexto. El paso seleccionado resalta el nodo activo, la arista causal, y la evidencia acumulada.'));
     svg.setAttribute('aria-labelledby', title.id + ' ' + desc.id);
     svg.appendChild(title);
     svg.appendChild(desc);
@@ -44,11 +44,11 @@
     ]));
     var meta = el('div', { class: 'lf-meta', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     var nodes = [
-      { id: 'think', x: 28, y: 34, w: 112, label: 'THINK' },
-      { id: 'act', x: 188, y: 34, w: 112, label: 'ACT' },
-      { id: 'tool', x: 348, y: 34, w: 112, label: 'TOOL' },
-      { id: 'observe', x: 444, y: 146, w: 132, label: 'OBSERVE' },
-      { id: 'context', x: 204, y: 146, w: 132, label: 'CONTEXT' }
+      { id: 'think', x: 28, y: 34, w: 112, label: 'PENSAR' },
+      { id: 'act', x: 188, y: 34, w: 112, label: 'ACTUAR' },
+      { id: 'tool', x: 348, y: 34, w: 112, label: 'HERRAMIENTA' },
+      { id: 'observe', x: 444, y: 146, w: 132, label: 'OBSERVAR' },
+      { id: 'context', x: 204, y: 146, w: 132, label: 'CONTEXTO' }
     ];
     var edgeSpecs = [
       { id: 'think-act', d: 'M140 56 H178' },
@@ -58,25 +58,25 @@
       { id: 'context-think', d: 'M204 168 C92 168 74 106 84 86' }
     ];
     var steps = [
-      { node: 0, edge: -1, phase: 'Think', note: 'Read the goal and trajectory, then form a plan.', evidence: 0, value: 'find city count' },
-      { node: 1, edge: 0, phase: 'Chosen action', note: 'Select search_web because current evidence is missing.', evidence: 1, value: 'search_web' },
-      { node: 2, edge: 1, phase: 'Tool call', note: 'Send the chosen tool its explicit query arguments.', evidence: 1, value: 'query: Tokyo' },
-      { node: 2, edge: 2, phase: 'Tool result', note: 'The tool returns a metro population result.', evidence: 2, value: '37m metro' },
-      { node: 3, edge: 2, phase: 'Observe', note: 'Notice that metro population does not answer city proper.', evidence: 3, value: 'scope mismatch' },
-      { node: 4, edge: 3, phase: 'Context update', note: 'Append the result and scope mismatch to the trajectory.', evidence: 4, value: 'evidence added' },
-      { node: 0, edge: 4, phase: 'Think again', note: 'Use the updated context to refine the next plan.', evidence: 0, value: 'verify 23 wards' },
-      { node: 1, edge: 0, phase: 'Chosen action', note: 'Choose a narrower search with the corrected scope.', evidence: 1, value: 'search_web' },
-      { node: 2, edge: 1, phase: 'Tool call', note: 'Request the population for Tokyo city proper.', evidence: 1, value: 'query: 23 wards' },
-      { node: 2, edge: 2, phase: 'Tool result', note: 'The tool returns the scoped population evidence.', evidence: 2, value: '14m wards' },
-      { node: 3, edge: 2, phase: 'Observe', note: 'Confirm that this result matches the requested scope.', evidence: 3, value: 'scope matched' },
-      { node: 4, edge: 3, phase: 'Context update', note: 'Store the supported answer so the next thought can finish.', evidence: 4, value: 'ready to answer' }
+      { node: 0, edge: -1, phase: 'Pensar', note: 'Lee el objetivo y la trayectoria, luego forma un plan.', evidence: 0, value: 'contar ciudades' },
+      { node: 1, edge: 0, phase: 'Acción elegida', note: 'Selecciona search_web porque falta evidencia actual.', evidence: 1, value: 'search_web' },
+      { node: 2, edge: 1, phase: 'Llamada de tool', note: 'Envía a la tool elegida sus argumentos de consulta explícitos.', evidence: 1, value: 'consulta: Tokio' },
+      { node: 2, edge: 2, phase: 'Resultado de tool', note: 'La tool devuelve un resultado de población metropolitana.', evidence: 2, value: '37M área metro' },
+      { node: 3, edge: 2, phase: 'Observar', note: 'Nota que la población metropolitana no responde la ciudad propiamente dicha.', evidence: 3, value: 'desajuste de alcance' },
+      { node: 4, edge: 3, phase: 'Actualización de contexto', note: 'Añade el resultado y el desajuste de alcance a la trayectoria.', evidence: 4, value: 'evidencia añadida' },
+      { node: 0, edge: 4, phase: 'Pensar de nuevo', note: 'Usa el contexto actualizado para refinar el siguiente plan.', evidence: 0, value: 'verificar 23 distritos' },
+      { node: 1, edge: 0, phase: 'Acción elegida', note: 'Elige una búsqueda más estrecha con el alcance corregido.', evidence: 1, value: 'search_web' },
+      { node: 2, edge: 1, phase: 'Llamada de tool', note: 'Solicita la población de la ciudad propiamente dicha de Tokio.', evidence: 1, value: 'consulta: 23 distritos' },
+      { node: 2, edge: 2, phase: 'Resultado de tool', note: 'La tool devuelve la evidencia de población acotada al alcance.', evidence: 2, value: '14M distritos' },
+      { node: 3, edge: 2, phase: 'Observar', note: 'Confirma que este resultado coincide con el alcance solicitado.', evidence: 3, value: 'alcance verificado' },
+      { node: 4, edge: 3, phase: 'Actualización de contexto', note: 'Guarda la respuesta respaldada para que el siguiente pensamiento pueda terminar.', evidence: 4, value: 'lista para responder' }
     ];
     var evidenceSpecs = [
       { label: 'PLAN', x: 18 },
-      { label: 'ACTION', x: 138 },
-      { label: 'RESULT', x: 258 },
-      { label: 'OBSERVATION', x: 378 },
-      { label: 'CONTEXT', x: 498 }
+      { label: 'ACCIÓN', x: 138 },
+      { label: 'RESULTADO', x: 258 },
+      { label: 'OBSERVACIÓN', x: 378 },
+      { label: 'CONTEXTO', x: 498 }
     ];
     var edgeEls = [];
     var nodeEls = [];
@@ -120,7 +120,7 @@
     svg.appendChild(stepText);
     svg.appendChild(svgEl('line', { x1: '18', y1: '218', x2: '602', y2: '218', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1', 'stroke-dasharray': '3 4' }));
     var laneLabel = svgEl('text', { x: '18', y: '209', 'font-family': 'var(--font-mono,monospace)', 'font-size': '9', fill: 'var(--ink-mute,#777)', 'letter-spacing': '1.4' });
-    laneLabel.appendChild(document.createTextNode('EVIDENCE ENTERING THE NEXT THOUGHT'));
+    laneLabel.appendChild(document.createTextNode('EVIDENCIA QUE ENTRA AL SIGUIENTE PENSAMIENTO'));
     svg.appendChild(laneLabel);
 
     evidenceSpecs.forEach(function (item, index) {
@@ -132,7 +132,7 @@
       var label = svgEl('text', { x: '8', y: '17', 'font-family': 'var(--font-mono,monospace)', 'font-size': '8.5', fill: 'var(--blueprint,#3553ff)', 'letter-spacing': '1' });
       label.appendChild(document.createTextNode(item.label));
       var value = svgEl('text', { x: '8', y: '39', 'font-family': 'var(--font-mono,monospace)', 'font-size': '9.5', fill: 'var(--ink-soft,#555)' });
-      value.appendChild(document.createTextNode('waiting'));
+      value.appendChild(document.createTextNode('esperando'));
       inner.appendChild(rect);
       inner.appendChild(label);
       inner.appendChild(value);
@@ -164,16 +164,16 @@
         evidenceEls[i].group.setAttribute('opacity', visible ? (activeEvidence ? '1' : '0.72') : '0.24');
         evidenceEls[i].group.style.transform = activeEvidence ? 'translateY(-4px)' : 'translateY(0)';
         evidenceEls[i].rect.setAttribute('stroke', activeEvidence ? 'var(--blueprint,#3553ff)' : 'var(--rule-soft,#ddd)');
-        evidenceEls[i].value.textContent = visible ? accumulated[i] : 'waiting';
+        evidenceEls[i].value.textContent = visible ? accumulated[i] : 'esperando';
       }
-      stepText.textContent = 'STEP ' + (state.step + 1) + ' OF 12  ·  ' + current.phase.toUpperCase();
-      meta.textContent = current.phase + ': ' + current.note + ' The loop stops only when the goal is met or its step budget runs out.';
+      stepText.textContent = 'PASO ' + (state.step + 1) + ' DE 12  ·  ' + current.phase.toUpperCase();
+      meta.textContent = current.phase + ': ' + current.note + ' El bucle se detiene solo cuando se alcanza el objetivo o se agota su presupuesto de pasos.';
     };
-    var grid = el('div', {}, [LF.slider(state, 'step', 'causal step', 0, 11, 1, function (value) { return (value + 1) + ' / 12'; })]);
+    var grid = el('div', {}, [LF.slider(state, 'step', 'paso causal', 0, 11, 1, function (value) { return (value + 1) + ' / 12'; })]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['AGENT LOOP']), el('span', {}, ['drag the step'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BUCLE DE AGENT']), el('span', {}, ['arrastra el paso'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta])]),
-      el('div', { class: 'lf-cap' }, ['An agent loop is a causal trajectory, not three boxes rotating emphasis. Each thought chooses an action, the tool call produces evidence, the observation updates context, and that new context changes the next thought.'])
+      el('div', { class: 'lf-cap' }, ['Un bucle de agent es una trayectoria causal, no tres cajas rotando énfasis. Cada pensamiento elige una acción, la llamada de tool produce evidencia, la observación actualiza el contexto, y ese nuevo contexto cambia el siguiente pensamiento.'])
     ]));
     state._render();
   }
@@ -182,18 +182,18 @@
   function reactTrace(host) {
     var state = { step: 1 };
     var trace = [
-      ['Thought', 'I need the current population of Tokyo.'],
-      ['Action', 'search("Tokyo population 2026")'],
-      ['Observation', '"Tokyo metro: about 37 million."'],
-      ['Thought', 'The question asks for the city proper, not metro.'],
-      ['Action', 'search("Tokyo city proper population")'],
-      ['Observation', '"Tokyo (23 wards): about 14 million."'],
-      ['Thought', 'I now have the figure to answer.'],
-      ['Action', 'finish("About 14 million in the 23 wards.")']
+      ['Pensamiento', 'Necesito la población actual de Tokio.'],
+      ['Acción', 'search("Tokyo population 2026")'],
+      ['Observación', '"Tokyo metro: about 37 million."'],
+      ['Pensamiento', 'La pregunta pide la ciudad propiamente dicha, no el metro.'],
+      ['Acción', 'search("Tokyo city proper population")'],
+      ['Observación', '"Tokio (23 distritos): unos 14 millones."'],
+      ['Pensamiento', 'Ya tengo la cifra para responder.'],
+      ['Acción', 'finish("Unos 14 millones en los 23 distritos.")']
     ];
     var rows = el('div', {});
     var meta = el('div', { class: 'lf-meta' });
-    function color(kind) { return kind === 'Thought' ? 'var(--warn,#b8870f)' : kind === 'Action' ? 'var(--blueprint,#3553ff)' : 'var(--ink-soft,#555)'; }
+    function color(kind) { return kind === 'Pensamiento' ? 'var(--warn,#b8870f)' : kind === 'Acción' ? 'var(--blueprint,#3553ff)' : 'var(--ink-soft,#555)'; }
     state._render = function () {
       while (rows.firstChild) rows.removeChild(rows.firstChild);
       var n = state.step, i;
@@ -206,13 +206,13 @@
         }, [tag, document.createTextNode(' ' + v)]));
       }
       var last = trace[n - 1][0];
-      meta.textContent = n + ' of ' + trace.length + ' rows  ·  ' + (last === 'Observation' ? 'tool result returned, agent will reason next' : last === 'Action' && trace[n - 1][1].indexOf('finish') === 0 ? 'agent has produced the final answer' : last === 'Action' ? 'awaiting the tool result' : 'reasoning before the next action');
+      meta.textContent = n + ' de ' + trace.length + ' filas  ·  ' + (last === 'Observación' ? 'resultado de tool devuelto, el agent razonará siguiente' : last === 'Acción' && trace[n - 1][1].indexOf('finish') === 0 ? 'el agent ha producido la respuesta final' : last === 'Acción' ? 'esperando el resultado de tool' : 'razonando antes de la siguiente acción');
     };
-    var grid = el('div', {}, [LF.slider(state, 'step', 'reveal up to step', 1, 8, 1)]);
+    var grid = el('div', {}, [LF.slider(state, 'step', 'revelar hasta el paso', 1, 8, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['REACT TRACE']), el('span', {}, ['drag to unfold'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TRAZA REACT']), el('span', {}, ['arrastra para desplegar'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, meta])]),
-      el('div', { class: 'lf-cap' }, ['ReAct interleaves reasoning with acting. Each Thought decides what to do, each Action calls a tool, each Observation feeds the result back. Making the reasoning explicit lets the agent recover from a wrong turn instead of committing to it.'])
+      el('div', { class: 'lf-cap' }, ['ReAct intercala razonamiento con acción. Cada Pensamiento decide qué hacer, cada Acción llama una tool, cada Observación realimenta el resultado. Hacer explícito el razonamiento le permite al agent recuperarse de un giro errado en vez de comprometerse con él.'])
     ]));
     state._render();
   }
@@ -220,16 +220,16 @@
   // ── tool-routing: a query maps to one registered tool by description match ─
   function toolRouting(host) {
     var tools = [
-      { name: 'search_web', desc: 'find facts and current events' },
-      { name: 'run_python', desc: 'compute, parse, transform data' },
-      { name: 'send_email', desc: 'compose and send a message' },
-      { name: 'query_db', desc: 'look up rows in the database' }
+      { name: 'search_web', desc: 'encontrar hechos y eventos actuales' },
+      { name: 'run_python', desc: 'calcular, analizar, transformar datos' },
+      { name: 'send_email', desc: 'redactar y enviar un mensaje' },
+      { name: 'query_db', desc: 'buscar filas en la base de datos' }
     ];
     var queries = [
-      { text: 'what is the GDP of France', sim: [0.91, 0.18, 0.05, 0.31] },
-      { text: 'add up these expenses', sim: [0.12, 0.88, 0.09, 0.27] },
-      { text: 'tell the team we shipped', sim: [0.10, 0.07, 0.93, 0.06] },
-      { text: 'how many users signed up', sim: [0.34, 0.30, 0.05, 0.86] }
+      { text: '¿cuál es el PIB de Francia', sim: [0.91, 0.18, 0.05, 0.31] },
+      { text: 'suma estos gastos', sim: [0.12, 0.88, 0.09, 0.27] },
+      { text: 'dile al equipo que ya lanzamos', sim: [0.10, 0.07, 0.93, 0.06] },
+      { text: 'cuántos usuarios se registraron', sim: [0.34, 0.30, 0.05, 0.86] }
     ];
     var state = { q: '0' };
     var rows = el('div', {});
@@ -243,19 +243,19 @@
         var on = idx === bi;
         var bar = el('i'); bar.style.transform = 'scaleX(' + q.sim[idx].toFixed(3) + ')';
         if (!on) bar.style.background = 'var(--rule-soft,#ccc)';
-        var lab = el('label', {}, [t.name + '  (' + t.desc + ')', el('b', {}, [on ? 'routed →' : q.sim[idx].toFixed(2)])]);
+        var lab = el('label', {}, [t.name + '  (' + t.desc + ')', el('b', {}, [on ? 'enrutada →' : q.sim[idx].toFixed(2)])]);
         if (!on) lab.style.opacity = '0.5';
         rows.appendChild(el('div', { class: 'lf-ctrl' }, [lab, el('div', { class: 'lf-bar' }, [bar])]));
       });
-      meta.textContent = 'query "' + q.text + '"  →  ' + tools[bi].name + '  (similarity ' + best.toFixed(2) + ' to its description)';
+      meta.textContent = 'consulta "' + q.text + '"  →  ' + tools[bi].name + '  (similitud ' + best.toFixed(2) + ' con su descripción)';
     };
-    var grid = el('div', {}, [LF.select(state, 'q', 'query', [
-      ['what is the GDP of France', '0'], ['add up these expenses', '1'], ['tell the team we shipped', '2'], ['how many users signed up', '3']
+    var grid = el('div', {}, [LF.select(state, 'q', 'consulta', [
+      ['¿cuál es el PIB de Francia', '0'], ['suma estos gastos', '1'], ['dile al equipo que ya lanzamos', '2'], ['cuántos usuarios se registraron', '3']
     ])]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TOOL ROUTING']), el('span', {}, ['pick a query'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ENRUTAMIENTO DE TOOLS']), el('span', {}, ['elige una consulta'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, meta])]),
-      el('div', { class: 'lf-cap' }, ['A router scores the query against each registered tool description and picks the closest match. Good function names and descriptions are not cosmetic: they are the signal the router uses to decide which tool to call.'])
+      el('div', { class: 'lf-cap' }, ['Un router puntúa la consulta contra cada descripción de tool registrada y elige la coincidencia más cercana. Los buenos nombres y descripciones de funciones no son cosméticos: son la señal que usa el router para decidir qué tool llamar.'])
     ]));
     state._render();
   }
@@ -301,14 +301,14 @@
         t.appendChild(document.createTextNode(p[0])); svg.appendChild(t);
       });
       var mesh = n * (n - 1);
-      meta.textContent = 'all-to-all: ' + mesh + ' directed messages (N·(N−1))  ·  hub: ' + (2 * n) + ' edges (O(N))';
-      formula.textContent = 'broadcast cost grows as O(N²); a supervisor funnels traffic through one node for O(N)';
+      meta.textContent = 'all-to-all: ' + mesh + ' mensajes dirigidos (N·(N−1))  ·  hub: ' + (2 * n) + ' aristas (O(N))';
+      formula.textContent = 'el costo de broadcast crece como O(N²); un supervisor concentra el tráfico en un nodo para O(N)';
     };
     var grid = el('div', {}, [LF.slider(state, 'n', 'agents N', 2, 12, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SWARM MESSAGES']), el('span', {}, ['drag N'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MENSAJES DE ENJAMBRE']), el('span', {}, ['arrastra N'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['If every agent talks to every other agent, message count grows as N·(N−1), so naive broadcast scales quadratically. Routing all traffic through a supervisor cuts it to a linear number of edges, which is why large systems centralize coordination.'])
+      el('div', { class: 'lf-cap' }, ['Si cada agent habla con cada otro agent, el conteo de mensajes crece como N·(N−1), así que el broadcast ingenuo escala cuadráticamente. Enrutar todo el tráfico por un supervisor lo reduce a un número lineal de aristas, y por eso los sistemas grandes centralizan la coordinación.'])
     ]));
     state._render();
   }
@@ -343,19 +343,19 @@
         prev = cur;
       }
       var exact = 0, lv; for (lv = 0; lv <= depth; lv++) { exact += Math.pow(b, lv); }
-      meta.textContent = 'branching ' + b + ', depth ' + depth + '  →  ' + exact + ' agents total' + (capped ? ' · diagram caps each level at 64' : '') + ' (leaves do the work, internal nodes delegate)';
+      meta.textContent = 'ramificación ' + b + ', profundidad ' + depth + '  →  ' + exact + ' agents en total' + (capped ? ' · el diagrama limita cada nivel a 64' : '') + ' (las hojas hacen el trabajo, los nodos internos delegan)';
       formula.textContent = b === 1
         ? 'total = Σ 1^level for level 0..depth = depth + 1 = ' + exact
         : 'total = Σ b^level for level 0..depth = (b^(depth+1) − 1) / (b − 1) = ' + exact;
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      LF.slider(state, 'b', 'branching factor b', 1, 5, 1),
-      LF.slider(state, 'depth', 'depth', 1, 3, 1)
+      LF.slider(state, 'b', 'factor de ramificación b', 1, 5, 1),
+      LF.slider(state, 'depth', 'profundidad', 1, 3, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SUPERVISOR HIERARCHY']), el('span', {}, ['drag branching and depth'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['JERARQUÍA DE SUPERVISOR']), el('span', {}, ['arrastra ramificación y profundidad'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A supervisor splits a task across worker agents, which may themselves supervise. Total agents is the geometric sum of the branching factor over the depth, so even a small fan-out explodes the head count quickly. Keep the tree shallow.'])
+      el('div', { class: 'lf-cap' }, ['Un supervisor parte una tarea entre agents worker, que pueden Supervisar a su vez. El total de agents es la suma geométrica del factor de ramificación sobre la profundidad, así que incluso un fan-out pequeño explode el conteo rápido. Mantén el árbol poco profundo.'])
     ]));
     state._render();
   }
@@ -390,16 +390,16 @@
       svg.appendChild(svgEl('circle', { cx: px(best), cy: py(obj(best)), r: '4.5', fill: 'var(--blueprint,#3553ff)' }));
       peakDrift = kl(best);
       var hacking = best >= SMAX - 4 && beta < 0.15;
-      status.innerHTML = hacking ? 'reward hacking' : 'peak at step ' + best;
-      meta.textContent = hacking ? 'beta too small: nothing pulls the policy back, it over-optimizes the proxy reward and drifts from the reference'
-        : 'KL penalty caps the drift at ' + peakDrift.toFixed(2) + '; the objective peaks then declines';
-      formula.textContent = 'objective = reward − β·KL(π ‖ π_ref),  β = ' + beta.toFixed(2) + '   (grey reward, gold β·KL, blue objective)';
+      status.innerHTML = hacking ? 'reward hacking' : 'pico en el paso ' + best;
+      meta.textContent = hacking ? 'beta demasiado pequeño: nada jala la política de vuelta, sobreoptimiza la recompensa proxy y se desvía de la referencia'
+        : 'la penalización KL limita la deriva a ' + peakDrift.toFixed(2) + '; el objetivo alcanza un pico y luego decae';
+      formula.textContent = 'objective = reward − β·KL(π ‖ π_ref),  β = ' + beta.toFixed(2) + '   (recompensa gris, β·KL dorado, objetivo azul)';
     };
-    var grid = el('div', {}, [LF.slider(state, 'beta', 'KL penalty β', 0.02, 1.0, 0.02)]);
+    var grid = el('div', {}, [LF.slider(state, 'beta', 'penalización KL β', 0.02, 1.0, 0.02)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RLHF: REWARD − β·KL']), el('span', {}, ['drag β'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RLHF: REWARD − β·KL']), el('span', {}, ['arrastra β'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['RLHF maximizes reward minus a KL penalty that keeps the policy near the reference model. When β is too small the penalty barely bites, so the policy chases the proxy reward and drifts off, exploiting flaws in the reward model. The KL term is the leash against reward hacking.'])
+      el('div', { class: 'lf-cap' }, ['RLHF maximiza la recompensa menos una penalización KL que mantiene la política cerca del modelo de referencia. Cuando β es demasiado pequeño la penalización apenas muerde, así que la política persigue la recompensa proxy y se desvía, explotando fallas en el modelo de recompensa. El término KL es la correa contra el reward hacking.'])
     ]));
     state._render();
   }
@@ -424,18 +424,18 @@
       var d = '', i; for (i = 0; i <= 120; i++) { var mm = -MMAX + 2 * MMAX * i / 120; d += (i ? 'L' : 'M') + px(mm).toFixed(1) + ' ' + py(loss(mm, beta)).toFixed(1) + ' '; }
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       svg.appendChild(svgEl('circle', { cx: px(m), cy: py(loss(m, beta)), r: '5', fill: 'var(--blueprint,#3553ff)' }));
-      num.innerHTML = loss(m, beta).toFixed(3) + ' <small>DPO loss</small>';
-      meta.textContent = (m > 0 ? 'chosen ranked above rejected by ' + m.toFixed(2) : m < 0 ? 'rejected wrongly ranked above chosen' : 'tie') + '  ·  P(prefer chosen) = ' + sigmoid(beta * m).toFixed(2);
-      formula.textContent = 'loss = −log σ(β·(r_chosen − r_rejected)),  margin = ' + m.toFixed(2) + ', β = ' + beta.toFixed(1) + '   ·   larger margin → lower loss';
+      num.innerHTML = loss(m, beta).toFixed(3) + ' <small>pérdida DPO</small>';
+      meta.textContent = (m > 0 ? 'la elegida se clasifica por encima de la rechazada por ' + m.toFixed(2) : m < 0 ? 'la rechazada se clasifica erróneamente por encima de la elegida' : 'empate') + '  ·  P(preferir la elegida) = ' + sigmoid(beta * m).toFixed(2);
+      formula.textContent = 'loss = −log σ(β·(r_chosen − r_rejected)),  margin = ' + m.toFixed(2) + ', β = ' + beta.toFixed(1) + '   ·   margen mayor → pérdida menor';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      LF.slider(state, 'margin', 'reward margin (chosen − rejected)', -4, 4, 0.1),
+      LF.slider(state, 'margin', 'margen de recompensa (elegida − rechazada)', -4, 4, 0.1),
       LF.slider(state, 'beta', 'β', 0.2, 3.0, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DPO MARGIN']), el('span', {}, ['drag the margin'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MARGEN DPO']), el('span', {}, ['arrastra el margen'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['DPO trains directly on preference pairs with no separate reward model. The loss is −log σ of β times the implicit reward margin between the chosen and rejected response. A larger positive margin drives the loss toward zero; a negative margin (rejected ranked higher) is heavily penalized.'])
+      el('div', { class: 'lf-cap' }, ['DPO entrena directamente sobre pares de preferencia sin un modelo de recompensa separado. La pérdida es −log σ de β por el margen de recompensa implícito entre la respuesta elegida y la rechazada. Un margen positivo mayor lleva la pérdida hacia cero; un margen negativo (la rechazada clasificada más alta) se penaliza fuertemente.'])
     ]));
     state._render();
   }
@@ -456,19 +456,19 @@
       bar.style.transform = 'scaleX(' + Math.min(1, pct / 100) + ')';
       barWrap.classList.toggle('over', used > win);
       var turnsToFull = Math.ceil(win / state.perTurn);
-      meta.textContent = (used > win ? '⚠ window overflowed: ' : Math.round(pct) + '% full: ')
-        + (used > win ? 'older turns must be compacted or handed off' : 'compaction triggers near the top, at about turn ' + turnsToFull);
+      meta.textContent = (used > win ? '⚠ la ventana se desbordó: ' : Math.round(pct) + '% llena: ')
+        + (used > win ? 'los turnos viejos deben compactarse o entregarse' : 'la compactación se activa cerca del tope, alrededor del turno ' + turnsToFull);
       formula.textContent = state.perTurn + ' tokens/turn × ' + state.turns + ' turns = ' + LF.fmtInt(used) + '  ·  window ' + state.windowK + 'K = ' + LF.fmtInt(win);
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      LF.slider(state, 'perTurn', 'tokens per turn', 200, 4000, 100),
-      LF.slider(state, 'turns', 'turns', 1, 60, 1),
-      LF.slider(state, 'windowK', 'context window (K)', 8, 200, 8)
+      LF.slider(state, 'perTurn', 'tokens por turno', 200, 4000, 100),
+      LF.slider(state, 'turns', 'turnos', 1, 60, 1),
+      LF.slider(state, 'windowK', 'ventana de contexto (K)', 8, 200, 8)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CONTEXT BUDGET']), el('span', {}, ['drag turns and window'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PRESUPUESTO DE CONTEXTO']), el('span', {}, ['arrastra turnos y ventana'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Every turn appends tokens to a fixed window. The running total climbs until it nears the limit, where the agent must compact old turns into a summary or hand off to a fresh context. Long sessions live or die on managing this budget.'])
+      el('div', { class: 'lf-cap' }, ['Cada turno añade tokens a una ventana fija. El total acumulado sube hasta cerca del límite, donde el agent debe compactar turnos viejos en un resumen o entregarlos a un contexto nuevo. Las sesiones largas viven o mueren por gestionar este presupuesto.'])
     ]));
     state._render();
   }
@@ -480,17 +480,17 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var status = el('span', { class: 'lf-num' });
     var meta = el('div', { class: 'lf-meta' });
-    var gates = ['input filter', 'policy check', 'output filter'];
-    var notes = ['blocked: malicious or off-policy prompt rejected before the model runs',
-      'blocked: model output violates a usage policy',
-      'blocked: unsafe content scrubbed from the response'];
+    var gates = ['filtro de entrada', 'comprobación de política', 'filtro de salida'];
+    var notes = ['bloqueado: prompt malicioso o fuera de política rechazado antes de que el modelo corra',
+      'bloqueado: la salida del modelo viola una política de uso',
+      'bloqueado: contenido inseguro limpiado de la respuesta'];
     state._render = function () {
       var trip = Number(state.trip);
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.appendChild(arrowDefs());
       var allowed = trip === 0;
       var bw = 110, gap = 22, x0 = 18, y = 44, h = 46;
-      svg.appendChild(box(x0, y, 70, h, 'request', false));
+      svg.appendChild(box(x0, y, 70, h, 'petición', false));
       var prevX = x0 + 70, i;
       for (i = 0; i < 3; i++) {
         var gx = prevX + gap;
@@ -499,23 +499,23 @@
         svg.appendChild(box(gx, y, bw, h, gates[i], tripped));
         if (tripped) {
           var blockT = svgEl('text', { x: gx + bw / 2, y: y - 8, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': '11', fill: 'var(--warn,#b8870f)' });
-          blockT.appendChild(document.createTextNode('BLOCK'));
+          blockT.appendChild(document.createTextNode('BLOQUEO'));
           svg.appendChild(blockT);
         }
         prevX = gx + bw;
         if (tripped) { break; }
       }
-      if (allowed) { svg.appendChild(arrow(prevX, y + h / 2, prevX + gap, y + h / 2)); svg.appendChild(box(prevX + gap, y, 80, h, 'allowed', false)); }
-      status.innerHTML = allowed ? 'allowed' : 'blocked';
-      meta.textContent = allowed ? 'all gates pass: the response is returned to the user' : notes[trip - 1];
+      if (allowed) { svg.appendChild(arrow(prevX, y + h / 2, prevX + gap, y + h / 2)); svg.appendChild(box(prevX + gap, y, 80, h, 'permitido', false)); }
+      status.innerHTML = allowed ? 'permitido' : 'bloqueado';
+      meta.textContent = allowed ? 'todas las puertas pasan: la respuesta se devuelve al usuario' : notes[trip - 1];
     };
-    var grid = el('div', {}, [LF.select(state, 'trip', 'which gate trips', [
-      ['none / all pass', '0'], ['input filter', '1'], ['policy check', '2'], ['output filter', '3']
+    var grid = el('div', {}, [LF.select(state, 'trip', 'qué puerta se dispara', [
+      ['ninguna / todas pasan', '0'], ['filtro de entrada', '1'], ['comprobación de política', '2'], ['filtro de salida', '3']
     ])]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['GUARDRAIL GATES']), el('span', {}, ['pick a gate'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PUERTAS DE GUARDRAIL']), el('span', {}, ['elige una puerta'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta])]),
-      el('div', { class: 'lf-cap' }, ['Safety runs as ordered gates: an input filter before the model, a policy check on the request, and an output filter on the response. The first gate that trips blocks the request, so unsafe prompts never reach the model and unsafe outputs never reach the user.'])
+      el('div', { class: 'lf-cap' }, ['La seguridad corre como puertas ordenadas: un filtro de entrada antes del modelo, una comprobación de política sobre la petición, y un filtro de salida sobre la respuesta. La primera puerta que se dispara bloquea la petición, así que los prompts inseguros nunca llegan al modelo y las salidas inseguras nunca llegan al usuario.'])
     ]));
     state._render();
   }

@@ -1,10 +1,10 @@
 # La API funcional: @entrypoint y @task
 
-> Una función `@entrypoint` corre de nuevo desde su inicio en cada reanudación, y cada `@task` que terminó antes de la pausa devuelve su resultado guardado en lugar de correr de nuevo.
+> Una función `@entrypoint` corre de nuevo desde su inicio en cada reanudación, y cada `@task` que terminó antes de la pausa devuelve su resultado guardado, no lo re-ejecuta.
 
 Tienes una función Python simple que llama tres servicios en fila. Quieres que pause para una persona y sobreviva un reinicio. Reescribirla como nodos y aristas cambiaría código que funciona. La API funcional conserva la función y agrega checkpoints alrededor de sus llamadas.
 
-Al terminar esta sección puedes convertir una función en un `@entrypoint` con llamadas `@task`. También puedes predecir qué llamadas corren de nuevo en una reanudación, y conservar un valor entre runs.
+Al terminar esta sección puedes convertir una función en un `@entrypoint` con llamadas `@task`. También puedes predecir qué llamadas corren de nuevo en una reanudación, y conservar un valor entre ejecuciones.
 
 ## El entrypoint y sus tasks
 
@@ -40,9 +40,9 @@ Las tres llamadas a `double` arrancan las tres tareas antes del primer `result()
 
 La página de API funcional fija tres reglas para este código {{docs oss/python/langgraph/functional-api}}. El entrypoint toma un argumento posicional. Su entrada y salida, y la salida de cada tarea, deben ser JSON-serializables cuando hay un checkpointer fijado. Llamas a una tarea solo desde un entrypoint, desde otra tarea, o desde un nodo de un grafo.
 
-## El primer run se detiene dentro de una tarea
+## La primera ejecución se detiene dentro de una tarea
 
-El primer run duplicó 1, 2 y 3, sumó 12, y se detuvo en la pregunta. `invoke` con `version="v2"` devuelve el valor y los interrupts aparte:
+La primera ejecución duplicó 1, 2 y 3, sumó 12, y se detuvo en la pregunta. `invoke` con `version="v2"` devuelve el valor y los interrupts aparte:
 
 ```listing
 title: el primer run del workflow
@@ -95,7 +95,7 @@ task runs:
 ]
 ```
 
-La lista de task runs aún tiene tres entradas. La docs dice lo mismo. Una reanudación empieza en la parte alta del entrypoint, y el checkpointer devuelve los resultados de las tareas terminadas {{docs oss/python/langgraph/functional-api}}. [La figura](#fig-6-3) dibuja ambos runs.
+La lista de task runs aún tiene tres entradas. La docs dice lo mismo. Una reanudación empieza en la parte alta del entrypoint, y el checkpointer devuelve los resultados de las tareas terminadas {{docs oss/python/langgraph/functional-api}}. [La figura](#fig-6-3) dibuja ambas ejecuciones.
 
 ```figure
 id: fig-6-3
@@ -107,11 +107,11 @@ caption: Lee el run 1 arriba y el run 2 debajo. Las flechas teal son resultados 
 
 El código en el entrypoint mismo no es una tarea, así que corre de nuevo en cada reanudación, como dice la docs. La suma en el kit es tal código, y el kit registra solo los task runs. Pon cada efecto secundario dentro de una tarea, para que una reanudación empiece desde resultados guardados. Un crash después del efecto y antes del guardado puede correr la tarea de nuevo. Haz el efecto idempotente también, como muestra [la sección 5.3](#s-durability-modes-and-a-crash-between-two-steps).
 
-El stream `updates` de un run nuevo entrega un chunk por cada tarea terminada, claveado por el nombre de la tarea. El run con la entrada `[5]` entregó `{"double": 10}`, luego el chunk `__interrupt__`.
+El stream `updates` de una ejecución nueva entrega un chunk por cada tarea terminada, claveado por el nombre de la tarea. La ejecución con la entrada `[5]` entregó `{"double": 10}`, luego el chunk `__interrupt__`.
 
 ## Un valor que se queda en el thread
 
-**entrypoint.final:** un valor de retorno de un entrypoint que separa lo que recibe el llamador de lo que guarda el thread. El valor guardado vuelve como el argumento `previous` del siguiente run.
+**entrypoint.final:** un valor de retorno de un entrypoint que separa lo que recibe el llamador de lo que guarda el thread. El valor guardado vuelve como el argumento `previous` de la siguiente ejecución.
 
 El contador del kit suma cada entrada al total guardado. Devuelve una frase y guarda el número:
 
@@ -141,7 +141,7 @@ three calls:
 ]
 ```
 
-La primera llamada recibió `None` como `previous`. Cada llamada posterior recibió el número que guardó la llamada anterior. El tipo de retorno `entrypoint.final[int, int]` en el kit no coincide con el valor string, y el run aun funciona, porque LangGraph no lo comprueba.
+La primera llamada recibió `None` como `previous`. Cada llamada posterior recibió el número que guardó la llamada anterior. El tipo de retorno `entrypoint.final[int, int]` en el kit no coincide con el valor string, y la ejecución aun funciona, porque LangGraph no lo comprueba.
 
 ## Un nodo, no un grafo de nodos
 

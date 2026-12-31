@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python
-**Prerequisites:** Fundamentos de Phase 19 Track B, lecciones 70 y 71
+**Prerequisites:** Fundamentos de Fase 19 Track B, lecciones 70 y 71
 **Time:** ~90 min
 
 ## Objetivos de aprendizaje
@@ -31,14 +31,14 @@ Una tarea `code_exec` contiene cadenas de aserción en `targets`. El runner extr
 
 ```mermaid
 flowchart TD
-    A[generation text] -->|extract_code_block| B[code string]
-    C[task.targets list of assertions] --> D[build runner script]
+    A[texto de generación] -->|extract_code_block| B[cadena de código]
+    C[lista task.targets de aserciones] --> D[construir script ejecutor]
     B --> D
-    D --> E[spawn python subprocess<br/>timeout, denylist, output cap]
-    E -->|stdout JSON| F[per-assertion results]
-    E -->|timeout| G[result: timeout]
-    E -->|nonzero exit| H[result: error]
-    F --> I[score = passed / total]
+    D --> E[lanzar subproceso python<br/>tiempo de espera, denylist, tope de salida]
+    E -->|stdout JSON| F[resultados por aserción]
+    E -->|tiempo de espera| G[resultado: timeout]
+    E -->|salida distinta de cero| H[resultado: error]
+    F --> I[puntuación = aprobadas / total]
     G --> I
     H --> I
 ```
@@ -87,11 +87,11 @@ Cuando `n - c < k`, el numerador `C(n - c, k)` es cero por la convención habitu
 
 ```mermaid
 flowchart LR
-    A[task with n=10 samples] --> B[run each sample]
-    B --> C[c samples passed]
+    A[tarea con n=10 muestras] --> B[ejecutar cada muestra]
+    B --> C[c muestras aprobadas]
     C --> D[pass_at_1 = c/n]
     C --> E[pass_at_5 = 1 - C n-c, 5 / C n, 5]
-    C --> F[pass_at_10 = 1 if c>0 else 0]
+    C --> F[pass_at_10 = 1 si c>0 else 0]
 ```
 
 ## Códigos de salida

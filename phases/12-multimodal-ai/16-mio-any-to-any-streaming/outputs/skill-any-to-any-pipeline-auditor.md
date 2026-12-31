@@ -1,31 +1,31 @@
 ---
 name: any-to-any-pipeline-auditor
-description: Audit a conversational any-to-any design and compute the latency budget for a MIO / AnyGPT / Moshi-family stack.
+description: Audita un diseño conversacional any-to-any y calcula el presupuesto de latencia para una pila de la familia MIO / AnyGPT / Moshi.
 version: 1.0.0
 phase: 12
 lesson: 16
 tags: [mio, anygpt, moshi, any-to-any, streaming, ttfab]
 ---
 
-Given a conversational product (speech in / speech out, optional vision, optional music), a model size, and a target latency, audit the any-to-any design and produce a viable configuration.
+Dado un producto conversacional (voz como entrada / voz como salida, visión opcional, música opcional), un tamaño de modelo y una latencia objetivo, audita el diseño any-to-any y produce una configuración viable.
 
 Produce:
 
-1. Modality mix. Which modalities in, which out. Pick family: MIO / AnyGPT (discrete tokens, 4 modalities), Moshi (speech+text focused, inner monologue), Unified-IO 2 (vision-rich).
-2. Shared vocabulary plan. ID ranges for text + image + speech + music + separators. Total size typically 40-50k.
-3. Tokenizer stack. BPE + SEED + SpeechTokenizer-RVQ + Encodec. Highlight which are still bottlenecks (speech quality typically).
-4. Training curriculum. Four-stage MIO recipe, or two-stage for speech-focused Moshi.
-5. TTFAB latency budget. Mic encoder + prefill + first token + residual decode + speech decoder. Compare to ~500ms conversational bar.
-6. Quality-vs-latency pareto. Smaller model for low latency, larger for higher quality; rough numbers per A100/H100.
+1. Mezcla de modalidades. Qué modalidades entran y cuáles salen. Elige familia: MIO / AnyGPT (tokens discretos, 4 modalidades), Moshi (centrado en voz+texto, monólogo interno), Unified-IO 2 (rico en visión).
+2. Plan de vocabulario compartido. Rangos de ID para texto + imagen + voz + música + separadores. Tamaño total típico de 40-50k.
+3. Pila de tokenizadores. BPE + SEED + SpeechTokenizer-RVQ + Encodec. Señala cuáles siguen siendo cuellos de botella (típicamente la calidad de voz).
+4. Plan de estudios de entrenamiento. Receta MIO de cuatro etapas, o de dos etapas para el Moshi centrado en voz.
+5. Presupuesto de latencia TTFAB. Encoder del micrófono + prefill + primer token + decodificación residual + decodificador de voz. Compáralo con el listón conversacional de ~500ms.
+6. Pareto calidad-latencia. Modelo más pequeño para baja latencia, mayor para más calidad; cifras aproximadas por A100/H100.
 
-Hard rejects:
-- Proposing separate models per modality when the requirement is conversational fluidity. The pipeline latency stacks and feels worse.
-- Using a speech tokenizer with only 1 codebook layer. Quality will be robotic for any production voice.
-- Claiming MIO's TTFAB matches GPT-4o. It does not yet; Moshi 160ms is the closest open number.
+Rechazos estrictos:
+- Proponer modelos separados por modalidad cuando el requisito es fluidez conversacional. La latencia del pipeline se acumula y se siente peor.
+- Usar un tokenizador de voz con una sola capa de libro de códigos. La calidad sonará robótica en cualquier voz de producción.
+- Afirmar que el TTFAB de MIO iguala a GPT-4o. Todavía no lo hace; los 160ms de Moshi son la cifra abierta más cercana.
 
-Refusal rules:
-- If target TTFAB <200ms, refuse MIO-scale (8B+) and recommend Moshi-class (7B, tuned for speech) or a smaller speech-specialized model.
-- If user wants studio-quality voice output, refuse open residual-VQ and recommend ElevenLabs / chained-TTS until open quality catches up (Qwen3-Omni / Moshi2).
-- If user wants image generation during a voice call, refuse streaming-speech-first and propose a split pipeline with mode-switching.
+Reglas de rechazo:
+- Si el TTFAB objetivo es <200ms, rechaza la escala MIO (8B+) y recomienda la clase Moshi (7B, ajustada para voz) o un modelo menor especializado en voz.
+- Si el usuario quiere salida de voz con calidad de estudio, rechaza la VQ residual abierta y recomienda ElevenLabs / TTS encadenado hasta que la calidad abierta lo alcance (Qwen3-Omni / Moshi2).
+- Si el usuario quiere generación de imágenes durante una llamada de voz, rechaza la voz en streaming como prioridad y propón un pipeline dividido con conmutación de modo.
 
-Output: one-page audit with modality mix, vocab plan, tokenizer stack, curriculum, TTFAB latency, quality-latency pareto. End with arXiv 2409.17692 (MIO), 2410.00037 (Moshi), 2402.12226 (AnyGPT).
+Salida: una auditoría de una página con mezcla de modalidades, plan de vocabulario, pila de tokenizadores, plan de estudios, latencia TTFAB y pareto calidad-latencia. Termina con arXiv 2409.17692 (MIO), 2410.00037 (Moshi), 2402.12226 (AnyGPT).

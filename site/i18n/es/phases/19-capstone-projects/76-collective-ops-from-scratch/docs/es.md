@@ -2,10 +2,10 @@
 
 > Las cuatro operaciones colectivas que sostienen el entrenamiento distribuido son allreduce, broadcast, allgather y reduce_scatter. Todas las demás primitivas que ofrece un framework de entrenamiento son un envoltorio de estas. Constrúyelas una vez sobre una malla `multiprocessing.Queue`, verifícalas contra una implementación de referencia, y el resto del track se convierte en trabajo de fontanería.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 19 Track C, lecciones 42-49
-**Time:** ~90 min
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 19 Track C, lecciones 42-49
+**Tiempo:** ~90 min
 
 ## Objetivos de aprendizaje
 
@@ -24,13 +24,13 @@ Cada framework de entrenamiento distribuido que leerás en este track depende de
 
 ```mermaid
 flowchart LR
-  R0[rank 0] --> Q01[(queue 0 to 1)]
-  Q01 --> R1[rank 1]
-  R1 --> Q12[(queue 1 to 2)]
-  Q12 --> R2[rank 2]
-  R2 --> Q23[(queue 2 to 3)]
-  Q23 --> R3[rank 3]
-  R3 --> Q30[(queue 3 to 0)]
+  R0[proceso 0] --> Q01[(cola 0 a 1)]
+  Q01 --> R1[proceso 1]
+  R1 --> Q12[(cola 1 a 2)]
+  Q12 --> R2[proceso 2]
+  R2 --> Q23[(cola 2 a 3)]
+  Q23 --> R3[proceso 3]
+  R3 --> Q30[(cola 3 a 0)]
   Q30 --> R0
 ```
 

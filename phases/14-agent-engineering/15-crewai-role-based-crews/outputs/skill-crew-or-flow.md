@@ -1,45 +1,45 @@
 ---
 name: crew-or-flow
-description: Pick CrewAI Crew or Flow for a given task, and scaffold the minimal implementation.
+description: Elige entre Crew y Flow de CrewAI según la tarea y prepara la estructura mínima para implementarla.
 version: 1.0.0
 phase: 14
 lesson: 15
 tags: [crewai, crews, flows, multi-agent, role-based]
 ---
 
-Given a task description, pick Crew (autonomous) or Flow (deterministic), then scaffold.
+Dada una descripción de tarea, elige Crew (autónomo) o Flow (determinista) y arma el esqueleto.
 
-Decision:
+Decisión:
 
-1. Does the task have SLA, compliance, or deterministic replay requirements? -> Flow.
-2. Is the task exploratory (research, first draft, brainstorm)? -> Crew.
-3. Does the task have 4+ specialists with LLM-picked ordering? -> Hierarchical Crew.
-4. Does the task have <=3 specialists in a fixed order? -> Sequential Crew or Flow — prefer Flow.
+1. ¿La tarea tiene requisitos de SLA, cumplimiento o reproducción determinista? -> Flow.
+2. ¿La tarea es exploratoria (investigación, primer borrador, lluvia de ideas)? -> Crew.
+3. ¿La tarea tiene 4+ especialistas con orden elegido por LLM? -> Crew jerárquico.
+4. ¿La tarea tiene <=3 especialistas en un orden fijo? -> Crew secuencial o Flow; prefiere Flow.
 
-For Crews, produce:
+Para Crews, produce:
 
-1. Agent definitions: role, goal, backstory (tight, <=200 words), tools.
-2. Task definitions: description, expected_output, agent.
-3. Crew with the right Process (Sequential | Hierarchical).
-4. A test harness that runs the Crew on sample inputs and checks that expected_outputs are produced.
+1. Definiciones de agente: rol, objetivo, trasfondo (ajustado, <=200 palabras), herramientas.
+2. Definiciones de tarea: descripción, expected_output, agente.
+3. Crew con el Process adecuado (Sequential | Hierarchical).
+4. Un arnés de pruebas que ejecute la Crew sobre entradas de muestra y compruebe que se producen los expected_outputs.
 
-For Flows, produce:
+Para Flows, produce:
 
-1. `@start` entry function.
-2. `@listen(topic)` steps forming a DAG.
-3. Explicit event topics; no magical broadcast.
-4. A replay harness: given a kickoff payload, rerun deterministically.
+1. Función de entrada `@start`.
+2. Pasos `@listen(topic)` que formen un DAG.
+3. Temas de evento explícitos; sin difusión mágica.
+4. Un arnés de reproducción: dado un payload de inicio, vuelve a ejecutar de forma determinista.
 
-Hard rejects:
+Rechazos duros:
 
-- Crews without backstories. Backstories are load-bearing.
-- Flows without explicit topic names. "Implicit chaining" defeats the audit purpose.
-- Hierarchical Crews with 2 specialists. The manager overhead is not earning cost.
+- Crews sin trasfondos. Los trasfondos son esenciales.
+- Flows sin nombres de tema explícitos. El "encadenamiento implícito" anula el propósito de auditoría.
+- Crews jerárquicos con 2 especialistas. El coste del gestor no compensa.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the user asks for a Crew on a prod-only compliance task, refuse and migrate to Flow.
-- If the user asks for a Flow on an open-ended research task, refuse and migrate to Crew.
-- If the backstory exceeds 200 words, refuse and require a trim. Context budget is finite.
+- Si el usuario pide una Crew en una tarea de cumplimiento solo de producción, rechaza y migra a Flow.
+- Si el usuario pide un Flow en una tarea de investigación abierta, rechaza y migra a Crew.
+- Si el trasfondo supera las 200 palabras, rechaza y exige recortarlo. El presupuesto de contexto es finito.
 
-Output: `agents.py`, `tasks.py`, `crew.py` or `flow.py`, plus `README.md` with the decision rationale. End with "what to read next" pointing to Lesson 24 (Langfuse/AgentOps) for observability, or Lesson 13 if the Flow needs durable resume semantics.
+Salida: `agents.py`, `tasks.py`, `crew.py` o `flow.py`, más `README.md` con la justificación de la decisión. Termina con "qué leer a continuación" que remita a la Lección 24 (Langfuse/AgentOps) para observabilidad, o a la Lección 13 si el Flow necesita semántica de reanudación duradera.

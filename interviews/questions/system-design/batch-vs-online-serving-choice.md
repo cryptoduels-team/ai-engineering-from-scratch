@@ -20,7 +20,7 @@ Un puntaje de ranking de un feed no puede tener más de dos horas para 5,000,000
 
 ## Respuesta corta
 
-Con un job batch de una hora y un límite de staleness de dos horas, el job debe correr cada hora, lo que el modelo de costos de la lección precia en 24.0 corridas al día sobre 5,000,000 de items por $48.50 al día. Dos réplicas online dimensionadas para 120 QPS de pico cuestan $24.00 al día y sirven los datos más frescos. Online gana aquí; la elección se invierte cuando el límite de frescura se relaja lo suficiente para recortar las corridas, o cuando el tráfico de pico crece lo suficiente como para necesitar muchas réplicas.
+Con un job batch de una hora y un límite de staleness de dos horas, el job debe correr cada hora, lo que el modelo de costos de la lección precia en 24.0 corridas al día sobre 5,000,000 de items por $48.50 al día. Dos réplicas online dimensionadas para 120 QPS de pico cuestan $24.00 al día y sirven los datos más frescos. Online gana aquí; la elección se invierte cuando el límite de frescura se relaja lo suficiente para recortar las ejecuciones, o cuando el tráfico de pico crece lo suficiente como para necesitar muchas réplicas.
 
 ## Respuesta completa
 
@@ -29,16 +29,16 @@ Con un job batch de una hora y un límite de staleness de dos horas, el job debe
 | Propiedad | Batch | Online |
 |---|---|---|
 | Frescura | Tan viejo como la última corrida más el tiempo de corrida | El dato de la solicitud |
-| Latencia de solicitud | Una lectura de key-value, unos pocos milisegundos | Fetch de features más tiempo de modelo, 35 ms en el modelo |
+| Latencia de solicitud | Una lectura de key-value, unos pocos milisegundos | Fetch de características más tiempo de modelo, 35 ms en el modelo |
 | Motor de costo | Entidades por corridas por día | Réplicas dimensionadas para el QPS de pico, mínimo de dos |
 | Entidades nuevas | Sin puntaje hasta la siguiente corrida | Puntuado en la primera solicitud |
 | Cuándo se rompe | Los puntajes viejos siguen legibles | Las solicitudes fallan o hacen timeout |
 
-Batch debe terminar dentro del límite de staleness, así que el tiempo entre corridas es el límite menos el tiempo del job. Cada corrida puntúa cada entidad independientemente de si alguien la pregunta. Online paga por réplicas ociosas entre picos, con un piso de dos por disponibilidad.
+Batch debe terminar dentro del límite de staleness, así que el tiempo entre corridas es el límite menos el tiempo del job. Cada ejecución puntúa cada entidad independientemente de si alguien la pregunta. Online paga por réplicas ociosas entre picos, con un piso de dos por disponibilidad.
 
 ### La aritmética para esta carga
 
-El límite de staleness de dos horas menos un job de una hora deja una hora entre corridas, así que 24.0 corridas por día. Cada corrida puntúa los 5,000,000 de items completos. Por eso el plan batch cuesta $48.50 al día mientras el plan online se queda en su piso de dos réplicas de $24.00, ya que 120 QPS de pico caben dentro de la capacidad de dos réplicas.
+El límite de staleness de dos horas menos un job de una hora deja una hora entre corridas, así que 24.0 corridas por día. Cada ejecución puntúa los 5,000,000 de items completos. Por eso el plan batch cuesta $48.50 al día mientras el plan online se queda en su piso de dos réplicas de $24.00, ya que 120 QPS de pico caben dentro de la capacidad de dos réplicas.
 
 ### Qué lo invierte
 
@@ -49,7 +49,7 @@ El límite de staleness de dos horas menos un job de una hora deja una hora entr
 
 ### De qué no trata la decisión
 
-La frescura y el costo deciden; la calidad del modelo no cambia entre los dos planes. Los modos de falla difieren: un job batch roto deja puntajes viejos pero legibles, mientras un servicio online roto falla solicitudes, así que el diseño online necesita un default como el último puntaje almacenado o la heurística.
+La frescura y el costo deciden; la calidad del modelo no cambia entre los dos planes. Los modos de falla difieren: un job batch roto deja puntajes viejos pero legibles, mientras un servicio online roto falla solicitudes, así que el diseño online necesita un valor predeterminado como el último puntaje almacenado o la heurística.
 
 ## Seguimientos
 

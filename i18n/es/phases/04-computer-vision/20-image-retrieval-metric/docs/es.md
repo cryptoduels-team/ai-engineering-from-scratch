@@ -28,13 +28,13 @@ Ese trabajo de dar forma es el aprendizaje métrico. Es una disciplina pequeña 
 
 ```mermaid
 flowchart LR
-    Q["Query image<br/>or text"] --> ENC["Encoder"]
-    ENC --> EMB["Query embedding"]
+    Q["Imagen de consulta<br/>o texto"] --> ENC["Codificador"]
+    ENC --> EMB["Embedding de consulta"]
     EMB --> IDX["FAISS index"]
-    CAT["Catalogue images"] --> ENC2["Encoder (same)"] --> IDX_BUILD["Build index"]
+    CAT["Imágenes del catálogo"] --> ENC2["Codificador (el mismo)"] --> IDX_BUILD["Construir índice"]
     IDX_BUILD --> IDX
-    IDX --> RANK["Top-k nearest<br/>by cosine / L2"]
-    RANK --> OUT["Ranked results"]
+    IDX --> RANK["Top-k más cercanos<br/>por coseno / L2"]
+    RANK --> OUT["Resultados ordenados"]
 
     style ENC fill:#dbeafe,stroke:#2563eb
     style IDX fill:#fef3c7,stroke:#d97706
@@ -50,12 +50,12 @@ flowchart LR
 | **NT-Xent / InfoNCE** | Pares + negativos minados del batch | Escala a batches grandes | Requiere un batch grande o una cola de momentum |
 | **Basada en proxies (ProxyNCA)** | Solo etiquetas de clase | Rápida, estable, sin minado | Puede sobreajustarse a los proxies en conjuntos de datos pequeños |
 
-Para la mayoría de los casos de uso en producción, empieza con un backbone preentrenado y añade un fine-tuning de aprendizaje métrico solo si los embeddings listos para usar rinden peor en tu conjunto de prueba.
+Para la mayoría de los casos de uso en producción, empieza con un backbone preentrenado y añade un ajuste fino de aprendizaje métrico solo si los embeddings listos para usar rinden peor en tu conjunto de prueba.
 
 ### El triplet loss, formalmente
 
 ```math
-L = \max\left(0, \lVert f(a) - f(p) \rVert^2 - \lVert f(a) - f(n) \rVert^2 + \text{margin}\right)
+L = \max\left(0, \lVert f(a) - f(p) \rVert^2 - \lVert f(a) - f(n) \rVert^2 + \text{margen}\right)
 ```
 
 Acerca el ancla `a` a la positiva `p`, aléjala de la negativa `n`, con un `margin` que garantiza una separación. La estructura de tres imágenes se generaliza a cualquier ordenación de similitud.
@@ -76,7 +76,7 @@ Para la mayoría de las redes modernas ambas son equivalentes: `||a - b||^2 = 2 
 La métrica estándar de recuperación:
 
 ```
-recall@K = fraction of queries where at least one correct match is in the top K results
+recall@K = fracción de consultas donde al menos una coincidencia correcta está entre los K mejores resultados
 ```
 
 Informa recall@1, @5 y @10 lado a lado. Un recall@10 por encima de 0,95 con un recall@1 por debajo de 0,5 significa que el espacio de embeddings tiene la estructura correcta pero el ordenamiento es ruidoso — prueba fine-tunings más largos o un paso de re-ranking.
@@ -98,7 +98,7 @@ Para 100k vectores probablemente quieras `IndexFlatIP` con similitud coseno. Par
 Dos problemas muy distintos con el mismo nombre:
 
 - **A nivel de categoría** — «encuentra gatos en mi catálogo». Similitud condicionada a la clase; los embeddings de CLIP / DINOv2 listos para usar funcionan bien.
-- **A nivel de instancia** — «encuentra *este producto exacto* en mi catálogo». Requiere discriminación de grano fino entre objetos visualmente similares de la misma clase; los embeddings listos para usar rinden peor; el fine-tuning con aprendizaje métrico es decisivo.
+- **A nivel de instancia** — «encuentra *este producto exacto* en mi catálogo». Requiere discriminación de grano fino entre objetos visualmente similares de la misma clase; los embeddings listos para usar rinden peor; el ajuste fino con aprendizaje métrico es decisivo.
 
 Pregunta siempre cuál de los dos estás resolviendo antes de elegir un modelo.
 
@@ -212,10 +212,10 @@ Stacks de producción en 2026:
 
 - **DINOv2 + FAISS** — recuperación visual de propósito general. Funciona listo para usar.
 - **CLIP + FAISS** — cuando las consultas son texto.
-- **DINOv2 con fine-tuning + FAISS** — recuperación a nivel de instancia, re-ID facial, moda, e-commerce.
+- **DINOv2 con ajuste fino + FAISS** — recuperación a nivel de instancia, re-ID facial, moda, e-commerce.
 - **Milvus / Weaviate / Qdrant** — wrappers gestionados de bases de datos vectoriales sobre FAISS o HNSW.
 
-Para una recuperación de instancias SOTA, la receta es: backbone DINOv2, añadir una cabeza de embedding, hacer fine-tuning con una pérdida triplet o InfoNCE sobre pares etiquetados por instancia e indexar en FAISS.
+Para una recuperación de instancias SOTA, la receta es: backbone DINOv2, añadir una cabeza de embedding, hacer un ajuste fino con una pérdida triplet o InfoNCE sobre pares etiquetados por instancia e indexar en FAISS.
 
 ## Ponlo en producción
 
@@ -235,7 +235,7 @@ Esta lección produce:
 | Término | Lo que dice la gente | Lo que realmente significa |
 |---------|----------------------|----------------------------|
 | Aprendizaje métrico | «Dar forma al espacio» | Entrenar un codificador para que las distancias en su espacio de salida reflejen una similitud objetivo |
-| Triplet loss | «Atraer y empujar» | $L = \max(0, d(a, p) - d(a, n) + \text{margin})$; la pérdida canónica del aprendizaje métrico |
+| Triplet loss | «Atraer y empujar» | $L = \max(0, d(a, p) - d(a, n) + \text{margen})$; la pérdida canónica del aprendizaje métrico |
 | Minado semi-hard | «Negativos útiles» | Negativos más alejados del ancla que la positiva pero dentro del margen; empíricamente los más informativos |
 | Pérdida basada en proxies | «Prototipos de clase» | Un proxy aprendido por clase; entropía cruzada sobre la similitud con los proxies; sin minado de pares |
 | Recall@K | «Tasa de acierto en el top-K» | Fracción de consultas con al menos un resultado correcto en el top K |
@@ -246,6 +246,6 @@ Esta lección produce:
 ## Lecturas adicionales
 
 - [FaceNet: A Unified Embedding for Face Recognition (Schroff et al., 2015)](https://arxiv.org/abs/1503.03832) — el artículo del triplet loss / minado semi-hard
-- [In Defense of the Triplet Loss for Person Re-Identification (Hermans et al., 2017)](https://arxiv.org/abs/1703.07737) — guía práctica del fine-tuning con triplet loss
+- [In Defense of the Triplet Loss for Person Re-Identification (Hermans et al., 2017)](https://arxiv.org/abs/1703.07737) — guía práctica del ajuste fino con triplet loss
 - [Documentación de FAISS](https://github.com/facebookresearch/faiss/wiki) — todos los índices, todos los compromisos
 - [SMoT: Metric Learning Taxonomy (Kim et al., 2021)](https://arxiv.org/abs/2010.06927) — estudio de las pérdidas modernas y sus conexiones

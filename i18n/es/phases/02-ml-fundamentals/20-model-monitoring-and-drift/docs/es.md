@@ -32,7 +32,7 @@ Monitorea cuatro capas. Las tres primeras dan avisos tempranos. Solo la cuarta m
 
 | Capa | Señales | Disponibilidad | Pregunta que responde |
 |---|---|---|---|
-| Salud del sistema | Latencia p50 y p99, tasa de errores, throughput, memoria | De inmediato | ¿Responde el servicio? |
+| Salud del sistema | Latencia p50 y p99, tasa de errores, rendimiento, memoria | De inmediato | ¿Responde el servicio? |
 | Entradas | Distribución de cada feature, tasa de valores faltantes, esquema, categorías nuevas | De inmediato | ¿Se parecen los datos en vivo a los datos de entrenamiento? |
 | Predicciones | Distribución de las puntuaciones, tasa de positivos, proporción de respuestas por defecto | De inmediato | ¿Se comporta el modelo como antes? |
 | Resultados | Exactitud, precisión, calibración, métrica de negocio | Tras el retraso de las etiquetas | ¿Sigue siendo correcto el modelo? |
@@ -88,7 +88,7 @@ La estacionalidad rompe las ventanas ingenuas. El tráfico de los lunes es disti
 El PSI proviene del scoring crediticio. Corta los valores de referencia en bins, normalmente diez bins en los deciles de la referencia, de modo que cada bin contenga el 10 por ciento de la referencia. Cuenta la proporción de valores actuales en cada bin. Luego suma un término por bin:
 
 ```math
-\text{PSI} = \sum_{\text{bins}} (\text{current\_share} - \text{reference\_share}) \cdot \ln\left(\frac{\text{current\_share}}{\text{reference\_share}}\right)
+\text{PSI} = \sum_{\text{intervalos}} (\text{proporción\_actual} - \text{proporción\_referencia}) \cdot \ln\left(\frac{\text{proporción\_actual}}{\text{proporción\_referencia}}\right)
 ```
 
 Un bin con proporción cero hace infinito el logaritmo, así que recorta cada proporción a un valor pequeño como 0.0001. El PSI es simétrico. Equivale a la divergencia KL de actual a referencia más la divergencia KL de referencia a actual.
@@ -100,7 +100,7 @@ Los profesionales leen el PSI con bandas fijas: por debajo de 0.1 es estable, de
 El estadístico KS de dos muestras `D` es la mayor brecha vertical entre las dos funciones de distribución acumulada empíricas:
 
 ```math
-D = \max_x \left\lvert F_{\text{reference}}(x) - F_{\text{current}}(x) \right\rvert
+D = \max_x \left\lvert F_{\text{referencia}}(x) - F_{\text{actual}}(x) \right\rvert
 ```
 
 `D` vale 0 para muestras idénticas y 1 para muestras que no se superponen. No necesita bins. El valor p proviene de la distribución de Kolmogorov con el tamaño de muestra efectivo `n * m / (n + m)`.
@@ -113,8 +113,8 @@ Para una feature categórica, como el canal de pago, construye una tabla con dos
 
 ```math
 \begin{aligned}
-\text{expected}[r][c] &= \text{row\_total}[r] \cdot \text{column\_total}[c] / \text{grand\_total} \\
-\text{chi2} &= \sum_{\text{cells}} (\text{observed} - \text{expected})^2 / \text{expected}
+\text{esperado}[r][c] &= \text{total\_fila}[r] \cdot \text{total\_columna}[c] / \text{total\_general} \\
+\text{chi2} &= \sum_{\text{celdas}} (\text{observado} - \text{esperado})^2 / \text{esperado}
 \end{aligned}
 ```
 

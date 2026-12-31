@@ -1,47 +1,47 @@
-# Self-Improving Skill Loop
+# Bucle de habilidades auto-mejorables
 
-A correction-to-skill experiment runner preserving sources, preventing leakage and supporting rollback.
+Un ejecutor de experimentos de corrección a habilidad que conserva las fuentes, evita fugas y admite reversión.
 
-Holdout separation must follow content and groups, not just ids. Two tickets with different ids can repeat the same customer message. Normalize content and union related records before assigning the component to a partition.
+La separación de reserva debe seguir el contenido y los grupos, no solo los ids. Dos tickets con ids distintos pueden repetir el mismo mensaje de cliente. Normaliza el contenido y une los registros relacionados antes de asignar el componente a una partición.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Model evaluation](../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md), [Repository memory and state](../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md), [Verification gates](../../phases/14-agent-engineering/38-verification-gates/docs/en.md). Language foundation: [Python data structures](https://docs.python.org/3/tutorial/datastructures.html).
+[Evaluación de modelos](../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md), [Memoria y estado del repositorio](../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md), [Puertas de verificación](../../phases/14-agent-engineering/38-verification-gates/docs/en.md). Base del lenguaje: [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html).
 
-Use Python 3.10+ and its standard library. POSIX is required where the project uses file locks or process-group supervision.
+Usa Python 3.10+ y su biblioteca estándar. Se requiere POSIX donde el proyecto usa bloqueos de archivo o supervisión de grupos de procesos.
 
 ```bash
 python3 scripts/project_test.py self-improving-skill-loop --init learning-artifacts/self-improving-skill-loop
 python3 scripts/project_test.py self-improving-skill-loop --stage 1 --path learning-artifacts/self-improving-skill-loop
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Split labeled cases without identity leakage](stages/01-dataset/docs/en.md)
-2. [Execute and score a transparent routing skill](stages/02-skill/docs/en.md)
-3. [Propose rules from development errors only](stages/03-propose/docs/en.md)
-4. [Require a separate gate before promotion](stages/04-promotion/docs/en.md)
+1. [Divide casos etiquetados sin fuga de identidad](stages/01-dataset/docs/en.md)
+2. [Ejecuta y puntúa una habilidad de enrutamiento transparente](stages/02-skill/docs/en.md)
+3. [Propón reglas solo a partir de errores de desarrollo](stages/03-propose/docs/en.md)
+4. [Exige una puerta aparte antes de promover](stages/04-promotion/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 python3 learning-artifacts/self-improving-skill-loop/cli.py projects/self-improving-skill-loop/examples/support-cases.json --out experiment.json
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/self-improving-skill-loop` with `projects/self-improving-skill-loop/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/self-improving-skill-loop` por `projects/self-improving-skill-loop/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-The experiment proposes deterministic routing rules from development data. Explicit development/holdout input is audited for content and group leakage. Promotion needs --promote-to and the exact --approve-digest printed by the passing gate. The previous rules remain in <destination>.previous for manual rollback; this is a single-writer file workflow.
+El experimento propone reglas de enrutamiento deterministas a partir de datos de desarrollo. La entrada explícita de desarrollo y reserva se audita en busca de fugas de contenido y de grupo. La promoción necesita --promote-to y el --approve-digest exacto impreso por la puerta que aprueba. Las reglas anteriores permanecen en <destination>.previous para reversión manual; este es un flujo de archivos de un solo escritor.
 
 ```bash
 python3 scripts/project_test.py self-improving-skill-loop --all --solution --strict
 python3 scripts/project_test.py self-improving-skill-loop --all --path learning-artifacts/self-improving-skill-loop --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.
 
 
-The `--dataset-audit audit.json` option consumes the dataset split auditor's versioned `partitions.train` and `partitions.test` records, preserving labels and sources and rechecking leakage locally. `--export-skill orchard-routing` writes a new draft `SKILL.md` plus `references/rules.json`; it does not install or activate the candidate.
+La opción `--dataset-audit audit.json` consume los registros versionados `partitions.train` y `partitions.test` del auditor de particiones de conjuntos de datos, conserva las etiquetas y las fuentes y vuelve a comprobar las fugas localmente. `--export-skill orchard-routing` escribe un nuevo borrador `SKILL.md` más `references/rules.json`; no instala ni activa el candidato.

@@ -1,14 +1,14 @@
 # sbx diagnose y el límite de la microVM
 
-> El agente corre como un contenedor dentro de un kernel de guest sobre el hypervisor del host, con un Docker Engine privado, y nada de lo que hace llega al daemon del host.
+> El agente corre como un contenedor dentro de un kernel de guest sobre el hypervisor del host, con un Docker Engine privado, y nada llega al daemon del host.
 
-Iniciaste `sbx run claude` sobre un repositorio, y el agente está ejecutando `docker build` dentro. En el host, `docker ps` no muestra nada nuevo, y quieres saber a dónde fueron esas imágenes y qué más puede alcanzar el agente. `sbx diagnose` es el primer comando que se ejecuta, porque nombra cada capa entre el agente y tu máquina.
+Iniciaste `sbx run claude` sobre un repositorio, y el agente está ejecutando `docker build` dentro. En el host, `docker ps` no muestra nada nuevo, y quieres saber a dónde fueron esas imágenes. `sbx diagnose` es el primer comando que se ejecuta, porque nombra cada capa entre el agente y tu máquina.
 
 Al terminar esta sección puedes leer `sbx diagnose`, nombrar las cinco capas entre el agente y el host, y nombrar las puertas que las cruzan.
 
 ## Qué comprueba sbx diagnose
 
-**sbx diagnose:** una comprobación de solo lectura de la instalación, la plataforma, el almacenamiento y la conexión al daemon, con `--output json|github-issue` y `--upload` {{help-sbx sbx diagnose}}. En el Mac de la captura ejecutó 13 comprobaciones, y todas pasaron:
+**sbx diagnose:** una comprobación de solo lectura de instalación, plataforma, almacenamiento y conexión al daemon, con `--output` y `--upload` {{help-sbx sbx diagnose}}. En el Mac de la captura ejecutó 13 comprobaciones, y todas pasaron:
 
 ```listing
 title: los grupos Platform y Connection de sbx diagnose
@@ -31,7 +31,7 @@ note: Los grupos Installation y Storage se cortan. El kit de captura enmascara l
   13 passed
 ```
 
-`kern.hv_support is 1` es la flag de macOS para la virtualización por hardware. El guest corre sobre el hypervisor del host: Hypervisor.framework en macOS, Windows Hypervisor Platform en Windows y KVM en Linux ([el conflicto C3](#s-ref-sources-and-the-conflicts-register)). La línea de `mkfs.erofs` nombra el formato del sistema de archivos raíz del guest y su tamaño de página, que `getconf PAGESIZE` dentro reporta como `16384` ([el conflicto C45](#s-ref-sources-and-the-conflicts-register)). La última línea es la comprobación del inicio de sesión. `sbx` corre sin Docker Desktop, y aun así se niega a crear una sandbox sin una cuenta de Docker ([el conflicto C15](#s-ref-sources-and-the-conflicts-register)).
+`kern.hv_support is 1` es la flag de macOS para la virtualización por hardware. El guest corre sobre el hypervisor del host: Hypervisor.framework en macOS, Windows Hypervisor Platform en Windows y KVM en Linux ([el conflicto C3](#s-ref-sources-and-the-conflicts-register)). La línea de `mkfs.erofs` nombra el formato del sistema de archivos raíz del guest y su tamaño de página. `getconf PAGESIZE` dentro reporta `16384` ([el conflicto C45](#s-ref-sources-and-the-conflicts-register)). La última línea es la comprobación del inicio de sesión. `sbx` corre sin Docker Desktop, y aun así se niega a crear una sandbox sin una cuenta de Docker ([el conflicto C15](#s-ref-sources-and-the-conflicts-register)).
 
 El FAQ da dos razones: una sandbox pertenece a una persona real, y se autentica contra la infraestructura de Docker {{docs-sbx FAQ}}. También lista los hosts de egreso del propio producto, empezando por `login.docker.com`.
 
@@ -74,9 +74,9 @@ The agent runs as a non-root user with sudo rights inside the VM. The hypervisor
 
 Docker Engine 29.8.1 y containerd v2.3.5 en el listing pertenecen a la VM, y lo mismo vale para cada imagen que compila el agente. Las docs afirman la consecuencia: el agente no puede alcanzar al daemon de Docker de tu host {{docs-sbx Docker Engine isolation}}.
 
-El lado del host tampoco tiene API de Docker para la sandbox. Kevin Wittek dijo el 2026-04-23 que la API de Moby no se ofrece desde el host {{talk 2026-04-23 T06}}. Los clientes REST que la esperan no funcionan contra una sandbox, y `sbx exec` es la vía de entrada, como muestra [sbx exec, cp y ports](#s-sbx-exec-cp-and-ports).
+El lado del host tampoco tiene API de Docker para la sandbox. Kevin Wittek dijo el 2026-04-23 que la API de Moby no se ofrece desde el host {{talk 2026-04-23 T06}}. Los clientes REST que la esperan no funcionan contra una sandbox. `sbx exec` es la vía de entrada, como muestra [sbx exec, cp y ports](#s-sbx-exec-cp-and-ports).
 
-**VMM:** el monitor de máquinas virtuales que inicia el guest. Docker escribió el suyo propio y dijo en Hacker News el 2026-08-10 que no es Firecracker ([el conflicto C4](#s-ref-sources-and-the-conflicts-register)). La afirmación de que se construye sobre libkrun queda sin verificar. Los nombres que expone el producto son pocos. `sandboxd` es el daemon, cuyo socket imprime `sbx daemon status`. `containerd` corre dentro del guest, EROFS aparece en la línea de diagnose, virtiofs en la tabla de mounts, y `nerdbox` en los assets de la versión.
+**VMM:** el monitor de máquinas virtuales que inicia el guest. Docker escribió el suyo propio y dijo en Hacker News el 2026-08-10 que no es Firecracker ([el conflicto C4](#s-ref-sources-and-the-conflicts-register)). La afirmación de que se construye sobre libkrun queda sin verificar. Los nombres que expone el producto son pocos. `sandboxd` es el daemon, cuyo socket imprime `sbx daemon status`. `containerd` corre dentro del guest, y EROFS aparece en la línea de diagnose. virtiofs aparece en mounts, y `nerdbox` en los assets.
 
 ## Las puertas a través del límite
 
@@ -84,20 +84,20 @@ Kevin Wittek nombró cuatro puntos de entrada a una sandbox el 2026-09-04: bind 
 
 La puerta MCP es `MCP_GATEWAY_URL=http://mcp-gateway.docker.internal/mcp`. Una quinta línea, `SSH_AUTH_SOCK=/run/ssh-agent.sock` con `SSH_AUTH_SOCK_GATEWAY=gateway.docker.internal:3129`, es el agente SSH reenviado, una puerta que la charla no nombró. Las docs activan ese reenvío por defecto {{docs-sbx Credential isolation}}, y [los secretos](#s-sbx-secret-set-import-and-set-custom) regresa a él. [La figura](#fig-3-1) apila las capas y dibuja las puertas.
 
-La VM tiene límites propios. `--memory` toma su valor por defecto del 50% de la memoria del host, acotado a 512 MiB–32 GiB {{help-sbx sbx create}}. `--cpus 0` significa todas las CPUs del host, máximo 16 en Linux arm64 {{help-sbx sbx create}}. `m101-policy` recibió `cpu 10` y `memory 32 GiB` en el Mac de la captura ([la captura](manuals/docker-sandboxes-101/capture/out/09-create.txt)).
+La VM tiene límites propios. `--memory` toma su valor por defecto del 50% de la memoria del host, acotado entre 512 MiB y 32 GiB {{help-sbx sbx create}}. `--cpus 0` significa todas las CPUs del host, máximo 16 en Linux arm64 {{help-sbx sbx create}}. `m101-policy` recibió `cpu 10` y `memory 32 GiB` en el Mac de la captura ([la captura](manuals/docker-sandboxes-101/capture/out/09-create.txt)).
 
 ```figure
 id: fig-3-1
 kind: layers
 title: las capas de m101-demo y sus puertas
-claim: El agente se sienta sobre un Docker Engine privado dentro de un kernel de guest, y cinco puertas cruzan la línea del hypervisor: mount, red, secretos, MCP y agente SSH.
+claim: El agente se sienta sobre un Docker Engine privado en un kernel de guest, y cinco puertas cruzan el hypervisor: mount, red, secretos, MCP y SSH.
 caption: Lee desde la fila del host hacia abajo. La línea discontinua es el hypervisor, y cada caja debajo de ella vive en la VM. Cada puerta a la derecha nombra la línea del guest que la abre. De capture/out/04-guest.txt y 04-env.txt.
 ```
 
 ```takeaways
 - Ejecuta `sbx diagnose` primero y lee las líneas de Virtualization, mkfs.erofs y Authentication.
 - Trata el límite de la VM como el control: el agente tiene sudo y un Docker Engine privado dentro.
-- Espera páginas de 16 KiB y un almacén de imágenes separado, así que los builds de dentro nunca aparecen en el host.
+- Espera páginas de 16 KiB y un almacén de imágenes separado: los builds no salen al host.
 - Nombra las puertas antes de abrir una sandbox: mount, red, secretos, MCP y agente SSH.
 ```
 

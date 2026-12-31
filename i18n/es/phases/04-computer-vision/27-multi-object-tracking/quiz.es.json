@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué hace el algoritmo húngaro en tracking-by-detection?",
+      "options": [
+        "Entrena el detector",
+        "Predice trayectorias futuras",
+        "Descarta las detecciones de baja confianza",
+        "Resuelve la asignación uno a uno de costo mínimo entre tracks y detecciones — normalmente usando 1 - IoU como costo — para emparejar cada track con a lo sumo una detección y viceversa"
+      ],
+      "correct": 3,
+      "explanation": "En cada frame de tracking-by-detection se resuelve un problema de asignación: M tracks, N detecciones, encontrar el mejor emparejamiento uno a uno. El algoritmo húngaro es el algoritmo polinómico óptimo para esto. El costo suele ser 1 - IoU (mayor superposición = menor costo). scipy.optimize.linear_sum_assignment es la implementación estándar. SORT, DeepSORT, ByteTrack y BoT-SORT lo usan."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el aporte distintivo de ByteTrack?",
+      "options": [
+        "Un nuevo backbone",
+        "Un embedding de apariencia",
+        "Un nuevo filtro de Kalman",
+        "Una asociación de segunda etapa que intenta emparejar los tracks restantes con detecciones de baja confianza, recuperando oclusiones cortas e IDs que los trackers estándar perderían al descartar esas detecciones"
+      ],
+      "correct": 3,
+      "explanation": "La mayoría de los trackers descartan las detecciones por debajo de un umbral de confianza (~0.5). ByteTrack las conserva y ejecuta una segunda pasada húngara para intentar emparejarlas con los tracks que no coincidieron con ninguna detección de alta confianza. Esto recupera oclusiones y cruces breves y eleva significativamente el IDF1 en MOT17 sin necesidad de características de apariencia aprendidas. Su simplicidad lo convierte en la opción predeterminada en Ultralytics y Roboflow Supervision."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo evita el tracker basado en memoria de SAM 2 la asociación explícita de estilo húngaro?",
+      "options": [
+        "Almacena características espaciotemporales por instancia en un banco de memoria; en cada frame nuevo, la atención cruzada entre la memoria y las características actuales produce directamente la máscara de la misma instancia, con la asociación implícita en la operación de atención",
+        "Ejecuta SORT internamente",
+        "Usa un filtro de Kalman",
+        "Requiere IDs etiquetados a mano en cada frame"
+      ],
+      "correct": 0,
+      "explanation": "SAM 2 reemplaza el ciclo de detectar-y-asociar por un segmentador condicionado por la memoria. El banco de memoria guarda las características de la instancia de los frames anteriores. En cada frame nuevo, el decoder aplica atención cruzada entre las características del nuevo frame y la memoria, y la máscara resultante corresponde a la misma instancia: no hay ningún paso externo de asignación. Esto maneja muy bien las oclusiones largas porque la memoria se conserva incluso cuando la instancia desaparece durante muchos frames."
+    },
+    {
+      "stage": "post",
+      "question": "En video de vigilancia, donde mantener consistente el ID de cada persona es el requisito principal, ¿qué métrica deberías reportar?",
+      "options": [
+        "IDF1 — la media armónica de la precisión y el recall de ID; mide la preservación de la identidad a lo largo del tiempo en lugar de la precisión de detección por frame",
+        "Precisión Top-1",
+        "MOTA",
+        "FID"
+      ],
+      "correct": 0,
+      "explanation": "MOTA mezcla los errores de detección y de asociación, por lo que un tracker con muchos falsos positivos puede ocultar sus fallos de ID. IDF1 está diseñada para la pregunta de 'quién es quién a lo largo del tiempo': empareja los tracks predichos con los ground-truth de forma global en todo el video y calcula el F1 sobre las etiquetas de identidad. Para vigilancia y análisis de multitudes, IDF1 es la métrica que se debe reportar; HOTA es el estándar académico más amplio."
+    },
+    {
+      "stage": "post",
+      "question": "SAM 3.1 Object Multiplex (marzo de 2026) introduce memoria compartida entre muchas instancias rastreadas. ¿Qué permite eso?",
+      "options": [
+        "Rastreo eficiente de múltiples objetos — un único banco de memoria compartida con tokens de consulta por instancia reemplaza N bancos de memoria separados, de modo que el costo escala de forma sublineal con el número de instancias y las escenas del tamaño de una multitud en un concierto se vuelven manejables",
+        "Un nuevo objetivo de entrenamiento",
+        "Menor precisión",
+        "Inferencia solo en la nube"
+      ],
+      "correct": 0,
+      "explanation": "Antes de Multiplex, SAM 2 / SAM 3 rastreaba cada objeto con su propio banco de memoria; el costo escalaba linealmente con el número de instancias. Multiplex (marzo de 2026) introduce una memoria compartida con tokens de consulta por instancia que obtienen características específicas de cada instancia. El rastreo de muchos objetos —multitudes, tráfico, trabajadores de almacén— se vuelve eficiente por primera vez con un rastreador basado en memoria."
+    }
+  ]
+}

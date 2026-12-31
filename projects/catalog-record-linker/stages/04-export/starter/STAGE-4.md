@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 4: Export the crosswalk and merged catalog. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 4: Exporta la tabla de correspondencias y el catálogo fusionado. Consulta la lección de la etapa y API.md.

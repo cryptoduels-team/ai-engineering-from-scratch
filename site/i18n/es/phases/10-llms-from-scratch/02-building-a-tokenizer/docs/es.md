@@ -2,10 +2,10 @@
 
 > La Lección 01 te dio un juguete. Esta lección te da un arma.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 10, Lección 01 (Tokenizadores: BPE, WordPiece, SentencePiece)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 10, Lección 01 (Tokenizadores: BPE, WordPiece, SentencePiece)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -34,11 +34,11 @@ Un tokenizador de producción no es un solo algoritmo. Es un pipeline de cinco e
 
 ```mermaid
 graph LR
-    A[Raw Text] --> B[Normalize]
-    B --> C[Pre-Tokenize]
-    C --> D[BPE Merge]
-    D --> E[Special Tokens]
-    E --> F[Token IDs]
+    A[Texto sin procesar] --> B[Normalizar]
+    B --> C[Pretokenizar]
+    C --> D[Fusión BPE]
+    D --> E[Tokens especiales]
+    E --> F[Identificadores de tokens]
 
     style A fill:#1a1a2e,stroke:#e94560,color:#fff
     style B fill:#1a1a2e,stroke:#e94560,color:#fff

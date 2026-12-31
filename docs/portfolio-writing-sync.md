@@ -1,30 +1,30 @@
-# Blogs and guides sync
+# Sincronización de blogs y guías
 
-The `/blogs` collection and `/blog/<slug>/` and `/guides/<slug>/` readers render full published articles on AI Engineering from Scratch. Interactive figures and inline article scripts are preserved. Related articles, collection navigation, and search stay on the course site. Each article retains its original `https://rohitghumare.com/...` canonical URL; the collection has its own course canonical.
+La colección `/blogs` y los lectores de `/blog/<slug>/` y `/guides/<slug>/` muestran artículos completos publicados en AI Engineering from Scratch. Las figuras interactivas y los scripts en línea de los artículos se conservan. Los artículos relacionados, la navegación de la colección y la búsqueda siguen en el sitio del curso. Cada artículo mantiene su URL canónica original `https://rohitghumare.com/...`; la colección tiene su propia canónica del curso.
 
-## Publishing
+## Publicación
 
-Publish and edit content in `rohitg00/portfolio` using its normal sitemap and page metadata workflow. Its public `/api/content` endpoint derives the collection from published pages. The course fetches this feed and the original article HTML on demand. No second content list, scheduled commit, webhook secret, or course rebuild is required.
+Publica y edita el contenido en `rohitg00/portfolio` con su flujo normal de sitemap y metadatos de página. Su endpoint público `/api/content` deriva la colección de las páginas publicadas. El curso obtiene este feed y el HTML original del artículo a demanda. No hace falta una segunda lista de contenido, ni un commit programado, ni un secreto de webhook, ni reconstruir el curso.
 
-Both services cache for five minutes, so changes propagate over several minutes rather than immediately. The course coalesces concurrent requests and bounds article response sizes and its in-process cache. A warm process can serve previously validated content during a source outage for up to 24 hours, with a shorter CDN cache. Cold starts return an uncached 503 recovery page when the source is unavailable. Removed items return 404 after the feed refreshes.
+Ambos servicios cachean durante cinco minutos, así que los cambios se propagan en varios minutos, no de inmediato. El curso agrupa las solicitudes concurrentes y acota el tamaño de las respuestas de artículo y su caché en proceso. Un proceso en caliente puede servir contenido ya validado durante una caída de la fuente hasta 24 horas, con una caché de CDN más corta. Los arranques en frío devuelven una página de recuperación 503 sin caché cuando la fuente no está disponible. Los elementos eliminados devuelven 404 tras refrescarse el feed.
 
-Failed refreshes wait 30 seconds before retrying the source. This backoff does not extend the age limit of previously validated content.
+Las actualizaciones fallidas esperan 30 segundos antes de reintentar la fuente. Este backoff no amplía el límite de antigüedad del contenido ya validado.
 
-Only published, validated feed entries from the fixed portfolio origin may be requested. The reader rejects noindex pages, redirects, and canonical mismatches. The original HTML supplies article styling and animations. Relative assets resolve to the original asset URLs; those assets must remain publicly available. The reader adapts site navigation without rewriting executable inline scripts.
+Solo se pueden pedir entradas de feed publicadas y validadas del origen fijo del portfolio. El lector rechaza páginas noindex, redirecciones y canónicas que no coincidan. El HTML original aporta el estilo y las animaciones del artículo. Los recursos relativos se resuelven a las URLs originales de recursos; esos recursos deben seguir disponibles públicamente. El lector adapta la navegación del sitio sin reescribir los scripts en línea ejecutables.
 
-## Search discovery
+## Descubrimiento en buscadores
 
-The collection is a course-owned, self-canonical search landing page with original topic context, visible authorship, curriculum links, and full server-rendered article links. Its CollectionPage, Person, ItemList, and breadcrumb structured data reflect the current feed without a rebuild. A static homepage link, sitemap entry, and llms.txt entry expose the collection to crawlers. Googlebot, Bingbot, and search-oriented AI crawlers can already access the site under its existing robots.txt policy.
+La colección es una página de destino de búsqueda propiedad del curso y autocanónica, con contexto temático original, autoría visible, enlaces al plan de estudios y enlaces completos a los artículos renderizados en el servidor. Sus datos estructurados CollectionPage, Person, ItemList y breadcrumb reflejan el feed actual sin reconstruir. Un enlace estático en la página de inicio, una entrada en el sitemap y una entrada en llms.txt exponen la colección a los rastreadores. Googlebot, Bingbot y los rastreadores de IA orientados a búsqueda ya pueden acceder al sitio con la política actual de robots.txt.
 
-Mirrored articles retain the portfolio canonical and original Article metadata. They are deliberately omitted from the course sitemap, which lists canonical course pages. This follows [Google's canonicalization guidance](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls): the original article is the preferred search result, and duplicate-page signals may consolidate there. The course collection and original lessons can rank independently. To prioritize the course for individual article queries, the canonical strategy would need to change; metadata cannot promise rankings or override that preference.
+Los artículos replicados conservan la canónica del portfolio y los metadatos Article originales. Quedan deliberadamente fuera del sitemap del curso, que enumera páginas canónicas del curso. Esto sigue la [guía de canonicalización de Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls): el artículo original es el resultado de búsqueda preferido, y las señales de página duplicada pueden consolidarse allí. La colección del curso y las lecciones originales pueden posicionarse de forma independiente. Para priorizar el curso en consultas de artículos concretos habría que cambiar la estrategia de canónicas; los metadatos no pueden prometer posiciones ni anular esa preferencia.
 
-After deployment, inspect `/blogs` and a sample reader URL in each property's Search Console. Confirm Google's selected canonical, submit the course sitemap, and track impressions and clicks for the course collection and lessons. Search Console access and indexing are separate from code deployment.
+Tras el despliegue, revisa `/blogs` y una URL de lector de muestra en la Search Console de cada propiedad. Confirma la canónica que elige Google, envía el sitemap del curso y vigila impresiones y clics de la colección y de las lecciones. El acceso a Search Console y la indexación son independientes del despliegue de código.
 
-## Deployment order
+## Orden de despliegue
 
-Deploy the portfolio change exposing `/api/content` first. Then deploy the course change. Both repositories use their existing Git-connected Vercel deployments. Until the feed exists, the course reader returns 503 rather than an empty successful listing.
+Despliega primero el cambio del portfolio que expone `/api/content`. Después despliega el cambio del curso. Ambos repositorios usan sus despliegues de Vercel conectados a Git. Hasta que exista el feed, el lector del curso devuelve 503 en lugar de un listado vacío con éxito.
 
-## Verification
+## Verificación
 
 ```bash
 node --test site/test_portfolio_sync.js site/test_writing_mirror.js site/test_portfolio_cache.js site/test_writing_seo.js
@@ -35,8 +35,8 @@ node site/version-assets.js
 node scripts/preview-writing.js /path/to/portfolio
 ```
 
-The local preview uses the portfolio checkout's real feed handler and full article HTML over loopback HTTP. It serves the course collection and readers at `http://127.0.0.1:4178/blogs`. Use a checkout that contains the feed implementation. External images, fonts, and dither script still load from their original public URLs.
+La vista previa local usa el manejador de feed real del checkout del portfolio y el HTML completo del artículo por HTTP en loopback. Sirve la colección del curso y los lectores en `http://127.0.0.1:4178/blogs`. Usa un checkout que contenga la implementación del feed. Las imágenes externas, las fuentes y el script de dithering siguen cargándose desde sus URLs públicas originales.
 
-Check collection filters and search, follow both blog and guide links, drive an article figure, and inspect mobile/desktop screenshots in both themes. Check the response HTML for the original article canonical and full content with JavaScript disabled. Plain static servers cannot execute these reader routes.
+Comprueba los filtros y la búsqueda de la colección, sigue los enlaces de blog y de guía, acciona una figura de artículo y revisa capturas móvil y de escritorio en ambos temas. Revisa en el HTML de respuesta la canónica original del artículo y el contenido completo con JavaScript desactivado. Los servidores estáticos simples no pueden ejecutar estas rutas de lector.
 
-Generated build outputs and asset-version rewrites are not committed. Production uses the existing build pipeline and explicitly bundles the collection template with the server function.
+Las salidas de build generadas y las reescrituras de versión de assets no se commitean. Producción usa el pipeline de build existente y empaqueta explícitamente la plantilla de la colección con la función de servidor.

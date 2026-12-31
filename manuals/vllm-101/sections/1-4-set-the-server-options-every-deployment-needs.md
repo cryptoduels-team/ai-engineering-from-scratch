@@ -4,7 +4,7 @@
 
 Tu primer servidor funciona, y ahora otros programas deben llamarlo. Al terminar esta sección puedes fijar la dirección, el nombre del modelo, la API key, el chat template, y el logging.
 
-No medimos la velocidad de estas opciones. Comprobamos la dirección, el nombre del modelo, la API key, el archivo YAML, y el flag de log eliminado en una L4 con el Qwen3-0.6B pequeño. El resto viene de la documentación de vLLM y del código fuente en 0.31.0.
+No medimos la velocidad de estas opciones. Comprobamos la dirección, el nombre del modelo, la API key, el archivo YAML y el flag de log eliminado. Lo hicimos en una L4 con el Qwen3-0.6B pequeño. El resto viene de la documentación de vLLM y del código fuente en 0.31.0.
 
 ## Elige la dirección y el puerto
 

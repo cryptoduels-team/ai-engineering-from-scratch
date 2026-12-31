@@ -1,67 +1,67 @@
-# Dither fields
+# Campos de dither
 
-A dither field is a band of moving pixels drawn with ordered dithering. It uses only three colours from the page: the paper, the accent, and the ink. Use one as a page masthead or above a section. It adds slow motion to a page at a low cost and uses only the course colours. `templates/dither.js` is a complete script.
+Un campo de dither es una banda de píxeles en movimiento dibujada con dither ordenado. Usa solo tres colores de la página: el papel, el acento y la tinta. Úsalo como cabecera de página o encima de una sección. Añade movimiento lento a una página a bajo coste y usa solo los colores del curso. `templates/dither.js` es un script completo.
 
-## How it draws
+## Cómo dibuja
 
-1. A WebGL fragment shader computes one value from 0 to 1 for each pixel. The value comes from one of four motions.
-2. The shader compares the value with a threshold from an 8 by 8 Bayer matrix at that pixel.
-3. Below 0.7, the pixel is the accent where the value is above the threshold, and the paper elsewhere. Above 0.7, the pixel is the ink where the scaled value is above the threshold, and the accent elsewhere.
-4. The canvas draws at half or one third of the element size, with `image-rendering: pixelated`. Each dot then shows as a crisp 2 px or 3 px square.
+1. Un shader de fragmentos WebGL calcula un valor de 0 a 1 para cada píxel. El valor sale de uno de cuatro movimientos.
+2. El shader compara el valor con un umbral de una matriz Bayer de 8 por 8 en ese píxel.
+3. Por debajo de 0.7, el píxel es el acento donde el valor supera el umbral, y el papel en el resto. Por encima de 0.7, el píxel es la tinta donde el valor escalado supera el umbral, y el acento en el resto.
+4. El canvas dibuja a la mitad o a un tercio del tamaño del elemento, con `image-rendering: pixelated`. Cada punto se ve entonces como un cuadrado nítido de 2 px o 3 px.
 
-## The four motions
+## Los cuatro movimientos
 
-| Mode | Name | What moves |
+| Modo | Nombre | Qué se mueve |
 |---|---|---|
-| 0 | noise field | Fractal noise that drifts slowly to the right |
-| 1 | ripple | Rings that spread from a point near the right of the band |
-| 2 | wave | A diagonal sine wave mixed with drifting noise |
-| 3 | sweep | A bright edge that moves from right to left over noise |
+| 0 | campo de ruido | Ruido fractal que se desplaza despacio hacia la derecha |
+| 1 | ondulación | Anillos que se extienden desde un punto cerca de la derecha de la banda |
+| 2 | ola | Una onda seno diagonal mezclada con ruido a la deriva |
+| 3 | barrido | Un borde brillante que se mueve de derecha a izquierda sobre el ruido |
 
-The script hashes the `data-seed` attribute with FNV-1a. The hash picks the mode (hash modulo 4) and shifts the noise, so one seed always draws the same band. Set `data-mode` to force a mode.
+El script hace un hash del atributo `data-seed` con FNV-1a. El hash elige el modo (hash módulo 4) y desplaza el ruido, así una semilla dibuja siempre la misma banda. Fija `data-mode` para forzar un modo.
 
-## Markup
+## Marcado
 
 ```html
 <div class="dither" data-seed="skills" data-label="skills · 15 files" aria-hidden="true"></div>
 <script src="dither.js" defer></script>
 ```
 
-- `data-seed`: any string. Use the page path or slug.
-- `data-label`: optional. A small mono chip in the lower left corner.
-- `data-mode`: optional. 0, 1, 2, or 3.
-- `data-px`: optional. The size of one dot in CSS pixels. The default is 2, and 3 below 600 px.
-- Add the class `slim` for a band of 60 px instead of 108 px.
+- `data-seed`: cualquier cadena. Usa la ruta o el slug de la página.
+- `data-label`: opcional. Una pastilla mono pequeña en la esquina inferior izquierda.
+- `data-mode`: opcional. 0, 1, 2 o 3.
+- `data-px`: opcional. El tamaño de un punto en píxeles CSS. El valor por defecto es 2, y 3 por debajo de 600 px.
+- Añade la clase `slim` para una banda de 60 px en lugar de 108 px.
 
-## Rules
+## Reglas
 
-1. Read the three colours from CSS variables: `--bg` for paper, `--blueprint` for the accent, and `--ink` for ink. Give each one a default: `#fafaf5`, `#3553ff`, and `#1a1a1a`.
-2. Redraw with new colours when the `data-theme` attribute on the root element changes. Use a `MutationObserver`.
-3. Draw at 30 frames per second at most. Skip a frame if less than 33 ms have passed.
-4. Draw only while the band is visible and the tab is not hidden. Use `IntersectionObserver` and the `visibilitychange` event.
-5. Move a soft bright spot to the pointer on devices that hover. Start a ripple on click that fades by 4 percent each frame.
-6. With `prefers-reduced-motion: reduce`, draw one static frame. Draw again only on pointer, click, theme change, or resize.
-7. If WebGL is not available, show a static diagonal hatch in the accent and paper colours.
-8. If the shader does not compile, hide the band. The page must not show an error.
-9. Mark the band `aria-hidden="true"`. It is decoration and holds no information.
-10. Never put text on the dithered area, except the small label chip, which has a solid background.
+1. Lee los tres colores de variables CSS: `--bg` para el papel, `--blueprint` para el acento y `--ink` para la tinta. Dale a cada uno un valor por defecto: `#fafaf5`, `#3553ff` y `#1a1a1a`.
+2. Redibuja con colores nuevos cuando cambie el atributo `data-theme` en el elemento raíz. Usa un `MutationObserver`.
+3. Dibuja a 30 fotogramas por segundo como máximo. Sáltate un fotograma si han pasado menos de 33 ms.
+4. Dibuja solo mientras la banda es visible y la pestaña no está oculta. Usa `IntersectionObserver` y el evento `visibilitychange`.
+5. Mueve un punto brillante suave al puntero en dispositivos que tienen hover. Empieza una ondulación al hacer clic que se desvanece un 4 por ciento por fotograma.
+6. Con `prefers-reduced-motion: reduce`, dibuja un solo fotograma estático. Dibuja otra vez solo al mover el puntero, hacer clic, cambiar el tema o cambiar el tamaño.
+7. Si WebGL no está disponible, muestra un rayado diagonal estático en los colores de acento y papel.
+8. Si el shader no compila, oculta la banda. La página no debe mostrar un error.
+9. Marca la banda con `aria-hidden="true"`. Es decoración y no guarda información.
+10. Nunca pongas texto sobre el área con dither, salvo la pequeña pastilla de etiqueta, que tiene un fondo sólido.
 
-## Dithered bars
+## Barras con dither
 
-The same idea works on bars inside a figure. A bar fill in the accent colour gets a dithered leading edge and a stepped entry.
+La misma idea funciona en barras dentro de una figura. Un relleno de barra en el color de acento recibe un borde delantero con dither y una entrada escalonada.
 
-- The edge is 16 to 24 px of paper-coloured dots over the end of the fill, at three densities: 22, 50, and 80 percent. The fill then breaks up into dots at its end.
-- The entry is a dot veil over the fill that goes from opaque to clear in 4 steps over about 520 ms, with `steps(4, end)`.
-- A grey track behind a fill can show a sparse ink dot field at 28 percent.
-- To skip a colour lookup, put a pseudo-element at the end of the fill and give it the track colour. Cut it with a CSS `mask` of an 8 by 8 Bayer tile.
-- Never put a label or a value on a dithered part of a bar.
-- With reduced motion, show the end state with no veil.
+- El borde son 16 a 24 px de puntos color papel sobre el final del relleno, en tres densidades: 22, 50 y 80 por ciento. El relleno se descompone entonces en puntos en su extremo.
+- La entrada es un velo de puntos sobre el relleno que va de opaco a transparente en 4 pasos durante unos 520 ms, con `steps(4, end)`.
+- Una pista gris detrás de un relleno puede mostrar un campo de puntos de tinta disperso al 28 por ciento.
+- Para saltarte una consulta de color, pon un pseudoelemento al final del relleno y dale el color de la pista. Córtalo con una `mask` CSS de una teja Bayer de 8 por 8.
+- Nunca pongas una etiqueta ni un valor sobre una parte de la barra con dither.
+- Con movimiento reducido, muestra el estado final sin velo.
 
-## Check before you finish
+## Comprueba antes de terminar
 
-- [ ] The band draws the same picture for the same seed after a reload.
-- [ ] The colours change at once when you change the theme.
-- [ ] The band stops drawing when you scroll it out of view. Check the frame counter in `data-frames`.
-- [ ] With reduced motion, the band is static and complete.
-- [ ] The page has no console errors with WebGL off.
-- [ ] No text other than the label chip sits on dots.
+- [ ] La banda dibuja la misma imagen para la misma semilla después de recargar.
+- [ ] Los colores cambian al momento cuando cambias el tema.
+- [ ] La banda deja de dibujar cuando la desplazas fuera de la vista. Comprueba el contador de fotogramas en `data-frames`.
+- [ ] Con movimiento reducido, la banda es estática y completa.
+- [ ] La página no tiene errores de consola con WebGL apagado.
+- [ ] Ningún texto salvo la pastilla de etiqueta se apoya sobre los puntos.

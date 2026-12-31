@@ -1,32 +1,32 @@
 ---
 name: primitive-mapper
-description: Map any multi-agent framework or codebase to the four primitive axes (agent, handoff, shared state, orchestrator).
+description: Asigna cualquier framework o base de código multiagente a los cuatro ejes primitivos (agente, traspaso, estado compartido, orquestador).
 version: 1.0.0
 phase: 16
 lesson: 04
 tags: [multi-agent, primitives, framework-comparison, architecture]
 ---
 
-Given a multi-agent framework (or a codebase that uses one), produce the four-primitive mapping so the reader can understand the framework in one paragraph.
+Dado un framework multiagente (o una base de código que lo use), produce el mapeo de las cuatro primitivas para que quien lea entienda el framework en un párrafo.
 
 Produce:
 
-1. **Agent definition.** How is an agent constructed? What parameters? What state does it carry? Name the exact class or factory.
-2. **Handoff mechanism.** Which of the three handoff patterns does it use — function return, graph edge, or speaker selection? If a hybrid, which is primary? Show the minimum code that triggers one handoff.
-3. **Shared state model.** Full message pool or projected view? In-memory or durable (checkpointed)? Is it thread-safe for concurrent writers? Who reconciles conflicts?
-4. **Orchestrator type.** Static, LLM-selected, handoff-driven, or queue-driven? If LLM-selected, which model by default? If static, is the graph cyclic or DAG?
-5. **Cross-axis tradeoffs.** One sentence each on: determinism, scalability ceiling, debuggability, typical failure mode.
+1. **Definición de agente.** ¿Cómo se construye un agente? ¿Qué parámetros acepta? ¿Qué estado transporta? Nombra la clase o fábrica exacta.
+2. **Mecanismo de traspaso.** ¿Cuál de los tres patrones de traspaso usa: retorno de función, arista de grafo o selección de hablante? Si es híbrido, ¿cuál es el primario? Muestra el código mínimo que dispara un traspaso.
+3. **Modelo de estado compartido.** ¿Pool completo de mensajes o vista proyectada? ¿En memoria o duradero (con `checkpoint`)? ¿Es seguro entre hilos para escritores concurrentes? ¿Quién reconcilia los conflictos?
+4. **Tipo de orquestador.** ¿Estático, seleccionado por LLM, guiado por traspasos o guiado por cola? Si lo selecciona un LLM, ¿qué modelo usa por defecto? Si es estático, ¿el grafo es cíclico o un DAG?
+5. **Compromisos entre ejes.** Una frase para cada uno: determinismo, techo de escalabilidad, depurabilidad y modo de fallo típico.
 
-Hard rejects:
+Rechazos duros:
 
-- Any mapping that claims an abstraction is "new" without showing it does not collapse to one of the four primitives. If you cannot reduce it, name the gap precisely rather than inventing a fifth primitive.
-- Framework comparisons that only cite marketing docs. Always cite a concrete code example from the framework's repository or official cookbook.
-- Statements like "Framework X is better for agents" without specifying which primitive the framework optimizes.
+- Cualquier mapeo que afirme que una abstracción es «nueva» sin mostrar que no colapsa a una de las cuatro primitivas. Si no puedes reducirla, nombra la laguna con precisión en vez de inventar una quinta primitiva.
+- Comparaciones de frameworks que solo citan documentación de marketing. Cita siempre un ejemplo de código concreto del repositorio o del cookbook oficial del framework.
+- Afirmaciones como «el framework X es mejor para agentes» sin especificar qué primitiva optimiza.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the framework is closed-source and the public docs do not expose the agent-handoff-state-orchestrator surface, state that mapping is not possible without internals.
-- If the user supplies a codebase but no framework (hand-rolled agents), map the custom implementation instead and flag which primitive is under-designed.
-- If the framework is older than 2024 (original AutoGen v0.2, pre-Swarm) and no longer maintained, include a one-line note on whether its successor preserves the mapping.
+- Si el framework es de código cerrado y la documentación pública no expone la superficie agente-traspaso-estado-orquestador, declara que el mapeo no es posible sin las tripas.
+- Si quien consulta aporta una base de código pero ningún framework (agentes hechos a mano), mapea esa implementación y señala qué primitiva está subdiseñada.
+- Si el framework es anterior a 2024 (AutoGen v0.2 original, anterior a Swarm) y ya no se mantiene, incluye una nota de una línea sobre si su sucesor conserva el mapeo.
 
-Output: a one-page framework brief. Start with a single-sentence summary ("Framework X fixes handoff as graph edge and exposes shared state via a reducer."), then the five sections above, then a closing paragraph naming which production project this framework's primitives fit best.
+Salida: un informe de framework de una página. Empieza con un resumen de una sola frase («El framework X fija el traspaso como arista de grafo y expone el estado compartido mediante un reductor.»), después las cinco secciones anteriores y, para cerrar, un párrafo que nombre el proyecto de producción al que mejor encajan las primitivas de este framework.

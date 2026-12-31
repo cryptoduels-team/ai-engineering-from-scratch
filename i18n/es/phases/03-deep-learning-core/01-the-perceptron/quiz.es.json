@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué operación matemática realiza un perceptrón sobre sus entradas antes de aplicar la función de activación?",
+      "options": [
+        "Suma ponderada más sesgo",
+        "Descomposición en valores propios",
+        "Inversión de matrices",
+        "Transformada de Fourier"
+      ],
+      "correct": 0,
+      "explanation": "Un perceptrón calcula el producto punto de las entradas y los pesos, añade un término de sesgo y luego pasa el resultado por una función escalón. Esta suma ponderada más el sesgo es el cálculo central.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué significa 'linealmente separable' en un problema de clasificación?",
+      "options": [
+        "Una única recta (o hiperplano) puede separar perfectamente las clases",
+        "Los datos pueden ordenarse en secuencia",
+        "Las características tienen una relación lineal con la etiqueta",
+        "Los datos tienen solo dos dimensiones"
+      ],
+      "correct": 0,
+      "explanation": "Un conjunto de datos es linealmente separable cuando puedes trazar un único hiperplano que divida perfectamente el espacio de entrada en las clases correctas. AND y OR son linealmente separables; XOR no lo es.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué un único perceptrón no puede aprender la función XOR?",
+      "options": [
+        "La función escalón impide el flujo del gradiente",
+        "XOR tiene demasiadas entradas",
+        "La tasa de aprendizaje es demasiado baja",
+        "XOR no es linealmente separable -- ninguna única recta puede separar las clases"
+      ],
+      "correct": 3,
+      "explanation": "XOR coloca [0,1] y [1,0] en un lado y [0,0] y [1,1] en el otro. Ninguna única recta puede separar estos grupos, por lo que un único perceptrón, que solo puede trazar una frontera lineal, no puede resolver XOR.",
+      "stage": "post"
+    },
+    {
+      "question": "En la regla de aprendizaje del perceptrón, ¿qué sucede cuando la predicción coincide con el objetivo?",
+      "options": [
+        "Nada cambia -- el error es cero, así que la actualización es cero",
+        "La tasa de aprendizaje se reduce a la mitad",
+        "Los pesos se establecen en cero",
+        "Los pesos se duplican"
+      ],
+      "correct": 0,
+      "explanation": "La regla de actualización es w_i = w_i + lr * error * x_i. Cuando la predicción es igual al objetivo, error = 0, por lo que todas las actualizaciones de los pesos son cero. El perceptrón solo se ajusta cuando se equivoca.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cómo se resuelve XOR usando múltiples perceptrones?",
+      "options": [
+        "Añadiendo más entradas a un único perceptrón",
+        "Eliminando el término de sesgo",
+        "Usando una tasa de aprendizaje más alta en un único perceptrón",
+        "Combinando perceptrones OR, NAND y AND en dos capas"
+      ],
+      "correct": 3,
+      "explanation": "XOR = (x1 OR x2) AND NOT(x1 AND x2). Una capa oculta con una neurona OR y una neurona NAND se conecta a una neurona de salida AND, creando una frontera de decisión no lineal a partir de componentes lineales.",
+      "stage": "post"
+    }
+  ]
+}

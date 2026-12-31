@@ -1,32 +1,32 @@
 window.AIFSProjectFigures.register("pj-diagram-reading-companion-1", {
-  title: "Load an SVG and validate declared nodes and edges",
+  title: "Carga un SVG y valida nodos y aristas declarados",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Verify that every authored explanation points to a real SVG element.",
+        "Verifica que cada explicación creada a mano apunte a un elemento SVG real.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "loadDiagram(svg: string, value: unknown): {svg:string;graph:Graph}",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "declared",
-        label: "Declared IDs",
+        label: "IDs declarados",
         type: "text",
         value: "collect,check,share",
       },
-      { key: "svg", label: "SVG IDs", type: "text", value: "collect,check" },
+      { key: "svg", label: "IDs del SVG", type: "text", value: "collect,check" },
     ],
     calculate(v) {
       const a = v.declared.split(",").map((x) => x.trim()),
@@ -34,43 +34,43 @@ window.AIFSProjectFigures.register("pj-diagram-reading-companion-1", {
         missing = a.filter((x) => !b.includes(x));
       return {
         summary: missing.length
-          ? "Reject missing SVG elements."
-          : "Every declared node resolves.",
-        columns: ["Missing ID"],
+          ? "Rechaza elementos SVG faltantes."
+          : "Cada nodo declarado resuelve.",
+        columns: ["ID faltante"],
         rows: missing.map((x) => [x]),
-        metrics: [{ label: "Resolved", value: a.length - missing.length }],
+        metrics: [{ label: "Resueltos", value: a.length - missing.length }],
       };
     },
   },
 });
 
 window.AIFSProjectFigures.register("pj-diagram-reading-companion-2", {
-  title: "Compute branches, cycles and candidate reading order",
+  title: "Calcula ramas, ciclos y orden de lectura candidato",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Keep branches and cycles visible instead of flattening a graph into a misleading list.",
+        "Mantén ramas y ciclos visibles en vez de aplanar un grafo en una lista engañosa.",
     },
-    { label: "Compute", detail: "analyzeGraph(graph: Graph): Analysis" },
+    { label: "Calcular", detail: "analyzeGraph(graph: Graph): Analysis" },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "branch",
-        label: "Include clarification branch",
+        label: "Incluir rama de aclaración",
         type: "checkbox",
         value: true,
       },
       {
         key: "cycle",
-        label: "Clarification returns to check",
+        label: "La aclaración regresa a check",
         type: "checkbox",
         value: false,
       },
@@ -79,17 +79,17 @@ window.AIFSProjectFigures.register("pj-diagram-reading-companion-2", {
       return {
         summary:
           v.cycle && v.branch
-            ? "A back-edge exposes the clarification cycle."
-            : "Candidate traversal finishes without a back-edge.",
+            ? "Una arista hacia atrás expone el ciclo de aclaración."
+            : "El recorrido candidato termina sin una arista hacia atrás.",
         metrics: [
           {
-            label: "Edges",
+            label: "Aristas",
             value: 2 + (v.branch ? 1 : 0) + (v.branch && v.cycle ? 1 : 0),
           },
-          { label: "Branches", value: v.branch ? 1 : 0 },
-          { label: "Back-edge cycles", value: v.branch && v.cycle ? 1 : 0 },
+          { label: "Ramas", value: v.branch ? 1 : 0 },
+          { label: "Ciclos de arista hacia atrás", value: v.branch && v.cycle ? 1 : 0 },
         ],
-        columns: ["Order"],
+        columns: ["Orden"],
         rows: (v.branch
           ? ["collect", "check", "share", "clarify"]
           : ["collect", "check", "share"]
@@ -100,30 +100,30 @@ window.AIFSProjectFigures.register("pj-diagram-reading-companion-2", {
 });
 
 window.AIFSProjectFigures.register("pj-diagram-reading-companion-3", {
-  title: "Review explanations and reading order",
+  title: "Revisa explicaciones y orden de lectura",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Apply an author review without losing the original graph relationships.",
+        "Aplica una revisión del autor sin perder las relaciones originales del grafo.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "reviewGraph(graph: Graph, value?: unknown): {schemaVersion:1;graph:Graph;order:string[];reviewed:boolean}",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "order",
-        label: "Reviewed order",
+        label: "Orden revisado",
         type: "text",
         value: "collect,check,clarify,share",
       },
@@ -137,9 +137,9 @@ window.AIFSProjectFigures.register("pj-diagram-reading-companion-3", {
           ids.every((x) => known.includes(x));
       return {
         summary: ok
-          ? "Valid permutation: accept review."
-          : "Reject missing, duplicated or unknown node.",
-        columns: ["Step", "Node"],
+          ? "Permutación válida: acepta la revisión."
+          : "Rechaza nodo faltante, duplicado o desconocido.",
+        columns: ["Paso", "Nodo"],
         rows: ids.map((x, i) => [i + 1, x]),
       };
     },
@@ -147,30 +147,30 @@ window.AIFSProjectFigures.register("pj-diagram-reading-companion-3", {
 });
 
 window.AIFSProjectFigures.register("pj-diagram-reading-companion-4", {
-  title: "Export the navigable walkthrough and graph data",
+  title: "Exporta el recorrido navegable y los datos del grafo",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Connect focusable node buttons to the authored picture and export a reusable review.",
+        "Conecta botones de nodo enfocables con la imagen creada a mano y exporta una revisión reutilizable.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "renderWalkthrough(svg:string, review:ReturnType<typeof reviewGraph>):string",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "index",
-        label: "Focused step",
+        label: "Paso enfocado",
         type: "range",
         value: 2,
         min: 1,
@@ -181,11 +181,11 @@ window.AIFSProjectFigures.register("pj-diagram-reading-companion-4", {
     calculate(v) {
       const order = ["collect", "check", "share", "clarify"];
       return {
-        summary: "Keyboard navigation chooses one declared SVG id.",
+        summary: "La navegación por teclado elige un id SVG declarado.",
         metrics: [
-          { label: "Selected node", value: order[v.index - 1] },
-          { label: "Previous available", value: v.index > 1 ? "yes" : "no" },
-          { label: "Next available", value: v.index < 4 ? "yes" : "no" },
+          { label: "Nodo seleccionado", value: order[v.index - 1] },
+          { label: "Disponible anterior", value: v.index > 1 ? "sí" : "no" },
+          { label: "Disponible siguiente", value: v.index < 4 ? "sí" : "no" },
         ],
       };
     },

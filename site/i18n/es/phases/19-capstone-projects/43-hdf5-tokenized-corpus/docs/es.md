@@ -2,10 +2,10 @@
 
 > El corpus descargado tiene que quedar en una estructura desde la que el trainer pueda hacer streaming a velocidad de línea. JSONL en disco no sobrevive a 16 workers del dataloader. HDF5 con un dataset de enteros redimensionable y chunked sí. Esta lección construye tokenización en streaming sobre un dataset HDF5 redimensionable, escritura por shards repartida entre varios archivos, lecturas por chunks en tiempo de entrenamiento y un dataloader de ventana deslizante que produce secuencias de longitud fija con el packing correcto.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lecciones 30-37 de la Fase 19
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lecciones 30-37 de la Fase 19
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -26,18 +26,18 @@ El problema de construcción es hacer honesto el lado de escritura. Los datasets
 
 ```mermaid
 flowchart TD
-  JSONL[JSONL documents] --> Tokenize[Tokenize incrementally]
-  Tokenize --> Buffer[Append to in-memory buffer]
-  Buffer --> Flush{buffer >= chunk?}
+  JSONL[Documentos JSONL] --> Tokenize[Tokenizar incrementalmente]
+  Tokenize --> Buffer[Agregar al búfer en memoria]
+  Buffer --> Flush{¿búfer >= tamaño del fragmento?}
   Flush -- no --> Tokenize
-  Flush -- yes --> Resize[Resize HDF5 dataset]
-  Resize --> Write[Write buffer to new range]
+  Flush -- sí --> Resize[Redimensionar conjunto HDF5]
+  Resize --> Write[Escribir búfer en nuevo rango]
   Write --> Buffer
-  Buffer --> Close[Final flush + close]
-  Close --> ShardDone[Shard file finalized]
-  ShardDone --> MMapRead[Chunked read]
-  MMapRead --> Window[Sliding-window dataloader]
-  Window --> Train[Train batch]
+  Buffer --> Close[Vaciar final + cerrar]
+  Close --> ShardDone[Archivo de fragmento finalizado]
+  ShardDone --> MMapRead[Lectura por bloques]
+  MMapRead --> Window[Cargador de datos de ventana deslizante]
+  Window --> Train[Lote de entrenamiento]
 ```
 
 ### HDF5 redimensionable hecho bien
@@ -64,7 +64,7 @@ cc-hdf5-corpus
 
 `code/main.py` implementa:
 
-- `Tokenizer` - un tokenizer determinista a nivel de bytes, lo bastante bueno para la demo. La interfaz es `encode(text) -> list[int]` y `vocab_size`.
+- `Tokenizer` - un tokenizador determinista a nivel de bytes, lo bastante bueno para la demo. La interfaz es `encode(text) -> list[int]` y `vocab_size`.
 - `HDF5ShardWriter` - abre un dataset de enteros redimensionable, acumula tokens en un buffer hasta el tamaño de chunk, redimensiona y escribe en strides de tamaño fijo, y registra `token_count` y `sha256` como atributos HDF5 al cerrar.
 - `ShardedTokenizationPipeline` - itera los documentos de entrada, los enruta a un writer y emite un índice `shards.json`.
 - `MmapTokenStore` - abre los archivos shard para lecturas chunked (el nombre es una conveniencia; h5py lee chunks, no hace mmap del archivo), calcula los offsets globales y expone una única API `get_slice(start, stop)`.
@@ -84,7 +84,7 @@ El script termina con código cero e imprime los checksums por batch.
 
 Cuatro patrones escalan esta lección a una pasada de entrenamiento real.
 
-**El tamaño de chunk coincide con la lectura típica.** El trainer lee `window_size + 1` tokens por muestra. Configura el chunk de HDF5 como un múltiplo de `window_size` y las lecturas quedan alineadas con la caché de páginas. Si los chunks no coinciden, el throughput se reduce a la mitad porque cada muestra toca dos chunks.
+**El tamaño de chunk coincide con la lectura típica.** El trainer lee `window_size + 1` tokens por muestra. Configura el chunk de HDF5 como un múltiplo de `window_size` y las lecturas quedan alineadas con la caché de páginas. Si los chunks no coinciden, el rendimiento se reduce a la mitad porque cada muestra toca dos chunks.
 
 **El recuento de tokens va en atributos, no en el dataset.** El slice final del dataset puede quedar parcialmente lleno porque el tamaño de chunk no divide la frontera del documento. Guarda el `token_count` real como atributo HDF5 del dataset y haz que el reader trunque en ese valor. Sin esto, el reader se sale por el final hacia tokens rellenados con ceros y el modelo aprende a predecir cero.
 
@@ -97,19 +97,19 @@ Cuatro patrones escalan esta lección a una pasada de entrenamiento real.
 Patrones de producción:
 
 - **Un HDF5 por shard de origen.** El downloader (lección 42) emite un shard por URL; la tokenización (esta lección) emite un HDF5 por shard de origen. La correspondencia 1:1 hace triviales la reanudación y la recuperación ante fallos parciales.
-- **Id del token de frontera.** El token de frontera forma parte del vocabulario del tokenizer y es el único token que el dataloader inyecta. La pérdida de entrenamiento enmascara el token de frontera si se espera que el modelo lo ignore; de lo contrario, aprende a usarlo como separador de secuencias.
+- **Id del token de frontera.** El token de frontera forma parte del vocabulario del tokenizador y es el único token que el dataloader inyecta. La pérdida de entrenamiento enmascara el token de frontera si se espera que el modelo lo ignore; de lo contrario, aprende a usarlo como separador de secuencias.
 - **`shards.json` como fuente de verdad.** Añadir un shard nuevo significa escribir el HDF5, calcular su sha256 y añadir una entrada. El trainer lee el archivo una vez al arrancar y nunca toca el listado del directorio.
 
 ## Entrégalo
 
-`outputs/skill-hdf5-tokenized-corpus.md`, en un proyecto real, describiría qué tokenizer alimenta el pipeline, qué tamaño de chunk coincide con la ventana del trainer, dónde vive `shards.json` en el control de versiones y cómo se reparten entre archivos los workers del dataloader. Esta lección entrega el motor.
+`outputs/skill-hdf5-tokenized-corpus.md`, en un proyecto real, describiría qué tokenizador alimenta el pipeline, qué tamaño de chunk coincide con la ventana del trainer, dónde vive `shards.json` en el control de versiones y cómo se reparten entre archivos los workers del dataloader. Esta lección entrega el motor.
 
 ## Ejercicios
 
-1. Añade un flag `--compression gzip` al writer de HDF5 y mide el coste en throughput sobre el corpus de la demo. Defiende el valor por defecto elegido.
+1. Añade un flag `--compression gzip` al writer de HDF5 y mide el coste en rendimiento sobre el corpus de la demo. Defiende el valor por defecto elegido.
 2. Añade una semilla determinista al dataloader de ventana deslizante y verifica que dos ejecuciones con la misma semilla producen batches idénticos.
 3. Añade un modo `--validate` que lea cada shard, recalcule el sha256 sobre sus tokens y lo compare con `shards.json`. El CI debería ejecutar esto antes de que empiece el entrenamiento.
-4. Compara el throughput del dataloader con tamaños de chunk iguales, la mitad y el doble del tamaño de la ventana. Reporta el efecto de la caché de páginas.
+4. Compara el rendimiento del dataloader con tamaños de chunk iguales, la mitad y el doble del tamaño de la ventana. Reporta el efecto de la caché de páginas.
 5. Añade un flag `--max-document-tokens` que trunque los documentos demasiado largos en el momento de la escritura. Defiende el compromiso frente a tomar esa decisión en el momento de la lectura.
 
 ## Términos clave

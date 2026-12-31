@@ -1,26 +1,26 @@
-# Record bounded audit evidence
+# Limita los datos que guardas para la auditoría
 
-**Stage 4 of 4.** Rust. Plan about 2 hours.
+**Etapa 4 de 4.** Rust. Calcula unas 2 horas.
 
-Format a stable tab-separated audit row after the policy decision. Reject duplicate call IDs and cap retained entries. Arguments are omitted to avoid logging secret contents; IDs, role, tool and decision remain sufficient to count authorization outcomes.
+Formatea una fila de auditoría estable separada por tabulaciones después de la decisión de política. Rechaza los ids de llamada duplicados y limita las entradas conservadas. Los argumentos se omiten para no registrar contenidos secretos; los ids, el rol, la herramienta y la decisión bastan para contar los resultados de autorización.
 
 ```figure
 pj-tool-call-firewall-4
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn audit(log:&mut Vec<String>,c:&Call,d:&Decision,max_entries:usize)->Result<(),Error>
 ```
 
-Primary reference: [Official reference](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices).
+Referencia principal: [Referencia oficial](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Tool schema design](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Complete [stage 3](../../03-consume-a-request-bound-approval-once/docs/en.md) first.
+Antes de programar, repasa [Propiedad y Result de Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Diseño de esquemas de herramientas](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Completa primero la [etapa 3](../../03-consume-a-request-bound-approval-once/docs/en.md).
 
-The compact audit records outcomes without copying file contents. The executable returns request id, relative argument, decision, output and whether approval was consumed and replay denied. Record request identity with the application result when integrating it.
+La auditoría compacta registra resultados sin copiar el contenido de los archivos. El ejecutable devuelve el id de solicitud, el argumento relativo, la decisión, la salida y si se consumió la aprobación y se denegó la repetición. Registra la identidad de la solicitud junto al resultado de la aplicación al integrarla.
 
 ```text
 request r1 -> one policy row
@@ -28,25 +28,25 @@ file write succeeds -> approval_consumed=true
 second dispatch -> replay_denied=true
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Reject duplicate audit ids and full logs before appending. This bounded in-memory audit is not a durable tamper-evident log.
+Rechaza los ids de auditoría duplicados y los registros llenos antes de añadir una fila. Esta auditoría acotada en memoria no es un registro duradero a prueba de manipulación.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py tool-call-firewall --stage 4 --path learning-artifacts/tool-call-firewall
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando pasen las etapas acumulativas, ejecuta tu artefacto sobre la entrada de muestra original desde la raíz del repositorio:
 
 ```bash
 rustc --edition=2021 learning-artifacts/tool-call-firewall/cli.rs -o learning-artifacts/tool-call-firewall/firewall
 learning-artifacts/tool-call-firewall/firewall projects/tool-call-firewall/examples/workspace reader r1 read notes.md
 ```
 
-The native CLI requires a trusted role from the invoking application. Reads and writes pass through dispatch, which validates canonical containment and binds writes to exact content. Approvals are single-use in memory within one invocation. The code is a file-tool enforcement example, not a persistent cross-process authority or OS sandbox.
+La CLI nativa exige un rol de confianza de la aplicación que la invoca. Las lecturas y escrituras pasan por el despacho, que valida la contención canónica y ata las escrituras al contenido exacto. Las aprobaciones son de un solo uso en memoria dentro de una invocación. El código es un ejemplo de aplicación de políticas para herramientas de archivo, no una autoridad persistente entre procesos ni una sandbox del sistema operativo.
 
-## Investigate next
+## Qué investigar a continuación
 
-Which nonsecret fields would you hash to connect a durable approval receipt with an execution result?
+¿Qué campos no secretos aplicarías a un hash para conectar un recibo de aprobación duradero con un resultado de ejecución?

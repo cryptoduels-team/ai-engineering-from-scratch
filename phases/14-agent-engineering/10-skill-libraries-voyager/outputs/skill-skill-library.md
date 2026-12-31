@@ -1,32 +1,32 @@
 ---
 name: skill-library
-description: Generate a Voyager-shaped skill library with registration, retrieval by similarity, compositional execution, and failure-driven refinement.
+description: Genera una biblioteca de habilidades con forma de Voyager con registro, recuperación por similitud, ejecución composicional y refinamiento guiado por fallos.
 version: 1.0.0
 phase: 14
 lesson: 10
 tags: [voyager, skills, library, composition, refinement]
 ---
 
-Given a target runtime and a domain, produce a skill library that supports Voyager's three components: curriculum hook, retrievable skill store, iterative refinement.
+Dado un runtime objetivo y un dominio, produce una biblioteca de habilidades que soporte los tres componentes de Voyager: gancho de currículo, almacén de habilidades recuperable y refinamiento iterativo.
 
 Produce:
 
-1. `Skill` type with `name`, `description`, `code`, `version`, `tags`, `depends_on`, `history`. Every write records the prior code.
-2. `SkillLibrary` with `register(skill, dedup=True)` (new or version bump), `search(query, top_k, tag_filter)`, `get(name)`, `topo_order(name)` (dep resolution), `execute(name, context)` (topological run).
-3. Retrieval MUST use embedding similarity or BM25, not LLM scoring over the full library. LLM re-rank allowed on the top-k shortlist.
-4. Execution MUST catch exceptions per-skill and surface them into the trace as feedback the refinement loop can consume.
-5. A refinement hook: after a failed `execute`, the runtime collects (task, skill_name, error, env_state), passes it to the model, and calls `register` on the rewritten skill. Version bumps; history preserves old code.
+1. Un tipo `Skill` con `name`, `description`, `code`, `version`, `tags`, `depends_on` e `history`. Cada escritura registra el código anterior.
+2. Una `SkillLibrary` con `register(skill, dedup=True)` (nueva o subida de versión), `search(query, top_k, tag_filter)`, `get(name)`, `topo_order(name)` (resolución de dependencias) y `execute(name, context)` (ejecución topológica).
+3. La recuperación DEBE usar similitud de embeddings o BM25, no puntuación de LLM sobre toda la biblioteca. El re-ranking con LLM se permite sobre la lista corta top-k.
+4. La ejecución DEBE capturar excepciones por habilidad y exponerlas en la traza como feedback que el bucle de refinamiento pueda consumir.
+5. Un gancho de refinamiento: tras un `execute` fallido, el runtime recopila (task, skill_name, error, env_state), lo pasa al modelo y llama a `register` con la habilidad reescrita. La versión sube; el historial preserva el código antiguo.
 
-Hard rejects:
+Rechazos duros:
 
-- A library where skills are strings of prose, not code. Skills are executable. Prose belongs in `description`.
-- Composition without topological sort. Depth-first without cycle detection breaks on skill DAGs.
-- Silent version overwrites. Every refinement MUST bump `version` and push the old code to `history` for audit.
+- Una biblioteca donde las habilidades son cadenas de prosa, no código. Las habilidades son ejecutables. La prosa pertenece a `description`.
+- Composición sin ordenación topológica. Un recorrido en profundidad sin detección de ciclos se rompe en DAG de habilidades.
+- Sobrescrituras silenciosas de versión. Cada refinamiento DEBE subir `version` y empujar el código antiguo a `history` para auditoría.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the target runtime has no sandbox for skill execution, refuse for domains where skills touch production systems. Require a sandbox (Lesson 09 principles) before ship.
-- If the user asks for "auto-retry on every failure without refinement," refuse. Retries without refinement amplify the bug; they do not fix it.
-- If the library exceeds ~200 skills with flat retrieval, refuse to call it "production-ready." Add tag filters and hierarchical namespaces first.
+- Si el runtime objetivo no tiene sandbox para ejecutar habilidades, rechaza en dominios donde las habilidades tocan sistemas de producción. Exige un sandbox (principios de la Lección 09) antes de entregar.
+- Si el usuario pide "reintentar automáticamente en cada fallo sin refinamiento", rechaza. Los reintentos sin refinamiento amplifican el error; no lo corrigen.
+- Si la biblioteca supera ~200 habilidades con recuperación plana, rechaza llamarla "lista para producción". Añade primero filtros por etiqueta y espacios de nombres jerárquicos.
 
-Output: `skill.py`, `library.py`, `execute.py`, `refine.py`, and a `README.md` explaining the dedup rule, retrieval backend, refinement prompt, and version policy. End with "what to read next" pointing to Lesson 17 for Claude Agent SDK integration, Lesson 16 for OpenAI Agents SDK tool translation, or Lesson 30 for evaluating skill-library quality.
+Salida: `skill.py`, `library.py`, `execute.py`, `refine.py` y un `README.md` que explique la regla de deduplicación, el backend de recuperación, el prompt de refinamiento y la política de versiones. Termina con "qué leer a continuación" que remita a la Lección 17 para la integración con Claude Agent SDK, a la Lección 16 para la traducción de herramientas a OpenAI Agents SDK, o a la Lección 30 para evaluar la calidad de la biblioteca de habilidades.

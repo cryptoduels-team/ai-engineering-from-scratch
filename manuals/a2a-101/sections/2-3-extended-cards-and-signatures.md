@@ -8,7 +8,7 @@ Al terminar esta sección puedes obtener una card extendida, y firmar y verifica
 
 ## GetExtendedAgentCard
 
-**Card extendida:** la card más completa que un agente devuelve a un llamante autenticado mediante `GetExtendedAgentCard`, con más detalles o skills de los que tiene la card pública {{spec §3.1.11}}.
+**Card extendida:** la card más completa que un agente devuelve a un llamante autenticado mediante `GetExtendedAgentCard`. Lleva más detalles o skills que la card pública {{spec §3.1.11}}.
 
 La llamada necesita credenciales. El cliente debe autenticar la petición con uno de los esquemas que la card pública declara en `AgentCard.securitySchemes` y `AgentCard.security` {{spec §3.1.11}}. Esa regla todavía nombra `security`, que 1.0 reemplazó con `securityRequirements` {{proto AgentCard}} ([conflicto D6](#s-ref-sources)). [PR #2046](https://github.com/a2aproject/A2A/pull/2046) arregló la muestra de §8.5 en main, y la prosa de §3.1.11 todavía dice `security`.
 
@@ -20,7 +20,7 @@ El apéndice A.2.2 llama al flag 0.3 `supportsExtendedAgentCard`, y la guía de 
 id: fig-extended-card
 kind: sequence
 title: ganarse la card extendida
-claim: La misma llamada `GetExtendedAgentCard` falla con HTTP 401 antes de que corra ningún método A2A, y luego devuelve una card con una segunda skill en cuanto se adjunta un token.
+claim: La misma llamada `GetExtendedAgentCard` falla con HTTP 401 antes de que corra ningún método A2A, y devuelve una card con otra skill cuando hay token.
 caption: El tiempo corre hacia abajo. Los pasos 1 y 2 provienen de las agent cards capturadas. Los pasos 3 y 4 son el intercambio 1 de la captura de card extendida, y los pasos 6 y 7 son el intercambio 2. El token viene del equipo de plataforma, fuera de A2A.
 ```
 
@@ -49,7 +49,7 @@ HTTP/1.1 200 OK
 
 Un cliente debería usar la card extendida en lugar de su card pública en caché. Eso vale por el resto de la sesión autenticada, o hasta que cambie la `version` de la card {{spec §3.1.11}}. Dicha card no debería guardar información sensible que un atacante pueda usar tras una filtración {{spec §13.3}}. Un flag declarado sin card detrás responde `ExtendedAgentCardNotConfiguredError`, `-32007` {{spec §3.3.4}} {{spec §5.4}}.
 
-Los SDK oficiales dejan la revisión de credenciales al host, y la tabla dice quién recibe la card cuando el host no añade nada.
+Los SDK oficiales dejan la revisión de credenciales al host. La tabla dice quién recibe la card cuando el host no añade nada.
 
 | SDK | Quién recibe la card extendida sin una revisión del host |
 |---|---|
@@ -64,15 +64,15 @@ Los SDK oficiales dejan la revisión de credenciales al host, y la tabla dice qu
 
 **Firma de card:** una entrada opcional en `signatures` que guarda una JSON Web Signature, según la define la RFC 7515, sobre la card {{spec §8.4}}.
 
-Each entry holds a base64url `protected` header and `signature` {{proto AgentCardSignature}}, and a verifier rebuilds the signed bytes from the received card under three rules {{spec §8.4.1}}:
+Cada entrada guarda un header `protected` en base64url y una `signature` {{proto AgentCardSignature}}, y un verificador reconstruye los bytes firmados desde la card recibida bajo tres reglas {{spec §8.4.1}}:
 
-1. **Field presence.** A field marked `REQUIRED` must always be present, even when its value is the default {{spec §8.4.1}}. A field with the `optional` keyword stays whenever it was set, and any other field at its default value is dropped.
-2. **RFC 8785.** The JSON Canonicalization Scheme sorts object keys, fixes one form for each value, and removes whitespace {{spec §8.4.1}}.
-3. **No signatures.** The `signatures` field must be left out of the signed content, because a signature cannot cover itself {{spec §8.4.1}}.
+1. **Presencia del campo.** Un campo marcado `REQUIRED` debe estar siempre presente, aunque su valor sea el default {{spec §8.4.1}}. Un campo con la keyword `optional` se queda cuando se fijó, y cualquier otro campo en su valor default se descarta.
+2. **RFC 8785.** El JSON Canonicalization Scheme ordena las keys de los objetos, fija una forma para cada valor, y quita los espacios {{spec §8.4.1}}.
+3. **Sin firmas.** El campo `signatures` debe quedar fuera del contenido firmado, porque una firma no puede cubrirse a sí misma {{spec §8.4.1}}.
 
 El header protegido guarda `alg`, `typ` y `kid` {{spec §8.4.2}}, y la línea de `typ` dice SHOULD bajo un encabezado MUST ([conflicto D20](#s-ref-sources)). Un `jku` opcional apunta a un JSON Web Key Set con la clave pública {{spec §8.4.2}}.
 
-Para firmar, une el header en base64url y el payload canónico con un punto, y firma esa entrada con la clave que nombra `kid` {{spec §8.4.2}}.
+Para firmar, une el header en base64url y el payload canónico con un punto. Luego firma esa entrada con la clave que nombra `kid` {{spec §8.4.2}}.
 
 ```listing
 title: la card de deployer, canónica, firmada y verificada
@@ -107,17 +107,17 @@ La verificación tiene seis pasos MUST {{spec §8.4.3}}. Toman una firma, obtien
 
 Aplica la regla 1 cuando reconstruyas. Los pasos de firma y de verificación dicen ambos quitar las propiedades que tienen valores default {{spec §8.4.2}} {{spec §8.4.3}} ([conflicto D21](#s-ref-sources), abierto como [issue #2249](https://github.com/a2aproject/A2A/issues/2249)).
 
-La revisión del kit pasa en la card publicada y falla en una copia cuya descripción nombra producción, porque cambian los bytes canónicos. [La figura](#fig-card-signature) muestra ambas revisiones.
+La revisión del kit pasa en la card publicada y falla en una copia cuya descripción nombra producción. Los bytes canónicos cambian. [La figura](#fig-card-signature) muestra ambas revisiones.
 
 ```figure
 id: fig-card-signature
 kind: flow
 title: firmar y verificar la card de deployer
-claim: La firma cubre los bytes RFC 8785 de la card sin `signatures`, así que una edición a la descripción cambia esos bytes y la verificación falla.
+claim: La firma cubre los bytes RFC 8785 de la card sin `signatures`, y una edición a la descripción cambia esos bytes y la verificación falla.
 caption: Lee la mitad superior de izquierda a derecha y hacia abajo, luego la mitad inferior de izquierda a derecha. Los pasos 5 y 6 son las últimas dos líneas de la captura de la card firmada. Los valores se acortan a 8 caracteres.
 ```
 
-A client should verify at least one signature before it trusts an Agent Card {{spec §8.4.3}}, and never with an expired or revoked key. Give your verifier an explicit list of allowed algorithms, as the reference SDK does, to prevent algorithm confusion attacks {{sdk src/a2a/utils/signing.py}}. [Security requirements](#s-security-requirements) covers card spoofing.
+Un cliente debería verificar al menos una firma antes de confiar en una Agent Card {{spec §8.4.3}}, y nunca con una clave expirada o revocada. Dale a tu verificador una lista explícita de algoritmos permitidos, como hace el SDK de referencia, para prevenir la confusión de algoritmos {{sdk src/a2a/utils/signing.py}}. [Security requirements](#s-security-requirements) cubre el spoofing de card.
 
 ```takeaways
 - Envía una credencial declarada con `GetExtendedAgentCard`, y pon una revisión de autenticación delante en tu servidor.

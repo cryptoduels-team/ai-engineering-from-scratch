@@ -2,10 +2,10 @@
 
 > ChatGPT agent (julio de 2025) fusionó Operator y deep research en un único agente de navegador/terminal y estableció el SOTA en BrowseComp con 68.9%. OpenAI cerró Operator el 31 de agosto de 2025 — una consolidación en la capa de producto. La adquisición de Vercept por parte de Anthropic llevó a Claude Sonnet en OSWorld de menos del 15% a 72.5%. WebArena-Verified (ServiceNow, ICLR 2026) corrigió la tasa de falsos negativos de ~11.3% del WebArena original y lanzó el subconjunto Hard de 258 tareas. Las cifras son reales. La superficie de ataque también: el jefe de Preparedness de OpenAI declaró públicamente que la inyección indirecta de prompts en agentes de navegador "no es un bug que se pueda parchear por completo". Ataques documentados en 2025–2026: Tainted Memories (CSRF en Atlas), HashJack (Cato Networks) y secuestros de un clic en Perplexity Comet.
 
-**Type:** Aprendizaje
-**Languages:** Python (stdlib, modelo de superficie de ataque por inyección indirecta de prompts), TypeScript
-**Prerequisites:** Fase 15 · 10 (Modos de permisos), Fase 15 · 01 (Agentes de horizonte largo)
-**Time:** ~45 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python (stdlib, modelo de superficie de ataque por inyección indirecta de prompts), TypeScript
+**Prerrequisitos:** Fase 15 · 10 (Modos de permisos), Fase 15 · 01 (Agentes de horizonte largo)
+**Tiempo:** ~45 minutos
 
 ## El problema
 

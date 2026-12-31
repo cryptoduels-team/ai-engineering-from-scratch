@@ -4,12 +4,12 @@ El recorte elimina la recompensa por moverse más allá de $1 \pm \epsilon$ en l
 
 ## Por qué el gradiente es 0 en una muestra recortada
 
-Un término recortado es $(1 \pm \epsilon) A$, y este valor no depende de la nueva política. Así que la muestra deja de empujar. Las otras muestras sí actualizan la política. Así es como PPO puede ejecutar muchas épocas sobre un mismo batch.
+Un término recortado es $(1 \pm \epsilon) A$, y este valor no depende de la nueva política. Así que la muestra deja de empujar. Las otras muestras sí actualizan la política. Así es como PPO puede ejecutar muchas épocas sobre un mismo lote.
 
 ## Las trampas
 
-El bug más común es un signo invertido. PPO maximiza la función sustituta (surrogate), así que la pérdida para el descenso por gradiente es menos el surrogate. La segunda trampa es la razón. Toma siempre la exponencial de la diferencia de las log-probabilidades. La tercera trampa es la fracción recortada. Cuenta solo las muestras donde el recorte cambia el gradiente, no toda razón fuera del intervalo.
+El error más común es un signo invertido. PPO maximiza la función sustituta (surrogate), así que la pérdida para el descenso por gradiente es menos el surrogate. La segunda trampa es la razón. Toma siempre la exponencial de la diferencia de las log-probabilidades. La tercera trampa es la fracción recortada. Cuenta solo las muestras donde el recorte cambia el gradiente, no toda razón fuera del intervalo.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 Una pérdida PPO completa añade una pérdida de valor y un bono de entropía. La lección normaliza las ventajas en cada minibatch antes de este paso. GRPO y otros métodos RLHF usan la misma razón recortada con otras ventajas.

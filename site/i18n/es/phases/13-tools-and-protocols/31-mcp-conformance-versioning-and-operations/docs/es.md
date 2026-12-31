@@ -2,10 +2,10 @@
 
 > Un servidor no es conforme porque su camino feliz funcionó a través de un SDK. La conformidad vive en el cable, en las fronteras de versión, a través de los intermediarios y durante el rollback.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13 · 09 (transportes), Fase 13 · 17 (gateways), Fase 13 · 30 (admisión en el registro)
-**Time:** ~100 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 · 09 (transportes), Fase 13 · 17 (gateways), Fase 13 · 30 (admisión en el registro)
+**Tiempo:** ~100 minutos
 
 ## Objetivos de aprendizaje
 

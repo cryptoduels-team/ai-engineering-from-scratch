@@ -9,7 +9,7 @@ const address = ['gs://ate-snapshots/', 'atespaces/<atespace>/', 'actors/<actor 
 module.exports = figure('fig-8-1', {
   height: 614,
   title: 'Los tres lugares que retienen un actor',
-  desc: 'Un dibujo isométrico de tres almacenes. Dos réplicas de ate-api-server leen y escriben registros de actor en un Postgres de una réplica, dibujado como un cilindro con una banda para la fila del actor. En el node, atelet escribe cada checkpoint en el disk del node, dibujado como una bandeja que retiene los node-local snapshots y el snapshot cache, y lo sube cinco minutos después al object store, dibujado como un bucket. Con 25 actores suspendidos el node retuvo 8,801 MiB de snapshots y 1,765 MiB de cache, y el bucket retuvo 10,824 MiB. Tras borrar los actores el bucket retuvo 2,064 MiB.',
+  desc: 'Un dibujo isométrico de tres almacenes. Dos réplicas de ate-api-server leen y escriben registros de actor en un Postgres de una réplica, dibujado como un cilindro con una banda para la fila del actor. En el node, atelet escribe cada punto de control en el disco del node, dibujado como una bandeja que retiene los node-local snapshots y la caché de snapshots, y lo sube cinco minutos después al object store, dibujado como un bucket. Con 25 actores suspendidos el node retuvo 8,801 MiB de snapshots y 1,765 MiB de cache, y el bucket retuvo 10,824 MiB. Tras borrar los actores el bucket retuvo 2,064 MiB.',
 }, f => {
   const U = forms.isoView(f, { ox: 150, oy: 92, angle: 'true' });
   const D = forms.isoView(f, { ox: 176, oy: 388, angle: 'true' });
@@ -63,8 +63,8 @@ module.exports = figure('fig-8-1', {
   f.text(...U.P(112, 0, 15), 'cada llamada', { size: 11.5, hue: 'teal', anchor: 'middle', knock: true });
   f.beat(2);
   f.isoFlow(D, [[40, 0, 0], [126, 0, 0]], { style: 'write' });
-  f.text(...D.P(83, 0, 15), 'checkpoint', { size: 11.5, hue: 'teal', anchor: 'middle', knock: true });
+  f.text(...D.P(83, 0, 15), 'punto de control', { size: 11.5, hue: 'teal', anchor: 'middle', knock: true });
   f.beat(3);
   f.isoFlow(D, [[18, -22, 0], [18, -186, 0]], { style: 'write' });
-  f.text(...D.P(18, -104, 15), 'upload, 5 min después', { size: 11.5, hue: 'teal', anchor: 'middle', knock: true });
+  f.text(...D.P(18, -104, 15), 'subida, 5 min después', { size: 11.5, hue: 'teal', anchor: 'middle', knock: true });
 });

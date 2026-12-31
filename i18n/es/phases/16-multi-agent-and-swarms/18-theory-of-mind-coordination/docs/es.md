@@ -60,19 +60,19 @@ Los sistemas de producción que venden "coordinación emergente" sin señal medi
 Estructura:
 
 ```
-agent state:
-  own_beliefs:    {facts the agent believes}
+estado del agente:
+  own_beliefs:    {hechos que el agente cree}
   other_models:   {other_agent_id -> {beliefs_the_agent_attributes_to_them}}
-  actions_last_N: [history of others' actions]
+  actions_last_N: [historial de acciones de los demás]
 
-observation update:
-  - update own_beliefs from direct observation
-  - update other_models[agent_id] from their action + prior beliefs
+actualización de observación:
+  - actualiza own_beliefs desde la observación directa
+  - actualiza other_models[agent_id] desde su acción + creencias previas
 
-action selection:
-  - enumerate candidate actions
-  - for each, predict what each other agent will do next given their modeled beliefs
-  - pick action that maximizes joint outcome under those predictions
+selección de acción:
+  - enumera acciones candidatas
+  - para cada una, predice qué hará cada otro agente a continuación dadas sus creencias modeladas
+  - elige la acción que maximiza el resultado conjunto bajo esas predicciones
 ```
 
 El atributo `other_models` es el estado de ToM. La ToM de primer orden conserva solo un nivel. La de segundo orden añade `other_models[i][other_models_of_j]` — lo que pienso que el agente i piensa que el agente j cree.

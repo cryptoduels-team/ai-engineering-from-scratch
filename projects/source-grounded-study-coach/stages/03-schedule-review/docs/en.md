@@ -1,68 +1,68 @@
-# Replay attempts into a visible schedule
+# Reproduce los intentos en un calendario visible
 
-> Derive due dates from stable, dated attempt events.
+> Deriva las fechas de vencimiento de eventos de intento estables y fechados.
 
-**Type:** Build  
-**Language:** TypeScript  
-**Stage:** 3 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** TypeScript  
+**Etapa:** 3 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-Store attempts as events so progress can be recomputed. Each event has an ID, card ID, date and answer. Exact duplicate events should not advance a card twice. A reused ID with different contents is an error. Sort by date and then event ID to make same-day ordering deterministic.
+Guarda los intentos como eventos para poder recalcular el progreso. Cada evento tiene un ID, un ID de tarjeta, una fecha y una respuesta. Los eventos duplicados exactos no deben hacer avanzar una tarjeta dos veces. Un ID reutilizado con contenido distinto es un error. Ordena por fecha y después por ID de evento para que el orden dentro del mismo día sea determinista.
 
 ```figure
 pj-source-grounded-study-coach-3
 ```
 
-## Work through an example
+## Trabaja con un ejemplo
 
-A first correct response on September 1 moves a card to box 1, due September 2. A correct response on September 2 moves it to box 2, due September 4. An incorrect response resets the box to 0 and schedules the next day. Boxes cap at 5, whose correct interval is 16 days.
+Una primera respuesta correcta el 1 de septiembre mueve una tarjeta a la caja 1, con vencimiento el 2 de septiembre. Una respuesta correcta el 2 de septiembre la mueve a la caja 2, con vencimiento el 4 de septiembre. Una respuesta incorrecta reinicia la caja a 0 y programa el día siguiente. Las cajas llegan como máximo a 5, cuyo intervalo correcto es de 16 días.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Mantén el resultado esperado junto a tu implementación para poder distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `parseDay(value: string): number`
 - `buildProgress(deck, attempts, initialDate): Progress[]`
 - `dueCards(progress, date): Progress[]`
 
-Accept only real YYYY-MM-DD dates; September 31 must fail. Attempts cannot precede initialDate or refer to unknown cards. Start every card at box 0 due on initialDate. Correct answers advance one box and use 2^(box-1) days; incorrect answers reset and use one day. Return progress in deck order; dueCards selects due <= date and sorts by due date then card ID.
+Acepta solo fechas reales YYYY-MM-DD; el 31 de septiembre debe fallar. Los intentos no pueden ser anteriores a initialDate ni referirse a tarjetas desconocidas. Empieza cada tarjeta en la caja 0 con vencimiento en initialDate. Las respuestas correctas avanzan una caja y usan 2^(box-1) días; las incorrectas reinician y usan un día. Devuelve el progreso en el orden del mazo; dueCards selecciona los que vencen en una fecha <= date y ordena por fecha de vencimiento y luego por ID de tarjeta.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén en funcionamiento las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje y deja cerrada la solución de referencia mientras trabajas el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Perform calendar arithmetic at UTC midnight to avoid local daylight-saving shifts. Deduplicate events before processing. Check an out-of-order input list against its sorted equivalent and a month-boundary date against an explicit expected date.
+Haz la aritmética de calendario a medianoche UTC para evitar los cambios de horario de verano locales. Deduplica los eventos antes de procesarlos. Compara una lista de entrada desordenada con su equivalente ordenada y una fecha en el límite de mes con una fecha esperada explícita.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una vez desde la raíz del repositorio y después ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py source-grounded-study-coach --init my-source-grounded-study-coach
 python3 scripts/project_test.py source-grounded-study-coach --stage 3 --path my-source-grounded-study-coach
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza deliberadamente un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado aprobado exige que se ejecute cada prueba seleccionada; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Why might two same-day correct attempts overstate learning even though the scheduler is deterministic? Which scheduling policy would you change for real learners?
+¿Por qué dos intentos correctos el mismo día pueden exagerar el aprendizaje aunque el programador sea determinista? ¿Qué política de programación cambiarías para personas que aprenden de verdad?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-A standalone answer-reveal practice page and progress.json with due cards and reproducible schedule state. The core uses authored questions and exact normalized answer matching. It does not judge arbitrary essays or infer understanding. The review intervals are a deterministic teaching policy, not an empirically validated learning-outcome claim. Source offsets use JavaScript UTF-16 code units.
+Una página de práctica independiente con revelación de respuestas y un progress.json con tarjetas pendientes y estado de programación reproducible. El núcleo usa preguntas escritas a mano y coincidencia exacta de respuestas normalizadas. No juzga ensayos arbitrarios ni infiere comprensión. Los intervalos de repaso son una política didáctica determinista, no una afirmación validada empíricamente sobre resultados de aprendizaje. Los desplazamientos de origen usan unidades de código UTF-16 de JavaScript.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-source-grounded-study-coach
 node --experimental-strip-types main.ts --deck ./fixtures/deck.json --attempts ./fixtures/attempts.json --initial-date 2026-09-01 --date 2026-09-03 --out ./study-output
 ```
 
-Add a documented same-day advancement cap or an alternative scheduling policy. Compare behavior on the same attempt log instead of claiming better learning from interval length alone.
+Añade un tope documentado de avance dentro del mismo día o una política de programación alternativa. Compara el comportamiento con el mismo registro de intentos en lugar de afirmar que hay más aprendizaje por la duración del intervalo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://nodejs.org/api/typescript.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://nodejs.org/api/typescript.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas específicas del proyecto se indican arriba.

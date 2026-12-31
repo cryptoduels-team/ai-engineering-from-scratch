@@ -4,7 +4,7 @@ lines: 115-121
 lang: text
 note: Con 64 usuarios, lee la mediana de TTFT y el P99 ITL de cada motor.
 ---
-| Concurrency | Output tok/s, SGLang / vLLM | Median TTFT, SGLang / vLLM | P99 ITL, SGLang / vLLM | Median SM clock, SGLang / vLLM |
+| Concurrencia | Salida tok/s, SGLang / vLLM | TTFT mediano, SGLang / vLLM | P99 ITL, SGLang / vLLM | Reloj SM mediano, SGLang / vLLM |
 |---|---|---|---|---|
 | 1 | 13.84 / 13.51 | 185 / 192 ms | 104 / 105 ms | 1,290 / 1,290 MHz |
 | 8 | 112.46 / 112.79 | 170 / 253 ms | 71 / 68 ms | 1,485 / 1,470 MHz |

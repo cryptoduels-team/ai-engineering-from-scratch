@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-labelledby="fig-1-3-title fig-1-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-1-3-title">Una petición /generate por los tres procesos</title>
-  <desc id="fig-1-3-desc">Cuatro líneas de vida: el cliente, el manager del tokenizer, el scheduler y el detokenizer. El cliente envía un prompt de cinco tokens. El manager del tokenizer manda token ids al scheduler por ZMQ. El scheduler encuentra dos tokens cacheados en la radix cache, hace prefill de tres y devuelve el primer token a los 68 ms. Siguen once pasos de decode, y el detokenizer devuelve el texto, para 725 ms de punta a punta.</desc>
+  <desc id="fig-1-3-desc">Cuatro líneas de vida: el cliente, el manager del tokenizador, el scheduler y el detokenizador. El cliente envía un prompt de cinco tokens. El manager del tokenizador manda ids de token al scheduler por ZMQ. El scheduler encuentra dos tokens cacheados en la radix cache, hace prefill de tres y devuelve el primer token a los 68 ms. Siguen once pasos de decode, y el detokenizador devuelve el texto, para 725 ms de punta a punta.</desc>
   <defs><marker id="fig-1-3-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-1-3-head-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-indigo-ink, #4b4f9e)"/></marker></defs>
   <rect x="15" y="10" width="110" height="30" fill="var(--m-olive-fill, #eef0dc)" stroke="var(--m-olive-ink, #515f26)"/>
   <text x="70" y="28.6" font-size="12" text-anchor="middle" font-weight="700">client</text>
@@ -12,7 +12,7 @@
   <text x="390" y="28.6" font-size="12" text-anchor="middle" font-weight="700">Scheduler</text>
   <line x1="390" y1="40" x2="390" y2="462" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <rect x="485" y="10" width="150" height="30" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
-  <text x="560" y="28.6" font-size="12" text-anchor="middle" font-weight="700">Detokenizer</text>
+  <text x="560" y="28.6" font-size="12" text-anchor="middle" font-weight="700">detokenizador</text>
   <line x1="560" y1="40" x2="560" y2="462" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="74" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -29,8 +29,8 @@
   <text x="16" y="126" font-size="11" text-anchor="middle">2</text>
   <line x1="220" y1="122" x2="389" y2="122" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.2" stroke-dasharray="1.5 3.5" stroke-linecap="round" marker-end="url(#fig-1-3-head-indigo)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-indigo-ink, #4b4f9e)" opacity="0"><animateMotion path="M220 122 L389 122" keyPoints="0;0;1;1" keyTimes="0;0.429;0.821;1" calcMode="linear" dur="1.4s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.429;0.486;0.821;1" dur="1.4s" begin="indefinite" fill="freeze"/></circle>
-  <rect class="m-knock" x="264.05" y="105.03" width="81.9" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="305" y="116" font-size="11.5" text-anchor="middle" fill="var(--m-indigo-ink, #4b4f9e)">5 token ids</text>
+  <rect class="m-knock" x="253.7" y="105.03" width="102.6" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="305" y="116" font-size="11.5" text-anchor="middle" fill="var(--m-indigo-ink, #4b4f9e)">5 ids de token</text>
   <rect class="m-knock" x="260.42" y="126.42" width="89.16" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="305" y="137" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un mensaje ZMQ</text>
   </g>

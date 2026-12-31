@@ -1,19 +1,19 @@
-# Persistent Memory Server
+# Servidor de memoria persistente
 
-A persistent memory workbench with revision history and one boundary for REST and MCP.
+Una mesa de trabajo de memoria persistente con historial de revisiones y un solo límite para REST y MCP.
 
-Node 22.18+, Rust 2021 and Python 3 for the grader; promises, append logs, HTTP, namespaces, revisions and vector dot products. The core uses standard libraries. The grader checks your selected workspace; it never fills in missing behavior from the reference.
+Node 22.18+, Rust 2021 y Python 3 para el calificador; promesas, registros de solo adición, HTTP, espacios de nombres, revisiones y productos punto de vectores. El núcleo usa la biblioteca estándar. El calificador revisa el espacio de trabajo que elijas; nunca completa el comportamiento que falta a partir de la solución de referencia.
 
-## Build and run your version
+## Construye y ejecuta tu versión
 
-From the repository root, initialize once. A fresh starter fails intentionally.
+Desde la raíz del repositorio, inicializa una sola vez. Un espacio de trabajo nuevo falla a propósito.
 
 ```bash
 python3 scripts/project_test.py memory-server --init learning-artifacts/memory-server
 python3 scripts/project_test.py memory-server --stage 1 --path learning-artifacts/memory-server --strict
 ```
 
-Implement each stage, then run the cumulative grader and the supplied input driver:
+Implementa cada etapa y después ejecuta el calificador acumulativo y el controlador de entrada incluido:
 
 ```bash
 python3 scripts/project_test.py memory-server --all --path learning-artifacts/memory-server --strict
@@ -23,11 +23,11 @@ node cli.ts --data-dir memory-data --query "cache policy"
 node cli.ts --data-dir memory-data --history cache-policy
 ```
 
-The driver and offline samples are provided scaffolding. Its imports resolve to your implementation. Public input types and function signatures live in the starter and [API contract](API.md).
+El controlador y las muestras sin conexión son andamiaje ya provisto. Sus importaciones resuelven contra tu implementación. Los tipos públicos de entrada y las firmas de las funciones viven en el espacio de trabajo inicial y en el [contrato de API](API.md).
 
-## Inspect the reference separately
+## Inspecciona la referencia por separado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py memory-server --all --solution --strict
@@ -37,43 +37,43 @@ node cli.ts --data-dir memory-data --query "cache policy"
 node cli.ts --data-dir memory-data --history cache-policy
 ```
 
-## Observe the change
+## Observa el cambio
 
-A first process appends revision 1. A separate process recovers and searches that record with its source. Updating with --revision 1 appends revision 2; repeating revision 0 fails and leaves the log unchanged.
+Un primer proceso añade la revisión 1. Un proceso aparte recupera y busca ese registro con su origen. Actualizar con --revision 1 añade la revisión 2; repetir la revisión 0 falla y deja el registro sin cambios.
 
-Edit a copy of the sample and rerun the command. Keep the input beside the output so someone else can reproduce the result; the supplied samples are authored teaching data.
+Edita una copia de la muestra y vuelve a ejecutar el comando. Conserva la entrada junto a la salida para que otra persona pueda reproducir el resultado; las muestras provistas son datos didácticos creados para este proyecto.
 
-## Integration and limits
+## Integración y límites
 
-Set MEMORY_TOKEN in the environment and run node cli.ts --data-dir memory-data --serve --port 8788. REST and MCP share the same store; no token is written into files.
+Define MEMORY_TOKEN en el entorno y ejecuta node cli.ts --data-dir memory-data --serve --port 8788. REST y MCP comparten el mismo almacén; ningún token se escribe en archivos.
 
-Use one writer process per data directory. Appended JSONL is restart persistence, not a power-loss or multi-process transaction guarantee. Hashed lexical vectors are not semantic embeddings. MCP HTTP is a documented tools subset without streaming or sessions.
+Usa un solo proceso escritor por directorio de datos. El JSONL añadido es persistencia entre reinicios, no una garantía de transacción ante pérdida de energía ni entre procesos. Los vectores léxicos con hash no son embeddings semánticos. MCP HTTP es un subconjunto documentado de herramientas sin streaming ni sesiones.
 
-For persistent serving, set MEMORY_TOKEN in your environment, then run:
+Para un servicio persistente, define MEMORY_TOKEN en tu entorno y después ejecuta:
 
 ```bash
 node cli.ts --data-dir memory-data --serve --port 8788
 ```
 
-Restart with the same directory to recover history. Use a new id or `--revision 1` when updating the initial sample; rerunning its creation with revision 0 is intentionally a conflict.
+Reinicia con el mismo directorio para recuperar el historial. Usa un id nuevo o `--revision 1` al actualizar la muestra inicial; volver a ejecutar su creación con la revisión 0 es a propósito un conflicto.
 
-## Stages
+## Etapas
 
-1. [Keep text, namespace and provenance together](stages/01-record-contract/docs/en.md)
-2. [Serialize revisioned writes](stages/02-durable-log/docs/en.md)
-3. [Score vectors in a real Rust process](stages/03-hybrid-search/docs/en.md)
-4. [Expose REST and MCP tools](stages/04-transports/docs/en.md)
+1. [Mantén juntos el texto, el espacio de nombres y la procedencia](stages/01-record-contract/docs/en.md)
+2. [Serializa escrituras con revisión](stages/02-durable-log/docs/en.md)
+3. [Puntúa vectores en un proceso real de Rust](stages/03-hybrid-search/docs/en.md)
+4. [Expón herramientas REST y MCP](stages/04-transports/docs/en.md)
 
 
-## Primary references
+## Referencias principales
 
-[MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
-[Rust standard library](https://doc.rust-lang.org/std/)
-[Node HTTP API](https://nodejs.org/api/http.html)
+[Especificación de herramientas de MCP](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+[Biblioteca estándar de Rust](https://doc.rust-lang.org/std/)
+[API HTTP de Node](https://nodejs.org/api/http.html)
 
-## Optional standard MCP client verification
+## Verificación opcional con el cliente MCP estándar
 
-The optional track uses `mcp==2.1.1`, the installed official Python client, against this project's actual loopback HTTP server. It negotiates the declared 2025-11-25 legacy tools contract. This does not establish support for every newer protocol feature.
+La pista opcional usa `mcp==2.1.1`, el cliente oficial de Python instalado, contra el servidor HTTP real de loopback de este proyecto. Negocia el contrato heredado de herramientas declarado para 2025-11-25. Esto no establece soporte para cada función más nueva del protocolo.
 
 ```bash
 python3 -m venv .venv-mcp
@@ -81,15 +81,15 @@ python3 -m venv .venv-mcp
 .venv-mcp/bin/python scripts/project_test.py memory-server --all --solution --optional --strict
 ```
 
-Use `--path learning-artifacts/memory-server` to run the same client against your implementation. The default track stays standard-library-only; missing optional packages produce SKIP, which fails strict optional grading.
+Usa `--path learning-artifacts/memory-server` para ejecutar el mismo cliente contra tu implementación. La pista predeterminada sigue usando solo la biblioteca estándar; los paquetes opcionales faltantes producen SKIP, lo que falla la calificación opcional estricta.
 
-## Compare a source change
+## Compara un cambio de origen
 
-After the initial sample write, run these commands in the same completed workspace:
+Después de la escritura inicial de la muestra, ejecuta estos comandos en el mismo espacio de trabajo terminado:
 
 ```bash
 node cli.ts --data-dir memory-data --put samples/memory-updated.json --revision 1
 node cli.ts --data-dir memory-data --history cache-policy --html history.html
 ```
 
-The comparison table keeps both source locators and revisions. Revision 1 says sixty seconds at policies/cache.md:12; revision 2 says ninety seconds at line 18. Retaining the old source makes the change reviewable. The server does not verify that an external source file still matches its stored text.
+La tabla de comparación conserva ambos localizadores de origen y las revisiones. La revisión 1 dice sesenta segundos en policies/cache.md:12; la revisión 2 dice noventa segundos en la línea 18. Conservar el origen antiguo hace revisable el cambio. El servidor no verifica que un archivo de origen externo siga coincidiendo con su texto almacenado.

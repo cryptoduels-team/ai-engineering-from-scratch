@@ -1,56 +1,56 @@
-# Parse an incident event ledger
+# Analiza un registro de eventos de incidente
 
 > e1 tab 12 tab alert tab latency high -> Event at t=12
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 1 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
 
-## Ingest evidence with a stable locator
+## Ingesta la evidencia con un localizador estable
 
-Start with the small tab-separated ledger: event ID, elapsed second, kind and message. Every later claim depends on those identities. The provided JSONL importer converts explicit records to that contract and remembers the original physical line, including blank lines.
+Empieza con el pequeño registro separado por tabuladores: id de evento, segundo transcurrido, tipo y mensaje. Cada afirmación posterior depende de esas identidades. El importador JSONL provisto convierte los registros explícitos a ese contrato y recuerda la línea física original, incluidas las líneas en blanco.
 
-## Work through one case
+## Resuelve un caso
 
-An alert at second 12 is valid even when it is the first event supplied. A second event with the same ID is a conflict. In JSONL, a missing second is rejected instead of silently becoming zero. The importer retains line 2 when a blank first line precedes the event.
+Una alerta en el segundo 12 es válida aunque sea el primer evento suministrado. Un segundo evento con el mismo id es un conflicto. En JSONL, un segundo ausente se rechaza en lugar de convertirse en silencio en cero. El importador conserva la línea 2 cuando una primera línea en blanco precede al evento.
 
 ```figure
 pj-postmortem-writer-1
 ```
 
-## Your task
+## Tu tarea
 
 ```go
 func Parse(text string)([]Event,error)
 ```
 
-Implement these public signatures in your workspace. Keep invalid input separate from a budget limit or state conflict. Preserve the original evidence or input record whenever an operation fails. Tests load your workspace directly, so implementing a different function in the checked-in solution does not advance your stage.
+Implementa estas firmas públicas en tu espacio de trabajo. Mantén la entrada inválida separada de un límite de presupuesto o de un conflicto de estado. Conserva la evidencia o el registro de entrada original cada vez que una operación falla. Las pruebas cargan tu espacio de trabajo directamente, así que implementar una función distinta en la solución versionada no hace avanzar tu etapa.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py postmortem-writer --stage 1 --path /tmp/postmortem-writer-work
 ```
 
-The stage checks Valid, Negative, Duplicate, Missing, Empty. Use the failing case to locate the invariant you violated. Passing the normal example alone does not establish the boundary behavior.
+La etapa comprueba Valid, Negative, Duplicate, Missing, Empty. Usa el caso que falla para localizar el invariante que violaste. Aprobar solo el ejemplo normal no demuestra el comportamiento límite.
 
-## Implementation hints
+## Pistas de implementación
 
-Parse the integer before appending. Require all four fields and nonnegative time. Keep a set of IDs and reject the complete batch on duplicates. The JSONL profile rejects unknown fields and embedded record separators so conversion cannot add a fake ledger row.
+Analiza el entero antes de añadirlo. Exige los cuatro campos y un tiempo no negativo. Mantén un conjunto de ids y rechaza el lote completo ante duplicados. El perfil JSONL rechaza los campos desconocidos y los separadores de registro incrustados para que la conversión no pueda añadir una fila falsa al registro.
 
-Start with one valid record, then add the rejection case before optimizing. Keep source data unchanged on failure so the caller can diagnose what happened. Use the smallest function that expresses the boundary; an extra framework would hide the mechanism you are learning.
+Empieza con un registro válido y añade el caso de rechazo antes de optimizar. Mantén los datos de origen sin cambios cuando algo falla para que quien llama pueda diagnosticar qué ocurrió. Usa la función más pequeña que exprese el límite; un framework extra ocultaría el mecanismo que estás aprendiendo.
 
-## Check your understanding
+## Comprueba tu comprensión
 
-Try a malformed record after three valid records. What should the caller receive? Explain why preserving physical line numbers is more useful than numbering only the records that survived parsing.
+Prueba un registro mal formado después de tres registros válidos. ¿Qué debe recibir quien llama? Explica por qué conservar los números de línea físicos es más útil que numerar solo los registros que sobrevivieron al análisis.
 
-Write your prediction before running the test. If the result surprises you, trace the input through validation, state construction and output. A passing reference implementation is a comparison tool; your own workspace must pass the cumulative grader to establish completion.
+Escribe tu predicción antes de ejecutar la prueba. Si el resultado te sorprende, sigue la entrada por la validación, la construcción de estado y la salida. Una implementación de referencia que pasa es una herramienta de comparación; tu propio espacio de trabajo debe pasar el evaluador acumulado para dar la etapa por completa.
 
-## Use it with your own data
+## Prueba la solución con tus propios datos
 
-`--events FILE --review FILE --out DIRECTORY` produces index.html, packet.json and packet.txt. Run the supplied files with `--events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. With no arguments, the CLI prints a small original fixture. Evidence checks establish source provenance; causal judgment and reviewer identity remain human responsibilities.
+`--events FILE --review FILE --out DIRECTORY` produce index.html, packet.json y packet.txt. Ejecuta los archivos provistos con `--events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. Sin argumentos, la CLI imprime un pequeño fixture original. Las comprobaciones de evidencia establecen la procedencia de la fuente; el juicio causal y la identidad de quien revisa siguen siendo responsabilidad humana.
 
-## Sources
+## Fuentes
 
 [Google SRE postmortem practice](https://sre.google/workbook/postmortem-culture/).

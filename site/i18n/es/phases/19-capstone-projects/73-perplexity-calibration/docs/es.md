@@ -2,10 +2,10 @@
 
 > Si tu modelo dice estar un 90 por ciento seguro en mil respuestas y acierta seiscientas, no está bien calibrado. La calibración es la mitad de una evaluación confiable. La otra mitad es la perplejidad, que te dice si el modelo considera siquiera plausible el texto retenido.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fundamentos de Phase 19 Track B, lecciones 70 y 71
-**Time:** ~90 min
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fundamentos de Fase 19 Track B, lecciones 70 y 71
+**Tiempo:** ~90 min
 
 ## Objetivos de aprendizaje
 
@@ -40,11 +40,11 @@ El error de calibración esperado agrupa las predicciones por su confianza en un
 
 ```mermaid
 flowchart TD
-    A[N predictions with confidence p and correctness y] --> B[bin by p into M bins]
-    B --> C[for each bin compute avg confidence and avg accuracy]
-    C --> D[gap = abs avg conf - avg acc]
-    D --> E[weighted by bin size / N]
-    E --> F[ECE = sum of weighted gaps]
+    A[N predicciones con confianza p y acierto y] --> B[agrupar por p en M bins]
+    B --> C[para cada bin calcular confianza media y exactitud media]
+    C --> D[brecha = abs conf media - exactitud media]
+    D --> E[ponderado por tamaño del bin / N]
+    E --> F[ECE = suma de brechas ponderadas]
 ```
 
 La formulación estándar usa diez bins de igual anchura sobre `[0, 1]`. La implementación admite cualquier número entero positivo. Exponemos un parámetro `bins` para que el runner pueda elegir entre la convención de publicación (10) y la convención de comparación (15).
@@ -68,11 +68,11 @@ Un diagrama de fiabilidad representa la confianza predicha frente a la exactitud
 
 ```mermaid
 flowchart LR
-    A[predictions, confidences] --> B[bin edges 0 to 1]
-    B --> C[per-bin mean confidence]
-    B --> D[per-bin mean accuracy]
-    B --> E[per-bin count]
-    C --> R[reliability data triple]
+    A[predicciones, confianzas] --> B[bordes de bins 0 a 1]
+    B --> C[confianza media por bin]
+    B --> D[exactitud media por bin]
+    B --> E[conteo por bin]
+    C --> R[tripleta de datos de fiabilidad]
     D --> R
     E --> R
 ```

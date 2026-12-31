@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-6-7-title fig-6-7-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-6-7-title">La lista de steps a través de un subgraph</title>
-  <desc id="fig-6-7-desc">Cinco filas de arriba abajo, cada una es un nodo y la lista de steps después de él. prepare escribe outer.prepare. Dentro del namespace del subgraph inner, shout agrega inner.shout y ask_ok agrega inner.ask_ok=yes, así que el subgraph devuelve tres entradas. El parent aplica esa salida con operator.add a su lista que ya tiene outer.prepare, así que outer.prepare aparece dos veces. finish agrega outer.finish, y la lista final tiene cinco entradas.</desc>
+  <title id="fig-6-7-title">La lista de pasos a través de un subgrafo</title>
+  <desc id="fig-6-7-desc">Cinco filas de arriba abajo, cada una es un nodo y la lista de pasos después de él. prepare escribe outer.prepare. Dentro del namespace del subgrafo inner, shout agrega inner.shout y ask_ok agrega inner.ask_ok=yes, así que el subgrafo devuelve tres entradas. El parent aplica esa salida con operator.add a su lista que ya tiene outer.prepare, así que outer.prepare aparece dos veces. finish agrega outer.finish, y la lista final tiene cinco entradas.</desc>
   <defs><marker id="fig-6-7-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
   <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">NODO</text>
-  <text x="128" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">STEPS DESPUÉS DEL NODO</text>
+  <text x="128" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PASOS DESPUÉS DEL NODO</text>
   <rect x="10" y="92" width="620" height="126" fill="none" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-dasharray="5 4"/>
   <text x="620" y="210" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-indigo-ink, #4b4f9e)">namespace inner:&lt;uuid-1&gt;</text>
   <rect x="16" y="32" width="100" height="42" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)"/>

@@ -1,10 +1,10 @@
-# Lesson 12 - Video Understanding Pipeline (TypeScript UI)
+# Lección 12 - Tubería de comprensión de vídeo (interfaz TypeScript)
 
-TypeScript half of the capstone. The Python side (`code/main.py`) owns the
-multi-vector index and temporal grounding. This project ships the dashboard
-half: a Hono app over the four pipeline stages (chunk, embed, index, qa).
+Mitad TypeScript del capstone. El lado de Python (`code/main.py`) posee el índice
+multivector y el anclaje temporal. Este proyecto entrega la mitad del panel: una
+aplicación Hono sobre las cuatro etapas de la tubería (chunk, embed, index, qa).
 
-## Layout
+## Estructura
 
 ```text
 src/
@@ -17,7 +17,7 @@ tests/
   stages.test.ts  job state transitions + store
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install

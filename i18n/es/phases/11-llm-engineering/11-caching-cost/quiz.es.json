@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Por qué las startups de IA suelen fracasar por problemas de costos en lugar de por la calidad del modelo?",
+      "options": [
+        "Los modelos siempre son suficientemente buenos",
+        "Los costos por llamada se acumulan rápidamente: 10 mil usuarios que hacen 10 llamadas/día cuestan $250/día en tokens antes de cobrar un solo dólar",
+        "Los proveedores de API ofrecen niveles gratuitos ilimitados",
+        "La optimización de costos es fácil"
+      ],
+      "correct": 1,
+      "explanation": "Los costos de la API de LLM escalan de forma lineal con el uso. Una función que cuesta $0.003 por llamada parece barata hasta que se llama 100 mil veces/día ($300/día, $9 mil/mes). Sin optimización de costos, muchos productos de IA no son rentables a escala.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es el cache semántico para aplicaciones LLM?",
+      "options": [
+        "Pre-generar todas las respuestas posibles",
+        "Almacenar en cache únicamente los embeddings",
+        "Guardar las respuestas de consultas anteriores y servir respuestas en cache cuando una nueva consulta es semánticamente similar (no solo cuando coincide exactamente)",
+        "Almacenar en cache los pesos del modelo"
+      ],
+      "correct": 2,
+      "explanation": "El cache de coincidencias exactas solo ayuda con consultas idénticas. El cache semántico convierte las consultas en embeddings y sirve respuestas en cache cuando la similitud coseno supera un umbral. '¿Qué clima hace en NYC?' coincide con '¿Clima en NYC hoy?'.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es el enrutamiento de modelos como estrategia de optimización de costos?",
+      "options": [
+        "Almacenar en cache respuestas de múltiples modelos",
+        "Enviar las consultas simples a modelos baratos/rápidos y las consultas complejas a modelos costosos/potentes según la clasificación de la consulta",
+        "Balanceo de carga entre servidores",
+        "Enrutar entre diferentes proveedores de API"
+      ],
+      "correct": 1,
+      "explanation": "No todas las consultas necesitan GPT-4. Un clasificador envía las preguntas simples (FAQ, saludos) a un modelo barato (GPT-3.5, Haiku) y las preguntas complejas (razonamiento, análisis) a un modelo costoso. Esto puede reducir los costos entre un 50 % y un 80 %.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué es la compresión de prompts y cómo reduce los costos?",
+      "options": [
+        "Usar nombres de variables más cortos",
+        "Eliminar tokens redundantes, resumir contextos largos y quitar texto de relleno para reducir la cantidad de tokens de entrada conservando la información esencial",
+        "Hacer los prompts más cortos eliminando palabras",
+        "Comprimir prompts con gzip"
+      ],
+      "correct": 1,
+      "explanation": "Los tokens de entrada dominan el costo en las aplicaciones RAG (contextos recuperados grandes). La compresión de prompts elimina palabras de relleno, resume pasajes verbosos y recorta fragmentos de baja relevancia para reducir la cantidad de tokens sin perder información clave.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué es el prefix caching y qué característica del proveedor lo habilita?",
+      "options": [
+        "Reutilizar el cálculo del KV-cache para prefijos de prompt compartidos (system prompt + definiciones de herramientas), lo que reduce la latencia y el costo en patrones repetidos",
+        "El navegador cachea las respuestas de la API",
+        "Se cachean las búsquedas DNS",
+        "Se cachea la primera palabra de cada respuesta"
+      ],
+      "correct": 0,
+      "explanation": "Si tu system prompt + definiciones de herramientas suman 5000 tokens y son idénticos entre solicitudes, el prefix caching calcula el KV-cache una sola vez y lo reutiliza. Tanto el prompt caching de Anthropic como los cached tokens de OpenAI admiten esto.",
+      "stage": "post"
+    }
+  ]
+}

@@ -24,7 +24,7 @@ Hoffmann et al. (2022), al entrenar una pequeña familia de modelos llamada Chin
 
 ## El concepto
 
-![Chinchilla curves: loss vs compute at various N/D ratios](../assets/scaling-laws.svg)
+![Curvas de Chinchilla: pérdida frente a costo de cómputo para distintas proporciones N/D](../assets/scaling-laws.svg)
 
 ### La ley de Hoffmann
 

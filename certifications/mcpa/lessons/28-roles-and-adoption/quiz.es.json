@@ -1,6 +1,6 @@
 {
   "lesson": "28-roles-and-adoption",
-  "title": "Cada MUST necesita un dueño",
+  "title": "Cada requisito MUST necesita un responsable",
   "questions": [
     {
       "stage": "pre",
@@ -24,26 +24,26 @@
         "La publicadora del registry, porque los metadatos viven junto al listado"
       ],
       "correct": 0,
-      "explanation": "La especificación convierte el Protected Resource Metadata en un MUST del servidor, así que, sin un gateway por delante, es la propia implementación del autor del servidor la que debe llevarlo."
+      "explanation": "La especificación convierte el Protected Resource Metadata en un MUST del servidor, así que, sin una pasarela por delante, es la propia implementación del autor del servidor la que debe llevarlo."
     },
     {
       "stage": "check",
-      "question": "Un gateway ahora se pone por delante de ese mismo servidor. ¿Qué rol pasa a ser responsable de validar el encabezado Origin antes de que la petición alcance el propio código del servidor?",
+      "question": "Una pasarela ahora se pone por delante de ese mismo servidor. ¿Qué rol pasa a ser responsable de validar el encabezado Origin antes de que la petición alcance el propio código del servidor?",
       "options": [
         "La responsable de seguridad y gobernanza, quien escribe la política",
-        "El operario del gateway, quien termina primero la conexión",
+        "El operario de la pasarela, quien termina primero la conexión",
         "El autor del servidor, quien sigue siendo dueño de cada comprobación de transporte aquí",
         "La desarrolladora de host y cliente, quien construye el cliente OAuth"
       ],
       "correct": 1,
-      "explanation": "Una vez que un gateway termina la conexión, es el primer código que ve el encabezado Origin, así que el operario de la plataforma o gateway hereda el MUST que el autor del servidor llevaba solo sobre HTTP simple."
+      "explanation": "Una vez que una pasarela termina la conexión, es el primer código que ve el encabezado Origin, así que el operario de la plataforma o gateway hereda el MUST que el autor del servidor llevaba solo sobre HTTP simple."
     },
     {
       "stage": "check",
       "question": "Un despliegue stdio necesita una credencial para una llamada a una API interna. Según la orientación de transporte de la especificación, ¿de dónde debe salir esa credencial?",
       "options": [
         "Un token de acceso OAuth negociado por el propio canal stdio",
-        "Un bearer token incrustado directamente en el input schema de la tool",
+        "Un bearer token incrustado directamente en el esquema de entrada de la herramienta",
         "El entorno que el operario configura antes de que el proceso arranque",
         "Un id de sesión que el servidor asigna en la primera llamada de la conexión"
       ],

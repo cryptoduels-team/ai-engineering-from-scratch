@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 356" role="img" aria-labelledby="fig-4-4-title fig-4-4-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-4-title">Diez tasks de chain en cuatro conteos de tools, con y sin LLMToolSelectorMiddleware</title>
-  <desc id="fig-4-4-desc">Una cuadrícula de las diez tasks de chain para cada modelo, conteo de tools y ajuste del selector, create_agent en el Mac y Claude Haiku 5.5 por la API. Un cuadrado azul o plum es un pass, un cuadrado rosa sólido una llamada a un distractor o ninguna llamada al lookup necesario, un cuadrado rosa claro otro fallo, y un cuadrado negro una run que lanzó. Sin el selector Haiku pasó 10 de 10 en 5, 20, 50 y 100 tools, y con él 10, 10, 10, 9. Qwen3 4B pasó 5, 6, 5, 5 sin él y 1, 1, 1, 1 con él. Qwen3 8B solo corrió 5 y 50 tools. Los passes son passes laxos.</desc>
+  <title id="fig-4-4-title">Diez tareas de chain en cuatro conteos de herramientas, con y sin LLMToolSelectorMiddleware</title>
+  <desc id="fig-4-4-desc">Una cuadrícula de las diez tareas de chain para cada modelo, conteo de herramientas y ajuste del selector, create_agent en el Mac y Claude Haiku 5.5 por la API. Un cuadrado azul o plum es una aprobación, un cuadrado rosa sólido una llamada a un distractor o ninguna llamada a la búsqueda necesaria, un cuadrado rosa claro otro fallo, y un cuadrado negro una ejecución que lanzó. Sin el selector Haiku pasó 10 de 10 en 5, 20, 50 y 100 herramientas, y con él 10, 10, 10, 9. Qwen3 4B pasó 5, 6, 5, 5 sin él y 1, 1, 1, 1 con él. Qwen3 8B solo corrió 5 y 50 herramientas. Las aprobaciones son aprobaciones laxas.</desc>
   <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MODELO, AJUSTE</text>
-  <text x="194" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">5 tools</text>
+  <text x="194" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">5 herramientas</text>
   <line x1="154" y1="30" x2="234" y2="30" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
-  <text x="314" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">20 tools</text>
+  <text x="314" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">20 herramientas</text>
   <line x1="274" y1="30" x2="354" y2="30" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
-  <text x="434" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">50 tools</text>
+  <text x="434" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">50 herramientas</text>
   <line x1="394" y1="30" x2="474" y2="30" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
-  <text x="554" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">100 tools</text>
+  <text x="554" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink, #1a1a1a)">100 herramientas</text>
   <line x1="514" y1="30" x2="594" y2="30" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <text x="20" y="57" font-size="11" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">Haiku 5.5</text>
@@ -315,13 +315,13 @@
   </g>
   <rect x="20" y="272" width="6" height="12" fill="var(--m-blue-ink, #2f5d9a)"/>
   <rect x="28" y="272" width="6" height="12" fill="var(--m-plum-ink, #8a3d72)"/>
-  <text x="40" y="282" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">pass</text>
+  <text x="40" y="282" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">aprobación</text>
   <rect x="86" y="272" width="6" height="12" fill="var(--m-rose-ink, #b0344d)"/>
-  <text x="98" y="282" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tool incorrecta: distractor o lookup faltante</text>
+  <text x="120" y="282" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">herramienta incorrecta</text>
   <rect x="390.5" y="272.5" width="5" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
-  <text x="402" y="282" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">otro fallo</text>
+  <text x="300" y="282" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">otro fallo</text>
   <rect x="510" y="272" width="6" height="12" fill="var(--m-ink, #1a1a1a)"/>
   <text x="522" y="282" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">lanzó</text>
-  <text x="20" y="304" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">El número después de cada grupo cuenta los passes de 10. Tools: 5 lookups, distractors y submit_answer.</text>
-  <text x="20" y="322" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">selector + lista: nuestro propio system prompt que agrega el nombre y la descripción de cada tool.</text>
+  <text x="20" y="304" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">El número tras cada grupo cuenta las aprobaciones de 10: 5 búsquedas, distractores y submit_answer.</text>
+  <text x="20" y="322" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">selector + lista: nuestro system prompt que agrega el nombre y la descripción de cada herramienta.</text>
 </svg>

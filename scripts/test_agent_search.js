@@ -41,6 +41,8 @@ const run = args => searchIndex(index, args);
 test('tokens drop stopwords, fold plurals, and keep language names', () => {
   assert.deepEqual(tokenize('What are the Tokens of a C++ model?'), ['token', 'c++', 'model']);
   assert.deepEqual(tokenize('loss class analysis'), ['loss', 'class', 'analysis']);
+  assert.deepEqual(tokenize('¿Cómo funciona la atención y la caché?'), ['funciona', 'atencion', 'cache']);
+  assert.deepEqual(tokenize('atencion cache'), tokenize('atención caché'));
 });
 
 test('a question ranks the page that answers it first and returns at most two passages per page', () => {
@@ -79,9 +81,9 @@ test('invalid search arguments are rejected', () => {
 
 test('results render as Markdown with a source URL for each passage', () => {
   const markdown = resultsMarkdown(searchIndex(index, { q: 'tokenizer' }));
-  assert.match(markdown, /^# Search results for: "tokenizer"\n\n## What is a Tokenizer\? \(score: 1\.000\)\n\nSource: https:\/\/aiengineeringfromscratch\.com\/glossary\/tokenizer\nKind: glossary\n\nA tokenizer splits/);
-  assert.match(resultsMarkdown(searchIndex(index, { q: 'attention' })), /## Self-Attention from Scratch: The Concept \(score: /);
-  assert.match(resultsMarkdown({ query: 'none', results: [] }), /No passage matched/);
+  assert.match(markdown, /^# Resultados de búsqueda para: "tokenizer"\n\n## What is a Tokenizer\? \(puntuación: 1\.000\)\n\nFuente: https:\/\/aiengineeringfromscratch\.com\/glossary\/tokenizer\nTipo: glossary\n\nA tokenizer splits/);
+  assert.match(resultsMarkdown(searchIndex(index, { q: 'attention' })), /## Self-Attention from Scratch: The Concept \(puntuación: /);
+  assert.match(resultsMarkdown({ query: 'none', results: [] }), /^# Resultados de búsqueda para: "none"\n\nNo se encontró ningún pasaje\. Prueba con menos palabras o con otras distintas, o lee el \[índice del currículo\]\(https:\/\/aiengineeringfromscratch\.com\/llms\.txt\)\.\n$/);
 });
 
 test('the handler serves Markdown by default, JSON on request, and caches GET', async () => {
@@ -171,6 +173,8 @@ test('the short llms.txt keeps every section and moves long lists to llms-full.t
   const source = `# Site\n\n> Summary.\n\n## Developer resources\n- [Docs](${ORIGIN}/docs)\n\n## Manuals\nIntro.\n\n### [M 101](${ORIGIN}/manual-m-101): tagline\nAbout the manual.\n\n- [1.1 One](${ORIGIN}/manual-m-101/one)\n\n## Phase 0: Setup\nGet ready.\n\n${lessons}\n\n## Practice tasks\nIntro.\n\n### Implement\n\n${tasks}\n\n## Certification preparation\n- [Catalog](${ORIGIN}/certifications)\n- [Cert lesson](${ORIGIN}/lesson?path=c) · [raw](https://raw.githubusercontent.com/x/y/main/c.md)\n`;
   const full = withSearch(source);
   assert.equal(withSearch(full), full);
+  assert.match(full, /^## Búsqueda e índice completo$/m);
+  assert.match(full, /Devuelve pasajes de Markdown ordenados por relevancia/);
   assert.ok(full.indexOf(SEARCH_HEADING) < full.indexOf('## Developer resources'));
   assert.ok(full.includes(`${ORIGIN}/.well-known/search?q=`));
   const short = compactLlms(full);
@@ -181,8 +185,8 @@ test('the short llms.txt keeps every section and moves long lists to llms-full.t
   assert.ok(short.includes(`- [Catalog](${ORIGIN}/certifications)`));
   assert.ok(short.includes('Get ready.'));
   assert.doesNotMatch(short, /\[raw\]|\[Task \d+\]|### Implement/);
-  assert.match(short, /3 links are in the \[full index\]\(https:\/\/aiengineeringfromscratch\.com\/llms-full\.txt\)/);
-  assert.match(short, /31 links are in the \[full index\]/);
+  assert.match(short, /3 enlaces en el \[índice completo\]\(https:\/\/aiengineeringfromscratch\.com\/llms-full\.txt\)/);
+  assert.match(short, /31 enlaces en el \[índice completo\]/);
 
   const site = fs.mkdtempSync(path.join(os.tmpdir(), 'llms-split-'));
   fs.writeFileSync(path.join(site, 'llms.txt'), source);
@@ -221,7 +225,7 @@ test('the deployment routes, bundles, and documents the search endpoint', () => 
   const header = config.headers.find(rule => rule.source === '/llms-full.txt');
   assert.deepEqual(header.headers, config.headers.find(rule => rule.source === '/llms.txt').headers);
   assert.match(fs.readFileSync(path.join(ROOT, 'site/build-search.js'), 'utf8'), /require\('\.\/build-discovery'\)\.build\(\)/);
-  const ignored = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8').split('\n');
+  const ignored = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/);
   for (const file of ['generated/agent-search.json', 'site/llms-full.txt']) assert.ok(ignored.includes(file), file);
 
   const item = spec.paths['/.well-known/search'];
@@ -242,6 +246,10 @@ test('the built lesson index answers questions with the lesson that covers them'
   assert.ok(built.passages.length > 3000);
   assert.ok(built.passages.every(passage => passage.url.startsWith('/') && passage.text.length <= 1400));
   const cases = [
+    ['Cómo configuro mi entorno de desarrollo', /\/learn\/setup-and-tooling\/dev-environment$/],
+    ['¿Qué diferencia hay entre un flujo de trabajo y un agente?', /\/learn\/agent-engineering\/anthropic-workflow-patterns$/],
+    ['costo de la caché de prompts', /\/learn\/llm-engineering\/(?:prompt-caching|caching-cost)$/],
+    ['tokenizador por codificación de pares de bytes', /bpe|tokeniz/],
     ['how do I set up my dev environment', /\/learn\/setup-and-tooling\/dev-environment$/],
     ['What is the difference between a workflow and an agent?', /\/learn\/agent-engineering\/anthropic-workflow-patterns$/],
     ['prompt caching cost', /\/learn\/llm-engineering\/(?:prompt-caching|caching-cost)$/],

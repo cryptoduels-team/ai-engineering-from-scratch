@@ -1,42 +1,42 @@
-# Export a redacted assistant context pack
+# Exporta el contexto para el asistente sin exponer datos sensibles
 
-> Consume the Go pack in a TypeScript timeline.
+> Consume el paquete de Go en una línea de tiempo de TypeScript.
 
-**Type:** Build
-**Languages:** Go, TypeScript
-**Stage:** 4 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go, TypeScript
+**Etapa:** 4 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Export a version-1 pack with rows, observedAt and explicit redaction notes. Drop raw event messages and workload spec/status, labels and unrelated annotations. TypeScript checks the pack and renders an HTML timeline with a Warning filter and a downloadable JSON pack.
+Exporta un paquete de versión 1 con filas, observedAt y notas de censura explícitas. Descarta los mensajes crudos de los eventos y el spec/status de las cargas de trabajo, las etiquetas y las anotaciones no relacionadas. TypeScript valida el paquete y renderiza una línea de tiempo HTML con un filtro de Warning y un paquete JSON descargable.
 
-## Worked example
+## Ejemplo resuelto
 
-The fixture message contains a fake credential. It must not appear in the Go JSON or generated HTML. The timeline still displays Warning/Failed, count 4, pod-old and revision 7, making the retained evidence inspectable.
+El mensaje de la fixture contiene una credencial falsa. No debe aparecer en el JSON de Go ni en el HTML generado. La línea de tiempo sigue mostrando Warning/Failed, recuento 4, pod-old y revisión 7, de modo que la evidencia conservada se puede inspeccionar.
 
 ```figure
 pj-kubernetes-event-storyboard-4
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-Go `Export(Bundle)(Pack,error)` composes grouping and connection. TypeScript `parsePack(text)` validates version, rows, positive counts and ordered occurrence times; `timeline(pack)` returns escaped standalone HTML.
+En Go, `Export(Bundle)(Pack,error)` compone el agrupado y la conexión. En TypeScript, `parsePack(text)` valida la versión, las filas, que los recuentos sean positivos y que las marcas de ocurrencia estén ordenadas; `timeline(pack)` devuelve HTML autónomo escapado.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados, separados de la fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py kubernetes-event-storyboard --init /tmp/kubernetes-event-storyboard-work
 python3 scripts/project_test.py kubernetes-event-storyboard --stage 4 --path /tmp/kubernetes-event-storyboard-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del starter de la primera etapa; las notas de los starters posteriores describen el comportamiento nuevo. Las pruebas importan el espacio de trabajo del aprendiz. Cuando apruebes la etapa, ejecuta con tus propios datos el comando del README.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Download the filtered page context and parse it again. The filter changes visibility, while the download retains the complete redacted pack.
+Descarga el contexto filtrado de la página y vuelve a analizarlo. El filtro cambia lo que se ve, mientras que la descarga conserva el paquete censurado completo.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [biblioteca estándar de Node](https://nodejs.org/api/). Todas las fixtures y las implementaciones son originales.

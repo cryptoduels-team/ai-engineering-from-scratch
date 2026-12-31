@@ -1,0 +1,78 @@
+{
+  "lesson": "03-gpu-autoscaling-kubernetes",
+  "title": "Autoescaling de GPU en Kubernetes — Karpenter, KAI Scheduler, Gang Scheduling",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la señal sobre la que HPA escala normalmente por defecto y que la lección considera que no funciona para el serving al estilo de vLLM?",
+      "options": [
+        "P99 TTFT",
+        "Ciclo de trabajo de DCGM_FI_DEV_GPU_UTIL",
+        "Profundidad de la cola",
+        "Uso de la KV cache"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué problema evita principalmente el gang scheduling en KAI Scheduler?",
+      "options": [
+        "Contención del GIL del tokenizador",
+        "La trampa de la asignación parcial, en la que 7 de las 8 GPUs quedan inactivas esperando la octava",
+        "Latencia de arranque en frío",
+        "Fragmentación de la memoria de la GPU"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué es peligroso el consolidationPolicy WhenEmptyOrUnderutilized, que es el valor por defecto de Karpenter, para los pools de GPUs de inferencia?",
+      "options": [
+        "Solo consolida instancias spot",
+        "Impide que Karpenter aprovisione nodos nuevos",
+        "Termina nodos GPU en ejecución para migrar pods, lo que expulsa las solicitudes en curso y vuelve a cargar los pesos",
+        "Se niega a escalar ante ráfagas de demanda"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Aproximadamente cuánto más rápido es Karpenter al aprovisionar un nodo GPU en comparación con Cluster Autoscaler?",
+      "options": [
+        "Unos 5% más rápido",
+        "Igual",
+        "Unos 40% más rápido (~45-60s vs ~90-120s)",
+        "Unas 10 veces más lento"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Para los pods de prefill / decode desagregados (Fase 17 · 17), ¿qué señales de escalado recomienda la lección?",
+      "options": [
+        "Cluster Autoscaler para ambos",
+        "Un único HPA basado en el ciclo de trabajo que cubra ambas clases de pods",
+        "Solo escalado manual",
+        "La profundidad de la cola para los pods de prefill y la presión del KV cache para los pods de decode, como HPAs separados por rol"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué configuración de disruption recomienda la lección para un pool de GPU de inferencia y así evitar expulsar trabajos en ejecución?",
+      "options": [
+        "Ejecutar siempre con instancias spot y sin consolidación",
+        "Deshabilitar Karpenter por completo",
+        "consolidationPolicy: WhenEmptyOrUnderutilized con consolidateAfter: 0s",
+        "consolidationPolicy: WhenEmpty con consolidateAfter: 1h"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

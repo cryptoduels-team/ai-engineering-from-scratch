@@ -1,36 +1,40 @@
 # Tokens
 
-The course has two token sets. Pages and site components use the site tokens. Static manual figures use the `--m-` figure tokens, so a figure renders the same inside any page.
+El curso tiene dos conjuntos de tokens. Las páginas y los componentes del sitio
+usan los tokens del sitio. Las figuras estáticas de manual usan los tokens de
+figura `--m-`, así una figura se ve igual dentro de cualquier página.
 
-Put light values on `:root`. Put dark values on `[data-theme="dark"]`. A token that has no dark value is a defect.
+Pon los valores claros en `:root`. Pon los valores oscuros en
+`[data-theme="dark"]`. Un token sin valor oscuro es un defecto.
 
-## Site tokens
+## Tokens del sitio
 
-| Token | Light | Dark | Use |
+| Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--bg` | `#fafaf5` | `#0a0d1a` | page paper |
-| `--bg-surface` | `#f3f1e8` | `#131830` | panels, buttons at rest |
-| `--bg-surface-hover` | `#ece9dc` | `#1b2244` | panel hover |
-| `--ink` | `#1a1a1a` | `#e8e6dc` | body text, hard shadows |
-| `--ink-soft` | `#4a4a4a` | `#a8a6a0` | secondary text, labels |
-| `--ink-mute` | `#7a7a78` | `#7a7878` | meta text at large sizes only |
-| `--rule` | `#1a1a1a` | `#e8e6dc` | strong borders |
-| `--rule-soft` | `rgba(26, 26, 26, 0.16)` | `rgba(232, 230, 220, 0.18)` | default borders |
-| `--paper-rule` | `rgba(26, 26, 26, 0.08)` | `rgba(232, 230, 220, 0.08)` | paper dot grid |
-| `--blueprint` | `#3553ff` | `#6b8eff` | the one accent |
-| `--blueprint-tint` | `rgba(53, 83, 255, 0.08)` | `rgba(107, 142, 255, 0.12)` | hover and selected fill |
-| `--blueprint-tint-strong` | `rgba(53, 83, 255, 0.18)` | `rgba(107, 142, 255, 0.22)` | bars, ready card shadow |
-| `--status-complete` | `#3553ff` | `#6b8eff` | done |
-| `--status-in-progress` | `#4a4a4a` | `#c8c6c0` | in progress |
-| `--status-planned` | `#b8b6ad` | `#4a4a48` | planned, non-text only |
-| `--warn` | `#b8870f` | `#d4a83d` | warning marks, capstone tag |
-| `--code-bg` | `#efece0` | `#131830` | code blocks |
-| `--modal-bg` | `#fafaf5` | `#0f1424` | modal and menu panels |
-| `--overlay-bg` | `rgba(26, 26, 26, 0.55)` | `rgba(10, 13, 26, 0.78)` | modal backdrop |
-| `--header-bg` | `rgba(250, 250, 245, 0.94)` | `rgba(10, 13, 26, 0.94)` | fixed header with 10px blur |
-| `--accent-hover` | `#2840d6` | `#8aa5ff` | accent hover |
+| `--bg` | `#fafaf5` | `#0a0d1a` | papel de la página |
+| `--bg-surface` | `#f3f1e8` | `#131830` | paneles, botones en reposo |
+| `--bg-surface-hover` | `#ece9dc` | `#1b2244` | panel en hover |
+| `--ink` | `#1a1a1a` | `#e8e6dc` | texto del cuerpo, sombras duras |
+| `--ink-soft` | `#4a4a4a` | `#a8a6a0` | texto secundario, etiquetas |
+| `--ink-mute` | `#7a7a78` | `#7a7878` | texto meta solo en tamaños grandes |
+| `--rule` | `#1a1a1a` | `#e8e6dc` | bordes fuertes |
+| `--rule-soft` | `rgba(26, 26, 26, 0.16)` | `rgba(232, 230, 220, 0.18)` | bordes por defecto |
+| `--paper-rule` | `rgba(26, 26, 26, 0.08)` | `rgba(232, 230, 220, 0.08)` | cuadrícula de puntos del papel |
+| `--blueprint` | `#3553ff` | `#6b8eff` | el único acento |
+| `--blueprint-tint` | `rgba(53, 83, 255, 0.08)` | `rgba(107, 142, 255, 0.12)` | relleno de hover y selección |
+| `--blueprint-tint-strong` | `rgba(53, 83, 255, 0.18)` | `rgba(107, 142, 255, 0.22)` | barras, sombra de tarjeta lista |
+| `--status-complete` | `#3553ff` | `#6b8eff` | hecho |
+| `--status-in-progress` | `#4a4a4a` | `#c8c6c0` | en curso |
+| `--status-planned` | `#b8b6ad` | `#4a4a48` | planificado, solo no texto |
+| `--warn` | `#b8870f` | `#d4a83d` | marcas de aviso, etiqueta de capstone |
+| `--code-bg` | `#efece0` | `#131830` | bloques de código |
+| `--modal-bg` | `#fafaf5` | `#0f1424` | paneles modales y de menú |
+| `--overlay-bg` | `rgba(26, 26, 26, 0.55)` | `rgba(10, 13, 26, 0.78)` | fondo del modal |
+| `--header-bg` | `rgba(250, 250, 245, 0.94)` | `rgba(10, 13, 26, 0.94)` | cabecera fija con desenfoque de 10px |
+| `--accent-hover` | `#2840d6` | `#8aa5ff` | hover del acento |
 
-These tokens have one value for both themes, because they point to other tokens:
+Estos tokens tienen un solo valor para ambos temas, porque apuntan a otros
+tokens:
 
 ```css
 --text: var(--ink);
@@ -47,7 +51,7 @@ These tokens have one value for both themes, because they point to other tokens:
 --header-offset: 92px;
 ```
 
-The paper is a dot grid on `body`:
+El papel es una cuadrícula de puntos en `body`:
 
 ```css
 background-color: var(--bg);
@@ -56,33 +60,35 @@ background-size: 16px 16px;
 background-attachment: fixed;
 ```
 
-Shadows are hard offsets with no blur. Use `--shadow-hard` for menus and `--shadow-hard-lg` for modals.
+Las sombras son desplazamientos duros sin desenfoque. Usa `--shadow-hard` para
+menús y `--shadow-hard-lg` para modales.
 
-## Motion tokens
+## Tokens de movimiento
 
-| Token | Value | Use |
+| Token | Valor | Uso |
 |---|---|---|
-| `--motion-press` | `160ms` | press feedback, `scale(0.97)` |
-| `--motion-feedback` | `180ms` | colour, border, and background changes |
-| `--motion-enter` | `220ms` | reveals, progress bars, title entrance |
-| `--motion-drawer` | `250ms` | modals and drawers |
-| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | default for every entrance |
-| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | movement between two positions |
-| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | modals and drawers |
+| `--motion-press` | `160ms` | respuesta al pulsar, `scale(0.97)` |
+| `--motion-feedback` | `180ms` | cambios de color, borde y fondo |
+| `--motion-enter` | `220ms` | apariciones, barras de progreso, entrada de título |
+| `--motion-drawer` | `250ms` | modales y cajones |
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | valor por defecto para cada entrada |
+| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | movimiento entre dos posiciones |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | modales y cajones |
 
-Motion values seen on the site:
+Valores de movimiento vistos en el sitio:
 
-- Reveal: from `opacity: 0` and `translateY(8px)` to `opacity: 1` and no transform. A left reveal uses `translateX(-8px)`.
-- Stagger: set `--stagger-delay` on each item and add it as the transition delay.
-- Modal: from `translateY(14px) scale(0.985)` to `translateY(0) scale(1)` over `--motion-drawer` with `--ease-drawer`.
-- Title entrance: from `opacity: 0.82` and `translateY(6px)`, once.
-- SMIL figures use the same curve as `keySplines="0.23 1 0.32 1"`.
+- Aparición: de `opacity: 0` y `translateY(8px)` a `opacity: 1` y sin transformación. Una aparición desde la izquierda usa `translateX(-8px)`.
+- Escalonado: pon `--stagger-delay` en cada ítem y súmalo como retraso de transición.
+- Modal: de `translateY(14px) scale(0.985)` a `translateY(0) scale(1)` durante `--motion-drawer` con `--ease-drawer`.
+- Entrada de título: de `opacity: 0.82` y `translateY(6px)`, una vez.
+- Las figuras SMIL usan la misma curva que `keySplines="0.23 1 0.32 1"`.
 
-## Figure tokens
+## Tokens de figura
 
-Manual figures write each colour as `var(--m-<token>, #hex)`. The hex is always the light value below.
+Las figuras de manual escriben cada color como `var(--m-<token>, #hex)`. El hex
+siempre es el valor claro de abajo.
 
-| Token | Light | Dark |
+| Token | Claro | Oscuro |
 |---|---|---|
 | `--m-paper` | `#fafaf5` | `#0a0d1a` |
 | `--m-panel` | `#f3f1e8` | `#121729` |
@@ -95,9 +101,9 @@ Manual figures write each colour as `var(--m-<token>, #hex)`. The hex is always 
 | `--m-accent` | `#3553ff` | `#6b8eff` |
 | `--m-code-bg` | `#efece0` | `#131830` |
 
-Each hue has an ink for strokes and text and a fill for box backgrounds.
+Cada tono tiene una tinta para trazos y texto y un relleno para fondos de caja.
 
-| Hue | Ink light | Fill light | Ink dark | Fill dark |
+| Tono | Tinta clara | Relleno claro | Tinta oscura | Relleno oscuro |
 |---|---|---|---|---|
 | grey | `#5e5e59` | `#ecebe3` | `#b9b7ae` | `rgba(232, 230, 220, 0.08)` |
 | blue | `#2f5d9a` | `#e6edf6` | `#8fb3e8` | `rgba(110, 150, 220, 0.16)` |
@@ -110,34 +116,38 @@ Each hue has an ink for strokes and text and a fill for box backgrounds.
 | indigo | `#4b4f9e` | `#e9e9f6` | `#a9adf0` | `rgba(140, 145, 235, 0.16)` |
 | rose | `#b0344d` | `#f7e4e7` | `#f08aa0` | `rgba(235, 110, 135, 0.16)` |
 
-The token names are `--m-<hue>-ink` and `--m-<hue>-fill`, such as `--m-teal-ink`.
+Los nombres de los tokens son `--m-<hue>-ink` y `--m-<hue>-fill`, como
+`--m-teal-ink`.
 
-### Hue meanings
+### Significados de los tonos
 
-Four hues have one meaning in every manual:
+Cuatro tonos tienen un significado en todos los manuales:
 
-| Hue | Meaning |
+| Tono | Significado |
 |---|---|
-| rose | failure: errors, crashes, aborts, lost work |
-| grey | outside the subject: the host, the operator, out of scope |
-| amber | lifecycle: tasks, phases, state machines |
-| teal | durable state: storage and committed records |
+| rose | fallo: errores, cierres inesperados, abortos, trabajo perdido |
+| grey | fuera del tema: el host, el operador, fuera de alcance |
+| amber | ciclo de vida: tareas, fases, máquinas de estado |
+| teal | estado durable: almacenamiento y registros confirmados |
 
-Each manual gives one meaning to each of the other six hues: blue, violet, green, plum, olive, indigo. A hue keeps that meaning in every figure of the manual.
+Cada manual da un significado a cada uno de los otros seis tonos: blue, violet,
+green, plum, olive, indigo. Un tono conserva ese significado en todas las
+figuras del manual.
 
-### Line styles
+### Estilos de línea
 
-| Style | Dash array |
+| Estilo | Matriz de trazos |
 |---|---|
-| solid | none |
+| solid | ninguno |
 | dashed | `5 4` |
 | dotted | `1.5 3.5` |
 
-## Measured contrast
+## Contraste medido
 
-Ratios are computed with the WCAG 2.x relative luminance formula against `--bg`. WCAG AA asks for 4.5:1 for normal text and 3:1 for large text.
+Las relaciones se calculan con la fórmula de luminancia relativa de WCAG 2.x
+contra `--bg`. WCAG AA pide 4.5:1 para texto normal y 3:1 para texto grande.
 
-| Pair | Light | Dark |
+| Par | Claro | Oscuro |
 |---|---|---|
 | `--ink` | 16.62 | 15.46 |
 | `--ink-soft` | 8.46 | 7.95 |
@@ -145,12 +155,14 @@ Ratios are computed with the WCAG 2.x relative luminance formula against `--bg`.
 | `--blueprint` | 5.23 | 6.39 |
 | `--warn` | 3.08 | 8.72 |
 | `--m-ink-mute` | 4.82 | 5.46 |
-| `--status-planned` | 1.94 | not measured |
-| white on `--blueprint` | 5.48 | not used |
+| `--status-planned` | 1.94 | no medido |
+| white sobre `--blueprint` | 5.48 | no usado |
 
-Rules that follow from the table:
+Reglas que se derivan de la tabla:
 
-- Set body text in `--ink` or `--ink-soft`.
-- Use `--ink-mute` only for text of 24px or more, or 18.66px bold, or for marks that are not text.
-- Use `--warn` for marks and tags, and pair each with a text label in `--ink` or `--ink-soft`.
-- Use `--status-planned` for borders and dots only.
+- Pon el texto del cuerpo en `--ink` o `--ink-soft`.
+- Usa `--ink-mute` solo para texto de 24px o más, o 18.66px en negrita, o para
+  marcas que no son texto.
+- Usa `--warn` para marcas y etiquetas, y empareja cada una con una etiqueta de
+  texto en `--ink` o `--ink-soft`.
+- Usa `--status-planned` solo para bordes y puntos.

@@ -1,8 +1,8 @@
 # Salida estructurada: qué estrategia, en qué proveedor
 
-> En Qwen3 4B, ToolStrategy no dio objeto en 39 de 39 tareas y ProviderStrategy lanzó en 10 de 10, mientras una llamada de extracción igualó la mejor puntuación en cada modelo.
+> En Qwen3 4B, ToolStrategy no dio objeto en 39 de 39 tareas y ProviderStrategy lanzó en 10 de 10, mientras una llamada de extracción igualó la mejor puntuación.
 
-Tu agente busca un precio, lo convierte, y debe entregarle un número a tu código. Pasas una clase Pydantic como `response_format`, como muestra la documentación. En Claude el número llega. En un modelo local a través de Ollama, el mismo agente termina cada lookup y devuelve `structured_response=None`, o lanza antes de llamar a una herramienta.
+Tu agente busca un precio, lo convierte, y debe entregarle un número a tu código. Pasas una clase Pydantic como `response_format`, como muestra la documentación. En Claude el número llega. En un modelo local vía Ollama, el mismo agente termina cada lookup y devuelve `structured_response=None`, o lanza antes de llamar a una herramienta.
 
 Al terminar esta sección puedes elegir un método de salida estructurada para cada proveedor a partir de tasas medidas. También puedes explicar ambos fallos de Ollama a partir del código, y agregar la llamada extra que funciona en ambos proveedores.
 
@@ -32,17 +32,17 @@ El agente tenía las herramientas de lookup de la familia y ningún `submit_answ
 - **Texto libre:** sin `response_format`. El kit tomó el último número de la respuesta final, o toda la respuesta para un nombre.
 - **`ToolStrategy`:** `response_format=ToolStrategy(FinalAnswer)`.
 - **`ProviderStrategy`:** `response_format=ProviderStrategy(FinalAnswer)`.
-- **Llamada de extracción:** sin `response_format`. Después del run, una llamada más del mismo modelo, a través de `with_structured_output(FinalAnswer)`, leyó la pregunta y la respuesta final.
+- **Llamada de extracción:** sin `response_format`. Después de la ejecución, una llamada más del mismo modelo, a través de `with_structured_output(FinalAnswer)`, leyó la pregunta y la respuesta final.
 
-Un run cuenta como correcto cuando los lookups corrieron con los argumentos correctos y el valor estructurado coincidió con la verdad.
+Una ejecución cuenta como correcto cuando los lookups corrieron con los argumentos correctos y el valor estructurado coincidió con la verdad.
 
-**Medimos** cada fila en el Mac: Qwen3 4B y Qwen3 8B en Ollama con temperature 0, y Claude Haiku 5.5 a través de la API. Cada celda es un run por tarea, 39 tareas, excepto `ProviderStrategy` en Qwen3 4B, que corrió 10. Qwen3 8B no corrió `ProviderStrategy`. [La figura](#fig-4-3) muestra cada tarea.
+**Medimos** cada fila en el Mac: Qwen3 4B y Qwen3 8B en Ollama con temperature 0, y Claude Haiku 5.5 por la API. Cada celda es una ejecución por tarea, 39 tareas, excepto `ProviderStrategy` en Qwen3 4B, que corrió 10. Qwen3 8B no corrió `ProviderStrategy`. [La figura](#fig-4-3) muestra cada tarea.
 
 ```figure
 id: fig-4-3
 kind: chart
 title: salida estructurada, la respuesta de cada tarea por método y modelo
-claim: En Qwen3 4B ambas estrategias no devolvieron objeto, la llamada de extracción conservó cada valor que la respuesta contenía, y en Claude funcionó todo menos el texto libre.
+claim: En Qwen3 4B ambas estrategias no devolvieron objeto, la extracción conservó cada valor de la respuesta, y en Claude funcionó todo menos el texto libre.
 caption: Cada columna es una tarea y cada fila es un modelo y un método. Azul es un valor correcto, rosa claro un valor equivocado, un cuadrado vacío ninguna respuesta estructurada, y rosa sólido un error lanzado. De capture/lab/bench/summary-mac.json.
 ```
 
@@ -64,7 +64,7 @@ Qwen3 4B hizo cada lookup requerido en 39 de 39 tareas y llamó a `FinalAnswer` 
 
 ## Por qué ProviderStrategy lanza en Ollama
 
-`ProviderStrategy` envía el schema como el `format` del request de Ollama, junto a las herramientas. El agente parsea la respuesta como JSON solo cuando la respuesta no tiene llamada a herramienta {{code libs/langchain_v1/langchain/agents/factory.py:1260-1275}}. En los 10 runs en Qwen3 4B, la primera respuesta no tuvo ni llamada a herramienta ni texto:
+`ProviderStrategy` envía el schema como el `format` del request de Ollama, junto a las herramientas. El agente parsea la respuesta como JSON solo cuando la respuesta no tiene llamada a herramienta {{code libs/langchain_v1/langchain/agents/factory.py:1260-1275}}. En las 10 ejecuciones en Qwen3 4B, la primera respuesta no tuvo ni llamada a herramienta ni texto:
 
 ```listing
 title: la primera y única llamada al modelo de un run de ProviderStrategy en Qwen3 4B
@@ -75,13 +75,13 @@ note: Una fila, cortada al método, los conteos de llamadas, los tokens, el tiem
 {"run_id": "bd6e197e", "ts": "2026-11-14T20:21:06", "task_id": "chain01", "family": "chain", "model": "qwen3:4b-instruct-2507-q4_K_M", "variant": "provider", "answer_present": false, …"lookups_ok": false, "model_calls": 1, "tool_calls": 0, "in_tokens": 682, "out_tokens": 1024, "wall_s": 38.814, …"final_text": "", "error": "StructuredOutputValidationError: Failed to parse structured output for tool 'FinalAnswer': Native structured output expected valid JSON for FinalAnswer, but parsing failed: Expecting value: line 1 column 1 (char 0).."}
 ```
 
-Cada una de las 10 respuestas usó los 1,024 output tokens que el kit permitió, en 18 a 43 s, y dejó contenido vacío. El agente parseó el texto vacío y lanzó en la primera llamada, antes de que corriera ningún lookup. Con el schema como `format`, el modelo nunca escribió una llamada a herramienta en nuestros runs, así que la tarea no podía empezar.
+Las 10 respuestas usaron los 1,024 output tokens que el kit permitió, en 18 a 43 s, y dejaron contenido vacío. El agente parseó el texto vacío y lanzó en la primera llamada, antes de que corriera ningún lookup. Con el schema como `format`, el modelo nunca escribió una llamada a herramienta en nuestras ejecuciones, así que la tarea no podía empezar.
 
 La sección 4.2 se encontró con el mismo error con una herramienta `add`. Aquí ocurrió en cada tarea que necesita un lookup.
 
 ## La llamada de extracción
 
-**Llamada de extracción:** una llamada a `with_structured_output` después del run del agente, que lee la pregunta y la respuesta final y devuelve el schema.
+**Llamada de extracción:** invocación de `with_structured_output` tras ejecutar el agente. Lee la pregunta y la respuesta final y devuelve datos que siguen el esquema.
 
 ```listing
 title: la llamada de extracción del bench
@@ -126,7 +126,7 @@ El último número es el tipo de cambio. En Qwen3 4B el mismo patrón estuvo cor
 | `ProviderStrategy` | 39 | 4 | $0.0284 | 5.0 s |
 | Llamada de extracción | 39 | 5 | $0.0307 | 4.3 s |
 
-La llamada de extracción costó 8% más que `ProviderStrategy`, por una llamada al modelo más con un prompt corto. En Qwen3 4B tomó 9.3 s por tarea en la mediana, contra 9.8 s para el texto libre, porque la llamada de extracción corta es rápida.
+La llamada de extracción costó 8% más que `ProviderStrategy`, por una llamada al modelo más con un prompt corto. En Qwen3 4B tomó 9.3 s por tarea en la mediana, contra 9.8 s del texto libre, porque la extracción corta es rápida.
 
 ## Qué método, en qué proveedor
 
@@ -140,7 +140,7 @@ La llamada de extracción costó 8% más que `ProviderStrategy`, por una llamada
 Prueba el proveedor en el que corres en producción. Estos resultados se sostienen para `langchain` 1.5.0, `langchain-ollama` 1.1.0 y `langchain-anthropic` 1.7.10.
 
 ```takeaways
-- Deja response_format fuera de un agente con herramientas en ChatOllama, y agrega una llamada de extracción después del run.
+- Deja response_format fuera de un agente con herramientas en ChatOllama, y agrega una llamada de extracción al final.
 - Comprueba structured_response por None después de cada run, porque ToolStrategy en Ollama falla sin error.
 - Usa ProviderStrategy o ToolStrategy en Claude, donde ambos devolvieron el valor correcto en 38 o más de 39 tareas.
 - Parsea respuestas con una llamada de schema, nunca con un patrón sobre la respuesta.

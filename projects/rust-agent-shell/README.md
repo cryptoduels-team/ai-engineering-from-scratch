@@ -1,50 +1,50 @@
-# Streaming Agent Shell in Rust
+# Shell de agente en streaming en Rust
 
-An inspectable repository-observation process usable by different coding agents.
+Un proceso de observación de repositorio inspeccionable, utilizable por distintos agentes de código.
 
-The Rust process accepts a deliberately small tool language. Its Python adapter accepts JSONL with caller ids and tool arguments, then translates only known commands. No argument becomes an operating-system shell command.
+El proceso en Rust acepta un lenguaje de herramientas deliberadamente pequeño. Su adaptador de Python acepta JSONL con ids del llamador y argumentos de herramienta, y después traduce solo los comandos conocidos. Ningún argumento se convierte en un comando de shell del sistema operativo.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Data management](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Tool schema design](../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Language foundation: [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html).
+[Gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Diseño de esquemas de herramientas](../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Base del lenguaje: [propiedad y Result de Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html).
 
-Install Rust (`rustc`) and Python 3.10+. The core uses the Rust standard library; Python adapters compile into private temporary directories.
+Instala Rust (`rustc`) y Python 3.10+. El núcleo usa la biblioteca estándar de Rust; los adaptadores de Python compilan en directorios temporales privados.
 
 ```bash
 python3 scripts/project_test.py rust-agent-shell --init learning-artifacts/rust-agent-shell
 python3 scripts/project_test.py rust-agent-shell --stage 1 --path learning-artifacts/rust-agent-shell
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Parse a deliberately small action language](stages/01-grammar/docs/en.md)
-2. [Confine file tools to a bounded root](stages/02-filesystem/docs/en.md)
-3. [Track budgets and terminal state](stages/03-session/docs/en.md)
-4. [Stream bounded JSON events through real stdin](stages/04-streaming/docs/en.md)
+1. [Analiza un lenguaje de acciones deliberadamente pequeño](stages/01-grammar/docs/en.md)
+2. [Confina las herramientas de archivo a una raíz acotada](stages/02-filesystem/docs/en.md)
+3. [Sigue presupuestos y estado terminal](stages/03-session/docs/en.md)
+4. [Emite eventos JSON acotados por stdin real](stages/04-streaming/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 python3 learning-artifacts/rust-agent-shell/client.py projects/rust-agent-shell/examples/workspace projects/rust-agent-shell/examples/requests.jsonl --limit 8 --out observations.jsonl
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/rust-agent-shell` with `projects/rust-agent-shell/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/rust-agent-shell` por `projects/rust-agent-shell/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-JSONL requests use caller ids and explicit tool argument objects. The adapter translates them to the bounded Rust stdin grammar. --limit controls actions; native file reads remain capped at 16 KiB. Application path checks do not provide OS isolation or close adversarial replacement races.
+Las solicitudes JSONL usan ids del llamador y objetos explícitos de argumentos de herramienta. El adaptador los traduce a la gramática acotada de stdin de Rust. --limit controla las acciones; las lecturas nativas de archivos siguen limitadas a 16 KiB. Las comprobaciones de rutas en la aplicación no ofrecen aislamiento del sistema operativo ni cierran carreras de reemplazo adversariales.
 
 ```bash
 python3 scripts/project_test.py rust-agent-shell --all --solution --strict
 python3 scripts/project_test.py rust-agent-shell --all --path learning-artifacts/rust-agent-shell --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.
 
-## Primary references
+## Referencias principales
 
 - [Rust BufRead](https://doc.rust-lang.org/std/io/trait.BufRead.html)
-- [Rust filesystem paths](https://doc.rust-lang.org/std/path/struct.Path.html)
-- [JSON data interchange](https://www.rfc-editor.org/rfc/rfc8259)
+- [Rutas del sistema de archivos de Rust](https://doc.rust-lang.org/std/path/struct.Path.html)
+- [Intercambio de datos JSON](https://www.rfc-editor.org/rfc/rfc8259)

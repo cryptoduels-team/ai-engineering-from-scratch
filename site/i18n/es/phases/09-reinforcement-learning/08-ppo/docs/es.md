@@ -2,10 +2,10 @@
 
 > A2C descarta cada rollout después de una sola actualización. PPO envuelve el gradiente de política en una razón de importancia recortada para que puedas hacer 10+ épocas sobre los mismos datos sin que la política explote. Schulman et al. (2017). Sigue siendo el algoritmo de gradiente de política por defecto en 2026.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 9 · 06 (REINFORCE), Fase 9 · 07 (Actor-Critic)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 9 · 06 (REINFORCE), Fase 9 · 07 (Actor-Critic)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -19,7 +19,7 @@ PPO (Schulman et al. 2017) reemplaza la restricción dura de región de confianz
 
 ## El concepto
 
-![PPO clipped surrogate objective: ratio clipping at 1 ± ε](../assets/ppo.svg)
+![Objetivo sustituto de PPO con recorte del cociente en 1 ± ε](../assets/ppo.svg)
 
 **La razón de importancia.**
 
@@ -109,7 +109,7 @@ for _ in range(K_EPOCHS):
                 ratio * adv,
                 clamp(ratio, 1 - EPS, 1 + EPS) * adv,
             )
-            # backprop -surrogate, add value loss, subtract entropy
+            # aplica la retropropagación al negativo del objetivo sustituto, suma la pérdida de valor y resta la entropía
             grad_logpi = onehot(rec["a"]) - probs
             if (adv > 0 and ratio >= 1 + EPS) or (adv < 0 and ratio <= 1 - EPS):
                 pg_grad = 0.0  # clipped
@@ -166,22 +166,22 @@ Guarda como `outputs/skill-ppo-trainer.md`:
 ```markdown
 ---
 name: ppo-trainer
-description: Produce a PPO training config and a diagnostic plan for a given environment.
+description: Produce una configuración de entrenamiento PPO y un plan de diagnóstico para un entorno dado.
 version: 1.0.0
 phase: 9
 lesson: 8
 tags: [rl, ppo, policy-gradient]
 ---
 
-Given an environment and training budget, output:
+Dados un entorno y un presupuesto de entrenamiento, produce:
 
-1. Rollout size. `N` envs × `T` steps.
-2. Update schedule. `K` epochs, minibatch size, LR schedule.
-3. Surrogate params. `ε` (clip), `c_v`, `c_e`, advantage normalization on.
-4. Advantage. GAE(`λ`) with explicit `γ` and `λ`.
-5. Diagnostics plan. KL, clip fraction, explained variance thresholds with alerts.
+1. Tamaño del rollout. `N` entornos × `T` pasos.
+2. Calendario de actualizaciones. `K` épocas, tamaño de minilote, calendario de LR.
+3. Parámetros del surrogate. `ε` (recorte), `c_v`, `c_e`, normalización de ventajas activada.
+4. Ventaja. GAE(`λ`) con `γ` y `λ` explícitos.
+5. Plan de diagnóstico. KL, fracción de recorte y varianza explicada con umbrales y alertas.
 
-Refuse `K > 30` or `ε > 0.3` (unsafe trust region). Refuse any PPO run without advantage normalization or KL/clip monitoring. Flag clip fraction sustained above 0.4 as drift.
+Rechaza `K > 30` o `ε > 0.3` (región de confianza insegura). Rechaza cualquier ejecución de PPO sin normalización de ventajas ni monitorización de KL/recorte. Señala una fracción de recorte sostenida por encima de 0.4 como deriva.
 ```
 
 ## Ejercicios

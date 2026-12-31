@@ -1,20 +1,23 @@
-# Fixtures for lesson 36
+# Fixtures de la lección 36
 
-Every file here is ours. `ledger.c` is a copy of `manuals/reverse-engineering-101/capture/fixtures/ledger.c`.
+Todo lo de aquí es nuestro. `ledger.c` es una copia de
+`manuals/reverse-engineering-101/capture/fixtures/ledger.c`.
 
-Build command for every x86-64 object in this folder and in `candidates/`:
+Comando de compilación para cada objeto x86-64 de esta carpeta y de
+`candidates/`:
 
-```
+```bash
 clang -target x86_64-unknown-linux-gnu -O1 -fno-asynchronous-unwind-tables -c <source>.c
 ```
 
-| File | Content |
+| Archivo | Contenido |
 |---|---|
-| `ledger.c` | the original source: `percent_change`, `grade`, `total`, `grade_label` |
-| `ledger-x86_64-O1.o` | the original object, SHA-256 `9a4a8082ba5e285a732552981a6935e0c5255725664f380e37c44ebfb04d803f` |
-| `candidates/*.c` | eight rebuilds of `percent_change` and `grade`, one function per file |
-| `candidates/*.o` | each rebuild compiled with the command above |
-| `runs/agent-run.json` | one run of the agent loop over rea 6.5.0 and Ghidra 12.1.4, recorded by `main.py --live` |
-| `runs/leg-one-*.json` | the rows of one execute-and-compare run, recorded by `main.py --save-runs` |
+| `ledger.c` | la fuente original: `percent_change`, `grade`, `total`, `grade_label` |
+| `ledger-x86_64-O1.o` | el objeto original, SHA-256 `9a4a8082ba5e285a732552981a6935e0c5255725664f380e37c44ebfb04d803f` |
+| `candidates/*.c` | ocho reconstrucciones de `percent_change` y `grade`, una función por archivo |
+| `candidates/*.o` | cada reconstrucción compilada con el comando de arriba |
+| `runs/agent-run.json` | una ejecución del bucle del agente sobre rea 6.5.0 y Ghidra 12.1.4, registrada con `main.py --live` |
+| `runs/leg-one-*.json` | las filas de una ejecución de ejecutar y comparar, registradas con `main.py --save-runs` |
 
-The tests read the committed objects and runs, so they pass on a host without clang, rea, or Ghidra.
+Las pruebas leen los objetos y las ejecuciones confirmados en el repositorio, así
+que pasan en un host sin clang, rea ni Ghidra.

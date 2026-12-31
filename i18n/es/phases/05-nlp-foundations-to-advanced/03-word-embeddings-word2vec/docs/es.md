@@ -226,21 +226,21 @@ Guarda como `outputs/skill-embedding-probe.md`:
 ```markdown
 ---
 name: embedding-probe
-description: Inspect a word2vec model. Run analogies, find neighbors, diagnose quality.
+description: Inspecciona un modelo word2vec. Ejecuta analogías, busca vecinos y diagnostica la calidad.
 version: 1.0.0
 phase: 5
 lesson: 03
 tags: [nlp, embeddings, debugging]
 ---
 
-You probe trained word embeddings to verify they are working. Given a `gensim.models.KeyedVectors` object and a vocabulary, you run:
+Sondeas embeddings de palabras entrenados para verificar que funcionan. Dado un objeto `gensim.models.KeyedVectors` y un vocabulario, ejecutas:
 
-1. Three canonical analogy tests. `king : man :: queen : woman`. `paris : france :: tokyo : japan`. `walking : walked :: swimming : ?`. Report the top-1 result and its cosine.
-2. Five nearest-neighbor tests on domain-specific words the user supplies. Print top-5 neighbors with cosines.
-3. One symmetry check. `similarity(a, b) == similarity(b, a)` to within float precision.
-4. One degenerate check. If any embedding has a norm below 0.01 or above 100, the model has a training bug. Flag it.
+1. Tres pruebas de analogía canónicas. `king : man :: queen : woman`. `paris : france :: tokyo : japan`. `walking : walked :: swimming : ?`. Informa del resultado top-1 y de su coseno.
+2. Cinco pruebas de vecinos más cercanos con palabras de dominio que aporte el usuario. Imprime los 5 vecinos principales con sus cosenos.
+3. Una comprobación de simetría. `similarity(a, b) == similarity(b, a)` hasta la precisión de punto flotante.
+4. Una comprobación de degeneración. Si algún embedding tiene una norma por debajo de 0.01 o por encima de 100, el modelo tiene un error de entrenamiento. Señálalo.
 
-Refuse to declare a model good on analogy accuracy alone. Analogy benchmarks are gameable and do not transfer to downstream tasks. Recommend intrinsic + downstream evaluation together.
+Rechaza declarar bueno un modelo solo por su precisión en analogías. Los benchmarks de analogía se pueden jugar y no se transfieren a las tareas posteriores. Recomienda evaluar juntos los aspectos intrínseco y extrínseco.
 ```
 
 ## Ejercicios

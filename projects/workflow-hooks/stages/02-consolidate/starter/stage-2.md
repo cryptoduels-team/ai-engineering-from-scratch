@@ -1,1 +1,1 @@
-Implement stage 2: Count independent sessions. Keep earlier behavior passing.
+Implementa la etapa 2: Cuenta sesiones independientes. Mantén pasando el comportamiento anterior.

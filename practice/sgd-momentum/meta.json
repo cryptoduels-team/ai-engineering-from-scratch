@@ -1,8 +1,8 @@
 {
   "id": "sgd-momentum",
-  "title": "SGD con momentum",
+  "title": "SGD con momento",
   "kind": "implement",
-  "summary": "Una actualización con momentum con la regla de velocidad de la lección, y un bucle que minimiza una cuadrática con o sin lookahead de Nesterov.",
+  "summary": "Aplica la regla de velocidad de la lección y minimiza una función cuadrática con y sin el paso anticipado de Nesterov.",
   "difficulty": "easy",
   "tags": [
     "optimizers",

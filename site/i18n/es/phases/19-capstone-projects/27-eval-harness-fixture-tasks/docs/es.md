@@ -1,11 +1,11 @@
-# Lección de cierre 27: Harness de evaluación con tareas fixture
+# Proyecto final 27: entorno de evaluación con tareas de prueba predefinidas
 
 > Un agente de programación solo es tan bueno como la suite de tareas contra la que lo mides. Esta lección construye un harness de evaluación que toma una carpeta de tareas fixture, ejecuta cada una con un agente candidato, determina el pase o fallo mediante un verificador determinista y agrega los resultados en pass@1, pass@k, latencia media y coste medio. El harness es la fuente de verdad que permite distinguir una regresión de una refactorización.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 19 · 25 (compuertas de verificación), Fase 19 · 26 (ejecutor de sandbox), Fase 14 · 30 (desarrollo de agentes guiado por evaluaciones), Fase 14 · 19 (benchmarks SWE-bench y GAIA)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 19 · 25 (compuertas de verificación), Fase 19 · 26 (ejecutor de sandbox), Fase 14 · 30 (desarrollo de agentes guiado por evaluaciones), Fase 14 · 19 (benchmarks SWE-bench y GAIA)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -33,8 +33,8 @@ El harness es el programa que convierte estos fallos en hechos. Ejecuta cada fix
 flowchart LR
   F1[fixtures/task_001/<br/>task.json + expected/] --> Harness
   F2[fixtures/task_002/<br/>...] --> Harness
-  Harness[Harness<br/>for each task:<br/>setup / run agent k samples /<br/>verify each sample /<br/>record latency, cost]
-  Harness --> Report[EvalReport<br/>pass@1 / pass@k<br/>mean ms / p95 ms<br/>mean cost]
+  Harness[Evaluador<br/>para cada tarea:<br/>preparar y ejecutar k muestras del agente /<br/>verificar cada muestra /<br/>registrar latencia y costo]
+  Harness --> Report["EvalReport<br/>pass@1 / pass@k<br/>media y p95 en ms<br/>costo medio"]
 ```
 
 Un `FixtureTask` es un pequeño archivo JSON más un directorio opcional `expected/`. El JSON declara un `id`, un `goal` (el prompt que se pasa al agente), un bloque `setup` (archivos que se colocan en el directorio scratch) y un bloque `verifier`. El bloque del verificador nombra una función en el registro de verificadores del harness y proporciona sus argumentos.
@@ -57,10 +57,10 @@ pass-at-k
 
 ```mermaid
 flowchart TD
-  Harness[EvalHarness] -->|load| Task[FixtureTask<br/>goal / setup / verifier]
-  Harness --> Loop[for each task:<br/>prepare scratch dir from setup<br/>for sample in range k:<br/>run candidate task, scratch_dir -> SampleResult<br/>verify sample, task -> bool<br/>record per-task aggregate]
-  Loop --> TaskReport[TaskReport<br/>task_id / k / passes / pass_rate<br/>mean_latency / mean_cost]
-  TaskReport -->|aggregate| EvalReport[EvalReport<br/>total tasks / pass@1 / pass@k / p95 latency]
+  Harness[EvalHarness] -->|cargar| Task[FixtureTask<br/>objetivo / setup / verificador]
+  Harness --> Loop[para cada tarea:<br/>preparar el directorio temporal desde setup<br/>para muestra en rango k:<br/>ejecutar tarea candidata, scratch_dir -> SampleResult<br/>verificar muestra, tarea -> bool<br/>registrar agregado por tarea]
+  Loop --> TaskReport[TaskReport<br/>task_id / k / aciertos / pass_rate<br/>mean_latency / mean_cost]
+  TaskReport -->|agregar| EvalReport[EvalReport<br/>tareas totales / pass@1 / pass@k / latencia p95]
 ```
 
 El candidato es un callable: `Callable[[FixtureTask, str], SampleResult]`. El harness crea el directorio scratch mediante `tempfile.mkdtemp()` y pasa su ruta como una cadena de texto simple. Al harness no le importa cómo funciona el candidato. El candidato podría ser un aplicador de parches determinista (útil para las autopruebas del harness), un agente LLM real, un fuzzer. El contrato es el SampleResult.

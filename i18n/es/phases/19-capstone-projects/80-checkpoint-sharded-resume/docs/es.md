@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python
-**Prerequisites:** Phase 19 Track C, lecciones 42-49
+**Prerequisites:** Fase 19 Track C, lecciones 42-49
 **Time:** ~90 min
 
 ## Objetivos de aprendizaje
@@ -24,13 +24,13 @@ Los checkpoints fragmentados invierten el patrón: cada rank escribe su propio s
 
 ```mermaid
 flowchart TD
-  S0[rank 0 state] --> W0[write rank0.bin.tmp]
-  S1[rank 1 state] --> W1[write rank1.bin.tmp]
-  S2[rank 2 state] --> W2[write rank2.bin.tmp]
-  S3[rank 3 state] --> W3[write rank3.bin.tmp]
-  W0 & W1 & W2 & W3 --> M[write manifest.json.tmp]
-  M --> R[rename all .tmp to final names]
-  R --> Done[checkpoint complete]
+  S0[estado del proceso 0] --> W0[escribir rank0.bin.tmp]
+  S1[estado del proceso 1] --> W1[escribir rank1.bin.tmp]
+  S2[estado del proceso 2] --> W2[escribir rank2.bin.tmp]
+  S3[estado del proceso 3] --> W3[escribir rank3.bin.tmp]
+  W0 & W1 & W2 & W3 --> M[escribir manifest.json.tmp]
+  M --> R[renombrar todos los .tmp a nombres finales]
+  R --> Done[checkpoint completo]
 ```
 
 ### Esquema del manifest

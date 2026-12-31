@@ -1,6 +1,6 @@
 {
   "lesson": "05-protocol-eras-and-compatibility",
-  "title": "Distinguir un servidor MCP moderno de uno legacy",
+  "title": "Distinguir un servidor MCP moderno de uno antiguo",
   "questions": [
     {
       "stage": "pre",
@@ -18,7 +18,7 @@
       "stage": "check",
       "question": "Un cliente dual-era por stdio sondea a un servidor y recibe un error JSON-RPC con código -32022. ¿Qué debe hacer el cliente a continuación?",
       "options": [
-        "Retroceder de inmediato al handshake legacy para ese servidor en concreto",
+        "Retroceder de inmediato al intercambio inicial legacy para ese servidor en concreto",
         "Tratar al servidor como permanentemente inaccesible y dejar de intentar contactarlo",
         "Reintentar la misma petición usando una versión que el propio error lista como soportada",
         "Esperar un número fijo de segundos y repetir la petición idéntica"
@@ -42,13 +42,13 @@
       "stage": "check",
       "question": "En el transporte Streamable HTTP, ¿cómo debe decidir un cliente dual-era si un servidor que acaba de responder con 400 Bad Request es moderno o legacy?",
       "options": [
-        "Leer el body de la respuesta; un error moderno reconocido sigue significando moderno",
+        "Leer el cuerpo de la respuesta; un error moderno reconocido sigue significando moderno",
         "Tratar toda respuesta 400 como prueba de que el servidor solo habla la revisión legacy",
         "Reintentar exactamente la misma petición sin modificar hasta que el servidor la acepte de alguna forma",
         "Cerrar la conexión y pedirle a quien la configuró que pruebe con otro servidor"
       ],
       "correct": 0,
-      "explanation": "Los servidores modernos también responden 400 para errores de versión, capacidades y encabezados, por lo que un cliente dual-era inspecciona el body en busca de un error moderno reconocido antes de asumir legacy."
+      "explanation": "Los servidores modernos también responden 400 para errores de versión, capacidades y encabezados, por lo que un cliente dual-era inspecciona el cuerpo en busca de un error moderno reconocido antes de asumir legacy."
     },
     {
       "stage": "post",
@@ -68,11 +68,11 @@
       "options": [
         "Una petición tools/call que nombra una herramienta que el servidor nunca ha listado",
         "Una petición server/discover enviada antes de cualquier otra petición en la conexión",
-        "Una petición que abre la conexión con un handshake de versión y capacidades",
+        "Una petición que abre la conexión con un intercambio inicial de versión y capacidades",
         "Una petición resources/read que nombra un URI que el servidor no reconoce"
       ],
       "correct": 2,
-      "explanation": "El handshake y la sesión que antes usaba para abrir una conexión ya no existen en 2026-07-28; cada petición ahora lleva su propia versión y capacidades en _meta."
+      "explanation": "El intercambio inicial y la sesión que antes usaba para abrir una conexión ya no existen en 2026-07-28; cada petición ahora lleva su propia versión y capacidades en _meta."
     }
   ]
 }

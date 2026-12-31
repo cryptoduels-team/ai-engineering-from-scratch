@@ -1,11 +1,11 @@
-# Diferencia Temporal — Q-Learning & SARSA
+# Aprendizaje por diferencias temporales: Q-learning y SARSA
 
 > Monte Carlo espera hasta que el episodio termina. TD actualiza después de cada paso haciendo bootstrapping de la siguiente estimación de valor. Q-learning es off-policy y optimista; SARSA es on-policy y prudente. Ambos son una línea de código. Ambos sustentan todos los métodos de deep-RL de esta fase.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 9 · 01 (MDPs), Fase 9 · 02 (Programación Dinámica), Fase 9 · 03 (Monte Carlo)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 9 · 01 (MDPs), Fase 9 · 02 (Programación Dinámica), Fase 9 · 03 (Monte Carlo)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -19,7 +19,7 @@ Este es el pivote sobre el que gira todo el RL moderno — DQN, A2C, PPO, SAC. E
 
 ## El concepto
 
-![Q-learning vs SARSA: off-policy max vs on-policy Q(s', a')](../assets/td.svg)
+![Q-learning y SARSA: máximo fuera de la política frente a Q(s', a') con la política actual](../assets/td.svg)
 
 **La actualización TD(0) para V:**
 
@@ -116,7 +116,7 @@ Registra el retorno medio por cada 100 episodios. Q-learning converge más rápi
 
 ### Paso 4: comparar con la referencia exacta de DP
 
-Ejecuta iteración de valor (Lección 02) para obtener $Q^{\ast}$. Comprueba $\max_{s,a} \lvert Q_{\text{learned}}(s,a) - Q^{\ast}(s,a) \rvert$. Un agente TD tabular sano queda dentro de `~0.5` en el GridWorld 4×4 tras 10.000 episodios.
+Ejecuta iteración de valor (Lección 02) para obtener $Q^{\ast}$. Comprueba $\max_{s,a} \lvert Q_{\text{aprendido}}(s,a) - Q^{\ast}(s,a) \rvert$. Un agente TD tabular sano queda dentro de `~0.5` en el GridWorld 4×4 tras 10.000 episodios.
 
 ## Errores comunes
 
@@ -149,22 +149,22 @@ Guarda como `outputs/skill-td-agent.md`:
 ```markdown
 ---
 name: td-agent
-description: Pick between Q-learning, SARSA, Expected SARSA for a tabular or small-feature RL task.
+description: Elige entre Q-learning, SARSA y Expected SARSA para una tarea de RL tabular o de características pequeñas.
 version: 1.0.0
 phase: 9
 lesson: 4
 tags: [rl, td-learning, q-learning, sarsa]
 ---
 
-Given a tabular or small-feature environment, output:
+Dado un entorno tabular o de características pequeñas, produce:
 
-1. Algorithm. Q-learning / SARSA / Expected SARSA / n-step variant. One-sentence reason tied to on-policy vs off-policy and variance.
-2. Hyperparameters. α, γ, ε, decay schedule.
-3. Initialization. Q_0 value (optimistic vs zero) and justification.
-4. Convergence diagnostic. Target learning curve, `|Q - Q*|` check if DP is possible.
-5. Deployment caveat. How will exploration behave at inference? Is SARSA's conservatism needed?
+1. Algoritmo. Q-learning / SARSA / Expected SARSA / variante de n pasos. Motivo en una frase ligado a on-policy frente a off-policy y a la varianza.
+2. Hiperparámetros. α, γ, ε, calendario de decaimiento.
+3. Inicialización. Valor Q_0 (optimista frente a cero) y justificación.
+4. Diagnóstico de convergencia. Curva de aprendizaje objetivo, comprobación de `|Q - Q*|` si DP es posible.
+5. Advertencia de despliegue. ¿Cómo se comportará la exploración en inferencia? ¿Hace falta el conservadurismo de SARSA?
 
-Refuse to apply tabular TD to state spaces > 10⁶. Refuse to ship a Q-learning agent without a max-bias caveat. Flag any agent trained with ε held at 1.0 throughout (no exploitation phase).
+Rechaza aplicar TD tabular a espacios de estados > 10⁶. Rechaza entregar un agente Q-learning sin una advertencia sobre el sesgo máximo. Señala cualquier agente entrenado con ε mantenido en 1.0 de principio a fin (sin fase de explotación).
 ```
 
 ## Ejercicios

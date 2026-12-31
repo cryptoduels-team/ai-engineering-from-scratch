@@ -1,16 +1,16 @@
 (function () {
   "use strict";
   const controls = [
-    { key: "query", label: "Query", type: "text", value: "cache policy" },
+    { key: "query", label: "Consulta", type: "text", value: "cache policy" },
     {
       key: "text",
-      label: "Memory text",
+      label: "Texto de memoria",
       type: "text",
       value: "cache policy expires quickly",
     },
     {
       key: "revision",
-      label: "Stored revision",
+      label: "Revisión almacenada",
       type: "range",
       value: 1,
       min: 0,
@@ -19,7 +19,7 @@
     },
     {
       key: "expected",
-      label: "Caller expected revision",
+      label: "Revisión esperada por el llamador",
       type: "range",
       value: 1,
       min: 0,
@@ -28,7 +28,7 @@
     },
     {
       key: "namespace",
-      label: "Namespace differs",
+      label: "El namespace difiere",
       type: "checkbox",
       value: false,
     },
@@ -60,21 +60,21 @@
     return {
       summary:
         v.expected === v.revision
-          ? "Write may append revision " + (v.revision + 1)
-          : "Reject stale write before append",
+          ? "La escritura puede añadir la revisión " + (v.revision + 1)
+          : "Rechaza la escritura obsoleta antes de añadir",
       metrics: [
-        { label: "Lexical coverage", value: lex.toFixed(3) },
-        { label: "Cosine of feature hashes", value: cos.toFixed(3) },
-        { label: "Returned score", value: score.toFixed(3) },
+        { label: "Cobertura léxica", value: lex.toFixed(3) },
+        { label: "Coseno de hashes de características", value: cos.toFixed(3) },
+        { label: "Puntuación devuelta", value: score.toFixed(3) },
       ],
       bars: [
         {
-          label: "Lexical contribution",
+          label: "Contribución léxica",
           value: v.namespace ? 0 : 0.6 * lex,
           max: 1,
         },
         {
-          label: "Cosine contribution",
+          label: "Contribución del coseno",
           value: v.namespace ? 0 : 0.4 * cos,
           max: 1,
         },
@@ -85,21 +85,21 @@
     "pj-memory-server-1",
     Object.assign(
       {
-        title: "Keep text, namespace and provenance together",
+        title: "Mantén texto, namespace y procedencia juntos",
         steps: [
-          { label: "Input contract", detail: "validateMemory, embed" },
+          { label: "Contrato de entrada", detail: "validateMemory, embed" },
           {
-            label: "Keep text, namespace and provenance together",
+            label: "Mantén texto, namespace y procedencia juntos",
             detail:
-              "Every memory needs a bounded id, namespace, text and source locator. Never return a detached string without its provenance. The small feature-hashing embedding maps normalized terms into a fixed vector; it is a deterministic lexical projection, not a pretrained semantic model. Hash collisions are expected and explain why lexical evidence remains part of retrieval.",
+              "Cada memoria necesita un id acotado, namespace, texto y locator de fuente. Nunca devuelvas una cadena desprendida sin su procedencia. El pequeño embedding de feature-hashing mapea términos normalizados en un vector fijo; es una proyección léxica determinista, no un modelo semántico preentrenado. Las colisiones de hash son esperadas y explican por qué la evidencia léxica sigue siendo parte de la recuperación.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "The vector has 32 buckets, while each record retains a readable source locator.",
+              "El vector tiene 32 buckets, mientras que cada registro conserva un locator de fuente legible.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -108,24 +108,24 @@
     "pj-memory-server-2",
     Object.assign(
       {
-        title: "Serialize revisioned writes",
+        title: "Serializa escrituras con revisión",
         steps: [
           {
             label: "Input contract",
             detail: "MemoryStore.put, MemoryStore.list",
           },
           {
-            label: "Serialize revisioned writes",
+            label: "Serializa escrituras con revisión",
             detail:
-              "Load a versioned event log and reconstruct the latest record for each namespace/id pair. An update must name its expected revision. Serialize writes so two callers racing from revision zero cannot both succeed. Append before mutating the in-memory map. This is a single-process store: append completion is not a power-loss durability guarantee, and multiple server processes require an external lock or database.",
+              "Carga un log de eventos versionado y reconstruye el registro más reciente para cada par namespace/id. Una actualización debe nombrar su revisión esperada. Serializa las escrituras para que dos llamadores compitiendo desde la revisión cero no puedan tener ambos éxito. Añade antes de mutar el mapa en memoria. Este es un almacén de un solo proceso: la completión del append no es una garantía de durabilidad ante pérdida de energía, y múltiples procesos de servidor requieren un lock externo o base de datos.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "Two concurrent creates return one success and one revision conflict; reopening recovers the successful record.",
+              "Dos creaciones concurrentes devuelven un éxito y un conflicto de revisión; reabrir recupera el registro exitoso.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -134,24 +134,24 @@
     "pj-memory-server-3",
     Object.assign(
       {
-        title: "Score vectors in a real Rust process",
+        title: "Puntúa vectores en un proceso Rust real",
         steps: [
           {
             label: "Input contract",
             detail: "cosineScores, MemoryStore.search",
           },
           {
-            label: "Score vectors in a real Rust process",
+            label: "Puntúa vectores en un proceso Rust real",
             detail:
-              "Compile score.rs with the standard Rust toolchain and send query and document vectors over stdin. Compute cosine similarity, returning zero for a zero-norm vector. Combine 60 percent lexical query coverage with 40 percent cosine score and use ids to break ties. Test dimensions and finite values before crossing the process boundary. The Rust binary is compiled into a private temporary directory.",
+              "Compila score.rs con la toolchain estándar de Rust y envía vectores de consulta y documento por stdin. Calcula la similitud del coseno, devolviendo cero para un vector de norma cero. Combina 60 por ciento de cobertura léxica de consulta con 40 por ciento de puntuación de coseno y usa ids para desempatar. Prueba dimensiones y valores finitos antes de cruzar la frontera del proceso. El binario de Rust se compila en un directorio temporal privado.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "The Rust kernel scores identical vectors as 1.0 and search returns the matching memory with its source intact.",
+              "El kernel de Rust puntúa vectores idénticos como 1,0 y la búsqueda devuelve la memoria coincidente con su fuente intacta.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -160,21 +160,21 @@
     "pj-memory-server-4",
     Object.assign(
       {
-        title: "Expose REST and MCP tools",
+        title: "Expone herramientas REST y MCP",
         steps: [
           { label: "Input contract", detail: "createMemoryServer" },
           {
-            label: "Expose REST and MCP tools",
+            label: "Expone herramientas REST y MCP",
             detail:
-              "Bind a local server, require a bearer token, bound request bodies, and implement health, REST writes/search and the MCP initialization/tools subset over JSON-RPC POST. Tool execution failures use isError inside a successful JSON-RPC response; unknown protocol methods use a JSON-RPC error. This is a teaching subset without sessions, streaming or production authentication. Test actual HTTP bytes so serialization cannot drop source or revision.",
+              "Enlaza un servidor local, exige un bearer token, cuerpos de solicitud acotados, e implementa health, escrituras/búsquedas REST y el subconjunto initialization/tools de MCP sobre JSON-RPC POST. Los fallos de ejecución de herramientas usan isError dentro de una respuesta JSON-RPC exitosa; los métodos de protocolo desconocidos usan un error JSON-RPC. Este es un subconjunto didáctico sin sesiones, streaming ni autenticación de producción. Prueba bytes HTTP reales para que la serialización no pueda descartar fuente ni revisión.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "The demo performs an actual REST write and MCP search over loopback, then prints source, revision and score.",
+              "La demo realiza una escritura REST real y una búsqueda MCP por loopback, luego imprime fuente, revisión y puntuación.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),

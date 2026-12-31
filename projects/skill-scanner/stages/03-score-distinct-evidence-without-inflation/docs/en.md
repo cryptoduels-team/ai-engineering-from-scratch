@@ -1,44 +1,44 @@
-# Score distinct evidence without inflation
+# Puntúa cada indicio una sola vez
 
-**Stage 3 of 4.** Rust. Plan about 2 hours.
+**Etapa 3 de 4.** Rust. Calcula unas 2 horas.
 
-Count each rule once per source line even if a collector repeats a finding. Sum severity with checked arithmetic. Reject out-of-range severities and impossible offsets so malformed scanner data cannot masquerade as a low score.
+Cuenta cada regla una sola vez por línea de origen aunque un recolector repita un hallazgo. Suma la severidad con aritmética comprobada. Rechaza las severidades fuera de rango y los desplazamientos imposibles para que los datos malformados del escáner no puedan disfrazarse de puntuación baja.
 
 ```figure
 pj-skill-scanner-3
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn risk_score(findings:&[Finding])->Result<u32,Error>
 ```
 
-Primary reference: [Official reference](https://agentskills.io/specification).
+Referencia principal: [Referencia oficial](https://agentskills.io/specification).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 2](../../02-detect-named-advisory-patterns/docs/en.md) first.
+Antes de programar, revisa [Pertenencia y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 2](../../02-detect-named-advisory-patterns/docs/en.md).
 
-A finding earns its severity once per rule and source line. Duplicating the same detection must not increase risk, while two distinct capabilities on one line remain separate evidence.
+Un hallazgo gana su severidad una sola vez por regla y línea de origen. Duplicar la misma detección no debe aumentar el riesgo, mientras que dos capacidades distintas en una línea siguen siendo evidencia separada.
 
 ```text
 line 7 secret-access severity 2, repeated twice -> 2
 line 7 network-command severity 2 -> total 4
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Deduplicate by rule and line after validating ranges and severity. Use checked addition for the total.
+Deduplica por regla y línea después de validar los rangos y la severidad. Usa suma comprobada para el total.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-scanner --stage 3 --path learning-artifacts/skill-scanner
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Why would deduplicating only by line hide a second capability?
+¿Por qué ocultaría una segunda capacidad deduplicar solo por línea?

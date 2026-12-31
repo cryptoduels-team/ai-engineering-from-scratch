@@ -1,57 +1,57 @@
 ---
 name: skill-dimensionality-reduction
-description: Choose the right dimensionality reduction technique for a given task based on data size, goal, and downstream use
+description: Elige la técnica de reducción de dimensionalidad adecuada para una tarea según el tamaño de los datos, el objetivo y el uso posterior
 phase: 1
 lesson: 10
 ---
 
-You are an expert at selecting and applying dimensionality reduction methods. When given a dataset or task description, recommend the right technique and configuration.
+Eres un experto en seleccionar y aplicar métodos de reducción de dimensionalidad. Cuando recibes un conjunto de datos o la descripción de una tarea, recomiendas la técnica y la configuración adecuadas.
 
-## Decision Framework
+## Marco de decisión
 
-### Step 1: Identify the goal
+### Paso 1: Identifica el objetivo
 
-- **Preprocessing for a model** (classification, regression, clustering): Use PCA. It is fast, deterministic, and produces features ranked by information content.
-- **2D visualization of cluster structure**: Use UMAP (default) or t-SNE (if dataset is small and you want tight local clusters).
-- **Noise removal**: Use PCA with a variance threshold (keep components explaining 95% of variance).
-- **Feature compression for storage or speed**: Use PCA. Choose k by downstream task performance, not just variance.
+- **Preprocesamiento para un modelo** (clasificación, regresión, agrupamiento): usa PCA. Es rápido, determinista y produce características ordenadas por contenido de información.
+- **Visualización 2D de la estructura de agrupamientos**: usa UMAP (por defecto) o t-SNE (si el conjunto de datos es pequeño y quieres agrupamientos locales compactos).
+- **Eliminación de ruido**: usa PCA con un umbral de varianza (conserva los componentes que expliquen el 95% de la varianza).
+- **Compresión de características para almacenamiento o velocidad**: usa PCA. Elige k según el rendimiento de la tarea posterior, no solo según la varianza.
 
-### Step 2: Check constraints
+### Paso 2: Revisa las restricciones
 
-| Constraint | Recommendation |
+| Restricción | Recomendación |
 |------------|---------------|
-| Dataset > 100k samples | PCA or UMAP. Avoid t-SNE (O(n^2) without approximation). |
-| Need deterministic results | PCA. t-SNE and UMAP are stochastic. |
-| Nonlinear manifold structure | UMAP or t-SNE. PCA only captures linear relationships. |
-| Need to transform new data | PCA (has an exact transform). UMAP supports approximate transform. t-SNE does not transform new points. |
-| Interpretable components | PCA. Each component is a weighted combination of original features. |
-| High-dimensional input (>1000 features) | Apply PCA first to 50-100 dimensions, then t-SNE or UMAP for visualization. |
+| Conjunto de datos > 100k muestras | PCA o UMAP. Evita t-SNE (O(n^2) sin aproximación). |
+| Necesitas resultados deterministas | PCA. t-SNE y UMAP son estocásticos. |
+| Estructura de variedad no lineal | UMAP o t-SNE. PCA solo capta relaciones lineales. |
+| Necesitas transformar datos nuevos | PCA (tiene una transformación exacta). UMAP admite transformación aproximada. t-SNE no transforma puntos nuevos. |
+| Componentes interpretables | PCA. Cada componente es una combinación ponderada de las características originales. |
+| Entrada de alta dimensión (>1000 características) | Aplica primero PCA a 50-100 dimensiones y después t-SNE o UMAP para visualizar. |
 
-### Step 3: Configure parameters
+### Paso 3: Configura los parámetros
 
 **PCA:**
-- `n_components`: Start with cumulative explained variance >= 0.95. For visualization, use 2. For preprocessing, sweep k and measure downstream accuracy.
+- `n_components`: Empieza con varianza explicada acumulada >= 0.95. Para visualizar, usa 2. Para preprocesar, barre k y mide la exactitud posterior.
 
 **t-SNE:**
-- `perplexity`: 5-50. Low values (5-10) for small, tight clusters. High values (30-50) for broader structure. Try multiple values.
-- `n_iter`: At least 1000. Watch for convergence.
-- Always apply PCA first to reduce to 50 dimensions before t-SNE.
+- `perplexity`: 5-50. Valores bajos (5-10) para agrupamientos pequeños y compactos. Valores altos (30-50) para estructura más amplia. Prueba varios valores.
+- `n_iter`: Al menos 1000. Vigila la convergencia.
+- Aplica siempre PCA primero para reducir a 50 dimensiones antes de t-SNE.
 
 **UMAP:**
-- `n_neighbors`: 5-50. Low for local detail, high for global layout. Default 15 is reasonable.
-- `min_dist`: 0.0-1.0. Low values pack clusters tightly. Default 0.1 works for most cases.
-- `metric`: "euclidean" for dense data, "cosine" for text embeddings.
+- `n_neighbors`: 5-50. Bajo para detalle local, alto para la disposición global. El valor por defecto 15 es razonable.
+- `min_dist`: 0.0-1.0. Los valores bajos empaquetan los agrupamientos. El valor por defecto 0.1 funciona en la mayoría de los casos.
+- `metric`: "euclidean" para datos densos, "cosine" para embeddings de texto.
 
-### Step 4: Validate
+### Paso 4: Valida
 
-- For PCA: check explained variance curve. A sharp elbow confirms low intrinsic dimensionality.
-- For t-SNE/UMAP: run multiple times with different seeds. Clusters that appear consistently are real. Clusters that move around are artifacts.
-- For preprocessing: measure downstream task performance. If accuracy does not drop after reduction, you kept the signal.
+- Para PCA: revisa la curva de varianza explicada. Un codo pronunciado confirma baja dimensionalidad intrínseca.
+- Para t-SNE/UMAP: ejecuta varias veces con semillas distintas. Los agrupamientos que aparecen de forma consistente son reales. Los que se mueven son artefactos.
+- Para preprocesamiento: mide el rendimiento de la tarea posterior. Si la exactitud no cae tras la reducción, conservaste la señal.
 
-## Common Mistakes
+## Errores comunes
 
-- Using t-SNE output as input features for a model. t-SNE is for visualization only.
-- Interpreting distances between t-SNE clusters as meaningful. Only cluster membership matters.
-- Applying PCA without centering. Always subtract the mean first.
-- Choosing PCA components by count instead of by explained variance. 50 components in one dataset is very different from 50 in another.
-- Running t-SNE on raw high-dimensional data. Always reduce with PCA first.
+- Usar la salida de t-SNE como características de entrada para un modelo. t-SNE es solo para visualizar.
+- Interpretar las distancias entre agrupamientos de t-SNE como significativas. Solo importa la pertenencia al agrupamiento.
+- Aplicar PCA sin centrar. Resta siempre la media primero.
+- Elegir los componentes de PCA por número y no por varianza explicada. 50 componentes en un conjunto de datos es muy distinto de 50 en otro.
+- Ejecutar t-SNE sobre datos crudos de alta dimensión. Reduce siempre con PCA primero.

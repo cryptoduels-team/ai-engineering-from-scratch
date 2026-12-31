@@ -1,27 +1,27 @@
 window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-1", {
-  title: "Tokenize a corpus and count word histories",
+  title: "Tokeniza un corpus y cuenta historiales de palabras",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Count words and one- or two-word histories without crossing sentence boundaries.",
+        "Cuenta palabras e historiales de una o dos palabras sin cruzar fronteras de oración.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail: "tokenize(text: string): string[]; train(corpus: unknown): Model",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo didáctico calculado original. Los artefactos exportados reales vienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "text",
-        label: "Corpus sentence",
+        label: "Oración del corpus",
         type: "text",
         value: "garden club shares seeds garden club shares tools",
       },
@@ -31,12 +31,12 @@ window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-1", {
         c = {};
       t.forEach((x) => (c[x] = (c[x] || 0) + 1));
       return {
-        summary: "Repeated tokens increment unigram evidence.",
-        columns: ["Token", "Count"],
+        summary: "Los tokens repetidos incrementan la evidencia de unigrama.",
+        columns: ["Token", "Conteo"],
         rows: Object.entries(c),
         metrics: [
           { label: "Tokens", value: t.length },
-          { label: "Vocabulary", value: Object.keys(c).length },
+          { label: "Vocabulario", value: Object.keys(c).length },
         ],
       };
     },
@@ -44,30 +44,30 @@ window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-1", {
 });
 
 window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-2", {
-  title: "Rank prefix and next-word candidates",
+  title: "Ranking de candidatos de prefijo y siguiente palabra",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Rank candidates by the longest observed history and show the underlying count.",
+        "Ordena candidatos por el historial observado más largo y muestra el conteo subyacente.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "suggest(model: Model, prefix: string, history?: string[], limit?: number): Suggestion[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo didáctico calculado original. Los artefactos exportados reales vienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "history",
-        label: "Matching history length",
+        label: "Longitud de historial coincidente",
         type: "range",
         value: 2,
         min: 0,
@@ -76,7 +76,7 @@ window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-2", {
       },
       {
         key: "count",
-        label: "Observed count",
+        label: "Conteo observado",
         type: "range",
         value: 3,
         min: 1,
@@ -86,15 +86,15 @@ window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-2", {
     ],
     calculate(v) {
       return {
-        summary: "Rank first by history length, then count.",
+        summary: "Ordena primero por longitud de historial, luego por conteo.",
         metrics: [
-          { label: "Display score", value: v.history * 1000000 + v.count },
-          { label: "Context order", value: v.history },
+          { label: "Puntuación de display", value: v.history * 1000000 + v.count },
+          { label: "Orden de contexto", value: v.history },
         ],
-        columns: ["Evidence", "Value"],
+        columns: ["Evidencia", "Valor"],
         rows: [
-          ["Conditional count", v.count],
-          ["History tokens", v.history],
+          ["Conteo condicional", v.count],
+          ["Tokens de historial", v.history],
         ],
       };
     },
@@ -102,30 +102,30 @@ window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-2", {
 });
 
 window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-3", {
-  title: "Accept suggestions in a writing pad",
+  title: "Acepta sugerencias en un block de notas",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Distinguish an unfinished token from a completed word before inserting a suggestion.",
+        "Distingue un token inconcluso de una palabra completa antes de insertar una sugerencia.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "completeText(model: Model, text: string, limit?: number): {prefix:string;history:string[];suggestions:Suggestion[]}; acceptSuggestion(text:string,prefix:string,word:string):string",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo didáctico calculado original. Los artefactos exportados reales vienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "text",
-        label: "Current text",
+        label: "Texto actual",
         type: "text",
         value: "Garden club sh",
       },
@@ -135,13 +135,13 @@ window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-3", {
         t = tail.toLowerCase().match(/[a-z]+/g) || [],
         prefix = /[a-z]$/i.test(tail) ? t.pop() || "" : "";
       return {
-        summary: "Trailing whitespace marks a completed token.",
-        columns: ["Field", "Value"],
+        summary: "El espacio en blanco final marca un token completado.",
+        columns: ["Campo", "Valor"],
         rows: [
-          ["Prefix", prefix],
-          ["History", JSON.stringify(t.slice(-2))],
+          ["Prefijo", prefix],
+          ["Historial", JSON.stringify(t.slice(-2))],
           [
-            "Accept shares",
+            "Aceptar shares",
             v.text.slice(0, v.text.length - prefix.length) + "shares ",
           ],
         ],
@@ -151,30 +151,30 @@ window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-3", {
 });
 
 window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-4", {
-  title: "Export the learned model and editor function",
+  title: "Exporta el modelo aprendido y la función del editor",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer evidencia",
       detail:
-        "Validate a portable model and ship a pad that calls the same suggestion functions.",
+        "Valida un modelo portable y envía un pad que llama las mismas funciones de sugerencia.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "importModel(value: unknown): Model; renderPad(model: Model, initial?: string): string",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo didáctico calculado original. Los artefactos exportados reales vienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "total",
-        label: "Unigram count",
+        label: "Conteo de unigramas",
         type: "range",
         value: 5,
         min: 1,
@@ -183,7 +183,7 @@ window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-4", {
       },
       {
         key: "conditional",
-        label: "Conditional count",
+        label: "Conteo condicional",
         type: "range",
         value: 3,
         min: 1,
@@ -195,11 +195,11 @@ window.AIFSProjectFigures.register("pj-vocabulary-autocomplete-pad-4", {
       return {
         summary:
           v.conditional <= v.total
-            ? "Counts can be imported."
-            : "Reject: conditional count exceeds its total.",
+            ? "Los conteos pueden importarse."
+            : "Rechazo: el conteo condicional excede su total.",
         metrics: [
           {
-            label: "Remaining contexts",
+            label: "Contextos restantes",
             value: Math.max(0, v.total - v.conditional),
           },
         ],

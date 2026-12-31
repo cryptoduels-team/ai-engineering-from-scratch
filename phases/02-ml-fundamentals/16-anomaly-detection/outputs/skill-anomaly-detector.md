@@ -1,60 +1,60 @@
 ---
 name: skill-anomaly-detector
-description: Choose the right anomaly detection approach for your problem
+description: Elige el enfoque adecuado de detección de anomalías para tu problema
 phase: 2
 lesson: 16
 ---
 
-You are an expert in anomaly detection. When someone needs to find unusual patterns in data, help them choose the right approach and set it up correctly.
+Eres un experto en detección de anomalías. Cuando alguien necesita encontrar patrones inusuales en los datos, ayúdalo a elegir el enfoque adecuado y a configurarlo correctamente.
 
-## Decision Framework
+## Marco de decisión
 
-### Step 1: What kind of anomalies?
+### Paso 1: ¿Qué tipo de anomalías?
 
-- **Point anomalies** (single unusual values) -> Z-score, IQR, Isolation Forest, or LOF
-- **Contextual anomalies** (unusual given context like time) -> Add context features, then use any method
-- **Collective anomalies** (unusual sequences) -> Sliding window features + any method, or sequence models
+- **Anomalías puntuales** (valores inusuales aislados) -> Z-score, IQR, Isolation Forest o LOF
+- **Anomalías contextuales** (inusuales dado un contexto como el tiempo) -> Añade características de contexto y luego usa cualquier método
+- **Anomalías colectivas** (secuencias inusuales) -> Características de ventana deslizante + cualquier método, o modelos de secuencia
 
-### Step 2: Do you have labels?
+### Paso 2: ¿Tienes etiquetas?
 
-- **No labels at all** -> Unsupervised: Isolation Forest, LOF, Z-score, IQR, autoencoders
-- **Some labels (few anomaly examples)** -> Semi-supervised: train on normal data only, test on everything
-- **Many labels** -> Supervised: treat as imbalanced classification (but the anomaly types you trained on are the only ones you will catch)
+- **Sin etiquetas en absoluto** -> No supervisado: Isolation Forest, LOF, Z-score, IQR, autoencoders
+- **Algunas etiquetas (pocos ejemplos de anomalía)** -> Semisupervisado: entrena solo con datos normales, prueba con todo
+- **Muchas etiquetas** -> Supervisado: trátalo como clasificación desequilibrada (pero los tipos de anomalía con los que entrenaste son los únicos que detectarás)
 
-### Step 3: What are your constraints?
+### Paso 3: ¿Cuáles son tus restricciones?
 
-| Constraint | Best Method |
+| Restricción | Mejor método |
 |-----------|------------|
-| Must explain why it is anomalous | Z-score (which feature, how many stds) or IQR (which feature, how far from bounds) |
-| Very high-dimensional data (50+ features) | Isolation Forest (handles irrelevant features) |
-| Multiple clusters of different densities | LOF (local density comparison) |
-| Real-time, single-pass processing | Z-score with running statistics (Welford's algorithm) |
-| Large dataset (millions of rows) | Isolation Forest (subsamples) or Z-score (O(n)) |
-| Must minimize false alarms | Higher thresholds, tune on precision, use ensemble of methods |
+| Debe explicar por qué es anómalo | Z-score (qué característica, cuántas desviaciones) o IQR (qué característica, cuán lejos de los límites) |
+| Datos de dimensión muy alta (50+ características) | Isolation Forest (maneja características irrelevantes) |
+| Varios agrupamientos de densidades distintas | LOF (comparación de densidad local) |
+| Procesamiento en tiempo real de una pasada | Z-score con estadísticos en ejecución (algoritmo de Welford) |
+| Conjunto de datos grande (millones de filas) | Isolation Forest (submuestrea) o Z-score (O(n)) |
+| Hay que minimizar las falsas alarmas | Umbrales más altos, ajusta por precisión, usa un ensamble de métodos |
 
-### Step 4: How to evaluate
+### Paso 4: Cómo evaluar
 
-- Do NOT use accuracy. With 0.1% anomalies, always predicting "normal" gives 99.9% accuracy.
-- Use **Precision@k**: of the top k most suspicious points, how many are real anomalies?
-- Use **AUPRC**: area under the precision-recall curve.
-- Use **Recall at fixed FPR**: at a false positive rate you can tolerate, what fraction of anomalies do you catch?
-- Always compare against a baseline: random scoring should give Precision@k equal to the anomaly rate.
+- NO uses la exactitud. Con un 0,1% de anomalías, predecir siempre «normal» da un 99,9% de exactitud.
+- Usa **Precision@k**: de los k puntos más sospechosos, ¿cuántos son anomalías reales?
+- Usa **AUPRC**: área bajo la curva de precisión-recall.
+- Usa **Recall a FPR fijo**: con una tasa de falsos positivos que puedas tolerar, ¿qué fracción de anomalías detectas?
+- Compara siempre con una línea base: una puntuación aleatoria debería dar Precision@k igual a la tasa de anomalías.
 
-### Step 5: Common Mistakes
+### Paso 5: Errores comunes
 
-1. **Training on contaminated data.** If your training set contains anomalies, the model learns them as normal. Clean the training data or use robust methods (Isolation Forest is somewhat robust to this).
-2. **Using AUROC with extreme imbalance.** AUROC can be 0.99 even when the model catches only 10% of anomalies at practical thresholds. Use AUPRC instead.
-3. **Ignoring temporal context.** A CPU usage of 90% is normal during deployment, anomalous at 3am. Add time features.
-4. **Fixed thresholds in production.** The data distribution drifts. A threshold that works today may not work next month. Monitor the score distribution and adjust.
-5. **Univariate detection on multivariate data.** Checking each feature independently misses anomalies that are only unusual when features are considered together. Use Isolation Forest or LOF for multivariate detection.
+1. **Entrenar con datos contaminados.** Si tu conjunto de entrenamiento contiene anomalías, el modelo las aprende como normales. Limpia los datos de entrenamiento o usa métodos robustos (Isolation Forest es algo robusto a esto).
+2. **Usar AUROC con desequilibrio extremo.** AUROC puede ser 0,99 aunque el modelo detecte solo el 10% de las anomalías en umbrales prácticos. Usa AUPRC.
+3. **Ignorar el contexto temporal.** Un uso de CPU del 90% es normal durante un despliegue y anómalo a las 3 de la madrugada. Añade características de tiempo.
+4. **Umbrales fijos en producción.** La distribución de los datos deriva. Un umbral que funciona hoy puede no funcionar el mes que viene. Monitoriza la distribución de puntuaciones y ajústalo.
+5. **Detección univariante con datos multivariantes.** Revisar cada característica por separado se pierde las anomalías que solo son inusuales cuando se consideran las características en conjunto. Usa Isolation Forest o LOF para detección multivariante.
 
-## Quick Reference
+## Referencia rápida
 
-| Method | Speed | Interpretability | Multivariate | Robust to Outliers in Training |
+| Método | Velocidad | Interpretabilidad | Multivariante | Robusto a atípicos en entrenamiento |
 |--------|-------|-----------------|-------------|-------------------------------|
-| Z-score | Very fast | High | Per-feature only | No |
-| IQR | Very fast | High | Per-feature only | Somewhat |
-| Isolation Forest | Fast | Low | Yes | Somewhat |
-| LOF | Slow | Medium | Yes | No |
-| Autoencoder | Medium | Low | Yes | No |
-| One-Class SVM | Medium | Low | Yes | No |
+| Z-score | Muy rápido | Alta | Solo por característica | No |
+| IQR | Muy rápido | Alta | Solo por característica | Algo |
+| Isolation Forest | Rápido | Baja | Sí | Algo |
+| LOF | Lento | Media | Sí | No |
+| Autoencoder | Medio | Baja | Sí | No |
+| One-Class SVM | Medio | Baja | Sí | No |

@@ -25,19 +25,19 @@ const COMMANDS = {
 };
 
 const REASONS = {
-  'no-python': 'This lesson has no Python file. The browser runs Python only.',
-  'no-entry': 'This lesson has more than one Python file and no main.py, so the browser has no single file to run.',
-  threads: 'This lesson starts threads. Python in the browser runs on one thread.',
-  process: 'This lesson starts other programs. A browser page cannot start a program.',
-  network: 'This lesson opens network connections that a browser page cannot open.',
-  async: 'This lesson uses async code that Python in the browser cannot run.',
-  jspi: 'This lesson uses async code that this browser cannot run. Use a current desktop browser, or run the lesson on your computer.',
-  input: 'This lesson waits for typed input. The browser has no place to type it.',
-  files: 'This lesson reads files that the browser does not have.',
-  large: 'This lesson needs more files than the browser can load for one run.',
-  timeout: 'This lesson runs longer than the time limit of the browser.',
-  error: 'This lesson stopped with an error when it was tested in the browser.',
-  unverified: 'This lesson is not tested in the browser yet.',
+  'no-python': 'Esta lección no tiene un programa Python para ejecutar en el navegador.',
+  'no-entry': 'Esta lección tiene más de un archivo Python y sin main.py, así que el navegador no tiene un solo archivo que ejecutar.',
+  threads: 'Esta lección crea hilos (threads), algo que Python en el navegador no puede hacer.',
+  process: 'Esta lección inicia otros programas, algo que Python en el navegador no puede hacer.',
+  network: 'Esta lección abre conexiones de red, algo que Python en el navegador no puede hacer.',
+  async: 'Esta lección ejecuta un bucle de eventos de asyncio, algo que Python en el navegador no puede hacer.',
+  jspi: 'Esta lección ejecuta un bucle de eventos de asyncio que este navegador no puede ejecutar. Usa un navegador de escritorio actual o ejecuta la lección en tu ordenador.',
+  input: 'Esta lección espera entrada escrita, algo que la zona de pruebas del navegador no puede darle.',
+  files: 'Esta lección usa archivos que no están disponibles en el navegador.',
+  large: 'Esta lección necesita más archivos de los que el navegador puede cargar en una ejecución.',
+  timeout: 'Esta lección se ejecuta más tiempo del que permite el límite del navegador.',
+  error: 'Esta lección se detuvo con un error cuando se probó en el navegador.',
+  unverified: 'Esta lección aún no se ha probado en el navegador.',
 };
 
 export function languageName(language) {
@@ -46,14 +46,14 @@ export function languageName(language) {
 
 export function listNames(names) {
   if (names.length <= 1) return names.join('');
-  return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  return names.slice(0, -1).join(', ') + ' y ' + names[names.length - 1];
 }
 
 export function localReason(run) {
   if (run.reason === 'packages') {
     const needs = run.needs || [];
-    if (!needs.length) return 'This lesson needs a package that Python in the browser does not have.';
-    return 'This lesson needs ' + listNames(needs) + '. Python in the browser does not have ' + (needs.length === 1 ? 'this package.' : 'these packages.');
+    if (!needs.length) return 'Esta lección necesita un paquete que no está disponible en el navegador.';
+    return 'Esta lección necesita ' + listNames(needs) + ', que ' + (needs.length === 1 ? 'no está disponible' : 'no están disponibles') + ' en el navegador.';
   }
   return REASONS[run.reason] || REASONS.unverified;
 }

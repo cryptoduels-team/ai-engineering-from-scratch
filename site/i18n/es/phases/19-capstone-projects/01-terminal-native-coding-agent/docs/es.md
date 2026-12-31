@@ -2,21 +2,21 @@
 
 > Para 2026, la forma de un agente de programación está definida. Un harness con TUI, un plan con estado, una superficie de herramientas en sandbox, un bucle que planifica, actúa, observa y se recupera. Claude Code, Cursor 3 y OpenCode se ven iguales desde media distancia. Este proyecto final te pide construir uno de extremo a extremo — entra por CLI, sale un pull request — y medirlo contra mini-swe-agent y Live-SWE-agent en SWE-bench Pro. Aprenderás por qué la parte difícil no es la llamada al modelo, sino el bucle de herramientas, el sandbox y el techo de coste en una ejecución de 50 turnos.
 
-**Type:** Proyecto final
-**Languages:** TypeScript / Bun (harness, esqueleto del bucle), Python (scripts de evaluación)
-**Prerequisites:** Fase 11 (ingeniería de LLM), Fase 13 (herramientas y protocolos), Fase 14 (agentes), Fase 15 (sistemas autónomos), Fase 17 (infraestructura)
+**Tipo:** Proyecto final
+**Lenguajes:** TypeScript / Bun (harness, esqueleto del bucle), Python (scripts de evaluación)
+**Prerrequisitos:** Fase 11 (ingeniería de LLM), Fase 13 (herramientas y protocolos), Fase 14 (agentes), Fase 15 (sistemas autónomos), Fase 17 (infraestructura)
 **Phases exercised:** P0 · P5 · P7 · P10 · P11 · P13 · P14 · P15 · P17 · P18
-**Time:** 35 horas
+**Tiempo:** 35 horas
 
 ## Problema
 
 Los agentes de programación se convirtieron en la categoría dominante de aplicaciones de IA en 2026. Claude Code (Anthropic), Cursor 3 con Composer 2 y Agent Tabs (Cursor), Amp (Sourcegraph), OpenCode (112k estrellas), Factory Droids y Google Jules presentan variaciones de la misma arquitectura: un harness de terminal, una superficie de herramientas con permisos, un sandbox y un bucle plan-act-observe construido en torno a un modelo frontera. La frontera es estrecha — Live-SWE-agent alcanzó 79.2% en SWE-bench Verified con Opus 4.5 — pero la ingeniería que hay detrás es amplia. La mayoría de los modos de fallo no son errores del modelo. Son inestabilidad del bucle de herramientas, envenenamiento del contexto, coste de tokens desbocado y operaciones destructivas del sistema de archivos.
 
-No se puede razonar sobre estos agentes desde fuera. Tienes que construir uno, ver cómo el bucle crashea en el turno 47 cuando ripgrep devuelve 8 MB de coincidencias y reconstruir la capa de truncado. De eso se trata este proyecto final.
+No se puede razonar sobre estos agentes desde fuera. Tienes que construir uno, ver cómo el bucle se interrumpe en el turno 47 cuando ripgrep devuelve 8 MB de coincidencias y reconstruir la capa de truncado. De eso se trata este proyecto final.
 
 ## Concepto
 
-El harness tiene cuatro superficies. **Plan** mantiene un objeto de estado estilo TodoWrite que el modelo reescribe en cada turno. **Act** despacha las llamadas a herramientas (read, edit, run, search, git). **Observe** captura stdout / stderr / códigos de salida, trunca y devuelve el resumen. **Recover** gestiona los errores de las herramientas sin desbordar la ventana de contexto ni entrar en un bucle infinito. La forma de 2026 añade una cosa más: **hooks**. `PreToolUse`, `PostToolUse`, `SessionStart`, `SessionEnd`, `UserPromptSubmit`, `Notification`, `Stop` y `PreCompact` — puntos de extensión configurables donde el operador inyecta políticas, telemetría y guardrails.
+El harness tiene cuatro superficies. **Plan** mantiene un objeto de estado estilo TodoWrite que el modelo reescribe en cada turno. **Act** despacha las llamadas a herramientas (read, edit, run, search, git). **Observe** captura stdout / stderr / códigos de salida, trunca y devuelve el resumen. **Recover** gestiona los errores de las herramientas sin desbordar la ventana de contexto ni entrar en un bucle infinito. La forma de 2026 añade una cosa más: **hooks**. `PreToolUse`, `PostToolUse`, `SessionStart`, `SessionEnd`, `UserPromptSubmit`, `Notification`, `Stop` y `PreCompact` — puntos de extensión configurables donde el operador inyecta políticas, telemetría y salvaguardas.
 
 El sandbox es E2B o Daytona. Cada tarea se ejecuta en un devcontainer nuevo con un git worktree montado en lectura-escritura. El harness nunca toca el sistema de archivos del host. El worktree se destruye tanto si hay éxito como si hay fallo. El control de coste se aplica en tres capas: un techo de tokens por turno, un presupuesto en dólares por sesión y un límite duro de turnos (típicamente 50). La capa de observabilidad son spans de OpenTelemetry con convenciones semánticas GenAI, enviados a un Langfuse autoalojado.
 

@@ -1,18 +1,18 @@
 ---
 name: game-rl-designer
-description: Design a game-RL or reasoning-RL training pipeline (AlphaZero / MuZero / GRPO) for a given domain.
+description: Diseña un pipeline de entrenamiento de RL para juegos o razonamiento (AlphaZero / MuZero / GRPO) para un dominio dado.
 version: 1.0.0
 phase: 9
 lesson: 12
 tags: [rl, alphazero, muzero, grpo, self-play]
 ---
 
-Given a target (perfect-info game / imperfect-info / Atari / LLM reasoning / combinatorial), output:
+Dado un objetivo (juego de información perfecta / información imperfecta / Atari / razonamiento con LLM / combinatorio), genera:
 
-1. Environment fit. Known rules? Markov? Stochastic? Multi-agent? Informs AlphaZero vs MuZero vs GRPO.
-2. Search strategy. MCTS (PUCT with learned prior), Gumbel-sampled, best-of-N, or none.
-3. Self-play plan. Symmetric self-play / league / offline data / verifier-generated.
-4. Target signal. Game outcome / verifier reward / preference / learned model. Include robustness plan.
-5. Diagnostics. Win rate vs baseline, ELO curve, verifier pass rate, KL to reference.
+1. Encaje del entorno. ¿Reglas conocidas? ¿Markov? ¿Estocástico? ¿Multiagente? Determina AlphaZero frente a MuZero frente a GRPO.
+2. Estrategia de búsqueda. MCTS (PUCT con prior aprendido), con muestreo de Gumbel, best-of-N, o ninguna.
+3. Plan de auto-juego. Auto-juego simétrico / liga / datos offline / generado por verificador.
+4. Señal objetivo. Resultado del juego / recompensa del verificador / preferencia / modelo aprendido. Incluye un plan de robustez.
+5. Diagnósticos. Tasa de victoria frente a la línea base, curva ELO, tasa de aprobación del verificador, KL frente a la referencia.
 
-Refuse AlphaZero on imperfect-info games (route to CFR). Refuse GRPO without a trusted verifier. Refuse any game-RL pipeline without a fixed baseline opponent set (self-play ELO is uncalibrated otherwise).
+Rechaza AlphaZero en juegos de información imperfecta (derívalos a CFR). Rechaza GRPO sin un verificador fiable. Rechaza cualquier pipeline de RL para juegos sin un conjunto fijo de oponentes de línea base (si no, el ELO de auto-juego queda sin calibrar).

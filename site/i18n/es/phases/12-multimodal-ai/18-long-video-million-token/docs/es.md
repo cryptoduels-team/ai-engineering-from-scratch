@@ -2,10 +2,10 @@
 
 > Un video 4K de 1 hora a 24 FPS, convertido en parches y embebido, produce del orden de 60 millones de tokens. Un episodio de podcast de 2 horas transcrito son 30,000 tokens. Una película completa en Blu-ray, incluso comprimida con pooling agresivo, son cientos de miles de tokens. Gemini 1.5 de Google (marzo de 2024) abrió esta era con un contexto de 10 millones de tokens, logrando recall needle-in-a-haystack confiable sobre videos de una hora de duración. LWM (Liu et al., febrero de 2024) mostró la ruta de escalado de ring attention. LongVILA y Video-XL escalaron aún más la ingestión. VideoAgent cambió el contexto crudo por recuperación agéntica. Cada enfoque es un compromiso distinto entre cómputo, recall y complejidad de ingeniería. Esta lección los lee en paralelo.
 
-**Type:** Build
-**Languages:** Python (stdlib, simulador needle-in-haystack + enrutador de recuperación agéntica), TypeScript
-**Prerequisites:** Phase 12 · 17 (tokens temporales de video)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib, simulador needle-in-haystack + enrutador de recuperación agéntica), TypeScript
+**Prerrequisitos:** Fase 12 · 17 (tokens temporales de video)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 

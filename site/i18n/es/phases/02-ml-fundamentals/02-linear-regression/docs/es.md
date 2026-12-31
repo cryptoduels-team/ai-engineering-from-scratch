@@ -2,10 +2,10 @@
 
 > La regresión lineal traza la mejor recta a través de tus datos. Es el "hello world" del machine learning.
 
-**Type:** Build
-**Languages:** Python, Julia, Rust
-**Prerequisites:** Fase 1 (Álgebra lineal, Cálculo, Optimización), Lección 1 de la Fase 2
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, Julia, Rust
+**Prerrequisitos:** Fase 1 (Álgebra lineal, Cálculo, Optimización), Lección 1 de la Fase 2
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -50,7 +50,7 @@ El objetivo: encontrar los valores de $w$ y $b$ que hagan que el valor predicho 
 ¿Cómo mides "lo más cerca posible"? Necesitas un solo número que capture cuán equivocadas están tus predicciones. La elección más común es el error cuadrático medio (MSE):
 
 ```math
-\text{MSE} = \frac{1}{n} \sum (y_{\text{predicted}} - y_{\text{actual}})^2
+\text{MSE} = \frac{1}{n} \sum (y_{\text{previsto}} - y_{\text{real}})^2
 ```
 
 ¿Por qué al cuadrado? Dos razones. Primero, penaliza los errores grandes más que los pequeños (un error de 10 es 100 veces peor que un error de 1, no 10 veces). Segundo, la función al cuadrado es suave y diferenciable en todos los puntos, lo que hace que la optimización sea sencilla.
@@ -63,13 +63,13 @@ El descenso de gradiente encuentra el fondo del tazón dando pasos cuesta abajo.
 
 ```mermaid
 flowchart TD
-    A[Initialize w and b randomly] --> B[Compute predictions: y_hat = wx + b]
-    B --> C[Compute cost: MSE]
-    C --> D[Compute gradients: dMSE/dw, dMSE/db]
-    D --> E[Update parameters]
-    E --> F{Cost low enough?}
-    F -->|No| B
-    F -->|Yes| G[Done: optimal w and b found]
+    A[Inicializa w y b aleatoriamente] --> B[Calcula las predicciones: y_hat = wx + b]
+    B --> C[Calcula el costo: MSE]
+    C --> D[Calcula los gradientes: dMSE/dw, dMSE/db]
+    D --> E[Actualiza los parámetros]
+    E --> F{¿Costo lo bastante bajo?}
+    F -->|Sí| B
+    F -->|Sí| G[Listo: se encontraron w y b óptimos]
 ```
 
 Los gradientes te dicen dos cosas: en qué dirección mover cada parámetro y cuánto moverlo.
@@ -87,8 +87,8 @@ La regla de actualización:
 
 ```math
 \begin{aligned}
-w &= w - \text{learning\_rate} \cdot \frac{\partial \text{MSE}}{\partial w} \\
-b &= b - \text{learning\_rate} \cdot \frac{\partial \text{MSE}}{\partial b}
+w &= w - \text{tasa\_aprendizaje} \cdot \frac{\partial \text{MSE}}{\partial w} \\
+b &= b - \text{tasa\_aprendizaje} \cdot \frac{\partial \text{MSE}}{\partial b}
 \end{aligned}
 ```
 
@@ -134,7 +134,7 @@ El MSE te dice cuánto te equivocas, pero ese número depende de la escala de $y
 
 ```math
 \begin{aligned}
-R^2 &= 1 - \frac{\text{sum of squared residuals}}{\text{sum of squared deviations from mean}} \\
+R^2 &= 1 - \frac{\text{suma de residuos al cuadrado}}{\text{suma de desviaciones al cuadrado respecto a la media}} \\
 &= 1 - \frac{SS_{\text{res}}}{SS_{\text{tot}}}
 \end{aligned}
 ```
@@ -148,7 +148,7 @@ R^2 &= 1 - \frac{\text{sum of squared residuals}}{\text{sum of squared deviation
 Cuando tienes muchas características, el modelo puede sobreajustar asignando pesos grandes. La regresión Ridge (regularización L2) añade una penalización:
 
 ```math
-\text{Cost} = \text{MSE} + \lambda \sum w_i^2
+\text{Costo} = \text{MSE} + \lambda \sum w_i^2
 ```
 
 El término de penalización desincentiva los pesos grandes. El hiperparámetro $\lambda$ controla la compensación: un $\lambda$ más alto significa pesos más pequeños y más regularización. Esto se cubre a fondo en una lección posterior. Por ahora, basta con saber que existe y por qué ayuda.
@@ -526,8 +526,8 @@ Esta lección produce:
 ## Ejercicios
 
 1. Implementa el descenso de gradiente por lotes, el descenso de gradiente estocástico (SGD) y el descenso de gradiente por mini-lotes. Compara la velocidad de convergencia en el mismo conjunto de datos. ¿Cuál converge más rápido? ¿Cuál tiene la curva de costo más suave?
-2. Genera datos a partir de una función cúbica ($y = ax^3 + bx^2 + cx + d + \text{noise}$). Ajusta polinomios de grado 1, 3 y 10. Compara el $R^2$ de entrenamiento y el $R^2$ de prueba. ¿En qué grado se vuelve evidente el sobreajuste?
-3. Implementa la regresión Lasso (regularización L1: $\text{penalty} = \alpha \sum \lvert w_i \rvert$). Entrena con los datos de vivienda de múltiples características. Compara qué pesos van a cero en comparación con Ridge. ¿Por qué L1 produce soluciones dispersas mientras que L2 no?
+2. Genera datos a partir de una función cúbica ($y = ax^3 + bx^2 + cx + d + \text{ruido}$). Ajusta polinomios de grado 1, 3 y 10. Compara el $R^2$ de entrenamiento y el $R^2$ de prueba. ¿En qué grado se vuelve evidente el sobreajuste?
+3. Implementa la regresión Lasso (regularización L1: $\text{penalización} = \alpha \sum \lvert w_i \rvert$). Entrena con los datos de vivienda de múltiples características. Compara qué pesos van a cero en comparación con Ridge. ¿Por qué L1 produce soluciones dispersas mientras que L2 no?
 
 ## Términos clave
 
@@ -535,7 +535,7 @@ Esta lección produce:
 |------|----------------|----------------------|
 | Regresión lineal | "Traza una recta a través de los datos" | Encontrar el peso $w$ y el sesgo $b$ que minimizan la suma de las diferencias al cuadrado entre $wx+b$ y los valores reales de $y$ |
 | Función de costo | "Qué tan mal está el modelo" | Una función que asigna los parámetros del modelo a un solo número que mide el error de predicción, y que la optimización minimiza |
-| Error cuadrático medio | "Promedio de los errores al cuadrado" | $\frac{1}{n} \sum (\text{predicted} - \text{actual})^2$, penalizando los errores grandes de forma desproporcionada |
+| Error cuadrático medio | "Promedio de los errores al cuadrado" | $\frac{1}{n} \sum (\text{previsto} - \text{real})^2$, penalizando los errores grandes de forma desproporcionada |
 | Descenso de gradiente | "Caminar cuesta abajo" | Ajustar los parámetros iterativamente en la dirección que reduce la función de costo, usando derivadas parciales |
 | Tasa de aprendizaje | "Tamaño del paso" | Un escalar que controla cuánto cambian los parámetros por cada paso del descenso de gradiente |
 | Ecuación normal | "Resolverlo directamente" | La solución en forma cerrada $w = (X^T X)^{-1} X^T y$ que da los pesos óptimos sin iteración |

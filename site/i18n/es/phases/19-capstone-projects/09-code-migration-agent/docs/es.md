@@ -1,12 +1,12 @@
-# Proyecto final 09 — Agente de migración de código (actualización de lenguaje / runtime a nivel de repositorio)
+# Proyecto final 09 — Agente de migración de código: actualizar el lenguaje o el entorno de ejecución de un repositorio
 
 > MigrationBench de Amazon (de Java 8 a 17) y el migrador de Py2 a Py3 de App Engine de Google marcan el listón de 2026. OpenRewrite, de Moderne, realiza reescrituras AST deterministas a escala. Grit aborda el mismo problema con un DSL estilo codemod. El patrón de producción combina ambos: un sustrato determinista para reescrituras seguras más una capa de agente para los casos ambiguos, un sandbox para builds por rama y un arnés de pruebas que pasa a verde antes de que se abra el PR. El proyecto final consiste en migrar 50 repositorios reales y publicar una tasa de éxito con una taxonomía de fallos.
 
-**Type:** Proyecto final
-**Languages:** Python (agente), Java / Python (objetivos), TypeScript (dashboard, esqueleto del agente)
-**Prerequisites:** Fase 5 (NLP), Fase 7 (transformers), Fase 11 (ingeniería de LLM), Fase 13 (herramientas), Fase 14 (agentes), Fase 15 (autónomos), Fase 17 (infraestructura)
+**Tipo:** Proyecto final
+**Lenguajes:** Python (agente), Java / Python (objetivos), TypeScript (dashboard, esqueleto del agente)
+**Prerrequisitos:** Fase 5 (NLP), Fase 7 (transformers), Fase 11 (ingeniería de LLM), Fase 13 (herramientas), Fase 14 (agentes), Fase 15 (autónomos), Fase 17 (infraestructura)
 **Fases ejercitadas:** P5 · P7 · P11 · P13 · P14 · P15 · P17
-**Time:** 30 horas
+**Tiempo:** 30 horas
 
 ## Problema
 

@@ -4,6 +4,6 @@ lines: 136-138
 lang: text
 note: Lee la última frase de la posición.
 ---
-The bursts are dated 2026-10-16, the day of our first test and sweep starts on the GB10. We did not keep the server logs of that day, so we cannot match each burst to one start. Every server in our later captures became healthy and finished its benchmarks.
+Las ráfagas están fechadas el 2026-10-16, el día de nuestros primeros tests y arranques de barrido en el GB10. No conservamos los logs del servidor de ese día, así que no podemos emparejar cada ráfaga con un arranque. Cada servidor de nuestras capturas posteriores se volvió sano y terminó sus benchmarks.
 
-**Our position:** on unified memory, the KV pool is memory that the whole machine gives up. Pass `--mem-fraction-static` on purpose, and tell the other users of the machine before you start. Do not alert on the driver line alone. Alert when a server does not become healthy.
+**Nuestra posición:** en memoria unificada, el pool KV es memoria que toda la máquina cede. Pasa `--mem-fraction-static` a propósito, y avisa a los otros usuarios de la máquina antes de arrancar. No alertes por la línea del driver sola. Alerta cuando un servidor no se vuelve sano.

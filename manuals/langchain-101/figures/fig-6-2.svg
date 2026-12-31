@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="fig-6-2-title fig-6-2-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-6-2-title">El grafo de chistes y una run</title>
-  <desc id="fig-6-2-desc">Arriba está el grafo del capture: __start__ a plan, luego tres flechas Send de plan a tres tareas write_joke para cats, dogs, owls en un step, luego aristas plain a pick. pick devuelve un Command con best igual a &quot;a joke about cats&quot; y goto publish, así que publish corre y luego __end__. El nodo retry, el otro destino de pick, no corrió. Abajo está una tabla de lo que cada nodo escribió en el state en cada uno de los 4 steps, leída del stream de updates: plan escribió subjects, cada write_joke escribió un chiste, operator.add unió los tres en una lista de 3, y pick escribió best. La key log termina con 6 entradas.</desc>
+  <title id="fig-6-2-title">El grafo de chistes y una ejecución</title>
+  <desc id="fig-6-2-desc">Arriba está el grafo de la captura: __start__ a plan, luego tres flechas Send de plan a tres tareas write_joke para cats, dogs, owls en un paso, luego aristas simples a pick. pick devuelve un Command con best igual a &quot;a joke about cats&quot; y goto publish, así que publish corre y luego __end__. El nodo retry, el otro destino de pick, no corrió. Abajo está una tabla de lo que cada nodo escribió en el estado en cada uno de los 4 pasos, leída del stream de updates: plan escribió subjects, cada write_joke escribió un chiste, operator.add unió los tres en una lista de 3, y pick escribió best. La key log termina con 6 entradas.</desc>
   <defs><marker id="fig-6-2-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-6-2-head-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-amber-ink, #85590c)"/></marker><marker id="fig-6-2-head-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-grey-ink, #5e5e59)"/></marker><marker id="fig-6-2-head-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-teal-ink, #18696a)"/></marker></defs>
   <rect x="12" y="76" width="74" height="40" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="49" y="99.45" font-size="11.5" text-anchor="middle" font-weight="700">__start__</text>
@@ -40,7 +40,7 @@
   <text x="594" y="99.45" font-size="11.5" text-anchor="middle" font-weight="700">__end__</text>
   <path d="M534 56 H546 V90 H559" fill="none" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#fig-6-2-head-ink)"/>
   <path d="M534 144 H546 V102 H559" fill="none" stroke="var(--m-grey-ink, #5e5e59)" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#fig-6-2-head-grey)"/>
-  <text x="20" y="186" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">QUÉ ESCRIBIÓ CADA STEP EN EL STATE</text>
+  <text x="20" y="186" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">QUÉ ESCRIBIÓ CADA PASO EN EL ESTADO</text>
   <text x="137" y="210" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-amber-ink, #85590c)">step 1</text>
   <line x1="77" y1="216" x2="77" y2="418" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.3"/>
   <text x="257" y="210" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-amber-ink, #85590c)">step 2</text>
@@ -60,10 +60,10 @@
   <rect x="198" y="301" width="118" height="18" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)" stroke-width="0.8"/>
   <text x="257" y="314" font-size="11" text-anchor="middle">a joke about owls</text>
   <line x1="317" y1="290" x2="347" y2="290" stroke="var(--m-teal-ink, #18696a)" stroke-width="1.2" marker-end="url(#fig-6-2-head-teal)"/>
-  <rect class="m-knock" x="350" y="275.42" width="144.6" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="353" y="286" font-size="11" font-weight="700" fill="var(--m-teal-ink, #18696a)">operator.add: 3 items</text>
-  <rect class="m-knock" x="350" y="289.42" width="130.74" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="353" y="300" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una lista en el state</text>
+  <rect class="m-knock" x="350" y="275.42" width="171" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="353" y="286" font-size="11" font-weight="700" fill="var(--m-teal-ink, #18696a)">operator.add: 3 elementos</text>
+  <rect class="m-knock" x="350" y="289.42" width="136.68" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="353" y="300" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una lista en el estado</text>
   <text x="20" y="348" font-size="11" font-weight="700" fill="var(--m-teal-ink, #18696a)">best</text>
   <rect x="318" y="335" width="118" height="18" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)" stroke-width="0.8"/>
   <text x="377" y="348" font-size="11" text-anchor="middle">a joke about cats</text>
@@ -80,6 +80,6 @@
   <text x="377" y="382" font-size="11" text-anchor="middle">pick -&gt; publish</text>
   <rect x="434" y="369" width="118" height="18" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)" stroke-width="0.8"/>
   <text x="493" y="382" font-size="11" text-anchor="middle">publish</text>
-  <text x="20" y="450" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Tres writes a jokes en un step se unieron en una lista. La key log termina con 6 entradas.</text>
+  <text x="20" y="450" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Tres escrituras a jokes en un paso se unieron en una lista. La llave log termina con 6 entradas.</text>
   <text x="20" y="468" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada celda teal es un valor que devolvió un nodo, leído del stream de updates.</text>
 </svg>

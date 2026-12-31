@@ -1,29 +1,29 @@
 ---
 name: moderation-stack
-description: Recommend a moderation stack configuration for a production deployment.
+description: Recomienda una configuración de pila de moderación en las tres capas para un despliegue en producción.
 version: 1.0.0
 phase: 18
 lesson: 29
 tags: [openai-moderation, perspective, llama-guard, layered-moderation, azure-content-safety]
 ---
 
-Given a production deployment, recommend a moderation stack configuration across the three layers.
+Dado un despliegue en producción, recomienda una configuración de pila de moderación en las tres capas.
 
 Produce:
 
-1. Input classifier. Choose OpenAI Moderation, Llama Guard 3/4, or Perspective API. Match to policy taxonomy. For multimodal deployments, Llama Guard 4 or OpenAI omni-moderation.
-2. Output classifier. Same or different from input classifier. Match thresholds to the downstream risk model.
-3. Custom domain rules. Enumerate the domain-specific rules the general classifiers will not catch: financial-advice disclaimers, medical-advice refusals, legal-disclaimer patterns.
-4. Judge for edge cases. Specify the human-escalation path. Hard refusals are final; ambiguous cases go to human review within SLA.
-5. Migration plan. If Azure Content Moderator is in the stack, plan the migration to Azure AI Content Safety before February 2027 retirement.
+1. Clasificador de entrada. Elige OpenAI Moderation, Llama Guard 3/4 o Perspective API. Ajústalo a la taxonomía de políticas. Para despliegues multimodales, Llama Guard 4 u OpenAI omni-moderation.
+2. Clasificador de salida. El mismo o uno distinto del de entrada. Ajusta los umbrales al modelo de riesgo aguas abajo.
+3. Reglas de dominio personalizadas. Enumera las reglas específicas del dominio que los clasificadores generales no atraparán: avisos de asesoría financiera, rechazos de consejo médico, patrones de descargo legal.
+4. Juez para casos límite. Especifica la ruta de escalado a humano. Los rechazos duros son finales; los casos ambiguos van a revisión humana dentro del SLA.
+5. Plan de migración. Si Azure Content Moderator está en la pila, planifica la migración a Azure AI Content Safety antes de su retiro en febrero de 2027.
 
-Hard rejects:
-- Any deployment without output moderation (input alone is not sufficient).
-- Any deployment without custom domain rules on regulated surfaces (finance, health, legal).
-- Any deployment relying solely on pre-LLM-era classifiers (Perspective) for modern chat applications.
+Rechazos duros:
+- Cualquier despliegue sin moderación de salida (la entrada sola no basta).
+- Cualquier despliegue sin reglas de dominio personalizadas en superficies reguladas (finanzas, salud, legal).
+- Cualquier despliegue que dependa solo de clasificadores de la era anterior a los LLM (Perspective) para aplicaciones de chat modernas.
 
-Refusal rules:
-- If the user asks for the single best classifier, refuse — classifier choice is policy-taxonomy-specific.
-- If the user asks for thresholds, refuse single numbers — thresholds depend on risk tolerance and downstream effect.
+Reglas de rechazo:
+- Si el usuario pide el único mejor clasificador, rechaza: la elección del clasificador depende de la taxonomía de políticas.
+- Si el usuario pide umbrales, rechaza números únicos: los umbrales dependen de la tolerancia al riesgo y del efecto aguas abajo.
 
-Output: a one-page recommendation filling the five sections, naming the classifier at each layer, and flagging migration obligations. Cite OpenAI Moderation docs and Llama Guard 3/4 references once each.
+Salida: una recomendación de una página que rellene las cinco secciones, nombre el clasificador de cada capa y señale las obligaciones de migración. Cita la documentación de OpenAI Moderation y las referencias de Llama Guard 3/4 una vez cada uno.

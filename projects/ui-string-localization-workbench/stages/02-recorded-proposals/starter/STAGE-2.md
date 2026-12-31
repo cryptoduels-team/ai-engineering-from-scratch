@@ -1,3 +1,3 @@
-# Generate bounded translation proposals
+# Genera propuestas de traducción acotadas
 
-Keep the main.ts implementation from the previous stage. Add the functions documented in ../stages/02-recorded-proposals/docs/en.md from the repository. The initial workspace already declares every public signature.
+Mantén la implementación de main.ts de la etapa anterior. Añade las funciones documentadas en ../stages/02-recorded-proposals/docs/en.md del repositorio. El espacio de trabajo inicial ya declara todas las firmas públicas.

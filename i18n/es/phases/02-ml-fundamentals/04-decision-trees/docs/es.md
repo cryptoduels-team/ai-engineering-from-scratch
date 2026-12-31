@@ -30,12 +30,12 @@ Un árbol de decisión particiona el espacio de características en regiones rec
 
 ```mermaid
 graph TD
-    A["Age < 30?"] -->|Yes| B["Income > 50k?"]
-    A -->|No| C["Credit Score > 700?"]
-    B -->|Yes| D["Approve"]
-    B -->|No| E["Deny"]
-    C -->|Yes| F["Approve"]
-    C -->|No| G["Deny"]
+    A["¿Edad < 30?"] -->|Sí| B["¿Ingresos > 50k?"]
+    A -->|No| C["¿Puntuación de crédito > 700?"]
+    B -->|Sí| D["Aprobar"]
+    B -->|No| E["Denegar"]
+    C -->|Sí| F["Aprobar"]
+    C -->|No| G["Denegar"]
 ```
 
 Cada nodo interno compara una característica con un umbral. Cada nodo hoja produce una predicción. Para clasificar un nuevo punto de datos, comienzas en la raíz y sigues las ramas hasta llegar a una hoja.
@@ -49,7 +49,7 @@ En cada nodo tenemos un conjunto de muestras. Queremos dividirlas de modo que lo
 **Impureza de Gini** mide la probabilidad de que una muestra elegida al azar sea mal clasificada si se etiquetara según la distribución de clases en ese nodo.
 
 ```math
-\text{Gini}(S) = 1 - \sum_k p_k^2 \quad \text{where } p_k \text{ is the proportion of class } k \text{ in set } S.
+\text{Gini}(S) = 1 - \sum_k p_k^2 \quad \text{donde } p_k \text{ es la proporción de la clase } k \text{ en el conjunto } S.
 ```
 
 Para un nodo puro (una sola clase), Gini = 0. Para una división binaria con clases 50/50, Gini = 0.5. Menor es mejor.
@@ -63,7 +63,7 @@ Gini = 1 - (0.6^2 + 0.4^2) = 1 - (0.36 + 0.16) = 0.48
 **Entropía** mide el contenido de información (desorden) en un nodo. Se cubre en la Fase 1, Lección 09.
 
 ```math
-\text{Entropy}(S) = -\sum_k p_k \log_2(p_k)
+\text{Entropía}(S) = -\sum_k p_k \log_2(p_k)
 ```
 
 Para un nodo puro, la entropía = 0. Para una división binaria 50/50, la entropía = 1.0. Menor es mejor.
@@ -81,8 +81,8 @@ Entropy = -(0.6 * log2(0.6) + 0.4 * log2(0.4))
 
 ```math
 \begin{aligned}
-& IG(S, \text{feature}, \text{threshold}) = \text{Impurity}(S) - \text{weighted\_avg}(\text{Impurity}(S_{\text{left}}), \text{Impurity}(S_{\text{right}})) \\[4pt]
-& \text{where the weights are the proportions of samples in each child.}
+& IG(S, \text{característica}, \text{umbral}) = \text{Impureza}(S) - \text{promedio\_ponderado}(\text{Impureza}(S_{\text{izq}}), \text{Impureza}(S_{\text{der}})) \\[4pt]
+& \text{donde los pesos son las proporciones de muestras en cada hijo.}
 \end{aligned}
 ```
 
@@ -125,7 +125,7 @@ Para regresión, la predicción de la hoja es la media de los valores objetivo e
 **Reducción de varianza** reemplaza a la ganancia de información:
 
 ```math
-VR(S, \text{feature}, \text{threshold}) = \text{Var}(S) - \text{weighted\_avg}(\text{Var}(S_{\text{left}}), \text{Var}(S_{\text{right}}))
+VR(S, \text{característica}, \text{umbral}) = \text{Var}(S) - \text{promedio\_ponderado}(\text{Var}(S_{\text{izq}}), \text{Var}(S_{\text{der}}))
 ```
 
 Elige la división que reduzca más la varianza. El árbol particiona el espacio de entrada en regiones y predice una constante (la media) en cada región.
@@ -136,15 +136,15 @@ Un solo árbol de decisión tiene alta varianza. Pequeños cambios en los datos 
 
 ```mermaid
 graph TD
-    D["Training Data"] --> B1["Bootstrap Sample 1"]
-    D --> B2["Bootstrap Sample 2"]
-    D --> B3["Bootstrap Sample 3"]
-    D --> BN["Bootstrap Sample N"]
-    B1 --> T1["Tree 1<br>(random feature subset)"]
-    B2 --> T2["Tree 2<br>(random feature subset)"]
-    B3 --> T3["Tree 3<br>(random feature subset)"]
-    BN --> TN["Tree N<br>(random feature subset)"]
-    T1 --> V["Aggregate Predictions<br>(majority vote or average)"]
+    D["Datos de entrenamiento"] --> B1["Muestra bootstrap 1"]
+    D --> B2["Muestra bootstrap 2"]
+    D --> B3["Muestra bootstrap 3"]
+    D --> BN["Muestra bootstrap N"]
+    B1 --> T1["Árbol 1<br>(subconjunto aleatorio de características)"]
+    B2 --> T2["Árbol 2<br>(subconjunto aleatorio de características)"]
+    B3 --> T3["Árbol 3<br>(subconjunto aleatorio de características)"]
+    BN --> TN["Árbol N<br>(subconjunto aleatorio de características)"]
+    T1 --> V["Agrega predicciones<br>(votación por mayoría o promedio)"]
     T2 --> V
     T3 --> V
     TN --> V
@@ -154,7 +154,7 @@ Dos fuentes de aleatoriedad hacen que los árboles sean diversos:
 
 **Bagging (bootstrap aggregating):** Cada árbol se entrena con una muestra bootstrap, una muestra aleatoria con reemplazo de los datos de entrenamiento. Aproximadamente el 63% de las muestras originales aparece en cada bootstrap (el resto son muestras out-of-bag que pueden usarse para validación).
 
-**Aleatorización de características:** En cada división, solo se considera un subconjunto aleatorio de características. Para clasificación, el valor por defecto es $\sqrt{n_{\text{features}}}$. Para regresión, $n_{\text{features}}/3$. Esto evita que todos los árboles se dividan en la misma característica dominante.
+**Aleatorización de características:** En cada división, solo se considera un subconjunto aleatorio de características. Para clasificación, el valor por defecto es $\sqrt{n_{\text{características}}}$. Para regresión, $n_{\text{características}}/3$. Esto evita que todos los árboles se dividan en la misma característica dominante.
 
 La idea clave: promediar muchos árboles decorrelacionados reduce la varianza sin aumentar el sesgo. Cada árbol individual puede ser mediocre. El ensamble es fuerte.
 
@@ -165,7 +165,7 @@ Los bosques aleatorios proporcionan de forma natural puntuaciones de importancia
 **Disminución media de la impureza (MDI):** Para cada característica, suma la reducción total de impureza en todos los árboles y todos los nodos donde esa característica se usa. Las características que producen mayores reducciones de impureza en divisiones tempranas son más importantes.
 
 ```math
-\text{importance}(\text{feature}_j) = \sum_{\text{nodes where feature}_j \text{ is used}} \frac{n_{\text{samples at node}}}{n_{\text{total samples}}} \cdot \text{impurity\_decrease}
+\text{importancia}(\text{característica}_j) = \sum_{\text{nodos donde se usa característica}_j} \frac{n_{\text{muestras en el nodo}}}{n_{\text{muestras totales}}} \cdot \text{reducción\_impureza}
 ```
 
 Esto es rápido (se calcula durante el entrenamiento) pero está sesgado hacia las características de alta cardinalidad y las características con muchos puntos de división posibles.
@@ -442,7 +442,7 @@ Esta lección produce `outputs/prompt-tree-interpreter.md` -- un prompt que inte
 
 1. Entrena un solo árbol de decisión en un conjunto de datos 2D con 3 clases. Traza manualmente las divisiones y dibuja las fronteras de decisión rectangulares. Compara las fronteras con max_depth=2 frente a max_depth=10.
 
-2. Implementa la división por reducción de varianza para árboles de regresión. Genera $y = \sin(x) + \text{noise}$ para 200 puntos y ajusta tu árbol de regresión. Grafica las predicciones constantes por tramos del árbol frente a la curva verdadera.
+2. Implementa la división por reducción de varianza para árboles de regresión. Genera $y = \sin(x) + \text{ruido}$ para 200 puntos y ajusta tu árbol de regresión. Grafica las predicciones constantes por tramos del árbol frente a la curva verdadera.
 
 3. Construye un bosque aleatorio con 1, 5, 10, 50 y 200 árboles. Grafica la exactitud de entrenamiento y la exactitud de prueba frente al número de árboles. Observa que la exactitud de prueba se estabiliza pero no disminuye (los bosques resisten el sobreajuste).
 

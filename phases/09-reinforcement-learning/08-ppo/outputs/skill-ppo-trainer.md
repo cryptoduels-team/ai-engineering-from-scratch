@@ -1,18 +1,18 @@
 ---
 name: ppo-trainer
-description: Produce a PPO training config and a diagnostic plan for a given environment.
+description: Produce una configuración de entrenamiento PPO y un plan de diagnóstico para un entorno dado.
 version: 1.0.0
 phase: 9
 lesson: 8
 tags: [rl, ppo, policy-gradient]
 ---
 
-Given an environment and training budget, output:
+Dados un entorno y un presupuesto de entrenamiento, genera:
 
-1. Rollout size. `N` envs × `T` steps.
-2. Update schedule. `K` epochs, minibatch size, LR schedule.
-3. Surrogate params. `ε` (clip), `c_v`, `c_e`, advantage normalization on.
-4. Advantage. GAE(`λ`) with explicit `γ` and `λ`.
-5. Diagnostics plan. KL, clip fraction, explained variance thresholds with alerts.
+1. Tamaño del rollout. `N` entornos × `T` pasos.
+2. Esquema de actualización. `K` épocas, tamaño de minilote, esquema de lr.
+3. Parámetros del sustituto. `ε` (recorte), `c_v`, `c_e`, normalización de ventaja activada.
+4. Ventaja. GAE(`λ`) con `γ` y `λ` explícitos.
+5. Plan de diagnósticos. Umbrales de KL, fracción de recorte y varianza explicada, con alertas.
 
-Refuse `K > 30` or `ε > 0.3` (unsafe trust region). Refuse any PPO run without advantage normalization or KL/clip monitoring. Flag clip fraction sustained above 0.4 as drift.
+Rechaza `K > 30` o `ε > 0.3` (región de confianza insegura). Rechaza cualquier ejecución de PPO sin normalización de ventaja o sin monitorización de KL/recorte. Marca una fracción de recorte sostenida por encima de 0.4 como deriva.

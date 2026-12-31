@@ -54,14 +54,14 @@ cg-paired-verdict
 
 ```mermaid
 flowchart TD
-    A[ExperimentResult candidate] --> N[normalise metrics]
-    B[ExperimentResult baseline] --> N
-    N --> I[direction aware improvement]
-    N --> T[paired t test]
-    I --> V[verdict path]
+    A[candidato ExperimentResult] --> N[normalizar métricas]
+    B[línea base ExperimentResult] --> N
+    N --> I[mejora según dirección]
+    N --> T[prueba t pareada]
+    I --> V[ruta de veredicto]
     T --> V
-    V --> O[Verdict record]
-    O --> Q[attach to hypothesis queue]
+    V --> O[Registro de veredicto]
+    O --> Q[vincular a la cola de hipótesis]
 ```
 
 El evaluador ejecuta tres cálculos independientes y los reúne en la ruta del veredicto. Cada cálculo es una función pura sin estado compartido.

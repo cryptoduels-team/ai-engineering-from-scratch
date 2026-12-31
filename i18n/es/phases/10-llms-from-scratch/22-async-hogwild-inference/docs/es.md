@@ -1,6 +1,6 @@
 # Inferencia asíncrona y Hogwild!
 
-> La decodificación especulativa (Fase 10 · 15) paraleliza tokens dentro de una misma secuencia. Los frameworks multiagente paralelizan entre secuencias completas, pero fuerzan coordinación explícita (votación, división en subtareas). Hogwild! Inference (Rodionov et al., arXiv:2504.06261) hace algo distinto: ejecutar N instancias del mismo LLM en paralelo contra una caché de clave-valor COMPARTIDA. Cada worker ve al instante los tokens generados por todos los demás workers. Los modelos de razonamiento modernos — QwQ, DeepSeek-R1 — pueden autorcoordinarse a través de esa caché compartida sin ningún fine-tuning. El enfoque es experimental, pero abre un eje completamente nuevo de paralelismo de inferencia que resulta ortogonal al spec decode. Esta lección implementa un simulador de Hogwild! con dos workers en Python de stdlib y explica por qué la colaboración mediante caché compartida emerge de las capacidades de razonamiento que el modelo ya posee.
+> La decodificación especulativa (Fase 10 · 15) paraleliza tokens dentro de una misma secuencia. Los frameworks multiagente paralelizan entre secuencias completas, pero fuerzan coordinación explícita (votación, división en subtareas). Hogwild! Inference (Rodionov et al., arXiv:2504.06261) hace algo distinto: ejecutar N instancias del mismo LLM en paralelo contra una caché de clave-valor COMPARTIDA. Cada worker ve al instante los tokens generados por todos los demás workers. Los modelos de razonamiento modernos — QwQ, DeepSeek-R1 — pueden autorcoordinarse a través de esa caché compartida sin ningún ajuste fino. El enfoque es experimental, pero abre un eje completamente nuevo de paralelismo de inferencia que resulta ortogonal al spec decode. Esta lección implementa un simulador de Hogwild! con dos workers en Python de stdlib y explica por qué la colaboración mediante caché compartida emerge de las capacidades de razonamiento que el modelo ya posee.
 
 **Type:** Build
 **Languages:** Python (stdlib), Rust
@@ -24,7 +24,7 @@ La pregunta obvia: ¿podemos paralelizar entre secuencias? ¿Ejecutar varias cop
 
 Trabajos previos: ensambles por votación (ejecutar N modelos y elegir la respuesta mayoritaria), tree-of-thought (ramificar caminos de razonamiento y recombinarlos) y frameworks multiagente (asignar a cada agente una subtarea y usar un coordinador). Todos ayudan en dominios de tarea concretos. Todos también introducen maquinaria de coordinación explícita — reglas de votación, lógica de ramificar-y-podar, protocolos de mensajería entre agentes.
 
-Hogwild! Inference adopta un enfoque distinto. N workers comparten una única caché KV. Cada worker ve inmediatamente los tokens generados por los demás workers, como si fueran su propio contexto. Los workers — sin ningún entrenamiento ni fine-tuning — descubren cómo dividir el trabajo. Los modelos de razonamiento modernos (QwQ, DeepSeek-R1, el modo de razonamiento de la familia Claude) pueden leer la caché compartida y decir cosas como "Veo que el worker 2 ya se encargó del caso base, así que trabajaré en el paso inductivo."
+Hogwild! Inference adopta un enfoque distinto. N workers comparten una única caché KV. Cada worker ve inmediatamente los tokens generados por los demás workers, como si fueran su propio contexto. Los workers — sin ningún entrenamiento ni ajuste fino — descubren cómo dividir el trabajo. Los modelos de razonamiento modernos (QwQ, DeepSeek-R1, el modo de razonamiento de la familia Claude) pueden leer la caché compartida y decir cosas como "Veo que el worker 2 ya se encargó del caso base, así que trabajaré en el paso inductivo."
 
 El speedup depende de la carga de trabajo y, a fecha de abril de 2026, es experimental. Pero la idea merece conocerse porque abre un nuevo eje de paralelismo de inferencia.
 
@@ -47,7 +47,7 @@ El paper de Hogwild! (Rodionov et al., 2025) reporta observaciones como:
 - Los workers se adaptan cuando un plan falla y proponen alternativas.
 - Cuando se les pide que comprueben si hay redundancia, la detectan y se reorientan.
 
-Nada de esto requiere fine-tuning. El comportamiento emergente proviene de las capacidades de razonamiento que el modelo ya posee.
+Nada de esto requiere ajuste fino. El comportamiento emergente proviene de las capacidades de razonamiento que el modelo ya posee.
 
 ### El nombre
 
@@ -180,7 +180,7 @@ Esta lección produce `outputs/skill-parallel-inference-router.md`. Dado un perf
 |------|----------------|------------------------|
 | Hogwild! | "Workers en paralelo, caché compartida" | N instancias del mismo LLM ejecutándose concurrentemente con una única caché KV compartida; coordinación emergente vía auto-prompting |
 | Caché KV compartida | "El medio de coordinación" | Un único buffer KV en crecimiento que todos los workers leen y escriben; permite visibilidad instantánea de los tokens entre workers |
-| Coordinación emergente | "Sin necesidad de entrenamiento" | Los LLM capaces de razonar pueden leer la caché compartida y dividir el trabajo sin ningún fine-tuning ni protocolo explícito |
+| Coordinación emergente | "Sin necesidad de entrenamiento" | Los LLM capaces de razonar pueden leer la caché compartida y dividir el trabajo sin ningún ajuste fino ni protocolo explícito |
 | Sobrecarga de coordinación (c) | "Tokens dedicados a orientarse" | El costo por worker de leer la caché extendida y decidir qué hacer; debe mantenerse pequeño frente al tiempo total de decodificación |
 | Fracción paralelizable (p) | "Lo que puede ejecutarse en paralelo" | Paralelismo a nivel de tarea: la fracción del trabajo total que no es intrínsecamente secuencial |
 | RoPE hace posible Hogwild! | "Las posiciones rotacionales son invariantes a desplazamientos" | Como las posiciones son rotaciones, escribir en una caché compartida no requiere recalcular los tokens anteriores |

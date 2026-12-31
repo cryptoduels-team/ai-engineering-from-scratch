@@ -2,10 +2,10 @@
 
 > Un breakpoint alcanzado es una observación sobre una sola ejecución de un solo build. Esta lección construye el harness que convierte esas observaciones en veredictos confirmados, refutados y no observados sobre las afirmaciones que hicieron las lecciones estáticas.
 
-**Type:** Build
-**Languages:** Python, TypeScript, C, ensamblador arm64, lenguaje de comandos de lldb
-**Prerequisites:** Fase 13 · 33 (desensamblado y flujo de control), Fase 13 · 35 (evidencia, confianza e incógnitas)
-**Time:** ~130 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript, C, ensamblador arm64, lenguaje de comandos de lldb
+**Prerrequisitos:** Fase 13 · 33 (desensamblado y flujo de control), Fase 13 · 35 (evidencia, confianza e incógnitas)
+**Tiempo:** ~130 minutos
 
 ## Objetivos de aprendizaje
 

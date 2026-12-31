@@ -2,10 +2,10 @@
 
 > Los modelos de audio-lenguaje de 2026 razonan sobre habla + sonido ambiental + música. Qwen2.5-Omni-7B iguala a GPT-4o Audio en MMAU-Pro. Audio Flamingo Next supera a Gemini 2.5 Pro en LongAudioBench. La brecha entre lo abierto y lo cerrado está esencialmente cerrada — salvo en las tareas multi-audio, donde todos rondan el azar.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 04 (ASR), Fase 12 · 03 (Modelos visión-lenguaje), Fase 7 · 10 (Transformers de audio)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 04 (ASR), Fase 12 · 03 (Modelos visión-lenguaje), Fase 7 · 10 (Transformers de audio)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -20,7 +20,7 @@ Un solo modelo que responde todas estas preguntas con un único prompt es un **m
 
 ## El concepto
 
-![Audio-language model: audio encoder + projector + LLM decoder](../assets/alm-architecture.svg)
+![Modelo de audio y lenguaje: codificador de audio, proyector y decodificador de un LLM](../assets/alm-architecture.svg)
 
 ### La plantilla de tres componentes
 

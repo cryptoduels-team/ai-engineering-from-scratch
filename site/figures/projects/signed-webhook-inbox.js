@@ -1,25 +1,25 @@
 (function () {
   "use strict";
   window.AIFSProjectFigures.register("pj-signed-webhook-inbox-1", {
-    title: "Raw bytes",
+    title: "Bytes crudos",
     steps: [
       {
-        label: "Inputs",
+        label: "Entradas",
         detail:
-          "A space changes signed input even when JSON meaning is unchanged.",
+          "Un espacio cambia la entrada firmada aunque el significado JSON no cambie.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
     caption:
-      "A space changes signed input even when JSON meaning is unchanged.",
+      "Un espacio cambia la entrada firmada aunque el significado JSON no cambie.",
     lab: {
       controls: [
         {
           key: "body",
-          label: "Raw JSON body",
+          label: "Cuerpo JSON crudo",
           type: "text",
           value: '{"eventId":"business-42"}',
         },
@@ -27,11 +27,11 @@
       calculate(v) {
         const bytes = new TextEncoder().encode(v.body);
         return {
-          summary: bytes.length + " exact bytes enter the signature",
+          summary: bytes.length + " bytes exactos entran a la firma",
           metrics: [
-            { label: "Bytes after one added space", value: bytes.length + 1 },
+            { label: "Bytes tras añadir un espacio", value: bytes.length + 1 },
           ],
-          columns: ["Input", "Byte count"],
+          columns: ["Entrada", "Conteo de bytes"],
           rows: [
             [v.body, bytes.length],
             [v.body + " ", bytes.length + 1],
@@ -41,23 +41,23 @@
     },
   });
   window.AIFSProjectFigures.register("pj-signed-webhook-inbox-2", {
-    title: "Timestamp window",
+    title: "Ventana de timestamp",
     steps: [
       {
-        label: "Inputs",
-        detail: "Bound old and future signatures with an inclusive interval.",
+        label: "Entradas",
+        detail: "Acota firmas viejas y futuras con un intervalo inclusivo.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Bound old and future signatures with an inclusive interval.",
+    caption: "Acota firmas viejas y futuras con un intervalo inclusivo.",
     lab: {
       controls: [
         {
           key: "age",
-          label: "Seconds since signature",
+          label: "Segundos desde la firma",
           type: "range",
           value: 300,
           min: 0,
@@ -66,7 +66,7 @@
         },
         {
           key: "window",
-          label: "Allowed skew seconds",
+          label: "Segundos de desviación permitidos",
           type: "range",
           value: 300,
           min: 0,
@@ -77,83 +77,83 @@
       calculate(v) {
         return {
           summary:
-            v.age <= v.window ? "Timestamp accepted" : "Timestamp rejected",
+            v.age <= v.window ? "Timestamp aceptado" : "Timestamp rechazado",
           metrics: [
             {
-              label: "Outside window seconds",
+              label: "Segundos fuera de la ventana",
               value: Math.max(0, v.age - v.window),
             },
           ],
           bars: [
-            { label: "Age", value: v.age, max: 600 },
-            { label: "Window", value: v.window, max: 600 },
+            { label: "Antigüedad", value: v.age, max: 600 },
+            { label: "Ventana", value: v.window, max: 600 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-signed-webhook-inbox-3", {
-    title: "Delivery identity",
+    title: "Identidad de entrega",
     steps: [
       {
-        label: "Inputs",
-        detail: "Transport retries share an ID and the exact same body.",
+        label: "Entradas",
+        detail: "Los reintentos de transporte comparten un ID y el mismo cuerpo exacto.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Transport retries share an ID and the exact same body.",
+    caption: "Los reintentos de transporte comparten un ID y el mismo cuerpo exacto.",
     lab: {
       controls: [
         {
           key: "first",
-          label: "Accepted ID",
+          label: "ID aceptado",
           type: "text",
           value: "delivery-1",
         },
         {
           key: "next",
-          label: "Incoming ID",
+          label: "ID entrante",
           type: "text",
           value: "delivery-1",
         },
-        { key: "body", label: "Incoming body", type: "text", value: "same" },
+        { key: "body", label: "Cuerpo entrante", type: "text", value: "same" },
       ],
       calculate(v) {
         return {
           summary:
             v.next !== v.first
-              ? "New transport delivery"
+              ? "Entrega de transporte nueva"
               : v.body === "same"
-                ? "Duplicate retry: reuse entry"
-                : "Identity conflict: reject",
+                ? "Reintento duplicado: reutiliza la entrada"
+                : "Conflicto de identidad: rechaza",
           metrics: [
-            { label: "New stored delivery", value: v.next !== v.first ? 1 : 0 },
+            { label: "Entrega nueva almacenada", value: v.next !== v.first ? 1 : 0 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-signed-webhook-inbox-4", {
-    title: "Explicit replay",
+    title: "Repetición explícita",
     steps: [
       {
-        label: "Inputs",
-        detail: "A new run is distinct from a new transport delivery.",
+        label: "Entradas",
+        detail: "Una ejecución nueva es distinta de una entrega de transporte nueva.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "A new run is distinct from a new transport delivery.",
+    caption: "Una ejecución nueva es distinta de una entrega de transporte nueva.",
     lab: {
       controls: [
         {
           key: "runs",
-          label: "Replay run IDs",
+          label: "IDs de ejecución de repetición",
           type: "text",
           value: "review-1,review-1,review-2",
         },
@@ -165,14 +165,14 @@
             .filter(Boolean),
           unique = [...new Set(runs)];
         return {
-          summary: unique.length + " processing receipts",
+          summary: unique.length + " recibos de procesamiento",
           metrics: [
             {
-              label: "Repeated runs reused",
+              label: "Ejecuciones repetidas reutilizadas",
               value: runs.length - unique.length,
             },
           ],
-          columns: ["Stored run ID"],
+          columns: ["ID de ejecución almacenado"],
           rows: unique.map((x) => [x]),
         };
       },

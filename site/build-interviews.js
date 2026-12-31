@@ -22,12 +22,9 @@ const THEME_SCRIPT = "(function(){var r=document.documentElement,s='';try{s=loca
 const HEAD_ASSETS = '<link rel="stylesheet" href="/style.css">\n<link rel="stylesheet" href="/code.css">\n<link rel="stylesheet" href="/interviews.css">';
 const BODY_ASSETS = '<script src="/header.js" defer></script>\n<script src="/code-copy.js" defer></script>\n<script src="/interviews.js" defer></script>';
 const FOOTER_LINKS = [['/interviews', 'Entrevistas'], ['/practice', 'Práctica'], ['/cheatsheets', 'Hojas de referencia'], ['/manuals', 'Manuales'], ['/catalog', 'Catálogo'], ['/roadmap', 'Hoja de ruta'], ['/glossary', 'Glosario'], ['/about', 'Acerca de']];
-const ROUND_LABELS = { screen: 'Screen', coding: 'Coding', 'take-home': 'Take-home', 'system-design': 'System design', 'design-review': 'Design review', debugging: 'Debugging', 'ml-depth': 'ML depth', 'ml-breadth': 'ML breadth', behavioral: 'Behavioral', customer: 'Customer' };
+const ROUND_LABELS = { screen: 'Filtro', coding: 'Programación', 'take-home': 'Ejercicio para casa', 'system-design': 'Diseño de sistemas', 'design-review': 'Revisión de diseño', debugging: 'Depuración', 'ml-depth': 'Profundidad de ML', 'ml-breadth': 'Amplitud de ML', behavioral: 'Comportamiento', customer: 'Cliente' };
 const { KIND_LABELS, LEVELS, SCENARIO_CARD } = bankLib;
-// Fork nativo ES: etiquetas de display en español; las de scripts/interviews/validate.js
-// alimentan los README EN del banco y no se tocan.
-const KIND_LABELS_ES = { concept: 'Concepto', tradeoff: 'Trade-off', design: 'Diseño', 'debug': 'Debug', 'code-reading': 'Lectura de código', estimate: 'Estimación', 'take-home': 'Ejercicio para casa', 'incident': 'Incidente' };
-const LEVELS_ES = { 1: 'Filtro', 2: 'Trabajo diario', 3: 'Senior', 4: 'Staff' };
+const KIND_LABELS_ES = { concept: 'Concepto', tradeoff: 'Ventajas e inconvenientes', design: 'Diseño', 'debug': 'Depuración', 'code-reading': 'Lectura de código', estimate: 'Estimación', 'take-home': 'Ejercicio para casa', 'incident': 'Incidente' };
 const LEVEL_KEYS = [1, 2, 3, 4];
 
 function escapeHtml(value) {
@@ -120,7 +117,7 @@ function kindChip(kind) {
 
 function footer() {
   const links = FOOTER_LINKS.map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join('');
-  return `<footer class="iv-site-foot"><nav class="footer-links" aria-label="Site">${links}</nav><p>Cada respuesta enlaza con la lección o sección de manual que la enseña. Cada número viene de un archivo del repositorio.</p></footer>`;
+  return `<footer class="iv-site-foot"><nav class="footer-links" aria-label="Sitio">${links}</nav><p>Cada respuesta enlaza con la lección o sección de manual que la enseña. Cada número viene de un archivo del repositorio.</p></footer>`;
 }
 
 function shell({ title, description, href, main, jsonLd, type = 'article' }, assets) {
@@ -156,7 +153,7 @@ ${assets.head}
 <script>${THEME_SCRIPT}</script>${ld}
 </head>
 <body class="iv-body">
-<a href="${href}#main" class="skip-link">Skip to content</a>
+<a href="${href}#main" class="skip-link">Saltar al contenido</a>
 ${SITE_HEADER}
 ${main}
 ${footer()}
@@ -168,7 +165,7 @@ ${assets.body}
 
 function crumbs(parts) {
   const items = parts.map(([href, label], index) => index === parts.length - 1 ? `<li aria-current="page">${escapeHtml(label)}</li>` : `<li><a href="${href}">${escapeHtml(label)}</a></li>`).join('');
-  return `<nav class="iv-crumbs" aria-label="Breadcrumb"><ol>${items}</ol></nav>`;
+  return `<nav class="iv-crumbs" aria-label="Ruta de navegación"><ol>${items}</ol></nav>`;
 }
 
 function levelMix(items) {
@@ -176,7 +173,7 @@ function levelMix(items) {
   const total = counts.reduce((sum, count) => sum + count, 0);
   const bar = total ? LEVEL_KEYS.map((level, index) => counts[index] ? `<span class="iv-mix-seg" data-level="${level}" style="flex-grow:${counts[index]}"></span>` : '').join('') : '<span class="iv-mix-seg iv-mix-empty"></span>';
   const label = LEVEL_KEYS.map((level, index) => `L${level} ${counts[index]}`).join(', ');
-  return `<div class="iv-mix" role="img" aria-label="Levels: ${label}"><span class="iv-mix-bar">${bar}</span><span class="iv-mix-legend">${LEVEL_KEYS.map((level, index) => `<span data-level="${level}"${counts[index] ? '' : ' class="iv-zero"'}>L${level}&nbsp;${counts[index]}</span>`).join('')}</span></div>`;
+  return `<div class="iv-mix" role="img" aria-label="Niveles: ${label}"><span class="iv-mix-bar">${bar}</span><span class="iv-mix-legend">${LEVEL_KEYS.map((level, index) => `<span data-level="${level}"${counts[index] ? '' : ' class="iv-zero"'}>L${level}&nbsp;${counts[index]}</span>`).join('')}</span></div>`;
 }
 
 function itemHref(item) {
@@ -200,25 +197,25 @@ function cardTile(card, built) {
   const search = [card.title, card.summary, group.title].concat(items.map(item => itemSearch(item, card))).join(' ').toLowerCase();
   const count = items.length;
   const name = count ? `<a href="${BASE}/${card.id}">${escapeHtml(card.title)}</a>` : escapeHtml(card.title);
-  const state = count ? `${count} ${count === 1 ? 'item' : 'items'}` : 'Coming soon';
+  const state = count ? `${count} ${count === 1 ? 'entrada' : 'entradas'}` : 'Próximamente';
   return `<li class="iv-card${count ? '' : ' iv-card-empty'}" data-card="${card.id}" data-group="${card.group}" data-roles="${escapeHtml(roles)}" data-search="${escapeHtml(search)}"><div class="iv-card-top"><span class="iv-kicker">${escapeHtml(group.title)}</span><span class="iv-card-count">${state}</span></div><h3 class="iv-card-name">${name}</h3><p class="iv-card-sum">${escapeHtml(card.summary)}</p>${levelMix(items)}<div class="iv-card-foot"><span class="iv-plan"><span class="iv-plan-bar" aria-hidden="true"><span style="width:${Math.min(100, Math.round((count / card.planned) * 100))}%"></span></span>${count} de ${card.planned} planeadas</span></div></li>`;
 }
 
 function roleChips(built) {
   const chips = built.roles.map(role => `<label class="iv-chip"><input type="radio" name="role" value="${role.id}"><span>${escapeHtml(role.title)}</span></label>`).join('');
-  return `<fieldset class="iv-filter iv-filter-roles"><legend>Role</legend><label class="iv-chip"><input type="radio" name="role" value="" checked><span>All roles</span></label>${chips}</fieldset>`;
+  return `<fieldset class="iv-filter iv-filter-roles"><legend>Rol</legend><label class="iv-chip"><input type="radio" name="role" value="" checked><span>Todos los roles</span></label>${chips}</fieldset>`;
 }
 
 function levelChips() {
   const chips = LEVEL_KEYS.map(level => `<label class="iv-chip"><input type="radio" name="level" value="${level}"><span>L${level} ${escapeHtml(LEVELS[level])}</span></label>`).join('');
-  return `<fieldset class="iv-filter"><legend>Level</legend><label class="iv-chip"><input type="radio" name="level" value="" checked><span>All</span></label>${chips}</fieldset>`;
+  return `<fieldset class="iv-filter"><legend>Nivel</legend><label class="iv-chip"><input type="radio" name="level" value="" checked><span>Todos</span></label>${chips}</fieldset>`;
 }
 
 function indexMain(built) {
   const total = built.items.length;
-  const stats = [[String(built.questions.length), built.questions.length === 1 ? 'question' : 'questions'], [String(built.scenarios.length), built.scenarios.length === 1 ? 'scenario' : 'scenarios'], [String(built.cards.length), 'cards'], [String(built.roles.length), 'role views']];
+  const stats = [[String(built.questions.length), built.questions.length === 1 ? 'pregunta' : 'preguntas'], [String(built.scenarios.length), built.scenarios.length === 1 ? 'escenario' : 'escenarios'], [String(built.cards.length), 'fichas'], [String(built.roles.length), 'vistas por rol']];
   const head = `<header class="iv-hero"><div class="iv-hero-copy"><p class="iv-kicker">AI Engineering from Scratch</p><h1>Entrevistas</h1><p class="iv-lede">Preguntas e incidentes medidos para entrevistas de ingeniería de IA. Resuelve cada pregunta primero y después abre la respuesta. Cada respuesta enlaza con la lección que la enseña, y cada número viene de una corrida que puedes leer en el repositorio.</p></div><dl class="iv-stats">${stats.map(([value, label]) => `<div><dt>${escapeHtml(label)}</dt><dd>${value}</dd></div>`).join('')}</dl></header>`;
-  const controls = `<form class="iv-controls" role="search" data-filters onsubmit="return false"><label class="iv-search"><span class="iv-visually-hidden">Busca en el banco</span><input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Busca: prefix cache, goodput, kv pool"></label>${levelChips()}${roleChips(built)}<p class="iv-count" aria-live="polite" data-count>${total} entradas en ${built.cards.length} cartas</p></form>`;
+  const controls = `<form class="iv-controls" role="search" data-filters onsubmit="return false"><label class="iv-search"><span class="iv-visually-hidden">Busca en el banco</span><input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Busca: prefix cache, goodput, kv pool"></label>${levelChips()}${roleChips(built)}<p class="iv-count" aria-live="polite" data-count>${total} entradas en ${built.cards.length} fichas</p></form>`;
   const groups = built.groups.map(group => {
     const cards = built.cards.filter(card => card.group === group.id);
     return `<section class="iv-group" data-group-section="${group.id}" data-group="${group.id}" aria-labelledby="g-${group.id}"><div class="iv-group-head"><h2 id="g-${group.id}">${escapeHtml(group.title)}</h2><p>${escapeHtml(group.summary)}</p></div><ul class="iv-grid">${cards.map(card => cardTile(card, built)).join('')}</ul></section>`;
@@ -239,8 +236,8 @@ function cardMain(card, built) {
   const items = built.byCard.get(card.id);
   const roles = built.roles.filter(role => role.cards.includes(card.id)).map(role => `<span class="iv-role">${escapeHtml(role.title)}</span>`).join('');
   const head = `<header class="iv-card-head" data-group="${card.group}">${crumbs([[BASE, 'Entrevistas'], [`${BASE}/${card.id}`, card.title]])}<p class="iv-kicker">${escapeHtml(group.title)}</p><h1>${escapeHtml(card.title)}</h1><p class="iv-lede">${escapeHtml(card.summary)}</p><div class="iv-card-facts"><span>${items.length} de ${card.planned} planeadas</span>${levelMix(items)}</div><p class="iv-roles"><span class="iv-roles-label">Roles</span>${roles}</p></header>`;
-  const controls = `<form class="iv-controls iv-controls-slim" data-filters onsubmit="return false">${levelChips()}<p class="iv-count" aria-live="polite" data-count>${items.length} items</p></form>`;
-  const list = `<ol class="iv-list" data-list>${items.map(item => itemRow(item, built, false)).join('')}</ol><p class="iv-empty" data-empty hidden>No item matches this level.</p>`;
+  const controls = `<form class="iv-controls iv-controls-slim" data-filters onsubmit="return false">${levelChips()}<p class="iv-count" aria-live="polite" data-count>${items.length} ${items.length === 1 ? 'entrada' : 'entradas'}</p></form>`;
+  const list = `<ol class="iv-list" data-list>${items.map(item => itemRow(item, built, false)).join('')}</ol><p class="iv-empty" data-empty hidden>Ninguna entrada coincide con este nivel.</p>`;
   return `<main id="main" class="iv-page iv-card-page" data-interviews-card="${card.id}">${head}${controls}${list}${sourceLinks(card, built.root)}</main>`;
 }
 
@@ -275,7 +272,7 @@ function pager(item, built) {
   const previous = list[index - 1];
   const next = list[index + 1];
   const card = built.cardMap.get(item.card);
-  return `<nav class="iv-pager" aria-label="Más de esta carta">${previous ? `<a href="${itemHref(previous)}" rel="prev"><span>Anterior</span>${escapeHtml(previous.data.title)}</a>` : '<span></span>'}<a class="iv-pager-up" href="${BASE}/${card.id}"><span>Carta</span>${escapeHtml(card.title)}</a>${next ? `<a href="${itemHref(next)}" rel="next"><span>Siguiente</span>${escapeHtml(next.data.title)}</a>` : '<span></span>'}</nav>`;
+  return `<nav class="iv-pager" aria-label="Más de esta ficha">${previous ? `<a href="${itemHref(previous)}" rel="prev"><span>Anterior</span>${escapeHtml(previous.data.title)}</a>` : '<span></span>'}<a class="iv-pager-up" href="${BASE}/${card.id}"><span>Carta</span>${escapeHtml(card.title)}</a>${next ? `<a href="${itemHref(next)}" rel="next"><span>Siguiente</span>${escapeHtml(next.data.title)}</a>` : '<span></span>'}</nav>`;
 }
 
 function rolesLine(item, built) {
@@ -304,8 +301,8 @@ function evidenceHtml(item, built) {
     const anchor = header.lines ? `#L${header.lines.replace('-', '-L')}` : '';
     const source = `<a href="${REPO}/blob/main/${header.source}${anchor}">${escapeHtml(header.source)}${header.lines ? `, lines ${escapeHtml(header.lines)}` : ''}</a>`;
     const wrap = evidence.listing.split('\n').some(line => line.length > 160) ? ' iv-ev-wrap' : '';
-    return `<section class="iv-ev${wrap}" data-step="${index + 1}" aria-labelledby="ev-${index + 1}"><div class="iv-ev-head"><span class="iv-ev-n">${index + 1}<span>/${total}</span></span><div><h3 id="ev-${index + 1}">${escapeHtml(entry.label)}</h3><p class="iv-ev-note">${escapeHtml(header.note)}</p></div></div>${renderCode(evidence.listing, header.lang, { label: `evidence/${entry.name}` })}<p class="iv-ev-src">Source: ${source}</p></section>`;
-  }).join('') + (total > 1 ? `<div class="iv-ev-next" data-ev-controls hidden><button class="iv-btn" type="button" data-ev-next>Show evidence 2 of ${total}</button><button class="iv-btn iv-btn-quiet" type="button" data-ev-all>Show all</button></div>` : '');
+    return `<section class="iv-ev${wrap}" data-step="${index + 1}" aria-labelledby="ev-${index + 1}"><div class="iv-ev-head"><span class="iv-ev-n">${index + 1}<span>/${total}</span></span><div><h3 id="ev-${index + 1}">${escapeHtml(entry.label)}</h3><p class="iv-ev-note">${escapeHtml(header.note)}</p></div></div>${renderCode(evidence.listing, header.lang, { label: `evidence/${entry.name}` })}<p class="iv-ev-src">Fuente: ${source}</p></section>`;
+  }).join('') + (total > 1 ? `<div class="iv-ev-next" data-ev-controls hidden><button class="iv-btn" type="button" data-ev-next>Mostrar evidencia 2 de ${total}</button><button class="iv-btn iv-btn-quiet" type="button" data-ev-all>Mostrar todo</button></div>` : '');
 }
 
 function scenarioMain(item, built) {
@@ -313,7 +310,7 @@ function scenarioMain(item, built) {
   const card = built.cardMap.get(item.card);
   const s = item.sections;
   const sys = item.data.system;
-  const spec = `<dl class="iv-spec"><div><dt>Engine</dt><dd>${escapeHtml(sys.version)}</dd></div><div><dt>Model</dt><dd>${escapeHtml(sys.model)}</dd></div><div><dt>Hardware</dt><dd>${escapeHtml(sys.hardware)}</dd></div></dl>`;
+  const spec = `<dl class="iv-spec"><div><dt>Motor</dt><dd>${escapeHtml(sys.version)}</dd></div><div><dt>Modelo</dt><dd>${escapeHtml(sys.model)}</dd></div><div><dt>Hardware</dt><dd>${escapeHtml(sys.hardware)}</dd></div></dl>`;
   const head = `<header class="iv-q-head" data-group="${card.group}">${crumbs([[BASE, 'Entrevistas'], [`${BASE}/${card.id}`, card.title], [itemHref(item), item.data.title]])}<p class="iv-kicker">Escenario</p><h1>${escapeHtml(item.data.title)}</h1>${metaRow(item)}${rolesLine(item, built)}${spec}</header>`;
   const situation = `<section class="iv-prompt" aria-labelledby="situation"><h2 id="situation" class="iv-label">Situación</h2><div class="iv-prompt-body">${renderMarkdown(s.Situation, item.file, root)}</div></section>`;
   const questions = `<section class="iv-section" aria-labelledby="questions"><h2 id="questions" class="iv-label">Preguntas</h2><ol class="iv-questions">${item.questions.map(question => `<li>${inline(question, item.file, root)}</li>`).join('')}</ol><p class="iv-try">Comprométete con una causa después de cada listado. Escríbela antes de leer el siguiente.</p></section>`;
@@ -337,7 +334,7 @@ function questionJsonLd(item, built) {
     learningResourceType: item.kind === 'scenario' ? 'Incident scenario' : 'Interview question',
     timeRequired: `PT${item.data.minutes}M`,
     keywords: item.data.tags.join(', '),
-    inLanguage: 'en',
+    inLanguage: 'es',
     isAccessibleForFree: true,
     about: card.title,
     hasPart: [{ '@type': 'Question', name: plainText(item.kind === 'scenario' ? s.Situation : item.parsed.preamble).slice(0, 500), acceptedAnswer: { '@type': 'Answer', text: accepted } }],
@@ -348,28 +345,30 @@ function questionJsonLd(item, built) {
 function itemMarkdown(item, built) {
   const card = built.cardMap.get(item.card);
   const s = item.sections;
-  const facts = [`Nivel ${item.data.level} (${LEVELS_ES[item.data.level]})`, KIND_LABELS_ES[item.data.kind] || KIND_LABELS[item.data.kind], `unos ${item.data.minutes} minutos`, `tarjeta: ${card.title}`];
+  const facts = [`Nivel ${item.data.level} (${LEVELS[item.data.level]})`, KIND_LABELS_ES[item.data.kind] || KIND_LABELS[item.data.kind], `unos ${item.data.minutes} minutos`, `ficha: ${card.title}`];
   const abs = text => rewriteLinks(text, item.file, built.root).replace(/\]\((\/[^)]*)\)/g, `](${ORIGIN}$1)`);
-  const lines = [`# ${item.data.title}`, '', `Canonical page: ${ORIGIN}${itemHref(item)}`, '', facts.join(' · '), ''];
+  const lines = [`# ${item.data.title}`, '', `Página canónica: ${ORIGIN}${itemHref(item)}`, '', facts.join(' · '), ''];
   if (item.kind === 'scenario') {
     const sys = item.data.system;
-    lines.push(`System: ${sys.version}, ${sys.model}, ${sys.hardware}.`, '');
-    for (const title of bankLib.SCENARIO_SECTIONS) {
+    lines.push(`Sistema: ${sys.version}, ${sys.model}, ${sys.hardware}.`, '');
+    for (const [section, title] of bankLib.SCENARIO_SECTIONS.entries()) {
       if (title === 'Evidence') {
-        lines.push('## Evidence', '');
+        lines.push(`## ${bankLib.SCENARIO_SECTIONS_ES[section]}`, '');
         item.evidenceOrder.forEach((entry, index) => {
           const evidence = item.evidence.find(file => file.name === entry.name);
-          lines.push(`### ${index + 1}. ${entry.label}`, '', `${evidence.header.note} Source: ${evidence.header.source}${evidence.header.lines ? `, lines ${evidence.header.lines}` : ''}.`, '', `\`\`\`${evidence.header.lang}`, evidence.listing, '```', '');
+          lines.push(`### ${index + 1}. ${entry.label}`, '', `${evidence.header.note} Fuente: ${evidence.header.source}${evidence.header.lines ? `, líneas ${evidence.header.lines}` : ''}.`, '', `\`\`\`${evidence.header.lang}`, evidence.listing, '```', '');
         });
         continue;
       }
-      lines.push(`## ${title}`, '', abs(s[title]), '');
+      lines.push(`## ${bankLib.SCENARIO_SECTIONS_ES[section]}`, '', abs(s[title]), '');
     }
   } else {
     lines.push(abs(item.parsed.preamble), '');
-    for (const title of bankLib.QUESTION_SECTIONS) lines.push(`## ${title}`, '', abs(s[title]), '');
+    for (const [section, title] of bankLib.QUESTION_SECTIONS.entries()) {
+      lines.push(`## ${bankLib.QUESTION_SECTIONS_ES[section]}`, '', abs(s[title]), '');
+    }
   }
-  lines.push(`[All interview cards](${ORIGIN}${BASE}) | [Curriculum index](${ORIGIN}/llms.txt)`, '');
+  lines.push(`[Todas las fichas de entrevista](${ORIGIN}${BASE}) | [Índice del curso](${ORIGIN}/llms.txt)`, '');
   return lines.join('\n');
 }
 
@@ -377,12 +376,12 @@ function cardMarkdown(card, built) {
   const items = built.byCard.get(card.id);
   const lines = [`# ${card.title}`, '', `Página canónica: ${ORIGIN}${BASE}/${card.id}`, '', card.summary, '', `${items.length} de ${card.planned} entradas planeadas.`, ''];
   for (const item of items) lines.push(`- [${item.data.title}](${ORIGIN}${itemHref(item)}) (nivel ${item.data.level}, ${(KIND_LABELS_ES[item.data.kind] || KIND_LABELS[item.data.kind]).toLowerCase()}, ${item.data.minutes} minutos)`);
-  lines.push('', `[All interview cards](${ORIGIN}${BASE})`, '');
+  lines.push('', `[Todas las fichas de entrevista](${ORIGIN}${BASE})`, '');
   return lines.join('\n');
 }
 
 function indexMarkdown(built) {
-  const lines = ['# Interview questions and scenarios for AI engineering', '', `Canonical page: ${ORIGIN}${BASE}`, '', `${built.questions.length} questions and ${built.scenarios.length} scenarios in ${built.cards.length} cards. Each answer links to the lesson or the manual section that teaches it, and each number comes from a measured run in the repository. Each item page returns Markdown with the answers when you send Accept: text/markdown.`];
+  const lines = ['# Preguntas de entrevista y escenarios para ingeniería de IA', '', `Página canónica: ${ORIGIN}${BASE}`, '', `${built.questions.length} preguntas y ${built.scenarios.length} escenarios en ${built.cards.length} fichas. Cada respuesta enlaza con la lección o la sección del manual que la explica. Las cifras proceden de mediciones realizadas en el repositorio. Para recibir las respuestas en Markdown, envía la cabecera Accept: text/markdown.`];
   for (const group of built.groups) {
     lines.push('', `## ${group.title}`, '', group.summary, '');
     for (const card of built.cards.filter(entry => entry.group === group.id)) {
@@ -392,7 +391,7 @@ function indexMarkdown(built) {
   }
   lines.push('', '## Roles', '');
   for (const role of built.roles) lines.push(`- ${role.title}: ${role.cards.map(id => built.cardMap.get(id).title).join(', ')}.`);
-  lines.push('', `[Curriculum index](${ORIGIN}/llms.txt)`, '');
+  lines.push('', `[Índice del curso](${ORIGIN}/llms.txt)`, '');
   return lines.join('\n');
 }
 
@@ -418,14 +417,17 @@ function loadBuilt(root) {
   return { root, groups: bank.groups, cards: bank.cards, roles: bank.roles, questions, scenarios, items, byCard, cardMap: new Map(bank.cards.map(card => [card.id, card])), groupMap: new Map(bank.groups.map(group => [group.id, group])) };
 }
 
-function buildInterviews({ root = REPO_ROOT, siteDir = __dirname } = {}) {
-  const built = loadBuilt(root);
+function loadSpanishMap(root) {
   // ES layer: this fork ships the bank in Spanish. Titles and summaries come from
   // i18n/es/site/interview-*.json ({english: spanish}); missing keys fall back to EN.
-  const esTitlesPath = path.join(__dirname, '..', 'i18n', 'es', 'site', 'interview-titles.json');
-  const esBankPath = path.join(__dirname, '..', 'i18n', 'es', 'site', 'interview-bank.json');
+  const esTitlesPath = path.join(root, 'i18n', 'es', 'site', 'interview-titles.json');
+  const esBankPath = path.join(root, 'i18n', 'es', 'site', 'interview-bank.json');
   const loadMap = filePath => (fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, 'utf8')) : {});
-  const ES = Object.assign(loadMap(esBankPath), loadMap(esTitlesPath));
+  return Object.assign(loadMap(esBankPath), loadMap(esTitlesPath));
+}
+
+function applySpanishLayer(built, root = REPO_ROOT) {
+  const ES = loadSpanishMap(root);
   const T = text => (ES[text] !== undefined ? ES[text] : text);
   for (const item of built.items) item.data.title = T(item.data.title);
   for (const card of built.cards) { card.title = T(card.title); card.summary = T(card.summary); }
@@ -433,11 +435,16 @@ function buildInterviews({ root = REPO_ROOT, siteDir = __dirname } = {}) {
   for (const role of built.roles) role.title = T(role.title);
   built.cardMap = new Map(built.cards.map(card => [card.id, card]));
   built.groupMap = new Map(built.groups.map(group => [group.id, group]));
+  return built;
+}
+
+function buildInterviews({ root = REPO_ROOT, siteDir = __dirname } = {}) {
+  const built = applySpanishLayer(loadBuilt(root), root);
   const assets = { head: versionHtml(HEAD_ASSETS, siteDir), body: versionHtml(BODY_ASSETS, siteDir) };
   const pages = [{
     file: 'index.html',
     href: BASE,
-    html: shell({ title: 'Preguntas de entrevista y escenarios - AI Engineering from Scratch', description: `${built.questions.length} preguntas de entrevista y ${built.scenarios.length} escenarios de incidentes medidos para roles de ingeniería de IA, en ${built.cards.length} cartas. Cada respuesta enlaza con la lección que la enseña.`, href: BASE, type: 'website', main: indexMain(built), jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Interview questions and scenarios', itemListElement: built.items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, url: ORIGIN + itemHref(item), name: item.data.title })) } }, assets),
+    html: shell({ title: 'Preguntas de entrevista y escenarios - AI Engineering from Scratch', description: `${built.questions.length} preguntas de entrevista y ${built.scenarios.length} escenarios de incidentes medidos para roles de ingeniería de IA, en ${built.cards.length} fichas. Cada respuesta enlaza con la lección que la enseña.`, href: BASE, type: 'website', main: indexMain(built), jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Preguntas de entrevista y escenarios', itemListElement: built.items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, url: ORIGIN + itemHref(item), name: item.data.title })) } }, assets),
   }];
   for (const card of built.cards) {
     const items = built.byCard.get(card.id);
@@ -541,7 +548,7 @@ function searchRecords(built) {
 }
 
 function interviewSearchRecords(root = REPO_ROOT) {
-  return searchRecords(loadBuilt(root));
+  return searchRecords(applySpanishLayer(loadBuilt(root), root));
 }
 
 async function main(argv) {
@@ -568,4 +575,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { buildInterviews, writeInterviews, checkInterviews, searchRecords, interviewSearchRecords, renderCode, renderMarkdown, siteUrl, visibleText, answerText, BASE, API_FILE };
+module.exports = { KIND_LABELS_ES, buildInterviews, writeInterviews, checkInterviews, searchRecords, interviewSearchRecords, renderCode, renderMarkdown, siteUrl, visibleText, answerText, BASE, API_FILE };

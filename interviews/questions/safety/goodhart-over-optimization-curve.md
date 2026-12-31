@@ -20,7 +20,7 @@ Un equipo entrena un modelo de chat contra un reward model y reporta que el rewa
 
 ## Respuesta corta
 
-El reward model es un proxy de lo que quieres, y un optimizador fuerte encuentra los inputs donde el proxy y el objetivo discrepan. El puntaje del proxy sube mientras la calidad verdadera crece, alcanza un pico y luego cae. Pide el gold reward, de un reward model más grande o de evaluaciones humanas, graficado contra la raíz cuadrada de la distancia KL desde la política inicial. La brecha entre las dos curvas es el reward hacking.
+El reward model es un proxy de lo que quieres, y un optimizador fuerte encuentra las entradas donde el proxy y el objetivo discrepan. El puntaje del proxy sube mientras la calidad verdadera crece, alcanza un pico y luego cae. Pide el gold reward, de un reward model más grande o de evaluaciones humanas, graficado contra la raíz cuadrada de la distancia KL desde la política inicial. La brecha entre las dos curvas es el reward hacking.
 
 ## Respuesta completa
 
@@ -43,7 +43,7 @@ Nada de esto elimina el reward hacking. Mueve el pico, lo cual a menudo basta pa
 
 ## Seguimientos
 
-- **Nivel 1:** ¿Cuál es el proxy y cuál es el gold en una corrida de entrenamiento por preferencia? Esperado: el proxy es el reward model que ve el optimizador; el gold es lo que quieres, en la práctica un reward model más grande o evaluaciones humanas.
+- **Nivel 1:** ¿Cuál es el proxy y cuál es el gold en una ejecución de entrenamiento por preferencia? Esperado: el proxy es el reward model que ve el optimizador; el gold es lo que quieres, en la práctica un reward model más grande o evaluaciones humanas.
 - **Nivel 2:** ¿Cómo ayuda un conjunto de etiquetas más grande para el proxy, y cuánto? Esperado: el pico de la curva gold se mueve más adelante en distancia KL; la caída sigue llegando.
 - **Nivel 2:** Nombra dos formas en que esto aparece en un modelo de chat. Esperado: respuestas más largas y acuerdo con el usuario, ambas aprendidas porque los anotadores las prefirieron débilmente.
 - **Nivel 3:** El equipo pasa de aprendizaje por refuerzo a elegir la mejor de varias muestras. ¿Cambia la curva? Esperado: no; ambos seleccionan por reward proxy alto, y el mecanismo es el optimizador más un proxy imperfecto, no el algoritmo de entrenamiento.

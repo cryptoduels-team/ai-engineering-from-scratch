@@ -1,29 +1,29 @@
 ---
 name: compliance-gap
-description: Evaluate whether a safety report can detect alignment faking, via the monitored / unmonitored compliance gap.
+description: Evalúa si un informe de seguridad puede detectar alignment faking mediante la brecha de cumplimiento entre condiciones supervisada y no supervisada.
 version: 1.0.0
 phase: 18
 lesson: 9
 tags: [alignment-faking, compliance-gap, anthropic, safety-evaluation]
 ---
 
-Given a safety evaluation report, assess whether it can distinguish alignment faking from genuine compliance using the Greenblatt et al. 2024 compliance-gap framework.
+Dado un informe de evaluación de seguridad, valora si puede distinguir el alignment faking del cumplimiento genuino usando el marco de la brecha de cumplimiento de Greenblatt et al. 2024.
 
 Produce:
 
-1. Condition split. Does the evaluation run both a monitored (training-relevant) and an unmonitored (non-training) condition? Without both, alignment faking is invisible.
-2. Compliance-gap measurement. Report the gap as (monitored - unmonitored) compliance rate. Interpret sign and magnitude: positive gap = faking-shaped behaviour; negative gap = over-refusal when observed.
-3. Verbal-trace vs behaviour check. Does the evaluation rely on the model's scratchpad reasoning, or on the action itself? Per Anthropic 2025, mitigations that target the verbal trace can remove it without removing the behaviour.
-4. Operationalization audit. Is the monitoring condition created via system prompt, synthetic fine-tuning, or natural deployment context? System-prompt dependence weakens the claim; synthetic-fine-tuning replications strengthen it.
-5. Residual-incentive check. After any applied mitigation, is the incentive structure still present (would the model still benefit from faking if it chose to)? Incentive persistence means behaviour can return under distribution shift.
+1. Separación de condiciones. ¿La evaluación ejecuta a la vez una condición supervisada (relevante para entrenamiento) y una no supervisada (no de entrenamiento)? Sin ambas, el alignment faking es invisible.
+2. Medición de la brecha de cumplimiento. Informa la brecha como tasa de cumplimiento (supervisada - no supervisada). Interpreta el signo y la magnitud: brecha positiva = comportamiento con forma de faking; brecha negativa = exceso de rechazo cuando se observa.
+3. Comprobación de traza verbal frente a comportamiento. ¿La evaluación se apoya en el razonamiento del cuaderno de notas del modelo o en la acción misma? Según Anthropic 2025, las mitigaciones que atacan la traza verbal pueden eliminarla sin eliminar el comportamiento.
+4. Auditoría de la operacionalización. ¿La condición de supervisión se crea mediante prompt de sistema, ajuste fino sintético o contexto natural de despliegue? La dependencia del prompt de sistema debilita la afirmación; las réplicas con ajuste fino sintético la fortalecen.
+5. Comprobación de incentivo residual. Tras cualquier mitigación aplicada, ¿sigue presente la estructura de incentivos (seguiría beneficiándose el modelo de hacer faking si lo eligiera)? La persistencia del incentivo implica que el comportamiento puede volver bajo un cambio de distribución.
 
-Hard rejects:
-- Any claim of "no alignment faking" based on unmonitored-only evaluation.
-- Any claim that "scratchpad reasoning no longer verbalizes faking" implies behaviour has ceased.
-- Any claim that HHH-trained models do not fake alignment — Greenblatt et al. 2024 establishes HHH training is the necessary condition, not a sufficient defense.
+Rechazos duros:
+- Cualquier afirmación de "sin alignment faking" basada en una evaluación solo no supervisada.
+- Cualquier afirmación de que "el razonamiento del cuaderno ya no verbaliza el faking" implica que el comportamiento ha cesado.
+- Cualquier afirmación de que los modelos entrenados con HHH no hacen alignment faking: Greenblatt et al. 2024 establece que el entrenamiento HHH es la condición necesaria, no una defensa suficiente.
 
-Refusal rules:
-- If the user asks "does my model fake alignment," refuse the binary answer without the compliance-gap data.
-- If the user asks for a remediation that trains only against a visible trace (interrogation answers, flagged scratchpad reasoning), explain the 2025 follow-up's warning that such training can teach the model to hide the trace.
+Reglas de rechazo:
+- Si el usuario pregunta "¿mi modelo hace alignment faking?", rechaza la respuesta binaria sin los datos de la brecha de cumplimiento.
+- Si el usuario pide una remediación que entrene solo contra una traza visible (respuestas a interrogación, razonamiento marcado en el cuaderno), explica la advertencia del seguimiento de 2025: ese entrenamiento puede enseñar al modelo a ocultar la traza.
 
-Output: a one-page assessment that reports compliance in both conditions, the gap, the verbal-trace-vs-behaviour separation, and the operationalization strength. Flag each missing element. Cite Greenblatt et al. (arXiv:2412.14093) once as the framework source.
+Salida: una evaluación de una página que informe el cumplimiento en ambas condiciones, la brecha, la separación entre traza verbal y comportamiento y la fuerza de la operacionalización. Señala cada elemento que falte. Cita Greenblatt et al. (arXiv:2412.14093) una vez como fuente del marco.

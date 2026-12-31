@@ -1,8 +1,8 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Pass {train,test} records to the CLI, or {records} with --split 0.25 --seed experiment-1. Add --check in CI to return exit 2 when the split is unusable.
+Pasa los registros {train,test} a la CLI, o {records} con --split 0.25 --seed experiment-1. Agrega --check en CI para devolver el código de salida 2 cuando la partición no sea usable.
 
-Normalization finds exact normalized copies, not paraphrases. Stable group hashing does not guarantee balanced classes or time-aware evaluation. Source text remains present in exported partitions.
+La normalización encuentra copias normalizadas exactas, no paráfrasis. El hash estable de grupos no garantiza clases balanceadas ni una evaluación respetuosa del tiempo. El texto fuente permanece presente en las particiones exportadas.
 
 ### main.py
 
@@ -14,4 +14,4 @@ def split_groups(records, test_fraction=0.2, seed='course')
 def summarize(train, test)
 ```
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No sustituyas las importaciones del aprendiz por importaciones de la solución de referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

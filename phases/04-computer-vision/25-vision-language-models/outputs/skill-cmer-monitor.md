@@ -1,31 +1,31 @@
 ---
 name: skill-cmer-monitor
-description: Instrument a production VLM endpoint with Cross-Modal Error Rate monitoring, dashboards, and alerts
+description: Instrumenta un endpoint VLM en producción con monitorización de la tasa de error entre modalidades, paneles y alertas
 version: 1.0.0
 phase: 4
 lesson: 25
 tags: [vlm, production, monitoring, hallucination]
 ---
 
-# CMER Monitor
+# Monitor CMER
 
-Treat cross-modal alignment as a first-class production KPI.
+Trata la alineación entre modalidades como un KPI de producción de primera clase.
 
-## When to use
+## Cuándo usarlo
 
-- Deploying any VLM endpoint that produces text grounded on images.
-- Investigating reports of hallucinated responses.
-- Tracking whether an input distribution shift degrades model grounding.
+- Desplegar cualquier endpoint VLM que produzca texto anclado en imágenes.
+- Investigar informes de respuestas alucinadas.
+- Seguir si un cambio en la distribución de entrada degrada el anclaje del modelo.
 
-## Inputs
+## Entradas
 
-- `vlm_output`: generated text.
-- `text_confidence`: mean per-token probability after softmax, in `[0, 1]`. Compute as `exp(mean(log_probs))`. Do not pass raw logits; raw logits are unbounded and `conf_threshold` assumes a probability.
-- `image_embedding`: CLIP-family embedding of the image (DINOv3, SigLIP, CLIP).
-- `text_embedding`: CLIP-family embedding of the generated text.
-- Optional `prompt_type`: label for grouping (vqa / ocr / captioning / agent).
+- `vlm_output`: texto generado.
+- `text_confidence`: probabilidad media por token tras softmax, en `[0, 1]`. Se calcula como `exp(mean(log_probs))`. No pases logits crudos; los logits crudos no están acotados y `conf_threshold` asume una probabilidad.
+- `image_embedding`: incrustación de la imagen de la familia CLIP (DINOv3, SigLIP, CLIP).
+- `text_embedding`: incrustación del texto generado de la familia CLIP.
+- Opcional `prompt_type`: etiqueta para agrupar (vqa / ocr / captioning / agent).
 
-## Per-request computation
+## Cálculo por petición
 
 ```python
 import torch
@@ -40,42 +40,42 @@ def cmer_flag(image_emb, text_emb, text_conf, sim_thr=0.25, conf_thr=0.8):
     return {"sim": sim, "flagged": flagged}
 ```
 
-Embeddings are 1-D PyTorch tensors (`torch.float32`) from an independent CLIP-family encoder. If you use NumPy arrays, swap `.norm()` for `np.linalg.norm(...)` and cast the output accordingly.
+Las incrustaciones son tensores 1-D de PyTorch (`torch.float32`) de un codificador independiente de la familia CLIP. Si usas arrays de NumPy, cambia `.norm()` por `np.linalg.norm(...)` y convierte la salida en consecuencia.
 
-Store `sim`, `text_conf`, `flagged`, `prompt_type`, `timestamp`, `model_version`, `request_id` to your monitoring pipeline (Prometheus, DataDog, OpenTelemetry).
+Almacena `sim`, `text_conf`, `flagged`, `prompt_type`, `timestamp`, `model_version`, `request_id` en tu pipeline de monitorización (Prometheus, DataDog, OpenTelemetry).
 
-## Aggregate metric
+## Métrica agregada
 
 ```
 CMER = (flagged requests in window) / (total requests in window)
 ```
 
-Report per endpoint, per prompt_type, per model version.
+Informa por endpoint, por prompt_type y por versión de modelo.
 
-## Alert thresholds
+## Umbrales de alerta
 
-- Baseline CMER: establish over 7 days of normal traffic.
-- Warning: CMER >= 1.5x baseline for 1 hour.
-- Critical: CMER >= 2x baseline for 30 minutes or > 15% absolute for any window.
+- CMER de línea base: establécelo con 7 días de tráfico normal.
+- Aviso: CMER >= 1.5x la línea base durante 1 hora.
+- Crítico: CMER >= 2x la línea base durante 30 minutos o > 15 % absoluto en cualquier ventana.
 
-## Dashboard panels
+## Paneles del cuadro de mando
 
-1. CMER over time (5-minute bucket, 7-day window).
-2. CMER by prompt_type (stacked bar).
-3. Distribution of `sim` per hour (histogram).
-4. Top hallucinated outputs (sample 20 flagged responses per day for human review).
+1. CMER a lo largo del tiempo (cubo de 5 minutos, ventana de 7 días).
+2. CMER por prompt_type (barras apiladas).
+3. Distribución de `sim` por hora (histograma).
+4. Principales salidas alucinadas (muestro de 20 respuestas marcadas por día para revisión humana).
 
-## Actions when CMER spikes
+## Acciones cuando el CMER sube
 
-1. Sample the flagged requests.
-2. Verify the model version has not changed inadvertently.
-3. Check the input distribution (new file format? new image source? compressed differently?).
-4. Route the affected traffic to human review until the spike resolves.
-5. If the spike is persistent, fine-tune or replace the model; do not suppress the alert.
+1. Muestrea las peticiones marcadas.
+2. Verifica que la versión del modelo no haya cambiado inadvertidamente.
+3. Comprueba la distribución de entrada (¿formato de archivo nuevo?, ¿fuente de imagen nueva?, ¿comprimida de otro modo?).
+4. Desvía el tráfico afectado a revisión humana hasta que se resuelva el pico.
+5. Si el pico es persistente, ajusta finamente o sustituye el modelo; no silencies la alerta.
 
-## Rules
+## Reglas
 
-- Never compute CMER using the VLM's own embeddings; use an independent encoder (DINOv3, SigLIP, or CLIP-L/14). Otherwise you are measuring the model's self-consistency, not alignment.
-- Always log the raw `sim` value, not just the `flagged` bit; distribution shifts show up in the lower quartile before the flag rate changes.
-- Do not ship a VLM endpoint without CMER monitoring; hallucinations are the dominant production failure mode and silent without this metric.
-- For sensitive domains (medical, legal, financial), raise `sim_threshold` to 0.35 or higher; the flag condition is `sim < sim_threshold`, so a higher threshold catches more outputs as potentially ungrounded — the right default for high-stakes use.
+- Nunca calcules el CMER con las incrustaciones del propio VLM; usa un codificador independiente (DINOv3, SigLIP o CLIP-L/14). Si no, estás midiendo la autoconsistencia del modelo, no la alineación.
+- Registra siempre el valor crudo de `sim`, no solo el bit `flagged`; los cambios de distribución se ven en el cuartil inferior antes de que cambie la tasa de marcado.
+- No despliegues un endpoint VLM sin monitorización CMER; las alucinaciones son el modo de fallo dominante en producción y son silenciosas sin esta métrica.
+- Para dominios sensibles (médico, legal, financiero), sube `sim_threshold` a 0.35 o más; la condición de marcado es `sim < sim_threshold`, así que un umbral más alto marca más salidas como potencialmente sin anclaje: el valor por defecto correcto para uso de alto riesgo.

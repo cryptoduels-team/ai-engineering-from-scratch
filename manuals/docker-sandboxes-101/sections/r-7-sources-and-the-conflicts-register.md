@@ -1,6 +1,6 @@
 # Fuentes y el registro de conflictos
 
-> Dos árboles de ayuda, un schema, una especificación de kits, las docs vendorizadas, las release notes y un kit de captura, con un veredicto para cada conflicto que toca una sección.
+> Dos árboles de ayuda, un schema, una especificación de kits, docs vendorizadas, release notes y un kit de captura, con un veredicto por conflicto.
 
 El pin es sbx 0.47.0 y docker-agent 1.149.0. El schema del agent file está en la versión 16, y la Sandbox Kit Spec en el milestone v3.0.0-m.8. La fecha del pin es 2026-10-07, y los hechos se verificaron el 2026-10-08. Cada archivo nombrado abajo está [vendorizado en el repositorio](manuals/docker-sandboxes-101/research/sources), y [su README](manuals/docker-sandboxes-101/research/sources/README.md) registra su origen, commit, conteo de líneas y licencia.
 
@@ -64,7 +64,7 @@ El texto de ayuda de sbx y las release notes son salida propietaria del programa
 | F, Offload | C100 |
 | G, Cloud Sandboxes | C102 |
 
-| Id | Kind | Qué no coincide | Veredicto |
+| Id | Tipo | Qué no coincide | Veredicto |
 |---|---|---|---|
 | C4 | charla vs docs | libkrun o Firecracker como VMM, contra un VMM escrito por Docker | Un VMM escrito por Docker, sobre Hypervisor.framework, WHP y KVM. libkrun queda sin verificar |
 | C7 | eliminado | API keys exportadas en el shell, contra el almacén de secretos desde v0.35.0 | Los secretos vienen del almacén de secretos. `-e KEY` es una variable simple, no un secreto |
@@ -89,7 +89,7 @@ El texto de ayuda de sbx y las release notes son salida propietaria del programa
 | C34 | comunidad vs docs | reglas de match de header para secretos personalizados, contra `--header` y `--format` solo en cloud | La request capturada en el receptor. `--header` y `--format` solo en cloud |
 | C35 | docs vs CLI | centinelas `proxy-managed`, contra `GHO_SBX_PROXY_MANAGED` y `docker-placeholder-value` | Los valores capturados |
 | C36 | docs vs docs | el cloud necesita 0.45.0, contra 0.45.1 | 0.45.1 |
-| C37 | sin documentar | el JSONL de audit necesita 0.39.0, contra nada que diga sobre suscripciones | Lo que guarda el directorio después de los runs |
+| C37 | sin documentar | el JSONL de audit necesita 0.39.0, contra nada que diga sobre suscripciones | Lo que guarda el directorio después de las ejecuciones |
 | C38 | eliminado | helpers `--command` relativos, contra un directorio temporal nuevo desde v0.46.0 | Rutas de helper absolutas fuera de los mounts writes |
 | C39 | eliminado | `-p` une ambos loopbacks, contra `tcp4` desde v0.42.0 | La regla de `tcp4` |
 | C40 | eliminado | kits de cualquier registry, contra `kit.allowedSources` desde v0.34.0 | El setting se cambia para un registry local y se muestra el error sin él |
@@ -112,7 +112,7 @@ El texto de ayuda de sbx y las release notes son salida propietaria del programa
 | C59 | renombrado | `--yolo` como la forma, contra `--safety autonomous` | `--safety autonomous`, con `--yolo` como su alias |
 | C60 | docs vs CLI | `--sandbox` necesita Desktop, contra `--sbx` en true por defecto | `--sbx=false` no tiene destino funcional en Desktop 4.80.0 o posterior |
 | C61 | docs vs docs | `docker/docker-agent-sbx-templates:latest`, contra `docker/sandbox-templates:docker-agent` | Dos imágenes para dos rutas de lanzamiento |
-| C62 | sin documentar | `--yolo` dentro de `--sandbox`, contra un default cortado | El modo queda desconocido en esta edición. El run se detuvo en "attempt to write a readonly database (1032)" antes de imprimir uno (`27-sandbox-run.txt`) |
+| C62 | sin documentar | `--yolo` dentro de `--sandbox`, contra un default cortado | El modo queda desconocido en esta edición. La ejecución se detuvo en "attempt to write a readonly database (1032)" antes de imprimir uno (`27-sandbox-run.txt`) |
 | C63 | docs vs CLI | `<data-dir>/session.db`, contra `session.db` en el directorio actual para `serve api` | Ambos defaults |
 | C64 | renombrado | `serve a2a -a` usa `root` por defecto, contra el primer agente del equipo | El texto de v1.149.0 |
 | C65 | docs vs CLI | `eval -c` como el conteo de CPUs y un juez Anthropic, contra 10 y `openai/gpt-5.6-terra` | 10 y `openai/gpt-5.6-terra` |

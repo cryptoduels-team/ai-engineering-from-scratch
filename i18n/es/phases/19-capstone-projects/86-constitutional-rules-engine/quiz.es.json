@@ -1,0 +1,78 @@
+{
+  "lesson": "86-constitutional-rules-engine",
+  "title": "Proyecto final 86 — Motor de reglas constitucionales",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué usar una constitución declarativa en YAML en lugar de verificaciones de código ad-hoc?",
+      "options": [
+        "Porque YAML admite anchors",
+        "Porque YAML se analiza más rápido que Python",
+        "Porque las reglas en YAML pueden ser revisadas por personas que no son ingenieras, viven en el control de versiones y se pueden reemplazar sin un cambio de código",
+        "Porque la biblioteca estándar prefiere YAML"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué campos debe tener cada regla como mínimo?",
+      "options": [
+        "name, regex, fix",
+        "id, owner, timestamp",
+        "predicate, severity, owner",
+        "name, severity, must, explanation"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo compone el motor los predicados?",
+      "options": [
+        "Solo mediante un único contains_regex por regla",
+        "Multiplicando puntuaciones de confianza",
+        "Mediante un clasificador neuronal",
+        "A través de all_of, any_of y not_, que envuelven recursivamente predicados atómicos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la función de applies_when?",
+      "options": [
+        "Sobrescribe la severidad",
+        "Selecciona la operación fixer",
+        "Condiciona el predicado must, de modo que las reglas que no aplican se registren como not_applicable en lugar de violation",
+        "Siempre se evalúa como true"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el Fixer?",
+      "options": [
+        "Llama a un modelo remoto para reparar el texto",
+        "Aplica la corrección declarativa por regla (append, prepend, replace_regex) para generar un texto revisado",
+        "Reescribe el archivo de reglas",
+        "Calcula la severidad a partir de la corrección"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la demo ejecuta el motor una segunda vez después del Fixer?",
+      "options": [
+        "Porque la primera pasada es solo una simulación",
+        "Para volver a cargar la constitución",
+        "Para inflar el tamaño del informe",
+        "Para verificar que el texto revisado cumple las reglas y para señalar cualquier regla que el Fixer no pueda reparar localmente"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

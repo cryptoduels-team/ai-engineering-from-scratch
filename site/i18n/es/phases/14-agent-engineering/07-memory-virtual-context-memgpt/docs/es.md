@@ -2,10 +2,10 @@
 
 > Las ventanas de contexto son finitas. Las conversaciones, los documentos y los rastros de herramientas no lo son. La solución es la memoria virtual de los sistemas operativos, reformulada: el contexto principal es la RAM, el almacén externo es el disco, y el agente pagina entre ambos. MemGPT (Packer et al., 2023) nombró el patrón; muchos sistemas de memoria en producción se construyen sobre él.
 
-**Type:** Build
-**Languages:** Python (biblioteca estándar), TypeScript
-**Prerequisites:** Fase 14 · 01 (Bucle del agente), Fase 14 · 06 (Uso de herramientas)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (biblioteca estándar), TypeScript
+**Prerrequisitos:** Fase 14 · 01 (Bucle del agente), Fase 14 · 06 (Uso de herramientas)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

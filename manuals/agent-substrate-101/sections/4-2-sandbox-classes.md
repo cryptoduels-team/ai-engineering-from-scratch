@@ -6,7 +6,7 @@ Un revisor de seguridad hace una pregunta sobre tu plataforma de agentes: ¿cada
 
 Al terminar esta sección puedes elegir una clase para un pool y comprobar que un nodo puede ejecutarla. También puedes nombrar los comportamientos que difieren entre las dos clases.
 
-La mayoría de las mediciones de este manual vienen de la clase `gvisor`. En el guest de servidor x86 también ejecutamos un actor de prueba en ambas clases, a 0, 200, y 500 MiB de memoria. Esta sección reporta esa comparación, y nombra los runs que vienen después.
+La mayoría de las mediciones de este manual vienen de la clase `gvisor`. En el guest de servidor x86 también ejecutamos un actor de prueba en ambas clases, a 0, 200, y 500 MiB de memoria. Esta sección reporta esa comparación, y nombra las ejecuciones que vienen después.
 
 ## Dos clases, un campo
 
@@ -18,7 +18,7 @@ Fijas la clase en `spec.sandboxClasses[0].name` del [WorkerPool](#s-workerpool).
 id: fig-4-2
 kind: comparison
 title: qué hay entre un actor y el nodo en cada clase de sandbox
-claim: Un actor gVisor comparte el kernel del nodo a través de un kernel en user space, y un actor microVM corre en su propio kernel guest bajo KVM.
+claim: Un actor gVisor comparte el kernel del nodo mediante un kernel en user space, y un actor microVM corre en su propio kernel guest bajo KVM.
 caption: Lee cada columna desde el nodo abajo hasta el actor arriba. El violeta es el lado del worker y el verde es el actor. Las dos líneas bajo cada columna son diferencias que encuentras en la práctica. De docs/reference/sandbox-classes.md en v1.0.0.
 ```
 
@@ -71,11 +71,11 @@ El ActorTemplate declara un límite de CPU y un límite de memoria para el actor
 
 **CPU.** Un actor gVisor con un límite de 500 o 1000 milicores ve 2 CPUs, y el kernel del nodo lo ralentiza a su cuota. Un actor microVM con 500 milicores arranca con 1 CPU virtual y recibe media CPU de tiempo del nodo. Un programa que dimensiona su pool de threads desde el conteo de CPU se comporta distinto en cada clase.
 
-**Memoria.** En `gvisor` el límite es la memoria que el sandbox puede usar. En `microvm` el límite es la RAM del guest, y el monitor de la máquina virtual necesita memoria extra encima. El worker cuenta ese overhead contra su capacidad, así que el mismo pool sostiene menos actores microVM de lo que sugieren los límites solos. En nuestro run el overhead fue de 7.6 MiB para un actor con un límite de 456 MiB.
+**Memoria.** En `gvisor` el límite es la memoria que el sandbox puede usar. En `microvm` el límite es la RAM del guest, y el monitor de la máquina virtual necesita memoria extra encima. El worker cuenta ese overhead contra su capacidad, así que el mismo pool sostiene menos actores microVM de lo que sugieren los límites solos. En nuestra ejecución el overhead fue de 7.6 MiB para un actor con un límite de 456 MiB.
 
 **Contenedores.** Un actor puede tener más de un contenedor. En `gvisor` un proceso Sentry ejecuta todos ellos, y un límite en un contenedor no tiene efecto. En `microvm` cada contenedor tiene su propio cgroup en el guest. Un contenedor que pasa su límite de memoria se mata solo, y los otros contenedores del actor continúan.
 
-Ese último comportamiento tiene un costo que otros reportaron. En el issue 3615, un contenedor en un actor microVM fue matado por memoria, y el actor se quedó `ACTOR_STATE_RUNNING` sin ninguna línea de log {{issue #3615}}. [Actor y sus siete estados](#s-actor-states) muestra el mismo silencio para un proceso que sale en `gvisor`, que sí medimos.
+Ese último comportamiento tiene un costo que otros reportaron. En el issue 3615, un contenedor en un actor microVM fue matado por memoria. El actor se quedó `ACTOR_STATE_RUNNING` sin ninguna línea de log {{issue #3615}}. [Actor y sus siete estados](#s-actor-states) muestra el mismo silencio para un proceso que sale en `gvisor`, que sí medimos.
 
 ## Un snapshot fija la clase
 
@@ -135,7 +135,7 @@ Un snapshot gVisor nombra las features de CPU como una cadena de bits. Un snapsh
 - **Un snapshot de memoria está ligado a más que la clase.** Registra la arquitectura de CPU, las features de CPU o el modelo de CPU, y el build exacto del sandbox. Un worker restaura memoria solo cuando su runtime es compatible.
 - **El resultado de una incompatibilidad es un arranque en frío.** Cuando ningún worker compatible tiene espacio, Substrate toma un snapshot del object store y restaura solo sus archivos. Usa otro worker de la misma clase. Los procesos vuelven a empezar, y el actor pierde lo que sostenía en memoria.
 
-El tercer punto es el que hay que planificar. Un pool que mezcla tipos de nodo con CPUs distintas, o un rollout de un build de sandbox nuevo, puede convertir un resume en un arranque en frío. [Placement](#s-placement) muestra dónde se toma esa decisión.
+El tercer punto es el que hay que planificar. Un pool que mezcla tipos de nodo con CPUs distintas puede convertir un resume en un arranque en frío. También un rollout de un build de sandbox nuevo. [Placement](#s-placement) muestra dónde se toma esa decisión.
 
 ## Qué reportaron otros sobre la paridad
 
@@ -176,7 +176,7 @@ caption: Cada punto es un resume desde el snapshot en el nodo, y cada línea une
 | 500 MiB | suspend, asíncrono | 1.17 s | 1.17 s |
 | 500 MiB | suspend, síncrono | 3.35 s | 3.59 s |
 
-**Medimos** ambas columnas en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con un nodo kind y el dataplane Envoy. Cada celda es una mediana. Cada tamaño tuvo 5 primeras llamadas, 10 resumes, 10 suspends asíncronos, y 5 suspends síncronos. La primera llamada y el resume se miden en el cliente, a través de `kubectl ate proxy`. Las 90 peticiones del run microVM devolvieron 200. Una petición a un actor en ejecución tomó 0.065 segundos en `microvm` y 0.064 segundos en `gvisor`.
+**Medimos** ambas columnas en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con un nodo kind y el dataplane Envoy. Cada celda es una mediana. Cada tamaño tuvo 5 primeras llamadas, 10 resumes, 10 suspends asíncronos, y 5 suspends síncronos. La primera llamada y el resume se miden en el cliente, a través de `kubectl ate proxy`. Las 90 peticiones de la ejecución microVM devolvieron 200. Una petición a un actor en ejecución tomó 0.065 segundos en `microvm` y 0.064 segundos en `gvisor`.
 
 La tabla tiene cuatro resultados:
 
@@ -224,9 +224,11 @@ Los reportes del issue tracker en la tabla de arriba también siguen siendo repo
 
 ## Nuestra posición
 
-Elige por la memoria que sostienen tus actores. Con actores pequeños, empieza con `gvisor`. Corre en cada nodo, restauró un actor pequeño 0.10 segundos más rápido, y su snapshot es tan grande como la memoria y no más. También es la clase que instala kagent.
+Elige por la memoria que sostienen tus actores. Con actores pequeños, empieza con `gvisor`. Corre en cada nodo y restauró un actor pequeño 0.10 segundos más rápido. Su snapshot es tan grande como la memoria y no más. También es la clase que instala kagent.
 
-Elige `microvm` en tres casos. Un revisor requiere virtualización por hardware entre inquilinos. Necesitas un límite por contenedor. O tus actores sostienen más de unos 200 MiB. En el tercer caso `microvm` restauró tan rápido o más rápido en nuestra máquina, y un actor nuevo de 500 MiB arrancó cuatro veces más rápido. Pagas con un tipo de nodo que tenga KVM y con 59 a 70 MiB de snapshot extra por actor.
+Elige `microvm` en tres casos. Un revisor requiere virtualización por hardware entre inquilinos. Necesitas un límite por contenedor. O tus actores sostienen más de unos 200 MiB.
+
+En el tercer caso `microvm` restauró tan rápido o más rápido en nuestra máquina. Un actor nuevo de 500 MiB arrancó cuatro veces más rápido. Pagas con un tipo de nodo que tenga KVM y con 59 a 70 MiB de snapshot extra por actor.
 
 Luego prueba tu propia carga. Los reportes de arriba dicen que las dos clases difieren en los casos que duelen: presión de memoria y muchos archivos pequeños.
 

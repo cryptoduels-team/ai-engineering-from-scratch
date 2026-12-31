@@ -1,57 +1,57 @@
-# Claim with a lease and version
+# Reserva el trabajo con un plazo de validez y un número de versión
 
-> The claim is the moment a worker acquires permission to act. Persist it before starting the work.
+> La reclamación es el momento en que un trabajador adquiere permiso para actuar. Persístela antes de empezar el trabajo.
 
-**Type:** Build
-**Languages:** Go
-**Prerequisites:** Complete stage 1; understand its exported types and failure contracts.
-**Stage:** 2 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Requisitos previos:** Completa la etapa 1; entiende sus tipos exportados y sus contratos de fallo.
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Reserve an execution window. Implement `stage2.go` in your initialized workspace. The supplied CLI calls your implementation; it does not import the reference solution.
+Reserva una ventana de ejecución. Implementa `stage2.go` en tu espacio de trabajo inicializado. La CLI provista llama a tu implementación; no importa la solución de referencia.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-Start with queued version 0, attempts 0. A claim at 100 ms for 10 ms with expected version 0 becomes running version 1, attempts 1, lease 110. The lease interval is [100,110): its right endpoint is excluded.
+Empieza con queued, versión 0, intentos 0. Una reclamación en 100 ms por 10 ms con versión esperada 0 pasa a running, versión 1, intentos 1, arrendamiento 110. El intervalo del arrendamiento es [100,110): su extremo derecho queda excluido.
 
-Two workers may read version 0. Only the first successful claim may proceed. Checking the expected version after changing the record would lose the evidence needed to reject the second worker. Validate state, expected version, attempt cap, clock and overflow before assigning any field.
+Dos trabajadores pueden leer la versión 0. Solo la primera reclamación que tiene éxito puede continuar. Comprobar la versión esperada después de cambiar el registro perdería la evidencia necesaria para rechazar al segundo trabajador. Valida el estado, la versión esperada, el tope de intentos, el reloj y el desbordamiento antes de asignar cualquier campo.
 
-`ClaimJob` is a pure in-memory transition. The supplied `ClaimNext` wrapper holds an operating-system file lock across load, transition and Save. Separate processes open the same `ledger.lock`; a crash releases the kernel lock. `jobs.json` is replaced while that stable lock file stays in place. Locking the renamed snapshot itself would let processes lock different file objects.
+`ClaimJob` es una transición pura en memoria. El envoltorio `ClaimNext` provisto mantiene un bloqueo de archivo del sistema operativo sobre la carga, la transición y el guardado. Los procesos separados abren el mismo `ledger.lock`; un fallo libera el bloqueo del kernel. `jobs.json` se reemplaza mientras ese archivo de bloqueo estable permanece en su sitio. Bloquear la instantánea renombrada dejaría que los procesos bloquearan objetos de archivo distintos.
 
-The attempt counter survives recovery. A job that crashes three times should remain visible as queued with attempts 3 when the cap is 3; silently clearing the counter would create an unlimited retry loop.
+El contador de intentos sobrevive a la recuperación. Un trabajo que falla tres veces debe seguir visible como queued con intentos 3 cuando el tope es 3; borrar el contador en silencio crearía un bucle de reintentos ilimitado.
 
 ```figure
 pj-durable-agent-jobs-2
 ```
 
-## Your contract
+## Tu contrato
 
 ```go
 func ClaimJob(j *Job, expected int, now, ttl int64, maxAttempts int) error
 ```
 
-Keep the public signature and errors in `types.go`. Rejected calls must preserve the caller's prior state. Read [the project API](../../../API.md) for the final artifact's file and process boundaries.
+Conserva la firma pública y los errores de `types.go`. Las llamadas rechazadas deben preservar el estado previo del llamador. Lee [la API del proyecto](../../../API.md) para conocer los límites de archivo y de proceso del artefacto final.
 
-## Implementation hint
+## Pista de implementación
 
-Write every rejection as an early return. Check `now > MaxInt64-ttl` before addition. Only then assign lease, version, attempt count and state.
+Escribe cada rechazo como un retorno temprano. Comprueba `now > MaxInt64-ttl` antes de la suma. Solo entonces asigna el arrendamiento, la versión, el número de intentos y el estado.
 
-## Verify your work
+## Comprueba tu trabajo
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py durable-agent-jobs --stage 2 --path /tmp/durable-agent-jobs-work --strict
 ```
 
-The grader exercises your selected workspace, including the earlier stages. Its reference mode is a separate instructor check and does not earn learner completion.
+El evaluador trabaja sobre el espacio de trabajo que seleccionas, incluidas las etapas anteriores. Su modo de referencia es una comprobación aparte para el instructor y no cuenta como finalización del aprendiz.
 
-## Investigate a failure
+## Investiga un fallo
 
-Predict the snapshot after two callers both supply expected 0. Then set maxAttempts 1 and reclaim the first attempt. Why does the next claim fail even though the state is queued?
+Predice la instantánea después de que dos llamadores envíen la versión esperada 0. Luego fija maxAttempts en 1 y reclama el primer intento. ¿Por qué falla la siguiente reclamación aunque el estado sea queued?
 
-## Sources and limits
+## Fuentes y limitaciones
 
-Study the standard-library [os package](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) and [Go pipelines guide](https://go.dev/blog/pipelines) as needed. These exercises and samples are original. Process recovery is demonstrated on one host; the README names the filesystem and evaluation limits you must preserve when adapting the artifact.
+Estudia el [paquete os](https://pkg.go.dev/os) de la biblioteca estándar, [context](https://pkg.go.dev/context) y la [guía de pipelines de Go](https://go.dev/blog/pipelines) según los necesites. Estos ejercicios y muestras son originales. La recuperación de procesos se demuestra en un solo host; el README nombra los límites de sistema de archivos y de evaluación que debes conservar al adaptar el artefacto.

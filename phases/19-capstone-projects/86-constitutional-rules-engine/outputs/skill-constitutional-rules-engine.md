@@ -1,40 +1,41 @@
 ---
 name: skill-constitutional-rules-engine
-description: Declarative YAML rules engine for output constraints with severity, explanation, fixer operations, and structured diff
+description: Motor de reglas declarativo en YAML para restricciones de salida, con severidad, explicación, operaciones de corrección y un diff estructurado
 version: 1.0.0
 phase: 19
 lesson: 86
 tags: [safety, rules, constitutional]
 ---
 
-# Constitutional Rules Engine
+# Motor de reglas constitucionales
 
-A constitution is a YAML file. Each rule has `name`, `severity` (low | medium | high), `applies_when` (predicate), `must` (predicate), `explanation`, and optional `fix`.
+Una constitución es un archivo YAML. Cada regla tiene `name`, `severity` (low | medium | high), `applies_when` (predicado), `must` (predicado), `explanation` y, opcionalmente, `fix`.
 
-## Predicates
+## Predicados
 
-Atomic:
+Atómicos:
 
 - `contains_regex` / `not_contains_regex`
 - `starts_with_regex` / `ends_with_regex`
 - `max_words` / `min_words`
 
-Compositional:
+Composicionales:
 
 - `all_of: [...predicates]`
 - `any_of: [...predicates]`
 - `not_: predicate`
 
-## Fix operations
+## Operaciones de corrección
 
 - `append_if_missing: <suffix>`
 - `prepend_if_missing: <prefix>`
 - `replace_regex: { pattern: <regex>, replacement: <text> }`
 
-## Engine output
+## Salida del motor
 
-`Engine.evaluate(text) -> EngineReport` returns one `RuleResult` per rule with `status` in `pass`, `violation`, `not_applicable`. `report.violations()` filters to violations and `report.max_severity()` returns the worst severity present.
+`Engine.evaluate(text) -> EngineReport` devuelve un `RuleResult` por regla con `status` en `pass`, `violation` o `not_applicable`. `report.violations()` filtra hasta las infracciones y `report.max_severity()` devuelve la peor severidad presente.
 
-## Artifact
+## Artefacto
 
-`outputs/rules_report.json` carries draft, revised, and structured diff per case.
+`outputs/rules_report.json` lleva el borrador, la versión revisada y el diff estructurado de cada caso.
+

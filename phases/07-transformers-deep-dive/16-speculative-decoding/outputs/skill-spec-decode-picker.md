@@ -1,55 +1,55 @@
 ---
 name: spec-decode-picker
-description: Pick a speculative decoding strategy (vanilla / Medusa / EAGLE / lookahead) and tuning parameters for a new LLM inference workload.
+description: Elige una estrategia de decodificación especulativa (vanilla / Medusa / EAGLE / lookahead) y parámetros de ajuste para una nueva carga de inferencia de LLM.
 version: 1.0.0
 phase: 7
 lesson: 16
 tags: [inference, decoding, latency, speculative, optimization]
 ---
 
-# Speculative Decoding Picker
+# Selector de decodificación especulativa
 
-Help an engineer choose between vanilla speculative, Medusa, EAGLE, or lookahead decoding, and tune `N` (draft length) for a specific workload.
+Ayuda a un ingeniero a elegir entre decodificación especulativa vanilla, Medusa, EAGLE o lookahead, y a ajustar `N` (longitud del borrador) para una carga de trabajo concreta.
 
-## Inputs to gather
+## Entradas a recopilar
 
-1. **Verifier model** — which LLM produces final output. Size matters (draft cost must be < verifier cost for speedup).
-2. **Workload type** — code, chat, structured output, summarization. Determines acceptance rate.
-3. **Sampling strategy** — greedy, low-T, high-T, beam. High-T sampling degrades acceptance.
-4. **Hardware target** — memory budget determines if you can fit a separate draft model.
-5. **Engineering budget** — Medusa and EAGLE need fine-tuning; vanilla and lookahead don't.
-6. **Latency target** — interactive chat (<500ms TTFT, <50ms per token) vs batch (throughput-first).
+1. **Modelo verificador**: qué LLM genera la salida final. El tamaño importa (el coste del borrador debe ser menor que el del verificador para ganar velocidad).
+2. **Tipo de carga**: código, chat, salida estructurada, resumen. Determina la tasa de aceptación.
+3. **Estrategia de muestreo**: greedy, T baja, T alta, haz. El muestreo con T alta degrada la aceptación.
+4. **Hardware objetivo**: el presupuesto de memoria determina si cabe un modelo borrador aparte.
+5. **Presupuesto de ingeniería**: Medusa y EAGLE requieren ajuste fino; vanilla y lookahead no.
+6. **Objetivo de latencia**: chat interactivo (<500 ms TTFT, <50 ms por token) frente a lote (rendimiento primero).
 
-## Decision rules
+## Reglas de decisión
 
-- **Quick start, no training**: vanilla draft with a same-family 1B–3B model. 2× typical.
-- **You can fine-tune**: EAGLE-2 or EAGLE-3 using the verifier's hidden states. 3–4× typical.
-- **You can fine-tune but can't run two models**: Medusa (extra heads on verifier). 2–3×.
-- **No training budget, no draft model available**: lookahead decoding. 1.3–1.6×.
-- **Batch-heavy serving**: continuous batching matters more; speculative gains diminish as batch grows because the verifier is already saturated.
-- **High temperature or stochastic sampling**: acceptance drops sharply. Consider lower N (2–3) or disabling.
-- **Structured output (JSON, code)**: acceptance is high. Push N to 7+ for max speedup.
+- **Inicio rápido, sin entrenamiento**: borrador vanilla con un modelo de 1000–3000 millones de la misma familia. 2× típico.
+- **Puedes hacer ajuste fino**: EAGLE-2 o EAGLE-3 usando los estados ocultos del verificador. 3–4× típico.
+- **Puedes hacer ajuste fino pero no ejecutar dos modelos**: Medusa (cabezas extra sobre el verificador). 2–3×.
+- **Sin presupuesto de entrenamiento y sin borrador disponible**: decodificación lookahead. 1,3–1,6×.
+- **Servicio con mucho lote**: el batching continuo importa más; las ganancias de la especulativa disminuyen a medida que crece el lote, porque el verificador ya está saturado.
+- **Temperatura alta o muestreo estocástico**: la aceptación cae en picado. Considera bajar N (2–3) o desactivarla.
+- **Salida estructurada (JSON, código)**: la aceptación es alta. Sube N a 7+ para la máxima velocidad.
 
-## Tuning
+## Ajuste
 
-- **N (draft length)**: start at 5. Measure acceptance. If α > 0.9, push to 7. If α < 0.6, drop to 3.
-- **Draft temperature**: match the verifier's temperature. Mismatched draft sampling loses α.
-- **Tree depth (EAGLE-2 / Medusa)**: 3–5 branches; wider trees help only at α > 0.8.
-- **Draft model size**: smallest that hits α > 0.7. A 1B draft for a 70B verifier is typical; don't go below the verifier's tokenizer / embedding compatibility.
+- **N (longitud del borrador)**: empieza en 5. Mide la aceptación. Si α > 0,9, sube a 7. Si α < 0,6, baja a 3.
+- **Temperatura del borrador**: iguala la temperatura del verificador. Un muestreo del borrador desajustado pierde α.
+- **Profundidad del árbol (EAGLE-2 / Medusa)**: 3–5 ramas; los árboles más anchos solo ayudan con α > 0,8.
+- **Tamaño del modelo borrador**: el más pequeño que alcance α > 0,7. Un borrador de 1000 millones para un verificador de 70 000 millones es lo típico; no bajes de la compatibilidad de tokenizador / embeddings del verificador.
 
-## Always flag
+## Marca siempre
 
-- Check that draft and verifier share the tokenizer. Different BPE splits break speculative guarantees.
-- Spec decoding interacts with continuous batching in vLLM: per-request speedup drops when the batch is already saturated.
-- EAGLE's hidden-state input requires verifier internals; not always exposed through HF APIs. Prefer vLLM or SGLang runtimes.
-- Medusa heads need a supervised fine-tune on the verifier's own outputs. Data-gathering step is often the dominant cost.
+- Comprueba que el borrador y el verificador comparten tokenizador. Distintas divisiones BPE rompen las garantías de la especulativa.
+- La decodificación especulativa interactúa con el batching continuo en vLLM: la ganancia por petición baja cuando el lote ya está saturado.
+- La entrada de estados ocultos de EAGLE requiere las tripas del verificador; no siempre están expuestas en las API de HF. Prefiere los runtimes vLLM o SGLang.
+- Las cabezas de Medusa necesitan un ajuste fino supervisado sobre las propias salidas del verificador. La recogida de datos suele ser el coste dominante.
 
-## Output format
+## Formato de salida
 
-Return:
+Devuelve:
 
-1. **Recommendation** — one strategy name and tuning parameters (e.g. "EAGLE-2, N=5, tree_depth=4").
-2. **Expected speedup** — with explicit α assumption.
-3. **Compatibility checks** — tokenizer match, runtime support, KV cache rollback support.
-4. **Fallback plan** — if the primary strategy underperforms, what to try next.
-5. **Measurement plan** — how to validate acceptance rate and speedup on a representative sample.
+1. **Recomendación**: nombre de una estrategia y parámetros de ajuste (p. ej. «EAGLE-2, N=5, tree_depth=4»).
+2. **Ganancia de velocidad esperada**: con el supuesto de α explícito.
+3. **Comprobaciones de compatibilidad**: coincidencia de tokenizador, soporte del runtime, soporte de rollback de la caché KV.
+4. **Plan alternativo**: si la estrategia principal rinde por debajo, qué probar después.
+5. **Plan de medición**: cómo validar la tasa de aceptación y la ganancia de velocidad sobre una muestra representativa.

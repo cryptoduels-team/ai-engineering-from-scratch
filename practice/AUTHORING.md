@@ -1,12 +1,12 @@
-# Writing a practice problem
+# Escribir un problema de práctica
 
-A practice problem asks the learner to write one small piece of code from a lesson: a loss, an update rule, an attention step, a parser. The learner writes it in the browser or on their own computer. The checks tell the learner which part is wrong and why.
+Un problema de práctica pide al aprendiz escribir un fragmento pequeño de código a partir de una lección: una pérdida, una regla de actualización, un paso de atención, un analizador. El aprendiz lo escribe en el navegador o en su propio ordenador. Las comprobaciones le indican qué parte está mal y por qué.
 
-Each problem comes from one lesson that builds the same code from scratch. The problem page links back to that lesson.
+Cada problema proviene de una lección que construye el mismo código desde cero. La página del problema enlaza de vuelta a esa lección.
 
-## Folder shape
+## Estructura de carpetas
 
-One folder holds one problem: `practice/<id>/`. The id is lower case words joined by hyphens.
+Una carpeta contiene un problema: `practice/<id>/`. El id son palabras en minúscula unidas por guiones.
 
 ```text
 practice/<id>/
@@ -22,7 +22,7 @@ practice/<id>/
   support.py       optional: data or helper code that the learner and the checks import
 ```
 
-The site shows `problem.md` and the starter on the page. It loads the checks and the hints when the learner runs the code. It loads `solution.py` and `notes.md` only after the learner passes every check.
+El sitio muestra `problem.md` y el código inicial en la página. Carga las comprobaciones y las pistas cuando el aprendiz ejecuta el código. Carga `solution.py` y `notes.md` solo después de que el aprendiz supera todas las comprobaciones.
 
 ## meta.json
 
@@ -45,85 +45,87 @@ The site shows `problem.md` and the starter on the page. It loads the checks and
 }
 ```
 
-| Key | Meaning |
+| Clave | Significado |
 |---|---|
-| `summary` | one sentence for the problem list, 160 characters or fewer |
-| `difficulty` | `easy`, `medium` or `hard` |
-| `tags` | 1 to 6 lower case hyphenated words |
-| `lesson` | the lesson that builds this code, `phases/NN-phase/MM-lesson` |
-| `cheatsheet` | the id of a file in `cheatsheets/` that covers the topic, or `null` |
-| `minutes` | the time that a learner who read the lesson needs, 3 to 120 |
-| `entry` | the functions or classes that the learner writes |
-| `collections` | ids from `practice/collections.json` |
-| `time_limit_s` | the limit for one full submit, 1 to 30 seconds |
-| `mutants` | one line for each file in `mutants/`: the bug that the file has |
-| `kind` | `implement`, `research`, `train` or `lab`. See the next section |
+| `summary` | una frase para la lista de problemas, de 160 caracteres como máximo |
+| `difficulty` | `easy`, `medium` o `hard` |
+| `tags` | de 1 a 6 palabras en minúscula unidas por guiones |
+| `lesson` | la lección que construye este código, `phases/NN-phase/MM-lesson` |
+| `cheatsheet` | el id de un archivo de `cheatsheets/` que cubre el tema, o `null` |
+| `minutes` | el tiempo que necesita un aprendiz que leyó la lección, de 3 a 120 |
+| `entry` | las funciones o clases que escribe el aprendiz |
+| `collections` | ids de `practice/collections.json` |
+| `time_limit_s` | el límite para un envío completo, de 1 a 30 segundos |
+| `mutants` | una línea por cada archivo de `mutants/`: el error que tiene el archivo |
+| `kind` | `implement`, `research`, `train` o `lab`. Véase la sección siguiente |
 
-## Four kinds of task
+## Cuatro tipos de tarea
 
-All four kinds use the same folder, the same four layers of checks, mutants and the same validator. They differ in what the learner writes and in what the checks measure.
+Los cuatro tipos usan la misma carpeta, las mismas cuatro capas de comprobaciones, los mismos mutantes y el mismo validador. Se diferencian en lo que escribe el aprendiz y en lo que miden las comprobaciones.
 
-| Kind | The learner | The checks |
+| Tipo | El aprendiz | Las comprobaciones |
 |---|---|---|
-| `implement` | writes a function or a small class that a lesson builds | compare the output with the examples, with properties and with the reference |
-| `research` | writes the core method of one paper | test the equations and the properties that the paper states, and compare with the reference |
-| `train` | writes a training loop for a tiny model, with a seed and a step budget | measure the trained model on a held-out set that the learner does not see |
-| `lab` | runs a short experiment: changes one variable, measures, and returns the answers to the questions | compare each answer with the answer that the reference run gives |
+| `implement` | escribe una función o una clase pequeña que una lección construye | comparan la salida con los ejemplos, con propiedades y con la referencia |
+| `research` | escribe el método central de un artículo | prueban las ecuaciones y las propiedades que el artículo enuncia, y comparan con la referencia |
+| `train` | escribe un bucle de entrenamiento para un modelo diminuto, con una semilla y un presupuesto de pasos | miden el modelo entrenado sobre un conjunto reservado que el aprendiz no ve |
+| `lab` | ejecuta un experimento corto: cambia una variable, mide y devuelve las respuestas a las preguntas | comparan cada respuesta con la que da la ejecución de referencia |
 
-### Research
+### research
 
-Pick the method from `research/methods.json`. The method slug goes in `meta.json` as `method`, and the file must map the lesson in `lesson` to that slug. Add the paper:
+Elige el método en `research/methods.json`. El slug del método va en `meta.json` como `method`, y el archivo debe asociar la lección de `lesson` a ese slug. Añade el artículo:
 
 ```json
 "method": "direct-preference-optimization-dpo",
 "paper": {"title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model", "authors": "Rafailov et al.", "year": 2023, "url": "https://arxiv.org/abs/2305.18290"}
 ```
 
-The url is the arXiv abstract page and nothing else. The page shows it as one citation below the statement. Write the statement in our own words. Give the equations that the learner implements, and write checks for the properties that the paper states, for example "the loss is log 2 when the policy equals the reference".
+La url es la página del resumen en arXiv y nada más. La página la muestra como una cita debajo del enunciado. Escribe el enunciado con nuestras propias palabras. Da las ecuaciones que el aprendiz implementa y escribe comprobaciones para las propiedades que el artículo enuncia, por ejemplo «la pérdida es log 2 cuando la política es igual a la referencia».
 
-### Train
+### train
 
-The learner writes `train(...)` and the checks call it with a seeded `np.random.default_rng`. Add the budget and the target to `meta.json`:
+El aprendiz escribe `train(...)` y las comprobaciones lo llaman con un `np.random.default_rng` con semilla. Añade el presupuesto y el objetivo a `meta.json`:
 
 ```json
 "budget": {"steps": 2000},
 "target": {"metric": "held-out accuracy", "value": 0.95}
 ```
 
-- Put the data generator in `support.py`. The learner and the checks import it with `from support import ...`. The page shows `support.py` as provided code.
-- The learner calls `report(step, loss)` from `practice_check` during training. The page draws these points as a live loss curve.
-- Train once in the checks and keep the result in a module variable, so that each check does not train again.
-- The checks measure the model on a held-out set made with a seed that the statement does not give. They also check that the learner used at most `budget.steps` steps, that the same seed gives the same result, and that the inputs do not change.
-- The reference solution must reach the target with a margin. The mutants are realistic training bugs, for example a learning rate of the wrong sign, a missing bias update or no shuffle, and each one must miss the target or fail another check.
+- Pon el generador de datos en `support.py`. El aprendiz y las comprobaciones lo importan con `from support import ...`. La página muestra `support.py` como código provisto.
+- El aprendiz llama a `report(step, loss)` desde `practice_check` durante el entrenamiento. La página dibuja esos puntos como una curva de pérdida en vivo.
+- Entrena una vez en las comprobaciones y guarda el resultado en una variable de módulo, para que cada comprobación no entrene de nuevo.
+- Las comprobaciones miden el modelo sobre un conjunto reservado creado con una semilla que el enunciado no da. También comprueban que el aprendiz usó como máximo `budget.steps` pasos, que la misma semilla da el mismo resultado y que las entradas no cambian.
+- La solución de referencia debe alcanzar el objetivo con margen. Los mutantes son errores de entrenamiento realistas, por ejemplo una tasa de aprendizaje con el signo equivocado, una actualización del sesgo que falta o la ausencia de mezcla, y cada uno debe no alcanzar el objetivo o fallar otra comprobación.
 
-### Lab
+### lab
 
-A lab gives data or a simulator in `support.py` and asks two to five questions. The learner writes small functions and an `answers()` function that returns a dict of numbers, one for each question. The checks compare each answer with the answer of the reference run, with a stated tolerance, and test the helper functions on their own. Every expected answer must come from real data in the repository, for example `manuals/sglang-101/capture/gpu/summary/l4.json`, or from a run of `solution.py`. Copy the data that the lab needs into `support.py` and name the source file in `problem.md`.
+Un laboratorio da datos o un simulador en `support.py` y plantea de dos a cinco preguntas. El aprendiz escribe funciones pequeñas y una función `answers()` que devuelve un diccionario de números, uno por cada pregunta. Las comprobaciones comparan cada respuesta con la de la ejecución de referencia, con una tolerancia indicada, y prueban las funciones auxiliares por separado. Cada respuesta esperada debe proceder de datos reales del repositorio, por ejemplo `manuals/sglang-101/capture/gpu/summary/l4.json`, o de una ejecución de `solution.py`. Copia los datos que necesita el laboratorio en `support.py` y nombra el archivo de origen en `problem.md`.
 
 ## problem.md
 
-Do not start with a `#` heading. The page uses the title from `meta.json`. Start with two or three sentences that tell the learner what the code does and where it is used. Then write these four sections, in this order:
+No empieces con un encabezado `#`. La página usa el título de `meta.json`. Empieza con dos o tres frases que digan al aprendiz qué hace el código y dónde se usa. Después escribe estas cuatro secciones, en este orden:
 
-- `## Task`: the functions to write and the math they compute. Use `$...$` for inline math.
-- `## Input and output`: a table with the name, type, shape and meaning of each argument. Then the type and shape of each return value.
-- `## Constraints`: sizes, value ranges, and the rules, for example "do not change the input arrays".
-- `## Examples`: one to three calls with their output. Copy each output from a run of `solution.py`. Do not type an output from memory.
+- `## Tarea`: las funciones que debe escribir y las matemáticas que calculan. Usa `$...$` para las matemáticas en línea.
+- `## Entrada y salida`: una tabla con el nombre, el tipo, la forma y el significado de cada argumento. Después, el tipo y la forma de cada valor devuelto.
+- `## Restricciones`: tamaños, rangos de valores y las reglas, por ejemplo «no cambies los arrays de entrada».
+- `## Ejemplos`: de una a tres llamadas con su salida. Copia cada salida de una ejecución de `solution.py`. No escribas una salida de memoria.
 
-The statement must not contain the solution. The validator fails when a line of `solution.py` appears in `problem.md`.
+El validador acepta también los encabezados ingleses `## Task`, `## Input and output`, `## Constraints` y `## Examples`, para enunciados nuevos escritos como referencia interna.
 
-Tag each fenced block. Use `python` for a call that the learner can paste, `text` for an output, which gets no Copy button, and `console` for a terminal session with `$ ` prompts, where Copy copies the commands only. The build highlights the blocks with the rules in [CONTRIBUTING.md](../CONTRIBUTING.md#code-blocks).
+El enunciado no debe contener la solución. El validador falla cuando una línea de `solution.py` aparece en `problem.md`.
 
-## starter.py and solution.py
+Etiqueta cada bloque cercado. Usa `python` para una llamada que el aprendiz puede pegar, `text` para una salida, que no lleva botón de copiar, y `console` para una sesión de terminal con prompts `$ `, donde copiar copia solo los comandos. La compilación resalta los bloques con las reglas de [CONTRIBUTING.md](../CONTRIBUTING.md#code-blocks).
 
-The starter has the imports and the signature of each entry function. Each function body is `raise NotImplementedError`. The solution has the same signatures.
+## starter.py y solution.py
 
-Use Python and numpy only. The browser runs Python with numpy and the standard library. Do not import torch or any other package. Do not write comments in code files. Put explanations in `notes.md`.
+El código inicial tiene las importaciones y la firma de cada función de entrada. El cuerpo de cada función es `raise NotImplementedError`. La solución tiene las mismas firmas.
 
-Write the solution from the lesson code. Keep the names and the method of the lesson where you can, so that a learner who did the lesson knows the shape of the answer.
+Usa solo Python y numpy. El navegador ejecuta Python con numpy y la biblioteca estándar. No importes torch ni ningún otro paquete. No escribas comentarios en los archivos de código. Pon las explicaciones en `notes.md`.
+
+Escribe la solución a partir del código de la lección. Conserva los nombres y el método de la lección siempre que puedas, para que un aprendiz que hizo la lección reconozca la forma de la respuesta.
 
 ## tests.py
 
-The checks use the small library in `practice/_harness/practice_check.py`.
+Las comprobaciones usan la pequeña biblioteca de `practice/_harness/practice_check.py`.
 
 ```python
 import numpy as np
@@ -136,31 +138,31 @@ def example_softmax(sub):
     close(sub.softmax(np.array([[1.0, 2.0, 3.0]])), [[0.09003057, 0.24472847, 0.66524096]])
 ```
 
-`@check(layer, name, explain)` registers one check. The check gets the learner's module as `sub`. The `explain` text tells the learner in plain words what the check means. The page shows it next to a failed check, so write it as a fact that helps the learner fix the code.
+`@check(layer, name, explain)` registra una comprobación. La comprobación recibe el módulo del aprendiz como `sub`. El texto `explain` explica al aprendiz en palabras llanas qué significa la comprobación. La página lo muestra junto a una comprobación fallida, así que escríbelo como un hecho que ayuda al aprendiz a corregir el código.
 
-A check passes when it returns without an error. These helpers raise a failure with the expected and the actual value:
+Una comprobación pasa cuando termina sin error. Estos ayudantes lanzan un fallo con el valor esperado y el valor real:
 
-| Helper | Fails when |
+| Ayudante | Falla cuando |
 |---|---|
-| `close(actual, expected, rtol, atol, what)` | the shape is different or a value is not close |
-| `equal(actual, expected, what)` | the values are not equal |
-| `shape(actual, expected_shape, what)` | the shape is different |
-| `true(condition, message, expected, actual)` | the condition is false |
-| `raises(ErrorType, fn, *args)` | the call does not raise `ErrorType` |
-| `fail(message, expected, actual)` | always |
+| `close(actual, expected, rtol, atol, what)` | la forma es distinta o un valor no está cerca |
+| `equal(actual, expected, what)` | los valores no son iguales |
+| `shape(actual, expected_shape, what)` | la forma es distinta |
+| `true(condition, message, expected, actual)` | la condición es falsa |
+| `raises(ErrorType, fn, *args)` | la llamada no lanza `ErrorType` |
+| `fail(message, expected, actual)` | siempre |
 
-`numeric_grad(f, x, eps)` returns the central finite-difference gradient of a scalar function `f` at `x`.
+`numeric_grad(f, x, eps)` devuelve el gradiente de diferencias finitas centrales de una función escalar `f` en `x`.
 
-Write checks in four layers. Each layer needs at least one check.
+Escribe las comprobaciones en cuatro capas. Cada capa necesita al menos una comprobación.
 
-| Layer | What it checks | Run |
+| Capa | Qué comprueba | Se ejecuta en |
 |---|---|---|
-| `examples` | the examples in `problem.md`, with the same inputs and outputs | Run and Submit |
-| `properties` | invariants that are true for any correct answer: shapes, sums, symmetry, gradient checks by finite differences, inputs not changed | Submit |
-| `edge` | hidden edge cases: the smallest input, large values, masks that remove all but one item, ties | Submit |
-| `reference` | the output on random inputs is close to the output of `solution.py` | Submit |
+| `examples` | los ejemplos de `problem.md`, con las mismas entradas y salidas | Ejecutar y Enviar |
+| `properties` | invariantes que son ciertas para cualquier respuesta correcta: formas, sumas, simetría, comprobaciones de gradiente por diferencias finitas, entradas que no cambian | Enviar |
+| `edge` | casos límite ocultos: la entrada más pequeña, valores grandes, máscaras que eliminan todo menos un elemento, empates | Enviar |
+| `reference` | la salida con entradas aleatorias está cerca de la salida de `solution.py` | Enviar |
 
-The reference layer uses fixtures. A fixture function yields pairs of inputs and the reference output. The validator calls it with `solution.py` and writes the pairs to `fixtures.json`. The check reads them back with `fixtures(name)`. The browser never needs the solution to run this layer.
+La capa de referencia usa fixtures. Una función fixture produce pares de entradas y la salida de referencia. El validador la llama con `solution.py` y escribe los pares en `fixtures.json`. La comprobación los lee con `fixtures(name)`. El navegador nunca necesita la solución para ejecutar esta capa.
 
 ```python
 @fixture("batches")
@@ -177,46 +179,46 @@ def reference_softmax(sub):
         close(sub.softmax(case["logits"]), expected, what=f"softmax for shape {case['logits'].shape}")
 ```
 
-Inputs and outputs can be numpy arrays, numbers, strings, lists, tuples and dicts. Use a fixed seed. Keep `fixtures.json` under 80 KB: a few cases of small shapes catch the same bugs as many large cases.
+Las entradas y las salidas pueden ser arrays de numpy, números, cadenas, listas, tuplas y diccionarios. Usa una semilla fija. Mantén `fixtures.json` por debajo de 80 KB: unos pocos casos de formas pequeñas detectan los mismos errores que muchos casos grandes.
 
-Every value in a check or in `problem.md` must come from a run of `solution.py`, or from a fact that you can prove, such as "softmax rows sum to 1". Do not type a number from memory.
+Todo valor de una comprobación o de `problem.md` debe proceder de una ejecución de `solution.py` o de un hecho que puedas demostrar, como «las filas del softmax suman 1». No escribas un número de memoria.
 
-## Mutants
+## Mutantes
 
-A mutant is a copy of the solution with one realistic bug: an off-by-one, a missing mask, a sum instead of a mean, a wrong axis, a sign error, a changed input array. Write 3 to 6 mutants. Each one must fail at least one check. A mutant that passes every check shows a gap in the checks. Add a check for that gap, do not remove the mutant.
+Un mutante es una copia de la solución con un error realista: un error de uno, una máscara que falta, una suma en lugar de una media, un eje equivocado, un error de signo, un array de entrada modificado. Escribe de 3 a 6 mutantes. Cada uno debe fallar al menos una comprobación. Un mutante que pasa todas las comprobaciones muestra un hueco en las comprobaciones. Añade una comprobación para ese hueco, no elimines el mutante.
 
-Start each mutant from a copy of `solution.py` and change 1 to 12 lines. The validator counts the changed lines. Name each file after its bug, for example `mutants/sum_not_mean.py`, and describe the bug in `meta.json`.
+Empieza cada mutante desde una copia de `solution.py` y cambia de 1 a 12 líneas. El validador cuenta las líneas cambiadas. Nombra cada archivo según su error, por ejemplo `mutants/sum_not_mean.py`, y describe el error en `meta.json`.
 
-## hints.md and notes.md
+## hints.md y notes.md
 
-`hints.md` has 2 to 5 hints, each under a `## Hint N` heading. The page shows one hint at a time. The first hint is a nudge. The last hint gives the key idea. A hint must not contain two lines of the solution in a row.
+`hints.md` tiene de 2 a 5 pistas, cada una bajo un encabezado `## Pista N`. La página muestra una pista cada vez. La primera pista es un empujón. La última da la idea clave. Una pista no debe contener dos líneas de la solución seguidas.
 
-`notes.md` is for the learner who passed. Explain why the method works, the numerical trap if there is one, and where the code appears again in the course.
+`notes.md` es para el aprendiz que ya superó el problema. Explica por qué funciona el método, la trampa numérica si la hay y dónde vuelve a aparecer el código en el curso.
 
-## Validate
+## Validar
 
 ```bash
 python3 scripts/practice/validate.py <id> --write
 python3 scripts/practice/validate.py
 ```
 
-The first command writes `fixtures.json` from `solution.py` and checks one problem. The second checks every problem, as CI does. The validator checks that:
+El primer comando escribe `fixtures.json` a partir de `solution.py` y comprueba un problema. El segundo comprueba todos los problemas, como hace la CI. El validador comprueba que:
 
-- `meta.json` has every key, the lesson exists and each mutant has a description;
-- `problem.md` has the four sections and does not show a line of the solution;
-- the solution passes every check in the time limit;
-- the starter fails;
-- every mutant changes 1 to 12 lines of the solution and fails at least one check;
-- each layer has at least one check;
-- `fixtures.json` is the current output of `solution.py`.
+- `meta.json` tiene todas las claves, la lección existe y cada mutante tiene una descripción;
+- `problem.md` tiene las cuatro secciones, con el encabezado en español o en inglés, y no muestra ninguna línea de la solución;
+- la solución pasa todas las comprobaciones dentro del límite de tiempo;
+- el código inicial falla;
+- cada mutante cambia de 1 a 12 líneas de la solución y falla al menos una comprobación;
+- cada capa tiene al menos una comprobación;
+- `fixtures.json` es la salida actual de `solution.py`.
 
-To run the checks against your own file, as a learner does on a computer without the site:
+Para ejecutar las comprobaciones contra tu propio archivo, como hace un aprendiz en un ordenador sin el sitio:
 
 ```bash
 python3 scripts/practice/run.py <id> my_answer.py
 python3 scripts/practice/run.py <id> my_answer.py --examples
 ```
 
-## Prose
+## Prosa
 
-Write `problem.md`, `hints.md`, `notes.md` and the `explain` texts in Simplified Technical English: short sentences, one idea in each sentence, active voice, simple tenses. Do not use dashes or figurative words. The reader must know exactly what to write.
+Escribe `problem.md`, `hints.md`, `notes.md` y los textos `explain` en español neutro: frases cortas, una idea por frase, voz activa, tiempos simples. No uses guiones ni palabras figuradas. El lector debe saber exactamente qué escribir.

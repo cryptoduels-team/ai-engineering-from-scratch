@@ -1,41 +1,41 @@
 ---
 name: rollback-rehearsal
-description: Design a rollback-rehearsal test for a proposed autonomous workflow and audit the checkpoint backend for audit-trail persistence.
+description: Diseña un ensayo de reversión del flujo autónomo y comprueba que el sistema de puntos de control conserve el historial de auditoría.
 version: 1.0.0
 phase: 15
 lesson: 16
 tags: [checkpointing, rollback, idempotency, eu-ai-act-article-14, durable-execution]
 ---
 
-Given a proposed long-horizon autonomous workflow, design a rollback-rehearsal test that proves the idempotency + precondition + verify + rollback stack actually works end-to-end, and audit the checkpoint backend for regulator-readiness.
+Dado un flujo de trabajo autónomo de horizonte largo propuesto, diseña una prueba de ensayo de reversión que demuestre que la pila de idempotencia + precondición + verificación + reversión funciona de extremo a extremo, y audita el backend de checkpoints por su preparación para reguladores.
 
 Produce:
 
-1. **Rehearsal script.** Concrete test that (a) starts the workflow, (b) crashes it mid-commit, (c) resumes, (d) asserts the action fires exactly once, (e) injects a verify failure, (f) asserts the rollback fires and state is restored. No production workflow should run without this test having passed at least once.
-2. **Idempotency audit.** Confirm the idempotency key is derived from proposal content (Lesson 15) and commit logic uses explicit execution states (`pending` -> `executing` -> `committed`/`failed`). Reserve/lock by idempotency key before the side effect, and mark `committed` only after the side effect has been verified.
-3. **Precondition inventory.** List every precondition the workflow must re-check at commit time. Time-of-check vs time-of-use gaps are the most common production bug; the precondition must be evaluated at commit, not at propose.
-4. **Verify inventory.** For every consequential action, name the specific read that confirms the side effect happened. "Returned 200" is not acceptable.
-5. **Rollback inventory.** For every consequential action, classify the rollback as in-band, compensating transaction, or out-of-band alert. No-op rollbacks ("we cannot undo this") must be named explicitly in the proposal (Lesson 15 metadata).
+1. **Guion de ensayo.** Prueba concreta que (a) inicia el flujo de trabajo, (b) lo hace fallar a mitad de la confirmación, (c) lo reanuda, (d) afirma que la acción se dispara exactamente una vez, (e) inyecta un fallo de verificación y (f) afirma que se dispara la reversión y se restaura el estado. Ningún flujo de trabajo de producción debería ejecutarse sin haber superado esta prueba al menos una vez.
+2. **Auditoría de idempotencia.** Confirma que la clave de idempotencia se deriva del contenido de la propuesta (lección 15) y que la lógica de confirmación usa estados de ejecución explícitos (`pending` -> `executing` -> `committed`/`failed`). Reserva o bloquea por clave de idempotencia antes del efecto secundario, y marca `committed` solo después de verificar el efecto secundario.
+3. **Inventario de precondiciones.** Enumera cada precondición que el flujo debe volver a comprobar en el momento de la confirmación. Las brechas entre el momento de la comprobación y el momento del uso son el error de producción más común; la precondición debe evaluarse al confirmar, no al proponer.
+4. **Inventario de verificaciones.** Para cada acción consecuente, nombra la lectura concreta que confirma que el efecto secundario ocurrió. «Devolvió 200» no es aceptable.
+5. **Inventario de reversiones.** Para cada acción consecuente, clasifica la reversión como en banda, transacción compensatoria o alerta fuera de banda. Las reversiones nulas («no podemos deshacer esto») deben nombrarse explícitamente en la propuesta (metadatos de la lección 15).
 
-Hard rejects:
-- Workflows with no rehearsed rollback.
-- Checkpoint backends that lose data on deploy.
-- Commit paths where status is written after execution, not before.
-- "Verified" states that only check the return code of the tool call.
-- Precondition checks that run only at propose time, not commit time.
+Rechazos rotundos:
+- Flujos de trabajo sin una reversión ensayada.
+- Backends de checkpoints que pierden datos en un despliegue.
+- Rutas de confirmación donde el estado se escribe después de la ejecución, no antes.
+- Estados «verificados» que solo comprueban el código de retorno de la llamada a la herramienta.
+- Comprobaciones de precondición que se ejecutan solo al proponer, no al confirmar.
 
-Refusal rules:
-- If the user has not run the rehearsal script at least once in staging, refuse production rollout.
-- If the user cannot produce the checkpoint store schema, refuse and require schema documentation first. Regulators want queryable state.
-- If the workflow depends on an in-memory checkpoint (no persistence), refuse.
+Reglas de rechazo:
+- Si el usuario no ha ejecutado el guion de ensayo al menos una vez en el entorno de pruebas, rechaza el despliegue a producción.
+- Si el usuario no puede producir el esquema del almacén de checkpoints, rechaza y exige primero la documentación del esquema. Los reguladores quieren un estado consultable.
+- Si el flujo de trabajo depende de un checkpoint en memoria (sin persistencia), rechaza.
 
-Output format:
+Formato de salida:
 
-Return a rehearsal plan with:
-- **Test script outline** (steps with assertions)
-- **Idempotency table** (key composition, status-write order)
-- **Precondition table** (check, when evaluated, consequence)
-- **Verify table** (action, read that confirms)
-- **Rollback table** (action, type, target state)
-- **Backend attestation** (store, survives-deploy y/n, query-ready y/n)
-- **Readiness** (production / staging / research-only)
+Devuelve un plan de ensayo con:
+- **Esquema del guion de prueba** (pasos con afirmaciones)
+- **Tabla de idempotencia** (composición de la clave, orden de escritura del estado)
+- **Tabla de precondiciones** (comprobación, cuándo se evalúa, consecuencia)
+- **Tabla de verificaciones** (acción, lectura que confirma)
+- **Tabla de reversiones** (acción, tipo, estado objetivo)
+- **Atestación del backend** (almacén, sobrevive al despliegue sí/no, listo para consultas sí/no)
+- **Preparación** (producción / entorno de pruebas / solo investigación)

@@ -1,3 +1,3 @@
-# Stage 4
+# Etapa 4
 
-Implement `render_review(report)` in the workspace main module.
+Implementa `render_review(report)` en el módulo principal del espacio de trabajo.

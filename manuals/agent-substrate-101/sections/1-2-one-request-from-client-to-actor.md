@@ -1,6 +1,6 @@
 # Una petición, del cliente al actor y de vuelta
 
-> Una petición a un actor suspendido pasa por el proxy, `atenet-router`, `ate-api-server`, y Postgres antes de que un worker restaure el actor, y una petición a un actor en ejecución igualmente consulta a los cuatro.
+> Una petición a un actor suspendido pasa por el proxy, `atenet-router`, `ate-api-server` y Postgres hasta que un worker lo restaura, y un actor en marcha consulta a los cuatro.
 
 Envías `curl -X POST http://localhost:8000/` y vuelve un conteo. Seis programas atendieron esa petición, y uno de ellos escribió en una base de datos antes de que el actor corriera. Cuando una petición falla después, el texto de error nombra a uno de esos programas, así que necesitas conocer el orden.
 
@@ -26,7 +26,7 @@ ts	event	detail
 2026-11-12T10:14:22.203Z	state	ACTOR_STATE_RUNNING	-
 ```
 
-**Medimos** estas peticiones en un guest de servidor x86 con 24 vCPU y 47 GB, a través de `kubectl ate proxy`, en un solo run. La primera petición tomó 0.358 s. Las siguientes cuatro tomaron 0.091 s, 0.067 s, 0.062 s, y 0.068 s.
+**Medimos** estas peticiones en un guest de servidor x86 con 24 vCPU y 47 GB, a través de `kubectl ate proxy`, en una sola ejecución. La primera petición tomó 0.358 s. Las siguientes cuatro tomaron 0.091 s, 0.067 s, 0.062 s, y 0.068 s.
 
 El actor estaba `ACTOR_STATE_SUSPENDED` antes de la primera petición y `ACTOR_STATE_RUNNING` después de la quinta. Ningún comando lo restauró. Lo hizo la primera petición.
 
@@ -91,7 +91,7 @@ note: Los campos span y trace de cada línea están recortados.
 {"time":"2026-11-12T10:30:18.098955499Z","message":"Actor restored",…
 ```
 
-**Medimos** ese resume en el mismo guest, una vez. Las dos líneas de log están separadas por 0.253 s, y la petición que causó la restauración tomó 0.382 s en el cliente. Así que alrededor de dos tercios de una primera petición es la restauración misma.
+**Medimos** ese resume en el mismo guest, una vez. Las dos líneas de log están separadas por 0.253 s. La petición que causó la restauración tomó 0.382 s en el cliente. Así que alrededor de dos tercios de una primera petición es la restauración misma.
 
 Esa proporción crece con el actor. Una restauración lee la memoria que el actor sostenía, y [la sección 3.3](#s-suspendactor-and-resumeactor) muestra 2.16 s para un actor con 1000 MiB.
 
@@ -123,7 +123,7 @@ Después de la quinta petición no enviamos nada durante 900 s. [La Figura 1.2b]
 id: fig-1-2b
 kind: chart
 title: seis peticiones a my-counter-1, y su estado durante 900 segundos inactivos
-claim: Solo la primera petición pagó un resume, y la petición después de 900 segundos inactivos fue tan rápida como las demás porque el actor nunca se detuvo.
+claim: Solo la primera petición pagó un resume: el actor nunca se detuvo, y la petición tras 900 s inactivos fue igual de rápida.
 caption: Cada barra es el tiempo de una petición en el cliente. La barra ámbar incluye el resume desde el golden snapshot, y la línea punteada es la mediana de las peticiones 2 a 5. Cada punto en la parte inferior es una muestra de estado de los 900 segundos sin petición. De capture/lab/B-lifecycle/10-trace.tsv.
 ```
 

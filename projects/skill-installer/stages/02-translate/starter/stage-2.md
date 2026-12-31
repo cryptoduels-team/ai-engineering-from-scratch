@@ -1,1 +1,1 @@
-Implement stage 2: Translate metadata and hash content. Keep earlier behavior passing.
+Implementa la etapa 2: Traduce metadatos y hashea el contenido. Mantén pasando el comportamiento anterior.

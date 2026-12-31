@@ -2,7 +2,7 @@
 id: decision-briefing-tools
 title: Decision, Change and Tutorial Tools
 code: DT
-subtitle: Four evidence tools. Score options, brief page changes, check API tutorials and compare local model runs.
+subtitle: Compara opciones y modelos locales, resume cambios en páginas y revisa tutoriales de API con cuatro herramientas.
 hue: 205
 sources: projects/decision-tradeoff-explorer, projects/web-change-brief, projects/api-tutorial-runner, projects/local-model-eval-harness
 source_hash: 966cc7216fdac29d
@@ -13,85 +13,85 @@ type: comparison
 span: 3
 from: projects/decision-tradeoff-explorer/README.md, projects/decision-tradeoff-explorer/solution/cli.ts, projects/web-change-brief/README.md, projects/web-change-brief/solution/main.go, projects/api-tutorial-runner/README.md, projects/api-tutorial-runner/solution/cli.ts, projects/local-model-eval-harness/README.md, projects/local-model-eval-harness/solution/cli.py
 
-| Factor | Decision Tradeoff Explorer | Web Change Brief | API Tutorial Runner | Local Model Eval Harness |
+| Factor | Comparador de opciones | Informe de cambios web | Tutorial de API | Evaluación de modelos locales |
 |---|---|---|---|---|
 | Lenguaje | Node 22.18+ | Go 1.22 o posterior | Node 22.18 o posterior | Python 3.10+ |
-| Input | `criteria`, `options` | dos snapshots HTML, o baseline y URL | `tutorial`, `fixture` o `endpoint` | `manifest`, `source`, `labels`, `records` |
-| Outputs | `criteria.csv`, `decision-record.json`, `index.html` | `index.html`, `changes.json`, `baseline.json` | `requests.json`, `results.json`, `junit.xml`, `report.html` | `scorecard.json`, `reliability.html` |
-| Gate | La opción elegida debe ser elegible | `--accept` reemplaza el baseline | `--allow-network` para endpoints reales | `--min-accuracy` sale con 2 |
-| Nunca hace | Decidir por el usuario | Ejecuta JavaScript ni fetchea recursos enlazados | Load testing | Descargar o arrancar un modelo |
+| Entrada | `criteria`, `options` | dos capturas HTML o referencia y URL | `tutorial`, `fixture` o `endpoint` | `manifest`, `source`, `labels`, `records` |
+| Salidas | `criteria.csv`, `decision-record.json`, `index.html` | `index.html`, `changes.json`, `baseline.json` | `requests.json`, `results.json`, `junit.xml`, `report.html` | `scorecard.json`, `reliability.html` |
+| Control | La opción debe cumplir los requisitos | `--accept` sustituye la referencia | `--allow-network` para servicios externos | Código 2 si no alcanza `--min-accuracy` |
+| Nunca hace esto | Decidir por el usuario | Ejecutar JavaScript o descargar recursos enlazados | Pruebas de carga | Descargar o iniciar un modelo |
 
-## Corre la referencia
+## Ejecuta la solución de referencia
 type: command-table
 span: 2
 from: projects/decision-tradeoff-explorer/README.md, projects/web-change-brief/README.md, projects/api-tutorial-runner/README.md, projects/local-model-eval-harness/README.md
 
 | Comando | Qué hace |
 |---|---|
-| `node --experimental-strip-types cli.ts fixtures/exhibition.json /tmp/decision-board` | Escribe la decision board |
-| `python3 -m http.server 8123 --directory /tmp/decision-board` | La sirve en localhost:8123. Detenla tras usarla |
-| `go run . --before fixtures/before.html --after fixtures/after.html --url <url> --out ./web-change-output` | Compara dos snapshots guardados |
-| `go run . --fetch <url> --baseline ./web-change-output/baseline.json --out ./next-report` | Fetcha una página viva contra el baseline |
-| `node cli.ts sample.json output` | Corre el tutorial sobre un fixture de loopback |
-| `python3 cli.py samples/input.json --output scorecard.json --html reliability.html` | Pontúa la grabación de ejemplo |
+| `node --experimental-strip-types cli.ts fixtures/exhibition.json /tmp/decision-board` | Genera el panel de decisión |
+| `python3 -m http.server 8123 --directory /tmp/decision-board` | Publica el panel en localhost:8123. Detén el servidor al terminar |
+| `go run . --before fixtures/before.html --after fixtures/after.html --url <url> --out ./web-change-output` | Compara dos capturas guardadas |
+| `go run . --fetch <url> --baseline ./web-change-output/baseline.json --out ./next-report` | Compara la página actual con la referencia |
+| `node cli.ts sample.json output` | Ejecuta el tutorial con datos de prueba locales |
+| `python3 cli.py samples/input.json --output scorecard.json --html reliability.html` | Evalúa el registro de ejemplo |
 | `python3 scripts/project_test.py <project> --all --solution --strict` | Califica la referencia |
 
-## Reglas de score de decisión
+## Cómo puntuar las opciones
 type: concepts
 from: projects/decision-tradeoff-explorer/solution/main.ts, projects/decision-tradeoff-explorer/README.md
 
-- **Benefit**: `(v - c.min) / (c.max - c.min)`.
-- **Cost**: `(c.max - v) / (c.max - c.min)`.
-- **Score**: suma del valor normalizado por peso, dividida entre el peso total.
-- **Valor faltante**: la opción es inelegible, también cuando ese peso es 0.
-- **Limit**: un límite duro. Un costo por encima o un benefit por debajo falla.
-- **Empates**: ordenados por option id.
-- **Dominated**: otra opción es igual de buena en todos los criterios y mejor en uno.
-- **Sensitivity**: barre un peso de 0 a 1 en `steps`.
+- **Beneficio**: `(v - c.min) / (c.max - c.min)`.
+- **Costo**: `(c.max - v) / (c.max - c.min)`.
+- **Puntuación**: suma los valores normalizados por sus pesos y divide por el peso total.
+- **Valor ausente**: se descarta la opción, incluso si el peso es 0.
+- **Límite**: se excluyen los costos superiores al máximo y los beneficios inferiores al mínimo.
+- **Empates**: ordena por identificador de opción.
+- **Opción dominada**: otra la iguala o supera en todo y la supera en al menos un criterio.
+- **Sensibilidad**: varía un peso de 0 a 1 en `steps` pasos.
 
-## Web change brief
+## Resumen de cambios web
 type: architecture
 from: projects/web-change-brief/solution/main.go, projects/web-change-brief/README.md
 
 ```arch
-node | in | 1,1 | before.html, after.html | or --fetch one URL | client
-node | ex | 2,1 | ExtractBlocks() | readable text blocks | process
-node | snap | 3,1 | NewSnapshot() | canonical URL, hash | process
-node | cmp | 3,2 | Compare() | added, removed, unchanged | process
+node | in | 1,1 | before.html, after.html | o una URL con --fetch | client
+node | ex | 2,1 | ExtractBlocks() | bloques de texto legible | process
+node | snap | 3,1 | NewSnapshot() | URL canónica y hash | process
+node | cmp | 3,2 | Compare() | altas, bajas y sin cambios | process
 node | exp | 2,2 | ExportBrief() | index.html, changes.json | store
 node | base | 1,2 | SaveSnapshot() | baseline.json | store
 edge | in | ex | HTML
-edge | ex | snap | blocks
-edge | snap | cmp | two snapshots
-edge | cmp | exp | brief
-edge | exp | base | after
+edge | ex | snap | bloques
+edge | snap | cmp | dos capturas
+edge | cmp | exp | informe
+edge | exp | base | después
 ```
 
-## Un bloque de request del tutorial
+## Una solicitud del tutorial
 type: annotated-code
 lang: text
 from: projects/api-tutorial-runner/solution/sample.json, projects/api-tutorial-runner/solution/main.ts
 
 ```text
-# The tutorial holds JSON inside a request fence
+# El tutorial incluye JSON en un bloque request
 {"id": "create-loan", "method": "POST", "path": "/loans",
- "status": 201,  # expected status, 100..599
- "capture": {"loanId": {"path": "id", "type": "number"}}}  # typed capture
+ "status": 201,  # estado esperado, 100..599
+ "capture": {"loanId": {"path": "id", "type": "number"}}}  # captura con tipo
 {"id": "read-loan", "method": "GET",
- "path": "/loans/{{loanId}}",  # only declared variables
+ "path": "/loans/{{loanId}}",  # solo variables declaradas
  "status": 200,
- "assert": {"bookName": "Neighborhood Trees"}}  # stale field, fails
+ "assert": {"bookName": "Neighborhood Trees"}}  # falla por un campo obsoleto
 ```
 
-## Pasos del API tutorial runner
+## Cómo ejecutar el tutorial de API
 type: flow
 from: projects/api-tutorial-runner/solution/main.ts, projects/api-tutorial-runner/solution/cli.ts
 
-1. **extractRequests**: lee cada request fence. Permite máximo 20 pasos.
-2. **CLI**: arranca un servidor loopback desde `fixture` cuando no hay `endpoint`.
-3. **runTutorial**: llena `{{name}}` desde los captures anteriores. Un nombre no declarado falla.
-4. **runTutorial**: envía el request sin redirects, con un timeout y un límite de bytes.
-5. **runTutorial**: chequea el status y cada path de `assert`, y luego guarda los captures.
+1. **extractRequests**: lee cada bloque request. Admite hasta 20 pasos.
+2. **CLI**: si no hay `endpoint`, inicia un servidor local con `fixture`.
+3. **runTutorial**: sustituye `{{name}}` con las capturas previas. Rechaza nombres sin declarar.
+4. **runTutorial**: envía la solicitud sin redirecciones y con límites de tiempo y tamaño.
+5. **runTutorial**: verifica el estado y cada ruta de `assert` antes de guardar las capturas.
 6. **runTutorial**: tras un fallo, salta los pasos siguientes y no envía nada.
 7. **exportResults**: escribe JUnit, HTML y `corrections.json` por cada fallo.
 
@@ -101,24 +101,24 @@ lang: bash
 from: projects/local-model-eval-harness/README.md, projects/local-model-eval-harness/solution/record.py, projects/local-model-eval-harness/solution/cli.py
 
 ```bash
-python3 record.py samples/cases.json \  # loopback HTTP endpoint only
+python3 record.py samples/cases.json \  # solo servicio HTTP local
   --endpoint http://127.0.0.1:11434/v1/chat/completions \
   --model <model> --revision <rev> --hardware <hw> \
   --output measured.json  # manifest, source, labels, records
 python3 cli.py measured.json --baseline samples/input.json \
-  --output compared.json  # rejects different dataset labels
-python3 cli.py <recording> --min-accuracy <n>  # exit 2 below the gate
+  --output compared.json  # rechaza etiquetas distintas
+python3 cli.py <recording> --min-accuracy <n>  # código 2 bajo el umbral
 ```
 
-## Campos del scorecard
+## Campos del informe
 type: concepts
 from: projects/local-model-eval-harness/solution/main.py, projects/local-model-eval-harness/solution/cli.py, projects/local-model-eval-harness/README.md
 
-- **accuracy**: respuesta exacta tras case folding y limpieza de espacios, sobre todas las labels.
-- **coverage**: predicciones divididas entre labels.
-- **ece**: gap de confianza por bin, ponderado por el conteo del bin.
-- **p50_ms, p95_ms**: percentiles de latencia por nearest rank.
-- **dataset_sha256**: hash de las labels. Un baseline debe matchearlo.
+- **accuracy**: proporción de aciertos sobre todas las etiquetas tras normalizar mayúsculas y espacios.
+- **coverage**: predicciones divididas entre el número de etiquetas.
+- **ece**: diferencia entre confianza y exactitud por intervalo, ponderada por el número de casos.
+- **p50_ms, p95_ms**: percentiles de latencia por el método de la posición más próxima.
+- **dataset_sha256**: hash de las etiquetas. Debe coincidir con el de la referencia.
 - **manifest**: necesita `model`, `model_revision`, `prompt_revision`, `hardware` y `confidence_method`.
 
 ## Valores por defecto y límites
@@ -127,14 +127,14 @@ from: projects/web-change-brief/solution/main.go, projects/api-tutorial-runner/s
 
 | Ajuste | Valor por defecto | Nota |
 |---|---|---|
-| `--out` | `web-change-output` | Carpeta del reporte del web brief |
+| `--out` | `web-change-output` | Carpeta del informe web |
 | `MaxHTMLBytes` | `2_000_000` | 2 MB por página |
-| `timeoutMs` | 1500 | Por request, de 1 a 30000 |
+| `timeoutMs` | 1500 | Por solicitud, de 1 a 30000 |
 | `maxBytes` | 65536 | Límite de bytes de respuesta |
-| Pasos de request | 20 | Máximo por tutorial |
-| `bins` | 5 | Bins de calibración |
-| `--min-accuracy` | 0 | Exit code 2 por debajo de él |
-| `steps` de sensitivity | 10 | De 1 a 100 |
+| Solicitudes | 20 | Máximo por tutorial |
+| `bins` | 5 | Intervalos de calibración |
+| `--min-accuracy` | 0 | Código 2 por debajo del umbral |
+| `steps` de sensibilidad | 10 | De 1 a 100 |
 
 ## Mensajes de error y arreglos
 type: troubleshooting
@@ -142,31 +142,31 @@ from: projects/decision-tradeoff-explorer/solution/main.ts, projects/web-change-
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| `chosen option must be eligible` | La opción tiene un valor faltante o rompe un límite | Elige una opción con score |
+| `chosen option must be eligible` | Falta un valor o se incumple un límite | Elige una opción con puntuación |
 | `value outside declared range` | El valor no está dentro de `min` y `max` | Arregla el valor o el rango |
-| `Snapshots must refer to the same canonical URL` | Dos URLs distintas | Compara snapshots de una misma página |
-| `Live fetch requires --baseline JSON` | `--fetch` sin un baseline | Corre primero el modo de archivo guardado |
-| `Baseline checksum mismatch` | El archivo baseline fue editado | Haz un baseline nuevo |
-| `Network endpoint requires explicit allowNetwork` | El endpoint no es loopback | Agrega `--allow-network` |
+| `Snapshots must refer to the same canonical URL` | Dos URLs distintas | Compara capturas de una misma página |
+| `Live fetch requires --baseline JSON` | Falta la referencia para `--fetch` | Usa primero un archivo guardado |
+| `Baseline checksum mismatch` | Cambió la referencia | Genera otra referencia |
+| `Network endpoint requires explicit allowNetwork` | El servicio no es local | Agrega `--allow-network` |
 | `Earlier step failed; no request sent` | Falló un paso previo | Arregla el primer paso fallido |
-| `cannot compare different datasets` | Las labels difieren del baseline | Graba de nuevo los mismos casos |
+| `cannot compare different datasets` | Las etiquetas no coinciden con la referencia | Graba de nuevo los mismos casos |
 
 ## Ejemplos resueltos
 type: qa
 from: projects/decision-tradeoff-explorer/solution/fixtures/exhibition.json, projects/decision-tradeoff-explorer/solution/main.ts, projects/api-tutorial-runner/README.md, projects/api-tutorial-runner/solution/sample.json, projects/local-model-eval-harness/README.md
 
-- **¿Qué opción gana en el sample de exhibition?** `pods` con 0.68. `open` tiene 0.67.
-- **¿Por qué `archive` no aparece en el ranking?** Su valor de `flow` es null, así que es inelegible.
-- **¿Cuándo gana `open`?** En el sweep de `access`, con peso 0.6 o más.
-- **¿Por qué falla `read-loan`?** Asserta el campo obsoleto `bookName`.
-- **¿Qué score saca el sample de eval?** 2/3 de accuracy, coverage completa, p95 de 200 ms.
+- **¿Qué opción gana en el ejemplo de la exposición?** `pods` con 0.68. `open` tiene 0.67.
+- **¿Por qué no se clasifica `archive`?** Se descarta porque `flow` vale null.
+- **¿Cuándo gana `open`?** Al variar el peso de `access`, con peso 0.6 o más.
+- **¿Por qué falla `read-loan`?** Comprueba el campo obsoleto `bookName`.
+- **¿Qué resultado da el ejemplo?** Exactitud de 2/3, cobertura total y p95 de 200 ms.
 
 ## Consejos
 type: tips
 from: projects/web-change-brief/README.md, projects/decision-tradeoff-explorer/README.md, projects/local-model-eval-harness/README.md, projects/api-tutorial-runner/README.md
 
-- Usa una misma política de filtrado para ambos snapshots. Las frases filtradas pueden esconder cambios.
-- El baseline queda intacto salvo que pases `--accept`.
+- Aplica los mismos filtros a ambas capturas. Las frases excluidas pueden ocultar cambios.
+- La referencia no cambia salvo que uses `--accept`.
 - Los pesos son preferencias, no probabilidades.
-- La confianza reportada es auto-reportada por el modelo. El ECE cambia con los bins y el conteo de muestras.
-- El comando del tutorial termina bien después de escribir la evidencia. Lee los receipts.
+- El modelo declara su propia confianza. El ECE varía según los intervalos y el tamaño de la muestra.
+- El comando del tutorial indica éxito cuando guarda la evidencia. Revisa los comprobantes.

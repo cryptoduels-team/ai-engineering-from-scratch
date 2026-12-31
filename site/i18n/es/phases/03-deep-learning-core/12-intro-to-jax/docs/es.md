@@ -2,10 +2,10 @@
 
 > PyTorch muta tensores. TensorFlow construye grafos. JAX compila funciones puras. Esa última característica cambia cómo piensas el deep learning.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 03, lecciones 01-10, NumPy básico
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 03, lecciones 01-10, NumPy básico
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -186,7 +186,7 @@ def predict(params, x):
     return jnp.dot(x, params['w']) + params['b']
 ```
 
-Los parámetros se pasan como argumento. Nada se almacena. Nada se muta. Esto hace que cada función sea testeable, componible y compilable. También significa que gestionas los parámetros tú mismo -- o usas una biblioteca como Flax o Equinox.
+Los parámetros se pasan como argumento. Nada se almacena. Nada se muta. Esto hace que cada función sea fácil de probar, combinar y compilar. También significa que gestionas los parámetros tú mismo -- o usas una biblioteca como Flax o Equinox.
 
 ### El ecosistema de JAX
 

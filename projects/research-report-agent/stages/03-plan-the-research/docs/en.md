@@ -1,50 +1,50 @@
-# Plan the research
+# Planifica la investigación
 
-> One question hides several. Split it before you search, and make the model optional.
+> Una pregunta esconde varias. Divídela antes de buscar y haz que el modelo sea opcional.
 
-**Type:** Build
-**Languages:** Python
-**Stage:** 3 of 7 (core)
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Etapa:** 3 de 7 (core)
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-- `report_agent/planner.py`: `plan_research(question, model=None)` returns a `Plan` with a list of `Facet`s. Each facet has an id, a label for the report heading, a sub-question and keywords.
-- `report_agent/model.py`: a `Model` protocol, a `ReplayModel` that answers from a recorded cassette, and a `LiveModel` you can point at any chat-completions-compatible endpoint when you want to.
+- `report_agent/planner.py`: `plan_research(question, model=None)` devuelve un `Plan` con una lista de `Facet`. Cada facet tiene un id, una etiqueta para el encabezado del informe, una subpregunta y palabras clave.
+- `report_agent/model.py`: un protocolo `Model`, un `ReplayModel` que responde desde una cassette grabada y un `LiveModel` que puedes apuntar a cualquier endpoint compatible con chat-completions cuando quieras.
 
-## Why it matters
+## Por qué importa
 
-"Why are containers a weak sandbox for agent code?" is really four questions: what a container is, how it works, where it fails, and when to use something else. A plan names these separate coverage requirements before retrieval begins. Each facet later becomes a report section, so the trace can reveal which angle had no evidence.
+"¿Por qué los contenedores son un aislamiento débil para el código de un agente?" son en realidad cuatro preguntas: qué es un contenedor, cómo funciona, dónde falla y cuándo usar otra cosa. Un plan nombra estos requisitos de cobertura separados antes de empezar la recuperación. Cada facet se convierte más adelante en una sección del informe, así que la traza puede revelar qué ángulo se quedó sin evidencia.
 
-Planning is also the first place a model enters this project, which raises two engineering problems you meet in every real agent:
+Planificar es también el primer lugar donde entra un modelo en este proyecto, lo que plantea dos problemas de ingeniería que encuentras en todo agente real:
 
-1. **Tests must not call a live model.** They would be slow, cost money and give different answers each run.
-2. **Model output is untrusted input.** A reply can be chatty, truncated or invalid JSON. The pipeline must keep working.
+1. **Las pruebas no deben llamar a un modelo en vivo.** Serían lentas, costarían dinero y darían respuestas distintas en cada ejecución.
+2. **La salida del modelo es entrada no confiable.** Una respuesta puede ser charlatana, truncada o JSON inválido. El pipeline debe seguir funcionando.
 
-## Rule planner first
+## Primero el planificador de reglas
 
-The default planner uses four templates:
+El planificador por defecto usa cuatro plantillas:
 
-| Label | Sub-question | Extra keywords |
+| Etiqueta | Subpregunta | Palabras clave extra |
 |---|---|---|
-| Overview | What is {subject}? | none |
-| How it works | How does {subject} work? | works, uses, runs |
-| Risks and limits | What are the risks and limits of {subject}? | risk, attack, escape, weakness, cost |
-| When to use it | When should teams use {subject}? | use, teams, tradeoff, overhead |
+| Visión general | ¿Qué es {subject}? | ninguna |
+| Cómo funciona | ¿Cómo funciona {subject}? | works, uses, runs |
+| Riesgos y límites | ¿Cuáles son los riesgos y límites de {subject}? | risk, attack, escape, weakness, cost |
+| Cuándo usarlo | ¿Cuándo deberían los equipos usar {subject}? | use, teams, tradeoff, overhead |
 
-The subject is the question with its leading question words removed. Keywords are the question tokens plus the extras. It is simple, deterministic, and it gives you a baseline to beat.
+El subject es la pregunta sin sus palabras interrogativas iniciales. Las palabras clave son los tokens de la pregunta más las extras. Es simple, determinista y te da una línea base que superar.
 
-## Record and replay
+## Grabar y reproducir
 
-A cassette is a JSON file of recorded calls:
+Una cassette es un archivo JSON de llamadas grabadas:
 
 ```json
 {"entries": [{"purpose": "plan", "prompt": "You plan research...", "response": "{\"facets\": [...]}"}]}
 ```
 
-`ReplayModel` looks up `prompt_key(purpose, prompt)`, a sha256 of the exact prompt. If the prompt changes by one character, the lookup misses and raises `CassetteMiss`. That strictness is the point: a changed prompt is a changed experiment, and you should record it again on purpose.
+`ReplayModel` busca `prompt_key(purpose, prompt)`, un sha256 del prompt exacto. Si el prompt cambia en un solo carácter, la búsqueda falla y lanza `CassetteMiss`. Esa estrictez es lo importante: un prompt cambiado es un experimento cambiado, y debes volver a grabarlo a propósito.
 
-## Fallback on bad output
+## Respaldo ante una salida incorrecta
 
 ```python
 try:
@@ -54,17 +54,17 @@ except (KeyError, ValueError, TypeError, AttributeError) as error:
     return Plan(question, rule_plan(question), source="rules-fallback", notes=[...])
 ```
 
-`plan.source` records which path ran. The trace in stage 6 will show it, so you can count how often the model plan was rejected.
+`plan.source` registra qué camino se ejecutó. La traza de la etapa 6 lo mostrará, así que puedes contar cuántas veces se rechazó el plan del modelo.
 
 ```figure
 pj-rra-plan-facets
 ```
 
-## Follow the mechanism
+## Sigue el mecanismo
 
-The replay key includes purpose and the exact prompt hash. Keeping purpose separate prevents the same prompt from accidentally matching a different operation. A fallback must also record why it happened; otherwise a green run can silently stop exercising model planning.
+La clave de reproducción incluye el propósito y el hash exacto del prompt. Mantener el propósito separado evita que un mismo prompt coincida por accidente con otra operación. Un respaldo debe registrar también por qué ocurrió; de lo contrario, una ejecución verde puede dejar de ejercitar la planificación con modelo sin que nadie lo note.
 
-## Your task
+## Tu tarea
 
 ```python
 # model.py
@@ -81,36 +81,36 @@ def parse_model_facets(raw, max_facets) -> list[Facet]: ...
 def plan_research(question, model=None, max_facets=4) -> Plan: ...
 ```
 
-`build_planner_prompt` is already written. Do not change it, or the recorded cassette stops matching.
+`build_planner_prompt` ya está escrito. No lo cambies, o la cassette grabada deja de coincidir.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py research-report-agent --stage 3 --path my-report-agent
 ```
 
-The cassette in `fixtures/cassettes/planner.json` holds one good recorded plan and one chatty reply that is not JSON. Your planner must use the first and fall back on the second.
+La cassette en `fixtures/cassettes/planner.json` contiene un plan grabado bueno y una respuesta charlatana que no es JSON. Tu planificador debe usar el primero y recurrir al respaldo con la segunda.
 
-## What you should see
+## Resultado esperado
 
-Stage 3 passes 9 Python tests, and all preceding stages still pass. The recorded denylist question returns `source="model"` with 3 facets. A chatty reply and a missing cassette both produce `source="rules-fallback"` with an explanatory note.
+La etapa 3 supera 9 pruebas de Python y todas las etapas anteriores siguen pasando. La pregunta de la denylist grabada devuelve `source="model"` con 3 facets. Una respuesta charlatana y una cassette ausente producen ambas `source="rules-fallback"` con una nota que lo explica.
 
-## Check yourself
+## Comprueba tu razonamiento
 
-1. Why key the cassette by a hash of the full prompt instead of by the question?
-2. What should happen when the model returns valid JSON with an empty `facets` list?
-3. Where would you log `plan.notes` in production?
+1. ¿Por qué indexar la cassette por un hash del prompt completo en lugar de por la pregunta?
+2. ¿Qué debería ocurrir cuando el modelo devuelve JSON válido con una lista `facets` vacía?
+3. ¿Dónde registrarías `plan.notes` en producción?
 
-## Going further
+## Para ir más lejos
 
-- Set `RRA_LLM_BASE_URL`, `RRA_LLM_MODEL` and `RRA_LLM_API_KEY`, pass `LiveModel()` to `plan_research`, and compare its facets with the rule planner.
-- Write a `RecordingModel` that wraps `LiveModel` and appends every call to a cassette, so a live run becomes a test fixture.
+- Configura `RRA_LLM_BASE_URL`, `RRA_LLM_MODEL` y `RRA_LLM_API_KEY`, pasa `LiveModel()` a `plan_research` y compara sus facets con las del planificador de reglas.
+- Escribe un `RecordingModel` que envuelva a `LiveModel` y añada cada llamada a una cassette, para que una ejecución en vivo se convierta en un fixture de prueba.
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Complete [stage 2](../../02-extract-snippets/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Completa primero la [etapa 2](../../02-extract-snippets/docs/en.md).
 
-Choose rules, a recorded cassette, or a live planner explicitly. Only planning calls the optional model; writing still arranges retrieved source sentences. The trace records whether planning used rules, model output or fallback.
+Elige explícitamente reglas, una cassette grabada o un planificador en vivo. Solo la planificación llama al modelo opcional; la escritura sigue organizando las oraciones recuperadas de la fuente. La traza registra si la planificación usó reglas, salida del modelo o el respaldo.
 
 ```text
 --model rules -> deterministic facets
@@ -118,18 +118,18 @@ Choose rules, a recorded cassette, or a live planner explicitly. Only planning c
 invalid facet JSON -> rules-fallback
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Keep the prompt digest and purpose together in cassette lookup. Validate the response shape before constructing facets.
+Mantén juntos el resumen del prompt y el propósito en la búsqueda de la cassette. Valida la forma de la respuesta antes de construir los facets.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py research-report-agent --stage 3 --path learning-artifacts/research-report-agent
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Why should a live model failure not be mislabeled as a verified offline run?
+¿Por qué un fallo de un modelo en vivo no debería etiquetarse mal como una ejecución offline verificada?

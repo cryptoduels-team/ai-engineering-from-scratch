@@ -1,54 +1,54 @@
-# Aggregate independent support
+# Combina las confirmaciones de revisores independientes
 
-Stage 2 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 2 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Group valid findings by file, line and rule. Count one vote per reviewer per group, reject duplicate reviewer identities, and retain every severity vote. A quorum produces consensus; a singleton remains visible as needs-review. A disagreement flag survives consensus so the user can inspect conflicting severity judgments.
+Agrupa los hallazgos válidos por archivo, línea y regla. Cuenta un voto por revisor y por grupo, rechaza identidades de revisor duplicadas y conserva cada voto de gravedad. El quórum produce consenso; un hallazgo único sigue a la vista como needs-review. La marca de desacuerdo sobrevive al consenso para que el usuario pueda inspeccionar los juicios de gravedad contradictorios.
 
-The boundary for this stage is `aggregate`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `aggregate`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-One reviewer repeats a finding five times and a second reviewer reports it once. Support is two distinct reviewer ids, not six reports. Severities[3,2] produce consensus with disagreement=true.
+Un revisor repite un hallazgo cinco veces y un segundo revisor lo informa una vez. El respaldo es de dos ids de revisor distintos, no de seis informes. Las gravedades [3,2] producen consenso con disagreement=true.
 
 ```figure
 pj-multi-agent-code-review-panel-2
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de la implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `aggregate` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `aggregate` en tu espacio de trabajo `main.ts`. Lee los tipos exportados en la referencia solo después de intentar el contrato. Conserva los nombres públicos del esqueleto para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función central; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del esqueleto. Devuelve valores desde las funciones centrales y deja que el controlador provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Group by the stable tuple(file,line,rule). Keep severity votes and supporter ids in the output rather than collapsing the decision into one boolean.
+Agrupa por la tupla estable (file,line,rule). Conserva los votos de gravedad y los ids de quien apoya en la salida, en lugar de reducir la decisión a un solo booleano.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py multi-agent-code-review-panel --init learning-artifacts/multi-agent-code-review-panel`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py multi-agent-code-review-panel --init learning-artifacts/multi-agent-code-review-panel`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py multi-agent-code-review-panel --stage 2 --path learning-artifacts/multi-agent-code-review-panel --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando hayas completado todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/multi-agent-code-review-panel
 node cli.ts --input samples/review.json --output panel.json --html panel.html
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Raise quorum from 2 to3 on the sample. Identify which true finding becomes needs-review and which false positive was already a singleton.
-
-
+Sube el quórum de 2 a 3 en la muestra. Identifica qué hallazgo verdadero pasa a needs-review y qué falso positivo ya era un hallazgo único.
 
 
-## References
+
+
+## Referencias
 
 [AbortController in Node](https://nodejs.org/api/globals.html#class-abortcontroller)
 [Node test runner](https://nodejs.org/api/test.html)

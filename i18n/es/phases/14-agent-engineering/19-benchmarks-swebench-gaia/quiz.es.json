@@ -1,0 +1,90 @@
+{
+  "lesson": "19-benchmarks-swebench-gaia",
+  "title": "Benchmarks: SWE-bench, GAIA, AgentBench",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué verifica el evaluador de SWE-bench en un parche candidato?",
+      "options": [
+        "Longitud del parche menor a 200 líneas",
+        "Las pruebas que antes fallaban ahora pasan (FAIL_TO_PASS) y las pruebas que antes pasaban siguen pasando (PASS_TO_PASS)",
+        "Puntuación BLEU frente a la corrección de referencia",
+        "El parche aprueba la evaluación de un juez LLM aparte"
+      ],
+      "correct": 1,
+      "explanation": "El harness aplica un filtro según las transiciones de las pruebas: las pruebas que revelan el bug deben cambiar de estado, mientras que las pruebas de regresión deben seguir en verde."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué existe SWE-bench Verified?",
+      "options": [
+        "Incluye más lenguajes",
+        "Se ejecuta más rápido",
+        "El subconjunto curado por humanos de 500 tareas de OpenAI elimina issues ambiguas y pruebas poco confiables",
+        "Usa un formato de parche diferente"
+      ],
+      "correct": 2,
+      "explanation": "Verified es el subconjunto más limpio para un reporte creíble."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué encontró SWE-bench+ sobre los parches exitosos?",
+      "options": [
+        "El 32,67 % filtraba texto de la solución en el issue y el 31,08 % tenía una cobertura de pruebas sospechosamente débil",
+        "Los parches siempre superaban las 1000 líneas",
+        "No hay contaminación",
+        "Todos los parches estaban memorizados"
+      ],
+      "correct": 0,
+      "explanation": "SWE-bench+ detectó filtración de la solución y cobertura débil en una gran fracción de los parches exitosos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la filosofía de diseño de GAIA?",
+      "options": [
+        "Difícil para los humanos, fácil para la IA",
+        "Un benchmark puro de recuperación vectorial",
+        "Solo preguntas de un solo turno",
+        "Conceptualmente simple para los humanos (alrededor del 92 %) pero difícil para la IA (GPT-4 inicial con plugins: alrededor del 15 %)"
+      ],
+      "correct": 3,
+      "explanation": "GAIA es intencionalmente fácil para los humanos y difícil para la IA: evalúa razonamiento + herramientas + multimodalidad."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál NO es una de las categorías de entornos de AgentBench?",
+      "options": [
+        "Juegos (Alfworld, LTP)",
+        "Web (WebShop, Mind2Web)",
+        "Gradiente (RL, IRL)",
+        "Código (Bash, DB, KG)"
+      ],
+      "correct": 2,
+      "explanation": "AgentBench cubre código, juegos, web y generación abierta. No existe la categoría de gradiente."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué identifica la lección como la forma incorrecta de reportar los números de SWE-bench?",
+      "options": [
+        "Reportar desgloses por repositorio",
+        "Reportar un solo número agregado sin mencionar el contexto de Verified o SWE-bench+",
+        "Reportar conteos de pasos",
+        "Reportar el tiempo real (wall-clock)"
+      ],
+      "correct": 1,
+      "explanation": "Fijarse en un solo número oculta la contaminación y el costo; siempre reporta el contexto de Verified y por distribución."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dimensión NO miden estos benchmarks?",
+      "options": [
+        "Transiciones de prueba",
+        "Conteos de pasos",
+        "Éxito por tarea",
+        "El costo operativo del mundo real (tokens, wall-clock), la seguridad adversarial y tu propio dominio"
+      ],
+      "correct": 3,
+      "explanation": "Los benchmarks agregan; no capturan el costo, la robustez adversarial ni tu dominio."
+    }
+  ]
+}

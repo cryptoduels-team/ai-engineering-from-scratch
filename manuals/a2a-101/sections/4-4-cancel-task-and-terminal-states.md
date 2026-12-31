@@ -56,11 +56,11 @@ El planner le pidió a `deployer` un deploy a producción. La tarea `23cf3710` f
 
 **CancelTask:** la operación que le pide al servidor detener una tarea, dado su `id` {{proto CancelTaskRequest}}. La tarea `f22ed7af` corría la suite completa cuando el planner la llamó. La respuesta fue la tarea en `TASK_STATE_CANCELED`, con los dos chunks de log que ya había escrito.
 
-Una cancelación es una petición: el servidor intenta cancelar la tarea, pero el éxito no está garantizado {{spec §3.1.5}}. La especificación no dice qué estados sin terminar debe cancelar un servidor, y el SDK de referencia cancela cualquier tarea que no sea terminal {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
+Una cancelación es una petición: el servidor intenta cancelar la tarea, pero el éxito no está garantizado {{spec §3.1.5}}. La especificación no dice qué estados sin terminar debe cancelar un servidor. El SDK de referencia cancela cualquier tarea que no sea terminal {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
 
-A second `CancelTask` gets `TaskNotCancelableError`, `-32002`, from the kit and the reference SDK {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}, as §3.1.5 lists for a finished task {{spec §3.1.5}}. Section 3.3.1 disagrees: it calls Cancel Task idempotent, so several cancel requests have the same effect {{spec §3.3.1}}. A repeat on a deleted task is allowed to return `TaskNotFoundError` {{spec §3.3.1}}.
+Un segundo `CancelTask` recibe `TaskNotCancelableError`, `-32002`, del kit y del SDK de referencia {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}, como §3.1.5 lista para una tarea terminada {{spec §3.1.5}}. La sección 3.3.1 discrepa: llama idempotente a Cancel Task, así que varias cancelaciones tienen el mismo efecto {{spec §3.3.1}}. Un reintento sobre una tarea borrada puede devolver `TaskNotFoundError` {{spec §3.3.1}}.
 
-So after a cancel that errors, call `GetTask`. Canceled means an earlier cancel worked, another terminal state means the task ended first, and running means the server cannot stop it {{spec §3.1.5}}.
+Así que tras una cancelación que da error, llama a `GetTask`. Canceled significa que una cancelación anterior funcionó, otro estado terminal que la tarea terminó primero, y running que el servidor no puede detenerla {{spec §3.1.5}}.
 
 ## Llamadas sobre una tarea terminada
 

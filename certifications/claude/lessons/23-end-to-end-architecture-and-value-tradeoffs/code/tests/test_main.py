@@ -16,17 +16,17 @@ class ArchitectureDecisionTests(unittest.TestCase):
         self.assertEqual(main.validate_text(self.text)["status"], "ready_for_decision_review")
 
     def test_rejected_alternatives_are_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("## Rejected Alternatives", "## Removed"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("## Alternativas rechazadas", "## Removed"))["status"], "blocked")
 
     def test_workflow_and_agent_are_compared(self):
-        text = self.text.replace("workflow", "system").replace("agent", "system")
+        text = self.text.replace("flujo de trabajo", "sistema").replace("agente", "sistema")
         self.assertTrue(any("patterns" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_safety_is_a_hard_gate(self):
-        self.assertEqual(main.validate_text(self.text.replace("safety", "quality"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("seguridad", "calidad"))["status"], "blocked")
 
     def test_rollback_owner_is_required(self):
-        text = self.text.replace("rollback", "recovery").replace("Rollback", "Recovery").replace("owner", "team").replace("Owner", "Team")
+        text = self.text.replace("rollback", "recuperación").replace("Rollback", "Recuperación").replace("propietario", "equipo").replace("Propietario", "Equipo")
         self.assertTrue(any("operations" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_placeholder_blocks(self):

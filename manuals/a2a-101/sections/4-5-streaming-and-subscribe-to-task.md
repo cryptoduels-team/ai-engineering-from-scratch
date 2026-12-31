@@ -32,13 +32,13 @@ data: {"jsonrpc": "2.0", "id": 1, "result": {"artifactUpdate": {… "append": tr
 # the client closes the connection after 4 events
 ```
 
-La guía de streaming llama a cada payload un objeto Response de JSON-RPC 2.0, usualmente un `SendStreamingMessageResponse` {{docs streaming-and-async}}, un tipo que el proto no define {{proto A2AService}} ([conflicto D33](#s-ref-sources)). La guía de migración nombra los miembros de actualización `taskStatusUpdate` y `taskArtifactUpdate` {{docs whats-new-v1}}, donde el proto y estos frames dicen `statusUpdate` y `artifactUpdate` ([conflicto D9](#s-ref-sources)). Haz match por los nombres del proto.
+La guía de streaming llama a cada payload un objeto Response de JSON-RPC 2.0, usualmente un `SendStreamingMessageResponse` {{docs streaming-and-async}}. Ese tipo no lo define el proto {{proto A2AService}} ([conflicto D33](#s-ref-sources)). La guía de migración nombra los miembros de actualización `taskStatusUpdate` y `taskArtifactUpdate` {{docs whats-new-v1}}. El proto y estos frames dicen `statusUpdate` y `artifactUpdate` ([conflicto D9](#s-ref-sources)). Haz match por los nombres del proto.
 
-La especificación no define tipos `event:`, líneas `id:`, valor `retry:` ni keep-alive {{spec §11.7}}. El SDK de referencia envía comentarios keep-alive y marca un error tardío con `event: error` {{sdk src/a2a/server/routes/jsonrpc_dispatcher.py}}, así que salta los comentarios y revisa cada payload en busca de `error`.
+La especificación no define tipos `event:`, líneas `id:`, valor `retry:` ni keep-alive {{spec §11.7}}. El SDK de referencia envía comentarios keep-alive y marca un error tardío con `event: error` {{sdk src/a2a/server/routes/jsonrpc_dispatcher.py}}. Así que salta los comentarios y revisa cada payload en busca de `error`.
 
 ## El orden y el cierre
 
-Cada implementación debe entregar los eventos en el orden en que los creó {{spec §3.5.2}}, y debe enviar cada evento a cada stream abierto de la tarea {{spec §3.5.2}}. Ninguno de esos streams es dueño de la tarea:
+Cada implementación debe entregar los eventos en el orden en que los creó {{spec §3.5.2}}. También debe enviar cada evento a cada stream abierto de la tarea {{spec §3.5.2}}. Ninguno de esos streams es dueño de la tarea:
 
 ```rule
 label: el stream no es la tarea
@@ -49,7 +49,7 @@ El ciclo de vida de una tarea no depende del ciclo de vida de ningún stream en 
 
 La versión 1.0 no tiene marcador de fin, porque eliminó el booleano `final` de `TaskStatusUpdateEvent` {{docs whats-new-v1}}. Un stream de tarea debe cerrarse cuando la tarea alcanza un estado terminal {{spec §3.1.2}}, y igual un stream de `SubscribeToTask` {{spec §3.1.6}}. Tras un frame `message`, el stream se cierra al instante {{spec §3.1.2}}.
 
-En estados interrumpidos, §11.7 y la guía de streaming cierran el stream, mientras que §7.6.1 pide a los agentes mantenerlo abierto para `TASK_STATE_AUTH_REQUIRED` {{spec §11.7}} {{docs streaming-and-async}} {{spec §7.6.1}} ([conflicto D3](#s-ref-sources)). [Estados interrumpidos](#s-input-required-and-auth-required) lista dónde cierra cada SDK, así que un cierre por sí solo solo significa que esa lectura terminó.
+En estados interrumpidos, §11.7 y la guía de streaming cierran el stream. En cambio, §7.6.1 pide a los agentes mantenerlo abierto para `TASK_STATE_AUTH_REQUIRED` {{spec §11.7}} {{docs streaming-and-async}} {{spec §7.6.1}} ([conflicto D3](#s-ref-sources)). [Estados interrumpidos](#s-input-required-and-auth-required) lista dónde cierra cada SDK, así que un cierre por sí solo solo significa que esa lectura terminó.
 
 ## Una conexión caída y SubscribeToTask
 
@@ -61,7 +61,7 @@ claim: Un stream caído pierde los frames enviados mientras estuvo cerrado, y Su
 caption: Lee de arriba abajo. Los pasos 1 a 5 son el primer stream, y solo las escrituras que nadie vio se dibujan en el almacén de tareas. Los números de frame cuentan por stream. From capture/out/14-resubscribe.http, ids shortened to 8 characters.
 ```
 
-Tras el frame 4 el agente añade los chunks 03 y 04 a `test-log.txt`, y ninguna conexión abierta lleva sus eventos `artifactUpdate`, como muestra [la figura](#fig-stream-resubscribe). Los eventos se perdieron, y la tarea almacenada guarda los dos chunks.
+Tras el frame 4 el agente añade los chunks 03 y 04 a `test-log.txt`. Ninguna conexión abierta lleva sus eventos `artifactUpdate`, como muestra [la figura](#fig-stream-resubscribe). Los eventos se perdieron, y la tarea almacenada guarda los dos chunks.
 
 **SubscribeToTask:** la operación que abre un stream nuevo sobre una tarea existente, dado su `id` {{proto SubscribeToTaskRequest}}. Su primer frame es un snapshot: el primer evento del stream debe ser un objeto `Task` {{spec §3.1.6}}.
 
@@ -94,7 +94,7 @@ note: El mensaje de status y el historial están recortados, y también los part
 
 Los frames 2 a 5 añaden los chunks 05 a 08, y el frame 6 lleva `TASK_STATE_COMPLETED` con `96 passed`. Nada se reenvía, y la especificación no define cursor. Así que reemplaza tu `test-log.txt` parcial por el artifact del snapshot, y luego añade los frames que sigan.
 
-El snapshot guarda solo el `status` actual, así que un cliente que se reconecta puede perderse algunos status updates {{spec §3.7}}, y los resultados pertenecen a los artifacts.
+El snapshot guarda solo el `status` actual. Así que un cliente que se reconecta puede perderse algunos status updates {{spec §3.7}}, y los resultados pertenecen a los artifacts.
 
 Un segundo `SubscribeToTask` después de que la tarea se completa falla con `UnsupportedOperationError`, `-32004`, como JSON simple sin stream {{spec §3.1.6}} {{sdk src/a2a/server/routes/jsonrpc_dispatcher.py}}. Así que deja de reconectar y lee la tarea final con `GetTask`, como muestra [GetTask y ListTasks](#s-get-task-and-list-tasks).
 

@@ -10,6 +10,8 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   // ── beam-search: keep the top-B cumulative-logprob sequences each step ─────
   function beamSearch(host) {
@@ -54,18 +56,18 @@
       });
       svg.appendChild(svgEl('circle', { cx: px(0), cy: py(0, 1), r: '5', fill: 'var(--ink,#1a1a1a)' }));
       var best = beams[0].lp;
-      meta.textContent = (B === 1 ? 'B = 1 is greedy decoding' : 'B = ' + B + ' beams kept per step')
-        + '  ·  best sequence log-prob ' + best.toFixed(2);
-      formula.textContent = 'expand each beam into B children, score by Σ log p, keep the top ' + B + '  ·  ' + state.steps + ' steps';
+      meta.textContent = (B === 1 ? 'B = 1 es decodificación codiciosa' : 'B = ' + B + ' haces conservados por paso')
+        + '  ·  log-prob de la mejor secuencia ' + esNum(best.toFixed(2));
+      formula.textContent = 'expande cada haz en B hijos, puntúa por Σ log p, conserva los ' + B + ' mejores  ·  ' + state.steps + ' pasos';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'B', 'beam width B', 1, 5, 1),
-      slider(state, 'steps', 'decode steps', 1, 5, 1)
+      slider(state, 'B', 'ancho de haz B', 1, 5, 1),
+      slider(state, 'steps', 'pasos de decodificación', 1, 5, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BEAM SEARCH']), el('span', {}, ['drag the beam width'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BÚSQUEDA EN HAZ']), el('span', {}, ['arrastra el ancho de haz'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each step expands every surviving beam into B candidate continuations, scores them by cumulative log-probability, and keeps only the best B. Greedy decoding is the special case B equals 1: one path, no backtracking. Wider beams explore more but cost proportionally more compute.'])
+      el('div', { class: 'lf-cap' }, ['Cada paso expande cada haz superviviente en B continuaciones candidatas, las puntúa por log-probabilidad acumulada y conserva solo las B mejores. La decodificación codiciosa es el caso especial en que B vale 1: un camino, sin retroceso. Hazes más anchos exploran más pero cuestan proporcionalmente más cómputo.'])
     ]));
     state._render();
   }
@@ -96,25 +98,25 @@
         var on = i < acceptedShown;
         var b = el('i'); b.style.width = '100%';
         if (!on) b.style.background = 'var(--rule-soft,#ccc)';
-        var lab = el('label', {}, ['draft ' + (i + 1), el('b', {}, [on ? 'accept' : 'reject'])]);
+        var lab = el('label', {}, ['borrador ' + (i + 1), el('b', {}, [on ? 'aceptado' : 'rechazado'])]);
         if (!on) lab.style.opacity = '0.45';
         strip.appendChild(el('div', { class: 'lf-ctrl' }, [lab, el('div', { class: 'lf-bar' }, [b])]));
       }
       rows.appendChild(strip);
-      num.innerHTML = speedup.toFixed(2) + ' <small>x tokens / verify pass</small>';
-      meta.textContent = 'expected ' + expAcc.toFixed(2) + ' of ' + g + ' drafts accepted  ·  all-' + g
-        + '-pass chance ' + (allPass * 100).toFixed(0) + '%  ·  + 1 token from the target each pass';
-      formula.textContent = 'draft γ = ' + g + ' tokens, verify in one target pass, accept rate α = ' + a.toFixed(2)
-        + '  →  ~' + speedup.toFixed(2) + ' tokens per target call';
+      num.innerHTML = esNum(speedup.toFixed(2)) + ' <small>x tokens / pasada de verificación</small>';
+      meta.textContent = 'esperados ' + esNum(expAcc.toFixed(2)) + ' de ' + g + ' borradores aceptados  ·  probabilidad de pasar los ' + g
+        + ' seguidos ' + (allPass * 100).toFixed(0) + '%  ·  + 1 token del objetivo en cada pasada';
+      formula.textContent = 'γ de borrador = ' + g + ' tokens, verificación en una pasada del objetivo, tasa de aceptación α = ' + esNum(a.toFixed(2))
+        + '  →  ~' + esNum(speedup.toFixed(2)) + ' tokens por llamada al objetivo';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'gamma', 'draft length γ', 1, 8, 1),
-      slider(state, 'accept', 'acceptance rate α', 0.1, 0.99, 0.01)
+      slider(state, 'gamma', 'longitud del borrador γ', 1, 8, 1),
+      slider(state, 'accept', 'tasa de aceptación α', 0.1, 0.99, 0.01)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SPECULATIVE DECODING']), el('span', {}, ['drag draft and accept rate'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DECODIFICACIÓN ESPECULATIVA']), el('span', {}, ['arrastra borrador y tasa de aceptación'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A small draft model proposes γ tokens cheaply; the large target model verifies them all in a single parallel pass and accepts the longest correct prefix, then emits one more token itself. The higher the agreement rate, the longer the accepted run, and the more target calls each pass replaces.'])
+      el('div', { class: 'lf-cap' }, ['Un pequeño modelo borrador propone γ tokens baratamente; el gran modelo objetivo los verifica todos en una sola pasada paralela y acepta el prefijo correcto más largo, luego emite él mismo un token más. Cuanto mayor es la tasa de acuerdo, más largo es el tramo aceptado y más llamadas al objetivo reemplaza cada pasada.'])
     ]));
     state._render();
   }
@@ -161,26 +163,26 @@
           fill: busy ? 'var(--blueprint,#3553ff)' : 'var(--rule-soft,#ccc)' }));
       }
       var activeFrac = k / E;
-      num.innerHTML = (activeFrac * 100).toFixed(0) + ' <small>% of expert params active</small>';
+      num.innerHTML = (activeFrac * 100).toFixed(0) + ' <small>% de parámetros de expertos activos</small>';
       bar.style.width = (activeFrac * 100).toFixed(0) + '%';
       // load balance: ideal is TOKENS*k/E per expert; report max/avg imbalance
       var avg = TOKENS * k / E;
       var mx = Math.max.apply(null, load);
       var imbal = avg > 0 ? mx / avg : 1;
       barWrap.classList.toggle('over', imbal > 1.6);
-      meta.textContent = 'top-' + k + ' of ' + E + ' experts per token  ·  load imbalance (max/avg) ' + imbal.toFixed(2)
-        + (imbal > 1.6 ? '  ·  needs balancing loss' : '  ·  reasonably balanced');
-      formula.textContent = 'active fraction = k / E = ' + k + ' / ' + E + ' = ' + (activeFrac * 100).toFixed(0)
-        + '%  ·  total params unchanged, compute scales with k';
+      meta.textContent = 'top-' + k + ' de ' + E + ' expertos por token  ·  desequilibrio de carga (máx/prom) ' + esNum(imbal.toFixed(2))
+        + (imbal > 1.6 ? '  ·  necesita pérdida de balanceo' : '  ·  razonablemente balanceado');
+      formula.textContent = 'fracción activa = k / E = ' + k + ' / ' + E + ' = ' + (activeFrac * 100).toFixed(0)
+        + '%  ·  los parámetros totales no cambian, el cómputo escala con k';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'experts', 'experts E', 2, 12, 1),
-      slider(state, 'topk', 'top-k routed', 1, 4, 1)
+      slider(state, 'experts', 'expertos E', 2, 12, 1),
+      slider(state, 'topk', 'top-k enrutado', 1, 4, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MIXTURE OF EXPERTS']), el('span', {}, ['drag experts and k'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MEZCLA DE EXPERTOS']), el('span', {}, ['arrastra expertos y k'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A router sends each token to its top-k experts out of E. Only k of E expert blocks run per token, so the active compute is the fraction k over E even though every parameter still lives in memory. Uneven routing overloads a few experts, which is why MoE training adds a load-balancing loss.'])
+      el('div', { class: 'lf-cap' }, ['Un router envía cada token a sus top-k expertos de E. Solo k de E bloques de expertos se ejecutan por token, así que el cómputo activo es la fracción k sobre E, aunque cada parámetro siga viviendo en memoria. Un enrutamiento desigual sobrecarga a unos pocos expertos, y por eso el entrenamiento de MoE agrega una pérdida de balanceo de carga.'])
     ]));
     state._render();
   }
@@ -215,20 +217,20 @@
         width: (wx1 - wx0).toFixed(1), height: '44', fill: 'none',
         stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.5' }));
       var dropped = Math.max(0, n - win);
-      num.innerHTML = dropped + ' <small>tokens dropped</small>';
-      meta.textContent = 'sequence ' + n + ' tokens · window ' + win + '  ·  '
-        + (dropped > 0 ? 'oldest ' + dropped + ' fall outside the rolling context' : 'everything still fits');
-      formula.textContent = 'attention sees only the last ' + win + ' positions; tokens before index '
-        + firstKept + ' are no longer attended to';
+      num.innerHTML = dropped + ' <small>tokens descartados</small>';
+      meta.textContent = 'secuencia de ' + n + ' tokens · ventana ' + win + '  ·  '
+        + (dropped > 0 ? 'los ' + dropped + ' más antiguos quedan fuera del contexto rodante' : 'todo aún cabe');
+      formula.textContent = 'la atención solo ve las últimas ' + win + ' posiciones; los tokens antes del índice '
+        + firstKept + ' ya no reciben atención';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'seq', 'sequence length', 1, MAX, 1),
-      slider(state, 'window', 'context window', 1, 16, 1)
+      slider(state, 'seq', 'longitud de la secuencia', 1, MAX, 1),
+      slider(state, 'window', 'ventana de contexto', 1, 16, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CONTEXT WINDOW']), el('span', {}, ['drag length past the window'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['VENTANA DE CONTEXTO']), el('span', {}, ['arrastra la longitud más allá de la ventana'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A model can only attend over a fixed window. As the sequence grows past it, the oldest tokens slide out of the orange frame and are no longer visible to attention. This is the rolling context: recent tokens stay, early ones are forgotten unless they are summarized or retrieved back in.'])
+      el('div', { class: 'lf-cap' }, ['Un modelo solo puede atender sobre una ventana fija. A medida que la secuencia crece más allá de ella, los tokens más antiguos se escurren del marco naranja y dejan de ser visibles para la atención. Este es el contexto rodante: los tokens recientes se quedan, los tempranos se olvidan salvo que se resumen o se recuperen de nuevo.'])
     ]));
     state._render();
   }
@@ -258,19 +260,19 @@
       svg.appendChild(svgEl('line', { x1: rx, y1: PAD, x2: rx, y2: H - PAD,
         stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }));
       svg.appendChild(svgEl('circle', { cx: px(Math.min(LMAX, loss)), cy: py(pp), r: '5', fill: 'var(--blueprint,#3553ff)' }));
-      num.innerHTML = (pp < 1000 ? pp.toFixed(pp < 10 ? 2 : 0) : human(pp)) + ' <small>perplexity</small>';
-      meta.textContent = 'cross-entropy ' + loss.toFixed(2) + ' nats  ·  random over V = ' + human(V)
-        + ' has loss ln V = ' + randomLoss.toFixed(2) + ', perplexity ' + human(V);
-      formula.textContent = 'perplexity = e^loss   ·   a uniform guess over V tokens scores loss ln V and perplexity exactly V';
+      num.innerHTML = esNum(pp < 1000 ? pp.toFixed(pp < 10 ? 2 : 0) : human(pp)) + ' <small>perplejidad</small>';
+      meta.textContent = 'entropía cruzada ' + esNum(loss.toFixed(2)) + ' nats  ·  una distribución uniforme sobre V = ' + esNum(human(V))
+        + ' tiene pérdida ln V = ' + esNum(randomLoss.toFixed(2)) + ', perplejidad ' + esNum(human(V));
+      formula.textContent = 'perplejidad = e^pérdida   ·   una adivinanza uniforme sobre V tokens obtiene pérdida ln V y perplejidad exactamente V';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'loss', 'cross-entropy loss (nats)', 0.1, 7.0, 0.05),
-      slider(state, 'logV', 'vocabulary V (10^x)', 2, 5.5, 0.1)
+      slider(state, 'loss', 'pérdida de entropía cruzada (nats)', 0.1, 7.0, 0.05),
+      slider(state, 'logV', 'vocabulario V (10^x)', 2, 5.5, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PERPLEXITY']), el('span', {}, ['drag the loss'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PERPLEJIDAD']), el('span', {}, ['arrastra la pérdida'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Perplexity is the exponential of cross-entropy loss, read as the effective number of equally likely choices the model is deciding between per token. A model that guessed uniformly over a vocabulary of size V would score perplexity exactly V (the orange line), so any useful model must land well below it.'])
+      el('div', { class: 'lf-cap' }, ['La perplejidad es la exponencial de la pérdida de entropía cruzada, leída como el número efectivo de opciones equiprobables entre las que decide el modelo por token. Un modelo que adivinara uniformemente sobre un vocabulario de tamaño V obtendría perplejidad exactamente V (la línea naranja), así que cualquier modelo útil debe quedar muy por debajo.'])
     ]));
     state._render();
   }
@@ -341,23 +343,23 @@
         util = busy / total;
       }
       var pct = Math.round(util * 100);
-      num.innerHTML = pct + ' <small>% GPU utilization</small>';
+      num.innerHTML = pct + ' <small>% de uso de la GPU</small>';
       bar.style.width = pct + '%';
       barWrap.classList.toggle('over', pct < 60);
       meta.textContent = state.mode === 'continuous'
-        ? 'finished slots are refilled from the queue immediately, so the batch stays full'
-        : 'every slot waits for the longest request in the batch before any new one starts';
-      formula.textContent = 'utilization = busy slot-steps / total slot-steps  ·  ' + S + ' slots over ' + STEPS + ' steps';
+        ? 'los slots terminados se rellenan de inmediato desde la cola, así el lote se mantiene lleno'
+        : 'cada slot espera a la solicitud más larga del lote antes de que empiece una nueva';
+      formula.textContent = 'uso = slot-pasos ocupados / slot-pasos totales  ·  ' + S + ' slots en ' + STEPS + ' pasos';
     };
-    var sel = LF.select(state, 'mode', 'batching', [['continuous', 'continuous'], ['static', 'static']]);
+    var sel = LF.select(state, 'mode', 'loteo', [['continuo', 'continuous'], ['estático', 'static']]);
     var grid = el('div', { class: 'lf-grid' }, [
       sel,
-      slider(state, 'slots', 'GPU slots', 2, 6, 1)
+      slider(state, 'slots', 'slots de GPU', 2, 6, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CONTINUOUS BATCHING']), el('span', {}, ['toggle static vs continuous'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LOTEO CONTINUO']), el('span', {}, ['alterna estático vs continuo'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Requests in a batch finish at different times because they generate different numbers of tokens. Static batching holds every slot until the longest request ends, leaving grey idle time. Continuous batching refills each freed slot from the queue the moment it opens, keeping the GPU full and lifting utilization.'])
+      el('div', { class: 'lf-cap' }, ['Las solicitudes de un lote terminan en momentos distintos porque generan cantidades distintas de tokens. El loteo estático sostiene cada slot hasta que termina la solicitud más larga, dejando tiempo gris de inactividad. El loteo continuo rellena cada slot liberado desde la cola en cuanto se abre, mantiene la GPU llena y eleva el uso.'])
     ]));
     state._render();
   }
@@ -397,19 +399,19 @@
         svg.appendChild(svgEl('rect', { x: cx.toFixed(1), y: cy.toFixed(1), width: ts, height: ts, rx: '2',
           fill: 'var(--blueprint,#3553ff)', opacity: '0.8' }));
       }
-      num.innerHTML = LF.fmtInt(n) + ' <small>patch tokens</small>';
-      meta.textContent = perSide + ' x ' + perSide + ' grid  ·  each ' + patch + ' x ' + patch
-        + ' px patch becomes one token' + (padded !== size ? ' · image padded to ' + padded + 'px' : '') + ' (plus a CLS token in ViT)';
-      formula.textContent = 'tokens = ⌈size / patch⌉² = ⌈' + size + ' / ' + patch + '⌉² = ' + perSide + '² = ' + n;
+      num.innerHTML = LF.fmtInt(n) + ' <small>tokens de parche</small>';
+      meta.textContent = perSide + ' x ' + perSide + ' cuadrícula  ·  cada parche de ' + patch + ' x ' + patch
+        + ' px se convierte en un token' + (padded !== size ? ' · imagen rellenada a ' + padded + 'px' : '') + ' (más un token CLS en ViT)';
+      formula.textContent = 'tokens = ⌈tamaño / parche⌉² = ⌈' + size + ' / ' + patch + '⌉² = ' + perSide + '² = ' + n;
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      LF.select(state, 'size', 'image size (px)', [['224', 224], ['256', 256], ['336', 336], ['384', 384], ['448', 448]]),
-      LF.select(state, 'patch', 'patch size (px)', [['8', 8], ['14', 14], ['16', 16], ['32', 32]])
+      LF.select(state, 'size', 'tamaño de la imagen (px)', [['224', 224], ['256', 256], ['336', 336], ['384', 384], ['448', 448]]),
+      LF.select(state, 'patch', 'tamaño del parche (px)', [['8', 8], ['14', 14], ['16', 16], ['32', 32]])
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['IMAGE PATCH TOKENS']), el('span', {}, ['pick image and patch size'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TOKENS DE PARCHE DE IMAGEN']), el('span', {}, ['elige tamaño de imagen y parche'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A Vision Transformer cuts the image into a grid of fixed-size patches and treats each patch as one token, exactly like a word in text. The token count is the square of size over patch, so halving the patch size quadruples the sequence and the attention cost.'])
+      el('div', { class: 'lf-cap' }, ['Un Vision Transformer corta la imagen en una cuadrícula de parches de tamaño fijo y trata cada parche como un token, exactamente como una palabra en el texto. El número de tokens es el cuadrado de tamaño sobre parche, así que reducir a la mitad el tamaño del parche cuadruplica la secuencia y el costo de atención.'])
     ]));
     state._render();
   }
@@ -439,24 +441,24 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var imgY = 36, txtY = 150, colW = 92, colH = 36, h2 = 18;
       // inputs
-      svg.appendChild(box(PAD, imgY, colW, colH, 'image', 'var(--bg,#fafaf5)'));
-      svg.appendChild(box(PAD, txtY, colW, colH, 'text', 'var(--bg,#fafaf5)'));
+      svg.appendChild(box(PAD, imgY, colW, colH, 'imagen', 'var(--bg,#fafaf5)'));
+      svg.appendChild(box(PAD, txtY, colW, colH, 'texto', 'var(--bg,#fafaf5)'));
       // encoders
       var encX = PAD + colW + 40;
-      svg.appendChild(box(encX, imgY, colW, colH, 'img enc'));
-      svg.appendChild(box(encX, txtY, colW, colH, 'txt enc'));
+      svg.appendChild(box(encX, imgY, colW, colH, 'cod img'));
+      svg.appendChild(box(encX, txtY, colW, colH, 'cod txt'));
       svg.appendChild(arrow(PAD + colW, imgY + h2, encX, imgY + h2));
       svg.appendChild(arrow(PAD + colW, txtY + h2, encX, txtY + h2));
       // projection into shared space
       var projX = encX + colW + 40;
       if (state.mode === 'late') {
         // each projects independently; fusion is comparing the two vectors at the end
-        svg.appendChild(box(projX, imgY, colW, colH, 'proj'));
-        svg.appendChild(box(projX, txtY, colW, colH, 'proj'));
+        svg.appendChild(box(projX, imgY, colW, colH, 'proy'));
+        svg.appendChild(box(projX, txtY, colW, colH, 'proy'));
         svg.appendChild(arrow(encX + colW, imgY + h2, projX, imgY + h2));
         svg.appendChild(arrow(encX + colW, txtY + h2, projX, txtY + h2));
         var sx = projX + colW + 30, sy = (imgY + txtY) / 2;
-        svg.appendChild(box(sx, sy, 70, colH, 'shared', 'var(--bg-surface,#eee)'));
+        svg.appendChild(box(sx, sy, 70, colH, 'compartido', 'var(--bg-surface,#eee)'));
         svg.appendChild(arrow(projX + colW, imgY + h2, sx, sy + 6));
         svg.appendChild(arrow(projX + colW, txtY + h2, sx, sy + colH - 6));
       } else {
@@ -466,21 +468,21 @@
         svg.appendChild(arrow(encX + colW, imgY + h2, projX, fy + 8));
         svg.appendChild(arrow(encX + colW, txtY + h2, projX, fy + colH - 8));
         var jx = projX + 80 + 30;
-        svg.appendChild(box(jx, fy, 78, colH, 'joint xfmr'));
+        svg.appendChild(box(jx, fy, 78, colH, 'xfmr común'));
         svg.appendChild(arrow(projX + 80, fy + h2, jx, fy + h2));
       }
       meta.textContent = state.mode === 'late'
-        ? 'late fusion: encode each modality separately, project into one space, compare at the end (CLIP-style)'
-        : 'early fusion: interleave image and text tokens into one sequence and model them jointly';
+        ? 'fusión tardía: codifica cada modalidad por separado, proyecta a un espacio, compara al final (estilo CLIP)'
+        : 'fusión temprana: intercala tokens de imagen y texto en una secuencia y los modela conjuntamente';
       formula.textContent = state.mode === 'late'
-        ? 'sim = cos( proj(img enc(image)), proj(txt enc(text)) )'
+        ? 'sim = cos( proy(cod img(imagen)), proy(cod txt(texto)) )'
         : 'joint = transformer( [ img tokens ; text tokens ] )';
     };
-    var grid = el('div', {}, [LF.select(state, 'mode', 'fusion point', [['late fusion', 'late'], ['early fusion', 'early']])]);
+    var grid = el('div', {}, [LF.select(state, 'mode', 'punto de fusión', [['fusión tardía', 'late'], ['fusión temprana', 'early']])]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MULTIMODAL FUSION']), el('span', {}, ['toggle early vs late'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['FUSIÓN MULTIMODAL']), el('span', {}, ['alterna temprana vs tardía'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['An image encoder and a text encoder each map their input into vectors. Late fusion projects both into a shared embedding space and compares them only at the end, which is how contrastive models like CLIP align images and captions. Early fusion concatenates the token streams and models them jointly from the start, letting the two modalities attend to each other throughout.'])
+      el('div', { class: 'lf-cap' }, ['Un codificador de imagen y un codificador de texto mapean su entrada a vectores. La fusión tardía proyecta ambos a un espacio de embeddings compartido y los compara solo al final, que es como modelos contrastivos como CLIP alinean imágenes y descripciones. La fusión temprana concatena los flujos de tokens y los modela conjuntamente desde el inicio, dejando que las dos modalidades se atiendan entre sí durante todo el proceso.'])
     ]));
     state._render();
   }
@@ -493,18 +495,18 @@
     var code = el('div', { class: 'lf-formula' });
     var meta = el('div', { class: 'lf-meta' });
     var STEPS = [
-      'tools/list: client asks the server which functions exist',
-      'server returns the registry of available functions and their schemas',
-      'tools/call: client invokes get_weather with arguments',
-      'server runs the function and returns the result',
-      'result is appended to the context and the model continues'
+      'tools/list: el cliente pregunta al servidor qué funciones existen',
+      'el servidor devuelve el registro de las funciones disponibles y sus esquemas',
+      'tools/call: el cliente invoca get_weather con argumentos',
+      'el servidor ejecuta la función y devuelve el resultado',
+      'el resultado se añade al contexto y el modelo continúa'
     ];
     var CODE = [
       '--> { "jsonrpc": "2.0", "id": 1, "method": "tools/list" }',
       '<-- { "result": { "tools": [ { "name": "get_weather", ... } ] } }',
       '--> { "jsonrpc": "2.0", "id": 2, "method": "tools/call",\n      "params": { "name": "get_weather", "arguments": { "city": "Pune" } } }',
       '<-- { "id": 2, "result": { "content": [ { "type": "text", "text": "31 C, clear" } ] } }',
-      'context += tool result  ->  model writes the final answer'
+      'context += resultado de la herramienta  ->  el modelo escribe la respuesta final'
     ];
     function box(x, y, w, h, label, active) {
       var g = svgEl('g', {});
@@ -525,12 +527,12 @@
       var clientX = PAD, serverX = W - PAD - bw, midY = 30;
       var clientActive = (s === 0 || s === 2 || s === 4);
       var serverActive = (s === 1 || s === 3);
-      svg.appendChild(box(clientX, midY, bw, bh, 'client / host', clientActive));
-      svg.appendChild(box(serverX, midY, bw, bh, 'MCP server', serverActive));
+      svg.appendChild(box(clientX, midY, bw, bh, 'cliente / host', clientActive));
+      svg.appendChild(box(serverX, midY, bw, bh, 'servidor MCP', serverActive));
       // registry under server
-      svg.appendChild(box(serverX, midY + bh + 16, bw, 30, 'fn registry', s === 1));
+      svg.appendChild(box(serverX, midY + bh + 16, bw, 30, 'registro de funcs', s === 1));
       // context under client
-      svg.appendChild(box(clientX, midY + bh + 16, bw, 30, 'model context', s === 4));
+      svg.appendChild(box(clientX, midY + bh + 16, bw, 30, 'contexto del modelo', s === 4));
       // message arrow between them
       var ay = midY + bh + 92;
       var goingRight = (s === 0 || s === 2);
@@ -544,7 +546,7 @@
       }
       var dir = svgEl('text', { x: (W / 2).toFixed(1), y: (ay - 10).toFixed(1), 'text-anchor': 'middle',
         'font-family': 'monospace', 'font-size': '10', fill: 'var(--ink-mute,#777)' });
-      dir.appendChild(document.createTextNode(goingRight ? 'request -->' : (s === 4 ? 'result feeds back' : '<-- response')));
+      dir.appendChild(document.createTextNode(goingRight ? 'solicitud -->' : (s === 4 ? 'el resultado vuelve' : '<-- respuesta')));
       svg.appendChild(dir);
       // step label
       var lbl = svgEl('text', { x: (W / 2).toFixed(1), y: (H - 14).toFixed(1), 'text-anchor': 'middle',
@@ -552,13 +554,13 @@
       lbl.appendChild(document.createTextNode((s + 1) + ' / ' + STEPS.length + '  ' + STEPS[s]));
       svg.appendChild(lbl);
       code.textContent = CODE[s];
-      meta.textContent = 'JSON-RPC 2.0 over the transport  ·  the result becomes a context message the model reads next';
+      meta.textContent = 'JSON-RPC 2.0 sobre el transporte  ·  el resultado se convierte en un mensaje de contexto que el modelo lee después';
     };
-    var grid = el('div', {}, [slider(state, 'step', 'round-trip step', 0, 4, 1)]);
+    var grid = el('div', {}, [slider(state, 'step', 'paso de ida y vuelta', 0, 4, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MCP TOOL CALL']), el('span', {}, ['drag through the round trip'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LLAMADA A HERRAMIENTA MCP']), el('span', {}, ['arrastra por el viaje de ida y vuelta'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, code, meta])]),
-      el('div', { class: 'lf-cap' }, ['The Model Context Protocol speaks JSON-RPC between a client and a server. The client first lists the functions the server exposes, then calls one by name with arguments. The server runs it and returns a structured result, which the client appends to the model context so the next generation step can use it.'])
+      el('div', { class: 'lf-cap' }, ['El Model Context Protocol habla JSON-RPC entre un cliente y un servidor. El cliente primero lista las funciones que expone el servidor, luego llama a una por nombre con argumentos. El servidor la ejecuta y devuelve un resultado estructurado, que el cliente añade al contexto del modelo para que el siguiente paso de generación pueda usarlo.'])
     ]));
     state._render();
   }

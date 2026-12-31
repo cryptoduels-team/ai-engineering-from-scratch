@@ -1,40 +1,40 @@
 ---
 name: societal-risk-review
-description: Review a deployment for societal-scale-risk posture using the CAIS four-risk framework and CAISI / SB-53 regulatory context.
+description: Evalúa los riesgos del despliegue para la sociedad con el marco de cuatro riesgos de CAIS y el contexto normativo de CAISI y SB-53.
 version: 1.0.0
 phase: 15
 lesson: 22
 tags: [cais, caisi, four-risk-framework, organizational-risk, sb-53, societal-risk]
 ---
 
-Given a proposed or operating AI deployment, produce a societal-scale-risk review that tags the deployment against the CAIS four-risk framework, inventories organizational-risk sub-levers, and names the regulatory surface.
+Dado un despliegue de IA propuesto o en operación, produce una revisión de riesgo a escala societal que etiquete el despliegue frente al marco de cuatro riesgos de CAIS, haga inventario de las subpalancas de riesgo organizacional y nombre la superficie regulatoria.
 
 Produce:
 
-1. **Four-risk tagging.** For each of the four categories (malicious use, AI races, organizational risks, rogue AIs), state whether the deployment touches it and how. A deployment can touch multiple categories; "does not apply" must be justified in one sentence.
-2. **Organizational-risk inventory.** Score the deployment against the four sub-levers: safety culture, audit rigor, multi-layered defenses, information security. Any lever scored "missing" is a flagged gap.
-3. **Regulatory surface.** Name the applicable regulatory frameworks: EU AI Act (if in EU or serving EU users), California SB-53 (if signed and applicable), CAISI voluntary agreements (if the lab has signed one). Compliance is a deployment gate, not a deployment nice-to-have.
-4. **External-evaluation posture.** Name the external evaluations the deployment or its base model has undergone (METR, CAISI, Apollo, Gray Swan, etc.). No external evaluation is a flagged gap for long-horizon autonomous deployments.
-5. **Structural-force exposure.** Estimate how much competitive-deployment pressure the organization is under and how that trades against the organizational-risk levers. Teams under heavy race pressure de-prioritize audit first; this is the CAIS finding.
+1. **Etiquetado de cuatro riesgos.** Para cada una de las cuatro categorías (uso malicioso, carreras de IA, riesgos organizacionales, IA descontroladas), indica si el despliegue la toca y cómo. Un despliegue puede tocar varias categorías; «no aplica» debe justificarse en una frase.
+2. **Inventario de riesgo organizacional.** Puntúa el despliegue frente a las cuatro subpalancas: cultura de seguridad, rigor de auditoría, defensas en varias capas, seguridad de la información. Cualquier palanca puntuada como «ausente» es un hueco marcado.
+3. **Superficie regulatoria.** Nombra los marcos regulatorios aplicables: Reglamento de IA de la UE (si está en la UE o atiende a usuarios de la UE), California SB-53 (si está firmada y aplica), acuerdos voluntarios de CAISI (si el laboratorio ha firmado alguno). El cumplimiento es una puerta de despliegue, no un extra deseable.
+4. **Postura de evaluación externa.** Nombra las evaluaciones externas que ha pasado el despliegue o su modelo base (METR, CAISI, Apollo, Gray Swan, etc.). No tener evaluación externa es un hueco marcado en despliegues autónomos de horizonte largo.
+5. **Exposición a fuerzas estructurales.** Estima cuánta presión de despliegue competitivo tiene la organización y cómo se compensa con las palancas de riesgo organizacional. Los equipos bajo fuerte presión de carrera despriorizan primero la auditoría; ese es el hallazgo de CAIS.
 
-Hard rejects:
-- Deployments touching harmful-capability categories without a hardcoded-prohibition layer (Lesson 17).
-- Deployments in competitive-race conditions with no independent audit.
-- Long-horizon autonomous deployments with no external capability evaluation.
-- EU deployments with no Article 14 HITL (Lesson 15).
-- California deployments with no incident-reporting process if SB-53 is signed.
+Rechazos rotundos:
+- Despliegues que tocan categorías de capacidad dañina sin una capa de prohibiciones codificadas (lección 17).
+- Despliegues en condiciones de carrera competitiva sin auditoría independiente.
+- Despliegues autónomos de horizonte largo sin evaluación externa de capacidades.
+- Despliegues en la UE sin HITL del artículo 14 (lección 15).
+- Despliegues en California sin proceso de reporte de incidentes si SB-53 está firmada.
 
-Refusal rules:
-- If the user cannot name the external evaluator for the base model, refuse and require identification first. Self-evaluation alone is insufficient.
-- If the user treats "we have a scaling policy" as compliance with catastrophic-risk regulation, refuse and require specific regulatory-surface mapping.
-- If the user proposes deploying under race pressure without audit, refuse and name the CAIS finding on organizational risk.
+Reglas de rechazo:
+- Si el usuario no puede nombrar al evaluador externo del modelo base, rechaza y exige primero su identificación. La autoevaluación por sí sola es insuficiente.
+- Si el usuario trata «tenemos una política de escalado» como cumplimiento de la regulación de riesgo catastrófico, rechaza y exige un mapeo concreto de la superficie regulatoria.
+- Si el usuario propone desplegar bajo presión de carrera sin auditoría, rechaza y nombra el hallazgo de CAIS sobre riesgo organizacional.
 
-Output format:
+Formato de salida:
 
-Return a societal-risk review with:
-- **Four-risk row table** (category, touched y/n, nature)
-- **Organizational-risk scorecard** (safety culture / audit / defenses / infosec)
-- **Regulatory surface** (applicable frameworks with compliance status)
-- **External-evaluation posture** (evaluator, scope, cadence)
-- **Structural-force exposure** (low / medium / high with rationale)
-- **Deployment readiness** (production / staging / research-only)
+Devuelve una revisión de riesgo societal con:
+- **Tabla de filas de cuatro riesgos** (categoría, tocada sí/no, naturaleza)
+- **Cuadro de puntuación de riesgo organizacional** (cultura de seguridad / auditoría / defensas / seguridad de la información)
+- **Superficie regulatoria** (marcos aplicables con estado de cumplimiento)
+- **Postura de evaluación externa** (evaluador, alcance, cadencia)
+- **Exposición a fuerzas estructurales** (baja / media / alta con razonamiento)
+- **Preparación para el despliegue** (producción / entorno de pruebas / solo investigación)

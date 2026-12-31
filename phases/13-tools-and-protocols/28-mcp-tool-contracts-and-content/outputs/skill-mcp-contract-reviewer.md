@@ -1,111 +1,117 @@
 ---
 name: mcp-contract-reviewer
-description: Review MCP tool descriptors, results, pagination, completions, and parameter-header policy before exposing tools to a model.
+description: Revisa descriptores de herramientas MCP, resultados, paginación, completados y política de encabezados de parámetro antes de exponer herramientas a un modelo.
 version: 1.0.0
 phase: 13
 lesson: 28
 tags: [mcp, tools, json-schema, pagination, completion, security]
 ---
 
-Review the supplied MCP tool surface against protocol version `2026-07-28`.
+Revisa la superficie de herramientas MCP suministrada contra la versión de protocolo `2026-07-28`.
 
-Ask for these inputs if they are absent:
+Pide estas entradas si faltan:
 
-1. The complete `tools/list` descriptor pages, including every `nextCursor` field.
-2. At least one successful result and one failure result per tool.
-3. The Streamable HTTP parameter-header mapping, if used.
-4. Completion references, caller classes, and example suggestions.
-5. The authorization context that can change the visible tool set.
+1. Las páginas completas de descriptores de `tools/list`, incluido cada campo `nextCursor`.
+2. Al menos un resultado exitoso y un resultado fallido por herramienta.
+3. El mapeo de encabezados de parámetro de Streamable HTTP, si se usa.
+4. Referencias de completado, clases de llamador y sugerencias de ejemplo.
+5. El contexto de autorización que puede cambiar el conjunto visible de herramientas.
 
-Produce a compact report with these sections.
+Produce un informe compacto con estas secciones.
 
-## Descriptor admission
+## Admisión de descriptores
 
-For each tool:
+Para cada herramienta:
 
-- verify a non-empty stable name;
-- require an object `inputSchema`;
-- identify the JSON Schema dialect, defaulting to 2020-12 when omitted;
-- validate `outputSchema` when present;
-- list annotations as untrusted hints, not policy;
-- return `ADMIT`, `REJECT`, or `CONDITIONAL` with one precise reason.
+- verifica un nombre estable no vacío;
+- exige un objeto `inputSchema`;
+- identifica el dialecto de JSON Schema, con 2020-12 por defecto cuando se omite;
+- valida `outputSchema` cuando está presente;
+- enumera las anotaciones como pistas no confiables, no como política;
+- devuelve `ADMIT`, `REJECT` o `CONDITIONAL` con un motivo preciso.
 
-Reject one malformed descriptor without rejecting unrelated valid tools.
+Rechaza un descriptor malformado sin rechazar herramientas válidas no relacionadas.
 
-## Result contract
+## Contrato de resultado
 
-For every complete result, including one with `isError: true`:
+Para cada resultado completo, incluido uno con `isError: true`:
 
-- require `resultType: complete`;
-- validate every content block by type;
-- treat `structuredContent` as any JSON value, not object-only;
-- require `structuredContent` and conformance to `outputSchema` when one exists;
-- require a compatibility text block for structured results;
-- distinguish resource links from embedded resources;
-- state size and media-type limits.
+- exige `resultType: complete`;
+- valida cada bloque de contenido según su tipo;
+- trata `structuredContent` como cualquier valor JSON, no solo objeto;
+- exige `structuredContent` y conformidad con `outputSchema` cuando existe uno;
+- exige un bloque de texto de compatibilidad para resultados estructurados;
+- distingue los enlaces a recursos de los recursos incrustados;
+- declara los límites de tamaño y tipo de medio.
 
-Classify malformed requests as JSON-RPC errors. Classify actionable execution
-failures as complete results with `isError: true`, without bypassing the
-published output contract.
+Clasifica las solicitudes malformadas como errores JSON-RPC. Clasifica los fallos
+de ejecución accionables como resultados completos con `isError: true`, sin
+equivocar el contrato de salida publicado.
 
-## Parameter headers
+## Encabezados de parámetro
 
-For every `x-mcp-header`:
+Para cada `x-mcp-header`:
 
-- require a valid, non-empty HTTP field-name token;
-- require case-insensitive uniqueness;
-- require string, integer, or boolean type;
-- traverse the entire input schema, including nested properties, combinators,
-  array items, and definitions used by `$ref`;
-- allow the annotation only on a direct `inputSchema.properties` member and
-  reject every annotation found elsewhere or in `outputSchema`;
-- reject `number` and integer values outside `-9007199254740991` through
+- exige un token de nombre de campo HTTP válido y no vacío;
+- exige unicidad sin distinguir mayúsculas;
+- exige tipo string, integer o boolean;
+- recorre todo el esquema de entrada, incluidas propiedades anidadas, combinadores,
+  elementos de arreglo y definiciones usadas por `$ref`;
+- permite la anotación solo en un miembro directo de `inputSchema.properties` y
+  rechaza toda anotación encontrada en otro lugar o en `outputSchema`;
+- rechaza los valores `number` y enteros fuera de `-9007199254740991` a
   `9007199254740991`;
-- reject credential, token, secret, password, authorization, and PII fields by deployment policy;
-- transmit a value plainly only when it is non-empty visible ASCII and does
-  not begin with `=?base64?`;
-- otherwise emit exactly `=?base64?{Base64UTF8}?=` without trimming or
-  normalizing the original value;
-- encode Unicode, empty, whitespace, control, CR or LF, padded, and
-  sentinel-looking strings, and render booleans as lowercase text;
-- at the HTTP boundary, decode recognized `Mcp-Param-*` values, compare header
-  names case-insensitively and decoded values exactly with the JSON body, and
-  reject a missing, duplicated, unexpected, malformed, or mismatched copy as
-  HTTP `400` plus JSON-RPC `-32020`;
-- log the final header name and rejection category, never the argument value
-  or encoded payload.
+- rechaza los campos de credenciales, token, secreto, contraseña, autorización y PII por política de despliegue;
+- transmite un valor sin codificar solo cuando es ASCII visible no vacío y no
+  empieza con `=?base64?`;
+- en caso contrario emite exactamente `=?base64?{Base64UTF8}?=` sin recortar ni
+  normalizar el valor original;
+- codifica cadenas Unicode, vacías, con espacios en blanco, de control, CR o LF,
+  con relleno y parecidas a centinelas, y renderiza los booleanos como texto en
+  minúsculas;
+- en el límite HTTP, decodifica los valores `Mcp-Param-*` reconocidos, compara los
+  nombres de encabezado sin distinguir mayúsculas y los valores decodificados
+exactamente con el cuerpo JSON, y rechaza una copia ausente, duplicada, inesperada,
+malformada o discrepante como HTTP `400` más JSON-RPC `-32020`;
+- registra el nombre final del encabezado y la categoría de rechazo, nunca el valor
+  del argumento ni la carga codificada.
 
-## Pagination
+## Paginación
 
-Trace every list request. Continue whenever `nextCursor` is present and non-null, including when it is an empty string. Never decode, modify, increment, order, or derive meaning from a cursor. Report duplicate tools, missing pages, and unstable ordering.
+Rastrea cada solicitud de lista. Continúa siempre que `nextCursor` esté presente y
+no sea null, incluso cuando sea una cadena vacía. Nunca decodifiques, modifiques,
+incrementes, ordenes ni deduzcas significado de un cursor. Informa herramientas
+duplicadas, páginas faltantes y ordenamiento inestable.
 
-## Completion
+## Completado
 
-For each prompt or resource reference:
+Para cada referencia de prompt o de recurso:
 
-- validate the reference and argument;
-- filter suggestions through the caller's authorization;
-- cap the result at 100 values;
-- define client debounce and server rate limits;
-- test that hidden tenant, resource, and environment names do not leak.
+- valida la referencia y el argumento;
+- filtra las sugerencias según la autorización del llamador;
+- limita el resultado a 100 valores;
+- define el debounce del cliente y los límites de tasa del servidor;
+- prueba que los nombres ocultos de inquilino, recurso y entorno no se filtren.
 
-## Verification matrix
+## Matriz de verificación
 
-Return at least these checks:
+Devuelve al menos estas comprobaciones:
 
-| Check | Fixture | Expected result |
+| Comprobación | Fixture | Resultado esperado |
 |------|---------|-----------------|
-| Non-object structured output | Valid array, scalar, or null schema | Accepted when conforming |
-| Output mismatch | Wrong JSON type or missing property | Rejected before model use |
-| Error output mismatch | `isError: true` with missing or invalid structured content | Rejected before model use |
-| Empty cursor | `nextCursor: ""` | Follow-up request sends the exact cursor |
-| Unsafe header | Token or invalid field name | Descriptor rejected |
-| Nested header annotation | `oneOf`, `items`, nested object, or `$ref` definition | Descriptor rejected during full-tree admission |
-| Encoded header values | Unicode, newline, padding, or sentinel-looking text | Exact base64 UTF-8 sentinel round-trips the original value |
-| Integer header values | Both safe bounds and one value beyond each bound | Safe bounds pass; unsafe values are rejected |
-| Header and body parity | Case variant, missing copy, and decoded mismatch | Case variant passes; missing or mismatch returns HTTP 400 and JSON-RPC -32020 |
-| Mixed content | Text, media, link, embedded resource | Each block validated independently |
-| Completion isolation | Low-privilege caller | No privileged suggestion returned |
-| Error layering | Unknown tool and business failure | JSON-RPC error and `isError: true` remain distinct |
+| Salida estructurada no objeto | Esquema válido de arreglo, escalar o null | Aceptada cuando es conforme |
+| Discordancia de salida | Tipo JSON incorrecto o propiedad faltante | Rechazada antes de usarla en el modelo |
+| Discordancia de salida de error | `isError: true` con contenido estructurado faltante o inválido | Rechazada antes de usarla en el modelo |
+| Cursor vacío | `nextCursor: ""` | La solicitud siguiente envía el cursor exacto |
+| Encabezado inseguro | Token o nombre de campo inválido | Descriptor rechazado |
+| Anotación de encabezado anidada | `oneOf`, `items`, objeto anidado o definición `$ref` | Descriptor rechazado durante la admisión del árbol completo |
+| Valores de encabezado codificados | Unicode, salto de línea, relleno o texto parecido a centinela | El centinela base64 UTF-8 exacto reconstruye el valor original |
+| Valores enteros de encabezado | Ambos límites seguros y un valor más allá de cada límite | Los límites seguros pasan; los valores inseguros se rechazan |
+| Paridad entre encabezado y cuerpo | Variante de mayúsculas, copia ausente y discordancia decodificada | La variante de mayúsculas pasa; falta o discordancia devuelve HTTP 400 y JSON-RPC -32020 |
+| Contenido mixto | Texto, medio, enlace, recurso incrustado | Cada bloque se valida de forma independiente |
+| Aislamiento del completado | Llamador con privilegios bajos | Ninguna sugerencia privilegiada devuelta |
+| Capas de error | Herramienta desconocida y fallo de negocio | El error JSON-RPC y `isError: true` siguen distintos |
 
-Refuse approval when evidence includes only a successful tool call. Require discovery pages, admission decisions, and validated result fixtures.
+Niega la aprobación cuando la evidencia incluya solo una llamada exitosa a la
+herramienta. Exige páginas de descubrimiento, decisiones de admisión y fixtures de
+resultado validados.

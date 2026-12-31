@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript (biblioteca estándar, traductores de esquemas)
-**Prerequisites:** Phase 13 · 01 (la interfaz de herramientas)
+**Prerequisites:** Fase 13 · 01 (la interfaz de herramientas)
 **Time:** ~75 minutos
 
 ## Objetivos de aprendizaje

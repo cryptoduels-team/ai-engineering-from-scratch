@@ -1,0 +1,78 @@
+{
+  "lesson": "24-regulatory-frameworks-eu-us-uk-korea",
+  "title": "Marcos regulatorios — UE, EE. UU., Reino Unido, Corea",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuándo entró en vigor la Ley de IA de la UE y qué categoría se aplicó primero?",
+      "options": [
+        "Agosto de 2025; todas las categorías se aplicaron a la vez",
+        "Enero de 2024; los sistemas de alto riesgo se aplicaron ese día",
+        "Agosto de 2024; las prácticas prohibidas y la alfabetización en IA se aplicaron el 2 de febrero de 2025",
+        "Agosto de 2026; solo GPAI se aplicó en la fecha de entrada en vigor"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la penalización monetaria máxima de la Ley de IA de la UE aplicable a partir del 2 de agosto de 2026?",
+      "options": [
+        "Hasta 5 M EUR o el 1 % de la facturación global",
+        "Hasta 1 M EUR o el 0,1 % de la facturación global",
+        "Hasta 15 M EUR o el 3 % de la facturación global",
+        "Ilimitada"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son los tres capítulos que integran el Código de Práctica de GPAI (10 de julio de 2025)?",
+      "options": [
+        "Capacidad, Control, Cumplimiento",
+        "Transparencia, Derechos de autor, Inocuidad y Seguridad",
+        "Privacidad, Sesgo, Marcas de agua",
+        "Entrenamiento, Inferencia, Despliegue"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué señala el cambio de nombre del UK AISI en febrero de 2025 a 'AI Security Institute'?",
+      "options": [
+        "Un alcance más estrecho centrado en la seguridad de las capacidades de frontera, que deja de lado el sesgo algorítmico y los marcos de libertad de expresión",
+        "El cierre de la evaluación de frontera del Reino Unido",
+        "La fusión con la Oficina de IA de la UE",
+        "La expansión hacia el sesgo algorítmico"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué señala el cambio de nombre del CAISI de EE. UU. (junio de 2025) en la dirección de política?",
+      "options": [
+        "Lanzamiento obligatorio de código abierto de los modelos de frontera",
+        "Fusión con la FDA",
+        "Un giro hacia 'políticas de IA pro-crecimiento', con énfasis en estándares y apoyo a la innovación y énfasis reducido en la evaluación previa al despliegue",
+        "Evaluación de seguridad previa al despliegue más estricta"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la obligación principal en la Ley Marco de IA de Corea (en vigor desde enero de 2026)?",
+      "options": [
+        "Adopción idéntica de la Ley de IA de la UE",
+        "Prohibición total de proveedores de IA extranjeros",
+        "Pesos abiertos obligatorios para todos los modelos generativos",
+        "El artículo 12 establece un AISI bajo el MSIT y exige representantes locales, evaluación de riesgos y medidas de seguridad para la IA de alto impacto y generativa"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

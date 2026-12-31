@@ -1,8 +1,8 @@
-# The state model
+# El modelo de estados
 
-The model is a plain ES module with no DOM, no timers and no randomness. The build script inlines it into the page, and the tests import it directly. Everything the page shows comes from its output.
+El modelo es un módulo ES simple sin DOM, sin temporizadores y sin aleatoriedad. El script de construcción lo incrusta en la página, y los tests lo importan directamente. Todo lo que muestra la página sale de su salida.
 
-## Contract
+## Contrato
 
 ```js
 export const DEFAULTS = { cache: true };
@@ -12,15 +12,15 @@ export function encode(config) {}    // config to a query string, "" for DEFAULT
 export function decode(search) {}    // query string to a config, bad values become defaults
 ```
 
-Rules for the contract:
+Reglas del contrato:
 
-- `configOf` accepts anything and returns a valid config. Unknown values become the default.
-- `simulate` never reads the clock. Simulated time is a sum of fixed costs from a `COST` table.
-- `encode` writes only the values that differ from `DEFAULTS`, so the default URL has no query.
+- `configOf` acepta cualquier cosa y devuelve una configuración válida. Los valores desconocidos pasan a ser el valor por defecto.
+- `simulate` nunca lee el reloj. El tiempo simulado es una suma de costes fijos de una tabla `COST`.
+- `encode` escribe solo los valores que difieren de `DEFAULTS`, así la URL por defecto no lleva consulta.
 
-## Event shape
+## Forma del evento
 
-Each event is one step the machine shows. The reference page uses these fields:
+Cada evento es un paso que muestra la máquina. La página de referencia usa estos campos:
 
 ```js
 {
@@ -37,33 +37,33 @@ Each event is one step the machine shows. The reference page uses these fields:
 }
 ```
 
-Store snapshots (`context.slice()`) in each event. The readouts can then show any event without a replay of the run.
+Guarda instantáneas (`context.slice()`) en cada evento. Las lecturas pueden mostrar así cualquier evento sin repetir la ejecución.
 
-Give every event a `trace` string. The trace panel, the printer tape and the screen reader text all use it.
+Dale a cada evento una cadena `trace`. El panel de traza, la cinta de la impresora y el texto para el lector de pantalla la usan todos.
 
-## Limits
+## Límites
 
-A loop in the model needs a hard limit. The reference page stops after 4 model turns and 3 tool attempts. Its backoff waits are 500 ms and 1000 ms, and its timeout is 2000 ms. A run that reaches a limit ends with a `failed` status and a trace line. It never loops forever.
+Un bucle en el modelo necesita un límite duro. La página de referencia se detiene tras 4 turnos del modelo y 3 intentos de herramienta. Sus esperas de retroceso son de 500 ms y 1000 ms, y su tiempo de espera es de 2000 ms. Una ejecución que alcanza un límite termina con estado `failed` y una línea de traza. Nunca da vueltas para siempre.
 
-## Outcome
+## Resultado
 
-End every run with an `exit` event and an outcome status. The reference page uses four: `verified`, `declined`, `unchecked`, `failed`. Keep the status separate from correctness. An unchecked answer can be right, and the page says "Nothing checked this answer. It happens to be right this time."
+Termina cada ejecución con un evento `exit` y un estado de resultado. La página de referencia usa cuatro: `verified`, `declined`, `unchecked`, `failed`. Mantén el estado separado de la corrección. Una respuesta sin verificar puede ser correcta, y la página dice «Nothing checked this answer. It happens to be right this time.»
 
 ## Tests
 
-Write these tests before geometry. The reference page has 14.
+Escribe estos tests antes de la geometría. La página de referencia tiene 14.
 
-1. The healthy run produces the exact event type sequence, joined as one string.
-2. The arithmetic gives the exact numbers the page prints, for example `{ diff: 3100, pct: 25 }`.
-3. Each failure config produces its own sequence and outcome.
-4. A sweep over every config combination. Each run ends with `exit` and stays inside the limits. Every event has a `trace`, and the clock never goes back.
-5. `simulate(config)` deep-equals a second `simulate(config)`.
-6. `decode("?" + encode(config))` deep-equals `config`, and a nonsense value decodes to `DEFAULTS`.
-7. The published page equals a fresh build output.
-8. The page HTML contains every control hook and the simulation sentence.
+1. La ejecución sana produce la secuencia exacta de tipos de evento, unida en una sola cadena.
+2. La aritmética da los números exactos que imprime la página, por ejemplo `{ diff: 3100, pct: 25 }`.
+3. Cada configuración de fallo produce su propia secuencia y su propio resultado.
+4. Un barrido sobre cada combinación de configuración. Cada ejecución termina con `exit` y se queda dentro de los límites. Cada evento tiene una `trace`, y el reloj nunca retrocede.
+5. `simulate(config)` es profundamente igual a un segundo `simulate(config)`.
+6. `decode("?" + encode(config))` es profundamente igual a `config`, y un valor sin sentido se decodifica a `DEFAULTS`.
+7. La página publicada es igual a la salida de una construcción nueva.
+8. El HTML de la página contiene cada gancho de control y la frase de simulación.
 
-Run them with `node --test`. The starter has four of these in `templates/model.test.mjs`.
+Ejecútalos con `node --test`. El arranque tiene cuatro de estos en `templates/model.test.mjs`.
 
-## URL state
+## Estado en la URL
 
-On every load, the page reads `decode(location.search)`. On every config change, it calls `history.replaceState` with `encode(config)`. A "copy link" button copies `location.href`. A shared link opens with the same switches set.
+En cada carga, la página lee `decode(location.search)`. En cada cambio de configuración, llama a `history.replaceState` con `encode(config)`. Un botón «copy link» copia `location.href`. Un enlace compartido se abre con los mismos interruptores puestos.

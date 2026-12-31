@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, Rust
-**Prerequisites:** Phase 7 · 02 (Self-Attention), Phase 7 · 03 (Multi-Head), Phase 7 · 12 (KV Cache / Flash Attention)
+**Prerequisites:** Fase 7 · 02 (Self-Attention), Fase 7 · 03 (Multi-Head), Fase 7 · 12 (KV Cache / Flash Attention)
 **Time:** ~60 minutos
 
 ## El problema
@@ -81,7 +81,7 @@ Resultados reportados (Microsoft 2024): 5–10% menos de perplejidad, 1.5–2× 
 | SWA (ventana 1024) | $O(N \cdot W)$ | $O(W)$ por capa | -0.1 ppl, funciona bien con capas globales | Gemma 2/3, Phi-3-Long |
 | Dispersa local + strided | $O(N \cdot \sqrt{N})$ | mixta | similar a SWA | OpenAI sparse transformer, Longformer |
 | BigBird (local + global + aleatorio) | $O(N)$ aprox | mixta | iguala a la completa con 2× de contexto | BERT temprano de contexto largo |
-| Native Sparse (DeepSeek-V3.2) | $O(N \cdot \text{active fraction})$ | $O(N)$ | dentro de 0.05 ppl | DeepSeek-V3.2, 2025 |
+| Native Sparse (DeepSeek-V3.2) | $O(N \cdot \text{fracción activa})$ | $O(N)$ | dentro de 0.05 ppl | DeepSeek-V3.2, 2025 |
 | Diferencial | $O(2 \cdot N^2)$ | $O(2N)$ | -5 a -10% ppl | DIFF Transformer, modelos de principios de 2026 |
 
 ```figure
@@ -152,7 +152,7 @@ Patrones de producción en 2026:
 
 ```python
 from transformers import AutoModelForCausalLM
-# Gemma 3 mixes SWA (window=1024) and global layers at 5:1.
+# Gemma 3 combina capas SWA (window=1024) y globales en una proporción de 5:1.
 model = AutoModelForCausalLM.from_pretrained("google/gemma-3-27b-it")
 # print(model.config.sliding_window, model.config.layer_types)
 ```

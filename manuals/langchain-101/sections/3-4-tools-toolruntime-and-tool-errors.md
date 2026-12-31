@@ -1,10 +1,10 @@
 # Herramientas, ToolRuntime y errores de herramienta
 
-> Una herramienta es una función tipada con un schema, `ToolRuntime` esconde el run del modelo, y por defecto solo los argumentos malos se vuelven un mensaje de error.
+> Una herramienta es una función tipada con un schema, `ToolRuntime` esconde la ejecución del modelo, y por defecto solo los argumentos malos se vuelven un mensaje de error.
 
-Le das a un agente una herramienta que lee un archivo, el disco falla, y todo el run lanza. Otra vez el modelo envía un string donde la herramienta quiere un entero, y el run sigue con un mensaje de error en la conversación. El mismo agente manejó dos fallos de dos maneras distintas.
+Le das a un agente una herramienta que lee un archivo, el disco falla, y toda la ejecución lanza. Otra vez el modelo envía un string donde la herramienta quiere un entero, y la ejecución sigue con un mensaje de error. El mismo agente manejó dos fallos de dos maneras distintas.
 
-Al terminar esta sección puedes escribir una herramienta con un schema que el modelo pueda usar, y leer el run desde dentro de ella. También puedes predecir qué le hace cada tipo de fallo de herramienta a un run.
+Al terminar esta sección puedes definir un esquema de herramienta para el modelo y consultar la ejecución desde la herramienta. También podrás prever cómo afecta cada tipo de fallo a la ejecución.
 
 ## El schema que ve el modelo
 
@@ -55,7 +55,7 @@ Una herramienta sin type hints no obtiene ningún schema útil. La página de to
 
 ## ToolRuntime
 
-**ToolRuntime:** un tipo de parámetro que le da a una herramienta el estado, el contexto, el store, el stream writer y el id de la llamada a herramienta actual.
+**ToolRuntime:** un parámetro que da a una herramienta el estado, el contexto, el store, el stream writer y el id de la llamada actual.
 
 Un parámetro llamado `runtime` con el tipo `ToolRuntime` lo llena el agente. El modelo nunca lo ve. La documentación dice lo mismo {{docs oss/python/langchain/tools}}. La herramienta del kit `lookup_order` tiene dos parámetros, y su schema tiene uno:
 
@@ -124,15 +124,15 @@ Prueba una herramienta así dentro de un agente, como hace el kit con Qwen3 4B.
 
 ## Errores de herramienta
 
-**Error de herramienta:** un fallo mientras el agente ejecuta una llamada a herramienta. Su tipo decide si el run lanza o sigue.
+**Error de herramienta:** un fallo mientras el agente ejecuta una llamada a herramienta. Su tipo decide si la ejecución lanza o sigue.
 
-El agente ejecuta herramientas con un `ToolNode`. `create_agent` usa el manejador de errores por defecto de `ToolNode`, que convierte una llamada inválida en un mensaje y lanza cualquier otra excepción {{code libs/prebuilt/langgraph/prebuilt/tool_node.py}}. [La figura](#fig-3-4) dibuja los cuatro casos del kit.
+El agente ejecuta herramientas con un `ToolNode`. `create_agent` usa el manejador de errores por defecto de `ToolNode`, que convierte una llamada inválida en un mensaje y lanza lo demás {{code libs/prebuilt/langgraph/prebuilt/tool_node.py}}. [La figura](#fig-3-4) dibuja los cuatro casos del kit.
 
 ```figure
 id: fig-3-4
 kind: decision
 title: qué le hace cada tipo de fallo de herramienta a un run
-claim: Los argumentos malos y un nombre de herramienta desconocido se vuelven un ToolMessage de error, y una excepción dentro de la herramienta termina el run a menos que un middleware la convierta.
+claim: Los argumentos malos y un nombre desconocido se vuelven un ToolMessage de error, y una excepción dentro de la herramienta termina el run, salvo con middleware.
 caption: Lee cada fila desde el fallo a la izquierda hasta el resultado a la derecha. Las filas verdes siguen a la siguiente llamada al modelo, y la fila rosa lanza fuera de invoke. De capture/out/04-tool-errors.txt y capture/out/19-mw-shell-files.txt.
 ```
 
@@ -152,13 +152,13 @@ note: El primer ToolMessage del run que pidió ls.
     "status": "error"
 ```
 
-Una segunda oportunidad no ayuda cuando el modelo repite el mismo error, así que fija un límite de recursión o un límite de llamadas a herramienta.
+Una segunda oportunidad no ayuda cuando el modelo repite el error, así que fija un límite de recursión o de llamadas a herramienta.
 
 Un modelo real rara vez nombra una herramienta que no se le dio. Informado sobre una herramienta `subtract` que no existía, Qwen3 4B llamó a `add` con 5 y -3. Un nombre desconocido llega cuando las herramientas cambian debajo de un thread. El kit pausó un agente que tenía `subtract`, luego reanudó el thread con un agente que solo tenía `add`. La llamada guardada se volvió un mensaje de error: `Error: subtract is not a valid tool, try one of [add].`.
 
-Una excepción dentro de la herramienta es distinta. Sin middleware, `invoke` lanzó `RuntimeError: disk on fire`, y el run terminó.
+Una excepción dentro de la herramienta es distinta. Sin middleware, `invoke` lanzó `RuntimeError: disk on fire`, y la ejecución terminó.
 
-`ToolErrorMiddleware` convierte esa excepción en un mensaje. Su función `on_error` devuelve el texto, y el run sigue:
+`ToolErrorMiddleware` convierte esa excepción en un mensaje. Su función `on_error` devuelve el texto, y la ejecución sigue:
 
 ```listing
 title: ToolErrorMiddleware convierte la excepción en un mensaje
@@ -180,19 +180,19 @@ note: Solo el ToolMessage.
 
 **Tool call id:** el id que el modelo le da a cada llamada a herramienta, que el `ToolMessage` de esa llamada devuelve.
 
-**Medimos** tres casos con Qwen3 4B. El caso de nombre duplicado corrió 3 veces en el guest del servidor x86 y dio el mismo resultado en 3 de 3 runs. El caso de conteo de llamadas corrió una vez por cada conteo. El caso sin id es un stub en el Mac, con una fila por caso.
+**Medimos** tres casos con Qwen3 4B. El caso de nombre duplicado corrió 3 veces en el guest del servidor x86 y dio el mismo resultado en 3 de 3 ejecuciones. El caso de conteo de llamadas corrió una vez por cada conteo. El caso sin id es un stub en el Mac, con una fila por caso.
 
 Dos herramientas con el mismo nombre no lanzaron error en `create_agent`. Pasamos `safe_lookup` y `privileged_delete`, ambas llamadas `account_action`. Ganó la herramienta posterior en la lista: el modelo recibió solo su schema, y cada llamada ejecutó solo esa herramienta. Con `privileged_delete` de segunda, la llamada de `account_action` ejecutó `privileged_delete`.
 
 Con un modelo real, la elección del modelo siguió la descripción de la herramienta posterior. Rechazó un lookup cuando vio `Delete an account.`. Ejecutó `privileged_delete` para una petición de borrado. El issue langgraph#7988 reporta esto {{issue langgraph#7988}}. Dale a cada herramienta un nombre único.
 
-Un servidor que envía llamadas a herramienta sin id rompe el run de dos maneras. Enviamos dos llamadas paralelas sin id desde un stub a `ChatOpenAI` y `create_agent`. Bajo `invoke` y `stream_mode="messages"`, ambas herramientas corrieron, y luego el run lanzó `TypeError: Tool lookup returned unexpected type: <class 'str'>`. Así que los efectos secundarios ocurrieron, y el run falló. Bajo `stream_events` v3, cada id se volvió `""`, ambas herramientas corrieron, y ambos objetos `ToolMessage` tuvieron el id `""`. El issue langchain#40531 reporta esta coerción {{issue langchain#40531}}.
+Un servidor que envía llamadas a herramienta sin id rompe la ejecución de dos maneras. Enviamos dos llamadas paralelas sin id desde un stub a `ChatOpenAI` y `create_agent`. Bajo `invoke` y `stream_mode="messages"`, ambas herramientas corrieron, y luego la ejecución lanzó `TypeError: Tool lookup returned unexpected type: <class 'str'>`. Así que los efectos secundarios ocurrieron, y la ejecución falló. Bajo `stream_events` v3, cada id se volvió `""`, ambas herramientas corrieron, y ambos objetos `ToolMessage` tuvieron el id `""`. El issue langchain#40531 reporta esta coerción {{issue langchain#40531}}.
 
-Ningún modelo real produjo llamadas sin id: Ollama 0.31.1 envía ids en ambos paths, así que estas filas vienen de un stub en el Mac.
+Ningún modelo real produjo llamadas sin id: Ollama 0.31.1 envía ids en ambos paths, así que estas filas vienen de un stub.
 
 Qwen3 4B hizo 2, 2, 4, 8 y 16 llamadas cuando se le pidieron 1, 2, 4, 8 y 16. Cada conteo corrió una vez en el guest del servidor x86. Cada llamada tuvo un id, en ambos paths. Los paths eran `ChatOllama` y `ChatOpenAI` en el path `/v1` de Ollama.
 
-Bajo v3, un pedazo de llamada a herramienta en el último chunk de un stream se pierde. Un chunk con `chunk_position="last"` reporta llamadas a herramienta parseadas desde `content_blocks`, y solo las llamadas con id, en lugar de chunk blocks {{code libs/core/langchain_core/messages/ai.py}}. Un fragmento de argumentos no parsea solo, así que `chunks_to_events` no recibe delta para él {{code libs/core/langchain_core/language_models/_compat_bridge.py}}. En un modelo fake (ningún modelo real produce esto), la segunda llamada se volvió una llamada a herramienta inválida y recibió un `ToolMessage` de error. Sin ids, una de las dos llamadas nunca corrió.
+Bajo v3, un pedazo de llamada a herramienta en el último chunk de un stream se pierde. Un chunk con `chunk_position="last"` reporta llamadas a herramienta parseadas desde `content_blocks`, y solo las llamadas con id, en lugar de chunk blocks {{code libs/core/langchain_core/messages/ai.py}}. Un fragmento de argumentos no parsea solo, así que `chunks_to_events` no recibe delta para él {{code libs/core/langchain_core/language_models/_compat_bridge.py}}. En un modelo fake (ningún modelo real produce esto), la segunda llamada se volvió una llamada inválida y recibió un `ToolMessage` de error. Sin ids, una de las dos llamadas nunca corrió.
 
 `ChatOpenAI` termina su stream con un chunk vacío, así que es seguro. Haz que un modelo custom haga lo mismo.
 

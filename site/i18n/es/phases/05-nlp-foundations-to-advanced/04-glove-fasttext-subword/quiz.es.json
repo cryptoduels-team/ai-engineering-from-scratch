@@ -1,6 +1,6 @@
 {
   "lesson": "04-glove-fasttext-subword",
-  "title": "GloVe, FastText, and Subword Embeddings",
+  "title": "GloVe, FastText y embeddings de subpalabras",
   "questions": [
     {
       "stage": "pre",
@@ -64,15 +64,15 @@
     },
     {
       "stage": "post",
-      "question": "¿Qué tokenizer deberías usar al hacer ajuste fino de un transformer preentrenado?",
+      "question": "¿Qué tokenizador deberías usar al hacer ajuste fino de un transformer preentrenado?",
       "options": [
         "Siempre BPE a nivel de bytes",
         "Siempre SentencePiece",
         "El que tenga el vocabulario más grande",
-        "El tokenizer exacto con el que se distribuyó el modelo; una discrepancia rompe los embeddings"
+        "El tokenizador exacto con el que se distribuyó el modelo; una discrepancia rompe los embeddings"
       ],
       "correct": 3,
-      "explanation": "La discrepancia entre tokenizer y modelo corrompe las entradas de forma silenciosa; empareja siempre el tokenizer con el modelo con el que se distribuyó."
+      "explanation": "La discrepancia entre tokenizador y modelo corrompe las entradas de forma silenciosa; empareja siempre el tokenizador con el modelo con el que se distribuyó."
     },
     {
       "stage": "post",
@@ -96,7 +96,7 @@
         "Fragmentos de subpalabras (caracteres, n-gramas o fusiones aprendidas) por debajo del nivel de palabra"
       ],
       "correct": 3,
-      "explanation": "Los tres son tokenizers de subpalabras; se diferencian en cómo se aprenden las fusiones o los fragmentos, no en ser de subpalabras."
+      "explanation": "Los tres son tokenizadores de subpalabras; se diferencian en cómo se aprenden las fusiones o los fragmentos, no en ser de subpalabras."
     }
   ]
 }

@@ -177,14 +177,14 @@
   }
 
   function regionsOf(elf) {
-    var out = [{ id: 'header', kind: 'header', name: 'ELF header', offset: 0, size: 64 }];
+    var out = [{ id: 'header', kind: 'header', name: 'cabecera ELF', offset: 0, size: 64 }];
     var i, s;
     for (i = 1; i < elf.sections.length; i += 1) {
       s = elf.sections[i];
       if (s.size === 0 || s.type === 8) continue;
       out.push({ id: 'section-' + i, kind: 'section', name: s.name, offset: s.offset, size: s.size, section: s });
     }
-    out.push({ id: 'table', kind: 'table', name: 'section header table', offset: elf.shoff, size: elf.shnum * SHDR_SIZE });
+    out.push({ id: 'table', kind: 'table', name: 'tabla de cabeceras de sección', offset: elf.shoff, size: elf.shnum * SHDR_SIZE });
     out.sort(function (a, b) { return a.offset - b.offset; });
     return out;
   }
@@ -221,29 +221,29 @@
       }
       rows.push(ascii ? row + ' |' + text + '|' : row);
     }
-    if (size > maxRows * perRow) rows.push('+ ' + (size - maxRows * perRow) + ' more bytes, ' + size + ' in all');
-    if (size === 0) rows.push('(no bytes in the file)');
+    if (size > maxRows * perRow) rows.push('+ ' + (size - maxRows * perRow) + ' bytes más, ' + size + ' en total');
+    if (size === 0) rows.push('(no hay bytes en el archivo)');
     return rows.join('\n');
   }
 
   function verdictFor(elf, item) {
     var s, sym, extra;
     if (item.kind === 'header') {
-      return 'ELF header: 64 bytes at file offset 0x0. ' +
+      return 'Cabecera ELF: 64 bytes en offset de archivo 0x0. ' +
         'e_shoff = ' + hex(elf.shoff) + ', e_shnum = ' + elf.shnum + ', e_shstrndx = ' + elf.shstrndx + ' (' + elf.sections[elf.shstrndx].name + ').';
     }
     if (item.kind === 'table') {
-      return 'section header table: ' + elf.shnum + ' x ' + SHDR_SIZE + ' = ' + item.size + ' bytes at file offset ' + hex(item.offset) + '.';
+      return 'Tabla de cabeceras de sección: ' + elf.shnum + ' x ' + SHDR_SIZE + ' = ' + item.size + ' bytes en offset de archivo ' + hex(item.offset) + '.';
     }
     if (item.kind === 'section') {
       s = item.section;
       extra = '';
-      if (s.type === 4) extra = ' Patches ' + elf.sections[s.info].name + ', symbols from ' + elf.sections[s.link].name + '.';
-      if (s.type === 2) extra = ' Names from ' + elf.sections[s.link].name + ', first non-local symbol at index ' + s.info + '.';
-      return s.name + ': ' + s.size + ' bytes at file offset ' + hex(s.offset) + '. Section ' + s.index + ', ' + (SHT_NAMES[s.type] || hex(s.type)) + ', flags ' + (flagsText(s.flags) || 'none') + ', align ' + s.align + '.' + extra;
+      if (s.type === 4) extra = ' Parches de ' + elf.sections[s.info].name + ', símbolos de ' + elf.sections[s.link].name + '.';
+      if (s.type === 2) extra = ' Nombres de ' + elf.sections[s.link].name + ', primer símbolo no local en el índice ' + s.info + '.';
+      return s.name + ': ' + s.size + ' bytes en offset de archivo ' + hex(s.offset) + '. Sección ' + s.index + ', ' + (SHT_NAMES[s.type] || hex(s.type)) + ', flags ' + (flagsText(s.flags) || 'ninguno') + ', align ' + s.align + '.' + extra;
     }
     sym = item.symbol;
-    return sym.name + ': ' + sym.size + ' bytes at file offset ' + hex(item.offset) + ' (' + item.section.name + ' + ' + hex(sym.value) + '), ' + sym.bind + ' ' + sym.type + '.';
+    return sym.name + ': ' + sym.size + ' bytes en offset de archivo ' + hex(item.offset) + ' (' + item.section.name + ' + ' + hex(sym.value) + '), ' + sym.bind + ' ' + sym.type + '.';
   }
 
   function elfByteMap(host) {
@@ -292,8 +292,8 @@
       var textSection = selected.kind === 'symbol' ? selected.section : null;
       var item;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Byte map of ledger-x86_64-O1.o')]));
-      svg.appendChild(svgEl('desc', { id: descId }, [document.createTextNode('The ' + elf.size + ' bytes of the object file drawn to scale. Selected: ' + selected.name + ', ' + selected.size + ' bytes at offset ' + hex(selected.offset) + '.')]));
+      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Mapa de bytes de ledger-x86_64-O1.o')]));
+      svg.appendChild(svgEl('desc', { id: descId }, [document.createTextNode('Los ' + elf.size + ' bytes del archivo objeto dibujados a escala. Seleccionado: ' + selected.name + ', ' + selected.size + ' bytes en offset ' + hex(selected.offset) + '.')]));
       svg.appendChild(svgEl('rect', { x: X0, y: 12, width: BAR, height: 32, fill: 'none', stroke: RULE, 'stroke-width': '1' }));
       for (i = 0; i < regions.length; i += 1) {
         item = regions[i];
@@ -313,7 +313,7 @@
       verdict.innerHTML = '';
       verdict.appendChild(el('b', {}, [selected.name]));
       verdict.appendChild(document.createTextNode(verdictFor(elf, selected).slice(selected.name.length)));
-      coverage.textContent = 'structures own ' + withCommas(mapped) + ' of ' + withCommas(elf.size) + ' bytes, ' + (elf.size - mapped) + ' bytes are inactive space between them';
+      coverage.textContent = 'las estructuras poseen ' + withCommas(mapped) + ' de ' + withCommas(elf.size) + ' bytes, ' + (elf.size - mapped) + ' bytes son espacio inactivo entre ellas';
     }
 
     function button(item) {
@@ -330,20 +330,20 @@
     for (i = 0; i < symbols.length; i += 1) if (symbols[i].name === 'percent_change') selected = symbols[i];
 
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BYTE MAP']), el('span', {}, ['click a structure or a symbol'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MAPA DE BYTES']), el('span', {}, ['haz clic en una estructura o un símbolo'])]),
       el('div', { class: 'lf-body re32__body' }, [
-        el('p', { class: 're32__note' }, ['The strip is ledger-x86_64-O1.o, ' + withCommas(elf.size) + ' bytes, parsed in this page the same way the lesson reader parses it. Pick a structure to see where its bytes are. Pick a symbol to see the bytes of one function.']),
-        el('div', { class: 're32__group' }, [el('div', { class: 're32__label' }, ['file structures, in file order']), el('div', { class: 're32__buttons' }, structureButtons)]),
-        el('div', { class: 're32__group' }, [el('div', { class: 're32__label' }, ['symbols with bytes']), el('div', { class: 're32__buttons' }, symbolButtons)]),
+        el('p', { class: 're32__note' }, ['La tira es ledger-x86_64-O1.o, ' + withCommas(elf.size) + ' bytes, analizada en esta página del mismo modo que la analiza el lector de la lección. Elige una estructura para ver dónde están sus bytes. Elige un símbolo para ver los bytes de una función.']),
+        el('div', { class: 're32__group' }, [el('div', { class: 're32__label' }, ['estructuras del archivo, en orden de archivo']), el('div', { class: 're32__buttons' }, structureButtons)]),
+        el('div', { class: 're32__group' }, [el('div', { class: 're32__label' }, ['símbolos con bytes']), el('div', { class: 're32__buttons' }, symbolButtons)]),
         el('div', { class: 're32__group' }, [
-          el('div', { class: 're32__ticks' }, [el('span', {}, ['offset 0x0']), el('span', {}, ['end ' + hex(elf.size)])]),
+          el('div', { class: 're32__ticks' }, [el('span', {}, ['offset 0x0']), el('span', {}, ['fin ' + hex(elf.size)])]),
           svg
         ]),
         hexPanel,
         verdict,
         coverage
       ]),
-      el('div', { class: 'lf-cap' }, ['The strip draws the whole object file to scale from offset 0x0 on the left to the last byte on the right. Blue is the selected structure or function, light blue is the section that holds a selected function, grey boxes are the other structures, and the unfilled gaps are inactive space. The rows under the strip are the real bytes of the selection, 16 per row, with the file offset at the left.'])
+      el('div', { class: 'lf-cap' }, ['La tira dibuja todo el archivo objeto a escala desde el offset 0x0 a la izquierda hasta el último byte a la derecha. Azul es la estructura o función seleccionada, azul claro es la sección que contiene una función seleccionada, las cajas grises son las otras estructuras, y los huecos sin llenar son espacio inactivo. Las filas bajo la tira son los bytes reales de la selección, 16 por fila, con el offset de archivo a la izquierda.'])
     ]));
     render();
   }

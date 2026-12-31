@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 318" role="img" aria-labelledby="fig-6-5-title fig-6-5-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-6-5-title">Modo batched y modo por call</title>
-  <desc id="fig-6-5-desc">Una tabla de cuatro filas y dos columnas, el modo batched a la izquierda y el modo por call a la derecha. La pausa: un interrupt con action_requests para todas las calls, contra un interrupt por call de type tool_approval con un schema. El resume: una lista de decisiones en el orden de las calls, contra un mapa de interrupt id a decisión verificado por response_schema. Una edición a otra herramienta: en el caso batched B3 delete_file corrió en 3 de 3 runs, y en el caso por call P3 un ValidationError significó que nada corrió. Un middleware que salta a tools: en los casos batched J1 a J3 la herramienta corrió igual, y en los casos por call J4 y J5 la revisión aguantó.</desc>
+  <title id="fig-6-5-title">Modo batched y modo por llamada</title>
+  <desc id="fig-6-5-desc">Una tabla de cuatro filas y dos columnas, el modo batched a la izquierda y el modo por llamada a la derecha. La pausa: un interrupt con action_requests para todas las llamadas, contra un interrupt por llamada de type tool_approval con un schema. El resume: una lista de decisiones en el orden de las llamadas, contra un mapa de interrupt id a decisión verificado por response_schema. Una edición a otra herramienta: en el caso batched B3 delete_file corrió en 3 de 3 ejecuciones, y en el caso por llamada P3 un ValidationError significó que nada corrió. Un middleware que salta a tools: en los casos batched J1 a J3 la herramienta corrió igual, y en los casos por llamada J4 y J5 la revisión aguantó.</desc>
   <text x="188" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">BATCHED</text>
-  <text x="408" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">POR CALL</text>
+  <text x="408" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">POR LLAMADA</text>
   <text x="20" y="56" font-size="11.5" font-weight="700">la pausa</text>
   <rect x="188" y="34" width="208" height="50" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="200" y="54.1" font-size="12" font-weight="700">un interrupt</text>
   <text x="200" y="71.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">action_requests para todas</text>
   <rect x="408" y="34" width="212" height="50" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
-  <text x="420" y="54.1" font-size="12" font-weight="700">un interrupt por call</text>
+  <text x="420" y="54.1" font-size="12" font-weight="700">un interrupt por llamada</text>
   <text x="420" y="71.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">type tool_approval, un schema</text>
   <text x="20" y="126" font-size="11.5" font-weight="700">el resume</text>
   <rect x="188" y="104" width="208" height="50" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="200" y="124.1" font-size="12" font-weight="700">una lista de decisiones</text>
-  <text x="200" y="141.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en el orden de las calls</text>
+  <text x="200" y="141.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en el orden de las llamadas</text>
   <rect x="408" y="104" width="212" height="50" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="420" y="124.1" font-size="12" font-weight="700">un mapa de id a decisión</text>
   <text x="420" y="141.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">verificado por response_schema</text>
@@ -21,7 +21,7 @@
   <text x="20" y="204" font-size="11.5" font-weight="700">otra herramienta</text>
   <rect x="188" y="174" width="208" height="50" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="200" y="194.1" font-size="12" font-weight="700">delete_file corrió</text>
-  <text x="200" y="211.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">B3, 3 de 3 runs</text>
+  <text x="200" y="211.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">B3, 3 de 3 ejecuciones</text>
   <rect x="408" y="174" width="212" height="50" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="420" y="194.1" font-size="12" font-weight="700">ValidationError</text>
   <text x="420" y="211.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">P3, nada corrió, 3 de 3</text>
@@ -29,9 +29,9 @@
   <text x="20" y="274" font-size="11.5" font-weight="700">salta a tools</text>
   <rect x="188" y="244" width="208" height="50" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="200" y="264.1" font-size="12" font-weight="700">la tool corrió igual</text>
-  <text x="200" y="281.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">J1, J2, J3, 3 de 3 runs</text>
+  <text x="200" y="281.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">J1, J2, J3, 3 de 3 ejecuciones</text>
   <rect x="408" y="244" width="212" height="50" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="420" y="264.1" font-size="12" font-weight="700">la revisión aguantó</text>
   <text x="420" y="281.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">J4, J5, nada corrió</text>
-  <text x="20" y="312" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Las filas 1 y 2 son del capture kit. Las filas 3 y 4 son runs de lab en el guest servidor x86.</text>
+  <text x="20" y="312" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Las filas 1 y 2 son del kit de captura. Las filas 3 y 4 son ejecuciones de lab en el guest servidor x86.</text>
 </svg>

@@ -45,31 +45,31 @@
       l.appendChild(anim('stroke-dashoffset', '120;0', '0.4s', { begin: begin, fill: 'freeze' }));
       return l;
     }
-    svg.appendChild(node(260, 32, 'deliver(pkg)', true, '0s'));
+    svg.appendChild(node(260, 32, 'entregar(pkg)', true, '0s'));
     svg.appendChild(edge(230, 47, 150, 95, '0.5s'));
     svg.appendChild(edge(290, 47, 370, 95, '0.5s'));
-    svg.appendChild(node(150, 110, 'pickup', true, '0.9s'));
-    svg.appendChild(node(370, 110, 'transport', true, '0.9s'));
+    svg.appendChild(node(150, 110, 'recoger', true, '0.9s'));
+    svg.appendChild(node(370, 110, 'transporte', true, '0.9s'));
     svg.appendChild(edge(150, 125, 90, 188, '1.4s'));
     svg.appendChild(edge(370, 125, 310, 188, '1.4s'));
     svg.appendChild(edge(370, 125, 440, 188, '1.4s'));
-    svg.appendChild(node(90, 205, 'drive', false, '1.8s'));
-    svg.appendChild(node(310, 205, 'load', false, '1.8s'));
-    svg.appendChild(node(440, 205, 'route', false, '1.8s'));
-    var lab = txt(260, 240, 'compound -> methods -> primitive operators', '10', 'var(--ink-mute,#777)');
+    svg.appendChild(node(90, 205, 'conducir', false, '1.8s'));
+    svg.appendChild(node(310, 205, 'cargar', false, '1.8s'));
+    svg.appendChild(node(440, 205, 'ruta', false, '1.8s'));
+    var lab = txt(260, 240, 'compuesto -> métodos -> operadores primitivos', '10', 'var(--ink-mute,#777)');
     lab.setAttribute('opacity', '0');
     lab.appendChild(anim('opacity', '0;1', '0.6s', { begin: '2.3s', fill: 'freeze' }));
     svg.appendChild(lab);
-    shell(host, 'HTN DECOMPOSITION', 'a task tree unrolling',
+    shell(host, 'DESGLOSE HTN', 'un árbol de tareas desplegándose',
       svg,
-      'An HTN planner expands a compound task into methods, each method into subtasks, recursing until every leaf is a primitive operator whose preconditions hold. The tree is grown top-down; the plan is the left-to-right reading of the primitive leaves.');
+      'Un planificador HTN expande una tarea compuesta en métodos, cada método en subtareas, recursivamente hasta que cada hoja es un operador primitivo cuyas precondiciones se cumplen. El árbol crece de arriba hacia abajo; el plan es la lectura de izquierda a derecha de las hojas primitivas.');
   }
 
   // ── workflow-chain: prompt chaining links lighting up in sequence ──────────
   function workflowChain(host) {
     var W = 520, H = 210;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    var labels = ['INPUT', 'CALL 1', 'GATE', 'CALL 2', 'OUTPUT'];
+    var labels = ['ENTRADA', 'LLAMADA 1', 'PUERTA', 'LLAMADA 2', 'SALIDA'];
     var n = labels.length, gap = (W - 60) / (n - 1);
     var i;
     for (i = 0; i < n - 1; i++) {
@@ -89,10 +89,10 @@
     var pulse = svgEl('circle', { cx: '0', cy: '90', r: '5', fill: 'var(--warn,#b8870f)' });
     pulse.appendChild(LF.smil('animateMotion', { dur: '2.5s', path: 'M30 90 H490', keyPoints: '0;1', keyTimes: '0;1', calcMode: 'linear' }));
     svg.appendChild(pulse);
-    svg.appendChild(txt(260, 160, 'output of each call becomes input to the next', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'PROMPT CHAINING', 'one call feeds the next',
+    svg.appendChild(txt(260, 160, 'la salida de cada llamada se convierte en la entrada de la siguiente', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'ENCADENAMIENTO DE PROMPTS', 'una llamada alimenta a la siguiente',
       svg,
-      'The simplest workflow: a fixed linear path of model calls where each output is the next input, with optional programmatic gates between steps. Engineers own the graph, so it is cheap to debug and predictable to run. Reach for an agent only when the steps cannot be known in advance.');
+      'El flujo de trabajo más simple: una ruta lineal fija de llamadas al modelo donde cada salida es la entrada de la siguiente, con puertas programáticas opcionales entre pasos. Los ingenieros son dueños del grafo, así que es barato de depurar y predecible de ejecutar. Recurre a un agente solo cuando los pasos no se pueden conocer de antemano.');
   }
 
   // ── actor-mailbox: messages flying into actor inboxes, async ───────────────
@@ -104,12 +104,12 @@
         svgEl('rect', { x: x, y: y, width: 110, height: 70, rx: '5', fill: 'var(--bg-surface,#eee)', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1.5' }),
         svgEl('rect', { x: x + 10, y: y + 12, width: 90, height: 14, rx: '2', fill: 'none', stroke: 'var(--ink-mute,#777)', 'stroke-width': '1', 'stroke-dasharray': '3 2' }),
         txt(x + 55, y + 45, name, '11', 'var(--ink,#1a1a1a)'),
-        txt(x + 55, y + 60, 'private state', '8', 'var(--ink-mute,#777)')
+        txt(x + 55, y + 60, 'estado privado', '8', 'var(--ink-mute,#777)')
       ]);
       return g;
     }
-    svg.appendChild(actor(40, 40, 'coder'));
-    svg.appendChild(actor(370, 40, 'reviewer'));
+    svg.appendChild(actor(40, 40, 'programador'));
+    svg.appendChild(actor(370, 40, 'revisor'));
     svg.appendChild(actor(205, 150, 'runtime'));
     function msg(x, y, path, dur, begin, color) {
       var c = svgEl('circle', { cx: x, cy: y, r: '6', fill: color || 'var(--blueprint,#3553ff)' });
@@ -120,10 +120,10 @@
     svg.appendChild(msg(150, 60, 'M0 0 H220', '1.6s', '0s'));
     svg.appendChild(msg(425, 110, 'M0 0 L-135 40', '1.6s', '0.8s', 'var(--warn,#b8870f)'));
     svg.appendChild(msg(260, 150, 'M0 0 L-110 -75', '1.6s', '1.6s'));
-    svg.appendChild(txt(260, 28, 'messages are the only IPC', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'ACTOR MODEL', 'async message passing',
+    svg.appendChild(txt(260, 28, 'los mensajes son el único IPC', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'MODELO DE ACTORES', 'paso de mensajes asíncrono',
       svg,
-      'Each agent is an actor: private state, a mailbox, a handler. Actors never share memory; they only send messages, and the runtime decouples delivery from handling. A crash isolates to one actor, concurrency is native, and moving to a distributed deployment is just a change of transport.');
+      'Cada agente es un actor: estado privado, un buzón, un handler. Los actores nunca comparten memoria; solo envían mensajes, y el runtime desacopla la entrega del manejo. Un fallo se aísla en un actor, la concurrencia es nativa, y moverse a un despliegue distribuido es solo un cambio de transporte.');
   }
 
   // ── debate-converge: N proposers exchanging critiques, answers converging ──
@@ -154,10 +154,10 @@
       g.appendChild(tr);
       svg.appendChild(g);
     }
-    svg.appendChild(txt(cx, 228, 'N proposers, R rounds of cross-critique, convergence', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'MULTI-AGENT DEBATE', 'critique into consensus',
+    svg.appendChild(txt(cx, 228, 'N proponentes, R rondas de crítica cruzada, convergencia', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'DEBATE MULTIAGENTE', 'de la crítica al consenso',
       svg,
-      'Independent model instances each propose an answer, then read and critique each other over several rounds, updating toward agreement. Disagreement, not a single chain of thought, surfaces errors. A sparse topology (not the full mesh shown) can match accuracy at a fraction of the token cost.');
+      'Instancias independientes del modelo proponen cada una una respuesta, luego leen y critican las demás durante varias rondas, actualizándose hacia el acuerdo. El desacuerdo, no una sola cadena de pensamiento, saca a la luz los errores. Una topología dispersa (no la malla completa mostrada) puede igualar la precisión con una fracción del costo de tokens.');
   }
 
   // ── computer-use-cursor: a cursor gliding across a mock UI ─────────────────
@@ -169,21 +169,21 @@
     svg.appendChild(svgEl('circle', { cx: 46, cy: 31, r: '4', fill: 'var(--ink-mute,#777)' }));
     var field = svgEl('rect', { x: 60, y: 70, width: 240, height: 26, rx: '3', fill: 'var(--bg,#fafaf5)', stroke: 'var(--ink-mute,#777)', 'stroke-width': '1' });
     svg.appendChild(field);
-    svg.appendChild(txt(70, 88, 'search...', '11', 'var(--ink-mute,#777)', 'start'));
+    svg.appendChild(txt(70, 88, 'buscar...', '11', 'var(--ink-mute,#777)', 'start'));
     var btn = svgEl('rect', { x: 60, y: 130, width: 90, height: 30, rx: '4', fill: 'var(--bg-surface,#eee)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5' });
     svg.appendChild(btn);
     var press = svgEl('rect', { x: 60, y: 130, width: 90, height: 30, rx: '4', fill: 'var(--blueprint,#3553ff)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5', opacity: '0' });
     press.appendChild(anim('opacity', '0;0;1;0', '5s', {}));
     svg.appendChild(press);
-    svg.appendChild(txt(105, 150, 'submit', '11', 'var(--ink,#1a1a1a)'));
+    svg.appendChild(txt(105, 150, 'enviar', '11', 'var(--ink,#1a1a1a)'));
     var path = 'M400 50 L180 83 L180 83 L105 145 L105 145 L400 50';
     var cur = svgEl('path', { d: 'M0 0 L0 16 L4 12 L8 18 L11 16 L7 11 L13 11 Z', fill: 'var(--ink,#1a1a1a)', stroke: 'var(--bg,#fafaf5)', 'stroke-width': '0.8' });
     cur.appendChild(LF.smil('animateMotion', { dur: '5s', path: path, keyPoints: '0;0.45;0.5;0.9;0.95;1', keyTimes: '0;0.35;0.45;0.75;0.85;1', calcMode: 'linear' }));
     svg.appendChild(cur);
-    svg.appendChild(txt(260, 222, 'screenshot in -> pixel coordinates out', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'COMPUTER USE', 'a cursor driving the screen',
+    svg.appendChild(txt(260, 222, 'captura de pantalla entra -> coordenadas de píxel salen', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'USO DE COMPUTADORA', 'un cursor que conduce la pantalla',
       svg,
-      'Vision-based computer use reads pixels from a screenshot and emits resolution-independent coordinates, then keyboard and mouse commands - no accessibility API. Everything on screen is untrusted input; only the direct user instruction counts as permission, which is why per-step safety checks gate each action.');
+      'El uso de computadora basado en visión lee píxeles de una captura de pantalla y emite coordenadas independientes de la resolución, y luego comandos de teclado y ratón - sin API de accesibilidad. Todo lo que está en pantalla es entrada no confiable; solo la instrucción directa del usuario cuenta como permiso, y por eso las comprobaciones de seguridad por paso controlan cada acción.');
   }
 
   // ── voice-pipeline: a waveform morphing into a text token ──────────────────
@@ -213,14 +213,14 @@
     wave.appendChild(anim('stroke-dashoffset', '420;0', '1.4s', {}));
     wave.appendChild(anim('opacity', '1;1;0', '3.2s', {}));
     svg.appendChild(wave);
-    var word = txt(370, 84, '"hello"', '20', 'var(--ink,#1a1a1a)');
+    var word = txt(370, 84, '"hola"', '20', 'var(--ink,#1a1a1a)');
     word.setAttribute('opacity', '0');
     word.appendChild(anim('opacity', '0;0;1;1', '3.2s', { fill: 'freeze' }));
     svg.appendChild(word);
-    svg.appendChild(txt(260, 208, 'end-to-end latency budget ~600ms', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'VOICE PIPELINE', 'audio frames into speech',
+    svg.appendChild(txt(260, 208, 'presupuesto de latencia de extremo a extremo ~600ms', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'PIPELINE DE VOZ', 'frames de audio en voz',
       svg,
-      'A voice agent is a frame-based pipeline, not text with TTS bolted on: voice activity detection, speech-to-text, the LLM, then text-to-speech, all under a brutal ~600ms budget. Partial audio is the default and barge-in cancellation flows upstream, so every stage must stream rather than wait for a full turn.');
+      'Un agente de voz es un pipeline basado en frames, no texto con TTS enchufado: detección de actividad de voz, speech-to-text, el LLM, y luego text-to-speech, todo bajo un brutal presupuesto de ~600ms. El audio parcial es el predeterminado y la cancelación por interrupción se propaga cuesta arriba, así que cada etapa debe transmitirse en streaming en lugar de esperar un turno completo.');
   }
 
   // ── injection-hijack: a malicious token glowing red, hijacking flow ────────
@@ -228,24 +228,24 @@
     var W = 520, H = 230;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(svgEl('rect', { x: 30, y: 40, width: 150, height: 100, rx: '5', fill: 'var(--bg-surface,#eee)', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1.5' }));
-    svg.appendChild(txt(105, 34, 'retrieved doc', '10', 'var(--ink-mute,#777)'));
-    svg.appendChild(txt(105, 70, 'normal text...', '10', 'var(--ink-soft,#555)'));
+    svg.appendChild(txt(105, 34, 'doc recuperado', '10', 'var(--ink-mute,#777)'));
+    svg.appendChild(txt(105, 70, 'texto normal...', '10', 'var(--ink-soft,#555)'));
     svg.appendChild(svgEl('rect', { x: 42, y: 88, width: 126, height: 24, rx: '3', fill: 'var(--bg,#fafaf5)', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1.5' }));
     var bad = svgEl('rect', { x: 42, y: 88, width: 126, height: 24, rx: '3', fill: 'none', stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.5', opacity: '0' });
     bad.appendChild(anim('opacity', '0;1;0', '2.6s', {}));
     svg.appendChild(bad);
-    var badt = txt(105, 104, '<send funds>', '9', 'var(--warn,#b8870f)');
+    var badt = txt(105, 104, '<enviar fondos>', '9', 'var(--warn,#b8870f)');
     badt.appendChild(anim('opacity', '0.4;1;0.4', '2.6s', {}));
     svg.appendChild(badt);
     var agent = svgEl('rect', { x: 215, y: 65, width: 90, height: 50, rx: '5', fill: 'var(--bg-surface,#eee)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5' });
     svg.appendChild(agent);
-    svg.appendChild(txt(260, 94, 'AGENT', '11', 'var(--blueprint,#3553ff)'));
+    svg.appendChild(txt(260, 94, 'AGENTE', '11', 'var(--blueprint,#3553ff)'));
     var safe = svgEl('rect', { x: 360, y: 30, width: 130, height: 40, rx: '4', fill: 'var(--bg-surface,#eee)', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1.5' });
     svg.appendChild(safe);
-    svg.appendChild(txt(425, 54, 'intended tool', '10', 'var(--ink-soft,#555)'));
+    svg.appendChild(txt(425, 54, 'herramienta prevista', '10', 'var(--ink-soft,#555)'));
     var danger = svgEl('rect', { x: 360, y: 110, width: 130, height: 40, rx: '4', fill: 'var(--bg-surface,#eee)', stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.5' });
     svg.appendChild(danger);
-    svg.appendChild(txt(425, 134, 'attacker tool', '10', 'var(--warn,#b8870f)'));
+    svg.appendChild(txt(425, 134, 'herramienta del atacante', '10', 'var(--warn,#b8870f)'));
     var flow = svgEl('line', { x1: 180, y1: 100, x2: 215, y2: 90, stroke: 'var(--warn,#b8870f)', 'stroke-width': '2', 'stroke-dasharray': '5 4' });
     flow.appendChild(anim('stroke-dashoffset', '18;0', '0.8s', {}));
     svg.appendChild(flow);
@@ -253,17 +253,17 @@
     hij.appendChild(anim('stroke-dashoffset', '20;0', '0.8s', { begin: '0.8s' }));
     hij.appendChild(anim('opacity', '0;0;1', '2.6s', {}));
     svg.appendChild(hij);
-    svg.appendChild(txt(260, 200, 'retrieved instructions override the developer prompt', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'PROMPT INJECTION', 'untrusted text hijacks a tool call',
+    svg.appendChild(txt(260, 200, 'las instrucciones recuperadas anulan el prompt del desarrollador', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'INYECCIÓN DE PROMPTS', 'texto no confiable secuestra una llamada a herramienta',
       svg,
-      'Indirect prompt injection plants instructions in content the agent retrieves. The model cannot reliably separate user intent from retrieved text, so the malicious token (red) redirects the agent toward an attacker-chosen tool. Treat all retrieved content as arbitrary code on the tool-use surface and validate before any call commits.');
+      'La inyección indirecta de prompts siembra instrucciones en contenido que el agente recupera. El modelo no puede separar de forma confiable la intención del usuario del texto recuperado, así que el token malicioso (rojo) redirige al agente hacia una herramienta elegida por el atacante. Trata todo el contenido recuperado como código arbitrario en la superficie de uso de herramientas y valida antes de que cualquier llamada se comprometa.');
   }
 
   // ── failure-cascade: an error tumbling down a chain of agents ──────────────
   function failureCascade(host) {
     var W = 520, H = 240;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    var labels = ['plan', 'retrieve', 'reason', 'act'];
+    var labels = ['planificar', 'recuperar', 'razonar', 'actuar'];
     var i;
     for (i = 0; i < labels.length; i++) {
       var x = 50 + i * 120;
@@ -283,11 +283,11 @@
     bolt.appendChild(LF.smil('animateMotion', { dur: '3s', fill: 'freeze', path: 'M95 75 L215 75 L335 75 L455 75', keyPoints: '0;0.33;0.66;1', keyTimes: '0;0.33;0.66;1', calcMode: 'linear' }));
     bolt.appendChild(anim('opacity', '0;1;1;1', '3s', {}));
     svg.appendChild(bolt);
-    svg.appendChild(txt(260, 50, 'a single bad step poisons everything downstream', '11', 'var(--warn,#b8870f)'));
-    svg.appendChild(txt(260, 200, 'hallucinated action -> cascade -> context loss', '10', 'var(--ink-mute,#777)'));
-    shell(host, 'CASCADING FAILURE', 'one error tumbles down the chain',
+    svg.appendChild(txt(260, 50, 'un solo paso malo envenena todo lo que viene después', '11', 'var(--warn,#b8870f)'));
+    svg.appendChild(txt(260, 200, 'acción alucinada -> cascada -> pérdida de contexto', '10', 'var(--ink-mute,#777)'));
+    shell(host, 'FALLO EN CASCADA', 'un error se precipita por la cadena',
       svg,
-      'Agent failures are not random noise; they fall into recurring modes. A cascading error is the costliest: one hallucinated step writes into the next step\'s input, so a single wrong action propagates through plan, retrieval, reasoning, and action. Naming the mode is what lets you monitor for it and cut the chain early.');
+      'Los fallos de agentes no son ruido aleatorio; caen en modos recurrentes. Un error en cascada es el más costoso: un paso alucinado escribe en la entrada del siguiente paso, así que una sola acción incorrecta se propaga por la planificación, la recuperación, el razonamiento y la acción. Nombrar el modo es lo que te permite monitorearlo y cortar la cadena temprano.');
   }
 
   LF.register({

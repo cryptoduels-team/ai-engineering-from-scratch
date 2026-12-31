@@ -89,11 +89,11 @@ spec:
       targetPort: 8000
 ```
 
-La imagen arranca `vllm serve`, así que `args` solo contiene el modelo y los flags. La startup probe permite 90 comprobaciones separadas 10 segundos, que son 15 minutos. Nuestro DGX Spark tomó unos 8 minutos en su primer arranque, así que fija el límite desde tu propia medición de arranque en frío. Las probes evitan que Kubernetes envíe tráfico o reinicie el pod mientras cargan los pesos.
+La imagen arranca `vllm serve`, así que `args` solo contiene el modelo y los flags. La startup probe permite 90 comprobaciones separadas 10 segundos, que son 15 minutos. Nuestro DGX Spark tomó unos 8 minutos en su primer arranque. Así que fija el límite desde tu propia medición de arranque en frío. Las probes evitan que Kubernetes envíe tráfico o reinicie el pod mientras cargan los pesos.
 
 Reemplaza la caché `emptyDir` con un PersistentVolumeClaim, para que un pod nuevo no descargue los pesos de nuevo. El volumen de memoria en `/dev/shm` da memoria compartida a los procesos, igual que `--ipc=host` hace con Docker. La API key no protege `/health` ni `/metrics`, así que también limita qué pods pueden llegar al Service con una NetworkPolicy.
 
-Esto basta para unas pocas réplicas de un modelo. Un Service sencillo reparte las peticiones al azar, así que el siguiente turno de un usuario puede ir a una réplica que nunca puso en caché los turnos anteriores. Un autoscaler basado en uso de CPU también escala con la señal equivocada, porque la carga de la GPU no es carga de CPU.
+Esto basta para unas pocas réplicas de un modelo. Un Service sencillo reparte las peticiones al azar. Así que el siguiente turno de un usuario puede ir a una réplica que nunca puso en caché los turnos anteriores. Un autoscaler basado en uso de CPU también escala con la señal equivocada. La carga de la GPU no es carga de CPU.
 
 ## Elige una capa por las funciones que necesitas
 
@@ -116,13 +116,13 @@ Las capas leen las mismas interfaces de vLLM. Comprueba que tu versión de vLLM 
 - **KV connectors.** La división de prefill y decode y la caché compartida usan `--kv-transfer-config`.
 - **Salud.** `/health` sirve las probes de arranque, liveness, y readiness.
 
-Sin medir en nuestro hardware. No tenemos ningún run en cluster, y no aplicamos el manifest de arriba.
+Sin medir en nuestro hardware. No tenemos ninguna ejecución en cluster, y no aplicamos el manifest de arriba.
 
 ```takeaways
-- Empieza con un Deployment, un límite de GPU, y una startup probe más larga que tu arranque en frío.
+- Empieza con un Deployment, un límite de GPU y una startup probe mayor que tu arranque en frío.
 - Un Deployment sencillo funciona para unas pocas réplicas, pero enruta al azar y escala con la señal equivocada.
-- Elige la capa por la función que necesitas: enrutamiento de sesiones, la división de prefill y decode, o muchos adaptadores.
-- Comprueba que tu versión de vLLM soporte las métricas, los eventos, y los connectors que lee tu capa.
+- Elige la capa por lo que necesitas: enrutamiento de sesiones, división de prefill y decode, o muchos adaptadores.
+- Comprueba que tu versión de vLLM soporte las métricas, los eventos y los connectors que lee tu capa.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/deployment/k8s.md, docs/deployment/frameworks/helm.md, docs/deployment/integrations/), the llm-d v1.0.0 release notes and architecture documents (2026-10-20), the CNCF announcement of llm-d (2026-03-24), the production-stack, AIBrix, and KServe documentation (accessed 2026-10-21), our GB10 start log capture/gpu/out-gb10/server-load-vllm.log (arguments at 10:53:02, server ready at 11:00:59), vLLM source at v0.31.0 vllm/entrypoints/serve/middleware/authenticate.py (the key guards only paths under /v1, /v2, /inference and /cohere).

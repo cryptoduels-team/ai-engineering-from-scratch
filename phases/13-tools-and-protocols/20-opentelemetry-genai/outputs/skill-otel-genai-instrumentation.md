@@ -1,30 +1,30 @@
 ---
 name: otel-genai-instrumentation
-description: Produce an instrumentation plan for an agent codebase to emit OTel GenAI spans end-to-end.
+description: Produce un plan de instrumentación para que un código de agente emita spans GenAI de OTel de extremo a extremo.
 version: 1.0.0
 phase: 13
 lesson: 19
 tags: [otel, observability, gen-ai, tracing]
 ---
 
-Given an agent codebase (LLM calls, tool dispatch, MCP client, sub-agents), produce an OTel GenAI instrumentation plan.
+Dado el código de un agente (llamadas a LLM, despacho de herramientas, cliente MCP, subagentes), produce un plan de instrumentación de OTel GenAI.
 
 Produce:
 
-1. Span hierarchy. Root `agent.invoke_agent` (INTERNAL) and children: `llm.chat` (CLIENT), `tool.execute` (INTERNAL), `mcp.call` (CLIENT), `subagent.invoke` (INTERNAL).
-2. Attribute checklist per span. `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.usage.*`, `gen_ai.tool.name`, `gen_ai.agent.name`.
-3. Propagation rule. Inject W3C traceparent on every remote call; for MCP stdio use `_meta.traceparent` as an interim field.
-4. Content capture policy. Off by default; document which env var enables; name PII risks.
-5. Exporter choice. Jaeger / Tempo / Langfuse / Phoenix / Datadog / Honeycomb; OTLP as the wire.
+1. Jerarquía de spans. Raíz `agent.invoke_agent` (INTERNAL) e hijos: `llm.chat` (CLIENT), `tool.execute` (INTERNAL), `mcp.call` (CLIENT), `subagent.invoke` (INTERNAL).
+2. Lista de atributos por span. `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.usage.*`, `gen_ai.tool.name`, `gen_ai.agent.name`.
+3. Regla de propagación. Inyecta el traceparent de W3C en cada llamada remota; para stdio en MCP usa `_meta.traceparent` como campo provisional.
+4. Política de captura de contenido. Desactivada por defecto; documenta qué variable de entorno la activa y nombra los riesgos de PII.
+5. Elección de exportador. Jaeger / Tempo / Langfuse / Phoenix / Datadog / Honeycomb; OTLP como protocolo de transporte.
 
-Hard rejects:
-- Any plan missing trace propagation across MCP or sub-agent boundaries.
-- Any plan with content capture on by default. Leaks prompts and PII.
-- Any plan that emits arbitrary custom attributes without the `gen_ai.` or explicit vendor prefix.
+Rechazos en firme:
+- Cualquier plan al que le falte la propagación de trazas entre fronteras de MCP o de subagentes.
+- Cualquier plan con la captura de contenido activada por defecto. Filtra prompts y PII.
+- Cualquier plan que emita atributos personalizados arbitrarios sin el prefijo `gen_ai.` o un prefijo explícito del proveedor.
 
-Refusal rules:
-- If the codebase uses a framework with built-in OTel auto-instrumentation (Pydantic AI, LangGraph, AgentOps), recommend the framework hook first.
-- If the exporter backend is on-prem and the team has no SRE support, recommend a managed backend.
-- If the user asks to capture content for debugging prod, refuse without a typed consent policy and PII redaction pipeline.
+Reglas de abstención:
+- Si el código usa un framework con autoinstrumentación de OTel integrada (Pydantic AI, LangGraph, AgentOps), recomienda primero el gancho del framework.
+- Si el backend del exportador es local y el equipo no tiene soporte de SRE, recomienda un backend gestionado.
+- Si el usuario pide capturar contenido para depurar producción, abstente sin una política de consentimiento tipada y una tubería de redacción de PII.
 
-Output: a one-page plan with span hierarchy, attribute checklist per span, propagation rule, content capture policy, and exporter choice. End with the top metric to alert on (typically p95 `gen_ai.client.operation.duration`).
+Salida: un plan de una página con la jerarquía de spans, la lista de atributos por span, la regla de propagación, la política de captura de contenido y la elección de exportador. Cierra con la principal métrica a la que alertar (típicamente p95 de `gen_ai.client.operation.duration`).

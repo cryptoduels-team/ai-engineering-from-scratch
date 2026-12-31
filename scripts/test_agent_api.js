@@ -26,6 +26,29 @@ test('catalog paginates stable unique paths and validates typed inputs', () => {
   for (const args of [{ q: [] }, { limit: 51 }, { limit: 0 }, { limit: 1.2 }, { offset: -1 }, { q: 'a'.repeat(201) }, { kind: 'unknown' }, { extra: 1 }, null]) assert.throws(() => search(args), InputError);
 });
 
+test('REST and MCP return local Spanish lessons by default and the original on explicit English requests', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const id of ['phases/00-setup-and-tooling/01-dev-environment', 'certifications/claude/lessons/00-certification-strategy']) {
+    const item = search({ q: id }).items.find(result => result.path === id);
+    assert.ok(item.translations.includes('es'));
+    assert.ok(!JSON.stringify(item).includes('markdown'));
+    for (const lang of [undefined, 'es', 'en']) {
+      const query = lang ? { path: id, lang } : { path: id };
+      const local = lang !== 'en';
+      const file = (local && id.startsWith('phases/') ? 'site/i18n/es/' : '') + id + '/docs/' + (lang || 'es') + '.md';
+      const response = await invoke(resource.createHandler(), { query });
+      assert.equal(response.status, 200);
+      assert.equal(response.json.lang, local ? 'es' : undefined);
+      assert.equal(response.json.markdown, fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+      assert.ok(response.json.sourceUrl.endsWith('/' + file));
+      assert.deepEqual(Object.keys(response.json).sort(), [...Object.keys(item), 'markdown', ...(local ? ['lang'] : [])].sort());
+      const tool = await rpc(mcp.createHandler(), { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'read_resource', arguments: query } });
+      assert.deepEqual(tool.json.result.structuredContent, response.json);
+    }
+  }
+});
+
 test('resource returns exact source without permitting traversal or URL fetching', () => {
   const fs = require('node:fs');
   const entry = readResource('phases/00-setup-and-tooling/01-dev-environment');
@@ -45,7 +68,12 @@ test('REST methods, Accept, query errors, HEAD, missing content, and service fai
     assert.equal(rejected.headers['cache-control'], 'no-store'); assert.match(rejected.headers.ratelimit, /r=\d+/);
     const post = await invoke(handler, { method: 'POST' }); assert.equal(post.status, 405); assert.equal(post.headers.allow, 'GET, HEAD');
   }
-  for (const query of [{ limit: ['1','2'] }, { q: ['a','b'] }, { limit: '1.2' }, { offset: '-1' }, { kind: '__proto__' }, { other: 'x' }]) assert.equal((await invoke(catalog.createHandler(), { query })).status, 400);
+  for (const query of [{ limit: ['1','2'] }, { q: ['a','b'] }, { limit: '1.2' }, { offset: '-1' }, { kind: '__proto__' }, { other: 'x' }]) {
+    const rejected = await invoke(catalog.createHandler(), { query });
+    assert.equal(rejected.status, 400);
+    const key = Object.keys(query)[0];
+    if (key === 'limit' || key === 'offset') assert.equal(rejected.json.detail, `El parámetro ${key} debe ser un entero.`);
+  }
   assert.equal((await invoke(resource.createHandler(), { query: { path: ['a','b'] } })).status, 400);
   const missing = await invoke(resource.createHandler(), { query: { path: 'missing' } }); assert.equal(missing.status, 404); assert.match(missing.json.hint, /catalog/);
   const unavailable = await invoke(catalog.createHandler({ queryCatalog() { throw new Error('private filesystem detail'); } }));
@@ -173,7 +201,7 @@ test('resource and MCP read lesson translations only for allowlisted languages',
   const ok = await invoke(handler, { query: { path: entry.path, lang: 'hi' } });
   assert.equal(ok.status, 200); assert.equal(ok.json.lang, 'hi'); assert.equal(ok.json.markdown, '# एक्स\n');
   for (const query of [{ path: entry.path, lang: 'xx' }, { path: entry.path, lang: ['hi', 'ar'] }, { path: entry.path, lang: 'hi', extra: '1' }]) assert.equal((await invoke(handler, { query })).status, 400);
-  const absent = await invoke(handler, { query: { path: entry.path, lang: 'ar' } }); assert.equal(absent.status, 404); assert.match(absent.json.hint, /translations/);
+  const absent = await invoke(handler, { query: { path: entry.path, lang: 'ar' } }); assert.equal(absent.status, 404); assert.match(absent.json.hint, /^Usa un idioma de las traducciones/);
   const down = resource.createHandler({ read, readTranslated: withReader(() => Promise.resolve(null)) });
   assert.equal((await invoke(down, { query: { path: entry.path, lang: 'hi' } })).status, 503);
 
@@ -188,3 +216,70 @@ test('resource and MCP read lesson translations only for allowlisted languages',
 });
 
 module.exports = { invoke };
+
+test('human-readable API errors, MCP descriptions and 404 pages are Spanish', async () => {
+  const notFound = require('../api/not-found');
+  const { SEARCH_INSTRUCTIONS } = require('../lib/agent-search');
+  assert.match(SEARCH_INSTRUCTIONS, /^Busca en este curso con palabras clave o con una pregunta en lenguaje natural/);
+  assert.match(SEARCH_INSTRUCTIONS, /pasajes de lecciones, términos del glosario, manuales, tareas de práctica y preguntas de entrevista/);
+  const handler = mcp.createHandler();
+  const tools = await rpc(handler, { jsonrpc: '2.0', id: 'list', method: 'tools/list' });
+  const searchTool = tools.json.result.tools.find(tool => tool.name === 'search_curriculum');
+  const readTool = tools.json.result.tools.find(tool => tool.name === 'read_resource');
+  assert.match(searchTool.description, /^Busca/);
+  assert.match(readTool.description, /^Lee/);
+  assert.equal(searchTool.name, 'search_curriculum');
+  assert.equal(readTool.name, 'read_resource');
+  const forbidden = await rpc(handler, '{}', { headers: { origin: 'https://evil.example' } });
+  assert.equal(forbidden.json.code, 'origin_not_allowed');
+  assert.match(forbidden.json.detail, /^Este origen no está permitido\.$/);
+  const lateMethod = await rpc(handler, { jsonrpc: '2.0', id: 1, method: 'ping' }, { headers: { 'content-type': 'application/json', 'mcp-protocol-version': 'bad' } });
+  assert.equal(lateMethod.json.code, 'unsupported_protocol_version');
+  assert.match(lateMethod.json.detail, /^Versiones de MCP admitidas: 2025-11-25, 2025-06-18, 2025-03-26$/);
+  const missing = await rpc(handler, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'read_resource', arguments: { path: 'missing' } } });
+  assert.equal(missing.json.result.isError, true);
+  assert.match(missing.json.result.content[0].text, /No se encontró el recurso\./);
+  const absent = await invoke(resource.createHandler(), { query: { path: 'missing' } });
+  assert.equal(absent.json.code, 'resource_not_found');
+  assert.equal(absent.json.detail, 'Ningún recurso publicado coincide con esta ruta.');
+  assert.match(absent.json.hint, /^Busca en \/api\/v1\/catalog/);
+  const noTranslation = await invoke(resource.createHandler({ readTranslated: () => Promise.resolve(null) }), { query: { path: 'phases/01-a/01-x', lang: 'ar' } });
+  assert.equal(noTranslation.json.detail, 'Ninguna traducción publicada coincide con esta ruta e idioma.');
+  assert.match(noTranslation.json.hint, /^Usa un idioma/);
+  const quota = createLimiter({ limit: 0, vercel: false });
+  const out = { headers: {}, body: '' };
+  const res = { statusCode: 200, setHeader(n, v) { out.headers[n.toLowerCase()] = v; }, removeHeader() {}, end(v = '') { out.body = v; } };
+  assert.equal(quota({ method: 'GET', headers: {}, socket: { remoteAddress: '192.0.2.1' } }, res), false);
+  const limited = JSON.parse(out.body);
+  assert.equal(limited.code, 'rate_limit_exceeded');
+  assert.match(limited.detail, /^Este cliente ha alcanzado/);
+  assert.match(limited.hint, /^Espera los segundos/);
+
+  const markdown = { headers: {}, body: '' };
+  const res2 = { statusCode: 200, setHeader(n, v) { markdown.headers[n.toLowerCase()] = v; }, removeHeader() {}, end(v = '') { markdown.body = v; } };
+  notFound({ url: '/missing', headers: { accept: 'text/markdown' }, query: {} }, res2, true);
+  assert.equal(res2.statusCode, 404);
+  assert.equal(markdown.body, '# Página no encontrada\n\nEsta ruta no existe.\n\nPrueba con el [índice del currículo](/llms.txt), el [mapa del sitio](/sitemap.xml), el [catálogo](/catalog.html) o la [documentación de la API](/docs).\n');
+  const json404 = { headers: {}, body: '' };
+  const res3 = { statusCode: 200, setHeader(n, v) { json404.headers[n.toLowerCase()] = v; }, removeHeader() {}, end(v = '') { json404.body = v; } };
+  notFound({ url: '/api/nope', headers: { accept: 'application/json' }, query: {} }, res3, false);
+  assert.equal(res3.statusCode, 404);
+  const problem = JSON.parse(json404.body);
+  assert.equal(problem.code, 'resource_not_found');
+  assert.equal(problem.type, 'about:blank');
+  assert.equal(problem.title, 'Not Found');
+  assert.equal(problem.detail, 'Este endpoint no existe.');
+  assert.equal(problem.hint, 'Empieza en /docs, /openapi.json o /api/v1/catalog.');
+  const searchHandler = require('../api/v1/search').createHandler({ run: () => { throw new Error('x'); } });
+  const searchOut = await invoke(searchHandler, { query: { q: 'attention' } });
+  assert.equal(searchOut.json.code, 'content_unavailable');
+  assert.equal(searchOut.json.detail, 'La búsqueda no está disponible temporalmente.');
+  assert.equal(searchOut.json.hint, 'Reinténtalo más tarde o lee /llms.txt.');
+  const badLimit = await invoke(searchHandler, { query: { q: 'a', limit: '1.5' } });
+  assert.equal(badLimit.json.code, 'invalid_parameter');
+  assert.equal(badLimit.json.detail, 'limit debe ser un número entero de tipo query parameter.');
+  assert.equal(badLimit.json.hint, 'Ejemplo: /.well-known/search?q=how+does+attention+work. q admite como máximo 300 caracteres.');
+  const badMethod = await invoke(searchHandler, { method: 'POST', query: { q: 'a' } });
+  assert.equal(badMethod.json.detail, 'Usa GET o HEAD con ?q=, o QUERY con la pregunta en el cuerpo.');
+  assert.equal(badMethod.json.hint, 'Consulta /docs y /openapi.json para las solicitudes admitidas.');
+});

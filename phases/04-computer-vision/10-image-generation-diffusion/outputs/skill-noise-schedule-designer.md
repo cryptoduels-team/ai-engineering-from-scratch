@@ -1,62 +1,62 @@
 ---
 name: skill-noise-schedule-designer
-description: Produce a linear, cosine, or sigmoid beta schedule given T and target corruption level, plus SNR plot
+description: Produce un planificador beta lineal, coseno o sigmoide dado T y el nivel de corrupción objetivo, más una gráfica de SNR
 version: 1.0.0
 phase: 4
 lesson: 10
 tags: [computer-vision, diffusion, noise-schedule, training]
 ---
 
-# Noise Schedule Designer
+# Diseñador de planificadores de ruido
 
-A beta schedule controls how much signal is retained at each diffusion step. Poor schedules cap training efficiency and sample quality at every downstream decision.
+Un planificador beta controla cuánta señal se conserva en cada paso de difusión. Los planificadores pobres limitan la eficiencia de entrenamiento y la calidad de las muestras en todas las decisiones posteriores.
 
-## When to use
+## Cuándo usarlo
 
-- Starting a new diffusion training run and picking T and beta.
-- Debugging a diffusion model that produces blurry samples (schedule too aggressive) or fails to learn structure (schedule too mild).
-- Comparing designs across papers that report different schedules.
+- Empezar una ejecución de entrenamiento de difusión nueva y elegir T y beta.
+- Depurar un modelo de difusión que produce muestras borrosas (planificador demasiado agresivo) o que no aprende estructura (planificador demasiado suave).
+- Comparar diseños de papers que reportan planificadores distintos.
 
-## Inputs
+## Entradas
 
-- `T`: number of timesteps, typically 100-1000.
+- `T`: número de pasos de tiempo, normalmente 100-1000.
 - `type`: linear | cosine | sigmoid.
-- `target_alpha_bar_final`: fraction of signal to keep at t=T, default 0.001 (99.9% corrupted).
-- Optional `image_resolution` — larger images benefit from schedules that corrupt more slowly (cosine or shifted schedules).
+- `target_alpha_bar_final`: fracción de señal que conservar en t=T, por defecto 0.001 (99,9 % corrompida).
+- Opcional `image_resolution`: las imágenes más grandes se benefician de planificadores que corrompen más lentamente (coseno o planificadores desplazados).
 
-## Schedule formulas
+## Fórmulas del planificador
 
-### Linear
+### Lineal
 ```
 beta_t = beta_start + (beta_end - beta_start) * (t - 1) / (T - 1)
 ```
-Defaults: beta_start=1e-4, beta_end=0.02 (DDPM paper).
+Valores por defecto: beta_start=1e-4, beta_end=0.02 (paper de DDPM).
 
-### Cosine (Nichol & Dhariwal, 2021)
+### Coseno (Nichol & Dhariwal, 2021)
 ```
 alpha_bar_t = cos^2((t/T + s) / (1 + s) * pi/2)
 beta_t = 1 - alpha_bar_t / alpha_bar_{t-1}
 ```
-s = 0.008. Keeps signal around longer; better at low step counts.
+s = 0.008. Conserva la señal durante más tiempo; mejor con pocos pasos.
 
-### Sigmoid
+### Sigmoide
 ```
 alpha_bar_t = 1 / (1 + exp(k * (t/T - 0.5)))
 ```
-k = 6 to 12. Good middle ground; used by some SDXL variants.
+k = 6 a 12. Buen término medio; lo usan algunas variantes de SDXL.
 
-## Steps
+## Pasos
 
-1. Compute betas per formula.
-2. Precompute `alphas`, `alphas_cumprod`, `sqrt_alphas_cumprod`, `sqrt_one_minus_alphas_cumprod`.
-3. Compute SNR_t = alpha_bar_t / (1 - alpha_bar_t); produce an SNR-over-time summary.
-4. Verify `alphas_cumprod[T-1]` is within 10% of `target_alpha_bar_final`; else tune beta_end (linear), s (cosine), or k (sigmoid) and retry.
-5. Report three checkpoints:
-   - `t=T*0.25` — early corruption
-   - `t=T*0.5` — midway
-   - `t=T*0.75` — near-final
+1. Calcula los betas según la fórmula.
+2. Precalcula `alphas`, `alphas_cumprod`, `sqrt_alphas_cumprod`, `sqrt_one_minus_alphas_cumprod`.
+3. Calcula SNR_t = alpha_bar_t / (1 - alpha_bar_t); produce un resumen de SNR en el tiempo.
+4. Verifica que `alphas_cumprod[T-1]` esté dentro del 10 % de `target_alpha_bar_final`; si no, ajusta beta_end (lineal), s (coseno) o k (sigmoide) y reintenta.
+5. Informa de tres puntos de control:
+   - `t=T*0.25` — corrupción temprana
+   - `t=T*0.5` — punto medio
+   - `t=T*0.75` — casi final
 
-## Report
+## Informe
 
 ```
 [schedule]
@@ -75,9 +75,9 @@ k = 6 to 12. Good middle ground; used by some SDXL variants.
   - <if beta_end produces NaN in log-SNR>
 ```
 
-## Rules
+## Reglas
 
-- Never emit a schedule with any `alpha_bar_t <= 0`; clamp values under 1e-5 and warn.
-- Cosine is the default recommendation for low-step-count sampling (< 30 steps).
-- Linear is the default for `quality_target == research` — DDPM baselines are reported with linear schedules.
-- When `image_resolution > 256`, recommend shifting the schedule (Chen, 2023) to retain more signal at high resolutions.
+- Nunca emitas un planificador con algún `alpha_bar_t <= 0`; acota los valores por debajo de 1e-5 y avisa.
+- El coseno es la recomendación por defecto para muestreo con pocos pasos (< 30 pasos).
+- El lineal es el valor por defecto para `quality_target == research`: las líneas base de DDPM se reportan con planificadores lineales.
+- Cuando `image_resolution > 256`, recomienda desplazar el planificador (Chen, 2023) para conservar más señal a altas resoluciones.

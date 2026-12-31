@@ -2,7 +2,7 @@
 id: signals-fourier
 title: Complex Numbers, Fourier and Signals
 code: CN
-subtitle: Complex rotations, DFT and FFT, windows, sampling, spectrograms, mel filterbanks and MFCCs. Python from the lessons.
+subtitle: Rotaciones complejas, DFT y FFT, ventanas, muestreo, espectrogramas, filtros mel y MFCC. Ejemplos en Python.
 hue: 290
 sources: phases/01-math-foundations/19-complex-numbers, phases/01-math-foundations/20-fourier-transform, phases/06-speech-and-audio/01-audio-fundamentals, phases/06-speech-and-audio/02-spectrograms-mel-features
 source_hash: 0f1df4b429171683
@@ -13,28 +13,28 @@ type: architecture
 from: phases/01-math-foundations/20-fourier-transform/docs/en.md
 
 ```arch
-node | x | 1,1 | x[0..7] | 8 samples
-node | even | 2,1 | Even half | x[0,2,4,6]
-node | odd | 2,2 | Odd half | x[1,3,5,7]
-node | ek | 3,1 | E[0..3] | 4-pt FFT
-node | ok | 3,2 | O[0..3] | 4-pt FFT
-node | out | 4,1 | X[0..7] | E[k] +/- twiddle * O[k]
-edge | x | even | split
-edge | x | odd | split
+node | x | 1,1 | x[0..7] | 8 muestras
+node | even | 2,1 | Mitad par | x[0,2,4,6]
+node | odd | 2,2 | Mitad impar | x[1,3,5,7]
+node | ek | 3,1 | E[0..3] | FFT de 4 puntos
+node | ok | 3,2 | O[0..3] | FFT de 4 puntos
+node | out | 4,1 | X[0..7] | E[k] ± factor de giro × O[k]
+edge | x | even | división
+edge | x | odd | división
 edge | even | ek |
 edge | odd | ok |
-edge | ek | out | combine
-edge | ok | out | twiddle
+edge | ek | out | combinación
+edge | ok | out | giro
 ```
 
 ## De la forma de onda a log-mel y MFCC
 type: flow
 from: phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/code/main.py
 
-1. **Frame**: corta ventanas de 25 ms con un hop de 10 ms. A 16 kHz son 400 y 160 muestras.
+1. **Trama**: corta ventanas de 25 ms con un salto de 10 ms. A 16 kHz son 400 y 160 muestras.
 2. **Ventana**: multiplica cada frame por `hann(N)`. Afina los bordes a cero.
 3. **STFT**: toma la magnitud de la FFT de cada frame. La forma es `(n_frames, n_freq_bins)`.
-4. **Mel**: multiplica por el filterbank triangular. 80 mels de 0 a 8 kHz es el estándar de ASR.
+4. **Mel**: multiplica por el banco de filtros triangular. 80 mels de 0 a 8 kHz es el estándar de ASR.
 5. **Log**: `log(mel_spec + 1e-10)` comprime el rango dinámico.
 6. **MFCC**: aplica `dct_ii` a cada frame log-mel. Conserva los primeros 13 coeficientes.
 
@@ -50,8 +50,8 @@ from: phases/01-math-foundations/19-complex-numbers/docs/en.md, phases/01-math-f
 | Transformación rápida, potencia de 2 | `fft(x)` |
 | Energía por frecuencia | `power_spectrum(X)` |
 | Convolución lineal por FFT | `convolve_fft(x, h)` |
-| Partir una señal en frames | `frame(signal, frame_len, hop)` |
-| Matriz de mel filterbank | `mel_filterbank(n_mels, n_fft, sr)` |
+| Partir una señal en tramas | `frame(signal, frame_len, hop)` |
+| Matriz de banco mel | `mel_filterbank(n_mels, n_fft, sr)` |
 
 ## Espectros en NumPy y SciPy
 type: annotated-code
@@ -59,18 +59,18 @@ lang: python
 from: phases/01-math-foundations/19-complex-numbers/docs/en.md, phases/01-math-foundations/20-fourier-transform/docs/en.md, phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md
 
 ```python
-waveform, sr = sf.read("clip.wav", dtype="float32")  # float32 in [-1, 1]
+waveform, sr = sf.read("clip.wav", dtype="float32")  # float32 en [-1, 1]
 spectrum = np.fft.fft(signal)
-freqs = np.fft.fftfreq(256, d=1/256)  # frequency of each bin
-power = np.abs(spectrum) ** 2  # power spectrum
-window = windows.hann(256)  # from scipy.signal
+freqs = np.fft.fftfreq(256, d=1/256)  # frecuencia de cada intervalo
+power = np.abs(spectrum) ** 2  # espectro de potencia
+window = windows.hann(256)  # de scipy.signal
 result = fftconvolve(signal, kernel, mode='full')
 frequencies, times, Zxx = stft(signal, fs=sample_rate, nperseg=256)
 spectrogram = np.abs(Zxx) ** 2  # (n_frequencies, n_time_frames)
-print(cmath.exp(1j * cmath.pi))  # Euler: close to -1
+print(cmath.exp(1j * cmath.pi))  # Euler: cerca de -1
 ```
 
-## Features mel desde cero
+## Características mel desde cero
 type: annotated-code
 lang: python
 from: phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/code/main.py
@@ -78,11 +78,11 @@ from: phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases
 ```python
 def hz_to_mel(f):
     return 2595.0 * math.log10(1.0 + f / 700.0)
-mag = stft_magnitude(signal, frame_len=400, hop=160)  # Hann + DFT per frame
-fb = mel_filterbank(n_mels, n_fft, sr)  # 80 mels, n_fft=400 gives (80, 201)
-mel_spec = apply_filterbank(cmag, fb)  # one weighted sum per mel bin
+mag = stft_magnitude(signal, frame_len=400, hop=160)  # Hann y DFT por trama
+fb = mel_filterbank(n_mels, n_fft, sr)  # 80 bandas mel, n_fft=400 da (80, 201)
+mel_spec = apply_filterbank(cmag, fb)  # una suma ponderada por banda mel
 lm = log_transform(mel_spec)  # eps=1e-10
-mfcc = dct_ii(lm[len(lm) // 2], 13)  # coefficient 0 is overall energy
+mfcc = dct_ii(lm[len(lm) // 2], 13)  # el coeficiente 0 representa la energía total
 ```
 
 ## Fórmulas clave
@@ -128,10 +128,10 @@ from: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md, phases/06-spe
 
 | Ajuste | Valor por defecto | Nota |
 |---|---|---|
-| Longitud de frame a 16 kHz | 400 | Ventana de 25 ms |
-| Hop a 16 kHz | 160 | 10 ms. 10 s dan 998 frames |
+| Longitud de trama a 16 kHz | 400 | Ventana de 25 ms |
+| Salto a 16 kHz | 160 | 10 ms. 10 s dan 998 tramas |
 | Bins mel para ASR | 80 | La clasificación de audio usa 128 |
-| Coeficientes MFCC | 13 | Keyword spotting usa 40 |
+| Coeficientes MFCC | 13 | La detección de palabras clave usa 40 |
 | Épsilon log-mel | 1e-10 | Dentro de log(mel_spec + eps) |
 | Épsilon log-magnitud | 1e-6 | Dentro de log(abs(X) + eps) |
 | FFT de 1024 puntos a 16 kHz | 15.6 Hz | 512 bins útiles de 0 a 8 kHz |
@@ -143,23 +143,23 @@ from: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md, phases/06-spe
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| Salida basura que parece un bug del modelo | Desajuste de tasa de muestreo | Casa la tasa de muestreo primero. 16 kHz mono float32 |
-| Un tono de 7 kHz pico en 3 kHz | Aliasing por encima de Nyquist | Filtra pasa-bajas antes de downsamplear |
-| Frecuencias altas espurias | Fuga espectral en los bordes del frame | Aplica una ventana Hann o Hamming |
+| Salida basura que parece un bug del modelo | Desajuste de tasa de muestreo | Coincide con la tasa de muestreo primero. 16 kHz mono float32 |
+| Un tono de 7 kHz pico en 3 kHz | Aliasing por encima de Nyquist | Aplica un filtro pasa-bajas antes de reducir la muestra |
+| Frecuencias altas espurias | Fuga espectral en los bordes de la trama | Aplica una ventana Hann o Hamming |
 | Fallo silencioso en inferencia | Conteo de mels desajustado, 80 contra 128 | Registra la forma de la feature en ambos extremos |
 | Entrada equivocada para Whisper | dB-mel, no log-mel | Suministra log-mel |
-| El WER se duplica en producción | Drift de normalización | Usa la misma normalización en entrenamiento e inferencia |
-| Espectro plano en los últimos frames | Padding de ceros al final | Rellena simétricamente o replica |
-| La convolución por FFT da la vuelta | La DFT calcula convolución circular | Zero-pad a N + M - 1 |
+| El WER se duplica en producción | Deriva de normalización | Usa la misma normalización en entrenamiento e inferencia |
+| Espectro plano en las últimas tramas | Relleno de ceros al final | Rellena simétricamente o replica |
+| La convolución por FFT da la vuelta | La DFT calcula convolución circular | Relleno con ceros a N + M - 1 |
 
 ## Preguntas
 type: qa
 from: phases/01-math-foundations/19-complex-numbers/docs/en.md, phases/01-math-foundations/20-fourier-transform/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md
 
-- **¿El zero-padding añade resolución?** No. La resolución necesita $T = 1 / \Delta f$ segundos de datos.
+- **¿El relleno con ceros añade resolución?** No. La resolución necesita $T = 1 / \Delta f$ segundos de datos.
 - **¿Por qué conservar solo los primeros N/2 + 1 bins?** Con entrada real, $X[N-k]$ es el conjugado de $X[k]$.
 - **¿Por qué i es una rotación?** Multiplica por i para girar 90 grados. Dos giros dan $i^2 = -1$.
-- **¿Cómo usa esto RoPE?** Rota queries y keys. La posición relativa se convierte en un ángulo.
+- **¿Cómo usa esto RoPE?** Rota consultas y claves. La posición relativa se convierte en un ángulo.
 - **¿Por qué mel y no Hz?** La gente oye el pitch en escala logarítmica. 100 a 200 Hz suena como 1000 a 2000 Hz.
 - **¿Qué dice Parseval?** La energía es la misma en los dominios del tiempo y la frecuencia.
 
@@ -169,7 +169,7 @@ from: phases/01-math-foundations/19-complex-numbers/docs/en.md, phases/01-math-f
 
 - Empieza con 80 log-mels salvo que trabajes con música.
 - Una FFT más grande da mejor resolución de frecuencia y peor resolución temporal.
-- Usa una longitud potencia de 2 para la FFT. Zero-pad a la siguiente potencia de 2.
+- Usa una longitud potencia de 2 para la FFT. Rellena con ceros a la siguiente potencia de 2.
 - Las N raíces de la unidad tienen magnitud 1 y suman cero.
 - Comprueba `idft(dft(x))` contra x. Debe coincidir a precisión de máquina.
 - El coeficiente 0 del MFCC codifica la energía total. Los modelos suelen descartarlo.

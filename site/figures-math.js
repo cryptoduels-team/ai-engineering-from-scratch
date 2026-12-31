@@ -9,6 +9,8 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, select = LF.select;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   // ── vector-projection: project a onto b, watch the foot slide ──────────────
   function vectorProjection(host) {
@@ -33,19 +35,19 @@
       svg.appendChild(arrow(ax, ay, 'var(--blueprint,#3553ff)'));                  // a
       svg.appendChild(arrow(px, py, 'var(--warn,#b8870f)', '3'));                  // projection onto b
       svg.appendChild(svgEl('line', { x1: OX + ax * U, y1: OY - ay * U, x2: OX + px * U, y2: OY - py * U, stroke: 'var(--rule-soft,#ccc)', 'stroke-width': '1', 'stroke-dasharray': '4 3' }));
-      num.innerHTML = projLen.toFixed(2) + ' <small>proj length</small>';
-      meta.textContent = 'angle θ = ' + theta.toFixed(0) + '°  ·  proj = |a|cos θ = ' + projLen.toFixed(2) + (projLen < 0 ? '  (points opposite b)' : '');
-      formula.textContent = 'proj_b a = (a·b / |b|²) b   ·   scalar = |a|cos θ   ·   b shown as unit vector (grey)';
+      num.innerHTML = esNum(projLen.toFixed(2)) + ' <small>longitud de la proyección</small>';
+      meta.textContent = 'ángulo θ = ' + theta.toFixed(0) + '°  ·  proy = |a|cos θ = ' + esNum(projLen.toFixed(2)) + (projLen < 0 ? '  (apunta en contra de b)' : '');
+      formula.textContent = 'proj_b a = (a·b / |b|²) b   ·   escalar = |a|cos θ   ·   b se muestra como vector unitario (gris)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'degB', 'angle of b', 0, 180, 1),
-      slider(state, 'degA', 'angle of a', 0, 180, 1),
-      slider(state, 'lenA', 'length of a', 0.4, 3.4, 0.1)
+      slider(state, 'degB', 'ángulo de b', 0, 180, 1),
+      slider(state, 'degA', 'ángulo de a', 0, 180, 1),
+      slider(state, 'lenA', 'longitud de a', 0.4, 3.4, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['VECTOR PROJECTION']), el('span', {}, ['drag the angles'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PROYECCIÓN VECTORIAL']), el('span', {}, ['arrastra los ángulos'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Blue is a, grey is the direction of b, orange is the shadow a casts on b. The scalar projection |a|cos θ shrinks to zero when the vectors are perpendicular and goes negative when the angle passes 90°. The dashed line is the perpendicular dropped from a to its foot on b.'])
+      el('div', { class: 'lf-cap' }, ['El azul es a, el gris es la dirección de b, el naranja es la sombra que a proyecta sobre b. La proyección escalar |a|cos θ se reduce a cero cuando los vectores son perpendiculares y se vuelve negativa cuando el ángulo pasa los 90°. La línea discontinua es la perpendicular bajada desde a hasta su pie sobre b.'])
     ]));
     state._render();
   }
@@ -71,9 +73,9 @@
       svg.appendChild(quad(unit, 'var(--ink-mute,#999)', 'none'));
       svg.appendChild(quad(tf, 'var(--blueprint,#3553ff)', det < 0 ? 'var(--warn,#b8870f)' : 'var(--blueprint,#3553ff)'));
       var img = svg.lastChild; img.setAttribute('fill-opacity', '0.12');
-      num.innerHTML = det.toFixed(2) + ' <small>determinant</small>';
-      meta.textContent = (det < 0 ? 'orientation flipped  ·  ' : det === 0 ? 'collapsed to a line  ·  ' : '') + 'area scales by ' + Math.abs(det).toFixed(2) + 'x';
-      formula.textContent = 'M = [[' + a.toFixed(1) + ', ' + b.toFixed(1) + '], [' + c.toFixed(1) + ', ' + d.toFixed(1) + ']]   ·   det = ad − bc = ' + det.toFixed(2);
+      num.innerHTML = esNum(det.toFixed(2)) + ' <small>determinante</small>';
+      meta.textContent = (det < 0 ? 'orientación invertida  ·  ' : det === 0 ? 'colapsado a una recta  ·  ' : '') + 'el área escala por ' + esNum(Math.abs(det).toFixed(2)) + '×';
+      formula.textContent = 'M = [[' + esNum(a.toFixed(1)) + ', ' + esNum(b.toFixed(1)) + '], [' + esNum(c.toFixed(1)) + ', ' + esNum(d.toFixed(1)) + ']]   ·   det = ad − bc = ' + esNum(det.toFixed(2));
     };
     var grid = el('div', { class: 'lf-grid' }, [
       slider(state, 'a', 'a  (M₁₁)', -2, 2, 0.1),
@@ -82,9 +84,9 @@
       slider(state, 'd', 'd  (M₂₂)', -2, 2, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MATRIX TRANSFORM']), el('span', {}, ['drag the four entries'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TRANSFORMACIÓN MATRICIAL']), el('span', {}, ['arrastra las cuatro entradas'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Grey is the unit square; blue is its image under M. The columns of M are where the basis vectors land. The determinant ad − bc is the signed area of that parallelogram: it is the factor by which the matrix scales area, and it turns negative when the transform flips orientation.'])
+      el('div', { class: 'lf-cap' }, ['El gris es el cuadrado unitario; el azul es su imagen bajo M. Las columnas de M son donde aterrizan los vectores de la base. El determinante ad − bc es el área con signo de ese paralelogramo: es el factor por el que la matriz escala el área, y se vuelve negativo cuando la transformación invierte la orientación.'])
     ]));
     state._render();
   }
@@ -121,20 +123,20 @@
       svg.appendChild(arrow(v2[0] * l2 / 2, v2[1] * l2 / 2, 'var(--warn,#b8870f)', '3'));   // scaled eigenvector 2
       svg.appendChild(arrow(gx, gy, 'var(--rule-soft,#bbb)', '1.5'));                       // generic input
       svg.appendChild(arrow(tx, ty, 'var(--blueprint,#3553ff)', '2.5'));                    // its image (rotated)
-      num.innerHTML = 'λ = ' + l1.toFixed(2) + ', ' + l2.toFixed(2);
-      meta.textContent = 'eigenvalues stretch the dashed axes  ·  the grey input vector rotates into blue, off-axis';
-      formula.textContent = 'M = [[' + a.toFixed(1) + ', ' + b.toFixed(1) + '], [' + b.toFixed(1) + ', ' + d.toFixed(1) + ']]   ·   Mv = λv only along the eigen-axes';
+      num.innerHTML = 'λ = ' + esNum(l1.toFixed(2)) + ', ' + esNum(l2.toFixed(2));
+      meta.textContent = 'los autovalores estiran los ejes discontinuos  ·  el vector de entrada gris gira hacia el azul, fuera de eje';
+      formula.textContent = 'M = [[' + esNum(a.toFixed(1)) + ', ' + esNum(b.toFixed(1)) + '], [' + esNum(b.toFixed(1)) + ', ' + esNum(d.toFixed(1)) + ']]   ·   Mv = λv solo a lo largo de los ejes propios';
     };
     var grid = el('div', { class: 'lf-grid' }, [
       slider(state, 'a', 'a  (M₁₁)', -2, 3, 0.1),
       slider(state, 'd', 'd  (M₂₂)', -2, 3, 0.1),
-      slider(state, 'c', 'off-diagonal b', -2, 2, 0.1),
-      slider(state, 'deg', 'generic vector angle', 0, 360, 1)
+      slider(state, 'c', 'b fuera de la diagonal', -2, 2, 0.1),
+      slider(state, 'deg', 'ángulo del vector genérico', 0, 360, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['EIGEN-DIRECTIONS']), el('span', {}, ['drag the matrix'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DIRECCIONES PROPIAS']), el('span', {}, ['arrastra la matriz'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['For a symmetric matrix the eigenvectors are the dashed axes, and the matrix simply stretches anything along them by the eigenvalue (orange). A generic grey vector, off those axes, both stretches and rotates into the blue image. Drag its angle: only on an eigen-axis does the output stay parallel to the input.'])
+      el('div', { class: 'lf-cap' }, ['En una matriz simétrica, los autovectores son los ejes discontinuos, y la matriz simplemente estira cualquier cosa a lo largo de ellos por el autovalor (naranja). Un vector gris genérico, fuera de esos ejes, se estira y gira a la vez hacia la imagen azul. Arrastra su ángulo: solo sobre un eje propio la salida queda paralela a la entrada.'])
     ]));
     state._render();
   }
@@ -161,15 +163,15 @@
       var xL = -XR, xRr = XR;                                    // tangent: y = y0 + slope*(x-x0)
       svg.appendChild(svgEl('line', { x1: px(xL), y1: py(y0 + slope * (xL - x0)), x2: px(xRr), y2: py(y0 + slope * (xRr - x0)), stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.8' }));
       svg.appendChild(svgEl('circle', { cx: px(x0), cy: py(y0), r: '5', fill: 'var(--blueprint,#3553ff)' }));
-      num.innerHTML = slope.toFixed(2) + ' <small>slope f′(x₀)</small>';
-      meta.textContent = 'x₀ = ' + x0.toFixed(2) + '  ·  f(x₀) = ' + y0.toFixed(2) + '  ·  ' + (Math.abs(slope) < 0.05 ? 'flat: a critical point' : slope > 0 ? 'rising' : 'falling');
+      num.innerHTML = esNum(slope.toFixed(2)) + ' <small>pendiente f′(x₀)</small>';
+      meta.textContent = 'x₀ = ' + esNum(x0.toFixed(2)) + '  ·  f(x₀) = ' + esNum(y0.toFixed(2)) + '  ·  ' + (Math.abs(slope) < 0.05 ? 'plano: un punto crítico' : slope > 0 ? 'creciente' : 'decreciente');
       formula.textContent = "f(x) = x³ − 3x   ·   f′(x) = 3x² − 3   ·   tangent y = f(x₀) + f′(x₀)(x − x₀)";
     };
-    var grid = el('div', {}, [slider(state, 'x0', 'point x₀', -2.3, 2.3, 0.05)]);
+    var grid = el('div', {}, [slider(state, 'x0', 'punto x₀', -2.3, 2.3, 0.05)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DERIVATIVE / TANGENT']), el('span', {}, ['drag x₀'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DERIVADA / TANGENTE']), el('span', {}, ['arrastra x₀'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The derivative is the slope of the tangent line. For f(x) = x³ − 3x it equals 3x² − 3, which is zero at x = ±1, the two critical points where the orange line goes flat. Between them the function falls, outside them it rises. Gradient descent reads exactly this slope to decide which way to step.'])
+      el('div', { class: 'lf-cap' }, ['La derivada es la pendiente de la recta tangente. Para f(x) = x³ − 3x equivale a 3x² − 3, que es cero en x = ±1, los dos puntos críticos donde la línea naranja se vuelve plana. Entre ellos la función decrece, fuera de ellos crece. El descenso de gradiente lee exactamente esta pendiente para decidir hacia dónde dar el paso.'])
     ]));
     state._render();
   }
@@ -184,7 +186,7 @@
     function bar(label, value, ref) {
       var b = el('i'); b.style.width = LF.clamp(Math.abs(value) / ref * 100, 0, 100).toFixed(0) + '%';
       if (value < 0) b.style.background = 'var(--warn,#b8870f)';
-      return el('div', { class: 'lf-ctrl' }, [el('label', {}, [label, el('b', {}, [value.toFixed(3)])]), el('div', { class: 'lf-bar' }, [b])]);
+      return el('div', { class: 'lf-ctrl' }, [el('label', {}, [label, el('b', {}, [esNum(value.toFixed(3))])]), el('div', { class: 'lf-bar' }, [b])]);
     }
     state._render = function () {
       var x = state.x, a = state.a;
@@ -195,19 +197,19 @@
       while (rows.firstChild) rows.removeChild(rows.firstChild);
       rows.appendChild(bar('dy/du = cos(a x²)', dydu, 1));
       rows.appendChild(bar('du/dx = 2 a x', dudx, Math.max(1, 2 * Math.abs(a) * 2)));
-      rows.appendChild(bar('dy/dx = product', dydx, Math.max(1, 2 * Math.abs(a) * 2)));
-      num.innerHTML = dydx.toFixed(3) + ' <small>dy/dx</small>';
-      meta.textContent = 'y = sin(' + u.toFixed(2) + ') = ' + Math.sin(u).toFixed(3) + '  ·  local slopes multiply: ' + dydu.toFixed(2) + ' × ' + dudx.toFixed(2);
-      formula.textContent = 'y = sin(a x²)   ·   dy/dx = cos(a x²) · 2 a x   ·   outer derivative × inner derivative';
+      rows.appendChild(bar('dy/dx = producto', dydx, Math.max(1, 2 * Math.abs(a) * 2)));
+      num.innerHTML = esNum(dydx.toFixed(3)) + ' <small>dy/dx</small>';
+      meta.textContent = 'y = sin(' + esNum(u.toFixed(2)) + ') = ' + esNum(Math.sin(u).toFixed(3)) + '  ·  las pendientes locales se multiplican: ' + esNum(dydu.toFixed(2)) + ' × ' + esNum(dudx.toFixed(2));
+      formula.textContent = 'y = sin(a x²)   ·   dy/dx = cos(a x²) · 2 a x   ·   derivada externa × derivada interna';
     };
     var grid = el('div', { class: 'lf-grid' }, [
       slider(state, 'x', 'x', -2.5, 2.5, 0.05),
       slider(state, 'a', 'a', 0.2, 3, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CHAIN RULE']), el('span', {}, ['drag x and a'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['REGLA DE LA CADENA']), el('span', {}, ['arrastra x y a'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, el('div', { style: 'margin-top:12px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The composite y = sin(a x²) differentiates by multiplying two local slopes: the outer cos(a x²) and the inner 2 a x. Each orange-or-blue bar is one factor; their product is the bar below. This is the rule backpropagation applies link by link to push gradients through a whole network.'])
+      el('div', { class: 'lf-cap' }, ['La composición y = sin(a x²) se deriva multiplicando dos pendientes locales: la externa cos(a x²) y la interna 2 a x. Cada barra naranja o azul es un factor; su producto es la barra de abajo. Esta es la regla que la retropropagación aplica eslabón por eslabón para empujar gradientes a través de toda una red.'])
     ]));
     state._render();
   }
@@ -236,18 +238,18 @@
       for (i = 0; i <= 160; i++) { x = XLO + (XHI - XLO) * i / 160; d += (i ? 'L' : 'M') + px(x).toFixed(1) + ' ' + py(pdf(x, mu, s)).toFixed(1) + ' '; }
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       svg.appendChild(svgEl('line', { x1: px(mu), y1: py(0), x2: px(mu), y2: py(peak), stroke: 'var(--ink-mute,#999)', 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
-      num.innerHTML = peak.toFixed(3) + ' <small>peak density</small>';
-      meta.textContent = 'μ = ' + mu.toFixed(2) + '  ·  σ = ' + s.toFixed(2) + '  ·  shaded ±1σ holds ≈ 68% of the mass';
-      formula.textContent = 'p(x) = exp(−½((x−μ)/σ)²) / (σ√(2π))   ·   area always integrates to 1';
+      num.innerHTML = esNum(peak.toFixed(3)) + ' <small>densidad máxima</small>';
+      meta.textContent = 'μ = ' + esNum(mu.toFixed(2)) + '  ·  σ = ' + esNum(s.toFixed(2)) + '  ·  la banda ±1σ sombreada contiene ≈ 68% de la masa';
+      formula.textContent = 'p(x) = exp(−½((x−μ)/σ)²) / (σ√(2π))   ·   el área siempre integra a 1';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'mu', 'mean μ', -4, 4, 0.1),
-      slider(state, 'sigma', 'std σ', 0.4, 3, 0.05)
+      slider(state, 'mu', 'media μ', -4, 4, 0.1),
+      slider(state, 'sigma', 'desv. σ', 0.4, 3, 0.05)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['GAUSSIAN PDF']), el('span', {}, ['drag μ and σ'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DENSIDAD GAUSIANA']), el('span', {}, ['arrastra μ y σ'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The mean slides the bell sideways; the standard deviation sets its width. A smaller σ makes a taller, narrower peak, since the total area stays fixed at 1. The shaded band is μ ± σ, which always captures about 68% of the probability no matter where you put the curve.'])
+      el('div', { class: 'lf-cap' }, ['La media desliza la campana a los lados; la desviación estándar fija su anchura. Un σ más pequeño da una pico más alto y estrecho, ya que el área total se mantiene fija en 1. La banda sombreada es μ ± σ, que siempre captura cerca del 68% de la probabilidad sin importar dónde pongas la curva.'])
     ]));
     state._render();
   }
@@ -261,7 +263,7 @@
     var rows = el('div', {});
     function bar(label, value) {
       var b = el('i'); b.style.width = (value * 100).toFixed(1) + '%';
-      return el('div', { class: 'lf-ctrl' }, [el('label', {}, [label, el('b', {}, [(value * 100).toFixed(1) + '%'])]), el('div', { class: 'lf-bar' }, [b])]);
+      return el('div', { class: 'lf-ctrl' }, [el('label', {}, [label, el('b', {}, [esNum((value * 100).toFixed(1)) + '%'])]), el('div', { class: 'lf-bar' }, [b])]);
     }
     state._render = function () {
       var pr = state.prior / 100;            // P(disease)
@@ -270,21 +272,21 @@
       var pPos = sens * pr + fpr * (1 - pr); // total probability of a positive test
       var post = pPos > 0 ? sens * pr / pPos : 0;   // Bayes: P(disease | +)
       while (rows.firstChild) rows.removeChild(rows.firstChild);
-      rows.appendChild(bar('prior P(disease)', pr));
-      rows.appendChild(bar('posterior P(disease | +)', post));
-      num.innerHTML = (post * 100).toFixed(1) + ' <small>% have it, given +</small>';
-      meta.textContent = 'a positive test happens ' + (pPos * 100).toFixed(1) + '% of the time  ·  most are false alarms when the disease is rare';
-      formula.textContent = 'P(D|+) = sens·prior / (sens·prior + fpr·(1−prior)) = ' + (sens).toFixed(2) + '·' + pr.toFixed(3) + ' / ' + pPos.toFixed(4);
+      rows.appendChild(bar('prior P(enfermedad)', pr));
+      rows.appendChild(bar('posterior P(enfermedad | +)', post));
+      num.innerHTML = esNum((post * 100).toFixed(1)) + ' <small>% la tiene, dado +</small>';
+      meta.textContent = 'un resultado positivo ocurre el ' + esNum((pPos * 100).toFixed(1)) + '% de las veces  ·  la mayoría son falsas alarmas cuando la enfermedad es rara';
+      formula.textContent = 'P(D|+) = sens·prior / (sens·prior + fpr·(1−prior)) = ' + esNum(sens.toFixed(2)) + '·' + esNum(pr.toFixed(3)) + ' / ' + esNum(pPos.toFixed(4));
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'prior', 'prior P(disease) %', 0.1, 50, 0.1),
-      slider(state, 'sens', 'sensitivity P(+|D) %', 50, 100, 0.5),
-      slider(state, 'fpr', 'false-positive rate %', 0.5, 30, 0.5)
+      slider(state, 'prior', 'prior P(enfermedad) %', 0.1, 50, 0.1),
+      slider(state, 'sens', 'sensibilidad P(+|D) %', 50, 100, 0.5),
+      slider(state, 'fpr', 'tasa de falsos positivos %', 0.5, 30, 0.5)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BAYES UPDATE']), el('span', {}, ['drag prior, sensitivity, FPR'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ACTUALIZACIÓN BAYESIANA']), el('span', {}, ['arrastra prior, sensibilidad y FPR'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, el('div', { style: 'margin-top:12px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The surprise of Bayes: a 95%-accurate test on a disease that affects 1 in 100 still leaves most positives healthy, because the false positives drawn from the huge healthy population swamp the few true cases. The posterior only climbs once the prior is high enough that real cases outnumber the false alarms.'])
+      el('div', { class: 'lf-cap' }, ['La sorpresa de Bayes: una prueba con una exactitud del 95% en una enfermedad que afecta a 1 de cada 100 deja igualmente la mayoría de los positivos en sanos, porque los falsos positivos extraídos de la enorme población sana arrastran a los escasos casos reales. El posterior solo sube cuando el prior es lo bastante alto como para que los casos reales superen a las falsas alarmas.'])
     ]));
     state._render();
   }
@@ -311,20 +313,20 @@
           el('div', { class: 'lf-bar' }, [bp]), el('div', { class: 'lf-bar' }, [bq])
         ]));
       });
-      num.innerHTML = H.toFixed(2) + ' <small>bits H(p)</small>';
-      meta.textContent = 'KL(p‖q) = ' + KL.toFixed(3) + ' bits  ·  always ≥ 0, zero only when p = q  ·  asymmetric: KL(p‖q) ≠ KL(q‖p)';
+      num.innerHTML = esNum(H.toFixed(2)) + ' <small>bits H(p)</small>';
+      meta.textContent = 'KL(p‖q) = ' + esNum(KL.toFixed(3)) + ' bits  ·  siempre ≥ 0, cero solo cuando p = q  ·  asimétrica: KL(p‖q) ≠ KL(q‖p)';
       formula.textContent = 'H(p) = −Σ pᵢ log₂ pᵢ   ·   KL(p‖q) = Σ pᵢ log₂(pᵢ / qᵢ)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'p0', 'p bin 0', 0, 10, 1), slider(state, 'q0', 'q bin 0', 0, 10, 1),
-      slider(state, 'p1', 'p bin 1', 0, 10, 1), slider(state, 'q1', 'q bin 1', 0, 10, 1),
-      slider(state, 'p2', 'p bin 2', 0, 10, 1), slider(state, 'q2', 'q bin 2', 0, 10, 1),
-      slider(state, 'p3', 'p bin 3', 0, 10, 1), slider(state, 'q3', 'q bin 3', 0, 10, 1)
+      slider(state, 'p0', 'p del bin 0', 0, 10, 1), slider(state, 'q0', 'q del bin 0', 0, 10, 1),
+      slider(state, 'p1', 'p del bin 1', 0, 10, 1), slider(state, 'q1', 'q del bin 1', 0, 10, 1),
+      slider(state, 'p2', 'p del bin 2', 0, 10, 1), slider(state, 'q2', 'q del bin 2', 0, 10, 1),
+      slider(state, 'p3', 'p del bin 3', 0, 10, 1), slider(state, 'q3', 'q del bin 3', 0, 10, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ENTROPY & KL']), el('span', {}, ['shape p (blue) and q (grey)'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ENTROPÍA Y KL']), el('span', {}, ['da forma a p (azul) y q (gris)'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, el('div', { style: 'margin-top:12px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Entropy H(p) measures the average surprise of the blue distribution, maxed out when all four bins are equal. KL(p‖q) measures the extra bits paid for coding samples from p using a code built for q; it is never negative, hits zero only when the two match, and is not symmetric. Cross-entropy training minimizes exactly this gap.'])
+      el('div', { class: 'lf-cap' }, ['La entropía H(p) mide la sorpresa media de la distribución azul, y llega a su máximo cuando los cuatro bins son iguales. KL(p‖q) mide los bits extra que se pagan al codificar muestras de p con un código construido para q; nunca es negativa, vale cero solo cuando las dos coinciden, y no es simétrica. El entrenamiento con entropía cruzada minimiza exactamente esta brecha.'])
     ]));
     state._render();
   }
@@ -362,18 +364,18 @@
       var a1 = Math.sqrt(l1) * U * 2, a2 = Math.sqrt(l2) * U * 2;   // axis length ~ std dev
       svg.appendChild(svgEl('line', { x1: CX - v1[0] * a1, y1: CY + v1[1] * a1, x2: CX + v1[0] * a1, y2: CY - v1[1] * a1, stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '3' }));
       svg.appendChild(svgEl('line', { x1: CX - v2[0] * a2, y1: CY + v2[1] * a2, x2: CX + v2[0] * a2, y2: CY - v2[1] * a2, stroke: 'var(--warn,#b8870f)', 'stroke-width': '2.5' }));
-      num.innerHTML = pct.toFixed(1) + ' <small>% variance on PC1</small>';
-      meta.textContent = 'principal variances λ₁ = ' + l1.toFixed(2) + ', λ₂ = ' + l2.toFixed(2) + '  ·  blue = PC1 (most spread), orange = PC2';
-      formula.textContent = 'PCs are eigenvectors of the covariance Σ  ·  eigenvalues λ = variance explained along each axis';
+      num.innerHTML = esNum(pct.toFixed(1)) + ' <small>% de varianza en PC1</small>';
+      meta.textContent = 'varianzas principales λ₁ = ' + esNum(l1.toFixed(2)) + ', λ₂ = ' + esNum(l2.toFixed(2)) + '  ·  azul = PC1 (mayor dispersión), naranja = PC2';
+      formula.textContent = 'los PCs son autovectores de la covarianza Σ  ·  los autovalores λ = varianza explicada a lo largo de cada eje';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'rho', 'correlation ρ', -0.95, 0.95, 0.05),
-      slider(state, 'scale', 'x spread', 0.6, 2.2, 0.05)
+      slider(state, 'rho', 'correlación ρ', -0.95, 0.95, 0.05),
+      slider(state, 'scale', 'dispersión de x', 0.6, 2.2, 0.05)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PCA AXES']), el('span', {}, ['drag the correlation'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['EJES PCA']), el('span', {}, ['arrastra la correlación'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['PCA finds the eigenvectors of the covariance matrix. The blue axis (PC1) points along the direction of greatest spread; the orange axis (PC2) is perpendicular and captures what is left. The eigenvalues are the variances along each axis, so the variance-explained on PC1 climbs as the cloud becomes more elongated and correlated.'])
+      el('div', { class: 'lf-cap' }, ['PCA encuentra los autovectores de la matriz de covarianza. El eje azul (PC1) apunta en la dirección de mayor dispersión; el eje naranja (PC2) es perpendicular y captura lo que queda. Los autovalores son las varianzas a lo largo de cada eje, así que la varianza explicada en PC1 sube a medida que la nube se vuelve más alargada y correlacionada.'])
     ]));
     state._render();
   }
@@ -404,19 +406,19 @@
       }
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       var square = Math.abs(state.a1 - 100) < 12 && Math.abs(state.a2) < 12 && state.a3 > 20 && Math.abs(state.a4) < 12;
-      meta.textContent = 'harmonics at 1f, 3f, 5f, 7f  ·  amplitudes ' + amp.map(function (a) { return a.toFixed(2); }).join(', ') + (square ? '  ·  odd harmonics 1, 1/3, 1/5 build a square wave' : '');
-      formula.textContent = 'f(t) = Σ aₖ sin(2π(2k+1)t)   ·   any periodic signal is a sum of sines';
+      meta.textContent = 'armónicos en 1f, 3f, 5f, 7f  ·  amplitudes ' + amp.map(function (a) { return esNum(a.toFixed(2)); }).join(', ') + (square ? '  ·  los armónicos impares 1, 1/3, 1/5 forman una onda cuadrada' : '');
+      formula.textContent = 'f(t) = Σ aₖ sin(2π(2k+1)t)   ·   toda señal periódica es una suma de senos';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'a1', 'amp · 1st harmonic', 0, 100, 1),
-      slider(state, 'a2', 'amp · 3rd harmonic', 0, 100, 1),
-      slider(state, 'a3', 'amp · 5th harmonic', 0, 100, 1),
-      slider(state, 'a4', 'amp · 7th harmonic', 0, 100, 1)
+      slider(state, 'a1', 'amp · armónico 1', 0, 100, 1),
+      slider(state, 'a2', 'amp · armónico 3', 0, 100, 1),
+      slider(state, 'a3', 'amp · armónico 5', 0, 100, 1),
+      slider(state, 'a4', 'amp · armónico 7', 0, 100, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['FOURIER SYNTHESIS']), el('span', {}, ['add the harmonics'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SÍNTESIS DE FOURIER']), el('span', {}, ['añade los armónicos'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Every periodic signal is a sum of sine waves at integer multiples of a base frequency. The faint grey curves are the individual odd harmonics; the blue curve is their sum. Set them to 1, 1/3, 1/5, 1/7 of full strength and the sum starts to square off, the classic Fourier-series approach to a square wave.'])
+      el('div', { class: 'lf-cap' }, ['Toda señal periódica es una suma de ondas senoidales en múltiplos enteros de una frecuencia base. Las curvas grises tenues son los armónicos impares individuales; la curva azul es su suma. Ajústalos a 1, 1/3, 1/5, 1/7 de la fuerza completa y la suma empieza a cuadrarse, el clásico enfoque de la serie de Fourier hacia una onda cuadrada.'])
     ]));
     state._render();
   }
@@ -444,18 +446,18 @@
       var end = pts[pts.length - 1];
       svg.appendChild(svgEl('circle', { cx: px(end), cy: py(f(end)), r: '5', fill: 'var(--warn,#b8870f)' }));
       var atGlobal = state.kind === 'convex' || Math.abs(end) < 0.6;
-      num.innerHTML = atGlobal ? 'global minimum' : 'stuck: local minimum';
-      meta.textContent = 'landed at x = ' + end.toFixed(2) + '  ·  ' + (state.kind === 'convex' ? 'one valley: any start reaches the bottom' : 'many valleys: the start decides which one you fall into');
-      formula.textContent = state.kind === 'convex' ? 'f(x) = ½x²   ·   one minimum, every descent path converges there' : 'f(x) = 0.18x² + sin(3x)   ·   several local minima trap descent';
+      num.innerHTML = atGlobal ? 'mínimo global' : 'atascado: mínimo local';
+      meta.textContent = 'cayó en x = ' + esNum(end.toFixed(2)) + '  ·  ' + (state.kind === 'convex' ? 'un valle: cualquier inicio llega al fondo' : 'muchos valles: el inicio decide en cuál caes');
+      formula.textContent = state.kind === 'convex' ? 'f(x) = ½x²   ·   un mínimo, todo camino de descenso converge allí' : 'f(x) = 0.18x² + sin(3x)   ·   varios mínimos locales atrapan el descenso';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'kind', 'landscape', [['convex bowl', 'convex'], ['non-convex (bumpy)', 'nonconvex']]),
-      slider(state, 'x0', 'start x', -2.9, 2.9, 0.1)
+      select(state, 'kind', 'paisaje', [['cuenco convexo', 'convex'], ['no convexo (con baches)', 'nonconvex']]),
+      slider(state, 'x0', 'inicio x', -2.9, 2.9, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CONVEX VS NON-CONVEX']), el('span', {}, ['switch the landscape'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CONVEXO VS NO CONVEXO']), el('span', {}, ['cambia el paisaje'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A convex bowl has one minimum, so gradient descent reaches it from any start. The non-convex landscape has several valleys: the grey trail rolls downhill into whichever one is nearest, and the orange dot can settle in a local minimum that is not the global best. Drag the start to see different basins capture the path.'])
+      el('div', { class: 'lf-cap' }, ['Un cuenco convexo tiene un mínimo, así que el descenso de gradiente lo alcanza desde cualquier inicio. El paisaje no convexo tiene varios valles: el rastro gris rodaja cuesta abajo hacia el más cercano, y el punto naranja puede acomodarse en un mínimo local que no es el mejor global. Arrastra el inicio para ver cómo distintas cuencas capturan el camino.'])
     ]));
     state._render();
   }

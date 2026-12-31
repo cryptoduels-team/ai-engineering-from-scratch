@@ -1,4 +1,4 @@
-# Whisper — Arquitectura y fine-tuning
+# Whisper: arquitectura y ajuste fino
 
 > Whisper es un encoder-decoder transformer de ventana de 30 segundos, entrenado con 680k horas de pares audio-texto multilingües débilmente supervisados. Una arquitectura, múltiples tareas, robusto en 99 idiomas. El ASR de referencia de 2026.
 
@@ -15,11 +15,11 @@ Pero Whisper no es un pipeline que puedas tratar como caja negra para siempre. E
 
 1. Qué es realmente por dentro.
 2. Cómo darle correctamente audio por chunks, en streaming o de formato largo (long-form).
-3. Cuándo hacer fine-tuning y cómo.
+3. Cuándo hacer ajuste fino y cómo.
 
 ## El concepto
 
-![Whisper encoder-decoder, tasks, chunked inference, fine-tune](../assets/whisper.svg)
+![Whisper: codificador, decodificador, tareas, inferencia por fragmentos y ajuste fino](../assets/whisper.svg)
 
 **Arquitectura.** Encoder-decoder transformer estándar.
 
@@ -58,7 +58,7 @@ El prompt es lo que permite a un solo modelo hacer muchas tareas. Cambia `<|en|>
 | Large-v3-turbo | 809M | 8× | 1.58% |
 | Whisper-Streaming (2024) | 1.55B | streaming | 2.0% |
 
-### Fine-tuning
+### Ajuste fino
 
 Flujo de trabajo canónico en 2026:
 
@@ -68,7 +68,7 @@ Flujo de trabajo canónico en 2026:
 4. Congela el encoder si tienes menos de 10 horas. Ajusta solo el decoder.
 5. Usa el tokenizador y el formato de prompt propios de Whisper; nunca cambies de tokenizador.
 
-Resultados de la comunidad: fine-tuning de Medium con 20 horas de dictado médico reduce el WER de 12% a 4.5% en vocabulario médico. Fine-tuning de Turbo con 4 horas de islandés reduce el WER de 18% a 6%.
+Resultados de la comunidad: ajuste fino de Medium con 20 horas de dictado médico reduce el WER de 12% a 4.5% en vocabulario médico. Ajuste fino de Turbo con 4 horas de islandés reduce el WER de 18% a 6%.
 
 ```figure
 sp-asr-attention
@@ -98,7 +98,7 @@ Valores por defecto clave que siempre deberías sobrescribir: `temperature=0.0` 
 ### Paso 2: audio largo por chunks
 
 ```python
-# whisperx is the 2026 reference for long-form with word-level timestamps
+# En 2026, whisperx es la referencia para audio largo con marcas de tiempo por palabra
 import whisperx
 model = whisperx.load_model("large-v3-turbo", device="cuda", compute_type="float16")
 segments = model.transcribe("1hour.mp3", batch_size=16, chunk_size=30)
@@ -106,7 +106,7 @@ segments = model.transcribe("1hour.mp3", batch_size=16, chunk_size=30)
 
 WhisperX añade (1) gating con Silero VAD, (2) alineación a nivel de palabra vía wav2vec 2.0, (3) diarización vía `pyannote.audio`. El caballo de batalla de 2026 para transcripción en producción.
 
-### Paso 3: fine-tuning con LoRA
+### Paso 3: ajuste fino con LoRA
 
 ```python
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
@@ -118,7 +118,7 @@ lora = LoraConfig(
     lora_dropout=0.1, bias="none", task_type="SEQ_2_SEQ_LM",
 )
 model = get_peft_model(model, lora)
-# model.print_trainable_parameters()  -> ~3M trainable / 809M total
+# model.print_trainable_parameters()  -> ~3M entrenables / 809M en total
 ```
 
 Luego, el bucle estándar de Trainer. Checkpoint cada 1000 pasos. Evalúa con WER sobre datos held-out.
@@ -126,14 +126,14 @@ Luego, el bucle estándar de Trainer. Checkpoint cada 1000 pasos. Evalúa con WE
 ### Paso 4: inspecciona qué aprende cada capa
 
 ```python
-# Grab cross-attention weights during decode to see what the decoder attends to.
+# Extrae los pesos de atención cruzada durante la decodificación para ver a qué presta atención el decodificador.
 with torch.inference_mode():
     out = model.generate(
         input_features=features,
         return_dict_in_generate=True,
         output_attentions=True,
     )
-# out.cross_attentions: layer × head × step × src_len
+# out.cross_attentions: capa × cabeza × paso × src_len
 ```
 
 Visualiza con un heatmap — verás una alineación diagonal a medida que los pasos del decoder recorren los frames del encoder. Esa diagonal es la noción de timestamps de palabra que tiene Whisper.
@@ -147,7 +147,7 @@ El stack de 2026:
 | Inglés general, offline | Large-v3-turbo vía `whisperx` |
 | Móvil / edge | Whisper-Tiny cuantizado (int8) o Moonshine |
 | Long-form multilingüe | Large-v3 vía `whisperx` + diarización |
-| Idioma con pocos recursos | Fine-tuning de Medium o Turbo con LoRA |
+| Idioma con pocos recursos | Ajuste fino de Medium o Turbo con LoRA |
 | Streaming (latencia de 2 s) | Whisper-Streaming o Parakeet-TDT |
 | Timestamps a nivel de palabra | WhisperX (alineación forzada vía wav2vec 2.0) |
 
@@ -162,13 +162,13 @@ El stack de 2026:
 
 ## Entrégalo
 
-Guarda como `outputs/skill-whisper-tuner.md`. Diseña un pipeline de fine-tuning o de inferencia de Whisper para un dominio dado.
+Guarda como `outputs/skill-whisper-tuner.md`. Diseña un pipeline de ajuste fino o de inferencia de Whisper para un dominio dado.
 
 ## Ejercicios
 
 1. **Fácil.** Ejecuta `code/main.py`. Tokeniza un prompt al estilo Whisper, calcula los presupuestos de shapes decodificadas e imprime el plan de chunks para un clip de 10 minutos.
 2. **Intermedio.** Instala `faster-whisper`, transcribe un podcast de 10 minutos y compara el WER contra una transcripción humana. Prueba `language="auto"` frente a `language="en"` forzado.
-3. **Difícil.** Usando HF `datasets`, elige un idioma con el que Whisper tenga dificultades (p. ej., urdu), haz fine-tuning de Medium con LoRA durante 2 épocas sobre 2 horas y reporta el delta de WER.
+3. **Difícil.** Usando HF `datasets`, elige un idioma con el que Whisper tenga dificultades (p. ej., urdu), haz ajuste fino de Medium con LoRA durante 2 épocas sobre 2 horas y reporta el delta de WER.
 
 ## Términos clave
 
@@ -179,7 +179,7 @@ Guarda como `outputs/skill-whisper-tuner.md`. Diseña un pipeline de fine-tuning
 | Token de timestamps | Alineación temporal | Cada offset de 0.02 s es un token especial en el vocabulario de 51k. |
 | Turbo | La variante rápida | 4 capas en el decoder, 8× más rápido, empeoramiento de WER <1%. |
 | WhisperX | El wrapper de long-form | VAD + Whisper + alineación wav2vec + diarización. |
-| Fine-tuning con LoRA | Ajuste eficiente | Añade adaptadores de bajo rango a la atención; entrena ~0.3% de los parámetros. |
+| Ajuste fino con LoRA | Ajuste eficiente | Añade adaptadores de bajo rango a la atención; entrena ~0.3% de los parámetros. |
 | Alucinación | El fallo silencioso | Whisper produce inglés fluido a partir de ruido/silencio. |
 
 ## Lecturas adicionales
@@ -188,4 +188,4 @@ Guarda como `outputs/skill-whisper-tuner.md`. Diseña un pipeline de fine-tuning
 - [OpenAI (2024). Lanzamiento de Whisper Large-v3-turbo](https://github.com/openai/whisper/discussions/2363) — decoder de 4 capas, aceleración de 8×.
 - [Bain et al. (2023). WhisperX](https://arxiv.org/abs/2303.00747) — long-form, alineado por palabra, con diarización.
 - [Systran — repositorio faster-whisper](https://github.com/SYSTRAN/faster-whisper) — con backend CTranslate2, 4× más rápido.
-- [HuggingFace — tutorial de fine-tuning de Whisper](https://huggingface.co/blog/fine-tune-whisper) — guía canónica de LoRA / fine-tuning completo.
+- [HuggingFace — tutorial de ajuste fino de Whisper](https://huggingface.co/blog/fine-tune-whisper) — guía canónica de LoRA / ajuste fino completo.

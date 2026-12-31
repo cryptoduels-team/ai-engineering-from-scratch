@@ -388,3 +388,9 @@ test('GitHub stars are read in batches of 50', async () => {
     else process.env.GITHUB_TOKEN = realToken;
   }
 });
+
+test('the copy button confirms in Spanish', () => {
+  const source = fs.readFileSync(path.join(__dirname, 'landscape.js'), 'utf8');
+  assert.ok(source.includes("button.textContent = 'Copiado'"), 'copied state');
+  assert.ok(!source.includes("button.textContent = 'Copied'"), 'english copied state');
+});

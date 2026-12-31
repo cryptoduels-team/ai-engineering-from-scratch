@@ -2,7 +2,7 @@
 
 > El overlap scheduler prepara el lote N+1 en la CPU mientras la GPU corre el lote N, y en v0.5.22 es el camino por defecto.
 
-Perfila un bucle de serving simple y encontrarás huecos en la línea de tiempo de la GPU entre pasos de decode. En cada hueco la GPU espera mientras Python lee los tokens muestreados, revisa stop strings, libera memoria, y arma el lote siguiente. Un paso de decode en un modelo pequeño toma unos pocos milisegundos, así que un hueco de un milisegundo es una gran parte del paso.
+Perfila un bucle de serving simple y encontrarás huecos en la línea de tiempo de la GPU entre pasos de decode. En cada hueco la GPU espera mientras Python lee los tokens muestreados, revisa stop strings, libera memoria, y arma el lote siguiente. Un paso de decode en un modelo pequeño toma unos pocos milisegundos. Un hueco de un milisegundo es una gran parte del paso.
 
 Al terminar esta sección puedes explicar cómo SGLang esconde el trabajo de CPU entre pasos y decir cuándo el overlap está desactivado. Puedes decidir si `--disable-overlap-schedule` va en tu comando.
 
@@ -18,13 +18,13 @@ La solución obvia es un segundo thread que arma lotes mientras el primero corre
 
 El bucle lanza el lote N+1 en la GPU primero, y luego procesa los resultados del lote N en la CPU {{code}}. La GPU nunca espera a los registros del paso anterior.
 
-Hay un problema. El lote N+1 necesita los tokens que muestreó el lote N, y esos tokens todavía están en la GPU cuando N+1 se arma. SGLang construye N+1 con ids de token de relleno. Un `FutureMap` rellena los placeholders en la GPU a partir de la salida de N. La CPU nunca necesita leer los tokens antes del lanzamiento {{code}}.
+Hay un problema. El lote N+1 necesita los tokens que muestreó el lote N, y esos tokens siguen en la GPU cuando N+1 se arma. SGLang construye N+1 con ids de token de relleno. Un `FutureMap` rellena los placeholders en la GPU a partir de la salida de N. La CPU nunca necesita leer los tokens antes del lanzamiento {{code}}.
 
 ```figure
 id: fig-2-4
 kind: timeline
 title: los mismos tres pasos de decode sin overlap y con overlap
-claim: Sin overlap la GPU espera a los registros de CPU después de cada paso, y con overlap la CPU procesa el paso N mientras la GPU ya corre el paso N+1.
+claim: Sin overlap la GPU espera los registros de CPU en cada paso, y con overlap la CPU procesa N mientras la GPU corre N+1.
 caption: Lee de izquierda a derecha en el tiempo. Las barras ciruela son forward passes de GPU, las barras azules son trabajo de CPU, las barras grises rayadas son GPU inactiva. La forma es esquemática, el orden del bucle viene de event_loop_overlap en v0.5.22.
 ```
 
@@ -36,7 +36,7 @@ El scheduler es el mismo scheduler de Python en CUDA y en MLX. El armado de lote
 
 ## Qué pasó cuando lo desactivamos
 
-La página de Apple silicon de la documentación de SGLang lista `--disable-overlap-schedule` como uno de los parámetros clave para el backend MLX. Lo agregamos a nuestro comando de servidor y corrimos el benchmark de concurrencia 8. El servidor respondió a su propio calentamiento y al calentamiento del benchmark. Luego el scheduler cayó en el primer lote del run real.
+La página de Apple silicon de la documentación de SGLang lista `--disable-overlap-schedule` como uno de los parámetros clave para el backend MLX. Lo agregamos a nuestro comando de servidor y corrimos el benchmark de concurrencia 8. El servidor respondió a su propio calentamiento y al calentamiento del benchmark. Luego el scheduler cayó en el primer lote de la ejecución real.
 
 ```listing
 title: la falla del scheduler con --disable-overlap-schedule en MLX
@@ -61,7 +61,7 @@ RuntimeError: Expected all tensors to be on the same device, but found at least 
 
 Lee el stack de abajo hacia arriba. Con el overlap desactivado, el dispatcher elige `event_loop_normal`, el bucle genérico. Ese bucle llama a `run_batch`, que aún retransmite los tokens muestreados a través del `FutureMap` de la maquinaria de overlap. En MLX el buffer vive en el dispositivo Metal y los tokens muestreados llegan en la CPU, y PyTorch se niega a mezclarlos. El bucle de overlap para MLX no toma este camino, así que el servidor por defecto nunca lo alcanza.
 
-El proceso principal luego apagó todo. Cada una de las 32 peticiones del benchmark falló: 8 fueron cortadas durante su respuesta, y 24 no pudieron conectar después de que el servidor desapareció.
+El proceso principal luego apagó todo. Cada una de las 32 peticiones del benchmark falló: 8 fueron cortadas durante su respuesta, y 24 no pudieron conectar cuando el servidor desapareció.
 
 ```listing
 title: el lado del cliente de la falla
@@ -83,17 +83,17 @@ La misma configuración de kit corrió en CUDA sin errores, en la L4 y en la GB1
 | L4, Qwen3-8B | 73.71 / 84.17 | 91.24 / 69.38 ms |
 | GB10, Qwen3-30B-A3B | 78.92 / 73.59 | 97.30 / 103.21 ms |
 
-En la L4 el servidor sin overlap fue un 14 por ciento más rápido, y en la GB10 fue un 7 por ciento más lento. Estos son runs individuales sin registros de reloj, así que una tarjeta caliente puede explicar cualquiera de los dos. No muestran la ganancia de 1.1x que reporta el equipo de SGLang, pero tampoco la refutan.
+En la L4 el servidor sin overlap fue un 14 por ciento más rápido. En la GB10 fue un 7 por ciento más lento. Estos son runs individuales sin registros de reloj, así que una tarjeta caliente puede explicar cualquiera de los dos. No muestran la ganancia de 1.1x que reporta el equipo de SGLang, pero tampoco la refutan.
 
 ## Un incidente de GPU con la misma raíz
 
-En CUDA, un usuario corrió con el overlap activado y encontró un fallo de asignación justo después de `KV cache pool is full` con 94 por ciento de uso de tokens {{issue #14972}}. Bajo overlap, el lote siguiente se planea mientras los tokens del anterior todavía se están calculando. La retracción tuvo que razonar sobre peticiones que terminarían un paso después. Una corrección propuesta en el pull request #15626 se cerró sin merge. En v0.5.22 el scheduler elimina del próximo lote de decode las peticiones que terminarán por longitud. También omite la retracción en un paso donde las peticiones que terminan liberarán KV {{code}}.
+En CUDA, un usuario con el overlap activado encontró un fallo de asignación tras `KV cache pool is full`, con 94 por ciento de uso de tokens {{issue #14972}}. Bajo overlap, el lote siguiente se planea mientras los tokens del anterior todavía se están calculando. La retracción tuvo que razonar sobre peticiones que terminarían un paso después. Una corrección propuesta en el pull request #15626 se cerró sin merge. En v0.5.22 el scheduler elimina del próximo lote de decode las peticiones que terminarán por longitud. También omite la retracción en un paso donde las peticiones que terminan liberarán KV {{code}}.
 
-Ambas historias tienen una lección. El overlap es una segunda copia de la línea de tiempo en la cabeza del scheduler, y cada feature tiene que estar de acuerdo con ella.
+Ambas historias tienen una lección. El overlap es una segunda copia de la línea de tiempo en la cabeza del scheduler, y cada feature debe estar de acuerdo.
 
 ## Nuestra posición
 
-Deja el overlap activado a menos que una medición en tu propia tarjeta diga lo contrario. Es el valor por defecto, y está diseñado para esconder tiempo de CPU que de otro modo pagarías en cada paso. Nuestros dos runs individuales en CUDA discreparon, así que mide ambas configuraciones con un registro de reloj antes de cambiarlo.
+Deja el overlap activado a menos que una medición en tu propia tarjeta diga lo contrario. Es el valor por defecto, y está diseñado para esconder tiempo de CPU que de otro modo pagarías en cada paso. Nuestras dos ejecuciones individuales en CUDA discreparon, así que mide ambas configuraciones con un registro de reloj antes de cambiarlo.
 
 Desactívalo por una razón: para descartarlo mientras depuras una salida incorrecta o un bloqueo. Espera que el camino desactivado esté menos probado, y pruébalo en tu hardware antes de depender de él. SGLang mismo desactiva el overlap donde no puede funcionar, por ejemplo en Apple MPS sin MLX y para speculative decoding en CPU {{code}}.
 

@@ -1,13 +1,13 @@
 ---
 name: skill-pytorch-patterns
-description: Reference patterns for PyTorch training, evaluation, and deployment
+description: Patrones de referencia para entrenamiento, evaluación y despliegue en PyTorch
 version: 1.0.0
 phase: 03
 lesson: 11
 tags: [pytorch, training, deep-learning, gpu, patterns]
 ---
 
-## Canonical Training Loop
+## Bucle de entrenamiento canónico
 
 ```python
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -33,7 +33,7 @@ for epoch in range(num_epochs):
             outputs = model(inputs)
 ```
 
-## Mixed Precision Training
+## Entrenamiento con precisión mixta
 
 ```python
 from torch.amp import autocast, GradScaler
@@ -50,9 +50,9 @@ for inputs, targets in train_loader:
     scaler.update()
 ```
 
-Use when: training on GPU with float16-capable hardware (V100, A100, H100, RTX 3090+). Expect ~1.5-2x speedup and ~50% memory reduction.
+Úsalo cuando: entrenes en GPU con hardware compatible con float16 (V100, A100, H100, RTX 3090+). Espera ~1,5-2x de aceleración y ~50% de reducción de memoria.
 
-## Gradient Accumulation
+## Acumulación de gradientes
 
 ```python
 accumulation_steps = 4
@@ -67,9 +67,9 @@ for i, (inputs, targets) in enumerate(train_loader):
         optimizer.zero_grad()
 ```
 
-Use when: effective batch size needs to be larger than GPU memory allows. Dividing loss by accumulation_steps keeps gradient scale consistent.
+Úsalo cuando: el tamaño de lote efectivo necesite ser mayor de lo que permite la memoria de la GPU. Dividir la pérdida por accumulation_steps mantiene coherente la escala del gradiente.
 
-## Save and Load
+## Guardar y cargar
 
 ```python
 torch.save({
@@ -84,9 +84,9 @@ model.load_state_dict(checkpoint["model_state_dict"])
 optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
 ```
 
-Always save optimizer state for resuming training. For inference-only, save just `model.state_dict()`.
+Guarda siempre el estado del optimizador para reanudar el entrenamiento. Para solo inferencia, guarda justo `model.state_dict()`.
 
-## Custom Dataset
+## Dataset propio
 
 ```python
 class CustomDataset(torch.utils.data.Dataset):
@@ -107,7 +107,7 @@ class CustomDataset(torch.utils.data.Dataset):
         ...
 ```
 
-## DataLoader Configuration
+## Configuración de DataLoader
 
 ```python
 train_loader = torch.utils.data.DataLoader(
@@ -121,14 +121,14 @@ train_loader = torch.utils.data.DataLoader(
 )
 ```
 
-| Parameter | What it does | When to use |
+| Parámetro | Qué hace | Cuándo usarlo |
 |-----------|-------------|-------------|
-| num_workers=4 | Parallel data loading | Always on multi-core machines |
-| pin_memory=True | Page-locked CPU memory | When training on GPU |
-| drop_last=True | Drop incomplete final batch | When using BatchNorm |
-| persistent_workers=True | Keep workers alive across epochs | When num_workers > 0 |
+| num_workers=4 | Carga de datos en paralelo | Siempre en máquinas multinúcleo |
+| pin_memory=True | Memoria CPU con páginas fijadas | Cuando entrenas en GPU |
+| drop_last=True | Descarta el último lote incompleto | Cuando usas BatchNorm |
+| persistent_workers=True | Mantiene vivos los workers entre épocas | Cuando num_workers > 0 |
 
-## Learning Rate Schedules
+## Programadores de tasa de aprendizaje
 
 ```python
 scheduler = torch.optim.lr_scheduler.OneCycleLR(
@@ -145,9 +145,9 @@ for epoch in range(num_epochs):
         scheduler.step()
 ```
 
-OneCycleLR: best default for most tasks. Warms up to max_lr, then cosine decays. Call `scheduler.step()` after every batch, not every epoch.
+OneCycleLR: el mejor valor por defecto para la mayoría de tareas. Calienta hasta max_lr y luego decae en coseno. Llama a `scheduler.step()` después de cada lote, no de cada época.
 
-## Weight Initialization
+## Inicialización de pesos
 
 ```python
 def init_weights(module):
@@ -161,7 +161,7 @@ def init_weights(module):
 model.apply(init_weights)
 ```
 
-## Inference Mode
+## Modo de inferencia
 
 ```python
 model.eval()
@@ -170,15 +170,15 @@ with torch.inference_mode():
     outputs = model(inputs)
 ```
 
-`torch.inference_mode()` is faster than `torch.no_grad()` because it disables autograd entirely rather than just suppressing gradient computation.
+`torch.inference_mode()` es más rápido que `torch.no_grad()` porque desactiva autograd por completo en lugar de limitarse a suprimir el cálculo de gradientes.
 
-## Common Mistakes Checklist
+## Lista de errores comunes
 
-1. Applying softmax before CrossEntropyLoss (it includes log_softmax internally)
-2. Forgetting to call model.eval() during validation
-3. Forgetting to move tensors to the same device as the model
-4. Not calling optimizer.zero_grad() (gradients accumulate by default)
-5. Using torch.no_grad() during training (disables gradient computation)
-6. Setting num_workers too high (spawns too many processes, thrashes memory)
-7. Not using pin_memory=True when training on GPU
-8. Saving the entire model object instead of state_dict (breaks on refactor)
+1. Aplicar softmax antes de CrossEntropyLoss (incluye log_softmax internamente)
+2. Olvidar llamar a model.eval() durante la validación
+3. Olvidar mover los tensores al mismo dispositivo que el modelo
+4. No llamar a optimizer.zero_grad() (los gradientes se acumulan por defecto)
+5. Usar torch.no_grad() durante el entrenamiento (desactiva el cálculo de gradientes)
+6. Poner num_workers demasiado alto (lanza demasiados procesos, castiga la memoria)
+7. No usar pin_memory=True cuando entrenas en GPU
+8. Guardar el objeto modelo completo en lugar de state_dict (se rompe al refactorizar)

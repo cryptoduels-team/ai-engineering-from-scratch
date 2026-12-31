@@ -2,10 +2,10 @@
 
 > El RAG tradicional convierte PDFs en texto, divide en chunks, calcula embeddings de los chunks y almacena vectores. Cada paso pierde señal: el OCR descarta los datos de los gráficos, el chunking rompe las filas de las tablas, los embeddings de texto ignoran las figuras. ColPali (Faysse et al., julio de 2024) planteó la pregunta más simple: ¿para qué extraer texto? Calcular el embedding de la imagen de la página directamente con PaliGemma, usar interacción tardía al estilo ColBERT para la recuperación y conservar toda la señal de layout, figuras, fuentes y formato que el documento contiene. Benchmarks publicados: 20-40% más de precisión end-to-end que text-RAG en documentos visualmente ricos. ColQwen2, ColSmol y VisRAG extendieron el patrón. Esta lección lee la tesis del RAG nativo de visión y construye un pequeño indexador tipo ColPali.
 
-**Type:** Build
-**Languages:** Python (stdlib, indexador multi-vector + scorer MaxSim), TypeScript
-**Prerequisites:** Fase 11 (LLM Engineering — fundamentos de RAG), Fase 12 · 05 (LLaVA)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib, indexador multi-vector + scorer MaxSim), TypeScript
+**Prerrequisitos:** Fase 11 (LLM Engineering — fundamentos de RAG), Fase 12 · 05 (LLaVA)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 

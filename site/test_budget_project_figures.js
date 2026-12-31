@@ -18,7 +18,8 @@ const ledger = (limit, spent, holds) => ({ limit, spent, holds, closed: [] });
 const itemLane = (frame, id) => frame.lanes.find(lane => lane.items.some(item => item.id === id))?.id;
 
 function python(cases) {
-  const result = spawnSync('python3', ['-c', [
+  const py = process.env.PYTHON || 'py';
+  const result = spawnSync(py, ['-c', [
     'import json, sys',
     'from main import estimate, reserve, settle, schedule',
     'from cli import execute_jobs',
@@ -39,7 +40,7 @@ function python(cases) {
     '  results.append({"value": value})',
     ' except ValueError as error: results.append({"error": str(error)})',
     'print(json.dumps(results))',
-  ].join('\n')], { cwd: path.join(__dirname, '../projects/agent-budget-planner/solution'), input: JSON.stringify(cases), encoding: 'utf8', timeout: 10000 });
+  ].join('\n')], { cwd: path.join(__dirname, '../projects/agent-budget-planner/solution'), input: JSON.stringify(cases), encoding: 'utf8', timeout: 10000, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' } });
   assert.equal(result.status, 0, result.stderr);
   return JSON.parse(result.stdout);
 }
@@ -88,7 +89,7 @@ test('costs and validation agree with the Python estimation contract', () => {
   const results = python(cases.map(args => ({ op: 'estimate', args })));
   cases.forEach((args, index) => {
     const values = Object.fromEntries(['inputTokens', 'outputLimit', 'inputRate', 'outputRate'].map((key, i) => [key, args[i]]));
-    if (results[index].error) assert.throws(() => calculate(1, values), /nonnegative safe integer/);
+    if (results[index].error) assert.throws(() => calculate(1, values), /necesita un entero seguro no negativo/);
     else assert.equal(calculate(1, values).receipt.estimate, results[index].value);
   });
 });
@@ -97,12 +98,12 @@ test('every numeric field rejects negatives, fractions and booleans without coer
   for (let stage = 1; stage <= 4; stage++) {
     for (const control of config(stage).controls.filter(control => control.type === 'number')) {
       for (const invalid of [-1, 1.5, true, null, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
-        assert.throws(() => calculate(stage, { [control.key]: invalid }), /nonnegative safe integer/, `${stage}: ${control.key}`);
+        assert.throws(() => calculate(stage, { [control.key]: invalid }), /necesita un entero seguro no negativo/, `${stage}: ${control.key}`);
       }
     }
   }
-  assert.throws(() => calculate(1, { inputTokens: Number.MAX_SAFE_INTEGER, inputRate: 2 }), /Input product/);
-  assert.throws(() => calculate(2, { limit: 10 }), /must fit the limit/);
+  assert.throws(() => calculate(1, { inputTokens: Number.MAX_SAFE_INTEGER, inputRate: 2 }), /Producto de entrada/);
+  assert.throws(() => calculate(2, { limit: 10 }), /deben caber en el límite/);
 });
 
 test('reservation counts existing holds, preserves rejected state and moves accepted request identity', () => {
@@ -112,7 +113,7 @@ test('reservation counts existing holds, preserves rejected state and moves acce
   assert.deepEqual(rejected.receipt.after, ledger(100, 20, { A: 30 }));
   const accepted = calculate(2, { amount: 50 });
   assert.deepEqual(accepted.receipt.after.holds, { A: 30, B: 50 });
-  assert.equal(accepted.bars.find(bar => bar.label === 'Available').value, 0);
+  assert.equal(accepted.bars.find(bar => bar.label === 'Disponible').value, 0);
   assert.equal(itemLane(accepted.frames[0], 'new-request'), 'pending');
   assert.equal(itemLane(accepted.frames.at(-1), 'new-request'), 'held');
   assert.deepEqual(accepted.frames[0].receipt.holds, { A: 30 });
@@ -139,7 +140,7 @@ test('settlement moves identified actual and unused portions to persistent desti
   assert.equal(itemLane(result.frames.at(-1), 'unused-A'), 'available');
   assert.deepEqual(result.receipt.after, { limit: 100, spent: 40, holds: {}, closed: ['A'] });
   assert.equal(result.receipt.released, 50);
-  assert.equal(result.bars.find(bar => bar.label === 'Available').value, 60);
+  assert.equal(result.bars.find(bar => bar.label === 'Disponible').value, 60);
   assert.equal(calculate(3, { actual: 0 }).receipt.released, 70);
   assert.equal(calculate(3, { actual: 70 }).receipt.released, 0);
 });
@@ -182,13 +183,13 @@ test('ordered replay exposes deadline then budget, preserves rejected state and 
   assert.equal(result.frames.some(frame => frame.label === 'C: check budget'), false);
   for (let index = 1; index < result.frames.length; index++) {
     const frame = result.frames[index];
-    if (frame.label.includes('reject for')) {
+    if (frame.label.includes('rechazar por presupuesto')) {
       assert.deepEqual(frame.receipt.ledger, result.frames[index - 1].receipt.ledger);
       assert.equal(frame.receipt.elapsed_ms, result.frames[index - 1].receipt.elapsed_ms);
     }
   }
   const separate = calculate(4, { deadline: 200 });
-  assert.ok(separate.bars.filter(bar => bar.unit === 'teaching units').every(bar => bar.max === 100));
+  assert.ok(separate.bars.filter(bar => bar.unit === 'unidades didácticas').every(bar => bar.max === 100));
   assert.equal(separate.bars.find(bar => bar.unit === 'ms').max, 200);
   assert.equal(calculate(4, { deadline: 60 }).receipt.events.at(-1).status, 'completed');
   assert.equal(calculate(4, { deadline: 10, limit: 10 }).receipt.events[0].reason, 'deadline');

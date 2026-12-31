@@ -21,8 +21,8 @@ const cols = [
 
 module.exports = figure('fig-5-7', {
   height: 418,
-  title: 'Siete procesos del assistant, y qué dejó cada uno',
-  desc: `Una tabla con una fila por cada uno de los siete procesos de la run del assistant en el Mac, y una columna por cada conteo leído cuando el proceso terminó. El proceso 3 aprobó el email, lo envió, y fue matado con exit code ${steps[2].exit}. El proceso 4 reanudó y encontró la misma aprobación esperando otra vez. El proceso 5 aprobó de nuevo, send_email corrió una segunda vez, y el check de la key saltó el envío. Al final send_email había corrido ${steps[6].attempts} veces y el outbox guardó ${steps[6].sent} email. El proceso 7 en un thread nuevo todavía encontró ${steps[6].memories} memorias en el store.`,
+  title: 'Siete procesos del asistente, y qué dejó cada uno',
+  desc: `Una tabla con una fila por cada uno de los siete procesos de la ejecución del asistente en el Mac, y una columna por cada conteo leído cuando el proceso terminó. El proceso 3 aprobó el email, lo envió, y fue matado con exit code ${steps[2].exit}. El proceso 4 reanudó y encontró la misma aprobación esperando otra vez. El proceso 5 aprobó de nuevo, send_email corrió una segunda vez, y la verificación de la llave saltó el envío. Al final send_email había corrido ${steps[6].attempts} veces y el outbox guardó ${steps[6].sent} email. El proceso 7 en un thread nuevo todavía encontró ${steps[6].memories} memorias en el store.`,
 }, f => {
   cols.forEach(([head], c) => head.forEach((line, k) => f.text(X0 + c * COL + (COL - 8) / 2, 22 + k * 15, line, { size: 11, anchor: 'middle', hue: 'ink-soft', weight: 700 })));
   steps.forEach((s, i) => {
@@ -42,6 +42,6 @@ module.exports = figure('fig-5-7', {
   });
   f.text(20, Y0 + 7 * ROW + 16, 'Cada fila es un proceso Python nuevo, en el thread t1 salvo indicación.', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(20, Y0 + 7 * ROW + 34, 'Los conteos se leyeron cuando el proceso terminó. send_email corrió dos veces y', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, Y0 + 7 * ROW + 52, 'se envió un email, porque la segunda run encontró su tool_call_id en', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, Y0 + 7 * ROW + 52, 'se envió un email, porque la segunda ejecución encontró su tool_call_id en', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(20, Y0 + 7 * ROW + 70, 'el outbox. Los checkpoints cuentan las filas del thread en esa fila.', { size: 11, serif: true, hue: 'ink-soft' });
 });

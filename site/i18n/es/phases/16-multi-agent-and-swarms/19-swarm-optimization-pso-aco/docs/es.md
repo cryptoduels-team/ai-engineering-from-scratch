@@ -2,10 +2,10 @@
 
 > La optimización bioinspirada está viviendo un regreso en el mundo de los LLMs. **LMPSO** (arXiv:2504.09247) usa PSO donde la velocidad de cada partícula es un prompt y el LLM genera el siguiente candidato; funciona bien en salidas de secuencias estructuradas (expresiones matemáticas, programas). **Model Swarms** (arXiv:2410.11163) trata cada experto LLM como una partícula de PSO sobre una variedad de pesos del modelo y reporta una **ganancia media de 13.3%** frente a 12 líneas base en 9 conjuntos de datos con solo 200 instancias. **SwarmPrompt** (ICAART 2025) hibrida PSO + Grey Wolf para la optimización de prompts. **AMRO-S** (arXiv:2603.12933) son especialistas con feromonas inspirados en ACO para el enrutamiento multiagente de LLMs — **aceleración de 4.7x**, evidencia de enrutamiento interpretable y una actualización asíncrona con quality gate que desacopla la inferencia del aprendizaje. Esta lección implementa PSO sobre el espacio de parámetros de prompts y ACO sobre el enrutamiento de agentes, mide por qué estos algoritmos clásicos se ajustan a la era de los LLMs, y cuándo no.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 16 · 09 (Parallel Swarm Networks), Phase 16 · 14 (Consensus and BFT)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 09 (Parallel Swarm Networks), Fase 16 · 14 (Consensus and BFT)
+**Tiempo:** ~75 minutos
 
 ## Problema
 

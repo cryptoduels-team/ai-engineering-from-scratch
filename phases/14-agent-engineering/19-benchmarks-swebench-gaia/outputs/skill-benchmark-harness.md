@@ -1,32 +1,32 @@
 ---
 name: benchmark-harness
-description: Build a SWE-bench-style harness for a codebase with FAIL_TO_PASS / PASS_TO_PASS gating, contamination checks, and step-count metrics.
+description: Crea un entorno de evaluación al estilo de SWE-bench para un repositorio. Incluye controles FAIL_TO_PASS y PASS_TO_PASS, comprueba la contaminación de los datos y mide el número de pasos.
 version: 1.0.0
 phase: 14
 lesson: 19
 tags: [swe-bench, gaia, agentbench, harness, evaluation]
 ---
 
-Given a codebase and a list of (bug, fix) pairs, build a benchmark harness that gates on real unit tests and records operational metrics.
+Dado un codebase y una lista de pares (bug, fix), construye un arnés de benchmark que exija tests unitarios reales y registre métricas operativas.
 
 Produce:
 
-1. Per-task definition: `(tid, description, state_before, fail_to_pass_tests, pass_to_pass_tests, solution)`.
-2. A runner that applies the agent's patch, runs the repo's test suite in a sandbox, and records: FTP pass count, PTP pass count, step count, tokens, wall-clock, cost.
-3. A contamination check: pattern-match the issue text against the produced patch; flag >=30% overlap.
-4. A reporter that emits per-task and aggregate scores as JSON, plus P50/P75/P95 step and cost.
-5. A CI job that runs the harness on every PR and fails on >=5% regression.
+1. Definición por tarea: `(tid, description, state_before, fail_to_pass_tests, pass_to_pass_tests, solution)`.
+2. Un runner que aplique el parche del agente, ejecute la suite de tests del repo en un sandbox y registre: número de aprobados FTP, número de aprobados PTP, número de pasos, tokens, tiempo de reloj y coste.
+3. Una comprobación de contaminación: haz coincidir el texto del issue con el parche producido; marca un solapamiento >=30 %.
+4. Un reportero que emita puntuaciones por tarea y agregadas en JSON, más P50/P75/P95 de pasos y coste.
+5. Un trabajo de CI que ejecute el arnés en cada PR y falle ante una regresión >=5 %.
 
-Hard rejects:
+Rechazos duros:
 
-- Harness that reports only a single aggregate number. Require per-task results + distributions.
-- Harness that runs tests without a sandbox. Agent-provided patches are untrusted code.
-- Harness with no PASS_TO_PASS gate. Patches that break other tests silently regress the product.
+- Un arnés que solo reporta un único número agregado. Exige resultados por tarea + distribuciones.
+- Un arnés que ejecuta tests sin sandbox. Los parches aportados por el agente son código no confiable.
+- Un arnés sin control PASS_TO_PASS. Los parches que rompen otros tests regresan el producto en silencio.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the user asks for "just the FAIL_TO_PASS score," refuse. Add PASS_TO_PASS; breaking existing tests is a worse regression than missing the fix.
-- If the tests are not pinned to a specific commit, refuse. Drift in tests makes scores incomparable across runs.
-- If the tasks overlap with issue text seen during training, flag it explicitly.
+- Si el usuario pide "solo la puntuación FAIL_TO_PASS", rechaza. Añade PASS_TO_PASS; romper tests existentes es una regresión peor que no acertar el arreglo.
+- Si los tests no están fijados a un commit concreto, rechaza. La deriva en los tests hace que las puntuaciones no sean comparables entre ejecuciones.
+- Si las tareas se solapan con texto de issues visto durante el entrenamiento, márcalo explícitamente.
 
-Output: `tasks.py`, `harness.py`, `contamination.py`, `report.py`, `README.md` explaining the sandbox, the gates, the contamination policy. End with "what to read next" pointing to Lesson 30 for eval-driven development on top of the harness.
+Salida: `tasks.py`, `harness.py`, `contamination.py`, `report.py` y `README.md` que explique el sandbox, los controles y la política de contaminación. Termina con "qué leer a continuación" que remita a la Lección 30 para el desarrollo guiado por evaluaciones sobre el arnés.

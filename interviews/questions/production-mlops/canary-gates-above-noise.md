@@ -20,20 +20,20 @@ Corres un canary para un modelo nuevo. El equipo quiere una regla que detenga el
 
 ## Respuesta corta
 
-Escribe cada puerta como un multiplicador por encima del baseline, nunca como igualdad. Haz puerta sobre cinco métricas: percentiles de latencia, costo por request, tasa de error y de rechazo, distribución de longitud de salida y tasa de feedback de usuarios. Pon cada umbral por encima de la varianza run-to-run, que la lección midió en hasta 15 por ciento en entradas idénticas, y mantén cada paso lo bastante largo para recolectar los samples que la puerta necesita.
+Escribe cada puerta como un multiplicador por encima de la referencia, nunca como igualdad. Haz puerta sobre cinco métricas: percentiles de latencia, costo por solicitud, tasa de error y de rechazo, distribución de longitud de salida y tasa de feedback de usuarios. Pon cada umbral por encima de la varianza run-to-run, que la lección midió en hasta 15 por ciento en entradas idénticas, y mantén cada paso lo bastante largo para recolectar los samples que la puerta necesita.
 
 ## Respuesta completa
 
 ### Por qué la igualdad falla
 
-Entradas idénticas producen salidas distintas. Las reducciones de punto flotante en la GPU corren en un orden distinto para cada shape de batch, el batch size cambia entre runs, y el muestreo por encima de temperatura cero añade su propia aleatoriedad. La lección reporta hasta 15 por ciento de variación de precisión entre runs en el mismo set de eval. "Estable" significa por tanto dentro de la varianza esperada, no idéntico al baseline.
+Entradas idénticas producen salidas distintas. Las reducciones de punto flotante en la GPU corren en un orden distinto para cada shape de lote, el batch size cambia entre ejecuciones, y el muestreo por encima de temperatura cero añade su propia aleatoriedad. La lección reporta hasta 15 por ciento de variación de precisión entre ejecuciones en el mismo set de eval. "Estable" significa por tanto dentro de la varianza esperada, no idéntico a la referencia.
 
 ### Las cinco puertas
 
 | Métrica | Brecha |
 |---|---|
 | Latencia P50, P95, P99 | P99 del canary por encima de 1.5x el baseline |
-| Costo por request | más de 20 por ciento por encima del baseline |
+| Costo por solicitud | más de 20 por ciento por encima del baseline |
 | Tasa de error y de rechazo | 2x el baseline |
 | Longitud de salida, media y P99 | un desplazamiento en la distribución |
 | Feedback de usuarios, no-me-gusta y tickets | 1.5x el baseline |
@@ -48,7 +48,7 @@ La progresión corre 1, 10, 25, 50, 75 y 100 por ciento. Las puertas revisan cad
 
 ### Mantén la salida barata
 
-Una parada solo es útil cuando el rollback es rápido. Mantén la porción de tráfico en un policy flag y el modelo en un registry con un digest fijado, para que una brecha revierta en segundos.
+Una parada solo es útil cuando el rollback es rápido. Mantén la porción de tráfico en un policy flag y el modelo en un registro con un digest fijado, para que una brecha revierta en segundos.
 
 ## Preguntas de seguimiento
 
@@ -58,7 +58,7 @@ Una parada solo es útil cuando el rollback es rápido. Mantén la porción de t
 
 ## Respuestas incorrectas
 
-- "Para ante cualquier diferencia con el baseline." Dos runs del mismo modelo difieren, así que esa regla detiene cada rollout.
+- "Para ante cualquier diferencia con el baseline." Dos ejecuciones del mismo modelo difieren, así que esa regla detiene cada rollout.
 - "Haz puerta sobre la latencia media." Una media esconde la cola. Haz puerta sobre los percentiles.
 - "Permite cero aumento de costo." Un modelo mejor puede costar más. La lección fija la brecha en 20 por ciento, y el producto decide si la ganancia la paga.
 

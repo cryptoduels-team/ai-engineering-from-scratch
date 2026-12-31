@@ -60,24 +60,24 @@ VLLM_USE_FLASHINFER_SAMPLER=0 vllm serve Qwen/Qwen3-8B --kv-cache-dtype fp8 --at
 
 [La página de attention backend](#s-change-the-attention-backend-only-for-a-reason) explica cómo vLLM escoge un backend.
 
-## Ve lo que muestra nuestro run
+## Ve lo que muestra nuestra ejecución
 
 **Medimos** la caché KV FP8 con el backend Triton contra el default BF16 en nuestra L4 con `Qwen/Qwen3-8B`, el 2026-10-22. Ambos corrieron en [la sesión con throttle](#l4-sessions), a 1 y 32 usuarios.
 
-Mantuvimos el pool en 24,096 tokens en ambos runs, como un [pool fijo](#s-count-the-memory-before-you-pick-a-gpu). Así que este run no muestra el pool más grande. Solo muestra el cambio de velocidad.
+Mantuvimos el pool en 24,096 tokens en ambas ejecuciones, como un [pool fijo](#s-count-the-memory-before-you-pick-a-gpu). Así que esta ejecución no muestra el pool más grande. Solo muestra el cambio de velocidad.
 
-| Users, L4 throttled session | Median TPOT, BF16 / FP8 | Output tok/s, BF16 / FP8 | Median SM clock, BF16 / FP8 | Seeds, BF16 / FP8 |
+| Usuarios, sesión L4 con throttle | TPOT mediano, BF16 / FP8 | Salida tok/s, BF16 / FP8 | Reloj SM mediano, BF16 / FP8 | Semillas, BF16 / FP8 |
 |---|---|---|---|---|
 | 1 | 104.1 / 101.8 ms | 10.59 / 10.75 | 210 / 210 MHz | 3 / 2 |
 | 32 | 142.7 / 138.0 ms | 186.68 / 192.00 | 450 / 480 MHz | 3 / 2 |
 
-A un usuario, FP8 fue un 2.3 por ciento más rápido por token, con el mismo clock, y los rangos de las semillas no overlapaban. A 32 usuarios, los rangos de las semillas overlapaban, y el run FP8 tenía el clock más alto. Así que no reclamamos ganancia alguna a 32 usuarios.
+A un usuario, FP8 fue un 2.3 por ciento más rápido por token con el mismo clock. Los rangos de las semillas no overlapaban. A 32 usuarios, los rangos de las semillas overlapaban, y la ejecución FP8 tenía el clock más alto. Así que no reclamamos ganancia alguna a 32 usuarios.
 
-Dos cosas cambiaron a la vez: el tipo de dato de la KV y el backend. La tabla no muestra cuál de las dos dio la ganancia. La GPU hizo throttle en ambos runs, así que lee la razón, no los tiempos.
+Dos cosas cambiaron a la vez: el tipo de dato de la KV y el backend. La tabla no muestra cuál de las dos dio la ganancia. La GPU hizo throttle en ambas ejecuciones, así que lee la razón, no los tiempos.
 
 ## Comprueba la accuracy
 
-El 2026-10-23 corrimos las primeras 500 preguntas de GSM8K, 8-shot y greedy, en nuestra L4. Qwen3-8B no tiene KV scales, así que los runs de KV FP8 usaron un scale de 1.0. Los runs de KV FP8 usaron el backend Triton, como arriba.
+El 2026-10-23 corrimos las primeras 500 preguntas de GSM8K, 8-shot y greedy, en nuestra L4. Qwen3-8B no tiene KV scales, así que las ejecuciones de KV FP8 usaron un scale de 1.0. Las ejecuciones de KV FP8 usaron el backend Triton, como arriba.
 
 ```listing
 title: accuracy GSM8K, 500 preguntas, 8-shot, Qwen3-8B en vLLM 0.31.0
@@ -93,7 +93,7 @@ vLLM     FP8 KV cache               454/500   90.8%      87.9 to 93.0
 vLLM     FP8 weights + FP8 KV       453/500   90.6%      87.7 to 92.9
 ```
 
-Cada intervalo overlapa con el de BF16, así que este run no mostró diferencia alguna. Con 500 preguntas no puede descartar una pérdida de unos pocos puntos. Es un modelo y un benchmark, así que corre el mismo chequeo en tu modelo y en tu tarea. Un modelo con un layout de atención diferente puede perder más.
+Cada intervalo overlapa con el de BF16, así que esta ejecución no mostró diferencia alguna. Con 500 preguntas no puede descartar una pérdida de unos pocos puntos. Es un modelo y un benchmark, así que corre el mismo chequeo en tu modelo y en tu tarea. Un modelo con un layout de atención diferente puede perder más.
 
 El post "The State of FP8 KV-Cache and Attention Quantization in vLLM", del blog de vLLM de abril de 2026, probó cachés KV FP8 sin calibrar. Sus autores son de AWS y Red Hat. En sus pruebas, la mayoría de los modelos se mantuvo cerca de BF16. Algunos no. Nombran a Kimi-K2.5, que usa el backend FlashMLA, como un modelo que no funcionó bien con scales sin calibrar. Nosotros no medimos esos resultados.
 
@@ -107,11 +107,11 @@ Primero, busca los scales en el checkpoint. Busca en el weight index de la cach�
 grep -oE '"[^"]*(k|v)_scale"' ~/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/*/model.safetensors.index.json | head
 ```
 
-No output means that the checkpoint has no scales.
+Sin salida significa que el checkpoint no tiene scales.
 
-A checkpoint with one weight file has no index. For it, list the tensor names with the `safetensors` Python package.
+Un checkpoint con un solo archivo de pesos no tiene index. Para él, lista los nombres de tensor con el package Python `safetensors`.
 
-Then read the startup log. The warning `Using KV cache scaling factor 1.0` means that vLLM uses a scale of 1.0. If the checkpoint has scales and the log still shows the warning, the loader dropped them.
+Luego lee el log de arranque. El warning `Using KV cache scaling factor 1.0` significa que vLLM usa una escala de 1.0. Si el checkpoint tiene scales y el log aun muestra el warning, el loader los descartó.
 
 Por último, corre tus propios prompts con y sin FP8, y compara las respuestas antes de pasar a producción.
 

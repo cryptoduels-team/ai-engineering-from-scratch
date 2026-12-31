@@ -1,99 +1,101 @@
-# Learn the MCPA Certification From GitHub
+# Aprende la certificación MCPA desde GitHub
 
-The repository and the website are equal learning surfaces. The website adds
-interactive figures and browser progress. GitHub gives your AI coding harness
-the lesson source, scenario code, tests, artifacts, quizzes, diagnostics, and
-route order it needs to teach you step by step.
+El repositorio y el sitio web son superficies de aprendizaje equivalentes. El
+sitio añade figuras interactivas y progreso en el navegador. GitHub le da a tu
+agente de programación con IA el código fuente de cada lección, los escenarios
+interactivos, las pruebas, los artefactos, los cuestionarios, los diagnósticos y
+el orden de la ruta que necesita para enseñarte paso a paso.
 
-## Start With an AI Tutor
+## Empieza con un tutor de IA
 
-Clone the repository so the tutor can run every lab and test:
+Clona el repositorio para que el tutor pueda ejecutar cada laboratorio y cada
+prueba:
 
 ```bash
 git clone https://github.com/rohitg00/ai-engineering-from-scratch.git
 cd ai-engineering-from-scratch
 ```
 
-Claude Code discovers the repository tutor automatically. Start with:
+Claude Code descubre el tutor del repositorio automáticamente. Empieza con:
 
 ```text
 /mcpa-certification
 ```
 
-For Codex, Cursor, or another local agent that reads `SKILL.md`, install the
-portable course skills:
+Para Codex, Cursor u otro agente local que lea `SKILL.md`, instala las skills
+portables del curso:
 
 ```bash
 npx skills add rohitg00/ai-engineering-from-scratch
 ```
 
-Then invoke `/mcpa-certification`. For ChatGPT or any harness that does not
-install local skills or support slash commands, attach or open this
-repository and paste this prompt:
+Después invoca `/mcpa-certification`. Para ChatGPT o cualquier entorno que no
+instale skills locales ni admita comandos con barra, adjunta o abre este
+repositorio y pega este prompt:
 
 ```text
-Read skills/mcpa-certification/SKILL.md completely. Use it to prepare me for
-the MCPA certification, create my learning plan, and teach me one lesson at a
-time with the real labs, artifacts, quizzes, and remediation in this repo.
+Lee skills/mcpa-certification/SKILL.md completo. Úsalo para prepararme para la
+certificación MCPA, crear mi plan de estudio y enseñarme una lección a la vez con
+los laboratorios, artefactos, cuestionarios y refuerzo reales de este repositorio.
 ```
 
-The tutor asks about your MCP experience, your pace, and whether you want the
-diagnostic now. It writes `MCPA-CERTIFICATION.md`, then resumes from that file
-in later sessions. Each lesson requires you to:
+El tutor te pregunta por tu experiencia con MCP, tu ritmo y si quieres el
+diagnóstico ahora. Escribe `MCPA-CERTIFICATION.md` y en sesiones posteriores
+retoma desde ese archivo. Cada lección te exige:
 
-1. explain the decision in your own words;
-2. predict and manipulate the lesson scenario;
-3. run the checked-in lab and tests;
-4. build or defend your own artifact;
-5. pass the lesson quiz;
-6. remediate weak exam domains before advancing.
+1. explicar la decisión con tus propias palabras;
+2. predecir y manipular el escenario de la lección;
+3. ejecutar el laboratorio y las pruebas incluidos en el repositorio;
+4. construir o defender tu propio artefacto;
+5. aprobar el cuestionario de la lección;
+6. reforzar los dominios de examen flojos antes de avanzar.
 
-Your work belongs under `learning-artifacts/mcpa/`, separate from the
-completed reference artifacts in each lesson.
+Tu trabajo va en `learning-artifacts/mcpa/`, separado de los artefactos de
+referencia completados de cada lección.
 
-## The Track
+## La ruta
 
-MCPA is one track, not a menu of options.
+MCPA es una sola ruta, no un menú de opciones.
 
-| Field | Value |
+| Campo | Valor |
 |-------|-------|
-| Exam code | MCPA |
-| Credential | Model Context Protocol Associate |
-| Provider | Agentic AI Foundation, via Linux Foundation Training and Certification |
-| Level | Beginner, vendor-neutral |
-| Protocol revision | 2026-07-28, the stateless core, summarized with sources in [the protocol brief](research/mcp-2026-07-28-brief.md) |
-| Route | [34-lesson route](tracks/mcpa-f.json) |
-| Diagnostic | a 30-question diagnostic at `assessments/mcpa-f/diagnostic.json` |
-| Full mocks | three 60-question original mocks, `mock-01.json`, `mock-02.json`, and `mock-03.json` in `assessments/mcpa-f/` |
+| Código del examen | MCPA |
+| Credencial | Model Context Protocol Associate |
+| Proveedor | Agentic AI Foundation, a través de Linux Foundation Training and Certification |
+| Nivel | Principiante, neutral respecto de proveedores |
+| Revisión del protocolo | 2026-07-28, el núcleo sin estado, resumido con fuentes en [el informe del protocolo](research/mcp-2026-07-28-brief.md) |
+| Ruta | [ruta de 34 lecciones](tracks/mcpa-f.json) |
+| Diagnóstico | un diagnóstico de 30 preguntas en `assessments/mcpa-f/diagnostic.json` |
+| Exámenes de práctica completos | tres exámenes de práctica originales de 60 preguntas, `mock-01.json`, `mock-02.json` y `mock-03.json` en `assessments/mcpa-f/` |
 
-The track JSON is the machine-readable source for route order, domain
-weights, and the assessment paths it declares. The tutor reads it instead of
-guessing from a generic study plan.
+El JSON de la ruta es la fuente legible por máquina del orden del itinerario, los
+pesos por dominio y las rutas de evaluación que declara. El tutor lo lee en lugar
+de adivinar a partir de un plan de estudio genérico.
 
-## Use Guided No-Code Mode for MCPA
+## Usa el modo guiado sin código para MCPA
 
-MCPA does not require software-development experience; it is a knowledge
-exam. Its lessons still ship Python because a deterministic mock and
-validator make the protocol behavior, schema, lifecycle, and consent rubrics
-testable. The tutor can run that code for you; you are not required to write
-it.
+MCPA no exige experiencia en desarrollo de software; es un examen de conocimiento.
+Sus lecciones incluyen todo el código Python porque un examen de práctica y un
+validador deterministas hacen comprobables las rúbricas de comportamiento del
+protocolo, esquema, ciclo de vida y consentimiento. El tutor puede ejecutar ese
+código por ti; no se te pide escribirlo.
 
-Paste this after installing or opening the tutor:
+Pega esto después de instalar o abrir el tutor:
 
 ```text
-Start me on MCPA in guided no-code mode. Run the local mocks and validators
-for me, teach every scenario interactively, and help me create each
-learner-owned artifact from my decisions. Do not skip the practical work or
-quizzes, and do not require me to write Python.
+Empiézame en MCPA en modo guiado sin código. Ejecuta los exámenes de práctica y
+validadores locales por mí, enseña cada escenario de forma interactiva y ayúdame
+a crear cada artefacto propio del aprendiz a partir de mis decisiones. No te
+saltes el trabajo práctico ni los cuestionarios, y no me exijas escribir Python.
 ```
 
-You will still predict outcomes, manipulate scenarios, defend choices, revise
-failed artifacts, and take the original assessments. The interface changes;
-the evidence standard does not.
+Seguirás prediciendo resultados, manipulando escenarios, defendiendo decisiones,
+revisando artefactos fallidos y haciendo las evaluaciones originales. La interfaz
+cambia; el estándar de evidencia no.
 
-## Learn One Lesson Manually
+## Aprende una lección a mano
 
-Every certification lesson has the same GitHub contract:
+Todas las lecciones de certificación comparten el mismo contrato en GitHub:
 
 ```text
 certifications/mcpa/lessons/NN-lesson/
@@ -104,8 +106,8 @@ certifications/mcpa/lessons/NN-lesson/
 └── quiz.json           six grounded questions with explanations
 ```
 
-Open the next lesson path from the route. Read `docs/en.md`, predict the
-scenario result, then run:
+Abre la siguiente ruta de lección de tu itinerario. Lee `docs/en.md`, predice el
+resultado del escenario y después ejecuta:
 
 ```bash
 LESSON=certifications/mcpa/lessons/14-multi-round-trip-requests-and-elicitation
@@ -113,23 +115,24 @@ python3 "$LESSON/code/main.py"
 python3 -m unittest discover -s "$LESSON/code/tests" -v
 ```
 
-Lesson 14 is a multi round-trip example: a deploy tool answers with
-`input_required`, asks a human to confirm through elicitation, and only
-deploys when the retry arrives with a new request id and the server's
-`requestState` echoed intact. Its runner also shows a tampered, expired,
-replayed, and retargeted `requestState` each being refused. It does not add
-artificial provider code to a conceptual topic. Other lessons ship schema
-validators, a discovery and caching runner, error-channel and lifecycle
-mocks, an OAuth flow model, an audit-chain checker, and a full capstone
-exchange verifier.
+La lección 14 es un ejemplo de varios viajes de ida y vuelta: una herramienta de
+despliegue responde con `input_required`, pide a una persona que confirme mediante
+elicitation y solo despliega cuando el reintento llega con un id de petición nuevo
+y el `requestState` del servidor repetido intacto. Su ejecutor también muestra que
+un `requestState` manipulado, caducado, reproducido y redirigido se rechaza en
+cada caso. No añade código de proveedor artificial a un tema conceptual. Otras
+lecciones incluyen validadores de esquema, un ejecutor de descubrimiento y caché,
+simulaciones de canal de errores y ciclo de vida, un modelo de flujo OAuth, un
+comprobador de cadena de auditoría y un verificador completo del intercambio del
+proyecto final.
 
-Use `outputs/` as the completed example. Create your own version in
-`learning-artifacts/mcpa/<lesson-slug>/`, run the validator against a copy
-when supported, and record the evidence in `MCPA-CERTIFICATION.md`.
+Usa `outputs/` como ejemplo completado. Crea tu propia versión en
+`learning-artifacts/mcpa/<lesson-slug>/`, ejecuta el validador contra una copia
+cuando se admita y registra la evidencia en `MCPA-CERTIFICATION.md`.
 
-## Run the Whole Local Verification Suite
+## Ejecuta toda la suite de verificación local
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/audit_certifications.py
@@ -143,65 +146,65 @@ find certifications/mcpa/lessons -path '*/code/tests/test_*.py' -print0 \
 python3 scripts/check_mcpa_wire.py
 ```
 
-The wire checker imports every lesson's transcript and flags any message
-that lacks the 2026-07-28 shape: a request without its protocol version and
-client capabilities in `_meta`, a result without `resultType`, a legacy
-method such as `initialize` presented as current, or an error code the
-specification does not define.
+El comprobador de conexión importa la transcripción de cada lección y marca
+cualquier mensaje que no tenga la forma de 2026-07-28: una petición sin su versión
+de protocolo y las capacidades del cliente en `_meta`, un resultado sin
+`resultType`, un método heredado como `initialize` presentado como vigente o un
+código de error que la especificación no define.
 
-Every MCPA lab is an offline standard-library mock. None of them call a
-network API or need a key, and none has a live-wire mode. The suite is fully
-local and credential-free by design.
+Cada laboratorio de MCPA es una simulación sin conexión de biblioteca estándar.
+Ninguno llama a una API de red ni necesita una clave, y ninguno tiene modo de
+conexión en vivo. La suite es totalmente local y sin credenciales por diseño.
 
-## Take Assessments From GitHub
+## Haz las evaluaciones desde GitHub
 
-The `mcpa-f` track declares one diagnostic and three original full mocks.
-Each mock leans on a different skill: operational scenarios, wire-level
-messages, and design and security trade-offs. Use a mock you have not seen
-for each retake. An AI tutor can read the JSON and administer it one
-question at a time:
+La ruta `mcpa-f` declara un diagnóstico y tres exámenes de práctica completos
+originales. Cada examen de práctica se apoya en una habilidad distinta:
+escenarios operativos, mensajes a nivel de conexión y compromisos de diseño y
+seguridad. Usa un examen de práctica que no hayas visto en cada reintento. Un
+tutor de IA puede leer el JSON y administrarlo una pregunta a la vez:
 
-- answer `single` questions with one letter;
-- answer `multiple` questions with the full set of letters;
-- use exact-set scoring with no partial credit;
-- keep answers and explanations hidden until submission;
-- report raw percentage and per-domain results;
-- follow internal lesson references for every miss.
+- responde las preguntas `single` con una sola letra;
+- responde las preguntas `multiple` con el conjunto completo de letras;
+- usa puntuación por conjunto exacto, sin crédito parcial;
+- mantén ocultas las respuestas y explicaciones hasta el envío;
+- informa del porcentaje bruto y de los resultados por dominio;
+- sigue las referencias internas a lecciones para cada fallo.
 
-Practice percentages are course scores. They are not official MCPA scores,
-credentials, or guarantees of passing, and the official item count and
-passing score are not published, so practice results cannot predict an
-official outcome.
+Los porcentajes de práctica son puntuaciones del curso. No son puntuaciones
+oficiales de MCPA, ni credenciales, ni garantías de aprobar; además, el número
+oficial de ítems y la puntuación aprobatoria no están publicados, así que los
+resultados de práctica no pueden predecir un resultado oficial.
 
-## Use the Website Too
+## Usa también el sitio web
 
-The same curriculum is available on the website at
+El mismo currículo está disponible en el sitio web en
 [aiengineeringfromscratch.com/certification?id=mcpa-f](https://aiengineeringfromscratch.com/certification?id=mcpa-f).
-Use it for direct-manipulation figures, local browser progress, timers, and
-visual assessment remediation. GitHub remains the better surface when you want
-an AI tutor to run code, inspect artifacts, and preserve a detailed learning
-plan.
+Úsalo para figuras de manipulación directa, progreso local en el navegador,
+temporizadores y refuerzo visual de las evaluaciones. GitHub sigue siendo la
+mejor superficie cuando quieres que un tutor de IA ejecute código, inspeccione
+artefactos y conserve un plan de estudio detallado.
 
-For a local website preview:
+Para una vista previa local del sitio:
 
 ```bash
 node site/build.js
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:4173/site/certification.html?id=mcpa-f`.
+Abre `http://127.0.0.1:4173/site/certification.html?id=mcpa-f`.
 
-## Independence and Publishing Boundary
+## Independencia y límite de publicación
 
-This is independent community preparation. It is not affiliated with,
-endorsed by, sponsored by, or authorized by the Agentic AI Foundation or the
-Linux Foundation. It derives its objectives from the published domain and
-sub-competency names and the MCP specification, uses original scenarios, does
-not contain live exam questions, and does not issue a credential or guarantee
-a passing result. Check the current official page and eligibility rules
-before registering.
+Esta es una preparación comunitaria independiente. No está afiliada a la Agentic
+AI Foundation ni a la Linux Foundation, ni respaldada, patrocinada ni autorizada
+por ellas. Deriva sus objetivos de los nombres publicados de dominios y
+subcompetencias y de la especificación MCP, usa escenarios originales, no contiene
+preguntas reales del examen y no emite una credencial ni garantiza un resultado
+aprobatorio. Consulta la página oficial vigente y las reglas de elegibilidad antes
+de inscribirte.
 
-Certification content is published through GitHub and the website. It is
-intentionally not included in the repository's EPUB/PDF book workflow because
-the labs, assessments, route state, and interactive mechanisms are the
-course.
+El contenido de certificación se publica a través de GitHub y del sitio web. No se
+incluye de forma intencional en el proceso de generación de libros EPUB/PDF del
+repositorio, porque los laboratorios, las evaluaciones, el estado de la ruta y los
+mecanismos interactivos son el curso.

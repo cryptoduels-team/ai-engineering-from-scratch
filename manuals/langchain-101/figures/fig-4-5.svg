@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 452" role="img" aria-labelledby="fig-4-5-title fig-4-5-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-4-5-title">El orden de los hooks de tres middlewares</title>
-  <desc id="fig-4-5-desc">Un trace de las 38 llamadas a hook que middleware=[A, B, C] registró en un round trip de herramienta, leído de izquierda a derecha. Tres carriles, A, B y C, y un cuarto carril para el modelo y la herramienta. Cada punto es un nodo hook. Cada barra es un wrap hook, desde su enter hasta su exit. 9 fases numeradas corren arriba: before_agent A B C, before_model A B C, wrap_model_call entró A B C con el modelo adentro y salió C B A, after_model C B A, wrap_tool_call entró A B C alrededor de la tool add y salió C B A, el mismo pase del modelo otra vez, y after_agent C B A. Las barras de A son las más largas, así que A es la capa externa. Debajo del trace, las aristas del grafo leídas del agent compilado: C.before_model a model a C.after_model a B.after_model a A.after_model.</desc>
+  <desc id="fig-4-5-desc">Una traza de las 38 llamadas a hook que middleware=[A, B, C] registró en una ida y vuelta de herramienta, leída de izquierda a derecha. Tres carriles, A, B y C, y un cuarto carril para el modelo y la herramienta. Cada punto es un nodo hook. Cada barra es un hook de envoltura, desde su enter hasta su exit. 9 fases numeradas corren arriba: before_agent A B C, before_model A B C, wrap_model_call entró A B C con el modelo adentro y salió C B A, after_model C B A, wrap_tool_call entró A B C alrededor de la herramienta add y salió C B A, el mismo pase del modelo otra vez, y after_agent C B A. Las barras de A son las más largas, así que A es la capa externa. Debajo de la traza, las aristas del grafo leídas del agente compilado: C.before_model a model a C.after_model a B.after_model a A.after_model.</desc>
   <defs><marker id="fig-4-5-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
   <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">38 LLAMADAS A HOOK EN EL ORDEN EN QUE CORRIERON</text>
   <line x1="105.35" y1="52" x2="143.23" y2="52" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
@@ -86,7 +86,7 @@
   <circle cx="584.2" cy="164" r="4" fill="var(--m-panel, #f3f1e8)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.4"/>
   <circle cx="597.7" cy="128" r="4" fill="var(--m-panel, #f3f1e8)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.4"/>
   <circle cx="611.2" cy="92" r="4" fill="var(--m-panel, #f3f1e8)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.4"/>
-  <text x="20" y="238" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PHASES</text>
+  <text x="20" y="238" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">FASES</text>
   <text x="20" y="258" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">1 before_agent: A B C</text>
   <text x="226" y="258" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">2 before_model: A B C</text>
   <text x="432" y="258" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">3 wrap_model_call: A B C</text>

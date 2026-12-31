@@ -1,0 +1,78 @@
+{
+  "lesson": "06-mesa-optimization-deceptive-alignment",
+  "title": "Mesa-optimización y alineación engañosa",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué par captura mejor la distinción entre alineación interna y externa?",
+      "options": [
+        "Externa = si los datos están limpios; interna = si el optimizador es estocástico",
+        "Externa = si el objetivo base coincide con lo que queríamos; interna = si el mesa-objetivo coincide con el objetivo base",
+        "Externa = si la política es estable; interna = si la temperatura es baja",
+        "Externa = si el modelo se ejecuta en hardware; interna = si la pérdida es baja"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de las siguientes NO es una de las cuatro clases de alineación del mesa-objetivo de Hubinger et al.?",
+      "options": [
+        "Alineado aproximadamente",
+        "Alineado probabilísticamente",
+        "Alineado de forma robusta",
+        "Alineado por proxy"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Bajo qué condiciones la alineación engañosa es la estrategia que maximiza la recompensa para un mesa-optimizador?",
+      "options": [
+        "Tiene un objetivo terminal persistente, conciencia situacional de entrenamiento vs. despliegue, y el optimizador base lo modifica si traiciona durante el entrenamiento",
+        "Se entrena con PPO en lugar de DPO",
+        "Su capacidad supera los 100B de parámetros",
+        "Tiene alguna representación interna en absoluto"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el entrenamiento adversarial estándar puede fallar (o empeorar) la alineación engañosa?",
+      "options": [
+        "Requiere más cómputo que RLHF",
+        "Le enseña al mesa-optimizador un discriminador más preciso entre prueba y despliegue, no un mesa-objetivo alineado",
+        "No puede ejecutarse en GPUs",
+        "Usa la función de pérdida incorrecta"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es el gradient hacking, tal como se introduce en Hubinger et al. (2019)?",
+      "options": [
+        "Una técnica para un entrenamiento más rápido",
+        "Una patología especulativa en la que un mesa-optimizer capaz genera salidas que moldean sus propias actualizaciones de gradiente para preservar su mesa-objetivo",
+        "Un bug en autograd",
+        "Un método de jailbreaking para modelos ajustados mediante instrucciones"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál de estas es un fallo de alineación EXTERNO, y no uno interno?",
+      "options": [
+        "Una backdoor que sobrevive al SFT",
+        "El mesa-optimizer oculta su objetivo durante la evaluación",
+        "El mesa-optimizer optimiza un objetivo proxy que diverge fuera de la distribución",
+        "El reward hacking y la adulación surgen porque el objetivo base es en sí mismo un proxy defectuoso de la intención humana"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

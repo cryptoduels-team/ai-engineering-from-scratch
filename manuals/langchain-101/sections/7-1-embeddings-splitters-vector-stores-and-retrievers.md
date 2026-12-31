@@ -1,6 +1,6 @@
 # Embeddings, splitters, vector stores y retrievers
 
-> Las interfaces de retrieval viven en `langchain-core`, los splitters en `langchain-text-splitters`, y cada store en un paquete partner, y un agente llega a un retriever a través de una herramienta.
+> Las interfaces de retrieval viven en `langchain-core`, los splitters en `langchain-text-splitters`, cada store en un paquete partner, y un agente llega a un retriever vía una herramienta.
 
 Copias un ejemplo de retrieval de 2024. Importa `RetrievalQA` de `langchain.chains` y un vector store de `langchain_community.vectorstores`. El primer import falla en el pin, y el segundo viene de un paquete en sunset.
 
@@ -34,7 +34,7 @@ La documentación no tiene una página de retrieval en la pestaña de LangChain.
 id: fig-7-1
 kind: flow
 title: index time y query time de la captura de retrieval
-claim: Tres archivos se vuelven siete chunks y siete vectores una vez, y luego cada llamada a search_docs pide a un retriever que busca en el mismo store en memoria.
+claim: Tres archivos se vuelven siete chunks y siete vectores una vez, y cada llamada a search_docs pide a un retriever sobre el mismo store en memoria.
 caption: Lee la fila de arriba de izquierda a derecha para el index time, y luego la fila de abajo para una llamada a herramienta. El paquete de cada pieza está debajo de su caja. De capture/out/39-retrieval.txt y capture/s_integrations.py.
 ```
 
@@ -68,7 +68,7 @@ El splitter corta en un espacio, así que un chunk termina a mitad de una frase.
 
 **Modelo de embeddings:** un objeto con `embed_query` y `embed_documents` que convierte texto en un vector de números.
 
-El kit usa `OllamaEmbeddings(model="nomic-embed-text")` de `langchain-ollama`, en el servidor Ollama del guest del servidor x86. El modelo de embeddings es un modelo real, así que los archivos que lo usan son archivos registrados, con el modelo en la línea debajo del título.
+El kit usa `OllamaEmbeddings(model="nomic-embed-text")` de `langchain-ollama`, en el servidor Ollama del guest del servidor x86. El modelo de embeddings es real, así que los archivos que lo usan son archivos registrados, con el modelo bajo el título.
 
 ```listing
 title: un vector de nomic-embed-text
@@ -88,7 +88,7 @@ lang: json
 }
 ```
 
-Cada vector tiene 768 números. El mismo texto dio el mismo vector dos veces en el run, y otro texto dio otro vector. `run.py --check` no compara estos números, porque un modelo los hizo. Comprueba que el archivo tenga su línea de modelo y los strings que lista `expect.py`.
+Cada vector tiene 768 números. El mismo texto dio el mismo vector dos veces en la ejecución, y otro texto dio otro vector. `run.py --check` no compara estos números, porque un modelo los hizo. Comprueba que el archivo tenga su línea de modelo y los strings que lista `expect.py`.
 
 ### El vector store
 
@@ -157,7 +157,7 @@ El index time y el query time hacen trabajos distintos. El kit embeddeada cada c
 ```takeaways
 - Importa las clases base de retrieval desde langchain_core y los splitters desde langchain_text_splitters.
 - Busca un paquete partner para tu store antes de instalar langchain-community.
-- Dale a un agente un retriever a través de una herramienta, con la source escrita en el texto del resultado.
+- Dale a un agente un retriever como herramienta, con la source escrita en el texto del resultado.
 - Lee qué chunk devolvió el retriever antes de juzgar la respuesta del modelo.
 - Embeddea el corpus una vez en index time, fuera del run del agente.
 ```

@@ -1,38 +1,38 @@
-# Reject stale observations and exhausted budgets
+# Rechaza observaciones obsoletas y presupuestos agotados
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Place a Controller around the backend. Reserve action budget before each backend call, require a captured frame before clicks, and invalidate that frame after a mutation. A stale generation must fail before clicking. Keep a trace of successful actions and count attempted backend calls even when the backend returns an error.
+Coloca un Controller alrededor del backend. Reserva presupuesto de acciones antes de cada llamada al backend, exige un marco capturado antes de los clics e invalida ese marco después de una mutación. Una generación obsoleta debe fallar antes de pulsar. Mantén una traza de las acciones correctas y cuenta las llamadas al backend intentadas aun cuando el backend devuelva un error.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-Capture generation 0, click once, then try another click with generation 0. The controller invalidates its saved frame after the first mutation, so the second click requires a new capture.
+Captura la generación 0, pulsa una vez y después intenta otro clic con la generación 0. El controlador invalida su marco guardado tras la primera mutación, así que el segundo clic necesita una captura nueva.
 
 ```figure
 pj-desktop-control-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `Controller.capture, Controller.click, Controller.type_text` in your workspace `main.rs`. Keep earlier stages working. Read the function signatures and tests first, then implement one boundary at a time. The fixture is a deterministic test backend, and its results do not establish native operating-system behavior.
+Implementa `Controller.capture, Controller.click, Controller.type_text` en tu `main.rs`. Mantén funcionando las etapas anteriores. Lee primero las firmas de las funciones y las pruebas, y después implementa un límite cada vez. El fixture es un backend de prueba determinista y sus resultados no establecen el comportamiento nativo del sistema operativo.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API público](../../../API.md) y las firmas tipadas del esqueleto. Devuelve los valores desde las funciones núcleo y deja que el controlador suministrado se encargue de leer archivos, analizar argumentos y presentar el resultado.
 
-Reserve the call budget before invoking a fallible backend method. A backend failure still consumed an attempted call. Clear the cached frame before mutation so an error cannot leave unsafe reuse available.
+Reserva el presupuesto de llamadas antes de invocar un método falible del backend. Un fallo del backend sigue consumiendo una llamada intentada. Borra el marco en caché antes de mutar para que un error no deje disponible una reutilización insegura.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py desktop-control --init learning-artifacts/desktop-control`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una sola vez con `python3 scripts/project_test.py desktop-control --init learning-artifacts/desktop-control`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py desktop-control --stage 3 --path learning-artifacts/desktop-control --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra suministrada:
 
 ```bash
 cd learning-artifacts/desktop-control
@@ -40,15 +40,15 @@ rustc --edition 2021 cli.rs -o desktop-cli
 ./desktop-cli samples/actions.tsv desktop-frames
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Run the supplied TSV with 33 captures. The 32-call budget must stop execution and report the physical action-file line.
-
-
+Ejecuta el TSV suministrado con 33 capturas. El presupuesto de 32 llamadas debe detener la ejecución e informar la línea física del archivo de acciones.
 
 
-## References
 
-[Rust process commands](https://doc.rust-lang.org/std/process/struct.Command.html)
-[AppleScript language guide](https://developer.apple.com/library/archive/documentation/AppleScript/Conceptual/AppleScriptLangGuide/)
-[PNG specification](https://www.w3.org/TR/png-3/)
+
+## Referencias
+
+[Comandos de proceso de Rust](https://doc.rust-lang.org/std/process/struct.Command.html)
+[Guía del lenguaje AppleScript](https://developer.apple.com/library/archive/documentation/AppleScript/Conceptual/AppleScriptLangGuide/)
+[Especificación PNG](https://www.w3.org/TR/png-3/)

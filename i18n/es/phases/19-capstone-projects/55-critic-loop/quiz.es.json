@@ -1,0 +1,78 @@
+{
+  "lesson": "55-critic-loop",
+  "title": "Bucle del crítico",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el crítico puntúa en cinco dimensiones fijas en lugar de devolver un párrafo libre?",
+      "options": [
+        "Porque los modelos no pueden generar párrafos de forma confiable",
+        "Porque el revisor solo acepta JSON",
+        "Porque LaTeX requiere un campo de puntaje",
+        "Porque un vector fijo le permite al harness detectar regresiones por dimensión entre rondas"
+      ],
+      "correct": 3,
+      "explanation": "Un vector fijo de dimensiones convierte la crítica en datos estructurados que el harness puede comparar entre rondas. La crítica libre no es verificable; los vectores hacen visibles las regresiones."
+    },
+    {
+      "stage": "pre",
+      "question": "¿En qué orden verifica el bucle las condiciones de parada al final de una ronda?",
+      "options": [
+        "Meseta, luego objetivo, luego presupuesto",
+        "Presupuesto, luego meseta, luego objetivo",
+        "La que se active primero, con desempate aleatorio",
+        "Objetivo, luego meseta, luego presupuesto"
+      ],
+      "correct": 3,
+      "explanation": "Gana el cumplimiento del objetivo (el trabajo está listo). Luego la meseta (ya no hay más progreso posible). Luego el presupuesto (límite duro). El orden hace que el resultado sea determinista cuando más de una condición podría activarse."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la detección de meseta requiere dos rondas planas consecutivas en lugar de una?",
+      "options": [
+        "Porque el modelo devuelve puntajes no deterministas",
+        "Porque la puntuación determinista sigue teniendo ruido por ronda; una ronda plana no es una señal suficiente",
+        "Porque el dataclass requiere una lista",
+        "Porque el dashboard espera dos puntos"
+      ],
+      "correct": 1,
+      "explanation": "Incluso la salida de un evaluador determinista cambia de una ronda a otra según qué sugerencias se hayan aplicado. Exigir dos rondas planas filtra ese ruido."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué recibe el revisor como entrada en cada ronda?",
+      "options": [
+        "El código fuente LaTeX sin procesar",
+        "Un párrafo generado por el modelo",
+        "El objeto Critique completo, incluidos los puntajes",
+        "El paper y la lista de registros Suggestion"
+      ],
+      "correct": 3,
+      "explanation": "Reviser.__call__ recibe (paper, suggestions). Cada Suggestion lleva una dimensión, una sección objetivo y una instrucción de edición. El revisor no ve los puntajes. Esa separación permite reemplazar cualquiera de los dos lados sin tocar el otro."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué contiene la traza para cada ronda?",
+      "options": [
+        "Solo el borrador final del artículo",
+        "Solo el veredicto de convergencia",
+        "El prompt y la completion del modelo",
+        "Número de ronda, vector de puntuaciones, media, sugerencias aplicadas, veredicto"
+      ],
+      "correct": 3,
+      "explanation": "La traza es el registro de eventos por ronda. Los dashboards la muestran como un gráfico de puntuación en el tiempo; la siguiente etapa la lee para decidir si la rama vale la pena conservar."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué veredicto terminal producirá un crítico que sigue emitiendo sugerencias que nunca mejoran ninguna puntuación?",
+      "options": [
+        "convergió, porque se aplicaron sugerencias",
+        "target, porque el presupuesto oculta el error",
+        "plateau o budget, porque el harness detectará la falta de progreso",
+        "Una excepción, porque el bucle se cae"
+      ],
+      "correct": 2,
+      "explanation": "Se activa plateau (dos rondas planas) o budget (tope máximo). Ambos veredictos hacen evidente el error. El bucle nunca termina con éxito silencioso."
+    }
+  ]
+}

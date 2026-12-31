@@ -30,7 +30,7 @@
     // encoder audio frames along the top, decoder tokens emitted below,
     // each new token lights a soft diagonal band of cross-attention weights.
     var frames = 12, fw = 38, x0 = 22, ftop = 44, fh = 26;
-    svg.appendChild(label(x0, 28, 'encoder: 30 s log-mel frames'));
+    svg.appendChild(label(x0, 28, 'encoder: frames log-mel de 30 s'));
     var i;
     for (i = 0; i < frames; i++) {
       var energy = (0.35 + 0.5 * Math.abs(Math.sin(i * 0.7))).toFixed(2);
@@ -39,7 +39,7 @@
     // decoder tokens emitted left to right
     var toks = ['<sot>', 'the', 'cat', 'sat'];
     var dy = 168;
-    svg.appendChild(label(x0, 150, 'decoder: cross-attends, emits one token at a time'));
+    svg.appendChild(label(x0, 150, 'decoder: cross-attention, emite un token a la vez'));
     toks.forEach(function (t, k) {
       var tcx = x0 + k * 70;
       var g = svgEl('text', { x: tcx, y: dy, fill: 'var(--blueprint,#3553ff)', 'font-size': '13', 'font-family': 'monospace', opacity: '0' }, [tx(t)]);
@@ -54,10 +54,10 @@
       band.appendChild(anim({ attributeName: 'opacity', values: bandVals.join(';'), keyTimes: bandTimes.join(';'), dur: '6s', repeatCount: 'indefinite' }));
       svg.appendChild(band);
     });
-    svg.appendChild(label(x0, 208, 'attention drifts left-to-right: a learned, soft alignment (no blank token)'));
-    host.appendChild(shell('ASR CROSS-ATTENTION', 'decoder attends over audio',
+    svg.appendChild(label(x0, 208, 'la atención deriva de izquierda a derecha: una alineación blanda aprendida (sin token blank)'));
+    host.appendChild(shell('CROSS-ATTENTION ASR', 'el decoder atiende sobre el audio',
       svg,
-      'Whisper is an encoder-decoder. The encoder turns the 30-second log-mel window into a row of audio frames, and the decoder emits tokens one at a time, each step cross-attending over those frames. The highlighted band shows attention drifting left to right as the transcript advances, a soft learned alignment rather than the fixed per-frame labels a CTC model uses.'));
+      'Whisper es un encoder-decoder. El encoder convierte la ventana log-mel de 30 segundos en una fila de frames de audio, y el decoder emite tokens uno a uno, con cross-attention sobre esos frames en cada paso. La banda resaltada muestra la atención derivando de izquierda a derecha a medida que avanza la transcripción: una alineación blanda aprendida, en lugar de las etiquetas fijas por frame que usa un modelo CTC.'));
   }
 
   // ── sp-eer-crossover: FAR and FRR curves crossing at the EER threshold ─────
@@ -72,7 +72,7 @@
     function frr(t) { return Math.exp(-3.2 * (1 - t)); }
     function path(fn) { var d = '', i; for (i = 0; i <= 60; i++) { var t = i / 60; d += (i ? 'L' : 'M') + px(t).toFixed(1) + ' ' + py(fn(t)).toFixed(1) + ' '; } return d; }
     svg.appendChild(svgEl('line', { x1: PAD, y1: H - PAD, x2: W - PAD, y2: H - PAD, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1' }));
-    svg.appendChild(label(PAD, 22, 'error rate vs decision threshold'));
+    svg.appendChild(label(PAD, 22, 'tasa de error frente al umbral de decisión'));
     svg.appendChild(svgEl('path', { d: path(far), fill: 'none', stroke: 'var(--ink-mute,#999)', 'stroke-width': '2' }));
     svg.appendChild(svgEl('path', { d: path(frr), fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
     svg.appendChild(label(px(0.06), py(far(0.06)) - 6, 'FAR'));
@@ -89,23 +89,23 @@
     dot.appendChild(anim({ attributeName: 'r', values: '5;5;7;5', keyTimes: '0;0.78;0.88;1', dur: '6s', repeatCount: 'indefinite' }));
     svg.appendChild(dot);
     svg.appendChild(label(px(0.5) + 8, cy - 38, 'EER: FAR = FRR'));
-    host.appendChild(shell('EER CROSSOVER', 'slide the threshold',
+    host.appendChild(shell('CRUCE EER', 'desliza el umbral',
       svg,
-      'Raise the threshold and you reject more genuine speakers (false reject rate climbs); lower it and you accept more impostors (false accept rate climbs). The orange line sweeps the threshold and settles where the two curves cross. That single crossover point is the Equal Error Rate, the one number every speaker-verification leaderboard quotes.'));
+      'Sube el umbral y rechazas más hablantes genuinos (sube la tasa de falso rechazo); bájalo y aceptas más impostores (sube la tasa de falso aceptación). La línea naranja barre el umbral y se fija donde se cruzan las dos curvas. Ese único punto de cruce es la Equal Error Rate, el único número que cita cada leaderboard de verificación de hablantes.'));
   }
 
   // ── sp-tts-stack: text -> mel spectrogram -> waveform, three stages ────────
   function ttsStack(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
     // stage 1: text tokens
-    svg.appendChild(label(18, 22, 'text -> tokens'));
+    svg.appendChild(label(18, 22, 'texto -> tokens'));
     ['hel', 'lo', 'wor', 'ld'].forEach(function (t, i) {
       var bx = 18 + i * 36;
       svg.appendChild(svgEl('rect', { x: bx, y: 32, width: 32, height: 22, fill: 'var(--blueprint,#3553ff)', opacity: '0.25', rx: '2' }));
       svg.appendChild(svgEl('text', { x: bx + 16, y: 47, fill: 'var(--ink,#222)', 'font-size': '10', 'font-family': 'monospace', 'text-anchor': 'middle' }, [tx(t)]));
     });
     // stage 2: mel grid, cells fade in
-    svg.appendChild(label(18, 90, 'acoustic model -> mel spectrogram'));
+    svg.appendChild(label(18, 90, 'modelo acústico -> espectrograma mel'));
     var cols = 7, rows = 3, cw = 40, ch = 14, gx = 18, gy = 100;
     var r, c;
     for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
@@ -115,22 +115,22 @@
       svg.appendChild(cell);
     }
     // stage 3: vocoder -> waveform morph
-    svg.appendChild(label(18, 178, 'vocoder -> waveform'));
+    svg.appendChild(label(18, 178, 'vocoder -> forma de onda'));
     var wy = 205, wx0 = 18, wlen = 484;
     function wavePath(amp, freq) { var d = '', i; for (i = 0; i <= 80; i++) { var x = wx0 + wlen * i / 80; var y = wy + amp * Math.sin(i * freq) * (0.4 + 0.6 * Math.sin(i * 0.15)); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; } return d; }
     var flat = ''; var k; for (k = 0; k <= 80; k++) { flat += (k ? 'L' : 'M') + (wx0 + wlen * k / 80).toFixed(1) + ' ' + wy + ' '; }
     var wave = svgEl('path', { d: flat, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.6' });
     wave.appendChild(anim({ attributeName: 'd', values: [flat, flat, wavePath(16, 0.9), wavePath(13, 1.3)].join(';'), keyTimes: '0;0.55;0.8;1', dur: '5s', repeatCount: 'indefinite' }));
     svg.appendChild(wave);
-    host.appendChild(shell('TTS STACK', 'text to mel to waveform',
+    host.appendChild(shell('PILA TTS', 'de texto a mel a forma de onda',
       svg,
-      'Modern text-to-speech runs three stages. The frontend turns the string into tokens, the acoustic model paints a mel spectrogram column by column, and the vocoder turns that mel into an audible waveform. End-to-end flow-matching models blur the last two stages, but this three-part picture is still how you reason about and debug a synthesised voice.'));
+      'El texto-a-voz moderno corre en tres etapas. El frontend convierte la cadena en tokens, el modelo acústico pinta un espectrograma mel columna a columna, y el vocoder convierte ese mel en una forma de onda audible. Los modelos end-to-end de flow-matching difuminan las dos últimas etapas, pero esta imagen de tres partes sigue siendo cómo razonar y depurar una voz sintetizada.'));
   }
 
   // ── sp-codec-tokens: RVQ codebook stack feeds an autoregressive decoder ────
   function codecTokens(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
-    svg.appendChild(label(18, 22, 'residual vector quantization: 4 codebooks per frame'));
+    svg.appendChild(label(18, 22, 'cuantización vectorial residual: 4 codebooks por frame'));
     var rows = 4, steps = 5, x0 = 30, y0 = 36, cw = 48, ch = 26, gap = 12;
     // codebook level labels
     var lv;
@@ -146,18 +146,18 @@
       rect.appendChild(anim({ attributeName: 'opacity', values: ['0', '0', (r === 0 ? 0.85 : 0.55).toFixed(2), (r === 0 ? 0.85 : 0.55).toFixed(2)].join(';'), keyTimes: ['0', t.toFixed(2), (t + 0.06).toFixed(2), '1'].join(';'), dur: '5s', repeatCount: 'indefinite' }));
       svg.appendChild(rect);
     }
-    svg.appendChild(label(x0, y0 + rows * (ch + gap) + 6, 'q0 = semantic (linguistic content)   q1..q3 = acoustic detail'));
+    svg.appendChild(label(x0, y0 + rows * (ch + gap) + 6, 'q0 = semántico (contenido lingüístico)   q1..q3 = detalle acústico'));
     // sum -> waveform out
-    svg.appendChild(label(18, 210, 'decoder sums codes ->'));
+    svg.appendChild(label(18, 210, 'el decoder suma los códigos ->'));
     var wy = 222, wx0 = 150, wlen = 350;
     function wavePath(amp) { var d = '', i; for (i = 0; i <= 70; i++) { var x = wx0 + wlen * i / 70; var y = wy + amp * Math.sin(i * 1.1) * (0.5 + 0.5 * Math.cos(i * 0.2)); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; } return d; }
     var flat = ''; var k; for (k = 0; k <= 70; k++) { flat += (k ? 'L' : 'M') + (wx0 + wlen * k / 70).toFixed(1) + ' ' + wy + ' '; }
     var wave = svgEl('path', { d: flat, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.6' });
     wave.appendChild(anim({ attributeName: 'd', values: [flat, flat, wavePath(14), wavePath(11)].join(';'), keyTimes: '0;0.7;0.88;1', dur: '5s', repeatCount: 'indefinite' }));
     svg.appendChild(wave);
-    host.appendChild(shell('NEURAL CODEC TOKENS', 'RVQ codebooks to waveform',
+    host.appendChild(shell('TOKENS DE CODEC NEURONAL', 'de codebooks RVQ a forma de onda',
       svg,
-      'A neural audio codec discretizes sound with residual vector quantization: the first codebook captures the signal, each later one quantizes the leftover residual. Splitting the first codebook as semantic (the linguistic content, gold) from the acoustic remainder lets a transformer predict speech tokens the way it predicts words. The decoder sums the chosen codes per frame back into a waveform.'));
+      'Un codec de audio neuronal discretiza el sonido con cuantización vectorial residual: el primer codebook captura la señal, y cada siguiente cuantiza el residual sobrante. Separar el primer codebook como semántico (el contenido lingüístico, dorado) del resto acústico permite a un transformer predecir tokens de voz como predice palabras. El decoder suma los códigos elegidos por frame de nuevo en una forma de onda.'));
   }
 
   // ── sp-vad-cascade: waveform gated by speech/silence with hangover timer ───
@@ -165,7 +165,7 @@
     var W = 520, H = 230, PAD = 18;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var wy = 70, wlen = W - 2 * PAD;
-    svg.appendChild(label(PAD, 28, 'is this 20 ms frame speech? Silero VAD per frame'));
+    svg.appendChild(label(PAD, 28, '¿este frame de 20 ms es voz? Silero VAD por frame'));
     // segments: silence, speech, brief pause, speech, long silence (turn end)
     var segs = [[0, 0.12, 0], [0.12, 0.42, 1], [0.42, 0.5, 0], [0.5, 0.74, 1], [0.74, 1, 0]];
     segs.forEach(function (s) {
@@ -175,13 +175,13 @@
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: s[2] ? 'var(--blueprint,#3553ff)' : 'var(--rule-soft,#bbb)', 'stroke-width': s[2] ? '1.6' : '1' }));
     });
     // VAD decision lane
-    svg.appendChild(label(PAD, 128, 'VAD decision'));
+    svg.appendChild(label(PAD, 128, 'decisión VAD'));
     segs.forEach(function (s) {
       var sx = PAD + s[0] * wlen;
       svg.appendChild(svgEl('rect', { x: sx, y: 136, width: (s[1] - s[0]) * wlen - 2, height: 16, fill: s[2] ? 'var(--blueprint,#3553ff)' : 'var(--rule-soft,#eee)', opacity: s[2] ? '0.8' : '0.6' }));
     });
     // hangover timer filling during final silence, then turn-end fires
-    svg.appendChild(label(PAD, 178, 'silence hangover -> turn end fires'));
+    svg.appendChild(label(PAD, 178, 'retardo de silencio -> se dispara el fin de turno'));
     var hbX = PAD + 0.74 * wlen, hbW = 0.26 * wlen - 4;
     svg.appendChild(svgEl('rect', { x: hbX, y: 186, width: hbW, height: 14, fill: 'none', stroke: 'var(--rule-soft,#ccc)', 'stroke-width': '1' }));
     var fill = svgEl('rect', { x: hbX, y: 186, width: '0', height: 14, fill: 'var(--warn,#b8870f)', opacity: '0.7' });
@@ -190,9 +190,9 @@
     var fire = svgEl('circle', { cx: hbX + hbW + 8, cy: 193, r: '5', fill: 'var(--warn,#b8870f)', opacity: '0' });
     fire.appendChild(anim({ attributeName: 'opacity', values: '0;0;1;0', keyTimes: '0;0.94;0.96;1', dur: '5s', repeatCount: 'indefinite' }));
     svg.appendChild(fire);
-    host.appendChild(shell('VAD + TURN-TAKING', 'speech, pause, hangover, turn end',
+    host.appendChild(shell('VAD + TOMO DE TURNO', 'voz, pausa, retardo, fin de turno',
       svg,
-      'The detector labels every 20 ms frame as speech or silence. A brief mid-sentence pause must not end the turn, so a silence hangover timer has to fill all the way before end-pointing fires. Set the hangover too short and you cut users off; too long and the assistant never stops waiting. The turn ends only when sustained silence outlasts the timer.'));
+      'El detector etiqueta cada frame de 20 ms como voz o silencio. Una pausa breve a mitad de frase no debe terminar el turno, así que un temporizador de retardo de silencio tiene que llenarse por completo antes de que se dispare el end-pointing. Si ajustas el retardo demasiado corto, cortas a los usuarios; demasiado largo y el asistente nunca deja de esperar. El turno termina solo cuando un silencio sostenido sobrevive al temporizador.'));
   }
 
   // ── sp-fullduplex: two parallel audio streams + inner-monologue text ───────
@@ -202,12 +202,12 @@
     var wlen = W - 2 * PAD;
     function wavePath(yc, amp, freq, phase) { var d = '', i; for (i = 0; i <= 90; i++) { var x = PAD + wlen * i / 90; var y = yc + amp * Math.sin(i * freq + phase) * (0.55 + 0.45 * Math.sin(i * 0.12 + phase)); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; } return d; }
     // user input stream (always arriving)
-    svg.appendChild(label(PAD, 26, 'user audio in (Mimi tokens, constantly arriving)'));
+    svg.appendChild(label(PAD, 26, 'audio de entrada del usuario (tokens Mimi, llegando constantemente)'));
     var inW = svgEl('path', { d: wavePath(54, 16, 1.0, 0), fill: 'none', stroke: 'var(--ink-mute,#999)', 'stroke-width': '1.6' });
     inW.appendChild(anim({ attributeName: 'd', values: [wavePath(54, 16, 1.0, 0), wavePath(54, 16, 1.0, 1.6), wavePath(54, 16, 1.0, 3.2)].join(';'), keyTimes: '0;0.5;1', dur: '4s', repeatCount: 'indefinite' }));
     svg.appendChild(inW);
     // inner monologue text lane (the intermediate)
-    svg.appendChild(label(PAD, 110, 'inner-monologue text (intermediate, not a separate stage)'));
+    svg.appendChild(label(PAD, 110, 'texto de monólogo interno (intermedio, no una etapa aparte)'));
     ['the', 'weather', 'is', 'sunny', 'today'].forEach(function (w, i) {
       var bx = PAD + i * 96;
       var g = svgEl('text', { x: bx, y: 134, fill: 'var(--blueprint,#3553ff)', 'font-size': '13', 'font-family': 'monospace', opacity: '0' }, [tx(w)]);
@@ -215,13 +215,13 @@
       svg.appendChild(g);
     });
     // model's own output stream, generated simultaneously
-    svg.appendChild(label(PAD, 176, "model audio out (generated at the same time, full-duplex)"));
+    svg.appendChild(label(PAD, 176, "audio de salida del modelo (generado al mismo tiempo, full-duplex)"));
     var outW = svgEl('path', { d: wavePath(202, 0, 1.3, 0), fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.6' });
     outW.appendChild(anim({ attributeName: 'd', values: [wavePath(202, 0, 1.3, 0), wavePath(202, 0, 1.3, 0), wavePath(202, 18, 1.3, 1.2), wavePath(202, 14, 1.3, 2.4)].join(';'), keyTimes: '0;0.3;0.65;1', dur: '4s', repeatCount: 'indefinite' }));
     svg.appendChild(outW);
-    host.appendChild(shell('FULL-DUPLEX SPEECH', 'listen and speak at once',
+    host.appendChild(shell('VOZ FULL-DUPLEX', 'escuchar y hablar a la vez',
       svg,
-      'A pipelined voice agent has a latency floor because each stage waits on the one before it. A full-duplex model collapses the pipeline: it consumes the incoming user stream and emits its own audio stream simultaneously, with a text inner monologue as an intermediate rather than a required stage. Listening and speaking overlap, which is how 200 ms response latency becomes possible.'));
+      'Un agente de voz por pipeline tiene un suelo de latencia porque cada etapa espera a la anterior. Un modelo full-duplex colapsa el pipeline: consume el flujo entrante del usuario y emite su propio flujo de audio simultáneamente, con un monólogo interno de texto como intermedio en lugar de una etapa obligatoria. Escuchar y hablar se solapan, y así es posible una latencia de respuesta de 200 ms.'));
   }
 
   // ── sp-wer-align: edit-distance alignment of reference vs hypothesis ───────
@@ -237,8 +237,8 @@
       { ref: 'lights', hyp: 'lights', op: 'ok' }
     ];
     var n = cols.length, cw = 80, x0 = 14;
-    svg.appendChild(label(x0, 26, 'reference'));
-    svg.appendChild(label(x0, 204, 'hypothesis (ASR output)'));
+    svg.appendChild(label(x0, 26, 'referencia'));
+    svg.appendChild(label(x0, 204, 'hipótesis (salida ASR)'));
     var colors = { ok: 'var(--blueprint,#3553ff)', sub: 'var(--warn,#b8870f)', del: 'var(--ink-mute,#999)', ins: 'var(--warn,#b8870f)' };
     cols.forEach(function (c, i) {
       var cx = x0 + i * cw;
@@ -261,9 +261,9 @@
       }
     });
     svg.appendChild(label(x0, 222, 'WER = (S + D + I) / N = (1 + 1 + 1) / 5 = 60%'));
-    host.appendChild(shell('WORD ERROR RATE', 'align ref to hypothesis',
+    host.appendChild(shell('TASA DE ERROR DE PALABRAS', 'alinea la referencia con la hipótesis',
       svg,
-      'Word error rate is an edit distance. The transcript is aligned to the reference word by word, and every mismatch is counted as a substitution, deletion, or insertion. Their sum divided by the number of reference words is the WER. Here one substitution (kitchen to chicken), one deletion (the), and one insertion (now) over five reference words give sixty percent.'));
+      'La tasa de error de palabras es una distancia de edición. La transcripción se alinea con la referencia palabra por palabra, y cada discrepancia se cuenta como sustitución, eliminación o inserción. Su suma dividida entre el número de palabras de referencia es el WER. Aquí una sustitución (kitchen a chicken), una eliminación (the) y una inserción (now) sobre cinco palabras de referencia dan sesenta por ciento.'));
   }
 
   // ── sp-voice-factorize: split content + speaker, swap speaker, recombine ───
@@ -272,22 +272,22 @@
     var wlen = 150;
     function wavePath(x0, yc, amp, freq, phase) { var d = '', i; for (i = 0; i <= 50; i++) { var x = x0 + wlen * i / 50; var y = yc + amp * Math.sin(i * freq + phase) * (0.5 + 0.5 * Math.sin(i * 0.18)); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; } return d; }
     // source clip on the left
-    svg.appendChild(label(18, 24, 'source: person A says "hello"'));
+    svg.appendChild(label(18, 24, 'fuente: la persona A dice "hello"'));
     svg.appendChild(svgEl('path', { d: wavePath(18, 56, 16, 1.1, 0), fill: 'none', stroke: 'var(--ink-mute,#999)', 'stroke-width': '1.6' }));
     // factorize into content token + speaker A embedding
-    svg.appendChild(label(210, 24, 'factorize'));
+    svg.appendChild(label(210, 24, 'factorizar'));
     var cTok = svgEl('rect', { x: 210, y: 40, width: 92, height: 22, fill: 'var(--blueprint,#3553ff)', opacity: '0', rx: '2' });
     cTok.appendChild(anim({ attributeName: 'opacity', values: '0;0;0.7;0.7', keyTimes: '0;0.18;0.3;1', dur: '6s', repeatCount: 'indefinite' }));
     svg.appendChild(cTok);
-    var cLab = svgEl('text', { x: 256, y: 55, fill: 'var(--bg,#fff)', 'font-size': '10', 'font-family': 'monospace', 'text-anchor': 'middle', opacity: '0' }, [tx('content')]);
+    var cLab = svgEl('text', { x: 256, y: 55, fill: 'var(--bg,#fff)', 'font-size': '10', 'font-family': 'monospace', 'text-anchor': 'middle', opacity: '0' }, [tx('contenido')]);
     cLab.appendChild(anim({ attributeName: 'opacity', values: '0;0;1;1', keyTimes: '0;0.18;0.3;1', dur: '6s', repeatCount: 'indefinite' }));
     svg.appendChild(cLab);
     var spkA = svgEl('circle', { cx: 256, cy: 92, r: '14', fill: 'var(--ink-mute,#999)', opacity: '0' });
     spkA.appendChild(anim({ attributeName: 'opacity', values: '0;0;0.8;0.8;0.25;0.25', keyTimes: '0;0.18;0.3;0.45;0.55;1', dur: '6s', repeatCount: 'indefinite' }));
     svg.appendChild(spkA);
-    svg.appendChild(label(238, 120, 'spk A (dropped)'));
+    svg.appendChild(label(238, 120, 'spk A (descartado)'));
     // reference speaker B embedding swapped in
-    svg.appendChild(label(18, 150, 'reference: 5 s of person B'));
+    svg.appendChild(label(18, 150, 'referencia: 5 s de la persona B'));
     var spkB = svgEl('circle', { cx: 256, cy: 92, r: '14', fill: 'var(--warn,#b8870f)', opacity: '0' });
     spkB.appendChild(anim({ attributeName: 'opacity', values: '0;0;0;0.85;0.85', keyTimes: '0;0.45;0.5;0.6;1', dur: '6s', repeatCount: 'indefinite' }));
     svg.appendChild(spkB);
@@ -295,14 +295,14 @@
     swap.appendChild(anim({ attributeName: 'opacity', values: '0;0;0.9;0.9;0;0', keyTimes: '0;0.45;0.55;0.7;0.8;1', dur: '6s', repeatCount: 'indefinite' }));
     svg.appendChild(swap);
     // recombine -> output waveform in B's voice
-    svg.appendChild(label(330, 24, 'recombine -> B says "hello"'));
+    svg.appendChild(label(330, 24, 'recombinar -> B dice "hello"'));
     var out = svgEl('path', { d: wavePath(338, 92, 0, 1.4, 0), fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.6' });
     out.appendChild(anim({ attributeName: 'd', values: [wavePath(338, 92, 0, 1.4, 0), wavePath(338, 92, 0, 1.4, 0), wavePath(338, 92, 17, 1.4, 0.5)].join(';'), keyTimes: '0;0.65;1', dur: '6s', repeatCount: 'indefinite' }));
     svg.appendChild(out);
-    svg.appendChild(label(18, 220, 'same content, swapped speaker identity; an inaudible watermark is required'));
-    host.appendChild(shell('VOICE FACTORIZE', 'split, swap speaker, recombine',
+    svg.appendChild(label(18, 220, 'mismo contenido, identidad del hablante intercambiada; se requiere una marca de agua inaudible'));
+    host.appendChild(shell('FACTORIZACIÓN DE VOZ', 'divide, intercambia de hablante, recompone',
       svg,
-      'Cloning and conversion rest on one decomposition: separate what was said from who said it. The source clip is factorized into a content representation and a speaker embedding; the source speaker is dropped and a reference embedding from a five-second clip of person B is swapped in. Recombining content with the new speaker yields B saying the same words, which is why a consent gate and watermark are mandatory.'));
+      'El clonado y la conversión se apoyan en una descomposición: separar lo que se dijo de quién lo dijo. El clip fuente se factoriza en una representación de contenido y un embedding de hablante; se descarta al hablante fuente y se intercambia por un embedding de referencia de un clip de cinco segundos de la persona B. Recombinar el contenido con el nuevo hablante produce a B diciendo las mismas palabras, y por eso una puerta de consentimiento y una marca de agua son obligatorias.'));
   }
 
   LF.register({

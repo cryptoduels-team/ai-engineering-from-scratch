@@ -1,26 +1,26 @@
-# Validate recorded usage
+# Valida el uso grabado
 
-**Stage 2 of 4.** Rust. Plan about 2 hours.
+**Etapa 2 de 4.** Rust. Planifica unas 2 horas.
 
-Cached input is a subset of input, never an extra token category to add twice. A provider record with cached greater than total input is invalid. Parse all three counters from an explicit comma-separated fixture wire format; reject signs and missing fields.
+La entrada en caché es un subconjunto de la entrada, nunca una categoría extra de tokens que se sume dos veces. Un registro de proveedor con la entrada en caché mayor que la entrada total es inválido. Analiza los tres contadores desde un formato de cable explícito separado por comas; rechaza signos y campos ausentes.
 
 ```figure
 pj-token-counter-and-cost-meter-2
 ```
 
-## Implementation boundary
+## Límite de implementación
 
 ```rust
 pub fn parse_usage(line:&str)->Result<Usage,Error>
 ```
 
-Primary reference: [Official reference](https://doc.rust-lang.org/std/primitive.u64.html#method.checked_mul).
+Referencia principal: [Referencia oficial](https://doc.rust-lang.org/std/primitive.u64.html#method.checked_mul).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Tokenizers](../../../../../phases/10-llms-from-scratch/01-tokenizers/docs/en.md). Complete [stage 1](../../01-estimate-text-with-a-documented-bound/docs/en.md) first.
+Antes de programar, repasa [Propiedad y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Tokenizadores](../../../../../phases/10-llms-from-scratch/01-tokenizers/docs/en.md). Completa primero la [etapa 1](../../01-estimate-text-with-a-documented-bound/docs/en.md).
 
-The JSON adapter reads recorded input/output usage and cached input details. Rust validates the corresponding input,output,cached triplet. Cached tokens are a subset of input tokens, not an additional input charge.
+El adaptador JSON lee el uso grabado de entrada/salida y los detalles de entrada en caché. Rust valida la terna correspondiente `input,output,cached`. Los tokens en caché son un subconjunto de los tokens de entrada, no un cargo adicional de entrada.
 
 ```text
 input_tokens=100; output_tokens=20; cached_tokens=40
@@ -28,18 +28,18 @@ wire=100,20,40
 uncached input=60
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Reject booleans, negative values and cached counts above input. Keep provider response normalization outside the arithmetic core.
+Rechaza booleanos, valores negativos y conteos en caché superiores a la entrada. Mantén la normalización de la respuesta del proveedor fuera del núcleo aritmético.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py token-counter-and-cost-meter --stage 2 --path learning-artifacts/token-counter-and-cost-meter
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-What should happen when a provider response omits required input usage?
+¿Qué debería pasar cuando una respuesta de proveedor omite el uso de entrada requerido?

@@ -1,50 +1,50 @@
-# Cross-Agent Skill Installer
+# Instalador de habilidades entre agentes
 
-A cross-agent upgrade tool promising a reviewable diff and no lost local edits.
+Una herramienta de actualización entre agentes que promete una diferencia revisable y que no se pierdan los cambios locales.
 
-A portable bundle carries metadata and relative UTF-8 files. Treat SKILL.md as an entry document and reject any resource name that could escape the selected install root. The original Orchard bundle includes a restore checklist.
+Un paquete portable lleva metadatos y archivos UTF-8 relativos. Trata SKILL.md como documento de entrada y rechaza cualquier nombre de recurso que pudiera escapar de la raíz de instalación elegida. El paquete original de Orchard incluye una lista de verificación de restauración.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Data management](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Security and secrets audit](../../phases/17-infrastructure-and-production/25-security-secrets-audit/docs/en.md). Language foundation: [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html).
+[Gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Auditoría de seguridad y secretos](../../phases/17-infrastructure-and-production/25-security-secrets-audit/docs/en.md). Base del lenguaje: [tipos de objeto de TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html).
 
-Use Node 22.18+ and Python 3.10+ for the grader. Core TypeScript runs without package installation.
+Usa Node 22.18+ y Python 3.10+ para el calificador. El núcleo de TypeScript se ejecuta sin instalar paquetes.
 
 ```bash
 python3 scripts/project_test.py skill-installer --init learning-artifacts/skill-installer
 python3 scripts/project_test.py skill-installer --stage 1 --path learning-artifacts/skill-installer
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Validate a portable bundle](stages/01-bundle/docs/en.md)
-2. [Translate metadata and hash content](stages/02-translate/docs/en.md)
-3. [Install atomically within a root](stages/03-install/docs/en.md)
-4. [Protect edits during upgrades](stages/04-upgrades/docs/en.md)
+1. [Valida un paquete portable](stages/01-bundle/docs/en.md)
+2. [Traduce metadatos y calcula el hash del contenido](stages/02-translate/docs/en.md)
+3. [Instala de forma atómica dentro de una raíz](stages/03-install/docs/en.md)
+4. [Protege las ediciones durante las actualizaciones](stages/04-upgrades/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 node learning-artifacts/skill-installer/cli.ts inspect projects/skill-installer/examples/orchard-release.json codex
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/skill-installer` with `projects/skill-installer/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/skill-installer` por `projects/skill-installer/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-inspect is a dry run. install needs bundle, agent, root and trusted expected source digest. Supported destination mappings are codex=.agents/skills, claude=.claude/skills and cursor=.cursor/skills. Discovery paths are configured locally; successful installation does not prove a separately running agent activated the skill.
+inspect es una ejecución de prueba sin efectos. install necesita bundle, agent, root y un resumen de origen esperado de confianza. Los mapeos de destino admitidos son codex=.agents/skills, claude=.claude/skills y cursor=.cursor/skills. Las rutas de descubrimiento se configuran localmente; una instalación exitosa no prueba que un agente en ejecución aparte haya activado la habilidad.
 
 ```bash
 python3 scripts/project_test.py skill-installer --all --solution --strict
 python3 scripts/project_test.py skill-installer --all --path learning-artifacts/skill-installer --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.
 
-## Primary references
+## Referencias principales
 
-- [Agent Skills specification](https://agentskills.io/specification)
-- [Node crypto API](https://nodejs.org/api/crypto.html)
-- [Node filesystem API](https://nodejs.org/api/fs.html)
+- [Especificación de Agent Skills](https://agentskills.io/specification)
+- [API crypto de Node](https://nodejs.org/api/crypto.html)
+- [API de sistema de archivos de Node](https://nodejs.org/api/fs.html)

@@ -2,10 +2,10 @@
 
 > GPT-4o ofrece un producto que la mayoría de los modelos abiertos no pueden replicar: un agente que escucha la voz, ve el vídeo y responde hablando en tiempo real. La respuesta del ecosistema abierto hacia finales de 2024 fue MIO (Wang et al., septiembre de 2024). MIO tokeniza texto, imagen, voz y música, entrena un único transformer causal sobre las secuencias entrelazadas y genera de cualquier modalidad a cualquier modalidad. AnyGPT (Zhan et al., febrero de 2024) fue la prueba de concepto; MIO es el escalado; Unified-IO 2 (Allen AI, diciembre de 2023) es el primo con grounding de visión + acción. Esta lección analiza el patrón any-to-any — cuatro tokenizadores, un transformer, decodificación apta para streaming.
 
-**Type:** Aprender
-**Languages:** Python, TypeScript (stdlib, asignador de tokens de cuatro modalidades + bucle de decodificación en streaming)
-**Prerequisites:** Fase 12 · 11 (Chameleon), Fase 6 (Voz y audio)
-**Time:** ~120 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, asignador de tokens de cuatro modalidades + bucle de decodificación en streaming)
+**Prerrequisitos:** Fase 12 · 11 (Chameleon), Fase 6 (Voz y audio)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 

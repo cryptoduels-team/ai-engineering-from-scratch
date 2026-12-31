@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Tienes 500 imágenes etiquetadas para una nueva tarea cercana a la distribución de ImageNet. ¿Qué enfoque tiene más sentido?",
+      "options": [
+        "Aplica ajuste fino a todas las capas con la misma LR alta",
+        "Ignora los pesos preentrenados; los conjuntos de datos pequeños funcionan mejor con modelos pequeños",
+        "Congela un backbone preentrenado en ImageNet y entrena solo una nueva cabeza lineal",
+        "Entrena un ResNet-50 desde cero"
+      ],
+      "correct": 2,
+      "explanation": "Con 500 imágenes no tienes suficiente señal para entrenar una red profunda desde cero ni para hacer ajuste fino de todas las capas de extremo a extremo sin destruir las características preentrenadas. Congelar el backbone y entrenar solo una nueva cabeza (linear probe) usa directamente las características preentrenadas y es la receta estándar para conjuntos de datos pequeños y del mismo dominio."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué las primeras capas conv de una red preentrenada en ImageNet se transfieren bien a imágenes médicas, aunque ImageNet no contiene radiografías?",
+      "options": [
+        "ImageNet contiene datos médicos en secreto",
+        "La transferencia solo funciona cuando los dominios coinciden",
+        "PyTorch reinicializa automáticamente las primeras capas",
+        "Las primeras capas codifican primitivas visuales genéricas —bordes, orientaciones, contraste— que se comparten en casi cualquier dominio visual; solo las últimas capas se especializan en las categorías de ImageNet"
+      ],
+      "correct": 3,
+      "explanation": "Los filtros tipo Gabor y los detectores simples de texturas son las características que las primeras capas de una CNN aprenden en cualquier corpus de imágenes naturales. Reflejan las estadísticas de la luz, las sombras y los bordes que se mantienen en fotografía, imagenología médica, microscopía y datos satelitales. Las últimas capas se especializan de forma progresiva, y por eso el ajuste fino se concentra en los últimos bloques."
+    },
+    {
+      "stage": "post",
+      "question": "Al hacer ajuste fino de extremo a extremo con tasas de aprendizaje discriminativas, ¿por qué las primeras capas deberían recibir una LR menor que las últimas?",
+      "options": [
+        "Una LR más pequeña en las primeras capas acelera el entrenamiento",
+        "Las primeras capas tienen menos parámetros",
+        "Las primeras capas codifican características generales que quieres preservar; las últimas codifican características específicas de la tarea que deben cambiar; una LR menor en las primeras capas evita la deriva de las características y el olvido catastrófico",
+        "PyTorch requiere una LR por capa para que el resultado sea correcto"
+      ],
+      "correct": 2,
+      "explanation": "Las primeras capas ya codifican las primitivas visuales correctas; quieres actualizaciones pequeñas para que esas características se conserven. Las últimas capas necesitan moverse hacia la nueva tarea. Una sola tasa de aprendizaje para todo el modelo impone un compromiso que perjudica a ambos extremos. Las LR discriminativas permiten que cada etapa avance a su propio ritmo, que es el punto óptimo empírico para el ajuste fino."
+    },
+    {
+      "stage": "post",
+      "question": "Haces ajuste fino de una ResNet en un conjunto de datos médicos de 10 clases con 800 imágenes en escala de grises (replicadas a 3 canales). La precisión es del 10% (azar para 10 clases). ¿Cuál es la causa más probable?",
+      "options": [
+        "La ResNet no puede procesar entradas en escala de grises",
+        "Las estadísticas running de BatchNorm provienen de fotos RGB de ImageNet y no coinciden nada con la distribución médica en escala de grises, así que las primeras capas BN generan ruido que se propaga hacia adelante",
+        "800 imágenes son simplemente demasiado pocas para cualquier aprendizaje por transferencia",
+        "Usaste la función de pérdida incorrecta"
+      ],
+      "correct": 1,
+      "explanation": "BatchNorm conserva running_mean y running_var de ImageNet. En un conjunto de datos pequeño y con cambio de distribución, esos buffers nunca se adaptan lo suficiente durante un ajuste fino corto, y BN normaliza las activaciones con estadísticas incorrectas. Soluciones: congela las estadísticas de BN, cambia a GroupNorm o preentrena las estadísticas de BN con una pasada de warmup solo con BN sobre el conjunto de datos objetivo."
+    },
+    {
+      "stage": "post",
+      "question": "Comparas dos ejecuciones: (a) linear probe sobre un backbone de ImageNet congelado, 82% de precisión; (b) ajuste fino end-to-end, 78% de precisión. ¿Qué deberías concluir?",
+      "options": [
+        "El ajuste fino no sirve; entrega el linear probe",
+        "Un ajuste fino que termina por debajo del linear probe casi siempre es un bug de entrenamiento: LR demasiado alto, BN mal manejado o scheduler/optimizer mal configurado; diagnostica antes de concluir nada sobre la transferencia",
+        "El dataset es demasiado grande",
+        "Los pesos preentrenados son malos"
+      ],
+      "correct": 1,
+      "explanation": "El ajuste fino siempre debería igualar o superar al linear probe, ya que el linear probe es un caso especial de ajuste fino con LR del backbone = 0. Si el ajuste fino resulta peor, el pipeline está destruyendo activamente las características preentrenadas. La solución es bajar el LR del backbone, aplicar LRs discriminativos o congelar BN, no abandonar el ajuste fino."
+    }
+  ]
+}

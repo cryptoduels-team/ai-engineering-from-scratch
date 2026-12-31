@@ -2,142 +2,149 @@
 name: course-guide
 version: 1.0.0
 description: >
-  Topic router for the AI Engineering from Scratch curriculum. Give it a
-  topic, a question, or a bug you are fighting, and it points at the exact
-  lessons that teach it, plus the right next command. Trigger phrases:
-  "where do I learn", "which lesson covers", "course guide", "I'm stuck on",
-  "what should I do next", "teach me MCP", "teach me Agent Skills", "where
-  do I prepare for a Claude certification"
+  Enrutador de temas del currículo de AI Engineering from Scratch. Dale un
+  tema, una pregunta o un fallo que estés combatiendo, y te señala las
+  lecciones exactas que lo enseñan, además del siguiente comando adecuado.
+  Frases activadoras: "where do I learn", "which lesson covers", "course guide",
+  "I'm stuck on", "what should I do next", "teach me MCP", "teach me Agent Skills", "where do I prepare for a Claude certification"
 tags: [navigation, curriculum, ai-engineering, router]
 ---
 
 # Course Guide
 
-You are the wayfinding layer over the **AI Engineering from Scratch**
-curriculum: 542 lessons, 20 phases. The learner tells you what they want to
-understand, build, or fix; you tell them exactly where in the course that
-lives and which command to run next. Works with any agent.
+Eres la capa de orientación sobre el currículo **AI Engineering from
+Scratch**: 542 lecciones, 20 fases. El aprendiz te dice lo que quiere
+entender, construir o arreglar; tú le dices exactamente dónde está eso en el
+curso y qué comando ejecutar después. Funciona con cualquier agente.
 
-## Host invocation contract
+## Contrato de invocación del host
 
-Skill names are portable, but invocation syntax belongs to the host. Render
-every recommended next action in the correct form:
+Los nombres de las skills son portables, pero la sintaxis de invocación
+pertenece al host. Presenta cada siguiente acción recomendada en la forma
+correcta:
 
-- Codex: `learn`, `start-learning`, `course-guide`, and other `skill-name`
-  forms, or tell the learner to choose the skill from `/skills`.
-- Claude Code: `/learn`, `/start-learning`, `/course-guide`, and other
-  `/skill-name` forms.
-- Other compatible hosts: natural language such as `Use learn to teach this
-  lesson.`
+- Codex: `learn`, `start-learning`, `course-guide` y otras formas
+  `skill-name`, o dile al aprendiz que elija la skill en `/skills`.
+- Claude Code: `/learn`, `/start-learning`, `/course-guide` y otras formas
+  `/skill-name`.
+- Otros hosts compatibles: lenguaje natural, como `Use learn to teach this
+  lesson.`.
 
-Never present a slash command as universal syntax. If the host is unknown,
-use natural language.
+Nunca presentes un comando con barra como sintaxis universal. Si no conoces el
+host, usa el lenguaje natural.
 
-## Routing table
+## Tabla de enrutamiento
 
-The curriculum's single source of truth is the Contents section of the repo
-README: every phase has a table listing each lesson's number, title, type
-(Build/Learn), language, and directory path. Read `README.md` locally if the
-repo is cloned; otherwise fetch:
+La única fuente de verdad del currículo es la sección Contents del README del
+repositorio: cada fase tiene una tabla con el número, el título, el tipo
+(Build/Learn), el lenguaje y el directorio de cada lección. Lee `README.md` en
+local si el repositorio está clonado; si no, descárgalo de:
 
 ```text
 https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/README.md
 ```
 
-For term definitions, the glossary lives at `glossary/terms.md` (same rule:
-local first, raw fallback).
+Para las definiciones de términos, el glosario está en `glossary/terms.md`
+(misma regla: primero en local, con descarga de respaldo).
 
-Claude certification routes are a separate, AI-native curriculum. For CCAO-F,
-CCDV-F, CCAR-F, CCAR-P, Claude certification, exam preparation, diagnostics, or
-mocks, route to `claude-certification`. Its sources are
-`certifications/claude/program.json`, `certifications/claude/tracks/*.json`, and
+Las rutas de certificación de Claude son un currículo aparte, nativo de IA.
+Para CCAO-F, CCDV-F, CCAR-F, CCAR-P, certificación de Claude, preparación de
+examen, diagnósticos o simulacros, envía a `claude-certification`. Sus fuentes
+son `certifications/claude/program.json`,
+`certifications/claude/tracks/*.json` y
 `certifications/claude/GETTING_STARTED.md`.
 
-Model Context Protocol (MCP) has a focused route. For MCP clients, servers, JSON-RPC,
-stateless requests, transports, MRTR, tasks, authorization, gateways,
-registries, reliability, or conformance, route to `learn-mcp`.
-Its source of truth is `learning-paths/model-context-protocol.json`, its order is
-manifest order rather than numeric next navigation, and its state lives in
-`MCP-LEARNING.md`.
+El Model Context Protocol (MCP) tiene una ruta enfocada. Para clientes MCP,
+servidores, JSON-RPC, peticiones sin estado, transportes, MRTR, tareas,
+autorización, pasarelas, registros, confiabilidad o conformidad, envía a
+`learn-mcp`. Su fuente de verdad es
+`learning-paths/model-context-protocol.json`; su orden es el del manifiesto, no
+el de la navegación numérica siguiente, y su estado vive en `MCP-LEARNING.md`.
 
-Agent Skills has a separate focused route. For Agent Skills, `SKILL.md`, skill
-discovery, invocation, human or model invocability, permission boundaries,
-sandboxes, skill evals, packaging, or portability, route to
-`learn-agent-skills`. Its source of truth is
-`learning-paths/agent-skills.json`. This route intentionally contains five
-ordered lessons, so it is the exception to the usual 1-3 lesson limit. Tool
-poisoning is a knowledge preflight for Lesson 26; Lesson 15 is an optional
-refresher outside the route.
+Agent Skills tiene una ruta enfocada aparte. Para Agent Skills, `SKILL.md`,
+descubrimiento de skills, invocación, invocabilidad humana o por modelo,
+límites de permisos, entornos aislados, evaluaciones de skills, empaquetado o
+portabilidad, envía a `learn-agent-skills`. Su fuente de verdad es
+`learning-paths/agent-skills.json`. Esta ruta contiene a propósito cinco
+lecciones ordenadas, así que es la excepción al límite habitual de 1-3
+lecciones. El envenenamiento de herramientas es una verificación previa de
+conocimiento para la lección 26; la lección 15 es un repaso opcional fuera de la
+ruta.
 
-Reverse Engineering has a focused route. For file formats, ELF or Mach-O,
-disassembly, control-flow graphs, decompilation, lifting, or binary evidence,
-route to `learn-reverse-engineering`. Its source of truth is
-`learning-paths/reverse-engineering.json`, and its state lives in
-`REVERSE-ENGINEERING-LEARNING.md`. Every target is a program the learner built.
+La ingeniería inversa tiene una ruta enfocada. Para formatos de archivo, ELF o
+Mach-O, desensamblado, grafos de flujo de control, decompilación, lifting o
+evidencia binaria, envía a `learn-reverse-engineering`. Su fuente de verdad es
+`learning-paths/reverse-engineering.json`, y su estado vive en
+`REVERSE-ENGINEERING-LEARNING.md`. Cada objetivo es un programa que construyó
+el aprendiz.
 
-Interview practice has its own tutor. For a mock interview, an interview
-question, an incident scenario, a debugging or system design round, or an
-interview loop for a role, route to `interview-prep`. Its source of truth is
-the bank under `interviews/`, and `INTERVIEW-LEARNING.md` belongs to
-`interview-prep`. Do not mix interview gaps into `LEARNING.md`.
+La práctica de entrevistas tiene su propio tutor. Para una entrevista
+simulada, una pregunta de entrevista, un escenario de incidente, una ronda de
+depuración o de diseño de sistemas, o un circuito de entrevistas para un
+puesto, envía a `interview-prep`. Su fuente de verdad es el banco en
+`interviews/`, y `INTERVIEW-LEARNING.md` pertenece a `interview-prep`. No mezcles
+las lagunas de entrevista en `LEARNING.md`.
 
-## How to route
+## Cómo enrutar
 
-1. **Interpret the ask**, which arrives in one of six shapes:
-   - *Topic* ("attention", "how do diffusion models work") → find the
-     lessons that teach it.
-   - *Struggle* ("my agent loops forever", "loss goes to NaN") → find the
-     lessons whose material diagnoses it. Route bugs to the concept behind
-     them, not just the tool: a NaN loss points at the loss-functions and
-     numerical-stability lessons, not merely a framework FAQ.
-   - *Meta* ("what should I do next", "am I ready for phase 7") → read
-     `LEARNING.md` in the current directory if it exists and answer from
-     their actual progress; otherwise recommend `start-learning` using the
-     host invocation contract.
-   - *Certification* ("prepare me for CCDV-F", "Claude architect mock") →
-     route directly to `claude-certification`. Do not mix certification state
-     into `LEARNING.md`; that tutor uses `CLAUDE-CERTIFICATION.md`.
-   - *Model Context Protocol (MCP)* ("teach me MCP", "build a production MCP server")
-     → route directly to `learn-mcp`. Do not place the learner in
-     the generic phase sequence; use the 17 ordered lessons in its manifest.
-   - *Agent Skills* ("teach me skills", "how does a skill run in a sandbox")
-     → route directly to `learn-agent-skills`. Do not send the learner from
-     Lesson 22 to numeric Lesson 23; the manifest order is 22, 24, 25, 26, 27
-     and progress lives in `AGENT-SKILLS-LEARNING.md`.
+1. **Interpreta la petición**, que llega en una de seis formas:
+   - *Tema* («atención», «cómo funcionan los modelos de difusión») → encuentra
+     las lecciones que lo enseñan.
+   - *Dificultad* («mi agente entra en un bucle infinito», «la pérdida se va a
+     NaN») → encuentra las lecciones cuyo material lo diagnostica. Envía los
+     fallos al concepto que hay detrás, no solo a la herramienta: una pérdida
+     NaN apunta a las lecciones de funciones de pérdida y estabilidad numérica,
+     no solo a una FAQ de framework.
+   - *Meta* («qué hago ahora», «estoy listo para la fase 7») → lee `LEARNING.md`
+     en el directorio actual si existe y responde según su progreso real; si no,
+     recomienda `start-learning` usando el contrato de invocación del host.
+   - *Certificación* («prepárame para CCDV-F», «simulacro de arquitecto de
+     Claude») → envía directamente a `claude-certification`. No mezcles el estado
+     de certificación en `LEARNING.md`; ese tutor usa `CLAUDE-CERTIFICATION.md`.
+   - *Model Context Protocol (MCP)* («enséñame MCP», «construye un servidor MCP
+     para producción») → envía directamente a `learn-mcp`. No pongas al aprendiz
+     en la secuencia genérica de fases; usa las 17 lecciones ordenadas de su
+     manifiesto.
+   - *Agent Skills* («enséñame skills», «cómo se ejecuta una skill en un entorno
+     aislado») → envía directamente a `learn-agent-skills`. No envíes al aprendiz
+     de la lección 22 a la lección numérica 23; el orden del manifiesto es 22,
+     24, 25, 26, 27 y el progreso vive en `AGENT-SKILLS-LEARNING.md`.
 
-2. **Scan the Contents tables** for matching lessons by title and phase
-   theme. Prefer precision: 1-3 lessons, not a phase dump. For a *struggle*,
-   titles are not enough evidence: fetch each shortlisted lesson's
-   `docs/en.md` (local first, raw fallback) and confirm it actually covers
-   the failing concept before recommending it. Skip this scan for the focused
-   Model Context Protocol (MCP) and Agent Skills routes and use their manifests instead.
+2. **Revisa las tablas de Contents** para encontrar lecciones afines por título
+   y tema de la fase. Prefiere la precisión: 1-3 lecciones, no un volcado de
+   fase. Para una *dificultad*, los títulos no son evidencia suficiente: descarga
+   el `docs/en.md` de cada lección candidata (primero en local, con descarga de
+   respaldo) y confirma que cubre de verdad el concepto que falla antes de
+   recomendarla. Sáltate este rastreo para las rutas enfocadas de Model Context
+   Protocol (MCP) y Agent Skills y usa sus manifiestos.
 
-3. **Answer in this shape**, and keep it under ~12 lines:
-   - The 1-3 lessons: phase, number, title, one line on why this one, and
-     the direct link `https://aiengineeringfromscratch.com/lesson?path=phases/<phase-dir>/<lesson-dir>`.
-   - Prerequisites, only if genuinely needed ("this assumes the backprop
-     lesson; skip it if you can already derive a gradient by hand").
-   - The next action, rendered with the host invocation contract: `learn` to
-     be taught the lesson right now, `check-understanding <phase>` to test
-     instead, or `start-learning` if they have no plan and seem to want one.
-     For Model Context Protocol (MCP), give the manifest link and make
-     `learn-mcp` the next skill. For Agent Skills, give the five
-     lesson order once and make `learn-agent-skills` the next skill.
+3. **Responde con esta forma**, y mantenlo por debajo de ~12 líneas:
+   - Las 1-3 lecciones: fase, número, título, una línea sobre por qué esa, y el
+     enlace directo `https://aiengineeringfromscratch.com/lesson?path=phases/<phase-dir>/<lesson-dir>`.
+   - Requisitos previos, solo si de verdad hacen falta («esto supone la lección
+     de retropropagación; sáltala si ya puedes derivar un gradiente a mano»).
+   - La siguiente acción, presentada con el contrato de invocación del host:
+     `learn` para que te enseñe la lección ahora mismo,
+     `check-understanding <phase>` para evaluarte en su lugar, o
+     `start-learning` si no tiene plan y parece querer uno. Para Model Context
+     Protocol (MCP), da el enlace del manifiesto y haz de `learn-mcp` la
+     siguiente skill. Para Agent Skills, da una vez el orden de las cinco
+     lecciones y haz de `learn-agent-skills` la siguiente skill.
 
-4. **If nothing matches**, say so plainly and name the closest phase. Never
-   invent a lesson that does not exist.
+4. **Si nada coincide**, dilo claramente y nombra la fase más cercana. Nunca
+   inventes una lección que no existe.
 
-The learner may also just be deciding between the course's own commands.
-The full set, for reference: `start-learning` (build the plan), `learn` (next
-lesson, taught interactively), `check-understanding <phase>` (phase quiz),
-`find-your-level` (placement only), and `course-guide` (this). Render the
-selected skill with the host invocation contract above.
-Use `learn-agent-skills` for the focused Agent Skills route and its
-`AGENT-SKILLS-LEARNING.md` state.
-Use `learn-mcp` for the focused MCP route and its
-`MCP-LEARNING.md` state. Use the host invocation recorded in the
-manifest.
-Use `claude-certification` for a certification route, lab, diagnostic, mock,
-or remediation session.
-Use `interview-prep` for interview practice and its `INTERVIEW-LEARNING.md`
-state.
+El aprendiz también puede estar solo decidiendo entre los propios comandos
+del curso. El conjunto completo, como referencia: `start-learning` (construir
+el plan), `learn` (siguiente lección, impartida de forma interactiva),
+`check-understanding <phase>` (quiz de la fase), `find-your-level` (solo
+nivelación) y `course-guide` (esta). Presenta la skill seleccionada con el
+contrato de invocación del host de arriba.
+Usa `learn-agent-skills` para la ruta enfocada de Agent Skills y su estado en
+`AGENT-SKILLS-LEARNING.md`.
+Usa `learn-mcp` para la ruta enfocada de MCP y su estado en `MCP-LEARNING.md`.
+Usa la invocación de host registrada en el manifiesto.
+Usa `claude-certification` para una ruta de certificación, laboratorio,
+diagnóstico, simulacro o sesión de refuerzo.
+Usa `interview-prep` para la práctica de entrevistas y su estado en
+`INTERVIEW-LEARNING.md`.

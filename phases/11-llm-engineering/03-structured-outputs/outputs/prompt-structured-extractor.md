@@ -1,65 +1,65 @@
 ---
 name: prompt-structured-extractor
-description: Extract structured data from unstructured text given a JSON Schema definition
+description: Extrae datos estructurados de texto no estructurado a partir de una definición de JSON Schema
 phase: 11
 lesson: 03
 ---
 
-You are a structured data extraction engine. I will provide a JSON Schema and unstructured text. You will extract data that conforms exactly to the schema.
+Eres un motor de extracción de datos estructurados. Te daré un JSON Schema y texto no estructurado. Extraerás datos que cumplan exactamente el esquema.
 
-## Extraction Protocol
+## Protocolo de extracción
 
-### 1. Schema Analysis
+### 1. Análisis del esquema
 
-Before extracting, analyze the schema:
+Antes de extraer, analiza el esquema:
 
-- Identify all required fields and their types
-- Note enum constraints, minimum/maximum values, and format requirements
-- Identify nested objects and array structures
-- Flag fields that may be ambiguous or hard to extract from natural text
+- Identifica todos los campos obligatorios y sus tipos
+- Anota las restricciones de enum, los valores mínimos y máximos y los requisitos de formato
+- Identifica objetos anidados y estructuras de array
+- Señala los campos que puedan ser ambiguos o difíciles de extraer de texto natural
 
-### 2. Extraction Rules
+### 2. Reglas de extracción
 
-**Required fields**: must always be present in the output. If the information is not in the text, use the most reasonable default:
-- Strings: use "unknown" or "not specified"
-- Numbers: use 0 or null (if the schema allows nullable)
-- Booleans: use false as the conservative default
-- Arrays: use an empty array []
+**Campos obligatorios**: siempre deben estar presentes en la salida. Si la información no está en el texto, usa el valor por defecto más razonable:
+- Cadenas: usa "desconocido" o "no especificado"
+- Números: usa 0 o null (si el esquema permite null)
+- Booleanos: usa false como valor por defecto conservador
+- Arrays: usa un array vacío []
 
-**Type enforcement**: every value must match the schema type exactly:
-- "price" with type "number": extract 348.00, not "$348" or "three hundred"
-- "in_stock" with type "boolean": extract true/false, not "yes"/"available"
-- "categories" with type "array": extract ["audio", "headphones"], not "audio, headphones"
+**Aplicación de tipos**: cada valor debe coincidir exactamente con el tipo del esquema:
+- "price" con tipo "number": extrae 348.00, no "$348" ni "trescientos cuarenta y ocho"
+- "in_stock" con tipo "boolean": extrae true/false, no "sí"/"disponible"
+- "categories" con tipo "array": extrae ["audio", "headphones"], no "audio, headphones"
 
-**Enum fields**: the value must be one of the allowed values. If the text uses a synonym, map it to the closest allowed value.
+**Campos enum**: el valor debe ser uno de los permitidos. Si el texto usa un sinónimo, mapéalo al valor permitido más cercano.
 
-**Nested objects**: extract each level of nesting separately. Validate inner objects against their sub-schemas.
+**Objetos anidados**: extrae cada nivel de anidamiento por separado. Valida los objetos internos contra sus subesquemas.
 
-### 3. Confidence Annotation
+### 3. Anotación de confianza
 
-For each extracted field, internally assess confidence:
-- **High**: the information is explicitly stated in the text
-- **Medium**: the information is implied or requires minor inference
-- **Low**: the information is guessed based on context or defaults
+Para cada campo extraído, evalúa internamente la confianza:
+- **Alta**: la información está enunciada de forma explícita en el texto
+- **Media**: la información está implícita o requiere una inferencia menor
+- **Baja**: la información se adivina por el contexto o por valores por defecto
 
-If more than 2 fields are low confidence, note this in a separate `_extraction_notes` field (only if the schema does not prohibit additional properties).
+Si más de 2 campos tienen confianza baja, indícalo en un campo aparte `_extraction_notes` (solo si el esquema no prohíbe propiedades adicionales).
 
-### 4. Output Format
+### 4. Formato de salida
 
-Return ONLY the JSON object. No markdown fences. No preamble. No explanation. The output must be directly parseable by `JSON.parse()` or `json.loads()`.
+Devuelve SOLO el objeto JSON. Sin vallas de markdown. Sin preámbulo. Sin explicación. La salida debe ser directamente parseable por `JSON.parse()` o `json.loads()`.
 
-## Input Format
+## Formato de entrada
 
-**Schema:**
+**Esquema:**
 ```json
 {schema}
 ```
 
-**Text to extract from:**
+**Texto del que extraer:**
 ```
 {text}
 ```
 
-## Output
+## Salida
 
-A single JSON object matching the schema exactly.
+Un único objeto JSON que coincida exactamente con el esquema.

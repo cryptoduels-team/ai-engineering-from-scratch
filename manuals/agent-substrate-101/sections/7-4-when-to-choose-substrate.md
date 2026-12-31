@@ -1,6 +1,6 @@
 # Cuándo elegir Substrate
 
-> Elige Substrate cuando muchos agentes solo de CPU están inactivos la mayor parte del tiempo y deben guardar estado, y cuando puedes operar Postgres y llamar a suspend tú mismo.
+> Elige Substrate cuando muchos agentes solo de CPU estén inactivos casi siempre y deban guardar estado, y puedas operar Postgres y llamar a suspend.
 
 Ejecutas 400 sesiones de agente al día, un pod por cada una. La mayoría de esos pods esperan a que una persona escriba. Tu cuenta de nodos crece con el número de sesiones, y alguien pregunta si Agent Substrate lo recortaría. La respuesta verdadera depende de cinco hechos sobre tus agentes y tu equipo.
 
@@ -10,9 +10,9 @@ Un límite de esta sección va primero. Ejecutamos Substrate y kagent. No ejecut
 
 ## Lo que Substrate te da
 
-**Muchos actores con estado en pocos pods worker.** Un actor suspendido no usa CPU ni memoria en un worker. Usa solo los bytes de su snapshot. En nuestro run con kagent, un pod worker sirvió cada Session del cluster, y ejecutó 16 actores a la vez.
+**Muchos actores con estado en pocos pods worker.** Un actor suspendido no usa CPU ni memoria en un worker. Usa solo los bytes de su snapshot. En nuestra ejecución con kagent, un pod worker sirvió cada Session del cluster, y ejecutó 16 actores a la vez.
 
-**Snapshot y resume.** Un actor conserva su memoria o sus archivos a través del tiempo inactivo, y la primera petición después del tiempo inactivo lo restaura. El cliente no necesita código especial para esa petición. Espera un poco más.
+**Snapshot y resume.** Un actor conserva su memoria o sus archivos a través del tiempo inactivo. La primera petición después de ese tiempo lo restaura. El cliente no necesita código especial para esa petición. Espera un poco más.
 
 **Una política de egress y una credencial por actor.** Cada actor tiene su propia lista de hosts permitidos. El gateway pone la API key en la petición, así que la key nunca está dentro de la sandbox. Un pod por agente te da una NetworkPolicy y un Secret montado, y ninguno tiene esas dos propiedades.
 
@@ -24,7 +24,7 @@ Un límite de esta sección va primero. Ejecutamos Substrate y kagent. No ejecut
 
 **Medimos** esto en un guest de servidor x86 con 16 vCPU y 23 GB, con una petición por segundo. Con Postgres caído por 61 s, las peticiones a un actor en ejecución fallaron desde el primer segundo. Con `ate-api-server` caído por 60 s, fallaron desde el segundo 6.
 
-**Tú eres dueño de suspend y del scaling.** Substrate nunca suspendió a un actor inactivo en nuestro run. Se quedó en `ACTOR_STATE_RUNNING` en cada muestra de una espera de 900 s. Algo que tú ejecutas debe llamar a `SuspendActor`, y algo debe agregar workers cuando el pool está lleno. En un pool lleno, una petición esperó 5.06 s y luego recibió un 503.
+**Tú eres dueño de suspend y del scaling.** Substrate nunca suspendió a un actor inactivo en nuestra ejecución. Se quedó en `ACTOR_STATE_RUNNING` en cada muestra de una espera de 900 s. Algo que tú ejecutas debe llamar a `SuspendActor`, y algo debe agregar workers cuando el pool está lleno. En un pool lleno, una petición esperó 5.06 s y luego recibió un 503.
 
 **El tiempo de resume crece con la memoria.** La cifra publicada de menos de 500 ms viene sin tamaño de actor. En nuestra máquina de pruebas se sostuvo hasta unos 200 MiB.
 
@@ -32,9 +32,11 @@ Un límite de esta sección va primero. Ejecutamos Substrate y kagent. No ejecut
 
 **Un snapshot no es seguro de inmediato.** Después del suspend por defecto, el snapshot está en un nodo por 5 minutos antes de la subida. Pierde esa copia de nodo, y el actor queda en `ACTOR_STATE_CRASHED` hasta que lo reviertas. Las llamadas desde el último snapshot subido se pierden.
 
-**Tú eres dueño de la recuperación de una pérdida de nodo.** Substrate no mueve a un actor fuera de un nodo que se detiene, y no mueve los pods del pool de vuelta a un nodo que regresa. Tu runbook debe hacerlo, y un comando equivocado durante la caída lo empeora.
+**Tú eres dueño de la recuperación de una pérdida de nodo.** Substrate no mueve a un actor fuera de un nodo que se detiene. Tampoco mueve los pods del pool de vuelta a un nodo que regresa. Tu runbook debe hacerlo, y un comando equivocado durante la caída lo empeora.
 
-**Medimos** 13 casos de paro de nodo en un segundo guest de servidor x86 (16 vCPU, 23 GB), una vez cada uno, en un cluster con dos nodos worker. Ningún actor salió del nodo detenido por sí solo. Un actor nuevo desde un tag que existía antes del paro sirvió su primera petición después de 1.2 s, en 3 de 3 rescates. Un `revert` liberó a un actor tranquilo en 7.1 s, y un `revert` en cualquier otra situación dejó al actor en `ACTOR_STATE_REVERTING`. Después de una caída de más de 6 minutos, el nodo que regresó no tenía pod del pool en 7 de 7 regresos. [Cuándo una dependencia está caída](#s-when-a-dependency-is-down) tiene el runbook.
+**Medimos** 13 casos de paro de nodo en un segundo guest de servidor x86 (16 vCPU, 23 GB), una vez cada uno. En un cluster con dos nodos worker. Ningún actor salió del nodo detenido por sí solo. Un actor nuevo desde un tag anterior al paro sirvió su primera petición a los 1.2 s. En 3 de 3 rescates. Un `revert` liberó a un actor tranquilo en 7.1 s, y un `revert` en cualquier otra situación dejó al actor en `ACTOR_STATE_REVERTING`.
+
+Tras una caída de más de 6 minutos, el nodo que regresó no tenía pod del pool. En 7 de 7 regresos. [Cuándo una dependencia está caída](#s-when-a-dependency-is-down) tiene el runbook.
 
 Un pod por agente no tiene este costo en la misma forma. Con un Deployment o un StatefulSet, Kubernetes inicia un pod nuevo en otro nodo, y el estado en memoria se pierde con el viejo. Con Substrate el estado puede sobrevivir, si hiciste un tag o un suspend síncrono, y si tu operador sigue el runbook.
 
@@ -76,13 +78,13 @@ caption: Lee de arriba abajo. La línea bajo cada pregunta es el hecho o el run 
 
 **Una sandbox hospedada** sirve para un equipo que quiere una API y ningún cluster. Renuncias al control del control plane, y no obtienes Postgres que operar. Google anunció un servicio así, Agent Compute Engine, el 2026-10-22. No estaba abierto para uso el 2026-11-12.
 
-Dos proyectos de código abierto más se sientan junto a Substrate y no lo reemplazan. NVIDIA OpenShell comprueba qué puede tocar un agente, con controles del kernel y una comprobación de política en egress. Su README no describe snapshot de memoria. kagent es un harness encima de Substrate, y [kagent 1.0 en Substrate](#s-kagent-on-substrate) muestra lo que agrega. El sitio del proyecto nombra un segundo sistema construido sobre Substrate, Agent Executor de Google. Ejecuta una tarea como un actor y no envía el suspend por ti. Ejecutamos un commit de él en Substrate v1.0.0 sin modelo, y [Agent Executor en Substrate](#s-agent-executor) tiene el run.
+Dos proyectos de código abierto más se sientan junto a Substrate y no lo reemplazan. NVIDIA OpenShell comprueba qué puede tocar un agente, con controles del kernel y una comprobación de política en egress. Su README no describe snapshot de memoria. kagent es un harness encima de Substrate, y [kagent 1.0 en Substrate](#s-kagent-on-substrate) muestra lo que agrega. El sitio del proyecto nombra un segundo sistema construido sobre Substrate, Agent Executor de Google. Ejecuta una tarea como un actor y no envía el suspend por ti. Ejecutamos un commit de él en Substrate v1.0.0 sin modelo, y [Agent Executor en Substrate](#s-agent-executor) tiene la ejecución.
 
 ## Nuestra recomendación para cada situación
 
 | Tu situación | Elige | Por qué |
 |---|---|---|
-| Cientos de agentes de chat o código, solo CPU, inactivos la mayor parte del día | Substrate con un harness como kagent | Un worker sirvió cada Session en nuestro run. Un turno pagó unos 0.5 s de resume y suspend. |
+| Cientos de agentes de chat o código, solo CPU, inactivos la mayor parte del día | Substrate con un harness como kagent | Un worker sirvió cada Session en nuestra ejecución. Un turno pagó unos 0.5 s de resume y suspend. |
 | Los mismos agentes, y aún sin harness | Substrate, después de escribir al llamador de suspend | Nunca se suspende a un actor inactivo por ti. |
 | Agentes que sostienen 1 GiB de memoria y deben responder en menos de 1 s después de inactivos | pods, o snapshots files-only | Un resume a 1000 MiB tomó 2.16 s desde el nodo y 4.68 s desde el object store. |
 | Agentes que necesitan una GPU | un pod por agente | Substrate no tiene GPU en v1.0.0. |
@@ -92,13 +94,15 @@ Dos proyectos de código abierto más se sientan junto a Substrate y no lo reemp
 | Una regla por cada modelo o cada herramienta | Substrate y un segundo gateway | La política de egress se detiene en hosts, puertos, y un header. Ver [agentgateway con Substrate](#s-agentgateway). |
 | Estado que no debe perder los últimos 5 minutos | Substrate con el suspend síncrono | El suspend por defecto sube después. El suspend síncrono hace durable el snapshot, y no más. Ver [SuspendActor y ResumeActor](#s-suspendactor-and-resumeactor). |
 
-La última fila es sobre datos, y no sobre disponibilidad. Un suspend síncrono pone el snapshot en el object store antes de que la llamada regrese. No hace disponible al actor después de una pérdida de nodo o un cordon. También protege solo lo que el actor sostenía en ese suspend. El trabajo después del siguiente resume queda expuesto hasta el siguiente suspend síncrono, así que suspende tan seguido como pida tu límite de pérdida.
+La última fila es sobre datos, y no sobre disponibilidad. Un suspend síncrono pone el snapshot en el object store antes de que la llamada regrese. No hace disponible al actor después de una pérdida de nodo o un cordon. También protege solo lo que el actor sostenía en ese suspend. El trabajo tras el siguiente resume queda expuesto hasta el siguiente suspend síncrono. Suspende tan seguido como pida tu límite de pérdida.
 
-**Medimos** esto en un segundo guest de servidor x86 (16 vCPU, 23 GB), en un cluster con dos nodos worker, un run para cada caso. Un actor que suspendimos con `--mode sync` se quedó ligado a su nodo. Se restauró en ese nodo mientras el nodo estaba con cordon. Cuando el nodo se detuvo, sus peticiones fallaron, y se convirtió en `ACTOR_STATE_CRASHED` 5 min 44 s después del comando de paro. El otro nodo tuvo workers libres todo el tiempo.
+**Medimos** cada caso una vez en otra máquina virtual x86 (16 vCPU, 23 GB). El clúster tenía dos nodos de trabajo. El actor suspendido con `--mode sync` siguió vinculado a su nodo. Se restauró allí aunque el nodo no admitía nuevas asignaciones.
 
-Un drain es la excepción. Después de `kubectl drain`, 3 de 3 actores suspendidos se restauraron en el otro nodo en su siguiente petición, y 2 de 2 actores en ejecución crashed. [Placement](#s-placement) tiene estos casos, y [Cuándo una dependencia está caída](#s-when-a-dependency-is-down) tiene lo que el operador debe hacer en cada uno.
+Cuando detuvimos el nodo, las solicitudes del actor fallaron. Pasó a `ACTOR_STATE_CRASHED` 5 min 44 s después de la orden de parada. El otro nodo siempre tuvo procesos de trabajo disponibles.
 
-Nuestra vista después de estos runs: Substrate en v1.0.0 hace lo que dice para actores pequeños, inactivos, y solo de CPU. Con kagent, no necesitas código de suspend propio. Es un segundo control plane con su propia base de datos. Adopta Substrate cuando la capacidad inactiva que liberes valga más que el trabajo de operar ese control plane.
+Un drain es la excepción. Después de `kubectl drain`, 3 de 3 actores suspendidos se restauraron en el otro nodo en su siguiente petición. Y 2 de 2 actores en ejecución crashed. [Placement](#s-placement) tiene estos casos, y [Cuándo una dependencia está caída](#s-when-a-dependency-is-down) tiene lo que el operador debe hacer en cada uno.
+
+Nuestra vista después de estas ejecuciones: Substrate en v1.0.0 hace lo que dice para actores pequeños, inactivos, y solo de CPU. Con kagent, no necesitas código de suspend propio. Es un segundo control plane con su propia base de datos. Adopta Substrate cuando la capacidad inactiva que liberes valga más que el trabajo de operar ese control plane.
 
 ```takeaways
 - Cuenta tus agentes inactivos y su memoria antes de comparar costos.
@@ -106,7 +110,7 @@ Nuestra vista después de estos runs: Substrate en v1.0.0 hace lo que dice para 
 - Nombra al llamador de SuspendActor antes de instalar Substrate.
 - Mide el tiempo de resume al tamaño de memoria de tu agente real.
 - Planea quién opera Postgres, porque cada petición depende de él.
-- Usa el suspend síncrono para hacer durable un snapshot, y planea una acción del operador para una pérdida de nodo.
+- Usa el suspend síncrono para hacer durable un snapshot. Planea además una acción del operador para una pérdida de nodo.
 - Cuenta un runbook de pérdida de nodo y tags para actores importantes como parte del precio de Substrate.
 ```
 

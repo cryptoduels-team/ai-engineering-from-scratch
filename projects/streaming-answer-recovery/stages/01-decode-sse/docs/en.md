@@ -1,42 +1,42 @@
-# Decode chunked bytes into complete events
+# Reconstruye eventos completos a partir de fragmentos de bytes
 
-> Let UTF-8 and SSE framing survive arbitrary transport boundaries.
+> Haz que el encuadre UTF-8 y SSE sobreviva a cualquier frontera del transporte.
 
-**Type:** Build
-**Languages:** TypeScript, Go
-**Stage:** 1 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** TypeScript, Go
+**Etapa:** 1 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Build an incremental UTF-8 decoder and line parser. Handle LF, CRLF and CR, even when the separator or multibyte character spans chunks. A blank line dispatches data; EOF by itself does not. Comments are ignored. Multiple data fields join with a newline.
+Construye un decodificador UTF-8 incremental y un analizador de líneas. Maneja LF, CRLF y CR, incluso cuando el separador o un carácter multibyte queda partido entre trozos. Una línea en blanco despacha los datos; EOF por sí solo no lo hace. Los comentarios se ignoran. Varios campos de datos se unen con un salto de línea.
 
-## Worked example
+## Ejemplo resuelto
 
-Split the two bytes of é across pushes. No replacement character should appear. `id: 1`, `data: Caf` and a blank line dispatch one event. An event without a new id inherits the previous id; an empty id resets it.
+Divide los dos bytes de é entre varias llamadas. No debe aparecer ningún carácter de reemplazo. `id: 1`, `data: Caf` y una línea en blanco despachan un evento. Un evento sin id nuevo hereda el id anterior; un id vacío lo reinicia.
 
 ```figure
 pj-streaming-answer-recovery-1
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`new SSEDecoder().push(bytes:Uint8Array,final=false):Event[]`, where Event is `{id,event,data}`. Default event type is message. Ignore id values containing NUL. Final flush rejects truncated UTF-8 and discards un-dispatched data. This subset ignores retry fields.
+`new SSEDecoder().push(bytes:Uint8Array,final=false):Event[]`, donde Event es `{id,event,data}`. El tipo de evento predeterminado es message. Ignora los valores de id que contienen NUL. El volcado final rechaza el UTF-8 truncado y descarta los datos sin despachar. Este subconjunto ignora los campos retry.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada malformada antes de producir un artefacto parcial. Las pruebas incluyen registros retenidos, separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py streaming-answer-recovery --init /tmp/streaming-answer-recovery-work
 python3 scripts/project_test.py streaming-answer-recovery --stage 1 --path /tmp/streaming-answer-recovery-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del arranque de la primera etapa; las notas de arranque de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo de aprendizaje. Cuando apruebes la etapa, ejecuta el comando del README con tu propia entrada.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Try a trailing data line without a blank line. Explain why prematurely dispatching it can display incomplete JSON.
+Prueba una línea de datos final sin línea en blanco. Explica por qué despacharla antes de tiempo puede mostrar JSON incompleto.
 
-[WHATWG server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html).
+[Eventos enviados por el servidor de WHATWG](https://html.spec.whatwg.org/multipage/server-sent-events.html).

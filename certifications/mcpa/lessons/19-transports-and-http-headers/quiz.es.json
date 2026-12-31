@@ -16,7 +16,7 @@
     },
     {
       "stage": "check",
-      "question": "Un gateway reenvía una petición tools/call cuyo encabezado MCP-Protocol-Version no se ajusta a la versión de protocolo que lleva el _meta del cuerpo de la petición. ¿Qué debe hacer el servidor?",
+      "question": "Una pasarela reenvía una petición tools/call cuyo encabezado MCP-Protocol-Version no se ajusta a la versión de protocolo que lleva el _meta del cuerpo de la petición. ¿Qué debe hacer el servidor?",
       "options": [
         "Rechazarla con HTTP 400 y un error JSON-RPC HeaderMismatch.",
         "Acunar un Mcp-Session-Id nuevo para la petición y continuar procesando con normalidad.",
@@ -28,7 +28,7 @@
     },
     {
       "stage": "check",
-      "question": "El inputSchema de una tool marca su parámetro region con x-mcp-header fijado a Region, y el argumento de la llamada para region es el valor ASCII simple us-west1. ¿Qué debe contener el encabezado Mcp-Param-Region?",
+      "question": "El inputSchema de una herramienta marca su parámetro region con x-mcp-header fijado a Region, y el argumento de la llamada para region es el valor ASCII simple us-west1. ¿Qué debe contener el encabezado Mcp-Param-Region?",
       "options": [
         "Nada en absoluto, porque x-mcp-header solo se aplica al encabezado Mcp-Name.",
         "El valor simple us-west1, sin cambios, porque no necesita codificación base64 con centinela.",
@@ -55,12 +55,12 @@
       "question": "Un cliente envía un GET HTTP al endpoint MCP esperando que se abra el antiguo stream de eventos independiente. ¿Cómo responde un servidor moderno de 2026-07-28?",
       "options": [
         "Con 404 Not Found, porque GET nunca formó parte de ningún transporte MCP.",
-        "Abriendo un stream SSE y enviando un evento endpoint, como antes.",
+        "Abriendo un flujo SSE y enviando un evento endpoint, como antes.",
         "Acunando un Mcp-Session-Id nuevo e iniciando una sesión nueva para él.",
-        "Con 405 Method Not Allowed, porque el endpoint moderno solo acepta POST."
+        "Con 405 Method Not Allowed, porque el punto de acceso moderno solo acepta POST."
       ],
       "correct": 3,
-      "explanation": "El transporte Streamable HTTP de 2026-07-28 eliminó el stream GET independiente y las sesiones de protocolo; un servidor moderno responde a un GET o DELETE en el endpoint MCP con 405 Method Not Allowed en vez de abrir el obsoleto stream de eventos HTTP+SSE."
+      "explanation": "El transporte Streamable HTTP de 2026-07-28 eliminó el flujo GET independiente y las sesiones de protocolo; un servidor moderno responde a un GET o DELETE en el punto de acceso MCP con 405 Method Not Allowed en vez de abrir el obsoleto stream de eventos HTTP+SSE."
     },
     {
       "stage": "post",

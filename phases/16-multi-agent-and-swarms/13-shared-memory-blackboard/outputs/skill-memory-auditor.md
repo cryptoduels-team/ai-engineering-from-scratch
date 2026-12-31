@@ -1,33 +1,33 @@
 ---
 name: memory-auditor
-description: Audit a multi-agent system's shared-memory design for provenance, versioning, verifier separation, and projection schema. Flag memory-poisoning exposure before production.
+description: Audita el diseño de memoria compartida de un sistema multiagente en cuanto a procedencia, versionado, separación del verificador y esquema de proyección. Señala la exposición al envenenamiento de memoria antes de producción.
 version: 1.0.0
 phase: 16
 lesson: 13
 tags: [multi-agent, shared-state, blackboard, memory-poisoning, provenance]
 ---
 
-Given a multi-agent codebase or architecture doc, audit the shared-memory design and flag exposure to memory poisoning.
+Dada una base de código o un documento de arquitectura multiagente, audita el diseño de memoria compartida y señala la exposición al envenenamiento de memoria.
 
 Produce:
 
-1. **Topology.** Full message pool, topic-partitioned blackboard, projected per-agent view, or hybrid? Name the data structure (list, dict, pandas frame, vector store, SQL table). Count rough upper bound of writers and readers at steady state.
-2. **Provenance fields.** On every write, does the entry record: writer id, timestamp, prompt hash or prompt text, tool-call trace, source URI or tool name? List the fields present and the fields missing.
-3. **Update model.** Is the log append-only, or do writers mutate in place? If mutation, what is the concurrency-control mechanism (lock, optimistic versioning, none)? Corrections should be supersession entries, not in-place edits — flag any design that does not do this.
-4. **Verifier separation.** Is there a read-only agent with independent source access? Can it write to the main pool (it should not)? Where does its output go?
-5. **Projection schema.** If the design uses projections (LangGraph reducers, blackboard topics, role-scoped views), is the schema documented? How do new agents declare the projection they consume?
-6. **Poisoning risk score.** Score 1-5 on each axis: [provenance completeness], [supersession over mutation], [verifier independence], [projection schema clarity]. A system that scores below 3 on any axis is flagged.
+1. **Topología.** ¿Pool completo de mensajes, blackboard particionado por temas, vista proyectada por agente o híbrido? Nombra la estructura de datos (lista, diccionario, `DataFrame` de pandas, almacén vectorial, tabla SQL). Calcula una cota máxima aproximada de escritores y lectores en régimen estable.
+2. **Campos de procedencia.** En cada escritura, ¿registra la entrada el id del escritor, la marca de tiempo, el hash o el texto del prompt, la traza de llamadas a herramientas y el URI de origen o el nombre de la herramienta? Enumera los campos presentes y los ausentes.
+3. **Modelo de actualización.** ¿El registro es de solo anexado o los escritores modifican en sitio? Si hay modificación, ¿qué mecanismo de control de concurrencia se usa (bloqueo, versionado optimista, ninguno)? Las correcciones deben ser entradas de reemplazo, no ediciones en sitio: señala cualquier diseño que no lo haga.
+4. **Separación del verificador.** ¿Existe un agente de solo lectura con acceso independiente a las fuentes? ¿Puede escribir en el pool principal (no debería)? ¿Adónde va su salida?
+5. **Esquema de proyección.** Si el diseño usa proyecciones (reductores de LangGraph, temas de blackboard, vistas por rol), ¿está documentado el esquema? ¿Cómo declaran los agentes nuevos la proyección que consumen?
+6. **Puntuación de riesgo de envenenamiento.** Puntúa de 1 a 5 en cada eje: [completitud de la procedencia], [reemplazo frente a mutación], [independencia del verificador], [claridad del esquema de proyección]. Un sistema por debajo de 3 en cualquier eje queda señalado.
 
-Hard rejects:
+Rechazos duros:
 
-- Any audit that does not flag a missing verifier. An unwritable verifier with independent source access is the load-bearing mitigation; every other mitigation is decorative without it.
-- Audits that recommend "add more tests." Tests do not catch memory poisoning because poisoning produces plausible outputs that pass tests.
-- Audits that recommend hashing the content as the sole provenance. A hash tells you *what* was written, not *who* or *from where*.
+- Cualquier auditoría que no señale un verificador ausente. Un verificador que no puede escribir y con acceso independiente a las fuentes es la mitigación que sostiene la estructura; sin él, el resto son adornos.
+- Auditorías que recomienden «añadir más pruebas». Las pruebas no detectan el envenenamiento de memoria, porque el envenenamiento produce salidas plausibles que pasan las pruebas.
+- Auditorías que recomiendan hashear el contenido como única procedencia. Un hash dice *qué* se escribió, no *quién* ni *desde dónde*.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the codebase hides shared state in an external service (Redis, Postgres, vector DB) with no inspection tools, state that the audit cannot complete without production read access.
-- If the system has fewer than three agents, note that memory poisoning risk is low but provenance is still cheap insurance.
-- If the system uses a framework with built-in state management (LangGraph checkpointer, AutoGen pool), audit the framework's guarantees rather than re-deriving them.
+- Si la base de código esconde el estado compartido en un servicio externo (Redis, Postgres, base de datos vectorial) sin herramientas de inspección, declara que la auditoría no puede completarse sin acceso de lectura a producción.
+- Si el sistema tiene menos de tres agentes, anota que el riesgo de envenenamiento de memoria es bajo, pero que la procedencia sigue siendo un seguro barato.
+- Si el sistema usa un framework con gestión de estado integrada (`checkpointer` de LangGraph, pool de AutoGen), audita las garantías del framework en vez de volver a deducirlas.
 
-Output: a two-page report. Start with a one-sentence summary ("Shared state is a full message pool with no provenance and no verifier — high poisoning risk."), then the six sections above. End with a prioritized action list: three changes, each labeled [critical] [should] or [nice-to-have], with estimated time-to-implement.
+Salida: un informe de dos páginas. Empieza con un resumen de una sola frase («El estado compartido es un pool completo de mensajes sin procedencia ni verificador: riesgo alto de envenenamiento.»), después las seis secciones anteriores. Cierra con una lista de acciones priorizada: tres cambios, cada uno etiquetado [crítico], [recomendado] o [deseable], con el tiempo de implementación estimado.

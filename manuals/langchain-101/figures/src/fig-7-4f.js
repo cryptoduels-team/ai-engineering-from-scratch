@@ -31,13 +31,13 @@ const m8 = cell('qwen3:8b', 'ptc');
 
 module.exports = figure('fig-7-4f', {
   height: Y0 + nRows * RH + MODELS.length * 30 + 76,
-  title: 'Conteos de pass con y sin la eval tool, cuatro modelos en 39 tasks',
-  desc: `Barras del pass rate en las 39 tasks de chain y sql para un loop plain, un deep agent, y un deep agent con la eval tool, en Qwen3 8B, Qwen3 14B, gpt-oss 20B y Claude Haiku 5.5. Haiku pasó ${hay.pass} de ${hay.n} con la eval tool y ${hayN.pass} de ${hayN.n} cuando el prompt la pedía, y Qwen3 8B pasó ${m8.pass} de ${m8.n} con la eval tool. Las columnas dan model calls, prompt tokens en miles, y los segundos medianos por task.`,
+  title: 'Conteos de aprobaciones con y sin la eval tool, cuatro modelos en 39 tareas',
+  desc: `Barras de la tasa de aprobación en las 39 tareas de chain y sql para un bucle plano, un deep agent, y un deep agent con la herramienta eval, en Qwen3 8B, Qwen3 14B, gpt-oss 20B y Claude Haiku 5.5. Haiku pasó ${hay.pass} de ${hay.n} con la herramienta eval y ${hayN.pass} de ${hayN.n} cuando el prompt la pedía, y Qwen3 8B pasó ${m8.pass} de ${m8.n} con la herramienta eval. Las columnas dan llamadas al modelo, tokens de prompt en miles, y los segundos medianos por tarea.`,
 }, f => {
-  f.kicker(20, 22, 'pass de tasks');
-  f.kicker(400, 22, 'calls', { anchor: 'end' });
+  f.kicker(20, 22, 'aprobaciones de tareas');
+  f.kicker(400, 22, 'llamadas', { anchor: 'end' });
   f.kicker(496, 22, 'prompt', { anchor: 'end' });
-  f.kicker(596, 22, 'seg/task', { anchor: 'end' });
+  f.kicker(596, 22, 'seg/tarea', { anchor: 'end' });
   f.rule(20, 32, 620, 32, { hue: 'ink-mute' });
   let y = Y0;
   rows.forEach(([m, name, arms], g) => {
@@ -58,7 +58,7 @@ module.exports = figure('fig-7-4f', {
     y += 10;
   });
   f.beat(0);
-  f.text(20, y + 6, 'Filas de 12 tasks: las tasks de chain y sql del subconjunto de 30 tasks.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, y + 22, `Ningún modelo local llamó a eval. Haiku la usó en ${hayN.eval_runs} de ${hayN.n} runs con nudge.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 6, 'Filas de 12 tareas: las tareas de chain y sql del subconjunto de 30 tareas.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 22, `Ningún modelo local llamó a eval. Haiku la usó en ${hayN.eval_runs} de ${hayN.n} ejecuciones con nudge.`, { size: 11, serif: true, hue: 'ink-soft' });
   f.text(20, y + 38, 'Los segundos locales vienen de un Mac que corría otra carga.', { size: 11, serif: true, hue: 'ink-soft' });
 });

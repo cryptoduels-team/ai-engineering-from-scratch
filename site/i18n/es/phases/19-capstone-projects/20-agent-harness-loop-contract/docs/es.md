@@ -1,15 +1,15 @@
-# Contrato del bucle del harness del agente
+# Contrato del bucle de ejecución del agente
 
 > El harness es el agente. El modelo es un coprocesador. Esta lección congela el contrato del bucle al que puedes conectar cualquier modelo.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13 lecciones 01-07, Fase 14 lección 01
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 lecciones 01-07, Fase 14 lección 01
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Especificar el bucle del harness de un agente como una máquina de estados determinista con transiciones explícitas.
-- Implementar diez temas de hooks de ciclo de vida en los que los operadores conectan políticas, telemetría y guardrails.
+- Implementar diez temas de hooks de ciclo de vida en los que los operadores conectan políticas, telemetría y salvaguardas.
 - Definir dos pull points en los que el bucle devuelve el control al llamador y se reanuda con una entrada nueva.
 - Aplicar presupuestos por sesión (turnos, llamadas a herramientas, tiempo de reloj) sin filtrar estado parcial al excederlos.
 - Emitir un flujo tipado de once tipos de eventos para que las UIs y los tracers aguas abajo puedan suscribirse sin inspeccionar el bucle directamente.
@@ -32,14 +32,14 @@ El bucle tiene seis estados. Cinco están activos. Uno es terminal.
 stateDiagram-v2
     [*] --> IDLE
     IDLE --> PLANNING: run(goal)
-    PLANNING --> EXECUTING: plan committed
-    EXECUTING --> AWAITING_TOOL: tool_call needed
-    AWAITING_TOOL --> REFLECTING: result
-    EXECUTING --> REFLECTING: no_tool step done
-    REFLECTING --> EXECUTING: next step
-    REFLECTING --> PLANNING: replan
+    PLANNING --> EXECUTING: plan confirmado
+    EXECUTING --> AWAITING_TOOL: se necesita tool_call
+    AWAITING_TOOL --> REFLECTING: resultado
+    EXECUTING --> REFLECTING: paso sin herramienta completado
+    REFLECTING --> EXECUTING: siguiente paso
+    REFLECTING --> PLANNING: replanificar
     REFLECTING --> DONE: goal_met
-    PLANNING --> DONE: no_plan
+    PLANNING --> DONE: sin plan
     DONE --> [*]
 ```
 

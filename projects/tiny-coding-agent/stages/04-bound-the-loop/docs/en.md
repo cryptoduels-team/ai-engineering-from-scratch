@@ -1,22 +1,22 @@
-# Stop the coding loop on evidence or budget
+# Detén el bucle al obtener pruebas suficientes o agotar el presupuesto
 
-**Stage 4 of 4.** Python. Plan about 2 hours.
+**Etapa 4 de 4.** Python. Planifica unas 2 horas.
 
-A coding agent alternates actions and observations. Here the planner is an explicit recorded list of tool calls, making the loop deterministic and easy to inspect. The tools perform real file edits and real test runs.
+Un agente de programación alterna acciones y observaciones. Aquí el planificador es una lista grabada explícita de llamadas a herramientas, lo que vuelve el bucle determinista y fácil de inspeccionar. Las herramientas realizan ediciones de archivos reales y ejecuciones de pruebas reales.
 
-Count every action against a step budget. Stop immediately when tests pass, when a tool call is invalid, or when the budget is exhausted. A production model can later supply the same typed actions without changing tool execution.
+Cuenta cada acción contra un presupuesto de pasos. Detente de inmediato cuando las pruebas aprueban, cuando una llamada a herramienta es inválida o cuando el presupuesto se agota. Un modelo de producción puede aportar más tarde las mismas acciones tipadas sin cambiar la ejecución de las herramientas.
 
 ```figure
 pj-tiny-coding-agent-4
 ```
 
-Primary reference: [Primary technical reference](https://docs.python.org/3/library/subprocess.html).
+Referencia principal: [Referencia técnica principal](https://docs.python.org/3/library/subprocess.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [The agent loop](../../../../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md). Complete [stage 3](../../03-run-real-tests/docs/en.md) first.
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [El bucle del agente](../../../../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md). Completa primero la [etapa 3](../../03-run-real-tests/docs/en.md).
 
-The planner now receives each observation. It tests first, selects a supplied exact repair only when its failure marker appears, then tests again. This transparent rule planner does not claim to invent code from a model.
+El planificador ahora recibe cada observación. Prueba primero, selecciona una reparación exacta provista solo cuando aparece su marcador de fallo y después vuelve a probar. Este planificador transparente de reglas no afirma inventar código a partir de un modelo.
 
 ```text
 test -> AssertionError
@@ -24,24 +24,24 @@ proposal marker matches -> patch
 test -> OK -> completed
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Call the planner again after every tool result. Retain the requested action with each observation and stop on abstention or exhausted steps.
+Llama otra vez al planificador después de cada resultado de herramienta. Conserva la acción solicitada con cada observación y detente ante la abstención o el agotamiento de pasos.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py tiny-coding-agent --stage 4 --path learning-artifacts/tiny-coding-agent
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando aprueben las etapas acumulativas, ejecuta tu artefacto con la muestra original desde la raíz del repositorio:
 
 ```bash
 python3 learning-artifacts/tiny-coding-agent/cli.py projects/tiny-coding-agent/examples/workspace projects/tiny-coding-agent/examples/proposals.json --copy-to basket-repair --out repair-trace.json
 ```
 
-The CLI copies a trusted Python workspace to a new destination, then runs its tests as local code. The supplied proposal planner selects prewritten repairs from observed failures; it does not invent patches. POSIX process-group timeout stops descendants, but memory and output quotas require an OS-level runner.
+La CLI copia un espacio de trabajo Python confiable a un destino nuevo y después ejecuta sus pruebas como código local. El planificador de propuestas provisto selecciona reparaciones preescritas a partir de fallos observados; no inventa parches. El tiempo límite de grupo de procesos de POSIX detiene a los descendientes, pero las cuotas de memoria y salida requieren un ejecutor del sistema operativo.
 
-## Investigate next
+## Investiga a continuación
 
-How would you plug in a model while keeping the same patch preconditions and completion rule?
+¿Cómo conectarías un modelo manteniendo las mismas precondiciones de parche y la misma regla de finalización?

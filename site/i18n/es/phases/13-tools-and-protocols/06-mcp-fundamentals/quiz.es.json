@@ -1,6 +1,6 @@
 {
   "lesson": "06-mcp-fundamentals",
-  "title": "MCP Fundamentals: Stateless Requests and JSON-RPC",
+  "title": "Fundamentos de MCP: peticiones sin estado y JSON-RPC",
   "questions": [
     {
       "stage": "pre",

@@ -1,21 +1,21 @@
-# Vocabulary Autocomplete Pad
+# Bloc de autocompletado de vocabulario
 
-Help a writer reuse their own terminology with a small local autocomplete model built from token counts, prefixes and short word histories. Show the evidence behind each suggestion and export an interactive writing pad plus a portable vocabulary model for another editor.
+Ayuda a quien escribe a reutilizar su propia terminología con un pequeño modelo local de autocompletado construido a partir de conteos de tokens, prefijos e historiales breves de palabras. Muestra la evidencia detrás de cada sugerencia y exporta un bloc de escritura interactivo más un modelo de vocabulario portable para otro editor.
 
-You build a local autocomplete writing page and vocabulary-model.json.
+Construyes una página local de escritura con autocompletado y `vocabulary-model.json`.
 
-## Run the tool on your own input
+## Ejecuta la herramienta con tu propia entrada
 
-Requires Node 22.18 or newer. No package install, API key, network account or provider is needed.
+Requiere Node 22.18 o posterior. No hace falta instalar paquetes, ni clave de API, ni cuenta de red, ni proveedor.
 
 ```bash
 cd projects/vocabulary-autocomplete-pad/solution
 node cli.ts sample.json output
 ```
 
-`sample.json` is original project data. Copy it, edit the values, and pass the new filename to the same command. `node cli.ts --help` documents the arguments. The report is output/report.html. JSON files preserve the evidence used by the interface.
+`sample.json` son datos originales del proyecto. Cópialo, edita los valores y pasa el nombre de archivo nuevo al mismo comando. `node cli.ts --help` documenta los argumentos. El informe es `output/report.html`. Los archivos JSON conservan la evidencia que usa la interfaz.
 
-## Build it yourself
+## Constrúyelo tú mismo
 
 ```bash
 python3 scripts/project_test.py vocabulary-autocomplete-pad --init my-vocabulary-autocomplete-pad
@@ -23,28 +23,28 @@ python3 scripts/project_test.py vocabulary-autocomplete-pad --stage 1 --path my-
 python3 scripts/project_test.py vocabulary-autocomplete-pad --all --path my-vocabulary-autocomplete-pad --strict --report completion.json
 ```
 
-The first run fails until you implement the first stage. The initial starter supplies every public type, function signature, CLI wrapper and input fixture. Later stages add behavior in the same file.
+La primera ejecución falla hasta que implementes la primera etapa. El espacio de trabajo inicial provee cada tipo público, firma de función, envoltorio de CLI y fixture de entrada. Las etapas posteriores agregan comportamiento en el mismo archivo.
 
-1. [Tokenize a corpus and count word histories](stages/01-count-histories/docs/en.md)
-2. [Rank prefix and next-word candidates](stages/02-rank-candidates/docs/en.md)
-3. [Accept suggestions in a writing pad](stages/03-accept-suggestions/docs/en.md)
-4. [Export the learned model and editor function](stages/04-portable-model/docs/en.md)
+1. [Tokeniza un corpus y cuenta historiales de palabras](stages/01-count-histories/docs/en.md)
+2. [Ordena candidatos por prefijo y palabra siguiente](stages/02-rank-candidates/docs/en.md)
+3. [Acepta sugerencias en un bloc de escritura](stages/03-accept-suggestions/docs/en.md)
+4. [Exporta el modelo aprendido y la función de editor](stages/04-portable-model/docs/en.md)
 
-## Contracts and integration
+## Contratos e integración
 
 - `tokenize(text: string): string[]; train(corpus: unknown): Model`
 - `suggest(model: Model, prefix: string, history?: string[], limit?: number): Suggestion[]`
 - `completeText(model: Model, text: string, limit?: number): {prefix:string;history:string[];suggestions:Suggestion[]}; acceptSuggestion(text:string,prefix:string,word:string):string`
 - `importModel(value: unknown): Model; renderPad(model: Model, initial?: string): string`
 
-Read the stage documentation for exact input and return shapes, worked intermediate values, failure behavior and held-out cases. Import these functions from `main.ts` to reuse the tool from another TypeScript program. The HTML runs locally and its review downloads can be passed back to the CLI when documented; it never submits data to a third-party service.
+Lee la documentación de cada etapa para conocer las formas exactas de entrada y retorno, los valores intermedios resueltos, el comportamiento ante fallos y los casos reservados. Importa estas funciones desde `main.ts` para reutilizar la herramienta desde otro programa TypeScript. El HTML se ejecuta localmente y sus descargas de revisión se pueden devolver a la CLI cuando esté documentado; nunca envía datos a un servicio de terceros.
 
-## Verification and scope
+## Verificación y alcance
 
 ```bash
 python3 scripts/project_test.py vocabulary-autocomplete-pad --all --solution --strict
 ```
 
-This is a transparent count-based local language model, not a hosted LLM. It suggests a single next token with up to two tokens of context. The browser editor operates at the end of input. No provider adapter is implied.
+Este es un modelo de lenguaje local transparente basado en conteos, no un LLM alojado. Sugiere un único token siguiente con hasta dos tokens de contexto. El editor del navegador opera al final de la entrada. No se implica ningún adaptador de proveedor.
 
-The core implementation, fixtures and lesson prose are original. Local reference checks do not grant a learner certificate. Learner completion is self-reported evidence from the full grader, not external certification.
+La implementación del núcleo, los fixtures y la prosa de la lección son originales. Las comprobaciones locales de referencia no otorgan un certificado al aprendiz. La finalización del aprendiz es evidencia autoinformada del calificador completo, no una certificación externa.

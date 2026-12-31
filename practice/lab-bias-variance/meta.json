@@ -2,7 +2,7 @@
   "id": "lab-bias-variance",
   "title": "Mide sesgo y varianza",
   "kind": "lab",
-  "summary": "Ajusta polinomios de grado 1 a 12 en conjuntos de entrenamiento remuestreados y mide sesgo al cuadrado, varianza y error de test en cada grado.",
+  "summary": "Ajusta polinomios de grado 1 a 12 con datos de entrenamiento remuestreados. Mide el sesgo al cuadrado, la varianza y el error de prueba por grado.",
   "difficulty": "medium",
   "tags": [
     "bias-variance",

@@ -21,10 +21,10 @@ Usa estas reglas.
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `labels`, `y` | array int | `(n,)` | la clase de cada ejemplo, enteros cualesquiera |
-| `x` | array float | `(n,)` | los valores de un atributo |
+| `labels`, `y` | arreglo de tipo int | `(n,)` | la clase de cada ejemplo, enteros cualesquiera |
+| `x` | arreglo de tipo float | `(n,)` | los valores de un atributo |
 | `threshold` | float | escalar | el punto de división |
-| `X` | array float | `(n, d)` | un ejemplo en cada fila, un atributo en cada columna |
+| `X` | arreglo de tipo float | `(n, d)` | un ejemplo en cada fila, un atributo en cada columna |
 
 - `gini_impurity` y `split_impurity` devuelven un `float` de Python.
 - `best_threshold` devuelve una tupla de dos floats, o `None`.
@@ -35,7 +35,7 @@ Usa estas reglas.
 - `1 <= n <= 200` y `1 <= d <= 20`.
 - Los atributos pueden tener valores repetidos.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

@@ -1,11 +1,11 @@
-# Elija el segmento más pequeño que pueda cambiar la decisión
+# Elige el segmento más pequeño que pueda cambiar la decisión
 
 > Lo pequeño solo es útil cuando demuestra algo importante. Una construcción minúscula que no puede cambiar la siguiente decisión es simplemente incompleta.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14, lección 49
-**Time:** ~65 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14, lección 49
+**Tiempo:** ~65 minutos
 
 ## Objetivos de aprendizaje
 
@@ -24,7 +24,7 @@ Ejemplos:
 - Un panel pulido sobre datos sintéticos puede probar la comprensión pero no la viabilidad de los datos.
 - Un autorremediador en producción prueba todo a la vez con una consecuencia inaceptable.
 
-## Defina primero la prueba requerida
+## Define primero la prueba requerida
 
 Tome los supuestos abiertos de mayor riesgo y conviértalos en un conjunto de pruebas requeridas. Un segmento candidato es elegible solo si cubre ese conjunto.
 
@@ -42,15 +42,15 @@ La puntuación del laboratorio es deliberadamente sencilla. El requisito de eleg
 
 ```mermaid
 flowchart TD
-  R[Required proof] --> C1[Candidate slice 1]
-  R --> C2[Candidate slice 2]
-  R --> C3[Candidate slice 3]
-  C1 --> G{Covers all proof?}
+  R[Prueba requerida] --> C1[Segmento candidato 1]
+  R --> C2[Segmento candidato 2]
+  R --> C3[Segmento candidato 3]
+  C1 --> G{¿Cubre toda la prueba?}
   C2 --> G
   C3 --> G
-  G -->|No| X[Reject]
-  G -->|Yes| S[Compare each candidate slice: evidence gained per unit of effort and risk]
-  S --> B[Build one slice]
+  G -->|No| X[Rechazar]
+  G -->|Sí| S[Compara cada segmento candidato: evidencia obtenida por unidad de esfuerzo y riesgo]
+  S --> B[Construir un segmento]
 ```
 
 ## Falsos mínimos comunes

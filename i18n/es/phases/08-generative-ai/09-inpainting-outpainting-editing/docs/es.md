@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript
-**Prerequisites:** Phase 8 · 07 (Latent Diffusion), Phase 8 · 08 (ControlNet & LoRA)
+**Prerequisites:** Fase 8 · 07 (Latent Diffusion), Fase 8 · 08 (ControlNet & LoRA)
 **Time:** ~75 minutos
 
 ## El problema
@@ -21,7 +21,7 @@ Todas las pipelines de difusión en 2026 traen un modo de inpainting. Flux.1-Fil
 
 ## El concepto
 
-![Inpainting: mask-aware denoising with context-preserving reinjection](../assets/inpainting.svg)
+![Relleno de imágenes: la máscara guía la eliminación de ruido y la reinyección conserva el contexto](../assets/inpainting.svg)
 
 ### El enfoque ingenuo (y por qué es incorrecto)
 
@@ -49,7 +49,7 @@ Añade ruido a la imagen fuente hasta cierto `t` intermedio y luego ejecuta la c
 
 ### InstructPix2Pix (Brooks et al., 2023)
 
-Haz fine-tuning de un modelo de difusión sobre tripletas `(input_image, instruction, output_image)`. En inferencia, condiciona a la vez sobre la imagen de entrada y una instrucción textual («conviértelo en atardecer», «añade un dragón»). Dos escalas de CFG: escala de imagen y escala de texto.
+Haz un ajuste fino de un modelo de difusión sobre tripletas `(input_image, instruction, output_image)`. En inferencia, condiciona a la vez sobre la imagen de entrada y una instrucción textual («conviértelo en atardecer», «añade un dragón»). Dos escalas de CFG: escala de imagen y escala de texto.
 
 ### RePaint (Lugmayr et al., 2022)
 
@@ -80,12 +80,12 @@ DDPM estándar. La red produce una predicción de ruido en 5-D para una entrada 
 
 ```python
 def inpaint_step(x_t, mask, clean_image, alpha_bars, t, rng):
-    # replace unmasked dims with a freshly noised version of the clean source
+    # sustituye las dimensiones sin máscara por una versión de la entrada limpia con ruido recién añadido
     a_bar = alpha_bars[t]
     for i in range(len(x_t)):
         if not mask[i]:
             x_t[i] = math.sqrt(a_bar) * clean_image[i] + math.sqrt(1 - a_bar) * rng.gauss(0, 1)
-    # ...then run the normal reverse step on x_t
+    # ...después ejecuta el paso inverso habitual sobre x_t
 ```
 
 Este es el enfoque ingenuo y funciona con datos 1-D de juguete. El inpainting de imágenes reales usa la entrada de 9 canales porque la coherencia de textura importa más.
@@ -135,18 +135,18 @@ Guarda `outputs/skill-editing-pipeline.md`. El skill recibe una imagen original 
 | Outpainting | «Extender el lienzo» | Regenerar fuera del lienzo; conservar el interior. |
 | U-Net de 9 canales | «Modelo de inpainting adecuado» | U-Net con `noisy \| encoded-source \| mask` como entrada. |
 | SDEdit | «Img2img con nivel de ruido» | Ruido hasta el tiempo `t`, eliminar el ruido con un prompt nuevo. |
-| InstructPix2Pix | «Ediciones solo con texto» | Difusión con fine-tuning sobre tripletas (imagen, instrucción, salida). |
+| InstructPix2Pix | «Ediciones solo con texto» | Difusión con ajuste fino sobre tripletas (imagen, instrucción, salida). |
 | RePaint | «Sin reentrenamiento» | Volver a añadir ruido periódicamente durante la reversa para reducir costuras. |
 | SAM | «Segment Anything» | Generador de máscaras por clics o cajas; se combina con inpaint. |
 | Flux-Kontext | «Editar con contexto» | Variante de Flux que acepta una imagen de referencia + una instrucción para editar. |
 
 ## Nota de producción: las pipelines de edición son sensibles a la latencia
 
-Los usuarios que editan una imagen esperan tiempos de ida y vuelta inferiores a 5 segundos. Un SDXL-Inpaint de 30 pasos a 1024² toma 3-4 s en una L4, más la generación de máscara con SAM (~200 ms) y la codificación/decodificación del VAE (~500 ms combinados). En términos de producción, esto está limitado por TTFT y no por throughput — batch 1, baja concurrencia, minimiza cada etapa:
+Los usuarios que editan una imagen esperan tiempos de ida y vuelta inferiores a 5 segundos. Un SDXL-Inpaint de 30 pasos a 1024² toma 3-4 s en una L4, más la generación de máscara con SAM (~200 ms) y la codificación/decodificación del VAE (~500 ms combinados). En términos de producción, esto está limitado por TTFT y no por rendimiento — batch 1, baja concurrencia, minimiza cada etapa:
 
 - **SAM-H es el lento.** SAM-H a 1024² toma ~200 ms; SAM-ViT-B toma ~40 ms con una pérdida de calidad menor. SAM 2 (video) añade sobrecarga temporal; no lo uses para ediciones de una sola imagen.
 - **Omite la codificación cuando puedas.** `pipe.image_processor.preprocess(img)` codifica a latents. Si tienes los latents de la generación anterior (típico en UIs de edición iterativa), pásalos directamente vía `latents=...` para ahorrarte una codificación del VAE.
-- **La dilatación de la máscara también importa para el throughput.** Una máscara pequeña significa que gran parte del forward pass del U-Net se desperdicia (los píxeles no enmascarados se fijan de todos modos). `diffusers`' `StableDiffusionInpaintPipeline` ejecuta el U-Net completo de todas formas; solo las variantes de inpainting propiamente dicho de 9 canales aprovechan el cómputo enmascarado.
+- **La dilatación de la máscara también importa para el rendimiento.** Una máscara pequeña significa que gran parte del forward pass del U-Net se desperdicia (los píxeles no enmascarados se fijan de todos modos). `diffusers`' `StableDiffusionInpaintPipeline` ejecuta el U-Net completo de todas formas; solo las variantes de inpainting propiamente dicho de 9 canales aprovechan el cómputo enmascarado.
 - **Flux-Kontext es la respuesta de 2025.** Un solo forward pass sobre `(source_image, instruction)` — sin máscara separada, sin barrido de ruido de SDEdit. En una H100 entrega una edición en ~1,5 s. La lección de arquitectura: colapsa las etapas.
 
 ## Lecturas adicionales

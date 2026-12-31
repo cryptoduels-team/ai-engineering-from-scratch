@@ -2,10 +2,10 @@
 
 > La memoria híbrida ejecuta tres almacenes en paralelo — vector para similitud semántica, KV para búsqueda rápida de hechos, grafo para razonamiento sobre relaciones entre entidades — con una capa de puntuación que los fusiona en la recuperación. Es un patrón de producción ampliamente usado para memoria externa; Mem0 (Chhikara et al., 2025) es una implementación de referencia.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 14 · 07 (MemGPT), Phase 14 · 08 (Letta Blocks)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 07 (MemGPT), Fase 14 · 08 (Letta Blocks)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

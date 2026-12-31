@@ -12,4 +12,4 @@ Los empates son comunes. Las etiquetas son discretas, así que muchas particione
 
 ## Costo y hacia dónde va esto
 
-Esta búsqueda cuesta $O(d \cdot m \cdot n)$ para $m$ valores únicos. Las bibliotecas ordenan cada característica una vez y actualizan los conteos de clase a medida que se mueve el umbral, lo que da $O(d \cdot n \log n)$. Los bosques aleatorios ejecutan la misma búsqueda sobre un subconjunto aleatorio de las características en cada nodo. Los gradient boosted trees usan el mismo bucle con una puntuación diferente.
+Esta búsqueda cuesta $O(d \cdot m \cdot n)$ para $m$ valores únicos. Las bibliotecas ordenan cada característica una vez y actualizan los conteos de clase a medida que se mueve el umbral, lo que da $O(d \cdot n \log n)$. Los bosques aleatorios ejecutan la misma búsqueda sobre un subconjunto aleatorio de las características en cada nodo. Los árboles potenciados por gradiente usan el mismo bucle con una puntuación diferente.

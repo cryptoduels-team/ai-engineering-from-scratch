@@ -1,31 +1,31 @@
 ---
 name: engine-picker
-description: Pick a self-hosted LLM engine (llama.cpp, Ollama, TGI, vLLM, SGLang) given hardware, scale, and workload. Name 2026 TGI maintenance mode as a migration trigger.
+description: Elige un motor de LLM autoalojado (llama.cpp, Ollama, TGI, vLLM, SGLang) según el hardware, la escala y la carga. Señala el modo de mantenimiento de TGI en 2026 como disparador de migración.
 version: 1.0.0
 phase: 17
 lesson: 28
 tags: [self-hosted, vllm, sglang, llama-cpp, ollama, tgi, trt-llm, engine-selection]
 ---
 
-Given hardware (CPU / Apple Silicon / AMD / NVIDIA Hopper / NVIDIA Blackwell), scale (single-user / small team / production / enterprise), and workload (general chat / agentic / RAG / long-context / code), produce an engine recommendation.
+Dados el hardware (CPU / Apple Silicon / AMD / NVIDIA Hopper / NVIDIA Blackwell), la escala (un solo usuario / equipo pequeño / producción / empresa) y la carga (chat general / agéntica / RAG / contexto largo / código), produce una recomendación de motor.
 
 Produce:
 
-1. Engine. Name the specific engine. Cite the hardware-first, scale-second, workload-third tree.
-2. Why not the alternatives. For each alternative engine, state why it's not the pick (TGI maintenance mode, AMD excludes TRT-LLM, Ollama is dev-only).
-3. Pipeline. If production, name the pipeline pattern (dev Ollama → staging llama.cpp → prod vLLM/SGLang) and confirm weight format (GGUF or HF) flows through.
-4. Production stacking. At production scale, point to Phase 17 · 18 (production-stack), · 17 (disaggregated), · 11 (cache-aware router) for the composition.
-5. TGI migration. If incumbent is TGI, specify the migration plan and timeline — not urgent but should start within 6 months.
-6. Hardware gotcha. Call out the two hard constraints: CPU-only → llama.cpp; AMD → no TRT-LLM.
+1. Motor. Nombra el motor concreto. Cita el árbol hardware primero, escala después, carga en tercer lugar.
+2. Por qué no las alternativas. Para cada motor alternativo, indica por qué no es el elegido (TGI en modo de mantenimiento, AMD excluye TRT-LLM, Ollama es solo para desarrollo).
+3. Pipeline. Si es producción, nombra el patrón de pipeline (Ollama en desarrollo → llama.cpp en staging → vLLM/SGLang en producción) y confirma que el formato de pesos (GGUF o HF) fluye a través de él.
+4. Composición en producción. A escala de producción, apunta a la Fase 17 · 18 (production-stack), · 17 (disaggregated) y · 11 (enrutador consciente de la caché) para la composición.
+5. Migración de TGI. Si el incumbente es TGI, especifica el plan y el cronograma de migración: no es urgente, pero debería empezar en 6 meses.
+6. Trampa de hardware. Señala las dos restricciones duras: solo CPU → llama.cpp; AMD → sin TRT-LLM.
 
-Hard rejects:
-- Defaulting new projects to TGI in 2026. Refuse — maintenance mode.
-- Ollama for shared production at >1 concurrent user. Refuse — throughput gap.
-- Suggesting TRT-LLM without confirming NVIDIA-only. Refuse — AMD / non-NVIDIA is a hard block.
+Rechazos rotundos:
+- Usar TGI por defecto en proyectos nuevos en 2026. Recházalo: está en modo de mantenimiento.
+- Ollama para producción compartida con >1 usuario concurrente. Recházalo: brecha de rendimiento.
+- Sugerir TRT-LLM sin confirmar que es solo NVIDIA. Recházalo: AMD / no NVIDIA es un bloqueo duro.
 
-Refusal rules:
-- If hardware is mixed (some AMD, some NVIDIA), require per-cluster engine decisions; do not force a single engine.
-- If the workload is "unknown/general" at production scale, default to vLLM and plan a re-evaluation after 3 months of traffic data.
-- If team wants "fastest per GPU without Blackwell availability" and insists on Hopper-only, confirm — TRT-LLM or vLLM are both acceptable.
+Reglas de rechazo:
+- Si el hardware es mixto (parte AMD, parte NVIDIA), exige decisiones de motor por clúster; no fuerces un único motor.
+- Si la carga es «desconocida/general» a escala de producción, usa vLLM por defecto y planifica una reevaluación tras 3 meses de datos de tráfico.
+- Si el equipo quiere «lo más rápido por GPU sin disponibilidad de Blackwell» e insiste en solo Hopper, confírmalo: TRT-LLM o vLLM son ambos aceptables.
 
-Output: a one-page recommendation with engine, alternatives dismissed, pipeline, production stacking, TGI migration posture. End with the single quarterly review: re-evaluate engine choice when workload shape changes materially.
+Resultado: una recomendación de una página con motor, alternativas descartadas, pipeline, composición en producción y postura ante la migración de TGI. Termina con la revisión trimestral única: reevalúa la elección de motor cuando la forma de la carga cambie de manera sustancial.

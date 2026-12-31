@@ -12,8 +12,8 @@ El idf clásico de Robertson $\ln((N - n + 0.5) / (n + 0.5))$ es negativo cuando
 
 ## Regla de desempate
 
-La lección ordena tuplas `(score, index)` con `reverse=True`, así que con scores empatados el índice mayor va primero. Este problema fija el índice menor primero, para coincidir con los otros problemas de retrieval. Los empates son comunes en BM25, porque todo documento sin un término de la query puntúa exactamente 0.
+La lección ordena tuplas `(score, index)` con `reverse=True`, así que con empates de puntuación el índice mayor va primero. Este problema fija el índice menor primero, para coincidir con los otros problemas de recuperación. Los empates son comunes en BM25, porque todo documento sin un término de la consulta puntúa exactamente 0.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-El capstone de retrieval híbrido ejecuta este índice junto a una búsqueda densa y fusiona las dos listas con reciprocal rank fusion.
+En el proyecto final de recuperación híbrida se consulta este índice en paralelo con una búsqueda densa. Las dos listas se combinan mediante la fusión de posiciones recíprocas.

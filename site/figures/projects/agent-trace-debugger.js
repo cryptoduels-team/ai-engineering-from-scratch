@@ -3,7 +3,7 @@
   const controls = [
     {
       key: "a",
-      label: "Child A end (start 10)",
+      label: "Fin del hijo A (inicio 10)",
       type: "range",
       value: 60,
       min: 10,
@@ -12,7 +12,7 @@
     },
     {
       key: "start",
-      label: "Child B start",
+      label: "Inicio del hijo B",
       type: "range",
       value: 40,
       min: 0,
@@ -21,7 +21,7 @@
     },
     {
       key: "end",
-      label: "Child B end",
+      label: "Fin del hijo B",
       type: "range",
       value: 90,
       min: 0,
@@ -30,7 +30,7 @@
     },
     {
       key: "tokens",
-      label: "Failed span tokens",
+      label: "Tokens del span fallido",
       type: "range",
       value: 300,
       min: 0,
@@ -41,7 +41,7 @@
   const calculate = function (v, stepIndex) {
     if (v.end < v.start)
       return {
-        summary: "Reject negative child duration",
+        summary: "Rechaza una duración de hijo negativa",
         metrics: [],
         bars: [],
       };
@@ -50,15 +50,15 @@
       union = sum - overlap;
     return {
       summary:
-        "Subtract child interval union from the 100 ms parent. Overlap is not charged twice.",
+        "Resta la unión de intervalos de los hijos del padre de 100 ms. La superposición no se cobra dos veces.",
       metrics: [
-        { label: "Naive summed children ms", value: sum },
-        { label: "Overlap ms", value: overlap },
-        { label: "Tokens in failed span", value: v.tokens },
+        { label: "Hijos sumados ingenuos en ms", value: sum },
+        { label: "Superposición en ms", value: overlap },
+        { label: "Tokens en el span fallido", value: v.tokens },
       ],
       bars: [
-        { label: "Child union ms", value: union, max: 100 },
-        { label: "Parent exclusive ms", value: 100 - union, max: 100 },
+        { label: "Unión de hijos en ms", value: union, max: 100 },
+        { label: "Padre exclusivo en ms", value: 100 - union, max: 100 },
       ],
       columns: ["span", "start", "end"],
       rows: [
@@ -72,21 +72,21 @@
     "pj-agent-trace-debugger-1",
     Object.assign(
       {
-        title: "Read a JSONL trace",
+        title: "Lee una traza JSONL",
         steps: [
-          { label: "Input contract", detail: "parseTrace" },
+          { label: "Contrato de entrada", detail: "parseTrace" },
           {
-            label: "Read a JSONL trace",
+            label: "Lee una traza JSONL",
             detail:
-              "Parse one JSON object per nonempty line. Require stable ids, names, finite start and end times, nonnegative token counts and an explicit ok or error state. A malformed line stops processing with its line number. Silently dropping bad spans would distort timing and cost conclusions. Times are relative milliseconds, not wall-clock timestamps.",
+              "Analiza un objeto JSON por línea no vacía. Exige ids, nombres estables, tiempos de inicio y fin finitos, conteos de tokens no negativos y un estado ok o error explícito. Una línea con formato incorrecto detiene el procesamiento con su número de línea. Omitir en silencio los spans defectuosos distorsionaría las conclusiones de tiempo y costo. Los tiempos son milisegundos relativos, no marcas de reloj.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Valid JSONL becomes typed spans; a negative duration fails before analysis.",
+              "Un JSONL válido se convierte en spans tipados; una duración negativa falla antes del análisis.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -95,21 +95,21 @@
     "pj-agent-trace-debugger-2",
     Object.assign(
       {
-        title: "Validate parent relationships",
+        title: "Valida las relaciones padre-hijo",
         steps: [
-          { label: "Input contract", detail: "validateTree" },
+          { label: "Contrato de entrada", detail: "validateTree" },
           {
-            label: "Validate parent relationships",
+            label: "Valida las relaciones padre-hijo",
             detail:
-              "A child span must reference an existing parent and fit inside the parent interval. Check every ancestor chain for cycles and reject duplicate ids. Multiple roots are allowed because a trace can contain overlapping independent runs. Validation happens before aggregation so corrupted graphs cannot produce convincing charts.",
+              "Un span hijo debe referenciar un padre existente y caber dentro del intervalo del padre. Comprueba cada cadena de ancestros en busca de ciclos y rechaza ids duplicados. Se permiten múltiples raíces porque una traza puede contener ejecuciones independientes superpuestas. La validación ocurre antes de la agregación para que los gráficos corruptos no puedan producir resultados convincentes.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "The graph rejects a plausible-looking child that ends after its parent.",
+              "El gráfico rechaza un hijo de aspecto plausible que termina después de su padre.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -118,21 +118,21 @@
     "pj-agent-trace-debugger-3",
     Object.assign(
       {
-        title: "Separate work time from waiting time",
+        title: "Separa el tiempo de trabajo del tiempo de espera",
         steps: [
-          { label: "Input contract", detail: "unionDuration, analyze" },
+          { label: "Contrato de entrada", detail: "unionDuration, analyze" },
           {
-            label: "Separate work time from waiting time",
+            label: "Separa el tiempo de trabajo del tiempo de espera",
             detail:
-              "Inclusive duration is end minus start. Exclusive duration subtracts the union of immediate child intervals, not their sum, because parallel children overlap. Root interval union provides wall time across runs. Tokens are local per span and summed once. The slowest result names the span with greatest exclusive duration, avoiding a root that is mostly waiting on children.",
+              "La duración inclusiva es el fin menos el inicio. La duración exclusiva resta la unión de los intervalos de los hijos inmediatos, no su suma, porque los hijos en paralelo se superponen. La unión del intervalo raíz aporta el tiempo de reloj entre ejecuciones. Los tokens son locales por span y se suman una vez. El resultado más lento nombra el span con la mayor duración exclusiva, evitando una raíz que está sobre todo esperando a los hijos.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Overlapping child spans count once, and the model call becomes the largest owner of elapsed work.",
+              "Los spans hijos superpuestos cuentan una vez, y la llamada al modelo se convierte en el mayor dueño del trabajo transcurrido.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -141,21 +141,21 @@
     "pj-agent-trace-debugger-4",
     Object.assign(
       {
-        title: "Render an inspectable timeline",
+        title: "Genera una línea de tiempo inspeccionable",
         steps: [
-          { label: "Input contract", detail: "render" },
+          { label: "Contrato de entrada", detail: "render" },
           {
-            label: "Render an inspectable timeline",
+            label: "Genera una línea de tiempo inspeccionable",
             detail:
-              "Generate a standalone HTML timeline with one row per span, scaled bars and error coloring. Escape span names before inserting them into markup. Include own time, total time, wall time, tokens and error count. Empty traces still produce a readable artifact. The output is a local static report and does not load third-party scripts.",
+              "Genera una línea de tiempo HTML independiente con una fila por span, barras escaladas y coloreado de errores. Escapa los nombres de los spans antes de insertarlos en el marcado. Incluye tiempo propio, tiempo total, tiempo de reloj, tokens y conteo de errores. Las trazas vacías aún producen un artefacto legible. La salida es un informe estático local y no carga scripts de terceros.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Open trace.html to see the failing model span in red and compare own time with inclusive time.",
+              "Abre trace.html para ver en rojo el span del modelo que falló y compara el tiempo propio con el tiempo inclusivo.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),

@@ -1,3 +1,3 @@
-# Check each record without coercion
+# Comprueba cada registro sin coaccionar valores
 
-Implement the stage-2 function in the main.py created at initialization. Preserve earlier behavior.
+Implementa la función de la etapa 2 en el main.py creado al inicializar. Conserva el comportamiento anterior.

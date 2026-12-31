@@ -1,25 +1,29 @@
-# Phase 19: Capstone Projects
+# Fase 19: Proyectos capstone
 
-> Prove everything you learned. Build portfolio-grade systems.
+> Demuestra todo lo que has aprendido. Construye sistemas con nivel de cartera.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Choose a project whose listed phases you have completed.
-The Terminal-Native Coding Agent expects Phases 11, 13, 14, 15, and 17.
+**Prerrequisitos:** Elige un proyecto cuyas fases indicadas hayas completado.
+El Agente de programación nativo de terminal espera las fases 11, 13, 14, 15 y
+17.
 
-**Starter project:** [Terminal-Native Coding Agent](01-terminal-native-coding-agent/)
+**Proyecto inicial:** [Agente de programación nativo de terminal](01-terminal-native-coding-agent/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/19-capstone-projects/01-terminal-native-coding-agent/code/main.py
 ```
 
-Keep the command, exit code, final plan state, budget totals, trace events, and
-the architecture decision you would change before connecting a real model.
+Conserva el comando, el código de salida, el estado final del plan, los totales
+del presupuesto, los eventos de la traza y la decisión de arquitectura que
+cambiarías antes de conectar un modelo real.
 
-**Next action:** Select the capstone that matches your goal from the
-[full Phase 19 project list](../../README.md#phase-19). Projects are choices,
-not a required numeric sequence. Write acceptance evidence before building.
+**Siguiente paso:** Selecciona el capstone que encaje con tu objetivo en la
+[lista completa de proyectos de la Fase 19](../../README.md#phase-19). Los
+proyectos son opciones, no una secuencia numérica obligatoria. Escribe la
+evidencia de aceptación antes de construir.
 
-Use the [cross-phase roadmap](../../ROADMAP.md) to close any prerequisite gaps.
+Usa la [hoja de ruta entre fases](../../ROADMAP.md) para cerrar cualquier laguna
+de prerrequisitos.

@@ -10,7 +10,7 @@ const arrivals = cell.ledger_rows[0];
 if (!cell.ledger_rows.every(n => n === arrivals) || !cell.tool_executions.every(n => n === arrivals)) throw new Error('fig-4-7: runs differ');
 
 const lanes = [
-  { title: 'nodo tools', sub: 'tool call', hue: 'indigo' },
+  { title: 'nodo tools', sub: 'llamada a herramienta', hue: 'indigo' },
   { title: 'ToolRetry', sub: 'Middleware()', hue: 'blue' },
   { title: 'remote_action', sub: 'la herramienta', hue: 'green' },
   { title: 'PostgreSQL ledger', sub: 'INSERT, pg_sleep(3)', hue: 'olive' },
@@ -19,8 +19,8 @@ const cx = index => 80 + index * 160;
 
 module.exports = figure('fig-4-7', {
   height: 500,
-  title: 'Una tool call que falla por timeout tres veces',
-  desc: `Una secuencia con cuatro líneas de vida: el nodo tools, ToolRetryMiddleware, la herramienta remote_action, y una tabla ledger en PostgreSQL. La herramienta inserta una fila, luego corre pg_sleep(3) bajo un statement timeout de 1 s. Cada uno de los ${arrivals} intentos escribe su fila, y cada uno termina con QueryCanceled. El middleware espera 1 s, luego 2 s, entre intentos. Después del último intento devuelve un ToolMessage de error, y el ledger guarda ${arrivals} filas, en cada una de las ${cell.ledger_rows.length} runs con Qwen3 4B en el guest servidor x86.`,
+  title: 'Una llamada a herramienta que falla por timeout tres veces',
+  desc: `Una secuencia con cuatro líneas de vida: el nodo tools, ToolRetryMiddleware, la herramienta remote_action, y una tabla ledger en PostgreSQL. La herramienta inserta una fila, luego corre pg_sleep(3) bajo un statement timeout de 1 s. Cada uno de los ${arrivals} intentos escribe su fila, y cada uno termina con QueryCanceled. El middleware espera 1 s, luego 2 s, entre intentos. Después del último intento devuelve un ToolMessage de error, y el ledger guarda ${arrivals} filas, en cada una de las ${cell.ledger_rows.length} ejecuciones con Qwen3 4B en el guest servidor x86.`,
 }, f => {
   lanes.forEach((lane, i) => {
     f.box({ x: cx(i), y: 8, w: 140, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11.5, anchor: 'middle', pad: 4 });

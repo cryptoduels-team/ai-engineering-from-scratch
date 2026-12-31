@@ -4,9 +4,9 @@ lines: 13-18
 lang: text
 note: La estimación cuenta 16 bytes por parámetro y deja fuera las activaciones y el motor.
 ---
-| Model | Trainer state, estimate | Result on our GB10 |
+| Modelo | Estado del entrenador, estimación | Resultado en nuestro GB10 |
 |---|---|---|
-| Qwen3-0.6B | about 10 GB | trains |
-| Qwen3-1.7B | about 27 GB | fits for 4 steps at 256 tokens |
-| Qwen3-4B | about 64 GB | stopped by Ray in the first step at 256 tokens, twice |
-| Qwen3-8B | about 128 GB | not tried, larger than the machine |
+| Qwen3-0.6B | unos 10 GB | entrena |
+| Qwen3-1.7B | unos 27 GB | cabe para 4 pasos con 256 tokens |
+| Qwen3-4B | unos 64 GB | Ray lo detuvo en el primer paso con 256 tokens, dos veces |
+| Qwen3-8B | unos 128 GB | no probado, más grande que la máquina |

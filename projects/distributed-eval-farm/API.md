@@ -1,6 +1,6 @@
-# Evaluation farm integration
+# Integración de la granja de evaluación
 
-Build `go build -o farm .` in the completed workspace. A caller supplies UTF-8 JSON prediction records and reads a JSON report; no SDK or inference service is required.
+Compila `go build -o farm .` en el espacio de trabajo completado. Un llamador suministra registros de predicción JSON UTF-8 y lee un informe JSON; no se requiere SDK ni servicio de inferencia.
 
 ```json
 [
@@ -8,26 +8,26 @@ Build `go build -o farm .` in the completed workspace. A caller supplies UTF-8 J
 ]
 ```
 
-IDs must be unique and nonempty, at most 256 bytes. Expected answers must be nonempty. Prompt, expected and response each have a 100,000-byte limit. At most 10,000 records and 4 MiB of JSON are accepted. Unknown fields and trailing documents fail. The current scoring rule is lowercased whitespace-normalized equality.
+Los ID deben ser únicos y no vacíos, con un máximo de 256 bytes. Las respuestas esperadas deben ser no vacías. Prompt, expected y response tienen cada uno un límite de 100,000 bytes. Se aceptan como máximo 10,000 registros y 4 MiB de JSON. Los campos desconocidos y los documentos JSON posteriores fallan. La regla de puntuación actual es igualdad normalizada por espacios y en minúsculas.
 
-| Command | Behavior |
+| Comando | Comportamiento |
 |---|---|
-| `init --store DIR --input FILE --shards N` | Bind dataset hash and shard count; identical replay preserves progress |
-| `worker --store DIR --worker-id NAME` | Claim, evaluate and submit at most one eligible shard |
-| `run --store DIR --input FILE --shards N --workers W` | Initialize or validate identity; launch bounded process waves; emit coverage and receipts |
-| `status --store DIR` | Validate and report the persisted snapshot |
-| `demo --input FILE` | Print actual worker-crash and recovery snapshots from a temporary store |
+| `init --store DIR --input FILE --shards N` | Vincula el hash del conjunto de datos y el número de fragmentos; una repetición idéntica conserva el progreso |
+| `worker --store DIR --worker-id NAME` | Reclama, evalúa y envía como máximo un fragmento elegible |
+| `run --store DIR --input FILE --shards N --workers W` | Inicializa o valida la identidad; lanza oleadas acotadas de procesos; emite cobertura y recibos |
+| `status --store DIR` | Valida e informa la instantánea persistida |
+| `demo --input FILE` | Imprime instantáneas reales de caída y recuperación de trabajadores desde un almacén temporal |
 
-Shards are 1..1024; concurrent process slots are 1..64. Empty buckets are omitted from active leases. The ordered dataset, including recorded predictions, is hashed as Go's canonical JSON struct encoding. This is this artifact's identity format, not a cross-language JSON canonicalization standard. Retain the emitted hash when integrating reports.
+Los fragmentos van de 1 a 1024; las ranuras de procesos concurrentes, de 1 a 64. Los contenedores vacíos se omiten de los arrendamientos activos. El conjunto de datos ordenado, incluidas las predicciones registradas, se hashea con la codificación canónica de struct JSON de Go. Es el formato de identidad de este artefacto, no un estándar de canonicalización JSON entre lenguajes. Conserva el hash emitido al integrar informes.
 
-Worker options: `--lease-ms` (default 30000), `--now-ms` (default -1 uses the wall clock), `--delay-ms` (0..60000) and `--crash-after-claim` (intentional exit 86). Explicit nonnegative now-ms is a fixed logical clock for tests. Completion rechecks the current persisted owner and version; it cannot trust a worker's old in-memory Lease.
+Opciones del trabajador: `--lease-ms` (predeterminado 30000), `--now-ms` (predeterminado -1 usa el reloj de pared), `--delay-ms` (0..60000) y `--crash-after-claim` (salida intencional 86). Un now-ms no negativo explícito es un reloj lógico fijo para las pruebas. Al completar se vuelve a comprobar el propietario y la versión persistidos; no puede confiar en el Lease en memoria anterior de un trabajador.
 
-`farm.json` stores schema_version 1, dataset_sha256, shard_count, cases and shards. Each shard stores case_ids and the stage Lease object with Shard, Worker, Version, Until, Result and Done. A completed Result is encoded JSON containing worker_pid, ordered case correctness flags, correct and total. Uppercase lease field names preserve the original Go teaching API.
+`farm.json` guarda schema_version 1, dataset_sha256, shard_count, cases y shards. Cada fragmento guarda case_ids y el objeto Lease de la etapa con Shard, Worker, Version, Until, Result y Done. Un Result completado es JSON codificado que contiene worker_pid, indicadores ordenados de corrección de casos, correct y total. Los nombres de campo del arrendamiento en mayúsculas preservan la API didáctica original de Go.
 
-`Partition` defines membership. `InitFarm` makes membership durable. `ClaimShard` locks, loads, acquires and persists before returning input. `WorkShard` performs the exact-match evaluation outside the lock. `CompleteShard` reloads and calls `Submit` while locked. `RunFarm` uses the learner's `Parallel` pool to launch the same binary's worker command, passing cancellation into `exec.CommandContext`.
+`Partition` define la pertenencia. `InitFarm` hace durable la pertenencia. `ClaimShard` bloquea, carga, adquiere y persiste antes de devolver la entrada. `WorkShard` realiza la evaluación de coincidencia exacta fuera del bloqueo. `CompleteShard` recarga y llama a `Submit` mientras está bloqueado. `RunFarm` usa el pool `Parallel` del aprendiz para lanzar el comando worker del mismo binario, pasando la cancelación a `exec.CommandContext`.
 
-Reports contain complete, active_shards, completed_shards, correct, evaluated, dataset_cases, worker_processes, receipts and the full shard ledger. `worker_processes` counts distinct accepted receipt PIDs; it is not a configured concurrency measurement. Run additionally emits worker_events. The per-invocation pool bounds simultaneous child processes; process IDs can differ on every run.
+Los informes contienen complete, active_shards, completed_shards, correct, evaluated, dataset_cases, worker_processes, receipts y el registro completo de fragmentos. `worker_processes` cuenta los PID distintos de recibos aceptados; no es una medida de concurrencia configurada. `run` emite además worker_events. El pool por invocación acota los procesos hijo simultáneos; los ID de proceso pueden variar en cada ejecución.
 
-stdout contains JSON and stderr contains failures. Exit 0 means the command succeeded; run exits 1 after printing complete:false when remaining leases are still owned. Malformed input, stale completion, changed dataset or corrupt state also exits 1. Intentional crash injection exits 86 after the claim is persisted. Completed reruns do not recalculate results.
+stdout contiene JSON y stderr contiene los fallos. La salida 0 significa que el comando tuvo éxito; `run` sale con 1 tras imprimir complete:false cuando aún quedan arrendamientos propios. La entrada mal formada, una finalización obsoleta, un conjunto de datos cambiado o un estado corrupto también salen con 1. La inyección intencional de caída sale con 86 después de persistir el reclamo. Las repeticiones completadas no recalculan resultados.
 
-The filesystem is trusted local storage, not authenticated evidence. The snapshot validator checks dataset identity, partition membership, lease shape and receipt coverage/counts. It does not authenticate a human who edits a consistent snapshot. A network extension needs authenticated workers, bounded requests, a transaction-capable coordinator and a clock policy; preserving only the JSON field names is insufficient.
+El sistema de archivos es almacenamiento local confiable, no evidencia autenticada. El validador de instantáneas comprueba la identidad del conjunto de datos, la pertenencia a la partición, la forma del arrendamiento y la cobertura/recuentos de recibos. No autentica a una persona que edite una instantánea consistente. Una extensión de red necesita trabajadores autenticados, solicitudes acotadas, un coordinador con capacidad de transacción y una política de reloj; conservar solo los nombres de campo JSON es insuficiente.

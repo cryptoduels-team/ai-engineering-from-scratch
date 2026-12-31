@@ -8,7 +8,7 @@ Al terminar esta sección puedes leer las dieciséis facetas de un dossier. Pued
 
 ## El dossier
 
-`rea function` es el nombre CLI de `analyze_function`. La corrida del CLI sobre `_grade` y la llamada MCP en la misma sesión produjeron el mismo `evidence_id`, `ev_41e8ca1c` y 56 dígitos más. El id es un hash del contenido semántico del registro, y el path del archivo y el nombre de display quedan fuera de él. [La sección 5.1](#s-the-evidence-record) lee cada campo del registro. Esta sección lee su `normalized_result`, que tiene dieciséis facetas.
+`rea function` es el nombre CLI de `analyze_function`. La corrida del CLI y la llamada MCP en la misma sesión dieron el mismo `evidence_id`: `ev_41e8ca1c` y 56 dígitos más. El id es un hash del contenido semántico del registro, y el path del archivo y el nombre de display quedan fuera de él. [La sección 5.1](#s-the-evidence-record) lee cada campo del registro. Esta sección lee su `normalized_result`, que tiene dieciséis facetas.
 
 ```listing
 title: el pseudocódigo, los bloques y los datos de la firma de _grade
@@ -88,14 +88,14 @@ undefined4 _grade(int param_1)
 
 **Dossier:** el nombre de rea para el registro compuesto de una función. El bridge lo construye de cinco fuentes de Ghidra: el FunctionManager, el Listing, el ReferenceManager, el BasicBlockModel y el descompilador. La limitation a nivel de registro nombra las cinco. El registro lleva diez limitations, el resultado cuatro más, `native_api` tres y `native_value_flow` cinco. Léelas una vez. Dicen en las palabras de rea lo que esta sección muestra con ejemplos.
 
-Los datos de la firma son lo primero que se lee. `signature_source` es `default`, lo que significa que ningún analizador ni usuario fijó el prototipo, y cada parámetro y el valor de retorno llevan `confidence: "low"`. El bridge da `medium` solo cuando la fuente es `analysis`. `native_api.pseudocode.compilable` es `false`, y la tercera limitation de `native_api` está escrita en el fuente Java mismo.
+Los datos de la firma son lo primero que se lee. `signature_source` es `default`, lo que significa que ningún analizador ni usuario fijó el prototipo. Cada parámetro y el valor de retorno llevan `confidence: "low"`. El bridge da `medium` solo cuando la fuente es `analysis`. `native_api.pseudocode.compilable` es `false`, y la tercera limitation de `native_api` está escrita en el fuente Java mismo.
 
 ```figure
 id: fig-4-8
 kind: structure
 title: las dieciséis facetas del dossier de _grade
-claim: Un registro guarda la identidad, el texto, las aristas, los bloques, los datos de la firma y el value flow de una función, cada uno con sus propios límites.
-caption: Lee de arriba abajo. La columna izquierda es el nombre de la faceta, la columna media es su valor para _grade, y la columna derecha dice qué guarda la faceta. De capture/out/06-function-grade.json.
+claim: Un registro guarda la identidad, el texto, las aristas, los bloques, la firma y el value flow de una función, cada uno con sus límites.
+caption: Lee de arriba abajo. La columna izquierda es el nombre de la faceta, la columna media es su valor para _grade, y la derecha dice qué guarda la faceta. De capture/out/06-function-grade.json.
 ```
 
 ## procedure_pseudo_code: solo el texto
@@ -146,13 +146,15 @@ int _total(int *param_1,uint param_2)
 }
 ```
 
-El bridge abre un `DecompInterface` por programa con la salida C, el árbol de sintaxis y los jump loads activados, y sin límite de instrucciones. Cada llamada es `decompileFunction(function, 0, monitor)`, sin timeout, y una función externa o sin cuerpo devuelve `null`. El texto es la salida `getC()` del resultado.
+El bridge abre un `DecompInterface` por programa con la salida C, el árbol de sintaxis y los jump loads activados. No tiene límite de instrucciones. Cada llamada es `decompileFunction(function, 0, monitor)`, sin timeout, y una función externa o sin cuerpo devuelve `null`. El texto es la salida `getC()` del resultado.
 
-`_total` se lee bien. El `do` loop con `uVar2 - 1` es el loop rotado que `subs x9, x9, #0x1` y `b.ne` hacen en el assembly. El tipo de puntero `int *param_1` sigue de la carga `ldr w10, [x0], #0x4`. La única pregunta abierta es `uint param_2`. La fuente dice `int count`. Las instrucciones comparan `w1` como con signo una vez y luego lo cuentan hacia abajo en `x9`, así que ambos tipos encajan, y Ghidra escogió uno.
+`_total` se lee bien. El `do` loop con `uVar2 - 1` es el loop rotado que `subs x9, x9, #0x1` y `b.ne` hacen en el assembly. El tipo de puntero `int *param_1` sigue de la carga `ldr w10, [x0], #0x4`. La única pregunta abierta es `uint param_2`, porque la fuente dice `int count`.
+
+Las instrucciones comparan `w1` como con signo una vez y luego lo cuentan hacia abajo en `x9`. Así que ambos tipos encajan, y Ghidra escogió uno.
 
 ## Dónde el texto está incompleto o es incorrecto
 
-**Decompiler artifact:** una línea de pseudocódigo que el descompilador necesitó para expresar el código de máquina y que ninguna línea fuente produjo. Las limitations de `native_api` nombran tres clases: variables de registro, bloques generados por el compilador y aritmética de punteros. Tres registros en las capturas muestran tres clases de hueco entre el texto y las instrucciones.
+**Decompiler artifact:** una línea de pseudocódigo que el descompilador necesitó para expresar el código de máquina. Ninguna línea fuente la produjo. Las limitations de `native_api` nombran tres clases: variables de registro, bloques generados por el compilador y aritmética de punteros. Tres registros en las capturas muestran tres clases de hueco entre el texto y las instrucciones.
 
 ```listing
 title: _percent_change, el texto y las instrucciones
@@ -202,7 +204,7 @@ La instrucción detrás de esa línea es `XOR EAX, EAX` en `0x10002a` en [la sec
 
 La regla de los tres casos es corta. La faceta de assembly es observada. El pseudocódigo es texto observado sobre una lectura derivada. Comprueba un tipo contra el storage, una constante contra los bytes y una rama contra los bloques antes de repetir lo que dice el texto.
 
-## A name that does not exist
+## Un nombre que no existe
 
 ```listing
 title: analyze_function para un procedimiento que no está ahí

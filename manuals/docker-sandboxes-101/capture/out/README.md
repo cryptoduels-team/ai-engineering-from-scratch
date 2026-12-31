@@ -1,6 +1,6 @@
-# Capture output: Docker Sandboxes and Docker Agent 101
+# Salida de captura: Docker Sandboxes y Docker Agent 101
 
-Recorded by `capture/run.py` with:
+Grabado por `capture/run.py` con:
 
 - sbx: v0.47.0 0411f50ee4700fe7bd37e6e7e3aced563e850ca9
 - docker-agent: v1.149.0 Commit: Homebrew
@@ -10,11 +10,11 @@ Recorded by `capture/run.py` with:
 - tiers: abm
 - cassettes recorded by this run: none (all replayed)
 
-Values that change on every run are masked at write time: `$CAPTURE`, `$HOME`, `$USER`, `<docker-user>`, `<uuid>`, `<id>`, `<ts>`, `<port>`, `<session>`, `<rand>`, `<dur>`, `<n>`, `<layers>`, `<date>`, `<age>`, `<digest>`, `<sha256>`, `<base64>`, `<hash>`, `<run>`. The rules are in `run.py`, `MASKS` and `SCRUB_KEYS`.
+Los valores que cambian en cada ejecución se enmascaran al escribir: `$CAPTURE`, `$HOME`, `$USER`, `<docker-user>`, `<uuid>`, `<id>`, `<ts>`, `<port>`, `<session>`, `<rand>`, `<dur>`, `<n>`, `<layers>`, `<date>`, `<age>`, `<digest>`, `<sha256>`, `<base64>`, `<hash>`, `<run>`. Las reglas están en `run.py`, `MASKS` y `SCRUB_KEYS`.
 
-Every `docker-agent` command of the model tier carries `--config-dir work/cfg --data-dir work/data --cache-dir work/cache`; the command lines below leave those three flags out.
+Cada comando `docker-agent` del nivel de modelo lleva `--config-dir work/cfg --data-dir work/data --cache-dir work/cache`; las líneas de comando de abajo omiten esas tres banderas.
 
-| File | Produced by |
+| Archivo | Producido por |
 |---|---|
 | `00-sbx-version.json` | `sbx version --json` |
 | `00-versions.txt` | `sbx version`<br>`docker-agent version`<br>`sw_vers`<br>`uname -m`<br>`sysctl kern.hv_support`<br>`python3 --version` |

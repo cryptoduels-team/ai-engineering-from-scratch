@@ -1,6 +1,6 @@
 {
   "lesson": "58-vision-encoder-patches",
-  "title": "Vision Encoder Patches",
+  "title": "Parches del codificador de visión",
   "questions": [
     {
       "stage": "pre",
@@ -9,7 +9,7 @@
         "Los parches los exige PyTorch",
         "Las secuencias píxel-por-token hacen que el cómputo de atención crezca de forma cuadrática y se vuelvan intratables en resoluciones típicas",
         "Los parches mejoran la calidad de la imagen",
-        "Evita usar un tokenizer"
+        "Evita usar un tokenizador"
       ],
       "correct": 1,
       "explanation": "Una imagen de 224x224 equivale a 150528 tokens de píxel. La atención es cuadrática en la longitud, así que el patching de 16x16 reduce la secuencia a 196 tokens y hace que el modelo sea manejable."

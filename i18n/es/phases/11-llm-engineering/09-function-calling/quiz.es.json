@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Pueden los LLMs realmente ejecutar funciones o acceder a sistemas externos?",
+      "options": [
+        "No: los LLMs solo generan texto (típicamente JSON) que describe qué función llamar; tu código debe ejecutarla",
+        "Los LLMs ejecutan funciones mediante embeddings",
+        "Solo GPT-4 puede ejecutar funciones",
+        "Sí, los LLMs pueden llamar APIs directamente"
+      ],
+      "correct": 0,
+      "explanation": "Los LLMs generan tokens. Cuando 'llaman a una función', el modelo genera un JSON que especifica el nombre de la función y sus argumentos. El código de tu aplicación analiza ese JSON, ejecuta la función real y envía el resultado de vuelta al modelo.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es un esquema de herramienta en el contexto de la llamada a funciones?",
+      "options": [
+        "La URL del endpoint de la API",
+        "Un esquema de base de datos",
+        "El diagrama de arquitectura del modelo",
+        "Una descripción en JSON del nombre de una función, sus parámetros, sus tipos y su propósito, que le indica al modelo qué herramientas están disponibles"
+      ],
+      "correct": 3,
+      "explanation": "Los esquemas de herramienta describen al modelo las funciones disponibles: el nombre de la función, los nombres y tipos de los parámetros, las descripciones de lo que hace cada parámetro y lo que devuelve la función. El modelo los usa para decidir cuándo y cómo llamar a las herramientas.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es el patrón estándar para un bucle de llamada a funciones de varios turnos?",
+      "options": [
+        "Llamar a todas las funciones a la vez",
+        "El modelo ejecuta las funciones internamente",
+        "Enviar el mensaje -> el modelo solicita una llamada a herramienta -> ejecutar la función -> enviar el resultado de vuelta -> el modelo genera la respuesta final (repetir si es necesario)",
+        "Analizar toda la conversación como un lote"
+      ],
+      "correct": 2,
+      "explanation": "El bucle: (1) enviar el mensaje del usuario + los esquemas de herramienta, (2) el modelo responde con una solicitud de llamada a herramienta, (3) ejecutar la función, (4) enviar el resultado de vuelta como respuesta de herramienta, (5) el modelo genera la siguiente respuesta u otra llamada a herramienta.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cómo se evitan los bucles infinitos de llamadas a herramientas?",
+      "options": [
+        "Usar un modelo más rápido",
+        "Establecer un número máximo de iteraciones de llamadas a herramienta e implementar un timeout, rompiendo el bucle si se alcanza el límite",
+        "Eliminar todos los esquemas de herramienta después de la primera llamada",
+        "Los bucles infinitos no pueden ocurrir con la llamada a funciones"
+      ],
+      "correct": 1,
+      "explanation": "Sin límites, un modelo podría llamar a herramientas repetidamente (por ejemplo, buscando información que nunca encontrará). Un número máximo de iteraciones (por ejemplo, 10 rondas) y un timeout total evitan bucles descontrolados en producción.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué son importantes los nombres y las descripciones claros y descriptivos de los parámetros en los esquemas de herramientas?",
+      "options": [
+        "El modelo usa las descripciones para decidir qué herramienta llamar y cómo completar los parámetros: las descripciones vagas provocan que elija mal la herramienta y que genere argumentos incorrectos",
+        "Mejoran el tiempo de respuesta",
+        "La API las exige",
+        "Hacen que el código sea más legible"
+      ],
+      "correct": 0,
+      "explanation": "El modelo lee las descripciones de las herramientas para decidir qué llamar y cómo. Un parámetro descrito como 'q' frente a 'search_query: los términos de búsqueda del usuario para consultarlos en la base de conocimiento' produce resultados muy diferentes.",
+      "stage": "post"
+    }
+  ]
+}

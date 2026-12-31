@@ -17,7 +17,7 @@ Esa es toda la idea. Los transformers la extendieron. La self-attention la aplic
 
 ## El concepto
 
-![Bahdanau attention: decoder queries all encoder states](../assets/attention.svg)
+![Atención de Bahdanau: el decodificador consulta todos los estados del codificador](../assets/attention.svg)
 
 En cada paso del decoder `t`:
 
@@ -181,21 +181,21 @@ Guarda el archivo como `outputs/prompt-attention-shapes.md`:
 ```markdown
 ---
 name: attention-shapes
-description: Debug shape bugs in attention implementations.
+description: Depura errores de forma en implementaciones de atención.
 phase: 5
 lesson: 10
 ---
 
-Given a broken attention implementation, you identify the shape mismatch. Output:
+Dada una implementación de atención rota, identificas el desajuste de formas. Devuelves:
 
-1. Which matrix has the wrong shape. Name the tensor.
-2. What its shape should be, derived from (d_s, d_h, d_attn, T_enc, T_dec, batch_size).
-3. One-line fix. Transpose, reshape, or project.
-4. A test to catch regressions. Typically: assert `output.shape == (batch, T_dec, d_h)` and `weights.shape == (batch, T_dec, T_enc)` and `weights.sum(dim=-1) close to 1`.
+1. Qué matriz tiene la forma incorrecta. Nombra el tensor.
+2. Cuál debería ser su forma, derivada de (d_s, d_h, d_attn, T_enc, T_dec, batch_size).
+3. Corrección en una línea. Transponer, reformar o proyectar.
+4. Una prueba que detecte regresiones. Normalmente: aseverar `output.shape == (batch, T_dec, d_h)` y `weights.shape == (batch, T_dec, T_enc)` y `weights.sum(dim=-1)` cercano a 1.
 
-Refuse to recommend fixes that silently broadcast. Broadcast-hiding bugs surface later as silent accuracy degradation, the worst kind of attention bug.
+Rechaza recomendar correcciones que transmitan en silencio (broadcasting). Los errores ocultos por el broadcasting emergen después como degradación silenciosa de la exactitud, el peor tipo de error de atención.
 
-For Bahdanau confusion, insist the decoder input is `s_{t-1}` (pre-step state). For Luong, `s_t` (post-step state). For dot-product, flag dimension mismatch between query and key as the most common first-time error.
+Para la confusión con Bahdanau, insiste en que la entrada del decodificador es `s_{t-1}` (estado previo al paso). Para Luong, `s_t` (estado posterior al paso). Para producto escalar, señala el desajuste de dimensiones entre consulta y clave como el primer error más común.
 ```
 
 ## Ejercicios

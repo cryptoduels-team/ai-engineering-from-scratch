@@ -56,21 +56,21 @@ INT4:  [1 sign] [3 value]                   = 4  bits (16 levels total)
 
 ```mermaid
 graph LR
-    subgraph Formats["Number Format Landscape"]
+    subgraph Formats["Panorama de formatos numéricos"]
         direction TB
-        FP32["FP32\n32 bits\n4 bytes/param\nTraining gold standard"]
-        BF16["BF16\n16 bits\n2 bytes/param\nTraining default"]
-        FP16["FP16\n16 bits\n2 bytes/param\nInference baseline"]
-        FP8["FP8\n8 bits\n1 byte/param\n30-50% faster"]
-        INT8["INT8\n8 bits\n1 byte/param\n2x throughput"]
-        INT4["INT4\n4 bits\n0.5 bytes/param\n4x compression"]
+        FP32["FP32\n32 bits\n4 bytes/param\nEstándar de oro para entrenamiento"]
+        BF16["BF16\n16 bits\n2 bytes/param\nPredeterminado para entrenamiento"]
+        FP16["FP16\n16 bits\n2 bytes/param\nBase para inferencia"]
+        FP8["FP8\n8 bits\n1 byte/param\n30-50% más rápido"]
+        INT8["INT8\n8 bits\n1 byte/param\nRendimiento 2x"]
+        INT4["INT4\n4 bits\n0.5 bytes/param\nCompresión 4x"]
     end
 
-    FP32 -->|"training"| BF16
-    BF16 -->|"inference"| FP16
-    FP16 -->|"H100 native"| FP8
-    FP16 -->|"server deploy"| INT8
-    FP16 -->|"edge/laptop"| INT4
+    FP32 -->|"entrenamiento"| BF16
+    BF16 -->|"inferencia"| FP16
+    FP16 -->|"Nativo en H100"| FP8
+    FP16 -->|"Despliegue <br/>en servidor"| INT8
+    FP16 -->|"Edge/portátil"| INT4
 
     style FP32 fill:#1a1a2e,stroke:#0f3460,color:#fff
     style BF16 fill:#1a1a2e,stroke:#0f3460,color:#fff
@@ -121,17 +121,17 @@ No todo en un modelo tolera la cuantización por igual. Hay una jerarquía clara
 
 ```mermaid
 graph TD
-    subgraph Sensitivity["Quantization Sensitivity (Low to High)"]
+    subgraph Sensitivity["Sensibilidad de cuantización (de baja a alta)"]
         direction LR
-        W["Weights\nGaussian, near zero\nINT4 works well"]
-        A["Activations\nWider range, outliers\nINT8 with care"]
-        KV["KV Cache\nErrors compound\nFP8 or INT8"]
-        ATT["Attention Logits\nSoftmax amplifies error\nKeep in FP16"]
+        W["Pesos\nDistribución gaussiana, cerca de cero\nINT4 funciona bien"]
+        A["Activaciones\nRango más amplio, valores atípicos\nINT8 con cuidado"]
+        KV["Caché KV\nLos errores se acumulan\nFP8 u INT8"]
+        ATT["Logits de atención\nSoftmax amplifica el error\nMantener en FP16"]
     end
 
-    W -->|"safe"| A
-    A -->|"careful"| KV
-    KV -->|"dangerous"| ATT
+    W -->|"seguro"| A
+    A -->|"con cuidado"| KV
+    KV -->|"peligroso"| ATT
 
     style W fill:#1a1a2e,stroke:#51cf66,color:#fff
     style A fill:#1a1a2e,stroke:#ffa500,color:#fff
@@ -164,16 +164,16 @@ graph TD
 
 ```mermaid
 graph TD
-    subgraph Methods["Quantization Methods"]
+    subgraph Methods["Métodos de cuantización"]
         direction TB
-        GPTQ_["GPTQ\nHessian-guided\nPer-layer optimization\nPopular on HuggingFace"]
-        AWQ_["AWQ\nActivation-aware\nSalient weight scaling\n1.5-2x faster than GPTQ"]
-        GGUF_["GGUF\nMixed precision\nCPU + Metal optimized\nllama.cpp ecosystem"]
+        GPTQ_["GPTQ\nGuiado por Hessian\nOptimización por capa\nPopular en HuggingFace"]
+        AWQ_["AWQ\nConsciente de activaciones\nEscalado de pesos salientes\n1.5-2x más rápido que GPTQ"]
+        GGUF_["GGUF\nPrecisión mixta\nOptimizado para CPU + Metal\nEcosistema llama.cpp"]
     end
 
-    subgraph Use["Best For"]
-        GPU["GPU inference\n(CUDA, ROCm)"]
-        EDGE["Edge / Laptop\n(CPU, Metal)"]
+    subgraph Use["Mejor para"]
+        GPU["Inferencia en GPU\n(CUDA, ROCm)"]
+        EDGE["Edge / Portátil\n(CPU, Metal)"]
     end
 
     GPTQ_ --> GPU
@@ -195,7 +195,7 @@ graph TD
 
 **Comparación de salidas.** Genera respuestas de ambos modelos con los mismos prompts y compara. LLM-as-judge (Lección 10) funciona bien aquí. Calcula una tasa de victorias: ¿en qué fracción de los prompts el modelo cuantizado iguala o supera al original?
 
-**Latencia y throughput.** La cuantización existe para hacer los modelos más rápidos y baratos. Mide tokens por segundo, tiempo hasta el primer token y uso de memoria. Un modelo cuantizado que es más lento que el original es peor que inútil.
+**Latencia y rendimiento.** La cuantización existe para hacer los modelos más rápidos y baratos. Mide tokens por segundo, tiempo hasta el primer token y uso de memoria. Un modelo cuantizado que es más lento que el original es peor que inútil.
 
 | Modelo | Formato | Tamaño | Perplejidad (WikiText-2) | MMLU | Tokens/seg (A100) |
 |-------|--------|------|------------------------|------|-------------------|
@@ -205,7 +205,7 @@ graph TD
 | Llama 3 70B | AWQ INT4 | 35GB | 4.18 | 78.1% | 75 |
 | Llama 3 70B | GGUF Q4_K_M | 40GB | 4.25 | 77.9% | 28 (CPU) |
 
-El patrón: FP8 es casi gratis. INT4 cuesta 1-2 puntos de MMLU pero duplica el throughput y reduce la memoria a un cuarto. El compromiso vale la pena para casi cualquier despliegue.
+El patrón: FP8 es casi gratis. INT4 cuesta 1-2 puntos de MMLU pero duplica el rendimiento y reduce la memoria a un cuarto. El compromiso vale la pena para casi cualquier despliegue.
 
 ### Cifras reales
 

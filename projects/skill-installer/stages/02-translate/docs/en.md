@@ -1,20 +1,20 @@
-# Translate metadata and hash content
+# Traduce los metadatos y calcula el hash del contenido
 
-**Stage 2 of 4.** Typescript. Plan about 2 hours.
+**Etapa 2 de 4.** Typescript. Calcula unas 2 horas.
 
-Keep one body of instructions while regenerating a small quoted metadata header. Preserve references byte-for-byte. Compute a SHA-256 digest over sorted path/content pairs, so file insertion order cannot change integrity. The digest detects changed content but does not establish publisher identity; obtaining a trusted expected digest is the caller's responsibility.
+Mantén un solo cuerpo de instrucciones mientras regeneras una pequeña cabecera de metadatos entrecomillada. Conserva las referencias byte a byte. Calcula un digest SHA-256 sobre pares ruta/contenido ordenados, de modo que el orden de inserción de los archivos no pueda cambiar la integridad. El digest detecta contenido modificado, pero no establece la identidad del editor; obtener un digest esperado de confianza es responsabilidad de quien llama.
 
-The boundary for this stage is `digest, translate`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `digest, translate`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta cada etapa contra el mismo espacio de trabajo.
 
 ```figure
 pj-skill-installer-2
 ```
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 1](../../01-bundle/docs/en.md) first.
+Antes de programar, revisa [Objetos y tipos en TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 1](../../01-bundle/docs/en.md).
 
-Serialize name and description as JSON-compatible double-quoted YAML scalars. The Rust validator accepts that same subset, including escapes. Source and translated digests differ because translation rewrites metadata.
+Serializa name y description como escalares YAML entrecomillados dobles compatibles con JSON. El validador en Rust acepta ese mismo subconjunto, incluidos los escapes. El digest del origen y el del contenido traducido difieren porque la traducción reescribe los metadatos.
 
 ```text
 source bundle digest -> expected source identity
@@ -22,18 +22,18 @@ translated SKILL.md: name: "orchard-release"
 translated digest -> installed content identity
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Sort file entries before hashing. A digest verifies content against a trusted expectation; computing it from untrusted bytes does not establish publisher identity.
+Ordena las entradas de archivo antes de calcular el hash. Un digest verifica el contenido contra una expectativa de confianza; calcularlo a partir de bytes no confiables no establece la identidad del editor.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-installer --stage 2 --path learning-artifacts/skill-installer
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-How should a description containing a quote survive installer-to-validator round trip?
+¿Cómo debe sobrevivir una descripción que contiene una comilla al ida y vuelta entre instalador y validador?

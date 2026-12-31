@@ -1,10 +1,10 @@
 # interrupt() y Command(resume): el índice de reanudación y los ids de interrupt
 
-> Una reanudación vuelve a ejecutar el nodo desde su primera línea, llamadas al modelo incluidas, y empareja respuestas por posición, así que mantén las llamadas al modelo fuera de los nodos que interrumpen y reanuda por mapa de ids.
+> Una reanudación re-ejecuta el nodo entero, llamadas al modelo incluidas, y empareja respuestas por posición: pon esas llamadas fuera de los nodos que interrumpen, y reanuda por ids.
 
 Tu grafo pregunta a dos personas a la vez: un viajero en una rama y un aprobador en otra. Cada nodo primero le pide al modelo que escriba su pregunta. Ambas preguntas llegan a tu UI. El aprobador responde primero, y tu servidor envía `Command(resume="OK")`. LangGraph lanza `RuntimeError`, y nada se reanuda. Cuando envías ambas respuestas como un mapa, funciona, y tu factura muestra que el modelo escribió las mismas preguntas de nuevo.
 
-Al terminar esta sección puedes trazar una reanudación a través de `interrupt()` línea por línea y predecir qué respuesta recibe cada llamada. También puedes reanudar dos nodos en espera en una sola llamada, y contar las llamadas al modelo que repite una reanudación.
+Al terminar esta sección puedes trazar una reanudación a través de `interrupt()` línea por línea y predecir cada respuesta. También puedes reanudar dos nodos en espera en una sola llamada, y contar las llamadas al modelo que repite una reanudación.
 
 ## Qué hace interrupt() en cada llamada
 
@@ -13,7 +13,7 @@ Al terminar esta sección puedes trazar una reanudación a través de `interrupt
 `interrupt()` mantiene un contador en el scratchpad de su tarea. En cada llamada toma el siguiente índice e intenta tres fuentes en orden {{code libs/langgraph/langgraph/types.py:1029-1058}}:
 
 1. Si la lista de resume de la tarea tiene una respuesta en este índice, devuelve esa respuesta. Esto es el replay de una pregunta anterior.
-2. Si no, y el comando de resume traía una respuesta para todo el grafo, agrega esa respuesta a la lista, guarda la lista y la devuelve.
+2. Si no, y el comando de resume traía una respuesta para todo el grafo, la agrega a la lista, la guarda y la devuelve.
 3. Si no, lanza `GraphInterrupt` con un `Interrupt` nuevo, y el nodo se detiene.
 
 **Interrupt id:** el id de una pregunta. Es un hash `xxh3` del namespace de la tarea, con `|n` agregado para la pregunta n-ésima sin responder de esa tarea {{code libs/langgraph/langgraph/types.py:583-589}}.
@@ -73,7 +73,7 @@ La tercera llamada, `Command(resume='A2')`, no necesitó id, porque quedaba una 
 id: fig-2-4
 kind: timeline
 title: tres llamadas que responden tres preguntas en dos nodos paralelos
-claim: Cada llamada volvió a ejecutar los nodos en espera y sus llamadas al modelo desde la primera línea, replicó respuestas guardadas por índice, y nunca volvió a ejecutar el nodo terminado other.
+claim: Cada llamada re-ejecutó los nodos en espera y sus llamadas al modelo desde la primera línea, replicó respuestas por índice, y no el nodo terminado other.
 caption: Las columnas son las llamadas en orden, y las filas son los cuatro nodos. Las celdas ámbar se detienen en un interrupt, con su id, las celdas teal terminan, y la celda discontinua reaplicó escrituras guardadas. La lista en cada celda es la lista de resume que el nodo vio en su primera línea. Las filas de abajo cuentan llamadas al modelo y nombran los checkpoints que cada llamada guardó. De capture/lab/internals/04-interrupt/trace.txt.
 ```
 
@@ -107,7 +107,7 @@ lang: text
   step=-1 source=input next=('__start__',) id=..88027e62558c
 ```
 
-El run 2b terminó con `ask` aún en espera, así que el superstep del paso 1 no estaba terminado. Las respuestas y la pregunta nueva se guardaron como escrituras en el checkpoint `1ca1bd022200`, junto a las escrituras de `other`. Un checkpoint aparece solo cuando cada tarea del superstep ha terminado. Así que una herramienta de time-travel que lista checkpoints no muestra ningún punto entre dos respuestas al mismo nodo.
+La ejecución 2b terminó con `ask` aún en espera, así que el superstep del paso 1 no estaba terminado. Las respuestas y la pregunta nueva se guardaron como escrituras en el checkpoint `1ca1bd022200`, junto a las escrituras de `other`. Un checkpoint aparece solo cuando cada tarea del superstep ha terminado. Así que una herramienta de time-travel que lista checkpoints no muestra ningún punto entre dos respuestas al mismo nodo.
 
 ## Qué hacer
 
@@ -115,7 +115,7 @@ Lee los interrupts pendientes desde `get_state(config).tasks`, y responde con `C
 
 Mueve cada llamada al modelo que escribe una pregunta a su propio nodo, antes del nodo que llama a `interrupt()`. Ese nodo termina, sus escrituras se guardan, y una reanudación no lo ejecuta de nuevo, como muestra `other`. La pregunta entonces queda igual en cada replay, y pagas por ella una sola vez.
 
-Mantén las llamadas a `interrupt()` de un nodo en el mismo orden en cada run, y no te saltes ninguna por una condición que pueda cambiar. La respuesta va a un índice, no a una pregunta.
+Mantén el orden de las llamadas a `interrupt()` en cada ejecución del nodo. Evita omitirlas según condiciones que puedan cambiar. Cada respuesta se asocia a una posición, no a una pregunta.
 
 El interrupt id es un nombre estable para una pregunta. Depende solo del namespace de la tarea, y [la sección 2.3](#s-the-checkpoint-write-path-and-durability) midió ese namespace a través de un crash y un proceso nuevo. Usa el id como la key de la pregunta en tu UI y tu base de datos.
 

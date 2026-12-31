@@ -1,50 +1,50 @@
-# Prompt Regression Tester
+# Probador de regresiones de prompts
 
-A prompt-change review kit that identifies exactly which user commitments broke.
+Un kit de revisión de cambios de prompt que identifica exactamente qué compromisos con el usuario se rompieron.
 
-Orchard must return JSON and preserve a source locator. Keep `format-json` and `source-link` as different case ids: they are separate promises to the caller. The cassette hashes the entire case list, including prompts and checks, before comparing runs.
+Orchard debe devolver JSON y conservar un localizador de fuente. Mantén `format-json` y `source-link` como ids de caso distintos: son promesas separadas para quien llama. La casete calcula el hash de toda la lista de casos, incluidos los prompts y las comprobaciones, antes de comparar ejecuciones.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendizaje
 
-[Structured outputs](../../phases/11-llm-engineering/03-structured-outputs/docs/en.md), [Model evaluation](../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Language foundation: [Python data structures](https://docs.python.org/3/tutorial/datastructures.html).
+[Salidas estructuradas](../../phases/11-llm-engineering/03-structured-outputs/docs/en.md), [Evaluación de modelos](../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Base del lenguaje: [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html).
 
-Use Python 3.10+ and its standard library. POSIX is required where the project uses file locks or process-group supervision.
+Usa Python 3.10+ y su biblioteca estándar. Se requiere POSIX donde el proyecto usa bloqueos de archivo o supervisión de grupos de procesos.
 
 ```bash
 python3 scripts/project_test.py prompt-regression-tester --init learning-artifacts/prompt-regression-tester
 python3 scripts/project_test.py prompt-regression-tester --stage 1 --path learning-artifacts/prompt-regression-tester
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Validate cases before scoring](stages/01-validate-cases/docs/en.md)
-2. [Score recorded outputs without a model](stages/02-score-recordings/docs/en.md)
-3. [Compare the same cases across revisions](stages/03-pair-revisions/docs/en.md)
-4. [Gate releases on explicit tolerances](stages/04-gate-releases/docs/en.md)
+1. [Valida los casos antes de puntuar](stages/01-validate-cases/docs/en.md)
+2. [Puntúa salidas grabadas sin un modelo](stages/02-score-recordings/docs/en.md)
+3. [Compara los mismos casos entre revisiones](stages/03-pair-revisions/docs/en.md)
+4. [Condiciona las publicaciones a tolerancias explícitas](stages/04-gate-releases/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Reemplaza las rutas de muestra por tus propios archivos.
 
 ```bash
 python3 learning-artifacts/prompt-regression-tester/cli.py projects/prompt-regression-tester/examples/cases.json projects/prompt-regression-tester/examples/baseline.json projects/prompt-regression-tester/examples/candidate.json --out prompt-diff.json --markdown prompt-diff.md
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/prompt-regression-tester` with `projects/prompt-regression-tester/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, reemplaza `learning-artifacts/prompt-regression-tester` por `projects/prompt-regression-tester/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-The supplied recordings are authored fixtures. The tool compares recorded responses; it does not call a model or establish semantic correctness. JSON case and response files are the public interface. A blocked gate exits 1.
+Las grabaciones provistas son fixtures creados para este proyecto. La herramienta compara respuestas grabadas; no llama a un modelo ni establece corrección semántica. Los archivos JSON de casos y respuestas son la interfaz pública. Una puerta bloqueada sale con código 1.
 
 ```bash
 python3 scripts/project_test.py prompt-regression-tester --all --solution --strict
 python3 scripts/project_test.py prompt-regression-tester --all --path learning-artifacts/prompt-regression-tester --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y pruebas publicados son evidencia de regresión, no una certificación de producción ni un benchmark no visto.
 
-## Primary references
+## Referencias principales
 
-- [Mechanism and API reference](https://docs.python.org/3/library/difflib.html)
+- [Referencia del mecanismo y de la API](https://docs.python.org/3/library/difflib.html)
 
-Each recording binds stable test cases through `case_sha256` and records the exact `prompt_template` with `template_sha256`. Template revisions may differ; changing the tested tasks requires new recordings. The checked-in responses are marked `authored_fixture`, not provider measurements.
+Cada grabación vincula casos de prueba estables mediante `case_sha256` y registra el `prompt_template` exacto con `template_sha256`. Las revisiones de plantilla pueden diferir; cambiar las tareas probadas exige grabaciones nuevas. Las respuestas incluidas están marcadas como `authored_fixture`, no como mediciones de proveedor.

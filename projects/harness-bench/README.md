@@ -1,15 +1,15 @@
 # Harness Bench
 
-Compare baseline, error-retry and evidence policies against the same ordered cases and model configuration. Count actual calls, reject incomparable receipts, replay finite recordings or call a configured HTTP model.
+Compara las políticas de línea base, reintento de errores y evidencia sobre los mismos casos ordenados y la misma configuración de modelo. Cuenta las llamadas reales, rechaza recibos incomparables, reproduce grabaciones finitas o llama a un modelo HTTP configurado.
 
-Go 1.22 or later, standard library only. Four stages, about eight hours. You need structs, slices, callbacks, errors and basic JSON; the stage prerequisites link to the relevant curriculum. Start with the offline example before connecting a provider.
+Go 1.22 o posterior, solo la biblioteca estándar. Cuatro etapas, unas ocho horas. Necesitas structs, slices, callbacks, errores y JSON básico; los requisitos previos de las etapas enlazan al plan de estudios correspondiente. Empieza con el ejemplo sin conexión antes de conectar un proveedor.
 
-## Build it
+## Constrúyelo
 
-1. [Load unseen benchmark cases](stages/01-load-unseen-benchmark-cases/docs/en.md)
-2. [Define exactly what a correct answer means](stages/02-define-exactly-what-a-correct-answer-means/docs/en.md)
-3. [Run a harness under a call budget](stages/03-run-a-harness-under-a-call-budget/docs/en.md)
-4. [Compare runs on equal denominators](stages/04-compare-runs-on-equal-denominators/docs/en.md)
+1. [Carga casos de referencia no vistos](stages/01-load-unseen-benchmark-cases/docs/en.md)
+2. [Define exactamente qué significa una respuesta correcta](stages/02-define-exactly-what-a-correct-answer-means/docs/en.md)
+3. [Ejecuta un harness bajo un presupuesto de llamadas](stages/03-run-a-harness-under-a-call-budget/docs/en.md)
+4. [Compara ejecuciones con denominadores iguales](stages/04-compare-runs-on-equal-denominators/docs/en.md)
 
 ```bash
 python3 scripts/project_test.py harness-bench --init /tmp/harness-bench-work
@@ -17,41 +17,41 @@ python3 scripts/project_test.py harness-bench --stage 1 --path /tmp/harness-benc
 python3 scripts/project_test.py harness-bench --all --solution --strict
 ```
 
-The clean starter fails clearly until you implement the stages. All adapters and fixtures are copied into the learner workspace. The grader calls your workspace functions, including the functions used by the CLI.
+El espacio de trabajo inicial limpio falla con claridad hasta que implementes las etapas. Todos los adaptadores y fixtures se copian al espacio de trabajo del aprendiz. El calificador llama a las funciones de tu espacio de trabajo, incluidas las que usa la CLI.
 
-## Run your own comparison
+## Ejecuta tu propia comparación
 
 ```bash
 cd projects/harness-bench/solution
 go run . --cases fixtures/orchard-cases.json --recording fixtures/orchard-recording.json --budget 4 --out /tmp/orchard-runs.json
 ```
 
-The authored Orchard scenario exposes three different failure modes: stale expiry knowledge, a transient restore error, and a price that is absent. One shared response recording produces baseline 1/3 with three calls, error-retry 2/3 with four, and evidence 3/3 with three. These deliberately constructed answers teach policy behavior; they are not model-performance evidence.
+El escenario de Orchard creado expone tres modos de fallo distintos: conocimiento de expiración obsoleto, un error temporal de restauración y un precio ausente. Una grabación de respuestas compartidas produce línea base 1/3 con tres llamadas, reintento de errores 2/3 con cuatro y evidencia 3/3 con tres. Estas respuestas construidas a propósito enseñan el comportamiento de las políticas; no son evidencia de rendimiento de un modelo.
 
-Create a JSON array with `ID`, `Prompt`, `Expected` and optional `Evidence` string arrays. Files are limited to one MiB and 1000 cases. Scoring ignores case and whitespace, while preserving punctuation, numbers and units. It does not judge semantic equivalence or normalize composed Unicode accents.
+Crea un arreglo JSON con arreglos de cadenas `ID`, `Prompt`, `Expected` y `Evidence` opcional. Los archivos se limitan a un MiB y 1000 casos. La puntuación ignora mayúsculas y espacios en blanco, pero conserva la puntuación, los números y las unidades. No juzga equivalencia semántica ni normaliza acentos Unicode compuestos.
 
-Recordings declare `kind` (`authored_fixture` or `recorded_provider`), `model`, generation `settings`, and `responses`: exact prompts mapped to finite arrays of `{answer, error?}`. Each policy starts a fresh cursor over the same recording. Missing prompts or exhausted arrays produce counted errors. Evidence requests append `\n\nEvidence:\n` plus newline-joined evidence. The example recording contains those exact requests.
+Las grabaciones declaran `kind` (`authored_fixture` o `recorded_provider`), `model`, los `settings` de generación y `responses`: prompts exactos mapeados a arreglos finitos de `{answer, error?}`. Cada política empieza un cursor nuevo sobre la misma grabación. Los prompts faltantes o los arreglos agotados producen errores contados. Las solicitudes con evidencia añaden `\n\nEvidence:\n` más la evidencia unida por saltos de línea. La grabación de ejemplo contiene esas solicitudes exactas.
 
 ```bash
 go run . --cases fixtures/orchard-cases.json --endpoint http://127.0.0.1:11434/v1/chat/completions --model YOUR_LOCAL_MODEL --budget 4 --timeout 30s --out /tmp/live-runs.json
 ```
 
-For a remote HTTPS service, provide its full chat-completions endpoint and `--key-env YOUR_PROVIDER_KEY_VARIABLE`. The key must already exist in your environment; it is not written into receipts. `--temperature` defaults to 0 and `--max-tokens` to 128. HTTP requests are capped at ten seconds within the per-policy deadline; response bodies are limited to one MiB. Redirects and query-bearing endpoints are rejected. External providers may charge for every attempted request.
+Para un servicio HTTPS remoto, proporciona su endpoint completo de chat-completions y `--key-env YOUR_PROVIDER_KEY_VARIABLE`. La clave debe existir ya en tu entorno; no se escribe en los recibos. `--temperature` vale 0 por defecto y `--max-tokens` 128. Las solicitudes HTTP se limitan a diez segundos dentro del plazo de cada política; los cuerpos de respuesta se limitan a un MiB. Se rechazan las redirecciones y los endpoints con parámetros de consulta. Los proveedores externos pueden cobrar por cada solicitud intentada.
 
-## Read the receipt
+## Lee el recibo
 
-The JSON contains model configuration, dataset/configuration SHA-256 digests and each call's prompt, answer, error flag and score. Dataset serialization ignores JSON whitespace and key order while preserving execution order. Model configuration includes endpoint or recording digest, model identifier and generation settings. The leaderboard requires matching receipts and call budgets, so a same-sized replacement dataset cannot silently join a comparison.
+El JSON contiene la configuración del modelo, resúmenes SHA-256 del conjunto de datos y de la configuración y el prompt, la respuesta, la marca de error y la puntuación de cada llamada. La serialización del conjunto de datos ignora el espacio en blanco de JSON y el orden de las claves mientras conserva el orden de ejecución. La configuración del modelo incluye el endpoint o el resumen de la grabación, el identificador del modelo y los ajustes de generación. La tabla de posiciones exige recibos y presupuestos de llamadas coincidentes, así que un conjunto de datos de reemplazo del mismo tamaño no puede unirse en silencio a una comparación.
 
-`Attempted` counts cases; `Calls` counts actual model invocations; `Errors` counts final case failures. Unattempted cases remain in `Total`. Error retries never inspect the expected answer. Exact score is applied only after a response.
+`Attempted` cuenta casos; `Calls` cuenta invocaciones reales del modelo; `Errors` cuenta los fallos finales de los casos. Los casos no intentados permanecen en `Total`. Los reintentos por error nunca inspeccionan la respuesta esperada. La puntuación exacta se aplica solo después de una respuesta.
 
-The library entry points are `Cases`, `Correct`, `EvaluatePolicy` and `Leaderboard`. `Evaluate` preserves the simple baseline callback API and uses a legacy model label; callers needing configuration evidence should use `EvaluatePolicy` with an explicit receipt. Manually constructed legacy results without receipts retain counter-only ranking for compatibility. Receipts are unsigned local evidence, not proof of a remote model's identity or a controlled statistical experiment. Live policies run sequentially; repeat and rotate order when estimating variance.
+Los puntos de entrada de la biblioteca son `Cases`, `Correct`, `EvaluatePolicy` y `Leaderboard`. `Evaluate` conserva la API de callback simple de la línea base y usa una etiqueta de modelo heredada; los llamadores que necesitan evidencia de configuración deben usar `EvaluatePolicy` con un recibo explícito. Los resultados heredados construidos a mano sin recibos conservan la clasificación solo por contador por compatibilidad. Los recibos son evidencia local sin firma, no prueba de la identidad de un modelo remoto ni de un experimento estadístico controlado. Las políticas en vivo se ejecutan en secuencia; repite y rota el orden al estimar la varianza.
 
-## Completion evidence
+## Evidencia de finalización
 
 ```bash
 python3 scripts/project_test.py harness-bench --all --path /tmp/harness-bench-work --strict --report /tmp/harness-bench-result.json
 ```
 
-Reference passes do not grant a learner certificate. Local reports are unsigned, self-reported evidence. Browser figures calculate from editable inputs; they illustrate the algorithms and do not issue model calls.
+Las aprobaciones de referencia no otorgan un certificado de aprendiz. Los informes locales son evidencia autoinformada sin firma. Las figuras del navegador calculan a partir de entradas editables; ilustran los algoritmos y no emiten llamadas a modelos.
 
-[Go HTTP package](https://pkg.go.dev/net/http), [Go contexts](https://pkg.go.dev/context), and [JSON decoding](https://pkg.go.dev/encoding/json) describe the standard-library boundaries used here. All sample scenarios and exercises are original.
+[Paquete HTTP de Go](https://pkg.go.dev/net/http), [contextos de Go](https://pkg.go.dev/context) y [decodificación JSON](https://pkg.go.dev/encoding/json) describen los límites de la biblioteca estándar que se usan aquí. Todos los escenarios y ejercicios de muestra son originales.

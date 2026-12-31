@@ -20,7 +20,7 @@ El stack de 2026 separa los dos problemas. Primero, genera *imágenes 2D multivi
 
 ## El concepto
 
-![3D generation: multi-view diffusion + 3D reconstruction](../assets/3d-generation.svg)
+![Generación 3D: difusión desde varias vistas y reconstrucción tridimensional](../assets/3d-generation.svg)
 
 ### Representación: 3D Gaussian Splatting (Kerbl et al., 2023)
 
@@ -34,7 +34,7 @@ Dos innovaciones de 2023-2024 por encima:
 
 ### Difusión multivista
 
-Haz fine-tuning de un modelo de difusión de imágenes preentrenado para generar múltiples vistas consistentes del mismo objeto a partir de un prompt de texto o de una única imagen. Zero123 (Liu et al., 2023), MVDream (Shi et al., 2023), SV3D (Stability, 2024), CAT3D (Google, 2024). Normalmente generan de 4 a 16 vistas alrededor del objeto, elevadas a 3D mediante gaussian splatting o NeRF.
+Haz un ajuste fino de un modelo de difusión de imágenes preentrenado para generar múltiples vistas consistentes del mismo objeto a partir de un prompt de texto o de una única imagen. Zero123 (Liu et al., 2023), MVDream (Shi et al., 2023), SV3D (Stability, 2024), CAT3D (Google, 2024). Normalmente generan de 4 a 16 vistas alrededor del objeto, elevadas a 3D mediante gaussian splatting o NeRF.
 
 ### Pipelines de texto-a-3D
 

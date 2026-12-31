@@ -19,15 +19,15 @@
   var BG = 'var(--bg,#fafaf5)';
   var MONO = 'var(--font-mono,monospace)';
 
-  var DATA = {"elf":{"file":"tiny-dyn-x86_64","symbol":"puts","call":{"address":551,"bytes":"e8 d4 ff ff ff","text":"callq 0x200 <puts@plt>","target":512},"stub":{"label":"puts@plt","address":512,"bytes":"ff 25 d2 0e 00 00 68 00 00 00 00 e9 e0 ff ff ff","lines":["jmpq *0xed2(%rip)   -> GOT slot 0x10d8","pushq $0x0   (index into DT_JMPREL)","jmp 0x1f0 <.plt>   (PLT0, into the dynamic linker)"],"slot":4312},"plt0":{"address":496,"bytes":"ff 35 d2 0e 00 00 ff 25 d4 0e 00 00 0f 1f 40 00","lines":["pushq 0x10c8(%rip)   (GOT[1], the link_map)","jmpq *0x10d0(%rip)   (GOT[2], the resolver)","nopl (%rax)"]},"slot":{"label":".got.plt","address":4312,"initial":"0x206","initialMeaning":"0x206 = the pushq inside puts@plt, so the first call falls into PLT0","relocation":"R_X86_64_JUMP_SLOT puts","after":"ld.so writes the address of puts from libc.so.6 here on the first call, or at startup with DF_BIND_NOW"},"dynamic":[["DT_NEEDED","libc.so.6"],["DT_PLTGOT","0x10c0"],["DT_PLTRELSZ","0x30"],["DT_PLTREL","RELA"],["DT_JMPREL","0x1b8"],["DT_FLAGS_1","DF_1_PIE"]]},"pe":{"file":"tiny-x86_64.exe","symbol":"puts","call":{"address":4107,"bytes":"ff 15 2f 10 00 00","text":"call qword ptr [rip + 0x102f]","target":8256},"slot":{"label":"IAT","address":8256,"initial":"0x2058","initialMeaning":"0x2058 = RVA of the hint/name entry: hint 0, name puts","relocation":"import descriptor at 0x2000: msvcrt.dll","after":"the Windows loader writes the address of puts from msvcrt.dll here before the entry point runs"},"descriptor":{"address":8192,"lookup":8232,"name":8296,"iat":8256,"dll":"msvcrt.dll"}},"macho":{"file":"ledger_main","symbol":"_puts","call":{"address":4294968736,"bytes":"3d 00 00 94","text":"bl 0x100000694","target":4294968980},"stub":{"label":"__stubs","address":4294968980,"bytes":"30 00 00 90 10 1e 40 f9 00 02 1f d6","lines":["adrp x16, 0x100004000","ldr x16, [x16, #0x38]   -> slot 0x100004038","br x16"],"slot":4294983736},"slot":{"label":"__got","address":4294983736,"initial":"0x8010000000000007","initialMeaning":"0x8010000000000007 is not an address: bit 63 = bind, next = 2 (x4 bytes), ordinal = 7","relocation":"chained import 7: _puts (from libSystem)","after":"dyld writes the address of _puts from libSystem here while it walks the chain, before main runs"},"imports":[[0,"_grade","libledger"],[1,"_grade_label","libledger"],[2,"_percent_change","libledger"],[3,"_total","libledger"],[4,"___stack_chk_fail","libSystem"],[5,"___stack_chk_guard","libSystem"],[6,"_printf","libSystem"],[7,"_puts","libSystem"]]},"stripped":{"file":"static-arm64-O2.stripped","textStart":4294968576,"textEnd":4294969224,"truth":[{"name":"_main","start":4294968576,"end":4294968820},{"name":"_percent_change","start":4294968820,"end":4294968844},{"name":"_grade","start":4294968844,"end":4294968904},{"name":"_total","start":4294968904,"end":4294969152},{"name":"_grade_label","start":4294969152,"end":4294969224}],"methods":[{"id":"functionStarts","label":"LC_FUNCTION_STARTS","found":[4294968576,4294968820,4294968844,4294968904,4294969152]},{"id":"prologueSub","label":"prologue scan: sub sp, sp, #imm","found":[4294968576]},{"id":"prologueStp","label":"prologue scan: stp x29, x30, [sp, #-0x10]!","found":[]},{"id":"callTargets","label":"bl targets + LC_MAIN entry","found":[4294968576,4294968820,4294968844,4294968904,4294969152]},{"id":"signatures","label":"signatures from our objects","found":[4294968576,4294968820,4294968844,4294968904,4294969152],"names":{"0x100000500":"_main","0x1000005f4":"_percent_change","0x10000060c":"_grade","0x100000648":"_total","0x100000740":"_grade_label"}}],"collisions":[{"address":"0x10000060c","candidates":["_grade","_grade_label"],"resolvedBy":{"tailOffset":44,"bytes":{"_grade":"20","_grade_label":"28"},"lengths":{"_grade":60,"_grade_label":72}},"winner":"_grade"},{"address":"0x100000740","candidates":["_grade","_grade_label"],"resolvedBy":{"tailOffset":44,"bytes":{"_grade":"20","_grade_label":"28"},"lengths":{"_grade":60,"_grade_label":72}},"winner":"_grade_label"}]}};
+  var DATA = {"elf":{"file":"tiny-dyn-x86_64","symbol":"puts","call":{"address":551,"bytes":"e8 d4 ff ff ff","text":"callq 0x200 <puts@plt>","target":512},"stub":{"label":"puts@plt","address":512,"bytes":"ff 25 d2 0e 00 00 68 00 00 00 00 e9 e0 ff ff ff","lines":["jmpq *0xed2(%rip)   -> GOT slot 0x10d8","pushq $0x0   (índice en DT_JMPREL)","jmp 0x1f0 <.plt>   (PLT0, hacia el enlazador dinámico)"],"slot":4312},"plt0":{"address":496,"bytes":"ff 35 d2 0e 00 00 ff 25 d4 0e 00 00 0f 1f 40 00","lines":["pushq 0x10c8(%rip)   (GOT[1], el link_map)","jmpq *0x10d0(%rip)   (GOT[2], el resolver)","nopl (%rax)"]},"slot":{"label":".got.plt","address":4312,"initial":"0x206","initialMeaning":"0x206 = el pushq dentro de puts@plt, así que la primera llamada cae en PLT0","relocation":"R_X86_64_JUMP_SLOT puts","after":"ld.so escribe aquí la dirección de puts de libc.so.6 en la primera llamada, o al arrancar con BIND_NOW"},"dynamic":[["DT_NEEDED","libc.so.6"],["DT_PLTGOT","0x10c0"],["DT_PLTRELSZ","0x30"],["DT_PLTREL","RELA"],["DT_JMPREL","0x1b8"],["DT_FLAGS_1","DF_1_PIE"]]},"pe":{"file":"tiny-x86_64.exe","symbol":"puts","call":{"address":4107,"bytes":"ff 15 2f 10 00 00","text":"call qword ptr [rip + 0x102f]","target":8256},"slot":{"label":"IAT","address":8256,"initial":"0x2058","initialMeaning":"0x2058 = RVA de la entrada hint/name: hint 0, nombre puts","relocation":"import descriptor at 0x2000: msvcrt.dll","after":"el cargador de Windows escribe aquí la dirección de puts de msvcrt.dll antes de que corra el punto de entrada"},"descriptor":{"address":8192,"lookup":8232,"name":8296,"iat":8256,"dll":"msvcrt.dll"}},"macho":{"file":"ledger_main","symbol":"_puts","call":{"address":4294968736,"bytes":"3d 00 00 94","text":"bl 0x100000694","target":4294968980},"stub":{"label":"__stubs","address":4294968980,"bytes":"30 00 00 90 10 1e 40 f9 00 02 1f d6","lines":["adrp x16, 0x100004000","ldr x16, [x16, #0x38]   -> slot 0x100004038","br x16"],"slot":4294983736},"slot":{"label":"__got","address":4294983736,"initial":"0x8010000000000007","initialMeaning":"0x8010000000000007 is not an address: bit 63 = bind, next = 2 (x4 bytes), ordinal = 7","relocation":"importación encadenada 7: _puts (de libSystem)","after":"dyld escribe aquí la dirección de _puts de libSystem mientras recorre la cadena, antes de que corra main"},"imports":[[0,"_grade","libledger"],[1,"_grade_label","libledger"],[2,"_percent_change","libledger"],[3,"_total","libledger"],[4,"___stack_chk_fail","libSystem"],[5,"___stack_chk_guard","libSystem"],[6,"_printf","libSystem"],[7,"_puts","libSystem"]]},"stripped":{"file":"static-arm64-O2.stripped","textStart":4294968576,"textEnd":4294969224,"truth":[{"name":"_main","start":4294968576,"end":4294968820},{"name":"_percent_change","start":4294968820,"end":4294968844},{"name":"_grade","start":4294968844,"end":4294968904},{"name":"_total","start":4294968904,"end":4294969152},{"name":"_grade_label","start":4294969152,"end":4294969224}],"methods":[{"id":"functionStarts","label":"LC_FUNCTION_STARTS","found":[4294968576,4294968820,4294968844,4294968904,4294969152]},{"id":"prologueSub","label":"prologue scan: sub sp, sp, #imm","found":[4294968576]},{"id":"prologueStp","label":"prologue scan: stp x29, x30, [sp, #-0x10]!","found":[]},{"id":"callTargets","label":"bl targets + LC_MAIN entry","found":[4294968576,4294968820,4294968844,4294968904,4294969152]},{"id":"signatures","label":"firmas de nuestros objetos","found":[4294968576,4294968820,4294968844,4294968904,4294969152],"names":{"0x100000500":"_main","0x1000005f4":"_percent_change","0x10000060c":"_grade","0x100000648":"_total","0x100000740":"_grade_label"}}],"collisions":[{"address":"0x10000060c","candidates":["_grade","_grade_label"],"resolvedBy":{"tailOffset":44,"bytes":{"_grade":"20","_grade_label":"28"},"lengths":{"_grade":60,"_grade_label":72}},"winner":"_grade"},{"address":"0x100000740","candidates":["_grade","_grade_label"],"resolvedBy":{"tailOffset":44,"bytes":{"_grade":"20","_grade_label":"28"},"lengths":{"_grade":60,"_grade_label":72}},"winner":"_grade_label"}]}};
 
   var FORMATS = [
-    { id: 'elf', label: 'ELF: PLT and GOT', loader: 'ld.so', stubName: 'puts@plt in .plt', slotName: '.got.plt slot' },
-    { id: 'pe', label: 'PE: import address table', loader: 'the Windows loader', stubName: null, slotName: 'IAT slot in .rdata' },
-    { id: 'macho', label: 'Mach-O: stub and chained fixup', loader: 'dyld', stubName: 'stub in __TEXT,__stubs', slotName: '__DATA_CONST,__got slot' }
+    { id: 'elf', label: 'ELF: PLT y GOT', loader: 'ld.so', stubName: 'puts@plt en .plt', slotName: 'slot .got.plt' },
+    { id: 'pe', label: 'PE: tabla de direcciones de importación', loader: 'el cargador de Windows', stubName: null, slotName: 'slot IAT en .rdata' },
+    { id: 'macho', label: 'Mach-O: stub y chained fixup', loader: 'dyld', stubName: 'stub en __TEXT,__stubs', slotName: 'slot __DATA_CONST,__got' }
   ];
 
-  var STAGES = ['call site', 'stub', 'slot in the file', 'slot after the loader'];
+  var STAGES = ['sitio de llamada', 'stub', 'slot en el archivo', 'slot tras el cargador'];
 
   var W = 560;
   var BOX_X = 150;
@@ -88,9 +88,9 @@
     var d = DATA[format.id];
     var boxes = [];
     boxes.push({
-      title: 'call site in main, ' + hex(d.call.address),
+      title: 'sitio de llamada en main, ' + hex(d.call.address),
       lines: [d.call.bytes, d.call.text],
-      note: format.id === 'pe' ? 'ff 15 is call qword ptr [rip+disp32]; the target is a data slot that holds an address' : 'the call goes to a small piece of code the link editor made, and that code jumps to puts'
+      note: format.id === 'pe' ? 'ff 15 es call qword ptr [rip+disp32]; el destino es un slot de datos que contiene una dirección' : 'la llamada va a un trozo de código pequeño que creó el editor de enlaces, y ese código salta a puts'
     });
     if (d.stub) {
       boxes.push({
@@ -100,19 +100,19 @@
       });
     } else {
       boxes.push({
-        title: 'no stub: PE code reaches the slot directly',
-        lines: ['rip after the call = ' + hex(d.call.address + 6), '+ disp32 = ' + hex(d.call.target)],
-        note: 'the IAT slot is the operand of the call itself'
+        title: 'sin stub: el código PE alcanza el slot directamente',
+        lines: ['rip tras la llamada = ' + hex(d.call.address + 6), '+ disp32 = ' + hex(d.call.target)],
+        note: 'el slot de la IAT es el operando de la llamada misma'
       });
     }
     boxes.push({
       title: format.slotName + ', ' + hex(d.slot.address),
-      lines: ['word in the file: ' + d.slot.initial, d.slot.relocation],
+      lines: ['palabra en el archivo: ' + d.slot.initial, d.slot.relocation],
       note: d.slot.initialMeaning
     });
     boxes.push({
-      title: 'after ' + format.loader + ' runs',
-      lines: ['slot = address of puts in the shared library'],
+      title: 'tras ' + format.loader,
+      lines: ['slot = dirección de puts en la biblioteca compartida'],
       note: d.slot.after
     });
     return boxes;
@@ -169,8 +169,8 @@
     var s = DATA.stripped;
     var methods = s.methods;
     var i, j;
-    svg.appendChild(text(GRID_X, GRID_Y + 12, 'stripped build: ' + s.file, MUTE, 'start', 11));
-    var heads = ['starts', 'sub sp', 'stp fp', 'bl+entry', 'signature'];
+    svg.appendChild(text(GRID_X, GRID_Y + 12, 'build sin símbolos: ' + s.file, MUTE, 'start', 11));
+    var heads = ['inicios', 'sub sp', 'stp fp', 'bl+entrada', 'firma'];
     for (j = 0; j < methods.length; j++) {
       svg.appendChild(text(GRID_X + j * CELL_W + CELL_W / 2, GRID_Y + GRID_TOP - 10, heads[j], INK, 'middle', 10.5));
     }
@@ -185,7 +185,7 @@
           class: 're40__cell', x: GRID_X + j * CELL_W + 4, y: y + 2, width: CELL_W - 8, height: ROW_H - 4,
           fill: found ? (methods[j].id === 'signatures' && !named ? WARN : BP) : SURF, stroke: RULE
         }));
-        svg.appendChild(text(GRID_X + j * CELL_W + CELL_W / 2, y + 15, found ? (methods[j].id === 'signatures' ? 'named' : 'found') : 'missed', found ? BG : MUTE, 'middle', 9.5));
+        svg.appendChild(text(GRID_X + j * CELL_W + CELL_W / 2, y + 15, found ? (methods[j].id === 'signatures' ? 'nombrada' : 'encontrada') : 'perdida', found ? BG : MUTE, 'middle', 9.5));
       }
     }
     var totals = [];
@@ -200,10 +200,10 @@
   function verdictText(format, stage) {
     var d = DATA[format.id];
     var boxes = stageBoxes(format);
-    var head = format.label + ', stage ' + (stage + 1) + ' of 4, ' + STAGES[stage] + ': ';
+    var head = format.label + ', etapa ' + (stage + 1) + ' de 4, ' + STAGES[stage] + ': ';
     var body = boxes[stage].note;
     if (stage === 2 && format.id === 'elf') body += '. ' + d.dynamic.map(function (pair) { return pair[0] + ' ' + pair[1]; }).join(', ');
-    if (stage === 2 && format.id === 'macho') body += '. Import ' + d.imports.length + ' entries, ordinal 7 is ' + d.imports[7][1] + ' from ' + d.imports[7][2];
+    if (stage === 2 && format.id === 'macho') body += '. Importa ' + d.imports.length + ' entradas, el ordinal 7 es ' + d.imports[7][1] + ' de ' + d.imports[7][2];
     return head + body + '.';
   }
 
@@ -222,14 +222,14 @@
     var current = el('div', { class: 're40__current' });
     var verdict = el('div', { class: 're40__verdict', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     var formatButtons = [];
-    var stepButton = el('button', { type: 'button' }, ['next stage']);
-    var resetButton = el('button', { type: 'button' }, ['back to the call']);
+    var stepButton = el('button', { type: 'button' }, ['siguiente etapa']);
+    var resetButton = el('button', { type: 'button' }, ['volver a la llamada']);
 
     function render() {
       var format = FORMATS[formatIndex(state.format)];
       var i;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('One call to puts traced from the call site to the loader-written slot, and the function finders of a stripped build')]));
+      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Una llamada a puts trazada desde el sitio de llamada hasta el slot que escribe el cargador, y los buscadores de funciones de un build sin símbolos')]));
       svg.appendChild(svgEl('desc', { id: descId }, [document.createTextNode(verdictText(format, state.stage))]));
       var defs = svgEl('defs');
       var marker = svgEl('marker', { id: markerId, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
@@ -242,12 +242,12 @@
       setDisabled(stepButton, state.stage >= 3);
       setDisabled(resetButton, state.stage === 0);
       var d = DATA[format.id];
-      current.textContent = d.file + ': ' + d.call.text + ' at ' + hex(d.call.address) + ', slot ' + hex(d.slot.address) + ' holds ' + d.slot.initial + ' in the file';
+      current.textContent = d.file + ': ' + d.call.text + ' en ' + hex(d.call.address) + ', el slot ' + hex(d.slot.address) + ' contiene ' + d.slot.initial + ' en el archivo';
       verdict.textContent = verdictText(format, state.stage);
       verdict.setAttribute('data-tone', state.stage === 2 ? 'warn' : 'pass');
     }
 
-    var formatRow = el('div', { class: 're40__row re40__row--formats', role: 'group', 'aria-label': 'Object format' });
+    var formatRow = el('div', { class: 're40__row re40__row--formats', role: 'group', 'aria-label': 'Formato de objeto' });
     FORMATS.forEach(function (format) {
       var button = el('button', { type: 'button', 'aria-pressed': 'false' }, [format.label]);
       button.addEventListener('click', function () {
@@ -262,20 +262,20 @@
     resetButton.addEventListener('click', function () { state.stage = 0; render(); });
 
     var controls = el('div', { class: 're40__controls' }, [
-      el('div', {}, [el('div', { class: 're40__group-label' }, ['format']), formatRow]),
-      el('div', {}, [el('div', { class: 're40__group-label' }, ['stage']), el('div', { class: 're40__row' }, [stepButton, resetButton])])
+      el('div', {}, [el('div', { class: 're40__group-label' }, ['formato']), formatRow]),
+      el('div', {}, [el('div', { class: 're40__group-label' }, ['etapa']), el('div', { class: 're40__row' }, [stepButton, resetButton])])
     ]);
 
     host.appendChild(el('div', { class: 'lf re40' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ONE CALL, THREE LOADERS']), el('span', {}, ['main calls puts'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['UNA LLAMADA, TRES CARGADORES']), el('span', {}, ['main llama a puts'])]),
       el('div', { class: 'lf-body' }, [
-        el('p', { class: 're40__note' }, ['Pick a format, then step from the call in main to the slot the loader fills. The bytes are from the lesson fixtures: the hand-built tiny-dyn-x86_64 and tiny-x86_64.exe, and the linked ledger_main. The grid below shows which function finders recover the five functions of static-arm64-O2.stripped.']),
+        el('p', { class: 're40__note' }, ['Elige un formato y luego avanza desde la llamada en main hasta el slot que llena el cargador. Los bytes provienen de los fixtures de la lección: el tiny-dyn-x86_64 y el tiny-x86_64.exe construidos a mano, y el ledger_main enlazado. La cuadrícula de abajo muestra qué buscadores de funciones recuperan las cinco funciones de static-arm64-O2.stripped.']),
         controls,
         el('div', { class: 're40__scroll' }, [svg]),
         current,
         verdict
       ]),
-      el('div', { class: 'lf-cap' }, ['Solid boxes are stages already reached, the blue outline is the current stage, dashed boxes are stages still ahead. In the grid a blue cell means the method found or named that function start, a grey cell means it missed it, and an amber cell would mean a signature matched the wrong name.'])
+      el('div', { class: 'lf-cap' }, ['Los recuadros sólidos son etapas ya alcanzadas, el contorno azul es la etapa actual y los recuadros discontinuos son etapas que faltan. En la cuadrícula, una celda azul significa que el método encontró o nombró ese inicio de función, una celda gris significa que no lo encontró y una celda ámbar significaría que una firma coincidió con el nombre equivocado.'])
     ]));
     render();
   }

@@ -1,0 +1,78 @@
+{
+  "lesson": "10-ai-control-subversion",
+  "title": "AI Control — Seguridad pese a la subversión",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál captura mejor la diferencia entre el alineamiento y el control de IA?",
+      "options": [
+        "Son sinónimos",
+        "El control se refiere al hardware; el alineamiento, al software",
+        "El alineamiento pregunta si U es confiable; el control pregunta si podemos usar U de forma segura sin confiar en ella",
+        "El control reemplaza la función de pérdida, mientras que el alineamiento cambia el optimizador"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué asume el modelo de amenazas del control de IA?",
+      "options": [
+        "U es fuerte y no confiable, T es débil y confiable, H es trabajo humano confiable pero limitado",
+        "Solo existe U",
+        "U y T son adversarias",
+        "Los tres recursos (U, T, H) son confiables"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el riesgo clave de Untrusted Monitoring que Trusted Editing evita?",
+      "options": [
+        "T no puede editar el texto",
+        "Contención de hardware",
+        "Dos instancias de U pueden coludirse o compartir creencias previas, así que el protocolo debe gastar presupuesto en resistencia a la colusión",
+        "Los humanos no se pueden auditar"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "En la tarea de backdoor de código de Greenblatt et al. (ICML 2024), ¿qué logra Trusted Editing en comparación con Untrusted Monitoring?",
+      "options": [
+        "Solo gana con presupuesto humano cero",
+        "Son exactamente equivalentes",
+        "Es estrictamente peor",
+        "Lo domina estrictamente en el sentido de Pareto: mayor utilidad en cada nivel de seguridad"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál de las siguientes NO es uno de los tres límites fundamentales del control de la lección?",
+      "options": [
+        "El control produce modelos alineados como subproducto",
+        "Los modelos débiles confiables terminan por quedar rezagados respecto a U",
+        "El control puede fallar en niveles de capacidad más altos si U puede manipular a T o razonar sobre la distribución de auditoría de H",
+        "Los humanos no escalan"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué argumenta un caso de seguridad de control?",
+      "options": [
+        "Que U es confiable",
+        "Que T es más capaz que U",
+        "Que, bajo supuestos de peor caso sobre U, el protocolo de despliegue acota la probabilidad de un resultado inaceptable",
+        "Que el modelo superó una prueba manual de jailbreak"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

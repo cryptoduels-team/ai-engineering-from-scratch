@@ -1,6 +1,6 @@
 {
   "lesson": "18-mcp-auth-production",
-  "title": "MCP Auth in Production: Issuer-Bound Enrollment and Tokens",
+  "title": "Autenticación MCP en producción: altas y tokens ligados al emisor",
   "questions": [
     {
       "stage": "pre",

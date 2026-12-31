@@ -16,7 +16,7 @@ related: [prompting-structured-output/answer-before-reasoning, prompting-structu
 updated: 2026-11-03
 ---
 
-Lee este loop de generación restringida de la lección. Explica qué hace la máscara a las probabilidades, qué registra el estado de la máquina, y por qué el loop puede terminar siendo más rápido que la generación sin restricciones.
+Lee este loop de generación restringida de la lección. Explica qué hace la máscara a las probabilidades, qué registra el estado de la máquina, y por qué el bucle puede terminar siendo más rápido que la generación sin restricciones.
 
 ```python
 def mask_logits(logits, valid_token_ids):
@@ -45,13 +45,13 @@ La máscara pone el logit de cada token inválido en negativo infinito, así que
 
 ## Respuesta completa
 
-### Recorre el loop
+### Recorre el bucle
 
 1. Encodea el prompt y arranca la máquina en su estado inicial.
 2. Hasta que la máquina acepte: pídele al modelo los logits del siguiente token sobre todo el vocabulario.
 3. Pregúntale a la máquina qué token ids son válidos en el estado actual.
 4. Reemplaza cada logit otro con negativo infinito; los válidos conservan su valor.
-5. Samplea desde los logits enmascarados, añade el token, y mueve la máquina al siguiente estado.
+5. Muestrea desde los logits enmascarados, añade el token, y mueve la máquina al siguiente estado.
 6. Decodifica los ids.
 
 La pieza entre el modelo y el sampler es el logit processor. Nada en el modelo cambia; la edición es a los logits de un paso.
@@ -62,24 +62,24 @@ De una gramática compilada. Una máquina de estados finita construida desde un 
 
 ### Por qué puede correr más rápido
 
-Dos razones de la lección. El espacio de búsqueda next-token se encoge. Y una implementación lista salta la llamada al modelo para tokens forzados: cuando la gramática deja exactamente un token válido, como el scaffolding de un nombre de key, el token se añade sin generación. Este código aún no hace eso.
+Dos razones de la lección. El espacio de búsqueda next-token se encoge. Y una implementación lista salta la llamada al modelo para tokens forzados: cuando la gramática deja exactamente un token válido, como el scaffolding de un nombre de clave, el token se añade sin generación. Este código aún no hace eso.
 
 ### Lo que este código no arregla
 
-Una gramática demasiado estricta hace que el modelo invente un valor, porque ningún token válido le deja decir desconocido. Un enum enorme compila lento. Un schema recursivo no calza con una máquina finita. Y una librería de retry que valida después de la generación no hace nada de esto; nunca toca los logits.
+Una gramática demasiado estricta hace que el modelo invente un valor, porque ningún token válido le deja decir desconocido. Un enum enorme compila lento. Un esquema recursivo no calza con una máquina finita. Y una librería de retry que valida después de la generación no hace nada de esto; nunca toca los logits.
 
 ## Preguntas de seguimiento
 
 - **Nivel 2:** ¿De dónde saca `valid_tokens` su respuesta? Esperado: de la gramática compilada; una máquina de estados finita da un lookup de tiempo constante por estado.
 - **Nivel 2:** ¿Qué hace una implementación de producción que este loop no? Esperado: saltar tokens forzados; cuando exactamente un token es válido se añade sin una llamada al modelo.
 - **Nivel 3:** ¿Qué schemas derrotan a una máquina de estados finita? Esperado: los recursivos, como comentarios anidados o un árbol de sintaxis, que necesitan un motor de gramática libre de contexto.
-- **Nivel 3:** La gramática fuerza un patrón de fecha estricto y la fuente no tiene fecha. ¿Qué produce el loop? Esperado: una fecha inventada bien formada, porque ningún token válido le deja al modelo decir desconocido; permite null o un sentinel en la gramática.
+- **Nivel 3:** La gramática fuerza un patrón de fecha estricto y la fuente no tiene fecha. ¿Qué produce el bucle? Esperado: una fecha inventada bien formada, porque ningún token válido le deja al modelo decir desconocido; permite null o un sentinel en la gramática.
 
 ## Respuestas incorrectas
 
 - "La máscara cambia los pesos del modelo." No cambia nada en el modelo; edita los logits de un paso antes del sampleo.
 - "El decoding restringido siempre ralentiza la generación." La lección lo llama a menudo más rápido: un espacio de búsqueda más pequeño, y tokens forzados que saltan la llamada al modelo.
-- "Una librería de retry hace lo mismo." Formatea el schema en el prompt y valida a posteriori; no toca los logits.
+- "Una librería de retry hace lo mismo." Formatea el esquema en el prompt y valida a posteriori; no toca los logits.
 
 ## Enseñado en
 

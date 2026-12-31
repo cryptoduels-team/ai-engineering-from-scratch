@@ -49,7 +49,7 @@ Ningún término KL aparece en la pérdida. La restricción es estructural: un m
 
 ### Qué ahorra
 
-Dos modelos en memoria en vez de tres o cuatro, y un loop supervisado en vez de PPO. Para un modelo de 70B cada copia toma 140GB en FP16, así que el reward model que nunca cargas es un ahorro grande.
+Dos modelos en memoria en vez de tres o cuatro, y un bucle supervisado en vez de PPO. Para un modelo de 70B cada copia toma 140GB en FP16, así que el reward model que nunca cargas es un ahorro grande.
 
 ## Preguntas de seguimiento
 

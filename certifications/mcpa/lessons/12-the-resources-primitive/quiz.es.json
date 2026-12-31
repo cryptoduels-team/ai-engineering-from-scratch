@@ -9,19 +9,19 @@
         "Un error JSON-RPC -32602 cuyo data nombra el URI solicitado",
         "Un error JSON-RPC -32601 porque el método de lectura es desconocido",
         "Un resultado completo cuyo arreglo contents queda vacío",
-        "Un resultado de error de ejecución de tool con isError fijado en true"
+        "Un resultado de error de ejecución de herramienta con isError fijado en true"
       ],
       "correct": 0,
-      "explanation": "Un resource ausente es el error JSON-RPC -32602 con data.uri que identifica la petición; un arreglo contents vacío está prohibido porque no puede distinguir la ausencia de un documento vacío."
+      "explanation": "Un recurso ausente es el error JSON-RPC -32602 con data.uri que identifica la petición; un arreglo contents vacío está prohibido porque no puede distinguir la ausencia de un documento vacío."
     },
     {
       "stage": "check",
-      "question": "Antes de SEP-2164, los servidores usaban comúnmente -32002 para un resource ausente. ¿Qué debe hacer un servidor 2026-07-28 con ese código?",
+      "question": "Antes de SEP-2164, los servidores usaban comúnmente -32002 para un recurso ausente. ¿Qué debe hacer un servidor 2026-07-28 con ese código?",
       "options": [
         "Emitir -32002 en stdio y -32602 en los transportes Streamable HTTP",
         "Usar -32602 de aquí en adelante; seguir aceptando -32002 de pares legacy",
         "Tratar -32002 y -32602 como dos códigos de error no reconocidos y sin relación",
-        "Emitir -32002 siempre que el resource viva bajo el esquema file"
+        "Emitir -32002 siempre que el recurso viva bajo el esquema file"
       ],
       "correct": 1,
       "explanation": "SEP-2164 estandarizó el resource-no-encontrado como -32602, el código ordinario de Invalid params; un servidor 2026-07-28 no debe emitir -32002 por sí mismo, aunque un cliente debería seguir reconociéndolo de un par más antiguo."
@@ -43,7 +43,7 @@
       "question": "Un servidor guarda un documento al que solo él puede llegar; ningún cliente podría obtener los mismos bytes directamente desde la web abierta. ¿Qué guía de esquema de URI aplica?",
       "options": [
         "Usar https, ya que cualquier URI puede marcarse directamente fetchable",
-        "Usar git solo para los resources guardados bajo control de versiones real",
+        "Usar git solo para los recursos guardados bajo control de versiones real",
         "Usar https y luego un encabezado les dice a los clientes que lo omitan",
         "Usar file o un esquema propio; reservar https para obtenciones directas"
       ],
@@ -52,7 +52,7 @@
     },
     {
       "stage": "post",
-      "question": "Una lectura de resource devuelve una nota que pertenece a un usuario autenticado. ¿Qué cacheScope impide que esa lectura se filtre en la caché de otro usuario?",
+      "question": "Una lectura de recurso devuelve una nota que pertenece a un usuario autenticado. ¿Qué cacheScope impide que esa lectura se filtre en la caché de otro usuario?",
       "options": [
         "private, para que las copias cacheadas nunca crucen contextos de autorización",
         "public, porque las notas son bastante pequeñas para compartirse con seguridad",
@@ -64,7 +64,7 @@
     },
     {
       "stage": "post",
-      "question": "Un cliente quiere saber cuándo cambia un resource concreto. ¿Qué envía bajo la revisión 2026-07-28?",
+      "question": "Un cliente quiere saber cuándo cambia un recurso concreto. ¿Qué envía bajo la revisión 2026-07-28?",
       "options": [
         "server/discover con un flag capabilities.resources.subscribe fijado en true",
         "subscriptions/listen con el URI listado bajo resourceSubscriptions",

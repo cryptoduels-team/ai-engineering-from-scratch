@@ -2,10 +2,10 @@
 
 > El plan de tasa de aprendizaje es la segunda decisión más importante después de la función de pérdida. AdamW con decaimiento coseno y calentamiento lineal es el valor predeterminado moderno para el entrenamiento de modelos de lenguaje, porque deja que el modelo vea un tamaño de paso efectivo pequeño durante las frágiles primeras mil actualizaciones, sube hasta un pico configurado y decae suavemente de vuelta hacia cero. Esta lección construye ese plan, grafica la curva a lo largo de los pasos de entrenamiento, registra normas de gradiente junto al plan y demuestra que este respeta los límites del calentamiento, el pico y el decaimiento.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 19, lecciones 30-37
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 19, lecciones 30-37
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -26,16 +26,16 @@ El problema de construcción es que es fácil errar por uno en los planes. El er
 
 ```mermaid
 flowchart TD
-  Step[Training step] --> Branch{step state}
-  Branch -- step <= warmup --> Linear[Linear ramp from 0 to lr_max]
-  Branch -- warmup < step <= total --> Cosine[Cosine decay from lr_max to lr_min]
-  Branch -- step > total --> Floor[Pin at lr_min]
+  Step[Paso de entrenamiento] --> Branch{estado del paso}
+  Branch -- step <= warmup --> Linear[Rampa lineal de 0 a lr_max]
+  Branch -- warmup < step <= total --> Cosine[Decaimiento coseno de lr_max a lr_min]
+  Branch -- step > total --> Floor[Fijar en lr_min]
   Linear --> Apply[AdamW.step]
   Cosine --> Apply
   Floor --> Apply
-  Apply --> GradNorm[Compute gradient L2 norm]
-  GradNorm --> Log[Step log row]
-  Log --> Plot[Text plot + CSV]
+  Apply --> GradNorm[Calcular norma L2 del gradiente]
+  GradNorm --> Log[Fila de registro del paso]
+  Log --> Plot[Gráfico de texto + CSV]
 ```
 
 ### Fórmula del calentamiento

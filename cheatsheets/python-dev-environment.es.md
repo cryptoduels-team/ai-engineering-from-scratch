@@ -2,7 +2,7 @@
 id: python-dev-environment
 title: Python Dev Environment for AI
 code: PD
-subtitle: Install uv, make one venv per project, pin with lockfiles, check the route, set up VS Code and avoid silent Python bugs.
+subtitle: Instala uv, aísla cada proyecto, fija versiones, comprueba rutas y configura VS Code para evitar errores silenciosos.
 hue: 210
 sources: phases/00-setup-and-tooling/01-dev-environment, phases/00-setup-and-tooling/06-python-environments, phases/00-setup-and-tooling/08-editor-setup, phases/00-setup-and-tooling/13-python-for-ai-engineering
 source_hash: c1902990e64b40be
@@ -13,16 +13,16 @@ type: architecture
 from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md
 
 ```arch
-node | sys | 1,1 | 1. System Foundation | OS, shell, git, editor, GPU drivers | process
-node | pkg | 2,1 | 2. Package Managers | uv, pnpm, cargo, juliaup | store
-node | run | 3,1 | 3. Language Runtimes | Python 3.11+, Node 20+, Rust, Julia | process
-node | lib | 4,1 | 4. AI/ML Libraries | PyTorch, JAX, transformers | model
-edge | sys | pkg | install first
+node | sys | 1,1 | 1. Base del sistema | SO, shell, git, editor, drivers de GPU | process
+node | pkg | 2,1 | 2. Gestores de paquetes | uv, pnpm, cargo, juliaup | store
+node | run | 3,1 | 3. Entornos de ejecución | Python 3.11+, Node 20+, Rust, Julia | process
+node | lib | 4,1 | 4. Bibliotecas de IA/ML | PyTorch, JAX, transformers | model
+edge | sys | pkg | instalar primero
 edge | pkg | run |
 edge | run | lib |
 ```
 
-## Instala el toolchain
+## Instala el conjunto de herramientas
 type: command-table
 from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md
 span: 2
@@ -85,7 +85,7 @@ from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md, phases/00-setup
 | `--route agent-skills` | Requiere python, git, node y npx |
 | `--route llm-engineering`, `agents`, `mcp`, `certification` | Requieren python y git |
 | `--show-later` | También comprueba herramientas opcionales y posteriores |
-| `[PASS]`, `[FAIL]`, `[LATER]` | Estado de cada sonda. Exit code 1 ante un FAIL |
+| `[PASS]`, `[FAIL]`, `[LATER]` | Estado de cada sonda. Código de salida 1 ante un FAIL |
 | `bash .../code/env_setup.sh` | Hace `.venv` en la raíz del repo y la verifica |
 
 ## Instala PyTorch y comprueba la GPU
@@ -94,12 +94,12 @@ lang: bash
 from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md, phases/00-setup-and-tooling/06-python-environments/docs/en.md
 
 ```bash
-nvidia-smi                                    # driver CUDA version
+nvidia-smi                                    # versión de CUDA del driver
 uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
-uv pip install torch torchvision torchaudio   # macOS: plain build with MPS
-python -c "import torch; print(torch.version.cuda)"   # PyTorch CUDA version
-python -c "import torch; print(torch.__version__)"    # install worked
-which python                                  # must show .venv/bin/python
+uv pip install torch torchvision torchaudio   # macOS: build simple con MPS
+python -c "import torch; print(torch.version.cuda)"   # versión de CUDA de PyTorch
+python -c "import torch; print(torch.__version__)"    # la instalación funcionó
+which python                                  # debe mostrar .venv/bin/python
 ```
 
 ## Ajustes de VS Code
@@ -108,14 +108,14 @@ from: phases/00-setup-and-tooling/08-editor-setup/docs/en.md, phases/00-setup-an
 
 | Ajuste | Defecto | Nota |
 |---|---|---|
-| `python.analysis.typeCheckingMode` | `"basic"` | Atrapa tipos de argumentos mal antes de un run |
+| `python.analysis.typeCheckingMode` | `"basic"` | Atrapa tipos de argumentos mal antes de una corrida |
 | `editor.formatOnSave` | `true` | Black formatea cada guardado |
 | `black-formatter.args` | `["--line-length", "88"]` | Black hace salto a los 88 |
 | `editor.rulers` | `[88, 120]` | 120 marca docstrings largos |
-| `notebook.output.scrolling` | `true` | el output largo de entrenamiento queda pequeño |
+| `notebook.output.scrolling` | `true` | la salida larga de entrenamiento queda pequeña |
 | `files.autoSave` | `"afterDelay"` | `files.autoSaveDelay` es 1000 |
 | `terminal.integrated.scrollback` | 10000 | líneas guardadas en el terminal |
-| `ruff.lint.run` | `"onSave"` | Ruff linta cada guardado |
+| `ruff.lint.run` | `"onSave"` | Ruff analiza cada guardado |
 
 ## Solución de problemas
 type: troubleshooting
@@ -123,11 +123,11 @@ from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md, phases/00-setup
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| Faltan paquetes en el run | Venv no activo | `source .venv/bin/activate` |
+| Faltan paquetes en la corrida | Venv no activo | `source .venv/bin/activate` |
 | `which python` muestra `/usr/bin/python` | Instalación global | Activa y luego instala de nuevo |
 | Se rompe un entorno conda | `pip install` mezclado en conda | Conda primero, paquetes pip al final |
 | No se usa la GPU | PyTorch CUDA por encima del CUDA del driver | El CUDA de PyTorch debe ser <= al del driver |
-| Falla la instalación de Torch en un Mac | Wheels `--index-url .../cuXXX` | Instala la build plain |
+| Falla la instalación de Torch en un Mac | Wheels `--index-url .../cuXXX` | Instala la build simple |
 | `Not installing fnm due to missing dependencies.` | No hay `unzip` | `sudo apt install -y unzip` |
 | `Cannot install under Rosetta 2` | El terminal corre como `i386` | `arch -arm64 brew install fnm` |
 | `code` no se encuentra en macOS | El comando de shell no está en PATH | "Install 'code' command in PATH" |
@@ -138,16 +138,16 @@ lang: python
 from: phases/00-setup-and-tooling/13-python-for-ai-engineering/docs/en.md, phases/00-setup-and-tooling/13-python-for-ai-engineering/code/main.py
 
 ```python
-independent = list(weights)                  # assignment does not copy
-grid = [[0] * 3 for _ in range(2)]           # not [[0] * 3] * 2
-def add_good(item, bucket=None): ...         # never bucket=[]
+independent = list(weights)                  # la asignación no copia
+grid = [[0] * 3 for _ in range(2)]           # no [[0] * 3] * 2
+def add_good(item, bucket=None): ...         # nunca bucket=[]
 hidden: list[int] = field(default_factory=lambda: [64, 32])
-random.Random(seed).shuffle(order)           # private generator
-sum(x * y for x, y in zip(a, b, strict=True))  # ValueError on a length mismatch
+random.Random(seed).shuffle(order)           # generador privado
+sum(x * y for x, y in zip(a, b, strict=True))  # ValueError si las longitudes difieren
 for epoch in range(2):
-    sizes = [len(b) for b in batches(range(10), 4)]  # new generator each epoch
+    sizes = [len(b) for b in batches(range(10), 4)]  # generador nuevo en cada época
 raise ValueError(f"label must be an integer, got {text!r}") from None
-if __name__ == "__main__":                   # tests import without the demo
+if __name__ == "__main__":                   # las pruebas importan sin el demo
 ```
 
 ## Preguntas
@@ -165,10 +165,10 @@ type: tips
 from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md, phases/00-setup-and-tooling/06-python-environments/docs/en.md, phases/00-setup-and-tooling/13-python-for-ai-engineering/docs/en.md
 
 - Corre cada comando de lección desde la raíz del repositorio.
-- Arregla la primera línea de preflight que falle antes de leer la siguiente.
+- Arregla la primera línea de la comprobación previa que falle antes de leer la siguiente.
 - Instala herramientas posteriores cuando una lección las pida.
 - Da `encoding="utf-8"` a cada apertura de archivo. Abre archivos CSV con `newline=""`.
-- Divide los datos antes de estandarizar. Encaja las estadísticas solo sobre el split de train.
+- Divide los datos antes de estandarizar. Ajusta las estadísticas solo sobre la partición de entrenamiento.
 
 ## Comandos de editor y SSH
 type: command-table

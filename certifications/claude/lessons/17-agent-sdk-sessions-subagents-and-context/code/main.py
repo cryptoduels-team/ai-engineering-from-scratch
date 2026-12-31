@@ -8,18 +8,18 @@ from pathlib import Path
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "session-recovery-packet.md"
 REQUIRED_HEADINGS = (
-    "## Goal and Scope",
-    "## Durable State",
-    "## Revalidation",
-    "## Side Effect Reconciliation",
-    "## Context Budget",
-    "## Independent Review",
+    "## Objetivo y alcance",
+    "## Estado durable",
+    "## Revalidación",
+    "## Reconciliación de efectos secundarios",
+    "## Presupuesto de contexto",
+    "## Revisión independiente",
 )
 REQUIRED_EVIDENCE = {
-    "checkpoint": ("hash", "manifest"),
-    "freshness": ("revalidate",),
-    "safe retry": ("idempotency", "unknown outcome"),
-    "review": ("isolated", "blocked"),
+    "checkpoint": ("hash", "manifiesto"),
+    "freshness": ("revalida",),
+    "safe retry": ("idempotencia", "resultado desconocido"),
+    "review": ("aislado", "blocked"),
 }
 
 

@@ -1,27 +1,27 @@
-# Compare paired revisions with bootstrap intervals
+# Compara revisiones emparejadas con intervalos de bootstrap
 
-**Stage 4 of 4.** Python. Plan about 2 hours.
+**Etapa 4 de 4.** Python. Calcula unas 2 horas.
 
-Pair scores by question id, then resample the differences. Pairing controls for the fact that some questions are harder. The interval is descriptive for the supplied split; a tiny dataset does not become reliable because you draw many bootstrap samples. Promotion also rejects any per-question regression.
+Empareja las puntuaciones por id de pregunta y después remuestrea las diferencias. El emparejamiento controla el hecho de que algunas preguntas son más difíciles. El intervalo es descriptivo para la partición provista; un conjunto de datos diminuto no se vuelve fiable porque extraigas muchas muestras de bootstrap. La promoción también rechaza cualquier regresión por pregunta.
 
 ```figure
 pj-report-judge-4
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def compare(baseline,candidate,seed=7,samples=2000):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://www.rfc-editor.org/rfc/rfc8259).
+Referencia principal: [Reference 1](https://www.rfc-editor.org/rfc/rfc8259).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Complete [stage 3](../../03-metrics/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Completa primero la [etapa 3](../../03-metrics/docs/en.md).
 
-Compare the same questions before and after a report change. A gain on easy questions can hide one damaging regression; preserve per-question deltas beside the bootstrap interval.
+Compara las mismas preguntas antes y después de un cambio del informe. Una ganancia en preguntas fáciles puede ocultar una regresión dañina; conserva los deltas por pregunta junto al intervalo de bootstrap.
 
 ```text
 baseline: q1=80,q2=70,q3=90
@@ -29,24 +29,24 @@ candidate: q1=85,q2=75,q3=60
 deltas: +5,+5,-30; q3 remains a regression
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Resample paired deltas with a deterministic seed. The interval describes this labeled sample, not factual accuracy on every future report.
+Remuestrea los deltas emparejados con una semilla determinista. El intervalo describe esta muestra etiquetada, no la exactitud factual de todo informe futuro.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py report-judge --stage 4 --path learning-artifacts/report-judge
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando las etapas acumulativas pasen, ejecuta tu artefacto con la entrada de muestra original desde la raíz del repositorio:
 
 ```bash
 python3 learning-artifacts/report-judge/cli.py projects/report-judge/examples/claims.json --out evidence-audit.json --html evidence-audit.html
 ```
 
-The judge provides conservative lexical evidence checks. Order, numbers and negation expose some false matches; paraphrases can still be rejected and other false matches remain. Missing recall/coverage labels are null. No automated score proves truth.
+El juez ofrece comprobaciones léxicas conservadoras de evidencia. El orden, los números y la negación exponen algunas coincidencias falsas; las paráfrasis todavía pueden rechazarse y otras coincidencias falsas permanecen. Las etiquetas de exhaustividad y cobertura ausentes son null. Ninguna puntuación automática demuestra la verdad.
 
-## Investigate next
+## Qué investigar a continuación
 
-Would adding a second copy of q1 create independent evidence?
+¿Añadir una segunda copia de q1 crearía evidencia independiente?

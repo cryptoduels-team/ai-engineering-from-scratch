@@ -1,6 +1,6 @@
 # Políticas de desalojo y HiCache
 
-> Cuando el pool de GPU se llena, SGLang desaloja por defecto el prefijo usado hace más tiempo, y HiCache guarda los prefijos desalojados en memoria del host y en storage opcional.
+> Cuando el pool de GPU se llena, SGLang desaloja por defecto el prefijo usado hace más tiempo, y HiCache lo guarda en memoria del host y en storage opcional.
 
 Un agente de código sostiene una sesión de ocho turnos, y su historial crece más allá de 25,000 tokens. El pool de GPU contiene noventa sesiones así. Llega el usuario noventa y uno, y SGLang debe desalojar un prefijo en caché para hacer espacio. Cuando el primer usuario regresa, su historial se fue, y el servidor computa los 25,000 tokens de nuevo.
 
@@ -20,13 +20,13 @@ El desalojo solo quita tokens en caché que ninguna petición en marcha bloquea,
 | `priority` | los prefijos de peticiones de menor prioridad | tráfico mixto con prioridades de petición |
 | `tlru` | el historial que no puede cambiar el tiempo de prefill del siguiente turno | agentes multivuelta con un objetivo de latencia de cola |
 
-**Tail-Optimized LRU (tlru):** una política que conserva solo la parte de una conversación que necesita el objetivo de latencia del siguiente turno, y desaloja el resto primero. Viene de un paper que el código nombra, arXiv 2510.15152. El equipo de SGLang reporta una latencia inter-token p99 un 43.9 por ciento menor en DeepSeek-V4-Pro con concurrencia 32 {{team 2026-10}}. Ese número viene de las notas de lanzamiento de v0.5.21, y no encontramos ninguna prueba independiente de él.
+**Tail-Optimized LRU (tlru):** conserva solo la parte de una conversación que necesita el objetivo de latencia del siguiente turno, y desaloja el resto primero. Viene de un paper que el código nombra, arXiv 2510.15152. El equipo de SGLang reporta una latencia inter-token p99 un 43.9 por ciento menor en DeepSeek-V4-Pro con concurrencia 32 {{team 2026-10}}. Ese número viene de las notas de lanzamiento de v0.5.21, y no encontramos ninguna prueba independiente de él.
 
 `tlru` no arranca sin `--radix-eviction-policy-config`. Esa config necesita un `threshold` mayor que su `next_prompt_estimate`. Lo iniciamos con `{"threshold": 512, "next_prompt_estimate": 256}`.
 
 ## Nuestra posición: mantén lru hasta que hayas medido una razón
 
-La documentación de SGLang da el mismo consejo: empieza con `lru` y cámbiala solo contra un hit rate medido {{docs}}. Las políticas basadas en frecuencia perjudican cuando cambia la popularidad, porque el prompt popular de ayer se queda en memoria y el de hoy la paga. Cambia la política solo cuando puedas nombrar la carga de trabajo a la que sirve la nueva política, y mide el hit rate antes y después.
+La documentación de SGLang da el mismo consejo: empieza con `lru` y cámbiala solo contra un hit rate medido {{docs}}. Las políticas basadas en frecuencia perjudican cuando cambia la popularidad: el prompt popular de ayer se queda y el de hoy la paga. Cambia la política solo si puedes nombrar la carga de trabajo que sirve la nueva, y mide el hit rate antes y después.
 
 Un estudio de 2026 sobre trazas de producción de dos empresas apoya ese valor por defecto. Probó 14 políticas de desalojo, y las políticas construidas para otras cachés dieron poca ganancia sobre LRU. En esas trazas, las sesiones activas enviaban sus siguientes turnos a un ritmo regular, así que la recencia predecía bien la reutilización.
 
@@ -50,7 +50,7 @@ pool, policy                 whole trace   hit rate per turn 1 to 6             
 16,384 tokens, lru           0.685         rises to 0.83 at turn 6                         810 MHz
 ```
 
-- **Un pool pequeño hizo que LRU hiciera thrash.** A 8,192 tokens, el ciclo de 24 sesiones era más grande que el pool. LRU desalojaba el prefijo de cada sesión justo antes de su siguiente turno, y el hit rate cayó a cerca de 1.5 por ciento en los turnos 5 y 6.
+- **Un pool pequeño hizo que LRU hiciera thrash.** A 8,192 tokens, el ciclo de 24 sesiones era más grande que el pool. LRU desalojaba el prefijo de cada sesión justo antes de su siguiente turno. El hit rate cayó a cerca de 1.5 por ciento en los turnos 5 y 6.
 - **LFU y SLRU ayudaron solo ahí.** En el mismo pool mantuvieron 25 a 34 por ciento en los turnos 5 y 6. Sobre toda la traza, eso fue cerca del doble del hit rate de LRU.
 - **Un pool más grande lo arregló.** A 16,384 tokens y en el pool por defecto, cada política que corrimos alcanzó cerca de 0.69 sobre toda la traza.
 
@@ -58,7 +58,7 @@ Así que una política distinta ayuda solo cuando el pool es demasiado pequeño 
 
 ## HiCache: tres niveles para un árbol
 
-**HiCache:** la caché jerárquica de SGLang, que extiende el radix tree desde la memoria de GPU hasta la memoria del host y hasta un backend de storage. `--enable-hierarchical-cache` la enciende, y está apagada por defecto {{code}}. Los niveles tienen nombres en el código y en la documentación.
+**HiCache:** la caché jerárquica de SGLang, que extiende el radix tree de la GPU a la memoria del host y a un storage opcional. `--enable-hierarchical-cache` la enciende, y está apagada por defecto {{code}}. Los niveles tienen nombres en el código y en la documentación.
 
 - **L1:** el pool de GPU de [la sección 3.1](#s-kv-bytes-per-token-and-the-kv-pool).
 - **L2:** un pool en memoria del host fijada (pinned), privado a una instancia del servidor.
@@ -89,9 +89,9 @@ El tamaño del pool del host viene de `--hicache-ratio` o `--hicache-size`. Sin 
 No pudimos correr HiCache en el Mac de la captura, y la evidencia de campo es escasa. La siguiente sección tiene nuestra propia prueba en una L4. Los números que encontramos vienen del equipo de SGLang y sus socios.
 
 - El equipo RBG de SGLang y el equipo de Mooncake corrieron un benchmark multivuelta en Kubernetes {{field Alibaba Cloud 2026-03}}. El tiempo promedio hasta el primer token fue de 5.91 segundos solo con memoria de GPU. El nivel L2 lo bajó a 3.77 segundos, y un L3 de Mooncake lo bajó a 2.58 segundos.
-- El post de SGLang sobre HiCache cita a Novita {{team 2025-09}}. Novita reportó un tiempo promedio hasta el primer token un 56 por ciento menor, y un hit rate que subió de 40 a 80 por ciento.
+- El post de SGLang sobre HiCache cita a Novita {{team 2025-09}}. Novita reportó un tiempo promedio al primer token un 56 por ciento menor, y un hit rate que subió de 40 a 80 por ciento.
 
-Los reportes de falla están mejor documentados que los éxitos. En el issue #35129, una carga de vuelta que no encontró espacio desalojó los prefijos de GPU de otras sesiones, con 250,000 llamadas de desalojo contra 376 cargas de vuelta completadas {{issue #35129}}. El issue #30760 muestra un rank de paralelismo tensorial esperando para siempre en una comprobación de prefetch mientras los otros ranks avanzaron {{issue #30760}}. El issue #42465 muestra ráfagas de prompts de 540,000 tokens que cuelan todos los ranks con HiCache encendido y corren sin él {{issue #42465}}.
+Los reportes de falla están mejor documentados que los éxitos. En el issue #35129, una carga de vuelta sin espacio desalojó prefijos de GPU de otras sesiones: 250,000 desalojos y 376 cargas completadas {{issue #35129}}. El issue #30760 muestra un rank de paralelismo tensorial esperando para siempre en una comprobación de prefetch mientras los otros ranks avanzaron {{issue #30760}}. El issue #42465 muestra ráfagas de prompts de 540,000 tokens que cuelan todos los ranks con HiCache encendido y corren sin él {{issue #42465}}.
 
 ## Lo que medimos en una L4
 
@@ -139,9 +139,9 @@ caption: TTFT mediano contra el número de system prompts distintos, tres seeds 
 
 Con 64 grupos, los prompts necesitaban más de lo que contenían juntos los pools de GPU y host, unos 120,000 tokens. HiCache aun así recortó la espera 1.9 veces, pero ya no estaba cerca del resultado de 4 grupos.
 
-La tarjeta estaba caliente en estos runs. Desde 16 grupos hacia arriba, el 52 al 95 por ciento de las muestras tenía la bandera térmica activada, en ambos servidores. El servidor por defecto recomputaba más y corría más caliente, así que parte de su pérdida es el reloj. Las líneas de aciertos de caché de arriba no dependen del reloj, y son la evidencia más fuerte.
+La tarjeta estaba caliente en estas ejecuciones. Desde 16 grupos hacia arriba, el 52 al 95 por ciento de las muestras tenía la bandera térmica activada, en ambos servidores. El servidor por defecto recomputaba más y corría más caliente, así que parte de su pérdida es el reloj. Las líneas de aciertos de caché de arriba no dependen del reloj, y son la evidencia más fuerte.
 
-El GB10 corrió la misma carga de trabajo como control, con un modelo distinto, `Qwen/Qwen3-30B-A3B-Instruct-2507`, y sin HiCache. Dejamos el nivel de host apagado ahí. El GB10 tiene una sola memoria para la CPU y la GPU, así que una copia del host tomaría memoria del mismo lugar que el pool.
+El GB10 corrió la misma carga de trabajo como control, con un modelo distinto, `Qwen/Qwen3-30B-A3B-Instruct-2507`, y sin HiCache. Dejamos el nivel de host apagado ahí. El GB10 tiene una sola memoria para CPU y GPU, así que una copia del host tomaría memoria del mismo lugar que el pool.
 
 ```listing
 title: el pool del GB10 y dos líneas de prefill del run de 64 grupos
@@ -156,7 +156,7 @@ note: El pool al arrancar, luego dos líneas de prefill consecutivas. Las línea
 
 Su pool contenía 260,013 tokens, espacio para los 64 system prompts a la vez. La segunda línea de prefill encontró 15,146 tokens en la caché para 7 peticiones nuevas. El TTFT mediano se mantuvo entre 448 y 460 ms desde 4 grupos hasta 64. No se desalojó nada, así que no había nada que un nivel de host trajera de vuelta.
 
-Nuestra prueba apunta a una regla: el tamaño de tu conjunto de trabajo. Suma los prefijos distintos a los que regresan tus usuarios en unos pocos minutos. En nuestra prueba, el nivel de host pagó cuando esa suma fue mayor que el pool de GPU y menor que los pools de GPU y host juntos. Cuando fue menor que el pool de GPU, el nivel de host no agregó nada.
+Nuestra prueba apunta a una regla: el tamaño de tu conjunto de trabajo. Suma los prefijos distintos a los que regresan tus usuarios en unos pocos minutos. En nuestra prueba, el nivel de host pagó cuando esa suma fue mayor que el pool de GPU y menor que ambos pools juntos. Cuando fue menor que el pool de GPU, el nivel de host no agregó nada.
 
 ## Nuestra posición: agrega HiCache para sesiones largas, y hazlo por pasos
 
@@ -169,7 +169,7 @@ HiCache paga su costo cuando las sesiones superan al pool de GPU: chat multivuel
 5. Cambia la política de desalojo al final.
 
 ```takeaways
-- Agrega el nivel de host cuando tus prefijos repetidos son más grandes que el pool de GPU, y mide el resultado en tu tarjeta.
+- Agrega el nivel de host cuando tus prefijos repetidos superen el pool de GPU, y mídolo en tu tarjeta.
 - Mantén lru hasta que un hit rate medido muestre una razón para cambiarlo.
 - Haz crecer el pool antes de cambiar la política cuando el hit rate cae en los turnos posteriores.
 - Enciende HiCache para sesiones largas multivuelta, no para prompts de un solo uso.

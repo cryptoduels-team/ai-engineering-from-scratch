@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "anomaly-pre-1",
+      "stage": "pre",
+      "question": "¿Por qué la detección de anomalías se plantea típicamente como un problema no supervisado en lugar de una clasificación?",
+      "options": [
+        "La clasificación supervisada siempre es menos precisa",
+        "Las anomalías etiquetadas son extremadamente raras, y los nuevos tipos de anomalías difieren de los vistos anteriormente",
+        "La detección de anomalías solo funciona con datos de series temporales",
+        "La detección de anomalías no requiere ningún dato"
+      ],
+      "correct": 1,
+      "explanation": "Las anomalías son raras (a menudo <0.1% de los datos), por lo que hay muy pocos ejemplos etiquetados para entrenar un clasificador. Además, las anomalías futuras pueden ser de tipos nunca antes vistos. Modelar lo 'normal' y marcar las desviaciones resuelve ambos problemas."
+    },
+    {
+      "id": "anomaly-pre-2",
+      "stage": "pre",
+      "question": "Una temperatura de 90F es normal en verano pero anómala en invierno. ¿Qué tipo de anomalía es esta?",
+      "options": [
+        "Anomalía puntual",
+        "Anomalía contextual",
+        "Anomalía estadística",
+        "Anomalía colectiva"
+      ],
+      "correct": 1,
+      "explanation": "Una anomalía contextual es un valor inusual dado su contexto (tiempo, ubicación). El valor en sí podría ser normal en un contexto diferente. Mismo punto de datos, distinta interpretación según las condiciones del entorno."
+    },
+    {
+      "id": "anomaly-post-1",
+      "stage": "post",
+      "question": "El método Z-score marca los puntos que están a más de 3 desviaciones estándar de la media. ¿Cuándo falla este enfoque?",
+      "options": [
+        "Cuando hay exactamente 3 anomalías en el conjunto de datos",
+        "Cuando los datos tienen una distribución perfectamente normal",
+        "Cuando las características están estandarizadas",
+        "Cuando los datos son multimodales o están sesgados, o cuando los valores atípicos en los datos de entrenamiento inflan la media y la desviación estándar"
+      ],
+      "correct": 3,
+      "explanation": "Z-score asume una única distribución gaussiana. Falla con datos multimodales (múltiples clústeres), distribuciones sesgadas, y cuando los valores atípicos en los datos de entrenamiento desplazan la media y la desviación estándar, haciendo que las anomalías reales sean más difíciles de detectar."
+    },
+    {
+      "id": "anomaly-post-2",
+      "stage": "post",
+      "question": "¿Cómo detecta Isolation Forest anomalías de forma distinta a los métodos basados en distancias?",
+      "options": [
+        "Aísla los puntos usando divisiones aleatorias; las anomalías requieren menos divisiones para ser aisladas porque son pocas y diferentes",
+        "Solo funciona con datos de texto",
+        "Usa redes neuronales en lugar de árboles",
+        "Calcula distancias a todos los demás puntos del conjunto de datos"
+      ],
+      "correct": 0,
+      "explanation": "Isolation Forest particiona los datos aleatoriamente con divisiones de árbol. Las anomalías, al ser raras y diferentes, terminan aisladas (en su propia hoja) con menos divisiones. Longitud de camino promedio corta = más anómalo."
+    },
+    {
+      "id": "anomaly-post-3",
+      "stage": "post",
+      "question": "Creas tanto un detector de anomalías no supervisado como un clasificador de fraude supervisado. ¿Cuándo deberías preferir el enfoque no supervisado?",
+      "options": [
+        "Cuando necesitas detectar patrones de fraude novedosos que difieren de los ejemplos etiquetados históricos",
+        "Cuando tienes millones de ejemplos de fraude etiquetados",
+        "Cuando solo te importa la precisión y no el recall",
+        "Siempre -- lo no supervisado siempre es mejor para la detección de anomalías"
+      ],
+      "correct": 0,
+      "explanation": "Los clasificadores supervisados solo detectan los tipos de fraude presentes en los datos de entrenamiento. Los detectores no supervisados marcan cualquier desviación de lo normal, capturando esquemas de fraude novedosos. La contrapartida es una mayor tasa de falsos positivos."
+    }
+  ]
+}

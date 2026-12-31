@@ -1,0 +1,78 @@
+{
+  "lesson": "81-end-to-end-distributed-train",
+  "title": "Entrenamiento distribuido de extremo a extremo",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué importa un proyecto integrador cuando cada lección ya tenía sus propias pruebas?",
+      "options": [
+        "La composición es una propiedad aparte: las piezas pueden pasar las pruebas unitarias, pero la integración se bloquea, la pérdida diverge o la memoria crece cuando se ejecutan juntas",
+        "Cosmético",
+        "Más lento",
+        "Más fácil de calificar"
+      ],
+      "correct": 0,
+      "explanation": "Las pruebas de extremo a extremo detectan errores de conexión que ninguna prueba aislada de las piezas detecta: rendezvous, orden de las barreras, contratos de gather."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles cuatro invariantes verifica la demo?",
+      "options": [
+        "Velocidad",
+        "Tokens por segundo",
+        "Hardware",
+        "(a) la pérdida llega hasta el paso 20 sin NaN, (b) la norma de los parámetros coincide en todos los procesos, (c) la memoria del optimizador por proceso coincide con la fórmula de ZeRO-1, (d) el checkpoint del paso 10 se recarga idéntico byte a byte"
+      ],
+      "correct": 3,
+      "explanation": "Cada invariante detecta un bug de composición distinto: NaN detecta la divergencia, la coincidencia de la norma detecta deriva de sincronización, la memoria detecta bugs de sharding y el checkpoint detecta la atomicidad de escritura."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el modelo es un GPT diminuto en lugar de un MLP?",
+      "options": [
+        "Obligatorio",
+        "Parecer sofisticado",
+        "El GPT añade estadísticas móviles de LayerNorm, la forma del gradiente de los embeddings y casos límite de softmax+cross-entropy que un MLP ocultaría",
+        "Más rápido"
+      ],
+      "correct": 2,
+      "explanation": "La sincronización de gradientes del MLP se verificó en la lección 77; el proyecto integrador necesita un modelo con más casos límite para demostrar la composición bajo operaciones realistas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué significa autoterminante en este contexto?",
+      "options": [
+        "El proceso se mata a sí mismo",
+        "Número de pasos fijo (20), salida 0 al completar, sin intervención humana; si alguna pieza se bloquea, la demo nunca termina y CI lo detecta",
+        "Recuperación ante fallos",
+        "Manual"
+      ],
+      "correct": 1,
+      "explanation": "Una ejecución acotada con salida 0 permite que el banco de pruebas verifique la terminación; los ciclos while True ocultan los bloqueos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo combina la demo DDP y ZeRO?",
+      "options": [
+        "Solo ZeRO",
+        "Ambos a la vez",
+        "Un broadcast estilo DDP en la inicialización para sincronizar los parámetros; el reduce_scatter+allgather de ZeRO-1 reemplaza a optimiser.step; el allreduce de gradientes de DDP queda absorbido en el reduce_scatter de ZeRO",
+        "Solo DDP"
+      ],
+      "correct": 2,
+      "explanation": "ZeRO-1 se encarga de la sincronización de gradientes mediante reduce_scatter, así que no hace falta el allreduce por separado de DDP; el broadcast en la inicialización es la única llamada específica de DDP que sobrevive."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué en producción se usa una cadencia de checkpoints por tiempo wall-clock en lugar de por cantidad de pasos?",
+      "options": [
+        "Parece más limpio",
+        "Es más rápido",
+        "Lo exige NCCL",
+        "El tiempo por paso varía según la longitud de la secuencia y la cantidad de microbatches; una cadencia de 10 minutos captura la misma cantidad de cómputo sin importar el tamaño del modelo"
+      ],
+      "correct": 3,
+      "explanation": "La lección usa una cadencia por pasos para mayor claridad; en ejecuciones de producción normalmente se guarda cada 5-15 minutos de tiempo wall-clock."
+    }
+  ]
+}

@@ -2,10 +2,10 @@
 
 > Cinco organizaciones definen en 2026 la capa de investigación en alineación fuera de los laboratorios. MATS (ML Alignment & Theory Scholars): más de 527 investigadores desde finales de 2021, más de 180 artículos, más de 10K citas, índice h 47; la cohorte del verano de 2024 se constituyó como 501(c)(3) con ~90 becarios y 40 mentores; el 80% de los exalumnos anteriores a 2025 trabaja en seguridad, con más de 200 en Anthropic, DeepMind, OpenAI, UK AISI, RAND, Redwood, METR y Apollo. Redwood Research: laboratorio de alineación aplicada fundado por Buck Shlegeris; introdujo AI Control (Lección 10); colabora con el UK AISI en safety cases de control. Apollo Research: evaluaciones de scheming previas al despliegue para laboratorios de frontera; autores de In-Context Scheming (Lección 8) y de Towards Safety Cases for AI Scheming. METR (Model Evaluation and Threat Research): evaluaciones de capacidades basadas en tareas, estudios de horizonte temporal de tareas autónomas; "Common Elements of Frontier AI Safety Policies" compara los marcos de los laboratorios. Eleos AI Research: evaluaciones de bienestar de modelos previas al despliegue (Lección 19); realizó la evaluación de bienestar de Claude Opus 4.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 18 · 01-27 (lecciones previas de la Fase 18)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 18 · 01-27 (lecciones previas de la Fase 18)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 

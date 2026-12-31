@@ -1,53 +1,53 @@
-# Audit duplicate and group leakage
+# Detecta duplicados y grupos compartidos entre particiones
 
-Stage 2 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 2 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Content leakage and group leakage are different. Two distinct support messages from the same incident can leak the answer even when their text differs. Track both normalized content hashes and group ids across partitions.
+La fuga de contenido y la fuga de grupos son distintas. Dos mensajes de soporte distintos del mismo incidente pueden filtrar la respuesta aunque su texto difiera. Sigue tanto los hashes de contenido normalizado como los ids de grupo entre particiones.
 
-Return the colliding hashes and group names, not just a percentage. The reviewer needs to locate the records. Reject duplicate record ids because they make that evidence ambiguous.
+Devuelve los hashes y nombres de grupo que colisionan, no solo un porcentaje. Quien revisa necesita localizar los registros. Rechaza ids de registro duplicados porque vuelven ambigua esa evidencia.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-train-a and test-a share normalized text across different incidents. train-a and test-b have different text but share incident-1. The report keeps two independent evidence lists with the exact record ids involved.
+train-a y test-a comparten texto normalizado en incidentes distintos. train-a y test-b tienen texto distinto pero comparten incident-1. El informe conserva dos listas de evidencia independientes con los ids de registro exactos involucrados.
 
 ```figure
 pj-dataset-split-auditor-2
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `audit` against the stated contract.
+Implementa `audit` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Build value-to-record-id indexes for both sides, then intersect keys. The hash alone proves a collision but does not tell a beginner which source rows to inspect.
+Construye índices de valor a id de registro para ambos lados y luego interseca las claves. El hash por sí solo prueba una colisión pero no le dice a quien empieza qué filas fuente inspeccionar.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py dataset-split-auditor --init learning-artifacts/dataset-split-auditor`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py dataset-split-auditor --init learning-artifacts/dataset-split-auditor`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py dataset-split-auditor --stage 2 --path learning-artifacts/dataset-split-auditor --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/dataset-split-auditor
 python3 cli.py samples/input.json --output split-audit.json --html split-audit.html
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Give two records the same id. Reject before constructing evidence because the resulting location would be ambiguous.
-
-
+Asigna a dos registros el mismo id. Rechaza antes de construir la evidencia porque la ubicación resultante sería ambigua.
 
 
-## References
 
-[Primary technical reference](https://scikit-learn.org/stable/common_pitfalls.html)
+
+## Referencias
+
+[Referencia técnica principal](https://scikit-learn.org/stable/common_pitfalls.html)

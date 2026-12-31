@@ -1,0 +1,90 @@
+{
+  "lesson": "04-tree-of-thoughts-lats",
+  "title": "Tree of Thoughts y LATS: búsqueda deliberada",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué a chain-of-thought le cuesta tanto en el juego de los 24?",
+      "options": [
+        "Un recorrido lineal no puede retroceder cuando un paso inicial es incorrecto, así que los pasos posteriores acumulan el error",
+        "CoT requiere una herramienta de calculadora que GPT-4 no tiene",
+        "El modelo no sabe multiplicar números enteros",
+        "El prompt es demasiado corto"
+      ],
+      "correct": 0,
+      "explanation": "Sin ramificación, una subexpresión incorrecta al inicio envenena el resto de la cadena; el artículo mide solo un 4 % para CoT."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué es un nodo en una búsqueda de Tree of Thoughts?",
+      "options": [
+        "Una herramienta registrada en el runtime",
+        "Una actualización de pesos durante el ajuste fino",
+        "Un token generado por el modelo",
+        "Un paso o pensamiento intermedio coherente, con K expansiones hijas posibles"
+      ],
+      "correct": 3,
+      "explanation": "ToT trata el razonamiento como un árbol donde cada nodo es un pensamiento intermedio que puede expandirse en K hijos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estas tres NO es uno de los roles del LLM en LATS?",
+      "options": [
+        "Autorreflexor que escribe reflexiones sobre los fallos",
+        "Optimizador que actualiza los pesos del modelo entre rollouts",
+        "Función de valor que puntúa trayectorias parciales",
+        "Política que propone las siguientes acciones"
+      ],
+      "correct": 1,
+      "explanation": "LATS no usa gradientes; los tres roles del LLM son política, valor y autorreflexor. No hay actualizaciones de pesos."
+    },
+    {
+      "stage": "check",
+      "question": "Nombra las cuatro fases de MCTS que lista la lección.",
+      "options": [
+        "Muestrear, Puntuar, Ordenar, Enviar",
+        "Planificar, Ejecutar, Reflexionar, Detener",
+        "Seleccionar, Expandir, Simular, Retropropagar",
+        "Buscar, Sintetizar, Sintetizar de Nuevo, Detener"
+      ],
+      "correct": 2,
+      "explanation": "MCTS avanza en seleccionar, expandir, simular y retropropagar en cada iteración."
+    },
+    {
+      "stage": "check",
+      "question": "En UCT, ¿cuál es el papel de la constante de exploración c?",
+      "options": [
+        "Escala la estimación de valor Q",
+        "Define la profundidad máxima del árbol",
+        "Controla el número de rollouts",
+        "Pondera el término de exploración sqrt(ln N / n) frente al término de explotación Q"
+      ],
+      "correct": 3,
+      "explanation": "c equilibra la explotación (Q) con el término de exploración; ajústalo según la tarea."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo resulta la búsqueda activamente perjudicial en comparación con una sola trayectoria?",
+      "options": [
+        "Siempre que los tokens sean baratos",
+        "Cuando la tarea es generación de código",
+        "Cuando la tarea implica múltiples respuestas correctas",
+        "Cuando el evaluador es ruidoso y hay una única respuesta correcta, de modo que la búsqueda converge en una respuesta incorrecta con buena puntuación"
+      ],
+      "correct": 3,
+      "explanation": "Una función de valor ruidosa más una única respuesta correcta es precisamente el caso en el que la búsqueda se ajusta demasiado al ruido."
+    },
+    {
+      "stage": "post",
+      "question": "¿Aproximadamente cuánto más uso de tokens debes presupuestar para ToT en el Game of 24 en comparación con CoT?",
+      "options": [
+        "De 100x a 1000x",
+        "Menos que CoT, gracias a la poda",
+        "Alrededor de 2x",
+        "Alrededor de 10x"
+      ],
+      "correct": 0,
+      "explanation": "La lección cita un costo de tokens de 100-1000x para ToT en el Game of 24 frente a CoT."
+    }
+  ]
+}

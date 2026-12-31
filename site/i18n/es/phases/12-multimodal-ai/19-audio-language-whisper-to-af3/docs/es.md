@@ -2,10 +2,10 @@
 
 > Whisper (Radford et al., diciembre de 2022) resolvió el reconocimiento de voz — 680k horas de voz multilingüe con supervisión débil, un transformer encoder-decoder simple, un benchmark que hizo que cada lanzamiento ASR posterior lo citara. Pero reconocer no es razonar. Preguntar "qué instrumentos hay en esta grabación" o "qué emoción expresa quien habla" o "qué pasó en el minuto 3" requiere comprensión de audio, no transcripción. Qwen-Audio, SALMONN, LTU y el Audio Flamingo 3 de NVIDIA (AF3, julio de 2025) construyeron progresivamente esa pila: conservar encoders de la clase Whisper, acoplar Q-formers, entrenar con datos de instrucciones audio-texto, añadir razonamiento chain-of-thought. Esta lección recorre ese arco.
 
-**Type:** Build
-**Languages:** Python (stdlib, espectrograma log-Mel + esqueleto de Q-former de audio), TypeScript
-**Prerequisites:** Fase 6 (Voz y Audio), Fase 12 · 03 (Q-Former)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib, espectrograma log-Mel + esqueleto de Q-former de audio), TypeScript
+**Prerrequisitos:** Fase 6 (Voz y Audio), Fase 12 · 03 (Q-Former)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 

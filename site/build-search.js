@@ -61,7 +61,7 @@ function interviewRecord({ url, title, content, topic, level, role, type = 'Inte
   const topics = list(topic);
   const roles = list(role);
   if (!topics.length || !roles.length) throw new Error(`search record ${url} needs a topic and a role`);
-  return { url, content, language: 'en', meta: { title }, filters: { type: [type], topic: topics, level: levels, role: roles } };
+  return { url, content, language: 'es', meta: { title }, filters: { type: [type], topic: topics, level: levels, role: roles } };
 }
 
 const LESSON_TEXT_LIMIT = 12000;
@@ -152,13 +152,13 @@ function capText(text, limit = LESSON_TEXT_LIMIT) {
   return (space > limit * 0.8 ? cut.slice(0, space) : cut).trimEnd();
 }
 
-function lessonRecord({ lessonPath, title, phase, markdown, limit = LESSON_TEXT_LIMIT }) {
+function lessonRecord({ lessonPath, title, phase, markdown, language = 'en', limit = LESSON_TEXT_LIMIT }) {
   if (!/^phases\/[^/?#]+\/[^/?#]+$/.test(lessonPath || '')) throw new Error(`lesson record needs a phases/<phase>/<lesson> path: ${lessonPath}`);
   const heading = stripFences(String(markdown || '').split(/\r?\n/)).map(line => /^\s*#\s+(.+?)\s*#*\s*$/.exec(line)).find(Boolean);
   const name = (heading ? inlineText(heading[1]).replace(/\s+/g, ' ').trim() : '') || title;
   const content = capText(markdownText(markdown), limit);
   if (!name || !content) throw new Error(`lesson record ${lessonPath} needs a title and content`);
-  return { url: lessonUrl(lessonPath), content, language: 'en', meta: { title: name }, filters: { type: ['Lesson'], phase: list(phase) } };
+  return { url: lessonUrl(lessonPath), content, language, meta: { title: name }, filters: { type: ['Lesson'], phase: list(phase) } };
 }
 
 function lessonSearchRecords({ siteDir = SITE, repoRoot = path.join(SITE, '..'), phases = loadPhases(siteDir), limit } = {}) {
@@ -169,10 +169,12 @@ function lessonSearchRecords({ siteDir = SITE, repoRoot = path.join(SITE, '..'),
       if (lesson.status && lesson.status !== 'complete') continue;
       const lessonPath = lessonPathOf(lesson);
       if (!lessonPath || seen.has(lessonPath)) continue;
-      const file = path.join(repoRoot, lessonPath, 'docs', 'en.md');
+      const spanish = path.join(repoRoot, 'site', 'i18n', 'es', lessonPath, 'docs', 'es.md');
+      const language = fs.existsSync(spanish) ? 'es' : 'en';
+      const file = language === 'es' ? spanish : path.join(repoRoot, lessonPath, 'docs', 'en.md');
       if (!fs.existsSync(file)) continue;
       seen.add(lessonPath);
-      records.push(lessonRecord({ lessonPath, title: lesson.name, phase: phase.name, markdown: fs.readFileSync(file, 'utf8'), limit }));
+      records.push(lessonRecord({ lessonPath, language, title: lesson.name, phase: phase.name, markdown: fs.readFileSync(file, 'utf8'), limit }));
     }
   }
   return records;
@@ -196,7 +198,7 @@ async function buildSearchIndex({ siteDir = SITE, records = [] } = {}) {
   const pagefind = await loadPagefind();
   if (!pagefind) return { skipped: true, pages: 0, records: 0 };
   const pages = collectPages(siteDir);
-  const { index } = raise(await pagefind.createIndex({ forceLanguage: 'en' }), 'createIndex');
+  const { index } = raise(await pagefind.createIndex({ forceLanguage: 'es' }), 'createIndex');
   try {
     for (const page of pages) raise(await index.addHTMLFile({ url: page.url, content: page.content }), `addHTMLFile ${page.url}`);
     for (const record of records) raise(await index.addCustomRecord(record), `addCustomRecord ${record.url}`);

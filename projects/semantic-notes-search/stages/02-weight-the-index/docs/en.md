@@ -1,40 +1,40 @@
-# Weight terms by document rarity
+# Pondera los términos por rareza en los documentos
 
-**Stage 2 of 4.** Python. Plan about 2 hours.
+**Etapa 2 de 4.** Python. Planifica unas 2 horas.
 
-A word that appears in every note provides little discrimination. Compute smoothed IDF as log((1+N)/(1+df))+1, multiply by term frequency, then normalize each vector to unit length.
+Una palabra que aparece en todas las notas aporta poca discriminación. Calcula el IDF suavizado como `log((1+N)/(1+df))+1`, multiplícalo por la frecuencia del término y después normaliza cada vector a longitud unitaria.
 
-Store vectors and IDF together. A query must use the exact vocabulary and weights from the index; fitting query-specific IDF changes the coordinate system and invalidates cosine comparisons.
+Guarda los vectores y el IDF juntos. Una consulta debe usar el vocabulario y los pesos exactos del índice; ajustar un IDF específico de la consulta cambia el sistema de coordenadas e invalida las comparaciones por coseno.
 
 ```figure
 pj-semantic-notes-search-2
 ```
 
-Primary reference: [Primary technical reference](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html).
+Referencia principal: [Referencia técnica principal](https://nlp.stanford.edu/IR-book/html/htmledition/the-vector-space-model-for-scoring-1.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 1](../../01-normalize-notes/docs/en.md) first.
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 1](../../01-normalize-notes/docs/en.md).
 
-Rare operational terms separate notes better than common project names. Count document frequency once per note, multiply frequency by smoothed rarity, then normalize each sparse vector.
+Los términos operativos raros separan las notas mejor que los nombres comunes de proyecto. Cuenta la frecuencia de documento una vez por nota, multiplica la frecuencia por la rareza suavizada y después normaliza cada vector disperso.
 
 ```text
 N=3; df(orchard)=3 -> idf=1
 df(restore)=1 -> idf=log(4/2)+1=1.6931
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Build a set of words per document for document frequency. Repeating orchard ten times in one note does not make it occur in ten documents.
+Construye un conjunto de palabras por documento para la frecuencia de documento. Repetir orchard diez veces en una nota no hace que aparezca en diez documentos.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py semantic-notes-search --stage 2 --path learning-artifacts/semantic-notes-search
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Why normalize vector length before comparing a short note with a long runbook?
+¿Por qué normalizar la longitud del vector antes de comparar una nota corta con un manual largo?

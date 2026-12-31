@@ -58,7 +58,7 @@
     reps.forEach(function (r, i) {
       svg.appendChild(box(r.x - 38, r.y - 18, 76, 36, BG, i === 1 ? BP : SOFT));
       svg.appendChild(txt(r.x, r.y - 2, 'replica ' + (i + 1), 9, i === 1 ? BP : MUTE));
-      svg.appendChild(txt(r.x, r.y + 11, i === 1 ? 'cache: P' : 'cold', 8, MUTE));
+      svg.appendChild(txt(r.x, r.y + 11, i === 1 ? 'caché: P' : 'fría', 8, MUTE));
     });
     // hot path to replica 2 (holds prefix P) — dashed active link
     var hot = svgEl('path', { d: 'M90 120 L392 120', fill: 'none', stroke: BP, 'stroke-width': 2, 'stroke-dasharray': '6 5' });
@@ -76,10 +76,10 @@
       g.appendChild(motion('M36 120 L60 120 L430 120', '2.4s', (i * 0.8) + 's'));
       svg.appendChild(hold(g, '2.4s', (i * 0.8) + 's', 1));
     }
-    svg.appendChild(txt(60, 175, 'route on prefix-hash', 9, MUTE));
-    svg.appendChild(txt(430, 225, 'P-requests reuse the warm cache', 9, BP));
-    shell(host, 'CACHE-AWARE ROUTER', 'requests routed to the replica holding their prefix', svg,
-      'Round-robin scatters requests blind, so most miss the cache and pay full prefill. A cache-aware router hashes the prompt prefix and sends every matching request to the replica that already holds those KV blocks — the warm path stays warm and TTFT collapses from prefill-bound to a cache hit.');
+    svg.appendChild(txt(60, 175, 'enruta por hash de prefijo', 9, MUTE));
+    svg.appendChild(txt(430, 225, 'las solicitudes P reutilizan la caché tibia', 9, BP));
+    shell(host, 'ENRUTADOR CONCIENTE DE CACHÉ', 'solicitudes enrutadas a la réplica que guarda su prefijo', svg,
+      'Round-robin dispersa solicitudes a ciegas, así que la mayoría falla la caché y paga el prefill completo. Un enrutador conciente de caché hashea el prefijo del prompt y envía cada solicitud coincidente a la réplica que ya guarda esos bloques KV: el camino tibio se mantiene tibio y el TTFT colapsa de ligado a prefill a un acierto de caché.');
   }
 
   // ── cold-start-layers: weights stream NVMe→DRAM→HBM, replica goes warm ─────
@@ -88,9 +88,9 @@
     var W = 520, H = 240;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var tiers = [
-      { x: 30, t: 'NVMe', s: 'weights at rest' },
-      { x: 180, t: 'DRAM', s: 'staged' },
-      { x: 330, t: 'HBM', s: 'on GPU' }
+      { x: 30, t: 'NVMe', s: 'pesos en reposo' },
+      { x: 180, t: 'DRAM', s: 'pre-cargados' },
+      { x: 330, t: 'HBM', s: 'en la GPU' }
     ];
     tiers.forEach(function (ti) {
       svg.appendChild(box(ti.x, 70, 100, 90, BG, MUTE));
@@ -103,9 +103,9 @@
     var lamp = svgEl('circle', { cx: 480, cy: 115, r: 9, fill: BP, opacity: 0 });
     lamp.appendChild(anim('opacity', '0;0;1;1', '5s'));
     svg.appendChild(lamp);
-    var lampTxt = txt(480, 160, 'cold', 8, MUTE);
+    var lampTxt = txt(480, 160, 'fría', 8, MUTE);
     svg.appendChild(lampTxt);
-    var warmTxt = txt(480, 75, 'serving', 8, BP);
+    var warmTxt = txt(480, 75, 'sirviendo', 8, BP);
     warmTxt.appendChild(anim('opacity', '0;0;0;1;1', '5s'));
     svg.appendChild(warmTxt);
     // links between tiers, active dashes
@@ -121,9 +121,9 @@
       blk.appendChild(motion('M80 115 L130 115 L180 115 L280 115 L330 115 L430 115 L480 115', '5s', (i * 1.0) + 's'));
       svg.appendChild(hold(blk, '5s', (i * 1.0) + 's', 0.85));
     }
-    svg.appendChild(txt(255, 215, 'tiered load: NVMe → DRAM → HBM, then the replica serves', 9, MUTE));
-    shell(host, 'COLD-START PIPELINE', 'weights stream through tiers until a cold replica goes warm', svg,
-      'A scaled-to-zero replica cannot answer until its weights are resident in HBM. The cold-start budget is the sum of node provision, weights download, load into HBM, and engine init — minutes for a 70B model against a two-second SLA. Tiered loading streams weights NVMe→DRAM→HBM and warm pools keep min_workers>0, trading idle GPU cost for a vanished cold-start tail.');
+    svg.appendChild(txt(255, 215, 'carga por niveles: NVMe → DRAM → HBM, y luego la réplica sirve', 9, MUTE));
+    shell(host, 'PIPELINE DE ARRANQUE EN FRÍO', 'los pesos fluyen por niveles hasta que una réplica fría se vuelve tibia', svg,
+      'Una réplica escalada a cero no puede responder hasta que sus pesos residan en HBM. El presupuesto de arranque en frío es la suma de provisión del nodo, descarga de pesos, carga en HBM e inicialización del engine: minutos para un modelo 70B contra un SLA de dos segundos. La carga por niveles fluye los pesos NVMe→DRAM→HBM y los pools tibios mantienen min_workers>0, cambiando costo de GPU ociosa por una cola de arranque en frío que desaparece.');
   }
 
   // ── model-cascade-router: cheap-first, escalate on low confidence ──────────
@@ -136,10 +136,10 @@
     svg.appendChild(txt(58, 117, 'conf?', 8, MUTE));
     // cheap model (top, most traffic) and frontier (bottom, escalations)
     svg.appendChild(box(380, 40, 110, 44, BG, BP));
-    svg.appendChild(txt(435, 58, 'cheap model', 9, BP));
+    svg.appendChild(txt(435, 58, 'modelo barato', 9, BP));
     svg.appendChild(txt(435, 72, '70% · $0.25/M', 8, MUTE));
     svg.appendChild(box(380, 150, 110, 44, BG, WARN));
-    svg.appendChild(txt(435, 168, 'frontier model', 9, WARN));
+    svg.appendChild(txt(435, 168, 'modelo de frontera', 9, WARN));
     svg.appendChild(txt(435, 182, '30% · $10/M', 8, MUTE));
     svg.appendChild(svgEl('path', { d: 'M86 126 L376 62', fill: 'none', stroke: BP, 'stroke-width': 1.6 }));
     var esc = svgEl('path', { d: 'M86 135.5 L376 172', fill: 'none', stroke: WARN, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' });
@@ -154,9 +154,9 @@
       g.appendChild(motion(path, '2.6s', (i * 0.34) + 's'));
       svg.appendChild(hold(g, '2.6s', (i * 0.34) + 's', 1));
     }
-    svg.appendChild(txt(260, 220, 'blended cost ≈ 0.7·cheap + 0.3·frontier', 9, MUTE));
-    shell(host, 'MODEL CASCADE ROUTER', 'cheap-first, escalate the hard ones', svg,
-      'A broker scores each request — task type, length, confidence — and sends the easy majority to a cheap model. Only low-confidence requests escalate down the dashed lane to the frontier model. Most traffic costs cents; the blended bill drops 20-60% at iso-quality. The hazard is silent cheap-model drift, caught only by an online quality gate.');
+    svg.appendChild(txt(260, 220, 'coste mezclada ≈ 0,7·barato + 0,3·frontera', 9, MUTE));
+    shell(host, 'ENRUTADOR EN CASCADA DE MODELOS', 'barato primero, escala los difíciles', svg,
+      'Un broker puntúa cada solicitud: tipo de tarea, longitud, confianza, y envía la mayoría fácil a un modelo barato. Solo las solicitudes de baja confianza escalan por el carril discontinuo hasta el modelo de frontera. La mayor parte del tráfico cuesta centavos; la factura mezclada baja un 20-60% a iso-calidad. El riesgo es la deriva silenciosa del modelo barato, que solo detecta una puerta de calidad en línea.');
   }
 
   // ── prefill-decode-split: two pools, KV cache handed off via NIXL ──────────
@@ -165,11 +165,11 @@
     var W = 520, H = 230;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(box(60, 50, 130, 130, BG, BP));
-    svg.appendChild(txt(125, 40, 'PREFILL POOL', 9, BP));
-    svg.appendChild(txt(125, 70, 'compute-bound', 8, MUTE));
+    svg.appendChild(txt(125, 40, 'POOL DE PREFILL', 9, BP));
+    svg.appendChild(txt(125, 70, 'ligado a cálculo', 8, MUTE));
     svg.appendChild(box(330, 50, 130, 130, BG, WARN));
-    svg.appendChild(txt(395, 40, 'DECODE POOL', 9, WARN));
-    svg.appendChild(txt(395, 70, 'memory-bound', 8, MUTE));
+    svg.appendChild(txt(395, 40, 'POOL DE DECODE', 9, WARN));
+    svg.appendChild(txt(395, 70, 'ligado a memoria', 8, MUTE));
     // prefill GPUs grinding (pulsing fill), decode GPUs streaming
     var i, gx, gy;
     for (i = 0; i < 4; i++) {
@@ -192,10 +192,10 @@
       kv.appendChild(motion('M190 115 L330 115', '1.6s', (i * 0.55) + 's'));
       svg.appendChild(hold(kv, '1.6s', (i * 0.55) + 's', 1));
     }
-    svg.appendChild(txt(260, 200, 'KV cache transfers prefill → decode', 9, INK));
-    svg.appendChild(txt(260, 216, 'each pool sized for its own bottleneck', 9, MUTE));
-    shell(host, 'PREFILL / DECODE SPLIT', 'two pools, KV cache handed off between them', svg,
-      'Prefill is compute-bound; decode is memory-bound. Colocating both on one GPU wastes whichever resource the current phase is not using. Disaggregation runs separate pools sized for each bottleneck and ships the KV cache across a high-bandwidth NIXL link. It pays off on long prompts; short prompts do not justify the transfer cost.');
+    svg.appendChild(txt(260, 200, 'la caché KV transfiere prefill → decode', 9, INK));
+    svg.appendChild(txt(260, 216, 'cada pool dimensionado para su propio cuello de botella', 9, MUTE));
+    shell(host, 'SEPARACIÓN PREFILL / DECODE', 'dos pools, la caché KV se traspasa entre ellos', svg,
+      'Prefill está ligado a cálculo; decode está ligado a memoria. Colocal ambos en una GPU desperdicia el recurso que la fase actual no está usando. La disagregación ejecuta pools separados dimensionados para cada cuello de botella y envía la caché KV por un enlace NIXL de ancho de banda alto. Rentabiliza en prompts largos; los prompts cortos no justifican el costo de transferencia.');
   }
 
   // ── batch-lane-triage: workloads sorted into lanes, batch drains overnight ──
@@ -204,9 +204,9 @@
     var W = 520, H = 240;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var lanes = [
-      { y: 45, t: 'interactive', s: 'sync · full price', c: WARN },
-      { y: 110, t: 'semi', s: 'async queue', c: MUTE },
-      { y: 175, t: 'batch', s: '50% off · ~24h', c: BP }
+      { y: 45, t: 'interactiva', s: 'sync · precio completo', c: WARN },
+      { y: 110, t: 'semi', s: 'cola async', c: MUTE },
+      { y: 175, t: 'batch', s: '50% de descuento · ~24h', c: BP }
     ];
     lanes.forEach(function (ln) {
       svg.appendChild(svgEl('line', { x1: 150, y1: ln.y, x2: 470, y2: ln.y, stroke: ln.c, 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0.6 }));
@@ -214,7 +214,7 @@
       svg.appendChild(txt(95, ln.y + 9, ln.s, 7, MUTE));
     });
     svg.appendChild(box(140, 100, 30, 50, BG, INK));
-    svg.appendChild(txt(176, 97, 'triage', 8, INK, 'start'));
+    svg.appendChild(txt(176, 97, 'triaje', 8, INK, 'start'));
     // jobs enter, most fall into the batch lane (blue), few interactive (warn)
     var spec = [
       { c: WARN, y: 45, b: '0s' }, { c: BP, y: 175, b: '0.5s' }, { c: BP, y: 175, b: '1.0s' },
@@ -229,9 +229,9 @@
     var drain = svgEl('rect', { x: 150, y: 188, width: 0, height: 4, fill: BP, opacity: 0.5 });
     drain.appendChild(anim('width', '0;320;320;0', '5s'));
     svg.appendChild(drain);
-    svg.appendChild(txt(310, 215, 'if it is not interactive, it belongs on batch', 9, BP));
-    shell(host, 'BATCH LANE TRIAGE', 'workloads sorted into lanes; the batch lane drains overnight', svg,
-      'Every new LLM workload triages into three lanes. Interactive stays synchronous at full price; semi-interactive goes on an async queue; everything tolerant of 24-hour latency drops into the batch lane at a 50% discount, stacked with cached input toward ~10% of synchronous cost. Most jobs that pretend to be real-time actually just need an answer by morning.');
+    svg.appendChild(txt(310, 215, 'si no es interactiva, pertenece al batch', 9, BP));
+    shell(host, 'TRIAJE DE CARRILES DE BATCH', 'cargas ordenadas en carriles; el carril de batch se vacía durante la noche', svg,
+      'Toda carga nueva de LLM entra en triaje por tres carriles. La interactiva se queda en sync a precio completo; la semi-interactiva va a una cola async; todo lo tolerante a latencia de 24 horas cae al carril de batch con un 50% de descuento, que con input en caché se acerca al ~10% del costo sync. La mayoría de los jobs que fingen ser tiempo real en realidad solo necesitan una respuesta para la mañana.');
   }
 
   // ── semantic-cache-hit: similar prompts served from cache vs cold LLM ───────
@@ -240,13 +240,13 @@
     var W = 520, H = 230;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(box(150, 90, 70, 60, BG, INK));
-    svg.appendChild(txt(185, 106, 'cache', 9, INK));
-    svg.appendChild(txt(185, 120, 'embeds', 8, MUTE));
+    svg.appendChild(txt(185, 106, 'caché', 9, INK));
+    svg.appendChild(txt(185, 120, 'embeddings', 8, MUTE));
     svg.appendChild(box(390, 40, 100, 40, BG, WARN));
-    svg.appendChild(txt(440, 58, 'LLM (cold)', 9, WARN));
+    svg.appendChild(txt(440, 58, 'LLM (frío)', 9, WARN));
     svg.appendChild(txt(440, 72, 'slow · $$$', 8, MUTE));
     svg.appendChild(box(390, 150, 100, 40, BG, BP));
-    svg.appendChild(txt(440, 168, 'cache hit', 9, BP));
+    svg.appendChild(txt(440, 168, 'acierto de caché', 9, BP));
     svg.appendChild(txt(440, 182, 'fast · ~$0', 8, MUTE));
     // hit path (near, fast) vs miss path (far, to LLM)
     var hit = svgEl('path', { d: 'M220 142 L388 170', fill: 'none', stroke: BP, 'stroke-width': 2, 'stroke-dasharray': '6 4' });
@@ -260,9 +260,9 @@
       g.appendChild(motion(s.p, '3.6s', s.b));
       svg.appendChild(hold(g, '3.6s', s.b, 1));
     });
-    svg.appendChild(txt(260, 215, 'similarity ≥ threshold → serve from cache, skip the LLM', 9, MUTE));
-    shell(host, 'SEMANTIC CACHE', 'similar prompts served from cache, novel ones reach the LLM', svg,
-      'L1 semantic caching embeds each prompt and checks similarity against past entries. A near-duplicate query (blue) is served straight from the cache — fast and nearly free. Only a genuinely novel prompt (orange) misses through to the cold LLM. Hit rates run 10% on open chat up to 70% on structured FAQ; dynamic text in the prefix collapses them to near zero.');
+    svg.appendChild(txt(260, 215, 'similitud ≥ umbral → sirve desde la caché, salta el LLM', 9, MUTE));
+    shell(host, 'CACHÉ SEMÁNTICA', 'prompts similares se sirven desde la caché, los nuevos llegan al LLM', svg,
+      'El caching semántico L1 genera embeddings de cada prompt y comprueba la similitud contra entradas pasadas. Una consulta casi duplicada (azul) se sirve directo desde la caché: rápida y casi gratuita. Solo un prompt genuinamente nuevo (naranja) falla hasta el LLM frío. Las tasas de acierto van del 10% en chat abierto al 70% en FAQ estructurado; el texto dinámico en el prefijo las colapsa a casi cero.');
   }
 
   // ── edge-bandwidth-pipe: tokens through a narrow mobile pipe vs wide HBM ────
@@ -289,10 +289,10 @@
       s.appendChild(motion('M90 157 L150 157', '1.6s', (i * 0.6) + 's'));
       svg.appendChild(s);
     }
-    svg.appendChild(txt(260, 205, 'decode reads every weight per token — bandwidth sets the ceiling', 9, MUTE));
-    svg.appendChild(txt(260, 221, 'compute is secondary; the pipe width decides tok/s', 9, MUTE));
-    shell(host, 'EDGE BANDWIDTH CEILING', 'tokens stream through a wide datacenter pipe vs a narrow mobile one', svg,
-      'Decode reads the full set of weights for every token, so memory bandwidth — not compute — is the ceiling. Datacenter HBM3 near 3 TB/s flushes the weights in around a millisecond, clearing hundreds of tokens per second. Mobile DRAM at 50-90 GB/s is a 30-50x narrower pipe, so the same model trickles out at 14-25 tok/s no matter how much NPU compute sits idle.');
+    svg.appendChild(txt(260, 205, 'decode lee cada peso por token: el ancho de banda pone el techo', 9, MUTE));
+    svg.appendChild(txt(260, 221, 'el cálculo es secundario; el ancho de la tubería decide los tok/s', 9, MUTE));
+    shell(host, 'TECHO DE ANCHO DE BAND EN EDGE', 'los tokens fluyen por una tubería ancha de datacenter contra una estrecha móvil', svg,
+      'Decode lee el conjunto completo de pesos por cada token, así que el ancho de banda de memoria, no el cálculo, es el techo. El HBM3 de datacenter cerca de 3 TB/s vacía los pesos en alrededor de un milisegundo, despejando cientos de tokens por segundo. La DRAM móvil a 50-90 GB/s es una tubería 30-50x más estrecha, así que el mismo modelo gotea a 14-25 tok/s por mucho que quede cálculo de NPU ocioso.');
   }
 
   // ── load-pattern-waves: steady / ramp / spike / soak request waves ─────────
@@ -304,12 +304,13 @@
     var dur = 6;
     function shape(pat) {
       // values for bar height (0..1) sampled across the cycle, and a server label
-      if (pat === 'steady') return { h: '0.55;0.55;0.55;0.55;0.55', note: 'constant rate — baseline throughput' };
-      if (pat === 'ramp') return { h: '0.1;0.35;0.6;0.85;1', note: 'climbing load — finds the breaking point' };
-      if (pat === 'spike') return { h: '0.2;0.2;1;1;0.2', note: 'sudden surge — tests autoscaling reaction' };
-      return { h: '0.6;0.6;0.6;0.6;0.6', note: 'sustained hours — surfaces memory leaks (soak)' };
+      if (pat === 'steady') return { h: '0.55;0.55;0.55;0.55;0.55', note: 'tasa constante: rendimiento de base' };
+      if (pat === 'ramp') return { h: '0.1;0.35;0.6;0.85;1', note: 'carga creciente: encuentra el punto de quiebre' };
+      if (pat === 'spike') return { h: '0.2;0.2;1;1;0.2', note: 'subida súbita: prueba la reacción del autoescalado' };
+      return { h: '0.6;0.6;0.6;0.6;0.6', note: 'horas sostenidas: saca a la luz fugas de memoria (soak)' };
     }
     var note = txt(260, 215, '', 9, MUTE);
+    var PAT_NAMES = { spike: 'PICO', steady: 'ESTABLE', ramp: 'RAMPA', soak: 'SOAK' };
     var bars = svgEl('g', {});
     var sat = txt(260, 36, '', 10, BP);
     function build() {
@@ -331,18 +332,18 @@
         bars.appendChild(b);
       }
       note.textContent = sp.note;
-      sat.textContent = state.pat.toUpperCase() + ' pattern';
+      sat.textContent = PAT_NAMES[state.pat] || state.pat.toUpperCase();
     }
     svg.appendChild(svgEl('line', { x1: PAD, y1: H - PAD, x2: W - PAD, y2: H - PAD, stroke: SOFT, 'stroke-width': 1 }));
     svg.appendChild(bars);
     svg.appendChild(sat);
     svg.appendChild(note);
     state._render = build;
-    var ctrl = select(state, 'pat', 'load pattern', [['spike', 'spike'], ['steady-state', 'steady'], ['ramp', 'ramp'], ['soak', 'soak']]);
+    var ctrl = select(state, 'pat', 'patrón de carga', [['pico', 'spike'], ['estado estable', 'steady'], ['rampa', 'ramp'], ['soak', 'soak']]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LOAD PATTERNS']), el('span', {}, ['pick a pattern'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PATRONES DE CARGA']), el('span', {}, ['elige un patrón'])]),
       el('div', { class: 'lf-body' }, [el('div', {}, [ctrl]), el('div', { class: 'lf-out' }, [svg])]),
-      el('div', { class: 'lf-cap' }, ['Four load shapes catch four failures. Steady-state measures baseline throughput; ramp climbs until the breaking point; spike surges suddenly to test how fast autoscaling reacts; soak holds load for hours to surface memory leaks. Generic testers also lie when every request is identical — real traffic needs variable input length and diverse prefixes.'])
+      el('div', { class: 'lf-cap' }, ['Cuatro formas de carga destapan cuatro fallos. El estado estable mide el rendimiento de base; la rampa sube hasta el punto de quiebre; el pico sube de golpe para probar la velocidad de reacción del autoescalado; el soak mantiene la carga durante horas para sacar a la luz fugas de memoria. Los testeros genéricos también mienten cuando cada solicitud es idéntica: el tráfico real necesita longitud de entrada variable y prefijos diversos.'])
     ]));
     build();
   }

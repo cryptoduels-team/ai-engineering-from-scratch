@@ -1,6 +1,6 @@
 {
   "lesson": "24-chaos-engineering-llm",
-  "title": "Chaos Engineering for LLM Production",
+  "title": "Ingeniería del caos para LLMs en producción",
   "questions": [
     {
       "stage": "pre",

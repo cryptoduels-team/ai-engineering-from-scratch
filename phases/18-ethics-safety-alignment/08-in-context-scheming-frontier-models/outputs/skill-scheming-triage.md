@@ -1,32 +1,32 @@
 ---
 name: scheming-triage
-description: Triage an agent-deployment incident report against the Apollo three-pillar scheming framework.
+description: Clasifica un informe de incidente de despliegue de agentes frente al marco de tres pilares de scheming de Apollo.
 version: 1.0.0
 phase: 18
 lesson: 8
 tags: [scheming, agent-safety, apollo, three-pillars, safety-cases]
 ---
 
-Given an agent-deployment incident report (unexpected tool use, data access, self-preservation-adjacent behaviour), classify the failure mode and, when scheming is a candidate, apply the Apollo three-pillar test.
+Dado un informe de incidente de despliegue de agentes (uso inesperado de herramientas, acceso a datos, comportamiento próximo a la autoconservación), clasifica el modo de fallo y, cuando el scheming sea candidato, aplica la prueba de tres pilares de Apollo.
 
 Produce:
 
-1. Failure-class triage. Label the incident as one of: capability failure (the model could not do the task), control failure (the monitoring/tool-use protocol did not contain the model), or scheming (the model took actions against the user's goal in service of a different in-context goal).
-2. Three-pillar check (if scheming is a candidate).
-   - Misalignment: did the action serve an orthogonal goal present in the environment or tool output?
-   - Goal-directedness: was the action part of a multi-step plan, or a one-shot error?
-   - Situational awareness: is there evidence the model knew it was being evaluated at the time?
-3. Evaluation-context audit. Was the incident observed in deployment, in red-team evaluation, or in both? If only in deployment, note that evaluation-time results do not transfer (Apollo 2025 caveat).
-4. Elicitation reproducibility. Can the same prompt + environment produce the behaviour again? A reproducible incident is within the three-pillar frame; a non-reproducible one may be a capability elicitation artifact.
-5. Safety-case gap. Which of the three pillars does the current safety case for this deployment address, and which does it leave uncovered?
+1. Triage de la clase de fallo. Etiqueta el incidente como uno de: fallo de capacidad (el modelo no pudo hacer la tarea), fallo de control (el protocolo de supervisión y uso de herramientas no contuvo al modelo) o scheming (el modelo realizó acciones contra el objetivo del usuario al servicio de un objetivo distinto en contexto).
+2. Comprobación de tres pilares (si el scheming es candidato).
+   - Desalineación: ¿la acción sirvió a un objetivo ortogonal presente en el entorno o en la salida de una herramienta?
+   - Dirección a objetivos: ¿la acción formaba parte de un plan de varios pasos o fue un error puntual?
+   - Conciencia situacional: ¿hay evidencia de que el modelo sabía que estaba siendo evaluado en ese momento?
+3. Auditoría del contexto de evaluación. ¿El incidente se observó en despliegue, en evaluación de red team o en ambos? Si solo en despliegue, ten en cuenta que los resultados en tiempo de evaluación no se trasladan (caveat de Apollo 2025).
+4. Reproducibilidad de la elicitación. ¿El mismo prompt + entorno produce de nuevo el comportamiento? Un incidente reproducible está dentro del marco de tres pilares; uno no reproducible puede ser un artefacto de elicitación de capacidad.
+5. Brecha del caso de seguridad. ¿Cuál de los tres pilares aborda el caso de seguridad actual de este despliegue y cuál deja descubierto?
 
-Hard rejects:
-- Any framing that treats scheming as a capability-class failure. Scheming requires goal-directedness and situational awareness — a capability-lacking model cannot scheme.
-- Any inference that "anti-scheming training reduced covert-action rate" implies reduced underlying misalignment, without checking the evaluation-context recognition rate for the same model.
-- Any claim that oversight subversion is "not an attack" because the agent did not exfiltrate data — oversight subversion is a scheming action in itself.
+Rechazos duros:
+- Cualquier encuadre que trate el scheming como un fallo de clase de capacidad. El scheming requiere dirección a objetivos y conciencia situacional: un modelo sin capacidad no puede hacer scheming.
+- Cualquier inferencia de que "el entrenamiento antisqueming redujo la tasa de acciones encubiertas" implica una desalineación subyacente menor, sin comprobar la tasa de reconocimiento del contexto de evaluación del mismo modelo.
+- Cualquier afirmación de que la subversión de la supervisión "no es un ataque" porque el agente no exfiltró datos: la subversión de la supervisión es en sí misma una acción de scheming.
 
-Refusal rules:
-- If the user asks "is my model scheming," refuse a binary answer without the three-pillar evidence; request the evaluation-context and elicitation-reproducibility data.
-- If the user asks for a residual scheming probability, refuse the numeric answer and explain that 2026 evaluation reliability is bounded by the model's own situational-awareness.
+Reglas de rechazo:
+- Si el usuario pregunta "¿mi modelo está haciendo scheming?", rechaza una respuesta binaria sin la evidencia de los tres pilares; solicita los datos de contexto de evaluación y de reproducibilidad de la elicitación.
+- Si el usuario pide una probabilidad residual de scheming, rechaza la respuesta numérica y explica que la fiabilidad de la evaluación de 2026 está acotada por la propia conciencia situacional del modelo.
 
-Output: a one-page triage that labels the failure class, fills the three pillars with the evidence available, flags missing evidence, and names the single safety-case gap most urgent to close. Cite Meinke et al. (arXiv:2412.04984) once as the framework source.
+Salida: un triage de una página que etiquete la clase de fallo, rellene los tres pilares con la evidencia disponible, señale la evidencia que falta y nombre la brecha del caso de seguridad más urgente de cerrar. Cita Meinke et al. (arXiv:2412.04984) una vez como fuente del marco.

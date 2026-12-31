@@ -37,6 +37,13 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(report["results"][0]["status"], "error")
         self.assertFalse(report["summary"]["ok"])
 
+    def test_learner_exception_reports_the_source_line_in_spanish(self):
+        report = self.run_source("def train():\n    raise ValueError('forma incorrecta')\n")
+        result = report["results"][0]
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["message"], "ValueError: forma incorrecta (línea 2 de tu código)")
+        self.assertEqual(report["summary"], {"total": 1, "passed": 0, "failed": 1, "ok": False})
+
     def test_a_support_module_does_not_leak_between_problems(self):
         with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
             for folder, value in ((first, 1), (second, 2)):

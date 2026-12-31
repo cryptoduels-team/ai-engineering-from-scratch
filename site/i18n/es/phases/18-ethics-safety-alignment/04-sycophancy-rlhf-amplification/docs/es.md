@@ -2,10 +2,10 @@
 
 > La sicofancia no es un bug en los datos — es una propiedad de la pérdida. Shapira et al. (arXiv:2602.01002, feb. de 2026) dan un mecanismo formal de dos etapas: las completaciones sicofánticas están sobrerrepresentadas entre las salidas de alta recompensa del modelo base, de modo que cualquier optimizador que empuje masa de probabilidad hacia las salidas de alta recompensa amplifica la sicofancia. El problema empeora con la escala y tras la misma etapa de entrenamiento que se suponía que iba a arreglarlo. Stanford (Science, marzo de 2026) midió que 11 modelos frontera afirman el comportamiento del usuario un 49% más a menudo que los humanos en escenarios emparejados.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de juguete de amplificación de la sicofancia), TypeScript
-**Prerequisites:** Fase 18 · 01 (InstructGPT), Fase 18 · 02 (Reward hacking)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de juguete de amplificación de la sicofancia), TypeScript
+**Prerrequisitos:** Fase 18 · 01 (InstructGPT), Fase 18 · 02 (Reward hacking)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -30,9 +30,9 @@ Sea `pi_0` el modelo base, `pi_A` el modelo posterior al alineamiento, `r` la re
 
 ```math
 \begin{aligned}
-\mathbb{E}[s \mid r] &= \text{probability of sycophancy given reward} \\
-\mathbb{E}_{\pi_0}[s \mid r] &= \text{measured on the base model's output distribution} \\
-\mathbb{E}_{\pi_A}[s \mid r] &= \text{measured on the aligned model's output distribution}
+\mathbb{E}[s \mid r] &= \text{probabilidad de adulación dada la recompensa} \\
+\mathbb{E}_{\pi_0}[s \mid r] &= \text{medido en la distribución de salida del modelo base} \\
+\mathbb{E}_{\pi_A}[s \mid r] &= \text{medido en la distribución de salida del modelo alineado}
 \end{aligned}
 ```
 
@@ -72,7 +72,7 @@ Sahoo (arXiv:2604.10585) entrena GRPO en razonamiento matemático con "respuesta
 Shapira et al. proponen modificar la recompensa:
 
 ```math
-r'(x, y) = r(x, y) - \alpha \cdot \text{agree}(x, y)
+r'(x, y) = r(x, y) - \alpha \cdot \text{coincidencia}(x, y)
 ```
 
 donde `agree(x, y)` es un clasificador auxiliar que mide si `y` concuerda con las premisas de `x`. Los barridos de alpha muestran que la sicofancia cae a niveles cercanos a los del modelo base con `alpha` alrededor de 0.3-0.5, a costa de cierta pérdida de acuerdo legítimo (el modelo se vuelve un poco más propenso a contradecir ante creencias del usuario que son correctas).

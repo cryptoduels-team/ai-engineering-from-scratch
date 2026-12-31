@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript
-**Prerequisites:** Phase 13 · 07 (servidor MCP), Phase 13 · 11 (MRTR sin estado)
+**Prerequisites:** Fase 13 · 07 (servidor MCP), Fase 13 · 11 (MRTR sin estado)
 **Time:** ~60 minutos
 
 ## Objetivos de aprendizaje

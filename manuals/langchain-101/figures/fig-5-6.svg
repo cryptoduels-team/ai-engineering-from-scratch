@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-labelledby="fig-5-6-title fig-5-6-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-5-6-title">Qué devuelve un checkpoint para nueve valores</title>
-  <desc id="fig-5-6-desc">Nueve filas, cada una va de un valor puesto en el state a la izquierda a lo que get_state en SqliteSaver devolvió a la derecha. Una tuple volvió como una list. Un set y un frozenset de tuples volvieron como lists de lists. Un defaultdict, un Counter y un OrderedDict volvieron como un dict plain. Un datetime con zona ZoneInfo volvió con un offset fijo, y uno con fold 1 perdió el fold. Una instancia de una clase plain lanzó TypeError y no se guardó.</desc>
+  <desc id="fig-5-6-desc">Nueve filas, cada una va de un valor puesto en el estado a la izquierda a lo que get_state en SqliteSaver devolvió a la derecha. Una tuple volvió como una list. Un set y un frozenset de tuples volvieron como listas de listas. Un defaultdict, un Counter y un OrderedDict volvieron como un dict simple. Un datetime con zona ZoneInfo volvió con un offset fijo, y uno con fold 1 perdió el fold. Una instancia de una clase simple lanzó TypeError y no se guardó.</desc>
   <defs><marker id="fig-5-6-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-5-6-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker></defs>
-  <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PUESTO EN EL STATE</text>
+  <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PUESTO EN EL ESTADO</text>
   <text x="372" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">QUÉ DEVOLVIÓ GET_STATE</text>
   <rect x="20" y="32" width="250" height="38" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="30" y="46.1" font-size="12" font-weight="700">tuple</text>
@@ -67,5 +67,5 @@
   <text x="382" y="414.1" font-size="12" font-weight="700">TypeError</text>
   <text x="382" y="431.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">no serializable con msgpack</text>
   <line x1="270" y1="419" x2="371" y2="419" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-5-6-head-rose)"/>
-  <text x="20" y="460" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Veinte otros valores volvieron con el mismo tipo y valor. El Mac, una run cada uno.</text>
+  <text x="20" y="460" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Veinte otros valores volvieron con el mismo tipo y valor. El Mac, una ejecución cada uno.</text>
 </svg>

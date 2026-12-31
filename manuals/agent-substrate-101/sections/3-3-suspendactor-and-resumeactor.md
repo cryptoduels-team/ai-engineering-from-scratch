@@ -28,7 +28,7 @@ Las 60 muestras fueron `ACTOR_STATE_RUNNING`, y la sexta llamada continuó el co
 
 Un actor inactivo en ejecución no es gratis. Conserva la CPU y la memoria que su template reservó en el worker. Mientras `my-counter-1` corría, su worker mostró 1,000 de 1,000 millicores en uso. [La sección 4.5](#s-sizing-a-pool) convierte eso en un tamaño de pool.
 
-Así que el trabajo le pertenece al llamador, y en la práctica al harness del agente. En nuestro run, kagent suspendió al actor después de 98 de 98 turnos. [La sección 7.1](#s-kagent-on-substrate) muestra ese patrón y su costo.
+Así que el trabajo le pertenece al llamador, y en la práctica al harness del agente. En nuestra ejecución, kagent suspendió al actor después de 98 de 98 turnos. [La sección 7.1](#s-kagent-on-substrate) muestra ese patrón y su costo.
 
 ## SuspendActor: asíncrono o síncrono
 
@@ -60,7 +60,7 @@ Después del suspend asíncrono, la generación 2 está `SNAPSHOT_STORAGE_STATE_
 | 500 MiB | 1.17 s | 3.59 s |
 | 1,000 MiB | 1.95 s | 6.41 s |
 
-**Medimos** el tiempo hasta que `kubectl ate suspend actor` devolvió, en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado) con gVisor. La columna asíncrona tiene 10 suspends por cada tamaño, y la síncrona tiene 5. El actor sostenía bytes aleatorios, que no se comprimen. El tiempo extra está cerca de la subida misma. En un run aparte, atelet registró 2.0 a 2.1 segundos por cada una de cuatro subidas de un snapshot de 500 MiB.
+**Medimos** el tiempo hasta que `kubectl ate suspend actor` devolvió, en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado) con gVisor. La columna asíncrona tiene 10 suspends por cada tamaño, y la síncrona tiene 5. El actor sostenía bytes aleatorios, que no se comprimen. El tiempo extra está cerca de la subida misma. En una ejecución aparte, atelet registró 2.0 a 2.1 segundos por cada una de cuatro subidas de un snapshot de 500 MiB.
 
 ```figure
 id: fig-3-3b
@@ -116,7 +116,7 @@ caption: Cada punto es un resume, y cada línea une las medianas de un camino. E
 | 500 MiB | 1.07 s | 1.00 a 1.34 s | 2.26 s | 1.93 a 2.41 s |
 | 1,000 MiB | 2.16 s | 1.94 a 5.09 s | 4.68 s | 4.23 a 4.97 s |
 
-**Medimos** una petición a un actor suspendido en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con gVisor y un nodo kind. El tiempo es en el cliente, a través de `kubectl ate proxy`. Una petición a un actor en ejecución tomó 0.06 segundos en ese camino. Para la columna del object store, atelet corrió con un retardo de subida de 3 segundos y un retardo de detach de 10 segundos. Las 55 peticiones de ese run devolvieron 200: 5 primeras llamadas, 25 resumes, y 25 llamadas a un actor en ejecución.
+**Medimos** una petición a un actor suspendido en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). El nodo era kind, con gVisor. El tiempo es en el cliente, a través de `kubectl ate proxy`. Una petición a un actor en ejecución tomó 0.06 segundos en ese camino. Para la columna del object store, atelet corrió con un retardo de subida de 3 segundos y un retardo de detach de 10 segundos. Las 55 peticiones de esa ejecución devolvieron 200: 5 primeras llamadas, 25 resumes, y 25 llamadas a un actor en ejecución.
 
 El log de atelet dice dónde pierde tiempo la segunda columna.
 
@@ -134,7 +134,7 @@ La descarga tomó 1.17 segundos de los 1.50 segundos que contó atelet. El worke
 Nuestra regla práctica para esta máquina tiene dos números. Un resume cuesta 0.2 segundos fijos, más unos 2 ms por cada MiB desde el nodo. Desde el object store, cuesta aproximadamente el doble por cada MiB. La regla tiene cuatro condiciones, y debes comprobar cada una contra tu caso.
 
 - La memoria era aleatoria, así que cada MiB sostenía datos. La regla cuenta la memoria que sostiene datos, como muestra la siguiente subsección.
-- El object store corría en el mismo cluster y en el mismo disco. En otro guest, 20 ms de ida y vuelta agregados al bucket llevaron un resume de 1,000 MiB de 4.8 s a 10.2 s. [La sección 8.1](#s-postgres-and-the-object-store) tiene ese run.
+- El object store corría en el mismo cluster y en el mismo disco. En otro guest, 20 ms de ida y vuelta agregados al bucket llevaron un resume de 1,000 MiB de 4.8 s a 10.2 s. [La sección 8.1](#s-postgres-and-the-object-store) tiene esa ejecución.
 - El sandbox era gVisor. En la clase microVM la misma prueba costó 0.3 segundos fijos más unos 1 ms por cada MiB, hasta 500 MiB. [La sección 4.2](#s-sandbox-classes) tiene la comparación.
 - La máquina era un guest anidado en una CPU de servidor de 2019.
 
@@ -185,7 +185,7 @@ state["ready"] = True
 | Suspend síncrono | mediana 1.93 s, n=3 |
 | Snapshot en el nodo | 215.2 MiB |
 
-**Medimos** un actor de la imagen `python:3.13-slim` en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). El sandbox era gVisor, el límite era 768 MiB, y la fidelidad era memory. El proceso reportó un tamaño residente pico de 245 MiB. Las 29 peticiones devolvieron 200. El contador de memoria, el conteo de filas de SQLite, y el dict continuaron a través de 13 suspends, y el ID de proceso se quedó en 1.
+**Medimos** un actor de la imagen `python:3.13-slim` en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). El sandbox era gVisor, el límite era 768 MiB, y la fidelidad era memory. El proceso reportó un tamaño residente pico de 245 MiB. Las 29 peticiones devolvieron 200. El contador de memoria, el conteo de filas de SQLite, y el dict continuaron a través de 13 suspends. El ID de proceso se quedó en 1.
 
 La regla se sostiene. Da 0.2 segundos más 215 MiB a 2 ms, que es 0.63 segundos, y la mediana medida fue de 0.41 segundos. Un heap de intérprete no son todos datos aleatorios, así que la regla es una estimación superior para él.
 
@@ -201,7 +201,7 @@ El laptop y el guest de servidor son máquinas distintas. Lee cada tabla por sep
 
 Llama a `SuspendActor` tú mismo, desde el componente que sabe cuándo termina un turno. Usa el modo asíncrono para el caso normal, porque el llamador espera un tercio del tiempo a 1,000 MiB. Usa el modo síncrono para cualquier estado que no puedas perder, porque hace durable el snapshot antes de que la llamada devuelva.
 
-Un snapshot durable no mueve al actor. En nuestro run de dos nodos, un actor suspendido con sync se restauró en su propio nodo mientras ese nodo estaba cordoned. Cuando el nodo se detuvo, el actor falló sus peticiones y pasó a `ACTOR_STATE_CRASHED`. Un drain es la excepción: tres actores suspendidos se restauraron en el otro nodo en su siguiente petición. [La sección 4.3](#s-placement) tiene los runs.
+Un snapshot durable no mueve al actor. En nuestra ejecución de dos nodos, un actor suspendido con sync se restauró en su propio nodo mientras ese nodo estaba cordoned. Cuando el nodo se detuvo, el actor falló sus peticiones y pasó a `ACTOR_STATE_CRASHED`. Un drain es la excepción: tres actores suspendidos se restauraron en el otro nodo en su siguiente petición. [La sección 4.3](#s-placement) tiene las ejecuciones.
 
 Suspende solo un actor que no tenga petición abierta. Presupuesta el resume desde la memoria con datos en tu actor, y no desde un número de titular.
 

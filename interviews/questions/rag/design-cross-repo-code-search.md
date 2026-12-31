@@ -20,60 +20,60 @@ Diseña un servicio de búsqueda de código que responda preguntas como "cómo s
 
 ## Respuesta corta
 
-Chunkea en nodos del árbol de sintaxis, funciones y clases, no en ventanas fijas, y dale a cada chunk tres formas recuperables: un dense embedding de código, términos BM25 con el nombre del símbolo pineado sobre el body, y un summary de una oración en lenguaje natural. Recupera híbrido, rerankea con un cross-encoder, y sintetiza con citaciones obligatorias de archivo y línea que un post-filter enforcement. La frescura es la parte difícil: un push dispara un diff a nivel de símbolo para que solo los chunks cambiados re-embedeen y solo los edges cross-file afectados recomputen.
+Trocea en nodos del árbol de sintaxis, funciones y clases, no en ventanas fijas, y dale a cada fragmento tres formas recuperables: un embedding denso de código, términos BM25 con el nombre del símbolo repetido sobre el body, y un resumen de una oración en lenguaje natural. Recupera en híbrido, reordena con un cross-encoder, y sintetiza con citaciones obligatorias de archivo y línea que un filtro posterior hace cumplir. La frescura es la parte difícil: un push dispara una comparación a nivel de símbolo para que solo los fragmentos cambiados se vuelvan a embeber y solo las relaciones entre archivos afectadas se recalculen.
 
 ## Respuesta completa
 
 ### Por qué las ventanas fijas fallan en código
 
-Una ventana fija corta un identificador a la mitad y separa el body de una función de su firma. El capstone parsea cada archivo con un parser de árbol de sintaxis, extrae nodos de función y clase, y emite un chunk por nodo con su repositorio, path, línea de inicio, línea de fin, símbolo y body. La frontera del chunk es la unidad que el usuario quiere citada.
+Una ventana fija corta un identificador a la mitad y separa el body de una función de su firma. El capstone analiza cada archivo con un analizador de árbol de sintaxis, extrae nodos de función y clase, y emite un fragmento por nodo con su repositorio, path, línea de inicio, línea de fin, símbolo y body. La frontera del fragmento es la unidad que el usuario quiere citada.
 
-### Tres representaciones por chunk
+### Tres representaciones por fragmento
 
 | Forma | Atrapa |
 |---|---|
-| Dense embedding del código | preguntas parafraseadas sobre comportamiento |
+| Embedding denso del código | preguntas parafraseadas sobre comportamiento |
 | BM25 con pesos de campo, nombre de símbolo 4, summary 2, body 1 | nombres de símbolos literales y "find the function named X" |
-| Un summary de una oración desde un modelo pequeño cacheado | un usuario que dice "authorized" cuando el código dice `check_permission` |
+| Un resumen de una oración desde un modelo pequeño cacheado | un usuario que dice "authorized" cuando el código dice `check_permission` |
 
-Los usuarios preguntan en inglés sobre código que usa otras palabras. El summary añade la modalidad que ni el embedding de código ni el índice léxico cubren.
+Los usuarios preguntan en inglés sobre código que usa otras palabras. El resumen añade la modalidad que ni el embedding de código ni el índice léxico cubren.
 
-### El symbol graph
+### El grafo de símbolos
 
-Registra edges de imports, llamadas e herencia a través de archivos y repositorios. En tiempo de query, expande la recuperación a lo largo de los edges para que una pregunta que cruza cuatro repositorios aún encuentre la cadena del caller a la configuración del presupuesto.
+Registra relaciones de imports, llamadas y herencia a través de archivos y repositorios. En tiempo de consulta, expande la recuperación a lo largo de esas relaciones para que una pregunta que cruza cuatro repositorios aún encuentre la cadena de quien llama a la configuración del presupuesto.
 
-### El path de la query
+### El recorrido de la consulta
 
-Recupera dense y BM25 en paralelo, deduplica por repositorio, path y símbolo, rerankea el top 50 y conserva el top 10, sintetiza con un system prompt cacheado, y exige un anchor de repositorio, path y rango de línea en cada claim. Un claim sin anchor se marca para re-preguntar o se suelta.
+Recupera en denso y BM25 en paralelo, deduplica por repositorio, path y símbolo, reordena el top 50 y conserva el top 10, sintetiza con un system prompt cacheado, y exige un anclaje de repositorio, path y rango de línea en cada afirmación. Una afirmación sin anclaje se marca para volver a preguntar o se descarta.
 
 ### Frescura incremental
 
-Un push dispara un diff de archivos cambiados y símbolos cambiados. Solo los chunks cuyo texto cambió re-embedean. Los edges cross-file de los chunks cambiados recomputan, lo que cubre imports, llamadas e herencia, así que una llamada o clase base cambiada no deja un edge stale. Un archivo o símbolo borrado remueve sus chunks de los índices dense y léxicos y sus edges del graph, para que la búsqueda no lo pueda devolver después del push. El objetivo del capstone es un push de 50 archivos searchable en menos de 60 segundos en la flota de 2M líneas.
+Un push dispara una comparación de archivos cambiados y símbolos cambiados. Solo los fragmentos cuyo texto cambió se vuelven a embeber. Las relaciones entre archivos de los fragmentos cambiados se recalculan, lo que cubre imports, llamadas y herencia, así que una llamada o clase base cambiada no deja una relación obsoleta. Un archivo o símbolo borrado saca sus fragmentos de los índices denso y léxico y sus relaciones del grafo, para que la búsqueda no lo pueda devolver después del push. El objetivo del capstone es un push de 50 archivos localizable en menos de 60 segundos en la flota de 2M líneas.
 
 ### Evaluación
 
-Etiqueta 100 preguntas cross-repositorio con respuestas gold de archivo y línea. Mide MRR at 10, nDCG at 10, citation faithfulness como la fracción de claims con un anchor verificable, y latencia p50 y p99. Re-corre el set semanalmente y alerta sobre una caída de MRR at 10 arriba de 5 por ciento.
+Etiqueta 100 preguntas entre repositorios con respuestas esperadas de archivo y línea. Mide MRR at 10, nDCG at 10, fidelidad de citas como la fracción de afirmaciones con un anclaje verificable, y latencia p50 y p99. Repite el conjunto semanalmente y alerta sobre una caída de MRR at 10 arriba de 5 por ciento.
 
 ### Dónde se rompe
 
-- **Código generado.** El boilerplate de generadores de código envenena la recuperación con near duplicates; marca los chunks generados en el payload y baja su peso. El capstone inyecta 20 por ciento de código generado para mostrar el efecto.
-- **Duplicación en monorepo.** El código de utility repetido reparte la señal léxica sobre copias; deduplica por símbolo.
-- **La cola larga.** Los símbolos raramente importados tienen embeddings débiles; el lado léxico y el summary los cargan.
-- **Un push grande.** Un commit que retoca la mitad de los archivos es donde se testea el path incremental; mide el tiempo push-to-searchable, no solo el promedio.
+- **Código generado.** El texto repetitivo de generadores de código envenena la recuperación con casi duplicados; marca los fragmentos generados en el payload y baja su peso. El capstone inyecta 20 por ciento de código generado para mostrar el efecto.
+- **Duplicación en monorepo.** El código de utilidad repetido reparte la señal léxica sobre copias; deduplica por símbolo.
+- **La cola larga.** Los símbolos raramente importados tienen embeddings débiles; el lado léxico y el resumen los cargan.
+- **Un push grande.** Un commit que retoca la mitad de los archivos es donde se prueba el recorrido incremental; mide el tiempo de push a localizable, no solo el promedio.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué tres formas por chunk y no un buen embedding? Esperado: los usuarios preguntan cómo algo está autorizado mientras el código dice `check_permission`; el summary puentea una brecha de vocabulario que ni el embedding de código ni BM25 cubren.
-- **Nivel 3:** ¿Qué compra el symbol graph en tiempo de query? Esperado: expansión a través de las fronteras de repositorio, desde una función a sus callers e imports, para que una pregunta que abarca varios repositorios encuentre la cadena completa.
-- **Nivel 4:** Boilerplate generado entra al corpus. ¿Qué pasa y qué haces? Esperado: el código near-duplicate envenena la recuperación; marca los chunks generados en el payload y baja su peso.
-- **Nivel 4:** ¿Cuál es el objetivo de frescura y cómo lo sostienes? Esperado: un push de 50 archivos searchable en menos de 60 segundos en la flota de 2M líneas, re-embedeando solo los chunks cambiados y recomputando solo los edges afectados.
+- **Nivel 3:** ¿Por qué tres formas por fragmento y no un buen embedding? Esperado: los usuarios preguntan cómo algo está autorizado mientras el código dice `check_permission`; el resumen tiende un puente sobre una brecha de vocabulario que ni el embedding de código ni BM25 cubren.
+- **Nivel 3:** ¿Qué aporta el grafo de símbolos en tiempo de consulta? Esperado: expansión a través de las fronteras de repositorio, desde una función a quienes la llaman y a sus imports, para que una pregunta que abarca varios repositorios encuentre la cadena completa.
+- **Nivel 4:** Entra texto generado repetitivo al corpus. ¿Qué pasa y qué haces? Esperado: el código casi duplicado envenena la recuperación; marca los fragmentos generados en el payload y baja su peso.
+- **Nivel 4:** ¿Cuál es el objetivo de frescura y cómo lo sostienes? Esperado: un push de 50 archivos localizable en menos de 60 segundos en la flota de 2M líneas, volviendo a embeber solo los fragmentos cambiados y recalculando solo las relaciones afectadas.
 
 ## Respuestas incorrectas
 
-- "Chunké el código cada 512 tokens como la prosa." Las ventanas fijas cortan identificadores a la mitad y separan una función de su firma; corta en nodos del árbol de sintaxis.
-- "Re-indexa toda la flota en cada push." Dos millones de líneas por commit nunca alcanza; haz diff a nivel de símbolo.
-- "Las citaciones son opcionales para respuestas de código." El capstone rechaza cualquier claim sin un anchor de archivo y línea; el post-filter lo suelta o re-pregunta.
+- "Trocea el código cada 512 tokens como la prosa." Las ventanas fijas cortan identificadores a la mitad y separan una función de su firma; corta en nodos del árbol de sintaxis.
+- "Re-indexa toda la flota en cada push." Dos millones de líneas por commit nunca alcanza; compara a nivel de símbolo.
+- "Las citaciones son opcionales para respuestas de código." El capstone rechaza cualquier afirmación sin un anclaje de archivo y línea; el filtro posterior la descarta o vuelve a preguntar.
 
 ## Enseñado en
 
-El capstone de [RAG sobre codebase](../../../phases/19-capstone-projects/02-rag-over-codebase/) fija los chunks syntax-aware, las tres formas, el symbol graph, el re-index incremental y el eval, y la lección de [RAG avanzado](../../../phases/11-llm-engineering/07-advanced-rag/) suministra la búsqueda híbrida y el reranking.
+El capstone de [RAG sobre codebase](../../../phases/19-capstone-projects/02-rag-over-codebase/) fija los fragmentos conscientes de sintaxis, las tres formas, el grafo de símbolos, la re-indexación incremental y la evaluación, y la lección de [RAG avanzado](../../../phases/11-llm-engineering/07-advanced-rag/) suministra la búsqueda híbrida y la reordenación.

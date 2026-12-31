@@ -1,25 +1,25 @@
 # AI Engineering Landscape
 
-An open map of the tools AI engineers build with. It lists open source and closed source tools, grouped by the job each one does. The page is at [aiengineeringfromscratch.com/landscape](https://aiengineeringfromscratch.com/landscape).
+Un mapa abierto de las herramientas con las que construyen los ingenieros de IA. Enumera herramientas de código abierto y de código cerrado, agrupadas por la tarea que resuelve cada una. La página está en [aiengineeringfromscratch.com/landscape](https://aiengineeringfromscratch.com/landscape).
 
-Listing is free. One tool is one small JSON file in [`entries/`](entries/).
+El listado es gratuito. Una herramienta es un archivo JSON pequeño en [`entries/`](entries/).
 
-## Add your tool
+## Añade tu herramienta
 
-Pick the path that suits you. All three end in the same place.
+Elige el camino que te resulte más cómodo. Los tres terminan en el mismo lugar.
 
-### 1. Use the form (about two minutes)
+### 1. Usa el formulario (unos dos minutos)
 
-1. Open the [Add your tool](https://aiengineeringfromscratch.com/landscape#add) form.
-2. Fill in six fields. The X account is optional. The form checks them as you type.
-3. Select **Open pull request on GitHub**. GitHub opens a new file with your entry filled in.
-4. Select **Commit changes**, then **Create pull request**. GitHub makes the fork for you.
+1. Abre el formulario [Añade tu herramienta](https://aiengineeringfromscratch.com/landscape#add).
+2. Rellena seis campos. La cuenta de X es opcional. El formulario los comprueba mientras escribes.
+3. Selecciona **Abrir pull request en GitHub**. GitHub abre un archivo nuevo con tu entrada ya rellena.
+4. Selecciona **Commit changes** y luego **Create pull request**. GitHub hace el fork por ti.
 
-You do not clone the repository, and you do not write JSON by hand.
+No clonas el repositorio y no escribes JSON a mano.
 
-### 2. Add the file yourself
+### 2. Añade el archivo tú mismo
 
-Create `landscape/entries/<your-tool>.json`:
+Crea `landscape/entries/<your-tool>.json`:
 
 ```json
 {
@@ -33,77 +33,77 @@ Create `landscape/entries/<your-tool>.json`:
 }
 ```
 
-Then check it:
+Después compruébalo:
 
 ```bash
 node site/build-landscape.js --check
 ```
 
-### 3. Open an issue
+### 3. Abre un issue
 
-Not on GitHub day to day? [Send the details in an issue](https://github.com/rohitg00/ai-engineering-from-scratch/issues/new?template=landscape_tool.yml). A maintainer adds the entry.
+¿No usas GitHub a diario? [Envía los detalles en un issue](https://github.com/rohitg00/ai-engineering-from-scratch/issues/new?template=landscape_tool.yml). Un mantenedor añade la entrada.
 
-## Fields
+## Campos
 
-| Field | Required | Rule |
+| Campo | Obligatorio | Regla |
 |---|---|---|
-| `name` | yes | The tool name, 60 characters or fewer. |
-| `url` | yes | The tool's website, `https://` only. |
-| `category` | yes | One id from [`categories.json`](categories.json). |
-| `also` | no | Up to three more category ids, for a tool that does several jobs. A maintainer sets this. |
-| `description` | yes | One sentence that says what the tool does. 200 characters or fewer. It ends with a period. No rankings and no claims. |
-| `open_source` | yes | `true` or `false`. |
-| `repo` | open source only | The public source repository on GitHub, GitLab or Codeberg. |
-| `x` | no | The tool's X handle, without the `@`. |
-| `logo_url` | one of the two | A link to your SVG or PNG logo. A job copies it into the repository after merge. |
-| `logo` | one of the two | `<your-tool>.svg` or `<your-tool>.png`, when you add the file to `site/logos/landscape/` in the same pull request. |
+| `name` | sí | El nombre de la herramienta, 60 caracteres o menos. |
+| `url` | sí | El sitio web de la herramienta, solo `https://`. |
+| `category` | sí | Un id de [`categories.json`](categories.json). |
+| `also` | no | Hasta tres ids de categoría más, para una herramienta que hace varias tareas. Lo fija un mantenedor. |
+| `description` | sí | Una frase que dice qué hace la herramienta. 200 caracteres o menos. Termina con punto. Sin rankings y sin afirmaciones. |
+| `open_source` | sí | `true` o `false`. |
+| `repo` | solo código abierto | El repositorio público en GitHub, GitLab o Codeberg. |
+| `x` | no | La cuenta de X de la herramienta, sin el `@`. |
+| `logo_url` | uno de los dos | Un enlace a tu logo SVG o PNG. Un job lo copia al repositorio tras el merge. |
+| `logo` | uno de los dos | `<your-tool>.svg` o `<your-tool>.png`, si añades el archivo a `site/logos/landscape/` en el mismo pull request. |
 
-The file name is the tool's id. Use lowercase letters, digits and hyphens.
+El nombre del archivo es el id de la herramienta. Usa minúsculas, dígitos y guiones.
 
 ## Logos
 
-- SVG or PNG, 100 KB or smaller. SVG is preferred.
-- A PNG is at least 48 pixels on each side. 128 pixels or more looks sharp.
-- A square mark works best. Each logo sits on a white tile.
-- An SVG has no scripts, no embedded images and no links to outside files. The check rejects those.
-- Logos are trademarks of their owners. Add a logo only when you have the right to share it.
+- SVG o PNG, de 100 KB o menos. Se prefiere SVG.
+- Un PNG tiene al menos 48 píxeles por lado. 128 píxeles o más se ve nítido.
+- Una marca cuadrada funciona mejor. Cada logo va sobre una ficha blanca.
+- Un SVG no lleva scripts, ni imágenes incrustadas, ni enlaces a archivos externos. La comprobación los rechaza.
+- Los logos son marcas registradas de sus dueños. Añade un logo solo si tienes derecho a compartirlo.
 
-## Categories
+## Categorías
 
-Categories sit in six groups: models and compute, developer tools, data and retrieval, agent infrastructure, voice and media, and agent products. The full list with ids is in [`categories.json`](categories.json). Chat assistants, agents from big labs and coding agents are separate categories, because a lab's chat app, its agent product and its coding agent are different tools.
+Las categorías se agrupan en seis grupos: modelos y cómputo, herramientas para desarrolladores, datos y recuperación, infraestructura de agentes, voz y medios, y productos de agentes. La lista completa con ids está en [`categories.json`](categories.json). Los asistentes de chat, los agentes de los grandes laboratorios y los agentes de programación son categorías distintas, porque la app de chat de un laboratorio, su producto de agentes y su agente de programación son herramientas diferentes.
 
-Tools in a category are in alphabetical order. A maintainer can pin tools to the start of a category with the `pinned` list in `categories.json`, show a tool at a larger size with `featured`, and mark a sponsor with `sponsors`.
+Las herramientas de una categoría están en orden alfabético. Un mantenedor puede fijar herramientas al inicio de una categoría con la lista `pinned` en `categories.json`, mostrar una herramienta a un tamaño mayor con `featured`, y marcar un patrocinador con `sponsors`.
 
-To propose a new category, open an issue first. A category needs at least three tools that fit no existing one.
+Para proponer una categoría nueva, abre primero un issue. Una categoría necesita al menos tres herramientas que no encajen en ninguna existente.
 
-## Listing rules
+## Reglas del listado
 
-1. **Open source tools** need a public repository with 2,500 or more stars.
-2. **Closed source tools** need a live product on their own domain and public documentation. Preview hosts such as `vercel.app` are not accepted.
-3. **One entry per tool**, in the one category where it fits best.
-4. **Someone who works on the tool submits it.** A maintainer can also add a tool.
-5. **Listing is free.** It is separate from [sponsorship](../SPONSORS.md). Sponsors of the course are shown at a larger size and marked as sponsors.
-6. **Links carry `rel="nofollow"`.** A listing is not a backlink.
-7. **Stale entries are removed.** A tool with no release or commit for 12 months leaves the map.
-8. **One tool per pull request.** Bulk and automated submissions are closed.
+1. Las **herramientas de código abierto** necesitan un repositorio público con 2.500 estrellas o más.
+2. Las **herramientas de código cerrado** necesitan un producto activo en su propio dominio y documentación pública. No se aceptan hosts de vista previa como `vercel.app`.
+3. **Una entrada por herramienta**, en la categoría donde mejor encaja.
+4. **La envía alguien que trabaja en la herramienta.** Un mantenedor también puede añadir una herramienta.
+5. **El listado es gratuito.** Es independiente del [patrocinio](../SPONSORS.md). Los patrocinadores del curso se muestran a un tamaño mayor y marcados como patrocinadores.
+6. **Los enlaces llevan `rel="nofollow"`.** Un listado no es un backlink.
+7. **Las entradas obsoletas se eliminan.** Una herramienta sin lanzamiento ni commit en 12 meses sale del mapa.
+8. **Una herramienta por pull request.** Los envíos masivos y automatizados se cierran.
 
-A maintainer merges valid entries within 7 days.
+Un mantenedor integra las entradas válidas en 7 días.
 
-## How it is built
+## Cómo se construye
 
-`site/build-landscape.js` reads `categories.json` and every file in `entries/`, checks each entry against the rules in `site/landscape-rules.js`, and writes `site/landscape-data.js` for the page. The form on the page uses the same rules file, so the form and the check always agree.
+`site/build-landscape.js` lee `categories.json` y todos los archivos de `entries/`, comprueba cada entrada contra las reglas de `site/landscape-rules.js` y escribe `site/landscape-data.js` para la página. El formulario de la página usa el mismo archivo de reglas, así que el formulario y la comprobación siempre coinciden.
 
-| Command | What it does |
+| Comando | Qué hace |
 |---|---|
-| `node site/build-landscape.js --check` | Checks every entry and logo file. No network. |
-| `node site/build-landscape.js --check --remote` | Also downloads each pending `logo_url` and checks the file. |
-| `node site/build-landscape.js --fetch-logos` | Saves each pending `logo_url` into `site/logos/landscape/`. |
-| `node site/build-landscape.js --stars <entry files>` | Reads the star count of each open source repository and fails below 2,500. CI runs it on the entries a pull request adds or changes. |
-| `node site/build-landscape.js` | Writes `site/landscape-data.js`. |
-| `node --test site/test_landscape.js` | Runs the tests. |
+| `node site/build-landscape.js --check` | Comprueba cada archivo de entrada y de logo. Sin red. |
+| `node site/build-landscape.js --check --remote` | Además descarga cada `logo_url` pendiente y comprueba el archivo. |
+| `node site/build-landscape.js --fetch-logos` | Guarda cada `logo_url` pendiente en `site/logos/landscape/`. |
+| `node site/build-landscape.js --stars <entry files>` | Lee el recuento de estrellas de cada repositorio de código abierto y falla por debajo de 2.500. CI lo ejecuta sobre las entradas que un pull request añade o cambia. |
+| `node site/build-landscape.js` | Escribe `site/landscape-data.js`. |
+| `node --test site/test_landscape.js` | Ejecuta las pruebas. |
 
-`site/landscape-data.js` is generated. Do not commit it.
+`site/landscape-data.js` es generado. No lo commitees.
 
-## Data sources
+## Fuentes de datos
 
-The first agent product and agent infrastructure entries were seeded from [The AI Agent Market Map](https://assistantbenchmark.com/articles/the-ai-agent-market-map) by Assistant Benchmark. Seeded PNG logos are each product's own site icon, or the GitHub avatar of the project's organization.
+Las primeras entradas de productos de agentes y de infraestructura de agentes se sembraron a partir de [The AI Agent Market Map](https://assistantbenchmark.com/articles/the-ai-agent-market-map) de Assistant Benchmark. Los logos PNG sembrados son el icono del propio sitio de cada producto, o el avatar de GitHub de la organización del proyecto.

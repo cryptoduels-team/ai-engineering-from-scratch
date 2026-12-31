@@ -42,15 +42,15 @@ Un feature store mantiene ambos almacenes llenos a partir de un único conjunto 
 
 ```mermaid
 flowchart LR
-    R[Raw events] --> D[Feature definitions<br/>in the registry]
-    D --> O[Offline store<br/>history with timestamps]
-    O --> J[Point-in-time join<br/>with labels]
-    J --> T[Training set]
-    O --> M[Materialize]
-    M --> N[Online store<br/>latest value per entity]
-    N --> S[Serving request]
-    S --> L[Logged features]
-    L --> K[Skew check]
+    R[Eventos sin procesar] --> D[Definiciones de características<br/>en el registro]
+    D --> O[Almacén histórico<br/>con marcas de tiempo]
+    O --> J[Unión con etiquetas<br/>según el instante de referencia]
+    J --> T[Conjunto de entrenamiento]
+    O --> M[Materializar]
+    M --> N[Almacén en línea<br/>Último valor por entidad]
+    N --> S[Solicitud de inferencia]
+    S --> L[Características registradas]
+    L --> K[Detección de discrepancias]
     J --> K
 ```
 

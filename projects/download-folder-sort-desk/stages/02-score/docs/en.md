@@ -1,33 +1,33 @@
-# Score categories from visible file features
+# Puntúa categorías a partir de características visibles del archivo
 
-Stage 2 of 4. Explain categories from extension and filename evidence.
+Etapa 2 de 4. Explica las categorías a partir de la evidencia de extensión y nombre de archivo.
 
-## Build the mechanism
+## Construye el mecanismo
 
-workshop-handout.csv earns tables=3 and documents=2, so tables wins with both scores visible.
+workshop-handout.csv obtiene `tables=3` y `documents=2`, así que gana `tables` con ambas puntuaciones visibles.
 
 ```figure
 pj-download-folder-sort-desk-2
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement categorize(record). The filename is weak evidence; recognized extensions receive three points.
+Implementa `categorize(record)`. El nombre de archivo es evidencia débil; las extensiones reconocidas reciben tres puntos.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer espacio de trabajo inicial provee la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores porque las etapas posteriores las componen.
 
-## Verify it
+## Verifícalo
 
 ```bash
 python3 scripts/project_test.py download-folder-sort-desk --stage 2 --path learning-artifacts/download-folder-sort-desk --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Límite de fallo y extensión
 
-This is a transparent filing heuristic, not MIME verification or malware analysis. Add a format probe separately.
+Esta es una heurística de clasificación transparente, no verificación MIME ni análisis de malware. Agrega una sonda de formato por separado.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Reemplaza la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

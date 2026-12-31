@@ -50,7 +50,7 @@ Mide dónde está el umbral: el error de entrenamiento llega a cero y el error d
 
 ## Seguimientos
 
-- **Nivel 3:** ¿Cómo reconoces el umbral en un log de entrenamiento? Esperado: el error de entrenamiento llega a cero y el error de test está en su peor momento a aproximadamente el mismo tamaño de modelo o época.
+- **Nivel 3:** ¿Cómo reconoces el umbral en un registro de entrenamiento? Esperado: el error de entrenamiento llega a cero y el error de test está en su peor momento a aproximadamente el mismo tamaño de modelo o época.
 - **Nivel 4:** ¿Por qué agregar datos puede perjudicar en este régimen? Esperado: más filas mueven el umbral; un modelo fijo que estaba pasado él puede caer sobre él, que es la forma sample-wise.
 - **Nivel 4:** ¿Qué le hace la regularización al pico? Esperado: lo suaviza y lo baja pero no lo elimina.
 - **Nivel 4:** ¿Esto hace que el trade-off bias-varianza esté mal? Esperado: no; se sostiene por debajo del umbral y es incompleto por encima, donde toma el control el sesgo implícito del optimizador.

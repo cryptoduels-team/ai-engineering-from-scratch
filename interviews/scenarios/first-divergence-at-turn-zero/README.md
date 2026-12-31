@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: docker-agent v1.149.0 and sbx v0.47.0
   model: a recorded cassette of ai/qwen3:4b, replayed with no model
-  hardware: one Mac, no GPU
+  hardware: un Mac, sin GPU
 source:
   - manuals/docker-sandboxes-101/capture/out/21-two-runs.txt
   - manuals/docker-sandboxes-101/capture/out/18-transcript.txt
@@ -47,37 +47,37 @@ El equipo lee los tres resultados como prueba de que el agent es nondeterministi
 ## Preguntas
 
 1. ¿Cuál de los tres resultados dice algo sobre el agent, y cuáles dicen algo sobre el comando?
-2. Dos corridas desde la misma grabación acordaron entre sí. ¿Qué fija una cassette, y qué deja libre?
+2. Dos ejecuciones desde la misma grabación acordaron entre sí. ¿Qué fija una cassette, y qué deja libre?
 3. La divergencia nombra `list_directory` contra `shell` en el turno 0. ¿Cuáles son las dos sesiones, y cómo lo sabes?
 4. ¿Qué compara la comparación, y por qué se detiene en la primera diferencia?
 5. Reescribe el check para que una divergencia solo pueda venir de un cambio al agent.
 
 ## Recorrido
 
-1. **Lee las dos corridas.** Mismas flags, mismo directorio de trabajo, misma cassette, los mismos dos mensajes, y la misma respuesta final ambas veces. Una cassette sostiene las respuestas de modelo grabadas, y `--fake` las replaya sin modelo. El modelo está fuera del loop, así que las únicas partes libres son los operands y la medida.
+1. **Lee las dos ejecuciones.** Mismas flags, mismo directorio de trabajo, misma cassette, los mismos dos mensajes, y la misma respuesta final ambas veces. Una cassette sostiene las respuestas de modelo grabadas, y `--fake` las replaya sin modelo. El modelo está fuera del bucle, así que las únicas partes libres son los operands y la medida.
 2. **Cuenta los turnos.** El transcript que replaya la cassette tiene cinco respuestas de modelo: una llamada `list_directory`, una respuesta, una llamada `shell` que el usuario rechazó, una llamada `read_file`, y una respuesta. Esas cinco respuestas son los cinco turnos que reporta la comparación.
-3. **Lee el comando fallido.** El texto de ayuda da la forma con referencias negativas desnudas, y el parser lee la primera como una flag. El error nombra al parser de flags y nada más. Pon `--` antes de las referencias, como hace el segundo comando. Este resultado no dice nada sobre el agent.
+3. **Lee el comando fallido.** El texto de ayuda da la forma con referencias negativas desnudas, y el analizador lee la primera como una opción. El error nombra al parser de flags y nada más. Pon `--` antes de las referencias, como hace el segundo comando. Este resultado no dice nada sobre el agent.
 4. **Lee el pass.** Los dos replays comparados fueron idénticos sobre los cinco turnos, y la forma JSON cuenta `turns_a` 5, `turns_b` 5, `turns_matched` 5. Este es el resultado para el que existe el check.
-5. **Lee el fallo.** La comparación es entre la sesión más nueva, con 5 turnos, y la tercera más nueva, con 6 turnos. La más nueva llamó `list_directory` primero. La tercera más nueva llamó `shell` con `echo m101-ok` primero. Esa primera llamada matchea la corrida restricted de un archivo de agent diferente, el agent guarded, que responde un mensaje de usuario diferente. La referencia `-3` no apuntaba a una corrida del files agent en absoluto.
-6. **Lee el session store.** Las referencias relativas cuentan cada sesión en un `session.db` por tiempo de creación, y la tabla contiene corridas de cada archivo de agent más las sub-sesiones de las corridas del equipo. Las cinco filas más nuevas se titulan todas `Running agent`, así que un título no puede distinguir corridas. Lo que sea que corrió última en esta máquina es `-1`.
+5. **Lee el fallo.** La comparación es entre la sesión más nueva, con 5 turnos, y la tercera más nueva, con 6 turnos. La más nueva llamó `list_directory` primero. La tercera más nueva llamó `shell` con `echo m101-ok` primero. Esa primera llamada coincide con la ejecución en modo restringido de un archivo de agent diferente, el agent guarded, que responde un mensaje de usuario diferente. La referencia `-3` no apuntaba a una ejecución del files agent en absoluto.
+6. **Lee el session store.** Las referencias relativas cuentan cada sesión en un `session.db` por tiempo de creación, y la tabla contiene corridas de cada archivo de agent más las sub-sesiones de las ejecuciones del equipo. Las cinco filas más nuevas se titulan todas `Running agent`, así que un título no puede distinguir corridas. Lo que sea que corrió última en esta máquina es `-1`.
 7. **Lee lo que mide la comparación.** Compara la secuencia de tool calls e ignora la prosa del assistant. Después de la primera diferencia cada turno posterior es downstream, así que reporta una divergencia y se detiene.
 
 ## Resolución
 
-El agent no cambió. El resultado flaky vino de los operands: una referencia relativa a un session store compartido que contenía corridas de otros agents, y una forma de comando del texto de ayuda que el parser rechaza. La comparación honesta única, dos replays de una cassette, matcheó en los cinco turnos.
+El agent no cambió. El resultado flaky vino de los operands: una referencia relativa a un session store compartido que contenía corridas de otros agents, y una forma de comando del texto de ayuda que el analizador rechaza. La comparación honesta única, dos replays de una cassette, coincidió en los cinco turnos.
 
-El check reparado arregla tres cosas. Fija el modelo, grabando una cassette con `--record=PATH` y `--models-gateway` y replayando ambos lados con `--fake`, una tool call por mensaje, porque un turno con dos llamadas paralelas responde 500 en el replay. Fija los operands, dándole al check su propio directorio de datos con `--data-dir`, para que su `session.db` contenga solo sus propias corridas, y escribiendo `--` antes de las referencias. Fija la medida, corriendo `sessions diff --fail-on-divergence` y leyendo solo la primera divergencia. La prueba es el pass que ya existe: con una cassette en ambos lados, el reporte contó 5 turnos matched de 5, y el exit code fue 0.
+El check reparado arregla tres cosas. Fija el modelo, grabando una cassette con `--record=PATH` y `--models-gateway` y replayando ambos lados con `--fake`, una llamada a herramienta por mensaje, porque un turno con dos llamadas paralelas responde 500 en el replay. Fija los operands, dándole al check su propio directorio de datos con `--data-dir`, para que su `session.db` contenga solo sus propias corridas, y escribiendo `--` antes de las referencias. Fija la medida, corriendo `sessions diff --fail-on-divergence` y leyendo solo la primera divergencia. La prueba es el pass que ya existe: con una cassette en ambos lados, el reporte contó 5 turnos matched de 5, y el exit code fue 0.
 
 ## Desvíos
 
-- "El agent es nondeterministic, así que borra el check." Dos replays desde una cassette matchearon en los cinco turnos. La comparación que falló comparó dos agents diferentes.
-- "Cita la referencia como `'-1'` para arreglar el error de flag." El parser aún ve un guión inicial. `--` termina el parsing de flags.
-- "Compara el texto del assistant en vez de las tool calls." La prosa varía entre corridas live, y la comparación la ignora a propósito. Las tool calls son el comportamiento.
+- "El agent es nondeterministic, así que borra el check." Dos replays desde una cassette coincidieron en los cinco turnos. La comparación que falló comparó dos agents diferentes.
+- "Cita la referencia como `'-1'` para arreglar el error de flag." El analizador aún ve un guión inicial. `--` termina el parsing de flags.
+- "Compara el texto del assistant en vez de las tool calls." La prosa varía entre corridas live, y la comparación la ignora a propósito. Las llamadas a herramientas son el comportamiento.
 - "Lee los turnos después del turno 0 para encontrar más bugs." Todo después de la primera divergencia es downstream de ella y no se compara.
 
 ## Generaliza
 
-Un check de regresión sobre un agent necesita tres cosas fijas: las respuestas del modelo, los operands, y la medida. Una cassette fija la primera. Un session store privado y referencias explícitas fijan la segunda. Una comparación de tool calls que se detiene en la primera diferencia fija la tercera. Cuando un check alterna entre pass y fail, averigua qué comparó antes de culpar a lo que midió.
+Un check de regresión sobre un agent necesita tres cosas fijas: las respuestas del modelo, los operands, y la medida. Una cassette fija la primera. Un session store privado y referencias explícitas fijan la segunda. Una comparación de llamadas a herramientas que se detiene en la primera diferencia fija la tercera. Cuando un check alterna entre pass y fail, averigua qué comparó antes de culpar a lo que midió.
 
 ## Enseñado en
 

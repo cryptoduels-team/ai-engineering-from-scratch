@@ -1,56 +1,56 @@
-# Finish or reclaim expired work
+# Completa el trabajo o recupéralo cuando venza la reserva
 
-> A slow worker can wake after another worker has already completed its job. Its old receipt must not rewrite the ledger.
+> Un trabajador lento puede despertar después de que otro ya haya completado su trabajo. Su recibo antiguo no debe reescribir el libro mayor.
 
-**Type:** Build
-**Languages:** Go
-**Prerequisites:** Complete stages 1 through 2; understand their exported types and failure contracts.
-**Stage:** 3 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Requisitos previos:** Completa las etapas 1 y 2; entiende sus tipos exportados y sus contratos de fallo.
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Separate completion from permission. Implement `stage3.go` in your initialized workspace. The supplied CLI calls your implementation; it does not import the reference solution.
+Separa la finalización del permiso. Implementa `stage3.go` en tu espacio de trabajo inicializado. La CLI provista llama a tu implementación; no importa la solución de referencia.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-Worker A owns version 1 until 110. At 110, finishing version 1 fails. Reclaim changes running v1 to queued v2 and clears the lease, while keeping attempts 1. Worker B claims queued v2 and receives running v3 with attempts 2. A late completion from A still carries 1, so it fails even if its clock says 105. The version check protects against a stale view of time.
+El trabajador A posee la versión 1 hasta 110. En 110, finalizar la versión 1 falla. Reclamar convierte running v1 en queued v2 y limpia el arrendamiento, mientras conserva intentos 1. El trabajador B reclama queued v2 y recibe running v3 con intentos 2. Una finalización tardía de A sigue llevando 1, así que falla aunque su reloj diga 105. La comprobación de versión protege contra una vista desactualizada del tiempo.
 
-Worker B completes before its expiry, producing completed v4. Completion is a new state transition; its version is not the claim version. Duplicate calls to `Finish` fail because the job is no longer running. This differs deliberately from an idempotent output receipt: ledger transitions and business effects have separate contracts.
+El trabajador B completa antes de su expiración y produce completed v4. Completar es una transición de estado nueva; su versión no es la versión de la reclamación. Las llamadas duplicadas a `Finish` fallan porque el trabajo ya no está en running. Esto difiere de forma deliberada de un recibo de salida idempotente: las transiciones del libro mayor y los efectos de negocio tienen contratos separados.
 
-Use the CLI's `--now-ms` only for repeatable experiments. Normal workers call the current wall clock at claim and finish. An injected fixed clock proves version fencing but does not model a real clock moving during computation. Multiple machines with independent clocks need a coordinator-owned time authority.
+Usa `--now-ms` de la CLI solo para experimentos repetibles. Los trabajadores normales llaman al reloj de pared actual al reclamar y al finalizar. Un reloj fijo inyectado prueba el vallado por versión, pero no modela un reloj real que avanza durante el cálculo. Varias máquinas con relojes independientes necesitan una autoridad de tiempo propiedad del coordinador.
 
 ```figure
 pj-durable-agent-jobs-3
 ```
 
-## Your contract
+## Tu contrato
 
 ```go
 func Finish(j *Job, expected int, now int64) error
 func Reclaim(j *Job, now int64) bool
 ```
 
-Keep the public signature and errors in `types.go`. Rejected calls must preserve the caller's prior state. Read [the project API](../../../API.md) for the final artifact's file and process boundaries.
+Conserva la firma pública y los errores de `types.go`. Las llamadas rechazadas deben preservar el estado previo del llamador. Lee [la API del proyecto](../../../API.md) para conocer los límites de archivo y de proceso del artefacto final.
 
-## Implementation hint
+## Pista de implementación
 
-Reclaim must test both running state and expiry. A queued or completed record should remain byte-for-byte unchanged. Finish must check the current version as well as the lease.
+Reclaim debe probar tanto el estado running como la expiración. Un registro queued o completed debe permanecer idéntico byte a byte. Finish debe comprobar la versión actual y también el arrendamiento.
 
-## Verify your work
+## Comprueba tu trabajo
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py durable-agent-jobs --stage 3 --path /tmp/durable-agent-jobs-work --strict
 ```
 
-The grader exercises your selected workspace, including the earlier stages. Its reference mode is a separate instructor check and does not earn learner completion.
+El evaluador trabaja sobre el espacio de trabajo que seleccionas, incluidas las etapas anteriores. Su modo de referencia es una comprobación aparte para el instructor y no cuenta como finalización del aprendiz.
 
-## Investigate a failure
+## Investiga un fallo
 
-Test 109 and 110 against lease 110. Then allow A to finish after B has claimed v3. Describe why extending A's timeout cannot restore A's authority.
+Prueba 109 y 110 frente al arrendamiento 110. Luego permite que A finalice después de que B haya reclamado v3. Describe por qué ampliar el tiempo de espera de A no puede restaurar su autoridad.
 
-## Sources and limits
+## Fuentes y limitaciones
 
-Study the standard-library [os package](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) and [Go pipelines guide](https://go.dev/blog/pipelines) as needed. These exercises and samples are original. Process recovery is demonstrated on one host; the README names the filesystem and evaluation limits you must preserve when adapting the artifact.
+Estudia el [paquete os](https://pkg.go.dev/os) de la biblioteca estándar, [context](https://pkg.go.dev/context) y la [guía de pipelines de Go](https://go.dev/blog/pipelines) según los necesites. Estos ejercicios y muestras son originales. La recuperación de procesos se demuestra en un solo host; el README nombra los límites de sistema de archivos y de evaluación que debes conservar al adaptar el artefacto.

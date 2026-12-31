@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: rea 6.7.0 at 27dc42d with the Ghidra provider
   model: no model; the fixtures are the ledger binaries built at -O1 and -O2
-  hardware: one aarch64 Mac
+  hardware: un Mac aarch64
 source:
   - manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json
   - manuals/reverse-engineering-101/capture/out/11-inspect-evidence-bundle-O1.json
@@ -27,7 +27,7 @@ source:
 
 ## Situación
 
-Un coding agent investiga el ejecutable arm64 `ledger-arm64-O1` a través del servidor MCP de rea, con el provider de Ghidra detrás. Su tarea es una revisión de seguridad de la división en `_percent_change`. El agent llama `analyze_function` una vez y escribe en su reporte: "La función es una hoja. No llama a nada, así que la división no puede alcanzar un callback ni un handler." Un reviewer pregunta de dónde sale esa frase. El agent señala una línea del dossier, el array `callees`, que está vacío.
+Un coding agent investiga el ejecutable arm64 `ledger-arm64-O1` a través del servidor MCP de rea, con el proveedor de Ghidra detrás. Su tarea es una revisión de seguridad de la división en `_percent_change`. El agent llama `analyze_function` una vez y escribe en su reporte: "La función es una hoja. No llama a nada, así que la división no puede alcanzar un callback ni un handler." Un reviewer pregunta de dónde sale esa frase. El agent señala una línea del dossier, el array `callees`, que está vacío.
 
 El reviewer no acepta la línea como prueba y te pide que digas qué establece y qué no establece el dossier. Tienes el dossier, la fila del mismo registro en el bundle summary, y las páginas del manual que describen ambos. El reporte vence en una hora, y la frase sobre la hoja es la sobre la que descansa el resto de la revisión.
 
@@ -52,11 +52,11 @@ El reviewer no acepta la línea como prueba y te pide que digas qué establece y
 
 ## Recorrido
 
-1. **Separa el array de la afirmación.** Un array `callees` vacío dice que el provider no devolvió ninguna referencia de llamada resuelta. No dice que no exista ninguna llamada. Los dos estados que dan la misma línea son una función sin llamadas y una función cuyas llamadas Ghidra no pudo resolver a un destino. El agent eligió un estado sin mirar más.
+1. **Separa el array de la afirmación.** Un array `callees` vacío dice que el proveedor no devolvió ninguna referencia de llamada resuelta. No dice que no exista ninguna llamada. Los dos estados que dan la misma línea son una función sin llamadas y una función cuyas llamadas Ghidra no pudo resolver a un destino. El agent eligió un estado sin mirar más.
 2. **Lee la segunda lista vacía.** `unresolved_calls` también está vacío. Eso elimina un caso: Ghidra no vio ningún call site con destino desconocido. No elimina flujos computados o indirectos que nunca llegaron a ser una referencia en absoluto.
-3. **Lee el bloque de coverage.** `relationship_coverage.status` es `complete`, y su diagnóstico dice que solo se devuelven referencias de llamada resueltas de Ghidra, y que las llamadas computadas o indirectas sin resolver quedan desconocidas. Complete significa que rea devolvió el set resuelto completo sin límite de lectura. Es una afirmación sobre la lectura del provider, no sobre el programa en tiempo de ejecución.
+3. **Lee el bloque de coverage.** `relationship_coverage.status` es `complete`, y su diagnóstico dice que solo se devuelven referencias de llamada resueltas de Ghidra, y que las llamadas computadas o indirectas sin resolver quedan desconocidas. Complete significa que rea devolvió el set resuelto completo sin límite de lectura. Es una afirmación sobre la lectura del proveedor, no sobre el programa en tiempo de ejecución.
 4. **Busca la limitación que aplica.** La séptima de las diez cadenas dice que los metadatos de referencia resueltos identifican los bordes que Ghidra encontró, y que los flujos sin destino sin resolver quedan desconocidos. El registro mismo te dice cómo leer sus arrays vacíos. La regla del manual es la misma: coverage faltante significa desconocido, no ausente.
-5. **Compara con un conteo que lleva una afirmación.** El bundle summary muestra el objeto `value_flow` del mismo registro: `truncated` es false, y las operaciones, entradas y bordes omitidos son todos 0. Esos ceros vienen con una flag que dice que no se cortó nada. El array `callees` no lleva tal flag. Un cero con una afirmación de truncamiento es un conteo. Una lista vacía sin una es una observación de que no se vio nada.
+5. **Compara con un conteo que lleva una afirmación.** El bundle summary muestra el objeto `value_flow` del mismo registro: `truncated` es false, y las operaciones, entradas y bordes omitidos son todos 0. Esos ceros vienen con una opción que dice que no se cortó nada. El array `callees` no lleva tal flag. Un cero con una afirmación de truncamiento es un conteo. Una lista vacía sin una es una observación de que no se vio nada.
 6. **Lee los contadores de desconocidos.** La cabecera del summary dice que `unknown_revisions` es 0. Ese número significa que no se había registrado ningún desconocido cuando el bundle fue exportado. No significa que la investigación no tenga preguntas abiertas.
 7. **Usa la faceta observada.** La faceta de assembly contiene seis instrucciones: una comparación y salto en cero, una resta, un movimiento de la constante, una multiplicación, una división con signo, y un return. Ninguna transfiere control a otra función. El assembly es el texto de Listing que Ghidra observó, y es la evidencia que la afirmación de hoja necesita. El array callees era la línea equivocada para citar una frase verdadera.
 
@@ -75,8 +75,8 @@ El equipo también cambia cómo escribe el agent. Una regla en sus instrucciones
 
 ## Generaliza
 
-Una lista en un resultado de herramienta es una afirmación sobre lo que la herramienta vio, no sobre lo que existe. Antes de convertir una lista vacía en "ninguna", busca el campo que afirma el coverage de esa lista y la limitación que la califica, y prefiere un conteo que viene con una flag de truncamiento sobre un array que no viene con nada. Cuando una faceta es una interpretación, busca la faceta que es una observación de lo mismo, y cita esa. Cuando ninguna observación zanja la pregunta, escribe la pregunta junto con la evidencia que la cerraría.
+Una lista en un resultado de herramienta es una afirmación sobre lo que la herramienta vio, no sobre lo que existe. Antes de convertir una lista vacía en "ninguna", busca el campo que afirma el coverage de esa lista y la limitación que la califica, y prefiere un conteo que viene con una opción de truncamiento sobre un array que no viene con nada. Cuando una faceta es una interpretación, busca la faceta que es una observación de lo mismo, y cita esa. Cuando ninguna observación zanja la pregunta, escribe la pregunta junto con la evidencia que la cerraría.
 
 ## Enseñado en
 
-La [página de coverage de Reverse Engineering 101](../../../manuals/reverse-engineering-101/sections/5-2-residual-unknowns-and-coverage.md#what-an-empty-list-proves) lee estas mismas líneas, la [página del dossier](../../../manuals/reverse-engineering-101/sections/4-6-analyze-function-and-pseudocode.md) lista las dieciséis facetas y muestra las seis instrucciones, la [lección de failure modes](../../../phases/14-agent-engineering/26-failure-modes-agentic/) nombra una afirmación que va más allá de su evidencia como una alucinación de agent, y [la lección 35](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) construye el ledger de desconocidos en Python.
+La [página de coverage de Reverse Engineering 101](../../../manuals/reverse-engineering-101/sections/5-2-residual-unknowns-and-coverage.md#lo-que-prueba-una-lista-vacía) lee estas mismas líneas, la [página del dossier](../../../manuals/reverse-engineering-101/sections/4-6-analyze-function-and-pseudocode.md) lista las dieciséis facetas y muestra las seis instrucciones, la [lección de failure modes](../../../phases/14-agent-engineering/26-failure-modes-agentic/) nombra una afirmación que va más allá de su evidencia como una alucinación de agent, y [la lección 35](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) construye el ledger de desconocidos en Python.

@@ -20,7 +20,7 @@
   var BG = 'var(--bg,#fafaf5)';
   var MONO = 'var(--font-mono,monospace)';
 
-  var DATA = {"program":"account.c","struct":{"name":"account","size":32,"offsets":{"kind":0,"balance":4,"code":8,"rate":16,"label":24}},"claimOrder":["arg-registers","field-offsets","branch-1","branch-2","calls","store-once","stride","output"],"variants":{"O0":{"binary":"account-O0","stops":[{"i":0,"pc":"0x1000004bc","fn":"bump","line":13,"kind":"entry","reason":"breakpoint 1.1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000fa","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008","by":"5"},"balance":250,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed"}},{"i":1,"pc":"0x1000004d0","fn":"bump","line":14,"kind":"watchpoint","reason":"watchpoint 1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000ff","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008","by":"5"},"balance":255,"watch":[250,255],"claims":{"field-offsets":"confirmed","store-once":"confirmed"}},{"i":2,"pc":"0x1000004e8","fn":"classify","line":18,"kind":"entry","reason":"breakpoint 2.1","regs":{"x0":"0x16fdfdfe8","x1":"0x5"},"words":["00000063","00000064","00000007","00000000","00000000","3fe00000","00000714","00000001"],"args":{"a":"0x000000016fdfdfe8"},"balance":100,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed"}},{"i":3,"pc":"0x100000504","fn":"classify","line":19,"kind":"edge","reason":"breakpoint 4.1","regs":{"x0":"0x16fdfdfe8","x1":"0x5"},"words":["00000063","00000064","00000007","00000000","00000000","3fe00000","00000714","00000001"],"args":{"a":"0x000000016fdfdfe8"},"balance":100,"watch":null,"claims":{"field-offsets":"confirmed","branch-1":"confirmed"}},{"i":4,"pc":"0x100000524","fn":"classify","line":20,"kind":"edge","reason":"breakpoint 6.1","regs":{"x0":"0x16fdfdfe8","x1":"0x5"},"words":["00000063","00000064","00000007","00000000","00000000","3fe00000","00000714","00000001"],"args":{"a":"0x000000016fdfdfe8"},"balance":100,"watch":null,"claims":{"field-offsets":"confirmed","branch-2":"confirmed"}},{"i":5,"pc":"0x1000004e8","fn":"classify","line":18,"kind":"entry","reason":"breakpoint 2.1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000ff","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008"},"balance":255,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed"}},{"i":6,"pc":"0x100000504","fn":"classify","line":19,"kind":"edge","reason":"breakpoint 4.1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000ff","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008"},"balance":255,"watch":null,"claims":{"field-offsets":"confirmed","branch-1":"confirmed"}},{"i":7,"pc":"0x100000514","fn":"classify","line":19,"kind":"edge","reason":"breakpoint 7.1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000ff","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008"},"balance":255,"watch":null,"claims":{"field-offsets":"confirmed","branch-2":"confirmed"}},{"i":8,"pc":"0x1000004e8","fn":"classify","line":18,"kind":"entry","reason":"breakpoint 2.1","regs":{"x0":"0x16fdfe028","x1":"0x5"},"words":["0000006c","ffffffd8","00000003","00000000","00000000","40000000","00000721","00000001"],"args":{"a":"0x000000016fdfe028"},"balance":-40,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed"}},{"i":9,"pc":"0x1000004f4","fn":"classify","line":18,"kind":"edge","reason":"breakpoint 5.1","regs":{"x0":"0x16fdfe028","x1":"0x5"},"words":["0000006c","ffffffd8","00000003","00000000","00000000","40000000","00000721","00000001"],"args":{"a":"0x000000016fdfe028"},"balance":-40,"watch":null,"claims":{"field-offsets":"confirmed","branch-1":"confirmed"}},{"i":10,"pc":"0x100000544","fn":"sum_balances","line":24,"kind":"entry","reason":"breakpoint 3.1","regs":{"x0":"0x16fdfdfe8","x1":"0x3"},"words":["00000063","00000064","00000007","00000000","00000000","3fe00000","00000714","00000001"],"args":{"list":"0x000000016fdfdfe8","count":"3"},"balance":100,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed","stride":"confirmed"}}],"exit":0,"hits":[{"bp":1,"spec":"name=bump","hits":1},{"bp":2,"spec":"name=classify","hits":3},{"bp":3,"spec":"name=sum_balances","hits":1},{"bp":4,"spec":"address=0x0000000100000504","hits":2},{"bp":5,"spec":"address=0x00000001000004f4","hits":1},{"bp":6,"spec":"address=0x0000000100000524","hits":1},{"bp":7,"spec":"address=0x0000000100000514","hits":1}],"claims":[{"id":"arg-registers","kind":"argument-register","statement":"At every function entry the first arguments arrive in x0 and x1 (AAPCS64 section 6.4.2).","confirmed":5,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"field-offsets","kind":"field-offset","statement":"struct account is 32 bytes with kind at 0, balance at 4, code at 8, rate at 16, label at 24 (DW_AT_data_member_location).","confirmed":11,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"branch-1","kind":"branch-taken","statement":"In classify the branch tbz w8, #0x1f, 0x100000504 at 0x1000004f0 goes to 0x100000504 when a->balance >= 0, otherwise to 0x1000004f4.","confirmed":3,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"branch-2","kind":"branch-taken","statement":"In classify the branch b.le 0x100000524 at 0x100000510 goes to 0x100000524 when a->balance <= 200, otherwise to 0x100000514.","confirmed":2,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"calls","kind":"call-edge","statement":"main calls bump 1 time, classify 3 times, sum_balances 1 time, as the source says and the symbol table lists.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"store-once","kind":"store","statement":"bump writes a->balance exactly once and the new value is the old value plus by.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"stride","kind":"struct-stride","statement":"sizeof(struct account) is 32, so list[i].balance sits at list + 32*i + 4.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"output","kind":"behaviour","statement":"The program prints class 0 1 -1 / sum 315.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"}],"runLevel":[{"claim":"calls","verdict":"confirmed","stop":null,"observation":"entry stops bump 1 (hit count 1), classify 3 (hit count 3), sum_balances 1 (hit count 1)"},{"claim":"output","verdict":"confirmed","stop":null,"observation":"stdout ['sizeof 32 align 8', 'offsets 0 4 8 16 24', 'class 0 1 -1', 'sum 315'], exit status 0"}],"output":["sizeof 32 align 8","offsets 0 4 8 16 24","class 0 1 -1","sum 315"]},"O2":{"binary":"account-O2","stops":[],"exit":0,"hits":[{"bp":1,"spec":"name=bump","hits":0},{"bp":2,"spec":"name=classify","hits":0},{"bp":3,"spec":"name=sum_balances","hits":0}],"claims":[{"id":"arg-registers","kind":"argument-register","statement":"At every function entry the first arguments arrive in x0 and x1 (AAPCS64 section 6.4.2).","confirmed":0,"refuted":0,"not-observed":1,"verdict":"not-observed"},{"id":"field-offsets","kind":"field-offset","statement":"struct account is 32 bytes with kind at 0, balance at 4, code at 8, rate at 16, label at 24 (DW_AT_data_member_location).","confirmed":0,"refuted":0,"not-observed":1,"verdict":"not-observed"},{"id":"calls","kind":"call-edge","statement":"main calls bump 1 time, classify 3 times, sum_balances 1 time, as the source says and the symbol table lists.","confirmed":0,"refuted":1,"not-observed":0,"verdict":"refuted"},{"id":"store-once","kind":"store","statement":"bump writes a->balance exactly once and the new value is the old value plus by.","confirmed":0,"refuted":0,"not-observed":1,"verdict":"not-observed"},{"id":"stride","kind":"struct-stride","statement":"sizeof(struct account) is 32, so list[i].balance sits at list + 32*i + 4.","confirmed":0,"refuted":0,"not-observed":1,"verdict":"not-observed"},{"id":"output","kind":"behaviour","statement":"The program prints class 0 1 -1 / sum 315.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"}],"runLevel":[{"claim":"calls","verdict":"refuted","stop":null,"observation":"after a full run with exit status 0: entry stops bump 0 (hit count 0), classify 0 (hit count 0), sum_balances 0 (hit count 0)"},{"claim":"store-once","verdict":"not-observed","stop":null,"observation":"no stop in bump, so the watchpoint was never set; watchpoint set failed: Command requires a process which is currently stopped."},{"claim":"stride","verdict":"not-observed","stop":null,"observation":"no stop in sum_balances"},{"claim":"output","verdict":"confirmed","stop":null,"observation":"stdout ['sizeof 32 align 8', 'offsets 0 4 8 16 24', 'class 0 1 -1', 'sum 315'], exit status 0"},{"claim":"arg-registers","verdict":"not-observed","stop":null,"observation":"no stop tested it; breakpoint hit counts {'bump': 0, 'classify': 0, 'sum_balances': 0}"},{"claim":"field-offsets","verdict":"not-observed","stop":null,"observation":"no stop tested it; breakpoint hit counts {'bump': 0, 'classify': 0, 'sum_balances': 0}"}],"output":["sizeof 32 align 8","offsets 0 4 8 16 24","class 0 1 -1","sum 315"]}}};
+  var DATA = {"program":"account.c","struct":{"name":"account","size":32,"offsets":{"kind":0,"balance":4,"code":8,"rate":16,"label":24}},"claimOrder":["arg-registers","field-offsets","branch-1","branch-2","calls","store-once","stride","output"],"variants":{"O0":{"binary":"account-O0","stops":[{"i":0,"pc":"0x1000004bc","fn":"bump","line":13,"kind":"entry","reason":"breakpoint 1.1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000fa","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008","by":"5"},"balance":250,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed"}},{"i":1,"pc":"0x1000004d0","fn":"bump","line":14,"kind":"watchpoint","reason":"watchpoint 1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000ff","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008","by":"5"},"balance":255,"watch":[250,255],"claims":{"field-offsets":"confirmed","store-once":"confirmed"}},{"i":2,"pc":"0x1000004e8","fn":"classify","line":18,"kind":"entry","reason":"breakpoint 2.1","regs":{"x0":"0x16fdfdfe8","x1":"0x5"},"words":["00000063","00000064","00000007","00000000","00000000","3fe00000","00000714","00000001"],"args":{"a":"0x000000016fdfdfe8"},"balance":100,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed"}},{"i":3,"pc":"0x100000504","fn":"classify","line":19,"kind":"edge","reason":"breakpoint 4.1","regs":{"x0":"0x16fdfdfe8","x1":"0x5"},"words":["00000063","00000064","00000007","00000000","00000000","3fe00000","00000714","00000001"],"args":{"a":"0x000000016fdfdfe8"},"balance":100,"watch":null,"claims":{"field-offsets":"confirmed","branch-1":"confirmed"}},{"i":4,"pc":"0x100000524","fn":"classify","line":20,"kind":"edge","reason":"breakpoint 6.1","regs":{"x0":"0x16fdfdfe8","x1":"0x5"},"words":["00000063","00000064","00000007","00000000","00000000","3fe00000","00000714","00000001"],"args":{"a":"0x000000016fdfdfe8"},"balance":100,"watch":null,"claims":{"field-offsets":"confirmed","branch-2":"confirmed"}},{"i":5,"pc":"0x1000004e8","fn":"classify","line":18,"kind":"entry","reason":"breakpoint 2.1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000ff","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008"},"balance":255,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed"}},{"i":6,"pc":"0x100000504","fn":"classify","line":19,"kind":"edge","reason":"breakpoint 4.1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000ff","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008"},"balance":255,"watch":null,"claims":{"field-offsets":"confirmed","branch-1":"confirmed"}},{"i":7,"pc":"0x100000514","fn":"classify","line":19,"kind":"edge","reason":"breakpoint 7.1","regs":{"x0":"0x16fdfe008","x1":"0x5"},"words":["00000073","000000ff","00000009","00000000","00000000","3ff40000","00000719","00000001"],"args":{"a":"0x000000016fdfe008"},"balance":255,"watch":null,"claims":{"field-offsets":"confirmed","branch-2":"confirmed"}},{"i":8,"pc":"0x1000004e8","fn":"classify","line":18,"kind":"entry","reason":"breakpoint 2.1","regs":{"x0":"0x16fdfe028","x1":"0x5"},"words":["0000006c","ffffffd8","00000003","00000000","00000000","40000000","00000721","00000001"],"args":{"a":"0x000000016fdfe028"},"balance":-40,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed"}},{"i":9,"pc":"0x1000004f4","fn":"classify","line":18,"kind":"edge","reason":"breakpoint 5.1","regs":{"x0":"0x16fdfe028","x1":"0x5"},"words":["0000006c","ffffffd8","00000003","00000000","00000000","40000000","00000721","00000001"],"args":{"a":"0x000000016fdfe028"},"balance":-40,"watch":null,"claims":{"field-offsets":"confirmed","branch-1":"confirmed"}},{"i":10,"pc":"0x100000544","fn":"sum_balances","line":24,"kind":"entry","reason":"breakpoint 3.1","regs":{"x0":"0x16fdfdfe8","x1":"0x3"},"words":["00000063","00000064","00000007","00000000","00000000","3fe00000","00000714","00000001"],"args":{"list":"0x000000016fdfdfe8","count":"3"},"balance":100,"watch":null,"claims":{"arg-registers":"confirmed","field-offsets":"confirmed","stride":"confirmed"}}],"exit":0,"hits":[{"bp":1,"spec":"name=bump","hits":1},{"bp":2,"spec":"name=classify","hits":3},{"bp":3,"spec":"name=sum_balances","hits":1},{"bp":4,"spec":"address=0x0000000100000504","hits":2},{"bp":5,"spec":"address=0x00000001000004f4","hits":1},{"bp":6,"spec":"address=0x0000000100000524","hits":1},{"bp":7,"spec":"address=0x0000000100000514","hits":1}],"claims":[{"id":"arg-registers","kind":"argument-register","statement":"En la entrada de cada función los primeros argumentos llegan en x0 y x1 (AAPCS64 sección 6.4.2).","confirmed":5,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"field-offsets","kind":"field-offset","statement":"struct account is 32 bytes with kind at 0, balance at 4, code at 8, rate at 16, label at 24 (DW_AT_data_member_location).","confirmed":11,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"branch-1","kind":"branch-taken","statement":"En classify el salto tbz w8, #0x1f, 0x100000504 en 0x1000004f0 va a 0x100000504 cuando a->balance >= 0, y si no a 0x1000004f4.","confirmed":3,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"branch-2","kind":"branch-taken","statement":"En classify el salto b.le 0x100000524 en 0x100000510 va a 0x100000524 cuando a->balance <= 200, y si no a 0x100000514.","confirmed":2,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"calls","kind":"call-edge","statement":"main llama a bump 1 vez, classify 3 veces y sum_balances 1 vez, como dice la fuente y lista la tabla de símbolos.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"store-once","kind":"store","statement":"bump escribe a->balance exactamente una vez y el valor nuevo es el viejo más by.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"stride","kind":"struct-stride","statement":"sizeof(struct account) es 32, así que list[i].balance queda en list + 32*i + 4.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"},{"id":"output","kind":"behaviour","statement":"El programa imprime class 0 1 -1 / sum 315.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"}],"runLevel":[{"claim":"calls","verdict":"confirmed","stop":null,"observation":"entry detiene bump 1 (hit count 1), classify 3 (hit count 3), sum_balances 1 (hit count 1)"},{"claim":"output","verdict":"confirmed","stop":null,"observation":"stdout ['sizeof 32 align 8', 'offsets 0 4 8 16 24', 'class 0 1 -1', 'sum 315'], exit status 0"}],"output":["sizeof 32 align 8","offsets 0 4 8 16 24","class 0 1 -1","sum 315"]},"O2":{"binary":"account-O2","stops":[],"exit":0,"hits":[{"bp":1,"spec":"name=bump","hits":0},{"bp":2,"spec":"name=classify","hits":0},{"bp":3,"spec":"name=sum_balances","hits":0}],"claims":[{"id":"arg-registers","kind":"argument-register","statement":"En la entrada de cada función los primeros argumentos llegan en x0 y x1 (AAPCS64 sección 6.4.2).","confirmed":0,"refuted":0,"not-observed":1,"verdict":"not-observed"},{"id":"field-offsets","kind":"field-offset","statement":"struct account is 32 bytes with kind at 0, balance at 4, code at 8, rate at 16, label at 24 (DW_AT_data_member_location).","confirmed":0,"refuted":0,"not-observed":1,"verdict":"not-observed"},{"id":"calls","kind":"call-edge","statement":"main llama a bump 1 vez, classify 3 veces y sum_balances 1 vez, como dice la fuente y lista la tabla de símbolos.","confirmed":0,"refuted":1,"not-observed":0,"verdict":"refuted"},{"id":"store-once","kind":"store","statement":"bump escribe a->balance exactamente una vez y el valor nuevo es el viejo más by.","confirmed":0,"refuted":0,"not-observed":1,"verdict":"not-observed"},{"id":"stride","kind":"struct-stride","statement":"sizeof(struct account) es 32, así que list[i].balance queda en list + 32*i + 4.","confirmed":0,"refuted":0,"not-observed":1,"verdict":"not-observed"},{"id":"output","kind":"behaviour","statement":"El programa imprime class 0 1 -1 / sum 315.","confirmed":1,"refuted":0,"not-observed":0,"verdict":"confirmed"}],"runLevel":[{"claim":"calls","verdict":"refuted","stop":null,"observation":"tras una corrida completa con exit status 0: entry detiene bump 0 (hit count 0), classify 0 (hit count 0), sum_balances 0 (hit count 0)"},{"claim":"store-once","verdict":"not-observed","stop":null,"observation":"no hay parada en bump, así que el watchpoint nunca se fijó; watchpoint set failed: Command requires a process which is currently stopped."},{"claim":"stride","verdict":"not-observed","stop":null,"observation":"no hay parada en sum_balances"},{"claim":"output","verdict":"confirmed","stop":null,"observation":"stdout ['sizeof 32 align 8', 'offsets 0 4 8 16 24', 'class 0 1 -1', 'sum 315'], exit status 0"},{"claim":"arg-registers","verdict":"not-observed","stop":null,"observation":"sin probar la parada; hit counts de breakpoints {'bump': 0, 'classify': 0, 'sum_balances': 0}"},{"claim":"field-offsets","verdict":"not-observed","stop":null,"observation":"sin probar la parada; hit counts de breakpoints {'bump': 0, 'classify': 0, 'sum_balances': 0}"}],"output":["sizeof 32 align 8","offsets 0 4 8 16 24","class 0 1 -1","sum 315"]}}};
 
   var BUILDS = [
     { id: 'O0', label: 'account-O0 (clang -g -O0)' },
@@ -81,7 +81,7 @@
     var cols = [];
     var i;
     for (i = 0; i < stops.length; i++) cols.push({ kind: stops[i].kind, stop: stops[i], label: String(i) });
-    cols.push({ kind: 'exit', stop: null, label: 'exit' });
+    cols.push({ kind: 'exit', stop: null, label: 'salida' });
     return cols;
   }
 
@@ -148,8 +148,8 @@
     var i;
     var left = lay.x0;
     var right = lay.x0 + (cols.length - 1) * lay.col;
-    svg.appendChild(text(8, TOP, 'run of ' + variant(id).binary, INK, 'start', 12, '600'));
-    svg.appendChild(text(8, LINE_Y + 4, 'launch', MUTE, 'start', 11));
+    svg.appendChild(text(8, TOP, 'ejecución de ' + variant(id).binary, INK, 'start', 12, '600'));
+    svg.appendChild(text(8, LINE_Y + 4, 'lanzamiento', MUTE, 'start', 11));
     svg.appendChild(svgEl('line', { x1: left - 18, y1: LINE_Y, x2: right + 10, y2: LINE_Y, stroke: RULE, 'stroke-width': '1.5' }));
     if (summary.step > 0) {
       var reachX = summary.step >= cols.length ? right : lay.x0 + (summary.step - 1) * lay.col;
@@ -157,7 +157,7 @@
     }
     var groups = [];
     for (i = 0; i < cols.length; i++) {
-      var fn = cols[i].stop ? cols[i].stop.fn : 'exit ' + variant(id).exit;
+      var fn = cols[i].stop ? cols[i].stop.fn : 'salida ' + variant(id).exit;
       if (!groups.length || groups[groups.length - 1].fn !== fn) groups.push({ fn: fn, from: i, to: i });
       else groups[groups.length - 1].to = i;
     }
@@ -187,13 +187,22 @@
     return null;
   }
 
+  // Spanish display words for verdict tokens; the DATA comparisons stay EN.
+  var VERDICT_ES = {
+    'confirmed': 'confirmada',
+    'refuted': 'refutada',
+    'not-observed': 'no observada',
+    'absent': 'ausente',
+    'pending': 'pendiente'
+  };
+
   function drawGrid(svg, id, summary, lay) {
     var order = DATA.claimOrder;
     var cols = summary.columns;
     var i, j;
-    svg.appendChild(text(8, GRID_Y - 8, 'claim', MUTE, 'start', 10.5));
-    svg.appendChild(text(lay.x0, GRID_Y - 8, 'stop', MUTE, 'middle', 10.5));
-    svg.appendChild(text(W - 8, GRID_Y - 8, 'verdict so far', MUTE, 'end', 10.5));
+    svg.appendChild(text(8, GRID_Y - 8, 'afirmación', MUTE, 'start', 10.5));
+    svg.appendChild(text(lay.x0, GRID_Y - 8, 'parada', MUTE, 'middle', 10.5));
+    svg.appendChild(text(W - 8, GRID_Y - 8, 'veredicto hasta ahora', MUTE, 'end', 10.5));
     for (i = 0; i < order.length; i++) {
       var y = GRID_Y + i * ROW_H;
       var entry = summary.byClaim[order[i]];
@@ -210,55 +219,55 @@
       }
       var verdictText;
       var verdictColor = MUTE;
-      if (!entry.present) verdictText = 'no edge in this build';
-      else if (entry.verdict === 'pending') verdictText = 'pending';
+      if (!entry.present) verdictText = 'sin arista en este build';
+      else if (entry.verdict === 'pending') verdictText = 'pendiente';
       else {
-        verdictText = entry.verdict;
+        verdictText = VERDICT_ES[entry.verdict] || entry.verdict;
         if (entry.confirmed || entry.refuted) verdictText += ' (' + entry.confirmed + '/' + entry.refuted + ')';
         verdictColor = entry.verdict === 'refuted' ? BAD : entry.verdict === 'confirmed' ? BP : WARN;
       }
       svg.appendChild(text(W - 8, y + 12, verdictText, verdictColor, 'end', 10.5));
     }
     var legendY = GRID_Y + order.length * ROW_H + 14;
-    svg.appendChild(text(8, legendY, '✓ confirmed here   ✗ refuted here   ? never observed by the finished run   · not tested at this stop', MUTE, 'start', 9.5));
-    svg.appendChild(text(8, legendY + 14, 'circle: entry breakpoint   diamond: branch successor   square: watchpoint   open circle: exit', MUTE, 'start', 9.5));
+    svg.appendChild(text(8, legendY, '✓ confirmada aquí   ✗ refutada aquí   ? nunca observada por la ejecución terminada   · no probada en esta parada', MUTE, 'start', 9.5));
+    svg.appendChild(text(8, legendY + 14, 'círculo: breakpoint de entrada   diamante: sucesor de rama   cuadrado: watchpoint   círculo abierto: salida', MUTE, 'start', 9.5));
   }
 
   function detailText(id, summary) {
     var current = summary.current;
-    if (!current) return 'step 0 of ' + summary.total + ': press step to run to the first stop';
+    if (!current) return 'paso 0 de ' + summary.total + ': presiona paso para correr hasta la primera parada';
     if (current.kind === 'exit') {
       var v = variant(id);
-      var lines = ['exit: status ' + v.exit + ', stdout: ' + v.output.join(' | ')];
-      var hits = v.hits.map(function (h) { return h.spec.replace('name=', '').replace('address=0x00000001', '0x1') + ' hit ' + h.hits; });
-      lines.push('breakpoint hit counts: ' + hits.join(', '));
+      var lines = ['salida: status ' + v.exit + ', stdout: ' + v.output.join(' | ')];
+      var hits = v.hits.map(function (h) { return h.spec.replace('name=', '').replace('address=0x00000001', '0x1') + ' impactos ' + h.hits; });
+      lines.push('conteos de impactos de breakpoints: ' + hits.join(', '));
       var i;
       for (i = 0; i < v.runLevel.length; i++) lines.push(v.runLevel[i].claim + ': ' + v.runLevel[i].verdict + ', ' + v.runLevel[i].observation);
       return lines.join('\n');
     }
     var s = current.stop;
-    var out = ['stop ' + s.i + ': ' + s.pc + ' ' + s.fn + ' line ' + s.line + ', ' + s.reason + ' (' + s.kind + ')'];
+    var out = ['parada ' + s.i + ': ' + s.pc + ' ' + s.fn + ' línea ' + s.line + ', ' + s.reason + ' (' + s.kind + ')'];
     var regs = [];
     var k;
     for (k in s.regs) if (Object.prototype.hasOwnProperty.call(s.regs, k)) regs.push(k + ' = ' + s.regs[k]);
     var args = [];
     for (k in s.args) if (Object.prototype.hasOwnProperty.call(s.args, k)) args.push(k + ' = ' + s.args[k]);
-    out.push('registers: ' + regs.join(', ') + '   arguments: ' + args.join(', '));
-    out.push('words at ' + (s.regs.x0 || '?') + ': ' + s.words.join(' '));
+    out.push('registros: ' + regs.join(', ') + '   argumentos: ' + args.join(', '));
+    out.push('palabras en ' + (s.regs.x0 || '?') + ': ' + s.words.join(' '));
     if (s.balance !== null) out.push('a->balance = ' + s.balance);
-    if (s.watch) out.push('watchpoint: old ' + s.watch[0] + ', new ' + s.watch[1]);
+    if (s.watch) out.push('watchpoint: viejo ' + s.watch[0] + ', nuevo ' + s.watch[1]);
     var claims = [];
     for (k in s.claims) if (Object.prototype.hasOwnProperty.call(s.claims, k)) claims.push(k + ' ' + s.claims[k]);
-    out.push('claims at this stop: ' + (claims.length ? claims.join(', ') : 'none'));
+    out.push('afirmaciones en esta parada: ' + (claims.length ? claims.join(', ') : 'ninguna'));
     return out.join('\n');
   }
 
   function verdictText(id, summary) {
     var t = summary.totals;
-    var head = variant(id).binary + ', ' + (summary.atExit ? 'run finished' : 'after stop ' + summary.step + ' of ' + (summary.total - 1)) + ': ';
-    var parts = [t.confirmed + ' confirmed', t.refuted + ' refuted'];
-    if (summary.atExit) parts.push(t.notObserved + ' not observed'); else parts.push(t.pending + ' pending');
-    if (t.absent) parts.push(t.absent + ' with no edge in this build');
+    var head = variant(id).binary + ', ' + (summary.atExit ? 'ejecución terminada' : 'después de la parada ' + summary.step + ' de ' + (summary.total - 1)) + ': ';
+    var parts = [t.confirmed + ' confirmadas', t.refuted + ' refutadas'];
+    if (summary.atExit) parts.push(t.notObserved + ' no observadas'); else parts.push(t.pending + ' pendientes');
+    if (t.absent) parts.push(t.absent + ' sin arista en este build');
     return head + parts.join(', ') + '.';
   }
 
@@ -271,9 +280,9 @@
     var detail = el('div', { class: 're42__detail' });
     var verdict = el('div', { class: 're42__verdict', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     var buildButtons = [];
-    var stepButton = el('button', { type: 'button' }, ['step']);
-    var runButton = el('button', { type: 'button' }, ['run to exit']);
-    var resetButton = el('button', { type: 'button' }, ['reset']);
+    var stepButton = el('button', { type: 'button' }, ['paso']);
+    var runButton = el('button', { type: 'button' }, ['correr hasta la salida']);
+    var resetButton = el('button', { type: 'button' }, ['reiniciar']);
 
     function setDisabled(button, disabled) {
       if (disabled) button.setAttribute('disabled', 'disabled'); else button.removeAttribute('disabled');
@@ -285,7 +294,7 @@
       var i;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + lay.height);
-      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Timeline of one lldb run with the static claim each stop confirms or refutes')]));
+      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Línea de tiempo de una ejecución de lldb con la afirmación estática que cada parada confirma o refuta')]));
       svg.appendChild(svgEl('desc', { id: descId }, [document.createTextNode(verdictText(state.build, summary))]));
       drawTimeline(svg, state.build, summary, lay);
       drawGrid(svg, state.build, summary, lay);
@@ -298,7 +307,7 @@
       verdict.setAttribute('data-tone', summary.totals.refuted ? 'bad' : (summary.atExit && summary.totals.notObserved ? 'warn' : 'pass'));
     }
 
-    var buildRow = el('div', { class: 're42__row re42__row--builds', role: 'group', 'aria-label': 'Build under the debugger' });
+    var buildRow = el('div', { class: 're42__row re42__row--builds', role: 'group', 'aria-label': 'Build bajo el depurador' });
     BUILDS.forEach(function (build) {
       var button = el('button', { type: 'button', 'aria-pressed': 'false' }, [build.label]);
       button.addEventListener('click', function () {
@@ -315,19 +324,19 @@
 
     var controls = el('div', { class: 're42__controls' }, [
       el('div', {}, [el('div', { class: 're42__group-label' }, ['build']), buildRow]),
-      el('div', {}, [el('div', { class: 're42__group-label' }, ['stepper']), el('div', { class: 're42__row' }, [stepButton, runButton, resetButton])])
+      el('div', {}, [el('div', { class: 're42__group-label' }, ['control de pasos']), el('div', { class: 're42__row' }, [stepButton, runButton, resetButton])])
     ]);
 
     host.appendChild(el('div', { class: 'lf re42' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RUN TIMELINE']), el('span', {}, ['account.c under lldb, ' + DATA.claimOrder.length + ' static claims'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LÍNEA DE TIEMPO DE EJECUCIÓN']), el('span', {}, ['account.c bajo lldb, ' + DATA.claimOrder.length + ' afirmaciones estáticas'])]),
       el('div', { class: 'lf-body' }, [
-        el('p', { class: 're42__note' }, ['Pick a build, press reset, then step. Each step is one stop of the saved lldb session: a function entry, a branch successor, or the watchpoint. The grid marks the static claims that stop confirmed or refuted, and the exit column holds the verdicts that need the whole run.']),
+        el('p', { class: 're42__note' }, ['Elige un build, presiona reiniciar, luego avanza. Cada paso es una parada de la sesión lldb guardada: una entrada de función, un sucesor de rama, o el watchpoint. La cuadrícula marca las afirmaciones estáticas que esa parada confirmó o refutó, y la columna de salida guarda los veredictos que necesitan la ejecución completa.']),
         controls,
         el('div', { class: 're42__scroll' }, [svg]),
         detail,
         verdict
       ]),
-      el('div', { class: 'lf-cap' }, ['Circles are function-entry breakpoints, diamonds are breakpoints on a branch successor, the square is the hardware watchpoint on a->balance. A check is a claim confirmed at that stop, a cross is a refutation, a question mark is a claim the finished run never observed. The -O2 build runs to exit with no stop at all, so its only verdicts come from the exit column.'])
+      el('div', { class: 'lf-cap' }, ['Los círculos son breakpoints de entrada de función, los diamantes son breakpoints en un sucesor de rama, el cuadrado es el watchpoint de hardware sobre a->balance. Una palomita es una afirmación confirmada en esa parada, una cruz es una refutación, un signo de interrogación es una afirmación que la ejecución terminada nunca observó. El build -O2 corre hasta la salida sin ninguna parada, así que sus únicos veredictos vienen de la columna de salida.'])
     ]));
     render();
   }

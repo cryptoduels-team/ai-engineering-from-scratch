@@ -76,14 +76,14 @@
       svg.appendChild(svgEl('line', { x1: X0, y1: LEVEL_BOTTOM, x2: X1, y2: LEVEL_BOTTOM, stroke: SOFT, 'stroke-width': '1' }));
       var capY = py(state.capacity).toFixed(1);
       svg.appendChild(svgEl('line', { x1: X0, y1: capY, x2: X1, y2: capY, stroke: MUTE, 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
-      svg.appendChild(txt(X0 - 8, Number(capY) + 3, 'cap ' + state.capacity, MUTE, 'end'));
+      svg.appendChild(txt(X0 - 8, Number(capY) + 3, 'tope ' + state.capacity, MUTE, 'end'));
       var d = '';
       for (i = 0; i < run.points.length; i++) {
         d += (i ? ' L' : 'M') + px(run.points[i][0]).toFixed(1) + ' ' + py(run.points[i][1]).toFixed(1);
       }
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: BP, 'stroke-width': '1.6', 'stroke-linejoin': 'round' }));
 
-      svg.appendChild(txt(X0 - 8, TICK_BASE - 8, 'requests', MUTE, 'end'));
+      svg.appendChild(txt(X0 - 8, TICK_BASE - 8, 'solicitudes', MUTE, 'end'));
       svg.appendChild(svgEl('line', { x1: X0, y1: TICK_BASE, x2: X1, y2: TICK_BASE, stroke: SOFT, 'stroke-width': '1' }));
       for (i = 0; i < TRAFFIC.length; i++) {
         var ok = run.decisions[i];
@@ -96,24 +96,24 @@
       svg.appendChild(txt(px(12), TICK_BASE + 14, '12 s', MUTE));
 
       svg.appendChild(svgEl('rect', { x: X0, y: H - 18, width: '4', height: '12', fill: BP }));
-      svg.appendChild(txt(X0 + 10, H - 8, 'accepted: model runs', INKS, 'start'));
+      svg.appendChild(txt(X0 + 10, H - 8, 'aceptadas: el modelo se ejecuta', INKS, 'start'));
       svg.appendChild(svgEl('rect', { x: X0 + 190, y: H - 12, width: '4', height: '6', fill: WARN }));
-      svg.appendChild(txt(X0 + 200, H - 8, 'rejected: 429 + Retry-After', INKS, 'start'));
+      svg.appendChild(txt(X0 + 200, H - 8, 'rechazadas: 429 + Retry-After', INKS, 'start'));
 
       var rejected = TRAFFIC.length - accepted;
-      num.innerHTML = accepted + ' <small>of ' + TRAFFIC.length + ' requests accepted</small>';
-      meta.textContent = rejected + ' rejected  ·  first burst ' + perGroup[0] + '/8  ·  steady ' + perGroup[1] + '/8  ·  last burst ' + perGroup[2] + '/8';
-      formula.textContent = 'tokens = min(' + state.capacity + ', tokens + ' + state.refill + ' x seconds since last request)  ·  accept when tokens >= 1, then take 1';
+      num.innerHTML = accepted + ' <small>de ' + TRAFFIC.length + ' solicitudes aceptadas</small>';
+      meta.textContent = rejected + ' rechazadas  ·  primera ráfaga ' + perGroup[0] + '/8  ·  sostenido ' + perGroup[1] + '/8  ·  última ráfaga ' + perGroup[2] + '/8';
+      formula.textContent = 'tokens = min(' + state.capacity + ', tokens + ' + state.refill + ' x segundos desde la última solicitud)  ·  se acepta cuando tokens >= 1, luego se toma 1';
     };
 
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'capacity', 'bucket capacity (burst size)', 1, 10, 1),
-      slider(state, 'refill', 'refill rate (tokens per second)', 0.5, 4, 0.5)
+      slider(state, 'capacity', 'capacidad del cubo (tamaño de ráfaga)', 1, 10, 1),
+      slider(state, 'refill', 'tasa de recarga (tokens por segundo)', 0.5, 4, 0.5)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TOKEN BUCKET']), el('span', {}, ['one client, 24 requests in 12 seconds'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CUBO DE TOKENS']), el('span', {}, ['un cliente, 24 solicitudes en 12 segundos'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each request takes one token from the bucket of its client. The bucket refills at a fixed rate and never holds more than its capacity. The capacity sets the largest burst that the demo accepts. The refill rate sets the steady request rate. A rejected request gets HTTP 429 with a Retry-After header, and the model does not run.'])
+      el('div', { class: 'lf-cap' }, ['Cada solicitud toma un token del cubo de su cliente. El cubo se recarga a una tasa fija y nunca retiene más de su capacidad. La capacidad fija la ráfaga más grande que la demo acepta. La tasa de recarga fija la tasa de solicitudes sostenida. Una solicitud rechazada recibe HTTP 429 con una cabecera Retry-After, y el modelo no se ejecuta.'])
     ]));
     state._render();
   }

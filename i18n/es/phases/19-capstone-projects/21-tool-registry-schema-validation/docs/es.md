@@ -28,12 +28,12 @@ El error que estamos evitando es entregar handlers sin esquemas, o entregar esqu
 
 ```text
 ToolRecord
-  name        : str          (unique, lowercase alphanumeric and underscore segments separated by dots, e.g., snake_case.segment.case)
-  description : str          (one line, shown to the model)
-  schema      : dict         (JSON Schema 2020-12 subset)
-  handler     : Callable     (async or sync, returns Any)
-  idempotent  : bool         (dispatcher uses this for retry decisions)
-  timeout_ms  : int          (override per-tool dispatcher default)
+  name        : str          (único, segmentos alfanuméricos en minúsculas y guion bajo separados por puntos, p. ej., snake_case.segment.case)
+  description : str          (una línea, se muestra al modelo)
+  schema      : dict         (subconjunto de JSON Schema 2020-12)
+  handler     : Callable     (async o sync, devuelve Any)
+  idempotent  : bool         (el dispatcher lo usa para decisiones de reintento)
+  timeout_ms  : int          (anula el valor por defecto del dispatcher por herramienta)
 ```
 
 El esquema es el único campo que el validador toca. El handler es opaco para él. Los separamos a propósito. El esquema es datos. El handler es código. Mezclarlos te tienta a poner lógica de validación dentro del handler, que es justo el bug que queremos evitar.
@@ -44,13 +44,13 @@ La especificación completa de 2020-12 es un documento extenso. Necesitamos ocho
 
 ```text
 type           string / number / integer / boolean / object / array / null
-properties     map of property name -> schema
-required       list of property names
-enum           list of allowed primitive values
-minLength      integer, applies to strings
-maxLength      integer, applies to strings
-pattern        ECMA-262-compatible regex, applies to strings
-items          schema applied to every array element
+properties     mapa de nombre de propiedad -> schema
+required       lista de nombres de propiedad
+enum           lista de valores primitivos permitidos
+minLength      entero, se aplica a strings
+maxLength      entero, se aplica a strings
+pattern        regex compatible con ECMA-262, se aplica a strings
+items          schema aplicado a cada elemento del array
 ```
 
 Eso basta para cubrir lo que una API de herramientas necesita realmente. Las keywords que no añadimos (oneOf, anyOf, allOf, $ref, condicionales) son válidas en esquemas de producción pero convierten el validador en un walker de árbol con ciclos. Estamos construyendo un registro, no un motor de JSON Schema.
@@ -85,8 +85,8 @@ No es un límite de seguridad. Un handler malicioso puede seguir portándose mal
 flowchart TD
     code[your code]
     reg[ToolRegistry<br/>name<br/>schema<br/>handler<br/>timeout]
-    out[Ok or list of errors]
-    code -->|register name, schema, handler| reg
+    out[Correcto o lista de errores]
+    code -->|register name, <br/>schema, handler| reg
     reg -->|validate args| out
 ```
 

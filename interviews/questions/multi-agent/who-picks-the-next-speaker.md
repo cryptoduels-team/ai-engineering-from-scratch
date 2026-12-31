@@ -20,7 +20,7 @@ Cuatro agents, un coder, un reviewer, un tester y un researcher, comparten una c
 
 ## Respuesta corta
 
-Una rotación fija es determinista y barata, y le da el turno al coder cuando el tema es una pregunta legal. Un selector por modelo es consciente del contexto, y cuesta una llamada a modelo extra por turno, escoge distinto con input idéntico, y tiende a favorecer a un agent. Un handoff por el agent actual mantiene el routing en los prompts sin manager externo, y es el patrón que loopea cuando dos prompts discrepan. La mayoría de los chats en producción usa un selector con reglas de fallback, un tope de rondas, una señal de terminación y un log de cada selección.
+Una rotación fija es determinista y barata, y le da el turno al coder cuando el tema es una pregunta legal. Un selector por modelo es consciente del contexto, y cuesta una llamada a modelo extra por turno, escoge distinto con input idéntico, y tiende a favorecer a un agent. Un handoff por el agent actual mantiene el routing en los prompts sin manager externo, y es el patrón que loopea cuando dos prompts discrepan. La mayoría de los chats en producción usa un selector con reglas de fallback, un tope de rondas, una señal de terminación y un registro de cada selección.
 
 ## Respuesta completa
 
@@ -34,7 +34,7 @@ Una rotación fija es determinista y barata, y le da el turno al coder cuando el
 
 ### Quién decide, y dónde
 
-La diferencia entre el segundo y el tercero es dónde vive la decisión. En un group chat el selector está fuera de los agents y lee el pool compartido. En el patrón de handoff el agent activo decide llamando una tool que devuelve al siguiente agent. Un manager afuera puede ver una alternancia entre dos agents y romperla. Un agent dentro del loop no puede.
+La diferencia entre el segundo y el tercero es dónde vive la decisión. En un group chat el selector está fuera de los agents y lee el pool compartido. En el patrón de handoff el agent activo decide llamando una herramienta que devuelve al siguiente agent. Un manager afuera puede ver una alternancia entre dos agents y romperla. Un agent dentro del bucle no puede.
 
 ### Qué se tuerce en un group chat
 
@@ -49,7 +49,7 @@ La diferencia entre el segundo y el tercero es dónde vive la decisión. En un g
 2. Una señal de terminación: un token centinela de un agent, o un verifier que comprueba el objetivo cada turno.
 3. Una métrica de balance de speakers, con una alerta cuando un agent toma demasiados turnos.
 4. Un selector custom que combine la elección del modelo con reglas como "el tester habla después del coder".
-5. Un log del input del selector y su elección, porque sin eso una selección equivocada no se puede debuggear.
+5. Un registro de la entrada del selector y su elección, porque sin eso una selección equivocada no se puede debuggear.
 
 ### Cuándo encaja cada uno
 
@@ -57,7 +57,7 @@ Una rotación fija le calza a una pipeline por etapas donde el orden se conoce. 
 
 ## Seguimientos
 
-- **Nivel 2:** ¿Por qué el selector por modelo necesita un log de su input además de su output? Esperado: la elección depende de lo que vio el selector, y sin el input un revisor no puede decir si la elección fue equivocada o lo estaba el pool.
+- **Nivel 2:** ¿Por qué el selector por modelo necesita un registro de su input además de su salida? Esperado: la elección depende de lo que vio el selector, y sin el input un revisor no puede decir si la elección fue equivocada o lo estaba el pool.
 - **Nivel 2:** ¿Qué agrega una terminación por verifier sobre un token centinela? Esperado: el chat se detiene cuando pasa una revisión, no cuando un agent reclama que terminó, lo cual quita la terminación temprana por un agent confiado.
 - **Nivel 3:** ¿Cuál de los tres empeora la inyección de prompt, y por qué? Esperado: el patrón de handoff, porque la llamada a tool que decide la hace el agent que acaba de leer el texto inyectado, mientras que un selector externo puede aplicar reglas que los agents no controlan.
 - **Nivel 3:** ¿Cómo arregla un selector custom el problema del speaker caliente sin perder conciencia de contexto? Esperado: deja que el modelo proponga, luego aplica una regla que tope turnos consecutivos por agent y mete a la fuerza al verifier o a un agent en silencio.

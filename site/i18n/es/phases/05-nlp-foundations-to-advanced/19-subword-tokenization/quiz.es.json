@@ -1,6 +1,6 @@
 {
   "lesson": "19-subword-tokenization",
-  "title": "Subword Tokenization — BPE, WordPiece, Unigram, SentencePiece",
+  "title": "Tokenización por subpalabras — BPE, WordPiece, Unigram, SentencePiece",
   "questions": [
     {
       "stage": "pre",
@@ -28,7 +28,7 @@
     },
     {
       "stage": "check",
-      "question": "¿Cómo construye su vocabulario el tokenizer Unigram?",
+      "question": "¿Cómo construye su vocabulario el tokenizador Unigram?",
       "options": [
         "Fusión codiciosa de pares frecuentes",
         "Muestreo aleatorio",
@@ -52,7 +52,7 @@
     },
     {
       "stage": "check",
-      "question": "¿Qué herramienta entrena un tokenizer directamente sobre texto Unicode multilingüe sin procesar?",
+      "question": "¿Qué herramienta entrena un tokenizador directamente sobre texto Unicode multilingüe sin procesar?",
       "options": [
         "spaCy",
         "tiktoken",
@@ -64,15 +64,15 @@
     },
     {
       "stage": "post",
-      "question": "¿Por qué el CI de producción debe verificar con hash el tokenizer.json desplegado?",
+      "question": "¿Por qué debe comprobarse la huella digital del archivo tokenizer.json desplegado en producción durante la integración continua?",
       "options": [
-        "La deriva del tokenizer produce IDs de token distintos de aquellos con los que se entrenó el modelo, y corrompe las salidas de forma silenciosa",
+        "La deriva del tokenizador produce IDs de token distintos de aquellos con los que se entrenó el modelo, y corrompe las salidas de forma silenciosa",
         "Para comprimir el almacenamiento",
         "Reduce el tamaño del vocabulario",
         "Lo requiere Hugging Face"
       ],
       "correct": 0,
-      "explanation": "Incluso cambios pequeños en el tokenizer desplazan los IDs; una verificación por hash detecta la deriva antes de que llegue a los usuarios."
+      "explanation": "Incluso cambios pequeños en el tokenizador desplazan los IDs; una verificación por hash detecta la deriva antes de que llegue a los usuarios."
     },
     {
       "stage": "post",
@@ -84,7 +84,7 @@
         "Los emojis se almacenan como flotantes"
       ],
       "correct": 2,
-      "explanation": "Los emojis compuestos se codifican como varios bytes; los tokenizers a nivel de byte pueden usar múltiples tokens por glifo."
+      "explanation": "Los emojis compuestos se codifican como varios bytes; los tokenizadores a nivel de byte pueden usar múltiples tokens por glifo."
     },
     {
       "stage": "post",

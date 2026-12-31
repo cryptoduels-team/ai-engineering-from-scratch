@@ -1,11 +1,11 @@
-# Reflexion: Verbal Reinforcement Learning
+# Reflexion: aprendizaje por refuerzo verbal
 
 > El RL basado en gradientes necesita miles de intentos y un clúster de GPUs para corregir un modo de fallo. Reflexion (Shinn et al., NeurIPS 2023) lo hace en lenguaje natural: tras cada intento fallido, el agente escribe una reflexión, la almacena en memoria episódica y condiciona el siguiente intento a esa memoria. Este es el patrón detrás del sleep-time compute de Letta, de los learnings de CLAUDE.md de Claude Code y de la learn-rule de pro-workflow.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 14 · 01 (Agent Loop), Phase 14 · 02 (ReWOO)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 01 (Agent Loop), Fase 14 · 02 (ReWOO)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -20,22 +20,22 @@ Un agente falla una tarea. En RL estándar ejecutarías miles de intentos más, 
 
 Reflexion (Shinn et al., arXiv:2303.11366) plantea una pregunta distinta: ¿y si el agente simplemente pensara por qué falló y lo intentara de nuevo con ese pensamiento en su prompt? Sin actualización de pesos. Sin gradiente. Solo lenguaje natural almacenado entre intentos.
 
-El resultado: en ALFWorld supera a ReAct y otras líneas base sin fine-tuning. En HotpotQA mejora sobre ReAct. En generación de código (HumanEval/MBPP) estableció el estado del arte de su momento. Todo sin un solo paso de gradiente.
+El resultado: en ALFWorld supera a ReAct y otras líneas base sin ajuste fino. En HotpotQA mejora sobre ReAct. En generación de código (HumanEval/MBPP) estableció el estado del arte de su momento. Todo sin un solo paso de gradiente.
 
 ## El concepto
 
 ### Los tres componentes
 
 ```
-Actor         : generates a trajectory (ReAct-style loop)
-Evaluator     : scores the trajectory — binary, heuristic, or self-eval
-Self-Reflector: writes a natural-language reflection on the failure
+Actor         : genera una trayectoria (bucle estilo ReAct)
+Evaluator     : puntúa la trayectoria (binario, heurístico o autoevaluación)
+Self-Reflector: escribe una reflexión en lenguaje natural sobre el fallo
 ```
 
 Más una estructura de datos:
 
 ```
-Episodic memory: list of prior reflections, prepended to the next trial's prompt
+Memoria episódica: lista de reflexiones previas, antepuesta al prompt del siguiente intento
 ```
 
 Un intento ejecuta el Actor. El Evaluator lo puntúa. Si la puntuación es baja, el Self-Reflector produce una reflexión ("Elegí la herramienta equivocada porque malinterpreté la pregunta: pensé que preguntaba por X cuando preguntaba por Y"). La reflexión pasa a la memoria episódica. El siguiente intento empieza de cero, pero ve la reflexión.
@@ -46,7 +46,7 @@ Un intento ejecuta el Actor. El Evaluator lo puntúa. Si la puntuación es baja,
 2. **Heurístico** — firmas de fallo predefinidas. "Si el agente produjo la misma acción dos veces seguidas, marcar como atascado." "Si la trayectoria supera 50 pasos, marcar como ineficiente."
 3. **Autoevaluado** — el LLM puntúa su propia trayectoria. Necesario cuando no hay ground truth disponible. Señal más débil; combina bien con la verificación basada en herramientas (Lección 05 — CRITIC).
 
-El valor por defecto en 2026 es una mezcla: escalar cuando está disponible, autoevaluación cuando no, y heurísticas como barandillas de seguridad.
+El valor por defecto en 2026 es una mezcla: escalar cuando está disponible, autoevaluación cuando no, y heurísticas como salvaguardas de seguridad.
 
 ### Por qué generaliza
 
@@ -101,7 +101,7 @@ La traza muestra tres intentos. El intento 1 falla, se almacena una reflexión, 
 
 ## Úsalo
 
-LangGraph incluye la reflexión como patrón de nodo. El comando `/memory` de Claude Code y el `/learn-rule` de pro-workflow externalizan el buffer episódico como un archivo Markdown. El sleep-time compute de Letta ejecuta el Self-Reflector en los tiempos muertos, de modo que el agente principal queda limitado únicamente por la latencia. OpenAI Agents SDK no incluye Reflexion directamente; lo construyes con un Guardrail personalizado que rechaza trayectorias por puntuación y una memoria `Session` que persiste entre ejecuciones.
+LangGraph incluye la reflexión como patrón de nodo. El comando `/memory` de Claude Code y el `/learn-rule` de pro-workflow externalizan el buffer episódico como un archivo Markdown. El sleep-time compute de Letta ejecuta el Self-Reflector en los tiempos muertos, de modo que el agente principal queda limitado únicamente por la latencia. OpenAI Agents SDK no incluye Reflexion directamente; lo construyes con una salvaguarda personalizada que rechaza trayectorias por puntuación y una memoria `Session` que persiste entre ejecuciones.
 
 ## Ponlo en producción
 

@@ -1,32 +1,32 @@
 ---
 name: skill-mot-evaluator
-description: Write a complete evaluation harness for MOTA / IDF1 / HOTA against ground-truth tracks
+description: Implementa una evaluación completa del seguimiento de objetos con MOTA, IDF1 y HOTA. Compara las trayectorias estimadas con las de referencia.
 version: 1.0.0
 phase: 4
 lesson: 27
 tags: [mot, evaluation, tracking, metrics]
 ---
 
-# MOT Evaluator
+# Evaluador MOT
 
-Wrap your tracker's output into the standard MOTA/IDF1/HOTA pipeline so you can compare fairly against the literature.
+Envuelve la salida de tu tracker en el pipeline estándar de MOTA/IDF1/HOTA para que puedas comparar de forma justa con la literatura.
 
-## When to use
+## Cuándo usarlo
 
-- Benchmarking a new tracker on MOT17 / MOT20 / DanceTrack / SportsMOT.
-- Comparing ByteTrack to BoT-SORT to SAM 2 on your own footage.
-- Producing a reproducible number for a paper or a PR description.
+- Medir un tracker nuevo en MOT17 / MOT20 / DanceTrack / SportsMOT.
+- Comparar ByteTrack con BoT-SORT y SAM 2 sobre tu propio metraje.
+- Producir un número reproducible para un paper o una descripción de PR.
 
-## Inputs
+## Entradas
 
-- `predictions`: list per frame of `(track_id, x, y, w, h, confidence)` tuples.
-- `ground_truth`: list per frame of `(gt_id, x, y, w, h)` tuples.
-- `iou_threshold`: 0.5 typical for MOTA; HOTA uses a sweep.
-- `evaluator`: `py-motmetrics` (MOTA, IDF1) or `TrackEval` (HOTA).
+- `predictions`: lista por fotograma de tuplas `(track_id, x, y, w, h, confidence)`.
+- `ground_truth`: lista por fotograma de tuplas `(gt_id, x, y, w, h)`.
+- `iou_threshold`: 0.5 típico para MOTA; HOTA usa un barrido.
+- `evaluator`: `py-motmetrics` (MOTA, IDF1) o `TrackEval` (HOTA).
 
-## Output format contract
+## Contrato de formato de salida
 
-Both `py-motmetrics` and `TrackEval` expect a specific on-disk format:
+Tanto `py-motmetrics` como `TrackEval` esperan un formato específico en disco:
 
 ```
 # predictions.txt
@@ -36,17 +36,17 @@ Both `py-motmetrics` and `TrackEval` expect a specific on-disk format:
 <frame>,<gt_id>,<x>,<y>,<w>,<h>,1,-1,-1,-1
 ```
 
-Frames are 1-indexed, boxes are (x, y, w, h), not (x1, y1, x2, y2). Conversion is where most integration bugs live.
+Los fotogramas empiezan en 1, y las cajas son (x, y, w, h), no (x1, y1, x2, y2). La conversión es donde viven la mayoría de los errores de integración.
 
-## Steps
+## Pasos
 
-1. Convert your tracker's output to MOT Challenge text format.
-2. Run `py-motmetrics.io.loadtxt` on both files.
-3. Compute MOTA + IDF1 with `mm.metrics.create().compute()`.
-4. For HOTA, invoke `TrackEval` with the same files and `Metrics: HOTA`.
-5. Save results as JSON for dashboards.
+1. Convierte la salida de tu tracker al formato de texto de MOT Challenge.
+2. Ejecuta `py-motmetrics.io.loadtxt` sobre ambos archivos.
+3. Calcula MOTA + IDF1 con `mm.metrics.create().compute()`.
+4. Para HOTA, invoca `TrackEval` con los mismos archivos y `Metrics: HOTA`.
+5. Guarda los resultados como JSON para los cuadros de mando.
 
-## Implementation sketch
+## Esbozo de implementación
 
 ```python
 import motmetrics as mm
@@ -68,7 +68,7 @@ def write_mot_txt(predictions, path):
                 f.write(f"{frame_idx},{tid},{x:.2f},{y:.2f},{w:.2f},{h:.2f},{conf:.3f},-1,-1,-1\n")
 ```
 
-## Report
+## Informe
 
 ```
 [mot evaluation]
@@ -85,10 +85,10 @@ def write_mot_txt(predictions, path):
   HOTA:       <float>  (from TrackEval)
 ```
 
-## Rules
+## Reglas
 
-- Always use 1-indexed frames in the output text file; MOT tooling expects this.
-- Convert (x1, y1, x2, y2) to (x, y, w, h) before writing.
-- Do not report MOTA alone for modern comparisons; include IDF1 and HOTA.
-- Watch for private vs public detections on MOT17 — they are evaluated separately and mixing them inflates scores.
-- Log per-sequence scores; aggregate hides failures on single difficult sequences.
+- Usa siempre fotogramas con índice desde 1 en el archivo de salida; las herramientas de MOT lo esperan así.
+- Convierte (x1, y1, x2, y2) a (x, y, w, h) antes de escribir.
+- No informes solo de MOTA en comparaciones modernas; incluye IDF1 y HOTA.
+- Ojo con las detecciones privadas frente a las públicas en MOT17: se evalúan por separado y mezclarlas infla las puntuaciones.
+- Registra las puntuaciones por secuencia; el agregado oculta fallos en secuencias individuales difíciles.

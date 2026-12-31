@@ -4,4 +4,4 @@ lines: 120-120
 lang: text
 note: Una frase sobre el orden de operaciones, una sobre la key, una sobre la lista de algoritmos.
 ---
-A client should verify at least one signature before it trusts an Agent Card {{spec §8.4.3}}, and never with an expired or revoked key. Give your verifier an explicit list of allowed algorithms, as the reference SDK does, to prevent algorithm confusion attacks {{sdk src/a2a/utils/signing.py}}. [Security requirements](#s-security-requirements) covers card spoofing.
+Un cliente debería verificar al menos una firma antes de confiar en una Agent Card {{spec §8.4.3}}, y nunca con una clave expirada o revocada. Dale a tu verificador una lista explícita de algoritmos permitidos, como hace el SDK de referencia, para prevenir la confusión de algoritmos {{sdk src/a2a/utils/signing.py}}. [Security requirements](#s-security-requirements) cubre el spoofing de card.

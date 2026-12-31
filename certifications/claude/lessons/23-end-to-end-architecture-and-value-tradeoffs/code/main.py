@@ -8,18 +8,18 @@ from pathlib import Path
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "architecture-decision.md"
 REQUIRED_HEADINGS = (
-    "## Decision",
-    "## Candidate Scores",
-    "## Hard Gates",
-    "## Failure Paths",
-    "## Rejected Alternatives",
-    "## Reversal Condition",
+    "## Decisión",
+    "## Puntuaciones de candidatos",
+    "## Puertas duras",
+    "## Rutas de fallo",
+    "## Alternativas rechazadas",
+    "## Condición de reversión",
 )
 REQUIRED_EVIDENCE = {
-    "patterns": ("workflow", "agent"),
-    "tradeoffs": ("latency", "safety"),
-    "operations": ("rollback", "owner"),
-    "decision": ("reversal",),
+    "patterns": ("flujo de trabajo", "agente"),
+    "tradeoffs": ("latencia", "seguridad"),
+    "operations": ("rollback", "propietario"),
+    "decision": ("reversión",),
 }
 
 

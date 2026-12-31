@@ -17,7 +17,7 @@ Esta es la receta de Stable Diffusion. SD 1.x / 2.x usaba una U-Net de 860M sobr
 
 ## El concepto
 
-![Latent diffusion: VAE compression + diffusion in latent space](../assets/latent-diffusion.svg)
+![Difusión latente: compresión con un VAE y difusión en el espacio latente](../assets/latent-diffusion.svg)
 
 **Dos etapas, entrenadas por separado.**
 
@@ -54,7 +54,7 @@ noise-schedule
 ### Paso 1: encoder/decoder
 
 ```python
-def encode(x):    return x * 0.5          # toy "compression" to smaller scale
+def encode(x):    return x * 0.5          # «compresión» simplificada a una escala menor
 def decode(z):    return z * 2.0
 ```
 

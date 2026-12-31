@@ -6,7 +6,7 @@ Un colega obtiene acceso a tu cluster de prueba y ejecuta `kubectl ate get actor
 
 Al terminar esta sección puedes nombrar la credencial que necesita cada tipo de cliente. También puedes decir qué permite la instalación por defecto a cada usuario.
 
-Esta sección mezcla dos tipos de evidencia. Una frase marcada como vista en nuestros runs viene de una sonda registrada, y lo mismo vale para cada listado. Las otras declaraciones vienen del código y la documentación en v1.0.0.
+Esta sección mezcla dos tipos de evidencia. Una frase marcada como vista en nuestras ejecuciones viene de una sonda registrada, y lo mismo vale para cada listado. Las otras declaraciones vienen del código y la documentación en v1.0.0.
 
 ## Dos lugares comprueban a un cliente
 
@@ -30,7 +30,7 @@ Una llamada con ninguna de las dos recibe el error gRPC `Unauthenticated`. La in
 
 ## Qué hace la instalación por defecto
 
-Cada comando `kubectl ate` en nuestros runs empezaba con la misma línea.
+Cada comando `kubectl ate` en nuestras ejecuciones empezaba con la misma línea.
 
 ```listing
 title: la primera línea de cada comando kubectl ate
@@ -90,7 +90,7 @@ Tres hechos de la documentación limitan qué tan lejos puedes confiar en esta c
 - **El CLI necesita derechos de port-forward.** Sin `--endpoint`, `kubectl ate` abre un port-forward dentro de `ate-system`. En la práctica ese derecho cubre cada pod y puerto en el namespace, así que también alcanza los puertos de admin del dataplane.
 - **Los issuers no forman parte del principal.** Si confías en dos issuers, cualquiera de los dos puede emitir un token con el `sub` de un principal del otro.
 
-Una regla de red se adelanta a todo esto. En nuestro run con kagent, un pod en el namespace `default` no podía abrir conexión a la API en absoluto. La misma sonda desde el namespace `kagent` alcanzó el servidor {{run}}. La instalación admite solo namespaces con la etiqueta `ate.dev/api-access=true` {{docs}}.
+Una regla de red se adelanta a todo esto. En nuestra ejecución con kagent, un pod en el namespace `default` no podía abrir conexión a la API en absoluto. La misma sonda desde el namespace `kagent` alcanzó el servidor {{run}}. La instalación admite solo namespaces con la etiqueta `ate.dev/api-access=true` {{docs}}.
 
 ## El router: un certificado en una lista
 
@@ -102,7 +102,7 @@ Enviamos la misma petición desde tres clientes, en el dataplane Envoy y luego e
 id: fig-5-1
 kind: flow
 title: los dos lugares que comprueban a un cliente
-claim: La API y el router comprueban a un cliente por separado: el token compartido ate-client es owner de cada actor, y el router sirve cualquier identidad en su única lista.
+claim: La API y el router comprueban al cliente por separado: el token compartido ate-client es owner de cada actor, y el router sirve cualquier identidad.
 caption: Lee cada banda de izquierda a derecha. El oliva es el cliente, el azul es la API, y el índigo es el router. El verde es lo que el cliente alcanza, y el rosa es una conexión rechazada. Los rechazos son los del dataplane Envoy. De capture/lab/A-quickstart/22-deploy-ate-system-retry.log, capture/lab/G-dataplane/envoy/ingress-auth/10-results.txt, y capture/lab/G-dataplane/envoy/ingress-auth/51-rightid-results.txt.
 ```
 

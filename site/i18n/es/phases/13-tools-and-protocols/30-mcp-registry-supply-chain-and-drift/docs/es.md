@@ -2,10 +2,10 @@
 
 > Una entrada de un registro te dice qué declaró un publicador. La admisión en producción demuestra qué obtuviste, qué observaste, qué aprobaste y qué puedes restaurar de forma segura.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13 · 17 (gateways y registros), Fase 13 · 18 (autenticación de producción)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 · 17 (gateways y registros), Fase 13 · 18 (autenticación de producción)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 

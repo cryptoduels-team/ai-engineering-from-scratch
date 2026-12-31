@@ -1,6 +1,6 @@
 {
   "lesson": "41-recovering-data-and-types",
-  "title": "Recovering Data and Types: Structs, Arrays, C++ Objects, and DWARF",
+  "title": "Recuperación de datos y tipos: structs, arrays, objetos de C++ y DWARF",
   "questions": [
     {
       "stage": "pre",

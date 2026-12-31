@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué los modelos de pose regresan mapas de calor en lugar de las coordenadas (x, y) directamente?",
+      "options": [
+        "Los mapas de calor son más baratos de calcular",
+        "La regresión de coordenadas produce NaN",
+        "Los mapas de calor son obligatorios en la métrica COCO",
+        "La estructura espacial de un mapa de características convolucional se alinea con la salida espacial; un objetivo de mapa de calor gaussiano proporciona un paisaje de pérdida suave que tolera pequeños errores de localización, mientras que la regresión directa de coordenadas es frágil y pierde el contexto espacial"
+      ],
+      "correct": 3,
+      "explanation": "Regresar coordenadas con MSE le pide a la red reducir una posición 2D a dos escalares, perdiendo la alineación con el mapa de características que explotan las CNN. La regresión de mapas de calor le da a la red una pérdida por píxel que es suave alrededor de la ubicación real y preserva los priors espaciales. La mejora empírica frente a la regresión de coordenadas es lo bastante grande como para que todos los modelos de pose modernos usen mapas de calor."
+    },
+    {
+      "stage": "pre",
+      "question": "Estimación de pose top-down vs bottom-up: ¿cuál escala mejor con el tamaño de la multitud, y por qué?",
+      "options": [
+        "Ambos escalan igual",
+        "Top-down nunca escala",
+        "Bottom-up, porque hace una sola pasada hacia adelante sobre toda la imagen y luego agrupa los keypoints, así que el tiempo de ejecución es constante respecto al número de personas",
+        "Top-down, porque cada persona usa un modelo rápido aparte"
+      ],
+      "correct": 2,
+      "explanation": "Top-down ejecuta un modelo de keypoints por persona después de un detector de personas, así que el costo crece linealmente con el número de personas. Bottom-up (OpenPose, HigherHRNet) produce todos los keypoints y los campos de asociación en una sola pasada y luego los agrupa: tiempo constante independientemente de la densidad de la multitud. El intercambio: top-down es más preciso por persona; bottom-up es más rápido en multitudes."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué son los Part Affinity Fields?",
+      "options": [
+        "Una técnica de aumento de datos",
+        "Un tipo de función de pérdida",
+        "Un algoritmo de programación (scheduling)",
+        "Campos de vectores unitarios de 2 canales que codifican la dirección de un keypoint hacia otro; integrar el PAF a lo largo de una línea candidata te dice si dos keypoints pertenecen a la misma instancia, lo que permite la asociación bottom-up sin detección por persona"
+      ],
+      "correct": 3,
+      "explanation": "Para cada par de keypoints conectados (miembro), se predice un campo de 2 canales (componentes x, y del vector unitario que apunta de un keypoint al otro). Para emparejar un hombro candidato con un codo candidato, se integra el PAF a lo largo de la línea que los une; una integral mayor = un emparejamiento más fuerte. Esto convierte la estimación de pose en un problema de emparejamiento bipartito resoluble en tiempo polinómico."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el refinamiento subpíxel alrededor del argmax mejora de forma notable la precisión de los keypoints?",
+      "options": [
+        "Evita el sobreajuste",
+        "Normaliza la salida",
+        "El argmax entero redondea a la celda de la cuadrícula más cercana; ajustar una parábola local o usar el offset dx = 0.25*(heatmap[y,x+1] - heatmap[y,x-1]) recupera la posición continua del pico, a menudo reduciendo a la mitad el error L2 en los keypoints predichos con claridad",
+        "Suaviza el mapa de calor"
+      ],
+      "correct": 2,
+      "explanation": "Un mapa de calor bien predicho tiene un pico gaussiano suave cuyo centro suele estar entre celdas de la cuadrícula. El argmax entero pierde esa información subpíxel (hasta 0.5 px de error). Ajustar una parábola o usar el offset de primera diferencia recupera el pico continuo. Para analítica deportiva, puntos de referencia médicos o cualquier tarea que requiera coordenadas precisas, este paso es obligatorio."
+    },
+    {
+      "stage": "post",
+      "question": "¿OKS (Object Keypoint Similarity) es el análogo, en la estimación de poses, de qué métrica de detección de objetos?",
+      "options": [
+        "Pérdida de entropía cruzada",
+        "Latencia de inferencia",
+        "IoU: ambas miden la coincidencia geométrica entre la predicción y la ground truth, con OKS usando distancias de keypoints ponderadas por la varianza de anotación de cada keypoint; COCO reporta mAP@OKS 0.5:0.95 para pose",
+        "Precisión de clasificación"
+      ],
+      "correct": 2,
+      "explanation": "OKS va de 0 a 1, igual que IoU, y cumple el mismo rol: decide si una predicción coincide con una pose de ground truth en un nivel de exigencia dado. Cada keypoint tiene una varianza (COCO las publica) que escala su contribución: las articulaciones invariantes, como la nariz y los ojos, pesan más que las muñecas, que se anotan de forma menos consistente. COCO Pose AP @ OKS 0.5:0.95 es el benchmark de la comunidad en 2026."
+    }
+  ]
+}

@@ -47,7 +47,7 @@ module.exports = figure('fig-1-1', {
 
   band(f, 162, 108, 'indigo', 'LangGraph', `langgraph ${v('langgraph')}, checkpoint ${v('langgraph-checkpoint')}`);
   f.text(L + 12, 198, `un ${graphType}`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(250, 198, 'ámbar punteado: una conditional edge', { size: 11, serif: true, hue: 'amber' });
+  f.text(250, 198, 'en ámbar: conditional edge', { size: 11, serif: true, hue: 'amber' });
   const Y = 230;
   const at = { __start__: 60, model: 170, tools: 290, __end__: 390 };
   const width = { __start__: 80, model: 64, tools: 64, __end__: 72 };
@@ -86,7 +86,7 @@ module.exports = figure('fig-1-1', {
   f.arrow([182, 145], [182, Y - 13], { style: 'call' });
   f.step(200, 190, 2);
   f.beat(3);
-  f.arrow([176, Y + 12], [176, 305], { style: 'model' });
+  f.arrow([216, Y + 12], [216, 305], { style: 'model' });
   f.step(158, 262, 3, { hue: 'plum' });
   f.text(144, 266, 'model.invoke', { size: 11, hue: 'plum', anchor: 'end', knock: true });
   f.beat(4);

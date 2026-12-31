@@ -31,21 +31,21 @@ Si construyes sistemas de ML sin entender esto, malinterpretarás las salidas de
 Ya sabes de la Lección 06 que la probabilidad condicional es:
 
 ```math
-P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}
+P(A \mid B) = \frac{P(A \text{ y } B)}{P(B)}
 ```
 
 Y simétricamente:
 
 ```math
-P(B \mid A) = \frac{P(A \text{ and } B)}{P(A)}
+P(B \mid A) = \frac{P(A \text{ y } B)}{P(A)}
 ```
 
-Ambas expresiones comparten el mismo numerador: $P(A \text{ and } B)$. Iguálalas y reordena los términos:
+Ambas expresiones comparten el mismo numerador: $P(A \text{ y } B)$. Iguálalas y reordena los términos:
 
 ```math
 \begin{aligned}
-P(A \text{ and } B) &= P(A \mid B) \cdot P(B) = P(B \mid A) \cdot P(A) \\[4pt]
-&\text{Therefore:} \\[4pt]
+P(A \text{ y } B) &= P(A \mid B) \cdot P(B) = P(B \mid A) \cdot P(A) \\[4pt]
+&\text{Por lo tanto:} \\[4pt]
 P(A \mid B) &= \frac{P(B \mid A) \cdot P(A)}{P(B)}
 \end{aligned}
 ```
@@ -64,7 +64,7 @@ Ese es el teorema de Bayes. Cuatro cantidades, una ecuación.
 El término de evidencia $P(B)$ actúa como normalizador. Puedes expandirlo usando la ley de probabilidad total:
 
 ```math
-P(B) = P(B \mid A) \cdot P(A) + P(B \mid \text{not } A) \cdot P(\text{not } A)
+P(B) = P(B \mid A) \cdot P(A) + P(B \mid \text{no } A) \cdot P(\text{no } A)
 ```
 
 ### Ejemplo de la prueba médica
@@ -73,14 +73,14 @@ Una enfermedad afecta a 1 de cada 10 000 personas. La prueba tiene una precisió
 
 ```math
 \begin{aligned}
-P(\text{sick}) &= 0.0001 \quad \text{(prior: disease is rare)} \\
-P(\text{positive} \mid \text{sick}) &= 0.99 \quad \text{(likelihood: test catches it)} \\
-P(\text{positive} \mid \text{healthy}) &= 0.01 \quad \text{(false positive rate)} \\[6pt]
-P(\text{positive}) &= P(\text{positive} \mid \text{sick}) \cdot P(\text{sick}) + P(\text{positive} \mid \text{healthy}) \cdot P(\text{healthy}) \\
+P(\text{enfermo}) &= 0.0001 \quad \text{(a priori: la enfermedad es rara)} \\
+P(\text{positivo} \mid \text{enfermo}) &= 0.99 \quad \text{(verosimilitud: la prueba lo detecta)} \\
+P(\text{positivo} \mid \text{sano}) &= 0.01 \quad \text{(tasa de falsos positivos)} \\[6pt]
+P(\text{positivo}) &= P(\text{positivo} \mid \text{enfermo}) \cdot P(\text{enfermo}) + P(\text{positivo} \mid \text{sano}) \cdot P(\text{sano}) \\
 &= 0.99 \cdot 0.0001 + 0.01 \cdot 0.9999 \\
 &= 0.000099 + 0.009999 \\
 &= 0.010098 \\[6pt]
-P(\text{sick} \mid \text{positive}) &= P(\text{positive} \mid \text{sick}) \cdot P(\text{sick}) / P(\text{positive}) \\
+P(\text{enfermo} \mid \text{positivo}) &= P(\text{positivo} \mid \text{enfermo}) \cdot P(\text{enfermo}) / P(\text{positivo}) \\
 &= 0.99 \cdot 0.0001 / 0.010098 \\
 &= 0.0098 \\
 &= 0.98\%
@@ -95,13 +95,13 @@ Recibes un correo que contiene la palabra "lottery". ¿Es spam?
 
 ```math
 \begin{aligned}
-P(\text{spam}) &= 0.3 \quad \text{(30\% of email is spam)} \\
-P(\text{"lottery"} \mid \text{spam}) &= 0.05 \quad \text{(5\% of spam emails contain "lottery")} \\
-P(\text{"lottery"} \mid \text{not spam}) &= 0.001 \quad \text{(0.1\% of legitimate emails contain "lottery")} \\[6pt]
-P(\text{"lottery"}) &= 0.05 \cdot 0.3 + 0.001 \cdot 0.7 \\
+P(\text{spam}) &= 0.3 \quad \text{(30\% de los correos es spam)} \\
+P(\text{"lotería"} \mid \text{spam}) &= 0.05 \quad \text{(5\% de los spam contiene "lotería")} \\
+P(\text{"lotería"} \mid \text{no spam}) &= 0.001 \quad \text{(0.1\% de los correos legítimos contiene "lotería")} \\[6pt]
+P(\text{"lotería"}) &= 0.05 \cdot 0.3 + 0.001 \cdot 0.7 \\
 &= 0.015 + 0.0007 \\
 &= 0.0157 \\[6pt]
-P(\text{spam} \mid \text{"lottery"}) &= 0.05 \cdot 0.3 / 0.0157 \\
+P(\text{spam} \mid \text{"lotería"}) &= 0.05 \cdot 0.3 / 0.0157 \\
 &= 0.955 \\
 &= 95.5\%
 \end{aligned}
@@ -114,7 +114,7 @@ Una sola palabra desplaza la probabilidad del 30% al 95.5%. Un filtro de spam re
 Naive Bayes extiende esto a múltiples características al suponer que todas son condicionalmente independientes dada la clase:
 
 ```math
-P(\text{class} \mid \text{feature}_1, \text{feature}_2, \ldots, \text{feature}_n) = \frac{P(\text{class}) \cdot P(\text{feature}_1 \mid \text{class}) \cdot P(\text{feature}_2 \mid \text{class}) \cdots P(\text{feature}_n \mid \text{class})}{P(\text{feature}_1, \text{feature}_2, \ldots, \text{feature}_n)}
+P(\text{clase} \mid \text{característica}_1, \text{característica}_2, \ldots, \text{característica}_n) = \frac{P(\text{clase}) \cdot P(\text{característica}_1 \mid \text{clase}) \cdot P(\text{característica}_2 \mid \text{clase}) \cdots P(\text{característica}_n \mid \text{clase})}{P(\text{característica}_1, \text{característica}_2, \ldots, \text{característica}_n)}
 ```
 
 La parte "naive" es el supuesto de independencia. En texto, las ocurrencias de palabras no son independientes ("New" y "York" están correlacionadas). Pero el supuesto funciona sorprendentemente bien en la práctica porque el clasificador solo necesita ordenar las clases, no producir probabilidades calibradas.
@@ -122,17 +122,17 @@ La parte "naive" es el supuesto de independencia. En texto, las ocurrencias de p
 Como el denominador es el mismo para todas las clases, puedes omitirlo y comparar solo los numeradores:
 
 ```math
-\text{score}(\text{class}) = P(\text{class}) \cdot \prod_i P(\text{feature}_i \mid \text{class})
+\text{puntuación}(\text{clase}) = P(\text{clase}) \cdot \prod_i P(\text{característica}_i \mid \text{clase})
 ```
 
 Elige la clase con la puntuación más alta.
 
 ### Estimación por máxima verosimilitud (MLE)
 
-¿Cómo obtienes $P(\text{feature} \mid \text{class})$ a partir de los datos de entrenamiento? Contando.
+¿Cómo obtienes $P(\text{característica} \mid \text{clase})$ a partir de los datos de entrenamiento? Contando.
 
 ```math
-P(\text{"free"} \mid \text{spam}) = \frac{\text{number of spam emails containing "free"}}{\text{total spam emails}}
+P(\text{"free"} \mid \text{spam}) = \frac{\text{número de spam que contiene "free"}}{\text{total de spam}}
 ```
 
 Esto es MLE: elegir los valores de los parámetros que hacen más probables los datos observados. Estás maximizando la función de verosimilitud, que para conteos discretos se reduce a la frecuencia relativa.
@@ -140,7 +140,7 @@ Esto es MLE: elegir los valores de los parámetros que hacen más probables los 
 Problema: si una palabra nunca aparece en spam durante el entrenamiento, MLE le asigna probabilidad cero. Una sola palabra no vista destruye el producto completo. Arréglalo con el suavizado de Laplace:
 
 ```math
-P(\text{word} \mid \text{class}) = \frac{\text{count}(\text{word}, \text{class}) + 1}{\text{total\_words\_in\_class} + \text{vocabulary\_size}}
+P(\text{palabra} \mid \text{clase}) = \frac{\text{recuento}(\text{palabra}, \text{clase}) + 1}{\text{total\_words\_in\_class} + \text{vocabulary\_size}}
 ```
 
 Sumar 1 a cada conteo garantiza que ninguna probabilidad sea cero.
@@ -149,22 +149,22 @@ Una palabra que nunca apareció en ningún mensaje de entrenamiento no está en 
 
 ### Máximo a posteriori (MAP)
 
-MLE pregunta: ¿qué parámetros maximizan $P(\text{data} \mid \text{parameters})$?
+MLE pregunta: ¿qué parámetros maximizan $P(\text{datos} \mid \text{parámetros})$?
 
-MAP pregunta: ¿qué parámetros maximizan $P(\text{parameters} \mid \text{data})$?
+MAP pregunta: ¿qué parámetros maximizan $P(\text{parámetros} \mid \text{datos})$?
 
 Por el teorema de Bayes:
 
 ```math
-P(\text{parameters} \mid \text{data}) \propto P(\text{data} \mid \text{parameters}) \cdot P(\text{parameters})
+P(\text{parámetros} \mid \text{datos}) \propto P(\text{datos} \mid \text{parámetros}) \cdot P(\text{parámetros})
 ```
 
 MAP añade un prior sobre los propios parámetros. Si crees que los parámetros deberían ser pequeños, lo codificas como un prior que penaliza los valores grandes. Esto es idéntico a la regularización L2 en ML. La penalización "ridge" en la regresión ridge es literalmente un prior gaussiano sobre los pesos.
 
 | Estimación | Optimiza | Equivalente en ML |
 |------------|-----------|---------------|
-| MLE | $P(\text{data} \mid \text{params})$ | Entrenamiento sin regularización |
-| MAP | $P(\text{data} \mid \text{params}) \cdot P(\text{params})$ | Regularización L2 / L1 |
+| MLE | $P(\text{datos} \mid \text{parámetros})$ | Entrenamiento sin regularización |
+| MAP | $P(\text{datos} \mid \text{parámetros}) \cdot P(\text{parámetros})$ | Regularización L2 / L1 |
 
 ### Bayesiano vs. frecuentista: la diferencia práctica
 
@@ -345,10 +345,10 @@ Cuando el prior y el posterior pertenecen a la misma familia de distribuciones, 
 
 | Verosimilitud | Prior conjugado | Posterior | Ejemplo |
 |-----------|----------------|-----------|---------|
-| Bernoulli | $\text{Beta}(a, b)$ | $\text{Beta}(a + \text{successes}, b + \text{failures})$ | Estimación del sesgo de una moneda |
+| Bernoulli | $\text{Beta}(a, b)$ | $\text{Beta}(a + \text{éxitos}, b + \text{fallos})$ | Estimación del sesgo de una moneda |
 | Normal (varianza conocida) | $\text{Normal}(\mu_0, \sigma_0)$ | Normal(media ponderada, varianza menor) | Calibración de sensores |
-| Poisson | $\text{Gamma}(a, b)$ | $\text{Gamma}(a + \text{sum of counts}, b + n)$ | Modelado de tasas de llegada |
-| Multinomial | $\text{Dirichlet}(\alpha)$ | $\text{Dirichlet}(\alpha + \text{counts})$ | Modelado de temas, modelos de lenguaje |
+| Poisson | $\text{Gamma}(a, b)$ | $\text{Gamma}(a + \text{suma de recuentos}, b + n)$ | Modelado de tasas de llegada |
+| Multinomial | $\text{Dirichlet}(\alpha)$ | $\text{Dirichlet}(\alpha + \text{recuentos})$ | Modelado de temas, modelos de lenguaje |
 
 Por qué importa: sin priors conjugados, necesitas muestreo de Monte Carlo o inferencia variacional para aproximar el posterior. Con priors conjugados, solo actualizas dos números.
 
@@ -363,9 +363,9 @@ La regla de actualización es muy simple:
 
 ```math
 \begin{aligned}
-\text{Prior:} \quad & \text{Beta}(a, b) \\
-\text{Data:} \quad & s \text{ successes}, f \text{ failures} \\
-\text{Posterior:} \quad & \text{Beta}(a + s, b + f)
+\text{Distribución a priori:} \quad & \text{Beta}(a, b) \\
+\text{Datos:} \quad & s \text{ éxitos}, f \text{ fallos} \\
+\text{Distribución a posteriori:} \quad & \text{Beta}(a + s, b + f)
 \end{aligned}
 ```
 
@@ -383,21 +383,21 @@ Comienza con $\text{Beta}(1, 1)$ -- un prior uniforme. No tienes ninguna opinió
 - El prior es plano en [0, 1]
 
 **Día 2: Se observan 7 caras y 3 cruces.**
-$\text{Posterior} = \text{Beta}(1 + 7, 1 + 3) = \text{Beta}(8, 4)$
+$\text{Distribución a posteriori} = \text{Beta}(1 + 7, 1 + 3) = \text{Beta}(8, 4)$
 - Media del posterior: $8/12 = 0.667$
 - La evidencia sugiere que la moneda está sesgada hacia las caras
 
 **Día 3: Se observan 5 caras y 5 cruces más.**
 Usa el posterior de ayer como el prior de hoy.
-$\text{Posterior} = \text{Beta}(8 + 5, 4 + 5) = \text{Beta}(13, 9)$
+$\text{Distribución a posteriori} = \text{Beta}(8 + 5, 4 + 5) = \text{Beta}(13, 9)$
 - Media del posterior: $13/22 = 0.591$
 - Los nuevos datos equilibrados devolvieron la estimación hacia 0.5
 
 ```mermaid
 graph LR
-    A["Prior<br/>Beta(1,1)<br/>mean = 0.50"] -->|"7H, 3T"| B["Posterior 1<br/>Beta(8,4)<br/>mean = 0.67"]
-    B -->|"becomes prior"| C["Prior 2<br/>Beta(8,4)"]
-    C -->|"5H, 5T"| D["Posterior 2<br/>Beta(13,9)<br/>mean = 0.59"]
+    A["Prior<br/>Beta(1,1)<br/>media = 0.50"] -->|"7H, 3T"| B["Posterior 1<br/>Beta(8,4)<br/>media = 0.67"]
+    B -->|"pasa a prior"| C["Prior 2<br/>Beta(8,4)"]
+    C -->|"5H, 5T"| D["Posterior 2<br/>Beta(13,9)<br/>media = 0.59"]
 ```
 
 El orden de las observaciones no importa. $\text{Beta}(1,1)$ actualizado con las 12 caras y las 8 cruces de una sola vez da $\text{Beta}(13, 9)$ -- el mismo resultado. La actualización secuencial y la actualización por lotes son matemáticamente equivalentes. Pero la actualización secuencial te permite tomar decisiones en cada paso sin almacenar los datos crudos.
@@ -422,9 +422,9 @@ La prueba A/B bayesiana:
 Calcular $P(B > A)$ analíticamente es difícil. Pero Monte Carlo lo vuelve trivial:
 
 ```
-1. Draw 100,000 samples from Beta(51, 951)  -> samples_A
-2. Draw 100,000 samples from Beta(66, 936)  -> samples_B
-3. P(B > A) = fraction of samples where B > A
+1. Saca 100,000 muestras de Beta(51, 951)  -> samples_A
+2. Saca 100,000 muestras de Beta(66, 936)  -> samples_B
+3. P(B > A) = fracción de muestras donde B > A
 ```
 
 Si $P(B > A) > 0.95$, lanzas la variante B. Si está entre 0.05 y 0.95, sigues recolectando datos. Si $P(B > A) < 0.05$, lanzas la variante A.
@@ -441,15 +441,15 @@ Ventajas frente a las pruebas A/B frecuentistas:
 | Interpretación | "¿Qué tan sorprendentes son estos datos si A=B?" | "¿Qué tan probable es que B sea mejor que A?" |
 | Parada temprana | Infla los falsos positivos | Segura en cualquier momento (dado un prior bien elegido y un modelo correctamente especificado) |
 | Conocimiento previo | No se usa | Codificado como prior Beta |
-| Regla de decisión | $p < 0.05$ | $P(B > A) > \text{threshold}$ |
+| Regla de decisión | $p < 0.05$ | $P(B > A) > \text{umbral}$ |
 
 ## Ejercicios
 
-1. **Pruebas múltiples.** Un paciente da positivo dos veces en pruebas independientes (ambas con una precisión del 99%, prevalencia de la enfermedad de 1 en 10 000). ¿Cuánto vale $P(\text{sick})$ después de ambas pruebas? Usa el posterior de la primera prueba como prior de la segunda.
+1. **Pruebas múltiples.** Un paciente da positivo dos veces en pruebas independientes (ambas con una precisión del 99%, prevalencia de la enfermedad de 1 en 10 000). ¿Cuánto vale $P(\text{enfermo})$ después de ambas pruebas? Usa el posterior de la primera prueba como prior de la segunda.
 
 2. **Impacto del suavizado.** Ejecuta el clasificador de spam con valores de suavizado de 0.01, 0.1, 1.0 y 10.0. ¿Cómo cambian las probabilidades de las palabras principales? ¿Qué ocurre con smoothing=0 y una palabra que aparece solo en ham?
 
-3. **Añade características.** Extiende la clase NaiveBayes para usar también la longitud del mensaje (corta/larga) como característica junto con los conteos de palabras. Estima $P(\text{short} \mid \text{spam})$ y $P(\text{short} \mid \text{ham})$ a partir de los datos de entrenamiento e incorpórala en la puntuación de predicción.
+3. **Añade características.** Extiende la clase NaiveBayes para usar también la longitud del mensaje (corta/larga) como característica junto con los conteos de palabras. Estima $P(\text{corto} \mid \text{spam})$ y $P(\text{corto} \mid \text{ham})$ a partir de los datos de entrenamiento e incorpórala en la puntuación de predicción.
 
 4. **MAP a mano.** Dados los datos observados (7 caras en 10 lanzamientos de moneda), calcula la estimación MAP del sesgo usando un prior $\text{Beta}(2,2)$. Compárala con la estimación MLE ($7/10$).
 
@@ -467,14 +467,14 @@ Ventajas frente a las pruebas A/B frecuentistas:
 
 | Término | Lo que dice la gente | Lo que significa en realidad |
 |------|----------------|----------------------|
-| Prior | "Mi suposición inicial" | $P(\text{hypothesis})$ antes de observar la evidencia. En ML: el término de regularización. |
-| Verosimilitud | "Qué tan bien encajan los datos" | $P(\text{evidence} \mid \text{hypothesis})$. Cuán probables son los datos observados bajo una hipótesis concreta. |
-| Posterior | "Mi creencia actualizada" | $P(\text{hypothesis} \mid \text{evidence})$. El prior multiplicado por la verosimilitud y luego normalizado. |
-| Evidencia | "La constante de normalización" | $P(\text{data})$ sobre todas las hipótesis. Garantiza que el posterior sume 1. |
+| Prior | "Mi suposición inicial" | $P(\text{hipótesis})$ antes de observar la evidencia. En ML: el término de regularización. |
+| Verosimilitud | "Qué tan bien encajan los datos" | $P(\text{evidencia} \mid \text{hipótesis})$. Cuán probables son los datos observados bajo una hipótesis concreta. |
+| Posterior | "Mi creencia actualizada" | $P(\text{hipótesis} \mid \text{evidencia})$. El prior multiplicado por la verosimilitud y luego normalizado. |
+| Evidencia | "La constante de normalización" | $P(\text{datos})$ sobre todas las hipótesis. Garantiza que el posterior sume 1. |
 | Naive Bayes | "Ese clasificador de texto sencillo" | Un clasificador que supone que las características son independientes dada la clase. Funciona bien pese a que el supuesto es falso. |
 | Suavizado de Laplace | "Suavizado de suma uno" | Añadir un conteo pequeño a cada característica para evitar probabilidades cero debidas a datos no vistos. |
-| MLE | "Solo usa las frecuencias" | Elegir los parámetros que maximizan $P(\text{data} \mid \text{parameters})$. Sin prior. Puede sobreajustar con pocos datos. |
-| MAP | "MLE con un prior" | Elegir los parámetros que maximizan $P(\text{data} \mid \text{parameters}) \cdot P(\text{parameters})$. Equivalente a MLE con regularización. |
+| MLE | "Solo usa las frecuencias" | Elegir los parámetros que maximizan $P(\text{datos} \mid \text{parámetros})$. Sin prior. Puede sobreajustar con pocos datos. |
+| MAP | "MLE con un prior" | Elegir los parámetros que maximizan $P(\text{datos} \mid \text{parámetros}) \cdot P(\text{parámetros})$. Equivalente a MLE con regularización. |
 | Log-probabilidad | "Trabaja en espacio log" | Usar $\log(P)$ en lugar de $P$ para evitar el underflow de punto flotante al multiplicar muchos números pequeños. |
 | Falso positivo | "Una alarma errónea" | La prueba da positivo, pero el estado real es negativo. Es el origen de la falacia de la tasa base. |
 

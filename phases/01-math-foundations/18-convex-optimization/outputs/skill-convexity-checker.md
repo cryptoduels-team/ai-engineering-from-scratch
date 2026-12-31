@@ -1,91 +1,91 @@
 ---
 name: skill-convexity-checker
-description: Determine if an optimization problem is convex and choose the right solver
+description: Determina si un problema de optimización es convexo y elige el solver adecuado
 version: 1.0.0
 phase: 1
 lesson: 18
 tags: [optimization, convexity, solvers]
 ---
 
-# Convexity Checker
+# Comprobador de convexidad
 
-How to verify whether an optimization problem is convex, and what to do with the answer.
+Cómo verificar si un problema de optimización es convexo y qué hacer con la respuesta.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. Is the objective function convex? (Check Hessian positive semi-definiteness or use composition rules.)
-2. Are all inequality constraints of the form g_i(x) <= 0 where each g_i is convex?
-3. Are all equality constraints affine (linear)?
-4. If all three are yes, the problem is convex. Use a convex solver with convergence guarantees.
-5. If any are no, the problem is non-convex. Use SGD/Adam and accept local optima.
+1. ¿La función objetivo es convexa? (Comprueba que el Hessiano es semidefinido positivo o usa las reglas de composición.)
+2. ¿Todas las restricciones de desigualdad tienen la forma g_i(x) <= 0 donde cada g_i es convexa?
+3. ¿Todas las restricciones de igualdad son afines (lineales)?
+4. Si las tres respuestas son sí, el problema es convexo. Usa un solver convexo con garantías de convergencia.
+5. Si alguna es no, el problema es no convexo. Usa SGD/Adam y acepta óptimos locales.
 
-## How to test convexity of a function
+## Cómo comprobar la convexidad de una función
 
-| Test | Applies to | Method |
+| Prueba | Aplica a | Método |
 |---|---|---|
-| Second derivative >= 0 | Scalar functions f(x) | Compute f''(x). If f''(x) >= 0 for all x, convex. |
-| Hessian is PSD | Multivariate functions f(x) | Compute H(x). If all eigenvalues >= 0 everywhere, convex. |
-| Definition test | Any function | Check f(tx + (1-t)y) <= t*f(x) + (1-t)*f(y) for sampled x, y, t. |
-| Composition rules | Composed functions | See composition table below. |
-| Restriction to a line | Multivariate f | f is convex iff g(t) = f(x + tv) is convex in t for all x, v. |
+| Segunda derivada >= 0 | Funciones escalares f(x) | Calcula f''(x). Si f''(x) >= 0 para todo x, es convexa. |
+| El Hessiano es PSD | Funciones multivariantes f(x) | Calcula H(x). Si todos los autovalores son >= 0 en todo punto, es convexa. |
+| Prueba por definición | Cualquier función | Comprueba f(tx + (1-t)y) <= t*f(x) + (1-t)*f(y) para x, y, t muestreados. |
+| Reglas de composición | Funciones compuestas | Ver la tabla de composición de abajo. |
+| Restricción a una recta | f multivariante | f es convexa si y solo si g(t) = f(x + tv) es convexa en t para todo x, v. |
 
-## Composition rules (preserving convexity)
+## Reglas de composición (que preservan la convexidad)
 
-| Operation | Result |
+| Operación | Resultado |
 |---|---|
-| f + g (both convex) | Convex |
-| c * f (c > 0, f convex) | Convex |
-| max(f, g) (both convex) | Convex |
-| f(Ax + b) where f is convex | Convex |
-| g(f(x)) where g is convex non-decreasing and f is convex | Convex |
-| g(f(x)) where g is convex non-increasing and f is concave | Convex |
-| sum of convex functions | Convex |
-| pointwise supremum of convex functions | Convex |
+| f + g (ambas convexas) | Convexa |
+| c * f (c > 0, f convexa) | Convexa |
+| max(f, g) (ambas convexas) | Convexa |
+| f(Ax + b) donde f es convexa | Convexa |
+| g(f(x)) donde g es convexa no decreciente y f es convexa | Convexa |
+| g(f(x)) donde g es convexa no creciente y f es cóncava | Convexa |
+| suma de funciones convexas | Convexa |
+| supremo puntual de funciones convexas | Convexa |
 
-## Common ML objectives: convex or not?
+## Objetivos comunes de ML: ¿convexos o no?
 
-| Objective | Convex? | Reason |
+| Objetivo | ¿Convexo? | Motivo |
 |---|---|---|
-| MSE: (1/n) sum(y - Xw)^2 | Yes | Quadratic in w, Hessian = (2/n) X^T X is PSD |
-| Logistic loss: sum(log(1 + exp(-y_i * w^T x_i))) | Yes | Sum of convex functions (log-sum-exp family) |
-| Hinge loss: sum(max(0, 1 - y_i * w^T x_i)) | Yes | Max of convex (linear) functions |
-| L2 regularization: lambda * \|\|w\|\|^2 | Yes | Quadratic, Hessian = 2*lambda*I |
-| L1 regularization: lambda * \|\|w\|\|_1 | Yes | Sum of absolute values (convex but not differentiable) |
-| Ridge regression: MSE + L2 | Yes | Sum of two convex functions |
-| LASSO: MSE + L1 | Yes | Sum of two convex functions |
-| Elastic net: MSE + L1 + L2 | Yes | Sum of convex functions |
-| SVM (primal): hinge + L2 | Yes | Sum of convex functions |
-| Cross-entropy with softmax | Yes (in logits) | Log-sum-exp is convex |
-| Neural network (any loss) | No | Nonlinear activations create non-convex composition |
-| k-means objective | No | Discrete assignment step |
-| Matrix factorization: \|\|X - UV^T\|\|^2 | No | Bilinear in U and V |
-| GAN loss | No | Minimax, non-convex in generator |
-| Contrastive loss (InfoNCE) | No | Log of ratio of exponentials with negative samples |
+| MSE: (1/n) sum(y - Xw)^2 | Sí | Cuadrático en w, el Hessiano = (2/n) X^T X es PSD |
+| Pérdida logística: sum(log(1 + exp(-y_i * w^T x_i))) | Sí | Suma de funciones convexas (familia log-sum-exp) |
+| Pérdida hinge: sum(max(0, 1 - y_i * w^T x_i)) | Sí | Máximo de funciones convexas (lineales) |
+| Regularización L2: lambda * \|\|w\|\|^2 | Sí | Cuadrática, Hessiano = 2*lambda*I |
+| Regularización L1: lambda * \|\|w\|\|_1 | Sí | Suma de valores absolutos (convexa pero no diferenciable) |
+| Regresión ridge: MSE + L2 | Sí | Suma de dos funciones convexas |
+| LASSO: MSE + L1 | Sí | Suma de dos funciones convexas |
+| Elastic net: MSE + L1 + L2 | Sí | Suma de funciones convexas |
+| SVM (primal): hinge + L2 | Sí | Suma de funciones convexas |
+| Entropía cruzada con softmax | Sí (en los logits) | Log-sum-exp es convexa |
+| Red neuronal (cualquier pérdida) | No | Las activaciones no lineales crean una composición no convexa |
+| Objetivo de k-means | No | Paso de asignación discreta |
+| Factorización de matrices: \|\|X - UV^T\|\|^2 | No | Bilineal en U y V |
+| Pérdida GAN | No | Minimax, no convexa en el generador |
+| Pérdida contrastiva (InfoNCE) | No | Logaritmo de un cociente de exponenciales con muestras negativas |
 
-## Solver selection based on convexity
+## Selección de solver según la convexidad
 
-| Problem type | Solver | Convergence guarantee |
+| Tipo de problema | Solver | Garantía de convergencia |
 |---|---|---|
-| Convex, smooth, unconstrained | Gradient descent | O(1/k) to global minimum |
-| Convex, smooth, unconstrained | L-BFGS | Superlinear to global minimum |
-| Convex, smooth, unconstrained | Newton's method | Quadratic near minimum (if Hessian tractable) |
-| Convex, smooth, constrained | Interior point method | Polynomial time |
-| Convex, non-smooth (L1) | Proximal gradient / ISTA | O(1/k) to global minimum |
-| Convex, non-smooth (L1) | ADMM | Flexible, handles constraints |
-| Convex, quadratic | Conjugate gradient | Exact in n steps |
-| Non-convex, smooth | SGD / Adam | Converges to local minimum |
-| Non-convex, smooth | SGD + restarts | Better local minimum on average |
-| Non-convex, smooth | Overparameterize + SGD | Flat minima, good generalization |
+| Convexo, suave, sin restricciones | Descenso de gradiente | O(1/k) al mínimo global |
+| Convexo, suave, sin restricciones | L-BFGS | Superlineal al mínimo global |
+| Convexo, suave, sin restricciones | Método de Newton | Cuadrática cerca del mínimo (si el Hessiano es tratable) |
+| Convexo, suave, con restricciones | Método de punto interior | Tiempo polinómico |
+| Convexo, no suave (L1) | Gradiente proximal / ISTA | O(1/k) al mínimo global |
+| Convexo, no suave (L1) | ADMM | Flexible, gestiona restricciones |
+| Convexo, cuadrático | Gradiente conjugado | Exacto en n pasos |
+| No convexo, suave | SGD / Adam | Converge a un mínimo local |
+| No convexo, suave | SGD + reinicios | Mejor mínimo local de media |
+| No convexo, suave | Sobraparametrización + SGD | Mínimos planos, buena generalización |
 
-## Common mistakes
+## Errores comunes
 
-- Assuming a problem is convex because the loss function is convex. The loss must be convex in the parameters you are optimizing. Cross-entropy is convex in the logits, but the full neural network mapping from inputs to logits is non-convex.
-- Using Newton's method on a non-convex problem. The Hessian may have negative eigenvalues, causing Newton to move toward saddle points or maxima instead of minima.
-- Forgetting that L1 regularization makes the objective non-differentiable at zero. Standard gradient descent does not work well. Use proximal gradient descent or subgradient methods.
-- Squaring the condition number by forming A^T A. If you need to solve a least-squares problem and A is ill-conditioned, use QR or SVD instead of the normal equations.
-- Declaring a problem non-convex without checking. Many ML problems (linear models, SVMs, logistic regression) are convex and benefit from stronger solvers.
+- Suponer que un problema es convexo porque la función de pérdida es convexa. La pérdida debe ser convexa en los parámetros que optimizas. La entropía cruzada es convexa en los logits, pero el mapeo completo de la red neuronal de entradas a logits es no convexo.
+- Usar el método de Newton en un problema no convexo. El Hessiano puede tener autovalores negativos, lo que hace que Newton se mueva hacia puntos de silla o máximos en lugar de mínimos.
+- Olvidar que la regularización L1 hace el objetivo no diferenciable en cero. El descenso de gradiente estándar no funciona bien. Usa descenso de gradiente proximal o métodos de subgradiente.
+- Elevar al cuadrado el número de condición al formar A^T A. Si necesitas resolver un problema de mínimos cuadrados y A está mal condicionada, usa QR o SVD en lugar de las ecuaciones normales.
+- Declarar un problema no convexo sin comprobarlo. Muchos problemas de ML (modelos lineales, SVM, regresión logística) son convexos y se benefician de solvers más potentes.
 
-## Quick test: is my problem convex?
+## Prueba rápida: ¿es convexo mi problema?
 
 ```
 1. Write out the objective: minimize f(w) subject to constraints

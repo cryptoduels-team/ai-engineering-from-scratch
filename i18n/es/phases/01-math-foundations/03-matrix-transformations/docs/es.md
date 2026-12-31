@@ -28,16 +28,16 @@ Toda transformación lineal en 2D puede escribirse como una matriz 2x2. La matri
 
 ```mermaid
 graph LR
-    subgraph Before["Standard Basis"]
-        e1["e1 = [1, 0] (along x)"]
-        e2["e2 = [0, 1] (along y)"]
+    subgraph Before["Base estándar"]
+        e1["e1 = [1, 0] (sobre x)"]
+        e2["e2 = [0, 1] (sobre y)"]
     end
-    subgraph Transform["Matrix M"]
-        M["M = columns are new basis vectors"]
+    subgraph Transform["Matriz M"]
+        M["M = sus columnas son los nuevos vectores de la base"]
     end
-    subgraph After["After Transformation M"]
-        e1p["e1' = new x-basis"]
-        e2p["e2' = new y-basis"]
+    subgraph After["Después de la transformación M"]
+        e1p["e1' = nueva base x"]
+        e2p["e2' = nueva base y"]
     end
     e1 --> M --> e1p
     e2 --> M --> e2p
@@ -49,14 +49,14 @@ Una rotación 2D por un ángulo $\theta$ mantiene intactas las distancias y los 
 
 ```mermaid
 graph LR
-    subgraph Before["Before Rotation"]
+    subgraph Before["Antes de rotar"]
         A["A(2, 1)"]
         B["B(0, 2)"]
     end
-    subgraph Rot["Rotate 45 degrees"]
+    subgraph Rot["Rotar 45 grados"]
         R["R(θ) = [[cos θ, -sin θ], [sin θ, cos θ]]"]
     end
-    subgraph After["After Rotation"]
+    subgraph After["Después de rotar"]
         Ap["A'(0.71, 2.12)"]
         Bp["B'(-1.41, 1.41)"]
     end
@@ -68,9 +68,9 @@ En 3D, rotas alrededor de un eje. Cada eje tiene su propia matriz de rotación:
 
 ```math
 \begin{aligned}
-R_z(\theta) &= \begin{bmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{bmatrix} \quad \text{Rotate around z-axis (x-y plane spins, z stays)} \\[6pt]
-R_x(\theta) &= \begin{bmatrix} 1 & 0 & 0 \\ 0 & \cos\theta & -\sin\theta \\ 0 & \sin\theta & \cos\theta \end{bmatrix} \quad \text{Rotate around x-axis (y-z plane spins, x stays)} \\[6pt]
-R_y(\theta) &= \begin{bmatrix} \cos\theta & 0 & \sin\theta \\ 0 & 1 & 0 \\ -\sin\theta & 0 & \cos\theta \end{bmatrix} \quad \text{Rotate around y-axis (x-z plane spins, y stays)}
+R_z(\theta) &= \begin{bmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{bmatrix} \quad \text{Rotación en torno al eje z (el plano x-y gira, z permanece)} \\[6pt]
+R_x(\theta) &= \begin{bmatrix} 1 & 0 & 0 \\ 0 & \cos\theta & -\sin\theta \\ 0 & \sin\theta & \cos\theta \end{bmatrix} \quad \text{Rotación en torno al eje x (el plano y-z gira, x permanece)} \\[6pt]
+R_y(\theta) &= \begin{bmatrix} \cos\theta & 0 & \sin\theta \\ 0 & 1 & 0 \\ -\sin\theta & 0 & \cos\theta \end{bmatrix} \quad \text{Rotación en torno al eje y (el plano x-z gira, y permanece)}
 \end{aligned}
 ```
 
@@ -80,14 +80,14 @@ El escalado estira o comprime a lo largo de cada eje de forma independiente.
 
 ```mermaid
 graph LR
-    subgraph Before["Before Scaling"]
+    subgraph Before["Antes de escalar"]
         A["A(2, 1)"]
         B["B(0, 2)"]
     end
-    subgraph Scale["Scale sx=2, sy=0.5"]
+    subgraph Scale["Escalar sx=2, sy=0.5"]
         S["S = [[2, 0], [0, 0.5]]"]
     end
-    subgraph After["After Scaling"]
+    subgraph After["Después de escalar"]
         Ap["A'(4, 0.5)"]
         Bp["B'(0, 1)"]
     end
@@ -101,16 +101,16 @@ El cizallamiento inclina un eje mientras mantiene fijo el otro. Convierte rectá
 
 ```mermaid
 graph LR
-    subgraph Before["Before Shear"]
+    subgraph Before["Antes de cisallar"]
         A["A(1, 0)"]
         B["B(0, 1)"]
     end
-    subgraph Shear["Shear in x, k=1"]
+    subgraph Shear["Cizallamiento en x, k=1"]
         Sh["Shx = [[1, k], [0, 1]]"]
     end
-    subgraph After["After Shear"]
-        Ap["A(1, 0) unchanged"]
-        Bp["B'(1, 1) shifted"]
+    subgraph After["Después de cisallar"]
+        Ap["A(1, 0) sin cambio"]
+        Bp["B'(1, 1) desplazado"]
     end
     A --> Sh --> Ap
     B --> Sh --> Bp
@@ -126,13 +126,13 @@ La reflexión refleja los puntos respecto a un eje o una línea.
 
 ```mermaid
 graph LR
-    subgraph Before["Before Reflection"]
+    subgraph Before["Antes de reflejar"]
         A["A(2, 1)"]
     end
-    subgraph Reflect["Reflect across y-axis"]
+    subgraph Reflect["Reflejar sobre el eje y"]
         R["[[-1, 0], [0, 1]]"]
     end
-    subgraph After["After Reflection"]
+    subgraph After["Después de reflejar"]
         Ap["A'(-2, 1)"]
     end
     A --> R --> Ap
@@ -148,8 +148,8 @@ Aplicar la transformación A y luego B es lo mismo que multiplicar sus matrices:
 
 ```mermaid
 graph LR
-    subgraph Path1["Rotate 90 then Scale (2, 0.5)"]
-        P1["(1, 0)"] -->|"Rotate 90"| P2["(0, 1)"] -->|"Scale"| P3["(0, 0.5)"]
+    subgraph Path1["Rotar 90 y luego escalar (2, 0.5)"]
+        P1["(1, 0)"] -->|"Rotar 90"| P2["(0, 1)"] -->|"Escalar"| P3["(0, 0.5)"]
     end
 ```
 
@@ -157,8 +157,8 @@ Compuesta: `S @ R = [[0, -2], [0.5, 0]]`
 
 ```mermaid
 graph LR
-    subgraph Path2["Scale (2, 0.5) then Rotate 90"]
-        Q1["(1, 0)"] -->|"Scale"| Q2["(2, 0)"] -->|"Rotate 90"| Q3["(0, 2)"]
+    subgraph Path2["Escalar (2, 0.5) y luego rotar 90"]
+        Q1["(1, 0)"] -->|"Escalar"| Q2["(2, 0)"] -->|"Rotar 90"| Q3["(0, 2)"]
     end
 ```
 
@@ -173,17 +173,17 @@ La mayoría de los vectores cambian de dirección cuando una matriz actúa sobre
 ```
 A @ v = lambda * v
 
-v is the eigenvector (direction that survives)
-lambda is the eigenvalue (how much it stretches)
+v es el vector propio (la dirección que sobrevive)
+lambda es el valor propio (cuánto estira)
 
-Example: A = | 2  1 |
+Ejemplo: A = | 2  1 |
              | 1  2 |
 
-Eigenvector [1, 1] with eigenvalue 3:
-  A @ [1,1] = [3, 3] = 3 * [1, 1]     (same direction, scaled by 3)
+Vector propio [1, 1] con valor propio 3:
+  A @ [1,1] = [3, 3] = 3 * [1, 1]     (misma dirección, escalado por 3)
 
-Eigenvector [1, -1] with eigenvalue 1:
-  A @ [1,-1] = [1, -1] = 1 * [1, -1]  (same direction, unchanged)
+Vector propio [1, -1] con valor propio 1:
+  A @ [1,-1] = [1, -1] = 1 * [1, -1]  (misma dirección, sin cambios)
 ```
 
 La matriz estira el espacio 3 veces a lo largo de [1, 1] y deja [1, -1] sin cambios. Toda otra dirección es una mezcla de estas dos.
@@ -195,11 +195,11 @@ Si una matriz tiene $n$ vectores propios linealmente independientes, puede desco
 ```
 A = V @ D @ V^(-1)
 
-V = matrix whose columns are eigenvectors
-D = diagonal matrix of eigenvalues
-V^(-1) = inverse of V
+V = matriz cuyas columnas son vectores propios
+D = matriz diagonal de valores propios
+V^(-1) = inversa de V
 
-This says: rotate into eigenvector coordinates, scale along each axis, rotate back.
+Esto dice: rota a las coordenadas de los vectores propios, escala en cada eje, rota de vuelta.
 ```
 
 ### Por qué importan los valores propios
@@ -215,15 +215,15 @@ This says: rotate into eigenvector coordinates, scale along each axis, rotate ba
 El determinante de una matriz de transformación te indica cuánto escala el área (2D) o el volumen (3D).
 
 ```
-det = 1:   area preserved (rotation)
-det = 2:   area doubled
-det = 0:   space crushed to lower dimension (singular)
-det = -1:  area preserved but orientation flipped (reflection)
+det = 1:   área preservada (rotación)
+det = 2:   área duplicada
+det = 0:   espacio aplastado a una dimensión menor (singular)
+det = -1:  área preservada pero orientación invertida (reflexión)
 
-| det(Rotation) | = 1        (always)
+| det(Rotation) | = 1        (siempre)
 | det(Scale sx, sy) | = sx * sy
-| det(Shear) | = 1           (area preserved)
-| det(Reflection) | = -1     (orientation flipped)
+| det(Shear) | = 1           (área preservada)
+| det(Reflection) | = -1     (orientación invertida)
 ```
 
 ```figure
@@ -441,7 +441,7 @@ Esta lección construye la base geométrica para el PCA (Fase 2) y el análisis 
 
 **Ejercicio 1.** Aplica `rotation_2d`, `scaling_2d` y `shearing_2d` a cada esquina con `mat_vec_mul`. Para la rotación, calcula las 4 longitudes de los lados y las 2 diagonales antes y después; cada una debe permanecer igual.
 
-**Ejercicio 2.** Escribe la ecuación característica $\lambda^2 - (\text{trace})\lambda + \det = 0$ y resuélvela. Comprueba que tus dos valores suman la traza (7) y que su producto es el determinante (10); luego compara con `eigenvalues_2x2` y `np.linalg.eigvals`.
+**Ejercicio 2.** Escribe la ecuación característica $\lambda^2 - (\text{traza})\lambda + \det = 0$ y resuélvela. Comprueba que tus dos valores suman la traza (7) y que su producto es el determinante (10); luego compara con `eigenvalues_2x2` y `np.linalg.eigvals`.
 
 **Ejercicio 3.** Construye las tres matrices, con `shearing_2d(0.3, 0)` para la cizalla, multiplícalas con `mat_mul` en el orden de aplicación y aplica el resultado a 8 puntos $(\cos\theta, \sin\theta)$. La rotación tiene determinante 1 y la cizalla tiene determinante 1, por lo que `det_2x2` de la composición debe ser igual a $1.5 \times 0.8 = 1.2$.
 

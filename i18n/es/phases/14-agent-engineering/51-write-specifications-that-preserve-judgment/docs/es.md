@@ -37,13 +37,13 @@ El punto medio útil es un contrato ejecutable:
 
 ```mermaid
 flowchart LR
-  D[Decision] --> C{Consequence and reversibility}
-  C -->|High consequence| L[Locked]
-  C -->|Known safe range| B[Bounded]
-  C -->|Cheap and reversible| A[Delegated]
-  L --> H[Human checkpoint]
-  B --> P[Agent proposes within limits]
-  A --> I[Agent implements and proves]
+  D[Decisión] --> C{Consecuencia y reversibilidad}
+  C -->|Impacto alto| L[Bloqueado]
+  C -->|Rango seguro conocido| B[Acotado]
+  C -->|Barato y reversible| A[Delegado]
+  L --> H[Punto de control humano]
+  B --> P[El agente propone dentro de los límites]
+  A --> I[El agente implementa y prueba]
 ```
 
 ## Especifica el comportamiento mediante ejemplos

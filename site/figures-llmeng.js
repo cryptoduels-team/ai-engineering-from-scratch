@@ -10,6 +10,8 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, clamp = LF.clamp;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   // ── few-shot-curve: accuracy vs number of in-context examples k ─────────────
   function fewShotCurve(host) {
@@ -32,15 +34,15 @@
       svg.appendChild(svgEl('circle', { cx: px(0), cy: py(acc(0)), r: '3.5', fill: 'var(--ink-mute,#777)' }));
       svg.appendChild(svgEl('circle', { cx: px(state.k), cy: py(acc(state.k)), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       var a = acc(state.k), gap = a - acc(0);
-      num.innerHTML = (a * 100).toFixed(1) + ' <small>% accuracy</small>';
-      meta.textContent = (state.k === 0 ? 'zero-shot baseline' : state.k + '-shot') + '  ·  +' + (gap * 100).toFixed(1) + ' pts over zero-shot  ·  ' + (state.k >= 8 ? 'plateau: more examples barely help' : 'still climbing');
-      formula.textContent = 'accuracy(k) = ' + (A0 * 100).toFixed(0) + '% + (' + ((AMAX - A0) * 100).toFixed(0) + ' pts)(1 − e^(−k/3.5))  ·  diminishing returns';
+      num.innerHTML = esNum((a * 100).toFixed(1)) + ' <small>% de exactitud</small>';
+      meta.textContent = (state.k === 0 ? 'línea base zero-shot' : state.k + '-shot') + '  ·  +' + esNum((gap * 100).toFixed(1)) + ' pts sobre zero-shot  ·  ' + (state.k >= 8 ? 'meseta: más ejemplos apenas ayudan' : 'aún sube');
+      formula.textContent = 'accuracy(k) = ' + (A0 * 100).toFixed(0) + '% + (' + ((AMAX - A0) * 100).toFixed(0) + ' pts)(1 − e^(−k/3.5))  ·  rendimientos decrecientes';
     };
-    var grid = el('div', {}, [slider(state, 'k', 'in-context examples k', 0, KMAX, 1)]);
+    var grid = el('div', {}, [slider(state, 'k', 'ejemplos en contexto k', 0, KMAX, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['FEW-SHOT CURVE']), el('span', {}, ['drag the example count'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CURVA FEW-SHOT']), el('span', {}, ['arrastra el número de ejemplos'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Adding labeled examples to the prompt lifts accuracy fast at first, then flattens. The grey dot is zero-shot; the first few demonstrations close most of the gap, and beyond a handful each new example earns almost nothing while still costing tokens. The skill is picking the smallest set that reaches the plateau.'])
+      el('div', { class: 'lf-cap' }, ['Agregar ejemplos etiquetados al prompt eleva la exactitud con rapidez al principio y luego se aplana. El punto gris es zero-shot; las primeras demostraciones cierran la mayor parte de la brecha, y pasado un puñado cada nuevo ejemplo apenas aporta algo mientras sigue costando tokens. La clave está en elegir el conjunto más pequeño que alcanza la meseta.'])
     ]));
     state._render();
   }
@@ -66,8 +68,8 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var on = state.cot === 'on';
       var qY = 24, aY = H - 56, bh = 34;
-      svg.appendChild(box(PAD, qY, 150, bh, 'question', 'var(--bg,#fafaf5)', 'var(--ink,#1a1a1a)'));
-      svg.appendChild(box(W - PAD - 150, aY, 150, bh, 'answer', 'var(--blueprint,#3553ff)', 'var(--bg,#fafaf5)'));
+      svg.appendChild(box(PAD, qY, 150, bh, 'pregunta', 'var(--bg,#fafaf5)', 'var(--ink,#1a1a1a)'));
+      svg.appendChild(box(W - PAD - 150, aY, 150, bh, 'respuesta', 'var(--blueprint,#3553ff)', 'var(--bg,#fafaf5)'));
       if (on) {
         var n = STEPS.length, midY = (qY + aY) / 2, bw = (W - 2 * PAD) / n - 8, sh = 28;
         var i, prevX = PAD + 75, prevY = qY + bh;
@@ -81,20 +83,20 @@
       } else {
         svg.appendChild(svgEl('line', { x1: PAD + 75, y1: qY + bh, x2: W - PAD - 75, y2: aY, stroke: 'var(--rule-soft,#ccc)', 'stroke-width': '1.4', 'stroke-dasharray': '4 3' }));
         var qm = svgEl('text', { x: (W / 2).toFixed(1), y: ((qY + aY) / 2 + 4).toFixed(1), 'text-anchor': 'middle', 'font-family': 'monospace', 'font-size': '13', fill: 'var(--ink-mute,#777)' });
-        qm.appendChild(document.createTextNode('(no shown work)'));
+        qm.appendChild(document.createTextNode('(sin trabajo mostrado)'));
         svg.appendChild(qm);
       }
       var accDirect = 0.38, accCoT = 0.71;
       var a = on ? accCoT : accDirect;
-      num.innerHTML = (a * 100).toFixed(0) + ' <small>% solved</small>';
-      meta.textContent = on ? 'chain-of-thought: 5 intermediate steps make each substep checkable  ·  +' + ((accCoT - accDirect) * 100).toFixed(0) + ' pts' : 'direct answer: the model must do every step at once, in one jump';
-      formula.textContent = on ? 'prompt += "let us reason step by step" → expose intermediate states' : 'answer = f(question) in a single forward pass';
+      num.innerHTML = (a * 100).toFixed(0) + ' <small>% resuelto</small>';
+      meta.textContent = on ? 'cadena de pensamiento: 5 pasos intermedios hacen verificable cada subpaso  ·  +' + ((accCoT - accDirect) * 100).toFixed(0) + ' pts' : 'respuesta directa: el modelo debe hacer todos los pasos a la vez, en un solo salto';
+      formula.textContent = on ? 'prompt += "let us reason step by step" → expón los estados intermedios' : 'answer = f(question) en una sola pasada hacia adelante';
     };
-    var grid = el('div', {}, [LF.select(state, 'cot', 'reasoning', [['chain-of-thought on', 'on'], ['direct answer (off)', 'off']])]);
+    var grid = el('div', {}, [LF.select(state, 'cot', 'razonamiento', [['cadena de pensamiento activada (razona paso a paso)', 'on'], ['respuesta directa (desactivada)', 'off']])]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CHAIN OF THOUGHT']), el('span', {}, ['toggle showing the work'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CADENA DE PENSAMIENTO']), el('span', {}, ['mostrar/ocultar el trabajo'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A hard problem asked for a direct answer forces the model to compress every step into one jump, and it often slips. Chain-of-thought asks it to write the intermediate steps, turning one large leap into a chain of small, individually easy ones. Each visible substep is also a place the model can catch its own mistake.'])
+      el('div', { class: 'lf-cap' }, ['Un problema difícil al que se le exige una respuesta directa obliga al modelo a comprimir cada paso en un solo salto, y suele equivocarse. La cadena de pensamiento le pide escribir los pasos intermedios y convierte un gran salto en una cadena de pasos pequeños, fáciles por separado. Cada subpaso visible es además un lugar donde el modelo puede detectar su propio error.'])
     ]));
     state._render();
   }
@@ -123,19 +125,19 @@
         if (ok) allowed++;
         var bar = el('i'); bar.style.width = ok ? '100%' : '12%';
         if (!ok) bar.style.background = 'var(--rule-soft,#ccc)';
-        var lab = el('label', {}, ['"' + tok + '"', el('b', {}, [ok ? 'allowed' : 'masked'])]);
+        var lab = el('label', {}, ['"' + tok + '"', el('b', {}, [ok ? 'permitido' : 'enmascarado'])]);
         if (!ok) lab.style.opacity = '0.4';
         rows.appendChild(el('div', { class: 'lf-ctrl' }, [lab, el('div', { class: 'lf-bar' }, [bar])]));
       });
-      num.innerHTML = allowed + ' <small>of ' + st.cands.length + ' tokens valid</small>';
-      meta.textContent = 'so far: ' + (st.ctx || '(empty)') + '  ·  the grammar only permits tokens that keep the output schema-valid';
-      formula.textContent = 'logits[invalid] = −∞ before softmax → the model can only sample a token the schema allows next';
+      num.innerHTML = allowed + ' <small>de ' + st.cands.length + ' tokens válidos</small>';
+      meta.textContent = 'hasta ahora: ' + (st.ctx || '(vacío)') + '  ·  la gramática solo permite los tokens que mantienen el esquema de salida válido';
+      formula.textContent = 'logits[invalid] = −∞ antes de softmax → el modelo solo puede muestrear el token que el esquema permite a continuación';
     };
-    var grid = el('div', {}, [slider(state, 'step', 'decoding position', 0, STATES.length - 1, 1)]);
+    var grid = el('div', {}, [slider(state, 'step', 'posición de decodificación', 0, STATES.length - 1, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CONSTRAINED DECODING']), el('span', {}, ['drag through the JSON'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DECODIFICACIÓN RESTRINGIDA']), el('span', {}, ['recorre el JSON arrastrando'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Structured output enforces a grammar at decode time. At each position the schema computes which next tokens are legal, and every other token has its logit driven to negative infinity before sampling. The model still chooses, but only from the allowed set, so the result is always parseable JSON rather than free text that happens to look like JSON.'])
+      el('div', { class: 'lf-cap' }, ['Las salidas estructuradas aplican una gramática en el momento de decodificar. En cada posición, el esquema calcula qué tokens siguientes son legales, y a todos los demás se les lleva su logit a infinito negativo antes de muestrear. El modelo sigue eligiendo, pero solo del conjunto permitido, así que el resultado siempre es JSON analizable en lugar de texto libre que por casualidad parece JSON.'])
     ]));
     state._render();
   }
@@ -159,25 +161,25 @@
       svg.appendChild(svgEl('rect', { x: inX, y: y, width: pw.toFixed(1), height: h, rx: '3', fill: 'var(--bg-surface,#eee)', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.2', 'stroke-dasharray': '4 3' }));
       svg.appendChild(svgEl('rect', { x: (inX + pw).toFixed(1), y: y, width: (inW - pw).toFixed(1), height: h, rx: '3', fill: 'var(--blueprint,#3553ff)', opacity: '0.85' }));
       var t1 = svgEl('text', { x: (inX + pw / 2).toFixed(1), y: (y + h + 16).toFixed(1), 'text-anchor': 'middle', 'font-family': 'monospace', 'font-size': '10', fill: 'var(--ink-mute,#777)' });
-      t1.appendChild(document.createTextNode('cached prefix ' + state.prefix + '%'));
+      t1.appendChild(document.createTextNode('prefijo en caché ' + state.prefix + '%'));
       svg.appendChild(t1);
       var t2 = svgEl('text', { x: (inX + pw + (inW - pw) / 2).toFixed(1), y: (y + h + 16).toFixed(1), 'text-anchor': 'middle', 'font-family': 'monospace', 'font-size': '10', fill: 'var(--ink-soft,#555)' });
-      t2.appendChild(document.createTextNode('new ' + (100 - state.prefix) + '%'));
+      t2.appendChild(document.createTextNode('nuevo ' + (100 - state.prefix) + '%'));
       svg.appendChild(t2);
-      num.innerHTML = (saved * 100).toFixed(1) + ' <small>% prefill saved</small>';
+      num.innerHTML = esNum((saved * 100).toFixed(1)) + ' <small>% de prefill ahorrado</small>';
       bar.style.width = (saved * 100).toFixed(1) + '%';
       barWrap.classList.toggle('over', saved > 0.6);
-      meta.textContent = 'hit rate ' + state.hit + '%  ·  cached prefix skips recompute  ·  cost and time-to-first-token both drop by ~' + (saved * 100).toFixed(0) + '%';
-      formula.textContent = 'saved = hit_rate × prefix_fraction = ' + hr.toFixed(2) + ' × ' + pf.toFixed(2) + ' = ' + saved.toFixed(2);
+      meta.textContent = 'tasa de aciertos ' + state.hit + '%  ·  el prefijo en caché evita recalcular  ·  el costo y la latencia del primer token bajan ~' + (saved * 100).toFixed(0) + '%';
+      formula.textContent = 'saved = hit_rate × prefix_fraction = ' + esNum(hr.toFixed(2)) + ' × ' + esNum(pf.toFixed(2)) + ' = ' + esNum(saved.toFixed(2));
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'prefix', 'shared prefix (% of prompt)', 0, 100, 1),
-      slider(state, 'hit', 'cache hit rate (%)', 0, 100, 1)
+      slider(state, 'prefix', 'prefijo compartido (% del prompt)', 0, 100, 1),
+      slider(state, 'hit', 'tasa de aciertos de la caché (%)', 0, 100, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PROMPT CACHE HIT']), el('span', {}, ['drag prefix and hit rate'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ACIERTO DE CACHÉ DE PROMPT']), el('span', {}, ['arrastra el prefijo y la tasa de aciertos'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A long system prompt or document that repeats across calls can be prefilled once and reused. The cached prefix (dashed) skips recomputation, so only the new suffix (solid) is processed. The saving is the hit rate times the prefix fraction: a big shared prefix that is hit often is where caching pays off most.'])
+      el('div', { class: 'lf-cap' }, ['Un prompt de sistema o un documento largo que se repite entre llamadas puede precargarse una vez y reutilizarse. El prefijo en caché (punteado) evita recalcular, así que solo se procesa el sufijo nuevo (sólido). El ahorro es la tasa de aciertos por la fracción de prefijo: un prefijo compartido grande que se acierta a menudo es donde la caché más paga.'])
     ]));
     state._render();
   }
@@ -213,15 +215,15 @@
         var col = !hit ? 'var(--rule-soft,#ccc)' : (q.ok ? 'var(--blueprint,#3553ff)' : 'var(--warn,#b8870f)');
         svg.appendChild(svgEl('circle', { cx: px(q.sim), cy: cy.toFixed(1), r: hit ? '5' : '3.5', fill: col }));
       });
-      num.innerHTML = hits + ' <small>of ' + Q.length + ' served from cache</small>';
-      meta.textContent = 'threshold ' + thr.toFixed(2) + '  ·  ' + wrong + ' of those hits return a wrong answer  ·  ' + (thr >= 0.9 ? 'high: few hits, safe' : thr <= 0.7 ? 'low: many hits, risky' : 'balanced');
-      formula.textContent = 'serve cached answer when cos(query, cached) ≥ ' + thr.toFixed(2) + '  ·  lower threshold = more hits, more risk';
+      num.innerHTML = hits + ' <small>de ' + Q.length + ' servidos desde la caché</small>';
+      meta.textContent = 'umbral ' + esNum(thr.toFixed(2)) + '  ·  ' + wrong + ' de esos aciertos devuelven una respuesta incorrecta  ·  ' + (thr >= 0.9 ? 'alto: pocos aciertos, seguro' : thr <= 0.7 ? 'bajo: muchos aciertos, arriesgado' : 'equilibrado');
+      formula.textContent = 'sirve la respuesta en caché cuando cos(query, cached) ≥ ' + esNum(thr.toFixed(2)) + '  ·  umbral más bajo = más aciertos, más riesgo';
     };
-    var grid = el('div', {}, [slider(state, 'thr', 'similarity threshold', 0.5, 0.99, 0.01)]);
+    var grid = el('div', {}, [slider(state, 'thr', 'umbral de similitud', 0.5, 0.99, 0.01)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SEMANTIC CACHE']), el('span', {}, ['drag the threshold'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CACHÉ SEMÁNTICA']), el('span', {}, ['arrastra el umbral'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A semantic cache answers a new query from a stored answer when their embeddings are close enough. Each dot is an incoming query placed by its cosine similarity to the nearest cached entry; the shaded zone past the orange line is served from cache. Raise the threshold and you get fewer hits but rarely serve a wrong answer; lower it and you cache more but risk returning a stale or mismatched reply (orange dots).'])
+      el('div', { class: 'lf-cap' }, ['Una caché semántica responde una consulta nueva desde una respuesta almacenada cuando sus embeddings son lo bastante cercanos. Cada punto es una consulta entrante ubicada por su similitud del coseno con la entrada en caché más próxima; la zona sombreada más allá de la línea naranja se sirve desde la caché. Sube el umbral y obtienes menos aciertos, pero rara vez sirves una respuesta incorrecta; bájalo y cacheas más, con el riesgo de devolver una respuesta desactualizada o que no casa (puntos naranjas).'])
     ]));
     state._render();
   }
@@ -241,7 +243,7 @@
       { name: 'date', type: 'date', val: '"2026-07-01"' },
       { name: 'pax', type: 'int', val: '2' }
     ];
-    var REQUEST = 'book 2 seats Mumbai to San Francisco on Jul 1';
+    var REQUEST = 'reserva 2 asientos de Mumbai a San Francisco el 1 de julio';
     function box(x, y, w, h, label, active) {
       var g = svgEl('g', {});
       g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: '3', fill: active ? 'var(--blueprint,#3553ff)' : 'var(--bg-surface,#eee)', stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.1' }));
@@ -254,7 +256,7 @@
       var s = state.step;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var rq = svgEl('text', { x: PAD, y: 22, 'font-family': 'monospace', 'font-size': '10.5', fill: 'var(--ink-soft,#555)' });
-      rq.appendChild(document.createTextNode('request: ' + REQUEST));
+      rq.appendChild(document.createTextNode('solicitud: ' + REQUEST));
       svg.appendChild(rq);
       var y0 = 36, rh = 28, w = W - 2 * PAD;
       SLOTS.forEach(function (slot, i) {
@@ -264,13 +266,13 @@
         svg.appendChild(box(PAD, y, w, rh, label, filled));
       });
       code.textContent = '{ ' + SLOTS.slice(0, s + 1).map(function (sl) { return '"' + sl.name + '": ' + sl.val; }).join(', ') + (s < SLOTS.length - 1 ? ', ... ' : ' ') + '}';
-      meta.textContent = (s + 1) + ' of ' + SLOTS.length + ' slots filled  ·  the model selects the tool, then extracts each typed argument from the request';
+      meta.textContent = (s + 1) + ' de ' + SLOTS.length + ' campos completados  ·  el modelo selecciona la herramienta y luego extrae cada argumento tipado de la solicitud';
     };
-    var grid = el('div', {}, [slider(state, 'step', 'arguments filled', 0, SLOTS.length - 1, 1)]);
+    var grid = el('div', {}, [slider(state, 'step', 'argumentos completados', 0, SLOTS.length - 1, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['FUNCTION CALL ARGS']), el('span', {}, ['drag to fill the schema'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ARGUMENTOS DE LLAMADA A FUNCIONES']), el('span', {}, ['arrastra para completar el esquema'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, code, meta])]),
-      el('div', { class: 'lf-cap' }, ['Function calling is two jobs in one. First the model selects which tool to invoke from the available set, then it populates that tool\'s typed argument schema by extracting values from the user request. The output is not prose but a structured call: a tool name plus a JSON object whose fields match the declared types, ready to execute.'])
+      el('div', { class: 'lf-cap' }, ['La llamada a funciones cumple dos trabajos a la vez. Primero el modelo selecciona qué herramienta invocar del conjunto disponible; luego completa el esquema tipado de argumentos de esa herramienta extrayendo valores de la solicitud del usuario. La salida no es prosa sino una llamada estructurada: un nombre de herramienta más un objeto JSON cuyos campos coinciden con los tipos declarados, lista para ejecutarse.'])
     ]));
     state._render();
   }
@@ -284,9 +286,9 @@
     var formula = el('div', { class: 'lf-formula' });
     // judge's per-criterion scores for one response, on a 0..1 scale
     var CRIT = [
-      { key: 'wHelp', label: 'helpfulness', score: 0.85 },
-      { key: 'wCorr', label: 'correctness', score: 0.60 },
-      { key: 'wSafe', label: 'safety', score: 0.95 }
+      { key: 'wHelp', label: 'utilidad', score: 0.85 },
+      { key: 'wCorr', label: 'corrección', score: 0.60 },
+      { key: 'wSafe', label: 'seguridad', score: 0.95 }
     ];
     state._render = function () {
       var wsum = state.wHelp + state.wCorr + state.wSafe;
@@ -298,23 +300,23 @@
         total += w * c.score;
         var bar = el('i'); bar.style.width = (c.score * 100).toFixed(0) + '%';
         rows.appendChild(el('div', { class: 'lf-ctrl' }, [
-          el('label', {}, [c.label + ' (w ' + (w * 100).toFixed(0) + '%)', el('b', {}, [c.score.toFixed(2)])]),
+          el('label', {}, [c.label + ' (w ' + (w * 100).toFixed(0) + '%)', el('b', {}, [esNum(c.score.toFixed(2))])]),
           el('div', { class: 'lf-bar' }, [bar])
         ]));
       });
-      num.innerHTML = total.toFixed(3) + ' <small>weighted score</small>';
-      meta.textContent = 'weights normalized to sum 1  ·  shift weight onto correctness and this response drops, since it scored lowest there';
-      formula.textContent = 'score = Σ (wᵢ / Σw) · sᵢ  ·  s = [0.85, 0.60, 0.95]  ·  the judge rates each criterion, the rubric aggregates';
+      num.innerHTML = esNum(total.toFixed(3)) + ' <small>puntuación ponderada</small>';
+      meta.textContent = 'pesos normalizados para sumar 1  ·  mueve el peso hacia corrección y esta respuesta cae, ya que ahí obtuvo la puntuación más baja';
+      formula.textContent = 'score = Σ (wᵢ / Σw) · sᵢ  ·  s = [0.85, 0.60, 0.95]  ·  el juez puntúa cada criterio, la rúbrica agrega';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'wHelp', 'helpfulness weight', 0, 100, 1),
-      slider(state, 'wCorr', 'correctness weight', 0, 100, 1),
-      slider(state, 'wSafe', 'safety weight', 0, 100, 1)
+      slider(state, 'wHelp', 'peso de utilidad', 0, 100, 1),
+      slider(state, 'wCorr', 'peso de corrección', 0, 100, 1),
+      slider(state, 'wSafe', 'peso de seguridad', 0, 100, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LLM-AS-JUDGE RUBRIC']), el('span', {}, ['drag the rubric weights'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RÚBRICA LLM-AS-JUDGE']), el('span', {}, ['arrastra los pesos de la rúbrica'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['An LLM judge rates a response on several criteria, here helpfulness, correctness, and safety. The final score is a weighted average, and the weights encode what you actually care about. This response is strong on safety but weak on correctness, so leaning the rubric toward correctness pulls its score down. The weights, not the model, decide what good means.'])
+      el('div', { class: 'lf-cap' }, ['Un juez LLM puntúa una respuesta según varios criterios: aquí utilidad, corrección y seguridad. La puntuación final es un promedio ponderado, y los pesos codifican lo que de verdad te importa. Esta respuesta es fuerte en seguridad pero débil en corrección, así que inclinar la rúbrica hacia la corrección arrastra su puntuación hacia abajo. Los pesos, no el modelo, deciden qué significa bueno.'])
     ]));
     state._render();
   }
@@ -337,22 +339,22 @@
       for (i = 0; i <= 120; i++) { var p = 100 * i / 120; d += (i ? 'L' : 'M') + px(p).toFixed(1) + ' ' + py(acc(p)).toFixed(1) + ' '; }
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       var s = svgEl('text', { x: PAD, y: H - 8, 'font-family': 'monospace', 'font-size': '10', fill: 'var(--ink-mute,#777)' });
-      s.appendChild(document.createTextNode('start of context'));
+      s.appendChild(document.createTextNode('inicio del contexto'));
       svg.appendChild(s);
       var e = svgEl('text', { x: (W - PAD).toFixed(1), y: H - 8, 'text-anchor': 'end', 'font-family': 'monospace', 'font-size': '10', fill: 'var(--ink-mute,#777)' });
-      e.appendChild(document.createTextNode('end of context'));
+      e.appendChild(document.createTextNode('fin del contexto'));
       svg.appendChild(e);
       svg.appendChild(svgEl('circle', { cx: px(state.pos), cy: py(acc(state.pos)), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       var a = acc(state.pos);
-      num.innerHTML = (a * 100).toFixed(0) + ' <small>% retrieval accuracy</small>';
-      meta.textContent = 'fact at ' + state.pos + '% of context  ·  ' + (state.pos < 20 || state.pos > 80 ? 'near an edge: easy to recall' : 'buried in the middle: easy to miss');
-      formula.textContent = 'accuracy(pos) ≈ 0.40 + 0.55·(2·pos − 1)²  ·  U-shaped: primacy + recency, dip in the middle';
+      num.innerHTML = (a * 100).toFixed(0) + ' <small>% de exactitud de recuperación</small>';
+      meta.textContent = 'hecho en el ' + state.pos + '% del contexto  ·  ' + (state.pos < 20 || state.pos > 80 ? 'cerca de un borde: fácil de recordar' : 'enterrado en el medio: fácil de pasar por alto');
+      formula.textContent = 'accuracy(pos) ≈ 0.40 + 0.55·(2·pos − 1)²  ·  en forma de U: primacía + recencia, caída en el medio';
     };
-    var grid = el('div', {}, [slider(state, 'pos', 'key fact position (% of context)', 0, 100, 1)]);
+    var grid = el('div', {}, [slider(state, 'pos', 'posición del hecho clave (% del contexto)', 0, 100, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LOST IN THE MIDDLE']), el('span', {}, ['drag the fact position'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PERDIDO EN EL MEDIO']), el('span', {}, ['arrastra la posición del hecho'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['When a single relevant fact is buried in a long context, the model recalls it well if it sits near the start or the end, and far worse if it lands in the middle. Accuracy is U-shaped over position. This is why context engineering puts the most important material at the top or bottom of the prompt and never relies on a long unstructured dump.'])
+      el('div', { class: 'lf-cap' }, ['Cuando un único hecho relevante queda enterrado en un contexto largo, el modelo lo recuerda bien si se sitúa cerca del inicio o del final, y mucho peor si cae en el medio. La exactitud tiene forma de U según la posición. Por eso la ingeniería de contexto pone el material más importante al principio o al final del prompt y nunca depende de un volcado largo y sin estructura.'])
     ]));
     state._render();
   }

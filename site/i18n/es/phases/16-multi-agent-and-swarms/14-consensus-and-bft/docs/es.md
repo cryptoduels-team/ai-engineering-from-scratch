@@ -2,10 +2,10 @@
 
 > La BFT clásica de sistemas distribuidos se encuentra con los LLM estocásticos. En 2025-2026 surgieron tres líneas de investigación: **CP-WBFT** (arXiv:2511.10400) pondera cada voto mediante una sonda de confianza; **DecentLLMs** (arXiv:2507.14928) prescinde de líder con propuestas paralelas de agentes trabajadores y agregación por mediana geométrica; **WBFT** (arXiv:2505.05103) combina la votación ponderada con Hierarchical Structure Clustering para dividir los nodos en Core y Edge. El resultado empírico honesto de «Can AI Agents Agree?» (arXiv:2603.01213) es que incluso el acuerdo escalar es frágil hoy en día: un solo agente engañoso puede comprometer una Mixture-of-Agents. BFT es necesaria pero no suficiente. Esta lección construye un protocolo BFT mínimo, inyecta tres ataques específicos de agentes (mentira bizantina, conformidad sicofántica, monocultivo de errores correlacionados) y mide cómo enfrenta cada variante de consenso.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 16 · 07 (Society of Mind and Debate), Phase 16 · 13 (Shared Memory)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 07 (Society of Mind and Debate), Fase 16 · 13 (Shared Memory)
+**Tiempo:** ~75 minutos
 
 ## Problema
 
@@ -60,15 +60,15 @@ La conclusión: la BFT te da maquinaria para alinear salidas, pero no te dice si
 Una ronda BFT mínima para agentes LLM:
 
 ```
-1. task arrives; each agent i produces answer a_i
-2. each agent attaches confidence probe c_i in [0, 1]
-3. aggregator collects (a_i, c_i) from all n agents
-4. aggregator groups by semantic cluster (equivalent answers)
-5. aggregator computes weight for each cluster C:
+1. llega la tarea; cada agente i produce la respuesta a_i
+2. cada agente adjunta una sonda de confianza c_i en [0, 1]
+3. el agregador recoge (a_i, c_i) de los n agentes
+4. el agregador agrupa por clúster semántico (respuestas equivalentes)
+5. el agregador calcula el peso de cada clúster C:
      w(C) = sum_{i in C} c_i
-6. winner = cluster with max weight, if max > threshold * sum(c_i)
-   else: retry or escalate
-7. minority clusters logged with provenance for post-hoc audit
+6. ganador = clúster con peso máximo, si max > threshold * sum(c_i)
+   si no: reintenta o escala
+7. los clústeres minoritarios se registran con procedencia para auditoría posterior
 ```
 
 El paso de clustering semántico es el giro específico de LLM. Las respuestas «el estudio reporta 4.2%» y «mejora del 4.2%» son el mismo grupo. Una comprobación ingenua de igualdad de cadenas lo pasaría por alto. En producción, usa un modelo de embeddings barato o una canonicalización explícita.

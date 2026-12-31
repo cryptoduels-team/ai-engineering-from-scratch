@@ -1,6 +1,6 @@
 {
   "lesson": "11-scalable-oversight-weak-to-strong",
-  "title": "Scalable Oversight and Weak-to-Strong Generalization",
+  "title": "Supervisión escalable y generalización de débil a fuerte",
   "questions": [
     {
       "stage": "pre",
@@ -43,7 +43,7 @@
       "question": "¿Cuál de las siguientes NO es un mecanismo de supervisión escalable mencionado en la lección?",
       "options": [
         "Modelado recursivo de recompensas",
-        "Destilación de tokenizer",
+        "Destilación de tokenizador",
         "Descomposición de tareas",
         "Debate"
       ],

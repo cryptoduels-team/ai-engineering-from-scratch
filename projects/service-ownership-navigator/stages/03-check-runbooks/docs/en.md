@@ -1,61 +1,61 @@
-# Check local runbook references
+# Verifica los enlaces locales del manual de operaciones
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 3 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Check that a handoff points to a supplied runbook and resolvable local references.
+Comprueba que un traspaso apunta a un runbook suministrado y a referencias locales resolubles.
 
-## Public contract
+## Contrato público
 
 ```typescript
 checkRunbook(catalog:Catalog,service:Service):{path,exists,headings,links,issues}
 ```
 
-Check runbook presence and Markdown heading lines. Parse inline Markdown links; resolve relative paths from the runbook directory and verify them against supplied files. Ignore HTTP(S) links and same-page fragments because they are not fetched. Detect traversal above repository root, missing linked files and heading-free documents.
+Comprueba la presencia del runbook y las líneas de encabezado de Markdown. Analiza los enlaces Markdown en línea; resuelve las rutas relativas desde el directorio del runbook y verifícalas contra los archivos suministrados. Ignora los enlaces HTTP(S) y los fragmentos de la misma página porque no se recuperan. Detecta el recorrido por encima de la raíz del repositorio, los archivos enlazados ausentes y los documentos sin encabezados.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene tipos públicos, esqueletos de funciones, la CLI y fixtures de entrada originales. Cambia `main.ts`; la CLI ya viene dada. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-runbooks/images.md links queue.md, which resolves to runbooks/queue.md and exists. rollback.md resolves to runbooks/rollback.md and is reported missing; the report does not invent a recovery procedure.
+runbooks/images.md enlaza queue.md, que se resuelve en runbooks/queue.md y existe. rollback.md se resuelve en runbooks/rollback.md y se informa como ausente; el informe no inventa un procedimiento de recuperación.
 
 ```figure
 pj-service-ownership-navigator-3
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py service-ownership-navigator --init my-service-ownership-navigator
 python3 scripts/project_test.py service-ownership-navigator --stage 3 --path my-service-ownership-navigator --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas intactas. Cada etapa incluye entradas reservadas y separadas; pasar solo la demostración es insuficiente.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-This checks existence and structure, not operational accuracy or remote URL health. Preserve missing link evidence.
+Esto comprueba existencia y estructura, no exactitud operativa ni salud de URL remotas. Conserva la evidencia de enlaces ausentes.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-service-ownership-navigator
 node cli.ts sample.json output
 ```
 
-Static service directory and source-backed ownership lookup JSON. Open `output/report.html` and inspect the machine-readable companion files.
+Directorio estático de servicios y JSON de búsqueda de propiedad respaldado por las fuentes. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add an opt-in HTTP checker with deadlines and an explicit target allowlist.
+Añade un comprobador HTTP opcional con plazos y una lista blanca explícita de destinos.
 
-Scope: This project uses a documented local ownership-rule format. It does not implement the full GitHub CODEOWNERS format. It operates entirely on supplied local data. It checks runbook references without executing instructions or sending notifications.
+Alcance: este proyecto usa un formato local documentado de reglas de propiedad. No implementa el formato completo de CODEOWNERS de GitHub. Opera por completo sobre datos locales suministrados. Comprueba referencias de runbook sin ejecutar instrucciones ni enviar notificaciones.

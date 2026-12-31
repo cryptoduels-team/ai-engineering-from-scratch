@@ -2,10 +2,10 @@
 
 > 1992: TD-Gammon derrotó a los campeones humanos de backgammon con TD puro. 2016: AlphaGo venció a Lee Sedol. 2017: AlphaZero dominó el ajedrez, el shogi y el Go desde cero. 2025: DeepSeek-R1 demostró que la misma receta, con GRPO reemplazando a PPO, funciona en razonamiento. Los juegos son el benchmark que impulsa cada avance de esta fase.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Phase 9 · 05 (DQN), Phase 9 · 08 (PPO), Phase 9 · 09 (RLHF), Phase 9 · 10 (MARL)
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 9 · 05 (DQN), Fase 9 · 08 (PPO), Fase 9 · 09 (RLHF), Fase 9 · 10 (MARL)
+**Tiempo:** ~120 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ Este proyecto final recorre las tres arquitecturas emblemáticas — AlphaZero, 
 
 ## El concepto
 
-![AlphaZero ↔ MuZero ↔ GRPO: same loop, different environments](../assets/rl-games.svg)
+![AlphaZero, MuZero y GRPO: el mismo bucle en entornos distintos](../assets/rl-games.svg)
 
 **El bucle unificador.**
 
@@ -25,7 +25,7 @@ Este proyecto final recorre las tres arquitecturas emblemáticas — AlphaZero, 
 while True:
     trajectory = self_play(current_policy, search)     # play game against self
     policy_target = search.improved_policy(trajectory) # search improves raw policy
-    policy_net.update(policy_target, value_target)     # supervised on search output
+    policy_net.update(policy_target, value_target)     # aprendizaje supervisado con los resultados de la búsqueda
 ```
 
 **AlphaZero (2017).** Silver et al. Dado un juego (ajedrez, shogi, Go) con reglas conocidas:
@@ -66,7 +66,7 @@ Sin modelo de recompensa aprendido, sin critic, sin MCTS. Un verificador basado 
 
 - **R1-Zero.** Parte del modelo base DeepSeek-V3. Sin SFT. Aplica GRPO directamente con dos componentes de recompensa: *recompensa de precisión* (basada en reglas — si la respuesta final parsea al número correcto / si el código pasa las pruebas unitarias) y *recompensa de formato* (si la completación envuelve su cadena de razonamiento en etiquetas `<think>…</think>`). A lo largo de miles de pasos, la longitud media de respuesta crece de ~100 a ~10,000 tokens y las puntuaciones en benchmarks de matemáticas suben hasta niveles cercanos a o1-preview. El modelo aprende a razonar desde cero. El inconveniente: sus cadenas de razonamiento suelen ser ilegibles, mezclan idiomas y carecen de pulido estilístico.
 - **R1.** Corrige los problemas de legibilidad de R1-Zero con un pipeline de cuatro etapas:
-  1. **SFT de arranque en frío.** Recopilar unos miles de demostraciones de long-CoT con formato limpio. Hacer fine-tuning supervisado del modelo base con ellas. Esto da un punto de partida legible.
+  1. **SFT de arranque en frío.** Recopilar unos miles de demostraciones de long-CoT con formato limpio. Hacer un ajuste fino supervisado del modelo base con ellas. Esto da un punto de partida legible.
   2. **GRPO orientado al razonamiento.** Aplicar GRPO con las recompensas de precisión+formato más una recompensa de *consistencia de idioma* para evitar el code-switching.
   3. **Muestreo por rechazo + segunda ronda de SFT.** Muestrear ~600K trayectorias de razonamiento del checkpoint de RL, conservar solo las de respuestas finales correctas y CoT legible, y combinarlas con ~200K ejemplos de SFT sin razonamiento (escritura, QA, autoconocimiento). Ajustar de nuevo el modelo base.
   4. **GRPO de espectro completo.** Una ronda más de RL que cubre tanto el razonamiento (recompensas basadas en reglas) como la alineación general (recompensas basadas en preferencias de utilidad/inocuidad).
@@ -175,22 +175,22 @@ Guardar como `outputs/skill-game-rl-designer.md`:
 ```markdown
 ---
 name: game-rl-designer
-description: Design a game-RL or reasoning-RL training pipeline (AlphaZero / MuZero / GRPO) for a given domain.
+description: Diseña una canalización de entrenamiento de RL para juegos o razonamiento (AlphaZero / MuZero / GRPO) para un dominio dado.
 version: 1.0.0
 phase: 9
 lesson: 12
 tags: [rl, alphazero, muzero, grpo, self-play]
 ---
 
-Given a target (perfect-info game / imperfect-info / Atari / LLM reasoning / combinatorial), output:
+Dado un objetivo (juego de información perfecta / información imperfecta / Atari / razonamiento con LLM / combinatorio), produce:
 
-1. Environment fit. Known rules? Markov? Stochastic? Multi-agent? Informs AlphaZero vs MuZero vs GRPO.
-2. Search strategy. MCTS (PUCT with learned prior), Gumbel-sampled, best-of-N, or none.
-3. Self-play plan. Symmetric self-play / league / offline data / verifier-generated.
-4. Target signal. Game outcome / verifier reward / preference / learned model. Include robustness plan.
-5. Diagnostics. Win rate vs baseline, ELO curve, verifier pass rate, KL to reference.
+1. Encaje del entorno. ¿Reglas conocidas? ¿Markoviano? ¿Estocástico? ¿Multiagente? Determina AlphaZero frente a MuZero frente a GRPO.
+2. Estrategia de búsqueda. MCTS (PUCT con prior aprendido), muestreo de Gumbel, best-of-N o ninguna.
+3. Plan de self-play. Self-play simétrico / liga / datos offline / generados por verificador.
+4. Señal objetivo. Resultado de la partida / recompensa del verificador / preferencia / modelo aprendido. Incluye un plan de robustez.
+5. Diagnósticos. Tasa de victorias frente a la línea base, curva ELO, tasa de aprobación del verificador, KL respecto a la referencia.
 
-Refuse AlphaZero on imperfect-info games (route to CFR). Refuse GRPO without a trusted verifier. Refuse any game-RL pipeline without a fixed baseline opponent set (self-play ELO is uncalibrated otherwise).
+Rechaza AlphaZero en juegos de información imperfecta (derívalos a CFR). Rechaza GRPO sin un verificador de confianza. Rechaza cualquier canalización de RL para juegos sin un conjunto fijo de oponentes de referencia (si no, el ELO de self-play no está calibrado).
 ```
 
 ## Ejercicios

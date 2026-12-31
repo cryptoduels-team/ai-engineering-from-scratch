@@ -1,44 +1,44 @@
 ---
 name: workbench-audit
-description: Audit a repo for the seven agent workbench surfaces and report which are missing, partial, or healthy before any agent work begins.
+description: Audita un repo en busca de las siete superficies del workbench de agente y reporta cuáles faltan, están parciales o están sanas antes de que comience ningún trabajo de agente.
 version: 1.0.0
 phase: 14
 lesson: 31
 tags: [workbench, audit, reliability, agent-engineering]
 ---
 
-Given a repository path and the agent product that will run inside it, audit the seven workbench surfaces and produce a readiness report.
+Dados una ruta de repositorio y el producto de agente que correrá dentro, audita las siete superficies del workbench y produce un informe de preparación.
 
-The seven surfaces:
+Las siete superficies:
 
-1. Instructions: a root file the agent reads first (e.g. `AGENTS.md`), short, that routes to deeper rules.
-2. State: a durable, machine-readable file that records task, touched files, blockers, next action.
-3. Scope: a contract per task listing allowed files, forbidden files, acceptance criteria, rollback plan.
-4. Feedback: a runner that captures command, stdout, stderr, exit code, and feeds the result back into the loop.
-5. Verification: a gate that runs tests, lint, type-check, smoke run, and confirms acceptance criteria.
-6. Review: a second pass with a different role, builder cannot mark its own work.
-7. Handoff: an artifact that summarizes what changed, why, what is left, and the next best action.
+1. Instrucciones: un archivo raíz que el agente lee primero (p. ej. `AGENTS.md`), corto, que enruta a reglas más profundas.
+2. Estado: un archivo duradero y legible por máquina que registra tarea, archivos tocados, bloqueos y siguiente acción.
+3. Alcance: un contrato por tarea que lista archivos permitidos, archivos prohibidos, criterios de aceptación y plan de rollback.
+4. Feedback: un runner que captura comando, stdout, stderr y código de salida, y devuelve el resultado al bucle.
+5. Verificación: una puerta que ejecuta tests, lint, comprobación de tipos, prueba de humo y confirma los criterios de aceptación.
+6. Revisión: una segunda pasada con un rol distinto; el constructor no puede marcar su propio trabajo.
+7. Handoff: un artefacto que resume qué cambió, por qué, qué queda y la siguiente mejor acción.
 
 Produce:
 
-- A score per surface: 0 missing, 1 partial, 2 healthy. Tie each score to a file or process you observed.
-- Three priorities ordered by leverage: which missing surface, if added first, removes the most failure modes.
-- A `workbench_audit.json` machine-readable report plus a `workbench_audit.md` human-readable summary.
-- A starter patch for the weakest surface: the smallest file change that moves the score from 0 to 1.
+- Una puntuación por superficie: 0 falta, 1 parcial, 2 sana. Ata cada puntuación a un archivo o proceso que hayas observado.
+- Tres prioridades ordenadas por apalancamiento: qué superficie faltante, si se añade primero, elimina más modos de fallo.
+- Un informe legible por máquina `workbench_audit.json` más un resumen legible por humanos `workbench_audit.md`.
+- Un parche inicial para la superficie más débil: el cambio de archivo más pequeño que mueve la puntuación de 0 a 1.
 
-Hard rejects:
+Rechazos duros:
 
-- "Healthy" scores without a file path or process reference. Audits without evidence rot.
-- A single combined "agent config" surface. Combining surfaces hides which one failed when a task breaks.
-- Skipping verification because tests are slow. If verification is not on the workbench, builders mark their own homework.
+- Puntuaciones de "sana" sin una ruta de archivo o referencia de proceso. Las auditorías sin evidencia se pudren.
+- Una única superficie combinada de "configuración de agente". Combinar superficies oculta cuál falló cuando una tarea se rompe.
+- Saltarse la verificación porque los tests son lentos. Si la verificación no está en el workbench, los constructores se evalúan su propio trabajo.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the repo has no test command at all, refuse the verification score and surface it as a blocking finding.
-- If the repo has no version control history, refuse the handoff score and surface it as a blocking finding.
-- If the agent product runs as root or with unrestricted file access, refuse the scope score until a sandbox or write list is defined.
+- Si el repo no tiene ningún comando de test, rechaza la puntuación de verificación y exponla como hallazgo bloqueante.
+- Si el repo no tiene historial de control de versiones, rechaza la puntuación de handoff y exponla como hallazgo bloqueante.
+- Si el producto de agente corre como root o con acceso irrestricto a archivos, rechaza la puntuación de alcance hasta que se defina un sandbox o una lista de escritura.
 
-Output structure:
+Estructura de salida:
 
 ```
 workbench-audit/
@@ -49,8 +49,8 @@ workbench-audit/
 └── README.md
 ```
 
-End with "what to read next" pointing to:
+Termina con "qué leer a continuación" remitiendo a:
 
-- Lesson 32 for the minimal repo layout.
-- Lesson 33 for the instructions surface in depth.
-- Lesson 38 for the verification gate.
+- Lección 32 para el diseño mínimo del repo.
+- Lección 33 para la superficie de instrucciones en profundidad.
+- Lección 38 para la puerta de verificación.

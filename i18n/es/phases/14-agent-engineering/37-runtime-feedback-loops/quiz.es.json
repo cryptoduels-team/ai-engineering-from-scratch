@@ -1,0 +1,90 @@
+{
+  "lesson": "37-runtime-feedback-loops",
+  "title": "Bucles de feedback en tiempo de ejecución",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué le obliga a hacer el runner de feedback al agente?",
+      "options": [
+        "Reaccionar a una salida imaginada",
+        "Reaccionar a los hechos: registros estructurados de stdout/stderr/exit/duration capturados en el bucle con cada comando",
+        "Omitir la verificación",
+        "Usar un modelo diferente"
+      ],
+      "correct": 1,
+      "explanation": "El runner cierra la brecha entre 'los tests pasaron' (imaginado) y 'los tests realmente se ejecutaron y salieron con cero' (registrado)."
+    },
+    {
+      "stage": "pre",
+      "question": "¿En qué se diferencia el feedback de la telemetría?",
+      "options": [
+        "El feedback es para el siguiente turno de esta ejecución; la telemetría es para los operadores que revisan ejecuciones a lo largo del tiempo (archivos distintos, retención distinta)",
+        "Son lo mismo",
+        "La telemetría es de pago",
+        "La telemetría usa OTel; el feedback usa GraphQL"
+      ],
+      "correct": 0,
+      "explanation": "Ambos comparten campos, pero viven en archivos distintos con retenciones distintas; el feedback es intra-ejecución y la telemetría es entre ejecuciones."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué campo DEBE aparecer en cada registro de feedback?",
+      "options": [
+        "exit_code (y un exit nulo debe negarse a hacer avanzar el bucle)",
+        "embedding_vector",
+        "model_id",
+        "prompt_cache_token"
+      ],
+      "correct": 0,
+      "explanation": "exit_code es la señal de éxito sin ambigüedades; un exit nulo significa que no hubo progreso."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo trunca el runner las salidas grandes?",
+      "options": [
+        "Las comprime con gzip",
+        "Muestreo aleatorio",
+        "Solo las primeras 10 líneas",
+        "Cabecera + cola deterministas con un marcador de 'truncated N lines', para que la misma salida siempre produzca el mismo registro"
+      ],
+      "correct": 3,
+      "explanation": "La truncación determinista mantiene los registros reproducibles al tiempo que acota el costo de los tokens; las colas llevan el resumen del fallo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué redactar al escribir en lugar de al leer?",
+      "options": [
+        "Redactar al leer rompe el JSON",
+        "El archivo en disco es lo que alcanza un atacante; redactar solo al leer deja los secretos dentro de los archivos JSONL",
+        "Es más rápido",
+        "Compresión"
+      ],
+      "correct": 1,
+      "explanation": "Redacta las líneas que coincidan con Bearer, password=, api_key=, AKIA..., xox[baprs]- antes de añadir; revisa los patrones cada trimestre."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué le aporta parent_command_id al workbench?",
+      "options": [
+        "E/S de archivos más rápida",
+        "Menor uso de memoria",
+        "Los reintentos se vinculan con su intento padre para que el revisor y la auditoría vean la cadena de fallos; sin eso, los reintentos parecen éxitos independientes",
+        "Inferencia más barata"
+      ],
+      "correct": 2,
+      "explanation": "La vinculación con el padre hace visibles las cadenas de reintentos para el revisor (Lección 39) y para la puerta de verificación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué limitar feedback_record.jsonl a 1 MB con rotación?",
+      "options": [
+        "Los discos son demasiado lentos",
+        "El agente solo lee el archivo actual; la rotación mantiene acotado el costo en tiempo de ejecución mientras los artefactos de CI capturan el conjunto completo",
+        "JSON no admite archivos más grandes",
+        "El proveedor cobra por byte"
+      ],
+      "correct": 1,
+      "explanation": "Un archivo actual acotado + historial rotado es el mismo patrón que usa logrotate; costo predecible en el bucle crítico."
+    }
+  ]
+}

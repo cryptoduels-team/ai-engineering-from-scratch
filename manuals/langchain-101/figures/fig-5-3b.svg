@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-labelledby="fig-5-3b-title fig-5-3b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-5-3b-title">Los cinco puntos de kill en el step de la herramienta</title>
-  <desc id="fig-5-3b-desc">Cuatro líneas de vida: el loop del grafo, los nodos, el ledger de PostgreSQL fuera del grafo, y el checkpointer. Seis filas: el loop ejecuta la herramienta charge, la herramienta inserta y hace commit de una fila del ledger, la herramienta devuelve sus writes, el loop las guarda con put_writes, el loop guarda el checkpoint del step con put, y el loop inicia la siguiente llamada al modelo. Los puntos de kill están después de las filas 1, 2, 3, 4 y 6.</desc>
+  <desc id="fig-5-3b-desc">Cuatro líneas de vida: el bucle del grafo, los nodos, el ledger de PostgreSQL fuera del grafo, y el checkpointer. Seis filas: el bucle ejecuta la herramienta charge, la herramienta inserta y hace commit de una fila del ledger, la herramienta devuelve sus escrituras, el bucle las guarda con put_writes, el bucle guarda el checkpoint del step con put, y el bucle inicia la siguiente llamada al modelo. Los puntos de kill están después de las filas 1, 2, 3, 4 y 6.</desc>
   <defs><marker id="fig-5-3b-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-5-3b-head-olive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-olive-ink, #515f26)"/></marker><marker id="fig-5-3b-head-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-teal-ink, #18696a)"/></marker></defs>
   <rect x="164" y="8" width="112" height="40" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)"/>
-  <text x="220" y="22.95" font-size="11.5" text-anchor="middle" font-weight="700">loop del grafo</text>
+  <text x="220" y="22.95" font-size="11.5" text-anchor="middle" font-weight="700">bucle del grafo</text>
   <text x="220" y="40.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Pregel</text>
   <line x1="220" y1="48" x2="220" y2="452" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <rect x="284" y="8" width="112" height="40" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)"/>
@@ -60,8 +60,8 @@
   <g data-beat="6"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/>
   <line x1="220" y1="394" x2="339" y2="394" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-5-3b-head-ink)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M220 394 L339 394" keyPoints="0;0;1;1" keyTimes="0;0.789;0.934;1" calcMode="linear" dur="3.8s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.789;0.811;0.934;1" dur="3.8s" begin="indefinite" fill="freeze"/></circle>
-  <rect class="m-knock" x="207.5" y="377.03" width="144" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="279.5" y="388" font-size="11.5" text-anchor="middle">siguiente model call</text>
+  <rect class="m-knock" x="183.35" y="377.03" width="192.3" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="279.5" y="388" font-size="11.5" text-anchor="middle">siguiente llamada al modelo</text>
   <line x1="160" y1="425" x2="630" y2="425" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.2" stroke-dasharray="5 4"/>
   <text x="20" y="429" font-size="11" fill="var(--m-rose-ink, #b0344d)">5 after_tool</text>
   </g>

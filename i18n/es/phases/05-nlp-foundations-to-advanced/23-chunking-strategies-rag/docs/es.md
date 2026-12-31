@@ -1,4 +1,4 @@
-# Estrategias de chunking para RAG
+# Estrategias de fragmentación para RAG
 
 > La configuración de chunking influye en la calidad de la recuperación tanto como la elección del modelo de embeddings (Vectara NAACL 2025). Si el chunking está mal, no hay reranking que te salve.
 
@@ -23,7 +23,7 @@ La respuesta «obvia» (chunking semántico, 20% de overlap, 1000 tokens) suele 
 
 ## El concepto
 
-![Six chunking strategies visualized on one passage](../assets/chunking.svg)
+![Seis estrategias de segmentación aplicadas al mismo pasaje](../assets/chunking.svg)
 
 **Chunking fijo.** Divide cada N caracteres o tokens. El baseline más simple. Corta a mitad de frase. Buena compresión, mala coherencia.
 
@@ -213,22 +213,22 @@ Guarda como `outputs/skill-chunker.md`:
 ```markdown
 ---
 name: chunker
-description: Pick a chunking strategy, size, and overlap for a given corpus and query distribution.
+description: Elige una estrategia de fragmentación, un tamaño y un solapamiento para un corpus y una distribución de consultas dados.
 version: 1.0.0
 phase: 5
 lesson: 23
 tags: [nlp, rag, chunking]
 ---
 
-Given a corpus (document types, avg length, domain) and query distribution (factoid / analytical / multi-hop), output:
+Dado un corpus (tipos de documento, longitud media, dominio) y una distribución de consultas (factoide / analítica / multi-salto), devuelves:
 
-1. Strategy. Recursive / sentence / semantic / parent-document / late / contextual. Reason.
-2. Chunk size. Token count. Reason tied to query type.
-3. Overlap. Default 0; justify if >0.
-4. Min/max enforcement. `min_tokens`, `max_tokens` guards.
-5. Evaluation plan. Recall@5 on 50-query stratified eval set (factoid, analytical, multi-hop).
+1. Estrategia. Recursiva / por frases / semántica / por documento padre / tardía / contextual. Motivo.
+2. Tamaño de fragmento. Recuento de tokens. Motivo ligado al tipo de consulta.
+3. Solapamiento. Por defecto 0; justifícalo si es >0.
+4. Aplicación de mínimos y máximos. Guardas `min_tokens`, `max_tokens`.
+5. Plan de evaluación. Recall@5 sobre un conjunto de evaluación estratificado de 50 consultas (factoide, analítica, multi-salto).
 
-Refuse any chunking strategy without min/max chunk size enforcement. Refuse overlap above 20% without an ablation showing it helps. Flag semantic chunking recommendations without a min-token floor.
+Rechaza cualquier estrategia de fragmentación sin aplicación de tamaños mínimo y máximo. Rechaza un solapamiento superior al 20% sin una ablación que demuestre que ayuda. Señala las recomendaciones de fragmentación semántica sin un mínimo de tokens.
 ```
 
 ## Ejercicios

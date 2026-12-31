@@ -16,5 +16,5 @@ module.exports = figure('fig-5-1', {
   c.series(pts.map(p => [p.x, p.output_throughput.median]), { hue: 'plum' });
   c.note(32, 275.14, 'rodilla, 275', { dx: -8, dy: -10, anchor: 'end', hue: 'plum', serif: false });
   c.note(64, 242.32, '242', { dx: -4, dy: 18, anchor: 'end', hue: 'plum', serif: false });
-  legend(f, [{ name: 'mediana de tres runs, banda del más bajo al más alto', hue: 'plum' }], 66, 22);
+  legend(f, [{ name: 'mediana de tres ejecuciones, banda del más bajo al más alto', hue: 'plum' }], 66, 22);
 });

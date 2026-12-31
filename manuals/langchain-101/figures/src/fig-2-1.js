@@ -49,14 +49,14 @@ const label = t => {
 
 module.exports = figure('fig-2-1', {
   height: 430,
-  title: 'Seis supersteps de una run de create_agent, con versiones de canal',
-  desc: `Una cuadrícula de los ${steps.length} supersteps planificados de una run de create_agent con dos tool calls, desde el step de entrada ${steps[0].step} hasta el step ${last.step}, que no encuentra ninguna task. La fila superior nombra las tasks planificadas en cada step: __start__, model, dos tasks PUSH de tools, model otra vez, y ninguna. Cuatro filas de abajo dan la versión de __start__, messages, branch:to:model y __pregel_tasks después de cada step. Una celda rellena es un canal escrito en ese step, una celda punteada es un canal limpiado por su lector con una versión nueva, y un número gris es una versión arrastrada. Cada canal que cambia en un step recibe el mismo número. Las flechas ámbar van de la versión del canal que dispara una task a esa task en el step siguiente. La fila inferior es la versión de branch:to:model que model había visto. En el step ${last.step} el canal está en la versión ${lastBranch} y model vio ${seenModel[5]}, pero el canal está vacío, así que no corre ninguna task.`,
+  title: 'Seis supersteps de una ejecución de create_agent, con versiones de canal',
+  desc: `Una cuadrícula de los ${steps.length} supersteps planificados de una ejecución de create_agent con dos llamadas a herramienta, desde el step de entrada ${steps[0].step} hasta el step ${last.step}, que no encuentra ninguna tarea. La fila superior nombra las tareas planificadas en cada step: __start__, model, dos tareas PUSH de tools, model otra vez, y ninguna. Cuatro filas de abajo dan la versión de __start__, messages, branch:to:model y __pregel_tasks después de cada step. Una celda rellena es un canal escrito en ese step, una celda punteada es un canal limpiado por su lector con una versión nueva, y un número gris es una versión arrastrada. Cada canal que cambia en un step recibe el mismo número. Las flechas ámbar van de la versión del canal que dispara una tarea a esa tarea en el step siguiente. La fila inferior es la versión de branch:to:model que model había visto. En el step ${last.step} el canal está en la versión ${lastBranch} y model vio ${seenModel[5]}, pero el canal está vacío, así que no corre ninguna tarea.`,
 }, f => {
   f.kicker(20, 22, 'superstep');
   steps.forEach((s, i) => {
     f.text(colX(i) + 35, 22, String(s.step), { size: 12, weight: 700, anchor: 'middle', hue: 'amber' });
   });
-  f.text(20, TASK_Y + 16, 'tasks planificadas', { size: 11.5, hue: 'amber' });
+  f.text(20, TASK_Y + 16, 'tareas planificadas', { size: 11.5, hue: 'amber' });
   f.text(20, TASK_Y + 32, 'PULL o PUSH', { size: 11, serif: true, hue: 'ink-soft' });
   CHANNELS.forEach((ch, r) => f.text(20, rowY(r) + 19, ch, { size: 11.5, hue: 'indigo' }));
   f.text(20, rowY(4) + 15, 'model había visto', { size: 11.5, hue: 'ink-soft' });
@@ -135,9 +135,9 @@ module.exports = figure('fig-2-1', {
   f.rect(200, ky - 11, 22, 14, { fill: color('paper'), stroke: color('indigo-ink'), dash: 'dashed' });
   f.text(228, ky, 'leído y limpiado, versión nueva', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(20, ky + 9, 22, 14, { hue: 'amber', dash: 'dashed' });
-  f.text(48, ky + 20, 'task PUSH de un Send', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(48, ky + 20, 'tarea PUSH de un Send', { size: 11, serif: true, hue: 'ink-soft' });
   f.path(`M200 ${ky + 16} H222`, { style: 'state', packet: false });
-  f.text(228, ky + 20, 'versión que dispara la siguiente task', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(228, ky + 20, 'versión que dispara la siguiente tarea', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(20, ky + 40, 'número gris: versión arrastrada', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(330, ky + 29, 22, 14, { fill: 'none', stroke: color('rose-ink'), dash: 'dashed' });
   f.text(358, ky + 40, 'canal vacío, no dispara nada', { size: 11, serif: true, hue: 'ink-soft' });

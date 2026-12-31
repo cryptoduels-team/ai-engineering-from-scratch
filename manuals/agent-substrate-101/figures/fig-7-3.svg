@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 396" role="img" aria-labelledby="fig-7-3-title fig-7-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-7-3-title">Qué crea el installer de GKE, y quién lo opera</title>
-  <desc id="fig-7-3-desc">El installer corre en tu máquina y llama dos herramientas. La herramienta setup-gcp crea cinco cosas en tu proyecto de Google Cloud: un cluster GKE Standard, dos buckets, un repositorio de Artifact Registry, una service account, y dashboards. La herramienta ate-setup instala cinco cosas en el cluster que tú operas: el control plane, el dataplane, atelet, PostgreSQL en un disk de 500 GiB, y los CRDs.</desc>
+  <title id="fig-7-3-title">Qué crea el instalador de GKE, y quién lo opera</title>
+  <desc id="fig-7-3-desc">El instalador corre en tu máquina y llama dos herramientas. La herramienta setup-gcp crea cinco cosas en tu proyecto de Google Cloud: un cluster GKE Standard, dos buckets, un repositorio de Artifact Registry, una service account, y dashboards. La herramienta ate-setup instala cinco cosas en el cluster que tú operas: el control plane, el dataplane, atelet, PostgreSQL en un disk de 500 GiB, y los CRDs.</desc>
   <defs><marker id="fig-7-3-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
   <rect x="20" y="12" width="600" height="40" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
-  <text x="320" y="27.1" font-size="12" text-anchor="middle" font-weight="700">el installer, en tu máquina</text>
+  <text x="320" y="27.1" font-size="12" text-anchor="middle" font-weight="700">el instalador, en tu máquina</text>
   <text x="320" y="44.3" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">git, Go y Docker con buildx. No corre en Cloud Shell.</text>
   <line x1="165" y1="52" x2="165" y2="92" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-7-3-head-ink)"/>
   <rect class="m-knock" x="170" y="61.03" width="68.1" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
@@ -21,10 +21,10 @@
   <text x="165" y="208.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">snapshots, y el kernel y rootfs del microVM</text>
   <rect x="20" y="228" width="290" height="44" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="165" y="244.95" font-size="11.5" text-anchor="middle" font-weight="700">Artifact Registry: ate-images</text>
-  <text x="165" y="262.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">las imágenes que construye el installer</text>
+  <text x="165" y="262.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">las imágenes que construye el instalador</text>
   <rect x="20" y="282" width="290" height="44" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="165" y="298.95" font-size="11.5" text-anchor="middle" font-weight="700">ate-snapshot-transfer</text>
-  <text x="165" y="316.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una service account, con sus grants de IAM</text>
+  <text x="165" y="316.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una service account, con sus permisos de IAM</text>
   <rect x="20" y="336" width="290" height="44" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="165" y="352.95" font-size="11.5" text-anchor="middle" font-weight="700">Dashboards de Cloud Monitoring</text>
   <text x="165" y="370.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">latencia, tamaño de snapshot, tráfico gRPC</text>

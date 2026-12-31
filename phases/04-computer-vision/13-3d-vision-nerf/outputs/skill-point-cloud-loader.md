@@ -1,39 +1,39 @@
 ---
 name: skill-point-cloud-loader
-description: Write a PyTorch Dataset for .ply / .pcd / .xyz files with correct normalisation, centring, and point sampling
+description: Escribe un Dataset de PyTorch para archivos .ply / .pcd / .xyz con normalización, centrado y muestreo de puntos correctos
 version: 1.0.0
 phase: 4
 lesson: 13
 tags: [3d-vision, point-cloud, data-loading, pytorch]
 ---
 
-# Point Cloud Loader
+# Cargador de nubes de puntos
 
-Turn a folder of 3D scan files into a ready-to-train PyTorch `Dataset`.
+Convierte una carpeta de archivos de escaneo 3D en un `Dataset` de PyTorch listo para entrenar.
 
-## When to use
+## Cuándo usarlo
 
-- Starting a new point-cloud classification / segmentation project.
-- Switching between `.ply`, `.pcd`, and `.xyz` formats.
-- Debugging a model that trains without error but converges poorly; often the data loader normalisation is wrong.
+- Empezar un proyecto nuevo de clasificación / segmentación de nubes de puntos.
+- Cambiar entre formatos `.ply`, `.pcd` y `.xyz`.
+- Depurar un modelo que entrena sin error pero converge mal; a menudo la normalización del cargador de datos está mal.
 
-## Inputs
+## Entradas
 
-- `data_root`: folder of point-cloud files and an optional CSV with labels.
+- `data_root`: carpeta de archivos de nubes de puntos y un CSV opcional con etiquetas.
 - `file_format`: ply | pcd | xyz | npy.
-- `num_points`: fixed sampling size, typically 1024 or 2048.
+- `num_points`: tamaño de muestreo fijo, normalmente 1024 o 2048.
 - `augmentation`: none | rotate | jitter | mixup.
 
-## Normalisation policy
+## Política de normalización
 
-Every production point-cloud pipeline applies in order:
+Todo pipeline de producción de nubes de puntos aplica, en orden:
 
-1. **Centre** the cloud: subtract the centroid.
-2. **Scale** to unit sphere: divide by the max distance from centre.
-3. **Sample** `num_points` points. If the cloud has more, use **farthest point sampling** (FPS) for faithful shape representation or random sampling for speed. If fewer, repeat points.
-4. **Shuffle** point order (order should not matter for the model anyway, but shuffling breaks accidental order dependencies).
+1. **Centrar** la nube: resta el centroide.
+2. **Escalar** a esfera unitaria: divide por la máxima distancia al centro.
+3. **Muestrear** `num_points` puntos. Si la nube tiene más, usa **muestreo de punto más lejano** (FPS) para una representación fiel de la forma o muestreo aleatorio por velocidad. Si tiene menos, repite puntos.
+4. **Mezclar** el orden de los puntos (el orden no debería importar al modelo de todos modos, pero mezclar rompe dependencias accidentales del orden).
 
-## Output template
+## Plantilla de salida
 
 ```python
 import numpy as np
@@ -102,7 +102,7 @@ class PointCloudDataset(Dataset):
         return torch.from_numpy(pts).transpose(0, 1), int(self.labels[i])
 ```
 
-## Report
+## Informe
 
 ```
 [dataset]
@@ -114,9 +114,9 @@ class PointCloudDataset(Dataset):
   augmentation:   <list>
 ```
 
-## Rules
+## Reglas
 
-- Always centre before scaling; swapping the order changes the meaning of "unit sphere".
-- Prefer FPS over random sampling for shape tasks; random is fine for segmentation where every point matters anyway.
-- Never augment during evaluation; only during training.
-- If point cloud files include colour or normals as extra channels, extend the Dataset to return a `(3 + C, num_points)` tensor, not just xyz.
+- Centra siempre antes de escalar; invertir el orden cambia el significado de "esfera unitaria".
+- Prefiere FPS al muestreo aleatorio para tareas de forma; el aleatorio vale para segmentación, donde todo punto importa de todos modos.
+- Nunca aumentes datos durante la evaluación; solo durante el entrenamiento.
+- Si los archivos de nube de puntos incluyen color o normales como canales extra, amplía el Dataset para devolver un tensor `(3 + C, num_points)`, no solo xyz.

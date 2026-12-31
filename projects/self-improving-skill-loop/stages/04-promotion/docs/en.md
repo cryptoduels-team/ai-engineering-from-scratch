@@ -1,27 +1,27 @@
-# Require a separate gate before promotion
+# Evalúa la versión candidata con datos independientes antes de adoptarla
 
-**Stage 4 of 4.** Python. Plan about 2 hours.
+**Etapa 4 de 4.** Python. Calcula unas 2 horas.
 
-Compare baseline and candidate on the same reserved cases. Require a minimum aggregate gain and zero losses on previously correct cases, then identify the exact candidate with a digest. This gate evaluates an artifact; it never rewrites a user skill or deploys it. Repeatedly tuning on the same holdout leaks information, so rotate a genuinely new evaluation set for later rounds.
+Compara la línea base y el candidato sobre los mismos casos reservados. Exige una ganancia agregada mínima y cero pérdidas en casos que antes eran correctos, y después identifica el candidato exacto con un digest. Esta puerta evalúa un artefacto; nunca reescribe ni despliega una skill de usuario. Ajustar repetidamente sobre el mismo conjunto de retención filtra información, así que rota un conjunto de evaluación genuinamente nuevo para las rondas posteriores.
 
 ```figure
 pj-self-improving-skill-loop-4
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def gate(holdout,baseline,candidate,min_gain=.05):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://docs.python.org/3/library/hashlib.html).
+Referencia principal: [Referencia 1](https://docs.python.org/3/library/hashlib.html).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Model evaluation](../../../../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Complete [stage 3](../../03-propose/docs/en.md) first.
+Antes de codificar, revisa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Evaluación de modelos](../../../../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Completa primero la [etapa 3](../../03-propose/docs/en.md).
 
-A passing holdout gate produces a candidate digest for human review. Promotion requires that exact digest, writes a versioned rules file, and preserves the previous file for rollback. Published sample tickets are examples, not an unseen benchmark.
+Si la versión candidata supera la evaluación con los casos reservados, el sistema muestra su huella digital para que una persona la revise. Solo puedes activar esa versión si proporcionas la misma huella. El sistema guarda las nuevas reglas en un archivo con versión y conserva el anterior por si necesitas volver atrás. Las solicitudes de soporte publicadas son ejemplos, no casos de evaluación inéditos.
 
 ```text
 baseline accuracy=0; candidate accuracy=1; no regression -> eligible
@@ -29,26 +29,26 @@ wrong digest -> no write
 exact digest -> promote and retain .previous
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Bind approval to serialized rule content and recompute the digest before writing. Never infer approval from a good score.
+Vincula la aprobación al contenido serializado de las reglas y vuelve a calcular su huella antes de escribir el archivo. Una buena puntuación no sustituye la aprobación.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py self-improving-skill-loop --stage 4 --path learning-artifacts/self-improving-skill-loop
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando las etapas acumulativas pasen, ejecuta tu artefacto sobre la entrada de muestra original desde la raíz del repositorio:
 
 ```bash
 python3 learning-artifacts/self-improving-skill-loop/cli.py projects/self-improving-skill-loop/examples/support-cases.json --out experiment.json
 ```
 
-The experiment proposes deterministic routing rules from development data. Explicit development/holdout input is audited for content and group leakage. Promotion needs --promote-to and the exact --approve-digest printed by the passing gate. The previous rules remain in <destination>.previous for manual rollback; this is a single-writer file workflow.
+El experimento propone reglas de enrutamiento deterministas a partir de los datos de desarrollo. Comprueba que los conjuntos de desarrollo y evaluación no compartan contenido ni grupos. Para activar las reglas, indica el destino con --promote-to y pasa a --approve-digest la huella exacta que aparece al superar la evaluación. Las reglas anteriores se conservan en <destination>.previous para que puedas restaurarlas manualmente. Solo un proceso debe escribir en el archivo.
 
-## Investigate next
+## Qué investigar a continuación
 
-How would you freeze the next holdout before editing the skill again?
+¿Cómo congelarías la próxima retención antes de editar la skill de nuevo?
 
-The `--dataset-audit audit.json` option consumes the dataset split auditor's versioned `partitions.train` and `partitions.test` records, preserving labels and sources and rechecking leakage locally. `--export-skill orchard-routing` writes a new draft `SKILL.md` plus `references/rules.json`; it does not install or activate the candidate.
+La opción `--dataset-audit audit.json` consume los registros versionados `partitions.train` y `partitions.test` del auditor de divisiones del conjunto de datos, conserva etiquetas y fuentes y vuelve a comprobar las fugas en local. `--export-skill orchard-routing` escribe un borrador nuevo de `SKILL.md` más `references/rules.json`; no instala ni activa el candidato.

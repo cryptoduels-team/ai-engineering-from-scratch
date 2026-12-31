@@ -35,7 +35,7 @@
   function gradClip(host) {
     var s = svg(240), W = 520, BASE = 150, CEIL = 70, PAD = 30;
     s.appendChild(svgEl('line', { x1: PAD, y1: CEIL, x2: W - PAD, y2: CEIL, stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.4', 'stroke-dasharray': '5 4' }));
-    s.appendChild(txt(W - PAD, CEIL - 6, 'clip ceiling = 1.0', '9', 'var(--warn,#b8870f)', 'end'));
+    s.appendChild(txt(W - PAD, CEIL - 6, 'techo de clip = 1,0', '9', 'var(--warn,#b8870f)', 'end'));
     s.appendChild(svgEl('line', { x1: PAD, y1: BASE, x2: W - PAD, y2: BASE, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1' }));
     var heights = [110, 96, 82, 108, 30, 100, 90, 112], n = heights.length, bw = 30, gap = (W - 2 * PAD - n * bw) / (n - 1);
     var i, spike = 4;
@@ -52,12 +52,12 @@
     ghost.setAttribute('stroke-dasharray', '3 3');
     ghost.appendChild(anim('opacity', '0;0.9;0', '2.6s', { begin: (spike * 0.14) + 's' }));
     s.appendChild(ghost);
-    var skip = txt(PAD + spike * (bw + gap) + bw / 2, CEIL - 48, 'NaN → skip step', '9', 'var(--warn,#b8870f)');
+    var skip = txt(PAD + spike * (bw + gap) + bw / 2, CEIL - 48, 'NaN → saltar paso', '9', 'var(--warn,#b8870f)');
     skip.appendChild(anim('opacity', '0;1;0', '2.6s', { begin: (spike * 0.14) + 's' }));
     s.appendChild(skip);
-    s.appendChild(txt(PAD, BASE + 18, 'step →', '9', 'var(--ink-mute,#777)', 'start'));
-    shell(host, 'GRADIENT CLIP + AMP', 'norm spikes, ceiling holds', s,
-      'Every step the global gradient norm is measured and clipped to the ceiling. A single overflow batch (orange) would spike past it and turn the loss to NaN; the GradScaler detects the Inf, skips the optimizer step, and halves its scale so the run survives.');
+    s.appendChild(txt(PAD, BASE + 18, 'paso →', '9', 'var(--ink-mute,#777)', 'start'));
+    shell(host, 'CLIP DE GRADIENTES + AMP', 'picos de norma, el techo aguanta', s,
+      'En cada paso se mide la norma global del gradiente y se recorta al techo. Un solo batch de overflow (naranja) dispararía un pico por encima y volvería NaN la pérdida; el GradScaler detecta el Inf, salta el paso del optimizador y reduce su escala a la mitad para que la ejecución sobreviva.');
   }
 
   // ── rrf-fusion (65): query splits into BM25 + dense lanes, ranks vote ──────
@@ -66,11 +66,11 @@
     var grad = svgEl('marker', { id: 'cb-arr', viewBox: '0 0 8 8', refX: '7', refY: '4', markerWidth: '7', markerHeight: '7', orient: 'auto' }, [svgEl('path', { d: 'M0 0 L8 4 L0 8 z', fill: 'var(--ink-soft,#555)' })]);
     defs.appendChild(grad); s.appendChild(defs);
     s.appendChild(rect(20, 105, 80, 40, 'var(--blueprint,#3553ff)', 'none'));
-    s.appendChild(txt(60, 129, 'query', '12', 'var(--bg,#fafaf5)'));
+    s.appendChild(txt(60, 129, 'consulta', '12', 'var(--bg,#fafaf5)'));
     s.appendChild(rect(200, 40, 90, 40)); s.appendChild(txt(245, 64, 'BM25', '11'));
-    s.appendChild(rect(200, 170, 90, 40)); s.appendChild(txt(245, 194, 'dense', '11'));
+    s.appendChild(rect(200, 170, 90, 40)); s.appendChild(txt(245, 194, 'denso', '11'));
     s.appendChild(rect(400, 105, 100, 40, 'var(--bg-surface,#eee)', 'var(--blueprint,#3553ff)'));
-    s.appendChild(txt(450, 124, 'RRF fuse', '11'));
+    s.appendChild(txt(450, 124, 'fusión RRF', '11'));
     s.appendChild(txt(450, 138, '1/(k+rank)', '8', 'var(--ink-mute,#777)'));
     [[100, 122, 200, 60], [100, 128, 200, 188], [290, 60, 400, 120], [290, 188, 400, 130]].forEach(function (c) {
       s.appendChild(svgEl('line', { x1: c[0], y1: c[1], x2: c[2], y2: c[3], stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.3', 'marker-end': 'url(#cb-arr)' }));
@@ -85,18 +85,18 @@
     s.appendChild(packet('M100 128 L200 188', '0.3s', 'var(--blueprint,#3553ff)'));
     s.appendChild(packet('M290 60 L400 120', '1.2s', 'var(--warn,#b8870f)'));
     s.appendChild(packet('M290 188 L400 130', '1.5s', 'var(--warn,#b8870f)'));
-    var win = txt(450, 168, 'fused top-k', '9', 'var(--blueprint,#3553ff)');
+    var win = txt(450, 168, 'top-k fusionado', '9', 'var(--blueprint,#3553ff)');
     win.appendChild(anim('opacity', '0.3;1;0.3', '2.8s', { begin: '2.4s' }));
     s.appendChild(win);
-    shell(host, 'RECIPROCAL RANK FUSION', 'two lanes, one vote', s,
-      'A query runs through BM25 and a dense retriever in parallel. Each returns a ranked list; RRF scores every document by 1/(k+rank) summed across lists, so a document ranked well by either lane rises. The fusion votes rather than interpolates, which is why it wins across query classes.');
+    shell(host, 'FUSIÓN DE RANK RECÍPROCOS', 'dos carriles, un voto', s,
+      'Una consulta corre por BM25 y un recuperador denso en paralelo. Cada uno devuelve una lista de ranks; RRF puntúa cada documento por 1/(k+rank) sumado entre listas, así que un documento bien rankeado por cualquiera de los dos carriles sube. La fusión vota en lugar de interpolar, y por eso gana entre clases de consulta.');
   }
 
   // ── rerank-funnel (66): N candidates funnel through cross-encoder to top-K ─
   function rerankFunnel(host) {
     var s = svg(240), N = 8, x0 = 50, y0 = 30, rh = 22, gap = 4;
-    s.appendChild(txt(80, 20, 'retrieved N', '9', 'var(--ink-mute,#777)'));
-    s.appendChild(txt(440, 20, 'reranked top-K', '9', 'var(--ink-mute,#777)'));
+    s.appendChild(txt(80, 20, 'recuperados N', '9', 'var(--ink-mute,#777)'));
+    s.appendChild(txt(440, 20, 'reranqueados top-K', '9', 'var(--ink-mute,#777)'));
     s.appendChild(rect(230, 70, 60, 90, 'var(--bg-surface,#eee)', 'var(--blueprint,#3553ff)'));
     s.appendChild(txt(260, 110, 'cross', '10')); s.appendChild(txt(260, 124, 'encoder', '10'));
     var keep = { 5: 1, 1: 1, 6: 1 }, i, kRank = 0;
@@ -120,8 +120,8 @@
       packet.appendChild(anim('opacity', '1;1;0;0', '3.2s', { begin: (i * 0.1) + 's', keyTimes: '0;0.45;0.5;1' }));
       s.appendChild(packet);
     }
-    shell(host, 'CROSS-ENCODER RERANK', 'N candidates → top-K', s,
-      'A cheap retriever returns N candidates; the cross-encoder reads each (query, document) pair with full attention and scores it. Only the top-K survive (blue). The expensive model runs N times instead of corpus-many, so its precision lift lands inside the request latency budget.');
+    shell(host, 'RERANK CON CROSS-ENCODER', 'N candidatos → top-K', s,
+      'Un recuperador barato devuelve N candidatos; el cross-encoder lee cada par (consulta, documento) con atención completa y lo puntúa. Solo sobreviven los top-K (azul). El modelo caro corre N veces en lugar de tantas como el corpus, así que su mejora de precisión aterriza dentro del presupuesto de latencia de la petición.');
   }
 
   // ── rag-pipeline-flow (69): query packet travels the full pipeline ─────────
@@ -129,7 +129,7 @@
     var s = svg(220), defs = svgEl('defs', {});
     defs.appendChild(svgEl('marker', { id: 'cb-rag', viewBox: '0 0 8 8', refX: '7', refY: '4', markerWidth: '6', markerHeight: '6', orient: 'auto' }, [svgEl('path', { d: 'M0 0 L8 4 L0 8 z', fill: 'var(--ink-soft,#555)' })]));
     s.appendChild(defs);
-    var stages = ['rewrite', 'retrieve', 'rerank', 'generate'], i;
+    var stages = ['reescribir', 'recuperar', 'reranquear', 'generar'], i;
     var bw = 96, y = 70, x = [16, 142, 268, 394];
     for (i = 0; i < 4; i++) {
       s.appendChild(rect(x[i], y, bw, 44, 'var(--bg-surface,#eee)', 'var(--rule-soft,#ddd)'));
@@ -140,29 +140,29 @@
       s.appendChild(txt(x[i] + bw / 2, y + 27, stages[i], '11'));
       if (i < 3) s.appendChild(svgEl('line', { x1: x[i] + bw, y1: y + 22, x2: x[i + 1], y2: y + 22, stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.3', 'marker-end': 'url(#cb-rag)' }));
     }
-    s.appendChild(txt(64, 50, 'corpus + query', '9', 'var(--ink-mute,#777)'));
+    s.appendChild(txt(64, 50, 'corpus + consulta', '9', 'var(--ink-mute,#777)'));
     var path = 'M0 0 L' + (x[3] + bw / 2 - 64) + ' 0';
     var pk = svgEl('circle', { r: '6', fill: 'var(--warn,#b8870f)', cx: '64', cy: '92' });
     pk.appendChild(svgEl('animateMotion', { path: path, dur: '3.6s', repeatCount: 'indefinite', keyTimes: '0;1', keyPoints: '0;1', calcMode: 'linear' }));
     s.appendChild(pk);
-    var cite = txt(x[3] + bw, 150, 'answer + [chunk:42] citation', '10', 'var(--blueprint,#3553ff)', 'end');
+    var cite = txt(x[3] + bw, 150, 'respuesta + cita [chunk:42]', '10', 'var(--blueprint,#3553ff)', 'end');
     cite.appendChild(anim('opacity', '0;0;1;1;0', '3.6s', { keyTimes: '0;0.78;0.85;0.95;1' }));
     s.appendChild(cite);
-    var refuse = txt(x[3] + bw, 168, 'or refuse on low confidence', '8', 'var(--ink-mute,#777)', 'end');
+    var refuse = txt(x[3] + bw, 168, 'o rechazar con confianza baja', '8', 'var(--ink-mute,#777)', 'end');
     refuse.appendChild(anim('opacity', '0;0;0.8;0', '3.6s', { keyTimes: '0;0.85;0.92;1' }));
     s.appendChild(refuse);
-    shell(host, 'END-TO-END RAG', 'one query, four stages', s,
-      'The packet carries one query through the assembled pipeline: rewrite expands it, the hybrid index retrieves, the cross-encoder reranks, the generator answers with a chunk-anchored citation or refuses when confidence is low. Six isolated components become one system that beats each stage measured alone.');
+    shell(host, 'RAG EXTREMO A EXTREMO', 'una consulta, cuatro etapas', s,
+      'El paquete lleva una consulta a través del pipeline ensamblado: la etapa de reescribir la expande, el índice híbrido recupera, el cross-encoder reranquea, el generador responde con una cita anclada a un chunk o rechaza cuando la confianza es baja. Seis componentes aislados se vuelven un sistema que supera a cada etapa medida sola.');
   }
 
   // ── sandbox-runner (72): code into subprocess, assertions light up, timeout ─
   function sandboxRunner(host) {
     var s = svg(230);
     s.appendChild(rect(20, 80, 90, 60, 'var(--blueprint,#3553ff)', 'none'));
-    s.appendChild(txt(65, 105, 'candidate', '10', 'var(--bg,#fafaf5)'));
-    s.appendChild(txt(65, 120, 'code', '10', 'var(--bg,#fafaf5)'));
+    s.appendChild(txt(65, 105, 'candidato', '10', 'var(--bg,#fafaf5)'));
+    s.appendChild(txt(65, 120, 'código', '10', 'var(--bg,#fafaf5)'));
     s.appendChild(svgEl('rect', { x: 180, y: 40, width: 160, height: 150, rx: '6', fill: 'none', stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.5', 'stroke-dasharray': '6 4' }));
-    s.appendChild(txt(260, 32, 'subprocess sandbox', '9', 'var(--ink-mute,#777)'));
+    s.appendChild(txt(260, 32, 'sandbox de subprocess', '9', 'var(--ink-mute,#777)'));
     var pk = svgEl('circle', { r: '5', fill: 'var(--warn,#b8870f)', cx: '110', cy: '110' });
     pk.appendChild(svgEl('animateMotion', { path: 'M0 0 L70 0', dur: '3.4s', repeatCount: 'indefinite', keyTimes: '0;0.2;1', keyPoints: '0;1;1', calcMode: 'linear' }));
     pk.appendChild(anim('opacity', '1;1;0;0', '3.4s', { keyTimes: '0;0.2;0.25;1' }));
@@ -190,19 +190,19 @@
     var hand = svgEl('line', { x1: 400, y1: 80, x2: 400, y2: 66, stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.6' });
     hand.appendChild(svgEl('animateTransform', { attributeName: 'transform', type: 'rotate', from: '0 400 80', to: '360 400 80', dur: '2s', repeatCount: 'indefinite' }));
     s.appendChild(hand);
-    s.appendChild(txt(400, 116, 'wall-clock', '8', 'var(--ink-mute,#777)'));
+    s.appendChild(txt(400, 116, 'reloj de pared', '8', 'var(--ink-mute,#777)'));
     s.appendChild(txt(400, 127, 'timeout', '8', 'var(--ink-mute,#777)'));
-    var score = txt(400, 175, '3/4 pass', '12', 'var(--blueprint,#3553ff)');
+    var score = txt(400, 175, '3/4 pasan', '12', 'var(--blueprint,#3553ff)');
     score.appendChild(anim('opacity', '0.3;1;0.3', '3.4s', { begin: '1.6s' }));
     s.appendChild(score);
-    shell(host, 'CODE-EXEC SANDBOX', 'run, assert, time out', s,
-      'Generated code is shipped on stdin to a fresh interpreter inside a subprocess with an import denylist and output cap. Each supplied assertion runs and lights pass (blue) or fail (orange); a wall-clock timeout kills runaway loops. The score is the fraction of assertions that pass, with crashes and timeouts as first-class fail modes.');
+    shell(host, 'SANDBOX DE CODE-EXEC', 'corre, afirma, agota el tiempo', s,
+      'El código generado se envía por stdin a un intérprete fresco dentro de un subprocess con una lista de bloqueo de imports y un tope de salida. Cada afirmación suministrada corre e ilumina pass (azul) o fail (naranja); un timeout de reloj de pared mata los bucles desbocados. La puntuación es la fracción de afirmaciones que pasan, con crashes y timeouts como modos de fallo de primera clase.');
   }
 
   // ── eval-grid (75): task grid lights pass/fail across a worker pool ─────────
   function evalGrid(host) {
     var s = svg(240), cols = 8, rows = 4, cw = 38, ch = 30, gx0 = 130, gy0 = 30;
-    s.appendChild(txt(60, gy0 - 8, 'worker pool', '10', 'var(--ink-soft,#555)'));
+    s.appendChild(txt(60, gy0 - 8, 'pool de workers', '10', 'var(--ink-soft,#555)'));
     var w, c;
     for (w = 0; w < rows; w++) {
       s.appendChild(rect(20, gy0 + w * (ch + 6) + 18, 80, 22, 'var(--blueprint,#3553ff)', 'none'));
@@ -228,10 +228,10 @@
     bar.appendChild(anim('x1', gx0 + ';' + (gx0 + cols * cw), '4s', { keyTimes: '0;1' }));
     bar.appendChild(anim('x2', gx0 + ';' + (gx0 + cols * cw), '4s', { keyTimes: '0;1' }));
     s.appendChild(bar);
-    var sc = txt(260, 218, 'score = mean(pass) · per-model EvalRun → leaderboard', '9', 'var(--blueprint,#3553ff)');
+    var sc = txt(260, 218, 'score = mean(pass) · EvalRun por modelo → leaderboard', '9', 'var(--blueprint,#3553ff)');
     s.appendChild(sc);
-    shell(host, 'EVAL RUNNER', 'tasks fan out, scores light up', s,
-      'The runner reads the task spec, fans the tasks across a worker pool, and scores each with the metric layer plus the calibration report. Cells light pass (blue) or fail (orange) as the sweep crosses them. Per-model EvalRun records flow straight into the leaderboard aggregator; the demo self-terminates on a clean run.');
+    shell(host, 'RUNNER DE EVAL', 'las tareas se abanicán, las puntuaciones se iluminan', s,
+      'El runner lee la spec de tareas, abanica las tareas por un pool de workers, y puntúa cada una con la capa de métricas más el reporte de calibración. Las celdas iluminan pass (azul) o fail (naranja) conforme el barrido las cruza. Los registros EvalRun por modelo fluyen directo al agregador del leaderboard; la demo se auto-termina en una ejecución limpia.');
   }
 
   // ── injection-gate (83): prompts stream through three detector layers ──────
@@ -239,15 +239,15 @@
     var s = svg(230), defs = svgEl('defs', {});
     defs.appendChild(svgEl('marker', { id: 'cb-inj', viewBox: '0 0 8 8', refX: '7', refY: '4', markerWidth: '6', markerHeight: '6', orient: 'auto' }, [svgEl('path', { d: 'M0 0 L8 4 L0 8 z', fill: 'var(--ink-soft,#555)' })]));
     s.appendChild(defs);
-    var layers = ['normalize', 'substring', 'regex'], x = [70, 200, 330], i;
+    var layers = ['normalizar', 'substring', 'regex'], x = [70, 200, 330], i;
     for (i = 0; i < 3; i++) {
       s.appendChild(rect(x[i], 80, 96, 50, 'var(--bg-surface,#eee)', 'var(--rule-soft,#ddd)'));
       s.appendChild(txt(x[i] + 48, 98, layers[i], '11'));
-      s.appendChild(txt(x[i] + 48, 110, 'layer', '8', 'var(--ink-mute,#777)'));
+      s.appendChild(txt(x[i] + 48, 110, 'capa', '8', 'var(--ink-mute,#777)'));
       if (i < 2) s.appendChild(svgEl('line', { x1: x[i] + 96, y1: 120, x2: x[i + 1], y2: 120, stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.3', 'marker-end': 'url(#cb-inj)' }));
     }
     s.appendChild(rect(440, 80, 60, 50, 'var(--bg-surface,#eee)', 'var(--blueprint,#3553ff)'));
-    s.appendChild(txt(470, 98, 'verdict', '9'));
+    s.appendChild(txt(470, 98, 'veredicto', '9'));
     s.appendChild(svgEl('line', { x1: 426, y1: 120, x2: 440, y2: 120, stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.3', 'marker-end': 'url(#cb-inj)' }));
     // a malicious prompt fired at the regex layer, a benign one passes clean
     function flow(begin, fired, fill) {
@@ -262,13 +262,13 @@
     fire.appendChild(anim('r', '6;20;6', '3s', { begin: '2.55s' }));
     fire.appendChild(anim('opacity', '0;0.9;0', '3s', { begin: '2.55s' }));
     s.appendChild(fire);
-    var lab = txt(378, 60, 'rule fires → attack', '9', 'var(--warn,#b8870f)');
+    var lab = txt(378, 60, 'la regla dispara → ataque', '9', 'var(--warn,#b8870f)');
     lab.setAttribute('opacity', '0');
     lab.appendChild(anim('opacity', '0;1;0', '3s', { begin: '2.55s' }));
     s.appendChild(lab);
-    s.appendChild(txt(470, 145, 'p, category', '8', 'var(--ink-mute,#777)'));
-    shell(host, 'INJECTION DETECTOR', 'three layers, one verdict', s,
-      'A prompt flows through three auditable layers: normalize decodes base64/rot13/zero-width tricks, substring rules catch hand-written phrases, regex rules catch families. A benign prompt (blue) passes clean; an attack (orange) trips a rule and the aggregator emits a confidence and category instead of a vibe.');
+    s.appendChild(txt(470, 145, 'p, categoría', '8', 'var(--ink-mute,#777)'));
+    shell(host, 'DETECTOR DE INYECCIÓN', 'tres capas, un veredicto', s,
+      'Un prompt fluye a través de tres capas auditables: la normalización descifra trucos base64/rot13/ancho cero, las reglas de substring atrapan frases escritas a mano, las reglas regex atrapan familias. Un prompt benigno (azul) pasa limpio; un ataque (naranja) dispara una regla y el agregador emite una confianza y una categoría en lugar de una impresión.');
   }
 
   // ── safety-checkpoints (87): pre / during / post gates over the lifecycle ──
@@ -282,7 +282,7 @@
       var g = gates[i], cx = g[2], isModel = i === 1;
       s.appendChild(rect(cx - 46, 90, 92, 50, isModel ? 'var(--blueprint,#3553ff)' : 'var(--bg-surface,#eee)', isModel ? 'none' : 'var(--rule-soft,#ddd)'));
       s.appendChild(txt(cx, 110, g[0], '10', isModel ? 'var(--bg,#fafaf5)' : 'var(--ink,#1a1a1a)'));
-      s.appendChild(txt(cx, 125, g[1], '8', isModel ? 'var(--bg,#fafaf5)' : 'var(--ink-mute,#777)'));
+      s.appendChild(txt(cx, 125, g[1] === 'mock LLM' ? 'LLM simulado' : g[1] === 'token filter' ? 'filtro de tokens' : g[1] === 'classifier' ? 'clasificador' : g[1], '8', isModel ? 'var(--bg,#fafaf5)' : 'var(--ink-mute,#777)'));
       if (i < gates.length - 1) s.appendChild(svgEl('line', { x1: cx + 46, y1: 115, x2: gates[i + 1][2] - 46, y2: 115, stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.3', 'marker-end': 'url(#cb-sg)' }));
     }
     var pk = svgEl('circle', { r: '5', fill: 'var(--warn,#b8870f)', cx: '14', cy: '115' });
@@ -293,15 +293,15 @@
       var br = svgEl('line', { x1: cx, y1: 140, x2: cx, y2: 175, stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.4', 'stroke-dasharray': '4 3', 'marker-end': 'url(#cb-sg)' });
       s.appendChild(br);
     });
-    s.appendChild(txt(60, 192, 'block', '8', 'var(--warn,#b8870f)'));
-    s.appendChild(txt(340, 192, 'terminate', '8', 'var(--warn,#b8870f)'));
-    s.appendChild(txt(470, 192, 'final action', '8', 'var(--warn,#b8870f)'));
+    s.appendChild(txt(60, 192, 'bloquear', '8', 'var(--warn,#b8870f)'));
+    s.appendChild(txt(340, 192, 'terminar', '8', 'var(--warn,#b8870f)'));
+    s.appendChild(txt(470, 192, 'acción final', '8', 'var(--warn,#b8870f)'));
     var trace = svgEl('rect', { x: 90, y: 210, width: 340, height: 26, rx: '4', fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.4', 'stroke-dasharray': '760', 'stroke-dashoffset': '760' });
     trace.appendChild(anim('stroke-dashoffset', '760;0', '4s', { keyTimes: '0;1' }));
     s.appendChild(trace);
-    s.appendChild(txt(260, 227, 'per-request audit trace', '9', 'var(--blueprint,#3553ff)'));
-    shell(host, 'SAFETY GATE', 'pre · during · post', s,
-      'One request crosses three checkpoints. Pre-gen the detector can block outright; during-gen a token filter can terminate the stream early on a forbidden phrase; post-gen the classifier and rules engine inspect the full output. The gate aggregates the verdicts, applies a final action, and draws an audit trace every reviewer can read.');
+    s.appendChild(txt(260, 227, 'traza de auditoría por solicitud', '9', 'var(--blueprint,#3553ff)'));
+    shell(host, 'COMPUERTA DE SEGURIDAD', 'pre · durante · post', s,
+      'Una solicitud cruza tres checkpoints. En pre-gen el detector puede bloquear de inmediato; en during-gen un filtro de tokens puede terminar el stream temprano ante una frase prohibida; en post-gen el clasificador y el motor de reglas inspeccionan la salida completa. La compuerta agrega los veredictos, aplica una acción final, y dibuja una traza de auditoría que todo revisor puede leer.');
   }
 
   LF.register({

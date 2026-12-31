@@ -42,7 +42,7 @@ Cada contador aparece en `/metrics` con el sufijo `_total`, como las lista estas
 | `vllm:spec_decode_num_draft_tokens_total` | counter | los tokens que adivinó el proponente | [decodificación especulativa](#s-how-speculative-decoding-checks-drafts) |
 | `vllm:spec_decode_num_accepted_tokens_total` | counter | los tokens adivinados que el modelo objetivo conservó | [decodificación especulativa](#s-how-speculative-decoding-checks-drafts) |
 
-## Lo que registraron nuestros runs
+## Lo que registraron nuestras ejecuciones
 
 Nuestro cliente de benchmark registró TTFT, TPOT, ITL, y rendimiento para cada petición. Un muestreador registró el clock y la temperatura de la GPU cada segundo. No hicimos scrape de `/metrics` durante las barridas.
 

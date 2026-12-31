@@ -1,11 +1,11 @@
-# Teoría de grafos para Machine Learning
+# Teoría de grafos para el aprendizaje automático
 
 > Los grafos son la estructura de datos de las relaciones. Si tus datos tienen conexiones, necesitas teoría de grafos.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 1, Lecciones 01-03 (álgebra lineal, matrices)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 1, Lecciones 01-03 (álgebra lineal, matrices)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -52,7 +52,7 @@ Un grafo $G = (V, E)$ consta de vértices (nodos) $V$ y aristas $E$. Cada arista
 La matriz de adyacencia $A$ es la representación central. Para un grafo con $n$ nodos:
 
 ```math
-A[i][j] = \begin{cases} 1 & \text{if there is an edge from node } i \text{ to node } j \\ 0 & \text{otherwise} \end{cases}
+A[i][j] = \begin{cases} 1 & \text{si hay una arista del nodo } i \text{ al nodo } j \\ 0 & \text{si no} \end{cases}
 ```
 
 En los grafos no dirigidos, $A$ es simétrica: $A[i][j] = A[j][i]$. En los grafos ponderados, $A[i][j]$ = peso de la arista $(i, j)$.
@@ -60,8 +60,8 @@ En los grafos no dirigidos, $A$ es simétrica: $A[i][j] = A[j][i]$. En los grafo
 **Ejemplo -- un triángulo:**
 
 ```
-Nodes: 0, 1, 2
-Edges: (0,1), (1,2), (0,2)
+Nodos: 0, 1, 2
+Aristas: (0,1), (1,2), (0,2)
 
 A = [[0, 1, 1],
      [1, 0, 1],
@@ -78,8 +78,8 @@ La matriz de grados $D$ es diagonal:
 
 ```math
 \begin{aligned}
-D[i][i] &= \text{degree of node } i \\
-D[i][j] &= 0 \quad \text{for } i \ne j
+D[i][i] &= \text{grado del nodo } i \\
+D[i][j] &= 0 \quad \text{para } i \ne j
 \end{aligned}
 ```
 
@@ -94,15 +94,15 @@ Los dos algoritmos fundamentales de recorrido de grafos. Necesitas ambos.
 **Breadth-First Search (BFS):** Explora primero todos los vecinos y luego los vecinos de los vecinos. Usa una cola (FIFO).
 
 ```
-BFS from node 0:
-  Visit 0
-  Queue: [1, 2]        (neighbors of 0)
-  Visit 1
-  Queue: [2, 3]        (add neighbors of 1)
-  Visit 2
-  Queue: [3]           (neighbors of 2 already visited)
-  Visit 3
-  Queue: []            (done)
+BFS desde el nodo 0:
+  Visita 0
+  Cola: [1, 2]         (vecinos de 0)
+  Visita 1
+  Cola: [2, 3]         (agrega vecinos de 1)
+  Visita 2
+  Cola: [3]            (vecinos de 2 ya visitados)
+  Visita 3
+  Cola: []             (listo)
 ```
 
 BFS encuentra los caminos más cortos en grafos no ponderados. La distancia desde el inicio hasta cualquier nodo es igual al nivel de BFS en el que ese nodo se descubre por primera vez. Por eso BFS se usa para distancias en número de saltos en redes sociales.
@@ -110,15 +110,15 @@ BFS encuentra los caminos más cortos en grafos no ponderados. La distancia desd
 **Depth-First Search (DFS):** Avanza lo más profundo posible antes de retroceder. Usa una pila (LIFO) o recursión.
 
 ```
-DFS from node 0:
-  Visit 0
-  Stack: [1, 2]        (neighbors of 0)
-  Visit 2               (pop from stack)
-  Stack: [1, 3]         (add neighbors of 2)
-  Visit 3               (pop from stack)
-  Stack: [1]
-  Visit 1               (pop from stack)
-  Stack: []             (done)
+DFS desde el nodo 0:
+  Visita 0
+  Pila: [1, 2]         (vecinos de 0)
+  Visita 2             (saca de la pila)
+  Pila: [1, 3]         (agrega vecinos de 2)
+  Visita 3             (saca de la pila)
+  Pila: [1]
+  Visita 1             (saca de la pila)
+  Pila: []             (listo)
 ```
 
 DFS es útil para:
@@ -153,18 +153,18 @@ El Laplaciano tiene propiedades notables:
 
 ```mermaid
 graph TD
-    subgraph "Graph to Matrices"
-        G["Graph G"] --> A["Adjacency Matrix A"]
-        G --> D["Degree Matrix D"]
-        A --> L["Laplacian L = D - A"]
+    subgraph "Del grafo a las matrices"
+        G["Grafo G"] --> A["Matriz de adyacencia A"]
+        G --> D["Matriz de grados D"]
+        A --> L["Laplaciano L = D - A"]
         D --> L
     end
-    subgraph "Spectral Analysis"
-        L --> E["Eigenvalues of L"]
-        L --> V["Eigenvectors of L"]
-        E --> C["Connected components (zeros)"]
-        E --> F["Connectivity (Fiedler value)"]
-        V --> S["Spectral clustering"]
+    subgraph "Análisis espectral"
+        L --> E["Autovalores de L"]
+        L --> V["Autovectores de L"]
+        E --> C["Componentes conexas (ceros)"]
+        E --> F["Conectividad (valor de Fiedler)"]
+        V --> S["Clustering espectral"]
     end
 ```
 
@@ -187,13 +187,13 @@ Los valores propios de la matriz de adyacencia y del Laplaciano revelan propieda
 La operación central de las Graph Neural Networks. Cada nodo recoge mensajes de sus vecinos, los agrega y actualiza su propio estado.
 
 ```math
-h_v^{(k+1)} = \text{UPDATE}\left(h_v^{(k)}, \text{AGGREGATE}\left(\{h_u^{(k)} : u \in \text{neighbors}(v)\}\right)\right)
+h_v^{(k+1)} = \text{UPDATE}\left(h_v^{(k)}, \text{AGGREGATE}\left(\{h_u^{(k)} : u \in \text{vecinos}(v)\}\right)\right)
 ```
 
 En su forma más simple, AGGREGATE = media, y UPDATE = transformación lineal + activación:
 
 ```math
-h_v^{(k+1)} = \sigma\left(W \cdot \text{mean}\left(\{h_u^{(k)} : u \in \text{neighbors}(v)\}\right)\right)
+h_v^{(k+1)} = \sigma\left(W \cdot \text{mean}\left(\{h_u^{(k)} : u \in \text{vecinos}(v)\}\right)\right)
 ```
 
 Esto es una multiplicación de matrices disfrazada. Si $H$ es la matriz de todas las características de los nodos y $A$ es la matriz de adyacencia:
@@ -208,15 +208,15 @@ Una ronda de paso de mensajes permite que cada nodo "vea" a sus vecinos inmediat
 
 ```mermaid
 graph LR
-    subgraph "Round 0"
-        A0["Node A: [1,0]"]
-        B0["Node B: [0,1]"]
-        C0["Node C: [1,1]"]
+    subgraph "Ronda 0"
+        A0["Nodo A: [1,0]"]
+        B0["Nodo B: [0,1]"]
+        C0["Nodo C: [1,1]"]
     end
-    subgraph "Round 1 (aggregate neighbors)"
-        A1["Node A: avg(B,C) = [0.5, 1.0]"]
-        B1["Node B: avg(A,C) = [1.0, 0.5]"]
-        C1["Node C: avg(A,B) = [0.5, 0.5]"]
+    subgraph "Ronda 1 (agregar vecinos)"
+        A1["Nodo A: avg(B,C) = [0.5, 1.0]"]
+        B1["Nodo B: avg(A,C) = [1.0, 0.5]"]
+        C1["Nodo C: avg(A,B) = [0.5, 0.5]"]
     end
     A0 --> A1
     B0 --> A1

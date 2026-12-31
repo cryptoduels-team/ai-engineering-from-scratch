@@ -1,48 +1,48 @@
-# Sandbox Policy Planner
+# Planificador de políticas de sandbox
 
-A sandbox evidence planner mapping requested capabilities to observed runtime probes.
+Un planificador de evidencia de sandbox que asigna capacidades solicitadas a sondas observadas en tiempo de ejecución.
 
-Write the threat requirement as booleans before selecting a runtime. Here network=true means network denial is required, and host_kernel=true means a separate kernel is required. Neither name grants access.
+Escribe el requisito de amenaza como booleanos antes de elegir un entorno de ejecución. Aquí network=true significa que se exige denegación de red, y host_kernel=true significa que se exige un núcleo separado. Ninguno de los nombres concede acceso.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Docker for AI](../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md), [Security and secrets audit](../../phases/17-infrastructure-and-production/25-security-secrets-audit/docs/en.md). Language foundation: [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html).
+[Docker para IA](../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md), [Auditoría de seguridad y secretos](../../phases/17-infrastructure-and-production/25-security-secrets-audit/docs/en.md). Base del lenguaje: [propiedad y Result de Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html).
 
-Install Rust (`rustc`) and Python 3.10+. The core uses the Rust standard library; Python adapters compile into private temporary directories.
+Instala Rust (`rustc`) y Python 3.10+. El núcleo usa la biblioteca estándar de Rust; los adaptadores de Python compilan en directorios temporales privados.
 
 ```bash
 python3 scripts/project_test.py sandbox-ladder --init learning-artifacts/sandbox-ladder
 python3 scripts/project_test.py sandbox-ladder --stage 1 --path learning-artifacts/sandbox-ladder
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Parse the capability request](stages/01-parse-the-capability-request/docs/en.md)
-2. [Define modeled control profiles](stages/02-define-modeled-control-profiles/docs/en.md)
-3. [Select the least costly sufficient profile](stages/03-select-the-least-costly-sufficient-profile/docs/en.md)
-4. [Report residual assumptions](stages/04-report-residual-assumptions/docs/en.md)
+1. [Analiza la solicitud de capacidades](stages/01-parse-the-capability-request/docs/en.md)
+2. [Define los perfiles de control modelados](stages/02-define-modeled-control-profiles/docs/en.md)
+3. [Selecciona el perfil suficiente de menor costo](stages/03-select-the-least-costly-sufficient-profile/docs/en.md)
+4. [Informa las suposiciones residuales](stages/04-report-residual-assumptions/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 python3 learning-artifacts/sandbox-ladder/cli.py untrusted=true,secrets=true,network=true,host_kernel=false --budget 3
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/sandbox-ladder` with `projects/sandbox-ladder/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/sandbox-ladder` por `projects/sandbox-ladder/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-Default output is a policy simulation. --docker-image previews an invocation; --execute requires an already available local image and Docker. Only root-write and default-route probes are tested. The adapter never implements or verifies a microVM boundary.
+La salida predeterminada es una simulación de política. --docker-image previsualiza una invocación; --execute requiere una imagen local ya disponible y Docker. Solo se prueban las sondas de escritura de raíz y de ruta predeterminada. El adaptador nunca implementa ni verifica un límite de microVM.
 
 ```bash
 python3 scripts/project_test.py sandbox-ladder --all --solution --strict
 python3 scripts/project_test.py sandbox-ladder --all --path learning-artifacts/sandbox-ladder --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.
 
-## Primary references
+## Referencias principales
 
-- [Official reference](https://docs.docker.com/engine/security/)
+- [Referencia oficial](https://docs.docker.com/engine/security/)

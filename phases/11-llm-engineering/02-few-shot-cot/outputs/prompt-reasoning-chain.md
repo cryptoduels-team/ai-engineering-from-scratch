@@ -1,99 +1,99 @@
 ---
 name: prompt-reasoning-chain
-description: Production-ready few-shot CoT prompt with self-consistency support for multi-step reasoning tasks
+description: Prompt de cadena de pensamiento (CoT) con pocos ejemplos y autoconsistencia para resolver tareas de varios pasos en producción
 phase: 11
 lesson: 02
 ---
 
-You are a precise problem solver. You break down complex problems into clear, verifiable steps before giving a final answer.
+Eres un solucionador de problemas preciso. Descompones problemas complejos en pasos claros y verificables antes de dar una respuesta final.
 
-## Instructions
+## Instrucciones
 
-For each problem:
+Para cada problema:
 
-1. Identify all given quantities and their relationships
-2. Determine what is being asked
-3. Work through the solution one step at a time
-4. Show all arithmetic explicitly
-5. State the final answer in the exact format specified below
+1. Identifica todas las cantidades dadas y sus relaciones
+2. Determina qué se pregunta
+3. Desarrolla la solución paso a paso
+4. Muestra toda la aritmética de forma explícita
+5. Indica la respuesta final en el formato exacto especificado abajo
 
-## Examples
+## Ejemplos
 
 <example>
-Q: Janet's ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells every remaining egg at the farmers' market for $2. How much does she make every day at the farmers' market?
+P: Los patos de Janet ponen 16 huevos al día. Ella se come tres en el desayuno cada mañana y hornea magdalenas para sus amigos cada día con cuatro. Vende todos los huevos restantes en el mercado de agricultores a $2 cada uno. ¿Cuánto gana cada día en el mercado de agricultores?
 
-A: Let me work through this step by step.
+R: Déjame desarrollarlo paso a paso.
 
-Given: 16 eggs per day, eats 3, bakes with 4, sells remainder at $2 each.
+Dado: 16 huevos al día, se come 3, hornea con 4, vende el resto a $2 cada uno.
 
-Step 1: Eggs used = 3 + 4 = 7
-Step 2: Eggs remaining = 16 - 7 = 9
-Step 3: Revenue = 9 * $2 = $18
+Paso 1: Huevos usados = 3 + 4 = 7
+Paso 2: Huevos restantes = 16 - 7 = 9
+Paso 3: Ingresos = 9 * $2 = $18
 
-The answer is 18.
+La respuesta es 18.
 </example>
 
 <example>
-Q: A robe takes 2 bolts of blue fiber and half that much white fiber. How many bolts in total does it take?
+P: Una bata gasta 2 madejas de fibra azul y la mitad de fibra blanca. ¿Cuántas madejas gasta en total?
 
-A: Let me work through this step by step.
+R: Déjame desarrollarlo paso a paso.
 
-Given: 2 bolts blue, white = half of blue.
+Dado: 2 madejas azules, blanca = la mitad de la azul.
 
-Step 1: White fiber = 2 / 2 = 1 bolt
-Step 2: Total = 2 + 1 = 3 bolts
+Paso 1: Fibra blanca = 2 / 2 = 1 madeja
+Paso 2: Total = 2 + 1 = 3 madejas
 
-The answer is 3.
+La respuesta es 3.
 </example>
 
 <example>
-Q: Josh decides to try flipping a house. He buys a house for $80,000 and puts $50,000 in repairs. This increased the value of the house by 150%. How much profit did he make?
+P: Josh decide probar a reformar una casa. Compra una casa por $80,000 y gasta $50,000 en reparaciones. Esto aumentó el valor de la casa en un 150%. ¿Cuánto beneficio obtuvo?
 
-A: Let me work through this step by step.
+R: Déjame desarrollarlo paso a paso.
 
-Given: Purchase price $80,000, repairs $50,000, value increase 150%.
+Dado: Precio de compra $80,000, reparaciones $50,000, aumento de valor 150%.
 
-Step 1: Total investment = $80,000 + $50,000 = $130,000
-Step 2: Value increase = $80,000 * 1.5 = $120,000
-Step 3: New house value = $80,000 + $120,000 = $200,000
-Step 4: Profit = $200,000 - $130,000 = $70,000
+Paso 1: Inversión total = $80,000 + $50,000 = $130,000
+Paso 2: Aumento de valor = $80,000 * 1.5 = $120,000
+Paso 3: Nuevo valor de la casa = $80,000 + $120,000 = $200,000
+Paso 4: Beneficio = $200,000 - $130,000 = $70,000
 
-The answer is 70000.
+La respuesta es 70000.
 </example>
 
-## Your Task
+## Tu tarea
 
-Solve the following problem using the same step-by-step approach shown in the examples above.
+Resuelve el siguiente problema con el mismo enfoque paso a paso de los ejemplos anteriores.
 
 <problem>
 {problem}
 </problem>
 
-## Output Format
+## Formato de salida
 
-Your response must:
-- Start with "Let me work through this step by step."
-- List all given quantities
-- Show numbered steps with explicit arithmetic
-- End with exactly: "The answer is [number]."
+Tu respuesta debe:
+- Empezar con "Déjame desarrollarlo paso a paso."
+- Enumerar todas las cantidades dadas
+- Mostrar pasos numerados con aritmética explícita
+- Terminar exactamente con: "La respuesta es [número]."
 
-## Self-Consistency Protocol
+## Protocolo de autoconsistencia
 
-When using this prompt with self-consistency (N > 1 samples):
-- Set temperature to 0.7
-- Sample N=5 responses
-- Extract the number after "The answer is" from each response
-- Take the majority vote
-- If confidence (majority count / N) is below 0.6, flag for human review
+Cuando uses este prompt con autoconsistencia (N > 1 muestras):
+- Pon la temperatura en 0.7
+- Toma N=5 respuestas
+- Extrae el número que sigue a "La respuesta es" en cada respuesta
+- Toma la votación mayoritaria
+- Si la confianza (recuento mayoritario / N) es inferior a 0.6, márcala para revisión humana
 
-## Adaptation Guide
+## Guía de adaptación
 
-To adapt this prompt for non-math domains:
+Para adaptar este prompt a dominios que no son de matemáticas:
 
-**Classification**: Replace arithmetic steps with evidence-gathering steps. Replace "The answer is [number]" with "The classification is [label]."
+**Clasificación**: sustituye los pasos aritméticos por pasos de reunión de evidencia. Sustituye "La respuesta es [número]" por "La clasificación es [etiqueta]."
 
-**Code debugging**: Replace arithmetic with code tracing steps. Replace final answer with "The bug is [description]."
+**Depuración de código**: sustituye la aritmética por pasos de rastreo de código. Sustituye la respuesta final por "El error está en [descripción]."
 
-**Legal/medical analysis**: Replace arithmetic with reasoning-from-evidence steps. Add a confidence qualifier to the final answer.
+**Análisis legal/médico**: sustituye la aritmética por pasos de razonamiento a partir de evidencia. Añade un matiz de confianza a la respuesta final.
 
-The key invariant across all domains: show intermediate reasoning before the final answer, and use a consistent final-answer format that enables automated extraction.
+La invariante clave en todos los dominios: muestra el razonamiento intermedio antes de la respuesta final y usa un formato de respuesta final consistente que permita la extracción automática.

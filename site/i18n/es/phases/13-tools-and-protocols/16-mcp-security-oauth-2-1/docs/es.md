@@ -2,10 +2,10 @@
 
 > Una solicitud MCP remota es sin estado, pero su autorización no es anónima. Vincule cada credencial al emisor que la creó y cada token al recurso que la recibe.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13 · 09 (transportes), Fase 13 · 15 (seguridad)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 · 09 (transportes), Fase 13 · 15 (seguridad)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 

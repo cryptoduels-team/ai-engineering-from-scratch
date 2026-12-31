@@ -1,23 +1,25 @@
 (function () {
   "use strict";
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
   const steps = [
-    { label: "Image", detail: "Use source-image pixels, not screen pixels." },
-    { label: "Region", detail: "Preserve text and its rectangle." },
+    { label: "Imagen", detail: "Usa píxeles de la imagen de origen, no píxeles de pantalla." },
+    { label: "Región", detail: "Preserva el texto y su rectángulo." },
     {
-      label: "Inspect",
-      detail: "Structural checks do not verify the text itself.",
+      label: "Inspecciona",
+      detail: "Las comprobaciones estructurales no verifican el texto en sí.",
     },
   ];
   window.AIFSProjectFigures.register("pj-visual-evidence-library-1", {
-    title: "Does the rectangle fit?",
+    title: "¿El rectángulo cabe?",
     steps,
     caption:
-      "The image is 600 by 320 pixels. A box must stay within all four edges.",
+      "La imagen mide 600 por 320 píxeles. Una caja debe permanecer dentro de los cuatro bordes.",
     lab: {
       controls: [
         {
           key: "x",
-          label: "Left x",
+          label: "x izquierda",
           type: "range",
           value: 45,
           min: 0,
@@ -25,7 +27,7 @@
         },
         {
           key: "y",
-          label: "Top y",
+          label: "y superior",
           type: "range",
           value: 130,
           min: 0,
@@ -33,7 +35,7 @@
         },
         {
           key: "width",
-          label: "Region width",
+          label: "Ancho de la región",
           type: "range",
           value: 510,
           min: 0,
@@ -41,7 +43,7 @@
         },
         {
           key: "height",
-          label: "Region height",
+          label: "Alto de la región",
           type: "range",
           value: 45,
           min: 0,
@@ -55,15 +57,15 @@
           v.width > 0 && v.height > 0 && right <= 600 && bottom <= 320;
         return {
           summary: valid
-            ? "Valid geometry; the supplied text still requires trust or review."
-            : "Reject the rectangle rather than clipping evidence.",
+            ? "Geometría válida; el texto suministrado aún requiere confianza o revisión."
+            : "Rechaza el rectángulo en lugar de recortar la evidencia.",
           metrics: [
-            { label: "Right edge", value: right },
-            { label: "Bottom edge", value: bottom },
+            { label: "Borde derecho", value: right },
+            { label: "Borde inferior", value: bottom },
           ],
           bars: [
-            { label: "Horizontal extent", value: right, max: 600 },
-            { label: "Vertical extent", value: bottom, max: 320 },
+            { label: "Extensión horizontal", value: right, max: 600 },
+            { label: "Extensión vertical", value: bottom, max: 320 },
           ],
         };
       },
@@ -72,23 +74,23 @@
   const terms = (s) =>
     new Set(s.toLocaleLowerCase().match(/[\p{L}\p{N}_]+/gu) || []);
   window.AIFSProjectFigures.register("pj-visual-evidence-library-2", {
-    title: "Compute lexical query coverage",
+    title: "Calcula la cobertura léxica de la consulta",
     steps,
     caption:
-      "This is a token-overlap score over provided text. It is not OCR or an answer-confidence estimate.",
+      "Esto es una puntuación de solape de tokens sobre el texto proporcionado. No es OCR ni una estimación de confianza de la respuesta.",
     lab: {
       controls: [
         {
           key: "query",
-          label: "Query",
+          label: "Consulta",
           type: "text",
-          value: "return dry seeds",
+          value: "devuelve semillas secas",
         },
         {
           key: "text",
-          label: "Region text",
+          label: "Texto de la región",
           type: "text",
-          value: "Return dry seeds in paper envelopes.",
+          value: "Devuelve semillas secas en sobres de papel.",
         },
       ],
       calculate(v) {
@@ -98,45 +100,45 @@
         const score = wanted.size ? matches.length / wanted.size : 0;
         return {
           summary: wanted.size
-            ? `${matches.length} of ${wanted.size} unique query tokens occur in this region.`
-            : "An empty query returns no matches.",
+            ? `${matches.length} de ${wanted.size} tokens únicos de la consulta aparecen en esta región.`
+            : "Una consulta vacía no devuelve coincidencias.",
           metrics: [
-            { label: "Query coverage", value: (score * 100).toFixed(0) + "%" },
-            { label: "Matched tokens", value: matches.join(", ") || "none" },
+            { label: "Cobertura de la consulta", value: (score * 100).toFixed(0) + "%" },
+            { label: "Tokens coincidentes", value: matches.join(", ") || "ninguno" },
           ],
-          bars: [{ label: "Coverage", value: score, max: 1 }],
+          bars: [{ label: "Cobertura", value: score, max: 1 }],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-visual-evidence-library-3", {
-    title: "Separate proposal from accepted evidence",
+    title: "Separa la propuesta de la evidencia aceptada",
     steps,
     caption:
-      "Classification labels remain outside the text index. Human review is an explicit state transition.",
+      "Las etiquetas de clasificación permanecen fuera del índice de texto. La revisión humana es una transición de estado explícita.",
     lab: {
       controls: [
         {
           key: "text",
-          label: "Proposed text",
+          label: "Texto propuesto",
           type: "text",
-          value: "Return tools to the blue shelf.",
+          value: "Devuelve las herramientas al estante azul.",
         },
         {
           key: "label",
-          label: "Classification label",
+          label: "Etiqueta de clasificación",
           type: "text",
-          value: "notice",
+          value: "aviso",
         },
         {
           key: "geometry",
-          label: "Coordinates pass bounds checks",
+          label: "Las coordenadas pasan las comprobaciones de límites",
           type: "checkbox",
           value: true,
         },
         {
           key: "reviewed",
-          label: "Person checked image and text",
+          label: "Una persona revisó imagen y texto",
           type: "checkbox",
           value: false,
         },
@@ -144,36 +146,36 @@
       calculate(v) {
         const valid = Boolean(v.text.trim()) && v.geometry;
         const indexed = valid && v.reviewed;
-        let summary = "Save the proposal separately for review.";
-        if (!valid) summary = "Reject malformed extraction.";
+        let summary = "Guarda la propuesta por separado para revisión.";
+        if (!valid) summary = "Rechaza la extracción mal formadas.";
         else if (indexed)
-          summary = "The explicitly reviewed region may enter the text index.";
+          summary = "La región revisada explícitamente puede entrar al índice de texto.";
         return {
           summary,
           metrics: [
-            { label: "Indexable regions", value: indexed ? 1 : 0 },
-            { label: "Indexable classification labels", value: 0 },
+            { label: "Regiones indexables", value: indexed ? 1 : 0 },
+            { label: "Etiquetas de clasificación indexables", value: 0 },
           ],
           rows: [
-            ["Text", v.text],
-            ["Label only", v.label],
-            ["Origin", "model-proposed"],
+            ["Texto", v.text],
+            ["Solo etiqueta", v.label],
+            ["Origen", "propuesto por el modelo"],
           ],
-          columns: ["Output kind", "Value"],
+          columns: ["Tipo de salida", "Valor"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-visual-evidence-library-4", {
-    title: "Keep the overlay aligned as the page resizes",
+    title: "Mantén la superposición alineada cuando la página cambia de tamaño",
     steps,
     caption:
-      "A 600-pixel source image contains box [45,130,510,45]. Source coordinates remain unchanged in JSON.",
+      "Una imagen de origen de 600 píxeles contiene la caja [45,130,510,45]. Las coordenadas del origen permanecen sin cambios en JSON.",
     lab: {
       controls: [
         {
           key: "display",
-          label: "Displayed image width",
+          label: "Ancho de la imagen mostrada",
           type: "range",
           value: 420,
           min: 180,
@@ -184,11 +186,11 @@
         const scale = v.display / 600;
         return {
           summary:
-            "Pixel positions scale for display while percentages remain stable.",
+            "Las posiciones en píxeles se escalan para la pantalla mientras los porcentajes permanecen estables.",
           metrics: [
-            { label: "Scale", value: scale.toFixed(2) },
-            { label: "Left", value: (45 * scale).toFixed(1) + " px" },
-            { label: "Box width", value: (510 * scale).toFixed(1) + " px" },
+            { label: "Escala", value: esNum(scale.toFixed(2)) },
+            { label: "Izquierda", value: esNum((45 * scale).toFixed(1)) + " px" },
+            { label: "Ancho de la caja", value: esNum((510 * scale).toFixed(1)) + " px" },
           ],
           rows: [
             ["left", "45 / 600", "7.5%"],
@@ -196,7 +198,7 @@
             ["width", "510 / 600", "85%"],
             ["height", "45 / 320", "14.0625%"],
           ],
-          columns: ["Style", "Source ratio", "CSS percentage"],
+          columns: ["Estilo", "Proporción del origen", "Porcentaje CSS"],
         };
       },
     },

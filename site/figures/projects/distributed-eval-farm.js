@@ -1,37 +1,37 @@
 (function () {
   "use strict";
   window.AIFSProjectFigures.register("pj-distributed-eval-farm-1", {
-    title: "Hash case identity into one bucket",
+    title: "Asigna la identidad de cada caso a un único bucket",
     steps: [
       {
-        label: "Read IDs",
+        label: "Lee los IDs",
         detail:
-          "Identifiers are unique, nonempty UTF-8 strings. Prompt changes alter dataset identity but do not change the ID's bucket.",
+          "Los identificadores son cadenas UTF-8 únicas y no vacías. Cambiar el prompt altera la identidad del conjunto de datos, pero no cambia el bucket del ID.",
       },
       {
-        label: "Hash bytes",
+        label: "Hashear bytes",
         detail:
-          "FNV-1a XORs each byte then multiplies modulo 2^32. The hash is independent of input arrival order.",
+          "FNV-1a hace XOR de cada byte y luego multiplica módulo 2^32. El hash es independiente del orden de llegada de la entrada.",
       },
       {
-        label: "Take modulo",
+        label: "Aplica el módulo",
         detail:
-          "The shard index is hash modulo shard count. Changing shard count requires a new run.",
+          "El índice del shard es el hash módulo la cantidad de shards. Cambiar la cantidad de shards requiere una nueva ejecución.",
       },
     ],
     caption:
-      "These buckets use the same FNV-1a 32 byte operations as the Go core, including UTF-8 inputs.",
+      "Estos buckets usan las mismas operaciones FNV-1a de 32 bytes que el núcleo de Go, incluidas las entradas UTF-8.",
     lab: {
       controls: [
         {
           key: "ids",
-          label: "Comma-separated case IDs",
+          label: "IDs de casos separados por comas",
           type: "text",
           value: "case-a,case-b,case-c,case-d",
         },
         {
           key: "shards",
-          label: "Shard count",
+          label: "Cantidad de shards",
           type: "range",
           value: 4,
           min: 1,
@@ -43,8 +43,8 @@
         const ids = v.ids.split(",").map((x) => x.trim());
         if (ids.some((x) => !x) || new Set(ids).size !== ids.length)
           return {
-            summary: "Reject empty or repeated identifiers",
-            metrics: [{ label: "Records", value: ids.length }],
+            summary: "Rechaza identificadores vacíos o repetidos",
+            metrics: [{ label: "Registros", value: ids.length }],
             bars: [],
           };
         const buckets = Array.from({ length: v.shards }, () => []);
@@ -58,15 +58,15 @@
           return [id, hash, shard];
         });
         return {
-          summary: "Every case belongs to exactly one bucket",
+          summary: "Cada caso pertenece a exactamente un bucket",
           metrics: [
-            { label: "Cases", value: ids.length },
+            { label: "Casos", value: ids.length },
             {
-              label: "Active shards",
+              label: "Shards activos",
               value: buckets.filter((b) => b.length).length,
             },
           ],
-          columns: ["Case", "32-bit hash", "Shard"],
+          columns: ["Caso", "Hash de 32 bits", "Shard"],
           rows,
           bars: buckets.map((b, i) => ({
             label: "Shard " + i,
@@ -78,31 +78,31 @@
     },
   });
   window.AIFSProjectFigures.register("pj-distributed-eval-farm-2", {
-    title: "Persist the lease before the worker starts",
+    title: "Persiste el arriendo antes de que el worker empiece",
     steps: [
       {
-        label: "Read current owner",
+        label: "Lee el propietario actual",
         detail:
-          "The coordinator reloads the shared snapshot while holding the stable ledger lock.",
+          "El coordinador recarga la instantánea compartida mientras sostiene el bloqueo estable del registro.",
       },
       {
-        label: "Check expiry",
+        label: "Comprueba la expiración",
         detail:
-          "An unfinished shard becomes claimable at the exact expiry boundary.",
+          "Un shard sin terminar se vuelve reclámable exactamente en el límite de expiración.",
       },
       {
-        label: "Advance version",
+        label: "Avanza la versión",
         detail:
-          "The replacement owner receives the next version, then the snapshot is saved before work begins.",
+          "El propietario de reemplazo recibe la siguiente versión, y luego la instantánea se guarda antes de que comience el trabajo.",
       },
     ],
     caption:
-      "Old owns v1 until 110. Compute whether new can claim and which version becomes authoritative.",
+      "El propietario anterior posee v1 hasta 110. Calcula si el nuevo puede reclamar y qué versión pasa a ser autoritativa.",
     lab: {
       controls: [
         {
           key: "now",
-          label: "Replacement claim time",
+          label: "Tiempo de reclamo del reemplazo",
           type: "range",
           value: 110,
           min: 100,
@@ -111,7 +111,7 @@
         },
         {
           key: "ttl",
-          label: "Replacement lease length",
+          label: "Duración del arriendo del reemplazo",
           type: "range",
           value: 10,
           min: 1,
@@ -120,27 +120,27 @@
         },
         {
           key: "done",
-          label: "Old already completed",
+          label: "El anterior ya completó",
           type: "checkbox",
           value: false,
         },
       ],
       calculate(v) {
         const acquire = !v.done && v.now >= 110;
-        let summary = "Old owner retains v1";
-        if (v.done) summary = "Completed shard remains closed";
-        else if (acquire) summary = "New owner acquires v2";
+        let summary = "El propietario anterior retiene v1";
+        if (v.done) summary = "El shard completado permanece cerrado";
+        else if (acquire) summary = "El propietario nuevo adquiere v2";
         return {
           summary: summary,
           metrics: [
-            { label: "Current version", value: acquire ? 2 : 1 },
-            { label: "Expiry", value: acquire ? v.now + v.ttl : 110 },
-            { label: "Remaining old lease", value: Math.max(0, 110 - v.now) },
+            { label: "Versión actual", value: acquire ? 2 : 1 },
+            { label: "Expiración", value: acquire ? v.now + v.ttl : 110 },
+            { label: "Arriendo anterior restante", value: Math.max(0, 110 - v.now) },
           ],
           bars: [
-            { label: "Claim time", value: v.now, max: 160 },
+            { label: "Tiempo de reclamo", value: v.now, max: 160 },
             {
-              label: "Resulting expiry",
+              label: "Expiración resultante",
               value: acquire ? v.now + v.ttl : 110,
               max: 160,
             },
@@ -150,30 +150,30 @@
     },
   });
   window.AIFSProjectFigures.register("pj-distributed-eval-farm-3", {
-    title: "Redelivery acknowledges the same evidence",
+    title: "La reentrega confirma la misma evidencia",
     steps: [
       {
-        label: "Check owner and version",
-        detail: "An old lease cannot write even if its answer is correct.",
+        label: "Comprueba propietario y versión",
+        detail: "Un arriendo antiguo no puede escribir aunque su respuesta sea correcta.",
       },
       {
-        label: "Handle receipt redelivery",
+        label: "Maneja la reentrega del recibo",
         detail:
-          "An identical completed receipt is acknowledged without reopening the shard.",
+          "Un recibo completado idéntico se confirma sin reabrir el shard.",
       },
       {
-        label: "Apply expiry to first completion",
+        label: "Aplica la expiración a la primera finalización",
         detail:
-          "A first result must arrive before expiry; a later duplicate only acknowledges the existing result.",
+          "Un primer resultado debe llegar antes de la expiración; un duplicado posterior solo confirma el resultado existente.",
       },
     ],
     caption:
-      "Current owner is new at v2, expiry 120. Identity, result equality and first-completion time have separate roles.",
+      "El propietario actual es el nuevo en v2, expiración 120. La identidad, la igualdad de resultados y el tiempo de primera finalización tienen roles separados.",
     lab: {
       controls: [
         {
           key: "version",
-          label: "Submitted version",
+          label: "Versión enviada",
           type: "number",
           value: 2,
           min: 1,
@@ -182,25 +182,25 @@
         },
         {
           key: "old",
-          label: "Submit as old owner",
+          label: "Enviar como propietario anterior",
           type: "checkbox",
           value: false,
         },
         {
           key: "done",
-          label: "Receipt already committed",
+          label: "Recibo ya comprometido",
           type: "checkbox",
           value: true,
         },
         {
           key: "same",
-          label: "Identical result bytes",
+          label: "Bytes de resultado idénticos",
           type: "checkbox",
           value: true,
         },
         {
           key: "now",
-          label: "Arrival time",
+          label: "Tiempo de llegada",
           type: "range",
           value: 125,
           min: 110,
@@ -211,62 +211,62 @@
       calculate(v) {
         const identity = v.version === 2 && !v.old;
         const accepted = identity && (v.done ? v.same : v.now < 120);
-        let summary = "Reject expired first completion";
-        if (!identity) summary = "Fenced: wrong owner or version";
+        let summary = "Rechaza la primera finalización expirada";
+        if (!identity) summary = "Aislado: propietario o versión incorrectos";
         else if (accepted && v.done)
-          summary = "Idempotent acknowledgement; no new result";
-        else if (accepted) summary = "Accept first completion";
-        else if (v.done) summary = "Reject conflicting receipt";
+          summary = "Acuse idempotente; sin nuevo resultado";
+        else if (accepted) summary = "Acepta la primera finalización";
+        else if (v.done) summary = "Rechaza el recibo en conflicto";
         return {
           summary: summary,
           metrics: [
-            { label: "Accepted", value: accepted ? 1 : 0 },
-            { label: "New receipts", value: accepted && !v.done ? 1 : 0 },
+            { label: "Aceptado", value: accepted ? 1 : 0 },
+            { label: "Recibos nuevos", value: accepted && !v.done ? 1 : 0 },
             {
-              label: "Result writes after decision",
+              label: "Escrituras de resultado tras la decisión",
               value: v.done || accepted ? 1 : 0,
             },
           ],
           bars: [
-            { label: "Arrival", value: v.now, max: 140 },
-            { label: "Expiry", value: 120, max: 140 },
+            { label: "Llegada", value: v.now, max: 140 },
+            { label: "Expiración", value: 120, max: 140 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-distributed-eval-farm-4", {
-    title: "Compute bounded worker waves",
+    title: "Calcula olas acotadas de workers",
     steps: [
       {
-        label: "Bound callbacks",
+        label: "Acota las devoluciones de llamada",
         detail:
-          "At most the configured number of pool callbacks launch a child process at once.",
+          "Como máximo el número configurado de devoluciones de llamada del pool lanza un proceso hijo a la vez.",
       },
       {
-        label: "Claim and score",
+        label: "Reclama y puntúa",
         detail:
-          "Each child claims one persisted shard, compares recorded answers and submits a fenced receipt.",
+          "Cada hijo reclama un shard persistido, compara las respuestas registradas y envía un recibo aislado.",
       },
       {
-        label: "Collect each wave",
+        label: "Recolecta cada ola",
         detail:
-          "The coordinator waits for the current wave before dispatching another; completed runs retain all receipts.",
+          "El coordinador espera la ola actual antes de despachar otra; las ejecuciones completadas retienen todos los recibos.",
       },
     ],
     caption:
-      "A scheduling calculation with supplied shard durations. It estimates wave time, not measured model throughput.",
+      "Un cálculo de planificación con duraciones de shards suministradas. Estima el tiempo de ola, no el rendimiento medido del modelo.",
     lab: {
       controls: [
         {
           key: "durations",
-          label: "Shard durations ms",
+          label: "Duraciones de shards en ms",
           type: "text",
           value: "80,20,40,60",
         },
         {
           key: "workers",
-          label: "Concurrent process slots",
+          label: "Ranhuras concurrentes de procesos",
           type: "range",
           value: 2,
           min: 1,
@@ -281,7 +281,7 @@
           durations.some((x) => !Number.isFinite(x) || x <= 0)
         )
           return {
-            summary: "Enter 1 to 32 positive durations",
+            summary: "Introduce de 1 a 32 duraciones positivas",
             metrics: [],
             bars: [],
           };
@@ -296,21 +296,21 @@
         }
         const serial = durations.reduce((a, b) => a + b, 0);
         return {
-          summary: "Wave barriers wait for the slowest shard in each batch",
+          summary: "Las barreras de ola esperan al shard más lento de cada lote",
           metrics: [
-            { label: "Estimated wall time ms", value: time },
-            { label: "Total child processes", value: durations.length },
+            { label: "Tiempo de reloj estimado en ms", value: time },
+            { label: "Procesos hijos totales", value: durations.length },
             {
-              label: "Maximum concurrent children",
+              label: "Máximo de hijos concurrentes",
               value: Math.min(v.workers, durations.length),
             },
-            { label: "Waves", value: Math.ceil(durations.length / v.workers) },
+            { label: "Olas", value: Math.ceil(durations.length / v.workers) },
           ],
-          columns: ["Shard", "Slot", "Start ms", "Finish ms"],
+          columns: ["Shard", "Ranhura", "Inicio en ms", "Fin en ms"],
           rows,
           bars: [
-            { label: "Serial time", value: serial, max: serial },
-            { label: "Bounded-wave time", value: time, max: serial },
+            { label: "Tiempo serial", value: serial, max: serial },
+            { label: "Tiempo de ola acotada", value: time, max: serial },
           ],
         };
       },

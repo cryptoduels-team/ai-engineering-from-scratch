@@ -1,49 +1,53 @@
-# MCP Apps Review Checklist
+---
+description: Una referencia de una página para revisar una herramienta con UI antes de que un host la muestre en su interfaz, alineada a MCP 2026-07-28 y a la especificación MCP Apps (2026-01-26).
+---
 
-A one-page reference for reviewing a UI-capable tool before a host renders what it points at, aligned to MCP 2026-07-28 and the MCP Apps specification (2026-01-26).
+# Lista de comprobación de revisión de MCP Apps
 
-## Before you trust a `ui://` resource
+Una referencia de una página para revisar una herramienta con UI antes de que un host la muestre en su interfaz, alineada a MCP 2026-07-28 y a la especificación MCP Apps (2026-01-26).
 
-- The extension is negotiated on this request: the client declared `io.modelcontextprotocol/ui` in `io.modelcontextprotocol/clientCapabilities.extensions`, and the server named the same identifier in `capabilities.extensions` from `server/discover`.
-- The tool definition carries `_meta.ui.resourceUri`, and that field, like the rest of the tool's definition, does not change depending on who is asking.
-- The tool's `_meta.ui.visibility` (default `["model", "app"]` when omitted) decides who may reach it: drop `"model"` and the agent's own tool list must never show it; drop `"app"` and the host must reject a `tools/call` the app itself tries to place against it. A cross-server call to an app-only tool is always blocked.
-- The resource was fetched through an ordinary `resources/read`, not a special method; nothing in the base wire fetches a `ui://` resource any other way.
-- The result's `mimeType` is exactly `text/html;profile=mcp-app`. Plain `text/html`, with or without a `charset` parameter, is not a renderable app, no matter how well-formed the markup is. This one is a hard MUST, not a policy choice.
-- The result's `_meta.ui.csp` is an object, not a list: `connectDomains`, `resourceDomains`, `frameDomains`, and `baseUriDomains`, each an optional array of origins. The host MUST construct its Content Security Policy from exactly those domains and MUST NOT allow one the resource never declared; it MAY further restrict what it actually honors as its own policy. Omit `csp` entirely and the host MUST fall back to a restrictive default (no outbound connections, same-origin scripts and styles only); omit `frameDomains` and `frame-src` is `'none'`; omit `baseUriDomains` and `base-uri` is `'self'`.
-- The result's `_meta.ui.permissions` is an object of empty-object flags: `camera`, `microphone`, `geolocation`, `clipboardWrite`. The host MAY honor any of them through the iframe `allow` attribute; it is never required to, and a missing grant is not a reason to reject the resource. A well-built app SHOULD NOT assume a requested permission was granted.
-- The result carries `ttlMs` and `cacheScope`, and a private-scoped read is never reused across a different authorization context.
+## Antes de confiar en un recurso `ui://`
 
-## Rendering and the bridge
+- La extensión se negoció en esta petición: el cliente declaró `io.modelcontextprotocol/ui` en `io.modelcontextprotocol/clientCapabilities.extensions`, y el servidor nombró el mismo identificador en `capabilities.extensions` de `server/discover`.
+- La definición de la herramienta lleva `_meta.ui.resourceUri`, y ese campo, como el resto de la definición de la herramienta, no cambia según quién pregunte.
+- El `_meta.ui.visibility` de la herramienta (por defecto `["model", "app"]` si se omite) decide quién puede alcanzarla: quita `"model"` y la lista de herramientas del agente nunca debe mostrarla; quita `"app"` y el host debe rechazar un `tools/call` que la propia app intente dirigirle. Una llamada entre servidores a una herramienta solo de app siempre se bloquea.
+- El recurso se descargó mediante un `resources/read` ordinario, no mediante un método especial; nada en la red base descarga un recurso `ui://` de otra forma.
+- El `mimeType` del resultado es exactamente `text/html;profile=mcp-app`. `text/html` a secas, con o sin parámetro `charset`, no es una app renderizable, por muy bien formado que esté el marcado. Este es un MUST duro, no una elección de política.
+- El `_meta.ui.csp` del resultado es un objeto, no una lista: `connectDomains`, `resourceDomains`, `frameDomains` y `baseUriDomains`, cada uno un array opcional de orígenes. El host MUST construir su Content Security Policy a partir de exactamente esos dominios y MUST NOT permitir uno que el recurso nunca declaró; MAY restringir además lo que de verdad concede como política propia. Omite `csp` por completo y el host MUST recurrir a un valor por defecto restrictivo (sin conexiones salientes, solo scripts y estilos del mismo origen); omite `frameDomains` y `frame-src` es `'none'`; omite `baseUriDomains` y `base-uri` es `'self'`.
+- Las `_meta.ui.permissions` del resultado son un objeto de banderas de objeto vacío: `camera`, `microphone`, `geolocation`, `clipboardWrite`. El host MAY conceder cualquiera de ellas mediante el atributo `allow` del iframe; nunca está obligado, y una concesión ausente no es motivo para rechazar el recurso. Una app bien construida SHOULD NOT suponer que un permiso solicitado se concedió.
+- El resultado lleva `ttlMs` y `cacheScope`, y una lectura con alcance privado nunca se reutiliza en un contexto de autorización distinto.
 
-- The app renders inside a sandboxed iframe the host controls. It cannot read the host page's cookies, local storage, or DOM, and it cannot navigate the parent page.
-- If the host is a web page, it MUST NOT talk to the view directly: it wraps the view in a sandbox proxy on a different origin from the host's own, and that proxy is what forwards bridge messages in both directions.
-- All app-to-host communication crosses a `postMessage` JSON-RPC dialect, separate from the client-server connection: some method names are shared (`tools/call`), most are new with a `ui/` prefix (`ui/initialize`).
-- That bridge handshake is not the core protocol's removed `initialize` request. It sets up one iframe's channel to its host frame; it does not negotiate a protocol version or create a session.
-- An app-initiated tool call must clear two independent gates before it reaches the server: the target tool's `visibility` must include `"app"`, and the host's own consent must be given. Either gate alone can stop it. A forwarded call is an ordinary `tools/call` with a fresh id and full `_meta`.
+## Renderizado y el puente
 
-## Fallback
+- La app se renderiza dentro de un iframe en sandbox que el host controla. No puede leer las cookies, el almacenamiento local ni el DOM de la página del host, y no puede navegar la página padre.
+- Si el host es una página web, MUST NOT hablar con la vista directamente: envuelve la vista en un proxy en sandbox en un origen distinto del propio del host, y ese proxy es el que reenvía los mensajes del puente en ambas direcciones.
+- Toda la comunicación de app a host cruza un dialecto JSON-RPC por `postMessage`, separado de la conexión cliente-servidor: algunos nombres de método se comparten (`tools/call`), la mayoría son nuevos con prefijo `ui/` (`ui/initialize`).
+- Ese handshake del puente no es la petición `initialize` eliminada del protocolo del núcleo. Configura el canal de un iframe hacia su marco host; no negocia una versión de protocolo ni crea una sesión.
+- Una llamada a herramienta iniciada por la app debe superar dos puertas independientes antes de llegar al servidor: la `visibility` de la herramienta objetivo debe incluir `"app"`, y debe darse el consentimiento propio del host. Cualquiera de las dos puertas sola puede detenerla. Una llamada reenviada es un `tools/call` ordinario con un id nuevo y el `_meta` completo.
 
-- A UI-capable tool still returns a useful `content` text answer from every `tools/call`, independent of whether the extension was ever declared.
-- A host that does not support the extension never reads the `ui://` resource at all; it uses the tool's text content the way it would for any other tool.
-- The general extension rule applies here like everywhere else: the side without support falls back to core behavior rather than the request failing outright.
+## Respaldo
 
-## Decision table
+- Una herramienta con UI sigue devolviendo una respuesta `content` de texto útil en cada `tools/call`, independientemente de si la extensión se declaró alguna vez.
+- Un host que no admite la extensión nunca lee el recurso `ui://`; usa el contenido de texto de la herramienta como lo haría con cualquier otra herramienta.
+- La regla general de extensiones se aplica aquí como en todo lo demás: el lado sin soporte retrocede al comportamiento del núcleo en lugar de que la petición falle de plano.
 
-| Check | Passes | Fails |
+## Tabla de decisión
+
+| Comprobación | Pasa | Falla |
 |-------|--------|-------|
-| Extension negotiated on this request | Continue to the resource fetch | Use the tool's text content; never fetch the resource |
-| Tool `visibility` includes the caller (`model` or `app`) | Continue (agent sees it, or the app may call it) | Agent's tool list omits it, or the app's call is refused |
-| `mimeType` is `text/html;profile=mcp-app` | Continue to CSP construction | Treat as an ordinary resource, not an app; fall back to text |
-| Every declared CSP domain is inside host policy | Render with a CSP built from the declared domains | Fall back to text, as a matter of host policy, not a protocol failure |
-| Requested `permissions` | Grant the subset host policy allows; render either way | Never a reason to reject the resource |
-| App-initiated tool call has both visibility and consent | Forward as an ordinary `tools/call` | Do not forward; nothing reaches the server |
+| Extensión negociada en esta petición | Continuar a la descarga del recurso | Usar el contenido de texto de la herramienta; nunca descargar el recurso |
+| La `visibility` de la herramienta incluye al llamador (`model` o `app`) | Continuar (el agente la ve, o la app puede llamarla) | La lista de herramientas del agente la omite, o la llamada de la app se rechaza |
+| `mimeType` es `text/html;profile=mcp-app` | Continuar a la construcción de la CSP | Tratar como recurso ordinario, no como app; recurrir al texto |
+| Todo dominio de CSP declarado está dentro de la política del host | Renderizar con una CSP construida a partir de los dominios declarados | Recurrir al texto, como cuestión de política del host, no como fallo de protocolo |
+| `permissions` solicitados | Conceder el subconjunto que permite la política del host; renderizar de todos modos | Nunca como motivo para rechazar el recurso |
+| La llamada a herramienta iniciada por la app tiene visibility y consentimiento | Reenviar como un `tools/call` ordinario | No reenviar; nada llega al servidor |
 
-## Remember for the exam
+## Recuerda para el examen
 
-- The extension identifier is `io.modelcontextprotocol/ui`, negotiated per request like every other extension, never once per connection.
-- `_meta.ui.csp` is an object of domain-list keys, not a flat array; `_meta.ui.permissions` is an object of empty-object flags, not a list of strings.
-- A wrong mime type is a hard MUST failure; an out-of-policy CSP domain is the host exercising its own further-restrict latitude, not a spec-mandated rejection; a missing permission grant never blocks rendering at all.
-- `visibility` defaults to `["model", "app"]`; dropping either name gates a different caller, and cross-server app-only calls are always blocked.
-- `ui/initialize` is part of the app-to-host bridge, not the removed core `initialize` request, and a web host reaches the view only through an intermediate, different-origin sandbox proxy.
+- El identificador de la extensión es `io.modelcontextprotocol/ui`, negociado por petición como toda otra extensión, nunca una vez por conexión.
+- `_meta.ui.csp` es un objeto de claves de lista de dominios, no un array plano; `_meta.ui.permissions` es un objeto de banderas de objeto vacío, no una lista de cadenas.
+- Un tipo mime incorrecto es un incumplimiento duro de MUST; un dominio de CSP fuera de política es el host ejerciendo su propia facultad de restringir más, no un rechazo mandado por la especificación; una concesión de permiso ausente nunca bloquea el renderizado en absoluto.
+- `visibility` vale `["model", "app"]` por defecto; quitar cualquiera de los dos nombres condiciona a un llamador distinto, y las llamadas entre servidores a herramientas solo de app siempre se bloquean.
+- `ui/initialize` forma parte del puente de app a host, no de la petición `initialize` eliminada del núcleo, y un host web solo llega a la vista a través de un proxy en sandbox intermedio y de otro origen.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 14, and the MCP Apps specification (2026-01-26).
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 14, y la especificación MCP Apps (2026-01-26).

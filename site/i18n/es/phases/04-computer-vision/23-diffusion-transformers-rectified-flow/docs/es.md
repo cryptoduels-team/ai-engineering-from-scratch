@@ -2,10 +2,10 @@
 
 > El U-Net no es el secreto de la difusión. Sustitúyelo por un transformer, cambia el noise schedule por un flujo en línea recta, y de repente tienes SD3, FLUX y todos los modelos de texto a imagen de 2026.
 
-**Type:** Aprender + Construir
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 10 (Difusión DDPM), Fase 4 Lección 14 (ViT), Fase 7 Lección 02 (Autoatención)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 10 (Difusión DDPM), Fase 4 Lección 14 (ViT), Fase 7 Lección 02 (Autoatención)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -29,17 +29,17 @@ El cambio importa porque es la razón por la que la generación de imágenes bas
 ```mermaid
 flowchart LR
     subgraph UNET["DDPM U-Net (2020)"]
-        U1["Conv encoder"] --> U2["Conv bottleneck"] --> U3["Conv decoder"]
+        U1["Codificador convolucional"] --> U2["Cuello de botella convolucional"] --> U3["Decodificador convolucional"]
     end
     subgraph DIT["DiT (2023)"]
-        D1["Patch embed"] --> D2["Transformer blocks"] --> D3["Unpatchify"]
+        D1["Embedding de parches"] --> D2["Bloques transformer"] --> D3["Reconstruir la imagen"]
     end
     subgraph MMDIT["MMDiT (SD3, 2024)"]
-        M1["Text stream"] --> M3["Joint attention<br/>(separate weights per modality)"]
-        M2["Image stream"] --> M3
+        M1["Flujo de texto"] --> M3["Atención conjunta<br/>(pesos distintos por modalidad)"]
+        M2["Flujo de imagen"] --> M3
     end
     subgraph FLUX["FLUX (2024)"]
-        F1["Double-stream blocks<br/>(text + image separate)"] --> F2["Single-stream blocks<br/>(concat + shared weights)"]
+        F1["Bloques de dos flujos<br/>(texto e imagen por separado)"] --> F2["Bloques de un flujo<br/>(concatenación y pesos compartidos)"]
     end
 
     style UNET fill:#e5e7eb,stroke:#6b7280

@@ -1,10 +1,10 @@
 {
   "lesson": "76-collective-ops-from-scratch",
-  "title": "Collective Ops From Scratch",
+  "title": "Operaciones colectivas desde cero",
   "questions": [
     {
       "stage": "pre",
-      "question": "¿Cuál es el costo de ancho de banda por rank de ring allreduce para un tensor de T bytes en N ranks?",
+      "question": "¿Cuántos bytes transfiere cada proceso en una reducción colectiva en anillo (ring allreduce) con un tensor de T bytes y N procesos?",
       "options": [
         "N * T bytes",
         "T log2(N) bytes",
@@ -12,7 +12,7 @@
         "2T(N-1)/N bytes"
       ],
       "correct": 3,
-      "explanation": "Ring allreduce mueve dos veces N-1 chunks de tamaño T/N (reduce-scatter y luego allgather); el total por rank es 2T(N-1)/N, independiente del tamaño del clúster."
+      "explanation": "En la reducción en anillo se transfieren dos veces N-1 fragmentos de T/N bytes (reduce-scatter y luego allgather); el total por proceso es 2T(N-1)/N, independiente del tamaño del clúster."
     },
     {
       "stage": "pre",
@@ -28,7 +28,7 @@
     },
     {
       "stage": "check",
-      "question": "Después de la mitad de reduce-scatter de ring allreduce, ¿qué contiene el rank r?",
+      "question": "Al terminar la fase reduce-scatter de la reducción en anillo, ¿qué contiene el proceso r?",
       "options": [
         "La suma reducida de un chunk (un N-ésimo del tensor)",
         "La suma reducida de dos chunks",
@@ -36,7 +36,7 @@
         "Nada"
       ],
       "correct": 0,
-      "explanation": "Reduce-scatter deja la suma de un chunk en un rank; la mitad de allgather luego rota esos chunks ya completados alrededor del anillo."
+      "explanation": "Tras reduce-scatter, cada proceso conserva la suma de un fragmento. En la fase allgather, los fragmentos ya sumados circulan por el anillo."
     },
     {
       "stage": "check",

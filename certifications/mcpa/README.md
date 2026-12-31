@@ -1,138 +1,143 @@
-# MCPA Certification Curriculum
+# Currículo de certificación de MCPA
 
-> Learn the judgment the exam measures by building the protocol the exam describes.
+> Aprende el criterio que mide el examen construyendo el protocolo que el examen describe.
 
-**Status:** Local preview
-**Guide version:** 1.0
-**Guide effective date:** September 2026
-**Last verified:** 2026-09-24
+**Estado:** vista previa local
+**Versión de la guía:** 1.0
+**Fecha de vigencia de la guía:** septiembre de 2026
+**Última verificación:** 2026-09-24
 
-This free curriculum prepares you for the Model Context Protocol Associate
-(MCPA) exam from the Agentic AI Foundation, delivered through Linux Foundation
+Este currículo gratuito te prepara para el examen Model Context Protocol Associate
+(MCPA) de la Agentic AI Foundation, impartido a través de Linux Foundation
 Training and Certification:
 
-| Exam | Credential | Level | Time | Fee | Core route |
+| Examen | Credencial | Nivel | Tiempo | Precio | Ruta principal |
 |------|------------|-------|------|-----|-----------:|
-| MCPA | Model Context Protocol Associate | Beginner | 90 min | $250 | 34 lessons |
+| MCPA | Model Context Protocol Associate | Principiante | 90 min | $250 | 34 lecciones |
 
-The exam is online proctored, multiple choice, aligned to the Model Context
-Protocol specification dated 2026-07-28, valid for two years, with one retake
-included and a twelve-month eligibility window. The official exam item count and
-passing score are not published, so this curriculum's three 60-question mocks
-are original practice sets, not the official length, and practice percentages
-cannot predict an official outcome. The MCPA page lists 90 minutes; the launch
-announcement stated 120 minutes. Confirm current pricing, format, duration, and
-eligibility on the official page before scheduling, because program details can
-change. Every exam fact and its retrieval date is recorded in
+El examen se supervisa en línea, es de opción múltiple, está alineado a la
+especificación de Model Context Protocol con fecha 2026-07-28, es válido por dos
+años, incluye un reintento y tiene una ventana de elegibilidad de doce meses. El
+número oficial de ítems y la puntuación aprobatoria no están publicados, así que
+los tres exámenes de práctica de 60 preguntas de este currículo son conjuntos de
+práctica originales, no la longitud oficial, y los porcentajes de práctica no
+pueden predecir un resultado oficial. La página de MCPA indica 90 minutos; el
+anuncio de lanzamiento indica 120 minutos. Confirma el precio, el formato, la
+duración y la elegibilidad vigentes en la página oficial antes de agendar, porque
+los detalles del programa pueden cambiar. Cada hecho del examen y su fecha de
+consulta está registrado en
 [research/source-verification-ledger.md](research/source-verification-ledger.md).
 
-## Learn From GitHub With an AI Tutor
+## Aprende desde GitHub con un tutor de IA
 
-This curriculum is AI-native. Claude Code, Codex, ChatGPT, Cursor, or another
-agent can teach the route, run the checked-in lab, review the artifact you
-build, administer the lesson quiz, and resume from saved progress.
+Este currículo está nativo de IA. Claude Code, Codex, ChatGPT, Cursor u otro
+agente puede enseñar la ruta, ejecutar el laboratorio incluido en el repositorio,
+revisar el artefacto que construyas, administrar el cuestionario de la lección y
+retomar desde el progreso guardado.
 
-Start with the [GitHub learner guide](GETTING_STARTED.md), or install the
-portable certification tutor skill at
+Empieza con la [guía del aprendiz en GitHub](GETTING_STARTED.md) o instala la
+skill portable del tutor de certificación en
 [../../skills/mcpa-certification/SKILL.md](../../skills/mcpa-certification/SKILL.md):
 
 ```bash
 npx skills add rohitg00/ai-engineering-from-scratch
 ```
 
-Then ask your agent to run:
+Después pide a tu agente que ejecute:
 
 ```text
 /mcpa-certification
 ```
 
-A local Claude Code session discovers the same skill from `.claude/skills/`
-after you clone the repository. Harnesses without slash-command support can read
-`GETTING_STARTED.md` and the tutor skill directly. Learner progress lives in
-`MCPA-CERTIFICATION.md`; learner work lives under `learning-artifacts/mcpa/`.
-The checked-in `outputs/` files remain reference artifacts and are never
-overwritten. This curriculum lives outside the EPUB/PDF book workflow and is not
-converted into the books.
+Una sesión local de Claude Code descubre la misma skill en `.claude/skills/`
+después de clonar el repositorio. Los entornos sin soporte de comandos con barra
+pueden leer `GETTING_STARTED.md` y la skill del tutor directamente. El progreso
+del aprendiz vive en `MCPA-CERTIFICATION.md`; el trabajo del aprendiz vive en
+`learning-artifacts/mcpa/`. Los archivos `outputs/` incluidos en el repositorio
+siguen siendo artefactos de referencia y nunca se sobrescriben. Este currículo vive
+fuera del proceso de generación de libros EPUB/PDF y no se convierte en libros.
 
-## What You Build
+## Qué construyes
 
-One route, built from first principles, that assembles a working MCP exchange:
+Una ruta, construida desde los primeros principios, que ensambla un intercambio
+MCP funcional:
 
 ```mermaid
 flowchart LR
-    F["Fundamentals\nspecification, JSON-RPC, stateless core"] --> A["Architecture\ntopology, discovery, schemas"]
-    A --> I["Interactions\nprimitives, multi round-trip, errors, tasks"]
-    I --> S["Security\ntrust zones, OAuth, consent, audit"]
-    S --> U["Use cases\nroles, extensions, apps, registry"]
-    U --> C["Capstone\none 2026-07-28 exchange, end to end"]
+    F["Fundamentos\nespecificación, JSON-RPC, núcleo sin estado"] --> A["Arquitectura\ntopología, descubrimiento, esquemas"]
+    A --> I["Interacciones\nprimitivas, multi round-trip, errores, tareas"]
+    I --> S["Seguridad\nzonas de confianza, OAuth, consentimiento, auditoría"]
+    S --> U["Casos de uso\nroles, extensiones, apps, registro"]
+    U --> C["Proyecto final\nun intercambio del 2026-07-28, de punta a punta"]
 ```
 
-Each lesson ships a runnable standard-library MCP mock, a test suite, a lesson
-quiz, and a reusable artifact. Every lesson teaches the stateless 2026-07-28
-revision as current, and `scripts/check_mcpa_wire.py` checks each lab's
-transcript for that wire shape. The protocol facts, their primary sources, and
-the source conflicts resolved while writing live in
-[research/mcp-2026-07-28-brief.md](research/mcp-2026-07-28-brief.md). The route
-includes a 30-question diagnostic and three full-length original mocks, each
-with a different emphasis, whose question mix follows the published blueprint
-weights within practical rounding. They do not imitate or reproduce live exam
-questions.
+Cada lección incluye una simulación ejecutable de MCP con biblioteca estándar, una
+suite de pruebas, un cuestionario de lección y un artefacto reutilizable. Todas
+las lecciones enseñan la revisión sin estado de 2026-07-28 como vigente, y
+`scripts/check_mcpa_wire.py` revisa la transcripción de cada laboratorio para
+comprobar esa forma de conexión. Los hechos del protocolo, sus fuentes primarias y
+los conflictos de fuentes resueltos durante la redacción están en
+[research/mcp-2026-07-28-brief.md](research/mcp-2026-07-28-brief.md). La ruta
+incluye un diagnóstico de 30 preguntas y tres exámenes de práctica completos
+originales, cada uno con un énfasis distinto, cuya mezcla de preguntas sigue los
+pesos publicados del itinerario dentro de un redondeo práctico. No imitan ni
+reproducen preguntas reales del examen.
 
-The MCPA blueprint has five domains:
+El itinerario de MCPA tiene cinco dominios:
 
-| Domain | Weight |
+| Dominio | Peso |
 |--------|-------:|
-| MCP Fundamentals | 16% |
-| Architecture and Components | 14% |
-| Interactions and Execution | 26% |
-| Security and Governance | 24% |
-| Use Cases and Ecosystem | 20% |
+| Fundamentos de MCP | 16% |
+| Arquitectura y componentes | 14% |
+| Interacciones y ejecución | 26% |
+| Seguridad y gobernanza | 24% |
+| Casos de uso y ecosistema | 20% |
 
-## GitHub Lesson Index
+## Índice de lecciones en GitHub
 
-The tutor reads the track file for route order. This complete index also makes
-every lesson directly browsable from GitHub.
+El tutor lee el archivo de la ruta para obtener el orden del itinerario. Este
+índice completo permite además navegar directamente por cada lección desde GitHub.
 
-| # | Lesson |
+| # | Lección |
 |---:|--------|
-| 00 | [The MCPA Blueprint Is a Study Budget, Not a Checklist](lessons/00-mcp-exam-strategy/) |
-| 01 | [Reading the MCP Specification](lessons/01-reading-the-specification/) |
-| 02 | [The Integration Problem MCP Solves](lessons/02-the-integration-problem/) |
-| 03 | [The JSON-RPC Envelope](lessons/03-json-rpc-and-meta/) |
-| 04 | [The Stateless Core of MCP](lessons/04-the-stateless-core/) |
-| 05 | [Telling a Modern MCP Server From a Legacy One](lessons/05-protocol-eras-and-compatibility/) |
-| 06 | [Hosts, Clients, and Servers: MCP's Process Topology](lessons/06-hosts-clients-and-servers/) |
-| 07 | [Discovering a Server and Negotiating What It Can Do](lessons/07-discovery-and-capability-negotiation/) |
-| 08 | [The Contract Inside a Tool Definition](lessons/08-tool-schemas-and-structured-content/) |
-| 09 | [Reading a Server Manifest Like a Reviewer](lessons/09-reading-server-manifests/) |
-| 10 | [The Model Interaction Flow](lessons/10-model-interaction-flow/) |
-| 11 | [The Tools Primitive: Calling Actions and Reading Their Results](lessons/11-the-tools-primitive/) |
-| 12 | [Resources: Addressable Content for a Stateless Server](lessons/12-the-resources-primitive/) |
-| 13 | [Prompt Templates and Argument Completion](lessons/13-prompts-and-completion/) |
-| 14 | [Multi Round-Trip Requests and Elicitation](lessons/14-multi-round-trip-requests-and-elicitation/) |
-| 15 | [Deprecated, Not Removed: Roots, Sampling, and Logging](lessons/15-deprecated-client-features/) |
-| 16 | [The Subscription Stream: Notifications, Progress, and Cancellation](lessons/16-notifications-and-subscriptions/) |
-| 17 | [The Tool Invocation Lifecycle](lessons/17-tool-invocation-lifecycle/) |
-| 18 | [Two Ways for a Request to Fail](lessons/18-error-handling/) |
-| 19 | [Transports and the HTTP Header Contract](lessons/19-transports-and-http-headers/) |
-| 20 | [Cache Freshness and Cursor-Based Pagination](lessons/20-caching-and-pagination/) |
-| 21 | [Long-Running Work and the Tasks Extension](lessons/21-long-running-work-and-tasks/) |
-| 22 | [Trust Zones in an MCP Exchange](lessons/22-trust-boundaries/) |
-| 23 | [Authorizing Access to an MCP Server](lessons/23-oauth-authorization/) |
-| 24 | [Proving a Client's Identity to an Authorization Server](lessons/24-client-registration-and-identity/) |
-| 25 | [Consent and Least Privilege](lessons/25-consent-and-least-privilege/) |
-| 26 | [Risk and Safety Controls for MCP Tool Calls](lessons/26-risk-and-safety-controls/) |
-| 27 | [One Trace ID Ties Auditability to Observability](lessons/27-auditability-and-observability/) |
-| 28 | [Every MUST Needs an Owner](lessons/28-roles-and-adoption/) |
-| 29 | [Choosing MCP's Shape for the Job](lessons/29-operational-use-cases/) |
-| 30 | [The Extensions Framework](lessons/30-the-extensions-framework/) |
-| 31 | [Interactive Interfaces Inside the Conversation](lessons/31-mcp-apps/) |
-| 32 | [Finding, Routing To, and Trusting a Server](lessons/32-registry-gateways-and-sdk-tiers/) |
-| 33 | [Reading One MCP Exchange End to End](lessons/33-mcpa-capstone-readiness/) |
+| 00 | [Cómo distribuir el tiempo de estudio según el temario del MCPA](lessons/00-mcp-exam-strategy/) |
+| 01 | [Leer la especificación de MCP](lessons/01-reading-the-specification/) |
+| 02 | [El problema de integración que MCP resuelve](lessons/02-the-integration-problem/) |
+| 03 | [La estructura de los mensajes JSON-RPC](lessons/03-json-rpc-and-meta/) |
+| 04 | [El núcleo sin estado de MCP](lessons/04-the-stateless-core/) |
+| 05 | [Distinguir un servidor MCP moderno de uno antiguo](lessons/05-protocol-eras-and-compatibility/) |
+| 06 | [Hosts, clientes y servidores: la topología de procesos de MCP](lessons/06-hosts-clients-and-servers/) |
+| 07 | [Descubrir un servidor y negociar lo que puede hacer](lessons/07-discovery-and-capability-negotiation/) |
+| 08 | [El contrato dentro de una definición de herramienta](lessons/08-tool-schemas-and-structured-content/) |
+| 09 | [Cómo revisar el manifiesto de un servidor](lessons/09-reading-server-manifests/) |
+| 10 | [El flujo de interacción con el modelo](lessons/10-model-interaction-flow/) |
+| 11 | [Herramientas: cómo invocar acciones e interpretar los resultados](lessons/11-the-tools-primitive/) |
+| 12 | [Recursos: contenido direccionable para un servidor sin estado](lessons/12-the-resources-primitive/) |
+| 13 | [Plantillas de prompts y sugerencias para completar argumentos](lessons/13-prompts-and-completion/) |
+| 14 | [Solicitudes de varias rondas y petición de datos al usuario](lessons/14-multi-round-trip-requests-and-elicitation/) |
+| 15 | [Roots, Sampling y Logging: funciones obsoletas, no eliminadas](lessons/15-deprecated-client-features/) |
+| 16 | [El flujo de suscripciones: notificaciones, progreso y cancelación](lessons/16-notifications-and-subscriptions/) |
+| 17 | [El ciclo de vida de la invocación de herramientas](lessons/17-tool-invocation-lifecycle/) |
+| 18 | [Dos formas en que puede fallar una solicitud](lessons/18-error-handling/) |
+| 19 | [Los transportes y el contrato de encabezados HTTP](lessons/19-transports-and-http-headers/) |
+| 20 | [Vigencia de la caché y paginación por cursor](lessons/20-caching-and-pagination/) |
+| 21 | [Trabajo de larga duración y la extensión de tareas](lessons/21-long-running-work-and-tasks/) |
+| 22 | [Zonas de confianza en un intercambio MCP](lessons/22-trust-boundaries/) |
+| 23 | [Autorizar el acceso a un servidor MCP](lessons/23-oauth-authorization/) |
+| 24 | [Demostrar la identidad de un cliente a un servidor de autorización](lessons/24-client-registration-and-identity/) |
+| 25 | [Consentimiento y mínimo privilegio](lessons/25-consent-and-least-privilege/) |
+| 26 | [Controles de riesgo y seguridad para llamadas a herramientas MCP](lessons/26-risk-and-safety-controls/) |
+| 27 | [Cómo vincular la auditoría y la observabilidad con un identificador de traza](lessons/27-auditability-and-observability/) |
+| 28 | [Cada requisito MUST necesita un responsable](lessons/28-roles-and-adoption/) |
+| 29 | [Cómo adaptar MCP a las necesidades de la tarea](lessons/29-operational-use-cases/) |
+| 30 | [El marco de extensiones](lessons/30-the-extensions-framework/) |
+| 31 | [Interfaces interactivas dentro de la conversación](lessons/31-mcp-apps/) |
+| 32 | [Cómo localizar un servidor, dirigirle solicitudes y evaluar su fiabilidad](lessons/32-registry-gateways-and-sdk-tiers/) |
+| 33 | [Cómo interpretar un intercambio MCP de principio a fin](lessons/33-mcpa-capstone-readiness/) |
 
-## Not Affiliated
+## Sin afiliación
 
-This is an independent community curriculum. It is not affiliated with, endorsed
-by, sponsored by, or authorized by the Agentic AI Foundation or the Linux
-Foundation. It does not contain live exam questions. The official exam page and
-current program policies always take precedence.
+Este es un currículo comunitario independiente. No está afiliado a la Agentic AI
+Foundation ni a la Linux Foundation, ni respaldado, patrocinado ni autorizado por
+ellas. No contiene preguntas reales del examen. La página oficial del examen y las
+políticas vigentes del programa tienen siempre prioridad.

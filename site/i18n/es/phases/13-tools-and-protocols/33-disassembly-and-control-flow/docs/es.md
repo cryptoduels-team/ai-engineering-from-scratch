@@ -2,10 +2,10 @@
 
 > Un listado de desensamblado es una afirmación sobre qué bytes son instrucciones, y esta lección construye el decodificador y el grafo que verifican esa afirmación.
 
-**Type:** Build
-**Languages:** Python, TypeScript, C, x86-64 assembly
-**Prerequisites:** Fase 13 · 32 (ELF desde cero)
-**Time:** ~150 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript, C, x86-64 assembly
+**Prerrequisitos:** Fase 13 · 32 (ELF desde cero)
+**Tiempo:** ~150 minutos
 
 ## Objetivos de aprendizaje
 

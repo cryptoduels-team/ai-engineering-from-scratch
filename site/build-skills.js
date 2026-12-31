@@ -39,7 +39,7 @@ const GROUPS = [
     title: 'Rutas enfocadas',
     when: 'Úsalas para estudiar un tema lección a lección.',
     skills: {
-      'learn-mcp': { line: 'Una lección cada vez por la ruta del Model Context Protocol: clientes, servidores, transports, seguridad, gateways y conformidad.', say: ['teach me MCP', 'continue the MCP path'], writes: 'MCP-LEARNING.md' },
+      'learn-mcp': { line: 'Una lección cada vez por la ruta del Model Context Protocol: clientes, servidores, transportes, seguridad, pasarelas y conformidad.', say: ['teach me MCP', 'continue the MCP path'], writes: 'MCP-LEARNING.md' },
       'learn-agent-skills': { line: 'Una lección cada vez por la ruta de Agent Skills: escribir, encontrar, ejecutar, asegurar, testear, empaquetar y portar skills.', say: ['teach me agent skills', 'continue the skills path'], writes: 'AGENT-SKILLS-LEARNING.md' },
       'learn-reverse-engineering': { line: 'Una lección cada vez por la ruta de Reverse Engineering: leer un programa compilado que construiste, decodificarlo, extraerlo, registrar evidencia y demostrar una reconstrucción igual.', say: ['teach me reverse engineering', 'continue the reverse engineering path'], writes: 'REVERSE-ENGINEERING-LEARNING.md' },
     },
@@ -200,7 +200,7 @@ function card(name, info, meta) {
           <header><h3><code>/${name}</code></h3><span class="sk-version">v${escape(meta.version || '1.0.0')}</span></header>
           <p class="sk-line">${escape(info.line)}</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd>${info.say.map((phrase) => `<q>${escape(phrase)}</q>`).join(' ')}</dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd>${info.say.map((phrase) => `<q>${escape(phrase)}</q>`).join(' ')}</dd>
             <dt>Escribe</dt><dd>${escape(info.writes)}</dd>
           </dl>
           ${example}
@@ -279,7 +279,7 @@ function build() {
         <a href="roadmap.html">Hoja de ruta</a>
         <a href="glossary.html">Glosario</a>
         <a href="about.html">Acerca de</a>
-        <a href="${GITHUB}" target="_blank" rel="noopener" class="header-github">GitHub <span class="star-count" data-loading="true" aria-label="GitHub stars">…</span></a>
+        <a href="${GITHUB}" target="_blank" rel="noopener" class="header-github">GitHub <span class="star-count" data-loading="true" aria-label="Estrellas en GitHub">…</span></a>
       </nav>
       <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button"><span class="theme-icon" id="themeIcon">N</span></button>
     </div>
@@ -296,7 +296,7 @@ function build() {
         <pre><code>${escape(install)}</code></pre>
         <p>Una sola skill: añade <code>--skill &lt;nombre&gt;</code>. Para listarlas primero: añade <code>--list</code>. Funciona con ${AGENTS}.</p>
       </div>
-      <nav class="sk-index" aria-label="Grupos de skills">${nav}</nav>
+      <nav class="sk-index" aria-label="Grupos de habilidades">${nav}</nav>
     </section>
 
     <div class="container">${sections}

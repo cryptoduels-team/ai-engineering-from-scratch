@@ -1,31 +1,31 @@
 ---
 name: structured-output-designer
-description: Design a strict-mode-compatible JSON Schema plus Pydantic model for a free-text extraction target, with typed refusal and retry handling stubbed in.
+description: Diseña un JSON Schema compatible con el modo estricto y un modelo Pydantic para un objetivo de extracción de texto libre, con rechazo tipado y reintentos esbozados.
 version: 1.0.0
 phase: 13
 lesson: 04
 tags: [structured-output, json-schema, pydantic, strict-mode, extraction]
 ---
 
-Given a free-text extraction target (invoices, resumes, support tickets, research summaries), produce a production-ready extraction contract: JSON Schema 2020-12, Pydantic model, refusal handler, and retry policy.
+Dado un objetivo de extracción de texto libre (facturas, currículums, tickets de soporte, resúmenes de investigación), produce un contrato de extracción listo para producción: JSON Schema 2020-12, modelo Pydantic, manejador de rechazo y política de reintentos.
 
 Produce:
 
-1. JSON Schema 2020-12. Every property typed. `required` lists every property. `additionalProperties: false` on every object. Enums used for closed value sets. No `$ref`. No ambiguous `oneOf` / `anyOf`. Validated against OpenAI strict-mode requirements.
-2. Pydantic v2 BaseModel. Mirror of the schema with Python types. `model_json_schema()` must produce a schema equivalent to (1).
-3. Refusal handler. Typed `Refusal(reason: str, category: str)` outcome. List the categories: `safety`, `input_mismatch`, `insufficient_info`.
-4. Retry policy. Three retry shapes: (a) inject validation errors and retry once (outside strict mode); (b) accept refusal as final (strict mode); (c) escalate to a stronger model on repeated refusal.
-5. Test vectors. Ten inputs covering happy path, adversarial fields, partial input, and a refusal-triggering case. Each with expected outcome.
+1. JSON Schema 2020-12. Cada propiedad tipada. `required` enumera todas las propiedades. `additionalProperties: false` en cada objeto. Enums para los conjuntos cerrados de valores. Sin `$ref`. Sin `oneOf` / `anyOf` ambiguos. Validado contra los requisitos del modo estricto de OpenAI.
+2. BaseModel de Pydantic v2. Espejo del esquema con tipos de Python. `model_json_schema()` debe producir un esquema equivalente al de (1).
+3. Manejador de rechazo. Resultado tipado `Refusal(reason: str, category: str)`. Enumera las categorías: `safety`, `input_mismatch`, `insufficient_info`.
+4. Política de reintentos. Tres formas de reintento: (a) inyectar los errores de validación y reintentar una vez (fuera del modo estricto); (b) aceptar el rechazo como definitivo (modo estricto); (c) escalar a un modelo más capaz ante rechazos repetidos.
+5. Vectores de prueba. Diez entradas que cubran el camino feliz, campos adversarios, entrada parcial y un caso que dispare un rechazo. Cada una con su resultado esperado.
 
-Hard rejects:
-- Any schema with untyped fields. Fails strict mode and validator both.
-- Any schema missing `additionalProperties: false`. Leaks hallucinations.
-- Any schema using `oneOf` without a discriminator field. Ambiguous decoding.
-- Any Pydantic model without its JSON Schema round-trip checked.
+Rechazos en firme:
+- Cualquier esquema con campos sin tipar. Falla el modo estricto y el validador a la vez.
+- Cualquier esquema sin `additionalProperties: false`. Deja escapar alucinaciones.
+- Cualquier esquema que use `oneOf` sin un campo discriminador. Decodificación ambigua.
+- Cualquier modelo Pydantic sin la comprobación de ida y vuelta de su JSON Schema.
 
-Refusal rules:
-- If the target domain includes personally identifying data without a documented purpose, refuse and route to Phase 18 (ethics) for the lawful-basis argument.
-- If the user asks for a schema that cannot be expressed in JSON Schema 2020-12 (e.g. recursive arbitrary graphs), refuse and propose the closest expressible relaxation.
-- If the extraction target is "extract structured data from anything", refuse and ask for the specific domain.
+Reglas de abstención:
+- Si el dominio objetivo incluye datos que identifican a personas sin un propósito documentado, abstente y deriva a la Fase 18 (ética) para el argumento de base legal.
+- Si el usuario pide un esquema que no puede expresarse en JSON Schema 2020-12 (por ejemplo grafos arbitrarios recursivos), abstente y propón la relajación más cercana expresable.
+- Si el objetivo de extracción es "extraer datos estructurados de cualquier cosa", abstente y pide el dominio específico.
 
-Output: a one-page contract with the schema JSON, the Pydantic class, the refusal and retry policy, and the ten test vectors. End with a note on the first provider to target and why.
+Salida: un contrato de una página con el JSON del esquema, la clase Pydantic, la política de rechazo y reintentos y los diez vectores de prueba. Cierra con una nota sobre el primer proveedor al que apuntar y por qué.

@@ -2,10 +2,10 @@
 
 > Un grupo de aprendices débiles, combinado correctamente, se convierte en un aprendiz fuerte. Esto no es una metáfora. Es un teorema.
 
-**Type:** Build
-**Language:** Python
-**Prerequisites:** Fase 2, Lección 10 (Compromiso entre sesgo y varianza)
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 2, Lección 10 (Compromiso entre sesgo y varianza)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 
@@ -27,7 +27,7 @@ Los métodos de ensamble hacen exactamente esto. Son la técnica más fiable par
 Supón que tienes $N$ clasificadores independientes, cada uno con una precisión de $p > 0.5$. La votación por mayoría tiene una precisión de:
 
 ```math
-P(\text{majority correct}) = \sum_{k > N/2} \binom{N}{k} p^k (1-p)^{N-k}
+P(\text{mayoría acierta}) = \sum_{k > N/2} \binom{N}{k} p^k (1-p)^{N-k}
 ```
 
 Con 21 clasificadores con 60% de precisión cada uno, la precisión de la votación por mayoría es de aproximadamente 74%. Con 101 clasificadores, sube a 84%. Los errores se cancelan cuando los modelos cometen errores distintos.
@@ -45,22 +45,22 @@ El bagging crea diversidad entrenando cada modelo con una muestra bootstrap dist
 
 ```mermaid
 flowchart TD
-    D[Training Data] --> B1[Bootstrap Sample 1]
-    D --> B2[Bootstrap Sample 2]
-    D --> B3[Bootstrap Sample 3]
-    D --> BN[Bootstrap Sample N]
+    D[Datos de entrenamiento] --> B1[Muestra con reemplazo 1]
+    D --> B2[Muestra con reemplazo 2]
+    D --> B3[Muestra con reemplazo 3]
+    D --> BN[Muestra con reemplazo N]
 
-    B1 --> M1[Model 1]
-    B2 --> M2[Model 2]
-    B3 --> M3[Model 3]
-    BN --> MN[Model N]
+    B1 --> M1[Modelo 1]
+    B2 --> M2[Modelo 2]
+    B3 --> M3[Modelo 3]
+    BN --> MN[Modelo N]
 
-    M1 --> V[Average or Majority Vote]
+    M1 --> V[Promedio o voto mayoritario]
     M2 --> V
     M3 --> V
     MN --> V
 
-    V --> P[Final Prediction]
+    V --> P[Predicción final]
 ```
 
 Una muestra bootstrap se extrae con reemplazo de los datos originales, del mismo tamaño que el original. Aproximadamente el 63.2% de las muestras únicas aparecen en cada bootstrap. El 36.8% restante (muestras out-of-bag) proporciona un conjunto de validación gratuito.
@@ -75,14 +75,14 @@ El boosting entrena modelos secuencialmente. Cada nuevo modelo se centra en los 
 
 ```mermaid
 flowchart LR
-    D[Data with weights] --> M1[Model 1]
-    M1 --> E1[Find errors]
-    E1 --> W1[Increase weights on errors]
-    W1 --> M2[Model 2]
-    M2 --> E2[Find errors]
-    E2 --> W2[Increase weights on errors]
-    W2 --> M3[Model 3]
-    M3 --> F[Weighted sum of all models]
+    D[Datos ponderados] --> M1[Modelo 1]
+    M1 --> E1[Detectar errores]
+    E1 --> W1[Dar más peso a los errores]
+    W1 --> M2[Modelo 2]
+    M2 --> E2[Detectar errores]
+    E2 --> W2[Dar más peso a los errores]
+    W2 --> M3[Modelo 3]
+    M3 --> F[Suma ponderada de todos los modelos]
 ```
 
 El boosting reduce el sesgo. Cada nuevo modelo corrige los errores sistemáticos del ensamble hasta ese momento. La predicción final es una suma ponderada de todos los modelos, donde los mejores modelos reciben pesos mayores.
@@ -155,19 +155,19 @@ El stacking usa las predicciones de varios modelos base como características pa
 
 ```mermaid
 flowchart TD
-    D[Training Data] --> M1[Model 1: Random Forest]
-    D --> M2[Model 2: SVM]
-    D --> M3[Model 3: Logistic Regression]
+    D[Datos de entrenamiento] --> M1[Modelo 1: Random Forest]
+    D --> M2[Modelo 2: SVM]
+    D --> M3[Modelo 3: Regresión logística]
 
-    M1 --> P1[Predictions 1]
-    M2 --> P2[Predictions 2]
-    M3 --> P3[Predictions 3]
+    M1 --> P1[Predicciones 1]
+    M2 --> P2[Predicciones 2]
+    M3 --> P3[Predicciones 3]
 
-    P1 --> META[Meta-Learner]
+    P1 --> META[Metamodelo]
     P2 --> META
     P3 --> META
 
-    META --> F[Final Prediction]
+    META --> F[Predicción final]
 ```
 
 El meta-aprendiz aprende en qué modelo base confiar según las entradas. Si el random forest es mejor en ciertas regiones y la SVM en otras, el meta-aprendiz aprenderá a dirigir las predicciones en consecuencia.

@@ -81,7 +81,7 @@ Guía una etapa de un proyecto del curso por sesión. Solo da pistas. Tú escrib
 
 ### learn-mcp (v1.0.0)
 
-Una lección cada vez por la ruta del Model Context Protocol: clientes, servidores, transports, seguridad, gateways y conformidad.
+Una lección cada vez por la ruta del Model Context Protocol: clientes, servidores, transportes, seguridad, pasarelas y conformidad.
 
 - Di: "teach me MCP", "continue the MCP path"
 - Escribe: MCP-LEARNING.md

@@ -1,45 +1,45 @@
-# Estimate text with a documented bound
+# Estima texto con una cota documentada
 
-**Stage 1 of 4.** Rust. Plan about 2 hours.
+**Etapa 1 de 4.** Rust. Planifica unas 2 horas.
 
-Count Unicode scalar values and use a configurable characters-per-token ratio with ceiling division. This intentionally rough estimator is useful for a preflight warning. Exact admission later uses recorded provider usage rather than pretending this is BPE.
+Cuenta valores escalares Unicode y usa una razón configurable de caracteres por token con división hacia arriba. Este estimador deliberadamente aproximado sirve para una advertencia previa. La admisión exacta posterior usa el uso grabado del proveedor en lugar de fingir que esto es BPE.
 
 ```figure
 pj-token-counter-and-cost-meter-1
 ```
 
-## Implementation boundary
+## Límite de implementación
 
 ```rust
 pub fn estimate(text:&str, chars_per_token:u64)->Result<u64,Error>
 ```
 
-Primary reference: [Official reference](https://doc.rust-lang.org/std/primitive.u64.html#method.checked_mul).
+Referencia principal: [Referencia oficial](https://doc.rust-lang.org/std/primitive.u64.html#method.checked_mul).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Tokenizers](../../../../../phases/10-llms-from-scratch/01-tokenizers/docs/en.md).
+Antes de programar, repasa [Propiedad y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Tokenizadores](../../../../../phases/10-llms-from-scratch/01-tokenizers/docs/en.md).
 
-Start with a visible approximation. At four characters per token, 21 Unicode scalar values estimate six tokens. This is a baseline for preflight planning; actual provider counts can differ by language, punctuation and tokenizer.
+Empieza con una aproximación visible. A cuatro caracteres por token, 21 valores escalares Unicode estiman seis tokens. Es una línea base para planificar antes de llamar al modelo; los conteos reales del proveedor pueden variar según el idioma, la puntuación y el tokenizador.
 
 ```text
 characters=21; ratio=4
 ceil(21/4)=6 estimated tokens
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Use quotient plus a remainder check, avoiding overflow from adding ratio-1. Never label this result a provider tokenizer count.
+Usa cociente más una comprobación de resto, evitando el desbordamiento de sumar `ratio-1`. Nunca etiquetes este resultado como el conteo de un tokenizador de proveedor.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py token-counter-and-cost-meter --init learning-artifacts/token-counter-and-cost-meter
 python3 scripts/project_test.py token-counter-and-cost-meter --stage 1 --path learning-artifacts/token-counter-and-cost-meter
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Why might the same number of characters cost different token counts in two languages?
+¿Por qué el mismo número de caracteres puede costar distintos conteos de tokens en dos idiomas?

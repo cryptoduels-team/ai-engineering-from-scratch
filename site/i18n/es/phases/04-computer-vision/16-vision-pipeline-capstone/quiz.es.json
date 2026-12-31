@@ -42,11 +42,11 @@
       "options": [
         "La latencia disminuye de forma estricta",
         "Ningún efecto",
-        "El throughput aumenta significativamente y la latencia por petición aumenta hasta en la ventana de batching (~10 ms) más una cantidad menor por operaciones con tensores más grandes; la respuesta correcta depende de si el servicio está limitado por throughput o por latencia",
-        "El throughput disminuye por la espera"
+        "El rendimiento aumenta significativamente y la latencia por petición aumenta hasta en la ventana de batching (~10 ms) más una cantidad menor por operaciones con tensores más grandes; la respuesta correcta depende de si el servicio está limitado por rendimiento o por latencia",
+        "El rendimiento disminuye por la espera"
       ],
       "correct": 2,
-      "explanation": "El batching es un intercambio entre throughput y latencia. Cada petición espera hasta la ventana, lo que agrega latencia. El forward por batch es más eficiente por imagen, así que el throughput escala con el tamaño de batch. Usa batching cuando el QPS es alto y hay margen en la latencia individual; evítalo cuando el SLA de latencia es de menos de 50 ms."
+      "explanation": "El batching es un intercambio entre rendimiento y latencia. Cada petición espera hasta la ventana, lo que agrega latencia. El forward por batch es más eficiente por imagen, así que el rendimiento escala con el tamaño de batch. Usa batching cuando el QPS es alto y hay margen en la latencia individual; evítalo cuando el SLA de latencia es de menos de 50 ms."
     },
     {
       "stage": "post",

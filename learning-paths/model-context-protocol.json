@@ -2,70 +2,70 @@
   "schemaVersion": 1,
   "id": "model-context-protocol",
   "title": "Model Context Protocol (MCP)",
-  "summary": "Build, secure, verify, and operate stateless MCP systems from JSON-RPC envelopes through conformance release gates.",
+  "summary": "Construye, asegura, verifica y opera sistemas MCP sin estado desde sobres JSON-RPC hasta puertas de lanzamiento de conformidad.",
   "estimatedMinutes": 1395,
   "stateFile": "MCP-LEARNING.md",
   "prerequisites": [
     {
       "type": "knowledge",
       "required": true,
-      "title": "Python and command-line basics",
-      "description": "You can inspect JSON, edit a file, and run a Python command. Prior MCP or agent-framework experience is not required."
+      "title": "Fundamentos de Python y línea de comandos",
+      "description": "Puedes inspeccionar JSON, editar un archivo y ejecutar un comando de Python. No se requiere experiencia previa con MCP o frameworks de agentes."
     },
     {
       "type": "software",
       "required": true,
-      "title": "Python 3 for executable wire evidence",
-      "description": "The deterministic implementations and tests use Python 3. A TypeScript runner is optional for the second Lesson 07 implementation."
+      "title": "Python 3 para evidencia ejecutable en el cable",
+      "description": "Las implementaciones y pruebas deterministas usan Python 3. Un runner de TypeScript es opcional para la segunda implementación de la lección 07."
     },
     {
       "type": "lesson",
       "required": false,
-      "title": "The Tool Interface",
+      "title": "La interfaz de herramientas",
       "path": "phases/13-tools-and-protocols/01-the-tool-interface",
-      "description": "Skim this lesson if typed tool calls and side-effect boundaries are new to you."
+      "description": "Repasa esta lección si las llamadas tipadas a herramientas y los límites de efectos secundarios son nuevos para ti."
     },
     {
       "type": "lesson",
       "required": false,
-      "title": "Tool Schema Design",
+      "title": "Diseño de esquemas de herramientas",
       "path": "phases/13-tools-and-protocols/05-tool-schema-design",
-      "description": "Skim this lesson if you have not designed or validated JSON Schema tool inputs."
+      "description": "Repasa esta lección si no has diseñado ni validado entradas de herramientas con JSON Schema."
     }
   ],
   "invocation": {
-    "codex": "learn-mcp, or choose it from /skills",
+    "codex": "learn-mcp, o elige desde /skills",
     "claudeCode": "/learn-mcp",
-    "portableFallback": "Use learn-mcp to start or resume the Model Context Protocol (MCP) path."
+    "portableFallback": "Usa learn-mcp para iniciar o reanudar la ruta de Model Context Protocol (MCP)."
   },
-  "conceptualFallback": "Read the website or each lesson's docs/en.md and hand-trace the named request and response pair. Record the checkpoint as conceptual and leave runtime, transport, authorization, and deployment evidence pending until the repository and Python 3 are available.",
+  "conceptualFallback": "Lee el sitio web o la docs/en.md de cada lección y traza a mano el par de petición y respuesta nombrado. Registra el punto de control como conceptual y deja pendientes la evidencia de runtime, transporte, autorización y despliegue hasta que el repositorio y Python 3 estén disponibles.",
   "quickStart": {
     "estimatedMinutes": 10,
     "lessonPath": "phases/13-tools-and-protocols/06-mcp-fundamentals",
-    "goal": "Run one stateless MCP transcript and identify the metadata that makes every request independently interpretable.",
-    "workingDirectory": "The repository root.",
+    "goal": "Ejecuta una transcripción MCP sin estado e identifica los metadatos que hacen que cada petición sea interpretable de forma independiente.",
+    "workingDirectory": "La raíz del repositorio.",
     "command": "python3 phases/13-tools-and-protocols/06-mcp-fundamentals/code/main.py",
     "expectedEvidence": [
-      "Each request repeats protocol version and client capabilities in params._meta.",
-      "server/discover returns a complete result with supported versions, capabilities, cache hints, and server identity.",
-      "An unsupported version returns JSON-RPC error -32022 with requested and supported versions.",
-      "The transcript closes its transport without creating or terminating an MCP protocol session."
+      "Cada petición repite la versión del protocolo y las capacidades del cliente en params._meta.",
+      "server/discover devuelve un resultado completo con versiones compatibles, capacidades, pistas de caché e identidad del servidor.",
+      "Una versión no compatible devuelve el error JSON-RPC -32022 con las versiones solicitada y compatibles.",
+      "La transcripción cierra su transporte sin crear ni terminar una sesión del protocolo MCP."
     ]
   },
   "publicDeploymentGate": {
     "checkpointLessonPath": "phases/13-tools-and-protocols/15-mcp-security-tool-poisoning",
-    "appliesBefore": "Any non-loopback bind, shared ingress, hosted endpoint, registry publication, or other public MCP deployment.",
+    "appliesBefore": "Cualquier bind que no sea loopback, ingress compartido, endpoint alojado, publicación en un registro u otro despliegue MCP público.",
     "requiredEvidence": [
-      "The Lesson 15 executable checkpoint rejects poisoned or drifted metadata before routing.",
-      "Tool descriptions, annotations, server instructions, and MRTR content are treated as untrusted input.",
-      "Authentication, authorization, sandboxing, and result verification are recorded as separate controls.",
-      "The learner explicitly approves the external deployment action after reviewing the target and authority."
+      "El punto de control ejecutable de la lección 15 rechaza metadatos envenenados o con deriva antes del enrutamiento.",
+      "Las descripciones de herramientas, las anotaciones, las instrucciones del servidor y el contenido MRTR se tratan como entrada no confiable.",
+      "La autenticación, la autorización, el sandboxing y la verificación de resultados se registran como controles separados.",
+      "El aprendiz aprueba explícitamente la acción de despliegue externo después de revisar el objetivo y la autoridad."
     ]
   },
   "lessons": [
     {
       "order": 1,
-      "group": "core",
+      "group": "núcleo",
       "phase": 13,
       "lesson": 6,
       "title": "MCP Fundamentals: Stateless Requests and JSON-RPC",
@@ -73,13 +73,13 @@
       "minutes": 55,
       "required": true,
       "checkpointEvidence": [
-        "A transcript of two independent requests that each carry protocol version and client capabilities in params._meta.",
-        "A complete server/discover result and an unsupported-version error with code -32022."
+        "Una transcripción de dos peticiones independientes que cada una lleva la versión del protocolo y las capacidades del cliente en params._meta.",
+        "Un resultado completo de server/discover y un error de versión no compatible con el código -32022."
       ]
     },
     {
       "order": 2,
-      "group": "core",
+      "group": "núcleo",
       "phase": 13,
       "lesson": 7,
       "title": "Building an MCP Server: Stateless Python and TypeScript",
@@ -87,13 +87,13 @@
       "minutes": 85,
       "required": true,
       "checkpointEvidence": [
-        "A server demo showing discovery, tools/list, and tools/call without connection-scoped protocol state.",
-        "A deterministic test result from the Python implementation, plus the TypeScript demo when a TypeScript runner is available."
+        "Una demo de servidor que muestra descubrimiento, tools/list y tools/call sin estado de protocolo ligado a la conexión.",
+        "Un resultado de prueba determinista de la implementación en Python, más la demo en TypeScript cuando haya un runner de TypeScript disponible."
       ]
     },
     {
       "order": 3,
-      "group": "core",
+      "group": "núcleo",
       "phase": 13,
       "lesson": 8,
       "title": "Building an MCP Client: Discovery, Routing, and Dual-Era Fallback",
@@ -101,13 +101,13 @@
       "minutes": 85,
       "required": true,
       "checkpointEvidence": [
-        "A client transcript that selects the modern route from per-request metadata and records the selected protocol era.",
-        "A separate legacy fallback trace that does not mix initialization state into the modern request path."
+        "Una transcripción de cliente que selecciona la ruta moderna a partir de metadatos por petición y registra la era del protocolo seleccionada.",
+        "Una traza separada de respaldo heredado que no mezcla estado de inicialización en la ruta de petición moderna."
       ]
     },
     {
       "order": 4,
-      "group": "core",
+      "group": "núcleo",
       "phase": 13,
       "lesson": 9,
       "title": "MCP Transports: stdio and Stateless Streamable HTTP",
@@ -115,13 +115,13 @@
       "minutes": 65,
       "required": true,
       "checkpointEvidence": [
-        "A byte-framed stdio exchange and a POST /mcp exchange with the observed status and content type.",
-        "A header-to-body parity failure that is rejected before version negotiation or dispatch."
+        "Un intercambio stdio con tramas por bytes y un intercambio POST /mcp con el estado y el tipo de contenido observados.",
+        "Un fallo de paridad entre cabeceras y cuerpo que se rechaza antes de la negociación de versión o el despacho."
       ]
     },
     {
       "order": 5,
-      "group": "core",
+      "group": "núcleo",
       "phase": 13,
       "lesson": 10,
       "title": "MCP Resources and Prompts: Addressable Context for Stateless Servers",
@@ -129,13 +129,13 @@
       "minutes": 60,
       "required": true,
       "checkpointEvidence": [
-        "A transcript that lists and reads a URI-addressed resource and renders a prompt with validated arguments.",
-        "Explicit cache scope, TTL, deterministic ordering, and primitive choice for the same example."
+        "Una transcripción que lista y lee un recurso direccionado por URI y renderiza un prompt con argumentos validados.",
+        "Alcance de caché explícito, TTL, orden determinista y elección de primitiva para el mismo ejemplo."
       ]
     },
     {
       "order": 6,
-      "group": "bidirectional",
+      "group": "bidireccional",
       "phase": 13,
       "lesson": 11,
       "title": "MCP Model Input: Sampling Migration and Stateless MRTR",
@@ -143,13 +143,13 @@
       "minutes": 75,
       "required": true,
       "checkpointEvidence": [
-        "An MRTR input request, a client-side provider result, and a retry of the original operation with a new request id.",
-        "Evidence that the server never emits an independent server-initiated JSON-RPC request."
+        "Una petición de entrada MRTR, un resultado del proveedor en el cliente y un reintento de la operación original con un nuevo id de petición.",
+        "Evidencia de que el servidor nunca emite una petición JSON-RPC independiente iniciada por el servidor."
       ]
     },
     {
       "order": 7,
-      "group": "bidirectional",
+      "group": "bidireccional",
       "phase": 13,
       "lesson": 12,
       "title": "Explicit Scope and Stateless Elicitation",
@@ -157,13 +157,13 @@
       "minutes": 60,
       "required": true,
       "checkpointEvidence": [
-        "A request whose allowed roots are explicit operation inputs rather than remembered client state.",
-        "An elicitation MRTR response that is schema-validated before the original operation is retried."
+        "Una petición cuyas raíces permitidas son entradas explícitas de la operación en lugar de estado recordado del cliente.",
+        "Una respuesta MRTR de elicitation validada por esquema antes de reintentar la operación original."
       ]
     },
     {
       "order": 8,
-      "group": "bidirectional",
+      "group": "bidireccional",
       "phase": 13,
       "lesson": 13,
       "title": "MCP Tasks Extension: Durable Work on a Stateless Core",
@@ -171,13 +171,13 @@
       "minutes": 90,
       "required": true,
       "checkpointEvidence": [
-        "A durable task trace covering creation, status polling, cancellation, and a terminal result across independent requests.",
-        "Task ids, revision or idempotency behavior, deterministic listings, and request-header parity recorded separately from protocol state."
+        "Una traza de tarea durable que cubre creación, sondeo de estado, cancelación y un resultado terminal a través de peticiones independientes.",
+        "Ids de tarea, comportamiento de revisión o idempotencia, listados deterministas y paridad de cabeceras de petición registrados por separado del estado del protocolo."
       ]
     },
     {
       "order": 9,
-      "group": "bidirectional",
+      "group": "bidireccional",
       "phase": 13,
       "lesson": 14,
       "title": "MCP Apps on the Stateless Protocol",
@@ -185,13 +185,13 @@
       "minutes": 75,
       "required": true,
       "checkpointEvidence": [
-        "A tool result that references an explicit UI resource and keeps protocol data separate from view state.",
-        "A recorded host-to-view message boundary with allowed messages, rejected messages, and no ambient authority assumption."
+        "Un resultado de herramienta que referencia un recurso de UI explícito y mantiene los datos del protocolo separados del estado de la vista.",
+        "Un límite de mensajes de host a vista registrado con mensajes permitidos, mensajes rechazados y sin supuestos de autoridad ambiental."
       ]
     },
     {
       "order": 10,
-      "group": "secure",
+      "group": "seguro",
       "phase": 13,
       "lesson": 15,
       "title": "MCP Security: Poisoned Metadata, Routing, and MRTR State",
@@ -199,13 +199,13 @@
       "minutes": 60,
       "required": true,
       "checkpointEvidence": [
-        "A poisoned or drifted descriptor rejected before tool routing and authorization.",
-        "A threat-model record that separates untrusted metadata, requested authority, sandbox boundary, and result verification."
+        "Un descriptor envenenado o con deriva rechazado antes del enrutamiento y la autorización de herramientas.",
+        "Un registro de modelo de amenazas que separa metadatos no confiables, autoridad solicitada, límite del sandbox y verificación de resultados."
       ]
     },
     {
       "order": 11,
-      "group": "secure",
+      "group": "seguro",
       "phase": 13,
       "lesson": 16,
       "title": "MCP Authorization: CIMD, Issuer Binding, PKCE, and Step-Up",
@@ -213,13 +213,13 @@
       "minutes": 90,
       "required": true,
       "checkpointEvidence": [
-        "A complete authorization trace with issuer-bound metadata discovery, PKCE, resource binding, audience validation, and least-privilege scopes.",
-        "A step-up decision that denies insufficient authority before the handler runs."
+        "Una traza completa de autorización con descubrimiento de metadatos ligado al emisor, PKCE, ligadura de recursos, validación de audience y alcances de mínimo privilegio.",
+        "Una decisión de step-up que niega autoridad insuficiente antes de que se ejecute el handler."
       ]
     },
     {
       "order": 12,
-      "group": "secure",
+      "group": "seguro",
       "phase": 13,
       "lesson": 18,
       "title": "MCP Auth in Production: Issuer-Bound Enrollment and Tokens",
@@ -227,13 +227,13 @@
       "minutes": 90,
       "required": true,
       "checkpointEvidence": [
-        "An issuer-bound client enrollment and token-validation trace with no discovery metadata trusted across issuers.",
-        "Independent authentication and concrete-operation authorization evidence for two consecutive requests."
+        "Una traza de registro de cliente ligado al emisor y validación de tokens sin confiar en metadatos de descubrimiento entre emisores.",
+        "Evidencia independiente de autenticación y de autorización de operación concreta para dos peticiones consecutivas."
       ]
     },
     {
       "order": 13,
-      "group": "secure",
+      "group": "seguro",
       "phase": 13,
       "lesson": 17,
       "title": "Stateless MCP Gateways and Registry Admission",
@@ -241,13 +241,13 @@
       "minutes": 75,
       "required": true,
       "checkpointEvidence": [
-        "A registry candidate admitted or rejected from immutable descriptor, provenance, and policy evidence.",
-        "A gateway trace that records deterministic routing, request-scoped authorization, and the exact policy snapshot used."
+        "Un candidato de registro admitido o rechazado a partir de evidencia inmutable de descriptor, procedencia y política.",
+        "Una traza de gateway que registra enrutamiento determinista, autorización ligada a la petición y la instantánea exacta de política utilizada."
       ]
     },
     {
       "order": 14,
-      "group": "advanced",
+      "group": "avanzado",
       "phase": 13,
       "lesson": 28,
       "title": "MCP Tool Contracts and Content",
@@ -255,13 +255,13 @@
       "minutes": 120,
       "required": true,
       "checkpointEvidence": [
-        "A tool descriptor accepted only after schema, annotations, transport-header mappings, and content-block invariants agree.",
-        "A redacted HTTP-boundary trace that proves parameter-header encoding and exact header-to-body comparison before dispatch."
+        "Un descriptor de herramienta aceptado solo después de que esquema, anotaciones, mapeos de cabeceras de transporte e invariantes de bloques de contenido coincidan.",
+        "Una traza redactada del límite HTTP que prueba la codificación de parámetros en cabeceras y la comparación exacta entre cabeceras y cuerpo antes del despacho."
       ]
     },
     {
       "order": 15,
-      "group": "advanced",
+      "group": "avanzado",
       "phase": 13,
       "lesson": 29,
       "title": "MCP Reliability, Cancellation, and Flow Control",
@@ -269,13 +269,13 @@
       "minutes": 120,
       "required": true,
       "checkpointEvidence": [
-        "Four deterministic cancellation, completion, deadline, and disconnect orderings with no sleep-based coordination.",
-        "Exactly one terminal outcome per request, bounded queue behavior, and late-event handling recorded for every race."
+        "Cuatro ordenaciones deterministas de cancelación, completitud, plazo y desconexión sin coordinación basada en esperas.",
+        "Exactamente un resultado terminal por petición, comportamiento de cola acotado y manejo de eventos tardíos registrados para cada condición de carrera."
       ]
     },
     {
       "order": 16,
-      "group": "advanced",
+      "group": "avanzado",
       "phase": 13,
       "lesson": 30,
       "title": "MCP Registry Supply Chain: Admission, Drift, and Rollback",
@@ -283,13 +283,13 @@
       "minutes": 90,
       "required": true,
       "checkpointEvidence": [
-        "A namespace collision and descriptor-drift case rejected before registry exposure.",
-        "A status transition and rollback decision tied to immutable artifact identity, provenance, and policy evidence."
+        "Un caso de colisión de namespaces y de deriva de descriptor rechazado antes de la exposición en el registro.",
+        "Una transición de estado y una decisión de reversión ligadas a la identidad inmutable del artefacto, la procedencia y la evidencia de política."
       ]
     },
     {
       "order": 17,
-      "group": "advanced",
+      "group": "avanzado",
       "phase": 13,
       "lesson": 31,
       "title": "MCP Conformance Engineering: Versioning, Evidence, and Operations",
@@ -297,8 +297,8 @@
       "minutes": 100,
       "required": true,
       "checkpointEvidence": [
-        "A conformance matrix that records protocol era, additive-field behavior, SDK transformation, and proxy preservation at every boundary.",
-        "A release decision backed by normalized wire transcripts, deterministic tests, and an explicit failure report for every rejected case."
+        "Una matriz de conformidad que registra la era del protocolo, el comportamiento de campos aditivos, la transformación del SDK y la preservación del proxy en cada límite.",
+        "Una decisión de lanzamiento respaldada por transcripciones normalizadas del cable, pruebas deterministas y un informe de fallo explícito para cada caso rechazado."
       ]
     }
   ],
@@ -314,7 +314,7 @@
         "phases/13-tools-and-protocols/19-a2a-protocol",
         "phases/13-tools-and-protocols/20-opentelemetry-genai"
       ],
-      "entryRule": "Complete the 17 required Model Context Protocol (MCP) lessons plus both prerequisite paths before starting this integration capstone."
+      "entryRule": "Completa las 17 lecciones obligatorias de Model Context Protocol (MCP) más ambas rutas de prerrequisito antes de empezar este capstone de integración."
     }
   ]
 }

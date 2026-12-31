@@ -1,6 +1,6 @@
 {
   "lesson": "08-building-an-mcp-client",
-  "title": "Building an MCP Client: Discovery, Routing, and Dual-Era Fallback",
+  "title": "Construcción de un cliente MCP: descubrimiento, enrutamiento y fallback de doble era",
   "questions": [
     {
       "stage": "pre",

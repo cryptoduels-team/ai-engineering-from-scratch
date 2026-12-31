@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Por qué depurar redes neuronales es más difícil que depurar software tradicional?",
+      "options": [
+        "No existen herramientas de depuración para redes neuronales",
+        "Las redes pueden producir salidas incorrectas sin ningún mensaje de error ni fallo -- el código se ejecuta, pero los resultados son incorrectos de forma silenciosa",
+        "Las redes neuronales usan lenguajes de programación diferentes",
+        "Las redes neuronales no se pueden probar"
+      ],
+      "correct": 1,
+      "explanation": "Los errores tradicionales provocan fallos o lanzan excepciones. Los errores de las redes neuronales producen un número que simplemente está mal -- una pérdida que no disminuye, una exactitud que se estanca o salidas que son sutilmente incorrectas. Ningún mensaje de error te dice qué salió mal.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es la técnica de depuración 'sobreajustar un lote'?",
+      "options": [
+        "Entrenar con el conjunto de datos completo hasta que se sobreajuste",
+        "Sobreajustar el conjunto de validación",
+        "Usar un tamaño de lote muy grande",
+        "Entrenar con un solo lote pequeño hasta que la pérdida llegue a casi cero, verificando que el modelo pueda memorizar al menos unos pocos ejemplos"
+      ],
+      "correct": 3,
+      "explanation": "Si tu modelo no puede memorizar un lote diminuto (por ejemplo, de 4 a 8 muestras) hasta llevar la pérdida a casi cero, algo está fundamentalmente roto: una arquitectura incorrecta, una función de pérdida defectuosa o un bucle de entrenamiento incorrecto. Este es el primer diagnóstico que debes ejecutar.",
+      "stage": "pre"
+    },
+    {
+      "question": "Tu pérdida es NaN después de unos pocos pasos de entrenamiento. ¿Cuál es la causa más probable?",
+      "options": [
+        "El modelo tiene muy pocos parámetros",
+        "La función de activación es incorrecta",
+        "Gradientes explosivos o desbordamiento numérico, a menudo por una tasa de aprendizaje demasiado alta o por la falta de recorte de gradientes",
+        "El conjunto de datos es demasiado pequeño"
+      ],
+      "correct": 2,
+      "explanation": "La pérdida NaN normalmente proviene de un desbordamiento numérico: los gradientes explotan, los pesos crecen sin límite y operaciones como log(0) o exp(1000) producen infinito/NaN. Reduce la tasa de aprendizaje o agrega recorte de gradientes.",
+      "stage": "post"
+    },
+    {
+      "question": "Tu pérdida de entrenamiento disminuye pero la pérdida de validación se mantiene plana desde el principio. ¿Qué indica esto?",
+      "options": [
+        "El modelo está aprendiendo patrones de los datos de entrenamiento, pero no generalizan -- probablemente un problema del pipeline de datos (desajuste entre los datos de entrenamiento y de validación) o un sobreajuste severo",
+        "La tasa de aprendizaje es demasiado baja",
+        "El modelo necesita más capas",
+        "El modelo está sobreajustando"
+      ],
+      "correct": 0,
+      "explanation": "Si la pérdida de validación nunca mejora, el modelo está memorizando el ruido de entrenamiento (sobreajuste) o hay un error en el pipeline de datos en el que las distribuciones de entrenamiento y de validación son fundamentalmente diferentes.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué deberías revisar primero cuando tu curva de pérdida está completamente plana (la pérdida no disminuye en absoluto)?",
+      "options": [
+        "Prueba una arquitectura diferente",
+        "Cambia a otro optimizador",
+        "Verifica que los gradientes sean distintos de cero, que la tasa de aprendizaje sea lo suficientemente alta y que la función de pérdida realmente dependa de las predicciones del modelo",
+        "Agrega más datos de entrenamiento"
+      ],
+      "correct": 2,
+      "explanation": "Una pérdida plana significa que el modelo no se está actualizando. Causas comunes: gradientes cero (neuronas muertas, tensores detached), una tasa de aprendizaje demasiado baja, o una función de pérdida que no hace fluir gradientes hacia el modelo (por ejemplo, usar .item() antes de .backward()).",
+      "stage": "post"
+    }
+  ]
+}

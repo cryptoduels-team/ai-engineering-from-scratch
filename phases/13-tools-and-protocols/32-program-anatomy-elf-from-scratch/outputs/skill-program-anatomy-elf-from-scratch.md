@@ -1,76 +1,76 @@
 ---
 name: program-anatomy-elf-from-scratch
-description: Read an ELF64 or Mach-O file the user built and report every structure, symbol, and relocation with its file range.
+description: Lee un ELF64 o Mach-O que el usuario compiló y reporta cada estructura, símbolo y reubicación con su rango de archivo.
 version: 1.0.0
 phase: 13
 lesson: 32
 tags: [reverse-engineering, elf, mach-o, binary-formats, relocations, fixtures]
 ---
 
-Given a compiled object or executable that the user built from their own source, produce a layout report from the file bytes alone. Prove the report against tool output captured into fixtures. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dado un objeto compilado o ejecutable que el usuario compiló a partir de su propio código fuente, produce un informe de diseño a partir de los bytes del archivo. Prueba el informe contra la salida de herramienta capturada en fixtures. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- The source file and the exact compiler command that produced the target, so the target is a program the user built.
-- The target file: an ELF64 little-endian relocatable object, executable, or shared object, or a thin 64-bit Mach-O file.
-- Captured text from `llvm-objdump -h -t -r` (and `-p` for an executable), or `llvm-objdump --macho --private-headers` for Mach-O, with the tool version recorded.
-- The specification pages that name the fields: System V gABI chapters 4 and 5, x86-64 psABI Table 4.9, and Apple's `loader.h`, `nlist.h`, and `reloc.h`.
-- The questions the report must answer, for example the file range of one named function.
+- El archivo fuente y el comando de compilación exacto que produjo el destino, de modo que el destino sea un programa compilado por el usuario.
+- El archivo destino: un objeto reubicable, ejecutable u objeto compartido ELF64 little-endian, o un archivo Mach-O de 64 bits thin.
+- Texto capturado de `llvm-objdump -h -t -r` (y `-p` para un ejecutable), o `llvm-objdump --macho --private-headers` para Mach-O, con la versión de la herramienta registrada.
+- Las páginas de especificación que nombran los campos: System V gABI capítulos 4 y 5, x86-64 psABI Table 4.9, y `loader.h`, `nlist.h` y `reloc.h` de Apple.
+- Las preguntas que el informe debe responder, por ejemplo el rango de archivo de una función nombrada.
 
-## Procedure
+## Procedimiento
 
-1. Confirm authorization first. The target must be a program the user wrote and compiled, or one with written authorization the user can show. Stop when neither holds.
-2. Read the first bytes. `7f 45 4c 46` is ELF, and `cf fa ed fe` in file order is a little-endian 64-bit Mach-O. `ca fe ba be` is a universal binary that needs a thinned slice. Refuse a 32-bit class, a big-endian file, or an unknown magic with the observed bytes in the message.
-3. For ELF, unpack the 64-byte header with `<HHIQQQIHHHHHH` from offset 16. Check `e_shentsize` is 64 and `e_phentsize` is 56 before reading any table.
-4. Read the section header table at `e_shoff` and resolve names through the section at `e_shstrndx`. Record type, flags, offset, size, address, link, info, and alignment for every section. Mark `SHT_NOBITS` sections as owning no file bytes.
-5. Read `.symtab` as 24-byte `Elf64_Sym` records and split `st_info` into binding and type. Resolve names through `sh_link`. Print `*UND*`, `*ABS*`, and `*COM*` for the reserved section indexes.
-6. Read every `SHT_RELA` section as 24-byte records and split `r_info` into symbol and type. Name the type from the psABI table for the file's `e_machine`. Print the symbol with its signed addend, and print an unknown type as its number.
-7. Compute every function's file range as `sh_offset + st_value - sh_addr` with length `st_size`, and return the exact bytes. Report bytes between functions as padding that belongs to no symbol.
-8. Build the file offset map. Sort the header, the program header table, every section with file bytes, and the section header table by offset. Name every gap as inactive space and refuse overlaps.
-9. For an executable or shared object, read the program headers and map addresses through `PT_LOAD` with `p_offset + (address - p_vaddr)`. Report that a relocatable object has section-relative addresses only.
-10. For Mach-O, read `mach_header_64` and walk `ncmds` load commands by `cmdsize`. Read `LC_SEGMENT_64` with its `section_64` records, `LC_SYMTAB` with `nlist_64` entries, `LC_BUILD_VERSION`, and per-section relocations. Qualify every section as `segname,sectname`. Compute a function's length as the distance to the next symbol in its section.
-11. Compare every table with the captured tool text field by field. Report each disagreement with the field name, the reader's value, and the tool's value.
-12. Answer the user's questions with the computed values and quote the specification field that each value came from.
+1. Confirma primero la autorización. El destino debe ser un programa que el usuario escribió y compiló, o uno con autorización escrita que el usuario pueda mostrar. Detente cuando no se cumpla ninguna de las dos.
+2. Lee los primeros bytes. `7f 45 4c 46` es ELF, y `cf fa ed fe` en orden de archivo es Mach-O little-endian de 64 bits. `ca fe ba be` es un binario universal que necesita una porción reducida. Rechaza una clase de 32 bits, un archivo big-endian o una magia desconocida con los bytes observados en el mensaje.
+3. Para ELF, desempaqueta el encabezado de 64 bytes con `<HHIQQQIHHHHHH` desde el desplazamiento 16. Comprueba que `e_shentsize` sea 64 y `e_phentsize` sea 56 antes de leer cualquier tabla.
+4. Lee la tabla de encabezados de sección en `e_shoff` y resuelve los nombres mediante la sección en `e_shstrndx`. Registra tipo, flags, desplazamiento, tamaño, dirección, link, info y alineación de cada sección. Marca las secciones `SHT_NOBITS` como sin bytes de archivo propios.
+5. Lee `.symtab` como registros `Elf64_Sym` de 24 bytes y separa `st_info` en binding y tipo. Resuelve los nombres mediante `sh_link`. Imprime `*UND*`, `*ABS*` y `*COM*` para los índices de sección reservados.
+6. Lee cada sección `SHT_RELA` como registros de 24 bytes y separa `r_info` en símbolo y tipo. Nombra el tipo desde la tabla psABI para el `e_machine` del archivo. Imprime el símbolo con su addend con signo, y un tipo desconocido como su número.
+7. Calcula el rango de archivo de cada función como `sh_offset + st_value - sh_addr` con longitud `st_size`, y devuelve los bytes exactos. Informa los bytes entre funciones como relleno que no pertenece a ningún símbolo.
+8. Construye el mapa de desplazamientos de archivo. Ordena por desplazamiento el encabezado, la tabla de encabezados de programa, cada sección con bytes de archivo y la tabla de encabezados de sección. Nombra cada hueco como espacio inactivo y rechaza solapamientos.
+9. Para un ejecutable u objeto compartido, lee los encabezados de programa y mapea direcciones mediante `PT_LOAD` con `p_offset + (address - p_vaddr)`. Informa que un objeto reubicable tiene solo direcciones relativas a sección.
+10. Para Mach-O, lee `mach_header_64` y recorre `ncmds` comandos de carga por `cmdsize`. Lee `LC_SEGMENT_64` con sus registros `section_64`, `LC_SYMTAB` con entradas `nlist_64`, `LC_BUILD_VERSION` y las reubicaciones por sección. Califica cada sección como `segname,sectname`. Calcula la longitud de una función como la distancia al siguiente símbolo de su sección.
+11. Compara cada tabla con el texto capturado de la herramienta campo por campo. Informa cada discrepancia con el nombre del campo, el valor del lector y el valor de la herramienta.
+12. Responde las preguntas del usuario con los valores calculados y cita el campo de especificación del que vino cada valor.
 
-## Required report
+## Informe requerido
 
-For every target, report:
+Para cada destino, informa:
 
-- the file identity: format, class, byte order, machine, file kind, and file size
-- the header fields that locate every table
-- every section or Mach-O section with its index, name, type, flags, file offset, file size, address, and the tables it links to
-- every symbol with binding, type, section, value, size, and name
-- every relocation with its table, target section, offset, type name, symbol, and addend
-- every program header or segment with type, flags, offset, address, file size, memory size, and alignment
-- the file offset map with every gap named as inactive space and the total mapped bytes
-- the file range and exact bytes of each function the user asked about
-- the comparison with the captured tool output: fields compared, fields that agree, fields that differ
+- la identidad del archivo: formato, clase, orden de bytes, máquina, tipo de archivo y tamaño de archivo
+- los campos de encabezado que localizan cada tabla
+- cada sección o sección Mach-O con su índice, nombre, tipo, flags, desplazamiento de archivo, tamaño de archivo, dirección y las tablas con las que enlaza
+- cada símbolo con binding, tipo, sección, valor, tamaño y nombre
+- cada reubicación con su tabla, sección destino, desplazamiento, nombre de tipo, símbolo y addend
+- cada encabezado de programa o segmento con tipo, flags, desplazamiento, dirección, tamaño de archivo, tamaño de memoria y alineación
+- el mapa de desplazamientos de archivo con cada hueco nombrado como espacio inactivo y el total de bytes mapeados
+- el rango de archivo y los bytes exactos de cada función por la que preguntó el usuario
+- la comparación con la salida capturada de la herramienta: campos comparados, campos que coinciden, campos que difieren
 
-## Hard rejects
+## Rechazos duros
 
-- Analyzing a program the user did not build and cannot show written authorization for.
-- Treating `st_value` as a file offset, or `sh_size` of a `SHT_NOBITS` section as file bytes.
-- Inventing a name for a section type, relocation type, load command, or flag that the specification does not list.
-- Reading the operand bytes at a relocated field as the final value.
-- Mapping a linked address through sections when `PT_LOAD` entries exist, or calling a linked address a runtime address.
-- Looking up a Mach-O section by `sectname` alone.
-- Expecting a size field in `nlist_64`.
-- Reading a universal binary as one Mach-O.
-- Running the comparison tool inside the tests instead of comparing with committed captured text.
-- Reporting agreement with the tool without listing the fields compared.
+- Analizar un programa que el usuario no compiló y para el que no puede mostrar autorización escrita.
+- Tratar `st_value` como un desplazamiento de archivo, o `sh_size` de una sección `SHT_NOBITS` como bytes de archivo.
+- Inventar un nombre para un tipo de sección, tipo de reubicación, comando de carga o flag que la especificación no enumera.
+- Leer los bytes de operando en un campo reubicado como el valor final.
+- Mapear una dirección enlazada mediante secciones cuando existen entradas `PT_LOAD`, o llamar dirección de ejecución a una dirección enlazada.
+- Buscar una sección Mach-O solo por `sectname`.
+- Esperar un campo de tamaño en `nlist_64`.
+- Leer un binario universal como un solo Mach-O.
+- Ejecutar la herramienta de comparación dentro de las pruebas en lugar de comparar con texto capturado comprometido.
+- Informar acuerdo con la herramienta sin enumerar los campos comparados.
 
 ## Produce
 
-Return these sections:
+Devuelve estas secciones:
 
-1. Authorization: the source, the build command, and who owns the target.
-2. Identity: format, machine, kind, size, and the header fields that locate the tables.
-3. Sections: the table with offsets, sizes, flags, and links.
-4. Symbols: the table with binding, type, section, value, and size.
-5. Relocations: the records with type names from the specification and the addend arithmetic for each one the user asked about.
-6. Segments: program headers or `LC_SEGMENT_64` records and the address-to-offset rule.
-7. File offset map: every byte range and its owner, with gaps named.
-8. Function bytes: the ranges and bytes requested.
-9. Oracle comparison: fields compared, agreements, disagreements.
+1. Autorización: la fuente, el comando de compilación y quién es dueño del destino.
+2. Identidad: formato, máquina, tipo, tamaño y los campos de encabezado que localizan las tablas.
+3. Secciones: la tabla con desplazamientos, tamaños, flags y enlaces.
+4. Símbolos: la tabla con binding, tipo, sección, valor y tamaño.
+5. Reubicaciones: los registros con nombres de tipo de la especificación y la aritmética del addend para cada una por la que preguntó el usuario.
+6. Segmentos: encabezados de programa o registros `LC_SEGMENT_64` y la regla de dirección a desplazamiento.
+7. Mapa de desplazamientos de archivo: cada rango de bytes y su dueño, con los huecos nombrados.
+8. Bytes de función: los rangos y bytes solicitados.
+9. Comparación con oráculo: campos comparados, coincidencias, discrepancias.
 
-End with the first disagreement between the reader and the captured tool output. When there is none, state the tool version the capture came from.
+Termina con la primera discrepancia entre el lector y la salida capturada de la herramienta. Cuando no haya ninguna, declara la versión de la herramienta de la que vino la captura.

@@ -2,10 +2,10 @@
 
 > Tu red hace una predicción. El ground truth dice lo contrario. ¿Cuánto se equivoca? Ese número es la pérdida. Si eliges la función de pérdida equivocada, tu modelo optimiza para algo completamente distinto.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lección 03.04 (Funciones de activación)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lección 03.04 (Funciones de activación)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -31,7 +31,7 @@ La cosa empeora. En aprendizaje autosupervisado, ni siquiera tienes etiquetas. L
 El valor por defecto en regresión. Calcula la diferencia al cuadrado entre predicción y objetivo, y promedia sobre todas las muestras.
 
 ```math
-\text{MSE} = \frac{1}{n} \sum (y_{\text{pred}} - y_{\text{true}})^2
+\text{MSE} = \frac{1}{n} \sum (y_{\text{pred}} - y_{\text{real}})^2
 ```
 
 Por qué importa elevar al cuadrado: penaliza los errores grandes de forma cuadrática. Un error de 2 cuesta 4 veces más que un error de 1. Un error de 10 cuesta 100 veces más. Esto hace que MSE sea sensible a valores atípicos -- una única predicción muy equivocada domina la pérdida.
@@ -41,7 +41,7 @@ Números concretos: si tu modelo predice precios de vivienda y se equivoca por $
 El gradiente de MSE respecto a una predicción es:
 
 ```math
-\frac{\partial \text{MSE}}{\partial y_{\text{pred}}} = \frac{2}{n} (y_{\text{pred}} - y_{\text{true}})
+\frac{\partial \text{MSE}}{\partial y_{\text{pred}}} = \frac{2}{n} (y_{\text{pred}} - y_{\text{real}})
 ```
 
 Lineal en el error. A errores mayores corresponden gradientes mayores. Esto es una ventaja en regresión (los errores grandes necesitan correcciones grandes) y un bug en clasificación (quieres penalizar de forma exponencial, no lineal, las respuestas incorrectas dadas con confianza).
@@ -82,18 +82,18 @@ Solo la clase verdadera contribuye a la pérdida (porque todos los demás $y_i$ 
 
 ```mermaid
 graph TD
-    subgraph "MSE on Classification"
-        P1["Predict 0.5 for class 1<br/>MSE = 0.25"]
-        P2["Predict 0.9 for class 1<br/>MSE = 0.01"]
-        P3["Predict 0.1 for class 1<br/>MSE = 0.81"]
+    subgraph "MSE en clasificación"
+        P1["Predecir 0.5 para la clase 1<br/>MSE = 0.25"]
+        P2["Predecir 0.9 para la clase 1<br/>MSE = 0.01"]
+        P3["Predecir 0.1 para la clase 1<br/>MSE = 0.81"]
     end
-    subgraph "Cross-Entropy on Classification"
-        C1["Predict 0.5 for class 1<br/>CE = 0.693"]
-        C2["Predict 0.9 for class 1<br/>CE = 0.105"]
-        C3["Predict 0.1 for class 1<br/>CE = 2.303"]
+    subgraph "Entropía cruzada en clasificación"
+        C1["Predecir 0.5 para la clase 1<br/>CE = 0.693"]
+        C2["Predecir 0.9 para la clase 1<br/>CE = 0.105"]
+        C3["Predecir 0.1 para la clase 1<br/>CE = 2.303"]
     end
-    P3 -->|"MSE gradient<br/>flattens near<br/>saturation"| Slow["Slow correction"]
-    C3 -->|"CE gradient<br/>explodes near<br/>wrong answer"| Fast["Fast correction"]
+    P3 -->|"El gradiente de MSE<br/>se aplana cerca de<br/>la saturación"| Slow["Corrección lenta"]
+    C3 -->|"El gradiente de CE<br/>explota cerca de<br/>una respuesta incorrecta"| Fast["Corrección rápida"]
 ```
 
 Los gradientes de MSE se aplanan cuando las predicciones están cerca de 0 o 1 (por la saturación de la sigmoide). Los gradientes de la entropía cruzada compensan esto -- el $-\log$ cancela las regiones planas de la sigmoide y produce gradientes fuertes exactamente donde más se necesitan.
@@ -131,7 +131,7 @@ Números concretos: un tamaño de lote de 256 significa 255 negativos por par po
 Toma tres entradas: anchor, positivo (misma clase), negativo (clase diferente).
 
 ```math
-L = \max\left(0, d(\text{anchor}, \text{positive}) - d(\text{anchor}, \text{negative}) + \text{margin}\right)
+L = \max\left(0, d(\text{ancla}, \text{positiva}) - d(\text{ancla}, \text{negativa}) + \text{margen}\right)
 ```
 
 El margen (típicamente 0.2-1.0) impone una separación mínima entre las distancias al positivo y al negativo. Si el negativo ya está lo bastante lejos, la pérdida es cero -- sin gradiente, sin actualización. Esto vuelve el entrenamiento eficiente, pero exige minar tripletes con cuidado (elegir negativos difíciles que estén cerca del anchor).
@@ -155,36 +155,36 @@ Focal loss fue introducida por Lin et al. para detección de objetos, donde el 9
 
 ```mermaid
 flowchart TD
-    Start["What is your task?"] --> Reg{"Regression?"}
-    Start --> Cls{"Classification?"}
-    Start --> Emb{"Learning embeddings?"}
+    Start["¿Cuál es tu tarea?"] --> Reg{"¿Regresión?"}
+    Start --> Cls{"¿Clasificación?"}
+    Start --> Emb{"¿Aprendiendo embeddings?"}
 
-    Reg -->|"Yes"| Outliers{"Outlier sensitive?"}
-    Outliers -->|"Yes, penalize outliers"| MSE["Use MSE"]
-    Outliers -->|"No, robust to outliers"| MAE["Use MAE / Huber"]
+    Reg -->|"Sí"| Outliers{"¿Sensible a valores atípicos?"}
+    Outliers -->|"Sí, penaliza <br/>los atípicos"| MSE["Usar MSE"]
+    Outliers -->|"No, robusto <br/>a los atípicos"| MAE["Usar MAE / Huber"]
 
-    Cls -->|"Binary"| BCE["Use Binary CE"]
-    Cls -->|"Multi-class"| CCE["Use Categorical CE"]
-    Cls -->|"Imbalanced"| FL["Use Focal Loss"]
-    CCE -->|"Overconfident?"| LS["Add Label Smoothing"]
+    Cls -->|"Binaria"| BCE["Usar CE binaria"]
+    Cls -->|"Multiclase"| CCE["Usar CE categórica"]
+    Cls -->|"Desbalanceada"| FL["Usar pérdida focal"]
+    CCE -->|"¿Exceso de confianza?"| LS["Añadir suavizado de etiquetas"]
 
-    Emb -->|"Paired data"| CL["Use Contrastive Loss"]
-    Emb -->|"Triplets available"| TL["Use Triplet Loss"]
-    Emb -->|"Large batch self-supervised"| NCE["Use InfoNCE"]
+    Emb -->|"Datos emparejados"| CL["Usar pérdida contrastiva"]
+    Emb -->|"Hay tripletes <br/>disponibles"| TL["Usar pérdida triplet"]
+    Emb -->|"Autosupervisado, <br/>lote grande"| NCE["Usar InfoNCE"]
 ```
 
 ### Paisaje de pérdida
 
 ```mermaid
 graph LR
-    subgraph "Loss Surface Shape"
-        MSE_S["MSE<br/>Smooth parabola<br/>Single minimum<br/>Easy to optimize"]
-        CE_S["Cross-Entropy<br/>Steep near wrong answers<br/>Flat near correct answers<br/>Strong gradients where needed"]
-        CL_S["Contrastive<br/>Many local minima<br/>Depends on batch composition<br/>Temperature controls sharpness"]
+    subgraph "Forma de la superficie de pérdida"
+        MSE_S["MSE<br/>Parábola suave<br/>Mínimo único<br/>Fácil de optimizar"]
+        CE_S["Entropía cruzada<br/>Empinada cerca de respuestas incorrectas<br/>Plana cerca de respuestas correctas<br/>Gradientes fuertes donde hacen falta"]
+        CL_S["Contrastiva<br/>Muchos mínimos locales<br/>Depende de la composición del lote<br/>La temperatura controla la nitidez"]
     end
-    MSE_S -->|"Best for"| Reg2["Regression"]
-    CE_S -->|"Best for"| Cls2["Classification"]
-    CL_S -->|"Best for"| Emb2["Representation learning"]
+    MSE_S -->|"Mejor para"| Reg2["Regresión"]
+    CE_S -->|"Mejor para"| Cls2["Clasificación"]
+    CL_S -->|"Mejor para"| Emb2["Aprendizaje de representaciones"]
 ```
 
 ```figure
@@ -415,7 +415,7 @@ ce_smooth = F.cross_entropy(logits, labels, label_smoothing=0.1)
 
 Usa `F.cross_entropy` (no `F.nll_loss` más softmax manual). Combina log-softmax y la log-verosimilitud negativa en una sola operación numéricamente estable. Aplicar softmax por separado y luego tomar el log es menos estable -- pierdes precisión al restar exponenciales grandes.
 
-Para aprendizaje contrastivo, la mayoría de los equipos usan implementaciones propias o librerías como `lightly` o `pytorch-metric-learning`. El bucle central es siempre el mismo: calcular similitudes por pares, construir el softmax sobre positivos y negativos, propagar hacia atrás.
+Para aprendizaje contrastivo, la mayoría de los equipos usan implementaciones propias o bibliotecas como `lightly` o `pytorch-metric-learning`. El bucle central es siempre el mismo: calcular similitudes por pares, construir el softmax sobre positivos y negativos, propagar hacia atrás.
 
 ## Entrégalo
 
@@ -433,7 +433,7 @@ Esta lección produce:
 
 4. Ejecuta la comparación de MSE vs entropía cruzada pero registra las magnitudes de gradiente en cada capa durante el entrenamiento. Grafica la norma promedio de gradiente por época. Verifica que la entropía cruzada produce gradientes mayores en las primeras épocas, cuando el modelo es más incierto.
 
-5. Implementa la pérdida de divergencia KL y verifica que minimizar $\mathrm{KL}(\text{true} \Vert \text{predicted})$ da los mismos gradientes que la entropía cruzada cuando la distribución verdadera es one-hot. Luego prueba objetivos suaves (como la destilación de conocimiento), donde la distribución "verdadera" proviene de la salida softmax de un modelo profesor.
+5. Implementa la pérdida de divergencia KL y verifica que minimizar $\mathrm{KL}(\text{real} \Vert \text{previsto})$ da los mismos gradientes que la entropía cruzada cuando la distribución verdadera es one-hot. Luego prueba objetivos suaves (como la destilación de conocimiento), donde la distribución "verdadera" proviene de la salida softmax de un modelo profesor.
 
 ## Términos clave
 

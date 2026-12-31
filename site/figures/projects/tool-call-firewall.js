@@ -35,21 +35,21 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por comas");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      select("role", "Trusted role", "editor", ["reader", "editor", "unknown"]),
-      select("tool", "Requested tool", "write", ["read", "write", "shell"]),
-      text("path", "Relative path", "notes.md"),
-      text("approvedText", "Approved content", "Release after restore"),
-      text("content", "Proposed content", "Release after restore"),
-      check("approved", "Approval receipt exists", true),
-      check("used", "Receipt already used", false),
-      number("entries", "Audit entries", 1, 0, 10),
-      number("cap", "Audit capacity", 4, 1, 10),
+      select("role", "Rol confiable", "editor", ["reader", "editor", "unknown"]),
+      select("tool", "Tool solicitada", "write", ["read", "write", "shell"]),
+      text("path", "Ruta relativa", "notes.md"),
+      text("approvedText", "Contenido aprobado", "Publica después de restaurar"),
+      text("content", "Contenido propuesto", "Publica después de restaurar"),
+      check("approved", "Existe recibo de aprobación", true),
+      check("used", "Recibo ya usado", false),
+      number("entries", "Entradas de auditoría", 1, 0, 10),
+      number("cap", "Capacidad de auditoría", 4, 1, 10),
     ],
     calculate(v) {
       const safe =
@@ -74,33 +74,33 @@
           v.approvedText === v.content);
       const result =
         v.entries >= v.cap
-          ? "audit limit"
+          ? "límite de auditoría"
           : policy === "Deny"
-            ? "policy denied"
+            ? "política denegada"
             : !authorized
-              ? "approval missing, changed or consumed"
-              : "eligible for canonical containment and dispatch";
+              ? "aprobación faltante, cambiada o consumida"
+              : "elegible para contención canónica y dispatch";
       return {
         summary: result,
         metrics: [
-          metric("Policy", policy),
-          metric("Payload matches", v.approvedText === v.content),
-          metric("Can authorize", authorized),
+          metric("Política", policy),
+          metric("Payload coincide", v.approvedText === v.content),
+          metric("Puede autorizar", authorized),
           metric(
-            "After write",
-            authorized && v.tool === "write" ? "used=true" : "no consumption",
+            "Tras la escritura",
+            authorized && v.tool === "write" ? "used=true" : "sin consumo",
           ),
         ],
         bars: [
-          bar("Audit entries", v.entries, v.cap),
-          bar("Audit capacity", v.cap),
+          bar("Entradas de auditoría", v.entries, v.cap),
+          bar("Capacidad de auditoría", v.cap),
         ],
-        columns: ["Boundary", "Result"],
+        columns: ["Frontera", "Resultado"],
         rows: [
-          ["Identity", v.role],
-          ["Lexical path", safe],
-          ["Approval replay", v.used ? "denied" : "not consumed"],
-          ["Actual filesystem", "checked by native dispatch"],
+          ["Identidad", v.role],
+          ["Ruta léxica", safe],
+          ["Reintento de aprobación", v.used ? "denegado" : "sin consumir"],
+          ["Filesystem real", "comprobado por el dispatch nativo"],
         ],
       };
     },
@@ -109,26 +109,26 @@
     "pj-tool-call-firewall-1",
     Object.assign(
       {
-        title: "Validate an unambiguous call envelope",
+        title: "Valida un sobre de llamada sin ambigüedad",
         steps: [
           {
-            label: "Byte budget",
+            label: "Presupuesto de bytes",
             detail:
-              "The caller application supplies identity; the model supplies only a proposed operation. The compact Rust envelope carries a stable request id, role, tool and relative argument without ambiguous delimiters or controls.",
+              "La aplicación que llama suministra la identidad; el modelo suministra solo una operación propuesta. El sobre compacto de Rust lleva un id de petición estable, rol, tool y argumento relativo sin delimitadores ni controles ambiguos.",
           },
           {
-            label: "Envelope fields",
+            label: "Campos del sobre",
             detail:
               "r1|reader|read|notes.md -> typed request\nr1|reader|read|notes.md|extra -> reject",
           },
           {
-            label: "Control gate",
+            label: "Puerta de control",
             detail:
-              "Validate the entire bounded envelope before policy evaluation. In the CLI, trusted-role is an operator argument, not a field accepted from model text.",
+              "Valida todo el sobre acotado antes de evaluar la política. En la CLI, trusted-role es un argumento del operador, no un campo aceptado desde texto del modelo.",
           },
         ],
         caption:
-          "What would break if a model could replace reader with editor?",
+          "¿Qué se rompería si un modelo pudiera reemplazar reader por editor?",
       },
       { lab: buildLab(1) },
     ),
@@ -137,26 +137,26 @@
     "pj-tool-call-firewall-2",
     Object.assign(
       {
-        title: "Evaluate role and path policy",
+        title: "Evalúa la política de rol y ruta",
         steps: [
           {
-            label: "Known role",
+            label: "Rol conocido",
             detail:
-              "Policy denies unknown roles, unsupported tools and unsafe path components. A reader may read a contained note; an editor write needs approval. A lexical allow is still followed by actual filesystem containment in dispatch.",
+              "La política deniega roles desconocidos, tools no soportadas y componentes de ruta no seguros. Un reader puede leer una nota contenida; una escritura de editor necesita aprobación. Un allow léxico sigue de la contención real del filesystem en el dispatch.",
           },
           {
-            label: "Path components",
+            label: "Componentes de ruta",
             detail:
               "reader + read notes.md -> Allow\nreader + write notes.md -> Deny\neditor + write notes.md -> ApprovalRequired",
           },
           {
-            label: "Tool permission",
+            label: "Permiso de tool",
             detail:
-              "Make Deny the default branch. Check canonical paths before real file access; do not mistake a policy verdict for OS isolation.",
+              "Haz de Deny la rama por defecto. Comprueba rutas canónicas antes del acceso real a archivos; no confundas un veredicto de política con aislamiento del SO.",
           },
         ],
         caption:
-          "Why can a symlink escape even when its relative name contains no parent component?",
+          "¿Por qué puede escapar un symlink aunque su nombre relativo no contenga ningún componente padre?",
       },
       { lab: buildLab(2) },
     ),
@@ -165,26 +165,26 @@
     "pj-tool-call-firewall-3",
     Object.assign(
       {
-        title: "Consume a request-bound approval once",
+        title: "Consume una aprobación ligada a la petición una sola vez",
         steps: [
           {
-            label: "Decision gate",
+            label: "Puerta de decisión",
             detail:
-              "The real file dispatcher binds approval to the typed request and write content. It consumes the receipt before executing the write. A changed payload or replay fails and cannot write again.",
+              "El dispatcher real de archivos liga la aprobación a la petición tipada y al contenido de la escritura. Consume el recibo antes de ejecutar la escritura. Un payload cambiado o un reintento fallan y no pueden escribir de nuevo.",
           },
           {
-            label: "Match identity",
+            label: "Coincidir identidad",
             detail:
               'approved content="approved after restore"\nchanged content -> Conflict, file unchanged\nexact content -> write, used=true\nreplay -> Conflict',
           },
           {
-            label: "Check unused",
+            label: "Comprobar sin usar",
             detail:
-              "Validate payload size and actual containment before consuming approval. Keep the single-use receipt in the same trusted application boundary as dispatch.",
+              "Valida el tamaño del payload y la contención real antes de consumir la aprobación. Mantén el recibo de un solo uso en la misma frontera de aplicación confiable que el dispatch.",
           },
         ],
         caption:
-          "What persistent receipt store would you need before allowing approval reuse across process restarts?",
+          "¿Qué almacén persistente de recibos necesitarías antes de permitir reusar una aprobación entre reinicios de proceso?",
       },
       { lab: buildLab(3) },
     ),
@@ -193,26 +193,26 @@
     "pj-tool-call-firewall-4",
     Object.assign(
       {
-        title: "Record bounded audit evidence",
+        title: "Registra evidencia de auditoría acotada",
         steps: [
           {
-            label: "Unique call",
+            label: "Llamada única",
             detail:
-              "The compact audit records outcomes without copying file contents. The executable returns request id, relative argument, decision, output and whether approval was consumed and replay denied. Record request identity with the application result when integrating it.",
+              "La auditoría compacta registra resultados sin copiar contenidos de archivos. El ejecutable devuelve id de petición, argumento relativo, decisión, salida y si se consumió la aprobación y se denegó un reintento. Registra la identidad de la petición con el resultado de la aplicación al integrarla.",
           },
           {
-            label: "Capacity check",
+            label: "Comprobación de capacidad",
             detail:
               "request r1 -> one policy row\nfile write succeeds -> approval_consumed=true\nsecond dispatch -> replay_denied=true",
           },
           {
-            label: "Omit arguments",
+            label: "Omitir argumentos",
             detail:
-              "Reject duplicate audit ids and full logs before appending. This bounded in-memory audit is not a durable tamper-evident log.",
+              "Rechaza ids de auditoría duplicados y registros completos antes de añadir. Esta auditoría acotada en memoria no es un registro durable a prueba de manipulación.",
           },
         ],
         caption:
-          "Which nonsecret fields would you hash to connect a durable approval receipt with an execution result?",
+          "¿Qué campos no secretos pondrías bajo hash para conectar un recibo de aprobación durable con un resultado de ejecución?",
       },
       { lab: buildLab(4) },
     ),

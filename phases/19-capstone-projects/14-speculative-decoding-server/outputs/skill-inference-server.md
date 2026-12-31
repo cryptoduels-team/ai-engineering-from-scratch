@@ -1,47 +1,47 @@
 ---
 name: inference-server
-description: Ship a speculative-decoding inference server with EAGLE-3 or P-EAGLE drafts, K8s autoscaling, and a full throughput/latency/cost report.
+description: Entrega un servidor de inferencia con decodificación especulativa EAGLE-3 o borradores P-EAGLE, escalado automático en K8s y un informe completo de rendimiento, latencia y costo.
 version: 1.0.0
 phase: 19
 lesson: 14
 tags: [capstone, inference, vllm, sglang, eagle-3, p-eagle, speculative-decoding, quantization, hpa]
 ---
 
-Given two open target models (Llama 3.3 70B and Qwen3-Coder-30B MoE or GPT-OSS-120B), ship a production serving stack with speculative decoding, quantization, and Kubernetes autoscaling. Publish measured speedups and tail-latency numbers.
+Dados dos modelos objetivo abiertos (Llama 3.3 70B y Qwen3-Coder-30B MoE, o GPT-OSS-120B), entrega una pila de servicio en producción con decodificación especulativa, cuantización y escalado automático en Kubernetes. Publica las aceleraciones medidas y las cifras de latencia de cola.
 
-Build plan:
+Plan de construcción:
 
-1. Deploy target models under vLLM 0.7 (or SGLang 0.4) with FP8 Marlin quantization.
-2. Load an aligned EAGLE-3 draft from Red Hat Speculators (or train one via SpecForge).
-3. Baseline numbers: tokens/s and p50/p99 latency at batch 1/8/32 without speculation.
-4. Enable EAGLE-3. Rerun the same benchmark. Report speedup, acceptance rate, p99 tail-latency delta.
-5. Enable P-EAGLE parallel speculation; report the inflection where deeper trees help vs hurt.
-6. Run the benchmarks across distributions: ShareGPT, HumanEval, domain data. Publish acceptance-rate drift.
-7. Repeat on the second target model (MoE); identify routing-noise sensitivity in draft acceptance.
-8. Deploy on Kubernetes with HPA tracking `queue_wait_ms`. Demonstrate scale-out when load triples.
-9. Compare $/1M tokens vs Anthropic Claude Sonnet 4.7 and OpenAI GPT-5.4 on matched evals.
+1. Despliega los modelos objetivo bajo vLLM 0.7 (o SGLang 0.4) con cuantización FP8 Marlin.
+2. Carga un borrador EAGLE-3 alineado de Red Hat Speculators (o entrena uno con SpecForge).
+3. Cifras de línea base: tokens/s y latencia p50/p99 con lotes de 1, 8 y 32 sin especulación.
+4. Activa EAGLE-3. Repite el mismo benchmark. Informa la aceleración, la tasa de aceptación y el delta de latencia p99 de cola.
+5. Activa la especulación paralela P-EAGLE; informa el punto de inflexión en que los árboles más profundos ayudan o perjudican.
+6. Ejecuta los benchmarks sobre distintas distribuciones: ShareGPT, HumanEval y datos del dominio. Publica la deriva de la tasa de aceptación.
+7. Repite con el segundo modelo objetivo (MoE); identifica la sensibilidad al ruido del enrutamiento en la aceptación del borrador.
+8. Despliega en Kubernetes con un HPA que siga `queue_wait_ms`. Demuestra el escalado cuando la carga se triplica.
+9. Compara $ por 1M de tokens con Anthropic Claude Sonnet 4.7 y OpenAI GPT-5.4 en evaluaciones emparejadas.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | Measured speedup vs baseline | 2.5x+ throughput at matched quality on both models |
-| 20 | Acceptance rate on realistic traffic | Per-distribution acceptance-rate report |
-| 20 | P99 tail-latency discipline | p99 at batch 1/8/32 with and without speculation |
-| 20 | Ops | K8s deploy, HPA on queue-wait, smooth rollout, drain-first upgrade |
-| 15 | Write-up and methodology | Clear derivation of metrics, matched baselines |
+| 25 | Aceleración medida frente a la línea base | Rendimiento 2.5x+ con calidad emparejada en ambos modelos |
+| 20 | Tasa de aceptación en tráfico realista | Informe de tasa de aceptación por distribución |
+| 20 | Disciplina de latencia p99 de cola | p99 con lotes de 1, 8 y 32 con y sin especulación |
+| 20 | Operación | Despliegue en K8s, HPA sobre espera en cola, despliegue gradual, actualización con drenaje previo |
+| 15 | Informe y metodología | Derivación clara de las métricas y líneas base emparejadas |
 
-Hard rejects:
+Rechazos duros:
 
-- Reporting steady-state throughput without tail latency.
-- HPA on CPU instead of queue-wait. Will thrash under GPU saturation.
-- Ignoring draft-target version alignment. Drifted drafts cost more than no speculation.
-- Cost comparisons that omit the hosted APIs' prompt-caching discounts.
+- Informar rendimiento en régimen estable sin latencia de cola.
+- HPA sobre CPU en lugar de sobre espera en cola. Oscilará bajo saturación de GPU.
+- Ignorar la alineación de versiones entre borrador y objetivo. Los borradores desalineados cuestan más que no especular.
+- Comparaciones de costo que omitan los descuentos de caché de prompts de las API alojadas.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to serve without a rollout drain. Upgrading in-place while requests are in flight is disqualifying.
-- Refuse to report acceptance rate aggregated across distributions. Per-distribution is mandatory.
-- Refuse to claim speculative-decoding wins at bs=32 without a matched non-speculative number.
+- Niégate a servir sin un drenaje de despliegue. Actualizar en sitio con peticiones en vuelo es descalificatorio.
+- Niégate a informar la tasa de aceptación agregada entre distribuciones. El detalle por distribución es obligatorio.
+- Niégate a afirmar que la decodificación especulativa gana en bs=32 sin una cifra emparejada sin especulación.
 
-Output: a repo containing the vLLM / SGLang configs, the EAGLE-3 draft download script, K8s deployment manifests, HPA config on queue-wait, the benchmark harness for ShareGPT / HumanEval / domain data, a $/1M tokens comparison table, and a write-up naming the three tail-latency regressions speculative decoding introduced and the mitigation (batch gating, ngram fallback, quantization tweak) that fixed each.
+Entrega: un repositorio con las configuraciones de vLLM / SGLang, el script de descarga del borrador EAGLE-3, los manifiestos de despliegue en K8s, la configuración del HPA sobre espera en cola, el harness de benchmark para ShareGPT / HumanEval / datos del dominio, una tabla comparativa de $ por 1M de tokens y un informe que nombre las tres regresiones de latencia de cola que introdujo la decodificación especulativa y la mitigación (compuerta por lote, respaldo por n-gramas, ajuste de cuantización) que corrigió cada una.

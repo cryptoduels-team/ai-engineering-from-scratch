@@ -1,103 +1,103 @@
-# Geometry
+# Geometría
 
-All geometry is built once in Node by the build script. The browser only moves groups, toggles their visibility and rebuilds a few paths.
+Toda la geometría se construye una vez en Node con el script de construcción. El navegador solo mueve grupos, alterna su visibilidad y reconstruye unos pocos trazados.
 
-## World units and axes
+## Unidades de mundo y ejes
 
-- x runs left to right along the bench, y runs from back to the viewer, z runs up.
-- One world unit is one unit of the design, not one pixel. The reference bench plate is 398 by 292 units. The starter bench is 144 by 68.
-- Keep the bench top at z = 0. Stations stand on it. The plate and its feet go below zero.
+- x va de izquierda a derecha a lo largo del banco, y va del fondo al espectador, z va hacia arriba.
+- Una unidad de mundo es una unidad del diseño, no un píxel. La placa del banco de referencia mide 398 por 292 unidades. El banco del arranque mide 144 por 68.
+- Mantén la superficie del banco en z = 0. Las estaciones se apoyan en ella. La placa y sus patas van por debajo de cero.
 
-## Camera
+## Cámara
 
 ```js
 const P = k.fitProjection(points, W, H, { pad: 26, azimuth: 60 });
 ```
 
-- Elevation is 30 degrees, the kit default. Do not change it per part.
-- The azimuth sets which faces show. At 60 degrees, faces toward +y carry 0.87 of the view and faces toward +x carry 0.5. Put working faces on +y faces.
-- `points` must include the plate corners and the highest points of the exploded pose. If you leave out the exploded pose, exploded parts leave the stage.
-- The reference page uses a 960 by 640 viewBox. The starter uses 720 by 440.
+- La elevación es de 30 grados, el valor por defecto del kit. No la cambies por parte.
+- El acimut fija qué caras se ven. A 60 grados, las caras hacia +y llevan 0.87 de la vista y las caras hacia +x llevan 0.5. Pon las caras de trabajo en las caras +y.
+- `points` debe incluir las esquinas de la placa y los puntos más altos de la pose explotada. Si dejas fuera la pose explotada, las partes explotadas salen del escenario.
+- La página de referencia usa un viewBox de 960 por 640. El arranque usa 720 por 440.
 
-## Parts list
+## Lista de partes
 
-Write the list before any code. One row per part:
+Escribe la lista antes de cualquier código. Una fila por parte:
 
-| id | assembly | plan (x, y, w, d) | z0 to z1 | tone | moves |
+| id | ensamblaje | planta (x, y, w, d) | z0 a z1 | tono | movimientos |
 |---|---|---|---|---|---|
-| `cache` | cache | -26, -30, 20, 18 | 0 to 10 | mid | no |
-| `probe` | cache | -19, -3, 6, 6 | 18 to 25 | hi | z, -2.5 on lookup |
-| `bin0` | cache | -21, -27, 10, 0.8 | 10 to 17 | hi | shown when stored |
+| `cache` | cache | -26, -30, 20, 18 | 0 a 10 | mid | no |
+| `probe` | cache | -19, -3, 6, 6 | 18 a 25 | hi | z, -2.5 en la búsqueda |
+| `bin0` | cache | -21, -27, 10, 0.8 | 10 a 17 | hi | se muestra cuando hay algo almacenado |
 
-The assembly decides the explode vector and the pill label that lights with the part.
+El ensamblaje decide el vector de explosión y la etiqueta en forma de píldora que se ilumina con la parte.
 
-## Kit functions you will use
+## Funciones del kit que usarás
 
-From `kit/iso-kit.mjs`:
+De `kit/iso-kit.mjs`:
 
-| Function | Makes |
+| Función | Hace |
 |---|---|
-| `fitProjection(points, W, H, opts)` | The projection `P` |
-| `iso(p, P)`, `depthOf(p, P)` | Screen point and depth of a world point |
-| `slabOf(plan, z, h, P, steps, bevel)` | A rounded box. `plan` is `{ x, y, w, d, r }` |
-| `cylinder(cx, cy, r, z, h, P, steps)` | An upright cylinder |
-| `extrude(ring, z, h, P, opts)` | Any plan polygon pushed up |
-| `solidSvg(paths, { tone, crease, lit, inner })` | Fill, four shade bands, top, crease and outline |
-| `lineSvg(d, { tone, free, dotted, dashed })` | A line with a tone |
-| `lineOnTop(a, b, z, P)`, `segment(a, b, P)`, `ring(cx, cy, r, z, P)` | Line paths on a top face or in space |
-| `radialTicks`, `topTicks`, `knurl`, `sideSeam`, `dotGrid` | Dial ticks, ruler ticks, grip texture, seams, perforation |
-| `topMatrix(at, z, P)`, `sideMatrix(at, z, P, face)`, `faceTextSvg(m, text, opts)` | Text engraved on a face |
-| `haloOf(plan, z, h, P)` | A soft shadow under a station |
-| `translateAlong(P, [dx, dy, dz])` | The SVG `translate` for a world offset |
-| `figureSvg`, `plateHtml`, `ISO_CSS` | The SVG root, the corner plate frame and the base styles |
+| `fitProjection(points, W, H, opts)` | La proyección `P` |
+| `iso(p, P)`, `depthOf(p, P)` | Punto de pantalla y profundidad de un punto de mundo |
+| `slabOf(plan, z, h, P, steps, bevel)` | Una caja redondeada. `plan` es `{ x, y, w, d, r }` |
+| `cylinder(cx, cy, r, z, h, P, steps)` | Un cilindro vertical |
+| `extrude(ring, z, h, P, opts)` | Cualquier polígono de planta extruido hacia arriba |
+| `solidSvg(paths, { tone, crease, lit, inner })` | Relleno, cuatro bandas de sombra, tapa, pliegue y contorno |
+| `lineSvg(d, { tone, free, dotted, dashed })` | Una línea con un tono |
+| `lineOnTop(a, b, z, P)`, `segment(a, b, P)`, `ring(cx, cy, r, z, P)` | Trazados de línea sobre una cara superior o en el espacio |
+| `radialTicks`, `topTicks`, `knurl`, `sideSeam`, `dotGrid` | Marcas de dial, marcas de regla, textura de agarre, costuras, perforación |
+| `topMatrix(at, z, P)`, `sideMatrix(at, z, P, face)`, `faceTextSvg(m, text, opts)` | Texto grabado en una cara |
+| `haloOf(plan, z, h, P)` | Una sombra suave bajo una estación |
+| `translateAlong(P, [dx, dy, dz])` | El `translate` de SVG para un desplazamiento de mundo |
+| `figureSvg`, `plateHtml`, `ISO_CSS` | La raíz del SVG, el marco de placa de la esquina y los estilos base |
 
-From `kit/lathe.mjs`: `frameAlong`, `disc`, `ribsOf`, `dotsOf`, `circleOf`, `spokesOf` and `viewOf` build drums, rollers, rods and ports on any axis. From `kit/tube.mjs`: `tubePieces` and `tubeSvg` build bent pipes that split into depth-sorted pieces.
+De `kit/lathe.mjs`: `frameAlong`, `disc`, `ribsOf`, `dotsOf`, `circleOf`, `spokesOf` y `viewOf` construyen tambores, rodillos, barras y puertos en cualquier eje. De `kit/tube.mjs`: `tubePieces` y `tubeSvg` construyen tubos doblados que se dividen en piezas ordenadas por profundidad.
 
-## Shading and tones
+## Sombreado y tonos
 
-- `inkSolid` (from `kit/ink.mjs`) paints each solid in three flat tones of its material, a lit top and an ink outline. See `colour-and-ink.md` for the materials and the tone rules.
-- An extruded side face gets band `floor(4 * (n . l + 1) / 2)`. Here `n` is the face normal in plan and `l` is `(-sin A, cos A)`. The ink CSS maps the four bands to three tones.
-- Lathe bodies use a raised light and band limits of 0, 0.2, 0.42 and 0.62.
-- Outline weights: about 2.6 px for a body silhouette, 1.1 px for edges, 0.7 px for seams. Use `silhouetteSvg` for the heavy line.
-- Tokens come from CSS variables, so both themes work. `INK_CSS` holds the paper, ink, material and shadow tokens for light and dark.
-- The accent is `--anatomy-lit`. The hot part gets the accent on its top face and its edges, and its pill turns the accent colour. Nothing else on the stage uses the accent.
-- Cast shadows replace the blurred halo: `castShadowSvg` for each body, drawn in one low item.
+- `inkSolid` (de `kit/ink.mjs`) pinta cada sólido en tres tonos planos de su material, una tapa iluminada y un contorno de tinta. Ver `colour-and-ink.md` para los materiales y las reglas de tono.
+- Una cara lateral extruida recibe la banda `floor(4 * (n . l + 1) / 2)`. Aquí `n` es la normal de la cara en planta y `l` es `(-sin A, cos A)`. El CSS de tinta asigna las cuatro bandas a tres tonos.
+- Los cuerpos de torno usan una luz elevada y límites de banda de 0, 0.2, 0.42 y 0.62.
+- Pesos de contorno: unos 2.6 px para la silueta de un cuerpo, 1.1 px para las aristas, 0.7 px para las costuras. Usa `silhouetteSvg` para la línea gruesa.
+- Los tokens salen de variables CSS, así funcionan los dos temas. `INK_CSS` guarda los tokens de papel, tinta, material y sombra para claro y oscuro.
+- El acento es `--anatomy-lit`. La parte activa recibe el acento en su cara superior y en sus aristas, y su píldora toma el color de acento. Nada más en el escenario usa el acento.
+- Las sombras proyectadas sustituyen al halo desenfocado: `castShadowSvg` para cada cuerpo, dibujado en un solo elemento bajo.
 
-## Items and depth keys
+## Elementos y claves de profundidad
 
-Each part becomes one item: `{ id, asm, key, svg }`. The key is the depth of a reference point plus a bias.
+Cada parte se convierte en un elemento: `{ id, asm, key, svg }`. La clave es la profundidad de un punto de referencia más un sesgo.
 
 ```js
 const depth = (p) => k.depthOf(p, P);   // (x cosA + y sinA) cosE + z sinE
 put("probe", "cache", [-16, 0, 20], svg, 6);
 ```
 
-- Pick the reference point at the visible centre of the part.
-- Larger keys paint later, so they appear in front.
-- Give the base plate a bias of about -1000 and the track about -500, so they always paint first.
-- A part that rests on top of another part needs a positive bias. In the starter, a card on the cache top had a smaller key than the cache body. It stayed hidden until it got a bias of 3.
-- A head that hangs over a carriage gets a bias of 6 to 20, so it paints over the cards below it.
+- Elige el punto de referencia en el centro visible de la parte.
+- Las claves mayores se pintan después, así que aparecen delante.
+- Dale a la placa base un sesgo de unos -1000 y a la vía unos -500, para que siempre se pinten primero.
+- Una parte que se apoya encima de otra necesita un sesgo positivo. En el arranque, una tarjeta sobre la tapa de la caché tenía una clave menor que el cuerpo de la caché. Quedaba oculta hasta que recibió un sesgo de 3.
+- Un cabezal que sobresale por encima de un carro recibe un sesgo de 6 a 20, para que se pinte sobre las tarjetas de debajo.
 
-## Labels
+## Etiquetas
 
-Every station gets a pill label with a leader line to its working part. The pills replace engraved nameplates.
+Cada estación recibe una etiqueta en forma de píldora con una línea guía hasta su parte de trabajo. Las píldoras sustituyen a las placas grabadas.
 
 ```js
 const roof = at([XS[asm], backY, roofZ])[1] - [62, 38, 14][i % 3];
 LABELS.push({ asm, at: anchor, dx: 0, dy: Math.round(roof - at(anchor)[1]) });
 ```
 
-- Anchor the leader on the part that does the work: the decode bed, the IR stack, the type pins.
-- Put pills in empty space above the machine, in two or three rows that alternate, so that neighbours do not touch. The verify loop checks the overlap in every frame.
-- Pills move with their assembly in the exploded view, because the live script adds the explode offset to the anchor.
-- `colour-and-ink.md` has the label rules, the Labels switch and `?labels=0`.
+- Ancla la línea guía en la parte que hace el trabajo: la cama de decodificación, la pila de IR, los pines de tipo.
+- Pon las píldoras en espacio libre sobre la máquina, en dos o tres filas alternas, para que las vecinas no se toquen. El bucle de verificación comprueba el solape en cada fotograma.
+- Las píldoras se mueven con su ensamblaje en la vista explotada, porque el script en vivo añade el desplazamiento de explosión al ancla.
+- `colour-and-ink.md` tiene las reglas de etiquetas, el interruptor Labels y `?labels=0`.
 
-## Lines
+## Líneas
 
-- Every line ends on a solid, on another line or on a hub.
-- A pointer that starts on a hub and ends in free space carries `data-free="end"`. A pointer drawn from its tip uses `data-free="start"`.
-- Rods between a fixed arm and a moving head are lines that the live script rebuilds each frame. Both ends sit on solids at every pose.
+- Cada línea termina en un sólido, en otra línea o en un eje.
+- Un puntero que empieza en un eje y acaba en espacio libre lleva `data-free="end"`. Un puntero dibujado desde su punta usa `data-free="start"`.
+- Las barras entre un brazo fijo y un cabezal móvil son líneas que el script en vivo reconstruye cada fotograma. Ambos extremos se apoyan en sólidos en cada pose.
 
-## Explode
+## Explosión
 
-Give each assembly one offset vector in world units. The reference vectors run from `[0, 6, 44]` for the controller to `[-50, -14, 16]` for the memory drum. Base, track and core stay at zero. Parts hidden inside a housing, such as a drum, fade in as the housing lifts.
+Dale a cada ensamblaje un vector de desplazamiento en unidades de mundo. Los vectores de referencia van de `[0, 6, 44]` para el controlador a `[-50, -14, 16]` para el tambor de memoria. Base, vía y núcleo se quedan en cero. Las partes ocultas dentro de una carcasa, como un tambor, aparecen con un fundido a medida que la carcasa se levanta.

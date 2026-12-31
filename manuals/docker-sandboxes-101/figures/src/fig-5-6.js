@@ -14,8 +14,8 @@ const filesTurns = [
 ];
 
 const evals = [
-  { y: 300, name: ['Cuenta las líneas de README.md'], calls: ['esperado: shell', 'actual: shell'], f1: '1.0', fail: false },
-  { y: 342, name: ['Lista los archivos del', 'directorio de trabajo'], calls: ['esperado: list_directory', 'actual: list_directory, shell'], f1: '0.67', fail: true },
+  { y: 300, name: ['Cuenta las líneas de', 'README.md'], calls: ['esperado: shell', 'actual: shell'], f1: '1.0', fail: false },
+  { y: 342, name: ['Lista los archivos', 'del directorio de trabajo'], calls: ['esperado: list_directory', 'actual: list_directory, shell'], f1: '0.67', fail: true },
 ];
 
 function cell(f, x, y, w, h, hue, title, sub, dash) {
@@ -59,5 +59,5 @@ module.exports = figure('fig-5-6', {
     f.text(521, row.y + 24, '1/1', { size: 11, anchor: 'middle' });
     f.text(589, row.y + 24, 'S', { size: 11, anchor: 'middle' });
   }
-  f.text(20, 406, 'Tool Calls: 83.3% avg F1 (2 evals). Sizes 2/2 y relevance 2/2 pasaron.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 406, 'Llamadas a herramientas: 83.3% de F1 medio (2 pruebas). Tamaño: 2/2. Relevancia: 2/2.', { size: 11, serif: true, hue: 'ink-soft' });
 });

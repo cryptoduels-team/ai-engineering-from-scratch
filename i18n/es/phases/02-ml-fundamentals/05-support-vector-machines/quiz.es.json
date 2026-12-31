@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "svm-pre-1",
+      "stage": "pre",
+      "question": "¿Qué son los vectores de soporte en una SVM?",
+      "options": [
+        "Todos los puntos de datos del conjunto de entrenamiento",
+        "Los vectores de características tras la transformación del kernel",
+        "Los vectores de pesos aprendidos durante el entrenamiento",
+        "Los puntos de entrenamiento más cercanos a la frontera de decisión que determinan el hiperplano"
+      ],
+      "correct": 3,
+      "explanation": "Los vectores de soporte son los puntos de entrenamiento que se encuentran exactamente sobre los límites del margen. Son los únicos puntos que determinan el hiperplano de decisión. Eliminar los puntos que no son vectores de soporte no cambia la frontera."
+    },
+    {
+      "id": "svm-pre-2",
+      "stage": "pre",
+      "question": "¿Qué maximiza la SVM al encontrar la frontera de decisión?",
+      "options": [
+        "La complejidad de la frontera de decisión",
+        "El margen -- la distancia entre la frontera de decisión y los puntos más cercanos de cada clase",
+        "La distancia total de todos los puntos a la frontera",
+        "El número de puntos de entrenamiento clasificados correctamente"
+      ],
+      "correct": 1,
+      "explanation": "Las SVM encuentran el hiperplano que maximiza el margen entre las dos clases. Un margen más amplio conduce a una mejor generalización sobre datos no vistos."
+    },
+    {
+      "id": "svm-post-1",
+      "stage": "post",
+      "question": "¿Qué sucede cuando aumentas el parámetro C en una SVM?",
+      "options": [
+        "El margen se vuelve más estrecho, se toleran menos clasificaciones incorrectas y el modelo puede sufrir sobreajuste",
+        "El número de vectores de soporte siempre aumenta",
+        "El margen se vuelve más amplio y se permiten más clasificaciones incorrectas",
+        "La función kernel cambia de lineal a RBF"
+      ],
+      "correct": 0,
+      "explanation": "Un valor grande de C penaliza fuertemente las clasificaciones incorrectas, produciendo un margen estrecho que se ajusta muy de cerca a los datos de entrenamiento. Esto puede llevar al sobreajuste. Un valor pequeño de C permite más violaciones a cambio de un margen más amplio y más regularizado."
+    },
+    {
+      "id": "svm-post-2",
+      "stage": "post",
+      "question": "¿Cómo permite el truco del kernel que las SVM aprendan fronteras no lineales?",
+      "options": [
+        "Reemplaza la SVM por una red neuronal",
+        "Calcula productos punto en un espacio de alta dimensión sin mapear explícitamente los datos a ese espacio",
+        "Elimina los valores atípicos del conjunto de datos antes del entrenamiento",
+        "Añade características polinómicas directamente a los datos de entrada"
+      ],
+      "correct": 1,
+      "explanation": "El truco del kernel reemplaza cada producto punto x_i . x_j por K(x_i, x_j), calculando el producto punto en un espacio de características de alta dimensión (incluso de dimensión infinita para RBF) sin llegar a construirlo nunca."
+    },
+    {
+      "id": "svm-post-3",
+      "stage": "post",
+      "question": "La pérdida de bisagra (hinge loss) es cero cuando y * f(x) >= 1. ¿Qué significa esto en términos de clasificación?",
+      "options": [
+        "El punto es una muestra de ruido que debería ignorarse",
+        "El punto está mal clasificado",
+        "El punto está exactamente sobre la frontera de decisión",
+        "El punto está correctamente clasificado y se encuentra fuera del margen"
+      ],
+      "correct": 3,
+      "explanation": "Cuando y * f(x) >= 1, el punto está correctamente clasificado Y se encuentra sobre o más allá de la frontera del margen. Solo los puntos que están dentro del margen o mal clasificados (y * f(x) < 1) contribuyen a la pérdida de bisagra."
+    }
+  ]
+}

@@ -2,16 +2,16 @@
 
 > La regresión logística dobla una recta en una curva en S para responder preguntas de sí o no con probabilidades.
 
-**Type:** Build
-**Languages:** Python, Julia, Rust
-**Prerequisites:** Fase 2 Lecciones 1-2 (Qué es ML, Regresión lineal)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, Julia, Rust
+**Prerrequisitos:** Fase 2 Lecciones 1-2 (Qué es ML, Regresión lineal)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de Aprendizaje
 
 - Implementar regresión logística desde cero usando la función sigmoide y la pérdida de entropía cruzada binaria
 - Calcular e interpretar precisión, recall, la puntuación F1 y la matriz de confusión para clasificación binaria
-- Explicar por qué el MSE falla para clasificación y por qué la entropía cruzada binaria produce una superficie de coste convexa
+- Explicar por qué el MSE falla para clasificación y por qué la entropía cruzada binaria produce una superficie de costo convexa
 - Construir un modelo de regresión softmax para clasificación multiclase y evaluar los compromisos del ajuste del umbral
 
 ## El Problema
@@ -63,28 +63,28 @@ El modelo calcula $z = wx + b$ (igual que en la regresión lineal) y luego aplic
 
 ```mermaid
 flowchart LR
-    X[Input features x] --> L["Linear: z = wx + b"]
-    L --> S["Sigmoid: p = 1/(1+e^-z)"]
+    X[Características de entrada x] --> L["Lineal: z = wx + b"]
+    L --> S["Sigmoide: p = 1/(1+e^-z)"]
     S --> D{"p >= 0.5?"}
-    D -->|Yes| P[Predict 1]
-    D -->|No| N[Predict 0]
+    D -->|Sí| P[Predice 1]
+    D -->|No| N[Predice 0]
 ```
 
 La salida $p$ se interpreta como $P(y=1 \mid x)$, la probabilidad de que la entrada pertenezca a la clase 1. La frontera de decisión está donde $wx + b = 0$, lo que hace que la sigmoide dé exactamente 0.5.
 
 ### Pérdida de Entropía Cruzada Binaria
 
-No puedes usar MSE para regresión logística. El MSE con una sigmoide crea una superficie de coste no convexa con muchos mínimos locales. En su lugar, usa la entropía cruzada binaria (log loss):
+No puedes usar MSE para regresión logística. El MSE con una sigmoide crea una superficie de costo no convexa con muchos mínimos locales. En su lugar, usa la entropía cruzada binaria (log loss):
 
 ```math
-\text{Loss} = -\frac{1}{n} \sum \left( y \log(p) + (1-y) \log(1-p) \right)
+\text{Pérdida} = -\frac{1}{n} \sum \left( y \log(p) + (1-y) \log(1-p) \right)
 ```
 
 Por qué funciona:
-- Cuando $y=1$ y $p$ está cerca de 1: $\log(1) = 0$, así que la pérdida es cercana a 0 (correcto, coste bajo)
-- Cuando $y=1$ y $p$ está cerca de 0: $\log(0)$ tiende a menos infinito, así que la pérdida es enorme (incorrecto, coste alto)
-- Cuando $y=0$ y $p$ está cerca de 0: $\log(1) = 0$, así que la pérdida es cercana a 0 (correcto, coste bajo)
-- Cuando $y=0$ y $p$ está cerca de 1: $\log(0)$ tiende a menos infinito, así que la pérdida es enorme (incorrecto, coste alto)
+- Cuando $y=1$ y $p$ está cerca de 1: $\log(1) = 0$, así que la pérdida es cercana a 0 (correcto, costo bajo)
+- Cuando $y=1$ y $p$ está cerca de 0: $\log(0)$ tiende a menos infinito, así que la pérdida es enorme (incorrecto, costo alto)
+- Cuando $y=0$ y $p$ está cerca de 0: $\log(1) = 0$, así que la pérdida es cercana a 0 (correcto, costo bajo)
+- Cuando $y=0$ y $p$ está cerca de 1: $\log(0)$ tiende a menos infinito, así que la pérdida es enorme (incorrecto, costo alto)
 
 Esta función de pérdida es convexa para la regresión logística, así que todo mínimo local es un mínimo global y el descenso de gradiente no puede quedarse atascado en uno malo. Con datos perfectamente separables, la pérdida sigue disminuyendo a medida que los pesos crecen, así que no existe ningún mínimo finito; la regularización L2 lo corrige y hace que el mínimo sea único.
 
@@ -103,13 +103,13 @@ Se ven idénticos a los gradientes de la regresión lineal. La diferencia es que
 
 ```mermaid
 flowchart TD
-    A[Initialize w=0, b=0] --> B[Forward pass: z = wx+b, p = sigmoid z]
-    B --> C[Compute loss: binary cross-entropy]
-    C --> D["Compute gradients: dw = (1/n) * sum((p-y)*x)"]
-    D --> E[Update: w = w - lr*dw, b = b - lr*db]
-    E --> F{Converged?}
+    A[Inicializar w=0, b=0] --> B["Propagación hacia delante: z = wx+b, p = sigmoide(z)"]
+    B --> C[Calcular pérdida: entropía cruzada binaria]
+    C --> D["Calcular gradientes: dw = (1/n) * sum((p-y)*x)"]
+    D --> E[Actualizar: w = w - lr*dw, b = b - lr*db]
+    E --> F{¿Convergió?}
     F -->|No| B
-    F -->|Yes| G[Model trained]
+    F -->|Sí| G[Modelo entrenado]
 ```
 
 ### La Frontera de Decisión
@@ -135,7 +135,7 @@ Cada clase tiene su propio vector de pesos. El modelo calcula una puntuación $z
 La función de pérdida se convierte en la entropía cruzada categórica:
 
 ```math
-\text{Loss} = -\frac{1}{n} \sum \sum_k y_k \log(p_k)
+\text{Pérdida} = -\frac{1}{n} \sum \sum_k y_k \log(p_k)
 ```
 
 donde $y_k$ es 1 para la clase verdadera y 0 para todas las demás (codificación one-hot).
@@ -153,17 +153,17 @@ La exactitud por sí sola no es suficiente. Para un conjunto de datos con 95% de
 
 **Precisión**: De todas las predicciones positivas, ¿cuántas son realmente positivas?
 ```math
-\text{Precision} = \frac{TP}{TP + FP}
+\text{Precisión} = \frac{TP}{TP + FP}
 ```
 
 **Recall** (Sensibilidad): De todos los positivos reales, ¿cuántos detectamos?
 ```math
-\text{Recall} = \frac{TP}{TP + FN}
+\text{Exhaustividad} = \frac{TP}{TP + FN}
 ```
 
-**Puntuación F1**: Media armónica de la precisión y el recall. Equilibra ambas métricas.
+**Puntuación F1**: Media armónica de la precisión y la exhaustividad. Equilibra ambas métricas.
 ```math
-F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}
+F_1 = 2 \cdot \frac{\text{Precisión} \cdot \text{Exhaustividad}}{\text{Precisión} + \text{Exhaustividad}}
 ```
 
 Cuándo priorizar:
@@ -508,7 +508,7 @@ Esta lección produce:
 ## Ejercicios
 
 1. Genera un conjunto de datos que NO sea linealmente separable (p. ej., dos círculos concéntricos). Entrena regresión logística y observa su fallo. Después añade características polinómicas ($x_1^2, x_2^2, x_1 x_2$) y entrena de nuevo. Demuestra que la exactitud mejora.
-2. Implementa una matriz de confusión multiclase para el modelo softmax de 3 clases. Calcula precisión y recall por clase. ¿Qué clase es la más difícil de clasificar?
+2. Implementa una matriz de confusión multiclase para el modelo softmax de 3 clases. Calcula precisión y exhaustividad por clase. ¿Qué clase es la más difícil de clasificar?
 3. Construye una curva ROC desde cero. Para 100 valores de umbral de 0 a 1, calcula la tasa de verdaderos positivos y la tasa de falsos positivos. Calcula el AUC (área bajo la curva) usando la regla del trapecio.
 
 ## Términos Clave
@@ -522,8 +522,8 @@ Esta lección produce:
 | Softmax | "Sigmoide multiclase" | Una función que convierte un vector de puntuaciones en probabilidades que suman 1 |
 | Precisión | "Cuántos seleccionados son relevantes" | $TP / (TP + FP)$, la fracción de predicciones positivas que son realmente positivas |
 | Recall | "Cuántos relevantes son seleccionados" | $TP / (TP + FN)$, la fracción de positivos reales que el modelo identifica correctamente |
-| Puntuación F1 | "Exactitud equilibrada" | La media armónica de la precisión y el recall: $2PR / (P+R)$ |
+| Puntuación F1 | "Exactitud equilibrada" | La media armónica de la precisión y la exhaustividad: $2PR / (P+R)$ |
 | Matriz de confusión | "El desglose de errores" | Una tabla que muestra los conteos de TP, TN, FP, FN para cada par de clases |
 | Umbral | "El punto de corte" | El valor de probabilidad por encima del cual el modelo predice la clase 1 (por defecto 0.5, ajustable) |
-| One-hot encoding | "Columnas binarias para categorías" | Representar la clase $k$ como un vector de ceros con un 1 en la posición $k$ |
+| Codificación one-hot | "Columnas binarias para categorías" | Representar la clase $k$ como un vector de ceros con un 1 en la posición $k$ |
 | Entropía cruzada categórica | "Log loss multiclase" | La extensión de la entropía cruzada binaria a $k$ clases usando etiquetas codificadas one-hot |

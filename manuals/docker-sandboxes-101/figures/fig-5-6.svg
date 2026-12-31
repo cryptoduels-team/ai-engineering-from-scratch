@@ -61,7 +61,8 @@
   <rect x="414" y="300" width="70" height="40" fill="var(--m-paper, #fafaf5)" stroke="var(--m-panel-edge, #e4e1d4)"/>
   <rect x="486" y="300" width="70" height="40" fill="var(--m-paper, #fafaf5)" stroke="var(--m-panel-edge, #e4e1d4)"/>
   <rect x="558" y="300" width="62" height="40" fill="var(--m-paper, #fafaf5)" stroke="var(--m-panel-edge, #e4e1d4)"/>
-  <text x="26" y="316" font-size="11">Cuenta las líneas de README.md</text>
+  <text x="26" y="316" font-size="11">Cuenta las líneas de</text>
+  <text x="26" y="331" font-size="11">README.md</text>
   <text x="228" y="316" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">esperado: shell</text>
   <text x="228" y="331" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">actual: shell</text>
   <text x="449" y="324" font-size="11" text-anchor="middle" font-weight="700">1.0</text>
@@ -72,12 +73,12 @@
   <rect x="414" y="342" width="70" height="40" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <rect x="486" y="342" width="70" height="40" fill="var(--m-paper, #fafaf5)" stroke="var(--m-panel-edge, #e4e1d4)"/>
   <rect x="558" y="342" width="62" height="40" fill="var(--m-paper, #fafaf5)" stroke="var(--m-panel-edge, #e4e1d4)"/>
-  <text x="26" y="358" font-size="11">Lista los archivos del</text>
-  <text x="26" y="373" font-size="11">directorio de trabajo</text>
+  <text x="26" y="358" font-size="11">Lista los archivos</text>
+  <text x="26" y="373" font-size="11">del directorio de trabajo</text>
   <text x="228" y="358" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">esperado: list_directory</text>
   <text x="228" y="373" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">actual: list_directory, shell</text>
   <text x="449" y="366" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-rose-ink, #b0344d)">0.67</text>
   <text x="521" y="366" font-size="11" text-anchor="middle">1/1</text>
   <text x="589" y="366" font-size="11" text-anchor="middle">S</text>
-  <text x="20" y="406" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Tool Calls: 83.3% avg F1 (2 evals). Sizes 2/2 y relevance 2/2 pasaron.</text>
+  <text x="20" y="406" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Llamadas a herramientas: 83.3% de F1 medio (2 pruebas). Tamaño: 2/2. Relevancia: 2/2.</text>
 </svg>

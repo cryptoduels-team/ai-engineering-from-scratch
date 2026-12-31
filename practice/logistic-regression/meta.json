@@ -2,7 +2,7 @@
   "id": "logistic-regression",
   "title": "Regresión logística desde cero",
   "kind": "implement",
-  "summary": "Una sigmoid estable, la pérdida de entropía cruzada binaria y su gradiente, y un bucle de descenso de gradiente que registra la pérdida.",
+  "summary": "Implementa una sigmoide estable y la entropía cruzada binaria con su gradiente. Registra la pérdida en cada paso del descenso por gradiente.",
   "difficulty": "medium",
   "tags": [
     "logistic-regression",

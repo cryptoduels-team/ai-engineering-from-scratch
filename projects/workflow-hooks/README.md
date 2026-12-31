@@ -1,50 +1,50 @@
-# Self-Correcting Workflow Hooks
+# Ganchos de flujo de trabajo autocorrectores
 
-A correction ledger showing why a rule exists, what it changed and how to undo it.
+Un libro de correcciones que muestra por qué existe una regla, qué cambió y cómo deshacerlo.
 
-A correction is evidence from a specific session and source locator. Preserve the exact case of API_KEY in the rule; case folding would turn a useful instruction into a contradictory one.
+Una corrección es evidencia de una sesión específica y un localizador de origen. Conserva el uso exacto de mayúsculas de API_KEY en la regla; plegar mayúsculas convertiría una instrucción útil en una contradictoria.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Repository memory and state](../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md), [Verification gates](../../phases/14-agent-engineering/38-verification-gates/docs/en.md). Language foundation: [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html).
+[Memoria y estado del repositorio](../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md), [Puertas de verificación](../../phases/14-agent-engineering/38-verification-gates/docs/en.md). Base del lenguaje: [tipos de objeto de TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html).
 
-Use Node 22.18+ and Python 3.10+ for the grader. Core TypeScript runs without package installation.
+Usa Node 22.18+ y Python 3.10+ para el calificador. El núcleo de TypeScript se ejecuta sin instalar paquetes.
 
 ```bash
 python3 scripts/project_test.py workflow-hooks --init learning-artifacts/workflow-hooks
 python3 scripts/project_test.py workflow-hooks --stage 1 --path learning-artifacts/workflow-hooks
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Capture corrections with provenance](stages/01-corrections/docs/en.md)
-2. [Count independent sessions](stages/02-consolidate/docs/en.md)
-3. [Approve and select scoped rules](stages/03-policy/docs/en.md)
-4. [Persist rules across sessions](stages/04-durability/docs/en.md)
+1. [Captura correcciones con procedencia](stages/01-corrections/docs/en.md)
+2. [Cuenta sesiones independientes](stages/02-consolidate/docs/en.md)
+3. [Aprueba y selecciona reglas acotadas](stages/03-policy/docs/en.md)
+4. [Persiste reglas entre sesiones](stages/04-durability/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 node learning-artifacts/workflow-hooks/cli.ts capture orchard-rules.json projects/workflow-hooks/examples/corrections.jsonl
 node learning-artifacts/workflow-hooks/cli.ts inspect orchard-rules.json
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/workflow-hooks` with `projects/workflow-hooks/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/workflow-hooks` por `projects/workflow-hooks/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-capture, inspect, approve, retire and emit are file-based commands. emit returns neutral JSON with additional_context and resolvable evidence; an agent integration must map that field to its documented hook interface. Approval requires the current digest. Stores are versioned, atomic and single-writer.
+capture, inspect, approve, retire y emit son comandos basados en archivos. emit devuelve JSON neutral con additional_context y evidencia resoluble; una integración de agente debe asignar ese campo a su interfaz documentada de ganchos. La aprobación exige el resumen actual. Los almacenes están versionados, son atómicos y de un solo escritor.
 
 ```bash
 python3 scripts/project_test.py workflow-hooks --all --solution --strict
 python3 scripts/project_test.py workflow-hooks --all --path learning-artifacts/workflow-hooks --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.
 
-## Primary references
+## Referencias principales
 
-- [Node filesystem operations](https://nodejs.org/api/fs.html)
-- [JSON data interchange](https://www.rfc-editor.org/rfc/rfc8259)
+- [Operaciones de sistema de archivos de Node](https://nodejs.org/api/fs.html)
+- [Intercambio de datos JSON](https://www.rfc-editor.org/rfc/rfc8259)

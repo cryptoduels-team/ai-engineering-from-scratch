@@ -1,0 +1,78 @@
+{
+  "lesson": "20-shadow-canary-progressive",
+  "title": "Tráfico en sombra, despliegue canary y despliegue progresivo para LLMs",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la forma correcta de ordenar las pruebas shadow, canary y A/B para el despliegue de un LLM?",
+      "options": [
+        "Omitir shadow por completo",
+        "Shadow (comparación de impacto cero), luego canary (tráfico real de forma progresiva con puertas de control) y finalmente A/B para alternativas distintas una vez confirmada la estabilidad",
+        "Canary primero, luego shadow y después A/B",
+        "A/B primero, luego shadow y después canary"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Con qué conjunto de cinco métricas condiciona la lección los avances del canary?",
+      "options": [
+        "Temperatura de la GPU, velocidad del ventilador, profundidad de la cola, costo, latencia",
+        "Solo rendimiento",
+        "Percentiles de latencia, costo por solicitud, tasa de errores/rechazos, distribución de la longitud de la salida y tasa de retroalimentación de los usuarios",
+        "Solo la precisión en la evaluación offline"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuánta variación de precisión entre ejecuciones cita la lección, aproximadamente, para entradas idénticas en los LLM?",
+      "options": [
+        "Menos del 0.1%",
+        "Hasta cerca del 15%, debido a la no asociatividad del punto flotante en la GPU más la variación del tamaño del batch",
+        "Siempre 50%",
+        "Salidas idénticas entre ejecuciones"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Para qué sirve el modo shadow, según el enfoque de la lección?",
+      "options": [
+        "Una prueba de calidad completa que reemplaza las evaluaciones",
+        "Una prueba de humo que detecta descontrol de costos, regresiones de longitud, cambios en los rechazos y errores graves; no es una garantía de calidad",
+        "Un reemplazo del rollback",
+        "El paso final del despliegue en producción"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el diseño de rollback correcto según la lección?",
+      "options": [
+        "SSH manual a cada pod",
+        "Volver a desplegar con el nuevo digest del modelo, lo que toma horas",
+        "Cambiar una bandera de política y revertir el digest del modelo fijado en segundos, sin volver a desplegar",
+        "Esperar a la próxima ventana de lanzamiento"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se lista el costo como una puerta junto con la latencia y la calidad?",
+      "options": [
+        "Un modelo 20 % mejor puede ser 3 veces más caro por llamada; lanzarlo sin una puerta de costo rompe la economía unitaria",
+        "El costo es el mismo entre proveedores",
+        "Cada proveedor limita el costo automáticamente",
+        "El costo es una métrica de vanidad"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

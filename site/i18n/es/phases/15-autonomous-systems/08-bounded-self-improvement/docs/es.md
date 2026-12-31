@@ -2,10 +2,10 @@
 
 > La investigación ha convergido en cuatro primitivas para acotar un bucle de auto-mejora. Invariantes formales que deben cumplirse en cada edición. Anclas de alineamiento que no pueden modificarse. Restricciones multiobjetivo en las que cada dimensión (seguridad, equidad, robustez) debe cumplirse, no solo el rendimiento. Detección de regresiones que pausa el bucle cuando las métricas históricas sugieren pérdida de capacidad. Ninguna de ellas es una prueba de seguridad — los resultados de teoría de la información (complejidad de Kolmogorov, teorema de Lob) acotan lo que cualquier sistema puede probar sobre sus propios sucesores. Son mitigaciones que elevan el coste del fallo silencioso.
 
-**Type:** Aprendizaje
-**Languages:** Python, TypeScript (stdlib, bucle acotado con comprobación de invariantes)
-**Prerequisites:** Fase 15 · 07 (RSI), Fase 15 · 04 (DGM)
-**Time:** ~60 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, TypeScript (stdlib, bucle acotado con comprobación de invariantes)
+**Prerrequisitos:** Fase 15 · 07 (RSI), Fase 15 · 04 (DGM)
+**Tiempo:** ~60 minutos
 
 ## El problema
 

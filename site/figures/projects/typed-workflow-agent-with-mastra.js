@@ -1,52 +1,52 @@
 (function () {
   "use strict";
   const steps = [
-    { label: "Contract", detail: "Validate the input and selected actions." },
-    { label: "State", detail: "Keep waiting distinct from failure." },
-    { label: "Effect", detail: "Invoke tools only after the required gate." },
+    { label: "Contrato", detail: "Valida la entrada y las acciones seleccionadas." },
+    { label: "Estado", detail: "Mantén esperando distinto de fallo." },
+    { label: "Efecto", detail: "Invoca tools solo después de la puerta requerida." },
   ];
   window.AIFSProjectFigures.register("pj-typed-workflow-agent-with-mastra-1", {
-    title: "Types need runtime validation",
+    title: "Los tipos necesitan validación en runtime",
     steps,
     caption:
-      "This keyword classifier is an inspectable baseline; it is not an authorization system.",
+      "Este clasificador de palabras clave es una línea base inspeccionable; no es un sistema de autorización.",
     lab: {
       controls: [
-        { key: "id", label: "Ticket ID", type: "text", value: "workshop-42" },
+        { key: "id", label: "ID del ticket", type: "text", value: "workshop-42" },
         {
           key: "text",
-          label: "Message",
+          label: "Mensaje",
           type: "text",
-          value: "Update the workshop equipment label",
+          value: "Actualiza la etiqueta del equipo del taller",
         },
       ],
       calculate(v) {
         const valid = v.id.trim() && v.text.trim() && v.text.length <= 10000;
-        const intent = /\b(update|delete|change|cancel)\b/i.test(v.text)
-          ? "write"
-          : "read";
+        const intent = /\b(actualiza|elimina|cambia|cancela)\b/i.test(v.text)
+          ? "escritura"
+          : "lectura";
         return {
           summary: valid
-            ? "Validated ticket with " + intent + " intent."
-            : "Reject malformed ticket before planning.",
+            ? "Ticket validado con intención de " + intent + "."
+            : "Rechaza el ticket mal formado antes de planar.",
           metrics: [
-            { label: "Characters", value: v.text.length },
-            { label: "Intent", value: valid ? intent : "none" },
+            { label: "Caracteres", value: v.text.length },
+            { label: "Intención", value: valid ? intent : "ninguna" },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-typed-workflow-agent-with-mastra-2", {
-    title: "Approval follows the selected tool",
+    title: "La aprobación sigue a la tool seleccionada",
     steps,
     caption:
-      "A saved checkpoint cannot disable approval by changing only its flag.",
+      "Un checkpoint guardado no puede desactivar la aprobación cambiando solo su flag.",
     lab: {
       controls: [
         {
           key: "tool",
-          label: "Selected action",
+          label: "Acción seleccionada",
           type: "select",
           value: "update",
           options: [
@@ -56,7 +56,7 @@
         },
         {
           key: "required",
-          label: "requiresApproval flag",
+          label: "flag requiresApproval",
           type: "checkbox",
           value: true,
         },
@@ -66,40 +66,40 @@
           valid = expected === v.required;
         return {
           summary: valid
-            ? "Plan contract is internally consistent."
-            : "Reject the edited checkpoint.",
+            ? "El contrato del plan es internamente consistente."
+            : "Rechaza el checkpoint editado.",
           metrics: [
-            { label: "Expected flag", value: String(expected) },
-            { label: "Stored flag", value: String(v.required) },
+            { label: "Flag esperado", value: String(expected) },
+            { label: "Flag almacenado", value: String(v.required) },
           ],
-          rows: [[v.tool, expected ? "review before effects" : "read-only"]],
-          columns: ["Action", "Policy"],
+          rows: [[v.tool, expected ? "revisión antes de efectos" : "solo lectura"]],
+          columns: ["Acción", "Política"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-typed-workflow-agent-with-mastra-3", {
-    title: "Budget failed calls as well as successes",
+    title: "Presupuesta llamadas fallidas además de exitosas",
     steps,
     caption:
-      "The scratch runtime suspends before mutation. Retrying a real write still needs idempotency.",
+      "El runtime scratch suspende antes de la mutación. Reintentar una escritura real aún necesita idempotencia.",
     lab: {
       controls: [
         {
           key: "write",
-          label: "Plan contains update",
+          label: "El plan contiene update",
           type: "checkbox",
           value: true,
         },
         {
           key: "approved",
-          label: "Approval supplied",
+          label: "Aprobación suministrada",
           type: "checkbox",
           value: false,
         },
         {
           key: "failures",
-          label: "Failures before success",
+          label: "Fallos antes del éxito",
           type: "range",
           value: 1,
           min: 0,
@@ -107,7 +107,7 @@
         },
         {
           key: "budget",
-          label: "Shared call budget",
+          label: "Presupuesto compartido de llamadas",
           type: "range",
           value: 3,
           min: 1,
@@ -118,76 +118,76 @@
         const paused = v.write && !v.approved;
         const calls = paused ? 0 : Math.min(v.failures + 1, 2, v.budget);
         const ok = !paused && v.failures < 2 && v.failures + 1 <= v.budget;
-        let summary = "Failed after the attempt or call limit.";
-        if (paused) summary = "Suspended before the first tool call.";
-        else if (ok) summary = "Complete with a usable result.";
+        let summary = "Falló tras el límite de intentos o llamadas.";
+        if (paused) summary = "Suspendido antes de la primera llamada de tool.";
+        else if (ok) summary = "Completa con un resultado utilizable.";
         return {
           summary,
           metrics: [
-            { label: "Observed calls", value: calls },
-            { label: "Per-action attempts", value: 2 },
+            { label: "Llamadas observadas", value: calls },
+            { label: "Intentos por acción", value: 2 },
           ],
-          bars: [{ label: "Consumed calls", value: calls, max: v.budget }],
+          bars: [{ label: "Llamadas consumidas", value: calls, max: v.budget }],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-typed-workflow-agent-with-mastra-4", {
-    title: "Resume the stored plan, not a new request",
+    title: "Reanuda el plan almacenado, no una petición nueva",
     steps,
     caption:
-      "The real SDK stores suspension in SQLite. These controls model the approval gate around the restored plan.",
+      "El SDK real almacena la suspensión en SQLite. Estos controles modelan la puerta de aprobación alrededor del plan restaurado.",
     lab: {
       controls: [
         {
           key: "approved",
-          label: "Reviewer approved",
+          label: "El revisor aprobó",
           type: "checkbox",
           value: false,
         },
         {
           key: "ticket",
-          label: "Ticket ID matches",
+          label: "El ID del ticket coincide",
           type: "checkbox",
           value: true,
         },
         {
           key: "digest",
-          label: "Plan digest matches",
+          label: "El digest del plan coincide",
           type: "checkbox",
           value: true,
         },
         {
           key: "stored",
-          label: "Run exists in local store",
+          label: "La run existe en el almacén local",
           type: "checkbox",
           value: true,
         },
       ],
       calculate(v) {
-        let status = "success";
-        if (!v.stored) status = "missing run";
-        else if (!v.approved) status = "suspended";
-        else if (!v.ticket || !v.digest) status = "failed";
-        let summary = "Reject recovery or mismatched approval.";
-        if (status === "success")
-          summary = "Resume execute with the original action and query.";
-        else if (status === "suspended")
-          summary = "Keep the pending approval and perform no effect.";
+        let status = "éxito";
+        if (!v.stored) status = "run faltante";
+        else if (!v.approved) status = "suspendido";
+        else if (!v.ticket || !v.digest) status = "falló";
+        let summary = "Rechaza la recuperación o una aprobación que no coincida.";
+        if (status === "éxito")
+          summary = "Reanuda execute con la acción y la consulta originales.";
+        else if (status === "suspendido")
+          summary = "Mantén la aprobación pendiente y no ejecutes ningún efecto.";
         return {
           summary,
           metrics: [
-            { label: "SDK result", value: status },
-            { label: "Tool calls", value: status === "success" ? 1 : 0 },
+            { label: "Resultado del SDK", value: status },
+            { label: "Llamadas de tool", value: status === "éxito" ? 1 : 0 },
           ],
           rows: [
-            ["Persistent context", "runId, ticketId, planHash, plan"],
+            ["Contexto persistente", "runId, ticketId, planHash, plan"],
             [
-              "Reviewer identity",
-              "Must be authenticated by the integrating application",
+              "Identidad del revisor",
+              "Debe ser autenticada por la aplicación integradora",
             ],
           ],
-          columns: ["Boundary", "Stored or required data"],
+          columns: ["Frontera", "Datos almacenados o requeridos"],
         };
       },
     },

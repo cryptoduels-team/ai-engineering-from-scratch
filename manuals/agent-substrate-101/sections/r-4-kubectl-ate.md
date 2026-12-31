@@ -2,7 +2,7 @@
 
 > El plugin `kubectl ate` en v1.0.0 tiene 11 verbos sobre siete recursos, y la mayoría de los comandos son una llamada a la API de Substrate.
 
-El plugin es el binario `kubectl-ate`. Encuentra `ate-api-server` a través de tu kubeconfig y abre un port-forward por cada comando, a menos que pases `--endpoint`. [La sección 2.2](#s-kubectl-ate) muestra cómo instalarlo y usarlo. En nuestros runs lo construimos desde el checkout con `go install ./cmd/kubectl-ate`.
+El plugin es el binario `kubectl-ate`. Encuentra `ate-api-server` a través de tu kubeconfig y abre un port-forward por cada comando, a menos que pases `--endpoint`. [La sección 2.2](#s-kubectl-ate) muestra cómo instalarlo y usarlo. En nuestras ejecuciones lo construimos desde el checkout con `go install ./cmd/kubectl-ate`.
 
 Tres clases de comando hacen más o menos que una llamada. `logs actor` también lee los logs del pod worker a través de la API de Kubernetes. `proxy actor` envía su tráfico a través de `atenet-router` y no a través de `ate-api-server`. Los comandos `admin` escriben Secrets de Kubernetes y no llaman a la API de Substrate.
 

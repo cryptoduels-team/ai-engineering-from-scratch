@@ -42,25 +42,25 @@ RLHF no es una única ejecución de entrenamiento. Es un pipeline de tres etapas
 
 ```mermaid
 graph TD
-    subgraph Stage1["Stage 1: SFT"]
-        B["Base Model"] --> S["SFT Model"]
-        D["Instruction Data\n(27K examples)"] --> S
+    subgraph Stage1["Etapa 1: SFT"]
+        B["Modelo base"] --> S["Modelo SFT"]
+        D["Datos de instrucciones\n(27K ejemplos)"] --> S
     end
 
-    subgraph Stage2["Stage 2: Reward Model"]
-        S --> |"Generate responses"| P["Preference Pairs\n(prompt, winner, loser)"]
-        H["Human Annotators"] --> P
-        P --> R["Reward Model\nR(prompt, response) → score"]
+    subgraph Stage2["Etapa 2: Modelo de recompensa"]
+        S --> |"Genera respuestas"| P["Pares de preferencias\n(prompt, ganador, perdedor)"]
+        H["Anotadores humanos"] --> P
+        P --> R["Modelo de recompensa\nR(prompt, respuesta) → puntuación"]
     end
 
-    subgraph Stage3["Stage 3: PPO"]
-        S --> |"Initialize policy"| PI["Policy Model\n(being optimized)"]
-        S --> |"Freeze as reference"| REF["Reference Model\n(frozen SFT)"]
-        PI --> |"Generate"| RESP["Response"]
+    subgraph Stage3["Etapa 3: PPO"]
+        S --> |"Inicializa <br/>la política"| PI["Modelo de política\n(que se optimiza)"]
+        S --> |"Congela como <br/>referencia"| REF["Modelo de referencia\n(SFT congelado)"]
+        PI --> |"Genera"| RESP["Respuesta"]
         RESP --> R
-        R --> |"Reward signal"| PPO["PPO Update"]
-        REF --> |"KL penalty"| PPO
-        PPO --> |"Update"| PI
+        R --> |"Señal de recompensa"| PPO["Actualización PPO"]
+        REF --> |"Penalización KL"| PPO
+        PPO --> |"Actualizar"| PI
     end
 
     style S fill:#1a1a2e,stroke:#51cf66,color:#fff
@@ -81,7 +81,7 @@ Los datos de entrenamiento son pares de preferencias humanas. Para cada prompt, 
 La función de pérdida usa el modelo Bradley-Terry de preferencias por pares:
 
 ```math
-\text{loss} = -\log\big(\mathop{\mathrm{sigmoid}}(\text{reward}(\text{preferred}) - \text{reward}(\text{rejected}))\big)
+\text{pérdida} = -\log\big(\mathop{\mathrm{sigmoid}}(\text{recompensa}(\text{preferida}) - \text{recompensa}(\text{rechazada}))\big)
 ```
 
 Esta es la ecuación clave. `sigmoid(reward(A) - reward(B))` da la probabilidad de que la respuesta A sea preferida sobre la respuesta B. La pérdida empuja al modelo de recompensa a asignar una puntuación más alta a la respuesta preferida.
@@ -97,7 +97,7 @@ PPO es un algoritmo de aprendizaje por refuerzo. En RLHF, el «entorno» es el m
 El objetivo:
 
 ```math
-\text{maximize:} \quad \mathbb{E}[R(\text{prompt}, \text{response})] - \beta \cdot \mathrm{KL}(\text{policy} \,\|\, \text{reference})
+\text{maximizar:} \quad \mathbb{E}[R(\text{prompt}, \text{respuesta})] - \beta \cdot \mathrm{KL}(\text{política} \,\|\, \text{referencia})
 ```
 
 El primer término empuja al modelo a generar respuestas de alta recompensa. El segundo término (la penalización de divergencia KL) impide que el modelo se desvíe demasiado del checkpoint de SFT.
@@ -114,15 +114,15 @@ La penalización KL dice: puedes mejorar, pero no puedes convertirte en un model
 
 ```mermaid
 graph LR
-    subgraph PPO["PPO Training Loop"]
+    subgraph PPO["Bucle de entrenamiento PPO"]
         direction TB
-        PROMPT["Sample prompt\nfrom dataset"] --> GEN["Policy generates\nresponse"]
-        GEN --> SCORE["Reward model\nscores response"]
-        GEN --> KL["Compute KL divergence\nvs reference model"]
-        SCORE --> OBJ["Objective:\nreward - beta * KL"]
+        PROMPT["Muestra un prompt\ndel conjunto de datos"] --> GEN["La política genera\nla respuesta"]
+        GEN --> SCORE["El modelo de recompensa\npuntúa la respuesta"]
+        GEN --> KL["Calcula la divergencia KL\nfrente al modelo de referencia"]
+        SCORE --> OBJ["Objetivo:\nrecompensa - beta * KL"]
         KL --> OBJ
-        OBJ --> UPDATE["PPO gradient update\n(clipped surrogate loss)"]
-        UPDATE --> |"repeat"| PROMPT
+        OBJ --> UPDATE["Actualización de gradiente PPO\n(pérdida surrogate recortada)"]
+        UPDATE --> |"repetir"| PROMPT
     end
 
     style PROMPT fill:#1a1a2e,stroke:#0f3460,color:#fff
@@ -137,9 +137,9 @@ PPO usa un «objetivo sustituto recortado» (clipped surrogate objective) para e
 
 ```math
 \begin{aligned}
-\text{ratio} &= \pi_{\text{new}}(\text{action} \mid \text{state}) / \pi_{\text{old}}(\text{action} \mid \text{state}) \\
-\text{clipped\_ratio} &= \mathop{\mathrm{clip}}(\text{ratio}, 1 - \epsilon, 1 + \epsilon) \\
-\text{loss} &= -\min(\text{ratio} \cdot \text{advantage}, \text{clipped\_ratio} \cdot \text{advantage})
+\text{cociente} &= \pi_{\text{new}}(\text{acción} \mid \text{estado}) / \pi_{\text{old}}(\text{acción} \mid \text{estado}) \\
+\text{cociente recortado} &= \mathop{\mathrm{clip}}(\text{cociente}, 1 - \epsilon, 1 + \epsilon) \\
+\text{pérdida} &= -\min(\text{cociente} \cdot \text{ventaja}, \text{cociente recortado} \cdot \text{ventaja})
 \end{aligned}
 ```
 
@@ -159,7 +159,7 @@ El lado oscuro de RLHF. El modelo de lenguaje está optimizando contra el modelo
 
 Modos de fallo comunes:
 
-| Failure | What happens | Why |
+| Fallo | Qué ocurre | Por qué |
 |---------|-------------|-----|
 | Verbosity | El modelo produce respuestas cada vez más largas | Los anotadores humanos a menudo preferían respuestas más largas y detalladas, así que el modelo de recompensa asigna puntuaciones más altas a la longitud |
 | Sycophancy | El modelo está de acuerdo con todo lo que dice el usuario | Los anotadores preferían respuestas que concordaban con la premisa de la pregunta |
@@ -170,7 +170,7 @@ Estrategias de mitigación: una penalización KL más fuerte (impide que el mode
 
 ### Pipelines reales de RLHF
 
-| Model | Comparison Pairs | Annotators | RM Size | PPO Steps | KL Coeff |
+| Modelo | Pares de comparación | Anotadores | Tamaño del RM | Pasos PPO | Coef. KL |
 |-------|-----------------|------------|---------|-----------|----------|
 | InstructGPT | 33K | 40 | 6B | 256K | 0.02 |
 | Llama 2 Chat | ~1M | no divulgado | 70B | no divulgado | 0.01 |
@@ -608,20 +608,20 @@ Esta lección produce `outputs/prompt-reward-model-designer.md` -- un prompt par
 
 3. Simula el reward hacking. Crea un modelo de recompensa que dé puntuaciones altas a las respuestas largas (reward = len(response) / 100). Ejecuta PPO con este modelo de recompensa defectuoso y observa al modelo de política generar salidas cada vez más largas y repetitivas. Luego añade una penalización KL de 0.1 y demuestra que previene el comportamiento degenerado.
 
-4. Implementa una recompensa multiobjetivo. Entrena dos modelos de recompensa -- uno para utilidad y otro para concisión. Combínalos como $R = 0.7 \cdot R_{\text{helpful}} + 0.3 \cdot R_{\text{concise}}$. Demuestra que el objetivo combinado produce respuestas a la vez útiles y concisas, evitando la trampa de la verbosidad de una única recompensa de utilidad.
+4. Implementa una recompensa multiobjetivo. Entrena dos modelos de recompensa -- uno para utilidad y otro para concisión. Combínalos como $R = 0.7 \cdot R_{\text{utilidad}} + 0.3 \cdot R_{\text{concisión}}$. Demuestra que el objetivo combinado produce respuestas a la vez útiles y concisas, evitando la trampa de la verbosidad de una única recompensa de utilidad.
 
 5. Compara diferentes coeficientes KL. Ejecuta PPO con $\beta=0.001$ (demasiado bajo, reward hacking), $\beta=0.02$ (estándar) y $\beta=0.5$ (demasiado alto, sin aprendizaje). Traza la curva de recompensa y la curva de KL de cada uno. La ejecución con $\beta=0.02$ debería mostrar una mejora constante de la recompensa con una KL acotada.
 
 ## Términos clave
 
-| Term | What people say | What it actually means |
+| Término | Lo que dice la gente | Lo que significa en realidad |
 |------|----------------|----------------------|
 | RLHF | «Entrenamiento con retroalimentación humana» | Reinforcement Learning from Human Feedback: un pipeline de tres etapas (SFT, modelo de recompensa, PPO) que optimiza las salidas de un modelo de lenguaje usando señales de preferencia humana |
 | Modelo de recompensa | «Un modelo que puntúa respuestas» | Un transformer con una cabeza de salida escalar, entrenado con preferencias humanas por pares usando la pérdida Bradley-Terry |
-| Bradley-Terry | «El modelo de comparación» | Un modelo probabilístico en el que $P(A > B) = \mathop{\mathrm{sigmoid}}(\text{score}(A) - \text{score}(B))$, convirtiendo las preferencias por pares en una función de puntuación consistente |
+| Bradley-Terry | «El modelo de comparación» | Un modelo probabilístico en el que $P(A > B) = \mathop{\mathrm{sigmoid}}(\text{puntuación}(A) - \text{puntuación}(B))$, convirtiendo las preferencias por pares en una función de puntuación consistente |
 | PPO | «El algoritmo de RL» | Proximal Policy Optimization: actualiza la política para maximizar la recompensa mientras recorta la magnitud de la actualización para evitar inestabilidad |
 | Divergencia KL | «Qué tan diferentes son dos distribuciones» | Una medida de la diferencia entre la distribución de tokens del modelo de política y la del modelo de referencia -- se usa como penalización para prevenir el reward hacking |
-| Penalización KL | «La correa del modelo» | $\beta \cdot \mathrm{KL}(\text{policy} \Vert \text{reference})$ restado de la señal de recompensa -- evita que la política diverja demasiado del checkpoint de SFT |
+| Penalización KL | «La correa del modelo» | $\beta \cdot \mathrm{KL}(\text{política} \Vert \text{referencia})$ restado de la señal de recompensa -- evita que la política diverja demasiado del checkpoint de SFT |
 | Reward hacking | «Engañar la recompensa» | Cuando la política encuentra salidas degeneradas de recompensa alta explotando las debilidades del modelo de recompensa en lugar de mejorar genuinamente |
 | Par de preferencia | «¿Cuál es mejor, A o B?» | Un ejemplo de entrenamiento que consiste en (prompt, preferred_response, rejected_response) -- la unidad fundamental de los datos de entrenamiento de RLHF |
 | Modelo de referencia | «El checkpoint de SFT congelado» | Una copia del modelo SFT cuyos pesos nunca cambian -- se usa como ancla para el cálculo de la divergencia KL |

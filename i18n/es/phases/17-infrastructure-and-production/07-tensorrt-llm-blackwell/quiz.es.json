@@ -1,0 +1,78 @@
+{
+  "lesson": "07-tensorrt-llm-blackwell",
+  "title": "Compilación de inferencia especializada en hardware — FP8 y NVFP4 en Blackwell",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Aproximadamente cuál es la diferencia de costo por millón de tokens que reporta la lección entre Blackwell + TRT-LLM + Dynamo y H100 + vLLM en una carga de trabajo comparable de clase 120B?",
+      "options": [
+        "Unas 2x",
+        "Unas 7x",
+        "Unas 1.1x",
+        "Unas 100x"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la lección recomienda mantener el KV cache en FP8 en lugar de NVFP4 en Blackwell?",
+      "options": [
+        "El KV cache NVFP4 aún no está soportado en ningún motor",
+        "El KV cache abarca un rango dinámico amplio; la cuantización FP4 provoca una pérdida catastrófica de precisión en los puntajes de atención",
+        "FP8 usa menos memoria que FP4",
+        "FP8 es la única precisión que NVLink 5 admite"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué característica de Blackwell aprovecha TRT-LLM para que los modelos se puedan cargar sin un paso de conversión posterior al entrenamiento?",
+      "options": [
+        "KV cache BF16",
+        "Atención FP64",
+        "Pesos INT2 mediante bitsandbytes",
+        "Pesos FP4 entregados por los proveedores de modelos desde el día cero"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Según la lección, ¿cuál es la principal contrapartida de elegir el stack de TRT-LLM?",
+      "options": [
+        "Requiere una remediación totalmente autónoma",
+        "No puede servir modelos MoE",
+        "Solo funciona a pequeña escala",
+        "Te ata al hardware de NVIDIA: nada de AMD, nada de Intel, nada de ARM"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué combinación de precisión describe la lección como la configuración típica de Blackwell?",
+      "options": [
+        "Todo en BF16",
+        "Pesos NVFP4, activaciones NVFP4, KV cache FP8, acumulador de atención FP32",
+        "Pesos INT8, activaciones FP32, KV cache INT4",
+        "Pesos FP4, KV cache FP4, atención en INT8"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "En cargas de trabajo con mucho razonamiento, donde convertir los pesos a NVFP4 reduce la precisión en MATH en unos puntos, ¿qué recomienda la lección?",
+      "options": [
+        "Cambiar a AMD MI300X",
+        "Desactivar la decodificación especulativa",
+        "Validar la calidad de la tarea en tu conjunto de evaluación para cada modelo; los equipos suelen usar pesos FP8 + activaciones FP4 o quedarse en H200 con FP8 en todo el proceso",
+        "Lanzar NVFP4 de todos modos, porque el ahorro de costos domina"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Entorno de Desarrollo
+# Entorno de desarrollo
 
 > Tus herramientas dan forma a tu manera de pensar. Configúralas una vez, configúralas bien.
 
@@ -26,9 +26,9 @@ Un entorno de ingeniería de IA tiene cuatro capas:
 
 ```mermaid
 graph TD
-    A["4. AI/ML Libraries\nPyTorch, JAX, transformers, etc."] --> B["3. Language Runtimes\nPython 3.11+, Node 20+, Rust, Julia"]
-    B --> C["2. Package Managers\nuv, pnpm, cargo, juliaup"]
-    C --> D["1. System Foundation\nOS, shell, git, editor, GPU drivers"]
+    A["4. Bibliotecas de IA y aprendizaje automático\nPyTorch, JAX, transformers, etc."] --> B["3. Entornos de ejecución\nPython 3.11+, Node 20+, Rust, Julia"]
+    B --> C["2. Gestores de paquetes\nuv, pnpm, cargo, juliaup"]
+    C --> D["1. Sistema base\nSistema operativo, terminal, Git,<br/>editor y controladores de GPU"]
 ```
 
 Instalamos de abajo hacia arriba. Cada capa depende de la capa inferior.
@@ -51,7 +51,7 @@ brew install git curl wget
 # Ubuntu/Debian
 sudo apt update && sudo apt install -y build-essential git curl wget unzip
 
-# Windows (use WSL2)
+# Windows (usa WSL2)
 wsl --install -d Ubuntu-24.04
 ```
 
@@ -65,7 +65,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 uv python install 3.12
 
 uv venv
-source .venv/bin/activate  # or .venv\Scripts\activate on Windows
+source .venv/bin/activate  # o .venv\Scripts\activate en Windows
 
 uv pip install numpy matplotlib jupyter
 ```
@@ -134,7 +134,7 @@ julia -e 'println("Julia ", VERSION)'
 ```bash
 nvidia-smi
 
-# Install PyTorch with CUDA
+# Instala PyTorch con CUDA
 uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
 ```
 
@@ -148,8 +148,8 @@ Verifica (funciona en cualquier plataforma):
 
 ```python
 import torch
-print(f"CUDA available: {torch.cuda.is_available()}")           # False on macOS — expected
-print(f"MPS available:  {torch.backends.mps.is_available()}")   # True on Apple Silicon
+print(f"CUDA available: {torch.cuda.is_available()}")           # False en macOS, como se esperaba
+print(f"MPS available:  {torch.backends.mps.is_available()}")   # True en Apple Silicon
 if torch.cuda.is_available():
     print(f"GPU: {torch.cuda.get_device_name(0)}")
 ```

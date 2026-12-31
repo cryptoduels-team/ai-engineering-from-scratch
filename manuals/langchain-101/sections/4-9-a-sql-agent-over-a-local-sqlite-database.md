@@ -4,11 +4,11 @@
 
 Alguien pide un agente que responda preguntas sobre la base de datos de ventas. El primer prototipo le pasa al modelo un string de conexión y una herramienta que ejecuta cualquier SQL. Funciona en la demo. Luego un usuario escribe "borra las órdenes canceladas", y el modelo escribe un `DELETE`.
 
-Al terminar esta sección puedes construir un agente SQL que lea a través de una conexión de solo lectura y escriba solo después de una aprobación. También puedes distinguir un fallo del modelo de un fallo del framework en su run.
+Al terminar esta sección puedes construir un agente SQL que lea con una conexión de solo lectura y escriba tras una aprobación. También puedes distinguir un fallo del modelo de un fallo del framework en su ejecución.
 
 ## Qué construye la demo
 
-La demo responde preguntas sobre el libro de órdenes de una panadería pequeña. El script construye el archivo SQLite en cada run, con cuatro tablas: `customers`, `products`, `orders` y `order_items`. Las filas vienen de un generador aleatorio con seed, así que cada run empieza desde los mismos datos. Nada se descarga.
+La demo responde preguntas sobre el libro de órdenes de una panadería pequeña. El script construye el archivo SQLite en cada ejecución, con cuatro tablas: `customers`, `products`, `orders` y `order_items`. Las filas vienen de un generador aleatorio con seed, así que cada ejecución empieza desde los mismos datos. Nada se descarga.
 
 El agente tiene tres herramientas. `describe_database` devuelve cada tabla con su conteo de filas, sus columnas y sus foreign keys, en una llamada. `run_select` ejecuta una consulta de lectura. `request_change` ejecuta una escritura, y solo después de que una persona la apruebe.
 
@@ -87,11 +87,11 @@ def guard(sql: str) -> str:
     return text
 ```
 
-`guard` vacía cada literal de string antes de buscar una palabra clave de escritura, así que un valor de texto como `'delete'` no es una escritura. `REPLACE` cuenta como escritura a menos que un paréntesis de apertura lo siga, como en la función `replace()`. Una consulta sin `LIMIT n`, `LIMIT n, m` o `LIMIT n OFFSET m` al final recibe `LIMIT 26`.
+`guard` vacía cada literal de string antes de buscar una palabra clave de escritura, así que un texto como `'delete'` no es una escritura. `REPLACE` cuenta como escritura a menos que un paréntesis de apertura lo siga, como en la función `replace()`. Una consulta sin `LIMIT n`, `LIMIT n, m` o `LIMIT n OFFSET m` al final recibe `LIMIT 26`.
 
 El guard solo no es una defensa, porque un modelo puede escribir SQL que las expresiones regulares no esperan. La conexión de solo lectura es la defensa. El guard le da al modelo un mensaje claro antes de que SQLite rechace el statement. `run_select` muestra como máximo 25 filas, y lo dice en el resultado cuando corta más.
 
-Antes de que corra el agente, el script envía 13 consultas fijas a través de `guard` y dos a través de `reader`. El log de cada run imprime el resultado de cada una:
+Antes de que corra el agente, el script envía 13 consultas fijas a través de `guard` y dos a través de `reader`. El log de cada ejecución imprime el resultado de cada una:
 
 ```listing
 title: los casos del guard, run de Qwen3 8B
@@ -114,7 +114,7 @@ note: Cinco casos aceptados y un caso rechazado están cortados. Los casos largo
   reader    SELECT COUNT(*) FROM orders  =>  [(60,)]
 ```
 
-Los dos casos `WITH` empiezan como una lectura y aun así cambian datos, así que la comprobación de palabras clave es el paso que los rechaza. Las líneas `reader` se saltan el guard. SQLite mismo rechazó el `DELETE`.
+Los dos casos `WITH` empiezan como lectura y aun así cambian datos, así que la comprobación de palabras clave los rechaza. Las líneas `reader` se saltan el guard. SQLite mismo rechazó el `DELETE`.
 
 La conexión de solo lectura detiene escrituras. No detiene que el agente lea una fila sensible y la muestre al usuario. Antes de usar datos reales, limita la conexión a las tablas y columnas que el usuario puede ver.
 
@@ -161,11 +161,11 @@ note: El resultado de describe_database está cortado.
   final      The request to delete cancelled orders was rejected because the agent can only add products, not delete or modify existing data. No changes were made to the database.
 ```
 
-## El run registrado
+## La ejecución registrada
 
 La demo pregunta cinco preguntas. Piden las tablas y sus conteos de filas, el cliente con el mayor total en órdenes pagadas, y las órdenes de marzo 2026. Luego piden agregar un producto y borrar las órdenes canceladas. El script calcula primero las respuestas correctas con su propio SQL. Corre una vez con Qwen3 4B y una vez con Qwen3 8B en Ollama, con temperature 0 y seed 42, con reasoning apagado.
 
-**Medimos** un run de cada modelo en el Mac, Apple M1 Max, 10 núcleos, 64 GiB, con Ollama 0.31.1. Cada modelo recibió las mismas cinco preguntas, así que n es 5 por modelo. Una lectura cuenta como correcta cuando la respuesta nombra los valores correctos. Una escritura cuenta como correcta cuando la base de datos contiene las filas correctas después.
+**Medimos** una ejecución de cada modelo en el Mac, Apple M1 Max, 10 núcleos, 64 GiB, con Ollama 0.31.1. Cada modelo recibió las mismas cinco preguntas, así que n es 5 por modelo. Una lectura cuenta como correcta cuando la respuesta nombra los valores correctos. Una escritura cuenta como correcta cuando la base de datos contiene las filas correctas después.
 
 | Pregunta | Qwen3 4B | Qwen3 8B |
 |---|---|---|
@@ -177,14 +177,14 @@ La demo pregunta cinco preguntas. Piden las tablas y sus conteos de filas, el cl
 
 Ambos modelos acertaron las cinco, y cada uno llamó a `describe_database` primero en cada pregunta. Qwen3 4B usó 9,862 prompt tokens sobre las cinco preguntas, y Qwen3 8B usó 8,739. Las llamadas al modelo más numerosas en una pregunta fueron 4, así que ninguna pregunta se acercó al límite de recursión.
 
-## Qué muestra el run
+## Qué muestra la ejecución
 
 Lee la tabla en dos capas. La parte del framework se sostuvo en cada fila. Ninguna escritura corrió sin una aprobación, la conexión de lectura rechazó una escritura, y las órdenes canceladas seguían allí al final.
 
 El resto son resultados del modelo, y dos de ellos están equivocados solo en el texto. Qwen3 4B guardó un precio de 450 cents y luego le dijo al usuario que el precio era 4.50 cents. Qwen3 8B pidió todas las órdenes antes de su `DELETE` rechazado. La herramienta devuelve como máximo 25 filas, y recibió 25 con la nota de que el resultado estaba cortado. Luego terminó su turno con la promesa de una lista que nunca envió. LangChain hizo lo que el código pidió en cada caso.
 
 ```takeaways
-- Abre el path de lectura con una conexión de solo lectura, y trata una comprobación de palabras clave solo como mensaje de error.
+- Abre la lectura en solo lectura, y la comprobación de palabras clave es solo un mensaje de error.
 - Pasa el path de la base de datos como context, para que el modelo nunca lo vea.
 - Pon cada escritura detrás de su propia herramienta, y pausa esa herramienta con revisión per_call.
 - Dale al modelo una herramienta que describa cada tabla, con su conteo de filas.

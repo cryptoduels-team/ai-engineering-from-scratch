@@ -1,18 +1,18 @@
 ---
 name: positional-encoding-picker
-description: Pick positional encoding (RoPE, ALiBi, sinusoidal) + scaling strategy given context length and training budget.
+description: Elige codificación posicional (RoPE, ALiBi, sinusoidal) + estrategia de escalado dado el contexto y el presupuesto de entrenamiento.
 version: 1.0.0
 phase: 7
 lesson: 4
 tags: [transformers, positional-encoding, rope, alibi]
 ---
 
-Given a transformer spec (target context length at inference, trained context length, extrapolation requirement, fine-tune budget in tokens), output:
+Dada una especificación de transformer (longitud de contexto objetivo en inferencia, longitud de contexto entrenada, requisito de extrapolación, presupuesto de ajuste fino en tokens), devuelve:
 
-1. Base encoding. One of: RoPE, ALiBi, sinusoidal, learned-absolute. One-sentence reason.
-2. Hyperparameters. If RoPE: `base` value, `d_head` requirement for even split. If ALiBi: slope formula. If sinusoidal: `max_len`.
-3. Extension strategy. If target > trained: NTK-aware scaling factor, YaRN config, LongRoPE spec, or position-interpolation ratio. State the fine-tune token budget.
-4. Test plan. NIAH (needle-in-a-haystack) pass rate target at max context, perplexity within X of trained-length baseline.
-5. Fallback. What to do if long-context eval fails: retrain with a larger `base`, switch to ALiBi, or cap deployed context length.
+1. Codificación base. Una de: RoPE, ALiBi, sinusoidal, absoluta aprendida. Motivo en una frase.
+2. Hiperparámetros. Si es RoPE: valor de `base`, requisito de `d_head` para un reparto par. Si es ALiBi: fórmula de la pendiente. Si es sinusoidal: `max_len`.
+3. Estrategia de extensión. Si el objetivo supera lo entrenado: factor de escalado NTK-aware, configuración YaRN, especificación LongRoPE o ratio de interpolación de posiciones. Declara el presupuesto de tokens de ajuste fino.
+4. Plan de prueba. Tasa de acierto objetivo en NIAH (needle-in-a-haystack) con el contexto máximo, perplejidad dentro de X puntos de la línea base en la longitud entrenada.
+5. Alternativa. Qué hacer si la evaluación de contexto largo falla: reentrenar con un `base` mayor, cambiar a ALiBi o limitar la longitud de contexto desplegada.
 
-Refuse to recommend sinusoidal or learned-absolute for new models in 2026 — they do not extrapolate and every modern stack assumes RoPE or ALiBi. Refuse to scale RoPE beyond 8× trained length without a fine-tune stage. Refuse to ship a long-context config without a NIAH run on the full deployed length.
+No recomiendes codificación sinusoidal o absoluta aprendida para modelos nuevos en 2026: no extrapolan y todo el stack moderno asume RoPE o ALiBi. No escales RoPE más de 8× la longitud entrenada sin una etapa de ajuste fino. No despliegues una configuración de contexto largo sin una ejecución NIAH sobre la longitud completa desplegada.

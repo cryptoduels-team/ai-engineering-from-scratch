@@ -634,7 +634,7 @@ function annotatedHtml(block, T = text => text) {
   const rows = block.code.map((line, index) => {
     if (!line.trim()) return '<div class="cs-ann-gap"></div>';
     if (heading(line)) return `<div class="cs-ann-head">${escapeHtml(line.replace(FULL_COMMENT, ''))}</div>`;
-    return `<div class="cs-ann-row"><code class="cb-ln">${placeholders(lit[at++])}</code><span>${escapeHtml(parts[index].note)}</span></div>`;
+    return `<div class="cs-ann-row"><code class="cb-ln">${placeholders(lit[at++])}</code> <span>${escapeHtml(parts[index].note)}</span></div>`;
   });
   return `<div class="cs-ann" data-lang="${escapeHtml(block.lang)}"><button type="button" class="cb-copy" aria-label="${escapeHtml(T('Copy code'))}">${escapeHtml(T('Copy'))}</button>${rows.join('')}</div>`;
 }
@@ -686,7 +686,7 @@ function blockHtml(block, place, href = '', T = text => text) {
   const group = TYPES[block.type] ? TYPES[block.type].group : 'know';
   const style = place ? ` style="grid-column:${place.col} / span ${place.span};grid-row:${place.row} / span ${place.rows}"` : '';
   const wide = place && place.span > 1 ? ' cs-wide' : '';
-  return `<section class="cs-block cs-g-${group} cs-t-${block.type}${wide}" id="${block.id}"${style}><h2 class="cs-bar"><span>${placeholders(inline(block.title))}</span><a class="cs-anchor" href="${href}#${block.id}" aria-label="Link to this block">#</a></h2><div class="cs-bb">${blockBody(block, T)}</div></section>`;
+  return `<section class="cs-block cs-g-${group} cs-t-${block.type}${wide}" id="${block.id}"${style}><h2 class="cs-bar"><span>${placeholders(inline(block.title))}</span><a class="cs-anchor" href="${href}#${block.id}" aria-label="Enlace a este bloque">#</a></h2><div class="cs-bb">${blockBody(block, T)}</div></section>`;
 }
 
 function textLength(html) {
@@ -847,7 +847,7 @@ function posterMain(topic, year, neighbours, T = text => text) {
   }).join('');
   const pager = [neighbours.previous && `<a href="${neighbours.previous.href}" rel="prev">← ${escapeHtml(T(neighbours.previous.title))}</a>`, `<a href="${BASE}">Todas las hojas de referencia</a>`, neighbours.next && `<a href="${neighbours.next.href}" rel="next">${escapeHtml(T(neighbours.next.title))} →</a>`].filter(Boolean).join('');
   const headHtml = `<header class="cs-poster-head"><div class="cs-title-block"><span class="cs-code" aria-hidden="true">${escapeHtml(topic.code)}</span><div><p class="cs-kicker"><a href="${BASE}">Hojas de referencia</a></p><h1>${escapeHtml(topic.title)}</h1><p class="cs-sub">${placeholders(inline(topic.subtitle))}</p></div></div><div class="cs-head-side">${legendHtml(topic, T)}<p class="cs-actions"><button type="button" class="cs-print" data-print>Imprimir</button>${topic.explainer ? `<a href="/${escapeHtml(topic.explainer.replace(/\.html$/, ''))}">Máquina interactiva</a>` : ''}<a href="${REPO}/blob/main/${TOPIC_DIR}/${topic.id}.md">Fuente</a></p></div></header>`;
-  const foot = `<footer class="cs-foot"><p class="cs-covers"><span>Cubre</span>${sources}</p><nav class="cs-pager" aria-label="Cheat sheet navigation">${pager}</nav><p class="cs-stamp"><span>aiengineeringfromscratch.com${BASE}/${topic.id}</span><span>${copyLine(year, T)}</span><span>source ${topic.hash}</span></p></footer>`;
+  const foot = `<footer class="cs-foot"><p class="cs-covers"><span>Cubre</span>${sources}</p><nav class="cs-pager" aria-label="Navegación de hojas de referencia">${pager}</nav><p class="cs-stamp"><span>aiengineeringfromscratch.com${BASE}/${topic.id}</span><span>${copyLine(year, T)}</span><span>Fuente: ${topic.hash}</span></p></footer>`;
   return `<main id="main" class="cs-page cs-poster">${headHtml}${cols}${foot}</main>`;
 }
 
@@ -863,10 +863,10 @@ function tileHtml(topic, T) {
 }
 
 function indexMain(topics, year, phases, T) {
-  const search = `<div class="cs-search" role="search"><label for="cs-q" class="cs-kicker">${T('Search topics, tasks, commands and terms')}</label><input id="cs-q" type="search" autocomplete="off" spellcheck="false" placeholder="mem fraction, causal mask, budget" data-index="${BASE}/search.json"><p class="cs-search-count" aria-live="polite"></p><ol class="cs-results" hidden></ol></div>`;
+  const search = `<div class="cs-search" role="search"><label for="cs-q" class="cs-kicker">${T('Search topics, tasks, commands and terms')}</label><input id="cs-q" type="search" autocomplete="off" spellcheck="false" placeholder="fracción de memoria, máscara causal, presupuesto" data-index="${BASE}/search.json"><p class="cs-search-count" aria-live="polite"></p><ol class="cs-results" hidden></ol></div>`;
   const tracks = TRACKS.map(([slug, label]) => ({ slug, label, topics: topics.filter(topic => topic.track === slug).sort((a, b) => a.title.localeCompare(b.title)) })).filter(track => track.topics.length);
   const kinds = Object.keys(KIND_LABELS).map(kind => [kind, topics.filter(topic => topic.kind === kind).length]).filter(([, count]) => count);
-  const filters = `<div class="cs-filters"><div class="cs-filter-kinds" role="group" aria-label="Show one kind of sheet"><button type="button" data-kind="" aria-pressed="true">${T('All')} <span>${topics.length}</span></button>${kinds.map(([kind, count]) => `<button type="button" data-kind="${kind}" aria-pressed="false">${T(KIND_LABELS[kind])} <span>${count}</span></button>`).join('')}</div><nav class="cs-track-nav" aria-label="Tracks">${tracks.map(track => `<a href="${BASE}#t-${track.slug}">${escapeHtml(T(track.label))} <span>${track.topics.length}</span></a>`).join('')}</nav><p class="cs-filter-count" aria-live="polite"></p></div>`;
+  const filters = `<div class="cs-filters"><div class="cs-filter-kinds" role="group" aria-label="Mostrar un tipo de hoja"><button type="button" data-kind="" aria-pressed="true">${T('All')} <span>${topics.length}</span></button>${kinds.map(([kind, count]) => `<button type="button" data-kind="${kind}" aria-pressed="false">${T(KIND_LABELS[kind])} <span>${count}</span></button>`).join('')}</div><nav class="cs-track-nav" aria-label="Rutas">${tracks.map(track => `<a href="${BASE}#t-${track.slug}">${escapeHtml(T(track.label))} <span>${track.topics.length}</span></a>`).join('')}</nav><p class="cs-filter-count" aria-live="polite"></p></div>`;
   const sections = tracks.map(track => `<section class="cs-index-section cs-track" id="t-${track.slug}" aria-labelledby="h-${track.slug}"><h2 id="h-${track.slug}">${escapeHtml(T(track.label))} <span class="cs-count">${track.topics.length}</span></h2><ol class="cs-tiles">${track.topics.map(topic => tileHtml(topic, T)).join('')}</ol></section>`).join('');
   const byPhase = phases.filter(phase => phase.topics.length).map(phase => `<li id="p-${phase.slug}"><a href="/phase/${phase.slug}">${escapeHtml(T(phase.label))}</a><span>${phase.topics.map(topic => `<a href="${topic.href}">${escapeHtml(T(topic.title))}</a>`).join(', ')}</span></li>`).join('');
   const head = `<header class="cs-index-head"><p class="cs-kicker">AI Engineering from Scratch</p><h1>${T('Cheat sheets')}</h1><p class="cs-sub">${T(`${topics.length} posters. Each poster holds the tasks, commands, code, diagrams, defaults and fixes that you use while you work. Every fact comes from a lesson, a manual or a project of this course.`)}</p>${search}${filters}</header>`;
@@ -907,7 +907,7 @@ ${assets.head}
 <script>${THEME_SCRIPT}</script>
 </head>
 <body class="${bodyClass}" style="--h:${hue}">
-<a href="${href}#main" class="skip-link">Skip to content</a>
+<a href="${href}#main" class="skip-link">Saltar al contenido</a>
 ${SITE_HEADER}
 ${main}
 ${assets.body}
@@ -1070,24 +1070,23 @@ function buildCheatsheets({ root = REPO_ROOT, siteDir = __dirname, edition } = {
   const assets = { head: versionHtml(HEAD_ASSETS, siteDir), body: versionHtml(BODY_ASSETS, siteDir) };
   const date = edition || editionDate(root);
   const year = date.slice(0, 4);
-  const map = coverage(topics, root);
+  const posters = topics.map(topic => ({ ...topic, title: T(topic.title), subtitle: T(plain(topic.subtitle)) }));
+  const map = coverage(posters, root);
   const phases = phaseList(root, map);
   const pages = [{
     file: 'index.html',
     href: BASE,
-    html: shell({ title: 'Cheat sheets - AI Engineering from Scratch', description: 'Printable cheat sheets: tasks, commands, annotated code, diagrams, defaults and fixes for each topic of AI Engineering from Scratch.', href: BASE, card: 'page/home', main: indexMain(topics, year, phases, T), bodyClass: 'cs-body' }, assets),
+    html: shell({ title: 'Hojas de referencia - AI Engineering from Scratch', description: 'Hojas de referencia para imprimir con tareas, comandos, código comentado, diagramas, valores predeterminados y soluciones.', href: BASE, card: 'page/home', main: indexMain(topics, year, phases, T), bodyClass: 'cs-body' }, assets),
   }];
-  topics.forEach((topic, index) => {
-    const neighbours = { previous: topics[index - 1], next: topics[index + 1] };
-    // ES overlay for visible titles only (checks and search stay on canonical EN).
-    const esTopic = { ...topic, title: T(topic.title), subtitle: T(plain(topic.subtitle)) };
+  posters.forEach((topic, index) => {
+    const neighbours = { previous: posters[index - 1], next: posters[index + 1] };
     pages.push({
       file: `${topic.id}.html`,
       href: topic.href,
-      html: shell({ title: `${esTopic.title} cheat sheet - AI Engineering from Scratch`, description: `${esTopic.title} cheat sheet. ${plain(esTopic.subtitle)}`, href: topic.href, card: 'page/home', main: posterMain(esTopic, year, neighbours, T), bodyClass: 'cs-body', hue: topic.hue }, assets),
+      html: shell({ title: `${topic.title} - Hoja de referencia - AI Engineering from Scratch`, description: `${topic.title}. ${plain(topic.subtitle)}`, href: topic.href, card: 'page/home', main: posterMain(topic, year, neighbours, T), bodyClass: 'cs-body', hue: topic.hue }, assets),
     });
   });
-  return { topics, pages, date, map, search: JSON.stringify(searchIndex(topics)) };
+  return { topics: posters, pages, date, map, search: JSON.stringify(searchIndex(posters)), T };
 }
 
 function readSources(sources, root, cache) {
@@ -1345,17 +1344,18 @@ function writeCheatsheets({ root = REPO_ROOT, siteDir = __dirname, edition } = {
 
 function printHtml(built) {
   const year = built.date.slice(0, 4);
-  const cover = `<section class="cs-cover"><div class="cs-cover-stamp"><span>AI Engineering from Scratch · Cheat sheets</span><span class="cs-cover-copy">${copyLine(year)}</span></div><h1>Cheat sheets</h1><p class="cs-sub">${built.topics.length} topic posters: tasks, commands, annotated code, diagrams, defaults and fixes.</p><ol class="cs-cover-list">${built.topics.map(topic => `<li style="--h:${topic.hue}"><span class="cs-code">${escapeHtml(topic.code)}</span>${escapeHtml(topic.title)}</li>`).join('')}</ol><div class="cs-cover-edition"><p>Edition ${escapeHtml(built.date)}. The newest edition is at the link below.</p><p><a href="${ORIGIN}${BASE}">aiengineeringfromscratch.com${BASE}</a> · <a href="${REPO}">source on GitHub</a></p></div></section>`;
-  const posters = built.topics.map((topic, index) => `<section class="cs-print-topic" style="--h:${topic.hue}">${posterMain(topic, year, { previous: built.topics[index - 1], next: built.topics[index + 1] })}</section>`).join('');
-  const colophon = `<section class="cs-colophon"><p class="cs-kicker">About this edition</p><p>Cheat sheets, edition ${escapeHtml(built.date)}, by ${AUTHOR}. They are part of AI Engineering from Scratch, an open source course at <a href="${ORIGIN}">aiengineeringfromscratch.com</a>. The newest edition is always at <a href="${ORIGIN}${BASE}">aiengineeringfromscratch.com${BASE}</a>.</p><p>Each poster comes from one file in the <code>cheatsheets/</code> folder of the repository. Each block names the lessons and manual sections that hold its facts. The build checks that each flag, function name and default in a block appears in those files.</p><p>${copyLine(year)}. You can copy and share these sheets. Keep this page and the copyright line with them. Report an error at <a href="${ISSUES_URL}">${ISSUES_URL.replace('https://', '')}</a>.</p></section>`;
+  const { T } = built;
+  const cover = `<section class="cs-cover"><div class="cs-cover-stamp"><span>AI Engineering from Scratch · Hojas de referencia</span><span class="cs-cover-copy">${copyLine(year, T)}</span></div><h1>Hojas de referencia</h1><p class="cs-sub">${built.topics.length} fichas con tareas, comandos, código comentado, diagramas, valores predeterminados y soluciones.</p><ol class="cs-cover-list">${built.topics.map(topic => `<li style="--h:${topic.hue}"><span class="cs-code">${escapeHtml(topic.code)}</span>${escapeHtml(topic.title)}</li>`).join('')}</ol><div class="cs-cover-edition"><p>Edición del ${escapeHtml(built.date)}. Consulta la versión más reciente en el siguiente enlace.</p><p><a href="${ORIGIN}${BASE}">aiengineeringfromscratch.com${BASE}</a> · <a href="${REPO}">Fuente en GitHub</a></p></div></section>`;
+  const posters = built.topics.map((topic, index) => `<section class="cs-print-topic" style="--h:${topic.hue}">${posterMain(topic, year, { previous: built.topics[index - 1], next: built.topics[index + 1] }, T)}</section>`).join('');
+  const colophon = `<section class="cs-colophon"><p class="cs-kicker">Acerca de esta edición</p><p>Hojas de referencia de ${AUTHOR}, edición del ${escapeHtml(built.date)}. Forman parte de AI Engineering from Scratch, un curso de código abierto disponible en <a href="${ORIGIN}">aiengineeringfromscratch.com</a>. Consulta la edición más reciente en <a href="${ORIGIN}${BASE}">aiengineeringfromscratch.com${BASE}</a>.</p><p>Cada ficha procede de un archivo de la carpeta <code>cheatsheets/</code> del repositorio. Cada bloque indica las lecciones y secciones de los manuales que lo respaldan. Al generar las fichas, se comprueba que las opciones, los nombres de funciones y los valores predeterminados aparezcan en esas fuentes.</p><p>${copyLine(year, T)}. Puedes copiar y compartir estas fichas. Conserva esta página y el aviso de derechos de autor. Informa de los errores en <a href="${ISSUES_URL}">${ISSUES_URL.replace('https://', '')}</a>.</p></section>`;
   return `<!DOCTYPE html>
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<title>Cheat sheets - AI Engineering from Scratch</title>
+<title>Hojas de referencia - AI Engineering from Scratch</title>
 <meta name="author" content="${AUTHOR}">
-<meta name="subject" content="Cheat sheets for AI Engineering from Scratch, edition ${escapeHtml(built.date)}">
-<meta name="keywords" content="AI engineering, cheat sheet, LLM serving, agents, transformers">
+<meta name="subject" content="Hojas de referencia de AI Engineering from Scratch, edición ${escapeHtml(built.date)}">
+<meta name="keywords" content="ingeniería de IA, hojas de referencia, servicio de LLM, agentes, transformers">
 <link href="${FONT_LINK}" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="cheatsheets.css">
@@ -1447,7 +1447,8 @@ async function main(argv) {
     return 0;
   }
   if (flag('--check')) {
-    const invalid = topicErrors(loadTopics());
+    const sourceTopics = loadTopics();
+    const invalid = topicErrors(sourceTopics);
     if (invalid.length) {
       for (const problem of invalid) console.error(`  ${problem}`);
       return 1;
@@ -1470,7 +1471,9 @@ async function main(argv) {
     if (new Set(codes).size !== codes.length) problems.push('two topics share a code');
     for (const item of checkLinks(first)) problems.push(`broken link on ${item.page}: ${item.href}`);
     const map = topicMap.loadTopicMap(REPO_ROOT);
-    problems.push(...topicMap.mapProblems(map, first.topics, REPO_ROOT));
+    // The topic map identifies source files by their canonical titles, before localization.
+    problems.push(...topicMap.mapProblems(map, sourceTopics, REPO_ROOT));
+    problems.push(...topicMap.mapProblems(map, enTopics, REPO_ROOT));
     // Evidence files index blocks by their canonical English titles; the Spanish
     // render may rename blocks, so validate evidence against the EN paragraphs.
     const evidence = evidenceCheck.checkEvidence(map, first.topics.map(topic => enById.get(topic.id) || topic), REPO_ROOT);

@@ -1,81 +1,81 @@
 ---
 name: skill-classification-baseline
-description: Establish a strong classification baseline before reaching for complex models
+description: Establece una línea base sólida de clasificación antes de recurrir a modelos complejos
 version: 1.0.0
 phase: 2
 lesson: 3
 tags: [classification, logistic-regression, baseline, preprocessing]
 ---
 
-# Classification Baseline Guide
+# Guía de línea base de clasificación
 
-Before trying complex models, establish a baseline with logistic regression. It trains in seconds, produces probabilities, and is fully interpretable. A surprising number of real-world problems never need anything fancier.
+Antes de probar modelos complejos, establece una línea base con regresión logística. Entrena en segundos, produce probabilidades y es totalmente interpretable. Un número sorprendente de problemas del mundo real nunca necesita nada más sofisticado.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. Is the decision boundary likely linear?
-   - Yes: logistic regression will probably be sufficient
-   - No: you still want it as a baseline to measure improvement
+1. ¿La frontera de decisión es probablemente lineal?
+   - Sí: la regresión logística probablemente bastará
+   - No: aun así la quieres como línea base para medir la mejora
 
-2. How many features do you have?
-   - Under 50: standard logistic regression works fine
-   - 50 to 10,000: add L2 regularization (Ridge)
-   - Over 10,000 (e.g., TF-IDF text features): use L1 regularization (Lasso) or LinearSVC
+2. ¿Cuántas características tienes?
+   - Menos de 50: la regresión logística estándar funciona bien
+   - De 50 a 10.000: añade regularización L2 (Ridge)
+   - Más de 10.000 (p. ej. características TF-IDF de texto): usa regularización L1 (Lasso) o LinearSVC
 
-3. Is the dataset imbalanced?
-   - Under 5:1 ratio: probably fine without adjustment
-   - 5:1 to 50:1: use `class_weight="balanced"` in sklearn
-   - Over 50:1: combine class weighting with appropriate metric (precision, recall, or F1)
+3. ¿El conjunto de datos está desequilibrado?
+   - Proporción inferior a 5:1: probablemente bien sin ajuste
+   - De 5:1 a 50:1: usa `class_weight="balanced"` en sklearn
+   - Más de 50:1: combina el peso de clases con una métrica adecuada (precisión, recall o F1)
 
-4. Are features on different scales?
-   - Always standardize before logistic regression. It uses gradient-based optimization, and unscaled features slow convergence or distort the decision boundary.
+4. ¿Las características están en escalas distintas?
+   - Estandariza siempre antes de la regresión logística. Usa optimización por gradiente, y las características sin escalar ralentizan la convergencia o distorsionan la frontera de decisión.
 
-5. Are there missing values?
-   - Impute before fitting. Logistic regression cannot handle NaNs.
-   - Use median imputation for numeric columns, mode for categorical.
+5. ¿Hay valores faltantes?
+   - Imputa antes de ajustar. La regresión logística no puede manejar NaN.
+   - Usa imputación por mediana en columnas numéricas, por moda en categóricas.
 
-## When logistic regression is good enough
+## Cuándo la regresión logística es suficiente
 
-- Binary classification with mostly linear feature relationships
-- You need probability outputs (not just class labels)
-- Interpretability is required (coefficients indicate feature importance direction and relative magnitude after standardization)
-- Training data is small (hundreds to low thousands of samples)
-- You need a fast model for real-time serving (single dot product at inference)
-- Regulatory or compliance requirements demand explainability
+- Clasificación binaria con relaciones entre características mayoritariamente lineales
+- Necesitas salidas de probabilidad (no solo etiquetas de clase)
+- Se exige interpretabilidad (los coeficientes indican la dirección y la magnitud relativa de la importancia de cada característica tras estandarizar)
+- Los datos de entrenamiento son pequeños (de cientos a pocos miles de muestras)
+- Necesitas un modelo rápido para servicio en tiempo real (un solo producto punto en inferencia)
+- Los requisitos normativos o de cumplimiento exigen explicabilidad
 
-## When to upgrade
+## Cuándo mejorar
 
-- Accuracy plateaus well below the target and you have tried feature engineering
-- The relationship between features and target is clearly nonlinear (check residual plots)
-- You have large tabular data (10k+ rows): try gradient boosting (XGBoost or LightGBM)
-- Features have complex interactions that polynomial features cannot capture
-- You have image, text, or sequential data: logistic regression on raw inputs will not work
+- La exactitud se estanca muy por debajo del objetivo y ya probaste la ingeniería de características
+- La relación entre características y objetivo es claramente no lineal (revisa los gráficos de residuos)
+- Tienes datos tabulares grandes (10k+ filas): prueba gradient boosting (XGBoost o LightGBM)
+- Las características tienen interacciones complejas que las características polinómicas no captan
+- Tienes imágenes, texto o datos secuenciales: la regresión logística sobre entradas crudas no funcionará
 
-## Preprocessing steps for a classification baseline
+## Pasos de preprocesamiento para una línea base de clasificación
 
-1. **Train/test split** first, before any preprocessing. This prevents data leakage.
-2. **Handle missing values**: median impute numeric, mode impute categorical.
-3. **Encode categoricals**: one-hot for low cardinality (under 10 values), target encoding for higher. Fit target encoding only on training folds (use out-of-fold encoding to prevent leakage).
-4. **Scale numerics**: StandardScaler (zero mean, unit variance). Fit on train, transform both.
-5. **Fit logistic regression** with `C=1.0` (default regularization).
-6. **Evaluate**: confusion matrix, precision, recall, F1. Not just accuracy.
-7. **Tune threshold**: default 0.5 is rarely optimal. Sweep 0.1 to 0.9 and pick the threshold that matches your precision/recall priority.
+1. **Divide en entrenamiento/prueba** primero, antes de cualquier preprocesamiento. Esto evita la fuga de datos.
+2. **Gestiona los valores faltantes**: imputa con la mediana en numéricas, con la moda en categóricas.
+3. **Codifica las categóricas**: one-hot para baja cardinalidad (menos de 10 valores), codificación de objetivo para cardinalidad mayor. Ajusta la codificación de objetivo solo en los folds de entrenamiento (usa codificación fuera de fold para evitar fuga).
+4. **Escala las numéricas**: StandardScaler (media cero, varianza unitaria). Ajusta en entrenamiento y transforma ambos.
+5. **Ajusta la regresión logística** con `C=1.0` (regularización por defecto).
+6. **Evalúa**: matriz de confusión, precisión, recall, F1. No solo exactitud.
+7. **Ajusta el umbral**: el 0.5 por defecto rara vez es óptimo. Barre de 0.1 a 0.9 y elige el umbral que encaje con tu prioridad de precisión/recall.
 
-## Common mistakes
+## Errores comunes
 
-- Evaluating only accuracy on imbalanced data (a model predicting the majority class scores high but is useless)
-- Forgetting to scale features (logistic regression with unscaled features trains slowly and converges to a worse solution)
-- Using the test set to tune the decision threshold (use validation or cross-validation)
-- Skipping the baseline and jumping straight to XGBoost (you lose interpretability and have no reference point)
-- Not checking for multicollinearity (highly correlated features inflate coefficient variance)
+- Evaluar solo la exactitud con datos desequilibrados (un modelo que predice la clase mayoritaria puntúa alto pero es inútil)
+- Olvidar escalar las características (la regresión logística con características sin escalar entrena despacio y converge a una solución peor)
+- Usar el conjunto de prueba para ajustar el umbral de decisión (usa validación o validación cruzada)
+- Saltarte la línea base e ir directo a XGBoost (pierdes interpretabilidad y te quedas sin punto de referencia)
+- No comprobar la multicolinealidad (las características muy correlacionadas inflan la varianza de los coeficientes)
 
-## Quick reference
+## Referencia rápida
 
-| Scenario | Model | Regularization | Key setting |
+| Escenario | Modelo | Regularización | Ajuste clave |
 |----------|-------|---------------|-------------|
-| Few features, interpretable | LogisticRegression | L2 (default) | C=1.0 |
-| Many features, some irrelevant | LogisticRegression | L1 | penalty="l1", solver="saga" |
-| High-dim sparse (text) | SGDClassifier | L1 or ElasticNet | loss="log_loss" |
-| Imbalanced classes | LogisticRegression | L2 | class_weight="balanced" |
-| Need probabilities | LogisticRegression | L2 | predict_proba() |
-| Need class labels only | LinearSVC | L2 | Faster than LR for large data |
+| Pocas características, interpretable | LogisticRegression | L2 (por defecto) | C=1.0 |
+| Muchas características, algunas irrelevantes | LogisticRegression | L1 | penalty="l1", solver="saga" |
+| Disperso de alta dimensión (texto) | SGDClassifier | L1 o ElasticNet | loss="log_loss" |
+| Clases desequilibradas | LogisticRegression | L2 | class_weight="balanced" |
+| Necesitas probabilidades | LogisticRegression | L2 | predict_proba() |
+| Solo necesitas etiquetas de clase | LinearSVC | L2 | Más rápido que LR para datos grandes |

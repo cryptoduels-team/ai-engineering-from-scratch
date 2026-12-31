@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 4: Export an accessible visual storyboard and data receipt. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 4: Exporta un guion visual accesible y un recibo de datos. Consulta la lección de la etapa y API.md.

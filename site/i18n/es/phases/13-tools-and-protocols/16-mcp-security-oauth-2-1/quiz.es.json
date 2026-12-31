@@ -1,6 +1,6 @@
 {
   "lesson": "16-mcp-security-oauth-2-1",
-  "title": "MCP Authorization: CIMD, Issuer Binding, PKCE, and Step-Up",
+  "title": "Autorización MCP: CIMD, vinculación al emisor, PKCE y step-up",
   "questions": [
     {
       "stage": "pre",

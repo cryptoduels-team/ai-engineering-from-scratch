@@ -16,11 +16,11 @@ related: [multi-agent/the-retry-storm, multi-agent/a-number-that-never-existed]
 updated: 2026-11-03
 ---
 
-Un producto multi-agent lleva dos trimestres en producción. Los fallos llegan como un stream de tickets sin relación y nada se arregla sistemáticamente. Diseña la auditoría que convierte el stream en una lista rankeada de arreglos, y di qué clase de fallo ponderarías más pesadamente aunque no sea la más frecuente.
+Un producto multi-agent lleva dos trimestres en producción. Los fallos llegan como un flujo de tickets sin relación y nada se arregla sistemáticamente. Diseña la auditoría que convierte el flujo en una lista ordenada de arreglos, y di qué clase de fallo ponderarías más pesadamente aunque no sea la más frecuente.
 
 ## Respuesta corta
 
-Muestrea unos 1000 execution traces reales cada trimestre, categoriza cada fallo en las tres categorías raíz de la taxonomía publicada y los cinco patrones de groupthink, computa la tasa de fallo por categoría, rankea las mitigaciones por cuántos fallos removería cada una, y comprométete con dos o tres para el trimestre. Pondera más pesadamente los verification gaps aunque fueran la categoría más pequeña por conteo, porque son silenciosos: una salida equivocada plausible no produce excepción, ni alerta, ni ticket hasta que un humano lo nota.
+Muestrea unos 1000 execution traces reales cada trimestre, categoriza cada fallo en las tres categorías raíz de la taxonomía publicada y los cinco patrones de groupthink, computa la tasa de fallo por categoría, ordena las mitigaciones por cuántos fallos removería cada una, y comprométete con dos o tres para el trimestre. Pondera más pesadamente los verification gaps aunque fueran la categoría más pequeña por conteo, porque son silenciosos: una salida equivocada plausible no produce excepción, ni alerta, ni ticket hasta que un humano lo nota.
 
 ## Respuesta completa
 
@@ -41,7 +41,7 @@ Junto a ellas están los cinco patrones de groupthink: monocultura, conformidad,
 1. **Muestrea.** Saca unos 1000 traces reales, estratificados por tipo de tarea, no los que produjeron tickets.
 2. **Categoriza.** Mapea cada fallo a una categoría raíz y a cualquier patrón de groupthink. Dos revisores por trace hasta que las categorías se estabilicen.
 3. **Computa.** Tasa de fallo por categoría para tu sistema. Las porciones publicadas son un prior, no tu número.
-4. **Rankea.** Para cada mitigación candidata, cuenta los fallos que habría removido.
+4. **Ordena.** Para cada mitigación candidata, cuenta los fallos que habría removido.
 5. **Compromete.** Dos o tres mitigaciones para el trimestre, cada una con un dueño y una fecha de re-auditoría.
 
 La disciplina importa más que las elecciones. Sin la auditoría, los fallos se funden en el ruido.
@@ -55,7 +55,7 @@ La disciplina importa más que las elecciones. Sin la auditoría, los fallos se 
 
 ### Por qué los verification gaps pesan más
 
-Un fallo ruidoso, un crash o un timeout, es barato de detectar. Un fallo de correctitud silencioso no se encuentra en logs de excepciones. Por eso los verification gaps son la categoría más cara por fallo. Invierte en revisión humana por muestreo, un golden dataset pequeño auditado a mano corrido semanalmente, y cross-checks entre agents en salidas importantes.
+Un fallo ruidoso, un crash o un tiempo de espera, es barato de detectar. Un fallo de correctitud silencioso no se encuentra en registros de excepciones. Por eso los verification gaps son la categoría más cara por fallo. Invierte en revisión humana por muestreo, un golden dataset pequeño auditado a mano corrido semanalmente, y cross-checks entre agents en salidas importantes.
 
 ### Atrapa fallos lentos antes de la auditoría
 
@@ -75,7 +75,7 @@ Fija un presupuesto de fallos por categoría, un objetivo explícito para la tas
 ## Respuestas incorrectas
 
 - "Arregla primero la categoría más frecuente." La frecuencia no es costo, y los verification gaps silenciosos cuestan más por fallo que los problemas de especificación ruidosos.
-- "Audita una vez al año, cuando el sistema esté estable." Las categorías se mueven a medida que el sistema crece, y un año de fallos sin rankear es el stream con el que empezaste.
+- "Audita una vez al año, cuando el sistema esté estable." Las categorías se mueven a medida que el sistema crece, y un año de fallos sin rankear es el flujo con el que empezaste.
 - "Agrega más agents para que se revisen entre sí." Los agents que comparten un modelo comparten sus puntos ciegos, y la revisión que importa es un verifier independiente con su propio acceso a fuentes.
 
 ## Enseñado en

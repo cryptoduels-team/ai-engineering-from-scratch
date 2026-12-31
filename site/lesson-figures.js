@@ -90,6 +90,8 @@
   }
   function fmtInt(n) { return n.toLocaleString('en-US'); }
   function fmtSeq(n) { return n >= 1024 ? (n / 1024) + 'K' : String(n); }
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   var MOTION = {
     feedback: '180ms',
@@ -164,7 +166,8 @@
   }
 
   function formattedValue(state, key, fmt) {
-    return fmt ? fmt(state[key]) : String(state[key]);
+    // Decimal comma for slider readouts; these strings are display-only.
+    return fmt ? fmt(state[key]) : String(state[key]).replace('.', ',');
   }
 
   function closestFigure(node) {
@@ -394,14 +397,14 @@
     }
     if (!record.control) return;
     if (record.reduced) {
-      record.control.textContent = 'Motion reduced';
+      record.control.textContent = 'Movimiento reducido';
       record.control.disabled = true;
-      record.control.setAttribute('aria-label', 'Animation disabled because reduced motion is enabled');
+      record.control.setAttribute('aria-label', 'Animación desactivada porque está activada la opción de reducir movimiento');
       record.control.setAttribute('aria-pressed', 'true');
     } else {
       record.control.disabled = false;
-      record.control.textContent = record.userPaused ? 'Play animation' : 'Pause animation';
-      record.control.setAttribute('aria-label', record.userPaused ? 'Play explanatory animation' : 'Pause explanatory animation');
+      record.control.textContent = record.userPaused ? 'Reproducir animación' : 'Pausar animación';
+      record.control.setAttribute('aria-label', record.userPaused ? 'Reproducir la animación explicativa' : 'Pausar la animación explicativa');
       record.control.setAttribute('aria-pressed', record.userPaused ? 'true' : 'false');
     }
   }
@@ -409,7 +412,7 @@
   function toolbar(host) {
     var record = hostRecord(host);
     if (record.tools) return record.tools;
-    var tools = el('div', { class: 'lf-tools', role: 'group', 'aria-label': 'Figure controls' });
+    var tools = el('div', { class: 'lf-tools', role: 'group', 'aria-label': 'Controles de la figura' });
     host.insertBefore(tools, host.firstChild || null);
     record.tools = tools;
     registerDisposer(host, function () {
@@ -481,8 +484,8 @@
       class: 'lf-motion-toggle lf-expand',
       type: 'button',
       'aria-expanded': 'false',
-      'aria-label': 'Open the figure in full screen'
-    }, ['Expand']);
+      'aria-label': 'Abre la figura en pantalla completa'
+    }, ['Ampliar']);
     var root = document.documentElement;
     var pageOverflow = '';
     var hostLabel = null;
@@ -501,14 +504,14 @@
       if (record.expanded === open) return;
       record.expanded = open;
       host.classList.toggle('lf-expanded', open);
-      button.textContent = open ? 'Close' : 'Expand';
+      button.textContent = open ? 'Cerrar' : 'Ampliar';
       button.setAttribute('aria-expanded', open ? 'true' : 'false');
-      button.setAttribute('aria-label', open ? 'Close the full screen figure' : 'Open the figure in full screen');
+      button.setAttribute('aria-label', open ? 'Cierra la figura en pantalla completa' : 'Abre la figura en pantalla completa');
       if (open) {
         hostLabel = host.getAttribute('aria-label');
         host.setAttribute('role', 'dialog');
         host.setAttribute('aria-modal', 'true');
-        if (!hostLabel) host.setAttribute('aria-label', textFrom(host, '.lf-label', 'Lesson figure'));
+        if (!hostLabel) host.setAttribute('aria-label', textFrom(host, '.lf-label', 'Figura de la lección'));
         pageOverflow = root.style.overflow;
         root.style.overflow = 'hidden';
         document.addEventListener('keydown', onKey);
@@ -549,13 +552,13 @@
     var control = el('button', {
       class: 'lf-motion-toggle',
       type: 'button',
-      'aria-label': 'Pause explanatory animation',
+      'aria-label': 'Pausar la animación explicativa',
       'aria-pressed': 'false'
-    }, ['Pause animation']);
+    }, ['Pausar animación']);
     control.addEventListener('click', function () {
       record.userPaused = !record.userPaused;
       if (!record.userPaused) record.scrubTime = null;
-      control.setAttribute('aria-label', record.userPaused ? 'Play explanatory animation' : 'Pause explanatory animation');
+      control.setAttribute('aria-label', record.userPaused ? 'Reproducir la animación explicativa' : 'Pausar la animación explicativa');
       updateMotionPolicy(host);
     });
     toolbar(host).appendChild(control);
@@ -749,7 +752,7 @@
       max: String(span),
       step: '0.05',
       value: String(prefersReducedMotion() ? Math.min(staticTime, span) : 0),
-      'aria-label': 'Step through the animation, in seconds'
+      'aria-label': 'Avanza por la animación, en segundos'
     });
     function onScrub() {
       smilRecord.scrubTime = Number(scrub.value);
@@ -758,15 +761,15 @@
       updateMotionPolicy(host);
     }
     scrub.addEventListener('input', onScrub);
-    toolbar(host).appendChild(el('label', { class: 'lf-scrub' }, [el('span', {}, ['Step']), scrub]));
+    toolbar(host).appendChild(el('label', { class: 'lf-scrub' }, [el('span', {}, ['Paso']), scrub]));
     registerDisposer(host, function () { scrub.removeEventListener('input', onScrub); });
     updateMotionPolicy(host);
     if (hasFinite) {
       var replayControl = el('button', {
         class: 'lf-motion-toggle lf-replay',
         type: 'button',
-        'aria-label': 'Replay explanatory animation'
-      }, ['Replay animation']);
+        'aria-label': 'Repite la animación explicativa'
+      }, ['Repetir animación']);
       replayControl.addEventListener('click', replay);
       var record = hostRecord(host);
       toolbar(host).insertBefore(replayControl, record.control && record.control.nextSibling ? record.control.nextSibling : null);
@@ -795,9 +798,9 @@
 
   function ensureSvgAccessibility(host) {
     var svgs = host.querySelectorAll ? host.querySelectorAll('svg') : [];
-    var figureName = (host.dataset.figure || 'lesson figure').trim().split(/\s+/)[0].replace(/[-_]+/g, ' ');
+    var figureName = (host.dataset.figure || 'figura de la lección').trim().split(/\s+/)[0].replace(/[-_]+/g, ' ');
     var fallbackTitle = textFrom(host, '.lf-label', figureName);
-    var fallbackDesc = textFrom(host, '.lf-cap', 'Interactive explanation for ' + figureName + '.');
+    var fallbackDesc = textFrom(host, '.lf-cap', 'Explicación interactiva de ' + figureName + '.');
     for (var i = 0; i < svgs.length; i++) {
       var svg = svgs[i];
       var title = directSvgChild(svg, 'title');
@@ -857,7 +860,7 @@
       if (scroller.scrollWidth > scroller.clientWidth + 1 && !scroller.hasAttribute('tabindex')) {
         scroller.setAttribute('tabindex', '0');
         if (!scroller.getAttribute('role')) scroller.setAttribute('role', 'group');
-        if (!scroller.getAttribute('aria-label')) scroller.setAttribute('aria-label', 'Figure, scrolls sideways');
+        if (!scroller.getAttribute('aria-label')) scroller.setAttribute('aria-label', 'Figura, se desplaza en horizontal');
       }
     }
   }
@@ -953,9 +956,9 @@
       var pct = Math.min(100, gib / REF * 100);
       bar.style.transform = 'scaleX(' + (pct / 100) + ')';
       barWrap.classList.toggle('over', gib > REF);
-      meta.textContent = (gib > REF ? '⚠ exceeds ' : '') + Math.round(gib / REF * 100) + '% of one ' + REF + ' GiB GPU';
-      formula.textContent = '2 · ' + state.layers + ' layers · ' + state.kvHeads + ' kv-heads · ' + state.headDim +
-        ' head-dim · ' + fmtInt(state.seq) + ' tokens · ' + state.batch + ' batch · ' + state.dbytes + ' B';
+      meta.textContent = (gib > REF ? '⚠ excede ' : '') + Math.round(gib / REF * 100) + '% de una GPU de ' + REF + ' GiB';
+      formula.textContent = '2 · ' + state.layers + ' capas · ' + state.kvHeads + ' cabezales kv · ' + state.headDim +
+        ' dim. de cabezal · ' + fmtInt(state.seq) + ' tokens · lote ' + state.batch + ' · ' + state.dbytes + ' B';
     };
 
     var dtype = el('select');
@@ -965,18 +968,18 @@
     dtype.addEventListener('change', function () { state.dbytes = Number(dtype.value); state._render(); });
 
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'seq', 'sequence length', 256, 131072, 256, fmtSeq),
-      slider(state, 'batch', 'batch size', 1, 128, 1),
-      slider(state, 'layers', 'layers', 1, 128, 1),
-      slider(state, 'kvHeads', 'kv heads (GQA)', 1, 128, 1),
-      slider(state, 'headDim', 'head dim', 32, 256, 8),
+      slider(state, 'seq', 'longitud de secuencia', 256, 131072, 256, fmtSeq),
+      slider(state, 'batch', 'tamaño de lote', 1, 128, 1),
+      slider(state, 'layers', 'capas', 1, 128, 1),
+      slider(state, 'kvHeads', 'cabezales kv (GQA)', 1, 128, 1),
+      slider(state, 'headDim', 'dim. del cabezal', 32, 256, 8),
       el('div', { class: 'lf-ctrl' }, [el('label', {}, ['dtype']), dtype])
     ]);
 
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['KV-CACHE SIZER']), el('span', {}, ['drag the dimensions'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CALCULADORA DE CACHÉ KV']), el('span', {}, ['arrastra las dimensiones'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The cache holds one key and one value per token, per layer, per kv-head. It grows linearly with sequence length and batch — which is why long context at high batch is what fills the GPU, not the weights.'])
+      el('div', { class: 'lf-cap' }, ['La caché guarda una clave y un valor por token, por capa y por cabezal kv. Crece linealmente con la longitud de secuencia y el lote — por eso el contexto largo con lote alto es lo que llena la GPU, no los pesos.'])
     ]));
     state._render();
   }
@@ -1006,20 +1009,20 @@
       pts.forEach(function (xi, idx) { svg.appendChild(svgEl('circle', { cx: px(xi), cy: py(fx(xi)), r: idx === pts.length - 1 ? '5' : '3', fill: 'var(--blueprint,#3553ff)' })); });
       var last = pts[pts.length - 1];
       var conv = !diverged && Math.abs(last) < 0.05;
-      status.innerHTML = diverged ? 'diverged' : (conv ? 'converged' : 'x = ' + last.toFixed(3));
-      meta.textContent = diverged ? 'lr too large: each step overshoots the minimum and the loss explodes'
-        : 'final loss f(x) = ' + fx(last).toFixed(4) + '  ·  ' + state.steps + ' steps';
-      formula.textContent = 'x ← x − lr · 2x   (loss f(x) = x²,  diverges when lr > 1)';
+      status.innerHTML = diverged ? 'divergió' : (conv ? 'convergió' : 'x = ' + esNum(last.toFixed(3)));
+      meta.textContent = diverged ? 'lr demasiado grande: cada paso se pasa del mínimo y la pérdida explota'
+        : 'pérdida final f(x) = ' + esNum(fx(last).toFixed(4)) + '  ·  ' + state.steps + ' pasos';
+      formula.textContent = 'x ← x − lr · 2x   (pérdida f(x) = x²,  diverge cuando lr > 1)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'lr', 'learning rate', 0.01, 1.2, 0.01),
-      slider(state, 'steps', 'steps', 1, 40, 1),
-      slider(state, 'x0', 'start x', -2.9, 2.9, 0.1)
+      slider(state, 'lr', 'tasa de aprendizaje', 0.01, 1.2, 0.01),
+      slider(state, 'steps', 'pasos', 1, 40, 1),
+      slider(state, 'x0', 'x inicial', -2.9, 2.9, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['GRADIENT DESCENT']), el('span', {}, ['drag the learning rate'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DESCENSO DE GRADIENTE']), el('span', {}, ['arrastra la tasa de aprendizaje'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:12px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each step moves downhill by the gradient times the learning rate. Too small and it crawls; too large and it overshoots and diverges. Training is the search for the rate in between.'])
+      el('div', { class: 'lf-cap' }, ['Cada paso baja por la pendiente siguiendo el gradiente por la tasa de aprendizaje. Muy pequeña arrastra; demasiado grande se pasa y diverge. Entrenar es buscar la tasa intermedia.'])
     ]));
     state._render();
   }
@@ -1027,7 +1030,7 @@
   // ── softmax-temperature: divide the logits, reshape the distribution ───────
   function softmaxTemp(host, cfg) {
     var logits = (cfg && cfg.logits) || [3.1, 2.2, 1.5, 0.8, 0.1];
-    var labels = (cfg && cfg.labels) || ['cat', 'dog', 'fox', 'owl', 'elk'];
+    var labels = (cfg && cfg.labels) || ['gato', 'perro', 'zorro', 'búho', 'alce'];
     var state = { T: 1.0 };
     var rows = el('div', {});
     var meta = el('div', { class: 'lf-meta' });
@@ -1046,14 +1049,14 @@
           el('div', { class: 'lf-bar' }, [bar])
         ]));
       });
-      meta.textContent = 'entropy ' + ent.toFixed(2) + ' bits  ·  ' + (T < 0.6 ? 'sharp / confident' : T > 1.6 ? 'flat / random' : 'balanced');
+      meta.textContent = 'entropía ' + ent.toFixed(2) + ' bits  ·  ' + (T < 0.6 ? 'afilada / confiada' : T > 1.6 ? 'plana / aleatoria' : 'balanceada');
       formula.textContent = 'softmax(zᵢ / T),  T = ' + T.toFixed(2) + '   ·   logits [' + logits.join(', ') + ']';
     };
-    var grid = el('div', {}, [slider(state, 'T', 'temperature', 0.1, 3.0, 0.05)]);
+    var grid = el('div', {}, [slider(state, 'T', 'temperatura', 0.1, 3.0, 0.05)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SOFTMAX TEMPERATURE']), el('span', {}, ['drag T'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TEMPERATURA DEL SOFTMAX']), el('span', {}, ['arrastra T'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Temperature divides the logits before the exponential. Below 1 it sharpens the distribution toward the top token; above 1 it flattens toward uniform. At T→0 it is argmax; at T→∞ it is a coin flip.'])
+      el('div', { class: 'lf-cap' }, ['La temperatura divide los logits antes de la exponencial. Por debajo de 1 afila la distribución hacia el token superior; por encima de 1 la aplana hacia la uniforme. Con T→0 es argmax; con T→∞ es una moneda al aire.'])
     ]));
     state._render();
   }
@@ -1080,15 +1083,15 @@
       svg.appendChild(curve(test, 'var(--blueprint,#3553ff)'));
       svg.appendChild(svgEl('circle', { cx: px(state.d), cy: py(test(state.d)), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       svg.appendChild(svgEl('circle', { cx: px(state.d), cy: py(train(state.d)), r: '4', fill: 'var(--ink-mute,#999)' }));
-      var region = state.d < best - 1 ? 'underfit · high bias' : state.d > best + 1 ? 'overfit · high variance' : 'sweet spot';
-      status.innerHTML = region + ' <small>· degree ' + state.d + '</small>';
-      meta.textContent = 'train err ' + train(state.d).toFixed(2) + '  ·  test err ' + test(state.d).toFixed(2) + '  ·  test min at degree ' + best;
+      var region = state.d < best - 1 ? 'subajuste · sesgo alto' : state.d > best + 1 ? 'sobreajuste · varianza alta' : 'punto óptimo';
+      status.innerHTML = region + ' <small>· grado ' + state.d + '</small>';
+      meta.textContent = 'error de entrenamiento ' + train(state.d).toFixed(2) + '  ·  error de prueba ' + test(state.d).toFixed(2) + '  ·  mínimo de prueba en grado ' + best;
     };
-    var grid = el('div', {}, [slider(state, 'd', 'model complexity (polynomial degree)', 1, DMAX, 1)]);
+    var grid = el('div', {}, [slider(state, 'd', 'complejidad del modelo (grado del polinomio)', 1, DMAX, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BIAS – VARIANCE']), el('span', {}, ['drag complexity'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SESGO – VARIANZA']), el('span', {}, ['arrastra la complejidad'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta])]),
-      el('div', { class: 'lf-cap' }, ['Grey is training error, blue is test error. Simple models miss the signal (high bias); complex models fit the noise (high variance). Test error is their sum, lowest where the two pressures balance.'])
+      el('div', { class: 'lf-cap' }, ['Gris es el error de entrenamiento, azul el error de prueba. Los modelos simples pierden la señal (sesgo alto); los complejos ajustan el ruido (varianza alta). El error de prueba es su suma, mínimo donde las dos presiones se equilibran.'])
     ]));
     state._render();
   }
@@ -1115,17 +1118,17 @@
         ]));
       });
       var shrink = Math.round((1 - norm / norm0) * 100);
-      status.innerHTML = '‖w‖ = ' + norm.toFixed(2) + ' <small>· ' + shrink + '% smaller</small>';
-      meta.textContent = lam < 0.05 ? 'λ ≈ 0: full-strength weights, risk of overfitting'
-        : lam > 5 ? 'λ large: weights crushed toward 0, model underfits'
-          : 'λ shrinks every weight toward zero, trading fit for smoothness';
+      status.innerHTML = '‖w‖ = ' + norm.toFixed(2) + ' <small>· ' + shrink + '% más pequeño</small>';
+      meta.textContent = lam < 0.05 ? 'λ ≈ 0: pesos a plena fuerza, riesgo de sobreajuste'
+        : lam > 5 ? 'λ grande: pesos aplastados hacia 0, el modelo se subajusta'
+          : 'λ reduce cada peso hacia cero, cambiando ajuste por suavidad';
       formula.textContent = 'J(w) + λ‖w‖²   →   wᵢ ≈ wᵢ⁰ / (1 + λ),  λ = ' + lam.toFixed(2);
     };
-    var grid = el('div', {}, [slider(state, 'lam', 'λ  (regularization strength)', 0, 10, 0.1)]);
+    var grid = el('div', {}, [slider(state, 'lam', 'λ  (fuerza de regularización)', 0, 10, 0.1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['L2 REGULARIZATION']), el('span', {}, ['drag λ'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['REGULARIZACIÓN L2']), el('span', {}, ['arrastra λ'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, el('div', { style: 'margin-top:12px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['L2 adds the squared weight norm to the loss. Raising λ pulls every coefficient toward zero, smoothing the model. Too little and it overfits; too much and it forgets the signal.'])
+      el('div', { class: 'lf-cap' }, ['L2 suma la norma al cuadrado de los pesos a la pérdida. Subir λ jala cada coeficiente hacia cero y suaviza el modelo. Poco y se sobreajusta; mucho y olvida la señal.'])
     ]));
     state._render();
   }
@@ -1156,22 +1159,22 @@
       for (i = 0; i <= 160; i++) { var s = N * i / 160; d += (i ? 'L' : 'M') + px(s).toFixed(1) + ' ' + py(lrAt(s, peak), peak).toFixed(1) + ' '; }
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       if (state.sched === 'warmup-cosine') { var wx = px(state.warmup / 100 * N); svg.appendChild(svgEl('line', { x1: wx, y1: PAD, x2: wx, y2: H - PAD, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1', 'stroke-dasharray': '3 3' })); }
-      meta.textContent = 'peak lr ' + peak.toFixed(3) + (state.sched === 'warmup-cosine' ? '  ·  warmup ' + state.warmup + '% of steps' : '') + '  ·  ' + N + ' steps';
-      formula.textContent = { constant: 'lr = peak', step: 'lr = peak · 0.5^⌊step / (N/3)⌋', exponential: 'lr = peak · e^(−3·step/N)', cosine: 'lr = peak · ½(1 + cos(π·step/N))', 'warmup-cosine': 'linear warmup → cosine decay to 0' }[state.sched];
+      meta.textContent = 'lr pico ' + peak.toFixed(3) + (state.sched === 'warmup-cosine' ? '  ·  warmup ' + state.warmup + '% de los pasos' : '') + '  ·  ' + N + ' pasos';
+      formula.textContent = { constant: 'lr = peak', step: 'lr = peak · 0.5^⌊step / (N/3)⌋', exponential: 'lr = peak · e^(−3·step/N)', cosine: 'lr = peak · ½(1 + cos(π·step/N))', 'warmup-cosine': 'warmup lineal → decaimiento cosenoidal a 0' }[state.sched];
     };
     var sel = el('select');
-    [['warmup + cosine', 'warmup-cosine'], ['cosine', 'cosine'], ['step decay', 'step'], ['exponential', 'exponential'], ['constant', 'constant']].forEach(function (o) { sel.appendChild(el('option', { value: o[1] }, [o[0]])); });
+    [['warmup + coseno', 'warmup-cosine'], ['coseno', 'cosine'], ['decaimiento por pasos', 'step'], ['exponencial', 'exponential'], ['constante', 'constant']].forEach(function (o) { sel.appendChild(el('option', { value: o[1] }, [o[0]])); });
     sel.value = state.sched;
     sel.addEventListener('change', function () { state.sched = sel.value; state._render(); });
     var grid = el('div', { class: 'lf-grid' }, [
-      el('div', { class: 'lf-ctrl' }, [el('label', {}, ['schedule']), sel]),
-      slider(state, 'peak', 'peak lr (×10⁻²)', 1, 100, 1),
-      slider(state, 'warmup', 'warmup (% steps)', 0, 30, 1)
+      el('div', { class: 'lf-ctrl' }, [el('label', {}, ['esquema']), sel]),
+      slider(state, 'peak', 'lr pico (×10⁻²)', 1, 100, 1),
+      slider(state, 'warmup', 'warmup (% de pasos)', 0, 30, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LR SCHEDULE']), el('span', {}, ['pick a schedule'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ESQUEMA DE LR']), el('span', {}, ['elige un esquema'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The learning rate rarely stays fixed. A short warmup avoids early instability; cosine or step decay then anneals the rate toward zero so late training settles into a good minimum.'])
+      el('div', { class: 'lf-cap' }, ['La tasa de aprendizaje rara vez se mantiene fija. Un warmup corto evita inestabilidades tempranas; luego el decaimiento cosenoidal o por pasos templla la tasa hacia cero para que el entrenamiento final se asiente en un buen mínimo.'])
     ]));
     state._render();
   }
@@ -1179,7 +1182,7 @@
   // ── sampling-decoder: temperature, then top-k, then top-p, over the logits ─
   function samplingDecoder(host, cfg) {
     var logits = (cfg && cfg.logits) || [4.2, 3.6, 3.1, 2.5, 2.0, 1.4, 0.9, 0.4, -0.2, -0.9];
-    var labels = (cfg && cfg.labels) || ['the', 'a', 'an', 'this', 'that', 'one', 'some', 'my', 'our', 'its'];
+    var labels = (cfg && cfg.labels) || ['el', 'la', 'un', 'este', 'ese', 'uno', 'algunos', 'mi', 'nuestro', 'su'];
     var state = { T: 0.8, k: 5, p: 0.9 };
     var rows = el('div', {});
     var meta = el('div', { class: 'lf-meta' });
@@ -1203,22 +1206,22 @@
         var renorm = on ? probs[i] / kSum : 0;
         var bar = el('i'); bar.style.transform = 'scaleX(' + renorm.toFixed(3) + ')';
         if (!on) bar.style.background = 'var(--rule-soft,#ccc)';
-        var lab = el('label', {}, [labels[i] + (on ? '' : ' ·'), el('b', {}, [on ? (renorm * 100).toFixed(1) + '%' : 'cut'])]);
+        var lab = el('label', {}, [labels[i] + (on ? '' : ' ·'), el('b', {}, [on ? (renorm * 100).toFixed(1) + '%' : 'cortado'])]);
         if (!on) lab.style.opacity = '0.45';
         rows.appendChild(el('div', { class: 'lf-ctrl' }, [lab, el('div', { class: 'lf-bar' }, [bar])]));
       });
-      meta.textContent = kept + ' of ' + probs.length + ' tokens survive  ·  ' + (T < 0.5 ? 'low T: near-greedy' : T > 1.2 ? 'high T: wild' : 'balanced');
-      formula.textContent = 'softmax(z / T) → keep top-' + (state.k === 0 ? '∞' : state.k) + ' → keep smallest set with cumulative ≥ ' + state.p.toFixed(2) + ' → renormalize';
+      meta.textContent = kept + ' de ' + probs.length + ' tokens sobreviven  ·  ' + (T < 0.5 ? 'T baja: casi greedy' : T > 1.2 ? 'T alta: salvaje' : 'balanceado');
+      formula.textContent = 'softmax(z / T) → conserva el top-' + (state.k === 0 ? '∞' : state.k) + ' → conserva el conjunto más pequeño con acumulado ≥ ' + state.p.toFixed(2) + ' → renormaliza';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'T', 'temperature', 0.1, 2.0, 0.05),
-      slider(state, 'k', 'top-k (0 = off)', 0, 10, 1),
-      slider(state, 'p', 'top-p (nucleus)', 0.1, 1.0, 0.05)
+      slider(state, 'T', 'temperatura', 0.1, 2.0, 0.05),
+      slider(state, 'k', 'top-k (0 = desactivado)', 0, 10, 1),
+      slider(state, 'p', 'top-p (núcleo)', 0.1, 1.0, 0.05)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SAMPLING DECODER']), el('span', {}, ['temperature → top-k → top-p'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DECODIFICADOR DE MUESTREO']), el('span', {}, ['temperatura → top-k → top-p'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [rows, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Decoding runs three filters in order. Temperature reshapes the distribution, top-k caps the candidate count, top-p keeps the smallest set covering probability p. What survives is renormalized and sampled from.'])
+      el('div', { class: 'lf-cap' }, ['La decodificación corre tres filtros en orden. La temperatura remodela la distribución, el top-k limita el número de candidatos y el top-p conserva el conjunto más pequeño que cubre la probabilidad p. Lo que sobrevive se renormaliza y se muestrea.'])
     ]));
     state._render();
   }
@@ -1237,21 +1240,21 @@
       var L = 1.69 + 406.4 / Math.pow(N, 0.34) + 410.7 / Math.pow(D, 0.28);
       var C = 6 * N * D;
       var ratio = D / N;
-      num.innerHTML = L.toFixed(3) + ' <small>loss</small>';
+      num.innerHTML = L.toFixed(3) + ' <small>pérdida</small>';
       var pct = Math.max(2, Math.min(100, (ratio / 20) * 50));
       bar.style.transform = 'scaleX(' + (pct / 100) + ')';
       barWrap.classList.toggle('over', ratio > 30 || ratio < 12);
-      meta.textContent = human(ratio) + ' tokens/param  ·  ' + (ratio < 12 ? 'under-trained: too few tokens' : ratio > 30 ? 'over-trained: spend on params instead' : 'near Chinchilla-optimal (~20)');
-      formula.textContent = 'N = ' + human(N) + ' params · D = ' + human(D) + ' tokens · compute 6ND ≈ ' + human(C) + ' FLOPs';
+      meta.textContent = human(ratio) + ' tokens/parámetro  ·  ' + (ratio < 12 ? 'subentrenado: demasiados pocos tokens' : ratio > 30 ? 'sobreentrenado: gástalos en parámetros' : 'cerca de lo óptimo para Chinchilla (~20)');
+      formula.textContent = 'N = ' + human(N) + ' parámetros · D = ' + human(D) + ' tokens · cómputo 6ND ≈ ' + human(C) + ' FLOPs';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'logN', 'parameters (10^x)', 7, 12, 0.1),
+      slider(state, 'logN', 'parámetros (10^x)', 7, 12, 0.1),
       slider(state, 'logD', 'tokens (10^x)', 9, 13, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SCALING LAWS']), el('span', {}, ['drag params and tokens'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LEYES DE ESCALADO']), el('span', {}, ['arrastra parámetros y tokens'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The Chinchilla fit predicts loss from parameters and tokens. For a fixed compute budget, loss is lowest near 20 tokens per parameter. Most early large models were badly under-trained: too many parameters, too few tokens.'])
+      el('div', { class: 'lf-cap' }, ['El ajuste de Chinchilla predice la pérdida a partir de parámetros y tokens. Con un presupuesto de cómputo fijo, la pérdida es mínima cerca de 20 tokens por parámetro. La mayoría de los primeros modelos grandes estaban mal entrenados: demasiados parámetros, demasiados pocos tokens.'])
     ]));
     state._render();
   }
@@ -1274,22 +1277,22 @@
       num.innerHTML = gb.toFixed(gb < 10 ? 2 : 1) + ' <small>GB</small>';
       bar.style.transform = 'scaleX(' + Math.min(1, state.bits / 32) + ')';
       var levels = Math.pow(2, state.bits);
-      var err = state.bits >= 16 ? 'negligible' : state.bits >= 8 ? '< 1% perplexity hit' : state.bits >= 4 ? 'small with good schemes (GPTQ/AWQ)' : 'large: needs care';
-      meta.textContent = Math.round((1 - bytes / bytesFp32) * 100) + '% smaller than fp32  ·  quantization error: ' + err;
-      formula.textContent = human(N) + ' params · ' + state.bits + ' bits = ' + (state.bits >= 16 ? '2^' + state.bits : human(levels)) + ' levels per weight';
+      var err = state.bits >= 16 ? 'insignificante' : state.bits >= 8 ? '< 1% de caída de perplejidad' : state.bits >= 4 ? 'pequeño con buenos esquemas (GPTQ/AWQ)' : 'grande: exige cuidado';
+      meta.textContent = Math.round((1 - bytes / bytesFp32) * 100) + '% más pequeño que fp32  ·  error de cuantización: ' + err;
+      formula.textContent = human(N) + ' parámetros · ' + state.bits + ' bits = ' + (state.bits >= 16 ? '2^' + state.bits : human(levels)) + ' niveles por peso';
     };
     var sel = el('select');
     [['fp32 (32-bit)', 32], ['fp16 / bf16 (16-bit)', 16], ['int8 (8-bit)', 8], ['int4 (4-bit)', 4], ['int2 (2-bit)', 2]].forEach(function (o) { sel.appendChild(el('option', { value: o[1] }, [o[0]])); });
     sel.value = state.bits;
     sel.addEventListener('change', function () { state.bits = Number(sel.value); state._render(); });
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'logN', 'parameters (10^x)', 8, 12, 0.05),
-      el('div', { class: 'lf-ctrl' }, [el('label', {}, ['precision']), sel])
+      slider(state, 'logN', 'parámetros (10^x)', 8, 12, 0.05),
+      el('div', { class: 'lf-ctrl' }, [el('label', {}, ['precisión']), sel])
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['QUANTIZATION']), el('span', {}, ['pick the precision'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CUANTIZACIÓN']), el('span', {}, ['elige la precisión'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each weight costs its bit-width in storage. Halving the bits halves the memory and roughly doubles throughput, while the precision lost grows. 8-bit is nearly free; 4-bit needs careful schemes; below that, accuracy falls off.'])
+      el('div', { class: 'lf-cap' }, ['Cada peso cuesta su cantidad de bits en almacenamiento. Reducir los bits a la mitad reduce a la mitad la memoria y casi duplica el rendimiento, mientras crece la precisión perdida. 8 bits es casi gratis; 4 bits exige esquemas cuidados; por debajo, la exactitud cae.'])
     ]));
     state._render();
   }
@@ -1317,17 +1320,17 @@
       });
       var mx = px(state.pos);
       svg.appendChild(svgEl('line', { x1: mx, y1: PAD, x2: mx, y2: H - PAD, stroke: 'var(--ink-mute,#999)', 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
-      meta.textContent = 'position ' + state.pos + '  ·  base ' + Math.round(base).toLocaleString('en-US') + '  ·  4 of ' + D + ' dimension pairs shown (dark = low dim, fast)';
-      formula.textContent = 'θ(pos, i) = pos / base^(2i/d)   ·   low dims rotate fast, high dims slow';
+      meta.textContent = 'posición ' + state.pos + '  ·  base ' + Math.round(base).toLocaleString('en-US') + '  ·  4 de ' + D + ' pares de dimensiones mostrados (oscuro = dim. baja, rápida)';
+      formula.textContent = 'θ(pos, i) = pos / base^(2i/d)   ·   las dimensiones bajas rotan rápido, las altas lento';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'pos', 'token position', 0, SEQ, 1),
+      slider(state, 'pos', 'posición del token', 0, SEQ, 1),
       slider(state, 'logBase', 'base (10^x)', 2, 5, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ROTARY POSITION']), el('span', {}, ['drag position and base'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['POSICIÓN ROTARIA']), el('span', {}, ['arrastra posición y base'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['RoPE rotates each pair of dimensions by an angle that grows with position. Low dimensions use high frequencies (rotate fast, encode nearby order); high dimensions use low frequencies (rotate slowly, encode long-range distance). Raising the base stretches every wavelength, extending usable context.'])
+      el('div', { class: 'lf-cap' }, ['RoPE rota cada par de dimensiones por un ángulo que crece con la posición. Las dimensiones bajas usan frecuencias altas (rotan rápido, codifican el orden cercano); las altas usan frecuencias bajas (rotan lento, codifican distancias largas). Subir la base estira todos los longitudes de onda y extiende el contexto útil.'])
     ]));
     state._render();
   }
@@ -1346,20 +1349,20 @@
       var full = mats * state.d * state.d;
       var lora = mats * 2 * state.d * state.r;
       var frac = lora / full * 100;
-      num.innerHTML = frac.toFixed(frac < 1 ? 3 : 2) + ' <small>% trainable</small>';
+      num.innerHTML = frac.toFixed(frac < 1 ? 3 : 2) + ' <small>% entrenables</small>';
       bar.style.transform = 'scaleX(' + Math.min(1, frac * 0.08) + ')';
-      meta.textContent = human(lora) + ' trainable of ' + human(full) + ' frozen  ·  ' + Math.round(full / lora) + 'x fewer gradients to store';
+      meta.textContent = human(lora) + ' entrenables de ' + human(full) + ' congelados  ·  ' + Math.round(full / lora) + '× menos gradientes que almacenar';
       formula.textContent = 'ΔW = B·A,  A∈ℝ^{r×d}, B∈ℝ^{d×r}  →  2·d·r per matrix vs d²  =  2r/d = ' + (2 * state.r / state.d * 100).toFixed(3) + '%';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'd', 'model dim d', 512, 8192, 128),
-      slider(state, 'r', 'LoRA rank r', 1, 128, 1),
-      slider(state, 'layers', 'layers (q,v each)', 1, 96, 1)
+      slider(state, 'd', 'dim. del modelo d', 512, 8192, 128),
+      slider(state, 'r', 'rango LoRA r', 1, 128, 1),
+      slider(state, 'layers', 'capas (q y v)', 1, 96, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LORA RANK']), el('span', {}, ['drag the rank'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RANGO LORA']), el('span', {}, ['arrastra el rango'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['LoRA freezes the d×d weight and trains a low-rank update B·A with only 2·d·r parameters. The trainable fraction is 2r/d, so a rank of 8 on a 4096-dim model trains well under one percent of the weights while keeping most of the quality.'])
+      el('div', { class: 'lf-cap' }, ['LoRA congela la matriz de pesos d×d y entrena una actualización de bajo rango B·A con solo 2·d·r parámetros. La fracción entrenable es 2r/d, así que un rango de 8 en un modelo de 4096 dimensiones entrena menos del uno por ciento de los pesos conservando la mayor parte de la calidad.'])
     ]));
     state._render();
   }
@@ -1392,14 +1395,14 @@
       var tx = px(state.thr);
       svg.appendChild(svgEl('line', { x1: tx, y1: PAD, x2: tx, y2: H - PAD, stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.5' }));
       status.innerHTML = 'F1 = ' + f1.toFixed(3);
-      meta.textContent = 'precision ' + prec.toFixed(2) + '  ·  recall ' + rec.toFixed(2) + '  ·  TP ' + Math.round(tp) + ' · FP ' + Math.round(fp) + ' · FN ' + Math.round(fn);
-      formula.textContent = 'predict positive when score ≥ ' + state.thr.toFixed(2) + '   ·   raise it for precision, lower it for recall';
+      meta.textContent = 'precisión ' + prec.toFixed(2) + '  ·  recall ' + rec.toFixed(2) + '  ·  TP ' + Math.round(tp) + ' · FP ' + Math.round(fp) + ' · FN ' + Math.round(fn);
+      formula.textContent = 'predice positivo cuando la puntuación ≥ ' + state.thr.toFixed(2) + '   ·   súbela para ganar precisión, bájala para ganar recall';
     };
-    var grid = el('div', {}, [slider(state, 'thr', 'decision threshold', 0.02, 0.98, 0.01)]);
+    var grid = el('div', {}, [slider(state, 'thr', 'umbral de decisión', 0.02, 0.98, 0.01)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PRECISION / RECALL']), el('span', {}, ['drag the threshold'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PRECISIÓN / RECALL']), el('span', {}, ['arrastra el umbral'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Grey is the negative class, blue the positive; the orange line is the threshold. Move it right and you predict positive less often: precision rises, recall falls. F1 is their harmonic mean, highest where the two curves cross.'])
+      el('div', { class: 'lf-cap' }, ['Gris es la clase negativa, azul la positiva; la línea naranja es el umbral. Muévelo a la derecha y predecirás positivo con menos frecuencia: la precisión sube, el recall baja. F1 es su media armónica, máxima donde las dos curvas se cruzan.'])
     ]));
     state._render();
   }
@@ -1422,14 +1425,14 @@
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       svg.appendChild(svgEl('circle', { cx: px(p), cy: py(loss), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       num.innerHTML = loss.toFixed(3) + ' <small>nats</small>';
-      meta.textContent = p > 0.9 ? 'confident and correct: loss near zero' : p < 0.1 ? 'confident and wrong: loss explodes' : 'uncertain: moderate loss';
-      formula.textContent = 'loss = −log(p_true),  p = ' + p.toFixed(3) + '   ·   p→1 gives 0, p→0 gives ∞';
+      meta.textContent = p > 0.9 ? 'confiado y correcto: pérdida cercana a cero' : p < 0.1 ? 'confiado y equivocado: la pérdida explota' : 'incierto: pérdida moderada';
+      formula.textContent = 'pérdida = −log(p_true),  p = ' + p.toFixed(3) + '   ·   p→1 da 0, p→0 da ∞';
     };
-    var grid = el('div', {}, [slider(state, 'p', 'probability on the true class', 0.01, 1.0, 0.01)]);
+    var grid = el('div', {}, [slider(state, 'p', 'probabilidad en la clase verdadera', 0.01, 1.0, 0.01)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CROSS-ENTROPY LOSS']), el('span', {}, ['drag the probability'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PÉRDIDA DE ENTROPÍA CRUZADA']), el('span', {}, ['arrastra la probabilidad'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Cross-entropy charges −log of the probability the model put on the correct answer. Right and confident costs almost nothing; wrong and confident costs a fortune. That asymmetry is what pushes the model to be calibrated, not just correct.'])
+      el('div', { class: 'lf-cap' }, ['La entropía cruzada cobra el −log de la probabilidad que el modelo puso en la respuesta correcta. Acertar con confianza no cuesta casi nada; equivocarse con confianza cuesta una fortuna. Esa asimetría es la que empuja al modelo a estar calibrado, no solo a acertar.'])
     ]));
     state._render();
   }
@@ -1450,13 +1453,13 @@
       svg.appendChild(vec(CX + R, CY, 'var(--ink-mute,#999)'));
       svg.appendChild(vec(CX + R * cos, CY - R * Math.sin(rad), 'var(--blueprint,#3553ff)'));
       num.innerHTML = cos.toFixed(3) + ' <small>cos θ</small>';
-      meta.textContent = state.deg + '°  ·  ' + (cos > 0.7 ? 'similar' : cos > 0.1 ? 'loosely related' : cos > -0.1 ? 'unrelated (orthogonal)' : 'opposite');
+      meta.textContent = state.deg + '°  ·  ' + (cos > 0.7 ? 'similares' : cos > 0.1 ? 'poco relacionados' : cos > -0.1 ? 'no relacionados (ortogonales)' : 'opuestos');
     };
-    var grid = el('div', {}, [slider(state, 'deg', 'angle between vectors', 0, 180, 1)]);
+    var grid = el('div', {}, [slider(state, 'deg', 'ángulo entre vectores', 0, 180, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['COSINE SIMILARITY']), el('span', {}, ['drag the angle'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SIMILITUD COSENO']), el('span', {}, ['arrastra el ángulo'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta])]),
-      el('div', { class: 'lf-cap' }, ['Embeddings compare by angle, not distance. Cosine is 1 when two vectors point the same way, 0 when orthogonal (unrelated), and negative when opposed. Magnitude drops out, so a long document and a short query can still match.'])
+      el('div', { class: 'lf-cap' }, ['Los embeddings se comparan por ángulo, no por distancia. El coseno es 1 cuando dos vectores apuntan igual, 0 cuando son ortogonales (no relacionados) y negativo cuando se oponen. La magnitud desaparece, así que un documento largo y una consulta corta pueden coincidir.'])
     ]));
     state._render();
   }
@@ -1474,18 +1477,18 @@
       var docWords = 1000;
       var seq = Math.round(docWords * tpw);
       var emb = vocab * state.dim;
-      num.innerHTML = human(emb) + ' <small>embedding params</small>';
-      meta.textContent = tpw.toFixed(2) + ' tokens/word  ·  a ' + docWords + '-word doc ≈ ' + seq + ' tokens';
-      formula.textContent = 'vocab ' + human(vocab) + ' × dim ' + state.dim + ' = embedding table  ·  bigger vocab → fewer tokens, larger table';
+      num.innerHTML = human(emb) + ' <small>params de embeddings</small>';
+      meta.textContent = tpw.toFixed(2) + ' tokens/palabra  ·  un documento de ' + docWords + ' palabras ≈ ' + seq + ' tokens';
+      formula.textContent = 'vocab ' + human(vocab) + ' × dim ' + state.dim + ' = tabla de embeddings  ·  vocabulario más grande → menos tokens, tabla más grande';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'logV', 'vocabulary (2^x)', 8, 18, 1),
-      slider(state, 'dim', 'embedding dim', 128, 4096, 128)
+      slider(state, 'logV', 'vocabulario (2^x)', 8, 18, 1),
+      slider(state, 'dim', 'dim. de embeddings', 128, 4096, 128)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TOKENIZER TRADEOFF']), el('span', {}, ['drag the vocab size'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['COMPROMISO DEL TOKENIZADOR']), el('span', {}, ['arrastra el tamaño del vocabulario'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A larger vocabulary splits text into fewer tokens, so sequences are shorter and cheaper to attend over. But the embedding and output tables scale with vocab size, so the gain is paid back in parameters. Real tokenizers sit where the two pressures balance, around 32K to 128K.'])
+      el('div', { class: 'lf-cap' }, ['Un vocabulario más grande divide el texto en menos tokens, así que las secuencias son más cortas y más baratas de atender. Pero las tablas de embeddings y de salida crecen con el tamaño del vocabulario, así que la ganancia se paga en parámetros. Los tokenizadores reales se ubican donde las dos presiones se equilibran, entre 32K y 128K.'])
     ]));
     state._render();
   }
@@ -1503,19 +1506,19 @@
       var stride = state.chunk - ov;
       var nChunks = Math.ceil((corpus - ov) / stride);
       var ctx = state.topk * state.chunk;
-      num.innerHTML = fmtInt(nChunks) + ' <small>chunks</small>';
-      meta.textContent = 'top-' + state.topk + ' retrieval feeds ' + fmtInt(ctx) + ' tokens into the prompt  ·  ' + human(nChunks) + ' vectors to store';
-      formula.textContent = 'chunks = ⌈(corpus − overlap) / (chunk − overlap)⌉  ·  corpus = ' + human(corpus) + ' tokens';
+      num.innerHTML = fmtInt(nChunks) + ' <small>fragmentos</small>';
+      meta.textContent = 'la recuperación top-' + state.topk + ' alimenta ' + fmtInt(ctx) + ' tokens al prompt  ·  ' + human(nChunks) + ' vectores por almacenar';
+      formula.textContent = 'fragmentos = ⌈(corpus − solapamiento) / (fragmento − solapamiento)⌉  ·  corpus = ' + human(corpus) + ' tokens';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'chunk', 'chunk size (tokens)', 64, 2048, 32),
-      slider(state, 'overlap', 'overlap (tokens)', 0, 256, 8),
-      slider(state, 'topk', 'top-k retrieved', 1, 20, 1)
+      slider(state, 'chunk', 'tamaño de fragmento (tokens)', 64, 2048, 32),
+      slider(state, 'overlap', 'solapamiento (tokens)', 0, 256, 8),
+      slider(state, 'topk', 'top-k recuperados', 1, 20, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RAG CHUNKING']), el('span', {}, ['drag chunk and k'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['FRAGMENTACIÓN RAG']), el('span', {}, ['arrastra fragmento y k'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Small chunks pinpoint the relevant passage but fragment context and multiply the vectors to index. Large chunks keep context whole but dilute each match and blow up the tokens fed into the prompt. Overlap softens boundaries at the cost of more chunks.'])
+      el('div', { class: 'lf-cap' }, ['Los fragmentos pequeños señalan con precisión el pasaje relevante, pero fragmentan el contexto y multiplican los vectores a indexar. Los grandes mantienen el contexto entero pero diluyen cada coincidencia y disparan los tokens que entran al prompt. El solapamiento suaviza las fronteras a costa de más fragmentos.'])
     ]));
     state._render();
   }

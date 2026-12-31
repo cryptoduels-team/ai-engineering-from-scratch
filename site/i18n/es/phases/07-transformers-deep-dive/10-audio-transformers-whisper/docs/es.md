@@ -2,14 +2,14 @@
 
 > El audio es una imagen de la frecuencia a lo largo del tiempo. Whisper es un ViT que consume espectrogramas mel y responde hablando.
 
-**Type:** Aprendizaje
-**Languages:** Python, Rust
-**Prerequisites:** Fase 7 · 05 (Transformer completo), Fase 7 · 08 (Encoder-Decoder), Fase 7 · 09 (ViT)
-**Time:** ~45 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, Rust
+**Prerrequisitos:** Fase 7 · 05 (Transformer completo), Fase 7 · 08 (Encoder-Decoder), Fase 7 · 09 (ViT)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
-Antes de Whisper (OpenAI, Radford et al. 2022), lo más avanzado en reconocimiento automático del habla (ASR) era wav2vec 2.0 y HuBERT: extractores de características autosupervisados más una cabeza ajustada mediante fine-tuning. Alta calidad, pipelines de datos costosos, frágil ante cambios de dominio. El reconocimiento del habla multilingüe necesitaba modelos separados por familia de lenguas.
+Antes de Whisper (OpenAI, Radford et al. 2022), lo más avanzado en reconocimiento automático del habla (ASR) era wav2vec 2.0 y HuBERT: extractores de características autosupervisados más una cabeza ajustada mediante ajuste fino. Alta calidad, pipelines de datos costosos, frágil ante cambios de dominio. El reconocimiento del habla multilingüe necesitaba modelos separados por familia de lenguas.
 
 Whisper hizo tres apuestas:
 
@@ -21,7 +21,7 @@ El resultado: Whisper large-v3 es robusto frente a acentos, ruido y lenguas sin 
 
 ## El concepto
 
-![Whisper pipeline: audio → mel → encoder → decoder → text](../assets/whisper.svg)
+![Whisper: del audio al espectrograma mel, el codificador, el decodificador y el texto](../assets/whisper.svg)
 
 ### Paso 1 — remuestreo + ventaneo
 
@@ -194,5 +194,5 @@ Véase `outputs/skill-asr-configurator.md`. La skill elige un modelo ASR, parám
 - [Baevski et al. (2020). wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations](https://arxiv.org/abs/2006.11477) — precursor; sus características siguen siendo SOTA en algunos escenarios.
 - [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper) — wrapper de producción, 4× más rápido que la referencia.
 - [Jia et al. (2024). Moonshine: Speech Recognition for Live Transcription and Voice Commands](https://arxiv.org/abs/2410.15608) — ASR para edge de 2024, con arquitectura tipo Whisper pero más pequeño.
-- [Blog de HuggingFace — "Fine-Tune Whisper For Multilingual ASR with 🤗 Transformers"](https://huggingface.co/blog/fine-tune-whisper) — la receta canónica de fine-tuning, que incluye el preprocesador de espectrograma mel y el manejo de tokens de marca de tiempo.
+- [Blog de HuggingFace — "Fine-Tune Whisper For Multilingual ASR with 🤗 Transformers"](https://huggingface.co/blog/fine-tune-whisper) — la receta canónica de ajuste fino, que incluye el preprocesador de espectrograma mel y el manejo de tokens de marca de tiempo.
 - [HuggingFace `modeling_whisper.py`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/whisper/modeling_whisper.py) — implementación completa (encoder, decoder, cross-attention, generación) que refleja el diagrama de arquitectura de la lección.

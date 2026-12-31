@@ -2,7 +2,7 @@
   "id": "inverted-dropout",
   "title": "Dropout invertido",
   "kind": "implement",
-  "summary": "Dropout invertido con un generador aleatorio dado: pasada hacia adelante de entrenamiento con máscara exacta, hacia atrás con la misma máscara, identidad en inferencia.",
+  "summary": "Usa el generador aleatorio dado para crear la máscara de entrenamiento. Reutilízala en la retropropagación y conserva la entrada durante la inferencia.",
   "difficulty": "easy",
   "tags": [
     "dropout",

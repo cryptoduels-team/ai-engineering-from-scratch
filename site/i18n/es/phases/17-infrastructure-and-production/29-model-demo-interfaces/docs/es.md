@@ -2,10 +2,10 @@
 
 > Una demostración de modelo tiene un contrato: una entrada, una llamada al modelo y una salida. Pon un límite en cada parte antes de compartir el enlace.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 11 · 13 (Construcción de una aplicación LLM de producción), Fase 17 · 08 (Métricas de inferencia), Fase 17 · 19 (Pasarelas de IA)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 11 · 13 (Construcción de una aplicación LLM de producción), Fase 17 · 08 (Métricas de inferencia), Fase 17 · 19 (Pasarelas de IA)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -47,14 +47,14 @@ Un notebook no tiene límite en ninguna de las tres partes. Una demostración po
 
 ```mermaid
 flowchart LR
-  Page[HTML form] --> Size[Body size check]
-  Size --> Token[Access token check]
-  Token --> Bucket[Token bucket per client]
-  Bucket --> Valid[Input validation]
-  Valid --> Cap[Daily usage cap]
-  Cap --> Model[Model call]
-  Model --> Reply[JSON reply or token events]
-  Size -.->|413| Err[JSON error with a hint]
+  Page[Formulario HTML] --> Size[Comprobar el tamaño del cuerpo]
+  Size --> Token[Validar el token de acceso]
+  Token --> Bucket[Depósito de tokens por cliente]
+  Bucket --> Valid[Validar la entrada]
+  Valid --> Cap[Límite diario de uso]
+  Cap --> Model[Llamada al modelo]
+  Model --> Reply[Respuesta JSON o eventos de tokens]
+  Size -.->|413| Err[Error en JSON con una sugerencia]
   Token -.->|401| Err
   Bucket -.->|429| Err
   Valid -.->|422| Err
@@ -164,7 +164,7 @@ Un cubo de tokens usa dos números. La capacidad es la ráfaga más grande que u
 
 ```text
 tokens = min(capacity, tokens + refill_rate * seconds_since_last_request)
-accept the request if tokens >= 1, then subtract 1
+acepta la petición si tokens >= 1, luego resta 1
 ```
 
 Cuando el cubo está vacío, el servidor responde `429 Too Many Requests`. RFC 6585 define el estado 429 y permite al servidor añadir una cabecera `Retry-After`. Esta demostración siempre añade la cabecera, con el número de segundos hasta el próximo token. La página lee la cabecera y deshabilita el botón durante ese tiempo.

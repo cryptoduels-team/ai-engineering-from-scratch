@@ -8,6 +8,6 @@ El cruce está en el grado 4. El mejor grado está un paso después del cruce, d
 
 Para cada punto de prueba, $\frac{1}{B} \sum_b (p_b - f)^2 = (\bar p - f)^2 + \frac{1}{B} \sum_b (p_b - \bar p)^2$. El término cruzado suma 0 porque las desviaciones respecto a la media suman 0. Esto solo se sostiene cuando la varianza divide por $B$. Con $B - 1$, las partes no suman el error.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-El mismo tradeoff controla la regularización, el tamaño de una red neuronal y el early stopping. La lección de regularización añade una penalización que baja la varianza y sube el sesgo, y puedes ejecutar este barrido de nuevo para ver mover la curva.
+El mismo tradeoff controla la regularización, el tamaño de una red neuronal y la parada temprana. La lección de regularización añade una penalización que baja la varianza y sube el sesgo, y puedes ejecutar este barrido de nuevo para ver mover la curva.

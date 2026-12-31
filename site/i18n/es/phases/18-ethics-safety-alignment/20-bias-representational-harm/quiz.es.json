@@ -1,6 +1,6 @@
 {
   "lesson": "20-bias-representational-harm",
-  "title": "Bias and Representational Harm in LLMs",
+  "title": "Sesgo y daño representacional en los LLMs",
   "questions": [
     {
       "stage": "pre",
@@ -45,7 +45,7 @@
         "Una evaluación de equidad interseccional basada en la incertidumbre que compara la incertidumbre del modelo sobre los resultados entre tuplas de identidades interseccionales, no solo predicciones puntuales",
         "Un ataque adversario a clasificadores demográficos",
         "Un reemplazo de WEAT en el espacio de embeddings",
-        "Un nuevo tokenizer para términos de identidad"
+        "Un nuevo tokenizador para términos de identidad"
       ],
       "correct": 0,
       "explanation": ""

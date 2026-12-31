@@ -1,0 +1,78 @@
+{
+  "lesson": "13-llm-observability",
+  "title": "Selección del stack de observabilidad para LLMs",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cómo divide la lección el mercado de observabilidad de LLM en 2026?",
+      "options": [
+        "Plataformas de desarrollo (con evals/prompts/sesiones integrados) frente a herramientas de gateway/telemetría",
+        "Python frente a TypeScript",
+        "Proveedor frente a código abierto",
+        "On-prem frente a la nube"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué herramienta presenta la lección como núcleo con licencia MIT, con una sólida opción de autoalojamiento y un nivel gratuito en la nube de 50K eventos/mes?",
+      "options": [
+        "Phoenix",
+        "Arize AX",
+        "LangSmith",
+        "Langfuse"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la principal afirmación de Arize AX sobre escala frente a stacks de observabilidad monolíticos como Datadog?",
+      "options": [
+        "Siempre más costoso",
+        "Aproximadamente 100 veces más barato a escala, mediante integración zero-copy con Iceberg/Parquet",
+        "Gratuito por debajo de 1M de eventos/día",
+        "10% más barato"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué capa de instrumentación considera la lección incorrecta para lograr portabilidad?",
+      "options": [
+        "Instrumentar en la capa HTTP/OpenAI-SDK",
+        "Muestrear al 5% en las respuestas exitosas",
+        "Usar las convenciones semánticas de OpenTelemetry GenAI",
+        "Instrumentar dentro de tu framework de agentes, ya que te acopla a ese framework"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuáles convenciones de OpenTelemetry identifica la lección como la capa de interoperabilidad de 2026 entre herramientas de observabilidad?",
+      "options": [
+        "Convenciones semánticas de GenAI (gen_ai.system, gen_ai.request.model, gen_ai.usage.input_tokens)",
+        "Convenciones semánticas de HTTP de OTel",
+        "Convenciones semánticas de mensajería de OTel",
+        "Convenciones semánticas de bases de datos de OTel"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué sostiene la lección que la retención de trazas completas no escala más allá de 1M de solicitudes/día?",
+      "options": [
+        "Los proveedores lo bloquean",
+        "Phoenix solo admite 1M de trazas",
+        "El almacenamiento de la retención cuesta más que las propias llamadas al LLM; los equipos deben muestrear (por ejemplo, 100% de errores, 100% de alto costo, 5% de éxitos)",
+        "OpenTelemetry limita el volumen de trazas"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

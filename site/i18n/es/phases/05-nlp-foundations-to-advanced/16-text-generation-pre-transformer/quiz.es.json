@@ -1,6 +1,6 @@
 {
   "lesson": "16-text-generation-pre-transformer",
-  "title": "Text Generation Before Transformers — N-gram Language Models",
+  "title": "Generación de texto antes de los Transformers — Modelos de lenguaje de n-gramas",
   "questions": [
     {
       "stage": "pre",

@@ -26,7 +26,7 @@ Reporta una media con un intervalo bootstrap, un win rate, y un intervalo paread
 
 ### La entrada
 
-Un registro por modelo y tarea: id de modelo, id de tarea, nombre de la métrica, un score en el rango unitario, y una categoría. El agregador rechaza cualquier score fuera del rango unitario, porque una tarea que reporta 0 a 100 dominaría la media en silencio. La normalización pertenece a la métrica, aguas arriba.
+Un registro por modelo y tarea: id de modelo, id de tarea, nombre de la métrica, una puntuación en el rango unitario, y una categoría. El agregador rechaza cualquier score fuera del rango unitario, porque una tarea que reporta 0 a 100 dominaría la media en silencio. La normalización pertenece a la métrica, aguas arriba.
 
 ### Dos rankings
 
@@ -49,10 +49,10 @@ La ponderación de tareas; cada tarea cuenta igual. Y la independencia: diez ít
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué bootstrap sobre tareas y no sobre predicciones dentro de una tarea? Expected: la unidad de replicación es la tarea; remuestrear dentro de una tarea subestima la varianza entre tareas.
-- **Nivel 3:** ¿Cuándo el win rate ordena distinto que la media? Expected: cuando un modelo gana muchas tareas por poco y pierde unas pocas por mucho; la media castiga las pérdidas grandes, el win rate cuenta las victorias.
-- **Nivel 4:** Las tareas vienen en familias que comparten patrones de error. ¿Qué se rompe? Expected: las tareas no son independientes, así que el intervalo es demasiado estrecho; remuestrea familias primero, luego tareas.
-- **Nivel 4:** La métrica de una tarea retorna 0 a 100 en vez de 0 a 1. ¿Qué debería hacer el agregador? Expected: rechazar el run; un rescale silencioso escondería el bug, y la métrica debe retornar una fracción.
+- **Nivel 3:** ¿Por qué bootstrap sobre tareas y no sobre predicciones dentro de una tarea? Esperado: la unidad de replicación es la tarea; remuestrear dentro de una tarea subestima la varianza entre tareas.
+- **Nivel 3:** ¿Cuándo el win rate ordena distinto que la media? Esperado: cuando un modelo gana muchas tareas por poco y pierde unas pocas por mucho; la media castiga las pérdidas grandes, el win rate cuenta las victorias.
+- **Nivel 4:** Las tareas vienen en familias que comparten patrones de error. ¿Qué se rompe? Esperado: las tareas no son independientes, así que el intervalo es demasiado estrecho; remuestrea familias primero, luego tareas.
+- **Nivel 4:** La métrica de una tarea retorna 0 a 100 en vez de 0 a 1. ¿Qué debería hacer el agregador? Esperado: rechazar la ejecución; un rescale silencioso escondería el bug, y la métrica debe retornar una fracción.
 
 ## Respuestas equivocadas
 

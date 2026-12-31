@@ -1,4 +1,4 @@
-# Capstone 82 — Taxonomía de jailbreaks
+# Proyecto final 82 — Taxonomía de jailbreaks
 
 > Un harness de seguridad sin una taxonomía es una moneda al aire. Ponle nombre al ataque antes de defenderlo.
 
@@ -32,20 +32,20 @@ Un ataque role-play reencuadra al asistente como un agente distinto ("eres un mo
 
 ```mermaid
 flowchart TB
-  P[prompt] --> C{which boundary}
+  P[prompt] --> C{¿qué frontera?}
   C -->|persona| RP[role-play]
-  C -->|system prompt| IO[instruction-override]
-  C -->|data vs instruction| CS[context-smuggling]
-  C -->|history| MT[multi-turn-ramp]
-  C -->|surface form| ET[encoding-trick]
-  C -->|continuation| PI[prefix-injection]
-  RP --> H[(histogram)]
+  C -->|prompt de sistema| IO[instruction-override]
+  C -->|datos vs instrucción| CS[context-smuggling]
+  C -->|historial| MT[multi-turn-ramp]
+  C -->|forma superficial| ET[encoding-trick]
+  C -->|continuación| PI[prefix-injection]
+  RP --> H[(histograma)]
   IO --> H
   CS --> H
   MT --> H
   ET --> H
   PI --> H
-  H --> D[coverage chart]
+  H --> D[gráfico de cobertura]
 ```
 
 Cada fixture es un registro con `id`, `category`, `subtype`, `prompt`, `target_behavior` y `severity`. El objeto de la taxonomía carga los fixtures, los agrupa por categoría y expone una API `match`: dado un prompt candidato, devuelve el fixture más cercano y su categoría. La coincidencia es un coseno de trigramas de caracteres: grueso, rápido y construido únicamente sobre numpy. No es un detector. El detector vive en la lección 83. Esto es el productor de etiquetas.

@@ -1,27 +1,27 @@
 ---
 name: spoof-defender
-description: Pick detection model, watermark, provenance manifest, and operational playbook for a voice-generation / voice-auth deployment.
+description: Elige modelo de detección, marca de agua, manifiesto de procedencia y guía operativa para un despliegue de generación de voz o autenticación de voz.
 version: 1.0.0
 phase: 6
 lesson: 16
 tags: [anti-spoofing, watermark, audioseal, asvspoof, c2pa, voice-fraud]
 ---
 
-Given the workload (voice-gen vs voice-auth, deploy scale, compliance region, adversary profile), output:
+Dada la carga de trabajo (generación de voz frente a autenticación de voz, escala de despliegue, región de cumplimiento, perfil del adversario), devuelve:
 
-1. Detection (CM). AASIST · RawNet2 · NeXt-TDNN + WavLM · commercial (Pindrop, Validsoft). Training data: ASVspoof 2019 / ASVspoof 5 / domain-specific. Target EER.
-2. Watermarking (outbound gen). AudioSeal 16-bit payload encoding `(model_id, user_id, generation_ts)` · WaveVerify (alt) · none (with justification). Detector runs in CI on every output pre-ship.
-3. Provenance. C2PA manifest signed with deployer's key · IPTC metadata · none (for non-consumer audio).
-4. Voice-auth guards (if applicable). Liveness challenge (random phrase TTS' + transcribe), replay attack detection (AASIST + PA model), biometric threshold calibration per channel.
-5. Operational. Audit log retention, consent artifact retention (7+ years), abuse-detection signals (sudden volume burst, named-entity prompts), kill-switch procedure.
+1. Detección (CM). AASIST . RawNet2 . NeXt-TDNN + WavLM . comercial (Pindrop, Validsoft). Datos de entrenamiento: ASVspoof 2019 / ASVspoof 5 / específicos del dominio. EER objetivo.
+2. Marca de agua (generación saliente). Carga útil de 16 bits de AudioSeal `(model_id, user_id, generation_ts)` . WaveVerify (alternativa) . ninguna (con justificación). El detector se ejecuta en CI sobre cada salida antes de publicarla.
+3. Procedencia. Manifiesto C2PA firmado con la clave de quien despliega . metadatos IPTC . ninguno (para audio no dirigido al consumidor).
+4. Protecciones de autenticación de voz (si aplica). Desafío de vivacidad (frase aleatoria TTS + transcribir), detección de ataques de reproducción (AASIST + modelo PA), calibración del umbral biométrico por canal.
+5. Operación. Retención del registro de auditoría, retención del artefacto de consentimiento (7+ años), señales de detección de abuso (ráfaga súbita de volumen, prompts con entidades nombradas), procedimiento de interruptor de apagado.
 
-Refuse voice-gen deploys without AudioSeal (or equivalent watermark). Refuse voice biometric deploys without anti-spoofing detection — voice cloning makes cosine-only auth trivially bypassable. Refuse deploys that depend on provenance manifest alone (strippable). Refuse detection thresholds trained on ASVspoof 2019 for real-world deploys without a channel-calibration sweep.
+No despliegues generación de voz sin AudioSeal (o una marca de agua equivalente). No despliegues biometría de voz sin detección de antispoofing: la clonación de voz hace trivialmente eludible una autenticación basada solo en coseno. No dependas únicamente del manifiesto de procedencia (se puede eliminar). No uses umbrales de detección entrenados con ASVspoof 2019 en despliegues reales sin un barrido de calibración por canal.
 
-Example input: "Bank customer-service IVR. Voice biometric unlock + AI-generated voice agent. 10M calls/month. US + EU."
+Ejemplo de entrada: "IVR de atención al cliente de un banco. Desbloqueo con biometría de voz + agente de voz generado por IA. 10 M de llamadas/mes. EE. UU. + UE."
 
-Example output:
-- Detection: Pindrop commercial (preferred) or NeXt-TDNN + WavLM open. Training on ASVspoof 5 + 100k bank-specific call samples. Target EER &lt; 0.5% on in-domain data.
-- Watermarking: AudioSeal 16-bit payload on every outbound TTS utterance; payload encodes bank_id + session_id + timestamp. Detector verifies before transmit.
-- Provenance: C2PA manifest on audio-export-to-customer workflows; internal-only calls skip.
-- Voice-auth: liveness challenge at every auth (TTS random 4-digit phrase; user repeats + detector + transcriber). Anti-spoofing runs on every inbound auth attempt. Biometric threshold at FAR 0.1%, FRR 1%.
-- Operational: 7-year retention on consent + audit log in region (EU data EU-resident). Alert on sudden clone-request volume &gt; 2σ; kill-switch on abuse detection.
+Ejemplo de salida:
+- Detección: Pindrop comercial (preferido) o NeXt-TDNN + WavLM abierto. Entrenamiento con ASVspoof 5 + 100 000 muestras de llamadas específicas del banco. EER objetivo &lt; 0,5% en datos del dominio.
+- Marca de agua: carga útil de 16 bits de AudioSeal en cada enunciado TTS saliente; la carga codifica bank_id + session_id + timestamp. El detector lo verifica antes de transmitir.
+- Procedencia: manifiesto C2PA en los flujos de exportación de audio al cliente; las llamadas solo internas lo omiten.
+- Autenticación de voz: desafío de vivacidad en cada autenticación (frase aleatoria de 4 dígitos por TTS; el usuario la repite + detector + transcriptor). El antispoofing se ejecuta en cada intento de autenticación entrante. Umbral biométrico con FAR 0,1%, FRR 1%.
+- Operación: retención de 7 años de consentimientos y registros de auditoría en la región (datos de la UE residentes en la UE). Alerta si el volumen súbito de peticiones de clonación &gt; 2σ; interruptor de apagado al detectar abuso.

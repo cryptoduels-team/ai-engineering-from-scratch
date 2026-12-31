@@ -1,6 +1,6 @@
 # Glosario e índice de figuras
 
-> Cada término de abajo tiene un solo significado a lo largo del manual y nombra la sección que lo define, y el índice lista cada figura por la afirmación que hace.
+> Cada término de abajo tiene un solo significado a lo largo del manual y nombra su sección, y el índice lista cada figura por su afirmación.
 
 Cada término se define una sola vez, en la sección que nombra la última columna, con las fuentes que esa sección cita. Los significados de abajo vienen del help text, el esquema, la especificación del kit y las docs que lista la referencia de fuentes.
 
@@ -16,7 +16,7 @@ Cada término se define una sola vez, en la sección que nombra la última colum
 | Background agent | Un subagente iniciado por `run_background_agent` que corre mientras el padre continúa | [sub_agents, transfer_task y background_agents](#s-sub-agents-transfer-task-and-background-agents) |
 | Binding | Un registro en `credentials.yaml` del mecanismo de credencial y los dominios aprobados para un servicio | [3.5](#s-sbx-secret-set-import-and-set-custom) |
 | Capability | Una petición tipada y versionada que un kit hace del host, `com.docker.sandbox/<name>@N`, respondida como concedida, rechazada o con prompt | [4.2](#s-com-docker-sandbox-capabilities) |
-| Cassette | El archivo que `--record` escribe con las interacciones de la API del modelo de un run, y que `--fake` reproduce | [5.1](#s-docker-agent-run-new-and-doctor) |
+| Cassette | El archivo que `--record` escribe con las interacciones de la API del modelo de una ejecución, y que `--fake` reproduce | [5.1](#s-docker-agent-run-new-and-doctor) |
 | Clone mode | El modo de workspace `--clone`: el repositorio del host se monta de solo lectura en `/run/sandbox/source` y el agente trabaja sobre un clon privado, cuyos commits regresan por el remote `sandbox-<name>` | [3.2](#s-clone-and-run-sandbox-source) |
 | Cloud sandbox | Una sandbox corrida por `sbx --cloud` en la infraestructura de cómputo de Docker, sin workspace del host, con una forma y un TTL | [7.1](#s-sbx-cloud-run-move-and-ttl) |
 | Delegation | La herramienta `transfer_task`: el padre envía una tarea a un subagente, que corre en una sub-sesión y devuelve un resultado | [sub_agents, transfer_task y background_agents](#s-sub-agents-transfer-task-and-background-agents) |

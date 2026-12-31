@@ -1,823 +1,823 @@
-# TOC proposal: Docker Sandboxes and Docker Agent 101
+# Propuesta de índice: Docker Sandboxes y Docker Agent 101
 
-Written 2026-10-08 from the corpus only. Source ids follow `05-conflicts-register.md`: `01:S16` is source S16 of `01-sandboxes.md`, `01:F63` is fact 63 there, `cli:sbx` and `cli:da` are the v0.47.0 and v1.149.0 help trees, `cli:sandbox` and `cli:agent` are the legacy plugin captures, `probe:<name>` is a file under `cli/probes/`, `C<n>` and `S<n>` are register rows, `K<nn>` is a capture in `07-capture-plan.md`. Listing sources name files that the capture kit writes under `capture/out/`.
+Escrito el 2026-10-08 solo con el corpus. Los identificadores de fuente siguen `05-conflicts-register.md`: `01:S16` es la fuente S16 de `01-sandboxes.md`, `01:F63` es el hecho 63 de allí, `cli:sbx` y `cli:da` son los árboles de ayuda de v0.47.0 y v1.149.0, `cli:sandbox` y `cli:agent` son las capturas del complemento heredado, `probe:<name>` es un archivo de `cli/probes/`, `C<n>` y `S<n>` son filas del registro, `K<nn>` es una captura de `07-capture-plan.md`. Las fuentes de listado nombran archivos que escribe el kit de captura en `capture/out/`.
 
-## Summary in twelve lines
+## Resumen en doce líneas
 
-1. Seven parts, 33 body sections (32 if 4.5 folds into 4.4, see the page budget), 8 reference sections, 33 numbered figures plus figure 0.1 and the plate, 47 to 61 listings, about 106 letter pages at the standard's density.
-2. Part 1 puts both products on one page: what runs where, and one complete `docker-agent run --sandbox` from the kit staging to the session row.
-3. Part 2 is the sandbox lifecycle under `sbx run`: create, exec, cp, ports, stop, rm, prune, templates, the daemon, its state directory, and settings.
-4. Part 3 is one section per isolation layer: the microVM, the workspace modes and `--clone`, the policy rules, the proxy and its log, the secret store and sentinels, the host-side MCP gateway.
-5. Part 4 is kits and environment files: the v3 descriptor, its capabilities, the v2 artifact commands with signing, `sbxenv.yaml`, and the shared skills store.
-6. Part 5 is the agent file and `docker-agent run`: the CLI, the three model blocks, toolsets, multi-agent, permissions and hooks, sessions and eval.
-7. Part 6 is the served agent: `serve api` and `serve chat`, `serve mcp` and `serve acp`, `serve a2a` (which ties to A2A 101), `share push` with attestation, and the local model and Compose stack.
-8. Part 7 is operation: cloud sandboxes and `sbx move`, governance and audit, the migration from the plugin and from cagent names, and the conformance checks the manual ran.
-9. Every section title names a command, a file, a config key, a policy object, or a protocol surface that the reader can find in `--help` or the docs.
-10. Every listing is cut from a capture file; the capture kit has an offline tier (docker-agent cassettes, kit tooling, YAML) and a networked tier (real microVMs on this Mac, DMR, a local registry) and a tier that needs approval (cloud, tokens).
-11. The pin: sbx v0.47.0, docker-agent v1.149.0, agent file schema 16, Kit Spec v3 milestone 3.0.0-m.8, DMR v1.2.8, mcp-gateway v0.44.1, Compose v5.6.0, Docker Desktop 4.94.0, verified 2026-10-08.
-12. The five biggest conflicts the manual settles in print: kit generations (C13), agent names and template images per launch path (C9, C61), secrets never injected from the host (C7, C34, C35), settings keys the docs and the CLI disagree on (C16 to C20), two agent binaries and the rename (C48 to C52).
+1. Siete partes, 33 secciones de cuerpo (32 si 4.5 se pliega en 4.4, véase el presupuesto de páginas), 8 secciones de referencia, 33 figuras numeradas más la figura 0.1 y la lámina, de 47 a 61 listados, unas 106 páginas con la densidad del estándar.
+2. La parte 1 pone los dos productos en una página: qué corre dónde, y un `docker-agent run --sandbox` completo desde la preparación del kit hasta la fila de la sesión.
+3. La parte 2 es el ciclo de vida del sandbox bajo `sbx run`: create, exec, cp, ports, stop, rm, prune, plantillas, el demonio, su directorio de estado y los ajustes.
+4. La parte 3 es una sección por capa de aislamiento: la microVM, los modos de espacio de trabajo y `--clone`, las reglas de política, el proxy y su registro, el almacén de secretos y los centinelas, el gateway de MCP del lado del anfitrión.
+5. La parte 4 son kits y archivos de entorno: el descriptor v3, sus capacidades, los comandos de artefactos v2 con firma, `sbxenv.yaml` y el almacén compartido de skills.
+6. La parte 5 es el archivo de agente y `docker-agent run`: la CLI, los tres bloques de modelo, los toolsets, multiagente, permisos y ganchos, sesiones y eval.
+7. La parte 6 es el agente servido: `serve api` y `serve chat`, `serve mcp` y `serve acp`, `serve a2a` (que enlaza con A2A 101), `share push` con atestación, y el modelo local y la pila de Compose.
+8. La parte 7 es la operación: sandboxes de nube y `sbx move`, gobernanza y auditoría, la migración desde el complemento y desde los nombres de cagent, y las comprobaciones de conformidad que ejecutó el manual.
+9. Cada título de sección nombra un comando, un archivo, una clave de configuración, un objeto de política o una superficie de protocolo que el lector puede encontrar en `--help` o en la documentación.
+10. Cada listado está cortado de un archivo de captura; el kit de captura tiene un nivel sin conexión (casetes de docker-agent, herramientas del kit, YAML) y un nivel con red (microVM reales en este Mac, DMR, un registro local) y un nivel que necesita aprobación (nube, tokens).
+11. La fijación: sbx v0.47.0, docker-agent v1.149.0, esquema del archivo de agente 16, Kit Spec v3 hito 3.0.0-m.8, DMR v1.2.8, mcp-gateway v0.44.1, Compose v5.6.0, Docker Desktop 4.94.0, verificado el 2026-10-08.
+12. Los cinco conflictos más grandes que el manual resuelve por escrito: generaciones de kit (C13), nombres de agente e imágenes de plantilla por ruta de lanzamiento (C9, C61), secretos que nunca se inyectan desde el anfitrión (C7, C34, C35), claves de ajustes en que la documentación y la CLI discrepan (C16 a C20), dos binarios de agente y el cambio de nombre (C48 a C52).
 
-## The pin
+## La fijación
 
-| Item | Value | Source |
+| Elemento | Valor | Fuente |
 |---|---|---|
-| Subject | Docker Sandboxes (`sbx`) and Docker Agent (`docker-agent`) | 01:S1, 02:S1 |
-| sbx | v0.47.0, commit `0411f50ee4700fe7bd37e6e7e3aced563e850ca9`, released 2026-10-05, installed from `/opt/homebrew/Caskroom/sbx/0.47.0/Sbx.app` | probe:sbx-version, probe:sbx-diagnose, 01:S25 |
-| sbx source | `https://github.com/docker/sbx-releases` (release artifacts only; proprietary license; the binary's source is not public) | 01:S20 |
-| docker-agent | v1.149.0, released 2026-10-07, Homebrew build; `https://github.com/docker/docker-agent` (Apache-2.0); commit to be read from the tag at capture time | probe:docker-agent-version, 02:S17 |
-| Agent file schema | version 16, `agent-schema.json` on main | 02:S13, 02:S3 |
-| Sandbox Kit Spec | v3, milestone 3.0.0-m.8 (2026-10-02), frontend `docker/sandbox-kit:3` (tag moved 2026-10-03), Go module `github.com/docker/sandbox-kit-spec/v3`, Apache-2.0 | 01:S21 |
-| Docker Model Runner | docker/model-runner v1.2.8 (2026-08-12); the CLI version printed by `docker model version` after the Desktop update is the pinned one | 03:S61, C81 |
-| MCP gateway | docker/mcp-gateway v0.44.1 (2026-09-23, prerelease); `docker mcp version` after the Desktop update | 03:S60, C86 |
-| Compose | v5.6.0 (2026-10-02); `models` needs 2.38.0+ | 03:S64, 03:S16 |
-| Docker Desktop | 4.94.0 (2026-10-05), bundles Docker Agent v1.144.0 and Offload v0.6.53 | 03:S41 |
-| Legacy captures | `docker sandbox` plugin v0.12.0 (Desktop 4.61 era), `docker agent` plugin v1.32.4 (2026-03-16) | cli:sandbox, cli:agent |
-| Host | macOS on Apple silicon, `kern.hv_support is 1`, guest kernel page size 16384 bytes | probe:sbx-diagnose |
-| Verified | 2026-10-08 | this file |
+| Tema | Docker Sandboxes (`sbx`) y Docker Agent (`docker-agent`) | 01:S1, 02:S1 |
+| sbx | v0.47.0, commit `0411f50ee4700fe7bd37e6e7e3aced563e850ca9`, publicada el 2026-10-05, instalada desde `/opt/homebrew/Caskroom/sbx/0.47.0/Sbx.app` | probe:sbx-version, probe:sbx-diagnose, 01:S25 |
+| fuente de sbx | `https://github.com/docker/sbx-releases` (solo artefactos de versión; licencia propietaria; el código del binario no es público) | 01:S20 |
+| docker-agent | v1.149.0, publicada el 2026-10-07, compilación de Homebrew; `https://github.com/docker/docker-agent` (Apache-2.0); commit por leer de la etiqueta al capturar | probe:docker-agent-version, 02:S17 |
+| Esquema del archivo de agente | versión 16, `agent-schema.json` en main | 02:S13, 02:S3 |
+| Sandbox Kit Spec | v3, hito 3.0.0-m.8 (2026-10-02), frontend `docker/sandbox-kit:3` (etiqueta movida el 2026-10-03), módulo Go `github.com/docker/sandbox-kit-spec/v3`, Apache-2.0 | 01:S21 |
+| Docker Model Runner | docker/model-runner v1.2.8 (2026-08-12); la versión de la CLI que imprime `docker model version` tras actualizar Desktop es la fijada | 03:S61, C81 |
+| Gateway de MCP | docker/mcp-gateway v0.44.1 (2026-09-23, prerreserva); `docker mcp version` tras actualizar Desktop | 03:S60, C86 |
+| Compose | v5.6.0 (2026-10-02); `models` necesita 2.38.0+ | 03:S64, 03:S16 |
+| Docker Desktop | 4.94.0 (2026-10-05), incluye Docker Agent v1.144.0 y Offload v0.6.53 | 03:S41 |
+| Capturas heredadas | complemento `docker sandbox` v0.12.0 (época de Desktop 4.61), complemento `docker agent` v1.32.4 (2026-03-16) | cli:sandbox, cli:agent |
+| Anfitrión | macOS en Apple silicon, `kern.hv_support is 1`, tamaño de página del núcleo invitado 16384 bytes | probe:sbx-diagnose |
+| Verificado | 2026-10-08 | este archivo |
 
-Sources, ranked, as `manual.json` will list them: (1) the shipped help trees of sbx v0.47.0 and docker-agent v1.149.0, cited as `help` and a command; (2) `agent-schema.json` at the pinned commit, cited as `schema` and a definition name; (3) `docs.docker.com/ai/sandboxes/` and `/ai/docker-agent/` as fetched 2026-10-08, cited as `docs` and a page; (4) `docker/sandbox-kit-spec` SPEC-v3.md and the capability pages, cited as `kitspec` and a section; (5) release notes of docker/sbx-releases and the docker-agent CHANGELOG, cited as `rel` and a version; (6) Docker blog posts and talks, cited as `blog` or `talk` with a date, only for history and positioning; (7) the capture kit, cited by file. Vendor the help trees, the schema, SPEC-v3.md, and the capability pages under `research/sources/` (Apache-2.0 for the spec and the agent repo; the help text is quoted as program output).
+Fuentes, jerarquizadas, como las enumerará `manual.json`: (1) los árboles de ayuda distribuidos de sbx v0.47.0 y docker-agent v1.149.0, citados como `help` y un comando; (2) `agent-schema.json` en el commit fijado, citado como `schema` y un nombre de definición; (3) `docs.docker.com/ai/sandboxes/` y `/ai/docker-agent/` tal como se consultaron el 2026-10-08, citados como `docs` y una página; (4) `docker/sandbox-kit-spec` SPEC-v3.md y las páginas de capacidades, citados como `kitspec` y una sección; (5) notas de versión de docker/sbx-releases y el CHANGELOG de docker-agent, citados como `rel` y una versión; (6) entradas de blog y charlas de Docker, citados como `blog` o `talk` con una fecha, solo para historia y posicionamiento; (7) el kit de captura, citado por archivo. Incluir los árboles de ayuda, el esquema, SPEC-v3.md y las páginas de capacidades en `research/sources/` (Apache-2.0 para la especificación y el repositorio del agente; el texto de ayuda se cita como salida de programa).
 
-## Part 1: The two products on one page
+## Parte 1: Los dos productos en una página
 
-Thesis: `sbx` runs any agent inside a microVM it owns, `docker-agent` runs an agent file, and `docker-agent run --sandbox` joins them through a kit and the proxy.
+Tesis: `sbx` ejecuta cualquier agente dentro de una microVM que es suya, `docker-agent` ejecuta un archivo de agente, y `docker-agent run --sandbox` los une mediante un kit y el proxy.
 
-Accent: blue.
+Acento: azul.
 
-### 1.1 sbx and docker-agent
+### 1.1 sbx y docker-agent
 
-- Thesis: Each binary owns one thing: sbx owns the microVM, its proxy, and its secret store, and docker-agent owns the loop between a model, tools, and sub-agents.
-- Facts the section must state:
-  1. `sbx` is a standalone CLI; no Docker Desktop or Engine is needed, a Docker account sign-in is (01:F1, 01:F15, C15).
-  2. A sandbox is a microVM with its own Linux kernel and a private Docker Engine; the agent is a container inside it; sandboxes do not appear in `docker ps` (01:F19, 01:F27).
-  3. The host daemon is `sandboxd`, reached over a Unix socket under `~/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/` (probe:sbx-daemon-status, 01:F25).
-  4. The 11 agent names `sbx run` accepts, the 8 `create` subcommands, and the `cagent` alias (C9, cli:sbx).
-  5. `docker-agent` is "to AI agents what `docker run` is to containers": a YAML or HCL file in, a TUI, CLI, HTTP API, MCP server, A2A server, or OCI artifact out (02:F17).
-  6. Two launch paths exist: `sbx run docker-agent .` runs `docker-agent run --yolo` on `docker/sandbox-templates:docker-agent`; `docker-agent run --sandbox agent.yaml` drives `sbx` with `docker/docker-agent-sbx-templates:latest` (03:S9, cli:da `run --template`, C61).
-  7. Two agent binaries can coexist on one machine: the Desktop plugin `docker agent` and the Homebrew `docker-agent`; Desktop 4.94.0 bundles v1.144.0 (C48).
-  8. Gordon (`docker ai`) is a separate assistant built on the same runtime and is out of scope (03:(e)1, C72).
-- Figures:
-  - fig-1-1, kind layers: the stack from the host (`sbx`, `sandboxd`, keychain, proxy) through Hypervisor.framework into the guest (kernel, containerd, private `dockerd`, agent container, bind mount at the same path), with `docker-agent` drawn as the process inside the container. Static.
-  - fig-1-2, kind comparison: the two launch paths side by side with their real image names, default flags, and which binary reads the secret. Static.
-- Listings:
-  - `sbx --help` command groups, cut to the four groups (capture/out/01-help-sbx.txt).
-  - `docker-agent --help` command groups (capture/out/01-help-docker-agent.txt).
-- Open questions to settle by running: K00 (which `sbx version --json` runtime components are named), K34 (both agent binaries' versions on this host).
+- Tesis: Cada binario posee una cosa: sbx posee la microVM, su proxy y su almacén de secretos, y docker-agent posee el bucle entre un modelo, herramientas y subagentes.
+- Hechos que la sección debe afirmar:
+  1. `sbx` es una CLI independiente; no necesita Docker Desktop ni Engine, sí un inicio de sesión con una cuenta de Docker (01:F1, 01:F15, C15).
+  2. Un sandbox es una microVM con su propio núcleo Linux y un Docker Engine privado; el agente es un contenedor dentro; los sandboxes no aparecen en `docker ps` (01:F19, 01:F27).
+  3. El demonio del anfitrión es `sandboxd`, alcanzado por un socket Unix bajo `~/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/` (probe:sbx-daemon-status, 01:F25).
+  4. Los 11 nombres de agente que acepta `sbx run`, los 8 subcomandos de `create` y el alias `cagent` (C9, cli:sbx).
+  5. `docker-agent` es «a los agentes de IA lo que `docker run` es a los contenedores»: entra un archivo YAML o HCL, sale una TUI, una CLI, una API HTTP, un servidor MCP, un servidor A2A o un artefacto OCI (02:F17).
+  6. Existen dos rutas de lanzamiento: `sbx run docker-agent .` ejecuta `docker-agent run --yolo` sobre `docker/sandbox-templates:docker-agent`; `docker-agent run --sandbox agent.yaml` conduce `sbx` con `docker/docker-agent-sbx-templates:latest` (03:S9, cli:da `run --template`, C61).
+  7. Dos binarios de agente pueden coexistir en una máquina: el complemento de Desktop `docker agent` y el `docker-agent` de Homebrew; Desktop 4.94.0 incluye v1.144.0 (C48).
+  8. Gordon (`docker ai`) es un asistente aparte construido sobre el mismo entorno de ejecución y queda fuera de alcance (03:(e)1, C72).
+- Figuras:
+  - fig-1-1, tipo layers: la pila desde el anfitrión (`sbx`, `sandboxd`, llavero, proxy) por Hypervisor.framework hasta el invitado (núcleo, containerd, `dockerd` privado, contenedor del agente, montaje bind en la misma ruta), con `docker-agent` dibujado como el proceso dentro del contenedor. Estática.
+  - fig-1-2, tipo comparison: las dos rutas de lanzamiento lado a lado con sus nombres de imagen reales, opciones por omisión y qué binario lee el secreto. Estática.
+- Listados:
+  - grupos de comandos de `sbx --help`, cortados a los cuatro grupos (capture/out/01-help-sbx.txt).
+  - grupos de comandos de `docker-agent --help` (capture/out/01-help-docker-agent.txt).
+- Preguntas abiertas por ejecutar: K00 (qué componentes del entorno de ejecución nombra `sbx version --json`), K34 (las versiones de ambos binarios de agente en este anfitrión).
 
-### 1.2 docker-agent run --sandbox, one run end to end
+### 1.2 docker-agent run --sandbox, una ejecución de extremo a extremo
 
-- Thesis: One `docker-agent run --sandbox --exec` shows the kit staged, the sandbox created, the allowlist built, the model called, and the session stored.
-- Facts:
-  1. `--sandbox` orchestrates the installed `sbx` CLI (`--sbx` default true); `--cloud` implies `--sandbox` with `--sandbox-ttl` default 1h (cli:da `run`).
-  2. An auto-kit stages skills and prompt files under `~/Library/Caches/cagent/sandbox-kits/<hash>`, bound read-only; `--no-kit` skips it (03:S33, 03:5.5 URLs row).
-  3. The network allowlist is the union of the template defaults, aqua-resolved tool hosts, `models.dev`, the `--models-gateway`, `runtime.network_allowlist`, and `docker-agent sandbox allow` entries (03:S33, cli:da `sandbox allow`).
-  4. A blocked host answers "Blocked by network policy" with HTTP 403; the fix is `docker agent sandbox allow <host>` (cli:da `sandbox allow`).
-  5. The model call leaves the VM through the proxy; with `dmr/ai/qwen3` it reaches the host at port 12434 only when policy allows `localhost:12434` (03:S36, K31).
-  6. The session is written to `<data-dir>/session.db` on the host side of the run (cli:da `run -s`).
-  7. The safety mode inside the VM is captured, not assumed (C62).
-- Figures:
-  - fig-1-3, kind sequence: operator, `docker-agent`, `sbx`, `sandboxd`, the VM, the proxy, DMR, `session.db`, numbered from the kit hash to the stored session. Animates.
-- Listings:
-  - the launch summary with the kit path and the "resulting allowlist" lines (capture/out/30-sandbox-launch.txt).
-  - the 403 and the `sandbox allow` fix (capture/out/30-blocked-403.txt, 30-sandbox-allow.txt).
-  - the NDJSON events of the run, cut to `stream_started`, one `tool_call`, `stream_stopped` (capture/out/30-run.ndjson).
-- Open questions: K30 (safety default inside, exact allowlist line format, whether DMR on the host is reachable from inside without a policy change).
+- Tesis: Un `docker-agent run --sandbox --exec` muestra el kit preparado, el sandbox creado, la lista blanca construida, el modelo llamado y la sesión guardada.
+- Hechos:
+  1. `--sandbox` orquesta la CLI `sbx` instalada (`--sbx` por omisión true); `--cloud` implica `--sandbox` con `--sandbox-ttl` por omisión 1h (cli:da `run`).
+  2. Un auto-kit prepara skills y archivos de prompt bajo `~/Library/Caches/cagent/sandbox-kits/<hash>`, montados en solo lectura; `--no-kit` lo omite (03:S33, 03:5.5 fila de URL).
+  3. La lista blanca de red es la unión de los valores por omisión de la plantilla, los hosts de herramientas resueltos por aqua, `models.dev`, el `--models-gateway`, `runtime.network_allowlist` y las entradas de `docker-agent sandbox allow` (03:S33, cli:da `sandbox allow`).
+  4. Un host bloqueado responde «Blocked by network policy» con HTTP 403; la solución es `docker agent sandbox allow <host>` (cli:da `sandbox allow`).
+  5. La llamada al modelo sale de la VM por el proxy; con `dmr/ai/qwen3` llega al anfitrión en el puerto 12434 solo cuando la política permite `localhost:12434` (03:S36, K31).
+  6. La sesión se escribe en `<data-dir>/session.db` del lado del anfitrión de la ejecución (cli:da `run -s`).
+  7. El modo de seguridad dentro de la VM se captura, no se supone (C62).
+- Figuras:
+  - fig-1-3, tipo sequence: operador, `docker-agent`, `sbx`, `sandboxd`, la VM, el proxy, DMR, `session.db`, numerados desde el hash del kit hasta la sesión guardada. Animada.
+- Listados:
+  - el resumen de lanzamiento con la ruta del kit y las líneas de «resulting allowlist» (capture/out/30-sandbox-launch.txt).
+  - el 403 y la solución de `sandbox allow` (capture/out/30-blocked-403.txt, 30-sandbox-allow.txt).
+  - los eventos NDJSON de la ejecución, cortados a `stream_started`, una `tool_call`, `stream_stopped` (capture/out/30-run.ndjson).
+- Preguntas abiertas: K30 (valor por omisión de seguridad dentro, formato exacto de la línea de la lista blanca, si DMR en el anfitrión es alcanzable desde dentro sin un cambio de política).
 
-## Part 2: sbx run
+## Parte 2: sbx run
 
-Thesis: A sandbox has a name, a workspace, a template, and a lifecycle that seven verbs and one daemon control.
+Tesis: Un sandbox tiene nombre, espacio de trabajo, plantilla y un ciclo de vida que controlan siete verbos y un demonio.
 
-Accent: violet.
+Acento: violeta.
 
-### 2.1 sbx run, sbx create, sbx stop, and sbx rm
+### 2.1 sbx run, sbx create, sbx stop y sbx rm
 
-- Thesis: `sbx run` creates when needed and attaches, `sbx create` only creates, and `stop`, `rm`, and `prune` end a sandbox in three different ways.
-- Facts:
-  1. The first positional is an agent name or a kit reference (directory, ZIP, git, OCI); relative kit paths must be explicit, such as `./my-kit` (cli:sbx `run`).
-  2. PATH is the workspace, mounted at the same absolute path; extra PATHs may carry `:ro`; a read-only argument may name one file; omit PATH on `create` for a mountless sandbox (cli:sbx `create`, 01:F34, 01:F35).
-  3. Names default to `<agent>-<workdir>`, 2 to 63 characters, letters, digits, hyphens, periods; `default` is reserved (cli:sbx, C25).
-  4. `--name` re-attaches; the agent positional is then optional and verified against the spec (cli:sbx `run`).
-  5. `-e KEY=VALUE` and `--env-file` apply to the session and are baked in at creation; `--pull` defaults to `always`; `--rm` removes after the session; `-d` prints the id and exits (cli:sbx `run`, 01:F41).
-  6. `--cpus`, `--memory` (default 50% of host, clamp 512 MiB to 32 GiB), `--deny-network`, `-p`, `--skills`, `--static-mcp`, `--profile` are set at creation (cli:sbx `create`).
-  7. `stop` keeps state; `rm` deletes containers, worktrees, state, and sandbox-scoped secrets; `prune` removes stopped sandboxes only, with `--filter until=` (cli:sbx `stop`, `rm`, `prune`).
-  8. Two agents on one directory are two sandboxes (S27, 04:T21).
-- Figures:
-  - fig-2-1, kind state: absent, created, running, stopped, removed, with the verb on each edge and the names `shell-capture` and `claude-capture` from the capture. Static.
-- Listings:
-  - `sbx create shell . --name demo` output and `sbx ls --json` (capture/out/04-create.txt, 04-ls.json).
-  - `sbx prune --dry-run --json` after `stop` (capture/out/04-prune-dry-run.json).
-- Open questions: K04 (what `ls --json` holds: id, status, ports, workspace fields).
+- Tesis: `sbx run` crea cuando hace falta y se conecta, `sbx create` solo crea, y `stop`, `rm` y `prune` terminan un sandbox de tres formas distintas.
+- Hechos:
+  1. El primer posicional es un nombre de agente o una referencia de kit (directorio, ZIP, git, OCI); las rutas relativas de kit deben ser explícitas, como `./my-kit` (cli:sbx `run`).
+  2. PATH es el espacio de trabajo, montado en la misma ruta absoluta; las rutas adicionales pueden llevar `:ro`; un argumento de solo lectura puede nombrar un archivo; omitir PATH en `create` da un sandbox sin montaje (cli:sbx `create`, 01:F34, 01:F35).
+  3. Los nombres son `<agent>-<workdir>` por omisión, de 2 a 63 caracteres, letras, dígitos, guiones, puntos; `default` está reservado (cli:sbx, C25).
+  4. `--name` vuelve a conectar; el posicional de agente es entonces opcional y se verifica contra la especificación (cli:sbx `run`).
+  5. `-e KEY=VALUE` y `--env-file` aplican a la sesión y quedan fijados al crear; `--pull` vale `always` por omisión; `--rm` elimina al terminar la sesión; `-d` imprime el id y sale (cli:sbx `run`, 01:F41).
+  6. `--cpus`, `--memory` (por omisión 50 % del anfitrión, entre 512 MiB y 32 GiB), `--deny-network`, `-p`, `--skills`, `--static-mcp`, `--profile` se fijan al crear (cli:sbx `create`).
+  7. `stop` conserva el estado; `rm` borra contenedores, árboles de trabajo, estado y secretos acotados al sandbox; `prune` elimina solo sandboxes detenidos, con `--filter until=` (cli:sbx `stop`, `rm`, `prune`).
+  8. Dos agentes en un directorio son dos sandboxes (S27, 04:T21).
+- Figuras:
+  - fig-2-1, tipo state: ausente, creado, en ejecución, detenido, eliminado, con el verbo en cada arista y los nombres `shell-capture` y `claude-capture` de la captura. Estática.
+- Listados:
+  - la salida de `sbx create shell . --name demo` y `sbx ls --json` (capture/out/04-create.txt, 04-ls.json).
+  - `sbx prune --dry-run --json` tras `stop` (capture/out/04-prune-dry-run.json).
+- Preguntas abiertas: K04 (qué guarda `ls --json`: id, estado, puertos, campos del espacio de trabajo).
 
-### 2.2 sbx exec, sbx cp, and sbx ports
+### 2.2 sbx exec, sbx cp y sbx ports
 
-- Thesis: Three verbs reach into a running sandbox: a command, a file, and a port, and each has one rule that differs from `docker`.
-- Facts:
-  1. `exec` starts a stopped sandbox first; `-d` is not supported; `-u`, `--privileged` are rejected with `--cloud` (cli:sbx `exec`, C31).
-  2. `cp` needs exactly one `SANDBOX:PATH` side; sandbox to sandbox is unsupported; `-L` follows links; CVE-2026-17106 was fixed in v0.38.0 (cli:sbx `cp`, 01:F40).
-  3. `ports` lists, publishes, and unpublishes; publishing starts a stopped sandbox (cli:sbx `ports`).
-  4. A port without a protocol binds tcp4 on 127.0.0.1; `tcp` binds both families; `HOST_PORT` omitted means ephemeral (cli:sbx `ports`, C39).
-  5. `SANDBOX_NAME` and `SANDBOX_ID` are set inside (01:F84).
-  6. `sbx exec -u root` is how the capture inspects the guest (cli:sbx `exec` example).
-- Figures: none (the port rule is a table).
-- Listings:
-  - `sbx ports demo --publish 18081:8080` then `sbx ports demo --json` and the host `curl` (capture/out/05-ports.json, 05-ports-curl.txt).
-  - `sbx cp` in and out (capture/out/06-cp.txt).
-- Open questions: K05 (the JSON field names of a published port).
+- Tesis: Tres verbos alcanzan un sandbox en ejecución: un comando, un archivo y un puerto, y cada uno tiene una regla que difiere de `docker`.
+- Hechos:
+  1. `exec` arranca primero un sandbox detenido; `-d` no está admitido; `-u`, `--privileged` se rechazan con `--cloud` (cli:sbx `exec`, C31).
+  2. `cp` necesita exactamente un lado `SANDBOX:PATH`; sandbox a sandbox no está admitido; `-L` sigue enlaces; CVE-2026-17106 se corrigió en v0.38.0 (cli:sbx `cp`, 01:F40).
+  3. `ports` lista, publica y despublicha; publicar arranca un sandbox detenido (cli:sbx `ports`).
+  4. Un puerto sin protocolo vincula tcp4 en 127.0.0.1; `tcp` vincula ambas familias; omitir `HOST_PORT` significa efímero (cli:sbx `ports`, C39).
+  5. `SANDBOX_NAME` y `SANDBOX_ID` se fijan dentro (01:F84).
+  6. `sbx exec -u root` es como la captura inspecciona al invitado (cli:sbx `exec` ejemplo).
+- Figuras: ninguna (la regla de puertos es una tabla).
+- Listados:
+  - `sbx ports demo --publish 18081:8080` y luego `sbx ports demo --json` y el `curl` del anfitrión (capture/out/05-ports.json, 05-ports-curl.txt).
+  - `sbx cp` hacia dentro y hacia fuera (capture/out/06-cp.txt).
+- Preguntas abiertas: K05 (los nombres de campo JSON de un puerto publicado).
 
-### 2.3 sbx template save and sbx template load
+### 2.3 sbx template save y sbx template load
 
-- Thesis: A template is a snapshot in the sandbox runtime's image store, reused with `--pull never -t TAG`, exported as a tar, and loaded elsewhere.
-- Facts:
-  1. `template save SANDBOX TAG` stores in the runtime's image store; `-o FILE` also exports a tar; `template load FILE` imports (cli:sbx `template`).
-  2. Reuse is `sbx run --pull never -t TAG AGENT [WORKSPACE]` (cli:sbx `template`).
-  3. `template ls --json`, `template rm TAG|ID`; `template inspect` is cloud-only in v1 (cli:sbx).
-  4. Cloud templates need `--cpus` and `--memory-mib` naming a billable shape and `--capture-mode disk|all` (cli:sbx `template load`).
-  5. Default templates are `docker/sandbox-templates:<agent>` with `*-0.7.0` tags and `-docker` variants; `platform.images.useDHI` swaps to `dhi/sbx-templates:*` (01:F72, 01:F73, 01:F79).
-  6. The legacy `docker sandbox save` loaded into the host daemon (C32).
-- Figures:
-  - fig-2-2, kind flow: running sandbox, `template save`, image store, tar file, `template load` on another host, `run --pull never -t`. Static.
-- Listings:
-  - `template save demo demo-tpl:v1 -o out/demo-tpl.tar` and `template ls --json` (capture/out/07-template-save.txt, 07-template-ls.json).
-  - a run from the template (capture/out/07-template-run.txt).
-- Open questions: K07 (image id format in `template ls --json`).
+- Tesis: Una plantilla es una instantánea en el almacén de imágenes del entorno de ejecución del sandbox, reutilizada con `--pull never -t TAG`, exportada como tar y cargada en otro sitio.
+- Hechos:
+  1. `template save SANDBOX TAG` lo guarda en el almacén de imágenes del entorno de ejecución; `-o FILE` exporta además un tar; `template load FILE` importa (cli:sbx `template`).
+  2. La reutilización es `sbx run --pull never -t TAG AGENT [WORKSPACE]` (cli:sbx `template`).
+  3. `template ls --json`, `template rm TAG|ID`; `template inspect` es solo de nube en v1 (cli:sbx).
+  4. Las plantillas de nube necesitan `--cpus` y `--memory-mib` que nombren una forma facturable y `--capture-mode disk|all` (cli:sbx `template load`).
+  5. Las plantillas por omisión son `docker/sandbox-templates:<agent>` con etiquetas `*-0.7.0` y variantes `-docker`; `platform.images.useDHI` cambia a `dhi/sbx-templates:*` (01:F72, 01:F73, 01:F79).
+  6. El antiguo `docker sandbox save` cargaba en el demonio del anfitrión (C32).
+- Figuras:
+  - fig-2-2, tipo flow: sandbox en ejecución, `template save`, almacén de imágenes, archivo tar, `template load` en otro anfitrión, `run --pull never -t`. Estática.
+- Listados:
+  - `template save demo demo-tpl:v1 -o out/demo-tpl.tar` y `template ls --json` (capture/out/07-template-save.txt, 07-template-ls.json).
+  - una ejecución desde la plantilla (capture/out/07-template-run.txt).
+- Preguntas abiertas: K07 (formato del id de imagen en `template ls --json`).
 
-### 2.4 sandboxd, sbx diagnose, and sbx reset
+### 2.4 sandboxd, sbx diagnose y sbx reset
 
-- Thesis: One daemon owns every sandbox, its socket and log live under one state directory, and two commands check it and wipe it.
-- Facts:
-  1. `sbx daemon start|stop|restart|status|log-level set <proxy|general|all> <level>`; `start --policy` initializes the global policy (cli:sbx `daemon`).
-  2. Socket and log paths on macOS: `.../sandboxes/sandboxd/sandboxd.sock` and `daemon.log` (probe:sbx-daemon-status).
-  3. State directories per OS and `SANDBOXES_STORAGE_ROOT`; `~/.sbx/run/` is a symlink; the daemon also uses `~/.sbx/run/d/containerd/containerd.sock.ttrpc` (01:F30, cli:sbx `kit builder history` error text).
-  4. `sbx diagnose` prints 13 checks incl. `kern.hv_support`, `mkfs.erofs`, guest page size 16384, storage, socket, authentication; `-o json|github-issue`, `--upload` (probe:sbx-diagnose, cli:sbx).
-  5. `sbx reset` stops sandboxes (30 s), clears caches and registries, removes policies, SSH config, secrets unless `--preserve-secrets`, signs out, stops the daemon (cli:sbx `reset`).
-  6. Hidden or absent commands: `sbx mount`, `sbx ssh proxy`, `sbx policy approval`, `--model`, `--provider`, `--usb` (C16).
-  7. The `sbx reset` help names Gordon sessions (C33).
-- Figures:
-  - fig-2-3, kind tree: the macOS state directory with `sandboxd/`, `agent-skills/`, `auditkit/` (under Logs), the `~/.sbx/run` symlink, and the plugin-era directories greyed out. Static.
-- Listings:
-  - `sbx diagnose` (capture/out/02-diagnose.json cut to the Platform block).
+- Tesis: Un demonio posee cada sandbox, su socket y su registro viven en un mismo directorio de estado, y dos comandos lo comprueban y lo borran.
+- Hechos:
+  1. `sbx daemon start|stop|restart|status|log-level set <proxy|general|all> <level>`; `start --policy` inicializa la política global (cli:sbx `daemon`).
+  2. Rutas de socket y registro en macOS: `.../sandboxes/sandboxd/sandboxd.sock` y `daemon.log` (probe:sbx-daemon-status).
+  3. Directorios de estado por sistema operativo y `SANDBOXES_STORAGE_ROOT`; `~/.sbx/run/` es un enlace simbólico; el demonio también usa `~/.sbx/run/d/containerd/containerd.sock.ttrpc` (01:F30, texto de error de cli:sbx `kit builder history`).
+  4. `sbx diagnose` imprime 13 comprobaciones, incluidas `kern.hv_support`, `mkfs.erofs`, tamaño de página del invitado 16384, almacenamiento, socket, autenticación; `-o json|github-issue`, `--upload` (probe:sbx-diagnose, cli:sbx).
+  5. `sbx reset` detiene los sandboxes (30 s), limpia cachés y registros, elimina políticas, configuración de SSH y secretos salvo con `--preserve-secrets`, cierra sesión, detiene el demonio (cli:sbx `reset`).
+  6. Comandos ocultos o ausentes: `sbx mount`, `sbx ssh proxy`, `sbx policy approval`, `--model`, `--provider`, `--usb` (C16).
+  7. La ayuda de `sbx reset` nombra sesiones de Gordon (C33).
+- Figuras:
+  - fig-2-3, tipo tree: el directorio de estado de macOS con `sandboxd/`, `agent-skills/`, `auditkit/` (bajo Logs), el enlace `~/.sbx/run` y los directorios de la época del complemento en gris. Estática.
+- Listados:
+  - `sbx diagnose` (capture/out/02-diagnose.json cortado al bloque Platform).
   - `sbx daemon status --json` (capture/out/02-daemon-status.json).
-- Open questions: K02 (the JSON shape of diagnose; whether the hidden commands answer `--help`).
+- Preguntas abiertas: K02 (la forma JSON de diagnose; si los comandos ocultos responden a `--help`).
 
 ### 2.5 sbx settings list
 
-- Thesis: Every setting has a default, an environment alias, a user override, and a RESTART flag, and `sbx settings list --json` is the only complete list.
-- Facts:
-  1. SOURCE is `default`, `envvar`, or `override`; environment variables win over overrides; most changes apply within about five seconds (cli:sbx `settings list`, `settings set`).
-  2. RESTART=yes keys need `sbx daemon restart`: `mcp.forceLocalGateway`, `proxy*`, `no_proxy*`, `ssh.*`, `tls.allowNegativeSerial` (probe:sbx-settings-list).
-  3. Keys the docs do not list: `ssh.autoCreate`, `ssh.defaultAgent` (`shell`), `ssh.defaultTemplate`, `ssh.workspaceRoot` (C20).
-  4. Keys the docs list and the CLI did not print: `feature.model`, `feature.sandbox-gpu`, `feature.udp-egress`, `feature.ssh`, `diagnostics.autoUploadErrorCooldownInDays` (C19).
-  5. `platform.allowExperimentalFeatures` printed `true` as a default (C18).
-  6. `kit.allowedSources` default `["docker.io/"]`, `kit.trustedSigners` trusts `@docker.com` through the Google issuer, `kit.requireSignature` false (probe:sbx-settings-list).
-  7. Value types bool, int, float, string, json; administrator constraints reject conflicting overrides (cli:sbx `settings set`).
-- Figures: none (R.3 holds the table).
-- Listings:
-  - `sbx settings list --json` cut to five records (capture/out/02-settings.json).
+- Tesis: Cada ajuste tiene un valor por omisión, un alias de entorno, una sobrescritura de usuario y una marca RESTART, y `sbx settings list --json` es la única lista completa.
+- Hechos:
+  1. SOURCE es `default`, `envvar` u `override`; las variables de entorno ganan a las sobrescrituras; la mayoría de cambios aplican en unos cinco segundos (cli:sbx `settings list`, `settings set`).
+  2. Las claves con RESTART=yes necesitan `sbx daemon restart`: `mcp.forceLocalGateway`, `proxy*`, `no_proxy*`, `ssh.*`, `tls.allowNegativeSerial` (probe:sbx-settings-list).
+  3. Claves que la documentación no enumera: `ssh.autoCreate`, `ssh.defaultAgent` (`shell`), `ssh.defaultTemplate`, `ssh.workspaceRoot` (C20).
+  4. Claves que la documentación enumera y la CLI no imprimió: `feature.model`, `feature.sandbox-gpu`, `feature.udp-egress`, `feature.ssh`, `diagnostics.autoUploadErrorCooldownInDays` (C19).
+  5. `platform.allowExperimentalFeatures` imprimió `true` como valor por omisión (C18).
+  6. `kit.allowedSources` por omisión `["docker.io/"]`, `kit.trustedSigners` confía en `@docker.com` mediante el emisor de Google, `kit.requireSignature` falso (probe:sbx-settings-list).
+  7. Tipos de valor bool, int, float, string, json; las restricciones de administrador rechazan sobrescrituras en conflicto (cli:sbx `settings set`).
+- Figuras: ninguna (R.3 guarda la tabla).
+- Listados:
+  - `sbx settings list --json` cortado a cinco registros (capture/out/02-settings.json).
   - `sbx settings get --json platform.allowExperimentalFeatures` (capture/out/02-settings-experimental.json).
-- Open questions: K02 (C18, C19).
+- Preguntas abiertas: K02 (C18, C19).
 
-## Part 3: sbx policy, sbx secret, sbx mcp
+## Parte 3: sbx policy, sbx secret, sbx mcp
 
-Thesis: Five layers isolate the agent, and each layer has one command surface: the hypervisor, the workspace, the policy, the proxy, and the secret store, with the MCP gateway as the fifth door.
+Tesis: Cinco capas aíslan al agente, y cada capa tiene una superficie de comandos: el hipervisor, el espacio de trabajo, la política, el proxy y el almacén de secretos, con el gateway de MCP como quinta puerta.
 
-Accent: green.
+Acento: verde.
 
-### 3.1 sbx diagnose and the microVM boundary
+### 3.1 sbx diagnose y la frontera de la microVM
 
-- Thesis: The agent runs as a container inside a guest kernel on the host hypervisor, with a private Docker Engine, and nothing it does reaches the host daemon.
-- Facts:
-  1. Hypervisor.framework, WHP, KVM; Docker wrote the VMM; it is not Firecracker (01:F20, 01:F21, C4).
-  2. Each VM has its own kernel and Docker Engine; the agent is root with sudo inside by design (01:F19, 04:B16).
-  3. `kern.hv_support is 1` and guest page size 16384 bytes (probe:sbx-diagnose, C45).
-  4. Internal names: `sandboxd`, `nerdbox`, `containerd-shim-nerdbox-v1`, EROFS, virtiofs (01:F22).
-  5. Memory and CPU limits per sandbox (01:F28).
-  6. No Moby API is exposed from the host side; Testcontainers over the REST API does not work transparently (04:T06 [07:30]).
-  7. Inside the VM `docker ps` lists only the sandbox's own containers (04:B20).
-- Figures:
-  - fig-3-1, kind layers: host hypervisor, guest kernel, containerd, private `dockerd`, agent container, with the four entry points (bind mount, network, secret injection, MCP) drawn as doors (04:T02 [07:30]). Static.
-- Listings:
-  - `uname -a`, `/etc/os-release`, `docker info --format '{{.ServerVersion}}'`, `getconf PAGESIZE`, `mount | grep virtiofs` from inside (capture/out/04-guest.txt).
-- Open questions: K04 (kernel version, OS, containerd and engine versions inside).
+- Tesis: El agente corre como contenedor dentro de un núcleo invitado sobre el hipervisor del anfitrión, con un Docker Engine privado, y nada de lo que hace alcanza al demonio del anfitrión.
+- Hechos:
+  1. Hypervisor.framework, WHP, KVM; Docker escribió el VMM; no es Firecracker (01:F20, 01:F21, C4).
+  2. Cada VM tiene su propio núcleo y Docker Engine; el agente es root con sudo dentro por diseño (01:F19, 04:B16).
+  3. `kern.hv_support is 1` y tamaño de página del invitado 16384 bytes (probe:sbx-diagnose, C45).
+  4. Nombres internos: `sandboxd`, `nerdbox`, `containerd-shim-nerdbox-v1`, EROFS, virtiofs (01:F22).
+  5. Límites de memoria y CPU por sandbox (01:F28).
+  6. Ninguna API de Moby se expone desde el anfitrión; Testcontainers sobre la API REST no funciona de forma transparente (04:T06 [07:30]).
+  7. Dentro de la VM `docker ps` enumera solo los contenedores del propio sandbox (04:B20).
+- Figuras:
+  - fig-3-1, tipo layers: hipervisor del anfitrión, núcleo invitado, containerd, `dockerd` privado, contenedor del agente, con las cuatro puertas de entrada (montaje bind, red, inyección de credenciales, MCP) dibujadas como puertas (04:T02 [07:30]). Estática.
+- Listados:
+  - `uname -a`, `/etc/os-release`, `docker info --format '{{.ServerVersion}}'`, `getconf PAGESIZE`, `mount | grep virtiofs` desde dentro (capture/out/04-guest.txt).
+- Preguntas abiertas: K04 (versión del núcleo, sistema operativo, versiones de containerd y del motor dentro).
 
-### 3.2 --clone and /run/sandbox/source
+### 3.2 --clone y /run/sandbox/source
 
-- Thesis: Bind mode gives the agent your files, `:ro` and mountless modes give it less, and `--clone` gives it a private clone whose commits come back through a git remote.
-- Facts:
-  1. Bind at the same path; extra paths; `:ro` on a path or a single file (cli:sbx `create claude`).
-  2. Mountless: omit PATH on `create` (01:F35).
-  3. `--clone` mounts the host repo read-only at `/run/sandbox/source` and runs the agent on a private clone; commits reach the host through the `sandbox-<name>` remote served by git-daemon under `refs/sandboxes/<name>/*` (01:F36, cli:sbx `create --clone`).
-  4. `--clone` must be set at creation; it is a no-op on re-attach (cli:sbx `run --clone`).
-  5. The shared workspace is a covert channel (git hooks, `package.json` scripts), which is why clone mode exists (04:B16, 04:T02 [13:30]).
-  6. `sbx kit add` keeps a clone's working tree through a named workspace volume (cli:sbx `kit add`).
-  7. `sbx rm` cleans up git worktrees (cli:sbx `rm`).
-- Figures:
-  - fig-3-2, kind flow: host repo, `/run/sandbox/source` (read-only), private clone in the VM, git-daemon, `sandbox-clone-demo` remote, `refs/sandboxes/clone-demo/*`, `git fetch`. Static.
-- Listings:
-  - inside: `git remote -v` and the clone's HEAD (capture/out/08-clone-inside.txt).
-  - host: `git remote -v`, `git ls-remote sandbox-clone-demo`, `git fetch` (capture/out/08-clone-host.txt).
-- Open questions: K08 (exact ref names, whether the remote is added to the host `.git/config` or served another way, how a commit made inside appears on the host).
+- Tesis: El modo bind da al agente tus archivos, `:ro` y los modos sin montaje le dan menos, y `--clone` le da un clon privado cuyos commits vuelven por un remoto git.
+- Hechos:
+  1. Bind en la misma ruta; rutas adicionales; `:ro` en una ruta o en un solo archivo (cli:sbx `create claude`).
+  2. Sin montaje: omitir PATH en `create` (01:F35).
+  3. `--clone` monta el repositorio del anfitrión en solo lectura en `/run/sandbox/source` y ejecuta el agente sobre un clon privado; los commits llegan al anfitrión por el remoto `sandbox-<name>` que sirve git-daemon bajo `refs/sandboxes/<name>/*` (01:F36, cli:sbx `create --clone`).
+  4. `--clone` debe fijarse al crear; en reconexión es inerte (cli:sbx `run --clone`).
+  5. El espacio de trabajo compartido es un canal encubierto (ganchos de git, scripts de `package.json`), por eso existe el modo clonado (04:B16, 04:T02 [13:30]).
+  6. `sbx kit add` conserva el árbol de trabajo de un clon mediante un volumen de espacio de trabajo con nombre (cli:sbx `kit add`).
+  7. `sbx rm` limpia los árboles de trabajo de git (cli:sbx `rm`).
+- Figuras:
+  - fig-3-2, tipo flow: repositorio del anfitrión, `/run/sandbox/source` (solo lectura), clon privado en la VM, git-daemon, remoto `sandbox-clone-demo`, `refs/sandboxes/clone-demo/*`, `git fetch`. Estática.
+- Listados:
+  - dentro: `git remote -v` y el HEAD del clon (capture/out/08-clone-inside.txt).
+  - anfitrión: `git remote -v`, `git ls-remote sandbox-clone-demo`, `git fetch` (capture/out/08-clone-host.txt).
+- Preguntas abiertas: K08 (nombres exactos de las refs, si el remoto se añade a `.git/config` del anfitrión o se sirve de otra forma, cómo aparece en el anfitrión un commit hecho dentro).
 
-### 3.3 sbx policy init, allow network, deny network, and check network
+### 3.3 sbx policy init, allow network, deny network y check network
 
-- Thesis: A global preset plus allow and deny rules in two scopes decide every connection, deny wins, and `check network` asks the same authorizer without sending anything.
-- Facts:
-  1. `policy init allow-all|balanced|deny-all` is one-time before the first sandbox; `policy reset` starts over; `daemon start --policy` does the same (cli:sbx `policy init`, probe:sbx-policy-ls).
-  2. Rule grammar: exact domain, `*.example.com`, `**.example.com`, `api?.example.com`, `api[12].example.com`, IPv4, CIDR, `[2001:db8::1]:443`, `**` for all; a bare `*` is rejected (cli:sbx `policy allow network`).
-  3. Allow applies to TCP by default, deny to TCP and UDP; `--protocol` selects (cli:sbx).
-  4. Deny beats allow; an allowed hostname is not re-checked against CIDR rules (cli:sbx `policy deny`).
-  5. Scopes: global and `local` (`--sandbox`); `--deny-network` at create can only narrow (cli:sbx `create`, C41).
-  6. `policy ls` overview rows with `--source local|org|kit`, `--decision`, `--type`, `--created-via default|added|provisioned|approval`, `--wide` for RULE_ID, `--json` (cli:sbx `policy ls`).
+- Tesis: Un preajuste global más reglas allow y deny en dos ámbitos deciden cada conexión, deny gana, y `check network` pregunta al mismo autorizador sin enviar nada.
+- Hechos:
+  1. `policy init allow-all|balanced|deny-all` es única vez antes del primer sandbox; `policy reset` empieza de nuevo; `daemon start --policy` hace lo mismo (cli:sbx `policy init`, probe:sbx-policy-ls).
+  2. Gramática de reglas: dominio exacto, `*.example.com`, `**.example.com`, `api?.example.com`, `api[12].example.com`, IPv4, CIDR, `[2001:db8::1]:443`, `**` para todo; un `*` suelto se rechaza (cli:sbx `policy allow network`).
+  3. Allow aplica a TCP por omisión, deny a TCP y UDP; `--protocol` selecciona (cli:sbx).
+  4. Deny gana a allow; un nombre de host permitido no se vuelve a comprobar contra las reglas CIDR (cli:sbx `policy deny`).
+  5. Ámbitos: global y `local` (`--sandbox`); `--deny-network` al crear solo puede acotar (cli:sbx `create`, C41).
+  6. `policy ls` filas de resumen con `--source local|org|kit`, `--decision`, `--type`, `--created-via default|added|provisioned|approval`, `--wide` para RULE_ID, `--json` (cli:sbx `policy ls`).
   7. `policy inspect <policy-or-rule>`, `policy rm network --id|--resource [--sandbox]` (cli:sbx).
-  8. `policy check network TARGET [--sandbox] [--protocol] [--verbose] [--json]` evaluates host and port only, not method or path (cli:sbx `policy check network`).
-- Figures:
-  - fig-3-3, kind decision: a request to `example.com:443` walks per-sandbox deny, org deny, kit allow, local allow, preset default, with the captured rule ids on the branches. Static.
-- Listings:
-  - `sbx policy ls --wide --json` after `init balanced`, cut to the AI services and package registries groups (capture/out/03-policy-balanced.json).
-  - `sbx policy check network example.com --verbose --json` before and after `allow` (capture/out/09-check-verbose.json).
+  8. `policy check network TARGET [--sandbox] [--protocol] [--verbose] [--json]` evalúa solo host y puerto, no método ni ruta (cli:sbx `policy check network`).
+- Figuras:
+  - fig-3-3, tipo decision: una petición a `example.com:443` recorre deny por sandbox, deny de organización, allow de kit, allow local, valor por omisión del preajuste, con los ids de regla capturados en las ramas. Estática.
+- Listados:
+  - `sbx policy ls --wide --json` tras `init balanced`, cortado a los grupos de servicios de IA y registros de paquetes (capture/out/03-policy-balanced.json).
+  - `sbx policy check network example.com --verbose --json` antes y después de `allow` (capture/out/09-check-verbose.json).
   - `sbx policy inspect <rule-id> --json` (capture/out/09-inspect-rule.json).
-- Open questions: K03 (the balanced list on v0.47.0), K09 (what `created-via` a CLI-added rule gets).
+- Preguntas abiertas: K03 (la lista equilibrada de v0.47.0), K09 (qué `created-via` recibe una regla añadida por CLI).
 
-### 3.4 sbx policy log and the proxy
+### 3.4 sbx policy log y el proxy
 
-- Thesis: All egress leaves through a host-side forward proxy and a transparent proxy, the proxy signs TLS with its own CA, and `policy log` shows every allowed and blocked host with the rule that matched.
-- Facts:
-  1. Raw TCP and UDP are blocked by default; UDP egress is experimental behind `feature.udp-egress`; DNS is policy-gated since v0.33.0; ICMP is blocked (01:F42, 01:F51, C27).
-  2. The proxy performs TLS interception with a CA trusted inside the sandbox; bypass tunnels without inspection and cannot inject credentials (01:F55).
-  3. `policy log [SANDBOX] [--json] [--limit] [--type all|network]` shows host, decision, rule, PROXY type (`forward`, `forward-bypass`, `transparent`, `network`, `browser-open`), count (01:F47, cli:sbx `policy log`).
-  4. Filesystem logs are "not supported yet" (C28).
-  5. L7 rules on method and path come from kit `network-policy@2`; `check network` does not evaluate them; a kit can deny `DELETE /repos/**` (04:B05, cli:sbx `policy check`).
-  6. An allowed host is an exfiltration channel: a gist on github.com or an issue body passes; Docker says so (04:HN01, 04:T05 [47:00], 04:B16).
-  7. The first prototype used a proxy environment variable and the agent bypassed it with `no_proxy` (04:T01 [33:30]).
-  8. Upstream corporate proxies: `proxy`, `proxy.sandbox`, `proxy.daemon`, `no_proxy*`, SOCKS5 since v0.35.0 (01:F56).
-- Figures:
-  - fig-3-4, kind sequence: `curl https://example.com` inside, transparent proxy, policy authorizer, denial, the `policy log` row with its rule, then the `allow` and the second request through the forward proxy with the MITM CA. Animates.
-  - fig-3-5, kind comparison: left, an allowed `api.github.com` carrying data in an issue body; right, a kit L7 rule denying `DELETE /repos/**`; what each stops. Static.
-- Listings:
-  - the blocked `curl` inside and `sbx policy log demo --json` (capture/out/09-blocked.txt, 09-policy-log.json).
-  - the proxy variables and CA path inside (capture/out/04-env.txt cut to proxy lines).
-- Open questions: K04 and K09 (proxy address and variables inside, exact log JSON fields, whether a kit L7 deny shows in the log with method and path), C26.
+- Tesis: Toda salida sale por un proxy de reenvío del lado del anfitrión y un proxy transparente, el proxy firma TLS con su propia CA, y `policy log` muestra cada host permitido y bloqueado con la regla que coincidió.
+- Hechos:
+  1. TCP crudo y UDP están bloqueados por omisión; la salida UDP es experimental tras `feature.udp-egress`; DNS está sujeto a política desde v0.33.0; ICMP está bloqueado (01:F42, 01:F51, C27).
+  2. El proxy hace interceptación TLS con una CA confiada dentro del sandbox; el bypass hace túneles sin inspección y no puede inyectar credenciales (01:F55).
+  3. `policy log [SANDBOX] [--json] [--limit] [--type all|network]` muestra host, decisión, regla, tipo PROXY (`forward`, `forward-bypass`, `transparent`, `network`, `browser-open`), cuenta (01:F47, cli:sbx `policy log`).
+  4. Los registros de sistema de archivos «not supported yet» (C28).
+  5. Las reglas L7 sobre método y ruta vienen del kit `network-policy@2`; `check network` no las evalúa; un kit puede denegar `DELETE /repos/**` (04:B05, cli:sbx `policy check`).
+  6. Un host permitido es un canal de exfiltración: un gist en github.com o el cuerpo de un issue pasan; Docker lo dice (04:HN01, 04:T05 [47:00], 04:B16).
+  7. El primer prototipo usó una variable de entorno de proxy y el agente lo esquivaba con `no_proxy` (04:T01 [33:30]).
+  8. Proxies corporativos de salida: `proxy`, `proxy.sandbox`, `proxy.daemon`, `no_proxy*`, SOCKS5 desde v0.35.0 (01:F56).
+- Figuras:
+  - fig-3-4, tipo sequence: `curl https://example.com` dentro, proxy transparente, autorizador de política, denegación, la fila de `policy log` con su regla, luego el `allow` y la segunda petición por el proxy de reenvío con la CA MITM. Animada.
+  - fig-3-5, tipo comparison: izquierda, un `api.github.com` permitido que lleva datos en el cuerpo de un issue; derecha, una regla L7 de kit que deniega `DELETE /repos/**`; qué detiene cada uno. Estática.
+- Listados:
+  - el `curl` bloqueado dentro y `sbx policy log demo --json` (capture/out/09-blocked.txt, 09-policy-log.json).
+  - las variables de proxy y la ruta de la CA dentro (capture/out/04-env.txt cortado a las líneas de proxy).
+- Preguntas abiertas: K04 y K09 (dirección y variables del proxy dentro, campos exactos del JSON de registro, si un deny L7 de kit aparece en el registro con método y ruta), C26.
 
-### 3.5 sbx secret set, sbx secret import, and sbx secret set-custom
+### 3.5 sbx secret set, sbx secret import y sbx secret set-custom
 
-- Thesis: A secret never enters the VM: the agent sees a sentinel, the host keychain holds the value, and the proxy swaps it into requests to the bound host.
-- Facts:
-  1. 13 services: anthropic, copilot, cursor, devin, droid, github, google, groq, mistral, nebius, openai, openrouter, xai (cli:sbx `secret set`, C21).
-  2. Sources: `-t`, stdin, `--ref op://…` or an AWS Secrets Manager ARN, `--command CMD` (absolute path, fresh temp dir), `--oauth` (openai only locally), `--refresh` default 55m (cli:sbx `secret set`, C38).
-  3. Scope: global by default, `--sandbox` for one; `secret ls -g|--sandbox|--service|--json`; `secret rm --all|--placeholder|--registry` (cli:sbx).
-  4. `secret import [SERVICE] [--all|--force|--dry-run]` reads host env vars with a last-4 preview; OAuth-configured services are skipped (cli:sbx `secret import`).
-  5. Registry credentials are host-only unless `--all-sandboxes` or `--sandbox`; `--registry-auth-endpoint` for a cross-host realm (cli:sbx `secret set`).
-  6. `set-custom --host H --env VAR --value|--command|--ref [--placeholder sk-{rand}]`; `--header` and `--format "Bearer %s"` are cloud-only (cli:sbx `set-custom`, C34).
-  7. Storage: keychain on macOS and Windows, an encrypted store with mode 0700 on Linux; bindings in `~/.config/sbx/credentials.yaml` (01:F59, 01:F66).
-  8. MCP client secrets and header placeholders live under `mcp:<server>:client_secret` and `mcp:<server>:<placeholder>` (01:F67, cli:sbx `mcp add`).
-- Figures:
-  - fig-3-6, kind sequence: `sbx secret set-custom`, keychain, `DEMO_API_KEY=<placeholder>` in the agent's env, the request to the bound host, the proxy's header rewrite, the receiver's log. Animates.
-- Listings:
-  - `env | grep DEMO_API_KEY` inside and the receiver's logged Authorization header (capture/out/10-env-sentinel.txt, 10-receiver.log).
-  - `sbx secret ls --json` and `sbx secret import --dry-run` (capture/out/10-secret-ls.json, 10-import-dry-run.txt).
-  - the GitHub sentinel `GHO_SBX_PROXY_MANAGED…` and a `gh api user` inside (capture/out/10-github-sentinel.txt, needs approval).
-- Open questions: K10 (does the swap happen on plain HTTP to a host-side receiver, or only on HTTPS; exact placeholder format; whether `host.docker.internal` is a legal `--host` value), C34, C35.
+- Tesis: Un valor reservado nunca entra en la VM: el agente ve un centinela, el llavero del anfitrión guarda el valor y el proxy lo intercambia en las peticiones al host vinculado.
+- Hechos:
+  1. 13 servicios: anthropic, copilot, cursor, devin, droid, github, google, groq, mistral, nebius, openai, openrouter, xai (cli:sbx `secret set`, C21).
+  2. Fuentes: `-t`, entrada estándar, `--ref op://…` o un ARN de AWS Secrets Manager, `--command CMD` (ruta absoluta, directorio temporal nuevo), `--oauth` (solo openai en local), `--refresh` por omisión 55m (cli:sbx `secret set`, C38).
+  3. Ámbito: global por omisión, `--sandbox` para uno; `secret ls -g|--sandbox|--service|--json`; `secret rm --all|--placeholder|--registry` (cli:sbx).
+  4. `secret import [SERVICE] [--all|--force|--dry-run]` lee variables de entorno del anfitrión con una vista previa de los últimos 4 caracteres; los servicios configurados con OAuth se omiten (cli:sbx `secret import`).
+  5. Las credenciales de registro son solo del anfitrión salvo `--all-sandboxes` o `--sandbox`; `--registry-auth-endpoint` para un dominio entre hosts (cli:sbx `secret set`).
+  6. `set-custom --host H --env VAR --value|--command|--ref [--placeholder sk-{rand}]`; `--header` y `--format "Bearer %s"` son solo de nube (cli:sbx `set-custom`, C34).
+  7. Almacenamiento: llavero en macOS y Windows, almacén cifrado con modo 0700 en Linux; vinculaciones en `~/.config/sbx/credentials.yaml` (01:F59, 01:F66).
+  8. Los valores de cliente MCP y los marcadores de cabecera viven bajo `mcp:<server>:client_secret` y `mcp:<server>:<placeholder>` (01:F67, cli:sbx `mcp add`).
+- Figuras:
+  - fig-3-6, tipo sequence: `sbx secret set-custom`, llavero, `DEMO_API_KEY=<placeholder>` en el entorno del agente, la petición al host vinculado, la reescritura de cabecera del proxy, el registro del receptor. Animada.
+- Listados:
+  - `env | grep DEMO_API_KEY` dentro y la cabecera Authorization registrada por el receptor (capture/out/10-env-sentinel.txt, 10-receiver.log).
+  - `sbx secret ls --json` y `sbx secret import --dry-run` (capture/out/10-secret-ls.json, 10-import-dry-run.txt).
+  - el centinela de GitHub `GHO_SBX_PROXY_MANAGED…` y un `gh api user` dentro (capture/out/10-github-sentinel.txt, necesita aprobación).
+- Preguntas abiertas: K10 (¿el intercambio ocurre en HTTP en claro hacia un receptor del anfitrión, o solo en HTTPS; formato exacto del marcador; si `host.docker.internal` es un valor legal de `--host`), C34, C35.
 
-### 3.6 sbx mcp add, sbx mcp load, and --static-mcp
+### 3.6 sbx mcp add, sbx mcp load y --static-mcp
 
-- Thesis: MCP servers are registered on the host, served to the sandbox through one gateway endpoint, and either fixed at creation or loaded live with a `tools/list_changed` notice.
-- Facts:
-  1. `--url` accepts a remote endpoint, a community-registry URL, a `server.json` or `server.yaml` manifest URL, or a `dhi.io/` image ref; other image refs are rejected; `--local` runs a registry OCI server on the host with `docker run` (cli:sbx `mcp add`).
-  2. `--command` runs on the host outside the sandbox with the user's full permissions; the help warns (cli:sbx `mcp add`).
-  3. OAuth: RFC 9728 and 8414 discovery, `--oauth-authorization-server`, `--client-id`, DCR per RFC 7591, scopes precedence, RFC 8707 `--resource`, `--callback-port`, `sbx mcp auth [server|--all]`, `auth status`, `auth rm` (cli:sbx `mcp add`, `mcp auth`).
-  4. `--header 'Name: ${placeholder}'` with the value in the secret store; rejected on the hosted gateway (cli:sbx `mcp add`).
-  5. Static set at creation with `--static-mcp a,b`; dynamic loading with `sbx mcp load NAME --sandbox S`; dynamic mode exposes `mcp-find`, `mcp-add`, `mcp-config-set`, `mcp-exec`, `code-mode`, `<server>-authorize`; static mode removes discovery tools (03:S24, 04:T23).
-  6. `mcp ls` GATEWAY column names where each server runs and who controls it; `mcp.forceLocalGateway` and `SBX_MCP_URL=none` select the local data plane (cli:sbx `mcp ls`, 01:F105).
-  7. The sbx gateway is separate from the Desktop MCP Toolkit; network policy does not apply to host-registered servers (03:S24, 04:T02 [09:30]).
-  8. Supported agents read the gateway URL at start: Claude Code, Codex, Devin, Gemini, Kiro, OpenCode; Docker Agent is not in that list (03:S24, C42).
-  9. Governance evaluates Cedar policies at the gateway; `sbx mcp catalog` was removed in v0.45.0 (01:F117, 01:F105).
-- Figures:
-  - fig-3-7, kind flow: the host MCP store, the per-sandbox gateway endpoint, a static server fixed at `create`, a dynamic server attached by `load`, the `tools/list_changed` notification to the agent, and the OAuth leg to the authorization server. Static.
-- Listings:
-  - `sbx mcp add echo --command node --args capture/mcp-echo.mjs` and `sbx mcp ls --json` (capture/out/11-mcp-add.txt, 11-mcp-ls.json).
+- Tesis: Los servidores MCP se registran en el anfitrión, se sirven al sandbox por un solo extremo de gateway, y quedan fijos al crear o se cargan en vivo con un aviso `tools/list_changed`.
+- Hechos:
+  1. `--url` acepta un extremo remoto, una URL de registro comunitario, una URL de manifiesto `server.json` o `server.yaml`, o una referencia de imagen `dhi.io/`; otras referencias de imagen se rechazan; `--local` ejecuta un servidor OCI del registro en el anfitrión con `docker run` (cli:sbx `mcp add`).
+  2. `--command` corre en el anfitrión fuera del sandbox con los permisos completos del usuario; la ayuda lo advierte (cli:sbx `mcp add`).
+  3. OAuth: descubrimiento RFC 9728 y 8414, `--oauth-authorization-server`, `--client-id`, DCR según RFC 7591, precedencia de ámbitos, RFC 8707 `--resource`, `--callback-port`, `sbx mcp auth [server|--all]`, `auth status`, `auth rm` (cli:sbx `mcp add`, `mcp auth`).
+  4. `--header 'Name: ${placeholder}'` con el valor en el almacén de secretos; rechazado en el gateway alojado (cli:sbx `mcp add`).
+  5. Conjunto estático al crear con `--static-mcp a,b`; carga dinámica con `sbx mcp load NAME --sandbox S`; el modo dinámico expone `mcp-find`, `mcp-add`, `mcp-config-set`, `mcp-exec`, `code-mode`, `<server>-authorize`; el modo estático quita las herramientas de descubrimiento (03:S24, 04:T23).
+  6. La columna GATEWAY de `mcp ls` nombra dónde corre cada servidor y quién lo controla; `mcp.forceLocalGateway` y `SBX_MCP_URL=none` seleccionan el plano de datos local (cli:sbx `mcp ls`, 01:F105).
+  7. El gateway de sbx es aparte del MCP Toolkit de Desktop; la política de red no aplica a servidores registrados en el anfitrión (03:S24, 04:T02 [09:30]).
+  8. Los agentes admitidos leen la URL del gateway al arrancar: Claude Code, Codex, Devin, Gemini, Kiro, OpenCode; Docker Agent no está en esa lista (03:S24, C42).
+  9. La gobernanza evalúa políticas Cedar en el gateway; `sbx mcp catalog` se eliminó en v0.45.0 (01:F117, 01:F105).
+- Figuras:
+  - fig-3-7, tipo flow: el almacén MCP del anfitrión, el extremo de gateway por sandbox, un servidor estático fijado en `create`, un servidor dinámico conectado por `load`, la notificación `tools/list_changed` al agente y la pata OAuth al servidor de autorización. Estática.
+- Listados:
+  - `sbx mcp add echo --command node --args capture/mcp-echo.mjs` y `sbx mcp ls --json` (capture/out/11-mcp-add.txt, 11-mcp-ls.json).
   - `sbx mcp inspect echo --json` (capture/out/11-mcp-inspect.json).
-  - the gateway's `tools/list` answer from inside before and after `sbx mcp load` (capture/out/11-gateway-tools.json).
-- Open questions: K11 (the in-sandbox gateway URL and the variable that carries it per agent; whether a local stdio server reaches a `shell` sandbox; the GATEWAY column value for this account), C40, C41, C42.
+  - la respuesta de `tools/list` del gateway desde dentro antes y después de `sbx mcp load` (capture/out/11-gateway-tools.json).
+- Preguntas abiertas: K11 (la URL del gateway dentro del sandbox y la variable que la lleva por agente; si un servidor stdio local alcanza un sandbox `shell`; el valor de la columna GATEWAY para esta cuenta), C40, C41, C42.
 
-## Part 4: Kits and sbxenv.yaml
+## Parte 4: Kits y sbxenv.yaml
 
-Thesis: A kit declares what a sandbox contains and what it may reach, and an environment file declares a sandbox and its secrets so a plan can be approved before anything runs.
+Tesis: Un kit declara qué contiene un sandbox y a qué puede llegar, y un archivo de entorno declara un sandbox y sus valores reservados para que un plan se apruebe antes de que corra nada.
 
-Accent: olive.
+Acento: oliva.
 
-### 4.1 # syntax=docker/sandbox-kit:3 and kit.yaml
+### 4.1 # syntax=docker/sandbox-kit:3 y kit.yaml
 
-- Thesis: A v3 kit is an ordinary OCI image whose manifest annotation carries a strict YAML descriptor that `sbx run` resolves at creation.
-- Facts:
-  1. The descriptor starts with `# syntax=docker/sandbox-kit:3` and `schemaVersion: "3"`; `kind` is `workload`, `mixin`, or `set` (01:F87, 04:B05).
-  2. It is built with `docker buildx build -f kit.yaml` and published as an OCI image with annotation `vnd.docker.sandbox.kit.descriptor`; `vnd.docker.sandbox.kit.built-by` names the frontend (01:F87, 01:F90).
-  3. The frontend `docker/sandbox-kit:3` floats to the highest stable `v3.*`; milestones 3.0.0-m.2 (2026-09-16) to m.8 (2026-10-02); the spec is "experimental, final targeted Q4 2026" (01:F90, 01:S21).
-  4. Unknown top-level fields and unknown capability keys are rejected; a capability version moves when its config schema changes; `schemaVersion` moves only for grammar changes (01:F89).
-  5. `sbx run ./hello --kit ./gh .` is the spec's own try-it line; a kit can be the positional agent since v0.42.0 (04:B05, 01:S25).
-  6. `kit-tck validate|inspect` is the conformance tool; "Docker Sandboxes is the first conforming runtime" (01:F90, 04:B05).
-  7. Docker's v3 kits are `docker/sbx-kit-*` (102 repos); contrib v2 kits are `sbx/<kit>-kit`; `kit.allowedSources` defaults to `docker.io/` (01:F91, C40).
-  8. The kit volume default is in dispute (C12).
-- Figures:
-  - fig-4-1, kind structure: the `kit.yaml` of the capture's `hello-kit` beside the OCI manifest with its `vnd.docker.sandbox.kit.descriptor` annotation and digest, arrows from field to annotation. Static.
-- Listings:
+- Tesis: Un kit v3 es una imagen OCI ordinaria cuya anotación de manifiesto lleva un descriptor YAML estricto que `sbx run` resuelve al crear.
+- Hechos:
+  1. El descriptor empieza por `# syntax=docker/sandbox-kit:3` y `schemaVersion: "3"`; `kind` es `workload`, `mixin` o `set` (01:F87, 04:B05).
+  2. Se construye con `docker buildx build -f kit.yaml` y se publica como imagen OCI con la anotación `vnd.docker.sandbox.kit.descriptor`; `vnd.docker.sandbox.kit.built-by` nombra el frontend (01:F87, 01:F90).
+  3. El frontend `docker/sandbox-kit:3` flota a la `v3.*` estable más alta; hitos 3.0.0-m.2 (2026-09-16) a m.8 (2026-10-02); la especificación es «experimental, final targeted Q4 2026» (01:F90, 01:S21).
+  4. Los campos de nivel superior desconocidos y las claves de capacidad desconocidas se rechazan; una versión de capacidad cambia cuando cambia el esquema de su configuración; `schemaVersion` cambia solo por cambios de gramática (01:F89).
+  5. `sbx run ./hello --kit ./gh .` es la propia línea de prueba de la especificación; un kit puede ser el agente posicional desde v0.42.0 (04:B05, 01:S25).
+  6. `kit-tck validate|inspect` es la herramienta de conformidad; «Docker Sandboxes is the first conforming runtime» (01:F90, 04:B05).
+  7. Los kits v3 de Docker son `docker/sbx-kit-*` (102 repositorios); los kits v2 contrib son `sbx/<kit>-kit`; `kit.allowedSources` vale `docker.io/` por omisión (01:F91, C40).
+  8. El volumen por omisión del kit está en disputa (C12).
+- Figuras:
+  - fig-4-1, tipo structure: el `kit.yaml` del `hello-kit` de la captura junto al manifiesto OCI con su anotación `vnd.docker.sandbox.kit.descriptor` y su resumen, flechas del campo a la anotación. Estática.
+- Listados:
   - `kits/hello-kit/kit.yaml` (capture/kits/hello-kit/kit.yaml).
-  - the manifest with the annotation from `docker buildx imagetools inspect --raw` (capture/out/13-manifest.json).
-- Open questions: K13 (whether `sbx run ./kits/hello-kit` accepts a v3 descriptor directly from a directory, what the frontend emits, whether `kit-tck` runs on macOS).
+  - el manifiesto con la anotación de `docker buildx imagetools inspect --raw` (capture/out/13-manifest.json).
+- Preguntas abiertas: K13 (si `sbx run ./kits/hello-kit` acepta un descriptor v3 directamente desde un directorio, qué emite el frontend, si `kit-tck` corre en macOS).
 
-### 4.2 com.docker.sandbox/* capabilities
+### 4.2 Capacidades com.docker.sandbox/*
 
-- Thesis: A kit grants itself nothing; each capability it declares is versioned, the resolver unions the grants of one workload and its mixins, and any widening on upgrade stops for approval.
-- Facts:
-  1. The 20 published capabilities: agent-context@1, agent-interactive-sessions@1, agent-sessions@1, agent-skill@1, agent-skills@1, credential@1, git-identity@1, host-mount@1, kit-registry@1, lifecycle@1, long-running@1, network-policy@1, network-policy@2, port@1, privileged@1, resources@1, sbx@1, ssh-agent@1, usb-device@1, volume@1 (01:F88).
-  2. `network-policy@2` adds method and path rules; the gh mixin allows github.com and api.github.com and denies `DELETE /repos/**`; deny wins (04:B05).
-  3. `credential@1` declares `proxyManaged` header injection (04:B05).
-  4. Resolver: exactly one workload, duplicate provides fail, rules union, `kind: set` groups kits (04:B05).
-  5. Update gating works on the normalized grant set; removing a deny counts as widening (04:B05).
-  6. `long-running@1` arrived with v0.47.0 (01:S25).
-  7. Capabilities are addressed as `com.docker.sandbox/<name>@N` and the Go module is `github.com/docker/sandbox-kit-spec/v3` (01:F88, 01:F90).
-- Figures:
-  - fig-4-2, kind tree: `shell` workload plus `gh` mixin plus the capture's `hello-mixin`, resolving into one grant set with `network-policy@2` rules listed and one widening branch marked "stops and asks". Static.
-- Listings:
-  - `sbx kit inspect docker/sbx-kit-gh:<tag> --json` cut to its capabilities (capture/out/13-kit-inspect.json; the tag is read at capture time).
-- Open questions: K13 (the JSON shape of `kit inspect` for a v3 kit; which `docker/sbx-kit-*` tag is current).
+- Tesis: Un kit no se concede nada: cada capacidad que declara está versionada, el resolutor une las concesiones de una carga de trabajo y sus mixins, y cualquier ampliación al actualizar se detiene para aprobación.
+- Hechos:
+  1. Las 20 capacidades publicadas: agent-context@1, agent-interactive-sessions@1, agent-sessions@1, agent-skill@1, agent-skills@1, credential@1, git-identity@1, host-mount@1, kit-registry@1, lifecycle@1, long-running@1, network-policy@1, network-policy@2, port@1, privileged@1, resources@1, sbx@1, ssh-agent@1, usb-device@1, volume@1 (01:F88).
+  2. `network-policy@2` añade reglas de método y ruta; el mixin gh permite github.com y api.github.com y deniega `DELETE /repos/**`; deny gana (04:B05).
+  3. `credential@1` declara la inyección de cabecera `proxyManaged` (04:B05).
+  4. Resolutor: exactamente una carga de trabajo, proveedores duplicados fallan, las reglas se unen, `kind: set` agrupa kits (04:B05).
+  5. La puerta de actualización opera sobre el conjunto normalizado de concesiones; quitar un deny cuenta como ampliación (04:B05).
+  6. `long-running@1` llegó con v0.47.0 (01:S25).
+  7. Las capacidades se direccionan como `com.docker.sandbox/<name>@N` y el módulo Go es `github.com/docker/sandbox-kit-spec/v3` (01:F88, 01:F90).
+- Figuras:
+  - fig-4-2, tipo tree: la carga de trabajo `shell` más el mixin `gh` más el `hello-mixin` de la captura, resolviéndose en un conjunto de concesiones con las reglas de `network-policy@2` enum eradas y una rama de ampliación marcada «se detiene y pregunta». Estática.
+- Listados:
+  - `sbx kit inspect docker/sbx-kit-gh:<tag> --json` cortado a sus capacidades (capture/out/13-kit-inspect.json; la etiqueta se lee al capturar).
+- Preguntas abiertas: K13 (la forma JSON de `kit inspect` para un kit v3; qué etiqueta de `docker/sbx-kit-*` es la actual).
 
-### 4.3 sbx kit pack, sbx kit push --sign, and sbx kit verify
+### 4.3 sbx kit pack, sbx kit push --sign y sbx kit verify
 
-- Thesis: The `sbx kit` commands package, sign, push, verify, and show provenance for v1 and v2 artifacts, and `kit add` appends a mixin to a running sandbox.
-- Facts:
-  1. `pack DIR [-o name.zip]` validates `spec.yaml` plus `files/`; `validate REFERENCE [--kit-arg]` checks a directory, ZIP, or git ref (cli:sbx `kit pack`, `kit validate`, C46).
-  2. `push DIR REF [--sign] [--key PEM] [--tlog-upload=false]` selects the artifact form from `schemaVersion` "1" (ZIP) or "2" (tar+gzip with the spec in the config blob); every push attaches SLSA provenance (cli:sbx `kit push`, C13).
-  3. `sign` is keyless by default (Fulcio and Rekor) with an OIDC token from CI or a browser login, never from `SIGSTORE_ID_TOKEN`; `--key` for PEM; a local directory gets `kit.sig.bundle` beside `spec.yaml` (cli:sbx `kit sign`).
-  4. `verify --key PUB | --certificate-identity … --certificate-oidc-issuer …` and `--insecure-ignore-tlog` for private keyless signatures; `provenance REF` prints UNSIGNED or VERIFIED (cli:sbx `kit verify`, `kit provenance`).
-  5. `kit.requireSignature`, `kit.trustedSigners`, `kit.ignoreTransparencyLog`, `kit.allowedSources`, `kit.allowLocalKits` gate what a sandbox accepts (probe:sbx-settings-list).
-  6. `kit add SANDBOX REF [--kit-arg]` recreates the container with the mixin appended and keeps kit-owned volumes; sandboxes created before the recreate-aware label are refused (cli:sbx `kit add`).
-  7. Source-form builds run in the `sbx-kit-builder` sandbox; `kit builder status|rm|history …` passes through to `docker buildx history` (cli:sbx `kit builder`).
-  8. `pull REF` needs an HTTPS registry (cli:sbx `kit pull`).
-- Figures:
-  - fig-4-3, kind flow: `spec.yaml` and `files/`, `validate`, `pack` (ZIP), `sign --key` (bundle), `push --sign` (manifest, signature referrer, provenance referrer), `verify --key`, `provenance`. Static.
-- Listings:
+- Tesis: Los comandos `sbx kit` empaquetan, firman, empujan, verifican y muestran la procedencia de artefactos v1 y v2, y `kit add` añade un mixin a un sandbox en ejecución.
+- Hechos:
+  1. `pack DIR [-o name.zip]` valida `spec.yaml` más `files/`; `validate REFERENCE [--kit-arg]` comprueba un directorio, un ZIP o una referencia git (cli:sbx `kit pack`, `kit validate`, C46).
+  2. `push DIR REF [--sign] [--key PEM] [--tlog-upload=false]` elige la forma del artefacto según `schemaVersion` "1" (ZIP) o "2" (tar+gzip con la especificación en el blob de configuración); cada push adjunta procedencia SLSA (cli:sbx `kit push`, C13).
+  3. `sign` es sin clave por omisión (Fulcio y Rekor) con un token OIDC de CI o un inicio de sesión del navegador, nunca de `SIGSTORE_ID_TOKEN`; `--key` para PEM; un directorio local recibe `kit.sig.bundle` junto a `spec.yaml` (cli:sbx `kit sign`).
+  4. `verify --key PUB | --certificate-identity … --certificate-oidc-issuer …` y `--insecure-ignore-tlog` para firmas sin clave privadas; `provenance REF` imprime UNSIGNED o VERIFIED (cli:sbx `kit verify`, `kit provenance`).
+  5. `kit.requireSignature`, `kit.trustedSigners`, `kit.ignoreTransparencyLog`, `kit.allowedSources`, `kit.allowLocalKits` deciden qué acepta un sandbox (probe:sbx-settings-list).
+  6. `kit add SANDBOX REF [--kit-arg]` recrea el contenedor con el mixin añadido y conserva los volúmenes del kit; los sandboxes creados antes de la etiqueta que entiende la recreación se rechazan (cli:sbx `kit add`).
+  7. Las compilaciones en forma de fuente corren en el sandbox `sbx-kit-builder`; `kit builder status|rm|history …` pasa a `docker buildx history` (cli:sbx `kit builder`).
+  8. `pull REF` necesita un registro HTTPS (cli:sbx `kit pull`).
+- Figuras:
+  - fig-4-3, tipo flow: `spec.yaml` y `files/`, `validate`, `pack` (ZIP), `sign --key` (paquete), `push --sign` (manifiesto, remitente de firma, remitente de procedencia), `verify --key`, `provenance`. Estática.
+- Listados:
   - `kits/hello-mixin/spec.yaml` (capture/kits/hello-mixin/spec.yaml).
   - `sbx kit validate … --json`, `sbx kit sign --key`, `sbx kit verify --key … --json` (capture/out/12-validate.json, 12-sign.txt, 12-verify.json).
-  - `sbx run shell . --kit ./kits/hello-mixin` and `which jq` inside (capture/out/12-run-kit.txt).
-- Open questions: K12 (key format accepted by `--key`; whether a local HTTP registry is refused for `push`; `kit add` on a fresh v0.47.0 sandbox), C12.
+  - `sbx run shell . --kit ./kits/hello-mixin` y `which jq` dentro (capture/out/12-run-kit.txt).
+- Preguntas abiertas: K12 (formato de clave que acepta `--key`; si un registro HTTP local se rechaza en `push`; `kit add` en un sandbox nuevo de v0.47.0), C12.
 
-### 4.4 sbxenv.yaml and sbx env plan
+### 4.4 sbxenv.yaml y sbx env plan
 
-- Thesis: An environment file declares the agent, kits, workspace, secrets, ports, MCP servers, and host commands, and `sbx env plan` prints what would change before `create` or `run` applies it.
-- Facts:
-  1. Keys: `agent`, `kits` (with `args`), `workspace`, `additionalWorkspaces`, `clone`, `env`, `secrets` (`command`, `ref`, `snapshot: true`), bindings, `ports`, `mcp.servers`, `lifecycle.initialize|postCreate|preRemove`, `args`, `name`, `sandboxOptions.writableEnvFiles` (01:F99, cli:sbx `env`).
-  2. Placeholders `${{ env.args.NAME }}`, `${{ env.projectDir }}`, `${{ env.fileDir }}`; nothing else expands (cli:sbx `env create`).
-  3. The plan symbols: `+` add, `~` change, `-` destroy, `>` run, `!` forget; literal secret values appear as a `sha256:` digest (cli:sbx `env`).
-  4. Host commands run with the user's privileges from the project directory; `initialize` runs on every create and run; the plan asks on every invocation that declares one; `--skip-host-commands`; `env.rememberHostCommands` (cli:sbx `env`).
-  5. Approved state is recorded per environment under the state directory, not next to the file; a home `.sbxenv.yaml` merges underneath; the hidden project `.sbxenv.yaml` is no longer read (cli:sbx `env create`).
-  6. Several PATHs deep-merge like `docker compose -f`; lists such as `ports` concatenate (cli:sbx `env create`).
-  7. `env rm` removes sandbox-scoped secrets; `--prune-bindings` also removes bindings from `credentials.yaml` (cli:sbx `env rm`).
-  8. With `--cloud` host mounts, host ports, MCP definitions, and dynamic secret sources are rejected (cli:sbx `env`).
-- Figures:
-  - fig-4-4, kind flow: `sbxenv.yaml`, `sbx env plan`, the plan with its margin symbols, approval, `create`, the state record, a second `plan` that shows only what moved. Static.
-- Listings:
+- Tesis: Un archivo de entorno declara el agente, los kits, el espacio de trabajo, los valores reservados, los puertos, los servidores MCP y los comandos del anfitrión, y `sbx env plan` imprime qué cambiaría antes de que `create` o `run` lo apliquen.
+- Hechos:
+  1. Claves: `agent`, `kits` (con `args`), `workspace`, `additionalWorkspaces`, `clone`, `env`, `secrets` (`command`, `ref`, `snapshot: true`), vinculaciones, `ports`, `mcp.servers`, `lifecycle.initialize|postCreate|preRemove`, `args`, `name`, `sandboxOptions.writableEnvFiles` (01:F99, cli:sbx `env`).
+  2. Marcadores `${{ env.args.NAME }}`, `${{ env.projectDir }}`, `${{ env.fileDir }}`; nada más se expande (cli:sbx `env create`).
+  3. Los símbolos del plan: `+` añadir, `~` cambiar, `-` destruir, `>` ejecutar, `!` olvidar; los valores literales reservados aparecen como un resumen `sha256:` (cli:sbx `env`).
+  4. Los comandos del anfitrión se ejecutan con los privilegios del usuario desde el directorio del proyecto; `initialize` corre en cada create y run; el plan pregunta en cada invocación que declare uno; `--skip-host-commands`; `env.rememberHostCommands` (cli:sbx `env`).
+  5. El estado aprobado se guarda por entorno bajo el directorio de estado, no junto al archivo; un `.sbxenv.yaml` de hogar se fusiona por debajo; el `.sbxenv.yaml` oculto del proyecto ya no se lee (cli:sbx `env create`).
+  6. Varias rutas se fusionan en profundidad como `docker compose -f`; las listas como `ports` se concatenan (cli:sbx `env create`).
+  7. `env rm` elimina valores reservados acotados al sandbox; `--prune-bindings` elimina también las vinculaciones de `credentials.yaml` (cli:sbx `env rm`).
+  8. Con `--cloud` se rechazan los montajes del anfitrión, los puertos del anfitrión, las definiciones MCP y las fuentes dinámicas de valores reservados (cli:sbx `env`).
+- Figuras:
+  - fig-4-4, tipo flow: `sbxenv.yaml`, `sbx env plan`, el plan con sus símbolos de margen, aprobación, `create`, el registro de estado, un segundo `plan` que muestra solo lo que se movió. Estática.
+- Listados:
   - `env/sbxenv.yaml` (capture/env/sbxenv.yaml).
-  - the first `sbx env plan` and the second after one edit (capture/out/14-env-plan.txt, 14-env-plan-2.txt).
-- Open questions: K14 (where the state record is written; the exact plan text for `lifecycle` and `secrets` with `snapshot`).
+  - el primer `sbx env plan` y el segundo tras una edición (capture/out/14-env-plan.txt, 14-env-plan-2.txt).
+- Preguntas abiertas: K14 (dónde se escribe el registro de estado; el texto exacto del plan para `lifecycle` y `secrets` con `snapshot`).
 
-### 4.5 sbx skills add and skills: true
+### 4.5 sbx skills add y skills: true
 
-- Thesis: One shared skills store serves every sandbox read-only by default, and the same `SKILL.md` directories are what `docker-agent` discovers with `skills: true`.
-- Facts:
-  1. `sbx skills add <repo> [-s name]`, `import` (from `~/.agents/skills`, `~/.claude/skills`, `~/.config/opencode/skills`, `~/.copilot/skills`, `~/.cursor/skills`, `~/.factory/skills`), `ls`, `rm`, `update` (cli:sbx `skills`).
-  2. The store is `.../sandboxes/agent-skills`; entries are linked read-only into the agent's skills directory at container start; `--skills off|readonly|readwrite`; `skills.defaultMode` (probe:sbx-skills-ls, cli:sbx `skills`).
-  3. Imported skills reach Claude, Codex, Copilot, Cursor, Droid, OpenCode (cli:sbx `skills import`).
-  4. `docker-agent` discovers `SKILL.md` under `~/.codex/skills/`, `~/.claude/skills/`, `~/.agents/skills/`, project `.claude/skills/`, `.github/skills/`, `.agents/skills/`; GitHub sources since v1.149.0; `context: fork` runs a skill as a sub-agent (02:F38).
-  5. The auto-kit of `docker-agent run --sandbox` copies skills into `kit/skills/<name>/` (03:S33).
-  6. `docker/skills` is Docker's own catalog; `sbx skills add docker/skills` (03:S38).
-- Figures: none (one table of directories).
-- Listings:
-  - `sbx skills add anthropics/skills --skill pdf` and `sbx skills ls --json` (capture/out/15-skills-add.txt, 15-skills-ls.json).
-  - `ls -l ~/.claude/skills` inside a `--skills readonly` sandbox (capture/out/15-skills-inside.txt).
-- Open questions: K15 (the link form inside; whether `shell` sandboxes get a skills directory).
+- Tesis: Un almacén compartido de skills sirve a cada sandbox en solo lectura por omisión, y los mismos directorios `SKILL.md` son los que descubre `docker-agent` con `skills: true`.
+- Hechos:
+  1. `sbx skills add <repo> [-s name]`, `import` (desde `~/.agents/skills`, `~/.claude/skills`, `~/.config/opencode/skills`, `~/.copilot/skills`, `~/.cursor/skills`, `~/.factory/skills`), `ls`, `rm`, `update` (cli:sbx `skills`).
+  2. El almacén es `.../sandboxes/agent-skills`; las entradas se enlazan en solo lectura en el directorio de skills del agente al arrancar el contenedor; `--skills off|readonly|readwrite`; `skills.defaultMode` (probe:sbx-skills-ls, cli:sbx `skills`).
+  3. Las skills importadas llegan a Claude, Codex, Copilot, Cursor, Droid, OpenCode (cli:sbx `skills import`).
+  4. `docker-agent` descubre `SKILL.md` en `~/.codex/skills/`, `~/.claude/skills/`, `~/.agents/skills/`, `.claude/skills/` del proyecto, `.github/skills/`, `.agents/skills/`; fuentes de GitHub desde v1.149.0; `context: fork` ejecuta una skill como subagente (02:F38).
+  5. El auto-kit de `docker-agent run --sandbox` copia las skills en `kit/skills/<name>/` (03:S33).
+  6. `docker/skills` es el catálogo propio de Docker; `sbx skills add docker/skills` (03:S38).
+- Figuras: ninguna (una tabla de directorios).
+- Listados:
+  - `sbx skills add anthropics/skills --skill pdf` y `sbx skills ls --json` (capture/out/15-skills-add.txt, 15-skills-ls.json).
+  - `ls -l ~/.claude/skills` dentro de un sandbox `--skills readonly` (capture/out/15-skills-inside.txt).
+- Preguntas abiertas: K15 (la forma del enlace dentro; si los sandboxes `shell` reciben un directorio de skills).
 
-## Part 5: docker-agent run and the agent file
+## Parte 5: docker-agent run y el archivo de agente
 
-Thesis: An agent file is `agents`, `models`, `toolsets`, and the rules between them, and `docker-agent run` drives the loop, records it, and replays it.
+Tesis: Un archivo de agente son `agents`, `models`, `toolsets` y las reglas entre ellos, y `docker-agent run` conduce el bucle, lo graba y lo reproduce.
 
-Accent: plum.
+Acento: ciruela.
 
-### 5.1 docker-agent run, docker-agent new, and docker-agent doctor
+### 5.1 docker-agent run, docker-agent new y docker-agent doctor
 
-- Thesis: `run` takes a file, an OCI ref, an alias, or nothing, `new` writes a file from a description, and `doctor` says which model `auto` would pick and why.
-- Facts:
-  1. Reference forms: `./agent.yaml|.hcl`, `myorg/agent:tag`, an alias, an HTTP URL, nothing (project `docker-agent.yaml|yml|hcl`, else built-in `default`; `coder` is a second built-in) (02:ref forms, cli:da `run`).
-  2. `--exec` headless, `-` reads stdin, several messages are turns, `--last` prints only the final answer, `--json` emits NDJSON events (cli:da `run`).
-  3. `--record [path]` writes a cassette and a TUI e2e test; `--fake path` replays; `--fake-stream [15]` simulates streaming (cli:da `run`).
-  4. `--model [agent=]provider/model`, `--models-gateway`, `--flavor`, `--prompt-file`, `--working-dir`, `-w/--worktree`, `--worktree-base`, `--worktree-pr`, `--hook-*` flags, `--on-event type=cmd` (cli:da `run`).
-  5. `setup` has four paths: a built-in provider key into `~/.config/cagent/.env`, DMR pull, a custom OpenAI-compatible endpoint, the Claude Code harness; `DOCKER_AGENT_NO_SETUP=1` (cli:da `setup`, 02:S8).
-  6. `doctor` reports credentials per provider, DMR reachability, the `auto` pick, required env vars, and exits non-zero on an issue; on this host it picked `dmr/ai/qwen3:latest` and found no usable model (probe:docker-agent-doctor).
-  7. `models list` queries the gateway `/v1/models` first; `toolsets` prints 27 types (cli:da, probe:docker-agent-toolsets).
-  8. `new --model` names anthropic, openai, google, dmr, or a custom provider; `--max-iterations` default 20 for DMR (cli:da `new`, C66).
-- Figures:
-  - fig-5-1, kind flow: the agent file, `run`, the loop (model, tools, sub-agents), the event stream, the TUI or `--exec` output, with the cassette written by `--record` and read by `--fake` drawn as a side store. Static.
-- Listings:
-  - `docker-agent doctor` after the DMR update (capture/out/16-doctor.txt).
-  - `docker-agent run --exec --last agents/pirate.yaml "…"` and the same with `--json` cut to three events (capture/out/17-run-last.txt, 17-run-json.ndjson).
-  - the `--fake` replay of the cassette (capture/out/17-fake-replay.txt).
-- Open questions: K16 and K17 (the cassette file format and name; whether `--fake` replays without a reachable provider; what `new` writes), C75.
+- Tesis: `run` toma un archivo, una referencia OCI, un alias o nada, `new` escribe un archivo a partir de una descripción, y `doctor` dice qué modelo elegiría `auto` y por qué.
+- Hechos:
+  1. Formas de referencia: `./agent.yaml|.hcl`, `myorg/agent:tag`, un alias, una URL HTTP, nada (`docker-agent.yaml|yml|hcl` del proyecto, si no el integrado `default`; `coder` es un segundo integrado) (02:ref forms, cli:da `run`).
+  2. `--exec` sin interfaz, `-` lee la entrada estándar, varios mensajes son turnos, `--last` imprime solo la respuesta final, `--json` emite eventos NDJSON (cli:da `run`).
+  3. `--record [path]` escribe un casete y una prueba e2e de TUI; `--fake path` lo reproduce; `--fake-stream [15]` simula streaming (cli:da `run`).
+  4. `--model [agent=]provider/model`, `--models-gateway`, `--flavor`, `--prompt-file`, `--working-dir`, `-w/--worktree`, `--worktree-base`, `--worktree-pr`, opciones `--hook-*`, `--on-event type=cmd` (cli:da `run`).
+  5. `setup` tiene cuatro rutas: una clave de proveedor integrado en `~/.config/cagent/.env`, descarga de DMR, un extremo personalizado compatible con OpenAI, el arnés de Claude Code; `DOCKER_AGENT_NO_SETUP=1` (cli:da `setup`, 02:S8).
+  6. `doctor` informa credenciales por proveedor, alcanzabilidad de DMR, la elección de `auto`, variables de entorno requeridas, y sale con código distinto de cero ante un problema; en este anfitrión eligió `dmr/ai/qwen3:latest` y no encontró ningún modelo utilizable (probe:docker-agent-doctor).
+  7. `models list` consulta primero `/v1/models` del gateway; `toolsets` imprime 27 tipos (cli:da, probe:docker-agent-toolsets).
+  8. `new --model` nombra anthropic, openai, google, dmr o un proveedor personalizado; `--max-iterations` por omisión 20 para DMR (cli:da `new`, C66).
+- Figuras:
+  - fig-5-1, tipo flow: el archivo de agente, `run`, el bucle (modelo, herramientas, subagentes), el flujo de eventos, la salida de la TUI o de `--exec`, con el casete escrito por `--record` y leído por `--fake` dibujado como almacén lateral. Estática.
+- Listados:
+  - `docker-agent doctor` tras actualizar DMR (capture/out/16-doctor.txt).
+  - `docker-agent run --exec --last agents/pirate.yaml "…"` y el mismo con `--json` cortado a tres eventos (capture/out/17-run-last.txt, 17-run-json.ndjson).
+  - la reproducción `--fake` del casete (capture/out/17-fake-replay.txt).
+- Preguntas abiertas: K16 y K17 (el formato y el nombre del archivo de casete; si `--fake` reproduce sin un proveedor alcanzable; qué escribe `new`), C75.
 
-### 5.2 agents:, models:, and providers:
+### 5.2 agents:, models: y providers:
 
-- Thesis: `agents` is the only required block, a model reference is `provider/model` or a name from `models`, and `providers` defines reusable endpoints such as DMR.
-- Facts:
-  1. Minimum file: `agents.root` with `model`, `description`, `instruction`; unknown top-level keys are rejected; `version` is a string "0" to "16"; older files migrate, newer syntax fails with a hint (02:F18, 02:F19).
-  2. Agent keys: `instruction` or `instruction_file`, `add_date`, `add_environment_info`, `add_prompt_files`, `max_iterations` (0 unlimited; 20 to 50 advised for shell agents), `max_consecutive_tool_calls` 5, `redact_secrets` true, `welcome_message`, `structured_output`, `cache`, `harness` (02:agent keys table).
-  3. Model references: inline `provider/model`, a `models` name, `auto` (first provider with credentials, then a pulled DMR model), an alloy `a,b`, `first_available: […]` (02:F29).
-  4. Model keys: `temperature`, `max_tokens`, `thinking_budget` (string effort or integer tokens), `task_budget`, `fallback`, `cost`, `capabilities`, `provider_opts`, `bypass_models_gateway` (02:model keys).
-  5. DMR provider: `dmr`, `model: ai/qwen3`, base URL `http://localhost:12434/engines/llama.cpp/v1`, in-container `http://model-runner.docker.internal/engines/v1`, `provider_opts.context_size`, `keep_alive`, `speculative_*`, `_configure` and `_unload` (02:F31, 03:S32).
-  6. Custom providers: `providers.<name>` with `provider` (default openai), `api_type openai_chatcompletions|openai_responses`, `base_url`, `token_key`, `auth.type workload_identity_federation` (02:F32).
-  7. `flavors` are YAML patches applied by `--flavor`; `debug config FILE [flavor…]` prints the canonical form (02:F36, cli:da `debug config`).
-  8. Provider ids are canonical models.dev names with legacy aliases (C58).
-- Figures:
-  - fig-5-2, kind structure: the capture's `agents/pirate.yaml` and `agents/team.yaml` blocks with arrows from `agents.root.model` to `models.local` to `providers.dmr`, and the `auto` decision drawn as a small ladder. Static.
-- Listings:
+- Tesis: `agents` es el único bloque obligatorio, una referencia de modelo es `provider/model` o un nombre de `models`, y `providers` define extremos reutilizables como DMR.
+- Hechos:
+  1. Archivo mínimo: `agents.root` con `model`, `description`, `instruction`; las claves de nivel superior desconocidas se rechazan; `version` es una cadena "0" a "16"; los archivos antiguos migran, la sintaxis nueva falla con una pista (02:F18, 02:F19).
+  2. Claves de agente: `instruction` o `instruction_file`, `add_date`, `add_environment_info`, `add_prompt_files`, `max_iterations` (0 ilimitado; 20 a 50 recomendado para agentes de shell), `max_consecutive_tool_calls` 5, `redact_secrets` true, `welcome_message`, `structured_output`, `cache`, `harness` (02:agent keys table).
+  3. Referencias de modelo: `provider/model` en línea, un nombre de `models`, `auto` (primer proveedor con credenciales, luego un modelo DMR descargado), una aleación `a,b`, `first_available: […]` (02:F29).
+  4. Claves de modelo: `temperature`, `max_tokens`, `thinking_budget` (cadenas de esfuerzo o enteros de tokens), `task_budget`, `fallback`, `cost`, `capabilities`, `provider_opts`, `bypass_models_gateway` (02:model keys).
+  5. Proveedor DMR: `dmr`, `model: ai/qwen3`, URL base `http://localhost:12434/engines/llama.cpp/v1`, dentro del contenedor `http://model-runner.docker.internal/engines/v1`, `provider_opts.context_size`, `keep_alive`, `speculative_*`, `_configure` y `_unload` (02:F31, 03:S32).
+  6. Proveedores personalizados: `providers.<name>` con `provider` (por omisión openai), `api_type openai_chatcompletions|openai_responses`, `base_url`, `token_key`, `auth.type workload_identity_federation` (02:F32).
+  7. los `flavors` son parches YAML aplicados por `--flavor`; `debug config FILE [flavor…]` imprime la forma canónica (02:F36, cli:da `debug config`).
+  8. Los ids de proveedor son nombres canónicos de models.dev con alias heredados (C58).
+- Figuras:
+  - fig-5-2, tipo structure: los bloques de `agents/pirate.yaml` y `agents/team.yaml` de la captura con flechas de `agents.root.model` a `models.local` a `providers.dmr`, y la decisión de `auto` dibujada como una pequeña escalera. Estática.
+- Listados:
   - `agents/pirate.yaml` (capture/agents/pirate.yaml).
   - `docker-agent debug config agents/pirate.yaml cheap` (capture/out/16-debug-config-flavor.yaml).
-- Open questions: K16 (what `debug config` adds, such as `version: "16"` and defaults), C83.
+- Preguntas abiertas: K16 (qué añade `debug config`, como `version: "16"` y valores por omisión), C83.
 
-### 5.3 toolsets: and mcps:
+### 5.3 toolsets: y mcps:
 
-- Thesis: A toolset is one `type` from a fixed list of 27, shared keys filter and defer its tools, and the `mcp` type reaches a server by Docker ref, by command, or by URL.
-- Facts:
-  1. The 27 types from `docker-agent toolsets` (probe:docker-agent-toolsets); `transfer_task` and `handoff` are not types (C56).
-  2. Shared keys: `instruction`, `tools` (allow-list), `defer` (exposes `search_tool` and `add_tool`), `readonly`, `model`, `env`, `post_edit`, `timeout`, `allowed_domains`, `blocked_domains`, `allow_private_ips`, `lifecycle` (profile, `startup_timeout`, restart policy, backoff) (02:toolset keys).
-  3. `mcp` forms: `ref: docker:<name>` through the MCP Gateway, `command`/`args`/`env` stdio with aqua auto-install into `~/.cagent/tools/bin`, `remote.url` with `transport_type streamable|sse`, headers, OAuth DCR and a callback on 127.0.0.1 (02:F20, 02:toolsets table).
-  4. `mcps:` at top level holds reusable definitions referenced by `{type: mcp, ref: <name>}` (02:top-level table).
-  5. `mcp_catalog` uses an embedded streamable-http subset of the Docker MCP Catalog without the gateway (03:S34).
-  6. `debug toolsets FILE --json` lists tools and schemas; `debug tool FILE TOOL '{json}'` calls one tool with no model turn and real side effects (cli:da `debug tool`).
-  7. `filesystem` respects `.agentsignore`; `shell` runs a fresh session per call with `timeout` 30 and needs approval unless allowed (02:toolsets table).
-  8. v1.148.0 bounds complete tool results to 50 KiB; `max_tool_result_tokens` truncates middle-out (02:F34).
-- Figures:
-  - fig-5-3, kind flow: one agent with three `mcp` toolsets, `ref: docker:duckduckgo` through `docker mcp gateway run`, `command: node capture/mcp-echo.mjs` as a child process, `remote.url` to a streamable endpoint, each with the tool names that arrive. Static.
-- Listings:
-  - `docker-agent toolsets --format json` cut to five rows (capture/out/16-toolsets.json).
+- Tesis: Un toolset es un `type` de una lista fija de 27, las claves compartidas filtran y difieren sus herramientas, y el tipo `mcp` alcanza un servidor por referencia de Docker, por comando o por URL.
+- Hechos:
+  1. Los 27 tipos de `docker-agent toolsets` (probe:docker-agent-toolsets); `transfer_task` y `handoff` no son tipos (C56).
+  2. Claves compartidas: `instruction`, `tools` (lista de permitidos), `defer` (expone `search_tool` y `add_tool`), `readonly`, `model`, `env`, `post_edit`, `timeout`, `allowed_domains`, `blocked_domains`, `allow_private_ips`, `lifecycle` (perfil, `startup_timeout`, política de reinicio, backoff) (02:toolset keys).
+  3. Formas de `mcp`: `ref: docker:<name>` por el gateway de MCP, `command`/`args`/`env` stdio con instalación automática de aqua en `~/.cagent/tools/bin`, `remote.url` con `transport_type streamable|sse`, cabeceras, DCR de OAuth y una llamada de vuelta en 127.0.0.1 (02:F20, 02:toolsets table).
+  4. `mcps:` en el nivel superior guarda definiciones reutilizables referenciadas por `{type: mcp, ref: <name>}` (02:top-level table).
+  5. `mcp_catalog` usa un subconjunto http streamable incrustado del catálogo MCP de Docker sin el gateway (03:S34).
+  6. `debug toolsets FILE --json` enumera herramientas y esquemas; `debug tool FILE TOOL '{json}'` llama a una herramienta sin turno de modelo y con efectos secundarios reales (cli:da `debug tool`).
+  7. `filesystem` respeta `.agentsignore`; `shell` ejecuta una sesión nueva por llamada con `timeout` 30 y necesita aprobación salvo que se permita (02:toolsets table).
+  8. v1.148.0 acota los resultados completos de herramienta a 50 KiB; `max_tool_result_tokens` recorta por el medio (02:F34).
+- Figuras:
+  - fig-5-3, tipo flow: un agente con tres toolsets `mcp`, `ref: docker:duckduckgo` por `docker mcp gateway run`, `command: node capture/mcp-echo.mjs` como proceso hijo, `remote.url` a un extremo streamable, cada uno con los nombres de herramienta que llegan. Estática.
+- Listados:
+  - `docker-agent toolsets --format json` cortado a cinco filas (capture/out/16-toolsets.json).
   - `docker-agent debug tool agents/files.yaml read_file '{"path":"README.md"}' --json` (capture/out/16-debug-tool.json).
-- Open questions: K16 and K29 (whether `ref: docker:` works without Desktop's Toolkit), C73.
+- Preguntas abiertas: K16 y K29 (si `ref: docker:` funciona sin el Toolkit de Desktop), C73.
 
-### 5.4 sub_agents, handoffs, and background_agents
+### 5.4 sub_agents, handoffs y background_agents
 
-- Thesis: Delegation runs a child in a clean sub-session and returns a result, a handoff moves the whole session to another agent, and background agents fan out in parallel.
-- Facts:
-  1. `sub_agents: [names or refs]` injects `transfer_task(agent, task, expected_output)`; the child runs in a sub-session with a clean task; the parent blocks; always auto-approved; depth capped at 10; cycles rejected (02:F22).
-  2. `handoffs: [names]` injects `handoff(agent)`; the next agent sees the full history; the previous one leaves the loop; `force_handoff` routes deterministically after a final response (02:F22).
-  3. `background_agents` gives `run_background_agent`, `list_…`, `view_…`, `stop_…`, `wait_background_agents` (timeout 300, max 3600); targets must be in `sub_agents` (02:toolsets table).
-  4. Hook routing since v1.147.0: `routing.allowed_agents`, `routing.default_agent`, `before_agent_run` and `after_agent_complete` hooks, `routing_decision` items, `agent_route` events (02:F23).
-  5. External refs work as sub-agents (`name:ref`, pin with `@sha256:`) (02:F42).
-  6. The `plan` toolset is a shared scratchpad under `~/.cagent/plans/`; `docker-agent plans` edits it from the host with `--expected-version` and exit code 3 (02:toolsets table, cli:da `plans`).
-  7. Known bugs: handoff output discarded (#4242), `transfer_task` race (#4156) (04:GH-AGENT).
-- Figures:
-  - fig-5-4, kind sequence: `root` calls `transfer_task` to `writer` (sub-session, result returned), then `handoff` to `reviewer` (same session, root leaves), with the real tool call ids from the capture. Animates.
-- Listings:
+- Tesis: La delegación ejecuta un hijo en una subs sesión limpia y devuelve un resultado, un handoff mueve toda la sesión a otro agente, y los agentes en segundo plano se reparten en paralelo.
+- Hechos:
+  1. `sub_agents: [names or refs]` inyecta `transfer_task(agent, task, expected_output)`; el hijo corre en una subs sesión con una tarea limpia; el padre bloquea; siempre auto-aprobado; profundidad limitada a 10; ciclos rechazados (02:F22).
+  2. `handoffs: [names]` inyecta `handoff(agent)`; el siguiente agente ve todo el historial; el anterior sale del bucle; `force_handoff` enruta de forma determinista tras una respuesta final (02:F22).
+  3. `background_agents` da `run_background_agent`, `list_…`, `view_…`, `stop_…`, `wait_background_agents` (timeout 300, máximo 3600); los destinos deben estar en `sub_agents` (02:toolsets table).
+  4. Enrutado por ganchos desde v1.147.0: `routing.allowed_agents`, `routing.default_agent`, ganchos `before_agent_run` y `after_agent_complete`, elementos `routing_decision`, eventos `agent_route` (02:F23).
+  5. Las referencias externas sirven como subagentes (`name:ref`, fijadas con `@sha256:`) (02:F42).
+  6. El toolset `plan` es una libreta compartida bajo `~/.cagent/plans/`; `docker-agent plans` la edita desde el anfitrión con `--expected-version` y código de salida 3 (02:toolsets table, cli:da `plans`).
+  7. Errores conocidos: salida de handoff descartada (#4242), carrera de `transfer_task` (#4156) (04:GH-AGENT).
+- Figuras:
+  - fig-5-4, tipo sequence: `root` llama a `transfer_task` a `writer` (subs sesión, resultado devuelto), luego `handoff` a `reviewer` (misma sesión, root sale), con los ids reales de llamada de la captura. Animada.
+- Listados:
   - `agents/team.yaml` (capture/agents/team.yaml).
-  - the `transfer_task` call and its result, and the `handoff` call, from `--json` (capture/out/18-transfer-task.json, 18-handoff.json).
-- Open questions: K18 (whether `ai/qwen3` emits the tool calls; if not, the fallback in 07).
+  - la llamada `transfer_task` y su resultado, y la llamada `handoff`, de `--json` (capture/out/18-transfer-task.json, 18-handoff.json).
+- Preguntas abiertas: K18 (si `ai/qwen3` emite las llamadas a herramientas; si no, el respaldo de 07).
 
-### 5.5 permissions:, --safety, and hooks:
+### 5.5 permissions:, --safety y hooks:
 
-- Thesis: Four safety modes, three pattern lists, and a fixed hook order decide whether a tool call runs, and the docs say this is not a security boundary.
-- Facts:
-  1. Modes: `strict`, `balanced`, `restricted`, `autonomous`; `--yolo` equals `autonomous`; precedence `--safety` > `--yolo` > alias > `settings.safety` > `agents.<n>.safety` > `runtime.safety` > historical default; resumed sessions keep their mode (02:F24, cli:da).
-  2. Patterns: `allow`, `ask`, `deny` with globs and argument matching such as `shell:cmd=ls*` and `write_file:path=/etc/*`; deny > allow > ask > mode; agent-level and `settings.permissions` merge (02:F25).
-  3. Order: `tool_input_transform`, `tool_guard`, `preempt_yolo` `pre_tool_use`, deny, allow, ask, safety mode, `pre_tool_use`, user confirmation (02:F26).
-  4. 33 hook events; types `command` (JSON on stdin and stdout, exit 2 blocks), `builtin`, `model`, `evaluator`; options `timeout` 60, `on_error`, `strict_output`; merge order agent YAML, `settings.hooks`, `hooks.d/*.yaml`, `--hook-*` flags (02:F27).
-  5. `redact_secrets: true` is the default and installs the builtin on three phases with the portcullis ruleset (02:F28).
-  6. Issue #4476: `shell:cmd=ls*` allow rules approve chained commands; permissions are "enforced client-side"; `--sandbox` is the boundary (02:F25).
-  7. `serve mcp --http`, `serve a2a`, `serve chat` default to `restricted` (cli:da).
-- Figures:
-  - fig-5-5, kind decision: one `shell` call walks the nine stages with the capture's deny pattern stopping it, and a second call reaching the `restricted` mode gate. Static.
-- Listings:
-  - `agents/guarded.yaml` with `permissions` and one `command` hook (capture/agents/guarded.yaml).
-  - the hook's stdin JSON and the denied call in the NDJSON (capture/out/19-hook-stdin.json, 19-deny.ndjson).
-- Open questions: K19 (the exact `permission_decision` JSON the hook must return; what `restricted` prints when it denies).
+- Tesis: Cuatro modos de seguridad, tres listas de patrones y un orden fijo de ganchos deciden si una llamada a herramienta se ejecuta, y la documentación dice que esto no es una frontera de seguridad.
+- Hechos:
+  1. Modos: `strict`, `balanced`, `restricted`, `autonomous`; `--yolo` equivale a `autonomous`; precedencia `--safety` > `--yolo` > alias > `settings.safety` > `agents.<n>.safety` > `runtime.safety` > valor por omisión histórico; las sesiones reanudadas conservan su modo (02:F24, cli:da).
+  2. Patrones: `allow`, `ask`, `deny` con comodines y coincidencia de argumentos como `shell:cmd=ls*` y `write_file:path=/etc/*`; deny > allow > ask > modo; se fusionan el nivel de agente y `settings.permissions` (02:F25).
+  3. Orden: `tool_input_transform`, `tool_guard`, `preempt_yolo` `pre_tool_use`, deny, allow, ask, modo de seguridad, `pre_tool_use`, confirmación del usuario (02:F26).
+  4. 33 eventos de gancho; tipos `command` (JSON en la entrada y la salida estándar, la salida 2 bloquea), `builtin`, `model`, `evaluator`; opciones `timeout` 60, `on_error`, `strict_output`; orden de fusión YAML del agente, `settings.hooks`, `hooks.d/*.yaml`, opciones `--hook-*` (02:F27).
+  5. `redact_secrets: true` es el valor por omisión e instala el integrado en tres fases con el conjunto de reglas portcullis (02:F28).
+  6. Problema #4476: las reglas de permiso `shell:cmd=ls*` aprueban comandos encadenados; los permisos se aplican en el cliente; `--sandbox` es la frontera (02:F25).
+  7. `serve mcp --http`, `serve a2a` y `serve chat` usan `restricted` por omisión (cli:da).
+- Figuras:
+  - fig-5-5, tipo decision: una llamada de `shell` recorre las nueve etapas con el patrón de deny de la captura deteniéndola, y una segunda llamada que llega a la puerta del modo `restricted`. Estática.
+- Listados:
+  - `agents/guarded.yaml` con `permissions` y un gancho `command` (capture/agents/guarded.yaml).
+  - el JSON de entrada estándar del gancho y la llamada denegada en el NDJSON (capture/out/19-hook-stdin.json, 19-deny.ndjson).
+- Preguntas abiertas: K19 (el JSON exacto de `permission_decision` que debe devolver el gancho; qué imprime `restricted` cuando deniega).
 
-### 5.6 session.db, sessions diff, and docker-agent eval
+### 5.6 session.db, sessions diff y docker-agent eval
 
-- Thesis: Every run is rows in one SQLite file, `sessions diff` finds the first tool call where two runs differ, and `eval` replays saved sessions in containers and scores them.
-- Facts:
-  1. `session.db` under `~/.cagent` (`DOCKER_AGENT_DATA_DIR`, `--data-dir`, `-s`); `--session -1` resumes the newest; `--session-read-only`; titles from `title_model`; costs from models.dev with `cost:` overrides (02:F48).
-  2. Compaction at 90% (`compaction_threshold`, `compaction_model`), `max_tool_result_tokens`, `num_history_items`; `budget.max_cost|max_tokens|max_time` checked at turn boundaries (02:F34, 02:F35).
-  3. `sessions diff A B [--json] [--fail-on-divergence]` compares tool-call sequences, not prose, and stops at the first divergence (cli:da `sessions diff`).
-  4. `eval FILE [./evals]` runs JSON session files in containers with `docker/docker-agent:<cli version>` injected; metrics Tool Calls F1, Relevance (judge), Size, Assertions; `/eval` in the TUI saves a session as an eval (02:F46).
-  5. `-c` default 10, `--judge-model` default `openai/gpt-5.6-terra`, `--judge-type llm|evaluator`, `--repeat`, `--baseline` with `--regression-tolerance`, `--output <eval-dir>/results` (cli:da `eval`, C65).
-  6. `-w/--worktree` runs in `<data-dir>/worktrees/<name>` on branch `worktree-<name>` (02:F51).
-  7. Budgets are not forwarded by served agents (C76).
-- Figures:
-  - fig-5-6, kind timeline: two sessions on one axis of tool calls with the first divergent call marked, and the eval scores for the same agent under it. Static.
-- Listings:
+- Tesis: Cada ejecución son filas en un archivo SQLite, `sessions diff` encuentra la primera llamada a herramienta en que dos ejecuciones difieren, y `eval` reproduce sesiones guardadas en contenedores y las puntúa.
+- Hechos:
+  1. `session.db` bajo `~/.cagent` (`DOCKER_AGENT_DATA_DIR`, `--data-dir`, `-s`); `--session -1` reanuda la más reciente; `--session-read-only`; títulos de `title_model`; costes de models.dev con sobrescrituras `cost:` (02:F48).
+  2. Compactación al 90 % (`compaction_threshold`, `compaction_model`), `max_tool_result_tokens`, `num_history_items`; `budget.max_cost|max_tokens|max_time` comprobado en los límites de turno (02:F34, 02:F35).
+  3. `sessions diff A B [--json] [--fail-on-divergence]` compara secuencias de llamadas a herramientas, no prosa, y se detiene en la primera divergencia (cli:da `sessions diff`).
+  4. `eval FILE [./evals]` ejecuta archivos de sesión JSON en contenedores con `docker/docker-agent:<cli version>` inyectado; métricas Tool Calls F1, Relevance (juez), Size, Assertions; `/eval` en la TUI guarda una sesión como eval (02:F46).
+  5. `-c` por omisión 10, `--judge-model` por omisión `openai/gpt-5.6-terra`, `--judge-type llm|evaluator`, `--repeat`, `--baseline` con `--regression-tolerance`, `--output <eval-dir>/results` (cli:da `eval`, C65).
+  6. `-w/--worktree` corre en `<data-dir>/worktrees/<name>` en la rama `worktree-<name>` (02:F51).
+  7. Los presupuestos no se reenvían en los agentes servidos (C76).
+- Figuras:
+  - fig-5-6, tipo timeline: dos sesiones en un eje de llamadas a herramientas con la primera llamada divergente marcada, y las puntuaciones de eval para el mismo agente debajo. Estática.
+- Listados:
   - `docker-agent sessions diff -1 -2 --json` (capture/out/20-sessions-diff.json).
-  - `evals/greet.json` and the `eval` run summary (capture/evals/greet.json, capture/out/21-eval.txt).
-- Open questions: K20 and K21 (does `eval` run with `--judge-model dmr/ai/qwen3`; the results JSON shape; the eval file schema).
+  - `evals/greet.json` y el resumen de la ejecución de `eval` (capture/evals/greet.json, capture/out/21-eval.txt).
+- Preguntas abiertas: K20 y K21 (si `eval` corre con `--judge-model dmr/ai/qwen3`; la forma del JSON de resultados; el esquema del archivo de eval).
 
-## Part 6: docker-agent serve and share
+## Parte 6: docker-agent serve y share
 
-Thesis: One agent file answers over REST and SSE, an OpenAI-compatible endpoint, MCP, ACP, and A2A, travels as a signed OCI artifact, and runs on a local model.
+Tesis: Un archivo de agente responde por REST y SSE, un extremo compatible con OpenAI, MCP, ACP y A2A, viaja como artefacto OCI firmado y corre sobre un modelo local.
 
-Accent: indigo.
+Acento: índigo.
 
-### 6.1 serve api and serve chat
+### 6.1 serve api y serve chat
 
-- Thesis: `serve api` is the full control plane with sessions and SSE on port 8080, and `serve chat` is the OpenAI-compatible subset on port 8083.
-- Facts:
-  1. `serve api <file|dir|ref>` on 127.0.0.1:8080; `--auth-token`; `--max-request-size` 1 MiB; `-s` defaults to `session.db` in the current directory; `--session-workingdir-root`; `--pull-interval`; `--fake` and `--record` (cli:da `serve api`, C63).
-  2. Endpoints: `GET /api/agents`, `POST /api/sessions`, `GET /api/sessions/:id/events` with `Last-Event-ID` and `?since=`, `POST /api/sessions/:id/agent/:agent` (SSE run), `/steer`, `/followup` with Idempotency-Key, `/elicitation`, `/fork`, `GET /api/ping`, `POST /api/mcp-oauth/callback` (02:F41).
-  3. Event types: `stream_started`, `agent_choice`, `tool_call`, `tool_call_confirmation`, `tool_call_response`, `plan_changed`, `stream_stopped`, `error` (02:F41).
-  4. `serve chat` on 127.0.0.1:8083: `/v1/chat/completions` and `/v1/models`; model id is the agent name; `--api-key`, `--api-key-env`, `--insecure-no-auth`, `--conversations-max` keyed by `X-Conversation-Id`, `--conversation-ttl` 30m, `--request-timeout` 5m, `--max-idle-runtimes` 4, `--safety` default restricted (cli:da `serve chat`).
-  5. Non-loopback binding requires a token unless `--insecure-no-auth` (02:F40).
-  6. An interactive run can expose the same control plane with hidden `--listen`; discovery record `<data-dir>/runs/<pid>.json` (02:F41).
-- Figures:
-  - fig-6-1, kind sequence: client, `serve api`, `POST /api/sessions`, `POST …/agent/pirate`, the SSE frames `stream_started` to `stream_stopped`, with real session id prefix. Animates.
-- Listings:
-  - the `curl` sequence and the SSE frames (capture/out/22-api-session.json, 22-api-events.sse).
-  - `GET /v1/models` and one `POST /v1/chat/completions` (capture/out/23-chat-models.json, 23-chat-completion.json).
-- Open questions: K22 and K23 (SSE frame shape; whether `--fake` works under `serve api` for the capture).
+- Tesis: `serve api` es el plano de control completo con sesiones y SSE en el puerto 8080, y `serve chat` es el subconjunto compatible con OpenAI en el puerto 8083.
+- Hechos:
+  1. `serve api <file|dir|ref>` en 127.0.0.1:8080; `--auth-token`; `--max-request-size` 1 MiB; `-s` por omisión `session.db` en el directorio actual; `--session-workingdir-root`; `--pull-interval`; `--fake` y `--record` (cli:da `serve api`, C63).
+  2. Extremos: `GET /api/agents`, `POST /api/sessions`, `GET /api/sessions/:id/events` con `Last-Event-ID` y `?since=`, `POST /api/sessions/:id/agent/:agent` (ejecución SSE), `/steer`, `/followup` con Idempotency-Key, `/elicitation`, `/fork`, `GET /api/ping`, `POST /api/mcp-oauth/callback` (02:F41).
+  3. Tipos de evento: `stream_started`, `agent_choice`, `tool_call`, `tool_call_confirmation`, `tool_call_response`, `plan_changed`, `stream_stopped`, `error` (02:F41).
+  4. `serve chat` en 127.0.0.1:8083: `/v1/chat/completions` y `/v1/models`; el id de modelo es el nombre del agente; `--api-key`, `--api-key-env`, `--insecure-no-auth`, `--conversations-max` indexado por `X-Conversation-Id`, `--conversation-ttl` 30m, `--request-timeout` 5m, `--max-idle-runtimes` 4, `--safety` por omisión restricted (cli:da `serve chat`).
+  5. El enlace fuera de loopback requiere un token salvo `--insecure-no-auth` (02:F40).
+  6. Una ejecución interactiva puede exponer el mismo plano de control con `--listen` oculto; registro de descubrimiento `<data-dir>/runs/<pid>.json` (02:F41).
+- Figuras:
+  - fig-6-1, tipo sequence: cliente, `serve api`, `POST /api/sessions`, `POST …/agent/pirate`, los marcos SSE de `stream_started` a `stream_stopped`, con un prefijo real de id de sesión. Animada.
+- Listados:
+  - la secuencia de `curl` y los marcos SSE (capture/out/22-api-session.json, 22-api-events.sse).
+  - `GET /v1/models` y un `POST /v1/chat/completions` (capture/out/23-chat-models.json, 23-chat-completion.json).
+- Preguntas abiertas: K22 y K23 (forma del marco SSE; si `--fake` funciona bajo `serve api` para la captura).
 
-### 6.2 serve mcp and serve acp
+### 6.2 serve mcp y serve acp
 
-- Thesis: `serve mcp` turns an agent into one MCP tool over stdio or streaming HTTP, and `serve acp` speaks JSON-RPC to an editor over stdio.
-- Facts:
-  1. `serve mcp FILE` stdio by default; `--http` on 127.0.0.1:8081 (stateless streaming HTTP per the MCP spec revision 2026-07-28); `-a` one agent, else all; `--tool-name` renames; `--attach [pid|address|session]` exposes a running TUI; `--mcp-keepalive` stdio only; `--safety` and `--auth-token` with `--http` only (cli:da `serve mcp`, 02:F40).
-  2. Add it to a client with `claude mcp add … -- docker agent serve mcp …` (02:capture 13).
-  3. `serve acp FILE` over stdio: `initialize`, `session/new`, `session/prompt`, `session/load`; Zed `agent_servers` entry `["agent","serve","acp","./agent.yaml"]` (02:F40, 02:S22).
-  4. ACP elicitation bridging and session deletion arrived in the last 90 days (02:gap 16).
-  5. Issue #4420: the ACP permission prompt shows only "Shell" (04:GH-AGENT).
-  6. Budgets are not forwarded (C76).
-- Figures:
-  - fig-6-2, kind flow: the agent file served two ways, stdio lines to an editor (ACP) and HTTP POSTs to port 8081 (MCP), with the method names on each path. Static.
-- Listings:
-  - stdio MCP: the `initialize`, `tools/list`, `tools/call` lines (capture/out/24-mcp-stdio.jsonl).
-  - ACP: `initialize` and `session/new` (capture/out/25-acp.jsonl).
-- Open questions: K24 and K25 (the MCP `initialize` result fields; the ACP response shapes).
+- Tesis: `serve mcp` convierte un agente en una herramienta MCP por stdio o HTTP streamable, y `serve acp` habla JSON-RPC con un editor por stdio.
+- Hechos:
+  1. `serve mcp FILE` por stdio por omisión; `--http` en 127.0.0.1:8081 (HTTP streamable sin estado según la revisión 2026-07-28 de la especificación MCP); `-a` un agente, si no todos; `--tool-name` renombra; `--attach [pid|address|session]` expone una TUI en ejecución; `--mcp-keepalive` solo stdio; `--safety` y `--auth-token` solo con `--http` (cli:da `serve mcp`, 02:F40).
+  2. Añadirlo a un cliente con `claude mcp add … -- docker agent serve mcp …` (02:capture 13).
+  3. `serve acp FILE` por stdio: `initialize`, `session/new`, `session/prompt`, `session/load`; entrada `agent_servers` de Zed `["agent","serve","acp","./agent.yaml"]` (02:F40, 02:S22).
+  4. El puente de elicitación ACP y el borrado de sesiones llegaron en los últimos 90 días (02:gap 16).
+  5. Problema #4420: la petición de permiso de ACP muestra solo «Shell» (04:GH-AGENT).
+  6. Los presupuestos no se reenvían (C76).
+- Figuras:
+  - fig-6-2, tipo flow: el archivo de agente servido de dos formas, líneas stdio a un editor (ACP) y POST HTTP al puerto 8081 (MCP), con los nombres de método en cada ruta. Estática.
+- Listados:
+  - MCP stdio: las líneas `initialize`, `tools/list`, `tools/call` (capture/out/24-mcp-stdio.jsonl).
+  - ACP: `initialize` y `session/new` (capture/out/25-acp.jsonl).
+- Preguntas abiertas: K24 y K25 (los campos del resultado de `initialize` de MCP; las formas de respuesta de ACP).
 
 ### 6.3 serve a2a
 
-- Thesis: `serve a2a` publishes an agent card on port 8082 and answers `SendMessage`, and the limitations the docs list show in the task it returns.
-- Facts:
-  1. `serve a2a FILE` on 127.0.0.1:8082; `-a` defaults to the team's first agent; `--auth-token`, `--cors-origin`, `--insecure-no-auth`, `--safety` default restricted, `-s` session db (cli:da `serve a2a`, C64).
-  2. The card path and the protocol version are captured, not assumed (C71).
-  3. Limitations: tool calls are not A2A events, no artifacts, no memory, multi-agent "needs further work" (02:S6, C70).
-  4. The `a2a` toolset is the client side: one tool per remote skill, `url`, `name` prefix, `headers`, `allow_private_ips` (02:toolsets table).
-  5. A2A 101 (`manuals/a2a-101`) defines the card fields, `SendMessage`, and task states this section reuses; the capture compares the served card against R.2 of that manual (a2a-101 manual.json).
-  6. Docker's own position in 2025: "we don't currently have a solution" for A2A (04:T18 [25:00]); `serve a2a` exists since the v1.23.4 restructure (02:S14).
-- Figures:
-  - fig-6-3, kind sequence: client reads the card, `SendMessage`, the agent's model call through DMR, the `Task` or `Message` reply, `GetTask`, drawn with the arrow styles A2A 101 uses. Animates.
-- Listings:
-  - the agent card (capture/out/26-agent-card.json).
-  - one `SendMessage` request and reply (capture/out/26-send-message.http).
-- Open questions: K26 (card path, `protocolVersion`, whether the reply is a `Message` or a `Task`, whether `GetTask` works, the JSON-RPC method names).
+- Tesis: `serve a2a` publica una tarjeta de agente en el puerto 8082 y responde a `SendMessage`, y las limitaciones que enumera la documentación se ven en la tarea que devuelve.
+- Hechos:
+  1. `serve a2a FILE` en 127.0.0.1:8082; `-a` por omisión el primer agente del equipo; `--auth-token`, `--cors-origin`, `--insecure-no-auth`, `--safety` por omisión restricted, `-s` base de datos de sesiones (cli:da `serve a2a`, C64).
+  2. La ruta de la tarjeta y la versión del protocolo se capturan, no se suponen (C71).
+  3. Limitaciones: las llamadas a herramientas no son eventos A2A, sin artefactos, sin memoria, los multiagente «needs further work» (02:S6, C70).
+  4. El toolset `a2a` es el lado cliente: una herramienta por skill remota, `url`, prefijo `name`, `headers`, `allow_private_ips` (02:toolsets table).
+  5. A2A 101 (`manuals/a2a-101`) define los campos de la tarjeta, `SendMessage` y los estados de tarea que reutiliza esta sección; la captura compara la tarjeta servida contra R.2 de ese manual (a2a-101 manual.json).
+  6. La posición de Docker en 2025: «we don't currently have a solution» para A2A (04:T18 [25:00]); `serve a2a` existe desde la reestructuración de v1.23.4 (02:S14).
+- Figuras:
+  - fig-6-3, tipo sequence: el cliente lee la tarjeta, `SendMessage`, la llamada al modelo del agente por DMR, la respuesta `Task` o `Message`, `GetTask`, dibujado con los estilos de flecha que usa A2A 101. Animada.
+- Listados:
+  - la tarjeta del agente (capture/out/26-agent-card.json).
+  - una petición y respuesta de `SendMessage` (capture/out/26-send-message.http).
+- Preguntas abiertas: K26 (ruta de la tarjeta, `protocolVersion`, si la respuesta es `Message` o `Task`, si `GetTask` funciona, los nombres de método JSON-RPC).
 
-### 6.4 share push --key and share pull --key
+### 6.4 share push --key y share pull --key
 
-- Thesis: An agent file travels as an OCI artifact whose manifest annotations carry the version, the tags, and a DSSE attestation, and `--key` lets a puller verify or decrypt it.
-- Facts:
-  1. `share push FILE REF [--key] [--encrypt]`; the YAML is always pushed in clear; the key is PEM or OpenSSH (Ed25519, ECDSA, RSA) or a 16-byte-plus secret; `--encrypt` embeds an encrypted copy; Ed25519 cannot encrypt (cli:da `share push`).
-  2. `share pull REF [--force] [--key]` verifies the signature or MAC and fails on an unprotected artifact when a key is given; `DOCKER_AGENT_ENCRYPT_KEY` substitutes (cli:da `share pull`).
-  3. Annotations: `io.docker.agent.version`, `io.docker.cagent.version` (legacy), `io.docker.agent.tags`, `io.docker.agent.attestation` (DSSE over in-toto Statement v1), `in-toto.io/predicate-type` with predicateType `https://docker.com/docker-agent/share/publication/v1` (02:F42).
-  4. `docker-agent run myorg/agent@sha256:…` runs from a registry; `sub_agents` can be refs; configs from OCI or HTTP are capped at 32 MiB (02:F42).
-  5. `agentcatalog/*` is Docker's Hub namespace with `content_types: ["agent"]`; `docker run` on such an artifact fails (02:F43, 04:T09 [12:30]).
-  6. `instruction_file` is inlined on push (02:agent keys).
-- Figures:
-  - fig-6-4, kind structure: the pushed manifest with its config, one layer, and the annotation block, the DSSE envelope opened one level, and the `share pull --key` check. Static.
-- Listings:
-  - `share push agents/pirate.yaml localhost:5000/pirate:1 --key file://capture/keys/ed25519` and the manifest from `imagetools inspect --raw` (capture/out/27-share-push.txt, 27-manifest.json).
-  - `share pull --key` and `run localhost:5000/pirate:1` (capture/out/27-share-pull.txt, 27-run-ref.txt).
-- Open questions: K27 (does `share push` accept a plain HTTP local registry; the exact media types).
+- Tesis: Un archivo de agente viaja como artefacto OCI cuyas anotaciones de manifiesto llevan la versión, las etiquetas y una atestación DSSE, y `--key` permite a quien lo extrae verificarlo o descifrarlo.
+- Hechos:
+  1. `share push FILE REF [--key] [--encrypt]`; el YAML siempre se empuja en claro; la clave es PEM u OpenSSH (Ed25519, ECDSA, RSA) o una contraseña de 16 bytes o más; `--encrypt` incrusta una copia cifrada; Ed25519 no puede cifrar (cli:da `share push`).
+  2. `share pull REF [--force] [--key]` verifica la firma o el MAC y falla en un artefacto sin proteger cuando se da una clave; `DOCKER_AGENT_ENCRYPT_KEY` sustituye (cli:da `share pull`).
+  3. Anotaciones: `io.docker.agent.version`, `io.docker.cagent.version` (heredada), `io.docker.agent.tags`, `io.docker.agent.attestation` (DSSE sobre in-toto Statement v1), `in-toto.io/predicate-type` con predicateType `https://docker.com/docker-agent/share/publication/v1` (02:F42).
+  4. `docker-agent run myorg/agent@sha256:…` ejecuta desde un registro; `sub_agents` pueden ser referencias; las configuraciones de OCI o HTTP están acotadas a 32 MiB (02:F42).
+  5. `agentcatalog/*` es el espacio de nombres de Hub de Docker con `content_types: ["agent"]`; `docker run` sobre un artefacto así falla (02:F43, 04:T09 [12:30]).
+  6. `instruction_file` se incrusta al empujar (02:agent keys).
+- Figuras:
+  - fig-6-4, tipo structure: el manifiesto empujado con su configuración, una capa y el bloque de anotaciones, el sobre DSSE abierto un nivel y la comprobación de `share pull --key`. Estática.
+- Listados:
+  - `share push agents/pirate.yaml localhost:5000/pirate:1 --key file://capture/keys/ed25519` y el manifiesto de `imagetools inspect --raw` (capture/out/27-share-push.txt, 27-manifest.json).
+  - `share pull --key` y `run localhost:5000/pirate:1` (capture/out/27-share-pull.txt, 27-run-ref.txt).
+- Preguntas abiertas: K27 (¿`share push` acepta un registro local en HTTP en claro; los tipos de medio exactos).
 
-### 6.5 dmr/ai/qwen3, Compose models:, and the docker/mcp-gateway service
+### 6.5 dmr/ai/qwen3, los models: de Compose y el servicio docker/mcp-gateway
 
-- Thesis: A local model is a provider at port 12434, a Compose file binds that model and an MCP gateway to a service, and three gateways with one name stay distinct.
-- Facts:
-  1. DMR base URLs: host `http://localhost:12434`, Desktop containers `http://model-runner.docker.internal`, Engine containers `http://172.17.0.1:12434`; OpenAI paths under `/engines/v1/`, Anthropic under `/anthropic/v1/messages` or `/v1/messages`, Ollama under `/api/`; no key (03:(b)4, 03:(b)5, C79).
-  2. DMR is disabled by default since Desktop 4.71.0; `docker desktop enable model-runner --tcp 12434`; models are OCI artifacts in the `ai/` namespace; idle unload after about 5 minutes (03:(b)2, 03:(b)9, 03:(b)10).
-  3. `docker model status --json`, `pull`, `ls`, `requests --model M -f`, `unload`; `docker model configure` is in dispute (03:S50, C77).
-  4. Compose `models: { llm: { model: ai/qwen3, context_size, runtime_flags } }` and `services.x.models: [llm]` inject `LLM_URL` and `LLM_MODEL`; long syntax `endpoint_var` and `model_var`; the injected URL is `http://model-runner.docker.internal/engines/v1/` on Desktop (03:(c)1 to (c)3).
-  5. The gateway service: `image: docker/mcp-gateway`, `use_api_socket: true`, `command: [--transport=streaming, --servers=duckduckgo]`, consumers read `http://mcp-gateway:8811` (03:(c)6, 03:(a)7).
-  6. Three gateways: the sbx host-side gateway (`sbx mcp`), the Toolkit gateway (`docker mcp gateway run`, 16 clients, 1 CPU and 2 GB per server container), the hosted governed gateway ("invite-only") (C88, C91).
-  7. `docker-agent` reaches a catalog server with `ref: docker:<name>` through the Toolkit gateway; the Docker Agent sandbox template ships `docker-mcp` from `docker/mcp-gateway:v2` (03:S34, 03:S55).
-  8. Compose cannot start sandboxes; Compose inside a sandbox runs on the private engine (C96, 03:(c)10).
-- Figures:
-  - fig-6-5, kind structure: the DMR address map with the five base URLs and the three engine subpaths, each labelled with who calls it. Static.
-  - fig-6-6, kind flow: the capture's `compose.yaml`: `agent` service, `mcp-gateway` service with the API socket, DMR behind `model-runner.docker.internal`, the injected variables named. Static.
-- Listings:
-  - `docker model status --json` and `curl localhost:12434/engines/v1/models` (capture/out/28-model-status.json, 28-models.json).
-  - `compose/compose.yaml` and `docker compose config` cut to the injected variables (capture/compose/compose.yaml, capture/out/29-compose-config.yaml).
-  - `docker mcp gateway run --transport streaming --servers duckduckgo` and `docker mcp tools ls` (capture/out/29-gateway-tools.txt).
-- Open questions: K28 and K29 (the DMR version after the Desktop update; `configure`; the mcp-gateway version; `:v2` tag), C77, C89, C92.
+- Tesis: Un modelo local es un proveedor en el puerto 12434, un archivo de Compose une ese modelo y un gateway de MCP a un servicio, y tres gateways con un mismo nombre se mantienen distintos.
+- Hechos:
+  1. URL base de DMR: anfitrión `http://localhost:12434`, contenedores de Desktop `http://model-runner.docker.internal`, contenedores de Engine `http://172.17.0.1:12434`; rutas de OpenAI bajo `/engines/v1/`, de Anthropic bajo `/anthropic/v1/messages` o `/v1/messages`, de Ollama bajo `/api/`; sin clave (03:(b)4, 03:(b)5, C79).
+  2. DMR está desactivado por omisión desde Desktop 4.71.0; `docker desktop enable model-runner --tcp 12434`; los modelos son artefactos OCI del espacio de nombres `ai/`; descarga por inactividad tras unos 5 minutos (03:(b)2, 03:(b)9, 03:(b)10).
+  3. `docker model status --json`, `pull`, `ls`, `requests --model M -f`, `unload`; `docker model configure` está en disputa (03:S50, C77).
+  4. `models: { llm: { model: ai/qwen3, context_size, runtime_flags } }` de Compose y `services.x.models: [llm]` inyectan `LLM_URL` y `LLM_MODEL`; sintaxis larga `endpoint_var` y `model_var`; la URL inyectada es `http://model-runner.docker.internal/engines/v1/` en Desktop (03:(c)1 a (c)3).
+  5. El servicio de gateway: `image: docker/mcp-gateway`, `use_api_socket: true`, `command: [--transport=streaming, --servers=duckduckgo]`, los consumidores leen `http://mcp-gateway:8811` (03:(c)6, 03:(a)7).
+  6. Tres gateways: el del lado del anfitrión de sbx (`sbx mcp`), el del Toolkit (`docker mcp gateway run`, 16 clientes, 1 CPU y 2 GB por contenedor de servidor), el alojado y gobernado («invite-only») (C88, C91).
+  7. `docker-agent` alcanza un servidor del catálogo con `ref: docker:<name>` por el gateway del Toolkit; la plantilla de sandbox de Docker Agent trae `docker-mcp` de `docker/mcp-gateway:v2` (03:S34, 03:S55).
+  8. Compose no puede iniciar sandboxes; Compose dentro de un sandbox corre sobre el motor privado (C96, 03:(c)10).
+- Figuras:
+  - fig-6-5, tipo structure: el mapa de direcciones de DMR con las cinco URL base y los tres subcaminos del motor, cada uno etiquetado con quién lo llama. Estática.
+  - fig-6-6, tipo flow: el `compose.yaml` de la captura: servicio `agent`, servicio `mcp-gateway` con el socket de API, DMR detrás de `model-runner.docker.internal`, las variables inyectadas nombradas. Estática.
+- Listados:
+  - `docker model status --json` y `curl localhost:12434/engines/v1/models` (capture/out/28-model-status.json, 28-models.json).
+  - `compose/compose.yaml` y `docker compose config` cortado a las variables inyectadas (capture/compose/compose.yaml, capture/out/29-compose-config.yaml).
+  - `docker mcp gateway run --transport streaming --servers duckduckgo` y `docker mcp tools ls` (capture/out/29-gateway-tools.txt).
+- Preguntas abiertas: K28 y K29 (la versión de DMR tras actualizar Desktop; `configure`; la versión de mcp-gateway; la etiqueta `:v2`), C77, C89, C92.
 
-## Part 7: Operating it
+## Parte 7: Operarlo
 
-Thesis: The same sandbox moves to the cloud by the second, an organization narrows it with policies and reads its audit log, old commands map to new ones, and the claims can be checked.
+Tesis: El mismo sandbox pasa a la nube en un segundo, una organización lo acota con políticas y lee su registro de auditoría, los comandos antiguos se corresponden con los nuevos, y las afirmaciones se pueden comprobar.
 
-Accent: teal.
+Acento: verde azulado.
 
-### 7.1 sbx --cloud run, sbx move, and sbx ttl
+### 7.1 sbx --cloud run, sbx move y sbx ttl
 
-- Thesis: A cloud sandbox is the same microVM on Docker's compute, billed by the second in five shapes, with a TTL ceiling of 24 hours and separate secrets and policies.
-- Facts:
-  1. `sbx --cloud` dispatches to the Cloud Sandboxes API; cloud hides `daemon`, `prune`, `settings`, `skills`; `attach`, `ttl`, `volume` are cloud-only; `rm --all` is disabled (cli:sbx-cloud, C47).
-  2. Shapes: micro 1 vCPU/2048 MiB, small 2/4096 (default), medium 4/8192, large 8/16384, xl 16/32768; prices $0.07, $0.14, $0.28, $0.56, $1.12 per hour, metered per second, paused costs nothing; $250 promotional credit (cli:sbx `template load`, 03:S70, C101).
-  3. TTL default 1h, hard 24h ceiling from creation, `sbx ttl +2h NAME`, `--on-timeout stop|restart|delete`; v0.47.0 added the stopped state (cli:sbx `ttl`, `create`, 01:F109).
-  4. No host workspace; `--image-ref` inline create; templates must already exist in the cloud registry; `attach` with `Ctrl-\` detach; `ssh <sbx_id>@sbx_cloud`; public HTTPS URLs for TCP ports; volumes are snapshot-on-exit, last writer wins (cli:sbx `attach`, `volume`, 01:F110).
-  5. `sbx move NAME --to cloud|local`: captures the filesystem as an image; secrets, host mounts, local rules, running processes do not travel; kit rules do; moving to local stages up to 32 GiB; default name `moved-<source>` (cli:sbx `move`).
-  6. `sbx --cloud policy init` sets an account or sandbox default and can be rerun; host policies do not apply (cli:sbx `policy init`).
-  7. Needs sbx 0.45.1+, a pay-as-you-go plan on a Personal or Pro account; the console is agentic-platform.docker.com; quotas 10 concurrent, 50 stored, 100 volumes, 100 secrets (C36, C103, 03:(g)5).
-  8. Offload is a different product (a remote daemon for Desktop) and is not a sandbox path (C98, C99).
-- Figures:
-  - fig-7-1, kind flow: `sbx move --to cloud` with what travels (filesystem image, kit rules, TCP ports as URLs) and what stays (secrets, host mounts, local rules, processes), and the TTL clock on the destination. Static.
-- Listings:
-  - `sbx --cloud run -d shell --name cloud-demo --ttl 15m --on-timeout delete`, `sbx --cloud ls --json`, `sbx ttl cloud-demo --json` (capture/out/33-cloud-run.txt, 33-cloud-ls.json, 33-ttl.json; needs approval, costs money).
-  - `sbx move demo --to cloud` output (capture/out/33-move.txt; needs approval).
-- Open questions: K33 (all of it; approval required), C104.
+- Tesis: Un sandbox de nube es la misma microVM sobre el cómputo de Docker, facturada por segundo en cinco formas, con un techo de TTL de 24 horas y créditos y políticas aparte.
+- Hechos:
+  1. `sbx --cloud` despacha a la API de Cloud Sandboxes; la nube oculta `daemon`, `prune`, `settings`, `skills`; `attach`, `ttl` y `volume` son solo de nube; `rm --all` está deshabilitado (cli:sbx-cloud, C47).
+  2. Formas: micro 1 vCPU/2048 MiB, small 2/4096 (por omisión), medium 4/8192, large 8/16384, xl 16/32768; precios $0.07, $0.14, $0.28, $0.56, $1.12 por hora, medidos por segundo, en pausa no cuesta nada; crédito promocional de $250 (cli:sbx `template load`, 03:S70, C101).
+  3. TTL por omisión 1h, techo duro de 24h desde la creación, `sbx ttl +2h NAME`, `--on-timeout stop|restart|delete`; v0.47.0 añadió el estado detenido (cli:sbx `ttl`, `create`, 01:F109).
+  4. Sin espacio de trabajo del anfitrión; `--image-ref` para crear en línea; las plantillas deben existir ya en el registro de nube; `attach` con `Ctrl-\` para desconectar; `ssh <sbx_id>@sbx_cloud`; URL HTTPS públicas para puertos TCP; los volúmenes son instantánea al salir, gana el último que escribe (cli:sbx `attach`, `volume`, 01:F110).
+  5. `sbx move NAME --to cloud|local`: captura el sistema de archivos como imagen; las credenciales, los montajes del anfitrión, las reglas locales y los procesos en ejecución no viajan; las reglas de kit sí; mover a local prepara hasta 32 GiB; nombre por omisión `moved-<source>` (cli:sbx `move`).
+  6. `sbx --cloud policy init` fija un valor por omisión de cuenta o de sandbox y se puede volver a ejecutar; las políticas del anfitrión no aplican (cli:sbx `policy init`).
+  7. Necesita sbx 0.45.1+, un plan de pago por uso en una cuenta Personal o Pro; la consola es agentic-platform.docker.com; cuotas 10 concurrentes, 50 guardados, 100 volúmenes, 100 créditos (C36, C103, 03:(g)5).
+  8. Offload es otro producto (un demonio remoto para Desktop) y no es una ruta de sandbox (C98, C99).
+- Figuras:
+  - fig-7-1, tipo flow: `sbx move --to cloud` con lo que viaja (imagen del sistema de archivos, reglas de kit, puertos TCP como URL) y lo que se queda (credenciales, montajes del anfitrión, reglas locales, procesos), y el reloj de TTL en el destino. Estática.
+- Listados:
+  - `sbx --cloud run -d shell --name cloud-demo --ttl 15m --on-timeout delete`, `sbx --cloud ls --json`, `sbx ttl cloud-demo --json` (capture/out/33-cloud-run.txt, 33-cloud-ls.json, 33-ttl.json; necesita aprobación, cuesta dinero).
+  - la salida de `sbx move demo --to cloud` (capture/out/33-move.txt; necesita aprobación).
+- Preguntas abiertas: K33 (todo; requiere aprobación), C104.
 
-### 7.2 sbx policy ls --source org, --profile, and the audit JSONL
+### 7.2 sbx policy ls --source org, --profile y el JSONL de auditoría
 
-- Thesis: An organization writes policies in Docker Home, the daemon pulls them every five minutes, local rules can only narrow, and every decision lands in a rotating JSONL file.
-- Facts:
-  1. Org policies: authored in Docker Home under a separate AI Governance subscription, synced every 5 minutes, limits 100 policies, 250 rules, 400 KB; "a local deny can only narrow, never widen" (01:F114, cli:sbx `create --deny-network`).
-  2. `sbx policy ls --source org`, `--include-inactive`, `--profile`; `sbx policy profile ls` lists profiles from remote governance; `create --profile` assigns one (cli:sbx `policy ls`, `policy profile`, `create`).
-  3. Four control surfaces: network, filesystem, credentials, MCP tools; MCP policies are Cedar with `MCP::Primordial` and `MCP::Tool` resources and `@requireApproval` (04:B15, 03:S27).
-  4. Audit: `audit-<utc>-<uuid>-<seq>.jsonl` under `~/Library/Logs/com.docker.sandboxes/sandboxes/auditkit/` (macOS), rotation every 5 minutes, 1000 events, or 50 MiB; 90-day retention in Docker Home; CSV export; SIEM guides (01:F115).
-  5. Sign-in enforcement: `com.docker.sbx` managed preferences, `HKLM\SOFTWARE\Policies\Docker\SBX`, `/etc/docker-sbx/config.json` with `allowedOrgs` (01:F116).
-  6. Audit events name the client (sbx) and hostname; gh-aw runs produce them (04:B14).
-  7. Local use is free; governance is paid; this capture has no org, so `--source org` is empty (03:(g)4).
-- Figures:
-  - fig-7-2, kind flow: Docker Home policy, 5-minute pull, `sandboxd`, the merge with local rules (narrow only), the proxy decision, the JSONL file, rotation, upload, SIEM. Static.
-- Listings:
-  - `ls` of the auditkit directory and the first lines of one file (capture/out/32-auditkit-ls.txt, 32-audit-head.jsonl).
-  - `sbx policy ls --source org` and `sbx policy profile ls` with no org (capture/out/32-policy-org.txt, 32-policy-profile.txt).
-- Open questions: K32 (whether local audit files exist without a subscription; their fields), C37.
+- Tesis: Una organización escribe políticas en Docker Home, el demonio las recoge cada cinco minutos, las reglas locales solo pueden acotar, y cada decisión cae en un archivo JSONL rotativo.
+- Hechos:
+  1. Políticas de organización: escritas en Docker Home bajo una suscripción de AI Governance aparte, sincronizadas cada 5 minutos, límites 100 políticas, 250 reglas, 400 KB; «a local deny can only narrow, never widen» (01:F114, cli:sbx `create --deny-network`).
+  2. `sbx policy ls --source org`, `--include-inactive`, `--profile`; `sbx policy profile ls` enumera perfiles de la gobernanza remota; `create --profile` asigna uno (cli:sbx `policy ls`, `policy profile`, `create`).
+  3. Cuatro superficies de control: red, sistema de archivos, credenciales, herramientas MCP; las políticas MCP son Cedar con recursos `MCP::Primordial` y `MCP::Tool` y `@requireApproval` (04:B15, 03:S27).
+  4. Auditoría: `audit-<utc>-<uuid>-<seq>.jsonl` bajo `~/Library/Logs/com.docker.sandboxes/sandboxes/auditkit/` (macOS), rotación cada 5 minutos, 1000 eventos o 50 MiB; retención de 90 días en Docker Home; exportación CSV; guías de SIEM (01:F115).
+  5. Cumplimiento de inicio de sesión: preferencias gestionadas de `com.docker.sbx`, `HKLM\SOFTWARE\Policies\Docker\SBX`, `/etc/docker-sbx/config.json` con `allowedOrgs` (01:F116).
+  6. Los eventos de auditoría nombran el cliente (sbx) y el nombre de host; las ejecuciones de gh-aw los producen (04:B14).
+  7. El uso local es gratis; la gobernanza es de pago; esta captura no tiene organización, así que `--source org` está vacío (03:(g)4).
+- Figuras:
+  - fig-7-2, tipo flow: política de Docker Home, recogida cada 5 minutos, `sandboxd`, la fusión con las reglas locales (solo acotar), la decisión del proxy, el archivo JSONL, rotación, subida, SIEM. Estática.
+- Listados:
+  - `ls` del directorio de auditkit y las primeras líneas de un archivo (capture/out/32-auditkit-ls.txt, 32-audit-head.jsonl).
+  - `sbx policy ls --source org` y `sbx policy profile ls` sin organización (capture/out/32-policy-org.txt, 32-policy-profile.txt).
+- Preguntas abiertas: K32 (si existen archivos de auditoría locales sin suscripción; sus campos), C37.
 
-### 7.3 From docker sandbox and cagent to sbx and docker agent
+### 7.3 De docker sandbox y cagent a sbx y docker agent
 
-- Thesis: Two renames and one CLI restructure changed every command in the 2025 and early 2026 material, and this section maps each old line to its replacement.
-- Facts:
-  1. Timeline: Desktop 4.50.0 container sandboxes (2025-11-06), 4.58.0 microVMs (2026-01-26), v0.21.0 standalone (2026-03-31), 4.80.0 removes the plugin (2026-06-29); cagent v0.5.0 (2025-09-01), v1.23.4 restructure (2026-02-19), v1.30.0 rename (2026-03-09), 4.81.0 removes `cagent` (2026-07-06) (01:timeline, 02:timeline).
-  2. The plugin v0.12.0 command tree versus sbx v0.47.0: `create cagent` to `create docker-agent` (alias kept), `network proxy` to `policy allow|deny network`, `network log` to `policy log`, `save` to `template save`, `--pull-template` to `--pull`, `ls` "List VMs" to `ls` (cli:sandbox, cli:sbx, C108, C109).
-  3. The `docker agent` plugin v1.32.4 versus `docker-agent` v1.149.0: added `setup`, `doctor`, `models`, `toolsets`, `board`, `plans`, `sessions`, `debug`, `sandbox`, `getting-started`, `serve chat`; added `--safety`, `--last`, `--flavor`, `--worktree*`, `--sbx`, `--kit*`, `--cloud`, `share --key` (cli:agent, cli:da, 02:conflict 1).
-  4. The cagent to docker-agent map: commands, env vars, docs URL, install names, Hub images `docker/cagent` to `docker/docker-agent`, annotation `io.docker.cagent.version` kept (02:F12, 02:F44).
-  5. The stale-advice list S1 to S30 (05-conflicts-register.md).
-  6. State directories: legacy `~/.docker/sandboxes/`, `~/.sandboxd/`; nothing migrates (C17).
-  7. The paths `~/.cagent`, `~/.config/cagent`, `~/Library/Caches/cagent` keep the old name (C54).
-- Figures:
-  - fig-7-3, kind timeline: two tracks, sandboxes and agent, from 2025-09 to 2026-10 with the versions and the three Desktop removals marked. Static.
-- Listings:
-  - `docker sandbox version` on Desktop 4.94.0 and `docker agent version` beside `docker-agent version` (capture/out/34-docker-sandbox.txt, 34-plugin-version.txt).
-  - `sbx create cagent --help` showing the alias (capture/out/34-cagent-alias.txt).
-- Open questions: K34, C107.
+- Tesis: Dos cambios de nombre y una reestructuración de la CLI cambiaron cada comando del material de 2025 y principios de 2026, y esta sección asigna a cada línea antigua su reemplazo.
+- Hechos:
+  1. Cronología: sandboxes de contenedor en Desktop 4.50.0 (2025-11-06), microVM en 4.58.0 (2026-01-26), v0.21.0 independiente (2026-03-31), 4.80.0 elimina el complemento (2026-06-29); `cagent` v0.5.0 (2025-09-01), reestructuración v1.23.4 (2026-02-19), cambio de nombre v1.30.0 (2026-03-09), 4.81.0 elimina cagent (2026-07-06) (01:timeline, 02:timeline).
+  2. El árbol de comandos del complemento v0.12.0 frente a sbx v0.47.0: `create cagent` a `create docker-agent` (alias conservado), `network proxy` a `policy allow|deny network`, `network log` a `policy log`, `save` a `template save`, `--pull-template` a `--pull`, `ls` «List VMs» a `ls` (cli:sandbox, cli:sbx, C108, C109).
+  3. El complemento `docker agent` v1.32.4 frente a `docker-agent` v1.149.0: añadidos `setup`, `doctor`, `models`, `toolsets`, `board`, `plans`, `sessions`, `debug`, `sandbox`, `getting-started`, `serve chat`; añadidos `--safety`, `--last`, `--flavor`, `--worktree*`, `--sbx`, `--kit*`, `--cloud`, `share --key` (cli:agent, cli:da, 02:conflict 1).
+  4. El mapa de cagent a docker-agent: comandos, variables de entorno, URL de documentación, nombres de instalación, imágenes de Hub `docker/cagent` a `docker/docker-agent`, anotación `io.docker.cagent.version` conservada (02:F12, 02:F44).
+  5. La lista de consejo obsoleto S1 a S30 (05-conflicts-register.md).
+  6. Directorios de estado: heredados `~/.docker/sandboxes/`, `~/.sandboxd/`; nada migra (C17).
+  7. Las rutas `~/.cagent`, `~/.config/cagent`, `~/Library/Caches/cagent` conservan el nombre antiguo (C54).
+- Figuras:
+  - fig-7-3, tipo timeline: dos pistas, sandboxes y agent, de 2025-09 a 2026-10 con las versiones y las tres eliminaciones de Desktop marcadas. Estática.
+- Listados:
+  - `docker sandbox version` en Desktop 4.94.0 y `docker agent version` junto a `docker-agent version` (capture/out/34-docker-sandbox.txt, 34-plugin-version.txt).
+  - `sbx create cagent --help` mostrando el alias (capture/out/34-cagent-alias.txt).
+- Preguntas abiertas: K34, C107.
 
-### 7.4 kit-tck, sbx diagnose, and the claims this manual checked
+### 7.4 kit-tck, sbx diagnose y las afirmaciones que comprobó este manual
 
-- Thesis: Five claims from Docker's own pages can be checked on one laptop, and this section says which ones the captures confirmed, which the community disputes, and which stay unverified.
-- Facts:
-  1. Checked by capture: the sentinel in the environment and the swap at the proxy (K10), a blocked request in the log (K09), the private engine (K04), `--clone` commits through a remote (K08), a kit signature that verifies (K12), a local model with no key (K17, K28).
-  2. `kit-tck validate|inspect` is the spec's conformance suite with artifact and runtime halves (01:F90).
-  3. `sbx diagnose` is the only self-check; `--output github-issue` prepares a report (cli:sbx `diagnose`).
-  4. Community findings with dates: mandatory login (HN01 2026-08-10, #321), closed-source VMM, macOS `sbx ls` hang (#163), Windows start failures (#350), Pi agent (#34), allowed-host exfiltration (HN01, T05), MITM proxy (#12), SSH agent forwarding surprise (#121), performance (W01, #31) (04:community findings).
-  5. Unverified claims the manual does not print as fact: libkrun, a microVM HTTP API, Kubernetes runtime, Warp Oz, start-time numbers (C4, C29, C105, C106).
-  6. No third-party audit of the microVM boundary exists in the corpus (04:T24).
-  7. `docker-agent sessions diff --fail-on-divergence` is the regression check the capture kit uses for the agent runs (cli:da).
-- Figures:
-  - fig-7-4, kind comparison: left, the claims with the capture file that confirmed each; right, the claims the manual leaves unverified with their source. Static.
-- Listings:
+- Tesis: Cinco afirmaciones de las propias páginas de Docker se pueden comprobar en un portátil, y esta sección dice cuáles confirmaron las capturas, cuáles discute la comunidad y cuáles quedan sin verificar.
+- Hechos:
+  1. Comprobado por captura: el centinela en el entorno y el intercambio en el proxy (K10), una petición bloqueada en el registro (K09), el motor privado (K04), commits de `--clone` por un remoto (K08), una firma de kit que verifica (K12), un modelo local sin clave (K17, K28).
+  2. `kit-tck validate|inspect` es la suite de conformidad de la especificación con mitades de artefacto y de entorno de ejecución (01:F90).
+  3. `sbx diagnose` es la única autocomprobación; `--output github-issue` prepara un informe (cli:sbx `diagnose`).
+  4. Hallazgos de la comunidad con fechas: inicio de sesión obligatorio (HN01 2026-08-10, #321), VMM de código cerrado, bloqueo de `sbx ls` en macOS (#163), fallos de arranque en Windows (#350), agente Pi (#34), exfiltración por host permitido (HN01, T05), proxy MITM (#12), sorpresa del reenvío del agente SSH (#121), rendimiento (W01, #31) (04:community findings).
+  5. Afirmaciones sin verificar que el manual no imprime como hecho: libkrun, una API HTTP de microVM, entorno de ejecución de Kubernetes, Warp Oz, cifras de tiempo de arranque (C4, C29, C105, C106).
+  6. No existe en el corpus ninguna auditoría de terceros de la frontera de la microVM (04:T24).
+  7. `docker-agent sessions diff --fail-on-divergence` es la comprobación de regresión que usa el kit de captura para las ejecuciones del agente (cli:da).
+- Figuras:
+  - fig-7-4, tipo comparison: izquierda, las afirmaciones con el archivo de captura que confirmó cada una; derecha, las que el manual deja sin verificar con su fuente. Estática.
+- Listados:
   - `kit-tck validate ./kits/hello-kit` (capture/out/13-kit-tck.txt).
-  - the timing table from three creates (capture/out/35-timing.txt).
-- Open questions: K13 (kit-tck availability on macOS), K35.
+  - la tabla de cronometraje de tres creaciones (capture/out/35-timing.txt).
+- Preguntas abiertas: K13 (disponibilidad de kit-tck en macOS), K35.
 
-## Reference
+## Referencia
 
-Accent: grey. Thesis: Lookup tables for every name in the manual.
+Acento: gris. Tesis: Tablas de consulta para cada nombre del manual.
 
-### R.1 sbx commands
+### R.1 Comandos de sbx
 
-Every command of the v0.47.0 help tree (97 entries): command, purpose, flags with defaults, local or cloud or both, experimental flag. Source: cli:sbx, cli:sbx-cloud, probe:sbx-kit-ls. Includes the hidden-command note (C16).
+Todos los comandos del árbol de ayuda de v0.47.0 (97 entradas): comando, propósito, opciones con valores por omisión, local o nube o ambos, marca de experimental. Fuente: cli:sbx, cli:sbx-cloud, probe:sbx-kit-ls. Incluye la nota de comandos ocultos (C16).
 
-### R.2 docker-agent commands
+### R.2 Comandos de docker-agent
 
-Every command of the v1.149.0 help tree (47 entries incl. `getting-started`): command, purpose, flags with defaults, which need Docker, which need a model. Source: cli:da, probe files.
+Todos los comandos del árbol de ayuda de v1.149.0 (47 entradas incluidas `getting-started`): comando, propósito, opciones con valores por omisión, cuáles necesitan Docker, cuáles necesitan un modelo. Fuente: cli:da, archivos de sonda.
 
-### R.3 sbx settings keys, environment variables, and paths
+### R.3 Claves de ajustes de sbx, variables de entorno y rutas
 
-The `sbx settings list --json` keys with type, default, RESTART, description (capture K02); the `DOCKER_SANDBOXES_*`, `SBX_*`, `SANDBOXES_STORAGE_ROOT` variables (01:4c, 01:4d); the `DOCKER_AGENT_*` variables with legacy aliases (02:env vars); file paths on macOS, Windows, Linux for both products (01:4e, 02:files table). Marks documented keys the CLI did not list (C19).
+Las claves de `sbx settings list --json` con tipo, valor por omisión, RESTART, descripción (captura K02); las variables `DOCKER_SANDBOXES_*`, `SBX_*`, `SANDBOXES_STORAGE_ROOT` (01:4c, 01:4d); las variables `DOCKER_AGENT_*` con alias heredados (02:env vars); rutas de archivo en macOS, Windows y Linux para ambos productos (01:4e, 02:files table). Marca las claves documentadas que la CLI no enumeró (C19).
 
-### R.4 Agent file keys
+### R.4 Claves del archivo de agente
 
-Top-level keys (16), `agents.<name>` keys, `models.<name>` keys, `providers.<name>` keys, shared toolset keys, hook definition keys, `permissions`, `budget`, `flavors`, `evaluators`, `runtime` (02:reference extraction, 02:S13). One row per key with type, default, and the section that uses it.
+Claves de nivel superior (16), claves de `agents.<name>`, claves de `models.<name>`, claves de `providers.<name>`, claves compartidas de toolset, claves de definición de gancho, `permissions`, `budget`, `flavors`, `evaluators`, `runtime` (02:reference extraction, 02:S13). Una fila por clave con tipo, valor por omisión y la sección que la usa.
 
 ### R.5 Toolsets
 
-The 27 types from `docker-agent toolsets` with the tools each exposes and its notable options; a separate row for the implicit `transfer_task` and `handoff` (02:toolsets table, probe:docker-agent-toolsets, C56).
+Los 27 tipos de `docker-agent toolsets` con las herramientas que expone cada uno y sus opciones destacadas; una fila aparte para los implícitos `transfer_task` y `handoff` (02:toolsets table, probe:docker-agent-toolsets, C56).
 
-### R.6 Providers and models
+### R.6 Proveedores y modelos
 
-The 31 provider ids with their credential variables, canonical and legacy ids, `auth` schemes, and DMR `provider_opts`; the thinking-budget forms per provider; the `--models-gateway` token exchange (02:F30, 02:F33, probe:docker-agent-doctor).
+Los 31 ids de proveedor con sus variables de credencial, ids canónicos y heredados, esquemas de `auth` y `provider_opts` de DMR; las formas de presupuesto de pensamiento por proveedor; el intercambio de token de `--models-gateway` (02:F30, 02:F33, probe:docker-agent-doctor).
 
-### R.7 Sources and the conflicts register
+### R.7 Fuentes y registro de conflictos
 
-The pin, the vendored files, the ranked sources, and the register from `05-conflicts-register.md` condensed to one row per conflict with the section that discusses it and the status after the captures. Includes the stale-advice table S1 to S30 in short form.
+La fijación, los archivos incluidos, las fuentes jerarquizadas y el registro de `05-conflicts-register.md` condensado a una fila por conflicto con la sección que lo discute y el estado tras las capturas. Incluye la tabla de consejo obsoleto S1 a S30 en forma breve.
 
-### R.8 Glossary and index of figures
+### R.8 Glosario e índice de figuras
 
-One row per term with its meaning in this manual and the section that defines it (sandbox, template, kit, mixin, workload, capability, workspace, clone mode, sentinel, policy scope, preset, proxy type, gateway, static set, agent file, toolset, sub-agent, handoff, safety mode, session, cassette, eval, flavor, alloy, shape, TTL, profile), followed by the `figure-index` block.
+Una fila por término con su significado en este manual y la sección que lo define (sandbox, template, kit, mixin, workload, capability, workspace, clone mode, sentinel, policy scope, preset, proxy type, gateway, static set, agent file, toolset, sub-agent, handoff, safety mode, session, cassette, eval, flavor, alloy, shape, TTL, profile), seguido del bloque `figure-index`.
 
-## Figure index (33 numbered figures, plus figure 0.1 and the plate)
+## Índice de figuras (33 figuras numeradas, más la figura 0.1 y la lámina)
 
-| id | section | kind | one line | animates |
+| id | sección | tipo | una línea | animada |
 |---|---|---|---|---|
-| fig-0-1 | front | sequence | the arrow grammar on the sentinel swap: call, reply, durable write, state change, model call, effect, stream, failure | yes |
-| plate | cover | sequence | `docker-agent run --sandbox` from the kit hash to the stored session, in lanes | no |
-| fig-1-1 | 1.1 | layers | host, hypervisor, guest kernel, containerd, private dockerd, agent container, docker-agent process | no |
-| fig-1-2 | 1.1 | comparison | the two launch paths with their image names and default flags | no |
-| fig-1-3 | 1.2 | sequence | one `--sandbox --exec` run, operator to session.db | yes |
-| fig-2-1 | 2.1 | state | absent, created, running, stopped, removed, with the verbs | no |
-| fig-2-2 | 2.3 | flow | template save, image store, tar, load, `--pull never -t` | no |
-| fig-2-3 | 2.4 | tree | the macOS state directory, socket, log, symlink, legacy dirs greyed | no |
-| fig-3-1 | 3.1 | layers | the microVM boundary with four doors: mount, network, secret, MCP | no |
-| fig-3-2 | 3.2 | flow | `--clone`: `/run/sandbox/source`, private clone, git-daemon, `sandbox-<name>` remote | no |
-| fig-3-3 | 3.3 | decision | the policy ladder for `example.com:443` with captured rule ids | no |
-| fig-3-4 | 3.4 | sequence | a blocked request, its log row, the allow, the second request through the MITM proxy | yes |
-| fig-3-5 | 3.4 | comparison | an allowed host carrying data vs a kit L7 deny on `DELETE /repos/**` | no |
-| fig-3-6 | 3.5 | sequence | the sentinel in the env, the proxy swap, the receiver's log | yes |
-| fig-3-7 | 3.6 | flow | the host MCP store, the per-sandbox gateway, static vs loaded servers, `tools/list_changed`, OAuth | no |
-| fig-4-1 | 4.1 | structure | `kit.yaml` beside its OCI manifest annotation | no |
-| fig-4-2 | 4.2 | tree | workload plus mixins resolving to one grant set, widening stops | no |
-| fig-4-3 | 4.3 | flow | validate, pack, sign, push, verify, provenance with referrers | no |
-| fig-4-4 | 4.4 | flow | `sbxenv.yaml`, plan, approve, create, state, second plan | no |
-| fig-5-1 | 5.1 | flow | the run loop with the cassette store for record and replay | no |
-| fig-5-2 | 5.2 | structure | `agents`, `models`, `providers` blocks of the capture files with the `auto` ladder | no |
-| fig-5-3 | 5.3 | flow | three `mcp` toolset forms: docker ref, command, remote | no |
-| fig-5-4 | 5.4 | sequence | `transfer_task` to a sub-session, then `handoff` in the same session | yes |
-| fig-5-5 | 5.5 | decision | one shell call through the nine approval stages | no |
-| fig-5-6 | 5.6 | timeline | two sessions, the first divergent tool call, the eval scores | no |
-| fig-6-1 | 6.1 | sequence | `serve api`: create session, run agent, SSE frames | yes |
-| fig-6-2 | 6.2 | flow | one file served as MCP over HTTP and as ACP over stdio | no |
-| fig-6-3 | 6.3 | sequence | `serve a2a`: card, `SendMessage`, model call, reply, `GetTask` | yes |
-| fig-6-4 | 6.4 | structure | the agent artifact manifest with its annotations and DSSE envelope | no |
-| fig-6-5 | 6.5 | structure | the DMR address map | no |
-| fig-6-6 | 6.5 | flow | the capture's Compose stack: agent, mcp-gateway, DMR, injected variables | no |
-| fig-7-1 | 7.1 | flow | `sbx move --to cloud`: what travels, what stays, the TTL | no |
-| fig-7-2 | 7.2 | flow | org policy pull, narrow-only merge, decision, audit JSONL, rotation, SIEM | no |
-| fig-7-3 | 7.3 | timeline | two product tracks 2025-09 to 2026-10 with the three Desktop removals | no |
-| fig-7-4 | 7.4 | comparison | claims confirmed by capture vs claims left unverified | no |
+| fig-0-1 | front | sequence | la gramática de flechas del intercambio de centinela: llamada, respuesta, escritura durable, cambio de estado, llamada al modelo, efecto, flujo, fallo | sí |
+| plate | cover | sequence | `docker-agent run --sandbox` del hash del kit hasta la sesión guardada, por carriles | no |
+| fig-1-1 | 1.1 | layers | anfitrión, hipervisor, núcleo invitado, containerd, dockerd privado, contenedor del agente, proceso docker-agent | no |
+| fig-1-2 | 1.1 | comparison | las dos rutas de lanzamiento con sus nombres de imagen y opciones por omisión | no |
+| fig-1-3 | 1.2 | sequence | una ejecución `--sandbox --exec`, del operador a session.db | sí |
+| fig-2-1 | 2.1 | state | ausente, creado, en ejecución, detenido, eliminado, con los verbos | no |
+| fig-2-2 | 2.3 | flow | template save, almacén de imágenes, tar, load, `--pull never -t` | no |
+| fig-2-3 | 2.4 | tree | el directorio de estado de macOS, socket, registro, enlace simbólico, directorios heredados en gris | no |
+| fig-3-1 | 3.1 | layers | la frontera de la microVM con cuatro puertas: montaje, red, credencial, MCP | no |
+| fig-3-2 | 3.2 | flow | `--clone`: `/run/sandbox/source`, clon privado, git-daemon, remoto `sandbox-<name>` | no |
+| fig-3-3 | 3.3 | decision | la escalera de política para `example.com:443` con los ids de regla capturados | no |
+| fig-3-4 | 3.4 | sequence | una petición bloqueada, su fila de registro, el allow, la segunda petición por el proxy MITM | sí |
+| fig-3-5 | 3.4 | comparison | un host permitido que lleva datos frente a un deny L7 de kit sobre `DELETE /repos/**` | no |
+| fig-3-6 | 3.5 | sequence | el centinela en el entorno, el intercambio del proxy, el registro del receptor | sí |
+| fig-3-7 | 3.6 | flow | el almacén MCP del anfitrión, el gateway por sandbox, servidores estáticos frente a cargados, `tools/list_changed`, OAuth | no |
+| fig-4-1 | 4.1 | structure | `kit.yaml` junto a la anotación de su manifiesto OCI | no |
+| fig-4-2 | 4.2 | tree | carga de trabajo más mixins resolviéndose en un conjunto de concesiones, la ampliación se detiene | no |
+| fig-4-3 | 4.3 | flow | validate, pack, sign, push, verify, provenance con remitentes | no |
+| fig-4-4 | 4.4 | flow | `sbxenv.yaml`, plan, aprobación, create, estado, segundo plan | no |
+| fig-5-1 | 5.1 | flow | el bucle de run con el almacén de casetes para grabar y reproducir | no |
+| fig-5-2 | 5.2 | structure | bloques `agents`, `models` y `providers` de los archivos de captura con la escalera de `auto` | no |
+| fig-5-3 | 5.3 | flow | tres formas de toolset `mcp`: referencia de Docker, comando, remoto | no |
+| fig-5-4 | 5.4 | sequence | `transfer_task` a una subs sesión, luego `handoff` en la misma sesión | sí |
+| fig-5-5 | 5.5 | decision | una llamada de shell por las nueve etapas de aprobación | no |
+| fig-5-6 | 5.6 | timeline | dos sesiones, la primera llamada divergente, las puntuaciones de eval | no |
+| fig-6-1 | 6.1 | sequence | `serve api`: crear sesión, ejecutar agente, marcos SSE | sí |
+| fig-6-2 | 6.2 | flow | un archivo servido como MCP por HTTP y como ACP por stdio | no |
+| fig-6-3 | 6.3 | sequence | `serve a2a`: tarjeta, `SendMessage`, llamada al modelo, respuesta, `GetTask` | sí |
+| fig-6-4 | 6.4 | structure | el manifiesto del artefacto de agente con sus anotaciones y el sobre DSSE | no |
+| fig-6-5 | 6.5 | structure | el mapa de direcciones de DMR | no |
+| fig-6-6 | 6.5 | flow | la pila de Compose de la captura: agent, mcp-gateway, DMR, variables inyectadas | no |
+| fig-7-1 | 7.1 | flow | `sbx move --to cloud`: qué viaja, qué se queda, el TTL | no |
+| fig-7-2 | 7.2 | flow | recogida de política de organización, fusión que solo acota, decisión, JSONL de auditoría, rotación, SIEM | no |
+| fig-7-3 | 7.3 | timeline | dos pistas de producto de 2025-09 a 2026-10 con las tres eliminaciones de Desktop | no |
+| fig-7-4 | 7.4 | comparison | afirmaciones confirmadas por captura frente a afirmaciones sin verificar | no |
 
-Seven animate on the web with a Replay control (figure 0.1, fig-1-3, fig-3-4, fig-3-6, fig-5-4, fig-6-1, fig-6-3); print and reduced motion show the final frame. The plate is static.
+Siete se animan en la web con un control Replay (figura 0.1, fig-1-3, fig-3-4, fig-3-6, fig-5-4, fig-6-1, fig-6-3); la impresión y el movimiento reducido muestran el fotograma final. La lámina es estática.
 
-## Listing index (47 listings)
+## Índice de listados (47 listados)
 
-| n | section | title | source file |
+| n | sección | título | archivo fuente |
 |---|---|---|---|
-| 1 | 1.1 | `sbx --help` command groups | capture/out/01-help-sbx.txt |
-| 2 | 1.1 | `docker-agent --help` command groups | capture/out/01-help-docker-agent.txt |
-| 3 | 1.2 | the `--sandbox` launch summary and allowlist | capture/out/30-sandbox-launch.txt |
-| 4 | 1.2 | the 403 and `sandbox allow` | capture/out/30-blocked-403.txt, 30-sandbox-allow.txt |
-| 5 | 1.2 | three events of the sandboxed run | capture/out/30-run.ndjson |
-| 6 | 2.1 | `sbx create` and `sbx ls --json` | capture/out/04-create.txt, 04-ls.json |
+| 1 | 1.1 | grupos de comandos de `sbx --help` | capture/out/01-help-sbx.txt |
+| 2 | 1.1 | grupos de comandos de `docker-agent --help` | capture/out/01-help-docker-agent.txt |
+| 3 | 1.2 | el resumen de lanzamiento y la lista blanca de `--sandbox` | capture/out/30-sandbox-launch.txt |
+| 4 | 1.2 | el 403 y `sandbox allow` | capture/out/30-blocked-403.txt, 30-sandbox-allow.txt |
+| 5 | 1.2 | tres eventos de la ejecución en sandbox | capture/out/30-run.ndjson |
+| 6 | 2.1 | `sbx create` y `sbx ls --json` | capture/out/04-create.txt, 04-ls.json |
 | 7 | 2.1 | `sbx prune --dry-run --json` | capture/out/04-prune-dry-run.json |
-| 8 | 2.2 | `sbx ports --publish` and the host curl | capture/out/05-ports.json, 05-ports-curl.txt |
-| 9 | 2.2 | `sbx cp` in and out | capture/out/06-cp.txt |
-| 10 | 2.3 | `template save` with `-o` and `template ls --json` | capture/out/07-template-save.txt, 07-template-ls.json |
-| 11 | 2.3 | a run from the saved template | capture/out/07-template-run.txt |
-| 12 | 2.4 | `sbx diagnose` Platform block | capture/out/02-diagnose.json |
+| 8 | 2.2 | `sbx ports --publish` y el curl del anfitrión | capture/out/05-ports.json, 05-ports-curl.txt |
+| 9 | 2.2 | `sbx cp` hacia dentro y hacia fuera | capture/out/06-cp.txt |
+| 10 | 2.3 | `template save` con `-o` y `template ls --json` | capture/out/07-template-save.txt, 07-template-ls.json |
+| 11 | 2.3 | una ejecución desde la plantilla guardada | capture/out/07-template-run.txt |
+| 12 | 2.4 | bloque Platform de `sbx diagnose` | capture/out/02-diagnose.json |
 | 13 | 2.4 | `sbx daemon status --json` | capture/out/02-daemon-status.json |
-| 14 | 2.5 | five settings records | capture/out/02-settings.json |
-| 15 | 2.5 | one setting with its source | capture/out/02-settings-experimental.json |
-| 16 | 3.1 | the guest: kernel, OS, engine, page size, mounts | capture/out/04-guest.txt |
-| 17 | 3.2 | the clone inside: remotes and HEAD | capture/out/08-clone-inside.txt |
-| 18 | 3.2 | the host side: remote, ls-remote, fetch | capture/out/08-clone-host.txt |
-| 19 | 3.3 | the balanced allowlist as rules | capture/out/03-policy-balanced.json |
-| 20 | 3.3 | `policy check network --verbose --json` before and after | capture/out/09-check-verbose.json |
+| 14 | 2.5 | cinco registros de ajustes | capture/out/02-settings.json |
+| 15 | 2.5 | un ajuste con su origen | capture/out/02-settings-experimental.json |
+| 16 | 3.1 | el invitado: núcleo, sistema operativo, motor, tamaño de página, montajes | capture/out/04-guest.txt |
+| 17 | 3.2 | el clon dentro: remotos y HEAD | capture/out/08-clone-inside.txt |
+| 18 | 3.2 | el lado del anfitrión: remoto, ls-remote, fetch | capture/out/08-clone-host.txt |
+| 19 | 3.3 | la lista blanca equilibrada como reglas | capture/out/03-policy-balanced.json |
+| 20 | 3.3 | `policy check network --verbose --json` antes y después | capture/out/09-check-verbose.json |
 | 21 | 3.3 | `policy inspect <rule-id> --json` | capture/out/09-inspect-rule.json |
-| 22 | 3.4 | the blocked curl and `policy log --json` | capture/out/09-blocked.txt, 09-policy-log.json |
-| 23 | 3.4 | proxy variables and CA path inside | capture/out/04-env.txt |
-| 24 | 3.5 | the sentinel inside and the receiver's header | capture/out/10-env-sentinel.txt, 10-receiver.log |
-| 25 | 3.5 | `secret ls --json` and `secret import --dry-run` | capture/out/10-secret-ls.json, 10-import-dry-run.txt |
-| 26 | 3.5 | the GitHub sentinel and `gh api user` inside (approval) | capture/out/10-github-sentinel.txt |
-| 27 | 3.6 | `sbx mcp add` and `sbx mcp ls --json` | capture/out/11-mcp-add.txt, 11-mcp-ls.json |
+| 22 | 3.4 | el curl bloqueado y `policy log --json` | capture/out/09-blocked.txt, 09-policy-log.json |
+| 23 | 3.4 | variables de proxy y ruta de la CA dentro | capture/out/04-env.txt |
+| 24 | 3.5 | el centinela dentro y la cabecera del receptor | capture/out/10-env-sentinel.txt, 10-receiver.log |
+| 25 | 3.5 | `secret ls --json` y `secret import --dry-run` | capture/out/10-secret-ls.json, 10-import-dry-run.txt |
+| 26 | 3.5 | el centinela de GitHub y `gh api user` dentro (aprobación) | capture/out/10-github-sentinel.txt |
+| 27 | 3.6 | `sbx mcp add` y `sbx mcp ls --json` | capture/out/11-mcp-add.txt, 11-mcp-ls.json |
 | 28 | 3.6 | `sbx mcp inspect --json` | capture/out/11-mcp-inspect.json |
-| 29 | 3.6 | `tools/list` from inside before and after `load` | capture/out/11-gateway-tools.json |
-| 30 | 4.1 | `kit.yaml` of hello-kit | capture/kits/hello-kit/kit.yaml |
-| 31 | 4.1 | the manifest with `vnd.docker.sandbox.kit.descriptor` | capture/out/13-manifest.json |
-| 32 | 4.2 | `kit inspect` of a Docker v3 kit, capabilities only | capture/out/13-kit-inspect.json |
-| 33 | 4.3 | `spec.yaml` of hello-mixin | capture/kits/hello-mixin/spec.yaml |
+| 29 | 3.6 | `tools/list` desde dentro antes y después de `load` | capture/out/11-gateway-tools.json |
+| 30 | 4.1 | `kit.yaml` de hello-kit | capture/kits/hello-kit/kit.yaml |
+| 31 | 4.1 | el manifiesto con `vnd.docker.sandbox.kit.descriptor` | capture/out/13-manifest.json |
+| 32 | 4.2 | `kit inspect` de un kit v3 de Docker, solo capacidades | capture/out/13-kit-inspect.json |
+| 33 | 4.3 | `spec.yaml` de hello-mixin | capture/kits/hello-mixin/spec.yaml |
 | 34 | 4.3 | validate, sign, verify | capture/out/12-validate.json, 12-sign.txt, 12-verify.json |
-| 35 | 4.3 | a run with `--kit` and `which jq` | capture/out/12-run-kit.txt |
+| 35 | 4.3 | una ejecución con `--kit` y `which jq` | capture/out/12-run-kit.txt |
 | 36 | 4.4 | `sbxenv.yaml` | capture/env/sbxenv.yaml |
-| 37 | 4.4 | two plans, before and after an edit | capture/out/14-env-plan.txt, 14-env-plan-2.txt |
-| 38 | 4.5 | `skills add` and `skills ls --json` | capture/out/15-skills-add.txt, 15-skills-ls.json |
+| 37 | 4.4 | dos planes, antes y después de una edición | capture/out/14-env-plan.txt, 14-env-plan-2.txt |
+| 38 | 4.5 | `skills add` y `skills ls --json` | capture/out/15-skills-add.txt, 15-skills-ls.json |
 | 39 | 5.1 | `docker-agent doctor` | capture/out/16-doctor.txt |
-| 40 | 5.1 | `run --exec --last` and three `--json` events | capture/out/17-run-last.txt, 17-run-json.ndjson |
-| 41 | 5.2 | `agents/pirate.yaml` and its canonical form with a flavor | capture/agents/pirate.yaml, capture/out/16-debug-config-flavor.yaml |
-| 42 | 5.3 | `toolsets --format json` and `debug tool read_file` | capture/out/16-toolsets.json, 16-debug-tool.json |
-| 43 | 5.4 | `team.yaml` and the `transfer_task` and `handoff` calls | capture/agents/team.yaml, capture/out/18-transfer-task.json, 18-handoff.json |
-| 44 | 5.5 | `guarded.yaml`, the hook stdin, the denied call | capture/agents/guarded.yaml, capture/out/19-hook-stdin.json, 19-deny.ndjson |
-| 45 | 5.6 | `sessions diff --json` and the eval summary | capture/out/20-sessions-diff.json, 21-eval.txt |
-| 46 | 6.1 | the API session and SSE frames; `/v1/models` and one completion | capture/out/22-api-session.json, 22-api-events.sse, 23-chat-*.json |
-| 47 | 6.2 to 7.4 | MCP stdio lines, ACP lines, the A2A card and `SendMessage`, `share push` manifest and pull, DMR status and models, `compose.yaml` and `config`, gateway tools, cloud run and move (approval), auditkit listing, `docker sandbox version`, `cagent` alias, `kit-tck`, timing | capture/out/24-*, 25-*, 26-*, 27-*, 28-*, 29-*, 33-*, 32-*, 34-*, 13-kit-tck.txt, 35-timing.txt |
+| 40 | 5.1 | `run --exec --last` y tres eventos `--json` | capture/out/17-run-last.txt, 17-run-json.ndjson |
+| 41 | 5.2 | `agents/pirate.yaml` y su forma canónica con un flavor | capture/agents/pirate.yaml, capture/out/16-debug-config-flavor.yaml |
+| 42 | 5.3 | `toolsets --format json` y `debug tool read_file` | capture/out/16-toolsets.json, 16-debug-tool.json |
+| 43 | 5.4 | `team.yaml` y las llamadas `transfer_task` y `handoff` | capture/agents/team.yaml, capture/out/18-transfer-task.json, 18-handoff.json |
+| 44 | 5.5 | `guarded.yaml`, la entrada estándar del gancho, la llamada denegada | capture/agents/guarded.yaml, capture/out/19-hook-stdin.json, 19-deny.ndjson |
+| 45 | 5.6 | `sessions diff --json` y el resumen de eval | capture/out/20-sessions-diff.json, 21-eval.txt |
+| 46 | 6.1 | la sesión de la API y los marcos SSE; `/v1/models` y una completion | capture/out/22-api-session.json, 22-api-events.sse, 23-chat-*.json |
+| 47 | 6.2 a 7.4 | líneas stdio de MCP, líneas de ACP, la tarjeta A2A y `SendMessage`, manifiesto y extracción de `share push`, estado y modelos de DMR, `compose.yaml` y `config`, herramientas del gateway, ejecución y traslado en nube (aprobación), listado de auditkit, `docker sandbox version`, alias `cagent`, `kit-tck`, cronometraje | capture/out/24-*, 25-*, 26-*, 27-*, 28-*, 29-*, 33-*, 32-*, 34-*, 13-kit-tck.txt, 35-timing.txt |
 
-Row 47 stands for 15 listings numbered 47 to 61 in the sections 6.2, 6.3, 6.4, 6.5, 7.1, 7.2, 7.3, 7.4 as listed in each section above; the count of listings in the manual is 61 at most and 47 at least, depending on which approval-gated captures run.
+La fila 47 representa 15 listados numerados de 47 a 61 en las secciones 6.2, 6.3, 6.4, 6.5, 7.1, 7.2, 7.3 y 7.4 tal como se enumeran en cada sección arriba; el recuento de listados del manual es 61 como máximo y 47 como mínimo, según qué capturas sujetas a aprobación se ejecuten.
 
-## Page budget
+## Presupuesto de páginas
 
-33 body sections at 450 to 650 words with one to three figures and one to three listings each come to about 90 pages; the front matter is 4 pages; the 8 reference sections are about 14 pages; total about 108 letter pages. If the count must fall to 32 or below, fold 4.5 into 4.4 first (one section, no figure), then 6.2 into 6.1 (one section, one figure).
+33 secciones de cuerpo a 450-650 palabras con una a tres figuras y uno a tres listados cada una suman unas 90 páginas; el front matter son 4 páginas; las 8 secciones de referencia son unas 14 páginas; total unas 108 páginas. Si el recuento debe bajar a 32 o menos, pliega primero 4.5 en 4.4 (una sección, sin figura), luego 6.2 en 6.1 (una sección, una figura).

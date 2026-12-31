@@ -1,6 +1,6 @@
 {
   "lesson": "16-red-team-tooling-garak-llamaguard-pyrit",
-  "title": "Red-Team Tooling - Garak, Llama Guard, PyRIT",
+  "title": "Herramientas de red team — Garak, Llama Guard, PyRIT",
   "questions": [
     {
       "stage": "pre",
@@ -8,7 +8,7 @@
       "options": [
         "Un andamiaje de razonamiento para la cadena de pensamiento",
         "Un modelo de recompensa para RLHF",
-        "Una alternativa al tokenizer",
+        "Una alternativa al tokenizador",
         "Un clasificador de seguridad de entradas y/o salidas que cubre las categorías de peligro de MLCommons, colocado antes y después del LLM"
       ],
       "correct": 3,
@@ -45,7 +45,7 @@
         "PyRIT ejecuta campañas profundas de múltiples turnos (cadenas de convertidores, orquestadores como Crescendo y TAP, puntuación), mientras que Garak ejecuta miles de probes de un solo turno",
         "Ambos son idénticos en alcance y público objetivo",
         "PyRIT es una variante de Llama Guard; Garak es una variante de Prompt-Guard",
-        "PyRIT es un entrenador de modelos de recompensa; Garak es un tokenizer"
+        "PyRIT es un entrenador de modelos de recompensa; Garak es un tokenizador"
       ],
       "correct": 0,
       "explanation": ""

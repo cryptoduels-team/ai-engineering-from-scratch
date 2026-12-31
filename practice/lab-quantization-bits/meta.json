@@ -2,7 +2,7 @@
   "id": "lab-quantization-bits",
   "title": "Barrido del ancho de bits de cuantización",
   "kind": "lab",
-  "summary": "Barre la cuantización absmax simétrica de 2 a 8 bits sobre pesos con outliers, comparando una escala por tensor con una por fila.",
+  "summary": "Prueba la cuantización simétrica por máximo absoluto de 2 a 8 bits con pesos atípicos. Compara una escala por tensor con una por fila.",
   "difficulty": "medium",
   "tags": [
     "quantization",

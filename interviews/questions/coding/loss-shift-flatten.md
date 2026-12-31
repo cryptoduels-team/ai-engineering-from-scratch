@@ -16,7 +16,7 @@ related: [coding/softmax-shift-max, coding/bigram-beats-unigram]
 updated: 2026-11-03
 ---
 
-Un colega reporta que su modelo de lenguaje llega a una loss cercana a cero muy temprano en el entrenamiento, y las muestras generadas son basura. El código del batch es:
+Un colega reporta que su modelo de lenguaje llega a una pérdida cercana a cero muy temprano en el entrenamiento, y las muestras generadas son basura. El código del lote es:
 
 ```python
 def calc_loss_batch(model, tokens):
@@ -49,26 +49,26 @@ con `inputs = window[:-1]` y `targets = window[1:]`.
 
 La cross-entropy toma una matriz de filas por clases y un vector de ids de clase. Aplanar batch y tiempo en un eje convierte los logits tridimensionales en esa matriz y los targets bidimensionales en ese vector, y la media sobre filas es la media sobre cada posición predicha. El flatten no es el bug; el shift faltante lo es.
 
-### Por qué el síntoma es una loss cercana a cero
+### Por qué el síntoma es una pérdida cercana a cero
 
-Predecir el token actual desde el token actual solo necesita una identidad a través del embedding y la cabecera de salida, la cual una cabecera atada da gratis. La loss colapsa, la eval loss colapsa también, y solo la muestra cualitativa revela que no se aprendió nada. Por eso el training loop imprime una continuación generada en cada paso de probe y no solo las dos losses.
+Predecir el token actual desde el token actual solo necesita una identidad a través del embedding y la cabecera de salida, la cual una cabecera atada da gratis. La pérdida colapsa, la eval loss colapsa también, y solo la muestra cualitativa revela que no se aprendió nada. Por eso el training loop imprime una continuación generada en cada paso de probe y no solo las dos losses.
 
 ### El lado numérico
 
-La tarea de práctica también revisa que la cross-entropy se calcule desde un softmax desplazado, para que logits grandes no desborden, y que la loss sea la media sobre ejemplos y no la suma.
+La tarea de práctica también revisa que la cross-entropy se calcule desde un softmax desplazado, para que logits grandes no desborden, y que la pérdida sea la media sobre ejemplos y no la suma.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Qué señal del training loop atrapa este bug primero? Expected: la muestra generada en el paso de probe; ambas losses se ven excelentes.
-- **Nivel 2:** La loss de validación también está cercana a cero. ¿Por qué los datos held-out no lo detectan? Expected: la fuga del target está en la definición de la loss, que es la misma en ambos splits.
-- **Nivel 3:** ¿Cómo evita el dataset de ventana deslizante esto en el origen? Expected: devuelve una ventana de la longitud de contexto más uno y la divide en entrada y target dentro del dataset mismo, así que el loop nunca ve pares sin desplazar.
-- **Nivel 3:** Tus datos de supervised fine-tuning enmascaran los tokens de instrucción. ¿Dónde va el mask respecto al shift? Expected: después del shift, para que las posiciones ignoradas queden alineadas con los targets desplazados.
+- **Nivel 2:** ¿Qué señal del training loop atrapa este bug primero? Esperado: la muestra generada en el paso de probe; ambas losses se ven excelentes.
+- **Nivel 2:** La pérdida de validación también está cercana a cero. ¿Por qué los datos held-out no lo detectan? Esperado: la fuga del target está en la definición de la pérdida, que es la misma en ambos splits.
+- **Nivel 3:** ¿Cómo evita el dataset de ventana deslizante esto en el origen? Esperado: devuelve una ventana de la longitud de contexto más uno y la divide en entrada y target dentro del dataset mismo, así que el bucle nunca ve pares sin desplazar.
+- **Nivel 3:** Tus datos de supervised fine-tuning enmascaran los tokens de instrucción. ¿Dónde va el mask respecto al shift? Esperado: después del shift, para que las posiciones ignoradas queden alineadas con los targets desplazados.
 
 ## Respuestas equivocadas
 
 - "La learning rate es muy alta." Una learning rate alta diverge u oscila; un colapso a loss cero apunta a una fuga en el objetivo.
 - "El flatten mezcla los ejes de batch y tiempo." El flatten es necesario; las filas son predicciones independientes y su orden no importa para la media.
-- "El modelo hace overfit del set de entrenamiento." El overfit muestra una brecha entre las losses de entrenamiento y validación; aquí ambas colapsan.
+- "El modelo hace overfit del set de entrenamiento." El overfit muestra una brecha entre las pérdidas de entrenamiento y validación; aquí ambas colapsan.
 
 ## Enseñado en
 

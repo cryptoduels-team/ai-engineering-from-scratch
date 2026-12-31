@@ -1,10 +1,10 @@
-# Arquitectura end-to-end y balance de valor
+# Arquitectura de extremo a extremo: cómo equilibrar costos y beneficios
 
 > La arquitectura es el arte de gastar complejidad solo donde cambia el resultado.
 
 **Tipo:** Referencia
 **Lenguajes:** Python
-**Prerrequisitos:** [Descubrimiento de negocio, requisitos y SLAs](../../22-business-discovery-requirements-and-slas/); Fase 14, lecciones 01, 12 y 28
+**Prerrequisitos:** [Análisis de necesidades del negocio, requisitos y acuerdos de nivel de servicio](../../22-business-discovery-requirements-and-slas/); Fase 14, lecciones 01, 12 y 28
 **Tiempo:** ~135 minutos
 
 ## Objetivos de aprendizaje
@@ -12,7 +12,7 @@
 - Dibujar un sistema completo de Claude desde la entrada hasta la retroalimentación y las operaciones
 - Elegir entre llamadas aumentadas, workflows, agentes y sistemas multiagente
 - Descomponer trabajo complejo alrededor de límites de evidencia, autoridad y verificación
-- Defender trade-offs de coste, latencia, calidad, seguridad y mantenibilidad
+- Defender disyuntivas de coste, latencia, calidad, seguridad y mantenibilidad
 - Identificar cuándo una capacidad adicional del modelo no puede reparar un defecto de diseño estructural
 
 ## El problema
@@ -47,7 +47,7 @@ flowchart LR
     H -->|"sí"| P["Revisión humana"]
     H -->|"no"| A["Aplicar acción acotada"]
     P --> A
-    A --> E["Evidencia, logs y resultado"]
+    A --> E["Evidencia, registros y resultado"]
     E --> F["Evaluación y retroalimentación"]
     F --> C
 ```
@@ -233,7 +233,7 @@ recuperación, ajustar el enrutamiento, mejorar una herramienta o estrechar el a
 23-architecture-tradeoff
 ```
 
-Usa el explorador de trade-offs de arquitectura para comparar un diseño de llamada aumentada,
+Usa el explorador de disyuntivas de arquitectura para comparar un diseño de llamada aumentada,
 workflow, agente y multiagente contra evidencia ponderada de calidad, latencia, coste, seguridad,
 auditabilidad y coste de cambio. Las restricciones duras no pueden promediarse con una puntuación
 total alta.
@@ -272,7 +272,7 @@ Crea un paquete de arquitectura para un workflow de negocio.
 Dibuja un diseño de llamada aumentada, workflow determinista y agente adaptativo. Mantén las
 mismas entradas, salidas y restricciones para que la comparación sea justa.
 
-### Paso 2: Puntúa trade-offs explícitos
+### Paso 2: Puntúa las disyuntivas explícitas
 
 Usa una escala de uno a cinco con evidencia escrita.
 
@@ -383,8 +383,8 @@ timeouts y fallo parcial. Inclúyelos antes de la aprobación de arquitectura.
 
 ## Lectura adicional
 
-- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) para patrones de workflow y agente
-- [Documentación de Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview) para las capacidades actuales del harness de agentes
+- [Construir agentes eficaces](https://www.anthropic.com/research/building-effective-agents) para patrones de workflow y agente
+- [Documentación de Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview) para las capacidades actuales del entorno de ejecución de agentes
 - Fase 14, lección 01 para el bucle de agentes desde primeros principios
-- Fase 14, lección 28 para trade-offs de orquestación
+- Fase 14, lección 28 para disyuntivas de orquestación
 - Fase 17, lección 08 para la medición de goodput y latencia

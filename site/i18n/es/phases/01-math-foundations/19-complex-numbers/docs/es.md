@@ -2,10 +2,10 @@
 
 > La raíz cuadrada de -1 no es imaginaria. Es la clave de las rotaciones, las frecuencias y la mitad del procesamiento de señales.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 1, Lecciones 01-04 (álgebra lineal, cálculo)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 1, Lecciones 01-04 (álgebra lineal, cálculo)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -33,10 +33,10 @@ Un número complejo tiene dos partes: una parte real y una parte imaginaria.
 ```
 z = a + bi
 
-where:
-  a is the real part
-  b is the imaginary part
-  i is the imaginary unit, defined by i^2 = -1
+donde:
+  a es la parte real
+  b es la parte imaginaria
+  i es la unidad imaginaria, definida por i^2 = -1
 ```
 
 Eso es todo. Extiendes la recta numérica a un plano. Los números reales se sitúan sobre un eje. Los números imaginarios se sitúan sobre el otro. Cada número complejo es un punto en este plano.
@@ -48,7 +48,7 @@ Eso es todo. Extiendes la recta numérica a un plano. Los números reales se sit
 ```math
 \begin{aligned}
 (a + bi) + (c + di) &= (a + c) + (b + d)i \\[4pt]
-\text{Example: } (3 + 2i) + (1 + 4i) &= 4 + 6i
+\text{Ejemplo: } (3 + 2i) + (1 + 4i) &= 4 + 6i
 \end{aligned}
 ```
 
@@ -59,7 +59,7 @@ Eso es todo. Extiendes la recta numérica a un plano. Los números reales se sit
 (a + bi)(c + di) &= ac + adi + bci + bdi^2 \\
 &= ac + adi + bci - bd \\
 &= (ac - bd) + (ad + bc)i \\[8pt]
-\text{Example: } (3 + 2i)(1 + 4i) &= 3 + 12i + 2i + 8i^2 \\
+\text{Ejemplo: } (3 + 2i)(1 + 4i) &= 3 + 12i + 2i + 8i^2 \\
 &= 3 + 14i - 8 \\
 &= -5 + 14i
 \end{aligned}
@@ -68,7 +68,7 @@ Eso es todo. Extiendes la recta numérica a un plano. Los números reales se sit
 **Conjugado.** Cambia el signo de la parte imaginaria.
 
 ```math
-\text{conjugate of } (a + bi) = a - bi
+\text{el conjugado de } (a + bi) = a - bi
 ```
 
 El producto de un número complejo y su conjugado siempre es real:
@@ -90,9 +90,9 @@ Esto elimina la parte imaginaria del denominador y te da un número complejo lim
 El plano complejo asocia cada número complejo a un punto 2D. El eje horizontal es el eje real, el eje vertical es el eje imaginario.
 
 ```
-z = 3 + 2i  corresponds to the point (3, 2)
-z = -1 + 0i corresponds to the point (-1, 0) on the real axis
-z = 0 + 4i  corresponds to the point (0, 4) on the imaginary axis
+z = 3 + 2i  corresponde al punto (3, 2)
+z = -1 + 0i corresponde al punto (-1, 0) en el eje real
+z = 0 + 4i  corresponde al punto (0, 4) en el eje imaginario
 ```
 
 Un número complejo es a la vez un punto y un vector desde el origen. Esta doble interpretación es lo que hace útiles los números complejos para la geometría.
@@ -104,8 +104,8 @@ Cualquier punto del plano puede describirse por su distancia al origen y su áng
 ```math
 \begin{aligned}
 z &= r (\cos\theta + i \sin\theta) \\[4pt]
-\text{where: } r &= |z| = \sqrt{a^2 + b^2} \quad \text{(magnitude, or modulus)} \\
-\theta &= \mathop{\mathrm{atan2}}(b, a) \quad \text{(phase, or argument)}
+\text{donde: } r &= |z| = \sqrt{a^2 + b^2} \quad \text{(magnitud, o módulo)} \\
+\theta &= \mathop{\mathrm{atan2}}(b, a) \quad \text{(fase, o argumento)}
 \end{aligned}
 ```
 
@@ -136,7 +136,7 @@ Esta es la fórmula más importante de esta lección. Cuando $\theta = \pi$:
 ```math
 \begin{aligned}
 e^{i\pi} &= \cos\pi + i \sin\pi = -1 + 0i = -1 \\[4pt]
-\text{Therefore: } e^{i\pi} + 1 &= 0
+\text{Por lo tanto: } e^{i\pi} + 1 &= 0
 \end{aligned}
 ```
 
@@ -154,9 +154,9 @@ Multiplicar el número complejo $(x + yi)$ por $e^{i\theta}$ rota el punto $(x, 
 
 ```math
 \begin{aligned}
-&\text{Rotation via complex multiplication:} \\
+&\text{Rotación por multiplicación compleja:} \\
 &\quad (x + yi)(\cos\theta + i \sin\theta) = (x \cos\theta - y \sin\theta) + (x \sin\theta + y \cos\theta)i \\[8pt]
-&\text{Rotation via matrix multiplication:} \\
+&\text{Rotación por multiplicación de matrices:} \\
 &\quad \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} x \cos\theta - y \sin\theta \\ x \sin\theta + y \cos\theta \end{bmatrix}
 \end{aligned}
 ```
@@ -165,13 +165,13 @@ Producen resultados idénticos. La multiplicación compleja ES rotación 2D. La 
 
 ```mermaid
 graph TD
-    subgraph "Complex Multiplication = 2D Rotation"
-        A["z = x + yi<br/>Point (x, y)"] -->|"multiply by e^(i*theta)"| B["z' = z * e^(i*theta)<br/>Point rotated by theta"]
+    subgraph "Multiplicación de números complejos = rotación 2D"
+        A["z = x + yi<br/>Punto (x, y)"] -->|"multiplica por e^(i*theta)"| B["z' = z * e^(i*theta)<br/>Punto rotado por theta"]
     end
-    subgraph "Equivalent Matrix Form"
-        C["vector [x, y]"] -->|"multiply by rotation matrix"| D["[x cos theta - y sin theta,<br/> x sin theta + y cos theta]"]
+    subgraph "Forma matricial equivalente"
+        C["vector [x, y]"] -->|"multiplica por la <br/>matriz de rotación"| D["[x cos theta - y sin theta,<br/> x sin theta + y cos theta]"]
     end
-    B -.->|"same result"| D
+    B -.->|"mismo resultado"| D
 ```
 
 ### Fasores y señales rotantes
@@ -183,8 +183,8 @@ La parte real de este punto rotante es $\cos(\omega t)$. La parte imaginaria es 
 ```math
 \begin{aligned}
 e^{i\omega t} &= \cos(\omega t) + i \sin(\omega t) \\[4pt]
-\text{Real part: } & \cos(\omega t) \quad \text{-- a cosine wave} \\
-\text{Imaginary part: } & \sin(\omega t) \quad \text{-- a sine wave}
+\text{Parte real: } & \cos(\omega t) \quad \text{-- una onda coseno} \\
+\text{Parte imaginaria: } & \sin(\omega t) \quad \text{-- una onda seno}
 \end{aligned}
 ```
 
@@ -195,7 +195,7 @@ Esta es la representación fasorial. En lugar de seguir una sinusoide ondulante,
 Las raíces $N$-ésimas de la unidad son $N$ puntos equiespaciados sobre el círculo unitario:
 
 ```math
-w_k = e^{2\pi i k/N} \quad \text{for } k = 0, 1, 2, \ldots, N-1
+w_k = e^{2\pi i k/N} \quad \text{para } k = 0, 1, 2, \ldots, N-1
 ```
 
 Para $N = 4$, las raíces son: $1, i, -1, -i$ (los cuatro puntos cardinales).
@@ -256,17 +256,17 @@ Los pares sin y cos son las partes real e imaginaria de exponenciales complejas 
 
 ```mermaid
 graph LR
-    subgraph "Unit Circle"
+    subgraph "Círculo unitario"
         direction TB
         U1["e^(i*0) = 1"] -.-> U2["e^(i*pi/2) = i"]
         U2 -.-> U3["e^(i*pi) = -1"]
         U3 -.-> U4["e^(i*3pi/2) = -i"]
         U4 -.-> U1
     end
-    subgraph "Applications"
-        A1["Euler's formula:<br/>e^(i*theta) = cos + i*sin"]
-        A2["DFT uses roots of unity:<br/>e^(2*pi*i*k/N)"]
-        A3["RoPE uses rotation:<br/>q * e^(i*m*theta)"]
+    subgraph "Aplicaciones"
+        A1["Fórmula de Euler:<br/>e^(i*theta) = cos + i*sin"]
+        A2["La DFT usa raíces de la unidad:<br/>e^(2*pi*i*k/N)"]
+        A3["RoPE usa rotación:<br/>q * e^(i*m*theta)"]
     end
     U1 --> A1
     U1 --> A2

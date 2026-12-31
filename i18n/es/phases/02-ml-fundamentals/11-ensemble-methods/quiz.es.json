@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "ensemble-pre-1",
+      "stage": "pre",
+      "question": "¿Por qué combinar varios clasificadores débiles en un ensamble mejora la precisión?",
+      "options": [
+        "Los clasificadores débiles siempre son más rápidos que los clasificadores fuertes",
+        "Cada clasificador débil memoriza una parte distinta del conjunto de prueba",
+        "Los ensambles siempre usan más datos de entrenamiento que los modelos individuales",
+        "Si los clasificadores cometen errores diferentes, la votación por mayoría cancela los errores individuales"
+      ],
+      "correct": 3,
+      "explanation": "La clave es la diversidad. Si los clasificadores cometen errores independientes, la votación por mayoría implica que una respuesta incorrecta debe engañar a más de la mitad de los modelos. Los errores se cancelan y la precisión del ensamble supera la de cualquier modelo individual."
+    },
+    {
+      "id": "ensemble-pre-2",
+      "stage": "pre",
+      "question": "¿Cuál es la principal diferencia entre bagging y boosting?",
+      "options": [
+        "Bagging requiere datos etiquetados; boosting funciona sin supervisión",
+        "Bagging entrena modelos en paralelo sobre subconjuntos aleatorios; boosting entrena modelos de forma secuencial, enfocándose en los errores anteriores",
+        "Bagging reduce el sesgo; boosting reduce la varianza",
+        "Bagging usa redes neuronales profundas; boosting usa árboles de decisión"
+      ],
+      "correct": 1,
+      "explanation": "Bagging entrena modelos de forma independiente sobre muestras bootstrap (en paralelo, reduce la varianza). Boosting entrena modelos de forma secuencial, con cada nuevo modelo enfocándose en los errores del ensamble hasta el momento (reduce el sesgo)."
+    },
+    {
+      "id": "ensemble-post-1",
+      "stage": "post",
+      "question": "En AdaBoost, ¿qué ocurre con el peso de una muestra de entrenamiento mal clasificada después de cada ronda?",
+      "options": [
+        "Aumenta, por lo que el siguiente aprendiz débil se enfoca más en este ejemplo difícil",
+        "Disminuye, por lo que el siguiente aprendiz lo ignora",
+        "Se mantiene igual",
+        "Se elimina del conjunto de entrenamiento"
+      ],
+      "correct": 0,
+      "explanation": "AdaBoost aumenta los pesos de las muestras mal clasificadas después de cada ronda. Esto obliga al siguiente aprendiz débil a prestar más atención a los ejemplos que el ensamble actualmente clasifica mal."
+    },
+    {
+      "id": "ensemble-post-2",
+      "stage": "post",
+      "question": "Un bosque aleatorio con 100 árboles tiene la misma precisión de prueba que uno de 200 árboles. Agregar más árboles hasta 500 tampoco muestra ninguna mejora. ¿Por qué?",
+      "options": [
+        "Después de contar con suficientes árboles, la reducción de la varianza se estanca y agregar más árboles da rendimientos decrecientes sin aumentar el sobreajuste",
+        "500 árboles es el máximo permitido",
+        "Todos los árboles son idénticos, por lo que agregar más no tiene ningún efecto",
+        "El bosque aleatorio está en subajuste y necesita un algoritmo diferente"
+      ],
+      "correct": 0,
+      "explanation": "Los bosques aleatorios no sufren sobreajuste con más árboles (a diferencia del boosting). Sin embargo, la reducción de la varianza se estanca una vez que se han promediado suficientes árboles diversos. Más árboles solo agregan costo computacional sin mejorar la precisión."
+    },
+    {
+      "id": "ensemble-post-3",
+      "stage": "post",
+      "question": "¿A qué cantidad se ajusta cada nuevo árbol en gradient boosting?",
+      "options": [
+        "Las predicciones del árbol anterior",
+        "Los valores objetivo originales",
+        "Subconjuntos aleatorios de características",
+        "Los residuos (errores) de las predicciones del ensemble actual"
+      ],
+      "correct": 3,
+      "explanation": "En gradient boosting, cada nuevo árbol se entrena para predecir los residuos (gradiente negativo de la pérdida) del ensemble actual. Esto reduce de manera secuencial el error restante."
+    }
+  ]
+}

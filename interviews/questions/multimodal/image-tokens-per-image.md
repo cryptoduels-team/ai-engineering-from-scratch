@@ -16,11 +16,11 @@ related: [multimodal/vlm-three-parts]
 updated: 2026-11-03
 ---
 
-Un product manager pregunta cuánto del context window usa una imagen en un modelo estilo LLaVA con un encoder de 336 píxeles. Da la cifra, di de dónde viene, y di cómo cambia con tiling de alta resolución o con un bridge basado en queries.
+Un product manager pregunta cuánto de la ventana de contexto usa una imagen en un modelo estilo LLaVA con un codificador de 336 píxeles. Da la cifra, di de dónde viene, y di cómo cambia con tiling de alta resolución o con un bridge basado en consultas.
 
 ## Respuesta corta
 
-Una imagen cuesta 576 tokens: el encoder corta la imagen de 336 píxeles en parches de 14 píxeles, una grilla de 24 por 24, y el projector pasa cada token de parche. En un context de 2048 tokens quedan 1472 tokens para texto; a 32k o 128k es una porción pequeña. El tiling lo multiplica: una grilla de 2 por 2 de recortes de 336 píxeles más una miniatura global da unos 2880 tokens por imagen, y una grilla de 1 por 3 más la miniatura da menos, porque tiene un recorte menos. Un bridge basado en queries comprime cualquier imagen a 32 tokens fijos, y un resampler a 64.
+Una imagen cuesta 576 tokens: el codificador corta la imagen de 336 píxeles en parches de 14 píxeles, una grilla de 24 por 24, y el projector pasa cada token de parche. En un context de 2048 tokens quedan 1472 tokens para texto; a 32k o 128k es una porción pequeña. El tiling lo multiplica: una grilla de 2 por 2 de recortes de 336 píxeles más una miniatura global da unos 2880 tokens por imagen, y una grilla de 1 por 3 más la miniatura da menos, porque tiene un recorte menos. Un bridge basado en queries comprime cualquier imagen a 32 tokens fijos, y un resampler a 64.
 
 ## Respuesta completa
 
@@ -32,7 +32,7 @@ Una imagen cuesta 576 tokens: el encoder corta la imagen de 336 píxeles en parc
 each token: 1024 wide from the encoder, 4096 wide after the projector
 ```
 
-El encoder de 224 píxeles anterior daba 256 tokens. El cambio a 336 píxeles elevó el conteo a 576, y las secuencias de entrenamiento se quedaron en 2048 tokens.
+El codificador de 224 píxeles anterior daba 256 tokens. El cambio a 336 píxeles elevó el conteo a 576, y las secuencias de entrenamiento se quedaron en 2048 tokens.
 
 ### Lo que cuesta en context
 
@@ -44,15 +44,15 @@ El encoder de 224 píxeles anterior daba 256 tokens. El cambio a 336 píxeles el
 
 ### Tiling para alta resolución
 
-Documentos y gráficas necesitan más píxeles. El esquema de tiling divide la imagen en una grilla de 2 por 2 o 1 por 3 de recortes de 336 píxeles, añade una vista global de baja resolución, y concatena los tokens de cada recorte: unos 2880 tokens visuales por imagen para la grilla 2 por 2, y menos para la grilla 1 por 3, que tiene un recorte menos. Los scores de lectura y de gráficas saltaron con él.
+Documentos y gráficas necesitan más píxeles. El esquema de tiling divide la imagen en una grilla de 2 por 2 o 1 por 3 de recortes de 336 píxeles, añade una vista global de baja resolución, y concatena los tokens de cada recorte: unos 2880 tokens visuales por imagen para la grilla 2 por 2, y menos para la grilla 1 por 3, que tiene un recorte menos. Las puntuaciones de lectura y de gráficas saltaron con él.
 
 ### Los bridges que comprimen
 
-Un bridge basado en queries usa un conjunto fijo de 32 vectores de query aprendidos que hacen cross-attention sobre los tokens de parche, así que cualquier imagen se convierte en 32 tokens. Un resampler con 64 latentes hace lo mismo a 64. El precio es un cuello de botella: el language model nunca ve los parches crudos.
+Un bridge basado en consultas usa un conjunto fijo de 32 vectores de query aprendidos que hacen cross-attention sobre los tokens de parche, así que cualquier imagen se convierte en 32 tokens. Un resampler con 64 latentes hace lo mismo a 64. El precio es un cuello de botella: el language model nunca ve los parches crudos.
 
 ### Cuántos tokens necesitas
 
-Las ablaciones de la lección de recetas sitúan el punto óptimo para la mayoría de tareas en 576 a 1024 tokens visuales por imagen, 64 como demasiado pocos para leer texto, y 2048 o más como útil solo para documentos y gráficas. El conteo de tokens explica más de la varianza en los scores de benchmark que la arquitectura del connector.
+Las ablaciones de la lección de recetas sitúan el punto óptimo para la mayoría de tareas en 576 a 1024 tokens visuales por imagen, 64 como demasiado pocos para leer texto, y 2048 o más como útil solo para documentos y gráficas. El conteo de tokens explica más de la varianza en las puntuaciones de benchmark que la arquitectura del connector.
 
 ## Preguntas de seguimiento
 
@@ -63,9 +63,9 @@ Las ablaciones de la lección de recetas sitúan el punto óptimo para la mayor�
 
 ## Respuestas incorrectas
 
-- "Una imagen cuesta un token, el placeholder." El placeholder es reemplazado por un embedding por token de parche antes del forward pass; la grilla del encoder fija el conteo.
+- "Una imagen cuesta un token, el placeholder." El placeholder es reemplazado por un embedding por token de parche antes del forward pass; la grilla del codificador fija el conteo.
 - "Más resolución es gratis porque el encoder es fijo." Más parches significa más tokens visuales en la secuencia del language model, y el compute del language model crece con ellos.
-- "El connector decide la calidad, así que elige el bridge primero." A un conteo de tokens fijo el connector apenas importa; importan más el conteo de tokens y el encoder.
+- "El connector decide la calidad, así que elige el bridge primero." A un conteo de tokens fijo el connector apenas importa; importan más el conteo de tokens y el codificador.
 
 ## Enseñado en
 

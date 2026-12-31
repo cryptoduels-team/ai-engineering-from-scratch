@@ -15,9 +15,9 @@ const plan = gl.layout(graph, { top: 40, hue });
 module.exports = figure('fig-4-5b', {
   height: plan.bottom + 40,
   title: 'El grafo de los middlewares A, B y C',
-  desc: `El grafo compilado de create_agent con tools=[add] y middleware=[A, B, C], dibujado desde su salida draw_mermaid. Tiene ${s.nodes} nodos, ${hooks.length} de ellos nodos de hook, y ${s.edges} aristas, ${s.conditional} de ellas conditional. Los hooks before corren A, B, C desde arriba. Los hooks after_model corren C, B, A debajo de model. A.after_model tiene tres aristas conditional: a tools, a C.after_agent, y de vuelta a A.before_model. tools vuelve a A.before_model.`,
+  desc: `El grafo compilado de create_agent con tools=[add] y middleware=[A, B, C], dibujado desde su salida draw_mermaid. Tiene ${s.nodes} nodos, ${hooks.length} de ellos nodos de hook, y ${s.edges} aristas, ${s.conditional} de ellas condicionales. Los hooks before corren A, B, C desde arriba. Los hooks after_model corren C, B, A debajo de model. A.after_model tiene tres aristas condicionales: a tools, a C.after_agent, y de vuelta a A.before_model. tools vuelve a A.before_model.`,
 }, f => {
-  f.kicker(20, 18, 'get_graph() del agent');
+  f.kicker(20, 18, 'get_graph() del agente');
   f.text(620, 18, `${s.nodes} nodos, ${hooks.length} de ellos hooks`, { size: 11, anchor: 'end', hue: 'ink-soft' });
   gl.draw(f, plan);
   gl.legend(f, plan.bottom + 28, { plain: 'arista plain', conditional: 'conditional, elegida en tiempo de run' });

@@ -1,3 +1,3 @@
-`group(&[Record])->Vec<Group>`; `Group{level,template,count,first,last,example}`. Return groups in lexical level/template order. Source ranges include gaps; they are not a claim that every intervening line belongs to the group.
+`group(&[Record])->Vec<Group>`; `Group{level,template,count,first,last,example}`. Devuelve los grupos en orden léxico de nivel y plantilla. Los rangos de origen incluyen huecos; no afirman que cada línea intermedia pertenezca al grupo.
 
-Count repetition without discarding its source range.
+Cuenta la repetición sin descartar su rango de origen.

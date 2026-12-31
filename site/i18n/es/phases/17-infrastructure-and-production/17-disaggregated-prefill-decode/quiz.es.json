@@ -1,6 +1,6 @@
 {
   "lesson": "17-disaggregated-prefill-decode",
-  "title": "Disaggregated Prefill/Decode — NVIDIA Dynamo and llm-d",
+  "title": "Prefill/Decode desagregado — NVIDIA Dynamo y llm-d",
   "questions": [
     {
       "stage": "pre",
@@ -8,7 +8,7 @@
       "options": [
         "Prefill debe ejecutarse en AMD y decode en NVIDIA",
         "Usan pesos de modelo diferentes",
-        "Prefill está limitado por el cómputo (throughput de matmul); decode está limitado por la memoria (ancho de banda de HBM), por lo que colocarlos juntos desperdicia uno de los recursos",
+        "Prefill está limitado por el cómputo (rendimiento de matmul); decode está limitado por la memoria (ancho de banda de HBM), por lo que colocarlos juntos desperdicia uno de los recursos",
         "Decode requiere más ancho de banda de red"
       ],
       "correct": 2,

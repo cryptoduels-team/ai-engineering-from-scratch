@@ -1,18 +1,18 @@
-# Errors seen in the captures
+# Errores vistos en las capturas
 
-> Three error envelopes, two unavailability codes, one setup refusal, and two refused conclusions appear in the captures, and every rea error has the same five fields.
+> Tres envelopes de error, dos códigos de indisponibilidad, una negativa de setup, y dos conclusiones rechazadas aparecen en las capturas, y cada error de rea tiene los cinco campos.
 
-The capture kit recorded three calls that failed and kept each reply whole. All three came from rea's own error projection, two from the CLI and one from the MCP server. Other files hold codes that are not errors. They show providers that are not installed, a setup plan that needs a person, and a comparison without a conclusion. This section lists all of them, then the schema they follow.
+El kit de captura registró tres llamadas que fallaron y guardó cada respuesta entera. Las tres vinieron de la propia proyección de errores de rea, dos de la CLI y una del servidor MCP. Otros archivos guardan códigos que no son errores. Muestran providers que no están instalados, un plan de setup que necesita a una persona, y una comparación sin conclusión. Esta sección los lista a todos, y luego el esquema que siguen.
 
-## The three error envelopes
+## Los tres envelopes de error
 
-The CLI printed its envelope to stdout and exited 1 when `inspect-binary-layout` met a Mach-O file on macOS:
+La CLI imprimió su envelope a stdout y salió con 1 cuando `inspect-binary-layout` encontró un archivo Mach-O en macOS:
 
 ```listing
-title: capability_unavailable from the CLI
+title: capability_unavailable desde la CLI
 source: capture/out/04-inspect-binary-layout.json
 lang: json
-note: Nothing is cut. The exit status 1 is in [the command record](manuals/reverse-engineering-101/capture/out/00-commands.txt).
+note: No se recorta nada. El código de salida 1 está en [el registro del comando](manuals/reverse-engineering-101/capture/out/00-commands.txt).
 ---
 {
   "code": "capability_unavailable",
@@ -30,13 +30,13 @@ note: Nothing is cut. The exit status 1 is in [the command record](manuals/rever
 }
 ```
 
-Over MCP the same projection travels as text. A failed `tools/call` returns `isError: true` and the `{ "error":... }` object as JSON in `content[0].text`, with no `structuredContent`, because the advertised output schema describes success only {{mcp Tool results}}. The capture kit decoded that text into `decoded_text` beside the raw reply:
+Por MCP la misma proyección viaja como texto. Un `tools/call` fallido devuelve `isError: true` y el `{ "error":... }` como JSON en `content[0].text`, sin `structuredContent`, porque el esquema de salida anunciado describe solo el éxito {{mcp Tool results}}. El kit de captura decodificó ese texto en `decoded_text` junto a la respuesta cruda:
 
 ```listing
-title: invalid_request for a procedure that does not exist
+title: invalid_request para un procedimiento que no existe
 source: capture/out/10-mcp-13-analyze-function-missing.json
 lang: json
-note: The request and the raw response are cut, and so are most fields of details.diagnostics. The raw response holds the same object as one JSON string. The cut diagnostics hold the Ghidra run id, the bridge endpoint, the launch output, and the remote failure message.
+note: La petición y la respuesta cruda están recortadas, y también la mayoría de los campos de details.diagnostics. La respuesta cruda guarda el mismo objeto como una cadena JSON. Los diagnostics recortados guardan el id del run de Ghidra, el endpoint del bridge, la salida del launch, y el mensaje de fallo remoto.
 ---
   "decoded_text": {
     "error": {
@@ -71,17 +71,17 @@ note: The request and the raw response are cut, and so are most fields of detail
           …
 ```
 
-The bridge raised `not_found` with the message in `issues[0].message`, and rea mapped a remote `not_found` to `AnalysisInputError`, whose code is `invalid_request`. The server log recorded the failure twice, once for the bridge layer and once for the server layer, both at level 40 ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-server.log)).
+El bridge lanzó `not_found` con el mensaje en `issues[0].message`, y rea mapeó un `not_found` remoto a `AnalysisInputError`, cuyo código es `invalid_request`. El log del servidor lo registró dos veces, una por capa, la del bridge y la del servidor, ambas en nivel 40 ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-server.log)).
 
-The diagnostics tell you whether the Ghidra side can explain a failure. `configured_jvm_max_heap` is the heap that rea gave the JVM, `2G` when neither `GHIDRA_HEADLESS_MAXMEM` nor `GHIDRA_MAXMEM` is set. `failure_output` holds the stdout and stderr that Ghidra wrote during the failed request, empty here, and `complete: true` says that nothing was lost. `output_incomplete: false` says the same for the whole process output. With empty output and a remote code, the failure is in your input and not in the engine.
+Los diagnostics te dicen si el lado de Ghidra puede explicar un fallo. `configured_jvm_max_heap` es el heap que rea dio a la JVM, `2G` cuando no se fija ni `GHIDRA_HEADLESS_MAXMEM` ni `GHIDRA_MAXMEM`. `failure_output` guarda el stdout y el stderr que Ghidra escribió durante la petición, vacíos aquí, y `complete: true` dice que no se perdió nada. `output_incomplete: false` dice lo mismo para toda la salida del proceso. Con salida vacía y un código remoto, el fallo está en tu entrada y no en el motor.
 
-The CLI refused a bundle that rea 6.5.0 wrote, before it read any record into a session:
+La CLI rechazó un bundle que escribió rea 6.5.0, antes de leer ningún registro en una sesión:
 
 ```listing
-title: evidence_integrity_mismatch for an older bundle
+title: evidence_integrity_mismatch para un bundle viejo
 source: capture/out/13-evidence-import-rea-6.5.0.json
 lang: json
-note: Cut to the head of the envelope. The remediation repeats the message, and the details are cut.
+note: Recortado a la cabecera del envelope. La remediation repite el mensaje, y los details están recortados.
 ---
 {
   "error": "Analysis failed",
@@ -92,21 +92,21 @@ note: Cut to the head of the envelope. The remediation repeats the message, and 
 …
 ```
 
-The bundle was not modified. The id rule changed: the hash now covers `relationship_coverage` also when it is `null`. Records 0 to 2 are `analyze_function` dossiers with a coverage object. Record 3 is a `list_procedures` record with `null` coverage, so its id is the first that fails ([R.2](#s-ref-evidence-fields)). The CLI exited 1. Saved Evidence is not migrated, so regenerate it with the release you run.
+El bundle no fue modificado. Cambió la regla del id: el hash ahora cubre `relationship_coverage` también cuando es `null`. Los records 0 a 2 son dossiers de `analyze_function` con un objeto de coverage. El record 3 es un record de `list_procedures` con coverage `null`, así que su id es el primero que falla ([R.2](#s-ref-evidence-fields)). La CLI salió con 1. La Evidence guardada no se migra, así que regenérala con la release que ejecutes.
 
-A call to a tool that the server does not have never reaches rea's projection. The MCP SDK answers with a JSON-RPC error `-32602` and the message `Tool <name> not found`, with no tool result. The 6.7.0 capture has no such call.
+Una llamada a una tool que el servidor no tiene nunca llega a la proyección de rea. El MCP SDK responde con un error JSON-RPC `-32602` y el mensaje `Tool <name> not found`, sin ningún tool result. La captura de 6.7.0 no tiene ninguna llamada así.
 
-A misspelt CLI command gets the parser envelope `COMMAND_NOT_FOUND` with a `cta` object that suggests the nearest command. `analysisErrorProjectionSchema` does not define them. A script that reads rea errors needs a branch for a misspelt or missing command before it reads `category`. The 6.7.0 capture has no such call either.
+Un comando CLI mal escrito recibe el envelope del parser `COMMAND_NOT_FOUND` con un objeto `cta` que sugiere el comando más cercano. `analysisErrorProjectionSchema` no los define. Un script que lee errores de rea necesita una rama para un comando mal escrito o faltante antes de leer `category`. La captura de 6.7.0 tampoco tiene ninguna llamada así.
 
-## Codes that are not errors
+## Códigos que no son errores
 
-`rea capabilities` lists every provider with an `availability` object. Three providers were absent on the capture host, and their codes name the cause without failing the command:
+`rea capabilities` lista cada provider con un objeto `availability`. Tres providers estaban ausentes en el host de captura, y sus códigos nombran la causa sin fallar el comando:
 
 ```listing
-title: two unavailable providers
+title: dos providers no disponibles
 source: capture/out/02-capabilities.json
 lang: json
-note: The availability objects of hopper and ida. The diagnostics that follow each one are cut, and so is the kuna object, which has the same code as ida.
+note: Los objetos de availability de hopper e ida. Los diagnostics que siguen a cada uno están recortados, y también el objeto de kuna, que tiene el mismo código que ida.
 ---
       "availability": {
         "status": "unavailable",
@@ -119,23 +119,23 @@ note: The availability objects of hopper and ida. The diagnostics that follow ea
         "reason": "Set REA_IDA_MCP_CONFIG to an upstream IDA MCP JSON registration; see docs/ida-provider.md.",
 ```
 
-`rea setup` on a Claude Code file with a comment returned `status: "needs_human"` and exit 1 ([the capture](manuals/reverse-engineering-101/capture/out/18-setup-claude-jsonc.json), [Section 8.1](#s-the-rea-mcp-server)). It planned no action and reported the registration state `invalid`. It is a setup result and not an error envelope, so a script reads `status` and `remediation`, not `code`.
+`rea setup` sobre un archivo de Claude Code con un comentario devolvió `status: "needs_human"` y salió con 1 ([la captura](manuals/reverse-engineering-101/capture/out/18-setup-claude-jsonc.json), [la sección 8.1](#s-the-rea-mcp-server)). No planificó ninguna acción y reportó el estado de registro `invalid`. Es un resultado de setup y no un envelope de error, así que un script lee `status` y `remediation`, no `code`.
 
-Two results in the captures refused a conclusion and exited 0. `rea compare` over the two bundles returned `status: "unknown"` with ten unresolved records ([the capture](manuals/reverse-engineering-101/capture/out/14-compare-bundles.json), [Section 5.5](#s-compare-and-compare-functions)). No record is a member of both bundles, and a bundle carries no completeness marker. `verify_reconstruction` returned `status: "fail"` with two failed claims ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-22-verify-reconstruction.json), [Section 7.1](#s-verify-reconstruction)). Neither is an error envelope, and both are results that say the question stays open or the claim is false. A script that treats a non-zero exit as the only failure signal misses both.
+Dos resultados en las capturas rechazaron una conclusión y salieron con 0. `rea compare` sobre los dos bundles devolvió `status: "unknown"` con diez records sin resolver ([la captura](manuals/reverse-engineering-101/capture/out/14-compare-bundles.json), [la sección 5.5](#s-compare-and-compare-functions)). Ningún record es miembro de ambos bundles, y un bundle no dice si está completo. `verify_reconstruction` devolvió `status: "fail"` con dos claims fallidos ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-22-verify-reconstruction.json), [la sección 7.1](#s-verify-reconstruction)). Ninguno es un envelope de error, y los dos son resultados que dicen que la pregunta queda abierta o el claim es falso. Un script que trata un exit distinto de cero como la única señal de fallo se pierde los dos.
 
-## The shape every rea error has
+## La forma que tiene cada error de rea
 
-| Field | Meaning |
+| Campo | Significado |
 | --- | --- |
-| `code` | the discriminator, one of 20 codes listed below |
-| `category` | one of ten: `invalid_input`, `unsupported_provider`, `unsupported_target`, `integrity_mismatch`, `truncated`, `cancelled`, `timeout`, `resource_constraint`, `unavailable`, `execution_failure` |
-| `message` | one plain sentence for a person, with provider names and internal reasons removed |
-| `retryable` | true for `artifact_changed`, `invalid_request`, `provider_timeout`, `cancelled`, `revision_conflict`, and `provider_unavailable`, for a `capability_unavailable` error that the provider marks retryable, and for a `resource_constraint` error that is marked retryable, or that is about capacity when it has no mark |
-| `remediation.action` | one sentence that says what to do |
-| `details` | optional, free JSON for generic codes, and a fixed object with `logical_path`, `declared_sha256`, `calculated_sha256`, and `unpacked` for `artifact_integrity_mismatch` |
+| `code` | el discriminador, uno de los 20 códigos listados abajo |
+| `category` | uno de diez: `invalid_input`, `unsupported_provider`, `unsupported_target`, `integrity_mismatch`, `truncated`, `cancelled`, `timeout`, `resource_constraint`, `unavailable`, `execution_failure` |
+| `message` | una frase plana para una persona, sin nombres de providers ni razones internas |
+| `retryable` | true para `artifact_changed`, `invalid_request`, `provider_timeout`, `cancelled`, `revision_conflict`, y `provider_unavailable`, para un error `capability_unavailable` que el provider marca como retryable, y para un error `resource_constraint` marcado retryable, o que trata sobre capacidad cuando no lleva marca |
+| `remediation.action` | una frase que dice qué hacer |
+| `details` | opcional, JSON libre para códigos genéricos, y un objeto fijo con `logical_path`, `declared_sha256`, `calculated_sha256`, y `unpacked` para `artifact_integrity_mismatch` |
 
-The 20 codes are `invalid_request`, `access_denied`, `artifact_changed`, `unreadable_output`, `capability_unavailable`, `unsupported_target`, `provider_unavailable`, `provider_timeout`, `resource_constraint`, `cancelled`, `artifact_integrity_mismatch`, `artifact_operation_failed`, `evidence_integrity_mismatch`, `truncated`, `process_capture_failed`, `cleanup_incomplete`, `revision_conflict`, `configuration_invalid`, `target_unavailable`, and `execution_failure`. Each internal error class maps to one code. `AnalysisInputError` maps to `invalid_request`, `AnalysisCapabilityUnavailableError` to `capability_unavailable`, `AnalysisTimeoutError` to `provider_timeout`, and `ConfigurationError` to `configuration_invalid`. `NoBinaryOpenError` maps to `target_unavailable`, and `ProviderAdapterError` to `execution_failure`. A failure whose cleanup left owned resources behind takes the code `cleanup_incomplete` whatever the underlying code was, and lists them in `details`. The rea docs publish the same union as a JSON Schema, `error-contract.schema.json`.
+Los códigos son `invalid_request`, `access_denied`, `artifact_changed`, `unreadable_output`, `capability_unavailable`, `unsupported_target`, `provider_unavailable`, `provider_timeout`, `resource_constraint`, `cancelled`, `artifact_integrity_mismatch`, `artifact_operation_failed`, `evidence_integrity_mismatch`, `truncated`, `process_capture_failed`, `cleanup_incomplete`, `revision_conflict`, `configuration_invalid`, `target_unavailable`, y `execution_failure`. Cada clase de error interna mapea a un código. `AnalysisInputError` mapea a `invalid_request`, `AnalysisCapabilityUnavailableError` a `capability_unavailable`, `AnalysisTimeoutError` a `provider_timeout`, y `ConfigurationError` a `configuration_invalid`. `NoBinaryOpenError` mapea a `target_unavailable`, y `ProviderAdapterError` a `execution_failure`. Un fallo cuyo cleanup dejó recursos propios detrás toma el código `cleanup_incomplete` cual fue el código base, y los lista en `details`. La documentación de rea publica la misma unión como un JSON Schema, `error-contract.schema.json`.
 
-Two codes deserve a note for the Ghidra provider. `provider_timeout` is what the first Ghidra-backed call returns when the startup deadline of [Section 8.1](#s-the-rea-mcp-server) passes. `target_unavailable` is what every provider tool returns before `open_binary`, with the message "No app is open. Ask the user which app to investigate, then call open_binary with its local path.". Neither appeared in the captures, because the kit set a long client deadline and opened a target first.
+Dos códigos merecen una nota para el provider de Ghidra. `provider_timeout` es lo que devuelve la primera llamada con Ghidra cuando pasa el deadline de arranque de [la sección 8.1](#s-the-rea-mcp-server). `target_unavailable` es lo que devuelve cada tool del provider antes de `open_binary`, con el mensaje "No app is open. Ask the user which app to investigate, then call open_binary with its local path.". Ninguno apareció en las capturas, porque el kit fijó un deadline largo del cliente y abrió un target primero.
 
 Sources: capture/out/04-inspect-binary-layout.json, 10-mcp-13-analyze-function-missing.json, 13-evidence-import-rea-6.5.0.json, 18-setup-claude-jsonc.json, 02-capabilities.json, 14-compare-bundles.json, 10-mcp-22-verify-reconstruction.json, 10-mcp-server.log, 00-commands.txt; rea docs/mcp-contracts.md (Tool results); rea at 27dc42d: src/contracts/errorSchemas.ts, src/domain/analysisErrorProjection.ts, src/domain/analysisErrorPresentation.ts, src/domain/configurationErrors.ts, src/ghidra/GhidraProviderClient.ts, src/ghidra/GhidraDiagnostics.ts, src/ghidra/GhidraClient.ts, src/ghidra/GhidraJavaLaunch.ts, src/domain/evidence.ts, bridge/ghidra/ReaGhidraBridge.java, docs/user-visible-errors.csv, docs/error-contract.schema.json

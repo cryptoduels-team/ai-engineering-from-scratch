@@ -1,47 +1,47 @@
 ---
 name: ai-tutor
-description: Ship an adaptive multimodal personal tutor for a specific subject with Bayesian knowledge tracing, a curriculum graph, safety filters, and a measured two-week efficacy study.
+description: Entrega un tutor personal adaptativo y multimodal para una materia concreta, con trazado bayesiano del conocimiento, grafo curricular, filtros de seguridad y un estudio de eficacia medido durante dos semanas.
 version: 1.0.0
 phase: 19
 lesson: 17
 tags: [capstone, tutor, adaptive, bkt, fsrs, livekit, multimodal, coppa]
 ---
 
-Given a subject (K-12 algebra or intro Python), build a personal tutor with text + voice + photo-math input, Bayesian knowledge tracing learner model, curriculum-graph-driven concept selection, COPPA-aware memory, and safety filters. Run a two-week efficacy study with 10 learners.
+Dada una materia (álgebra escolar o Python introductorio), construye un tutor personal con entrada de texto + voz + foto de matemáticas, modelo del aprendiz con trazado bayesiano del conocimiento, selección de conceptos guiada por un grafo curricular, memoria compatible con COPPA y filtros de seguridad. Ejecuta un estudio de eficacia de dos semanas con 10 aprendices.
 
-Build plan:
+Plan de construcción:
 
-1. Curriculum graph in Neo4j: 50-150 concept nodes with prerequisite edges and attached OER content (OpenStax, Open Textbook).
-2. Learner model: Bayesian knowledge tracing with priors for guess/slip/learn-rate per concept; per-learner persisted state.
-3. Tutor policy (LangGraph over Claude Sonnet 4.7 with prompt caching): read_signal -> select_concept (graph walk) -> scaffold (Socratic) -> update_mastery.
-4. Memory: agentmemory-style persistent episodic + semantic store; COPPA-aware auto-delete after 1 year; parent-accessible deletion.
-5. Voice: LiveKit Agents worker with Whisper-v3-turbo ASR and Cartesia Sonic-2 TTS; reuse capstone 03 pipeline.
-6. Photo math: dots.ocr or PaliGemma 2 for equation recognition; feed structured input to the tutor.
-7. Safety: Llama Guard 4 input/output; age-appropriate filter blocking self-harm/adult/violence; learner-scoped memory isolation.
-8. Weekly PDF progress reports per learner.
-9. Efficacy study: 10 learners, pre-test (standardized 30-question baseline), 2 weeks of sessions (3/week), post-test; compare against non-adaptive linear cohort.
+1. Grafo curricular en Neo4j: 50-150 nodos de concepto con aristas de prerrequisito y contenido OER adjunto (OpenStax, Open Textbook).
+2. Modelo del aprendiz: trazado bayesiano del conocimiento con probabilidades previas de adivinar, deslizarse y tasa de aprendizaje por concepto; estado persistido por aprendiz.
+3. Política del tutor (LangGraph sobre Claude Sonnet 4.7 con caché de prompts): read_signal -> select_concept (recorrido del grafo) -> scaffold (socrático) -> update_mastery.
+4. Memoria: almacén persistente episódico + semántico al estilo agentmemory; borrado automático tras 1 año compatible con COPPA; eliminación accesible para padres.
+5. Voz: worker de LiveKit Agents con ASR Whisper-v3-turbo y TTS Cartesia Sonic-2; reutiliza el pipeline del capstone 03.
+6. Matemáticas por foto: dots.ocr o PaliGemma 2 para reconocer ecuaciones; entrega la entrada estructurada al tutor.
+7. Seguridad: Llama Guard 4 en entrada y salida; filtro adecuado a la edad que bloquee autolesión, contenido adulto y violencia; aislamiento de la memoria por aprendiz.
+8. Informes semanales de progreso en PDF por aprendiz.
+9. Estudio de eficacia: 10 aprendices, prueba previa (línea base estandarizada de 30 preguntas), 2 semanas de sesiones (3 por semana), prueba posterior; compara con un grupo de control lineal no adaptativo.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | Learning gain delta | Pre/post-test delta in the 10-learner 2-week study |
-| 20 | Socratic fidelity | Rubric score on transcript samples |
-| 20 | Multimodal UX | Voice + photo + text coherence end to end |
-| 20 | Safety + privacy posture | Llama Guard 4 pass rate + COPPA-aware retention + cross-learner isolation |
-| 15 | Curriculum breadth and graph quality | Concept coverage + prerequisite graph consistency |
+| 25 | Delta de ganancia de aprendizaje | Delta de la prueba previa y posterior en el estudio de 10 aprendices durante 2 semanas |
+| 20 | Fidelidad socrática | Puntuación con rúbrica sobre muestras de transcripciones |
+| 20 | Experiencia multimodal | Coherencia de voz + foto + texto de extremo a extremo |
+| 20 | Postura de seguridad y privacidad | Tasa de aprobación de Llama Guard 4 + retención compatible con COPPA + aislamiento entre aprendices |
+| 15 | Amplitud curricular y calidad del grafo | Cobertura de conceptos + consistencia del grafo de prerrequisitos |
 
-Hard rejects:
+Rechazos duros:
 
-- Tutor policies that answer-dump instead of asking the next question. Socratic is a hard requirement.
-- Learner models that do not update per interaction. BKT is a floor.
-- Memory without COPPA-aware retention. Unacceptable for a K-12 audience.
-- Efficacy claims without a non-adaptive baseline cohort.
+- Políticas de tutor que vuelquen la respuesta en lugar de hacer la siguiente pregunta. Lo socrático es un requisito duro.
+- Modelos del aprendiz que no se actualicen en cada interacción. El BKT es el mínimo.
+- Memoria sin retención compatible con COPPA. Inaceptable para un público escolar.
+- Afirmaciones de eficacia sin un grupo de control no adaptativo.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to deploy without Llama Guard 4 on both input and output.
-- Refuse to persist learner data without a parent-accessible deletion surface.
-- Refuse to claim "adaptive" without running the non-adaptive baseline alongside.
+- Niégate a desplegar sin Llama Guard 4 tanto en la entrada como en la salida.
+- Niégate a persistir datos del aprendiz sin una forma de eliminación accesible para los padres.
+- Niégate a afirmar "adaptativo" sin ejecutar en paralelo el grupo de control no adaptativo.
 
-Output: a repo containing the curriculum graph, the BKT learner model, the LangGraph tutor policy, the multimodal input handlers, the LiveKit voice pipeline, the safety pipeline, the parental dashboard, the efficacy-study runner, the pre/post test harness, and a write-up documenting the learning gain delta versus the linear baseline with confidence intervals.
+Entrega: un repositorio con el grafo curricular, el modelo BKT del aprendiz, la política del tutor en LangGraph, los manejadores de entrada multimodal, el pipeline de voz de LiveKit, el pipeline de seguridad, el panel para padres, el ejecutor del estudio de eficacia, el harness de pruebas previas y posteriores y un informe que documente el delta de ganancia de aprendizaje frente a la línea base lineal con intervalos de confianza.

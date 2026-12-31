@@ -1,8 +1,8 @@
 {
   "id": "reciprocal-rank-fusion",
-  "title": "Fusión de rango recíproco",
+  "title": "Fusión de posiciones recíprocas",
   "kind": "implement",
-  "summary": "Fusiona varias listas ordenadas de ids de documentos en un solo ranking con fusión de rango recíproco, pesos opcionales por lista y una regla de desempate fija.",
+  "summary": "Combina listas ordenadas de identificadores de documentos por fusión de posiciones recíprocas. Admite pesos por lista y aplica una regla fija de desempate.",
   "difficulty": "easy",
   "tags": [
     "rank-fusion",

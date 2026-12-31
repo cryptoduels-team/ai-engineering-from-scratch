@@ -26,16 +26,16 @@ El problema de construcción es que es fácil errar por uno en los planes. El er
 
 ```mermaid
 flowchart TD
-  Step[Training step] --> Branch{step state}
-  Branch -- step <= warmup --> Linear[Linear ramp from 0 to lr_max]
-  Branch -- warmup < step <= total --> Cosine[Cosine decay from lr_max to lr_min]
-  Branch -- step > total --> Floor[Pin at lr_min]
+  Step[Paso de entrenamiento] --> Branch{estado del paso}
+  Branch -- step <= warmup --> Linear[Rampa lineal de 0 a lr_max]
+  Branch -- warmup < step <= total --> Cosine[Decaimiento coseno de lr_max a lr_min]
+  Branch -- step > total --> Floor[Fijar en lr_min]
   Linear --> Apply[AdamW.step]
   Cosine --> Apply
   Floor --> Apply
-  Apply --> GradNorm[Compute gradient L2 norm]
-  GradNorm --> Log[Step log row]
-  Log --> Plot[Text plot + CSV]
+  Apply --> GradNorm[Calcular norma L2 del gradiente]
+  GradNorm --> Log[Fila de registro del paso]
+  Log --> Plot[Gráfico de texto + CSV]
 ```
 
 ### Fórmula del calentamiento

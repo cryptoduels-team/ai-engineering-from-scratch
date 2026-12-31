@@ -1,32 +1,32 @@
-# Write and recover atomic snapshots
+# Escribe y recupera instantáneas atómicas
 
-> A crash can happen after an output exists but before the queue records completion. Make that gap reproducible.
+> Un fallo puede ocurrir después de que exista una salida pero antes de que la cola registre la finalización. Haz reproducible esa brecha.
 
-**Type:** Build
-**Languages:** Go
-**Prerequisites:** Complete stages 1 through 3; understand their exported types and failure contracts.
-**Stage:** 4 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Requisitos previos:** Completa las etapas 1 a 3; entiende sus tipos exportados y sus contratos de fallo.
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Recover the effect and the ledger. Implement `stage4.go` in your initialized workspace. The supplied CLI calls your implementation; it does not import the reference solution.
+Recupera el efecto y el libro mayor. Implementa `stage4.go` en tu espacio de trabajo inicializado. La CLI provista llama a tu implementación; no importa la solución de referencia.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-Validate every job and reject duplicate identifiers before opening a temporary snapshot. Write in the destination directory, sync the file, close it, then rename it over `jobs.json`. The loader bounds the file at 4 MiB and rejects truncated JSON, unknown fields and trailing documents. A failed validation must preserve the previous snapshot.
+Valida cada trabajo y rechaza los identificadores duplicados antes de abrir una instantánea temporal. Escribe en el directorio de destino, sincroniza el archivo, ciérralo y luego renómbralo sobre `jobs.json`. El cargador limita el archivo a 4 MiB y rechaza el JSON truncado, los campos desconocidos y los documentos finales. Una validación fallida debe preservar la instantánea anterior.
 
-The composed worker persists its claim, reads its immutable input, creates `effects/<id>.json`, then persists completion. The receipt contains the input SHA256, byte count and word count. A temporary receipt is synced, then linked into its final name without replacement. If that final receipt already contains the expected values, recovery reuses it.
+El trabajador compuesto persiste su reclamación, lee su entrada inmutable, crea `effects/<id>.json` y luego persiste la finalización. El recibo contiene el SHA256 de la entrada, el número de bytes y el número de palabras. Un recibo temporal se sincroniza y luego se enlaza con su nombre final sin reemplazo. Si ese recibo final ya contiene los valores esperados, la recuperación lo reutiliza.
 
-Run `go run . demo` from your completed workspace. The demo starts a real worker that exits 86 after writing the first effect. Status shows running v1 with one receipt. The next worker uses logical time 111, reclaims and claims v3, observes the existing receipt and completes v4 with `reused_effect: true`. The second sample job completes normally.
+Ejecuta `go run . demo` desde tu espacio de trabajo completado. La demostración arranca un trabajador real que sale con 86 después de escribir el primer efecto. El estado muestra running v1 con un recibo. El siguiente trabajador usa el tiempo lógico 111, reclama y obtiene v3, observa el recibo existente y completa v4 con `reused_effect: true`. El segundo trabajo de muestra se completa con normalidad.
 
-Atomic rename protects readers from partial JSON. It does not turn the input, receipt and ledger into one transaction. A producer crash can leave an unreferenced input file; an identical enqueue safely adopts it. File sync without directory sync is not a proof of power-loss durability. These exercises establish process-crash recovery on a local filesystem.
+El renombrado atómico protege a quien lee del JSON parcial. No convierte la entrada, el recibo y el libro mayor en una sola transacción. Un fallo del productor puede dejar un archivo de entrada sin referenciar; una encolación idéntica lo adopta de forma segura. Sincronizar el archivo sin sincronizar el directorio no prueba durabilidad ante cortes de energía. Estos ejercicios establecen la recuperación ante fallos de proceso en un sistema de archivos local.
 
 ```figure
 pj-durable-agent-jobs-4
 ```
 
-## Your contract
+## Tu contrato
 
 ```go
 func ValidateJobs(jobs []Job) error
@@ -34,26 +34,26 @@ func Save(file string, jobs []Job) error
 func Load(file string) ([]Job, error)
 ```
 
-Keep the public signature and errors in `types.go`. Rejected calls must preserve the caller's prior state. Read [the project API](../../../API.md) for the final artifact's file and process boundaries.
+Conserva la firma pública y los errores de `types.go`. Las llamadas rechazadas deben preservar el estado previo del llamador. Lee [la API del proyecto](../../../API.md) para conocer los límites de archivo y de proceso del artefacto final.
 
-## Implementation hint
+## Pista de implementación
 
-Keep the old snapshot until every operation on the temporary file succeeds. Do not defer away a Close error. Follow `runner.go` to see how your functions compose under one lock.
+Conserva la instantánea antigua hasta que todas las operaciones sobre el archivo temporal tengan éxito. No difieras el error de Close. Sigue `runner.go` para ver cómo se componen tus funciones bajo un solo bloqueo.
 
-## Verify your work
+## Comprueba tu trabajo
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py durable-agent-jobs --stage 4 --path /tmp/durable-agent-jobs-work --strict
 ```
 
-The grader exercises your selected workspace, including the earlier stages. Its reference mode is a separate instructor check and does not earn learner completion.
+El evaluador trabaja sobre el espacio de trabajo que seleccionas, incluidas las etapas anteriores. Su modo de referencia es una comprobación aparte para el instructor y no cuenta como finalización del aprendiz.
 
-## Investigate a failure
+## Investiga un fallo
 
-Run the crash-after-claim experiment from the README, then crash-after-effect. Count receipt files before and after each recovery. Replace the receipt with an HTTP payment call on paper: what idempotency key and durable receiver contract would you need?
+Ejecuta el experimento de fallo después de reclamar que describe el README y luego el de fallo después del efecto. Cuenta los archivos de recibo antes y después de cada recuperación. Sustituye el recibo por una llamada HTTP de pago sobre el papel: ¿qué clave de idempotencia y qué contrato de receptor duradero necesitarías?
 
-## Sources and limits
+## Fuentes y limitaciones
 
-Study the standard-library [os package](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) and [Go pipelines guide](https://go.dev/blog/pipelines) as needed. These exercises and samples are original. Process recovery is demonstrated on one host; the README names the filesystem and evaluation limits you must preserve when adapting the artifact.
+Estudia el [paquete os](https://pkg.go.dev/os) de la biblioteca estándar, [context](https://pkg.go.dev/context) y la [guía de pipelines de Go](https://go.dev/blog/pipelines) según los necesites. Estos ejercicios y muestras son originales. La recuperación de procesos se demuestra en un solo host; el README nombra los límites de sistema de archivos y de evaluación que debes conservar al adaptar el artefacto.

@@ -2,10 +2,10 @@
 
 > Un agente líder planifica y delega; los trabajadores especializados ejecutan en contextos paralelos y reportan de vuelta. Este es el patrón detrás del sistema Research de Anthropic (Claude Opus 4 como líder, Sonnet 4 como subagentes), medido en +90.2% frente a un Opus 4 de agente único en evaluaciones internas de investigación. La publicación de ingeniería de Anthropic reporta que el 80% de la varianza en BrowseComp se explica solo por el uso de tokens — multiagente gana en gran parte porque cada subagente obtiene una ventana de contexto fresca. Esta lección construye el patrón supervisor a partir de las primitivas y cubre las lecciones de ingeniería de 2026 de despliegues en producción.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib, `threading`), TypeScript
-**Prerequisites:** Fase 16 · 04 (Modelo Primitivo)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib, `threading`), TypeScript
+**Prerrequisitos:** Fase 16 · 04 (Modelo Primitivo)
+**Tiempo:** ~75 minutos
 
 ## Problema
 

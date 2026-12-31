@@ -1,36 +1,45 @@
-# ADR: Contract Review Pattern
+---
+description: Selecciona un flujo de trabajo determinista de recepción, segmentación, recuperación versionada, análisis, revisión independiente de evidencia y aprobación legal, con puertas duras de seguridad.
+---
 
-## Decision
+# ADR: patrón de revisión de contratos
 
-Select a deterministic workflow: intake, segmentation, versioned retrieval,
-analysis, independent evidence review, redline generation, and counsel approval.
-Owner: legal technology architecture.
+## Decisión
 
-## Candidate Scores
+Selecciona un flujo de trabajo determinista: recepción, segmentación,
+recuperación versionada, análisis, revisión independiente de evidencia,
+generación de redlines y aprobación del asesor legal. Propietario: arquitectura
+de tecnología legal.
 
-The augmented call is fastest but loses failure isolation. The workflow leads on
-safety, auditability, and predictable latency. The adaptive agent leads only on
-unmodeled branching. Multi-agent review adds independence but not write authority.
+## Puntuaciones de candidatos
 
-## Hard Gates
+La llamada aumentada es la más rápida, pero pierde el aislamiento de fallos. El
+flujo de trabajo lidera en seguridad, auditabilidad y latencia predecible. El
+agente adaptativo solo lidera en ramificación no modelada. La revisión
+multiagente añade independencia, pero no autoridad de escritura.
 
-Authorization, tenant isolation, source provenance, and safety cannot be averaged
-against convenience. Any unsupported material conclusion blocks the candidate.
+## Puertas duras
 
-## Failure Paths
+La autorización, el aislamiento entre tenants, la procedencia de la fuente y la
+seguridad no pueden promediarse contra la comodidad. Cualquier conclusión
+material sin respaldo bloquea al candidato.
 
-Retrieval timeout returns partial evidence and no redline. Policy conflict routes
-to counsel. Invalid schema receives one targeted repair. Tool outage uses the
-manual review queue. Rollback restores the prior index and workflow version.
+## Rutas de fallo
 
-## Rejected Alternatives
+Un timeout de recuperación devuelve evidencia parcial y ningún redline. Un
+conflicto de políticas se deriva al asesor legal. Un esquema inválido recibe una
+reparación dirigida. Una caída de herramienta usa la cola de revisión manual. El
+rollback restaura el índice y la versión del flujo de trabajo anteriores.
 
-Reject one giant augmented call because responsibilities and evidence collapse.
-Reject an adaptive execution agent because the process is known and actions
-require human authority.
+## Alternativas rechazadas
 
-## Reversal Condition
+Rechaza una llamada aumentada gigante porque las responsabilidades y la evidencia
+se colapsan. Rechaza un agente de ejecución adaptativo porque el proceso es
+conocido y las acciones requieren autoridad humana.
 
-Reconsider the workflow if more than 20 percent of accepted cases require safe,
-unmodeled evidence discovery and an evaluated agent improves success without
-breaking cost, latency, or hard gates. The architecture owner approves reversal.
+## Condición de reversión
+
+Reconsidera el flujo de trabajo si más del 20 por ciento de los casos aceptados
+requieren descubrimiento de evidencia seguro y no modelado, y un agente evaluado
+mejora el éxito sin romper el coste, la latencia ni las puertas duras. El
+propietario de la arquitectura aprueba la reversión.

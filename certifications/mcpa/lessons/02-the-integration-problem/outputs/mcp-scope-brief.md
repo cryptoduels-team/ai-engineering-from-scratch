@@ -1,45 +1,60 @@
-# MCP Scope Brief
+---
+description: Una referencia de una página para el dominio "MCP Fundamentals" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "MCP Fundamentals" domain, aligned to MCP 2026-07-28.
+# Resumen de alcance de MCP
 
-## The argument
+Una referencia de una página para el dominio "MCP Fundamentals" de MCPA, alineada
+a MCP 2026-07-28.
 
-Without a shared protocol, N AI applications and M systems need N times M custom integrations. With MCP, each application implements a client once and each system implements a server once: N plus M. Four applications and six systems drop from 24 integrations to 10, and every new system adds one implementation instead of four.
+## El argumento
 
-## What MCP standardizes
+Sin un protocolo compartido, N aplicaciones de IA y M sistemas necesitan N por M
+integraciones personalizadas. Con MCP, cada aplicación implementa un cliente una
+vez y cada sistema implementa un servidor una vez: N más M. Cuatro aplicaciones y
+seis sistemas bajan de 24 integraciones a 10, y cada sistema nuevo añade una
+implementación en vez de cuatro.
 
-- How a server describes itself: `server/discover` returns supported versions, capabilities, and identity.
-- How a client learns what a server offers: `tools/list`, `resources/list`, `prompts/list`.
-- How a tool is invoked and how results and errors come back: `tools/call`, `CallToolResult`, JSON-RPC errors.
-- The per-request metadata every request carries in `params._meta`: protocol version and client capabilities (required), client identity (recommended).
+## Qué estandariza MCP
 
-## What MCP leaves to the application
+- Cómo se describe un servidor: `server/discover` devuelve las versiones
+  soportadas, las capacidades y la identidad.
+- Cómo aprende un cliente qué ofrece un servidor: `tools/list`, `resources/list`,
+  `prompts/list`.
+- Cómo se invoca una herramienta y cómo vuelven los resultados y los errores:
+  `tools/call`, `CallToolResult`, errores JSON-RPC.
+- El metadato por petición que lleva cada petición en `params._meta`: versión de
+  protocolo y capacidades del cliente (obligatorio), identidad del cliente
+  (recomendado).
 
-Which model the host uses, how it builds prompts, how it renders the conversation, and when it asks the user for approval.
+## Qué deja MCP a la aplicación
 
-## Participants and primitives
+Qué modelo usa el host, cómo construye los prompts, cómo renderiza la
+conversación y cuándo pide aprobación al usuario.
 
-| Part | One sentence | Controlled by |
+## Participantes y primitivas
+
+| Parte | Una frase | Controlada por |
 |------|--------------|---------------|
-| Host | The application the user works in | the user |
-| Client | Talks to one server on the host's behalf | the host |
-| Server | Exposes tools, resources, and prompts | its operator |
-| Tool | An action with a name, description, and input schema | the model |
-| Resource | Readable data identified by a URI | the application |
-| Prompt | A reusable template | the user |
+| Host | La aplicación en la que trabaja el usuario | el usuario |
+| Client | Habla con un servidor en nombre del host | el host |
+| Server | Expone herramientas, recursos y prompts | su operador |
+| Tool | Una acción con nombre, descripción y esquema de entrada | el modelo |
+| Resource | Datos legibles identificados por una URI | la aplicación |
+| Prompt | Una plantilla reutilizable | el usuario |
 
-## Two error channels
+## Dos canales de error
 
-| Situation | Channel | Example |
+| Situación | Canal | Ejemplo |
 |-----------|---------|---------|
-| The request itself is wrong | JSON-RPC error | unknown tool: `-32602` |
-| The tool hit a problem the model can fix | result with `isError: true` | missing or invalid argument |
-| The request uses a version the server lacks | JSON-RPC error | `-32022` with `data.supported` |
+| La petición en sí es incorrecta | error JSON-RPC | herramienta desconocida: `-32602` |
+| La herramienta encontró un problema que el modelo puede corregir | resultado con `isError: true` | argumento ausente o inválido |
+| La petición usa una versión que el servidor no tiene | error JSON-RPC | `-32022` con `data.supported` |
 
-## Remember for the exam
+## Recuerda para el examen
 
-- There is no `initialize` handshake and no session in 2026-07-28.
-- Every result carries `resultType`.
-- An unknown tool is `-32602`, not `-32601`.
+- En 2026-07-28 no hay handshake `initialize` ni sesión.
+- Cada resultado lleva `resultType`.
+- Una herramienta desconocida es `-32602`, no `-32601`.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`.

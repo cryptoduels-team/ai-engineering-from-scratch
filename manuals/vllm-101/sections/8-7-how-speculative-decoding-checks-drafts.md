@@ -2,13 +2,13 @@
 
 > Esta página explica la propuesta de drafts, la verificación, y la aceptación.
 
-Speculative decoding promete más tokens por cada paso sin cambiar la salida. Al terminar esta sección puedes explicar cómo vLLM cumple esa promesa, y por qué la ganancia se encoge a medida que crece el lote.
+Speculative decoding promete más tokens por cada paso sin cambiar la salida. Al terminar esta sección puedes explicar cómo vLLM cumple esa promesa. También puedes explicar por qué la ganancia se encoge a medida que crece el lote.
 
 ## Adivina, luego revisa
 
 Un paso de decode en un lote pequeño lee todos los pesos para producir un token por cada petición. La mayor parte de la GPU está ociosa mientras espera memoria. Speculative decoding usa ese tiempo ocioso.
 
-Un proposer barato adivina los siguientes tokens. El target model luego corre una vez sobre las adivinaciones y calcula su propia distribución en cada posición. Un rejection sampler recorre las adivinaciones en orden. Conserva cada adivinación que la distribución del target model respalda, y en el primer rechazo muestrea un token correcto del target y se detiene. Un paso da por lo tanto al menos un token y como máximo el número de adivinaciones más uno.
+Un proposer barato adivina los siguientes tokens. El target model luego corre una vez sobre las adivinaciones y calcula su propia distribución en cada posición. Un rejection sampler recorre las adivinaciones en orden. Conserva cada adivinación que la distribución del target model respalda. En el primer rechazo muestrea un token correcto del target y se detiene. Un paso da por lo tanto al menos un token y como máximo el número de adivinaciones más uno.
 
 La revisión es lo que mantiene la salida igual. Con muestreo greedy, una adivinación se queda solo si iguala el token principal del target. Con muestreo random, la regla de rechazo mantiene la distribución de salida igual a la distribución del target.
 

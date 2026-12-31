@@ -1,3 +1,3 @@
-# Stage 2
+# Etapa 2
 
-Implement `findEvidence(row, phrase)` in the workspace main module.
+Implementa `findEvidence(row, phrase)` en el módulo principal del espacio de trabajo.

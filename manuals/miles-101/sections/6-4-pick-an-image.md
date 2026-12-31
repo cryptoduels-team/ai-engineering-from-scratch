@@ -4,7 +4,7 @@
 
 Miles corre dentro de una imagen de contenedor que trae Miles, un SGLang con parches, las bibliotecas del entrenador y kernels de GPU precompilados. Los kernels son la parte que ata una imagen a una GPU.
 
-Al terminar esta sección puedes elegir una imagen de Miles para tu GPU y registrar exactamente cuál usó un run.
+Al terminar esta sección puedes elegir una imagen de Miles para tu GPU y registrar exactamente cuál usó una ejecución.
 
 ## Empieza desde la imagen oficial
 
@@ -18,13 +18,13 @@ La imagen trae FlashAttention 2 y FlashAttention 3. La compilación de FlashAtte
 
 La documentación de Miles lista GPU NVIDIA desde A100 hasta GB300, y AMD MI300X hasta MI355X. Nuestro GB10 no está en esa lista. La imagen arm64 aún corrió en nuestro GB10, con el entrenador FSDP y la atención FlashInfer por defecto.
 
-## Registra lo que usó cada run
+## Registra lo que usó cada ejecución
 
-`latest` se mueve. Dos runs separados una semana pueden usar código distinto bajo la misma etiqueta. Registra tres hechos al inicio de cada run: el digest de la imagen, el commit de Miles y la versión de SGLang. [La sección 1.1](#s-run-grpo-on-one-gpu-pull-the-image-and-record-what-you-pulled) da los tres comandos y nuestra salida.
+`latest` se mueve. Dos ejecuciones separadas una semana pueden usar código distinto bajo la misma etiqueta. Registra tres hechos al inicio de cada ejecución: el digest de la imagen, el commit de Miles y la versión de SGLang. [La sección 1.1](#s-run-grpo-on-one-gpu-pull-the-image-and-record-what-you-pulled) da los tres comandos y nuestra salida.
 
 Nuestra imagen `latest` traía Miles del 2026-10-15 y una compilación de desarrollo de SGLang 0.5.22, más nueva que el release v0.1.2.
 
-Para repetir un run, trae la imagen por su digest, no por su etiqueta:
+Para repetir una ejecución, trae la imagen por su digest, no por su etiqueta:
 
 ```bash
 docker pull radixark/miles@sha256:c64fa344e3a86715f03c0a1b6a422c474e0035355591a2f6da87bf52a74c52da

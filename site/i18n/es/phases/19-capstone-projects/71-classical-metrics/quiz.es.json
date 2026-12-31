@@ -1,18 +1,18 @@
 {
   "lesson": "71-classical-metrics",
-  "title": "Classical Metrics",
+  "title": "Métricas clásicas",
   "questions": [
     {
       "stage": "pre",
-      "question": "¿Por qué se elige el tokenizer en la capa de métricas y no en la capa del runner?",
+      "question": "¿Por qué se elige el tokenizador al definir las métricas y no al ejecutar la evaluación?",
       "options": [
-        "Los tokenizers son específicos de cada modelo y el runner no puede ver el modelo",
-        "El tokenizer define qué cuenta como coincidencia de token; cambiarlo altera el benchmark",
-        "Las implementaciones de las métricas son O(n) sin importar qué tokenizer se elija",
-        "Numpy requiere un tokenizer en el momento de la importación"
+        "Los tokenizadores son específicos de cada modelo y el programa que ejecuta la evaluación no tiene acceso al modelo",
+        "El tokenizador define qué cuenta como coincidencia de token; cambiarlo altera el benchmark",
+        "Las implementaciones de las métricas son O(n) sin importar qué tokenizador se elija",
+        "NumPy necesita un tokenizador al importar la biblioteca"
       ],
       "correct": 1,
-      "explanation": "BLEU y F1 son sensibles a la tokenización. Vincular el tokenizer a la métrica hace que los puntajes sean reproducibles y te permite señalar la regla exacta."
+      "explanation": "BLEU y F1 son sensibles a la tokenización. Vincular el tokenizador a la métrica hace que los puntajes sean reproducibles y te permite señalar la regla exacta."
     },
     {
       "stage": "pre",

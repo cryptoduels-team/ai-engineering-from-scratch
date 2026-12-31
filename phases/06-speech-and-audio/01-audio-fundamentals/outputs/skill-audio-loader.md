@@ -1,18 +1,18 @@
 ---
 name: audio-loader
-description: Validate a raw audio file against a target model's expectations and resample it safely.
+description: Valida un archivo de audio sin procesar frente a lo que espera un modelo objetivo y lo remuestrea de forma segura.
 version: 1.0.0
 phase: 6
 lesson: 01
 tags: [audio, speech, preprocessing]
 ---
 
-Given an audio file (path, channels, sample rate, bit depth, codec) and a target model (ASR / TTS / classifier with a required sample rate and channel count), output:
+Dado un archivo de audio (ruta, canales, frecuencia de muestreo, profundidad de bits, códec) y un modelo objetivo (ASR / TTS / clasificador con una frecuencia de muestreo y un número de canales requeridos), devuelve:
 
-1. Mismatches. List every dimension where the file does not match the target (sr, channels, duration floor, clipping check).
-2. Resample plan. Source sr, target sr, resampling library (`torchaudio.transforms.Resample` or `librosa.resample`), anti-aliasing filter type.
-3. Channel plan. Mono fold strategy (mean vs left-only), or multichannel pass-through when the model supports it.
-4. Normalization. Peak vs RMS normalization, dBFS target, clipping guard.
-5. Validation snippet. Python that loads the file, runs the transforms, and asserts the final array matches `(target_sr, dtype, channel_count, range)`.
+1. Discrepancias. Enumera cada dimensión en la que el archivo no coincide con el objetivo (sr, canales, duración mínima, comprobación de clipping).
+2. Plan de remuestreo. sr de origen, sr objetivo, biblioteca de remuestreo (`torchaudio.transforms.Resample` o `librosa.resample`), tipo de filtro antialiasing.
+3. Plan de canales. Estrategia de plegado a mono (media o solo canal izquierdo), o paso multicanal cuando el modelo lo admite.
+4. Normalización. Normalización por pico o por RMS, objetivo en dBFS, protección contra clipping.
+5. Fragmento de validación. Código Python que carga el archivo, aplica las transformaciones y verifica con `assert` que el array final cumple `(target_sr, dtype, channel_count, range)`.
 
-Refuse to downsample without an anti-aliasing filter. Refuse to upsample beyond 2x without a reconstruction filter. Flag any input file with clipping peaks over ±0.999 or a DC offset above ±0.01.
+No reduzcas la frecuencia sin un filtro antialiasing. No aumentes la frecuencia más de 2× sin un filtro de reconstrucción. Marca cualquier archivo de entrada con picos de clipping por encima de ±0.999 o un desplazamiento de continua (DC) superior a ±0.01.

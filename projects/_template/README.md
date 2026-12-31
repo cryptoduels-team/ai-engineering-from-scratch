@@ -1,10 +1,10 @@
-# Your Project Title
+# Título de tu proyecto
 
-This is a draft authoring scaffold. Replace its example artifact with your project and extend it to four to eight stages before marking it ready. Follow [the authoring contract](../AUTHORING.md) for runner, figure, demo, and certificate requirements.
+Este es un andamiaje de autoría en borrador. Sustituye su artefacto de ejemplo por tu proyecto y extiéndelo a cuatro u ocho etapas antes de marcarlo como listo. Sigue [el contrato de autoría](../AUTHORING.md) para los requisitos de ejecutor, figura, demostración y certificado.
 
-The example parses bounded task labels. A valid label is lowercase, starts with a letter, contains letters, digits and single hyphens, and has at most 32 characters.
+El ejemplo analiza etiquetas de tarea acotadas. Una etiqueta válida está en minúsculas, empieza con una letra, contiene letras, dígitos y guiones simples, y tiene como máximo 32 caracteres.
 
-## Start
+## Empieza
 
 ```bash
 python3 scripts/project_test.py your-project-id --init /tmp/my-project-work
@@ -12,4 +12,4 @@ python3 scripts/project_test.py your-project-id --stage 1 --path /tmp/my-project
 python3 scripts/project_test.py your-project-id --all --solution --strict
 ```
 
-Each new stage should introduce a distinct capability, explain its invariant, and exercise five or more observable cases. Include realistic failure inputs and at least one held-out case. Demonstrate the finished artifact with a deterministic command in `project.json`.
+Cada etapa nueva debe introducir una capacidad distinta, explicar su invariante y ejercitar cinco o más casos observables. Incluye entradas de fallo realistas y al menos un caso reservado. Demuestra el artefacto terminado con un comando determinista en `project.json`.

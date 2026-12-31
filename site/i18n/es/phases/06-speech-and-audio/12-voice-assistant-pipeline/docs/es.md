@@ -2,10 +2,10 @@
 
 > Todo lo de las lecciones 01-11, ensamblado en un solo sistema. Construye un asistente de voz que escucha, razona y responde. En 2026 eso es un problema de ingeniería resuelto, no un problema de investigación — pero los detalles de la integración deciden si llega a producción.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 04, 05, 06, 07, 11; Fase 11 · 09 (Function Calling); Fase 14 · 01 (Agent Loop)
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 04, 05, 06, 07, 11; Fase 11 · 09 (Function Calling); Fase 14 · 01 (Agent Loop)
+**Tiempo:** ~120 minutos
 
 ## El problema
 
@@ -23,7 +23,7 @@ Objetivo de latencia: primer byte de audio del TTS dentro de los 800 ms siguient
 
 ## El concepto
 
-![Voice assistant pipeline: mic → VAD → STT → LLM+tools → TTS → speaker](../assets/voice-assistant.svg)
+![Asistente de voz: micrófono, detección de voz, transcripción, LLM con herramientas, síntesis y altavoz](../assets/voice-assistant.svg)
 
 ### Los siete componentes
 
@@ -145,7 +145,7 @@ Consulta `code/main.py` para una simulación ejecutable que conecta los siete co
 
 - **Registrar PII para siempre.** El audio de turnos completos es PII en la mayoría de jurisdicciones. Retención de 30 días, cifrado en reposo.
 - **Sin barge-in.** Los usuarios van a interrumpir. Tu asistente debe dejar de hablar.
-- **TTS que bloquea.** El TTS síncrono bloquea el event loop. Usa async o un hilo aparte.
+- **TTS que bloquea.** El TTS síncrono bloquea el bucle de eventos. Usa async o un hilo aparte.
 - **Sin manejo de errores de tool calls.** Las herramientas fallan. El LLM debe recibir de vuelta el error + reintentar una vez y, después, degradar con elegancia.
 - **Filtros de alucinación demasiado agresivos.** Si filtras de más, el asistente repite "No puedo ayudarte con eso". Si filtras de menos, dice cualquier cosa. Calibra sobre un conjunto held-out.
 - **Sin opción de wake word.** La escucha permanente es un riesgo de privacidad. Añade un gate de wake word (Porcupine u openWakeWord).

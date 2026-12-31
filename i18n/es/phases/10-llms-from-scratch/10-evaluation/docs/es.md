@@ -1,4 +1,4 @@
-# Evaluación: Benchmarks, Evals, LM Harness
+# Evaluación: pruebas de referencia y LM Evaluation Harness
 
 > Ley de Goodhart: cuando una medida se convierte en un objetivo, deja de ser una buena medida. Todos los laboratorios frontera manipulan los benchmarks. Los puntajes de MMLU suben mientras los modelos siguen sin poder contar de forma confiable cuántas letras R hay en "strawberry". La única evaluación que importa es TU eval -- en TU tarea, con TUS datos.
 
@@ -38,15 +38,15 @@ Existen tres categorías de evaluación, cada una con distinto costo y calidad d
 
 ```mermaid
 graph TD
-    subgraph Eval["Evaluation Landscape"]
+    subgraph Eval["Panorama de la evaluación"]
         direction LR
-        B["Benchmarks\n(MMLU, HumanEval)\nCheap, standardized\nGameable, stale"]
-        C["Custom Evals\nYour task, your data\nHighest signal\nExpensive to build"]
-        H["Human Evals\n(Chatbot Arena)\nGold standard\nSlow, costly"]
+        B["Benchmarks\n(MMLU, HumanEval)\nBaratos, estandarizados\nManipulables, desfasados"]
+        C["Evals personalizados\nTu tarea, tus datos\nLa señal más alta\nCaros de construir"]
+        H["Evals humanos\n(Chatbot Arena)\nEstándar de oro\nLentos, costosos"]
     end
 
-    B -->|"rough model selection"| C
-    C -->|"ambiguous cases"| H
+    B -->|"selección <br/>aproximada de modelos"| C
+    C -->|"casos ambiguos"| H
 
     style B fill:#1a1a2e,stroke:#ffa500,color:#fff
     style C fill:#1a1a2e,stroke:#51cf66,color:#fff
@@ -68,7 +68,7 @@ Tres mecanismos hacen que los puntajes de los benchmarks dejen de reflejar la ca
 La perplejidad mide qué tan sorprendido queda un modelo ante una secuencia de tokens. Formalmente, es el promedio exponenciado de la log-verosimilitud negativa:
 
 ```math
-\text{PPL} = \exp\left(-\frac{1}{N} \sum_i \log P(\text{token}_i \mid \text{context})\right)
+\text{PPL} = \exp\left(-\frac{1}{N} \sum_i \log P(\text{token}_i \mid \text{contexto})\right)
 ```
 
 Una perplejidad de 10 significa que el modelo es, en promedio, tan incierto como elegir uniformemente entre 10 opciones en cada posición de token. Menor es mejor. GPT-2 obtiene una perplejidad de ~30 en WikiText-103. GPT-3 obtiene ~20. Llama 3 8B obtiene ~7.
@@ -91,14 +91,14 @@ Ventajas del ELO: el ranking relativo es más confiable que la puntuación absol
 
 ```mermaid
 graph LR
-    subgraph ELO["ELO Rating Pipeline"]
+    subgraph ELO["Pipeline de calificación ELO"]
         direction TB
-        P["Prompt"] --> MA["Model A Output"]
-        P --> MB["Model B Output"]
-        MA --> J["Judge\n(Human or LLM)"]
+        P["Prompt"] --> MA["Salida del modelo A"]
+        P --> MB["Salida del modelo B"]
+        MA --> J["Juez\n(Humano o LLM)"]
         MB --> J
-        J --> W["A Wins / B Wins / Tie"]
-        W --> E["ELO Update\nK=32"]
+        J --> W["Gana A / Gana B / Empate"]
+        W --> E["Actualización ELO\nK=32"]
     end
 
     style P fill:#1a1a2e,stroke:#0f3460,color:#fff
@@ -209,7 +209,7 @@ def llm_judge_simulated(prediction, expected):
 
 ### Paso 3: Sistema de Calificación ELO
 
-Implementa comparaciones por pares con actualizaciones ELO. Este es exactamente el sistema que Chatbot Arena usa para rankear modelos.
+Implementa comparaciones por pares con actualizaciones ELO. Este es exactamente el sistema que Chatbot Arena usa para clasificar modelos.
 
 ```python
 class ELOTracker:
@@ -503,8 +503,8 @@ También produce `outputs/skill-llm-evaluation.md` -- un framework de decisión 
 | MMLU | "El benchmark" | Massive Multitask Language Understanding -- 15,908 preguntas de opción múltiple en 57 asignaturas, saturado por encima de 88% para 2025 |
 | HumanEval | "Eval de código" | 164 problemas de completar funciones Python de OpenAI, evalúa solo generación aislada de funciones |
 | SWE-bench | "Eval de programación real" | 2,294 issues de GitHub de 12 repositorios Python, mide la corrección de bugs de extremo a extremo, incluida la generación de pruebas |
-| Perplejidad | "Qué tan confundido está el modelo" | $\exp(-\mathop{\mathrm{avg}}(\log P(\text{token}_i \text{ given context})))$ -- un valor más bajo significa que el modelo asigna mayor probabilidad a los tokens reales |
-| Calificación ELO | "Ranking de ajedrez para modelos" | Una calificación relativa de habilidad calculada a partir de registros de victorias/derrotas por pares, usada por Chatbot Arena para rankear más de 100 modelos |
+| Perplejidad | "Qué tan confundido está el modelo" | $\exp(-\mathop{\mathrm{avg}}(\log P(\text{token}_i \text{ dado el contexto})))$ -- un valor más bajo significa que el modelo asigna mayor probabilidad a los tokens reales |
+| Calificación ELO | "Ranking de ajedrez para modelos" | Una calificación relativa de habilidad calculada a partir de registros de victorias/derrotas por pares, usada por Chatbot Arena para clasificar más de 100 modelos |
 | LLM-as-judge | "Usar IA para calificar a la IA" | Un modelo fuerte puntúa las salidas de un modelo más débil contra una rúbrica, ~80% de concordancia con jueces humanos a ~$0.01 por juicio |
 | Contaminación de datos | "El modelo vio el examen" | Los datos de entrenamiento incluyen preguntas de benchmarks, inflando los puntajes sin mejorar la capacidad real |
 | Suite de evals | "Un montón de pruebas" | Una colección versionada de tripletas (input, expected_output, scorer) que miden una capacidad específica |

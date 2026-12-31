@@ -1,1 +1,1 @@
-Implement stage 1: Validate reviewer evidence. Keep earlier behavior passing.
+Implementa la etapa 1: Valida la evidencia de revisores. Mantén pasando el comportamiento anterior.

@@ -1,19 +1,19 @@
 ---
 name: dqn-trainer
-description: Produce a DQN training config (buffer, target sync, ε schedule, reward clipping) for a discrete-action RL task.
+description: Produce una configuración de entrenamiento DQN (búfer, sincronización de la red objetivo, esquema de ε, recorte de recompensa) para una tarea de RL con acciones discretas.
 version: 1.0.0
 phase: 9
 lesson: 5
 tags: [rl, dqn, deep-rl]
 ---
 
-Given a discrete-action environment (observation shape, action count, horizon, reward scale), output:
+Dado un entorno de acciones discretas (forma de la observación, número de acciones, horizonte, escala de la recompensa), genera:
 
-1. Network. Architecture (MLP / CNN / Transformer), feature dim, depth.
-2. Replay buffer. Capacity, minibatch size, warmup size.
-3. Target network. Sync strategy (hard every C steps or soft τ).
-4. Exploration. ε start / end / schedule length.
-5. Loss. Huber vs MSE, gradient clip value, reward clipping rule.
-6. Double DQN. On by default unless explicit reason to disable.
+1. Red. Arquitectura (MLP / CNN / Transformer), dimensión de características, profundidad.
+2. Búfer de repetición. Capacidad, tamaño de minilote, tamaño de calentamiento.
+3. Red objetivo. Estrategia de sincronización (dura cada C pasos o suave τ).
+4. Exploración. ε inicial / final / longitud del esquema.
+5. Pérdida. Huber frente a MSE, valor de recorte de gradiente, regla de recorte de recompensa.
+6. Double DQN. Activado por defecto salvo motivo explícito para desactivarlo.
 
-Refuse to ship a DQN with no target network, no replay buffer, or ε held at 1. Refuse continuous-action tasks (route to SAC / TD3). Flag any reward range > 10× per-step mean as needing clipping or scale normalization.
+Rechaza entregar un DQN sin red objetivo, sin búfer de repetición, o con ε fijado en 1. Rechaza tareas de acción continua (derívalas a SAC / TD3). Marca cualquier rango de recompensa > 10× la media por paso como necesitada de recorte o normalización de escala.

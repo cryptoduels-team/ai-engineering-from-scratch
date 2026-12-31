@@ -19,7 +19,7 @@ module.exports = figure('fig-2-3', {
   const w = 600;
   const scale = w / NODE;
   let x = x0;
-  f.kicker(20, 30, 'memoria del nodo cuando Ray detuvo el entrenador, 121.7 GB');
+  f.kicker(20, 20, 'memoria del nodo cuando Ray detuvo el entrenador, 121.7 GB');
   parts.forEach((p, i) => {
     const pw = p.gb * scale;
     f.rect(x, 48, pw, 56, { hue: p.hue, dash: p.hue === 'green' ? 'dashed' : undefined });
@@ -30,7 +30,7 @@ module.exports = figure('fig-2-3', {
   });
   const limit = x0 + 0.95 * NODE * scale;
   f.line(limit, 40, limit, 112, { style: 'fail', head: false, packet: false });
-  f.text(limit - 4, 40, 'kill sobre el 95 %', { size: 11, anchor: 'end', hue: 'rose' });
+  f.text(620, 30, 'kill sobre el 95 %', { size: 11, anchor: 'end', hue: 'rose' });
   f.text(20, 210, 'En un GB10 la GPU y la CPU comparten esta memoria.', { size: 12, serif: true });
   f.text(20, 234, 'Asignaciones de GPU cuentan como memoria usada; el kill de Ray es real.', { size: 12, serif: true });
   f.text(20, 270, 'Los tamaños de proceso son la memoria residente que Ray listó para sus principales procesos.', { size: 11, serif: true, hue: 'ink-soft' });

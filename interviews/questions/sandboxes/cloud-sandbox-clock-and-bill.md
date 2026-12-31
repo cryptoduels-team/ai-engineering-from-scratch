@@ -16,7 +16,7 @@ related: [sandboxes/template-or-kit-for-the-toolchain]
 updated: 2026-11-03
 ---
 
-Un build toma cerca de un día de tiempo real, y lo quieres en un sandbox cloud porque cerrar la laptop termina las corridas locales. Estima qué pasa si aceptas todos los defaults, luego ajusta el reloj y la forma, y da la orden de magnitud de la factura con tu razonamiento a la vista.
+Un build toma cerca de un día de tiempo real, y lo quieres en un sandbox cloud porque cerrar la laptop termina las ejecuciones locales. Estima qué pasa si aceptas todos los valores predeterminados, luego ajusta el reloj y la forma, y da la orden de magnitud de la factura con tu razonamiento a la vista.
 
 ## Respuesta corta
 
@@ -29,7 +29,7 @@ Con los defaults el sandbox es la forma `small`, 2 vCPU y 4096 MiB, con un TTL d
 | Forma | vCPU | Memoria | Precio por hora, blog de lanzamiento |
 |---|---|---|---|
 | `micro` | 1 | 2048 MiB | $0.07 |
-| `small`, el default | 2 | 4096 MiB | $0.14 |
+| `small`, el valor predeterminado | 2 | 4096 MiB | $0.14 |
 | `medium` | 4 | 8192 MiB | $0.28 |
 | `large` | 8 | 16384 MiB | $0.56 |
 | `xl` | 16 | 32768 MiB | $1.12 |

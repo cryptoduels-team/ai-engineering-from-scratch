@@ -1,120 +1,120 @@
-# Imports, exports, relocations, and chained fixups
+# Importaciones, exportaciones, reubicaciones y correcciones encadenadas
 
-Stage 4 of 6. This stage implements the linkage tables of lesson [40](../../../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md): relocation records, PE import and export directories, Mach-O chained fixups, and the exports trie. The relocation fields come from lesson [32](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md).
+Etapa 4 de 6. Esta etapa implementa las tablas de enlace de la lección [40](../../../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md): registros de reubicación, directorios de importación y exportación de PE, fixups encadenados de Mach-O y el trie de exportaciones. Los campos de reubicación vienen de la lección [32](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-You write five functions in the `linkage` module:
+Escribes cinco funciones en el módulo `linkage`:
 
-- `uleb128(data, offset)` decodes one unsigned LEB128 value.
-- `relocations(data)` lists ELF, COFF, and Mach-O relocation records and PE base relocations.
-- `imports(data)` lists what the file needs from elsewhere and the slots that receive each address.
-- `exports(data)` lists what the file offers to others.
+- `uleb128(data, offset)` decodifica un valor LEB128 sin signo.
+- `relocations(data)` lista los registros de reubicación de ELF, COFF y Mach-O y las reubicaciones base de PE.
+- `imports(data)` lista lo que el archivo necesita de otros sitios y las ranuras que reciben cada dirección.
+- `exports(data)` lista lo que el archivo ofrece a otros.
 - `chained_fixups(data)` decodes every fixup word of a linked Mach-O file.
 
-## Why it matters
+## Por qué importa
 
-The bytes of a call or a pointer in an object file are often zero. The relocation record says what the link editor writes there. In a linked image, the loader fills import slots before the program runs. On current macOS, the fixup information sits inside the pointer slots themselves, as chained 64-bit words. A disassembler that reads one of those slots without decoding it reports a pointer to an address that does not exist. Lesson 40 opens with that exact mistake.
+Los bytes de una llamada o un puntero en un archivo objeto suelen ser cero. El registro de reubicación dice qué escribe ahí el editor de enlaces. En una imagen enlazada, el cargador rellena las ranuras de importación antes de que el programa se ejecute. En macOS actual, la información de fixups vive dentro de las propias ranuras de puntero, como palabras de 64 bits encadenadas. Un desensamblador que lee una de esas ranuras sin decodificarla informa un puntero a una dirección que no existe. La lección 40 abre precisamente con ese error.
 
-The record layouts:
+Los diseños de registro:
 
-| Format | Record | Fields |
+| Formato | Registro | Campos |
 |---|---|---|
-| ELF `Elf64_Rela` | `<QQq`, 24 bytes | offset, `r_info` (symbol index high 32 bits, type low 32 bits), addend |
-| COFF relocation | `<IIH`, 10 bytes | offset, raw symbol index, type. No addend field. |
-| Mach-O `relocation_info` | `<iI`, 8 bytes | address, then symbolnum:24, pcrel:1, length:2, extern:1, type:4 |
-| PE base relocation block | `<II` then `<H` entries | page RVA, block size, then type (top 4 bits) and page offset (low 12 bits) |
+| ELF `Elf64_Rela` | `<QQq`, 24 bytes | desplazamiento, `r_info` (índice de símbolo en los 32 bits altos, tipo en los 32 bits bajos), addend |
+| Reubicación COFF | `<IIH`, 10 bytes | desplazamiento, índice de símbolo crudo, tipo. Sin campo de addend. |
+| Mach-O `relocation_info` | `<iI`, 8 bytes | dirección, luego symbolnum:24, pcrel:1, length:2, extern:1, type:4 |
+| Bloque de reubicación base de PE | entradas `<II` y luego `<H` | RVA de página, tamaño del bloque, luego tipo (4 bits altos) y desplazamiento de página (12 bits bajos) |
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-ELF. The first `.rela.text` record of the tally object has offset `0x15`, `r_info` `0x0000000a00000002` (symbol index 10, type 2), and addend -4. Type 2 is `R_X86_64_PC32`. Symbol 10 is `tally_counter`. `llvm-objdump -r` prints `0000000000000015 R_X86_64_PC32 tally_counter-0x4`.
+ELF. El primer registro de `.rela.text` del objeto tally tiene desplazamiento `0x15`, `r_info` `0x0000000a00000002` (índice de símbolo 10, tipo 2) y addend -4. El tipo 2 es `R_X86_64_PC32`. El símbolo 10 es `tally_counter`. `llvm-objdump -r` imprime `0000000000000015 R_X86_64_PC32 tally_counter-0x4`.
 
-PE imports. The import directory of the small PE image is at RVA `0x2000`, which the `.rdata` section maps to file offset `0x400`. The 20-byte descriptor reads: lookup table `0x2028`, time stamp 0, forwarder 0, name `0x2096`, address table `0x2048`. The name RVA gives `kernel32.dll`. The lookup table holds three 64-bit entries and a zero. Bit 63 is clear in each, so each is the RVA of a hint and a name: hint 0 `GetStdHandle`, hint 1 `WriteConsoleA`, hint 2 `ExitProcess`. The slot of import *i* is `ImageBase + 0x2048 + 8 * i`: `0x140002048`, `0x140002050`, `0x140002058`.
+PE importaciones. El directorio de importación de la pequeña imagen PE está en RVA `0x2000`, que la sección `.rdata` mapea al desplazamiento de archivo `0x400`. El descriptor de 20 bytes dice: tabla de búsqueda `0x2028`, marca de tiempo 0, forwarder 0, nombre `0x2096`, tabla de direcciones `0x2048`. El RVA del nombre da `kernel32.dll`. La tabla de búsqueda tiene tres entradas de 64 bits y un cero. El bit 63 está apagado en cada una, así que cada una es el RVA de un hint y un nombre: hint 0 `GetStdHandle`, hint 1 `WriteConsoleA`, hint 2 `ExitProcess`. La ranura de la importación *i* es `ImageBase + 0x2048 + 8 * i`: `0x140002048`, `0x140002050`, `0x140002058`.
 
-Mach-O chained fixups. `LC_DYLD_CHAINED_FIXUPS` points at 152 bytes in `__LINKEDIT`. The header is seven 32-bit fields:
+Fixups encadenados de Mach-O. `LC_DYLD_CHAINED_FIXUPS` apunta a 152 bytes en `__LINKEDIT`. La cabecera son siete campos de 32 bits:
 
 ```text
 00 00 00 00  20 00 00 00  50 00 00 00  60 00 00 00  04 00 00 00  01 00 00 00  00 00 00 00
 version 0    starts 32    imports 80   symbols 96   count 4      format 1     names 0
 ```
 
-At offset 32, `seg_count` is 5, with one start offset per segment. Only segment 2 (`__DATA_CONST`) has one, 24. At 32 + 24, `dyld_chained_starts_in_segment` reads: size 24, page size `0x4000`, pointer format 6 (`DYLD_CHAINED_PTR_64_OFFSET`), segment offset `0x4000`, page count 1, page start 0.
+En el desplazamiento 32, `seg_count` es 5, con un desplazamiento de inicio por segmento. Solo el segmento 2 (`__DATA_CONST`) tiene uno, 24. En 32 + 24, `dyld_chained_starts_in_segment` dice: tamaño 24, tamaño de página `0x4000`, formato de puntero 6 (`DYLD_CHAINED_PTR_64_OFFSET`), desplazamiento de segmento `0x4000`, cantidad de páginas 1, inicio de página 0.
 
-The chain starts at the file offset of `__DATA_CONST` (`0x4000`) plus page 0 plus 0. Read each 64-bit word:
+La cadena empieza en el desplazamiento de archivo de `__DATA_CONST` (`0x4000`) más la página 0 más 0. Lee cada palabra de 64 bits:
 
-| Offset | Raw | Bit 63 | next (bits 51 to 62) | Decoded |
+| Desplazamiento | Crudo | Bit 63 | siguiente (bits 51 a 62) | Decodificado |
 |---|---|---|---|---|
 | `0x4000` | `0x8010000000000000` | 1, bind | 2 (8 bytes) | ordinal 0 |
 | `0x4018` | `0x8010000000000003` | 1, bind | 2 | ordinal 3 |
-| `0x4020` | `0x001000000000098d` | 0, rebase | 2 | target `0x98d` + `0x100000000` |
-| `0x4038` | `0x000000000000099a` | 0, rebase | 0, end | target `0x10000099a` |
+| `0x4020` | `0x001000000000098d` | 0, rebase | 2 | destino `0x98d` + `0x100000000` |
+| `0x4038` | `0x000000000000099a` | 0, rebase | 0, fin | destino `0x10000099a` |
 
-The imports table at offset 80 holds 32-bit entries: library ordinal (8 bits), weak (1 bit), name offset (23 bits). Entry 3 is `0x5c01`: ordinal 1, not weak, name offset 46, and offset 96 + 46 holds `_puts`. Library ordinal 1 is the first `LC_LOAD_DYLIB`, `/usr/lib/libSystem.B.dylib`. So the slot at `0x100004018` receives the address of `_puts`, exactly as `dyld_info -fixups` prints.
+La tabla de importaciones en el desplazamiento 80 tiene entradas de 32 bits: ordinal de biblioteca (8 bits), weak (1 bit), desplazamiento de nombre (23 bits). La entrada 3 es `0x5c01`: ordinal 1, no weak, desplazamiento de nombre 46, y en 96 + 46 está `_puts`. El ordinal de biblioteca 1 es el primer `LC_LOAD_DYLIB`, `/usr/lib/libSystem.B.dylib`. Así que la ranura en `0x100004018` recibe la dirección de `_puts`, exactamente como imprime `dyld_info -fixups`.
 
-The exports trie of the dylib starts `00 01 5f 74 61 6c 6c 79 5f 00 53`: terminal size 0, one child, edge `_tally_`, child at offset `0x53`. Each terminal node holds ULEB128 flags and a ULEB128 offset from the image base. `_tally_sum` is at `0x4a8`. Strip removes `LC_SYMTAB` records from the dylib but keeps this trie, because dyld binds through it.
+El trie de exportaciones de la biblioteca empieza `00 01 5f 74 61 6c 6c 79 5f 00 53`: tamaño terminal 0, un hijo, borde `_tally_`, hijo en el desplazamiento `0x53`. Cada nodo terminal guarda banderas ULEB128 y un desplazamiento ULEB128 desde la base de la imagen. `_tally_sum` está en `0x4a8`. Strip elimina los registros `LC_SYMTAB` de la biblioteca pero conserva este trie, porque dyld enlaza a través de él.
 
 ```figure
 pj-binary-inspector-4
 ```
 
-Enter a 64-bit fixup word in the lab. It splits the word into its bit fields, decides bind or rebase, and computes the next offset and the target.
+Escribe una palabra de fixup de 64 bits en el laboratorio. La divide en sus campos de bits, decide bind o rebase y calcula el siguiente desplazamiento y el destino.
 
-## Implement the contract
+## Implementa el contrato
 
-`uleb128(data: bytes, offset: int) -> tuple[int, int]`: return the value and the offset after it. Raise `FormatError` when the bytes end before a byte without bit 7, or after 10 bytes.
+`uleb128(data: bytes, offset: int) -> tuple[int, int]`: devuelve el valor y el desplazamiento posterior. Lanza `FormatError` cuando los bytes terminan antes de un byte sin el bit 7, o después de 10 bytes.
 
-`relocations(data: bytes) -> list[dict]`, each `{"section", "offset", "type", "symbol", "addend"}`:
+`relocations(data: bytes) -> list[dict]`, un `{"section", "offset", "type", "symbol", "addend"}` por registro:
 
-- ELF: every `RELA` (24 bytes, explicit addend) and `REL` (16 bytes, addend `None`) section. `section` is the name of `sh_info`, the section being patched. Symbols come from the table in `sh_link`. Type names are `R_X86_64_` or `R_AARCH64_` plus the name in the supplied table, or the number.
-- COFF: records of each section in table order, type `IMAGE_REL_AMD64_` plus the name, addend `None`. The symbol index counts auxiliary records.
-- PE: base relocations from the `basereloc` directory. Skip type 0 (padding). `offset` is the RVA, `symbol` is `None`, type `IMAGE_REL_BASED_DIR64` for type 10.
-- Mach-O: records of each section. An `ARM64_RELOC_ADDEND` record (type 10) carries a signed 24-bit addend for the next record and is not listed. When `extern` is 0, `symbolnum` is a 1-based section number.
-- Raise `FormatError` when a record names a symbol or a section that does not exist.
+- ELF: cada sección `RELA` (24 bytes, addend explícito) y `REL` (16 bytes, addend `None`). `section` es el nombre de `sh_info`, la sección que se parchea. Los símbolos vienen de la tabla en `sh_link`. Los nombres de tipo son `R_X86_64_` o `R_AARCH64_` más el nombre de la tabla suministrada, o el número.
+- COFF: registros de cada sección en el orden de la tabla, tipo `IMAGE_REL_AMD64_` más el nombre, addend `None`. El índice de símbolo cuenta los registros auxiliares.
+- PE: reubicaciones base del directorio `basereloc`. Salta el tipo 0 (relleno). `offset` es el RVA, `symbol` es `None`, tipo `IMAGE_REL_BASED_DIR64` para el tipo 10.
+- Mach-O: registros de cada sección. Un registro `ARM64_RELOC_ADDEND` (tipo 10) lleva un addend con signo de 24 bits para el registro siguiente y no se lista. Cuando `extern` es 0, `symbolnum` es un número de sección que empieza en 1.
+- Lanza `FormatError` cuando un registro nombra un símbolo o una sección que no existe.
 
-`imports(data: bytes) -> list[dict]`, each `{"name", "library", "slots", "hint", "ordinal"}`:
+`imports(data: bytes) -> list[dict]`, un `{"name", "library", "slots", "hint", "ordinal"}` por importación:
 
-- PE: one row per lookup table entry. Bit 63 set means import by ordinal (`name` is `"#n"`). `slots` holds the absolute address of the IAT slot.
-- Mach-O with chained fixups: one row per chained import, `ordinal` is its index, `slots` lists the addresses of the binds that use it.
-- Everything else: undefined global symbols from stage 3, once per name, `slots` empty. Mach-O rows take `library` from `library_ordinal`.
+- PE: una fila por entrada de la tabla de búsqueda. El bit 63 activo significa importación por ordinal (`name` es `"#n"`). `slots` guarda la dirección absoluta de la ranura IAT.
+- Mach-O con fixups encadenados: una fila por importación encadenada, `ordinal` es su índice y `slots` lista las direcciones de los binds que la usan.
+- Todo lo demás: símbolos globales indefinidos de la etapa 3, una vez por nombre, `slots` vacío. Las filas de Mach-O toman `library` de `library_ordinal`.
 
-`exports(data: bytes) -> list[dict]`, each `{"name", "address", "ordinal", "forwarder"}`:
+`exports(data: bytes) -> list[dict]`, un `{"name", "address", "ordinal", "forwarder"}` por exportación:
 
-- PE: the export directory. Name *k* maps to address entry `ordinals[k]`, and the exported ordinal is that index plus the ordinal base. An address inside the export directory is a forwarder string.
-- Mach-O with a nonempty `LC_DYLD_EXPORTS_TRIE`: the trie, sorted by name, address = `__TEXT` base + offset.
-- Everything else: defined global and weak symbols, excluding section, file, `*ABS*`, and `*DEBUG*` entries. Use `.dynsym` alone when the file has one.
+- PE: el directorio de exportación. El nombre *k* mapea a la entrada de dirección `ordinals[k]`, y el ordinal exportado es ese índice más la base de ordinales. Una dirección dentro del directorio de exportación es una cadena de forwarder.
+- Mach-O con un `LC_DYLD_EXPORTS_TRIE` no vacío: el trie, ordenado por nombre, dirección = base de `__TEXT` + desplazamiento.
+- Todo lo demás: símbolos globales y weak definidos, excluidas las entradas de sección, archivo, `*ABS*` y `*DEBUG*`. Usa solo `.dynsym` cuando el archivo lo tiene.
 
-`chained_fixups(data: bytes) -> dict` returns `{"header", "imports", "fixups"}`. For a file without `LC_DYLD_CHAINED_FIXUPS`, return `{"header": None, "imports": [], "fixups": []}`.
+`chained_fixups(data: bytes) -> dict` devuelve `{"header", "imports", "fixups"}`. Para un archivo sin `LC_DYLD_CHAINED_FIXUPS`, devuelve `{"header": None, "imports": [], "fixups": []}`.
 
 - `header`: `{"version", "imports_count", "imports_format", "pointer_formats"}`.
-- `imports`: `{"index", "name", "library", "weak", "addend"}`. Support import formats 1, 2, and 3. Library ordinals `0`, `-1`, and `-2` are `"self"`, `"main-executable"`, and `"flat-lookup"`.
-- `fixups`: `{"offset", "address", "section", "raw", "next", "kind"}` plus `ordinal`, `name`, `library`, `addend` for a bind, or `target` for a rebase. Support pointer formats 2 and 6. Format 6 adds the `__TEXT` base to the target.
-- Raise `FormatError` for a nonzero version, compressed names, an unsupported format, and a multi-start page. Also raise for a bind ordinal outside the imports table and for a chain that leaves its page.
+- `imports`: `{"index", "name", "library", "weak", "addend"}`. Admite los formatos de importación 1, 2 y 3. Los ordinales de biblioteca `0`, `-1` y `-2` son `"self"`, `"main-executable"` y `"flat-lookup"`.
+- `fixups`: `{"offset", "address", "section", "raw", "next", "kind"}` más `ordinal`, `name`, `library`, `addend` para un bind, o `target` para un rebase. Admite los formatos de puntero 2 y 6. El formato 6 añade la base de `__TEXT` al destino.
+- Lanza `FormatError` para una versión distinta de cero, nombres comprimidos, un formato no admitido y una página con varios inicios. También lanza para un ordinal de bind fuera de la tabla de importaciones y para una cadena que sale de su página.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py binary-inspector --stage 4 --path learning-artifacts/binary-inspector --strict
 ```
 
-The tests compare with `llvm-objdump -r`, `llvm-objdump -p`, and `dyld_info -fixups -exports`, and feed corrupted chains, tries, and relocation records.
+Las pruebas comparan con `llvm-objdump -r`, `llvm-objdump -p` y `dyld_info -fixups -exports`, y le pasan cadenas, tries y registros de reubicación corruptos.
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-- Set the `next` field of the first fixup word to `0xfff`. The next word would be `0x3ffc` bytes on, past the page. Without the page check, the reader follows pointers into unrelated data.
-- Set a bind ordinal to 50 with only 4 imports. The decoder must raise. It must not print a name from past the table.
-- Point a trie child back at offset 0. A reader without a visited set loops forever.
-- Look at the COFF relocation for `bucket_names` at `0x102` and the ELF record at the same place. The ELF record carries addend -4. The COFF type `REL32` has the -4 built in.
+- Fija el campo `next` de la primera palabra de fixup a `0xfff`. La palabra siguiente estaría `0x3ffc` bytes más allá, fuera de la página. Sin la comprobación de página, el lector sigue punteros hacia datos ajenos.
+- Fija un ordinal de bind a 50 con solo 4 importaciones. El decodificador debe lanzar. No debe imprimir un nombre de más allá de la tabla.
+- Apunta un hijo del trie de vuelta al desplazamiento 0. Un lector sin conjunto de visitados entra en un bucle infinito.
+- Mira la reubicación COFF de `bucket_names` en `0x102` y el registro ELF en el mismo sitio. El registro ELF lleva addend -4. El tipo `REL32` de COFF tiene el -4 incorporado.
 
-## Extensions
+## Posibles ampliaciones
 
-- Decode `LC_DYLD_INFO_ONLY` bind opcodes for files linked with `-no_fixup_chains`.
-- Read the ELF `.dynamic` section and list `DT_NEEDED` libraries for a shared object.
-- Read the PE delay-load import directory.
+- Decodifica los opcodes de bind de `LC_DYLD_INFO_ONLY` para archivos enlazados con `-no_fixup_chains`.
+- Lee la sección `.dynamic` del ELF y lista las bibliotecas `DT_NEEDED` de un objeto compartido.
+- Lee el directorio de importación de carga diferida (delay-load) de PE.
 
-## References
+## Referencias
 
-- [System V gABI, relocation](https://www.sco.com/developers/gabi/latest/ch4.reloc.html) and [AMD64 psABI](https://gitlab.com/x86-psABIs/x86-64-ABI)
-- [Microsoft PE Format: COFF relocations, the .idata and .edata sections, base relocations](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)
+- [System V gABI, relocation](https://www.sco.com/developers/gabi/latest/ch4.reloc.html) y [psABI de AMD64](https://gitlab.com/x86-psABIs/x86-64-ABI)
+- [Formato PE de Microsoft: reubicaciones COFF, las secciones .idata y .edata, reubicaciones base](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)
 - [Apple dyld, mach-o/fixup-chains.h](https://github.com/apple-oss-distributions/dyld/blob/main/include/mach-o/fixup-chains.h)
 - [Apple mach-o/loader.h, exports trie](https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/mach-o/loader.h)
 - [DWARF 5, section 7.6, LEB128](https://dwarfstd.org/doc/DWARF5.pdf)

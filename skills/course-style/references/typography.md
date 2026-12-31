@@ -1,10 +1,13 @@
-# Typography
+# Tipografía
 
-The course uses three families. The display face is a pixel font for headings. The serif carries reading text. The mono carries labels, meta lines, figure text, and code.
+El curso usa tres familias. La fuente de display es una fuente de píxeles para
+encabezados. La serif lleva el texto de lectura. La mono lleva etiquetas, líneas
+meta, texto de figura y código.
 
-## Font stacks
+## Pilas de fuentes
 
-Copy these stacks exactly. The site and the figure tokens use the same lists.
+Copia estas pilas exactamente. El sitio y los tokens de figura usan las mismas
+listas.
 
 ```css
 --font-display: 'VT323', ui-monospace, 'JetBrains Mono', monospace;
@@ -13,11 +16,12 @@ Copy these stacks exactly. The site and the figure tokens use the same lists.
 --font-heading: var(--font-display);
 ```
 
-Inside a figure, use the `--m-` names: `--m-font-display`, `--m-font-body`, `--m-font-mono`. They hold the same lists.
+Dentro de una figura, usa los nombres `--m-`: `--m-font-display`,
+`--m-font-body`, `--m-font-mono`. Contienen las mismas listas.
 
-## Loading
+## Carga
 
-Load all three families with one request in the document head:
+Carga las tres familias con una sola petición en el head del documento:
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,25 +29,27 @@ Load all three families with one request in the document head:
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 ```
 
-Use mono weights 400, 500, and 700 only. Use serif weights from 400 to 700. VT323 has one weight, so headings use `font-weight: 400`.
+Usa solo los pesos 400, 500 y 700 de la mono. Usa pesos serif de 400 a 700.
+VT323 tiene un solo peso, así que los encabezados usan `font-weight: 400`.
 
-An SVG shown with `<img>` cannot use the web fonts of the page. Give it the full stack, so the browser picks a local face.
+Un SVG mostrado con `<img>` no puede usar las fuentes web de la página. Dale la
+pila completa, para que el navegador elija una fuente local.
 
-## Type scale
+## Escala tipográfica
 
-| Element | Family | Size | Other |
+| Elemento | Familia | Tamaño | Otros |
 |---|---|---|---|
 | `body` | body | `18px` | `line-height: 1.62`, `hyphens: none` |
 | `p` | body | `1rem` | `line-height: 1.62` |
-| `h1` | display | `clamp(min(2.4rem, 12vw), 6vw, 4.4rem)` | all headings below |
+| `h1` | display | `clamp(min(2.4rem, 12vw), 6vw, 4.4rem)` | todos los encabezados de abajo |
 | `h2` | display | `clamp(min(1.8rem, 9vw), 4vw, 2.6rem)` | |
 | `h3` | display | `clamp(min(1.2rem, 6vw), 2.6vw, 1.6rem)` | |
 | `h4` | display | `1.1rem` | |
-| drop cap | display | `4.2rem` | `line-height: 0.85`, colour `--blueprint` |
-| logo | display | `1.6rem` | uppercase, `letter-spacing: 0.04em` |
-| code, kbd, samp | mono | inherits | |
+| drop cap | display | `4.2rem` | `line-height: 0.85`, color `--blueprint` |
+| logo | display | `1.6rem` | MAYSŪSCULAS, `letter-spacing: 0.04em` |
+| code, kbd, samp | mono | hereda | |
 
-All headings `h1` to `h4` share these values:
+Todos los encabezados `h1` a `h4` comparten estos valores:
 
 ```css
 font-family: var(--font-display);
@@ -55,26 +61,32 @@ color: var(--blueprint);
 overflow-wrap: break-word;
 ```
 
-## Label styles
+## Estilos de etiqueta
 
-Labels are mono, uppercase, and tracked. Use one of these classes and do not invent a new size.
+Las etiquetas son mono, en MAYSŪSCULAS y con tracking. Usa una de estas clases y
+no inventes un tamaño nuevo.
 
-| Class | Size | Weight | Letter spacing | Colour |
+| Clase | Tamaño | Peso | Interletraje | Color |
 |---|---|---|---|---|
 | `.label` | `0.72rem` | 500 | `0.12em` | `--ink-soft` |
 | `.fig-label` | `0.7rem` | 500 | `0.16em` | `--blueprint` |
-| widget head (`.lf-head`) | `0.68rem` | inherits | `0.16em` | `--ink-soft`, with the name in `--blueprint` |
-| widget control label | `0.7rem` | inherits | `0.08em` | `--ink-soft`, with the value in `--blueprint` |
-| card meta | `0.64rem` | inherits | `0.1em` | `--ink-mute` |
-| card foot | `0.68rem` | inherits | `0.08em` | `--blueprint` |
-| footer text and links | `0.78rem` | inherits | `0.06em` | `--ink-mute` or `--ink-soft` |
+| widget head (`.lf-head`) | `0.68rem` | hereda | `0.16em` | `--ink-soft`, con el nombre en `--blueprint` |
+| widget control label | `0.7rem` | hereda | `0.08em` | `--ink-soft`, con el valor en `--blueprint` |
+| card meta | `0.64rem` | hereda | `0.1em` | `--ink-mute` |
+| card foot | `0.68rem` | hereda | `0.08em` | `--blueprint` |
+| footer text and links | `0.78rem` | hereda | `0.06em` | `--ink-mute` o `--ink-soft` |
 | part number in a modal | `0.78rem` | 500 | `0.16em` | `--blueprint` |
 
-Numbers that change, such as counts, values, and percentages, use `font-variant-numeric: tabular-nums`.
+Los números que cambian, como recuentos, valores y porcentajes, usan
+`font-variant-numeric: tabular-nums`.
 
-## Figure text
+## Texto de figura
 
-- Figure text is mono, or serif with the `m-serif` class. The minimum is 11 units in a 640-unit-wide viewBox. On screen this is 11px. In print it is about 8pt.
-- Wide hero figures at 1200 units use 11 units for the FIG_ label and 10 units for the footer line.
-- Use one `<text>` element per line. Do not position `<tspan>` children.
-- Shorten a label that does not fit, or move it outside with a leader line. Never shrink it below the minimum and never add an ellipsis.
+- El texto de figura es mono, o serif con la clase `m-serif`. El mínimo es de
+  11 unidades en un viewBox de 640 unidades de ancho. En pantalla son 11px. En
+  impresión son unos 8pt.
+- Las figuras hero anchas de 1200 unidades usan 11 unidades para la etiqueta
+  FIG_ y 10 unidades para la línea de pie.
+- Usa un elemento `<text>` por línea. No posiciones hijos `<tspan>`.
+- Acorta una etiqueta que no quepa, o muévela fuera con una línea guía. Nunca
+  la encojas por debajo del mínimo ni añadas puntos suspensivos.

@@ -1,57 +1,57 @@
-# Accept idempotent completion receipts
+# Acepta confirmaciones de finalización sin duplicar resultados
 
-> Correct results from the wrong lease are still stale results.
+> Aunque la respuesta sea correcta, debes rechazarla si corresponde a una asignación que ya se sustituyó.
 
-**Type:** Build
-**Languages:** Go
-**Prerequisites:** Complete stages 1 through 2; understand their exported types and failure contracts.
-**Stage:** 3 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Requisitos previos:** completa las etapas 1 y 2; entiende sus tipos exportados y sus contratos de fallo.
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Accept one result for one lease. Implement `stage3.go` in your initialized workspace. The supplied CLI calls your implementation; it does not import the reference solution.
+Acepta un resultado para un préstamo. Implementa `stage3.go` en tu espacio de trabajo inicializado. La CLI provista llama a tu implementación; no importa la solución de referencia.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-A result is tied to shard, owner and version. Suppose old/v1 computed the right answer but new/v2 already completed the shard. Submitting old/v1 must fail before comparing result text. The worker's intelligence does not give it current write authority.
+Cada resultado corresponde a una partición, un proceso responsable y una versión. Supón que old/v1 calculó la respuesta correcta, pero new/v2 ya completó la partición. Rechaza el envío de old/v1 antes de comparar el texto. Acertar no da permiso para escribir el resultado.
 
-Before completion, require now < Until and a nonempty result of at most 1 MiB. After completion, the same owner, version and exact result can be delivered again successfully, even after the lease time has passed. It acknowledges the existing receipt; it does not reopen evaluation. Changing any result byte conflicts.
+Para aceptar el primer envío, exige now < Until y un resultado no vacío de hasta 1 MiB. Si el mismo proceso reenvía la misma versión y un resultado idéntico, confirma la recepción incluso si el plazo ya venció. La evaluación permanece cerrada. Si cambia un solo byte, hay un conflicto.
 
-The CLI evaluates the supplied recorded response against expected text after lowercasing and collapsing whitespace. `GET` and ` get ` match; `no` and `yes` do not. Each shard receipt stores ordered case IDs, correctness flags and the actual worker PID. The coordinator verifies the receipt's coverage and counts before writing it into the persisted Lease.Result.
+La interfaz de línea de comandos compara la respuesta registrada con la esperada después de convertirlas a minúsculas y normalizar los espacios. `GET` y ` get ` coinciden; `no` y `yes` no. El comprobante de cada partición incluye los identificadores de caso ordenados, los indicadores de acierto y el PID real del proceso. El coordinador verifica la cobertura y los recuentos antes de guardar el comprobante en Lease.Result.
 
-This is a narrow exact-match evaluator. It cannot grade paraphrases, citation support or model reasoning. Replace the evaluator only after defining a stable scoring version and including that version in the run identity.
+Este es un evaluador estrecho de coincidencia exacta. No puede calificar paráfrasis, respaldo de citas ni razonamiento del modelo. Reemplaza el evaluador solo después de definir una versión de puntuación estable e incluir esa versión en la identidad de la ejecución.
 
 ```figure
 pj-distributed-eval-farm-3
 ```
 
-## Your contract
+## Tu contrato
 
 ```go
 func Submit(l *Lease, worker string, version int, now int64, result string) error
 ```
 
-Keep the public signature and errors in `types.go`. Rejected calls must preserve the caller's prior state. Read [the project API](../../../API.md) for the final artifact's file and process boundaries.
+Conserva la firma pública y los errores en `types.go`. Las llamadas rechazadas deben preservar el estado previo del llamador. Lee [la API del proyecto](../../../API.md) para conocer los límites de archivos y procesos del artefacto final.
 
-## Implementation hint
+## Pista de implementación
 
-Check owner and version first. Then handle an already completed result. Apply the expiry condition only to a first completion; this ordering permits identical receipt redelivery.
+Comprueba primero el titular y la versión. Después, comprueba si ya se aceptó el resultado. Verifica el vencimiento solo en el primer envío para permitir que se reenvíen comprobantes idénticos.
 
-## Verify your work
+## Comprueba tu trabajo
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py distributed-eval-farm --stage 3 --path /tmp/distributed-eval-farm-work --strict
 ```
 
-The grader exercises your selected workspace, including the earlier stages. Its reference mode is a separate instructor check and does not earn learner completion.
+El evaluador ejercita tu espacio de trabajo seleccionado, incluidas las etapas anteriores. Su modo de referencia es una comprobación separada del instructor y no otorga la finalización del aprendiz.
 
-## Investigate a failure
+## Investiga un fallo
 
-Complete at 109, redeliver at 200 with identical data, then change one result byte. Predict all three outcomes. Try an old owner with identical data and explain why it still fails.
+Envía el resultado a los 109 ms, repítelo a los 200 ms sin cambiar los datos y luego modifica un byte. Predice qué ocurrirá en cada caso. Repite el envío con el titular anterior y los datos originales. ¿Por qué sigue fallando?
 
-## Sources and limits
+## Fuentes y limitaciones
 
-Study the standard-library [os package](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) and [Go pipelines guide](https://go.dev/blog/pipelines) as needed. These exercises and samples are original. Process recovery is demonstrated on one host; the README names the filesystem and evaluation limits you must preserve when adapting the artifact.
+Estudia según el caso el [paquete os](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) y la [guía de pipelines de Go](https://go.dev/blog/pipelines) de la biblioteca estándar. Estos ejercicios y muestras son originales. La recuperación de procesos se demuestra en un solo host; el README nombra los límites de sistema de archivos y de evaluación que debes conservar al adaptar el artefacto.

@@ -6,8 +6,8 @@
       "stage": "pre",
       "question": "Antes de que un cliente se haya autenticado nunca a un servidor MCP concreto, ¿cuál es el primer indicio de que el servidor exige autorización?",
       "options": [
-        "El resultado tools/list del servidor omite en silencio todas las tools hasta que el login termina",
-        "Un tools/call recibe una respuesta HTTP 401 simple sin cuerpo JSON-RPC",
+        "El resultado tools/list del servidor omite en silencio todas las herramientas hasta que el login termina",
+        "Una solicitud tools/call recibe una respuesta HTTP 401 simple sin cuerpo JSON-RPC",
         "El servidor exige completar un initialize heredado antes de que se emita cualquier token",
         "El intento de conexión del cliente expira repetidamente hasta que se suministran credenciales"
       ],
@@ -43,12 +43,12 @@
       "question": "Los servidores MCP deben validar la audiencia de un bearer token entrante antes de aceptar una llamada. ¿Qué comprueba en realidad ese control?",
       "options": [
         "Que el token se emitió específicamente para la URI canónica de este propio servidor MCP",
-        "Que el token lleva todos los scopes que la tool pedida podría llegar a necesitar",
+        "Que el token lleva todos los scopes que la herramienta pedida podría llegar a necesitar",
         "Que el token no ha expirado desde que el authorization server lo emitió",
         "Que el token lo emitió un authorization server que el cliente ya usó antes"
       ],
       "correct": 0,
-      "explanation": "La validación de audiencia confirma que el token nombra la URI de resource canónica de este servidor, por eso un token bien formado emitido para otro servidor debe rechazarse igualmente."
+      "explanation": "La validación de audiencia confirma que el token nombra la URI de recurso canónica de este servidor, por eso un token bien formado emitido para otro servidor debe rechazarse igualmente."
     },
     {
       "stage": "post",
@@ -64,7 +64,7 @@
     },
     {
       "stage": "post",
-      "question": "Un resource server recibe un token bien formado y no expirado, pero emitido con una audiencia que nombra a otro servidor MCP. ¿Qué debe hacer?",
+      "question": "Un recurso server recibe un token bien formado y no expirado, pero emitido con una audiencia que nombra a otro servidor MCP. ¿Qué debe hacer?",
       "options": [
         "Aceptar la llamada, porque un token bien formado de un authorization server conocido es confiable",
         "Reenviar el token al servidor destinado y hacer proxy de la respuesta de vuelta al llamador",
@@ -72,7 +72,7 @@
         "Rechazar la llamada con 403 Forbidden, porque al token le falta un scope obligatorio"
       ],
       "correct": 2,
-      "explanation": "Un token cuya audiencia nombra a otro servidor es inválido para este con independencia de su firma o caducidad, así que el servidor lo rechaza con 401 y no con un 403 de scope."
+      "explanation": "Un token cuya audiencia nombra a otro servidor es inválido para este con independencia de su firma o caducidad, así que el servidor lo rechaza con 401 y no con un 403 de alcance."
     }
   ]
 }

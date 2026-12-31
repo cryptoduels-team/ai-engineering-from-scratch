@@ -31,11 +31,11 @@ El documento necesita nueve secciones, y seis puntos bloquean una revisión porq
 | Problema | Qué se predice, qué decisión lo usa, por qué las reglas no bastan | La decisión |
 | Métricas | Métricas offline, online, de negocio y de guardrail | La métrica de negocio |
 | Líneas base | Líneas base trivial, heurística y del sistema actual | Una heurística o línea base actual |
-| Datos | Fuente de etiquetas, retraso, disponibilidad de features en tiempo de predicción | Sin filtración |
+| Datos | Fuente de etiquetas, retraso, disponibilidad de características en tiempo de predicción | Sin filtración |
 | Presupuestos y serving | Latencia, QPS de pico, costo, staleness, y el modo que encaja | Ninguno |
 | Rollout | Shadow, canary, A/B y el rollback | Shadow o canary más rollback |
 | Loops de feedback | Cómo las decisiones del modelo alteran sus futuros datos de entrenamiento | Ninguno |
-| Modos de falla | La acción por defecto para cada falla | Un default para cada falla |
+| Modos de falla | La acción por defecto para cada falla | Un valor predeterminado para cada falla |
 | Monitoreo | Qué se vigila después del lanzamiento | Ninguno |
 
 ### Puntuación
@@ -48,10 +48,10 @@ Este chequeo reutiliza el modelo de costos. Lee los números de carga del docume
 
 ### Qué le digo al equipo
 
-1. Bloqueos primero: nombra la acción que inicia cada puntaje; agrega la regla que usa hoy el equipo de fraude como línea base heurística y fija el lift mínimo; agrega etapas shadow y canary con un rollback de configuración; escribe un default para un timeout, un feature faltante, una tarjeta nueva y un cambio súbito de puntaje.
+1. Bloqueos primero: nombra la acción que inicia cada puntaje; agrega la regla que usa hoy el equipo de fraude como línea base heurística y fija el lift mínimo; agrega etapas shadow y canary con un rollback de configuración; escribe un valor predeterminado para un tiempo de espera, un feature faltante, una tarjeta nueva y un cambio súbito de puntaje.
 2. Luego la sección de serving: cambia a online, da los presupuestos, precialo.
 3. Luego la métrica: el AUC promedia umbrales que nadie usa; reporta precisión y recall en los umbrales de aprobar, revisar y bloquear, y nombra la métrica de negocio y los guardrails.
-4. Al final el loop de feedback y el monitoreo, que no bloquean pero decidirán el segundo trimestre.
+4. Al final el bucle de feedback y el monitoreo, que no bloquean pero decidirán el segundo trimestre.
 
 ### Por qué la revisión ocurre antes del entrenamiento
 
@@ -62,7 +62,7 @@ Cada falla en la historia de churn al inicio de la lección de diseño ocurrió 
 - **Nivel 3:** El equipo dice que la línea base de la mayoría basta porque puntúa cero en F1. ¿Por qué es la línea base equivocada? Esperado: es la trivial y usualmente débil; la heurística o el sistema actual es el competidor real y contra el que se mide el lift.
 - **Nivel 4:** ¿Por qué el chequeo de ajuste de serving pertenece a una revisión de documento y no a pruebas de carga? Esperado: es aritmética sobre presupuestos y precios enunciados, así que atrapa un diseño inviable antes de que exista una línea de código de serving.
 - **Nivel 4:** El documento propone un modo de serving híbrido. ¿Qué hace el verificador y qué haces tú? Esperado: el modelo de costos de la lección no tiene plan híbrido, así que el chequeo falla hasta que se agregue un plan híbrido; pídele al equipo que precie las partes batch y online y agregue el plan.
-- **Nivel 4:** ¿Cuál es la única sección no bloqueante que aun te negarías a saltar para un sistema de fraude? Esperado: los loops de feedback, porque los pagos bloqueados nunca reciben etiqueta y el modelo deriva hacia sus propias decisiones sin una muestra limpia.
+- **Nivel 4:** ¿Cuál es la única sección no bloqueante que aun te negarías a saltar para un sistema de fraude? Esperado: los bucles de feedback, porque los pagos bloqueados nunca reciben etiqueta y el modelo deriva hacia sus propias decisiones sin una muestra limpia.
 
 ## Respuestas equivocadas
 

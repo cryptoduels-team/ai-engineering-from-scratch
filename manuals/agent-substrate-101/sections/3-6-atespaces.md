@@ -65,7 +65,7 @@ Tres reglas se siguen del código y la documentación.
 - Un actor puede agregar su propio selector. El scheduler aplica ambos selectores juntos, así que el selector del actor solo estrecha la elección. Un cambio toma efecto en el siguiente resume {{code}}.
 - Un template sin selector puede correr en todos los pools {{docs}}.
 
-Así que el namespace de un pool no es una cerca. Un template en cualquier atespace puede nombrar las etiquetas de cualquier pool, y el RBAC de Kubernetes sobre ese namespace no lo detiene {{code}}. Ningún documento en v1.0.0 declara esta regla. Se sigue del código, y nuestro run de abajo lo confirma.
+Así que el namespace de un pool no es una cerca. Un template en cualquier atespace puede nombrar las etiquetas de cualquier pool, y el RBAC de Kubernetes sobre ese namespace no lo detiene {{code}}. Ningún documento en v1.0.0 declara esta regla. Se sigue del código, y nuestra ejecución de abajo lo confirma.
 
 Lo ejecutamos. Creamos un atespace `xa` y ningún namespace de Kubernetes con ese nombre. Un template en `xa` seleccionó `workload: vpool`, la etiqueta de un pool en el namespace `lab-v`.
 
@@ -131,7 +131,7 @@ note: Cuatro líneas del texto de ayuda que imprimió el comando.
 
 Cada nombre en la API de Substrate es una etiqueta DNS: letras minúsculas, dígitos, y guiones, máximo 63 caracteres {{code}}. Un nombre se fija en el momento de la creación.
 
-| Qué | Forma | Ejemplo de nuestros runs |
+| Qué | Forma | Ejemplo de nuestras ejecuciones |
 |---|---|---|
 | Dirección del actor | `<atespace>/<name>` | `ate-demo-counter/my-counter-1` |
 | Referencia de template | `<atespace>/<name>` | `lab-c/ballast-200` |
@@ -140,7 +140,7 @@ Cada nombre en la API de Substrate es una etiqueta DNS: letras minúsculas, díg
 | Nombre del golden tag | el uid del template | `b9f97b82-b187-419d-8789-6c8c7b8a6c8c` |
 | actor de kagent | `session-<session id>` | `session-01a1cf43-d760-747a-b907-5e0640126e4e` |
 
-La dirección del actor es la forma que más leerás. Los textos de error la usan, `kubectl ate` toma sus dos mitades como `-a` y el nombre, y el router la lee de un header de petición. [La sección 6.1](#s-the-router-and-ingress) cubre ese header.
+La dirección del actor es la forma que más leerás. Los textos de error la usan. `kubectl ate` toma sus dos mitades como `-a` y el nombre, y el router la lee de un header de petición. [La sección 6.1](#s-the-router-and-ingress) cubre ese header.
 
 El uid importa cuando eliminas un actor y lo creas de nuevo con el mismo nombre. El actor nuevo recibe un uid nuevo. Las rutas de snapshot usan el uid, así que el actor nuevo no puede restaurarse desde el estado del viejo {{docs}}.
 
@@ -171,7 +171,7 @@ Vimos tres detalles que el layout no te dice.
 - kagent fija una ubicación para cada template, y sus URIs empiezan con `s3://ate-snapshots/kagent/`. Ese campo es una feature de preview en el proyecto upstream {{docs}}.
 - La última parte de una URI golden es el uid del tag. No es el nombre del tag, que es el uid del template.
 
-El atespace está en el path por una razón. Un object store puede otorgar acceso por prefijo de path, así que puedes darle a un equipo acceso de lectura a los snapshots de un atespace {{docs}}. No probamos un grant así.
+El atespace está en el path por una razón. Un object store puede otorgar acceso por prefijo de path, así que puedes dar a un equipo lectura de los snapshots de un atespace {{docs}}. No probamos un grant así.
 
 Nuestra posición: usa un nombre para el atespace y el namespace cuando un equipo posee ambos, como hacen los demos. Luego trata las etiquetas de tus pools como colocación, y no como una cerca. Cualquier atespace puede nombrarlas, y no encontramos ningún ajuste en v1.0.0 que limite un pool a un atespace. Elige las etiquetas con propósito, y comprueba qué templates las nombran.
 

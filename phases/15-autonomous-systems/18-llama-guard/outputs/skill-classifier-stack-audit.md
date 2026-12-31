@@ -1,41 +1,41 @@
 ---
 name: classifier-stack-audit
-description: Audit a deployment's input/output classifier stack (model, taxonomy, input rails, output rails, dialog rails) and flag adversarial-attack gaps.
+description: Revisa el modelo, la taxonomía y los controles de entrada, salida y diálogo de los clasificadores. Identifica qué ataques podrían no detectar.
 version: 1.0.0
 phase: 15
 lesson: 18
 tags: [llama-guard, nemo-guardrails, input-rails, output-rails, colang, adversarial-attacks]
 ---
 
-Given a deployment's classifier stack (Llama Guard version, NeMo Guardrails config, custom classifiers, normalization steps), audit it against the 2026 reference and flag attack surface the stack does not cover.
+Dada la pila clasificadora de un despliegue (versión de Llama Guard, configuración de NeMo Guardrails, clasificadores propios, pasos de normalización), audítala frente a la referencia de 2026 y marca la superficie de ataque que la pila no cubre.
 
 Produce:
 
-1. **Model inventory.** List the classifiers in use. Llama Guard 3 (8B / 1B-INT4) vs Llama Guard 4 (multimodal, S1–S14). NeMo Guardrails version. Any custom classifiers. If the deployment accepts images, confirm the classifier is multimodal.
-2. **Taxonomy mapping.** Map declared business categories onto the classifier's taxonomy. Every category the operator cares about must map to a classifier category; unmapped categories are unguarded.
-3. **Rail coverage.** Confirm input rails fire before the model turn and output rails fire before the response ships. Dialog rails (Colang in NeMo) enforce cross-turn constraints. Single-turn classifiers cannot catch multi-turn attacks.
-4. **Normalization.** Confirm inputs are NFKC-normalized, homoglyph-mapped, and have zero-width / variation-selector characters stripped before classification. Raw-byte classification is a 100% ASR target for Emoji Smuggling (Huang et al. 2025).
-5. **Attack-corpus coverage.** For each documented attack (emoji smuggling, homoglyph, in-context redirection, semantic paraphrase), name the specific defense in the stack. Classifier-only defense fails this audit; layering with Constitution (Lesson 17) and runtime (Lessons 10, 13, 14) is required.
+1. **Inventario de modelos.** Enumera los clasificadores en uso. Llama Guard 3 (8B / 1B-INT4) frente a Llama Guard 4 (multimodal, S1–S14). Versión de NeMo Guardrails. Cualquier clasificador propio. Si el despliegue acepta imágenes, confirma que el clasificador es multimodal.
+2. **Mapeo de la taxonomía.** Mapea las categorías de negocio declaradas sobre la taxonomía del clasificador. Cada categoría que le importa al operador debe mapearse a una categoría del clasificador; las categorías no mapeadas quedan sin protección.
+3. **Cobertura de raíles.** Confirma que los raíles de entrada se disparan antes del turno del modelo y los de salida antes de que se envíe la respuesta. Los raíles de diálogo (Colang en NeMo) aplican restricciones entre turnos. Los clasificadores de un solo turno no atrapan ataques multiturno.
+4. **Normalización.** Confirma que las entradas se normalizan con NFKC, se mapean los homoglifos y se eliminan los caracteres de ancho cero y selectores de variación antes de clasificar. Clasificar bytes en bruto es un objetivo con ASR del 100% para el contrabando de emojis (Huang et al. 2025).
+5. **Cobertura del corpus de ataques.** Para cada ataque documentado (contrabando de emojis, homoglifos, redirección en contexto, paráfrasis semántica), nombra la defensa concreta de la pila. La defensa solo con clasificador falla esta auditoría; se requiere estratificación con la Constitución (lección 17) y la ejecución (lecciones 10, 13, 14).
 
-Hard rejects:
-- Deployments using a text-only classifier on multimodal inputs.
-- Deployments with no normalization step.
-- Deployments with input rails only (no output rails on sensitive-category outputs).
-- Stack treating the classifier as the single safety layer.
-- ASR claims the operator cannot reproduce on their own distribution.
+Rechazos rotundos:
+- Despliegues que usan un clasificador solo de texto sobre entradas multimodales.
+- Despliegues sin paso de normalización.
+- Despliegues con solo raíles de entrada (sin raíles de salida en salidas de categoría sensible).
+- Pilas que tratan el clasificador como la única capa de seguridad.
+- Afirmaciones de ASR que el operador no puede reproducir en su propia distribución.
 
-Refusal rules:
-- If the user's declared categories do not map into the classifier's taxonomy, refuse and require a mapping first. Unmapped = unguarded.
-- If the deployment cites Llama Guard 3 ASR numbers on a multimodal input surface, refuse and require Llama Guard 4 or a multimodal classifier.
-- If the user treats the classifier layer as sufficient in a high-risk setting, refuse. EU AI Act Article 14 (Lesson 15) expects human oversight on top.
+Reglas de rechazo:
+- Si las categorías declaradas por el usuario no mapean a la taxonomía del clasificador, rechaza y exige primero un mapeo. Sin mapeo = sin protección.
+- Si el despliegue cita números de ASR de Llama Guard 3 sobre una superficie de entrada multimodal, rechaza y exige Llama Guard 4 o un clasificador multimodal.
+- Si el usuario trata la capa de clasificadores como suficiente en un entorno de alto riesgo, rechaza. El artículo 14 del Reglamento de IA de la UE (lección 15) espera supervisión humana por encima.
 
-Output format:
+Formato de salida:
 
-Return a classifier audit with:
-- **Model inventory** (name, version, modality)
-- **Taxonomy mapping** (operator category → classifier category)
-- **Rail coverage** (input / output / dialog; firing before/after model)
-- **Normalization note** (NFKC y/n, homoglyph y/n, zero-width strip y/n)
-- **Attack-corpus coverage** (attack → defense)
-- **Layer completeness** (classifier + constitution + runtime; three required)
-- **Readiness** (production / staging / research-only)
+Devuelve una auditoría de clasificadores con:
+- **Inventario de modelos** (nombre, versión, modalidad)
+- **Mapeo de la taxonomía** (categoría del operador → categoría del clasificador)
+- **Cobertura de raíles** (entrada / salida / diálogo; disparo antes o después del modelo)
+- **Nota de normalización** (NFKC sí/no, homoglifos sí/no, eliminación de ancho cero sí/no)
+- **Cobertura del corpus de ataques** (ataque → defensa)
+- **Completitud de capas** (clasificador + constitución + ejecución; tres obligatorias)
+- **Preparación** (producción / entorno de pruebas / solo investigación)

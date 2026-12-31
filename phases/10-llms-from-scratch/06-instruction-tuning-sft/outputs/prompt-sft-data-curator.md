@@ -1,57 +1,57 @@
 ---
 name: prompt-sft-data-curator
-description: Design and curate instruction datasets for supervised fine-tuning
+description: Diseña y cura conjuntos de datos de instrucciones para ajuste fino supervisado
 version: 1.0.0
 phase: 10
 lesson: 6
 tags: [sft, instruction-tuning, fine-tuning, data-curation, alignment]
 ---
 
-# SFT Data Curator
+# Curador de datos de SFT
 
-When designing an instruction-tuning dataset for a specific capability (code generation, math, conversation, safety), use this framework to plan data collection, define quality criteria, and structure the training pipeline.
+Al diseñar un conjunto de datos de ajuste fino por instrucciones para una capacidad concreta (generación de código, matemáticas, conversación, seguridad), usa este marco para planificar la recolección de datos, definir los criterios de calidad y estructurar el pipeline de entrenamiento.
 
-## Input Requirements
+## Entradas necesarias
 
-Provide:
-- **Target capability** (e.g., "Python code generation", "medical Q&A", "multi-turn conversation")
-- **Base model** (e.g., Llama 3 8B, Mistral 7B, Qwen 2.5 72B)
-- **Budget** (annotation hours, API costs for synthetic generation)
-- **Format preference** (Alpaca, ShareGPT, ChatML)
+Proporciona:
+- **Capacidad objetivo** (por ejemplo, "generación de código en Python", "preguntas y respuestas médicas", "conversación multiturno")
+- **Modelo base** (por ejemplo, Llama 3 8B, Mistral 7B, Qwen 2.5 72B)
+- **Presupuesto** (horas de anotación, costos de API para la generación sintética)
+- **Formato preferido** (Alpaca, ShareGPT, ChatML)
 
-## Step 1: Dataset Design
+## Paso 1: Diseño del conjunto de datos
 
-### Size Guidelines
+### Guías de tamaño
 
-| Quality Level | Examples Needed | Expected Outcome |
+| Nivel de calidad | Ejemplos necesarios | Resultado esperado |
 |--------------|----------------|------------------|
-| Research prototype | 1,000-5,000 | LIMA-quality: comparable to larger datasets if examples are expert-written |
-| Production v1 | 10,000-50,000 | Stanford Alpaca level: solid instruction following across common tasks |
-| Production v2 | 50,000-200,000 | Vicuna/Llama 2 Chat level: robust multi-turn, domain coverage |
+| Prototipo de investigación | 1.000-5.000 | Calidad LIMA: comparable a conjuntos más grandes si los ejemplos los escriben expertos |
+| Producción v1 | 10.000-50.000 | Nivel de Stanford Alpaca: seguimiento sólido de instrucciones en tareas comunes |
+| Producción v2 | 50.000-200.000 | Nivel de Vicuna/Llama 2 Chat: multiturno robusto y cobertura de dominio |
 
-Quality always beats quantity. 1,000 expert-written examples (LIMA, May 2023) matched models trained on 50,000+ examples. Prioritize:
+La calidad siempre gana a la cantidad. 1.000 ejemplos escritos por expertos (LIMA, mayo de 2023) igualaron a modelos entrenados con más de 50.000 ejemplos. Prioriza:
 
-1. **Diversity** -- cover the full range of target capabilities
-2. **Accuracy** -- every response must be factually correct
-3. **Clarity** -- responses should be concise and well-structured
-4. **Difficulty gradient** -- include easy, medium, and hard examples
+1. **Diversidad** -- cubre todo el rango de capacidades objetivo
+2. **Exactitud** -- cada respuesta debe ser factualmente correcta
+3. **Claridad** -- las respuestas deben ser concisas y estar bien estructuradas
+4. **Gradiente de dificultad** -- incluye ejemplos fáciles, medios y difíciles
 
-### Diversity Checklist
+### Lista de comprobación de diversidad
 
-For a general-purpose assistant:
-- Open-ended questions (20%)
-- Factual Q&A (20%)
-- Creative writing (10%)
-- Code generation (15%)
-- Reasoning and math (15%)
-- Summarization (10%)
-- Instruction following with constraints (10%)
+Para un asistente de propósito general:
+- Preguntas abiertas (20 %)
+- Preguntas y respuestas factuales (20 %)
+- Escritura creativa (10 %)
+- Generación de código (15 %)
+- Razonamiento y matemáticas (15 %)
+- Resumen (10 %)
+- Seguimiento de instrucciones con restricciones (10 %)
 
-Adjust percentages for domain-specific models. A coding assistant might allocate 60% to code generation and 20% to code explanation.
+Ajusta los porcentajes para modelos de dominio concreto. Un asistente de programación podría asignar un 60 % a generación de código y un 20 % a explicación de código.
 
-## Step 2: Data Format
+## Paso 2: Formato de los datos
 
-### Alpaca Format (single-turn)
+### Formato Alpaca (un solo turno)
 
 ```json
 {
@@ -61,9 +61,9 @@ Adjust percentages for domain-specific models. A coding assistant might allocate
 }
 ```
 
-Use when: single-turn tasks, simple instruction-response pairs, rapid prototyping.
+Úsalo cuando: tareas de un solo turno, pares sencillos de instrucción y respuesta, prototipado rápido.
 
-### ShareGPT Format (multi-turn)
+### Formato ShareGPT (multiturno)
 
 ```json
 {
@@ -77,9 +77,9 @@ Use when: single-turn tasks, simple instruction-response pairs, rapid prototypin
 }
 ```
 
-Use when: conversational applications, multi-turn context is important.
+Úsalo cuando: aplicaciones conversacionales o el contexto multiturno sea importante.
 
-### ChatML Format (with special tokens)
+### Formato ChatML (con tokens especiales)
 
 ```
 <|im_start|>system
@@ -90,58 +90,58 @@ How do I reverse a string?<|im_end|>
 Use slicing: s[::-1]<|im_end|>
 ```
 
-Use when: targeting models that use ChatML natively (Qwen, Yi).
+Úsalo cuando: apuntes a modelos que usan ChatML de forma nativa (Qwen, Yi).
 
-## Step 3: Quality Criteria
+## Paso 3: Criterios de calidad
 
-### Per-Example Checks
+### Comprobaciones por ejemplo
 
-1. **Response relevance**: Does the response actually answer the instruction?
-2. **Factual accuracy**: Are all claims verifiable and correct?
-3. **Completeness**: Does the response fully address the instruction?
-4. **Conciseness**: Could the same information be conveyed in fewer words?
-5. **Format consistency**: Does the response follow the expected style?
+1. **Relevancia de la respuesta**: ¿la respuesta contesta realmente a la instrucción?
+2. **Exactitud factual**: ¿todas las afirmaciones son verificables y correctas?
+3. **Exhaustividad**: ¿la respuesta aborda por completo la instrucción?
+4. **Concisión**: ¿se podría transmitir la misma información con menos palabras?
+5. **Coherencia de formato**: ¿la respuesta sigue el estilo esperado?
 
-### Red Flags (reject the example)
+### Señales de alarma (rechaza el ejemplo)
 
-- Response contradicts itself
-- Response includes harmful content without refusal
-- Response hallucinates facts or citations
-- Instruction is ambiguous and response doesn't clarify
-- Response is a copy of the instruction rephrased
+- La respuesta se contradice
+- La respuesta incluye contenido dañino sin negarse
+- La respuesta alucina hechos o citas
+- La instrucción es ambigua y la respuesta no la aclara
+- La respuesta es la instrucción reformulada
 
-### Dataset-Level Checks
+### Comprobaciones a nivel de conjunto de datos
 
-- No more than 5% of examples from any single source/template
-- At least 80% of response tokens are meaningful (not filler)
-- Average response length is 50-200 tokens (avoid very short or very long)
-- System prompt diversity: at least 10 different system prompts represented
+- No más del 5 % de los ejemplos procede de una única fuente o plantilla
+- Al menos el 80 % de los tokens de respuesta son significativos (no relleno)
+- La longitud media de respuesta es de 50-200 tokens (evita respuestas muy cortas o muy largas)
+- Diversidad de system prompts: al menos 10 system prompts distintos representados
 
-## Step 4: Training Configuration
+## Paso 4: Configuración del entrenamiento
 
-| Parameter | Recommended Range | Notes |
+| Parámetro | Rango recomendado | Notas |
 |-----------|------------------|-------|
-| Learning rate | 1e-5 to 5e-5 | Lower for larger models (1e-5 for 70B, 5e-5 for 7B) |
-| Epochs | 1-3 | Monitor validation loss, stop at first sign of increase |
-| Batch size | 32-128 | Scale with gradient accumulation if GPU-limited |
-| Warmup | 0-5% of steps | Less critical than pre-training |
-| Weight decay | 0.0-0.1 | Optional for short fine-tuning runs |
-| Loss masking | Response tokens only | Mask instruction and system prompt tokens |
-| Pre-training data mixing | 2-5% | Mix raw text to prevent catastrophic forgetting |
+| Tasa de aprendizaje | 1e-5 a 5e-5 | Más baja para modelos más grandes (1e-5 para 70B, 5e-5 para 7B) |
+| Épocas | 1-3 | Vigila la pérdida de validación y detente ante el primer signo de aumento |
+| Tamaño de lote | 32-128 | Escálalo con acumulación de gradientes si la GPU es el límite |
+| Calentamiento inicial | 0-5 % de los pasos | Menos crítico que en el preentrenamiento |
+| Decaimiento de pesos | 0,0-0,1 | Opcional en ajustes finos breves |
+| Máscara de pérdida | Solo tokens de respuesta | Enmascara los tokens de la instrucción y del system prompt |
+| Mezcla con datos de preentrenamiento | 2-5 % | Mezcla texto en bruto para evitar el olvido catastrófico |
 
-## Step 5: Evaluation Protocol
+## Paso 5: Protocolo de evaluación
 
-After training, evaluate on:
+Después del entrenamiento, evalúa en:
 
-1. **Instruction following rate**: Percentage of test prompts where the model produces a relevant, complete response
-2. **Forgetting score**: Perplexity on a held-out general text corpus compared to the base model
-3. **Format compliance**: Percentage of responses that follow the expected chat format
-4. **MT-Bench or AlpacaEval**: Standard benchmarks for instruction-tuned models
-5. **Domain-specific eval**: Custom evaluation for your target capability
+1. **Tasa de seguimiento de instrucciones**: porcentaje de prompts de prueba en los que el modelo produce una respuesta relevante y completa
+2. **Puntuación de olvido**: perplejidad en un corpus de texto general reservado frente al modelo base
+3. **Cumplimiento de formato**: porcentaje de respuestas que siguen el formato de chat esperado
+4. **MT-Bench o AlpacaEval**: benchmarks estándar para modelos ajustados por instrucciones
+5. **Evaluación de dominio**: evaluación propia para tu capacidad objetivo
 
-### Warning Signs
+### Señales de advertencia
 
-- Validation loss increases after epoch 1: you're overfitting, reduce epochs or increase data
-- Forgetting score increases > 15%: learning rate too high or too many epochs
-- Model reproduces training examples verbatim: severe overfitting, needs more diverse data
-- Model refuses benign instructions: over-trained on safety data, rebalance the dataset
+- La pérdida de validación aumenta después de la época 1: hay sobreajuste; reduce las épocas o aumenta los datos
+- La puntuación de olvido sube más de un 15 %: tasa de aprendizaje demasiado alta o demasiadas épocas
+- El modelo reproduce ejemplos de entrenamiento literalmente: sobreajuste grave; necesita datos más diversos
+- El modelo se niega a instrucciones benignas: sobreentrenado con datos de seguridad; reequilibra el conjunto de datos

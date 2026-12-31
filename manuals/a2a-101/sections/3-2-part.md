@@ -2,7 +2,7 @@
 
 > Cada pieza de contenido en A2A es un `Part` que guarda exactamente uno de `text`, `raw`, `url` o `data`, y su `mediaType` dice cómo leerlo.
 
-Tu planner le pide a `code-reviewer` que revise un diff. La petición lleva una instrucción y el diff como archivo, y la respuesta lleva hallazgos que el código del planner va a parsear. A2A transporta las tres en una sola forma de contenedor, el part, y etiqueta cada una con un media type.
+Tu planner le pide a `code-reviewer` que revise un diff. La petición lleva una instrucción y el diff como archivo. La respuesta lleva hallazgos que el código del planner va a parsear. A2A transporta las tres en una sola forma de contenedor, el part, y etiqueta cada una con un media type.
 
 Al terminar esta sección puedes construir los cuatro tipos de part y predecir si un agente los aceptará.
 
@@ -71,7 +71,7 @@ El único campo del cliente es `acceptedOutputModes`, y la regla sobre el agente
 
 **ContentTypeNotSupportedError:** el agente o la skill llamada no soporta un media type que den los parts del mensaje o que implique un artifact {{spec §3.3.2}}. Su código JSON-RPC es `-32005` {{spec §5.4}}, y [errores](#s-errors) da sus otras formas.
 
-En el kit, el planner envía a `code-reviewer` una captura de pantalla como un part `url` etiquetado `image/png`, y el agente rechaza antes de crear una tarea:
+En el kit, el planner envía a `code-reviewer` una captura de pantalla como un part `url` etiquetado `image/png`. El agente rechaza antes de crear una tarea:
 
 ```listing
 title: un media type que el agente no acepta
@@ -99,7 +99,7 @@ note: Intercambio 5, recortado al part que se envió y al error que volvió dent
         }
 ```
 
-Los servidores revisan de forma distinta, porque la especificación no le da ningún tipo default a un part sin etiqueta. El SDK revisa solo cuando el servidor activa la revisión, y entonces salta todo part sin `mediaType` {{sdk src/a2a/utils/input_mode_validator.py}}. El kit le da a un part así un tipo default y lo revisa contra los `defaultInputModes` de la card, como lista [el README del kit](manuals/a2a-101/capture/README.md). El mismo part sin etiqueta puede pasar un servidor y fallar en el otro.
+Los servidores revisan de forma distinta, porque la especificación no le da ningún tipo default a un part sin etiqueta. El SDK revisa solo cuando el servidor activa la revisión, y entonces salta todo part sin `mediaType` {{sdk src/a2a/utils/input_mode_validator.py}}. El kit le da a un part así un tipo default y lo revisa contra los `defaultInputModes` de la card. Es lo que lista [el README del kit](manuals/a2a-101/capture/README.md). El mismo part sin etiqueta puede pasar un servidor y fallar en el otro.
 
 Las reglas de seguridad piden a los agentes rechazar media types que no esperan {{spec §13.4}}. Un part `url` debe revisarse contra server-side request forgery {{spec §14.1.1}}, como explica [requisitos de seguridad](#s-security-requirements).
 

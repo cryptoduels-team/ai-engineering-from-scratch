@@ -32,7 +32,7 @@ Solución: la extensión LLM-Locust mueve la tokenización a procesos separados,
 
 ### La trampa de la uniformidad de prompts
 
-Todas las herramientas de prueba de carga conocidas te permiten configurar un solo prompt. En una prueba en bucle de 10.000 iteraciones se envía exactamente el mismo prompt cada vez. El servidor ve el mismo prefijo siempre — los aciertos de caché de prefijos se acercan al 100%, el throughput parece excelente.
+Todas las herramientas de prueba de carga conocidas te permiten configurar un solo prompt. En una prueba en bucle de 10.000 iteraciones se envía exactamente el mismo prompt cada vez. El servidor ve el mismo prefijo siempre — los aciertos de caché de prefijos se acercan al 100%, el rendimiento parece excelente.
 
 Solución: muestrear de una distribución de prompts. LLMPerf usa `--mean-input-tokens 500 --stddev-input-tokens 150` — longitudes diversas, contenido diverso.
 
@@ -112,7 +112,7 @@ Esta lección produce `outputs/skill-load-test-plan.md`. Dados un workload y un 
 | guidellm | "benchmark sintético" | Herramienta sintética a gran escala |
 | k6 Operator | "k6 en K8s" | k6 distribuido basado en CRDs |
 | Trampa del GIL | "sobrecarga del cliente Python" | El backlog de tokenización infla la latencia reportada |
-| Trampa de la uniformidad de prompts | "la mentira del prompt único" | El bucle con el mismoPrompt acierta en caché e infla el throughput |
+| Trampa de la uniformidad de prompts | "la mentira del prompt único" | El bucle con el mismoPrompt acierta en caché e infla el rendimiento |
 | Estado estable | "carga constante" | RPS plano durante N minutos |
 | Rampa | "subida lineal" | De 0 al objetivo durante un periodo dado |
 | Pico | "prueba de ráfaga" | Multiplicador repentino y luego reversión |

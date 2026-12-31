@@ -1,67 +1,67 @@
-# Export evidence you can point to
+# Exporta evidencia que puedas señalar
 
-> Render a portable gallery with exact region overlays and JSON results.
+> Renderiza una galería portable con superposiciones exactas de región y resultados JSON.
 
-**Type:** Build  
-**Language:** Python  
-**Stage:** 4 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Python  
+**Etapa:** 4 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-The final report should make a result inspectable in one glance. Embed the image and draw a rectangle above it. Convert pixel coordinates to percentages so the overlay remains aligned when the page is narrower than the source image. Keep the original pixel box in JSON for downstream tools.
+El informe final debe hacer que un resultado sea inspeccionable de un vistazo. Incrusta la imagen y dibuja un rectángulo encima. Convierte las coordenadas de píxeles en porcentajes para que la superposición siga alineada cuando la página sea más estrecha que la imagen de origen. Conserva la caja original en píxeles dentro del JSON para las herramientas posteriores.
 
 ```figure
 pj-visual-evidence-library-4
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-The seed sign is 600 pixels wide. A box beginning at x=45 starts at 7.5% of the displayed image width; a width of 510 becomes 85%. Resizing the browser changes the displayed pixels while preserving the same image region.
+El cartel de semillas mide 600 píxeles de ancho. Una caja que empieza en x=45 comienza en el 7,5 % del ancho mostrado de la imagen; un ancho de 510 pasa a ser el 85 %. Cambiar el tamaño del navegador cambia los píxeles mostrados pero conserva la misma región de la imagen.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Guarda el resultado esperado junto a tu implementación para poder distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `image_data(asset: dict) -> str`
 - `export_library(assets, query: str, out: Path) -> dict`
 
-Write index.html and evidence.json. Include query, method, matches and portable asset metadata, excluding resolved filesystem paths. Escape all textual fields. Embed image data so the HTML can travel alone. For SVG, allow only a small documented shape/text subset and strip unsupported attributes; reject unsupported elements such as scripts or foreignObject. Do not render extracted text as HTML.
+Escribe index.html y evidence.json. Incluye la consulta, el método, las coincidencias y metadatos portables del recurso, excluyendo las rutas de sistema de archivos resueltas. Escapa todos los campos de texto. Incrusta los datos de la imagen para que el HTML pueda viajar solo. Para SVG, admite solo un subconjunto pequeño y documentado de formas y texto, y elimina los atributos no admitidos; rechaza elementos no admitidos como scripts o foreignObject. No renderices el texto extraído como HTML.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Conserva el funcionamiento de las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje y deja la solución de referencia cerrada mientras recorres el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Use a positioned wrapper around an image with width:100% and an absolutely positioned overlay. Compare left=x/width and top=y/height separately. A test should decode the embedded SVG and verify event-handler attributes are absent.
+Usa un contenedor posicionado alrededor de una imagen con width:100% y una superposición con posición absoluta. Compara left=x/width y top=y/height por separado. Una prueba debe decodificar el SVG incrustado y verificar que los atributos de manejo de eventos no están presentes.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una vez desde la raíz del repositorio y luego ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py visual-evidence-library --init my-visual-evidence-library
 python3 scripts/project_test.py visual-evidence-library --stage 4 --path my-visual-evidence-library
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza deliberadamente un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado correcto exige ejecutar todas las pruebas seleccionadas; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Which information can a reader verify in the report, and which still depends on the input manifest? What breaks if a rectangle uses screen coordinates rather than source-image coordinates?
+¿Qué información puede verificar quien lee el informe y qué sigue dependiendo del manifiesto de entrada? ¿Qué se rompe si un rectángulo usa coordenadas de pantalla en lugar de coordenadas de la imagen de origen?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-A standalone HTML evidence gallery with highlighted rectangles and evidence.json for reuse. The offline core indexes provided OCR metadata; it does not read pixels or perform OCR. The included SVG signs and metadata were authored for this project. Query coverage is lexical overlap, not confidence that the image says something. Dimensions and supplied text remain human assertions.
+Una galería de evidencia HTML autónoma con rectángulos resaltados y evidence.json para reutilizar. El núcleo sin conexión indexa los metadatos OCR suministrados; no lee píxeles ni hace OCR. Los carteles SVG y sus metadatos incluidos se escribieron para este proyecto. La cobertura de la consulta es solapamiento léxico, no confianza en que la imagen diga algo. Las dimensiones y el texto suministrado siguen siendo afirmaciones humanas.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba con tus propias entradas:
 
 ```bash
 cd my-visual-evidence-library
 python3 main.py --manifest ./fixtures/manifest.json --query "return dry seeds" --out ./visual-output
 ```
 
-Add a query form that reads an embedded index locally. Keep model extraction outside the viewer so opening a saved report never initiates an upload.
+Añade un formulario de consulta que lea un índice incrustado en local. Mantén la extracción del modelo fuera del visor para que abrir un informe guardado nunca inicie una carga.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/xml.etree.elementtree.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://docs.python.org/3/library/xml.etree.elementtree.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas específicas del proyecto se enuncian arriba.

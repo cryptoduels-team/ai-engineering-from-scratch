@@ -18,7 +18,7 @@ const tracks = [
 module.exports = figure('fig-5-1d', {
   height: 330,
   title: 'Cuándo se envió y se vio cada token, en dos consumidores async v3',
-  desc: `Una línea de tiempo de una run de cada consumidor en el Mac, con ${live.tokens.length} tokens de Qwen3 4B. En el loop de texto, cada token se ve dentro de unos pocos milisegundos del envío, desde ${live.tokens[0][1]} ms hasta ${last(live)[1]} ms después de que empieza la run. En el loop que lee reasoning primero, el modelo envía desde ${batched.tokens[0][0]} ms hasta ${last(batched)[0]} ms, y el consumidor ve los ${batched.tokens.length} tokens en ${batched.tokens[0][1]} a ${last(batched)[1]} ms.`,
+  desc: `Una línea de tiempo de una ejecución de cada consumidor en el Mac, con ${live.tokens.length} tokens de Qwen3 4B. En el bucle de texto, cada token se ve dentro de unos pocos milisegundos del envío, desde ${live.tokens[0][1]} ms hasta ${last(live)[1]} ms después de que empieza la ejecución. En el bucle que lee reasoning primero, el modelo envía desde ${batched.tokens[0][0]} ms hasta ${last(batched)[0]} ms, y el consumidor ve los ${batched.tokens.length} tokens en ${batched.tokens[0][1]} a ${last(batched)[1]} ms.`,
 }, f => {
   const c = chart(f, { x: 214, y: 44, w: 396, h: 200, xDomain: [0, 4500], yDomain: [0, 4], xTicks: [0, 1000, 2000, 3000, 4000], xFormat: String, xLabel: 'milisegundos desde que empezó la run' });
   tracks.forEach(([run, column, label, hue, group], i) => {
@@ -30,6 +30,6 @@ module.exports = figure('fig-5-1d', {
   });
   const seen = batched.tokens[0][1];
   f.text(c.px(seen) - 8, c.py(0.5) + 4, `los ${batched.tokens.length} en ${Math.round(seen)} ms`, { size: 11, hue: 'rose', anchor: 'end', weight: 700, knock: true });
-  f.text(20, 298, `Cada tick es uno de los ${live.tokens.length} tokens de una run. Los ticks oliva son envíos de Qwen3 4B en Ollama.`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 314, 'Los otros son los momentos en que el consumidor vio un token. El loop inferior ve el texto al final.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 298, `Cada tick es uno de los ${live.tokens.length} tokens de una ejecución. Los ticks oliva son envíos de Qwen3 4B en Ollama.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 314, 'Los otros son los momentos en que el consumidor vio un token. El bucle inferior ve el texto al final.', { size: 11, serif: true, hue: 'ink-soft' });
 });

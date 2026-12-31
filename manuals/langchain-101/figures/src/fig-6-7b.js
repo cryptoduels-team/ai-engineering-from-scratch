@@ -16,13 +16,13 @@ const bottom = Math.max(left.bottom, right.bottom);
 
 module.exports = figure('fig-6-7b', {
   height: bottom + 44,
-  title: 'Un grafo parent, dibujado con y sin xray',
-  desc: `El grafo parent del ejemplo de subgraph, dibujado dos veces desde la salida draw_mermaid. get_graph() tiene ${a.nodes} nodos y muestra el subgraph como un nodo llamado inner. get_graph(xray=True) tiene ${b.nodes} nodos. Dibuja el subgraph como una caja llamada inner alrededor de sus nodos ${[...xray.clusters.get('inner')].join(' y ')}, y las aristas del parent van a inner:shout y salen de inner:ask_ok.`,
+  title: 'Un grafo padre, dibujado con y sin xray',
+  desc: `El grafo padre del ejemplo de subgrafo, dibujado dos veces desde la salida draw_mermaid. get_graph() tiene ${a.nodes} nodos y muestra el subgrafo como un nodo llamado inner. get_graph(xray=True) tiene ${b.nodes} nodos. Dibuja el subgrafo como una caja llamada inner alrededor de sus nodos ${[...xray.clusters.get('inner')].join(' y ')}, y las aristas del padre van a inner:shout y salen de inner:ask_ok.`,
 }, f => {
   f.kicker(20, 20, 'get_graph()');
   f.kicker(300, 20, 'get_graph(xray=True)');
   f.text(20, 40, `${a.nodes} nodos, inner es un nodo`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(300, 40, `${b.nodes} nodos, el subgraph abierto`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(300, 40, `${b.nodes} nodos, el subgrafo abierto`, { size: 11, serif: true, hue: 'ink-soft' });
   f.rule(280, 12, 280, bottom + 4, { dash: 'dotted' });
   gl.draw(f, left);
   gl.draw(f, right);

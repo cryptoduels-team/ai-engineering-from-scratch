@@ -30,11 +30,11 @@ Un pipeline es una secuencia ordenada de transformaciones de datos seguida de un
 
 ```mermaid
 flowchart LR
-    A[Raw Data] --> B[Impute Missing Values]
-    B --> C[Scale Numeric Features]
-    C --> D[Encode Categoricals]
-    D --> E[Train Model]
-    E --> F[Prediction]
+    A[Datos sin procesar] --> B[Imputar los valores ausentes]
+    B --> C[Escalar las características numéricas]
+    C --> D[Codificar las variables categóricas]
+    D --> E[Entrenar el modelo]
+    E --> F[Predicción]
 ```
 
 El pipeline garantiza:
@@ -224,13 +224,13 @@ def set_seed(seed=42):
 
 ```mermaid
 flowchart TD
-    A[Jupyter Notebook] --> B[Extract functions]
-    B --> C[Build Pipeline object]
-    C --> D[Add config file for hyperparameters]
-    D --> E[Add experiment tracking]
-    E --> F[Add data validation]
-    F --> G[Add tests]
-    G --> H[Package for deployment]
+    A[Cuaderno de Jupyter] --> B[Extraer funciones]
+    B --> C[Crear el objeto Pipeline]
+    C --> D[Añadir un archivo de configuración<br/>para los hiperparámetros]
+    D --> E[Registrar los experimentos]
+    E --> F[Incorporar la validación de datos]
+    F --> G[Añadir pruebas]
+    G --> H[Empaquetar para el despliegue]
 
     style A fill:#fdd,stroke:#333
     style H fill:#dfd,stroke:#333

@@ -15,7 +15,7 @@ Cada tabla da el flag literal y el valor por defecto que fija el código en v1.0
 | `--namespace` | `ate-system` | El namespace del control plane. | [2.4](#s-what-the-install-created) |
 | `--credential-provider` | ninguno, obligatorio | Un objeto JSON. `{"name":"k8s.io"}` instala el provider que lee Secrets de Kubernetes. `{"enabled":false}` apaga la inyección. | [6.5](#s-credential-injection) |
 | `--ingress-allowed-spiffe-ids` | ninguno | Las identidades de cliente que el router acepta. Sin valor, ningún cliente llega a un actor. | [5.1](#s-client-authentication) |
-| `--atenet-dataplane` | `envoy` | `envoy` o `agentgateway`. Un segundo run con el otro valor cambia un cluster en vivo. | [6.6](#s-the-dataplane-choice) |
+| `--atenet-dataplane` | `envoy` | `envoy` o `agentgateway`. Una segunda ejecución con el otro valor cambia un cluster en vivo. | [6.6](#s-the-dataplane-choice) |
 | `--sandbox-classes` | `gvisor,microvm` | Las sandbox classes a preparar. El valor por defecto es el mismo en kind. | [4.2](#s-sandbox-classes) |
 | `--preview` | vacío | Las características preview a encender en cada componente. | esta página |
 | `--cluster-size` | `size0` | `size10` asume un nodo PostgreSQL que tú provees. Hace que el Postgres incluido pida 80 CPUs y 140 GiB de memoria, y cambia los ajustes de la base de datos para coincidir. No crea ni reserva el nodo. No lo uses en kind ni en un cluster pequeño. | [8.1](#s-postgres-and-the-object-store) |
@@ -30,7 +30,7 @@ Cada tabla da el flag literal y el valor por defecto que fija el código en v1.0
 | `--setup-csi` | `none` | También instala un driver CSI: `nfs`, `hostpath`, o `both`. | - |
 | `--record-dir` | el directorio de cache de tu usuario | Dónde el instalador escribe el registro de cada instalación. | [2.4](#s-what-the-install-created) |
 
-El texto de ayuda de `--credential-provider` dice que un provider requiere Envoy. En nuestro run el instalador aceptó `{"name":"k8s.io"}` con agentgateway, y la inyección funcionó.
+El texto de ayuda de `--credential-provider` dice que un provider requiere Envoy. En nuestra ejecución el instalador aceptó `{"name":"k8s.io"}` con agentgateway, y la inyección funcionó.
 
 ## atelet: cuándo un snapshot se vuelve durable
 
@@ -60,7 +60,7 @@ note: El archivo completo. Ningún flag de timer está presente, así que aplica
 atelet --localhost-registry-replacement=kind-registry:5000 --grpc-server-cred-bundle=/run/podidentity.podcert.ate.dev/credential-bundle.pem --client-ca-certs=/run/podidentity.podcert.ate.dev/trust-bundle.pem --log-level=debug --preview=
 ```
 
-Para un experimento acortamos ambos timers para que un resume desde el bucket tomara segundos en prepararse. [La sección 3.3](#s-suspendactor-and-resumeactor) usa ese run.
+Para un experimento acortamos ambos timers para que un resume desde el bucket tomara segundos en prepararse. [La sección 3.3](#s-suspendactor-and-resumeactor) usa esa ejecución.
 
 ```listing
 title: los argumentos de atelet con timers cortos
@@ -101,7 +101,7 @@ note: Partes de la primera línea. Ningún flag de parking está presente, así 
 atenet-router router --mode=ingress --namespace=ate-system … --port-https=8443 … --port-connect-tls=8444 … --drain-delay=13s --ingress-allowed-spiffe-ids=spiffe://cluster.local/ns/ate-system/sa/atenet-client --preview=
 ```
 
-Los 5.05 a 5.16 s en cada respuesta `no worker has room` de nuestros runs son este presupuesto más el tiempo de la petición. [La sección 4.4](#s-request-parking) explica el mecanismo.
+Los 5.05 a 5.16 s en cada respuesta `no worker has room` de nuestras ejecuciones son este presupuesto más el tiempo de la petición. [La sección 4.4](#s-request-parking) explica el mecanismo.
 
 ## ate-api-server y ate-controller
 
@@ -132,7 +132,7 @@ Una característica preview está apagada a menos que dos interruptores coincida
 | `GoldenEgressPolicy` | `goldenEgressPolicy` en un template | apagada |
 | `PerTemplateSnapshotLocation` | `snapshotConfig.storageLocation` en un template | apagada |
 
-La documentación dice que un objeto que se creó mientras una característica estaba encendida sigue usable después de que la característica se apaga {{docs}}. Eso es cierto solo para la validación: el servidor no comprueba de nuevo un valor sin cambios. El código tiene dos efectos en runtime que la documentación no declara {{code}}.
+La documentación dice que un objeto creado con una característica encendida sigue usable cuando la característica se apaga {{docs}}. Eso es cierto solo para la validación: el servidor no comprueba de nuevo un valor sin cambios. El código tiene dos efectos en runtime que la documentación no declara {{code}}.
 
 | Característica apagada | Qué le pasa a un objeto que ya la usa |
 |---|---|
@@ -151,7 +151,7 @@ Probamos las cuatro combinaciones de los dos interruptores una vez, en el guest 
 | `GoldenEgressPolicy` | no pasado | el mismo error |
 | `GoldenEgressPolicy` | pasado | aceptado, con un golden tag dentro de 30 s |
 
-El error nombra el campo y no la característica. Una lectura del template nuevo con `kubectl ate get` no necesitó flag del cliente. En esta prueba solo `ate-api-server` tuvo el interruptor del servidor, y restauramos sus argumentos después. Cada otra lista de argumentos que grabamos tiene `--preview=` sin valor, así que las tres características estaban apagadas en todos los demás runs.
+El error nombra el campo y no la característica. Una lectura del template nuevo con `kubectl ate get` no necesitó flag del cliente. En esta prueba solo `ate-api-server` tuvo el interruptor del servidor, y restauramos sus argumentos después. Cada otra lista de argumentos que grabamos tiene `--preview=` sin valor, así que las tres características estaban apagadas en todas las demás ejecuciones.
 
 ## Características de Kubernetes que el cluster debe tener
 

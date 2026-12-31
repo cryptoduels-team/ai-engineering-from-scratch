@@ -110,7 +110,7 @@ El driver simula un workflow de tres actividades, se cae a mitad de la ejecució
 ## Lecturas adicionales
 
 - [Anthropic — Claude Code Agent SDK: agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop) — presupuesto, turnos y semántica de reanudación.
-- [Microsoft — Agent Framework: human-in-the-loop y checkpointing](https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop) — forma de RequestInfoEvent.
+- [Microsoft — Agent Framework: intervención humana y puntos de control](https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop) — forma de RequestInfoEvent.
 - [LangChain — The Runtime Behind Production Deep Agents](https://www.langchain.com/conceptual-guides/runtime-behind-production-deep-agents) — requisitos concretos del runtime.
 - [Integración de OpenAI Agents SDK + Temporal (anuncio de Trigger.dev)](https://trigger.dev) — forma de la actividad para las llamadas al LLM.
 - [Anthropic — Measuring agent autonomy in practice](https://www.anthropic.com/research/measuring-agent-autonomy) — la referencia sobre la degradación de 35 minutos.

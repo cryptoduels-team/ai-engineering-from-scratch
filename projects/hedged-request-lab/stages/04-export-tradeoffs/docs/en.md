@@ -1,42 +1,42 @@
-# Export latency and duplicate-work tradeoffs
+# Exporta el balance entre latencia y trabajo duplicado
 
-> Report both faster responses and the extra requests that produced them.
+> Informa tanto de las respuestas más rápidas como de las peticiones extra que las produjeron.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 4 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 4 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Run baseline and hedged samples sequentially against the same controlled endpoints. Export distributions, launched call counts, individual hedge receipts and independently measured fixture work. The local fixture deliberately continues sleeping after client cancellation.
+Ejecuta muestras de línea base y con duplicado de forma secuencial contra los mismos endpoints controlados. Exporta las distribuciones, los recuentos de llamadas lanzadas, los recibos individuales de los duplicados y el trabajo del fixture medido de forma independiente. El fixture local sigue durmiendo a propósito después de la cancelación del cliente.
 
-## Worked example
+## Ejemplo resuelto
 
-Three baseline samples launch three calls; three hedged samples normally launch six. The fixture records all nine started and completed calls, while observed client cancellation is reported separately. Faster winner latency does not erase duplicate work.
+Tres muestras de línea base lanzan tres llamadas; tres muestras con duplicado lanzan normalmente seis. El fixture registra las nueve llamadas iniciadas y completadas, mientras que la cancelación observada del cliente se informa por separado. Una latencia más rápida del ganador no borra el trabajo duplicado.
 
 ```figure
 pj-hedged-request-lab-4
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Compare(samples int,delay time.Duration)(Comparison,error)` runs loopback fixtures. `CompareEndpoints(samples,delay,client,primary,secondary,workCallback)` reuses the runner. Samples must be 1..100. JSON schemaVersion is 1.
+`Compare(samples int,delay time.Duration)(Comparison,error)` ejecuta fixtures de bucle local. `CompareEndpoints(samples,delay,client,primary,secondary,workCallback)` reutiliza el ejecutor. Las muestras deben estar entre 1 y 100. El esquema JSON tiene schemaVersion 1.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados distintos del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py hedged-request-lab --init /tmp/hedged-request-lab-work
 python3 scripts/project_test.py hedged-request-lab --stage 4 --path /tmp/hedged-request-lab-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan el espacio de trabajo del aprendiz. Ejecuta el comando del README con tu propia entrada después de aprobar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Consume the exported JSON and compute hedgedCalls/baselineCalls. Repeat with several delays to sketch the latency versus work curve; do not extrapolate local endpoints to a remote service.
+Consume el JSON exportado y calcula hedgedCalls/baselineCalls. Repite con varios retrasos para esbozar la curva de latencia frente a trabajo; no extrapoles los endpoints locales a un servicio remoto.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [biblioteca estándar de Node](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

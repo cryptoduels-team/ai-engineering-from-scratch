@@ -1,40 +1,40 @@
-# Generate and replay breaking-call counterexamples
+# Genera y reproduce ejemplos de llamadas que dejan de funcionar
 
-Stage 3 of 4. Read [Stage 2](../../02-classify-schema-changes/docs/en.md) before starting; this stage turns classified changes into concrete failing call fixtures.
+Etapa 3 de 4. Lee la [etapa 2](../../02-classify-schema-changes/docs/en.md) antes de empezar; esta etapa convierte los cambios clasificados en casos de prueba concretos de llamadas que fallan.
 
-## What changes
+## Qué cambia
 
-Static schema diffs show what changed in the abstract, but developers need concrete counterexamples: an exact payload that passed the old contract yet fails the new contract. Furthermore, running recorded production tool calls through both validators shows whether any actual historical usage is disrupted.
+Las diferencias estáticas de esquema muestran qué cambió en abstracto, pero quien desarrolla necesita contraejemplos concretos: una carga exacta que pasó el contrato antiguo y falla el nuevo. Además, ejecutar las llamadas de producción registradas por ambos validadores muestra si alguna vez se interrumpe algún uso histórico real.
 
-The boundary for this stage is `generate_counterexamples` and `replay_calls`.
+El límite de esta etapa es `generate_counterexamples` y `replay_calls`.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-When a new required field `session_id` is introduced:
+Cuando se introduce un nuevo campo obligatorio `session_id`:
 
 ```figure
 pj-tool-contract-migration-checker-3
 ```
 
-The synthesizer creates a minimal payload omitting `session_id` (satisfying the old contract) and verifies it fails the new contract with a `"missing required property: session_id"` error.
+El sintetizador crea una carga mínima que omite `session_id` (cumple el contrato antiguo) y verifica que falla el nuevo contrato con un error `"missing required property: session_id"`.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `generate_counterexamples(old_contract, new_contract)` and `replay_calls(old_contract, new_contract, calls)` in your workspace `main.py`.
+Implementa `generate_counterexamples(old_contract, new_contract)` y `replay_calls(old_contract, new_contract, calls)` en el `main.py` de tu espacio de trabajo.
 
-- `generate_counterexamples` tries to build one minimal payload for each breaking change: added required fields, removed properties, narrowed and introduced enums, narrowed types, tightened bounds, and closed schemas. It keeps a payload only after checking that it passes the old contract and fails the new one. When no candidate does, it leaves that change without a counterexample instead of emitting a wrong one.
-- `replay_calls` partitions saved historical calls into:
-  - `preserved`: valid under both old and new contracts.
-  - `broken`: valid under the old contract but rejected by the new contract.
-  - `already_invalid`: rejected by the old contract.
-  - `breaking_rate`: `len(broken) / (len(preserved) + len(broken))` (or 0.0 if empty).
+- `generate_counterexamples` intenta construir una carga mínima para cada cambio incompatible: campos obligatorios añadidos, propiedades eliminadas, enums estrechados e introducidos, tipos estrechados, límites endurecidos y esquemas cerrados. Conserva una carga solo después de comprobar que pasa el contrato antiguo y falla el nuevo. Cuando ningún candidato lo consigue, deja ese cambio sin contraejemplo en lugar de emitir uno incorrecto.
+- `replay_calls` reparte las llamadas históricas guardadas en:
+  - `preserved`: válidas con el contrato antiguo y con el nuevo.
+  - `broken`: válidas con el contrato antiguo pero rechazadas por el nuevo.
+  - `already_invalid`: rechazadas por el contrato antiguo.
+  - `breaking_rate`: `len(broken) / (len(preserved) + len(broken))` (o 0.0 si está vacío).
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py tool-contract-migration-checker --stage 3 --path learning-artifacts/tool-contract-migration-checker --strict
 ```
 
-## References
+## Referencias
 
-[Property-Based and Generative Testing](https://hypothesis.works/)
+[Pruebas basadas en propiedades y generativas](https://hypothesis.works/)

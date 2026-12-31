@@ -1,3 +1,3 @@
-# Merge complete overlap unions
+# Fusiona uniones de solapamientos completas
 
-Implement the stage-2 function in the main.py created at initialization. Preserve earlier behavior.
+Implementa la función de la etapa 2 en el main.py creado en la inicialización. Conserva el comportamiento anterior.

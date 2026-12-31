@@ -166,7 +166,7 @@ Casi nunca, para proyectos nuevos. Excepciones concretas:
 
 - **Scheduled sampling.** Reduce gradualmente la proporción de teacher forcing durante el entrenamiento para que el modelo aprenda a recuperarse de sus propios errores.
 - **Minimum risk training.** Entrena con la puntuación BLEU a nivel de frase en lugar de entropía cruzada a nivel de token. Más cerca de lo que realmente quieres.
-- **Fine-tuning con aprendizaje por refuerzo.** Recompensa al generador de secuencias con una métrica. Se usa en el RLHF moderno de los LLM.
+- **Ajuste fino con aprendizaje por refuerzo.** Recompensa al generador de secuencias con una métrica. Se usa en el RLHF moderno de los LLM.
 
 Las tres siguen aplicándose a la generación basada en transformers.
 
@@ -177,26 +177,26 @@ Guarda como `outputs/prompt-seq2seq-design.md`:
 ```markdown
 ---
 name: seq2seq-design
-description: Design a sequence-to-sequence pipeline for a given task.
+description: Diseña un pipeline de secuencia a secuencia para una tarea dada.
 phase: 5
 lesson: 09
 ---
 
-Given a task (translation, summarization, paraphrase, question rewrite), output:
+Dada una tarea (traducción, resumen, paráfrasis, reescritura de preguntas), devuelves:
 
-1. Architecture. Pretrained transformer encoder-decoder (BART, T5, mBART, NLLB) is the default. RNN-based seq2seq only for specific constraints.
-2. Starting checkpoint. Name it (`facebook/bart-base`, `google/flan-t5-base`, `facebook/nllb-200-distilled-600M`). Match the checkpoint to task and language coverage.
-3. Decoding strategy. Greedy for deterministic output, beam search (width 4-5) for quality, sampling with temperature for diversity. One sentence justification.
-4. One failure mode to verify before shipping. Exposure bias manifests as generation drift on longer outputs; sample 20 outputs at the 90th-percentile length and eyeball.
+1. Arquitectura. Un transformer codificador-decodificador preentrenado (BART, T5, mBART, NLLB) es la opción por defecto. Seq2seq basado en RNN solo por restricciones concretas.
+2. Checkpoint inicial. Nómbralo (`facebook/bart-base`, `google/flan-t5-base`, `facebook/nllb-200-distilled-600M`). Adecúa el checkpoint a la tarea y a la cobertura de idiomas.
+3. Estrategia de decodificación. Codiciosa para salida determinista, búsqueda por haz (ancho 4-5) para calidad, muestreo con temperatura para diversidad. Justificación en una frase.
+4. Un modo de fallo que verificar antes de desplegar. El sesgo de exposición se manifiesta como deriva de la generación en salidas largas; muestrea 20 salidas con la longitud del percentil 90 y revísalas a ojo.
 
-Refuse to recommend training a seq2seq from scratch for under a million parallel examples. Flag any pipeline that uses greedy decoding for user-facing content as fragile (greedy repeats and loops).
+Rechaza recomendar entrenar un seq2seq desde cero con menos de un millón de ejemplos paralelos. Señala como frágil cualquier pipeline que use decodificación codiciosa para contenido de cara al usuario (la decodificación codiciosa repite y entra en bucles).
 ```
 
 ## Ejercicios
 
 1. **Fácil.** Implementa la tarea de copia de juguete. Entrena un seq2seq con GRU en pares entrada-salida donde el objetivo es igual a la fuente. Mide la precisión con longitudes 5, 10, 20. Reproduce el cuello de botella.
 2. **Medio.** Añade decodificación con beam search de ancho 3. Mide BLEU en un corpus paralelo pequeño frente al greedy. Documenta dónde gana el beam search (normalmente en los últimos tokens) y dónde no marca ninguna diferencia.
-3. **Difícil.** Haz fine-tuning de `facebook/bart-base` en un conjunto de datos de paráfrasis de 10k pares. Compara la salida con beam 4 del modelo ajustado con la del modelo base en entradas held-out. Reporta BLEU y elige 10 ejemplos cualitativos.
+3. **Difícil.** Haz un ajuste fino de `facebook/bart-base` en un conjunto de datos de paráfrasis de 10k pares. Compara la salida con beam 4 del modelo ajustado con la del modelo base en entradas held-out. Reporta BLEU y elige 10 ejemplos cualitativos.
 
 ## Términos clave
 

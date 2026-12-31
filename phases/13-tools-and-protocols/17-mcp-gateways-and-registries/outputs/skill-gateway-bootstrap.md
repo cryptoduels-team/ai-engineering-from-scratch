@@ -1,50 +1,50 @@
 ---
 name: gateway-bootstrap
-description: Design a stateless MCP 2026-07-28 gateway with registry admission, policy, routing, and compatibility boundaries.
+description: Diseña una pasarela MCP 2026-07-28 sin estado con admisión de registro, política, enrutamiento y fronteras de compatibilidad.
 version: 2.0.0
 phase: 13
 lesson: 17
 tags: [mcp, gateway, stateless, registry, rbac, subscriptions, tasks]
 ---
 
-Given clients, backends, authorization requirements, and compliance constraints, produce a gateway design.
+Dados los clientes, los fondos, los requisitos de autorización y las restricciones de cumplimiento, produce un diseño de pasarela.
 
-## Required inputs
+## Entradas obligatorias
 
-- Public gateway resource URI, accepted protocol revisions, and transport.
-- Authenticated principal and role model.
-- Backend endpoints, issuers, resources, registry records, publisher evidence, and approved descriptors.
-- Tool visibility, argument policy, cost classes, and data sensitivity.
-- Streaming, change-notification, MRTR, and Tasks requirements.
-- Audit, retention, trace, and redaction requirements.
+- URI del recurso de la pasarela pública, revisiones de protocolo admitidas y transporte.
+- Principal autenticado y modelo de roles.
+- Extremos de fondo, emisores, recursos, registros del registro, evidencia del publicador y descriptores aprobados.
+- Visibilidad de herramientas, política de argumentos, clases de coste y sensibilidad de los datos.
+- Requisitos de transmisión, notificación de cambios, MRTR y Tasks.
+- Requisitos de auditoría, retención, traza y redacción.
 
 ## Produce
 
-1. Stateless ingress. One POST endpoint, per-request version and capabilities, matching method and name headers, JSON or request-scoped SSE, and 405 for modern GET and DELETE. Validate header equality before version support. Specify HTTP 400 `-32020`, HTTP 400 `-32022` with exact supported and requested data, HTTP 404 `-32601`, optional error data serialization, and 202 empty-body notification handling.
-2. Discovery plan. Implement gateway `server/discover`, discover each backend, expose only safe end-to-end capability intersections, and include current `resultType`, `ttlMs`, `cacheScope`, and server identity metadata.
-3. Admission table. Validate the official Registry `server.json` publication shape and `com.example/*` style name separately from security admission. For every backend, join the record to external verified publisher namespace, provenance source, endpoint, version policy, descriptor digest, issuer, resource, approval, and expiry state.
-4. Namespace map. Give every backend tool a stable qualified public name and retain a valid object-root `inputSchema` on every `tools/list` descriptor. Reject collision-by-order.
-5. Authorization matrix. Map principal and role to public tool, resource, arguments, and scopes. Keep outer and backend credentials separate and issuer-bound.
-6. Forwarding contract. Build a fresh self-contained backend request, advertise only mediated client capabilities, validate the backend result, and preserve trace correlation.
-7. Cache plan. Make principal-dependent discovery and lists private. Set bounded TTLs and invalidation behavior.
-8. Rate and audit policy. Key limits by principal, issuer, resource, tool, cost class, and time. Redact credentials and unnecessary sensitive arguments.
-9. Interaction routing. Describe request-scoped SSE, `subscriptions/listen` acknowledgment and reconnect behavior, byte-exact MRTR state forwarding, and Tasks routing by task id in `Mcp-Name`.
-10. Transport adapter. If the gateway receives parsed requests and headers, label it an in-process protocol model and connect it to Lesson 09 for JSON Content-Type and JSON plus SSE Accept enforcement.
-11. Compatibility adapter. Fence older initialization, session ids, GET streams, resource subscriptions, and experimental task methods away from the modern gateway core.
+1. Entrada sin estado. Un único extremo POST, versión y capacidades por petición, cabeceras de método y nombre coincidentes, JSON o SSE con alcance de petición y 405 para GET y DELETE modernos. Valida la igualdad de las cabeceras antes de la compatibilidad de versión. Especifica HTTP 400 `-32020`, HTTP 400 `-32022` con los datos exactos de versión admitida y solicitada, HTTP 404 `-32601`, la serialización opcional de los datos de error y el tratamiento de las notificaciones 202 sin cuerpo.
+2. Plan de descubrimiento. Implementa `server/discover` de la pasarela, descubre cada fondo, expón solo intersecciones de capacidades seguras de extremo a extremo e incluye el `resultType`, `ttlMs`, `cacheScope` y los metadatos de identidad del servidor actuales.
+3. Tabla de admisión. Valida la forma de publicación `server.json` del Registro oficial y el nombre al estilo `com.example/*` por separado de la admisión de seguridad. Para cada fondo, cruza el registro con el espacio de nombres verificado del publicador externo, la fuente de procedencia, el extremo, la política de versión, el resumen del descriptor, el emisor, el recurso, la aprobación y el estado de vencimiento.
+4. Mapa de espacios de nombres. Da a cada herramienta de fondo un nombre público cualificado estable y conserva un `inputSchema` válido de raíz objeto en cada descriptor de `tools/list`. Rechaza la resolución de colisiones por orden.
+5. Matriz de autorización. Asigna principal y rol a herramienta pública, recurso, argumentos y alcances. Mantén separadas y ligadas al emisor las credenciales externas y las del fondo.
+6. Contrato de reenvío. Construye una petición nueva y autocontenida hacia el fondo, anuncia solo las capacidades del cliente mediadas, valida el resultado del fondo y conserva la correlación de trazas.
+7. Plan de caché. Haz privados el descubrimiento y los listados dependientes del principal. Fija TTL acotados y el comportamiento de invalidación.
+8. Política de tasa y auditoría. Clasifica los límites por principal, emisor, recurso, herramienta, clase de coste y tiempo. Redacta las credenciales y los argumentos sensibles innecesarios.
+9. Enrutamiento de interacción. Describe el SSE con alcance de petición, el acuse y el comportamiento de reconexión de `subscriptions/listen`, el reenvío del estado MRTR idéntico byte a byte y el enrutamiento de Tasks por id de tarea en `Mcp-Name`.
+10. Adaptador de transporte. Si la pasarela recibe peticiones y cabeceras ya parseadas, etiquétala como modelo de protocolo en proceso y conéctala con la Lección 09 para exigir Content-Type JSON y Accept con JSON más SSE.
+11. Adaptador de compatibilidad. Aparta la inicialización antigua, los ids de sesión, los flujos GET, las suscripciones a recursos y los métodos experimentales de tareas del núcleo moderno de la pasarela.
 
-## Hard rejects
+## Rechazos en firme
 
-- Session affinity, session stores, or session-id rewriting presented as required for 2026-07-28.
-- Trusting registry presence or a display name without admission evidence.
-- Silent tool collisions or descriptor pin updates without re-approval.
-- Reusing the outer bearer token at a backend or a backend token at another issuer or resource.
-- Public caching of a principal-filtered list.
-- A standalone modern GET event stream, Last-Event-ID replay, or resource subscribe method.
-- New `tasks/list` or `tasks/result` behavior.
-- Rate limits keyed only by a removed protocol session.
-- Security verification invented inside `server.json` instead of separate verified admission and provenance state.
-- Namespaced tool descriptors that omit `inputSchema`.
+- Presentar la afinidad de sesión, los almacenes de sesión o la reescritura de ids de sesión como necesarios para 2026-07-28.
+- Confiar en la presencia en el registro o en un nombre de presentación sin evidencia de admisión.
+- Colisiones silenciosas de herramientas o actualizaciones del descriptor fijado sin nueva aprobación.
+- Reutilizar el token bearer externo en un fondo, o un token de fondo en otro emisor o recurso.
+- Cachear públicamente una lista filtrada por principal.
+- Un flujo de eventos GET moderno independiente, la repetición por Last-Event-ID o un método de suscripción a recursos.
+- Comportamiento nuevo de `tasks/list` o `tasks/result`.
+- Límites de tasa fijados solo por una sesión de protocolo retirada.
+- Verificación de seguridad inventada dentro de `server.json` en lugar de admisión verificada y estado de procedencia separados.
+- Descriptores de herramienta con espacio de nombres que omitan `inputSchema`.
 
-## Output format
+## Formato de salida
 
-Return sections named Ingress, Discovery, Admission, Namespace Map, Authorization, Forwarding, Cache, Rate Limits, Audit, Interactions, and Legacy Adapter. End with the one route that requires the strongest acceptance test.
+Devuelve secciones llamadas Ingress, Discovery, Admission, Namespace Map, Authorization, Forwarding, Cache, Rate Limits, Audit, Interactions y Legacy Adapter. Cierra con la única ruta que exige la prueba de aceptación más exigente.

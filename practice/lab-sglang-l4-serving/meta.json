@@ -1,8 +1,8 @@
 {
   "id": "lab-sglang-l4-serving",
-  "title": "Lee un barrido de SGLang en una L4",
+  "title": "Mediciones de SGLang en una GPU L4",
   "kind": "lab",
-  "summary": "Usa ejecuciones reales de SGLang en una NVIDIA L4 para encontrar el punto de saturación, el límite del SLO, la ganancia de FP8 y el efecto de un chunk de prefill más pequeño.",
+  "summary": "Usa datos reales de SGLang en una NVIDIA L4 para identificar la saturación, el límite del SLO, la mejora con FP8 y el efecto de reducir el bloque de precarga.",
   "difficulty": "medium",
   "tags": [
     "inference",

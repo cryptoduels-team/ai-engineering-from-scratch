@@ -1,17 +1,17 @@
 title: TPOT mediana y salida con y sin graphs, tres seeds, 1 a 64 usuarios
 source: manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md
-lines: 95-105
+lines: 97-107
 lang: text
 note: Lee las dos columnas de TPOT fila por fila, luego la lectura bajo la tabla.
 ---
-**We measured** two servers with three seeds at each concurrency from 1 to 64. The default server replayed a decode graph on every decode batch, and its log says `cuda graph: True`. The server with both graph backends set to `disabled` logged `cuda graph: False`. The results were almost the same:
+**Medimos** dos servidores con tres seeds en cada concurrencia de 1 a 64. El servidor por defecto reprodujo un grafo de decode en cada lote de decode, y su log dice `cuda graph: True`. El servidor con ambos graph backends en `disabled` registró `cuda graph: False`. Los resultados fueron casi los mismos:
 
-| Concurrency | Median TPOT with graphs | Median TPOT without | Output tok/s with graphs | Output tok/s without |
+| Concurrencia | TPOT mediano con graphs | TPOT mediano sin graphs | Salida tok/s con graphs | Salida tok/s sin graphs |
 |---|---|---|---|---|
 | 1 | 32.52 ms | 33.09 ms | 29.14 | 28.72 |
 | 8 | 102.21 ms | 104.77 ms | 74.11 | 73.46 |
 | 64 | 254.06 ms | 253.77 ms | 235.38 | 235.79 |
 
-The two lines lie on top of each other in [figure 5.1c](#fig-5-1c). The graphs still cost startup time and memory. The decode capture took 4.61 s and 1.73 GB, and the prefill capture took 35.06 s and 2.14 GB.
+Las dos líneas quedan una sobre otra en [figura 5.1c](#fig-5-1c). Los graphs aun cuestan tiempo de arranque y memoria. La captura de decode tomó 4.61 s y 1.73 GB, y la captura de prefill tomó 35.06 s y 2.14 GB.
 
-Our reading of this result: one decode step of this model takes about 32 ms at batch 1. The launch time that a graph removes is small next to that step. Each step reads the weights of the experts that its tokens chose, and memory bandwidth sets the time.
+Nuestra lectura de este resultado: un paso de decode de este modelo toma unos 32 ms con un lote de 1. El tiempo de lanzamiento que un graph elimina es pequeño junto a ese paso. Cada paso lee los pesos de los expertos que sus tokens eligieron, y el ancho de banda de memoria fija el tiempo.

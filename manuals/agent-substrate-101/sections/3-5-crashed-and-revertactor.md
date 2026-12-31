@@ -57,7 +57,9 @@ Substrate no usó por sí solo el snapshot anterior ya completado. El actor ten�
 
 El reinicio del nodo tiene un detalle que la tabla oculta.
 
-**Medimos** un reinicio de nodo en el guest de servidor x86. La API de Kubernetes respondió después de 8 segundos, y todos los pods corrieron después de 147 segundos. Enviamos la petición menos de dos segundos después. El mensaje de crash no nombra un snapshot perdido. Dice que la restauración falló tres veces porque el worker aún no se había registrado. Así que una petición que llega demasiado pronto después de un reinicio de nodo puede crashed un actor suspendido, y no probamos una petición posterior.
+**Medimos** un reinicio de nodo en el guest de servidor x86. La API de Kubernetes respondió después de 8 segundos, y todos los pods corrieron después de 147 segundos. Enviamos la petición menos de dos segundos después. El mensaje de crash no nombra un snapshot perdido. Dice que la restauración falló tres veces porque el worker aún no se había registrado.
+
+Así que una petición que llega demasiado pronto tras un reinicio de nodo puede marcar crashed a un actor suspendido. No probamos una petición posterior.
 
 Un evento no crashed nada. Borramos el pod de atelet mientras un snapshot estaba pending, y la siguiente petición devolvió 200 con el conteo intacto. El snapshot está en el disco del nodo, no en atelet.
 
@@ -99,7 +101,7 @@ note: Cinco líneas para el actor j1. Cinco pares más del segundo y tercer lín
 2026-11-12T11:31:00.333Z	j1	state	ACTOR_STATE_CRASHED	kind-control-plane	…
 ```
 
-**Medimos** un actor por cada tipo de muerte en el guest de servidor x86. Después de la salida, el estado fue `ACTOR_STATE_RUNNING` en 6 de 6 muestras a lo largo de 14 segundos, y las 6 peticiones recibieron el 503 de Envoy. Un kill por memoria es distinto: Substrate registró el crash 2.3 segundos después de la petición que inició la asignación. Una petición en ese intervalo recibió el texto de Envoy.
+**Medimos** un actor por cada tipo de muerte en el guest de servidor x86. Después de la salida, el estado fue `ACTOR_STATE_RUNNING` en 6 de 6 muestras a lo largo de 14 segundos. Las 6 peticiones recibieron el 503 de Envoy. Un kill por memoria es distinto: Substrate registró el crash 2.3 segundos después de la petición que inició la asignación. Una petición en ese intervalo recibió el texto de Envoy.
 
 Catorce segundos no prueban mucho, así que repetimos la salida y vigilamos durante 20 minutos. Un actor no recibió petición. Un segundo actor recibió una petición cada 60 segundos.
 
@@ -122,7 +124,7 @@ note: Seis líneas para el actor e1, que no recibió petición. Las 80 líneas d
 
 Así que Substrate no encontró por sí solo una salida de proceso en 20 minutos, con peticiones o sin ellas. Cada actor muerto también conservó una CPU de su worker todo ese tiempo, lo que [la sección 4.5](#s-sizing-a-pool) cuenta. Una vigilancia más larga y un reinicio de worker son runs para la próxima edición.
 
-En ambos runs un suspend encontró la salida. El checkpoint falló, y el suspend fallido marcó al actor crashed.
+En ambas ejecuciones un suspend encontró la salida. El checkpoint falló, y el suspend fallido marcó al actor crashed.
 
 Tu harness debe cubrir el caso de salida. Si las peticiones devuelven `upstream connect error` y el estado es `ACTOR_STATE_RUNNING`, llama a `SuspendActor` y espera que falle. Un harness que suspende después de cada turno hace esto sin código extra.
 
@@ -152,15 +154,17 @@ note: Cinco líneas para el actor p3. Las peticiones y los 10 minutos entre los 
 2026-11-12T12:33:38.407Z	probe-after-revert	503	0.193436	actor lab-n/p3 unavailable: AssignWorker prerequisite not met for Actor: lab-n/p3 (got: ACTOR_STATE_CRASHED, want ACTOR_STATE_SUSPENDED)	|	ACTOR_STATE_CRASHED	multi-worker2	SNAPSHOT_OWNER_ACTOR:SNAPSHOT_STORAGE_STATE_COMPLETED:gen2:-,SNAPSHOT_OWNER_ACTOR:SNAPSHOT_STORAGE_STATE_PENDING:gen3:multi-worker2
 ```
 
-Tres reglas se siguen de estos runs.
+Tres reglas se siguen de estas ejecuciones.
 
-- **Un `ACTOR_STATE_RESUMING` que dura es un síntoma.** Un resume de un actor pequeño toma menos de un segundo, y este estado duró minutos. En el primer run el crash vino un segundo después de que Kubernetes echó los pods worker, 5 minutos después de que el nodo estuvo `NotReady`. Sin una petición, nada movió al actor fuera del estado.
+- **Un `ACTOR_STATE_RESUMING` que dura es un síntoma.** Un resume de un actor pequeño toma menos de un segundo, y este estado duró minutos. En la primera ejecución el crash vino un segundo después de que Kubernetes echó los pods worker. El nodo estuvo `NotReady` 5 minutos antes. Sin una petición, nada movió al actor fuera del estado.
 - **Un actor en ejecución en un nodo detenido no se marca crashed.** El llamador recibe el texto de un proceso que salió. Para distinguir los dos casos, ejecuta `kubectl ate get workers`. En un nodo detenido el worker está `WORKER_STATE_UNAVAILABLE`, o no está en la lista.
 - **Un revert no ayudó mientras el nodo estuvo caído.** Falló o no tuvo efecto duradero en 4 de 4 intentos sobre tres actores. El revert del actor en ejecución lo dejó en `ACTOR_STATE_REVERTING`. Cada petición luego recibió 503 con `(got: ACTOR_STATE_REVERTING, want ACTOR_STATE_SUSPENDED)`.
 
 Un segundo revert es la salida de `ACTOR_STATE_REVERTING`, y solo después de que el nodo volvió. `RevertActor` acepta un actor que ya está en ese estado, y continúa desde el paso donde se detuvo el intento anterior {{code}}. Un conjunto posterior de casos de parada de nodo lo probó.
 
-**Medimos** un actor que estaba suspendido con `--mode sync`, en un segundo guest de servidor x86 (16 vCPU, 23 GB), en un run con cinco reverts. El primer revert empezó 10 s después del comando de parada, falló después de 20.2 s, y dejó al actor en `ACTOR_STATE_REVERTING`. Tres más fallaron en 0.2 s cada uno, a los 50 s, a los 71 s, y a los 371 s. Luego iniciamos el nodo. Su `atelet` corrió 15 s después, y el actor ya estaba `ACTOR_STATE_CRASHED` para entonces. El quinto revert devolvió en 0.2 s, y la siguiente petición devolvió 200 en 0.47 s en el otro nodo.
+**Medimos** cinco intentos de reversión de un actor suspendido con `--mode sync`. Usamos otra máquina virtual x86 (16 vCPU, 23 GB). El primer intento comenzó 10 s después de la orden de parada. Falló tras 20.2 s y dejó al actor en `ACTOR_STATE_REVERTING`. Otros tres fallaron en 0.2 s cada uno, a los 50 s, 71 s y 371 s.
+
+Después iniciamos el nodo. Su `atelet` arrancó 15 s después. Para entonces, el actor ya estaba en `ACTOR_STATE_CRASHED`. El quinto intento tardó 0.2 s y la siguiente solicitud devolvió 200 en 0.47 s en el otro nodo.
 
 ```listing
 title: cuatro reverts fallan mientras el nodo está caído, y el quinto funciona
@@ -180,15 +184,17 @@ note: Seis líneas para el actor i9. Las columnas son el tiempo, los segundos de
 
 Así que un revert repetido no termina el trabajo mientras el nodo está caído. En los otros casos, 3 a 28 reverts más de un actor en `ACTOR_STATE_REVERTING` todos fallaron. Cada revert fallido es una llamada más a un `atelet` que no está ahí.
 
-El resultado después del retorno tiene una advertencia. En cuatro casos anteriores el actor aún mostraba `ACTOR_STATE_REVERTING` 216 a 223 s después del inicio del nodo, y no enviamos ningún comando en ese tiempo. En esos casos los pods del pool habían sido echados, y el nodo volvió sin ningún pod del pool. Nuestra limpieza luego removió esos actores, y no registramos cada resultado. Así que el estado se limpió solo después del retorno en un run, y no lo hizo en cuatro. Después de que un nodo vuelve, mira el estado, y envía el revert de nuevo si aún está `ACTOR_STATE_REVERTING`.
+El resultado después del retorno tiene una advertencia. En cuatro casos anteriores el actor aún mostraba `ACTOR_STATE_REVERTING` 216 a 223 s después del inicio del nodo. No enviamos ningún comando en ese tiempo. En esos casos los pods del pool habían sido echados, y el nodo volvió sin ningún pod del pool. Nuestra limpieza luego removió esos actores, y no registramos cada resultado. Así que el estado se limpió solo después del retorno en una ejecución, y no lo hizo en cuatro.
 
-El camino que los primeros runs dejaron abierto también está medido. Un revert que espera hasta que los workers muestran `WORKER_STATE_UNAVAILABLE` libera una clase de actor: suspendido con `--mode sync`, y sin petición desde la parada. Tomó 7.1 s, y la siguiente petición corrió en el otro nodo. [La sección 8.2](#s-when-a-dependency-is-down) tiene el runbook para cada caso.
+Después de que un nodo vuelve, mira el estado, y envía el revert de nuevo si aún está `ACTOR_STATE_REVERTING`.
 
-**No hagas revert de un actor que suspendiste en el modo por defecto.** Su snapshot más nuevo aún está `PENDING` en el nodo detenido, y vuelve con el nodo. En un run el nodo volvió después de 81 s. Una petición sin revert devolvió entonces 200 en 0.36 s, con count 6 después de 5. Un segundo actor en el mismo estado recibió primero un revert. Su siguiente respuesta tenía count 4, así que las dos llamadas después de su último snapshot durable se perdieron.
+El camino que las primeras ejecuciones dejaron abierto también está medido. Un revert que espera hasta que los workers muestran `WORKER_STATE_UNAVAILABLE` libera una clase de actor: suspendido con `--mode sync`, y sin petición desde la parada. Tomó 7.1 s, y la siguiente petición corrió en el otro nodo. [La sección 8.2](#s-when-a-dependency-is-down) tiene el runbook para cada caso.
+
+**No hagas revert de un actor que suspendiste en el modo por defecto.** Su snapshot más nuevo aún está `PENDING` en el nodo detenido, y vuelve con el nodo. En una ejecución el nodo volvió después de 81 s. Una petición sin revert devolvió entonces 200 en 0.36 s, con count 6 después de 5. Un segundo actor en el mismo estado recibió primero un revert. Su siguiente respuesta tenía count 4, así que las dos llamadas después de su último snapshot durable se perdieron.
 
 ## RevertActor
 
-**RevertActor:** la llamada que descarta la ejecución actual de un actor y lo devuelve a `ACTOR_STATE_SUSPENDED` en su último snapshot durable completado. Acepta un actor crashed, un actor en ejecución, y un actor suspendido cuyo snapshot más nuevo está en un nodo {{docs}}. También acepta un actor en `ACTOR_STATE_REVERTING`, para que puedas enviar un revert de nuevo {{code}}. En nuestro run ese segundo revert funcionó solo después de que el nodo del actor volvió.
+**RevertActor:** la llamada que descarta la ejecución actual de un actor y lo devuelve a `ACTOR_STATE_SUSPENDED` en su último snapshot durable completado. Acepta un actor crashed, un actor en ejecución, y un actor suspendido cuyo snapshot más nuevo está en un nodo {{docs}}. También acepta un actor en `ACTOR_STATE_REVERTING`, para que puedas enviar un revert de nuevo {{code}}. En nuestra ejecución ese segundo revert funcionó solo después de que el nodo del actor volvió.
 
 Un revert detiene cualquier sandbox, remueve los archivos de snapshot en el nodo, y elimina una subida que no estaba completa {{docs}}. El actor vuelve sin nodo asignado, y la siguiente petición lo restaura desde el object store.
 
@@ -200,7 +206,7 @@ Un revert detiene cualquier sandbox, remueve los archivos de snapshot en el nodo
 
 Las llamadas en la tercera columna se fueron. El actor responde como si nunca hubieran ocurrido.
 
-**Medimos** un revert del actor contador en el guest de servidor x86: `kubectl ate revert actor` devolvió en 0.22 segundos. La primera petición después de un revert tomó 0.38 a 0.42 segundos en tres runs. Después del reinicio del nodo, esa primera petición esperó 5 segundos y recibió `no worker has room for the actor`, aunque todos los pods corrían. Una petición 78 segundos después devolvió 200. [Placement](#s-placement) explica ese 503: por algunos segundos después de que vuelve el control plane, ningún worker del pool está activo.
+**Medimos** un revert del actor contador en el guest de servidor x86: `kubectl ate revert actor` devolvió en 0.22 segundos. La primera petición después de un revert tomó 0.38 a 0.42 segundos en tres ejecuciones. Después del reinicio del nodo, esa primera petición esperó 5 segundos y recibió `no worker has room for the actor`, aunque todos los pods corrían. Una petición 78 segundos después devolvió 200. [Placement](#s-placement) explica ese 503: por algunos segundos después de que vuelve el control plane, ningún worker del pool está activo.
 
 Un revert rebobina el actor solo. Una llamada de herramienta que el actor hizo después del snapshot sigue hecha, y un volumen externo conserva su contenido {{docs}}. Los volúmenes externos están planeados para la próxima edición.
 
@@ -215,15 +221,15 @@ caption: Lee cada fila de izquierda a derecha. Las cajas rosa son errores y esta
 Nuestra posición: decide en tu harness qué significa un crash, porque Substrate no lo hará. Después de nuestro reinicio de nodo, `my-counter-1` se quedó crashed hasta que lo revertimos a mano. Un revert es seguro de automatizar para un actor cuyas últimas llamadas puedan reenviarse sin un segundo efecto. Una llamada de herramienta que ya corrió queda hecha, así que la herramienta debe ignorar una repetición. Para cualquier otro actor, suspende con `--mode sync` en cada punto que no puedas perder.
 
 ```takeaways
-- Lee el texto de error primero: AssignWorker nombra el estado después de got, upstream connect error significa un proceso o nodo muerto.
+- Lee el texto de error primero. AssignWorker nombra el estado después de got. Upstream connect error significa un proceso o nodo muerto.
 - Llama a kubectl ate revert actor para un actor crashed, porque resume se rechaza.
 - Llama a SuspendActor sobre un actor en ejecución que devuelve 503, para que Substrate lo marque crashed.
 - Cuenta las llamadas desde el último snapshot COMPLETED como perdidas después de un revert.
 - Espera hasta que los workers estén registrados antes de enviar peticiones después de un reinicio de nodo.
 - Mantén el 503 de crashed fuera del bucle de retry que usas para un pool lleno.
 - Trata un actor que se queda en RESUMING como un actor en un nodo muerto, y comprueba su worker.
-- Haz revert de un actor en un nodo detenido solo después de un sync suspend sin petición posterior, y con workers unavailable.
-- Después de que el nodo vuelve, envía el revert de nuevo si el actor aún está en REVERTING.
+- Haz revert en un nodo detenido solo con workers unavailable, tras un sync suspend sin petición posterior.
+- Si el actor aún está en REVERTING cuando el nodo vuelve, envía el revert de nuevo.
 - Nunca hagas revert de un actor suspendido en el modo por defecto mientras su nodo está caído.
 ```
 

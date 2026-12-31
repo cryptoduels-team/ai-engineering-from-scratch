@@ -1,6 +1,6 @@
 {
   "lesson": "12-edge-inference",
-  "title": "Edge Inference — Apple Neural Engine, Qualcomm Hexagon, WebGPU/WebLLM, Jetson",
+  "title": "Inferencia en el borde — Apple Neural Engine, Qualcomm Hexagon, WebGPU/WebLLM, Jetson",
   "questions": [
     {
       "stage": "pre",
@@ -54,7 +54,7 @@
       "stage": "post",
       "question": "¿Por qué mantener un contexto de 128K no es práctico en un teléfono típico?",
       "options": [
-        "Los tokenizers fallan por encima de 8K",
+        "Los tokenizadores fallan por encima de 8K",
         "Los pesos del modelo más la cache KV para 32K tokens más la sobrecarga del sistema operativo superan con facilidad el presupuesto de 8 GB de RAM",
         "WebGPU limita el contexto a 4K",
         "iOS prohíbe los contextos largos"

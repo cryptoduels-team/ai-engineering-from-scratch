@@ -1,6 +1,6 @@
 # Un suspendedor por inactividad
 
-> Un proxy pequeño que registra la última petición de cada actor y llama a SuspendActor después de 30 segundos de quietud ejecutó tres actores en espacio para dos.
+> Un proxy pequeño registra la última petición de cada actor y llama a SuspendActor tras 30 segundos de quietud, y ejecutó tres actores en espacio para dos.
 
 Instalaste Substrate porque la mayoría de tus agentes esperan la mayor parte del tiempo. Luego miras el pool, y cada actor que alguna vez recibió una petición sigue en ejecución. Nada los suspendió, porque nada en Substrate v1.0.0 hace eso. La pieza que falta te toca escribirla, y es pequeña.
 
@@ -90,10 +90,10 @@ id: fig-9-1b
 kind: timeline
 title: tres actores comparten dos lugares por diez minutos
 claim: Las 140 peticiones devolvieron 200, y el worker sostuvo un actor en 38 de 58 muestras en lugar de los tres que tenían tráfico.
-caption: Cada fila es un actor. Una banda verde es el tiempo que el actor corrió, un punto es una petición, y una marca ámbar es un suspend por el suspendedor. La fila de arriba es la CPU que el worker tenía reservada. De capture/lab/summary/demos-x86.json.
+caption: Cada fila es un actor. Una banda verde es el tiempo que el actor corrió y un punto es una petición. Una marca ámbar es un suspend del suspendedor. La fila de arriba es la CPU que el worker tenía reservada. De capture/lab/summary/demos-x86.json.
 ```
 
-**Medimos** este run en un segundo guest de servidor x86 (16 vCPU, 31 GB), con el suspendedor en el mismo guest que el cluster. En 10 minutos los tres actores recibieron 140 peticiones, y las 140 devolvieron 200.
+**Medimos** esta ejecución en un segundo guest de servidor x86 (16 vCPU, 31 GB), con el suspendedor en el mismo guest que el cluster. En 10 minutos los tres actores recibieron 140 peticiones, y las 140 devolvieron 200.
 
 | Resultado | Valor |
 |---|---|
@@ -103,7 +103,7 @@ caption: Cada fila es un actor. Una banda verde es el tiempo que el actor corri�
 | suspends por el suspendedor | 7, cada uno 0.33 a 0.39 s en el CLI. Seis vinieron en los 10 minutos, y el séptimo vino 10 min 34 s después del inicio |
 | CPU reservada en el worker, media de 58 muestras | 1,345 de 2,000 millicores |
 
-Las dos primeras peticiones restauradas tomaron 0.44 y 0.49 segundos, porque dos actores iniciaron en el mismo segundo. Un cliente que se encuentra con un actor suspendido paga unos 0.2 segundos más que una petición cálida para este actor pequeño. [SuspendActor y ResumeActor](#s-suspendactor-and-resumeactor) muestra cómo crece ese costo con la memoria.
+Las dos primeras peticiones restauradas tomaron 0.44 y 0.49 segundos, porque dos actores iniciaron en el mismo segundo. Un cliente que se encuentra con un actor suspendido paga unos 0.2 segundos más que una petición cálida. Para este actor pequeño. [SuspendActor y ResumeActor](#s-suspendactor-and-resumeactor) muestra cómo crece ese costo con la memoria.
 
 ## El mismo tráfico sin el suspendedor
 
@@ -141,7 +141,7 @@ Suspende en el modo asíncrono por defecto, como hace la demo. Luego lee [Fideli
 ```takeaways
 - Pon un componente en la ruta de petición que registre la última petición de cada actor.
 - Suspende un actor solo cuando no tenga petición abierta y lleve tu tiempo de inactividad en quietud.
-- Envía todo el tráfico de actores a través de ese componente, o suspende actores que están en uso.
+- Envía todo el tráfico de actores a través de ese componente. O suspende actores que están en uso.
 - Elige el tiempo de inactividad desde el tiempo de resume medido de tu propio actor.
 ```
 

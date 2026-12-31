@@ -1,6 +1,6 @@
 # STaR, V-STaR, Quiet-STaR — Razonamiento autodidacta
 
-> El bucle de auto-mejora más pequeño posible vive dentro de la rationale. Un modelo genera cadenas de pensamiento, conserva las que llegan a respuestas correctas y hace fine-tuning con ellas. Eso es STaR. V-STaR añade un verificador para que la selección en tiempo de inferencia sea mejor. Quiet-STaR extiende la rationale hasta cada token. Los tres funcionan. Ninguno es magia — el bucle preserva cualquier atajo que por casualidad haya llegado a la respuesta correcta.
+> El bucle de auto-mejora más pequeño posible vive dentro de la rationale. Un modelo genera cadenas de pensamiento, conserva las que llegan a respuestas correctas y hace un ajuste fino con ellas. Eso es STaR. V-STaR añade un verificador para que la selección en tiempo de inferencia sea mejor. Quiet-STaR extiende la rationale hasta cada token. Los tres funcionan. Ninguno es magia — el bucle preserva cualquier atajo que por casualidad haya llegado a la respuesta correcta.
 
 **Type:** Learn
 **Languages:** Python, TypeScript (stdlib, simulador de bucle de bootstrap)
@@ -15,7 +15,7 @@ STaR (Self-Taught Reasoner, Zelikman et al., 2022) se pregunta: ¿y si el modelo
 
 1. Muestrear una traza de razonamiento más una respuesta.
 2. Si la respuesta final es correcta, conservar la traza.
-3. Hacer fine-tuning con las trazas conservadas.
+3. Hacer un ajuste fino con las trazas conservadas.
 4. Repetir.
 
 Funciona. GSM8K y CommonsenseQA mejoraron ambas sin nueva anotación humana. Pero el bucle tiene un sesgo incorporado: cualquier rationale que produjo la respuesta correcta se retiene, sin importar si el razonamiento en sí era sólido. V-STaR (Hosseini et al., 2024) corrige esto con un verificador aprendido; Quiet-STaR (Zelikman et al., 2024) generaliza la idea a las rationales internas por token.
@@ -24,23 +24,23 @@ Funciona. GSM8K y CommonsenseQA mejoraron ambas sin nueva anotación humana. Per
 
 ### STaR: bootstrap sobre lo que funcionó
 
-Parte de un modelo base con una capacidad de razonamiento todavía débil. En cada problema de entrenamiento, muestrea una rationale más una respuesta. Si la respuesta coincide con la etiqueta, conserva la terna (problema, rationale, respuesta). Haz fine-tuning del modelo con el conjunto conservado. Repite.
+Parte de un modelo base con una capacidad de razonamiento todavía débil. En cada problema de entrenamiento, muestrea una rationale más una respuesta. Si la respuesta coincide con la etiqueta, conserva la terna (problema, rationale, respuesta). Haz un ajuste fino del modelo con el conjunto conservado. Repite.
 
 Un matiz importa. Si el modelo nunca puede acertar un problema, el bucle no puede aprender de él. STaR añade la **racionalización**: para los problemas que el modelo falla, se inyecta la respuesta correcta como pista y se vuelve a pedir al modelo que produzca una rationale que conduzca a ella. Las rationales racionalizadas se añaden al conjunto de entrenamiento.
 
-Resultado en el artículo original (Zelikman et al., 2022): un modelo base GPT-J mejoró en GSM8K de 5.8% a 10.7% mediante rondas repetidas de STaR con racionalización — unos 5 puntos porcentuales absolutos. En CommonsenseQA, un GPT-J 6B entrenado con STaR alcanzó 72.5%, comparable a un GPT-3 175B con fine-tuning (~73%) — un modelo aproximadamente 30 veces mayor, entrenado con rationales anotadas a mano.
+Resultado en el artículo original (Zelikman et al., 2022): un modelo base GPT-J mejoró en GSM8K de 5.8% a 10.7% mediante rondas repetidas de STaR con racionalización — unos 5 puntos porcentuales absolutos. En CommonsenseQA, un GPT-J 6B entrenado con STaR alcanzó 72.5%, comparable a un GPT-3 175B con ajuste fino (~73%) — un modelo aproximadamente 30 veces mayor, entrenado con rationales anotadas a mano.
 
 ### V-STaR: entrenar un verificador con DPO
 
 STaR desecha las rationales incorrectas. Hosseini et al. (2024) observaron que esas también son datos: cada par del tipo (rationale, "¿es correcto esto?") puede entrenar un verificador. Usan Direct Preference Optimization sobre soluciones tanto correctas como incorrectas para construir un ranker. En tiempo de inferencia, se muestrean N rationales y se elige la opción mejor clasificada por el verificador.
 
-Delta reportado: +4 a +17 puntos porcentuales sobre los baselines previos de auto-mejora en GSM8K y MATH, con la mayor parte de la ganancia proveniente de usar el verificador para la selección en tiempo de inferencia en lugar de para un fine-tuning adicional del generador.
+Delta reportado: +4 a +17 puntos porcentuales sobre los baselines previos de auto-mejora en GSM8K y MATH, con la mayor parte de la ganancia proveniente de usar el verificador para la selección en tiempo de inferencia en lugar de para un ajuste fino adicional del generador.
 
 ### Quiet-STaR: rationales internas por token
 
 Zelikman et al. (2024) preguntaron: ¿y si el modelo aprende a generar una breve rationale interna en cada posición de token, y no solo entre el problema y la respuesta? Quiet-STaR entrena a un modelo para emitir un "pensamiento" oculto antes de cada token predicho, y luego mezcla la predicción consciente del pensamiento con la predicción baseline mediante un peso aprendido.
 
-Resultado: Mistral 7B obtuvo mejoras absolutas zero-shot en GSM8K de 5.9% a 10.9% y en CommonsenseQA de 36.3% a 47.2%, sin fine-tuning específico de tarea. El modelo aprendió "cuándo pensar" — los tokens difíciles reciben rationales internas más largas; los fáciles, casi ninguna.
+Resultado: Mistral 7B obtuvo mejoras absolutas zero-shot en GSM8K de 5.9% a 10.9% y en CommonsenseQA de 36.3% a 47.2%, sin ajuste fino específico de tarea. El modelo aprendió "cuándo pensar" — los tokens difíciles reciben rationales internas más largas; los fáciles, casi ninguna.
 
 ### Por qué los tres comparten una preocupación de seguridad
 
@@ -95,7 +95,7 @@ reflection-loop
 
 | Término | Lo que dice la gente | Lo que en realidad significa |
 |---|---|---|
-| STaR | "Self-Taught Reasoner" | Hacer fine-tuning con rationales generadas por el modelo que llegan a respuestas correctas; repetir |
+| STaR | "Self-Taught Reasoner" | Hacer un ajuste fino con rationales generadas por el modelo que llegan a respuestas correctas; repetir |
 | Racionalización | "Reintento con pista" | Inyectar la respuesta correcta y volver a pedir una rationale en los problemas que el modelo base falla |
 | V-STaR | "STaR con verificador" | Entrenar con DPO un verificador sobre rationales correctas e incorrectas, y usarlo para la selección en tiempo de inferencia |
 | Quiet-STaR | "Rationales por token" | Generar pensamientos ocultos en cada posición de token; mezclarlos con la predicción baseline |

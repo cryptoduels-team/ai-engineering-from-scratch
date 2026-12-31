@@ -122,7 +122,7 @@ export function createEditor({ parent, tooltipParent, onRun, onChange, described
   ];
 
   function stateFor({ name, text, language, readOnly }) {
-    const label = readOnly ? name + ', read-only' : 'Code editor, ' + name;
+    const label = readOnly ? name + ', solo lectura' : 'Editor de código, ' + name;
     return EditorState.create({
       doc: text,
       extensions: [

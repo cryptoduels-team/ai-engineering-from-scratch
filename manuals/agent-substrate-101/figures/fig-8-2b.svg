@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 338" role="img" aria-labelledby="fig-8-2b-title fig-8-2b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-8-2b-title">Un restart de node, y lo que regresó el actor r1</title>
-  <desc id="fig-8-2b-desc">Una línea de tiempo de un restart de node kind. La API de Kubernetes responde de nuevo tras 8 segundos y todos los pods corren tras 147 segundos. La primera petición al actor r1 entonces regresa 500, la segunda regresa 503 porque el actor está crashed, y tras un revert la tercera espera 5.06 segundos y regresa 503 porque ningún worker tiene espacio. Una petición 78 segundos después regresa 200.</desc>
+  <title id="fig-8-2b-title">Un reinicio de node, y lo que devolvió el actor r1</title>
+  <desc id="fig-8-2b-desc">Una línea de tiempo de un reinicio de node kind. La API de Kubernetes responde de nuevo tras 8 segundos y todos los pods corren tras 147 segundos. La primera petición al actor r1 entonces regresa 500, la segunda regresa 503 porque el actor está crashed, y tras un revert la tercera espera 5.06 segundos y regresa 503 porque ningún worker tiene espacio. Una petición 78 segundos después regresa 200.</desc>
   <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">EL NODE, POR HORA DE RELOJ</text>
   <rect x="40" y="52" width="350.02" height="12" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <rect x="390.02" y="52" width="28.16" height="12" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>

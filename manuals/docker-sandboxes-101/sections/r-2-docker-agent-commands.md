@@ -28,7 +28,7 @@ Cada comando acepta estas flags {{help-agent docker-agent}}.
 | `share push <agent-file> <registry-ref>` | Empuja un agent file a un registry OCI, en claro, con una firma o MAC opcional en las anotaciones {{help-agent docker-agent share push}} | `--key` (PEM, OpenSSH o un secreto de 16 bytes, o `DOCKER_AGENT_ENCRYPT_KEY`), `--encrypt` | acceso al registry | [§6.4](#s-share-push-and-share-pull) |
 | `share pull <registry-ref>` | Trae un agent file y, con una clave, lo verifica o lo descifra {{help-agent docker-agent share pull}} | `--key`, `--force` | acceso al registry | [§6.4](#s-share-push-and-share-pull) |
 
-## Las flags de run
+## Las flags de ejecución
 
 La página de `run` lista 54 flags {{help-agent docker-agent run}}. Esta tabla agrupa las que usa el manual, con sus valores por defecto.
 
@@ -58,7 +58,7 @@ La página de `run` lista 54 flags {{help-agent docker-agent run}}. Esta tabla a
 
 | Comando | Propósito | Flags que importan | Necesita | Sección |
 |---|---|---|---|---|
-| `alias add <alias-name> <agent-path>` | Guarda un nombre para un agent file o una referencia de registry con opciones de run {{help-agent docker-agent alias add}} | `--yolo`, `--safety` (gana sobre `--yolo`), `--model`, `--hide-tool-results`, `--sandbox` | nada | [§5.1](#s-docker-agent-run-new-and-doctor) |
+| `alias add <alias-name> <agent-path>` | Guarda un nombre para un agent file o una referencia de registry con opciones de ejecución {{help-agent docker-agent alias add}} | `--yolo`, `--safety` (gana sobre `--yolo`), `--model`, `--hide-tool-results`, `--sandbox` | nada | [§5.1](#s-docker-agent-run-new-and-doctor) |
 | `alias list\|ls`, `alias remove\|rm <alias-name>` | Lista o elimina aliases {{help-agent docker-agent alias list}} | `--json` | nada | [§5.1](#s-docker-agent-run-new-and-doctor) |
 | `board` | Abre un TUI Kanban donde cada tarjeta ejecuta un agente en una sesión tmux sobre su propio worktree de git {{help-agent docker-agent board}} | ninguna | tmux, git y proyectos en `~/.config/cagent/config.yaml` | ninguna |
 | `debug auth` | Imprime el token de Docker en uso y de dónde vino {{help-agent docker-agent debug auth}} | `--json` | nada | [R.6](#s-ref-providers-and-models) |
@@ -71,7 +71,7 @@ La página de `run` lista 54 flags {{help-agent docker-agent run}}. Esta tabla a
 | `eval <agent-file> [<eval-dir>]` | Reproduce sesiones guardadas en contenedores y las puntúa {{help-agent docker-agent eval}} | `-c, --concurrency` (defecto `10`), `--judge-model` (defecto `openai/gpt-5.6-terra`), `--judge-type llm\|evaluator` (defecto `llm`), `--agent-image` (defecto el `docker/docker-agent:<version>` fijado), `--base-image`, `--container-runtime` (defecto `docker`), `-e, --env`, `--keep-containers`, `--only`, `--output` (defecto `<eval-dir>/results`), `--repeat` (defecto `1`), `--baseline`, `--regression-tolerance` ([el conflicto C65](#s-ref-sources-and-the-conflicts-register)) | un runtime de contenedores y un modelo juez | [§5.6](#s-session-db-sessions-diff-and-eval) |
 | `new [description]` | Escribe un agent file nuevo a partir de una descripción {{help-agent docker-agent new}} | `--model` (anthropic, openai, google, dmr o un provider personalizado, [el conflicto C66](#s-ref-sources-and-the-conflicts-register)), `--max-iterations` (defecto 20 para DMR, ilimitado en otros casos) | un modelo | [§5.1](#s-docker-agent-run-new-and-doctor) |
 | `plans create\|delete\|export\|get\|list\|status\|update` | Edita los planes compartidos del toolset `plan` desde el host, con un lock optimista {{help-agent docker-agent plans}} | `--file` (`-` es stdin), `--title`, `--author`, `--status`, `--expected-version` (código de salida 3 en conflicto), `--force`, `--output`, `--json` | nada | [sub_agents, transfer_task y background_agents](#s-sub-agents-transfer-task-and-background-agents) |
-| `sandbox allow <host>...` | Agrega hosts a la lista de allow persistente de cada run `--sandbox` posterior {{help-agent docker-agent sandbox allow}} | ninguna | nada | [§1.2](#s-docker-agent-run-sandbox-end-to-end) |
+| `sandbox allow <host>...` | Agrega hosts a la lista de allow persistente de cada ejecución `--sandbox` posterior {{help-agent docker-agent sandbox allow}} | ninguna | nada | [§1.2](#s-docker-agent-run-sandbox-end-to-end) |
 | `sandbox deny\|remove\|rm <host>`, `sandbox list\|ls` | Elimina un host, o lista la lista de allow {{help-agent docker-agent sandbox}} | ninguna | nada | [§1.2](#s-docker-agent-run-sandbox-end-to-end) |
 | `serve a2a\|acp\|api\|chat\|mcp` | Inicia un agente como servidor {{help-agent docker-agent serve}} | mira la tabla de abajo | un modelo | [§6.1](#s-serve-api-and-serve-chat) a [§6.3](#s-serve-a2a) |
 | `sessions diff <session-a> <session-b>` | Reporta la primera llamada a herramienta donde dos sesiones grabadas difieren {{help-agent docker-agent sessions diff}} | `--json`, `--fail-on-divergence`, `-s, --session-db` | nada | [§5.6](#s-session-db-sessions-diff-and-eval) |

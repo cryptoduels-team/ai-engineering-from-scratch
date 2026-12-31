@@ -87,6 +87,14 @@ function prose(text) {
     .filter((line) => !/^\s*\|/.test(line));
 }
 
+const standaloneMay = /(?<![\p{L}\p{M}\p{N}_])may(?![\p{L}\p{M}\p{N}_])/iu;
+
+test('the prose rule catches standalone may but not Spanish words', () => {
+  assert.match('It may fail.', standaloneMay);
+  assert.match('MAY', standaloneMay);
+  assert.doesNotMatch('Usa mayúsculas.', standaloneMay);
+});
+
 test('the making and tutor skills follow the plain technical English rules', () => {
   const problems = [];
   for (const name of [...CRAFT, ...TUTOR]) {
@@ -95,7 +103,7 @@ test('the making and tutor skills follow the plain technical English rules', () 
         const where = `${path.relative(root, file)}:${index + 1}`;
         if (/[—–]/.test(line)) problems.push(`${where} dash`);
         if (line.includes(';')) problems.push(`${where} semicolon`);
-        if (/\bmay\b/i.test(line)) problems.push(`${where} "may"`);
+        if (standaloneMay.test(line)) problems.push(`${where} "may"`);
         const word = BANNED.exec(line);
         if (word) problems.push(`${where} "${word[0]}"`);
       });

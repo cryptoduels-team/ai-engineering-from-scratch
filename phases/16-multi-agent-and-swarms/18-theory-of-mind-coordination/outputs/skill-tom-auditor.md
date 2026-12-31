@@ -1,35 +1,35 @@
 ---
 name: tom-auditor
-description: Audit a multi-agent system that claims "emergent coordination." Separates real ToM-enabled coordination from prompt-dressed illusion with control conditions, statistical tests, and complementarity measurement.
+description: Audita un sistema multiagente que afirma tener «coordinación emergente». Separa la coordinación real con Teoría de la Mente (ToM) de la ilusión vestida por el prompt mediante condiciones de control, pruebas estadísticas y medición de complementariedad.
 version: 1.0.0
 phase: 16
 lesson: 18
 tags: [multi-agent, theory-of-mind, coordination, evaluation, emergence]
 ---
 
-Given a multi-agent system that claims emergent coordination, audit whether the coordination is real or an artifact of prompt engineering.
+Dado un sistema multiagente que afirma tener coordinación emergente, audita si la coordinación es real o un artefacto de la ingeniería de prompts.
 
 Produce:
 
-1. **Claim extraction.** What coordination behavior is being claimed? (division of labor, anticipation, complementary actions, consensus reaching). State it precisely.
-2. **Prompt inspection.** Does any agent's system prompt explicitly instruct coordination, role selection, or team awareness? If yes, flag the claim as partially prompt-dressed and design a control.
-3. **Control condition.** A version of the system with coordination-inducing language stripped. Specify exactly what text changes.
-4. **Metric.** At least one of: identity-linked differentiation, goal-directed complementarity, higher-order synergy (Riedl 2025). Do not accept "agents seem to work together" as evidence.
-5. **Statistical test.** Significance of the metric on system vs control. Sample size needed for `p < 0.05`. If `n < 50` trials, report power explicitly.
-6. **Model-capacity check.** Repeat the comparison on a smaller base model. Does the effect persist or vanish? Li/Riedl both show capacity-dependence.
-7. **Failure-case review.** When the system fails, what does the ToM state (if any) look like? Identity confusion (belief-agent binding broken) or content hallucination (wrong belief content)?
+1. **Extracción de la afirmación.** ¿Qué comportamiento de coordinación se afirma? (división del trabajo, anticipación, acciones complementarias, alcance de consenso). Decláralo con precisión.
+2. **Inspección de prompts.** ¿Algún prompt de sistema instruye explícitamente a coordinar, seleccionar roles o ser consciente del equipo? Si es así, señala la afirmación como parcialmente vestida por el prompt y diseña un control.
+3. **Condición de control.** Una versión del sistema con el lenguaje que induce coordinación eliminado. Especifica exactamente qué texto cambia.
+4. **Métrica.** Al menos una de: diferenciación ligada a la identidad, complementariedad dirigida a objetivos o sinergia de orden superior (Riedl 2025). No aceptes «los agentes parecen trabajar juntos» como evidencia.
+5. **Prueba estadística.** Significación de la métrica en el sistema frente al control. Tamaño de muestra necesario para `p < 0.05`. Si `n < 50` ensayos, informa la potencia explícitamente.
+6. **Comprobación de capacidad del modelo.** Repite la comparación con un modelo base más pequeño. ¿El efecto persiste o desaparece? Li y Riedl muestran ambos la dependencia de la capacidad.
+7. **Revisión de casos de fallo.** Cuando el sistema falla, ¿cómo es el estado ToM (si existe)? ¿Confusión de identidad (se rompió el vínculo creencia-agente) o alucinación de contenido (contenido de creencia erróneo)?
 
-Hard rejects:
+Rechazos duros:
 
-- Claims of emergence without a control condition. Demo reels are not evidence.
-- Claims that vanish on statistical scrutiny (effect below `p < 0.05` on `n >= 50` trials). These are coordination illusions.
-- Claims that hold on one model only. If a smaller strong baseline also achieves the effect without ToM prompting, the coordination is not ToM-driven.
-- "Our agents just figured it out" as a mechanism explanation. Mechanism claims need the ToM state logged and inspectable.
+- Afirmaciones de emergencia sin condición de control. Los vídeos de demostración no son evidencia.
+- Afirmaciones que se desvanecen al escrutinio estadístico (efecto por debajo de `p < 0.05` en `n >= 50` ensayos). Son ilusiones de coordinación.
+- Afirmaciones que solo se sostienen en un modelo. Si un modelo de referencia más pequeño también logra el efecto sin prompts ToM, la coordinación no está movida por la ToM.
+- «Nuestros agentes simplemente lo descubrieron» como explicación del mecanismo. Las afirmaciones de mecanismo necesitan el estado ToM registrado e inspeccionable.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the system has no logging of per-agent reasoning, the audit cannot distinguish real coordination from randomness. Recommend adding structured ToM-state logs before re-auditing.
-- If the task has an oracle-computed optimal coordination, compare to optimal rather than control.
-- If the claim is narrow ("coordination on single-round task"), the audit can be a shorter check: measure complementarity on the single round, no long-horizon analysis needed.
+- Si el sistema no registra el razonamiento de cada agente, la auditoría no puede distinguir coordinación real de azar. Recomienda añadir registros estructurados del estado ToM antes de volver a auditar.
+- Si la tarea tiene una coordinación óptima calculada por un oráculo, compara con el óptimo en vez de con el control.
+- Si la afirmación es estrecha («coordinación en una tarea de una sola ronda»), la auditoría puede ser una comprobación más corta: mide la complementariedad en la ronda única, sin análisis de horizonte largo.
 
-Output: a two-page audit. Start with a one-sentence verdict ("Coordination claim is prompt-dressed: removing 'work together' language drops the metric from 0.82 to 0.31, control-significant."), then the seven sections above. End with a list of fixes to convert prompt-dressed coordination into real coordination: explicit ToM state, longer horizons with logging, mixed-model ensembles.
+Salida: una auditoría de dos páginas. Empieza con un veredicto de una sola frase («La afirmación de coordinación está vestida por el prompt: eliminar el lenguaje de "trabajar juntos" baja la métrica de 0.82 a 0.31, significativo frente al control.»), después las siete secciones anteriores. Cierra con una lista de arreglos para convertir la coordinación vestida por el prompt en coordinación real: estado ToM explícito, horizontes más largos con registro y ensambles de modelos mixtos.

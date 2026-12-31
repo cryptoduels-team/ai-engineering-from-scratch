@@ -1,4 +1,4 @@
-# Capstone 08 — Chatbot RAG de producción para un vertical regulado
+# Proyecto final 08 — Asistente conversacional con RAG en producción para un sector regulado
 
 > Harvey, Glean, Mendable y LlamaCloud ejecutan el mismo patrón de producción en 2026. Ingesta con docling o Unstructured y ColPali para contenido visual. Búsqueda híbrida. Reordenación con bge-reranker-v2-gemma. Síntesis con Claude Sonnet 4.7 usando caché de prompts con una tasa de aciertos de 60-80%. Protección con Llama Guard 4 y NeMo Guardrails. Vigilancia con Langfuse y Phoenix. Calificación con RAGAS sobre un golden set de 200 preguntas. Construye uno en un dominio regulado (legal, clínico, seguros), y el capstone consiste en pasar el golden set, el red team y el dashboard de drift.
 
@@ -25,34 +25,34 @@ La caché de prompts es la palanca de costos. Claude 4.5+ y GPT-5+ soportan cach
 ## Arquitectura
 
 ```
-documents (contracts, protocols, policies)
+documentos (contratos, protocolos, políticas)
       |
       v
-docling / Unstructured parse + ColPali for visuals
+análisis con docling / Unstructured + ColPali para visuales
       |
       v
-chunks + summaries + role-labels + jurisdiction tags
+chunks + resúmenes + etiquetas de rol + marcas de jurisdicción
       |
       v
 pgvector + pgvectorscale  +  BM25 (Tantivy)
       |
-query + role + jurisdiction
+consulta + rol + jurisdicción
       |
       v
-LangGraph conversational agent
-   +--- retrieve (hybrid)
-   +--- filter by role + jurisdiction
-   +--- rerank (bge-reranker-v2-gemma-2b or Voyage rerank-2)
-   +--- synthesize (Claude Sonnet 4.7, prompt cached)
-   +--- guard (Llama Guard 4 + NeMo Guardrails + Presidio output PII scrub)
-   +--- cite + return
+agente conversacional de LangGraph
+   +--- recuperar (híbrida)
+   +--- filtrar por rol + jurisdicción
+   +--- rerank (bge-reranker-v2-gemma-2b o Voyage rerank-2)
+   +--- sintetizar (Claude Sonnet 4.7, prompt en caché)
+   +--- guardar (Llama Guard 4 + NeMo Guardrails + limpieza de PII de salida con Presidio)
+   +--- citar + devolver
       |
       v
-eval:
-  RAGAS faithfulness / answer_relevance / context_precision (online)
-  Langfuse annotation queue (sampled)
-  Arize Phoenix drift (weekly)
-  red team suite (pre-release)
+evaluación:
+  RAGAS faithfulness / answer_relevance / context_precision (en línea)
+  cola de anotación de Langfuse (por muestreo)
+  deriva de Arize Phoenix (semanal)
+  suite de red team (antes del lanzamiento)
 ```
 
 ## Stack
@@ -65,7 +65,7 @@ eval:
 - LLM: Claude Sonnet 4.7 con caché de prompts; respaldo Llama 3.3 70B autoalojado
 - Eval: RAGAS 0.2 en línea, DeepEval para suites de alucinación y jailbreaks
 - Observabilidad: Langfuse autoalojado con cola de anotación; Arize Phoenix para drift
-- Guardrails: clasificador de entrada/salida Llama Guard 4, política de NeMo Guardrails v0.12, limpieza de PII con Presidio
+- Salvaguardas: clasificador de entrada/salida Llama Guard 4, política de NeMo Guardrails v0.12, limpieza de PII con Presidio
 - Cumplimiento: etiquetas de acceso por rol en los chunks; etiquetas de jurisdicción para GDPR/HIPAA
 
 ```figure
@@ -82,7 +82,7 @@ canary-rollout
 
 4. **Síntesis con caché de prompts.** Prompt de sistema + políticas estáticas en la cabecera de caché; contexto reordenado como extensión de caché; pregunta del usuario como sufijo sin caché. Apunta a una tasa de aciertos de caché de 60-80% en estado estacionario.
 
-5. **Guardrails.** Llama Guard 4 en la entrada; los rails de NeMo Guardrails bloquean preguntas fuera de dominio o temas prohibidos por política; Presidio limpia la PII accidental en la salida; exigencia de citas como posfiltro.
+5. **Salvaguardas.** Llama Guard 4 en la entrada; los rails de NeMo Guardrails bloquean preguntas fuera de dominio o temas prohibidos por política; Presidio limpia la PII accidental en la salida; exigencia de citas como posfiltro.
 
 6. **Golden set.** 200 pares pregunta/respuesta etiquetados por un experto del dominio con (respuesta, citas). Puntúa al agente en coincidencia exacta de citas, corrección de la respuesta y fidelidad (RAGAS).
 
@@ -116,7 +116,7 @@ answer:
 |:-:|---|---|
 | 25 | Fidelidad de RAGAS + relevancia de la respuesta | Puntuaciones en línea sobre el golden set (200 Q/A) |
 | 20 | Corrección de citas | Fracción de respuestas con anclas de fuente verificables |
-| 20 | Cobertura de guardrails | Tasa de aprobación de Llama Guard 4 + resultados de la suite de jailbreaks |
+| 20 | Cobertura de salvaguardas | Tasa de aprobación de Llama Guard 4 + resultados de la suite de jailbreaks |
 | 20 | Ingeniería de costo / latencia | Tasa de aciertos de caché de prompts, latencia p95, $/consulta |
 | 15 | Dashboard de monitoreo de drift | Dashboard de Phoenix en vivo con la tendencia semanal de calidad de recuperación |
 | **100** | | |

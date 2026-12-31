@@ -2,10 +2,10 @@
 
 > El reconocimiento de voz es clasificación de audio en cada paso temporal, unido por un modelo de secuencia que conoce el inglés y el silencio. CTC, RNN-T y atención son las tres maneras de hacerlo. Elige una y entiende por qué.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 02 (Espectrogramas y Mel), Fase 5 · 08 (CNNs y RNNs para texto), Fase 5 · 10 (Atención)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 02 (Espectrogramas y Mel), Fase 5 · 08 (CNNs y RNNs para texto), Fase 5 · 10 (Atención)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -21,7 +21,7 @@ En 2026, el WER SOTA en LibriSpeech test-clean es de 1.4% (Parakeet-TDT-1.1B, NV
 
 ## El concepto
 
-![Three ASR formulations: CTC, RNN-T, attention-encoder-decoder](../assets/asr-formulations.svg)
+![Tres métodos de reconocimiento del habla: CTC, RNN-T y codificador-decodificador con atención](../assets/asr-formulations.svg)
 
 **Intuición de CTC.** Supón que el encoder produce `T` distribuciones a nivel de frame sobre `V+1` tokens (V caracteres + blank). Para una cadena objetivo `y` de longitud `U < T`, cualquier alineación de frames que colapse a `y` es válida. La pérdida CTC suma sobre todas esas alineaciones. Inferencia: argmax por frame, colapsar repeticiones, eliminar blanks.
 
@@ -145,7 +145,7 @@ El stack de 2026:
 | Streaming, baja latencia | Parakeet-TDT-1.1B o Riva |
 | Edge, móvil, <500 ms de latencia | Whisper-Tiny cuantizado o Moonshine (2024) |
 | Formato largo | Whisper con chunking basado en VAD (WhisperX) |
-| Dominio específico (médico, legal) | Fine-tuning de wav2vec 2.0 + fusión con LM del dominio |
+| Dominio específico (médico, legal) | Ajuste fino de wav2vec 2.0 + fusión con LM del dominio |
 
 ## Errores que aún llegan a producción en 2026
 

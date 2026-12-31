@@ -40,9 +40,9 @@ Cuando múltiples superficies dependen del mismo comportamiento, define primero 
 
 ```mermaid
 flowchart LR
-  C[Contract] --> I[Implementation]
-  C --> D[Documentation]
-  I --> G[Integration gate]
+  C[Contrato] --> I[Implementación]
+  C --> D[Documentación]
+  I --> G[Control de integración]
   D --> G
 ```
 

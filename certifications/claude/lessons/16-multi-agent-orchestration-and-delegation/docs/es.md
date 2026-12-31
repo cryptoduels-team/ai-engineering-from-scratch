@@ -4,12 +4,12 @@
 
 **Tipo:** Reference
 **Idiomas:** Python
-**Prerrequisitos:** [Un tool loop es delegación controlada](../../10-tool-use-and-agentic-loops/), Fase 14, lecciones 12 y 28
+**Prerrequisitos:** [Cómo controlar la delegación en un bucle de herramientas](../../10-tool-use-and-agentic-loops/), Fase 14, lecciones 12 y 28
 **Tiempo:** ~135 minutos
 
 ## Objetivos de aprendizaje
 
-- Elegir entre los patrones de agente único, coordinador, pipeline, paralelo y reviewer
+- Elegir entre los patrones de agente único, coordinador, canal secuencial, paralelo y revisor
 - Escribir tareas delegadas con alcance, herramientas, salidas y criterios de finalización
 - Usar el aislamiento de contexto para reducir el bloat y proteger el juicio independiente
 - Distinguir prerrequisitos deterministas de decisiones adaptativas del modelo
@@ -24,7 +24,7 @@ iniciales y repite búsquedas. El equipo lo parte en cinco agentes con herramien
 amplias y la instrucción "colaborad hasta que el informe sea excelente".
 
 El nuevo sistema cuesta más y es más difícil de depurar. Dos agentes investigan la
-misma afirmación. Uno devuelve prosa donde el coordinador espera JSON. El reviewer
+misma afirmación. Uno devuelve prosa donde el coordinador espera JSON. El revisor
 ve el razonamiento del generador y repite sus supuestos. Un agente falla en
 silencio, pero la síntesis final trata el resultado ausente como evidencia negativa.
 
@@ -51,17 +51,17 @@ razonamiento, evidencia y condición de parada, un subagente puede encajar.
 
 ```mermaid
 flowchart TD
-    U["User goal"] --> C["Coordinator"]
-    C --> A["Source researcher"]
-    C --> B["System researcher"]
-    C --> D["Risk researcher"]
-    A --> S["Synthesis"]
+    U["Objetivo del usuario"] --> C["Coordinador"]
+    C --> A["Investigación de fuentes"]
+    C --> B["Investigación del sistema"]
+    C --> D["Investigación de riesgos"]
+    A --> S["Síntesis"]
     B --> S
     D --> S
-    S --> R["Independent reviewer"]
-    R --> G{"Coverage passes?"}
-    G -->|"yes"| O["Final output"]
-    G -->|"gaps"| C
+    S --> R["Revisor independiente"]
+    R --> G{"¿La cobertura es suficiente?"}
+    G -->|"sí"| O["Resultado final"]
+    G -->|"carencias"| C
 ```
 
 #### Agente único
@@ -69,7 +69,7 @@ flowchart TD
 Mejor cuando un contexto puede contener la evidencia requerida y la trayectoria de
 herramientas es corta. Es el sistema más fácil de evaluar.
 
-#### Pipeline secuencial
+#### Canal secuencial
 
 Cada etapa tiene un predecesor fijo. Úsalo cuando el orden y los prerrequisitos
 son conocidos, como extraer, validar, revisar y luego renderizar.
@@ -85,7 +85,7 @@ fuentes. No paralelices pasos que dependen de los descubrimientos de otros.
 Un coordinador selecciona y delega trabajo según el vacío actual. Úsalo cuando la
 descomposición no se puede conocer del todo al inicio.
 
-#### Generador y reviewer independiente
+#### Generador y revisor independiente
 
 Un contexto crea; otro recibe el artefacto, la evidencia y la rúbrica sin la
 narrativa interna persuasiva del generador. El requisito es la independencia, no
@@ -96,14 +96,14 @@ una segunda opinión de la misma conversación.
 Una tarea delegada útil contiene:
 
 ```text
-Goal: one outcome the subagent owns
-Scope: files, sources, claims, or systems included and excluded
-Inputs: authoritative evidence and current state
-Allowed tools: minimum necessary capabilities
-Constraints: time, turns, cost, safety, and format
-Output: machine-checkable schema with provenance and errors
-Completion: observable conditions for done, partial, or blocked
-Handoff: what the coordinator should do with each state
+Objetivo: un resultado del que responde el subagente
+Alcance: archivos, fuentes, afirmaciones o sistemas incluidos y excluidos
+Entradas: evidencia de fuentes autorizadas y estado actual
+Herramientas permitidas: capacidades mínimas necesarias
+Restricciones: tiempo, turnos, costo, seguridad y formato
+Salida: esquema verificable por programa con procedencia y errores
+Finalización: condiciones observables para los estados done, partial o blocked
+Traspaso: qué debe hacer el coordinador en cada estado
 ```
 
 "Investiga el tema a fondo" no define terminado. "Devuelve hasta cinco afirmaciones
@@ -126,13 +126,13 @@ requeridas, estado de aprobación y orden de etapas.
 
 ### Usa el límite de tarea deliberadamente
 
-En Claude Code y en los harness de agentes, un límite de tarea o de subagente
+En Claude Code y en los armazones de agentes, un límite de tarea o de subagente
 puede proporcionar un contexto aislado y un conjunto de herramientas restringido.
 La configuración exacta cambia con el tiempo, así que verifica la documentación
 actual. Los principios de diseño duraderos son:
 
 - pasa solo la evidencia que el subagente necesita
-- restringe herramientas con allowlists explícitas
+- restringe herramientas con listas de permitidos explícitas
 - solicita metadatos estructurados con el resultado
 - ejecuta llamadas independientes en paralelo solo cuando no dependan entre sí
 - mantén al coordinador responsable de las restricciones globales y del estado final
@@ -182,7 +182,7 @@ trabajo o cruza un límite. Prueba:
 - orden de prerrequisitos
 - esquema de resultados y propagación de errores
 - presupuesto de turns y coste
-- independencia del reviewer
+- independencia del revisor
 - completitud del estado final
 
 Usa fallos de herramientas sintéticos y resultados parciales. El happy path es la
@@ -197,25 +197,25 @@ prueba menos interesante.
 ```
 
 Usa el explorador de topologías antes de añadir agentes. Compara un contexto
-único, pipeline secuencial, fan-out paralelo, coordinador y reviewer independiente;
+único, canal secuencial, fan-out paralelo, coordinador y revisor independiente;
 la figura expone coste de coordinación, prerrequisitos y riesgo de resultados
 parciales.
 
 ## Laboratorio práctico
 
-Diseña el pipeline de investigación acotado que aparece abajo y luego elimina un
+Diseña el canal de investigación acotado que aparece abajo y luego elimina un
 contexto innecesario, justificando si el resultado medible cambia.
 
 ## Artefacto entregado
 
 El [`outputs/orchestration-contract.md`](../outputs/orchestration-contract.md)
-relleno es un traspaso concreto de pipeline de investigación, no una hoja de
+relleno es un traspaso concreto de un canal de investigación, no una hoja de
 trabajo en blanco.
 
 ## Verifícalo
 
 Valida localmente sus identidades de tarea, orden de dependencias, presupuestos,
-estado parcial y aislamiento del reviewer:
+estado parcial y aislamiento del revisor:
 
 ```bash
 cd certifications/claude/lessons/16-multi-agent-orchestration-and-delegation
@@ -232,7 +232,7 @@ topología después del build.
 Reutiliza el contrato verificado como la sección de orquestación del capstone de
 escenario Architect Foundations.
 
-Diseña un pipeline de investigación multiagente para una decisión técnica.
+Diseña un canal de investigación multiagente para una decisión técnica.
 
 ### Paso 1: Define el contrato final
 
@@ -259,11 +259,11 @@ Crea una tabla:
 
 ### Paso 5: Codifica los prerrequisitos
 
-Usa un grafo de dependencias o una máquina de estados. El reviewer no puede
+Usa un grafo de dependencias o una máquina de estados. El revisor no puede
 ejecutarse hasta que todos los estados de investigación requeridos estén
 completos o explícitamente parciales.
 
-### Paso 6: Red-team el merge
+### Paso 6: Ataca la fusión como equipo rojo
 
 Inyecta afirmaciones duplicadas, fechas contradictorias, un agente fallido, evidencia
 obsoleta y un resultado con el esquema equivocado. Verifica que la síntesis no
@@ -277,7 +277,7 @@ Para revisión de un codebase, una forma confiable es:
 2. Ejecutar revisiones acotadas por archivo en paralelo con herramientas de solo lectura.
 3. Normalizar los hallazgos a un esquema compartido.
 4. Ejecutar una pasada entre archivos sobre el manifiesto y los hallazgos normalizados.
-5. Usar un reviewer independiente para rechazar evidencia débil y duplicados.
+5. Usar un revisor independiente para rechazar evidencia débil y duplicados.
 6. Aplicar cambios aceptados solo después de tests deterministas y puertas de alcance.
 
 No pidas a todos los agentes inspeccionar el repositorio completo. Eso duplica
@@ -324,9 +324,9 @@ Las transcripciones completas de subagentes inflan el contexto global. Devuelve
 resultados estructurados compactos y conserva la evidencia detallada fuera del
 prompt.
 
-### Reviewer con el contexto del generador
+### Revisor con el contexto del generador
 
-El reviewer hereda el mismo encuadre y se convierte en un editor de estilo.
+El revisor hereda el mismo encuadre y se convierte en un editor de estilo.
 Proporciona el artefacto, la evidencia y la rúbrica en un contexto limpio.
 
 ## Ejercicios
@@ -335,7 +335,7 @@ Proporciona el artefacto, la evidencia y la rúbrica en un contexto limpio.
    herramienta, skill y subagente. Justifica cada límite.
 2. Diseña el comportamiento de resultado parcial cuando uno de tres investigadores
    de fuentes agota el tiempo.
-3. Añade prerrequisitos deterministas a un pipeline de revisión por archivo y entre archivos.
+3. Añade prerrequisitos deterministas a un canal de revisión por archivo y entre archivos.
 4. Compara descomposición secuencial y adaptativa en el mismo conjunto de evaluación.
 5. Crea un test de trayectoria que falle cuando dos agentes dupliquen la propiedad
    de una tarea.
@@ -354,6 +354,6 @@ Proporciona el artefacto, la evidencia y la rúbrica en un contexto limpio.
 ## Lectura adicional
 
 - [Documentación de Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview) para las capacidades actuales de subagentes y sesiones
-- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) para patrones de orquestación
+- [Construir agentes eficaces](https://www.anthropic.com/research/building-effective-agents) para patrones de orquestación
 - Fase 14, lección 28 para una comparación de orquestación más amplia
-- Fase 14, lección 39 para el diseño de reviewers independientes
+- Fase 14, lección 39 para el diseño de revisores independientes

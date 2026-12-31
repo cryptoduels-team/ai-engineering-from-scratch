@@ -2,10 +2,10 @@
 
 > La gramática estuvo pasada de moda durante un tiempo. Luego todos los pipelines de LLM necesitaron validar la extracción estructurada, y volvió.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 5 · 01 (Procesamiento de texto), Fase 2 · 14 (Naive Bayes)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 01 (Procesamiento de texto), Fase 2 · 14 (Naive Bayes)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -81,7 +81,7 @@ Sobre el corpus Brown, este baseline alcanza ~85% de exactitud. No es bueno, per
 Modela la probabilidad conjunta de la secuencia:
 
 ```math
-P(\text{tags}, \text{words}) = \prod_i P(\text{tag}_i \mid \text{tag}_{i-1}) \cdot P(\text{word}_i \mid \text{tag}_i)
+P(\text{etiquetas}, \text{palabras}) = \prod_i P(\text{etiqueta}_i \mid \text{etiqueta}_{i-1}) \cdot P(\text{palabra}_i \mid \text{etiqueta}_i)
 ```
 
 Dos tablas: probabilidades de transición (etiqueta dada la etiqueta anterior), probabilidades de emisión (palabra dada la etiqueta). Estima ambas a partir de conteos con suavizado de Laplace. Decodifica con Viterbi (programación dinámica sobre la retícula de etiquetas).
@@ -190,7 +190,7 @@ Lee la columna `dep` de abajo hacia arriba y la estructura gramatical de la orac
 
 ## Úsalo
 
-Todas las librerías de NLP de producción incluyen parsers de POS y de dependencias como parte de un pipeline estándar.
+Todas las bibliotecas de NLP de producción incluyen parsers de POS y de dependencias como parte de un pipeline estándar.
 
 - **spaCy** (`en_core_web_sm` / `md` / `lg` / `trf`). Rápido, preciso, integrado con tokenización + NER + lematización. `token.tag_` (Penn), `token.pos_` (UD), `token.dep_` (relación de dependencia).
 - **Stanford NLP (stanza)**. El sucesor de CoreNLP hecho por Stanford. Estado del arte en más de 60 idiomas.
@@ -213,21 +213,21 @@ Guarda como `outputs/skill-grammar-pipeline.md`:
 ```markdown
 ---
 name: grammar-pipeline
-description: Design a classical POS + dependency pipeline for a downstream NLP task.
+description: Diseña un pipeline clásico de POS + dependencias para una tarea de NLP posterior.
 version: 1.0.0
 phase: 5
 lesson: 07
 tags: [nlp, pos, parsing]
 ---
 
-Given a downstream task (information extraction, rewrite validation, query decomposition, lemmatization), you output:
+Dada una tarea posterior (extracción de información, validación de reescrituras, descomposición de consultas, lematización), devuelves:
 
-1. Tagset to use. Penn Treebank for English-only legacy pipelines, Universal Dependencies for multilingual or cross-lingual.
-2. Library. spaCy for most production, stanza for academic-grade multilingual, trankit for highest UD accuracy. Name the specific model ID.
-3. Integration pattern. Show the 3-5 lines that call the library and consume the needed attributes (`.pos_`, `.dep_`, `.head`).
-4. Failure mode to test. Noun-verb ambiguity (`saw`, `book`, `can`) and PP-attachment ambiguity are the classical traps. Sample 20 outputs and eyeball.
+1. Conjunto de etiquetas a usar. Penn Treebank para pipelines heredados solo en inglés, Universal Dependencies para multilingüe o multilingüe cruzado.
+2. Biblioteca. spaCy para la mayoría de casos en producción, stanza para multilingüe con calidad académica, trankit para la mayor exactitud en UD. Nombra el ID de modelo concreto.
+3. Patrón de integración. Muestra las 3-5 líneas que llaman a la biblioteca y consumen los atributos necesarios (`.pos_`, `.dep_`, `.head`).
+4. Modo de fallo que probar. La ambigüedad nombre-verbo (`saw`, `book`, `can`) y la ambigüedad de adjunción de sintagmas preposicionales son las trampas clásicas. Muestrea 20 salidas y revísalas a ojo.
 
-Refuse to recommend rolling your own parser. Building parsers from scratch is a research project, not an application task. Flag any pipeline that consumes POS tags without handling lowercase/uppercase variants as fragile.
+Rechaza recomendar escribir tu propio analizador sintáctico. Construir analizadores desde cero es un proyecto de investigación, no una tarea de aplicación. Señala como frágil cualquier pipeline que consuma etiquetas POS sin manejar las variantes en minúsculas y mayúsculas.
 ```
 
 ## Ejercicios

@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: SGLang 0.5.22 with the MLX backend
   model: mlx-community/Qwen3-0.6B-4bit
-  hardware: a laptop with unified memory, shared with the other programs of a desktop session
+  hardware: una laptop con memoria unificada, compartida con los otros programas de una sesión de escritorio
 source:
   - manuals/sglang-101/capture/out/oom-exploratory.log
   - manuals/sglang-101/capture/out/server-default.log
@@ -51,7 +51,7 @@ Todo el servidor muere. El log termina con un error de Metal, `Insufficient Memo
 
 ## Recorrido
 
-1. **Lee las líneas de decode antes del error.** Treinta y dos peticiones sostenían 16,095 tokens, que es 5 por ciento de un pool de 312,581 tokens. El pool había reservado 33 GB y usado menos de 2 GB de él. El siguiente prefill necesitaba memoria de activación fuera del pool, pero al sistema operativo no le quedaba nada que dar. Un command buffer fallido tumó el scheduler, el padre recibió un SIGQUIT, y mató el árbol de procesos. Al servidor no se le acabó la cache KV. Se le acabó todo lo demás.
+1. **Lee las líneas de decode antes del error.** Treinta y dos peticiones sostenían 16,095 tokens, que es 5 por ciento de un pool de 312,581 tokens. El pool había reservado 33 GB y usado menos de 2 GB de él. El siguiente prefill necesitaba memoria de activación fuera del pool, pero al sistema operativo no le quedaba nada que dar. Un command buffer fallido tumó el planificador, el padre recibió un SIGQUIT, y mató el árbol de procesos. Al servidor no se le acabó la cache KV. Se le acabó todo lo demás.
 2. **Compara las dos líneas de arranque.** El primer arranque vio 27.81 GB de memoria de sistema disponible y le dio al pool un presupuesto de 24.25 GB, para 227,022 tokens. El segundo arranque, minutos después, vio 38.29 GB y dio 33.39 GB, para 312,581 tokens. No cambió nada en SGLang. Otros programas en la laptop usaron menos memoria en el segundo arranque, así que el snapshot de memoria libre fue más grande y el pool creció con él.
 3. **Lee la regla.** Ambos presupuestos son 87.2 por ciento de la memoria libre, porque la fracción automática se resolvió en 0.872. En este backend la regla toma el menor de dos números, una fracción del working set de Metal y una fracción de la memoria de sistema disponible en ese momento, y la segunda es el snapshot que se movió. La regla asume que la máquina le pertenece a SGLang durante la vida del servidor. Una laptop con un browser y un editor abiertos no es esa máquina.
 4. **Lee el arreglo en el arranque del kit.** El capture kit pasa `--mem-fraction-static 0.4`. Su línea de arranque muestra un snapshot de 48.49 GB y un presupuesto de 19.39 GB, que es 0.4 del snapshot, para un pool de 181,574 tokens. Ese pool aún contiene mucho más de lo que 32 peticiones de 640 tokens necesitan, así que el pool más pequeño no costó nada en este workload.
@@ -61,7 +61,7 @@ Todo el servidor muere. El log termina con un error de Metal, `Insufficient Memo
 
 La laptop nunca fue el límite. La fracción automática tomó 87 por ciento de la memoria libre para un pool que el workload usaba al 5 por ciento, y dejó las activaciones del siguiente prefill sin nada. Con `--mem-fraction-static 0.4` el pool se encogió a 181,574 tokens y el mismo benchmark completó 128 de 128 peticiones con una concurrencia de 32.
 
-La demo ahora arranca con la fracción fijada, y el advocate lee dos líneas después de cada cambio: el `kv_budget` en la línea de pool y `max_total_num_tokens` en la línea de configuración. En este backend la métrica de memoria de cache lee 0.0, porque el pool de MLX se asigna fuera de la contabilidad que lee la métrica, así que la línea de log del pool es el número en el que confiar.
+La demo ahora arranca con la fracción fijada, y el advocate lee dos líneas después de cada cambio: el `kv_budget` en la línea de pool y `max_total_num_tokens` en la línea de configuración. En este backend la métrica de memoria de caché lee 0.0, porque el pool de MLX se asigna fuera de la contabilidad que lee la métrica, así que la línea de log del pool es el número en el que confiar.
 
 ## Desvíos
 
@@ -76,4 +76,4 @@ Un pool que está casi vacío cuando el proceso muere te dice que la memoria se 
 
 ## Enseñado en
 
-La página de memoria de SGLang 101 registra el crash y el arreglo en [el crash que registramos](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#the-crash-we-recorded) y en [nuestra posición: fija la fracción tú mismo en cualquier máquina compartida](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#our-position-set-the-fraction-yourself-on-any-shared-machine).
+La página de memoria de SGLang 101 registra el crash y el arreglo en [el crash que registramos](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#la-caída-que-registramos) y en [nuestra posición: fija la fracción tú mismo en cualquier máquina compartida](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#nuestra-posición-fija-la-fracción-tú-mismo-en-cualquier-máquina-compartida).

@@ -1,29 +1,29 @@
 ---
 name: control-protocol-audit
-description: Audit a deployment protocol under the AI Control threat model.
+description: Audita un protocolo de despliegue bajo el modelo de amenaza de AI Control.
 version: 1.0.0
 phase: 18
 lesson: 10
 tags: [ai-control, subversion, trusted-editing, untrusted-monitoring, safety-case]
 ---
 
-Given a deployment protocol description, audit it under the AI Control threat model: U (untrusted strong), T (trusted weak), H (trusted human), and measure the protocol's position on the usefulness-safety frontier.
+Dada la descripción de un protocolo de despliegue, audítalo bajo el modelo de amenaza de AI Control: U (no confiable fuerte), T (confiable débil), H (humano confiable), y mide su posición en la frontera utilidad-seguridad.
 
 Produce:
 
-1. Role assignment. Identify which model plays U and which plays T. If T is another instance of U, flag collusion risk immediately.
-2. Audit budget accounting. How is H allocated? Uniform, random, flag-directed? What fraction of outputs are audited in expectation?
-3. Collusion-vector enumeration. For every pair of untrusted components (U-producer + U-monitor, U-producer + U-editor), enumerate the collusion vectors: steganographic cues, shared-training prior exploitation, timing channels.
-4. Capability-gap analysis. How much weaker is T than U? At what point does T's editing signal become noise (e.g., T cannot reliably detect backdoors U produces)?
-5. Worst-case threat model. Under the assumption that U is adversarial with perfect knowledge of the protocol, what is the adversary's best strategy? What fraction of red-team attempts succeed?
+1. Asignación de roles. Identifica qué modelo actúa como U y cuál como T. Si T es otra instancia de U, señala de inmediato el riesgo de colusión.
+2. Contabilidad del presupuesto de auditoría. ¿Cómo se asigna H? ¿Uniforme, aleatorio, dirigido por señales? ¿Qué fracción de las salidas se audita en expectativa?
+3. Enumeración de vectores de colusión. Para cada par de componentes no confiables (productor U + monitor U, productor U + editor U), enumera los vectores de colusión: señales esteganográficas, explotación de un prior compartido por entrenamiento, canales temporales.
+4. Análisis de brecha de capacidad. ¿Cuánto más débil es T que U? ¿En qué punto la señal de edición de T se convierte en ruido (por ejemplo, T no puede detectar de forma fiable puertas traseras que produce U)?
+5. Modelo de amenaza en el peor caso. Bajo el supuesto de que U es adversarial con conocimiento perfecto del protocolo, ¿cuál es la mejor estrategia del adversario? ¿Qué fracción de los intentos del red team tiene éxito?
 
-Hard rejects:
-- Any protocol description that uses U as its own monitor without a collusion-resistance mechanism.
-- Any protocol claim of "near-zero backdoor rate" without red-team evaluation where the red team has protocol visibility.
-- Any audit of a protocol without articulating the capability gap T-to-U and the budget of H.
+Rechazos duros:
+- Cualquier descripción de protocolo que use a U como su propio monitor sin un mecanismo de resistencia a la colusión.
+- Cualquier protocolo que afirme una "tasa de puertas traseras casi nula" sin evaluación de red team en la que el red team tenga visibilidad del protocolo.
+- Cualquier auditoría de un protocolo sin articular la brecha de capacidad de T a U y el presupuesto de H.
 
-Refusal rules:
-- If the user asks "is this protocol safe," refuse without the three-part evidence: (a) red-team result, (b) capability-gap estimate, (c) H budget.
-- If the user conflates alignment and control ("we aligned U so we don't need a protocol"), refuse and point to Lesson 9 (alignment faking) — alignment is a property of U; control is a property of the protocol.
+Reglas de rechazo:
+- Si el usuario pregunta "¿es seguro este protocolo?", rechaza sin la evidencia en tres partes: (a) resultado de red team, (b) estimación de la brecha de capacidad, (c) presupuesto de H.
+- Si el usuario confunde alineación y control ("alineamos U, así que no necesitamos protocolo"), rechaza y remite a la Lección 9 (alignment faking): la alineación es una propiedad de U; el control es una propiedad del protocolo.
 
-Output: a one-page audit that fills the five sections above, names the weakest link (usually T-to-U capability gap or collusion resistance), and states the single largest unaddressed failure mode. Cite Greenblatt et al. (arXiv:2312.06942) once as the threat-model source.
+Salida: una auditoría de una página que rellene las cinco secciones anteriores, nombre el eslabón más débil (habitualmente la brecha de capacidad de T a U o la resistencia a la colusión) y declare el mayor modo de fallo sin abordar. Cita Greenblatt et al. (arXiv:2312.06942) una vez como fuente del modelo de amenaza.

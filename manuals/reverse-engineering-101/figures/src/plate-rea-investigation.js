@@ -153,7 +153,7 @@ module.exports = figure('plate-rea-investigation', {
   f.arrow([48, OY + 40], [48, COLUMN_TOP - 1], { style: 'call' });
   f.arrow([420, OY + 40], [420, COLUMN_TOP - 1], { style: 'reply' });
   f.arrow([534, OY + 40], [534, COLUMN_TOP - 1], { style: 'reply' });
-  column(f, 20, 190, 'green', source);
+  column(f, 20, 196, 'green', source);
   const bottom = column(f, 220, 205, 'violet', pseudocode);
   column(f, 435, 185, 'green', listing);
 

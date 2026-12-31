@@ -2,10 +2,10 @@
 
 > El mercado de observabilidad de 2026 se divide en dos categorías. Las plataformas de desarrollo (LangSmith, Langfuse, Comet Opik) combinan monitoreo con evaluaciones, gestión de prompts y session replays. Las herramientas de gateway/instrumentación (Helicone, SigNoz, OpenLLMetry, Phoenix) se centran en la telemetría. Langfuse es un núcleo con licencia MIT con un sólido equilibrio OSS (50K eventos/mes gratis en la nube). Phoenix es nativo de OpenTelemetry bajo la Elastic License 2.0 — excelente para visualización de drift/RAG, pero no un backend persistente de producción. Arize AX usa integración zero-copy con Iceberg/Parquet y afirma ser 100x más barato que la observabilidad monolítica. LangSmith lidera para LangChain/LangGraph, $39/usuario/mes, self-host solo en Enterprise. Helicone se basa en un proxy con una configuración de 15-30 minutos, 100K req/mes gratis, pero con menos profundidad en trazas de agentes. Patrón de producción común: gateway (Helicone/Portkey) + plataforma de evaluación (Phoenix/TruLens) conectados mediante OpenTelemetry.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador didáctico de muestreo de trazas)
-**Prerequisites:** Fase 17 · 08 (Métricas de inferencia), Fase 14 (Ingeniería de agentes)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador didáctico de muestreo de trazas)
+**Prerrequisitos:** Fase 17 · 08 (Métricas de inferencia), Fase 14 (Ingeniería de agentes)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

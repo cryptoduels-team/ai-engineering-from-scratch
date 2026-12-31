@@ -20,7 +20,7 @@ Un compañero activó el JSON mode del proveedor y dice que la salida de extracc
 
 ## Respuesta corta
 
-El JSON mode garantiza que una salida terminada parsea, nada más; una respuesta cortada en el límite de tokens aún puede fallar, así que revisa primero el finish reason. No garantiza tus keys, tus tipos, tus valores de enum ni la ausencia de campos extra. Activa el modo de schema, donde el proveedor toma un JSON Schema y restringe el decoding a él, y mantén una verificación de tu lado sobre los valores que un schema no puede juzgar.
+El JSON mode garantiza que una salida terminada analiza, nada más; una respuesta cortada en el límite de tokens aún puede fallar, así que revisa primero el finish reason. No garantiza tus claves, tus tipos, tus valores de enum ni la ausencia de campos extra. Activa el modo de esquema, donde el proveedor toma un JSON Schema y restringe el decoding a él, y mantén una verificación de tu lado sobre los valores que un esquema no puede juzgar.
 
 ## Respuesta completa
 
@@ -30,31 +30,31 @@ El JSON mode garantiza que una salida terminada parsea, nada más; una respuesta
 |---|---|---|
 | Un prompt que dice "responde en JSON" | ninguna; cerca de 90 por ciento válido | code fences, texto de preámbulo, truncación, estructura equivocada |
 | JSON mode | sintaxis válida | keys extra, tipos equivocados, campos faltantes |
-| Modo de schema | la salida conforms a tu schema | un valor equivocado con el tipo correcto, o un rechazo |
-| Decoding restringido | cada token es válido para el schema | lo mismo que el modo de schema; así se construye el modo de schema |
+| Modo de esquema | la salida conforms a tu schema | un valor equivocado con el tipo correcto, o un rechazo |
+| Decoding restringido | cada token es válido para el esquema | lo mismo que el modo de esquema; así se construye el modo de esquema |
 
-La lección de decoding restringido es contundente sobre esto: el JSON mode puro garantiza JSON válido, no JSON que sea válido para tu caso de uso, así que siempre proporciona un schema completo.
+La lección de decoding restringido es contundente sobre esto: el JSON mode puro garantiza JSON válido, no JSON que sea válido para tu caso de uso, así que siempre proporciona un esquema completo.
 
-### Qué te pide el modo de schema estricto
+### Qué te pide el modo de esquema estricto
 
-La lección de salida estructurada lista las reglas del modo estricto: cada propiedad aparece en `required`, `additionalProperties` es false en todas partes, y no hay una referencia sin resolver. Un schema que rompe estas se rechaza en tiempo de request con un 400.
+La lección de salida estructurada lista las reglas del modo estricto: cada propiedad aparece en `required`, `additionalProperties` es false en todas partes, y no hay una referencia sin resolver. Un esquema que rompe estas se rechaza en tiempo de solicitud con un 400.
 
 ### Qué se queda contigo
 
-Bajo el enforcement estricto dos fallas desaparecen para una respuesta que termina, el error de parseo y la violación de schema. Una respuesta cortada en el límite de tokens aún puede fallar el parseo, así que revisa el finish reason antes de leerla. Dos más quedan. El modelo puede rechazar cuando la entrada no calza con el schema, lo que tu código trata como un resultado tipado. Y el modelo puede llenar un campo con un valor que tiene el tipo correcto y el contenido equivocado; ninguna capa de formato ve eso.
+Bajo el enforcement estricto dos fallas desaparecen para una respuesta que termina, el error de parseo y la violación de esquema. Una respuesta cortada en el límite de tokens aún puede fallar el parseo, así que revisa el finish reason antes de leerla. Dos más quedan. El modelo puede rechazar cuando la entrada no calza con el esquema, lo que tu código trata como un resultado tipado. Y el modelo puede llenar un campo con un valor que tiene el tipo correcto y el contenido equivocado; ninguna capa de formato ve eso.
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Qué falla queda bajo el modo de schema estricto? Esperado: un rechazo, cuando el modelo decide que la entrada no calza con el schema; trátalo como un resultado tipado, y rutea una respuesta cortada en el límite de tokens al path de error.
-- **Nivel 2:** ¿Qué exige el modo estricto del schema? Esperado: cada propiedad requerida, additional properties prohibidas, sin referencias sin resolver; de otro modo la request se rechaza con un 400.
-- **Nivel 2:** La salida calza con el schema y el precio está mal. ¿Qué capa falló? Esperado: ninguna de las capas de formato; el valor está inventado, y solo una verificación semántica o un eval lo atrapa.
-- **Nivel 3:** Un campo a veces es desconocido en el texto fuente. ¿Cómo escribes el schema? Esperado: permite null o un sentinel; una gramática que fuerza un valor hace que el modelo invente uno, como una fecha.
+- **Nivel 1:** ¿Qué falla queda bajo el modo de esquema estricto? Esperado: un rechazo, cuando el modelo decide que la entrada no calza con el esquema; trátalo como un resultado tipado, y dirige una respuesta cortada en el límite de tokens al path de error.
+- **Nivel 2:** ¿Qué exige el modo estricto del esquema? Esperado: cada propiedad requerida, additional properties prohibidas, sin referencias sin resolver; de otro modo la solicitud se rechaza con un 400.
+- **Nivel 2:** La salida calza con el esquema y el precio está mal. ¿Qué capa falló? Esperado: ninguna de las capas de formato; el valor está inventado, y solo una verificación semántica o un eval lo atrapa.
+- **Nivel 3:** Un campo a veces es desconocido en el texto fuente. ¿Cómo escribes el esquema? Esperado: permite null o un sentinel; una gramática que fuerza un valor hace que el modelo invente uno, como una fecha.
 
 ## Respuestas incorrectas
 
 - "El JSON mode significa que las keys matchean mi modelo." Solo garantiza sintaxis; keys extra, tipos equivocados y campos faltantes aún suceden.
 - "Añadir 'responde en JSON válido' al prompt es lo mismo." Un enfoque solo-prompt es de cerca de 90 por ciento confiable y falla con fences, preámbulos y truncación.
-- "Con el modo de schema puedo soltar la validación." Un schema no puede atrapar un valor equivocado con el tipo correcto; mantén una verificación semántica.
+- "Con el modo de schema puedo soltar la validación." Un esquema no puede atrapar un valor equivocado con el tipo correcto; mantén una verificación semántica.
 
 ## Enseñado en
 

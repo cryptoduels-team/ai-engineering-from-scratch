@@ -1,3 +1,3 @@
-# Stage 4
+# Etapa 4
 
-Implement `draftIssue(theme); renderBoard(board)` in the workspace main module.
+Implementa `draftIssue(theme); renderBoard(board)` en el módulo principal del espacio de trabajo.

@@ -2,10 +2,10 @@
 
 > Bai et al. (arXiv:2212.08073, 2022) se preguntaron: ¿qué pasaría si reemplazáramos al etiquetador humano por una IA que lee una lista de principios? Constitutional AI tiene dos fases — autocrítica y revisión bajo una constitución, y luego RL a partir de retroalimentación de IA. La técnica acuñó el término RLAIF y se implementó en el pipeline de post-entrenamiento de Claude 1. El 21 de enero de 2026, Anthropic publicó una constitución de Claude reescrita: razonamiento explicativo en lugar de reglas prescriptivas, una jerarquía de prioridades de cuatro niveles y el primer reconocimiento formal, por parte de un gran laboratorio, de la incertidumbre sobre el estatus moral de los modelos. Publicada bajo CC0 1.0.
 
-**Type:** Learn
-**Languages:** Python (stdlib, bucle de juguete de autocrítica y revisión), TypeScript
-**Prerequisites:** Fase 18 · 01 (InstructGPT), Fase 18 · 02 (Reward hacking)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, bucle de juguete de autocrítica y revisión), TypeScript
+**Prerrequisitos:** Fase 18 · 01 (InstructGPT), Fase 18 · 02 (Reward hacking)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

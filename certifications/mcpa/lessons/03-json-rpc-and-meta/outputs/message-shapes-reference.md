@@ -1,56 +1,72 @@
-# Message Shapes Reference
+---
+description: Una referencia de una página para los mensajes en tránsito de MCP 2026-07-28: las cuatro formas JSON-RPC, resultType y las reglas de la clave `_meta`.
+---
 
-A one-page reference for MCP 2026-07-28 wire traffic: the four JSON-RPC shapes, resultType, and the `_meta` key rules.
+# Referencia de formas de mensaje
 
-## The four shapes
+Una referencia de una página para los mensajes en tránsito de MCP 2026-07-28: las
+cuatro formas JSON-RPC, resultType y las reglas de la clave `_meta`.
 
-| Shape | Has `id`? | Has `method`? | Carries | Gets a reply? |
+## Las cuatro formas
+
+| Forma | ¿Tiene `id`? | ¿Tiene `method`? | Lleva | ¿Recibe respuesta? |
 |---|---|---|---|---|
-| Request | Yes, non-null, unique among in-flight ids | Yes | `params` (optional) | Yes, exactly one |
-| Notification | No, never | Yes | `params` (optional) | No, never |
-| Result response | Yes, echoes the request | No | `result` with `resultType` | It is the reply |
-| Error response | Yes, unless the id could not be read | No | `error` with `code` and `message` | It is the reply |
+| Request | Sí, no nulo, único entre los ids en vuelo | Sí | `params` (opcional) | Sí, exactamente una |
+| Notification | No, nunca | Sí | `params` (opcional) | No, nunca |
+| Result response | Sí, replica el de la petición | No | `result` con `resultType` | Es la respuesta |
+| Error response | Sí, salvo que no se pudiera leer el id | No | `error` con `code` y `message` | Es la respuesta |
 
-## `resultType` values
+## Valores de `resultType`
 
-| Value | Meaning |
+| Valor | Significado |
 |---|---|
-| `complete` | The result holds the final content |
-| `input_required` | An `InputRequiredResult`; the client must retry with more input (MRTR) |
-| absent (server on an earlier protocol version) | Client must treat as `complete` |
-| unrecognized | Client must treat the result as invalid |
-| extension value (for example `task`) | Only valid when the matching capability was advertised |
+| `complete` | El resultado contiene el contenido final |
+| `input_required` | Un `InputRequiredResult`; el cliente debe reintentar con más entrada (MRTR) |
+| ausente (servidor en una versión de protocolo anterior) | El cliente debe tratarlo como `complete` |
+| no reconocido | El cliente debe tratar el resultado como inválido |
+| valor de extensión (por ejemplo `task`) | Solo es válido cuando se anunció la capacidad correspondiente |
 
-## `_meta` key grammar
+## Gramática de las claves `_meta`
 
-- Optional prefix: dot-separated labels, then a slash. Each label starts with a letter and ends with a letter or digit; hyphens are allowed inside.
-- Name: unless empty, starts and ends with an alphanumeric character; hyphens, underscores, and dots are allowed inside.
-- A prefix is reserved for MCP only when its SECOND label is `modelcontextprotocol` or `mcp`. Check position, not presence.
-  - Reserved: `io.modelcontextprotocol/`, `dev.mcp/`, `org.modelcontextprotocol.api/`, `com.mcp.tools/`
-  - Not reserved: `com.example.mcp/` (second label is `example`); `mcp.example/` (no second label matches, `mcp` is only first)
+- Prefijo opcional: etiquetas separadas por puntos y luego una barra. Cada
+  etiqueta empieza con una letra y termina con una letra o un dígito; los guiones
+  se permiten dentro.
+- Nombre: salvo que esté vacío, empieza y termina con un carácter alfanumérico;
+  los guiones, guiones bajos y puntos se permiten dentro.
+- Un prefijo está reservado para MCP solo cuando su SEGUNDA etiqueta es
+  `modelcontextprotocol` o `mcp`. Comprueba la posición, no la presencia.
+  - Reservados: `io.modelcontextprotocol/`, `dev.mcp/`,
+    `org.modelcontextprotocol.api/`, `com.mcp.tools/`
+  - No reservados: `com.example.mcp/` (la segunda etiqueta es `example`);
+    `mcp.example/` (ninguna segunda etiqueta coincide, `mcp` es solo la primera)
 
-## Reserved `_meta` keys
+## Claves `_meta` reservadas
 
-| Key | Carried on | Notes |
+| Clave | Se lleva en | Notas |
 |---|---|---|
-| `progressToken` | request | No prefix; opts the request into progress notifications |
-| `io.modelcontextprotocol/protocolVersion` | request, required | Protocol version for this request |
-| `io.modelcontextprotocol/clientCapabilities` | request, required | Client capabilities relevant to this request, may be `{}` |
-| `io.modelcontextprotocol/clientInfo` | request, should | Client name and version, self-reported |
-| `io.modelcontextprotocol/logLevel` | request, optional | Deprecated logging opt-in; still valid in 2026-07-28 |
-| `io.modelcontextprotocol/serverInfo` | result, should | Server name and version, self-reported |
-| `io.modelcontextprotocol/subscriptionId` | notification on a `subscriptions/listen` stream | Correlates a notification with its subscription |
-| `traceparent`, `tracestate`, `baggage` | any | OpenTelemetry trace context; the one exception to the prefix rule (SEP-414) |
+| `progressToken` | petición | Sin prefijo; activa las notificaciones de progreso para la petición |
+| `io.modelcontextprotocol/protocolVersion` | petición, obligatorio | Versión de protocolo de esta petición |
+| `io.modelcontextprotocol/clientCapabilities` | petición, obligatorio | Capacidades del cliente relevantes para esta petición; puede ser `{}` |
+| `io.modelcontextprotocol/clientInfo` | petición, se espera | Nombre y versión del cliente, autodeclarados |
+| `io.modelcontextprotocol/logLevel` | petición, opcional | Adhesión al logging obsoleta; sigue siendo válida en 2026-07-28 |
+| `io.modelcontextprotocol/serverInfo` | resultado, se espera | Nombre y versión del servidor, autodeclarados |
+| `io.modelcontextprotocol/subscriptionId` | notificación en un flujo `subscriptions/listen` | Correlaciona una notificación con su suscripción |
+| `traceparent`, `tracestate`, `baggage` | cualquiera | Contexto de traza de OpenTelemetry; la única excepción a la regla del prefijo (SEP-414) |
 
-## Rejection rule
+## Regla de rechazo
 
-A request whose `_meta` is missing `protocolVersion` or `clientCapabilities` is malformed: JSON-RPC error `-32602`, and `400 Bad Request` on HTTP.
+Una petición cuyo `_meta` no incluye `protocolVersion` o `clientCapabilities`
+está mal formada: error JSON-RPC `-32602` y `400 Bad Request` sobre HTTP.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- `clientInfo` and `serverInfo` are self-reported. Never use either for a security or routing decision.
-- The reserved-prefix test checks the SECOND label, not the first, and not "does mcp appear anywhere in the string."
-- No batching: one request or notification per Streamable HTTP POST body, one message per stdio line.
-- A missing `resultType` from an older server means `complete`. An unrecognized `resultType` from any server is invalid.
+- `clientInfo` y `serverInfo` son autodeclarados. Nunca uses ninguno para una
+  decisión de seguridad o de enrutamiento.
+- La prueba del prefijo reservado comprueba la SEGUNDA etiqueta, no la primera, y
+  no si "mcp aparece en algún lugar de la cadena".
+- Sin agrupamiento: una petición o notificación por cuerpo de POST de Streamable
+  HTTP, un mensaje por línea de stdio.
+- Un `resultType` ausente de un servidor anterior significa `complete`. Un
+  `resultType` no reconocido de cualquier servidor es inválido.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 2 and 3.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 2 y 3.

@@ -1,55 +1,55 @@
-# Verify screenshot pixels in Python
+# Verifica los píxeles de la captura en Python
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Read the PNG signature, chunk lengths and CRCs, then decompress a bounded image payload. Reverse PNG row filters and count green success pixels. Combine this visual signal with the DOM flag; neither alone is sufficient. This is a narrow pixel-state detector for the authored fixture, not OCR or general vision. Corrupt, oversized, interlaced and unsupported color formats fail explicitly.
+Lee la firma PNG, las longitudes de bloque y los CRC, y después descomprime una carga de imagen acotada. Invierte los filtros de fila PNG y cuenta los píxeles verdes de éxito. Combina esta señal visual con la marca del DOM; ninguna de las dos basta por separado. Es un detector de estado de píxeles muy acotado para el fixture escrito a mano, no OCR ni visión general. Los formatos corruptos, sobredimensionados, entrelazados y no admitidos fallan de forma explícita.
 
-The boundary for this stage is `inspectPNG`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `inspectPNG`. Mantén intacto el comportamiento de las etapas anteriores: el calificador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-A4x4 RGB screenshot contains 16 pixels. Four green pixels produce 0.25, while zero green pixels produce 0.0. A valid PNG signature is only the beginning: changing an IHDR byte without changing CRC must fail.
+Una captura RGB de 4x4 contiene 16 píxeles. Cuatro píxeles verdes producen 0.25, mientras que cero píxeles verdes producen 0.0. Una firma PNG válida es solo el comienzo: cambiar un byte de IHDR sin cambiar el CRC debe fallar.
 
 ```figure
 pj-browser-agent-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `inspectPNG` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `inspectPNG` en tu `main.ts`. Lee los tipos exportados en la referencia solo después de intentar el contrato. Conserva los nombres públicos del esqueleto para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función núcleo; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API público](../../../API.md) y las firmas tipadas del esqueleto. Devuelve los valores desde las funciones núcleo y deja que el controlador suministrado se encargue de leer archivos, analizar argumentos y presentar el resultado.
 
-For filter 1, reconstructed byte = stored byte + reconstructed left byte modulo 256. For filter 2, use the previous row. RGB has three bytes per pixel, so left means index-3, not index-1.
+Para el filtro 1, byte reconstruido = byte almacenado + byte reconstruido de la izquierda, módulo 256. Para el filtro 2, usa la fila anterior. RGB tiene tres bytes por píxel, así que «izquierda» significa índice-3, no índice-1.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py browser-agent --init learning-artifacts/browser-agent`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una sola vez con `python3 scripts/project_test.py browser-agent --init learning-artifacts/browser-agent`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py browser-agent --stage 3 --path learning-artifacts/browser-agent --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra suministrada:
 
 ```bash
 cd learning-artifacts/browser-agent
 node cli.ts --task samples/contact.json --output browser-run.json
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Construct one row with pixels(20,140,80) and(30,150,90). For the red bytes, filter 1 stores 20 then 10; reconstruction must recover 20 then 30. General color detection remains outside this fixture contract.
-
-
+Construye una fila con los píxeles(20,140,80) y(30,150,90). Para los bytes rojos, el filtro 1 almacena 20 y luego 10; la reconstrucción debe recuperar 20 y luego 30. La detección de color general queda fuera de este contrato de fixture.
 
 
-## References
 
-[Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/)
-[PNG specification](https://www.w3.org/TR/png-3/)
-[HTML form controls](https://html.spec.whatwg.org/multipage/forms.html)
+
+## Referencias
+
+[Protocolo Chrome DevTools](https://chromedevtools.github.io/devtools-protocol/)
+[Especificación PNG](https://www.w3.org/TR/png-3/)
+[Controles de formulario HTML](https://html.spec.whatwg.org/multipage/forms.html)

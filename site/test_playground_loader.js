@@ -199,7 +199,7 @@ test('loadFile reads the local revision first, falls back to raw GitHub and read
   assert.equal(await view.options.loadFile('optimizers.py'), 'print("hi")\n');
   assert.equal(await view.options.loadFile('optimizers.py'), 'print("hi")\n');
   assert.equal(await view.options.loadFile('data/points.json'), '[1, 2]');
-  await assert.rejects(view.options.loadFile('missing.py'), /Could not load missing\.py\./);
+  await assert.rejects(view.options.loadFile('missing.py'), /No se pudo cargar missing\.py\./);
   const reads = calls.fetch.filter(call => !call.url.endsWith('playground-map.json'));
   assert.deepEqual(reads.slice(0, 2).map(call => call.url), [`../${BROWSER}/code/optimizers.py`, `https://raw.test/main/${BROWSER}/code/optimizers.py`]);
   assert.equal(reads.filter(call => call.url.endsWith('optimizers.py')).length, 2);
@@ -248,7 +248,7 @@ test('loadFile resolves sibling and outputs paths, keeps shown files as text and
   assert.equal(await other.options.loadFile('data/points.json'), '[1, 2]');
   assert.deepEqual(await view.options.loadFile('../outputs/blob.bin'), binary);
   assert.equal(await view.options.loadFile('../outputs/bom.txt'), '﻿ok');
-  await assert.rejects(view.options.loadFile('../../../../site/data.js'), /^Error: Could not load \.\.\/\.\.\/\.\.\/\.\.\/site\/data\.js\. The path leaves the lesson folders\.$/);
+  await assert.rejects(view.options.loadFile('../../../../site/data.js'), /^Error: No se pudo cargar \.\.\/\.\.\/\.\.\/\.\.\/site\/data\.js\. La ruta sale de las carpetas de la lección\.$/);
   const reads = calls.fetch.map(call => call.url).filter(url => !url.endsWith('playground-map.json'));
   assert.deepEqual(reads, [
     `https://raw.test/main/${SIBLING}/code/main.py`,
@@ -297,7 +297,7 @@ test('support files load at most six at a time, and one failed file fails with i
     await tick();
     pending.splice(0).forEach(release => release());
   }
-  assert.equal(String(await all), 'Error: Could not load ../outputs/missing.json.');
+  assert.equal(String(await all), 'Error: No se pudo cargar ../outputs/missing.json.');
   assert.equal(most, 6);
   assert.equal(open, 0);
 });

@@ -1,49 +1,49 @@
 ---
 name: skill-frame-sampler-auditor
-description: Audit a video pipeline's frame sampler for off-by-one, short-clip handling, and crop consistency
+description: Audita el muestreador de fotogramas de un pipeline de vídeo en busca de errores de uno en uno, manejo de clips cortos y consistencia del recorte
 version: 1.0.0
 phase: 4
 lesson: 12
 tags: [computer-vision, video, sampling, debugging]
 ---
 
-# Frame Sampler Auditor
+# Auditor de muestreadores de fotogramas
 
-Frame sampling is where video pipelines break. Bugs here propagate into every downstream metric.
+El muestreo de fotogramas es donde se rompen los pipelines de vídeo. Los errores aquí se propagan a todas las métricas posteriores.
 
-## When to use
+## Cuándo usarlo
 
-- Writing a new video data loader.
-- Reproducing numbers from a paper and training accuracy is lower than reported.
-- Debugging a video model whose eval accuracy is unstable across runs.
+- Escribir un cargador de datos de vídeo nuevo.
+- Reproducir números de un paper y la exactitud de entrenamiento sale menor que la reportada.
+- Depurar un modelo de vídeo cuya exactitud de evaluación es inestable entre ejecuciones.
 
-## Inputs
+## Entradas
 
-- `sampler_code`: Python function that takes (num_frames_total, T) and returns T indices.
-- `T`: target clip length.
-- Optional test cases: `num_frames_total` values to exercise (e.g. `[3, T-1, T, T+1, 30, 300, 3000]`).
+- `sampler_code`: función Python que recibe (num_frames_total, T) y devuelve T índices.
+- `T`: longitud de clip objetivo.
+- Casos de prueba opcionales: valores de `num_frames_total` que ejercitar (p. ej. `[3, T-1, T, T+1, 30, 300, 3000]`).
 
-## Checks
+## Comprobaciones
 
-### 1. Short clip handling
-Feed `num_frames_total < T`. Every returned index must be in `[0, num_frames_total - 1]`. The standard padding policy is to repeat the last frame for the remaining positions.
+### 1. Manejo de clips cortos
+Alimenta `num_frames_total < T`. Todo índice devuelto debe estar en `[0, num_frames_total - 1]`. La política estándar de relleno es repetir el último fotograma en las posiciones restantes.
 
-### 2. Boundary indices
-Feed `num_frames_total == T`. Returned indices should be `[0, 1, ..., T-1]` exactly.
+### 2. Índices de frontera
+Alimenta `num_frames_total == T`. Los índices devueltos deben ser exactamente `[0, 1, ..., T-1]`.
 
-### 3. Uniform distribution
-Feed `num_frames_total == 10 * T`. Returned indices should be monotonically increasing and roughly evenly spaced.
+### 3. Distribución uniforme
+Alimenta `num_frames_total == 10 * T`. Los índices devueltos deben ser monótonamente crecientes y aproximadamente equidistantes.
 
-### 4. Dense window bounds
-For dense sampling, feed `num_frames_total == 3 * T`. Returned indices should form a contiguous window, never crossing the end of the clip.
+### 4. Límites de ventana densa
+Para muestreo denso, alimenta `num_frames_total == 3 * T`. Los índices devueltos deben formar una ventana contigua, sin cruzar nunca el final del clip.
 
-### 5. Determinism
-Call the sampler twice with the same inputs and (for deterministic samplers) the same RNG. Indices should match.
+### 5. Determinismo
+Llama al muestreador dos veces con las mismas entradas y (para muestreadores deterministas) el mismo RNG. Los índices deben coincidir.
 
-### 6. Crop consistency
-If the pipeline also returns a spatial crop per frame, run the sampler twice for the same clip with the same seed and confirm every frame uses the same crop box (same `(x, y, w, h)`). Different crops per frame inside one clip destroys temporal coherence and is a classic silent bug. Acceptable variation: augmentation applied *per clip*, consistent within a clip.
+### 6. Consistencia del recorte
+Si el pipeline también devuelve un recorte espacial por fotograma, ejecuta el muestreador dos veces para el mismo clip con la misma semilla y confirma que todos los fotogramas usan la misma caja de recorte (mismo `(x, y, w, h)`). Recortes distintos por fotograma dentro de un clip destruye la coherencia temporal y es un error silencioso clásico. Variación aceptable: aumento aplicado *por clip*, consistente dentro de un clip.
 
-## Report
+## Informe
 
 ```
 [sampler audit]
@@ -72,9 +72,9 @@ If the pipeline also returns a spatial crop per frame, run the sampler twice for
   ok | fix required
 ```
 
-## Rules
+## Reglas
 
-- Never mark a sampler "ok" if short-clip handling returns out-of-range indices.
-- Dense samplers should never return a window that crosses `num_frames_total - 1`.
-- If the sampler is stochastic (dense), test determinism only with an explicit seeded RNG.
-- Suggest, but do not silently fix, the canonical policies: pad with last frame, clamp window to end, round half-open intervals.
+- Nunca marques un muestreador como "ok" si el manejo de clips cortos devuelve índices fuera de rango.
+- Los muestreadores densos nunca deben devolver una ventana que cruce `num_frames_total - 1`.
+- Si el muestreador es estocástico (denso), prueba el determinismo solo con un RNG con semilla explícita.
+- Sugiere, pero no corrijas en silencio, las políticas canónicas: rellenar con el último fotograma, acotar la ventana al final, redondear intervalos semiabiertos.

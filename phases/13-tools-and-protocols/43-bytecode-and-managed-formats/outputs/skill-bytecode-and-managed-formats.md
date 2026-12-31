@@ -1,63 +1,63 @@
 ---
 name: bytecode-and-managed-formats
-description: Read a .pyc, a JVM class file, a .NET assembly, or a WebAssembly module from its header to its instructions, check the reading against the format's own tool, and report which names, types, and control structure the container keeps.
+description: Examina un archivo .pyc, un archivo .class de la JVM, un ensamblado .NET o un módulo WebAssembly desde la cabecera hasta las instrucciones. Contrasta los resultados con la herramienta propia del formato e indica qué nombres, tipos y estructuras de control conserva el contenedor.
 version: 1.0.0
 phase: 13
 lesson: 43
 tags: [reverse-engineering, bytecode, cpython, pyc, jvm, class-file, ecma-335, cil, webassembly, metadata]
 ---
 
-Given a bytecode container that you built yourself, produce a header report, a listing of one function, and a table of what the container stores beside the instructions. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dado un contenedor de bytecode que compilaste tú mismo, produce un informe de encabezado, un listado de una función y una tabla de lo que el contenedor almacena junto a las instrucciones. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- The bytecode file and the exact compiler, interpreter, or assembler version and command that produced it.
-- The source it was built from, kept beside it.
-- A reference listing from the format's own tool captured from the same file: `python3.N -m dis` for a pyc, `javap -c -p` for a class file, `wasm-objdump -h -x -d` for a module, a System.Reflection.Metadata dump or `ilspycmd -il` for an assembly.
-- The readers from lesson 43 (`code/main.py`) or equivalents that raise on an unknown type code, opcode, or table.
-- The function to report on.
+- El archivo de bytecode y la versión y comando exactos del compilador, intérprete o ensamblador que lo produjo.
+- La fuente a partir de la cual se compiló, guardada a su lado.
+- Un listado de referencia de la herramienta propia del formato capturado del mismo archivo: `python3.N -m dis` para un pyc, `javap -c -p` para un archivo class, `wasm-objdump -h -x -d` para un módulo, un volcado de System.Reflection.Metadata o `ilspycmd -il` para un ensamblado.
+- Los lectores de la lección 43 (`code/main.py`) o equivalentes que lancen error ante un tipo de código, opcode o tabla desconocidos.
+- La función a informar.
 
-## Procedure
+## Procedimiento
 
-1. Identify the container from its first bytes: two bytes then `0d 0a` is a pyc, `ca fe ba be` is a class file, `00 61 73 6d` is a Wasm module, `4d 5a` with data directory 14 set is a .NET assembly. Stop if none match.
-2. Read the header and write down the version facts: pyc magic word and flags, class major and minor version, Wasm binary version, CLI runtime version and metadata version string. Name the producer version that those facts allow.
-3. Read the whole container with the reader. A pyc gives the module code object and its nested code objects. A class file gives the constant pool, fields, methods, and attributes. A module gives its sections, types, imports, exports, code bodies, data, and any name section. An assembly gives the streams, the table row counts, the TypeDef, MethodDef, Param, and Field rows, and the method bodies.
-4. Disassemble the chosen function. For a pyc, use `dis` only when the running interpreter wrote the file, otherwise use the captured listing from the matching interpreter. For the other three, use the reader's disassembler.
-5. Compare the listing with the reference by offset, bytes, and mnemonic. Stop and fix the reader on the first mismatch. Record the count that agreed.
-6. Fill the facts table for the function: function name, parameter names, parameter types, return type, local names, line numbers, body size, and the control-flow shape (jumps, switch instruction, nested blocks).
-7. Write down which facts the container lost and where they would have lived: the PDB for .NET local names, the name custom section for Wasm names, `javac -g` for JVM local names, DWARF for native code.
-8. Before running any decompiler, check that its documented version ceiling covers the header version from step 2. Record the ceiling and the source of that claim.
+1. Identifica el contenedor por sus primeros bytes: dos bytes y luego `0d 0a` es un pyc, `ca fe ba be` es un archivo class, `00 61 73 6d` es un módulo Wasm, `4d 5a` con el directorio de datos 14 activo es un ensamblado .NET. Detente si ninguno coincide.
+2. Lee el encabezado y anota los hechos de versión: palabra mágica y flags del pyc, versión mayor y menor de class, versión binaria de Wasm, versión de runtime CLI y cadena de versión de metadata. Nombra la versión de productor que permiten esos hechos.
+3. Lee el contenedor completo con el lector. Un pyc da el objeto de código del módulo y sus objetos de código anidados. Un archivo class da el pool de constantes, campos, métodos y atributos. Un módulo da sus secciones, tipos, importaciones, exportaciones, cuerpos de código, datos y cualquier sección de nombres. Un ensamblado da los streams, los conteos de filas de tabla, las filas TypeDef, MethodDef, Param y Field, y los cuerpos de método.
+4. Desensambla la función elegida. Para un pyc, usa `dis` solo cuando el intérprete en ejecución escribió el archivo; en caso contrario usa el listado capturado del intérprete correspondiente. Para los otros tres, usa el desensamblador del lector.
+5. Compara el listado con la referencia por desplazamiento, bytes y mnemónico. Detente y corrige el lector ante la primera discordancia. Registra el conteo que coincidió.
+6. Rellena la tabla de hechos de la función: nombre de función, nombres de parámetro, tipos de parámetro, tipo de retorno, nombres de locales, números de línea, tamaño del cuerpo y la forma del control de flujo (saltos, instrucción switch, bloques anidados).
+7. Anota qué hechos perdió el contenedor y dónde habrían vivido: el PDB para los nombres de locales .NET, la sección personalizada de nombres para los nombres Wasm, `javac -g` para los nombres de locales JVM, DWARF para código nativo.
+8. Antes de ejecutar cualquier descompilador, comprueba que su techo de versión documentado cubra la versión de encabezado del paso 2. Registra el techo y la fuente de esa afirmación.
 
-## Required report
+## Informe requerido
 
-- container, producer version, build command, and reference listing command
-- header facts with the raw bytes they came from
-- reference agreement as agreed over compared rows
-- the function listing with offsets, bytes, and text
-- the facts table with kept or lost for each row and the evidence for each
-- the decompilers considered, their version ceilings, and whether the file is inside them
-- every byte range the reader could not interpret, with its offset
+- contenedor, versión de productor, comando de compilación y comando del listado de referencia
+- hechos de encabezado con los bytes sin procesar de los que vinieron
+- acuerdo con la referencia como coincidencias sobre filas comparadas
+- el listado de la función con desplazamientos, bytes y texto
+- la tabla de hechos con conservado o perdido para cada fila y la evidencia de cada una
+- los descompiladores considerados, sus techos de versión y si el archivo está dentro de ellos
+- cada rango de bytes que el lector no pudo interpretar, con su desplazamiento
 
-## Hard rejects
+## Rechazos duros
 
-- Guessing the producer version from the file name instead of the header bytes.
-- Listing pyc instructions with the `dis` module of a different interpreter version.
-- Reading a class file branch target as relative to the next instruction. JVMS makes it relative to the branch opcode.
-- Skipping the alignment padding before `tableswitch` and `lookupswitch`.
-- Treating a Wasm export name as a local variable name, or a missing name section as a stripped binary.
-- Reading a .NET token without checking its table byte, or sizing a table row without the HeapSizes bits and the row counts.
-- Reporting a container as obfuscated because a decompiler printed an unsupported opcode.
-- Comparing against a reference listing captured from a different build of the same source.
+- Adivinar la versión de productor por el nombre del archivo en lugar de los bytes de encabezado.
+- Listar instrucciones de pyc con el módulo `dis` de una versión de intérprete distinta.
+- Leer el destino de una rama de archivo class como relativo a la instrucción siguiente. JVMS lo hace relativo al opcode de rama.
+- Saltarse el relleno de alineación antes de `tableswitch` y `lookupswitch`.
+- Tratar un nombre de exportación Wasm como nombre de variable local, o deducir que se eliminaron los símbolos del binario solo porque falta la sección de nombres.
+- Leer un token .NET sin comprobar su byte de tabla, o dimensionar una fila de tabla sin los bits HeapSizes y los conteos de fila.
+- Informar un contenedor como ofuscado porque un descompilador imprimió un opcode no soportado.
+- Comparar contra un listado de referencia capturado de una compilación distinta de la misma fuente.
 
 ## Produce
 
-Return these sections:
+Devuelve estas secciones:
 
-1. Container and Version: the header bytes and the producer they name.
-2. Reference: rows compared, rows agreed, first mismatch if any.
-3. Listing: the function with offsets, bytes, and text.
-4. Facts: name, parameters, types, locals, lines, size, control-flow shape, each marked kept or lost with its evidence.
-5. Decompiler Limits: the tools considered and their documented ceilings against the header version.
-6. Unknowns: every offset the reader skipped or refused and why.
+1. Contenedor y versión: los bytes de encabezado y el productor que nombran.
+2. Referencia: filas comparadas, filas coincidentes, primera discordancia si existe.
+3. Listado: la función con desplazamientos, bytes y texto.
+4. Hechos: nombre, parámetros, tipos, locales, líneas, tamaño, forma de control de flujo, cada uno marcado como conservado o perdido con su evidencia.
+5. Límites del descompilador: las herramientas consideradas y sus techos documentados contra la versión de encabezado.
+6. Desconocidos: cada desplazamiento que el lector saltó o rechazó y por qué.
 
-End with the first unknown. If there is none, state the reference agreement count and the number of facts the container kept out of six.
+Termina con el primer desconocido. Si no hay ninguno, declara el conteo de acuerdo con la referencia y el número de hechos que el contenedor conservó de seis.

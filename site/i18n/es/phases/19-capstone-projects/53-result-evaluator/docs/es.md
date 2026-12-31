@@ -2,10 +2,10 @@
 
 > El runner produjo números. El evaluador decide si esos números son una mejora, una regresión o ruido. Construye la ruta del veredicto que convierte las métricas en una conclusión de una línea.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lecciones 20-29 de la Fase 19, Track A
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lecciones 20-29 de la Fase 19, Track A
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Comparar una ejecución candidata contra una línea base usando mejora consciente de la dirección y un umbral fijo.
@@ -54,14 +54,14 @@ cg-paired-verdict
 
 ```mermaid
 flowchart TD
-    A[ExperimentResult candidate] --> N[normalise metrics]
-    B[ExperimentResult baseline] --> N
-    N --> I[direction aware improvement]
-    N --> T[paired t test]
-    I --> V[verdict path]
+    A[candidato ExperimentResult] --> N[normalizar métricas]
+    B[línea base ExperimentResult] --> N
+    N --> I[mejora según dirección]
+    N --> T[prueba t pareada]
+    I --> V[ruta de veredicto]
     T --> V
-    V --> O[Verdict record]
-    O --> Q[attach to hypothesis queue]
+    V --> O[Registro de veredicto]
+    O --> Q[vincular a la cola de hipótesis]
 ```
 
 El evaluador ejecuta tres cálculos independientes y los reúne en la ruta del veredicto. Cada cálculo es una función pura sin estado compartido.

@@ -4,4 +4,4 @@ lines: 98-98
 lang: text
 note: Lee el flag, los dos timers y el orden de los pasos.
 ---
-On SIGTERM, the HTTP server sets `gracefully_exit`, and `/health` starts to return 503. A watchdog in the tokenizer manager checks the flag every 5 s {{code}}. It then logs the remaining requests every 5 s until none remain. Then it sends `ShutdownReq` to the schedulers and gives them 15 s to exit before it kills them. [Figure 7.1](#fig-7-1) shows this path and the two paths that skip the drain.
+Con SIGTERM, el servidor HTTP fija `gracefully_exit`, y `/health` empieza a devolver 503. Un watchdog en el gestor del tokenizador revisa la flag cada 5 s {{code}}. Luego registra las peticiones restantes cada 5 s hasta que no queden ninguna. Luego envía `ShutdownReq` a los schedulers y les da 15 s para salir antes de matarlos. [La figura 7.1](#fig-7-1) muestra esta ruta y las dos rutas que se saltan el drenado.

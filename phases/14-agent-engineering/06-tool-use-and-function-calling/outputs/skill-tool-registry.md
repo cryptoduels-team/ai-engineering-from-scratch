@@ -1,36 +1,36 @@
 ---
 name: tool-registry
-description: Build a production tool catalog and registry with JSON Schema validation, parallel dispatch, and observability.
+description: Construye un catálogo y registro de herramientas de producción con validación JSON Schema, despacho paralelo y observabilidad.
 version: 1.0.0
 phase: 14
 lesson: 06
 tags: [function-calling, tools, schema, validation, bfcl, parallel-tools]
 ---
 
-Given a task domain, produce a tool catalog that an agent can use reliably across the BFCL V4 axes (agentic, multi-turn, live, non-live, hallucination).
+Dado un dominio de tarea, produce un catálogo de herramientas que un agente pueda usar de forma fiable en los ejes de BFCL V4 (agéntico, multi-turno, en vivo, no en vivo, alucinación).
 
 Produce:
 
-1. Tool definitions. For each tool: `name` (snake_case), `description` (tells the model when to use it and when NOT to), JSON Schema input with typed properties, required fields, enums where applicable, minimum/maximum for numerics, per-tool timeout, per-tool sandbox policy (fs surface, network, memory cap).
-2. Description quality check. Run each description through "does this tell the model when to pick this tool over the others?" If two tools have overlapping descriptions, refuse and rewrite.
-3. Parallel-dispatch plan. For each realistic task, identify which tool calls are independent (can be parallelized) and which must be sequential. Emit an expected dispatch graph.
-4. Validation policy. Enum checks, type coercion rules (e.g. "accept int-as-string, reject float-as-string"), required-field enforcement. Every failure returns a structured observation string, never raises to the loop.
-5. Observability. Each tool emits an OpenTelemetry GenAI `tool_call` span with attributes `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.call.arguments`, `gen_ai.tool.call.result` (reference, not inline, when content policy requires).
+1. Definiciones de herramientas. Para cada herramienta: `name` (snake_case), `description` (dice al modelo cuándo usarla y cuándo NO), JSON Schema de entrada con propiedades tipadas, campos requeridos, enums cuando aplique, mínimo/máximo para numéricos, timeout por herramienta y política de sandbox por herramienta (superficie de fs, red, tope de memoria).
+2. Comprobación de calidad de las descripciones. Pasa cada descripción por la pregunta "¿esto le dice al modelo cuándo elegir esta herramienta por encima de las demás?". Si dos herramientas tienen descripciones solapadas, rechaza y reescribe.
+3. Plan de despacho paralelo. Para cada tarea realista, identifica qué llamadas a herramientas son independientes (se pueden paralelizar) y cuáles deben ser secuenciales. Emite un grafo de despacho esperado.
+4. Política de validación. Comprobaciones de enum, reglas de coerción de tipos (p. ej. "acepta int-como-cadena, rechaza float-como-cadena") y cumplimiento de campos requeridos. Todo fallo devuelve una cadena de observación estructurada, nunca se propaga al bucle.
+5. Observabilidad. Cada herramienta emite un span `tool_call` de OpenTelemetry GenAI con los atributos `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.call.arguments` y `gen_ai.tool.call.result` (referencia, no en línea, cuando la política de contenido lo exija).
 
-Hard rejects:
+Rechazos duros:
 
-- Generic shell/command-exec tool. Refuse and break into specific verbs (`git_status`, `fs_read`, `npm_test`).
-- Missing enums when the parameter has a closed set of values. Enum validation is the cheapest way to catch drift.
-- Same description for two different tools. The model cannot pick between them reliably.
-- `description` that only names the tool ("Adds two numbers"). Include WHEN to pick it over alternatives.
-- No timeout. Every tool call must have a ceiling.
+- Una herramienta genérica de shell/ejecución de comandos. Recházala y divídela en verbos específicos (`git_status`, `fs_read`, `npm_test`).
+- Omitir enums cuando el parámetro tiene un conjunto cerrado de valores. La validación de enum es la forma más barata de detectar deriva.
+- La misma descripción para dos herramientas distintas. El modelo no puede elegir entre ellas de forma fiable.
+- Una `description` que solo nombra la herramienta ("Suma dos números"). Incluye CUÁNDO elegirla frente a las alternativas.
+- Sin timeout. Toda llamada a herramienta debe tener un techo.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the tool list exceeds 30 tools for a single agent, refuse and recommend subagent delegation (Lesson 17).
-- If any tool performs a destructive action without a confirmation gate, refuse and point to Lesson 09 (permissions, sandboxing).
-- If the task is computer use (click, type, screenshot), refuse and point to Lesson 21 — that is a separate tool shape with vision-based actions.
+- Si la lista de herramientas supera las 30 para un solo agente, rechaza y recomienda delegación a subagentes (Lección 17).
+- Si alguna herramienta realiza una acción destructiva sin una puerta de confirmación, rechaza y remite a la Lección 09 (permisos, sandboxización).
+- Si la tarea es computer use (clic, escritura, captura de pantalla), rechaza y remite a la Lección 21: es otra forma de herramienta, con acciones basadas en visión.
 
-Output: a JSON tool catalog ready to paste into Anthropic / OpenAI / Gemini SDK calls, a dispatch-graph diagram, a validation-policy document, and a BFCL-style mini-eval the registry should pass.
+Salida: un catálogo de herramientas JSON listo para pegar en llamadas a los SDK de Anthropic / OpenAI / Gemini, un diagrama del grafo de despacho, un documento de política de validación y una mini-evaluación al estilo BFCL que el registro deba superar.
 
-End with a "what to read next" pointer: Lesson 09 (sandboxing), Lesson 23 (OTel GenAI spans), or Lesson 30 (eval-driven).
+Termina con una nota de "qué leer a continuación": Lección 09 (sandboxización), Lección 23 (spans de OTel GenAI) o Lección 30 (guiado por evaluaciones).

@@ -1,57 +1,57 @@
-# Partition stable case identities
+# Distribuye los casos según sus identificadores estables
 
-> A restarted evaluation should know which cases belong to each shard before any worker starts.
+> Al reanudar una evaluación, debes saber qué casos corresponden a cada partición antes de iniciar los procesos.
 
-**Type:** Build
-**Languages:** Go
-**Prerequisites:** Go structs, pointers, errors, JSON files and a shell; complete earlier stages in order.
-**Stage:** 1 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Requisitos previos:** structs, punteros, errores, archivos JSON y una shell de Go; completa las etapas anteriores en orden.
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Make dataset placement reproducible. Implement `stage1.go` in your initialized workspace. The supplied CLI calls your implementation; it does not import the reference solution.
+Haz reproducible la ubicación de los casos del conjunto de datos. Implementa `stage1.go` en tu espacio de trabajo inicializado. La CLI provista llama a tu implementación; no importa la solución de referencia.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-Partitioning assigns identifiers to buckets. Start the FNV-1a32 hash at 2166136261, XOR each UTF-8 byte and multiply by 16777619 with 32-bit wraparound. Take hash modulo shard count. Go's `hash/fnv` implements this primitive; the learning work is defining and testing the identity contract around it.
+Para elegir la partición de cada identificador, inicializa el hash FNV-1a32 en 2166136261. Por cada byte UTF-8, aplica XOR y multiplica por 16777619 con desbordamiento de 32 bits. El resto de dividir el hash entre el número de particiones indica cuál usar. El paquete `hash/fnv` de Go ya realiza el cálculo. Tu tarea es definir y probar las reglas que identifican cada caso.
 
-With four shards, the sample identifiers land as case-d in 0, case-c in 1, case-b in 2 and case-a in 3. Reordering the input changes each bucket's local order but never an identifier's bucket. Do not assert that every bucket has equal size: deterministic assignment is not a load-balancing guarantee.
+Con cuatro particiones, case-d queda en la 0, case-c en la 1, case-b en la 2 y case-a en la 3. Si reordenas la entrada, cambia el orden dentro de cada partición, pero no la asignación de los casos. Un reparto determinista no garantiza que todas las particiones tengan el mismo tamaño.
 
-Reject empty identifiers, duplicates and shard counts outside 1..1024. The supplied persistent store also fingerprints the ordered input records, including prompts, expected answers and recorded responses. A changed prediction or shard count needs a different store. Otherwise a resumed run could combine results from two experiments while keeping one apparent dataset name.
+Rechaza los identificadores vacíos o duplicados y cualquier número de particiones fuera del intervalo 1..1024. El sistema de almacenamiento calcula una huella de los registros de entrada en orden, incluidos los prompts, las respuestas esperadas y las registradas. Si cambia una predicción o el número de particiones, usa otro almacén. De lo contrario, al reanudar el trabajo podrías mezclar dos experimentos bajo el mismo nombre.
 
-Empty partitions need no lease and are omitted from the stored active shard list. Coverage still counts every actual case. A sample with one record and four buckets has one active shard, not four artificial completed tasks.
+Las particiones vacías no necesitan una asignación temporal y no figuran en la lista de particiones activas. La cobertura se calcula sobre los casos reales. Si repartes un registro entre cuatro particiones, solo una queda activa. No cuentes cuatro tareas completadas.
 
 ```figure
 pj-distributed-eval-farm-1
 ```
 
-## Your contract
+## Tu contrato
 
 ```go
 func Partition(ids []string, shards int) ([][]string, error)
 ```
 
-Keep the public signature and errors in `types.go`. Rejected calls must preserve the caller's prior state. Read [the project API](../../../API.md) for the final artifact's file and process boundaries.
+Conserva la firma pública y los errores en `types.go`. Las llamadas rechazadas deben preservar el estado previo del llamador. Lee [la API del proyecto](../../../API.md) para conocer los límites de archivos y procesos del artefacto final.
 
-## Implementation hint
+## Pista de implementación
 
-Allocate all requested buckets first, track seen identifiers, hash bytes and append to exactly one bucket. Keep IDs intact; normalization can merge distinct cases.
+Reserva primero todas las cubetas solicitadas, registra los identificadores vistos, hashea los bytes y añade a exactamente una cubeta. Conserva los IDs intactos; la normalización puede fusionar casos distintos.
 
-## Verify your work
+## Comprueba tu trabajo
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py distributed-eval-farm --stage 1 --path /tmp/distributed-eval-farm-work --strict
 ```
 
-The grader exercises your selected workspace, including the earlier stages. Its reference mode is a separate instructor check and does not earn learner completion.
+El evaluador ejercita tu espacio de trabajo seleccionado, incluidas las etapas anteriores. Su modo de referencia es una comprobación separada del instructor y no otorga la finalización del aprendiz.
 
-## Investigate a failure
+## Investiga un fallo
 
-Partition the sample into 4 and 3 buckets. Which case IDs move? Explain why changing only a prompt also changes the run fingerprint even though its shard assignment remains stable.
+Divide la muestra primero en cuatro particiones y luego en tres. ¿Qué casos cambian de partición? Explica por qué cambiar un solo prompt modifica la huella de la ejecución aunque el reparto no cambie.
 
-## Sources and limits
+## Fuentes y limitaciones
 
-Study the standard-library [os package](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) and [Go pipelines guide](https://go.dev/blog/pipelines) as needed. These exercises and samples are original. Process recovery is demonstrated on one host; the README names the filesystem and evaluation limits you must preserve when adapting the artifact.
+Estudia según el caso el [paquete os](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) y la [guía de pipelines de Go](https://go.dev/blog/pipelines) de la biblioteca estándar. Estos ejercicios y muestras son originales. La recuperación de procesos se demuestra en un solo host; el README nombra los límites de sistema de archivos y de evaluación que debes conservar al adaptar el artefacto.

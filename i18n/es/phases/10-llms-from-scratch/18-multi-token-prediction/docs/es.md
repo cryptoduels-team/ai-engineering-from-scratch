@@ -1,10 +1,10 @@
 # Multi-Token Prediction (MTP)
 
-> Todos los LLM autorregresivos, desde GPT-2 hasta Llama 3, entrenan con una sola pérdida por posición: predecir el siguiente token. DeepSeek-V3 añadió una segunda pérdida por posición: predecir el token posterior a ese. Los 14B de parámetros extra (sobre un modelo de 671B) se destilaron de vuelta al modelo principal mediante el flujo de gradientes, y las cabezas MTP entrenadas se reutilizaron en inferencia como borradores para la decodificación especulativa con 80%+ de aceptación. La ganancia de 1.8× en throughput de generación salió gratis. Esta lección construye el módulo MTP secuencial del informe técnico de DeepSeek, calcula la pérdida y la disposición de parámetros de la cabeza compartida, y explica por qué MTP conserva la cadena causal mientras que el MTP paralelo original de Gloeckle et al. la rompía.
+> Todos los LLM autorregresivos, desde GPT-2 hasta Llama 3, entrenan con una sola pérdida por posición: predecir el siguiente token. DeepSeek-V3 añadió una segunda pérdida por posición: predecir el token posterior a ese. Los 14B de parámetros extra (sobre un modelo de 671B) se destilaron de vuelta al modelo principal mediante el flujo de gradientes, y las cabezas MTP entrenadas se reutilizaron en inferencia como borradores para la decodificación especulativa con 80%+ de aceptación. La ganancia de 1.8× en rendimiento de generación salió gratis. Esta lección construye el módulo MTP secuencial del informe técnico de DeepSeek, calcula la pérdida y la disposición de parámetros de la cabeza compartida, y explica por qué MTP conserva la cadena causal mientras que el MTP paralelo original de Gloeckle et al. la rompía.
 
 **Type:** Build
 **Languages:** Python (stdlib), Rust
-**Prerequisites:** Phase 10 · 04 (pre-entrenamiento de un mini GPT), Phase 10 · 15 (decodificación especulativa)
+**Prerequisites:** Fase 10 · 04 (pre-entrenamiento de un mini GPT), Fase 10 · 15 (decodificación especulativa)
 **Time:** ~60 minutos
 
 ## Objetivos de aprendizaje
@@ -41,15 +41,15 @@ En el entrenamiento, para un prefijo hasta la posición `i`, el estado oculto po
 
 ```math
 \begin{aligned}
-h_i^{(0)} &= \text{main model backbone at position } i \\
-h_i^{(k)} &= T_k\Big( M_k \cdot \mathop{\mathrm{concat}}\big(\mathop{\mathrm{RMSNorm}}(h_i^{(k-1)}), \mathop{\mathrm{RMSNorm}}(E(t_{i+k}))\big) \Big) \quad \text{for } k \ge 1
+h_i^{(0)} &= \text{salida del cuerpo principal del modelo en la posición } i \\
+h_i^{(k)} &= T_k\Big( M_k \cdot \mathop{\mathrm{concat}}\big(\mathop{\mathrm{RMSNorm}}(h_i^{(k-1)}), \mathop{\mathrm{RMSNorm}}(E(t_{i+k}))\big) \Big) \quad \text{para } k \ge 1
 \end{aligned}
 ```
 
 La predicción por profundidad es:
 
 ```math
-\text{logits}_{i+k+1} = \mathop{\mathrm{Out}}(h_i^{(k)}) \quad \text{for } k = 1, \ldots, D
+\text{logits}_{i+k+1} = \mathop{\mathrm{Out}}(h_i^{(k)}) \quad \text{para } k = 1, \ldots, D
 ```
 
 La pérdida por profundidad es la entropía cruzada contra el `t_{i+k+1}` objetivo:
@@ -93,7 +93,7 @@ Durante el pre-entrenamiento, los módulos MTP ralentizan el entrenamiento en to
 
 1. Señal de entrenamiento más densa. Cada estado oculto ve D+1 objetivos de supervisión. Efecto medido en MMLU, GSM8K, MATH, HumanEval: mejoras consistentes de unos pocos puntos porcentuales en las pruebas de ablación de DeepSeek-V3.
 
-2. Borrador de decodificación especulativa gratis en inferencia. El módulo MTP ya está entrenado para predecir los próximos tokens. Reutilizado como red de borrador, entrega tasas de aceptación de 80%+. A ese nivel, la decodificación especulativa con N=3 o N=5 da un throughput de 1.8×. El coste del 10% en tiempo de entrenamiento se amortiza la primera vez que se ejecuta inferencia.
+2. Borrador de decodificación especulativa gratis en inferencia. El módulo MTP ya está entrenado para predecir los próximos tokens. Reutilizado como red de borrador, entrega tasas de aceptación de 80%+. A ese nivel, la decodificación especulativa con N=3 o N=5 da un rendimiento de 1.8×. El coste del 10% en tiempo de entrenamiento se amortiza la primera vez que se ejecuta inferencia.
 
 ### Relación con EAGLE
 
@@ -123,8 +123,8 @@ Una única tabla `vocab_size x hidden` es usada por el modelo principal Y por ca
 
 ```python
 def combine(prev_hidden, next_token_embed, M_k):
-    # concat along feature dim, then project down to hidden
-    concat = rms_norm(prev_hidden) + rms_norm(next_token_embed)  # vector addition stand-in
+    # concatena por la dimensión de características y proyecta a la dimensión oculta
+    concat = rms_norm(prev_hidden) + rms_norm(next_token_embed)  # suma de vectores como aproximación
     projected = matvec(M_k, concat)
     return projected
 ```
@@ -163,7 +163,7 @@ Cuándo usar MTP en una nueva ejecución de pre-entrenamiento:
 
 Cuándo no:
 
-- Hacer fine-tuning de un modelo denso pre-entrenado existente. El módulo MTP no está entrenado.
+- Hacer un ajuste fino de un modelo denso pre-entrenado existente. El módulo MTP no está entrenado.
 - Modelos de investigación en los que quieres un baseline limpio con el que comparar. MTP cambia la arquitectura.
 
 ## Entrégalo

@@ -1,40 +1,40 @@
 ---
 name: agent-budget-audit
-description: Audit an agent deployment's cost-governor stack and flag missing layers before enabling unattended runs.
+description: Revisa los controles de gasto del agente e identifica cuáles faltan antes de permitir ejecuciones sin supervisión.
 version: 1.0.0
 phase: 15
 lesson: 13
 tags: [cost-governors, denial-of-wallet, budgets, claude-code-sdk, agent-governance]
 ---
 
-Given a proposed agent deployment, audit its cost-governor stack against the twelve-layer reference and flag which layers are missing, under-tuned, or over-tuned.
+Dado un despliegue de agente propuesto, audita su pila de gobernadores de costo frente a la referencia de doce capas y marca qué capas faltan, están mal ajustadas o están sobreajustadas.
 
 Produce:
 
-1. **Layer inventory.** For each of the twelve reference layers (per-request cap, per-task token budget, per-task dollar budget, per-tool cap, iteration cap, per-minute/hour/day/month rolling caps, velocity limit, tiered routing, prompt caching, context windowing, HITL checkpoints, kill switch), state whether it is configured, and at what value.
-2. **Failure-mode mapping.** For each time-scale failure (runaway loop, slow leak, bad release, legitimate surge), name the specific layer that catches it and how fast.
-3. **Tool-specific caps.** List every tool the agent can call. For each, name a per-session cap and a reason. Any tool without an explicit cap is an open loop.
-4. **Alert thresholds.** Separate from caps: at what spend rate does a human get paged? The observed e-commerce case ($1,200 → $4,800) was a week-over-week growth problem, not a monthly cap problem.
-5. **Kill-switch path.** When a cap fires, what happens? Clean abort, rollback, alert, re-enable procedure. Confirm the kill switch is external to the agent (the agent cannot edit its own cap).
+1. **Inventario de capas.** Para cada una de las doce capas de referencia (tope por petición, presupuesto de tokens por tarea, presupuesto en dólares por tarea, tope por herramienta, tope de iteraciones, topes móviles por minuto/hora/día/mes, límite de velocidad, enrutamiento por niveles, caché de prompts, ventaneo de contexto, checkpoints HITL, interruptor de emergencia), indica si está configurada y con qué valor.
+2. **Mapeo de modos de fallo.** Para cada fallo por escala temporal (bucle desbocado, fuga lenta, mala publicación, pico legítimo), nombra la capa concreta que lo atrapa y con qué rapidez.
+3. **Topes por herramienta.** Enumera cada herramienta que el agente puede llamar. Para cada una, nombra un tope por sesión y su motivo. Cualquier herramienta sin tope explícito es un bucle abierto.
+4. **Umbrales de alerta.** Separados de los topes: ¿con qué tasa de gasto se avisa a una persona? El caso observado de comercio electrónico ($1,200 → $4,800) era un problema de crecimiento semana a semana, no un problema de tope mensual.
+5. **Ruta del interruptor de emergencia.** Cuando salta un tope, ¿qué ocurre? Abortado limpio, reversión, alerta y procedimiento de reactivación. Confirma que el interruptor de emergencia es externo al agente (el agente no puede editar su propio tope).
 
-Hard rejects:
-- Any autonomous deployment without a per-task dollar budget.
-- Any unattended long-horizon run without a velocity limit.
-- Tool surfaces with no per-tool cap on a new (<30 days) tool addition.
-- Kill switches the agent itself can modify.
-- Monthly cap as the only cap (every other time scale is unguarded).
+Rechazos rotundos:
+- Cualquier despliegue autónomo sin presupuesto en dólares por tarea.
+- Cualquier ejecución desatendida de horizonte largo sin límite de velocidad.
+- Superficies de herramientas sin tope por herramienta tras añadir una herramienta nueva (<30 días).
+- Interruptores de emergencia que el propio agente pueda modificar.
+- Tope mensual como único tope (todas las demás escalas temporales quedan sin protección).
 
-Refusal rules:
-- If the user cannot price a worst-case run on today's model prices, refuse and require a costed estimate.
-- If the proposed budget exceeds the organization's acceptable loss on a single mistake, refuse and require a lower cap.
-- If the user treats the Auto Mode classifier (Lesson 10) as a replacement for budgets, refuse. The classifier is orthogonal to cost; both layers are required.
+Reglas de rechazo:
+- Si el usuario no puede valorar en dinero una ejecución del peor caso con los precios actuales del modelo, rechaza y exige una estimación con costos.
+- Si el presupuesto propuesto supera la pérdida aceptable de la organización ante un solo error, rechaza y exige un tope más bajo.
+- Si el usuario trata el clasificador de Auto Mode (lección 10) como sustituto de los presupuestos, rechaza. El clasificador es ortogonal al costo; ambas capas son necesarias.
 
-Output format:
+Formato de salida:
 
-Return a cost-governor audit with:
-- **Layer table** (layer name, configured y/n, value)
-- **Failure-mode coverage** (4 rows: loop / leak / release / surge)
-- **Per-tool caps** (tool, cap, reason)
-- **Alert thresholds** (rate, owner, channel)
-- **Kill-switch path** (trigger, action, re-enable procedure)
-- **Readiness** (production / staging / research-only)
+Devuelve una auditoría de gobernadores de costo con:
+- **Tabla de capas** (nombre de la capa, configurada sí/no, valor)
+- **Cobertura de modos de fallo** (4 filas: bucle / fuga / publicación / pico)
+- **Topes por herramienta** (herramienta, tope, motivo)
+- **Umbrales de alerta** (tasa, responsable, canal)
+- **Ruta del interruptor de emergencia** (disparador, acción, procedimiento de reactivación)
+- **Preparación** (producción / entorno de pruebas / solo investigación)

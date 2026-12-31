@@ -18,7 +18,7 @@
 
 Un cliente quiere un chatbot en el dispositivo: voz primero, privado por defecto, funciona sin conexión. En un MacBook Pro M3 Max, Llama 3.1 8B Q4 corre a ~55 tok/s — aceptable. En un iPhone 16 Pro, el mismo modelo corre a 3 tok/s — inaceptable. En un Android de gama media con Snapdragon 8 Gen 3, 7 tok/s. En el navegador vía WebGPU en Chrome Android v121+, 4-8 tok/s según el dispositivo.
 
-La variación de throughput no es un problema de portabilidad. Es la brecha de ancho de banda multiplicada por el formato de cuantización y por si el NPU es accesible desde el espacio de usuario. La inferencia en el borde en 2026 son cuatro problemas distintos con cuatro soluciones distintas.
+La variación de rendimiento no es un problema de portabilidad. Es la brecha de ancho de banda multiplicada por el formato de cuantización y por si el NPU es accesible desde el espacio de usuario. La inferencia en el borde en 2026 son cuatro problemas distintos con cuatro soluciones distintas.
 
 ## El concepto
 
@@ -93,7 +93,7 @@ edge-bandwidth-pipe
 
 ## Utilízalo
 
-`code/main.py` calcula techos teóricos de throughput de decodificación a partir de las matemáticas de limitación por ancho de banda en los distintos objetivos edge. Compara con benchmarks observados y destaca dónde el ancho de banda, y no el cómputo, es el cuello de botella.
+`code/main.py` calcula techos teóricos de rendimiento de decodificación a partir de las matemáticas de limitación por ancho de banda en los distintos objetivos edge. Compara con benchmarks observados y destaca dónde el ancho de banda, y no el cómputo, es el cuello de botella.
 
 ## Lánzalo
 

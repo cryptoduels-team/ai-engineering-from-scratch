@@ -30,15 +30,15 @@ module.exports = figure('fig-6-2', {
   f.path(`M${actor.cx} ${actor.y + actor.h} V${tunnel.cy} H${tunnel.x - 1}`, { style: 'call' });
   f.text(16, tunnel.cy + 18, 'toda conexión TCP', { size: 11, serif: true, hue: 'ink-soft' });
 
-  f.arrow(relay.right(), [dns.x - 1, relay.cy], { style: 'call', label: 'nombres listados', labelX: 380 });
-  f.text(relay.x, relay.y + relay.h + 17, 'otros nombres: NXDOMAIN', { size: 11, hue: 'rose' });
+  f.arrow(relay.right(), [dns.x - 1, relay.cy], { style: 'call', label: 'nombres listados', labelX: 380, labelSize: 11 });
+  f.text(relay.x, relay.y + relay.h + 33, 'otros nombres: NXDOMAIN', { size: 11, hue: 'rose' });
   f.arrow(tunnel.right(), [egress.x - 1, tunnel.cy], { style: 'event', label: 'CONNECT', note: 'mutual TLS', labelX: 367 });
   f.arrow(egress.right(), [upstream.x - 1, egress.cy], { style: 'call' });
   f.text(upstream.cx, upstream.y - 9, `ve ${gatewayIp}`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
   f.text(egress.x, egress.y + egress.h + 18, 'fuera de la política: 403 o reset', { size: 11, hue: 'rose' });
 
   f.line(280, api.y + api.h, 280, relay.y - 1, { style: 'reply' });
-  f.text(288, 84, 'política, en caché 5 s', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(288, 84, 'política, en caché 5 s', { size: 11, serif: true, hue: 'ink-soft', knock: true });
   f.line(432, api.y + api.h, 432, egress.y - 1, { style: 'reply' });
   f.text(440, 192, 'política', { size: 11, serif: true, hue: 'ink-soft' });
 });

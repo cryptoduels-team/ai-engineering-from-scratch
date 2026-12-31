@@ -1,3 +1,3 @@
-# Fetch one page without losing the baseline
+# Obtén una página sin perder la línea base
 
-Continue your existing main implementation. Read the stage documentation for new contracts and tests.
+Continúa tu implementación de main existente. Lee la documentación de la etapa para los nuevos contratos y pruebas.

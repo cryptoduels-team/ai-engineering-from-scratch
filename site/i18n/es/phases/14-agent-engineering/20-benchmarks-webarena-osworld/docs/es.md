@@ -2,10 +2,10 @@
 
 > WebArena evalúa la capacidad de agentes web en cuatro aplicaciones autoalojadas. OSWorld evalúa la capacidad de agentes de escritorio en Ubuntu, Windows y macOS. Al lanzarse (2023–2024), ambos mostraron una gran brecha entre los mejores agentes y los humanos. La brecha se estrecha; los modos de fallo no han cambiado.
 
-**Type:** Learn
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 19 (SWE-bench, GAIA)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 19 (SWE-bench, GAIA)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

@@ -1,3 +1,3 @@
-`Hedged(parent context.Context,client *http.Client,endpoints []string,delay time.Duration)(Receipt,error)`. Accept one or two endpoints and delay from 0 to 1 second. Receipt contains launched attempt count, winner index, value and winner latency. Response validation is provided scaffolding for this stage.
+`Hedged(parent context.Context,client *http.Client,endpoints []string,delay time.Duration)(Receipt,error)`. Acepta uno o dos endpoints y un retraso de 0 a 1 segundo. Receipt contiene el número de intentos lanzados, el índice del ganador, su valor y la latencia del ganador. La validación de la respuesta es andamiaje provisto para esta etapa.
 
-Launch a second safe read only when the delay expires before a winner.
+Lanza una segunda lectura segura solo si el retraso vence antes de que haya un ganador.

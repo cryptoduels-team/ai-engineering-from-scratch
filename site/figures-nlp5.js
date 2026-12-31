@@ -51,7 +51,7 @@
   // ── n5-subword-merge: BPE lattice, frequent pairs merge upward ─────────────
   function subwordMerge(host) {
     var D = 6, svg = svgEl('svg', { viewBox: '0 0 520 240' });
-    svg.appendChild(txt(20, 26, 'merge queue: (l,o) (e,r) (lo,w) (low,er)', { fill: SOFT, 'font-size': '11' }));
+    svg.appendChild(txt(20, 26, 'cola de fusión: (l,o) (e,r) (lo,w) (low,er)', { fill: SOFT, 'font-size': '11' }));
     var chars = ['l', 'o', 'w', 'e', 'r'], cx = [110, 175, 240, 305, 370];
     chars.forEach(function (c, i) {
       svg.appendChild(svgEl('rect', { x: cx[i] - 17, y: 188, width: 34, height: 26, rx: 3, fill: 'none', stroke: RULE, 'stroke-width': '1.5' }));
@@ -76,15 +76,15 @@
       fadeRise(g, D, m.t + 0.07, m.t + 0.15, 8);
       svg.appendChild(g);
     });
-    card(host, 'SUBWORD TOKENIZATION', 'pairs merge into tokens', svg,
-      'Byte-pair encoding starts from characters and repeatedly merges the most frequent adjacent pair: (l,o) and (e,r) first, then (lo,w), then (low,er). Frequent words end up as single tokens while rare words split into familiar pieces, so no input is ever out of vocabulary.');
+    card(host, 'TOKENIZACIÓN SUBWORD', 'los pares se funden en tokens', svg,
+      'El byte-pair encoding parte de caracteres y repite fusionando el par adyacente más frecuente: (l,o) y (e,r) primero, luego (lo,w), luego (low,er). Las palabras frecuentes terminan como tokens únicos mientras las raras se dividen en piezas familiares, así que ninguna entrada queda fuera de vocabulario.');
   }
 
   // ── n5-crosslingual-bridge: a task head travels the shared-space bridge ────
   function crosslingualBridge(host) {
     var D = 5, svg = svgEl('svg', { viewBox: '0 0 520 220' });
-    svg.appendChild(txt(260, 20, 'fine-tuned task head', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '10' }));
-    [[24, 'English · labeled', 40, 146, true], [346, 'Urdu · unlabeled', 362, 468, false]].forEach(function (side, s) {
+    svg.appendChild(txt(260, 20, 'cabeza de tarea afinada', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '10' }));
+    [[24, 'Inglés · etiquetado', 40, 146, true], [346, 'Urdu · sin etiquetar', 362, 468, false]].forEach(function (side, s) {
       svg.appendChild(svgEl('rect', { x: side[0], y: 56, width: 150, height: 120, rx: 4, fill: 'none', stroke: RULE, 'stroke-width': '1.5' }));
       svg.appendChild(txt(side[0] + 75, 48, side[1], { 'text-anchor': 'middle', fill: SOFT, 'font-size': '10' }));
       [0, 1, 2].forEach(function (i) {
@@ -95,7 +95,7 @@
       });
     });
     svg.appendChild(svgEl('circle', { cx: 260, cy: 120, r: 42, fill: 'none', stroke: BP, 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }));
-    svg.appendChild(txt(260, 178, 'shared space', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '10' }));
+    svg.appendChild(txt(260, 178, 'espacio compartido', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '10' }));
     var bridge = svgEl('path', { d: 'M 174 78 C 214 26 306 26 346 78', fill: 'none', stroke: BP, 'stroke-width': '1.5' });
     draw(bridge, 200, D, 0.04, 0.14);
     svg.appendChild(bridge);
@@ -103,20 +103,20 @@
     pulse.appendChild(svgEl('animateMotion', { path: 'M 174 78 C 214 26 306 26 346 78', dur: D + 's', repeatCount: 'indefinite', calcMode: 'linear', keyPoints: '0;0;1;1', keyTimes: '0;0.18;0.55;1' }));
     pulse.appendChild(anim('opacity', '0;0;1;1;0;0', D, { keyTimes: '0;0.15;0.2;0.55;0.6;1' }));
     svg.appendChild(pulse);
-    svg.appendChild(txt(99, 198, 'fine-tune here', { 'text-anchor': 'middle', fill: MUTE, 'font-size': '10' }));
-    svg.appendChild(txt(421, 198, 'zero-shot here', { 'text-anchor': 'middle', fill: MUTE, 'font-size': '10' }));
-    card(host, 'CROSS-LINGUAL TRANSFER', 'one space, many languages', svg,
-      'A single encoder pretrained across a hundred languages puts sentences with the same meaning near each other in one shared space. Fine-tune a task head on English labels and carry it across the bridge: it scores Urdu text with zero Urdu labels, and a few hundred target-language examples close most of the remaining gap.');
+    svg.appendChild(txt(99, 198, 'fine-tune aquí', { 'text-anchor': 'middle', fill: MUTE, 'font-size': '10' }));
+    svg.appendChild(txt(421, 198, 'zero-shot aquí', { 'text-anchor': 'middle', fill: MUTE, 'font-size': '10' }));
+    card(host, 'TRANSFERENCIA CROSS-LINGUAL', 'un espacio, muchos idiomas', svg,
+      'Un solo encoder preentrenado a través de cien idiomas coloca oraciones con el mismo significado cerca una de otra en un espacio compartido. Fine-tunea una cabeza de tarea con etiquetas inglesas y llévala a través del puente: puntúa texto urdu con cero etiquetas urdu, y unos pocos cientos de ejemplos del idioma objetivo cierran la mayor parte de la brecha restante.');
   }
 
   // ── n5-chunk-cuts: three cut rules slice the same document bar ─────────────
   function chunkCuts(host) {
     var D = 5.5, svg = svgEl('svg', { viewBox: '0 0 520 240' });
-    svg.appendChild(txt(20, 24, 'same document, three ways to cut', { fill: SOFT, 'font-size': '11' }));
+    svg.appendChild(txt(20, 24, 'mismo documento, tres maneras de cortar', { fill: SOFT, 'font-size': '11' }));
     var rows = [
-      { y: 56, lab: 'fixed 512', note: 'equal windows, cuts land mid-sentence', cuts: [206, 303, 400], t: 0.06 },
-      { y: 124, lab: 'recursive', note: 'try \\n\\n first, then . , then space', cuts: [220, 350], t: 0.4 },
-      { y: 192, lab: 'semantic', note: 'cut where sentence similarity drops', cuts: [280, 430], t: 0.72 }
+      { y: 56, lab: 'fijo 512', note: 'ventanas iguales, los cortes caen a mitad de oración', cuts: [206, 303, 400], t: 0.06 },
+      { y: 124, lab: 'recursivo', note: 'prueba \\n\\n primero, luego . , luego espacio', cuts: [220, 350], t: 0.4 },
+      { y: 192, lab: 'semántico', note: 'corta donde cae la similitud entre oraciones', cuts: [280, 430], t: 0.72 }
     ];
     rows.forEach(function (r) {
       svg.appendChild(txt(20, r.y + 13, r.lab, { fill: SOFT, 'font-size': '11' }));
@@ -134,14 +134,14 @@
     var dot = svgEl('circle', { cx: 303, cy: 48, r: 3, fill: WARN });
     fadeIn(dot, D, 0.26, 0.3);
     svg.appendChild(dot);
-    card(host, 'CHUNKING FOR RAG', 'same text, three cut rules', svg,
-      'The document is identical in every row; only the cut points differ. Fixed windows are cheap but split mid-sentence (the marked cut), recursive splitting backs off from paragraph breaks to sentences to spaces, and semantic splitting cuts where adjacent-sentence similarity drops. Recursive 512-token chunks remain the benchmark default.');
+    card(host, 'CHUNKING PARA RAG', 'mismo texto, tres reglas de corte', svg,
+      'El documento es idéntico en cada fila; solo difieren los puntos de corte. Las ventanas fijas son baratas pero parten a mitad de oración (el corte marcado), el splitting recursivo retrocede de saltos de párrafo a oraciones a espacios, y el splitting semántico corta donde cae la similitud entre oraciones adyacentes. Los chunks recursivos de 512 tokens siguen siendo el default del benchmark.');
   }
 
   // ── n5-judge-gauge: (query, context, answer) in, needle sweeps to a score ──
   function judgeGauge(host) {
     var D = 5, svg = svgEl('svg', { viewBox: '0 0 520 200' });
-    ['query', 'context', 'answer'].forEach(function (s, i) {
+    ['consulta', 'contexto', 'respuesta'].forEach(function (s, i) {
       var y = 58 + i * 36, t0 = 0.05 + i * 0.07;
       var g = svgEl('g', {}, [
         svgEl('rect', { x: 24, y: y, width: 92, height: 26, rx: 3, fill: 'none', stroke: RULE, 'stroke-width': '1.5' }),
@@ -153,7 +153,7 @@
     });
     svg.appendChild(svgEl('rect', { x: 180, y: 52, width: 120, height: 112, rx: 4, fill: 'none', stroke: BP, 'stroke-width': '1.8' }));
     svg.appendChild(txt(240, 100, 'LLM judge', { 'text-anchor': 'middle' }));
-    svg.appendChild(txt(240, 120, 'rubric: faithfulness', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '9' }));
+    svg.appendChild(txt(240, 120, 'rúbrica: fidelidad', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '9' }));
     [0, 1, 2].forEach(function (i) {
       var b = 0.34 + i * 0.05;
       var dot = svgEl('circle', { cx: 222 + i * 16, cy: 142, r: 3, fill: BP });
@@ -175,25 +175,25 @@
     needle.appendChild(animT('rotate', '0 416 150;0 416 150;155 416 150;155 416 150', D, { keyTimes: '0;0.6;0.85;1', calcMode: 'spline', keySplines: LIN + ';' + EASE + ';' + LIN }));
     svg.appendChild(needle);
     svg.appendChild(svgEl('circle', { cx: 416, cy: 150, r: 4, fill: INK }));
-    var score = txt(416, 132, '0.86', { 'text-anchor': 'middle', fill: BP, 'font-size': '15' });
+    var score = txt(416, 132, '0,86', { 'text-anchor': 'middle', fill: BP, 'font-size': '15' });
     fadeIn(score, D, 0.84, 0.9);
     svg.appendChild(score);
     svg.appendChild(txt(370, 172, '0', { 'text-anchor': 'middle', fill: MUTE, 'font-size': '9' }));
     svg.appendChild(txt(462, 172, '1', { 'text-anchor': 'middle', fill: MUTE, 'font-size': '9' }));
-    card(host, 'LLM AS JUDGE', 'rubric in, score out', svg,
-      'A judge model reads the query, the retrieved context, and the answer, applies a rubric, and returns a score between 0 and 1. RAGAS, DeepEval, and G-Eval are all built on this loop; the trust work is freezing the judge version and auditing its bias toward long answers.');
+    card(host, 'LLM COMO JUEZ', 'rúbrica entra, score sale', svg,
+      'Un modelo juez lee la consulta, el contexto recuperado, y la respuesta, aplica una rúbrica, y regresa un score entre 0 y 1. RAGAS, DeepEval, y G-Eval están construidos sobre este loop; el trabajo de confianza es congelar la versión del juez y auditar su sesgo hacia respuestas largas.');
   }
 
   // ── n5-slot-tracker: chat turns edit a slot-value dict, corrections included ─
   function slotTracker(host) {
     var D = 6, svg = svgEl('svg', { viewBox: '0 0 520 260' });
     var turns = [
-      { y: 64, s: '"cheap place in the north"', t: 0.04 },
-      { y: 124, s: '"actually, make it moderate"', t: 0.36 },
-      { y: 184, s: '"and add Italian"', t: 0.66 }
+      { y: 64, s: '"lugar barato en el norte"', t: 0.04 },
+      { y: 124, s: '"en realidad, hazlo moderado"', t: 0.36 },
+      { y: 184, s: '"y agrega italiano"', t: 0.66 }
     ];
     turns.forEach(function (u, i) {
-      svg.appendChild(txt(24, u.y - 8, 'turn ' + (i + 1), { fill: MUTE, 'font-size': '9' }));
+      svg.appendChild(txt(24, u.y - 8, 'turno ' + (i + 1), { fill: MUTE, 'font-size': '9' }));
       var g = svgEl('g', {}, [
         svgEl('rect', { x: 24, y: u.y, width: 206, height: 28, rx: 4, fill: 'none', stroke: RULE, 'stroke-width': '1.5' }),
         txt(34, u.y + 18, u.s, { 'font-family': BODY, 'font-size': '12' })
@@ -201,38 +201,38 @@
       fadeRise(g, D, u.t, u.t + 0.06, 6);
       svg.appendChild(g);
     });
-    svg.appendChild(txt(330, 46, 'dialogue state', { fill: SOFT, 'font-size': '10' }));
+    svg.appendChild(txt(330, 46, 'estado del diálogo', { fill: SOFT, 'font-size': '10' }));
     svg.appendChild(svgEl('line', { x1: 330, y1: 54, x2: 496, y2: 54, stroke: RULE, 'stroke-width': '1' }));
-    [['price', 86], ['area', 126], ['cuisine', 166]].forEach(function (r) {
+    [['precio', 86], ['zona', 126], ['cocina', 166]].forEach(function (r) {
       svg.appendChild(txt(330, r[1], r[0], { fill: SOFT, 'font-size': '11' }));
       svg.appendChild(svgEl('rect', { x: 392, y: r[1] - 16, width: 104, height: 24, rx: 3, fill: 'none', stroke: RULE, 'stroke-width': '1.5' }));
     });
-    var cheap = txt(444, 86, 'cheap', { 'text-anchor': 'middle', fill: BP, 'font-size': '12' });
+    var cheap = txt(444, 86, 'barato', { 'text-anchor': 'middle', fill: BP, 'font-size': '12' });
     cheap.appendChild(anim('opacity', '0;0;1;1;0;0', D, { keyTimes: '0;0.12;0.18;0.44;0.48;1' }));
     svg.appendChild(cheap);
-    var mod = txt(444, 86, 'moderate', { 'text-anchor': 'middle', fill: BP, 'font-size': '12' });
+    var mod = txt(444, 86, 'moderado', { 'text-anchor': 'middle', fill: BP, 'font-size': '12' });
     fadeRise(mod, D, 0.48, 0.55, 5);
     svg.appendChild(mod);
-    var north = txt(444, 126, 'north', { 'text-anchor': 'middle', fill: BP, 'font-size': '12' });
+    var north = txt(444, 126, 'norte', { 'text-anchor': 'middle', fill: BP, 'font-size': '12' });
     fadeIn(north, D, 0.14, 0.2);
     svg.appendChild(north);
-    var ital = txt(444, 166, 'italian', { 'text-anchor': 'middle', fill: BP, 'font-size': '12' });
+    var ital = txt(444, 166, 'italiana', { 'text-anchor': 'middle', fill: BP, 'font-size': '12' });
     fadeRise(ital, D, 0.7, 0.77, 5);
     svg.appendChild(ital);
     var arc = svgEl('path', { d: 'M 230 138 C 300 130 340 110 388 88', fill: 'none', stroke: WARN, 'stroke-width': '1.5' });
     draw(arc, 190, D, 0.44, 0.52);
     arc.appendChild(anim('opacity', '0;0;1;1;0;0', D, { keyTimes: '0;0.42;0.46;0.62;0.7;1' }));
     svg.appendChild(arc);
-    svg.appendChild(txt(24, 240, 'JGA: a turn counts only if every slot is right', { fill: MUTE, 'font-size': '10' }));
-    card(host, 'DIALOGUE STATE TRACKING', 'the state is a dict', svg,
-      'Three turns, three edits to one slot-value dictionary: price and area fill first, then a correction overwrites cheap with moderate, then cuisine arrives. Joint goal accuracy scores a turn only when every slot matches, which makes mid-dialogue corrections the hardest part of tracking.');
+    svg.appendChild(txt(24, 240, 'JGA: un turno cuenta solo si cada slot es correcto', { fill: MUTE, 'font-size': '10' }));
+    card(host, 'SEGUIMIENTO DE ESTADO DEL DIÁLOGO', 'el estado es un dict', svg,
+      'Tres turnos, tres ediciones a un diccionario slot-valor: precio y zona se llenan primero, luego una corrección sobrescribe barato con moderado, luego cocina llega. Joint goal accuracy puntúa un turno solo cuando cada slot coincide, lo que hace que las correcciones a mitad del diálogo sean la parte más difícil del tracking.');
   }
 
   // ── n5-patch-stream: an image grid unrolls into a token sequence ───────────
   function patchStream(host) {
     var D = 5, svg = svgEl('svg', { viewBox: '0 0 520 260' });
     host.setAttribute('data-static-time', '4');
-    svg.appendChild(txt(110, 32, 'image, 3 x 3 patches', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '10' }));
+    svg.appendChild(txt(110, 32, 'imagen, 3 x 3 parches', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '10' }));
     svg.appendChild(svgEl('rect', { x: 56, y: 44, width: 110, height: 110, fill: 'none', stroke: RULE, 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }));
     var ops = ['0.15', '0.45', '0.25', '0.6', '0.35', '0.2', '0.5', '0.3', '0.55'];
     ops.forEach(function (op, k) {
@@ -257,10 +257,10 @@
     cls.appendChild(inner);
     svg.appendChild(cls);
     svg.appendChild(txt(83, 248, '0', { 'text-anchor': 'middle', fill: MUTE, 'font-size': '8' }));
-    svg.appendChild(txt(200, 90, 'flatten + linearly project,', { fill: SOFT, 'font-size': '10' }));
-    svg.appendChild(txt(200, 104, 'add position embeddings', { fill: SOFT, 'font-size': '10' }));
-    card(host, 'VIT PATCHIFY', 'an image becomes a sequence', svg,
-      'A vision transformer never convolves: the image is cut into fixed patches, each patch is flattened and linearly projected, and the patches queue up as tokens behind a learned [CLS] token. Position embeddings are the only memory of the original grid; from there it is the standard transformer encoder.');
+    svg.appendChild(txt(200, 90, 'aplana + proyecta linealmente,', { fill: SOFT, 'font-size': '10' }));
+    svg.appendChild(txt(200, 104, 'agrega embeddings de posición', { fill: SOFT, 'font-size': '10' }));
+    card(host, 'PATCHIFY DE ViT', 'una imagen se vuelve una secuencia', svg,
+      'Un vision transformer nunca convoluciona: la imagen se corta en parches fijos, cada parche se aplana y se proyecta linealmente, y los parches se encolan como tokens detrás de un token [CLS] aprendido. Los embeddings de posición son el único recuerdo de la cuadrícula original; de ahí en adelante es el encoder transformer estándar.');
   }
 
   // ── n5-mel-decode: waveform to mel columns to typed transcript ─────────────
@@ -280,39 +280,39 @@
       fadeRise(r, D, 0.05 + c * 0.045, 0.13 + c * 0.045, 4);
       svg.appendChild(r);
     });
-    svg.appendChild(txt(24, 156, 'log-mel spectrogram · 80 bins', { fill: MUTE, 'font-size': '9' }));
+    svg.appendChild(txt(24, 156, 'espectrograma log-mel · 80 bins', { fill: MUTE, 'font-size': '9' }));
     svg.appendChild(svgEl('line', { x1: 208, y1: 118, x2: 246, y2: 92, stroke: RULE, 'stroke-width': '1.5' }));
     svg.appendChild(svgEl('rect', { x: 250, y: 76, width: 100, height: 26, rx: 3, fill: 'none', stroke: BP, 'stroke-width': '1.5' }));
     svg.appendChild(txt(300, 93, 'encoder', { 'text-anchor': 'middle', 'font-size': '11' }));
     svg.appendChild(svgEl('rect', { x: 250, y: 112, width: 100, height: 26, rx: 3, fill: 'none', stroke: BP, 'stroke-width': '1.5' }));
     svg.appendChild(txt(300, 129, 'decoder', { 'text-anchor': 'middle', 'font-size': '11' }));
     svg.appendChild(svgEl('path', { d: 'M 300 138 C 300 170 120 170 90 200', fill: 'none', stroke: RULE, 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
-    svg.appendChild(txt(362, 156, 'decoder output,', { fill: MUTE, 'font-size': '9' }));
-    svg.appendChild(txt(362, 168, 'one token at a time', { fill: MUTE, 'font-size': '9' }));
+    svg.appendChild(txt(362, 156, 'salida del decoder,', { fill: MUTE, 'font-size': '9' }));
+    svg.appendChild(txt(362, 168, 'un token a la vez', { fill: MUTE, 'font-size': '9' }));
     var toks = [['<|en|>', 24, WARN], ['<|transcribe|>', 78, WARN], ['The', 186, INK], ['sky', 218, INK], ['is', 248, INK], ['clear.', 268, INK]];
     toks.forEach(function (t, i) {
       var e = txt(t[1], 212, t[0], { fill: t[2], 'font-size': '11' });
       fadeIn(e, D, 0.5 + i * 0.07, 0.56 + i * 0.07);
       svg.appendChild(e);
     });
-    card(host, 'WHISPER PIPELINE', 'spectrogram in, text out', svg,
-      'Whisper hears with its eyes: the waveform becomes a log-mel spectrogram, the encoder reads spectrogram frames the way a ViT reads patches, and the decoder types the transcript one token at a time, steered by special tokens that select the language and the task.');
+    card(host, 'PIPELINE DE WHISPER', 'espectrograma entra, texto sale', svg,
+      'Whisper escucha con sus ojos: la waveform se convierte en un espectrograma log-mel, el encoder lee frames del espectrograma como un ViT lee parches, y el decoder escribe el transcript un token a la vez, guiado por tokens especiales que seleccionan el idioma y la tarea.');
   }
 
   // ── n5-block-stack: the capstone assembles itself bottom-up ────────────────
   function blockStack(host) {
     var D = 5, svg = svgEl('svg', { viewBox: '0 0 520 260' });
     host.setAttribute('data-static-time', '4.6');
-    svg.appendChild(txt(200, 252, 'characters in (B, N)', { 'text-anchor': 'middle', fill: MUTE, 'font-size': '9' }));
+    svg.appendChild(txt(200, 252, 'caracteres entran (B, N)', { 'text-anchor': 'middle', fill: MUTE, 'font-size': '9' }));
     var embed = svgEl('g', {}, [
       svgEl('rect', { x: 100, y: 206, width: 200, height: 28, rx: 3, fill: 'none', stroke: RULE, 'stroke-width': '1.5' }),
-      txt(200, 224, 'token + position embed', { 'text-anchor': 'middle', 'font-size': '11' })
+      txt(200, 224, 'embed de token + posición', { 'text-anchor': 'middle', 'font-size': '11' })
     ]);
     fadeRise(embed, D, 0.05, 0.13, 10);
     svg.appendChild(embed);
     [[168, 0.18, false], [138, 0.26, true], [108, 0.34, false]].forEach(function (b) {
       var kids = [svgEl('rect', { x: 100, y: b[0], width: 200, height: 26, rx: 3, fill: BP, 'fill-opacity': '0.06' }), svgEl('rect', { x: 100, y: b[0], width: 200, height: 26, rx: 3, fill: 'none', stroke: BP, 'stroke-width': '1.5' })];
-      if (b[2]) { kids.push(txt(200, b[0] + 17, 'causal attn + SwiGLU', { 'text-anchor': 'middle', 'font-size': '11', fill: BP })); }
+      if (b[2]) { kids.push(txt(200, b[0] + 17, 'attn causal + SwiGLU', { 'text-anchor': 'middle', 'font-size': '11', fill: BP })); }
       var g = svgEl('g', {}, kids);
       fadeRise(g, D, b[1], b[1] + 0.08, 10);
       svg.appendChild(g);
@@ -322,13 +322,13 @@
     svg.appendChild(xl);
     var headG = svgEl('g', {}, [
       svgEl('rect', { x: 100, y: 70, width: 200, height: 26, rx: 3, fill: 'none', stroke: RULE, 'stroke-width': '1.5' }),
-      txt(200, 87, 'RMSNorm + LM head', { 'text-anchor': 'middle', 'font-size': '11' })
+      txt(200, 87, 'RMSNorm + cabeza LM', { 'text-anchor': 'middle', 'font-size': '11' })
     ]);
     fadeRise(headG, D, 0.44, 0.52, 10);
     svg.appendChild(headG);
-    svg.appendChild(txt(316, 224, 'lesson 04', { fill: MUTE, 'font-size': '8' }));
-    svg.appendChild(txt(316, 155, 'lessons 03 + 05 + 07', { fill: MUTE, 'font-size': '8' }));
-    svg.appendChild(txt(316, 87, 'lesson 05', { fill: MUTE, 'font-size': '8' }));
+    svg.appendChild(txt(316, 224, 'lección 04', { fill: MUTE, 'font-size': '8' }));
+    svg.appendChild(txt(316, 155, 'lecciones 03 + 05 + 07', { fill: MUTE, 'font-size': '8' }));
+    svg.appendChild(txt(316, 87, 'lección 05', { fill: MUTE, 'font-size': '8' }));
     var up = svgEl('line', { x1: 200, y1: 70, x2: 200, y2: 54, stroke: BP, 'stroke-width': '1.5' });
     draw(up, 18, D, 0.54, 0.6);
     svg.appendChild(up);
@@ -337,8 +337,8 @@
       fadeIn(e, D, 0.62 + i * 0.07, 0.68 + i * 0.07);
       svg.appendChild(e);
     });
-    card(host, 'TRANSFORMER CAPSTONE', 'thirteen lessons, one model', svg,
-      'The capstone stacks the whole phase into one decoder-only model: embeddings at the base, L repeated blocks of causal attention and a SwiGLU feed-forward, then a final norm and LM head that samples Shakespeare character by character. Small enough for a laptop, correct enough to scale.');
+    card(host, 'CAPSTONE TRANSFORMER', 'trece lecciones, un modelo', svg,
+      'El capstone apila toda la fase en un solo modelo decoder-only: embeddings en la base, bloques L repetidos de atención causal y un feed-forward SwiGLU, luego una norm final y una cabeza LM que muestrea Shakespeare carácter por carácter. Lo bastante pequeño para una laptop, lo bastante correcto para escalar.');
   }
 
   LF.register({

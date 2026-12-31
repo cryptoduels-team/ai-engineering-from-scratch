@@ -4,6 +4,6 @@ lines: 16-18
 lang: text
 note: La primera y la tercera fila nombran un loader que descarta scales, y ambos issues están abiertos.
 ---
-| 54623 | the Qwen3.5 family never loads checkpoint KV scales, so an FP8 KV cache runs at scale 1.0 | open | [FP8 KV cache](#s-fit-more-users-with-an-fp8-kv-cache) |
-| 57853 | a weight update sent while the engine sleeps segfaults the engine core | open | [RL rollouts](#s-use-vllm-as-an-rl-rollout-engine) |
-| 60333 | one MTP draft loader drops FP8 KV scales, and the draft layers use scale 1.0 | open | [FP8 KV cache](#s-fit-more-users-with-an-fp8-kv-cache) |
+| 54623 | la familia Qwen3.5 nunca carga los KV scales del checkpoint, así que una caché KV FP8 corre con scale 1.0 | abierto | [caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache) |
+| 57853 | una actualización de pesos enviada mientras el engine duerme provoca un segfault en el engine core | abierto | [rollouts de RL](#s-use-vllm-as-an-rl-rollout-engine) |
+| 60333 | un loader de draft MTP descarta los KV scales FP8, y las capas de draft usan scale 1.0 | abierto | [caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache) |

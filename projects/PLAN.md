@@ -1,26 +1,26 @@
-# Real Projects Section Plan
+# Plan de la sección de proyectos reales
 
-The Projects section connects the course's individual mechanisms to useful artifacts. It is a separate staged catalog, with the same visual language, interactive SVG figures, agent tutor workflow, and explicit verification used by the rest of the course.
+La sección de Proyectos conecta los mecanismos individuales del curso con artefactos útiles. Es un catálogo con etapas propio, con el mismo lenguaje visual, figuras SVG interactivas, flujo de tutor con agentes y verificación explícita que usa el resto del curso.
 
-## Delivery contract
+## Contrato de entrega
 
-Each ready project has four to eight ordered stages, a real reference implementation, intentionally incomplete starters, deterministic tests against the learner workspace, original explanations, a mechanism figure per stage, and recorded run/output demos. Readiness validation checks file paths, stage identity, figure registration, and media. The grader independently runs the actual language toolchains; an empty suite is never a pass.
+Cada proyecto listo tiene de cuatro a ocho etapas ordenadas, una implementación de referencia real, starters deliberadamente incompletos, pruebas deterministas contra el espacio de trabajo del aprendiz, explicaciones originales, una figura de mecanismo por etapa y demostraciones grabadas de ejecución y salida. La validación de preparación comprueba rutas de archivos, identidad de etapa, registro de figuras y medios. El calificador ejecuta de forma independiente los conjuntos de herramientas reales de cada lenguaje; una suite vacía nunca es un aprobado.
 
-Python handles parsing, model-facing coordination, and evaluation. Rust handles bounded parsers, search loops, policy tools, and terminal interfaces. TypeScript handles typed contracts, browser artifacts, and workflow interfaces. Go handles concurrent workers, gateways, queues, and network-oriented tools. Mixed-language projects use explicit process or JSON contracts.
+Python se encarga del análisis sintáctico, la coordinación con modelos y la evaluación. Rust se encarga de analizadores acotados, bucles de búsqueda, herramientas de políticas e interfaces de terminal. TypeScript se encarga de contratos tipados, artefactos para navegador e interfaces de flujo de trabajo. Go se encarga de workers concurrentes, pasarelas, colas y herramientas orientadas a la red. Los proyectos de varios lenguajes usan contratos explícitos de proceso o JSON.
 
-## Five-level ladder
+## Escalera de cinco niveles
 
-1. Starter: one useful input/output tool and its basic contracts.
-2. Builder: a pipeline that combines several mechanisms.
-3. Engineer: state, budgets, retries, and measured outcomes.
-4. Systems: protocol boundaries, concurrency, tool policy, and process control.
-5. Frontier: reproducible comparisons, distributed evaluation, browser control, and trace diagnosis.
+1. Inicial: una herramienta útil de entrada y salida y sus contratos básicos.
+2. Constructor: un flujo que combina varios mecanismos.
+3. Ingeniero: estado, presupuestos, reintentos y resultados medidos.
+4. Sistemas: límites de protocolo, concurrencia, políticas de herramientas y control de procesos.
+5. Frontera: comparaciones reproducibles, evaluación distribuida, control del navegador y diagnóstico de trazas.
 
-Projects are scoped learning artifacts, not claims of production completeness. Estimates reflect the supplied stages; production hardening and live integrations are separate work.
+Los proyectos son artefactos de aprendizaje acotados, no afirmaciones de completitud de producción. Las estimaciones reflejan las etapas suministradas; el endurecimiento para producción y las integraciones en vivo son trabajo aparte.
 
-## Ready catalog
+## Catálogo de proyectos listos
 
-| Project | Level | Languages | Stages | Estimate |
+| Proyecto | Nivel | Lenguajes | Etapas | Estimación |
 |---|---|---|---|---|
 | [Dataset Split Auditor](dataset-split-auditor/) | 1 | Python | 4 | ~8h |
 | [JSON Schema Output Guard](json-schema-output-guard/) | 1 | TypeScript | 4 | ~8h |
@@ -71,24 +71,24 @@ Projects are scoped learning artifacts, not claims of production completeness. E
 | [Distributed Eval Farm Coordinator](distributed-eval-farm/) | 5 | Go | 4 | ~8h |
 | [Self-Improving Skill Loop](self-improving-skill-loop/) | 5 | Python | 4 | ~8h |
 
-## Planned expansion
+## Ampliación planificada
 
-The catalog now has 100 entries: 48 ready projects and 52 planned projects across the same five levels. [ROADMAP.md](ROADMAP.md) contains each planned project's useful outcome, prerequisite path, original first-demo concept and four proposed milestones. `roadmap.json` supplies the planned cards on the website. Plans become ready only after satisfying the implementation, lesson, test, figure and recording contract.
+El catálogo tiene ahora 100 entradas: 48 proyectos listos y 52 proyectos planificados en los mismos cinco niveles. [ROADMAP.md](ROADMAP.md) contiene el resultado útil de cada proyecto planificado, la ruta de prerrequisitos, el concepto original de la primera demostración y cuatro hitos propuestos. `roadmap.json` suministra las tarjetas planificadas del sitio web. Los planes pasan a estar listos solo después de satisfacer el contrato de implementación, lección, pruebas, figuras y grabaciones.
 
-## Research Report Agent pilot
+## Piloto de Research Report Agent
 
-The pilot has seven stages and three languages. Rust implements BM25 search behind newline-delimited JSON. Python extracts exact Unicode source spans, plans facets, writes cited claims, verifies evidence, applies budgets, and computes evaluation metrics. TypeScript validates the report contract and renders an interactive HTML report with hover/focus citations and an expandable run trace.
+El piloto tiene siete etapas y tres lenguajes. Rust implementa la búsqueda BM25 detrás de JSON delimitado por saltos de línea. Python extrae tramos exactos de texto Unicode, planifica facetas, redacta afirmaciones citadas, verifica evidencia, aplica presupuestos y calcula métricas de evaluación. TypeScript valida el contrato del informe y renderiza un informe HTML interactivo con citas al pasar el cursor o al enfocar y una traza de ejecución expandible.
 
-Its core grader includes native Rust and TypeScript tests, plus a prompt-injection and cache-boundary regression suite. Evaluation receipts include the supplied dataset and explicit scoring components; their scores describe that fixture, not unseen production accuracy. The demo recordings show starter initialization/failure, passing reference tests, and real browser inspection of report evidence.
+Su calificador central incluye pruebas nativas de Rust y TypeScript, además de una suite de regresión de inyección de prompts y límites de caché. Los recibos de evaluación incluyen el conjunto de datos suministrado y componentes de puntuación explícitos; sus puntuaciones describen ese fixture, no la precisión en producción sobre datos no vistos. Las grabaciones de demostración muestran la inicialización y el fallo del starter, las pruebas de referencia aprobadas y la inspección real en el navegador de la evidencia del informe.
 
-## Completion and community submissions
+## Finalización y contribuciones de la comunidad
 
-Progress checkboxes are self-reported browser-local notes. Certificates require a complete strict learner report matching the project manifest, and remain clearly labeled local community evidence. Optional SDK checks are not implied by core completion. Contributors retain author attribution; community projects use the same readiness gate and grading contract.
+Las casillas de progreso son notas autodeclaradas del navegador. Los certificados exigen un informe completo del aprendiz en modo estricto que coincida con el manifiesto del proyecto, y siguen etiquetados claramente como evidencia local de la comunidad. La finalización del núcleo no implica las comprobaciones opcionales con SDK. Los contribuyentes conservan la atribución de autoría; los proyectos de la comunidad usan la misma puerta de preparación y el mismo contrato de calificación.
 
-## Verification and rollout
+## Verificación y despliegue
 
-The shared build bundles docs and media inside the site output. CI validates manifests, grader contracts, certificates, and every reference stage. Browser verification covers desktop/mobile, light/dark, stage navigation, figure mounting, recordings, and certificate import. A feature PR is the review boundary; deployment and merge remain separate actions.
+La compilación compartida agrupa la documentación y los medios dentro de la salida del sitio. La CI valida manifiestos, contratos de calificación, certificados y cada etapa de referencia. La verificación en navegador cubre escritorio y móvil, tema claro y oscuro, navegación entre etapas, montaje de figuras, grabaciones e importación de certificados. Una solicitud de extracción con la funcionalidad es el límite de la revisión; el despliegue y la fusión siguen siendo acciones separadas.
 
-## Originality and references
+## Originalidad y referencias
 
-All implementations and exercises are original. Cite primary papers, official API documentation, and standards where they explain the mechanism. No outside curriculum repository is used as a model. Framework names appear only where a requested integration is actually implemented and tested.
+Todas las implementaciones y los ejercicios son originales. Cita papers primarios, documentación oficial de API y estándares cuando expliquen el mecanismo. No se usa ningún repositorio de currículo externo como modelo. Los nombres de frameworks aparecen solo cuando una integración solicitada está implementada y probada de verdad.

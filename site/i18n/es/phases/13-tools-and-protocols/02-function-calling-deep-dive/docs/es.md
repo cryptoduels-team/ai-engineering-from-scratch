@@ -2,10 +2,10 @@
 
 > Los tres proveedores frontera convergieron en 2024 en el mismo bucle de llamadas a herramientas y luego divergieron en todo lo demás. OpenAI usa `tools` y `tool_calls`. Anthropic usa bloques `tool_use` y `tool_result`. Gemini usa `functionDeclarations` y correlación por id único. Esta lección compara los tres lado a lado para que el código que se pone en producción en un proveedor no se rompa al portarlo.
 
-**Type:** Build
-**Languages:** Python, TypeScript (biblioteca estándar, traductores de esquemas)
-**Prerequisites:** Phase 13 · 01 (la interfaz de herramientas)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (biblioteca estándar, traductores de esquemas)
+**Prerrequisitos:** Fase 13 · 01 (la interfaz de herramientas)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

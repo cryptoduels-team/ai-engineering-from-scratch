@@ -1,73 +1,73 @@
-# Bind approval to one document version
+# Liga la aprobación a una versión del documento
 
-**Type:** Build
-**Language:** Python
-**Stage:** 3 of 4
-**Time:** ~2 hours, after the linked prerequisites
-**Prerequisites:** The previous stage and [development environment](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+**Tipo:** Construcción
+**Lenguaje:** Python
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas, después de los requisitos previos enlazados
+**Requisitos previos:** La etapa anterior y las lecciones de [entorno de desarrollo](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-This stage contributes to Document Extraction Review Desk: extract structured fields from a text document, inspect exact source spans, and approve ambiguous values before export.
+Esta etapa contribuye a Document Extraction Review Desk: extraer campos estructurados de un documento de texto, inspeccionar los tramos exactos de origen y aprobar los valores ambiguos antes de exportar.
 
-Your public contract is `typed_value(quote, kind); review_document(text, schema, candidates, decisions=None)`. The supplied CLI and sample files live in your workspace; implement the domain functions in `main.py`. Keep their signatures so another application can call the same boundary.
+Tu contrato público es `typed_value(quote, kind); review_document(text, schema, candidates, decisions=None)`. La CLI y los archivos de muestra suministrados viven en tu espacio de trabajo; implementa las funciones del dominio en `main.py`. Conserva sus firmas para que otra aplicación pueda llamar al mismo límite.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-Type validation checks whether a quote can become the requested value: an ISO date must be a real calendar date and a number must be finite. Evidence validation checks that the quote exists at the declared position. A human still decides whether that value belongs to the intended field. These are three separate judgments.
+La validación de tipo comprueba si una cita puede convertirse en el valor solicitado: una fecha ISO debe ser una fecha de calendario real y un número debe ser finito. La validación de evidencia comprueba que la cita exista en la posición declarada. Una persona sigue decidiendo si ese valor pertenece al campo previsto. Son tres juicios distintos.
 
-For `number`, accept Python `float` text syntax, including signs, decimal fractions, exponents and underscores between digits: `-2.5`, `.5`, `1e3` and `1_000` are valid. Commas and unit suffixes such as `1,000` or `3.5 kg` are invalid. Reject nonfinite results, including `inf`, `NaN` and overflow such as `1e309`. The `integer` type remains stricter: an optional sign followed by digits.
+Para `number`, acepta la sintaxis de texto de `float` de Python, incluidas las señales, las fracciones decimales, los exponentes y los guiones bajos entre dígitos: `-2.5`, `.5`, `1e3` y `1_000` son válidos. Las comas y los sufijos de unidad como `1,000` o `3.5 kg` no lo son. Rechaza los resultados no finitos, incluidos `inf`, `NaN` y el desbordamiento como `1e309`. El tipo `integer` sigue siendo más estricto: una señal opcional seguida de dígitos.
 
-Approval contains the source fingerprint and the selected start/end pair for each field. If the document changes, the old decision cannot silently approve a different value at the same location. Missing, invalid, ambiguous, proposed and approved states keep the workflow inspectable.
+La aprobación contiene la huella del origen y el par inicio/fin seleccionado para cada campo. Si el documento cambia, la decisión antigua no puede aprobar en silencio un valor distinto en la misma ubicación. Los estados ausente, inválido, ambiguo, propuesto y aprobado mantienen el flujo de trabajo inspeccionable.
 
-| Situation | State | Export consequence |
+| Situación | Estado | Consecuencia en la exportación |
 |---|---|---|
-| One valid quote, no decision | proposed | Not approved |
-| Two Seats quotes | ambiguous | Reviewer chooses |
-| Chosen span and matching fingerprint | approved | Value can be exported |
+| Una cita válida, sin decisión | proposed | No aprobado |
+| Dos citas de Seats | ambiguous | El revisor elige |
+| Tramo elegido y huella coincidente | approved | El valor se puede exportar |
 
-## Predict before running
+## Anticipa el resultado antes de ejecutar el código
 
-Approve 18 seats, insert a new line at the top, and predict why the old approval must be rejected.
+Aprueba 18 seats, inserta una línea nueva arriba y predice por qué debe rechazarse la aprobación antigua.
 
 ```figure
 pj-document-extraction-desk-3
 ```
 
-Change the figure input and check the computed values. Relate one changed result to a line in your implementation; the figure is an explanatory model, not a replacement for the real program.
+Cambia la entrada de la figura y comprueba los valores calculados. Relaciona un resultado modificado con una línea de tu implementación; la figura es un modelo explicativo, no un sustituto del programa real.
 
-## Build and verify
+## Construye y verifica
 
-From the repository root, initialize once. This copies public types, function stubs, a real command wrapper and original sample input. A fresh first-stage run should fail because the domain functions are not implemented.
+Desde la raíz del repositorio, inicializa una vez. Esto copia tipos públicos, esqueletos de funciones, un envoltorio de comandos real y datos de entrada originales. Una primera ejecución de la etapa 1 debe fallar porque las funciones del dominio no están implementadas.
 
 ```bash
 python3 scripts/project_test.py document-extraction-desk --init my-document-extraction-desk
 python3 scripts/project_test.py document-extraction-desk --stage 3 --path my-document-extraction-desk --strict
 ```
 
-Implement the contract with the standard library. Trace the worked example by hand first. Keep caller inputs unchanged and reject malformed data with an actionable error. Tests import your workspace, never the reference solution.
+Implementa el contrato con la biblioteca estándar. Recorre antes el ejemplo resuelto a mano. Mantén intactas las entradas del llamador y rechaza los datos mal formados con un error que indique qué hacer. Las pruebas importan tu espacio de trabajo, nunca la solución de referencia.
 
-## Hint ladder
+## Pistas progresivas
 
-1. Check the fingerprint before reading choices.
-2. A choice must identify one valid existing candidate.
-3. Compute readiness from all required fields, not the count of decisions.
+1. Comprueba la huella antes de leer las elecciones.
+2. Una elección debe identificar un candidato válido existente.
+3. Calcula la preparación a partir de todos los campos obligatorios, no del recuento de decisiones.
 
-## What you should see
+## Resultado esperado
 
-At this stage the grader reports real passing tests for stages 1 through 3. After completing all four stages, run the shipped tool on the supplied sample, then substitute your own input:
+En esta etapa, el calificador informa pruebas reales superadas de la etapa 1 a la 3. Después de completar las cuatro etapas, ejecuta la herramienta provista con la muestra suministrada y luego sustituye por tu propia entrada:
 
 ```bash
 cd my-document-extraction-desk
 python3 cli.py sample.txt --schema schema.json --output output/review.html
 ```
 
-The final artifact is a local HTML review desk that downloads source-bound approval decisions and an approved JSON value map. Open the HTML and inspect the companion JSON instead of trusting an exit code alone. Change one input and explain exactly which result must change.
+El artefacto final es una mesa de revisión HTML local que descarga decisiones de aprobación ligadas al origen y un mapa de valores JSON aprobado. Abre el HTML e inspecciona el JSON que lo acompaña en lugar de confiar solo en un código de salida. Cambia una entrada y explica exactamente qué resultado debe cambiar.
 
-## Extend it
+## Amplía la solución
 
-Add a separate reviewer identity and decision timestamp without treating either as cryptographic authentication.
+Añade una identidad de revisor independiente y una marca de tiempo de la decisión sin tratar ninguna de las dos como autenticación criptográfica.
 
-Scope: The core consumes UTF-8 text and explicitly labelled fields; it does not claim OCR or PDF parsing. External OCR or model adapters may supply proposals through --proposals, but every quote and offset is checked. Correct provenance alone does not establish correct field meaning.
+Alcance: el núcleo consume texto UTF-8 y campos etiquetados de forma explícita; no afirma hacer OCR ni analizar PDF. Los adaptadores externos de OCR o de modelo pueden aportar propuestas mediante --proposals, pero se comprueba cada cita y cada desplazamiento. Una procedencia correcta por sí sola no establece el significado correcto del campo.
 
-Primary reference: [Python regular expression match offsets](https://docs.python.org/3/library/re.html#match-objects). The implementation and exercise data are original teaching examples.
+Referencia principal: [desplazamientos de coincidencia de expresiones regulares en Python](https://docs.python.org/3/library/re.html#match-objects). La implementación y los datos del ejercicio son ejemplos didácticos originales.

@@ -1,22 +1,22 @@
-# Validate cases before scoring
+# Valida los casos antes de puntuar
 
-**Stage 1 of 4.** Python. Plan about 2 hours.
+**Etapa 1 de 4.** Python. Planifica unas 2 horas.
 
-An evaluation case needs a stable id, a prompt, and a small set of assertions. Duplicate ids silently overwrite evidence when results become a dictionary. Validate ids and assertion types before replaying any responses.
+Un caso de evaluación necesita un id estable, un prompt y un pequeño conjunto de aserciones. Los ids duplicados sobrescriben en silencio la evidencia cuando los resultados pasan a ser un diccionario. Valida los ids y los tipos de aserción antes de reproducir cualquier respuesta.
 
-Assertions here are literal text checks and JSON syntax checks. They are useful for contract drift, but cannot prove factual correctness or tone. Separate those limitations from what your gate actually enforces.
+Aquí las aserciones son comprobaciones literales de texto y comprobaciones de sintaxis JSON. Son útiles para detectar deriva de contrato, pero no pueden probar corrección factual ni tono. Separa esas limitaciones de lo que tu puerta realmente exige.
 
 ```figure
 pj-prompt-regression-tester-1
 ```
 
-Primary reference: [Primary technical reference](https://docs.python.org/3/library/difflib.html).
+Referencia principal: [Referencia técnica principal](https://docs.python.org/3/library/difflib.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Structured outputs](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md).
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Salidas estructuradas](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md).
 
-Orchard must return JSON and preserve a source locator. Keep `format-json` and `source-link` as different case ids: they are separate promises to the caller. The cassette hashes the entire case list, including prompts and checks, before comparing runs.
+Orchard debe devolver JSON y conservar un localizador de fuente. Mantén `format-json` y `source-link` como ids de caso distintos: son promesas separadas para quien llama. La casete calcula el hash de toda la lista de casos, incluidos los prompts y las comprobaciones, antes de comparar ejecuciones.
 
 ```text
 case ids: [format-json, source-link]
@@ -24,19 +24,19 @@ checks: json; contains("source:")
 repeat format-json -> reject before replay
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Build a set of ids while validating. Validate each check kind before looking up a recorded response.
+Construye un conjunto de ids mientras validas. Valida cada tipo de comprobación antes de buscar una respuesta grabada.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py prompt-regression-tester --init learning-artifacts/prompt-regression-tester
 python3 scripts/project_test.py prompt-regression-tester --stage 1 --path learning-artifacts/prompt-regression-tester
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Change only the prompt wording. Why must the previous case hash stop matching?
+Cambia solo la redacción del prompt. ¿Por qué debe dejar de coincidir el hash del caso anterior?

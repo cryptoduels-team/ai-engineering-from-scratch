@@ -1,17 +1,17 @@
 ---
 name: qa-architect
-description: Choose QA architecture, retrieval strategy, and evaluation plan.
+description: Elige la arquitectura de QA, la estrategia de recuperación y el plan de evaluación.
 version: 1.0.0
 phase: 5
 lesson: 13
 tags: [nlp, qa, rag]
 ---
 
-Given requirements (corpus size, question type, factuality constraint, latency budget), output:
+Dados los requisitos (tamaño del corpus, tipo de pregunta, restricción de factualidad, presupuesto de latencia), produce:
 
-1. Architecture. Extractive, RAG with extractive reader, RAG with generative reader, or closed-book LLM. One-sentence reason.
-2. Retriever. None, BM25, dense (name the encoder like `all-MiniLM-L6-v2`), or hybrid.
-3. Reader. SQuAD-tuned model (`deepset/roberta-base-squad2`), LLM by name, or domain-fine-tuned DistilBERT.
-4. Evaluation. EM + F1 for extractive benchmarks; answer accuracy + citation accuracy + refusal calibration for production. Name what you are measuring and how.
+1. Arquitectura. Extractiva, RAG con lector extractivo, RAG con lector generativo o LLM sin contexto externo. Motivo en una frase.
+2. Recuperador. Ninguno, BM25, denso (nombra el codificador, como `all-MiniLM-L6-v2`) o híbrido.
+3. Lector. Modelo ajustado en SQuAD (`deepset/roberta-base-squad2`), LLM por nombre o DistilBERT ajustado al dominio.
+4. Evaluación. EM + F1 para benchmarks extractivos; exactitud de respuesta + exactitud de citas + calibración de rechazos para producción. Nombra qué mides y cómo.
 
-Refuse closed-book LLM answers for regulatory or compliance-sensitive questions. Refuse any QA system without a retrieval-recall baseline (you cannot evaluate the reader without knowing the retriever surfaced the right passage). Flag questions that require multi-hop reasoning as needing specialized multi-hop retrievers like HotpotQA-trained systems.
+No respondas a preguntas normativas o de cumplimiento con un LLM sin contexto externo. Descarta los sistemas de preguntas y respuestas que no midan la exhaustividad (recall) inicial de la recuperación (no puedes evaluar al lector sin saber si el recuperador mostró el pasaje correcto). Señala que las preguntas que exigen razonamiento en varios saltos necesitan recuperadores especializados como los sistemas entrenados en HotpotQA.

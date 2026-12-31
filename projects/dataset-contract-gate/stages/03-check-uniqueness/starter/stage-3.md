@@ -1,3 +1,3 @@
-# Find all rows in a duplicate group
+# Encuentra todas las filas de un grupo de duplicados
 
-Implement the stage-3 function in the main.py created at initialization. Preserve earlier behavior.
+Implementa la función de la etapa 3 en el main.py creado al inicializar. Conserva el comportamiento anterior.

@@ -3,7 +3,7 @@
   const controls = [
     {
       key: "start",
-      label: "New hunk start line",
+      label: "Línea de inicio del hunk nuevo",
       type: "range",
       value: 10,
       min: 1,
@@ -12,7 +12,7 @@
     },
     {
       key: "context",
-      label: "Context rows before addition",
+      label: "Filas de contexto antes de la adición",
       type: "range",
       value: 2,
       min: 0,
@@ -21,7 +21,7 @@
     },
     {
       key: "removed",
-      label: "Deleted rows before addition",
+      label: "Filas eliminadas antes de la adición",
       type: "range",
       value: 3,
       min: 0,
@@ -30,19 +30,19 @@
     },
     {
       key: "line",
-      label: "Added source line",
+      label: "Línea de origen añadida",
       type: "text",
       value: "eval(input);",
     },
     {
       key: "quote",
-      label: "Reviewer quote",
+      label: "Cita del revisor",
       type: "text",
       value: "eval(input)",
     },
     {
       key: "comment",
-      label: "Line is a comment",
+      label: "La línea es un comentario",
       type: "checkbox",
       value: false,
     },
@@ -54,28 +54,28 @@
         !/^\s*(?:\/\/|\*|#)/.test(source) && /\beval\s*\(/.test(source);
     return {
       summary: !anchored
-        ? "Reject fabricated quote"
+        ? "Rechaza la cita fabricada"
         : detected
-          ? "Anchored lexical candidate for human review"
-          : "No dynamic-eval candidate from this line",
+          ? "Candidato léxico anclado para revisión humana"
+          : "Ningún candidato de eval dinámico en esta línea",
       metrics: [
-        { label: "New-file addition line", value: v.start + v.context },
-        { label: "Deletions affecting new line", value: 0 },
-        { label: "Quote supported", value: anchored },
+        { label: "Línea de adición del archivo nuevo", value: v.start + v.context },
+        { label: "Eliminaciones que afectan la línea nueva", value: 0 },
+        { label: "Cita respaldada", value: anchored },
       ],
       bars: [
-        { label: "Old rows consumed", value: v.context + v.removed, max: 16 },
+        { label: "Filas antiguas consumidas", value: v.context + v.removed, max: 16 },
         {
-          label: "New rows consumed before addition",
+          label: "Filas nuevas consumidas antes de la adición",
           value: v.context,
           max: 16,
         },
       ],
-      columns: ["field", "value"],
+      columns: ["campo", "valor"],
       rows: [
-        ["location", "src/run.ts:" + (v.start + v.context)],
-        ["source", source],
-        ["quote", v.quote],
+        ["ubicación", "src/run.ts:" + (v.start + v.context)],
+        ["origen", source],
+        ["cita", v.quote],
       ],
     };
   };
@@ -83,21 +83,21 @@
     "pj-pr-review-reporter-1",
     Object.assign(
       {
-        title: "Recover new-file line numbers",
+        title: "Recupera números de línea del archivo nuevo",
         steps: [
-          { label: "Input contract", detail: "parseDiff" },
+          { label: "Contrato de entrada", detail: "parseDiff" },
           {
-            label: "Recover new-file line numbers",
+            label: "Recupera números de línea del archivo nuevo",
             detail:
-              "Parse hunk headers into old and new counters. Context consumes both counters, deletions consume only the old counter, and additions consume the new counter while producing a reviewable location. Reject truncated hunks and parent-traversing paths. The parser is deliberately for text unified diffs; binary patches and combined merge diffs are outside the contract. Wire Python into TypeScript using execFileSync and stdin, never an interpolated shell command.",
+              "Analiza las cabeceras de hunk en contadores antiguo y nuevo. El contexto consume ambos contadores, las eliminaciones consumen solo el contador antiguo, y las adiciones consumen el contador nuevo mientras producen una ubicación revisable. Rechaza hunks truncados y rutas que atraviesan hacia el padre. El analizador es deliberadamente para diffs unificados de texto; los parches binarios y los diffs de fusión combinados quedan fuera del contrato. Conecta Python con TypeScript usando execFileSync y stdin, nunca un comando de shell interpolado.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "A replacement stays on the new file line even when the old side removes several lines.",
+              "Un reemplazo se mantiene en la línea del archivo nuevo incluso cuando el lado antiguo elimina varias líneas.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -106,21 +106,21 @@
     "pj-pr-review-reporter-2",
     Object.assign(
       {
-        title: "Generate narrow review candidates",
+        title: "Genera candidatos de revisión acotados",
         steps: [
-          { label: "Input contract", detail: "inspect" },
+          { label: "Contrato de entrada", detail: "inspect" },
           {
-            label: "Generate narrow review candidates",
+            label: "Genera candidatos de revisión acotados",
             detail:
-              "Build explicit static detectors for dynamic eval, shell exec, disabled TLS validation and empty catch handlers. Inspect only added lines. These patterns produce review candidates rather than proof of exploitable behavior. Keeping rule ids stable makes deduplication possible when a later model reviewer reports the same concern.",
+              "Construye detectores estáticos explícitos para eval dinámico, exec de shell, validación TLS desactivada y controladores catch vacíos. Inspecciona solo las líneas añadidas. Estos patrones producen candidatos de revisión, no prueba de un comportamiento explotable. Mantener estables los ids de reglas hace posible la deduplicación cuando un revisor modelo posterior reporta la misma preocupación.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "The fixture emits a high-severity eval candidate with an exact quote and new-file line 2.",
+              "El fixture emite un candidato de eval de severidad alta con una cita exacta y la línea 2 del archivo nuevo.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -129,21 +129,21 @@
     "pj-pr-review-reporter-3",
     Object.assign(
       {
-        title: "Verify and merge findings",
+        title: "Verifica y fusiona hallazgos",
         steps: [
-          { label: "Input contract", detail: "verify, merge" },
+          { label: "Contrato de entrada", detail: "verify, merge" },
           {
-            label: "Verify and merge findings",
+            label: "Verifica y fusiona hallazgos",
             detail:
-              "Require an existing added-line location and a nonempty exact source substring for every candidate. Reject fabricated files, deleted-line locations, empty quotes and invalid severity values. Merge findings by file, line and rule; keep the stronger severity when reviewers disagree. The quote gate establishes location support, not the truth of a security claim, which still needs review.",
+              "Exige una ubicación de línea añadida existente y una subcadena exacta del origen no vacía para cada candidato. Rechaza archivos fabricados, ubicaciones de líneas eliminadas, citas vacías y valores de severidad inválidos. Fusiona hallazgos por archivo, línea y regla; conserva la severidad más fuerte cuando los revisores discrepan. La compuerta de citas establece el respaldo de la ubicación, no la verdad de una afirmación de seguridad, que aún necesita revisión.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Unsupported candidates stay in a rejected collection; duplicate supported candidates collapse into one finding.",
+              "Los candidatos no respaldados quedan en una colección rechazada; los candidatos respaldados duplicados colapsan en un solo hallazgo.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -152,21 +152,21 @@
     "pj-pr-review-reporter-4",
     Object.assign(
       {
-        title: "Publish a local escaped report",
+        title: "Publica un informe local escapado",
         steps: [
-          { label: "Input contract", detail: "escapeHTML, render" },
+          { label: "Contrato de entrada", detail: "escapeHTML, render" },
           {
-            label: "Publish a local escaped report",
+            label: "Publica un informe local escapado",
             detail:
-              "Render a self-contained report with source locations, quoted evidence, severity and message. Escape source text as carefully as prose: a diff can contain executable HTML. Keep external publication outside the tool. The CLI writes review.html locally and prints a machine-readable summary for automation.",
+              "Renderiza un informe autocontenido con ubicaciones del origen, evidencia entrecomillada, severidad y mensaje. Escapa el texto del origen con tanto cuidado como la prosa: un diff puede contener HTML ejecutable. Mantén la publicación externa fuera de la herramienta. La CLI escribe review.html localmente e imprime un resumen legible por máquina para la automatización.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "Open review.html to inspect the anchored finding. The source quote renders as text even when it contains HTML.",
+              "Abre review.html para inspeccionar el hallazgo anclado. La cita del origen se renderiza como texto incluso cuando contiene HTML.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),

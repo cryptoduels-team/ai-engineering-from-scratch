@@ -1,0 +1,102 @@
+{
+  "lesson": "18-multilingual-nlp",
+  "title": "NLP multilingüe",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué significa la transferencia entre idiomas zero-shot?",
+      "options": [
+        "Traducir sin un modelo de traducción",
+        "Tokenizar con cero fusiones",
+        "Ajusta fino un modelo multilingüe en un idioma fuente y evalúalo en un idioma diferente sin etiquetas del idioma objetivo",
+        "Entrenamiento con cero ejemplos"
+      ],
+      "correct": 2,
+      "explanation": "Transferencia zero-shot: entrena en el idioma fuente y ejecuta en el objetivo sin supervisión del idioma objetivo."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué familia de modelos se entrega como la línea base estándar entre idiomas de 100 idiomas?",
+      "options": [
+        "GPT-2",
+        "GloVe",
+        "DistilBERT",
+        "XLM-R (por ejemplo, XLM-RoBERTa-base, 270M)"
+      ],
+      "correct": 3,
+      "explanation": "XLM-R es la línea base preentrenada canónica de 100 idiomas para la clasificación entre idiomas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué usar el inglés como fuente no siempre produce la mejor transferencia hacia un objetivo que no es inglés?",
+      "options": [
+        "El inglés tiene muy pocos datos",
+        "La similitud entre idiomas (tipología, escritura, morfología) predice la calidad de la transferencia; una fuente de altos recursos más cercana puede superar al inglés",
+        "El inglés usa BPE",
+        "El inglés es demasiado corto"
+      ],
+      "correct": 1,
+      "explanation": "Las fuentes tipológicamente relacionadas (por ejemplo, el hindi para objetivos indios) suelen superar al inglés como fuente de ajuste fino."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el 'impuesto de fertilidad' para los idiomas de bajos recursos?",
+      "options": [
+        "Los modelos más pequeños entrenan más lento",
+        "Los tokenizadores no pueden manejar Unicode",
+        "BPE se niega a entrenarse",
+        "Los textos de bajos recursos se tokenizan en más subpalabras por palabra que el inglés, lo que consume ventana de contexto, latencia y capacidad"
+      ],
+      "correct": 3,
+      "explanation": "Los idiomas de cola larga se tokenizan con una fertilidad mucho mayor, lo que consume contexto y eficiencia de entrenamiento."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se requiere una evaluación por idioma y no una precisión agregada?",
+      "options": [
+        "Los agregados se ejecutan más rápido",
+        "Los agregados solo funcionan en clasificación",
+        "Los agregados ignoran la tokenización",
+        "Las cifras agregadas ocultan los idiomas de cola larga, donde un modelo multilingüe puede ser mucho peor de lo que sugiere su promedio"
+      ],
+      "correct": 3,
+      "explanation": "La precisión agregada enmascara el mal rendimiento en idiomas de pocos recursos; las puntuaciones por idioma lo exponen."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué es crítica la tasa de aprendizaje en el ajuste fino al adaptar un modelo multilingüe con datos few-shot?",
+      "options": [
+        "Una LR alta puede colapsar la alineación multilingüe y reducir el modelo de forma práctica a solo inglés",
+        "Una LR más baja desperdicia GPU",
+        "Cambia el vocabulario",
+        "Los tokenizadores lo requieren"
+      ],
+      "correct": 0,
+      "explanation": "Una LR excesiva desplaza la representación compartida; una LR conservadora (~2e-5) preserva la estructura interlingüística."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué mitigación aborda directamente la fertilidad del tokenizador para escrituras de cola larga?",
+      "options": [
+        "Omitir las stopwords",
+        "Usar byte-fallback (SentencePiece byte_fallback=True) o un tokenizador con una cobertura de escrituras más amplia (p. ej., XLM-V)",
+        "Más épocas de entrenamiento",
+        "Un batch size más pequeño"
+      ],
+      "correct": 1,
+      "explanation": "El byte fallback y los tokenizadores con vocabularios más amplios reducen la fertilidad y los OOV en escrituras de pocos recursos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo vale la pena intentar un modelo monolingüe desde cero en lugar de uno multilingüe?",
+      "options": [
+        "Solo para traducción",
+        "Siempre que el tokenizador sea BPE",
+        "Siempre para inglés",
+        "Cuando el idioma objetivo tenga suficientes datos para entrenar un modelo monolingüe que supere a la línea base multilingüe; probar antes de asumir"
+      ],
+      "correct": 3,
+      "explanation": "A veces el entrenamiento monolingüe supera al multilingüe para objetivos de muchos recursos; la comparación empírica lo decide."
+    }
+  ]
+}

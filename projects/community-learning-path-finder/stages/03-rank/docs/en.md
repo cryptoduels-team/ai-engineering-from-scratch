@@ -1,33 +1,33 @@
-# Rank alternatives under an explicit time budget
+# Ordena las alternativas según el tiempo disponible
 
-Stage 3 of 4. Maximize goal coverage inside a stated time budget.
+Etapa 3 de 4. Maximiza la cobertura de metas dentro de un presupuesto de tiempo declarado.
 
-## Build the mechanism
+## Construye el mecanismo
 
-A 45-minute quick map may beat a 90-minute full route when both cover the same stated map goal. Distinct goals covered outrank time savings.
+Un mapa rápido de 45 minutos puede superar a una ruta completa de 90 minutos cuando ambos cubren la misma meta declarada. Las metas distintas cubiertas pesan más que el ahorro de tiempo.
 
 ```figure
 pj-community-learning-path-finder-3
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement rank_paths(index,goals,budget,completed=None). Combine closed routes, deduplicate the union of shared prerequisites, then rank by coverage, minutes and IDs.
+Implementa rank_paths(index,goals,budget,completed=None). Combina las rutas cerradas, deduplica la unión de prerrequisitos compartidos y luego ordena por cobertura, minutos e ID.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py community-learning-path-finder --stage 3 --path learning-artifacts/community-learning-path-finder --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-The ranking reflects explicit goals and estimated minutes, not instructional quality or a guarantee of mastery.
+El orden refleja metas explícitas y minutos estimados, no la calidad didáctica ni garantiza el dominio del tema.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

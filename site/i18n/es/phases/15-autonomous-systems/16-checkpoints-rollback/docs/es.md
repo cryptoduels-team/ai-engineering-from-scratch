@@ -2,10 +2,10 @@
 
 > Cada transición de estado del grafo se persiste. Cuando un worker falla, su lease expira y otro worker toma el relevo en el último checkpoint. Cloudflare Durable Objects conservan el estado durante horas o semanas. Propose-then-commit (Lección 15) define un plan de rollback por acción. La verificación posterior a la acción cierra el ciclo. El Artículo 14 del EU AI Act hace obligatoria la supervisión humana efectiva en los sistemas de alto riesgo — en la práctica, esto significa que los checkpoints deben poder consultarse, que los rollbacks deben ensayarse y que la pista de auditoría debe sobrevivir a un despliegue. El modo de fallo crítico: sin claves de idempotencia y sin comprobaciones de precondición, un reintento tras un fallo transitorio puede ejecutar dos veces una acción ya aprobada. La verificación posterior a la acción es lo que lo detecta.
 
-**Type:** Learn
-**Languages:** Python (stdlib, máquina de estados de checkpoint y rollback), TypeScript
-**Prerequisites:** Fase 15 · 12 (Ejecución durable), Fase 15 · 15 (Propose-then-commit)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, máquina de estados de checkpoint y rollback), TypeScript
+**Prerrequisitos:** Fase 15 · 12 (Ejecución durable), Fase 15 · 15 (Propose-then-commit)
+**Tiempo:** ~60 minutos
 
 ## El problema
 

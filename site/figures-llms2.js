@@ -10,6 +10,7 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, select = LF.select, fmtInt = LF.fmtInt;
+  function esNum(v) { return String(v).replace('.', ','); }
 
   // ── rmsnorm-vs-layernorm: center+scale vs scale-only over a feature vector ─
   function rmsnormVsLayernorm(host) {
@@ -40,22 +41,22 @@
         svg.appendChild(svgEl('rect', { x: (px(i) + 3).toFixed(1), y: Math.min(py(0), py(out[i])).toFixed(1), width: '6', height: Math.abs(py(out[i]) - py(0)).toFixed(1), fill: 'var(--blueprint,#3553ff)' }));
       }
       var outMean = out.reduce(function (a, b) { return a + b; }, 0) / N;
-      num.innerHTML = (state.mode === 'rmsnorm' ? 'RMS ' + rms.toFixed(2) : 'std ' + std.toFixed(2)) + ' <small>divisor</small>';
+      num.innerHTML = (state.mode === 'rmsnorm' ? 'RMS ' + esNum(rms.toFixed(2)) : 'std ' + esNum(std.toFixed(2))) + ' <small>divisor</small>';
       meta.textContent = state.mode === 'rmsnorm'
-        ? 'no mean subtraction: output mean ' + outMean.toFixed(2) + ' (shift survives) · cheaper, no centering'
-        : 'mean ' + mean.toFixed(2) + ' subtracted first: output mean ' + outMean.toFixed(2) + ' (recentered to 0)';
+        ? 'sin sustracción de media: media de salida ' + esNum(outMean.toFixed(2)) + ' (el shift sobrevive) · más barato, sin centrado'
+        : 'media ' + esNum(mean.toFixed(2)) + ' sustraída primero: media de salida ' + esNum(outMean.toFixed(2)) + ' (recentrada a 0)';
       formula.textContent = state.mode === 'rmsnorm'
-        ? 'RMSNorm: xᵢ / sqrt(mean(x²) + ε)   ·   skips the mean, keeps the scale'
-        : 'LayerNorm: (xᵢ − mean) / sqrt(var + ε)   ·   center then scale';
+        ? 'RMSNorm: xᵢ / sqrt(mean(x²) + ε)   ·   salta la media, conserva la escala'
+        : 'LayerNorm: (xᵢ − mean) / sqrt(var + ε)   ·   centra luego escala';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'mode', 'normalization', [['RMSNorm', 'rmsnorm'], ['LayerNorm', 'layernorm']]),
-      slider(state, 'shift', 'add a constant shift', -2, 2, 0.1)
+      select(state, 'mode', 'normalización', [['RMSNorm', 'rmsnorm'], ['LayerNorm', 'layernorm']]),
+      slider(state, 'shift', 'agrega un shift constante', -2, 2, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RMSNORM vs LAYERNORM']), el('span', {}, ['toggle and shift'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RMSNORM vs LAYERNORM']), el('span', {}, ['alterna y desplaza'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Grey is the raw feature vector, blue the normalized output. LayerNorm subtracts the mean then divides by the standard deviation, recentering every vector to zero. RMSNorm skips the mean entirely and divides by the root-mean-square, so it is cheaper and keeps any constant shift. Add a shift and watch LayerNorm absorb it while RMSNorm lets it through.'])
+      el('div', { class: 'lf-cap' }, ['Gris es el vector de característica crudo, azul la salida normalizada. LayerNorm sustrae la media y luego divide por la desviación estándar, recentrando cada vector a cero. RMSNorm salta la media por completo y divide por la raíz del cuadrado medio, así que es más barato y deja pasar cualquier shift constante. Agrega un shift y mira cómo LayerNorm lo absorbe mientras RMSNorm lo deja pasar.'])
     ]));
     state._render();
   }
@@ -88,22 +89,22 @@
       var y = out(state.x);
       svg.appendChild(svgEl('circle', { cx: px(state.x), cy: py(y), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       var v = state.x * wV, g = swish(state.x * wG);
-      num.innerHTML = y.toFixed(3) + ' <small>output</small>';
+      num.innerHTML = esNum(y.toFixed(3)) + ' <small>salida</small>';
       meta.textContent = state.mode === 'swiglu'
-        ? 'value path ' + v.toFixed(2) + ' × gate swish(' + (state.x * wG).toFixed(2) + ') = ' + g.toFixed(2) + '  →  ' + y.toFixed(2)
-        : 'plain FFN: ReLU(' + v.toFixed(2) + ') = ' + y.toFixed(2) + ' (no gate)';
+        ? 'ruta de valor ' + esNum(v.toFixed(2)) + ' × gate swish(' + esNum((state.x * wG).toFixed(2)) + ') = ' + esNum(g.toFixed(2)) + '  →  ' + esNum(y.toFixed(2))
+        : 'FFN plano: ReLU(' + esNum(v.toFixed(2)) + ') = ' + esNum(y.toFixed(2)) + ' (sin gate)';
       formula.textContent = state.mode === 'swiglu'
-        ? 'SwiGLU: (x·W) ⊙ swish(x·V)   ·   the gate smoothly modulates the value'
-        : 'ReLU FFN: max(0, x·W)   ·   a hard cutoff, no second path';
+        ? 'SwiGLU: (x·W) ⊙ swish(x·V)   ·   el gate modula suavemente el valor'
+        : 'ReLU FFN: max(0, x·W)   ·   un corte duro, sin segunda ruta';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'mode', 'feed-forward', [['SwiGLU (gated)', 'swiglu'], ['ReLU (plain)', 'relu']]),
-      slider(state, 'x', 'input x', -4, 4, 0.1)
+      select(state, 'mode', 'feed-forward', [['SwiGLU (con gate)', 'swiglu'], ['ReLU (plano)', 'relu']]),
+      slider(state, 'x', 'entrada x', -4, 4, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SWIGLU FEED-FORWARD']), el('span', {}, ['toggle and drag x'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['FEED-FORWARD SwiGLU']), el('span', {}, ['alterna y arrastra x'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A plain FFN runs the input through one matrix and a ReLU: a hard kink at zero. SwiGLU splits into two paths from the same input, a value x·W and a gate swish(x·V), and multiplies them. The gate smoothly scales the value up or down per coordinate, giving the network a soft, learnable on-off switch that modern open models prefer over a flat ReLU.'])
+      el('div', { class: 'lf-cap' }, ['Un FFN plano pasa la entrada por una matriz y un ReLU: un quiebre duro en cero. SwiGLU se divide en dos rutas desde la misma entrada, un valor x·W y un gate swish(x·V), y las multiplica. El gate escala suavemente el valor hacia arriba o abajo por coordenada, dándole a la red un interruptor suave y aprendible que los modelos abiertos modernos prefieren sobre un ReLU plano.'])
     ]));
     state._render();
   }
@@ -116,14 +117,14 @@
     var meta = el('div', { class: 'lf-meta' });
     var formula = el('div', { class: 'lf-formula' });
     var STAGES = [
-      { name: 'SFT', sub: 'supervised fine-tune', data: 'demonstrations', out: 'policy π₀' },
-      { name: 'Reward', sub: 'train reward model', data: 'preference pairs', out: 'reward r(x,y)' },
-      { name: 'PPO', sub: 'RL optimization', data: 'prompts + reward', out: 'aligned policy π' }
+      { name: 'SFT', sub: 'ajuste fino supervisado', data: 'demostraciones', out: 'política π₀' },
+      { name: 'Recompensa', sub: 'entrena modelo de recompensa', data: 'pares de preferencia', out: 'recompensa r(x,y)' },
+      { name: 'PPO', sub: 'optimización RL', data: 'prompts + recompensa', out: 'política alineada π' }
     ];
     var DESC = [
-      'Stage 1 — SFT: fine-tune the base model on human-written demonstrations to get a starting policy.',
-      'Stage 2 — Reward Model: train a model on chosen-vs-rejected pairs to score how good a response is.',
-      'Stage 3 — PPO: optimize the policy against the reward model with a KL penalty back to the SFT policy.'
+      'Etapa 1: ajuste fino del modelo base con demostraciones escritas por humanos para obtener una política inicial.',
+      'Etapa 2: entrena un modelo con pares elegido-vs-rechazado para puntuar qué tan buena es una respuesta.',
+      'Etapa 3: optimiza la política contra el modelo de recompensa con una penalty KL de vuelta a la política SFT.'
     ];
     function box(x, y, w, h, label, sub, active) {
       var g = svgEl('g', {});
@@ -162,13 +163,13 @@
         }
       }
       meta.textContent = DESC[state.stage];
-      formula.textContent = 'SFT(demos) → RM(preferences) → PPO(maximize reward − β·KL[π ‖ π₀])';
+      formula.textContent = 'SFT(demos) → RM(preferencias) → PPO(maximizar recompensa − β·KL[π ‖ π₀])';
     };
-    var grid = el('div', {}, [slider(state, 'stage', 'pipeline stage', 0, 2, 1)]);
+    var grid = el('div', {}, [slider(state, 'stage', 'etapa del pipeline', 0, 2, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RLHF PIPELINE']), el('span', {}, ['step through the stages'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PIPELINE RLHF']), el('span', {}, ['avanza por las etapas'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['RLHF runs in three stages. First supervised fine-tuning teaches the base model to follow instructions from human demonstrations. Then a reward model learns to score responses from preference pairs. Finally PPO optimizes the policy to maximize that reward while a KL penalty keeps it close to the SFT model so it does not drift into reward hacking.'])
+      el('div', { class: 'lf-cap' }, ['RLHF corre en tres etapas. Primero el ajuste fino supervisado enseña al modelo base a seguir instrucciones desde demostraciones humanas. Luego un modelo de recompensa aprende a puntuar respuestas desde pares de preferencia. Finalmente PPO optimiza la política para maximizar esa recompensa mientras una penalty KL la mantiene cerca del modelo SFT para que no derive hacia reward hacking.'])
     ]));
     state._render();
   }
@@ -196,20 +197,20 @@
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       var l = loss(state.gap, beta);
       svg.appendChild(svgEl('circle', { cx: px(state.gap), cy: py(l, lmax), r: '5', fill: 'var(--blueprint,#3553ff)' }));
-      num.innerHTML = l.toFixed(3) + ' <small>DPO loss</small>';
-      meta.textContent = state.gap > 0.5 ? 'chosen ahead of rejected: loss small, model already prefers the right answer'
-        : state.gap < -0.5 ? 'rejected ahead of chosen: loss large, strong gradient to fix it'
-          : 'tie: loss ≈ ' + loss(0, beta).toFixed(2) + ' (−log ½ scaled by β)';
-      formula.textContent = 'L = −log σ( β · ( (logπ(yc) − logπref(yc)) − (logπ(yr) − logπref(yr)) ) )   ·   β = ' + beta.toFixed(2);
+      num.innerHTML = esNum(l.toFixed(3)) + ' <small>pérdida DPO</small>';
+      meta.textContent = state.gap > 0.5 ? 'elegido por delante de rechazado: pérdida pequeña, el modelo ya prefiere la respuesta correcta'
+        : state.gap < -0.5 ? 'rechazado por delante de elegido: pérdida grande, gradiente fuerte para arreglarlo'
+          : 'empate: pérdida ≈ ' + esNum(loss(0, beta).toFixed(2)) + ' (−log ½ escalado por β)';
+      formula.textContent = 'L = −log σ( β · ( (logπ(yc) − logπref(yc)) − (logπ(yr) − logπref(yr)) ) )   ·   β = ' + esNum(beta.toFixed(2));
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'beta', 'β (KL strength)', 0.05, 1.0, 0.05),
-      slider(state, 'gap', 'chosen − rejected margin', -GMAX, GMAX, 0.1)
+      slider(state, 'beta', 'β (fuerza KL)', 0.05, 1.0, 0.05),
+      slider(state, 'gap', 'margen elegido − rechazado', -GMAX, GMAX, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DPO LOSS']), el('span', {}, ['drag β and the margin'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PÉRDIDA DPO']), el('span', {}, ['arrastra β y el margen'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['DPO skips the separate reward model: it directly trains the policy so the chosen response outscores the rejected one, both measured relative to a frozen reference. The loss is −log σ of β times that margin. A positive margin (chosen ahead) drives the loss toward zero; a negative one pushes a large gradient. β controls how hard the implicit KL constraint pulls back toward the reference.'])
+      el('div', { class: 'lf-cap' }, ['DPO salta el modelo de recompensa separado: entrena directamente la política para que la respuesta elegida puntúe por encima de la rechazada, ambas medidas relativa a una referencia congelada. La pérdida es −log σ de β por ese margen. Un margen positivo (elegido por delante) empuja la pérdida hacia cero; uno negativo empuja un gradiente grande. β controla qué tan fuerte la restricción KL implícita jalca de vuelta hacia la referencia.'])
     ]));
     state._render();
   }
@@ -237,7 +238,7 @@
       // contiguous row: one reservation of MAXLEN, used part blue, reserved-but-empty grey
       var rowY = 40, i;
       var ttop = svgEl('text', { x: PAD, y: (rowY - 8).toFixed(1), 'font-family': 'monospace', 'font-size': '10', fill: 'var(--ink-mute,#777)' });
-      ttop.appendChild(document.createTextNode('contiguous: reserve max length up front'));
+      ttop.appendChild(document.createTextNode('contiguo: reserva la longitud máxima por adelantado'));
       svg.appendChild(ttop);
       for (i = 0; i < MAXLEN; i++) {
         var cx = PAD + (i % cols) * cw, cy = rowY + Math.floor(i / cols) * (ch + 2);
@@ -247,7 +248,7 @@
       // paged row: pages allocated on demand, only the last page partly wasted
       var rowY2 = rowY + 4 * (ch + 2) + 30;
       var tbot = svgEl('text', { x: PAD, y: (rowY2 - 8).toFixed(1), 'font-family': 'monospace', 'font-size': '10', fill: 'var(--ink-mute,#777)' });
-      tbot.appendChild(document.createTextNode('paged: ' + pages + ' pages of ' + page + ', only the last partly free'));
+      tbot.appendChild(document.createTextNode('paged: ' + pages + ' páginas de ' + page + ', solo la última parcialmente libre'));
       svg.appendChild(tbot);
       for (i = 0; i < paged; i++) {
         var px2 = PAD + (i % cols) * cw, py2 = rowY2 + Math.floor(i / cols) * (ch + 2);
@@ -259,21 +260,21 @@
         }
       }
       var savedPct = Math.round((1 - paged / MAXLEN) * 100);
-      num.innerHTML = pagedWaste + ' <small>cells wasted (paged)</small>';
+      num.innerHTML = pagedWaste + ' <small>celdas desperdiciadas (paged)</small>';
       bar.style.width = Math.max(2, Math.min(100, savedPct)) + '%';
-      meta.textContent = 'contiguous wastes ' + contigWaste + ' reserved cells · paged wastes only ' + pagedWaste
-        + ' (last page) · ' + savedPct + '% less reserved memory';
-      formula.textContent = 'pages = ⌈seq / page⌉ = ⌈' + seq + ' / ' + page + '⌉ = ' + pages
-        + '  ·  internal waste ≤ page − 1 per sequence, not max − seq';
+      meta.textContent = 'el contiguo desperdicia ' + contigWaste + ' celdas reservadas · paged desperdicia solo ' + pagedWaste
+        + ' (última página) · ' + savedPct + '% menos memoria reservada';
+      formula.textContent = 'páginas = ⌈seq / page⌉ = ⌈' + seq + ' / ' + page + '⌉ = ' + pages
+        + '  ·  desperdicio interno ≤ page − 1 por secuencia, no max − seq';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'seq', 'sequence length', 1, MAXLEN, 1),
-      slider(state, 'page', 'page (block) size', 4, 32, 4)
+      slider(state, 'seq', 'longitud de secuencia', 1, MAXLEN, 1),
+      slider(state, 'page', 'tamaño de página (bloque)', 4, 32, 4)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PAGED KV CACHE']), el('span', {}, ['drag length and page size'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['KV CACHE PAGINADA']), el('span', {}, ['arrastra longitud y tamaño de página'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A contiguous KV cache reserves the full maximum sequence length per request up front, so most of it sits empty (grey). PagedAttention stores the cache in fixed-size pages allocated on demand: only the final page is partly free (orange). Internal waste drops from max minus length to at most one page, which is why paged caches fit far more concurrent sequences on the same GPU.'])
+      el('div', { class: 'lf-cap' }, ['Un KV cache contiguo reserva la longitud máxima completa de secuencia por solicitud por adelantado, así que la mayor parte queda vacía (gris). PagedAttention almacena el cache en páginas de tamaño fijo asignadas bajo demanda: solo la última página queda parcialmente libre (naranja). El desperdicio interno cae de máximo menos longitud a como máximo una página, y por eso los caches paginados caben muchas más secuencias concurrentes en la misma GPU.'])
     ]));
     state._render();
   }
@@ -313,19 +314,19 @@
         }
       }
       svg.appendChild(svgEl('line', { x1: PAD, y1: capY.toFixed(1), x2: W - PAD, y2: capY.toFixed(1), stroke: 'var(--ink,#1a1a1a)', 'stroke-width': '1', 'stroke-dasharray': '4 3' }));
-      num.innerHTML = dropped + ' <small>tokens dropped</small>';
-      meta.textContent = 'capacity ' + perExpert + ' / expert · dropped ' + dropped + ' (overflow, orange) · idle ' + wasted
-        + ' slots (wasted compute) · ' + (cap < 1 ? 'too tight' : cap > 1.5 ? 'too loose' : 'balanced');
-      formula.textContent = 'capacity = ⌊capacity_factor · tokens / experts⌋ = ⌊' + cap.toFixed(2) + ' · ' + T + ' / ' + E + '⌋ = ' + perExpert;
+      num.innerHTML = dropped + ' <small>tokens descartados</small>';
+      meta.textContent = 'capacidad ' + perExpert + ' / experto · descartados ' + dropped + ' (desborde, naranja) · slots ociosos ' + wasted
+        + ' (cómputo desperdiciado) · ' + (cap < 1 ? 'demasiado apretado' : cap > 1.5 ? 'demasiado suelto' : 'balanceado');
+      formula.textContent = 'capacidad = ⌊factor_de_capacidad · tokens / expertos⌋ = ⌊' + esNum(cap.toFixed(2)) + ' · ' + T + ' / ' + E + '⌋ = ' + perExpert;
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'cap', 'capacity factor', 0.5, 2.0, 0.05),
-      slider(state, 'tokens', 'tokens in batch', 16, 128, 8)
+      slider(state, 'cap', 'factor de capacidad', 0.5, 2.0, 0.05),
+      slider(state, 'tokens', 'tokens en el batch', 16, 128, 8)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['EXPERT CAPACITY']), el('span', {}, ['drag capacity and tokens'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CAPACIDAD DE EXPERTOS']), el('span', {}, ['arrastra capacidad y tokens'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each expert in an MoE layer gets a fixed number of token slots, set by the capacity factor. Routing is uneven, so popular experts overflow and the extra tokens are dropped (orange above the dashed line). Set the factor too low and you drop many tokens; set it too high and lightly-loaded experts sit idle, wasting padded compute. The factor is tuned to keep both small.'])
+      el('div', { class: 'lf-cap' }, ['Cada experto en una capa MoE recibe un número fijo de slots de token, fijado por el factor de capacidad. El enrutamiento es desigual, así que los expertos populares desbordan y los tokens extra se descartan (naranja por encima de la línea punteada). Fija el factor demasiado bajo y descartas muchos tokens; demasiado alto y los expertos ligeramente cargados quedan ociosos, desperdiciando cómputo rellenado. El factor se ajusta para mantener ambos pequeños.'])
     ]));
     state._render();
   }
@@ -361,16 +362,16 @@
       }
       svg.appendChild(svgEl('rect', { x: ox, y: oy.toFixed(1), width: GRID, height: GRID, fill: 'none', stroke: 'var(--ink-soft,#555)', 'stroke-width': '1' }));
       var saved = Math.round((1 - active / full) * 100);
-      num.innerHTML = active + ' <small>of ' + full + ' attended pairs</small>';
-      meta.textContent = 'window w = ' + w + ' · each token sees the previous ' + (w - 1) + ' plus itself · '
-        + saved + '% fewer pairs than full causal attention';
-      formula.textContent = 'attend(i, j) iff 0 ≤ i − j < w   ·   cost O(N·w) vs full O(N²) when w ≪ N';
+      num.innerHTML = active + ' <small>de ' + full + ' pares atendidos</small>';
+      meta.textContent = 'ventana w = ' + w + ' · cada token ve los ' + (w - 1) + ' previos más él mismo · '
+        + saved + '% menos pares que la atención causal completa';
+      formula.textContent = 'atender(i, j) si y solo si 0 ≤ i − j < w   ·   costo O(N·w) vs completo O(N²) cuando w ≪ N';
     };
-    var grid = el('div', {}, [slider(state, 'window', 'window size w', 1, N, 1)]);
+    var grid = el('div', {}, [slider(state, 'window', 'tamaño de ventana w', 1, N, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SLIDING WINDOW ATTENTION']), el('span', {}, ['drag the window width'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ATENCIÓN DE VENTANA DESLIZANTE']), el('span', {}, ['arrastra el ancho de ventana'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Rows are queries, columns are keys. Blue cells are the pairs a token actually attends to; grey cells are inside the causal triangle but cut by the window; white is the future, always masked. Full causal attention fills the whole lower triangle at O(N²) cost. A sliding window of width w keeps only the banded diagonal, dropping to O(N·w) so long context stays affordable.'])
+      el('div', { class: 'lf-cap' }, ['Las filas son queries, las columnas son keys. Las celdas azules son los pares a los que un token realmente atienda; las celdas grises están dentro del triángulo causal pero cortadas por la ventana; el blanco es el futuro, siempre enmascarado. La atención causal completa llena todo el triángulo inferior con costo O(N²). Una ventana deslizante de ancho w conserva solo la diagonal bandeada, cayendo a O(N·w) para que el contexto largo siga siendo asequible.'])
     ]));
     state._render();
   }
@@ -406,22 +407,22 @@
         svg.appendChild(svgEl('rect', { x: (x + cw / 2).toFixed(1), y: (170 - ho).toFixed(1), width: (cw / 2 - 3).toFixed(1), height: ho.toFixed(1), fill: 'var(--blueprint,#3553ff)' }));
       }
       var t1 = svgEl('text', { x: PAD, y: '24', 'font-family': 'monospace', 'font-size': '9.5', fill: 'var(--ink-mute,#777)' });
-      t1.appendChild(document.createTextNode('map 1 (signal + noise)'));
+      t1.appendChild(document.createTextNode('mapa 1 (señal + ruido)'));
       svg.appendChild(t1);
       var t2 = svgEl('text', { x: PAD, y: '104', 'font-family': 'monospace', 'font-size': '9.5', fill: 'var(--blueprint,#3553ff)' });
-      t2.appendChild(document.createTextNode('map1 − λ·map2 (denoised)'));
+      t2.appendChild(document.createTextNode('mapa1 − λ·mapa2 (sin ruido)'));
       svg.appendChild(t2);
-      num.innerHTML = (peak * 100).toFixed(0) + ' <small>% mass on the true token</small>';
-      meta.textContent = lam < 0.3 ? 'λ small: little subtracted, broad noise survives'
-        : lam > 0.9 ? 'λ large: aggressive cancellation, signal sharpened'
-          : 'λ = ' + lam.toFixed(2) + ': common-mode noise cancels, the real peak stands out';
-      formula.textContent = 'Attn = softmax(Q₁K₁) − λ · softmax(Q₂K₂)   ·   shared noise subtracts, signal remains';
+      num.innerHTML = (peak * 100).toFixed(0) + ' <small>% de masa en el token verdadero</small>';
+      meta.textContent = lam < 0.3 ? 'λ pequeño: se sustrae poco, el ruido ancho sobrevive'
+        : lam > 0.9 ? 'λ grande: cancelación agresiva, la señal se agudiza'
+          : 'λ = ' + esNum(lam.toFixed(2)) + ': el ruido de modo común se cancela, el pico verdadero destaca';
+      formula.textContent = 'Attn = softmax(Q₁K₁) − λ · softmax(Q₂K₂)   ·   el ruido compartido se sustrae, la señal permanece';
     };
-    var grid = el('div', {}, [slider(state, 'lambda', 'λ (subtraction weight)', 0, 1.0, 0.05)]);
+    var grid = el('div', {}, [slider(state, 'lambda', 'λ (peso de sustracción)', 0, 1.0, 0.05)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DIFFERENTIAL ATTENTION']), el('span', {}, ['drag λ'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ATENCIÓN DIFERENCIAL']), el('span', {}, ['arrastra λ'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Differential attention computes two separate softmax maps and subtracts the second, scaled by a learned λ, from the first. Both maps carry the same broad attention noise, so the subtraction cancels it as common mode, while the genuine signal peak (token 2 here) survives. Raising λ subtracts more aggressively, sharpening the mass onto the relevant token instead of spreading it across irrelevant context.'])
+      el('div', { class: 'lf-cap' }, ['La atención diferencial calcula dos mapas softmax separados y sustrae el segundo, escalado por una λ aprendida, del primero. Ambos mapas llevan el mismo ruido de atención ancho, así que la sustracción lo cancela como modo común, mientras el pico de señal genuino (el token 2 aquí) sobrevive. Subir λ sustrae más agresivamente, agudizando la masa sobre el token relevante en lugar de dispersarla por contexto irrelevante.'])
     ]));
     state._render();
   }
@@ -434,7 +435,7 @@
     var num = el('span', { class: 'lf-num' });
     var meta = el('div', { class: 'lf-meta' });
     var formula = el('div', { class: 'lf-formula' });
-    function human(x) { var u = ['', 'K', 'M', 'B']; var i = 0; while (x >= 1000 && i < u.length - 1) { x /= 1000; i++; } return x.toFixed(x < 10 ? 1 : 0) + u[i]; }
+    function human(x) { var u = ['', 'K', 'M', 'B']; var i = 0; while (x >= 1000 && i < u.length - 1) { x /= 1000; i++; } return (x < 10 ? esNum(x.toFixed(1)) : x.toFixed(0)) + u[i]; }
     function box(x, y, w, h, label, fill) {
       var g = svgEl('g', {});
       g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: '3', fill: fill, stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.2' }));
@@ -447,25 +448,25 @@
       var vocab = Math.pow(2, state.logV), d = state.dim;
       var saved = vocab * d;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      svg.appendChild(box(PAD, 30, 150, 44, 'input embedding', 'var(--blueprint,#3553ff)'));
-      svg.appendChild(box(W - PAD - 150, 116, 150, 44, 'output projection', 'var(--blueprint,#3553ff)'));
+      svg.appendChild(box(PAD, 30, 150, 44, 'embedding de entrada', 'var(--blueprint,#3553ff)'));
+      svg.appendChild(box(W - PAD - 150, 116, 150, 44, 'proyección de salida', 'var(--blueprint,#3553ff)'));
       // tie arrow: same matrix reused (transposed)
       svg.appendChild(svgEl('line', { x1: PAD + 75, y1: 74, x2: W - PAD - 75, y2: 116, stroke: 'var(--warn,#b8870f)', 'stroke-width': '2', 'stroke-dasharray': '5 3' }));
       var tt = svgEl('text', { x: (W / 2).toFixed(1), y: '100', 'text-anchor': 'middle', 'font-family': 'monospace', 'font-size': '10', fill: 'var(--warn,#b8870f)' });
-      tt.appendChild(document.createTextNode('tied: same V×d matrix, transposed'));
+      tt.appendChild(document.createTextNode('atados: misma matriz V×d, transpuesta'));
       svg.appendChild(tt);
-      num.innerHTML = human(saved) + ' <small>params saved</small>';
-      meta.textContent = 'vocab ' + human(vocab) + ' × dim ' + d + ' = one matrix instead of two · readout reuses the embedding';
-      formula.textContent = 'logits = h · Eᵀ   ·   saved = vocab × d_model = ' + human(vocab) + ' × ' + d + ' = ' + human(saved);
+      num.innerHTML = human(saved) + ' <small>params salvados</small>';
+      meta.textContent = 'vocab ' + human(vocab) + ' × dim ' + d + ' = una matriz en lugar de dos · el readout reutiliza el embedding';
+      formula.textContent = 'logits = h · Eᵀ   ·   salvado = vocab × d_model = ' + human(vocab) + ' × ' + d + ' = ' + human(saved);
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'logV', 'vocabulary (2^x)', 10, 18, 1),
-      slider(state, 'dim', 'model dim d', 128, 4096, 128)
+      slider(state, 'logV', 'vocabulario (2^x)', 10, 18, 1),
+      slider(state, 'dim', 'dim del modelo d', 128, 4096, 128)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['WEIGHT TYING']), el('span', {}, ['drag vocab and dim'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ATADO DE PESOS']), el('span', {}, ['arrastra vocab y dim'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The input embedding maps each token id to a d-dimensional vector; the output projection maps a hidden vector back to a logit per vocabulary entry. Both are vocab×d matrices that play inverse roles, so many models tie them: the output layer reuses the transposed embedding. That removes a whole vocab×d_model block of parameters, a large saving when the vocabulary is tens of thousands of tokens wide.'])
+      el('div', { class: 'lf-cap' }, ['El embedding de entrada mapea cada id de token a un vector d-dimensional; la proyección de salida mapea un vector oculto de vuelta a un logit por entrada del vocabulario. Ambas son matrices vocab×d que juegan roles inversos, así que muchos modelos los atan: la capa de salida reutiliza el embedding transpuesto. Eso elimina un bloque entero vocab×d_model de parámetros, un ahorro grande cuando el vocabulario es de decenas de miles de tokens de ancho.'])
     ]));
     state._render();
   }

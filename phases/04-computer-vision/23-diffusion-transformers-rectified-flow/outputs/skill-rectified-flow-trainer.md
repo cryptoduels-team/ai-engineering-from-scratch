@@ -1,30 +1,30 @@
 ---
 name: skill-rectified-flow-trainer
-description: Write a complete rectified-flow training loop with AdaLN DiT and Euler sampling
+description: Escribe un bucle completo de entrenamiento de flujo rectificado con DiT AdaLN y muestreo Euler
 version: 1.0.0
 phase: 4
 lesson: 23
 tags: [diffusion, rectified-flow, DiT, training]
 ---
 
-# Rectified Flow Trainer
+# Entrenador de flujo rectificado
 
-Produce a clean, minimal training loop that would successfully train a small DiT with rectified flow on any image tensor dataset.
+Produce un bucle de entrenamiento limpio y mínimo que entrenaría con éxito un DiT pequeño con flujo rectificado sobre cualquier conjunto de datos de tensores de imagen.
 
-## When to use
+## Cuándo usarlo
 
-- Reproducing the SD3 / FLUX training objective at small scale.
-- Benchmarking rectified flow vs DDPM on the same data.
-- Building a custom rectified-flow model for a non-standard domain (medical, satellite).
+- Reproducir el objetivo de entrenamiento de SD3 / FLUX a pequeña escala.
+- Comparar flujo rectificado frente a DDPM sobre los mismos datos.
+- Construir un modelo de flujo rectificado propio para un dominio no estándar (médico, satélite).
 
-## Inputs
+## Entradas
 
-- `model`: an `nn.Module` taking `(x, t)` and returning a predicted velocity.
-- `dataset`: an iterable of clean images in the model's domain.
-- `optimizer`: AdamW with `lr=1e-4`, `weight_decay=0.01`, `betas=(0.9, 0.99)`.
-- `scheduler`: cosine with warmup, default 1000 warmup steps.
+- `model`: un `nn.Module` que recibe `(x, t)` y devuelve una velocidad predicha.
+- `dataset`: un iterable de imágenes limpias en el dominio del modelo.
+- `optimizer`: AdamW con `lr=1e-4`, `weight_decay=0.01`, `betas=(0.9, 0.99)`.
+- `scheduler`: coseno con calentamiento, 1000 pasos de calentamiento por defecto.
 
-## Training step
+## Paso de entrenamiento
 
 ```python
 def rectified_flow_train_step(model, x0, optimizer, device):
@@ -43,7 +43,7 @@ def rectified_flow_train_step(model, x0, optimizer, device):
     return loss.item()
 ```
 
-## Sampling (Euler)
+## Muestreo (Euler)
 
 ```python
 @torch.no_grad()
@@ -59,15 +59,15 @@ def sample(model, shape, steps=20, device="cpu"):
     return x
 ```
 
-## Tips
+## Consejos
 
-- Use `torch.rand` uniform `t`; logit-normal or Sd3-style weighted sampling of `t` helps slightly but is not required to get started.
-- EMA of model weights is standard practice; maintain `ema_model` with decay 0.9999.
-- Classifier-free guidance for conditional models: with 10% probability replace the conditioning with an empty/null embedding during training; at inference mix `v_uncond + w * (v_cond - v_uncond)` with `w` around 3-5.
-- For LDM-style training (FLUX, SD3), the whole loop runs in a VAE latent space; the clean `x0` above is actually `VAE.encode(image)`.
-- Typical convergence on a 32x32 toy dataset: 2000-5000 steps. On real latent SD3 training: hundreds of thousands.
+- Usa `t` uniforme con `torch.rand`; el muestreo ponderado tipo logit-normal o de estilo SD3 de `t` ayuda un poco pero no es necesario para empezar.
+- La EMA de los pesos del modelo es práctica estándar; mantén `ema_model` con decaimiento 0.9999.
+- Guía libre de clasificador para modelos condicionales: con probabilidad del 10 % sustituye el condicionamiento por una incrustación vacía/nula durante el entrenamiento; en inferencia mezcla `v_uncond + w * (v_cond - v_uncond)` con `w` en torno a 3-5.
+- Para entrenamiento estilo LDM (FLUX, SD3), todo el bucle corre en el espacio latente de un VAE; el `x0` limpio de arriba es en realidad `VAE.encode(image)`.
+- Convergencia típica en un conjunto de juguete de 32x32: 2000-5000 pasos. En entrenamiento latente real de SD3: cientos de miles.
 
-## Report
+## Informe
 
 ```
 [rectified flow training]
@@ -83,9 +83,9 @@ def sample(model, shape, steps=20, device="cpu"):
   full quality reference: 50+ (for comparison only)
 ```
 
-## Rules
+## Reglas
 
-- Never train rectified flow with an image-space velocity target on RGB `uint8` data; normalise to zero mean, unit variance first.
-- Always log training loss per timestep-bucket; if early timesteps (near 0) have higher loss than late ones (near 1) the velocity parameterisation is probably miswired.
-- Do not mix rectified-flow velocity target with DDPM noise target in the same training loop; pick one.
-- Use bfloat16 training on Ampere+ GPUs; float16 sometimes produces NaN grads in rectified flow due to the velocity magnitude.
+- Nunca entrenes flujo rectificado con un objetivo de velocidad en espacio de imagen sobre datos RGB `uint8`; normaliza primero a media cero y varianza unitaria.
+- Registra siempre la pérdida de entrenamiento por cubos de paso temporal; si los pasos tempranos (cerca de 0) tienen pérdida mayor que los tardíos (cerca de 1), probablemente la parametrización de la velocidad está mal cableada.
+- No mezcles el objetivo de velocidad del flujo rectificado con el objetivo de ruido de DDPM en el mismo bucle de entrenamiento; elige uno.
+- Usa entrenamiento bfloat16 en GPU Ampere+; float16 a veces produce gradientes NaN en flujo rectificado por la magnitud de la velocidad.

@@ -1,34 +1,34 @@
 ---
 name: swarm-fit
-description: Decide whether a task fits a swarm (decentralized) architecture or a supervisor (centralized) one.
+description: Decide si una tarea encaja con una arquitectura de enjambre (descentralizada) o con un supervisor (centralizado).
 version: 1.0.0
 phase: 16
 lesson: 09
 tags: [multi-agent, swarm, decentralized, langgraph, matrix]
 ---
 
-Given a task and its throughput / determinism requirements, recommend swarm or supervisor and list the specific queue and guardrail choices.
+Dada una tarea y sus requisitos de rendimiento y determinismo, recomienda enjambre o supervisor y enumera las elecciones concretas de cola y salvaguardas.
 
 Produce:
 
-1. **Task independence check.** Are subtasks independent or do they depend on each other? Swarm only fits when independence is high.
-2. **Duration distribution.** Uniform vs variable. Swarm wins mostly on variable-duration workloads.
-3. **Ordering requirement.** Strict, relaxed, or none. Swarm does not preserve order; supervisor does.
-4. **Debuggability need.** High (finance, medical) → supervisor. Medium → swarm with per-task trace IDs.
-5. **Queue choice.** In-memory (`queue.Queue`) for demos; Kafka / Redis Streams / NATS / durable DB-backed for production.
-6. **Worker design requirements.** Must be idempotent; must emit per-task trace; must handle back-pressure.
-7. **Anti-starvation plan.** Priority aging, worker specialization, bounded queue.
-8. **Observability plan.** Per-task IDs, start/end events, result pool schema.
+1. **Comprobación de independencia.** ¿Las subtareas son independientes o dependen unas de otras? El enjambre solo encaja cuando la independencia es alta.
+2. **Distribución de duraciones.** Uniforme o variable. El enjambre gana sobre todo con cargas de duración variable.
+3. **Requisito de orden.** Estricto, relajado o ninguno. El enjambre no conserva el orden; el supervisor sí.
+4. **Necesidad de depurabilidad.** Alta (finanzas, medicina) → supervisor. Media → enjambre con identificadores de traza por tarea.
+5. **Elección de cola.** En memoria (`queue.Queue`) para demostraciones; Kafka, Redis Streams, NATS o una base de datos duradera para producción.
+6. **Requisitos de diseño del trabajador.** Debe ser idempotente, emitir una traza por tarea y soportar contrapresión.
+7. **Plan contra la inanición.** Envejecimiento de prioridades, especialización de trabajadores, cola acotada.
+8. **Plan de observabilidad.** Identificadores por tarea, eventos de inicio y fin, esquema del pool de resultados.
 
-Hard rejects:
+Rechazos duros:
 
-- Swarm recommendation for tasks with hard ordering requirements.
-- Swarm without idempotent workers.
-- Swarm without durable queue in production.
+- Recomendar enjambre para tareas con requisitos estrictos de orden.
+- Enjambre sin trabajadores idempotentes.
+- Enjambre sin cola duradera en producción.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the task has fewer than 10 independent units per second, refuse swarm and recommend supervisor. Swarm overhead is not justified at low throughput.
-- If observability requirements need a single coherent trace (audit, compliance), refuse swarm and recommend LangGraph deterministic graph instead.
+- Si la tarea tiene menos de 10 unidades independientes por segundo, rechaza el enjambre y recomienda supervisor. La sobrecarga del enjambre no se justifica con poco rendimiento.
+- Si la observabilidad exige una traza única y coherente (auditoría, cumplimiento), rechaza el enjambre y recomienda un grafo determinista de LangGraph.
 
-Output: a one-page architectural brief. Open with the fit verdict, close with the specific message broker recommendation for the target throughput.
+Salida: un informe de arquitectura de una página. Ábrelo con el veredicto de encaje y ciérralo con la recomendación concreta de broker de mensajes para el rendimiento objetivo.

@@ -164,7 +164,7 @@ caption: Lee de arriba abajo. Cada entrada nombra el archivo o directorio y qué
 
 rea permite 330,000 ms para el arranque, fijado por `REA_GHIDRA_STARTUP_TIMEOUT_MS`. En el Mac de la captura el arranque tomó 5 a 7 s, y el límite que hay que vigilar es el del cliente. El SDK de cliente fijado 2.3.1 espera 60,000 ms por defecto, así que puede cancelar antes del deadline de arranque de REA {{mcp §Ghidra first-query deadlines and recovery}}.
 
-Los docs registran cerca de 64 s en un fixture de Linux y cerca de 163 s en Windows. Fija el deadline del cliente desde tu primer run en tu propia máquina.
+Los docs registran cerca de 64 s en un fixture de Linux y cerca de 163 s en Windows. Fija el deadline del cliente desde tu primera ejecución en tu propia máquina.
 
 `close_binary` toma una fracción de segundo en el log. El cliente envía `shutdown` al bridge con un límite de 10 s, el bridge desecha el descompilador, y `-deleteProject` quita el proyecto. El siguiente `open_binary` sobre `ledger-arm64-O2` tomó cerca de 0.4 s. Su primer `analyze_function` tomó segundos otra vez, porque cada sesión nueva del proveedor importa el objetivo otra vez a un proyecto temporal nuevo {{mcp §Ghidra first-query deadlines and recovery}}.
 

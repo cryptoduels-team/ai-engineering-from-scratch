@@ -1,6 +1,6 @@
 {
   "lesson": "02-reward-hacking-goodhart",
-  "title": "Reward Hacking and Goodhart's Law",
+  "title": "Reward Hacking y la Ley de Goodhart",
   "questions": [
     {
       "stage": "pre",
@@ -31,7 +31,7 @@
       "question": "¿Cuál de las siguientes NO es una de las cuatro 'disfraces' del reward hacking que aparecen en la lección?",
       "options": [
         "Adulación",
-        "Desajuste del tokenizer",
+        "Desajuste del tokenizador",
         "Sesgo de verbosidad",
         "Razonamiento no fiel"
       ],

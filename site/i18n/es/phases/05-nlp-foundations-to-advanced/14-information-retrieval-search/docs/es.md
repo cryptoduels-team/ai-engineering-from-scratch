@@ -2,10 +2,10 @@
 
 > BM25 es preciso pero frágil. Los métodos densos abarcan mucho pero pierden palabras clave. El híbrido es lo predeterminado en 2026. Todo lo demás es ajuste fino.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 5 · 02 (BoW + TF-IDF), Fase 5 · 04 (GloVe, FastText, Subword)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 02 (BoW + TF-IDF), Fase 5 · 04 (GloVe, FastText, Subword)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ Esta lección construye cada pieza y dice qué fallos captura cada una.
 
 ## El concepto
 
-![Hybrid retrieval: BM25 + dense + RRF + cross-encoder rerank](../assets/retrieval.svg)
+![Recuperación híbrida: BM25, búsqueda densa, fusión RRF y reordenación con un codificador cruzado](../assets/retrieval.svg)
 
 Cuatro capas. Elige las que necesites.
 
@@ -191,21 +191,21 @@ Guarda como `outputs/skill-retrieval-picker.md`:
 ```markdown
 ---
 name: retrieval-picker
-description: Pick a retrieval stack for a given corpus and query pattern.
+description: Elige una pila de recuperación para un corpus y un patrón de consulta dados.
 version: 1.0.0
 phase: 5
 lesson: 14
 tags: [nlp, retrieval, rag, search]
 ---
 
-Given requirements (corpus size, query pattern, latency budget, quality bar, infra constraints), output:
+Dados los requisitos (tamaño del corpus, patrón de consulta, presupuesto de latencia, listón de calidad, restricciones de infraestructura), devuelves:
 
-1. Stack. BM25 only, dense only, hybrid (BM25 + dense + RRF), hybrid + cross-encoder rerank, or three-way (BM25 + dense + learned-sparse).
-2. Dense encoder. Name the specific model. Match to language(s), domain, and context length.
-3. Reranker. Name the specific cross-encoder model if used. Flag that rerank adds 30-100ms latency on top-30.
-4. Evaluation plan. Recall@10 is the primary retriever metric. MRR for multi-answer. Baseline first, incremental improvements measured against it.
+1. Pila. Solo BM25, solo denso, híbrido (BM25 + denso + RRF), híbrido + reordenación con cross-encoder o triple (BM25 + denso + disperso aprendido).
+2. Codificador denso. Nombra el modelo concreto. Adécialo a los idiomas, el dominio y la longitud de contexto.
+3. Reordenador. Nombra el modelo cross-encoder concreto si se usa. Señala que la reordenación añade 30-100 ms de latencia sobre los 30 primeros.
+4. Plan de evaluación. Recall@10 es la métrica principal del recuperador. MRR para respuestas múltiples. Primero la línea base, y las mejoras incrementales se miden contra ella.
 
-Refuse to recommend dense-only for corpora with named entities, error codes, or product SKUs unless the user has evidence dense handles exact matches. Refuse to skip reranking for high-stakes retrieval (legal, medical) where the final top-5 decides the user's answer.
+Rechaza recomendar solo denso para corpus con entidades nombradas, códigos de error o SKU de productos, salvo que el usuario tenga evidencia de que el enfoque denso maneja las coincidencias exactas. Rechaza omitir la reordenación en recuperación de alto riesgo (legal, médica) donde los 5 primeros resultados deciden la respuesta al usuario.
 ```
 
 ## Ejercicios

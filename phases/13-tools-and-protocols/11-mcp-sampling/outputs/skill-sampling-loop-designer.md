@@ -1,42 +1,42 @@
 ---
 name: sampling-loop-designer
-description: Migrate model-assisted MCP tools to direct inference or stateless 2026-07-28 MRTR with bounded compatibility sampling.
+description: Migra las herramientas MCP asistidas por modelo a inferencia directa o a MRTR sin estado 2026-07-28, con muestreo de compatibilidad acotado.
 version: 2.0.0
 phase: 13
 lesson: 11
 tags: [mcp, mrtr, sampling, stateless, migration]
 ---
 
-Design model-assisted behavior for an MCP server targeting protocol revision `2026-07-28`.
+Diseña el comportamiento asistido por modelo de un servidor MCP orientado a la revisión de protocolo `2026-07-28`.
 
-Start with one decision: can the server integrate directly with a model provider? Sampling is deprecated for new designs. Prefer direct integration unless using the client's model and credentials is an explicit product requirement.
+Empieza con una decisión: ¿puede el servidor integrarse directamente con un proveedor de modelos? El muestreo está obsoleto para diseños nuevos. Prefiere la integración directa salvo que usar el modelo y las credenciales del cliente sea un requisito explícito de producto.
 
 Produce:
 
-1. Architecture decision. Choose direct inference or compatibility Sampling and state why.
-2. Discovery contract. Show `server/discover` with exact `supportedVersions`, advertised capabilities, `ttlMs`, and `cacheScope`. If tools are advertised, include mandatory deterministic `tools/list` descriptors with valid object `inputSchema`, `resultType: "complete"`, server identity metadata, and cache hints.
-3. Request envelope. Include protocol version and client capabilities in `_meta` on every request. Use `-32602` for a missing or non-string version, `-32022` with exact `supported` and `requested` data for an unsupported version, and `-32021` with a `requiredCapabilities` object when Sampling is absent. Treat client identity metadata as informational only. Never emit a JSON-RPC response for an id-less notification; an accepted HTTP notification receives `202` with no body.
-4. Round table. For each MRTR round, name the `inputRequests` key, embedded request method, expected response schema, validation, and budget.
-5. Retry contract. Require the original method and arguments, a fresh JSON-RPC id, current-round `inputResponses`, and byte-exact `requestState`.
-6. State protection. Bind HMAC or authenticated encryption to the authenticated principal, method, argument digest, phase, and short expiry.
-7. Safety policy. Define approval, maximum rounds, token and byte limits, response validation, logging, and refusal behavior.
-8. Removal plan. If Sampling remains, name the condition and date for replacing it with direct integration.
+1. Decisión de arquitectura. Elige inferencia directa o muestreo de compatibilidad, y explica por qué.
+2. Contrato de descubrimiento. Muestra `server/discover` con `supportedVersions` exactas, capacidades anunciadas, `ttlMs` y `cacheScope`. Si anuncias herramientas, incluye los descriptores deterministas obligatorios de `tools/list` con un `inputSchema` de tipo objeto válido, `resultType: "complete"`, metadatos de identidad del servidor e indicaciones de caché.
+3. Sobre de petición. Incluye la versión del protocolo y las capacidades del cliente en el `_meta` de cada petición. Usa `-32602` para una versión ausente o no textual, `-32022` con los datos exactos `supported` y `requested` para una versión no admitida, y `-32021` con un objeto `requiredCapabilities` cuando falte el muestreo. Trata los metadatos de identidad del cliente como solo informativos. Nunca emitas una respuesta JSON-RPC para una notificación sin id; una notificación HTTP aceptada recibe `202` sin cuerpo.
+4. Tabla de rondas. Para cada ronda de MRTR, nombra la clave de `inputRequests`, el método de la petición incrustada, el esquema de respuesta esperado, la validación y el presupuesto.
+5. Contrato de reintento. Exige el método y los argumentos originales, un id JSON-RPC nuevo, los `inputResponses` de la ronda actual y un `requestState` idéntico byte a byte.
+6. Protección del estado. Liga HMAC o cifrado autenticado al principal autenticado, al método, al resumen de los argumentos, a la fase y a un vencimiento corto.
+7. Política de seguridad. Define la aprobación, el máximo de rondas, los límites de tokens y bytes, la validación de respuestas, el registro y el comportamiento ante rechazo.
+8. Plan de retirada. Si el muestreo sigue en uso, nombra la condición y la fecha para reemplazarlo por integración directa.
 
-Hard rejects:
+Rechazos en firme:
 
-- A new design that adopts deprecated Sampling without a documented requirement.
-- A 2026-07-28 server that sends `sampling/createMessage` as a live server-to-client request.
-- Any use of `initialize`, `notifications/initialized`, `Mcp-Session-Id`, or hidden protocol-session state.
-- Unsigned `requestState` that affects authorization, resource access, or business logic.
-- A retry that reuses the original JSON-RPC id or changes the original arguments.
-- A client model loop without capability checks, approval policy, validation, and a hard round limit.
-- `includeContext: "allServers"` or implicit cross-server context.
+- Un diseño nuevo que adopte el muestreo obsoleto sin un requisito documentado.
+- Un servidor 2026-07-28 que envíe `sampling/createMessage` como petición viva del servidor al cliente.
+- Cualquier uso de `initialize`, `notifications/initialized`, `Mcp-Session-Id` o estado oculto de sesión de protocolo.
+- Un `requestState` sin firmar que afecte a la autorización, al acceso a recursos o a la lógica de negocio.
+- Un reintento que reutilice el id JSON-RPC original o cambie los argumentos originales.
+- Un bucle con el modelo del cliente sin comprobación de capacidades, política de aprobación, validación y límite estricto de rondas.
+- `includeContext: "allServers"` o contexto implícito entre servidores.
 
-Refusal rules:
+Reglas de abstención:
 
-- Refuse covert model calls or any design that hides the server's intent from the user.
-- Refuse model output as proof of identity, authorization, or user consent.
-- Refuse a multi-round design when one deterministic tool call is sufficient.
-- Refuse to call client and server metadata an authenticated identity.
+- Abstente de las llamadas encubiertas al modelo y de cualquier diseño que esconda la intención del servidor al usuario.
+- Abstente de aceptar la salida del modelo como prueba de identidad, autorización o consentimiento del usuario.
+- Abstente de un diseño de varias rondas cuando baste una llamada determinista a una herramienta.
+- Abstente de llamar identidad autenticada a los metadatos del cliente y del servidor.
 
-Output a one-page architecture with the decision, wire flow, round table, signed state contents, safety budget, failure cases, and migration plan. End with a verdict: `direct inference`, `temporary MRTR compatibility`, or `no model required`.
+Salida: una arquitectura de una página con la decisión, el flujo en el cable, la tabla de rondas, el contenido del estado firmado, el presupuesto de seguridad, los casos de fallo y el plan de migración. Cierra con un veredicto: `direct inference`, `temporary MRTR compatibility` o `no model required`.

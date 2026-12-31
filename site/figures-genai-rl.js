@@ -7,6 +7,8 @@
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, select = LF.select;
   var clamp = LF.clamp;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   function frame(host, label, hint, grid, outKids, caption) {
     host.appendChild(el('div', { class: 'lf' }, [
@@ -48,13 +50,13 @@
       for (j = 0; j < N; j++) { dc += (j ? 'L' : 'M') + px(j).toFixed(1) + ' ' + py(x0[j]).toFixed(1) + ' '; }
       svg.appendChild(svgEl('path', { d: dc, fill: 'none', stroke: 'var(--ink-mute,#999)', 'stroke-width': '1.5', 'stroke-dasharray': '4 3', opacity: '0.5' }));
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.8' }));
-      meta.textContent = 't = ' + state.t + ' of ' + T + '  ·  signal ' + Math.round(sA * 100) + '%  ·  noise ' + Math.round(sN * 100) + '%  ·  ' + (state.t < 8 ? 'almost clean' : state.t > 42 ? 'near pure noise' : 'denoising');
+      meta.textContent = 't = ' + state.t + ' de ' + T + '  ·  señal ' + Math.round(sA * 100) + '%  ·  ruido ' + Math.round(sN * 100) + '%  ·  ' + (state.t < 8 ? 'casi limpia' : state.t > 42 ? 'casi ruido puro' : 'denosificando');
       formula.textContent = 'x_t = sqrt(alpha_bar_t) x_0 + sqrt(1 - alpha_bar_t) noise   ·   alpha_bar_t = cos^2((t/T)·pi/2)';
     };
-    var grid = el('div', {}, [slider(state, 't', 'timestep t (0 = clean, T = noise)', 0, T, 1)]);
-    frame(host, 'DIFFUSION DENOISE', 'drag the timestep',
+    var grid = el('div', {}, [slider(state, 't', 'paso de tiempo t (0 = limpia, T = ruido)', 0, T, 1)]);
+    frame(host, 'DENOSIFICACIÓN DE DIFUSIÓN', 'arrastra el paso de tiempo',
       grid, [svg, meta, formula],
-      'A diffusion model learns to reverse a noising process. At t = T the signal is pure noise; as t falls toward 0 the model removes noise step by step and the underlying signal (grey dashes) re-emerges. Each x_t is a fixed mix of the clean signal and the same noise, weighted by the schedule.');
+      'Un modelo de difusión aprende a invertir un proceso de ruidización. En t = T la señal es ruido puro; a medida que t baja hacia 0 el modelo elimina ruido paso a paso y la señal subyacente (guiones grises) emerge de nuevo. Cada x_t es una mezcla fija de la señal limpia y el mismo ruido, ponderada por la programación.');
     state._render();
   }
 
@@ -78,18 +80,18 @@
       svg.appendChild(svgEl('line', { x1: mx, y1: PAD, x2: mx, y2: H - PAD, stroke: 'var(--ink-mute,#999)', 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
       svg.appendChild(svgEl('circle', { cx: mx, cy: py(v), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       var snr = v / Math.max(1e-6, 1 - v);
-      meta.textContent = 'alpha_bar = ' + v.toFixed(3) + '  ·  SNR = ' + snr.toFixed(2) + '  ·  ' + (state.sched === 'cosine' ? 'cosine keeps signal longer in mid steps' : 'linear destroys signal early');
+      meta.textContent = 'alpha_bar = ' + esNum(v.toFixed(3)) + '  ·  SNR = ' + esNum(snr.toFixed(2)) + '  ·  ' + (state.sched === 'cosine' ? 'el coseno conserva la señal más tiempo en los pasos medios' : 'lo lineal destruye la señal temprano');
       formula.textContent = state.sched === 'cosine'
         ? 'alpha_bar_t = cos^2((t/T)·pi/2)   ·   SNR(t) = alpha_bar_t / (1 - alpha_bar_t)'
         : 'alpha_bar_t = (1 - t/T)^2.2   ·   SNR(t) = alpha_bar_t / (1 - alpha_bar_t)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'sched', 'schedule', [['cosine', 'cosine'], ['linear', 'linear']]),
-      slider(state, 't', 'diffusion step t', 0, T, 10)
+      select(state, 'sched', 'programación', [['coseno', 'cosine'], ['lineal', 'linear']]),
+      slider(state, 't', 'paso de difusión t', 0, T, 10)
     ]);
-    frame(host, 'NOISE SCHEDULE', 'pick a schedule',
+    frame(host, 'PROGRAMACIÓN DE RUIDO', 'elige una programación',
       grid, [svg, meta, formula],
-      'alpha_bar is the fraction of signal surviving at step t, and its ratio to the remaining noise is the signal-to-noise ratio. A linear schedule wipes out the signal fast in the early steps; the cosine schedule decays more gently in the middle, leaving useful signal for longer and giving the model more informative intermediate targets.');
+      'alpha_bar es la fracción de señal que sobrevive en el paso t, y su razón con el ruido restante es la relación señal a ruido. Una programación lineal borra la señal rápido en los pasos iniciales; la programación coseno decae con más suavidad en el medio, dejando señal útil por más tiempo y dando al modelo objetivos intermedios más informativos.');
     state._render();
   }
 
@@ -122,16 +124,16 @@
       }
       dpath += 'Z';
       svg.appendChild(svgEl('path', { d: dpath, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
-      meta.textContent = 'latent (z1, z2) = (' + state.z1.toFixed(1) + ', ' + state.z2.toFixed(1) + ')  ·  decoded ' + lobes + ' lobes  ·  ' + (spike < 0.25 ? 'round' : spike > 0.7 ? 'spiky' : 'mixed');
-      formula.textContent = 'x = decoder(z),  z ~ N(0, I)   ·   nearby z decode to similar shapes (smooth latent space)';
+      meta.textContent = 'latente (z1, z2) = (' + esNum(state.z1.toFixed(1)) + ', ' + esNum(state.z2.toFixed(1)) + ')  ·  decodifica ' + lobes + ' lóbulos  ·  ' + (spike < 0.25 ? 'redonda' : spike > 0.7 ? 'pinchuda' : 'mixta');
+      formula.textContent = 'x = decoder(z),  z ~ N(0, I)   ·   z cercanos se decodifican a formas similares (espacio latente suave)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'z1', 'latent z1', -3, 3, 0.1),
-      slider(state, 'z2', 'latent z2', -3, 3, 0.1)
+      slider(state, 'z1', 'latente z1', -3, 3, 0.1),
+      slider(state, 'z2', 'latente z2', -3, 3, 0.1)
     ]);
-    frame(host, 'VAE LATENT GRID', 'drag z1 and z2',
+    frame(host, 'CUADRÍCULA LATENTE VAE', 'arrastra z1 y z2',
       grid, [svg, meta, formula],
-      'A VAE maps inputs to a smooth latent space and decodes points back to outputs. The square on the left is a slice of that space; the dot is your latent code. Moving it morphs the decoded shape on the right continuously, because the decoder is trained so that nearby codes produce nearby outputs.');
+      'Un VAE mapea entradas a un espacio latente suave y decodifica puntos de vuelta a salidas. El cuadrado de la izquierda es una porción de ese espacio; el punto es tu código latente. Moverlo transforma la forma decodificada de la derecha de forma continua, porque el decoder se entrena para que códigos cercanos produzcan salidas cercanas.');
     state._render();
   }
 
@@ -162,17 +164,17 @@
       svg.appendChild(svgEl('circle', { cx: px(b), cy: py(gLoss(b)), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       svg.appendChild(svgEl('circle', { cx: px(b), cy: py(dLoss(b)), r: '4', fill: 'var(--ink-mute,#999)' }));
       var mode;
-      if (b > 0.55) mode = 'discriminator too strong: vanishing gradient';
-      else if (b < -0.55) mode = 'generator dominates: mode collapse risk';
-      else mode = 'near equilibrium: useful gradients flow';
+      if (b > 0.55) mode = 'discriminador demasiado fuerte: gradiente que se desvanece';
+      else if (b < -0.55) mode = 'el generador domina: riesgo de colapso de modo';
+      else mode = 'cerca del equilibrio: fluyen gradientes útiles';
       status.innerHTML = mode;
-      meta.textContent = 'generator loss ' + gLoss(b).toFixed(2) + '  ·  discriminator loss ' + dLoss(b).toFixed(2) + '  ·  gradient to G ' + ((1 - Math.abs(b)) * 100).toFixed(0) + '%';
-      formula.textContent = 'min_G max_D  E[log D(x)] + E[log(1 - D(G(z)))]   ·   balance keeps the game informative';
+      meta.textContent = 'pérdida del generador ' + esNum(gLoss(b).toFixed(2)) + '  ·  pérdida del discriminador ' + esNum(dLoss(b).toFixed(2)) + '  ·  gradiente hacia G ' + ((1 - Math.abs(b)) * 100).toFixed(0) + '%';
+      formula.textContent = 'min_G max_D  E[log D(x)] + E[log(1 - D(G(z)))]   ·   el equilibrio mantiene el juego informativo';
     };
-    var grid = el('div', {}, [slider(state, 'bal', 'balance (-1 = G ahead, +1 = D ahead)', -1, 1, 0.05)]);
-    frame(host, 'GAN MINIMAX', 'drag the balance',
+    var grid = el('div', {}, [slider(state, 'bal', 'balance (-1 = G va adelante, +1 = D va adelante)', -1, 1, 0.05)]);
+    frame(host, 'MINIMAX DE GAN', 'arrastra el balance',
       grid, [svg, el('div', { style: 'margin-top:12px' }, [status]), meta, formula],
-      'A GAN is a two-player game: the generator (blue) tries to fool the discriminator (grey), which tries to tell real from fake. Both must improve together. If the discriminator wins decisively its gradient to the generator vanishes; if the generator races ahead it can collapse onto a few outputs. Healthy training stays near the dashed equilibrium.');
+      'Una GAN es un juego de dos jugadores: el generador (azul) intenta engañar al discriminador (gris), que intenta distinguir lo real de lo falso. Ambos deben mejorar juntos. Si el discriminador gana de forma decisiva, su gradiente hacia el generador se desvanece; si el generador se adelanta, puede colapsar sobre unas pocas salidas. Un entrenamiento sano se mantiene cerca del equilibrio de guiones.');
     state._render();
   }
 
@@ -216,10 +218,10 @@
         var v = valueAt(s, state.ep), sh = shade(v);
         svg.appendChild(svgEl('rect', { x: x, y: y, width: CELL, height: CELL, fill: sh.fill, opacity: sh.op, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1' }));
         var cx = x + CELL / 2, cy = y + CELL / 2;
-        if (s === GOAL) { svg.appendChild(svgEl('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--ink,#1a1a1a)', 'font-family': 'monospace' }, [document.createTextNode('GOAL')])); }
-        else if (s === PIT) { svg.appendChild(svgEl('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': '13', fill: 'var(--ink,#1a1a1a)', 'font-family': 'monospace' }, [document.createTextNode('PIT')])); }
+        if (s === GOAL) { svg.appendChild(svgEl('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--ink,#1a1a1a)', 'font-family': 'monospace' }, [document.createTextNode('META')])); }
+        else if (s === PIT) { svg.appendChild(svgEl('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': '13', fill: 'var(--ink,#1a1a1a)', 'font-family': 'monospace' }, [document.createTextNode('POZO')])); }
         else {
-          svg.appendChild(svgEl('text', { x: cx, y: y + CELL - 6, 'text-anchor': 'middle', 'font-size': '9', fill: 'var(--ink-mute,#777)', 'font-family': 'monospace' }, [document.createTextNode(v.toFixed(2))]));
+          svg.appendChild(svgEl('text', { x: cx, y: y + CELL - 6, 'text-anchor': 'middle', 'font-size': '9', fill: 'var(--ink-mute,#777)', 'font-family': 'monospace' }, [document.createTextNode(esNum(v.toFixed(2)))]));
           if (state.ep > 20) {
             var dir = bestDir(s, state.ep);
             if (dir != null) {
@@ -231,13 +233,13 @@
           }
         }
       }
-      meta.textContent = 'episode ' + state.ep + ' of 300  ·  ' + (state.ep < 30 ? 'values still near zero' : state.ep < 200 ? 'value spreading from the goal' : 'policy converged');
+      meta.textContent = 'episodio ' + state.ep + ' de 300  ·  ' + (state.ep < 30 ? 'los valores aún cerca de cero' : state.ep < 200 ? 'el valor se propaga desde la meta' : 'política convergida');
       formula.textContent = 'Q(s,a) <- Q(s,a) + alpha [ r + gamma max_a\' Q(s\',a\') - Q(s,a) ]   ·   gamma = 0.9';
     };
-    var grid = el('div', {}, [slider(state, 'ep', 'training episodes', 0, 300, 10)]);
-    frame(host, 'Q-LEARNING GRIDWORLD', 'drag the episodes',
+    var grid = el('div', {}, [slider(state, 'ep', 'episodios de entrenamiento', 0, 300, 10)]);
+    frame(host, 'Q-LEARNING GRIDWORLD', 'arrastra los episodios',
       grid, [svg, meta, formula],
-      'The agent learns to reach the goal and avoid the pit. Cell shading is the learned state value (blue good, amber bad) and the arrows are the greedy policy. Early on values sit near zero; with training, value propagates outward from the goal and the arrows line up into a path that routes around the pit.');
+      'El agente aprende a llegar a la meta y evitar el pozo. El sombreado de las celdas es el valor de estado aprendido (azul bueno, ámbar malo) y las flechas son la política codiciosa. Al principio los valores se quedan cerca de cero; con el entrenamiento, el valor se propaga hacia afuera desde la meta y las flechas se alinean en un camino que rodea el pozo.');
     state._render();
   }
 
@@ -258,18 +260,18 @@
         var op = (0.08 + 0.7 * v).toFixed(2);
         svg.appendChild(svgEl('rect', { x: x, y: y, width: CELL - 4, height: CELL - 4, fill: 'var(--blueprint,#3553ff)', opacity: op, stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1' }));
         var cx = x + (CELL - 4) / 2;
-        svg.appendChild(svgEl('text', { x: cx, y: y + (CELL - 4) / 2 + 4, 'text-anchor': 'middle', 'font-size': '9', fill: 'var(--ink,#1a1a1a)', 'font-family': 'monospace' }, [document.createTextNode(v.toFixed(2))]));
-        if (i === N - 1) svg.appendChild(svgEl('text', { x: cx, y: y - 8, 'text-anchor': 'middle', 'font-size': '10', fill: 'var(--ink-mute,#777)', 'font-family': 'monospace' }, [document.createTextNode('GOAL')]));
+        svg.appendChild(svgEl('text', { x: cx, y: y + (CELL - 4) / 2 + 4, 'text-anchor': 'middle', 'font-size': '9', fill: 'var(--ink,#1a1a1a)', 'font-family': 'monospace' }, [document.createTextNode(esNum(v.toFixed(2)))]));
+        if (i === N - 1) svg.appendChild(svgEl('text', { x: cx, y: y - 8, 'text-anchor': 'middle', 'font-size': '10', fill: 'var(--ink-mute,#777)', 'font-family': 'monospace' }, [document.createTextNode('META')]));
         if (i < N - 1) { svg.appendChild(svgEl('line', { x1: x + CELL - 6, y1: y + (CELL - 4) / 2, x2: x + CELL + 2, y2: y + (CELL - 4) / 2, stroke: 'var(--ink-mute,#999)', 'stroke-width': '1.2' })); }
       }
       var reach = vals[0];
-      meta.textContent = 'gamma = ' + g.toFixed(2) + '  ·  value 9 steps from goal = ' + reach.toFixed(3) + '  ·  ' + (g < 0.6 ? 'short-sighted: distant reward fades' : g > 0.95 ? 'far-sighted: value carries across the chain' : 'moderate horizon');
-      formula.textContent = 'V(s) = gamma^(distance to goal)   ·   higher gamma propagates value further from the goal';
+      meta.textContent = 'gamma = ' + esNum(g.toFixed(2)) + '  ·  valor a 9 pasos de la meta = ' + esNum(reach.toFixed(3)) + '  ·  ' + (g < 0.6 ? 'corto plazo: la recompensa distante se desvanece' : g > 0.95 ? 'largo plazo: el valor atraviesa la cadena' : 'horizonte moderado');
+      formula.textContent = 'V(s) = gamma^(distancia a la meta)   ·   un gamma más alto propaga el valor más lejos de la meta';
     };
-    var grid = el('div', {}, [slider(state, 'gamma', 'discount gamma', 0.1, 0.99, 0.01)]);
-    frame(host, 'VALUE ITERATION', 'drag gamma',
+    var grid = el('div', {}, [slider(state, 'gamma', 'gamma de descuento', 0.1, 0.99, 0.01)]);
+    frame(host, 'ITERACIÓN DE VALOR', 'arrastra gamma',
       grid, [svg, meta, formula],
-      'Value iteration backs reward up from the goal one step at a time. On this chain the only reward is at the rightmost cell, so each state is worth gamma raised to its distance from the goal. A small gamma makes distant reward nearly worthless (short-sighted); a gamma near 1 carries strong value all the way back along the chain.');
+      'La iteración de propaga la recompensa hacia arriba desde la meta paso a paso. En esta cadena la única recompensa está en la celda más a la derecha, así que cada estado vale gamma elevado a su distancia de la meta. Un gamma pequeño vuelve casi inútil la recompensa distante (corto plazo); un gamma cerca de 1 lleva un valor fuerte de vuelta a lo largo de toda la cadena.');
     state._render();
   }
 
@@ -297,18 +299,18 @@
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       var e0 = epsAt(0), eEnd = epsAt(N);
       bar.style.width = (e0 * 100).toFixed(0) + '%';
-      meta.textContent = 'start explore ' + Math.round(e0 * 100) + '% / exploit ' + Math.round((1 - e0) * 100) + '%  ·  end explore ' + Math.round(eEnd * 100) + '%  ·  total regret ' + vmax.toFixed(1);
+      meta.textContent = 'exploración inicial ' + Math.round(e0 * 100) + '% / explotación ' + Math.round((1 - e0) * 100) + '%  ·  exploración final ' + Math.round(eEnd * 100) + '%  ·  regret total ' + esNum(vmax.toFixed(1));
       formula.textContent = state.decay > 0.5
-        ? 'fixed epsilon: regret grows linearly forever  ·  P(explore) = ' + state.eps.toFixed(2)
-        : 'decaying epsilon_t = epsilon_0 / (1 + t/60)  ·  regret levels off as exploration fades';
+        ? 'epsilon fijo: el regret crece linealmente para siempre  ·  P(explorar) = ' + esNum(state.eps.toFixed(2))
+        : 'epsilon con decaimiento epsilon_t = epsilon_0 / (1 + t/60)  ·  el regret se aplana a medida que se apaga la exploración';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'eps', 'epsilon (explore rate)', 0, 0.5, 0.01),
-      select(state, 'decay', 'schedule', [['fixed', '1'], ['decaying', '0']])
+      slider(state, 'eps', 'epsilon (tasa de exploración)', 0, 0.5, 0.01),
+      select(state, 'decay', 'programación', [['fijo', '1'], ['con decaimiento', '0']])
     ]);
-    frame(host, 'EPSILON-GREEDY', 'drag epsilon',
-      grid, [el('div', { class: 'lf-meta' }, ['explore share of actions']), barWrap, svg, meta, formula],
-      'With probability epsilon the agent explores a random action; otherwise it exploits its current best estimate. The bar shows the explore/exploit split and the curve is cumulative regret, the reward given up by not always picking the best arm. A fixed epsilon piles up regret forever; a decaying schedule explores early then exploits, so regret flattens.');
+    frame(host, 'EPSILON-GREEDY', 'arrastra epsilon',
+      grid, [el('div', { class: 'lf-meta' }, ['porción de exploración de las acciones']), barWrap, svg, meta, formula],
+      'Con probabilidad epsilon el agente explora una acción aleatoria; en caso contrario explota su mejor estimación actual. La barra muestra la partición exploración/explotación y la curva es el regret acumulado, la recompensa cedida por no elegir siempre el mejor brazo. Un epsilon fijo acumula regret para siempre; una programación con decaimiento explora temprano y luego explota, así el regret se aplana.');
     state._render();
   }
 
@@ -334,14 +336,14 @@
       // mark the effective horizon
       var hx = px(Math.min(TMAX, hor));
       svg.appendChild(svgEl('line', { x1: hx, y1: PAD, x2: hx, y2: H - PAD, stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }));
-      num.innerHTML = hor.toFixed(1) + ' <small>step horizon</small>';
-      meta.textContent = 'gamma = ' + g.toFixed(2) + '  ·  weight at the horizon = ' + Math.pow(g, hor).toFixed(2) + ' (about 1/e)  ·  reward 20 steps out weighs ' + Math.pow(g, 20).toFixed(3);
-      formula.textContent = 'return = sum_t gamma^t r_t   ·   effective horizon = 1/(1 - gamma)   ·   weights decay geometrically';
+      num.innerHTML = esNum(hor.toFixed(1)) + ' <small>horizonte en pasos</small>';
+      meta.textContent = 'gamma = ' + esNum(g.toFixed(2)) + '  ·  peso en el horizonte = ' + esNum(Math.pow(g, hor).toFixed(2)) + ' (aproximadamente 1/e)  ·  la recompensa a 20 pasos pesa ' + esNum(Math.pow(g, 20).toFixed(3));
+      formula.textContent = 'retorno = sum_t gamma^t r_t   ·   horizonte efectivo = 1/(1 - gamma)   ·   los pesos decaen geométricamente';
     };
-    var grid = el('div', {}, [slider(state, 'gamma', 'discount gamma', 0.5, 0.99, 0.01)]);
-    frame(host, 'DISCOUNT HORIZON', 'drag gamma',
+    var grid = el('div', {}, [slider(state, 'gamma', 'gamma de descuento', 0.5, 0.99, 0.01)]);
+    frame(host, 'HORIZONTE DE DESCUENTO', 'arrastra gamma',
       grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
-      'Future reward t steps away is weighted by gamma^t, so the weights fall off geometrically (the bars). The dashed line marks the effective horizon 1/(1 - gamma), where the weight has dropped to about 1/e. Raising gamma stretches that horizon, making the agent care about reward much further into the future.');
+      'Una recompensa futura a t pasos se pondera por gamma^t, así que los pesos caen geométricamente (las barras). La línea de guiones marca el horizonte efectivo 1/(1 - gamma), donde el peso ha caído a aproximadamente 1/e. Subir gamma estira ese horizonte, haciendo que al agente le importe la recompensa mucho más lejos en el futuro.');
     state._render();
   }
 
@@ -371,18 +373,18 @@
       pts.forEach(function (p, idx) { svg.appendChild(svgEl('circle', { cx: px(p), cy: py(J(p)), r: idx === pts.length - 1 ? '5' : '3', fill: 'var(--blueprint,#3553ff)' })); });
       var last = pts[pts.length - 1];
       var atPeak = Math.abs(last - 1.2) < 0.2;
-      status.innerHTML = atPeak ? 'reached the peak' : 'J(theta) = ' + J(last).toFixed(2);
-      meta.textContent = 'theta = ' + last.toFixed(2) + '  ·  reward ' + J(last).toFixed(3) + ' of ' + J(1.2).toFixed(2) + ' max  ·  ' + (state.lr > 0.6 ? 'large lr: may overshoot the peak' : 'climbing');
-      formula.textContent = 'theta <- theta + lr · grad_theta J(theta)   ·   ascent moves toward higher expected reward';
+      status.innerHTML = atPeak ? 'alcanzó el pico' : 'J(theta) = ' + esNum(J(last).toFixed(2));
+      meta.textContent = 'theta = ' + esNum(last.toFixed(2)) + '  ·  recompensa ' + esNum(J(last).toFixed(3)) + ' de ' + esNum(J(1.2).toFixed(2)) + ' máximos  ·  ' + (state.lr > 0.6 ? 'lr grande: puede pasarse el pico' : 'escalando');
+      formula.textContent = 'theta <- theta + lr · grad_theta J(theta)   ·   el ascenso se mueve hacia una recompensa esperada mayor';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'lr', 'learning rate', 0.02, 1.0, 0.02),
-      slider(state, 'steps', 'steps', 1, 40, 1),
-      slider(state, 'theta0', 'start theta', -3.2, 3.2, 0.1)
+      slider(state, 'lr', 'tasa de aprendizaje', 0.02, 1.0, 0.02),
+      slider(state, 'steps', 'pasos', 1, 40, 1),
+      slider(state, 'theta0', 'theta inicial', -3.2, 3.2, 0.1)
     ]);
-    frame(host, 'POLICY GRADIENT', 'drag the learning rate',
+    frame(host, 'GRADIENTE DE POLÍTICA', 'arrastra la tasa de aprendizaje',
       grid, [svg, el('div', { style: 'margin-top:12px' }, [status]), meta, formula],
-      'Policy gradient methods adjust the policy parameter theta in the direction that raises expected reward. Here the grey curve is the reward landscape and the dots are ascent steps climbing toward the peak. A small rate creeps up slowly; too large a rate overshoots; a local bump on the left can trap the climb if it starts there.');
+      'Los métodos de gradiente de política ajustan el parámetro de política theta en la dirección que eleva la recompensa esperada. Aquí la curva gris es el paisaje de recompensa y los puntos son pasos de ascenso que suben hacia el pico. Una tasa pequeña avanza lento; una tasa demasiado grande se pasa; un bump local a la izquierda puede atrapar el ascenso si empieza ahí.');
     state._render();
   }
 

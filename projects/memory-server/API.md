@@ -1,8 +1,8 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Set MEMORY_TOKEN in the environment and run node cli.ts --data-dir memory-data --serve --port 8788. REST and MCP share the same store; no token is written into files.
+Define MEMORY_TOKEN en el entorno y ejecuta node cli.ts --data-dir memory-data --serve --port 8788. REST y MCP comparten el mismo almacén; no se escribe ningún token en archivos.
 
-Use one writer process per data directory. Appended JSONL is restart persistence, not a power-loss or multi-process transaction guarantee. Hashed lexical vectors are not semantic embeddings. MCP HTTP is a documented tools subset without streaming or sessions.
+Usa un solo proceso escritor por directorio de datos. El JSONL añadido es persistencia para reinicios, no una garantía transaccional ante pérdida de energía o entre procesos. Los vectores léxicos hasheados no son embeddings semánticos. MCP HTTP es un subconjunto documentado de tools sin streaming ni sesiones.
 
 ### main.ts
 
@@ -13,6 +13,6 @@ export function cosineScores(query: number[], vectors: number[][]): number[]
 export function createMemoryServer(store: MemoryStore, token: string)
 ```
 
-Record and class interfaces are supplied in the starter. Methods deliberately throw until implemented.
+Las interfaces de registro y de clase se proveen en el espacio de trabajo inicial. Los métodos lanzan excepciones a propósito hasta que se implementen.
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No reemplaces las importaciones del aprendiz por importaciones de referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

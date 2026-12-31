@@ -9,8 +9,8 @@ Tu servidor debe sobrevivir reinicios y actualizaciones. Al terminar esta secci�
 Fija una versión exacta, como `vllm/vllm-openai:v0.31.0`, nunca `latest`. Sale una versión menor nueva cada dos semanas aproximadamente, y cada una cambia valores por defecto o quita flags. Entre 0.30 y 0.32, por ejemplo:
 
 - La versión 0.31 hizo que `--enforce-eager` también se saltara el warmup de los kernels.
-- La versión 0.31 renombró un flag de caché de prefijos de Mamba y quitó el modo de tokenizer lento.
-- La versión 0.32 dejó de dar soporte a Python 3.10 y cambió los orígenes CORS por defecto de todos los orígenes a ninguno.
+- La versión 0.31 renombró un flag de caché de prefijos de Mamba y eliminó el modo de tokenización lenta.
+- La versión 0.32 dejó de dar soporte a Python 3.10 y cambió los orígenes CORS por defecto. Ahora son ninguno.
 
 El último cambio rompe cualquier client de navegador que llame al servidor directamente. Después de actualizar a 0.32, fija `--allowed-origins` a los orígenes en los que confías.
 

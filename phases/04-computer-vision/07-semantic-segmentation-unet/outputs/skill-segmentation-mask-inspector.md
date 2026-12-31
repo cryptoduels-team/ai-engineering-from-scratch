@@ -1,43 +1,43 @@
 ---
 name: skill-segmentation-mask-inspector
-description: Report class distribution, predicted-mask statistics, and the classes most likely to be under-predicted or boundary-blurred
+description: Reporta la distribución de clases, estadísticas de máscaras predichas y las clases más propensas a subpredicción o bordes difuminados
 version: 1.0.0
 phase: 4
 lesson: 7
 tags: [computer-vision, segmentation, debugging, evaluation]
 ---
 
-# Segmentation Mask Inspector
+# Inspector de máscaras de segmentación
 
-A diagnostic for the gap between "the loss went down" and "the masks actually look right".
+Un diagnóstico para la brecha entre «la pérdida bajó» y «las máscaras realmente se ven bien».
 
-## When to use
+## Cuándo usarla
 
-- Right after a training run when mIoU looks fine but visual inspection says otherwise.
-- Before deployment: checking the class balance of predictions against ground truth.
-- When per-class IoU is high for large objects but low for small ones.
-- Debugging boundary artefacts that do not show up in IoU because they are small in pixel count.
+- Justo después de una ejecución de entrenamiento cuando mIoU parece correcto pero la inspección visual dice lo contrario.
+- Antes del despliegue: comprobar el balance de clases de las predicciones frente a la verdad de referencia.
+- Cuando el IoU por clase es alto para objetos grandes pero bajo para los pequeños.
+- Al depurar artefactos de borde que no aparecen en IoU porque son pequeños en recuento de píxeles.
 
-## Inputs
+## Entradas
 
-- `preds`: (N, H, W) tensor of predicted class IDs.
-- `targets`: (N, H, W) tensor of ground-truth class IDs.
-- `num_classes`: integer.
-- Optional `class_names`: list of C strings.
+- `preds`: tensor (N, H, W) de IDs de clase predichos.
+- `targets`: tensor (N, H, W) de IDs de clase de verdad de referencia.
+- `num_classes`: entero.
+- Opcional `class_names`: lista de C cadenas.
 
-## Steps
+## Pasos
 
-1. **Class pixel histograms.** Compute the percentage of pixels per class for `preds` and `targets`. Flag any class where `|pred% - gt%| / max(gt%, 1e-6) > 0.30` (relative deviation above 30%). For classes absent from ground truth (`gt% == 0`), flag any predicted share above `0.3` directly.
+1. **Histogramas de píxeles por clase.** Calcula el porcentaje de píxeles por clase para `preds` y `targets`. Marca cualquier clase donde `|pred% - gt%| / max(gt%, 1e-6) > 0.30` (desviación relativa superior al 30%). Para las clases ausentes de la verdad de referencia (`gt% == 0`), marca directamente cualquier participación predicha superior a `0.3`.
 
-2. **IoU per class** and **boundary F1 per class**. Boundary F1 is computed by dilating each mask by 3 pixels, intersecting, and scoring. Classes with IoU > 0.7 but boundary F1 < 0.5 are blurring edges.
+2. **IoU por clase** y **F1 de borde por clase**. El F1 de borde se calcula dilatando cada máscara 3 píxeles, intersecando y puntuando. Las clases con IoU > 0.7 pero F1 de borde < 0.5 están difuminando bordes.
 
-3. **Small-object recall.** Separate every ground-truth connected component into size buckets (tiny < 100 px, small < 1000 px, medium < 10000 px, large >= 10000 px). Report recall per bucket per class. Small-object recall below 0.3 while large-object recall is above 0.9 indicates a resolution / receptive-field problem.
+3. **Recall de objetos pequeños.** Separa cada componente conectado de la verdad de referencia en contenedores de tamaño (diminuto < 100 px, pequeño < 1000 px, mediano < 10000 px, grande >= 10000 px). Reporta el recall por contenedor y por clase. Un recall de objetos pequeños por debajo de 0.3 mientras el de objetos grandes supera 0.9 indica un problema de resolución / campo receptivo.
 
-4. **Confusion pairs.** For each class, find the class it most often confuses with (most common wrong predicted class within its ground-truth mask). Report the top 3 pairs.
+4. **Pares de confusión.** Para cada clase, encuentra la clase con la que más se confunde (la clase predicha errónea más común dentro de su máscara de verdad de referencia). Reporta los 3 pares principales.
 
-5. **Saturation check (requires `probs` or `logits`, not just `preds`).** If the caller passes the raw per-pixel probability distribution `probs: (N, C, H, W)`, compute the fraction of pixels where `probs.max(dim=1) > 0.99` per class. High saturation (>0.9 of a class's pixels) suggests overconfidence — candidate for label smoothing or calibration. When only argmaxed `preds` are available, skip this step and note it in the report.
+5. **Comprobación de saturación (requiere `probs` o `logits`, no solo `preds`).** Si quien llama pasa la distribución de probabilidad cruda por píxel `probs: (N, C, H, W)`, calcula la fracción de píxeles donde `probs.max(dim=1) > 0.99` por clase. Una saturación alta (>0.9 de los píxeles de una clase) sugiere exceso de confianza: candidata a suavizado de etiquetas o calibración. Cuando solo están disponibles los `preds` tras argmax, omite este paso y anótalo en el informe.
 
-## Report format
+## Formato del informe
 
 ```
 [mask-inspector]
@@ -60,10 +60,10 @@ A diagnostic for the gap between "the loss went down" and "the masks actually lo
   most impactful issue: <one sentence>
 ```
 
-## Rules
+## Reglas
 
-- Sort class rows by descending gt pixel share so the most frequent classes come first.
-- Flag classes with IoU < 0.4 or boundary F1 < 0.3 as `critical`.
-- When small-object recall is the dominant failure, recommend: higher-resolution training, smaller stride at the last encoder stage, or a feature-pyramid decoder.
-- When boundary F1 is the dominant failure, recommend: boundary-aware loss (Lovasz or BoundaryLoss), TTA with horizontal flip, and stride-less decoder.
-- Never output class indices as the only identifier; if `class_names` is provided, use it in every row.
+- Ordena las filas de clases por participación descendente de píxeles de verdad de referencia para que las clases más frecuentes vayan primero.
+- Marca las clases con IoU < 0.4 o F1 de borde < 0.3 como `critical`.
+- Cuando el recall de objetos pequeños sea el fallo dominante, recomienda: entrenamiento de mayor resolución, stride más pequeño en la última etapa del codificador o un decoder con pirámide de características.
+- Cuando el F1 de borde sea el fallo dominante, recomienda: pérdida consciente del borde (Lovasz o BoundaryLoss), TTA con volteo horizontal y un decoder sin stride.
+- Nunca emitas índices de clase como único identificador; si se proporciona `class_names`, úsalo en cada fila.

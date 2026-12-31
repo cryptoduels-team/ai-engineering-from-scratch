@@ -8,7 +8,7 @@ Tienes dos builds de `ledger.c` en disco, los ejecutables `-O1` y `-O2`, y dos r
 
 **Specification:** la entrada de `verify_reconstruction`: un `name` y una lista de al menos un claim. Cada claim tiene un `claim_id`, un `title`, un `kind`, una `dimension` y un `comparison_evidence_id` ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-02-tools-list.json)). El último es el id `ev_` de un registro de comparación que ya está en la sesión. El kind nombra al productor de ese registro. Un claim `behavioral` apunta a un registro `compare_process_captures`, un claim `structural-function` a un registro `compare_functions`, y un claim `structural-artifact` a un registro `compare_artifacts`. Un claim `structural-function` nombra una de nueve dimensiones: `overall`, `identity`, `pseudocode`, `assembly`, `comments`, `calls`, `references`, `strings_names` o `cfg`.
 
-El kit de la captura construyó cuatro claims sobre los dos registros de comparación de [la sección 5.5](#s-compare-and-compare-functions): pseudocode y assembly para `percent_change`, y pseudocode y assembly para `total`.
+El kit de la captura construyó cuatro claims sobre los dos registros de comparación de [la sección 5.5](#s-compare-and-compare-functions). Son pseudocode y assembly para `percent_change`, y pseudocode y assembly para `total`.
 
 ```listing
 title: la specification que envió la captura
@@ -145,19 +145,19 @@ Si un claim hubiera salido `unknown`, la llamada habría registrado un unknown m
 id: fig-7-1
 kind: tree
 title: cuatro claims sobre dos registros de comparación
-claim: Cada claim toma su status de una dimensión de un registro de comparación, y los claims de total también llevan el unknown que compare_functions registró.
-caption: Lee de arriba abajo. El registro de verificación cita cuatro claims, cada claim cita un registro de comparación, y cada registro de comparación cita un dossier izquierdo y uno derecho. Claims ámbar pasaron y claims rosa punteados fallaron. Los ids están cortados a sus primeros ocho dígitos hex. De capture/out/10-mcp-22-verify-reconstruction.json.
+claim: Cada claim toma su status de una dimensión de un registro de comparación, y los claims de total llevan el unknown que compare_functions registró.
+caption: Lee de arriba abajo. El registro de verificación cita cuatro claims, y cada claim cita un registro de comparación. A su vez, cada registro cita un dossier izquierdo y uno derecho. Claims ámbar pasaron y claims rosa punteados fallaron. Los ids están cortados a sus primeros ocho dígitos hex. De capture/out/10-mcp-22-verify-reconstruction.json.
 ```
 
-## What a pass does not prove
+## Lo que un pass no prueba
 
-La limitation fija de todo registro de verificación lo dice: "Pass means every declared claim passed; it does not establish global implementation equivalence.". El claim que una dimensión `structural-function` puede pasar es "mismo texto del proveedor", porque `compare_functions` compara línea por línea el pseudocódigo y el assembly que Ghidra imprimió. Las dimensiones de pseudocode y assembly llevan un caveat en cada registro de comparación: "Exact provider text is compared without address or generated-name normalization; layout-only differences do not establish a behavior change." La dimensión de assembly agrega: "Assembly is opaque provider text; relocation normalization is unavailable." ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-20-compare-functions-percent-change.json)). Nada en rea 6.7.0 ejecuta una función ni compila una. Un claim pasado dice que dos salidas de descompilador coincieron línea por línea, y un claim fallido dice que no.
+La limitation fija de todo registro de verificación lo dice: "Pass means every declared claim passed; it does not establish global implementation equivalence.". El claim que una dimensión `structural-function` puede pasar es "mismo texto del proveedor", porque `compare_functions` compara el pseudocódigo y el assembly que Ghidra imprimió. Las dimensiones de pseudocode y assembly llevan un caveat en cada registro de comparación. Dice: "Exact provider text is compared without address or generated-name normalization; layout-only differences do not establish a behavior change." La dimensión de assembly agrega: "Assembly is opaque provider text; relocation normalization is unavailable." ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-20-compare-functions-percent-change.json)). Nada en rea 6.7.0 ejecuta una función ni compila una. Un claim pasado dice que dos salidas de descompilador coincieron línea por línea, y un claim fallido dice que no.
 
 Dos consecuencias siguen para el fixture `ledger`. Los claims de `total` fallaron aunque ambos builds vinieron de la misma línea fuente. `-O2` desplegó el loop en 62 instrucciones donde `-O1` tenía 13 ([las capturas](manuals/reverse-engineering-101/capture/out)). Texto diferente no significa comportamiento diferente.
 
 La inversa también vale. Un rebuild con una constante incorrecta en una tabla de lookup tiene el mismo texto de assembly que el original. El texto nunca muestra el byte de datos que difiere, así que un claim de texto puede pasar en una función incorrecta. [La sección 7.2](#s-a-proof-harness-outside-rea) construye las dos comprobaciones que resuelven ambos casos.
 
-El repositorio de rea tiene un verifier más amplio para su propio uso. La página de readiness de los docs de rea describe `npm run verify:readiness`, una corrida de conformidad de nueve etapas con una etapa llamada `verify-reconstruction-closure`, y dice qué es:
+El repositorio de rea tiene un verifier más amplio para su propio uso. La página de readiness de los docs de rea describe `npm run verify:readiness`, una corrida de conformidad de nueve etapas. Una etapa se llama `verify-reconstruction-closure`, y la página dice qué es:
 
 ```rule
 label: el verifier de readiness no es una herramienta

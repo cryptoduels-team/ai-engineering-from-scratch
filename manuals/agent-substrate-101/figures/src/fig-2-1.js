@@ -21,8 +21,8 @@ const total = rows => rows.reduce((sum, [, row]) => sum + row.seconds, 0);
 
 module.exports = figure('fig-2-1', {
   height: 358,
-  title: 'Pasos de instalación desde las imágenes de release y desde el source',
-  desc: `Dos grupos de barras horizontales con los segundos de cada paso de instalación. Desde las imágenes de release en un guest x86 con 16 vCPU: ${release.map(([name, row]) => `${name} ${row.seconds} s`).join(', ')}, ${total(release)} s en total. Compilado desde el source en un guest x86 con 24 vCPU: ${source.map(([name, row]) => `${name} ${row.seconds} s${row.exit ? ' y falló' : ''}`).join(', ')}, ${total(source)} s en total. El paso fallido es rosa y se detuvo por el plugin de Docker buildx faltante.`,
+  title: 'Pasos de instalación desde las imágenes de release y desde el código fuente',
+  desc: `Dos grupos de barras horizontales con los segundos de cada paso de instalación. Desde las imágenes de release en un guest x86 con 16 vCPU: ${release.map(([name, row]) => `${name} ${row.seconds} s`).join(', ')}, ${total(release)} s en total. Compilado desde el código fuente en un guest x86 con 24 vCPU: ${source.map(([name, row]) => `${name} ${row.seconds} s${row.exit ? ' y falló' : ''}`).join(', ')}, ${total(source)} s en total. El paso fallido es rosa y se detuvo por el plugin de Docker buildx faltante.`,
 }, f => {
   const x0 = 190;
   const scale = 1.25;
@@ -45,9 +45,9 @@ module.exports = figure('fig-2-1', {
   f.text(620, 18, `${total(release)} s en total`, { size: 11.5, anchor: 'end', weight: 700 });
   draw(release, 34);
   f.rule(20, 146, 620, 146, { dash: 'dashed' });
-  f.kicker(20, 170, 'compilado desde el source · guest x86, 24 vCPU');
+  f.kicker(20, 170, 'compilado desde el código fuente · guest x86, 24 vCPU');
   f.text(620, 170, `${total(source)} s en total`, { size: 11.5, anchor: 'end', weight: 700 });
   draw(source, 186);
-  f.text(20, 334, 'La compilación desde source hizo la imagen de Envoy con docker buildx y compiló un módulo de Rust.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 334, 'La compilación desde el código fuente hizo la imagen de Envoy con docker buildx y un módulo de Rust.', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(20, 350, 'En ambas instalaciones el paso demo compiló las imágenes de worker y counter con ko.', { size: 11, serif: true, hue: 'ink-soft' });
 });

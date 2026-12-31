@@ -1,46 +1,50 @@
-# Tool Invocation Lifecycle State Chart
+---
+description: Una referencia de una página para el dominio "Interactions and Execution" de MCPA, alineada a MCP 2026-07-28. Consúltala junto a una implementación de cliente o servidor mientras escribes código de ciclo de vida o manejo de errores.
+---
 
-A one-page reference for the MCPA "Interactions and Execution" domain, aligned to MCP 2026-07-28. Keep it next to a client or server implementation while writing lifecycle or error-handling code.
+# Diagrama de estados del ciclo de vida de una invocación de herramienta
 
-## The eight checkpoints
+Una referencia de una página para el dominio "Interactions and Execution" de MCPA, alineada a MCP 2026-07-28. Consúltala junto a una implementación de cliente o servidor mientras escribes código de ciclo de vida o manejo de errores.
 
-| Checkpoint | On the wire | What it decides | How it can end |
+## Los ocho puntos de control
+
+| Punto de control | ¿Pasa por la red? | Qué decide | Cómo puede terminar |
 |---|---|---|---|
-| Discover | Yes, `server/discover` (cacheable) | Which versions and capabilities the server offers | `-32022` if the client's version is unsupported |
-| List | Yes, `tools/list` (cacheable, deterministic order) | What tools, schemas, and annotations exist | Nothing tool-specific; a stable list |
-| Select | No | Which tool the model chooses, from context already in hand | Not applicable; entirely inside the host |
-| Confirm | No | Whether a human approves before the call is even sent | The lifecycle simply ends here if declined |
-| Call | Yes, `tools/call` | The request actually leaves the client | Nothing yet; this only starts the next checkpoint |
-| Validate | No new message; gates the response | Does the server expose a tool with this name | Protocol error `-32602` if unknown, no execute or result follows |
-| Execute | No new message; gates the response | Are the arguments schema-valid, does the handler succeed | `isError` result for bad input or a business failure; `-32603` only for a genuine unexpected fault |
-| Result | Yes, the response to `tools/call` | `resultType` is `complete` or `input_required` | `input_required` loops back to call; `complete` is final |
+| Discover | Sí, `server/discover` (cacheable) | Qué versiones y capacidades ofrece el servidor | `-32022` si la versión del cliente no se admite |
+| List | Sí, `tools/list` (cacheable, orden determinista) | Qué herramientas, esquemas y anotaciones existen | Nada específico de una herramienta; una lista estable |
+| Select | No | Qué herramienta elige el modelo, a partir del contexto que ya tiene | No aplica; ocurre por completo dentro del host |
+| Confirm | No | Si una persona aprueba antes de que la llamada siquiera se envíe | El ciclo simplemente termina aquí si se deniega |
+| Call | Sí, `tools/call` | La petición sale efectivamente del cliente | Nada aún; esto solo arranca el siguiente punto de control |
+| Validate | Sin mensaje nuevo; condiciona la respuesta | ¿Expone el servidor una herramienta con este nombre? | Error de protocolo `-32602` si es desconocida, sin ejecución ni resultado |
+| Execute | Sin mensaje nuevo; condiciona la respuesta | ¿Son válidos los argumentos según el esquema?, ¿tiene éxito el handler? | Resultado `isError` para una entrada mala o un fallo de negocio; `-32603` solo para un fallo genuinamente inesperado |
+| Result | Sí, la respuesta a `tools/call` | `resultType` es `complete` o `input_required` | `input_required` vuelve al ciclo hacia call; `complete` es final |
 
-## The two error channels
+## Los dos canales de error
 
-| Channel | Shape | Used for | Model can self-correct |
+| Canal | Forma | Se usa para | El modelo puede autocorregirse |
 |---|---|---|---|
-| Protocol error | JSON-RPC `error` | Unknown tool (`-32602`), malformed request, genuine server fault (`-32603`) | No, so clients should not blindly retry it |
-| Tool execution error | Complete result, `isError: true` | Bad argument, upstream API failure, business rule violation | Yes, this is the channel built for it |
+| Error de protocolo | `error` de JSON-RPC | Herramienta desconocida (`-32602`), petición mal formada, fallo genuino del servidor (`-32603`) | No, así que los clientes no deben reintentarlo a ciegas |
+| Error de ejecución de herramienta | Resultado completo, `isError: true` | Argumento malo, fallo de una API externa, violación de una regla de negocio | Sí, es el canal construido para eso |
 
-Rule of thumb: validate only ever produces a protocol error. Execute almost always produces a tool execution error, and only reaches for a protocol error when the failure was not something the caller's input could have prevented.
+Regla práctica: validate solo produce error de protocolo. Execute produce casi siempre un error de ejecución de herramienta, y solo recurre a un error de protocolo cuando el fallo no era algo que la entrada del llamador hubiera podido evitar.
 
-## Pausing, cancelling, and reissuing
+## Pausar, cancelar y reemitir
 
-| Situation | What happens | What the caller does |
+| Situación | Qué ocurre | Qué hace el llamador |
 |---|---|---|
-| `resultType: "input_required"` | Server needs more input; `inputRequests`, `requestState`, or both are included | Retry with a new JSON-RPC id, `inputResponses` keyed to match, `requestState` echoed back exactly |
-| Hard timeout | No resultType is ever produced for this attempt | Streamable HTTP: close the request's stream. stdio: send `notifications/cancelled` with the `requestId` and, optionally, a reason |
-| Broken stream | The request and its outcome are both lost; nothing here is resumable | Reissue with a new id; treat `idempotentHint` as a hint, not a guarantee, before repeating a side-effecting call |
-| Late response after cancellation | A result or error still arrives for an id the caller already gave up on | Ignore it |
+| `resultType: "input_required"` | El servidor necesita más entrada; se incluyen `inputRequests`, `requestState` o ambos | Reintentar con un id JSON-RPC nuevo, `inputResponses` con las claves correspondientes, `requestState` devuelto exactamente |
+| Tiempo de espera duro | No se produce ningún resultType para este intento | Streamable HTTP: cerrar el flujo de la petición. stdio: enviar `notifications/cancelled` con el `requestId` y, opcionalmente, un motivo |
+| Flujo roto | La petición y su desenlace se pierden; nada de esto es reanudable | Reemitir con un id nuevo; tratar `idempotentHint` como indicación, no como garantía, antes de repetir una llamada con efectos secundarios |
+| Respuesta tardía tras la cancelación | Llega igualmente un resultado o un error para un id que el llamador ya dio por perdido | Ignorarlo |
 
-## Checklist before you ship a tools/call path
+## Lista de comprobación antes de publicar una ruta tools/call
 
-- Unknown tool names always return `-32602`, never `-32601`.
-- Argument-schema failures and business-rule failures come back as `isError: true` results, never as JSON-RPC errors.
-- Every request, including a retry, carries `_meta` with the protocol version and client capabilities.
-- Every retry after `input_required` uses a new id and echoes `requestState` byte for byte.
-- Every reissue after a broken stream uses a new id, and side-effecting tools hand back an explicit, opaque handle so a reissue can act on state instead of guessing.
-- Timeouts have a hard maximum that applies even while progress notifications keep arriving.
-- Cancellation on stdio is a notification, never a request that expects an answer.
+- Los nombres de herramienta desconocidos devuelven siempre `-32602`, nunca `-32601`.
+- Los fallos de esquema de argumentos y los fallos de reglas de negocio vuelven como resultados con `isError: true`, nunca como errores JSON-RPC.
+- Cada petición, incluidos los reintentos, lleva `_meta` con la versión de protocolo y las capacidades del cliente.
+- Cada reintento tras `input_required` usa un id nuevo y devuelve `requestState` byte a byte.
+- Cada reemisión tras un flujo roto usa un id nuevo, y las herramientas con efectos secundarios devuelven un handle opaco y explícito para que una reemisión pueda actuar sobre el estado en lugar de adivinar.
+- Los tiempos de espera tienen un máximo duro que se aplica incluso mientras siguen llegando notificaciones de progreso.
+- La cancelación en stdio es una notificación, nunca una petición que espera respuesta.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 5, 7, and 8.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 5, 7 y 8.

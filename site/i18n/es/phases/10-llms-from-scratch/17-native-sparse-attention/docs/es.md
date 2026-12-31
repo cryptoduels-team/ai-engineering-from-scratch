@@ -2,10 +2,10 @@
 
 > Con 64k tokens, la atención consume el 70-80% de la latencia de decodificación. Todos los laboratorios de modelos abiertos tienen un plan para solucionarlo. La NSA de DeepSeek (mejor artículo de ACL 2025) es la que se impuso: tres ramas de atención en paralelo — tokens comprimidos de grano grueso, tokens de grano fino retenidos selectivamente y ventanas deslizantes para el contexto local — combinadas mediante una puerta aprendida. Está alineada con el hardware (amigable con los kernels), es entrenable de forma nativa (funciona en el preentrenamiento, no se añade a posteriori en la inferencia) y en decodificaciones de 64k corre más rápido que FlashAttention mientras iguala o supera la calidad de la atención completa. Esta lección construye las tres ramas de extremo a extremo y muestra por qué la dispersión es diferenciable de extremo a extremo.
 
-**Type:** Build
-**Languages:** Python (stdlib), Rust
-**Prerequisites:** Fase 7 · 12 (caché KV, flash-attention), Fase 7 · 15 (variantes de atención), Fase 10 · 16 (atención diferencial)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), Rust
+**Prerrequisitos:** Fase 7 · 12 (caché KV, flash-attention), Fase 7 · 15 (variantes de atención), Fase 10 · 16 (atención diferencial)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

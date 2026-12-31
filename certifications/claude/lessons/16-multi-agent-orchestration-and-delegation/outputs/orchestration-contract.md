@@ -1,34 +1,42 @@
-# Orchestration Contract: Runtime Migration Decision
+---
+description: Compara tres enfoques de migración del entorno de ejecución y entrega un informe de decisión; la investigación es de solo lectura.
+---
 
-## Goal and Scope
+# Contrato de orquestación: decisión de migración del entorno de ejecución
 
-Compare three migration approaches and deliver a decision brief. Research is
-read-only. No agent may edit repositories, contact vendors, or select the final
-architecture.
+## Objetivo y alcance
 
-## Tasks and Dependencies
+Compara tres enfoques de migración y entrega un informe de decisión. La
+investigación es de solo lectura. Ningún agente puede editar repositorios,
+contactar con proveedores ni seleccionar la arquitectura final.
 
-The coordinator assigns source, runtime, and risk research with non-overlapping
-claim IDs. All have read-only allowed tools. Synthesis waits for every required
-result to be complete or explicitly partial. Independent review waits for the
-validated synthesis.
+## Tareas y dependencias
 
-## Result States
+El coordinador asigna la investigación de fuentes, entorno de ejecución y riesgos con IDs de
+afirmación no solapados. Todas tienen herramientas permitidas de solo lectura.
+La síntesis espera a que cada resultado requerido esté completo o explícitamente
+parcial. La revisión independiente espera a la síntesis validada.
 
-Complete satisfies every claim field. Partial preserves valid claims and names
-missing sources. Blocked names the policy, authority, or external state needed.
+## Estados de resultado
 
-## Budgets
+Complete satisface todos los campos de la afirmación. Partial conserva las
+afirmaciones válidas y nombra las fuentes ausentes. Blocked nombra la política,
+la autoridad o el estado externo necesario.
 
-Each researcher has a budget of five sources, six tool calls, and 12 minutes.
-The coordinator may re-delegate only a named gap once.
+## Presupuestos
 
-## Merge Rules
+Cada investigador tiene un presupuesto de cinco fuentes, seis llamadas a
+herramientas y 12 minutos. El coordinador puede volver a delegar solo un vacío
+nombrado y una sola vez.
 
-Claims merge by claim ID and provenance. Duplicate sources are collapsed;
-conflict remains visible with both source versions and an escalation owner.
+## Reglas de fusión
 
-## Independent Review
+Las afirmaciones se fusionan por ID de afirmación y procedencia. Las fuentes
+duplicadas se colapsan; el conflicto permanece visible con ambas versiones de la
+fuente y un responsable de escalado.
 
-The reviewer receives the brief, claims, evidence, and rubric in an isolated
-context. It returns stable finding IDs and cannot edit the candidate brief.
+## Revisión independiente
+
+El revisor independiente recibe el informe, las afirmaciones, la evidencia y la
+rúbrica en un contexto aislado. Devuelve IDs de hallazgo estables y no puede
+editar el informe candidato.

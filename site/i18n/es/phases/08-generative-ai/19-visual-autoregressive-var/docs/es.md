@@ -2,10 +2,10 @@
 
 > Los modelos de difusión muestrean iterativamente en el tiempo (pasos de denoising). VAR muestrea iterativamente en escala — predice un token de 1x1, luego 2x2, luego 4x4, hasta la resolución final, condicionando cada escala a la anterior. El artículo de 2024 mostró que VAR sigue las leyes de escalado al estilo GPT para la generación de imágenes y supera a DiT con el mismo presupuesto de cómputo. Esta lección construye el mecanismo central.
 
-**Type:** Build
-**Languages:** Python (con PyTorch)
-**Prerequisites:** Fase 7 Lección 03 (atención multi-cabeza), Fase 8 Lección 06 (DDPM)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (con PyTorch)
+**Prerrequisitos:** Fase 7 Lección 03 (atención multi-cabeza), Fase 8 Lección 06 (DDPM)
+**Tiempo:** ~90 minutos
 
 ## El problema
 
@@ -58,11 +58,11 @@ Pérdida de entrenamiento: en cada escala $k$, predecir los tokens $z_k$ dados t
 
 En inferencia:
 ```
-generate z_1 = sample from p(z_1)                    # 1 token
-generate z_2 = sample from p(z_2 | z_1)              # 4 tokens in parallel
-generate z_3 = sample from p(z_3 | z_1, z_2)         # 16 tokens in parallel
+generate z_1 = muestrear de p(z_1)                    # 1 token
+generate z_2 = muestrear de p(z_2 | z_1)              # 4 tokens en paralelo
+generate z_3 = muestrear de p(z_3 | z_1, z_2)         # 16 tokens en paralelo
 ...
-decode: f = sum of embed-and-upsample scales 1..K
+decode: f = suma de las escalas embed-y-escala 1..K
 image = VAE_decoder(f)
 ```
 

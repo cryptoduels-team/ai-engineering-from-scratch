@@ -16,7 +16,7 @@ const show = value => (typeof value === 'string' ? JSON.stringify(value) : JSON.
 module.exports = figure('fig-3-3', {
   height: 400,
   title: 'Los campos de un AIMessage y su ToolMessage',
-  desc: `Tres tarjetas leídas de una run de agent. La primera es el AIMessage que pide una herramienta: content ${show(ask.content)}, id ${ask.id}, y tool_calls con name ${call.name}, args ${show(call.args)}, e id ${call.id}. La segunda es el ToolMessage que la responde: content ${show(answer.content)}, name ${answer.name}, tool_call_id ${answer.tool_call_id}, y status ${answer.status}. Una línea punteada une el id ${call.id} de la tool call con tool_call_id ${answer.tool_call_id}. La tercera, abajo, es el AIMessage final con content ${show(reply.content)} y sin tool_calls, que termina el loop. La respuesta de un provider real también trae usage_metadata, como ${usage.input_tokens} de input y ${usage.output_tokens} de output tokens en el capture de mensajes.`,
+  desc: `Tres tarjetas leídas de una ejecución de agente. La primera es el AIMessage que pide una herramienta: content ${show(ask.content)}, id ${ask.id}, y tool_calls con name ${call.name}, args ${show(call.args)}, e id ${call.id}. La segunda es el ToolMessage que la responde: content ${show(answer.content)}, name ${answer.name}, tool_call_id ${answer.tool_call_id}, y status ${answer.status}. Una línea punteada une el id ${call.id} de la llamada a herramienta con tool_call_id ${answer.tool_call_id}. La tercera, abajo, es el AIMessage final con content ${show(reply.content)} y sin tool_calls, que termina el bucle. La respuesta de un provider real también trae usage_metadata, como ${usage.input_tokens} de entrada y ${usage.output_tokens} de tokens de salida en la captura de mensajes.`,
 }, f => {
   const card = (x, y, w, h, hue, title, rows) => {
     f.rect(x, y, w, h, { hue });
@@ -36,9 +36,9 @@ module.exports = figure('fig-3-3', {
   f.text(318, left[5] + 14, 'mismo id', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft', knock: true });
   f.beat(3);
   f.arrow([400, 214], [400, 241], { style: 'model' });
-  f.text(410, 232, 'la siguiente call al modelo lee ambos', { size: 11, serif: true, hue: 'plum' });
+  f.text(400, 232, 'la siguiente llamada al modelo los lee', { size: 11, serif: true, hue: 'plum' });
   card(20, 242, 600, 112, 'plum', `${reply.type}, la respuesta final`, [['content', show(reply.content)], ['tool_calls', 'ninguno, así el agent se detiene'], ['usage_metadata', `${usage.input_tokens} in, ${usage.output_tokens} out, cuando el provider lo reporta`]]);
   f.beat(0);
   f.text(20, 376, 'La petición de una herramienta está en tool_calls, ya parseada, y su content está vacío.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 392, 'El ToolMessage repite el id de la call a la que responde.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 392, 'El ToolMessage repite el id de la llamada a la que responde.', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -28,15 +28,15 @@ sequenceDiagram
   participant R1 as rank 1
   participant R2 as rank 2
   participant R3 as rank 3
-  R0->>R1: broadcast params
-  R0->>R2: broadcast params
-  R0->>R3: broadcast params
-  Note over R0,R3: forward + backward on own shard
-  R0->>R1: allreduce grad bucket
-  R1->>R2: allreduce grad bucket
-  R2->>R3: allreduce grad bucket
-  R3->>R0: allreduce grad bucket
-  Note over R0,R3: optimizer.step on identical grads
+  R0->>R1: difundir parámetros
+  R0->>R2: difundir parámetros
+  R0->>R3: difundir parámetros
+  Note over R0,R3: forward + backward sobre el fragmento propio
+  R0->>R1: allreduce del bucket de gradientes
+  R1->>R2: allreduce del bucket de gradientes
+  R2->>R3: allreduce del bucket de gradientes
+  R3->>R0: allreduce del bucket de gradientes
+  Note over R0,R3: optimizer.step sobre gradientes idénticos
 ```
 
 ### Las tres operaciones que DDP necesita
@@ -88,7 +88,7 @@ Tres patrones endurecen DDP lo suficiente como para llevarlo a producción.
 
 **Optimización de grafo estático.** Cuando el forward es estable entre pasos, `static_graph=True` permite a DDP precalcular la planificación de buckets. La optimización importa a escala: precalcular ahorra unos pocos ms por paso que se acumulan a lo largo de 10000 pasos.
 
-**La acumulación de gradientes requiere cuidado.** Acumular gradientes sobre K microbatches sin sincronizar cada microbatch es una ganancia de throughput de 10x. DDP expone `no_sync()` como un context manager que pausa el allreduce posterior al backward. Olvida el manager y harás allreduce K veces en balde; el throughput se desploma.
+**La acumulación de gradientes requiere cuidado.** Acumular gradientes sobre K microbatches sin sincronizar cada microbatch es una ganancia de rendimiento de 10x. DDP expone `no_sync()` como un context manager que pausa el allreduce posterior al backward. Olvida el manager y harás allreduce K veces en balde; el rendimiento se desploma.
 
 ## Úsalo
 

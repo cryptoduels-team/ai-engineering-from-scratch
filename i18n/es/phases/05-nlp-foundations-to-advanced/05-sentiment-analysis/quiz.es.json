@@ -1,0 +1,102 @@
+{
+  "lesson": "05-sentiment-analysis",
+  "title": "Análisis de Sentimiento",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué 'The food was not great' es un caso difícil para los clasificadores BoW ingenuos?",
+      "options": [
+        "No tiene puntuación",
+        "Mezcla inglés y francés",
+        "Contiene muy pocos tokens",
+        "La negación invierte el significado, pero la bolsa de palabras descarta el vínculo entre 'not' y 'great'"
+      ],
+      "correct": 3,
+      "explanation": "BoW no puede asociar 'not' con la palabra que niega, así que el clasificador pasa por alto el cambio de polaridad."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son los dos pasos que componen el análisis de sentimiento clásico?",
+      "options": [
+        "Traducir y luego clasificar",
+        "Representar (vectorizar el texto) y clasificar (modelo lineal sobre el vector)",
+        "Buscar y luego ordenar",
+        "Crear embeddings y luego agrupar"
+      ],
+      "correct": 1,
+      "explanation": "El análisis de sentimiento clásico consiste en la extracción de características seguida de un clasificador lineal."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué funciona Naive Bayes a pesar de su 'ingenua' suposición de independencia?",
+      "options": [
+        "El suavizado de Laplace corrige la dependencia",
+        "La suposición en realidad es cierta para el texto",
+        "Naive Bayes aprende interacciones en secreto",
+        "Con características de texto dispersas y una cantidad moderada de datos, al clasificador le importa sobre todo hacia qué lado se inclina cada palabra, no las probabilidades conjuntas exactas"
+      ],
+      "correct": 3,
+      "explanation": "Aunque la independencia sea incorrecta, la información sobre la dirección de la inclinación de cada palabra basta para clasificar bien."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué incluir tokens con el prefijo 'NOT_' durante el preprocesamiento?",
+      "options": [
+        "Para radicar las palabras",
+        "Para reducir el vocabulario",
+        "Para normalizar el uso de mayúsculas",
+        "Para convertir 'good' frente a 'NOT_good' en características separadas que el clasificador puede ponderar de forma opuesta"
+      ],
+      "correct": 3,
+      "explanation": "El alcance de la negación divide las formas negadas en características distintas para que un clasificador BoW pueda modelar el cambio."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué es arriesgado eliminar stopwords para el análisis de sentimiento?",
+      "options": [
+        "Eliminar stopwords rompe la tokenización",
+        "Aumenta la dispersión",
+        "Las listas de stopwords son demasiado largas",
+        "Las palabras de negación ('not', 'no', 'never') suelen tratarse como stopwords, pero llevan señal de sentimiento"
+      ],
+      "correct": 3,
+      "explanation": "Las listas de stopwords predeterminadas descartan las negaciones y otras palabras que transportan sentimiento."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué métrica deberías reportar cuando las clases de sentimiento están desbalanceadas?",
+      "options": [
+        "Solo la exactitud",
+        "Macro-F1 (promedio de los F1 por clase, con igual peso)",
+        "Error cuadrático medio",
+        "Solo Micro-F1"
+      ],
+      "correct": 1,
+      "explanation": "El Macro-F1 obliga a que la clase minoritaria cuente; la exactitud o el micro-F1 la ocultan."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo deberías dejar de lado los modelos clásicos y recurrir a un transformer para el sentimiento?",
+      "options": [
+        "Cuando tienes menos de 100 ejemplos",
+        "Detección de sarcasmo, documentos largos que cambian de tema, sentimiento basado en aspectos o idiomas con pocos recursos",
+        "Cuando la latencia es crítica",
+        "Cuando necesitas explicabilidad"
+      ],
+      "correct": 1,
+      "explanation": "El sarcasmo, el sentimiento basado en aspectos y el sentimiento entre idiomas superan el alcance de los modelos clásicos de BoW."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué es importante la regularización L2 para la regresión logística sobre texto?",
+      "options": [
+        "Acelera la inversión de matrices",
+        "Evita las unidades muertas de ReLU",
+        "De lo contrario, las características de texto de alta dimensión y dispersas permiten que el modelo memorice los ejemplos de entrenamiento",
+        "Es necesaria para calcular los gradientes"
+      ],
+      "correct": 2,
+      "explanation": "L2 evita el sobreajuste en el régimen de alta dimensión y características dispersas del texto."
+    }
+  ]
+}

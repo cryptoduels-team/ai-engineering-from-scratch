@@ -17,7 +17,7 @@ id: fig-9-4
 kind: timeline
 title: seis fallos, del síntoma a la primera buena respuesta
 claim: Cada uno de los seis fallos dio una buena respuesta en menos de un segundo después de su arreglo, y solo uno de ellos necesitó dos comandos.
-caption: Lee cada fila de izquierda a derecha. La marca rosa es la primera petición fallida, la etiqueta nombra el arreglo, y la marca verde es la primera buena respuesta después de él. De capture/lab/summary/demos-x86.json.
+caption: Lee cada fila de izquierda a derecha. La marca rosa es la primera petición fallida y la etiqueta nombra el arreglo. La marca verde es la primera buena respuesta después de él. De capture/lab/summary/demos-x86.json.
 ```
 
 Para cada caso el script imprime los mismos cinco hechos. El síntoma es el código de status, la hora, y el body de la primera petición fallida. El estado es lo que reporta `kubectl ate get actor`. El arreglo es el comando que ejecutamos. La línea de recuperación es la primera petición que devolvió 200 después del arreglo.
@@ -42,9 +42,9 @@ K revert actor d1 -a "$SPACE"
 report recover "$(call 8701 /)"
 ```
 
-## El run grabado
+## La ejecución grabada
 
-**Medimos** un run completo en un segundo guest de servidor x86 (16 vCPU, 31 GB). Substrate vino de las imágenes de release, con el dataplane Envoy. El run tomó 70 segundos para los seis casos.
+**Medimos** una ejecución completa en un segundo guest de servidor x86 (16 vCPU, 31 GB). Substrate vino de las imágenes de release, con el dataplane Envoy. La ejecución tomó 70 segundos para los seis casos.
 
 Tres casos terminan en `ACTOR_STATE_CRASHED` sin ayuda, y un comando repara cada uno de ellos.
 
@@ -120,9 +120,9 @@ total 70 s
 
 Un pool lleno da un 503 después del presupuesto de parking de 5 segundos, y un suspend de otro actor libera el espacio. Sin Postgres, un actor en ejecución y un actor suspendido ambos devuelven 503 después de 5 segundos. El CLI también falla, porque no encuentra ningún pod `ate-api-server` Ready para su port-forward.
 
-## Lo que nuestro run agrega a las secciones anteriores
+## Lo que nuestra ejecución agrega a las secciones anteriores
 
-El drill corrió en un guest diferente y una instalación diferente de los runs en la Parte 3 y la Parte 8. Los textos de síntoma y los estados concuerdan para cinco de los seis casos. El caso de Postgres no concuerda, y necesitas ambos sets de síntomas.
+El drill corrió en un guest diferente y una instalación diferente de las ejecuciones en la Parte 3 y la Parte 8. Los textos de síntoma y los estados concuerdan para cinco de los seis casos. El caso de Postgres no concuerda, y necesitas ambos sets de síntomas.
 
 | | El drill, esta sección | La prueba de dependencia de [Cuándo una dependencia está caída](#s-when-a-dependency-is-down) |
 |---|---|---|
@@ -134,12 +134,12 @@ El drill corrió en un guest diferente y una instalación diferente de los runs 
 
 Así que una caída de Postgres puede parecerle a un actor en ejecución cualquiera de los dos patrones. Uno es una espera colgada y luego un 500. El otro es un 503 con `unavailable` después de 5 s, que también es el texto de una caída de `ate-api-server`. Revisa la base de datos y los pods `ate-api-server` cuando veas cualquiera de los dos.
 
-Los dos runs difieren en la máquina, la instalación, y la duración de la caída. No comparamos sus segundos, y no encontramos qué condición cambia el síntoma. Planea la recuperación más larga.
+Las dos ejecuciones difieren en la máquina, la instalación, y la duración de la caída. No comparamos sus segundos, y no encontramos qué condición cambia el síntoma. Planea la recuperación más larga.
 
 ## Límites del drill
 
 - Necesita un cluster kind, porque el caso 2 remueve un directorio dentro del contenedor del nodo.
-- No reinicia un nodo, y no detiene `ate-api-server` ni el API server de Kubernetes. La Parte 8 tiene esos runs.
+- No reinicia un nodo, y no detiene `ate-api-server` ni el API server de Kubernetes. La Parte 8 tiene esas ejecuciones.
 - Usa un actor pequeño. Un actor con más memoria necesita más tiempo para cada resume.
 - Detiene Postgres con una escala a cero. Una falla de red o un disco lento pueden verse diferente para un cliente.
 
@@ -147,11 +147,11 @@ Los dos runs difieren en la máquina, la instalación, y la duración de la caí
 
 No ejecutes el drill en un cluster con usuarios. Ejecútalo en un cluster de staging después de cada upgrade de Substrate, y conserva el log. Un texto de síntoma cambiado o un estado nuevo en ese log significa que tus alertas y tu runbook necesitan una actualización.
 
-Agrega tu propio actor al drill. Reemplaza la imagen en el template con la tuya, y comprueba qué hace tu aplicación después de un revert a un snapshot más viejo.
+Agrega tu propio actor al drill. Reemplaza la imagen en el template con la tuya, y comprueba qué hace tu aplicación tras un revert a un snapshot más viejo.
 
 ```takeaways
 - Ejecuta el drill en un cluster de prueba antes de tu primer incidente, y conserva el log.
-- Empareja el texto de error con el arreglo: revert a un actor crashed, y suspende otro actor cuando el pool está lleno.
+- Empareja el texto de error con el arreglo: revert a un actor crashed. Suspende otro actor cuando el pool está lleno.
 - Suspende, luego revert, a un actor que devuelve el upstream connect error mientras lee running y Postgres está arriba.
 - Ejecuta el drill de nuevo después de cada upgrade, y compara los textos de síntoma.
 ```

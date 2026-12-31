@@ -18,32 +18,32 @@ La pérdida es la media sobre todas las $N \cdot n_{out}$ entradas:
 
 $$L = \frac{1}{N \, n_{out}} \sum_{i,j} (a_{2,ij} - y_{ij})^2$$
 
-La cache queda a tu elección. Puede ser cualquier objeto de Python. Las comprobaciones pasan la cache de tu `mlp_forward` a tu `mlp_backward` y no la leen.
+La caché queda a tu elección. Puede ser cualquier objeto de Python. Las comprobaciones pasan la caché de tu `mlp_forward` a tu `mlp_backward` y no la leen.
 
 ## Entrada y salida
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | array float | `(N, n_in)` | una fila por ejemplo |
+| `x` | arreglo de tipo float | `(N, n_in)` | una fila por ejemplo |
 | `params` | dict de arrays float | ver abajo | los parámetros de la red |
-| `params["W1"]` | array float | `(n_in, n_hidden)` | los pesos de la capa oculta |
-| `params["b1"]` | array float | `(n_hidden,)` | el sesgo de la capa oculta |
-| `params["W2"]` | array float | `(n_hidden, n_out)` | los pesos de la capa de salida |
-| `params["b2"]` | array float | `(n_out,)` | el sesgo de la capa de salida |
-| `predicted` | array float | `(N, n_out)` | la salida de `mlp_forward` |
-| `target` | array float | `(N, n_out)` | los valores objetivo, de 0 a 1 |
+| `params["W1"]` | arreglo de tipo float | `(n_in, n_hidden)` | los pesos de la capa oculta |
+| `params["b1"]` | arreglo de tipo float | `(n_hidden,)` | el sesgo de la capa oculta |
+| `params["W2"]` | arreglo de tipo float | `(n_hidden, n_out)` | los pesos de la capa de salida |
+| `params["b2"]` | arreglo de tipo float | `(n_out,)` | el sesgo de la capa de salida |
+| `predicted` | arreglo de tipo float | `(N, n_out)` | la salida de `mlp_forward` |
+| `target` | arreglo de tipo float | `(N, n_out)` | los valores objetivo, de 0 a 1 |
 | `cache` | cualquiera | | el segundo valor que devuelve tu `mlp_forward` |
 
-- `mlp_forward` devuelve una tupla `(output, cache)`. `output` es un array float de forma `(N, n_out)`.
+- `mlp_forward` devuelve una tupla `(output, cache)`. `output` es un arreglo de tipo float de forma `(N, n_out)`.
 - `mse_loss` devuelve un `float` de Python.
-- `mlp_backward` devuelve un dict con las claves `"W1"`, `"b1"`, `"W2"` y `"b2"`. Cada valor es un array float con la forma de ese parámetro. Es la derivada parcial de $L$ respecto de ese parámetro.
+- `mlp_backward` devuelve un dict con las claves `"W1"`, `"b1"`, `"W2"` y `"b2"`. Cada valor es un arreglo de tipo float con la forma de ese parámetro. Es la derivada parcial de $L$ respecto de ese parámetro.
 
 ## Restricciones
 
 - `1 <= N <= 64`, `1 <= n_in, n_hidden, n_out <= 16`.
 - Los pesos y las entradas pueden ser grandes. Una pre-activación puede ser 1000 o más. Ninguna salida o gradiente puede ser NaN o infinito.
 - No cambies `x`, `target` ni los arrays de `params`.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

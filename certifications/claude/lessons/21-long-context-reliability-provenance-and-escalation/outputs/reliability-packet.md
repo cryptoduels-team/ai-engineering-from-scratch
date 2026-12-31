@@ -1,32 +1,41 @@
-# Reliability Packet: Repository Security Review
+---
+description: El manifiesto requiere 24 archivos; la primera pasada revisó 18 y seis quedaron omitidos, con resultado parcial, conflicto de políticas y escalado a un responsable.
+---
 
-## Scope and Coverage
+# Paquete de fiabilidad: revisión de seguridad del repositorio
 
-The manifest requires 24 files. The first pass reviewed 18 of 24; six omitted
-files remain named under `services/payments/**`. Two valid findings are retained.
+## Alcance y cobertura
 
-## Provenance Envelope
+El manifiesto requiere 24 archivos. La primera pasada revisó 18 de 24; seis
+archivos omitidos siguen nombrados bajo `services/payments/**`. Dos hallazgos
+válidos se conservan.
 
-Evidence `policy-auth-017` carries repository URI, source version `3a91c7e`,
-effective date, authority, Markdown content type, heading and line location,
-extractor version, and observed time.
+## Envoltorio de procedencia
 
-## Partial Result
+La evidencia `policy-auth-017` lleva URI del repositorio, versión de la fuente
+`3a91c7e`, fecha de vigencia, autoridad, tipo de contenido Markdown, ubicación
+de encabezado y línea, versión del extractor y hora observada.
 
-State is partial, not complete. A retryable dependency timeout names the six
-unreviewed files, trace `8801`, two finding IDs, and full artifact reference.
+## Resultado parcial
 
-## Conflict
+El estado es partial, no complete. Un timeout de dependencia reintentable nombra
+los seis archivos sin revisar, la traza `8801`, dos IDs de hallazgo y la
+referencia completa al artefacto.
 
-Two approved policies disagree about token rotation. Both versions and exact
-spans remain visible; no precedence rule is invented.
+## Conflicto
 
-## Escalation
+Dos políticas aprobadas discrepan sobre la rotación de tokens. Ambas versiones y
+los fragmentos exactos permanecen visibles; no se inventa ninguna regla de
+precedencia.
 
-Security architecture is the owner. The safe next action is to stop rollout,
-resolve precedence, then review only the named coverage gap.
+## Escalado
 
-## Human Review
+El propietario es la arquitectura de seguridad. La siguiente acción segura es
+detener el despliegue, resolver la precedencia y después revisar solo el vacío de
+cobertura nombrado.
 
-Review every severe finding, partial result, and policy conflict, plus a random sample
-of ordinary passes. Record disposition and correction reason.
+## Revisión humana
+
+Revisa cada hallazgo grave, resultado parcial y conflicto de políticas, además
+de una muestra aleatoria de aprobaciones ordinarias. Registra la disposición y
+el motivo de corrección.

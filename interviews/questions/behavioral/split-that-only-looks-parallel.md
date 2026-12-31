@@ -16,7 +16,7 @@ related: [behavioral/plan-you-would-reject, behavioral/agent-decides-alone]
 updated: 2026-11-03
 ---
 
-Tu manager quiere que una feature termine más rápido y sugiere correr dos coding agents, o dos engineers, en paralelo en ella. Cuéntame sobre una vez que tuviste que tomar esa decisión. ¿Cómo decidiste, y qué preparaste antes de que alguien empezara?
+Tu manager quiere que una característica termine más rápido y sugiere correr dos coding agents, o dos engineers, en paralelo en ella. Cuéntame sobre una vez que tuviste que tomar esa decisión. ¿Cómo decidiste, y qué preparaste antes de que alguien empezara?
 
 ## Respuesta corta
 
@@ -24,7 +24,7 @@ Delego solo cuando el trabajo es realmente independiente: dos investigaciones qu
 
 ## Respuesta completa
 
-### El test de paralelismo
+### La prueba de paralelismo
 
 Tener más workers disponibles no es una razón. El split se justifica cuando se cumple al menos una de estas:
 
@@ -55,10 +55,10 @@ La vez que más importó, las dos mitades parecían independientes pero ambas ne
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** Una unidad de docs pide ser dueña del directorio completo de la aplicación. ¿Qué pasa? Expected: el plan se bloquea, porque ese path padre se solapa con los paths de la unidad de implementación.
-- **Nivel 3:** Una dependencia de un worker se vuelve invalida a mitad de camino. ¿Cuál es la regla? Expected: una regla de cancelación escrita decidida antes del inicio, para que el worker pare y devuelva un handoff en vez de construir sobre un contrato muerto.
-- **Nivel 4:** ¿Dónde permanece el humano en el loop cuando los agents hacen el trabajo? Expected: en las elecciones que cambian comportamiento público, riesgo, autoridad o costo irreversible; los agents son dueños de investigación acotada, implementación, verificación y revisión.
-- **Nivel 4:** ¿Cómo sabes que la descomposición fue correcta a posteriori? Expected: el integrador combinó los handoffs sin reescribirlos, y el conjunto final de archivos cambiados coincidió con la unión de los contratos de las unidades.
+- **Nivel 3:** Una unidad de docs pide ser dueña del directorio completo de la aplicación. ¿Qué pasa? Esperado: el plan se bloquea, porque ese path padre se solapa con los paths de la unidad de implementación.
+- **Nivel 3:** Una dependencia de un worker se vuelve invalida a mitad de camino. ¿Cuál es la regla? Esperado: una regla de cancelación escrita decidida antes del inicio, para que el worker pare y devuelva un handoff en vez de construir sobre un contrato muerto.
+- **Nivel 4:** ¿Dónde permanece el humano en el bucle cuando los agents hacen el trabajo? Esperado: en las elecciones que cambian comportamiento público, riesgo, autoridad o costo irreversible; los agents son dueños de investigación acotada, implementación, verificación y revisión.
+- **Nivel 4:** ¿Cómo sabes que la descomposición fue correcta a posteriori? Esperado: el integrador combinó los handoffs sin reescribirlos, y el conjunto final de archivos cambiados coincidió con la unión de los contratos de las unidades.
 
 ## Respuestas equivocadas
 

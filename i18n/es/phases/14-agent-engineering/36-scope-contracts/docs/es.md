@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 14 · 32 (Minimal Workbench), Phase 14 · 33 (Rules as Constraints)
+**Prerequisites:** Fase 14 · 32 (Minimal Workbench), Fase 14 · 33 (Rules as Constraints)
 **Time:** ~50 minutos
 
 ## Objetivos de aprendizaje
@@ -24,14 +24,14 @@ El desbordamiento del alcance es el modo de fallo menos monitoreado del trabajo 
 
 ```mermaid
 flowchart LR
-  Task[Task] --> Contract[scope_contract.json]
-  Contract --> Agent[Agent Loop]
-  Agent --> Diff[final diff]
+  Task[Tarea] --> Contract[scope_contract.json]
+  Contract --> Agent[Bucle del agente]
+  Agent --> Diff[Cambios finales]
   Diff --> Checker[scope_checker.py]
   Contract --> Checker
-  Checker --> Verdict{in scope?}
-  Verdict -- yes --> Verify[Verification Gate]
-  Verdict -- no --> Block[block + open question]
+  Checker --> Verdict{¿Dentro del alcance?}
+  Verdict -- Sí --> Verify[Control de verificación]
+  Verdict -- No --> Block[Bloquear y plantear una pregunta]
 ```
 
 ### Qué contiene un contrato de alcance
@@ -158,7 +158,7 @@ El contrato viaja con la tarea. Cuando la tarea se cierra, el contrato se archiv
 
 ## Lecturas adicionales
 
-- [Interrupts human-in-the-loop de LangGraph](https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/)
+- [Interrupciones para revisión humana en LangGraph](https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/)
 - [Políticas de aprobación de herramientas del OpenAI Agents SDK](https://platform.openai.com/docs/guides/agents-sdk)
 - [logi-cmd/agent-guardrails — compuertas de merge y validación de alcance](https://github.com/logi-cmd/agent-guardrails) — presupuestos de violaciones, niveles de severidad
 - [Dev|Journal, Prevenir el drift de configuración de agentes de IA con pruebas de contrato de agente](https://earezki.com/ai-news/2026-05-05-i-built-a-tiny-ci-tool-to-keep-ai-agent-configs-from-drifting-in-my-repo/) — modo `--strict` sin dependencias externas

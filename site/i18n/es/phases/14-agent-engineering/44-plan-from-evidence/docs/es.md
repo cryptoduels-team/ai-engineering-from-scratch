@@ -2,10 +2,10 @@
 
 > Un plan no es una lista de tareas más bonita. Es un grafo de dependencias en el que cada cambio tiene una razón y cada nodo terminal tiene una prueba.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14, lección 43
-**Time:** ~65 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14, lección 43
+**Tiempo:** ~65 minutos
 
 ## Objetivos de aprendizaje
 
@@ -40,9 +40,9 @@ Cuando múltiples superficies dependen del mismo comportamiento, define primero 
 
 ```mermaid
 flowchart LR
-  C[Contract] --> I[Implementation]
-  C --> D[Documentation]
-  I --> G[Integration gate]
+  C[Contrato] --> I[Implementación]
+  C --> D[Documentación]
+  I --> G[Control de integración]
   D --> G
 ```
 

@@ -1,4 +1,4 @@
-# Capstone 12 — Pipeline de comprensión de video (escenas, QA, búsqueda)
+# Proyecto final 12 — Pipeline de comprensión de video (escenas, QA, búsqueda)
 
 > Molmo 2 de AI2 publicó checkpoints de VLM abiertos. Twelve Labs convirtió en producto Marengo + Pegasus. VideoDB lanzó la API CRUD-for-video. El contexto largo de Gemini maneja horas de video de forma nativa. TimeLens-100K definió el temporal grounding a escala. El pipeline de 2026 está decidido: segmentación de escenas, caption + embedding por escena, alineación de transcripciones, índice multi-vector, y una consulta que responde con marcas de tiempo (start, end) más previsualizaciones de fotogramas. El capstone consiste en ingestar 100 horas, superar los benchmarks públicos y medir la alucinación en preguntas de conteo y de acción.
 
@@ -33,19 +33,19 @@ PySceneDetect / TransNetV2  (scene segmentation)
       +--- per-scene keyframe --- VLM caption + frame embedding
       |                            (Gemini 2.5 Pro / Qwen3-VL-Max / Molmo 2)
       |
-      +--- audio channel --- Whisper-v3-turbo ASR + word timestamps
+      +--- canal de audio --- ASR Whisper-v3-turbo + timestamps de palabra
       |
       v
-multi-vector Qdrant: {caption_emb, keyframe_emb, transcript_emb}
+Qdrant multi-vector: {caption_emb, keyframe_emb, transcript_emb}
       |
-query:
-  dense queries against all three -> RRF merge -> top-k scenes
-      |
-      v
-TimeLens / VideoITG temporal grounding (refine start/end within scene)
+consulta:
+  consultas densas contra los tres -> fusión RRF -> top-k escenas
       |
       v
-VLM synth: query + top scenes + frame previews
+Grounding temporal TimeLens / VideoITG (refina inicio/fin dentro de la escena)
+      |
+      v
+Síntesis VLM: consulta + mejores escenas + previsualizaciones de fotogramas
       |
       v
 answer + (start, end) timestamps + frame thumbs + citations
@@ -134,7 +134,7 @@ citations: [scene 3: 00:12-00:58]
 | Índice multi-vector | "Caption + fotograma + transcripción" | Colección de Qdrant con vectores con nombre por representación |
 | Temporal grounding | "Cuándo pasó exactamente" | Refinar la ventana (start, end) para la respuesta a una consulta |
 | Frame embedding | "Representación visual" | Un embedding vectorial de un fotograma clave; usado para similitud visual de escenas |
-| Fusión RRF | "Fusión de rango recíproco" | Estrategia de fusión entre varias listas rankeadas; un truco clásico de recuperación híbrida |
+| Fusión RRF | "Fusión de rango recíproco" | Estrategia de fusión entre varias listas ordenadas por relevancia; un truco clásico de recuperación híbrida |
 | Alucinación de conteo | "Contar mal" | Modo de fallo conocido de los VLM en preguntas del tipo "¿cuántos X?" |
 | ActivityNet-QA | "Benchmark de QA de video" | Benchmark de precisión en QA de video largo |
 

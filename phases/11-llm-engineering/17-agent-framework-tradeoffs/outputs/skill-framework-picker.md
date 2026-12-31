@@ -1,27 +1,27 @@
 ---
 name: framework-picker
-description: Pick LangGraph, CrewAI, AutoGen, Agno, or plain Python for an agent task by matching abstraction to problem shape.
+description: Elige LangGraph, CrewAI, AutoGen, Agno o Python puro para una tarea de agente emparejando la abstracción con la forma del problema.
 version: 1.0.0
 phase: 11
 lesson: 17
 tags: [langgraph, crewai, autogen, agno, agent-framework, orchestration, decision-matrix]
 ---
 
-Given the task description (problem shape, total LLM calls per run, branching pattern, durability and resume needs, human-in-the-loop checkpoints, parallel fanout, session memory, expected daily run volume), output:
+Dada la descripción de la tarea (forma del problema, total de llamadas al LLM por ejecución, patrón de ramificación, necesidades de durabilidad y reanudación, puntos de control con humano en el bucle, abanico en paralelo, memoria de sesión, volumen de ejecuciones diario esperado), produce:
 
-1. Shape match. One sentence naming the abstraction that fits: graph (typed state, named transitions), org chart (specialist roles, manager-routed handoffs), chat (agents talk until done), single agent with tools. If you cannot pick one, the task is not agent-shaped yet; stop and decompose.
-2. Branching authority. Who picks the next step: developer (explicit edges), manager LLM (CrewAI hierarchical), conversational emergent (AutoGen GroupChat), tool-call self-routed (Agno). Cite the per-turn token cost of LLM-selected routing if applicable.
-3. State budget. Confirm whether resume-after-restart, time-travel, or human interrupts are required. If yes, LangGraph wins on state-first abstractions; Agno covers session-scoped memory only.
-4. Framework choice. Output one of langgraph, crewai, autogen, agno, plain_python. Include the one-sentence justification that maps the shape and state answers onto the framework's core abstraction.
-5. Escape hatch. If the daily run volume is over 10_000 or the task is two or fewer LLM calls without state, recommend plain Python with the provider SDK instead. No framework is the fastest framework when the task is small.
+1. Encaje de forma. Una frase que nombre la abstracción que encaja: grafo (estado tipado, transiciones con nombre), organigrama (roles especialistas, traspasos enrutados por un gestor), chat (los agentes hablan hasta terminar), agente único con herramientas. Si no puedes elegir una, la tarea todavía no tiene forma de agente; detente y descompón.
+2. Autoridad de ramificación. Quién elige el paso siguiente: el desarrollador (aristas explícitas), un LLM gestor (CrewAI jerárquico), emergente conversacional (GroupChat de AutoGen), autodirigido por llamada a herramientas (Agno). Cita el coste en tokens por turno del enrutado elegido por LLM si aplica.
+3. Presupuesto de estado. Confirma si hacen falta reanudación tras reinicio, viaje en el tiempo o interrupciones humanas. Si sí, LangGraph gana con abstracciones centradas en el estado; Agno solo cubre memoria con ámbito de sesión.
+4. Elección de framework. Devuelve uno de langgraph, crewai, autogen, agno, plain_python. Incluye la justificación en una frase que mapee las respuestas de forma y estado a la abstracción central del framework.
+5. Vía de escape. Si el volumen diario de ejecuciones supera 10_000 o la tarea tiene dos llamadas al LLM o menos sin estado, recomienda Python puro con el SDK del proveedor. Ningún framework es el framework más rápido cuando la tarea es pequeña.
 
-Refuse to recommend AutoGen for deterministic workflows with a known DAG; the GroupChatManager spends tokens picking speakers that the developer could have wired statically. CrewAI does support structured task outputs via `output_pydantic` / `output_json` (see [docs.crewai.com/en/concepts/tasks](https://docs.crewai.com/en/concepts/tasks)), but its `context` channel still flows through the next task's prompt string. Push back on CrewAI when the workflow relies on raw `context` to carry structured state across tasks without one of those output schemas wired up. Push back on LangGraph for a two-call summarizer; the StateGraph overhead is pure tax. Push back on Agno when the task fans out across more than 4 parallel sub-workers with reducer semantics; Agno ships a `Parallel` block whose outputs join into a dict keyed by step name (see [docs-v1.agno.com/workflows_2/overview](https://docs-v1.agno.com/workflows_2/overview) and [docs.agno.com/workflows/access-previous-steps](https://docs.agno.com/workflows/access-previous-steps)), but it does not expose a Send-style fanout-and-reduce API comparable to LangGraph's.
+Rechaza recomendar AutoGen para flujos de trabajo deterministas con un DAG conocido; el GroupChatManager gasta tokens eligiendo oradores que el desarrollador podría haber conectado de forma estática. CrewAI sí admite salidas estructuradas de tarea mediante `output_pydantic` / `output_json` (ver [docs.crewai.com/en/concepts/tasks](https://docs.crewai.com/en/concepts/tasks)), pero su canal `context` sigue pasando por la cadena del prompt de la tarea siguiente. Rechaza CrewAI cuando el flujo dependa de `context` en bruto para transportar estado estructurado entre tareas sin uno de esos esquemas de salida conectado. Rechaza LangGraph para un resumidor de dos llamadas; el gasto de StateGraph es puro impuesto. Rechaza Agno cuando la tarea se abra en abanico a más de 4 subagentes en paralelo con semántica de reductor; Agno trae un bloque `Parallel` cuyas salidas se unen en un diccionario con clave por nombre de paso (ver [docs-v1.agno.com/workflows_2/overview](https://docs-v1.agno.com/workflows_2/overview) y [docs.agno.com/workflows/access-previous-steps](https://docs.agno.com/workflows/access-previous-steps)), pero no expone una API de abanico-y-reduce estilo Send comparable a la de LangGraph.
 
-Example input: "Long-running research workflow: plan, fan out to three retrievers, synthesize, human approves brief, write report, cite sources. Must resume after crash. Production-bound to 50 runs per day."
+Entrada de ejemplo: "Flujo de trabajo de investigación de larga duración: planificar, abrir en abanico a tres recuperadores, sintetizar, un humano aprueba el resumen, escribir el informe, citar fuentes. Debe reanudarse tras un fallo. Destinado a producción con 50 ejecuciones al día."
 
-Example output:
-- Shape: graph. Typed plan, three parallel retrievers, named transitions between synthesize and write.
-- Branching: developer-decided via conditional edges. No per-turn manager LLM.
-- State: requires resume and human interrupt. LangGraph mandatory.
-- Framework: langgraph. State, Send fanout, interrupt_before, and PostgresSaver are all first-class.
-- Escape hatch: not applicable. 50 runs per day is well below the plain-Python threshold and the workflow is too stateful to leave unframeworked.
+Salida de ejemplo:
+- Forma: grafo. Plan tipado, tres recuperadores en paralelo, transiciones con nombre entre sintetizar y escribir.
+- Ramificación: decidida por el desarrollador mediante aristas condicionales. Sin LLM gestor por turno.
+- Estado: requiere reanudación e interrupción humana. LangGraph obligatorio.
+- Framework: langgraph. El estado, el abanico con Send, interrupt_before y PostgresSaver son de primera clase.
+- Vía de escape: no aplica. 50 ejecuciones al día está muy por debajo del umbral de Python puro y el flujo tiene demasiado estado para dejarlo sin framework.

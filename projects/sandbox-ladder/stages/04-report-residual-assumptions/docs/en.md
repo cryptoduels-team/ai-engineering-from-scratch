@@ -1,26 +1,26 @@
-# Report residual assumptions
+# Indica qué supuestos quedan por verificar
 
-**Stage 4 of 4.** Rust. Plan about 2 hours.
+**Etapa 4 de 4.** Rust. Calcula unas 2 horas.
 
-Return the selected fixture and state clearly that operating-system enforcement has not been performed. List shared-kernel and enabled-network residuals from the selected controls, and reject a profile that fails the original requirements. The report is an input to deployment review.
+Devuelve el fixture seleccionado y declara con claridad que no se ha aplicado cumplimiento del sistema operativo. Enumera los residuos de kernel compartido y de red habilitada a partir de los controles seleccionados, y rechaza un perfil que incumpla los requisitos originales. El informe es una entrada para la revisión del despliegue.
 
 ```figure
 pj-sandbox-ladder-4
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn plan(n:&Needs,p:&Profile)->Result<String,Error>
 ```
 
-Primary reference: [Official reference](https://docs.docker.com/engine/security/).
+Referencia principal: [Referencia oficial](https://docs.docker.com/engine/security/).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Docker for AI](../../../../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md). Complete [stage 3](../../03-select-the-least-costly-sufficient-profile/docs/en.md) first.
+Antes de codificar, revisa [Pertenencia y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Docker para IA](../../../../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md). Completa primero la [etapa 3](../../03-select-the-least-costly-sufficient-profile/docs/en.md).
 
-The optional Docker adapter produces an inspectable argument list and only runs a caller-selected image already present locally. Its harmless probes test a denied root write and absence of a default route. No microVM implementation is included.
+El adaptador opcional de Docker produce una lista de argumentos inspeccionable y solo ejecuta una imagen ya presente en local que elija quien llama. Sus sondas inocuas prueban una escritura denegada en la raíz y la ausencia de una ruta por defecto. No se incluye ninguna implementación de microVM.
 
 ```text
 --docker-image alpine:local -> command preview
@@ -28,24 +28,24 @@ The optional Docker adapter produces an inspectable argument list and only runs 
 shared host kernel remains a residual
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Keep policy_simulation and docker_probe results distinct. A successful probe is evidence for those checks only, not proof against container escape.
+Mantén distintos los resultados de policy_simulation y docker_probe. Una sonda exitosa es evidencia solo de esas comprobaciones, no prueba contra una escape de contenedor.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py sandbox-ladder --stage 4 --path learning-artifacts/sandbox-ladder
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando las etapas acumulativas pasen, ejecuta tu artefacto sobre la entrada de muestra original desde la raíz del repositorio:
 
 ```bash
 python3 learning-artifacts/sandbox-ladder/cli.py untrusted=true,secrets=true,network=true,host_kernel=false --budget 3
 ```
 
-Default output is a policy simulation. --docker-image previews an invocation; --execute requires an already available local image and Docker. Only root-write and default-route probes are tested. The adapter never implements or verifies a microVM boundary.
+La salida predeterminada es una simulación de política. --docker-image previsualiza una invocación; --execute exige una imagen local ya disponible y Docker. Solo se prueban las sondas de escritura en raíz y de ruta por defecto. El adaptador nunca implementa ni verifica un límite de microVM.
 
-## Investigate next
+## Qué investigar a continuación
 
-If root_write becomes allowed, which runtime setting would you inspect first?
+Si root_write pasa a estar permitido, ¿qué ajuste del entorno de ejecución inspeccionarías primero?

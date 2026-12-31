@@ -1,4 +1,4 @@
-Un agente envía esquemas de herramientas a un modelo y recibe tool calls de vuelta. Los argumentos de una respuesta pueden tener tipos equivocados, campos que faltan o claves de más. Antes de ejecutar una herramienta, el agente debe parsear cada llamada y validar sus argumentos. Errores con rutas exactas dejan al modelo corregir la llamada en un turno más.
+Un agente envía esquemas de herramientas a un modelo y recibe llamadas a herramientas como respuesta. Los argumentos de una respuesta pueden tener tipos equivocados, campos que faltan o claves de más. Antes de ejecutar una herramienta, el agente debe parsear cada llamada y validar sus argumentos. Errores con rutas exactas dejan al modelo corregir la llamada en un turno más.
 
 ## Tarea
 
@@ -36,26 +36,26 @@ Comprueba un valor en una ruta con estos pasos, en este orden:
 
 Una ruta es un JSON pointer. El valor raíz tiene la ruta `/`. Una ruta hija es la ruta del padre, una barra y el segmento. El hijo de la raíz con la clave `city` es `/city`. En un segmento, reemplaza primero `~` por `~0`, y después `/` por `~1`.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Meaning |
+| Nombre | Tipo | Significado |
 |---|---|---|
 | `reply_text` | `str` | el cuerpo JSON crudo de una respuesta |
-| `schema` | `dict` | a schema in the subset above |
-| `args` | any JSON value | the value to check, usually a dict |
-| `schemas` | `dict` | a map from tool name to schema |
+| `schema` | `dict` | un esquema del subconjunto anterior |
+| `args` | cualquier valor JSON | el valor que se debe comprobar, normalmente un diccionario |
+| `schemas` | `dict` | un diccionario que asocia cada nombre de herramienta con su esquema |
 
 - `parse_tool_calls` devuelve una `list` de `dict`.
 - `validate_args` devuelve una `list` de `str`.
 - `check_reply` devuelve una `list` de tuplas `(str, lista de str)`.
 
-## Constraints
+## Restricciones
 
-- Schemas nest at most 5 levels deep.
+- Los esquemas admiten hasta 5 niveles de anidación.
 - No cambies el esquema ni los argumentos.
 - Usa solo la biblioteca estándar.
 
-## Examples
+## Ejemplos
 
 ```python
 REPLY = '{"choices": [{"message": {"role": "assistant", "content": null, "tool_calls": [{"id": "call_abc123", "type": "function", "function": {"name": "get_weather", "arguments": "{\\"city\\":\\"Bengaluru\\",\\"units\\":\\"celsius\\"}"}}, {"id": "call_def456", "type": "function", "function": {"name": "get_weather", "arguments": "{\\"city\\":42,\\"units\\":\\"kelvin\\",\\"days\\":3}"}}]}, "finish_reason": "tool_calls"}]}'

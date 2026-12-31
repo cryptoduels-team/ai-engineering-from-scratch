@@ -1,31 +1,31 @@
 ---
 name: skill-lora-training-setup
-description: Write a full LoRA training config for a custom dataset, including captions, rank, batch size, and learning rate
+description: Escribe una configuración completa de entrenamiento LoRA para un conjunto de datos propio, incluidas leyendas, rango, tamaño de lote y tasa de aprendizaje
 version: 1.0.0
 phase: 4
 lesson: 11
 tags: [computer-vision, stable-diffusion, lora, fine-tuning]
 ---
 
-# LoRA Training Setup
+# Configuración de entrenamiento LoRA
 
-Turn a description of the fine-tune intent into a concrete training config that is ready to pass to `diffusers` or `kohya_ss`.
+Convierte una descripción del intento de ajuste en una configuración de entrenamiento concreta lista para pasar a `diffusers` o `kohya_ss`.
 
-## When to use
+## Cuándo usarlo
 
-- Training a LoRA for a subject (person, object, character), a style (artist, brand), or a concept (pose, lighting).
-- Extending an existing LoRA with more data.
-- Debugging a LoRA run whose output underfits or overfits the training images.
+- Entrenar una LoRA para un sujeto (persona, objeto, personaje), un estilo (artista, marca) o un concepto (pose, iluminación).
+- Ampliar una LoRA existente con más datos.
+- Depurar una ejecución de LoRA cuya salida se queda corta o se sobreajusta a las imágenes de entrenamiento.
 
-## Inputs
+## Entradas
 
 - `purpose`: subject | style | concept
-- `num_images`: how many training images are available
+- `num_images`: cuántas imágenes de entrenamiento hay disponibles
 - `base_model`: SD 1.5 | SDXL | SD3 | FLUX
 - `gpu_vram_gb`: 8 | 12 | 16 | 24 | 48+
 - `caption_source`: manual | BLIP2-generated | dataset-native
 
-## Rank picker
+## Selector de rango
 
 | Purpose | Rank | Alpha |
 |---------|------|-------|
@@ -33,35 +33,35 @@ Turn a description of the fine-tune intent into a concrete training config that 
 | Style | 16-32 | rank * 2 |
 | Concept | 32-64 | rank |
 
-Higher rank = more capacity, more overfitting risk on small datasets. Alpha scales the LoRA's effect strength; `alpha == rank` is the safe default. Styles are the documented exception: `alpha == rank * 2` gives a stronger style push at the cost of more risk of baking the style too hard — use only when subject fidelity is not the goal.
+Un rango mayor = más capacidad y más riesgo de sobreajuste en conjuntos pequeños. Alpha escala la fuerza del efecto de la LoRA; `alpha == rank` es el valor por defecto seguro. Los estilos son la excepción documentada: `alpha == rank * 2` da un empuje de estilo más fuerte a cambio de hornear el estilo demasiado: úsalo solo cuando la fidelidad al sujeto no sea el objetivo.
 
-## Training step target
+## Objetivo de pasos de entrenamiento
 
-- `subject` with 5-20 images: 500-1500 steps.
-- `style` with 30-100 images: 1500-4000 steps.
-- `concept` with 100+ images: 4000-10000 steps.
+- `subject` con 5-20 imágenes: 500-1500 pasos.
+- `style` con 30-100 imágenes: 1500-4000 pasos.
+- `concept` con 100+ imágenes: 4000-10000 pasos.
 
-Overshoot at your peril — a LoRA that has memorised its training images cannot generalise.
+Pasarse es bajo tu riesgo: una LoRA que ha memorizado sus imágenes de entrenamiento no puede generalizar.
 
-## Learning rate
+## Tasa de aprendizaje
 
-- Text encoder LoRA: `1e-4` for SD 1.5, `5e-5` for SDXL.
-- U-Net LoRA: `1e-4` for SD 1.5, `1e-4` for SDXL.
-- FLUX / SD3: `5e-5` for the transformer, text encoders usually frozen.
-- Halve the LR when `num_images < 15` (subject) or when training for more than 3000 steps; tiny datasets and long runs both benefit from a gentler update.
+- LoRA del codificador de texto: `1e-4` para SD 1.5, `5e-5` para SDXL.
+- LoRA de la U-Net: `1e-4` para SD 1.5, `1e-4` para SDXL.
+- FLUX / SD3: `5e-5` para el transformer, codificadores de texto normalmente congelados.
+- Reduce a la mitad la LR cuando `num_images < 15` (subject) o cuando entrenes más de 3000 pasos; tanto los conjuntos diminutos como las ejecuciones largas se benefician de una actualización más suave.
 
-## Scheduler
+## Planificador
 
-- `cosine_with_warmup` (default): warmup over the first 5-10% of steps, then cosine decay. Use when `steps >= 1000`; the decay tail gives sharper final samples.
-- `constant`: use only for very short runs (`steps < 500`) or when resuming a previous LoRA where you want to preserve the current learned features without re-annealing.
+- `cosine_with_warmup` (por defecto): calentamiento durante el primer 5-10 % de los pasos, luego decaimiento coseno. Úsalo cuando `steps >= 1000`; la cola de decaimiento da muestras finales más nítidas.
+- `constant`: úsalo solo en ejecuciones muy cortas (`steps < 500`) o al reanudar una LoRA anterior en la que quieras conservar las características ya aprendidas sin volver a recalentar.
 
-## Caption format
+## Formato de leyendas
 
-- Subject: prepend a unique trigger token ("myperson") to every caption. Keep trigger token rare so it does not overwrite existing concepts. Avoid real words and common names.
-- Style: append a unique style tag at the end of every caption ("...in mystyle style"). Treat the tag itself as a rare trigger token — `mystyle`, not `impressionism`, which already maps to a real concept.
-- Concept: describe the concept in every caption; no trigger token. The concept itself (e.g. "low-angle shot") is the anchor.
+- Subject: antepone un token activador único ("mipersona") a cada leyenda. Mantén el token activador raro para que no sobrescriba conceptos existentes. Evita palabras reales y nombres comunes.
+- Style: añade una etiqueta de estilo única al final de cada leyenda ("...in mystyle style"). Trata la etiqueta misma como un token activador raro: `mystyle`, no `impressionism`, que ya mapea a un concepto real.
+- Concept: describe el concepto en cada leyenda; sin token activador. El propio concepto (p. ej., "plano en contrapicado") es el ancla.
 
-## Output config
+## Configuración de salida
 
 ```yaml
 model:
@@ -100,7 +100,7 @@ validation:
   every_steps: 250
 ```
 
-## Report
+## Informe
 
 ```
 [lora setup]
@@ -113,10 +113,10 @@ validation:
   vram est.: <float> GB
 ```
 
-## Rules
+## Reglas
 
-- Never recommend `rank > 64`; above that the LoRA becomes a mini fine-tune and loses its "adapter" nature.
-- For `num_images < 5`, warn strongly — identity LoRAs on 1-3 images overfit every time.
-- For `gpu_vram_gb < 12`, require AdamW8bit and gradient checkpointing.
-- If `base_model == FLUX` and `gpu_vram_gb < 24`, route to the `schnell` variant and note that training is slower.
-- Never skip validation prompts; a LoRA without sample grids is impossible to evaluate.
+- Nunca recomiendes `rank > 64`; por encima de eso la LoRA se convierte en un ajuste fino en miniatura y pierde su naturaleza de "adaptador".
+- Para `num_images < 5`, avisa con firmeza: las LoRA de identidad con 1-3 imágenes se sobreajustan siempre.
+- Para `gpu_vram_gb < 12`, exige AdamW8bit y checkpointing de gradiente.
+- Si `base_model == FLUX` y `gpu_vram_gb < 24`, dirige a la variante `schnell` y anota que el entrenamiento es más lento.
+- Nunca omitas los prompts de validación; una LoRA sin rejillas de muestras es imposible de evaluar.

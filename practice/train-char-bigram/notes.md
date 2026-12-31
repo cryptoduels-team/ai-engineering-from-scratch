@@ -10,6 +10,6 @@ La pérdida de entrenamiento premia un modelo que copia el texto de entrenamient
 
 Todos los pares con el mismo contexto y objetivo tienen el mismo gradiente. Sumarlos es lo mismo que multiplicar un gradiente por el conteo. La forma de conteos es rápida porque su costo depende de $V^2$, no de la longitud del texto.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 La lección de pre-entrenamiento de GPT usa la misma pérdida. Reemplaza la tabla $W$ con un embedding, bloques de atención y una capa de salida, así el contexto puede medir muchos tokens. La primera pérdida de ese modelo también está cerca de $\log V$.

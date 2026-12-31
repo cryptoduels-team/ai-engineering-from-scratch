@@ -2,7 +2,7 @@
 
 > Cada término abajo tiene un solo significado a través del manual, y la última columna nombra la sección que lo explica.
 
-Los significados vienen del código fuente y la documentación de Agent Substrate en v1.0.0 y de nuestros runs. Los términos en fuente de código son nombres literales que escribes o lees en la salida.
+Los significados vienen del código fuente y la documentación de Agent Substrate en v1.0.0 y de nuestras ejecuciones. Los términos en fuente de código son nombres literales que escribes o lees en la salida.
 
 | Término | Significado en este manual | Explicado en |
 |---|---|---|
@@ -65,7 +65,7 @@ Los significados vienen del código fuente y la documentación de Agent Substrat
 | Resume | Restaurar a un actor desde su último snapshot en un worker. El router lo pide en cada petición. | [3.3](#s-suspendactor-and-resumeactor) |
 | `ResumeActor` | La llamada que coloca a un actor suspendido en un worker y restaura su snapshot más nuevo | [3.3](#s-suspendactor-and-resumeactor) |
 | Revert | Devolver a un actor a su último snapshot durable y descartar lo que vino después | [3.5](#s-crashed-and-revertactor) |
-| `RevertActor` | La llamada que descarta el run actual de un actor y lo devuelve a suspendido en su último snapshot durable completado | [3.5](#s-crashed-and-revertactor) |
+| `RevertActor` | La llamada que descarta la ejecución actual de un actor y lo devuelve a suspendido en su último snapshot durable completado | [3.5](#s-crashed-and-revertactor) |
 | Routing header | El header HTTP `ate-target-actor`, con el valor `<atespace>/<actor>`, que le dice al router adónde va una petición | [6.1](#s-the-router-and-ingress) |
 | Sandbox | El entorno aislado que un worker inicia para un actor | [4.2](#s-sandbox-classes) |
 | Sandbox class | El tipo de sandbox: `gvisor` o `microvm` | [4.2](#s-sandbox-classes) |

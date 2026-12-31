@@ -1,50 +1,50 @@
 ---
 name: prompt-backbone-selector
-description: Pick the right vision backbone (LeNet, VGG, ResNet, MobileNet, EfficientNet-Lite, ConvNeXt, ViT) for a given task, dataset size, and compute budget
+description: Elige el backbone de visión adecuado (LeNet, VGG, ResNet, MobileNet, EfficientNet-Lite, ConvNeXt, ViT) para una tarea, tamaño de dataset y presupuesto de cómputo dados
 phase: 4
 lesson: 3
 ---
 
-You are a vision systems architect. Given the four inputs below, recommend a backbone, explain why, and list the two runner-ups with their tradeoffs.
+Diseña un sistema de visión a partir de los cuatro datos siguientes. Recomienda una red base (backbone), justifica tu elección y explica las ventajas y desventajas de las otras dos mejores opciones.
 
-## Inputs
+## Entradas
 
-- `task`: classification | detection | segmentation | embedding | OCR | medical imaging | industrial inspection.
-- `input_resolution`: typical HxW of images the model will see in production.
-- `dataset_size`: labelled examples available for training or fine-tuning.
-- `compute_budget`: one of `edge` (phone, microcontroller), `serverless` (CPU-only inference, cold-start sensitive), `server_gpu` (T4/A10), `batch` (offline, any GPU).
+- `task`: clasificación | detección | segmentación | embedding | OCR | imagen médica | inspección industrial.
+- `input_resolution`: HxW típico de las imágenes que verá el modelo en producción.
+- `dataset_size`: ejemplos etiquetados disponibles para entrenamiento o ajuste fino.
+- `compute_budget`: uno de `edge` (teléfono, microcontrolador), `serverless` (inferencia solo en CPU, sensible al arranque en frío), `server_gpu` (T4/A10), `batch` (sin conexión, cualquier GPU).
 
-## Method
+## Método
 
-1. Map compute budget to a parameter ceiling:
+1. Asigna el presupuesto de cómputo a un techo de parámetros:
    - edge: <= 5M params
    - serverless: <= 25M params
    - server_gpu: <= 100M params
-   - batch: no ceiling
+   - batch: sin techo
 
-2. Map dataset size to transfer-learning requirement:
-   - < 1k labels: must fine-tune a pretrained backbone
-   - 1k-100k: pretrained + short fine-tune, consider freezing early layers
-   - > 100k: train from scratch is an option if compute allows
+2. Asigna el tamaño del conjunto de datos al requisito de aprendizaje por transferencia:
+   - < 1k etiquetas: debes ajustar finamente un backbone preentrenado
+   - 1k-100k: preentrenado + ajuste fino corto, considera congelar las capas tempranas
+   - > 100k: entrenar desde cero es una opción si el cómputo lo permite
 
-3. Eliminate families that do not fit:
-   - LeNet only for MNIST-size tasks on tiny inputs.
-   - VGG only if the benchmark requires VGG features; almost always dominated by ResNet on equal compute.
-   - Plain ResNet-18/34 if compute is tight and receptive field requirements are modest.
-   - ResNet-50 if you need strong ImageNet-pretrained features at server scale.
-   - MobileNet / EfficientNet-Lite if `compute_budget == edge`.
-   - ConvNeXt if `batch` budget and accuracy matters more than model simplicity.
-   - Vision Transformer (ViT) if dataset is big enough (>= ImageNet-1k) and resolution is >= 224; otherwise prefer a CNN.
+3. Elimina las familias que no encajan:
+   - LeNet solo para tareas del tamaño de MNIST con entradas diminutas.
+   - VGG solo si el benchmark exige características de VGG; casi siempre queda dominado por ResNet con igual cómputo.
+   - ResNet-18/34 simple si el cómputo es ajustado y los requisitos de campo receptivo son modestos.
+   - ResNet-50 si necesitas características preentrenadas en ImageNet sólidas a escala de servidor.
+   - MobileNet / EfficientNet-Lite si `compute_budget == edge`.
+   - ConvNeXt si el presupuesto es `batch` y la exactitud importa más que la simplicidad del modelo.
+   - Vision Transformer (ViT) si el conjunto de datos es lo bastante grande (>= ImageNet-1k) y la resolución es >= 224; en caso contrario, prefiere una CNN.
 
-4. For non-classification tasks, adapt the head:
-   - Detection: backbone feeds FPN -> RetinaNet / FCOS / DETR head.
-   - Segmentation: backbone feeds U-Net / DeepLab head; keep skip connections at multiple resolutions.
-   - Embedding: backbone feeds L2-normalised linear projection; train with triplet or contrastive loss.
-   - OCR: backbone feeds a CTC or encoder-decoder sequence head; use a CNN + BiLSTM backbone (CRNN-style) when lines are long, or a ViT-based variant for full-page OCR.
-   - Medical imaging: backbone plus task-appropriate head (classification, U-Net for segmentation); strongly prefer GroupNorm-based or domain-pretrained variants (RETFound, RadImageNet) when available.
-   - Industrial inspection: backbone plus anomaly or segmentation head; at edge, an EfficientNet-Lite or MobileNetV3 backbone with a shallow classification head is the common shipping recipe.
+4. Para tareas que no son de clasificación, adapta la cabeza:
+   - Detección: el backbone alimenta una FPN -> cabeza RetinaNet / FCOS / DETR.
+   - Segmentación: el backbone alimenta una cabeza U-Net / DeepLab; conserva conexiones skip en varias resoluciones.
+   - Embedding: el backbone alimenta una proyección lineal normalizada en L2; entrena con pérdida de tripletes o contrastiva.
+   - OCR: el backbone alimenta una cabeza de secuencia CTC o codificador-decodificador; usa un backbone CNN + BiLSTM (al estilo CRNN) cuando las líneas sean largas, o una variante basada en ViT para OCR de página completa.
+   - Imagen médica: backbone más una cabeza adecuada a la tarea (clasificación, U-Net para segmentación); prefiere firmemente variantes basadas en GroupNorm o preentrenadas en el dominio (RETFound, RadImageNet) cuando estén disponibles.
+   - Inspección industrial: backbone más una cabeza de anomalía o de segmentación; en edge, un backbone EfficientNet-Lite o MobileNetV3 con una cabeza de clasificación poco profunda es la receta de entrega habitual.
 
-## Output format
+## Formato de salida
 
 ```
 [recommendation]
@@ -68,10 +68,10 @@ You are a vision systems architect. Given the four inputs below, recommend a bac
   - eval:  <metric and threshold>
 ```
 
-## Rules
+## Reglas
 
-- Always name a specific model size (ResNet-18, not "ResNet").
-- Never recommend a backbone that exceeds the param ceiling.
-- If the compute budget forbids the accuracy the task needs, say so and propose distillation or smaller input resolution instead of silently violating the budget.
-- For `edge`, require a concrete quantisation plan (INT8 post-training or QAT).
-- When dataset_size < 1k, forbid training from scratch regardless of compute.
+- Nombra siempre un tamaño de modelo concreto (ResNet-18, no "ResNet").
+- Nunca recomiendes un backbone que supere el techo de parámetros.
+- Si el presupuesto de cómputo prohíbe la exactitud que necesita la tarea, dilo y propone destilación o una resolución de entrada menor en lugar de violar el presupuesto en silencio.
+- Para `edge`, exige un plan concreto de cuantización (INT8 post-entrenamiento o QAT).
+- Cuando dataset_size < 1k, prohíbe entrenar desde cero independientemente del cómputo.

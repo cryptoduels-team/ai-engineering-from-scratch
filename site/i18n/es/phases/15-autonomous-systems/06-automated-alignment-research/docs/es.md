@@ -2,10 +2,10 @@
 
 > Anthropic ejecutó equipos paralelos de Claude Opus 4.6 como Investigadores de Alineamiento Autónomos (Autonomous Alignment Researchers) en sandboxes independientes, coordinándose mediante un foro compartido cuyos registros viven fuera de cualquier sandbox (de modo que los agentes no pueden eliminar sus propios registros). En el problema de entrenamiento weak-to-strong, los AAR superaron a los investigadores humanos. El propio resumen de Anthropic señala que los flujos de trabajo prescritos a menudo restringen la flexibilidad de los AAR y degradan el rendimiento. Automatizar la investigación de alineamiento comprime el cronograma, y lo hace sobre los mismos riesgos de desalineamiento que el RSP está llamado a detectar.
 
-**Type:** Aprender
-**Languages:** Python, TypeScript (stdlib, simulador de foro de investigación paralela)
-**Prerequisites:** Fase 15 · 05 (AI Scientist v2), Fase 15 · 04 (DGM)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador de foro de investigación paralela)
+**Prerrequisitos:** Fase 15 · 05 (AI Scientist v2), Fase 15 · 04 (DGM)
+**Tiempo:** ~60 minutos
 
 ## El problema
 

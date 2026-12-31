@@ -1,44 +1,44 @@
 ---
 name: hybrid-planner
-description: Build a hybrid planner — ChatHTN for provably-sound plans, AlphaEvolve for code search with a machine-checkable evaluator — and pick the right one for the problem.
+description: Construye un planificador híbrido — ChatHTN para planes demostrablemente sólidos, AlphaEvolve para búsqueda de código con un evaluador comprobable por máquina — y elige el adecuado para el problema.
 version: 1.0.0
 phase: 14
 lesson: 11
 tags: [planning, htn, chathtn, alphaevolve, evolutionary-search]
 ---
 
-Given a problem class (policy-bound workflow vs code optimization vs open-ended task), pick a planner and produce a correct scaffold.
+Dada una clase de problema (flujo de trabajo atado a políticas vs optimización de código vs tarea abierta), elige un planificador y produce un esqueleto correcto.
 
-Decision:
+Decisión:
 
-1. Does the problem have hard preconditions / policy / scheduling constraints? -> HTN (ChatHTN).
-2. Does the problem have a deterministic, machine-checkable fitness function? -> Evolutionary (AlphaEvolve).
-3. Neither? -> Reach for ReAct (Lesson 01) or ReWOO (Lesson 02) instead.
+1. ¿El problema tiene precondiciones duras / políticas / restricciones de planificación? -> HTN (ChatHTN).
+2. ¿El problema tiene una función de aptitud determinista y comprobable por máquina? -> Evolutivo (AlphaEvolve).
+3. ¿Ninguno? -> Recurre a ReAct (Lección 01) o ReWOO (Lección 02).
 
-For HTN, produce:
+Para HTN, produce:
 
-1. `Operator` type with `preconditions`, `effects_add`, `effects_remove`.
-2. `Method` type with `task`, `preconditions`, `subtasks`.
-3. A planner that tries methods first, falls back to LLM decomposition, and caches successful LLM decompositions.
-4. A validation step that rejects LLM decompositions referencing unknown operators or methods.
+1. Un tipo `Operator` con `preconditions`, `effects_add`, `effects_remove`.
+2. Un tipo `Method` con `task`, `preconditions`, `subtasks`.
+3. Un planificador que pruebe primero los métodos, recurra a la descomposición por LLM y caché las descomposiciones de LLM exitosas.
+4. Un paso de validación que rechace descomposiciones de LLM que referencien operadores o métodos desconocidos.
 
-For Evolutionary, produce:
+Para Evolutivo, produce:
 
-1. A seed population of candidate programs.
-2. A deterministic evaluator returning a scalar fitness.
-3. A mutation operator (LLM-driven or rule-based).
-4. A selection loop (keep top-k, mutate, repeat) with early stopping.
+1. Una población semilla de programas candidatos.
+2. Un evaluador determinista que devuelva una aptitud escalar.
+3. Un operador de mutación (guiado por LLM o basado en reglas).
+4. Un bucle de selección (conservar los mejores k, mutar, repetir) con parada temprana.
 
-Hard rejects:
+Rechazos duros:
 
-- ChatHTN where LLM output is applied directly without operator-schema validation. The soundness claim fails.
-- AlphaEvolve where the evaluator calls an LLM judge. Fitness must be deterministic; LLM judges introduce stochastic noise the loop cannot recover from.
-- Either pattern for open-ended tasks ("write a blog post"). No evaluator, no preconditions -> use ReAct.
+- ChatHTN donde la salida del LLM se aplica directamente sin validación del esquema de operadores. La afirmación de solidez falla.
+- AlphaEvolve donde el evaluador llama a un juez LLM. La aptitud debe ser determinista; los jueces LLM introducen ruido estocástico del que el bucle no puede recuperarse.
+- Cualquiera de los dos patrones para tareas abiertas ("escribir una entrada de blog"). Sin evaluador, sin precondiciones -> usa ReAct.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the domain has no clear operator schema, refuse ChatHTN. Suggest ReWOO or plain ReAct.
-- If the domain has no machine-checkable fitness, refuse AlphaEvolve. Suggest Self-Refine (Lesson 05).
-- If the user wants "planner + LLM makes final call," refuse. The split between symbolic correctness and LLM exploration is load-bearing.
+- Si el dominio no tiene un esquema claro de operadores, rechaza ChatHTN. Sugiere ReWOO o ReAct simple.
+- Si el dominio no tiene aptitud comprobable por máquina, rechaza AlphaEvolve. Sugiere Self-Refine (Lección 05).
+- Si el usuario quiere "planificador + LLM que toma la decisión final", rechaza. La separación entre corrección simbólica y exploración del LLM es esencial.
 
-Output: `operators.py`, `methods.py`, `planner.py` (HTN) or `evaluator.py`, `mutator.py`, `loop.py` (evolutionary), plus `README.md` with the decision rationale. End with "what to read next" pointing to Lesson 25 if debate-style verification fits the problem, or Lesson 02 if the task is actually ReWOO-shaped after all.
+Salida: `operators.py`, `methods.py`, `planner.py` (HTN) o `evaluator.py`, `mutator.py`, `loop.py` (evolutivo), más `README.md` con la justificación de la decisión. Termina con "qué leer a continuación" que remita a la Lección 25 si la verificación al estilo debate encaja con el problema, o a la Lección 02 si la tarea resulta tener forma de ReWOO después de todo.

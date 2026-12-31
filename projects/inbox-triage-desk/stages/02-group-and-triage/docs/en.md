@@ -1,67 +1,67 @@
-# Group references and explain the queue
+# Agrupa referencias y explica la cola
 
-> Use message references for threads and explicit phrases for triage.
+> Usa las referencias de los mensajes para los hilos y frases explícitas para la clasificación.
 
-**Type:** Build  
-**Language:** Python  
-**Stage:** 2 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Python  
+**Etapa:** 2 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-A subject is not a reliable thread key. Two unrelated senders can use the same subject, and a thread can change its subject. Build connections only when a References or In-Reply-To ID exists in the imported set. Connected messages form a thread even when input order changes.
+Un asunto no es una clave de hilo fiable. Dos remitentes sin relación pueden usar el mismo asunto, y un hilo puede cambiar de asunto. Crea conexiones solo cuando un id de References o In-Reply-To existe en el conjunto importado. Los mensajes conectados forman un hilo aunque cambie el orden de entrada.
 
 ```figure
 pj-inbox-triage-desk-2
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-Three messages a, b referencing a, and c referencing b belong to one thread. A fourth message with the same subject and no reference stays separate. For triage, Please confirm matches action. For your information matches information. A body containing both is uncertain, because choosing a single winning rule would hide the conflict.
+Tres mensajes a, b que referencia a y c que referencia b pertenecen a un mismo hilo. Un cuarto mensaje con el mismo asunto y sin referencia queda separado. Para la clasificación, Please confirm coincide con action y For your information coincide con information. Un cuerpo que contiene ambas es uncertain, porque elegir una única regla ganadora ocultaría el conflicto.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de escribir código, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Guarda el resultado esperado junto a tu implementación para distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `group_threads(messages: list[dict]) -> list[dict]`
 - `triage(message: dict, rules: dict | None = None) -> dict`
 
-Return stable thread IDs and messages sorted by ID. Identical duplicates collapse; conflicting records with the same ID raise ValueError. Rule categories are action and information; unmatched or conflicting categories become uncertain. Each hit contains category, quote, start and end, with text[start:end] equal to quote. Priorities are action=0, uncertain=1, information=2.
+Devuelve ids de hilo estables y los mensajes ordenados por id. Los duplicados idénticos se colapsan; los registros en conflicto con el mismo id lanzan ValueError. Las categorías de regla son action e information; las categorías sin coincidencia o en conflicto pasan a uncertain. Cada coincidencia contiene category, quote, start y end, con text[start:end] igual a quote. Las prioridades son action=0, uncertain=1, information=2.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén funcionando las etapas anteriores. Implementa estas funciones en tu espacio de trabajo del aprendiz y deja la solución de referencia cerrada mientras trabajas el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Represent thread connections independently from display order. Check phrase boundaries so please does not match displeased. Find spans in the original body with case-insensitive matching rather than searching a case-folded string whose offsets might change.
+Representa las conexiones de hilo de forma independiente del orden de presentación. Comprueba los límites de frase para que please no coincida con displeased. Encuentra los rangos en el cuerpo original con coincidencia sin distinguir mayúsculas en lugar de buscar en una cadena plegada cuyos desplazamientos podrían cambiar.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una sola vez desde la raíz del repositorio y después ejecuta las pruebas acumuladas:
 
 ```bash
 python3 scripts/project_test.py inbox-triage-desk --init my-inbox-triage-desk
 python3 scripts/project_test.py inbox-triage-desk --stage 2 --path my-inbox-triage-desk
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza de forma intencionada un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado aprobado exige que se ejecute cada prueba seleccionada; una prueba omitida no demuestra que la etapa esté completa.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Does a matching phrase prove that a request is urgent or legitimate? Why should uncertain items appear before informational items?
+¿Una frase que coincide demuestra que una solicitud es urgente o legítima? ¿Por qué los elementos uncertain deben aparecer antes que los informativos?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-An HTML review desk, triage.json, and downloadable unsent .eml drafts. The default classifier uses explicit phrase rules, not an LLM. It handles a folder of exported messages and never connects to your mailbox or sends replies. Dates, urgency and promised actions are not inferred.
+Una mesa de revisión HTML, triage.json y borradores .eml sin enviar y descargables. El clasificador por defecto usa reglas de frases explícitas, no un LLM. Procesa una carpeta de mensajes exportados y nunca se conecta a tu buzón ni envía respuestas. Las fechas, la urgencia y las acciones prometidas no se infieren.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-inbox-triage-desk
 python3 main.py --input ./fixtures --out ./inbox-output
 ```
 
-Add user-maintained sender preferences as a separate explicit ranking signal. Keep the matched phrase and rule method visible.
+Añade preferencias de remitente mantenidas por el usuario como una señal de ordenación explícita y separada. Mantén visible la frase coincidente y el método de la regla.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/email.parser.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://docs.python.org/3/library/email.parser.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas propias del proyecto se indican arriba.

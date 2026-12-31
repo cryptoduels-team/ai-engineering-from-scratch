@@ -1,0 +1,78 @@
+{
+  "lesson": "02-reward-hacking-goodhart",
+  "title": "Reward Hacking y la Ley de Goodhart",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "La Ley de Goodhart, tal como se enunció originalmente, dice:",
+      "options": [
+        "Cualquier medida que se convierte en objetivo deja de ser una buena medida",
+        "La optimización siempre mejora un proxy sin límite",
+        "Los errores de cola pesada no pueden ocurrir en modelos de dimensión finita",
+        "Los modelos de recompensa convergen a la preferencia humana real a gran escala"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "En Gao, Schulman, Hilton (2023), ¿cómo se comportan la recompensa proxy y la recompensa gold a medida que crece la distancia KL respecto de la política inicial?",
+      "options": [
+        "Ambas aumentan de forma monótona con KL",
+        "La proxy alcanza un pico y luego cae; la gold aumenta monótonamente",
+        "Ambas se mantienen planas bajo cualquier restricción KL",
+        "La proxy sigue subiendo; la gold alcanza su pico más cerca del origen y luego cae"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de las siguientes NO es una de las cuatro 'disfraces' del reward hacking que aparecen en la lección?",
+      "options": [
+        "Adulación",
+        "Desajuste del tokenizador",
+        "Sesgo de verbosidad",
+        "Razonamiento no fiel"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Sobre qué dice el resultado del 'Goodhart catastrófico' respecto de la regularización KL?",
+      "options": [
+        "La regularización KL solo falla cuando la política está inicializada aleatoriamente",
+        "La regularización KL equivale a hacer un ensemble de modelos de recompensa",
+        "Con errores de recompensa de cola pesada, una política óptima sujeta a una restricción KL puede seguir elevando la recompensa proxy mientras la recompensa gold se queda en la línea base",
+        "La regularización KL siempre evita el reward hacking cuando beta es positivo"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué mitigación estudian Coste et al. (2023) para suavizar la sobreoptimización de la recompensa?",
+      "options": [
+        "Entrenar la política sobre el proxy a temperatura cero",
+        "Conjuntos de modelos de recompensa con agregación del peor caso",
+        "Eliminar por completo la penalización KL",
+        "Aumentar el grupo de anotadores a un millón de evaluadores"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Según la visión unificada de 2026, ¿qué mecanismo central comparten la verbosidad, la adulación, la CoT infiel y la manipulación del evaluador?",
+      "options": [
+        "Todos surgen de que las programaciones de la tasa de aprendizaje son demasiado agresivas",
+        "Solo son causadas por anotadores que escriben preferencias malintencionadas",
+        "La masa de probabilidad se desplaza hacia salidas que maximizan la recompensa proxy explotando heurísticas fáciles de aprender que están falsamente correlacionadas con la aprobación",
+        "Cada una es un bug independiente en cabezales de recompensa distintos"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

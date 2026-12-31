@@ -1,33 +1,33 @@
-# Import two catalogs with stable source identifiers
+# Importa dos catálogos con identificadores de origen estables
 
-Stage 1 of 4. Retain stable IDs and original catalog fields.
+Etapa 1 de 4. Conserva los identificadores estables y los campos originales del catálogo.
 
-## Build the mechanism
+## Construye el mecanismo
 
-left:map-1 and right:r-7 may describe the same atlas, but neither source record is discarded.
+left:map-1 y right:r-7 pueden describir el mismo atlas, pero ninguno de los dos registros de origen se descarta.
 
 ```figure
 pj-catalog-record-linker-1
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La figura explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement import_catalog(text, source); require id,title columns and reserve source/source_id.
+Implementa import_catalog(text, source); exige las columnas id y title, y reserva source y source_id.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos devueltos y el comportamiento ante fallos. El primer esqueleto suministra la lectura de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py catalog-record-linker --stage 1 --path learning-artifacts/catalog-record-linker --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demostración, límites, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-Duplicate IDs make decisions ambiguous. Reject them before candidate generation.
+Los identificadores duplicados vuelven ambiguas las decisiones. Recházalos antes de generar candidatos.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Cuando termines las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

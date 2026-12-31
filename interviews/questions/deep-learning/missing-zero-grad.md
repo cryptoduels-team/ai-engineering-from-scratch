@@ -16,7 +16,7 @@ related: [deep-learning/overfit-one-batch-first, deep-learning/weight-matrix-row
 updated: 2026-11-03
 ---
 
-Este loop entrena una red pequeña con SGD simple a una learning rate pequeña sobre un batch fijo.
+Este loop entrena una red pequeña con SGD simple a una learning rate pequeña sobre un lote fijo.
 
 ```python
 for step in range(50):
@@ -26,11 +26,11 @@ for step in range(50):
     optimizer.step()
 ```
 
-La loss baja durante unos pasos y luego oscila hacia arriba y hacia abajo. Lee el loop, nombra el bug, explica el mecanismo, y di dónde va la corrección.
+La pérdida baja durante unos pasos y luego oscila hacia arriba y hacia abajo. Lee el bucle, nombra el bug, explica el mecanismo, y di dónde va la corrección.
 
 ## Respuesta corta
 
-El loop nunca pone los gradientes en cero, así que cada llamada de backward suma el gradiente nuevo encima de todos los anteriores. El paso aplica una suma creciente, que actúa como una learning rate que sube en cada paso, y la loss oscila. Agrega la llamada zero_grad del optimizador antes del backward, que es donde el loop correcto de la lección lo pone.
+El bucle nunca pone los gradientes en cero, así que cada llamada de backward suma el gradiente nuevo encima de todos los anteriores. El paso aplica una suma creciente, que actúa como una tasa de aprendizaje que sube en cada paso, y la pérdida oscila. Agrega la llamada zero_grad del optimizador antes del backward, que es donde el bucle correcto de la lección lo pone.
 
 ## Respuesta completa
 
@@ -44,27 +44,27 @@ El almacenamiento de gradientes es un acumulador por diseño. Un parámetro usad
 zero_grad, forward, loss, backward, (clip), step, (schedule)
 ```
 
-La lección de debugging lista un zero_grad olvidado primero entre los bugs que más horas desperdician, con este síntoma: los gradientes se acumulan a través de los batches y la loss oscila. Su demo reproduce el loop exacto de arriba y lo reporta. La lección de optimizers agrega la regla de orden para las dos llamadas finales: el scheduler hace step después del optimizador, y cambiarlos de lugar es un bug sutil.
+La lección de debugging lista un zero_grad olvidado primero entre los bugs que más horas desperdician, con este síntoma: los gradientes se acumulan a través de los lotes y la pérdida oscila. Su demo reproduce el bucle exacto de arriba y lo reporta. La lección de optimizers agrega la regla de orden para las dos llamadas finales: el planificador hace step después del optimizador, y cambiarlos de lugar es un bug sutil.
 
-### Cómo verlo en los logs
+### Cómo verlo en los registros
 
-Sobre un batch fijo la norma del gradiente debería caer o mantenerse a medida que cae la loss. Con este bug crece paso tras paso mientras la loss primero mejora y luego oscila con amplitud creciente. El test de overfit a un batch, al que se parece este loop, fallaría en alcanzar una loss cercana a cero.
+Sobre un lote fijo la norma del gradiente debería caer o mantenerse a medida que cae la pérdida. Con este bug crece paso tras paso mientras la pérdida primero mejora y luego oscila con amplitud creciente. El test de overfit a un lote, al que se parece este loop, fallaría en alcanzar una pérdida cercana a cero.
 
 ### Cuándo la acumulación es a propósito
 
-La acumulación de gradientes a través de varios batches pequeños emula un batch grande: corre backward en cada micro batch sin poner en cero, luego da un paso y un zero_grad para el grupo, con la loss escalada por el tamaño del grupo. Eso es un ejercicio en la lección del framework. La diferencia con el bug es el paso único por grupo y la división.
+La acumulación de gradientes a través de varios batches pequeños emula un lote grande: corre backward en cada micro batch sin poner en cero, luego da un paso y un zero_grad para el grupo, con la pérdida escalada por el tamaño del grupo. Eso es un ejercicio en la lección del framework. La diferencia con el bug es el paso único por grupo y la división.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué los frameworks acumulan gradientes en vez de sobrescribirlos? Expected: un parámetro usado en varios lugares suma sus contribuciones, y la acumulación a través de micro batches emula un batch más grande; el reset queda a cargo del caller.
-- **Nivel 3:** ¿Dónde van el clipping y el schedule en el orden? Expected: zero_grad, forward, loss, backward, clip, step, schedule; el scheduler hace step después del optimizador.
-- **Nivel 4:** ¿Cómo detectarías este bug desde los logs sin leer el código? Expected: la norma del gradiente crece paso tras paso en un batch fijo donde debería encogerse o mantenerse, y la loss oscila con amplitud creciente.
-- **Nivel 4:** ¿Cuándo es correcto omitir zero_grad en algunos pasos? Expected: acumulación deliberada sobre varios micro batches, con un paso y un zero_grad después del grupo y la loss escalada por el tamaño del grupo.
+- **Nivel 3:** ¿Por qué los frameworks acumulan gradientes en vez de sobrescribirlos? Esperado: un parámetro usado en varios lugares suma sus contribuciones, y la acumulación a través de micro batches emula un lote más grande; el reset queda a cargo de quien hace la llamada.
+- **Nivel 3:** ¿Dónde van el clipping y el schedule en el orden? Esperado: zero_grad, forward, loss, backward, clip, step, schedule; el planificador hace step después del optimizador.
+- **Nivel 4:** ¿Cómo detectarías este bug desde los registros sin leer el código? Esperado: la norma del gradiente crece paso tras paso en un lote fijo donde debería encogerse o mantenerse, y la pérdida oscila con amplitud creciente.
+- **Nivel 4:** ¿Cuándo es correcto omitir zero_grad en algunos pasos? Esperado: acumulación deliberada sobre varios micro batches, con un paso y un zero_grad después del grupo y la pérdida escalada por el tamaño del grupo.
 
 ## Respuestas equivocadas
 
 - "La learning rate es demasiado alta." La rate es pequeña; lo que crece es el gradiente acumulado.
-- "Resetea los gradientes solo cada varios pasos para suavizarlos." Eso es acumulación sin la división; el tamaño de paso escala con el tamaño del grupo y la loss oscila.
+- "Resetea los gradientes solo cada varios pasos para suavizarlos." Eso es acumulación sin la división; el tamaño de paso escala con el tamaño del grupo y la pérdida oscila.
 - "Desconecta la loss cada paso para detener la acumulación." Desconectar detiene el grafo, no los gradientes almacenados; los buffers de gradiente aún sostienen la suma.
 
 ## Enseñado en

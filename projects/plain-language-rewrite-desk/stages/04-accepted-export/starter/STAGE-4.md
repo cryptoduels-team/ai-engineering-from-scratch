@@ -1,3 +1,3 @@
-# Export accepted revisions and a change record
+# Exporta las revisiones aceptadas y un registro de cambios
 
-Keep the main.ts implementation from the previous stage. Add the functions documented in ../stages/04-accepted-export/docs/en.md from the repository. The initial workspace already declares every public signature.
+Mantén la implementación de main.ts de la etapa anterior. Añade las funciones documentadas en ../stages/04-accepted-export/docs/en.md del repositorio. El espacio de trabajo inicial ya declara todas las firmas públicas.

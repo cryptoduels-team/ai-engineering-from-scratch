@@ -1,6 +1,6 @@
-# Public API
+# API pública
 
-All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated otherwise. CLI failures exit nonzero; source inputs are preserved.
+Todas las funciones viven en `main.py`. Las entradas inválidas lanzan `ValueError` salvo que se indique otra cosa. Los fallos de la CLI salen con código distinto de cero; las entradas fuente se conservan.
 
 ### `profile`
 
@@ -8,7 +8,7 @@ All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated
 def profile(text):
 ```
 
-Parse CSV text into {columns, rows, profile}; profile maps each column to {missing, unique}. Reject empty/duplicate headers and ragged rows. Preserve cells exactly.
+Analiza texto CSV y devuelve `{columns, rows, profile}`; `profile` asocia cada columna con `{missing, unique}`. Rechaza encabezados vacíos o duplicados y filas con distinto número de columnas. Conserva las celdas exactamente.
 
 ### `propose`
 
@@ -16,7 +16,7 @@ Parse CSV text into {columns, rows, profile}; profile maps each column to {missi
 def propose(table, aliases=None, date_columns=None):
 ```
 
-Return schema_version=1 recipe with ordered trim, alias, date rules. aliases maps column to exact trimmed spelling->canonical spelling. Dates accept ISO or unambiguous DD/MM/YYYY; ambiguous dates await review.
+Devuelve una receta con `schema_version=1` y reglas ordenadas de trim, alias y fecha. `aliases` asocia cada columna con un mapeo de ortografía recortada exacta a ortografía canónica. Las fechas aceptan ISO o DD/MM/YYYY sin ambigüedad; las fechas ambiguas quedan pendientes de revisión.
 
 ### `preview`
 
@@ -24,7 +24,7 @@ Return schema_version=1 recipe with ordered trim, alias, date rules. aliases map
 def preview(table, recipe):
 ```
 
-Return {rows,changes,pending,fingerprint}; row numbers are CSV data rows starting at 1. Changes name row,column,before,after; ambiguous/invalid dates remain unchanged and appear in pending. Never mutate input.
+Devuelve `{rows,changes,pending,fingerprint}`; los números de fila son filas de datos CSV que empiezan en 1. `changes` nombra `row,column,before,after`; las fechas ambiguas o inválidas permanecen sin cambios y aparecen en `pending`. Nunca modifica la entrada.
 
 ### `repair`
 
@@ -32,8 +32,8 @@ Return {rows,changes,pending,fingerprint}; row numbers are CSV data rows startin
 def repair(table, recipe, decisions=None):
 ```
 
-Return {csv,recipe,changes,pending,fingerprint}. Optional {fingerprint,cells:[{row,column,value}]} resolves pending cells only, rejecting stale fingerprints, duplicate edits and non-ISO replacement dates. Unresolved cells stay original.
+Devuelve `{csv,recipe,changes,pending,fingerprint}`. El parámetro opcional `{fingerprint,cells:[{row,column,value}]}` resuelve solo las celdas pendientes y rechaza huellas obsoletas, ediciones duplicadas y fechas de reemplazo que no sean ISO. Las celdas sin resolver conservan su valor original.
 
-## Files and integration
+## Archivos e integración
 
-The JSON input contains csv text, aliases and date_columns. Outputs are cleaned.csv, recipe.json, receipt.json and review.html. Download decisions.json from the HTML, add {row,column,value} entries to cells, and run the same command with --decisions decisions.json. Replay the exported recipe on another compatible table with --recipe recipe.json. Read cleaned.csv with csv.DictReader as the downstream consumer.
+La entrada JSON contiene el texto csv, los alias y las `date_columns`. Las salidas son cleaned.csv, recipe.json, receipt.json y review.html. Descarga decisions.json desde el HTML, agrega entradas `{row,column,value}` en `cells` y ejecuta el mismo comando con `--decisions decisions.json`. Repite la receta exportada sobre otra tabla compatible con `--recipe recipe.json`. Lee cleaned.csv con `csv.DictReader` como consumidor posterior.

@@ -16,11 +16,11 @@ related: [system-design/batch-vs-online-serving-choice, system-design/drift-moni
 updated: 2026-11-03
 ---
 
-Un servicio de pagos debe aprobar, revisar o bloquear cada pago dentro de 100 ms, a 400 solicitudes por segundo en el pico. Las etiquetas de fraude llegan como chargebacks semanas después. Diseña el sistema: la tarea, el modo de serving y su dimensionamiento, el plan de datos y etiquetas, el rollout, los defaults de falla, y las dos cosas que lo romperán en silencio después del lanzamiento.
+Un servicio de pagos debe aprobar, revisar o bloquear cada pago dentro de 100 ms, a 400 solicitudes por segundo en el pico. Las etiquetas de fraude llegan como chargebacks semanas después. Diseña el sistema: la tarea, el modo de serving y su dimensionamiento, el plan de datos y etiquetas, el rollout, los valores predeterminados de falla, y las dos cosas que lo romperán en silencio después del lanzamiento.
 
 ## Respuesta corta
 
-La tarea es clasificación binaria de probabilidad de fraude con dos umbrales que parten el puntaje en aprobar, revisar y bloquear, servida online porque la decisión necesita los datos de la solicitud. A 400 solicitudes por segundo y 50 ms por solicitud hay unas 20 solicitudes en vuelo en cualquier momento, así que el servicio es pequeño, y el presupuesto deja espacio para un fetch de features más el modelo. Las etiquetas de chargeback llegan semanas después del pago, así que el entrenamiento usa un split temporal y features que existen en tiempo de pago, y el rollout va shadow, luego canary en una pequeña parte, con la regla heurística como default en timeout. Las dos fallas silenciosas son el feedback loop, donde los pagos bloqueados nunca reciben etiqueta, y el concept drift, donde el mismo carrito cambia su riesgo de fraude y solo los monitores de outcomes lo ven.
+La tarea es clasificación binaria de probabilidad de fraude con dos umbrales que parten el puntaje en aprobar, revisar y bloquear, servida online porque la decisión necesita los datos de la solicitud. A 400 solicitudes por segundo y 50 ms por solicitud hay unas 20 solicitudes en vuelo en cualquier momento, así que el servicio es pequeño, y el presupuesto deja espacio para un fetch de características más el modelo. Las etiquetas de chargeback llegan semanas después del pago, así que el entrenamiento usa un split temporal y features que existen en tiempo de pago, y el rollout va shadow, luego canary en una pequeña parte, con la regla heurística como valor predeterminado en tiempo de espera. Las dos fallas silenciosas son el feedback loop, donde los pagos bloqueados nunca reciben etiqueta, y el concept drift, donde el mismo carrito cambia su riesgo de fraude y solo los monitores de outcomes lo ven.
 
 ## Respuesta completa
 
@@ -48,14 +48,14 @@ Shadow: puntúa pagos live y registra, nunca actúa; compara latencia, tasa de e
 ### Defaults de falla
 
 - El modelo hace timeout: aplica la línea base heurística que el equipo ya usa.
-- Falta una feature o está fuera de rango: usa su default documentado y registrándolo.
+- Falta una característica o está fuera de rango: usa su default documentado y registrándolo.
 - Una tarjeta nueva sin historial: la regla o el promedio de la población.
 - La distribución de puntajes se mueve de repente: pausa los bloqueos automáticos y pagina a una persona.
 
 ### Las dos fallas silenciosas
 
 1. El feedback loop. Un pago bloqueado nunca recibe un chargeback, así que el modelo reentrenado ve menos ejemplos de fraude de la región que bloquea y lentamente aprende que esa región es segura. Da una pequeña parte aleatoria de pagos una decisión de no bloqueo y registra el puntaje y la acción con cada fila, para que el entrenamiento posterior separe datos influenciados de limpios.
-2. Concept drift. Los fraudeadores cambian tácticas, y pagos que eran seguros empiezan a hacer chargeback. Los inputs se ven iguales, así que los monitores de entrada se quedan tranquilos; solo el monitor de outcomes lo ve, y solo después del retraso de etiqueta. El drift de prior, como la tasa de fraude duplicándose durante un ataque, aparece antes en el monitor de predicción como una tasa de positivos en movimiento.
+2. Concept drift. Los fraudeadores cambian tácticas, y pagos que eran seguros empiezan a hacer chargeback. Las entradas se ven iguales, así que los monitores de entrada se quedan tranquilos; solo el monitor de outcomes lo ve, y solo después del retraso de etiqueta. El drift de prior, como la tasa de fraude duplicándose durante un ataque, aparece antes en el monitor de predicción como una tasa de positivos en movimiento.
 
 ### Monitoreo
 
@@ -72,7 +72,7 @@ Salud del sistema al instante, entradas y predicciones al instante, outcomes uni
 
 - "Precalcula puntajes de fraude cada noche para cada tarjeta." El pago no existía anoche; la decisión necesita datos en tiempo de solicitud.
 - "Reentrena semanalmente con todos los pagos bloqueados y aprobados." Los pagos bloqueados no tienen outcome, así que el conjunto de entrenamiento deriva hacia las propias decisiones del modelo.
-- "Vigila el drift de features y verás cambiar a los fraudeadores." El concept drift deja los inputs sin cambios; solo los outcomes lo muestran.
+- "Vigila el drift de features y verás cambiar a los fraudeadores." El concept drift deja las entradas sin cambios; solo los outcomes lo muestran.
 
 ## Enseñado en
 

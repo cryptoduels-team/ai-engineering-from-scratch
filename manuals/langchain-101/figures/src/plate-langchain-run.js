@@ -198,7 +198,7 @@ module.exports = figure('plate-langchain-run', {
   f.beat(4);
   line([m0[0] + 9, m0[1] - 2], [mu[0] + 9, mu[1] + 3], 'model');
   f.step(m0[0] + 26, 252, 4, { hue: 'plum' });
-  f.text(m0[0] + 40, 256, 'call 2', { size: 11, hue: 'plum', knock: true });
+  f.text(m0[0] + 40, 256, 'llamada 2', { size: 11, hue: 'plum', knock: true });
 
   f.beat(5);
   f.isoFlow(D, [[154, 0, 10], [206, -16, 10]], { style: 'write' });
@@ -215,5 +215,5 @@ module.exports = figure('plate-langchain-run', {
   f.isoFlow(U, [[150, -40, 6], [140, -200, 6]], { style: 'effect' });
   const seven = U.P(145, -120, 0);
   f.step(seven[0] - 24, seven[1] - 12, 7, { hue: 'olive' });
-  f.text(seven[0] - 38, seven[1] - 8, `${posts} runs, tracing activo`, { size: 11, hue: 'olive', anchor: 'end', knock: true });
+  f.text(seven[0] - 38, seven[1] - 8, `${posts} ejecuciones, tracing activo`, { size: 11, hue: 'olive', anchor: 'end', knock: true });
 });

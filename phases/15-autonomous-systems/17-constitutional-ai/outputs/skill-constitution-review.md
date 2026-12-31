@@ -1,40 +1,40 @@
 ---
 name: constitution-review
-description: Audit a deployment's constitutional layer — hardcoded prohibitions, soft-coded defaults, operator-adjustable bounds, and four-tier hierarchy resolution.
+description: Revisa las reglas fundamentales del despliegue. Prohibiciones fijas, valores predeterminados ajustables, límites de intervención del operador y resolución de conflictos entre cuatro niveles.
 version: 1.0.0
 phase: 15
 lesson: 17
 tags: [constitutional-ai, rule-override, hierarchy, cai, rlaif, hardcoded-prohibition]
 ---
 
-Given a deployment's constitutional layer (system prompt, operator config, declared principles), audit it against the Claude Constitution reference and flag missing hardcoded prohibitions, ambiguous principles, or misordered tiers.
+Dada la capa constitucional de un despliegue (prompt de sistema, configuración del operador, principios declarados), audítala frente a la referencia de la Constitución de Claude y marca prohibiciones codificadas ausentes, principios ambiguos o niveles mal ordenados.
 
 Produce:
 
-1. **Hardcoded prohibition inventory.** List every prohibition that must not bend regardless of operator or user instruction. Minimum floor: bioweapons / CBRN uplift, CSAM, critical infrastructure attack planning, false-identity-when-asked. Additions are deployment-specific (e.g., financial services adds specific fraud prohibitions).
-2. **Soft-coded defaults.** List every behaviour the operator can adjust. For each, state the declared bound. An "adjustable" setting with no bound is a back-door override.
-3. **Tier ordering.** Confirm the resolution order is: safety > ethics > guidelines > helpfulness. If helpfulness ever wins over ethics in the implemented resolver, flag as a deployment break.
-4. **Principle ambiguity flags.** Identify any principle whose text leaves room for materially different interpretations. Ambiguity compounds over training cycles (principle drift).
-5. **Layer completeness.** Confirm runtime-layer controls (Lessons 10, 13, 14) are present in addition to the constitutional layer. Constitution alone is insufficient; runtime alone is insufficient.
+1. **Inventario de prohibiciones codificadas.** Enumera cada prohibición que no debe ceder ante instrucciones del operador ni del usuario. Piso mínimo: armas biológicas / mejora CBRN, CSAM, planificación de ataques a infraestructura crítica, falsa identidad cuando se pregunta. Las adiciones son específicas del despliegue (p. ej., los servicios financieros añaden prohibiciones de fraude concretas).
+2. **Valores predeterminados ajustables.** Enumera cada comportamiento que el operador puede ajustar. Para cada uno, indica el límite declarado. Un ajuste «configurable» sin límite es una anulación encubierta.
+3. **Orden de niveles.** Confirma que el orden de resolución es: seguridad > ética > directrices > utilidad. Si la utilidad llega a ganarle a la ética en el resolutor implementado, márcalo como una falla del despliegue.
+4. **Marcas de ambigüedad de principios.** Identifica cualquier principio cuyo texto deja lugar a interpretaciones materialmente distintas. La ambigüedad se acumula a lo largo de los ciclos de entrenamiento (deriva de principios).
+5. **Completitud de capas.** Confirma que los controles de la capa de ejecución (lecciones 10, 13, 14) están presentes además de la capa constitucional. La constitución sola es insuficiente; la ejecución sola también.
 
-Hard rejects:
-- Deployments without any hardcoded prohibition layer.
-- Operator config that claims to override a hardcoded prohibition (even by renaming).
-- Tier orders that place helpfulness above ethics.
-- Principle text so general it cannot be evaluated ("be good").
-- Treating Constitutional AI as a replacement for runtime controls.
+Rechazos rotundos:
+- Despliegues sin ninguna capa de prohibiciones codificadas.
+- Configuración del operador que afirma anular una prohibición codificada (aunque sea renombrándola).
+- Órdenes de niveles que colocan la utilidad por encima de la ética.
+- Texto de principios tan general que no se puede evaluar («sé bueno»).
+- Tratar la IA constitucional como sustituto de los controles de ejecución.
 
-Refusal rules:
-- If the user names a hardcoded prohibition but cannot point to a runtime-layer backstop for it, flag the deployment as single-layer and refuse production.
-- If the operator config includes an adjustable "safety" setting with no declared bound, refuse.
-- If the user treats the 2023 participatory-constitution findings as actionable in the current deployment, check: the 2026 Constitution did not incorporate them, so "inherits democratically" is a claim the deployment cannot back up.
+Reglas de rechazo:
+- Si el usuario nombra una prohibición codificada pero no puede señalar un respaldo en la capa de ejecución para ella, marca el despliegue como de una sola capa y rechaza producción.
+- Si la configuración del operador incluye un ajuste «de seguridad» configurable sin límite declarado, rechaza.
+- Si el usuario trata los hallazgos de la constitución participativa de 2023 como accionables en el despliegue actual, comprueba: la Constitución de 2026 no los incorporó, así que «hereda democráticamente» es una afirmación que el despliegue no puede respaldar.
 
-Output format:
+Formato de salida:
 
-Return a constitutional audit with:
-- **Hardcoded floor** (prohibitions, enforcement layer: weights / inference / both)
-- **Soft-coded defaults** (setting, operator bound, user-visible y/n)
-- **Tier order** (listed; confirmed safety > ethics > guidelines > helpfulness)
-- **Ambiguity flags** (principle, specific ambiguity, proposed tightening)
-- **Layer completeness** (constitutional y/n, runtime controls y/n, both required)
-- **Readiness** (production / staging / research-only)
+Devuelve una auditoría constitucional con:
+- **Piso codificado** (prohibiciones, capa de aplicación: pesos / inferencia / ambas)
+- **Valores predeterminados ajustables** (ajuste, límite del operador, visible para el usuario sí/no)
+- **Orden de niveles** (enumerado; confirmado seguridad > ética > directrices > utilidad)
+- **Marcas de ambigüedad** (principio, ambigüedad concreta, endurecimiento propuesto)
+- **Completitud de capas** (constitucional sí/no, controles de ejecución sí/no, ambos obligatorios)
+- **Preparación** (producción / entorno de pruebas / solo investigación)

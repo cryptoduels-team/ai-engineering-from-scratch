@@ -4,7 +4,7 @@
 
 En una GPU, el entrenador y el motor se turnan, y la actualización de pesos es una copia dentro de la GPU. En muchas GPU tienes una elección. Mantén ambos lados en las mismas GPU, o dale a cada lado sus propias GPU y envía los pesos entre ellas.
 
-Al terminar esta sección puedes elegir un placement y un método de transferencia de pesos para un run en muchas GPU.
+Al terminar esta sección puedes elegir un placement y un método de transferencia de pesos para una ejecución en muchas GPU.
 
 No podemos medir esto en nuestro único GB10. Esta página viene del código fuente y la documentación de Miles.
 
@@ -50,7 +50,7 @@ Solo Megatron tiene: entrenamiento fully async con `--colocate`, tolerancia a fa
 
 **torch_dist:** el formato de checkpoint de Megatron. No depende del layout de paralelismo, así que puedes cambiar el layout después sin una nueva conversión.
 
-Convierte un modelo una vez antes del primer run de Megatron. Las flags de arquitectura vienen del archivo de modelo de Miles para ese modelo, aquí `qwen3-4B`:
+Convierte un modelo una vez antes de la primera ejecución de Megatron. Las flags de arquitectura vienen del archivo de modelo de Miles para ese modelo, aquí `qwen3-4B`:
 
 ```bash
 cd /root/miles
@@ -58,9 +58,9 @@ MODEL_ARGS=$(python3 miles/utils/external_utils/model_args_utils.py qwen3-4B)
 PYTHONPATH=/root/Megatron-LM python3 tools/convert_hf_to_torch_dist.py $MODEL_ARGS --hf-checkpoint /root/lab/models/Qwen3-4B --save /root/lab/models/Qwen3-4B_torch_dist
 ```
 
-Ejecuta estas líneas dentro del contenedor, con la carpeta de laboratorio montada como en [la sección 1.1](#s-run-grpo-on-one-gpu). Nuestro lanzador construye solo un run FSDP. Para Megatron, empieza desde un lanzador de Miles para tu modelo, en la carpeta `scripts` del código fuente de Miles. No hemos ejecutado los entrenadores Megatron ni torchtitan en nuestro GB10. Solo ejecutamos la conversión a `torch_dist` para Qwen3-0.6B, y escribió la carpeta del checkpoint.
+Ejecuta estas líneas dentro del contenedor, con la carpeta de laboratorio montada como en [la sección 1.1](#s-run-grpo-on-one-gpu). Nuestro lanzador construye sola una ejecución FSDP. Para Megatron, empieza desde un lanzador de Miles para tu modelo, en la carpeta `scripts` del código fuente de Miles. No hemos ejecutado los entrenadores Megatron ni torchtitan en nuestro GB10. Solo ejecutamos la conversión a `torch_dist` para Qwen3-0.6B, y escribió la carpeta del checkpoint.
 
-## Inicia un run en más de un nodo
+## Inicia una ejecución en más de un nodo
 
 Todo nodo debe estar en un solo cluster de Ray antes de que Miles envíe el job. Los lanzadores de Miles lo hacen de una de dos formas:
 

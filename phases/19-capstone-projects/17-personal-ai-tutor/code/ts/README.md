@@ -1,11 +1,11 @@
-# Lesson 17 - Personal AI Tutor (TypeScript web app)
+# Lección 17 - Tutor personal con IA (aplicación web TypeScript)
 
-TypeScript half of the capstone. Python side ships the learner model and
-tutor policy; this project exposes the web-app surface: a curriculum DAG
-walker, a BKT-style learner model, and an FSRS-lite spaced-repetition
-scheduler behind two HTTP routes.
+Mitad TypeScript del capstone. El lado de Python entrega el modelo del aprendiz y
+la política del tutor; este proyecto expone la superficie de aplicación web: un
+recorredor de DAG curricular, un modelo de aprendiz de estilo BKT y un
+planificador de repetición espaciada FSRS-lite detrás de dos rutas HTTP.
 
-## Layout
+## Estructura
 
 ```text
 src/
@@ -19,7 +19,7 @@ tests/
   curriculum.test.ts  topo order, BKT update, FSRS scheduling
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install

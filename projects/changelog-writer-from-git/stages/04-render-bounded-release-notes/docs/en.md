@@ -1,56 +1,56 @@
-# Render bounded release notes
+# Genera notas de versión acotadas
 
-> commit `[x](bad)` -> escaped literal label in release notes
+> commit `[x](bad)` -> etiqueta literal escapada en las notas de versión
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 4 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
 
-## Build a release artifact from an actual repository
+## Construye un artefacto de versión a partir de un repositorio real
 
-The CLI accepts your repository path and two revisions. It resolves both names to immutable commit IDs, reads the exclusive-from to inclusive-to range and produces Markdown plus an optional JSON receipt. It never changes the checkout or publishes a release.
+La CLI acepta la ruta de tu repositorio y dos revisiones. Resuelve ambos nombres a identificadores de commit inmutables, lee el rango con el extremo inicial excluido y el final incluido, y produce Markdown más un recibo JSON opcional. Nunca modifica el checkout ni publica una versión.
 
-## Work through one case
+## Resuelve un caso
 
-Run `go run . --repo /path/to/repo --from v1.0 --to HEAD --label v1.1 --output release.md --receipt release.json`. Inspect the receipt hash and the migration section. A footer identifies what an author said must change; it does not prove that those instructions are complete.
+Ejecuta `go run . --repo /path/to/repo --from v1.0 --to HEAD --label v1.1 --output release.md --receipt release.json`. Inspecciona el hash del recibo y la sección de migración. Un pie identifica lo que quien escribe dijo que debe cambiar; no demuestra que esas instrucciones estén completas.
 
 ```figure
 pj-changelog-writer-from-git-4
 ```
 
-## Your task
+## Tu tarea
 
 ```go
 func Release(label string,commits []Commit,max int)(string,error)
 ```
 
-Implement these public signatures in your workspace. Keep invalid input separate from a budget limit or state conflict. Preserve the original evidence or input record whenever an operation fails. Tests load your workspace directly, so implementing a different function in the checked-in solution does not advance your stage.
+Implementa estas firmas públicas en tu espacio de trabajo. Mantén separada la entrada inválida de un límite de presupuesto o de un conflicto de estado. Conserva la evidencia original o el registro de entrada siempre que una operación falle. Las pruebas cargan tu espacio de trabajo directamente, así que implementar otra función en la solución versionada no hace avanzar tu etapa.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py changelog-writer-from-git --stage 4 --path /tmp/changelog-writer-from-git-work
 ```
 
-The stage checks Output, BadLabel, Limit, Escape, SectionOrder. Use the failing case to locate the invariant you violated. Passing the normal example alone does not establish the boundary behavior.
+La etapa comprueba Output, BadLabel, Limit, Escape y SectionOrder. Usa el caso que falla para localizar el invariante que incumpliste. Aprobar solo el ejemplo normal no establece el comportamiento en los límites.
 
-## Implementation hints
+## Pistas de implementación
 
-Validate the label and commit budget before rendering. Escape the description as literal Markdown, use a fixed section order and include every source hash. The provided adapter uses argument arrays, a ten-second deadline and a bounded output buffer; no shell interprets commit text.
+Valida la etiqueta y el presupuesto de commits antes de generar el texto. Escapa la descripción como Markdown literal, usa un orden de secciones fijo e incluye cada hash de origen. El adaptador suministrado usa arreglos de argumentos, un plazo de diez segundos y un búfer de salida acotado; ningún shell interpreta el texto de los commits.
 
-Start with one valid record, then add the rejection case before optimizing. Keep source data unchanged on failure so the caller can diagnose what happened. Use the smallest function that expresses the boundary; an extra framework would hide the mechanism you are learning.
+Empieza con un registro válido y luego añade el caso de rechazo antes de optimizar. Mantén los datos de origen sin cambios cuando algo falle para que quien llama pueda diagnosticar lo ocurrido. Usa la función más pequeña que exprese el límite; un framework adicional ocultaría el mecanismo que estás aprendiendo.
 
-## Check your understanding
+## Comprueba lo que entendiste
 
-Generate a release from a tiny temporary repository, then compare git status before and after. Change one source commit in a new branch and show that the export fingerprint changes. Review explicit revert references before publishing manually.
+Genera una versión desde un repositorio temporal pequeño y después compara git status antes y después. Cambia un commit de origen en una rama nueva y muestra que la huella de la exportación cambia. Revisa las referencias explícitas de reversión antes de publicar a mano.
 
-Write your prediction before running the test. If the result surprises you, trace the input through validation, state construction and output. A passing reference implementation is a comparison tool; your own workspace must pass the cumulative grader to establish completion.
+Escribe tu predicción antes de ejecutar la prueba. Si el resultado te sorprende, sigue la entrada por la validación, la construcción del estado y la salida. Una implementación de referencia que pasa es una herramienta de comparación; tu propio espacio de trabajo debe pasar el calificador acumulativo para establecer la finalización.
 
-## Use it with your own data
+## Prueba la solución con tus propios datos
 
-`--repo PATH --from REV --to REV` reads an immutable Git range. Alternatively, `--input FILE` accepts `git log --format=%H%x00%s%x00%b%x00 FROM..TO` output. Add `--output release.md --receipt release.json` for reusable artifacts. No argument means an original two-commit fixture. The supported repository profile uses SHA-1 commit IDs; SHA-256 repositories require a hash-format extension.
+`--repo PATH --from REV --to REV` lee un rango inmutable de Git. Como alternativa, `--input FILE` acepta la salida de `git log --format=%H%x00%s%x00%b%x00 FROM..TO`. Añade `--output release.md --receipt release.json` para obtener artefactos reutilizables. Sin argumentos se usa un fixture original de dos commits. El perfil de repositorio admitido usa identificadores de commit SHA-1; los repositorios SHA-256 requieren una extensión de formato de hash.
 
-## Sources
+## Fuentes
 
-[Git pretty formats](https://git-scm.com/docs/pretty-formats).
+[Formatos de impresión de Git](https://git-scm.com/docs/pretty-formats).

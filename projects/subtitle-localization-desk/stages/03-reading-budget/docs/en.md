@@ -1,33 +1,33 @@
-# Review cue length, terminology and meaning
+# Revisa la longitud, la terminología y el significado de las entradas
 
-Stage 3 of 4. Calculate reading pressure without shifting timestamps.
+Etapa 3 de 4. Calcula la carga de lectura sin mover las marcas de tiempo.
 
-## Build the mechanism
+## Construye el mecanismo
 
-A 3-second cue at 12 characters per second has a 36-character non-whitespace budget. A longer caption is flagged for revision.
+Una entrada de 3 segundos a 12 caracteres por segundo tiene un presupuesto de 36 caracteres sin espacios. Un subtítulo más largo se marca para revisión.
 
 ```figure
 pj-subtitle-localization-desk-3
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; la evaluación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement inspect(proposals,cps=17), stripping cue tags before counting visible non-whitespace code points.
+Implementa inspect(proposals,cps=17), eliminando las etiquetas de entrada antes de contar los puntos de código visibles sin espacios.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto suministra la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén las funciones anteriores pasando, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py subtitle-localization-desk --stage 3 --path learning-artifacts/subtitle-localization-desk --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demostración, límites, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-Code-point count is a transparent approximation, not language-specific reading speed. Glossary checks do not certify meaning.
+El recuento de puntos de código es una aproximación transparente, no una velocidad de lectura propia de cada idioma. Las comprobaciones de glosario no certifican el significado.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Sustituye la ruta de muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

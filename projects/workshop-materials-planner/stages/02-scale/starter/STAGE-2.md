@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 2: Scale consumables and shared equipment separately. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 2: escala los consumibles y el equipamiento compartido por separado. Consulta la lección de la etapa y API.md.

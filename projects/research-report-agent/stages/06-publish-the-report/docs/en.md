@@ -1,23 +1,23 @@
-# Publish the report
+# Publica el informe
 
-> A readable report and a machine-readable trace serve different readers.
+> Un informe legible y una traza legible por máquina sirven a lectores distintos.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Stage:** 6 of 7 (core)
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Python, TypeScript
+**Etapa:** 6 de 7 (core)
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Python runs the pipeline and serializes `report.json` plus `trace.json`. `viewer/render.ts` consumes the JSON and produces a self-contained `report.html`. The viewer is actual TypeScript with interfaces for sections, sentences, snippets, documents and traces. Use Node 22.18 or newer with built-in type stripping; the verified local runtime was Node 25.6.1.
+Python ejecuta el pipeline y serializa `report.json` junto con `trace.json`. `viewer/render.ts` consume el JSON y produce un `report.html` autocontenido. El visor es TypeScript de verdad, con interfaces para secciones, oraciones, fragmentos, documentos y trazas. Usa Node 22.18 o posterior con el type stripping integrado; el entorno local verificado fue Node 25.6.1.
 
 ```figure
 pj-rra-publish
 ```
 
-A JSON boundary forces the publishing contract to survive serialization. Passing a Python object directly into a template would not test that boundary. TypeScript's type annotations document the contract, while runtime validation rejects malformed files because types do not validate JSON.
+Una frontera JSON obliga al contrato de publicación a sobrevivir a la serialización. Pasar un objeto de Python directamente a una plantilla no probaría esa frontera. Las anotaciones de tipo de TypeScript documentan el contrato, mientras que la validación en tiempo de ejecución rechaza archivos mal formados porque los tipos no validan JSON.
 
-## Keep the evidence contract intact
+## Mantén intacto el contrato de evidencia
 
 ```json
 {
@@ -30,25 +30,25 @@ A JSON boundary forces the publishing contract to survive serialization. Passing
 }
 ```
 
-Every rendered citation must resolve to a snippet and a document. Verify that the original document slice equals the snippet text. Python offsets count Unicode code points; JavaScript string slices count UTF-16 units. Use `[...source.text].slice(start, end).join('')` so a preceding emoji does not shift the evidence span.
+Cada cita renderizada debe resolver a un fragmento y a un documento. Verifica que la porción del documento original sea igual al texto del fragmento. Los desplazamientos de Python cuentan puntos de código Unicode; los cortes de cadena de JavaScript cuentan unidades UTF-16. Usa `[...source.text].slice(start, end).join('')` para que un emoji anterior no desplace el rango de evidencia.
 
-Number footnotes by first appearance. Reusing `S4` in two sentences should produce two reference links and one footnote. Tooltip ids must remain unique even when the footnote is reused. Escape question text, section headings, source titles, snippets and trace details. Restrict source links to HTTP or HTTPS; HTML escaping alone does not neutralize a `javascript:` URL.
+Numera las notas al pie por orden de aparición. Reutilizar `S4` en dos oraciones debe producir dos enlaces de referencia y una nota al pie. Los ids de los tooltips deben seguir siendo únicos aunque se reutilice la nota al pie. Escapa el texto de la pregunta, los encabezados de sección, los títulos de las fuentes, los fragmentos y los detalles de la traza. Restringe los enlaces de origen a HTTP o HTTPS; escapar HTML por sí solo no neutraliza una URL `javascript:`.
 
-## Make the artifact usable
+## Haz que el artefacto sea utilizable
 
-A citation reveals its exact source sentence on hover or keyboard focus. Clicking it jumps to the numbered note. Native `<details>` exposes the run trace without requiring a client framework or JavaScript. The page honors light and dark color preferences and fits a phone viewport.
+Una cita muestra su oración de origen exacta al pasar el cursor o al enfocarla con el teclado. Al hacer clic salta a la nota numerada. El `<details>` nativo expone la traza de la ejecución sin necesidad de un framework de cliente ni de JavaScript. La página respeta las preferencias de color claro y oscuro y se adapta a la ventana de un teléfono.
 
-The report still works as a local file. Its interaction uses HTML and CSS, so there is no network service or package installation required to read it.
+El informe sigue funcionando como archivo local. Su interacción usa HTML y CSS, así que no hace falta ningún servicio de red ni instalar paquetes para leerlo.
 
-## Trace the pipeline
+## Traza el pipeline
 
-Run and charge these steps in order: `index`, `plan`, `gather`, `write`, `verify`. Each record contains a name, elapsed milliseconds and structured details. Preserve `run_id`, `question`, `started_at`, `counts`, `budget` and `terminal_state` in the trace.
+Ejecuta y cobra estos pasos en orden: `index`, `plan`, `gather`, `write`, `verify`. Cada registro contiene un nombre, milisegundos transcurridos y detalles estructurados. Conserva `run_id`, `question`, `started_at`, `counts`, `budget` y `terminal_state` en la traza.
 
-A budget exhaustion appends `budget_exceeded`, produces state `failed`, and renders the evidence collected so far. Distinguish a useful failed artifact from a renderer crash. Empty reports are valid when a run could not collect supported claims.
+Agotar el presupuesto añade `budget_exceeded`, produce el estado `failed` y renderiza la evidencia reunida hasta ese momento. Distingue un artefacto fallido útil de un fallo del renderizador. Los informes vacíos son válidos cuando una ejecución no pudo reunir afirmaciones respaldadas.
 
-## Your task
+## Tu tarea
 
-Complete the pipeline, Python payload serializer and process adapter, plus the typed renderer. `run_pipeline` returns `(report, trace, html)` and writes all three files when an output directory is supplied.
+Completa el pipeline, el serializador de carga de Python y el adaptador de proceso, además del renderizador tipado. `run_pipeline` devuelve `(report, trace, html)` y escribe los tres archivos cuando se indica un directorio de salida.
 
 ```bash
 python3 scripts/project_test.py research-report-agent --stage 6 --path my-report-agent
@@ -59,25 +59,25 @@ node my-report-agent/viewer/render.ts out/report.json out/report.html
 open out/report.html
 ```
 
-## What you should see
+## Resultado esperado
 
-The reference command produces state `completed`, 4 sections and 10 sentences with 0 dropped. The directory contains `report.json`, `report.html` and `trace.json`. Hover or focus `[1]` to see an exact quote, then open the run trace to inspect all five steps. Timings and run ids differ between executions.
+El comando de referencia produce el estado `completed`, 4 secciones y 10 oraciones con 0 descartadas. El directorio contiene `report.json`, `report.html` y `trace.json`. Pasa el cursor o enfoca `[1]` para ver una cita exacta, y luego abre la traza de la ejecución para inspeccionar los cinco pasos. Los tiempos y los ids de ejecución varían entre ejecuciones.
 
-Stage 6 has 7 Node tests and 7 Python integration tests. They check Unicode offsets, escaping, unsafe URLs, duplicate citations, dangling evidence and a tiny-budget failure.
+La etapa 6 tiene 7 pruebas de Node y 7 pruebas de integración de Python. Comprueban los desplazamientos Unicode, el escapado, las URL inseguras, las citas duplicadas, la evidencia colgante y un fallo por presupuesto mínimo.
 
-## Check yourself
+## Comprueba tu razonamiento
 
-Why must JSON receive runtime validation even when the renderer is typed? Why do the Python and JavaScript offsets disagree after an emoji? What would an engineer need from the trace when a report has no sections?
+¿Por qué JSON debe recibir validación en tiempo de ejecución aunque el renderizador esté tipado? ¿Por qué los desplazamientos de Python y de JavaScript discrepan después de un emoji? ¿Qué necesitaría un ingeniero de la traza cuando un informe no tiene secciones?
 
-## Going further
+## Para ir más lejos
 
-Add a print stylesheet with page-aware footnotes, or render dropped claims in a separate review section. Keep unsupported claims visibly distinct from published evidence.
+Añade una hoja de estilos de impresión con notas al pie conscientes de la página, o renderiza las afirmaciones descartadas en una sección de revisión aparte. Mantén las afirmaciones no respaldadas visiblemente distintas de la evidencia publicada.
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Complete [stage 5](../../05-verify-every-claim/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Completa primero la [etapa 5](../../05-verify-every-claim/docs/en.md).
 
-Publish one versioned report payload for the TypeScript viewer and the separate report judge. The Orchard before/after walkthrough writes changes.json listing removed claims, added claims and changed source spans.
+Publica una carga de informe versionada para el visor TypeScript y para el juez de informes aparte. El recorrido antes/después de Orchard escribe changes.json con las afirmaciones eliminadas, las añadidas y los rangos de origen modificados.
 
 ```text
 report.json -> viewer + judge
@@ -85,18 +85,18 @@ report.json -> viewer + judge
 15-minute sentence -> added_claims
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Validate source slices again at publication. Escape text before HTML rendering; source content is data, not executable markup.
+Valida de nuevo las porciones de origen al publicar. Escapa el texto antes de renderizar HTML; el contenido de la fuente son datos, no marcado ejecutable.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py research-report-agent --stage 6 --path learning-artifacts/research-report-agent
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-How can a reviewer distinguish a changed claim from unchanged wording supported by changed evidence?
+¿Cómo puede una persona revisora distinguir una afirmación cambiada de una redacción sin cambios respaldada por evidencia cambiada?

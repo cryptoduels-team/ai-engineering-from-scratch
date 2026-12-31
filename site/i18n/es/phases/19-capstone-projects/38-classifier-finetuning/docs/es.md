@@ -1,11 +1,11 @@
-# Lección capstone 38: ajuste fino de un clasificador mediante sustitución de la cabeza
+# Proyecto final 38: ajuste fino de un clasificador mediante sustitución de la cabeza
 
 > El primer capstone del Track B. Un modelo de lenguaje preentrenado es una pila de bloques de autoatención que termina en una cabeza de predicción de tokens. Cuando lo que quieres es spam frente a ham, la cabeza está mal, pero el cuerpo está mayormente bien. Esta lección arranca la cabeza, pega una capa lineal de dos clases sobre la representación agrupada (pooled) y entrena el clasificador de dos maneras distintas: solo la última capa, y ajuste fino completo. La evaluación es precisión, recall y F1 sobre una partición apartada. Aprendes qué te da cada estrategia y qué te cuesta.
 
-**Type:** Build
-**Languages:** Python (torch, numpy)
-**Prerequisites:** Fase 19, lecciones 30-37 (Track NLP LLM: tokenizador, tabla de embeddings, bloque de atención, cuerpo transformer, bucle de preentrenamiento, checkpointing, generación, perplejidad)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (torch, numpy)
+**Prerrequisitos:** Fase 19, lecciones 30-37 (Track NLP LLM: tokenizador, tabla de embeddings, bloque de atención, cuerpo transformer, bucle de preentrenamiento, checkpointing, generación, perplejidad)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -29,11 +29,11 @@ Esta lección construye ambos, para que puedas compararlos sobre el mismo fixtur
 
 ```mermaid
 flowchart LR
-  T[Tokens] --> E[Token + position<br/>embeddings]
-  E --> B[Transformer body<br/>N blocks]
-  B --> H1[Old: LM head<br/>vocab projection]
-  B --> H2[New: classifier head<br/>linear to 2 logits]
-  H2 --> L[Cross-entropy loss<br/>vs label]
+  T[Tokens] --> E[Embeddings de token + posición]
+  E --> B[Cuerpo transformer<br/>N bloques]
+  B --> H1[Antiguo: cabeza LM<br/>proyección de vocabulario]
+  B --> H2[Nueva: cabeza clasificadora<br/>lineal a 2 logits]
+  H2 --> L[Pérdida de entropía cruzada<br/>vs etiqueta]
 ```
 
 El modelo es una función `f_theta(tokens) -> hidden_states`. La cabeza es una función `g_phi(hidden) -> logits`. Sustituir la cabeza significa conservar `theta` y reemplazar `g_phi`. Los parámetros del cuerpo son la parte costosa. La cabeza es una única capa lineal.
@@ -59,11 +59,11 @@ Esta lección usa mean pooling con ponderación explícita por la máscara de at
 
 ```mermaid
 flowchart LR
-  H[Hidden states<br/>B x T x D] --> M[Mask out pads]
-  M --> S[Sum across T]
-  S --> N[Divide by<br/>non-pad count]
+  H[Estados ocultos<br/>B x T x D] --> M[Enmascarar los pads]
+  M --> S[Sumar sobre T]
+  S --> N[Dividir por<br/>cuenta sin pads]
   N --> P[Pooled<br/>B x D]
-  P --> C[Classifier head<br/>D x 2]
+  P --> C[Cabeza clasificadora<br/>D x 2]
 ```
 
 ## Los datos
@@ -97,15 +97,15 @@ cap-classifier-head-swap
 
 ```mermaid
 flowchart TD
-  Toks[(SMS fixture<br/>800 labelled)] --> Tok[ByteTokenizer<br/>vocab 260]
-  Tok --> DS[ClassificationDataset<br/>pad + mask]
+  Toks[(Fixture de SMS<br/>800 etiquetados)] --> Tok[ByteTokenizer<br/>vocab 260]
+  Tok --> DS[ClassificationDataset<br/>pad + máscara]
   DS --> DL[DataLoader<br/>batched]
-  DL --> M[Classifier<br/>body + mean-pool + head]
-  M --> L[Cross-entropy loss]
-  L --> O[Adam optimiser]
-  O -->|head-only| M
-  O -->|full FT| M
-  M --> E[Evaluator<br/>P / R / F1]
+  DL --> M[Clasificador<br/>cuerpo + mean-pool + cabeza]
+  M --> L[Pérdida de entropía cruzada]
+  L --> O[Optimizador Adam]
+  O -->|solo cabeza| M
+  O -->|ajuste completo| M
+  M --> E[Evaluador<br/>P / R / F1]
 ```
 
 El cuerpo es un transformer deliberadamente diminuto: vocabulario 260, oculto 64, 4 cabezas de atención, 2 bloques, secuencia máxima 32. Es lo bastante pequeño para entrenar ambos regímenes hasta la convergencia en menos de noventa segundos en CPU. No se preentrena en la lección; en su lugar, el helper `pretrain_quick` hace cinco épocas de entrenamiento LM sobre el texto del mismo fixture para darle al cuerpo un punto de partida no trivial. Esto mantiene la lección autocontenida.

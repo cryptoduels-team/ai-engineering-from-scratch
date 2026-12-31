@@ -18,7 +18,7 @@
 
 Ya calculaste los gradientes. Sabes que el peso #4,721 debe disminuir 0.003 para reducir la pérdida. Pero ¿0.003 en qué unidades? ¿Escalado por qué? ¿Y deberías moverte la misma cantidad en el paso 1 que en el paso 1,000?
 
-El descenso de gradiente básico aplica la misma tasa de aprendizaje a cada parámetro en cada paso: $w = w - \text{lr} \cdot \text{gradient}$. Esto crea tres problemas que hacen que el entrenamiento de redes neuronales sea doloroso en la práctica.
+El descenso de gradiente básico aplica la misma tasa de aprendizaje a cada parámetro en cada paso: $w = w - \text{lr} \cdot \text{gradiente}$. Esto crea tres problemas que hacen que el entrenamiento de redes neuronales sea doloroso en la práctica.
 
 Primero, la oscilación. El paisaje de la pérdida rara vez tiene forma de un cuenco liso. Se parece más a un valle largo y estrecho. El gradiente apunta a través del valle (dirección empinada), no a lo largo de él (dirección suave). El descenso de gradiente rebota de un lado a otro en la dimensión estrecha mientras apenas avanza en la útil. Ya lo has visto: la pérdida baja rápido y luego se estanca, no porque el modelo haya convergido sino porque está oscilando.
 
@@ -35,7 +35,7 @@ Adam resuelve los tres. Mantiene dos medias móviles por parámetro -- el gradie
 El optimizador más simple. Calcula el gradiente en un mini-batch y da un paso en la dirección opuesta.
 
 ```math
-w = w - \text{lr} \cdot \text{gradient}
+w = w - \text{lr} \cdot \text{gradiente}
 ```
 
 Lo de "estocástico" significa que usas un subconjunto aleatorio (un mini-batch) de los datos para estimar el gradiente, en lugar del dataset completo. Este ruido es en realidad útil -- ayuda a escapar de los mínimos locales agudos. Pero el ruido también provoca oscilación.
@@ -48,7 +48,7 @@ La analogía de la bola que rueda cuesta abajo está muy gastada, pero es precis
 
 ```math
 \begin{aligned}
-m_t &= \beta \, m_{t-1} + \text{gradient} \\
+m_t &= \beta \, m_{t-1} + \text{gradiente} \\
 w &= w - \text{lr} \cdot m_t
 \end{aligned}
 ```
@@ -65,8 +65,8 @@ El primer método de tasa de aprendizaje adaptativa por parámetro que realmente
 
 ```math
 \begin{aligned}
-s_t &= \beta \, s_{t-1} + (1 - \beta) \cdot \text{gradient}^2 \\
-w &= w - \text{lr} \cdot \frac{\text{gradient}}{\sqrt{s_t} + \epsilon}
+s_t &= \beta \, s_{t-1} + (1 - \beta) \cdot \text{gradiente}^2 \\
+w &= w - \text{lr} \cdot \frac{\text{gradiente}}{\sqrt{s_t} + \epsilon}
 \end{aligned}
 ```
 
@@ -82,12 +82,12 @@ Adam combina ambas ideas. Mantiene dos medias móviles exponenciales por paráme
 
 ```math
 \begin{aligned}
-m_t &= \beta_1 m_{t-1} + (1 - \beta_1) \cdot \text{gradient} && \text{(first moment: mean)} \\
-v_t &= \beta_2 v_{t-1} + (1 - \beta_2) \cdot \text{gradient}^2 && \text{(second moment: variance)}
+m_t &= \beta_1 m_{t-1} + (1 - \beta_1) \cdot \text{gradiente} && \text{(primer momento: media)} \\
+v_t &= \beta_2 v_{t-1} + (1 - \beta_2) \cdot \text{gradiente}^2 && \text{(segundo momento: media de cuadrados)}
 \end{aligned}
 ```
 
-La **corrección de sesgo** es el detalle clave que la mayoría de las explicaciones omiten. En el paso 1, $m_1 = (1 - \beta_1) \cdot \text{gradient}$. Con $\beta_1 = 0.9$, eso es $0.1 \cdot \text{gradient}$ -- diez veces demasiado pequeño. La media móvil todavía no se ha calentado. La corrección de sesgo lo compensa:
+La **corrección de sesgo** es el detalle clave que la mayoría de las explicaciones omiten. En el paso 1, $m_1 = (1 - \beta_1) \cdot \text{gradiente}$. Con $\beta_1 = 0.9$, eso es $0.1 \cdot \text{gradiente}$ -- diez veces demasiado pequeño. La media móvil todavía no se ha calentado. La corrección de sesgo lo compensa:
 
 ```math
 \begin{aligned}
@@ -126,17 +126,17 @@ Esto parece un detalle menor. No lo es. AdamW converge a mejores soluciones que 
 
 ```mermaid
 graph TD
-    LR["Learning Rate"] --> TooHigh["Too high (lr > 0.01)"]
-    LR --> JustRight["Just right"]
-    LR --> TooLow["Too low (lr < 0.00001)"]
+    LR["Tasa de aprendizaje"] --> TooHigh["Demasiado alta (lr > 0.01)"]
+    LR --> JustRight["Adecuada"]
+    LR --> TooLow["Demasiado baja (lr < 0.00001)"]
 
-    TooHigh --> Diverge["Loss explodes<br/>NaN weights<br/>Training crashes"]
-    JustRight --> Converge["Loss decreases steadily<br/>Reaches good minimum<br/>Generalizes well"]
-    TooLow --> Stall["Loss decreases slowly<br/>Gets stuck in suboptimal minimum<br/>Wastes compute"]
+    TooHigh --> Diverge["La pérdida explota<br/>Pesos NaN<br/>El entrenamiento colapsa"]
+    JustRight --> Converge["La pérdida disminuye de forma constante<br/>Alcanza un buen mínimo<br/>Generaliza bien"]
+    TooLow --> Stall["La pérdida disminuye lento<br/>Se atasca en un mínimo subóptimo<br/>Desperdicia cómputo"]
 
-    JustRight --> Schedule["Usually needs scheduling"]
-    Schedule --> Warmup["Warmup: ramp from 0 to max<br/>First 1-10% of training"]
-    Schedule --> Decay["Decay: reduce over time<br/>Cosine or linear"]
+    JustRight --> Schedule["Normalmente necesita una programación"]
+    Schedule --> Warmup["Warmup: sube de 0 a máximo<br/>Primeros 1-10 % del entrenamiento"]
+    Schedule --> Decay["Decaimiento: reduce con el tiempo<br/>Coseno o lineal"]
 ```
 
 Si vas a ajustar un solo hiperparámetro, ajusta la tasa de aprendizaje. Un cambio de 10x en la tasa de aprendizaje importa más que cualquier decisión de arquitectura que vayas a tomar. Valores por defecto habituales:
@@ -150,11 +150,11 @@ Si vas a ajustar un solo hiperparámetro, ajusta la tasa de aprendizaje. Un camb
 
 ```mermaid
 flowchart LR
-    subgraph "Optimization Path"
-        SGD_P["SGD<br/>Oscillates across valley<br/>Slow but finds flat minima"]
-        Mom_P["SGD + Momentum<br/>Smoother path<br/>3x faster than SGD"]
-        Adam_P["Adam<br/>Adapts per-parameter<br/>Fast convergence"]
-        AdamW_P["AdamW<br/>Adam + proper decay<br/>Best generalization"]
+    subgraph "Camino de optimización"
+        SGD_P["SGD<br/>Oscila a través del valle<br/>Lento pero encuentra mínimos planos"]
+        Mom_P["SGD + Momentum<br/>Camino más suave<br/>3 veces más rápido que SGD"]
+        Adam_P["Adam<br/>Se adapta por parámetro<br/>Convergencia rápida"]
+        AdamW_P["AdamW<br/>Adam + decaimiento adecuado<br/>Mejor generalización"]
     end
     SGD_P --> Mom_P --> Adam_P --> AdamW_P
 ```
@@ -163,13 +163,13 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Task["What are you training?"] --> Type{"Model type?"}
+    Task["¿Qué estás entrenando?"] --> Type{"¿Tipo de modelo?"}
 
     Type -->|"Transformer / LLM"| AdamW["AdamW<br/>lr=1e-4, wd=0.01-0.1"]
     Type -->|"CNN / ResNet"| SGD_M["SGD + Momentum<br/>lr=0.1, momentum=0.9"]
     Type -->|"GAN"| Adam2["Adam<br/>lr=2e-4, beta1=0.5"]
-    Type -->|"Fine-tuning"| AdamW2["AdamW<br/>lr=2e-5, wd=0.01"]
-    Type -->|"Don't know yet"| Default["Start with AdamW<br/>lr=3e-4, wd=0.01"]
+    Type -->|"Ajuste fino"| AdamW2["AdamW<br/>lr=2e-5, wd=0.01"]
+    Type -->|"Aún no lo sé"| Default["Empieza con AdamW<br/>lr=3e-4, wd=0.01"]
 ```
 
 ```figure
@@ -447,7 +447,7 @@ Esta lección produce:
 | Término | Lo que dice la gente | Lo que realmente significa |
 |------|----------------|----------------------|
 | Tasa de aprendizaje | "Tamaño del paso" | El escalar que multiplica la actualización del gradiente; el hiperparámetro con mayor impacto en el entrenamiento |
-| SGD | "Descenso de gradiente básico" | Descenso de gradiente estocástico: actualizar los pesos restando $\text{lr} \cdot \text{gradient}$, calculado en un mini-batch |
+| SGD | "Descenso de gradiente básico" | Descenso de gradiente estocástico: actualizar los pesos restando $\text{lr} \cdot \text{gradiente}$, calculado en un mini-batch |
 | Momentum | "Analogía de la bola que rueda" | Media móvil exponencial de los gradientes pasados; amortigua la oscilación y acelera las direcciones consistentes |
 | RMSProp | "Tasa de aprendizaje adaptativa" | Divide el gradiente de cada parámetro por la RMS móvil de sus gradientes recientes; equipara las tasas de aprendizaje |
 | Adam | "El optimizador por defecto" | Combina momentum (primer momento) y RMSProp (segundo momento) con corrección de sesgo para los pasos iniciales |

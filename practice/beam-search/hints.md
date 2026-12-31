@@ -1,15 +1,15 @@
-## Hint 1
+## Pista 1
 
-Mantén dos listas: `alive` y `finished`. Cada elemento es un par de una tupla de tokens y un score sin normalizar. Empieza con `alive = [((bos_id,), 0.0)]`.
+Mantén dos listas: `alive` y `finished`. Cada elemento es un par de una tupla de tokens y una puntuación sin normalizar. Empieza con `alive = [((bos_id,), 0.0)]`.
 
-## Hint 2
+## Pista 2
 
-En cada paso, construye primero cada candidato desde cada hipótesis viva. Luego ordena la lista completa una sola vez. No guardes por separado los mejores tokens de cada beam.
+En cada paso, genera todos los candidatos de cada hipótesis activa. Luego ordena la lista completa una sola vez. No guardes por separado los mejores tokens de cada hipótesis del haz.
 
-## Hint 3
+## Pista 3
 
-La clave de orden `(-score, tokens)` pone primero el score más alto. Con scores empatados, Python compara las tuplas, así que los token ids menores vienen primero.
+La clave de orden `(-score, tokens)` da prioridad a la puntuación más alta. En caso de empate, Python compara las tuplas de identificadores de tokens en orden lexicográfico.
 
-## Hint 4
+## Pista 4
 
-Mueve a `finished` los candidatos conservados que terminan con EOS. Cuando el loop termine, agrega las hipótesis vivas a `finished`. Divide cada score sin normalizar por `(len(tokens) - 1) ** length_penalty` solo al final, y luego ordena de nuevo con la misma clave.
+Mueve a `finished` los candidatos conservados que terminan con EOS. Cuando el bucle termine, agrega las hipótesis vivas a `finished`. Divide cada puntuación sin normalizar por `(len(tokens) - 1) ** length_penalty` solo al final, y luego ordena de nuevo con la misma clave.

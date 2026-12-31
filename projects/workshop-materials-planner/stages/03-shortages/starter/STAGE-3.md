@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 3: Compute shortages and review uncertain conversions. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 3: calcula las faltas y revisa las conversiones inciertas. Consulta la lección de la etapa y API.md.

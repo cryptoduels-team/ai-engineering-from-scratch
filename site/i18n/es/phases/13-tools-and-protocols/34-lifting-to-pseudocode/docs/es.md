@@ -2,10 +2,10 @@
 
 > La salida de un descompilador es una afirmación con una derivación oculta. Cuando construyes la derivación tú mismo, cada línea de esa salida se convierte en algo que puedes comprobar.
 
-**Type:** Build
-**Languages:** Python, C
-**Prerequisites:** Fase 13 · 32 (ELF desde cero), Fase 13 · 33 (desensamblado y flujo de control)
-**Time:** ~150 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, C
+**Prerrequisitos:** Fase 13 · 32 (ELF desde cero), Fase 13 · 33 (desensamblado y flujo de control)
+**Tiempo:** ~150 minutos
 
 ## Objetivos de aprendizaje
 

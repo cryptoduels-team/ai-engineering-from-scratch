@@ -1,1 +1,1 @@
-Implement stage 2: Generate narrow review candidates. Keep earlier behavior passing.
+Implementa la etapa 2: Genera candidatos de revisión acotados. Mantén pasando el comportamiento anterior.

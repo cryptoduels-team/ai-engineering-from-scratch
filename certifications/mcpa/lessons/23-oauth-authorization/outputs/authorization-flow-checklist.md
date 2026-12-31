@@ -1,81 +1,85 @@
-# OAuth Authorization Flow Checklist
+---
+description: Una referencia de una página para autorizar servidores MCP basados en HTTP, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for authorizing HTTP-based MCP servers, aligned to MCP 2026-07-28.
+# Lista de comprobación del flujo de autorización OAuth
 
-## The three roles
+Una referencia de una página para autorizar servidores MCP basados en HTTP, alineada a MCP 2026-07-28.
 
-- MCP server: an OAuth 2.1 resource server. It accepts or rejects bearer tokens.
-- MCP client: an OAuth 2.1 client. It drives the flow and attaches tokens to requests.
-- Authorization server: a separate service that authenticates the user and issues tokens.
-- stdio servers SHOULD NOT run this flow at all; they read credentials from the environment instead.
+## Los tres roles
 
-## Protected Resource Metadata discovery (after a 401)
+- Servidor MCP: un servidor de recursos OAuth 2.1. Acepta o rechaza tokens bearer.
+- Cliente MCP: un cliente OAuth 2.1. Conduce el flujo y adjunta tokens a las peticiones.
+- Servidor de autorización: un servicio aparte que autentica al usuario y emite tokens.
+- Los servidores stdio SHOULD NOT ejecutar este flujo en absoluto; leen las credenciales del entorno en su lugar.
 
-1. Parse `WWW-Authenticate` for `resource_metadata="..."`. If present, fetch that URL and stop.
-2. Otherwise, fall back to well-known URIs, in order:
-   - `https://<host>/.well-known/oauth-protected-resource<path>` (path-specific)
-   - `https://<host>/.well-known/oauth-protected-resource` (root)
+## Descubrimiento de Protected Resource Metadata (tras un 401)
 
-The document names `resource` and at least one entry in `authorization_servers`.
+1. Analiza `WWW-Authenticate` en busca de `resource_metadata="..."`. Si está presente, descarga esa URL y detente.
+2. Si no, recurre a las URIs well-known, en orden:
+   - `https://<host>/.well-known/oauth-protected-resource<path>` (específica de la ruta)
+   - `https://<host>/.well-known/oauth-protected-resource` (raíz)
 
-## Authorization server metadata discovery
+El documento nombra `resource` y al menos una entrada en `authorization_servers`.
 
-For an issuer with a path component (`https://auth.example.com/tenant1`):
+## Descubrimiento de metadatos del servidor de autorización
+
+Para un emisor con un componente de ruta (`https://auth.example.com/tenant1`):
 
 1. `https://auth.example.com/.well-known/oauth-authorization-server/tenant1`
 2. `https://auth.example.com/.well-known/openid-configuration/tenant1`
 3. `https://auth.example.com/tenant1/.well-known/openid-configuration`
 
-For an issuer with no path (`https://auth.example.com`):
+Para un emisor sin ruta (`https://auth.example.com`):
 
 1. `https://auth.example.com/.well-known/oauth-authorization-server`
 2. `https://auth.example.com/.well-known/openid-configuration`
 
-The fetched document's `issuer` field MUST equal the issuer identifier used to build the URL. Reject the document otherwise, even if the fetch itself succeeded.
+El campo `issuer` del documento descargado MUST ser igual al identificador de emisor usado para construir la URL. Rechaza el documento en caso contrario, incluso si la descarga en sí tuvo éxito.
 
 ## PKCE
 
-- PKCE is mandatory; use `S256` whenever technically capable.
-- If `code_challenge_methods_supported` is absent from the authorization server's metadata, refuse to proceed. There is no other way to confirm PKCE support.
-- `code_challenge = base64url(sha256(code_verifier))`, computed with `hashlib` and `base64` from the standard library.
+- PKCE es obligatorio; usa `S256` siempre que sea técnicamente posible.
+- Si `code_challenge_methods_supported` no aparece en los metadatos del servidor de autorización, niégate a continuar. No hay otra forma de confirmar que admite PKCE.
+- `code_challenge = base64url(sha256(code_verifier))`, calculado con `hashlib` y `base64` de la biblioteca estándar.
 
-## Resource indicator (RFC 8707)
+## Indicador de recurso (RFC 8707)
 
-- Send `resource` on both the authorization request and the token request, always, even if the authorization server ignores it.
-- Value is the canonical URI of the MCP server: lowercase scheme and host, no fragment, no trailing slash unless the slash is meaningful.
-- Example: `https://mcp.example.com/mcp`.
+- Envía `resource` tanto en la petición de autorización como en la de token, siempre, aunque el servidor de autorización lo ignore.
+- El valor es la URI canónica del servidor MCP: esquema y host en minúsculas, sin fragmento, sin barra final salvo que la barra tenga significado.
+- Ejemplo: `https://mcp.example.com/mcp`.
 
-## iss validation (RFC 9207): the four-row table
+## Validación de iss (RFC 9207): la tabla de cuatro filas
 
-| Server advertises `authorization_response_iss_parameter_supported` | `iss` in the response | Client action |
+| El servidor anuncia `authorization_response_iss_parameter_supported` | `iss` en la respuesta | Acción del cliente |
 |---|---|---|
-| true | present | compare to the recorded issuer exactly |
-| true | absent | reject the response |
-| false or absent | present | compare to the recorded issuer exactly |
-| false or absent | absent | proceed |
+| true | presente | comparar con el emisor registrado exactamente |
+| true | ausente | rechazar la respuesta |
+| false o ausente | presente | comparar con el emisor registrado exactamente |
+| false o ausente | ausente | continuar |
 
-Record the expected issuer before redirecting. Apply this check to error responses too.
+Registra el emisor esperado antes de redirigir. Aplica esta comprobación también a las respuestas de error.
 
-## Token usage
+## Uso del token
 
-- `Authorization: Bearer <token>` on every HTTP request. Never in the query string.
-- The server MUST validate the token's audience against its own canonical URI and reject anything else.
-- Token passthrough to upstream APIs is forbidden; use a separate token for upstream calls.
-- Refresh tokens are never guaranteed; public clients' refresh tokens are rotated.
+- `Authorization: Bearer <token>` en cada petición HTTP. Nunca en la cadena de consulta.
+- El servidor MUST validar la audiencia del token contra su propia URI canónica y rechazar cualquier otra.
+- El paso directo de tokens hacia APIs externas está prohibido; usa un token aparte para las llamadas a servicios externos.
+- Los tokens de refresco no están garantizados; los de clientes públicos se rotan.
 
-## Status codes
+## Códigos de estado
 
-| Code | Meaning | When |
+| Código | Significado | Cuándo |
 |---|---|---|
-| 401 | Unauthorized | No token, invalid token, expired token, or wrong audience |
-| 403 | Forbidden | Token is valid but lacks a required scope |
-| 400 | Bad Request | The authorization request itself was malformed |
+| 401 | Unauthorized | Sin token, token inválido, token caducado o audiencia incorrecta |
+| 403 | Forbidden | El token es válido pero le falta un alcance obligatorio |
+| 400 | Bad Request | La propia petición de autorización estaba mal formada |
 
-## Remember for the exam
+## Recuerda para el examen
 
-- Rejection for a missing or invalid token happens at the HTTP layer: no JSON-RPC error body.
-- PKCE without `S256` support advertised is a hard refusal, not a warning.
-- A well-formed, unexpired token with the wrong audience is still rejected with 401.
-- Client registration (how a `client_id` is obtained) and runtime scope step-up are separate lessons.
+- El rechazo por un token ausente o inválido ocurre en la capa HTTP: sin cuerpo de error JSON-RPC.
+- PKCE sin `S256` anunciado como admitido es una negativa dura, no una advertencia.
+- Un token bien formado y no caducado con la audiencia incorrecta se sigue rechazando con 401.
+- El registro de cliente (cómo se obtiene un `client_id`) y la escalada de alcance en tiempo de ejecución son lecciones aparte.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 12.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 12.

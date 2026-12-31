@@ -2,10 +2,10 @@
 
 > Cuatro primitivas y nada más — el agente, el handoff, el estado compartido y el orquestador — abarcan un espacio de diseño de cuatro dimensiones, y los principales frameworks multiagente que se lanzan en 2026 (AutoGen, LangGraph, CrewAI, OpenAI Agents SDK, Microsoft Agent Framework) son puntos en él. Esta lección los construye desde cero, ejecuta un sistema de juguete sobre las cuatro y luego mapea cada framework principal sobre los mismos ejes, de modo que puedas leer cualquier lanzamiento nuevo en un párrafo.
 
-**Type:** Learn
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 14 (Agent Engineering), Phase 16 · 01 (Why Multi-Agent)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 (Agent Engineering), Fase 16 · 01 (Why Multi-Agent)
+**Tiempo:** ~60 minutos
 
 ## Problema
 
@@ -105,7 +105,7 @@ Cuatro variantes:
 Una vez fijadas las primitivas, las decisiones de diseño restantes son:
 
 - **Estrategia de memoria** — checkpointing efímero vs duradero (checkpointer de LangGraph).
-- **Límite de seguridad** — quién puede aprobar un handoff (human-in-the-loop).
+- **Límite de seguridad** — quién puede aprobar un traspaso con intervención humana.
 - **Contabilidad de costes** — presupuestos de tokens por agente.
 - **Observabilidad** — trazado de handoffs, persistencia del estado para replay.
 

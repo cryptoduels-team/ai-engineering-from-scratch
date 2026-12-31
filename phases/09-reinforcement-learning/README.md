@@ -1,25 +1,26 @@
-# Phase 9: Reinforcement Learning
+# Fase 9: Aprendizaje por refuerzo
 
-> Agents that learn by doing. The foundation of RLHF.
+> Agentes que aprenden haciendo. La base de RLHF.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 1 probability and distributions, plus Phase 2 Lesson
-01 for the ML taxonomy.
+**Prerrequisitos:** Fase 1, probabilidad y distribuciones, más Fase 2, lección
+01, para la taxonomía de ML.
 
-**First lesson:** [MDPs, States, Actions and Rewards](01-mdps-states-actions-rewards/)
+**Primera lección:** [MDP, estados, acciones y recompensas](01-mdps-states-actions-rewards/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/09-reinforcement-learning/01-mdps-states-actions-rewards/code/main.py
 ```
 
-Keep the command, exit code, random and greedy returns, value grids, and one
-sentence connecting policy quality to expected return.
+Conserva el comando, el código de salida, los retornos aleatorio y voraz, las
+rejillas de valor y una frase que relacione la calidad de la política con el
+retorno esperado.
 
-**Next action:** Change the discount factor, predict the value shift, then
-continue to [Dynamic Programming](02-dynamic-programming/).
+**Siguiente paso:** Cambia el factor de descuento, predice el desplazamiento del
+valor y continúa en [Programación dinámica](02-dynamic-programming/).
 
-Browse the [full Phase 9 lesson list](../../README.md#phase-9) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 9](../../README.md#phase-9) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

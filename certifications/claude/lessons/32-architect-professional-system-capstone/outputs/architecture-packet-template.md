@@ -1,84 +1,88 @@
-# Production Claude Architecture Packet
+---
+description: "Plantilla del paquete de arquitectura de Claude en producción: decisión ejecutiva, descubrimiento, decisiones, vistas del sistema y gobernanza."
+---
 
-## 1. Executive Decision
+# Paquete de arquitectura de Claude en producción
 
-- Decision requested:
-- Business outcome and owner:
-- Baseline and target:
-- Investment range:
-- Recommended option:
-- Residual risk:
-- Approval required from:
+## 1. Decisión ejecutiva
 
-## 2. Discovery
+- Decisión solicitada:
+- Resultado de negocio y responsable:
+- Línea base y objetivo:
+- Rango de inversión:
+- Opción recomendada:
+- Riesgo residual:
+- Aprobación requerida de:
 
-- Users and affected parties:
-- Current workflow:
-- Functional requirements:
-- Quality and performance requirements:
-- Security and safety constraints:
-- Operability and lifecycle requirements:
-- Non-goals:
-- Assumptions and evidence plan:
+## 2. Descubrimiento
 
-## 3. Architecture Decisions
+- Usuarios y partes afectadas:
+- Flujo de trabajo actual:
+- Requisitos funcionales:
+- Requisitos de calidad y rendimiento:
+- Restricciones de seguridad y protección:
+- Requisitos de operabilidad y ciclo de vida:
+- Fuera de alcance:
+- Supuestos y plan de evidencia:
 
-For each decision, record context, options, selection, rejected alternatives,
-consequences, owner, verification, review date, and reversal condition.
+## 3. Decisiones de arquitectura
 
-## 4. System and Data Views
+Para cada decisión, registra contexto, opciones, selección, alternativas
+rechazadas, consecuencias, responsable, verificación, fecha de revisión y
+condición de reversión.
 
-- Context diagram
-- End-to-end sequence
-- Data and identity flow
-- Deployment and ownership view
-- Failure, partial-result, and escalation paths
+## 4. Vistas del sistema y de los datos
 
-## 5. RAG and Knowledge
+- Diagrama de contexto
+- Secuencia de extremo a extremo
+- Flujo de datos e identidad
+- Vista de despliegue y propiedad
+- Rutas de fallo, resultado parcial y escalado
 
-- Sources and owners:
-- Parsing and chunking:
-- Index and version strategy:
-- Retrieval and filters:
-- Provenance contract:
-- Freshness, rollback, and evaluation:
+## 5. RAG y conocimiento
 
-## 6. Integration and Identity
+- Fuentes y responsables:
+- Análisis y troceado:
+- Estrategia de índice y versiones:
+- Recuperación y filtros:
+- Contrato de procedencia:
+- Frescura, reversión y evaluación:
 
-- Protocol decisions:
-- Tool catalog and progressive discovery:
-- Principal and scope propagation:
-- Approval and high-risk action binding:
-- Error and retry contracts:
+## 6. Integración e identidad
 
-## 7. Evaluation and Observability
+- Decisiones de protocolo:
+- Catálogo de herramientas y descubrimiento progresivo:
+- Propagación de principal y alcance:
+- Aprobación y vinculación de acciones de alto riesgo:
+- Contratos de error y reintento:
 
-- Representative datasets and strata:
-- Retrieval, task, trajectory, safety, latency, and cost gates:
-- Baseline and candidate evidence:
-- Logs, metrics, traces, alerts, and redaction:
-- Shadow, canary, rollout, and rollback:
+## 7. Evaluación y observabilidad
 
-## 8. Governance
+- Conjuntos de datos y estratos representativos:
+- Puertas de recuperación, tarea, trayectoria, seguridad, latencia y coste:
+- Evidencia de línea base y del candidato:
+- Logs, métricas, trazas, alertas y redacción:
+- Shadow, canario, despliegue y reversión:
 
-- Risk register:
-- Data map and retention:
-- Control matrix with owners and tests:
-- Human review design:
-- Fairness and contestability:
-- Required technical, security, privacy, legal, and domain approvals:
+## 8. Gobernanza
 
-## 9. Operations and Handoff
+- Registro de riesgos:
+- Mapa de datos y retención:
+- Matriz de controles con responsables y tests:
+- Diseño de la revisión humana:
+- Equidad e impugnabilidad:
+- Aprobaciones técnicas, de seguridad, privacidad, legales y de dominio requeridas:
 
-- SLOs and alert owners:
-- Runbooks and failure drills:
-- Reviewer capacity:
-- Change and incident process:
-- Handoff acceptance evidence:
-- Retirement criteria:
+## 9. Operaciones y traspaso
 
-## 10. Open Decisions
+- SLO y responsables de alertas:
+- Runbooks y simulacros de fallo:
+- Capacidad del revisor:
+- Proceso de cambios e incidentes:
+- Evidencia de aceptación del traspaso:
+- Criterios de retirada:
 
-| Decision | Evidence needed | Owner | Due date | Safe default |
-|----------|-----------------|-------|----------|--------------|
+## 10. Decisiones abiertas
 
+| Decisión | Evidencia necesaria | Responsable | Fecha límite | Valor predeterminado seguro |
+|----------|---------------------|-------------|--------------|------------------------------|

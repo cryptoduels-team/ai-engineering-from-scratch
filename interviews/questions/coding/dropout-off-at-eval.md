@@ -16,7 +16,7 @@ related: [coding/loss-shift-flatten]
 updated: 2026-11-03
 ---
 
-Dos corridas de evaluación sobre el mismo checkpoint y los mismos batches de validación fijos reportan losses distintas. La capa de dropout es:
+Dos ejecuciones de evaluación sobre el mismo checkpoint y los mismos lotes de validación fijos reportan pérdidas distintas. La capa de dropout es:
 
 ```python
 def dropout_forward(x, p, rng, training):
@@ -30,14 +30,14 @@ Encuentra todos los problemas de la ruta de inferencia y explica qué espera la 
 
 ## Respuesta corta
 
-El inverted dropout escala las unidades conservadas durante el entrenamiento para que la inferencia sea la identidad, pero esta ruta de inferencia multiplica la entrada por uno menos p, lo que pertenece a la forma no invertida y encoge cada activación. También dibuja del generador en modo inferencia, lo que cambia cada número aleatorio posterior de la corrida, como el siguiente mask de entrenamiento y la siguiente muestra del probe. La inferencia debe devolver la entrada sin cambios y no debe tocar el generador.
+El inverted dropout escala las unidades conservadas durante el entrenamiento para que la inferencia sea la identidad, pero esta ruta de inferencia multiplica la entrada por uno menos p, lo que pertenece a la forma no invertida y encoge cada activación. También dibuja del generador en modo inferencia, lo que cambia cada número aleatorio posterior de la ejecución, como el siguiente mask de entrenamiento y la siguiente muestra del probe. La inferencia debe devolver la entrada sin cambios y no debe tocar el generador.
 
 ## Respuesta completa
 
 ### Los dos bugs
 
 1. Escalar en inferencia. Con inverted dropout la división por uno menos p ocurre en entrenamiento, así que la activación esperada ya coincide con el valor sin dropout. Escalar de nuevo en inferencia reduce la señal a la mitad y daña cada capa que sigue.
-2. Dibujar en inferencia. El mask se muestrea antes de la rama. La evaluación consume números aleatorios, así que la muestra de generación después del probe, y cualquier paso de entrenamiento posterior, ve un flujo distinto al de una corrida sin el probe.
+2. Dibujar en inferencia. El mask se muestrea antes de la rama. La evaluación consume números aleatorios, así que la muestra de generación después del probe, y cualquier paso de entrenamiento posterior, ve un flujo distinto al de una ejecución sin el probe.
 
 ### La corrección
 
@@ -53,13 +53,13 @@ En inferencia la capa devuelve una copia de la entrada y un mask que es verdader
 
 ### Qué espera la evaluación
 
-La función de evaluación del training loop corre un número fijo de batches de validación sin gradiente y sin dropout, y el número debe ser reproducible entre corridas dado la misma semilla y el mismo split. Cualquier aleatoriedad dentro del modelo durante ese pase rompe la comparación entre dos corridas, porque la diferencia mide el flujo aleatorio en vez del modelo. El modelo de la lección de ensamblaje tiene un embedding dropout de 0.1, así que esta capa está en la ruta de toda evaluación.
+La función de evaluación del training loop corre un número fijo de lotes de validación sin gradiente y sin dropout, y el número debe ser reproducible entre corridas dado la misma semilla y el mismo split. Cualquier aleatoriedad dentro del modelo durante ese pase rompe la comparación entre dos ejecuciones, porque la diferencia mide el flujo aleatorio en vez del modelo. El modelo de la lección de ensamblaje tiene un embedding dropout de 0.1, así que esta capa está en la ruta de toda evaluación.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué dividir por uno menos p durante el entrenamiento en absoluto? Expected: para que el valor esperado de cada activación sea el mismo con y sin el mask, lo que hace que la inferencia sea la identidad.
-- **Nivel 2:** ¿Por qué el backward debe usar el mismo mask? Expected: el gradiente debe fluir solo por las unidades que se conservaron, con la misma escala, de lo contrario el gradiente no coincide con el cálculo forward.
-- **Nivel 3:** La evaluación es reproducible pero aún difiere de una corrida que saltó el probe. ¿Qué más dibuja? Expected: la generación muestreada en el paso del probe consume draws del generador compartido; dale al probe su propio generador.
+- **Nivel 2:** ¿Por qué dividir por uno menos p durante el entrenamiento en absoluto? Esperado: para que el valor esperado de cada activación sea el mismo con y sin el mask, lo que hace que la inferencia sea la identidad.
+- **Nivel 2:** ¿Por qué el backward debe usar el mismo mask? Esperado: el gradiente debe fluir solo por las unidades que se conservaron, con la misma escala, de lo contrario el gradiente no coincide con el cálculo forward.
+- **Nivel 3:** La evaluación es reproducible pero aún difiere de una ejecución que saltó el probe. ¿Qué más dibuja? Esperado: la generación muestreada en el paso del probe consume draws del generador compartido; dale al probe su propio generador.
 
 ## Respuestas equivocadas
 

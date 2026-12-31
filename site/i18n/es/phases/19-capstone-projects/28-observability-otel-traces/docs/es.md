@@ -2,10 +2,10 @@
 
 > Un harness de agente sin observabilidad es una caja negra que cuesta dinero. Esta lección implementa a mano un constructor de spans que emite registros conformes a las convenciones semánticas GenAI de OpenTelemetry, los escribe en un archivo JSON Lines con un span por línea, y expone contadores e histogramas en el formato de texto de Prometheus. Todo es Python de la biblioteca estándar y se ejecuta sin conexión.
 
-**Type:** Build
-**Languages:** Python (biblioteca estándar), TypeScript
-**Prerequisites:** Fase 19 · 25 (compuertas de verificación), Fase 19 · 26 (sandbox), Fase 19 · 27 (harness de evaluación), Fase 13 · 20 (OpenTelemetry GenAI), Fase 14 · 23 (convenciones GenAI de OTel)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (biblioteca estándar), TypeScript
+**Prerrequisitos:** Fase 19 · 25 (compuertas de verificación), Fase 19 · 26 (sandbox), Fase 19 · 27 (harness de evaluación), Fase 13 · 20 (OpenTelemetry GenAI), Fase 14 · 23 (convenciones GenAI de OTel)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -31,7 +31,7 @@ Las convenciones semánticas GenAI de OpenTelemetry existen precisamente para es
 
 ```mermaid
 flowchart TD
-  Call[tool call / model call / gate decision] --> Span["SpanBuilder.span()<br/>context manager"]
+  Call[llamada a herramienta / llamada al modelo / decisión de compuerta] --> Span["SpanBuilder.span()<br/>context manager"]
   Span --> GenAI[GenAISpan<br/>trace_id / span_id / name<br/>attributes:<br/>gen_ai.system<br/>gen_ai.request.*<br/>gen_ai.usage.*<br/>start, end, status]
   GenAI --> Writer[JSONLWriter]
   GenAI --> Metrics[MetricsRegistry]
@@ -58,7 +58,7 @@ flowchart LR
   Harness[AgentHarness<br/>lessons 25-27] --> Span[SpanBuilder<br/>context mgr / attrs / status]
   Span --> Exporter[JSONLExporter<br/>traces.jsonl]
   Span --> Metrics[MetricsRegistry<br/>counters / histograms]
-  Metrics --> Prom[Prometheus text<br/>exposition]
+  Metrics --> Prom[texto de Prometheus<br/>exposición]
 ```
 
 El constructor de spans es una clase pequeña con un método `span(name, attrs)` que devuelve un gestor de contexto. El gestor de contexto registra la hora de inicio al entrar, registra la hora de fin al salir, adjunta una excepción si se lanzó alguna y envía el span finalizado al exportador.

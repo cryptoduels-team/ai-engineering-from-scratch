@@ -1,10 +1,10 @@
-# Diseña el traspaso antes que la automatización
+# Diseña el traspaso de responsabilidades antes de automatizar
 
-> Un flujo no está completo cuando Claude termina. Está completo cuando la siguiente persona puede verificar, decidir, actuar y recuperarse.
+> El trabajo no termina con la respuesta de Claude. Quien lo recibe debe poder verificarla, decidir, actuar y recuperarse ante un fallo.
 
 **Tipo:** Learn
 **Idiomas:** Python
-**Prerrequisitos:** [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [Pon autoridad alrededor de la capacidad](../../06-governance-safety-and-responsible-use/), [Anthropic Workflow Patterns](../../../../../phases/14-agent-engineering/12-anthropic-workflow-patterns/)
+**Prerrequisitos:** [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [Distingue lo que el modelo puede hacer de lo que tiene permiso para hacer](../../06-governance-safety-and-responsible-use/), [Patrones de flujo de Anthropic](../../../../../phases/14-agent-engineering/12-anthropic-workflow-patterns/)
 **Tiempo:** ~105 minutos
 
 ## Objetivos de aprendizaje
@@ -47,7 +47,7 @@ No documentes solo el proceso ideal. Observa unos pocos casos reales. Las compro
 Para cada paso, elige entre cuatro intervenciones:
 
 1. **Assist:** Claude propone, resume, extrae o redacta mientras una persona sigue siendo la operadora.
-2. **Automate:** el sistema ejecuta un paso acotado, bien testeado y reversible bajo política.
+2. **Automate:** el sistema ejecuta un paso acotado, bien probado y reversible bajo política.
 3. **Redesign:** el paso actual es desperdicio causado por malas entradas o sistemas duplicados, así que elimínalo o reestructúralo.
 4. **Reject:** el paso no debería usar Claude porque los datos, la consecuencia, la ambigüedad o la política hacen el riesgo inaceptable.
 
@@ -58,16 +58,16 @@ La automatización no siempre es la mayor madurez. Si los analistas pasan horas 
 Cada paso debería tener:
 
 ```text
-Trigger:
-Owner:
-Allowed inputs and sources:
-Transformation:
-Output schema:
-Pass criteria:
-Timeout or service expectation:
-Escalation condition:
-Fallback:
-Next owner:
+Evento de inicio:
+Responsable:
+Entradas y fuentes permitidas:
+Transformación:
+Esquema de salida:
+Criterios de aceptación:
+Tiempo de espera o nivel de servicio esperado:
+Condición para derivar el caso:
+Procedimiento alternativo:
+Siguiente responsable:
 ```
 
 El contrato te permite probar un paso de forma independiente y evita que la responsabilidad se disuelva entre sistemas.
@@ -75,14 +75,14 @@ El contrato te permite probar un paso de forma independiente y evita que la resp
 Para un paso de extracción de brief de release:
 
 ```text
-Trigger: Thursday 15:00 source freeze
-Owner: release coordinator
-Inputs: approved tracker view and signed security status
-Output: structured candidate items with source IDs and status
-Pass: all required teams represented; unresolved fields marked
-Escalate: missing security status or conflicting launch state
-Fallback: coordinator uses the manual template
-Next owner: product manager validates inclusion decisions
+Inicio: cierre de las fuentes el jueves a las 15:00
+Responsable: coordinación del lanzamiento
+Entradas: vista aprobada del registro de seguimiento y estado de seguridad firmado
+Salida: propuestas estructuradas con identificadores de fuente y estado
+Aceptación: todos los equipos necesarios están representados y los campos pendientes están marcados
+Derivación: falta el estado de seguridad o hay versiones contradictorias sobre el lanzamiento
+Alternativa: la persona responsable de la coordinación usa la plantilla manual
+Siguiente responsable: la persona a cargo del producto valida qué propuestas se incluyen
 ```
 
 ### Usa consecuencia y reversibilidad para colocar el control
@@ -111,18 +111,18 @@ Los flujos de Claude suelen usar un número pequeño de patrones:
 - **Orchestrator-workers:** un coordinador divide el trabajo variable en subtareas y lo sintetiza.
 - **Evaluator-optimizer:** generar, revisar contra criterios y corregir hasta alcanzar una puerta o un límite.
 
-Prefiere el patrón más simple que represente el trabajo. Un reporte fijo de cinco etapas no necesita un agente abierto. Un flujo de routing necesita señales de routing observables y un fallback para casos ambiguos.
+Prefiere el patrón más simple que represente el trabajo. Un reporte fijo de cinco etapas no necesita un agente abierto. Un flujo de enrutamiento necesita señales de enrutamiento observables y un fallback para casos ambiguos.
 
 ```mermaid
 flowchart LR
-    A["Intake and source freeze"] --> B{"Complete and approved?"}
-    B -->|"no"| C["Human resolves or uses fallback"]
-    B -->|"yes"| D["Claude extracts and drafts"]
-    D --> E["Automated checks"]
-    E --> F["Reviewer handoff"]
-    F -->|"approve"| G["Publish"]
-    F -->|"revise"| D
-    F -->|"reject"| H["Close and record failure"]
+    A["Recepción y fijación de las fuentes"] --> B{"¿Está completo y aprobado?"}
+    B -->|"no"| C["Una persona resuelve el caso o aplica la alternativa"]
+    B -->|"sí"| D["Claude extrae datos y redacta"]
+    D --> E["Comprobaciones automáticas"]
+    E --> F["Entrega al revisor"]
+    F -->|"aprobar"| G["Publicar"]
+    F -->|"revisar"| D
+    F -->|"rechazar"| H["Cerrar y registrar el fallo"]
 ```
 
 ### Los traspasos son productos
@@ -149,7 +149,7 @@ Los flujos largos fallan. Las APIs hacen timeout, los connectors devuelven datos
 
 Haz checkpoint en fronteras significativas:
 
-- Snapshot de fuente aceptado.
+- Instantánea de fuente aceptada.
 - Extracción validada.
 - Versión de borrador producida.
 - Hallazgos de revisión registrados.
@@ -165,11 +165,11 @@ Define un fallback manual antes del lanzamiento. Un fallback que ningún emplead
 Rastrea valor y riesgo juntos:
 
 ```text
-net value = time saved
-          - human review time
-          - correction and incident cost
-          - platform and model cost
-          - maintenance cost
+valor neto = tiempo ahorrado
+           - tiempo de revisión humana
+           - costo de correcciones e incidentes
+           - costo de la plataforma y el modelo
+           - costo de mantenimiento
 ```
 
 Medidas operativas útiles incluyen:
@@ -186,7 +186,7 @@ Medidas operativas útiles incluyen:
 
 Una etapa de generación más rápida puede no reducir el tiempo end-to-end si la revisión se vuelve más difícil.
 
-### Comunica límites por stakeholder
+### Comunica los límites a cada parte interesada
 
 Los ejecutivos necesitan valor esperado, fronteras de riesgo y evidencia de preparación. Los operadores necesitan entradas exactas, señales de fallo y pasos de fallback. Los revisores necesitan criterios y autoridad. Los dueños de seguridad y política necesitan flujos de datos, permisos, retención y controles de incidente.
 
@@ -207,7 +207,7 @@ Dibuja el proceso actual con roles y sistemas. Marca:
 
 Pregúntale al operador qué comprobación no oficial previene el peor error.
 
-### Paso 2: Puntúa intervenciones candidatas
+### Paso 2: Puntúa las intervenciones candidatas
 
 Para cada paso, puntúa de 1 a 5:
 
@@ -230,16 +230,16 @@ Define cada paso, dueño, puerta, checkpoint, fallback y expectativa de servicio
 Usa una plantilla estable:
 
 ```text
-Decision required:
-Deadline and owner:
-Workflow and source versions:
-Candidate result:
-Evidence:
-Checks passed:
-Checks failed:
-Uncertainty:
-Actions available:
-Fallback:
+Decisión necesaria:
+Plazo y responsable:
+Versiones del flujo de trabajo y de las fuentes:
+Resultado propuesto:
+Evidencia:
+Comprobaciones superadas:
+Comprobaciones fallidas:
+Incertidumbre:
+Acciones disponibles:
+Procedimiento alternativo:
 ```
 
 Rechaza paquetes que omitan un blocker requerido o una versión de fuente.
@@ -299,7 +299,7 @@ Para escenarios de flujo:
 - **Demo como prueba de despliegue:** los ejemplos normales esconden excepciones y operación.
 - **Agente abierto para un proceso fijo:** la complejidad aumenta sin valor.
 - **Paralelizar trabajo dependiente:** la síntesis empieza antes de que la evidencia se verifique.
-- **Human in the loop como eslogan:** no existe paquete de revisión ni autoridad de rechazo.
+- **Humano en el bucle como eslogan:** no existe paquete de revisión ni autoridad de rechazo.
 - **Sin corte de fuente:** las entradas cambian mientras la salida se está aprobando.
 - **Reintentar todo:** las acciones irreversibles pueden ejecutarse dos veces.
 - **Tiempo ahorrado como única métrica:** revisión, corrección, fallo y mantenimiento desaparecen.
@@ -315,22 +315,22 @@ Para escenarios de flujo:
 
 ## Términos clave
 
-- **Current-state map:** una representación de cómo se mueve realmente el trabajo hoy.
-- **Step contract:** el trigger, dueño, entradas, transformación, salida, puerta, escalación, fallback y siguiente dueño de un paso del flujo.
-- **Handoff packet:** estado y evidencia estructurados preparados para la siguiente persona responsable.
+- **Mapa del estado actual:** una representación de cómo se mueve realmente el trabajo hoy.
+- **Contrato de paso:** el disparador, dueño, entradas, transformación, salida, puerta, escalación, fallback y siguiente dueño de un paso del flujo.
+- **Paquete de traspaso:** estado y evidencia estructurados preparados para la siguiente persona responsable.
 - **Checkpoint:** un punto de recuperación durable después de una etapa verificada.
 - **Idempotency:** la propiedad de que repetir una operación no duplica su efecto.
-- **Shadow mode:** ejecutar un nuevo flujo sin permitirle controlar el resultado en vivo.
-- **Fallback:** la ruta alternativa testeada que se usa cuando la ruta automatizada no es segura o no está disponible.
-- **Source cutoff:** la frontera de versión que fija qué entradas representa una salida.
+- **Modo sombra:** ejecutar un nuevo flujo sin permitirle controlar el resultado en vivo.
+- **Fallback (ruta alternativa):** la ruta alternativa probada que se usa cuando la ruta automatizada no es segura o no está disponible.
+- **Corte de fuente:** la frontera de versión que fija qué entradas representa una salida.
 
 ## Lecturas adicionales
 
-- [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)
-- [Anthropic: Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
-- [AI Engineering from Scratch: Scope Contracts](../../../../../phases/14-agent-engineering/36-scope-contracts/)
-- [AI Engineering from Scratch: Verification Gates](../../../../../phases/14-agent-engineering/38-verification-gates/)
-- [AI Engineering from Scratch: Multi-Session Handoff](../../../../../phases/14-agent-engineering/40-multi-session-handoff/)
-- [AI Engineering from Scratch: Propose Then Commit](../../../../../phases/15-autonomous-systems/15-propose-then-commit/)
+- [Anthropic: construir agentes eficaces](https://www.anthropic.com/research/building-effective-agents)
+- [Anthropic: define criterios de éxito y construye evaluaciones](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
+- [AI Engineering from Scratch: contratos de alcance](../../../../../phases/14-agent-engineering/36-scope-contracts/)
+- [AI Engineering from Scratch: puertas de verificación](../../../../../phases/14-agent-engineering/38-verification-gates/)
+- [AI Engineering from Scratch: traspaso entre sesiones](../../../../../phases/14-agent-engineering/40-multi-session-handoff/)
+- [AI Engineering from Scratch: proponer y luego confirmar](../../../../../phases/15-autonomous-systems/15-propose-then-commit/)
 
 Las funcionalidades de producto de Claude, el comportamiento de connectors, las capacidades de modelos, límites y costes pueden cambiar. Estas fuentes se verificaron el 2026-08-08. Reverifica la documentación oficial actual y los controles organizacionales antes de mover un flujo del modo sombra a producción.

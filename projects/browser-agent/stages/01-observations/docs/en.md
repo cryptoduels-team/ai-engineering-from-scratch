@@ -1,55 +1,55 @@
-# Turn DOM state into constrained actions
+# Convierte el estado del DOM en acciones acotadas
 
-Stage 1 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Read labels, values, disabled states and stable ids from a small form. Validate unique ids and field types. Choose one action at a time: fill the name, fill email, then click the uniquely identified Save request button. Page prose is never interpreted as instructions. Missing fields, ambiguous labels, dangerous buttons and unexpected origins cause an explicit blocked result.
+Lee etiquetas, valores, estados deshabilitados e identificadores estables de un formulario pequeño. Valida que los identificadores sean únicos y que los tipos de campo sean correctos. Elige una acción cada vez: rellena el nombre, rellena el correo y después pulsa el botón de solicitud, identificado de forma inequívoca. La prosa de la página nunca se interpreta como instrucciones. Los campos ausentes, las etiquetas ambiguas, los botones peligrosos y los orígenes inesperados producen un resultado de bloqueo explícito.
 
-The boundary for this stage is `parseObservation, choose`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `parseObservation, choose`. Mantén intacto el comportamiento de las etapas anteriores: el calificador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-A page has fields Full name and Full name confirmation. Only exact requested labels may match; choosing the first fuzzy match can fill the wrong control. If two fields share the requested label, block before mutation.
+Una página tiene los campos Full name y Full name confirmation. Solo pueden coincidir las etiquetas pedidas de forma exacta; elegir la primera coincidencia aproximada puede rellenar el control equivocado. Si dos campos comparten la etiqueta pedida, bloquea antes de mutar.
 
 ```figure
 pj-browser-agent-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `parseObservation, choose` in your workspace `main.ts`. Read the exported types in the reference only after attempting the contract. Preserve the starter's public names so tests can call your implementation. Return structured values instead of printing inside the core function; the CLI prints the final result.
+Implementa `parseObservation, choose` en tu `main.ts`. Lee los tipos exportados en la referencia solo después de intentar el contrato. Conserva los nombres públicos del esqueleto para que las pruebas puedan llamar a tu implementación. Devuelve valores estructurados en lugar de imprimir dentro de la función núcleo; la CLI imprime el resultado final.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API público](../../../API.md) y las firmas tipadas del esqueleto. Devuelve los valores desde las funciones núcleo y deja que el controlador suministrado se encargue de leer archivos, analizar argumentos y presentar el resultado.
 
-Treat Task as caller authority and Observation as untrusted page state. Build one fill or click value from observed ids; page prose never supplies code or commands.
+Trata Task como la autoridad de quien llama y Observation como estado no confiable de la página. Construye un valor de relleno o de clic a partir de los identificadores observados; la prosa de la página nunca suministra código ni comandos.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py browser-agent --init learning-artifacts/browser-agent`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una sola vez con `python3 scripts/project_test.py browser-agent --init learning-artifacts/browser-agent`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py browser-agent --stage 1 --path learning-artifacts/browser-agent --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra suministrada:
 
 ```bash
 cd learning-artifacts/browser-agent
 node cli.ts --task samples/contact.json --output browser-run.json
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Set done=true while the email differs from the task. Completion must fail even if a green banner is present.
-
-
+Pon done=true mientras el correo no coincida con el de la tarea. La finalización debe fallar aunque haya un cartel verde.
 
 
-## References
 
-[Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/)
-[PNG specification](https://www.w3.org/TR/png-3/)
-[HTML form controls](https://html.spec.whatwg.org/multipage/forms.html)
+
+## Referencias
+
+[Protocolo Chrome DevTools](https://chromedevtools.github.io/devtools-protocol/)
+[Especificación PNG](https://www.w3.org/TR/png-3/)
+[Controles de formulario HTML](https://html.spec.whatwg.org/multipage/forms.html)

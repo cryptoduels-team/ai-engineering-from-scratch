@@ -20,13 +20,13 @@ Tu backend de traces puede almacenar el prompt completo y la completión en cada
 
 ## Respuesta corta
 
-Mantén el content capture apagado, que es el default que recomiendan las convenciones. Almacena prompts y completiones en tu propio store, con control de acceso y un período de retención, y registra un reference id en el span. Soporte sigue el id desde el trace hasta el contenido, y el backend de traces nunca sostiene datos del cliente.
+Mantén el content capture apagado, que es el valor predeterminado que recomiendan las convenciones. Almacena prompts y completiones en tu propio store, con control de acceso y un período de retención, y registra un reference id en el span. Soporte sigue el id desde el trace hasta el contenido, y el backend de traces nunca sostiene datos del cliente.
 
 ## Respuesta completa
 
-### Cuál es el default
+### Cuál es el valor predeterminado
 
-Por default un span lleva timing y métricas, no prompts ni completiones. El content capture es opt-in a través de la variable de stability opt-in y variables de contenido separadas. Cuando está activado, el contenido aterriza en `gen_ai.input.messages`, `gen_ai.output.messages` y `gen_ai.system_instructions`, o en los content events del span.
+Por defecto un span lleva timing y métricas, no prompts ni completiones. El content capture es opt-in a través de la variable de stability opt-in y variables de contenido separadas. Cuando está activado, el contenido aterriza en `gen_ai.input.messages`, `gen_ai.output.messages` y `gen_ai.system_instructions`, o en los content events del span.
 
 ### Qué sale mal cuando está activado
 
@@ -38,7 +38,7 @@ Almacena el contenido fuera del trace: en tu log store u object store, bajo tu p
 
 ### Qué recibe soporte
 
-El mismo path de debugging con un paso extra: trace, span, reference id, content store. El store puede redactar patrones conocidos al escribir y loguear cada lectura. La mayoría de los tickets no necesita el contenido en absoluto, porque el span ya muestra el modelo, los tokens, la latencia, los tool calls y el status.
+El mismo path de debugging con un paso extra: trace, span, reference id, content store. El store puede redactar patrones conocidos al escribir y registrar cada lectura. La mayoría de los tickets no necesita el contenido en absoluto, porque el span ya muestra el modelo, los tokens, la latencia, las llamadas a herramientas y el status.
 
 ### Qué sacrificas
 

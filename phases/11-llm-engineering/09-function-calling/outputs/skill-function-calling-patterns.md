@@ -1,45 +1,45 @@
 ---
 name: skill-function-calling-patterns
-description: Decision framework for implementing function calling in production -- tool design, error handling, security, and provider patterns
+description: Marco de decisión para implementar llamada a funciones en producción -- diseño de herramientas, manejo de errores, seguridad y patrones por proveedor
 version: 1.0.0
 phase: 11
 lesson: 09
 tags: [function-calling, tool-use, agents, mcp, security, openai, anthropic]
 ---
 
-# Function Calling Patterns
+# Patrones de llamada a funciones
 
-When building an LLM application that uses tools, apply this decision framework.
+Cuando construyas una aplicación LLM que use herramientas, aplica este marco de decisión.
 
-## When to use function calling
+## Cuándo usar llamada a funciones
 
-**Use function calling when:**
-- The model needs real-time data (weather, stock prices, database queries)
-- The task requires side effects (sending emails, creating records, deploying code)
-- The model must choose between multiple actions based on user intent
-- You are building an agent that interacts with external systems
+**Usa llamada a funciones cuando:**
+- El modelo necesita datos en tiempo real (tiempo atmosférico, precios de acciones, consultas a base de datos)
+- La tarea requiere efectos secundarios (enviar correos, crear registros, desplegar código)
+- El modelo debe elegir entre varias acciones según la intención del usuario
+- Estás construyendo un agente que interactúa con sistemas externos
 
-**Use structured outputs instead when:**
-- You need data extraction from text (no external calls needed)
-- The output is the final product, not an intermediate step
-- You have a single schema, not multiple tools to choose from
+**Usa salidas estructuradas en su lugar cuando:**
+- Necesitas extracción de datos de texto (no hacen falta llamadas externas)
+- La salida es el producto final, no un paso intermedio
+- Tienes un solo esquema, no varias herramientas entre las que elegir
 
-**Use both when:**
-- The model calls a tool, then structures the tool result into a specific output format
+**Usa ambas cuando:**
+- El modelo llama a una herramienta y luego estructura el resultado en un formato de salida concreto
 
-## Tool design guidelines
+## Pautas de diseño de herramientas
 
-1. **One tool, one action.** A tool named `manage_database` that handles queries, inserts, updates, and deletes is too broad. Split into `query_records`, `insert_record`, `update_record`. The model selects better with specific tools.
+1. **Una herramienta, una acción.** Una herramienta llamada `manage_database` que maneja consultas, inserciones, actualizaciones y borrados es demasiado amplia. Divídela en `query_records`, `insert_record`, `update_record`. El modelo elige mejor con herramientas específicas.
 
-2. **Descriptions are prompts.** The model reads tool descriptions to decide selection. Write them like you would write instructions for a junior developer. Include what the tool returns, not just what it does.
+2. **Las descripciones son prompts.** El modelo lee las descripciones de las herramientas para decidir la selección. Escríbelas como escribirías instrucciones para un desarrollador júnior. Incluye qué devuelve la herramienta, no solo qué hace.
 
-3. **Constrain with enums.** If a parameter has 3-10 valid values, use an enum. The model will invent strings -- "celsius", "Celsius", "C", "metric" -- unless you constrain it.
+3. **Restringe con enums.** Si un parámetro tiene 3-10 valores válidos, usa un enum. El modelo inventará cadenas ("celsius", "Celsius", "C", "metric") a menos que las restrinjas.
 
-4. **Fewer tools is better.** GPT-4o handles 5-10 tools well. At 20+ tools, selection accuracy drops. At 50+ tools, expect 10-15% wrong tool selection. Group related functionality or use a routing layer.
+4. **Menos herramientas es mejor.** GPT-4o maneja bien 5-10 herramientas. Con 20+ herramientas cae la exactitud de selección. Con 50+ herramientas, espera un 10-15 % de selección errónea. Agrupa funcionalidad relacionada o usa una capa de enrutamiento.
 
-5. **Required means required.** Only mark a parameter as required if the tool literally cannot function without it. Optional parameters with good defaults reduce tool call failures.
+5. **Obligatorio significa obligatorio.** Marca un parámetro como obligatorio solo si la herramienta literalmente no puede funcionar sin él. Los parámetros opcionales con buenos valores por defecto reducen los fallos de llamada.
 
-## Provider-specific patterns
+## Patrones por proveedor
 
 ### OpenAI (GPT-4o, o3, GPT-4o-mini)
 
@@ -50,10 +50,10 @@ tool_choice="required"   # must call at least one tool
 tool_choice={"type": "function", "function": {"name": "specific_tool"}}
 ```
 
-- Supports parallel tool calls (multiple `tool_calls` in one response)
-- Tool call IDs must be passed back with results
-- `gpt-4o-mini` is 10x cheaper and handles simple tool routing well
-- Structured outputs mode works with tool parameters for guaranteed schema compliance
+- Admite llamadas a herramientas en paralelo (varios `tool_calls` en una respuesta)
+- Los IDs de llamada deben devolverse junto con los resultados
+- `gpt-4o-mini` es 10x más barato y maneja bien el enrutamiento simple de herramientas
+- El modo de salidas estructuradas funciona con parámetros de herramientas para garantizar el cumplimiento del esquema
 
 ### Anthropic (Claude 3.5 Sonnet, Claude 4 Opus)
 
@@ -64,10 +64,10 @@ tool_choice={"type": "any"}      # must call at least one tool
 tool_choice={"type": "tool", "name": "specific_tool"}
 ```
 
-- Tool calls appear as content blocks with `type: "tool_use"`
-- Results go in user messages with `type: "tool_result"`
-- Field name is `input_schema`, not `parameters` (common migration bug)
-- Supports multiple tool calls per response
+- Las llamadas a herramientas aparecen como bloques de contenido con `type: "tool_use"`
+- Los resultados van en mensajes de usuario con `type: "tool_result"`
+- El nombre del campo es `input_schema`, no `parameters` (error frecuente de migración)
+- Admite varias llamadas a herramientas por respuesta
 
 ### Google (Gemini 2.0 Flash, Gemini 2.0 Pro)
 
@@ -76,70 +76,70 @@ function_declarations=[{"name": ..., "description": ..., "parameters": ...}]
 function_calling_config={"mode": "AUTO"}   # or "ANY" or "NONE"
 ```
 
-- Uses `function_declarations` at the top level
-- Results returned via `function_response` parts
-- Supports parallel function calling
+- Usa `function_declarations` en el nivel superior
+- Los resultados se devuelven mediante partes `function_response`
+- Admite llamada a funciones en paralelo
 
-### Open-source models (Llama 3, Hermes, Qwen)
+### Modelos de código abierto (Llama 3, Hermes, Qwen)
 
-- No standardized format -- varies by model and serving framework
-- Hermes format (NousResearch) is the most common fine-tuned convention
-- vLLM supports OpenAI-compatible tool calling for supported models
-- Ollama supports basic tool calling with compatible models
-- Test tool selection accuracy before production -- open models are 15-30% less accurate than GPT-4o on the Berkeley Function Calling Leaderboard
+- No hay formato estandarizado: varía según el modelo y el framework de servicio
+- El formato Hermes (NousResearch) es la convención de ajuste fino más común
+- vLLM admite llamada a herramientas compatible con OpenAI para los modelos que lo soportan
+- Ollama admite llamada a herramientas básica con modelos compatibles
+- Prueba la exactitud de selección antes de producción: los modelos abiertos son un 15-30 % menos exactos que GPT-4o en el Berkeley Function Calling Leaderboard
 
-## Error handling patterns
+## Patrones de manejo de errores
 
-### Return structured errors
+### Devuelve errores estructurados
 
 ```json
 {"error": true, "message": "City 'Toky' not found. Did you mean 'Tokyo'?", "code": "NOT_FOUND", "suggestions": ["Tokyo"]}
 ```
 
-Include actionable information. "Not found" is bad. "Not found, did you mean X?" is good. The model uses error messages to self-correct.
+Incluye información accionable. "No encontrado" es malo. "No encontrado, ¿querías decir X?" es bueno. El modelo usa los mensajes de error para autocorregirse.
 
-### Retry strategy
+### Estrategia de reintentos
 
-1. Tool call fails with a correctable error (typo, wrong enum value)
-2. Send the error back to the model as a tool result
-3. The model adjusts and retries
-4. Maximum 3 retries per tool call
-5. After 3 failures, return the error to the user
+1. La llamada a la herramienta falla con un error corregible (errata, valor de enum equivocado)
+2. Devuelve el error al modelo como resultado de la herramienta
+3. El modelo se ajusta y reintenta
+4. Máximo 3 reintentos por llamada a herramienta
+5. Tras 3 fallos, devuelve el error al usuario
 
-### Timeout handling
+### Manejo de tiempos de espera
 
-Set timeouts on all tool executions. 30 seconds is a reasonable default. If a tool times out, return a structured timeout error so the model can inform the user rather than hanging.
+Fija tiempos de espera en todas las ejecuciones de herramientas. 30 segundos es un valor por defecto razonable. Si una herramienta agota el tiempo, devuelve un error estructurado de tiempo agotado para que el modelo pueda informar al usuario en lugar de quedarse colgado.
 
-## Security checklist
+## Lista de comprobación de seguridad
 
-| Check | Why | How |
+| Comprobación | Por qué | Cómo |
 |-------|-----|-----|
-| Allowlist functions | Prevent arbitrary code execution | Only register tools the user needs |
-| Validate argument types | Prevent type confusion attacks | Check types before execution |
-| Sanitize string arguments | Prevent injection | Reject or escape special characters |
-| Parameterize database queries | Prevent SQL injection | Never pass model-generated SQL directly |
-| Filter tool results | Prevent data leakage | Remove API keys, PII, internal errors |
-| Rate limit tool calls | Prevent runaway loops | Max 10-20 calls per conversation |
-| Log all tool calls | Audit trail | Store tool name, arguments, result, timestamp |
-| Block path traversal | Prevent file system access | Reject `..` and absolute paths in file tools |
-| Sandbox code execution | Prevent system access | Use containers or restricted builtins |
-| Validate return size | Prevent context stuffing | Truncate results over 10KB |
+| Permitir solo funciones de una lista blanca | Evitar ejecución arbitraria de código | Registra solo las herramientas que el usuario necesita |
+| Validar tipos de argumentos | Evitar ataques de confusión de tipos | Comprueba los tipos antes de ejecutar |
+| Sanear argumentos de cadena | Evitar inyección | Rechaza o escapa caracteres especiales |
+| Parametrizar consultas a base de datos | Evitar inyección SQL | Nunca pases SQL generado por el modelo directamente |
+| Filtrar resultados de herramientas | Evitar fuga de datos | Elimina claves de API, PII y errores internos |
+| Limitar la tasa de llamadas | Evitar bucles desbocados | Máximo 10-20 llamadas por conversación |
+| Registrar todas las llamadas | Pista de auditoría | Guarda nombre de la herramienta, argumentos, resultado y marca de tiempo |
+| Bloquear el recorrido de rutas | Evitar acceso al sistema de archivos | Rechaza `..` y rutas absolutas en herramientas de archivos |
+| Aislar la ejecución de código | Evitar acceso al sistema | Usa contenedores o builtins restringidos |
+| Validar el tamaño de la respuesta | Evitar el relleno de contexto | Trunca resultados de más de 10KB |
 
-## Performance optimization
+## Optimización de rendimiento
 
-- **Parallel calls:** When the model requests multiple independent tools, execute them concurrently with `asyncio.gather()` or `concurrent.futures`
-- **Caching:** Cache tool results for identical arguments within the same session (weather does not change in 60 seconds)
-- **Streaming:** Stream the model's final response while tool results are being fetched
-- **Tool pruning:** If context is tight, only include tool definitions relevant to the current query (use a classifier to filter)
-- **Smaller models for routing:** Use `gpt-4o-mini` or `claude-haiku-4-5` for tool selection, then pass results to a stronger model for synthesis
+- **Llamadas en paralelo:** cuando el modelo pide varias herramientas independientes, ejecútalas de forma concurrente con `asyncio.gather()` o `concurrent.futures`
+- **Caché:** cachea los resultados de herramientas con argumentos idénticos dentro de la misma sesión (el tiempo no cambia en 60 segundos)
+- **Streaming:** emite la respuesta final del modelo mientras se obtienen los resultados de las herramientas
+- **Poda de herramientas:** si el contexto está ajustado, incluye solo las definiciones relevantes para la consulta actual (usa un clasificador para filtrar)
+- **Modelos más pequeños para enrutar:** usa `gpt-4o-mini` o `claude-haiku-4-5` para la selección de herramientas y pasa los resultados a un modelo más fuerte para la síntesis
 
-## Common failure patterns
+## Patrones de fallo frecuentes
 
-| Failure | Cause | Fix |
+| Fallo | Causa | Solución |
 |---------|-------|-----|
-| Wrong tool selected | Ambiguous descriptions | Rewrite descriptions with specific trigger words |
-| Missing required args | Model forgot a parameter | Add clear examples in parameter descriptions |
-| Infinite tool loop | Model keeps calling same tool | Set max iterations (5-10) and detect repeated calls |
-| Hallucinated arguments | Model invents plausible but wrong values | Use enums, validate against known values |
-| Tool result too large | API returned 100KB of data | Truncate or summarize before feeding back |
-| Model ignores tool result | Result format confusing | Return clean JSON with clear field names |
+| Se elige la herramienta equivocada | Descripciones ambiguas | Reescribe las descripciones con palabras disparadoras concretas |
+| Faltan argumentos obligatorios | El modelo olvidó un parámetro | Añade ejemplos claros en las descripciones de parámetros |
+| Bucle infinito de herramientas | El modelo llama una y otra vez a la misma herramienta | Fija un máximo de iteraciones (5-10) y detecta llamadas repetidas |
+| Argumentos alucinados | El modelo inventa valores plausibles pero erróneos | Usa enums, valida contra valores conocidos |
+| Resultado de herramienta demasiado grande | La API devolvió 100KB de datos | Trunca o resume antes de devolverlo |
+| El modelo ignora el resultado | Formato del resultado confuso | Devuelve JSON limpio con nombres de campo claros |

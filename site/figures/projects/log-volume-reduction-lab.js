@@ -1,23 +1,23 @@
 (function () {
   "use strict";
   window.AIFSProjectFigures.register("pj-log-volume-reduction-lab-1", {
-    title: "Digit templates",
+    title: "Plantillas de dígitos",
     steps: [
       {
-        label: "Inputs",
-        detail: "Replace ASCII digit runs; retain other text.",
+        label: "Entradas",
+        detail: "Reemplaza secuencias de dígitos ASCII; conserva el otro texto.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Replace ASCII digit runs; retain other text.",
+    caption: "Reemplaza secuencias de dígitos ASCII; conserva el otro texto.",
     lab: {
       controls: [
         {
           key: "message",
-          label: "Message",
+          label: "Mensaje",
           type: "text",
           value: "retry request 137 after 50ms",
         },
@@ -26,31 +26,31 @@
         const t = v.message.replace(/[0-9]+/g, "#");
         return {
           summary: t,
-          metrics: [{ label: "Input characters", value: v.message.length }],
-          columns: ["Original", "Template"],
+          metrics: [{ label: "Caracteres de entrada", value: v.message.length }],
+          columns: ["Original", "Plantilla"],
           rows: [[v.message, t]],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-log-volume-reduction-lab-2", {
-    title: "Grouping evidence",
+    title: "Evidencia de agrupación",
     steps: [
       {
-        label: "Inputs",
-        detail: "One rare line interrupts a repeated template.",
+        label: "Entradas",
+        detail: "Una línea rara interrumpe una plantilla repetida.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "One rare line interrupts a repeated template.",
+    caption: "Una línea rara interrumpe una plantilla repetida.",
     lab: {
       controls: [
         {
           key: "n",
-          label: "Retry records",
+          label: "Registros de reintento",
           type: "range",
           value: 199,
           min: 0,
@@ -59,7 +59,7 @@
         },
         {
           key: "rare",
-          label: "Disk-full records",
+          label: "Registros de disco lleno",
           type: "range",
           value: 1,
           min: 0,
@@ -72,41 +72,41 @@
           summary:
             v.n +
             v.rare +
-            " records in " +
+            " registros en " +
             ((v.n > 0 ? 1 : 0) + (v.rare > 0 ? 1 : 0)) +
-            " templates",
+            " plantillas",
           metrics: [
-            { label: "Retry count", value: v.n },
-            { label: "Disk-full count", value: v.rare },
+            { label: "Conteo de reintentos", value: v.n },
+            { label: "Conteo de disco lleno", value: v.rare },
           ],
           bars: [
-            { label: "Retry", value: v.n, max: 305 },
-            { label: "Disk-full", value: v.rare, max: 305 },
+            { label: "Reintento", value: v.n, max: 305 },
+            { label: "Disco lleno", value: v.rare, max: 305 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-log-volume-reduction-lab-3", {
-    title: "Uniform positions",
+    title: "Posiciones uniformes",
     steps: [
       {
-        label: "Inputs",
+        label: "Entradas",
         detail:
-          "An event is lost when its index is outside the selected positions.",
+          "Un evento se pierde cuando su índice está fuera de las posiciones seleccionadas.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
     caption:
-      "An event is lost when its index is outside the selected positions.",
+      "Un evento se pierde cuando su índice está fuera de las posiciones seleccionadas.",
     lab: {
       controls: [
         {
           key: "budget",
-          label: "Budget",
+          label: "Presupuesto",
           type: "range",
           value: 8,
           min: 0,
@@ -115,7 +115,7 @@
         },
         {
           key: "rare",
-          label: "Rare zero-based index",
+          label: "Índice raro basado en cero",
           type: "range",
           value: 137,
           min: 0,
@@ -130,33 +130,33 @@
         const kept = ids.includes(v.rare);
         return {
           summary: kept
-            ? "Uniform retains rare event"
-            : "Uniform misses rare event",
-          metrics: [{ label: "Rarity retains it", value: v.budget > 0 }],
-          columns: ["Selected index"],
+            ? "Uniforme retiene el evento raro"
+            : "Uniforme pierde el evento raro",
+          metrics: [{ label: "La rareza lo retiene", value: v.budget > 0 }],
+          columns: ["Índice seleccionado"],
           rows: ids.map((x) => [x]),
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-log-volume-reduction-lab-4", {
-    title: "Rare coverage",
+    title: "Cobertura de raros",
     steps: [
       {
-        label: "Inputs",
-        detail: "Coverage counts rare templates, not tokens.",
+        label: "Entradas",
+        detail: "La cobertura cuenta plantillas raras, no tokens.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Coverage counts rare templates, not tokens.",
+    caption: "La cobertura cuenta plantillas raras, no tokens.",
     lab: {
       controls: [
         {
           key: "rare",
-          label: "Rare templates",
+          label: "Plantillas raras",
           type: "range",
           value: 4,
           min: 0,
@@ -165,7 +165,7 @@
         },
         {
           key: "kept",
-          label: "Retained rare templates",
+          label: "Plantillas raras retenidas",
           type: "range",
           value: 3,
           min: 0,
@@ -177,9 +177,9 @@
         const k = Math.min(v.rare, v.kept),
           cov = v.rare ? k / v.rare : 1;
         return {
-          summary: (100 * cov).toFixed(1) + "% rare-template coverage",
-          metrics: [{ label: "Lost rare templates", value: v.rare - k }],
-          bars: [{ label: "Retained", value: k, max: Math.max(1, v.rare) }],
+          summary: (100 * cov).toFixed(1) + "% de cobertura de plantillas raras",
+          metrics: [{ label: "Plantillas raras perdidas", value: v.rare - k }],
+          bars: [{ label: "Retenidas", value: k, max: Math.max(1, v.rare) }],
         };
       },
     },

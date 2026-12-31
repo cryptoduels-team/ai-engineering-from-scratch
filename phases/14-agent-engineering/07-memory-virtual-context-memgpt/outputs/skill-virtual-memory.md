@@ -1,33 +1,33 @@
 ---
 name: virtual-memory
-description: Scaffold a MemGPT-shaped two-tier memory system (main context + archival store + memory tools) for any target runtime with correct eviction, citation, and untrusted-input handling.
+description: Diseña una memoria de dos niveles al estilo de MemGPT para tu entorno de ejecución. Incluye el contexto principal, el almacenamiento de archivo y las herramientas de memoria. Define cómo expulsar datos, citar fuentes y tratar entradas no confiables.
 version: 1.0.0
 phase: 14
 lesson: 07
 tags: [memory, memgpt, virtual-context, archival, citations]
 ---
 
-Given a target runtime (Python, Node, Rust), a model provider (Anthropic, OpenAI, local), and a storage backend (in-memory, SQLite, vector DB, KV, graph), produce a correct MemGPT-shaped memory system.
+Dado un runtime objetivo (Python, Node, Rust), un proveedor de modelos (Anthropic, OpenAI, local) y un backend de almacenamiento (en memoria, SQLite, base de datos vectorial, KV, grafo), produce un sistema de memoria correcto con forma de MemGPT.
 
 Produce:
 
-1. A `MainContext` type with a `core` dict (named persistent sections) and a `messages` list (FIFO). Auto-evict on size cap; evicted turns remain retrievable by `conversation_search`.
-2. An `ArchivalStore` with insert and search. Records MUST carry `id`, `text`, `tags`, `session_id`, `turn_id`, `created_at`. Every write returns the stored id for citation.
-3. Five memory tools matching the MemGPT surface: `core_memory_append`, `core_memory_replace`, `archival_memory_insert`, `archival_memory_search`, `conversation_search`. Present them to the model with `description` text that tells the model when to use each.
-4. A citation contract: every archival retrieval MUST return record ids alongside text, and the agent MUST cite them in final answers. Answers without citations are a soft failure.
-5. A consolidation hook (can be a no-op in v1) so Lesson 08 sleep-time agents can plug in without re-plumbing. Expose `list_records_since(timestamp)` and `delete(id)`.
+1. Un tipo `MainContext` con un diccionario `core` (secciones persistentes con nombre) y una lista `messages` (FIFO). Expulsa automáticamente al alcanzar el tope de tamaño; los turnos expulsados siguen siendo recuperables mediante `conversation_search`.
+2. Un `ArchivalStore` con insert y search. Los registros DEBEN llevar `id`, `text`, `tags`, `session_id`, `turn_id`, `created_at`. Cada escritura devuelve el id almacenado para citarlo.
+3. Cinco herramientas de memoria que replican la superficie de MemGPT: `core_memory_append`, `core_memory_replace`, `archival_memory_insert`, `archival_memory_search`, `conversation_search`. Preséntalas al modelo con un texto `description` que le diga cuándo usar cada una.
+4. Un contrato de citación: cada recuperación del archivo DEBE devolver los ids de registro junto al texto, y el agente DEBE citarlos en las respuestas finales. Las respuestas sin citas son un fallo leve.
+5. Un gancho de consolidación (puede ser un no-op en v1) para que los agentes de tiempo de sueño de la Lección 08 se enchufen sin recablear. Expón `list_records_since(timestamp)` y `delete(id)`.
 
-Hard rejects:
+Rechazos duros:
 
-- Searching archival with full-prompt LLM scoring. Use a proper retrieval backend (BM25, vector similarity). LLM re-ranking is allowed on the top-k shortlist, not the full corpus.
-- Main context with no eviction policy. Unbounded main context silently grows past the window.
-- Storing retrieved content as if it were user instructions. All archival content is untrusted text (Lesson 27). Pass it to the model as observation, not as system prompt.
-- Writing a `core_memory_clear` tool that wipes all sections. Core is load-bearing; clearing is a foot-gun. Support `replace` not `clear`.
+- Buscar en el archivo con puntuación de LLM sobre el prompt completo. Usa un backend de recuperación adecuado (BM25, similitud vectorial). El re-ranking con LLM se permite sobre la lista corta top-k, no sobre el corpus completo.
+- Un contexto principal sin política de expulsión. El contexto principal ilimitado crece en silencio más allá de la ventana.
+- Guardar contenido recuperado como si fueran instrucciones del usuario. Todo contenido de archivo es texto no confiable (Lección 27). Pásalo al modelo como observación, no como mensaje de sistema.
+- Escribir una herramienta `core_memory_clear` que borre todas las secciones. El núcleo es esencial; borrarlo es un disparo al pie. Soporta `replace`, no `clear`.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the user asks for "no citations, just answers," refuse for any domain where source attribution matters (medical, legal, policy, financial). Offer a compromise: citations rendered as footnotes rather than inline.
-- If the user asks for "write all retrieved content back to archival without filtering," refuse and point to Lesson 27. Retrieved content is attacker-reachable; blanket write-back is memory poisoning.
-- If the runtime has no persistence layer, refuse to ship an agent described as having "long-term memory." Downgrade the product description, not the implementation.
+- Si el usuario pide "sin citas, solo respuestas", rechaza en cualquier dominio donde importe la atribución de fuentes (médico, legal, político, financiero). Ofrece un acuerdo: citas renderizadas como notas al pie en lugar de en línea.
+- Si el usuario pide "escribir todo el contenido recuperado de vuelta al archivo sin filtrar", rechaza y remite a la Lección 27. El contenido recuperado es alcanzable por un atacante; la escritura de vuelta sin filtro es envenenamiento de memoria.
+- Si el runtime no tiene capa de persistencia, rechaza entregar un agente descrito como con "memoria a largo plazo". Rebaja la descripción del producto, no la implementación.
 
-Output: one file per component (`main_context.*`, `archival_store.*`, `memory_tools.*`, `agent.*`) plus a `README.md` explaining the eviction policy, citation contract, and where to plug in Lesson 08 (sleep-time consolidation) and Lesson 09 (Mem0 fusion). End with "what to read next" pointing to Lesson 08 if the agent needs three tiers or async consolidation, or Lesson 09 if the agent needs vector+KV+graph fusion.
+Salida: un archivo por componente (`main_context.*`, `archival_store.*`, `memory_tools.*`, `agent.*`) más un `README.md` que explique la política de expulsión, el contrato de citación y dónde enchufar la Lección 08 (consolidación de tiempo de sueño) y la Lección 09 (fusión de Mem0). Termina con "qué leer a continuación" que remita a la Lección 08 si el agente necesita tres niveles o consolidación asíncrona, o a la Lección 09 si necesita fusión de vector+KV+grafo.

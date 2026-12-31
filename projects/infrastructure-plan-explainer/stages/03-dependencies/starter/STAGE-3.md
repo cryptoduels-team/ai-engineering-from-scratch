@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 3: Trace declared dependencies and unknown outcomes. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 3: Rastrea las dependencias declaradas y los resultados desconocidos. Consulta la lección de la etapa y API.md.

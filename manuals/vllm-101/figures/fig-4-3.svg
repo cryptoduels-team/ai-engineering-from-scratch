@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-labelledby="fig-4-3-title fig-4-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-4-3-title">El modo eager costó 1.2 a 2.3 por ciento del tiempo por token en la L4</title>
-  <desc id="fig-4-3-desc">Tiempo mediano por token de salida contra usuarios al mismo tiempo en una NVIDIA L4 con Qwen3-8B, tres seeds por punto, ambos runs el 2026-10-21. El modo eager es 1.2 a 2.3 por ciento más lento en toda concurrencia, por ejemplo 61.1 contra 60.4 ms con un usuario y 131.4 contra 129.2 ms con 64 usuarios.</desc>
+  <desc id="fig-4-3-desc">Tiempo mediano por token de salida contra usuarios al mismo tiempo en una NVIDIA L4 con Qwen3-8B, tres seeds por punto, ambas ejecuciones el 2026-10-21. El modo eager es 1.2 a 2.3 por ciento más lento en toda concurrencia, por ejemplo 61.1 contra 60.4 ms con un usuario y 131.4 contra 129.2 ms con 64 usuarios.</desc>
   <line x1="66" y1="270" x2="606" y2="270" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="60" y="274" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">50</text>
   <line x1="66" y1="200" x2="606" y2="200" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>

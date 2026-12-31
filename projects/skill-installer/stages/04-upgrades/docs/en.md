@@ -1,20 +1,20 @@
-# Protect edits during upgrades
+# Protege las ediciones durante las actualizaciones
 
-**Stage 4 of 4.** Typescript. Plan about 2 hours.
+**Etapa 4 de 4.** Typescript. Calcula unas 2 horas.
 
-Before replacing an installation, verify that every tracked file still matches the prior digest and no unmanaged files have appeared. Refuse upgrades when users edited a tracked file or added their own file. The user can move those changes into the source bundle deliberately. Successful repeated installs leave no staging or backup directories behind.
+Antes de reemplazar una instalación, verifica que cada archivo rastreado siga coincidiendo con el digest anterior y que no haya aparecido ningún archivo no gestionado. Rechaza las actualizaciones cuando el usuario editó un archivo rastreado o añadió uno propio. El usuario puede trasladar esos cambios al paquete de origen de forma deliberada. Las instalaciones repetidas correctas no dejan directorios de preparación ni de copia de seguridad.
 
-The boundary for this stage is `install`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `install`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta cada etapa contra el mismo espacio de trabajo.
 
 ```figure
 pj-skill-installer-4
 ```
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 3](../../03-install/docs/en.md) first.
+Antes de programar, revisa [Objetos y tipos en TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 3](../../03-install/docs/en.md).
 
-An upgrade must preserve local edits. Compare the current files with the previous installed digest and reject modified or unmanaged files. The demo edits the checklist, retries installation, and retains the edit.
+Una actualización debe preservar las ediciones locales. Compara los archivos actuales con el digest instalado anterior y rechaza los archivos modificados o no gestionados. La demostración edita la lista de verificación, reintenta la instalación y conserva la edición.
 
 ```text
 installed checklist hash=A
@@ -22,24 +22,24 @@ local edit -> current hash=B
 upgrade -> modified installation; local text remains
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Read the existing receipt and verify its file list before moving the destination. Restore a moved backup if the final rename fails.
+Lee el recibo existente y verifica su lista de archivos antes de mover el destino. Restaura la copia de seguridad movida si el renombrado final falla.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-installer --stage 4 --path learning-artifacts/skill-installer
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando las etapas acumuladas pasen, ejecuta tu artefacto con la entrada de ejemplo original desde la raíz del repositorio:
 
 ```bash
 node learning-artifacts/skill-installer/cli.ts inspect projects/skill-installer/examples/orchard-release.json codex
 ```
 
-inspect is a dry run. install needs bundle, agent, root and trusted expected source digest. Supported destination mappings are codex=.agents/skills, claude=.claude/skills and cursor=.cursor/skills. Discovery paths are configured locally; successful installation does not prove a separately running agent activated the skill.
+inspect es una ejecución de prueba sin escritura. install necesita bundle, agent, root y un digest de origen esperado de confianza. Los mapeos de destino admitidos son codex=.agents/skills, claude=.claude/skills y cursor=.cursor/skills. Las rutas de descubrimiento se configuran localmente; una instalación correcta no demuestra que un agente que se ejecuta aparte haya activado la habilidad.
 
-## Investigate next
+## Qué investigar a continuación
 
-What would a reviewable merge need to show before replacing a locally edited checklist?
+¿Qué tendría que mostrar una fusión revisable antes de reemplazar una lista de verificación editada localmente?

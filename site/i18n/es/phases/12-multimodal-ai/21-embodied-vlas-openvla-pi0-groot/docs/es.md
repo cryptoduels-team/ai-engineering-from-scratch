@@ -1,16 +1,16 @@
 # VLAs encarnados: RT-2, OpenVLA, π0, GR00T
 
-> La primera vez que un modelo leyó una receta de un sitio web y la ejecutó en un robot de cocina fue con RT-2 (Google DeepMind, julio de 2023). RT-2 discretizó las acciones como tokens de texto, realizó co-fine-tuning de un VLM con datos web más datos de acciones de robots, y demostró que el conocimiento visión-lenguaje a escala web se transfiere al control robótico. OpenVLA (junio de 2024) publicó la referencia abierta de 7B. La serie π0 de Physical Intelligence (2024-2025) añadió expertos de acción por flow matching. GR00T N1 de NVIDIA (marzo de 2025) entregó control de doble sistema (System 1 / System 2) para robots humanoides a escala. La primitiva VLA — visión-lenguaje-acción, un único modelo que ve, lee y actúa — es el puente entre los modelos de comprensión de esta fase y los sistemas autónomos de la Fase 15.
+> La primera vez que un modelo leyó una receta de un sitio web y la ejecutó en un robot de cocina fue con RT-2 (Google DeepMind, julio de 2023). RT-2 discretizó las acciones como tokens de texto, realizó ajuste fino conjunto de un VLM con datos web más datos de acciones de robots, y demostró que el conocimiento visión-lenguaje a escala web se transfiere al control robótico. OpenVLA (junio de 2024) publicó la referencia abierta de 7B. La serie π0 de Physical Intelligence (2024-2025) añadió expertos de acción por flow matching. GR00T N1 de NVIDIA (marzo de 2025) entregó control de doble sistema (System 1 / System 2) para robots humanoides a escala. La primitiva VLA — visión-lenguaje-acción, un único modelo que ve, lee y actúa — es el puente entre los modelos de comprensión de esta fase y los sistemas autónomos de la Fase 15.
 
-**Type:** Learn
-**Languages:** Python (stdlib, tokenizador de acciones + esqueleto de inferencia VLA), TypeScript
-**Prerequisites:** Fase 12 · 05 (LLaVA), Fase 15 (Sistemas autónomos, referenciada)
-**Time:** ~180 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, tokenizador de acciones + esqueleto de inferencia VLA), TypeScript
+**Prerrequisitos:** Fase 12 · 05 (LLaVA), Fase 15 (Sistemas autónomos, referenciada)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 
 - Describir la tokenización de acciones: codificación en bins discretos (RT-2), tokens de acción eficientes (FAST), acciones continuas por flow matching (π0).
-- Explicar por qué el co-fine-tuning con datos web + robot preserva la transferencia de conocimiento general a tareas nuevas.
+- Explicar por qué el ajuste fino conjunto con datos web + robot preserva la transferencia de conocimiento general a tareas nuevas.
 - Comparar OpenVLA (Llama+VLM abierto de 7B), π0 (flow matching) y GR00T N1 (doble sistema) en la misma tarea robótica.
 - Nombrar el conjunto de datos Open X-Embodiment y su papel como corpus de entrenamiento de RT-X.
 
@@ -31,7 +31,7 @@ Desafíos específicos de los VLAs:
 
 El truco de RT-2: representar cada objetivo articular como un token de texto cuantizado. Discretizar el rango normalizado [-1, 1] en 256 bins y mapear cada bin a un ID de vocabulario. Una acción de 10 DOF se convierte en 10 tokens en cada paso de control.
 
-Se realiza co-fine-tuning de un VLM PaLM-X con una mezcla:
+Se realiza ajuste fino conjunto de un VLM PaLM-X con una mezcla:
 
 - Pares imagen-texto web (captioning, VQA).
 - Demostraciones de robots, con la acción como tokens.
@@ -44,7 +44,7 @@ Inferencia a 3-5 Hz en el artículo de RT-2, limitada por la decodificación aut
 
 OpenVLA (Kim et al., junio de 2024) es el equivalente de RT-2 con pesos abiertos. Backbone Llama de 7B, codificador visual dual DINOv2 + SigLIP, tokenización de acciones sobre 256 bins.
 
-Entrenado en Open X-Embodiment (970 mil trayectorias de 22 robots). Incluye soporte de fine-tuning con LoRA para adaptarse a robots nuevos.
+Entrenado en Open X-Embodiment (970 mil trayectorias de 22 robots). Incluye soporte de ajuste fino con LoRA para adaptarse a robots nuevos.
 
 Inferencia: 4-5 Hz en una A100 con cuantización. Suficientemente rápido para manipulación lenta, no para control de alta frecuencia.
 
@@ -75,7 +75,7 @@ GR00T N1 de NVIDIA (marzo de 2025) está diseñado para robots humanoides (>30 D
 
 La división se corresponde con el pensamiento rápido y lento de Kahneman: System 2 planifica, System 1 actúa. Beneficios: la planificación lenta a escala VLM no bloquea el control rápido; System 1 se mantiene pequeño por la latencia.
 
-GR00T N1.7 (finales de 2025) mejora el escalado de datos. GR00T hace fine-tuning con datos sim-to-real de Omniverse.
+GR00T N1.7 (finales de 2025) mejora el escalado de datos. GR00T hace un ajuste fino con datos sim-to-real de Omniverse.
 
 ### Open X-Embodiment
 
@@ -85,15 +85,15 @@ Los datos de entrenamiento. RT-X (octubre de 2023) reunió 22 conjuntos de datos
 - Cada muestra: (estado del robot, vistas de cámara, instrucción, secuencia de acción).
 - Higiene de entrenamiento: unificar el espacio de acciones, normalizar los rangos articulares, redimensionar las cámaras.
 
-OpenVLA y π0 entrenan en Open X-Embodiment. La brecha de dominio con cualquier robot concreto se cierra con fine-tuning con LoRA sobre 100-1000 demostraciones específicas de la tarea.
+OpenVLA y π0 entrenan en Open X-Embodiment. La brecha de dominio con cualquier robot concreto se cierra con ajuste fino con LoRA sobre 100-1000 demostraciones específicas de la tarea.
 
-### Co-fine-tuning frente a entrenamiento solo con robots
+### Ajuste fino conjunto frente a entrenamiento solo con robots
 
-El co-fine-tuning mezcla datos VQA web con trayectorias de robots. La proporción importa: demasiado VQA y el modelo olvida las acciones; demasiados datos de robots y el modelo pierde el conocimiento general.
+El ajuste fino conjunto mezcla datos VQA web con trayectorias de robots. La proporción importa: demasiado VQA y el modelo olvida las acciones; demasiados datos de robots y el modelo pierde el conocimiento general.
 
 La proporción de RT-2: ~1:1. OpenVLA: ~0.5:1 web-a-robot. π0: similar. La proporción exacta es un hiperparámetro que se ajusta según el tamaño del conjunto de datos.
 
-El entrenamiento solo con robots produce modelos específicos de tarea que fallan ante instrucciones fuera de distribución. El co-fine-tuning es la diferencia entre "recoge el cubo rojo (en la demo)" y "recoge el tercer objeto más grande desde la izquierda (formulación nueva)".
+El entrenamiento solo con robots produce modelos específicos de tarea que fallan ante instrucciones fuera de distribución. El ajuste fino conjunto es la diferencia entre "recoge el cubo rojo (en la demo)" y "recoge el tercer objeto más grande desde la izquierda (formulación nueva)".
 
 ### Seguridad y límites de las acciones
 
@@ -102,7 +102,7 @@ Todo VLA en producción incluye:
 - Límites articulares estrictos (no se puede aplicar un par por encima de las especificaciones).
 - Límites de velocidad (recorte suave).
 - Límites del espacio de trabajo (el efector final no puede salir de la mesa).
-- Aprobación human-in-the-loop para tareas nuevas.
+- Aprobación humana para tareas nuevas.
 
 Estos controles están fuera del VLA, como verificaciones en la capa de control. La salida del VLA es una sugerencia, no un comando.
 
@@ -129,7 +129,7 @@ Esta lección produce `outputs/skill-vla-action-format-picker.md`. Dada una tare
 
 2. La tokenización FAST comprime trayectorias de 30 pasos a ~10 tokens. ¿Qué pierde el usuario si la trayectoria contiene movimiento de alta frecuencia (p. ej., tocar la batería)?
 
-3. La cabeza de flow matching de π0 hace denoising en ~5 pasos. Compara el throughput con la decodificación autorregresiva de OpenVLA a 4-5 Hz.
+3. La cabeza de flow matching de π0 hace denoising en ~5 pasos. Compara el rendimiento con la decodificación autorregresiva de OpenVLA a 4-5 Hz.
 
 4. La división System 1 / System 2 de GR00T se corresponde con Kahneman. Propón una división distinta (¿System 3?) que pudiera ayudar a la marcha bípeda.
 

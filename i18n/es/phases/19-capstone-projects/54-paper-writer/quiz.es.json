@@ -1,0 +1,78 @@
+{
+  "lesson": "54-paper-writer",
+  "title": "Redactor de artículos",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el writer declara secciones, figuras y citas como datos antes de que se escriba cualquier prosa?",
+      "options": [
+        "Porque BibTeX no puede resolver referencias adelantadas",
+        "Porque LaTeX requiere una declaración anticipada",
+        "Porque el modelo necesita un system prompt",
+        "Porque la estructura es el contrato: el harness puede validar que todo esté completo antes de generar la prosa"
+      ],
+      "correct": 3,
+      "explanation": "Estructura primero permite que el harness valide la unicidad, la cobertura de citas y la cobertura de figuras antes de invocar al generador de prosa. El esqueleto es el contrato."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué produce el paso de inyección de figuras a partir de un manifiesto de experimento?",
+      "options": [
+        "Una lista de registros Figure con ids estables y rutas normalizadas respecto al directorio del paper",
+        "Una bibliografía provisional",
+        "Un PDF compilado a partir de artefactos",
+        "Un prompt del modelo con descripciones de las figuras"
+      ],
+      "correct": 0,
+      "explanation": "read_experiment_manifest devuelve registros Figure. Los ids son deterministas, las rutas están normalizadas y los captions provienen del manifiesto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué fallo de validación lanza PaperValidationError antes de que se escriba cualquier archivo?",
+      "options": [
+        "Un resumen de más de 200 palabras",
+        "Un número impar de autores",
+        "Una sección que cita una clave no declarada en la bibliografía",
+        "Una ruta de figura que no existe en disco"
+      ],
+      "correct": 2,
+      "explanation": "Las claves de bibliografía faltantes, los ids de figura duplicados, el título vacío, el resumen vacío y las referencias de figura desconocidas lanzan PaperValidationError. La existencia en disco no se valida, porque el compilador de LaTeX lo verifica más adelante."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el generador de prosa es un callable inyectado en PaperWriter en lugar de un método de la clase?",
+      "options": [
+        "Porque las pruebas pueden reemplazar un MockProseGenerator determinista por una llamada al modelo sin tocar el writer",
+        "Porque LaTeX requiere un callback",
+        "Porque el dataclass no puede mantener estado",
+        "Porque Python no permite que los métodos reciban Paper como argumento"
+      ],
+      "correct": 0,
+      "explanation": "El writer recibe el generador de prosa como dependencia. En las pruebas se sustituye por MockProseGenerator. En producción, por una llamada al modelo. El writer no cambia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué tres archivos genera PaperWriter.write cuando tiene éxito?",
+      "options": [
+        "paper.tex, references.bib, manifest.json",
+        "manifest.json, prose.txt, paper.pdf",
+        "paper.tex, paper.pdf, references.bib",
+        "outline.json, paper.tex, figures.tar"
+      ],
+      "correct": 0,
+      "explanation": "paper.tex es la fuente en LaTeX. references.bib es la bibliografía. manifest.json es el artefacto estructurado que el bucle crítico lee a continuación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el manifiesto forma parte del contrato del generador en lugar de ser solo el archivo LaTeX?",
+      "options": [
+        "Porque las herramientas posteriores (críticos, paneles) leen manifiestos estructurados, no LaTeX",
+        "Porque manifest.json es el único archivo que acepta BibTeX",
+        "Porque LaTeX es demasiado grande para analizarlo",
+        "Porque los compiladores de LaTeX rechazan las secciones sin tipo"
+      ],
+      "correct": 0,
+      "explanation": "El manifiesto es una interfaz estable para las etapas posteriores. Los críticos y los paneles inspeccionan manifest.json. LaTeX es el artefacto legible por humanos, no la interfaz para las máquinas."
+    }
+  ]
+}

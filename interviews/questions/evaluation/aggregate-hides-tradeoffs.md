@@ -26,7 +26,7 @@ El agregado es una media ponderada, así que un modelo puede ganar en general y 
 
 ### De dónde viene el agregado
 
-El pipeline de eval normaliza cada eval al rango unitario y toma una media ponderada; la mezcla por defecto allí es 0.2 para perplexity, 0.3 para exact match, 0.3 para token F1 y 0.2 para el judge. El agregador de la lección del leaderboard toma la media simple sobre las tareas. En ambos casos el titular es una ponderación de varios números, y una ponderación distinta es un ganador distinto.
+El pipeline de eval normaliza cada eval al rango unitario y toma una media ponderada; la mezcla por defecto allí es 0.2 para perplexity, 0.3 para exact match, 0.3 para token F1 y 0.2 para el evaluador. El agregador de la lección del leaderboard toma la media simple sobre las tareas. En ambos casos el titular es una ponderación de varios números, y una ponderación distinta es un ganador distinto.
 
 ### Qué esconde
 
@@ -43,9 +43,9 @@ Tres capas en una página. El agregado arriba con sus pesos impresos. Debajo, ca
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** El equipo de code quiere que la categoría de code cuente doble. ¿Cambias el titular? Expected: no; mantén la tabla sin ponderar y, si se acuerda, agrega una segunda vista ponderada con sus pesos impresos, como el capstone deja la ponderación como un hook explícito.
-- **Nivel 3:** Las dos primeras medias difieren menos que sus intervalos. ¿Qué muestra el leaderboard? Expected: el bootstrap pareado de la diferencia por tarea; si incluye cero los dos están empatados y el orden de ranking es un volado.
-- **Nivel 4:** ¿Qué cambio único al reporte habría detenido esta discusión? Expected: medias por categoría con intervalos debajo del titular, para que la debilidad en code fuera visible en la misma página.
+- **Nivel 3:** El equipo de code quiere que la categoría de code cuente doble. ¿Cambias el titular? Esperado: no; mantén la tabla sin ponderar y, si se acuerda, agrega una segunda vista ponderada con sus pesos impresos, como el capstone deja la ponderación como un hook explícito.
+- **Nivel 3:** Las dos primeras medias difieren menos que sus intervalos. ¿Qué muestra el leaderboard? Esperado: el bootstrap pareado de la diferencia por tarea; si incluye cero los dos están empatados y el orden de ranking es un volado.
+- **Nivel 4:** ¿Qué cambio único al reporte habría detenido esta discusión? Esperado: medias por categoría con intervalos debajo del titular, para que la debilidad en code fuera visible en la misma página.
 
 ## Respuestas equivocadas
 

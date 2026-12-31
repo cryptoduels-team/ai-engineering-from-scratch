@@ -44,15 +44,15 @@ Así que `ollama:qwen3:4b` funciona y `qwen3:4b` no. Los dos puntos dentro de un
 id: fig-3-2
 kind: decision
 title: cómo init_chat_model resuelve un string de modelo
-claim: Un prefijo conocido elige el proveedor, un inicio de nombre conocido lo elige después, y cualquier otro string lanza ValueError antes de que se envíe un request.
-caption: Lee de arriba. Cada fila es una prueba en el orden en que el código la ejecuta, con un string de la captura en el camino que toma. De capture/out/01-init-chat-model.txt.
+claim: Un prefijo conocido elige el proveedor, un inicio de nombre conocido lo elige después, y cualquier otro string lanza ValueError antes de enviar un request.
+caption: Lee de arriba. Cada fila es una prueba en el orden en que el código la ejecuta, con un string de la captura en el camino tomado. De capture/out/01-init-chat-model.txt.
 ```
 
 `init_chat_model` sin modelo y con `configurable_fields` devuelve un `_ConfigurableModel`. Su modelo se elige en tiempo de ejecución desde la config, bajo el prefijo que des, como `llm_model`.
 
 ## Perfiles de modelo
 
-**Perfil de modelo:** un dict en `model.profile` con los límites y las características de un modelo, como su tamaño de contexto y si soporta salida estructurada.
+**Perfil de modelo:** un dict en `model.profile` con los límites y características de un modelo, como su contexto y si soporta salida estructurada.
 
 Los paquetes de proveedor leen perfiles desde archivos de datos dentro de cada paquete. Esta es parte del perfil de `gpt-4.1`:
 
@@ -81,9 +81,9 @@ El perfil de `ollama:qwen3:4b` es `null`, y también lo es el perfil del modelo 
 
 La página de models dice que un chat model reintenta hasta 6 veces por defecto ante errores de red, 429 y 5xx {{docs oss/python/langchain/models}}. La página del middleware de retry dice que sus valores por defecto hacen 3 intentos en total {{docs oss/python/langchain/middleware/built-in}}. Contamos ambas en el pin.
 
-**Medimos** los intentos en el guest del servidor x86, 3 runs para cada celda. `ChatOpenAI` de `langchain-openai` 1.8.0 llamó a Qwen3 4B en el path `/v1` de Ollama. Un relay delante de Ollama cortó cada conexión o la sostuvo más allá del timeout.
+**Medimos** los intentos en el guest del servidor x86, 3 ejecuciones para cada celda. `ChatOpenAI` de `langchain-openai` 1.8.0 llamó a Qwen3 4B en el path `/v1` de Ollama. Un relay delante de Ollama cortó cada conexión o la sostuvo más allá del timeout.
 
-Para una conexión rechazada, nada escuchaba en el puerto. `ChatOllama` llamó al path nativo de Ollama de la misma manera. Los conteos fueron los mismos en los 3 runs. [La figura](#fig-3-2b) muestra cada run.
+Para una conexión rechazada, nada escuchaba en el puerto. `ChatOllama` llamó al path nativo de Ollama de la misma manera. Los conteos fueron los mismos en las 3 ejecuciones. [La figura](#fig-3-2b) muestra cada ejecución.
 
 | Fallo en el relay | Defecto del cliente | Solo middleware | Ambas capas |
 |---|---|---|---|
@@ -97,7 +97,7 @@ El defecto del cliente de `ChatOpenAI` hizo 3 intentos, que son 2 reintentos. `C
 
 Con ambas capas encendidas, las capas se multiplican. Cada uno de los 3 intentos del middleware hizo 3 intentos del cliente. El timeout del cliente era de 15 s y el relay sostuvo cada request 20 s. Así que los 9 intentos tomaron 142 s en la mediana, contra 46.3 s para los 3 intentos del cliente solo.
 
-Con el middleware solo, el run no lanzó. Terminó con un `AIMessage` que dijo `Model call failed after 3 attempts with OpenAIConnectionError`, porque el defecto de `on_failure` es `continue`. Un 429 o un 500 que el relay envió en lugar del modelo dio los mismos conteos.
+Con el middleware solo, la ejecución no lanzó. Terminó con un `AIMessage` que dijo `Model call failed after 3 attempts with OpenAIConnectionError`, porque el defecto de `on_failure` es `continue`. Un 429 o un 500 que el relay envió en lugar del modelo dio los mismos conteos.
 
 ```figure
 id: fig-3-2b
@@ -107,7 +107,7 @@ claim: El defecto del cliente y el middleware hicieron 3 intentos cada uno, y la
 caption: Cada punto es un run, y cada columna es una configuración. Los tres grupos son una conexión cortada, un puerto rechazado y un timeout en cada llamada. El 404 real hizo 1 intento con ChatOpenAI y no se dibuja. De capture/lab/summary/retries-x86.json.
 ```
 
-Una caída, rechazo o timeout de una sola vez se recuperó en cada configuración excepto `ChatOllama` sin middleware, que lanzó. El cliente reintentó en el defecto del cliente y con ambas capas. El middleware reintentó cuando corrió solo, porque los reintentos del cliente estaban apagados allí. Los runs recuperados tuvieron 3 intentos al modelo, que incluye la llamada al modelo después del paso de herramienta.
+Una caída, rechazo o timeout de una sola vez se recuperó en cada configuración excepto `ChatOllama` sin middleware, que lanzó. El cliente reintentó en el defecto del cliente y con ambas capas. El middleware reintentó cuando corrió solo, porque los reintentos del cliente estaban apagados allí. Las ejecuciones recuperadas tuvieron 3 intentos al modelo, que incluye la llamada al modelo después del paso de herramienta.
 
 Elige una capa. Pon `max_retries=0` en el modelo cuando uses `ModelRetryMiddleware`, o deja el middleware fuera. Luego fija tu propio timeout a partir de los intentos que esa capa hace.
 

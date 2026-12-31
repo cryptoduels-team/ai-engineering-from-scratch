@@ -1,20 +1,20 @@
-# Validate a portable bundle
+# Valida un paquete portátil
 
-**Stage 1 of 4.** Typescript. Plan about 2 hours.
+**Etapa 1 de 4.** Typescript. Calcula unas 2 horas.
 
-Accept a named bundle with a SKILL.md and optional reference files. Validate every relative path before touching disk. Reject dot segments, absolute paths, drive prefixes, backslashes and reserved installation metadata. Limit each text file to 100 KB. The installer reads an in-memory bundle, leaving network fetching and signature trust as separate responsibilities.
+Acepta un paquete con nombre que contiene un SKILL.md y archivos de referencia opcionales. Valida cada ruta relativa antes de tocar el disco. Rechaza segmentos de punto, rutas absolutas, prefijos de unidad, barras invertidas y metadatos de instalación reservados. Limita cada archivo de texto a 100 KB. El instalador lee un paquete en memoria y deja la descarga por red y la confianza en la firma como responsabilidades separadas.
 
-The boundary for this stage is `safePath, validate`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `safePath, validate`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta cada etapa contra el mismo espacio de trabajo.
 
 ```figure
 pj-skill-installer-1
 ```
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+Antes de programar, revisa [Objetos y tipos en TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-A portable bundle carries metadata and relative UTF-8 files. Treat SKILL.md as an entry document and reject any resource name that could escape the selected install root. The original Orchard bundle includes a restore checklist.
+Un paquete portable lleva metadatos y archivos UTF-8 relativos. Trata SKILL.md como documento de entrada y rechaza cualquier nombre de recurso que pueda escapar de la raíz de instalación elegida. El paquete original Orchard incluye una lista de verificación para restaurar.
 
 ```text
 name=orchard-release
@@ -22,19 +22,19 @@ files: SKILL.md, references/checklist.md
 ../settings.json -> rejected
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Validate every file path before creating directories. Reserve .installed.json for the installer receipt.
+Valida cada ruta de archivo antes de crear directorios. Reserva .installed.json para el recibo del instalador.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-installer --init learning-artifacts/skill-installer
 python3 scripts/project_test.py skill-installer --stage 1 --path learning-artifacts/skill-installer
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Why must a Windows backslash be rejected even when the current machine uses slash paths?
+¿Por qué hay que rechazar una barra invertida de Windows aunque la máquina actual use rutas con barra diagonal?

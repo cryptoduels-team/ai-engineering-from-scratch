@@ -25,6 +25,6 @@ module.exports = figure('fig-6-2', {
   f.text(332, 156, '--moe-runner-backend', { size: 11, hue: 'plum' });
   f.text(488, 156, '--moe-a2a-backend', { size: 11, hue: 'indigo' });
   f.rule(20, 176, 630, 176, { hue: 'ink-mute', opacity: 0.4 });
-  f.text(20, 198, '--deepep-mode auto: normal para batches de prefill, low_latency para decode', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 198, '--deepep-mode auto: normal para lotes de prefill, low_latency para decode', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(20, 218, 'los backends all-to-all fijan --ep-size a --tp-size', { size: 11, serif: true, hue: 'ink-soft' });
 });

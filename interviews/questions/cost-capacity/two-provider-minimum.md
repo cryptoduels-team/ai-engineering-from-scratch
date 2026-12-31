@@ -16,11 +16,11 @@ related: [cost-capacity/gateway-latency-budget, cost-capacity/cache-break-even]
 updated: 2026-11-03
 ---
 
-El CTO quiere que toda llamada a modelo crítica del producto sobreviva una caída completa de un proveedor, sin redeploy y sin duplicar la factura. Diseña el setup: dónde se ubica el segundo proveedor, cómo se mueve una request entre los dos, qué tiene que ser idéntico en ambos lados, y qué cuesta el diseño.
+El CTO quiere que toda llamada a modelo crítica del producto sobreviva una caída completa de un proveedor, sin redeploy y sin duplicar la factura. Diseña el setup: dónde se ubica el segundo proveedor, cómo se mueve una solicitud entre los dos, qué tiene que ser idéntico en ambos lados, y qué cuesta el diseño.
 
 ## Respuesta corta
 
-Pon un gateway delante de la aplicación con un alias de modelo por caso de uso, una lista de prioridad de dos proveedores detrás de cada alias, y una regla de fallback sobre errores de servidor y rate limits con un presupuesto de reintento acotado. Mantén el layout del prefijo cacheable, el orden de las herramientas y el schema de salida idénticos en ambos proveedores, para que una request que hace failover pueda pegar en la cache del segundo proveedor una vez que ese prefijo esté cacheado allí, y siga parseando. El uplift en estado estacionario es pequeño, porque el gateway manda tráfico al proveedor preferido la mayor parte del tiempo, y el precio real se paga en evals y tests de prompt que corren dos veces.
+Pon un gateway delante de la aplicación con un alias de modelo por caso de uso, una lista de prioridad de dos proveedores detrás de cada alias, y una regla de fallback sobre errores de servidor y rate limits con un presupuesto de reintento acotado. Mantén el layout del prefijo cacheable, el orden de las herramientas y el esquema de salida idénticos en ambos proveedores, para que una solicitud que hace failover pueda pegar en la caché del segundo proveedor una vez que ese prefijo esté almacenado en caché allí, y siga parseando. El uplift en estado estacionario es pequeño, porque el gateway manda tráfico al proveedor preferido la mayor parte del tiempo, y el precio real se paga en evals y tests de prompt que corren dos veces.
 
 ## Respuesta completa
 
@@ -30,13 +30,13 @@ La lección de plataformas managed argumenta que atarse a una plataforma te deja
 
 ### El gateway delante
 
-La lección de la capa de routing da la forma. Todos hablan un schema de API, así que el gateway expone un endpoint y traduce detrás. Tu código nombra un alias como `our_smart_model`, y el gateway mapea el alias a un modelo concreto en un proveedor concreto. Detrás de cada alias hay una lista de prioridad: el primario, luego el segundo proveedor ante un error de servidor o un rate limit, luego rechazar. Los reintentos cuentan contra un presupuesto, para que un primario fallando no multiplique el costo. La lección de gateways agrega el resto de lo que la capa posee: rate limits por tenant, credenciales tomadas de un vault en runtime, observabilidad y guardrails.
+La lección de la capa de routing da la forma. Todos hablan un esquema de API, así que el gateway expone un punto de acceso y traduce detrás. Tu código nombra un alias como `our_smart_model`, y el gateway mapea el alias a un modelo concreto en un proveedor concreto. Detrás de cada alias hay una lista de prioridad: el primario, luego el segundo proveedor ante un error de servidor o un rate limit, luego rechazar. Los reintentos cuentan contra un presupuesto, para que un primario fallando no multiplique el costo. La lección de gateways agrega el resto de lo que la capa posee: rate limits por tenant, credenciales tomadas de un vault en runtime, observabilidad y guardrails.
 
 ### Lo que comparten los dos lados
 
-1. **El layout del prefijo cacheable.** La regla para el fallback entre proveedores en la lección de prompt caching es mantener el layout idéntico, para que cualquier hit funcione en cualquiera de los dos lados. Partes estables primero, el mensaje del usuario al final.
-2. **El orden de serialización de herramientas.** Una lista de herramientas reordenada rompe la cache en cada request.
-3. **El schema de salida y el parser.** Un failover que devuelve una forma que la aplicación no puede parsear sigue siendo una caída.
+1. **El layout del prefijo cacheable.** La regla para el mecanismo alternativo entre proveedores en la lección de prompt caching es mantener el layout idéntico, para que cualquier hit funcione en cualquiera de los dos lados. Partes estables primero, el mensaje del usuario al final.
+2. **El orden de serialización de herramientas.** Una lista de herramientas reordenada rompe la caché en cada solicitud.
+3. **El esquema de salida y el analizador.** Un failover que devuelve una forma que la aplicación no puede analizar sigue siendo una caída.
 4. **El conjunto de evals.** Ambos proveedores corren la misma suite de regresión en cada cambio de prompt, o la ruta de fallback deriva sin que nadie lo note.
 
 ### Qué cuesta
@@ -48,19 +48,19 @@ La lección de la capa de routing da la forma. Todos hablan un schema de API, as
 
 ### Pruébalo antes de la caída
 
-Inyecta errores de rate limit desde el primario en staging y observa cómo se mueve el tráfico. Mide el tiempo hasta la primera respuesta exitosa en el segundo proveedor, y compara el tiempo de primer token y las lecturas de cache durante el failover con el estado estacionario.
+Inyecta errores de rate limit desde el primario en staging y observa cómo se mueve el tráfico. Mide el tiempo hasta la primera respuesta exitosa en el segundo proveedor, y compara el tiempo de primer token y las lecturas de caché durante el failover con el estado estacionario.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué el segundo proveedor cuesta poco en estado estacionario? Expected: el gateway manda la mayor parte del tráfico al proveedor preferido. El segundo solo carga tráfico durante fallas y drills.
-- **Nivel 4:** ¿Qué se rompe primero en un failover sin el layout de prefijo idéntico? Expected: la cache del segundo proveedor hace miss en cada request, así que la hora de caída cuesta precio completo y el tiempo de primer token salta.
-- **Nivel 4:** ¿Qué fallas disparan el failover, y cuáles no? Expected: errores de servidor, rate limits y timeouts del primario. No un bloqueo de guardrail ni una respuesta malformada, que fallarían igual en el segundo proveedor.
+- **Nivel 3:** ¿Por qué el segundo proveedor cuesta poco en estado estacionario? Esperado: el gateway manda la mayor parte del tráfico al proveedor preferido. El segundo solo carga tráfico durante fallas y drills.
+- **Nivel 4:** ¿Qué se rompe primero en un failover sin el layout de prefijo idéntico? Esperado: la caché del segundo proveedor hace miss en cada solicitud, así que la hora de caída cuesta precio completo y el tiempo de primer token salta.
+- **Nivel 4:** ¿Qué fallas disparan el failover, y cuáles no? Esperado: errores de servidor, rate limits y timeouts del primario. No un bloqueo de guardrail ni una respuesta malformada, que fallarían igual en el segundo proveedor.
 
 ## Respuestas equivocadas
 
 - "Dos proveedores duplican la factura." El segundo proveedor carga tráfico solo durante fallas. El gateway enruta al preferido el resto del tiempo.
 - "Ajusta un prompt separado por proveedor." Entonces cada cambio se lanza dos veces y la ruta de fallback deriva. Mantén un layout y un conjunto de evals para ambos.
-- "Haz failover ante cualquier error." Un bloqueo de guardrail o un error de schema se repite en el segundo proveedor y duplica el costo de una request que debería fallar rápido.
+- "Haz failover ante cualquier error." Un bloqueo de guardrail o un error de esquema se repite en el segundo proveedor y duplica el costo de una solicitud que debería fallar rápido.
 
 ## Enseñado en
 

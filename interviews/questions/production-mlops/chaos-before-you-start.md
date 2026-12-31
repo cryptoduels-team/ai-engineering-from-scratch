@@ -34,7 +34,7 @@ Cinco cosas tienen que estar en su lugar: service level indicators con objetivos
 
 ### Los primeros experimentos
 
-Empieza con un pod kill de una réplica de decode bajo tráfico estable, y observa el reruteo y la recuperación. Si eso se ve seguro, gradúa a chaos de red. El primer experimento específico de modelo es un proveedor devolviendo errores de rate-limit por unos minutos, para ver que el fallback se active. La mayoría de los equipos aprende aquí que su fallback nunca fue totalmente testeado.
+Empieza con un pod kill de una réplica de decode bajo tráfico estable, y observa el reruteo y la recuperación. Si eso se ve seguro, gradúa a chaos de red. El primer experimento específico de modelo es un proveedor devolviendo errores de rate-limit por unos minutos, para ver que el mecanismo alternativo se active. La mayoría de los equipos aprende aquí que su fallback nunca fue totalmente probado.
 
 ### La cadencia
 
@@ -42,8 +42,8 @@ Experimentos pequeños semanales en staging o sobre una porción pequeña de pro
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Qué experimento va primero, y por qué? Esperado: matar una réplica de decode bajo tráfico estable, porque testea reruteo y recuperación con un blast radius pequeño.
-- **Nivel 2:** Nombra una falla que una herramienta genérica de chaos de red no puede reproducir para un servicio de modelos. Esperado: una tormenta de evicción del KV cache bajo carga de ráfaga, o un prompt que estanca el tokenizer.
+- **Nivel 1:** ¿Qué experimento va primero, y por qué? Esperado: matar una réplica de decode bajo tráfico estable, porque prueba reruteo y recuperación con un blast radius pequeño.
+- **Nivel 2:** Nombra una falla que una herramienta genérica de chaos de red no puede reproducir para un servicio de modelos. Esperado: una tormenta de evicción del KV cache bajo carga de ráfaga, o un prompt que estanca el tokenizador.
 - **Nivel 2:** ¿Por qué el rollback importa más que el dashboard durante un experimento? Esperado: el dashboard muestra el daño, y el rollback lo detiene. Sin el rollback el daño continúa hasta que alguien lo arregla a mano.
 - **Nivel 3:** El equipo quiere solo staging. ¿Cuándo producción es el lugar correcto? Esperado: cuando staging no puede reproducir la shape del tráfico, el estado del cache o el comportamiento del proveedor, y solo con las guardas de seguridad en su lugar.
 

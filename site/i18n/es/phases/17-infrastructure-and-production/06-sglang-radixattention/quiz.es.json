@@ -1,6 +1,6 @@
 {
   "lesson": "06-sglang-radixattention",
-  "title": "Prefix-Cache Serving — RadixAttention and KV Reuse",
+  "title": "Servicio con caché de prefijos — RadixAttention y reutilización de KV",
   "questions": [
     {
       "stage": "pre",

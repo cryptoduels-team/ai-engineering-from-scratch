@@ -20,13 +20,13 @@ Dos variantes de un clasificador difieren en un solo hiperparámetro. En un spli
 
 ## Respuesta corta
 
-Un split da un número ruidoso, así que la distancia podría ser azar. Corre validación cruzada k-fold con los mismos folds para ambas variantes, conserva las diferencias por fold, y prueba si su media está lejos de cero con una t pareada. Reporta la media y la dispersión de los scores por fold de cada variante, la diferencia media y la estadística, y deja el set de test fuera de la comparación.
+Un split da un número ruidoso, así que la distancia podría ser azar. Corre validación cruzada k-fold con los mismos folds para ambas variantes, conserva las diferencias por fold, y prueba si su media está lejos de cero con una t pareada. Reporta la media y la dispersión de las puntuaciones por fold de cada variante, la diferencia media y la estadística, y deja el set de test fuera de la comparación.
 
 ## Respuesta completa
 
 ### Por qué un split no basta
 
-Un solo split depende de qué filas cayeron en cada parte. Una seed diferente da una distancia diferente, y nada en un número dice qué tan grande es ese vaivén. Los folds muestran la dispersión.
+Un solo split depende de qué filas cayeron en cada parte. Una semilla diferente da una distancia diferente, y nada en un número dice qué tan grande es ese vaivén. Los folds muestran la dispersión.
 
 ### El diseño
 
@@ -34,12 +34,12 @@ Un solo split depende de qué filas cayeron en cada parte. Una seed diferente da
 2. Construye K folds sobre los datos de entrenamiento. La lección usa K igual a 5 y nombra 5 u 10 como las elecciones estándar. Estratifica cuando las clases están desbalanceadas, para que cada fold conserve la proporción de clases.
 3. Entrena y puntúa ambas variantes sobre los mismos folds, de modo que los dos scores de cada fold son un par. Emparejar remueve la variación fold a fold de la diferencia.
 4. Computa las diferencias por fold, su media y su desviación estándar, y la t pareada: la diferencia media dividida entre la desviación estándar sobre la raíz cuadrada de K. El umbral de la lección para 5 folds es una t estadística cuya magnitud excede 2.78, para significancia con p bajo 0.05 y 4 grados de libertad.
-5. Si el hiperparámetro fue elegido sobre estos folds, envuelve todo en validación cruzada anidada: un loop interno elige el valor, un loop externo lo mide.
+5. Si el hiperparámetro fue elegido sobre estos folds, envuelve todo en validación cruzada anidada: un bucle interno elige el valor, un bucle externo lo mide.
 6. Repite con algunas seeds de folds y comprueba que la conclusión se sostiene.
 
 ### Qué reportar
 
-- La media de scores por fold de cada variante con su dispersión.
+- La media de puntuaciones por fold de cada variante con su dispersión.
 - La diferencia media, la estadística y el conteo de folds.
 - El tamaño del efecto en términos de producto, para que el equipo lo sopesara contra el costo del cambio.
 - Un solo número del set de test para la variante que envías, medido una vez al final.
@@ -52,7 +52,7 @@ Los folds comparten filas de entrenamiento, así que la t-test es una aproximaci
 
 - **Nivel 3:** ¿Por qué ambas variantes deben usar los mismos folds? Esperado: emparejar remueve la variación fold a fold de la diferencia, así que la test pregunta solo por las variantes.
 - **Nivel 4:** ¿Qué significa una t absoluta por encima de 2.78 con cinco folds? Esperado: con 4 grados de libertad es improbable que la diferencia media sea cero al nivel de 5 por ciento, así que la distancia probablemente es real.
-- **Nivel 4:** ¿Cómo evitas sintonizar sobre los folds que reportas? Esperado: validación cruzada anidada; el loop interno elige el hiperparámetro y el loop externo lo mide, así que los folds reportados nunca vieron la elección.
+- **Nivel 4:** ¿Cómo evitas sintonizar sobre los folds que reportas? Esperado: validación cruzada anidada; el bucle interno elige el hiperparámetro y el bucle externo lo mide, así que los folds reportados nunca vieron la elección.
 - **Nivel 4:** La diferencia es significativa y minúscula. ¿Envías B? Esperado: sopesa el tamaño del efecto contra el costo del cambio; la significancia dice que el signo es confiable, no que importe.
 
 ## Respuestas incorrectas

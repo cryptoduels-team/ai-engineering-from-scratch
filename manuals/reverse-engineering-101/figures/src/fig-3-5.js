@@ -37,8 +37,8 @@ module.exports = figure('fig-3-5', {
   f.kicker(20, 18, 'A · ledger-arm64-O1 · mach-o arm64');
   f.kicker(336, 18, 'B · ledger-x86_64-O1.o · elf x86_64');
   f.rule(320, 8, 320, 338, { dash: 'dashed' });
-  f.box({ x: 20, y: 28, w: 284, h: 46, hue: 'green', title: 'target-01b5d08b08fb.bin', sub: ['12 segmentos · 13 procedimientos', '39 strings'] });
-  f.box({ x: 336, y: 28, w: 284, h: 46, hue: 'green', title: 'target-9a4a8082ba5e.o', sub: ['10 segmentos · 4 procedimientos', '20 strings'] });
+  f.box({ x: 20, y: 28, w: 284, h: 56, hue: 'green', title: 'target-01b5d08b08fb.bin', sub: ['12 segmentos · 13 procedimientos', '39 strings'], pad: 8 });
+  f.box({ x: 336, y: 28, w: 284, h: 56, hue: 'green', title: 'target-9a4a8082ba5e.o', sub: ['10 segmentos · 4 procedimientos', '20 strings'], pad: 8 });
   left.forEach((line, index) => f.text(20, 100 + index * 16, line, { size: 11 }));
   right.forEach((line, index) => f.text(336, 100 + index * 16, line, { size: 11 }));
   f.box({ x: 20, y: 296, w: 284, h: 40, hue: 'violet', title: 'rea-workflow · confidence derived', titleSize: 12 });

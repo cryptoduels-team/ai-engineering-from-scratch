@@ -5,20 +5,20 @@ const { figure } = require('../../../_shared/figkit.js');
 const rows = [
   { seen: '503 tras 5.06 s', body: ['no worker has room for the actor'], cause: 'pool lleno', why: ['cada worker reservado'], hue: 'violet', fix: 'libera un worker', how: ['suspend, o añade workers'] },
   { seen: '503 en 0.07 s', body: ['AssignWorker prerequisite not met'], cause: 'actor CRASHED', why: ['solo SUSPENDED reanuda'], hue: 'amber', fix: 'revierte el actor', how: ['kubectl ate revert actor'] },
-  { seen: '500 en 0.08 s', body: ['error resuming actor lab-c/x1'], cause: 'copia node fuera', why: ['perdida antes del upload'], hue: 'teal', fix: 'revierte el actor', how: ['llamadas post se pierden'] },
-  { seen: 'timeout, luego 500', body: ['error resuming actor lab-e/e-run'], cause: 'Postgres fuera', why: ['la fila no es legible'], hue: 'teal', fix: 'restaura la database', how: ['resumes tardan 27 s'] },
+  { seen: '500 en 0.08 s', body: ['error resuming actor lab-c/x1'], cause: 'sin copia local', why: ['perdida antes de subir'], hue: 'teal', fix: 'revierte el actor', how: ['se pierden las llamadas', 'posteriores'] },
+  { seen: 'timeout, luego 500', body: ['error resuming actor lab-e/e-run'], cause: 'Postgres fuera', why: ['la fila no es legible'], hue: 'teal', fix: 'restaura Postgres', how: ['reanudar tarda 27 s'] },
   { seen: '503 tras 3 a 5 s', body: ['actor lab-e/e-run unavailable'], cause: 'sin ate-api-server', why: ['router sin respuesta'], hue: 'blue', fix: 'revisa sus pods', how: ['luego revisa Postgres'] },
   { seen: '503 en 0.06 s', body: ['upstream connect error', 'reason: connection termination'], cause: 'proceso salió', why: ['estado queda RUNNING'], hue: 'green', fix: 'suspend, luego revert', how: ['usa --mode sync'] },
 ];
 
 module.exports = figure('fig-8-3', {
   height: 420,
-  title: 'De una request fallida a su causa',
-  desc: 'Seis requests fallidas en filas. Cada fila da el status code, el delay, y el body que vio el client, luego la causa que probaron nuestras runs, y luego el fix. Dos filas tienen un 500 y cuatro tienen un 503, y el delay y el body las distinguen.',
+  title: 'De una petición fallida a su causa',
+  desc: 'Seis peticiones fallidas en filas. Cada fila da el código de estado, el retardo y el cuerpo de la respuesta que vio el cliente, luego la causa que probaron nuestras runs, y luego el arreglo. Dos filas tienen un 500 y cuatro tienen un 503, y el retardo y el cuerpo las distinguen.',
 }, f => {
-  f.kicker(20, 20, 'lo que vio el client');
+  f.kicker(20, 20, 'lo que vio el cliente');
   f.kicker(262, 20, 'causa');
-  f.kicker(450, 20, 'fix');
+  f.kicker(450, 20, 'arreglo');
   rows.forEach((row, index) => {
     const y = 30 + index * 64;
     const h = 54;

@@ -1,17 +1,17 @@
-# Catalog Record Linker
+# Vinculador de registros de catálogo
 
-Help a librarian or organizer reconcile inconsistent item records from two CSV exports. Generate candidate pairs using normalized fields and token similarity, collect explicit match decisions, and export a source-preserving crosswalk and reviewed merged catalog.
+Ayuda a un bibliotecario u organizador a conciliar registros de ítems inconsistentes de dos exportaciones CSV. Genera pares candidatos con campos normalizados y similitud de tokens, recaba decisiones de coincidencia explícitas y exporta una correspondencia que conserva las fuentes y un catálogo fusionado revisado.
 
-The implementation uses Python 3.10+ and standard libraries. Samples are original teaching data. Read [API.md](API.md) for exact input, output and error contracts.
+La implementación usa Python 3.10+ y la biblioteca estándar. Las muestras son datos didácticos originales. Lee [API.md](API.md) para los contratos exactos de entrada, salida y error.
 
-## Build your version
+## Construye tu versión
 
 ```bash
 python3 scripts/project_test.py catalog-record-linker --init learning-artifacts/catalog-record-linker
 python3 scripts/project_test.py catalog-record-linker --stage 1 --path learning-artifacts/catalog-record-linker --strict
 ```
 
-A fresh starter fails clearly until you implement the first contract. Later stages retain your source file. The supplied CLI and presentation helpers are scaffolding; all domain decisions call your implementation.
+Un espacio de trabajo nuevo falla con claridad hasta que implementes el primer contrato. Las etapas posteriores conservan tu archivo fuente. La CLI y los ayudantes de presentación provistos son andamiaje; todas las decisiones de dominio llaman a tu implementación.
 
 ```bash
 python3 scripts/project_test.py catalog-record-linker --all --path learning-artifacts/catalog-record-linker --strict
@@ -19,7 +19,7 @@ cd learning-artifacts/catalog-record-linker
 python3 cli.py samples/input.json --output my-output
 ```
 
-## Run the reference and your own input
+## Ejecuta la referencia y tu propia entrada
 
 ```bash
 python3 scripts/project_test.py catalog-record-linker --all --solution --strict
@@ -28,21 +28,21 @@ python3 cli.py samples/input.json --output demo-output
 python3 cli.py /absolute/path/to/your-input.json --output your-output
 ```
 
-Input has left_csv, right_csv and optional threshold. Outputs are crosswalk.csv, merged-catalog.json, review.html. Download decisions.json, add {left,right,match,values} entries in pairs, then pass --decisions decisions.json. A fingerprint rejects reviews for different source inputs.
+La entrada tiene left_csv, right_csv y un threshold opcional. Las salidas son crosswalk.csv, merged-catalog.json y review.html. Descarga decisions.json, añade entradas {left,right,match,values} en pairs y después pasa --decisions decisions.json. Una huella rechaza revisiones de entradas de origen distintas.
 
-## Worked example and limits
+## Ejemplo resuelto y límites
 
-left:map-1 and right:r-7 may describe the same atlas, but neither source record is discarded.
+left:map-1 y right:r-7 pueden describir el mismo atlas, pero no se descarta ninguno de los registros de origen.
 
-No similarity automatically merges records. ready reports resolved accepted merges; it does not claim every candidate was inspected.
+Ninguna similitud fusiona registros automáticamente. ready informa las fusiones aceptadas y resueltas; no afirma que cada candidato haya sido inspeccionado.
 
-## Stages
+## Etapas
 
-1. [Import two catalogs with stable source identifiers](stages/01-import/docs/en.md)
-2. [Generate candidate pairs and explain similarity](stages/02-candidates/docs/en.md)
-3. [Review matches and resolve conflicting fields](stages/03-decisions/docs/en.md)
-4. [Export the crosswalk and merged catalog](stages/04-export/docs/en.md)
+1. [Importa dos catálogos con identificadores de origen estables](stages/01-import/docs/en.md)
+2. [Genera pares candidatos y explica la similitud](stages/02-candidates/docs/en.md)
+3. [Revisa coincidencias y resuelve campos en conflicto](stages/03-decisions/docs/en.md)
+4. [Exporta la correspondencia y el catálogo fusionado](stages/04-export/docs/en.md)
 
-## Primary references
+## Referencias principales
 
-- [Technical reference](https://docs.python.org/3/library/)
+- [Referencia técnica](https://docs.python.org/3/library/)

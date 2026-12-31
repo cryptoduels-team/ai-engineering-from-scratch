@@ -1,17 +1,17 @@
-# Infrastructure Plan Explainer
+# Explicador de planes de infraestructura
 
-Read a saved Terraform plan JSON for a developer reviewing a proposed change. Preserve unknown and sensitive-value markers, separate replacement from in-place updates, and trace declared dependencies. Produce a review brief whose explanations link to exact plan addresses; never apply the plan.
+Lee un JSON de plan de Terraform guardado para un desarrollador que revisa un cambio propuesto. Conserva los marcadores de valores desconocidos y sensibles, separa el reemplazo de las actualizaciones en el lugar y traza las dependencias declaradas. Produce un resumen de revisión cuyas explicaciones enlazan a las direcciones exactas del plan; nunca aplica el plan.
 
-The implementation uses Python 3.10+ and standard libraries. Samples are original teaching data. Read [API.md](API.md) for exact input, output and error contracts.
+La implementación usa Python 3.10+ y la biblioteca estándar. Las muestras son datos didácticos originales. Lee [API.md](API.md) para los contratos exactos de entrada, salida y error.
 
-## Build your version
+## Construye tu versión
 
 ```bash
 python3 scripts/project_test.py infrastructure-plan-explainer --init learning-artifacts/infrastructure-plan-explainer
 python3 scripts/project_test.py infrastructure-plan-explainer --stage 1 --path learning-artifacts/infrastructure-plan-explainer --strict
 ```
 
-A fresh starter fails clearly until you implement the first contract. Later stages retain your source file. The supplied CLI and presentation helpers are scaffolding; all domain decisions call your implementation.
+Un espacio de trabajo nuevo falla con claridad hasta que implementes el primer contrato. Las etapas posteriores conservan tu archivo fuente. La CLI y los ayudantes de presentación provistos son andamiaje; todas las decisiones de dominio llaman a tu implementación.
 
 ```bash
 python3 scripts/project_test.py infrastructure-plan-explainer --all --path learning-artifacts/infrastructure-plan-explainer --strict
@@ -19,7 +19,7 @@ cd learning-artifacts/infrastructure-plan-explainer
 python3 cli.py samples/input.json --output my-output
 ```
 
-## Run the reference and your own input
+## Ejecuta la referencia y tu propia entrada
 
 ```bash
 python3 scripts/project_test.py infrastructure-plan-explainer --all --solution --strict
@@ -28,21 +28,21 @@ python3 cli.py samples/input.json --output demo-output
 python3 cli.py /absolute/path/to/your-input.json --output your-output
 ```
 
-Pass saved Terraform JSON directly: terraform show -json saved.plan > input.json, then python3 cli.py input.json --output review. Outputs change-brief.md, resource-impact.json, review.html. The downstream consumer loads resource-impact.json and follows graph.edges from/to into resources by id. No Terraform binary or provider credentials are needed to explain an existing JSON file.
+Pasa el JSON de Terraform guardado directamente: terraform show -json saved.plan > input.json y después python3 cli.py input.json --output review. Las salidas son change-brief.md, resource-impact.json y review.html. El consumidor posterior carga resource-impact.json y sigue graph.edges from/to hacia resources por id. No hace falta un binario de Terraform ni credenciales de proveedor para explicar un archivo JSON existente.
 
-## Worked example and limits
+## Ejemplo resuelto y límites
 
-The database password becomes [sensitive], including passwords nested in arrays. Its computed endpoint becomes [unknown] even when the after object omits that key.
+La contraseña de la base de datos pasa a [sensitive], incluidas las contraseñas anidadas en arreglos. Su endpoint calculado pasa a [unknown] aunque el objeto after omita esa clave.
 
-The tool never applies a plan. It does not predict outage duration, full execution order, costs or runtime dependency discovery; configuration references are evidence with explicit unresolved items.
+La herramienta nunca aplica un plan. No predice la duración de una interrupción, el orden completo de ejecución, los costos ni el descubrimiento de dependencias en tiempo de ejecución; las referencias de configuración son evidencia con elementos sin resolver explícitos.
 
-## Stages
+## Etapas
 
-1. [Load a versioned plan without exposing sensitive values](stages/01-load/docs/en.md)
-2. [Classify create, update, replace and delete actions](stages/02-actions/docs/en.md)
-3. [Trace declared dependencies and unknown outcomes](stages/03-dependencies/docs/en.md)
-4. [Export address-linked review explanations](stages/04-brief/docs/en.md)
+1. [Carga un plan versionado sin exponer valores sensibles](stages/01-load/docs/en.md)
+2. [Clasifica las acciones de crear, actualizar, reemplazar y eliminar](stages/02-actions/docs/en.md)
+3. [Traza las dependencias declaradas y los resultados desconocidos](stages/03-dependencies/docs/en.md)
+4. [Exporta explicaciones de revisión enlazadas a direcciones](stages/04-brief/docs/en.md)
 
-## Primary references
+## Referencias principales
 
-- [Technical reference](https://developer.hashicorp.com/terraform/internals/json-format)
+- [Referencia técnica](https://developer.hashicorp.com/terraform/internals/json-format)

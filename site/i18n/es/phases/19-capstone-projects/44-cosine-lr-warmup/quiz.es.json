@@ -1,6 +1,6 @@
 {
   "lesson": "44-cosine-lr-warmup",
-  "title": "Cosine LR with Linear Warmup",
+  "title": "LR con coseno y calentamiento lineal",
   "questions": [
     {
       "stage": "pre",

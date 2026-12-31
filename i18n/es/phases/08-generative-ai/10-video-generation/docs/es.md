@@ -20,7 +20,7 @@ La arquitectura que resolvió esto es el **Diffusion Transformer (DiT)** aplicad
 
 ## El concepto
 
-![Video diffusion: patchify, DiT, decode](../assets/video-generation.svg)
+![Difusión de video: división en parches, procesamiento con DiT y decodificación](../assets/video-generation.svg)
 
 ### Parcheo
 
@@ -72,7 +72,7 @@ video-diffusion-denoise
 
 ```python
 def make_video(T_frames=8, rng=None):
-    # a "video" is a sequence of 1-D values following a smooth trajectory
+    # un «video» es una secuencia de valores en 1-D que siguen una trayectoria suave
     base = rng.gauss(0, 1)
     return [base + 0.3 * t + rng.gauss(0, 0.1) for t in range(T_frames)]
 ```

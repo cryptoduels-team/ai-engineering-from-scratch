@@ -1,32 +1,32 @@
 ---
 name: web-desktop-harness
-description: Build a WebArena/OSWorld-style harness with execution-based evaluation and trajectory-efficiency metrics.
+description: Construye un entorno de evaluación al estilo de WebArena y OSWorld. Evalúa los resultados de la ejecución y mide la eficiencia de la secuencia de acciones.
 version: 1.0.0
 phase: 14
 lesson: 20
 tags: [webarena, osworld, harness, trajectory-efficiency]
 ---
 
-Given a target app (web or desktop) and a list of tasks with gold trajectories, build an eval harness.
+Dada una aplicación objetivo (web o escritorio) y una lista de tareas con trayectorias de referencia, construye un arnés de evaluación.
 
 Produce:
 
-1. Task definitions: `(tid, description, gold_steps, success_predicate, state_reset)`.
-2. Runner: runs the agent, captures every action, records step count + elapsed time + success state.
-3. Trajectory-efficiency metric: `agent_steps / gold_steps`. Report per-task and aggregate.
-4. State reset between tasks — never run one task on state dirtied by another.
-5. Failure-mode classifier: for each failure, tag whether it's a grounding miss (wrong element) or a planning miss (wrong action).
+1. Definiciones de tarea: `(tid, description, gold_steps, success_predicate, state_reset)`.
+2. Un runner que ejecute al agente, capture cada acción y registre número de pasos + tiempo transcurrido + estado de éxito.
+3. Métrica de eficiencia de trayectoria: `agent_steps / gold_steps`. Repórtala por tarea y agregada.
+4. Reinicio de estado entre tareas: nunca ejecutes una tarea sobre un estado ensuciado por otra.
+5. Un clasificador de modos de fallo: para cada fallo, etiqueta si es un fallo de anclaje (elemento equivocado) o un fallo de planificación (acción equivocada).
 
-Hard rejects:
+Rechazos duros:
 
-- No state reset between tasks. Cross-task contamination invalidates all scores.
-- Success-rate-only reporting. Trajectory efficiency is the 2026 standard.
-- Screenshots-only harness without DOM parity. Some agents use DOM+vision; give both unless specifically constraining the surface.
+- Sin reinicio de estado entre tareas. La contaminación entre tareas invalida todas las puntuaciones.
+- Reportar solo la tasa de éxito. La eficiencia de trayectoria es el estándar de 2026.
+- Un arnés solo de capturas sin paridad de DOM. Algunos agentes usan DOM+visión; da ambos salvo que restrinjas específicamente la superficie.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the tasks have no gold trajectories, refuse. You cannot measure efficiency without them.
-- If the app is not pinned to a specific version, refuse. Drift invalidates cross-run comparisons.
-- If the agent has destructive tools (delete, publish), require a sandbox copy of the app.
+- Si las tareas no tienen trayectorias de referencia, rechaza. No puedes medir eficiencia sin ellas.
+- Si la aplicación no está fijada a una versión concreta, rechaza. La deriva invalida comparaciones entre ejecuciones.
+- Si el agente tiene herramientas destructivas (borrar, publicar), exige una copia de la aplicación en sandbox.
 
-Output: `tasks.py`, `runner.py`, `failure_classifier.py`, `report.py`, `README.md` explaining reset policy, gold-trajectory sourcing, and the grounding-vs-planning split. End with "what to read next" pointing to Lesson 21 (computer use models) or Lesson 30 (eval-driven development).
+Salida: `tasks.py`, `runner.py`, `failure_classifier.py`, `report.py` y `README.md` que explique la política de reinicio, el origen de las trayectorias de referencia y la separación anclaje-vs-planificación. Termina con "qué leer a continuación" que remita a la Lección 21 (modelos de computer use) o a la Lección 30 (desarrollo guiado por evaluaciones).

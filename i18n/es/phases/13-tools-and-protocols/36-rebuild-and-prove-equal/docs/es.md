@@ -457,7 +457,7 @@ Las 35 pruebas demuestran:
 | La reconstrucción conserva el `long` del descompilador | «diez pruebas pasan» | 26 celdas de desbordamiento difieren del original |
 | Umbrales reemplazan un switch | «cada banda de calificación pasa» | 110 y mayores devuelven 0 en el original |
 | División antes de multiplicación | «la fórmula es algebraicamente igual» | las celdas de redondeo difieren, los casos ingenuos fallan |
-| Celda de trampa omitida | «no hay crashes» | x86-64 lanza `#DE`, AArch64 devuelve `INT_MIN`, el informe nombra el anfitrión |
+| Celda de trampa omitida | «no hay fallos de ejecución» | x86-64 lanza `#DE`, AArch64 devuelve `INT_MIN`, el informe nombra el anfitrión |
 | Comparación de bytes sin enmascaramiento | «bytes iguales» | los registros de reubicación nombran offsets distintos |
 | Enmascaramiento sin leer constantes | «bytes iguales tras el enmascaramiento» | `1,2,3,4,3` difiere de `1,2,3,4,4` |
 | Tamaño tomado como aceptación | «misma longitud» | bytes que difieren dentro de la misma longitud |

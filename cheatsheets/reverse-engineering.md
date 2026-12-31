@@ -89,7 +89,7 @@ from: manuals/reverse-engineering-101/README.md, manuals/reverse-engineering-101
 | rea | 6.7.0 | `rea-agents` package version |
 | Ghidra | 12.1.4 | PUBLIC build |
 | JDK | OpenJDK 21.0.12.1 | `JAVA_HOME` or the Homebrew path |
-| One-shot Ghidra call | 7 to 9 s | Import into a fresh project |
+| One-shot Ghidra call | 7 a 9 s | Import into a fresh project |
 | `integrity_policy` | fail | Parameter of `inspect-artifact` |
 
 ## Troubleshooting

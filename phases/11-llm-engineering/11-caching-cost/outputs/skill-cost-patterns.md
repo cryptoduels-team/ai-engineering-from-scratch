@@ -1,79 +1,79 @@
 ---
 name: skill-cost-patterns
-description: Decision framework for LLM cost optimization -- caching strategies, rate limiting, model routing, and budget controls
+description: Marco de decisión para la optimización de costes de LLM -- estrategias de caché, limitación de tasa, enrutamiento de modelos y controles de presupuesto
 version: 1.0.0
 phase: 11
 lesson: 11
 tags: [caching, cost-optimization, rate-limiting, model-routing, budget, llm-ops]
 ---
 
-# LLM Cost Optimization Patterns
+# Patrones de optimización de costes de LLM
 
-When building an LLM application that needs to control costs, apply this decision framework.
+Cuando construyas una aplicación LLM que necesite controlar costes, aplica este marco de decisión.
 
-## When to optimize
+## Cuándo optimizar
 
-**Optimize immediately when:**
-- Monthly LLM spend exceeds $500 or 10% of infrastructure budget
-- Cost per query is above $0.01 for a consumer product
-- Your system prompt is over 1,000 tokens and sent with every request
-- More than 30% of queries are duplicates or near-duplicates
-- You are scaling from 100 to 10,000+ daily users
+**Optimiza de inmediato cuando:**
+- El gasto mensual en LLM supere los $500 o el 10 % del presupuesto de infraestructura
+- El coste por consulta esté por encima de $0.01 en un producto de consumo
+- Tu prompt de sistema pase de 1.000 tokens y se envíe en cada petición
+- Más del 30 % de las consultas sean duplicados o casi duplicados
+- Estés escalando de 100 a 10.000+ usuarios diarios
 
-**Do not optimize yet when:**
-- You have fewer than 100 DAU and are still validating product-market fit
-- Monthly spend is under $100 and growing slowly
-- You are still iterating on prompt design (caching locks you into a prompt)
+**No optimices todavía cuando:**
+- Tengas menos de 100 usuarios activos diarios y todavía estés validando el encaje producto-mercado
+- El gasto mensual esté por debajo de $100 y crezca despacio
+- Todavía estés iterando el diseño del prompt (la caché te ata a un prompt)
 
-## Caching strategy selection
+## Selección de la estrategia de caché
 
-### Exact caching
+### Caché exacta
 
-**Use when:** temperature=0, identical prompts repeat, deterministic outputs needed.
+**Úsala cuando:** temperature=0, los prompts idénticos se repiten, se necesitan salidas deterministas.
 
 ```python
 key = sha256(json.dumps({"model": m, "messages": msgs, "temp": 0}))
 ```
 
-- Implementation: 30 minutes
-- Hit rate: 10-25% for most apps, 40-60% for FAQ bots
-- Latency: <1ms (dict lookup)
-- Risk: stale responses if underlying data changes
+- Implementación: 30 minutos
+- Tasa de aciertos: 10-25 % en la mayoría de apps, 40-60 % en bots de preguntas frecuentes
+- Latencia: <1ms (búsqueda en diccionario)
+- Riesgo: respuestas obsoletas si cambian los datos subyacentes
 
-**Skip when:** temperature > 0, every query is unique, real-time data needed.
+**Omítela cuando:** temperature > 0, cada consulta es única, se necesitan datos en tiempo real.
 
-### Semantic caching
+### Caché semántica
 
-**Use when:** users ask the same question in different words, FAQ-heavy products, customer support.
+**Úsala cuando:** los usuarios hacen la misma pregunta con distintas palabras, productos con muchas preguntas frecuentes, atención al cliente.
 
-- Implementation: 2-4 hours (embedding + similarity + storage)
-- Hit rate: 15-35% on top of exact cache
-- Latency: 10-50ms (embedding + ANN search)
-- Risk: false positives (returning wrong cached answer for a similar but different question)
+- Implementación: 2-4 horas (embedding + similitud + almacenamiento)
+- Tasa de aciertos: 15-35 % adicional sobre la caché exacta
+- Latencia: 10-50ms (embedding + búsqueda ANN)
+- Riesgo: falsos positivos (devolver la respuesta cacheada equivocada para una pregunta parecida pero distinta)
 
-**Threshold guidelines:**
-- 0.98+: very conservative, almost no false positives, lower hit rate
-- 0.95: good balance for factual Q&A
-- 0.90: aggressive, higher hit rate but risk of wrong answers
-- 0.85: only for low-stakes applications (suggestions, autocomplete)
+**Pautas de umbral:**
+- 0.98+: muy conservador, casi sin falsos positivos, menor tasa de aciertos
+- 0.95: buen equilibrio para preguntas y respuestas factuales
+- 0.90: agresivo, mayor tasa de aciertos pero riesgo de respuestas erróneas
+- 0.85: solo para aplicaciones de bajo riesgo (sugerencias, autocompletado)
 
-**Skip when:** every query has unique context (code generation), responses must reflect latest data, query space is unbounded.
+**Omítela cuando:** cada consulta tiene un contexto único (generación de código), las respuestas deben reflejar los datos más recientes, el espacio de consultas es ilimitado.
 
-### Provider prompt caching
+### Caché de prompts del proveedor
 
-**Use when:** system prompt > 1,024 tokens (OpenAI) or model-specific minimum, same prefix sent repeatedly.
+**Úsala cuando:** el prompt de sistema > 1.024 tokens (OpenAI) o el mínimo del modelo, y el mismo prefijo se envía repetidamente.
 
-| Provider | Action | Savings |
+| Proveedor | Acción | Ahorro |
 |----------|--------|---------|
-| Anthropic | Add `cache_control: {"type": "ephemeral"}` to system message | 90% on cached prefix (after 25% write premium) |
-| OpenAI | Nothing (automatic) | 50% on cached prefix |
-| Google | Use Context Caching API with explicit TTL | ~75% on cached context |
+| Anthropic | Añade `cache_control: {"type": "ephemeral"}` al mensaje de sistema | 90 % en el prefijo cacheado (tras un recargo de escritura del 25 %) |
+| OpenAI | Nada (automático) | 50 % en el prefijo cacheado |
+| Google | Usa la API Context Caching con TTL explícito | ~75 % en el contexto cacheado |
 
-**Skip when:** system prompt changes per request, prompt is under minimum length.
+**Omítela cuando:** el prompt de sistema cambia en cada petición, el prompt está por debajo de la longitud mínima.
 
-## Model routing rules
+## Reglas de enrutamiento de modelos
 
-### Keyword-based (simple, fast)
+### Basado en palabras clave (simple, rápido)
 
 ```
 simple:  <= 5 words OR matches FAQ keywords -> gpt-4o-mini ($0.15/$0.60)
@@ -81,66 +81,66 @@ medium:  general queries, summaries        -> claude-sonnet ($3/$15)
 complex: "analyze", "compare", "debug"     -> gpt-4o ($2.50/$10)
 ```
 
-- Implementation: 1 hour
-- Accuracy: 70-80%
-- Savings: 40-60% of model costs
+- Implementación: 1 hora
+- Exactitud: 70-80 %
+- Ahorro: 40-60 % del coste de modelos
 
-### Embedding-based (more accurate)
+### Basado en embeddings (más exacto)
 
-Embed 50-100 labeled queries per category. Classify new queries by nearest neighbor.
+Embebe 50-100 consultas etiquetadas por categoría. Clasifica las consultas nuevas por vecino más cercano.
 
-- Implementation: 4-8 hours
-- Accuracy: 85-92%
-- Savings: 50-70% of model costs
-- Additional cost: ~$0.02/1M tokens for classification embeddings (negligible)
+- Implementación: 4-8 horas
+- Exactitud: 85-92 %
+- Ahorro: 50-70 % del coste de modelos
+- Coste adicional: ~$0.02/1M tokens para los embeddings de clasificación (despreciable)
 
-### ML-based (production grade)
+### Basado en ML (calidad de producción)
 
-Train a small classifier (logistic regression or small BERT) on historical query/model pairs.
+Entrena un clasificador pequeño (regresión logística o un BERT pequeño) con pares históricos de consulta/modelo.
 
-- Implementation: 1-2 weeks
-- Accuracy: 90-95%
-- Savings: 60-75% of model costs
-- Requires: labeled training data from production traffic
+- Implementación: 1-2 semanas
+- Exactitud: 90-95 %
+- Ahorro: 60-75 % del coste de modelos
+- Requiere: datos de entrenamiento etiquetados del tráfico de producción
 
-## Rate limiting configuration
+## Configuración de la limitación de tasa
 
-### Token bucket parameters by tier
+### Parámetros del cubo de tokens por nivel
 
-| Tier | Bucket Size | Refill Rate | Max RPM | Daily Cap |
+| Nivel | Tamaño del cubo | Tasa de recarga | RPM máximas | Tope diario |
 |------|-------------|-------------|---------|-----------|
-| Free | 50K tokens | 500/sec | 10 | 50K |
-| Pro | 500K tokens | 5K/sec | 60 | 500K |
-| Enterprise | 5M tokens | 50K/sec | 300 | 5M |
+| Gratuito | 50K tokens | 500/s | 10 | 50K |
+| Pro | 500K tokens | 5K/s | 60 | 500K |
+| Empresa | 5M tokens | 50K/s | 300 | 5M |
 
-### Implementation checklist
+### Lista de comprobación de implementación
 
-1. Store buckets in Redis (not in-memory) for multi-instance apps
-2. Use atomic operations (MULTI/EXEC) to prevent race conditions
-3. Return `Retry-After` header with rejection responses
-4. Track rejected requests as a metric (>5% rejection = tier limits too tight)
-5. Implement graceful degradation: reject expensive model requests first, keep cheap model access
+1. Guarda los cubos en Redis (no en memoria) para apps con varias instancias
+2. Usa operaciones atómicas (MULTI/EXEC) para evitar condiciones de carrera
+3. Devuelve la cabecera `Retry-After` en las respuestas de rechazo
+4. Registra las peticiones rechazadas como métrica (>5 % de rechazo = límites demasiado apretados)
+5. Implementa degradación gradual: rechaza primero las peticiones al modelo caro, mantén el acceso al modelo barato
 
-## Budget controls
+## Controles de presupuesto
 
-### Three-threshold circuit breaker
+### Cortacircuitos de tres umbrales
 
-| Threshold | Action | Reversible |
+| Umbral | Acción | Reversible |
 |-----------|--------|------------|
-| 70% of monthly budget | Log warning, alert team via Slack/PagerDuty | Yes (auto) |
-| 85% of monthly budget | Route all traffic to cheapest model | Yes (auto, next billing cycle) |
-| 95% of monthly budget | Serve cached responses only, reject new LLM calls | Yes (manual reset or next cycle) |
+| 70 % del presupuesto mensual | Registra una advertencia, avisa al equipo por Slack/PagerDuty | Sí (auto) |
+| 85 % del presupuesto mensual | Enruta todo el tráfico al modelo más barato | Sí (auto, siguiente ciclo de facturación) |
+| 95 % del presupuesto mensual | Sirve solo respuestas cacheadas, rechaza llamadas nuevas al LLM | Sí (reinicio manual o siguiente ciclo) |
 
-### Per-user cost tracking
+### Seguimiento de coste por usuario
 
-Track cumulative cost per user. Flag users exceeding 10x the median. Common causes:
-- Legitimate power user (upgrade their tier)
-- Prompt injection loop (bot sending automated requests)
-- Inefficient integration (client retrying on every error)
+Sigue el coste acumulado por usuario. Marca a los usuarios que superen 10x la mediana. Causas frecuentes:
+- Usuario avanzado legítimo (sube su nivel)
+- Bucle de inyección de prompts (un bot enviando peticiones automáticas)
+- Integración ineficiente (el cliente reintenta en cada error)
 
-## Cost tracking fields
+## Campos de seguimiento de costes
 
-Log every API call with these fields:
+Registra cada llamada a la API con estos campos:
 
 ```json
 {
@@ -159,36 +159,36 @@ Log every API call with these fields:
 }
 ```
 
-### Key metrics to dashboard
+### Métricas clave para el panel
 
-- **Cost per query** (P50, P95, P99) -- by model, by feature, by user tier
-- **Cache hit rate** -- exact vs semantic, trend over time
-- **Model distribution** -- % of traffic per model, cost per model
-- **Budget burn rate** -- current spend vs projected monthly at current rate
-- **Rejection rate** -- % of requests rate-limited, by tier
+- **Coste por consulta** (P50, P95, P99): por modelo, por funcionalidad, por nivel de usuario
+- **Tasa de aciertos de caché**: exacta frente a semántica, tendencia en el tiempo
+- **Distribución de modelos**: % de tráfico por modelo, coste por modelo
+- **Tasa de consumo del presupuesto**: gasto actual frente al mensual proyectado a este ritmo
+- **Tasa de rechazo**: % de peticiones limitadas, por nivel
 
-## Common mistakes
+## Errores frecuentes
 
-| Mistake | Why it hurts | Fix |
+| Error | Por qué perjudica | Solución |
 |---------|-------------|-----|
-| Caching with temperature > 0 | Non-deterministic outputs, stale cache gives wrong variety | Only cache temp=0 calls, or accept that cached responses lose randomness |
-| Semantic cache threshold too low | Returns wrong answers for superficially similar queries | Start at 0.95, lower only after measuring false positive rate |
-| No cache invalidation | Responses go stale when underlying data changes | Set TTL (1 hour for dynamic data, 24 hours for static), invalidate on data updates |
-| Routing all traffic to cheapest model | Quality drops, users notice | Route by complexity, measure quality per tier, set minimum quality thresholds |
-| No per-user limits | One abusive user burns entire budget | Always implement per-user quotas, even if generous |
-| Ignoring output tokens | Output costs 2-5x more than input per token | Set max_tokens appropriately, use stop sequences, compress outputs |
-| Caching before prompt is stable | Cache fills with responses from old prompts | Only enable caching after prompt is finalized, flush cache on prompt changes |
+| Cachear con temperature > 0 | Salidas no deterministas, la caché obsoleta da mala diversidad | Cachea solo llamadas con temp=0 o acepta que las respuestas cacheadas pierden aleatoriedad |
+| Umbral de caché semántica demasiado bajo | Devuelve respuestas erróneas para consultas superficialmente parecidas | Empieza en 0.95, bájalo solo tras medir la tasa de falsos positivos |
+| Sin invalidación de caché | Las respuestas quedan obsoletas cuando cambian los datos subyacentes | Fija TTL (1 hora para datos dinámicos, 24 horas para estáticos), invalida al actualizar datos |
+| Enrutar todo el tráfico al modelo más barato | Cae la calidad, los usuarios lo notan | Enruta por complejidad, mide la calidad por nivel, fija umbrales mínimos de calidad |
+| Sin límites por usuario | Un usuario abusivo quema todo el presupuesto | Implementa siempre cuotas por usuario, aunque sean generosas |
+| Ignorar los tokens de salida | La salida cuesta 2-5x más que la entrada por token | Fija max_tokens adecuadamente, usa secuencias de parada, comprime salidas |
+| Cachear antes de que el prompt sea estable | La caché se llena de respuestas de prompts antiguos | Activa la caché solo cuando el prompt esté finalizado, vacíala al cambiar el prompt |
 
-## Pricing reference (as of April 2026)
+## Referencia de precios (abril de 2026)
 
-| Model | Input ($/1M) | Output ($/1M) | Cached Input ($/1M) | Best For |
+| Modelo | Entrada ($/1M) | Salida ($/1M) | Entrada cacheada ($/1M) | Ideal para |
 |-------|-------------|--------------|--------------------|---------| 
-| gpt-4.1-nano | $0.10 | $0.40 | $0.025 | High-volume simple tasks |
-| gpt-4o-mini | $0.15 | $0.60 | $0.075 | Simple routing, classification |
-| gemini-2.5-flash | $0.15 | $0.60 | $0.0375 | Budget multimodal |
-| claude-haiku-3.5 | $0.80 | $4.00 | $0.08 | Fast mid-tier tasks |
-| o4-mini | $1.10 | $4.40 | $0.275 | Reasoning on a budget |
-| gemini-2.5-pro | $1.25 | $10.00 | $0.3125 | Long context, multimodal |
-| gpt-4o | $2.50 | $10.00 | $1.25 | General purpose, function calling |
-| claude-sonnet-4 | $3.00 | $15.00 | $0.30 | Balanced quality/cost |
-| claude-opus-4 | $15.00 | $75.00 | $1.50 | Maximum quality, complex reasoning |
+| gpt-4.1-nano | $0.10 | $0.40 | $0.025 | Tareas simples de gran volumen |
+| gpt-4o-mini | $0.15 | $0.60 | $0.075 | Enrutamiento simple, clasificación |
+| gemini-2.5-flash | $0.15 | $0.60 | $0.0375 | Multimodal económico |
+| claude-haiku-3.5 | $0.80 | $4.00 | $0.08 | Tareas rápidas de gama media |
+| o4-mini | $1.10 | $4.40 | $0.275 | Razonamiento con presupuesto ajustado |
+| gemini-2.5-pro | $1.25 | $10.00 | $0.3125 | Contexto largo, multimodal |
+| gpt-4o | $2.50 | $10.00 | $1.25 | Uso general, llamada a funciones |
+| claude-sonnet-4 | $3.00 | $15.00 | $0.30 | Equilibrio calidad/coste |
+| claude-opus-4 | $15.00 | $75.00 | $1.50 | Máxima calidad, razonamiento complejo |

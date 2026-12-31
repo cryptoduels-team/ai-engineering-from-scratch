@@ -1,15 +1,15 @@
 ---
 name: skill-fine-tuning-guide
-description: Decision tree for when and how to fine-tune LLMs with LoRA and QLoRA
+description: Árbol de decisión para cuándo y cómo hacer ajuste fino de LLM con LoRA y QLoRA
 version: 1.0.0
 phase: 11
 lesson: 8
 tags: [fine-tuning, lora, qlora, peft, llm-engineering]
 ---
 
-# Fine-Tuning Decision Guide
+# Guía de decisión para ajuste fino
 
-Before fine-tuning, try these in order:
+Antes de hacer ajuste fino, prueba estas opciones en orden:
 
 ```
 1. Prompt engineering (minutes, $0)
@@ -19,79 +19,79 @@ Before fine-tuning, try these in order:
 5. Full fine-tuning (weeks, $100-10,000 per run)
 ```
 
-Only move to the next step if the previous one is measurably insufficient.
+Pasa al siguiente paso solo si el anterior es mediblemente insuficiente.
 
-## When to fine-tune
+## Cuándo hacer ajuste fino
 
-- Model needs a consistent output style or format that prompting cannot achieve
-- You're distilling a larger model (GPT-4 quality from an 8B model)
-- Latency matters and few-shot examples add too many tokens
-- You need the model to reliably follow a complex reasoning pattern
-- You have 1,000+ high-quality examples of the desired input-output behavior
+- El modelo necesita un estilo o formato de salida consistente que el prompting no logra
+- Estás destilando un modelo más grande (calidad GPT-4 a partir de un modelo de 8B)
+- La latencia importa y los ejemplos few-shot añaden demasiados tokens
+- Necesitas que el modelo siga de forma fiable un patrón de razonamiento complejo
+- Tienes 1.000+ ejemplos de alta calidad del comportamiento entrada-salida deseado
 
-## When NOT to fine-tune
+## Cuándo NO hacer ajuste fino
 
-- The model already does what you want with the right prompt
-- You need the model to know facts (use RAG instead)
-- You have fewer than 500 training examples (likely to overfit)
-- The task changes frequently (retraining is expensive)
-- You need to audit which data influenced a specific output (fine-tuning is a black box)
+- El modelo ya hace lo que quieres con el prompt adecuado
+- Necesitas que el modelo conozca hechos (usa RAG en su lugar)
+- Tienes menos de 500 ejemplos de entrenamiento (probable sobreajuste)
+- La tarea cambia con frecuencia (reentrenar es caro)
+- Necesitas auditar qué datos influyeron en una salida concreta (el ajuste fino es una caja negra)
 
-## Method selection
+## Selección del método
 
-| GPU VRAM | 7B model | 13B model | 70B model |
+| VRAM de GPU | Modelo 7B | Modelo 13B | Modelo 70B |
 |----------|----------|-----------|-----------|
-| 16GB (T4) | QLoRA | Not feasible | Not feasible |
-| 24GB (3090/4090) | QLoRA or LoRA | QLoRA | Not feasible |
-| 40GB (A100) | LoRA or Full | QLoRA or LoRA | QLoRA |
-| 80GB (A100/H100) | Full | LoRA or Full | QLoRA or LoRA |
+| 16GB (T4) | QLoRA | No viable | No viable |
+| 24GB (3090/4090) | QLoRA o LoRA | QLoRA | No viable |
+| 40GB (A100) | LoRA o completo | QLoRA o LoRA | QLoRA |
+| 80GB (A100/H100) | Completo | LoRA o completo | QLoRA o LoRA |
 
-## LoRA configuration checklist
+## Lista de comprobación de configuración de LoRA
 
-1. Start with r=16, alpha=32 (safe default for most tasks)
-2. Target q_proj and v_proj first (minimum viable LoRA)
-3. Use learning rate 2e-4 for QLoRA, 5e-5 for LoRA fp16
-4. Set lora_dropout=0.05
-5. Train for 1-3 epochs (more risks overfitting)
-6. Evaluate every 100 steps on a held-out set
-7. Save checkpoints and pick the best by eval loss
+1. Empieza con r=16, alpha=32 (valor por defecto seguro para la mayoría de tareas)
+2. Apunta primero a q_proj y v_proj (LoRA mínimo viable)
+3. Usa tasa de aprendizaje 2e-4 para QLoRA y 5e-5 para LoRA fp16
+4. Pon lora_dropout=0.05
+5. Entrena 1-3 épocas (más arriesga sobreajuste)
+6. Evalúa cada 100 pasos sobre un conjunto reservado
+7. Guarda checkpoints y elige el mejor por la pérdida de evaluación
 
-## Common mistakes
+## Errores frecuentes
 
-- Training for too many epochs (overfitting after epoch 2-3 on small datasets)
-- Using the same learning rate as full fine-tuning (LoRA needs higher LR)
-- Forgetting to set the pad token (causes NaN losses with Llama models)
-- Not freezing the base model (defeats the purpose of LoRA)
-- Evaluating only on training data (always hold out 10-20% for eval)
-- Skipping the prompt engineering baseline (fine-tuning a problem that prompting already solves)
+- Entrenar demasiadas épocas (sobreajuste tras la época 2-3 en conjuntos pequeños)
+- Usar la misma tasa de aprendizaje que en el ajuste fino completo (LoRA necesita una tasa mayor)
+- Olvidar fijar el token de relleno (provoca pérdidas NaN con modelos Llama)
+- No congelar el modelo base (anula el propósito de LoRA)
+- Evaluar solo con los datos de entrenamiento (reserva siempre un 10-20 % para evaluación)
+- Saltarte la línea base de ingeniería de prompts (hacer ajuste fino a un problema que el prompting ya resuelve)
 
-## Quality verification
+## Verificación de la calidad
 
-After training, compare on 200+ held-out examples:
-1. Base model with best prompt (baseline)
-2. Base model with LoRA adapter (your fine-tuned model)
-3. GPT-4 or Claude with same prompt (ceiling)
+Después del entrenamiento, compara con 200+ ejemplos reservados:
+1. Modelo base con el mejor prompt (línea base)
+2. Modelo base con adaptador LoRA (tu modelo ajustado)
+3. GPT-4 o Claude con el mismo prompt (techo)
 
-If the LoRA model does not beat the prompted baseline, your training data or configuration needs work, not more compute.
+Si el modelo LoRA no supera a la línea base con prompting, lo que hay que mejorar son los datos o la configuración, no más cómputo.
 
-## Adapter management
+## Gestión de adaptadores
 
-- Keep adapters separate for multi-task serving (swap adapters per request)
-- Merge adapters into base weights for single-task deployment
-- Store adapters on Hugging Face Hub (10-100MB, easy to version and share)
-- Test merged model outputs match unmerged outputs before deploying
-- Use TIES-Merging or DARE to combine multiple adapters into one
+- Mantén los adaptadores separados para servir varias tareas (intercambia adaptadores por petición)
+- Fusiona los adaptadores en los pesos base para despliegue de una sola tarea
+- Guarda los adaptadores en Hugging Face Hub (10-100MB, fácil de versionar y compartir)
+- Comprueba que las salidas del modelo fusionado coinciden con las del no fusionado antes de desplegar
+- Usa TIES-Merging o DARE para combinar varios adaptadores en uno
 
-## Debugging training
+## Depuración del entrenamiento
 
-If loss does not decrease:
-1. Check learning rate (too low for LoRA, try 2e-4)
-2. Verify LoRA layers are actually receiving gradients
-3. Confirm base model weights are frozen
-4. Check data formatting (tokenizer must match model's expected format)
+Si la pérdida no baja:
+1. Revisa la tasa de aprendizaje (demasiado baja para LoRA, prueba 2e-4)
+2. Verifica que las capas LoRA reciben realmente gradientes
+3. Confirma que los pesos del modelo base están congelados
+4. Revisa el formato de los datos (el tokenizador debe coincidir con el formato que espera el modelo)
 
-If loss decreases but eval quality is bad:
-1. Training data quality issue (garbage in, garbage out)
-2. Overfitting (reduce epochs, increase dropout, add more data)
-3. Wrong target modules (add MLP layers for complex tasks)
-4. Rank too low (try r=32 or r=64)
+Si la pérdida baja pero la calidad de evaluación es mala:
+1. Problema de calidad de los datos de entrenamiento (basura entra, basura sale)
+2. Sobreajuste (reduce épocas, aumenta el dropout, añade más datos)
+3. Módulos objetivo equivocados (añade capas MLP para tareas complejas)
+4. Rango demasiado bajo (prueba r=32 o r=64)

@@ -1,53 +1,53 @@
-# Settle actual usage and release unused budget
+# Liquida el uso real y libera el presupuesto no usado
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-A reservation is a ceiling, not an invoice. When a request finishes, remove its hold and add actual spending. On cancellation, release the hold with zero spending.
+Una reserva es un techo, no una factura. Cuando termina una solicitud, quita su retención y suma el gasto real. Al cancelar, libera la retención con gasto cero.
 
-A reported actual cost above the reservation is an accounting violation. Preserve the old ledger and raise an error so the caller can reconcile rather than silently producing a negative balance.
+Un costo real informado por encima de la reserva es una infracción contable. Conserva el libro mayor anterior y lanza un error para que quien llama pueda reconciliar en lugar de producir en silencio un saldo negativo.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-A 70-unit hold with an actual 20-unit receipt releases 50 and moves 20 into spending. A missing receipt preserves the 70-unit hold; a reported 71 triggers reconciliation instead of silently increasing the budget.
+Una retención de 70 unidades con un recibo real de 20 libera 50 y mueve 20 al gasto. Un recibo ausente conserva la retención de 70; un valor informado de 71 dispara la reconciliación en lugar de aumentar el presupuesto en silencio.
 
 ```figure
 pj-agent-budget-planner-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `settle` against the stated contract.
+Implementa `settle` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Store closed request ids so a duplicate receipt cannot spend twice. Read the old state after an exception and prove that it is unchanged.
+Guarda los ids de solicitud cerrados para que un recibo duplicado no pueda gastar dos veces. Lee el estado anterior después de una excepción y demuestra que no cambió.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py agent-budget-planner --init learning-artifacts/agent-budget-planner`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py agent-budget-planner --init learning-artifacts/agent-budget-planner`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py agent-budget-planner --stage 3 --path learning-artifacts/agent-budget-planner --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/agent-budget-planner
 python3 cli.py samples/input.json --mode execute --output budget.json
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-The integration callback throws after doing work. Explain why releasing the reservation would hide an unknown liability.
-
-
+El callback de integración lanza una excepción después de hacer trabajo. Explica por qué liberar la reserva ocultaría una obligación desconocida.
 
 
-## References
 
-[Primary technical reference](https://docs.python.org/3/library/decimal.html)
+
+## Referencias
+
+[Referencia técnica principal](https://docs.python.org/3/library/decimal.html)

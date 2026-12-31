@@ -1,10 +1,10 @@
-# Writing for the interview bank
+# Cómo escribir para el banco de entrevistas
 
-The interview bank holds questions and scenarios for AI engineering interviews. Each item links to the lessons and the manual sections that teach the answer. Each number in an answer comes from a file in this repository.
+El banco de entrevistas reúne preguntas y escenarios para entrevistas de ingeniería de IA. Cada ítem enlaza a las lecciones y a las secciones de manual donde se enseña la respuesta. Cada número de una respuesta proviene de un archivo de este repositorio.
 
-The site shows each question on its own page. The answers are on the page, folded behind "Show answer", so that a learner can try first. A scenario page shows the evidence one listing at a time.
+El sitio muestra cada pregunta en su propia página. Las respuestas están en la página, plegadas tras «Mostrar la respuesta», para que quien aprende pueda intentarlo primero. Una página de escenario muestra la evidencia de un listado a la vez.
 
-## Folder shape
+## Forma de las carpetas
 
 ```text
 interviews/
@@ -20,11 +20,11 @@ interviews/
   loops/<role-id>.md                optional: the rounds of one interview loop
 ```
 
-Do not edit or commit a generated README. CI makes them again on main after each merge, so a pull request that changes one only causes conflicts with the other open pull requests. The interview bank check fails a pull request that changes one.
+No edites ni commitees un README generado. CI los vuelve a crear en main tras cada merge, así que un pull request que cambie uno solo provoca conflictos con los demás pull requests abiertos. La comprobación del banco de entrevistas hace fallar un pull request que cambie uno.
 
-## Cards and groups
+## Tarjetas y grupos
 
-`topics.yaml` has two lists. `groups` gives the order and the title of the 6 groups. `cards` gives the 23 cards.
+`topics.yaml` tiene dos listas. `groups` da el orden y el título de los 6 grupos. `cards` da las 23 tarjetas.
 
 ```yaml
 cards:
@@ -39,21 +39,21 @@ cards:
       - vllm-101
 ```
 
-| Key | Rule |
+| Clave | Regla |
 |---|---|
-| `id` | lower case words joined by hyphens, unique |
-| `title` | the card name on the site |
-| `group` | an id from `groups` |
-| `planned` | the number of items that the first version of the card needs |
-| `summary` | one or two sentences |
-| `lessons` | the lessons that a question on this card can name, as `phases/NN-phase/MM-lesson` |
-| `manuals` | the manual ids that a question on this card can name |
+| `id` | palabras en minúscula unidas por guiones, única |
+| `title` | el nombre de la tarjeta en el sitio |
+| `group` | un id de `groups` |
+| `planned` | el número de ítems que necesita la primera versión de la tarjeta |
+| `summary` | una o dos frases |
+| `lessons` | las lecciones que una pregunta de esta tarjeta puede nombrar, como `phases/NN-phase/MM-lesson` |
+| `manuals` | los ids de manual que una pregunta de esta tarjeta puede nombrar |
 
-The card `scenarios` holds the scenarios. The card `coding` links to the practice tasks.
+La tarjeta `scenarios` contiene los escenarios. La tarjeta `coding` enlaza a las tareas de práctica.
 
 ## Roles
 
-`roles.yaml` gives each role a view of the cards. A role with `path` reuses a career route in `learning-paths/`: the role id must equal the `id` in that file, and the site takes the title from it. A role without `path`, such as `inference-engineer`, gives its own `title` and `summary`.
+`roles.yaml` da a cada rol una vista de las tarjetas. Un rol con `path` reutiliza una ruta de carrera de `learning-paths/`: el id del rol debe ser igual al `id` de ese archivo, y el sitio toma el título de ahí. Un rol sin `path`, como `inference-engineer`, da su propio `title` y `summary`.
 
 ```yaml
 - id: inference-engineer
@@ -62,9 +62,9 @@ The card `scenarios` holds the scenarios. The card `coding` links to the practic
   cards: [inference-serving, gpu-memory-quantization, scenarios]
 ```
 
-## Questions
+## Preguntas
 
-One file holds one question: `interviews/questions/<card-id>/<id>.md`. The file starts with front matter between two `---` lines.
+Un archivo contiene una pregunta: `interviews/questions/<card-id>/<id>.md`. El archivo empieza con front matter entre dos líneas `---`.
 
 ```markdown
 ---
@@ -86,60 +86,60 @@ updated: 2026-11-03
 ---
 ```
 
-| Key | Rule |
+| Clave | Regla |
 |---|---|
-| `id` | equals the file name without `.md` |
-| `title` | 60 characters or fewer |
-| `card` | equals the folder name |
-| `kind` | `concept`, `tradeoff`, `design`, `debug`, `code-reading`, `estimate` or `take-home` |
-| `level` | 1 screen, 2 working, 3 senior, 4 staff |
-| `roles` | 1 or more ids from `roles.yaml` |
-| `rounds` | 1 or more of `screen`, `coding`, `take-home`, `system-design`, `design-review`, `debugging`, `ml-depth`, `ml-breadth`, `behavioral`, `customer` |
-| `tags` | 1 to 6 lower case hyphenated words |
-| `minutes` | 2 to 60 |
-| `lessons` | `phases/NN-x/MM-y`. The lesson must exist, and the card must list it as a source |
-| `manuals` | `<manual-id>#s-<slug>`. The section must exist, and the card must list the manual as a source |
-| `practice` | practice task ids from `practice/`, or `[]` |
-| `cheatsheet` | cheat sheet ids from `cheatsheets/`, or `[]` |
-| `related` | other items as `<card-id>/<id>` or `scenarios/<id>`, or `[]` |
-| `updated` | the date of the last change, as `YYYY-MM-DD` |
+| `id` | igual al nombre del archivo sin `.md` |
+| `title` | 60 caracteres o menos |
+| `card` | igual al nombre de la carpeta |
+| `kind` | `concept`, `tradeoff`, `design`, `debug`, `code-reading`, `estimate` o `take-home` |
+| `level` | 1 pantalla, 2 trabajo, 3 senior, 4 staff |
+| `roles` | 1 o más ids de `roles.yaml` |
+| `rounds` | 1 o más de `screen`, `coding`, `take-home`, `system-design`, `design-review`, `debugging`, `ml-depth`, `ml-breadth`, `behavioral`, `customer` |
+| `tags` | 1 a 6 palabras en minúscula con guiones |
+| `minutes` | 2 a 60 |
+| `lessons` | `phases/NN-x/MM-y`. La lección debe existir, y la tarjeta debe listarla como fuente |
+| `manuals` | `<manual-id>#s-<slug>`. La sección debe existir, y la tarjeta debe listar el manual como fuente |
+| `practice` | ids de tareas de práctica de `practice/`, o `[]` |
+| `cheatsheet` | ids de chuletas de `cheatsheets/`, o `[]` |
+| `related` | otros ítems como `<card-id>/<id>` o `scenarios/<id>`, o `[]` |
+| `updated` | la fecha del último cambio, como `YYYY-MM-DD` |
 
-A question names at least one lesson or one manual section.
+Una pregunta nombra al menos una lección o una sección de manual.
 
-The `#s-<slug>` part of a manual section is the section file name without the number, for example `sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md` gives `#s-make-repeated-prompts-hit-the-prefix-cache`. A reference section `r-3-incident-index.md` gives `#s-ref-incident-index`.
+La parte `#s-<slug>` de una sección de manual es el nombre del archivo de sección sin el número; por ejemplo, `sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md` da `#s-make-repeated-prompts-hit-the-prefix-cache`. Una sección de referencia `r-3-incident-index.md` da `#s-ref-incident-index`.
 
-### Body
+### Cuerpo
 
-Write these parts in this order:
+Escribe estas partes en este orden:
 
-1. The prompt: one or more paragraphs with no heading. Write it as the interviewer says it.
-2. `## Short answer`: 2 to 4 sentences. This is what a strong candidate says in the first minute.
-3. `## Full answer`: the reasoning, the numbers and the trade-offs. You can use `###` headings, lists, tables and code blocks here.
-4. `## Follow-ups`: 3 to 5 items. Each item has this form, and each level is equal to or higher than the level before it. The last level is higher than the first.
-
-   ```markdown
-   - **Level 2:** What does the hit rate tell you? Expected: the share of prompt tokens that came from the cache.
-   ```
-
-5. `## Wrong answers`: 2 to 5 items. Each item quotes a wrong answer and then gives the reason that it is wrong.
+1. El enunciado: uno o más párrafos sin encabezado. Escríbelo como lo dice quien entrevista.
+2. `## Respuesta corta`: 2 a 4 frases. Es lo que dice un candidato fuerte en el primer minuto.
+3. `## Respuesta completa`: el razonamiento, los números y los compromisos. Puedes usar encabezados `###`, listas, tablas y bloques de código aquí.
+4. `## Seguimientos`: 3 a 5 ítems. Cada ítem tiene esta forma, y cada nivel es igual o mayor que el anterior. El último nivel es mayor que el primero.
 
    ```markdown
-   - "Turn the cache off for a fair test." The cache is on in production, so the test must reset it, not remove it.
+   - **Nivel 2:** ¿Qué te dice la tasa de aciertos? Se espera: la proporción de tokens de prompt que vinieron de la caché.
    ```
 
-6. `## Taught in`: one sentence that links the lessons or the manual sections.
+5. `## Respuestas equivocadas`: 2 a 5 ítems. Cada ítem cita una respuesta equivocada y luego da la razón por la que está mal.
 
-Do not add other `##` headings. Do not put a part of an answer in the prompt or in a follow-up question. The validator compares the prompt with the answers and fails when they share a span of 24 characters.
+   ```markdown
+   - «Apaga la caché para una prueba justa.» La caché está encendida en producción, así que la prueba debe reiniciarla, no quitarla.
+   ```
 
-## Scenarios
+6. `## Enseñado en`: una frase que enlaza las lecciones o las secciones de manual.
 
-One folder holds one scenario: `interviews/scenarios/<id>/README.md` and its evidence files in `evidence/`.
+No añadas otros encabezados `##`. No pongas una parte de la respuesta en el enunciado ni en una pregunta de seguimiento. El validador compara el enunciado con las respuestas y falla cuando comparten un tramo de 24 caracteres.
 
-The front matter has the question keys, with these changes:
+## Escenarios
 
-- `card` is `scenarios` and `kind` is `incident`.
-- `system` gives the system under test, with the keys `version`, `model` and `hardware`.
-- `source` lists the repository files that the scenario comes from. Each evidence file names one of them.
+Una carpeta contiene un escenario: `interviews/scenarios/<id>/README.md` y sus archivos de evidencia en `evidence/`.
+
+El front matter tiene las claves de pregunta, con estos cambios:
+
+- `card` es `scenarios` y `kind` es `incident`.
+- `system` da el sistema bajo prueba, con las claves `version`, `model` y `hardware`.
+- `source` enumera los archivos del repositorio de los que sale el escenario. Cada archivo de evidencia nombra uno de ellos.
 
 ```yaml
 system:
@@ -151,22 +151,22 @@ source:
   - manuals/sglang-101/capture/gpu/out-gb10/server-default.log
 ```
 
-The body has these `##` sections, in this order:
+El cuerpo tiene estas secciones `##`, en este orden:
 
-| Section | Rule |
+| Sección | Regla |
 |---|---|
-| `Situation` | what the candidate sees first: the system, the change, the symptom |
-| `Evidence` | a list of `- [what it shows](evidence/<name>.txt)`. Each file in `evidence/` appears once. The site shows the listings in this order, one at a time. Without JavaScript, the page shows all of them |
-| `Questions` | 3 to 6 numbered questions for the candidate |
-| `Walkthrough` | how a strong candidate reads the evidence, step by step |
-| `Resolution` | the cause and the fix, with the measurement that proves the fix |
-| `Wrong turns` | 2 to 5 items in the form of wrong answers: a quoted wrong step and the reason |
-| `Generalize` | the rule that transfers to other systems |
-| `Taught in` | one sentence that links the lessons or the manual sections |
+| `Situación` | lo que el candidato ve primero: el sistema, el cambio, el síntoma |
+| `Evidencia` | una lista de `- [qué muestra](evidence/<name>.txt)`. Cada archivo de `evidence/` aparece una vez. El sitio muestra los listados en este orden, uno a la vez. Sin JavaScript, la página los muestra todos |
+| `Preguntas` | 3 a 6 preguntas numeradas para el candidato |
+| `Recorrido` | cómo lee la evidencia un candidato fuerte, paso a paso |
+| `Resolución` | la causa y la corrección, con la medición que demuestra la corrección |
+| `Desvíos` | 2 a 5 ítems con la forma de las respuestas equivocadas: un paso equivocado citado y la razón |
+| `Generaliza` | la regla que se traslada a otros sistemas |
+| `Enseñado en` | una frase que enlaza las lecciones o las secciones de manual |
 
-### Evidence files
+### Archivos de evidencia
 
-An evidence file has header lines, a line with `---`, and then the listing.
+Un archivo de evidencia tiene líneas de cabecera, una línea con `---` y luego el listado.
 
 ```text
 title: the prefill lines of the run at a cap of 32
@@ -178,63 +178,63 @@ note: Two prefill batches that admit 29 requests with one new token each.
 [2026-10-17 14:23:00] Prefill batch, #new-seq: 14, ...
 ```
 
-| Header | Rule |
+| Cabecera | Regla |
 |---|---|
-| `title` | what the listing shows |
-| `source` | a repository path from the `source` list of the scenario |
-| `lines` | optional: `N-M`. The text after the `---` line must equal lines N to M of the source, byte for byte, with their line ends. Without `lines`, it must equal the whole source file |
-| `lang` | `text`, `console`, `bash`, `json`, `jsonl`, `python` or `yaml` |
-| `note` | one sentence that tells the reader where to look |
+| `title` | qué muestra el listado |
+| `source` | una ruta del repositorio de la lista `source` del escenario |
+| `lines` | opcional: `N-M`. El texto tras la línea `---` debe ser igual a las líneas N a M de la fuente, byte a byte, con sus finales de línea. Sin `lines`, debe ser igual al archivo de fuente completo |
+| `lang` | `text`, `console`, `bash`, `json`, `jsonl`, `python` o `yaml` |
+| `note` | una frase que dice al lector dónde mirar |
 
-Do not change a copied line. Do not cut the end of a long line. If a line has a name from the denylist, pick other lines.
+No cambies una línea copiada. No cortes el final de una línea larga. Si una línea tiene un nombre de la denylist, elige otras líneas.
 
-## Numbers
+## Números
 
-Every number of 10 or more, and every number with a decimal point, must come from a named source. This applies to the prompt and the answer parts of a question, and to every scenario section except `Evidence` and `Taught in`.
+Cada número de 10 o más, y cada número con punto decimal, debe venir de una fuente nombrada. Esto se aplica al enunciado y a las partes de respuesta de una pregunta, y a cada sección de escenario salvo `Evidencia` y `Enseñado en`.
 
-The named sources are:
+Las fuentes nombradas son:
 
-- `docs/en.md` of each lesson in `lessons`;
-- the section file of each manual section in `manuals`;
-- for a scenario, also each file in `source` and the listing of each evidence file. The evidence header does not count as a source.
+- `docs/en.md` de cada lección en `lessons`;
+- el archivo de sección de cada sección de manual en `manuals`;
+- para un escenario, también cada archivo de `source` y el listado de cada archivo de evidencia. La cabecera de evidencia no cuenta como fuente.
 
-The validator reads each number as a token. It removes the commas in a number, so `1,213` and `1213` are the same. Do not round a number. Do not compute a new number in the text: copy the measured number, or say the ratio in words.
+El validador lee cada número como un token. Elimina las comas de un número, así que `1,213` y `1213` son iguales. No redondees un número. No calcules un número nuevo en el texto: copia el número medido, o di la proporción con palabras.
 
-## Links and words
+## Enlaces y palabras
 
-- Use relative repository links, for example `[the prefix cache section](../../../manuals/vllm-101/sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md)`. Each link must resolve. A link to a heading in a Markdown file must match a heading in that file.
-- Do not use `http` links.
-- Do not name a company. `scripts/interviews/denylist.txt` lists the names that the validator rejects. Name a model by its model id and a GPU by its model name.
-- Write in Simplified Technical English: short sentences, one idea in each sentence, active voice, simple tenses.
-- Do not use em dashes or en dashes.
+- Usa enlaces relativos del repositorio, por ejemplo `[la sección de caché de prefijo](../../../manuals/vllm-101/sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md)`. Cada enlace debe resolver. Un enlace a un encabezado en un archivo Markdown debe coincidir con un encabezado de ese archivo.
+- No uses enlaces `http`.
+- No nombres una empresa. `scripts/interviews/denylist.txt` enumera los nombres que el validador rechaza. Nombra un modelo por su id de modelo y una GPU por el nombre de su modelo.
+- Escribe en inglés técnico simplificado: frases cortas, una idea en cada frase, voz activa, tiempos simples.
+- No uses rayas largas (em dash) ni rayas medias (en dash).
 
-## Loops
+## Bucles
 
-A loop file `loops/<role-id>.md` gives the rounds of one interview loop for one role. Its front matter has `role`, `title`, `minutes` and `updated`. The body is a list. Each item names one round from the `rounds` list and its minutes, and ends with the card id in the form `(card: <card-id>)`. A link to the card README is optional, because a card has a README only when it has items. The interview-prep skill uses the loops. The site does not show them yet.
+Un archivo de bucle `loops/<role-id>.md` da las rondas de un bucle de entrevista para un rol. Su front matter tiene `role`, `title`, `minutes` y `updated`. El cuerpo es una lista. Cada ítem nombra una ronda de la lista `rounds` y sus minutos, y termina con el id de la tarjeta en la forma `(card: <card-id>)`. Un enlace al README de la tarjeta es opcional, porque una tarjeta tiene README solo cuando tiene ítems. La skill de preparación de entrevistas usa los bucles. El sitio aún no los muestra.
 
-## Validate
+## Validación
 
 ```bash
 node scripts/interviews/validate.js
 ```
 
-This command checks the bank, as CI does. To preview the generated READMEs, run it with `--write`. Before you commit, restore them with `git checkout -- interviews/README.md interviews/scenarios/README.md 'interviews/questions/*/README.md'`. The validator checks:
+Este comando comprueba el banco, igual que CI. Para previsualizar los README generados, ejecútalo con `--write`. Antes de commitear, restáuralos con `git checkout -- interviews/README.md interviews/scenarios/README.md 'interviews/questions/*/README.md'`. El validador comprueba:
 
-- the front matter keys and values, and the order of the body sections;
-- the shape of the follow-ups and the wrong answers;
-- that each lesson, manual section, practice task, cheat sheet and related item exists, and that the card lists each lesson and manual;
-- that each link and each heading anchor resolves;
-- the number rule;
-- the denylist, and that no file has an em dash or an en dash;
-- that each evidence listing matches its source;
-- that the prompt does not show a span of an answer;
-- with `--check-readmes`, that each generated README is current. The main-only CI job uses this.
+- las claves y valores del front matter, y el orden de las secciones del cuerpo;
+- la forma de los seguimientos y de las respuestas equivocadas;
+- que cada lección, sección de manual, tarea de práctica, chuleta e ítem relacionado existe, y que la tarjeta lista cada lección y manual;
+- que cada enlace y cada ancla de encabezado resuelve;
+- la regla de los números;
+- la denylist, y que ningún archivo tenga una raya larga ni una raya media;
+- que cada listado de evidencia coincide con su fuente;
+- que el enunciado no muestra un tramo de una respuesta;
+- con `--check-readmes`, que cada README generado está al día. El job de CI solo en main usa esto.
 
-## Site check rules
+## Reglas de comprobación del sitio
 
-`node site/build-interviews.js --check` reads the bank as the site shows it. It fails on these rules:
+`node site/build-interviews.js --check` lee el banco tal como lo muestra el sitio. Falla con estas reglas:
 
-1. The title and the prompt of a question go into the search index. They must not share a 24-character span with any answer in the bank, on any card.
-2. The "Taught in" lines are visible text, so the same rule applies to them. Write the lesson name as the link text, in the form "the lesson" then a link such as `[advanced RAG](...)`, and do not copy words from the answer.
-3. The Short answer and the prompt start with plain words, not with a code span. The search index drops some characters from code, so a code span at the start breaks the match between the record and the prompt.
-4. Do not commit the generated READMEs. The validator and the site check do not need them current, and CI makes them on main after each merge.
+1. El título y el enunciado de una pregunta entran en el índice de búsqueda. No deben compartir un tramo de 24 caracteres con ninguna respuesta del banco, en ninguna tarjeta.
+2. Las líneas «Enseñado en» son texto visible, así que se aplica la misma regla. Escribe el nombre de la lección como texto del enlace, en la forma «la lección» y luego un enlace como `[RAG avanzado](...)`, y no copies palabras de la respuesta.
+3. La respuesta corta y el enunciado empiezan con palabras normales, no con un fragmento de código. El índice de búsqueda descarta algunos caracteres del código, así que un fragmento de código al inicio rompe la coincidencia entre el registro y el enunciado.
+4. No commitees los README generados. El validador y la comprobación del sitio no necesitan que estén al día, y CI los crea en main tras cada merge.

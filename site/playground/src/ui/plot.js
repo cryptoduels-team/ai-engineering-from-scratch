@@ -50,7 +50,7 @@ function createPanel() {
 }
 
 export function createPlot() {
-  const empty = h('p.pg-prose', { text: 'No repeated numbers yet. The plot draws a value when the program prints it on three lines or more.' });
+  const empty = h('p.pg-prose', { text: 'Aún no hay números repetidos. La gráfica dibuja un valor cuando el programa lo imprime en tres líneas o más.' });
   const grid = h('div.pg-charts');
   const element = h('div.pg-plot', null, empty, grid);
   const panels = [];
@@ -114,13 +114,13 @@ export function createPlot() {
     panel.art.replaceChildren(...nodes);
 
     panel.key.textContent = item.key;
-    panel.by.textContent = 'by ' + axisName(item);
+    panel.by.textContent = 'por ' + axisName(item);
     panel.yMax.textContent = highPoint.text + item.unit;
     panel.yMin.textContent = yMax === yMin ? '' : lowPoint.text + item.unit;
     panel.xMin.textContent = String(xMin);
     panel.xMax.textContent = String(xMax);
-    panel.note.textContent = stride > 1 ? '1 of every ' + stride + ' printed values is drawn' : '';
-    panel.art.setAttribute('aria-label', item.key + ' by ' + axisName(item) + '. ' + item.count + ' printed values in ' + item.segments.length + (item.segments.length === 1 ? ' run' : ' runs') + '. Arrow keys read the values.');
+    panel.note.textContent = stride > 1 ? 'Se dibuja 1 de cada ' + stride + ' valores impresos' : '';
+    panel.art.setAttribute('aria-label', item.key + ' por ' + axisName(item) + '. ' + item.count + ' valores impresos en ' + item.segments.length + (item.segments.length === 1 ? ' ejecución' : ' ejecuciones') + '. Las teclas de flecha leen los valores.');
 
     const many = item.segments.length > 1;
     panel.legend.hidden = !many;
@@ -128,7 +128,7 @@ export function createPlot() {
       panel.legend.replaceChildren(...item.segments.map((segment, order) => h('span.pg-chart-run', null,
         svg('svg', { class: 'pg-chart-swatch', viewBox: '0 0 26 8', width: 26, height: 8, 'aria-hidden': 'true' },
           svg('line', { class: 'pg-chart-line', x1: 0, x2: 26, y1: 4, y2: 4, 'stroke-dasharray': dashFor(order) })),
-        h('span', { text: segment.label || 'run ' + (order + 1) }),
+        h('span', { text: segment.label || 'ejecución ' + (order + 1) }),
       )));
     }
     panel.cursor = -1;

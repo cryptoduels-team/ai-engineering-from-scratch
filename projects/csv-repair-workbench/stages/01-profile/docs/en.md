@@ -1,33 +1,33 @@
-# Profile columns and retain original cells
+# Perfila columnas y conserva las celdas originales
 
-Stage 1 of 4. Retain exact source cells while counting missing and distinct values.
+Etapa 1 de 4. Conserva las celdas fuente exactas mientras cuentas los valores faltantes y distintos.
 
-## Build the mechanism
+## Construye el mecanismo
 
-The sample has North Garden, north garden and N. Garden. Keep their original spelling and row numbers before changing anything.
+La muestra tiene North Garden, north garden y N. Garden. Conserva su ortografía original y sus números de fila antes de cambiar cualquier cosa.
 
 ```figure
 pj-csv-repair-workbench-1
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement profile(text): rows preserve strings and profile counts whitespace-only cells as missing.
+Implementa `profile(text)`: las filas conservan las cadenas y `profile` cuenta las celdas con solo espacios como faltantes.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer espacio de trabajo inicial provee la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores porque las etapas posteriores las componen.
 
-## Verify it
+## Verifícalo
 
 ```bash
 python3 scripts/project_test.py csv-repair-workbench --stage 1 --path learning-artifacts/csv-repair-workbench --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Límite de fallo y extensión
 
-Quoted commas belong inside one cell. Reject duplicate headers and rows with a different width.
+Las comas entre comillas pertenecen a una sola celda. Rechaza encabezados duplicados y filas con un ancho distinto.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Reemplaza la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

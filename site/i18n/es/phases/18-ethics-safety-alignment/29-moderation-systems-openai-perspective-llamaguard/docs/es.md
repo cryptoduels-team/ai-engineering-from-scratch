@@ -2,10 +2,10 @@
 
 > Los sistemas de moderación en producción operacionalizan las políticas de seguridad definidas en las Lecciones 12-16. OpenAI Moderation API: `omni-moderation-latest` (2024), basada en GPT-4o, clasifica texto + imágenes en una sola llamada; 42% mejor en el conjunto de pruebas multilingüe que la versión anterior; el esquema de respuesta devuelve 13 booleanos de categoría — harassment, harassment/threatening, hate, hate/threatening, illicit, illicit/violent, self-harm, self-harm/intent, self-harm/instructions, sexual, sexual/minors, violence, violence/graphic; gratuita para la mayoría de los desarrolladores. Patrones por capas: moderación de entrada (pre-generación), moderación de salida (post-generación), moderación personalizada (reglas de dominio). Las llamadas paralelas asíncronas ocultan la latencia; una respuesta provisional puede cubrir la espera mientras la moderación de entrada se completa. Llama Guard 3/4 (Lección 16): 14 riesgos de MLCommons, Code Interpreter Abuse, 8 idiomas (v3), multi-imagen (v4). Perspective API (Google Jigsaw): puntuación de toxicidad anterior a la ola del LLM como moderador; toxicidad principalmente de dimensión única con variantes de toxicidad severa/insulto/profanidad; línea base para la investigación en moderación de contenido. Descontinuaciones: Azure Content Moderator descontinuado en febrero de 2024, retirado en febrero de 2027, reemplazado por Azure AI Content Safety.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, arnés de moderación de tres capas)
-**Prerequisites:** Fase 18 · 16 (Llama Guard / Garak / PyRIT)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, arnés de moderación de tres capas)
+**Prerrequisitos:** Fase 18 · 16 (Llama Guard / Garak / PyRIT)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

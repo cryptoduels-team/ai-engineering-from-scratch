@@ -8,18 +8,18 @@ from pathlib import Path
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "discovery-brief.md"
 REQUIRED_HEADINGS = (
-    "## Outcome",
-    "## Requirements",
-    "## Data and Authority",
-    "## Measures",
-    "## Assumptions",
-    "## Non-Goals",
+    "## Resultado",
+    "## Requisitos",
+    "## Datos y autoridad",
+    "## Medidas",
+    "## Supuestos",
+    "## Fuera de alcance",
 )
 REQUIRED_EVIDENCE = {
-    "outcome": ("baseline", "target", "owner"),
+    "outcome": ("base", "objetivo", "propietario"),
     "service levels": ("sli", "slo"),
-    "classification": ("constraint", "estimate"),
-    "scope": ("autonomous sending",),
+    "classification": ("restricción", "estimación"),
+    "scope": ("envío autónomo",),
 }
 
 

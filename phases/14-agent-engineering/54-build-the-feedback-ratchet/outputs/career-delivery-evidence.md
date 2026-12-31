@@ -1,68 +1,68 @@
-# Career Delivery Evidence
+# Evidencia de entrega de carrera
 
-Copy this template into your portfolio project. Replace prompts with your work and evidence links. Label each source as observed, reported, inferred, or simulated. Leave missing observations and pending decisions explicit; never invent impact or approval.
+Copia esta plantilla en tu proyecto de portafolio. Sustituye los prompts por tu trabajo y enlaces de evidencia. Etiqueta cada fuente como observada, reportada, inferida o simulada. Deja explícitas las observaciones faltantes y las decisiones pendientes; nunca inventes impacto ni aprobación.
 
-## Workflow and Setback
+## Flujo de trabajo y contratiempo
 
-- Career route, project, and your contribution:
-- User, task, current workflow, and intended outcome:
-- Evidence record, date, source type, and privacy treatment:
-- Assumption or expectation that failed:
-- What changed your understanding, and what remains unknown:
+- Ruta de carrera, proyecto y tu contribución:
+- Usuario, tarea, flujo de trabajo actual y resultado previsto:
+- Registro de evidencia, fecha, tipo de fuente y tratamiento de privacidad:
+- Supuesto o expectativa que falló:
+- Qué cambió tu comprensión y qué sigue siendo desconocido:
 
-## Decision Brief
+## Resumen de decisión
 
-- Decision needed and why it matters now:
-- Accountable decision owner and affected stakeholders:
-- Work you may perform now, bounded choices, and actions requiring authorization:
-- Recommendation and main uncertainty:
-- Stakeholder objection, source, and response; label role-play:
-- Decision deadline, actual response, or pending status:
+- Decisión necesaria y por qué importa ahora:
+- Dueño de la decisión responsable y partes interesadas afectadas:
+- Trabajo que puedes realizar ahora, opciones acotadas y acciones que requieren autorización:
+- Recomendación e incertidumbre principal:
+- Objeción de una parte interesada, fuente y respuesta; etiqueta el juego de rol:
+- Plazo de decisión, respuesta real o estado pendiente:
 
-| Option | User and interaction effects | Quality and risk | Effort and ongoing cost | Evidence still needed |
+| Opción | Efectos en el usuario y la interacción | Calidad y riesgo | Esfuerzo y coste continuo | Evidencia aún necesaria |
 |---|---|---|---|---|
-| Option A | | | | |
-| Option B, including manual/no-build if credible | | | | |
+| Opción A | | | | |
+| Opción B, incluida la manual/sin build si es creíble | | | | |
 
-## Experiment and User Walkthrough
+## Experimento y recorrido del usuario
 
-- Learning question and chosen stage: prototype, pilot, or production:
-- Audience, data, duration, authority, and rollback:
-- Decision rules set before measurement: continue / change / stop / inconclusive:
-- Task steps from starting point to completion:
-- Incorrect-output or missing-data case and recovery:
-- Where the user hesitated, needed help, reviewed, or corrected:
-- Evidence links; state whether real user, peer simulation, or offline replay:
+- Pregunta de aprendizaje y etapa elegida: prototipo, piloto o producción:
+- Audiencia, datos, duración, autoridad y rollback:
+- Reglas de decisión fijadas antes de medir: continuar / cambiar / parar / no concluyente:
+- Pasos de la tarea desde el punto de partida hasta la finalización:
+- Caso de salida incorrecta o datos faltantes y recuperación:
+- Dónde dudó el usuario, necesitó ayuda, revisó o corrigió:
+- Enlaces de evidencia; indica si es un usuario real, una simulación de pares o una reproducción sin conexión:
 
-## Outcome Comparison
+## Comparación de resultados
 
-Use the same definition and comparable populations and windows before and after. State sample counts and exclusions. Preserve missed targets and missing values.
+Usa la misma definición y poblaciones y ventanas comparables antes y después. Indica los recuentos de muestra y las exclusiones. Conserva los objetivos no alcanzados y los valores faltantes.
 
-| Measure | Definition, target, and source | Baseline value/window/sample | Follow-up value/window/sample | Limitation |
+| Medida | Definición, objetivo y fuente | Valor/ventana/muestra de línea base | Valor/ventana/muestra de seguimiento | Limitación |
 |---|---|---|---|---|
-| User outcome | | | | |
-| Quality or safety guardrail | | | | |
-| Human review and correction effort | | | | |
-| Cost per successfully completed task | | | | |
+| Resultado del usuario | | | | |
+| Salvaguarda de calidad o seguridad | | | | |
+| Esfuerzo de revisión y corrección humana | | | | |
+| Coste por tarea completada con éxito | | | | |
 
-- Cost calculation: model usage + retries + supporting services + review labor; divide by successfully completed tasks:
-- Measured inputs versus estimates, labor-rate assumption, and unsuccessful task costs:
-- Manual alternative or value assumption, and the product decision it supports:
-- What the sample supports, what it cannot establish, and any changed comparison conditions:
+- Cálculo del coste: uso del modelo + reintentos + servicios de apoyo + trabajo de revisión; dividido entre tareas completadas con éxito:
+- Entradas medidas frente a estimaciones, supuesto de tarifa laboral y costes de tareas fallidas:
+- Alternativa manual o supuesto de valor, y la decisión de producto que respalda:
+- Qué sostiene la muestra, qué no puede establecer y cualquier condición de comparación cambiada:
 
-## Owned Follow-Up
+## Seguimiento propio
 
-- Continue / change / stop / collect more evidence, with rationale:
-- Decision owner's actual response or pending status:
-- Next bounded action, owner, due date, and verification:
-- One improvement to how you frame, build, review, or hand off the work:
-- Improvement owner, review date, and keep/revise/retire criteria:
-- Review result and evidence; leave pending until observed:
+- Continuar / cambiar / parar / recopilar más evidencia, con justificación:
+- Respuesta real del dueño de la decisión o estado pendiente:
+- Siguiente acción acotada, dueño, fecha límite y verificación:
+- Una mejora a cómo planteas, construyes, revisas o entregas el trabajo:
+- Dueño de la mejora, fecha de revisión y criterios de conservar/revisar/retirar:
+- Resultado de la revisión y evidencia; déjalo pendiente hasta observarlo:
 
-## Manual Acceptance
+## Aceptación manual
 
-Have a peer apply the lesson's rubric. For each check, record **met**, **needs work**, or **not observed**, plus evidence or a missing observation: workflow grounded; authority respected; tradeoffs communicated; interaction tested; outcome compared; setback owned; process improved.
+Pide a un par que aplique la rúbrica de la lección. Para cada comprobación, registra **met**, **needs work** o **not observed**, más evidencia o una observación faltante: flujo de trabajo fundamentado; autoridad respetada; trade-offs comunicados; interacción probada; resultado comparado; contratiempo asumido; proceso mejorado.
 
-- Reviewer and date:
-- Rubric findings and required revisions:
-- Accurate portfolio claim, including simulation and real-user evidence limits:
+- Revisor y fecha:
+- Hallazgos de la rúbrica y revisiones requeridas:
+- Afirmación precisa para el portafolio, incluidos los límites de la simulación y de la evidencia de usuarios reales:

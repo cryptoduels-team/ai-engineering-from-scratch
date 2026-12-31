@@ -30,13 +30,13 @@ Todo modelo se sitúa en algún punto de un espectro que va del subajuste (demas
 
 ```mermaid
 graph LR
-    Under["Underfitting<br/>Train: 60%<br/>Test: 58%<br/>Model too simple"] --> Good["Good Fit<br/>Train: 95%<br/>Test: 92%<br/>Generalizes well"]
-    Good --> Over["Overfitting<br/>Train: 99.9%<br/>Test: 65%<br/>Memorized noise"]
+    Under["Subajuste<br/>Entrenamiento: 60%<br/>Prueba: 58%<br/>Modelo demasiado simple"] --> Good["Buen ajuste<br/>Entrenamiento: 95%<br/>Prueba: 92%<br/>Generaliza bien"]
+    Good --> Over["Sobreajuste<br/>Entrenamiento: 99.9%<br/>Prueba: 65%<br/>Memoriza el ruido"]
 
-    Dropout["Dropout"] -->|"Pushes left"| Over
-    WD["Weight Decay"] -->|"Pushes left"| Over
-    BN["BatchNorm"] -->|"Pushes left"| Over
-    Aug["Data Augmentation"] -->|"Pushes left"| Over
+    Dropout["Dropout"] -->|"Empuja a la izquierda"| Over
+    WD["Decaimiento de pesos"] -->|"Empuja a la izquierda"| Over
+    BN["BatchNorm"] -->|"Empuja a la izquierda"| Over
+    Aug["Aumento de datos"] -->|"Empuja a la izquierda"| Over
 ```
 
 ### Dropout
@@ -44,7 +44,7 @@ graph LR
 La técnica de regularización más simple, con la interpretación más elegante. Durante el entrenamiento, se pone a cero aleatoriamente la salida de cada neurona con probabilidad $p$.
 
 ```math
-\text{output} = \text{activation}(z) \cdot \text{mask} \quad \text{where }\text{mask}[i] \sim \text{Bernoulli}(1 - p)
+\text{salida} = \text{activación}(z) \cdot \text{máscara} \quad \text{donde }\text{máscara}[i] \sim \text{Bernoulli}(1 - p)
 ```
 
 Con $p = 0.5$, la mitad de las neuronas se ponen a cero en cada pasada hacia adelante. La red debe aprender representaciones redundantes porque no puede predecir qué neuronas estarán disponibles. Esto evita la co-adaptación -- neuronas que aprenden a depender de que otras neuronas específicas estén presentes.
@@ -55,8 +55,8 @@ En la práctica, el escalado se aplica durante el entrenamiento en lugar de dura
 
 ```math
 \begin{aligned}
-\text{During training:} \quad & \text{output} = \text{activation}(z) \cdot \text{mask} / (1 - p) \\
-\text{During testing:} \quad & \text{output} = \text{activation}(z) \quad \text{(no change needed)}
+\text{Durante el entrenamiento:} \quad & \text{salida} = \text{activación}(z) \cdot \text{máscara} / (1 - p) \\
+\text{Durante la prueba:} \quad & \text{salida} = \text{activación}(z) \quad \text{(sin cambios)}
 \end{aligned}
 ```
 
@@ -69,7 +69,7 @@ Tasas por defecto: p = 0.1 para transformers, p = 0.5 para MLPs, p = 0.2-0.3 par
 Añade la magnitud al cuadrado de todos los pesos a la pérdida:
 
 ```math
-\text{total\_loss} = \text{task\_loss} + \frac{\lambda}{2} \sum_i w_i^2
+\text{pérdida\_total} = \text{pérdida\_tarea} + \frac{\lambda}{2} \sum_i w_i^2
 ```
 
 El gradiente del término de regularización es $\lambda w$. Esto significa que en cada paso, cada peso se reduce hacia cero en una fracción proporcional a su magnitud. Los pesos grandes se penalizan más. El modelo se empuja hacia soluciones donde ningún peso individual domina.
@@ -92,10 +92,10 @@ Para un mini-lote de activaciones en una capa cualquiera:
 
 ```math
 \begin{aligned}
-\mu &= \frac{1}{B} \sum_i x_i && \text{(batch mean)} \\
-\sigma^2 &= \frac{1}{B} \sum_i (x_i - \mu)^2 && \text{(batch variance)} \\
-\hat{x} &= \frac{x_i - \mu}{\sqrt{\sigma^2 + \epsilon}} && \text{(normalize)} \\
-y &= \gamma \hat{x} + \beta && \text{(scale and shift)}
+\mu &= \frac{1}{B} \sum_i x_i && \text{(media del lote)} \\
+\sigma^2 &= \frac{1}{B} \sum_i (x_i - \mu)^2 && \text{(varianza del lote)} \\
+\hat{x} &= \frac{x_i - \mu}{\sqrt{\sigma^2 + \epsilon}} && \text{(normalizar)} \\
+y &= \gamma \hat{x} + \beta && \text{(escala y desplazamiento)}
 \end{aligned}
 ```
 
@@ -113,8 +113,8 @@ Normaliza a lo largo de las características en lugar de a lo largo del lote. Pa
 
 ```math
 \begin{aligned}
-\mu &= \frac{1}{D} \sum_j x_j && \text{(feature mean)} \\
-\sigma^2 &= \frac{1}{D} \sum_j (x_j - \mu)^2 && \text{(feature variance)} \\
+\mu &= \frac{1}{D} \sum_j x_j && \text{(media de la característica)} \\
+\sigma^2 &= \frac{1}{D} \sum_j (x_j - \mu)^2 && \text{(varianza de la característica)} \\
 \hat{x} &= \frac{x_j - \mu}{\sqrt{\sigma^2 + \epsilon}} \\
 y &= \gamma \hat{x} + \beta
 \end{aligned}
@@ -144,19 +144,19 @@ LLaMA, LLaMA 2, LLaMA 3, Mistral y la mayoría de los LLMs modernos usan RMSNorm
 ```mermaid
 graph TD
     subgraph "Batch Normalization"
-        BN_D["Normalize across BATCH<br/>for each feature"]
-        BN_S["Batch: [x1, x2, x3, x4]<br/>Feature 1: normalize [x1f1, x2f1, x3f1, x4f1]"]
-        BN_P["Needs batch > 32<br/>Different train vs eval<br/>Used in CNNs"]
+        BN_D["Normalizar a lo largo del LOTE<br/>para cada característica"]
+        BN_S["Lote: [x1, x2, x3, x4]<br/>Característica 1: normalizar [x1f1, x2f1, x3f1, x4f1]"]
+        BN_P["Requiere un lote > 32<br/>Distingue entrenamiento y evaluación<br/>Se usa en CNN"]
     end
-    subgraph "Layer Normalization"
-        LN_D["Normalize across FEATURES<br/>for each sample"]
-        LN_S["Sample x1: normalize [f1, f2, f3, f4]"]
-        LN_P["Batch-independent<br/>Same train vs eval<br/>Used in Transformers"]
+    subgraph "Capa Normalization"
+        LN_D["Normalizar a lo largo de las CARACTERÍSTICAS<br/>para cada muestra"]
+        LN_S["Muestra x1: normalizar [f1, f2, f3, f4]"]
+        LN_P["No depende del lote<br/>Funciona igual al entrenar y evaluar<br/>Se usa en transformers"]
     end
     subgraph "RMS Normalization"
-        RN_D["Like LayerNorm<br/>but skip mean subtraction"]
-        RN_S["Just divide by RMS<br/>No centering"]
-        RN_P["10% faster than LayerNorm<br/>Same accuracy<br/>Used in LLaMA, Mistral"]
+        RN_D["Como LayerNorm<br/>pero omite la resta de la media"]
+        RN_S["Solo divide por RMS<br/>Sin centrado"]
+        RN_P["10% más rápida que LayerNorm<br/>Misma exactitud<br/>Se usa en LLaMA, Mistral"]
     end
 ```
 
@@ -178,21 +178,21 @@ El regularizador más simple: detener el entrenamiento cuando la pérdida de val
 
 ```mermaid
 flowchart TD
-    Gap{"Train-test<br/>accuracy gap?"} -->|"> 10%"| Heavy["Heavy regularization"]
-    Gap -->|"5-10%"| Medium["Moderate regularization"]
-    Gap -->|"< 5%"| Light["Light regularization"]
+    Gap{"¿Brecha de exactitud<br/>entrenamiento-prueba?"} -->|"> 10%"| Heavy["Regularización fuerte"]
+    Gap -->|"5-10%"| Medium["Regularización moderada"]
+    Gap -->|"< 5%"| Light["Regularización ligera"]
 
     Heavy --> D5["Dropout p=0.3-0.5"]
-    Heavy --> WD2["Weight decay 0.01-0.1"]
-    Heavy --> Aug["Aggressive data augmentation"]
-    Heavy --> ES["Early stopping"]
+    Heavy --> WD2["Decaimiento de pesos: 0.01-0.1"]
+    Heavy --> Aug["Aumento de datos agresivo"]
+    Heavy --> ES["Parada temprana"]
 
     Medium --> D3["Dropout p=0.1-0.2"]
-    Medium --> WD1["Weight decay 0.001-0.01"]
-    Medium --> Norm["BatchNorm or LayerNorm"]
+    Medium --> WD1["Decaimiento de pesos: 0.001-0.01"]
+    Medium --> Norm["BatchNorm o LayerNorm"]
 
     Light --> D1["Dropout p=0.05-0.1"]
-    Light --> WD0["Weight decay 1e-4"]
+    Light --> WD0["Decaimiento de pesos: 1e-4"]
 ```
 
 ```figure

@@ -2,10 +2,10 @@
 
 > El historial de chat es volátil. El repositorio es duradero. El workbench guarda el estado del agente en archivos versionados, de modo que la siguiente sesión, el siguiente agente y el siguiente revisor lean todos de la misma fuente de verdad.
 
-**Type:** Build
-**Languages:** Python (stdlib + `jsonschema` opcional), TypeScript
-**Prerequisites:** Phase 14 · 32 (Minimal Workbench)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib + `jsonschema` opcional), TypeScript
+**Prerrequisitos:** Fase 14 · 32 (Minimal Workbench)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -24,11 +24,11 @@ La solución del workbench es la memoria de repositorio: el estado vive en archi
 
 ```mermaid
 flowchart LR
-  Agent[Agent Loop] --> Manager[StateManager]
+  Agent[Bucle del agente] --> Manager[StateManager]
   Manager --> Schema[agent_state.schema.json]
-  Schema --> Validate{valid?}
-  Validate -- yes --> Write[agent_state.json]
-  Validate -- no --> Reject[refuse + raise]
+  Schema --> Validate{¿Es válido?}
+  Validate -- Sí --> Write[agent_state.json]
+  Validate -- No --> Reject[Rechazar y lanzar una excepción]
   Write --> Manager
 ```
 

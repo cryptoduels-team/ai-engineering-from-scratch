@@ -4,12 +4,12 @@ lines: 289-297
 lang: text
 note: Lee los tres valores de P99 ITL en cada fila, luego el costo con longitudes fijas.
 ---
-| Length ratio | Output tok/s, SGLang mixed chunk / vLLM | Median TPOT, SGLang mixed chunk / vLLM | P99 ITL, SGLang default / mixed chunk / vLLM |
+| Ratio de longitud | Salida tok/s, SGLang mixed chunk / vLLM | TPOT mediano, SGLang mixed chunk / vLLM | P99 ITL, SGLang por defecto / mixed chunk / vLLM |
 |---|---|---|---|
-| 1.0, fixed lengths | 182.3 / 181.7 | 73.1 / 76.8 ms | 81 / 203 / 502 ms |
-| 0.5, mixed | 171.8 / 169.6 | 80.8 / 81.4 ms | 363 / 193 / 191 ms |
-| 0.0, mixed | 171.9 / 174.4 | 76.8 / 75.0 ms | 302 / 196 / 202 ms |
+| 1.0, longitudes fijas | 182.3 / 181.7 | 73.1 / 76.8 ms | 81 / 203 / 502 ms |
+| 0.5, mixtas | 171.8 / 169.6 | 80.8 / 81.4 ms | 363 / 193 / 191 ms |
+| 0.0, mixtas | 171.9 / 174.4 | 76.8 / 75.0 ms | 302 / 196 / 202 ms |
 
-**We measured** that the mixed chunk closed the gap. With mixed lengths, SGLang now tied vLLM on throughput, time per token, and P99 ITL, and every seed range overlapped. Against SGLang without the flag, the P99 ITL fell from 363 to 193 ms at 0.5 and from 302 to 196 ms at 0.0. The output rose by about 8 percent.
+**Medimos** que el mixed chunk cerró la brecha. Con longitudes mixtas, SGLang ahora empató con vLLM en rendimiento, tiempo por token, y P99 ITL, y todos los rangos de seeds se solaparon. Contra SGLang sin el flag, el P99 ITL cayó de 363 a 193 ms con 0.5 y de 302 a 196 ms con 0.0. La salida subió cerca de un 8 por ciento.
 
-The flag had a cost with fixed lengths. The median P99 ITL rose from 81 to 203 ms, and the three seeds spread from 83 to 349 ms. When a whole wave arrives together, the prefills now share steps with the decodes, so the stream loses the clean gaps that it had before. The vLLM server stayed worse there, at 502 ms.
+El flag tuvo un costo con longitudes fijas. El P99 ITL mediano subió de 81 a 203 ms, y las tres seeds se dispersaron de 83 a 349 ms. Cuando llega una ola completa junto, los prefills ahora comparten pasos con los decodes, así que el stream pierde los huecos limpios de antes. El servidor vLLM se quedó peor allí, en 502 ms.

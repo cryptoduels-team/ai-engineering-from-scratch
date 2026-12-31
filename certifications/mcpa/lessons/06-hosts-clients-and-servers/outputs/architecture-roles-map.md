@@ -1,52 +1,78 @@
-# Architecture Roles Map
+---
+description: Una referencia de una página para el dominio "Architecture and Components" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "Architecture and Components" domain, aligned to MCP 2026-07-28.
+# Mapa de roles de la arquitectura
 
-## The three participants
+Una referencia de una página para el dominio "Architecture and Components" de
+MCPA, alineada a MCP 2026-07-28.
 
-| Role | What it is | Responsible for |
+## Los tres participantes
+
+| Rol | Qué es | Responsable de |
 |------|------------|------------------|
-| Host | The application process the user works in (a chat assistant, an IDE, a batch pipeline) | Creating and managing clients, enforcing security and consent, aggregating context across servers, coordinating the model |
-| Client | An object the host creates, one per server connection | Attaching protocol version and capabilities to every request, keeping one server's data isolated from another's |
-| Server | A separate program that exposes context and capabilities | Implementing tools, resources, prompts, and completion; declaring its own capabilities; never seeing the full conversation |
+| Host | El proceso de aplicación en el que trabaja el usuario (un asistente de chat, un IDE, un pipeline por lotes) | Crear y gestionar clientes, aplicar seguridad y consentimiento, agregar contexto entre servidores, coordinar el modelo |
+| Client | Un objeto que el host crea, uno por conexión de servidor | Adjuntar versión de protocolo y capacidades a cada petición, mantener aislados los datos de un servidor respecto de otro |
+| Server | Un programa separado que expone contexto y capacidades | Implementar herramientas, recursos, prompts y completion; declarar sus propias capacidades; nunca ver la conversación completa |
 
-Rule to keep: one client, one connection, one server. A host with five connected servers runs five clients, never one client juggling five conversations.
+Regla que mantener: un cliente, una conexión, un servidor. Un host con cinco
+servidores conectados ejecuta cinco clientes, nunca un cliente que atiende cinco
+conversaciones a la vez.
 
-## Local versus remote servers
+## Servidores locales frente a remotos
 
-| | Local server | Remote server |
+| | Servidor local | Servidor remoto |
 |---|---|---|
-| Transport | stdio (subprocess, newline-delimited JSON-RPC) | Streamable HTTP (POST per message, optional SSE) |
-| Boundary that carries trust | Process boundary, same machine | Network boundary, a separate origin |
-| Typical client count | Usually one client for the life of the process | Often many clients across many host instances |
-| Credentials | Read from the environment; stdio implementations should not run the OAuth flow | Bearer token from an OAuth 2.1 flow is the recommended path |
+| Transporte | stdio (subproceso, JSON-RPC delimitado por saltos de línea) | Streamable HTTP (un POST por mensaje, SSE opcional) |
+| Frontera que carga la confianza | Frontera de proceso, misma máquina | Frontera de red, un origen separado |
+| Recuento típico de clientes | Normalmente un cliente durante la vida del proceso | A menudo muchos clientes en muchas instancias del host |
+| Credenciales | Se leen del entorno; las implementaciones stdio no deberían ejecutar el flujo OAuth | Token bearer de un flujo OAuth 2.1 es la ruta recomendada |
 
-## Server features versus client features
+## Características de servidor frente a características de cliente
 
-| Feature | Side | Who controls it | Status in 2026-07-28 |
+| Característica | Lado | Quién la controla | Estado en 2026-07-28 |
 |---|---|---|---|
-| Tools | Server | Model | Active |
-| Resources | Server | Application | Active |
-| Prompts | Server | User | Active |
-| Completion | Server | Application (autocomplete for arguments) | Active |
-| Elicitation | Client | User, through an MRTR round trip | Active |
-| Sampling | Client | User approves, client mediates | Deprecated, migrate to calling LLM provider APIs directly |
-| Roots | Client | Host, advisory only | Deprecated, migrate to tool parameters, resource URIs, or server configuration |
+| Tools | Servidor | Modelo | Active |
+| Resources | Servidor | Aplicación | Active |
+| Prompts | Servidor | Usuario | Active |
+| Completion | Servidor | Aplicación (autocompletado de argumentos) | Active |
+| Elicitation | Cliente | Usuario, mediante un round trip MRTR | Active |
+| Sampling | Cliente | El usuario aprueba, el cliente media | Deprecated, migrar a llamar directamente a las API del proveedor de LLM |
+| Roots | Cliente | Host, solo como consejo | Deprecated, migrar a parámetros de herramienta, URIs de recurso o configuración del servidor |
 
-## Aggregation checklist for a host with many servers
+## Lista de verificación de agregación para un host con muchos servidores
 
-1. Discover every connected server independently with `server/discover`; never assume one server's capabilities apply to another.
-2. Build the tool registry from `tools/list` only for servers that actually declared a `tools` capability.
-3. Key every registry entry, and every routing decision, by the connection identifier the host itself assigned when it connected, such as a config key or a slot index. Never key on `serverInfo.name`: it is self-reported, and two independently written servers can report the same name.
-4. Keep tool names unique within a server, but expect collisions across servers. On a collision, keep the first server's name as the canonical, bare entry and expose every later collision as `<server-id>/<tool-name>`.
-5. Route a call by looking up its registry entry, then sending `tools/call` to the one connection that owns it. The receiving server still enforces its own errors (unknown tool is `-32602`, a bad argument is a tool execution error) independently of how the host aggregated it.
-6. Treat a server's tools, resources, and prompts as isolated from every other server's. The host is the only party that sees across all of them.
+1. Descubre cada servidor conectado de forma independiente con `server/discover`;
+   nunca supongas que las capacidades de un servidor se aplican a otro.
+2. Construye el registro de herramientas con `tools/list` solo para los servidores
+   que declararon de verdad una capacidad `tools`.
+3. Clavea cada entrada del registro, y cada decisión de enrutamiento, por el
+   identificador de conexión que el propio host asignó al conectar, como una clave
+   de configuración o un índice de ranura. Nunca uses `serverInfo.name` como clave:
+   es autodeclarado y dos servidores escritos de forma independiente pueden
+   informar del mismo nombre.
+4. Mantén los nombres de herramienta únicos dentro de un servidor, pero espera
+   colisiones entre servidores. Ante una colisión, conserva el nombre del primer
+   servidor como la entrada canónica y sin calificar, y expón cada colisión
+   posterior como `<server-id>/<tool-name>`.
+5. Enruta una llamada buscando su entrada en el registro y enviando después
+   `tools/call` a la única conexión que la posee. El servidor receptor sigue
+   aplicando sus propios errores (herramienta desconocida es `-32602`, un
+   argumento inválido es un error de ejecución de herramienta) con independencia
+   de cómo lo haya agregado el host.
+6. Trata las herramientas, los recursos y los prompts de un servidor como aislados
+   de los de cualquier otro servidor. El host es la única parte que ve a través de
+   todos ellos.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- A host embeds one client per server; a client never serves two servers.
-- Tools are model-controlled, resources are application-driven, prompts are user-controlled.
-- Sampling and roots are deprecated in 2026-07-28, not removed; both are still functional.
-- `serverInfo.name` is for display and logging, never for identity or routing.
+- Un host incrusta un cliente por servidor; un cliente nunca sirve a dos
+  servidores.
+- Las herramientas las controla el modelo, los recursos los impulsa la aplicación,
+  los prompts los controla el usuario.
+- Sampling y roots están obsoletos en 2026-07-28, no eliminados; ambos siguen
+  siendo funcionales.
+- `serverInfo.name` es para visualización y registro, nunca para identidad o
+  enrutamiento.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 4, 6, and 10.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 4, 6 y 10.

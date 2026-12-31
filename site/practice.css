@@ -1207,6 +1207,7 @@ a.pr-tag:hover {
   }
 
   .pr-chips {
+    flex-basis: 100%;
     flex-wrap: wrap;
   }
 
@@ -1221,6 +1222,7 @@ a.pr-tag:hover {
   .pr-row-side {
     grid-column: 2 / -1;
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     justify-items: start;
   }

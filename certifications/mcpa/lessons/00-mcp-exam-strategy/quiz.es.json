@@ -1,6 +1,6 @@
 {
   "lesson": "00-mcp-exam-strategy",
-  "title": "El blueprint del MCPA es un presupuesto de estudio, no una checklist",
+  "title": "Cómo distribuir el tiempo de estudio según el temario del MCPA",
   "questions": [
     {
       "stage": "pre",
@@ -48,7 +48,7 @@
         "Un requisito verdadero y aún vigente"
       ],
       "correct": 0,
-      "explanation": "La revisión 2026-07-28 eliminó por completo el handshake initialize y las sesiones de protocolo, por lo que cada petición ahora lleva su propia versión de protocolo y capacidades en sus metadatos, en vez de depender de un handshake previo."
+      "explanation": "La revisión 2026-07-28 eliminó por completo el intercambio inicial initialize y las sesiones de protocolo, por lo que cada petición ahora lleva su propia versión de protocolo y capacidades en sus metadatos, en vez de depender de un intercambio inicial previo."
     },
     {
       "stage": "post",

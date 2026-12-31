@@ -9,7 +9,7 @@
 
 ## Objetivos de aprendizaje
 
-- Medir la latencia de inferencia, la memoria pico y el throughput de cualquier modelo de PyTorch, e interpretar el compromiso FLOPs / parámetros / latencia
+- Medir la latencia de inferencia, la memoria pico y el rendimiento de cualquier modelo de PyTorch, e interpretar el compromiso FLOPs / parámetros / latencia
 - Cuantizar un modelo de visión a INT8 con la cuantización post-entrenamiento de PyTorch y verificar que la pérdida de precisión sea < 1 %
 - Exportar a ONNX y compilar con ONNX Runtime o TensorRT; nombrar los tres fallos de exportación más comunes y sus soluciones
 - Explicar cuándo elegir MobileNetV3, EfficientNet-Lite, ConvNeXt-Tiny o MobileViT ante una restricción de edge
@@ -28,11 +28,11 @@ Esta lección establece primero la disciplina de medición (no se puede optimiza
 
 ```mermaid
 flowchart LR
-    M["Model"] --> LAT["Latency<br/>ms per image"]
-    M --> MEM["Memory<br/>peak MB"]
-    M --> PWR["Power<br/>mJ per inference"]
+    M["Modelo"] --> LAT["Latencia<br/>ms por imagen"]
+    M --> MEM["Memoria<br/>pico MB"]
+    M --> PWR["Energía<br/>mJ por inferencia"]
 
-    LAT --> SHIP["Ship / no-ship<br/>decision"]
+    LAT --> SHIP["Decisión de<br/>lanzar o no"]
     MEM --> SHIP
     PWR --> SHIP
 
@@ -270,5 +270,5 @@ Esta lección produce:
 
 - [EfficientNet (Tan & Le, 2019)](https://arxiv.org/abs/1905.11946) — escalado compuesto para arquitecturas eficientes
 - [MobileNetV3 (Howard et al., 2019)](https://arxiv.org/abs/1905.02244) — arquitectura mobile-first con h-swish y squeeze-excite
-- [Accelerating Inference Up to 6x Faster in PyTorch with Torch-TensorRT (NVIDIA)](https://developer.nvidia.com/blog/accelerating-inference-up-to-6x-faster-in-pytorch-with-torch-tensorrt/) — cómo obtener realmente las cifras de throughput del artículo
+- [Accelerating Inference Up to 6x Faster in PyTorch with Torch-TensorRT (NVIDIA)](https://developer.nvidia.com/blog/accelerating-inference-up-to-6x-faster-in-pytorch-with-torch-tensorrt/) — cómo obtener realmente las cifras de rendimiento del artículo
 - [Documentación de ONNX Runtime](https://onnxruntime.ai/docs/) — cuantización, optimización de grafos, selección de proveedores

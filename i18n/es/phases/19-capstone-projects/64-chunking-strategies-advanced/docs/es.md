@@ -1,4 +1,4 @@
-# Estrategias de chunking, comparadas
+# Comparación de estrategias de fragmentación
 
 > El chunking decide qué puede llegar a mostrar tu retriever. Si te equivocas en los límites, ningún modelo de embeddings, ningún reranker ni ningún LLM puede reparar el daño aguas abajo.
 
@@ -25,22 +25,22 @@ Esta lección construye cinco estrategias lado a lado, las ejecuta contra un cor
 
 ```mermaid
 flowchart LR
-  Doc[Source Document] --> S1[Fixed Window]
-  Doc --> S2[Sentence]
-  Doc --> S3[Recursive Split]
-  Doc --> S4[Semantic Cluster]
-  Doc --> S5[Structural Markdown]
-  S1 --> Chunks1[Chunks]
-  S2 --> Chunks2[Chunks]
-  S3 --> Chunks3[Chunks]
-  S4 --> Chunks4[Chunks]
-  S5 --> Chunks5[Chunks]
-  Chunks1 --> Index[Embedding Index]
+  Doc[Documento fuente] --> S1[Ventana fija]
+  Doc --> S2[Oración]
+  Doc --> S3[División recursiva]
+  Doc --> S4[Clúster semántico]
+  Doc --> S5[Markdown estructural]
+  S1 --> Chunks1[Fragmentos]
+  S2 --> Chunks2[Fragmentos]
+  S3 --> Chunks3[Fragmentos]
+  S4 --> Chunks4[Fragmentos]
+  S5 --> Chunks5[Fragmentos]
+  Chunks1 --> Index[Índice de embeddings]
   Chunks2 --> Index
   Chunks3 --> Index
   Chunks4 --> Index
   Chunks5 --> Index
-  Index --> Eval[Recall@k vs Gold Spans]
+  Index --> Eval["Exhaustividad en los primeros k resultados<br/>frente a los pasajes de referencia"]
 ```
 
 ### Ventana fija
@@ -156,5 +156,5 @@ El sistema RAG de extremo a extremo del Track F en la lección 69 usa el chunker
 - [LlamaIndex, Chunking strategies for production RAG](https://docs.llamaindex.ai/en/stable/optimizing/production_rag/)
 - Fase 11, lección 06 - fundamentos de RAG
 - Fase 11, lección 07 - RAG avanzado
-- Fase 19, lección 65 - recuperación híbrida que rankea los chunks producidos aquí
+- Fase 19, lección 65 - recuperación híbrida que ordena por relevancia los fragmentos generados aquí
 - Fase 19, lección 68 - el harness de evaluación que puntúa la elección de estrategia en producción

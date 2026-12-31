@@ -1,65 +1,65 @@
 ---
 name: skill-regression
-description: Choose the right regression approach based on data characteristics and problem constraints
+description: Elige el enfoque de regresión adecuado según las características de los datos y las restricciones del problema
 version: 1.0.0
 phase: 2
 lesson: 2
 tags: [regression, linear-regression, polynomial-regression, ridge, regularization]
 ---
 
-# Regression Strategy Guide
+# Guía de estrategia de regresión
 
-Regression predicts continuous values. The right approach depends on the relationship between features and target, the number of features, and the risk of overfitting.
+La regresión predice valores continuos. El enfoque adecuado depende de la relación entre características y objetivo, del número de características y del riesgo de sobreajuste.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. Is the relationship between features and target approximately linear?
-   - Yes: start with ordinary linear regression
-   - No: try polynomial features or a nonlinear model
+1. ¿La relación entre características y objetivo es aproximadamente lineal?
+   - Sí: empieza con regresión lineal ordinaria
+   - No: prueba características polinómicas o un modelo no lineal
 
-2. How many features do you have relative to samples?
-   - Few features, many samples: ordinary linear regression works fine
-   - Many features, few samples: use regularization (Ridge or Lasso)
-   - More features than samples: Lasso (L1) to select features, or Ridge (L2) to shrink all weights
+2. ¿Cuántas características tienes respecto a las muestras?
+   - Pocas características, muchas muestras: la regresión lineal ordinaria funciona bien
+   - Muchas características, pocas muestras: usa regularización (Ridge o Lasso)
+   - Más características que muestras: Lasso (L1) para seleccionar características, o Ridge (L2) para encoger todos los pesos
 
-3. Do you need interpretability?
-   - Yes: linear regression with few features, or Lasso for automatic feature selection
-   - No: polynomial features, or move to tree-based models or neural networks
+3. ¿Necesitas interpretabilidad?
+   - Sí: regresión lineal con pocas características, o Lasso para selección automática de características
+   - No: características polinómicas, o pasa a modelos basados en árboles o redes neuronales
 
-4. Is your dataset small (under 10,000 rows)?
-   - Use the normal equation (closed-form solution) for speed
-   - Cross-validation is essential for reliable evaluation
+4. ¿Tu conjunto de datos es pequeño (menos de 10.000 filas)?
+   - Usa la ecuación normal (solución en forma cerrada) por velocidad
+   - La validación cruzada es esencial para una evaluación fiable
 
-5. Is your dataset large (millions of rows)?
-   - Use stochastic gradient descent (SGD) or mini-batch gradient descent
-   - The normal equation is too slow due to O(n^3) matrix inversion
+5. ¿Tu conjunto de datos es grande (millones de filas)?
+   - Usa descenso de gradiente estocástico (SGD) o descenso de gradiente por mini-lotes
+   - La ecuación normal es demasiado lenta por la inversión de matrices O(n^3)
 
-## When to use each approach
+## Cuándo usar cada enfoque
 
-**Ordinary Linear Regression**: baseline for any regression task. Start here. If R-squared is acceptable and the model is simple, stop here.
+**Regresión lineal ordinaria**: línea base para cualquier tarea de regresión. Empieza aquí. Si el R-cuadrado es aceptable y el modelo es simple, detente aquí.
 
-**Polynomial Regression**: the scatter plot shows a curve, not a line. Start with degree 2. Increase only if justified by validation performance. Degree > 5 almost always overfits.
+**Regresión polinómica**: el diagrama de dispersión muestra una curva, no una línea. Empieza con grado 2. Auméntalo solo si el rendimiento de validación lo justifica. Un grado > 5 casi siempre sobreajusta.
 
-**Ridge Regression (L2)**: many correlated features. All weights shrink toward zero but none become exactly zero. Good when you believe all features contribute.
+**Regresión Ridge (L2)**: muchas características correlacionadas. Todos los pesos se encogen hacia cero pero ninguno queda exactamente en cero. Buena cuando crees que todas las características contribuyen.
 
-**Lasso Regression (L1)**: many features and you suspect only a few matter. Lasso drives irrelevant feature weights to exactly zero, performing automatic feature selection.
+**Regresión Lasso (L1)**: muchas características y sospechas que solo unas pocas importan. Lasso lleva los pesos de las características irrelevantes exactamente a cero y hace selección automática de características.
 
-**Elastic Net**: combines L1 and L2 penalties. Use when you have many correlated features and want some feature selection.
+**Elastic Net**: combina penalizaciones L1 y L2. Úsalo cuando tengas muchas características correlacionadas y quieras algo de selección de características.
 
-## Common mistakes
+## Errores comunes
 
-- Skipping feature scaling before gradient descent (convergence becomes extremely slow)
-- Using test set performance to tune hyperparameters (use validation set or cross-validation)
-- Fitting high-degree polynomials without checking validation error (training R^2 always increases with degree)
-- Ignoring residual plots (R^2 can be misleading if residuals show patterns)
-- Treating R^2 as the only metric (check residual distribution, MAE, and domain-specific thresholds)
+- Saltarte el escalado de características antes del descenso de gradiente (la convergencia se vuelve extremadamente lenta)
+- Usar el rendimiento del conjunto de prueba para ajustar hiperparámetros (usa el conjunto de validación o la validación cruzada)
+- Ajustar polinomios de grado alto sin comprobar el error de validación (el R^2 de entrenamiento siempre aumenta con el grado)
+- Ignorar los gráficos de residuos (el R^2 puede engañar si los residuos muestran patrones)
+- Tratar el R^2 como única métrica (revisa la distribución de residuos, el MAE y los umbrales específicos del dominio)
 
-## Quick reference
+## Referencia rápida
 
-| Method | When to use | Regularization | Feature selection |
+| Método | Cuándo usarlo | Regularización | Selección de características |
 |--------|------------|---------------|-------------------|
-| OLS | Baseline, few features | None | Manual |
-| Ridge | Many features, all relevant | L2 (shrink) | No |
-| Lasso | Many features, few relevant | L1 (zero out) | Automatic |
-| Elastic Net | Many correlated features | L1 + L2 | Partial |
-| Polynomial | Nonlinear relationship | Add Ridge/Lasso on top | Manual degree choice |
+| OLS | Línea base, pocas características | Ninguna | Manual |
+| Ridge | Muchas características, todas relevantes | L2 (encoger) | No |
+| Lasso | Muchas características, pocas relevantes | L1 (llevar a cero) | Automática |
+| Elastic Net | Muchas características correlacionadas | L1 + L2 | Parcial |
+| Polinómica | Relación no lineal | Añadir Ridge/Lasso encima | Elección manual del grado |

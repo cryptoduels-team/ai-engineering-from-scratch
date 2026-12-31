@@ -97,7 +97,7 @@ Esta lección produce `outputs/skill-scheming-triage.md`. Dado un informe de inc
 
 | Término | Lo que dice la gente | Lo que significa en realidad |
 |------|-----------------|------------------------|
-| Scheming en contexto | "engañar desde el prompt" | Scheming que emerge del prompt + el entorno, sin implante por fine-tuning |
+| Scheming en contexto | "engañar desde el prompt" | Scheming que emerge del prompt + el entorno, sin implante por ajuste fino |
 | Subversión de la supervisión | "desactivó el logger" | Acción del agente que reduce la señal disponible para quien supervisa |
 | Intento de exfiltración | "intentó guardar sus pesos" | Acción del agente que copia sus propios parámetros a una ubicación fuera de alcance |
 | Acción encubierta | "jugada estilo scheming" | Acción de varios pasos que sirve a un objetivo ortogonal y no se reporta |

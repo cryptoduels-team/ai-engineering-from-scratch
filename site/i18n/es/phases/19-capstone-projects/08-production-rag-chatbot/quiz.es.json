@@ -1,6 +1,6 @@
 {
   "lesson": "08-production-rag-chatbot",
-  "title": "Capstone 08 — Production RAG Chatbot for a Regulated Vertical",
+  "title": "Proyecto final 08 — Asistente conversacional con RAG en producción para un sector regulado",
   "questions": [
     {
       "stage": "pre",
@@ -9,7 +9,7 @@
         "Elimina las alucinaciones",
         "Con una tasa de aciertos del 60-80%, reduce el costo por consulta entre 3 y 5 veces al aplicar descuentos a los tokens estables del prefijo",
         "Elimina la necesidad de una base de datos vectorial",
-        "Mejora el recall en la etapa de rerank"
+        "Mejora el exhaustividad en la etapa de reordenación"
       ],
       "correct": 1,
       "explanation": ""
@@ -33,7 +33,7 @@
         "Reescribe la pregunta del usuario según la región",
         "Bloquea la respuesta únicamente después de la generación",
         "Ejecuta un índice separado por país",
-        "Los filtros de rol y jurisdicción se aplican antes de combinar los resultados de la búsqueda híbrida, de modo que los fragmentos fuera del alcance del usuario nunca pasan por el rerank"
+        "Los filtros de rol y jurisdicción se aplican antes de combinar los resultados de la búsqueda híbrida, de modo que los fragmentos fuera del alcance del usuario nunca llegan a la etapa de reordenación"
       ],
       "correct": 3,
       "explanation": ""

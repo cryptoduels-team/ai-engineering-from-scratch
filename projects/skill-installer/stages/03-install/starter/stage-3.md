@@ -1,1 +1,1 @@
-Implement stage 3: Install atomically within a root. Keep earlier behavior passing.
+Implementa la etapa 3: Instala atómicamente dentro de una raíz. Mantén pasando el comportamiento anterior.

@@ -20,7 +20,7 @@ Un clasificador binario reporta 95 por ciento de precisión en un dataset donde 
 
 ## Respuesta corta
 
-Un modelo que siempre dice negativo también obtiene esa precisión, así que el número no prueba nada. Pide la matriz de confusión, luego precision, recall y F1 en el umbral actual, y el AUC-ROC para el ranking. Mueve el umbral desde el default de 0.5 hacia el error que le cuesta más al producto: súbelo cuando un falso positivo es caro, bájalo cuando un positivo perdido es caro.
+Un modelo que siempre dice negativo también obtiene esa precisión, así que el número no prueba nada. Pide la matriz de confusión, luego precision, recall y F1 en el umbral actual, y el AUC-ROC para el ranking. Mueve el umbral desde el valor predeterminado de 0.5 hacia el error que le cuesta más al producto: súbelo cuando un falso positivo es caro, bájalo cuando un positivo perdido es caro.
 
 ## Respuesta completa
 
@@ -45,7 +45,7 @@ El modelo produce una probabilidad. La decisión la compara con un umbral. Un um
 
 ### La vista sin umbral
 
-AUC-ROC traza la tasa de verdadero positivos contra la tasa de falso positivos en cada umbral. Mide qué tan bien el modelo rankea positivos por encima de negativos: 0.5 es un ranking aleatorio, 1.0 es uno perfecto. Úsalo para comparar modelos, luego escoge el umbral desde los costos del producto.
+AUC-ROC traza la tasa de verdadero positivos contra la tasa de falso positivos en cada umbral. Mide qué tan bien el modelo ordena positivos por encima de negativos: 0.5 es un ranking aleatorio, 1.0 es uno perfecto. Úsalo para comparar modelos, luego escoge el umbral desde los costos del producto.
 
 ## Seguimientos
 
@@ -57,8 +57,8 @@ AUC-ROC traza la tasa de verdadero positivos contra la tasa de falso positivos e
 ## Respuestas incorrectas
 
 - "La precisión es 95 por ciento, así que el modelo es bueno." El modelo siempre-negativo obtiene el mismo número. Accuracy esconde a la clase minoritaria.
-- "Mantén el umbral en 0.5 porque es donde cruza el sigmoid." El default es solo el punto donde el modelo no está seguro. Los costos del producto deciden el corte.
-- "Escoge el umbral que da el mejor F1 de test." Eso ajusta el set de test. Escógelo con datos de validación y reporta el score de test una sola vez.
+- "Mantén el umbral en 0.5 porque es donde cruza el sigmoid." El valor predeterminado es solo el punto donde el modelo no está seguro. Los costos del producto deciden el corte.
+- "Escoge el umbral que da el mejor F1 de test." Eso ajusta el set de test. Escógelo con datos de validación y reporta la puntuación de test una sola vez.
 
 ## Enseñado en
 

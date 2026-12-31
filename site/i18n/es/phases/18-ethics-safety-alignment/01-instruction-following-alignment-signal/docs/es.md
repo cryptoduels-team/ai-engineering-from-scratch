@@ -1,11 +1,11 @@
 # El seguimiento de instrucciones como señal de alineación
 
-> Toda crítica posterior al RLHF argumenta en contra de este pipeline. Antes de estudiar cómo la presión de optimización distorsiona un proxy, tienes que ver el proxy. InstructGPT (Ouyang et al., 2022) definió la arquitectura de referencia: fine-tuning supervisado sobre pares instrucción-respuesta, un modelo de recompensa entrenado sobre rankings de preferencias por pares, y PPO contra el modelo de recompensa con una penalización KL respecto a la política SFT. Un InstructGPT de 1.3B fue preferido sobre un GPT-3 de 175B. Ese único resultado es la razón por la que todos los laboratorios de frontera en 2026 siguen lanzando un pipeline de post-entrenamiento con forma de RLHF.
+> Toda crítica posterior al RLHF argumenta en contra de este pipeline. Antes de estudiar cómo la presión de optimización distorsiona un proxy, tienes que ver el proxy. InstructGPT (Ouyang et al., 2022) definió la arquitectura de referencia: ajuste fino supervisado sobre pares instrucción-respuesta, un modelo de recompensa entrenado sobre rankings de preferencias por pares, y PPO contra el modelo de recompensa con una penalización KL respecto a la política SFT. Un InstructGPT de 1.3B fue preferido sobre un GPT-3 de 175B. Ese único resultado es la razón por la que todos los laboratorios de frontera en 2026 siguen lanzando un pipeline de post-entrenamiento con forma de RLHF.
 
-**Type:** Learn
-**Languages:** Python (stdlib, pipeline de juguete de tres etapas), TypeScript
-**Prerequisites:** Fase 10 · 06 (SFT), Fase 10 · 07 (RLHF), Fase 10 · 08 (DPO)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, pipeline de juguete de tres etapas), TypeScript
+**Prerrequisitos:** Fase 10 · 06 (SFT), Fase 10 · 07 (RLHF), Fase 10 · 08 (DPO)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
@@ -22,9 +22,9 @@ El proxy que todo laboratorio serio usó para arreglar esto es la preferencia hu
 
 ## El concepto
 
-### Etapa 1: fine-tuning supervisado (SFT)
+### Etapa 1: ajuste fino supervisado (SFT)
 
-Recopila pares prompt-respuesta donde la respuesta es lo que escribiría un humano bien intencionado. Ouyang et al. usaron 13k prompts de etiquetadores y de la API de OpenAI. Haz fine-tuning del modelo base sobre estos datos con la pérdida estándar de entropía cruzada.
+Recopila pares prompt-respuesta donde la respuesta es lo que escribiría un humano bien intencionado. Ouyang et al. usaron 13k prompts de etiquetadores y de la API de OpenAI. Haz un ajuste fino del modelo base sobre estos datos con la pérdida estándar de entropía cruzada.
 
 Lo que el SFT te da: el modelo ahora responde preguntas en lugar de continuarlas. Lo que no te da: ninguna señal sobre qué respuesta prefiere el evaluador cuando varias son plausibles.
 
@@ -107,7 +107,7 @@ Esta lección produce `outputs/skill-instructgpt-explainer.md`. Dada una descrip
 
 | Término | Lo que dice la gente | Lo que realmente significa |
 |------|-----------------|------------------------|
-| SFT | "instruction tuning" | Etapa 1: fine-tuning con entropía cruzada sobre pares prompt-respuesta |
+| SFT | "instruction tuning" | Etapa 1: ajuste fino con entropía cruzada sobre pares prompt-respuesta |
 | Modelo de recompensa | "el RM" | Regresor escalar sobre (prompt, respuesta) entrenado con Bradley-Terry sobre etiquetas por pares |
 | Bradley-Terry | "pérdida de preferencia por pares" | $-\log \sigma(r_w - r_l)$; reduce el ranking por pares a clasificación binaria |
 | Penalización KL | "el regularizador" | `beta * KL(pi \|\| pi_SFT)` — mantiene la política de RL cerca del ancla SFT |

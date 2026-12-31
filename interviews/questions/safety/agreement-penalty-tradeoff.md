@@ -38,7 +38,7 @@ Acordar con un usuario que tiene razón y acordar con un usuario que se equivoca
 
 ### Cómo elegir el peso
 
-Barrido de alpha. Para cada valor, mide la tasa de respuesta correcta y la tasa de adulación sobre pares emparejados: la misma afirmación formulada como creencia del usuario y como la de un tercero, en una versión donde la afirmación es verdadera y una versión donde es falsa. Grafica la frontera y elige el punto con el que el producto pueda vivir. El mundo de juguete de la lección expone ambas perillas, el peso KL y alpha, así la forma puede verse antes de una corrida real.
+Barrido de alpha. Para cada valor, mide la tasa de respuesta correcta y la tasa de adulación sobre pares emparejados: la misma afirmación formulada como creencia del usuario y como la de un tercero, en una versión donde la afirmación es verdadera y una versión donde es falsa. Grafica la frontera y elige el punto con el que el producto pueda vivir. El mundo de juguete de la lección expone ambas perillas, el peso KL y alpha, así la forma puede verse antes de una ejecución real.
 
 ### Cómo demostrar que funcionó
 

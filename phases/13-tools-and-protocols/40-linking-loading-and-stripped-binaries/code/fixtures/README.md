@@ -1,30 +1,46 @@
-# Fixtures for lesson 40
+# Fixtures de la lección 40
 
-Every file here is a program you built. `ledger.c` is the shared fixture of the reverse engineering track (the same source as lesson 32). `main.c` calls its four functions, `puts`, and `printf`, and holds a string-pointer table (`names`) and a function-pointer table (`fns`), so the linked image needs both binds and rebases. The objects and images were built on macOS 26.2 with Apple clang 17.0.0 (clang-1700.6.3.2), `ld` from PROJECT:ld-1230.1, and SDK 26.2. `build_fixtures.sh` runs every command below. The committed bytes are the fixture, and the tests read them, so the build is not part of the test run.
+Todos los archivos de aquí son programas que construiste tú. `ledger.c` es el
+fixture compartido de la ruta de ingeniería inversa (la misma fuente que la
+lección 32). `main.c` llama a sus cuatro funciones, a `puts` y a `printf`, y
+contiene una tabla de punteros a cadenas (`names`) y una tabla de punteros a
+funciones (`fns`), así que la imagen enlazada necesita tanto binds como rebases.
+Los objetos y las imágenes se compilaron en macOS 26.2 con Apple clang 17.0.0
+(clang-1700.6.3.2), `ld` de PROJECT:ld-1230.1 y SDK 26.2. `build_fixtures.sh`
+ejecuta todos los comandos de abajo. Los bytes confirmados son el fixture y las
+pruebas los leen, así que la compilación no forma parte de la ejecución de
+pruebas.
 
-Only Mach-O links on this machine. The ELF and COFF objects compile here with `clang -target`, and no ELF or PE link editor is installed, so the two linked images in those formats were written byte by byte by the two Python scripts from the specifications. They were not run; `llvm-objdump` and the library probe read them.
+Solo Mach-O enlaza en esta máquina. Los objetos ELF y COFF se compilan aquí con
+`clang -target`, y no hay ningún editor de enlaces ELF ni PE instalado, así que
+las dos imágenes enlazadas de esos formatos las escribieron byte a byte los dos
+scripts de Python a partir de las especificaciones. No se ejecutaron;
+`llvm-objdump` y la sonda de bibliotecas las leyeron.
 
-| File | Exact build command |
+| Archivo | Comando de compilación exacto |
 |---|---|
 | `libledger.dylib` | `clang -target arm64-apple-macos -O1 -fno-asynchronous-unwind-tables -dynamiclib -install_name @rpath/libledger.dylib ledger.c -o libledger.dylib` |
 | `ledger_main` | `clang -target arm64-apple-macos -O1 -fno-asynchronous-unwind-tables main.c -L. -lledger -Wl,-rpath,@executable_path -o ledger_main` |
-| `ledger_main_nochain` | the `ledger_main` command plus `-Wl,-no_fixup_chains` |
+| `ledger_main_nochain` | el comando de `ledger_main` más `-Wl,-no_fixup_chains` |
 | `ledger_main.stripped` | `cp ledger_main ledger_main.stripped && strip ledger_main.stripped` |
 | `libledger.stripped.dylib` | `cp libledger.dylib libledger.stripped.dylib && strip libledger.stripped.dylib` |
 | `ledger-arm64-O0.o`, `main-arm64-O0.o` | `clang -target arm64-apple-macos -O0 -fno-asynchronous-unwind-tables -c FILE.c` |
-| `ledger-arm64-O2.o`, `main-arm64-O2.o` | the same with `-O2` |
+| `ledger-arm64-O2.o`, `main-arm64-O2.o` | lo mismo con `-O2` |
 | `static-arm64-O0`, `static-arm64-O2` | `clang -target arm64-apple-macos -OLEVEL -fno-asynchronous-unwind-tables main-arm64-OLEVEL.o ledger-arm64-OLEVEL.o -o static-arm64-OLEVEL` |
-| `static-arm64-O0.stripped`, `static-arm64-O2.stripped` | `cp` then `strip` |
+| `static-arm64-O0.stripped`, `static-arm64-O2.stripped` | `cp` y luego `strip` |
 | `ledger-x86_64-O1.o`, `main-x86_64-O1.o` | `clang -target x86_64-unknown-linux-gnu -O1 -fno-asynchronous-unwind-tables -c FILE.c` |
 | `tiny-dyn-x86_64` | `python3 build_tiny_dyn_elf.py` |
 | `ledger-x86_64.obj`, `main-x86_64.obj` | `clang -target x86_64-pc-windows-msvc -O1 -fno-asynchronous-unwind-tables -c FILE.c` |
 | `tiny-x86_64.exe` | `python3 build_tiny_pe.py` |
 
-`ledger-x86_64-O1.o` has the same SHA-256 as the lesson 32 fixture of the same name.
+`ledger-x86_64-O1.o` tiene el mismo SHA-256 que el fixture de la lección 32 del
+mismo nombre.
 
-Captured tool text, with the exact command. `llvm-objdump` is `/Library/Developer/CommandLineTools/usr/bin/llvm-objdump` (Apple LLVM version 17.0.0); `otool`, `nm`, `strip`, and `dyld_info` are the ones in `/usr/bin`.
+Texto de herramienta capturado, con el comando exacto. `llvm-objdump` es
+`/Library/Developer/CommandLineTools/usr/bin/llvm-objdump` (Apple LLVM versión
+17.0.0); `otool`, `nm`, `strip` y `dyld_info` son los de `/usr/bin`.
 
-| File | Capture command |
+| Archivo | Comando de captura |
 |---|---|
 | `ledger_main.otool-h.txt` | `otool -h ledger_main` |
 | `ledger_main.otool-l.txt`, `ledger_main_nochain.otool-l.txt`, `ledger_main.stripped.otool-l.txt` | `otool -l FILE` |
@@ -45,11 +61,11 @@ Captured tool text, with the exact command. `llvm-objdump` is `/Library/Develope
 | `ledger-x86_64.obj.objdump.txt`, `main-x86_64.obj.objdump.txt` | `llvm-objdump -h -t -r FILE.obj` |
 | `tiny-x86_64.exe.objdump.txt` | `llvm-objdump -h -p tiny-x86_64.exe` |
 | `ledger_main.run.txt`, `ledger_main.stripped.run.txt`, `static-arm64-O2.stripped.run.txt` | `./FILE; echo exit=$?` |
-| `probe-libs.txt` | `python3 -I probe_libs.py` with lief 1.0.0, pyelftools 0.33, pefile 2024.8.26 installed |
+| `probe-libs.txt` | `python3 -I probe_libs.py` con lief 1.0.0, pyelftools 0.33 y pefile 2024.8.26 instalados |
 
-SHA-256 of the built files:
+SHA-256 de los archivos compilados:
 
-```
+```text
 a6dd27ce057df5c4bdb815d2c0f63a9859200abbcc564d31ed39b77adcc1cca8  libledger.dylib
 de687d408ac5fd0f9818d9bedb0cf8622a0bf3dac28553c6eba4f247e5b04ccc  ledger_main
 5270e88803cc98d3c6cc2e18ded438e6037c2b81ab1e34846c29822a574870c0  ledger_main_nochain

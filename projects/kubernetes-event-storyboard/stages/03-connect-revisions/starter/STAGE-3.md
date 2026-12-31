@@ -1,3 +1,3 @@
-`Connect(rows []Row,workloads []Workload) []Row` returns copied rows with optional revision and investigation text. It does not mutate the input. Revision annotation key is deployment.kubernetes.io/revision.
+`Connect(rows []Row,workloads []Workload) []Row` devuelve filas copiadas con revision y el texto de investigación opcionales. No modifica la entrada. La clave de anotación de revisión es deployment.kubernetes.io/revision.
 
-Follow owner UIDs without guessing from names.
+Sigue los UID de propietario sin adivinar a partir de los nombres.

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿En qué te ayuda principalmente el 'control de versiones'?",
+      "options": [
+        "Arreglar automáticamente errores en tu código",
+        "Acelerar la ejecución del código",
+        "Rastrear los cambios de los archivos a lo largo del tiempo y colaborar con otras personas",
+        "Comprimir archivos para ahorrar espacio en disco"
+      ],
+      "correct": 2,
+      "explanation": "Los sistemas de control de versiones como git rastrean cada cambio hecho en los archivos, lo que te permite volver a estados anteriores y colaborar con otras personas en el mismo código."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué es un 'repositorio' en el contexto del desarrollo de software?",
+      "options": [
+        "Un gestor de paquetes para instalar bibliotecas",
+        "Una colección de archivos y su historial completo de cambios gestionado por control de versiones",
+        "Una base de datos para almacenar datos de usuarios",
+        "Un servicio de almacenamiento en la nube como Google Drive"
+      ],
+      "correct": 1,
+      "explanation": "Un repositorio (repo) es un directorio rastreado por git que contiene todos los archivos del proyecto junto con el historial completo de cambios hecho en esos archivos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la secuencia correcta para guardar y respaldar tu trabajo en git?",
+      "options": [
+        "git push, git add, git commit",
+        "git clone, git add, git push",
+        "git add, git commit, git push",
+        "git commit, git add, git push"
+      ],
+      "correct": 2,
+      "explanation": "Primero preparas los cambios con 'git add', luego guardas una instantánea con 'git commit' y después los subes al remoto con 'git push'. Este es el flujo de trabajo diario."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace 'git checkout -b experiment/new-optimizer'?",
+      "options": [
+        "Crea una rama nueva llamada experiment/new-optimizer y cambia a ella",
+        "Elimina la rama experiment/new-optimizer",
+        "Descarga de GitHub una rama llamada experiment/new-optimizer",
+        "Restaura todos los archivos para que coincidan con la rama experiment/new-optimizer"
+      ],
+      "correct": 0,
+      "explanation": "La bandera '-b' crea una rama nueva con el nombre indicado y cambia a ella de inmediato, lo que te permite experimentar sin afectar la rama principal."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué deberías añadir '.pt', '.pth' y '.safetensors' a tu .gitignore?",
+      "options": [
+        "Son archivos de checkpoint del modelo que son demasiado grandes para git y pueden regenerarse",
+        "Git no puede rastrear archivos binarios de ningún tipo",
+        "Son archivos de prueba de Python que no deberían incluirse en un commit",
+        "Contienen claves de API sensibles"
+      ],
+      "correct": 0,
+      "explanation": "Los archivos de checkpoint del modelo (.pt, .pth, .safetensors) suelen pesar varios gigabytes. Git no está diseñado para archivos binarios grandes, por lo que deben excluirse y regenerarse o almacenarse por separado."
+    }
+  ]
+}

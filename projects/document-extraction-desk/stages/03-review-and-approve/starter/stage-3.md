@@ -1,3 +1,3 @@
-# Stage 3
+# Etapa 3
 
-Implement `typed_value(quote, kind); review_document(text, schema, candidates, decisions=None)` in the workspace main module.
+Implementa `typed_value(quote, kind); review_document(text, schema, candidates, decisions=None)` en el módulo principal del espacio de trabajo.

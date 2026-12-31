@@ -24,17 +24,17 @@ const X0 = 340;
 module.exports = figure('fig-9-5', {
   height: TOP + ROWS.length * ROW + 10,
   title: 'Cinco fallas, los intentos en los spans, y qué le dijo cada modelo al cliente',
-  desc: `Para cada falla inyectada, los spans de tool y model de la primera run de la suite en el Mac, y la respuesta de ${MODELS.map(m => m.label).join(', ')}. ${ROWS.map(([key, a, b]) => `${a} ${b}: ${MODELS.map(m => `${m.label} ${(replies[m.key] || {})[key] ? replies[m.key][key].join(' ') : 'sin correr'}`).join(', ')}`).join('. ')}.`,
+  desc: `Para cada falla inyectada, los spans de tool y model de la primera ejecución de la suite en el Mac, y la respuesta de ${MODELS.map(m => m.label).join(', ')}. ${ROWS.map(([key, a, b]) => `${a} ${b}: ${MODELS.map(m => `${m.label} ${(replies[m.key] || {})[key] ? replies[m.key][key].join(' ') : 'sin correr'}`).join(', ')}`).join('. ')}.`,
 }, f => {
   f.kicker(16, 24, 'falla');
-  f.kicker(176, 24, 'spans de la run');
+  f.kicker(176, 24, 'spans de la ejecución');
   MODELS.forEach((m, i) => f.text(X0 + i * COL + 4, 24, m.label.replace('Claude ', ''), { size: 11, weight: 700 }));
   f.rect(176, 36, 10, 10, { hue: 'green' });
   f.text(190, 45, 'tool ok', { size: 11, hue: 'ink-soft' });
   f.rect(250, 36, 10, 10, { hue: 'rose' });
   f.text(264, 45, 'error', { size: 11, hue: 'ink-soft' });
   f.rect(176, 52, 10, 10, { hue: 'plum' });
-  f.text(190, 61, 'model call ok', { size: 11, hue: 'ink-soft' });
+  f.text(190, 61, 'llamada al modelo ok', { size: 11, hue: 'ink-soft' });
   ROWS.forEach(([key, a, b], r) => {
     const y = TOP + r * ROW;
     f.rule(16, y - 6, 630, y - 6, { hue: 'ink-mute', opacity: 0.4 });
@@ -45,7 +45,7 @@ module.exports = figure('fig-9-5', {
     const primary = key === 'primary_outage_uses_backup';
     const marks = primary ? ref.model_calls.map(c => (c.error ? 'rose' : 'plum')) : ref.tools.map(t => (t.error ? 'rose' : 'green'));
     marks.forEach((hue, k) => f.rect(176 + k * 14, y + 2, 10, 12, { hue }));
-    const tag = primary ? 'model.call: principal, backup' : `${ref.tools.length} span de tool, ${source.label.replace('Claude ', '')}`;
+    const tag = primary ? 'model.call: los dos modelos' : `${ref.tools.length} span de tool, ${source.label.replace('Claude ', '')}`;
     f.text(176, y + 30, tag, { size: 11, serif: true, hue: 'ink-soft' });
     MODELS.forEach((m, i) => {
       const reply = (replies[m.key] || {})[key];

@@ -1,3 +1,3 @@
-# Export the lesson and reusable glossary bundle
+# Exporta la lección y el paquete de glosario reutilizable
 
-Keep the main.ts implementation from the previous stage. Add the functions documented in ../stages/04-publish-bundle/docs/en.md from the repository. The initial workspace already declares every public signature.
+Conserva la implementación de main.ts de la etapa anterior. Agrega las funciones documentadas en ../stages/04-publish-bundle/docs/en.md del repositorio. El espacio de trabajo inicial ya declara cada firma pública.

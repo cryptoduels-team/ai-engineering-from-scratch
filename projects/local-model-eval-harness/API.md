@@ -1,8 +1,8 @@
-# Public implementation contract
+# Contrato público de implementación
 
-record.py writes the same {manifest,source,labels,records} contract consumed by cli.py. --baseline compares only identical label fingerprints; --min-accuracy supplies a local CI gate.
+record.py escribe el mismo contrato {manifest,source,labels,records} que consume cli.py. --baseline compara solo huellas de etiquetas idénticas; --min-accuracy suministra una puerta de CI local.
 
-Reported confidence is model self-report unless your adapter defines another method. ECE varies with bins and sample count. No model is downloaded or started, and the sample is not a hardware benchmark.
+La confianza informada es autoinformada por el modelo salvo que tu adaptador defina otro método. La ECE varía con los bins y el número de muestras. No se descarga ni se inicia ningún modelo, y la muestra no es un benchmark de hardware.
 
 ### main.py
 
@@ -15,4 +15,4 @@ def percentile(values, p)
 def scorecard(records, labels, source)
 ```
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No reemplaces las importaciones del aprendiz por importaciones de referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

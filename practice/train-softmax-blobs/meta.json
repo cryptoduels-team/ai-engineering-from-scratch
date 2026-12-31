@@ -1,8 +1,8 @@
 {
   "id": "train-softmax-blobs",
-  "title": "Entrena regresión softmax sobre cuatro blobs",
+  "title": "Regresión softmax con cuatro grupos gaussianos",
   "kind": "train",
-  "summary": "Entrena regresión logística multinomial con descenso de gradiente para alcanzar objetivos de precisión reservada y log-loss sobre cuatro blobs gaussianos.",
+  "summary": "Entrena una regresión logística multinomial por descenso por gradiente. Mide la exactitud y la pérdida logarítmica en datos reservados.",
   "difficulty": "easy",
   "tags": [
     "softmax",

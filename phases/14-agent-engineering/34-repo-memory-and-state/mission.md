@@ -1,27 +1,27 @@
-# Mission - Repo Memory and Durable State
+# Misión - Memoria del repositorio y estado duradero
 
-## Goal
-Author JSON Schemas for `agent_state.json` and `task_board.json`, build a `StateManager` that loads, validates, mutates, and writes atomically, and prove the round-trip across two turns.
+## Objetivo
+Escribe esquemas JSON para `agent_state.json` y `task_board.json`, construye un `StateManager` que carga, valida, modifica y escribe de forma atómica, y demuestra el ida y vuelta a lo largo de dos turnos.
 
-## Inputs
-- The three-file workbench shape from lesson 32
-- A stdlib-only validator covering required, type, enum, pattern, and items
+## Entradas
+- La forma de workbench de tres archivos de la lección 32
+- Un validador solo con la biblioteca estándar que cubre required, type, enum, pattern e items
 
-## Deliverables
-- `agent_state.schema.json` and `task_board.schema.json` next to the code
-- `StateManager.load`, `StateManager.update`, `StateManager.commit` with temp-and-rename writes
-- A demo run that mutates state across two turns and reloads cleanly
+## Entregables
+- `agent_state.schema.json` y `task_board.schema.json` junto al código
+- `StateManager.load`, `StateManager.update`, `StateManager.commit` con escrituras mediante archivo temporal y renombrado
+- Una ejecución de demostración que modifica el estado a lo largo de dos turnos y lo recarga limpio
 
-## Acceptance
-- `python3 code/main.py` exits zero
-- A bad write (missing required field, bad enum) is refused, not persisted
-- `workdir/agent_state.json` after the run validates against the schema
+## Criterios de aceptación
+- `python3 code/main.py` termina con código cero
+- Una escritura inválida (falta un campo obligatorio, enum incorrecto) se rechaza y no se persiste
+- `workdir/agent_state.json` después de la ejecución valida contra el esquema
 
-## Out of scope
-- SQLite or external storage backends. The local file is the lesson.
-- LangGraph checkpointers, Letta memory blocks. Same idea, different storage; out of scope here.
+## Fuera de alcance
+- SQLite u otros backends de almacenamiento externos. El archivo local es la lección.
+- Checkpointers de LangGraph, bloques de memoria de Letta. La misma idea con otro almacenamiento; queda fuera de alcance aquí.
 
-## References
-- `docs/en.md` - full lesson
-- `code/main.py` - reference implementation
-- `outputs/skill-state-schema.md` - extracted skill
+## Referencias
+- `docs/en.md` - lección completa
+- `code/main.py` - implementación de referencia
+- `outputs/skill-state-schema.md` - skill extraída

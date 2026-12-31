@@ -31,7 +31,7 @@ Los espacios de alta dimensionalidad son contraintuitivos. Tres cosas se rompen 
 **La distancia pierde significado.** En dimensiones altas, la distancia entre dos puntos aleatorios cualesquiera converge al mismo valor. Si cada punto está aproximadamente a la misma distancia de todos los demás, la búsqueda de vecinos más cercanos deja de funcionar.
 
 ```
-Dimension    Avg distance ratio (max/min between random points)
+Dimensión      Razón de distancia promedio (máx/mín entre puntos aleatorios)
 2            ~5.0
 10           ~1.8
 100          ~1.2
@@ -49,18 +49,18 @@ El análisis de componentes principales (PCA) encuentra los ejes a lo largo de l
 El algoritmo:
 
 ```
-1. Center the data        (subtract the mean from each feature)
-2. Compute covariance     (how features move together)
-3. Eigendecomposition     (find the principal directions)
-4. Sort by eigenvalue     (biggest variance first)
-5. Project               (keep top k eigenvectors, drop the rest)
+1. Centra los datos         (resta la media de cada característica)
+2. Calcula la covarianza    (cómo se mueven juntas las características)
+3. Descomposición propia    (encuentra las direcciones principales)
+4. Ordena por valor propio  (mayor varianza primero)
+5. Proyecta                 (conserva los k autovectores principales, descarta el resto)
 ```
 
 ¿Por qué la descomposición en valores y vectores propios? La matriz de covarianza es simétrica y semidefinida positiva. Sus vectores propios son direcciones ortogonales en el espacio de características. Los valores propios te dicen cuánta varianza captura cada dirección. El vector propio con el mayor valor propio apunta en la dirección de varianza máxima.
 
 ```mermaid
 graph LR
-    A["Original data (2D)\nData spread in both\nx and y directions"] -->|"PCA rotation"| B["After PCA\nPC1 captures the elongated spread\nPC2 captures the narrow spread\nDrop PC2 and you lose little info"]
+    A["Datos originales (2D)\nDatos dispersos en\nlas direcciones x e y"] -->|"rotación de PCA"| B["Tras PCA\nPC1 captura la dispersión alargada\nPC2 captura la dispersión estrecha\nSi eliminas PC2 pierdes poca información"]
 ```
 
 - **Antes de PCA:** la nube de datos se extiende en diagonal a lo largo de los ejes x e y
@@ -72,7 +72,7 @@ graph LR
 Cada componente principal captura una fracción de la varianza total. La razón de varianza explicada te dice cuánta.
 
 ```
-Component    Eigenvalue    Explained ratio    Cumulative
+Componente   Valor propio   Razón explicada   Acumulada
 PC1          4.73          0.473              0.473
 PC2          2.51          0.251              0.724
 PC3          1.12          0.112              0.836
@@ -138,7 +138,7 @@ El algoritmo:
 1. Calcula la matriz de kernel $K$ donde $K_{ij} = k(x_i, x_j)$
 2. Centra la matriz de kernel en el espacio de características
 3. Descompón en valores y vectores propios la matriz de kernel centrada
-4. Los primeros vectores propios (escalados por $1/\sqrt{\text{eigenvalue}}$) son las proyecciones
+4. Los primeros vectores propios (escalados por $1/\sqrt{\text{valor propio}}$) son las proyecciones
 
 Funciones kernel comunes:
 
@@ -165,24 +165,24 @@ El ejemplo clásico: círculos concéntricos en 2D. Dos anillos de puntos, uno d
 ¿Qué tan buena es tu reducción de dimensionalidad? Comprimiste 784 dimensiones a 50. ¿Qué perdiste?
 
 Mide el error de reconstrucción:
-1. Proyecta los datos a $k$ dimensiones: $X_{\text{reduced}} = X W_k$
-2. Reconstruye: $\hat{X} = X_{\text{reduced}} W_k^T$
-3. Calcula el MSE: $\text{mean}((X - \hat{X})^2)$
+1. Proyecta los datos a $k$ dimensiones: $X_{\text{reducida}} = X W_k$
+2. Reconstruye: $\hat{X} = X_{\text{reducida}} W_k^T$
+3. Calcula el MSE: $\text{media}((X - \hat{X})^2)$
 
 Para PCA, el error de reconstrucción tiene una relación limpia con la varianza explicada:
 
 ```math
 \begin{aligned}
-\text{Reconstruction error} &= \text{sum of eigenvalues NOT included} \\
-\text{Total variance} &= \text{sum of ALL eigenvalues} \\
-\text{Fraction lost} &= \frac{\text{sum of dropped eigenvalues}}{\text{sum of all eigenvalues}}
+\text{Error de reconstrucción} &= \text{suma de valores propios NO incluidos} \\
+\text{Varianza total} &= \text{suma de TODOS los valores propios} \\
+\text{Fracción perdida} &= \frac{\text{suma de los valores propios descartados}}{\text{suma de todos los valores propios}}
 \end{aligned}
 ```
 
 La razón de varianza explicada de cada componente es:
 
 ```math
-\text{explained\_ratio}_k = \frac{\text{eigenvalue}_k}{\sum \text{all eigenvalues}}
+\text{razón\_explicada}_k = \frac{\text{valor propio}_k}{\sum \text{todos los valores propios}}
 ```
 
 Graficar la varianza explicada acumulada frente al número de componentes te da la curva del "codo". El número correcto de componentes es donde:

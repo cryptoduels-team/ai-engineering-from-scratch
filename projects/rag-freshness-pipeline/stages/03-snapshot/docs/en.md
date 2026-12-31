@@ -1,27 +1,27 @@
-# Persist an index with atomic replacement
+# Guarda el índice mediante una sustitución atómica
 
-**Stage 3 of 4.** Python. Plan about 2 hours.
+**Etapa 3 de 4.** Python. Calcula unas 2 horas.
 
-Write the complete next snapshot beside the destination, flush it, then replace the destination atomically. A version precondition rejects stale writers. The persistent sibling lock uses POSIX flock to serialize local writer processes around the version check and replacement. Atomic replacement protects readers from partial files, not from every distributed race.
+Escribe la siguiente instantánea completa junto al destino, vacíala a disco y después reemplaza el destino de forma atómica. Una precondición de versión rechaza a los escritores obsoletos. El bloqueo hermano persistente usa POSIX flock para serializar los procesos escritores locales alrededor de la comprobación de versión y el reemplazo. El reemplazo atómico protege a los lectores de archivos parciales, no de toda carrera distribuida.
 
 ```figure
 pj-rag-freshness-pipeline-3
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def read_snapshot(path):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://docs.python.org/3/library/os.html#os.replace).
+Referencia principal: [Reference 1](https://docs.python.org/3/library/os.html#os.replace).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 2](../../02-changes/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 2](../../02-changes/docs/en.md).
 
-Two ingestion processes can read version 1 simultaneously. A persistent sibling lock serializes their version checks and replacement writes. Exactly one may commit with expected_version=1; the next writer must reread.
+Dos procesos de ingesta pueden leer la versión 1 a la vez. Un bloqueo hermano persistente serializa sus comprobaciones de versión y sus escrituras de reemplazo. Solo uno puede confirmar con expected_version=1; el siguiente escritor debe releer.
 
 ```text
 writer A expects 1 -> commits version 2
@@ -29,18 +29,18 @@ writer B expects 1 -> stale index version
 index.json.lock remains as the stable lock inode
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-On POSIX, hold flock across read, compare, fsync and rename. Never unlink the lock after release: waiting processes could then lock different files.
+En POSIX, mantén flock durante la lectura, la comparación, fsync y rename. Nunca desvincules el bloqueo después de liberarlo: los procesos en espera podrían bloquear archivos distintos.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py rag-freshness-pipeline --stage 3 --path learning-artifacts/rag-freshness-pipeline
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What happens if a process exits after writing the temporary file but before rename?
+¿Qué ocurre si un proceso sale después de escribir el archivo temporal pero antes del rename?

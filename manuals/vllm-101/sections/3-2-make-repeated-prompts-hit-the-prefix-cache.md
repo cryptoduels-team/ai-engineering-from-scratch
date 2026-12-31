@@ -8,19 +8,19 @@ Cada petición repite el mismo system prompt largo. Al terminar esta sección pu
 
 ## Ve lo que ahorra la caché
 
-La caché de prefijos viene encendida por defecto en vLLM 0.31.0. Corrimos la misma carga con ella encendida y apagada en la L4 con `Qwen/Qwen3-8B`. Cada run envió 4 grupos de 16 prompts a 8 usuarios. Los prompts de un grupo compartían un system prompt de la longitud de la tabla. Cada prompt agregaba después una pregunta de 128 tokens y pedía 64 tokens de vuelta.
+La caché de prefijos viene encendida por defecto en vLLM 0.31.0. Corrimos la misma carga con ella encendida y apagada en la L4 con `Qwen/Qwen3-8B`. Cada ejecución envió 4 grupos de 16 prompts a 8 usuarios. Los prompts de un grupo compartían un system prompt de la longitud de la tabla. Cada prompt agregaba después una pregunta de 128 tokens y pedía 64 tokens de vuelta.
 
-| Shared prompt tokens, L4 full-clock session | Median TTFT, cache on | Median TTFT, cache off | Output tok/s, on / off |
+| Tokens del prompt compartido, sesión L4 a clock completo | TTFT mediano, caché encendida | TTFT mediano, caché apagada | Salida tok/s, encendida / apagada |
 |---|---|---|---|
-| none | 408 ms | 392 ms | 113.8 / 113.6 |
+| ninguno | 408 ms | 392 ms | 113.8 / 113.6 |
 | 256 | 488 ms | 753 ms | 111.5 / 99.1 |
 | 1,024 | 396 ms | 1,213 ms | 106.0 / 70.9 |
 | 2,048 | 410 ms | 2,550 ms | 100.2 / 46.6 |
 | 4,096 | 375 ms | 13,353 ms | 86.8 / 19.6 |
 
-With the cache on, the first token took about 400 ms at every prefix length. With the cache off, the first token grew with the shared part, because every request computed the whole prompt again.
+Con la caché encendida, el primer token tomó unos 400 ms en cada longitud de prefijo. Con la caché apagada, el primer token creció con la parte compartida, porque cada petición computaba todo el prompt de nuevo.
 
-Read the last two rows with care. Without the cache, the GPU throttled. The median clock fell to 1,035 MHz at 2,048 tokens and to 675 MHz at 4,096 tokens. The cleanest comparison is the 1,024-token row, where both runs held 1,410 MHz or more. There the cache cut the first token about 3 times and gave 50 percent more output. The runs with the cache on were on 2026-10-17 and 2026-10-18, and the runs with it off on 2026-10-21.
+Lee las últimas dos filas con cuidado. Sin la caché, la GPU hizo throttle. El reloj mediano cayó a 1,035 MHz con 2,048 tokens y a 675 MHz con 4,096 tokens. La comparación más limpia es la fila de 1,024 tokens, donde ambas ejecuciones mantuvieron 1,410 MHz o más. Allí la caché recortó el primer token unas 3 veces y dio 50 por ciento más salida. Las ejecuciones con la caché encendida fueron el 2026-10-17 y 2026-10-18, y las ejecuciones con ella apagada el 2026-10-21.
 
 El log del servidor reporta la tasa de aciertos cada pocos segundos:
 
@@ -78,7 +78,7 @@ Los hits divididos entre las queries es tu tasa de aciertos. Para un prompt, env
 Si la tasa de aciertos es baja, la causa es casi siempre el orden del prompt. Un pool lleno es la siguiente causa, porque la caché conserva los bloques viejos solo hasta que una petición activa necesita la memoria.
 
 ```takeaways
-- En nuestra L4, la caché de prefijos por defecto mantuvo el primer token cerca de 400 ms en cada longitud de prefijo.
+- En nuestra L4, la caché de prefijos por defecto mantuvo el primer token cerca de 400 ms. Fue en cada longitud de prefijo.
 - Pon la parte compartida del prompt primero y la parte que cambia al final.
 - Usa cache_salt para mantener separados a los inquilinos.
 - Prueba el acierto con los contadores de la caché de prefijos, no con una suposición.

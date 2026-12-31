@@ -1,16 +1,16 @@
-# Comunicación con partes interesadas, ADRs y propiedad del ciclo de vida
+# Comunicación con las partes interesadas, registros de decisiones (ADR) y responsabilidades
 
 > Una arquitectura no está entregada cuando el diagrama termina. Está entregada cuando el siguiente dueño puede operar la decisión.
 
 **Tipo:** Reference
 **Lenguajes:** Python
-**Prerrequisitos:** [Descubrimiento de negocio, requisitos y SLAs](../../22-business-discovery-requirements-and-slas/), [Gobernanza empresarial, cumplimiento y revisión humana](../../27-enterprise-governance-compliance-and-hitl/); Fase 17, lección 23
+**Prerrequisitos:** [Análisis de necesidades del negocio, requisitos y acuerdos de nivel de servicio](../../22-business-discovery-requirements-and-slas/), [Gobernanza empresarial, cumplimiento y revisión humana](../../27-enterprise-governance-compliance-and-hitl/); Fase 17, lección 23
 **Tiempo:** ~135 minutos
 
 ## Objetivos de aprendizaje
 
 - Comunicar una arquitectura a niveles ejecutivo, de producto, de ingeniería y de control
-- Escribir registros de decisión que preserven los tradeoffs y las condiciones de reversión
+- Escribir registros de decisión que preserven las disyuntivas y las condiciones de reversión
 - Convertir un diseño en guía de implementación, puertas de despliegue y propiedad nombrada
 - Definir aceptación del traspaso y preparación operativa
 - Ejecutar la gestión de feedback y cambios a lo largo del ciclo de vida del sistema
@@ -46,7 +46,7 @@ Distintas partes interesadas necesitan distintas decisiones, no distintas verdad
 | Ingeniería | ¿Qué se debe construir y cómo se comportan las fronteras? | componentes, contratos, identidad, errores, versiones, pruebas |
 | Seguridad y privacidad | ¿Dónde cruzan fronteras los datos y la autoridad? | mapa de datos, modelo de amenazas, controles, retención, evidencia |
 | Dueño del dominio | ¿La salida es válida para la tarea real? | casos de evaluación, fuentes, política, escalación, propiedad del cambio |
-| SRE y soporte | ¿Cómo se detecta, limita y recupera el fallo? | telemetría, alertas, runbooks, rollback, dependencias |
+| SRE y soporte | ¿Cómo se detecta, limita y recupera el fallo? | telemetría, alertas, manuales de operación, rollback, dependencias |
 
 No simplifiques eliminando la decisión. Traduce la misma decisión a la evidencia que
 cada audiencia usa.
@@ -71,12 +71,12 @@ Dales la lógica primero.
 
 ```mermaid
 flowchart LR
-    D["Discovery\noutcome and constraints"] --> A["Architecture\noptions and decision"]
-    A --> B["Build\ncontracts and tests"]
-    B --> V["Validate\noffline evidence"]
-    V --> P["Pilot\nguarded production evidence"]
-    P --> O["Operate\nSLOs and incidents"]
-    O --> I["Iterate\nfeedback and change review"]
+    D["Análisis inicial\nresultado y restricciones"] --> A["Arquitectura\nopciones y decisión"]
+    A --> B["Construcción\ncontratos y pruebas"]
+    B --> V["Validación\nevidencia sin conexión"]
+    V --> P["Piloto\nevidencia de producción con controles"]
+    P --> O["Operación\nobjetivos de servicio e incidentes"]
+    O --> I["Iteración\ncomentarios y revisión de cambios"]
     I --> D
 ```
 
@@ -160,7 +160,7 @@ Criterios de aceptación:
 - arquitectura y ADRs al día
 - dependencias y accesos aprovisionados
 - dashboards y alertas activos
-- runbooks ensayados con simulacros de fallo
+- manuales de operación ensayados con simulacros de fallo
 - suite de evaluación ejecutable y líneas base almacenadas
 - rollback probado
 - retención y eliminación de datos verificadas
@@ -193,11 +193,11 @@ Durante un incidente, separa el hecho confirmado, el impacto actual, la mitigaci
 desconocido.
 
 ```text
-Impact: Which users, tasks, or records may be affected?
-Evidence: What telemetry or evaluation confirms it?
-Containment: What capability is disabled or routed safely?
-Recovery: What must pass before restoration?
-Follow-up: Which control, owner, or assumption changes?
+Impacto: ¿qué usuarios, tareas o registros podrían verse afectados?
+Evidencia: ¿qué datos de telemetría o evaluación lo confirman?
+Contención: ¿qué capacidad se desactiva o se redirige por una vía segura?
+Recuperación: ¿qué comprobaciones deben superarse antes de restablecer el servicio?
+Seguimiento: ¿qué control, responsable o supuesto cambia?
 ```
 
 No especules sobre la intención del modelo. Describe el comportamiento observable del
@@ -212,7 +212,7 @@ Cada resultado de producción debería ser trazable a:
 - evidencia de prueba y aprobación
 - despliegue y traza de runtime
 - revisión humana o anulación
-- resultado downstream
+- resultado aguas abajo
 - solicitud de cambio si la evidencia revela un problema
 
 Esta cadena soporta depuración, gobernanza e iteración racional.
@@ -273,19 +273,19 @@ condiciones de reversión.
 ### 3. Índice de contratos de ingeniería
 
 ```markdown
-| Boundary | Contract | Owner | Version rule | Failure rule | Test |
+| Límite | Contrato | Responsable | Regla de versiones | Regla ante fallos | Prueba |
 |----------|----------|-------|--------------|--------------|------|
 ```
 
-### 4. Checklist de preparación operativa
+### 4. Lista de comprobación de preparación operativa
 
-Incluye dashboards, alertas, runbooks, accesos, evaluación, rollback, dependencias,
+Incluye dashboards, alertas, manuales de operación, accesos, evaluación, rollback, dependencias,
 capacidad de revisión y comunicación de incidentes.
 
 ### 5. Mapa de propiedad y cambios
 
 ```markdown
-| Decision or asset | Operating owner | Change approver | Evidence | Review trigger |
+| Decisión o activo | Responsable de operación | Responsable de aprobar cambios | Evidencia | Cuándo revisar |
 |-------------------|-----------------|-----------------|----------|----------------|
 ```
 
@@ -317,7 +317,7 @@ aceptado e incidentes. Decide expandir, revisar, restringir o detener.
 
 ## Patrones de decisión para el examen
 
-Cuando un escenario pregunta cómo comunicar tradeoffs, enuncia consecuencia de negocio,
+Cuando un escenario pregunta cómo comunicar disyuntivas, enuncia consecuencia de negocio,
 evidencia técnica, alternativas rechazadas y riesgo residual en un lenguaje adecuado a
 la audiencia.
 
@@ -330,7 +330,7 @@ Prefiere respuestas que:
 - exijan preparación operativa y aceptación del traspaso
 - conecten el feedback con decisiones de cambio versionadas
 
-Evita respuestas que entreguen un diagrama sin SLOs, runbooks, evaluadores, propiedad ni
+Evita respuestas que entreguen un diagrama sin SLOs, manuales de operación, evaluadores, propiedad ni
 rollback.
 
 ## Trampas comunes
@@ -379,7 +379,7 @@ manejo empeoran. Mide el resultado.
 ## Lecturas adicionales
 
 - [Documentación de la plataforma Claude](https://platform.claude.com/docs/en/home) para las fronteras de implementación actuales
-- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) para explicar elecciones de flujo y de agentes
+- [Construir agentes eficaces](https://www.anthropic.com/research/building-effective-agents) para explicar elecciones de flujo y de agentes
 - Fase 17, lección 23 para prácticas de SRE
 - Fase 14, lección 40 para traspasos técnicos estructurados
 - Fase 17, lección 24 para respuesta a incidentes y recuperación operativa

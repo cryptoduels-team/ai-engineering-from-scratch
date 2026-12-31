@@ -2,10 +2,10 @@
 
 > Tu modelo de 124M entrenó en una sola GPU. Ahora prueba con 7 mil millones de parámetros. El modelo no cabe en memoria. Los datos toman semanas en una sola máquina. A gran escala, el entrenamiento distribuido no es opcional. Es el único camino posible.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 10, Lección 04 (Pre-entrenamiento de un Mini GPT)
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 10, Lección 04 (Pre-entrenamiento de un Mini GPT)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de Aprendizaje
 
@@ -49,7 +49,7 @@ Una sola H100 tiene 80GB. Llama 3 405B necesita al menos 61 H100 para contener l
 
 La estrategia distribuida más simple. Copia el modelo completo a N GPUs. Divide cada batch de entrenamiento en N partes iguales. Cada GPU ejecuta un pase hacia adelante y uno hacia atrás sobre su shard de los datos. Después del pase hacia atrás, promedia los gradientes entre todas las GPUs. Cada GPU actualiza su copia de los pesos con los mismos gradientes promediados, manteniendo todas las copias sincronizadas.
 
-**Lo bueno:** Escalado lineal del throughput. N GPUs procesan N veces más datos por paso. La comunicación se limita al promedio de gradientes, que se solapa con el cómputo.
+**Lo bueno:** Escalado lineal del rendimiento. N GPUs procesan N veces más datos por paso. La comunicación se limita al promedio de gradientes, que se solapa con el cómputo.
 
 **Lo malo:** Cada GPU guarda una copia completa del modelo, los estados del optimizador y los gradientes. Para un modelo de 70B, cada GPU necesita 840GB. El paralelismo de datos no reduce en nada la memoria por GPU. Solo reduce el tiempo de entrenamiento.
 
@@ -57,17 +57,17 @@ La estrategia distribuida más simple. Copia el modelo completo a N GPUs. Divide
 
 ```mermaid
 graph TD
-    subgraph DataParallel["Data Parallelism (N=4 GPUs)"]
-        B["Full Batch\n(1024 samples)"] --> S["Split"]
-        S --> G1["GPU 1\nFull Model Copy\n256 samples"]
-        S --> G2["GPU 2\nFull Model Copy\n256 samples"]
-        S --> G3["GPU 3\nFull Model Copy\n256 samples"]
-        S --> G4["GPU 4\nFull Model Copy\n256 samples"]
-        G1 --> AR["AllReduce\nAverage Gradients"]
+    subgraph DataParallel["Paralelismo de datos (N=4 GPUs)"]
+        B["Lote completo\n(1024 muestras)"] --> S["Dividir"]
+        S --> G1["GPU 1\nCopia completa del modelo\n256 muestras"]
+        S --> G2["GPU 2\nCopia completa del modelo\n256 muestras"]
+        S --> G3["GPU 3\nCopia completa del modelo\n256 muestras"]
+        S --> G4["GPU 4\nCopia completa del modelo\n256 muestras"]
+        G1 --> AR["AllReduce\nPromediar gradientes"]
         G2 --> AR
         G3 --> AR
         G4 --> AR
-        AR --> U["Update\n(identical on all GPUs)"]
+        AR --> U["Actualización\n(idéntica en todas las GPUs)"]
     end
 
     style B fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -124,24 +124,24 @@ El costo de comunicación es mayor que el del paralelismo de datos vanilla debid
 graph TD
     subgraph FSDP["FSDP: Fully Sharded Data Parallel (4 GPUs)"]
         direction TB
-        S["Model: 4 layers, sharded"]
+        S["Modelo: 4 capas, con sharding"]
 
         subgraph GPU1["GPU 1"]
-            G1S["Shard: 1/4 params\n1/4 optimizer\n1/4 gradients"]
+            G1S["Shard: 1/4 de parámetros\n1/4 del optimizador\n1/4 de gradientes"]
         end
         subgraph GPU2["GPU 2"]
-            G2S["Shard: 1/4 params\n1/4 optimizer\n1/4 gradients"]
+            G2S["Shard: 1/4 de parámetros\n1/4 del optimizador\n1/4 de gradientes"]
         end
         subgraph GPU3["GPU 3"]
-            G3S["Shard: 1/4 params\n1/4 optimizer\n1/4 gradients"]
+            G3S["Shard: 1/4 de parámetros\n1/4 del optimizador\n1/4 de gradientes"]
         end
         subgraph GPU4["GPU 4"]
-            G4S["Shard: 1/4 params\n1/4 optimizer\n1/4 gradients"]
+            G4S["Shard: 1/4 de parámetros\n1/4 del optimizador\n1/4 de gradientes"]
         end
 
-        AG["All-Gather\n(reconstruct full params\nbefore each layer)"]
-        FW["Forward Pass\n(full params temporarily)"]
-        RS["Reduce-Scatter\n(distribute gradient shards\nafter backward)"]
+        AG["All-Gather\n(reunir los parámetros completos\nantes de cada capa)"]
+        FW["Pase hacia adelante\n(parámetros completos temporalmente)"]
+        RS["Reduce-Scatter\n(distribuir los shards de gradientes\ntras el pase hacia atrás)"]
 
         S --> GPU1
         S --> GPU2
@@ -218,20 +218,20 @@ DeepSeek V3 tomó un enfoque distinto. Su arquitectura Mixture of Experts activa
 
 ```mermaid
 graph TD
-    subgraph ThreeD["3D Parallelism (Llama 3 405B)"]
+    subgraph ThreeD["Paralelismo 3D (Llama 3 405B)"]
         direction TB
-        subgraph DP["Data Parallel (128-way)\nSplit batch across 128 groups"]
-            subgraph PP["Pipeline Parallel (16-way)\nSplit layers across 16 stages"]
-                subgraph TP["Tensor Parallel (8-way)\nSplit each layer across 8 GPUs"]
-                    G1["GPU 1\nSlice of layers 1-N"]
-                    G2["GPU 2\nSlice of layers 1-N"]
-                    G8["GPU 8\nSlice of layers 1-N"]
+        subgraph DP["Paralelismo de datos (128 vías) · divide el lote en 128 grupos"]
+            subgraph PP["Paralelismo de pipeline (16 vías) · capas en 16 etapas"]
+                subgraph TP["Paralelismo de tensores (8 vías) · capa en 8 GPUs"]
+                    G1["GPU 1\nShard de las capas 1-N"]
+                    G2["GPU 2\nShard de las capas 1-N"]
+                    G8["GPU 8\nShard de las capas 1-N"]
                 end
             end
         end
     end
 
-    N1["Total: 8 x 16 x 128 = 16,384 GPUs"]
+    N1["Total: 8 x 16 x 128 = 16.384 GPUs"]
 
     style G1 fill:#1a1a2e,stroke:#0f3460,color:#fff
     style G2 fill:#1a1a2e,stroke:#0f3460,color:#fff
@@ -533,7 +533,7 @@ def run_all_demos():
 
 ## Publícalo
 
-Esta lección produce `outputs/prompt-distributed-training-planner.md` -- un prompt que recibe un tamaño de modelo y el hardware disponible, y luego produce un plan completo de entrenamiento distribuido: estrategia de paralelismo, presupuesto de memoria, sobrecarga de comunicación y throughput esperado.
+Esta lección produce `outputs/prompt-distributed-training-planner.md` -- un prompt que recibe un tamaño de modelo y el hardware disponible, y luego produce un plan completo de entrenamiento distribuido: estrategia de paralelismo, presupuesto de memoria, sobrecarga de comunicación y rendimiento esperado.
 
 ## Ejercicios
 

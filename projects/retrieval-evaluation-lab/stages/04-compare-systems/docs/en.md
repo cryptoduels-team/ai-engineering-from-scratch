@@ -1,22 +1,22 @@
-# Compare systems query by query
+# Compara sistemas consulta por consulta
 
-**Stage 4 of 4.** Python. Plan about 2 hours.
+**Etapa 4 de 4.** Python. Calcula unas 2 horas.
 
-Macro averaging gives each query equal weight, preventing a query with hundreds of judgments from dominating the benchmark. Retain per-query metrics alongside the mean so regressions remain visible.
+El promedio macro da a cada consulta el mismo peso, y evita que una consulta con cientos de juicios domine el benchmark. Conserva las métricas por consulta junto a la media para que las regresiones sigan visibles.
 
-Require all judged queries to appear in every system, including an explicit empty ranking when retrieval fails. Silently dropping hard queries would improve the average without improving retrieval.
+Exige que todas las consultas juzgadas aparezcan en cada sistema, incluida una lista ordenada explícitamente vacía cuando la recuperación falla. Descartar en silencio las consultas difíciles mejoraría el promedio sin mejorar la recuperación.
 
 ```figure
 pj-retrieval-evaluation-lab-4
 ```
 
-Primary reference: [Primary technical reference](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html).
+Referencia principal: [Referencia técnica principal](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Complete [stage 3](../../03-rank-sensitive-metrics/docs/en.md) first.
+Antes de codificar, revisa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md). Completa primero la [etapa 3](../../03-rank-sensitive-metrics/docs/en.md).
 
-The supplied three-query fixture improves release and café retrieval while making restore retrieval worse. Sort query-level deltas so the lost recovery evidence appears before the aggregate.
+El fixture de tres consultas suministrado mejora la recuperación de release y café, pero empeora la de restore. Ordena los deltas por consulta para que la evidencia de recuperación perdida aparezca antes que el agregado.
 
 ```text
 release: improved
@@ -25,24 +25,24 @@ restore: regressed
 --fail-on-regression -> exit 1
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Align systems on the judgment query ids. Save before/after ranked ids with each delta; a number alone does not identify the moved source.
+Alinea los sistemas por los identificadores de consulta de los juicios. Guarda los identificadores de la lista ordenada antes y después con cada delta; un número solo no identifica la fuente que se movió.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py retrieval-evaluation-lab --stage 4 --path learning-artifacts/retrieval-evaluation-lab
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando las etapas acumulativas pasen, ejecuta tu artefacto sobre la entrada de muestra original desde la raíz del repositorio:
 
 ```bash
 python3 learning-artifacts/retrieval-evaluation-lab/cli.py projects/retrieval-evaluation-lab/examples/baseline.json projects/retrieval-evaluation-lab/examples/candidate.json projects/retrieval-evaluation-lab/examples/judgments.json --out retrieval-diff.json
 ```
 
-Metrics apply to supplied labels. Unjudged documents receive zero gain and remain counted as unjudged. Use --fail-on-regression to return exit 1 for any query with lower NDCG.
+Las métricas se aplican a las etiquetas suministradas. Los documentos no juzgados reciben ganancia cero y siguen contados como no juzgados. Usa --fail-on-regression para devolver la salida 1 en cualquier consulta con NDCG más bajo.
 
-## Investigate next
+## Qué investigar a continuación
 
-Which query deserves review first if average NDCG rises?
+¿Qué consulta merece revisión primero si el NDCG medio sube?

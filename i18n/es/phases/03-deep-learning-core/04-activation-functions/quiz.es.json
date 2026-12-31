@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Por qué no puedes construir una red profunda útil usando solo capas lineales (sin funciones de activación)?",
+      "options": [
+        "Apilar capas lineales colapsa en una única transformación lineal, por lo que no se obtiene ningún beneficio de la profundidad",
+        "Las capas lineales son demasiado lentas",
+        "Las capas lineales no pueden manejar datos en lotes",
+        "Las capas lineales no tienen sesgos"
+      ],
+      "correct": 0,
+      "explanation": "y = W2(W1*x + b1) + b2 se simplifica a y = Ax + c. No importa cuántas capas lineales apiles, el resultado es equivalente a una sola capa lineal. Las funciones de activación rompen esta composición.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es el rango de salida de la función de activación ReLU?",
+      "options": [
+        "(-infinito, infinito)",
+        "[0, infinito)",
+        "(0, 1)",
+        "(-1, 1)"
+      ],
+      "correct": 1,
+      "explanation": "ReLU(x) = max(0, x). Produce 0 para todas las entradas negativas y deja pasar las entradas positivas sin cambios, lo que da un rango de [0, infinito).",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es el problema de la 'neurona muerta' en las redes ReLU?",
+      "options": [
+        "Neuronas con sesgo cero",
+        "Neuronas que calculan demasiado lento",
+        "Neuronas cuya entrada es permanentemente negativa, produciendo salida cero y gradiente cero para siempre",
+        "Neuronas que producen valores NaN"
+      ],
+      "correct": 2,
+      "explanation": "Si la entrada ponderada de una neurona ReLU es siempre negativa (debido a una mala inicialización o un sesgo negativo grande), produce 0 con gradiente 0. Nunca puede recuperarse porque un gradiente cero significa una actualización cero.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué función de activación es la predeterminada para las capas ocultas en transformers modernos como GPT y BERT?",
+      "options": [
+        "Sigmoide",
+        "Tanh",
+        "GELU",
+        "ReLU"
+      ],
+      "correct": 2,
+      "explanation": "GELU (Gaussian Error Linear Unit) es la activación predeterminada en los transformers. Proporciona un flujo de gradiente suave, evita las neuronas muertas y se ha demostrado que supera a ReLU en los modelos de lenguaje.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué se usa softmax solo en la capa de salida y nunca en las capas ocultas?",
+      "options": [
+        "Solo funciona con dos clases",
+        "Provoca gradientes explosivos",
+        "Convierte un vector en una distribución de probabilidad (los valores suman 1), lo cual es necesario para la salida de clasificación pero no para las representaciones intermedias",
+        "Es demasiado lento para las capas ocultas"
+      ],
+      "correct": 2,
+      "explanation": "Softmax normaliza un vector para que todos los valores estén en (0,1) y sumen 1, creando una distribución de probabilidad. Las capas ocultas necesitan preservar y transformar la información, no comprimirla en probabilidades.",
+      "stage": "post"
+    }
+  ]
+}

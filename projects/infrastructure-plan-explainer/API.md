@@ -1,6 +1,6 @@
-# Public API
+# API pública
 
-All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated otherwise. CLI failures exit nonzero; source inputs are preserved.
+Todas las funciones viven en `main.py`. Las entradas inválidas lanzan `ValueError` salvo que se indique otra cosa. Los fallos de la CLI salen con código distinto de cero; las entradas fuente se conservan.
 
 ### `load_plan`
 
@@ -8,7 +8,7 @@ All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated
 def load_plan(document):
 ```
 
-Validate Terraform JSON format major 1 and return sanitized {format_version,resources,configuration}. Resource IDs combine address and optional deposed key. Keep masked before/after and actions only; omit variables, prior state and all other potentially secret raw fields.
+Valida el formato Terraform JSON versión mayor 1 y devuelve {format_version,resources,configuration} saneado. Los ID de recurso combinan la dirección y la clave deposed opcional. Conserva solo before/after enmascarados y las acciones; omite variables, estado previo y todos los demás campos crudos potencialmente secretos.
 
 ### `classify`
 
@@ -16,7 +16,7 @@ Validate Terraform JSON format major 1 and return sanitized {format_version,reso
 def classify(actions):
 ```
 
-Return create,update,delete,replace,read,no-op or forget for supported exact action sequences. Both create/delete orders are replacements. Unknown sequences raise ValueError.
+Devuelve create, update, delete, replace, read, no-op o forget para las secuencias de acción exactas admitidas. Ambos órdenes create/delete son reemplazos. Las secuencias desconocidas lanzan ValueError.
 
 ### `impact_graph`
 
@@ -24,7 +24,7 @@ Return create,update,delete,replace,read,no-op or forget for supported exact act
 def impact_graph(plan):
 ```
 
-Return {nodes,edges,unresolved}. Node is {id,address,action}; edge {from,to,reference} means from depends on to. Resolve expression references and depends_on by longest resource-address prefix, including static references to counted instances. Retain unresolved resource references; ignore var/local/path/count/each/terraform roots.
+Devuelve {nodes,edges,unresolved}. Un nodo es {id,address,action}; una arista {from,to,reference} significa que from depende de to. Resuelve referencias de expresión y depends_on por el prefijo de dirección de recurso más largo, incluidas las referencias estáticas a instancias contadas. Conserva las referencias de recurso sin resolver; ignora las raíces var/local/path/count/each/terraform.
 
 ### `explain`
 
@@ -32,8 +32,8 @@ Return {nodes,edges,unresolved}. Node is {id,address,action}; edge {from,to,refe
 def explain(plan):
 ```
 
-Return schema_version=1 {graph,resources,markdown}. Markdown lists exact addresses with stable local anchors and escaped code data. Graph edges are declared dependencies, not a prediction of provider execution order or transitive downtime.
+Devuelve schema_version=1 {graph,resources,markdown}. Markdown lista direcciones exactas con anclas locales estables y datos de código escapados. Las aristas del grafo son dependencias declaradas, no una predicción del orden de ejecución del proveedor ni de la indisponibilidad transitiva.
 
-## Files and integration
+## Archivos e integración
 
-Pass saved Terraform JSON directly: terraform show -json saved.plan > input.json, then python3 cli.py input.json --output review. Outputs change-brief.md, resource-impact.json, review.html. The downstream consumer loads resource-impact.json and follows graph.edges from/to into resources by id. No Terraform binary or provider credentials are needed to explain an existing JSON file.
+Pasa el Terraform JSON guardado directamente: terraform show -json saved.plan > input.json, luego python3 cli.py input.json --output review. Salidas: change-brief.md, resource-impact.json, review.html. El consumidor posterior carga resource-impact.json y sigue graph.edges de from/to hacia resources por id. No se necesita el binario de Terraform ni credenciales de proveedor para explicar un archivo JSON existente.

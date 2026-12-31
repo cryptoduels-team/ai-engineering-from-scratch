@@ -1,15 +1,15 @@
-# Log Volume Reduction Lab
+# Laboratorio de reducción de volumen de registros
 
-Help an engineer build compact log context for an assistant. Learn bounded template grouping, counts and representative examples, then compare uniform and rarity-aware sampling on authored failure fixtures. Export compressed JSONL and a coverage report showing which important events were lost.
+Ayuda a un ingeniero a construir un contexto de registros compacto para un asistente. Aprende la agrupación acotada de plantillas, los conteos y los ejemplos representativos, y después compara el muestreo uniforme y el muestreo consciente de rareza sobre fixtures de fallo creados para este proyecto. Exporta JSONL comprimido y un informe de cobertura que muestra qué eventos importantes se perdieron.
 
-Standard libraries only. Four stages, approximately eight hours. Rust, Python implementations are exercised by the grader.
+Solo la biblioteca estándar. Cuatro etapas, unas ocho horas. Las implementaciones en Rust y Python son ejercitadas por el calificador.
 
-## Build it
+## Constrúyelo
 
-1. [Parse and bound log records](stages/01-parse-bounded-logs/docs/en.md)
-2. [Group repeated templates with source locators](stages/02-group-templates/docs/en.md)
-3. [Compare sampling policies on rare events](stages/03-compare-samplers/docs/en.md)
-4. [Export compact context and coverage](stages/04-export-coverage/docs/en.md)
+1. [Analiza y acota los registros de log](stages/01-parse-bounded-logs/docs/en.md)
+2. [Agrupa plantillas repetidas con localizadores de origen](stages/02-group-templates/docs/en.md)
+3. [Compara políticas de muestreo en eventos raros](stages/03-compare-samplers/docs/en.md)
+4. [Exporta contexto compacto y cobertura](stages/04-export-coverage/docs/en.md)
 
 ```bash
 python3 scripts/project_test.py log-volume-reduction-lab --init /tmp/log-volume-reduction-lab-work
@@ -17,9 +17,9 @@ python3 scripts/project_test.py log-volume-reduction-lab --stage 1 --path /tmp/l
 python3 scripts/project_test.py log-volume-reduction-lab --all --solution --strict
 ```
 
-The fresh starter fails until you implement it. Reference-solution runs never grant learner completion certificates.
+El espacio de trabajo nuevo falla hasta que lo implementes. Las ejecuciones de la solución de referencia nunca otorgan certificados de finalización al aprendiz.
 
-## Run your own logs
+## Ejecuta tus propios registros
 
 ```bash
 cd projects/log-volume-reduction-lab/solution
@@ -29,16 +29,16 @@ python3 main.py fixtures/burst.log /tmp/context.jsonl --out /tmp/coverage.json
 python3 demo.py
 ```
 
-Input is UTF-8 `LEVEL<TAB>message`, one record per line. The Rust tool replaces maximal ASCII digit runs with `#`, groups by severity plus template and retains representative groups under a sample-record budget. It writes schema-version-1 JSONL containing total source counts and first/last line locators. The Python consumer independently checks group identity and counts against the original source, then reports rare-template coverage (frequency at most 2 by default).
+La entrada es UTF-8 `LEVEL<TAB>message`, un registro por línea. La herramienta en Rust reemplaza las secuencias máximas de dígitos ASCII por `#`, agrupa por severidad más plantilla y conserva grupos representativos bajo un presupuesto de registros de muestra. Escribe JSONL de versión de esquema 1 con los conteos totales de origen y los localizadores de primera y última línea. El consumidor en Python comprueba de forma independiente la identidad de los grupos y los conteos contra la fuente original, y después informa la cobertura de plantillas raras (frecuencia de como máximo 2 por defecto).
 
-The authored 200-line fixture has one disk-full event at line 138. Uniform sampling with budget 8 misses it; rarity retains it. Normalization can merge unrelated messages, and ranges are not full source identity lists. This tool neither redacts sensitive log text nor proves preservation of every causal clue. Pre-redact inputs before sending context to an assistant. The bounded core accepts one MiB, 10,000 lines and 4096 bytes per line.
+El fixture creado de 200 líneas tiene un evento de disco lleno en la línea 138. El muestreo uniforme con presupuesto 8 lo pasa por alto; la rareza lo conserva. La normalización puede fusionar mensajes no relacionados y los rangos no son listas completas de identidad de origen. Esta herramienta no redacta texto sensible de registros ni prueba la preservación de cada pista causal. Redacta previamente las entradas antes de enviar contexto a un asistente. El núcleo acotado acepta un MiB, 10.000 líneas y 4096 bytes por línea.
 
-The demo compiles and executes the actual Rust implementation and feeds both resulting JSONL files into the Python coverage implementation. [Rust strings](https://doc.rust-lang.org/std/string/struct.String.html) document UTF-8 behavior.
+La demostración compila y ejecuta la implementación real en Rust y alimenta ambos archivos JSONL resultantes en la implementación de cobertura en Python. [Cadenas de Rust](https://doc.rust-lang.org/std/string/struct.String.html) documentan el comportamiento UTF-8.
 
-## Completion evidence
+## Evidencia de finalización
 
 ```bash
 python3 scripts/project_test.py log-volume-reduction-lab --all --path /tmp/log-volume-reduction-lab-work --strict --report /tmp/log-volume-reduction-lab-result.json
 ```
 
-Local reports are unsigned, self-reported evidence. The editable figures calculate illustrative values; the CLI runs the actual implementation.
+Los informes locales son evidencia autoinformada sin firma. Las figuras editables calculan valores ilustrativos; la CLI ejecuta la implementación real.

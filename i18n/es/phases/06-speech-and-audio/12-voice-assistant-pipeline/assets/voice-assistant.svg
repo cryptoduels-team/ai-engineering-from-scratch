@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 480" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+    </marker>
+    <style>
+      .box { fill: #faf6ef; stroke: #1a1a1a; stroke-width: 1.5; }
+      .hot { fill: #fff1d6; stroke: #c0392b; stroke-width: 1.5; }
+      .label { font-size: 12px; font-weight: 700; fill: #1a1a1a; }
+      .content { font-size: 11px; fill: #333; font-family: 'Menlo', monospace; }
+      .caption { font-size: 10px; fill: #555; font-style: italic; }
+      .title { font-size: 15px; font-weight: 700; fill: #1a1a1a; }
+    </style>
+  </defs>
+
+  <text x="440" y="26" text-anchor="middle" class="title">pipeline del asistente de voz — 7 componentes, 1 turno</text>
+
+  <rect x="20" y="55" width="100" height="90" class="box"/>
+  <text x="70" y="78" text-anchor="middle" class="label">1. micrófono</text>
+  <text x="70" y="96" text-anchor="middle" class="content">16 kHz mono</text>
+  <text x="70" y="114" text-anchor="middle" class="content">trozos de 20 ms</text>
+
+  <line x1="122" y1="100" x2="140" y2="100" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="142" y="55" width="100" height="90" class="hot"/>
+  <text x="192" y="78" text-anchor="middle" class="label">2. VAD</text>
+  <text x="192" y="96" text-anchor="middle" class="content">Silero</text>
+  <text x="192" y="114" text-anchor="middle" class="content">+ pre-roll</text>
+
+  <line x1="244" y1="100" x2="262" y2="100" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="264" y="55" width="100" height="90" class="box"/>
+  <text x="314" y="78" text-anchor="middle" class="label">3. STT</text>
+  <text x="314" y="96" text-anchor="middle" class="content" textLength="92" lengthAdjust="spacingAndGlyphs">Whisper/Parakeet</text>
+  <text x="314" y="114" text-anchor="middle" class="content">en directo</text>
+
+  <line x1="366" y1="100" x2="384" y2="100" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="386" y="55" width="130" height="90" class="box"/>
+  <text x="451" y="78" text-anchor="middle" class="label">4. LLM y funciones</text>
+  <text x="451" y="96" text-anchor="middle" class="content">GPT-4o / Claude</text>
+  <text x="451" y="114" text-anchor="middle" class="content">flujo + uso de JSON</text>
+
+  <line x1="518" y1="100" x2="536" y2="100" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="538" y="55" width="110" height="90" class="hot"/>
+  <text x="593" y="78" text-anchor="middle" class="label">5. TTS</text>
+  <text x="593" y="96" text-anchor="middle" class="content">Kokoro / Cartesia</text>
+  <text x="593" y="114" text-anchor="middle" class="content">desde el token 20</text>
+
+  <line x1="650" y1="100" x2="668" y2="100" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="670" y="55" width="100" height="90" class="box"/>
+  <text x="720" y="78" text-anchor="middle" class="label">6. altavoz</text>
+  <text x="720" y="96" text-anchor="middle" class="content">opus de salida</text>
+  <text x="720" y="114" text-anchor="middle" class="content">PLC activado</text>
+
+  <line x1="772" y1="100" x2="790" y2="100" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="792" y="55" width="70" height="90" class="box"/>
+  <text x="827" y="78" text-anchor="middle" class="label">7. usuario</text>
+  <text x="827" y="114" text-anchor="middle" class="content">oído</text>
+
+  <path d="M827,55 Q800,30 100,30 Q60,30 60,55" class="line" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="5,3" fill="none"/>
+  <text x="440" y="24" text-anchor="middle" class="caption" fill="#c0392b">barge-in: si el usuario habla, el VAD cancela TTS + LLM y se reinicia en (2)</text>
+
+  <rect x="20" y="175" width="840" height="130" class="box"/>
+  <text x="440" y="197" text-anchor="middle" class="label">los tres modos de fallo con los que te toparás</text>
+  <text x="50" y="225" class="content">1. primera palabra cortada — el VAD se dispara tarde; el "hey" del usuario se pierde. Mantén un búfer pre-roll de 200-400 ms.</text>
+  <text x="50" y="245" class="content">2. confusión por barge-in — el LLM sigue generando tras la interrupción. Conecta VAD → cancel-LLM.</text>
+  <text x="50" y="265" class="content">3. alucinaciones en silencio — Whisper dice "Thanks for watching" en el arranque mudo. Usa siempre la compuerta VAD.</text>
+  <text x="50" y="290" class="caption">en producción, registra cada turno + histogramas P50/P95/P99 por etapa antes de publicar.</text>
+
+  <rect x="20" y="315" width="840" height="155" class="hot"/>
+  <text x="440" y="337" text-anchor="middle" class="label">stacks de referencia en 2026 (elige por latencia objetivo + licencia)</text>
+  <text x="50" y="363" class="content">LiveKit + Deepgram + GPT-4o + Cartesia        350-500 ms   estándar de la industria</text>
+  <text x="50" y="381" class="content">Pipecat + Whisper-stream + GPT-4o + Kokoro    500-800 ms   hazlo tú, código abierto</text>
+  <text x="50" y="399" class="content">Moshi (dúplex, un solo modelo)            200-300 ms   arquitectura distinta — lección 15</text>
+  <text x="50" y="417" class="content">Vapi / Retell (gestionados)                    300-500 ms   lo más rápido de publicar</text>
+  <text x="50" y="435" class="content">whisper.cpp + llama.cpp + Kokoro-ONNX          sin conexión  edge / privacidad</text>
+  <text x="50" y="460" class="caption">añade una compuerta de palabra de activación (Porcupine) para dispositivos de consumo siempre activos; nunca registres audio crudo &gt; 30 días.</text>
+</svg>

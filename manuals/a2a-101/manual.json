@@ -65,34 +65,34 @@
   ],
   "sources": [
     {
-      "name": "Protocol definition",
-      "path": "specification/a2a.proto at v1.0.1",
-      "usedFor": "every object, field, enum value, and method; cited as proto"
+      "name": "Definición del protocolo",
+      "path": "specification/a2a.proto en v1.0.1",
+      "usedFor": "cada objeto, campo, valor de enum y método, citado como proto"
     },
     {
-      "name": "Specification",
-      "path": "docs/specification.md at v1.0.1",
-      "usedFor": "every rule, quoted exactly; cited as spec §N"
+      "name": "Especificación",
+      "path": "docs/specification.md en v1.0.1",
+      "usedFor": "cada regla, citada al pie de la letra como spec §N"
     },
     {
-      "name": "Specification on main",
-      "path": "docs/specification.md at main 679ab3a (2026-10-05)",
-      "usedFor": "rules added after v1.0.1, quoted exactly and labelled as unreleased; cited as spec-main §N"
+      "name": "Especificación en main",
+      "path": "docs/specification.md en main 679ab3a (2026-10-05)",
+      "usedFor": "las reglas añadidas después de v1.0.1, citadas al pie de la letra y marcadas como no publicadas; se citan como spec-main §N"
     },
     {
-      "name": "Project documentation (vendored)",
+      "name": "Documentación del proyecto (copiada en el repositorio)",
       "path": "research/sources/docs.md",
-      "usedFor": "quotes from the project's own pages, checked word for word"
+      "usedFor": "las citas de las páginas del propio proyecto, comprobadas palabra por palabra"
     },
     {
-      "name": "Reference SDK",
+      "name": "SDK de referencia",
       "path": "a2a-python v1.2.2",
-      "usedFor": "how a production implementation behaves where the spec is silent; cited as sdk"
+      "usedFor": "cómo se comporta una implementación de producción donde la especificación no dice nada; se cita como sdk"
     },
     {
-      "name": "Capture kit",
+      "name": "Kit de captura",
       "path": "manuals/a2a-101/capture/",
-      "usedFor": "every request, response, and stream frame shown; cited by file"
+      "usedFor": "cada petición, respuesta y frame de stream mostrado, citado por archivo"
     }
   ],
   "quoteSources": {
@@ -122,7 +122,7 @@
   "plate": {
     "figure": "plate-planner-run",
     "title": "Un planner, tres agentes remotos",
-    "caption": "El planner lee tres agent cards y delega tres tareas: una se completa de inmediato, otra tras una pregunta, y otra tras la aprobación de un operador. Los carriles van de arriba abajo en el orden del log del planner, y los ids se acortan a 8 caracteres."
+    "caption": "El planner lee tres agent cards y delega tres tareas: una se completa de inmediato, otra tras una pregunta, y otra tras aprobar un operador. Los carriles van de arriba abajo en el orden del log del planner. Los ids se acortan a 8 caracteres."
   },
   "parts": [
     {

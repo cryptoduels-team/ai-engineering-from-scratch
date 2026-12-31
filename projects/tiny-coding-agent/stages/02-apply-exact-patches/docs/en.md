@@ -1,22 +1,22 @@
-# Apply exact patches with preconditions
+# Aplica parches exactos con precondiciones
 
-**Stage 2 of 4.** Python. Plan about 2 hours.
+**Etapa 2 de 4.** Python. Planifica unas 2 horas.
 
-A patch is an assertion about the current file, not a blind instruction to overwrite it. Require the old text to appear exactly once. If the model guessed stale code or an ambiguous snippet, reject the patch and preserve the file.
+Un parche es una afirmación sobre el archivo actual, no una instrucción ciega de sobrescribirlo. Exige que el texto anterior aparezca exactamente una vez. Si el modelo adivinó código obsoleto o un fragmento ambiguo, rechaza el parche y conserva el archivo.
 
-Write the replacement to a temporary file in the same directory, preserve the target's permission bits, then atomically replace the target. This avoids leaving a half-written source file if the process fails while writing and keeps executable scripts executable.
+Escribe el reemplazo en un archivo temporal del mismo directorio, conserva los bits de permiso del destino y después reemplaza el destino de forma atómica. Así evitas dejar un archivo fuente a medio escribir si el proceso falla durante la escritura y mantienes ejecutables los scripts ejecutables.
 
 ```figure
 pj-tiny-coding-agent-2
 ```
 
-Primary reference: [Primary technical reference](https://docs.python.org/3/library/subprocess.html).
+Referencia principal: [Referencia técnica principal](https://docs.python.org/3/library/subprocess.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [The agent loop](../../../../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md). Complete [stage 1](../../01-confine-paths/docs/en.md) first.
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [El bucle del agente](../../../../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md). Completa primero la [etapa 1](../../01-confine-paths/docs/en.md).
 
-A patch states exactly what it expects to replace. The broken basket multiplies neither price nor quantity: it returns price + quantity. Replace that expression only when it appears once.
+Un parche declara exactamente qué espera reemplazar. El cesto roto no multiplica precio ni cantidad: devuelve `price + quantity`. Reemplaza esa expresión solo cuando aparezca una vez.
 
 ```text
 old: price + quantity
@@ -24,18 +24,18 @@ new: price * quantity
 occurrences=1 -> write; occurrences=0 or 2 -> reject
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Count exact matches before opening a temporary output file. Preserve file permissions when replacing the original. Capture the temporary path before writing and remove it in a `finally` block, including when writing, closing, or replacing fails. The original stays unchanged until replacement succeeds.
+Cuenta las coincidencias exactas antes de abrir un archivo temporal de salida. Conserva los permisos del archivo al reemplazar el original. Captura la ruta temporal antes de escribir y elimínala en un bloque `finally`, incluso si fallan la escritura, el cierre o el reemplazo. El original permanece intacto hasta que el reemplazo tiene éxito.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py tiny-coding-agent --stage 2 --path learning-artifacts/tiny-coding-agent
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-What should happen when another editor fixes the file after the planner proposes a patch?
+¿Qué debería pasar si otro editor corrige el archivo después de que el planificador propone un parche?

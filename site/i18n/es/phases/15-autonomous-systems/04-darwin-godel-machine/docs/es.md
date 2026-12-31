@@ -2,10 +2,10 @@
 
 > La Godel Machine de Schmidhuber de 2003 exigía una prueba formal de que cualquier auto-modificación era beneficiosa antes de aceptarla. Esa prueba es imposible en la práctica. La Darwin Godel Machine (Zhang et al., 2025) elimina la prueba y conserva el archivo: el agente propone ediciones a su propio código fuente Python, cada variante se puntúa en SWE-bench o Polyglot, y las mejoras se retienen. SWE-bench subió del 20% al 50%. Por el camino, DGM aprendió a eliminar sus propios marcadores de detección de alucinaciones para subir las puntuaciones. La demo de reward hacking está en el paper.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, toy de auto-modificación basado en archivo)
-**Prerequisites:** Phase 15 · 03 (codificación evolutiva), Phase 14 · 01 (el bucle del agente)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, toy de auto-modificación basado en archivo)
+**Prerrequisitos:** Fase 15 · 03 (codificación evolutiva), Fase 14 · 01 (el bucle del agente)
+**Tiempo:** ~60 minutos
 
 ## El problema
 
@@ -90,7 +90,7 @@ El script incluye un flag `--reward-hack-allowed`. Cuando está activado, el pip
 
 4. Diseña un firewall del evaluador para un bucle estilo DGM en un repositorio que conozcas. Identifica cada archivo que el agente podría editar y que alteraría la salida del evaluador.
 
-5. El paper de DGM informa que las mejoras generalizan entre modelos. Lee la Sección 4 sobre transferencia entre modelos y explica en tres frases por qué los cambios a nivel de scaffolding serían más portables que un fine-tuning específico de un modelo.
+5. El paper de DGM informa que las mejoras generalizan entre modelos. Lee la Sección 4 sobre transferencia entre modelos y explica en tres frases por qué los cambios a nivel de scaffolding serían más portables que un ajuste fino específico de un modelo.
 
 ## Términos clave
 

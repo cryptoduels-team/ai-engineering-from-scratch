@@ -1,0 +1,90 @@
+{
+  "lesson": "11-llm-observability-dashboard",
+  "title": "Proyecto final 11 — Panel de observabilidad y evaluación de LLM",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿En qué esquema de ingesta convergen Langfuse, Phoenix y OpenLLMetry?",
+      "options": [
+        "Formato de exposición de Prometheus",
+        "Convenciones semánticas de OpenTelemetry GenAI sobre OTLP HTTP",
+        "JSON propietario de cada proveedor",
+        "Archivos de registro CSV simples"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué separar ClickHouse y Postgres en la capa de almacenamiento?",
+      "options": [
+        "Son intercambiables y se elige uno al azar",
+        "Postgres es más rápido para la ingesta de spans",
+        "ClickHouse se encarga del análisis columnar sobre los spans, mientras que Postgres guarda usuarios, sesiones y metadatos de la aplicación",
+        "ClickHouse no puede almacenar cadenas de texto"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el procesador de muestreo al final (tail sampling) en el OpenTelemetry Collector?",
+      "options": [
+        "Decide si conserva una traza después de que se completa, usando reglas como conservar los errores y muestrear los éxitos",
+        "Reprocesa trazas antiguas hacia Postgres",
+        "Transmite cada byte sin condiciones",
+        "Trunca los spans por debajo de 100 ms"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo detecta el dashboard la deriva a lo largo de las semanas?",
+      "options": [
+        "Cuenta los IDs de traza únicos",
+        "Calcula el PSI o la divergencia KL sobre los embeddings de prompts agrupados y supervisa las tendencias de las puntuaciones de evaluación",
+        "Inspección visual manual del dashboard",
+        "Lee la marca de tiempo del último despliegue"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el objetivo de tiempo de detección (MTTD) del entregable ante una regresión de fuga de PII inyectada?",
+      "options": [
+        "Menos de 1 hora",
+        "Dentro de las 24 horas",
+        "Menos de 5 minutos desde que se despliega el bug hasta la alerta en Slack",
+        "Dentro del siguiente turno de guardia"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué familias de SDK deben generar spans canónicos de GenAI para cumplir la rúbrica de cobertura de trazas?",
+      "options": [
+        "Solo OpenAI y Anthropic",
+        "Basta con cualquier SDK",
+        "Solo vLLM",
+        "Al menos seis: OpenAI, Anthropic, Google GenAI, LangChain, LlamaIndex y vLLM"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo se vinculan los resultados de la evaluación con la llamada original al LLM?",
+      "options": [
+        "Como una tabla separada en Postgres sin ID de traza",
+        "Como un CSV enviado por correo cada noche",
+        "Solo como mensajes de Slack",
+        "Como spans de evaluación escritos como hijos de la traza padre en ClickHouse"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

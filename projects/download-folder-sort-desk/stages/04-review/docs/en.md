@@ -1,33 +1,33 @@
-# Export a reviewed filing plan for a file manager
+# Exporta un plan de archivo revisado para un gestor de archivos
 
-Stage 4 of 4. Check source identities before consuming selected moves.
+Etapa 4 de 4. Comprueba las identidades de origen antes de consumir los movimientos seleccionados.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Selecting handout.txt produces approved=true for that file. If its content changes after inventory, validation refuses the plan.
+Seleccionar handout.txt produce `approved=true` para ese archivo. Si su contenido cambia después del inventario, la validación rechaza el plan.
 
 ```figure
 pj-download-folder-sort-desk-4
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Input JSON contains folder relative to the JSON file and optional occupied destination strings. Outputs: moves.json, duplicates.json, review.html. Download and edit decisions.json with the retained fingerprint and an approved array of source paths, then rerun with --decisions decisions.json. A file manager imports review_plan(folder, json.load(open("moves.json")), decisions) and executes only its approved moves after checking destination availability.
+La entrada JSON contiene la carpeta relativa al archivo JSON y cadenas opcionales de destinos ocupados. Salidas: moves.json, duplicates.json, review.html. Descarga y edita decisions.json con la huella retenida y un arreglo `approved` de rutas fuente; después vuelve a ejecutar con `--decisions decisions.json`. Un gestor de archivos importa `review_plan(folder, json.load(open("moves.json")), decisions)` y ejecuta solo sus movimientos aprobados tras comprobar la disponibilidad del destino.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer espacio de trabajo inicial provee la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores porque las etapas posteriores las componen.
 
-## Verify it
+## Verifícalo
 
 ```bash
 python3 scripts/project_test.py download-folder-sort-desk --stage 4 --path learning-artifacts/download-folder-sort-desk --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Límite de fallo y extensión
 
-No files move in this project. File managers must reserve destinations and recheck identity immediately before a move; this planning gate is not a transaction or OS sandbox.
+En este proyecto no se mueve ningún archivo. Los gestores de archivos deben reservar los destinos y volver a comprobar la identidad justo antes de mover; esta puerta de planificación no es una transacción ni un sandbox del sistema operativo.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Reemplaza la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

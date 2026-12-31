@@ -2,10 +2,10 @@
 
 > Cuatro primitivas: Agent, Task, Crew, Process. Dos formas de primer nivel: Crews (colaboración autónoma basada en roles) y Flows (dirigidos por eventos, deterministas). CrewAI es la implementación de referencia en 2026, y su documentación es tajante: "para cualquier aplicación lista para producción, empieza con un Flow".
 
-**Type:** Aprender + Construir
-**Languages:** Python (con numpy)
-**Prerequisites:** Fase 14 · 12 (Patrones de flujo de trabajo), Fase 14 · 14 (Modelo de actores)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (con numpy)
+**Prerrequisitos:** Fase 14 · 12 (Patrones de flujo de trabajo), Fase 14 · 14 (Modelo de actores)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -52,8 +52,8 @@ Hierarchical añade una llamada LLM por ronda (el manager) encima de cada llamad
 
 Este es el encuadre con el que la documentación abre en 2026.
 
-- **Crew.** Autonomía guiada por el LLM. El framework elige la forma en tiempo de ejecución. Bueno para: investigación, brainstorming, primeros borradores, cualquier caso donde el camino forma parte de la respuesta. Difícil de reproducir (replay). Difícil de testear. Barato de prototipar.
-- **Flow.** Grafo dirigido por eventos que tú controlas. `@start` marca la entrada. `@listen(topic)` marca un paso que se dispara cuando otro paso emite ese topic. Cada paso es Python puro (puede llamar a un Crew internamente). Bueno para: producción. Observable. Testeable. Determinista.
+- **Crew.** Autonomía guiada por el LLM. El framework elige la forma en tiempo de ejecución. Bueno para: investigación, generación de ideas, primeros borradores, cualquier caso donde el camino forma parte de la respuesta. Permite crear prototipos a bajo costo, pero resulta difícil reproducir la ejecución y hacer pruebas.
+- **Flow.** Grafo dirigido por eventos que tú controlas. `@start` marca la entrada. `@listen(topic)` marca un paso que se dispara cuando otro paso emite ese topic. Cada paso es Python puro (puede llamar a un Crew internamente). Es útil en producción porque es determinista y fácil de observar y probar.
 
 La recomendación de producción de la documentación en 2026: empezar con un Flow. Integra Crews como llamadas `Crew.kickoff()` desde dentro de los pasos del Flow cuando la autonomía justifica su costo. El Flow te da la pista de auditoría; el Crew te da la exploración. Compón, no elijas.
 
@@ -146,7 +146,7 @@ Estructura:
 - Dataclasses `Agent` y `Task` que replican la superficie de CrewAI.
 - `SequentialCrew.kickoff(inputs)` ejecuta las tareas en orden de declaración, encadenando las salidas como `context`.
 - `HierarchicalCrew.kickoff(topic)` añade un Agent manager que elige el siguiente especialista en cada ronda y se detiene en "done".
-- `Flow` con los decoradores `@start` y `@listen(topic)`, un event loop mínimo y una traza.
+- `Flow` con los decoradores `@start` y `@listen(topic)`, un bucle de eventos mínimo y una traza.
 - Decorador `tool(name)` que refleja la forma de `@tool` de CrewAI.
 - `Memory` con los almacenes `short_term`, `long_term` y `entity`; la similitud simulada usa numpy.
 - Las respuestas del LLM simuladas son cadenas fijas en el código (hardcoded), indexadas por rol más prefijo de la entrada. Sin red. Determinista.
@@ -170,7 +170,7 @@ La traza del Crew es fluida; el manager podría, en principio, reordenar. La tra
 - **CrewAI Crew (Hierarchical)** cuando el enrutamiento depende de la salida y tienes cuatro o más especialistas.
 - **LangGraph** (Lección 13) para máquinas de estados explícitas, reanudación duradera y orden estricto.
 - **AutoGen v0.4** (Lección 14) para concurrencia basada en el modelo de actores y aislamiento de fallos.
-- **OpenAI Agents SDK** (Lección 16) para productos OpenAI-first con handoffs y guardrails.
+- **OpenAI Agents SDK** (Lección 16) para productos OpenAI-first con handoffs y salvaguardas.
 - **Claude Agent SDK** (Lección 17) para productos Claude-first con subagentes y almacén de sesiones.
 
 ## Ponlo en producción
@@ -203,7 +203,7 @@ La traza del Crew es fluida; el manager podría, en principio, reordenar. La tra
 | Task | "Unidad de trabajo" | Descripción + salida esperada + asignado + salida estructurada opcional |
 | Crew | "Equipo de agentes" | Contenedor de Agents + Tasks + Process |
 | Process | "Estrategia de ejecución" | Sequential / Hierarchical / Consensus (planificado) |
-| Flow | "Flujo determinista" | Dirigido por eventos, controlado por código, testeable |
+| Flow | "Flujo determinista" | Dirigido por eventos, controlado por código y fácil de probar |
 | Backstory | "Prompt de persona" | Moldea el tono y el criterio del Agent |
 | `@tool` | "Herramienta función" | Decorador que convierte una función en una herramienta que el Agent puede llamar |
 | `BaseTool` | "Herramienta clase" | Herramienta basada en clase con schema de argumentos, reintentos y soporte async |

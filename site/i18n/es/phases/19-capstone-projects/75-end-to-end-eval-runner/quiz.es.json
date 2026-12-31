@@ -1,6 +1,6 @@
 {
   "lesson": "75-end-to-end-eval-runner",
-  "title": "End-to-End Eval Runner",
+  "title": "Ejecutor de evaluación de extremo a extremo",
   "questions": [
     {
       "stage": "pre",
@@ -24,7 +24,7 @@
         "ThreadPoolExecutor no está en la biblioteca estándar"
       ],
       "correct": 0,
-      "explanation": "Las pruebas buscan reproducibilidad. La producción busca throughput. El flag separa esas preocupaciones sin dos rutas de código."
+      "explanation": "Las pruebas buscan reproducibilidad. La producción busca rendimiento. El flag separa esas preocupaciones sin dos rutas de código."
     },
     {
       "stage": "check",

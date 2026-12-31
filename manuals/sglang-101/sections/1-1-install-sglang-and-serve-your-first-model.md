@@ -1,6 +1,6 @@
 # Instala SGLang y sirve tu primer modelo
 
-> En unos diez minutos instalamos SGLang, iniciamos un servidor en una GPU, y obtenimos de él las mismas respuestas que obtuvimos en nuestro run registrado.
+> En unos diez minutos instalamos SGLang, iniciamos un servidor en una GPU, y obtenimos de él las mismas respuestas que obtuvimos en nuestra ejecución registrada.
 
 Empezamos desde una máquina Linux con una GPU NVIDIA y su driver. Terminamos con un servidor en el puerto 30000 que responde a `curl` y al cliente Python de OpenAI.
 
@@ -13,7 +13,7 @@ Al terminar esta sección puedes instalar SGLang con uv o Docker e iniciar un se
 - Unos 16 GB de disco libre para los pesos de `Qwen/Qwen3-8B`.
 - Docker con el NVIDIA Container Toolkit, o Python 3.11 o más nuevo con `uv`.
 
-Registramos cada salida de esta sección en una NVIDIA L4 con 24 GB. Los listados nombran el archivo de captura, así que puedes comparar tu run con el nuestro línea por línea.
+Registramos cada salida de esta sección en una NVIDIA L4 con 24 GB. Los listados nombran el archivo de captura, así que puedes comparar tu ejecución con el nuestro línea por línea.
 
 ## Comprueba la GPU
 
@@ -51,7 +51,7 @@ source .venv/bin/activate
 uv pip install --prerelease=allow "sglang==0.5.22"
 ```
 
-Mantén `--prerelease=allow`. Algunas dependencias de SGLang publican solo prereleases, y sin el flag una versión más vieja de uv instala SGLang 0.5.9 sin ningún aviso {{docs}}.
+Mantén `--prerelease=allow`. Algunas dependencias de SGLang publican solo prereleases. Sin el flag, una versión más vieja de uv instala SGLang 0.5.9 sin ningún aviso {{docs}}.
 
 Ahora comprueba la versión:
 
@@ -73,7 +73,7 @@ Si ves otra versión, la instalación eligió otro lanzamiento. Ejecuta de nuevo
 
 ## Inicia el servidor
 
-Inicia el servidor en el entorno donde instalaste SGLang. Este es el comando de nuestro run registrado en el L4:
+Inicia el servidor en el entorno donde instalaste SGLang. Este es el comando de nuestra ejecución registrada en el L4:
 
 ```bash
 sglang serve --model-path Qwen/Qwen3-8B --host 127.0.0.1 --port 30000 \

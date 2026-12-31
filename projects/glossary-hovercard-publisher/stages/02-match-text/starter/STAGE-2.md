@@ -1,3 +1,3 @@
-# Match phrases inside eligible text nodes
+# Empareja frases dentro de nodos de texto elegibles
 
-Keep the main.ts implementation from the previous stage. Add the functions documented in ../stages/02-match-text/docs/en.md from the repository. The initial workspace already declares every public signature.
+Conserva la implementación de main.ts de la etapa anterior. Agrega las funciones documentadas en ../stages/02-match-text/docs/en.md del repositorio. El espacio de trabajo inicial ya declara cada firma pública.

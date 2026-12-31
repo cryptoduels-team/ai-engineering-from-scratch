@@ -2,13 +2,13 @@
 
 > `docker-agent run` carga un agent file y maneja el bucle con o sin terminal, `doctor` dice qué modelo elegiría `auto`, y `new` necesita una terminal.
 
-Un colega te manda un agent file y un comando para ejecutarlo. No tienes ninguna API key, solo Docker Desktop con Model Runner, y quieres pruebas de que el archivo corre antes de abrir una ventana de chat.
+Un colega te manda un agent file y un comando para ejecutarlo. No tienes ninguna API key, solo Docker Desktop con Model Runner, y quieres pruebas de que el archivo corre antes de abrir un chat.
 
 Al terminar esta sección puedes ejecutar un agent file sin terminal, leer su stream de eventos y preguntarle a `doctor` qué modelo elige `auto`.
 
 ## Lo que acepta run
 
-**Referencia al agente:** el primer argumento de `docker-agent run`. Es un archivo `.yaml`, `.yml` o `.hcl`, una referencia a un registry, un alias, o nada {{help-agent docker-agent run}}. Si no das nada, `run` usa `docker-agent.yaml`, `docker-agent.yml` o `docker-agent.hcl` del directorio actual, o si no un agente default integrado {{docs-agent CLI Reference}}. `coder` es un segundo agente integrado, y `alias add` guarda un nombre para un archivo o una referencia junto con opciones de run como `--safety` {{help-agent docker-agent alias add}}.
+**Referencia al agente:** primer argumento de `docker-agent run`. Admite un archivo `.yaml`, `.yml` o `.hcl`, una referencia a un registro o un alias {{help-agent docker-agent run}}. Si lo omites, `run` busca `docker-agent.yaml`, `docker-agent.yml` o `docker-agent.hcl` en el directorio actual. Si no encuentra ninguno, usa el agente predeterminado integrado {{docs-agent CLI Reference}}. También incluye el agente `coder`. Con `alias add` puedes asignar un nombre a un archivo o referencia y guardar opciones como `--safety` {{help-agent docker-agent alias add}}.
 
 Una referencia a un registry se comporta como un archivo. `24-run-ref.txt` ejecuta `localhost:15000/m101/agent:v1` e imprime la misma respuesta que el archivo local, como muestra [share push y share pull](#s-share-push-and-share-pull). Cada argumento posterior es un mensaje del usuario, y los mensajes corren como turnos en orden. Un `-` lee el mensaje de stdin {{help-agent docker-agent run}}.
 
@@ -38,15 +38,15 @@ note: Las líneas 5, 13 y 24 del archivo. El evento tool_call se corta después 
 {"agent_name": "root", "content": "The working directory contains 1 file: README.md (1 line).", "message_id": "<uuid>", "session_id": "<uuid>", "timestamp": "<ts>", "type": "agent_choice"}
 ```
 
-Entre los otros tipos de evento del archivo están `team_info`, `toolset_info`, `tool_call_response`, `token_usage` y `stream_stopped`. El segundo turno muestra el límite de un run headless. El modelo pidió `shell` con `wc -l README.md`, y el runtime lanzó `tool_call_confirmation`. Sin terminal que la respondiera, el resultado de la herramienta fue "The user rejected the tool call." El modelo usó entonces `read_file` ([el transcript](manuals/docker-sandboxes-101/capture/out/18-transcript.txt)). [Permisos, --safety y hooks](#s-permissions-safety-and-hooks) explica por qué esa llamada pidió aprobación.
+Entre los otros tipos de evento del archivo están `team_info`, `toolset_info`, `tool_call_response`, `token_usage` y `stream_stopped`. El segundo turno muestra el límite de una ejecución headless. El modelo pidió `shell` con `wc -l README.md`, y el runtime lanzó `tool_call_confirmation`. Sin terminal que la respondiera, el resultado de la herramienta fue "The user rejected the tool call." El modelo usó entonces `read_file` ([el transcript](manuals/docker-sandboxes-101/capture/out/18-transcript.txt)). [Permisos, --safety y hooks](#s-permissions-safety-and-hooks) explica por qué esa llamada pidió aprobación.
 
 ## El modelo en cada grabación
 
-Las docs llaman `ai/qwen3` al modelo que Docker Agent usa por defecto {{docs-agent Set Up a Model}}. Sin Model Runner, `doctor` resuelve `auto` a la tag 8B `ai/qwen3:latest` (`16-doctor.txt`). En el Mac de la grabación, dos pulls de esa tag terminaron con un digest mismatch después del último blob de 5.03 GB (`25-model-pull-latest.txt`). Por eso todo agent file del kit nombra `ai/qwen3:4b`, la tag 4B del mismo repositorio. Es un modelo de razonamiento, así que emite unos cuantos miles de tokens de reasoning antes de cada respuesta. `--exec` los imprime, y el kit los corta a una línea como `[... 299 lines of model reasoning cut by run.py ...]` (`18-run-exec.txt`).
+Las docs llaman `ai/qwen3` al modelo que Docker Agent usa por defecto {{docs-agent Set Up a Model}}. Sin Model Runner, `doctor` resuelve `auto` a la tag 8B `ai/qwen3:latest` (`16-doctor.txt`). En el Mac de la grabación, dos pulls de esa tag dieron un digest mismatch tras el último blob de 5.03 GB (`25-model-pull-latest.txt`). Por eso todo agent file del kit nombra `ai/qwen3:4b`, la tag 4B del mismo repositorio. Es un modelo de razonamiento, así que emite unos cuantos miles de tokens de reasoning antes de cada respuesta. `--exec` los imprime, y el kit los corta a una línea como `[... 299 lines of model reasoning cut by run.py ...]` (`18-run-exec.txt`).
 
 ## doctor y models
 
-`doctor` reporta las credenciales de los providers, si Docker Model Runner responde, la elección de `auto` y, con un archivo, las variables que ese archivo necesita. Sale con código distinto de cero ante un problema {{help-agent docker-agent doctor}}. El kit lo corrió una vez sin daemon de Docker y otra con Model Runner arriba.
+`doctor` reporta las credenciales de providers, si Model Runner responde, la elección de `auto` y las variables de un archivo. Sale con código distinto de cero ante un problema {{help-agent docker-agent doctor}}. El kit lo corrió una vez sin daemon de Docker y otra con Model Runner arriba.
 
 ```listing
 title: doctor sin daemon de Docker
@@ -87,7 +87,9 @@ No issues found.
 [exit 0]
 ```
 
-Sin runner, `auto` sigue nombrando `dmr/ai/qwen3:latest`, y la línea de issues dice por qué nada puede correr. Con el runner arriba, `auto` toma el único modelo en pull, como dice la página de providers: la auto-selección prefiere un modelo instalado localmente {{docs-agent Docker Model Runner}}. `models list` imprimió una fila, `dmr ai/qwen3:latest`, incluso sin daemon (`16-models.txt`). `setup` es la solución interactiva. Sus cuatro rutas son una llave de provider en `~/.config/cagent/.env`, un pull de Model Runner, un endpoint compatible con OpenAI propio y el harness de Claude Code {{help-agent docker-agent setup}}.
+Sin runner, `auto` sigue nombrando `dmr/ai/qwen3:latest`, y la línea de issues dice por qué nada puede correr. Con el runner arriba, `auto` toma el único modelo en pull, según los providers: la auto-selección prefiere un modelo local {{docs-agent Docker Model Runner}}. `models list` imprimió una fila, `dmr ai/qwen3:latest`, incluso sin daemon (`16-models.txt`). `setup` es la solución interactiva.
+
+Sus cuatro rutas son una llave de provider en `~/.config/cagent/.env`, un pull de Model Runner, un endpoint OpenAI propio y Claude Code {{help-agent docker-agent setup}}.
 
 ## new
 
@@ -105,13 +107,13 @@ Error: bubbletea: error opening TTY: bubbletea: could not open TTY: open /dev/tt
 [exit 1]
 ```
 
-[La figura](#fig-5-1) pone las piezas de un run en una sola página.
+[La figura](#fig-5-1) pone las piezas de una ejecución en una sola página.
 
 ```figure
 id: fig-5-1
 kind: flow
 title: un docker-agent run, del archivo a sus salidas
-claim: `run` carga el agent file, alterna llamadas al modelo y llamadas a herramientas en un bucle, y escribe la respuesta, los eventos, una sesión y, con `--record`, un cassette.
+claim: `run` carga el agent file, alterna modelo y herramientas en un bucle, y escribe la respuesta, los eventos, una sesión y, con `--record`, un cassette.
 caption: Lee desde arriba a la izquierda. El ciruelo sólido es una llamada al modelo y el oliva discontinuo un efecto de herramienta. El índigo punteado es el stream de eventos, y el verde azulado sólido un registro almacenado. Con `--fake`, el cassette responde en lugar de Model Runner. De capture/fixtures/agents/files.yaml, capture/out/18-run-json.ndjson y capture/out/18-cassette-head.txt.
 ```
 

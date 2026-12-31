@@ -1,38 +1,38 @@
 ---
 name: skill-depth-to-pointcloud
-description: Build point clouds from depth maps with correct intrinsics handling and export to .ply
+description: Construye nubes de puntos a partir de mapas de profundidad con manejo correcto de intrínsecos y exportación a .ply
 version: 1.0.0
 phase: 4
 lesson: 26
 tags: [depth, point-cloud, 3d, intrinsics]
 ---
 
-# Depth to Point Cloud
+# De profundidad a nube de puntos
 
-Turn a depth map plus a colour image into a textured point cloud, exportable for visualisation or further 3D work.
+Convierte un mapa de profundidad más una imagen en color en una nube de puntos con color, exportable para visualización o trabajo 3D posterior.
 
-## When to use
+## Cuándo usarlo
 
-- Visualising depth predictions as an actual 3D scene.
-- Bootstrapping a sparse 3D reconstruction from a single image.
-- Producing input for 3DGS training when SfM fails.
-- Comparing predicted depth against LiDAR ground truth.
+- Visualizar predicciones de profundidad como una escena 3D real.
+- Arrancar una reconstrucción 3D dispersa a partir de una sola imagen.
+- Producir entrada para entrenamiento 3DGS cuando SfM falla.
+- Comparar la profundidad predicha frente a la verdad de referencia del LiDAR.
 
-## Inputs
+## Entradas
 
-- `depth`: `(H, W)` numpy array of depths in the same units you want in the output (metres recommended).
-- `rgb`: `(H, W, 3)` numpy array of colours (uint8 or float32 [0, 1]).
-- `intrinsics`: `(fx, fy, cx, cy)` in pixel units.
-- Optional `depth_scale`: multiplier to convert predicted depth units to metres.
+- `depth`: array de numpy `(H, W)` de profundidades en las mismas unidades que quieres en la salida (se recomienda metros).
+- `rgb`: array de numpy `(H, W, 3)` de colores (uint8 o float32 [0, 1]).
+- `intrinsics`: `(fx, fy, cx, cy)` en unidades de píxel.
+- Opcional `depth_scale`: multiplicador para convertir las unidades de profundidad predicha a metros.
 
 ## Pipeline
 
-1. **Validate** — depth must be positive and finite everywhere you plan to include. Mask out invalid pixels.
-2. **Lift** — `X = (u - cx) * d / fx`, `Y = (v - cy) * d / fy`, `Z = d` per pixel.
-3. **Pair** with RGB — each 3D point gets an `(r, g, b)` triple from the matching pixel.
-4. **Export** — PLY (portable), `.xyz` (lightweight), `.pcd` (Open3D-native), `.las`/`.laz` (geospatial).
+1. **Valida**: la profundidad debe ser positiva y finita en todo lo que planees incluir. Enmascara los píxeles inválidos.
+2. **Eleva**: `X = (u - cx) * d / fx`, `Y = (v - cy) * d / fy`, `Z = d` por píxel.
+3. **Empareja** con RGB: cada punto 3D recibe una terna `(r, g, b)` del píxel correspondiente.
+4. **Exporta**: PLY (portable), `.xyz` (ligero), `.pcd` (nativo de Open3D), `.las`/`.laz` (geoespacial).
 
-## Implementation template
+## Plantilla de implementación
 
 ```python
 import numpy as np
@@ -75,7 +75,7 @@ def write_ply(path, points, colors=None, valid_mask=None):
                 f.write(f"{pt[0]:.4f} {pt[1]:.4f} {pt[2]:.4f}\n")
 ```
 
-## Report
+## Informe
 
 ```
 [export]
@@ -86,10 +86,10 @@ def write_ply(path, points, colors=None, valid_mask=None):
   scale:              metres | millimetres | normalised
 ```
 
-## Rules
+## Reglas
 
-- Always mask invalid depth (zero, NaN, inf, saturated); including them produces a cloud of garbage points at the origin.
-- For prediction from a relative-depth model, do NOT export as metric; prefix output filename with `relative_` to signal the convention.
-- Keep the camera coordinate convention consistent (OpenCV: +X right, +Y down, +Z forward). Swap signs if the downstream tool expects OpenGL (+Y up).
-- For dense scenes (> 1M points), offer a subsample parameter; PLY files > 500 MB are awkward to load everywhere.
-- Never silently clip depth to produce "reasonable" output; clip explicitly with warned thresholds so users know what was discarded.
+- Enmascara siempre la profundidad inválida (cero, NaN, inf, saturada); incluirla produce una nube de puntos basura en el origen.
+- Para predicción de un modelo de profundidad relativa, NO exportes como métrico; antepone `relative_` al nombre del archivo de salida para señalar la convención.
+- Mantén consistente la convención de coordenadas de cámara (OpenCV: +X derecha, +Y abajo, +Z adelante). Cambia los signos si la herramienta posterior espera OpenGL (+Y arriba).
+- Para escenas densas (> 1M puntos), ofrece un parámetro de submuestreo; los archivos PLY de más de 500 MB son incómodos de cargar en todas partes.
+- Nunca recortes la profundidad en silencio para producir una salida "razonable"; recorta explícitamente con umbrales advertidos para que los usuarios sepan qué se descartó.

@@ -23,22 +23,22 @@ La pasada hacia atrás usa la máscara de la hacia adelante: $\partial L / \part
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | array float | cualquier forma | las activaciones |
+| `x` | arreglo de tipo float | cualquier forma | las activaciones |
 | `p` | float | | la probabilidad de descartar una entrada, `0 <= p < 1` |
 | `rng` | `np.random.Generator` | | el generador aleatorio de la máscara |
 | `training` | bool | | `True` para modo entrenamiento, `False` para modo inferencia |
-| `grad_output` | array float | igual que `x` | el gradiente de la pérdida respecto de `out` |
+| `grad_output` | arreglo de tipo float | igual que `x` | el gradiente de la pérdida respecto de `out` |
 | `mask` | array bool | igual que `x` | la máscara de `dropout_forward` |
 
-- `dropout_forward` devuelve una tupla `(out, mask)`. `out` es un array float y `mask` un array bool. Ambos tienen la forma de `x`.
-- `dropout_backward` devuelve un array float con la forma de `x`.
+- `dropout_forward` devuelve una tupla `(out, mask)`. `out` es un arreglo de tipo float y `mask` un array bool. Ambos tienen la forma de `x`.
+- `dropout_backward` devuelve un arreglo de tipo float con la forma de `x`.
 
 ## Restricciones
 
 - `x` tiene de 1 a 4 ejes y como mucho 40000 entradas.
 - `0 <= p < 1`.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

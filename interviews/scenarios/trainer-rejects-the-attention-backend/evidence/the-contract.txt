@@ -4,9 +4,9 @@ lines: 11-16
 lang: text
 note: Ambos lados deben ejecutar el mismo attention kernel, y ese kernel tiene un rango de GPU.
 ---
-The Miles versions we checked have one true on-policy contract. It covers dense Qwen3 models: Qwen3-0.6B and three Qwen3-4B variants. Both sides must run FlashAttention 3: the engine as its attention backend, and the trainer as its attention implementation.
+Las versiones de Miles que revisamos tienen un contrato true on-policy. Cubre modelos Qwen3 densos: Qwen3-0.6B y tres variantes de Qwen3-4B. Ambos lados deben correr FlashAttention 3: el motor como su attention backend, y el entrenador como su attention implementation.
 
-FlashAttention 3 is built for Hopper GPUs. The engine check accepts compute capability 8.0 to 9.0 and refuses newer GPUs. So check two things before you plan the run:
+FlashAttention 3 está hecho para GPUs Hopper. La comprobación del motor acepta compute capability 8.0 a 9.0 y rechaza GPUs más nuevas. Así que comprueba dos cosas antes de planear la ejecución:
 
-1. Your GPU is a Hopper GPU, such as an H100 or an H200.
-2. Your model is in the contract.
+1. Tu GPU es una GPU Hopper, como una H100 o una H200.
+2. Tu modelo está en el contrato.

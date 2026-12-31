@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué los pipelines de visión en producción usan modelos de Pydantic (o equivalentes) en cada límite de etapa?",
+      "options": [
+        "Pydantic es más rápido que el acceso a un dict",
+        "Ayuda con la asignación de GPU",
+        "FastAPI lo requiere",
+        "Los esquemas tipados detectan incompatibilidades de interfaz en el límite; un detector que devuelve (cx, cy, w, h) cuando el componente siguiente espera (x1, y1, x2, y2) falla de forma ruidosa con un error de validación en lugar de producir recortes vacíos en silencio"
+      ],
+      "correct": 3,
+      "explanation": "Los bugs de interfaz silenciosos son el dolor característico de los pipelines de ML. Cada límite tiene un sistema de coordenadas, un orden de canales, un rango de valores y una forma. Validar en el límite con Pydantic convierte cada incompatibilidad en un error inmediato. El costo son unos pocos microsegundos; el ahorro son horas de depuración."
+    },
+    {
+      "stage": "pre",
+      "question": "En un pipeline de visión solo con CPU, ¿qué etapa suele ser la que más latencia aporta?",
+      "options": [
+        "Leer el cuerpo de la petición HTTP",
+        "El preprocesamiento de la imagen (decodificación JPEG, conversión de color, redimensionado); está limitado por la CPU y suele dominar cuando no hay GPU o cuando el modelo de GPU es pequeño",
+        "Escribir la respuesta JSON",
+        "El NMS final del detector"
+      ],
+      "correct": 1,
+      "explanation": "En CPU, el preprocesamiento suele ser el costo individual más grande. La decodificación JPEG puede tomar milisegundos, la conversión de color más, y redimensionar a la entrada del modelo otro tramo. La regla es simple: perfila antes de optimizar. En GPU normalmente domina el detector, pero no lo des por sentado en CPU."
+    },
+    {
+      "stage": "post",
+      "question": "El clasificador del pipeline falla cuando una detección tiene una caja de 3x4 píxeles. ¿Cuál es la solución correcta?",
+      "options": [
+        "Aumentar el tamaño de batch",
+        "Reentrenar el clasificador con imágenes más pequeñas",
+        "Definir un umbral min_crop (por ejemplo, 16 o 32 píxeles) y omitir la clasificación para detecciones más pequeñas que ese valor; registrar la omisión e incluir la detección en la respuesta sin el campo de clasificación",
+        "Agregar un try/except global y devolver clasificaciones vacías"
+      ],
+      "correct": 2,
+      "explanation": "Los recortes diminutos son un modo de falla legítimo: el clasificador se entrenó con entradas de 224x224 y no puede clasificar de forma confiable parches de 3 píxeles. Un umbral (min_crop) los omite, conserva la detección y produce una respuesta completa y honesta. Un try/except genérico oculta la condición; no devolver ninguna clasificación oculta fallas reales; lo correcto es una omisión nombrada y registrada."
+    },
+    {
+      "stage": "post",
+      "question": "Agregas batching al clasificador (esperar hasta 10 ms, agrupar todos los recortes pendientes, un solo forward en GPU). ¿Cuál es el efecto esperado?",
+      "options": [
+        "La latencia disminuye de forma estricta",
+        "Ningún efecto",
+        "El rendimiento aumenta significativamente y la latencia por petición aumenta hasta en la ventana de batching (~10 ms) más una cantidad menor por operaciones con tensores más grandes; la respuesta correcta depende de si el servicio está limitado por rendimiento o por latencia",
+        "El rendimiento disminuye por la espera"
+      ],
+      "correct": 2,
+      "explanation": "El batching es un intercambio entre rendimiento y latencia. Cada petición espera hasta la ventana, lo que agrega latencia. El forward por batch es más eficiente por imagen, así que el rendimiento escala con el tamaño de batch. Usa batching cuando el QPS es alto y hay margen en la latencia individual; evítalo cuando el SLA de latencia es de menos de 50 ms."
+    },
+    {
+      "stage": "post",
+      "question": "Tu pipeline responde con un error 500 cuando un usuario sube un JPEG dañado. ¿Cómo deberías arreglarlo?",
+      "options": [
+        "Ignóralo; el usuario lo reintentará",
+        "Detecta los fallos al decodificar la imagen temprano en el preprocesamiento y devuelve un 400 con un código de error específico como 'image_decode_failed' para que el cliente pueda reintentar con otro archivo en lugar de un 500 que implica un error del servidor",
+        "Devuelve siempre un 200 con un resultado vacío",
+        "Mueve la decodificación al clasificador"
+      ],
+      "correct": 1,
+      "explanation": "Un 500 ante una entrada corrupta del usuario es un error del contrato de la API. Las entradas incorrectas deberían devolver 4xx para que el cliente sepa que el problema es suyo; las respuestas 5xx señalan un problema del servidor y activan la lógica de reintento del cliente con la misma entrada incorrecta, amplificando la carga. Los códigos de fallo con nombre (image_decode_failed, image_too_large, unsupported_content_type) permiten a los clientes reaccionar correctamente."
+    }
+  ]
+}

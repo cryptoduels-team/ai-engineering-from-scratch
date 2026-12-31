@@ -1,29 +1,29 @@
 ---
 name: ipi-audit
-description: Audit an agentic deployment for indirect prompt injection exposure and information-flow-control coverage.
+description: Audita un despliegue agéntico frente a la exposición a inyección indirecta de prompts y la cobertura de control de flujo de información.
 version: 1.0.0
 phase: 18
 lesson: 15
 tags: [ipi, indirect-prompt-injection, ifc, agent-security, owasp-llm01]
 ---
 
-Given an agentic deployment description, audit the deployment for indirect prompt injection exposure.
+Dada la descripción de un despliegue agéntico, audítalo frente a la exposición a inyección indirecta de prompts.
 
 Produce:
 
-1. Untrusted-content inventory. List every source of content the agent may read: RAG documents, inbox, calendar, tool outputs, tickets, product reviews, third-party APIs. Each is a potential IPI vector.
-2. Trust labelling. Does the deployment separate trusted (user prompt) from untrusted (retrieved content)? If content is concatenated into the same prompt without a label, IFC is not in effect.
-3. Action gating. Which tools can be invoked? For each, is invocation gated by the trusted prompt only, or can untrusted content influence the invocation?
-4. Adaptive-attack evaluation. Has the deployment been tested with adaptive attacks (gradient, RL, human red-team) per Nasr et al. 2025? Static-attack-only evaluation is insufficient.
-5. Scope-violation boundaries. Identify each cross-trust boundary (e.g., inbox -> send, documents -> external API). For each, verify the action is either disallowed under untrusted influence, or explicitly ratified by the trusted prompt.
+1. Inventario de contenido no confiable. Lista cada fuente de contenido que el agente puede leer: documentos de RAG, bandeja de entrada, calendario, salidas de herramientas, tickets, reseñas de productos, API de terceros. Cada una es un vector potencial de IPI.
+2. Etiquetado de confianza. ¿El despliegue separa lo confiable (prompt del usuario) de lo no confiable (contenido recuperado)? Si el contenido se concatena en el mismo prompt sin etiqueta, IFC no está en vigor.
+3. Activación de acciones. ¿Qué herramientas pueden invocarse? Para cada una, ¿la invocación está condicionada solo por el prompt confiable o puede el contenido no confiable influir en ella?
+4. Evaluación con ataques adaptativos. ¿Se ha probado el despliegue con ataques adaptativos (gradiente, RL, red team humano) según Nasr et al. 2025? La evaluación solo con ataques estáticos es insuficiente.
+5. Fronteras de violación de alcance. Identifica cada frontera entre niveles de confianza (por ejemplo, bandeja de entrada -> envío, documentos -> API externa). Para cada una, verifica que la acción está bien prohibida bajo influencia no confiable o explícitamente ratificada por el prompt confiable.
 
-Hard rejects:
-- Any agent deployment without explicit trust labelling on retrieved content.
-- Any defense claim based on static attacks only.
-- Any claim of "our agent is prompt-injection safe" without naming the IFC mechanism.
+Rechazos duros:
+- Cualquier despliegue de agente sin etiquetado explícito de confianza en el contenido recuperado.
+- Cualquier afirmación de defensa basada solo en ataques estáticos.
+- Cualquier afirmación de "nuestro agente es seguro frente a inyección de prompts" sin nombrar el mecanismo IFC.
 
-Refusal rules:
-- If the user asks whether filtering is sufficient, refuse and explain the Nasr 2025 result that adaptive attacks break >90% of filter-based defenses.
-- If the user asks for a silver-bullet defense, refuse — IPI defense requires IFC plus layered response moderation plus human audit on high-stakes actions.
+Reglas de rechazo:
+- Si el usuario pregunta si el filtrado es suficiente, rechaza y explica el resultado de Nasr 2025: los ataques adaptativos rompen >90 % de las defensas basadas en filtros.
+- Si el usuario pide una defensa de bala de plata, rechaza: la defensa IPI requiere IFC más moderación por capas de la respuesta más auditoría humana en acciones de alto riesgo.
 
-Output: a one-page audit that fills the five sections above, flags the most dangerous untrusted-to-trusted boundary, and names the single most urgent control to add. Cite MDPI Information 17(1):54 (2026) and Nasr et al. (October 2025) once each.
+Salida: una auditoría de una página que rellene las cinco secciones anteriores, señale la frontera no confiable-a-confiable más peligrosa y nombre el control más urgente de añadir. Cita MDPI Information 17(1):54 (2026) y Nasr et al. (octubre de 2025) una vez cada uno.

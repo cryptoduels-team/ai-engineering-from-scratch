@@ -2,10 +2,10 @@
 
 > Google anunció A2A en abril de 2025; en abril de 2026 la especificación está en https://a2a-protocol.org/latest/specification/ y la respaldan más de 150 organizaciones. A2A es el complemento horizontal de MCP (Lección 13): donde MCP es vertical (agente ↔ herramientas), A2A es entre pares (agente ↔ agente). Define Agent Cards (descubrimiento), tareas con artefactos (texto, datos estructurados, video), ciclos de vida de tarea opacos y autenticación. Los sistemas en producción combinan MCP con A2A cada vez más. Google Cloud incorporó el soporte de A2A en Vertex AI Agent Builder durante 2025-2026.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib, `http.server`, `json`), TypeScript
-**Prerequisites:** Fase 16 · 04 (Modelo primitivo)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib, `http.server`, `json`), TypeScript
+**Prerrequisitos:** Fase 16 · 04 (Modelo primitivo)
+**Tiempo:** ~75 minutos
 
 ## Problema
 
@@ -77,10 +77,10 @@ Los sistemas multiagente en producción usan ambos. Un par A2A llama a herramien
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
-    participant S as Agent server
+    participant C as Cliente
+    participant S as Servidor del agente
     C->>S: GET /.well-known/agent-card.json
-    S-->>C: Agent Card JSON
+    S-->>C: Ficha del agente en JSON
     C->>S: POST /message:send (returnImmediately)
     S-->>C: task, TASK_STATE_SUBMITTED
     C->>S: GET /tasks/{id}

@@ -9,7 +9,7 @@
 
 ## Objetivos de aprendizaje
 
-- Leer un archivo safetensors con la librería de Python `safetensors` e inspeccionar los nombres y las formas de los tensores.
+- Leer un archivo safetensors con la biblioteca de Python `safetensors` e inspeccionar los nombres y las formas de los tensores.
 - Mapear cada nombre de parámetro preentrenado a un parámetro dentro del modelo GPT de la lección 35.
 - Manejar las dos convenciones de nombres que difieren entre los pesos GPT-2 publicados y el modelo de esta ruta: `wte/wpe/h.N.attn.c_attn/c_proj` y `mlp.c_fc/c_proj` frente a los nombrados localmente `tok_embed/pos_embed/blocks.N.attn.qkv/out_proj` y `mlp.fc1/fc2`.
 - Detectar y rechazar una discrepancia de forma con un error claro antes de que ocurra cualquier asignación de pesos.
@@ -25,12 +25,12 @@ Un loader que copia a ciegas pone el tensor correcto en el lugar equivocado y el
 
 ```mermaid
 flowchart LR
-  SF[safetensors file<br/>gpt2-stub.safetensors] --> R[Reader<br/>safe_open]
-  R --> N[Parameter name iterator]
-  N --> M[Name mapper<br/>pretrained -> local]
-  M --> S[Shape check]
-  S -- match --> A[Assign tensor<br/>under torch.no_grad]
-  S -- mismatch --> E[Log mismatch<br/>do not assign]
+  SF[archivo safetensors<br/>gpt2-stub.safetensors] --> R[Reader<br/>safe_open]
+  R --> N[Iterador de nombres de parámetros]
+  N --> M[Mapeador de nombres<br/>pretrained -> local]
+  M --> S[Verificación de forma]
+  S -- coincide --> A[Asignar tensor<br/>bajo torch.no_grad]
+  S -- no coincide --> E[Registrar discrepancia<br/>no asignar]
   A --> RP[LoadReport]
   E --> RP
   RP --> G[generate<br/>sanity sample]

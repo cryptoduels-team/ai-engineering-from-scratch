@@ -1,3 +1,3 @@
-# Stage 1
+# Etapa 1
 
-Implement `parseCalendar(text)` in the workspace main module.
+Implementa `parseCalendar(text)` en el módulo principal del espacio de trabajo.

@@ -1,6 +1,6 @@
 {
   "lesson": "15-prompt-caching",
-  "title": "Prompt Caching and Context Caching",
+  "title": "Caché de prompts y caché de contexto",
   "questions": [
     {
       "stage": "post",
@@ -19,7 +19,7 @@
       "question": "¿Por qué las marcas de tiempo dinámicas deben ir por debajo del punto de corte de la caché, y no por encima?",
       "options": [
         "Anthropic rechaza explícitamente las marcas de tiempo en bloques cacheados",
-        "Las marcas de tiempo confunden al tokenizer",
+        "Las marcas de tiempo confunden al tokenizador",
         "Consumen más tokens que el texto estático",
         "Las cachés solo se activan cuando el prefijo es idéntico a nivel de bytes; una marca de tiempo que cambia rompe la coincidencia para todo lo que viene después"
       ],

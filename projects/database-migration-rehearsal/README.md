@@ -1,17 +1,17 @@
-# Database Migration Rehearsal
+# Ensayo de migración de base de datos
 
-Let a developer or coding agent propose SQLite migrations against a disposable database copy. Record schema and row-count invariants before and after, test declared rollback steps, and expose irreversible changes. Export a machine-readable rehearsal receipt and review page without touching the source database.
+Permite que un desarrollador o un agente de código proponga migraciones de SQLite contra una copia desechable de la base de datos. Registra los invariantes de esquema y de conteo de filas antes y después, prueba los pasos de reversión declarados y expone los cambios irreversibles. Exporta un recibo de ensayo legible por máquina y una página de revisión sin tocar la base de datos de origen.
 
-The implementation uses Python 3.10+ and standard libraries. Samples are original teaching data. Read [API.md](API.md) for exact input, output and error contracts.
+La implementación usa Python 3.10+ y la biblioteca estándar. Las muestras son datos didácticos originales. Lee [API.md](API.md) para los contratos exactos de entrada, salida y error.
 
-## Build your version
+## Construye tu versión
 
 ```bash
 python3 scripts/project_test.py database-migration-rehearsal --init learning-artifacts/database-migration-rehearsal
 python3 scripts/project_test.py database-migration-rehearsal --stage 1 --path learning-artifacts/database-migration-rehearsal --strict
 ```
 
-A fresh starter fails clearly until you implement the first contract. Later stages retain your source file. The supplied CLI and presentation helpers are scaffolding; all domain decisions call your implementation.
+Un espacio de trabajo nuevo falla con claridad hasta que implementes el primer contrato. Las etapas posteriores conservan tu archivo fuente. La CLI y los ayudantes de presentación provistos son andamiaje; todas las decisiones de dominio llaman a tu implementación.
 
 ```bash
 python3 scripts/project_test.py database-migration-rehearsal --all --path learning-artifacts/database-migration-rehearsal --strict
@@ -19,7 +19,7 @@ cd learning-artifacts/database-migration-rehearsal
 python3 cli.py samples/input.json --output my-output
 ```
 
-## Run the reference and your own input
+## Ejecuta la referencia y tu propia entrada
 
 ```bash
 python3 scripts/project_test.py database-migration-rehearsal --all --solution --strict
@@ -28,21 +28,21 @@ python3 cli.py samples/input.json --output demo-output
 python3 cli.py /absolute/path/to/your-input.json --output your-output
 ```
 
-Input JSON contains database (path relative to the JSON), migration SQL, rollback SQL, and invariants. Without database, the demo creates an authored SQLite fixture inside the output folder. Outputs rehearsal.json, schema-diff.json, review.html. A release gate consumes rehearsal.json and requires release_ready=true while retaining individual invariant and rollback evidence for human review.
+El JSON de entrada contiene database (una ruta relativa al JSON), SQL de migración, SQL de reversión e invariantes. Sin database, la demostración crea un fixture de SQLite creado para este proyecto dentro de la carpeta de salida. Las salidas son rehearsal.json, schema-diff.json y review.html. Una puerta de liberación consume rehearsal.json y exige release_ready=true, conservando la evidencia individual de invariantes y de reversión para revisión humana.
 
-## Worked example and limits
+## Ejemplo resuelto y límites
 
-Two attendees occupy the source table. A snapshot records the CREATE TABLE statement, count 2 and a hash of sorted row representations.
+Dos asistentes ocupan la tabla de origen. Una instantánea registra la sentencia CREATE TABLE, el conteo 2 y un hash de las representaciones ordenadas de las filas.
 
-The tool does not apply migrations to the original database or approve a deployment. Rehearsal can consume substantial memory for large tables; use small local snapshots. The two-second SQL progress deadline bounds statements, not all backup or hashing work.
+La herramienta no aplica migraciones a la base de datos original ni aprueba un despliegue. El ensayo puede consumir bastante memoria en tablas grandes; usa instantáneas locales pequeñas. El plazo de progreso de SQL de dos segundos acota las sentencias, no todo el trabajo de copia de seguridad ni de hash.
 
-## Stages
+## Etapas
 
-1. [Snapshot a local database and define invariants](stages/01-snapshot/docs/en.md)
-2. [Apply migrations only to the disposable copy](stages/02-migration/docs/en.md)
-3. [Exercise rollback and detect data loss](stages/03-rollback/docs/en.md)
-4. [Export evidence for an explicit release decision](stages/04-receipt/docs/en.md)
+1. [Toma una instantánea de una base local y define invariantes](stages/01-snapshot/docs/en.md)
+2. [Aplica migraciones solo a la copia desechable](stages/02-migration/docs/en.md)
+3. [Ejercita la reversión y detecta pérdida de datos](stages/03-rollback/docs/en.md)
+4. [Exporta evidencia para una decisión de liberación explícita](stages/04-receipt/docs/en.md)
 
-## Primary references
+## Referencias principales
 
-- [Technical reference](https://docs.python.org/3/library/)
+- [Referencia técnica](https://docs.python.org/3/library/)

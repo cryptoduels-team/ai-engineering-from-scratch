@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Por qué un tokenizador BPE básico falla con entradas multilingües o de código?",
+      "options": [
+        "BPE solo funciona con ASCII",
+        "BPE es inherentemente monolingüe",
+        "El texto multilingüe no se puede tokenizar",
+        "Sin un manejo adecuado de Unicode, respaldo de bytes y una expresión regular de pre-tokenización, genera secuencias de tokens incorrectas o ineficientes"
+      ],
+      "correct": 3,
+      "explanation": "Una implementación ingenua de BPE puede no manejar caracteres Unicode de varios bytes, puede fusionar incorrectamente a través de límites de palabra y puede no tener respaldo a nivel de bytes para caracteres fuera del vocabulario entrenado.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es el papel de la expresión regular de pre-tokenización en un tokenizador de producción?",
+      "options": [
+        "Divide el texto en los límites de palabra antes de las fusiones de BPE, evitando fusiones a través de espacios y límites de palabra",
+        "Comprime los espacios en blanco",
+        "Convierte el texto a minúsculas",
+        "Elimina la puntuación"
+      ],
+      "correct": 0,
+      "explanation": "La expresión regular de pre-tokenización divide el texto en fragmentos (típicamente en límites de palabra, números y puntuación) para que las fusiones de BPE ocurran solo dentro de cada fragmento. Sin esto, BPE podría fusionar 'end' con el espacio antes de la siguiente palabra.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es un token especial y por qué los tokenizadores están diseñados para manejarlos?",
+      "options": [
+        "Tokens reservados como  o [PAD] que controlan el comportamiento del modelo y deben codificarse como IDs únicos y específicos",
+        "Tokens con los valores de embedding más altos",
+        "Tokens usados solo durante la evaluación",
+        "Tokens que aparecen con frecuencia"
+      ],
+      "correct": 0,
+      "explanation": "Los tokens especiales cumplen funciones estructurales: marcar límites de documento, rellenar secuencias e indicar el inicio o el fin de la generación. Deben ser reconocidos y codificados con sus IDs exactos, no divididos en subpalabras.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cómo se evalúa si un tokenizador personalizado es bueno?",
+      "options": [
+        " Midiendo la tasa de compresión (tokens por carácter) en textos diversos y comparándola con tokenizadores consolidados como tiktoken",
+        "Verificando si puede tokenizar tu nombre",
+        "Midiendo únicamente la velocidad de codificación",
+        "Contando el tamaño del vocabulario"
+      ],
+      "correct": 0,
+      "explanation": "La tasa de compresión (bytes por token o tokens por palabra) mide la eficiencia. Un buen tokenizador genera menos tokens para el mismo texto, lo que significa que más contenido cabe en la ventana de contexto. Compara entre idiomas y dominios.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué se prefiere el BPE a nivel de bytes frente a la tokenización a nivel de palabra en los LLM modernos?",
+      "options": [
+        "La tokenización a nivel de palabra es más precisa",
+        "Puede representar cualquier entrada sin tokens desconocidos y, al mismo tiempo, aprende fusiones de subpalabras eficientes para patrones comunes",
+        "Produce vocabularios más pequeños",
+        "Es más rápido"
+      ],
+      "correct": 1,
+      "explanation": "Los tokenizadores a nivel de palabra no pueden manejar palabras no vistas (producen tokens [UNK]). El BPE a nivel de bytes parte de bytes crudos (garantizando la cobertura de cualquier entrada) y aprende fusiones para secuencias comunes, equilibrando la cobertura con la eficiencia.",
+      "stage": "post"
+    }
+  ]
+}

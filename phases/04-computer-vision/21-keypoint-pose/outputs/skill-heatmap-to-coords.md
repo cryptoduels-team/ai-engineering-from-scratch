@@ -1,51 +1,51 @@
 ---
 name: skill-heatmap-to-coords
-description: Write the sub-pixel heatmap-to-coordinate routine used by every production pose model
+description: Escribe la rutina de mapa de calor a coordenadas subpíxel que usan todos los modelos de pose en producción
 version: 1.0.0
 phase: 4
 lesson: 21
 tags: [keypoint, pose, subpixel, inference]
 ---
 
-# Heatmap to Coords
+# Mapa de calor a coordenadas
 
-Turn raw keypoint heatmaps into sub-pixel precise coordinates. The cheapest accuracy upgrade in every pose pipeline.
+Convierte mapas de calor de puntos clave en bruto en coordenadas precisas a nivel subpíxel. La mejor mejora de exactitud al menor coste en todo pipeline de pose.
 
-## When to use
+## Cuándo usarlo
 
-- Deploying a heatmap-based keypoint model.
-- Benchmarking pose metrics — OKS is extremely sensitive to sub-pixel accuracy.
-- Porting pose code from one framework to another.
+- Desplegar un modelo de puntos clave basado en mapas de calor.
+- Medir métricas de pose: OKS es extremadamente sensible a la precisión subpíxel.
+- Portar código de pose de un framework a otro.
 
-## Inputs
+## Entradas
 
-- `heatmaps`: `(N, K, H, W)` tensor, per-keypoint heatmaps from the model.
-- `confidence_threshold`: discard keypoints whose peak is below this value.
+- `heatmaps`: tensor `(N, K, H, W)` de mapas de calor por punto clave del modelo.
+- `confidence_threshold`: descarta los puntos clave cuyo pico esté por debajo de este valor.
 
-## Steps
+## Pasos
 
-1. **Argmax** each heatmap to find the integer peak location.
-2. **First-difference offset** — estimate sub-pixel offset from neighbouring pixels. The `0.25` coefficient is a heuristic calibrated for Gaussian heatmaps with `sigma >= 1`; for principled sub-pixel recovery, use a full quadratic fit (DARK) or a Gaussian fit.
+1. **Argmax** en cada mapa de calor para encontrar la ubicación del pico entero.
+2. **Desplazamiento por primera diferencia**: estima el desplazamiento subpíxel a partir de los píxeles vecinos. El coeficiente `0.25` es una heurística calibrada para mapas de calor gaussianos con `sigma >= 1`; para una recuperación subpíxel de principio, usa un ajuste cuadrático completo (DARK) o un ajuste gaussiano.
 
 ```
 dx = 0.25 * sign(heatmap[y, x+1] - heatmap[y, x-1])
 dy = 0.25 * sign(heatmap[y+1, x] - heatmap[y-1, x])
 ```
 
-For the DARK / quadratic variant, approximate using a local quadratic:
+Para la variante DARK / cuadrática, aproxima con una cuadrática local:
 
 ```
 dx = -0.5 * (heatmap[y, x+1] - heatmap[y, x-1])
         / (heatmap[y, x+1] - 2 * heatmap[y, x] + heatmap[y, x-1] + eps)
 ```
 
-The quadratic fit is more accurate on peaked heatmaps; the sign-based offset is the safer default when heatmaps are noisy.
+El ajuste cuadrático es más exacto en mapas de calor con picos; el desplazamiento basado en el signo es el valor por defecto más seguro cuando los mapas son ruidosos.
 
-3. **Add offset** to the integer peak.
-4. **Confidence** — return the peak value per keypoint; clients use it to mask low-confidence predictions.
-5. **Boundary case** — when the peak lands on the first or last pixel along an axis, one of the neighbours is clamped; the offset collapses to zero, which is the safest fallback.
+3. **Suma el desplazamiento** al pico entero.
+4. **Confianza**: devuelve el valor del pico por punto clave; los clientes lo usan para enmascarar predicciones de baja confianza.
+5. **Caso límite**: cuando el pico cae en el primer o el último píxel de un eje, uno de los vecinos está acotado; el desplazamiento colapsa a cero, que es el valor de reserva más seguro.
 
-## Output template
+## Plantilla de salida
 
 ```python
 import torch
@@ -89,7 +89,7 @@ def heatmap_to_coords_subpixel(heatmaps, threshold=0.2):
     return coords, conf, mask
 ```
 
-## Report
+## Informe
 
 ```
 [subpixel decode]
@@ -98,9 +98,9 @@ def heatmap_to_coords_subpixel(heatmaps, threshold=0.2):
   valid_rate:  fraction of keypoints above threshold
 ```
 
-## Rules
+## Reglas
 
-- Always clamp neighbour indices to valid range; off-edge keypoints have zero-difference offset but no crash.
-- Return confidence alongside coordinates so clients can mask low-confidence points.
-- Sub-pixel refinement only helps when the heatmap is smooth around the peak — check that training used a Gaussian target with sigma >= 1.
-- For very small heatmap resolutions (< 48x48), consider upsampling the heatmap to full image size before extracting coordinates; the sub-pixel offset scales with the stride.
+- Acota siempre los índices de vecinos al rango válido; los puntos clave fuera del borde tienen desplazamiento de diferencia cero pero no fallan.
+- Devuelve la confianza junto a las coordenadas para que los clientes puedan enmascarar puntos de baja confianza.
+- El refinamiento subpíxel solo ayuda cuando el mapa de calor es suave alrededor del pico: comprueba que el entrenamiento usó un objetivo gaussiano con sigma >= 1.
+- Para resoluciones de mapa de calor muy pequeñas (< 48x48), considera reescalar el mapa al tamaño completo de la imagen antes de extraer coordenadas; el desplazamiento subpíxel escala con el stride.

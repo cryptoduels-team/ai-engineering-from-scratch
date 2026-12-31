@@ -2,10 +2,10 @@
 
 > Los agentes de voz son una categoría de producción de primer nivel en 2026. Pipecat te ofrece un pipeline en Python basado en frames (VAD → STT → LLM → TTS → transporte). LiveKit Agents conecta modelos de IA con los usuarios a través de WebRTC. Los objetivos de latencia en producción se sitúan en 450–600ms de extremo a extremo para los stacks premium.
 
-**Type:** Learn
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 14 · 01 (Agent Loop), Phase 14 · 12 (Workflow Patterns)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 01 (Agent Loop), Fase 14 · 12 (Workflow Patterns)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

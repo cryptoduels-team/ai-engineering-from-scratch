@@ -1,4 +1,4 @@
-# Capstone 13: Servidor MCP sin estado con Registry y gobernanza
+# Proyecto final 13: Servidor MCP sin estado con registro y gobernanza
 
 > MCP en producción no es un proceso de servidor único. Es una cadena de contratos: metadatos publicables, descubrimiento en vivo, un sobre de solicitud sin estado, autorización, política, auditoría y evidencia de despliegue.
 
@@ -150,15 +150,15 @@ Rechaza los encabezados espejo discordantes con el error `-32020` especificado. 
 
 ```mermaid
 flowchart LR
-  R[Registry API] --> J[server.json]
-  J --> C[MCP client]
+  R[API de registro] --> J[server.json]
+  J --> C[Cliente MCP]
   C --> D[server/discover]
   C --> L[tools/list]
-  C --> G[Authorization and policy gateway]
-  G --> RO[Read-only MCP replicas]
-  G --> RW[State-changing MCP replicas]
-  RO --> A[Audit sink]
-  RW --> H[Approval record]
+  C --> G[Compuerta de autorización y políticas]
+  G --> RO[Réplicas MCP de solo lectura]
+  G --> RW[Réplicas MCP con cambios de estado]
+  RO --> A[Sumidero de auditoría]
+  RW --> H[Registro de aprobaciones]
   RW --> A
 ```
 

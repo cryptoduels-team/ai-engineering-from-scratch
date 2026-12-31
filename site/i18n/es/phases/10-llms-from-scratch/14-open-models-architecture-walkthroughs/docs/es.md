@@ -2,10 +2,10 @@
 
 > En la Lección 04 construiste un GPT-2 Small desde cero. Los modelos abiertos de frontera en 2026 son la misma familia con cinco o seis cambios concretos. RMSNorm en lugar de LayerNorm. SwiGLU en lugar de GELU. RoPE en lugar de posiciones aprendidas. GQA o MLA en lugar de MHA completo. Mixture-of-Experts a gran escala. Las matemáticas que ya conoces cubren el 95% de ellos. Esta lección lee Llama 3, DeepSeek-V3, Mixtral, Qwen y Gemma lado a lado y señala la línea exacta en la que cada arquitectura diverge.
 
-**Type:** Learn
-**Languages:** Python (stdlib), Rust
-**Prerequisites:** Fase 10, Lecciones 04, 05, 12 (Pre-entrenamiento, Escalado, Inferencia)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib), Rust
+**Prerrequisitos:** Fase 10, Lecciones 04, 05, 12 (Pre-entrenamiento, Escalado, Inferencia)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
@@ -117,14 +117,14 @@ El atractivo: puedes tener 64 expertos de 7B cada uno (de modo que el total de p
 
 ```mermaid
 graph LR
-    I["Token hidden state"] --> R["Router\n(linear -> softmax)"]
-    R --> T["Top-k selection"]
-    T --> E1["Expert 1\n(MLP)"]
-    T --> E2["Expert 2\n(MLP)"]
-    T --> EN["Expert 64\n(MLP, unused)"]
-    E1 --> S["Weighted sum"]
+    I["Estado oculto del token"] --> R["Router\n(lineal -> softmax)"]
+    R --> T["Selección top-k"]
+    T --> E1["Experto 1\n(MLP)"]
+    T --> E2["Experto 2\n(MLP)"]
+    T --> EN["Experto 64\n(MLP, sin usar)"]
+    E1 --> S["Suma ponderada"]
     E2 --> S
-    S --> O["Output"]
+    S --> O["Salida"]
 
     style EN fill:#eeeeee,stroke:#999,color:#999
     style E1 fill:#1a1a2e,stroke:#51cf66,color:#fff
@@ -132,7 +132,7 @@ graph LR
     style R fill:#1a1a2e,stroke:#e94560,color:#fff
 ```
 
-Pros: el mismo cómputo, más parámetros, mayor capacidad. Contras: la memoria de los expertos sigue teniendo que vivir en algún sitio (así que servir necesita más VRAM que un equivalente denso), balancear la carga del router es difícil, y hacer fine-tuning del router durante el alineamiento es un área de investigación en sí misma.
+Pros: el mismo cómputo, más parámetros, mayor capacidad. Contras: la memoria de los expertos sigue teniendo que vivir en algún sitio (así que servir necesita más VRAM que un equivalente denso), balancear la carga del router es difícil, y hacer un ajuste fino del router durante el alineamiento es un área de investigación en sí misma.
 
 ### Palanca 6: el pre-norm se queda
 

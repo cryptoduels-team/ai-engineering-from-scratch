@@ -4,7 +4,7 @@
 
 **Tipo:** Reference
 **Idiomas:** Python
-**Prerrequisitos:** [El Agent SDK es un harness, no un permiso](../../12-claude-agent-sdk-and-hooks/), [Orquestación y delegación multiagente](../../16-multi-agent-orchestration-and-delegation/), Fase 14, lección 17
+**Prerrequisitos:** [El Agent SDK proporciona un entorno de ejecución, no permisos](../../12-claude-agent-sdk-and-hooks/), [Orquestación y delegación multiagente](../../16-multi-agent-orchestration-and-delegation/), Fase 14, lección 17
 **Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
@@ -24,7 +24,7 @@ el equipo reanuda la misma sesión y dice: "Continúa desde donde te quedaste".
 
 El agente sigue un plan obsoleto. Repite una acción de escritura que ya había
 tenido éxito antes de un timeout. La compactación preservó la historia amplia pero
-descartó un fallo de test crítico. Un subagente reviewer recibe todo el historial
+descartó un fallo de test crítico. Un subagente revisor recibe todo el historial
 del padre y supone que el comportamiento antiguo de la dependencia sigue siendo
 verdadero.
 
@@ -47,13 +47,13 @@ herramientas.
 
 ```mermaid
 flowchart TD
-    G["Goal and current constraints"] --> C["Session context"]
-    S["Durable state\nmanifest, files, checkpoints"] --> C
-    E["Evidence store\ntraces, test results, source IDs"] --> C
-    C --> A["Next action"]
+    G["Objetivo y restricciones actuales"] --> C["Contexto de la sesión"]
+    S["Estado persistente\nmanifiesto, archivos y puntos de control"] --> C
+    E["Almacén de evidencias\ntrazas, pruebas e identificadores de fuentes"] --> C
+    C --> A["Próxima acción"]
     A --> S
     A --> E
-    S --> R["Fresh resume summary"]
+    S --> R["Resumen actualizado para reanudar"]
     E --> R
     R --> C
 ```
@@ -137,7 +137,7 @@ Un subagente debería recibir:
 - reglas de finalización y escalado
 
 No debería recibir historial no relacionado del padre. El aislamiento protege la
-atención y puede preservar la independencia del reviewer.
+atención y puede preservar la independencia del revisor.
 
 El coordinador retiene el estado global y verifica el contrato devuelto antes de
 combinarlo.
@@ -272,7 +272,7 @@ reconciliando el hash del archivo antes de cualquier reintento.
 ### Sesión 3: Revisión independiente
 
 Bifurca un contexto de revisión nuevo. Suministra el diff, los requisitos, los
-tests y la rúbrica, no la transcripción de la implementación. El reviewer devuelve
+tests y la rúbrica, no la transcripción de la implementación. El revisor devuelve
 hallazgos estructurados con evidencia.
 
 ### Requisitos de hooks
@@ -327,7 +327,7 @@ durable y verificación.
 
 ### Bifurcación igual a independencia
 
-Una bifurcación puede heredar evidencia defectuosa. La independencia del reviewer
+Una bifurcación puede heredar evidencia defectuosa. La independencia del revisor
 también requiere una rúbrica limpia y entradas controladas.
 
 ### Hooks en todas partes
@@ -344,7 +344,7 @@ Mantenlos pequeños, observables, versionados y ligados a un invariante nombrado
    nueva.
 4. Crea un mapa de hooks que separe el trabajo semántico del modelo de las puertas
    deterministas.
-5. Prueba un reviewer con y sin el contexto de la transcripción del generador y
+5. Prueba un revisor con y sin el contexto de la transcripción del generador y
    compara los supuestos repetidos.
 
 ## Términos clave

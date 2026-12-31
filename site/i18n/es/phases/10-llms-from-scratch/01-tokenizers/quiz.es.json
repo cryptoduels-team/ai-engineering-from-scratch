@@ -1,7 +1,7 @@
 {
   "questions": [
     {
-      "question": "¿Cuál es el propósito principal de un tokenizer en un pipeline de LLM?",
+      "question": "¿Cuál es el propósito principal de un tokenizador en un pipeline de LLM?",
       "options": [
         "Traducir texto entre idiomas",
         "Comprimir texto para almacenarlo",
@@ -9,7 +9,7 @@
         "Eliminar las stop words del texto"
       ],
       "correct": 2,
-      "explanation": "Los LLM procesan números, no texto. El tokenizer convierte cada carácter, palabra y símbolo en IDs enteros de un vocabulario fijo. Esta conversión no es neutral: determina cómo el modelo 've' el lenguaje.",
+      "explanation": "Los LLM procesan números, no texto. El tokenizador convierte cada carácter, palabra y símbolo en IDs enteros de un vocabulario fijo. Esta conversión no es neutral: determina cómo el modelo 've' el lenguaje.",
       "stage": "pre"
     },
     {
@@ -45,7 +45,7 @@
         "Acelera la tokenización"
       ],
       "correct": 0,
-      "explanation": "Con el fallback a nivel de byte, el tokenizer puede recurrir a los valores crudos de byte (256 posibles) para cualquier carácter que no esté en el vocabulario. Esto garantiza una cobertura completa: ninguna entrada queda 'desconocida'.",
+      "explanation": "Con el fallback a nivel de byte, el tokenizador puede recurrir a los valores crudos de byte (256 posibles) para cualquier carácter que no esté en el vocabulario. Esto garantiza una cobertura completa: ninguna entrada queda 'desconocida'.",
       "stage": "post"
     },
     {

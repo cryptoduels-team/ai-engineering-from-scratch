@@ -2,10 +2,10 @@
 
 > Burns et al. (OpenAI Superalignment, "Weak-to-Strong Generalization", 2023) propusieron un proxy del problema de superalineación: ajustar finamente un modelo fuerte usando etiquetas producidas por un modelo más débil. Si el modelo fuerte generaliza correctamente a partir de una supervisión débil imperfecta, los métodos actuales de alineación a escala humana podrían extenderse a sistemas superhumanos. La supervisión escalable y la W2SG son complementarias. La supervisión escalable (debate, modelado recursivo de recompensas, descomposición de tareas) aumenta la capacidad efectiva del supervisor para que pueda seguir el ritmo del modelo bajo supervisión. La W2SG garantiza que el modelo fuerte generalice correctamente a partir de la supervisión imperfecta que el supervisor proporcione. Debate Helps W2SG (arXiv:2501.13124, enero de 2025) las combina.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de brecha W2SG), TypeScript
-**Prerequisites:** Fase 18 · 01 (seguimiento de instrucciones), Fase 18 · 10 (AI Control), Fase 09 (fundamentos de RL)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de brecha W2SG), TypeScript
+**Prerrequisitos:** Fase 18 · 01 (seguimiento de instrucciones), Fase 18 · 10 (AI Control), Fase 09 (fundamentos de RL)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

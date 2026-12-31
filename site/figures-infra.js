@@ -9,6 +9,7 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, select = LF.select, fmtInt = LF.fmtInt;
+  function esNum(s) { return String(s).replace('.', ','); }
 
   // ── data-parallel: split the global batch into per-GPU shards, all-reduce ──
   function dataParallel(host) {
@@ -34,34 +35,34 @@
         svg.appendChild(lab);
         var cp = svgEl('text', { x: (cx + boxW / 2).toFixed(1), y: (top + 44).toFixed(1), 'text-anchor': 'middle',
           'font-family': 'monospace', 'font-size': '9', fill: 'var(--ink-mute,#777)' });
-        cp.appendChild(document.createTextNode('full copy'));
+        cp.appendChild(document.createTextNode('copia completa'));
         svg.appendChild(cp);
         var shB = svgEl('rect', { x: cx.toFixed(1), y: (top + boxH + 10).toFixed(1), width: boxW.toFixed(1), height: '20', rx: '2',
           fill: 'var(--blueprint,#3553ff)', opacity: '0.85' });
         svg.appendChild(shB);
         var sl = svgEl('text', { x: (cx + boxW / 2).toFixed(1), y: (top + boxH + 24).toFixed(1), 'text-anchor': 'middle',
           'font-family': 'monospace', 'font-size': '9', fill: 'var(--bg,#fafaf5)' });
-        sl.appendChild(document.createTextNode(shard + ' rows'));
+        sl.appendChild(document.createTextNode(shard + ' filas'));
         svg.appendChild(sl);
       }
       var ry = top + boxH + 48;
       svg.appendChild(svgEl('line', { x1: PAD, y1: ry, x2: W - PAD, y2: ry, stroke: 'var(--warn,#b8870f)', 'stroke-width': '2' }));
       var rl = svgEl('text', { x: (W / 2).toFixed(1), y: (ry + 16).toFixed(1), 'text-anchor': 'middle',
         'font-family': 'monospace', 'font-size': '10', fill: 'var(--warn,#b8870f)' });
-      rl.appendChild(document.createTextNode('all-reduce gradients across ' + g + ' GPUs'));
+      rl.appendChild(document.createTextNode('all-reduce de gradientes entre ' + g + ' GPUs'));
       svg.appendChild(rl);
-      num.innerHTML = g + 'x <small>throughput (ideal)</small>';
-      meta.textContent = 'global batch ' + B + ' split into ' + g + ' shards of ' + shard + '  ·  each GPU holds a full model copy';
-      formula.textContent = 'per-GPU batch = ceil(' + B + ' / ' + g + ') = ' + shard + '  ·  gradients summed by all-reduce, weights stay in sync';
+      num.innerHTML = g + 'x <small>rendimiento (ideal)</small>';
+      meta.textContent = 'batch global ' + B + ' dividido en ' + g + ' shards de ' + shard + '  ·  cada GPU guarda una copia completa del modelo';
+      formula.textContent = 'batch por GPU = ceil(' + B + ' / ' + g + ') = ' + shard + '  ·  los gradientes se suman con all-reduce, los pesos siguen sincronizados';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'gpus', 'number of GPUs', 1, 8, 1),
-      slider(state, 'batch', 'global batch size', 8, 1024, 8)
+      slider(state, 'gpus', 'número de GPUs', 1, 8, 1),
+      slider(state, 'batch', 'tamaño del batch global', 8, 1024, 8)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DATA PARALLELISM']), el('span', {}, ['drag the GPU count'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PARALELISMO DE DATOS']), el('span', {}, ['arrastra el número de GPUs'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each GPU holds a complete copy of the model and processes a different slice of the global batch. After the backward pass an all-reduce sums every GPU’s gradients so the copies stay identical. Throughput scales close to linearly with GPU count, but memory does not drop because every device still stores the whole model.'])
+      el('div', { class: 'lf-cap' }, ['Cada GPU guarda una copia completa del modelo y procesa una porción distinta del batch global. Tras la pasada backward, un all-reduce suma los gradientes de cada GPU para que las copias permanezcan idénticas. El rendimiento escala casi linealmente con el número de GPUs, pero la memoria no baja porque cada dispositivo aún almacena el modelo entero.'])
     ]));
     state._render();
   }
@@ -95,20 +96,20 @@
       svg.appendChild(svgEl('line', { x1: PAD, y1: gy, x2: W - PAD, y2: gy, stroke: 'var(--warn,#b8870f)', 'stroke-width': '2' }));
       var gl = svgEl('text', { x: (W / 2).toFixed(1), y: (gy + 16).toFixed(1), 'text-anchor': 'middle',
         'font-family': 'monospace', 'font-size': '10', fill: 'var(--warn,#b8870f)' });
-      gl.appendChild(document.createTextNode('all-gather partial outputs into the full result'));
+      gl.appendChild(document.createTextNode('all-gather de las salidas parciales en el resultado completo'));
       svg.appendChild(gl);
-      num.innerHTML = colsEach + ' <small>columns / GPU</small>';
-      meta.textContent = 'weight matrix W is split column-wise across ' + g + ' GPUs  ·  each holds 1/' + g + ' of the parameters';
-      formula.textContent = 'Y = X·W  with W = [W₁ | … | W' + (g > 1 ? 'ₙ' : '₁') + '],  each GPU computes X·Wᵢ then all-gather  ·  mem/GPU ≈ d/' + g + ' cols = ' + colsEach;
+      num.innerHTML = colsEach + ' <small>columnas / GPU</small>';
+      meta.textContent = 'la matriz de pesos W se divide por columnas entre ' + g + ' GPUs  ·  cada una guarda 1/' + g + ' de los parámetros';
+      formula.textContent = 'Y = X·W  con W = [W₁ | … | W' + (g > 1 ? 'ₙ' : '₁') + '],  cada GPU calcula X·Wᵢ y luego all-gather  ·  mem/GPU ≈ d/' + g + ' cols = ' + colsEach;
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'gpus', 'number of GPUs', 1, 8, 1),
-      slider(state, 'dim', 'output width (columns)', 512, 8192, 256)
+      slider(state, 'gpus', 'número de GPUs', 1, 8, 1),
+      slider(state, 'dim', 'anchura de salida (columnas)', 512, 8192, 256)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TENSOR PARALLELISM']), el('span', {}, ['drag the GPU count'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PARALELISMO DE TENSORES']), el('span', {}, ['arrastra el número de GPUs'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A single large matmul is split across GPUs by partitioning the weight matrix into column blocks. Each GPU multiplies the full input by its slice, producing a partial output, then an all-gather stitches the slices into the complete result. The parameters per GPU drop by the GPU count, which is how one layer too big for a single device gets served.'])
+      el('div', { class: 'lf-cap' }, ['Un solo matmul grande se divide entre GPUs particionando la matriz de pesos en bloques de columnas. Cada GPU multiplica la entrada completa por su porción, produciendo una salida parcial, y luego un all-gather cose las porciones en el resultado completo. Los parámetros por GPU bajan con el número de GPUs, y así se sirve una capa demasiado grande para un solo dispositivo.'])
     ]));
     state._render();
   }
@@ -146,20 +147,20 @@
         sl.appendChild(document.createTextNode('S' + (r + 1)));
         svg.appendChild(sl);
       }
-      num.innerHTML = (bubbleFrac * 100).toFixed(1) + ' <small>% bubble (idle)</small>';
+      num.innerHTML = esNum((bubbleFrac * 100).toFixed(1)) + ' <small>% de burbuja (ocioso)</small>';
       bar.style.width = (bubbleFrac * 100).toFixed(1) + '%';
       barWrap.classList.toggle('over', bubbleFrac > 0.4);
-      meta.textContent = m + ' micro-batches across ' + s + ' stages  ·  grey cells are idle pipeline bubble at fill and drain';
-      formula.textContent = 'bubble fraction = (stages − 1) / (micro-batches + stages − 1) = ' + (s - 1) + ' / ' + (m + s - 1) + ' = ' + (bubbleFrac * 100).toFixed(1) + '%';
+      meta.textContent = m + ' micro-batches entre ' + s + ' etapas  ·  las celdas grises son burbuja de pipeline ociosa al llenar y vaciar';
+      formula.textContent = 'fracción de burbuja = (etapas − 1) / (micro-batches + etapas − 1) = ' + (s - 1) + ' / ' + (m + s - 1) + ' = ' + (bubbleFrac * 100).toFixed(1) + '%';
     };
     var grid = el('div', { class: 'lf-grid' }, [
       slider(state, 'micro', 'micro-batches', 1, 16, 1),
-      slider(state, 'stages', 'pipeline stages', 2, 8, 1)
+      slider(state, 'stages', 'etapas del pipeline', 2, 8, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PIPELINE PARALLELISM']), el('span', {}, ['drag the micro-batch count'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PARALELISMO DE PIPELINE']), el('span', {}, ['arrastra el número de micro-batches'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The model is split into stages, one per GPU, and micro-batches flow through them like an assembly line. While the pipeline fills and drains some stages sit idle, the grey bubble. The bubble fraction is (stages minus one) over (micro-batches plus stages minus one), so feeding more micro-batches amortizes the fixed fill-and-drain cost toward zero.'])
+      el('div', { class: 'lf-cap' }, ['El modelo se divide en etapas, una por GPU, y los micro-batches fluyen por ellas como una línea de montaje. Mientras el pipeline se llena y se vacía, algunas etapas quedan ociosas: la burbuja gris. La fracción de burbuja es (etapas menos uno) sobre (micro-batches más etapas menos uno), así que alimentar con más micro-batches amortiza hacia cero el costo fijo de llenar y vaciar.'])
     ]));
     state._render();
   }
@@ -173,9 +174,9 @@
     var formula = el('div', { class: 'lf-formula' });
     // per-parameter bytes in mixed precision Adam: params 2, grads 2, opt states 12
     var COMPONENTS = [
-      { key: 'params', label: 'parameters (fp16)', bytes: 2, shardAt: 3 },
-      { key: 'grads', label: 'gradients (fp16)', bytes: 2, shardAt: 2 },
-      { key: 'opt', label: 'optimizer states (Adam)', bytes: 12, shardAt: 1 }
+      { key: 'params', label: 'parámetros (fp16)', bytes: 2, shardAt: 3 },
+      { key: 'grads', label: 'gradientes (fp16)', bytes: 2, shardAt: 2 },
+      { key: 'opt', label: 'estados del optimizador (Adam)', bytes: 12, shardAt: 1 }
     ];
     state._render = function () {
       var stage = Number(state.stage), g = state.gpus;
@@ -190,25 +191,25 @@
         var bw = el('i'); bw.style.width = Math.min(100, perGpu / maxBytes * 100).toFixed(1) + '%';
         if (sharded) bw.style.background = 'var(--warn,#b8870f)';
         var lab = el('label', {}, [c.label + (sharded ? ' ÷ ' + g : ''),
-          el('b', {}, [perGpu.toFixed(2) + ' B/param'])]);
+          el('b', {}, [esNum(perGpu.toFixed(2)) + ' B/param'])]);
         rows.appendChild(el('div', { class: 'lf-ctrl' }, [lab, el('div', { class: 'lf-bar' }, [bw])]));
       }
-      num.innerHTML = total.toFixed(2) + ' <small>bytes / param / GPU</small>';
-      meta.textContent = 'ZeRO stage ' + stage + '  ·  ' + g + ' GPUs  ·  '
-        + (stage === 0 ? 'nothing sharded (plain data parallel)'
-          : stage === 1 ? 'optimizer states sharded'
-            : stage === 2 ? 'optimizer states + gradients sharded'
-              : 'optimizer states + gradients + parameters sharded');
-      formula.textContent = 'full footprint 16 B/param  →  sharded components divided across ' + g + ' GPUs  →  ' + total.toFixed(2) + ' B/param per GPU';
+      num.innerHTML = esNum(total.toFixed(2)) + ' <small>bytes / param / GPU</small>';
+      meta.textContent = 'etapa ZeRO ' + stage + '  ·  ' + g + ' GPUs  ·  '
+        + (stage === 0 ? 'nada fragmentado (paralelismo de datos simple)'
+          : stage === 1 ? 'estados del optimizador fragmentados'
+            : stage === 2 ? 'estados del optimizador + gradientes fragmentados'
+              : 'estados del optimizador + gradientes + parámetros fragmentados');
+      formula.textContent = 'huella completa 16 B/param  →  componentes fragmentados divididos entre ' + g + ' GPUs  →  ' + total.toFixed(2) + ' B/param por GPU';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'stage', 'ZeRO stage', [['stage 0', '0'], ['stage 1', '1'], ['stage 2', '2'], ['stage 3', '3']]),
-      slider(state, 'gpus', 'data-parallel GPUs', 2, 64, 1)
+      select(state, 'stage', 'etapa ZeRO', [['etapa 0', '0'], ['etapa 1', '1'], ['etapa 2', '2'], ['etapa 3', '3']]),
+      slider(state, 'gpus', 'GPUs de paralelismo de datos', 2, 64, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ZERO SHARDING']), el('span', {}, ['pick the ZeRO stage'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['FRAGMENTACIÓN ZERO']), el('span', {}, ['elige la etapa ZeRO'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, rows, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Plain data parallelism replicates the full optimizer state, gradients, and parameters on every GPU. ZeRO removes that redundancy in stages: stage 1 shards the heavy Adam optimizer states, stage 2 adds gradients, stage 3 adds the parameters themselves. Each stage cuts the per-GPU memory further, trading a little communication for the ability to train far larger models.'])
+      el('div', { class: 'lf-cap' }, ['El paralelismo de datos simple replica el estado completo del optimizador, los gradientes y los parámetros en cada GPU. ZeRO elimina esa redundancia en etapas: la etapa 1 fragmenta los pesados estados del optimizador Adam, la etapa 2 añade los gradientes, la etapa 3 añade los parámetros mismos. Cada etapa recorta más la memoria por GPU, cambiando un poco de comunicación por la capacidad de entrenar modelos mucho más grandes.'])
     ]));
     state._render();
   }
@@ -232,34 +233,34 @@
       var acts = state.batch * state.params * 0.6;
       var total = weights + grads + opt + acts;
       var parts = [
-        { label: 'weights (2 B)', v: weights },
-        { label: 'gradients (2 B)', v: grads },
-        { label: 'optimizer states (Adam ~12 B)', v: opt },
-        { label: 'activations (batch ' + state.batch + ')', v: acts }
+        { label: 'pesos (2 B)', v: weights },
+        { label: 'gradientes (2 B)', v: grads },
+        { label: 'estados del optimizador (Adam ~12 B)', v: opt },
+        { label: 'activaciones (batch ' + state.batch + ')', v: acts }
       ];
       while (rows.firstChild) rows.removeChild(rows.firstChild);
       parts.forEach(function (p) {
         var bw = el('i'); bw.style.width = Math.min(100, p.v / REF * 100).toFixed(1) + '%';
         rows.appendChild(el('div', { class: 'lf-ctrl' }, [
-          el('label', {}, [p.label, el('b', {}, [p.v.toFixed(1) + ' GB'])]),
+          el('label', {}, [p.label, el('b', {}, [esNum(p.v.toFixed(1)) + ' GB'])]),
           el('div', { class: 'lf-bar' }, [bw])
         ]));
       });
-      num.innerHTML = total.toFixed(total < 100 ? 1 : 0) + ' <small>GB total</small>';
+      num.innerHTML = esNum(total.toFixed(total < 100 ? 1 : 0)) + ' <small>GB total</small>';
       var pct = Math.min(100, total / REF * 100);
       bar.style.width = pct + '%';
       barWrap.classList.toggle('over', total > REF);
-      meta.textContent = (total > REF ? '⚠ exceeds ' : '') + Math.round(total / REF * 100) + '% of one ' + REF + ' GB GPU  ·  optimizer states dominate at training time';
-      formula.textContent = state.params + 'B params × (2 + 2 + 12) B = ' + (weights + grads + opt).toFixed(0) + ' GB fixed, + ' + acts.toFixed(1) + ' GB activations';
+      meta.textContent = (total > REF ? '⚠ excede ' : '') + Math.round(total / REF * 100) + '% de una GPU de ' + REF + ' GB  ·  los estados del optimizador dominan en tiempo de entrenamiento';
+      formula.textContent = state.params + 'B params × (2 + 2 + 12) B = ' + (weights + grads + opt).toFixed(0) + ' GB fijos, + ' + acts.toFixed(1) + ' GB de activaciones';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'params', 'model params (billions)', 1, 70, 1),
-      slider(state, 'batch', 'batch size', 1, 64, 1)
+      slider(state, 'params', 'parámetros del modelo (miles de millones)', 1, 70, 1),
+      slider(state, 'batch', 'tamaño de batch', 1, 64, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TRAINING MEMORY']), el('span', {}, ['drag params and batch'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MEMORIA DE ENTRENAMIENTO']), el('span', {}, ['arrastra parámetros y batch'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, rows, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Training memory is more than the weights. In mixed-precision Adam each parameter costs two bytes for the fp16 weight, two for the gradient, and about twelve for the optimizer states, so the fixed cost is roughly sixteen bytes per parameter before a single activation. Activations then scale with batch size. This is why a model that fits for inference can be far too large to train on one GPU.'])
+      el('div', { class: 'lf-cap' }, ['La memoria de entrenamiento es más que los pesos. En Adam de precisión mixta cada parámetro cuesta dos bytes por el peso fp16, dos por el gradiente y unos doce por los estados del optimizador, así que el costo fijo es de unos dieciséis bytes por parámetro antes de una sola activación. Las activaciones luego escalan con el tamaño de batch. Por eso un modelo que cabe para inferencia puede ser demasiado grande para entrenarlo en una GPU.'])
     ]));
     state._render();
   }
@@ -295,14 +296,14 @@
       svg.appendChild(svgEl('circle', { cx: px(b), cy: pyT(thru(b)), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       svg.appendChild(svgEl('circle', { cx: px(b), cy: pyL(lat(b)), r: '4', fill: 'var(--ink-mute,#999)' }));
       num.innerHTML = fmtInt(Math.round(thru(b))) + ' <small>tokens/sec</small>';
-      meta.textContent = 'batch ' + b + '  ·  per-request latency ' + lat(b).toFixed(0) + ' ms  ·  knee near batch ' + knee + ' (orange)';
-      formula.textContent = 'larger batch → throughput rises toward saturation, latency rises linearly  ·  pick batch at the knee for the best of both';
+      meta.textContent = 'batch ' + b + '  ·  latencia por petición ' + lat(b).toFixed(0) + ' ms  ·  la rodilla queda cerca del batch ' + knee + ' (naranja)';
+      formula.textContent = 'batch más grande → el rendimiento sube hacia la saturación, la latencia sube linealmente  ·  elige el batch en la rodilla para lo mejor de ambos';
     };
-    var grid = el('div', {}, [slider(state, 'batch', 'batch size', 1, BMAX, 1)]);
+    var grid = el('div', {}, [slider(state, 'batch', 'tamaño de batch', 1, BMAX, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['THROUGHPUT / LATENCY']), el('span', {}, ['drag the batch size'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RENDIMIENTO / LATENCIA']), el('span', {}, ['arrastra el tamaño de batch'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Blue is throughput, the dashed grey line is per-request latency. Bigger batches keep the GPU busier so total tokens per second climbs, but each individual request waits longer behind the others, so latency rises too. The knee (orange) is where throughput stops growing much while latency keeps climbing, which is the batch size most serving systems aim for.'])
+      el('div', { class: 'lf-cap' }, ['El azul es el rendimiento, la línea gris discontinua es la latencia por petición. Los batches más grandes mantienen la GPU más ocupada, así que los tokens totales por segundo suben, pero cada petición individual espera más detrás de las demás, y la latencia también sube. La rodilla (naranja) es donde el rendimiento deja de crecer mucho mientras la latencia sigue subiendo, y es el tamaño de batch que buscan la mayoría de sistemas de serving.'])
     ]));
     state._render();
   }
@@ -337,22 +338,22 @@
       if (replicas > RMAX) {
         var more = svgEl('text', { x: (ox + 5 * (bw + gx)).toFixed(1), y: (oy + 2 * (bh + gy) + 14).toFixed(1),
           'font-family': 'monospace', 'font-size': '11', fill: 'var(--ink-mute,#777)' });
-        more.appendChild(document.createTextNode('+ ' + (replicas - RMAX) + ' more'));
+        more.appendChild(document.createTextNode('+ ' + (replicas - RMAX) + ' más'));
         svg.appendChild(more);
       }
       var headroom = replicas * cap - qps;
       num.innerHTML = replicas + ' <small>replicas</small>';
-      meta.textContent = qps + ' QPS  ·  ' + cap + ' QPS per replica  ·  headroom ' + headroom + ' QPS keeps latency under target';
+      meta.textContent = qps + ' QPS  ·  ' + cap + ' QPS por réplica  ·  un margen de ' + headroom + ' QPS mantiene la latencia bajo el objetivo';
       formula.textContent = 'replicas = ceil(QPS / per-replica capacity) = ceil(' + qps + ' / ' + cap + ') = ' + replicas;
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'qps', 'incoming load (QPS)', 0, 480, 10),
-      slider(state, 'cap', 'per-replica capacity (QPS)', 10, 80, 5)
+      slider(state, 'qps', 'carga entrante (QPS)', 0, 480, 10),
+      slider(state, 'cap', 'capacidad por réplica (QPS)', 10, 80, 5)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['AUTOSCALING']), el('span', {}, ['drag the incoming load'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['AUTOESCALADO']), el('span', {}, ['arrastra la carga entrante'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['An autoscaler adds and removes replicas so that the offered load stays within capacity and latency holds under its target. The replica count is the load divided by what one replica can serve, rounded up. Raise the QPS and replicas spin up; lower it and they scale back down, which is what keeps both latency and cost in check.'])
+      el('div', { class: 'lf-cap' }, ['Un autoescaler añade y quita réplicas para que la carga ofrecida se mantenga dentro de la capacidad y la latencia se sostenga bajo su objetivo. El número de réplicas es la carga dividida entre lo que una réplica puede servir, redondeado hacia arriba. Sube el QPS y las réplicas se levantan; bájalo y reducen la escala, y eso es lo que mantiene la latencia y el costo en control.'])
     ]));
     state._render();
   }
@@ -370,20 +371,20 @@
       var price = state.price, tps = state.tps;
       var tokensPerHr = tps * 3600;
       var costPerMillion = price / tokensPerHr * 1e6;
-      num.innerHTML = '$' + costPerMillion.toFixed(costPerMillion < 1 ? 3 : 2) + ' <small>/ 1M tokens</small>';
+      num.innerHTML = '$' + esNum(costPerMillion.toFixed(costPerMillion < 1 ? 3 : 2)) + ' <small>/ 1M tokens</small>';
       bar.style.width = Math.min(100, costPerMillion / REF * 100).toFixed(1) + '%';
       barWrap.classList.toggle('over', costPerMillion > REF);
-      meta.textContent = '$' + price.toFixed(2) + '/hr GPU  ·  ' + fmtInt(tps) + ' tokens/sec  ·  ' + (tokensPerHr / 1e6).toFixed(1) + 'M tokens/hr served';
-      formula.textContent = 'cost/1M = (price/hr) / (tokens/sec × 3600) × 10⁶ = (' + price.toFixed(2) + ' / ' + fmtInt(tokensPerHr) + ') × 10⁶ = $' + costPerMillion.toFixed(3);
+      meta.textContent = '$' + esNum(price.toFixed(2)) + '/h por GPU  ·  ' + fmtInt(tps) + ' tokens/sec  ·  ' + esNum((tokensPerHr / 1e6).toFixed(1)) + 'M de tokens/h servidos';
+      formula.textContent = 'coste/1M = (precio/h) / (tokens/sec × 3600) × 10⁶ = (' + price.toFixed(2) + ' / ' + fmtInt(tokensPerHr) + ') × 10⁶ = $' + costPerMillion.toFixed(3);
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'price', 'GPU price ($/hr)', 0.5, 12, 0.1),
-      slider(state, 'tps', 'throughput (tokens/sec)', 100, 8000, 100)
+      slider(state, 'price', 'precio de la GPU ($/h)', 0.5, 12, 0.1),
+      slider(state, 'tps', 'rendimiento (tokens/sec)', 100, 8000, 100)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['COST PER TOKEN']), el('span', {}, ['drag price and throughput'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['COSTE POR TOKEN']), el('span', {}, ['arrastra precio y rendimiento'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [num, barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Serving economics reduce to two numbers: what the GPU costs per hour and how many tokens it produces in that hour. Cost per million tokens is the hourly price divided by the tokens served per hour, scaled to a million. Doubling throughput halves the unit cost, which is why batching, quantization, and faster kernels all translate directly into a lower price per token.'])
+      el('div', { class: 'lf-cap' }, ['La economía del serving se reduce a dos números: lo que cuesta la GPU por hora y cuántos tokens produce en esa hora. El coste por millón de tokens es el precio horario dividido entre los tokens servidos por hora, escalado a un millón. Duplicar el rendimiento reduce a la mitad el coste unitario, y por eso el batching, la cuantización y los kernels más rápidos se traducen directamente en un precio por token más bajo.'])
     ]));
     state._render();
   }
@@ -406,7 +407,7 @@
     state._render = function () {
       var ai = Math.pow(10, state.logAI);
       var perf = attainable(ai);
-      var bound = ai < ridge ? 'memory-bound' : 'compute-bound';
+      var bound = ai < ridge ? 'ligado a memoria' : 'ligado a cálculo';
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       // roofline: slanted memory roof then flat compute roof
       var d = '', i, a;
@@ -421,17 +422,17 @@
       // kernel marker
       svg.appendChild(svgEl('circle', { cx: lx(ai), cy: ly(perf), r: '5', fill: 'var(--warn,#b8870f)' }));
       var rl = svgEl('text', { x: (rx + 4).toFixed(1), y: (PAD + 12).toFixed(1), 'font-family': 'monospace', 'font-size': '9', fill: 'var(--ink-mute,#777)' });
-      rl.appendChild(document.createTextNode('ridge ' + ridge.toFixed(0) + ' FLOP/B'));
+      rl.appendChild(document.createTextNode('cresta ' + ridge.toFixed(0) + ' FLOP/B'));
       svg.appendChild(rl);
-      num.innerHTML = bound + ' <small>at AI ' + ai.toFixed(ai < 10 ? 1 : 0) + ' FLOP/B</small>';
-      meta.textContent = 'attainable ' + perf.toFixed(0) + ' GFLOP/s  ·  ' + (ai < ridge ? 'starved on memory bandwidth: feed it more reuse' : 'saturating the compute units: near peak');
-      formula.textContent = 'attainable = min(peak compute, bandwidth × AI)  ·  ridge at AI = peak/BW = ' + ridge.toFixed(0) + ' FLOP/byte';
+      num.innerHTML = bound + ' <small>en AI ' + esNum(ai.toFixed(ai < 10 ? 1 : 0)) + ' FLOP/B</small>';
+      meta.textContent = 'alcanzable ' + perf.toFixed(0) + ' GFLOP/s  ·  ' + (ai < ridge ? 'con hambre de ancho de banda de memoria: dale más reutilización' : 'saturando las unidades de cálculo: cerca del pico');
+      formula.textContent = 'alcanzable = min(pico de cálculo, ancho de banda × AI)  ·  la cresta en AI = peak/BW = ' + ridge.toFixed(0) + ' FLOP/byte';
     };
-    var grid = el('div', {}, [slider(state, 'logAI', 'arithmetic intensity (10^x FLOP/byte)', -0.3, 3, 0.05)]);
+    var grid = el('div', {}, [slider(state, 'logAI', 'intensidad aritmética (10^x FLOP/byte)', -0.3, 3, 0.05)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ROOFLINE']), el('span', {}, ['drag the arithmetic intensity'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ROOFLINE']), el('span', {}, ['arrastra la intensidad aritmética'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, num, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Arithmetic intensity is the FLOPs a kernel does per byte it moves. On the left the slanted roof means performance is capped by memory bandwidth; on the right the flat roof means it is capped by raw compute. The ridge is where the two meet. A kernel below and left of the ridge (orange) is memory-bound, and the fix is more data reuse, not a faster chip.'])
+      el('div', { class: 'lf-cap' }, ['La intensidad aritmética es la cantidad de FLOPs que hace un kernel por cada byte que mueve. A la izquierda, el techo inclinado significa que el rendimiento está limitado por el ancho de banda de memoria; a la derecha, el techo plano significa que está limitado por el cálculo bruto. La cresta es donde se encuentran los dos. Un kernel por debajo y a la izquierda de la cresta (naranja) está ligado a memoria, y la solución es más reutilización de datos, no un chip más rápido.'])
     ]));
     state._render();
   }

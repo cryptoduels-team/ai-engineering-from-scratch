@@ -22,7 +22,7 @@ module.exports = figure('fig-3-5', {
     f.text(266, y + 19, rule, { size: 12, serif: true });
   });
   f.kicker(20, 282, 'prefetch de almacenamiento en v0.5.22');
-  f.text(20, 304, 'se omite bajo 256 tokens matcheados · para tras 1.0 s + 0.25 s por cada 1,024 tokens', { size: 11.5, serif: true, hue: 'ink-soft' });
+  f.text(20, 304, 'se omite bajo 256 tokens coincidentes · para tras 1.0 s + 0.25 s por cada 1,024 tokens', { size: 11.5, serif: true, hue: 'ink-soft' });
   f.beat(1);
   f.arrow([l1.x + l1.w, 60], [l2.x - 1, 60], { style: 'write', label: 'copiar' });
   f.beat(2);

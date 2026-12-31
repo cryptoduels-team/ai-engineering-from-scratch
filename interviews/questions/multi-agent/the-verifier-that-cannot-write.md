@@ -16,11 +16,11 @@ related: [multi-agent/a-number-that-never-existed]
 updated: 2026-11-03
 ---
 
-Estás agregando un agent de revisión a un equipo que comparte una memoria. Un compañero quiere que el checker arregle directamente las entradas equivocadas, porque ese es el diseño más simple. Especifica el checker: qué lee, qué puede escribir, a dónde van sus resultados, y de qué puede y no puede proteger. Defiende las restricciones.
+Estás agregando un agent de revisión a un equipo que comparte una memoria. Un compañero quiere que el verificador arregle directamente las entradas equivocadas, porque ese es el diseño más simple. Especifica el verificador: qué lee, qué puede escribir, a dónde van sus resultados, y de qué puede y no puede proteger. Defiende las restricciones.
 
 ## Respuesta corta
 
-El checker lee la memoria compartida como cualquier otro agent, re-obtiene las fuentes que citan las entradas, y compara. No tiene handle de escritura a la memoria compartida, solo a un canal de verificación separado que lee un humano o un agent de decisión. No puede evitar que se escriba una entrada mala, y puede ser engañado por una entrada que no cita fuente alguna, pero sus veredictos nunca se convierten en un hecho compartido. Un checker que escribe en la memoria es envenenado por la misma memoria que revisa, y entonces sus veredictos llevan el veneno más lejos.
+El verificador lee la memoria compartida como cualquier otro agent, re-obtiene las fuentes que citan las entradas, y compara. No tiene handle de escritura a la memoria compartida, solo a un canal de verificación separado que lee un humano o un agent de decisión. No puede evitar que se escriba una entrada mala, y puede ser engañado por una entrada que no cita fuente alguna, pero sus veredictos nunca se convierten en un hecho compartido. Un checker que escribe en la memoria es envenenado por la misma memoria que revisa, y entonces sus veredictos llevan el veneno más lejos.
 
 ## Respuesta completa
 
@@ -56,7 +56,7 @@ La procedencia en cada escritura le da al verifier algo que revisar. El log appe
 
 - **Nivel 3:** El verifier marca una entrada que el analyst ya usó. ¿Qué le pasa a la entrada del analyst? Esperado: se queda en el log, una entrada nueva puede supersederla con el hallazgo como razón, y el reporte final lleva la retractación.
 - **Nivel 3:** ¿Cuántos verifiers despliegas? Esperado: al menos uno, y más si el pool está particionado por topic, con cada verifier suscrito a los topics que puede revisar.
-- **Nivel 4:** ¿Cómo mantienes independiente el acceso a fuentes del verifier? Esperado: obtiene desde la ubicación original con sus propias tools, no desde una cache que llenó un writer, si no revisa la entrada contra una copia de sí misma.
+- **Nivel 4:** ¿Cómo mantienes independiente el acceso a fuentes del verifier? Esperado: obtiene desde la ubicación original con sus propias tools, no desde una caché que llenó un writer, si no revisa la entrada contra una copia de sí misma.
 - **Nivel 4:** ¿Qué métrica te dice que el verifier está haciendo trabajo útil? Esperado: la proporción de escrituras que son supersesiones y la proporción de entradas marcadas, leídas juntas, con una tasa de marcas al alza como señal temprana de un writer que alucina.
 
 ## Respuestas incorrectas

@@ -1,3 +1,3 @@
-# Stage 4
+# Etapa 4
 
-Implement `exportCalendar(plan, createdAt); renderPlan(plan)` in the workspace main module.
+Implementa `exportCalendar(plan, createdAt); renderPlan(plan)` en el módulo principal del espacio de trabajo.

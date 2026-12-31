@@ -79,21 +79,21 @@ Dos secuencias de eventos son igualmente válidas.
 ### Gana la cancelación
 
 ```text
-request starts
-client sends cancellation signal
-server marks request cancelled
-worker reaches completion
-server suppresses the response
+la solicitud comienza
+el cliente envía la señal de cancelación
+el servidor marca la solicitud como cancelada
+el worker alcanza la finalización
+el servidor suprime la respuesta
 ```
 
 ### Gana la finalización
 
 ```text
-request starts
-worker commits the result
-server sends the response
-cancellation arrives late
-server ignores the late notification
+la solicitud comienza
+el worker confirma el resultado
+el servidor envía la respuesta
+la cancelación llega tarde
+el servidor ignora la notificación tardía
 ```
 
 El cliente también debe ignorar una respuesta tardía de una solicitud que ya abandonó. La latencia de la red implica que ninguna de las partes puede demostrar qué evento observó primero la otra.
@@ -116,12 +116,12 @@ Usa dos límites:
 El progreso puede reiniciar el reloj de inactividad. Nunca debe eliminar el plazo máximo.
 
 ```text
-start: 0 ms
-progress: 400 ms
-progress: 800 ms
-progress: 1200 ms
-idle timeout: 500 ms
-maximum timeout: 2000 ms
+inicio: 0 ms
+progreso: 400 ms
+progreso: 800 ms
+progreso: 1200 ms
+tiempo de inactividad: 500 ms
+tiempo máximo: 2000 ms
 ```
 
 A los 1500 ms, la solicitud sigue activa porque el último progreso solo tiene 300 ms de antigüedad. A los 2000 ms, el plazo máximo la cancela incluso si otro evento de progreso llegó en el ms 1999.
@@ -176,9 +176,9 @@ La misma clave y los mismos argumentos devuelven el resultado almacenado. La mis
 Esta secuencia es insegura:
 
 ```text
-check key
-run mutation
-store result
+verificar la clave
+ejecutar la mutación
+guardar el resultado
 ```
 
 Dos workers pueden observar ambos una clave ausente y ejecutar ambos la mutación. Un
@@ -277,11 +277,11 @@ Si 10.000 clientes se reconectan exactamente en el segundo 1, el servidor en rec
 Usa backoff exponencial con jitter y un tope. La lección calcula jitter determinista a partir del id del cliente y del número de intento para que las pruebas sigan siendo reproducibles:
 
 ```text
-attempt 0: up to 250 ms
-attempt 1: up to 500 ms
-attempt 2: up to 1000 ms
+intento 0: hasta 250 ms
+intento 1: hasta 500 ms
+intento 2: hasta 1000 ms
 ...
-cap: 8000 ms
+tope: 8000 ms
 ```
 
 En producción se puede usar aleatoriedad criptográficamente segura o del runtime. La invariante es la distribución, no una fórmula específica.

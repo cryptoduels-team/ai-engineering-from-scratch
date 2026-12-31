@@ -2,10 +2,10 @@
 
 > Encuentra la calle más ancha entre dos clases. Esa es toda la idea.
 
-**Type:** Build
-**Language:** Python
-**Prerequisites:** Fase 1 (Lecciones 08 Optimización, 14 Normas y Distancias, 18 Optimización Convexa)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 1 (Lecciones 08 Optimización, 14 Normas y Distancias, 18 Optimización Convexa)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de Aprendizaje
 
@@ -33,28 +33,28 @@ Dados datos linealmente separables con etiquetas $y_i \in \lbrace -1, +1 \rbrace
 La distancia de un punto $x_i$ al hiperplano es:
 
 ```math
-\text{distance} = \frac{\lvert w^T x_i + b \rvert}{\lVert w \rVert}
+\text{distancia} = \frac{\lvert w^T x_i + b \rvert}{\lVert w \rVert}
 ```
 
 Para un punto correctamente clasificado: $y_i (w^T x_i + b) > 0$. El margen es el doble de la distancia del hiperplano al punto más cercano de cada lado.
 
 ```mermaid
 graph LR
-    subgraph Margin
+    subgraph Margin["Margen"]
         direction TB
         A["w^T x + b = +1"] ~~~ B["w^T x + b = 0"] ~~~ C["w^T x + b = -1"]
     end
-    D["+ class points"] --> A
-    E["- class points"] --> C
-    B --- F["Decision boundary"]
+    D["Puntos de la clase +"] --> A
+    E["Puntos de la clase -"] --> C
+    B --- F["Frontera de decisión"]
 ```
 
 El problema de optimización:
 
 ```math
 \begin{aligned}
-\text{maximize} \quad & \frac{2}{\lVert w \rVert} \quad \text{(the margin width)} \\
-\text{subject to} \quad & y_i (w^T x_i + b) \ge 1 \quad \text{for all } i
+\text{maximizar} \quad & \frac{2}{\lVert w \rVert} \quad \text{(el ancho del margen)} \\
+\text{sujeto a} \quad & y_i (w^T x_i + b) \ge 1 \quad \text{para todo } i
 \end{aligned}
 ```
 
@@ -62,8 +62,8 @@ De manera equivalente (minimizar $\lVert w \rVert^2$ es más fácil de optimizar
 
 ```math
 \begin{aligned}
-\text{minimize} \quad & \frac{1}{2} \lVert w \rVert^2 \\
-\text{subject to} \quad & y_i (w^T x_i + b) \ge 1 \quad \text{for all } i
+\text{minimizar} \quad & \frac{1}{2} \lVert w \rVert^2 \\
+\text{sujeto a} \quad & y_i (w^T x_i + b) \ge 1 \quad \text{para todo } i
 \end{aligned}
 ```
 
@@ -73,12 +73,12 @@ Este es un programa cuadrático convexo. Tiene una única solución global. Los 
 
 ```mermaid
 graph TD
-    subgraph Classification
-        SV1["Support Vector (+ class)<br>y(w'x+b) = 1"] --- DB["Decision Boundary<br>w'x+b = 0"]
-        DB --- SV2["Support Vector (- class)<br>y(w'x+b) = 1"]
+    subgraph Classification["Clasificación"]
+        SV1["Vector de soporte (clase +)<br>y(w'x+b) = 1"] --- DB["Frontera de decisión<br>w'x+b = 0"]
+        DB --- SV2["Vector de soporte (clase -)<br>y(w'x+b) = 1"]
     end
-    O1["Other + points<br>(do not affect boundary)"] -.-> SV1
-    O2["Other - points<br>(do not affect boundary)"] -.-> SV2
+    O1["Otros puntos +<br>(no afectan la frontera)"] -.-> SV1
+    O2["Otros puntos -<br>(no afectan la frontera)"] -.-> SV2
 ```
 
 La mayoría de los puntos de entrenamiento son irrelevantes. Solo importan los vectores de soporte. Por eso las SVM son eficientes en memoria a la hora de predecir: solo necesitas almacenar los vectores de soporte, no todo el conjunto de entrenamiento.
@@ -91,9 +91,9 @@ Los datos reales rara vez son perfectamente separables. Algunos puntos pueden qu
 
 ```math
 \begin{aligned}
-\text{minimize} \quad & \frac{1}{2} \lVert w \rVert^2 + C \sum_i \xi_i \\
-\text{subject to} \quad & y_i (w^T x_i + b) \ge 1 - \xi_i \\
-& \xi_i \ge 0 \quad \text{for all } i
+\text{minimizar} \quad & \frac{1}{2} \lVert w \rVert^2 + C \sum_i \xi_i \\
+\text{sujeto a} \quad & y_i (w^T x_i + b) \ge 1 - \xi_i \\
+& \xi_i \ge 0 \quad \text{para todo } i
 \end{aligned}
 ```
 
@@ -111,7 +111,7 @@ $C$ es la intensidad de regularización, invertida. $C$ grande = menos regulariz
 La SVM de margen suave puede reescribirse como una optimización sin restricciones:
 
 ```math
-\text{minimize} \quad \frac{1}{2} \lVert w \rVert^2 + C \sum_i \max(0, 1 - y_i (w^T x_i + b))
+\text{minimizar} \quad \frac{1}{2} \lVert w \rVert^2 + C \sum_i \max(0, 1 - y_i (w^T x_i + b))
 ```
 
 El término $\max(0, 1 - y_i f(x_i))$ es el hinge loss. Vale cero cuando el punto está correctamente clasificado y más allá del margen. Es lineal cuando el punto está dentro del margen o mal clasificado.
@@ -138,8 +138,8 @@ Compara con la pérdida logística (regresión logística):
 
 ```math
 \begin{aligned}
-\text{Hinge:} \quad & \max(0, 1 - y f(x)) && \text{Hard cutoff at margin} \\
-\text{Logistic:} \quad & \log(1 + \exp(-y f(x))) && \text{Smooth, never exactly zero}
+\text{Pérdida de bisagra:} \quad & \max(0, 1 - y f(x)) && \text{Corte brusco en el margen} \\
+\text{Pérdida logística:} \quad & \log(1 + \exp(-y f(x))) && \text{Suave, nunca exactamente cero}
 \end{aligned}
 ```
 
@@ -152,12 +152,12 @@ Puedes entrenar una SVM lineal usando descenso de gradiente sobre el hinge loss 
 ```math
 \begin{aligned}
 & L(w, b) = \frac{\lambda}{2} \lVert w \rVert^2 + \frac{1}{n} \sum_i \max(0, 1 - y_i (w^T x_i + b)) \\[6pt]
-& \text{Gradient with respect to } w\text{:} \\
-& \quad \text{If } y_i (w^T x_i + b) \ge 1\text{:} \quad \frac{\partial L}{\partial w} = \lambda w \\
-& \quad \text{If } y_i (w^T x_i + b) < 1\text{:} \quad \frac{\partial L}{\partial w} = \lambda w - y_i x_i \\[6pt]
-& \text{Gradient with respect to } b\text{:} \\
-& \quad \text{If } y_i (w^T x_i + b) \ge 1\text{:} \quad \frac{\partial L}{\partial b} = 0 \\
-& \quad \text{If } y_i (w^T x_i + b) < 1\text{:} \quad \frac{\partial L}{\partial b} = -y_i
+& \text{Gradiente respecto de } w\text{:} \\
+& \quad \text{Si } y_i (w^T x_i + b) \ge 1\text{:} \quad \frac{\partial L}{\partial w} = \lambda w \\
+& \quad \text{Si } y_i (w^T x_i + b) < 1\text{:} \quad \frac{\partial L}{\partial w} = \lambda w - y_i x_i \\[6pt]
+& \text{Gradiente respecto de } b\text{:} \\
+& \quad \text{Si } y_i (w^T x_i + b) \ge 1\text{:} \quad \frac{\partial L}{\partial b} = 0 \\
+& \quad \text{Si } y_i (w^T x_i + b) < 1\text{:} \quad \frac{\partial L}{\partial b} = -y_i
 \end{aligned}
 ```
 
@@ -169,8 +169,8 @@ El dual lagrangiano del problema de la SVM (de la Lección 18 de la Fase 1, cond
 
 ```math
 \begin{aligned}
-\text{maximize} \quad & \sum_i \alpha_i - \frac{1}{2} \sum_{i,j} \alpha_i \alpha_j y_i y_j (x_i \cdot x_j) \\
-\text{subject to} \quad & 0 \le \alpha_i \le C \\
+\text{maximizar} \quad & \sum_i \alpha_i - \frac{1}{2} \sum_{i,j} \alpha_i \alpha_j y_i y_j (x_i \cdot x_j) \\
+\text{sujeto a} \quad & 0 \le \alpha_i \le C \\
 & \sum_i \alpha_i y_i = 0
 \end{aligned}
 ```
@@ -179,9 +179,9 @@ El dual solo involucra productos punto $x_i \cdot x_j$ entre puntos de datos. Es
 
 ```math
 \begin{aligned}
-\text{Linear kernel:} \quad & K(x, z) = x \cdot z \\
-\text{Polynomial kernel:} \quad & K(x, z) = (x \cdot z + c)^d \\
-\text{RBF (Gaussian):} \quad & K(x, z) = \exp(-\gamma \lVert x - z \rVert^2)
+\text{Kernel lineal:} \quad & K(x, z) = x \cdot z \\
+\text{Kernel polinómico:} \quad & K(x, z) = (x \cdot z + c)^d \\
+\text{RBF (gaussiano):} \quad & K(x, z) = \exp(-\gamma \lVert x - z \rVert^2)
 \end{aligned}
 ```
 
@@ -189,13 +189,13 @@ El kernel RBF mapea los datos a un espacio de dimensión infinita. Los puntos ce
 
 ```mermaid
 graph LR
-    subgraph "Input Space (not separable)"
-        A["Data points in 2D<br>circular boundary"]
+    subgraph "Espacio de entrada (no separable)"
+        A["Puntos de datos en 2D<br>frontera circular"]
     end
-    subgraph "Feature Space (separable)"
-        B["Data points in higher dim<br>linear boundary"]
+    subgraph "Espacio de características (separable)"
+        B["Puntos de datos en dimensión superior<br>frontera lineal"]
     end
-    A -->|"Kernel trick<br>K(x,z) = phi(x).phi(z)"| B
+    A -->|"Truco del kernel<br>K(x,z) = phi(x).phi(z)"| B
 ```
 
 El truco del kernel calcula el producto punto en el espacio de alta dimensión sin necesidad de ir nunca allí. Para el kernel polinómico de grado $d$ en $D$ dimensiones, el espacio de características explícito tiene $O(D^d)$ dimensiones. Pero $K(x, z)$ se calcula en tiempo $O(D)$.
@@ -206,8 +206,8 @@ La Regresión de Vectores de Soporte ajusta un tubo de ancho $\epsilon$ alrededo
 
 ```math
 \begin{aligned}
-\text{minimize} \quad & \frac{1}{2} \lVert w \rVert^2 + C \sum_i (\xi_i + \xi_i^*) \\
-\text{subject to} \quad & y_i - (w^T x_i + b) \le \epsilon + \xi_i \\
+\text{minimizar} \quad & \frac{1}{2} \lVert w \rVert^2 + C \sum_i (\xi_i + \xi_i^*) \\
+\text{sujeto a} \quad & y_i - (w^T x_i + b) \le \epsilon + \xi_i \\
 & (w^T x_i + b) - y_i \le \epsilon + \xi_i^* \\
 & \xi_i, \xi_i^* \ge 0
 \end{aligned}
@@ -361,7 +361,7 @@ clf = Pipeline([
 
 4. Compara el hinge loss frente a la pérdida logística en el mismo conjunto de datos. Entrena una SVM lineal y una regresión logística. Cuenta cuántos puntos de entrenamiento contribuyen a la frontera de decisión de cada modelo (vectores de soporte frente a todos los puntos).
 
-5. Implementa SVR (pérdida épsilon-insensible). Ajústala a $y = \sin(x) + \text{noise}$. Grafica el tubo épsilon alrededor de las predicciones y resalta los vectores de soporte (los puntos fuera del tubo).
+5. Implementa SVR (pérdida épsilon-insensible). Ajústala a $y = \sin(x) + \text{ruido}$. Grafica el tubo épsilon alrededor de las predicciones y resalta los vectores de soporte (los puntos fuera del tubo).
 
 ## Términos Clave
 

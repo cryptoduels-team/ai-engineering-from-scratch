@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 326" role="img" aria-labelledby="fig-9-1b-title fig-9-1b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-9-1b-title">Tres actores comparten espacio para dos, durante diez minutos</title>
-  <desc id="fig-9-1b-desc">Una línea de tiempo de 600 segundos en el segundo guest x86 server. El worker tiene espacio para dos actores de una CPU cada uno. El actor busy recibe una request cada 5 segundos y corre todo el tiempo. El actor bursty recibe cinco requests cada 150 segundos, y el suspender lo suspende 4 veces tras 30 segundos en silencio. El actor rare recibe dos requests y es suspendido 2 veces. Las 140 requests regresaron 200. El worker tenía una CPU reservada en 38 de 58 muestras y dos en el resto.</desc>
+  <desc id="fig-9-1b-desc">Una línea de tiempo de 600 segundos en el segundo guest x86 server. El worker tiene espacio para dos actores de una CPU cada uno. El actor busy recibe una petición cada 5 segundos y corre todo el tiempo. El actor bursty recibe cinco peticiones cada 150 segundos, y el suspensor lo suspende 4 veces tras 30 segundos en silencio. El actor rare recibe dos peticiones y es suspendido 2 veces. Las 140 peticiones devolvieron 200. El worker tenía una CPU reservada en 38 de 58 muestras y dos en el resto.</desc>
   <text x="16" y="56" font-size="12" font-weight="700">CPU reservada</text>
   <text x="16" y="71" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">de 2 CPUs</text>
   <rect x="136.32" y="44" width="8.4" height="30" fill="var(--m-violet-fill, #ebe8f5)"/>
@@ -249,9 +249,9 @@
   <text x="568" y="276" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">9</text>
   <line x1="616" y1="258" x2="616" y2="263" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="616" y="276" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">10</text>
-  <text x="376" y="294" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">minutos desde la primera request</text>
+  <text x="376" y="294" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">minutos desde la primera petición</text>
   <line x1="136" y1="308" x2="136" y2="320" stroke="var(--m-amber-ink, #85590c)" stroke-width="2"/>
   <text x="144" y="318" font-size="11" fill="var(--m-amber-ink, #85590c)">suspend tras 30 s en silencio</text>
   <circle cx="386" cy="314" r="2.6" fill="var(--m-ink, #1a1a1a)"/>
-  <text x="394" y="318" font-size="11">request que reanudó el actor</text>
+  <text x="394" y="318" font-size="11">petición que reanudó el actor</text>
 </svg>

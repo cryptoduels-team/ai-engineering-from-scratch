@@ -1,6 +1,6 @@
 {
   "lesson": "45-ai-assisted-reverse-engineering",
-  "title": "AI-Assisted Reverse Engineering: LLM Decompilers, Analysis Agents, and Ground Truth",
+  "title": "Ingeniería inversa asistida por IA: decompiladores LLM, agentes de análisis y Ground Truth",
   "questions": [
     {
       "stage": "pre",

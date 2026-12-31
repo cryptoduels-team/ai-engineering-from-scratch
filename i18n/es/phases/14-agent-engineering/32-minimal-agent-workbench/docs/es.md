@@ -26,7 +26,7 @@ Tres archivos. Cada uno con una función. Cada uno lo bastante legible por máqu
 
 ```mermaid
 flowchart LR
-  Agent[Agent Loop] --> Router[AGENTS.md]
+  Agent[Bucle del agente] --> Router[AGENTS.md]
   Router --> State[agent_state.json]
   Router --> Board[task_board.json]
   State --> Agent

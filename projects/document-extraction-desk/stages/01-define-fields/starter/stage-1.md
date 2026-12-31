@@ -1,3 +1,3 @@
-# Stage 1
+# Etapa 1
 
-Implement `validate_schema(schema)` in the workspace main module.
+Implementa `validate_schema(schema)` en el módulo principal del espacio de trabajo.

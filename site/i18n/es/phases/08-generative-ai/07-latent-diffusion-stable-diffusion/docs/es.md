@@ -2,10 +2,10 @@
 
 > La difusión en espacio de píxeles sobre imágenes 512×512 es un crimen de guerra computacional. Rombach et al. (2022) notaron que no necesitas las 786k dimensiones para generar una imagen: necesitas bastantes para capturar la estructura semántica, y un decodificador aparte para el resto. Ejecuta la difusión dentro del espacio latente de un VAE. Esa única idea es Stable Diffusion.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 8 · 02 (VAE), Fase 8 · 06 (DDPM), Fase 7 · 09 (ViT)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 8 · 02 (VAE), Fase 8 · 06 (DDPM), Fase 7 · 09 (ViT)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ Esta es la receta de Stable Diffusion. SD 1.x / 2.x usaba una U-Net de 860M sobr
 
 ## El concepto
 
-![Latent diffusion: VAE compression + diffusion in latent space](../assets/latent-diffusion.svg)
+![Difusión latente: compresión con un VAE y difusión en el espacio latente](../assets/latent-diffusion.svg)
 
 **Dos etapas, entrenadas por separado.**
 
@@ -54,7 +54,7 @@ noise-schedule
 ### Paso 1: encoder/decoder
 
 ```python
-def encode(x):    return x * 0.5          # toy "compression" to smaller scale
+def encode(x):    return x * 0.5          # «compresión» simplificada a una escala menor
 def decode(z):    return z * 2.0
 ```
 

@@ -43,7 +43,7 @@ Dos herramientas comerciales se describieron solo desde documentación y están 
 ## Seguimientos
 
 - **Nivel 3:** Una herramienta reporta 9 bloques y 12 edges, otra 8 y 11, para el mismo control flow. ¿Quién está equivocada? Esperado: ninguna; una etiqueta en el jump indirecto inició un bloque nuevo, y ambas encontraron los mismos cuatro objetivos computados.
-- **Nivel 3:** En el caller de `grade`, una herramienta reporta dos bloques y el resto uno. Explica. Esperado: el bloque IR de esa herramienta termina en un call; el set de instrucciones es el mismo.
+- **Nivel 3:** En quien hace la llamada de `grade`, una herramienta reporta dos bloques y el resto uno. Explica. Esperado: el bloque IR de esa herramienta termina en un call; el set de instrucciones es el mismo.
 - **Nivel 4:** Un listing muestra los cuatro bloques de case como código muerto. ¿Cómo clasificas esos bytes? Esperado: perdidos por un recorrido detenido, ya que tres herramientas los alcanzan a través de la tabla; la contabilidad de bytes nombra el rango y la herramienta.
 - **Nivel 4:** No pudiste correr dos herramientas comerciales. ¿Cómo aparecen en el reporte? Esperado: desde su documentación, marcadas como no corridas, sin ningún número medido atribuido a ellas.
 

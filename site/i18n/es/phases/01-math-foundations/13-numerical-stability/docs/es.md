@@ -2,10 +2,10 @@
 
 > El punto flotante es una abstracción con fugas. Te morderá durante el entrenamiento, y no lo verás venir.
 
-**Type:** Construcción
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 1, Lecciones 01-04
-**Time:** ~120 minutos
+**Tipo:** Construcción
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 1, Lecciones 01-04
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 
@@ -31,16 +31,16 @@ La estabilidad numérica no es una preocupación teórica. Es la diferencia entr
 Las computadoras almacenan los números reales como valores de punto flotante siguiendo el estándar IEEE 754. Un float tiene tres partes: un bit de signo, un exponente y una mantisa (significando).
 
 ```
-Float32 layout (32 bits total):
-[1 sign] [8 exponent] [23 mantissa]
+Estructura de float32 (32 bits en total):
+[1 signo] [8 exponente] [23 mantisa]
 
-Value = (-1)^sign * 2^(exponent - 127) * 1.mantissa
+Valor = (-1)^sign * 2^(exponent - 127) * 1.mantissa
 ```
 
 La mantisa determina la precisión (cuántos dígitos significativos hay). El exponente determina el rango (qué tan grande o pequeño puede ser un número).
 
 ```
-Format     Bits   Exponent  Mantissa  Decimal digits  Range (approx)
+Formato    Bits   Exponente  Mantisa  Dígitos decimales  Rango (aprox)
 float64    64     11        52        ~15-16          +/- 1.8e308
 float32    32     8         23        ~7-8            +/- 3.4e38
 float16    16     5         10        ~3-4            +/- 65,504
@@ -58,13 +58,13 @@ bfloat16 es la respuesta de Google al problema de rango de float16. Tiene el mis
 El número 0.1 no puede representarse exactamente en punto flotante binario. En base 2, es una fracción periódica:
 
 ```
-0.1 in binary = 0.0001100110011001100110011... (repeating forever)
+0.1 en binario = 0.0001100110011001100110011... (se repite para siempre)
 ```
 
 Float32 lo trunca a 23 bits de mantisa. El valor almacenado es aproximadamente 0.100000001490116. De manera similar, 0.2 se almacena como aproximadamente 0.200000002980232. Su suma es 0.300000004470348, no 0.3.
 
 ```
-In Python:
+En Python:
 >>> 0.1 + 0.2
 0.30000000000000004
 
@@ -85,13 +85,13 @@ La solución: nunca compares floats con `==`. Usa `abs(a - b) < epsilon` o `math
 Cuando restas dos números de punto flotante casi iguales, los dígitos significativos se cancelan y te quedas con ruido de redondeo promovido a los dígitos principales.
 
 ```
-a = 1.0000001    (stored as 1.00000011920929 in float32)
-b = 1.0000000    (stored as 1.00000000000000 in float32)
+a = 1.0000001    (almacenado como 1.00000011920929 en float32)
+b = 1.0000000    (almacenado como 1.00000000000000 en float32)
 
-True difference:  0.0000001
-Computed:         0.00000011920929
+Diferencia real:  0.0000001
+Calculado:        0.00000011920929
 
-Relative error: 19.2%
+Error relativo: 19.2%
 ```
 
 Eso es un error relativo del 19% proveniente de una sola resta. En ML, esto sucede cada vez que:
@@ -107,21 +107,21 @@ La solución: reordena las fórmulas para evitar restar números grandes y casi 
 El overflow ocurre cuando un resultado es demasiado grande para representarse. El underflow ocurre cuando es demasiado pequeño (más cercano a cero que el número positivo representable más pequeño).
 
 ```
-Float32 boundaries:
-  Maximum:  3.4028235e+38
-  Minimum positive (normal): 1.175e-38
-  Minimum positive (denorm): 1.401e-45
-  Overflow:  anything > 3.4e38 becomes inf
-  Underflow: anything < 1.4e-45 becomes 0.0
+Límites de float32:
+  Máximo:  3.4028235e+38
+  Mínimo positivo (normal): 1.175e-38
+  Mínimo positivo (denorm): 1.401e-45
+  Desbordamiento:  cualquier valor > 3.4e38 se convierte en inf
+  Subdesbordamiento: cualquier valor < 1.4e-45 se convierte en 0.0
 ```
 
 La función `exp()` es la fuente principal de overflow en ML:
 
 ```
-exp(88.7)  = 3.40e+38   (barely fits in float32)
-exp(89.0)  = inf         (overflow)
-exp(-87.3) = 1.18e-38   (barely above underflow)
-exp(-104)  = 0.0         (underflow to zero)
+exp(88.7)  = 3.40e+38   (apenas cabe en float32)
+exp(89.0)  = inf         (desbordamiento)
+exp(-87.3) = 1.18e-38   (apenas por encima del subdesbordamiento)
+exp(-104)  = 0.0         (subdesbordamiento a cero)
 ```
 
 La función `log()` opera en la dirección contraria:
@@ -129,8 +129,8 @@ La función `log()` opera en la dirección contraria:
 ```
 log(0.0)   = -inf
 log(-1.0)  = nan
-log(1e-45) = -103.3      (fine)
-log(1e-46) = -inf        (input underflowed to 0, then log(0) = -inf)
+log(1e-45) = -103.3      (sin problema)
+log(1e-46) = -inf        (la entrada subdesbordó a 0, luego log(0) = -inf)
 ```
 
 En ML, `exp()` aparece en softmax, sigmoide y cálculos de probabilidad. `log()` aparece en cross-entropy, log-verosimilitudes y divergencia KL. La combinación `log(exp(x))` es un campo minado sin los trucos adecuados.
@@ -152,9 +152,9 @@ Demostración:
 ```math
 \begin{aligned}
 & \log\left(\sum_i \exp(x_i)\right) \\
-&= \log\left(\sum_i \exp(x_i - c + c)\right) && \text{(add and subtract } c\text{)} \\
+&= \log\left(\sum_i \exp(x_i - c + c)\right) && \text{(suma y resta } c\text{)} \\
 &= \log\left(\sum_i \exp(x_i - c) \cdot \exp(c)\right) && (\exp(a+b) = \exp(a) \cdot \exp(b)) \\
-&= \log\left(\exp(c) \cdot \sum_i \exp(x_i - c)\right) && \text{(factor out } \exp(c)\text{)} \\
+&= \log\left(\exp(c) \cdot \sum_i \exp(x_i - c)\right) && \text{(se factoriza } \exp(c)\text{)} \\
 &= c + \log\left(\sum_i \exp(x_i - c)\right) && (\log(a \cdot b) = \log(a) + \log(b))
 \end{aligned}
 ```
@@ -184,9 +184,9 @@ exp(101) = 7.31e43
 exp(102) = 1.99e44
 sum      = 2.99e44
 
-2.69e43 > 3.4e38, the float32 maximum, so every term overflows.
-exp(88.7) is already at the float32 limit.
-exp(100) = inf in float32.
+2.69e43 > 3.4e38, el máximo de float32, así que cada término se desborda.
+exp(88.7) ya está en el límite de float32.
+exp(100) = inf en float32.
 ```
 
 Con el truco, se resta max(x) = 102:
@@ -224,9 +224,9 @@ Detección:
 ```python
 import math
 
-math.isnan(x)       # True if x is nan
-math.isinf(x)       # True if x is +inf or -inf
-math.isfinite(x)    # True if x is neither nan nor inf
+math.isnan(x)       # True si x es nan
+math.isinf(x)       # True si x es +inf o -inf
+math.isfinite(x)    # True si x no es nan ni inf
 ```
 
 Estrategias de prevención:
@@ -255,7 +255,7 @@ La elección de $h$: demasiado grande, y la aproximación es incorrecta. Demasia
 La comprobación: calcula la diferencia relativa entre los gradientes analítico y numérico.
 
 ```math
-\text{relative\_error} = \frac{\lvert \text{grad}_{\text{analytical}} - \text{grad}_{\text{numerical}} \rvert}{\max(\lvert \text{grad}_{\text{analytical}} \rvert, \lvert \text{grad}_{\text{numerical}} \rvert, 10^{-8})}
+\text{error\_relativo} = \frac{\lvert \text{grad}_{\text{analítico}} - \text{grad}_{\text{numérico}} \rvert}{\max(\lvert \text{grad}_{\text{analítico}} \rvert, \lvert \text{grad}_{\text{numérico}} \rvert, 10^{-8})}
 ```
 
 Reglas empíricas:
@@ -271,12 +271,12 @@ Siempre verifica los gradientes al implementar una nueva capa o una nueva funci�
 Las GPU modernas tienen hardware especializado (Tensor Cores) que calcula multiplicaciones de matrices en float16 entre 2 y 8 veces más rápido que float32. El entrenamiento con precisión mixta aprovecha esto:
 
 ```
-1. Maintain float32 master copy of weights
-2. Forward pass in float16 (fast)
-3. Compute loss in float32 (prevents overflow)
-4. Backward pass in float16 (fast)
-5. Scale gradients to float32
-6. Update float32 master weights
+1. Mantén una copia maestra de los pesos en float32
+2. Pase hacia adelante en float16 (rápido)
+3. Calcula la pérdida en float32 (evita el desbordamiento)
+4. Pase hacia atrás en float16 (rápido)
+5. Escala los gradientes a float32
+6. Actualiza los pesos maestros en float32
 ```
 
 El problema de entrenar completamente en float16: los gradientes suelen ser muy pequeños (1e-8 o menores). float16 hace underflow a cero de cualquier cosa por debajo de ~6e-8. Tu modelo deja de aprender porque todas las actualizaciones de gradiente son cero.
@@ -284,11 +284,11 @@ El problema de entrenar completamente en float16: los gradientes suelen ser muy 
 La solución es el escalado de pérdida:
 
 ```
-1. Multiply loss by a large scale factor (e.g., 1024)
-2. Backward pass computes gradients of (loss * 1024)
-3. All gradients are 1024x larger (pushed above float16 underflow)
-4. Divide gradients by 1024 before updating weights
-5. Net effect: same update, but no underflow
+1. Multiplica la pérdida por un factor de escala grande (p. ej., 1024)
+2. El pase hacia atrás calcula los gradientes de (loss * 1024)
+3. Todos los gradientes son 1024x más grandes (por encima del subdesbordamiento de float16)
+4. Divide los gradientes entre 1024 antes de actualizar los pesos
+5. Efecto neto: la misma actualización, pero sin subdesbordamiento
 ```
 
 El escalado de pérdida dinámico ajusta el factor de escala automáticamente. Empieza con un valor grande (65536). Si los gradientes hacen overflow a `inf`, lo reduce a la mitad. Si transcurren $N$ pasos sin overflow, lo duplica.
@@ -296,8 +296,8 @@ El escalado de pérdida dinámico ajusta el factor de escala automáticamente. E
 ### bfloat16 vs float16: por qué bfloat16 gana para el entrenamiento
 
 ```
-float16:   [1 sign] [5 exponent]  [10 mantissa]
-bfloat16:  [1 sign] [8 exponent]  [7 mantissa]
+float16:   [1 signo] [5 exponente]  [10 mantisa]
+bfloat16:  [1 signo] [8 exponente]  [7 mantisa]
 ```
 
 float16 tiene más precisión (10 bits de mantisa frente a 7) pero un rango limitado (máximo ~65504). bfloat16 tiene menos precisión pero el mismo rango que float32 (máximo ~3.4e38).
@@ -344,10 +344,10 @@ La normalización por lotes (batch normalization), la normalización por capas (
 Sin normalización, las activaciones pueden crecer o reducirse exponencialmente a través de las capas:
 
 ```
-Layer 1: values in [0, 1]
-Layer 5: values in [0, 100]
-Layer 10: values in [0, 10,000]
-Layer 50: values in [0, inf]
+Capa 1: valores en [0, 1]
+Capa 5: valores en [0, 100]
+Capa 10: valores en [0, 10,000]
+Capa 50: valores en [0, inf]
 ```
 
 La normalización recentra y reescala las activaciones en cada capa:
@@ -427,7 +427,7 @@ print(f"Stable: {softmax_stable(safe_logits)}")
 
 dangerous_logits = [100.0, 101.0, 102.0]
 print(f"Stable: {softmax_stable(dangerous_logits)}")
-# softmax_naive(dangerous_logits) would return [nan, nan, nan]
+# softmax_naive(dangerous_logits) devolvería [nan, nan, nan]
 ```
 
 ### Paso 3: implementa log-sum-exp estable
@@ -446,7 +446,7 @@ print(f"Stable: {logsumexp_stable(safe):.6f}")
 
 large = [500.0, 501.0, 502.0]
 print(f"Stable: {logsumexp_stable(large):.6f}")
-# logsumexp_naive(large) returns inf
+# logsumexp_naive(large) devuelve inf
 ```
 
 ### Paso 4: implementa cross-entropy estable

@@ -14,6 +14,19 @@ const i18n = require('./ui-i18n.js');
 const registry = JSON.parse(fs.readFileSync(path.join(SITE, '..', 'languages.json'), 'utf8')).languages;
 const SITE_LANGS = registry.filter((lang) => (lang.ci || lang.site) && !lang.source).map((lang) => lang.code);
 
+test('Spanish UI copies agree on shared keys and use course terminology', () => {
+  const reader = fs.readFileSync(path.join(SITE, 'lesson.html'), 'utf8');
+  const embedded = JSON.parse(reader.match(/window\.AIFS_UI_STRINGS\.es = (\{.*\});/)[1]);
+  const published = require('./i18n/es/ui.json').strings;
+  assert.deepEqual(embedded, published);
+  for (const copy of [OVERRIDES.es, require('../i18n/es/ui.json').strings, require('./i18n-es-ui.json').strings]) {
+    for (const [key, value] of Object.entries(copy)) assert.equal(value, published[key], key);
+  }
+  assert.equal(published['Product Judgment and Delivery'], 'Juicio de producto y entrega');
+  assert.match(published['Still worth learning backprop.'], /retropropagación/);
+  assert.equal(published.Breadcrumb, 'Ruta de navegación');
+});
+
 function decodeEntities(text) {
   return text
     .replace(/&larr;/g, '←')
@@ -147,6 +160,6 @@ test('a failed dictionary keeps the language the picker applied instead of forci
 
 test('the picker marks the language the page applied, not a newer stored choice', () => {
   const source = fs.readFileSync(path.join(SITE, 'lang-picker.js'), 'utf8');
-  assert.match(source, /if \(supported\(q\)\) return q;\s*if \(applied\) return applied;/);
+  assert.match(source, /if \(q\) return q;\s*if \(applied\) return applied;/);
   assert.match(source, /applied = supported\(code\) \? code : 'en';/);
 });

@@ -5,14 +5,14 @@ const { figure } = require('../../../_shared/figkit.js');
 const { chart, load } = require('../../../_shared/chart.js');
 
 const data = load(path.join(__dirname, '../../capture/lab/summary/retries-x86.json'));
-const faults = [['m_drop_always', 'conexión caída siempre'], ['m_refused_always', 'puerto rechazado siempre'], ['m_timeout_always', 'timeout en cada call']];
+const faults = [['m_drop_always', 'conexión caída siempre'], ['m_refused_always', 'puerto rechazado siempre'], ['m_timeout_always', 'timeout en cada llamada']];
 const configs = [['openai_client_default', 'default del cliente', 'plum'], ['openai_mw_only', 'solo middleware', 'blue'], ['openai_stacked', 'ambas capas', 'rose']];
 const cell = (fault, config) => data.cells[`${fault} ${config}`].model_attempts;
 
 module.exports = figure('fig-3-2b', {
   height: 360,
-  title: 'Intentos de modelo en el relay para una model call que falla',
-  desc: `Un gráfico de puntos de intentos de modelo en un relay delante de Ollama con Qwen3 4B en el guest servidor x86, 3 runs para cada celda. Tres grupos para una conexión caída, un puerto rechazado y un timeout en cada call. En cada grupo el default del cliente de ChatOpenAI hizo ${cell('m_drop_always', 'openai_client_default')[0]} intentos, ModelRetryMiddleware con los reintentos del cliente apagados hizo ${cell('m_drop_always', 'openai_mw_only')[0]}, y ambas capas juntas hicieron ${cell('m_drop_always', 'openai_stacked')[0]}. Las tres runs de cada celda dieron el mismo conteo.`,
+  title: 'Intentos de modelo en el relay para una llamada al modelo que falla',
+  desc: `Un gráfico de puntos de intentos de modelo en un relay delante de Ollama con Qwen3 4B en el guest servidor x86, 3 ejecuciones para cada celda. Tres grupos para una conexión caída, un puerto rechazado y un timeout en cada llamada. En cada grupo el comportamiento por defecto del cliente de ChatOpenAI hizo ${cell('m_drop_always', 'openai_client_default')[0]} intentos, ModelRetryMiddleware con los reintentos del cliente apagados hizo ${cell('m_drop_always', 'openai_mw_only')[0]}, y ambas capas juntas hicieron ${cell('m_drop_always', 'openai_stacked')[0]}. Las tres ejecuciones de cada celda dieron el mismo conteo.`,
 }, f => {
   const c = chart(f, { x: 70, y: 40, w: 540, h: 230, xDomain: [0, 12], yDomain: [0, 10], yTicks: [0, 1, 3, 7, 9], yLabel: 'intentos de modelo en el relay' });
   f.rule(c.px(0), c.py(7), c.px(12), c.py(7), { hue: 'ink-mute', dash: 'dashed' });
@@ -29,5 +29,5 @@ module.exports = figure('fig-3-2b', {
     f.dot(x + 4, 322, { hue, r: 3.5 });
     f.text(x + 14, 326, label, { size: 11.5, hue });
   });
-  f.text(70, 350, 'Cada punto es una run en el guest servidor x86. El 404 real hizo 1 intento en cada uno.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 350, 'Cada punto es una ejecución en el guest servidor x86. El 404 real hizo 1 intento en cada uno.', { size: 11, serif: true, hue: 'ink-soft' });
 });

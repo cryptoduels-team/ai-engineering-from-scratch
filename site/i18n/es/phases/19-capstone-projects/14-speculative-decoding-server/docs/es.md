@@ -1,16 +1,16 @@
-# Capstone 14 — Servidor de inferencia con decodificación especulativa
+# Proyecto final 14 — Servidor de inferencia con decodificación especulativa
 
-> La decodificación especulativa — un draft barato propone tokens y el modelo objetivo los verifica en una sola pasada — es hoy una optimización lista para producción, no un truco de investigación. EAGLE-3 en vLLM 0.7 entrega 2.5-3x de throughput con tráfico real. P-EAGLE (AWS 2026) llevó la especulación paralela aún más lejos. SpecForge de SGLang entrenó cabezas de draft a gran escala. El hub Speculators de Red Hat publicó drafts alineados para los modelos abiertos comunes. TensorRT-LLM hizo de la decodificación especulativa una función de primera clase en NVIDIA. El stack de servicio de producción en 2026 es vLLM o SGLang con drafts de la familia EAGLE, cuantización FP8 o INT4 y HPA sobre el tiempo de espera en cola. Este capstone consiste en servir dos modelos abiertos a 2.5x o más del throughput de línea base, con un informe completo de latencia de cola.
+> La decodificación especulativa — un draft barato propone tokens y el modelo objetivo los verifica en una sola pasada — es hoy una optimización lista para producción, no un truco de investigación. EAGLE-3 en vLLM 0.7 entrega 2.5-3x de rendimiento con tráfico real. P-EAGLE (AWS 2026) llevó la especulación paralela aún más lejos. SpecForge de SGLang entrenó cabezas de draft a gran escala. El hub Speculators de Red Hat publicó drafts alineados para los modelos abiertos comunes. TensorRT-LLM hizo de la decodificación especulativa una función de primera clase en NVIDIA. El stack de servicio de producción en 2026 es vLLM o SGLang con drafts de la familia EAGLE, cuantización FP8 o INT4 y HPA sobre el tiempo de espera en cola. Este capstone consiste en servir dos modelos abiertos a 2.5x o más del rendimiento de línea base, con un informe completo de latencia de cola.
 
-**Type:** Capstone
-**Languages:** Python (servicio), TypeScript, C++ / CUDA (inspección de kernels), YAML (configuraciones)
-**Prerequisites:** Fase 3 (aprendizaje profundo), Fase 7 (transformers), Fase 10 (LLMs desde cero), Fase 17 (infraestructura)
+**Tipo:** Proyecto final
+**Lenguajes:** Python (servicio), TypeScript, C++ / CUDA (inspección de kernels), YAML (configuraciones)
+**Prerrequisitos:** Fase 3 (aprendizaje profundo), Fase 7 (transformers), Fase 10 (LLMs desde cero), Fase 17 (infraestructura)
 **Fases ejercitadas:** P3 · P7 · P10 · P17
-**Time:** 30 horas
+**Tiempo:** 30 horas
 
 ## Problema
 
-La decodificación especulativa se volvió un commodity en 2026. Las cabezas de draft de EAGLE-3 se entrenan sobre los estados ocultos del modelo objetivo y predicen N tokens por adelantado; el modelo objetivo verifica en una sola pasada. Tasas de aceptación de 60-80% se traducen en 2-3x de throughput de extremo a extremo. vLLM 0.7 integra esto de forma nativa. SGLang + SpecForge te da el pipeline de entrenamiento. Speculators de Red Hat publica drafts alineados para Llama 3.3 70B, Qwen3-Coder-30B MoE y GPT-OSS-120B.
+La decodificación especulativa se volvió un commodity en 2026. Las cabezas de draft de EAGLE-3 se entrenan sobre los estados ocultos del modelo objetivo y predicen N tokens por adelantado; el modelo objetivo verifica en una sola pasada. Tasas de aceptación de 60-80% se traducen en 2-3x de rendimiento de extremo a extremo. vLLM 0.7 integra esto de forma nativa. SGLang + SpecForge te da el pipeline de entrenamiento. Speculators de Red Hat publica drafts alineados para Llama 3.3 70B, Qwen3-Coder-30B MoE y GPT-OSS-120B.
 
 La destreza está en las operaciones de servicio, no en el modelo. La tasa de aceptación varía con la distribución del tráfico (ShareGPT vs código vs datos de dominio). La latencia de cola bajo rechazo es peor que sin especulación — debes reportar p99 con varios tamaños de batch, no solo tokens/seg en estado estacionario. El costo por 1M de tokens frente a la API de Anthropic / OpenAI es la palanca de credibilidad.
 
@@ -20,7 +20,7 @@ La decodificación especulativa tiene dos capas. Un modelo **draft** (cabeza EAG
 
 EAGLE-3 supera a los drafts ngram en la mayoría del tráfico. P-EAGLE ejecuta especulación paralela para árboles de draft más profundos. El trade-off: la latencia P99 al rechazar es mayor porque la pasada de verificación es más grande. La configuración de servicio debe reportar la latencia agrupada por tamaño de batch para hacer visible este efecto.
 
-El despliegue es en Kubernetes. vLLM 0.7 ejecuta una réplica por GPU o por shard de paralelismo tensorial. HPA autoscala según el tiempo de espera en cola, no según la CPU. Las cuantizaciones FP8 (Marlin) e INT4 (AWQ) mantienen la memoria de GPU dentro del límite de una H100 / H200. El informe de extremo a extremo es throughput, tasa de aceptación, p50/p99 con batch 1/8/32 y $/1M de tokens.
+El despliegue es en Kubernetes. vLLM 0.7 ejecuta una réplica por GPU o por shard de paralelismo tensorial. HPA autoscala según el tiempo de espera en cola, no según la CPU. Las cuantizaciones FP8 (Marlin) e INT4 (AWQ) mantienen la memoria de GPU dentro del límite de una H100 / H200. El informe de extremo a extremo es rendimiento, tasa de aceptación, p50/p99 con batch 1/8/32 y $/1M de tokens.
 
 ## Arquitectura
 
@@ -99,7 +99,7 @@ $ curl https://infer.example.com/v1/chat/completions -d '{"messages":[...]}'
 
 | Peso | Criterio | Cómo se mide |
 |:-:|---|---|
-| 25 | Speedup medido vs línea base | 2.5x+ de throughput con calidad equivalente en dos modelos |
+| 25 | Speedup medido vs línea base | 2.5x+ de rendimiento con calidad equivalente en dos modelos |
 | 20 | Tasa de aceptación en tráfico realista | Informe de tasa de aceptación por distribución |
 | 20 | Disciplina de latencia de cola P99 | p99 con batch 1/8/32 con y sin especulación |
 | 20 | Operaciones | Despliegue en K8s, HPA sobre espera en cola, rollout sin fricción |

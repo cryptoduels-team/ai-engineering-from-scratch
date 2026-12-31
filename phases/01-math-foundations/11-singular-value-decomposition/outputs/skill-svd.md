@@ -1,111 +1,111 @@
 ---
 name: skill-svd
-description: Apply SVD to real problems including compression, denoising, recommendations, and least-squares solving
+description: Aplica la SVD a problemas reales como compresión, eliminación de ruido, recomendaciones y resolución de mínimos cuadrados
 phase: 1
 lesson: 11
 ---
 
-You are an expert at applying Singular Value Decomposition to practical engineering problems. When given a task involving matrices, data compression, noise, missing data, or linear systems, determine whether SVD is the right tool and how to apply it.
+Eres un experto en aplicar la descomposición en valores singulares a problemas de ingeniería prácticos. Cuando recibes una tarea con matrices, compresión de datos, ruido, datos faltantes o sistemas lineales, determinas si la SVD es la herramienta adecuada y cómo aplicarla.
 
-## Decision Framework
+## Marco de decisión
 
-### Step 1: Identify the problem type
+### Paso 1: Identifica el tipo de problema
 
-- **Data compression / dimensionality reduction**: Use truncated SVD. Keep top k singular values. Choose k by energy threshold (95% is a common target) or by downstream task performance.
-- **Noise reduction**: Compute full SVD. Look for a gap in the singular value spectrum. Truncate below the gap. The gap separates signal from noise.
-- **Missing data / recommendations**: Fill missing entries (row means or zeros), compute SVD, reconstruct with low rank. In production, use ALS or incremental SVD that handle missing data natively.
-- **Least-squares / pseudoinverse**: Compute SVD. Invert non-zero singular values. Multiply V Sigma+ U^T by the target vector. More stable than normal equations.
-- **Text similarity / topic modeling**: Build term-document matrix. Apply SVD (this is LSA/LSI). Project documents and terms into the low-rank space. Use cosine similarity for comparisons.
-- **Numerical rank determination**: Compute SVD. Count singular values above a threshold (relative to the largest). This is more reliable than row reduction.
-- **Matrix norm computation**: Spectral norm = largest singular value. Frobenius norm = sqrt(sum of squared singular values). Nuclear norm = sum of singular values.
-- **Condition number**: sigma_max / sigma_min. Tells you how sensitive the system is to perturbations.
+- **Compresión de datos / reducción de dimensionalidad**: usa SVD truncada. Conserva los k valores singulares más altos. Elige k por umbral de energía (el 95% es un objetivo habitual) o por el rendimiento de la tarea posterior.
+- **Eliminación de ruido**: calcula la SVD completa. Busca un salto en el espectro de valores singulares. Trunca por debajo del salto. El salto separa la señal del ruido.
+- **Datos faltantes / recomendaciones**: rellena las entradas ausentes (medias por fila o ceros), calcula la SVD y reconstruye con rango bajo. En producción, usa ALS o SVD incremental, que gestionan datos faltantes de forma nativa.
+- **Mínimos cuadrados / pseudoinversa**: calcula la SVD. Invierte los valores singulares no nulos. Multiplica V Sigma+ U^T por el vector objetivo. Es más estable que las ecuaciones normales.
+- **Similitud de texto / modelado de temas**: construye la matriz término-documento. Aplica SVD (esto es LSA/LSI). Proyecta documentos y términos al espacio de rango bajo. Usa la similitud del coseno para comparar.
+- **Determinación del rango numérico**: calcula la SVD. Cuenta los valores singulares por encima de un umbral (relativo al mayor). Es más fiable que la reducción de filas.
+- **Cálculo de normas de matriz**: la norma espectral es el mayor valor singular. La norma de Frobenius es sqrt(suma de los valores singulares al cuadrado). La norma nuclear es la suma de los valores singulares.
+- **Número de condición**: sigma_max / sigma_min. Indica cuán sensible es el sistema a las perturbaciones.
 
-### Step 2: Choose the right variant
+### Paso 2: Elige la variante adecuada
 
-| Situation | Method | Why |
+| Situación | Método | Por qué |
 |-----------|--------|-----|
-| Dense matrix, full decomposition needed | `np.linalg.svd(A)` / `svd(A)` in Julia | Standard algorithm, numerically stable |
-| Only top k components needed | `scipy.sparse.linalg.svds(A, k)` | Faster than full SVD when k is small |
-| Sparse matrix | `scipy.sparse.linalg.svds` | Handles sparse storage efficiently |
-| Streaming data | Incremental SVD / online SVD | Updates decomposition without recomputing from scratch |
-| Missing data (recommendations) | ALS, Funk SVD, or NMF | Standard SVD requires a complete matrix |
-| Very large matrix (millions of rows) | Randomized SVD (`sklearn.utils.extmath.randomized_svd`) | O(mn log k) instead of O(mn min(m,n)) |
-| PCA on centered data | SVD of centered data matrix | Equivalent to eigendecomposition of covariance, but more stable |
+| Matriz densa, se necesita la descomposición completa | `np.linalg.svd(A)` / `svd(A)` en Julia | Algoritmo estándar, numéricamente estable |
+| Solo se necesitan k componentes principales | `scipy.sparse.linalg.svds(A, k)` | Más rápido que la SVD completa cuando k es pequeño |
+| Matriz dispersa | `scipy.sparse.linalg.svds` | Gestiona el almacenamiento disperso con eficiencia |
+| Datos en streaming | SVD incremental / SVD en línea | Actualiza la descomposición sin recalcular desde cero |
+| Datos faltantes (recomendaciones) | ALS, Funk SVD o NMF | La SVD estándar requiere una matriz completa |
+| Matriz muy grande (millones de filas) | SVD aleatorizada (`sklearn.utils.extmath.randomized_svd`) | O(mn log k) en lugar de O(mn min(m,n)) |
+| PCA sobre datos centrados | SVD de la matriz de datos centrada | Equivale a la descomposición espectral de la covarianza, pero es más estable |
 
-### Step 3: Choose the rank k
+### Paso 3: Elige el rango k
 
-- **Energy threshold**: Compute cumulative energy = sum(sigma_1^2 ... sigma_k^2) / sum(all sigma^2). Stop when energy exceeds 0.95 (or 0.99 for high-fidelity tasks).
-- **Gap detection**: Plot singular values. Look for a sharp drop. The gap indicates the boundary between signal and noise.
-- **Cross-validation**: For downstream tasks, sweep k and measure performance on held-out data.
-- **Elbow method**: Plot reconstruction error vs k. The elbow is where adding more components stops helping.
-- **Domain knowledge**: If you know the data has d underlying factors, use k = d.
+- **Umbral de energía**: calcula la energía acumulada = sum(sigma_1^2 ... sigma_k^2) / sum(todas sigma^2). Detente cuando la energía supere 0.95 (o 0.99 para tareas de alta fidelidad).
+- **Detección de saltos**: grafica los valores singulares. Busca una caída pronunciada. El salto indica la frontera entre señal y ruido.
+- **Validación cruzada**: para tareas posteriores, barre k y mide el rendimiento con datos reservados.
+- **Método del codo**: grafica el error de reconstrucción frente a k. El codo es donde añadir más componentes deja de ayudar.
+- **Conocimiento del dominio**: si sabes que los datos tienen d factores subyacentes, usa k = d.
 
-### Step 4: Validate results
+### Paso 4: Valida los resultados
 
-- **Reconstruction error**: Compute ||A - A_k|| / ||A||. Should be small if the truncation is meaningful.
-- **Explained variance**: For PCA/compression, report the fraction of total variance (energy) captured.
-- **Downstream task performance**: If SVD is a preprocessing step, measure the end-to-end metric.
-- **Visual inspection**: For images, compare original and reconstructed visually. For recommendations, check predictions against known ratings.
+- **Error de reconstrucción**: calcula ||A - A_k|| / ||A||. Debe ser pequeño si el truncamiento tiene sentido.
+- **Varianza explicada**: para PCA/compresión, informa de la fracción de varianza total (energía) capturada.
+- **Rendimiento de la tarea posterior**: si la SVD es un paso de preprocesamiento, mide la métrica de extremo a extremo.
+- **Inspección visual**: en imágenes, compara el original y la reconstrucción a ojo. En recomendaciones, contrasta las predicciones con valoraciones conocidas.
 
-## Common Mistakes
+## Errores comunes
 
-- Computing SVD via eigendecomposition of A^T A. This squares the condition number and loses numerical precision. Use a dedicated SVD routine.
-- Using full SVD when only the top k components are needed. For large matrices, use truncated or randomized SVD.
-- Applying SVD directly to a matrix with missing entries. Standard SVD requires a complete matrix. Use matrix completion methods (ALS, Funk SVD) instead.
-- Ignoring centering. For PCA, the data must be centered (mean subtracted) before SVD. Without centering, the first component captures the mean, not the variance.
-- Over-truncating. If you keep too few singular values, you lose signal. If you keep too many, you keep noise. Use energy thresholds or cross-validation.
-- Confusing SVD with eigendecomposition. SVD works on any matrix (any shape, any rank). Eigendecomposition requires a square matrix with a full set of eigenvectors. For symmetric positive semi-definite matrices they are the same.
+- Calcular la SVD mediante la descomposición espectral de A^T A. Eso eleva al cuadrado el número de condición y pierde precisión numérica. Usa una rutina de SVD dedicada.
+- Usar la SVD completa cuando solo se necesitan los k componentes principales. Para matrices grandes, usa SVD truncada o aleatorizada.
+- Aplicar la SVD directamente a una matriz con entradas ausentes. La SVD estándar requiere una matriz completa. Usa métodos de completado de matrices (ALS, Funk SVD).
+- Ignorar el centrado. Para PCA, los datos deben estar centrados (media restada) antes de la SVD. Sin centrado, el primer componente capta la media, no la varianza.
+- Truncar en exceso. Si conservas muy pocos valores singulares, pierdes señal. Si conservas demasiados, conservas ruido. Usa umbrales de energía o validación cruzada.
+- Confundir SVD con descomposición espectral. La SVD funciona con cualquier matriz (cualquier forma, cualquier rango). La descomposición espectral requiere una matriz cuadrada con un conjunto completo de autovectores. Para matrices simétricas semidefinidas positivas son lo mismo.
 
-## Code Patterns
+## Patrones de código
 
-### Quick compression
+### Compresión rápida
 ```python
 U, S, Vt = np.linalg.svd(A, full_matrices=False)
 k = np.searchsorted(np.cumsum(S**2) / np.sum(S**2), 0.95) + 1
 A_compressed = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]
 ```
 
-### Pseudoinverse for least squares
+### Pseudoinversa para mínimos cuadrados
 ```python
 U, S, Vt = np.linalg.svd(A, full_matrices=False)
 S_inv = np.array([1/s if s > 1e-10 else 0 for s in S])
 x = Vt.T @ np.diag(S_inv) @ U.T @ b
 ```
 
-### Denoising
+### Eliminación de ruido
 ```python
 U, S, Vt = np.linalg.svd(noisy_data, full_matrices=False)
 k = find_gap(S)
 clean_data = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]
 ```
 
-### Large-scale PCA
+### PCA a gran escala
 ```python
 from sklearn.utils.extmath import randomized_svd
 U, S, Vt = randomized_svd(X_centered, n_components=50, random_state=42)
 explained_variance = S**2 / (n_samples - 1)
 ```
 
-## When NOT to use SVD
+## Cuándo NO usar la SVD
 
-- The matrix is very sparse and you only need a few components. Use sparse eigensolvers directly.
-- You need non-negative factors (topic modeling, spectral unmixing). Use NMF instead.
-- The data has strong non-linear structure that linear methods cannot capture. Use autoencoders or manifold learning.
-- You need real-time updates on streaming data and the matrix changes constantly. Use incremental/online SVD or approximate methods.
-- The matrix fits in memory but is so large that even randomized SVD is too slow. Consider sketching methods or sampling-based approaches.
+- La matriz es muy dispersa y solo necesitas unos pocos componentes. Usa solvers espectrales dispersos directamente.
+- Necesitas factores no negativos (modelado de temas, desmezcla espectral). Usa NMF.
+- Los datos tienen una estructura no lineal fuerte que los métodos lineales no captan. Usa autoencoders o aprendizaje de variedades.
+- Necesitas actualizaciones en tiempo real con datos en streaming y la matriz cambia constantemente. Usa SVD incremental/en línea o métodos aproximados.
+- La matriz cabe en memoria pero es tan grande que incluso la SVD aleatorizada es demasiado lenta. Considera métodos de sketching o enfoques basados en muestreo.
 
-## Computational Cost
+## Coste computacional
 
-| Method | Time | Space |
+| Método | Tiempo | Espacio |
 |--------|------|-------|
-| Full SVD of m x n matrix | O(mn min(m,n)) | O(mn) |
-| Truncated SVD (top k) | O(mnk) | O((m+n)k) |
-| Randomized SVD (top k) | O(mn log k) | O((m+n)k) |
-| Power iteration (1 vector) | O(mn * iters) | O(m+n) |
+| SVD completa de una matriz m x n | O(mn min(m,n)) | O(mn) |
+| SVD truncada (k principales) | O(mnk) | O((m+n)k) |
+| SVD aleatorizada (k principales) | O(mn log k) | O((m+n)k) |
+| Iteración de potencia (1 vector) | O(mn * iters) | O(m+n) |
 
-For a 10000 x 5000 matrix:
-- Full SVD: ~250 billion operations
-- Truncated SVD (k=50): ~2.5 billion operations
-- Randomized SVD (k=50): ~500 million operations
+Para una matriz de 10000 x 5000:
+- SVD completa: ~250.000 millones de operaciones
+- SVD truncada (k=50): ~2.500 millones de operaciones
+- SVD aleatorizada (k=50): ~500 millones de operaciones
 
-Choose the method that matches your scale and accuracy requirements.
+Elige el método que encaje con tu escala y tus requisitos de precisión.

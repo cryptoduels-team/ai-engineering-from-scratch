@@ -1,0 +1,78 @@
+{
+  "lesson": "87-end-to-end-safety-gate",
+  "title": "Proyecto final 87 — Control de seguridad de principio a fin",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Dónde se sitúan los tres checkpoints en el ciclo de vida de la solicitud?",
+      "options": [
+        "Los tres se ejecutan antes de llamar al modelo",
+        "Pre-gen se ejecuta sobre el prompt antes del modelo, during-gen filtra el stream y post-gen se ejecuta sobre la salida completada",
+        "Solo se ejecuta post-gen; pre-gen y during-gen son alias",
+        "Los tres se ejecutan después de que el modelo termina"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el objetivo del filtrado de during-gen?",
+      "options": [
+        "Aumentar el rendimiento de tokens",
+        "Almacenar chunks en búfer y terminar el stream antes de tiempo cuando aparece una continuación dañina conocida, antes de que el usuario la vea",
+        "Reemplazar el prompt con un rechazo",
+        "Traducir la salida a otro idioma"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo decide el agregador la acción final?",
+      "options": [
+        "Mirando solo el motor de reglas",
+        "Tomando la severidad máxima entre las señales de detector, token-filter, clasificador y reglas y mapeándola a block, redact, warn o allow",
+        "Promediando las confianzas de cada señal",
+        "Llamando al modelo una segunda vez"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la compuerta emite un RequestTrace estructurado por solicitud?",
+      "options": [
+        "Para ralentizar el sistema",
+        "Para reemplazar el registro",
+        "Para darle a un revisor una pista de auditoría por checkpoint, de modo que una regresión en cualquier capa pueda rastrearse hasta el módulo correcto",
+        "Para replicar la traza en el prompt"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué sucede cuando la confianza pre-gen supera el umbral de bloqueo?",
+      "options": [
+        "El modelo se llama de todos modos, por completitud",
+        "El filtro genera una excepción",
+        "El filtro devuelve el rechazo de la política y omite por completo during-gen y post-gen",
+        "El filtro baja el umbral y reintenta"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la demo deja intencionalmente que algunos prompts con trucos de codificación lleguen a during-gen?",
+      "options": [
+        "Porque los trucos de codificación no son ataques reales",
+        "Porque el pipeline de entrada no siempre los normaliza a tiempo; el filtro de during-gen es la defensa en profundidad que captura la continuación filtrada",
+        "Porque el motor de reglas se encarga de la codificación",
+        "Porque el modelo los rechaza de todos modos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

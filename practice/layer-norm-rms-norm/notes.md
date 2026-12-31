@@ -8,8 +8,8 @@ $\sqrt{\sigma^2 + \epsilon}$ es como mínimo $\sqrt{\epsilon}$, así que un vect
 
 ## La diferencia con BatchNorm
 
-BatchNorm normaliza cada característica sobre el eje del batch. LayerNorm y RMSNorm normalizan cada ejemplo sobre el eje de características. No necesitan estadísticas en movimiento, y actúan igual en entrenamiento y en inferencia. También funcionan con un batch de un solo token, que es el caso durante la generación.
+BatchNorm normaliza cada característica a lo largo del eje del lote. LayerNorm y RMSNorm normalizan cada ejemplo sobre el eje de características. No necesitan estadísticas en movimiento, y actúan igual en entrenamiento y en inferencia. También funcionan con un lote de un solo token, que es el caso durante la generación.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-La lección completa del transformer usa bloques pre-norm: `x + attention(norm(x))` y `x + ffn(norm(x))`. Llama, Mistral y Qwen usan RMSNorm con eps entre 1e-6 y 1e-5. La lección capstone construye la misma RMSNorm como un módulo con un `weight` aprendido.
+La lección completa del transformer usa bloques pre-norm: `x + attention(norm(x))` y `x + ffn(norm(x))`. Llama, Mistral y Qwen usan RMSNorm con eps entre 1e-6 y 1e-5. En el proyecto final se implementa la misma RMSNorm como un módulo con un `weight` aprendido.

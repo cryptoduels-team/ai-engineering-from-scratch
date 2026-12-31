@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 4: Export an editable learning map and integration contract. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 4: Exporta un mapa de aprendizaje editable y un contrato de integración. Consulta la lección de la etapa y API.md.

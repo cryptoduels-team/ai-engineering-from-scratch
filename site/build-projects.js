@@ -224,20 +224,23 @@ function main() {
   bundleContent(data, ROOT, __dirname);
   fs.writeFileSync(path.join(__dirname, 'projects-data.js'), `window.AIFS_PROJECTS = ${JSON.stringify(data, null, 2)};\n`);
   // Spanish metadata map (title/tagline/summary per project; level and role names).
+  // Both projects.html and project.html load projects.js, which reads this tag.
   const esMapPath = path.join(__dirname, '..', 'i18n', 'es', 'site', 'projects.json');
   if (fs.existsSync(esMapPath)) {
-    const esHtml = path.join(__dirname, 'projects.html');
-    let esHtmlSrc = fs.readFileSync(esHtml, 'utf8');
+    const esMap = JSON.parse(fs.readFileSync(esMapPath, 'utf8'));
     const esTag = `<script id="aifsProjectsEs" type="application/json">`;
-    const esReplace = esTag + JSON.stringify(JSON.parse(fs.readFileSync(esMapPath, 'utf8'))) + `</script>`;
-    if (esHtmlSrc.includes(esTag)) {
-      esHtmlSrc = esHtmlSrc.replace(
-        new RegExp(esTag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\s\\S]*?</script>'),
-        esReplace
-      );
-      fs.writeFileSync(esHtml, esHtmlSrc, 'utf8');
-      console.log(`projects.html: ES map injected (${Object.keys(JSON.parse(fs.readFileSync(esMapPath, 'utf8'))).length} keys)`);
-    }
+    const esScript = esTag + JSON.stringify(esMap) + `</script>`;
+    const esTagPattern = new RegExp(esTag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\s\\S]*?</script>');
+    const injectEsMap = (file) => {
+      const src = fs.readFileSync(file, 'utf8');
+      const updated = esTagPattern.test(src)
+        ? src.replace(esTagPattern, () => esScript)
+        : src.replace(/(<script src="projects-data\.js[^"]*"><\/script>)/, (_m, tag) => `${tag}\n  ${esScript}`);
+      fs.writeFileSync(file, updated, 'utf8');
+      console.log(`${path.basename(file)}: ES map injected (${Object.keys(esMap).length} keys)`);
+    };
+    injectEsMap(path.join(__dirname, 'projects.html'));
+    injectEsMap(path.join(__dirname, 'project.html'));
   }
   console.log(`projects-data.js: ${data.projects.length} ready, ${data.planned.length} planned`);
 }

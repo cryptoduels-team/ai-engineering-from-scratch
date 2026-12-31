@@ -1,6 +1,6 @@
 {
   "lesson": "05-eagle3-speculative-decoding",
-  "title": "EAGLE-3 Speculative Decoding in Production",
+  "title": "Decodificación especulativa con EAGLE-3 en producción",
   "questions": [
     {
       "stage": "pre",

@@ -40,10 +40,10 @@ module.exports = figure('fig-r-3', {
   f.text(R + W / 2, 244, 'request: 503', { size: 11, serif: true, hue: 'rose', anchor: 'middle' });
 
   const state = (row, title, sub, extra = {}) => f.box({ x: M, y: ROWS[row], w: W, h: H, hue: 'amber', title, titleSize: 12, sub, pad: 4, dash: 'dashed', ...extra });
-  state(0, '3 SUSPENDING', ['escribe un checkpoint', 'request: sin registrar']);
-  state(1, '1 RESUMING', ['restaura la sandbox', 'request: sin registrar']);
+  state(0, '3 SUSPENDING', ['escribe un checkpoint', 'request: 200 no aplica']);
+  state(1, '1 RESUMING', ['restaura la sandbox', 'request: 200 no aplica']);
   state(2, '5 CRASHED', ['hasta RevertActor', 'request: 503 en 0.06 s'], { hue: 'rose', dash: undefined, strokeWidth: 2 });
-  state(3, '7 REVERTING', ['último snap durable', 'request: sin registrar']);
+  state(3, '7 REVERTING', ['último snap durable', 'request: 200 no aplica']);
 
   f.line(90, 22, 90, ROWS[0] - 1, {});
   f.text(98, 40, 'CreateActor', { size: 11 });

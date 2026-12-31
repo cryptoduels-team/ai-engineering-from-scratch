@@ -26,18 +26,18 @@ El manager del tope etiquetó mal la rama legal como finanzas cuando descompuso 
 
 ### Por qué la jerarquía esconde esto
 
-Un manager humano tiene conocimiento estable de qué hace cada equipo. Un manager modelo re-deriva toda la estructura cada turno a partir de lo que hay en su contexto. Una pequeña deriva en ese contexto cambia la descomposición, y cada nivel debajo trabaja de buena fe en la versión derivada. La lección nombra tres failure modes, y este incidente es el primero:
+Un manager humano tiene conocimiento estable de qué hace cada equipo. Un manager modelo re-deriva toda la estructura cada turno a partir de lo que hay en su contexto. Una pequeña deriva en ese contexto cambia la descomposición, y cada nivel debajo trabaja de buena fe en la versión derivada. La lección nombra tres modos de fallo, y este incidente es el primero:
 
 | Fallo | Mecanismo |
 |---|---|
 | Error de asignación de tarea | El manager alucina una descomposición y manda trabajo a la rama equivocada |
 | Mala interpretación de la salida | Un sub-manager regresa "unable to verify claim X" y el tope reporta "claim X not confirmed", y el significado deriva en cada nivel |
-| Loop de consenso | Dos sub-managers discrepan, el tope les pide reconciliar, re-delegan, los workers re-corren, y el loop continúa hasta un límite de pasos |
+| Loop de consenso | Dos sub-managers discrepan, el tope les pide reconciliar, re-delegan, los workers re-corren, y el bucle continúa hasta un límite de pasos |
 
 ### Trázalo
 
-1. Lee el log de descomposición del manager del tope. La etiqueta de la rama es "finance", no "legal".
-2. Lee el input del sub-manager. Recibió una tarea de finanzas y no tenía forma de saber que estaba mal.
+1. Lee el registro de descomposición del manager del tope. La etiqueta de la rama es "finance", no "legal".
+2. Lee la entrada del sub-manager. Recibió una tarea de finanzas y no tenía forma de saber que estaba mal.
 3. Lee la síntesis. Cita hallazgos de finanzas. La pregunta legal original no aparece en ninguna parte.
 
 El lado a lado de lo que se pidió y lo que se entregó es todo el diagnóstico.
@@ -45,7 +45,7 @@ El lado a lado de lo que se pidió y lo que se entregó es todo el diagnóstico.
 ### Los cambios de diseño
 
 - **Topa la profundidad en dos.** Tres niveles ya esconden la mayoría de los errores de la observabilidad.
-- **Procedencia en cada síntesis.** El summary de cada nodo cita los outputs de las hojas que lo produjeron, así que un reporte se puede trazar a los workers que lo escribieron.
+- **Procedencia en cada síntesis.** El summary de cada nodo cita las salidas de las hojas que lo produjeron, así que un reporte se puede trazar a los workers que lo escribieron.
 - **Alerta sobre deriva de descomposición.** Registra la descomposición del manager en cada paso y compárrala con la pregunta del usuario. Cuando la descomposición ya no cubre la pregunta, dispara una alerta antes de que empiecen los workers.
 - **Un worker canario por sub-manager.** A un worker siempre se le pregunta la pregunta original sin cambio. Cuando la respuesta del canario discrepa de la respuesta sintetizada, el manager se detiene y escala en vez de fusionar.
 - **Un presupuesto explícito de reconciliación.** Fija las rondas antes de que el tope deba comprometerse, usualmente dos.
@@ -58,8 +58,8 @@ Antes de mantener la jerarquía, pregunta si la tarea tiene sub-equipos independ
 
 - **Nivel 3:** ¿Cuántos niveles viajó el error antes de que la salida divergiera de la pregunta? Esperado: uno, porque el mal etiquetado ocurrió en el tope y cada nivel debajo lo ejecutó fielmente, y por eso el tope de profundidad es dos.
 - **Nivel 3:** La respuesta del canario y la respuesta fusionada difieren. ¿Qué hace el manager? Esperado: detenerse, registrar ambas respuestas con procedencia, y escalar a un humano o re-descomponer, nunca fusionar las dos.
-- **Nivel 4:** ¿Cómo detectas la deriva de significado entre niveles? Esperado: compara el summary de cada nodo con los outputs de hoja que cita, y marca un summary que cambia la modalidad de un claim, como un no verificado volviéndose falso.
-- **Nivel 4:** El loop de reconciliación sigue golpeando su límite de pasos. ¿Qué te dice eso? Esperado: el límite es ahora un hiperparámetro que esconde un desacuerdo, así que o la descomposición está mal o la pregunta no tiene respuesta única, y el tope debe reportar el desacuerdo.
+- **Nivel 4:** ¿Cómo detectas la deriva de significado entre niveles? Esperado: compara el summary de cada nodo con las salidas de hoja que cita, y marca un summary que cambia la modalidad de un claim, como un no verificado volviéndose falso.
+- **Nivel 4:** El bucle de reconciliación sigue golpeando su límite de pasos. ¿Qué te dice eso? Esperado: el límite es ahora un hiperparámetro que esconde un desacuerdo, así que o la descomposición está mal o la pregunta no tiene respuesta única, y el tope debe reportar el desacuerdo.
 
 ## Respuestas incorrectas
 

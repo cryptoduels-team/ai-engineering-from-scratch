@@ -1,0 +1,78 @@
+{
+  "lesson": "12-edge-inference",
+  "title": "Inferencia en el borde — Apple Neural Engine, Qualcomm Hexagon, WebGPU/WebLLM, Jetson",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la restricción principal que hace que la inferencia de LLM en móviles sea más lenta que en el datacenter, según la lección?",
+      "options": [
+        "Capacidad de almacenamiento",
+        "Latencia del Wi-Fi",
+        "Rendimiento de cómputo",
+        "Ancho de banda de memoria (DRAM móvil a 50-90 GB/s frente a HBM3 a 2-3 TB/s)"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el Neural Engine de Apple evita la sobrecarga de copiado entre CPU y NPU?",
+      "options": [
+        "Apple Silicon viene con memoria unificada: la CPU y el ANE comparten el mismo pool de memoria",
+        "Utiliza PCIe 5.0",
+        "Core ML desactiva el KV cache",
+        "Convierte los pesos a FP4 antes de copiarlos"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué formato de cuantización recomienda la lección para WebGPU + WebLLM en el navegador?",
+      "options": [
+        "GGUF Q4_K_M",
+        "NVFP4",
+        "FP8",
+        "Q4 MLC (q4f16_1) compilado con mlc_llm convert_weight"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué cobertura de WebGPU en móviles reporta la lección para 2026, aproximadamente?",
+      "options": [
+        "Menos del 10%",
+        "Solo iOS Safari",
+        "Alrededor del 70-75%, con Firefox en Android todavía rezagado",
+        "100% en todos los navegadores"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué mantener un contexto de 128K no es práctico en un teléfono típico?",
+      "options": [
+        "Los tokenizadores fallan por encima de 8K",
+        "Los pesos del modelo más la cache KV para 32K tokens más la sobrecarga del sistema operativo superan con facilidad el presupuesto de 8 GB de RAM",
+        "WebGPU limita el contexto a 4K",
+        "iOS prohíbe los contextos largos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se destaca la voz como la aplicación estrella para la inferencia en el edge?",
+      "options": [
+        "Los modelos de voz no necesitan cache KV",
+        "Los modelos de voz siempre caben en 50 MB",
+        "Los agentes de voz son sensibles a la latencia (el primer token < 500 ms) y la inferencia local elimina por completo la latencia de red",
+        "La voz solo se ejecuta en WebAssembly"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

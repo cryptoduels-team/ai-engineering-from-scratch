@@ -1,19 +1,19 @@
-# Dataset Split Auditor
+# Auditor de particiones de conjuntos de datos
 
-A dataset gate that names the records responsible for content and incident leakage.
+Una puerta de conjunto de datos que nombra los registros responsables de fuga de contenido y de incidentes.
 
-Python 3.10+; lists, sets, dictionaries, Unicode normalization and hash functions. The core uses standard libraries. The grader checks your selected workspace; it never fills in missing behavior from the reference.
+Python 3.10+; listas, conjuntos, diccionarios, normalización Unicode y funciones de hash. El núcleo usa la biblioteca estándar. El calificador revisa el espacio de trabajo que elijas; nunca completa el comportamiento que falta a partir de la solución de referencia.
 
-## Build and run your version
+## Construye y ejecuta tu versión
 
-From the repository root, initialize once. A fresh starter fails intentionally.
+Desde la raíz del repositorio, inicializa una sola vez. Un espacio de trabajo nuevo falla a propósito.
 
 ```bash
 python3 scripts/project_test.py dataset-split-auditor --init learning-artifacts/dataset-split-auditor
 python3 scripts/project_test.py dataset-split-auditor --stage 1 --path learning-artifacts/dataset-split-auditor --strict
 ```
 
-Implement each stage, then run the cumulative grader and the supplied input driver:
+Implementa cada etapa y después ejecuta el calificador acumulativo y el controlador de entrada incluido:
 
 ```bash
 python3 scripts/project_test.py dataset-split-auditor --all --path learning-artifacts/dataset-split-auditor --strict
@@ -21,11 +21,11 @@ cd learning-artifacts/dataset-split-auditor
 python3 cli.py samples/input.json --output split-audit.json --html split-audit.html
 ```
 
-The driver and offline samples are provided scaffolding. Its imports resolve to your implementation. Public input types and function signatures live in the starter and [API contract](API.md).
+El controlador y las muestras sin conexión son andamiaje ya provisto. Sus importaciones resuelven contra tu implementación. Los tipos públicos de entrada y las firmas de las funciones viven en el espacio de trabajo inicial y en el [contrato de API](API.md).
 
-## Inspect the reference separately
+## Inspecciona la referencia por separado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py dataset-split-auditor --all --solution --strict
@@ -33,32 +33,32 @@ cd projects/dataset-split-auditor/solution
 python3 cli.py samples/input.json --output split-audit.json --html split-audit.html
 ```
 
-## Observe the change
+## Observa el cambio
 
-The dirty sample identifies train-a and test-a as the normalized-content overlap, then identifies train-a and test-b as the shared incident. Its usable flag is false.
+La muestra sucia identifica train-a y test-a como el solapamiento de contenido normalizado, y luego identifica train-a y test-b como el incidente compartido. Su indicador de usabilidad es falso.
 
-Edit a copy of the sample and rerun the command. Keep the input beside the output so someone else can reproduce the result; the supplied samples are authored teaching data.
+Edita una copia de la muestra y vuelve a ejecutar el comando. Conserva la entrada junto a la salida para que otra persona pueda reproducir el resultado; las muestras provistas son datos didácticos creados para este proyecto.
 
-## Integration and limits
+## Integración y límites
 
-Pass {train,test} records to the CLI, or {records} with --split 0.25 --seed experiment-1. Add --check in CI to return exit 2 when the split is unusable.
+Pasa los registros `{train,test}` a la CLI, o `{records}` con `--split 0.25 --seed experiment-1`. Agrega `--check` en CI para devolver el código de salida 2 cuando la partición no sea usable.
 
-Normalization finds exact normalized copies, not paraphrases. Stable group hashing does not guarantee balanced classes or time-aware evaluation. Source text remains present in exported partitions.
+La normalización encuentra copias normalizadas exactas, no paráfrasis. El hash estable de grupos no garantiza clases balanceadas ni una evaluación respetuosa del tiempo. El texto fuente permanece presente en las particiones exportadas.
 
-## Stages
+## Etapas
 
-1. [Fingerprint normalized records](stages/01-fingerprint-records/docs/en.md)
-2. [Audit duplicate and group leakage](stages/02-audit-leakage/docs/en.md)
-3. [Split groups with stable hashing](stages/03-split-groups/docs/en.md)
-4. [Report split size and leakage together](stages/04-report-distribution/docs/en.md)
+1. [Huella registros normalizados](stages/01-fingerprint-records/docs/en.md)
+2. [Audita duplicados y fuga de grupos](stages/02-audit-leakage/docs/en.md)
+3. [Divide grupos con hash estable](stages/03-split-groups/docs/en.md)
+4. [Informa el tamaño de la partición y la fuga juntos](stages/04-report-distribution/docs/en.md)
 
 
-## Primary references
+## Referencias principales
 
-[Mechanism and API reference](https://scikit-learn.org/stable/common_pitfalls.html)
+[Referencia del mecanismo y de la API](https://scikit-learn.org/stable/common_pitfalls.html)
 
-## Join the evaluation workflow
+## Únete al flujo de evaluación
 
-JSONL input is available as `python3 cli.py --train train.jsonl --test test.jsonl --check --output split-audit.json`. Each row requires id, group and text; extra label and source fields survive in partitions.train/partitions.test. Collision evidence includes paired record ids and any source locators supplied.
+La entrada JSONL está disponible como `python3 cli.py --train train.jsonl --test test.jsonl --check --output split-audit.json`. Cada fila requiere `id`, `group` y `text`; los campos extra `label` y `source` sobreviven en `partitions.train`/`partitions.test`. La evidencia de colisión incluye los ids de registro emparejados y cualquier localizador de fuente suministrado.
 
-The Local Model Evaluation Harness accepts `--dataset-audit split-audit.json`. It requires a usable schema_version1 receipt and exact agreement between label ids and the audited test partition. A clean split is necessary evidence, not proof that the evaluation labels are good.
+El Arnés de Evaluación de Modelos Locales acepta `--dataset-audit split-audit.json`. Exige un recibo usable con `schema_version` 1 y acuerdo exacto entre los ids de etiqueta y la partición de prueba auditada. Una partición limpia es evidencia necesaria, no prueba de que las etiquetas de evaluación sean buenas.

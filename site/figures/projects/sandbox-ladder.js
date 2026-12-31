@@ -35,19 +35,19 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por comas");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      check("untrusted", "Untrusted code", true),
-      check("secrets", "Secret-bearing host", true),
-      check("network", "Require denied network", true),
-      check("kernel", "Require separate kernel", false),
-      number("budget", "Modeled cost budget", 3, 1, 5),
-      check("observedReadOnly", "Probe: root write denied", true),
-      check("observedNoRoute", "Probe: default route absent", false),
+      check("untrusted", "Código no confiable", true),
+      check("secrets", "Host con secretos", true),
+      check("network", "Requiere red denegada", true),
+      check("kernel", "Requiere kernel separado", false),
+      number("budget", "Presupuesto de costo modelado", 3, 1, 5),
+      check("observedReadOnly", "Sonda: escritura root denegada", true),
+      check("observedNoRoute", "Sonda: ruta predeterminada ausente", false),
     ],
     calculate(v) {
       const p = [
@@ -66,29 +66,29 @@
       return {
         summary:
           stage === 4
-            ? "Observed probes: " +
+            ? "Sondas observadas: " +
               (v.observedReadOnly && v.observedNoRoute
-                ? "two checks pass; escape resistance unproven"
-                : "requested controls are not both observed")
+                ? "pasan dos comprobaciones; la resistencia al escape no está probada"
+                : "los controles solicitados no están ambos observados")
             : chosen
-              ? "Least-cost sufficient model: " + chosen[0]
-              : "No sufficient model within budget",
+              ? "Modelo suficiente de costo mínimo: " + chosen[0]
+              : "Ningún modelo suficiente dentro del presupuesto",
         metrics: [
-          metric("Selected", chosen?.[0] || "none"),
+          metric("Seleccionado", chosen?.[0] || "ninguno"),
           metric(
-            "OS enforcement",
-            stage === 4 ? "probe inputs only" : "not established",
+            "Aplicación del sistema operativo",
+            stage === 4 ? "solo entradas de sonda" : "no establecida",
           ),
-          metric("Kernel requirement", v.kernel),
+          metric("Requisito de kernel", v.kernel),
         ],
-        bars: rows.map((x) => bar(x[0] + " cost", x[4], 5)),
+        bars: rows.map((x) => bar(x[0] + " costo", x[4], 5)),
         columns: [
-          "Profile",
-          "Filesystem",
-          "Network denial",
-          "Separate kernel",
-          "Cost",
-          "Sufficient",
+          "Perfil",
+          "Sistema de archivos",
+          "Red denegada",
+          "Kernel separado",
+          "Costo",
+          "Suficiente",
         ],
         rows,
       };
@@ -98,26 +98,26 @@
     "pj-sandbox-ladder-1",
     Object.assign(
       {
-        title: "Parse the capability request",
+        title: "Analiza la solicitud de capacidades",
         steps: [
           {
-            label: "Parse keys",
+            label: "Analiza las claves",
             detail:
-              "Write the threat requirement as booleans before selecting a runtime. Here network=true means network denial is required, and host_kernel=true means a separate kernel is required. Neither name grants access.",
+              "Escribe el requisito de amenaza como booleanos antes de seleccionar un runtime. Aquí network=true significa que se requiere denegar la red, y host_kernel=true significa que se requiere un kernel separado. Ninguno de los dos nombres otorga acceso.",
           },
           {
-            label: "Reject duplicates",
+            label: "Rechaza duplicados",
             detail:
               "untrusted=true,secrets=true,network=true,host_kernel=false\nrequired: filesystem boundary + denied network",
           },
           {
-            label: "Exact booleans",
+            label: "Booleanos exactos",
             detail:
-              "Reject duplicate keys and values other than exact true/false. Do not guess what network=yes means.",
+              "Rechaza claves duplicadas y valores distintos de true/false exactos. No adivines qué significa network=yes.",
           },
         ],
         caption:
-          "Which additional requirement would make a shared-kernel container insufficient?",
+          "¿Qué requisito adicional haría insuficiente a un contenedor de kernel compartido?",
       },
       { lab: buildLab(1) },
     ),
@@ -126,26 +126,26 @@
     "pj-sandbox-ladder-2",
     Object.assign(
       {
-        title: "Define modeled control profiles",
+        title: "Define perfiles de control modelados",
         steps: [
           {
-            label: "Filesystem control",
+            label: "Control de sistema de archivos",
             detail:
-              "Profiles are modeled capabilities with illustrative costs. A process boundary has no filesystem or network isolation in this model; the container profile models both but shares its host kernel.",
+              "Los perfiles son capacidades modeladas con costos ilustrativos. Un límite de proceso no tiene aislamiento de sistema de archivos ni de red en este modelo; el perfil de contenedor modela ambos pero comparte el kernel de su host.",
           },
           {
-            label: "Network control",
+            label: "Control de red",
             detail:
               "process: filesystem=false, network=false, kernel=false\ncontainer: filesystem=true, network=true, kernel=false",
           },
           {
-            label: "Kernel control",
+            label: "Control de kernel",
             detail:
-              "Test requirements independently. A low cost is irrelevant when one required capability is absent.",
+              "Evalúa los requisitos de forma independiente. Un costo bajo es irrelevante cuando falta una capacidad requerida.",
           },
         ],
         caption:
-          "Why is the model not evidence that a running container has these settings?",
+          "¿Por qué el modelo no es evidencia de que un contenedor en ejecución tenga estos ajustes?",
       },
       { lab: buildLab(2) },
     ),
@@ -154,26 +154,26 @@
     "pj-sandbox-ladder-3",
     Object.assign(
       {
-        title: "Select the least costly sufficient profile",
+        title: "Selecciona el perfil suficiente de menor costo",
         steps: [
           {
-            label: "Filter controls",
+            label: "Filtra controles",
             detail:
-              "The cheapest sufficient profile may exceed the allowed budget. When kernel separation is required, budget 4 cannot silently downgrade to a container costing 3.",
+              "El perfil suficiente más barato puede exceder el presupuesto permitido. Cuando se requiere separación de kernel, el presupuesto 4 no puede degradarse en silencio a un contenedor que cuesta 3.",
           },
           {
-            label: "Apply budget",
+            label: "Aplica el presupuesto",
             detail:
               "kernel separation required; candidates costs 1,2,3,5\nbudget 4 -> no sufficient profile\nbudget 5 -> microvm-fixture",
           },
           {
-            label: "Stable minimum",
+            label: "Mínimo estable",
             detail:
-              "Filter by capabilities first, then cost, then stable name ordering. Return a limit error if the remaining set is empty.",
+              "Filtra primero por capacidades, luego por costo, y luego por orden estable de nombres. Devuelve un error de límite si el conjunto restante está vacío.",
           },
         ],
         caption:
-          "What should change when two sufficient profiles have the same modeled cost?",
+          "¿Qué debería cambiar cuando dos perfiles suficientes tienen el mismo costo modelado?",
       },
       { lab: buildLab(3) },
     ),
@@ -182,26 +182,26 @@
     "pj-sandbox-ladder-4",
     Object.assign(
       {
-        title: "Report residual assumptions",
+        title: "Reporta supuestos residuales",
         steps: [
           {
-            label: "Recheck requirements",
+            label: "Revisa los requisitos",
             detail:
-              "The optional Docker adapter produces an inspectable argument list and only runs a caller-selected image already present locally. Its harmless probes test a denied root write and absence of a default route. No microVM implementation is included.",
+              "El adaptador opcional de Docker produce una lista de argumentos inspeccionable y solo ejecuta una imagen ya presente localmente seleccionada por quien llama. Sus sondas inofensivas prueban una escritura root denegada y la ausencia de una ruta predeterminada. No se incluye ninguna implementación de microVM.",
           },
           {
-            label: "Name model",
+            label: "Nombra el modelo",
             detail:
               "--docker-image alpine:local -> command preview\n--execute -> docker_probe with observed stdout\nshared host kernel remains a residual",
           },
           {
-            label: "List residuals",
+            label: "Lista los residuales",
             detail:
-              "Keep policy_simulation and docker_probe results distinct. A successful probe is evidence for those checks only, not proof against container escape.",
+              "Mantén distinctos los resultados de policy_simulation y docker_probe. Una sonda exitosa es evidencia solo de esas comprobaciones, no prueba contra el escape de contenedor.",
           },
         ],
         caption:
-          "If root_write becomes allowed, which runtime setting would you inspect first?",
+          "Si root_write pasa a estar permitido, ¿qué ajuste del runtime inspeccionarías primero?",
       },
       { lab: buildLab(4) },
     ),

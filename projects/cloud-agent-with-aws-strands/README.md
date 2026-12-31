@@ -1,19 +1,19 @@
-# Cloud Agent With AWS Strands
+# Agente en la nube con AWS Strands
 
-A scoped cloud incident reader with an execution receipt for every cache hit and retry.
+Un lector de incidentes de nube acotado con un recibo de ejecución por cada acierto de caché y cada reintento.
 
-Python 3.10+; JSON, sets, exceptions, callbacks and environment configuration. Optional SDK comparisons use requirements-framework.txt. The core uses standard libraries. The grader checks your selected workspace; it never fills in missing behavior from the reference.
+Python 3.10+; JSON, conjuntos, excepciones, callbacks y configuración de entorno. Las comparaciones opcionales con el SDK usan requirements-framework.txt. El núcleo usa la biblioteca estándar. El calificador revisa el espacio de trabajo que elijas; nunca completa el comportamiento que falta a partir de la solución de referencia.
 
-## Build and run your version
+## Construye y ejecuta tu versión
 
-From the repository root, initialize once. A fresh starter fails intentionally.
+Desde la raíz del repositorio, inicializa una sola vez. Un espacio de trabajo nuevo falla a propósito.
 
 ```bash
 python3 scripts/project_test.py cloud-agent-with-aws-strands --init learning-artifacts/cloud-agent-with-aws-strands
 python3 scripts/project_test.py cloud-agent-with-aws-strands --stage 1 --path learning-artifacts/cloud-agent-with-aws-strands --strict
 ```
 
-Implement each stage, then run the cumulative grader and the supplied input driver:
+Implementa cada etapa y después ejecuta el calificador acumulativo y el controlador de entrada incluido:
 
 ```bash
 python3 scripts/project_test.py cloud-agent-with-aws-strands --all --path learning-artifacts/cloud-agent-with-aws-strands --strict
@@ -21,11 +21,11 @@ cd learning-artifacts/cloud-agent-with-aws-strands
 python3 cli.py samples/input.json --output incident.json
 ```
 
-The driver and offline samples are provided scaffolding. Its imports resolve to your implementation. Public input types and function signatures live in the starter and [API contract](API.md).
+El controlador y las muestras sin conexión son andamiaje ya provisto. Sus importaciones resuelven contra tu implementación. Los tipos públicos de entrada y las firmas de las funciones viven en el espacio de trabajo inicial y en el [contrato de API](API.md).
 
-## Inspect the reference separately
+## Inspecciona la referencia por separado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py cloud-agent-with-aws-strands --all --solution --strict
@@ -33,28 +33,28 @@ cd projects/cloud-agent-with-aws-strands/solution
 python3 cli.py samples/input.json --output incident.json
 ```
 
-## Observe the change
+## Observa el cambio
 
-Three planned reads produce three retained results but only two provider reads because repeated metrics.read uses the request-local cache. The receipt exposes both calls and reuse.
+Tres lecturas planificadas producen tres resultados conservados pero solo dos lecturas al proveedor, porque metrics.read repetida usa la caché local de la solicitud. El recibo expone ambas llamadas y la reutilización.
 
-Edit a copy of the sample and rerun the command. Keep the input beside the output so someone else can reproduce the result; the supplied samples are authored teaching data.
+Edita una copia de la muestra y vuelve a ejecutar el comando. Conserva la entrada junto a la salida para que otra persona pueda reproducir el resultado; las muestras provistas son datos didácticos creados para este proyecto.
 
-## Integration and limits
+## Integración y límites
 
-Import run(payload, provider). The provider receives only a validated operation and scoped resource. The optional Strands model proposes a plan; it never bypasses the deterministic validator.
+Importa run(payload, provider). El proveedor recibe solo una operación validada y un recurso acotado. El modelo opcional de Strands propone un plan; nunca se salta el validador determinista.
 
-Default mode reads the supplied recording. --mode aws is an opt-in AWS CLI adapter for ECS services, CloudWatch CPU and bounded log reads; it requires caller configuration, credentials and AWS permissions. No deployment or live verification is implied.
+El modo predeterminado lee la grabación provista. --mode aws es un adaptador opcional de la CLI de AWS para servicios ECS, CPU de CloudWatch y lecturas acotadas de registros; requiere configuración del llamador, credenciales y permisos de AWS. No implica despliegue ni verificación en vivo.
 
-## Stages
+## Etapas
 
-1. [Validate a scoped cloud inspection plan](stages/01-plan/docs/en.md)
-2. [Execute reads within step and response budgets](stages/02-executor/docs/en.md)
-3. [Retry transient reads and reuse completed requests](stages/03-retry/docs/en.md)
-4. [Drive the actual Strands loop with a local model](stages/04-strands-adapter/docs/en.md)
+1. [Valida un plan de inspección de nube acotado](stages/01-plan/docs/en.md)
+2. [Ejecuta lecturas dentro de presupuestos de pasos y respuestas](stages/02-executor/docs/en.md)
+3. [Reintenta lecturas transitorias y reutiliza solicitudes completadas](stages/03-retry/docs/en.md)
+4. [Maneja el bucle real de Strands con un modelo local](stages/04-strands-adapter/docs/en.md)
 
-## Optional framework integration
+## Integración opcional con el framework
 
-The baseline stages use only the standard library. The framework adapter is implemented and has a separate smoke test that uses the real installed SDK with a local fake model. It never contacts a cloud service.
+Las etapas base usan solo la biblioteca estándar. El adaptador del framework está implementado y tiene una prueba de humo aparte que usa el SDK real instalado con un modelo falso local. Nunca contacta un servicio de nube.
 
 ```bash
 python3 -m venv .venv
@@ -63,16 +63,16 @@ python3 -m venv .venv
 .venv/bin/python projects/cloud-agent-with-aws-strands/solution/framework_demo.py
 ```
 
-The integration was verified against `strands-agents==1.57.1`. The cloud-provider path, where present, remains opt-in and requires your own environment credentials; no cloud deployment is performed.
+La integración se verificó contra `strands-agents==1.57.1`. La ruta del proveedor de nube, cuando existe, sigue siendo opcional y requiere tus propias credenciales del entorno; no se realiza ningún despliegue en la nube.
 
-The default grader covers the offline core and input integration. `--optional` adds 5 tests that use the real SDK and a deterministic local model. A missing SDK is reported as SKIP with an install hint; `--optional --strict` fails when the dependency is missing. Passing only the default tests does not claim framework verification.
+El calificador predeterminado cubre el núcleo sin conexión y la integración de entrada. `--optional` añade 5 pruebas que usan el SDK real y un modelo local determinista. Un SDK ausente se informa como SKIP con una sugerencia de instalación; `--optional --strict` falla cuando falta la dependencia. Aprobar solo las pruebas predeterminadas no afirma la verificación del framework.
 
-## Primary references
+## Referencias principales
 
-[Strands custom model providers](https://strandsagents.com/docs/user-guide/concepts/model-providers/custom_model_provider/) explains the optional deterministic model adapter.
+[Proveedores de modelo personalizados de Strands](https://strandsagents.com/docs/user-guide/concepts/model-providers/custom_model_provider/) explica el adaptador de modelo determinista opcional.
 
-## Configure the optional AWS reader
+## Configura el lector opcional de AWS
 
-Before --mode aws, add an aws object keyed by each scoped service. Every entry needs region. inventory.list and metrics.read also need cluster; logs.read needs log_group. metrics.read requires start and end as timezone-aware ISO timestamps, such as 2026-01-01T00:00:00Z and 2026-01-01T01:00:00Z. logs.read accepts the same optional pair, converted to epoch milliseconds for --start-time and --end-time. Omitting both preserves an unwindowed log read; supplying only one is an error. Both operations reject invalid, timezone-free, pre-epoch or non-increasing windows. The adapter issues ECS describe-services, CloudWatch get-metric-statistics for CPUUtilization and Logs filter-log-events with limit 20.
+Antes de --mode aws, añade un objeto aws con una clave por cada servicio acotado. Cada entrada necesita region. inventory.list y metrics.read también necesitan cluster; logs.read necesita log_group. metrics.read requiere start y end como marcas de tiempo ISO con zona horaria, por ejemplo 2026-01-01T00:00:00Z y 2026-01-01T01:00:00Z. logs.read acepta el mismo par opcional, convertido a milisegundos de época para --start-time y --end-time. Omitir ambos conserva una lectura de registros sin ventana; proporcionar solo uno es un error. Ambas operaciones rechazan ventanas inválidas, sin zona horaria, anteriores a la época o no crecientes. El adaptador emite describe-services de ECS, get-metric-statistics de CloudWatch para CPUUtilization y filter-log-events de Logs con límite 20.
 
-Credentials come from the AWS CLI's environment or configured credential chain. Scope validation does not replace IAM: configure permission for only the intended reads and service resources. Region and time window are caller configuration, not model-supplied executable arguments. Each CLI call has a ten-second timeout; only timeout errors are retried.
+Las credenciales provienen del entorno de la CLI de AWS o de la cadena de credenciales configurada. La validación de alcance no sustituye a IAM: configura permisos solo para las lecturas y los recursos de servicio previstos. La región y la ventana de tiempo son configuración del llamador, no argumentos ejecutables suministrados por el modelo. Cada llamada de la CLI tiene un tiempo de espera de diez segundos; solo se reintentan los errores de tiempo de espera.

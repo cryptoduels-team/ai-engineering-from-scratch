@@ -1,11 +1,11 @@
-# ¿Qué es el machine learning
+# ¿Qué es el aprendizaje automático?
 
-> El machine learning consiste en enseñar a las computadoras a encontrar patrones en los datos en lugar de escribir reglas a mano.
+> El aprendizaje automático (machine learning) consiste en enseñar a las computadoras a encontrar patrones en los datos en lugar de escribir reglas a mano.
 
-**Type:** Learn
-**Languages:** Python
-**Prerequisites:** Phase 1 (Math Foundations)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 1 (Fundamentos de matemáticas)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
@@ -18,55 +18,55 @@
 
 Quieres construir un filtro de spam. El enfoque tradicional: sentarse a escribir cientos de reglas. "Si el correo contiene 'DINERO GRATIS', márcalo como spam. Si tiene más de 3 signos de exclamación, márcalo como spam." Pasas semanas escribiendo reglas. Luego los spammers cambian su redacción. Tus reglas se rompen. Escribes más reglas. El ciclo nunca termina.
 
-El machine learning invierte esto. En lugar de escribir reglas, le entregas a la computadora miles de correos etiquetados ("spam" o "no spam") y dejas que descubra las reglas por sí sola. La computadora encuentra patrones que jamás habrías imaginado. Cuando los spammers cambian de táctica, reentrenas con datos nuevos en lugar de reescribir código.
+El aprendizaje automático invierte esto. En lugar de escribir reglas, le entregas a la computadora miles de correos etiquetados ("spam" o "no spam") y dejas que descubra las reglas por sí sola. La computadora encuentra patrones que jamás habrías imaginado. Cuando los spammers cambian de táctica, reentrenas con datos nuevos en lugar de reescribir código.
 
-Este cambio de "programar reglas" a "aprender de los datos" es el núcleo del machine learning. Todo motor de recomendaciones, asistente de voz, vehículo autónomo y modelo de lenguaje funciona así.
+Este cambio de "programar reglas" a "aprender de los datos" es el núcleo del aprendizaje automático. Todo motor de recomendaciones, asistente de voz, vehículo autónomo y modelo de lenguaje funciona así.
 
 ## El concepto
 
 ### Aprender de los datos, no de las reglas
 
-La programación tradicional y el machine learning resuelven problemas en direcciones opuestas.
+La programación tradicional y el aprendizaje automático resuelven problemas en direcciones opuestas.
 
 ```mermaid
 flowchart LR
-    subgraph Traditional["Traditional Programming"]
+    subgraph Traditional["Programación tradicional"]
         direction LR
-        R[Rules] --> P1[Program]
-        D1[Data] --> P1
-        P1 --> O1[Output]
+        R[Reglas] --> P1[Programa]
+        D1[Datos] --> P1
+        P1 --> O1[Salida]
     end
 
-    subgraph ML["Machine Learning"]
+    subgraph ML["Aprendizaje automático"]
         direction LR
-        D2[Data] --> P2[Learning Algorithm]
-        O2[Expected Output] --> P2
-        P2 --> M[Model / Rules]
+        D2[Datos] --> P2[Algoritmo de aprendizaje]
+        O2[Salida esperada] --> P2
+        P2 --> M[Modelo / Reglas]
     end
 ```
 
 Programación tradicional: tú escribes las reglas. El programa las aplica a los datos para producir una salida.
 
-Machine learning: tú proporcionas datos y salidas esperadas. El algoritmo descubre las reglas.
+Aprendizaje automático: tú proporcionas datos y salidas esperadas. El algoritmo descubre las reglas.
 
 El "modelo" que resulta del entrenamiento ES las reglas, codificadas como números (pesos, parámetros). Generaliza a partir de los ejemplos que ha visto para hacer predicciones sobre datos que nunca ha visto.
 
-### Los tres tipos de machine learning
+### Los tres tipos de aprendizaje automático
 
 ```mermaid
 flowchart TD
-    ML[Machine Learning] --> SL[Supervised Learning]
-    ML --> UL[Unsupervised Learning]
-    ML --> RL[Reinforcement Learning]
+    ML[Aprendizaje automático] --> SL[Aprendizaje supervisado]
+    ML --> UL[Aprendizaje no supervisado]
+    ML --> RL[Aprendizaje por refuerzo]
 
-    SL --> C[Classification]
-    SL --> R[Regression]
+    SL --> C[Clasificación]
+    SL --> R[Regresión]
 
-    UL --> CL[Clustering]
-    UL --> DR[Dimensionality Reduction]
+    UL --> CL[Agrupamiento]
+    UL --> DR[Reducción de dimensionalidad]
 
-    RL --> PO[Policy Optimization]
-    RL --> VL[Value Learning]
+    RL --> PO[Optimización de política]
+    RL --> VL[Aprendizaje de valores]
 ```
 
 **Aprendizaje supervisado**: Tienes pares entrada-salida. El modelo aprende a mapear entradas a salidas.
@@ -119,19 +119,19 @@ Algunos problemas pueden plantearse de cualquiera de las dos formas. Predecir si
 
 ### El flujo de trabajo de ML
 
-Todo proyecto de machine learning sigue el mismo pipeline, independientemente del algoritmo.
+Todo proyecto de aprendizaje automático sigue el mismo pipeline, independientemente del algoritmo.
 
 ```mermaid
 flowchart LR
-    A[Collect Data] --> B[Clean & Explore]
-    B --> C[Feature Engineering]
-    C --> D[Split Data]
-    D --> E[Train Model]
-    E --> F[Evaluate]
-    F -->|Not good enough| C
-    F -->|Good enough| G[Deploy]
-    G --> H[Monitor]
-    H -->|Performance drops| A
+    A[Recopilar datos] --> B[Limpiar y explorar]
+    B --> C[Ingeniería de características]
+    C --> D[Dividir datos]
+    D --> E[Entrenar modelo]
+    E --> F[Evaluar]
+    F -->|No es suficiente| C
+    F -->|Es suficiente| G[Desplegar]
+    G --> H[Monitorear]
+    H -->|El rendimiento cae| A
 ```
 
 **Recopilar datos**: Reúne datos en bruto. Tener más datos casi siempre es mejor, pero la calidad importa más que la cantidad.
@@ -156,16 +156,16 @@ Este es el concepto en el que los principiantes más se equivocan. Debes evaluar
 
 ```mermaid
 flowchart LR
-    subgraph Dataset["Full Dataset (100%)"]
+    subgraph Dataset["Conjunto de datos completo (100%)"]
         direction LR
-        TR["Training Set (70%)"]
-        VA["Validation Set (15%)"]
-        TE["Test Set (15%)"]
+        TR["Conjunto de entrenamiento (70%)"]
+        VA["Conjunto de validación (15%)"]
+        TE["Conjunto de prueba (15%)"]
     end
 
-    TR -->|Train model| M[Model]
-    M -->|Tune hyperparameters| VA
-    VA -->|Final evaluation| TE
+    TR -->|Entrenar modelo| M[Modelo]
+    M -->|Ajustar hiperparámetros| VA
+    VA -->|Evaluación final| TE
 ```
 
 | Partición | Propósito | Cuándo se usa | Tamaño típico |
@@ -182,26 +182,26 @@ Para conjuntos de datos pequeños, usa la validación cruzada k-fold: divide los
 
 ```mermaid
 flowchart LR
-    subgraph UF["Underfitting"]
-        U1["Model too simple"]
-        U2["High bias"]
-        U3["Misses patterns"]
+    subgraph UF["Subajuste"]
+        U1["Modelo demasiado simple"]
+        U2["Sesgo alto"]
+        U3["Pasa por alto patrones"]
     end
 
-    subgraph GF["Good Fit"]
-        G1["Right complexity"]
-        G2["Balanced"]
-        G3["Generalizes well"]
+    subgraph GF["Buen ajuste"]
+        G1["Complejidad adecuada"]
+        G2["Balanceado"]
+        G3["Generaliza bien"]
     end
 
-    subgraph OF["Overfitting"]
-        O1["Model too complex"]
-        O2["High variance"]
-        O3["Memorizes noise"]
+    subgraph OF["Sobreajuste"]
+        O1["Modelo demasiado complejo"]
+        O2["Varianza alta"]
+        O3["Memoriza el ruido"]
     end
 
-    UF -->|Increase complexity| GF
-    GF -->|Too much complexity| OF
+    UF -->|Aumentar complejidad| GF
+    GF -->|Demasiada complejidad| OF
 ```
 
 **Subajuste**: El modelo es demasiado simple para capturar los patrones de los datos. Una línea recta intentando ajustar una relación curva. El error de entrenamiento es alto. El error de prueba es alto.
@@ -242,9 +242,9 @@ Este es el marco matemático que hay detrás del sobreajuste y el subajuste.
 | Justa | Medio | Media | Buena generalización |
 | Demasiado alta (polinomio de grado 20 para 10 puntos) | Bajo | Alta | Sobreajuste |
 
-$\text{Total error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible noise}$
+$\text{Error total} = \text{Sesgo}^2 + \text{Varianza} + \text{Ruido irreducible}$
 
-No puedes reducir el ruido irreducible (es aleatoriedad de los propios datos). Quieres encontrar el punto óptimo donde $\text{bias}^2 + \text{variance}$ se minimiza.
+No puedes reducir el ruido irreducible (es aleatoriedad de los propios datos). Quieres encontrar el punto óptimo donde $\text{sesgo}^2 + \text{varianza}$ se minimiza.
 
 ### El teorema del No Free Lunch
 
@@ -257,7 +257,7 @@ En la práctica, la elección depende de:
 - Si necesitas interpretabilidad
 - Cuánto cómputo puedes permitirte
 
-### Cuándo NO usar machine learning
+### Cuándo NO usar aprendizaje automático
 
 El ML es potente, pero no siempre es la herramienta correcta. Antes de acudir a un modelo, pregúntate si realmente necesitas uno.
 
@@ -274,25 +274,25 @@ Usa este diagrama de flujo de decisión:
 
 ```mermaid
 flowchart TD
-    A["Do you have data?"] -->|No| B["Collect data first or use rules"]
-    A -->|Yes| C["Can you write the rules explicitly?"]
-    C -->|"Yes, and they are simple"| D["Use rules. Skip ML."]
-    C -->|"No, or they are too complex"| E["Is the cost of errors acceptable?"]
-    E -->|"No, need guaranteed correctness"| F["Use deterministic methods"]
-    E -->|Yes| G["Do you need explainability?"]
-    G -->|"Yes, strictly"| H["Use interpretable models only"]
-    G -->|"No, or partially"| I["Use ML"]
-    I --> J["Do you have enough labeled data?"]
-    J -->|Yes| K["Supervised learning"]
-    J -->|"Some labels"| L["Semi-supervised learning"]
-    J -->|"No labels"| M["Unsupervised or self-supervised"]
+    A["¿Tienes datos?"] -->|No| B["Recopila datos primero o usa reglas"]
+    A -->|Sí| C["¿Puedes escribir las reglas explícitamente?"]
+    C -->|"Sí, y son simples"| D["Usa reglas. Omite ML."]
+    C -->|"No, o son <br/>demasiado complejas"| E["¿El costo de los errores es aceptable?"]
+    E -->|"No, se requiere <br/>corrección garantizada"| F["Usa métodos deterministas"]
+    E -->|Sí| G["¿Necesitas explicabilidad?"]
+    G -->|"Sí, estrictamente"| H["Usa solo modelos interpretables"]
+    G -->|"No, o parcialmente"| I["Usa ML"]
+    I --> J["¿Tienes suficientes datos etiquetados?"]
+    J -->|Sí| K["Aprendizaje supervisado"]
+    J -->|"Algunas etiquetas"| L["Aprendizaje semisupervisado"]
+    J -->|"Sin etiquetas"| M["No supervisado o autosupervisado"]
 ```
 
 ```figure
 f3-learning-boundary
 ```
 
-## Build It
+## Constrúyelo
 
 El código en `code/ml_intro.py` implementa un clasificador del centroide más cercano desde cero, el algoritmo de ML más simple posible. Demuestra la idea central: aprender de los datos y luego predecir sobre datos nuevos.
 
@@ -361,7 +361,7 @@ El clasificador del centroide más cercano asume que cada clase forma un solo co
 
 Estas limitaciones motivan todos los demás algoritmos que aprenderás. El algoritmo de K vecinos más cercanos maneja múltiples clústeres. Los árboles de decisión manejan fronteras no lineales. El escalado de características corrige el problema de escala. Cada lección se construye sobre las limitaciones de la anterior.
 
-## Use It
+## Úsalo
 
 sklearn proporciona `NearestCentroid` y generadores de datos sintéticos:
 
@@ -381,7 +381,7 @@ clf.fit(X_train, y_train)
 print(f"Accuracy: {clf.score(X_test, y_test):.3f}")
 ```
 
-## Ship It
+## Lánzalo
 
 Esta lección produce `outputs/prompt-ml-problem-framer.md` -- un prompt que convierte problemas de negocio difusos en tareas de ML concretas. Dale una descripción del problema ("queremos reducir el abandono de clientes" o "predecir la demanda del próximo trimestre") y este identifica el tipo de aprendizaje, define el objetivo de predicción, enumera características candidatas, elige una métrica de éxito, establece una línea base y señala riesgos como la fuga de datos o el desbalance de clases. Úsalo al inicio de cualquier proyecto de ML para evitar construir lo equivocado.
 

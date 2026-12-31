@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 352" role="img" aria-labelledby="fig-3-4-title fig-3-4-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-3-4-title">Dónde vive un snapshot tras un suspend asíncrono</title>
-  <desc id="fig-3-4-desc">Una línea de tiempo de cuatro actores, d0, d50, d200 y d500, a lo largo de 43 minutos tras un suspend asíncrono con los timers por defecto de atelet en el guest servidor x86. Durante los primeros 5 minutos cada snapshot está solo en el node y su estado es PENDING. Desde unos 5 minutos hasta unos 30 minutos el snapshot está en el node y en el object store. Tras unos 30 minutos la copia del node se elimina y solo queda la copia del object store. Los tres primeros uploads se completaron tras 5 min 1 s a 5 min 2 s, y el de 500 MiB tras 5 min 11 s. Una petición 42 minutos tras el suspend reanudó cada actor desde el object store en 0.25 s, 0.52 s, 1.19 s, 2.44 s. Una fila de puntos bajo las barras muestra el tamaño de los snapshots en el disk del node en cada una de 38 muestras: 758 MiB hasta que se eliminaron las copias del node y 1 MiB después.</desc>
+  <desc id="fig-3-4-desc">Una línea de tiempo de cuatro actores, d0, d50, d200 y d500, a lo largo de 43 minutos tras un suspend asíncrono con los temporizadores por defecto de atelet en el guest servidor x86. Durante los primeros 5 minutos cada snapshot está solo en el node y su estado es PENDING. Desde unos 5 minutos hasta unos 30 minutos el snapshot está en el node y en el object store. Tras unos 30 minutos la copia del node se elimina y solo queda la copia del object store. Las tres primeras subidas se completaron tras 5 min 1 s a 5 min 2 s, y el de 500 MiB tras 5 min 11 s. Una petición 42 minutos tras el suspend reanudó cada actor desde el object store en 0.25 s, 0.52 s, 1.19 s, 2.44 s. Una fila de puntos bajo las barras muestra el tamaño de los snapshots en el disco del node en cada una de 38 muestras: 758 MiB hasta que se eliminaron las copias del node y 1 MiB después.</desc>
   <rect x="20" y="14" width="14" height="10" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)" stroke-dasharray="5 4"/>
   <text x="40" y="23" font-size="11" fill="var(--m-rose-ink, #b0344d)">solo node, PENDING</text>
   <rect x="196" y="14" width="14" height="10" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
@@ -37,7 +37,7 @@
   <text x="592" y="194" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">reanudado en 2.44 s</text>
   <text x="56" y="56" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">MiB</text>
   <line x1="156.18" y1="30" x2="156.18" y2="266" stroke="var(--m-teal-ink, #18696a)" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <text x="162.18" y="40" font-size="11" fill="var(--m-teal-ink, #18696a)">upload hecho tras 5 min 1 s</text>
+  <text x="162.18" y="40" font-size="11" fill="var(--m-teal-ink, #18696a)">subida hecha tras 5 min 1 s</text>
   <line x1="456.68" y1="46" x2="456.68" y2="266" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1.2" stroke-dasharray="5 4"/>
   <text x="450.68" y="56" font-size="11" text-anchor="end" fill="var(--m-violet-ink, #5b4fa3)">copia del node eliminada tras 30 min 3 s</text>
   <text x="20" y="232" font-size="12" font-weight="700">node</text>

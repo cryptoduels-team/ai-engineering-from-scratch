@@ -1,53 +1,53 @@
-# Deduplicate exact commitments without losing citations
+# Deduplica compromisos exactos sin perder citas
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Repeated notes can duplicate a task. Group by normalized owner, due date, and normalized task text, then merge all source line numbers. Two people assigned the same task are still two commitments.
+Las notas repetidas pueden duplicar una tarea. Agrupa por responsable normalizado, fecha de vencimiento y texto de tarea normalizado, y luego fusiona todos los números de línea de origen. Dos personas asignadas a la misma tarea siguen siendo dos compromisos.
 
-This is exact normalization, not semantic deduplication. Avoid merging paraphrases automatically because their deadlines or scope may differ. Human review is safer than quietly deleting a distinct obligation.
+Esta es una normalización exacta, no una deduplicación semántica. Evita fusionar paráfrasis automáticamente porque sus plazos o su alcance pueden diferir. La revisión humana es más segura que borrar en silencio una obligación distinta.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-Two identical commitments on lines 2 and 8 collapse to one row with citations[2,8]. Changing either the owner or the due date creates a second commitment even if the task text remains identical.
+Dos compromisos idénticos en las líneas 2 y 8 se colapsan en una fila con citations[2,8]. Cambiar el responsable o la fecha de vencimiento crea un segundo compromiso aunque el texto de la tarea siga siendo idéntico.
 
 ```figure
 pj-meeting-notes-to-actions-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de que la etapa está completa.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `deduplicate` against the stated contract.
+Implementa `deduplicate` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de la API](../../../API.md) y las firmas tipadas del esqueleto. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Build the key from normalized owner, due and task, while preserving the displayed text. Merge citation sets in sorted order so repeated imports produce deterministic output.
+Construye la clave con el responsable, el vencimiento y la tarea normalizados, conservando el texto que se muestra. Fusiona los conjuntos de citas en orden ordenado para que las importaciones repetidas produzcan una salida determinista.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py meeting-notes-to-actions --init learning-artifacts/meeting-notes-to-actions`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una sola vez con `python3 scripts/project_test.py meeting-notes-to-actions --init learning-artifacts/meeting-notes-to-actions`. Después califica de forma acumulada:
 
 ```bash
 python3 scripts/project_test.py meeting-notes-to-actions --stage 3 --path learning-artifacts/meeting-notes-to-actions --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando termines todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/meeting-notes-to-actions
 python3 cli.py samples/notes.txt --today 2026-09-29 --output actions.json --html actions.html --csv approved.csv
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Write a paraphrase with a later deadline. Explain why an automatic semantic merge could delete an actual obligation.
-
-
+Escribe una paráfrasis con un plazo posterior. Explica por qué una fusión semántica automática podría borrar una obligación real.
 
 
-## References
 
-[Primary technical reference](https://docs.python.org/3/library/datetime.html)
+
+## Referencias
+
+[Referencia técnica principal](https://docs.python.org/3/library/datetime.html)

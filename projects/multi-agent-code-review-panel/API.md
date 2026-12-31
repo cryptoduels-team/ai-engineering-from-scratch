@@ -1,8 +1,8 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Input files maps names to text or lines. Optional reviewers contain id,cost,findings recordings. Expected labels use {file,line,rule}; the report records the source fingerprint and per-reviewer versus consensus metrics.
+Los archivos de entrada mapean nombres a texto o líneas. Los revisores opcionales contienen grabaciones id,cost,findings. Las etiquetas esperadas usan {file,line,rule}; el informe registra la huella de la fuente y métricas por revisor frente a consenso.
 
-Local reviewers are distinct static heuristics, not independent LLMs. Consensus measures support, not truth. External callbacks must honor AbortSignal; timeout cannot undo a remote side effect.
+Los revisores locales son heurísticas estáticas distintas, no LLM independientes. El consenso mide apoyo, no verdad. Los callbacks externos deben respetar AbortSignal; el tiempo de espera no puede deshacer un efecto remoto.
 
 ### main.ts
 
@@ -13,6 +13,6 @@ export async function runPanel( reviewers: Reviewer[], budget: number, timeoutMs
 export function evaluate(predicted: string[], expected: string[])
 ```
 
-Record and class interfaces are supplied in the starter. Methods deliberately throw until implemented.
+Las interfaces de registro y de clase se proveen en el espacio de trabajo inicial. Los métodos lanzan excepciones a propósito hasta que se implementen.
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No reemplaces las importaciones del aprendiz por importaciones de referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

@@ -1,61 +1,61 @@
-# Extract explicit requests from an authored tutorial
+# Extrae las peticiones explícitas de un tutorial escrito a mano
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 1 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Identify executable tutorial examples without guessing intent from arbitrary code blocks.
+Identifica los ejemplos ejecutables de un tutorial sin adivinar intenciones a partir de bloques de código arbitrarios.
 
-## Public contract
+## Contrato público
 
 ```typescript
 extractRequests(markdown:string):RequestStep[]
 ```
 
-Only fences whose opening line is exactly ```request are parsed as JSON. Each request has id,method,path,status and optional body,assert,capture. Methods GET/POST/PUT/PATCH/DELETE; path begins with one slash; expected status 100..599. Assert maps dotted response paths to expected JSON values. Capture maps variable names to `{path,type:string|number|boolean}`. Return line as the 1-based opening fence line. IDs unique; maximum 20 steps.
+Solo se analizan como JSON los cercados cuya línea de apertura es exactamente ```request. Cada petición lleva id, method, path, status y, de forma opcional, body, assert y capture. Los métodos son GET, POST, PUT, PATCH y DELETE; la ruta empieza con una barra y el estado esperado va de 100 a 599. Assert asigna rutas con puntos de la respuesta a valores JSON esperados. Capture asigna nombres de variable a `{path,type:string|number|boolean}`. Devuelve `line` como la línea de apertura del cercado, contada desde 1. Los identificadores son únicos y el máximo es de 20 pasos.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los datos de entrada originales. Modifica `main.ts`; la CLI ya está incluida. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que indica `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-A request fence opening at tutorial line 5 retains line:5 in the manifest. A surrounding prose paragraph or ordinary json fence does not run as a request.
+Un cercado de petición que se abre en la línea 5 del tutorial conserva `line:5` en el manifiesto. Un párrafo de prosa que lo rodee o un cercado `json` corriente no se ejecutan como petición.
 
 ```figure
 pj-api-tutorial-runner-1
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py api-tutorial-runner --init my-api-tutorial-runner
 python3 scripts/project_test.py api-tutorial-runner --stage 1 --path my-api-tutorial-runner --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa recién inicializada falla de forma intencional con un error explícito de función no implementada. Conserva las firmas y rechaza las entradas mal formadas con errores que indiquen qué hacer. No modifiques las entradas. Cada etapa incluye entradas reservadas propias; aprobar la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Ignore ordinary JSON fences. Reject malformed or unclosed explicit blocks, unsupported methods and paths that can escape the chosen origin.
+Ignora los cercados JSON corrientes. Rechaza los bloques explícitos mal formados o sin cerrar, los métodos no admitidos y las rutas que puedan salirse del origen elegido.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Cuando termines la etapa cuatro, pasa un archivo JSON tuyo por el mismo punto de entrada:
 
 ```bash
 cd my-api-tutorial-runner
 node cli.ts sample.json output
 ```
 
-Replayable request manifest, JUnit results and annotated tutorial HTML. Open `output/report.html` and inspect the machine-readable companion files.
+Obtienes un manifiesto de peticiones reproducible, resultados JUnit y HTML de tutorial anotado. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add source filename alongside line for multi-file tutorials.
+Añade el nombre del archivo de origen junto a la línea para tutoriales con varios archivos.
 
-Scope: The default fixture is an actual temporary loopback HTTP server serving authored JSON routes. It is a tutorial checker, not a production load tester. External test endpoints require the --allow-network flag. Responses are JSON; redirects, streaming protocols, credentials and full OpenAPI validation are outside this subset.
+Alcance: el fixture por defecto es un servidor HTTP temporal real en loopback que sirve rutas JSON escritas a mano. Es un verificador de tutoriales, no un probador de carga de producción. Los puntos de prueba externos requieren la opción `--allow-network`. Las respuestas son JSON; las redirecciones, los protocolos de streaming, las credenciales y la validación completa de OpenAPI quedan fuera de este subconjunto.

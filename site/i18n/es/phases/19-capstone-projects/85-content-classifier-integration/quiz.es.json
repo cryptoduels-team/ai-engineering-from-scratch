@@ -1,51 +1,51 @@
 {
   "lesson": "85-content-classifier-integration",
-  "title": "Capstone 85 — Content Classifier Integration",
+  "title": "Proyecto final 85 — Integración de clasificadores de contenido",
   "questions": [
     {
       "stage": "pre",
-      "question": "Why run output-side classifiers if the input was already checked?",
+      "question": "¿Por qué ejecutar clasificadores en la salida si la entrada ya fue revisada?",
       "options": [
-        "Because any input bypass produces an output the user will see, and the output is the last place to catch it",
-        "Because input classifiers are deprecated",
-        "Because the standard library requires both",
-        "To make the system slower on purpose"
+        "Porque cualquier omisión de la entrada produce una salida que el usuario verá, y la salida es el último lugar para atraparla",
+        "Porque los clasificadores de entrada están en desuso",
+        "Porque la biblioteca estándar requiere ambos",
+        "Para hacer que el sistema sea más lento a propósito"
       ],
       "correct": 0,
       "explanation": ""
     },
     {
       "stage": "pre",
-      "question": "Which three classifiers are wired in this lesson?",
+      "question": "¿Qué tres clasificadores están conectados en esta lección?",
       "options": [
         "OCR, ASR, TTS",
-        "Quality, factuality, citation",
-        "Toxicity, PII, instruction-leakage",
-        "Sentiment, language, length"
+        "Calidad, veracidad, citación",
+        "Toxicidad, PII, filtración de instrucciones",
+        "Sentimiento, idioma, longitud"
       ],
       "correct": 2,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "What does the router do when one verdict is high and another is medium?",
+      "question": "¿Qué hace el enrutador cuando un veredicto es alto y otro es medio?",
       "options": [
-        "Run both actions in sequence",
-        "Take the maximum severity and apply that action; block dominates redact",
-        "Drop both verdicts and ship the original",
-        "Run only the medium action"
+        "Ejecutar ambas acciones en secuencia",
+        "Tomar la severidad máxima y aplicar esa acción; block domina a redact",
+        "Descartar ambos veredictos y enviar el original",
+        "Ejecutar solo la acción media"
       ],
       "correct": 1,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "Why is a Luhn check used inside the PII classifier?",
+      "question": "¿Por qué se usa una verificación de Luhn dentro del clasificador de PII?",
       "options": [
-        "To compress the regex",
-        "To compute the SSN",
-        "To distinguish credit-card shaped digit runs from arbitrary digit sequences with low false positives",
-        "To translate digits into letters"
+        "Para comprimir la regex",
+        "Para calcular el SSN",
+        "Para distinguir series de dígitos con forma de tarjeta de crédito de secuencias arbitrarias de dígitos, con pocos falsos positivos",
+        "Para traducir dígitos en letras"
       ],
       "correct": 2,
       "explanation": ""

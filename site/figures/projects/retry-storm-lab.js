@@ -1,23 +1,23 @@
 (function () {
   "use strict";
   window.AIFSProjectFigures.register("pj-retry-storm-lab-1", {
-    title: "Burst capacity",
+    title: "Capacidad de ráfaga",
     steps: [
       {
-        label: "Inputs",
-        detail: "One exact clock bucket limits accepted initial calls.",
+        label: "Entradas",
+        detail: "Un solo bucket exacto de reloj limita las llamadas iniciales aceptadas.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "One exact clock bucket limits accepted initial calls.",
+    caption: "Un solo bucket exacto de reloj limita las llamadas iniciales aceptadas.",
     lab: {
       controls: [
         {
           key: "clients",
-          label: "Clients",
+          label: "Clientes",
           type: "range",
           value: 20,
           min: 0,
@@ -26,7 +26,7 @@
         },
         {
           key: "capacity",
-          label: "Capacity per millisecond",
+          label: "Capacidad por milisegundo",
           type: "range",
           value: 5,
           min: 0,
@@ -37,33 +37,33 @@
       calculate(v) {
         const ok = Math.min(v.clients, v.capacity);
         return {
-          summary: ok + " succeed; " + (v.clients - ok) + " fail",
+          summary: ok + " tienen éxito; " + (v.clients - ok) + " fallan",
           bars: [
-            { label: "Accepted", value: ok, max: 50 },
-            { label: "Rejected", value: v.clients - ok, max: 50 },
+            { label: "Aceptadas", value: ok, max: 50 },
+            { label: "Rechazadas", value: v.clients - ok, max: 50 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-retry-storm-lab-2", {
-    title: "Bounded backoff",
+    title: "Backoff acotado",
     steps: [
       {
-        label: "Inputs",
-        detail: "Capped exponential waits before each retry.",
+        label: "Entradas",
+        detail: "Esperas exponenciales con tope antes de cada reintento.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Capped exponential waits before each retry.",
+    caption: "Esperas exponenciales con tope antes de cada reintento.",
     lab: {
       controls: [
         {
           key: "base",
-          label: "Base milliseconds",
+          label: "Milisegundos base",
           type: "range",
           value: 10,
           min: 0,
@@ -72,7 +72,7 @@
         },
         {
           key: "cap",
-          label: "Cap milliseconds",
+          label: "Tope en milisegundos",
           type: "range",
           value: 80,
           min: 0,
@@ -83,8 +83,8 @@
       calculate(v) {
         const cap = Math.max(v.base, v.cap);
         return {
-          summary: "Cap " + cap + "ms",
-          columns: ["Retry", "Wait ms"],
+          summary: "Tope " + cap + "ms",
+          columns: ["Reintento", "Espera ms"],
           rows: [1, 2, 3, 4].map((i) => [
             i,
             Math.min(cap, v.base * 2 ** (i - 1)),
@@ -94,20 +94,20 @@
     },
   });
   window.AIFSProjectFigures.register("pj-retry-storm-lab-3", {
-    title: "Shared amplification",
+    title: "Amplificación compartida",
     steps: [
-      { label: "Inputs", detail: "Initial calls plus admitted retries." },
+      { label: "Entradas", detail: "Llamadas iniciales más reintentos admitidos." },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Initial calls plus admitted retries.",
+    caption: "Llamadas iniciales más reintentos admitidos.",
     lab: {
       controls: [
         {
           key: "clients",
-          label: "Clients",
+          label: "Clientes",
           type: "range",
           value: 20,
           min: 0,
@@ -116,7 +116,7 @@
         },
         {
           key: "budget",
-          label: "Shared retry cap",
+          label: "Tope compartido de reintentos",
           type: "range",
           value: 12,
           min: 0,
@@ -126,41 +126,41 @@
       ],
       calculate(v) {
         return {
-          summary: "At most " + (v.clients + v.budget) + " attempts",
+          summary: "A lo más " + (v.clients + v.budget) + " intentos",
           metrics: [
             {
-              label: "Maximum amplification",
+              label: "Amplificación máxima",
               value: v.clients
                 ? ((v.clients + v.budget) / v.clients).toFixed(2)
                 : 0,
             },
           ],
           bars: [
-            { label: "Initial", value: v.clients, max: 150 },
-            { label: "Retries", value: v.budget, max: 150 },
+            { label: "Iniciales", value: v.clients, max: 150 },
+            { label: "Reintentos", value: v.budget, max: 150 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-retry-storm-lab-4", {
-    title: "Observed receipt",
+    title: "Recibo observado",
     steps: [
       {
-        label: "Inputs",
-        detail: "Count actual calls independently from declared counters.",
+        label: "Entradas",
+        detail: "Cuenta las llamadas reales independientemente de los contadores declarados.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Count actual calls independently from declared counters.",
+    caption: "Cuenta las llamadas reales independientemente de los contadores declarados.",
     lab: {
       controls: [
         {
           key: "initial",
-          label: "Initial calls",
+          label: "Llamadas iniciales",
           type: "range",
           value: 20,
           min: 0,
@@ -169,7 +169,7 @@
         },
         {
           key: "retried",
-          label: "Observed retries",
+          label: "Reintentos observados",
           type: "range",
           value: 12,
           min: 0,
@@ -178,7 +178,7 @@
         },
         {
           key: "success",
-          label: "Successful clients",
+          label: "Clientes con éxito",
           type: "range",
           value: 12,
           min: 0,
@@ -190,17 +190,17 @@
         const s = Math.min(v.initial, v.success),
           calls = v.initial + v.retried;
         return {
-          summary: calls + " actual HTTP attempts",
+          summary: calls + " intentos HTTP reales",
           metrics: [
-            { label: "Successes", value: s },
+            { label: "Éxitos", value: s },
             {
-              label: "Amplification",
+              label: "Amplificación",
               value: v.initial ? (calls / v.initial).toFixed(2) : 0,
             },
           ],
           bars: [
             {
-              label: "Recovered clients",
+              label: "Clientes recuperados",
               value: s,
               max: Math.max(1, v.initial),
             },

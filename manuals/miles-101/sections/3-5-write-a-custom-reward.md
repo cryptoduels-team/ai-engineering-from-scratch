@@ -4,9 +4,9 @@
 
 El reward decide qué aprende el modelo. Miles trae un conjunto de rewards integrados, y puedes nombrar tu propia función cuando ninguno ajuste a tu tarea.
 
-Al terminar esta sección puedes conectar tu propia función de reward y revisar sus advantages antes de un run largo.
+Al terminar esta sección puedes conectar tu propia función de reward y revisar sus advantages antes de una ejecución larga.
 
-No hemos medido un reward personalizado en nuestro GB10. Nuestros runs usaron el reward `math` integrado, que da 1 para una respuesta correcta y 0 en cualquier otro caso.
+No hemos medido un reward personalizado en nuestro GB10. Nuestras ejecuciones usaron el reward `math` integrado, que da 1 para una respuesta correcta y 0 en cualquier otro caso.
 
 ## Revisa primero los rewards integrados
 
@@ -44,7 +44,7 @@ async def custom_rm(args, sample, **kwargs):
 
 Este ejemplo califica una respuesta numérica. Compara el último número de la respuesta con la etiqueta como valor. Así que una respuesta de 142 no coincide con una etiqueta de 42. Cambia la extracción para respuestas que no son números.
 
-Luego agrega dos configuraciones al run de [la sección 1.1](#s-run-grpo-on-one-gpu). `PYTHONPATH` le permite a Miles importar el archivo desde la carpeta de laboratorio, y la flag nombra la función por su ruta de importación:
+Luego agrega dos configuraciones a la ejecución de [la sección 1.1](#s-run-grpo-on-one-gpu). `PYTHONPATH` le permite a Miles importar el archivo desde la carpeta de laboratorio. La flag nombra la función por su ruta de importación:
 
 ```bash
 -e PYTHONPATH=/root/lab -e MILES_EXTRA_ARGS="--custom-rm-path my_rewards.custom_rm"
@@ -52,13 +52,13 @@ Luego agrega dos configuraciones al run de [la sección 1.1](#s-run-grpo-on-one-
 
 El lanzador pasa `PYTHONPATH` a los workers de Ray que puntúan las respuestas. Cuando la importación funciona, la primera línea `rollout 0` muestra un `rollout/raw_reward` que calculó tu función.
 
-Si Miles no encuentra el archivo, el log muestra `ModuleNotFoundError: No module named 'my_rewards'`. El run no se detiene solo después de este error. En nuestra prueba el trabajo siguió activo dos horas sin ningún paso de rollout. El watchdog no lo detuvo, porque el motor escribió solo 44 líneas de `503 Service Unavailable` en ese tiempo. Cuando veas el error, detén el contenedor, corrige `PYTHONPATH` y vuelve a iniciar el run.
+Si Miles no encuentra el archivo, el log muestra `ModuleNotFoundError: No module named 'my_rewards'`. La ejecución no se detiene solo después de este error. En nuestra prueba el trabajo siguió activo dos horas sin ningún paso de rollout. El watchdog no lo detuvo, porque el motor escribió solo 44 líneas de `503 Service Unavailable` en ese tiempo. Cuando veas el error, detén el contenedor, corrige `PYTHONPATH` y vuelve a iniciar la ejecución.
 
-Escribe la función con `async def`. La ayuda de la flag muestra una función normal, pero Miles espera el resultado, así que una función normal falla. La función recibe los argumentos del run y una muestra, con la respuesta en `sample.response` y la etiqueta en `sample.label`. Si devuelve un dict, nombra con `--reward-key` el campo que guarda el reward. Con `--group-rm`, Miles pasa el grupo entero como una lista de muestras, y la función debe devolver un reward por cada muestra.
+Escribe la función con `async def`. La ayuda de la flag muestra una función normal, pero Miles espera el resultado, así que una función normal falla. La función recibe los argumentos de la ejecución y una muestra, con la respuesta en `sample.response` y la etiqueta en `sample.label`. Si devuelve un dict, nombra con `--reward-key` el campo que guarda el reward. Con `--group-rm`, Miles pasa el grupo entero como una lista de muestras, y la función debe devolver un reward por cada muestra.
 
-## Pruébala antes del run
+## Pruébala antes de la ejecución
 
-Llama la función dentro del contenedor antes del run. Este comando puntúa una respuesta:
+Llama la función dentro del contenedor antes de la ejecución. Este comando puntúa una respuesta:
 
 ```bash
 docker run --rm -v "$HOME/miles-lab:/root/lab" -e PYTHONPATH=/root/lab radixark/miles:latest python -c "import asyncio, types, my_rewards; s = types.SimpleNamespace(response='So the answer is 42.', label='42'); print(asyncio.run(my_rewards.custom_rm(None, s)))"

@@ -1,14 +1,14 @@
 # Stream modes y tipos de eventos
 
-> Un run de LangGraph hace stream en ocho modes, en dos versiones de chunk y a través de un protocolo de eventos beta, y cada uno tiene una forma fija en `langgraph` 1.2.22.
+> En `langgraph` 1.2.22, los ocho modos de transmisión, las dos versiones de fragmentos y el protocolo de eventos beta tienen formatos definidos.
 
-Cada fila de esta página viene del código de `langgraph` 1.2.22 o de una captura del mismo run de agente. Ese run hace dos llamadas a modelo y una llamada a herramienta. [La sección 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) explica cuándo usar cada mode.
+Cada fila de esta página viene del código de `langgraph` 1.2.22 o de una captura de la misma ejecución de agente. Esa ejecución hace dos llamadas a modelo y una llamada a herramienta. [La sección 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) explica cuándo usar cada mode.
 
 ## Los modes de stream
 
 El tipo `StreamMode` lista siete modes {{code libs/langgraph/langgraph/types.py:132-134}}. El bucle también acepta `tools`, que el tipo deja fuera {{code libs/langgraph/langgraph/pregel/main.py:2949-2950}}. El registro de [la página de fuentes](#s-ref-sources-and-conflicts) registra ese gap como D4.
 
-| Mode | Un chunk en v1 | Chunks en nuestro run | Captura |
+| Mode | Un chunk en v1 | Chunks en nuestra ejecución | Captura |
 |---|---|---|---|
 | `values` | el estado entero después de cada step | 4 | `21-stream-updates-values.txt` |
 | `updates` | un dict del nombre de nodo al update que devolvió el nodo | 3 | `21-stream-updates-values.txt` |
@@ -54,7 +54,7 @@ Con `version="v2"`, cada chunk es un `TypedDict` con las claves `type`, `ns` y `
 
 El mode `tools` devuelve un dict por cada evento de herramienta. Su clave `event` nombra la clase:
 
-| `event` | Otras claves | En nuestro run |
+| `event` | Otras claves | En nuestra ejecución |
 |---|---|---|
 | `tool-started` | `tool_call_id`, `tool_name`, `input` | 1 |
 | `tool-output-delta` | `tool_call_id`, `delta` | 2, desde `runtime.emit_output_delta` |
@@ -73,7 +73,7 @@ El mode `tools` devuelve un dict por cada evento de herramienta. Su clave `event
 | Un `stream_events` sync con v1 o v2 lanza `NotImplementedError`. Usa `astream_events` para esas versiones. | {{code libs/core/langchain_core/runnables/base.py:1818}} |
 | El kit fija las formas de evento con `langchain-protocol` 0.0.21. | `capture/requirements.txt` |
 
-Cada evento raw es un frame con `type` `event`, un `method`, `params` con `namespace`, `timestamp` y `data`, y un número `seq`. Nuestro run dio 23 frames: 4 `values`, 17 `messages` y 2 `tools`.
+Cada evento raw es un frame con `type` `event`, un `method`, `params` con `namespace`, `timestamp` y `data`, y un número `seq`. Nuestra ejecución dio 23 frames: 4 `values`, 17 `messages` y 2 `tools`.
 
 | `method` | Qué sostiene `data` | Línea en `protocol.py` |
 |---|---|---|
@@ -87,17 +87,17 @@ Cada evento raw es un frame con `type` `event`, un `method`, `params` con `names
 
 Un frame `messages` lleva uno de estos eventos por un mensaje de modelo:
 
-| Evento | Claves | En nuestro run |
+| Evento | Claves | En nuestra ejecución |
 |---|---|---|
 | `message-start` | `role`, `id` | 2 |
 | `content-block-start` | `index`, `content` | 2 |
 | `content-block-delta` | `index`, `delta`, como `{"type": "text-delta", "text": "The"}` | 9, de los cuales 8 son `text-delta` y 1 es `tool-call-delta` |
 | `content-block-finish` | `index`, `content`, el bloque entero | 2 |
-| `message-finish` | ninguna en nuestro run | 2 |
+| `message-finish` | ninguna en nuestra ejecución | 2 |
 | `error` | definido por el protocolo | 0 |
 
 {{code langchain_protocol/protocol.py:470-495}}
 
-Un proveedor que hace stream de los argumentos de una llamada a herramienta envía deltas `tool-call-delta` {{code langchain_protocol/protocol.py:177}}. `ChatOllama` envía cada llamada entera en un chunk antes del último. Así que el run v3 del kit tiene un `tool-call-delta`, que lleva la llamada entera.
+Un proveedor que hace stream de los argumentos de una llamada a herramienta envía deltas `tool-call-delta` {{code langchain_protocol/protocol.py:177}}. `ChatOllama` envía cada llamada entera en un chunk antes del último. Así que la ejecución v3 del kit tiene un `tool-call-delta`, que lleva la llamada entera.
 
 Sources: libs/langgraph/langgraph/types.py, libs/langgraph/langgraph/pregel/main.py, and libs/langgraph/langgraph/graph/state.py at langgraph 1.2.22; libs/prebuilt/langgraph/prebuilt/tool_node.py at langgraph-prebuilt 1.1.2; libs/core/langchain_core/runnables/base.py at langchain-core 1.8.0; langchain_protocol/protocol.py at langchain-protocol 0.0.21; capture/requirements.txt, capture/README.md, capture/out/21-stream-updates-values.txt, capture/out/22-stream-messages.txt, capture/out/23-stream-tasks-custom-debug.txt, capture/out/24-stream-v2.txt, capture/out/25-stream-events-v3.txt, capture/out/25-stream-events-v3.events.json, capture/out/26-stream-tools-mode.txt.

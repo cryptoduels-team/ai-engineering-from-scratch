@@ -1,0 +1,78 @@
+{
+  "lesson": "73-perplexity-calibration",
+  "title": "Perplejidad y calibración",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué implica una perplejidad de 1.0 sobre un modelo de lenguaje en el corpus de prueba?",
+      "options": [
+        "El modelo está roto",
+        "El modelo asigna probabilidad 1 a cada token real; es un modelo perfecto",
+        "El modelo es uniforme sobre el vocabulario",
+        "El corpus está vacío"
+      ],
+      "correct": 1,
+      "explanation": "La perplejidad es igual a exp(promedio de la log-verosimilitud negativa). Cuando cada token recibe probabilidad 1, la NLL es cero y exp(0) es 1."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el arnés de pruebas exige log-probabilidades no negativas del adaptador?",
+      "options": [
+        "Numpy falla con valores negativos",
+        "Los límites de los bins en la ECE asumen positividad",
+        "La perplejidad no está definida para valores negativos",
+        "Las log-probabilidades negativas son no negativas por definición; recibir un valor negativo significa que el adaptador envió log p, y no -log p"
+      ],
+      "correct": 3,
+      "explanation": "-log p de una probabilidad es no negativo. Un valor negativo es una violación del contrato que daría en silencio una perplejidad < 1, lo cual es imposible."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué mide el error de calibración esperado?",
+      "options": [
+        "La diferencia promedio entre la confianza y la precisión a nivel de bin, ponderada por el tamaño del bin",
+        "La entropía cruzada de las predicciones",
+        "La distancia absoluta media entre las etiquetas predichas y las reales",
+        "La varianza de la salida del softmax"
+      ],
+      "correct": 0,
+      "explanation": "La ECE agrupa las predicciones en bins por confianza, mide la diferencia entre la confianza promedio y la precisión promedio de cada bin, y pondera por el tamaño del bin."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la implementación también devuelve populated_bins junto con el valor de la ECE?",
+      "options": [
+        "Es el denominador de la puntuación de Brier",
+        "Numpy lo necesita",
+        "Indica cuándo hay demasiado pocos bins poblados para que el número único sea confiable",
+        "Se requiere para los diagramas de fiabilidad"
+      ],
+      "correct": 2,
+      "explanation": "Con pocos bins poblados, la ECE está dominada por el ruido. Reportar el conteo de bins poblados permite que el runner se niegue a publicar un número único engañoso."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué captura la puntuación de Brier que ECE no captura?",
+      "options": [
+        "No necesita etiquetas de ground truth",
+        "Es más rápido de calcular",
+        "Solo funciona con resultados binarios",
+        "Penaliza directamente la descalibración local, ya que es el error cuadrático por predicción"
+      ],
+      "correct": 3,
+      "explanation": "ECE solo mira los promedios por bin. Brier eleva al cuadrado el error por predicción, así que detecta el caso en el que los errores se cancelan dentro de un mismo bin: el promedio del bin coincide, pero las predicciones que contiene están descalibradas individualmente."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la calibración es un informe por modelo y no una métrica por tarea?",
+      "options": [
+        "La calibración es demasiado lenta de calcular por tarea",
+        "Las tareas no tienen probabilidades",
+        "ECE requiere que el runner conozca la arquitectura del modelo",
+        "Las tareas individuales tienen muy pocas predicciones para estimar las estadísticas por bin; el informe agrega sobre toda la evaluación"
+      ],
+      "correct": 3,
+      "explanation": "La calibración por tarea está dominada por el ruido. El runner reúne los pares confianza/acierto de todas las tareas antes de calcular ECE, Brier y el diagrama de fiabilidad."
+    }
+  ]
+}

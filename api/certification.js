@@ -196,7 +196,7 @@ function certificationFallback(entry, trackId) {
 }
 
 function errorPage(title, message) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex"><title>${escapeHtml(title)} - AI Engineering from Scratch</title></head><body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><nav aria-label="Recovery links"><ul><li><a href="/certifications.html">Certification paths</a></li><li><a href="/catalog.html">Course catalog</a></li><li><a href="/sitemap.xml">Sitemap</a></li><li><a href="/llms.txt">Agent curriculum index</a></li></ul></nav></main></body></html>`;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex"><title>${escapeHtml(title)} - AI Engineering from Scratch</title></head><body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><nav aria-label="Enlaces para continuar"><ul><li><a href="/certifications.html">Rutas de certificación</a></li><li><a href="/catalog.html">Catálogo del curso</a></li><li><a href="/sitemap.xml">Mapa del sitio</a></li><li><a href="/llms.txt">Índice del currículo para agentes</a></li></ul></nav></main></body></html>`;
 }
 
 function send(res, method, status, body, cacheControl) {
@@ -222,13 +222,13 @@ function createHandler(options) {
     const method = String(req.method || 'GET').toUpperCase();
     if (method !== 'GET' && method !== 'HEAD') {
       res.setHeader('Allow', 'GET, HEAD');
-      send(res, method, 405, errorPage('Method not allowed', 'Use GET or HEAD for certification pages.'), 'no-store');
+      send(res, method, 405, errorPage('Método no permitido', 'Usa GET o HEAD para consultar las certificaciones.'), 'no-store');
       return;
     }
 
     const requestedId = queryValue(req, 'id') || queryValue(req, 'track');
     if (!validTrackId(requestedId)) {
-      send(res, method, 404, errorPage('Certification track not found', 'This track ID does not exist. Use the certification index, sitemap, or course catalog to continue.'), 'no-store');
+      send(res, method, 404, errorPage('Ruta de certificación no encontrada', 'No existe una ruta con ese identificador. Consulta el índice de certificaciones, el mapa del sitio o el catálogo del curso.'), 'no-store');
       return;
     }
 
@@ -240,7 +240,7 @@ function createHandler(options) {
       if (!manifest || !manifest.tracks || typeof manifest.tracks !== 'object') throw new Error('manifest-shape');
       const entry = resolveTrack(manifest.tracks, requestedId);
       if (!entry || !entry.id || !entry.title) {
-        send(res, method, 404, errorPage('Certification track not found', 'This track ID is not part of the current certification catalog. Use the certification index, sitemap, or course catalog to continue.'), 'no-store');
+        send(res, method, 404, errorPage('Ruta de certificación no encontrada', 'Ese identificador no figura en el catálogo actual. Consulta el índice de certificaciones, el mapa del sitio o el catálogo del curso.'), 'no-store');
         return;
       }
       const trackId = entry.id;
@@ -253,7 +253,7 @@ function createHandler(options) {
       html = replaceMarkedRegion(html, FALLBACK_START, FALLBACK_END, certificationFallback(entry, trackId));
       send(res, method, 200, html, 'public, max-age=0, s-maxage=86400, must-revalidate');
     } catch (_) {
-      send(res, method, 500, errorPage('Certification page unavailable', 'The certification page could not be assembled. Continue from the certification index while this page is restored.'), 'no-store');
+      send(res, method, 500, errorPage('Certificación no disponible', 'No se pudo generar la página de la certificación. Mientras se restablece, puedes seguir desde el índice de certificaciones.'), 'no-store');
     }
   };
 }

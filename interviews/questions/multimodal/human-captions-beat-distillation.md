@@ -52,7 +52,7 @@ Captions densos escritos por humanos para las etapas de alignment e instruccione
 
 - **Nivel 3:** ¿Por qué importó la recolección basada en voz? Esperado: las personas dicen mucho más en un minuto que lo que escriben, así que los captions son largos y específicos a un costo que escala.
 - **Nivel 3:** ¿Cómo verificas que un caption sintético está bien anclado? Esperado: embebe la imagen y el caption con un checker contrastivo y marca la baja similitud, luego lee una muestra; descarta o reescribe la cola.
-- **Nivel 4:** ¿Cómo le demostrarías a un escéptico que la ganancia es de datos y no del tamaño del modelo? Esperado: la comparación de referencia superó a un modelo más grande; réplica a un solo tamaño con dos mixes de datos y el mismo encoder, connector y schedule.
+- **Nivel 4:** ¿Cómo le demostrarías a un escéptico que la ganancia es de datos y no del tamaño del modelo? Esperado: la comparación de referencia superó a un modelo más grande; réplica a un solo tamaño con dos mixes de datos y el mismo codificador, connector y schedule.
 - **Nivel 4:** ¿En cuál de las tres etapas del pipeline rinden más los captions densos? Esperado: en el alignment y la primera etapa de instrucciones, donde el projector y el language model aprenden qué contiene una imagen; los datos específicos de tarea rinden en la última etapa.
 
 ## Respuestas incorrectas

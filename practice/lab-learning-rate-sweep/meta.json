@@ -2,7 +2,7 @@
   "id": "lab-learning-rate-sweep",
   "title": "Barrido de la tasa de aprendizaje",
   "kind": "lab",
-  "summary": "Barre tasas de aprendizaje de descenso de gradiente en una regresión sembrada, encuentra la mejor tasa y la primera que diverge, y compárala con 2 sobre el mayor autovalor.",
+  "summary": "Prueba tasas de aprendizaje en una regresión con semilla fija. Compara la mejor tasa y la primera que diverge con 2 dividido por el mayor valor propio.",
   "difficulty": "easy",
   "tags": [
     "learning-rate",

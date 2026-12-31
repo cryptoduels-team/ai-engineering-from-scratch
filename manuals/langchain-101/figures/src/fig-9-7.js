@@ -22,22 +22,22 @@ const median = list => list.slice().sort((a, b) => a - b)[Math.floor(list.length
 
 module.exports = figure('fig-9-7', {
   height: 340,
-  title: 'Workers against the model server, Qwen3 4B on the Mac',
-  desc: `Three panels. Left: completed runs each second for ${cells.map(c => `${c.workers} worker${c.workers > 1 ? 's' : ''} and ${c.users} users ${c.runs_per_s_exact}`).join(', ')}. Middle: median and 95th percentile seconds per run in each cell, against a median of ${baseMedian.toFixed(2)} s for one user alone, who finished ${baseRate.toFixed(3)} runs each second. Right: output tokens each second from Ollama with 1 to ${Math.max(...levels)} requests at one time, ${levels.map(l => median(probe.filter(p => p.concurrent === l).map(p => p.tokens_per_s)).toFixed(0)).join(', ')}.`,
+  title: 'Workers contra el servidor de modelo, Qwen3 4B en el Mac',
+  desc: `Tres paneles. Izquierda: ejecuciones completadas cada segundo para ${cells.map(c => `${c.workers} worker${c.workers > 1 ? 's' : ''} y ${c.users} usuarios ${c.runs_per_s_exact}`).join(', ')}. Medio: mediana y percentil 95 de segundos por ejecución en cada celda, contra una mediana de ${baseMedian.toFixed(2)} s para un usuario solo, que terminó ${baseRate.toFixed(3)} ejecuciones cada segundo. Derecha: tokens de salida cada segundo desde Ollama con 1 a ${Math.max(...levels)} peticiones a la vez, ${levels.map(l => median(probe.filter(p => p.concurrent === l).map(p => p.tokens_per_s)).toFixed(0)).join(', ')}.`,
 }, f => {
   users.forEach((u, i) => {
-    f.path(`M${16 + i * 160} 18 H${40 + i * 160}`, { hue: hues[u], dash: dashes[u], head: false, width: 2, packet: false });
-    f.text(46 + i * 160, 22, `${u} users at once`, { size: 11, hue: hues[u] });
+    f.text(46 + i * 160, 24, `${u} usuarios a la vez`, { size: 11, hue: hues[u], knock: true });
+    f.path(`M${16 + i * 160} 14 H${40 + i * 160}`, { hue: hues[u], dash: dashes[u], head: false, width: 2, packet: false });
   });
   f.rule(350, 18, 374, 18, { hue: 'ink-soft', dash: 'dotted', width: 1.5 });
-  f.text(380, 22, 'one user alone', { size: 11, hue: 'ink-soft' });
+  f.text(380, 22, 'un usuario solo', { size: 11, hue: 'ink-soft', knock: true });
 
-  const a = chart(f, { x: 44, y: 70, w: 150, h: 210, xDomain: [0.5, 4.5], yDomain: [0, rateMax], xTicks: [1, 2, 4], yTicks: Array.from({ length: Math.round(rateMax * 10) + 1 }, (_, i) => i / 10), yLabel: 'runs finished each second' });
+  const a = chart(f, { x: 44, y: 70, w: 150, h: 210, xDomain: [0.5, 4.5], yDomain: [0, rateMax], xTicks: [1, 2, 4], yTicks: Array.from({ length: Math.round(rateMax * 10) + 1 }, (_, i) => i / 10), yLabel: 'ejecuciones por segundo' });
   f.rule(a.px(0.5), a.py(baseRate), a.px(4.5), a.py(baseRate), { hue: 'ink-soft', dash: 'dotted', width: 1.5 });
   users.forEach(u => a.series(cells.filter(c => c.users === u).map(c => [c.workers, c.runs_per_s_exact]), { hue: hues[u], dash: dashes[u] }));
   f.text(44 + 75, 318, 'uvicorn workers', { size: 11, anchor: 'middle', serif: true, hue: 'ink-soft' });
 
-  const b = chart(f, { x: 250, y: 70, w: 160, h: 210, xDomain: [0.5, 4.5], yDomain: [0, secMax], xTicks: [1, 2, 4], yTicks: Array.from({ length: secMax / 50 + 1 }, (_, i) => i * 50), yLabel: 'seconds per run' });
+  const b = chart(f, { x: 250, y: 70, w: 160, h: 210, xDomain: [0.5, 4.5], yDomain: [0, secMax], xTicks: [1, 2, 4], yTicks: Array.from({ length: secMax / 50 + 1 }, (_, i) => i * 50), yLabel: 'segundos por ejecución' });
   f.rule(b.px(0.5), b.py(baseMedian), b.px(4.5), b.py(baseMedian), { hue: 'ink-soft', dash: 'dotted', width: 1.5 });
   users.forEach((u, side) => {
     for (const c of cells.filter(c => c.users === u)) {
@@ -46,10 +46,10 @@ module.exports = figure('fig-9-7', {
       f.dot(x, b.py(c.p50_s), { hue: hues[u], r: 3 });
     }
   });
-  f.text(250 + 80, 318, 'dot median, bar to p95', { size: 11, anchor: 'middle', serif: true, hue: 'ink-soft' });
+  f.text(250 + 80, 318, 'punto: mediana; barra: p95', { size: 11, anchor: 'middle', serif: true, hue: 'ink-soft' });
 
   const c = chart(f, { x: 462, y: 70, w: 150, h: 210, xScale: 'log2', xDomain: [0.8, Math.max(...levels) * 1.25], yDomain: [0, tokMax], xTicks: levels, yTicks: Array.from({ length: tokMax / 20 + 1 }, (_, i) => i * 20), yLabel: 'Ollama tokens each second' });
   for (const p of probe) f.dot(c.px(p.concurrent), c.py(p.tokens_per_s), { hue: 'olive', r: 2.4 });
   c.series(levels.map(l => [l, median(probe.filter(p => p.concurrent === l).map(p => p.tokens_per_s))]), { hue: 'olive', dots: false });
-  f.text(466 + 75, 318, 'requests at one time', { size: 11, anchor: 'middle', serif: true, hue: 'ink-soft' });
+  f.text(466 + 75, 318, 'peticiones a la vez', { size: 11, anchor: 'middle', serif: true, hue: 'ink-soft' });
 });

@@ -2,9 +2,9 @@
 
 > El control de versiones no es opcional. Cada experimento, cada modelo, cada lección que construyas aquí queda registrado.
 
-**Tipo:** Learn
-**Idiomas:** --
-**Requisitos previos:** Fase 0, Lección 01
+**Tipo:** Aprender
+**Lenguajes:** --
+**Prerrequisitos:** Fase 0, Lección 01
 **Tiempo:** ~30 minutos
 
 ## Objetivos de aprendizaje
@@ -24,10 +24,10 @@ Git es la herramienta. GitHub es donde vive el código. Esta lección cubre lo q
 
 ```mermaid
 sequenceDiagram
-    participant WD as Working Directory
-    participant SA as Staging Area
-    participant LR as Local Repo
-    participant R as Remote (GitHub)
+    participant WD as Directorio de trabajo
+    participant SA as Área de preparación
+    participant LR as Repositorio local
+    participant R as Repositorio remoto (GitHub)
     WD->>SA: git add
     SA->>LR: git commit
     LR->>R: git push
@@ -67,7 +67,7 @@ git push origin main
 ```bash
 git checkout -b experiment/new-optimizer
 
-# ... make changes, commit ...
+# ... haz cambios y crea un commit ...
 
 git checkout main
 git merge experiment/new-optimizer
@@ -82,7 +82,7 @@ git clone https://github.com/YOUR-USERNAME/ai-engineering-from-scratch.git
 cd ai-engineering-from-scratch
 
 git checkout -b my-progress
-# work through lessons, commit your code
+# avanza por las lecciones y guarda el código en un commit
 git push origin my-progress
 ```
 

@@ -16,7 +16,7 @@ related: [production-mlops/chaos-before-you-start, production-mlops/retries-that
 updated: 2026-11-03
 ---
 
-Corres un experimento de chaos en producción. Un proveedor de modelos devuelve errores de rate-limit para parte de la flota, para que puedas vigilar el fallback. Las alertas empiezan a dispararse mientras corre. Diseña el plano de seguridad que evita que esto se convierta en un incidente, y explica cómo on-call distingue una falla del experimento de una natural.
+Corres un experimento de chaos en producción. Un proveedor de modelos devuelve errores de rate-limit para parte de la flota, para que puedas vigilar el mecanismo alternativo. Las alertas empiezan a dispararse mientras corre. Diseña el plano de seguridad que evita que esto se convierta en un incidente, y explica cómo on-call distingue una falla del experimento de una natural.
 
 ## Respuesta corta
 
@@ -34,7 +34,7 @@ La lección parte el sistema en un control plane que agenda el experimento, un t
 2. **Ventanas de supresión.** Las alertas que el experimento está diseñado para disparar se silencian durante el blast radius y la duración. Nada fuera del radio se silencia.
 3. **Correlación por trace-id.** Cada error inducido por el experimento lleva una etiqueta, para que on-call pueda separarlo de las fallas naturales sin una conversación.
 
-El kill switch es un cuarto control, manual. Detiene el experimento de inmediato y pertenece a on-call, no al scheduler.
+El kill switch es un cuarto control, manual. Detiene el experimento de inmediato y pertenece a on-call, no al planificador.
 
 ### Cómo lee on-call una alerta durante la ventana
 
@@ -45,11 +45,11 @@ El kill switch es un cuarto control, manual. Detiene el experimento de inmediato
 
 ### Lo que este experimento debería enseñar
 
-La lección señala que la mayoría de los equipos descubre que su fallback nunca fue totalmente testeado. Registra el tiempo desde el primer error de rate-limit hasta el primer fallback exitoso, y compáralo con el SLA. Registra si los reintentos del gateway amplificaron la carga antes de que el fallback se activara.
+La lección señala que la mayoría de los equipos descubre que su fallback nunca fue totalmente probado. Registra el tiempo desde el primer error de rate-limit hasta el primer fallback exitoso, y compáralo con el SLA. Registra si los reintentos del gateway amplificaron la carga antes de que el mecanismo alternativo se activara.
 
 ### Dimensiona el blast radius
 
-Elige una porción de la flota lo bastante pequeña para que la capacidad de fallback en los otros proveedores la cubra, y escribe esa porción en la definición del experimento. Una porción mayor testea más y arriesga una caída real cuando el fallback es más lento de lo que creías.
+Elige una porción de la flota lo bastante pequeña para que la capacidad de fallback en los otros proveedores la cubra, y escribe esa porción en la definición del experimento. Una porción mayor prueba más y arriesga una caída real cuando el mecanismo alternativo es más lento de lo que creías.
 
 ## Preguntas de seguimiento
 
@@ -60,7 +60,7 @@ Elige una porción de la flota lo bastante pequeña para que la capacidad de fal
 ## Respuestas incorrectas
 
 - "Silencia todas las alertas durante el experimento." Un incidente natural en la misma ventana pasa desapercibido. Silencia solo el blast radius, y mantén los errores etiquetados visibles.
-- "Corre en staging, para que no se necesite plano de seguridad." Staging no puede mostrar el fallback bajo tráfico real. El plano de seguridad es lo que hace aceptable producción.
+- "Corre en staging, para que no se necesite plano de seguridad." Staging no puede mostrar el mecanismo alternativo bajo tráfico real. El plano de seguridad es lo que hace aceptable producción.
 - "La alerta de burn-rate es el kill switch." La alerta pausa el experimento. El kill switch lo detiene de inmediato, y debería ser un control manual separado.
 
 ## Enseñado en

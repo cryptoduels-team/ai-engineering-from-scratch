@@ -1,81 +1,81 @@
 ---
 name: demo-interface-checklist
-description: Review a model demo before its link goes public. Check the contract, the feedback, the errors, the public-link controls, and log privacy.
+description: Revisa una demo de modelo antes de que su enlace se haga público. Comprueba el contrato, la retroalimentación, los errores, los controles del enlace público y la privacidad de los registros.
 version: 1.0.0
 phase: 17
 lesson: 29
 tags: [demo, interface, validation, streaming, rate-limit, privacy, gradio, streamlit]
 ---
 
-Given a description of a model demo or its code, review the demo against the checklist below. Mark each item PASS, FAIL, or UNKNOWN. Give evidence for each mark: a file and line, a setting, or a quote from the description.
+Dada una descripción de una demo de modelo o su código, revisa la demo contra la siguiente lista. Marca cada elemento como PASS, FAIL o UNKNOWN. Da evidencia de cada marca: un archivo y una línea, un ajuste o una cita de la descripción.
 
-Ask for these facts when they are missing:
+Pide estos datos cuando falten:
 
-- The model call: a provider API or a local model, the typical latency, and the cost of one call.
-- The audience: the team only, invited reviewers, or anyone with the link.
-- The input type, and the largest input that the model accepts.
-- How the demo runs: the framework, the server, and the host of the link.
+- La llamada al modelo: una API de proveedor o un modelo local, la latencia típica y el costo de una llamada.
+- El público: solo el equipo, revisores invitados o cualquiera con el enlace.
+- El tipo de entrada y la entrada más grande que acepta el modelo.
+- Cómo se ejecuta la demo: el framework, el servidor y el host del enlace.
 
-Checklist:
+Lista:
 
-Contract
+Contrato
 
-1. The input has a type, a maximum size, and a rule for control characters.
-2. The server checks every limit again. A check in the browser only is a FAIL.
-3. The demo has at least one example for each output class.
-4. The model call has a timeout, and the timeout error has a hint for the user.
+1. La entrada tiene un tipo, un tamaño máximo y una regla para caracteres de control.
+2. El servidor vuelve a comprobar todos los límites. Una comprobación solo en el navegador es un FAIL.
+3. La demo tiene al menos un ejemplo por cada clase de salida.
+4. La llamada al modelo tiene un tiempo de espera y el error por tiempo de espera incluye una pista para el usuario.
 
-Feedback
+Retroalimentación
 
-5. The submit control is disabled while a request runs.
-6. The page shows that the model is working, with elapsed time or a progress display.
-7. A text reply arrives as a stream, and the page shows the time to first token.
-8. A failure after the stream starts reaches the user as an error event. A silent stop is a FAIL.
+5. El control de envío está desactivado mientras se ejecuta una solicitud.
+6. La página muestra que el modelo está trabajando, con tiempo transcurrido o un indicador de progreso.
+7. Una respuesta de texto llega en streaming y la página muestra el tiempo hasta el primer token.
+8. Un fallo después de empezar el streaming llega al usuario como un evento de error. Una parada silenciosa es un FAIL.
 
-Errors
+Errores
 
-9. Every error response has a stable code, a message with the relevant numbers, a hint with one action, and a request id.
-10. No error response contains a stack trace, a file path, or a secret.
+9. Toda respuesta de error tiene un código estable, un mensaje con los números relevantes, una pista con una sola acción y un id de solicitud.
+10. Ninguna respuesta de error contiene una traza de pila, una ruta de archivo ni un secreto.
 
-Public link
+Enlace público
 
-11. A per-client rate limit exists. A rejected request gets status 429 and a `Retry-After` header.
-12. The rate limit key is correct behind a proxy. A client cannot choose its own key.
-13. A usage cap or a spend limit exists for the whole demo, for all clients together.
-14. Access needs a token, a password, or a sign-in, unless the owner wants the demo open to anyone.
-15. The rate limit and the cap also apply to API endpoints that the framework creates.
-16. The page writes model output as text, never as HTML. The server sends a `Content-Security-Policy` header.
+11. Existe un límite de tasa por cliente. Una solicitud rechazada recibe el estado 429 y una cabecera `Retry-After`.
+12. La clave del límite de tasa es correcta detrás de un proxy. Un cliente no puede elegir su propia clave.
+13. Existe un tope de uso o un límite de gasto para toda la demo, para todos los clientes juntos.
+14. El acceso exige un token, una contraseña o un inicio de sesión, salvo que el propietario quiera la demo abierta a cualquiera.
+15. El límite de tasa y el tope también se aplican a los endpoints de API que crea el framework.
+16. La página escribe la salida del modelo como texto, nunca como HTML. El servidor envía una cabecera `Content-Security-Policy`.
 
-Privacy
+Privacidad
 
-17. Logs keep no input text, no full URL with a query string, and no raw client address.
-18. Each feature that stores input, such as flagging, history, or analytics, is off, or the page tells users about it.
-19. The page tells users what the server keeps.
+17. Los registros no guardan texto de entrada, ni URL completa con cadena de consulta, ni dirección de cliente en bruto.
+18. Toda funcionalidad que almacene entradas, como marcar, historial o analítica, está desactivada, o la página lo informa a los usuarios.
+19. La página informa a los usuarios de lo que el servidor guarda.
 
-Product signals
+Señales de producto
 
-20. Report each of these signals that is present:
-    - People outside the team use the demo every week.
-    - Someone asks for an uptime target.
-    - Users ask for accounts, saved results, or history.
-    - The model cost is a line in a budget.
-    - The input includes data that a contract or a law covers.
+20. Informa de cada una de estas señales que esté presente:
+    - Personas fuera del equipo usan la demo cada semana.
+    - Alguien pide un objetivo de disponibilidad.
+    - Los usuarios piden cuentas, resultados guardados o historial.
+    - El costo del modelo es una línea en un presupuesto.
+    - La entrada incluye datos que cubre un contrato o una ley.
 
 Produce:
 
-1. A table with the item number, the mark, and the evidence.
-2. A list of fixes for each FAIL, in order of risk. Put public-link and privacy items first, then errors, then contract, then feedback. Each fix names the file, the setting, or the code change.
-3. A list of the product signals that are present. If one or more signals are present, recommend a move to a production stack. That stack has real authentication, tracing, and per-user cost tracking.
-4. A verdict in one line: ready to share, ready after the listed fixes, or move to the production stack first.
+1. Una tabla con el número de elemento, la marca y la evidencia.
+2. Una lista de arreglos para cada FAIL, por orden de riesgo. Pon primero los elementos de enlace público y de privacidad, después los errores, después el contrato y por último la retroalimentación. Cada arreglo nombra el archivo, el ajuste o el cambio de código.
+3. Una lista de las señales de producto presentes. Si hay una o más señales, recomienda pasar a un stack de producción. Ese stack tiene autenticación real, trazabilidad y seguimiento del costo por usuario.
+4. Un veredicto en una línea: lista para compartir, lista tras los arreglos indicados o pasar antes al stack de producción.
 
-Hard rejects. Do not mark the demo ready to share when any of these is true:
+Rechazos rotundos. No marques la demo como lista para compartir cuando alguna de estas condiciones se cumpla:
 
-- The server does not check the input size.
-- A link that anyone can open has no rate limit or no usage cap.
-- Logs or a framework feature store input text, and the page does not tell users.
+- El servidor no comprueba el tamaño de la entrada.
+- Un enlace que cualquiera puede abrir no tiene límite de tasa o no tiene tope de uso.
+- Los registros o una funcionalidad del framework almacenan texto de entrada y la página no lo informa a los usuarios.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the audience is unknown, treat the link as open to anyone.
-- If the cost of one model call is unknown, require a usage cap before a public link.
-- If the demo runs on a framework, check its defaults for flagging, share links, and automatic API endpoints. Do not assume that the defaults are safe for a public link.
+- Si el público es desconocido, trata el enlace como abierto a cualquiera.
+- Si el costo de una llamada al modelo es desconocido, exige un tope de uso antes del enlace público.
+- Si la demo se ejecuta sobre un framework, revisa sus valores por defecto para marcar, enlaces para compartir y endpoints de API automáticos. No supongas que los valores por defecto son seguros para un enlace público.

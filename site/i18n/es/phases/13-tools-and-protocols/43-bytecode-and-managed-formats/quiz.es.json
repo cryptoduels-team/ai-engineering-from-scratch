@@ -1,6 +1,6 @@
 {
   "lesson": "43-bytecode-and-managed-formats",
-  "title": "Beyond Native Code: Python, JVM, .NET, and WebAssembly Bytecode",
+  "title": "Más allá del código nativo: Python, JVM, .NET y bytecode de WebAssembly",
   "questions": [
     {
       "stage": "pre",

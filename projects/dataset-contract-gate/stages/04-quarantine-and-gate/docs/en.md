@@ -1,40 +1,40 @@
-# Export partitions and enforce the dataset gate
+# Exporta las particiones y comprueba si el conjunto de datos cumple los requisitos
 
-> Quarantine invalid records and fail ingestion on explicit dataset rules.
+> Aísla los registros inválidos y bloquea la ingesta ante reglas de conjunto de datos explícitas.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** The previous project stages
-**Time:** ~120 minutes
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Requisitos previos:** Las etapas anteriores del proyecto
+**Tiempo:** ~120 minutos
 
-## Learning Objectives
+## Objetivos de aprendizaje
 
-- Implement the public function contract and reject unsupported input.
-- Predict the worked example before running the tool.
-- Explain the failure cases with stored evidence.
-- Reuse the output in the next pipeline stage.
+- Implementa el contrato de función público y rechaza la entrada no admitida.
+- Predice el ejemplo resuelto antes de ejecutar la herramienta.
+- Explica los casos de fallo con la evidencia almacenada.
+- Reutiliza la salida en la siguiente etapa del pipeline.
 
-## What you build
+## Qué vas a construir
 
-Return schema_version=1, passed, counts, dataset_issues, duplicates, accepted and quarantine. Quarantine records carry row_number, record and issues. Add a unique issue to every row in a duplicate group. A dataset passes only with no quarantined rows and no whole-dataset issues. CLI --check uses exit1 for rule failure and exit2 for invalid input.
+Devuelve schema_version=1, passed, counts, dataset_issues, duplicates, accepted y quarantine. Los registros en cuarentena llevan row_number, record e issues. Añade un problema unique a cada fila de un grupo duplicado. Un conjunto de datos pasa solo si no hay filas en cuarentena ni problemas de todo el conjunto. La CLI --check usa la salida 1 para un fallo de regla y la salida 2 para una entrada inválida.
 
 ```text
 evaluate(rows, contract) -> dict; render_html(report) -> str
 ```
 
-## Work through one example
+## Resuelve un ejemplo
 
 ```python
 evaluate([{'id': 'x'}, {'id': 'x'}, {'id': 'y'}], {'version': 1, 'fields': {'id': {'type': 'string'}}, 'unique': ['id']})['counts']
 ```
 
-Expected value:
+Valor esperado:
 
 ```text
 {'input': 3, 'accepted': 1, 'quarantined': 2}
 ```
 
-The final test runs the actual CLI, consumes accepted.jsonl in a second evaluation, and confirms the clean partition passes. A row-count violation still blocks ingestion even when every row is individually valid. Read receipt.json before using exported rows. The HTML labels one-based source lines because blank JSONL lines are rejected.
+La prueba final ejecuta la CLI real, consume accepted.jsonl en una segunda evaluación y confirma que la partición limpia pasa. Un incumplimiento del recuento de filas sigue bloqueando la ingesta aunque cada fila sea válida por separado. Lee receipt.json antes de usar las filas exportadas. El HTML etiqueta las líneas de origen empezando en uno porque las líneas JSONL en blanco se rechazan.
 
 ## Interactive Lab
 
@@ -42,35 +42,35 @@ The final test runs the actual CLI, consumes accepted.jsonl in a second evaluati
 pj-dataset-contract-gate-4
 ```
 
-Change one input in the mechanism. Predict which intermediate value should change, then compare the calculated receipt. The diagram illustrates this stage's contract; the local grader tests your actual Python code.
+Cambia una entrada del mecanismo. Predice qué valor intermedio debe cambiar y luego compara el recibo calculado. El diagrama ilustra el contrato de esta etapa; el calificador local prueba tu código Python real.
 
 ## Build it
 
-Open the `main.py` in your learner workspace. Implement this stage's function with explicit data structures. Preserve the prior stage contracts. The CLI and HTML renderer were supplied at initialization; they do not replace the implementation you are writing. Stage tests import `PROJECT_WORKSPACE`, so editing an instructor file does not complete your version.
+Abre el `main.py` de tu espacio de trabajo de aprendizaje. Implementa la función de esta etapa con estructuras de datos explícitas. Conserva los contratos de las etapas anteriores. La CLI y el renderizador HTML se suministraron en la inicialización; no sustituyen la implementación que estás escribiendo. Las pruebas de la etapa importan `PROJECT_WORKSPACE`, así que editar un archivo del instructor no completa tu versión.
 
-## Failure cases
+## Casos de fallo
 
-Output partitions are evidence, not permission to discard records automatically. Multiple independent output files are not an atomic transaction; consumers should wait for the command to finish successfully before loading them.
+Las particiones de salida son evidencia, no permiso para descartar registros automáticamente. Varios archivos de salida independientes no forman una transacción atómica; los consumidores deben esperar a que el comando termine correctamente antes de cargarlos.
 
-## Verify it
+## Comprueba el resultado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py dataset-contract-gate --stage 4 --path learning-artifacts/dataset-contract-gate --strict
 ```
 
-The grader is cumulative. Read the first failed assertion, reproduce it with the smallest input and fix the responsible function. It checks ordinary cases, boundary conditions, malformed values and independent fixtures. The instructor-only equivalent is `--stage 4 --solution --strict`.
+El calificador es acumulativo. Lee la primera aserción fallida, reprodúcela con la entrada más pequeña y corrige la función responsable. Comprueba casos ordinarios, condiciones de frontera, valores mal formados y fixtures independientes. El equivalente solo para instructores es `--stage 4 --solution --strict`.
 
-## Use it and extend it
+## Usa y amplía la solución
 
-At the final stage, run the CLI from your workspace and inspect every exported artifact:
+En la etapa final, ejecuta la CLI desde tu espacio de trabajo e inspecciona cada artefacto exportado:
 
 ```bash
 cd learning-artifacts/dataset-contract-gate
 python3 cli.py samples/input.jsonl --contract samples/contract.json --output demo-output
 ```
 
-The sample has four rows. The first is accepted, the second has a negative token count, and both rows with id sample-c are quarantined. The receipt therefore reports one accepted and three quarantined rows. --check exits 1 for this result. Removing bad rows is a separate decision from passing the original dataset gate.
+La muestra tiene cuatro filas. La primera se acepta, la segunda tiene un recuento de tokens negativo y las dos filas con id sample-c quedan en cuarentena. Por eso el recibo informa una fila aceptada y tres en cuarentena. --check sale con 1 para este resultado. Eliminar las filas defectuosas es una decisión distinta de aprobar la puerta del conjunto de datos original.
 
-The version-1 contract is an original teaching format, not JSON Schema or the Open Data Contract Standard. It supports flat JSON objects, four scalar types, required fields, numeric bounds, enums, single-column uniqueness and row-count bounds. Missing optional unique fields do not collide. Duplicate detection uses memory proportional to the batch; the API caps input at one hundred thousand rows. It does not check semantic truth or cross-table foreign keys. Quarantine contains original records and must remain in an appropriate local location.
+El contrato de versión 1 es un formato didáctico original, no JSON Schema ni el Open Data Contract Standard. Admite objetos JSON planos, cuatro tipos escalares, campos requeridos, límites numéricos, enum, unicidad de una sola columna y límites de recuento de filas. Los campos unique opcionales ausentes no colisionan. La detección de duplicados usa memoria proporcional al lote; la API limita la entrada a cien mil filas. No comprueba la verdad semántica ni claves foráneas entre tablas. La cuarentena contiene los registros originales y debe permanecer en una ubicación local adecuada.

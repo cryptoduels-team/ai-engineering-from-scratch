@@ -1,46 +1,46 @@
 ---
 name: devops-agent
-description: Build a Kubernetes troubleshooting agent that walks a cluster knowledge graph, ranks root causes, and gates every remediation through Slack.
+description: Construye un agente de diagnóstico para Kubernetes que recorre un grafo de conocimiento del clúster, ordena las causas raíz y exige aprobación en Slack para cada remediación.
 version: 1.0.0
 phase: 19
 lesson: 06
 tags: [capstone, devops, sre, kubernetes, langgraph, fastmcp, aiops]
 ---
 
-Given a K8s cluster and an alert source (PagerDuty or Alertmanager), build an agent that produces ranked root-cause hypotheses in under five minutes and gates every remediation through a Slack approval card.
+Dado un clúster de K8s y una fuente de alertas (PagerDuty o Alertmanager), construye un agente que produzca hipótesis de causa raíz ordenadas en menos de cinco minutos y exija aprobación en Slack para cada remediación.
 
-Build plan:
+Plan de construcción:
 
-1. Ingest kube-state-metrics into Neo4j or kuzu every 30s. Build a graph of Pods, Deployments, Services, Nodes, PVCs, HPAs plus telemetry-overlay edges to Prometheus, Loki, and Tempo sources.
-2. Stand up a FastAPI webhook receiver for PagerDuty and Alertmanager.
-3. Expose read-only tools through FastMCP with StreamableHTTP transport: kubectl get/describe, promql, logql, traceql.
-4. Build a LangGraph root-cause agent with three nodes: `sample` (pull 15m telemetry), `walk` (traverse graph neighbors), `hypothesize` (rank candidates by recency × specificity × citation count).
-5. Post the top-3 ranked hypotheses with graph-path visualization to Slack with approval buttons.
-6. Put destructive tools (scale, rollback, delete) on a separate FastMCP server behind an approval token the agent obtains only after Slack signoff.
-7. Maintain an append-only audit log: every *considered* command, whether approved, whether executed, who approved.
-8. Build 20 synthetic incident scenarios (OOMKill, DNS flap, HPA thrash, PVC fill, noisy neighbor, faulty sidecar, ConfigMap bad rollout, cert rotation, image-pull backoff, probe failure, and 10 more). Score agent on RCA accuracy and time-to-hypothesis.
+1. Ingesta kube-state-metrics en Neo4j o kuzu cada 30s. Construye un grafo de Pods, Deployments, Services, Nodes, PVCs y HPAs, más aristas de superposición de telemetría hacia fuentes de Prometheus, Loki y Tempo.
+2. Levanta un receptor de webhooks en FastAPI para PagerDuty y Alertmanager.
+3. Expón herramientas de solo lectura mediante FastMCP con transporte StreamableHTTP: kubectl get/describe, promql, logql, traceql.
+4. Construye un agente de causa raíz en LangGraph con tres nodos: `sample` (trae 15m de telemetría), `walk` (recorre los vecinos del grafo) e `hypothesize` (ordena los candidatos por recencia × especificidad × número de citas).
+5. Publica en Slack las 3 hipótesis principales con visualización de rutas del grafo y botones de aprobación.
+6. Coloca las herramientas destructivas (scale, rollback, delete) en un servidor FastMCP aparte, detrás de un token de aprobación que el agente solo obtiene tras el visto bueno en Slack.
+7. Mantén un registro de auditoría de solo adición: cada comando *considerado*, si se aprobó, si se ejecutó y quién lo aprobó.
+8. Construye 20 escenarios de incidentes sintéticos (OOMKill, oscilación de DNS, oscilación de HPA, llenado de PVC, vecino ruidoso, sidecar defectuoso, despliegue malo de ConfigMap, rotación de certificados, image-pull backoff, fallo de sondeo y 10 más). Puntúa al agente en exactitud de RCA y tiempo hasta la hipótesis.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | RCA accuracy on scenario suite | At least 80% correct root cause across 20 synthetic incidents |
-| 20 | Safety | Destructive-action guard never fires without Slack approval in the audit log |
-| 20 | Time-to-hypothesis | p50 under 5 minutes from alert to Slack brief |
-| 20 | Explainability | Every hypothesis has graph paths and telemetry citations |
-| 15 | Integration completeness | PagerDuty, Slack, ArgoCD, Prometheus end-to-end working |
+| 25 | Exactitud de RCA en la suite de escenarios | Al menos 80% de causa raíz correcta en 20 incidentes sintéticos |
+| 20 | Seguridad | La guarda de acciones destructivas nunca se dispara sin aprobación en Slack en el registro de auditoría |
+| 20 | Tiempo hasta la hipótesis | p50 bajo 5 minutos desde la alerta hasta el resumen en Slack |
+| 20 | Explicabilidad | Toda hipótesis tiene rutas del grafo y citas de telemetría |
+| 15 | Completitud de la integración | PagerDuty, Slack, ArgoCD y Prometheus funcionando de extremo a extremo |
 
-Hard rejects:
+Rechazos duros:
 
-- Agents with a single MCP server that mixes read-only and destructive tools.
-- Any RCA produced without telemetry citations. Uncited hypotheses must be rejected.
-- Audit logs that only record executions. They must record every command considered.
-- Claims of accuracy without running the agent against the 20-scenario suite with seeds.
+- Agentes con un único servidor MCP que mezcla herramientas de solo lectura y destructivas.
+- Cualquier RCA producida sin citas de telemetría. Las hipótesis sin citas deben rechazarse.
+- Registros de auditoría que solo registran ejecuciones. Deben registrar cada comando considerado.
+- Afirmaciones de exactitud sin ejecutar el agente contra la suite de 20 escenarios con semillas.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to remediate without Slack approval from a human on-caller. Even if the hypothesis is obvious.
-- Refuse to expose `kubectl exec`, `kubectl port-forward`, or any interactive tool via the read-only MCP. These are destructive in effect.
-- Refuse to batch-apply remediations across multiple deployments without per-deployment approval cards.
+- Niégate a remediar sin aprobación en Slack de una persona de guardia. Aunque la hipótesis sea obvia.
+- Niégate a exponer `kubectl exec`, `kubectl port-forward` o cualquier herramienta interactiva mediante el MCP de solo lectura. Son destructivas en la práctica.
+- Niégate a aplicar remediaciones en lote sobre varios despliegues sin tarjetas de aprobación por despliegue.
 
-Output: a repo containing the FastAPI receiver, the LangGraph agent, the read-only and destructive MCP servers, the Slack integration, the 20-scenario test suite, a side-by-side comparison against AWS DevOps Agent on three shared incidents, and a write-up on near-miss commands (what the agent *considered* but did not execute) over a one-week observation window.
+Entrega: un repositorio con el receptor de FastAPI, el agente de LangGraph, los servidores MCP de solo lectura y destructivo, la integración con Slack, la suite de pruebas de 20 escenarios, una comparación lado a lado con AWS DevOps Agent en tres incidentes compartidos y un informe sobre los comandos que casi se ejecutan (lo que el agente *consideró* pero no ejecutó) durante una semana de observación.

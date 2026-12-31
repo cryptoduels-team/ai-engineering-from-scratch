@@ -1,18 +1,18 @@
-# Web Change Brief
+# Resumen de cambios web
 
-Turn noisy HTML snapshots into a small report of exact readable text changes.
+Convierte capturas HTML ruidosas en un informe pequeño de cambios exactos en el texto legible.
 
-You build a standalone change report, changes.json and a reusable baseline.json snapshot. Inputs: Two saved HTML snapshots of the same URL, or a saved JSON baseline and one explicit live HTTP(S) URL.
+Construyes un informe de cambios autónomo, changes.json y una instantánea baseline.json reutilizable. Entradas: dos capturas HTML guardadas de la misma URL, o una línea base JSON guardada y una URL HTTP(S) en vivo explícita.
 
-## Before you start
+## Antes de empezar
 
-Go 1.22 or newer. The required core uses standard libraries and runs offline. Go's standard library exposes HTTP limits, context cancellation, atomic file replacement and safe HTML templates with no framework.
+Go 1.22 o posterior. El núcleo requerido usa la biblioteca estándar y se ejecuta sin conexión. La biblioteca estándar de Go expone límites HTTP, cancelación de contexto, reemplazo atómico de archivos y plantillas HTML seguras sin framework.
 
-- Write Go functions, slices, maps and error returns.
-- Understand an HTTP response status, Content-Type and body.
-- Understand that a text snapshot and a rendered web page expose different information.
+- Escribe funciones, slices, mapas y retornos de error en Go.
+- Entiende el estado de una respuesta HTTP, el Content-Type y el cuerpo.
+- Entiende que una captura de texto y una página web renderizada exponen información distinta.
 
-## Build it
+## Constrúyelo
 
 ```bash
 python3 scripts/project_test.py web-change-brief --init my-web-change-brief
@@ -20,40 +20,40 @@ python3 scripts/project_test.py web-change-brief --stage 1 --path my-web-change-
 python3 scripts/project_test.py web-change-brief --all --solution --strict
 ```
 
-The first command creates an intentionally incomplete workspace. Later stages extend the same source file; their tests include new held-out inputs. Reference-solution passes verify the examples and do not earn a learner certificate.
+El primer comando crea un espacio de trabajo incompleto a propósito. Las etapas posteriores extienden el mismo archivo fuente; sus pruebas incluyen entradas reservadas nuevas. Las aprobaciones de la solución de referencia verifican los ejemplos y no otorgan un certificado de aprendiz.
 
-## Use it
+## Úsalo
 
 ```bash
 cd projects/web-change-brief/solution
 go run . --before fixtures/before.html --after fixtures/after.html --url https://example.invalid/makerspace --out ./web-change-output
 ```
 
-Open the resulting index.html locally. Copy the HTML and JSON into your own workflow, or import the named functions from main. The included demo runs the same implementation on original fixtures:
+Abre localmente el index.html resultante. Copia el HTML y el JSON a tu propio flujo de trabajo, o importa las funciones nombradas desde main. La demostración incluida ejecuta la misma implementación sobre fixtures originales:
 
 ```bash
 python3 demo.py
 ```
 
-## Stages
+## Etapas
 
-1. [Extract text before comparing pages](stages/01-extract-readable-blocks/docs/en.md)
-2. [Compare exact text and preserve duplicates](stages/02-compare-snapshots/docs/en.md)
-3. [Fetch one page without losing the baseline](stages/03-fetch-and-save/docs/en.md)
-4. [Export a brief a person can inspect](stages/04-export-change-evidence/docs/en.md)
+1. [Extrae el texto antes de comparar páginas](stages/01-extract-readable-blocks/docs/en.md)
+2. [Compara el texto exacto y conserva los duplicados](stages/02-compare-snapshots/docs/en.md)
+3. [Descarga una página sin perder la línea base](stages/03-fetch-and-save/docs/en.md)
+4. [Exporta un resumen que una persona pueda inspeccionar](stages/04-export-change-evidence/docs/en.md)
 
-## What the result establishes
+## Qué establece el resultado
 
-The extractor is a deliberately limited readable-block scanner, not an HTML5 DOM or browser. It does not execute JavaScript, evaluate CSS visibility or fetch linked resources. Block order is ignored; repeated text counts are retained. Filtering phrases can hide useful changes, so use the same explicit filter policy for both snapshots.
+El extractor es un escáner de bloques legibles deliberadamente limitado, no un DOM de HTML5 ni un navegador. No ejecuta JavaScript, no evalúa la visibilidad por CSS ni descarga recursos enlazados. Se ignora el orden de los bloques; se conservan los conteos de texto repetido. Las frases de filtrado pueden ocultar cambios útiles, así que usa la misma política explícita de filtrado para ambas capturas.
 
-Live mode: go run . --fetch https://YOUR_HOST/YOUR_PAGE --baseline ./web-change-output/baseline.json --out ./next-report. Only the selected page is fetched, with an HTTP timeout, a 2 MB body limit and same-host redirects. HTTPS fetches reject redirects to HTTP. The existing baseline remains untouched unless --accept is explicitly passed after a successful report. No background monitoring or notifications are installed.
+Modo en vivo: go run . --fetch https://YOUR_HOST/YOUR_PAGE --baseline ./web-change-output/baseline.json --out ./next-report. Solo se descarga la página seleccionada, con un tiempo de espera HTTP, un límite de cuerpo de 2 MB y redirecciones al mismo host. Las descargas HTTPS rechazan las redirecciones a HTTP. La línea base existente permanece intacta salvo que se pase explícitamente --accept después de un informe exitoso. No se instala monitoreo en segundo plano ni notificaciones.
 
-Provider tests use controlled responses or loopback HTTP. They verify request and response contracts, not a model's quality or live service availability. No account connection, outgoing message, recurring task or cloud deployment is configured by this project.
+Las pruebas de proveedor usan respuestas controladas o HTTP de loopback. Verifican los contratos de solicitud y respuesta, no la calidad de un modelo ni la disponibilidad de un servicio en vivo. Ninguna conexión de cuenta, mensaje saliente, tarea recurrente ni despliegue en la nube se configura en este proyecto.
 
-## Make it your own
+## Hazlo tuyo
 
-Replace the authored fixtures with a small export from your workflow and write down the expected result before running it. Preserve a second set of examples for evaluation. A useful before-and-after demonstration should show the input, inspectable intermediate evidence and portable output; it should not substitute a popularity claim for a measured result.
+Sustituye los fixtures creados para este proyecto por una exportación pequeña de tu flujo de trabajo y escribe el resultado esperado antes de ejecutarlo. Conserva un segundo conjunto de ejemplos para la evaluación. Una demostración útil de antes y después debe mostrar la entrada, la evidencia intermedia inspeccionable y la salida portable; no debe sustituir un resultado medido por una afirmación de popularidad.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://pkg.go.dev/net/http). All project code, lesson prose and fixtures are original.
+[Documentación oficial de la API](https://pkg.go.dev/net/http). Todo el código del proyecto, la prosa de la lección y los fixtures son originales.

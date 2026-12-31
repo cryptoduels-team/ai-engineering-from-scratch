@@ -2,10 +2,10 @@
 
 > La Constitución de Claude de Anthropic del 22 de enero de 2026 tiene 79 páginas y está publicada bajo CC0. Pasa de un alineamiento basado en reglas a uno basado en razonamiento y establece una jerarquía de prioridades de cuatro niveles: (1) seguridad y apoyo a la supervisión humana, (2) ética, (3) directrices de Anthropic, (4) servicialidad. Los comportamientos se dividen en prohibiciones fijas (hardcoded) —uplift de armas biológicas, CSAM— que ni los operadores ni los usuarios pueden anular, y valores por defecto soft-coded que los operadores pueden modificar dentro de límites definidos. El original de 2022 (Bai et al.) entrenó la inocuidad mediante autocrítica y RLAIF contra una constitución. La advertencia honesta: el alineamiento basado en razonamiento depende de que el modelo generalice los principios a situaciones no anticipadas. El propio experimento participativo de Anthropic de 2023 mostró una divergencia de ~50% entre los principios de origen público y los corporativos; la versión de 2026 no incorporó esos hallazgos.
 
-**Type:** Learn
-**Languages:** Python (stdlib, resolutor de prioridades de cuatro niveles), TypeScript
-**Prerequisites:** Fase 15 · 06 (Investigación automatizada de alineamiento), Fase 15 · 10 (Modos de permisos)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, resolutor de prioridades de cuatro niveles), TypeScript
+**Prerrequisitos:** Fase 15 · 06 (Investigación automatizada de alineamiento), Fase 15 · 10 (Modos de permisos)
+**Tiempo:** ~60 minutos
 
 ## El problema
 

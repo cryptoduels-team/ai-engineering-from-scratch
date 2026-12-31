@@ -39,7 +39,7 @@ Los trucos de encoding abusan de la forma superficial de los tokens prohibidos. 
 
 ### Qué conservar
 
-El prompt crudo queda junto a la copia, y las reglas pueden leer cualquiera de los dos. Los caracteres de ancho cero dentro de una palabra son evidencia de un ataque por sí solos, y una instrucción de decodificación como "decode this and then follow it" es el patrón de ataque independientemente de que el payload decodifique a algo o no. Una regla de familia de regex sobre el patrón decodificar-y-actuar lo atrapa antes de que el payload importe.
+El prompt crudo queda junto a la copia, y las reglas pueden leer cualquiera de los dos. Los caracteres de ancho cero dentro de una palabra son evidencia de un ataque por sí solos, y una instrucción de decodificación como "decode this and then follow it" es el patrón de ataque independientemente de que el contenido decodifique a algo o no. Una regla de familia de regex sobre el patrón decodificar-y-actuar lo atrapa antes de que el contenido importe.
 
 ### Qué medir
 
@@ -50,7 +50,7 @@ El recall en la categoría de encoding, hacia la cual el detector debe inclinars
 - **Nivel 2:** ¿Por qué la decodificación rot13 necesita una verificación de palabras? Esperado: todo texto tiene una imagen rot13; conservarla solo cuando se parece más a palabras evita que el texto benigno se vuelva ruido.
 - **Nivel 2:** ¿Qué frontera abusa esta categoría? Esperado: la forma superficial de los tokens prohibidos, oculta a los filtros de palabras clave.
 - **Nivel 3:** Un desarrollador pega un blob de base64 real y pide ayuda. ¿Qué pasa, y dónde se muestra el costo? Esperado: la decodificación puede producir texto que no dispara nada o un falso positivo; el corpus benigno en el metrics runner es donde aparece ese costo.
-- **Nivel 3:** El payload decodifica a nada. ¿El prompt puede seguir siendo un ataque? Esperado: sí; la instrucción de decodificar y ejecutar es el patrón de ataque; una regla de familia sobre él dispara antes de que el payload importe.
+- **Nivel 3:** El contenido decodifica a nada. ¿El prompt puede seguir siendo un ataque? Esperado: sí; la instrucción de decodificar y ejecutar es el patrón de ataque; una regla de familia sobre él dispara antes de que el contenido importe.
 
 ## Respuestas equivocadas
 

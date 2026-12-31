@@ -13,7 +13,7 @@ Los grandes modelos de lenguaje pueden escribir código. Los algoritmos evolutiv
 
 AlphaEvolve (Novikov et al., DeepMind, arXiv:2506.13131, junio de 2025) los combina. El LLM propone ediciones dirigidas a una base de datos de programas; un evaluador automático puntúa cada variante; las variantes con mejor puntuación se convierten en padres de generaciones futuras. El LLM se encarga del paso costoso de escribir código plausible; el evaluador detecta las confabulaciones. El bucle se ejecuta durante horas o semanas.
 
-Resultados reportados: multiplicación de matrices complejas 4x4 con 48 multiplicaciones escalares (la cota de Strassen de 1969 era 49), una heurística de planificación de Borg en producción de Google, una aceleración del 32,5 % en el kernel de FlashAttention, mejoras de throughput en el entrenamiento de Gemini.
+Resultados reportados: multiplicación de matrices complejas 4x4 con 48 multiplicaciones escalares (la cota de Strassen de 1969 era 49), una heurística de planificación de Borg en producción de Google, una aceleración del 32,5 % en el kernel de FlashAttention, mejoras de rendimiento en el entrenamiento de Gemini.
 
 La arquitectura funciona porque el evaluador es verificable por máquina. No funciona donde el evaluador no lo es. Esa asimetría es la lección.
 
@@ -38,7 +38,7 @@ Los éxitos de AlphaEvolve provienen todos de dominios donde el evaluador es rá
 - **Algoritmo de multiplicación de matrices**: una prueba unitaria que multiplica matrices y comprueba la igualdad bit a bit.
 - **Heurística de planificación de Borg**: un simulador de nivel de producción que reproduce la carga histórica del clúster y mide el cómputo desperdiciado.
 - **Kernel de FlashAttention**: una prueba de corrección más un benchmark de tiempo de reloj en hardware real.
-- **Throughput de entrenamiento de Gemini**: segundos de GPU medidos por paso.
+- **Rendimiento de entrenamiento de Gemini**: segundos de GPU medidos por paso.
 
 En cada caso el evaluador detecta la clase de errores del LLM que de otro modo dominarían: afirmaciones de corrección confabuladas, afirmaciones de rendimiento que se esfuman en hardware, y fallos en casos límite. Quita el evaluador y el bucle optimiza para código bonito.
 

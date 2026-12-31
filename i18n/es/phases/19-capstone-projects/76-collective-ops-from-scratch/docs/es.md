@@ -24,13 +24,13 @@ Cada framework de entrenamiento distribuido que leerás en este track depende de
 
 ```mermaid
 flowchart LR
-  R0[rank 0] --> Q01[(queue 0 to 1)]
-  Q01 --> R1[rank 1]
-  R1 --> Q12[(queue 1 to 2)]
-  Q12 --> R2[rank 2]
-  R2 --> Q23[(queue 2 to 3)]
-  Q23 --> R3[rank 3]
-  R3 --> Q30[(queue 3 to 0)]
+  R0[proceso 0] --> Q01[(cola 0 a 1)]
+  Q01 --> R1[proceso 1]
+  R1 --> Q12[(cola 1 a 2)]
+  Q12 --> R2[proceso 2]
+  R2 --> Q23[(cola 2 a 3)]
+  Q23 --> R3[proceso 3]
+  R3 --> Q30[(cola 3 a 0)]
   Q30 --> R0
 ```
 

@@ -582,9 +582,8 @@ test('the page is noindex, wired into routes, navigation and cards, and kept out
   assert.ok(header.includes("ensureNavigationLink(footers[j], 'highlights.html', 'Mis destacados', '');"));
   assert.match(header, /\|how-to-learn\|highlights(?:\|[a-z-]+)*\)'/);
   assert.ok(JSON.parse(fs.readFileSync(path.join(__dirname, 'ui-strings.json'), 'utf8')).keys.includes('My Highlights'));
-
   const { PAGES } = require('../lib/og-cards');
-  assert.equal(PAGES.highlights[1], 'My Highlights');
+  assert.equal(PAGES.highlights[1], 'Mis resaltados');
   assert.equal(PAGES.highlights[3], '/highlights');
 
   const build = fs.readFileSync(path.join(__dirname, 'build.js'), 'utf8');

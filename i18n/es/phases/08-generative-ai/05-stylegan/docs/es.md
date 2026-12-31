@@ -17,7 +17,7 @@ El resultado: $W$ tiene ejes aproximadamente ortogonales para el «estilo de alt
 
 ## El concepto
 
-![StyleGAN: mapping network + AdaIN + per-layer noise](../assets/stylegan.svg)
+![StyleGAN: red de transformación, AdaIN y ruido por capa](../assets/stylegan.svg)
 
 **Red de mapeo.** $f: Z \to W$, un MLP de 8 capas. $Z = \mathcal{N}(0, I)^{512}$. $W$ no está forzada a ser gaussiana — aprende una forma adaptada a los datos.
 

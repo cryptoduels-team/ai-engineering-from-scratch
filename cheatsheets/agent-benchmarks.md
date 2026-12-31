@@ -113,7 +113,7 @@ r = run_bench(sys, n_seen=40, n_held=160, seed=17)
 
 ## CLI defaults
 type: defaults
-from: projects/harness-bench/solution/main.go, projects/harness-bench/README.md
+from: projects/harness-bench/solution/main.go, projects/harness-bench/README.md, projects/harness-bench/solution/adapters.go
 
 | Setting | Default | Note |
 |---|---|---|
@@ -124,7 +124,7 @@ from: projects/harness-bench/solution/main.go, projects/harness-bench/README.md
 | `--temperature` | 0 | HTTP sampling temperature |
 | `--max-tokens` | 128 | HTTP output token ceiling |
 | Case limit | 1000 | Files are limited to one MiB |
-| HTTP request cap | ten seconds | Redirects and query endpoints are rejected |
+| HTTP request cap | 10 * time.Second | Redirects and query endpoints are rejected |
 
 ## Troubleshooting
 type: troubleshooting

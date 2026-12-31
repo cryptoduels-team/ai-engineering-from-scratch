@@ -2,10 +2,10 @@
 
 > Voyager (Wang et al., TMLR 2024) trata el código ejecutable como una habilidad. Las habilidades tienen nombre, son recuperables, combinables y se refinan con retroalimentación del entorno. Esta es la arquitectura de referencia de las habilidades de Claude Agent SDK, de skillkit y del patrón de biblioteca de habilidades de 2026.
 
-**Type:** Build
-**Languages:** Python (biblioteca estándar), TypeScript
-**Prerequisites:** Fase 14 · 07 (MemGPT), Fase 14 · 08 (Letta Blocks)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (biblioteca estándar), TypeScript
+**Prerrequisitos:** Fase 14 · 07 (MemGPT), Fase 14 · 08 (Letta Blocks)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

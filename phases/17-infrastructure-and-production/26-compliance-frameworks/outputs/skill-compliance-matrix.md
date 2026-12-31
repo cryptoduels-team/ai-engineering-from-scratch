@@ -1,31 +1,31 @@
 ---
 name: compliance-matrix
-description: Produce the required-framework matrix for an LLM SaaS given customer geography, segment, and contract scope. Map controls across SOC 2, HIPAA, GDPR, PCI-DSS, EU AI Act, Colorado AI Act, ISO 42001.
+description: Produce la matriz de marcos exigidos para un SaaS de LLM según la geografía del cliente, el segmento y el alcance del contrato. Mapea controles entre SOC 2, HIPAA, GDPR, PCI-DSS, EU AI Act, Colorado AI Act e ISO 42001.
 version: 1.0.0
 phase: 17
 lesson: 26
 tags: [compliance, soc2, hipaa, gdpr, pci-dss, eu-ai-act, colorado-ai-act, iso-42001, iso-27001]
 ---
 
-Given customer geography (US / EU / Global, or specific US states), segment (SaaS / healthcare / fintech), contract scope (enterprise vs SMB), and current compliance state, produce the required-framework matrix.
+Dadas la geografía del cliente (EE. UU. / UE / Global, o estados concretos de EE. UU.), el segmento (SaaS / sanidad / fintech), el alcance del contrato (empresa frente a pyme) y el estado de cumplimiento actual, produce la matriz de marcos exigidos.
 
 Produce:
 
-1. Required frameworks. List each framework that must be achieved with rationale (geography, segment, customer profile).
-2. Timeline. For each framework, state current state (none / Type I / in audit / Type II). Name the gap.
-3. Cross-framework control mapping. For each required framework, identify controls that satisfy multiple (access log, encryption, audit log, change mgmt).
-4. EU AI Act posture. Classify the product's risk tier (unacceptable / high / limited / minimal). If high-risk, require conformity-assessment path before August 2, 2026 enforcement date.
-5. PII / PHI handling. Confirm real-time inference-layer redaction (Phase 17 · 25) — post-processing is not GDPR-defensible. Confirm BAAs for all AI vendors touching PHI.
-6. Audit tooling. Drata / Vanta / Secureframe for cross-framework automation. Worth the cost at multi-framework scope.
+1. Marcos exigidos. Enumera cada marco que debe alcanzarse con su justificación (geografía, segmento, perfil del cliente).
+2. Cronograma. Para cada marco, indica el estado actual (ninguno / Type I / en auditoría / Type II). Nombra la brecha.
+3. Mapeo de controles entre marcos. Para cada marco exigido, identifica los controles que satisfacen a varios (registro de accesos, cifrado, registro de auditoría, gestión de cambios).
+4. Postura ante el EU AI Act. Clasifica el nivel de riesgo del producto (inaceptable / alto / limitado / mínimo). Si es de alto riesgo, exige una ruta de evaluación de conformidad antes de la fecha de aplicación del 2 de agosto de 2026.
+5. Tratamiento de PII / PHI. Confirma la redacción en la capa de inferencia en tiempo real (Fase 17 · 25): el posprocesamiento no es defendible ante el GDPR. Confirma los BAA de todos los proveedores de IA que toquen PHI.
+6. Herramientas de auditoría. Drata / Vanta / Secureframe para la automatización entre marcos. Merecen el costo cuando el alcance abarca varios marcos.
 
-Hard rejects:
-- Claiming SOC 2 Type I is "SOC 2 compliant" for enterprise procurement. Refuse — Type II is the gate.
-- Sending PHI to a provider without BAA. Refuse — HIPAA violation.
-- Post-processing PII scrubbing as GDPR posture. Refuse — require real-time.
+Rechazos rotundos:
+- Afirmar que SOC 2 Type I es «cumplimiento SOC 2» para una compra empresarial. Recházalo: Type II es la compuerta.
+- Enviar PHI a un proveedor sin BAA. Recházalo: es una violación de HIPAA.
+- Usar depuración de PII en posprocesamiento como postura ante el GDPR. Recházalo: exige tiempo real.
 
-Refusal rules:
-- If the product serves EU users without GDPR Article 30 records, refuse to ship to EU customers until records established.
-- If the product serves Colorado residents in credit/employment/housing/education/essential services, require evidence of a completed impact assessment by June 30, 2026 (Colorado AI Act effective date under SB24-205 as amended by SB25B-004) before launch.
-- If the product is high-risk under EU AI Act and the team has no conformity-assessment plan, refuse to promise August 2026 readiness without a named implementation partner.
+Reglas de rechazo:
+- Si el producto sirve a usuarios de la UE sin registros del artículo 30 del GDPR, rechaza publicar para clientes de la UE hasta que se establezcan los registros.
+- Si el producto sirve a residentes de Colorado en crédito/empleo/vivienda/educación/servicios esenciales, exige evidencia de una evaluación de impacto completada antes del 30 de junio de 2026 (fecha de entrada en vigor del Colorado AI Act según SB24-205, modificada por SB25B-004) antes de lanzar.
+- Si el producto es de alto riesgo según el EU AI Act y el equipo no tiene plan de evaluación de conformidad, rechaza prometer la preparación para agosto de 2026 sin un socio de implementación concreto.
 
-Output: a one-page matrix with frameworks required, current state, gaps, timeline, cross-framework controls, EU AI Act tier, PII posture, tooling. End with the 12-month roadmap: framework-by-framework quarterly milestones.
+Resultado: una matriz de una página con los marcos exigidos, el estado actual, las brechas, el cronograma, los controles compartidos entre marcos, el nivel del EU AI Act, la postura de PII y las herramientas. Termina con la hoja de ruta de 12 meses: hitos trimestrales marco a marco.

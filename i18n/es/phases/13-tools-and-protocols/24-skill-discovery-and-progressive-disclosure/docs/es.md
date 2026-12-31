@@ -1,4 +1,4 @@
-# Descubrimiento de skills y divulgación progresiva
+# Descubrimiento de habilidades y divulgación progresiva
 
 > Una skill se vuelve útil antes de que se cargue su cuerpo. Su nombre y su descripción se ganan un lugar en el catálogo; sus archivos más profundos solo obtienen contexto cuando la tarea llega hasta ellos.
 
@@ -143,12 +143,12 @@ Estos nombres son convenciones, no capacidades mágicas. El host sigue necesitan
 Escribe el archivo de entrada como un mapa de decisiones:
 
 ```markdown
-## Choose the path
+## Elige el camino
 
-- For a Python package, read `references/python-release.md`.
-- For a container image, read `references/container-release.md`.
-- For a documentation-only release, read `references/docs-release.md`.
-- If the release combines artifact types, read only the guides for those artifacts.
+- Para un paquete de Python, lee `references/python-release.md`.
+- Para una imagen de contenedor, lee `references/container-release.md`.
+- Para una publicación solo de documentación, lee `references/docs-release.md`.
+- Si la publicación combina tipos de artefacto, lee solo las guías de esos artefactos.
 ```
 
 Esto da a cada referencia una condición de carga observable. «Lee `references/` para más» no lo hace.

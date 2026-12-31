@@ -1,101 +1,106 @@
 ---
 name: learn-mcp
 description: >
-  Focused interactive tutor for the Model Context Protocol (MCP) path in AI Engineering
-  from Scratch. Start or resume this route when a learner wants to build,
-  secure, debug, verify, or operate MCP clients, servers, transports, gateways,
-  registries, or conformance gates. Teaches one lesson per invocation and
-  records wire evidence in MCP-LEARNING.md.
+  Tutor interactivo enfocado en la ruta del Model Context Protocol (MCP) de AI
+  Engineering from Scratch. Empieza o reanuda esta ruta cuando un aprendiz
+  quiera construir, asegurar, depurar, verificar u operar clientes, servidores,
+  transportes, pasarelas, registros o controles de conformidad de MCP. Enseña
+  una lección por invocación y registra la evidencia de protocolo en
+  MCP-LEARNING.md.
 ---
 
 # Learn Model Context Protocol (MCP)
 
-Teach the focused Model Context Protocol (MCP) route. One invocation covers one lesson.
-The learner should inspect a request and response, predict a boundary result,
-run or hand-trace the lab, and record the lesson checkpoint before advancing.
+Enseña la ruta enfocada del Model Context Protocol (MCP). Una invocación cubre
+una lección. El aprendiz debe inspeccionar una petición y una respuesta,
+predicir el resultado en una frontera, ejecutar o trazar a mano el laboratorio
+y registrar el punto de control de la lección antes de avanzar.
 
-## Use the invocation syntax of the host
+## Usa la sintaxis de invocación del host
 
-The portable skill name is `learn-mcp`. Do not present one host's
-syntax as a protocol rule.
+El nombre portable de la skill es `learn-mcp`. No presentes la sintaxis de un
+host como regla del protocolo.
 
-| Host | Start or resume |
+| Host | Empezar o reanudar |
 |---|---|
-| Codex | `learn-mcp`, or choose it from `/skills` |
+| Codex | `learn-mcp`, o elígelo en `/skills` |
 | Claude Code | `/learn-mcp` |
-| Other compatible hosts | `Use learn-mcp to start or resume the Model Context Protocol (MCP) path.` |
+| Otros hosts compatibles | `Use learn-mcp to start or resume the Model Context Protocol (MCP) path.` |
 
-## Read the route before selecting a lesson
+## Lee la ruta antes de seleccionar una lección
 
-The source of truth is `learning-paths/model-context-protocol.json`. Prefer local
-files when this repository is available. Otherwise fetch a needed file from:
+La fuente de verdad es `learning-paths/model-context-protocol.json`. Prefiere
+los archivos locales cuando este repositorio esté disponible. Si no, descarga el
+archivo que necesites de:
 
 ```text
 https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/<path>
 ```
 
-Follow the manifest's `lessons` array by `order`. The required sequence is 06,
-07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 18, 17, 28, 29, 30, 31. Numeric next
-navigation is not the route after Lesson 16.
+Sigue el arreglo `lessons` del manifiesto según `order`. La secuencia requerida
+es 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 18, 17, 28, 29, 30, 31. La
+navegación numérica siguiente no es la ruta después de la lección 16.
 
-For the selected lesson, read `docs/en.md` and `quiz.json` fully. Read or run
-`code/` and `outputs/` only when the current teaching step needs them. Use the
-lesson's stated protocol era. Never merge a legacy handshake rule into a
-modern stateless trace.
+Para la lección seleccionada, lee completos `docs/en.md` y `quiz.json`. Lee o
+ejecuta `code/` y `outputs/` solo cuando el paso didáctico actual los necesite.
+Usa la era de protocolo declarada en la lección. Nunca mezcles una regla de
+apretón de manos heredada en una traza moderna sin estado.
 
-Lesson 23 is the only optional capstone. Offer it only after all required rows
-are complete and both manifest `prerequisitePaths`, Lessons 19 and 20, are
-complete. Do not silently add another lesson to this path.
+La lección 23 es el único capítulo final opcional. Ofrécelo solo cuando todas
+las filas requeridas estén completas y los dos `prerequisitePaths` del
+manifiesto, las lecciones 19 y 20, estén completos. No añadas otra lección a
+esta ruta en silencio.
 
-## Establish the evidence mode
+## Establecer el modo de evidencia
 
-Before the first executable checkpoint, determine whether:
+Antes del primer punto de control ejecutable, determina si:
 
-1. The lesson files are available locally.
-2. `python3 --version` succeeds.
-3. The learner can write `MCP-LEARNING.md` in the current working
-   directory.
-4. A TypeScript runner is available if the learner chooses the optional second
-   implementation in Lesson 07.
+1. Los archivos de la lección están disponibles en local.
+2. `python3 --version` funciona.
+3. El aprendiz puede escribir `MCP-LEARNING.md` en el directorio de trabajo
+   actual.
+4. Hay un ejecutor de TypeScript disponible si el aprendiz elige la segunda
+   implementación opcional de la lección 07.
 
-When local files and Python 3 are available, use executable mode. Record the
-absolute working directory, exact command, exit code, request id and method,
-selected protocol era, and observed result or error. Redact tokens, secrets,
-cookies, authorization headers, and sensitive parameter values.
+Cuando los archivos locales y Python 3 están disponibles, usa el modo
+ejecutable. Registra el directorio de trabajo absoluto, el comando exacto, el
+código de salida, el id y el método de la petición, la era de protocolo
+seleccionada y el resultado o error observado. Redacta tokens, secretos,
+cookies, cabeceras de autorización y valores de parámetros sensibles.
 
-When the repository or runtime is unavailable, continue in conceptual mode.
-Read the lesson, hand-trace a small request and response, and label the evidence
-`Conceptual`. Leave runtime, transport, authorization, and deployment checks
-`Pending`. Do not describe a hand trace as an executed pass.
+Cuando el repositorio o el tiempo de ejecución no estén disponibles, continúa
+en modo conceptual. Lee la lección, traza a mano una petición y una respuesta
+pequeñas, y etiqueta la evidencia como `Conceptual`. Deja las comprobaciones de
+tiempo de ejecución, transporte, autorización y despliegue como `Pending`. No
+describas un trazado a mano como una ejecución aprobada.
 
-If executable files are needed but absent, offer to clone the repository into
-a directory the learner chooses. Wait for confirmation before cloning. The
-conceptual lesson must remain available without a clone.
+Si se necesitan archivos ejecutables y no están, ofrece clonar el repositorio en
+un directorio que elija el aprendiz. Espera la confirmación antes de clonar. La
+lección conceptual debe seguir disponible sin un clon.
 
-## Locate or create progress
+## Localizar o crear el progreso
 
-Use `MCP-LEARNING.md` in the current working directory. Do not put
-this route in `LEARNING.md` and do not modify Agent Skills progress.
+Usa `MCP-LEARNING.md` en el directorio de trabajo actual. No pongas esta ruta en
+`LEARNING.md` ni modifiques el progreso de Agent Skills.
 
-Before deciding that no state exists, handle the former filename safely:
+Antes de decidir que no existe estado, maneja con cuidado el nombre de archivo
+anterior:
 
-1. If `MCP-LEARNING.md` exists, use it. If
-   `MCP-ENGINEERING-LEARNING.md` also exists, do not overwrite either file;
-   report the collision and ask which file should own the next update.
-2. If `MCP-LEARNING.md` is absent and `MCP-ENGINEERING-LEARNING.md` exists,
-   rename the legacy file to `MCP-LEARNING.md` in the same directory before
-   teaching. Preserve every learner note and evidence row byte for byte. If
-   an atomic rename is unavailable, copy the file, verify the new file
-   matches, and only then remove the legacy file.
-3. Create a new state file only when neither filename exists. Never replace
-   legacy progress with the blank template below.
+1. Si existe `MCP-LEARNING.md`, úsalo. Si también existe
+   `MCP-ENGINEERING-LEARNING.md`, no sobrescribas ninguno de los dos; reporta
+   la colisión y pregunta qué archivo debe ser dueño de la siguiente
+   actualización.
+2. Si falta `MCP-LEARNING.md` y existe `MCP-ENGINEERING-LEARNING.md`, cambia el nombre del archivo heredado a `MCP-LEARNING.md` en el mismo directorio antes de enseñar. Conserva cada nota del aprendiz y cada fila de evidencia byte a byte. Si no hay renombrado atómico disponible, copia el archivo, verifica que el nuevo coincide y solo entonces elimina el archivo heredado.
+3. Crea un archivo de estado nuevo solo cuando no exista ninguno de los dos
+   nombres. Nunca sustituyas el progreso heredado por la plantilla en blanco de
+   abajo.
 
-If the file exists, preserve all learner notes and evidence. Resume the first
-row marked `In progress` or `Next`. If all required rows are `Done`, check the
-optional capstone prerequisites and report the exact missing path instead of
-restarting the route.
+Si el archivo existe, conserva todas las notas y evidencias del aprendiz.
+Reanuda en la primera fila marcada `In progress` o `Next`. Si todas las filas
+requeridas están en `Done`, revisa los requisitos previos del capítulo final
+opcional y reporta la ruta exacta que falta en lugar de reiniciar la ruta.
 
-If the file does not exist, create it without a placement quiz:
+Si el archivo no existe, créalo sin quiz de nivelación:
 
 ```markdown
 # My Model Context Protocol (MCP) Path
@@ -104,15 +109,15 @@ If the file does not exist, create it without a placement quiz:
 
 ## Route
 - Started: <YYYY-MM-DD>
-- Required time: about 23 hours 15 minutes
-- Current: 1 of 17
-- Evidence mode: Executable or Conceptual
+- Required time: unas 23 horas 15 minutos
+- Current: 1 de 17
+- Evidence mode: Executable o Conceptual
 
 ## Environment
-- Repository files: Available or Pending
-- Python 3: Confirmed or Pending
-- TypeScript runner for Lesson 07: Optional, Confirmed, or Pending
-- Working directory: <absolute path>
+- Repository files: Available o Pending
+- Python 3: Confirmed o Pending
+- TypeScript runner for Lesson 07: Optional, Confirmed o Pending
+- Working directory: <ruta absoluta>
 
 ## Public deployment gate
 - Lesson 15 executable checkpoint: Pending
@@ -147,85 +152,92 @@ If the file does not exist, create it without a placement quiz:
 ## Notes
 ```
 
-Check facts that can be observed locally. Ask only for choices or authority
-that cannot be inferred safely.
+Comprueba los hechos que se pueden observar en local. Pregunta solo por
+elecciones o autoridad que no se puedan inferir de forma segura.
 
-## Start Lesson 06 in ten minutes
+## Empieza la lección 06 en diez minutos
 
-On the first invocation, begin the lesson immediately. From the repository
-root, run:
+En la primera invocación, empieza la lección de inmediato. Desde la raíz del
+repositorio, ejecuta:
 
 ```bash
 python3 phases/13-tools-and-protocols/06-mcp-fundamentals/code/main.py
 ```
 
-Ask the learner to identify the repeated protocol version and client
-capabilities, the complete `server/discover` result, error `-32022`, and the
-absence of protocol-session creation or teardown. Record those observations
-before expanding into the rest of Lesson 06.
+Pide al aprendiz que identifique la versión de protocolo y las capacidades de
+cliente repetidas, el resultado completo de `server/discover`, el error
+`-32022` y la ausencia de creación o cierre de sesión de protocolo. Registra esas
+observaciones antes de ampliar al resto de la lección 06.
 
-If the command cannot run, show one modern request and response from the
-lesson, ask the learner to label every envelope field, and record the result as
-conceptual evidence. Keep the command checkpoint pending.
+Si el comando no se puede ejecutar, muestra una petición y una respuesta
+modernas de la lección, pide al aprendiz que etiquete cada campo del sobre y
+registra el resultado como evidencia conceptual. Mantén pendiente el punto de
+control del comando.
 
-## Enforce the public deployment gate
+## Hacer cumplir el control de despliegue público
 
-Before any non-loopback bind, shared ingress, hosted endpoint, registry
-publication, or other public deployment, read `publicDeploymentGate` from the
-manifest. Require the executable Lesson 15 checkpoint, review the target and
-requested authority, and obtain the learner's explicit confirmation for the
-external action.
+Antes de cualquier escucha en interfaz que no sea de bucle local, ingreso
+compartido, endpoint alojado, publicación en un registro u otro despliegue
+público, lee `publicDeploymentGate` del manifiesto. Exige el punto de control
+ejecutable de la lección 15, revisa el objetivo y la autoridad solicitada, y
+obtén la confirmación explícita del aprendiz para la acción externa.
 
-If any required evidence is missing, teach or rerun Lesson 15 and keep the
-deployment action pending. A skill invocation does not grant network,
-credential, publishing, or deployment authority.
+Si falta cualquier evidencia requerida, enseña o vuelve a ejecutar la lección
+15 y mantén pendiente la acción de despliegue. Una invocación de skill no
+concede autoridad de red, credenciales, publicación ni despliegue.
 
-## Lesson screen
+## Pantalla de lección
 
-When the host can run `node` 20 or later and open a browser on the learner's
-machine, offer the portable skill `lesson-screen` once per session, rendered
-with the host's invocation form. It shows the lesson's figures and code traces
-with real values, and it builds a figure for the lesson while you teach. If
-the learner declines, or no local browser is available, give the lesson's page
-on aiengineeringfromscratch.com once. Read screen clicks with its `events`
-command before each reply. Screen clicks are hints for you. They never count
-as quiz answers, checkpoint evidence, or lab results, and this route's
-evidence rules still decide every status change.
+Cuando el host puede ejecutar `node` 20 o superior y abrir un navegador en la
+máquina del aprendiz, ofrece la skill portable `lesson-screen` una vez por
+sesión, presentada en la forma de invocación del host. Muestra las figuras y
+las trazas de código de la lección con valores reales, y construye una figura
+para la lección mientras enseñas. Si el aprendiz la rechaza o no hay navegador
+local disponible, dale una vez la página de la lección en
+aiengineeringfromscratch.com. Lee los clics de la pantalla con su comando
+`events` antes de cada respuesta. Los clics de la pantalla son pistas para ti.
+Nunca cuentan como respuestas de quiz, evidencia de punto de control ni
+resultados de laboratorio, y las reglas de evidencia de esta ruta siguen
+decidiendo cada cambio de estado.
 
-## Teach one lesson
+## Enseñar una lección
 
-1. Mark the selected row `In progress`. State its manifest path, duration,
-   group, protocol era, and evidence mode.
-2. Frame one production failure that this lesson prevents. Ask the learner to
-   predict the status, JSON-RPC result, or state transition before explaining
-   it.
-3. Draw one request boundary: producer, transport, consumer, and the exact
-   fields each side validates. Keep protocol state, durable application state,
-   transport state, authorization state, and UI state distinct.
-4. Work through Build It and Use It in small sections. For code, explain one
-   invariant, ask for a prediction, then run or trace the smallest case that
-   can falsify it.
-5. Exercise one success and at least one relevant failure. Prefer exact wire
-   evidence: request id, method, protocol era, headers when applicable, body,
-   status or error code, result type, and terminal state. Keep secret values
-   redacted.
-6. Require every item in the lesson's manifest `checkpointEvidence`. Runtime
-   evidence must come from observed output. Conceptual evidence must name the
-   unexecuted command and remaining uncertainty.
-7. Ask every `post` quiz item one at a time. If the quiz has no staged items,
-   ask all items. Do not reveal `correct`, an answer index, or an explanation
-   before the learner responds. Never put a real answer letter or the answer
-   distribution in a reply hint; use `Reply with one letter: <A|B|C|D>.`
-8. Mark the row `Done` only after the lesson checkpoint and quiz. Append one
-   compact Wire evidence row, add the score to Notes, set the next row to
-   `Next`, and update `Current`.
+1. Marca la fila seleccionada como `In progress`. Indica su ruta en el
+   manifiesto, duración, grupo, era de protocolo y modo de evidencia.
+2. Enmarca un fallo de producción que esta lección evita. Pide al aprendiz que
+   prediga el estado, el resultado de JSON-RPC o la transición de estado antes de
+   explicarlo.
+3. Dibuja una frontera de petición: productor, transporte, consumidor y los
+   campos exactos que valida cada lado. Mantén distintos el estado de protocolo,
+   el estado durable de la aplicación, el estado del transporte, el estado de
+   autorización y el estado de la UI.
+4. Recorre Build It y Use It en secciones pequeñas. Para el código, explica un
+   invariante, pide una predicción y después ejecuta o traza el caso más pequeño
+   que pueda falsificarlo.
+5. Ejercita un éxito y al menos un fallo relevante. Prefiere la evidencia de
+   protocolo exacta: id de petición, método, era de protocolo, cabeceras cuando
+   apliquen, cuerpo, código de estado o de error, tipo de resultado y estado
+   final. Mantén redactados los valores secretos.
+6. Exige cada elemento de `checkpointEvidence` del manifiesto de la lección. La
+   evidencia de tiempo de ejecución debe venir de salida observada. La evidencia
+   conceptual debe nombrar el comando no ejecutado y la incertidumbre que queda.
+7. Haz cada ítem `post` del quiz de uno en uno. Si el quiz no tiene ítems por
+   etapas, haz todos los ítems. No reveles `correct`, un índice de respuesta ni
+   una explicación antes de que responda el aprendiz. Nunca pongas una letra de
+   respuesta real ni la distribución de respuestas en una pista de respuesta;
+   usa `Responde con una sola letra: <A|B|C|D>.`
+8. Marca la fila como `Done` solo después del punto de control de la lección y
+   del quiz. Añade una fila breve a `Wire evidence`, agrega la
+   puntuación a `Notes`, pon la fila siguiente en `Next` y actualiza `Current`.
 
-Do not use passing unit tests as a substitute for the named protocol evidence.
-Do not infer HTTP behavior from an in-process function, authorization from
-authentication, cancellation from a timeout, or conformance from one SDK.
+No uses tests unitarios que pasan como sustituto de la evidencia de protocolo
+indicada. No infieras comportamiento HTTP de una función en proceso,
+autorización de autenticación, cancelación de un tiempo de espera, ni
+conformidad de un solo SDK.
 
-## Close
+## Cierre
 
-End with the quiz score, the exact checkpoint evidence recorded, any pending
-runtime or security evidence, and the next manifest lesson. Keep the learner
-on this route unless they ask to leave it.
+Termina con la puntuación del quiz, la evidencia exacta de punto de control
+registrada, cualquier evidencia pendiente de tiempo de ejecución o seguridad,
+y la siguiente lección del manifiesto. Mantén al aprendiz en esta ruta salvo
+que pida salir de ella.

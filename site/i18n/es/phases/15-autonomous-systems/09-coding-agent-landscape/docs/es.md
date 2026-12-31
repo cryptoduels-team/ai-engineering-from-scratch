@@ -2,10 +2,10 @@
 
 > SWE-bench Verified pasó del 4% al 80.9% en menos de tres años. El mismo Claude Sonnet 4.5 obtuvo un 43.2% en SWE-agent v1 y un 59.8% en Cline autónomo — el andamiaje alrededor del modelo importa ahora tanto como el modelo mismo. OpenHands (antes OpenDevin) es la plataforma con licencia MIT más activa y su bucle CodeAct ejecuta acciones en Python directamente en un sandbox en lugar de llamadas a herramientas JSON. Las cifras destacadas ocultan un problema metodológico: 161 de las 500 tareas de SWE-bench Verified requieren solo un cambio de 1–2 líneas, y SWE-bench Pro (tareas de 10+ líneas) se sitúa en 23–59% para los mismos modelos frontera.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, comparación CodeAct vs llamadas a herramientas JSON)
-**Prerequisites:** Fase 14 · 07 (Uso de herramientas), Fase 15 · 01 (Agentes de horizonte largo)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, comparación CodeAct vs llamadas a herramientas JSON)
+**Prerrequisitos:** Fase 14 · 07 (Uso de herramientas), Fase 15 · 01 (Agentes de horizonte largo)
+**Tiempo:** ~45 minutos
 
 ## El problema
 

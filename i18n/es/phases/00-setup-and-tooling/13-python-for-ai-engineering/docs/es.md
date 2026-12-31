@@ -60,13 +60,13 @@ Una lista de Python no guarda números directamente. Guarda punteros, y cada pun
 
 ```mermaid
 graph LR
-    subgraph PY["Python list of 3 floats"]
-        L["list object<br/>3 pointers, 8 bytes each"] --> F1["float object<br/>24 bytes"]
-        L --> F2["float object<br/>24 bytes"]
-        L --> F3["float object<br/>24 bytes"]
+    subgraph PY["Lista de Python de 3 floats"]
+        L["objeto lista<br/>3 punteros, 8 bytes cada uno"] --> F1["objeto float<br/>24 bytes"]
+        L --> F2["objeto float<br/>24 bytes"]
+        L --> F3["objeto float<br/>24 bytes"]
     end
-    subgraph NP["NumPy float64 array of 3 values"]
-        A["one data block<br/>3 values, 8 bytes each"]
+    subgraph NP["Array float64 de NumPy con 3 valores"]
+        A["un solo bloque de datos<br/>3 valores, 8 bytes cada uno"]
     end
 ```
 
@@ -240,7 +240,7 @@ print(to_percent([0.25, 0.5]))
 
 Con argumentos solo de palabra clave, una llamada como `train(data, 0.1, 3)` lanza `TypeError`. Quien llama debe escribir `lr=0.1`, de modo que dos números no pueden cambiar de lugar por accidente.
 
-La función interna `scale` usa `factor` de la función que la creó. Python conserva `factor` mientras exista `scale`. Una función que conserva variables de su función creadora es una clausura. El estandarizador de Build It usa una clausura para conservar las estadísticas de entrenamiento.
+La función interna `scale` usa `factor` de la función que la creó. Python conserva `factor` mientras exista `scale`. Una función que conserva variables de su función creadora es una clausura. El estandarizador de Constrúyelo usa una clausura para conservar las estadísticas de entrenamiento.
 
 Un `lambda` es una función de una sola expresión sin nombre. El código del curso la usa principalmente como función `key=`, como muestra la parte 8.
 
@@ -408,7 +408,7 @@ with tempfile.TemporaryDirectory() as tmp:
 4
 ```
 
-`read_rows` mantiene una línea del archivo en memoria cada vez. Es el `read_rows` de la figura. Divide por comas para mantener el ejemplo corto. Los archivos CSV reales pueden contener comas dentro de campos entre comillas, así que Build It usa el módulo `csv`.
+`read_rows` mantiene una línea del archivo en memoria cada vez. Es el `read_rows` de la figura. Divide por comas para mantener el ejemplo corto. Los archivos CSV reales pueden contener comas dentro de campos entre comillas, así que Constrúyelo usa el módulo `csv`.
 
 ```python
 import sys
@@ -419,7 +419,7 @@ print(sys.getsizeof(as_list), sys.getsizeof(as_generator))
 print(sum(as_list) == sum(as_generator))
 ```
 
-En CPython de 64 bits, la lista reporta unos 8 MB y el generador unos 200 bytes. `sys.getsizeof` cuenta solo los punteros de la lista, y los objetos enteros usan más memoria. Build It mide el pico real con `tracemalloc`, que usamos en la lección de depuración y profiling.
+En CPython de 64 bits, la lista reporta unos 8 MB y el generador unos 200 bytes. `sys.getsizeof` cuenta solo los punteros de la lista, y los objetos enteros usan más memoria. Constrúyelo mide el pico real con `tracemalloc`, que usamos en la lección de depuración y profiling.
 
 ### 6. Gestores de contexto y excepciones
 
@@ -594,7 +594,7 @@ print(list(islice(range(100), 5, 10)))
 
 `Counter` cuenta elementos hashables, como etiquetas o tokens. `defaultdict(list)` crea una lista vacía la primera vez que usas una clave nueva, así que un bucle de agrupación no necesita comprobar la clave. `deque(maxlen=3)` elimina el elemento más antiguo cuando añades el cuarto, lo que da una ventana móvil sobre las pérdidas recientes. `enumerate` entrega cada elemento junto con su índice.
 
-`product` da todas las combinaciones de sus entradas, que es una rejilla de hiperparámetros. `chain` une iterables de extremo a extremo. `islice` toma una porción de cualquier iterador, incluido un generador. El generador de mini-lotes de Build It usa `islice`.
+`product` da todas las combinaciones de sus entradas, que es una rejilla de hiperparámetros. `chain` une iterables de extremo a extremo. `islice` toma una porción de cualquier iterador, incluido un generador. El generador de mini-lotes de Constrúyelo usa `islice`.
 
 ### 10. Por qué los bucles sobre números son lentos
 
@@ -616,9 +616,9 @@ dis.dis(dot)
 
 Las instrucciones desde `FOR_ITER` hasta el salto de vuelta a él se ejecutan una vez por cada elemento. Son unas diez instrucciones por cada multiplicación y suma. Los nombres exactos de las instrucciones cambian entre versiones de Python.
 
-Un bucle se vuelve más rápido cuando menos de sus pasos se ejecutan como bytecode. Las funciones integradas como `sum`, `map` y `zip` están escritas en C. Build It mide este efecto en Python puro, y Use It mueve el bucle completo a NumPy.
+Un bucle se vuelve más rápido cuando menos de sus pasos se ejecutan como bytecode. Las funciones integradas como `sum`, `map` y `zip` están escritas en C. Constrúyelo mide este efecto en Python puro, y Úsalo mueve el bucle completo a NumPy.
 
-## Build It
+## Constrúyelo
 
 Ahora construye las piezas que las lecciones posteriores necesitan. La versión completa es `code/main.py`, y `code/tests/test_main.py` la pone a prueba. Cada bloque de abajo se ejecuta por sí solo.
 
@@ -898,7 +898,7 @@ print(peak_bytes(lambda: sum(i * i for i in range(100_000))))
 
 En nuestro portátil de pruebas con Python 3.11, el bucle de índices tardó unos 33 ms. La versión con zip tardó unos 30 ms, y la versión con `map` unos 14 ms. Las tres hacen la misma aritmética. La versión con `map` es más rápida porque `map` y `operator.mul` están escritas en C, así que se ejecutan menos instrucciones de bytecode por elemento. Los números de memoria repiten la figura: unos 4 MB para la lista y menos de 1 KB para el generador.
 
-## Use It
+## Úsalo
 
 ### Las versiones de la biblioteca estándar
 
@@ -1010,7 +1010,7 @@ NumPy compara las dos formas desde la última dimensión hacia la primera. Dos d
 
 La última fila es un error común. NumPy compara el 2 final con el 3, y ninguno es 1. Conserva `keepdims=True` cuando reduzcas sobre filas y luego combines el resultado con el array original.
 
-## Ship It
+## Ponlo en producción
 
 Esta lección produce `outputs/prompt-python-review.md`. Es un prompt de revisión para código Python en proyectos de IA y datos. Dale un archivo o un diff. Comprueba si el código tiene los idioms y los errores silenciosos de esta lección:
 

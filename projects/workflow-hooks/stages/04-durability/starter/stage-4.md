@@ -1,1 +1,1 @@
-Implement stage 4: Persist rules across sessions. Keep earlier behavior passing.
+Implementa la etapa 4: Persiste reglas entre sesiones. Mantén pasando el comportamiento anterior.

@@ -1,6 +1,6 @@
 {
   "lesson": "01-text-processing",
-  "title": "Text Processing — Tokenization, Stemming, Lemmatization",
+  "title": "Procesamiento de texto — Tokenización, stemming, lematización",
   "questions": [
     {
       "stage": "pre",
@@ -68,7 +68,7 @@
       "options": [
         "Un problema de memoria de la GPU",
         "El entrenamiento y el servicio aplican un preprocesamiento distinto, así que el modelo ve una distribución desconocida durante la inferencia",
-        "Mezclar bibliotecas de tokenizer dentro de un mismo notebook",
+        "Mezclar bibliotecas de tokenización en un mismo cuaderno",
         "Tamaños de batch distintos entre entrenamiento y prueba"
       ],
       "correct": 1,
@@ -79,12 +79,12 @@
       "question": "¿A qué herramienta recurrirías en un pipeline de transformers en lugar del preprocesamiento clásico?",
       "options": [
         "NLTK word_tokenize",
-        "El tokenizer propio del modelo (por ejemplo, mediante tokenizers / transformers)",
+        "El tokenizador propio del modelo (por ejemplo, mediante tokenizers / transformers)",
         "spaCy en_core_web_sm",
-        "Un tokenizer basado en expresiones regulares"
+        "Un tokenizador basado en expresiones regulares"
       ],
       "correct": 1,
-      "explanation": "Los modelos de transformers incluyen un tokenizer emparejado; el preprocesamiento clásico se omite."
+      "explanation": "Los modelos de transformers incluyen un tokenizador emparejado; el preprocesamiento clásico se omite."
     },
     {
       "stage": "post",
@@ -92,7 +92,7 @@
       "options": [
         "Las versiones más nuevas son más lentas",
         "Las versiones más antiguas admiten más idiomas",
-        "El comportamiento del tokenizer y del lematizador cambia entre versiones menores, alterando silenciosamente la distribución de entrenamiento",
+        "El comportamiento del tokenizador y del lematizador cambia entre versiones menores, alterando silenciosamente la distribución de entrenamiento",
         "Compatibilidad de licencias"
       ],
       "correct": 2,

@@ -106,7 +106,7 @@ Luego instala desde `requirements.lock` en todas las demás partes, para que cad
 
 **Medimos** dos instalaciones frescas en el Mac, con el mismo lockfile como constraints, antes de que ningún import escribiera bytecode. `openai` solo instaló 14 paquetes en 26,356 KiB. `langchain` con `langchain-openai` instaló 44 paquetes en 54,312 KiB.
 
-**Medimos** el tiempo de import en el Mac, 10 runs de cada import en un proceso nuevo. [La figura](#fig-3-1b) muestra cada run. Con bytecode ya escrito, `import openai` tomó 0.329 s en la mediana, y los imports para `create_agent` con `ChatOpenAI` tomaron 0.831 s. Sin bytecode, tomaron 1.064 s y 2.64 s. El Mac es una laptop compartida, así que lee estos como cotas superiores.
+**Medimos** el tiempo de import en el Mac, 10 ejecuciones de cada import en un proceso nuevo. [La figura](#fig-3-1b) muestra cada ejecución. Con bytecode ya escrito, `import openai` tomó 0.329 s en la mediana, y los imports para `create_agent` con `ChatOpenAI` tomaron 0.831 s. Sin bytecode, tomaron 1.064 s y 2.64 s. El Mac es una laptop compartida, así que lee estos como cotas superiores.
 
 ```figure
 id: fig-3-1b

@@ -1,44 +1,44 @@
 ---
 name: skill-mask-rcnn-head-swapper
-description: Generate the exact code for swapping box and mask heads on a torchvision Mask R-CNN for a custom num_classes
+description: Genera el código exacto para intercambiar las cabezas de cajas y máscaras en un Mask R-CNN de torchvision para un num_classes personalizado
 version: 1.0.0
 phase: 4
 lesson: 8
 tags: [computer-vision, mask-rcnn, fine-tuning, torchvision]
 ---
 
-# Mask R-CNN Head Swapper
+# Intercambiador de cabezas de Mask R-CNN
 
-Produces the head-swap boilerplate for Mask R-CNN specifically. The template below assumes `model.roi_heads.box_predictor` and `model.roi_heads.mask_predictor`, which exist on `maskrcnn_resnet50_fpn` and `maskrcnn_resnet50_fpn_v2` only. Faster R-CNN has a box predictor but no mask predictor; RetinaNet uses `RetinaNetHead` and has no `roi_heads` at all — both require different skills.
+Produce el código repetitivo de intercambio de cabezas específicamente para Mask R-CNN. La plantilla de abajo asume `model.roi_heads.box_predictor` y `model.roi_heads.mask_predictor`, que existen solo en `maskrcnn_resnet50_fpn` y `maskrcnn_resnet50_fpn_v2`. Faster R-CNN tiene un predictor de cajas pero no un predictor de máscaras; RetinaNet usa `RetinaNetHead` y no tiene `roi_heads` en absoluto: ambos requieren skills distintas.
 
-## When to use
+## Cuándo usarlo
 
-- Fine-tuning `maskrcnn_resnet50_fpn` or `maskrcnn_resnet50_fpn_v2` on a custom class set.
-- Porting a Mask R-CNN checkpoint trained on COCO to a non-COCO class count.
-- Debugging a Mask R-CNN training run that crashes on `cls_score.out_features` or `mask_predictor` mismatch.
+- Ajustar finamente `maskrcnn_resnet50_fpn` o `maskrcnn_resnet50_fpn_v2` sobre un conjunto de clases personalizado.
+- Portar un checkpoint de Mask R-CNN entrenado en COCO a un número de clases distinto de COCO.
+- Depurar una ejecución de entrenamiento de Mask R-CNN que falla por `cls_score.out_features` o por un desajuste en `mask_predictor`.
 
-## Out of scope
+## Fuera de alcance
 
-- `fasterrcnn_*` — no mask_predictor. Swap only `box_predictor`; use a separate Faster R-CNN head-swap recipe.
-- `retinanet_*` — no `roi_heads`; classifier + regression heads live under `model.head.classification_head` and `model.head.regression_head`. Use a RetinaNet-specific skill.
-- `keypointrcnn_*` — uses `keypoint_predictor` instead of `mask_predictor`.
+- `fasterrcnn_*`: no tiene mask_predictor. Intercambia solo `box_predictor`; usa una receta de intercambio de cabezas propia de Faster R-CNN.
+- `retinanet_*`: no tiene `roi_heads`; las cabezas de clasificación y regresión viven en `model.head.classification_head` y `model.head.regression_head`. Usa una skill específica de RetinaNet.
+- `keypointrcnn_*`: usa `keypoint_predictor` en lugar de `mask_predictor`.
 
-## Inputs
+## Entradas
 
-- `model_name`: torchvision detection model constructor, e.g. `maskrcnn_resnet50_fpn_v2`.
-- `num_classes`: including background. A 4-object-class dataset means `num_classes=5`.
-- `freeze`: one of `backbone`, `backbone_fpn`, `none`.
+- `model_name`: constructor del modelo de detección de torchvision, por ejemplo `maskrcnn_resnet50_fpn_v2`.
+- `num_classes`: incluyendo el fondo. Un conjunto de datos con 4 clases de objeto implica `num_classes=5`.
+- `freeze`: uno de `backbone`, `backbone_fpn`, `none`.
 
-## Steps
+## Pasos
 
-1. Import the model constructor and the two predictor classes (`FastRCNNPredictor`, `MaskRCNNPredictor`).
-2. Load the default-weights pretrained model.
-3. Replace `model.roi_heads.box_predictor` with a new `FastRCNNPredictor(in_features, num_classes)`.
-4. Replace `model.roi_heads.mask_predictor` with a new `MaskRCNNPredictor(in_features_mask, hidden_layer=256, num_classes)`.
-5. Apply the requested freeze policy.
-6. Print a confirmation block listing trainable params per module.
+1. Importa el constructor del modelo y las dos clases de predictor (`FastRCNNPredictor`, `MaskRCNNPredictor`).
+2. Carga el modelo preentrenado con los pesos por defecto.
+3. Sustituye `model.roi_heads.box_predictor` por un nuevo `FastRCNNPredictor(in_features, num_classes)`.
+4. Sustituye `model.roi_heads.mask_predictor` por un nuevo `MaskRCNNPredictor(in_features_mask, hidden_layer=256, num_classes)`.
+5. Aplica la política de congelación solicitada.
+6. Imprime un bloque de confirmación con los parámetros entrenables por módulo.
 
-## Output code template
+## Plantilla de código de salida
 
 ```python
 from torchvision.models.detection import {MODEL_NAME}, {MODEL_WEIGHTS}
@@ -57,9 +57,9 @@ def build_model(num_classes={NUM_CLASSES}):
     return model
 ```
 
-Where `{FREEZE_BLOCK}` is:
+Donde `{FREEZE_BLOCK}` es:
 
-- `none` -> empty
+- `none` -> vacío
 - `backbone` ->
   ```python
   for p in model.backbone.parameters():
@@ -72,7 +72,7 @@ Where `{FREEZE_BLOCK}` is:
   # FPN parameters live inside backbone.fpn
   ```
 
-## Report
+## Informe
 
 ```
 [head-swap]
@@ -83,9 +83,9 @@ Where `{FREEZE_BLOCK}` is:
   total:         <N>
 ```
 
-## Rules
+## Reglas
 
-- Never recommend `num_classes` without the background included; always remind the user.
-- Always use the `_v2` variants of torchvision detection models when available; they have better pretrained weights than the legacy ones.
-- Do not instantiate the model inside this skill — produce the code block and let the user run it.
-- If the user requests `freeze backbone` on a dataset larger than 10,000 images, suggest they consider fine-tuning the backbone too.
+- Nunca recomiendes `num_classes` sin incluir el fondo; recuérdaselo siempre al usuario.
+- Usa siempre las variantes `_v2` de los modelos de detección de torchvision cuando existan; tienen mejores pesos preentrenados que las heredadas.
+- No instancies el modelo dentro de esta skill: produce el bloque de código y deja que el usuario lo ejecute.
+- Si el usuario pide `freeze backbone` sobre un conjunto de más de 10 000 imágenes, sugiérele que considere ajustar también el backbone.

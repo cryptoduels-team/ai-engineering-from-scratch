@@ -18,19 +18,19 @@ La regla del cero: cuando $a_i$ o $b_j$ es el vector cero, la entrada $(i, j)$ d
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `A` | array float | `(N, D)` | `N` puntos, uno en cada fila |
-| `B` | array float | `(M, D)` | `M` puntos con la misma dimensión `D` |
+| `A` | arreglo de tipo float | `(N, D)` | `N` puntos, uno en cada fila |
+| `B` | arreglo de tipo float | `(M, D)` | `M` puntos con la misma dimensión `D` |
 
-- `pairwise_sq_distances` devuelve un array float de forma `(N, M)`. Cada valor es 0 o más.
-- `pairwise_distances` devuelve un array float de forma `(N, M)`.
-- `cosine_similarity_matrix` devuelve un array float de forma `(N, M)`. Cada valor está entre -1 y 1.
+- `pairwise_sq_distances` devuelve un arreglo de tipo float de forma `(N, M)`. Cada valor es 0 o más.
+- `pairwise_distances` devuelve un arreglo de tipo float de forma `(N, M)`.
+- `cosine_similarity_matrix` devuelve un arreglo de tipo float de forma `(N, M)`. Cada valor está entre -1 y 1.
 
 ## Restricciones
 
 - `1 <= N, M <= 500` y `1 <= D <= 512`.
 - Las filas pueden ser vectores cero. Los valores pueden llegar a `1e5`.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

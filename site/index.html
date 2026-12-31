@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Engineering from Scratch | Free AI Engineering Course</title>
+  <title>AI Engineering from Scratch | Curso gratuito de ingeniería de IA</title>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="description" content="Aprende ingeniería de IA desde cero con 542 lecciones gratuitas: matemáticas, modelos, tokenizadores, agentes, evaluación y producción.">
   <link rel="canonical" href="https://aiengineeringfromscratch.com/">
   <link rel="alternate" type="text/markdown" href="https://aiengineeringfromscratch.com/llms.txt">
-  <meta property="og:title" content="AI Engineering from Scratch | Free AI Engineering Course">
+  <meta property="og:title" content="AI Engineering from Scratch | Curso gratuito de ingeniería de IA">
   <meta property="og:description" content="542 lecciones. 20 fases. Escribe la retropropagación, el tokenizador, la atención y el bucle del agente a mano antes de importar cualquier framework. Python, TypeScript, Rust, Julia.">
   <meta property="og:image" content="https://aiengineeringfromscratch.com/og/page/home.png">
   <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
   <meta name="twitter:image:alt" content="AI Engineering from Scratch">
   <meta property="og:url" content="https://aiengineeringfromscratch.com">
   <meta property="og:type" content="website">
-  <meta name="twitter:title" content="AI Engineering from Scratch | Free AI Engineering Course">
+  <meta name="twitter:title" content="AI Engineering from Scratch | Curso gratuito de ingeniería de IA">
   <meta name="twitter:description" content="542 lecciones. 20 fases. Escribe la retropropagación, el tokenizador, la atención y el bucle del agente a mano.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2108,10 +2108,14 @@
       line-height: 1.5;
     }
   </style>
+  <meta name="agent:instructions" content="Busca en este curso con palabras clave o con una pregunta en lenguaje natural en lugar de rastrear las páginas una por una. Los resultados son pasajes de lecciones, términos del glosario, manuales, tareas de práctica y preguntas de entrevista, devueltos en Markdown con la URL de cada página de origen.">
+  <meta name="agent:endpoint" content="https://aiengineeringfromscratch.com/.well-known/search?q={query}">
+  <meta name="agent:method" content="GET">
+  <meta name="agent:documentation" content="https://aiengineeringfromscratch.com/docs">
 </head>
 <body>
 
-  <a href="#main" class="skip-link">Skip to content</a>
+  <a href="#main" class="skip-link">Saltar al contenido</a>
 
   <header class="site-header">
     <div class="header-inner">
@@ -2119,19 +2123,19 @@
         <span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH
       </a>
       <nav class="header-nav">
-        <a href="#contents">Contents</a>
-        <a href="#books">Books</a>
+        <a href="#contents">Contenido</a>
+        <a href="#books">Libros</a>
         <a href="catalog.html">Catálogo</a>
-        <a href="roadmap.html">Roadmap</a>
+        <a href="roadmap.html">Ruta</a>
         <a href="glossary.html">Glosario</a>
         <a href="about.html">Acerca de</a>
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          <span class="star-count" data-loading="true" aria-label="GitHub stars">…</span>
+          <span class="star-count" data-loading="true" aria-label="Estrellas en GitHub">…</span>
         </a>
       </nav>
       <button class="search-toggle" type="button" data-cmd-palette
-        aria-label="Search (⌘K)" title="Search (⌘K)">
+        aria-label="Buscar (⌘K)" title="Buscar (⌘K)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2.5"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2140,7 +2144,7 @@
         </svg>
       </button>
       <div id="langPicker"></div>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button">
+      <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button">
         <span class="theme-icon" id="themeIcon">N</span>
       </button>
     </div>
@@ -2150,7 +2154,7 @@
 
     <section class="manual-masthead container">
       <h1 class="manual-title">AI Engineering<br>from Scratch</h1>
-      <p class="manual-tagline reveal" dir="auto"><span id="mastheadLessonCount">Cada lección publicada</span>. <span id="mastheadPhaseCount">Cada fase</span>. Cada algoritmo construido desde la matemática cruda antes de importar un solo framework.</p>
+      <p class="manual-tagline reveal" dir="auto"><span id="mastheadLessonCount">Cada lección publicada</span>. <span id="mastheadPhaseCount">Cada fase</span>. Implementa cada algoritmo a partir de sus fundamentos matemáticos antes de importar un solo framework.</p>
       <p class="manual-attribution reveal" style="--stagger-delay: 40ms;">Mantenido por Rohit Ghumare y colaboradores. Ejecútalo en tu propia máquina.</p>
       <div class="masthead-cta reveal" style="--stagger-delay: 80ms;">
         <a class="masthead-btn masthead-btn--primary" id="mastheadStart" href="lesson?path=phases/00-setup-and-tooling/01-dev-environment">
@@ -2159,14 +2163,14 @@
         <a class="masthead-btn" href="learning-paths.html">
           <span>Explorar rutas de aprendizaje</span>
         </a>
-        <a class="masthead-btn masthead-btn--quiet" href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" aria-label="Star ai-engineering-from-scratch on GitHub">
+        <a class="masthead-btn masthead-btn--quiet" href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" aria-label="Dar una estrella en GitHub a ai-engineering-from-scratch">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 19.896l-7.416 3.517 1.48-8.279L0 9.306l8.332-1.151z"/></svg>
           <span>Estrella en GitHub</span>
           <span class="masthead-btn-count" data-gh-stars="rohitg00/ai-engineering-from-scratch" data-loading="true">…</span>
         </a>
-        <a class="masthead-btn masthead-btn--quiet" href="https://github.com/rohitg00" target="_blank" rel="noopener" aria-label="Follow Rohit Ghumare on GitHub">
+        <a class="masthead-btn masthead-btn--quiet" href="https://github.com/rohitg00" target="_blank" rel="noopener" aria-label="Seguir a Rohit Ghumare en GitHub">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          <span>Follow @rohitg00</span>
+          <span>Seguir a @rohitg00</span>
         </a>
       </div>
       <nav class="masthead-start reveal" style="--stagger-delay: 100ms;" aria-labelledby="mastheadStartTitle">
@@ -2175,22 +2179,22 @@
         <ul class="masthead-start-list">
           <li><a class="masthead-start-row" href="lesson?path=phases/00-setup-and-tooling/01-dev-environment">
             <span class="masthead-start-who">Nuevo en IA</span>
-            <span class="masthead-start-lesson"><span class="masthead-start-phase">Phase 0</span>Prepara tu entorno de desarrollo</span>
+            <span class="masthead-start-lesson"><span class="masthead-start-phase">Fase 0</span>Prepara tu entorno de desarrollo</span>
             <span class="masthead-start-time">45 min <span aria-hidden="true">→</span></span>
           </a></li>
           <li><a class="masthead-start-row" href="lesson?path=phases/01-math-foundations/01-linear-algebra-intuition">
             <span class="masthead-start-who">Sé Python</span>
-            <span class="masthead-start-lesson"><span class="masthead-start-phase">Phase 1</span>Intuición de álgebra lineal</span>
+            <span class="masthead-start-lesson"><span class="masthead-start-phase">Fase 1</span>Intuición de álgebra lineal</span>
             <span class="masthead-start-time">60 min <span aria-hidden="true">→</span></span>
           </a></li>
           <li><a class="masthead-start-row" href="lesson?path=phases/10-llms-from-scratch/01-tokenizers">
             <span class="masthead-start-who">Construye un LLM desde cero</span>
-            <span class="masthead-start-lesson"><span class="masthead-start-phase">Phase 10</span>Tokenizadores, el primer paso hacia un GPT</span>
+            <span class="masthead-start-lesson"><span class="masthead-start-phase">Fase 10</span>Tokenizadores, el primer paso hacia un GPT</span>
             <span class="masthead-start-time">90 min <span aria-hidden="true">→</span></span>
           </a></li>
           <li><a class="masthead-start-row" href="lesson?path=phases/14-agent-engineering/31-agent-workbench-why-models-fail">
-            <span class="masthead-start-who">Construye tu propio harness de agente</span>
-            <span class="masthead-start-lesson"><span class="masthead-start-phase">Phase 14</span>Por qué los modelos capaces siguen fallando</span>
+            <span class="masthead-start-who">Construye tu propio entorno de ejecución para agentes</span>
+            <span class="masthead-start-lesson"><span class="masthead-start-phase">Fase 14</span>Por qué los modelos capaces siguen fallando</span>
             <span class="masthead-start-time">45 min <span aria-hidden="true">→</span></span>
           </a></li>
         </ul>
@@ -2201,27 +2205,27 @@
           <span>Aprende en tu terminal</span>
           <button class="copy-chip" type="button" id="installCopy"
                   data-cmd="npx skills add rohitg00/ai-engineering-from-scratch"
-                  aria-label="Copy the install command">
+                  aria-label="Copiar el comando de instalación">
             <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
               <rect x="3.5" y="3.5" width="7" height="7"/>
               <path d="M8.5 3.5v-2h-7v7h2"/>
             </svg>
-            <span id="installCopyLabel" role="status" aria-live="polite">copy</span>
+            <span id="installCopyLabel" role="status" aria-live="polite">copiar</span>
           </button>
         </div>
         <pre id="installCmd">npx skills add rohitg00/ai-engineering-from-scratch
 <span class="cmd-prompt">&gt;</span> <span class="cmd-skill">Usa start-learning para empezar el curso.</span></pre>
-        <div class="masthead-install-agents" aria-label="Works with any coding agent">
+        <div class="masthead-install-agents" aria-label="Funciona con cualquier agente de programación">
           <span class="agent-chip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude</span>
           <span class="agent-chip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>Cursor</span>
           <span class="agent-chip"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>Codex</span>
-          <span class="agent-chip">+ any SKILL.md agent</span>
+          <span class="agent-chip">+ cualquier agente con SKILL.md</span>
         </div>
       </div>
       <p class="masthead-install-caption reveal" style="--stagger-delay: 160ms;">Tu agente se convierte en tu tutor: cuestionario de nivelación, ruta personalizada y lecciones enseñadas de forma interactiva en tu terminal. <a href="skills.html">Cómo funciona <span aria-hidden="true">→</span></a></p>
     </section>
 
-    <section class="learners-strip" aria-label="Where readers learn and where the course is discussed">
+    <section class="learners-strip" aria-label="Dónde leen y dónde se discute el curso">
       <div class="learners-eyebrow">Leído por ingenieros y estudiantes de</div>
       <div class="marquee" data-marquee>
         <div class="marquee-track">
@@ -2254,37 +2258,37 @@
       <div class="agent-tutor-head">
         <div>
         <p class="agent-tutor-eyebrow">Tu agente es el tutor</p>
-        <h2 class="agent-tutor-title" id="agentTutorTitle">No navegas este curso: tu agente lo enseña.</h2>
+        <h2 class="agent-tutor-title" id="agentTutorTitle">Tu agente te guía por el curso.</h2>
         </div>
-        <p class="agent-tutor-lede">La mayoría de los cursos te dejan abrirte camino solo. Este trae su propio tutor. Instala las skills del curso en el agente de programación que ya usas, y ese agente te ubica, escribe tu plan de estudio y enseña cada lección en tu terminal. No necesitas entender todo el currículo para empezar.</p>
+        <p class="agent-tutor-lede">Instala las habilidades del curso en tu agente de programación. El agente evalúa tu nivel, prepara tu plan de estudio y te enseña cada lección en la terminal. No necesitas conocer todo el temario para empezar.</p>
       </div>
       <ol class="tutor-steps">
         <li class="tutor-step">
           <span class="tutor-step-num">01</span>
           <code class="tutor-step-cmd">npx skills add rohitg00/ai-engineering-from-scratch</code>
-          <h3 class="tutor-step-title">Instala las skills</h3>
+          <h3 class="tutor-step-title">Instala las habilidades</h3>
           <p class="tutor-step-text">Sin clonar nada. Funciona en Claude Code, Codex, Cursor y cualquier agente que lea SKILL.md.</p>
         </li>
         <li class="tutor-step">
           <span class="tutor-step-num">02</span>
           <code class="tutor-step-cmd">/find-your-level</code>
           <h3 class="tutor-step-title">Encuentra tu nivel</h3>
-          <p class="tutor-step-text">Diez preguntas. Tu agente mapea lo que ya sabes a una fase de partida, marca lo que puedes saltar y estima las horas.</p>
+          <p class="tutor-step-text">Responde diez preguntas. Según lo que ya sabes, tu agente te indica por qué fase empezar, qué lecciones puedes saltarte y cuánto tiempo necesitarás.</p>
         </li>
         <li class="tutor-step">
           <span class="tutor-step-num">03</span>
           <code class="tutor-step-cmd">/start-learning</code>
           <h3 class="tutor-step-title">Obtén tu plan</h3>
-          <p class="tutor-step-text">Tu agente guarda tu objetivo y tu nivel en LEARNING.md, un plan de estudio que vive junto a tu código.</p>
+          <p class="tutor-step-text">Tu agente guarda el plan de estudio, tu objetivo y tu nivel en el archivo LEARNING.md, junto a tu código.</p>
         </li>
         <li class="tutor-step">
           <span class="tutor-step-num">04</span>
           <code class="tutor-step-cmd">/learn</code>
-          <h3 class="tutor-step-title">Aprende cada sesión</h3>
-          <p class="tutor-step-text">Un calentamiento de la lección anterior, la siguiente lección sección a sección en tu terminal, un quiz y tu progreso registrado.</p>
+          <h3 class="tutor-step-title">Avanza en cada sesión</h3>
+          <p class="tutor-step-text">Repasa la lección anterior y estudia la siguiente sección por sección en la terminal. Al final, responde un cuestionario y el agente registrará tu progreso.</p>
         </li>
       </ol>
-      <p class="agent-tutor-foot">¿Atascado con un tema o un bug? <code>/course-guide</code> te lleva a la lección exacta. Los comandos se muestran para Claude Code. In Codex, type the skill name. In other agents, ask to use the skill by name. <a href="skills.html">Ver todas las skills <span aria-hidden="true">→</span></a></p>
+      <p class="agent-tutor-foot">¿Tienes dudas sobre un tema o no consigues resolver un error? <code>/course-guide</code> te lleva a la lección exacta. Los comandos se muestran para Claude Code. En Codex, escribe el nombre de la habilidad. En otros agentes, pide que la usen por su nombre. <a href="skills.html">Ver todas las habilidades <span aria-hidden="true">→</span></a></p>
     </section>
 
     <section class="toc container" id="contents">
@@ -2297,7 +2301,7 @@
       <h2 class="stat-block-title" id="lessonLoopTitle">Cómo funciona cada lección</h2>
       <div class="preface-body lesson-loop-intro">
         <p>La mayoría del material de IA enseña en piezas dispersas: un paper aquí, una publicación de fine-tuning allá, una demo llamativa de agentes en otro lado. Las piezas rara vez encajan. Publicas un chatbot pero no puedes explicar su curva de pérdida. Conectas una función a un agente pero no sabes decir qué hace la atención dentro del modelo que la llama.</p>
-        <p>Este currículo es la columna vertebral. <span id="prefacePhaseCount">Cada fase</span>, <span id="prefaceLessonCount">cada lección publicada</span>, cuatro lenguajes: Python, TypeScript, Rust, Julia. Del álgebra lineal a un extremo a los enjambres autónomos al otro. Cada algoritmo se construye primero desde la matemática cruda. Retropropagación. Tokenizador. Atención. Bucle de agente. Cuando llegue PyTorch, ya sabrás qué hace bajo el capó.</p>
+        <p><span id="prefacePhaseCount">Cada fase</span>, <span id="prefaceLessonCount">cada lección publicada</span> y cuatro lenguajes: Python, TypeScript, Rust y Julia. El recorrido va del álgebra lineal a los enjambres autónomos. A partir de los fundamentos matemáticos, implementarás la retropropagación, un tokenizador, el mecanismo de atención y el bucle de un agente. Cuando uses PyTorch, ya sabrás cómo funciona por dentro.</p>
       </div>
       <figure class="lesson-loop-art" style="--stagger-delay: 100ms;">
 <svg class="lesson-loop-figure lesson-loop-wide" xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="45 24 1200 290" aria-hidden="true" focusable="false">
@@ -2345,7 +2349,7 @@
 </svg>
 <svg class="lesson-loop-figure lesson-loop-narrow" xmlns="http://www.w3.org/2000/svg" width="580" height="1200" viewBox="35 30 580 1200" aria-hidden="true" focusable="false">
 <text style="fill:var(--blueprint)" x="40" y="52" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" letter-spacing="1.5">FIG_000.B  ·  UNA LECCIÓN, CUATRO PASOS</text>
-<text style="fill:var(--ink-soft)" x="40" y="82" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" letter-spacing="1.5">EXAMPLE  ·  PHASE 14 / LESSON 01</text>
+<text style="fill:var(--ink-soft)" x="40" y="82" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" letter-spacing="1.5">EJEMPLO  ·  FASE 14 / LECCIÓN 01</text>
 <line style="stroke:var(--blueprint)" x1="40" y1="102" x2="600" y2="102" stroke-width="0.8" stroke-opacity="0.4"/>
 <rect style="fill:var(--blueprint)" x="45" y="131" width="555" height="236" fill-opacity="0.18"/>
 <rect style="fill:var(--bg);stroke:var(--blueprint)" x="40" y="126" width="555" height="236" stroke-width="1.2"/>
@@ -2392,7 +2396,7 @@
           <li>Úsalo: las herramientas de producción. Donde los SDK de agentes ejecutan el mismo bucle.</li>
           <li>Publícalo: un artefacto que conservas. Una skill que tu agente de programación puede cargar.</li>
         </ol>
-        <figcaption>Escribe primero la versión pequeña y mira después dónde hacen lo mismo las herramientas de producción. El ejemplo es <a href="/lesson?path=phases/14-agent-engineering/01-the-agent-loop">The Agent Loop</a> en la fase 14.</figcaption>
+        <figcaption>Escribe primero la versión pequeña y mira después dónde hacen lo mismo las herramientas de producción. El ejemplo es <a href="/lesson?path=phases/14-agent-engineering/01-the-agent-loop">El bucle del agente</a> en la fase 14.</figcaption>
       </figure>
     </section>
 
@@ -2402,8 +2406,8 @@
         <div class="course-paths-header-copy">
           <p>La ingeniería de IA es más que código de modelos. Elige una de las cuatro rutas principales de aprendizaje y aprende del mismo origen, labs, tests y artefactos en el navegador o en GitHub.</p>
           <div class="course-paths-entry-links">
-            <a href="learning-paths.html">View Learning Paths</a>
-            <a href="learning-paths.html#career-routes">Browse career routes</a>
+            <a href="learning-paths.html">Ver rutas de aprendizaje</a>
+            <a href="learning-paths.html#career-routes">Explorar rutas profesionales</a>
           </div>
         </div>
       </header>
@@ -2414,7 +2418,7 @@
         </figcaption>
         <picture>
           <source media="(max-width: 600px)" srcset="assets/figures/006-ai-engineering-learning-paths-mobile.svg">
-          <img src="assets/figures/006-ai-engineering-learning-paths.svg" alt="AI Engineering connects building and deploying AI applications, software engineering fundamentals, agent-assisted engineering, and product judgment and delivery." loading="lazy">
+          <img src="assets/figures/006-ai-engineering-learning-paths.svg" alt="Ingeniería de IA desde cero conecta construir y desplegar aplicaciones de IA, los fundamentos de ingeniería de software, la ingeniería asistida por agentes y el criterio de producto y la entrega." loading="lazy">
         </picture>
         <a class="learning-paths-node learning-paths-node--applications" href="learning-paths.html#building-and-deploying" aria-label="Explora las competencias de Construcción y despliegue de aplicaciones de IA">
           <span class="learning-paths-node-label">Construcción y despliegue de aplicaciones de IA</span>
@@ -2425,8 +2429,8 @@
         <a class="learning-paths-node learning-paths-node--agents" href="learning-paths.html#coding-agents" aria-label="Explora las competencias de Ingeniería asistida por agentes">
           <span class="learning-paths-node-label">Ingeniería asistida por agentes</span>
         </a>
-        <a class="learning-paths-node learning-paths-node--shaping" href="learning-paths.html#shaping-the-build" aria-label="Explora las competencias de Criterio de producto y entrega">
-          <span class="learning-paths-node-label">Criterio de producto y entrega</span>
+        <a class="learning-paths-node learning-paths-node--shaping" href="learning-paths.html#shaping-the-build" aria-label="Explora las competencias de Juicio de producto y entrega">
+          <span class="learning-paths-node-label">Juicio de producto y entrega</span>
         </a>
       </figure>
     </section>
@@ -2437,36 +2441,36 @@
     <section class="agent-machine-feature" aria-labelledby="agentMachineTitle">
       <a class="agent-machine-link" href="inside-an-ai-agent.html">
         <div class="agent-machine-copy">
-          <div class="preface-eyebrow">FIG_AGT · Interactive simulation</div>
+          <div class="preface-eyebrow">FIG_AGT · Simulación interactiva</div>
           <h2 id="agentMachineTitle">Dentro de un agente de IA</h2>
           <p>Un agente de IA es más que una llamada a un LLM. Recorre una petición por una máquina en funcionamiento, desconecta la recuperación, las herramientas o el verificador, y mira qué falla.</p>
           <span class="agent-machine-cta">Rompe la máquina →</span>
         </div>
-        <img class="agent-machine-light" src="anatomy/inside-an-ai-agent-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="An isometric card-processing machine with a nameplate on each station: request, memory, retrieval, model, tools, verifier, output, trace and the runtime loop.">
+        <img class="agent-machine-light" src="anatomy/inside-an-ai-agent-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="Una máquina isométrica de procesamiento de tarjetas con una placa de nombre en cada estación: petición, memoria, recuperación, modelo, herramientas, verificador, salida, traza y el bucle del runtime.">
         <img class="agent-machine-dark" src="anatomy/inside-an-ai-agent-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt="">
       </a>
     </section>
     <section class="agent-machine-feature" aria-labelledby="decompilerMachineTitle">
       <a class="agent-machine-link" href="inside-a-decompiler.html">
         <div class="agent-machine-copy">
-          <div class="preface-eyebrow">FIG_DEC · Interactive simulation</div>
+          <div class="preface-eyebrow">FIG_DEC · Simulación interactiva</div>
           <h2 id="decompilerMachineTitle">Dentro de un descompilador</h2>
           <p>Un descompilador convierte bytes en código que puedes leer. Recorre una función pequeña por nueve estaciones, quita los símbolos o cambia el decodificador, y mira cómo el registro separa lo observado de lo inferido.</p>
           <span class="agent-machine-cta">Rompe la máquina →</span>
         </div>
-        <img class="agent-machine-light" src="anatomy/inside-a-decompiler-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="An isometric bench with a carriage on one rail and nine stations, each with a nameplate: header, sections, disassembly, CFG, lift, types, structure, pseudocode and ledger.">
+        <img class="agent-machine-light" src="anatomy/inside-a-decompiler-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="Una banca isométrica con un carro sobre un riel y nueve estaciones, cada una con su placa de nombre: cabecera, secciones, desensamblado, CFG, lift, tipos, estructuración, pseudocódigo y registro.">
         <img class="agent-machine-dark" src="anatomy/inside-a-decompiler-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt="">
       </a>
     </section>
     <section class="agent-machine-feature" aria-labelledby="gpuMachineTitle">
       <a class="agent-machine-link" href="inside-an-llm-serving-gpu.html">
         <div class="agent-machine-copy">
-          <div class="preface-eyebrow">FIG_GPU · Interactive simulation</div>
+          <div class="preface-eyebrow">FIG_GPU · Simulación interactiva</div>
           <h2 id="gpuMachineTitle">Dentro de una GPU que sirve un LLM</h2>
-          <p>La decodificación lee todos los pesos en cada token. Sigue una petición por una NVIDIA L4 o una GB10, llena el pool KV, cambia a FP8 y mira cómo el ancho de banda de memoria marca la velocidad con los números de las corridas de SGLang 101.</p>
+          <p>Al generar cada token, la GPU lee todos los pesos del modelo. Sigue una solicitud en una NVIDIA L4 o una GB10, llena la caché de claves y valores y cambia a FP8. Usa las mediciones de SGLang 101 para ver cómo el ancho de banda de la memoria limita la velocidad.</p>
           <span class="agent-machine-cta">Rompe la máquina →</span>
         </div>
-        <img class="agent-machine-light" src="anatomy/inside-an-llm-serving-gpu-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="An isometric NVIDIA L4 card on a host board: a host CPU, a PCIe riser, the GPU die with its SMs and L2 band, six GDDR6 packages with colored memory cells, and a see-through heatsink.">
+        <img class="agent-machine-light" src="anatomy/inside-an-llm-serving-gpu-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="Una tarjeta NVIDIA L4 isométrica sobre una placa de host: una CPU de host, un riser PCIe, el die de la GPU con sus SMs y la banda L2, seis paquetes GDDR6 con celdas de memoria de colores y un disipador traslúcido.">
         <img class="agent-machine-dark" src="anatomy/inside-an-llm-serving-gpu-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt="">
       </a>
     </section>
@@ -2485,7 +2489,7 @@
           <div class="modal-progress-bar" id="modalProgressBar" style="display:none;"><div class="modal-progress-bar-fill" id="modalProgressBarFill"></div></div>
           <label class="modal-search-wrap" id="modalSearchWrap" for="modalSearch">
             <span class="modal-search-label">Busca lecciones</span>
-            <input type="search" class="modal-search" id="modalSearch" placeholder="Search by lesson name" autocomplete="off" spellcheck="false">
+            <input type="search" class="modal-search" id="modalSearch" placeholder="Buscar por nombre de lección" autocomplete="off" spellcheck="false">
           </label>
         </div>
         <div class="modal-lessons" id="modalLessons"></div>
@@ -2499,9 +2503,9 @@
 
     <section class="books container" id="books">
       <div class="toc-title">La edición en libro · seis volúmenes</div>
-      <div class="toc-subtitle" style="--stagger-delay: 80ms;">El curso, compilado. EPUB y PDF construidos desde las mismas lecciones y adjuntos a cada release de GitHub. El sitio sigue vivo. Cada capítulo enlaza aquí para las figuras animadas, los quizzes y el código.</div>
+      <div class="toc-subtitle" style="--stagger-delay: 80ms;">Cada versión publicada en GitHub incluye el curso en EPUB y PDF. Los libros se generan a partir de las mismas lecciones. Cada capítulo enlaza con las figuras animadas, los cuestionarios y el código del sitio.</div>
       <div class="books-grid" id="booksGrid"></div>
-      <div class="books-note">Los enlaces apuntan al <a href="https://github.com/rohitg00/ai-engineering-from-scratch/releases" target="_blank" rel="noopener">release de GitHub</a> más nuevo · reconstruido por CI a partir de las lecciones en cada release · <a href="https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/book/README.md" target="_blank" rel="noopener">cómo se hace</a></div>
+      <div class="books-note">Los enlaces apuntan a la <a href="https://github.com/rohitg00/ai-engineering-from-scratch/releases" target="_blank" rel="noopener">última versión en GitHub</a> · La integración continua regenera los libros con cada publicación · <a href="https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/book/README.md" target="_blank" rel="noopener">cómo se hace</a></div>
     </section>
 
     <section class="certification-spotlight container" id="certifications" aria-labelledby="certification-spotlight-title">
@@ -2521,7 +2525,7 @@
           <span class="certification-eyebrow">Preparación de certificaciones independiente</span>
           <h2 id="certification-spotlight-title">Prepárate construyendo los sistemas reales</h2>
           <p class="certification-intro">Rutas de certificación de Claude y Model Context Protocol Associate (MCPA) enseñadas igual que el curso: paso a paso, con labs interactivos, artefactos prácticos y un tutor de IA que funciona desde el repositorio de GitHub.</p>
-          <div class="certification-proof" aria-label="Certification curriculum coverage">
+          <div class="certification-proof" aria-label="Cobertura del currículo de certificación">
             <span><strong data-cert-stat="tracks">5</strong> rutas</span>
             <span><strong data-cert-stat="lessons">67</strong> lecciones de certificación</span>
             <span><strong data-cert-stat="questions">505</strong> preguntas de práctica originales</span>
@@ -2573,12 +2577,12 @@
           <p>Todo el currículo está en GitHub. Clónalo, haz fork, aprende a tu ritmo. Sin muro de pago ni cuenta. Cada lección tiene código ejecutable en Python, TypeScript, Rust o Julia, según lo que mejor encaje con el concepto.</p>
           <div class="colophon-cmd">
             <code id="cloneCmd">git clone https://github.com/rohitg00/ai-engineering-from-scratch.git</code>
-            <button class="copy-chip" id="copyBtn" aria-label="Copy command" type="button">
+            <button class="copy-chip" id="copyBtn" aria-label="Copiar comando" type="button">
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
                 <rect x="3.5" y="3.5" width="7" height="7"/>
                 <path d="M8.5 3.5v-2h-7v7h2"/>
               </svg>
-              <span id="copyBtnLabel" role="status" aria-live="polite">copy</span>
+              <span id="copyBtnLabel" role="status" aria-live="polite">copiar</span>
             </button>
           </div>
         </div>

@@ -4,6 +4,6 @@ lines: 325-327
 lang: text
 note: Lee la tasa completada con 4, 8 y 16 ofrecidas, luego el clock y la fracción térmica.
 ---
-**We measured** a different shape on the smaller card. Both servers met the target for every request up to 1 per second. BF16 held 0.88 within the target at 2 offered and none from 4. FP8 held 3.18 within the target at 4 offered, three times the best BF16 point. The FP8 server also had a pool of 142,369 tokens against 24,094 for BF16. From 4 offered, the BF16 pool was the limit.
+**Medimos** una forma distinta en la tarjeta más pequeña. Ambos servidores cumplieron la meta para cada petición hasta 1 por segundo. BF16 sostuvo 0.88 dentro de la meta con 2 ofrecidas y ninguna desde 4. FP8 sostuvo 3.18 dentro de la meta con 4 ofrecidas, tres veces el mejor punto de BF16. El servidor FP8 también tenía un pool de 142,369 tokens contra 24,094 para BF16. Desde 4 ofrecidas, el pool BF16 era el límite.
 
-Past its peak, BF16 completed fewer requests as we offered more: 2.01 per second at 4 offered, 1.91 at 8, and 1.62 at 16. The telemetry shows why. The median SM clock fell from 1,320 MHz at 4 offered to 465 MHz at 16. At 16, 70 percent of the samples showed thermal slowdown. On our passively cooled L4, overload cost throughput as well as latency.
+Pasado su pico, BF16 completó menos peticiones conforme ofrecíamos más: 2.01 por segundo con 4, 1.91 con 8, y 1.62 con 16. La telemetría muestra por qué. El reloj SM mediano cayó de 1,320 MHz con 4 ofrecidas a 465 MHz con 16. Con 16, el 70 por ciento de las muestras mostró ralentización térmica. En nuestra L4 con enfriamiento pasivo, la sobrecarga costó rendimiento además de latencia.

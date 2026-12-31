@@ -1,1 +1,1 @@
-Implement stage 3: Suspend, resume and bound retries. Keep earlier behavior passing.
+Implementa la etapa 3: Suspende, reanuda y acota reintentos. Mantén pasando el comportamiento anterior.

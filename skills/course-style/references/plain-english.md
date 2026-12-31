@@ -1,47 +1,47 @@
-# Plain technical English
+# Inglés técnico llano
 
-Course prose follows a short set of rules taken from Simplified Technical English. Each rule is a test that a reviewer or a script can run on the text. The manual audit and the skill file test apply the same rules.
+La prosa del curso sigue un conjunto corto de reglas tomadas del inglés técnico simplificado (Simplified Technical English). Cada regla es un test que un revisor o un script puede ejecutar sobre el texto. La auditoría de manuales y el test del archivo de habilidades aplican las mismas reglas.
 
-## What the rules cover
+## Qué cubren las reglas
 
-The rules apply to every prose line: paragraphs, list items, headings, table cells, captions, figure titles, figure descriptions, and text inside figures.
+Las reglas se aplican a toda línea de prosa: párrafos, elementos de lista, encabezados, celdas de tabla, pies de figura, títulos de figura, descripciones de figura y texto dentro de figuras.
 
-These parts are exempt:
+Quedan exentos:
 
-- inline code spans and fenced code blocks
-- quoted text in straight or curly double quotes
-- citations such as `{{spec §4.1}}`
+- los tramos de código en línea y los bloques de código cercados
+- el texto entre comillas dobles rectas o tipográficas
+- las citas como `{{spec §4.1}}`
 
-## Limits
+## Límites
 
-| Unit | Limit |
+| Unidad | Límite |
 |---|---|
-| sentence | at most 25 words |
-| instruction, takeaway, or step | at most 20 words, imperative mood |
-| thesis | one sentence, at most 30 words |
-| figure claim | one sentence, at most 28 words, ends with a period |
-| paragraph | one topic, at most six sentences |
+| frase | 25 palabras como máximo |
+| instrucción, conclusión o paso | 20 palabras como máximo, en imperativo |
+| tesis | una frase, 30 palabras como máximo |
+| afirmación de figura | una frase, 28 palabras como máximo, termina en punto |
+| párrafo | un tema, seis frases como máximo |
 
-A word is any run of letters, digits, and the characters `$ % . ' / -`. The splitter does not end a sentence after `e.g.`, `i.e.`, `vs.`, `etc.`, `approx.`, `Fig.`, `No.`, `U.S.`, `Inc.`, `Dr.`, `Mr.`, `Ms.`, or `p.`.
+Una palabra es cualquier secuencia de letras, dígitos y los caracteres `$ % . ' / -`. El divisor no termina una frase después de `e.g.`, `i.e.`, `vs.`, `etc.`, `approx.`, `Fig.`, `No.`, `U.S.`, `Inc.`, `Dr.`, `Mr.`, `Ms.` ni `p.`.
 
-## Punctuation and grammar
+## Puntuación y gramática
 
-1. Use no em dash and no en dash. Use a colon, a comma, or a period.
-2. Use no semicolon. Split the sentence.
-3. Use no contractions. Write "do not", "it is", "you are".
-4. Never write "may". Write "can", or state the condition.
-5. Write instructions in the imperative: "Run the audit", not a description of a person who runs it.
-6. Prefer the active voice and the simple present tense.
-7. Use one word for one meaning. Define a term once and use it the same way everywhere.
-8. Write to one reader in the second person.
+1. No uses raya ni semirraya. Usa dos puntos, una coma o un punto.
+2. No uses punto y coma. Divide la frase.
+3. No uses contracciones. Escribe «do not», «it is», «you are».
+4. En inglés, evita `may`. Usa `can` o indica la condición.
+5. Escribe las instrucciones en imperativo: «Run the audit», no la descripción de una persona que lo ejecuta.
+6. Prefiere la voz activa y el presente simple.
+7. Una palabra para un significado. Define un término una vez y úsalo igual en todas partes.
+8. Escríbele a un solo lector en segunda persona.
 
-## Banned words
+## Palabras prohibidas
 
-Each row lists the banned forms and the plain word to use. The forms are in code spans, so this file passes its own check.
+Cada fila lista las formas prohibidas y la palabra llana que las sustituye. Las formas van en tramos de código, así este archivo pasa su propia comprobación.
 
-### Figurative words
+### Palabras figuradas
 
-| Banned | Use instead |
+| Prohibida | Usa en su lugar |
 |---|---|
 | `wire`, `wires`, `wired`, `wiring` | the request, the response, the stream, the network, connect |
 | `stick`, `sticks`, `sticky`, `sticking`, `stuck` | stay, remain, keep |
@@ -58,9 +58,9 @@ Each row lists the banned forms and the plain word to use. The forms are in code
 | `sweet spot` | the best value, the range |
 | `deep dive`, `deep-dive` | a detailed look |
 
-### Verb phrases
+### Frases verbales
 
-| Banned | Use instead |
+| Prohibida | Usa en su lugar |
 |---|---|
 | `boil down`, `boils down` | reduce to, is |
 | `spin up`, `spins up`, `spinning up`, `spun up` | start, create |
@@ -68,12 +68,12 @@ Each row lists the banned forms and the plain word to use. The forms are in code
 | `bake in`, `baked in`, `baked` | include, build in |
 | `fall back`, `falls back`, `falling back`, `fallback`, `fallbacks` | use instead, the default, the second choice |
 
-### Nouns used as verbs
+### Sustantivos usados como verbos
 
-| Banned | Use instead |
+| Prohibida | Usa en su lugar |
 |---|---|
 | `gate`, `gates`, `gated`, `gating` | allow, block, require, check |
-| `surface`, `surfaces`, `surfaced`, `surfacing` | show, return, report. As a noun, write "panel" or "area" |
+| `surface`, `surfaces`, `surfaced`, `surfacing` | show, return, report. Como sustantivo, escribe «panel» o «area» |
 | `fronts`, `fronted`, `fronting` | put before, serve |
 | `land`, `lands`, `landed`, `landing` | arrive, merge, appear |
 | `ship`, `ships`, `shipped`, `shipping` | release, publish, include |
@@ -84,9 +84,9 @@ Each row lists the banned forms and the plain word to use. The forms are in code
 | `bare` | plain |
 | `hand off`, `hands off`, `handed off`, `hand over`, `hand to`, `handoff`, `handoffs` | send, give, pass |
 
-### Stock AI words
+### Palabras de relleno de la IA
 
-| Banned | Use instead |
+| Prohibida | Usa en su lugar |
 |---|---|
 | `delve`, `delves`, `delving` | look at, read |
 | `robust`, `robustly`, `robustness` | reliable, tested, strong |
@@ -116,30 +116,30 @@ Each row lists the banned forms and the plain word to use. The forms are in code
 | `valuable` | useful, or say what it gives |
 | `journey` | the path, the steps |
 | `unlock`, `unlocks`, `unlocked`, `unlocking` | allow, make possible |
-| `supercharge` and its forms | delete it |
+| `supercharge` y sus formas | delete it |
 
-### Tells
+### Señales
 
-The audit also flags these patterns in a sentence:
+La auditoría también marca estos patrones dentro de una frase:
 
-| Pattern | Example to avoid |
+| Patrón | Ejemplo que evitar |
 |---|---|
-| "not X but Y" | `not just a cache but a store` |
-| intensifiers | `crucially`, `importantly`, `notably`, `ultimately`, `essentially`, `fundamentally` |
-| inflation | `game-changing`, `paradigm`, `pivotal`, `groundbreaking`, `revolutionary`, `unprecedented`, `cutting-edge` |
-| avoiding "is" or "has" | `serves as`, `stands as`, `acts as a testament`, `underscores`, `highlights the` |
-| staged run-up | `here is the thing`, `here is why`, `here is what` |
+| «not X but Y» | `not just a cache but a store` |
+| intensificadores | `crucially`, `importantly`, `notably`, `ultimately`, `essentially`, `fundamentally` |
+| inflación | `game-changing`, `paradigm`, `pivotal`, `groundbreaking`, `revolutionary`, `unprecedented`, `cutting-edge` |
+| evitar «is» o «has» | `serves as`, `stands as`, `acts as a testament`, `underscores`, `highlights the` |
+| preámbulo escenificado | `here is the thing`, `here is why`, `here is what` |
 
-## Tone
+## Tono
 
-- Write direct prose. Cut filler words and openers.
-- Write no marketing claims and no superlatives.
-- Use no emojis in headings or prose.
-- Name the real system: the actual field, method, file, or number.
+- Escribe prosa directa. Quita las palabras de relleno y los preámbulos.
+- No escribas afirmaciones de marketing ni superlativos.
+- No uses emojis en encabezados ni en prosa.
+- Nombra el sistema real: el campo, el método, el archivo o el número concretos.
 
-## Checker
+## Verificador
 
-Run this script on any Markdown file. It strips code spans, fenced code, and quotes, and then reports each hit with its line number. It reports zero lines when the file passes.
+Ejecuta este script sobre cualquier archivo Markdown. Quita los tramos de código, los bloques cercados y las comillas, y después informa de cada coincidencia con su número de línea. Informa de cero líneas cuando el archivo pasa.
 
 ```javascript
 #!/usr/bin/env node
@@ -175,4 +175,4 @@ text.split('\n').forEach((raw, i) => {
 });
 ```
 
-The script checks the 25-word limit only. Count instruction and paragraph limits by hand, or extend the script for your file type.
+El script comprueba solo el límite de 25 palabras. Cuenta a mano los límites de instrucción y de párrafo, o amplía el script para tu tipo de archivo.

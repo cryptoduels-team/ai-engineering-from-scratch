@@ -28,7 +28,7 @@ def save_state(path, state):
 
 ## Respuesta corta
 
-Dos fallas. Un crash en medio de la escritura deja un archivo truncado que la siguiente sesión carga como estado corrupto, y el except silencioso lo esconde, así que el agente reanuda contra basura sin señal. El writer de la lección crea un archivo temp en el mismo directorio, escribe, sincroniza al disco y renombra sobre el target, para que el archivo en disco sea o la versión vieja o la nueva. Alrededor suyo pertenecen una verificación de schema que rechaza un estado malo antes de que se escriba, un campo de versión con un path de migración, e idempotency keys para llamadas a tools que no son seguras de repetir.
+Dos fallas. Un crash en medio de la escritura deja un archivo truncado que la siguiente sesión carga como estado corrupto, y el except silencioso lo esconde, así que el agente reanuda contra basura sin señal. El writer de la lección crea un archivo temp en el mismo directorio, escribe, sincroniza al disco y renombra sobre el target, para que el archivo en disco sea o la versión vieja o la nueva. Alrededor suyo pertenecen una verificación de esquema que rechaza un estado malo antes de que se escriba, un campo de versión con un path de migración, e idempotency keys para llamadas a tools que no son seguras de repetir.
 
 ## Respuesta completa
 
@@ -47,11 +47,11 @@ Un lector ve el archivo viejo o el nuevo, nunca una mezcla.
 
 ### Schema primero
 
-El archivo de estado lleva un contrato: keys requeridas, un enum de valores de status permitidos, valores prohibidos como null para un array, un patrón para task ids, y un entero `schema_version`. El manager valida antes de escribir, así que una escritura mala es una escritura rechazada, y se niega a cargar un archivo en una versión que no puede migrar. Un script de migración se envía con cada bump de schema y corre idempotently al arranque.
+El archivo de estado lleva un contrato: keys requeridas, un enum de valores de status permitidos, valores prohibidos como null para un array, un patrón para task ids, y un entero `schema_version`. El manager valida antes de escribir, así que una escritura mala es una escritura rechazada, y se niega a cargar un archivo en una versión que no puede migrar. Un script de migración se envía con cada bump de esquema y corre idempotently al arranque.
 
 ### Alrededor de la escritura
 
-- **Idempotency keys.** Si un crash aterriza entre una llamada a tool y su checkpoint, la recuperación reintenta la llamada. Bien para un read; peligroso para un email o un insert de database. Loguea un registro de started con el call id antes de la ejecución y un registro de completed con el resultado después de ella. En un retry, una llamada con un registro completed se salta y se usa su resultado almacenado. Una llamada con solo un registro started puede o no haber corrido, así que reconcíliala primero, por ejemplo preguntando al sistema target si esa idempotency key fue aplicada, antes de repetirla o saltarla.
+- **Idempotency keys.** Si un crash aterriza entre una llamada a tool y su checkpoint, la recuperación reintenta la llamada. Bien para un read; peligroso para un email o un insert de database. Registra un registro de started con el call id antes de la ejecución y un registro de completed con el resultado después de ella. En un reintento, una llamada con un registro completed se salta y se usa su resultado almacenado. Una llamada con solo un registro started puede o no haber corrido, así que reconcíliala primero, por ejemplo preguntando al sistema target si esa idempotency key fue aplicada, antes de repetirla o saltarla.
 - **Estado pequeño, artifacts separados.** Transcripts, archivos generados y datasets viven en sus propios archivos o en object storage; el estado sostiene solo los paths.
 - **Event log más snapshot.** Añade cada mutación a un event log y toma un snapshot del estado en un schedule; la reanudación lee el snapshot y replayea los eventos posteriores, lo que también te deja replayar decisiones del agente al debuguear.
 
@@ -62,7 +62,7 @@ El task id activo, los archivos tocados esta sesión, las suposiciones hechas, l
 ## Preguntas de seguimiento
 
 - **Nivel 3:** ¿Por qué el archivo temp vive en el mismo directorio que el target? Esperado: para que el paso final sea un rename en el mismo filesystem y se mantenga atómico; la receta de la lección es un archivo temp junto al target, escribir, sincronizar, reemplazar.
-- **Nivel 4:** Un agente crash-ea después de una llamada a tool y antes del checkpoint. ¿Qué sale mal en la recuperación, y qué lo arregla? Esperado: la llamada se reintenta, lo que es peligroso para un email o un insert; loguea un registro de started con el call id antes de la ejecución y un registro de completed con el resultado después; reusa el resultado de una llamada completed, y reconcilia una llamada que tiene solo un registro started antes de repetirla.
+- **Nivel 4:** Un agente falla después de invocar una herramienta, pero antes de guardar el punto de control. ¿Qué riesgo hay al reanudar la tarea y cómo lo evitas? Esperado: repetir la llamada puede duplicar un correo o una inserción. Antes de ejecutarla, registra el identificador de la llamada y el estado started. Al terminar, guarda el estado completed y el resultado. Si ya terminó, reutiliza el resultado. Si solo consta started, averigua qué ocurrió antes de repetirla.
 - **Nivel 4:** Dos agentes escriben el mismo archivo de estado dentro de 50 ms. ¿Qué salva el rename atómico, y qué no? Esperado: previene un archivo roto, así que cada lector ve una versión completa; no evita que la segunda escritura reemplace a la primera, lo que necesita coordinación entre los writers.
 - **Nivel 4:** ¿Qué pertenece al archivo de estado y qué no? Esperado: la tarea activa, los archivos tocados, las suposiciones, los blockers y la próxima acción; no transcripts, traces de razonamiento, completions ni model ids de proveedor, y los artifacts grandes solo por path.
 

@@ -2,10 +2,10 @@
 
 > Once lecciones de superficies del banco de trabajo no valen nada si no sobreviven al contacto con una base de código real. Esta lección ejecuta la misma tarea dos veces sobre una pequeña app de ejemplo: solo prompt frente a guiado por el banco de trabajo. Los números son los que argumentan.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fases 14 · 32 a 14 · 40
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fases 14 · 32 a 14 · 40
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -24,9 +24,9 @@ Esta lección incluye ese repositorio con aspecto real y ejecuta la misma tarea 
 
 ```mermaid
 flowchart TD
-  Task[Task: validate /signup and add tests] --> A[Prompt-only run]
-  Task --> B[Workbench-guided run]
-  A --> M[Measure: 5 outcomes]
+  Task[Tarea: valida /signup y añade pruebas] --> A[Ejecución solo con prompt]
+  Task --> B[Ejecución guiada por workbench]
+  A --> M[Medir: 5 resultados]
   B --> M
   M --> Report[before-after-report.md]
 ```

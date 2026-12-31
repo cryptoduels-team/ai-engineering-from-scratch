@@ -4,10 +4,10 @@ lines: 13-19
 lang: text
 note: Lee la columna de costo, luego los dos límites después de la tabla.
 ---
-| Where | How to select it | Cost |
+| Dónde | Cómo seleccionarlo | Costo |
 |---|---|---|
-| The training engines | the default | rollout production stops while the eval runs |
-| A dedicated fleet | `--eval-num-gpus N` | N GPUs of the job go to eval, and training never stops for it |
-| Your own service | `--eval-function-path` set to a checkpoint eval function | only the checkpoint export |
+| Los motores de entrenamiento | el valor por defecto | la producción de rollout se detiene mientras corre el eval |
+| Una flota dedicada | `--eval-num-gpus N` | N GPUs del trabajo van al eval, y el entrenamiento nunca se detiene por ello |
+| Tu propio servicio | `--eval-function-path` fijado a una función de eval de checkpoint | solo la exportación del checkpoint |
 
-You cannot select the fleet together with a checkpoint eval function for your own service. Rollout fault tolerance from [section 6.3](#s-survive-failures) also does not work with a fleet.
+No puedes seleccionar la flota junto con una función de eval de checkpoint para tu propio servicio. La tolerancia a fallas de rollout de [la sección 6.3](#s-survive-failures) tampoco funciona con una flota.

@@ -1,53 +1,63 @@
-# Architect Foundations Scenario Packet
+---
+description: "Plantilla de paquete de escenario de Architect Foundations: límite, orquestación, contratos de herramientas, fiabilidad, evaluación y economía."
+---
 
-Complete this packet for one original scenario, then write a delta for each of the other five public context categories. Replace bracketed prompts with evidence.
+# Paquete de escenario de Architect Foundations
 
-## 1. Scenario Boundary
+Completa este paquete para un escenario original. Después explica qué cambia en
+cada una de las otras cinco categorías de contexto de la guía pública. Sustituye
+las indicaciones entre corchetes por evidencia.
+
+## 1. Límite del escenario
 
 ```text
-Scenario ID:
-Public context category:
-Decision supported:
-Users and affected people:
-Allowed actions:
-Prohibited actions:
-Input sources and sensitivity:
-Latency and volume:
-Failure consequence:
-Human decision authority:
+Identificador del escenario:
+Categoría de contexto de la guía pública:
+Decisión que se busca fundamentar:
+Usuarios y personas afectadas:
+Acciones permitidas:
+Acciones prohibidas:
+Fuentes de entrada y sensibilidad de los datos:
+Latencia y volumen:
+Consecuencias de un fallo:
+Persona con autoridad para decidir:
 ```
 
-## 2. Agentic Architecture and Orchestration
+## 2. Arquitectura agéntica y orquestación
 
-### Dependency graph
+### Grafo de dependencias
 
 ```mermaid
 flowchart LR
-    A["Intake"] --> B["Bounded analysis"]
-    B --> C["Validated candidate"]
-    C --> D["Independent review"]
-    D --> E["Human decision"]
+    A["Recepción"] --> B["Análisis acotado"]
+    B --> C["Propuesta validada"]
+    C --> D["Revisión independiente"]
+    D --> E["Decisión humana"]
 ```
 
-| Task ID | Reason for separate context | Prerequisites | Allowed tools | Complete | Partial | Blocked |
+| ID de tarea | Motivo para separar el contexto | Prerrequisitos | Herramientas permitidas | Completa | Parcial | Bloqueada |
 |---|---|---|---|---|---|---|
-| [task] | [isolation, specialization, parallelism, or review] | [IDs] | [names] | [gate] | [named gaps] | [required state] |
+| [tarea] | [aislamiento, especialización, paralelismo o revisión] | [identificadores] | [nombres] | [criterio de aceptación] | [carencias concretas] | [estado necesario] |
 
 ```text
-Deterministic prerequisites:
-Adaptive decisions:
-Parallelism limit:
-Merge identity and conflict rules:
-Resume, fork, and compaction policy:
+Prerrequisitos deterministas:
+Decisiones adaptativas:
+Límite de paralelismo:
+Reglas para identificar resultados y resolver conflictos al combinarlos:
+Política de reanudación, bifurcación y compactación:
 ```
 
-## 3. Tool and MCP Contracts
+## 3. Contratos de herramientas y MCP
 
-| Tool or primitive | Use | Do not use | Closed input schema | Result and error | Auth scope | Side effect |
+| Herramienta o primitiva | Cuándo usarla | Cuándo evitarla | Esquema de entrada cerrado | Resultado y error | Alcance de la autorización | Efecto secundario |
 |---|---|---|---|---|---|---|
-| [name] | [positive rule] | [negative rule] | [object schema] | [complete, partial, blocked] | [scope] | [none or bounded write] |
+| [nombre] | [regla de uso] | [regla de exclusión] | [esquema del objeto] | [complete, partial, blocked] | [alcance] | [ninguno o escritura acotada] |
 
-Transcribe each input boundary into the validator packet as `input_schema`. It must name every property type, require only declared properties, and set `additionalProperties` to `false`. A no-argument tool still uses a closed object schema with empty `properties` and `required` arrays.
+Registra el esquema de entrada de cada herramienta en el paquete del validador como
+`input_schema`. Indica el tipo de cada propiedad, exige únicamente propiedades
+declaradas y establece `additionalProperties` en `false`. Incluso una herramienta
+sin argumentos usa un esquema de objeto cerrado, con un objeto vacío en
+`properties` y una lista vacía en `required`.
 
 ```json
 {
@@ -61,146 +71,146 @@ Transcribe each input boundary into the validator packet as `input_schema`. It m
 ```
 
 ```text
-MCP server scope:
-Resources:
-Tools:
+Alcance del servidor MCP:
+Recursos:
+Herramientas:
 Prompts:
-Progressive discovery policy:
-Write authorization:
-Idempotency and reconciliation:
-Secret provisioning:
+Política de descubrimiento progresivo:
+Autorización de escritura:
+Idempotencia y conciliación:
+Provisión de secretos:
 ```
 
-## 4. Claude Code Configuration and Workflow
+## 4. Configuración y flujo de trabajo de Claude Code
 
 ```text
-Root project guidance:
-Imported guidance:
-Path-specific rules and tested globs:
-Skills:
-Commands:
-Agents and allowed tools:
-Hooks and enforced invariants:
-Plan or interview boundary:
-User-local configuration excluded from team policy:
+Instrucciones en la raíz del proyecto:
+Instrucciones importadas:
+Reglas específicas por ruta y patrones de archivo probados:
+Habilidades:
+Comandos:
+Agentes y herramientas permitidas:
+Hooks e invariantes que garantizan:
+Límite entre planificación y entrevista:
+Configuración local del usuario excluida de la política del equipo:
 ```
 
-### Headless CI
+### Integración continua sin interfaz interactiva
 
-- [ ] Starts from a clean commit and declared inputs.
-- [ ] Uses versioned project configuration.
-- [ ] Has bounded read-only review tools.
-- [ ] Emits structured findings with stable IDs.
-- [ ] Runs deterministic tests and policy gates separately.
-- [ ] Receives prior finding IDs for remediation review.
-- [ ] Records current model and runtime configuration.
+- [ ] Parte de un commit limpio y de entradas declaradas.
+- [ ] Usa configuración de proyecto versionada.
+- [ ] Tiene herramientas de revisión de solo lectura acotadas.
+- [ ] Emite hallazgos estructurados con IDs estables.
+- [ ] Ejecuta por separado las pruebas deterministas y los controles de políticas.
+- [ ] Recibe los identificadores de los hallazgos previos para verificar las correcciones.
+- [ ] Registra el modelo y la configuración del entorno de ejecución actuales.
 
-## 5. Prompt and Structured Output
+## 5. Prompt y salida estructurada
 
 ```text
-Evaluation criteria:
-Boundary examples:
-Prompt contract version:
-Schema version:
-Representation for unknown or unsupported values:
-Tool-choice policy:
-Syntax validator:
-Schema validator:
-Semantic validator:
-Provenance validator:
-Retry limit and feedback contract:
-Independent reviewer inputs and output:
-Batch or real-time decision:
+Criterios de evaluación:
+Ejemplos de casos límite:
+Versión del contrato del prompt:
+Versión del esquema:
+Representación de valores desconocidos o sin respaldo:
+Política de selección de herramientas:
+Validador de sintaxis:
+Validador del esquema:
+Validador semántico:
+Validador de procedencia:
+Límite de reintentos y contrato de retroalimentación:
+Entradas y salida de la revisión independiente:
+Decisión entre procesamiento por lotes y en tiempo real:
 ```
 
-## 6. Context Management and Reliability
+## 6. Gestión de contexto y fiabilidad
 
 ```text
-Critical fact placement:
-Context budget:
-Manifest location and schema:
-Scratchpad lifecycle:
-Subagent context boundaries:
-Compaction and resume packet:
-Tool-output trimming rules:
-Complete, partial, and blocked propagation:
-Provenance fields:
-Source conflict and date rules:
-Content-type extraction and rendering checks:
-Confidence evidence classes:
-Human review strata and random sample:
-Escalation owners:
+Ubicación de los datos críticos:
+Presupuesto de contexto:
+Ubicación y esquema del manifiesto:
+Ciclo de vida de las notas de trabajo:
+Límites del contexto de los subagentes:
+Paquete de compactación y reanudación:
+Reglas para recortar las salidas de herramientas:
+Propagación de los estados complete, partial y blocked:
+Campos de procedencia:
+Reglas sobre fechas y conflictos entre fuentes:
+Comprobaciones de extracción y presentación por tipo de contenido:
+Tipos de evidencia que respaldan el nivel de confianza:
+Estratos y muestra aleatoria para revisión humana:
+Responsables de atender los casos derivados:
 ```
 
-## 7. Failure Fixtures
+## 7. Casos de prueba de fallos
 
-| ID | Injected failure | Detection | Containment | Retry or escalation | Durable evidence | Owner |
+| ID | Fallo inducido | Detección | Contención | Reintento o derivación | Evidencia persistente | Responsable |
 |---|---|---|---|---|---|---|
-| [failure] | [condition] | [signal] | [safe stop] | [rule] | [artifact] | [role] |
+| [fallo] | [condición] | [señal] | [detención segura] | [regla] | [artefacto] | [rol] |
 
-Required coverage:
+Cobertura requerida:
 
-- [ ] Orchestration prerequisite, partial result, or stale resume.
-- [ ] Tool validation, authorization, conflict, timeout, or unknown side effect.
-- [ ] Claude Code rule scope, permission, hook, or clean-CI failure.
-- [ ] Schema-valid semantic or provenance failure.
-- [ ] Lost fact, conflicting source, content-type, or escalation failure.
+- [ ] Prerrequisito de orquestación, resultado parcial o reanudación obsoleta.
+- [ ] Error de validación de una herramienta, falta de autorización, conflicto, tiempo de espera agotado o efecto secundario desconocido.
+- [ ] Alcance de reglas de Claude Code, permiso, hook o fallo de CI limpio.
+- [ ] Fallo semántico o de procedencia con esquema válido.
+- [ ] Hecho perdido, fuente en conflicto, tipo de contenido o fallo de escalado.
 
-## 8. Architecture Decisions
+## 8. Decisiones de arquitectura
 
-Complete one record for each major choice.
+Completa un registro por cada elección importante.
 
 ```text
-Decision ID:
-Context and forces:
-Chosen option:
-Alternatives rejected:
-Tradeoff accepted:
-Evidence:
-Change trigger:
-Owner:
+ID de la decisión:
+Contexto y factores condicionantes:
+Opción elegida:
+Alternativas descartadas:
+Concesión aceptada:
+Evidencia:
+Condición para revisar la decisión:
+Responsable:
 ```
 
-## 9. Cross-Scenario Deltas
+## 9. Diferencias entre escenarios
 
-Repeat for all six contexts, including the primary scenario.
+Repite para los seis contextos, incluido el escenario principal.
 
 ```text
-Context category:
-Core invariants retained:
-New source or authority boundary:
-New tool or MCP requirement:
-New Claude Code configuration requirement:
-New output and validation requirement:
-New context and escalation risk:
-Control removed or added, with reason:
+Categoría de contexto:
+Invariantes principales que se mantienen:
+Nueva fuente o nuevo límite de autoridad:
+Nuevo requisito de herramientas o de MCP:
+Nuevo requisito de configuración de Claude Code:
+Nuevo requisito de salida y validación:
+Nuevo riesgo de contexto y de derivación:
+Control eliminado o añadido y justificación:
 ```
 
-## 10. Review and Handoff
+## 10. Revisión y traspaso
 
 ```text
-Decision owner:
-Implementation owner:
-Independent reviewer:
-Validator result:
-Finding IDs and dispositions:
-Evidence artifacts:
-Residual risks and owners:
-Fallback:
-Rollout boundary:
-Model, API, SDK, Claude Code, or MCP change triggers:
-Next verification date:
+Responsable de la decisión:
+Responsable de la implementación:
+Revisor independiente:
+Resultado de la validación:
+Identificadores de hallazgos y decisiones tomadas:
+Artefactos de evidencia:
+Riesgos residuales y responsables:
+Alternativa en caso de fallo:
+Alcance del despliegue:
+Cambios de modelo, API, SDK, Claude Code o MCP que exigen revisión:
+Fecha de la próxima verificación:
 ```
 
-Release recommendation:
+Recomendación de lanzamiento:
 
-- [ ] Blocked pending authority, policy, evidence, or architecture correction.
-- [ ] Ready for a shadow or read-only pilot.
-- [ ] Ready for bounded human-reviewed use.
-- [ ] Ready for specifically named low-consequence automation.
+- [ ] Bloqueado a la espera de autoridad, política, evidencia o corrección de arquitectura.
+- [ ] Listo para un piloto en paralelo sin efectos reales o de solo lectura.
+- [ ] Listo para uso acotado con revisión humana.
+- [ ] Listo para automatizar una tarea concreta de bajo riesgo.
 
-Rationale:
+Razonamiento:
 
 ```text
-[State which scenarios and failures were tested, which invariants passed, what remains uncertain, and who owns the decision.]
+[Indica qué escenarios y fallos se probaron, qué invariantes aprobaron, qué sigue incierto y quién es responsable de la decisión.]
 ```

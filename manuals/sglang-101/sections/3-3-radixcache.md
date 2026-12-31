@@ -1,23 +1,23 @@
 # RadixCache
 
-> RadixCache indexa cada run de tokens en caché en un árbol, así que una petición nueva reutiliza el prefijo más largo que coincide y hace prefill solo de los tokens que vienen después.
+> RadixCache indexa cada ejecución de tokens en caché en un árbol, y una petición nueva reutiliza el prefijo más largo que coincide y hace prefill del resto.
 
 Un producto de chat envía el mismo system prompt de 2,000 tokens con cada pregunta. Un servidor sin reutilización de prefijos computa esos 2,000 tokens para cada petición, y cada usuario espera de nuevo el mismo trabajo. En nuestro Mac, ese trabajo repetido hizo que un benchmark de prefijo compartido tomara 129.7 segundos. Con la radix cache encendida, el mismo benchmark tomó 48.8 segundos.
 
 Al terminar esta sección puedes explicar cómo el árbol encuentra un prefijo y por qué una petición en marcha conserva su prefijo. También puedes decir cómo el desalojo quita tokens de caché. Y puedes leer las líneas del log del scheduler que prueban un acierto.
 
-## The same workload with and without the tree
+## La misma carga de trabajo con y sin el árbol
 
-The capture kit runs SGLang's own shared-prefix benchmark twice. Four groups of 16 prompts share a 2,048-token system prompt per group, and each prompt adds a 128-token question. The second server starts with `--disable-radix-cache`.
+El kit de captura corre dos veces el benchmark de prefijo compartido propio de SGLang. Cuatro grupos de 16 prompts comparten un system prompt de 2,048 tokens por grupo, y cada prompt agrega una pregunta de 128 tokens. El segundo servidor inicia con `--disable-radix-cache`.
 
-| Result | Radix cache on | --disable-radix-cache |
+| Resultado | Radix cache encendida | --disable-radix-cache |
 |---|---|---|
-| Benchmark duration | 48.81 s | 129.68 s |
-| Median time to first token | 1,358 ms | 7,222 ms |
-| P99 time to first token | 3,277 ms | 13,548 ms |
-| Output tokens per second | 83.91 | 31.59 |
+| Duración del benchmark | 48.81 s | 129.68 s |
+| Mediana del tiempo hasta el primer token | 1,358 ms | 7,222 ms |
+| P99 del tiempo hasta el primer token | 3,277 ms | 13,548 ms |
+| Tokens de salida por segundo | 83.91 | 31.59 |
 
-We measured a 2.7 times shorter run and a 5.3 times shorter median wait for the first token. The scheduler log shows where the time went.
+Medimos una ejecución 2.7 veces más corto y una espera mediana del primer token 5.3 veces más corta. El log del scheduler muestra a dónde fue el tiempo.
 
 ```listing
 title: un lote de prefill con la radix cache
@@ -49,9 +49,9 @@ claim: La radix cache recortó el benchmark de prefijo compartido de 129.7 a 48.
 caption: Lee cada par de barras de izquierda a derecha. Ambos runs usaron los mismos 64 prompts en el mismo Mac. De capture/out/bench-shared-prefix.txt y capture/out/no-radix-cache-bench-shared-prefix.txt.
 ```
 
-## The same test on a 24 GB L4
+## La misma prueba en una L4 de 24 GB
 
-Un Mac hace lento cada prefill, así que repetimos la prueba en una NVIDIA L4 con `Qwen/Qwen3-8B`. Esta vez cambiamos la longitud del system prompt compartido de 0 a 4,096 tokens. Cada run tuvo cuatro grupos de 16 prompts, una pregunta de 128 tokens, 64 tokens de salida, y un tope de ocho peticiones concurrentes. Corrimos tres seeds por longitud.
+Un Mac hace lento cada prefill, así que repetimos la prueba en una NVIDIA L4 con `Qwen/Qwen3-8B`. Esta vez cambiamos la longitud del system prompt compartido de 0 a 4,096 tokens. Cada ejecución tuvo cuatro grupos de 16 prompts, una pregunta de 128 tokens, 64 tokens de salida, y un tope de ocho peticiones concurrentes. Corrimos tres seeds por longitud.
 
 ```listing
 title: prefill en la L4 con la radix cache
@@ -73,7 +73,7 @@ note: Dos líneas del run con un prompt compartido de 4,096 tokens. Los timestam
 … Prefill batch, #new-seq: 2, #new-token: 4096, #cached-token: 0, token usage: 0.74, #running-req: 2, #queue-req: 0, #pending-token: 1431, cuda graph: True, input throughput (token/s): 1634.70
 ```
 
-En este run la L4 hizo prefill de unos 1,600 tokens por segundo, en una tarjeta que estaba haciendo throttling. Cada lote de 4,096 tokens costó unos 2.5 segundos, y sin el árbol cada petición pagaba su prompt completo.
+En esta ejecución la L4 hizo prefill de unos 1,600 tokens por segundo, en una tarjeta que estaba haciendo throttling. Cada lote de 4,096 tokens costó unos 2.5 segundos, y sin el árbol cada petición pagaba su prompt completo.
 
 ```figure
 id: fig-3-3c
@@ -83,25 +83,25 @@ claim: Con un prompt compartido de 4,096 tokens en la L4, la radix cache recort�
 caption: TTFT mediano contra la longitud del prompt compartido, tres seeds por punto, en escala logarítmica. El verde es el valor por defecto y el rosa es --disable-radix-cache. De capture/gpu/summary/l4.json.
 ```
 
-| Shared prompt | Median TTFT, cache on | Median TTFT, cache off | Output tok/s, cache on | Output tok/s, cache off |
+| Prompt compartido | TTFT mediano, caché encendida | TTFT mediano, caché apagada | Salida tok/s, caché encendida | Salida tok/s, caché apagada |
 |---|---|---|---|---|
 | 0 | 349 ms | 379 ms | 113.56 | 113.33 |
 | 1,024 | 462 ms | 2,202 ms | 105.76 | 70.15 |
 | 4,096 | 479 ms | 14,706 ms | 88.87 | 20.80 |
 
-The median SM clock was 1,440 MHz with the cache and 930 MHz without it at 4,096 shared tokens. Every seed of the run without the cache stayed under our floor of 1,000 MHz.
+El reloj SM mediano fue de 1,440 MHz con la caché y de 930 MHz sin ella con 4,096 tokens compartidos. Cada seed de la ejecución sin la caché se quedó debajo de nuestro piso de 1,000 MHz.
 
-**We measured** a 30.7 times shorter median wait and 4.3 times the throughput at 4,096 shared tokens. Treat both factors as upper bounds. The run without the cache had a thermal throttle flag in 62 percent of its samples and a 35 percent lower clock. A cool card would shrink the factor, but a 35 percent clock gap cannot explain a factor of 30. With no shared prompt, the median TTFT differed by 8 percent, inside the seed spread, and the throughput was the same.
+**Medimos** una espera mediana 30.7 veces más corta y un rendimiento 4.3 veces mayor con 4,096 tokens compartidos. Toma ambos factores como límites superiores. La ejecución sin la caché tuvo una bandera de throttle térmico en el 62 por ciento de sus muestras. Su reloj fue un 35 por ciento más bajo. Una tarjeta fría reduciría el factor, pero una brecha de reloj del 35 por ciento no puede explicar un factor de 30. Sin prompt compartido, el TTFT mediano diferó en un 8 por ciento, dentro de la dispersión entre seeds, y el rendimiento fue el mismo.
 
 El mismo barrido en el GB10 con `Qwen/Qwen3-30B-A3B-Instruct-2507` dio un factor más pequeño. A 4,096 tokens compartidos, el TTFT mediano fue 589 ms con el árbol y 5,208 ms sin él, 8.8 veces. La tasa de salida fue 120.66 contra 49.73 tok/s. El servidor sin el árbol corrió un día después del otro. Corrió con un reloj mediano de 2,376 MHz, con una bandera de throttle en el 37 por ciento de sus muestras. El servidor con el árbol corrió a 2,496 MHz.
 
-Nuestra hipótesis para estas dos tarjetas es que el prefill era más barato en el GB10. Ese modelo activa unos 3 mil millones de parámetros por token, así que cada prompt repetido costaba menos de computar de nuevo. Quedan dos confusores: el run de la L4 con throttling sin la caché infla el factor de la L4, y el par del GB10 corrió en dos días con relojes distintos.
+Nuestra hipótesis para estas dos tarjetas es que el prefill era más barato en el GB10. Ese modelo activa unos 3 mil millones de parámetros por token, así que cada prompt repetido costaba menos de computar de nuevo. Quedan dos confusores. La ejecución de la L4 con throttling sin la caché infla el factor de la L4. El par del GB10 corrió en dos días con relojes distintos.
 
 ## El árbol
 
 **RadixCache:** un radix tree sobre secuencias de tokens, cuyos nodos guardan los índices de ranuras KV de los tokens en sus aristas. El diseño viene del paper de SGLang, que llama al mecanismo RadixAttention {{paper}}. Un radix tree guarda runs de tokens en sus aristas, así que un nodo puede contener un system prompt entero.
 
-**TreeNode:** un nodo del árbol. Guarda sus hijos, indexados por su primer token, y el run de tokens en su arista {{code}}. También guarda los índices de ranuras KV de esos tokens, un conteo de bloqueos, una hora de último acceso, y un conteo de aciertos.
+**TreeNode:** un nodo del árbol. Guarda sus hijos, indexados por su primer token, y la ejecución de tokens en su arista {{code}}. También guarda los índices de ranuras KV de esos tokens, un conteo de bloqueos, una hora de último acceso, y un conteo de aciertos.
 
 Cuatro operaciones hacen todo el trabajo.
 
@@ -139,17 +139,17 @@ El servidor sin caché imprimió las mismas tres líneas. `--disable-radix-cache
 
 ## Cómo usa el árbol el scheduler
 
-La `--schedule-policy` por defecto es `fcfs`, primero en llegar, primero en ser servido {{code}}. El orden de longest-prefix-match del paper, `lpm`, es una elección que tú haces. El código ordena por longitud de prefijo solo mientras esperen 128 peticiones o menos, porque coincidir cada petición en espera cuesta tiempo {{code}}. Por encima de eso, `lpm` usa el orden FCFS.
+La `--schedule-policy` por defecto es `fcfs`, primero en llegar, primero en ser servido {{code}}. El orden de longest-prefix-match del paper, `lpm`, es una elección que tú haces. El código ordena por longitud de prefijo solo mientras esperen 128 peticiones o menos, porque comparar cada petición en espera cuesta tiempo {{code}}. Por encima de eso, `lpm` usa el orden FCFS.
 
-El scheduler también evita un desperdicio dentro de una ronda. Cuando varias peticiones en espera comparten un prefijo que aún no está en caché, deja que una de ellas haga prefill de la parte compartida primero. Las otras la reutilizan en la siguiente ronda. [La sección 2.2](#s-the-scheduler-loop-and-schedule-policy) cubre las políticas completas.
+El scheduler también evita un desperdicio dentro de una ronda. Cuando varias peticiones en espera comparten un prefijo que aún no está en caché, deja que una haga prefill de la parte compartida primero. Las otras la reutilizan en la siguiente ronda. [La sección 2.2](#s-the-scheduler-loop-and-schedule-policy) cubre las políticas completas.
 
 ## Nuestra posición: deja la radix cache encendida
 
-En nuestros runs sin un prompt compartido, en la L4 y en el GB10, la caché no costó nada medible. No probamos su costo bajo desalojo pesado. Los tokens en caché viven en el mismo pool que las peticiones en marcha, y el desalojo los libera a demanda. Conocemos una razón para apagarla: probar si una respuesta incorrecta viene de KV reutilizado. Incluso así, prueba primero `--kv-canary log`, que comprueba las ranuras KV buscando corrupción mientras la caché sigue encendida {{code}}.
+En nuestras ejecuciones sin un prompt compartido, en la L4 y en el GB10, la caché no costó nada medible. No probamos su costo bajo desalojo pesado. Los tokens en caché viven en el mismo pool que las peticiones en marcha, y el desalojo los libera a demanda. Conocemos una razón para apagarla: probar si una respuesta incorrecta viene de KV reutilizado. Incluso así, prueba primero `--kv-canary log`, que comprueba las ranuras KV buscando corrupción mientras la caché sigue encendida {{code}}.
 
-Luego mide el hit rate junto con cada otra función que agregues. El issue #32459 es la advertencia {{issue #32459}}. Un equipo que retransmitió tráfico de agente multivuelta vio un hit rate de prompts profundos de 97 por ciento sin speculative decoding, y de 40 a 53 por ciento con EAGLE. El rendimiento de entrada cayó de 43,981 a 12,881 tokens por segundo, sin ningún error en los logs. La causa candidate era el KV extra que reserva el speculative decoding, que obligó al árbol a desalojar prompts en caché.
+Luego mide el hit rate junto con cada otra función que agregues. El issue #32459 es la advertencia {{issue #32459}}. Un equipo con tráfico de agente multivuelta vio un hit rate de prompts profundos de 97 por ciento sin speculative decoding. Con EAGLE fue de 40 a 53 por ciento. El rendimiento de entrada cayó de 43,981 a 12,881 tokens por segundo, sin ningún error en los logs. La causa candidate era el KV extra que reserva el speculative decoding, que obligó al árbol a desalojar prompts en caché.
 
-Los reportes de campo ponen el folclore en proporción. vLLM también reutiliza prefijos, así que las comparaciones de motores miden dos cachés una contra otra. Una prueba independiente de 16 modelos en una A10G encontró a SGLang adelante en prefijos repetidos {{field Varad More 2026-04}}. La ganancia fue de 20 a 40 ms de tiempo hasta el primer token en modelos de 7B a 9B. Una prueba de RunPod de un modelo 70B con un contexto de 7,000 tokens en caché midió 35.0 contra 32.8 tokens por segundo por stream {{field RunPod 2025-06}}. El paper de SGLang reporta hasta 6.4 veces más rendimiento {{paper}}, que es el mejor caso de los autores contra los sistemas de 2024.
+Los reportes de campo ponen el folclore en proporción. vLLM reutiliza prefijos, así que comparar motores mide dos cachés una contra otra. Una prueba independiente de 16 modelos en una A10G encontró a SGLang adelante en prefijos repetidos {{field Varad More 2026-04}}. La ganancia fue de 20 a 40 ms de tiempo hasta el primer token en modelos de 7B a 9B. Una prueba de RunPod de un modelo 70B con 7,000 tokens en caché midió 35.0 contra 32.8 tokens por segundo por stream {{field RunPod 2025-06}}. El paper de SGLang reporta hasta 6.4 veces más rendimiento {{paper}}, que es el mejor caso de los autores contra los sistemas de 2024.
 
 ```takeaways
 - Deja la radix cache encendida, y apágala solo para aislar un bug de KV.

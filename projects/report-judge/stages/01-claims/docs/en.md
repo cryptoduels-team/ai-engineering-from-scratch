@@ -1,27 +1,27 @@
-# Parse claims and citation references
+# Analiza afirmaciones y referencias de cita
 
-**Stage 1 of 4.** Python. Plan about 2 hours.
+**Etapa 1 de 4.** Python. Calcula unas 2 horas.
 
-A citation parser identifies references without deciding whether they are true. Deduplicate markers within each sentence, preserve the claim text, and ignore markdown headings. This deliberately narrow grammar handles one paragraph per line; it does not pretend to parse arbitrary markdown or abbreviations.
+Un analizador de citas identifica referencias sin decidir si son verdaderas. Deduplica los marcadores dentro de cada oración, conserva el texto de la afirmación e ignora los encabezados de Markdown. Esta gramática deliberadamente estrecha maneja un párrafo por línea; no pretende analizar Markdown ni abreviaturas arbitrarias.
 
 ```figure
 pj-report-judge-1
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def parse_claims(text):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://www.rfc-editor.org/rfc/rfc8259).
+Referencia principal: [Reference 1](https://www.rfc-editor.org/rfc/rfc8259).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Retrieval augmented generation](../../../../../phases/11-llm-engineering/06-rag/docs/en.md).
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/docs/en.md).
 
-Audit each factual sentence separately. Orchard has a sourced retry limit and an unrelated deployment claim; one valid marker must not make the whole paragraph pass.
+Audita cada oración fáctica por separado. Orchard tiene un límite de reintentos con fuente y una afirmación de despliegue sin relación; un marcador válido no debe hacer aprobar todo el párrafo.
 
 ```text
 Worker A invokes worker B [S1]. Retry limit is 99 [S2].
@@ -29,19 +29,19 @@ claim 1 -> cites [S1]
 claim 2 -> cites [S2]
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Extract markers before removing them from the claim text. Deduplicate repeated markers without discarding sentence identity.
+Extrae los marcadores antes de quitarlos del texto de la afirmación. Deduplica los marcadores repetidos sin descartar la identidad de la oración.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py report-judge --init learning-artifacts/report-judge
 python3 scripts/project_test.py report-judge --stage 1 --path learning-artifacts/report-judge
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What should happen when [S2] is absent from the evidence map?
+¿Qué debería ocurrir cuando [S2] está ausente del mapa de evidencia?

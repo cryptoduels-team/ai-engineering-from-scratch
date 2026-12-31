@@ -8,8 +8,8 @@ module.exports = (req, res, negotiated = false) => {
   const requested = String(req.url || '').split('?')[0];
   const type = representation(req.headers.accept);
   if ((!negotiated && (requested.startsWith('/api/') || req.query?.api === '1')) || !type) {
-    return problem(req, res, 404, 'resource_not_found', 'This endpoint does not exist.', 'Start at /docs, /openapi.json, or /api/v1/catalog.');
+    return problem(req, res, 404, 'resource_not_found', 'Este endpoint no existe.', 'Empieza en /docs, /openapi.json o /api/v1/catalog.');
   }
   if (type === 'text/html') return send(req, res, 404, type, fs.readFileSync(path.join(__dirname, '../site/404.html'), 'utf8'));
-  send(req, res, 404, type, '# Page not found\n\nThis path does not exist.\n\nTry the [curriculum index](/llms.txt), [sitemap](/sitemap.xml), [catalog](/catalog.html), or [API docs](/docs).\n');
+  send(req, res, 404, type, '# Página no encontrada\n\nEsta ruta no existe.\n\nPrueba con el [índice del currículo](/llms.txt), el [mapa del sitio](/sitemap.xml), el [catálogo](/catalog.html) o la [documentación de la API](/docs).\n');
 };

@@ -59,11 +59,11 @@
   // 01-managed-llm-platforms
   function platformLanes(host) {
     var s = svg(230);
-    s.appendChild(txt(40, 40, 'PTU reserved lane', '9', BP, 'start'));
+    s.appendChild(txt(40, 40, 'carril reservado de PTU', '9', BP, 'start'));
     s.appendChild(svgEl('rect', { x: 40, y: 50, width: 330, height: 34, rx: '4', fill: 'none', stroke: BP, 'stroke-width': '1.6' }));
     s.appendChild(rect(390, 44, 100, 46, BG, BP));
-    s.appendChild(txt(440, 63, 'dedicated', '9', BP));
-    s.appendChild(txt(440, 77, '~50 ms median', '8', MUTE));
+    s.appendChild(txt(440, 63, 'dedicado', '9', BP));
+    s.appendChild(txt(440, 77, '~50 ms de mediana', '8', MUTE));
     var i;
     for (i = 0; i < 4; i++) {
       var d = svgEl('circle', { cx: 0, cy: 0, r: 5, fill: BP, opacity: '0' });
@@ -71,11 +71,11 @@
       d.appendChild(anim('opacity', '1;1', '1.6s', { begin: (i * 0.4) + 's' }));
       s.appendChild(d);
     }
-    s.appendChild(txt(40, 128, 'on-demand shared lane', '9', WARN, 'start'));
+    s.appendChild(txt(40, 128, 'carril compartido bajo demanda', '9', WARN, 'start'));
     s.appendChild(svgEl('rect', { x: 40, y: 138, width: 330, height: 34, rx: '4', fill: 'none', stroke: WARN, 'stroke-width': '1.6' }));
     s.appendChild(rect(390, 132, 100, 46, BG, WARN));
-    s.appendChild(txt(440, 151, 'shared pool', '9', WARN));
-    s.appendChild(txt(440, 165, '~75 ms median', '8', MUTE));
+    s.appendChild(txt(440, 151, 'pool compartido', '9', WARN));
+    s.appendChild(txt(440, 165, '~75 ms de mediana', '8', MUTE));
     // shared lane: other tenants' grey traffic crowds the pipe, ours waits
     for (i = 0; i < 3; i++) {
       var o = svgEl('rect', { x: -5, y: -5, width: 10, height: 10, rx: '2', fill: MUTE, opacity: '0' });
@@ -90,11 +90,11 @@
       s.appendChild(m);
     }
     var q = entry(150, 155, '3.2s', '0.3s', 0.05, 0.2);
-    q.appendChild(txt(0, 31, 'queued behind neighbors', '8', MUTE));
+    q.appendChild(txt(0, 31, 'en cola detrás de los vecinos', '8', MUTE));
     s.appendChild(q);
-    s.appendChild(txt(260, 208, 'same model, different capacity contract: reserved beats shared by ~25 ms', '9', MUTE));
-    shell(host, 'PLATFORM LANES', 'reserved PTU capacity vs shared on-demand', s,
-      'The hyperscaler latency gap is a capacity story, not a model story. Azure PTUs reserve throughput, so requests ride a dedicated lane at ~50 ms median. Bedrock on-demand shares a pool with every other tenant, and the same-scale model reads ~75 ms because your tokens queue behind theirs. Pick the platform for its catalog and FinOps surface, then decide which workloads deserve the reserved lane.');
+    s.appendChild(txt(260, 208, 'mismo modelo, distinto contrato de capacidad: lo reservado gana a lo compartido por ~25 ms', '9', MUTE));
+    shell(host, 'CARRILES DE PLATAFORMA', 'capacidad PTU reservada vs compartido bajo demanda', s,
+      'La brecha de latencia entre hyperscalers es una historia de capacidad, no de modelo. Las PTU de Azure reservan throughput, así que las solicitudes viajan por un carril dedicado a ~50 ms de mediana. Bedrock bajo demanda comparte un pool con todos los demás tenants, y el modelo de la misma escala lee ~75 ms porque tus tokens hacen cola detrás de los suyos. Elige la plataforma por su catálogo y su superficie FinOps, y luego decide qué workloads merecen el carril reservado.');
   }
 
   // ── i4-otel-glue: gateway spans fan out through OTel to two backends ───────
@@ -103,18 +103,18 @@
     var s = svg(240);
     s.appendChild(rect(30, 96, 74, 44, BG, INK));
     s.appendChild(txt(67, 114, 'app', '10', INK));
-    s.appendChild(txt(67, 128, 'LLM calls', '8', MUTE));
+    s.appendChild(txt(67, 128, 'llamadas LLM', '8', MUTE));
     s.appendChild(rect(170, 96, 84, 44, BG, INKS));
     s.appendChild(txt(212, 114, 'gateway', '10', INKS));
     s.appendChild(txt(212, 128, 'Helicone', '8', MUTE));
     s.appendChild(rect(300, 96, 70, 44, SURF, BP));
     s.appendChild(txt(335, 114, 'OTel', '10', BP));
-    s.appendChild(txt(335, 128, 'collector', '8', MUTE));
+    s.appendChild(txt(335, 128, 'colector', '8', MUTE));
     s.appendChild(rect(410, 34, 96, 44, BG, BP));
-    s.appendChild(txt(458, 52, 'telemetry', '9', BP));
-    s.appendChild(txt(458, 66, 'traces + cost', '8', MUTE));
+    s.appendChild(txt(458, 52, 'telemetría', '9', BP));
+    s.appendChild(txt(458, 66, 'traces + costo', '8', MUTE));
     s.appendChild(rect(410, 158, 96, 44, BG, WARN));
-    s.appendChild(txt(458, 176, 'eval platform', '9', WARN));
+    s.appendChild(txt(458, 176, 'plataforma de eval', '9', WARN));
     s.appendChild(txt(458, 190, 'drift + RAG', '8', MUTE));
     s.appendChild(svgEl('path', { d: 'M104 118 L170 118', fill: 'none', stroke: SOFT, 'stroke-width': '1.2' }));
     s.appendChild(svgEl('path', { d: 'M254 118 L300 118', fill: 'none', stroke: SOFT, 'stroke-width': '1.2' }));
@@ -141,9 +141,9 @@
       t2.appendChild(anim('opacity', '0;0;1;1;0', '4.2s', { keyTimes: '0;0.6;0.66;0.9;1', begin: b }));
       s.appendChild(t2);
     }
-    s.appendChild(txt(260, 228, 'one span, two sinks: no tool has to do both jobs', '9', MUTE));
-    shell(host, 'OTEL GLUE PATTERN', 'gateway telemetry cloned to a metrics sink and an eval sink', s,
-      'No single observability tool wins both jobs, so the production pattern splits them. The gateway captures every LLM call as an OpenTelemetry span; the collector clones each span to two sinks: a telemetry backend for traces, latency, and cost, and an eval platform for drift and RAG quality. Swapping either side later is a config change, not a re-instrumentation.');
+    s.appendChild(txt(260, 228, 'un span, dos sumideros: ninguna herramienta tiene que hacer los dos trabajos', '9', MUTE));
+    shell(host, 'PATRÓN DE PEGAMENTO OTel', 'telemetría del gateway clonada a un sumidero de métricas y uno de eval', s,
+      'Ninguna herramienta de observabilidad gana los dos trabajos sola, así que el patrón de producción los divide. El gateway captura cada llamada LLM como un span de OpenTelemetry; el colector clona cada span a dos sumideros: un backend de telemetría para traces, latencia y costo, y una plataforma de eval para drift y calidad de RAG. Cambiar cualquiera de los dos lados después es un cambio de config, no una re-instrumentación.');
   }
 
   // ── i4-canary-ramp: shadow mirror first, then gated traffic steps ──────────
@@ -151,14 +151,14 @@
   function canaryRamp(host) {
     var s = svg(250);
     s.appendChild(rect(30, 24, 70, 56, BG, INK));
-    s.appendChild(txt(65, 40, 'traffic', '9', INK));
-    s.appendChild(txt(65, 53, 'splitter', '8', MUTE));
+    s.appendChild(txt(65, 40, 'tráfico', '9', INK));
+    s.appendChild(txt(65, 53, 'divisor', '8', MUTE));
     s.appendChild(rect(150, 20, 90, 36, BG, INKS));
-    s.appendChild(txt(195, 35, 'prod model', '9', INKS));
-    s.appendChild(txt(195, 48, 'serves users', '7.5', MUTE));
+    s.appendChild(txt(195, 35, 'modelo de prod', '9', INKS));
+    s.appendChild(txt(195, 48, 'atiende usuarios', '7.5', MUTE));
     s.appendChild(rect(150, 74, 90, 36, BG, BP));
-    s.appendChild(txt(195, 89, 'candidate', '9', BP));
-    s.appendChild(txt(195, 102, 'shadow: log only', '7.5', MUTE));
+    s.appendChild(txt(195, 89, 'candidato', '9', BP));
+    s.appendChild(txt(195, 102, 'shadow: solo log', '7.5', MUTE));
     s.appendChild(svgEl('path', { d: 'M100 64 L150 38', fill: 'none', stroke: SOFT, 'stroke-width': '1.2' }));
     var mir = svgEl('path', { d: 'M100 72 L150 88', fill: 'none', stroke: BP, 'stroke-width': '1.2', 'stroke-dasharray': '3 4' });
     mir.appendChild(anim('stroke-dashoffset', '14;0', '0.9s'));
@@ -172,10 +172,10 @@
       r2.appendChild(motion('M10 68 L100 68 L150 88', '2s', (i * 0.7) + 's'));
       s.appendChild(r2);
     }
-    s.appendChild(txt(30, 128, 'mirrored copy is discarded, never returned', '8', MUTE, 'start'));
+    s.appendChild(txt(30, 128, 'la copia espejo se descarta, nunca se devuelve', '8', MUTE, 'start'));
     // canary share meter: steps 10 -> 25 -> 50 -> 100 with gates between
     var mx = 300, mw = 190, my = 40, mh = 130;
-    s.appendChild(txt(mx + mw / 2, 28, 'canary share of live traffic', '9', INKS));
+    s.appendChild(txt(mx + mw / 2, 28, 'participación canary del tráfico vivo', '9', INKS));
     s.appendChild(svgEl('rect', { x: mx, y: my, width: mw, height: mh, rx: '3', fill: 'none', stroke: SOFT, 'stroke-width': '1.2' }));
     var fill = svgEl('rect', { x: mx, y: my + mh, width: mw, height: 0, fill: BP, opacity: '0.3' });
     fill.appendChild(anim('height', '13;13;33;33;65;65;130;130;13', '6s', { keyTimes: '0;0.16;0.24;0.4;0.48;0.64;0.72;0.94;1', calcMode: 'spline', keySplines: '0 0 1 1;' + EASE + ';0 0 1 1;' + EASE + ';0 0 1 1;' + EASE + ';0 0 1 1;0.4 0 1 1' }));
@@ -187,18 +187,18 @@
       s.appendChild(txt(mx + mw + 6, my + mh - steps[i][0] + 3, steps[i][1], '8', MUTE, 'start'));
     }
     var gate = entry(mx + mw / 2, my + mh + 20, '6s', '0s', 0.16, 0.22);
-    gate.appendChild(txt(0, 3, 'gate: latency, cost, refusals, length, feedback', '8', WARN));
+    gate.appendChild(txt(0, 3, 'compuerta: latencia, costo, rechazos, longitud, feedback', '8', WARN));
     s.appendChild(gate);
-    s.appendChild(txt(260, 238, 'each step holds until the metric gate passes; rollback is a policy flip', '9', MUTE));
-    shell(host, 'SHADOW THEN CANARY', 'mirror first, then step live traffic through metric gates', s,
-      'Shadow mode duplicates production requests to the candidate and discards its answers, catching cost spikes and distribution shifts at zero user risk. Only then does the canary ramp start: 10, 25, 50, 100 percent, each step gated on latency percentiles, cost per request, refusal rate, output-length distribution, and user feedback. Rollback is a policy flip measured in seconds, never a redeploy.');
+    s.appendChild(txt(260, 238, 'cada paso se sostiene hasta que pasa la compuerta de métrica; el rollback es un cambio de política', '9', MUTE));
+    shell(host, 'SHADOW Y LUEGO CANARY', 'primero espejo, luego haz subir el tráfico vivo por compuertas de métrica', s,
+      'El modo shadow duplica las solicitudes de producción al candidato y descarta sus respuestas, detectando picos de costo y cambios de distribución con riesgo cero para el usuario. Solo entonces empieza la rampa canary: 10, 25, 50, 100 por ciento, cada paso condicionado a percentiles de latencia, costo por solicitud, tasa de rechazo, distribución de longitud de salida y feedback de usuarios. El rollback es un cambio de política medido en segundos, nunca un redeploy.');
   }
 
   // ── i4-incident-agents: supervisor fans out to agents, human gate acts ─────
   // 23-sre-for-ai
   function incidentAgents(host) {
     var s = svg(250);
-    var agents = [[52, 'logs'], [118, 'metrics'], [184, 'runbooks']];
+    var agents = [[52, 'de logs'], [118, 'de métricas'], [184, 'de runbooks']];
     s.appendChild(rect(30, 96, 80, 44, BG, INK));
     s.appendChild(txt(70, 114, 'supervisor', '9', INK));
     s.appendChild(txt(70, 128, 'triage', '8', MUTE));
@@ -210,7 +210,7 @@
     for (i = 0; i < agents.length; i++) {
       var ax = 220, ay = agents[i][0];
       s.appendChild(rect(ax, ay - 16, 86, 34, BG, BP));
-      s.appendChild(txt(ax + 43, ay + 4, agents[i][1] + ' agent', '8.5', BP));
+      s.appendChild(txt(ax + 43, ay + 4, 'agente ' + agents[i][1], '8.5', BP));
       s.appendChild(svgEl('path', { d: 'M110 112 L' + ax + ' ' + ay, fill: 'none', stroke: SOFT, 'stroke-width': '1', 'stroke-dasharray': '3 4' }));
       // query out, evidence back
       var qd = svgEl('circle', { cx: 0, cy: 0, r: 4, fill: BP });
@@ -221,24 +221,24 @@
     var hyp = entry(70, 178, '5.4s', '0s', 0.55, 0.64);
     hyp.appendChild(svgEl('rect', { x: -55, y: -14, width: 110, height: 28, rx: '4', fill: SURF, stroke: BP, 'stroke-width': '1.2' }));
     hyp.appendChild(txt(0, -1, 'hypothesis:', '8', BP));
-    hyp.appendChild(txt(0, 10, 'vLLM OOM, KV spike', '8', INKS));
+    hyp.appendChild(txt(0, 10, 'vLLM OOM, pico de KV', '8', INKS));
     s.appendChild(hyp);
     s.appendChild(rect(350, 96, 66, 44, BG, WARN));
-    s.appendChild(txt(383, 114, 'human', '9', WARN));
-    s.appendChild(txt(383, 128, 'approve?', '8', MUTE));
+    s.appendChild(txt(383, 114, 'humano', '9', WARN));
+    s.appendChild(txt(383, 128, '¿aprobar?', '8', MUTE));
     s.appendChild(rect(440, 96, 66, 44, BG, INKS));
-    s.appendChild(txt(473, 114, 'action', '9', INKS));
-    s.appendChild(txt(473, 128, 'restart pod', '7.5', MUTE));
+    s.appendChild(txt(473, 114, 'acción', '9', INKS));
+    s.appendChild(txt(473, 128, 'reiniciar pod', '7.5', MUTE));
     var toGate = svgEl('circle', { cx: 0, cy: 0, r: 4.5, fill: BP });
     toGate.appendChild(motion('M125 178 L383 178 L383 118 L383 118 L473 118', '5.4s', '0s'));
     toGate.appendChild(anim('opacity', '0;0;1;1;1;0', '5.4s', { keyTimes: '0;0.66;0.7;0.82;0.95;1' }));
     s.appendChild(toGate);
     var ok = entry(383, 78, '5.4s', '0s', 0.8, 0.86);
-    ok.appendChild(txt(0, 3, 'approved', '8', WARN));
+    ok.appendChild(txt(0, 3, 'aprobado', '8', WARN));
     s.appendChild(ok);
-    s.appendChild(txt(260, 238, 'agents gather evidence in parallel; judgment stays human', '9', MUTE));
-    shell(host, 'AI SRE TRIAGE', 'supervisor fans out, evidence converges, a human gates the fix', s,
-      'The page lands on a supervisor agent that fans queries to specialists: one greps logs, one correlates metrics to deploys, one matches runbooks. Their evidence converges into a hypothesis before anyone opens a dashboard. The remediation still crosses a human approval gate, and the autonomous set stays narrow: restart a pod, revert a deploy, nothing that re-architects the service at 3 a.m.');
+    s.appendChild(txt(260, 238, 'los agentes reúnen evidencia en paralelo; el juicio sigue siendo humano', '9', MUTE));
+    shell(host, 'TRIAGE AI SRE', 'el supervisor expande, la evidencia converge, un humano aprueba el arreglo', s,
+      'La alerta aterriza en un agente supervisor que expande consultas a especialistas: uno revisa logs, uno correlaciona métricas con deploys, uno empareja runbooks. Su evidencia converge en una hipótesis antes de que alguien abra un dashboard. La remediación aún cruza una compuerta de aprobación humana, y el conjunto autónomo se mantiene estrecho: reiniciar un pod, revertir un deploy, nada que re-arquitecte el servicio a las 3 a.m.');
   }
 
   // ── i4-chaos-guard: fault injections land until the burn-rate guard aborts ─
@@ -246,13 +246,13 @@
   function chaosGuard(host) {
     var s = svg(240);
     s.appendChild(rect(40, 40, 110, 44, BG, INKS));
-    s.appendChild(txt(95, 58, 'control plane', '9', INKS));
+    s.appendChild(txt(95, 58, 'plano de control', '9', INKS));
     s.appendChild(txt(95, 72, 'scheduler', '8', MUTE));
     s.appendChild(rect(230, 90, 130, 60, BG, INK));
-    s.appendChild(txt(295, 112, 'target: LLM service', '9', INK));
-    s.appendChild(txt(295, 128, 'KV cache, gateway', '8', MUTE));
+    s.appendChild(txt(295, 112, 'objetivo: servicio LLM', '9', INK));
+    s.appendChild(txt(295, 128, 'caché KV, gateway', '8', MUTE));
     // three faults fire into the target: two land, the third gets aborted
-    var faults = [['429 storm', '0s', BP], ['KV evict', '1.8s', BP], ['net loss', '3.6s', WARN]];
+    var faults = [['tormenta 429', '0s', BP], ['evicción KV', '1.8s', BP], ['pérdida de red', '3.6s', WARN]];
     var i;
     for (i = 0; i < faults.length; i++) {
       var g = svgEl('g', { opacity: '0' }, [
@@ -267,7 +267,7 @@
     }
     // safety plane: error-budget burn meter fills, crosses 2x, abort drops
     var bx = 410, by = 40, bh = 110;
-    s.appendChild(txt(bx + 20, 30, 'budget burn', '8.5', INKS));
+    s.appendChild(txt(bx + 20, 30, 'quema de presupuesto', '8.5', INKS));
     s.appendChild(svgEl('rect', { x: bx, y: by, width: 40, height: bh, rx: '3', fill: 'none', stroke: SOFT, 'stroke-width': '1.2' }));
     s.appendChild(svgEl('line', { x1: bx - 4, y1: by + 36, x2: bx + 44, y2: by + 36, stroke: WARN, 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
     s.appendChild(txt(bx + 58, by + 39, '2x', '8', WARN, 'start'));
@@ -284,11 +284,11 @@
     s.appendChild(burn);
     var abort = entry(260, 190, '5.4s', '0s', 0.66, 0.72);
     abort.appendChild(svgEl('rect', { x: -92, y: -13, width: 184, height: 26, rx: '4', fill: SURF, stroke: WARN, 'stroke-width': '1.4' }));
-    abort.appendChild(txt(0, 4, 'guard: burn > 2x, experiment paused', '8.5', WARN));
+    abort.appendChild(txt(0, 4, 'compuerta: quema > 2x, experimento en pausa', '8.5', WARN));
     s.appendChild(abort);
-    s.appendChild(txt(260, 228, 'faults are scheduled, never loose: the safety plane can always abort', '9', MUTE));
-    shell(host, 'CHAOS WITH A LEASH', 'injected faults run until the burn-rate guard pulls the plug', s,
-      'The control plane schedules faults against the target: a 429 storm, a KV cache eviction, a network drop. The safety plane watches the error-budget burn meter the whole time. When daily burn crosses twice the expected rate, the guard aborts the experiment mid-flight and the last fault never lands. Chaos without that leash is just an outage you signed up for.');
+    s.appendChild(txt(260, 228, 'las fallas se programan, nunca sueltas: el plano de seguridad siempre puede abortar', '9', MUTE));
+    shell(host, 'CAOS CON CORREA', 'las fallas inyectadas corren hasta que la compuerta de burn-rate desconecta', s,
+      'El plano de control programa fallas contra el objetivo: una tormenta 429, una evicción de caché KV, una caída de red. El plano de seguridad vigila todo el tiempo el medidor de quema del presupuesto de errores. Cuando la quema diaria cruza el doble de la tasa esperada, la compuerta aborta el experimento en pleno vuelo y la última falla nunca aterriza. El caos sin esa correa es solo un outage que contrataste.');
   }
 
   // ── i4-vault-rotation: key rotates in the vault, gateway picks it up live ──
@@ -309,11 +309,11 @@
     newKey.appendChild(txt(0, 4, 'key v2', '8.5', BG));
     s.appendChild(newKey);
     var rot = entry(85, 166, '5.6s', '0s', 0.3, 0.38);
-    rot.appendChild(txt(0, 3, 'rotated, <=90 days', '8', MUTE));
+    rot.appendChild(txt(0, 3, 'rotada, <=90 días', '8', MUTE));
     s.appendChild(rot);
     s.appendChild(rect(220, 85, 100, 60, BG, INKS));
-    s.appendChild(txt(270, 107, 'AI gateway', '9', INKS));
-    s.appendChild(txt(270, 122, 'pulls at runtime', '7.5', MUTE));
+    s.appendChild(txt(270, 107, 'gateway de IA', '9', INKS));
+    s.appendChild(txt(270, 122, 'toma en runtime', '7.5', MUTE));
     var pull = svgEl('path', { d: 'M130 115 L220 115', fill: 'none', stroke: BP, 'stroke-width': '1.4', 'stroke-dasharray': '4 4' });
     pull.appendChild(anim('stroke-dashoffset', '16;0', '0.8s'));
     s.appendChild(pull);
@@ -335,10 +335,10 @@
       rq.appendChild(motion('M438 ' + (apps[i][0] + 12) + ' L270 130', '2.2s', (i * 0.7) + 's'));
       s.appendChild(rq);
     }
-    s.appendChild(txt(438, 206, 'no keys in env files or VCS', '8', MUTE));
-    s.appendChild(txt(260, 228, 'rotate once in the vault; every app is current in minutes, zero redeploys', '9', MUTE));
-    shell(host, 'VAULT-BACKED ROTATION', 'the key changes in one place and the gateway picks it up live', s,
-      'Credentials live in the vault and nowhere else. Apps call the AI gateway, which pulls the current key at runtime, so no service ever holds a static secret. When key v1 rotates to v2, the swap happens in one place and every caller is current within minutes: no redeploys, no 40 config files, no message asking who has the new key. The 90-day rotation policy stops being a migration and becomes a non-event.');
+    s.appendChild(txt(438, 206, 'sin llaves en archivos de env ni VCS', '8', MUTE));
+    s.appendChild(txt(260, 228, 'rota una vez en el vault; toda app queda al día en minutos, cero redeploys', '9', MUTE));
+    shell(host, 'ROTACIÓN RESPALDADA POR VAULT', 'la llave cambia en un solo lugar y el gateway la toma en vivo', s,
+      'Las credenciales viven en el vault y en ninguna otra parte. Las apps llaman al gateway de IA, que toma la llave actual en runtime, así que ningún servicio sostiene nunca un secreto estático. Cuando la llave v1 rota a v2, el cambio ocurre en un solo lugar y cada llamador queda al día en minutos: sin redeploys, sin 40 archivos de config, sin mensaje preguntando quién tiene la nueva llave. La política de rotación de 90 días deja de ser una migración y se vuelve un no-evento.');
   }
 
   // ── i4-control-matrix: one control lights its cells across framework rows ──
@@ -346,7 +346,7 @@
   function controlMatrix(host) {
     var s = svg(250);
     var rows = [['SOC 2 II', 1], ['GDPR', 1], ['HIPAA', 1], ['EU AI Act', 0], ['ISO 42001', 0]];
-    var cols = [['access ctl', 140], ['PII redact', 250], ['audit log', 360]];
+    var cols = [['control de acceso', 140], ['redacción de PII', 250], ['log de auditoría', 360]];
     // which controls satisfy which frameworks (1 = cell lights up)
     var map = [[1, 1, 1], [1, 1, 1], [1, 1, 1], [0, 1, 1], [1, 0, 1]];
     var i, j;
@@ -366,20 +366,20 @@
     // one implemented control sweeps its column, lighting every row it maps to
     var chip = svgEl('g', {}, [
       svgEl('rect', { x: -38, y: -10, width: 76, height: 20, rx: '3', fill: BG, stroke: BP, 'stroke-width': '1.4' }),
-      txt(0, 4, 'built once', '8', BP)
+      txt(0, 4, 'construido una vez', '8', BP)
     ]);
     chip.appendChild(motion('M180 18 L180 18 L290 18 L290 18 L400 18 L400 18', '5.2s', '0s'));
     s.appendChild(chip);
-    s.appendChild(txt(260, 238, 'one control, many cells: the matrix fills faster than the framework count grows', '9', MUTE));
-    shell(host, 'CONTROL CROSS-MAPPING', 'each control lights every framework cell it satisfies', s,
-      'Procurement wants a matrix with a row per framework, and the way to survive it is cross-mapping. One access-control implementation lights cells in SOC 2, GDPR Article 32, HIPAA 164.312(a), and ISO alike; PII redaction and audit logging sweep their own columns. You build each control once and claim it many times, so five frameworks cost far less than five audits, and the gaps that remain are visibly framework-specific, not everywhere.');
+    s.appendChild(txt(260, 238, 'un control, muchas celdas: la matriz se llena más rápido de lo que crece el conteo de frameworks', '9', MUTE));
+    shell(host, 'MAPEO CRUZADO DE CONTROLES', 'cada control enciende cada celda de framework que satisface', s,
+      'Compras quiere una matriz con una fila por framework, y la forma de sobrevivirla es el mapeo cruzado. Una implementación de control de acceso enciende celdas en SOC 2, GDPR Artículo 32, HIPAA 164.312(a) e ISO por igual; la redacción de PII y el log de auditoría barren sus propias columnas. Construyes cada control una vez y lo reclamas muchas veces, así que cinco frameworks cuestan mucho menos que cinco auditorías, y los huecos que quedan son visiblemente específicos de un framework, no universales.');
   }
 
   // ── i4-spend-ladder: tenant meters fill, one trips the cap and kill switch ─
   // 27-finops-llms
   function spendLadder(host) {
     var s = svg(250);
-    s.appendChild(txt(40, 34, 'tokens in, stamped tenant_id at the call site', '9', INKS, 'start'));
+    s.appendChild(txt(40, 34, 'tokens entran, tenant_id sellado en el sitio de la llamada', '9', INKS, 'start'));
     var tens = [
       { x: 70, name: 'tenant A', fills: '0;44;56;62;62;0', ok: true },
       { x: 220, name: 'tenant B', fills: '0;30;38;44;44;0', ok: true },
@@ -407,9 +407,9 @@
     kill.appendChild(svgEl('rect', { x: -62, y: -12, width: 124, height: 24, rx: '4', fill: SURF, stroke: WARN, 'stroke-width': '1.4' }));
     kill.appendChild(txt(0, 4, 'z > 4: kill switch, 429', '8', WARN));
     s.appendChild(kill);
-    s.appendChild(txt(260, 238, 'rate limit, then spend cap, then kill switch: A and B never notice C', '9', MUTE));
-    shell(host, 'TENANT SPEND METERS', 'per-tenant meters fill until one trips the enforcement ladder', s,
-      'Every call is stamped with tenant_id at creation, so spend lands in the right meter as it happens, not in a retroactive tagging pass. Tenants A and B fill normally under their daily caps. Tenant C spikes past the cap line, its spend z-score crosses 4, and the kill switch answers with 429s while the on-call gets paged. The ladder runs rate limit, spend cap, kill switch, and the blast radius stays inside one meter.');
+    s.appendChild(txt(260, 238, 'rate limit, luego tope de gasto, luego kill switch: A y B nunca notan a C', '9', MUTE));
+    shell(host, 'MEDIDORES DE GASTO POR TENANT', 'los medidores por tenant se llenan hasta que uno activa la escalera de aplicación', s,
+      'Cada llamada se sella con tenant_id en su creación, así que el gasto cae en el medidor correcto a medida que ocurre, no en una pasada de etiquetado retroactiva. Los tenants A y B se llenan normalmente bajo sus topes diarios. El tenant C dispara por encima de la línea del tope, su z-score de gasto cruza 4, y el kill switch responde con 429 mientras se pagina al de turno. La escalera corre rate limit, tope de gasto, kill switch, y el radio de impacto se queda dentro de un solo medidor.');
   }
 
   LF.register({

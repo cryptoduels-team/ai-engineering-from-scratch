@@ -100,7 +100,7 @@ cost-governor-stack
 ## Lecturas adicionales
 
 - [Anthropic Claude Code Agent SDK — bucle de agente y presupuestos](https://code.claude.com/docs/en/agent-sdk/agent-loop) — `max_turns`, `max_budget_usd`, listas de herramientas permitidas.
-- [Microsoft Agent Framework — human-in-the-loop y gobernanza](https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop) — puntos de control del regulador de costos.
+- [Microsoft Agent Framework — intervención humana y gobernanza](https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop) — puntos de control del regulador de costos.
 - [Anthropic — Claude Managed Agents: información general](https://platform.claude.com/docs/en/managed-agents/overview) — controles de costo del lado del proveedor.
 - [Anthropic — Prompt caching (docs de la API de Claude)](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — mecánica de la caché.
 - [Anthropic — Medición de la autonomía de agentes en la práctica](https://www.anthropic.com/research/measuring-agent-autonomy) — perfil de costos de agentes de horizonte largo.

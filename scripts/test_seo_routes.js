@@ -234,7 +234,7 @@ test('lesson route renders unique crawlable HTML with a path-only canonical', fu
   assert.doesNotMatch(response.body, /canonical"[^>]+learningPath=/);
   assert.match(response.body, /<head>\n  <base href="\/">\n  <meta name="aifs-lesson-path" content="phases\/01-math\/01-vectors">/);
   assert.equal((response.body.match(/<h1(?:\s|>)/g) || []).length, 1);
-  assert.match(response.body, /<h1>Vectors &amp; &lt;Matrices&gt; - Math Foundations<\/h1>/);
+  assert.match(response.body, /<h1>Vectors &amp; &lt;Matrices&gt; - Fase 01: Math Foundations<\/h1>/);
   assert.match(response.body, /"@type":"LearningResource"/);
   assert.match(response.body, /"@type":"BreadcrumbList"/);
   assert.doesNotMatch(response.body, /"@type":"Person"|#person|rohitghumare\.com/);
@@ -281,8 +281,8 @@ test('lesson route disambiguates duplicate H1 values across pages', function () 
   const secondHeading = second.body.match(/<h1>(.*?)<\/h1>/)[1];
 
   assert.notEqual(firstHeading, secondHeading);
-  assert.equal(firstHeading, 'Vectors &amp; &lt;Matrices&gt; - Math Foundations');
-  assert.equal(secondHeading, 'Vectors &amp; &lt;Matrices&gt; - Transformers Deep Dive');
+  assert.equal(firstHeading, 'Vectors &amp; &lt;Matrices&gt; - Fase 01: Math Foundations');
+  assert.equal(secondHeading, 'Vectors &amp; &lt;Matrices&gt; - Fase 07: Transformers Deep Dive');
 });
 
 test('production lesson manifest yields one distinct server heading per URL', function () {
@@ -563,6 +563,9 @@ test('lesson route returns recoverable 404s and reloads injected fixture assets'
   });
   const missing = invoke(handler, { method: 'GET', url: '/learn/math/missing' });
   assert.equal(missing.statusCode, 404);
+  assert.match(missing.body, /<html lang="es">/);
+  assert.match(missing.body, /<h1>Lección no encontrada<\/h1>/);
+  assert.match(missing.body, /aria-label="Enlaces para continuar"/);
   assert.equal(missing.headers['cache-control'], 'no-store');
   assert.match(missing.body, /href="\/sitemap\.xml"/);
   assert.match(missing.body, /href="\/llms\.txt"/);
@@ -599,8 +602,18 @@ function embeddedMarkdown(html) {
   return match ? match[1] : null;
 }
 
+function hubRegion(html) {
+  const match = html.match(/<!-- AIFS:LESSON-HUBS:START -->([\s\S]*?)<!-- AIFS:LESSON-HUBS:END -->/);
+  assert.ok(match, 'hub region');
+  return match[1];
+}
+
+function jsonLd(html) {
+  return JSON.parse(html.match(/<script type="application\/ld\+json" id="lessonJsonLd">([\s\S]*?)<\/script>/)[1]);
+}
+
 function productionAssets(readMarkdown) {
-  return Object.assign({}, lessonApi.loadProductionAssets(), { readMarkdown });
+  return Object.assign({}, lessonApi.loadProductionAssets(), { readMarkdown, readLocalMarkdown: undefined });
 }
 
 test('lesson route serves the full lesson body, headings, and code to crawlers', function () {
@@ -611,22 +624,22 @@ test('lesson route serves the full lesson body, headings, and code to crawlers',
   assert.equal(summary.statusCode, 200);
 
   const region = fallbackRegion(full.body);
-  const markdown = fs.readFileSync(path.join(ROOT, PERCEPTRON, 'docs', 'en.md'), 'utf8');
+  const markdown = fs.readFileSync(path.join(ROOT, 'site', 'i18n', 'es', PERCEPTRON, 'docs', 'es.md'), 'utf8');
   const codeFile = path.join(ROOT, 'site', 'lesson-code', `${PERCEPTRON}.json`);
   const blocks = fs.existsSync(codeFile) ? JSON.parse(fs.readFileSync(codeFile, 'utf8')).blocks : null;
-  const body = parseMd(markdown, { renderCode: prerenderedCode(blocks) }).replace(/<h1 id="[^"]*">[\s\S]*?<\/h1>/, '<h1>The Perceptron</h1>');
+  const body = parseMd(markdown, { renderCode: prerenderedCode(blocks) }).replace(/<h1 id="[^"]*">[\s\S]*?<\/h1>/, '<h1>El perceptrón</h1>');
   assert.ok(region.includes(body), 'the server HTML holds the whole rendered lesson');
   assert.equal((region.match(/<h1(?:\s|>)/g) || []).length, 1);
-  assert.match(region, /<h1>The Perceptron<\/h1>/);
-  assert.match(region, /<h2 id="the-concept" class="">The Concept<\/h2>/);
-  assert.match(region, /<h3 id="the-xor-problem">The XOR Problem<\/h3>/);
-  assert.match(region, /<div class="cb" data-kind="code" data-lang="python"><div class="cb-head"><span class="cb-label">python<\/span><button type="button" class="cb-copy">Copy<\/button><\/div><pre><code>[\s\S]*?<span class="(?:syn-keyword|k)">class<\/span> (?:<span class="f">)?Perceptron(?:<\/span>)?:/);
+  assert.match(region, /<h1>El perceptrón<\/h1>/);
+  assert.match(region, /<h2 id="el-concepto" class="">El Concepto<\/h2>/);
+  assert.match(region, /<h3 id="el-problema-de-xor">El Problema de XOR<\/h3>/);
+  assert.match(region, /<div class="cb" data-kind="code" data-lang="python"><div class="cb-head"><span class="cb-label">python<\/span><button type="button" class="cb-copy">Copiar<\/button><\/div><pre><code>[\s\S]*?<span class="(?:syn-keyword|k)">class<\/span> (?:<span class="f">)?Perceptron(?:<\/span>)?:/);
   assert.doesNotMatch(region, /data-code=/);
-  assert.match(region, /XOR was unsolvable by single-layer networks/);
+  assert.match(region, /XOR era insoluble para las redes de una sola capa/);
   assert.match(region, /class="lesson-nav-btn next"/);
   assert.ok(visibleWords(region) > 1500, 'full lesson text');
   assert.ok(visibleWords(region) > 5 * visibleWords(fallbackRegion(summary.body)), 'much longer than the summary fallback');
-  assert.deepEqual(JSON.parse(embeddedMarkdown(full.body)), { path: PERCEPTRON, lang: 'en', markdown });
+  assert.deepEqual(JSON.parse(embeddedMarkdown(full.body)), { path: PERCEPTRON, lang: 'es', markdown });
   assert.match(full.body, /<link rel="canonical" href="https:\/\/aiengineeringfromscratch\.com\/learn\/deep-learning-core\/the-perceptron">/);
   assert.match(full.body, /"@type":"LearningResource"/);
 });
@@ -650,12 +663,18 @@ test('lesson route keeps the summary fallback when Markdown is unreadable', func
   assert.match(fallbackRegion(unreadable.body), /<p class="motto">/);
 
   const english = invoke(lessonApi, { method: 'GET', url: PERCEPTRON_CLEAN + '?lang=en' });
-  assert.equal(english.statusCode, 308);
-  assert.equal(english.headers.location, PERCEPTRON_CLEAN);
+  assert.equal(english.statusCode, 200);
+  assert.equal(english.headers['content-language'], 'en');
+  assert.match(english.body, /<html lang="en" dir="ltr"/);
+  assert.deepEqual(JSON.parse(embeddedMarkdown(english.body)), {
+    path: PERCEPTRON,
+    lang: 'en',
+    markdown: lessonApi.loadProductionAssets().readMarkdown(PERCEPTRON),
+  });
 
   const legacy = invoke(lessonApi, { method: 'GET', url: '/lesson?path=' + encodeURIComponent(PERCEPTRON) + '&lang=en' });
   assert.equal(legacy.statusCode, 308);
-  assert.equal(legacy.headers.location, PERCEPTRON_CLEAN);
+  assert.equal(legacy.headers.location, PERCEPTRON_CLEAN + '?lang=en');
 });
 
 test('lesson route never reads Markdown for paths outside the manifest', function () {
@@ -707,7 +726,7 @@ test('embedded lesson Markdown cannot close its script tag', function () {
   assert.equal((response.body.match(/<script\b/g) || []).length, 2);
   assert.doesNotMatch(fallbackRegion(response.body), /<script>alert|<img src=x/);
   assert.match(fallbackRegion(response.body).replace(/<\/?span[^>]*>/g, ''), /&lt;\/script&gt;&lt;img src=x onerror=alert\(2\)&gt;/);
-  assert.match(fallbackRegion(response.body), /<h1>Vectors &amp; &lt;Matrices&gt; - Math Foundations<\/h1>/);
+  assert.match(fallbackRegion(response.body), /<h1>Vectors &amp; &lt;Matrices&gt; - Fase 01: Math Foundations<\/h1>/);
 });
 
 test('certification lessons render the body and disclaimer without a duplicate Markdown payload', function () {
@@ -732,19 +751,24 @@ test('lesson template renders through the shared Markdown module', function () {
   const template = fs.readFileSync(path.join(ROOT, 'site', 'lesson.html'), 'utf8');
   const moduleTag = template.indexOf('<script src="lesson-markdown.js?v=');
   assert.ok(moduleTag > 0);
-  assert.ok(moduleTag < template.indexOf('window.AIFSLessonMarkdown.parseMd(md, { renderCode: window.AIFSLessonMarkdown.prerenderedCode(codeBlocks) })'));
+  assert.ok(moduleTag < template.search(/window\.AIFSLessonMarkdown\.parseMd\(md, \{\s*renderCode: window\.AIFSLessonMarkdown\.prerenderedCode\(codeBlocks\),\s*spanishLessonPath: document\.documentElement\.lang === 'es' \? lessonPath : null\s*\}\)/));
   assert.doesNotMatch(template, /function (?:parseMd|inlineFormat|highlightSyntax|renderCodeBlock|splitTableRow)\(/);
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
   const included = config.functions['api/lesson.js'].includeFiles;
-  for (const pattern of ['site/lesson-markdown.js', 'phases/*/*/docs/en.md', 'certifications/*/lessons/*/docs/en.md']) {
-    assert.ok(included.includes(pattern), pattern);
+  assert.ok(path.matchesGlob('site/lesson-markdown.js', included));
+  for (const lessonPath of Object.keys(lessonApi.loadProductionAssets().manifest.lessons)) {
+    const localPath = lessonPath.startsWith('phases/') ? 'site/i18n/es/' + lessonPath : lessonPath;
+    for (const file of [lessonPath + '/docs/en.md', localPath + '/docs/es.md']) {
+      assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+      assert.ok(path.matchesGlob(file, included), file);
+    }
   }
 });
 
 test('shared Markdown renderer escapes text exactly like the DOM serializer', function () {
   const html = parseMd('```mermaid\nA["x & y"] --> B[\'<b>\u00a0\']\n```\n');
   assert.equal(html, '<div class="mermaid-container"><div class="mermaid-block" data-mermaid-index="1"><div class="mermaid-toolbar">'
-    + '<button type="button" class="mermaid-btn mermaid-expand" data-mermaid-index="1">Expand</button></div>'
+    + '<button type="button" class="mermaid-btn mermaid-expand" data-mermaid-index="1">Ampliar</button></div>'
     + '<pre class="mermaid mermaid-source" id="mermaid-1">A["x &amp; y"] --&gt; B[\'&lt;b&gt;&nbsp;\']</pre>'
     + '<div class="mermaid-render" id="mermaid-render-1"></div></div></div>');
 });
@@ -848,6 +872,9 @@ test('certification route returns recoverable 404s and rejects unsupported metho
   const handler = certificationApi.createHandler({ loadAssets: function () { return assets.certification; } });
   const missing = invoke(handler, { method: 'GET', query: { id: 'missing-track' } });
   assert.equal(missing.statusCode, 404);
+  assert.match(missing.body, /<html lang="es">/);
+  assert.match(missing.body, /<h1>Ruta de certificación no encontrada<\/h1>/);
+  assert.match(missing.body, /aria-label="Enlaces para continuar"/);
   assert.equal(missing.headers['cache-control'], 'no-store');
   assert.match(missing.body, /href="\/certifications\.html"/);
 
@@ -1022,7 +1049,8 @@ const HINDI = [
 const ARABIC = '# البيرسبترون\n\n> البيرسبترون هو ذرة الشبكات العصبية.\n\n## المفهوم\n\nخلية عصبية واحدة تتخذ قرارا واحدا.\n';
 
 function withTranslations(list) {
-  const assets = lessonApi.loadProductionAssets();
+  // Exercise the English fallback when a local Spanish copy is unavailable.
+  const assets = productionAssets(lessonApi.loadProductionAssets().readMarkdown);
   const entry = Object.assign({}, assets.manifest.lessons[PERCEPTRON], { translations: list });
   const lessons = Object.assign({}, assets.manifest.lessons, { [PERCEPTRON]: entry });
   return Object.assign({}, assets, { manifest: Object.assign({}, assets.manifest, { lessons }) });
@@ -1035,6 +1063,31 @@ function alternateLinks(html) {
 }
 
 const PERCEPTRON_URL = 'https://aiengineeringfromscratch.com' + PERCEPTRON_CLEAN;
+
+test('the Spanish lesson is served locally in HTML and Markdown even if a remote translation fails', async function () {
+  const assets = withTranslations(['hi']);
+  assets.readLocalMarkdown = lessonApi.loadProductionAssets().readLocalMarkdown;
+  const reads = [];
+  const handler = lessonApi.createHandler({
+    loadAssets: () => assets,
+    readTranslation: async lang => { reads.push(lang); throw new Error('network'); },
+  });
+  const source = fs.readFileSync(path.join(ROOT, 'site', 'i18n', 'es', PERCEPTRON, 'docs', 'es.md'), 'utf8');
+  for (const suffix of ['', '?lang=es', '?lang=hi']) {
+    const url = PERCEPTRON_CLEAN + suffix;
+    const html = await invokeAsync(handler, { method: 'GET', url });
+    assert.equal(html.statusCode, 200);
+    assert.equal(html.headers['content-language'], 'es');
+    assert.match(html.body, /<html lang="es"/);
+    assert.ok(html.body.includes(`<link rel="canonical" href="${PERCEPTRON_URL}">`));
+    assert.deepEqual(JSON.parse(embeddedMarkdown(html.body)), { path: PERCEPTRON, lang: 'es', markdown: source });
+    const md = await invokeAsync(handler, { method: 'GET', url, headers: { accept: 'text/markdown' } });
+    assert.equal(md.statusCode, 200);
+    assert.equal(md.headers['content-language'], 'es');
+    assert.equal(md.body, source);
+  }
+  assert.deepEqual(reads, ['hi', 'hi']);
+});
 
 test('a lesson date is stated on the English page and left off its translation', async function () {
   const assets = withTranslations(['hi']);
@@ -1050,6 +1103,7 @@ test('a lesson date is stated on the English page and left off its translation',
   const english = resource(await invokeAsync(handler, { method: 'GET', url: PERCEPTRON_CLEAN }));
   assert.equal(english.inLanguage, 'en');
   assert.equal(english.dateModified, '2026-11-09');
+  assert.deepEqual(english.teaches, lessonApi.loadProductionAssets().manifest.lessons[PERCEPTRON].teaches);
   const hindi = resource(await invokeAsync(handler, { method: 'GET', url: `${PERCEPTRON_CLEAN}?lang=hi` }));
   assert.equal(hindi.inLanguage, 'hi');
   assert.equal('dateModified' in hindi, false);
@@ -1100,6 +1154,162 @@ test('translated lesson pages render the translation with a self canonical, href
   assert.deepEqual(reads, [`hi:${PERCEPTRON}`, `ar:${PERCEPTRON}`]);
 });
 
+test('an explicit English reader gets the English source, its own canonical, and English-only metadata', function () {
+  const assets = lessonApi.loadProductionAssets();
+  const manifestEntry = assets.manifest.lessons[PERCEPTRON];
+  assert.ok(manifestEntry.teaches && manifestEntry.teaches.length > 0, 'fixture metadata has teaches');
+  assert.match(manifestEntry.dateModified, /^\d{4}-\d{2}-\d{2}$/);
+  const english = assets.readMarkdown(PERCEPTRON);
+  const spanish = assets.readLocalMarkdown(PERCEPTRON);
+  assert.notEqual(english, spanish);
+  const handler = lessonApi.createHandler({ loadAssets: function () { return assets; } });
+
+  const response = invoke(handler, { method: 'GET', url: `${PERCEPTRON_CLEAN}?lang=en` });
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers['content-language'], 'en');
+  assert.match(response.body, /<html lang="en" dir="ltr"/);
+  assert.match(response.body, /<link rel="canonical" href="https:\/\/aiengineeringfromscratch\.com\/learn\/deep-learning-core\/the-perceptron\?lang=en">/);
+  assert.match(response.body, /<meta property="og:url" content="[^"]+\?lang=en">/);
+  assert.match(response.body, /<meta property="og:locale" content="en_US">/);
+  assert.doesNotMatch(response.body, /<meta name="robots" content="noindex">/);
+  assert.deepEqual(alternateLinks(response.body), [
+    ['es', PERCEPTRON_URL],
+    ['x-default', PERCEPTRON_URL],
+    ['en', PERCEPTRON_URL + '?lang=en'],
+  ]);
+  assert.match(fallbackRegion(response.body), /<a href="\/learn\/deep-learning-core\/the-perceptron\?lang=en" hreflang="en" lang="en" aria-current="page">English<\/a>/);
+  assert.match(fallbackRegion(response.body), /<h1>The Perceptron<\/h1>/);
+  assert.doesNotMatch(fallbackRegion(response.body), /<h1>El perceptr/);
+  assert.ok(fallbackRegion(response.body).includes('XOR'));
+  assert.deepEqual(JSON.parse(embeddedMarkdown(response.body)), { path: PERCEPTRON, lang: 'en', markdown: english });
+
+  const jsonLd = JSON.parse(response.body.match(/<script type="application\/ld\+json" id="lessonJsonLd">([\s\S]*?)<\/script>/)[1])['@graph'][0];
+  assert.equal(jsonLd.inLanguage, 'en');
+  assert.equal(jsonLd.dateModified, manifestEntry.dateModified);
+  assert.deepEqual(jsonLd.teaches, manifestEntry.teaches);
+
+  const markdown = invoke(handler, { method: 'GET', url: `${PERCEPTRON_CLEAN}?lang=en`, headers: { accept: 'text/markdown' } });
+  assert.equal(markdown.statusCode, 200);
+  assert.equal(markdown.headers['content-language'], 'en');
+  assert.equal(markdown.body, english);
+});
+
+test('the bare lesson URL stays Spanish and its English alternate never claims English', function () {
+  const assets = lessonApi.loadProductionAssets();
+  const handler = lessonApi.createHandler({ loadAssets: function () { return assets; } });
+  const bare = invoke(handler, { method: 'GET', url: PERCEPTRON_CLEAN });
+  const explicit = invoke(handler, { method: 'GET', url: `${PERCEPTRON_CLEAN}?lang=en` });
+
+  assert.equal(bare.statusCode, 200);
+  assert.equal(bare.headers['content-language'], 'es');
+  assert.match(bare.body, /<html lang="es" dir="ltr"/);
+  assert.match(bare.body, /<link rel="canonical" href="https:\/\/aiengineeringfromscratch\.com\/learn\/deep-learning-core\/the-perceptron">/);
+  assert.doesNotMatch(bare.body, /<meta property="og:locale" content="en_US">/);
+  assert.deepEqual(alternateLinks(bare.body), [
+    ['es', PERCEPTRON_URL],
+    ['x-default', PERCEPTRON_URL],
+    ['en', PERCEPTRON_URL + '?lang=en'],
+  ]);
+  assert.deepEqual(alternateLinks(explicit.body).map(function (link) { return link[0]; }), ['es', 'x-default', 'en']);
+
+  const bareJsonLd = JSON.parse(bare.body.match(/<script type="application\/ld\+json" id="lessonJsonLd">([\s\S]*?)<\/script>/)[1])['@graph'][0];
+  assert.equal(bareJsonLd.inLanguage, 'es');
+  assert.equal('dateModified' in bareJsonLd, false);
+  assert.equal('teaches' in bareJsonLd, false);
+  assert.equal('translationOfWork' in bareJsonLd, false);
+
+  const region = fallbackRegion(bare.body);
+  assert.match(region, /<a href="\/learn\/deep-learning-core\/the-perceptron\?lang=en" hreflang="en" lang="en">English<\/a>/);
+  assert.match(region, /<a href="\/learn\/deep-learning-core\/the-perceptron" hreflang="es" lang="es" aria-current="page">/);
+});
+
+test('Spanish lesson pages localize fallback chrome, hub links and breadcrumb labels', function () {
+  const assets = lessonApi.loadProductionAssets();
+  const lessonPath = PERCEPTRON;
+  const source = Object.assign({}, assets, {
+    lessonTerms: { [lessonPath]: [{ term: 'Escala', href: '/glossary/escala' }] },
+    cheatsheets: { [lessonPath]: [{ title: 'Chuleta', href: '/cheatsheets/x' }] },
+    practice: { [lessonPath]: [{ title: 'Práctica', href: '/practice/x' }] },
+  });
+  const handler = lessonApi.createHandler({ loadAssets: function () { return source; } });
+  const response = invoke(handler, { method: 'GET', url: PERCEPTRON_CLEAN });
+  const region = fallbackRegion(response.body);
+  const hubs = hubRegion(response.body);
+  const graph = jsonLd(response.body)['@graph'];
+
+  assert.equal(response.headers['content-language'], 'es');
+  assert.match(region, /aria-label="Leer esta lección en otro idioma"/);
+  assert.match(region, /<span class="nav-label">&larr; Anterior<\/span>/);
+  assert.match(region, /<span class="nav-label">Siguiente &rarr;<\/span>/);
+  assert.match(region, /<nav class="lesson-nav-bottom" aria-label="Navegación de lecciones">/);
+  assert.match(region, /Esta lección gratuita forma parte del currículo de AI Engineering from Scratch\./);
+  assert.match(region, /<a href="catalog\.html">Explora el catálogo completo del curso<\/a> o <a href="[^"]+">abre esta lección en GitHub<\/a>\./);
+  assert.match(hubs, /aria-label="Enlaces de fase y glosario"/);
+  assert.match(hubs, /<li><a href="\/">Inicio<\/a><\/li>/);
+  assert.match(hubs, /<span>Términos de esta lección:<\/span>/);
+  assert.match(hubs, /<span>Hojas de referencia:<\/span>/);
+  assert.match(hubs, /<span>Practica esto:<\/span>/);
+  for (const text of ['aria-label="Read this lesson in another language"', 'Review', '>Previous<', '>Next <', 'Lesson navigation', 'Browse the complete course catalog', 'open this lesson on GitHub', 'Phase and glossary links', '<a href="/">Home</a>', 'Terms in this lesson:', 'Cheat sheets:', 'Practice this:']) {
+    assert.equal(region.includes(text) || hubs.includes(text), false, text);
+  }
+  assert.equal(graph[1].itemListElement[0].name, 'Inicio');
+  assert.equal(graph[1].itemListElement[1].name, 'Fase 03: Fundamentos del aprendizaje profundo');
+});
+
+test('English lesson pages keep the English fallback chrome, hub links and breadcrumb labels', function () {
+  const assets = lessonApi.loadProductionAssets();
+  const lessonPath = PERCEPTRON;
+  const source = Object.assign({}, assets, {
+    lessonTerms: { [lessonPath]: [{ term: 'Escala', href: '/glossary/escala' }] },
+  });
+  const handler = lessonApi.createHandler({ loadAssets: function () { return source; } });
+  const response = invoke(handler, { method: 'GET', url: PERCEPTRON_CLEAN + '?lang=en' });
+  const region = fallbackRegion(response.body);
+  assert.equal(response.headers['content-language'], 'en');
+  assert.match(region, /<span class="nav-label">&larr; Previous<\/span>/);
+  assert.match(region, /<span class="nav-label">Next &rarr;<\/span>/);
+  assert.match(region, /<nav class="lesson-nav-bottom" aria-label="Lesson navigation">/);
+  assert.match(region, /This free lesson is part of the AI Engineering from Scratch curriculum\./);
+  assert.match(region, /<a href="catalog\.html">Browse the complete course catalog<\/a>/);
+  assert.match(region, /aria-label="Read this lesson in another language"/);
+  assert.equal(jsonLd(response.body)['@graph'][1].itemListElement[0].name, 'Home');
+  assert.equal(hubRegion(response.body).includes('lesson-hub-links'), false);
+});
+
+test('Spanish certification pages localize the certification notice and Chrome', function () {
+  const assets = makeAssets();
+  const lessonPath = 'certifications/claude/lessons/01-models';
+  assets.lesson.readLocalMarkdown = function () {
+    return '# Decisiones de modelo\n\n> Elige modelos según la evidencia.\n\n## Laboratorio de práctica\n';
+  };
+  assets.lesson.readMarkdown = function () { return ''; };
+  const handler = lessonApi.createHandler({ loadAssets: function () { return assets.lesson; } });
+  const response = invoke(handler, { method: 'GET', query: { path: lessonPath, track: 'claude-example' } });
+  assert.doesNotMatch(fallbackRegion(response.body), /lesson-cert-notice/);
+  assets.lesson.manifest.lessons[lessonPath].context.disclaimer = 'Preparación independiente sin afiliación con Anthropic.';
+  const withNotice = invoke(handler, { method: 'GET', query: { path: lessonPath, track: 'claude-example' } });
+  const region = fallbackRegion(withNotice.body);
+  assert.equal(withNotice.headers['content-language'], 'es');
+  assert.match(region, /<p>Preparación independiente sin afiliación con Anthropic\.<\/p>/);
+  assert.match(region, /aria-label="Preparación independiente para la certificación"/);
+  assert.match(region, /<strong>Preparación independiente<\/strong>/);
+  assert.equal(region.includes('Independent preparation'), false);
+  assert.equal(jsonLd(response.body)['@graph'][1].itemListElement[1].name, 'Certificaciones');
+});
+
+test('lesson links and hub blocks carry the explicit English reader contract', function () {
+  const assets = lessonApi.loadProductionAssets();
+  const handler = lessonApi.createHandler({ loadAssets: function () { return assets; } });
+  const response = invoke(handler, { method: 'GET', url: PERCEPTRON_CLEAN });
+  const source = Object.assign({}, assets, { lessonTerms: { [PERCEPTRON]: [{ term: 'Escala', href: '/glossary/escala' }] } });
+  const withTerms = invoke(lessonApi.createHandler({ loadAssets: function () { return source; } }), { method: 'GET', url: PERCEPTRON_CLEAN });
+
+  assert.match(response.body, /href="\/learn\/[a-z0-9-]+\/[a-z0-9-]+\?lang=en"/);
+  assert.match(withTerms.body, /<nav class="lesson-hub-links"/);
+  assert.match(withTerms.body, /<a href="\/glossary\/escala">Escala<\/a>/);
+  assert.match(withTerms.body, /<a href="\/phase\/deep-learning-core">/);
+});
+
 test('translated lesson URLs fall back to the English page and canonical', async function () {
   const english = lessonApi.loadProductionAssets().readMarkdown(PERCEPTRON);
   for (const reader of [
@@ -1110,7 +1320,7 @@ test('translated lesson URLs fall back to the English page and canonical', async
     const handler = lessonApi.createHandler({ loadAssets: function () { return withTranslations(['hi']); }, readTranslation: reader });
     const response = await invokeAsync(handler, { method: 'GET', url: `${PERCEPTRON_CLEAN}?lang=hi` });
     assert.equal(response.statusCode, 200);
-    assert.match(response.body, /<html lang="en" data-theme="light">/);
+    assert.match(response.body, /<html lang="en" dir="ltr" data-theme="light">/);
     assert.ok(response.body.includes(`<link rel="canonical" href="${PERCEPTRON_URL}">`));
     assert.equal(response.headers['cache-control'], 'public, max-age=0, s-maxage=300, must-revalidate');
     assert.equal(response.headers['content-language'], 'en');
@@ -1126,7 +1336,7 @@ test('translated lesson URLs fall back to the English page and canonical', async
   const french = await invokeAsync(uncovered, { method: 'GET', url: `${PERCEPTRON_CLEAN}?lang=fr` });
   assert.equal(french.statusCode, 200);
   assert.deepEqual(reads, []);
-  assert.match(french.body, /<html lang="en" data-theme="light">/);
+  assert.match(french.body, /<html lang="en" dir="ltr" data-theme="light">/);
   assert.equal(french.headers['cache-control'], 'public, max-age=0, s-maxage=86400, must-revalidate');
 });
 
@@ -1296,16 +1506,16 @@ test('translation coverage check fails when records, published files, or the bui
 test('llms.txt and the API docs state the translation languages and URL pattern', function () {
   const manifest = { lessons: { [PERCEPTRON]: { path: PERCEPTRON, context: { kind: 'course' }, translations: ['hi', 'ar'] } } };
   const section = build.translationLlms(manifest);
-  assert.match(section, /in 2 languages: hi \(हिन्दी, 1 lessons\), ar \(العربية, 1 lessons\)/);
+  assert.match(section, /en 2 idiomas: hi \(हिन्दी, 1 lección\), ar \(العربية, 1 lección\)/);
   assert.match(section, /\/learn\/<phase>\/<lesson>\?lang=<code>/);
   assert.doesNotMatch(section, /\/lesson\?path=/);
   assert.match(section, /\/api\/v1\/resource\?path=<lesson path>&lang=<code>/);
   assert.match(section, /translations\/i18n\/<code>\/<lesson path>\/docs\/<code>\.md/);
   const docs = fs.readFileSync(path.join(ROOT, 'site', 'developer.md'), 'utf8');
-  const listed = docs.match(/besides English: ([^.]+)\./)[1].replace(/\s+/g, ' ').replace(', and ', ', ').split(', ');
+  const listed = docs.match(/además del inglés: ([^.]+)\./)[1].replace(/\s+/g, ' ').replace(' y ', ', ').split(', ');
   assert.deepEqual(listed, translations.TRANSLATION_LANGUAGES);
   const html = fs.readFileSync(path.join(ROOT, 'site', 'developer.html'), 'utf8');
-  assert.deepEqual(html.match(/also published in ([^.]+) at/)[1].replace(', and ', ', ').split(', '), translations.TRANSLATION_LANGUAGES);
+  assert.deepEqual(html.match(/también se publican en ([^.]+) en <code>/)[1].replace(' y ', ', ').split(', '), translations.TRANSLATION_LANGUAGES);
   const spec = JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'openapi.json'), 'utf8'));
   for (const route of ['/learn/{phase}/{lesson}', '/lesson', '/api/v1/resource']) {
     const lang = spec.paths[route].parameters.find(function (parameter) { return parameter.name === 'lang'; });
@@ -1417,7 +1627,7 @@ test('social card route renders known cards only at their versioned URL', functi
   const about = ogCards.cardPath('page', 'about', manifests['og-cards.json'].cards['page/about']);
   const routed = cardRequest(handler, `/api/og?type=page&id=about&v=${about.split('v=')[1]}`, 'GET', { type: 'page', id: 'about', v: about.split('v=')[1] });
   assert.equal(routed.statusCode, 200);
-  assert.deepEqual(rendered, ['Vectors & <Matrices>', 'Vectors & <Matrices>', 'Example Architecture Track', 'About this curriculum']);
+  assert.deepEqual(rendered, ['Vectors & <Matrices>', 'Vectors & <Matrices>', 'Example Architecture Track', 'Sobre este plan de estudios']);
 
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
   const route = config.routes.find(function (rule) { return rule.dest === '/api/og?type=$1&id=$2'; });
@@ -1426,7 +1636,11 @@ test('social card route renders known cards only at their versioned URL', functi
   assert.equal(pattern.test('/og/lesson/../secret.png'), false);
   assert.deepEqual(route.methods, ['GET', 'HEAD']);
   for (const name of ['api/og.js', 'api/lesson.js', 'api/certification.js']) {
-    assert.match(config.functions[name].includeFiles, /lib\/og-render\.js,lib\/og-fonts\/\*\.json/, name);
+    const files = config.functions[name].includeFiles;
+    assert.ok(path.matchesGlob('lib/og-render.js', files), name);
+    for (const font of fs.readdirSync(path.join(ROOT, 'lib/og-fonts')).filter(file => file.endsWith('.json'))) {
+      assert.ok(path.matchesGlob('lib/og-fonts/' + font, files), name + ': ' + font);
+    }
   }
   assert.match(config.functions['api/og.js'].includeFiles, /site\/og-cards\.json/);
 });
@@ -1560,10 +1774,10 @@ test('the home card counts and page labels come from the build inventory', funct
   const artifacts = build.discoverArtifacts();
   const lessons = phases.reduce(function (total, phase) { return total + phase.lessons.length; }, 0);
   const count = function (kind) { return artifacts.filter(function (artifact) { return artifact.kind === kind; }).length; };
-  assert.deepEqual(cards['page/home'].stats, [`${lessons} lessons`, `${phases.length} phases`, `${count('skill')} skills`, `${count('prompt')} prompts`]);
-  assert.equal(cards['page/catalog'].label, `Catalog · ${lessons} lessons`);
+  assert.deepEqual(cards['page/home'].stats, [`${lessons} lecciones`, `${phases.length} fases`, `${count('skill')} skills`, `${count('prompt')} prompts`]);
+  assert.equal(cards['page/catalog'].label, `Catálogo · ${lessons} lecciones`);
   const projects = buildProjectData().projects;
-  assert.equal(cards['page/projects'].label, `Projects · ${projects.length} ready`);
+  assert.equal(cards['page/projects'].label, `Proyectos · ${projects.length} listos`);
   assert.deepEqual(Object.keys(cards).filter(function (key) { return key.startsWith('project/'); }).sort(), projects.map(function (project) { return `project/${project.id}`; }).sort());
 });
 
@@ -1649,8 +1863,8 @@ test('glossary term pages lead with the question, mirror visible FAQ text, and l
     assert.ok(description.length >= 40 && description.length <= 160, page.name + ': ' + description);
     assert.equal((page.html.match(/<h1[\s>]/g) || []).length, 1);
     const heading = textOf(page.html.match(/<h1>([\s\S]*?)<\/h1>/)[1]);
-    assert.match(heading, /^What (?:is|are) .+\?$/);
-    assert.ok(title.startsWith(heading.replace(/^What (?:is|are) /, '').replace(/\?$/, '').replace(/\s*\([^)]*\)$/, '')), title);
+    assert.match(heading, /^¿Qué es .+\?$/);
+    assert.ok(title.startsWith(heading.replace(/^¿Qué es /, '').replace(/\?$/, '').replace(/\s*\([^)]*\)$/, '')), title);
     const graph = hubGraph(page.html);
     assert.deepEqual(graph.map(function (node) { return node['@type']; }), ['DefinedTerm', 'BreadcrumbList', 'FAQPage']);
     assert.equal(graph[0].url, canonical);
@@ -1662,11 +1876,11 @@ test('glossary term pages lead with the question, mirror visible FAQ text, and l
     assert.match(page.html, /<base href="\/">/);
     assert.match(page.html, /<link rel="stylesheet" href="\/hubs\.css\?v=[0-9a-f]{16}">/);
     assert.match(page.html, /<script src="\/header\.js\?v=[0-9a-f]{16}" defer><\/script>/);
-    assert.match(page.markdown, /^# What (?:is|are) .+\?\n\nCanonical page: https:\/\/aiengineeringfromscratch\.com\/glossary\//);
+    assert.match(page.markdown, /^# ¿Qué es .+\?\n\nPágina canónica: https:\/\/aiengineeringfromscratch\.com\/glossary\//);
     assert.doesNotMatch(page.markdown, /<script|<!DOCTYPE/i);
   }
   const adamw = hubs.termPages.find(function (page) { return page.name === 'adamw'; });
-  assert.match(adamw.html, /<title>AdamW: Definition and Common Confusion<\/title>/);
+  assert.match(adamw.html, /<title>AdamW: Definición y confusión habitual<\/title>/);
   assert.match(adamw.html, /href="\/glossary\/adam-optimizer">Adam \(Optimizer\)<\/a>/);
   const adam = hubs.termModels.find(function (model) { return model.slug === 'adam-optimizer'; });
   assert.ok(adam.related.some(function (model) { return model.slug === 'adamw'; }), 'related terms link both ways');
@@ -1674,9 +1888,9 @@ test('glossary term pages lead with the question, mirror visible FAQ text, and l
   const model = function (slug) { return hubs.termModels.find(function (item) { return item.slug === slug; }); };
   const covered = function (slug) { return model(slug).titled.concat(model(slug).mentioned).map(function (lesson) { return lesson.path; }); };
   assert.ok(covered('adamw').includes('phases/03-deep-learning-core/06-optimizers'), 'section headings count as matches');
-  assert.match(adamw.html, /<p>Covered in <a href="\/phase\/deep-learning-core">Phase 03: Deep Learning Core<\/a>/);
-  assert.doesNotMatch(adamw.html, /Taught in/);
-  assert.match(hubs.termPages.find(function (page) { return page.name === 'agent'; }).html, /<p>Taught in <a href="\/phase\/agent-engineering">/);
+  assert.match(adamw.html, /<p>Se cubre en <a href="\/phase\/deep-learning-core">Fase 03: Fundamentos del aprendizaje profundo<\/a>/);
+  assert.doesNotMatch(adamw.html, /Se enseña en/);
+  assert.match(hubs.termPages.find(function (page) { return page.name === 'agent'; }).html, /<p>Se enseña en <a href="\/phase\/agent-engineering">/);
   assert.ok(covered('weight').length > 0);
   assert.ok(!model('weight').titled.some(function (lesson) { return /Open-Weight/.test(lesson.title); }), 'hyphenated words do not match');
   assert.ok(!covered('exact-match-em').includes('phases/02-ml-fundamentals/07-unsupervised-learning'), 'names of two characters are skipped');
@@ -1696,7 +1910,7 @@ test('phase hubs state real lesson counts, link every lesson, and answer a visib
     const canonical = 'https://aiengineeringfromscratch.com/phase/' + page.name;
     const lessons = coursePaths.filter(function (lessonPath) { return phaseHubPath(lessonPath) === '/phase/' + page.name; });
     const title = decodeHtml(page.html.match(/<title>([^<]+)<\/title>/)[1]);
-    assert.ok(title.endsWith(': ' + lessons.length + ' Free Lessons'), title);
+    assert.ok(title.endsWith(': ' + lessons.length + ' lecciones gratuitas'), title);
     assert.ok(title.length <= 60 && !titles.has(title), title);
     titles.add(title);
     assert.equal(textOf(page.html.match(/<h1>([\s\S]*?)<\/h1>/)[1]), title);
@@ -1709,16 +1923,16 @@ test('phase hubs state real lesson counts, link every lesson, and answer a visib
     assert.equal(graph[1].itemListElement[1].item, 'https://aiengineeringfromscratch.com/catalog');
     assert.equal(graph[1].itemListElement[2].item, canonical);
     assertVisibleFaq(page.html, graph[2]);
-    assert.ok(graph[2].mainEntity.some(function (question) { return /^Is Phase \d+ free\?$/.test(question.name) && /free to read/.test(question.acceptedAnswer.text); }));
-    assert.ok(graph[2].mainEntity.some(function (question) { return question.acceptedAnswer.text.includes(lessons.length + ' lessons'); }));
+    assert.ok(graph[2].mainEntity.some(function (question) { return /^¿Es gratuita la fase \d+\?$/.test(question.name) && /se leen gratis/.test(question.acceptedAnswer.text); }));
+    assert.ok(graph[2].mainEntity.some(function (question) { return question.acceptedAnswer.text.includes(lessons.length + ' lecciones'); }));
     assertHubLinksResolve(page.html, hubs, lessonManifest);
-    assert.match(page.markdown, /^# .+: \d+ Free Lessons\n\nCanonical page: /);
+    assert.match(page.markdown, /^# .+: \d+ lecciones gratuitas\n\nPágina canónica: /);
   }
   const deepLearning = hubs.phasePages.find(function (page) { return page.name === 'deep-learning-core'; });
-  assert.match(deepLearning.html, /<h1>Learn Deep Learning from Scratch: \d+ Free Lessons<\/h1>/);
-  assert.match(deepLearning.html, /builds on <a href="\/phase\/ml-fundamentals">Phase 02: ML Fundamentals<\/a>/);
-  assert.match(deepLearning.html, /<h3>What should I know before I start Phase 03\?<\/h3><p>The phase guide gives these prerequisites: /);
-  assert.match(deepLearning.html, /The time estimates of all \d+ lessons add up to about \d+ hours\./);
+  assert.match(deepLearning.html, /<h1>Aprendizaje profundo desde cero: \d+ lecciones gratuitas<\/h1>/);
+  assert.match(deepLearning.html, /se apoya en <a href="\/phase\/ml-fundamentals">Fase 02: Fundamentos de ML<\/a>/);
+  assert.match(deepLearning.html, /<h3>¿Qué debo saber antes de empezar la fase 03\?<\/h3><p>La guía de la fase indica estos requisitos previos: /);
+  assert.match(deepLearning.html, /Las estimaciones de tiempo de las \d+ lecciones suman unas \d+ horas\./);
 });
 
 test('lessons, the glossary page, and sitemaps link the new hubs without changing other pages', function (t) {
@@ -1779,8 +1993,8 @@ test('lesson route breadcrumbs point to the phase hub and list the terms the les
   };
   const course = invoke(handler, { method: 'GET', url: '/learn/math/vectors' });
   assert.equal(course.statusCode, 200);
-  assert.deepEqual(breadcrumbs(course.body)[1], { '@type': 'ListItem', position: 2, name: 'Phase 01: Math Foundations', item: 'https://aiengineeringfromscratch.com/phase/math' });
-  assert.match(course.body, /<nav class="lesson-hub-links"[^>]*>[\s\S]*<a href="\/phase\/math">Phase 01: Math Foundations<\/a>/);
+  assert.deepEqual(breadcrumbs(course.body)[1], { '@type': 'ListItem', position: 2, name: 'Fase 01: Math Foundations', item: 'https://aiengineeringfromscratch.com/phase/math' });
+  assert.match(course.body, /<nav class="lesson-hub-links"[^>]*>[\s\S]*<a href="\/phase\/math">Fase 01: Math Foundations<\/a>/);
   assert.match(course.body, /Terms in this lesson:<\/span> <a href="\/glossary\/vector-space">Vector &lt;Space&gt;<\/a>/);
   assert.doesNotMatch(course.body, /javascript:alert/);
   assert.ok(course.body.indexOf('lesson-hub-links') > course.body.indexOf('<!-- AIFS:LESSON-FALLBACK:END -->'), 'the hub block sits outside the client-rendered region');
@@ -1803,5 +2017,5 @@ test('lesson route breadcrumbs point to the phase hub and list the terms the les
   assert.ok(template.indexOf('<!-- AIFS:LESSON-HUBS:START -->') > template.indexOf('<!-- AIFS:LESSON-FALLBACK:END -->'));
   assert.match(template, /item: ORIGIN \+ hubPhase\.hub/);
   const functions = require('../vercel.json').functions['api/lesson.js'].includeFiles;
-  assert.ok(functions.includes('site/lesson-terms.json'));
+  assert.ok(path.matchesGlob('site/lesson-terms.json', functions));
 });

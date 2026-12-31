@@ -20,27 +20,27 @@ Haz estos pasos en `power_iteration`.
 4. El autovalor es el cociente de Rayleigh $v^T M v$ del $v$ final.
 5. Devuelve `(eigenvalue, fix_sign(v), iters)`.
 
-El test usa el valor absoluto del producto punto. Un mayor autovalor negativo invierte el signo de $v$ en cada paso, y el test aun así debe parar.
+La prueba usa el valor absoluto del producto punto. Un mayor autovalor negativo invierte el signo de $v$ en cada paso, y la prueba aun así debe parar.
 
 ## Entrada y salida
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `v` | array float | `(n,)` | el vector para `fix_sign` |
-| `M` | array float | `(n, n)` | una matriz simétrica |
-| `v0` | array float | `(n,)` | el vector de arranque, no todo ceros |
+| `v` | arreglo de tipo float | `(n,)` | el vector para `fix_sign` |
+| `M` | arreglo de tipo float | `(n, n)` | una matriz simétrica |
+| `v0` | arreglo de tipo float | `(n,)` | el vector de arranque, no todo ceros |
 | `num_iters` | int | escalar | el máximo número de iteraciones |
 | `tol` | float | escalar | la tolerancia para las dos pruebas de parada |
 
-- `fix_sign` devuelve un array float de forma `(n,)`.
-- `power_iteration` devuelve una tupla: un `float` de Python, un array float de forma `(n,)` de longitud 1, y un `int`.
+- `fix_sign` devuelve un arreglo de tipo float de forma `(n,)`.
+- `power_iteration` devuelve una tupla: un `float` de Python, un arreglo de tipo float de forma `(n,)` de longitud 1, y un `int`.
 
 ## Restricciones
 
 - `1 <= n <= 50` y `1 <= num_iters <= 5000`.
 - `M` es simétrica. Su mayor autovalor en valor absoluto tiene un hueco con el siguiente.
 - No cambies los arrays de entrada.
-- Usa solo numpy. No llames a `np.linalg.eig` ni a `np.linalg.eigh`.
+- Usa solo NumPy. No llames a `np.linalg.eig` ni a `np.linalg.eigh`.
 
 ## Ejemplos
 

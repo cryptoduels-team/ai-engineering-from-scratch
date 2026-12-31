@@ -1,0 +1,78 @@
+{
+  "lesson": "14-mcp-apps",
+  "title": "MCP Apps sobre el protocolo sin estado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Dónde debe vincular una App MCP moderna su recurso de UI a una herramienta?",
+      "options": [
+        "Solo en el resultado de texto final",
+        "En un flujo HTTP GET independiente",
+        "En una cookie de sesión MCP",
+        "En la definición de herramienta devuelta por tools/list"
+      ],
+      "correct": 3,
+      "explanation": "El campo anidado _meta.ui.resourceUri en la definición de herramienta permite al host precargar y revisar la UI antes de la invocación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo anuncia un cliente 2026-07-28 el soporte de MCP Apps?",
+      "options": [
+        "Con notifications/initialized",
+        "Con Mcp-Session-Id",
+        "En io.modelcontextprotocol/clientCapabilities.extensions en cada solicitud",
+        "Aceptando todos los recursos ui://"
+      ],
+      "correct": 2,
+      "explanation": "Las extensiones son opt-in mediante el mapa de capacidades del cliente en cada solicitud."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué inicializa ui/initialize?",
+      "options": [
+        "Una sesión de servidor a nivel de protocolo",
+        "Un registro de cliente OAuth",
+        "El puente postMessage de Apps entre un iframe y el host",
+        "El canal Streamable HTTP GET"
+      ],
+      "correct": 2,
+      "explanation": "ui/initialize pertenece al dialecto del puente de Apps y es independiente del handshake del núcleo de MCP que fue eliminado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué respuesta de recurso es la más segura para una App empaquetada (bundled) independiente del usuario?",
+      "options": [
+        "Sin resultType y sin política de cache",
+        "resultType complete, un ttlMs acotado, un cacheScope público y una CSP deny-first",
+        "Un token de sesión incrustado en el HTML",
+        "Un ttlMs ilimitado y dominios con comodines en la CSP"
+      ],
+      "correct": 1,
+      "explanation": "Un resultado completo, pistas de cache explícitas y una CSP acotada hacen que las políticas en el cable y del navegador sean inspeccionables."
+    },
+    {
+      "stage": "post",
+      "question": "Un host recibe un cuerpo de resources/read para un URI pero un encabezado Mcp-Name distinto. ¿Qué debería pasar?",
+      "options": [
+        "Abrir ambos recursos",
+        "Preferir el encabezado",
+        "Preferir el cuerpo",
+        "Devolver HTTP 400 con error JSON-RPC -32020"
+      ],
+      "correct": 3,
+      "explanation": "Los encabezados de enrutamiento y el cuerpo deben coincidir antes de evaluar el soporte de versiones o la política de características; el transporte devuelve HTTP 400 con error JSON-RPC -32020."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el fallback correcto para un host sin soporte de MCP Apps?",
+      "options": [
+        "Devolver HTML como chrome del host confiable",
+        "Mantener la herramienta utilizable con texto normal o salida estructurada y omitir la vinculación de la UI",
+        "Crear una sesión oculta y reintentar",
+        "Conceder la extensión automáticamente"
+      ],
+      "correct": 1,
+      "explanation": "Una extensión opcional no debe hacer que la herramienta subyacente sea inutilizable para los clientes que no la negocian."
+    }
+  ]
+}

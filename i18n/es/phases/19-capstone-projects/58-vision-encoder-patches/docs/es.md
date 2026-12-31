@@ -24,13 +24,13 @@ El patch embedding resuelve esto con una única proyección lineal. Una imagen d
 
 ```mermaid
 flowchart LR
-  Image[224x224x3 image] --> Cut[cut into 16x16 patches]
-  Cut --> Grid[14x14 grid of patches]
-  Grid --> Flatten[flatten each patch]
-  Flatten --> Proj[linear projection]
-  Proj --> Tokens[196 tokens of dim hidden]
-  Tokens --> Pos[add 2D sinusoidal position]
-  Pos --> Out[final token sequence]
+  Image[imagen 224x224x3] --> Cut[dividir en parches 16x16]
+  Cut --> Grid[cuadrícula 14x14 de parches]
+  Grid --> Flatten[aplanar cada parche]
+  Flatten --> Proj[proyección lineal]
+  Proj --> Tokens[196 tokens de dimensión oculta]
+  Tokens --> Pos[sumar posición sinusoidal 2D]
+  Pos --> Out[secuencia final de tokens]
 ```
 
 ### Por qué parches y no píxeles

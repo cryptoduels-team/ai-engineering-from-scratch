@@ -1,17 +1,17 @@
-# Download Folder Sort Desk
+# Escritorio de organización de descargas
 
-Help someone organize local downloads by combining file metadata, content hashes and an explainable category score. Generate collision-free destination proposals and duplicate groups, then export an HTML review desk and a JSON move plan that another file manager can consume.
+Ayuda a alguien a organizar sus descargas locales combinando metadatos de archivo, hashes de contenido y una puntuación de categoría explicable. Genera propuestas de destino sin colisiones y grupos de duplicados, y después exporta un escritorio de revisión en HTML y un plan de movimiento JSON que otro gestor de archivos puede consumir.
 
-The implementation uses Python 3.10+ and standard libraries. Samples are original teaching data. Read [API.md](API.md) for exact input, output and error contracts.
+La implementación usa Python 3.10+ y la biblioteca estándar. Las muestras son datos didácticos originales. Lee [API.md](API.md) para conocer los contratos exactos de entrada, salida y errores.
 
-## Build your version
+## Construye tu versión
 
 ```bash
 python3 scripts/project_test.py download-folder-sort-desk --init learning-artifacts/download-folder-sort-desk
 python3 scripts/project_test.py download-folder-sort-desk --stage 1 --path learning-artifacts/download-folder-sort-desk --strict
 ```
 
-A fresh starter fails clearly until you implement the first contract. Later stages retain your source file. The supplied CLI and presentation helpers are scaffolding; all domain decisions call your implementation.
+Un espacio de trabajo nuevo falla con claridad hasta que implementes el primer contrato. Las etapas posteriores conservan tu archivo fuente. La CLI y los ayudantes de presentación provistos son andamiaje; todas las decisiones de dominio llaman a tu implementación.
 
 ```bash
 python3 scripts/project_test.py download-folder-sort-desk --all --path learning-artifacts/download-folder-sort-desk --strict
@@ -19,7 +19,7 @@ cd learning-artifacts/download-folder-sort-desk
 python3 cli.py samples/input.json --output my-output
 ```
 
-## Run the reference and your own input
+## Ejecuta la referencia y tu propia entrada
 
 ```bash
 python3 scripts/project_test.py download-folder-sort-desk --all --solution --strict
@@ -28,21 +28,21 @@ python3 cli.py samples/input.json --output demo-output
 python3 cli.py /absolute/path/to/your-input.json --output your-output
 ```
 
-Input JSON contains folder relative to the JSON file and optional occupied destination strings. Outputs: moves.json, duplicates.json, review.html. Download and edit decisions.json with the retained fingerprint and an approved array of source paths, then rerun with --decisions decisions.json. A file manager imports review_plan(folder, json.load(open("moves.json")), decisions) and executes only its approved moves after checking destination availability.
+La entrada JSON contiene la carpeta relativa al archivo JSON y cadenas opcionales de destinos ocupados. Salidas: moves.json, duplicates.json, review.html. Descarga y edita decisions.json con la huella retenida y un arreglo `approved` de rutas fuente; después vuelve a ejecutar con `--decisions decisions.json`. Un gestor de archivos importa `review_plan(folder, json.load(open("moves.json")), decisions)` y ejecuta solo sus movimientos aprobados tras comprobar la disponibilidad del destino.
 
-## Worked example and limits
+## Ejemplo resuelto y límites
 
-handout.txt and duplicate.txt contain the same bytes. Their filenames differ while their SHA-256 values agree.
+handout.txt y duplicate.txt contienen los mismos bytes. Sus nombres de archivo difieren mientras sus valores SHA-256 coinciden.
 
-No files move in this project. File managers must reserve destinations and recheck identity immediately before a move; this planning gate is not a transaction or OS sandbox.
+En este proyecto no se mueve ningún archivo. Los gestores de archivos deben reservar los destinos y volver a comprobar la identidad justo antes de mover; esta puerta de planificación no es una transacción ni un sandbox del sistema operativo.
 
-## Stages
+## Etapas
 
-1. [Inventory files and compute content identities](stages/01-inventory/docs/en.md)
-2. [Score categories from visible file features](stages/02-score/docs/en.md)
-3. [Plan destinations and surface naming conflicts](stages/03-destinations/docs/en.md)
-4. [Export a reviewed filing plan for a file manager](stages/04-review/docs/en.md)
+1. [Inventaría archivos y calcula identidades de contenido](stages/01-inventory/docs/en.md)
+2. [Puntúa categorías a partir de características visibles del archivo](stages/02-score/docs/en.md)
+3. [Planifica destinos y saca a la luz conflictos de nombres](stages/03-destinations/docs/en.md)
+4. [Exporta un plan de archivo revisado para un gestor de archivos](stages/04-review/docs/en.md)
 
-## Primary references
+## Referencias principales
 
-- [Technical reference](https://docs.python.org/3/library/)
+- [Referencia técnica](https://docs.python.org/3/library/)

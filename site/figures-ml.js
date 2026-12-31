@@ -9,6 +9,8 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, select = LF.select;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   // ── linear-regression-fit: drag slope + intercept, watch the MSE ───────────
   function linearRegressionFit(host) {
@@ -36,18 +38,18 @@
       svg.appendChild(svgEl('line', { x1: px(x1), y1: py(state.m * x1 + state.b), x2: px(x2), y2: py(state.m * x2 + state.b), stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       for (i = 0; i < X.length; i++) { svg.appendChild(svgEl('circle', { cx: px(X[i]), cy: py(Y[i]), r: '4', fill: 'var(--ink,#1a1a1a)' })); }
       var mse = se / X.length;
-      status.innerHTML = 'MSE = ' + mse.toFixed(3);
-      meta.textContent = 'line y = ' + state.m.toFixed(2) + 'x + ' + state.b.toFixed(2) + '  ·  ' + X.length + ' points  ·  orange bars are residuals';
-      formula.textContent = 'MSE = (1/n) Σ (yᵢ − (m·xᵢ + b))²   ·   least squares finds the m, b that minimize it';
+      status.innerHTML = 'MSE = ' + esNum(mse.toFixed(3));
+      meta.textContent = 'recta y = ' + esNum(state.m.toFixed(2)) + 'x + ' + esNum(state.b.toFixed(2)) + '  ·  ' + X.length + ' puntos  ·  las barras naranjas son residuales';
+      formula.textContent = 'MSE = (1/n) Σ (yᵢ − (m·xᵢ + b))²   ·   mínimos cuadrados encuentra los m, b que lo minimizan';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'm', 'slope m', -0.5, 2.0, 0.01),
-      slider(state, 'b', 'intercept b', -2.0, 5.0, 0.05)
+      slider(state, 'm', 'pendiente m', -0.5, 2.0, 0.01),
+      slider(state, 'b', 'ordenada b', -2.0, 5.0, 0.05)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LINEAR REGRESSION FIT']), el('span', {}, ['drag slope and intercept'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['AJUSTE DE REGRESIÓN LINEAL']), el('span', {}, ['arrastra pendiente y ordenada'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each orange bar is a residual, the gap between a point and the line. Squaring and averaging them gives the mean squared error. Least squares is just the choice of slope and intercept that makes that average as small as possible.'])
+      el('div', { class: 'lf-cap' }, ['Cada barra naranja es un residual, la distancia entre un punto y la recta. Elevarlos al cuadrado y promediarlos da el error cuadrático medio. Mínimos cuadrados solo elige la pendiente y la ordenada que hacen ese promedio lo más pequeño posible.'])
     ]));
     state._render();
   }
@@ -73,18 +75,18 @@
         svg.appendChild(svgEl('line', { x1: px(xb), y1: PAD, x2: px(xb), y2: H - PAD, stroke: 'var(--warn,#b8870f)', 'stroke-width': '1.5' }));
         svg.appendChild(svgEl('circle', { cx: px(xb), cy: py(0.5), r: '4', fill: 'var(--warn,#b8870f)' }));
       }
-      status.innerHTML = xb === null ? 'no boundary' : 'x* = ' + xb.toFixed(2) + ' <small>at p = 0.5</small>';
-      meta.textContent = 'steepness grows with |w|  ·  the boundary shifts with b  ·  output is a probability in (0, 1)';
-      formula.textContent = 's(x) = 1 / (1 + e^−(w·x + b))   ·   decision boundary where w·x + b = 0  →  x* = −b/w';
+      status.innerHTML = xb === null ? 'sin frontera' : 'x* = ' + esNum(xb.toFixed(2)) + ' <small>en p = 0,5</small>';
+      meta.textContent = 'la pendiente crece con |w|  ·  la frontera se desplaza con b  ·  la salida es una probabilidad en (0, 1)';
+      formula.textContent = 's(x) = 1 / (1 + e^−(w·x + b))   ·   frontera de decisión donde w·x + b = 0  →  x* = −b/w';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'w', 'weight w', -4, 4, 0.05),
-      slider(state, 'b', 'bias b', -5, 5, 0.05)
+      slider(state, 'w', 'peso w', -4, 4, 0.05),
+      slider(state, 'b', 'sesgo b', -5, 5, 0.05)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LOGISTIC SIGMOID']), el('span', {}, ['drag w and b'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SIGMOIDE LOGÍSTICA']), el('span', {}, ['arrastra w y b'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Logistic regression squashes a linear score through the sigmoid to get a probability. The weight controls how sharply the curve turns; the bias slides it left or right. The orange line is the decision boundary, where the probability crosses one half.'])
+      el('div', { class: 'lf-cap' }, ['La regresión logística comprime una puntuación lineal con la sigmoide para obtener una probabilidad. El peso controla cuán agudamente gira la curva; el sesgo la desliza a izquierda o derecha. La línea naranja es la frontera de decisión, donde la probabilidad cruza la mitad.'])
     ]));
     state._render();
   }
@@ -135,18 +137,18 @@
         if (onN) sv++;
         svg.appendChild(svgEl('circle', { cx: px(p[0]), cy: py(p[1]), r: onN ? '6' : '4', fill: 'var(--ink-mute,#999)', stroke: onN ? 'var(--warn,#b8870f)' : 'none', 'stroke-width': '2' }));
       }
-      status.innerHTML = sv + ' <small>support vectors</small>';
-      meta.textContent = 'margin width ' + (2 * state.margin).toFixed(2) + '  ·  points ringed in gold sit on the margin  ·  the wider the street, the better it generalizes';
-      formula.textContent = 'maximize the margin 2/‖w‖ subject to yᵢ(w·xᵢ + b) ≥ 1   ·   only the support vectors define the boundary';
+      status.innerHTML = sv + ' <small>vectores de soporte</small>';
+      meta.textContent = 'ancho del margen ' + esNum((2 * state.margin).toFixed(2)) + '  ·  los puntos con anillo dorado están sobre el margen  ·  cuanto más ancha la calle, mejor generaliza';
+      formula.textContent = 'maximiza el margen 2/‖w‖ sujeto a yᵢ(w·xᵢ + b) ≥ 1   ·   solo los vectores de soporte definen la frontera';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'ang', 'boundary angle', 0, 180, 1),
-      slider(state, 'margin', 'margin width', 0.3, 2.5, 0.05)
+      slider(state, 'ang', 'ángulo de la frontera', 0, 180, 1),
+      slider(state, 'margin', 'ancho del margen', 0.3, 2.5, 0.05)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SVM MARGIN']), el('span', {}, ['rotate the boundary, widen the street'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MARGEN SVM']), el('span', {}, ['rota la frontera, ensancha la calle'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A support vector machine does not just separate the classes, it pushes the boundary as far from both as it can. The dashed lines mark the margin; the points touching them, ringed in gold, are the support vectors. Move every other point and nothing changes.'])
+      el('div', { class: 'lf-cap' }, ['Una máquina de vectores de soporte no solo separa las clases: empuja la frontera lo más lejos posible de ambas. Las líneas punteadas marcan el margen; los puntos que las tocan, con anillo dorado, son los vectores de soporte. Mueve cualquier otro punto y no cambia nada.'])
     ]));
     state._render();
   }
@@ -180,16 +182,16 @@
       for (i = 0; i < PTS.length; i++) {
         svg.appendChild(svgEl('circle', { cx: px(PTS[i][0]), cy: py(PTS[i][1] ? 0.96 : 0.04), r: '4', fill: PTS[i][1] ? 'var(--blueprint,#3553ff)' : 'var(--ink-mute,#999)' }));
       }
-      var regime = state.k <= 2 ? 'jagged · overfit' : state.k >= 11 ? 'flat · underfit' : 'balanced';
+      var regime = state.k <= 2 ? 'dentada · sobreajuste' : state.k >= 11 ? 'plana · subajuste' : 'balanceada';
       status.innerHTML = 'k = ' + state.k + ' <small>· ' + regime + '</small>';
-      meta.textContent = 'top dots are class 1, bottom dots class 0  ·  the curve is P(class 1) from the k nearest points';
-      formula.textContent = 'P(y = 1 | x) = (fraction of class 1 among the k nearest)   ·   small k follows noise, large k washes it out';
+      meta.textContent = 'los puntos de arriba son clase 1, los de abajo clase 0  ·  la curva es P(clase 1) a partir de los k puntos más cercanos';
+      formula.textContent = 'P(y = 1 | x) = (fracción de clase 1 entre los k más cercanos)   ·   k pequeño sigue el ruido; k grande lo diluye';
     };
-    var grid = el('div', {}, [slider(state, 'k', 'k (number of neighbors)', 1, 17, 1)]);
+    var grid = el('div', {}, [slider(state, 'k', 'k (número de vecinos)', 1, 17, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['K-NN SMOOTHNESS']), el('span', {}, ['drag k'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SUAVITUD K-NN']), el('span', {}, ['arrastra k'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['With k = 1 the prediction copies the nearest point exactly, so the curve is jagged and fits every quirk. Raising k averages over more neighbors, smoothing the boundary until, at very large k, it flattens toward the overall class rate and ignores local structure.'])
+      el('div', { class: 'lf-cap' }, ['Con k = 1 la predicción copia exactamente el punto más cercano, así que la curva es dentada y se ajusta a cada rareza. Subir k promedia más vecinos y suaviza la frontera hasta que, con un k muy grande, se aplana hacia la tasa global de clases e ignora la estructura local.'])
     ]));
     state._render();
   }
@@ -252,15 +254,15 @@
         svg.appendChild(svgEl('path', { d: 'M ' + (cx - 7) + ' ' + cy + ' L ' + (cx + 7) + ' ' + cy + ' M ' + cx + ' ' + (cy - 7) + ' L ' + cx + ' ' + (cy + 7), stroke: COLORS[i], 'stroke-width': '2.5' }));
         svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: '8', fill: 'none', stroke: COLORS[i], 'stroke-width': '2' }));
       }
-      status.innerHTML = 'WCSS = ' + f.wcss.toFixed(2);
-      meta.textContent = 'iteration ' + state.iter + ' of 6  ·  crosses are centroids  ·  WCSS falls every step until assignments stop changing';
-      formula.textContent = 'repeat: assign each point to its nearest centroid → move each centroid to its cluster mean   ·   WCSS = Σ ‖x − μ‖²';
+      status.innerHTML = 'WCSS = ' + esNum(f.wcss.toFixed(2));
+      meta.textContent = 'iteración ' + state.iter + ' de 6  ·  las cruces son centroides  ·  el WCSS baja en cada paso hasta que las asignaciones dejan de cambiar';
+      formula.textContent = 'repetir: asigna cada punto a su centroide más cercano → mueve cada centroide a la media de su clúster   ·   WCSS = Σ ‖x − μ‖²';
     };
-    var grid = el('div', {}, [slider(state, 'iter', 'iteration', 0, 6, 1)]);
+    var grid = el('div', {}, [slider(state, 'iter', 'iteración', 0, 6, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['K-MEANS STEP']), el('span', {}, ['step through the iterations'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PASO DE K-MEANS']), el('span', {}, ['avanza por las iteraciones'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['K-means alternates two steps: assign every point to its nearest centroid, then move each centroid to the mean of its points. The within-cluster sum of squares can only fall, so the algorithm converges once no point switches clusters.'])
+      el('div', { class: 'lf-cap' }, ['K-means alterna dos pasos: asigna cada punto a su centroide más cercano y luego mueve cada centroide a la media de sus puntos. La suma de cuadrados dentro del clúster solo puede bajar, así que el algoritmo converge cuando ningún punto cambia de clúster.'])
     ]));
     state._render();
   }
@@ -304,15 +306,15 @@
       var splits = Math.pow(2, depth) - 1;
       var leaves = Math.pow(2, depth);
       var over = leaves > REAL_LEAVES;
-      status.innerHTML = splits + ' <small>internal splits · ' + leaves + ' leaves</small>';
-      meta.textContent = (over ? 'past the data: ' + leaves + ' leaves for ~' + REAL_LEAVES + ' real regions, the tree starts memorizing noise' : 'depth ' + depth + ': still tracking real structure');
-      formula.textContent = 'a depth-d binary tree has up to 2^d − 1 splits and 2^d leaves   ·   d = ' + depth + '  →  ' + splits + ' splits, ' + leaves + ' leaves';
+      status.innerHTML = splits + ' <small>divisiones internas · ' + leaves + ' hojas</small>';
+      meta.textContent = (over ? 'más allá de los datos: ' + leaves + ' hojas para ~' + REAL_LEAVES + ' regiones reales; el árbol empieza a memorizar ruido' : 'profundidad ' + depth + ': aún sigue la estructura real');
+      formula.textContent = 'un árbol binario de profundidad d tiene hasta 2^d − 1 divisiones y 2^d hojas   ·   d = ' + depth + '  →  ' + splits + ' divisiones, ' + leaves + ' hojas';
     };
-    var grid = el('div', {}, [slider(state, 'depth', 'max depth', 0, 6, 1)]);
+    var grid = el('div', {}, [slider(state, 'depth', 'profundidad máx.', 0, 6, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DECISION TREE DEPTH']), el('span', {}, ['drag the max depth'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PROFUNDIDAD DEL ÁRBOL DE DECISIÓN']), el('span', {}, ['arrastra la profundidad máxima'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each extra level of depth doubles the leaves and squares the regions the tree can carve. A few splits capture the real structure; beyond that the leaves turn gold, a sign the tree is fitting one point at a time instead of a pattern.'])
+      el('div', { class: 'lf-cap' }, ['Cada nivel de profundidad extra duplica las hojas y eleva al cuadrado las regiones que el árbol puede recortar. Unas pocas divisiones capturan la estructura real; más allá de eso, las hojas se vuelven doradas: señal de que el árbol ajusta un punto a la vez en lugar de un patrón.'])
     ]));
     state._render();
   }
@@ -346,14 +348,14 @@
       }
       svg.appendChild(svgEl('path', { d: path, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }));
       svg.appendChild(svgEl('circle', { cx: sx, cy: sy, r: '4', fill: 'var(--warn,#b8870f)' }));
-      meta.textContent = raw ? 'raw features: contours are stretched, so descent zig-zags across the narrow valley' : 'standardized: contours are near-circular, so descent heads almost straight to the minimum';
-      formula.textContent = raw ? 'unequal feature scales → elongated loss surface → slow, oscillating convergence' : 'x′ = (x − μ) / σ   →   each feature unit variance → round bowl → fast descent';
+      meta.textContent = raw ? 'características crudas: los contornos están estirados, así que el descenso zigzaguea por el valle estrecho' : 'estandarizadas: los contornos son casi circulares, así que el descenso va casi directo al mínimo';
+      formula.textContent = raw ? 'escalas desiguales → superficie de pérdida alargada → convergencia lenta y oscilante' : 'x′ = (x − μ) / σ   →   cada característica con varianza unitaria → cuenco redondo → descenso rápido';
     };
-    var grid = el('div', {}, [select(state, 'mode', 'features', [['raw (unscaled)', 'raw'], ['standardized', 'scaled']])]);
+    var grid = el('div', {}, [select(state, 'mode', 'características', [['crudas (sin escalar)', 'raw'], ['estandarizadas', 'scaled']])]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['FEATURE SCALING']), el('span', {}, ['toggle raw vs standardized'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ESCALADO DE CARACTERÍSTICAS']), el('span', {}, ['alterna crudas vs estandarizadas'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['When features live on different scales the loss surface is a long narrow valley, and gradient descent bounces between the walls. Standardizing each feature to zero mean and unit variance rounds the bowl, so the same algorithm walks almost straight to the minimum.'])
+      el('div', { class: 'lf-cap' }, ['Cuando las características viven en escalas distintas, la superficie de pérdida es un valle largo y estrecho, y el descenso de gradiente rebota entre las paredes. Estandarizar cada característica a media cero y varianza unitaria redondea el cuenco, de modo que el mismo algoritmo camina casi directo al mínimo.'])
     ]));
     state._render();
   }
@@ -387,15 +389,15 @@
       svg.appendChild(svgEl('circle', { cx: tx, cy: py(la), r: '4', fill: 'var(--ink-mute,#999)' }));
       svg.appendChild(svgEl('circle', { cx: tx, cy: py(lb), r: '4', fill: 'var(--blueprint,#3553ff)' }));
       bar.style.width = (postB * 100).toFixed(1) + '%';
-      status.innerHTML = 'P(B | x) = ' + postB.toFixed(3);
-      meta.textContent = 'observed x = ' + state.x.toFixed(2) + '  ·  likelihood A ' + la.toFixed(3) + '  ·  likelihood B ' + lb.toFixed(3) + '  ·  equal priors';
-      formula.textContent = 'P(B | x) = P(x | B)·P(B) / Σ_c P(x | c)·P(c)   ·   with equal priors, the bigger likelihood wins';
+      status.innerHTML = 'P(B | x) = ' + esNum(postB.toFixed(3));
+      meta.textContent = 'x observada = ' + esNum(state.x.toFixed(2)) + '  ·  verosimilitud A ' + esNum(la.toFixed(3)) + '  ·  verosimilitud B ' + esNum(lb.toFixed(3)) + '  ·  priors iguales';
+      formula.textContent = 'P(B | x) = P(x | B)·P(B) / Σ_c P(x | c)·P(c)   ·   con priors iguales, gana la verosimilitud mayor';
     };
-    var grid = el('div', {}, [slider(state, 'x', 'observed feature value', 0.02, 0.98, 0.01)]);
+    var grid = el('div', {}, [slider(state, 'x', 'valor observado de la característica', 0.02, 0.98, 0.01)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['NAIVE BAYES']), el('span', {}, ['drag the observed value'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BAYES INGENUO']), el('span', {}, ['arrastra el valor observado'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each class has its own bell curve over the feature. The orange line is what you observed; the dots are how likely each class is to produce it. Bayes turns those likelihoods, weighted by the priors, into the posterior bar, the probability the point belongs to class B.'])
+      el('div', { class: 'lf-cap' }, ['Cada clase tiene su propia campana sobre la característica. La línea naranja es lo que observaste; los puntos son la probabilidad de que cada clase lo produzca. Bayes convierte esas verosimilitudes, ponderadas por los priors, en la barra posterior: la probabilidad de que el punto pertenezca a la clase B.'])
     ]));
     state._render();
   }
@@ -423,15 +425,15 @@
       var recall = 0; // it never predicts positive → zero true positives
       bar.style.width = (acc * 100).toFixed(1) + '%';
       barWrap.classList.toggle('over', pos < 0.2);
-      status.innerHTML = (acc * 100).toFixed(1) + '% <small>accuracy · 0% recall</small>';
-      meta.textContent = 'predict everything negative: catches all ' + Math.round(neg * N) + ' negatives, misses all ' + Math.round(pos * N) + ' positives  ·  gold = positives never found';
-      formula.textContent = 'accuracy = (1 − positive rate)   ·   recall = 0   ·   high accuracy here means nothing';
+      status.innerHTML = esNum((acc * 100).toFixed(1)) + '% <small>exactitud · 0% de recall</small>';
+      meta.textContent = 'predice todo como negativo: atrapa los ' + Math.round(neg * N) + ' negativos, pierde los ' + Math.round(pos * N) + ' positivos  ·  dorado = positivos que nunca encuentra';
+      formula.textContent = 'exactitud = (1 − tasa de positivos)   ·   recall = 0   ·   una exactitud alta aquí no significa nada';
     };
-    var grid = el('div', {}, [slider(state, 'ratio', 'positive-class ratio (%)', 1, 50, 1)]);
+    var grid = el('div', {}, [slider(state, 'ratio', 'proporción de clase positiva (%)', 1, 50, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CLASS IMBALANCE']), el('span', {}, ['drag the positive ratio'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DESEQUILIBRIO DE CLASES']), el('span', {}, ['arrastra la proporción positiva'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['When one class is rare, a classifier that always predicts the majority scores high accuracy while catching none of the cases you care about. The gold slice, the positives it never finds, is invisible to accuracy. This is why recall and F1 matter on imbalanced data.'])
+      el('div', { class: 'lf-cap' }, ['Cuando una clase es rara, un clasificador que siempre predice la mayoría logra una exactitud alta sin atrapar ningún caso que te importe. La porción dorada, los positivos que nunca encuentra, es invisible para la exactitud. Por eso importan el recall y la puntuación F1 en datos desequilibrados.'])
     ]));
     state._render();
   }
@@ -460,15 +462,15 @@
         }
       }
       var trainFrac = (k - 1) / k;
-      status.innerHTML = k + '-fold <small>· ' + k + ' rounds</small>';
-      meta.textContent = 'each round trains on ' + (k - 1) + ' folds (' + Math.round(trainFrac * 100) + '%) and validates on the gold one  ·  every example is held out exactly once';
-      formula.textContent = 'split data into k equal folds → for each fold, train on the other k−1 and score on it → average the k scores';
+      status.innerHTML = k + ' pliegues <small>· ' + k + ' rondas</small>';
+      meta.textContent = 'cada ronda entrena con ' + (k - 1) + ' pliegues (' + Math.round(trainFrac * 100) + '%) y valida en el dorado  ·  cada ejemplo se reserva exactamente una vez';
+      formula.textContent = 'divide los datos en k pliegues iguales → por cada pliegue, entrena con los otros k−1 y evalúa sobre él → promedia las k puntuaciones';
     };
-    var grid = el('div', {}, [slider(state, 'k', 'number of folds k', 2, 10, 1)]);
+    var grid = el('div', {}, [slider(state, 'k', 'número de pliegues k', 2, 10, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['K-FOLD CROSS-VALIDATION']), el('span', {}, ['drag k'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['VALIDACIÓN CRUZADA K-FOLD']), el('span', {}, ['arrastra k'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each row is one round: the gold fold is held out for validation, the blue folds are used for training. Rotating the held-out fold means every example is scored exactly once, and averaging the k scores gives a more stable estimate than a single split.'])
+      el('div', { class: 'lf-cap' }, ['Cada fila es una ronda: el pliegue dorado se reserva para validación y los pliegues azules se usan para entrenamiento. Rotar el pliegue reservado hace que cada ejemplo se evalúe exactamente una vez, y promediar las k puntuaciones da una estimación más estable que una única partición.'])
     ]));
     state._render();
   }

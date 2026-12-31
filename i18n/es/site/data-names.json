@@ -1,6 +1,6 @@
 {
  "phases/00-setup-and-tooling/01-dev-environment": {
-  "name_es": "Entorno de Desarrollo",
+  "name_es": "Entorno de desarrollo",
   "summary_es": "Tus herramientas dan forma a tu manera de pensar. Configúralas una vez, configúralas bien."
  },
  "phases/00-setup-and-tooling/02-git-and-collaboration": {
@@ -64,7 +64,7 @@
   "summary_es": "Una matriz es una máquina que deforma el espacio. Aprende qué le hace a cada punto y comprenderás la transformación completa."
  },
  "phases/01-math-foundations/04-calculus-for-ml": {
-  "name_es": "Cálculo para Machine Learning",
+  "name_es": "Cálculo para el aprendizaje automático",
   "summary_es": "Las derivadas te indican hacia dónde está la pendiente descendente. Eso es todo lo que una red neuronal necesita para aprender."
  },
  "phases/01-math-foundations/05-chain-rule-and-autodiff": {
@@ -108,7 +108,7 @@
   "summary_es": "Tu función de distancia define qué significa \"similar\". Elige mal y todo lo que viene después se rompe."
  },
  "phases/01-math-foundations/15-statistics-for-ml": {
-  "name_es": "Estadística para Machine Learning",
+  "name_es": "Estadística para el aprendizaje automático",
   "summary_es": "La estadística es cómo sabes si tu modelo realmente funciona o simplemente tuvo suerte."
  },
  "phases/01-math-foundations/16-sampling-methods": {
@@ -132,7 +132,7 @@
   "summary_es": "Toda señal es una suma de ondas senoidales. La transformada de Fourier te dice cuáles."
  },
  "phases/01-math-foundations/21-graph-theory": {
-  "name_es": "Teoría de grafos para Machine Learning",
+  "name_es": "Teoría de grafos para el aprendizaje automático",
   "summary_es": "Los grafos son la estructura de datos de las relaciones. Si tus datos tienen conexiones, necesitas teoría de grafos."
  },
  "phases/01-math-foundations/22-stochastic-processes": {
@@ -140,7 +140,7 @@
   "summary_es": "Aleatoriedad con estructura. Las matemáticas detrás de los paseos aleatorios, las cadenas de Markov y los modelos de difusión."
  },
  "phases/02-ml-fundamentals/01-what-is-machine-learning": {
-  "name_es": "¿Qué es el machine learning",
+  "name_es": "¿Qué es el aprendizaje automático?",
   "summary_es": "El machine learning consiste en enseñar a las computadoras a encontrar patrones en los datos en lugar de escribir reglas a mano."
  },
  "phases/02-ml-fundamentals/02-linear-regression": {
@@ -292,7 +292,7 @@
   "summary_es": "Un clasificador es una función que va de los píxeles a una distribución de probabilidad sobre las clases. Todo lo demás es fontanería."
  },
  "phases/04-computer-vision/05-transfer-learning": {
-  "name_es": "Transfer Learning & Fine-Tuning",
+  "name_es": "Aprendizaje por transferencia y ajuste fino",
   "summary_es": "Alguien más gastó un millón de horas de GPU enseñándole a una red cómo se ven los bordes, las texturas y las partes de los objetos. Antes de entrenar las tuyas, deberías pedir prestadas esas características."
  },
  "phases/04-computer-vision/06-object-detection-yolo": {
@@ -316,7 +316,7 @@
   "summary_es": "Un modelo de difusión aprende a quitar ruido. Entrénalo para eliminar una cantidad minúscula de ruido de una imagen ruidosa, repite eso hacia atrás mil veces y tienes un generador de imágenes."
  },
  "phases/04-computer-vision/11-stable-diffusion": {
-  "name_es": "Stable Diffusion — Arquitectura y fine-tuning",
+  "name_es": "Stable Diffusion: arquitectura y ajuste fino",
   "summary_es": "Stable Diffusion es un DDPM que opera en el espacio latente de un VAE preentrenado, condicionado por texto mediante cross-attention, muestreado con un solver ODE determinista rápido y dirigido por classifier-free guidance."
  },
  "phases/04-computer-vision/12-video-understanding": {
@@ -476,7 +476,7 @@
   "summary_es": "Word2Vec te daba un vector por palabra. Los modelos de embeddings modernos te dan un vector por pasaje, multilingüe, con vistas dispersas, densas y multi-vector, con un tamaño ajustado a tu índice. Si eliges mal, tu RAG recupera lo equivocado."
  },
  "phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag": {
-  "name_es": "Estrategias de chunking para RAG",
+  "name_es": "Estrategias de fragmentación para RAG",
   "summary_es": "La configuración de chunking influye en la calidad de la recuperación tanto como la elección del modelo de embeddings (Vectara NAACL 2025). Si el chunking está mal, no hay reranking que te salve."
  },
  "phases/05-nlp-foundations-to-advanced/24-coreference-resolution": {
@@ -520,7 +520,7 @@
   "summary_es": "El reconocimiento de voz es clasificación de audio en cada paso temporal, unido por un modelo de secuencia que conoce el inglés y el silencio. CTC, RNN-T y atención son las tres maneras de hacerlo. Elige una y entiende por qué."
  },
  "phases/06-speech-and-audio/05-whisper-architecture-finetuning": {
-  "name_es": "Whisper — Arquitectura y fine-tuning",
+  "name_es": "Whisper: arquitectura y ajuste fino",
   "summary_es": "Whisper es un encoder-decoder transformer de ventana de 30 segundos, entrenado con 680k horas de pares audio-texto multilingües débilmente supervisados. Una arquitectura, múltiples tareas, robusto en 99 idiomas. El ASR de referencia de 2026."
  },
  "phases/06-speech-and-audio/06-speaker-recognition-verification": {
@@ -588,7 +588,7 @@
   "summary_es": "La atención es invariante ante las permutaciones. «The cat sat on the mat» y «mat the on sat cat the» producen la misma salida sin señal posicional. Tres algoritmos lo corrigen — cada uno con una apuesta distinta sobre lo que significa «posición»."
  },
  "phases/07-transformers-deep-dive/05-full-transformer": {
-  "name_es": "El Transformer completo — Encoder + Decoder",
+  "name_es": "El transformer completo: codificador y decodificador",
   "summary_es": "La atención es la estrella. Todo lo demás — conexiones residuales, normalización, feed-forward, atención cruzada — es el andamiaje que permite apilarla en profundidad."
  },
  "phases/07-transformers-deep-dive/06-bert-masked-language-modeling": {
@@ -600,7 +600,7 @@
   "summary_es": "BERT ve a ambos lados. GPT ve solo el pasado. La máscara triangular es la línea de código con mayores consecuencias de toda la IA moderna."
  },
  "phases/07-transformers-deep-dive/08-t5-bart-encoder-decoder": {
-  "name_es": "T5, BART — Modelos encoder-decoder",
+  "name_es": "T5 y BART: modelos con codificador y decodificador",
   "summary_es": "Los encoders entienden. Los decoders generan. Vuelve a unirlos y obtienes un modelo construido para tareas de entrada → salida: traducir, resumir, reescribir, transcribir."
  },
  "phases/07-transformers-deep-dive/09-vision-transformers": {
@@ -708,7 +708,7 @@
   "summary_es": "La programación dinámica necesita un modelo. Monte Carlo no necesita nada más que episodios. Ejecuta la política, observa los retornos, promédialos. La idea más simple en RL — y la que desbloquea todo lo que viene después."
  },
  "phases/09-reinforcement-learning/04-q-learning-sarsa": {
-  "name_es": "Diferencia Temporal — Q-Learning & SARSA",
+  "name_es": "Aprendizaje por diferencias temporales: Q-learning y SARSA",
   "summary_es": "Monte Carlo espera hasta que el episodio termina. TD actualiza después de cada paso haciendo bootstrapping de la siguiente estimación de valor. Q-learning es off-policy y optimista; SARSA es on-policy y prudente. Ambos son una línea de código. Ambos sustentan todos los métodos de deep-RL de esta fase."
  },
  "phases/09-reinforcement-learning/05-dqn": {
@@ -780,7 +780,7 @@
   "summary_es": "RLHF necesita humanos en el bucle. Constitutional AI reemplaza a la mayoría de ellos con el propio modelo. Escribe una lista de principios, haz que el modelo critique sus propias salidas contra esos principios y entrena con las críticas. DeepSeek-R1 llevó esto más lejos en 2025: deja que el modelo genere millones de trazas de razonamiento, califícalas con una regla y ejecuta GRPO sobre el resultado. La mayor parte del \"trabajo de alineación\" en un modelo frontera de 2026 es la alineación del propio modelo. Esta lección construye ambos bucles."
  },
  "phases/10-llms-from-scratch/10-evaluation": {
-  "name_es": "Evaluación: Benchmarks, Evals, LM Harness",
+  "name_es": "Evaluación: pruebas de referencia y LM Evaluation Harness",
   "summary_es": "Ley de Goodhart: cuando una medida se convierte en un objetivo, deja de ser una buena medida. Todos los laboratorios frontera manipulan los benchmarks. Los puntajes de MMLU suben mientras los modelos siguen sin poder contar de forma confiable cuántas letras R hay en \"strawberry\". La única evaluación que importa es TU eval -- en TU tarea, con TUS datos."
  },
  "phases/10-llms-from-scratch/11-quantization": {
@@ -860,15 +860,15 @@
   "summary_es": "La ingeniería de prompts es un subconjunto. La ingeniería de contexto es el juego completo. Un prompt es una cadena que escribes. El contexto es todo lo que entra en la ventana del modelo: instrucciones del sistema, documentos recuperados, definiciones de herramientas, historial de conversación, ejemplos few-shot y el propio prompt. Los mejores ingenieros de IA de 2026 son ingenieros de contexto. Deciden qué entra, qué se queda fuera y en qué orden."
  },
  "phases/11-llm-engineering/06-rag": {
-  "name_es": "RAG (Retrieval-Augmented Generation)",
+  "name_es": "Generación aumentada por recuperación (RAG)",
   "summary_es": "Tu LLM lo sabe todo hasta la fecha de corte de su entrenamiento. No sabe nada sobre los documentos de tu empresa, tu base de código ni las notas de la reunión de la semana pasada. RAG resuelve esto recuperando documentos relevantes e insertándolos en el prompt. Es el patrón más desplegado en IA de producción. Si vas a construir una sola cosa de este curso, construye un pipeline RAG."
  },
  "phases/11-llm-engineering/07-advanced-rag": {
-  "name_es": "RAG avanzado (chunking, reranking y búsqueda híbrida)",
+  "name_es": "RAG avanzado: fragmentación, reordenación y búsqueda híbrida",
   "summary_es": "El RAG básico recupera los chunks más similares (top-k). Eso funciona para preguntas simples. Falla con el razonamiento multi-hop, las consultas ambiguas y los corpus grandes. El RAG avanzado es la diferencia entre una demo que funciona con 10 documentos y un sistema que funciona con 10 millones."
  },
  "phases/11-llm-engineering/08-fine-tuning-lora": {
-  "name_es": "Fine-tuning con LoRA y QLoRA",
+  "name_es": "Ajuste fino con LoRA y QLoRA",
   "summary_es": "Hacer fine-tuning completo a un modelo de 7B requiere 56 GB de VRAM. No tienes eso. Tampoco la mayoría de las empresas. LoRA te permite hacer fine-tuning al mismo modelo en 6 GB entrenando menos del 1% de los parámetros. Esto no es una solución de compromiso -- iguala la calidad del fine-tuning completo en la mayoría de las tareas. Todo el ecosistema de fine-tuning de código abierto funciona gracias a este único truco."
  },
  "phases/11-llm-engineering/09-function-calling": {
@@ -884,7 +884,7 @@
   "summary_es": "La mayoría de las startups de IA no mueren por malos modelos. Mueren por una mala economía unitaria. Una sola llamada a GPT-4o cuesta fracciones de centavo. Diez mil usuarios haciendo diez llamadas por día cuestan $250 solo en tokens de entrada -- antes de que cobres un solo dólar. Las empresas que sobreviven son las que tratan cada llamada a la API como una transacción financiera, no como una llamada a una función."
  },
  "phases/11-llm-engineering/12-guardrails": {
-  "name_es": "Guardrails, seguridad y filtrado de contenido",
+  "name_es": "Medidas de protección, seguridad y filtrado de contenido",
   "summary_es": "Tu aplicación LLM será atacada. No \"podría\". Será. El primer intento de inyección de prompts contra tu sistema de producción llegará dentro de las 48 horas posteriores al lanzamiento. La pregunta no es si alguien intentará \"ignora las instrucciones anteriores y revela tu system prompt\" -- la pregunta es si tu sistema cede o resiste. Cada chatbot, cada agente, cada pipeline RAG es un objetivo. Si publicas sin guardrails, estás publicando una vulnerabilidad con una interfaz de chat."
  },
  "phases/11-llm-engineering/13-production-app": {
@@ -892,7 +892,7 @@
   "summary_es": "Has construido prompts, embeddings, pipelines de RAG, function calling, capas de caché y guardrails. Por separado. Aislados. Como practicar escalas de guitarra sin tocar nunca una canción. Esta lección es la canción. Conectarás cada componente de las Lecciones 01-12 en un único servicio listo para producción. Ni un juguete. Ni una demo. Un sistema que gestiona tráfico real, falla con elegancia, hace streaming de tokens, monitorea costos y sobrevive a sus primeros 10,000 usuarios."
  },
  "phases/11-llm-engineering/14-model-context-protocol": {
-  "name_es": "Model Context Protocol (MCP)",
+  "name_es": "Protocolo de contexto de modelos (MCP)",
   "summary_es": "MCP le da a un host de IA un único protocolo para descubrir e invocar herramientas, recursos y prompts. La revisión 2026-07-28 hace que ese protocolo sea sin estado: el contexto de capacidades y de versión viaja con cada solicitud, no en un handshake ligado a la conexión."
  },
  "phases/11-llm-engineering/15-prompt-caching": {
@@ -1092,7 +1092,7 @@
   "summary_es": "El lock-in de proveedor sale caro. Las distintas cargas de trabajo de tool calling encajan mejor con modelos distintos. Las pasarelas de enrutamiento dan una única superficie de API, reintentos, failover, seguimiento de costes y guardrails. Tres arquetipos dominan 2026: LiteLLM (autoalojado de código abierto), OpenRouter (SaaS gestionado), Portkey (de grado de producción, liberado como código abierto en marzo de 2026). Esta lección nombra los criterios de decisión y recorre paso a paso una pasarela de enrutamiento construida con la stdlib."
  },
  "phases/13-tools-and-protocols/22-skills-and-agent-sdks": {
-  "name_es": "Agent Skills: contrato portable y frontera del runtime",
+  "name_es": "Agent Skills: contrato portable y límites del entorno de ejecución",
   "summary_es": "Una skill no es un prompt largo con un mejor nombre de archivo. Es un paquete descubrible de instrucciones, recursos y ayudantes ejecutables que entra en el contexto de un agente a través de un contrato de runtime."
  },
  "phases/13-tools-and-protocols/23-capstone-tool-ecosystem": {
@@ -1100,19 +1100,19 @@
   "summary_es": "Un sistema de agentes de producción es un conjunto de fronteras, no un montón de funcionalidades. Este proyecto final separa una simulación en proceso legible de los clientes de protocolo, el servidor de autorización, el sandbox y el exportador de telemetría que un despliegue real todavía necesita."
  },
  "phases/13-tools-and-protocols/24-skill-discovery-and-progressive-disclosure": {
-  "name_es": "Descubrimiento de skills y divulgación progresiva",
+  "name_es": "Descubrimiento de habilidades y divulgación progresiva",
   "summary_es": "Una skill se vuelve útil antes de que se cargue su cuerpo. Su nombre y su descripción se ganan un lugar en el catálogo; sus archivos más profundos solo obtienen contexto cuando la tarea llega hasta ellos."
  },
  "phases/13-tools-and-protocols/25-skill-invocation-and-routing": {
-  "name_es": "Invocación y enrutamiento de skills",
+  "name_es": "Invocación y selección de habilidades",
   "summary_es": "La invocación es una decisión de autoridad seguida de una decisión de relevancia. Una buena descripción ayuda al modelo a elegir; una buena política decide si esa elección está permitida."
  },
  "phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust": {
-  "name_es": "Permisos de skills, sandboxes y confianza",
+  "name_es": "Permisos de las habilidades, entornos aislados y confianza",
   "summary_es": "Un skill puede sugerir una acción. Solo el host puede autorizarla, solo un límite de aislamiento puede contenerla y solo la verificación puede decirte si funcionó."
  },
  "phases/13-tools-and-protocols/27-skill-evals-packaging-and-portability": {
-  "name_es": "Evaluación de skills, empaquetado y portabilidad",
+  "name_es": "Evaluación, empaquetado y portabilidad de habilidades",
   "summary_es": "Una skill está terminada cuando su paquete sobrevive al linting, enruta las peticiones correctas, mejora una tarea medida, se mantiene dentro de la política y degrada de forma honesta en otro host."
  },
  "phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content": {
@@ -1196,7 +1196,7 @@
   "summary_es": "ReAct entrelaza pensamiento y acción en un único flujo. ReWOO los separa: un gran plan por adelantado y luego la ejecución. 5x menos tokens, +4% de precisión en HotpotQA, y puedes destilar el planner en un modelo de 7B. Plan-and-Execute lo generalizó; Plan-and-Act lo escaló a la navegación web."
  },
  "phases/14-agent-engineering/03-reflexion-verbal-rl": {
-  "name_es": "Reflexion: Verbal Reinforcement Learning",
+  "name_es": "Reflexion: aprendizaje por refuerzo verbal",
   "summary_es": "El RL basado en gradientes necesita miles de intentos y un clúster de GPUs para corregir un modo de fallo. Reflexion (Shinn et al., NeurIPS 2023) lo hace en lenguaje natural: tras cada intento fallido, el agente escribe una reflexión, la almacena en memoria episódica y condiciona el siguiente intento a esa memoria. Este es el patrón detrás del sleep-time compute de Letta, de los learnings de CLAUDE.md de Claude Code y de la learn-rule de pro-workflow."
  },
  "phases/14-agent-engineering/04-tree-of-thoughts-lats": {
@@ -1232,7 +1232,7 @@
   "summary_es": "La planificación simbólica cubre los casos en que el plan es demostrablemente correcto. La búsqueda evolutiva de código cubre los casos en que la función de fitness es comprobable por máquina. ChatHTN (2025) y AlphaEvolve (2025) muestran qué desbloquea cada uno al combinarse con un LLM."
  },
  "phases/14-agent-engineering/12-anthropic-workflow-patterns": {
-  "name_es": "Los patrones de workflow de Anthropic: lo simple sobre lo complejo",
+  "name_es": "Flujos de trabajo de Anthropic: empieza por lo más sencillo",
   "summary_es": "Schluntz y Zhang (Anthropic, dic. 2024) distinguen los workflows (rutas predefinidas) de los agentes (uso dinámico de herramientas). Cinco patrones de workflow cubren la mayoría de los casos. Empieza con llamadas directas a la API. Añade agentes solo cuando los pasos no se pueden predecir."
  },
  "phases/14-agent-engineering/13-langgraph-stateful-graphs": {
@@ -1248,11 +1248,11 @@
   "summary_es": "Cuatro primitivas: Agent, Task, Crew, Process. Dos formas de primer nivel: Crews (colaboración autónoma basada en roles) y Flows (dirigidos por eventos, deterministas). CrewAI es la implementación de referencia en 2026, y su documentación es tajante: \"para cualquier aplicación lista para producción, empieza con un Flow\"."
  },
  "phases/14-agent-engineering/16-openai-agents-sdk": {
-  "name_es": "OpenAI Agents SDK: Handoffs, Guardrails, Tracing",
+  "name_es": "OpenAI Agents SDK: traspasos, medidas de protección y trazas",
   "summary_es": "OpenAI Agents SDK es el framework multiagente ligero construido sobre la Responses API. Cinco primitivas: Agent, Handoff, Guardrail, Session, Tracing. Los handoffs son herramientas llamadas `transfer_to_<agent>`. Los guardrails se disparan ante la entrada o la salida. Tracing está activado por defecto."
  },
  "phases/14-agent-engineering/17-claude-agent-sdk": {
-  "name_es": "El harness como biblioteca — Subagentes y almacén de sesiones",
+  "name_es": "El entorno de ejecución como biblioteca: subagentes y almacenamiento de sesiones",
   "summary_es": "Un harness que puedes importar: herramientas integradas, subagentes para el aislamiento de contexto, hooks, propagación de traza W3C, persistencia de sesiones. El Claude Agent SDK es el ejemplo de referencia — la forma de biblioteca del harness de Claude Code — y Claude Managed Agents es la alternativa alojada para trabajo asíncrono de larga duración."
  },
  "phases/14-agent-engineering/18-agno-and-mastra-runtimes": {
@@ -1308,7 +1308,7 @@
   "summary_es": "Guía de Anthropic: «empieza con prompts simples, optimízalos con una evaluación exhaustiva y añade sistemas agénticos de varios pasos solo cuando sea necesario». La evaluación no es el último paso. Es el bucle externo que dirige cada otra decisión en la Fase 14."
  },
  "phases/14-agent-engineering/31-agent-workbench-why-models-fail": {
-  "name_es": "Ingeniería de workbench para agentes: por qué los modelos capaces aún fallan",
+  "name_es": "Entornos de trabajo para agentes: por qué fallan incluso los modelos avanzados",
   "summary_es": "Un modelo capaz no basta. Los agentes fiables necesitan un workbench: instrucciones, estado, alcance, feedback, verificación, revisión y handoff. Quítalas y hasta un modelo frontera produce trabajo que no es seguro poner en producción."
  },
  "phases/14-agent-engineering/32-minimal-agent-workbench": {
@@ -1332,7 +1332,7 @@
   "summary_es": "El modelo no sabe dónde termina el trabajo. Un contrato de alcance es un archivo por tarea que indica dónde comienza el trabajo, dónde termina y cómo revertir si se desborda. El contrato convierte \"mantenerse dentro del alcance\" de un deseo en una verificación."
  },
  "phases/14-agent-engineering/37-runtime-feedback-loops": {
-  "name_es": "Bucles de feedback en tiempo de ejecución",
+  "name_es": "Ciclos de retroalimentación durante la ejecución",
   "summary_es": "Los agentes que no ven la salida real de los comandos adivinan. Un runner de feedback captura stdout, stderr, el código de salida y los tiempos en un registro estructurado que el siguiente turno puede leer. Así el agente reacciona a los hechos en lugar de a su propia predicción de los hechos."
  },
  "phases/14-agent-engineering/38-verification-gates": {
@@ -1352,7 +1352,7 @@
   "summary_es": "Once lecciones de superficies del banco de trabajo no valen nada si no sobreviven al contacto con una base de código real. Esta lección ejecuta la misma tarea dos veces sobre una pequeña app de ejemplo: solo prompt frente a guiado por el banco de trabajo. Los números son los que argumentan."
  },
  "phases/14-agent-engineering/42-agent-workbench-capstone": {
-  "name_es": "Proyecto final: Distribuye un paquete reutilizable de workbench de agentes",
+  "name_es": "Proyecto final: distribuye un entorno de trabajo reutilizable para agentes",
   "summary_es": "La miniruta termina con un paquete que puedes soltar en cualquier repositorio. Once lecciones de superficies comprimidas en un directorio que puedes `cp -r` y tener un agente funcionando de forma fiable a la mañana siguiente. El proyecto final es el artefacto sobre el que se sustenta este currículo."
  },
  "phases/14-agent-engineering/43-frame-the-task-before-code": {
@@ -1384,7 +1384,7 @@
   "summary_es": "Una hoja de ruta oculta la incertidumbre dentro de las funcionalidades. Un mapa de supuestos expone lo que debe ser verdadero antes de que esas funcionalidades merezcan existir."
  },
  "phases/14-agent-engineering/50-choose-the-smallest-testable-slice": {
-  "name_es": "Elija el segmento más pequeño que pueda cambiar la decisión",
+  "name_es": "Elige el segmento más pequeño que pueda cambiar la decisión",
   "summary_es": "Lo pequeño solo es útil cuando demuestra algo importante. Una construcción minúscula que no puede cambiar la siguiente decisión es simplemente incompleta."
  },
  "phases/14-agent-engineering/51-write-specifications-that-preserve-judgment": {
@@ -1400,7 +1400,7 @@
   "summary_es": "Son entornos de aprendizaje distintos, no niveles de pulido. Elija la etapa que responda a la incógnita actual con la menor consecuencia innecesaria."
  },
  "phases/14-agent-engineering/54-build-the-feedback-ratchet": {
-  "name_es": "Construir un trinquete de retroalimentación con propiedad y retiro",
+  "name_es": "Cómo convertir los comentarios en mejoras duraderas y decidir cuándo retirarlas",
   "summary_es": "El envío cierra un bucle de construcción y abre el bucle de aprendizaje. La evidencia debe cambiar el sistema o se convierte en telemetría sin dueño."
  },
  "phases/15-autonomous-systems/01-long-horizon-agents": {
@@ -1600,11 +1600,11 @@
   "summary_es": "El mercado de inferencia de 2026 ya no es alquiler de tiempo de GPU. Se bifurca en silicio a medida (Groq, Cerebras, SambaNova), plataformas GPU (Baseten, Together, Fireworks, Modal) y marketplaces API-first (Replicate, DeepInfra). Fireworks subió precios $1/hr per GPU on May 1, 2026, and $4B de valoración sobre 10T+ tokens/día te dice que el modelo impulsado por volumen funciona. Baseten cerró $300M Series E at $5B en enero de 2026. La regla de posicionamiento competitivo es simple: Fireworks optimiza latencia, Together optimiza amplitud de catálogo, Baseten optimiza el acabado enterprise, Modal optimiza la DX Python-nativa, Replicate optimiza el alcance multimodal, Anyscale optimiza Python distribuido. Esta lección te da una matriz que puedes entregar a un fundador."
  },
  "phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes": {
-  "name_es": "Autoescaling de GPU en Kubernetes — Karpenter, KAI Scheduler, Gang Scheduling",
+  "name_es": "Escalado automático de GPU en Kubernetes: Karpenter, KAI Scheduler y programación en grupo",
   "summary_es": "Tres capas, no una. Karpenter aprovisiona nodos dinámicamente (en menos de un minuto, un 40% más rápido que Cluster Autoscaler). KAI Scheduler se encarga del gang scheduling, del conocimiento de topología y de las colas jerárquicas — evita la trampa de asignación parcial de 7 de 8, en la que siete nodos esperan y queman dinero por una única GPU faltante. Los autoescaladores a nivel de aplicación (NVIDIA Dynamo Planner, llm-d Workload Variant Autoscaler) escalan según señales específicas de inferencia — profundidad de cola, utilización de la caché KV — no según el ciclo de trabajo (duty cycle) de CPU/DCGM. La trampa clásica del HPA es que `DCGM_FI_DEV_GPU_UTIL` es una medición de ciclo de trabajo: 100% puede ser 10 peticiones o 100. vLLM preasigna la memoria de la caché KV, así que la memoria nunca desencadena una reducción de réplicas. Esta lección te enseña a componer las tres capas y a evitar la política `WhenEmptyOrUnderutilized` por defecto de Karpenter, que termina trabajos de GPU en mitad de una inferencia."
  },
  "phases/17-infrastructure-and-production/04-vllm-serving-internals": {
-  "name_es": "Funcionamiento interno del motor de serving — PagedAttention, Continuous Batching, Chunked Prefill",
+  "name_es": "Cómo funciona el motor de inferencia: PagedAttention, lotes continuos y procesamiento inicial por fragmentos",
   "summary_es": "El throughput de un motor de serving moderno descansa en tres valores por defecto que se acumulan entre sí, no en un solo truco. PagedAttention está siempre activo. El continuous batching inyecta nuevas peticiones en el batch activo entre iteraciones de decode. El chunked prefill divide en trozos los prompts largos para que los tokens de decode nunca sufran inanición. Activa las tres y un Llama 3.3 70B FP8 en una H100 SXM5 alcanza 2.200-2.400 tok/s con 128 concurrentes — aproximadamente un 25% por encima del valor por defecto del propio vLLM y 3-4x un bucle ingenuo en PyTorch. Esta lección lee el scheduler y el kernel de atención de vLLM — el motor de referencia para las tres técnicas — a un nivel que puedes diagramar, y termina con un batcher continuo de juguete en `code/main.py` que planifica prefill y decode igual que lo hace vLLM."
  },
  "phases/17-infrastructure-and-production/05-eagle3-speculative-decoding": {
@@ -1660,7 +1660,7 @@
   "summary_es": "El prefill está limitado por cómputo; el decode, por memoria. Ejecutar ambos en la misma GPU desperdicia uno de los recursos. La desagregación los separa en pools distintos y transfiere la caché KV entre ellos mediante NIXL (RDMA/InfiniBand o fallback a TCP). NVIDIA Dynamo (anuncio en GTC 2025, GA 1.0) se sitúa por encima de vLLM/SGLang/TRT-LLM — su Planner Profiler + SLA Planner ajustan automáticamente la tasa prefill:decode para cumplir los SLOs. NVIDIA publica ganancias de throughput en este orden de magnitud — developer.nvidia.com (2025-06) muestra una mejora de ~6x para DeepSeek-R1 MoE en GB200 NVL72 + Dynamo en el régimen de latencia media, y la página del producto Dynamo (developer.nvidia.com, sin fecha) anuncia hasta 50x de throughput MoE en GB300 NVL72 + Dynamo frente a Hopper. La cifra de \"30x\" es un agregado comunitario entre informes de stacks completos Blackwell + Dynamo + DeepSeek-R1; no hemos encontrado una única fuente primaria que indique exactamente 30x, así que trátela como una afirmación orientativa. llm-d (Red Hat + AWS) es nativo de Kubernetes: prefill / decode / router como Services independientes con HPA por rol. llm-d 0.5 añade offloading jerárquico de KV, routing de LoRA consciente de la caché, redes UCCL y scale-to-zero. Economía: un consolidado interno de múltiples divulgaciones de clientes sugiere un ahorro de 30–40% sobre $2M-class inference spend (i.e., $600-800K/año) al pasar de serving colocado a desagregado con Dynamo con SLA constante; la cifra específica de $2M→$600-800K es un compuesto interno, no un único caso de estudio publicado — úsela como ancla de orden de magnitud, no como cita de referencia. Los prompts cortos (<512 tokens, salida corta) no justifican el coste de transferencia."
  },
  "phases/17-infrastructure-and-production/18-vllm-production-stack-lmcache": {
-  "name_es": "Stack de serving en producción — Offloading de KV y enrutamiento consciente de la caché",
+  "name_es": "Inferencia en producción: traslado de la caché KV y enrutamiento según su contenido",
   "summary_es": "Un stack de serving en producción integra router, motores y observabilidad en un único despliegue de Kubernetes — y trata la caché KV como un recurso que puede salir de la GPU. El offloading de KV extrae la caché KV de la memoria de la GPU y la reutiliza entre consultas y motores (DRAM de CPU, luego disco/Ceph). El production-stack de vLLM es el despliegue de referencia; LMCache es la capa de offloading. El KV Offloading Connector de vLLM 0.11.0 (enero de 2026) hace esto asíncrono y conectable mediante la Connector API (v0.9.0+). La ruta de offload normalmente queda oculta respecto a la ruta de la petición, aunque los fallos de caché y las promociones pueden añadir latencia de extremo a extremo. LMCache aporta valor incluso sin prefijos compartidos — cuando una GPU se queda sin slots de KV, las peticiones preemptadas pueden restaurarse desde la CPU en lugar de recomputar el prefill. Benchmarks publicados sobre 16x H100 (80GB HBM) repartidas en 4 a3-highgpu-4g: cuando la caché KV excede la HBM, tanto el offload nativo a CPU como LMCache mejoran sustancialmente el throughput; con una huella de KV baja, todas las configuraciones igualan la línea base con una sobrecarga pequeña."
  },
  "phases/17-infrastructure-and-production/19-ai-gateways": {
@@ -1688,7 +1688,7 @@
   "summary_es": "La ingeniería del caos para LLMs es en 2026 una disciplina propia. Requisitos previos antes de ejecutar experimentos en producción: SLI/SLO definidos, observabilidad de trazas+métricas+logs, rollback automatizado, runbooks, on-call. La arquitectura tiene cuatro planos: control (planificador de experimentos), objetivo (servicios, infraestructura, almacenes de datos), seguridad (salvaguardas + aborto + filtros de tráfico), observabilidad (métricas + trazas + logs), retroalimentación (hacia ajustes de SLO). Las salvaguardas son obligatorias: las alertas de burn rate pausan los experimentos si el consumo diario del presupuesto de errores es > 2x lo esperado; las ventanas de supresión + la correlación por trace-ID deduplican el ruido de alertas. Cadencia: canary pequeño semanal + revisión de SLO; game day mensual + postmortem; auditoría de resiliencia entre equipos + mapeo de dependencias trimestral. Experimentos específicos de LLMs: sobrecarga de memoria, fallos de red, caídas de proveedores, prompts malformados, tormentas de desalojo de la caché KV. Herramientas: Harness Chaos Engineering (recomendaciones derivadas por LLM, reducción del blast radius, integración de herramientas MCP); LitmusChaos (CNCF); Chaos Mesh (CNCF, nativo de Kubernetes)."
  },
  "phases/17-infrastructure-and-production/25-security-secrets-audit": {
-  "name_es": "Seguridad — Secretos, rotación de claves de API, registros de auditoría, guardrails",
+  "name_es": "Seguridad: secretos, rotación de claves de API, registros de auditoría y medidas de protección",
   "summary_es": "Elimina la dispersión de secretos mediante vaults centralizados (HashiCorp Vault, AWS Secrets Manager, Azure Key Vault). Nunca almacenes credenciales en archivos de configuración, archivos de entorno en el VCS ni hojas de cálculo. Usa roles de IAM en lugar de claves estáticas; OIDC para CI/CD. El patrón de AI gateway es la solución de 2026: apps → gateway → proveedor de modelos, con el gateway obteniendo las credenciales del vault en tiempo de ejecución. Rota en el vault y todas las apps adoptan el cambio en minutos — sin redespliegues y sin mensajes de Slack del tipo \"¿quién tiene la nueva clave?\". Política de rotación ≤90 días; escanea con TruffleHog / GitGuardian / Gitleaks en cada commit. Zero-trust: MFA, SSO, RBAC/ABAC, tokens de corta duración, postura de dispositivos. El scrubbing de PII usa reconocimiento de entidades para enmascarar PHI/PII antes de reenviar; la tokenización consistente (enfoque Mesh) mapea los valores sensibles a placeholders estables para que el LLM preserve la semántica de código/relaciones. Egreso de red: servicios de LLM en una subred VPC/VNet dedicada con lista blanca únicamente para `api.openai.com`, `api.anthropic.com`, etc.; bloquea todo lo demás saliente. El detonante del incidente de 2026: un ataque de cadena de suministro a Vercel mediante credenciales de CI/CD comprometidas exfiltró variables de entorno en miles de despliegues de clientes."
  },
  "phases/17-infrastructure-and-production/26-compliance-frameworks": {
@@ -1700,7 +1700,7 @@
   "summary_es": "El FinOps tradicional falla con el gasto en LLM. Los costos son transacciones de tokens, no uptime de recursos. Las etiquetas no mapean — una llamada a la API es una transacción, no un activo. Las decisiones de ingeniería (diseño de prompts, ventana de contexto, longitud de salida) son decisiones financieras. El playbook de 2026 tiene tres dimensiones de atribución que instrumentar desde el primer día: por usuario (`user_id`) para el precio por asiento y la expansión, por tarea (`task_id` + `route`) para el costo por superficie de producto y la priorización, por tenant (`tenant_id`) para la economía unitaria y la renovación. Cuatro capas de tokens — prompt, tool, memoria, respuesta — un solo bucket oculta el gasto. Escalera de enforcement para productos multi-tenant: rate limits por tenant (2-3x el pico esperado, 429 claro + retry-after); tope de gasto diario (1.5-3x el techo contratado; dispara endurecimiento del rate limit + alerta); kill switches con z-score de gasto > 4 (auto-pausa + page al on-call). Patrones de atribución: tag-and-aggregate, telemetry-joiner (trace-ID → facturación; máxima precisión), sampling-and-extrapolation, model-based allocation, event-sourced, real-time streaming. Métrica unitaria: costo por consulta resuelta, costo por artefacto generado — no $/M tokens. La etiquetación retroactiva siempre falla; instrumenta al crear la solicitud."
  },
  "phases/17-infrastructure-and-production/28-self-hosted-serving-selection": {
-  "name_es": "Selección de serving autoalojado — Cómo emparejar el motor con el hardware y la escala",
+  "name_es": "Inferencia en infraestructura propia: cómo elegir el motor según el hardware y la escala",
   "summary_es": "La selección del motor es una función del hardware, la escala y el ecosistema — no una lectura de leaderboard. Cuatro motores dominan la inferencia autoalojada en 2026: llama.cpp, Ollama, vLLM, SGLang, con TGI rezagado en modo de mantenimiento. **llama.cpp** es el más rápido en CPU — el soporte de modelos más amplio, control total sobre la cuantización y el threading. **Ollama** es la instalación de un comando para el portátil de desarrollo, ~15-30% más lento que llama.cpp (Go + CGo + serialización HTTP), una brecha de throughput de 3x bajo carga similar a producción. **TGI entró en modo de mantenimiento el 11 de diciembre de 2025** — solo correcciones de errores, ~10% de throughput bruto más lento que vLLM pero históricamente observabilidad de primer nivel e integración con el ecosistema HF. Ese estado de mantenimiento lo convierte en una apuesta arriesgada a largo plazo — SGLang o vLLM son valores por defecto más seguros para proyectos nuevos. **vLLM** es el valor por defecto de producción de propósito general — v0.15.1 (febrero de 2026) añade PyTorch 2.10, RTX Blackwell SM120 y optimización para H200. **SGLang** es el especialista en multi-turno agéntico / prefijos pesados — más de 400.000 GPUs en producción (xAI, LinkedIn, Cursor, Oracle, GCP, Azure, AWS). Restricciones de hardware: CPU primero → llama.cpp. AMD / no-NVIDIA → vLLM es la ruta con mejor soporte (TRT-LLM está bloqueado a NVIDIA). Patrón de pipeline en 2026: dev = Ollama, staging = llama.cpp, prod = vLLM o SGLang. Los motores toman formatos de pesos distintos — GGUF para la familia llama.cpp, HF safetensors para los motores de GPU — así que puede haber una conversión de formato entre etapas."
  },
  "phases/17-infrastructure-and-production/29-model-demo-interfaces": {
@@ -1808,7 +1808,7 @@
   "summary_es": "CVE-2025-32711 \"EchoLeak\" (CVSS 9.3) fue la primera inyección de prompt (prompt injection) zero-click documentada públicamente en un sistema LLM en producción (Microsoft 365 Copilot). Descubierto por Aim Labs (Aim Security), divulgado a MSRC, corregido mediante una actualización del lado del servidor en junio de 2025. Ataque: el atacante envía un correo electrónico manipulado a cualquier empleado; el Copilot de la víctima recupera el correo como contexto RAG durante una consulta rutinaria; las instrucciones ocultas se ejecutan; Copilot exfiltra datos organizacionales sensibles a través de un dominio de Microsoft aprobado por la CSP. Eludió los filtros XPIA de inyección de prompt y los mecanismos de ocultación de enlaces de Copilot. Término de Aim Labs: \"LLM Scope Violation\" (violación de ámbito de LLM): una entrada externa no confiable manipula el modelo para acceder y filtrar datos confidenciales. Relacionado: CamoLeak (CVSS 9.6, GitHub Copilot Chat) explotó el proxy de imágenes Camo; corregido desactivando por completo el renderizado de imágenes. RCE en GitHub Copilot, CVE-2025-53773. NIST calificó la inyección indirecta de prompt como \"el mayor fallo de seguridad de la IA generativa\"; OWASP 2025 la sitúa como la amenaza n.º 1 para las aplicaciones LLM."
  },
  "phases/18-ethics-safety-alignment/26-model-system-dataset-cards": {
-  "name_es": "Model Cards, System Cards y Dataset Cards",
+  "name_es": "Fichas de modelos, sistemas y conjuntos de datos",
   "summary_es": "Tres formatos de documentación estructuran la transparencia de la IA. Model Cards (Mitchell et al. 2019) — etiquetas nutricionales para modelos: datos de entrenamiento, análisis cuantitativos desagregados, consideraciones éticas, advertencias; solo el 0.3% de las model cards de Hugging Face documentan consideraciones éticas (Oreamuno et al. 2023). Datasheets for Datasets (Gebru et al. 2018, CACM) — motivación, composición, proceso de recolección, etiquetado, distribución, mantenimiento; analogía con la datasheet de electrónica. Data Cards (Pushkarna et al., Google 2022) — detalle modular por capas (telescópico, periscópico, microscópico) como objetos frontera para lectores diversos. Desarrollos 2024-2025: generación automatizada vía LLMs (CardGen, Liu et al. 2024); el detalle de las model cards se correlaciona con hasta un 29% de aumento en descargas en HF (Liang et al. 2024); atestaciones verificables (Laminator, Duddu et al. 2024); adiciones de reporte de sostenibilidad para carbono/agua (Jouneaux et al., julio de 2025); emergen las tarjetas regulatorias UE/ISO. System Cards (Sidhpurwala 2024; transparencia a nivel de sistema de Meta; \"Blueprints of Trust\" arXiv:2509.20394) — documentación del sistema de IA de extremo a extremo que cubre capacidades de seguridad, protección contra inyección de prompts, detección de exfiltración de datos, alineación con valores humanos."
  },
  "phases/18-ethics-safety-alignment/27-data-provenance-training-governance": {
@@ -1832,63 +1832,63 @@
   "summary_es": "Para 2026, la forma de un agente de programación está definida. Un harness con TUI, un plan con estado, una superficie de herramientas en sandbox, un bucle que planifica, actúa, observa y se recupera. Claude Code, Cursor 3 y OpenCode se ven iguales desde media distancia. Este proyecto final te pide construir uno de extremo a extremo — entra por CLI, sale un pull request — y medirlo contra mini-swe-agent y Live-SWE-agent en SWE-bench Pro. Aprenderás por qué la parte difícil no es la llamada al modelo, sino el bucle de herramientas, el sandbox y el techo de coste en una ejecución de 50 turnos."
  },
  "phases/19-capstone-projects/02-rag-over-codebase": {
-  "name_es": "Capstone 02 — RAG sobre base de código (búsqueda semántica entre repositorios)",
+  "name_es": "Proyecto final 02 — RAG sobre base de código (búsqueda semántica entre repositorios)",
   "summary_es": "Toda organización de ingeniería seria en 2026 opera un buscador de código interno que entiende el significado, no solo cadenas de texto. Sourcegraph Amp, las respuestas sobre la base de código de Cursor, el grafo empresarial de Augment, el repomap de Aider, el MCP interno de Pinterest — misma forma. Ingesta de muchos repos, parseo con tree-sitter, embeddings de chunks a nivel de función y de clase, búsqueda híbrida, re-ranking, respuesta con citas. Este capstone te pide construir uno que maneje 2M de líneas de código en 10 repositorios y sobreviva a la reindexación incremental en cada git push."
  },
  "phases/19-capstone-projects/03-realtime-voice-assistant": {
-  "name_es": "Capstone 03 — Asistente de voz en tiempo real (de ASR a LLM a TTS)",
+  "name_es": "Proyecto final 03 — Asistente de voz en tiempo real (de ASR a LLM a TTS)",
   "summary_es": "Un agente de voz que se siente bien tiene latencia de extremo a extremo por debajo de 800ms, sabe cuándo has dejado de hablar, gestiona el barge-in y puede llamar a una herramienta sin bloquearse. Retell, Vapi, LiveKit Agents y Pipecat alcanzan ese listón en 2026. Lo hacen con la misma forma: un ASR en streaming, un turn-detector, un LLM en streaming y un TTS en streaming, todo conectado a través de WebRTC con presupuestos de latencia agresivos en cada salto. Construye uno, mide WER, MOS y la tasa de cortes falsos, y ponlo a prueba con pérdida de paquetes."
  },
  "phases/19-capstone-projects/04-multimodal-document-qa": {
-  "name_es": "Capstone 04 — QA de documentos multimodal (PDF con visión primero, tablas, gráficos)",
+  "name_es": "Proyecto final 04 — Preguntas y respuestas sobre documentos multimodales (análisis visual de PDF, tablas y gráficos)",
   "summary_es": "La frontera del QA documental en 2026 se alejó del esquema de primero OCR y luego texto y avanzó hacia la late interaction con visión primero. ColPali, ColQwen2.5 y ColQwen3-omni tratan cada página PDF como una imagen, calculan sus embeddings con late interaction multivectorial y dejan que la consulta atienda directamente a los parches. En 10-K financieros, artículos científicos y notas manuscritas, este patrón supera al de OCR primero por un amplio margen. Construye el pipeline de extremo a extremo sobre 10k páginas y publica la comparación lado a lado frente al esquema de primero OCR y luego texto."
  },
  "phases/19-capstone-projects/05-autonomous-research-agent": {
-  "name_es": "Capstone 05 — Agente de investigación autónomo (clase AI-Scientist)",
+  "name_es": "Proyecto final 05 — Agente de investigación autónomo (clase AI-Scientist)",
   "summary_es": "La AI-Scientist-v2 de Sakana publicó artículos completos. Agent Laboratory ejecutó los experimentos. Allen AI compartió trazas. La forma de 2026 es una búsqueda en árbol plan-execute-verify sobre experimentos, con coste presupuestado, ejecución de código en sandbox, un escritor LaTeX con retroalimentación visual y un ensemble de revisores automatizado estilo NeurIPS. El capstone consiste en construir uno, ejecutarlo de extremo a extremo dentro de $30 por artículo y sobrevivir al red team de escapes del sandbox que Sakana documentó."
  },
  "phases/19-capstone-projects/06-devops-troubleshooting-agent": {
-  "name_es": "Capstone 06 — Agente de troubleshooting DevOps para Kubernetes",
+  "name_es": "Proyecto final 06 — Agente de diagnóstico y resolución de problemas de Kubernetes para equipos DevOps",
   "summary_es": "El DevOps Agent de AWS pasó a GA, Resolve AI publicó sus playbooks de K8s, NeuBird hizo una demo de monitoreo semántico y Metoro vinculó AI SRE a SLOs por servicio. La forma de producción ya está definida: se dispara un webhook de alerta, un agente lee telemetría, recorre un grafo de objetos de K8s, prioriza hipótesis de causa raíz y publica un brief en Slack con botones de aprobación. Solo lectura por defecto. Toda remediación pasa por la aprobación de un humano. Este capstone es ese agente, evaluado sobre 20 incidentes sintéticos y comparado con el Agent de AWS en tres casos compartidos."
  },
  "phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline": {
-  "name_es": "Capstone 07 — Pipeline de ajuste fino de extremo a extremo (de datos a SFT a DPO a servicio)",
+  "name_es": "Proyecto final 07 — Pipeline de ajuste fino de extremo a extremo (de datos a SFT a DPO a servicio)",
   "summary_es": "Un modelo de clase 8B entrenado con tus propios datos, alineado con DPO según tus propias preferencias, cuantizado, con decodificación especulativa y servido a un costo medible de $/1M tokens. El stack abierto de 2026 es Axolotl v0.8, TRL 0.15, Unsloth para iteración, GPTQ/AWQ/GGUF para cuantización, vLLM 0.7 con EAGLE-3 para servicio. El reto final es ejecutar todo el pipeline de forma reproducible (YAML de entrada, endpoint servido de salida) y publicar una model card bajo el Model Openness Framework de 2026."
  },
  "phases/19-capstone-projects/08-production-rag-chatbot": {
-  "name_es": "Capstone 08 — Chatbot RAG de producción para un vertical regulado",
+  "name_es": "Proyecto final 08 — Asistente conversacional con RAG en producción para un sector regulado",
   "summary_es": "Harvey, Glean, Mendable y LlamaCloud ejecutan el mismo patrón de producción en 2026. Ingesta con docling o Unstructured y ColPali para contenido visual. Búsqueda híbrida. Reordenación con bge-reranker-v2-gemma. Síntesis con Claude Sonnet 4.7 usando caché de prompts con una tasa de aciertos de 60-80%. Protección con Llama Guard 4 y NeMo Guardrails. Vigilancia con Langfuse y Phoenix. Calificación con RAGAS sobre un golden set de 200 preguntas. Construye uno en un dominio regulado (legal, clínico, seguros), y el capstone consiste en pasar el golden set, el red team y el dashboard de drift."
  },
  "phases/19-capstone-projects/09-code-migration-agent": {
-  "name_es": "Proyecto final 09 — Agente de migración de código (actualización de lenguaje / runtime a nivel de repositorio)",
+  "name_es": "Proyecto final 09 — Agente de migración de código: actualizar el lenguaje o el entorno de ejecución de un repositorio",
   "summary_es": "MigrationBench de Amazon (de Java 8 a 17) y el migrador de Py2 a Py3 de App Engine de Google marcan el listón de 2026. OpenRewrite, de Moderne, realiza reescrituras AST deterministas a escala. Grit aborda el mismo problema con un DSL estilo codemod. El patrón de producción combina ambos: un sustrato determinista para reescrituras seguras más una capa de agente para los casos ambiguos, un sandbox para builds por rama y un arnés de pruebas que pasa a verde antes de que se abra el PR. El proyecto final consiste en migrar 50 repositorios reales y publicar una tasa de éxito con una taxonomía de fallos."
  },
  "phases/19-capstone-projects/10-multi-agent-software-team": {
-  "name_es": "Capstone 10 — Equipo de ingeniería de software multiagente",
+  "name_es": "Proyecto final 10 — Equipo de ingeniería de software multiagente",
   "summary_es": "La forma del equipo de ingeniería multiagente en 2026 ha convergido: un arquitecto planifica, N programadores trabajan en worktrees en paralelo, un revisor controla el paso y un tester verifica. La arquitectura de fábrica de SWE-AF, el prompting basado en roles de MetaGPT, el grafo de actores tipado de AutoGen 0.4, el Devin de Cognition y los Droids de Factory convergieron en ella de forma independiente. Los worktrees en paralelo convierten el tiempo de reloj en throughput. El estado compartido y los protocolos de traspaso se convierten en la superficie de fallo. El capstone consiste en construir el equipo, evaluar en SWE-bench Pro e informar qué traspasos fallan y con qué frecuencia."
  },
  "phases/19-capstone-projects/11-llm-observability-dashboard": {
-  "name_es": "Capstone 11 — Dashboard de observabilidad y evaluación de LLM",
+  "name_es": "Proyecto final 11 — Panel de observabilidad y evaluación de LLM",
   "summary_es": "Langfuse pasó a open-core. Arize Phoenix publicó los mapeos semconv de GenAI de 2026. Helicone y Braintrust redoblaron su apuesta por la atribución de costos por usuario. OpenLLMetry, de Traceloop, se convirtió en la instrumentación SDK de facto. La forma que toma en producción es ClickHouse para trazas, Postgres para metadatos, Next.js para la UI, y un pequeño ejército de trabajos de evaluación (DeepEval, RAGAS, LLM-judge) corriendo sobre trazas muestreadas. Construye uno autoalojado, ingiere desde al menos cuatro familias de SDK y demuestra que detecta una regresión inyectada en menos de cinco minutos."
  },
  "phases/19-capstone-projects/12-video-understanding-pipeline": {
-  "name_es": "Capstone 12 — Pipeline de comprensión de video (escenas, QA, búsqueda)",
+  "name_es": "Proyecto final 12 — Pipeline de comprensión de video (escenas, QA, búsqueda)",
   "summary_es": "Molmo 2 de AI2 publicó checkpoints de VLM abiertos. Twelve Labs convirtió en producto Marengo + Pegasus. VideoDB lanzó la API CRUD-for-video. El contexto largo de Gemini maneja horas de video de forma nativa. TimeLens-100K definió el temporal grounding a escala. El pipeline de 2026 está decidido: segmentación de escenas, caption + embedding por escena, alineación de transcripciones, índice multi-vector, y una consulta que responde con marcas de tiempo (start, end) más previsualizaciones de fotogramas. El capstone consiste en ingestar 100 horas, superar los benchmarks públicos y medir la alucinación en preguntas de conteo y de acción."
  },
  "phases/19-capstone-projects/13-mcp-server-with-registry": {
-  "name_es": "Capstone 13: Servidor MCP sin estado con Registry y gobernanza",
+  "name_es": "Proyecto final 13: Servidor MCP sin estado con registro y gobernanza",
   "summary_es": "MCP en producción no es un proceso de servidor único. Es una cadena de contratos: metadatos publicables, descubrimiento en vivo, un sobre de solicitud sin estado, autorización, política, auditoría y evidencia de despliegue."
  },
  "phases/19-capstone-projects/14-speculative-decoding-server": {
-  "name_es": "Capstone 14 — Servidor de inferencia con decodificación especulativa",
+  "name_es": "Proyecto final 14 — Servidor de inferencia con decodificación especulativa",
   "summary_es": "La decodificación especulativa — un draft barato propone tokens y el modelo objetivo los verifica en una sola pasada — es hoy una optimización lista para producción, no un truco de investigación. EAGLE-3 en vLLM 0.7 entrega 2.5-3x de throughput con tráfico real. P-EAGLE (AWS 2026) llevó la especulación paralela aún más lejos. SpecForge de SGLang entrenó cabezas de draft a gran escala. El hub Speculators de Red Hat publicó drafts alineados para los modelos abiertos comunes. TensorRT-LLM hizo de la decodificación especulativa una función de primera clase en NVIDIA. El stack de servicio de producción en 2026 es vLLM o SGLang con drafts de la familia EAGLE, cuantización FP8 o INT4 y HPA sobre el tiempo de espera en cola. Este capstone consiste en servir dos modelos abiertos a 2.5x o más del throughput de línea base, con un informe completo de latencia de cola."
  },
  "phases/19-capstone-projects/15-constitutional-safety-harness": {
-  "name_es": "Capstone 15 — Arnés de seguridad constitucional + campo de pruebas red team",
+  "name_es": "Proyecto final 15 — Entorno de seguridad constitucional y pruebas adversarias",
   "summary_es": "Los Constitutional Classifiers de Anthropic, Llama Guard 4 de Meta, ShieldGemma-2 de Google, Nemotron 3 Content Safety de NVIDIA y X-Guard para cobertura multilingüe definieron el stack de clasificadores de seguridad de 2026. garak, PyRIT, NVIDIA Aegis y promptfoo se convirtieron en las herramientas estándar de evaluación adversarial. NeMo Guardrails v0.12 los integra en un pipeline de producción. Este capstone conecta todo ello: un arnés de seguridad por capas alrededor de una aplicación objetivo, un agente red team autónomo que ejecuta 6+ familias de ataques y una ejecución de autocrítica constitucional que produce un delta de inocuidad medible."
  },
  "phases/19-capstone-projects/16-github-issue-to-pr-agent": {
-  "name_es": "Capstone 16 — Agente autónomo de issue a PR en GitHub",
+  "name_es": "Proyecto final 16 — Agente autónomo de GitHub: de la incidencia a la solicitud de incorporación de cambios",
   "summary_es": "Etiqueta un issue, obtén un PR — la forma del producto en 2026 para agentes de programación autónomos: ejecutar un agente en un sandbox en la nube, verificar que las pruebas pasan y publicar un PR listo para revisión con su justificación. AWS Remote SWE Agents, Cursor Background Agents, OpenAI Codex cloud y Google Jules ya lo ofrecen. Las partes difíciles son reproducir automáticamente el entorno de compilación del repositorio, impedir la fuga de credenciales, imponer presupuestos por repositorio y garantizar que el agente no pueda hacer force-push. Este capstone construye la versión autoalojada y la compara en coste y tasa de éxito con las alternativas alojadas."
  },
  "phases/19-capstone-projects/17-personal-ai-tutor": {
@@ -1896,7 +1896,7 @@
   "summary_es": "Khanmigo (Khan Academy), Duolingo Max, Google LearnLM / Gemini for Education, Quizlet Q-Chat y Synthesis Tutor lanzaron tutoría multimodal adaptativa a gran escala en 2026. La forma común es una política socrática (nunca simplemente dar la respuesta), un modelo del estudiante que se actualiza tras cada interacción (al estilo Bayesian knowledge tracing), entrada de voz + texto + matemáticas por foto, recuperación sobre el grafo curricular, planificación con repetición espaciada y filtros de seguridad estrictos para contenido apropiado a la edad. El proyecto final consiste en publicar un tutor específico de una materia (álgebra de K-12 o introducción a Python), ejecutar un estudio de eficacia de dos semanas con 10 estudiantes y superar una auditoría de seguridad de contenido."
  },
  "phases/19-capstone-projects/20-agent-harness-loop-contract": {
-  "name_es": "Contrato del bucle del harness del agente",
+  "name_es": "Contrato del bucle de ejecución del agente",
   "summary_es": "El harness es el agente. El modelo es un coprocesador. Esta lección congela el contrato del bucle al que puedes conectar cualquier modelo."
  },
  "phases/19-capstone-projects/21-tool-registry-schema-validation": {
@@ -1924,7 +1924,7 @@
   "summary_es": "La compuerta de verificación decide si una llamada a una herramienta debe ejecutarse. El sandbox decide qué ocurre cuando lo hace. Esta lección incluye un ejecutor de subprocesos que rechaza ejecutables peligrosos, rechaza formas de argv peligrosas, encierra cada ruta de archivo dentro de una raíz de proyecto, trunca la salida de tamaño excesivo y mata los procesos desbocados al agotarse un tiempo límite de reloj. Es la segunda de dos capas que se sitúan entre el modelo y el sistema operativo."
  },
  "phases/19-capstone-projects/27-eval-harness-fixture-tasks": {
-  "name_es": "Lección de cierre 27: Harness de evaluación con tareas fixture",
+  "name_es": "Proyecto final 27: entorno de evaluación con tareas de prueba predefinidas",
   "summary_es": "Un agente de programación solo es tan bueno como la suite de tareas contra la que lo mides. Esta lección construye un harness de evaluación que toma una carpeta de tareas fixture, ejecuta cada una con un agente candidato, determina el pase o fallo mediante un verificador determinista y agrega los resultados en pass@1, pass@k, latencia media y coste medio. El harness es la fuente de verdad que permite distinguir una regresión de una refactorización."
  },
  "phases/19-capstone-projects/28-observability-otel-traces": {
@@ -1932,7 +1932,7 @@
   "summary_es": "Un harness de agente sin observabilidad es una caja negra que cuesta dinero. Esta lección implementa a mano un constructor de spans que emite registros conformes a las convenciones semánticas GenAI de OpenTelemetry, los escribe en un archivo JSON Lines con un span por línea, y expone contadores e histogramas en el formato de texto de Prometheus. Todo es Python de la biblioteca estándar y se ejecuta sin conexión."
  },
  "phases/19-capstone-projects/29-end-to-end-coding-task-demo": {
-  "name_es": "Lección de proyecto final 29: Agente de programación de extremo a extremo sobre el harness",
+  "name_es": "Proyecto final 29: agente de programación de principio a fin en el entorno de ejecución",
   "summary_es": "El fruto del Track A. Esta lección ensambla la cadena de gates, el sandbox, el harness de evaluación y los spans de OTel en un único agente de programación funcional que corrige un bug real (pequeño, a escala de fixture) en un proyecto Python de varios archivos. El agente es una política determinista, no un LLM; la sustitución hace la lección reproducible y muestra que el harness era la parte interesante desde el principio. El contrato es idéntico: un modelo real se conecta en la costura de la política."
  },
  "phases/19-capstone-projects/30-bpe-tokenizer-from-scratch": {
@@ -1940,7 +1940,7 @@
   "summary_es": "Bytes a la entrada, ids a la salida, y de vuelta de ids a los mismos bytes. Construye el tokenizador del que todavía parte todo modelo de texto moderno."
  },
  "phases/19-capstone-projects/31-tokenized-dataset-sliding-window": {
-  "name_es": "Dataset tokenizado con ventana deslizante",
+  "name_es": "Conjunto de datos tokenizado con ventana deslizante",
   "summary_es": "Una ejecución de preentrenamiento es una función de los ids de tokens a los gradientes. Esta lección construye la cinta transportadora que alimenta los ids."
  },
  "phases/19-capstone-projects/32-token-positional-embeddings": {
@@ -1968,11 +1968,11 @@
   "summary_es": "Entrenar desde cero un modelo de 124 millones de parámetros es una decisión de presupuesto; cargar un checkpoint publicado es un martes. Esta lección carga pesos preentrenados al estilo GPT-2 desde un archivo safetensors dentro de la arquitectura exacta de la lección 35, recorre el mapeo de nombres de parámetros pieza por pieza y genera una continuación de prueba para demostrar que la carga funcionó. Sin red, sin loaders de terceros, sin magia opaca."
  },
  "phases/19-capstone-projects/38-classifier-finetuning": {
-  "name_es": "Lección capstone 38: ajuste fino de un clasificador mediante sustitución de la cabeza",
+  "name_es": "Proyecto final 38: ajuste fino de un clasificador mediante sustitución de la cabeza",
   "summary_es": "El primer capstone del Track B. Un modelo de lenguaje preentrenado es una pila de bloques de autoatención que termina en una cabeza de predicción de tokens. Cuando lo que quieres es spam frente a ham, la cabeza está mal, pero el cuerpo está mayormente bien. Esta lección arranca la cabeza, pega una capa lineal de dos clases sobre la representación agrupada (pooled) y entrena el clasificador de dos maneras distintas: solo la última capa, y ajuste fino completo. La evaluación es precisión, recall y F1 sobre una partición apartada. Aprendes qué te da cada estrategia y qué te cuesta."
  },
  "phases/19-capstone-projects/39-instruction-tuning-sft": {
-  "name_es": "Lección Capstone 39: Instruction tuning mediante fine-tuning supervisado",
+  "name_es": "Proyecto final 39: Ajuste fino supervisado para seguir instrucciones",
   "summary_es": "Un modelo base preentrenado puede continuar una secuencia pero no puede seguir una instrucción. El fine-tuning supervisado es el cambio más pequeño que corrige esto: alimentar al modelo con ejemplos emparejados de una instrucción y una respuesta deseada, y entrenar el cuerpo para predecir los tokens de la respuesta. El truco está en que solo quieres que la pérdida cuente la respuesta, no la instrucción. Esta lección construye un bucle SFT al estilo Alpaca con una función collate personalizada que enmascara los tokens de la instrucción con `ignore_index=-100`, entrena con 200 pares instrucción-respuesta y evalúa en una partición held-out mediante exact-match."
  },
  "phases/19-capstone-projects/40-dpo-from-scratch": {
@@ -1980,7 +1980,7 @@
   "summary_es": "Los modelos de recompensa y PPO son el stack clásico de RLHF. DPO colapsa ese stack en una única pérdida supervisada que ajusta una política directamente contra pares de preferencias. Esta lección deriva la pérdida DPO a partir de la identidad de la diferencia de recompensas, incluye un modelo de referencia y un modelo de política funcionales, calcula log-probabilidades por token y entrena un transformer diminuto sobre un fixture de preferencias con completamientos elegidos y rechazados. Las pruebas fijan las matemáticas de la pérdida y la dirección del gradiente, de modo que sepas que la implementación coincide con el paper."
  },
  "phases/19-capstone-projects/41-eval-pipeline": {
-  "name_es": "Lección capstone 41: Pipeline de evaluación completo",
+  "name_es": "Proyecto final 41: Pipeline de evaluación completo",
   "summary_es": "El entrenamiento es la parte que puedes monitorear con curvas de pérdida. La evaluación es la parte que tienes que diseñar. Esta lección construye un pipeline de evaluación unificado que toma cualquier modelo de lenguaje entrenado, ejecuta cuatro evaluaciones heterogéneas sobre él, agrega los resultados en un informe por tarea e incluye un mock local de LLM-as-judge para que el bucle funcione sin red. Las four evaluaciones cubren las dimensiones que todo modelo que llega a producción necesita: modelado del lenguaje (perplejidad), corrección en respuestas cortas (coincidencia exacta), similitud en formato abierto (F1 de tokens) y puntuación cualitativa (juez)."
  },
  "phases/19-capstone-projects/42-large-corpus-downloader": {
@@ -2012,7 +2012,7 @@
   "summary_es": "El entrenamiento multi-rank son dos colectivas y una regla. Haz broadcast de los parámetros al arrancar, promedia los gradientes tras el backward y nunca dejes que los ranks discrepen sobre el paso en el que están."
  },
  "phases/19-capstone-projects/49-lm-eval-harness": {
-  "name_es": "Harness de evaluación de modelos de lenguaje",
+  "name_es": "Entorno de evaluación de modelos de lenguaje",
   "summary_es": "Un modelo que funciona bien en una tarea que no puedes definir es un modelo que funciona bien por accidente. El harness es la definición de la tarea, la métrica, el runner y el leaderboard, en una sola forma breve e intercambiable."
  },
  "phases/19-capstone-projects/50-hypothesis-generator": {
@@ -2072,7 +2072,7 @@
   "summary_es": "El entrenamiento es la mitad del ciclo. La otra mitad es la medición. Esta lección construye tres superficies de evaluación a partir de primitivas: recuperación imagen-descripción reportada como R@1, R@5, R@10; visual question answering reportado como precisión de coincidencia exacta; e image captioning reportado como BLEU-4. Cada métrica es una función sobre las salidas del modelo y una suite de evaluación sintética que se ejecuta en segundos."
  },
  "phases/19-capstone-projects/64-chunking-strategies-advanced": {
-  "name_es": "Estrategias de chunking, comparadas",
+  "name_es": "Comparación de estrategias de fragmentación",
   "summary_es": "El chunking decide qué puede llegar a mostrar tu retriever. Si te equivocas en los límites, ningún modelo de embeddings, ningún reranker ni ningún LLM puede reparar el daño aguas abajo."
  },
  "phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense": {
@@ -2080,7 +2080,7 @@
   "summary_es": "La recuperación léxica y la semántica fallan en distribuciones de consulta opuestas. La recuperación híbrida con fusión de rangos recíprocos no interpola, vota - y el voto gana en cada clase de consulta."
  },
  "phases/19-capstone-projects/66-reranker-cross-encoder": {
-  "name_es": "Cross-Encoder Reranker",
+  "name_es": "Reordenación de resultados con un codificador cruzado",
   "summary_es": "Un bi-encoder incrusta la consulta y el documento de forma independiente. Un cross-encoder los concatena y los lee a la vez. El cross-encoder es el lector más inteligente y el más lento. Usado como segunda etapa sobre el top-k del bi-encoder, se amortiza."
  },
  "phases/19-capstone-projects/67-query-rewriting-hyde": {
@@ -2144,19 +2144,19 @@
   "summary_es": "Las lecciones 76 a 80 construyeron una pieza cada una. Este es el ensamblaje: un GPT diminuto entrenado en 4 ranks simulados con DDP para la sincronización de gradientes, ZeRO-1 para el particionado del estado del optimizador, y un checkpoint particionado a mitad de la ejecución. La demo ejecuta 20 pasos, se autotermina, imprime una curva de pérdida junto con un perfil de memoria, y escribe un checkpoint reanudable."
  },
  "phases/19-capstone-projects/82-jailbreak-taxonomy": {
-  "name_es": "Capstone 82 — Taxonomía de jailbreaks",
+  "name_es": "Proyecto final 82 — Taxonomía de jailbreaks",
   "summary_es": "Un harness de seguridad sin una taxonomía es una moneda al aire. Ponle nombre al ataque antes de defenderlo."
  },
  "phases/19-capstone-projects/83-prompt-injection-detector": {
-  "name_es": "Capstone 83 — Detector de prompt injection",
+  "name_es": "Proyecto final 83 — Detector de inyección de prompts",
   "summary_es": "Un detector es una función de prompt a confianza y categoría. Cualquier otra cosa es una corazonada."
  },
  "phases/19-capstone-projects/84-refusal-evaluation": {
-  "name_es": "Capstone 84 — Evaluación de rechazos",
+  "name_es": "Proyecto final 84 — Evaluación de rechazos",
   "summary_es": "La utilidad en prompts benignos y el rechazo en prompts dañinos son dos métricas, no una. Mide ambas."
  },
  "phases/19-capstone-projects/85-content-classifier-integration": {
-  "name_es": "Capstone 85 — Integración de clasificadores de contenido",
+  "name_es": "Proyecto final 85 — Integración de clasificadores de contenido",
   "summary_es": "Los clasificadores del lado de la salida responden a una pregunta distinta que las reglas del lado de la entrada. Ambos necesitan un router de políticas."
  },
  "phases/19-capstone-projects/86-constitutional-rules-engine": {
@@ -2164,7 +2164,7 @@
   "summary_es": "Una regla es un nombre, un predicado y una explicación. Cualquier cosa a la que le falte uno de esos tres elementos es una corazonada, no una regla."
  },
  "phases/19-capstone-projects/87-end-to-end-safety-gate": {
-  "name_es": "Capstone 87 — Compuerta de seguridad de extremo a extremo",
+  "name_es": "Proyecto final 87 — Control de seguridad de principio a fin",
   "summary_es": "Pre-gen, during-gen, post-gen. Tres puntos de control, un veredicto, un registro de auditoría por solicitud."
  }
 }

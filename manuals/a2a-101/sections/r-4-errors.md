@@ -1,6 +1,6 @@
 # Errores
 
-> Cada error A2A tiene un código JSON-RPC, un status HTTP, un status gRPC, y un reason de `ErrorInfo`, y sobre HTTP el reason es lo que distingue siete de ellos.
+> Cada error A2A tiene un código JSON-RPC, un status HTTP, un status gRPC y un reason de `ErrorInfo`, y sobre HTTP el reason distingue siete de ellos.
 
 Los nueve errores A2A toman sus códigos de la tabla canónica en §5.4 {{spec §5.4}}. Cada uno tiene además un reason de `ErrorInfo`: su nombre en upper snake case sin `Error`, como `TASK_NOT_FOUND`. La especificación solo escribe a ese y `TASK_NOT_CANCELABLE`, y el SDK de referencia usa las mismas nueve cadenas {{spec §11.6}} {{sdk src/a2a/utils/errors.py}}.
 

@@ -16,57 +16,57 @@ related: [protocols/post-only-streamable-http, protocols/descriptor-pin-rug-pull
 updated: 2026-11-03
 ---
 
-Un gateway delante de un servidor MCP autoriza cada `tools/call` leyendo el header `Mcp-Name` y chequeándolo contra el rol del caller. El servidor origin detrás de él ejecuta `params.name` desde el body JSON. Un atacante envía `Mcp-Name: notes.read` con un body cuyo `params.name` es `notes.delete`. El gateway también rechaza un `MCP-Protocol-Version` no soportado antes de mirar cualquier otra cosa. Recorre qué pasa, y da el orden de validación que enviarías.
+Una pasarela situada delante de un servidor MCP autoriza cada operación `tools/call` según la cabecera `Mcp-Name` y el rol de quien hace la solicitud. El servidor de origen ejecuta la operación indicada en `params.name` dentro del cuerpo JSON. Llega una solicitud con `Mcp-Name: notes.read`, pero el valor de `params.name` es `notes.delete`. Además, la pasarela rechaza cualquier versión no admitida de `MCP-Protocol-Version` antes de realizar otras comprobaciones. Explica qué ocurre y en qué orden validarías la solicitud.
 
 ## Respuesta corta
 
-El gateway aprueba una lectura mientras el origin corre un delete, porque dos componentes deciden desde dos campos distintos. Envía un orden fijo: valida los tipos JSON-RPC y de metadata, compara cada header espejado con el body, y solo después de que la igualdad esté probada revisa si la versión matcheada es soportada. Un desacuerdo es HTTP `400` con `-32020` incluso cuando uno de los dos valores de versión no es soportado, así que la request muere antes de que se seleccione un backend, se cheque un rol o se gaste un token de rate-limit.
+La pasarela autoriza una lectura, pero el servidor ejecuta una eliminación porque cada componente se basa en un campo distinto. Primero valida los tipos de JSON-RPC y los metadatos, después compara las cabeceras con sus campos equivalentes en el cuerpo y solo entonces comprueba si se admite la versión. Una discrepancia exige HTTP `400` con `-32020`, aunque una de las versiones no sea compatible. Rechaza la solicitud antes de elegir un servidor, consultar permisos o consumir una unidad de la cuota.
 
 ## Respuesta completa
 
-### Los headers espejados
+### Cabeceras que reproducen campos del cuerpo
 
-| Header | Debe igualar |
+| Cabecera | Campo con el que debe coincidir |
 |---|---|
 | `MCP-Protocol-Version` | `params._meta.io.modelcontextprotocol/protocolVersion` |
-| `Mcp-Method` | el `method` JSON-RPC |
+| `Mcp-Method` | `method` de JSON-RPC |
 | `Mcp-Name` | `params.name`, o `params.uri` para `resources/read` |
 
-Los nombres de header no distinguen mayúsculas. Los valores de header sí. Un nombre no ASCII o unsafe viaja como el sentinel `=?base64?{value}?=`, y el servidor lo decodifica antes de la comparación.
+Los nombres de las cabeceras no distinguen entre mayúsculas y minúsculas, pero sus valores sí. Si un nombre contiene caracteres no ASCII o no se puede transmitir de forma segura, se usa el formato `=?base64?{value}?=`. El servidor lo decodifica antes de comparar los valores.
 
 ### El orden y los códigos
 
-1. Parsea un envelope. Confirma que `jsonrpc` es `"2.0"`, que existe un `id` en una request (una notificación no tiene ninguno), que `method` es un string y que `params` es un objeto.
-2. Requiere el string de versión y el objeto de capability en `params._meta`. Metadata faltante o mal formada es `-32602`.
-3. Compara cada header espejado con el body. Un mismatch es HTTP `400` con `-32020`, incluso cuando un valor no es soportado.
-4. Con la igualdad establecida, rechaza una versión matcheada pero no soportada con HTTP `400` y `-32022`, con data exactamente `{"supported":["2026-07-28"],"requested":"<actual>"}`.
-5. Revisa las capabilities requeridas, rutea por `method`, valida los argumentos específicos del método.
-6. Autentica y autoriza la operación concreta antes de que su handler corra.
-7. Devuelve un resultado completo con identidad del servidor, luego olvida la metadata con scope de request.
+1. Analiza el mensaje. Comprueba que `jsonrpc` sea `"2.0"`, que la solicitud incluya un `id` (las notificaciones no lo llevan), que `method` sea una cadena y que `params` sea un objeto.
+2. Exige una cadena de versión y un objeto de capacidades en `params._meta`. Si faltan metadatos o su formato es incorrecto, devuelve `-32602`.
+3. Compara cada cabecera con el campo correspondiente del cuerpo. Si no coinciden, devuelve HTTP `400` con `-32020`, aunque uno de los valores no sea compatible.
+4. Si las versiones coinciden pero el servidor no admite esa versión, devuelve HTTP `400` con `-32022`. El campo de datos debe contener exactamente `{"supported":["2026-07-28"],"requested":"<actual>"}`.
+5. Comprueba las capacidades necesarias, selecciona la ruta según `method` y valida los argumentos del método.
+6. Verifica la identidad del solicitante y sus permisos para esa operación antes de invocar el controlador.
+7. Devuelve el resultado completo con la identidad del servidor y descarta los metadatos específicos de la solicitud.
 
-Un método desconocido es HTTP `404` con `-32601`. Una notificación no tiene `id` y no recibe body JSON-RPC; una aceptada recibe `202` con un body vacío.
+Para un método desconocido, devuelve HTTP `404` con `-32601`. Las notificaciones no tienen `id` ni reciben un cuerpo JSON-RPC. Si se aceptan, la respuesta es `202` con el cuerpo vacío.
 
 ### Por qué importa el orden
 
-Cada paso deja una pieza de evidencia distinta: entrada mal formada, confusión de headers, negociación de versión, falla de capability, autorización y falla del handler se mantienen separadas. Chequear soporte de versión antes de la igualdad de headers mezcla dos clases y deja que un header fabricado llegue a una decisión. Validar ruteo antes de la política cierra el hueco en el que un componente autoriza el body mientras otro rutea por el header.
+Cada etapa permite distinguir una causa de fallo: formato incorrecto, discrepancia entre cabeceras y cuerpo, versión incompatible, capacidad ausente, falta de autorización o error del controlador. Si compruebas primero la compatibilidad de la versión, confundes dos causas y permites que una cabecera sin verificar influya en la decisión. Validar la ruta antes de aplicar la política evita que un componente autorice una operación y otro seleccione una distinta.
 
-### Qué hace el gateway después de la validación
+### Qué hace la pasarela después de validar la solicitud
 
-La autorización aún viene del principal autenticado y la política de recursos, no del header y no de `clientCapabilities`. La secuencia es: autentica la credencial del transporte, valida versión, headers y shape, revisa la compatibilidad de capabilities, luego autoriza al principal contra el verbo exacto, recurso y argumentos normalizados, y solo entonces ejecuta o solicita input de usuario.
+Los permisos dependen de la identidad autenticada y de la política del recurso, no de la cabecera ni de `clientCapabilities`. Autentica la credencial de transporte, valida la estructura del mensaje y la correspondencia entre cabeceras y cuerpo, y comprueba la versión y las capacidades. Después verifica que la identidad autenticada tenga permiso para la operación exacta sobre ese recurso con los argumentos normalizados. Solo entonces ejecuta la operación o pide datos al usuario.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** Header y body dicen ambos versión `2027-01-01`. ¿Qué respuesta? Esperado: HTTP `400` con `-32022` y data `{"supported":["2026-07-28"],"requested":"2027-01-01"}`.
-- **Nivel 3:** `Mcp-Name` lleva una URI de recurso con caracteres no ASCII. ¿Cómo lo compara el servidor? Esperado: el cliente envía el sentinel base64 UTF-8 exacto, y el servidor lo decodifica antes de compararlo con `params.uri`.
-- **Nivel 4:** ¿Por qué debe correr la verificación de mismatch antes de que se consuma un token de rate-limit? Esperado: una request rechazada debería costar nada y dejar su propia evidencia; de otro modo un atacante gasta quota o dispara política contra el objeto equivocado.
-- **Nivel 4:** La request del atacante también lleva un bearer token válido. ¿Cambia eso el resultado? Esperado: no; la validación del wire falla primero, y la autentificación te dice quién envió una request mal formada, no que pueda correr.
+- **Nivel 3:** Tanto la cabecera como el cuerpo indican la versión `2027-01-01`. ¿Qué respuesta corresponde? Esperado: HTTP `400` con `-32022` y los datos `{"supported":["2026-07-28"],"requested":"2027-01-01"}`.
+- **Nivel 3:** La cabecera `Mcp-Name` contiene una URI de recurso con caracteres no ASCII. ¿Cómo la compara el servidor? Esperado: el cliente codifica en base64 los bytes UTF-8 según el formato indicado y el servidor los decodifica antes de comparar el resultado con `params.uri`.
+- **Nivel 4:** ¿Por qué hay que comprobar las discrepancias antes de descontar una unidad de la cuota? Esperado: el rechazo debe quedar registrado sin consumir cuota ni aplicar una política al objeto equivocado.
+- **Nivel 4:** ¿Cambia el resultado si la solicitud incluye un token de portador válido? Esperado: no. La autenticación permite saber quién envió la solicitud, pero no corrige su formato ni basta para autorizar la ejecución.
 
 ## Respuestas incorrectas
 
-- "Confía en el header, porque el gateway rutea por él." El body es lo que se ejecuta. Los dos deben probarse iguales antes de que cualquiera se use para una decisión.
-- "Chequea el soporte de versión primero para que los clientes malos fallen rápido." Un mismatch debe devolver `-32020` incluso cuando una versión no es soportada; el soporte se cheque solo después de la igualdad.
-- "Los valores de header no distinguen mayúsculas como los nombres." Los valores distinguen mayúsculas, y un nombre que difiere en mayúsculas es un nombre distinto.
+- "Confía en la cabecera porque la pasarela la usa para elegir la ruta." El servidor ejecuta lo indicado en el cuerpo. Antes de decidir, comprueba que ambos valores coincidan.
+- "Comprueba primero la compatibilidad de la versión para rechazar cuanto antes a los clientes incompatibles." Una discrepancia exige `-32020`, aunque una versión no sea compatible. Primero comprueba que coincidan.
+- "Los valores de las cabeceras tampoco distinguen entre mayúsculas y minúsculas." Esa regla se aplica a los nombres de las cabeceras. En sus valores, cambiar una mayúscula puede identificar otra herramienta.
 
 ## Enseñado en
 
-La [lección de fundamentals](../../../phases/13-tools-and-protocols/06-mcp-fundamentals/) da el orden del lifecycle, la [lección de transportes](../../../phases/13-tools-and-protocols/09-mcp-transports/) define los headers espejados, y la [lección de seguridad](../../../phases/13-tools-and-protocols/15-mcp-security-tool-poisoning/) sitúa el ruteo antes de la política.
+La [lección de fundamentos](../../../phases/13-tools-and-protocols/06-mcp-fundamentals/) describe el ciclo de vida, la [de transportes](../../../phases/13-tools-and-protocols/09-mcp-transports/) define las cabeceras que reproducen campos del cuerpo y la [de seguridad](../../../phases/13-tools-and-protocols/15-mcp-security-tool-poisoning/) explica por qué se valida la ruta antes de aplicar la política.

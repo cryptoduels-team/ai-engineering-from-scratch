@@ -1,0 +1,102 @@
+{
+  "lesson": "13-question-answering",
+  "title": "Sistemas de pregunta y respuesta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué predice el QA extractivo?",
+      "options": [
+        "Índices de token de inicio y de fin del fragmento de respuesta dentro de un pasaje dado",
+        "El ID de un pasaje recuperado",
+        "Una respuesta generada en lenguaje natural",
+        "Solo una puntuación de confianza"
+      ],
+      "correct": 0,
+      "explanation": "El QA extractivo devuelve el fragmento del pasaje que contiene la respuesta."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué dos componentes definen un pipeline RAG básico?",
+      "options": [
+        "Un tokenizador y un etiquetador POS",
+        "Un codificador y un decodificador entrenados conjuntamente",
+        "Un modelo de reordenación y un traductor",
+        "Un recuperador (que encuentra pasajes relevantes) y un lector (que extrae o genera la respuesta)"
+      ],
+      "correct": 3,
+      "explanation": "RAG = recuperador (encuentra el contexto relevante) más lector (responde a partir de él)."
+    },
+    {
+      "stage": "check",
+      "question": "En SQuAD, ¿qué mide Exact Match (EM)?",
+      "options": [
+        "F1 a nivel de token",
+        "Si la predicción coincide exactamente con la referencia después de la normalización (minúsculas, quitar puntuación, eliminar artículos)",
+        "Distancia de edición",
+        "Solapamiento por palabra"
+      ],
+      "correct": 1,
+      "explanation": "EM es igualdad estricta después de un paso de normalización definido; las coincidencias parciales puntúan cero."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué añade deepset/roberta-base-squad2 respecto a un modelo de SQuAD 1.1?",
+      "options": [
+        "Una ventana de contexto más grande",
+        "Soporte multilingüe",
+        "Recuperación entre idiomas",
+        "Entrenamiento con preguntas sin respuesta para que el modelo pueda predecir una respuesta nula"
+      ],
+      "correct": 3,
+      "explanation": "SQuAD 2.0 incluye elementos sin respuesta; los modelos entrenados con él pueden predecir 'sin respuesta'."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué dimensión de RAGAS se enfoca específicamente en las alucinaciones?",
+      "options": [
+        "Precisión del contexto",
+        "Relevancia de la respuesta",
+        "Fidelidad, medida mediante la implicación NLI entre las afirmaciones de la respuesta y el contexto recuperado",
+        "Recall del contexto"
+      ],
+      "correct": 2,
+      "explanation": "La fidelidad verifica cada afirmación de la respuesta frente al contexto recuperado mediante la implicación NLI."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué deberías medir el recall de la recuperación antes de evaluar la precisión del lector?",
+      "options": [
+        "La latencia del lector depende de ello",
+        "Si el pasaje correcto no está en el top-k, el lector no puede tener éxito, sin importar cuán bueno sea",
+        "El recall determina el ROUGE",
+        "Los transformers lo requieren"
+      ],
+      "correct": 1,
+      "explanation": "Un lector no puede responder cuando falta el pasaje correcto; el recall de la recuperación limita el rendimiento del lector."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué patrón de prompt reduce las alucinaciones en la generación con RAG?",
+      "options": [
+        "Eliminar la pregunta",
+        "Incluir más pasajes",
+        "Pedirle al modelo que sea creativo",
+        "Indicarle al modelo que responda solo con el contexto proporcionado y que conteste 'No lo sé' cuando el contexto sea insuficiente"
+      ],
+      "correct": 3,
+      "explanation": "El grounding y las instrucciones explícitas de negativa reducen sustancialmente las tasas de alucinación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo se sigue prefiriendo el QA extractivo sobre el RAG generativo en 2026?",
+      "options": [
+        "Dominios regulados (legal, médico, auditoría) donde se requiere la cita literal de fuentes autorizadas",
+        "Trivia de dominio abierto",
+        "QA conversacional",
+        "Soporte multilingüe"
+      ],
+      "correct": 0,
+      "explanation": "El QA extractivo ofrece citas literales de un corpus autoritativo, algo que exigen los contextos de cumplimiento normativo."
+    }
+  ]
+}

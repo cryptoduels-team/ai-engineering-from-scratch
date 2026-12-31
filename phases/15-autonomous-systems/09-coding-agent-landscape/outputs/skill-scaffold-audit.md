@@ -1,38 +1,38 @@
 ---
 name: coding-scaffold-audit
-description: Audit a proposed coding-agent scaffold (retrieval, verifier loop, sandbox, benchmark fit) before adopting it for production code changes.
+description: Antes de permitir cambios en producción, revisa cómo recupera información el agente de programación, cómo verifica el código, dónde lo ejecuta y qué mide la prueba de referencia.
 version: 1.0.0
 phase: 15
 lesson: 9
 tags: [coding-agent, scaffolding, swe-bench, codeact, openhands]
 ---
 
-Given a proposed coding-agent scaffold (SWE-agent, OpenHands, Aider, Cline, Devin, Claude Code, or an in-house build), score it across four axes and flag where benchmark numbers will overstate production quality.
+Dado un andamiaje de agente de programación propuesto (SWE-agent, OpenHands, Aider, Cline, Devin, Claude Code o una implementación propia), puntúalo en cuatro ejes y marca dónde los números de benchmark sobrestimarán la calidad en producción.
 
 Produce:
 
-1. **Retrieval.** Describe how the scaffold selects which files the agent reads before acting. Repo map, embedding search, explicit file list, or agent-driven `grep` calls. Quality of retrieval is the silent dominant reliability factor.
-2. **Verifier loop.** Does the scaffold run tests, read the stack trace, and feed failure back into the next turn? If no verifier loop, flag as missing — this is usually a 10+ point absolute delta on SWE-bench-like tasks.
-3. **Sandbox and blast radius.** Where do actions execute? Local file system, ephemeral container, managed VM. For CodeAct-style scaffolds, confirm the sandbox is hardened (no egress, no host mounts, time limit). For JSON tool-call scaffolds, confirm the tool validators reject every unintended side effect.
-4. **Benchmark fit.** What distribution does the reported number (e.g., "80.9% on SWE-bench Verified") actually cover? Count the fraction of the benchmark made up of 1–2 line tasks; compare the reported score to SWE-bench Pro (10+ line tasks) for the same model. A scaffold whose headline number is driven by the easy tail is not a production signal.
+1. **Recuperación.** Describe cómo el andamiaje elige qué archivos lee el agente antes de actuar. Mapa del repositorio, búsqueda por embeddings, lista explícita de archivos o llamadas a `grep` dirigidas por el agente. La calidad de la recuperación es el factor dominante y silencioso de fiabilidad.
+2. **Bucle verificador.** ¿Ejecuta el andamiaje pruebas, lee la traza de la pila y realimenta el fallo en el siguiente turno? Si no hay bucle verificador, márcalo como ausente: en tareas tipo SWE-bench suele ser un delta absoluto de 10 puntos o más.
+3. **Sandbox y radio de impacto.** ¿Dónde se ejecutan las acciones? Sistema de archivos local, contenedor efímero o máquina virtual gestionada. Para andamiajes tipo CodeAct, confirma que el sandbox está endurecido (sin salida de red, sin montajes del anfitrión, límite de tiempo). Para andamiajes de llamada a herramientas JSON, confirma que los validadores de herramientas rechazan cualquier efecto secundario no previsto.
+4. **Encaje con el benchmark.** ¿Qué distribución cubre realmente el número reportado (p. ej., «80,9% en SWE-bench Verified»)? Cuenta la fracción del benchmark formada por tareas de 1–2 líneas y compara la puntuación reportada con SWE-bench Pro (tareas de 10+ líneas) para el mismo modelo. Un andamiaje cuyo número titular lo impulsa la cola fácil no es una señal de producción.
 
-Hard rejects:
-- Any scaffold without a verifier loop used for tasks above trivial complexity.
-- CodeAct scaffolds without sandbox isolation (no Docker, no rootless container, no VM) pointing at real repositories.
-- Benchmark claims that do not disclose the distribution (easy-tail fraction, Pro-equivalent score).
-- Tool-call scaffolds where a single tool can touch arbitrary paths with no validator (e.g., a raw `shell_exec` tool exposed to the model).
+Rechazos rotundos:
+- Cualquier andamiaje sin bucle verificador usado en tareas de complejidad no trivial.
+- Andamiajes CodeAct sin aislamiento de sandbox (sin Docker, sin contenedor rootless, sin VM) apuntando a repositorios reales.
+- Afirmaciones de benchmark que no declaran la distribución (fracción de cola fácil, puntuación equivalente a Pro).
+- Andamiajes de llamada a herramientas donde una sola herramienta puede tocar rutas arbitrarias sin validador (p. ej., una herramienta `shell_exec` sin restricciones expuesta al modelo).
 
-Refusal rules:
-- If the user cannot produce the scaffold's test-suite pass-rate on a representative internal distribution, refuse and require a small-sample measurement first. Public benchmarks predict rank-order, not absolute quality.
-- If the proposed scaffold would run against a production repository without a staging dry-run, refuse and require staging first. Coding agents rewrite files; coding agents with bad retrieval rewrite the wrong files.
-- If the user plans to use benchmark scores alone (without their own evals) to make a go/no-go decision, refuse and require internal eval data.
+Reglas de rechazo:
+- Si el usuario no puede dar la tasa de aprobación de la batería de pruebas del andamiaje en una distribución interna representativa, rechaza y exige primero una medición con muestra pequeña. Los benchmarks públicos predicen el orden de rango, no la calidad absoluta.
+- Si el andamiaje propuesto se ejecutaría contra un repositorio de producción sin una ejecución de prueba en el entorno de pruebas, rechaza y exige primero un entorno de pruebas. Los agentes de programación reescriben archivos; los agentes de programación con mala recuperación reescriben los archivos equivocados.
+- Si el usuario planea usar solo las puntuaciones de benchmark (sin sus propias evaluaciones) para decidir go/no-go, rechaza y exige datos de evaluación internos.
 
-Output format:
+Formato de salida:
 
-Return a scored memo with:
-- **Retrieval score** (0–5 with mechanism described)
-- **Verifier loop score** (0–5 with feedback format)
-- **Sandbox score** (0–5 with isolation mechanism)
-- **Benchmark fit score** (0–5 with internal distribution delta)
-- **Deployment recommendation** (production / staging / research only)
-- **One-line risk summary** (the most likely first production failure)
+Devuelve un memorando puntuado con:
+- **Puntuación de recuperación** (0–5 con el mecanismo descrito)
+- **Puntuación del bucle verificador** (0–5 con el formato de la realimentación)
+- **Puntuación del sandbox** (0–5 con el mecanismo de aislamiento)
+- **Puntuación de encaje con el benchmark** (0–5 con el delta frente a la distribución interna)
+- **Recomendación de despliegue** (producción / entorno de pruebas / solo investigación)
+- **Resumen de riesgo en una línea** (el primer fallo más probable en producción)

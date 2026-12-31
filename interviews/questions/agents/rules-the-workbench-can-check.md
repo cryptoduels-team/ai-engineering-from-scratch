@@ -28,8 +28,8 @@ Reescribe cada deseo como una regla con un slug, una categoría, una descripció
 
 | Deseo | Categoría | Regla | Comprobación |
 |---|---|---|---|
-| Ten cuidado | Forbidden | Nunca edites el script de release ni la config de producción | Una comprobación de diff contra los globs prohibidos |
-| Testea a fondo | Definition of done | El comando de aceptación sale con cero, y el log de feedback guarda el registro | Una lectura de los feedback records |
+| Ten cuidado | Forbidden | Nunca edites el script de release ni la configuración de producción | Una comprobación de diff contra los globs prohibidos |
+| Prueba a fondo | Definition of done | El comando de aceptación sale con cero, y el log de feedback guarda el registro | Una lectura de los feedback records |
 | Pregunta si no estás seguro | Uncertainty | Abre una nota de pregunta en vez de adivinar cuando un supuesto no está respaldado por un archivo | Una comprobación de que existe una nota de pregunta cuando el state file lista un supuesto sin fuente |
 | Ten cuidado | Approval | Toda dependencia nueva o toda escritura a producción necesita un visto bueno humano | Una comprobación de que el registro de aprobación existe antes de la acción |
 | Ten cuidado | Startup | El state file existe y está fresco antes de que empiece el trabajo | Una comprobación de archivo al inicio de la sesión |
@@ -38,26 +38,26 @@ Una regla que no encaja en una de las cinco categorías usualmente quiere ser do
 
 ### Severidad al escribir
 
-Cada regla lleva `block`, `warn` o `info`. El checker reporta los tres. El runtime se niega solo en block. Etiquetar al momento de escribir fuerza la calibración por adelantado, porque los equipos que empiezan con cada regla como regla dura luego las debilitan bajo presión de deadline sin dejar registro. Un override de una regla block entra en un log de auditoría firmado a través del gate de verificación.
+Cada regla lleva `block`, `warn` o `info`. El verificador reporta los tres. El runtime se niega solo en block. Etiquetar al momento de escribir fuerza la calibración por adelantado, porque los equipos que empiezan con cada regla como regla dura luego las debilitan bajo presión de deadline sin dejar registro. Un override de una regla block entra en un registro de auditoría firmado a través del gate de verificación.
 
 ### Expiración como funcion de forzado
 
-Cada regla lleva una fecha de expiración, 90 días desde su creación por default. El checker avisa cuando una regla ha tenido cero violaciones por 60 días seguidos. En la siguiente revisión el equipo la mantiene con una razón, la baja a info, o la borra. Un deploy de revisión grande en la lección, con 131,246 corridas de revisión en 5,169 repositorios en 30 días, encontró que los sets de reglas con expiración explícita se mantuvieron bajo 30 reglas por repositorio, mientras que los sets sin expiración crecieron más allá de 80 reglas que en su mayoría nunca se dispararon.
+Cada regla lleva una fecha de expiración, 90 días desde su creación por defecto. El verificador avisa cuando una regla ha tenido cero violaciones por 60 días seguidos. En la siguiente revisión el equipo la mantiene con una razón, la baja a info, o la borra. Un despliegue de revisión grande en la lección, con 131,246 corridas de revisión en 5,169 repositorios en 30 días, encontró que los sets de reglas con expiración explícita se mantuvieron bajo 30 reglas por repositorio, mientras que los sets sin expiración crecieron más allá de 80 reglas que en su mayoría nunca se dispararon.
 
 ### Fuente y cache
 
-El archivo markdown es la fuente authorada. Un JSON lock file es el cache que el checker lee en el hot path, regenerado por un hook de pre-commit. El diff del markdown es revisable, y el parse se mantiene fuera de cada turno.
+El archivo markdown es la fuente authorada. Un JSON lock file es el cache que el verificador lee en el hot path, regenerado por un hook de pre-commit. El diff del markdown es revisable, y el parse se mantiene fuera de cada turno.
 
-### Reglas y guardrails del runtime
+### Reglas y salvaguardas del entorno de ejecución
 
-Los guardrails del framework hacen cumplir reglas durante un turno. El archivo de reglas es el contrato legible por humanos que esos guardrails implementan, y el checker prueba en CI que el runtime hizo lo correcto. Necesitas ambas cosas.
+Los guardrails del framework hacen cumplir reglas durante un turno. El archivo de reglas es el contrato legible por humanos que esos guardrails implementan, y el verificador prueba en CI que el runtime hizo lo correcto. Necesitas ambas cosas.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué borrar una regla vieja en vez de comentarla? Expected: el workbench es la fuente de verdad, y una regla comentada es una regla que el agent aún puede leer mientras el checker la ignora.
-- **Nivel 3:** Una regla dice seguir un style guide publicado. ¿Por qué falla el diseño? Expected: no tiene comando de enforcement, así que el agent puede inventar el cumplimiento, y el arreglo es emparejarla con el comando de lint exacto.
-- **Nivel 3:** ¿De dónde saca la señal la comprobación de uncertainty? Expected: del state file, que lista supuestos, y de las notas de pregunta, así que un supuesto sin fuente y sin nota es una violación.
-- **Nivel 4:** ¿Cómo se mantiene el set de reglas portable entre tres productos de agent? Expected: el archivo es markdown más nombres de funciones, así que cada runtime registra las mismas comprobaciones como sus propios guardrails o interrupts mientras el archivo sigue siendo el contrato.
+- **Nivel 2:** ¿Por qué borrar una regla vieja en vez de comentarla? Esperado: el workbench es la fuente de verdad, y una regla comentada es una regla que el agent aún puede leer mientras el verificador la ignora.
+- **Nivel 3:** Una regla dice seguir un style guide publicado. ¿Por qué falla el diseño? Esperado: no tiene comando de enforcement, así que el agent puede inventar el cumplimiento, y el arreglo es emparejarla con el comando de lint exacto.
+- **Nivel 3:** ¿De dónde saca la señal la comprobación de uncertainty? Esperado: del state file, que lista supuestos, y de las notas de pregunta, así que un supuesto sin fuente y sin nota es una violación.
+- **Nivel 4:** ¿Cómo se mantiene el set de reglas portable entre tres productos de agent? Esperado: el archivo es markdown más nombres de funciones, así que cada runtime registra las mismas comprobaciones como sus propios guardrails o interrupts mientras el archivo sigue siendo el contrato.
 
 ## Respuestas equivocadas
 

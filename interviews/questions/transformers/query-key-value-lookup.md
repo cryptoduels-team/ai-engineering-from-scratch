@@ -16,11 +16,11 @@ related: []
 updated: 2026-11-03
 ---
 
-Un compañero nuevo ha leído la palabra "attention" cien veces y aun no puede decir qué es una query, una key o un value. Explícale las tres en un minuto. Luego dime qué cambió entre la versión encoder-decoder de 2014 y la versión dentro de un transformer.
+Un compañero nuevo ha leído la palabra «atención» cien veces y aún no sabe distinguir entre consulta (query), clave (key) y valor (value). Explícale los tres conceptos en un minuto. ¿Qué cambió entre el modelo de codificador y decodificador de 2014 y la autoatención de un transformer?
 
 ## Respuesta corta
 
-La atención es una búsqueda blanda. Cada token produce una query que pide información, una key que dice qué porta el token, y un value que el token entrega cuando es escogido. La query se scorea contra cada key, los scores pasan por un softmax, y la salida es la suma ponderada de los values. En la versión de 2014 la query era el estado del decoder y las keys y los values eran los mismos estados del encoder; un transformer toma los tres desde una secuencia a través de tres proyecciones aprendidas.
+La consulta expresa qué información busca un token; la clave indica qué información ofrece cada token y el valor aporta el contenido. Al comparar la consulta con cada clave obtenemos puntuaciones que la función softmax convierte en pesos, y la salida es la suma ponderada de los valores. En 2014, el estado del decodificador servía de consulta y los estados del codificador servían tanto de claves como de valores. En la autoatención de un transformer, tres proyecciones aprendidas generan consultas, claves y valores a partir de la misma secuencia.
 
 ## Respuesta completa
 
@@ -29,39 +29,39 @@ La atención es una búsqueda blanda. Cada token produce una query que pide info
 Para una secuencia X de n tokens con d dimensiones cada uno:
 
 ```text
-Q = X @ Wq    (n, dk)   what each token looks for
-K = X @ Wk    (n, dk)   what each token contains
-V = X @ Wv    (n, dv)   what each token returns when picked
+Q = X @ Wq    (n, dk)   qué busca cada token
+K = X @ Wk    (n, dk)   qué contiene cada token
+V = X @ Wv    (n, dv)   qué aporta cada token a la salida
 scores = Q @ K.T        (n, n)
 ```
 
-La fila i de la matriz de score es la vista de un token sobre toda la secuencia. El softmax convierte la fila en weights que suman uno. La salida para el token i es la suma ponderada de todos los vectores de value.
+La fila i de la matriz de puntuaciones indica en qué medida coincide la consulta del token i con cada clave de la secuencia. Tras aplicar el factor de escala, softmax convierte esa fila en pesos que suman uno. La salida del token i es la suma de los vectores de valor ponderados por esos pesos.
 
-### La imagen de la base de datos
+### Analogía con una base de datos
 
-Una base de datos real matchea una query con una key y devuelve un value. La atención matchea una query con cada key con un score de similitud y devuelve una mezcla de cada value. La mezcla es lo que deja al modelo combinar información de varias posiciones en un paso.
+Una consulta por clave exacta devuelve el valor asociado a esa clave. La atención, en cambio, compara la consulta con todas las claves y combina los valores según sus puntuaciones de similitud. Así, el modelo puede integrar información de varias posiciones en un solo paso.
 
-### Qué tenía la versión de 2014
+### Cómo funcionaba la atención en 2014
 
-La atención encoder-decoder de 2014 usaba el estado previo del decoder como query y lo scoreaba contra cada estado hidden del encoder. El vector de contexto era el promedio ponderado de esos mismos estados del encoder. En ese diseño las keys y los values eran la misma cosa. Dos funciones de score eran comunes: un score aditivo que pasa el par por una tanh y un vector aprendido, y un score multiplicativo que toma un producto punto. La corrección de tres líneas rompió el cuello de botella de tamaño fijo del encoder-decoder.
+El estado anterior del decodificador servía de consulta y se comparaba con cada estado oculto del codificador. El vector de contexto era un promedio ponderado de esos mismos estados, que actuaban como claves y valores. La atención evitaba comprimir toda la entrada en un único vector de tamaño fijo. Entre las funciones de puntuación clásicas están la aditiva, que combina ambos estados mediante una transformación, una tangente hiperbólica y un vector aprendido, y la multiplicativa, que en su forma más sencilla usa el producto escalar.
 
-### Qué cambió un transformer
+### Qué cambia en un transformer
 
-La self-attention consulta una secuencia contra sí misma, y separa keys de values con proyecciones aprendidas distintas. La multi-head attention corre varias de estas en paralelo. La suma ponderada de values es la misma idea. La función de score cambia: el score aditivo con tanh y el producto punto simple ceden ante un producto punto dividido por la raíz cuadrada del ancho de la key.
+En la autoatención, las consultas, claves y valores proceden de una sola secuencia, pero cada grupo tiene su propia proyección aprendida. La atención multicabeza realiza varias operaciones de este tipo en paralelo. Se mantiene la suma ponderada de valores. Para calcular la puntuación se divide el producto escalar de la consulta y la clave entre la raíz cuadrada de la dimensión de la clave.
 
 ## Seguimientos
 
-- **Nivel 1:** ¿Qué forma tiene la salida para un token? Esperado: la dimensión de value, porque la salida es una suma ponderada de vectores de value.
-- **Nivel 2:** ¿Por qué dar proyecciones separadas a keys y values? Esperado: un token puede ser matcheado por un tipo de información y devolver otro tipo.
-- **Nivel 2:** ¿Por qué el score de producto punto simple necesita que la query y la key tengan la misma dimensión? Esperado: un producto punto solo está definido para vectores de igual longitud; la forma general inserta una matriz W para remover esa restricción.
-- **Nivel 3:** Nombra la trampa de convención entre las dos funciones de score clásicas. Esperado: una usa el estado del decoder antes del paso corriente y la otra usa el estado después; mezclarlas produce gradientes sutilmente equivocados.
+- **Nivel 1:** ¿Qué dimensión tiene la salida de una cabeza para un token? Esperado: la del vector de valor, porque la salida es una suma ponderada de esos vectores.
+- **Nivel 2:** ¿Por qué se usan proyecciones distintas para las claves y los valores? Esperado: las características que permiten encontrar un token pueden ser distintas de la información que aporta.
+- **Nivel 2:** ¿Por qué la consulta y la clave deben tener la misma dimensión para calcular su producto escalar? Esperado: el producto escalar exige vectores de igual longitud. La forma general introduce una matriz W entre ellos para eliminar esa restricción.
+- **Nivel 3:** ¿En qué se diferencian las convenciones de las dos formulaciones clásicas? Esperado: una usa el estado del decodificador antes del paso actual y la otra, después. Confundirlas introduce errores difíciles de detectar en los gradientes.
 
 ## Respuestas equivocadas
 
-- "La key y el value deben ser el mismo vector." Lo eran en la versión clásica, pero un transformer aprende proyecciones separadas para ellos.
-- "La atención escoge el único token mejor matcheado." El softmax da una weight a cada posición, y la salida mezcla todos los values.
-- "La query viene del encoder." En la atención encoder-decoder la query viene del decoder y las keys y los values vienen del encoder.
+- "La clave y el valor deben ser el mismo vector." Lo eran en la versión clásica, pero el transformer aprende proyecciones distintas.
+- "La atención elige únicamente el token que mejor coincide." Softmax asigna un peso a cada posición y la salida combina los valores.
+- "La consulta proviene del codificador." En la atención entre codificador y decodificador, el decodificador aporta la consulta y el codificador aporta las claves y los valores.
 
 ## Enseñado en
 
-La [lección del mecanismo de atención](../../../phases/05-nlp-foundations-to-advanced/10-attention-mechanism/) construye la versión clásica y la [lección de self-attention](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) construye las proyecciones.
+La [lección sobre el mecanismo de atención](../../../phases/05-nlp-foundations-to-advanced/10-attention-mechanism/) desarrolla la versión clásica y la [lección de autoatención](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) muestra cómo construir las proyecciones.

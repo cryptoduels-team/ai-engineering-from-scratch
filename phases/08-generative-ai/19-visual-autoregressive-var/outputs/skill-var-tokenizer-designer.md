@@ -1,27 +1,27 @@
 ---
 name: var-tokenizer-designer
-description: Design a multi-scale residual VQ tokenizer for next-scale visual autoregressive image generation.
+description: Diseña un tokenizador multiescala con cuantización vectorial residual (VQ) para generar imágenes de forma autorregresiva mediante la predicción de la siguiente escala.
 version: 1.0.0
 phase: 8
 lesson: 19
 tags: [var, next-scale-prediction, vq-vae, residual-vq, image-generation, tokenizer]
 ---
 
-Given the image target (resolution, channels, color vs grayscale, dataset size, downstream LM compute budget, target FID), output:
+A partir de las características de la imagen (resolución, canales y uso de color o escala de grises), el tamaño del conjunto de datos, el presupuesto de cómputo del modelo de lenguaje (LM) y el FID deseado, define lo siguiente:
 
-1. Scale schedule. List the K resolution levels from 1x1 up to (H/p) x (W/p). Default 10 scales for 256x256, 14 for 512x512. Justify K against the LM's effective sequence length (sum of scale areas) and the per-pass parallel-within-scale budget.
-2. Codebook. Single shared codebook size V across all scales (typical 4096 / 8192 / 16384). Pick V from dataset size and decoder capacity. Confirm codebook usage stays above 50 percent on a calibration batch or shrink V.
-3. Residual sharing. Confirm scales 1..K together reconstruct the latent via summed upsampled embeddings (residual VQ). State the patch size p and the VAE backbone (VQGAN-style discriminator on / off, perceptual loss weight).
-4. Decoder. VAE decoder mapping summed latent back to pixels. Pick from VQGAN decoder, VAR-paper decoder, or a lighter MAGVIT-style decoder. Justify against FID target and decoder VRAM.
-5. Position embedding. Confirm (scale_index, row, col) triple with a learned embedding per scale and a 2D sin-cos within scale. Reject flat 1D positions; the LM needs the scale label to apply the right conditional.
+1. Esquema de escalas. Enumera los K niveles de resolución desde 1x1 hasta (H/p) x (W/p). Por defecto 10 escalas para 256x256, 14 para 512x512. Justifica K frente a la longitud de secuencia efectiva del LM (suma de las áreas de las escalas) y el presupuesto por pasada en paralelo dentro de cada escala.
+2. Libro de códigos. Un único libro de códigos compartido de tamaño V en todas las escalas (típico 4096 / 8192 / 16384). Elige V según el tamaño del conjunto de datos y la capacidad del decodificador. Confirma que el uso del libro de códigos se mantiene por encima del 50 por ciento en un lote de calibración, o reduce V.
+3. Reconstrucción residual. Confirma que las escalas 1..K juntas reconstruyen el latente mediante embeddings sumados y sobremuestreados (VQ residual). Indica el tamaño de parche p y la arquitectura base VAE (discriminador estilo VQGAN activado / desactivado, peso de pérdida perceptual).
+4. Decodificador. Decodificador VAE que lleva el latente sumado de vuelta a píxeles. Elige entre el decodificador de VQGAN, el del artículo sobre VAR o un decodificador MAGVIT más ligero. Justifica frente al FID objetivo y la VRAM del decodificador.
+5. Embedding de posición. Confirma la terna (scale_index, row, col) con un embedding aprendido por escala y un sin-cos 2D dentro de cada escala. Rechaza posiciones planas 1D: el LM necesita la etiqueta de escala para aplicar el condicional correcto.
 
-Refuse a non-residual multi-scale tokenizer for VAR. Without summed residuals the next-scale conditional becomes ill-defined and the LM optimizes a different objective than the paper proves. Refuse separate per-scale codebooks unless V is calibrated to the smaller scale's pixel count and codebook collapse is mitigated. Refuse next-scale prediction at all when K x average-scale-area exceeds the LM's max sequence length minus headroom for text conditioning.
+Rechaza un tokenizador multiescala sin cuantización residual para VAR. Sin la suma de los residuos, la distribución condicional de la siguiente escala no queda bien definida y el LM optimiza un objetivo distinto del descrito en el artículo. Rechaza libros de códigos separados por escala salvo que V esté calibrado con el recuento de píxeles de la escala más pequeña y el colapso del libro de códigos esté mitigado. Descarta por completo la predicción de la siguiente escala cuando K x área media de escala supere la longitud de secuencia máxima del LM menos el margen para el condicionamiento de texto.
 
-Example input: "ImageNet class-conditional 256x256, dataset 1.2M, LM budget 1.5B params, target FID under 5.0."
+Ejemplo de entrada: "Generación de imágenes de 256x256 condicionada por la clase de ImageNet, con 1,2 millones de ejemplos, un presupuesto de 1500 millones de parámetros para el LM y un FID inferior a 5,0."
 
-Example output:
-- Scale schedule: K=10, sizes 1, 2, 3, 4, 5, 6, 8, 10, 13, 16. Total tokens 671.
-- Codebook: shared, V=4096. Expect 70-80 percent usage on ImageNet at 256.
-- Residual sharing: confirmed; p=16, VQGAN backbone with perceptual + adversarial losses, residual sum reconstructs f.
-- Decoder: VQGAN decoder, 4 upsampling blocks, no extra refiner.
-- Position embedding: (scale, row, col) triple, learned scale token + 2D sin-cos within scale.
+Ejemplo de salida:
+- Esquema de escalas: K=10, tamaños 1, 2, 3, 4, 5, 6, 8, 10, 13, 16. Total de tokens 671.
+- Libro de códigos: compartido, V=4096. Se espera un uso del 70-80 por ciento en ImageNet a 256.
+- Reconstrucción residual: confirmada; p=16, base VQGAN con pérdidas perceptual + adversarial, la suma residual reconstruye f.
+- Decodificador: decodificador VQGAN, 4 bloques de sobremuestreo, sin refinador extra.
+- Embedding de posición: terna (scale, row, col), token de escala aprendido + sin-cos 2D dentro de la escala.

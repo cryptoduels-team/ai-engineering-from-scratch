@@ -68,11 +68,11 @@
       "options": [
         "El Code Review gestionado puede leer la guía del repositorio, mientras que el Action no puede cargar CLAUDE.md ni Skills",
         "El Code Review gestionado se convierte automáticamente en un check requerido de GitHub, mientras que el Action solo puede dejar comentarios opcionales",
-        "El Code Review gestionado está hospedado; el Action se ejecuta en un workflow propiedad del repositorio",
+        "El Code Review gestionado está hospedado; el Action se ejecuta en un flujo de trabajo propiedad del repositorio",
         "El Code Review gestionado es solo para repositorios privados, mientras que el Action está limitado a repositorios públicos"
       ],
       "correct": 2,
-      "explanation": "El Code Review gestionado se ejecuta en la infraestructura de Anthropic e informa hallazgos sin aprobar ni bloquear. El Action oficial se ejecuta dentro del workflow del equipo, donde se configuran permisos, desencadenantes, herramientas y secretos del repositorio."
+      "explanation": "El Code Review gestionado se ejecuta en la infraestructura de Anthropic e informa hallazgos sin aprobar ni bloquear. El Action oficial se ejecuta dentro del flujo de trabajo del equipo, donde se configuran permisos, desencadenantes, herramientas y secretos del repositorio."
     }
   ]
 }

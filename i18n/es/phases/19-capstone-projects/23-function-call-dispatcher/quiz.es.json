@@ -1,0 +1,90 @@
+{
+  "lesson": "23-function-call-dispatcher",
+  "title": "Dispatcher de llamadas a funciones",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el timeout en una herramienta no idempotente se resuelve por defecto sin reintento?",
+      "options": [
+        "Porque el dispatcher no puede medir las llamadas no idempotentes",
+        "Porque los handlers no idempotentes se ejecutan más rápido",
+        "Porque las claves de idempotencia son lentas",
+        "Porque la herramienta puede haberse confirmado parcialmente; el reintento puede duplicar el efecto"
+      ],
+      "correct": 3,
+      "explanation": "Reintentar un db.write que hizo timeout a los 4.9 s puede producir una segunda escritura. El dispatcher se niega a menos que el handler le indique que la llamada es segura de repetir."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Contra qué protege la deduplicación por clave de idempotencia?",
+      "options": [
+        "Errores de validación de esquema",
+        "Un reintento que se dispara mientras la llamada original sigue en curso",
+        "Reinicios del proceso",
+        "Redes lentas"
+      ],
+      "correct": 1,
+      "explanation": "Sin dedupe, un reintento a los 5 s compite con una llamada original lenta que sigue pendiente. El cache colapsa ambas en una sola invocación del handler."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué tipos de error son aptos para reintento en este dispatcher?",
+      "options": [
+        "schema y not_found",
+        "timeout (si es idempotente) y transient",
+        "internal y budget_exceeded",
+        "Todos"
+      ],
+      "correct": 1,
+      "explanation": "Schema y not_found son deterministas. Internal enmascara un bug desconocido del handler. Budget exceeded es una cesión del control. Solo timeout en idempotente y TransientError explícito se reintentan."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué protege el semáforo alrededor de _run_with_retries?",
+      "options": [
+        "Al handler de sí mismo",
+        "Al backend de demasiadas llamadas simultáneas generadas por gather()",
+        "Al validador",
+        "Al contador de reintentos"
+      ],
+      "correct": 1,
+      "explanation": "Un gather de cuarenta llamadas abriría cuarenta despachos concurrentes sin el límite. El semáforo limita la ola."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la clave de idempotencia la deriva quien llama y no el dispatcher?",
+      "options": [
+        "Porque el cache no puede almacenar cadenas de texto",
+        "Porque el registry no tendría la clave",
+        "Porque derivarla solo de args hace que dos llamadas semánticamente distintas colisionen si casualmente comparten args",
+        "Porque los hashes de Python no son estables"
+      ],
+      "correct": 2,
+      "explanation": "Quien llama conoce el id del step, la intención del planner y el usuario. Los args por sí solos no son suficiente contexto para deduplicar de forma segura."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué código de error JSON-RPC corresponde a un fallo de esquema en el dispatch?",
+      "options": [
+        "-32602",
+        "-32603",
+        "-32700",
+        "-32601"
+      ],
+      "correct": 0,
+      "explanation": "-32602 Invalid params. El dispatcher lo devuelve antes de que se ejecute ningún handler."
+    },
+    {
+      "stage": "post",
+      "question": "Cuando se alcanza max_attempts con timeouts en una herramienta idempotente, ¿qué se devuelve?",
+      "options": [
+        "DispatchOk sin resultado",
+        "DispatchError con kind=timeout y attempts==max_attempts",
+        "Se lanza una excepción",
+        "DispatchError con kind=internal"
+      ],
+      "correct": 1,
+      "explanation": "El dispatcher devuelve un envelope de error tipado. kind refleja el último modo de fallo y attempts refleja cuántos intentos hizo."
+    }
+  ]
+}

@@ -2,10 +2,10 @@
 
 > Los modelos multimodales unificados tienen una tensión inevitable. La comprensión quiere características semánticas —vectores de salida de SigLIP o DINOv2 ricos en información a nivel de concepto. La generación quiere códigos aptos para la reconstrucción —tokens VQ que se vuelven a componer en píxeles nítidos. Los dos objetivos no son compatibles en un solo codificador. Janus (DeepSeek, octubre de 2024) y Janus-Pro (DeepSeek, enero de 2025) sostienen que la solución es dejar de intentarlo: desacoplar los dos codificadores. Compartir el cuerpo del transformer entre tareas, pero dirigir la comprensión a través de SigLIP y la generación a través de un tokenizador VQ. Con 7B, Janus-Pro supera a DALL-E 3 en GenEval mientras iguala a LLaVA en MMMU. Esta lección examina por qué funcionan dos codificadores donde uno falla.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, enrutamiento con doble codificador + señal de cuerpo compartido)
-**Prerequisites:** Fase 12 · 13 (Transfusion), Fase 12 · 14 (Show-o)
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, enrutamiento con doble codificador + señal de cuerpo compartido)
+**Prerrequisitos:** Fase 12 · 13 (Transfusion), Fase 12 · 14 (Show-o)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 

@@ -1,31 +1,31 @@
 ---
 name: disaggregation-decider
-description: Decide whether to adopt disaggregated prefill/decode (Dynamo or llm-d) for a given workload and cluster. Quantify prefill:decode ratios, KV transfer cost, and the expected savings.
+description: Decide si adoptar prefill/decode disagregados (Dynamo o llm-d) para una carga y un clúster determinados. Cuantifica las proporciones prefill:decode, el costo de transferencia KV y el ahorro esperado.
 version: 1.0.0
 phase: 17
 lesson: 17
 tags: [disaggregated-serving, dynamo, llm-d, nixl, kv-transfer, prefill-decode]
 ---
 
-Given workload profile (prompt/output length distribution, model, concurrency), cluster topology (GPUs, fabric, RDMA availability), and current serving cost, produce a disaggregation decision.
+Dados un perfil de carga (distribución de longitud de prompt/salida, modelo, concurrencia), la topología del clúster (GPU, fabric, disponibilidad de RDMA) y el costo actual de servicio, produce una decisión de disagregación.
 
 Produce:
 
-1. Disaggregate? Yes / No with numbered justification. Baseline: prompts > 512 AND outputs > 200. Fabric: RDMA available helps; TCP-only pushes break-even longer.
-2. Stack choice. NVIDIA Dynamo (managed orchestrator above vLLM/SGLang/TRT-LLM) or llm-d (Kubernetes-native Services). Match to the operational context.
-3. Prefill:decode ratio. Use Dynamo Planner Profiler readouts, or compute from workload shape (prefill TFLOPS vs decode bytes/sec). Example: 2 prefill : 1 decode for RAG-heavy; 1:2 for output-heavy.
-4. KV transfer plan. Named transport (NIXL over InfiniBand / RDMA / TCP fallback). Compute the per-request transfer tax for your prompt P99.
-5. Router integration. Cache-aware router (Phase 17 · 11) must be in front — disaggregation without prefix matching loses the cache win.
-6. Expected savings. Compute vs colocated baseline; cite the published case (30-40% at same SLA).
+1. ¿Disagregar? Sí / No con justificación numerada. Línea base: prompts > 512 Y salidas > 200. Fabric: disponer de RDMA ayuda; solo TCP alarga el punto de equilibrio.
+2. Elección de stack. NVIDIA Dynamo (orquestador gestionado sobre vLLM/SGLang/TRT-LLM) o llm-d (Services nativos de Kubernetes). Ajústalo al contexto operativo.
+3. Proporción prefill:decode. Usa las lecturas de Dynamo Planner Profiler o calcúlala a partir de la forma de la carga (TFLOPS de prefill frente a bytes/seg de decode). Ejemplo: 2 prefill : 1 decode para cargas intensivas en RAG; 1:2 para cargas intensivas en salida.
+4. Plan de transferencia KV. Transporte con nombre (NIXL sobre InfiniBand / RDMA / TCP como respaldo). Calcula el impuesto de transferencia por solicitud para tu P99 de prompt.
+5. Integración del enrutador. Debe haber delante un enrutador consciente de la caché (Fase 17 · 11): la disagregación sin coincidencia de prefijos pierde la ganancia de caché.
+6. Ahorro esperado. Calcúlalo frente a la línea base colocada; cita el caso publicado (30-40% con el mismo SLA).
 
-Hard rejects:
-- Disaggregating short-prompt workloads (<512 tokens). Refuse — the transfer tax dominates.
-- Deploying without a cache-aware router. Refuse — blind routing negates the KV locality.
-- Ignoring topology (rack packing). Refuse — KV transfer over multi-rack hops costs more than RDMA on the same rack.
+Rechazos rotundos:
+- Disagregar cargas de prompts cortos (<512 tokens). Recházalo: domina el impuesto de transferencia.
+- Desplegar sin un enrutador consciente de la caché. Recházalo: el enrutamiento ciego anula la localidad del KV.
+- Ignorar la topología (agrupación por rack). Recházalo: transferir KV saltando entre racks cuesta más que RDMA en el mismo rack.
 
-Refusal rules:
-- If the cluster has < 4 GPUs, refuse — not enough pool diversity for disaggregation to pay off.
-- If no RDMA/InfiniBand and no plans, note that TCP raises the break-even to prompts >2K; re-evaluate.
-- If the team cannot operate two GPU pools with per-role scaling, refuse llm-d and require Dynamo as the managed alternative.
+Reglas de rechazo:
+- Si el clúster tiene < 4 GPU, rechaza: no hay suficiente diversidad de pools para que la disagregación compense.
+- Si no hay RDMA/InfiniBand ni planes de tenerlo, indica que TCP eleva el punto de equilibrio a prompts >2K; vuelve a evaluar.
+- Si el equipo no puede operar dos pools de GPU con escalado por rol, rechaza llm-d y exige Dynamo como alternativa gestionada.
 
-Output: a one-page decision with disaggregate Y/N, stack choice, ratio, transport, router, expected savings. End with the single metric to verify: KV transfer P99 latency; gate on exceeding a plan-specified threshold.
+Resultado: una decisión de una página con disagregar S/N, elección de stack, proporción, transporte, enrutador y ahorro esperado. Termina con la métrica única que hay que verificar: latencia P99 de transferencia KV; compuerta al superar un umbral que fije el plan.

@@ -1,16 +1,16 @@
 # Construcción de una aplicación LLM de producción
 
-> Has construido prompts, embeddings, pipelines de RAG, function calling, capas de caché y guardrails. Por separado. Aislados. Como practicar escalas de guitarra sin tocar nunca una canción. Esta lección es la canción. Conectarás cada componente de las Lecciones 01-12 en un único servicio listo para producción. Ni un juguete. Ni una demo. Un sistema que gestiona tráfico real, falla con elegancia, hace streaming de tokens, monitorea costos y sobrevive a sus primeros 10,000 usuarios.
+> Has construido prompts, embeddings, pipelines de RAG, function calling, capas de caché y salvaguardas. Por separado. Aislados. Como practicar escalas de guitarra sin tocar nunca una canción. Esta lección es la canción. Conectarás cada componente de las Lecciones 01-12 en un único servicio listo para producción. Ni un juguete. Ni una demo. Un sistema que gestiona tráfico real, falla con elegancia, hace streaming de tokens, monitorea costos y sobrevive a sus primeros 10,000 usuarios.
 
-**Type:** Build (Capstone)
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 11 Lecciones 01-15
-**Time:** ~120 minutos
+**Tipo:** Construir (proyecto final)
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 11 Lecciones 01-15
+**Tiempo:** ~120 minutos
 **Relacionado:** Fase 11 · 14 (MCP) para reemplazar esquemas de herramientas hechos a medida por un protocolo compartido; Fase 11 · 15 (Prompt Caching) para una reducción de costos del 50-90% en prefijos estables. Ambos son de esperar en cualquier stack de producción serio de 2026.
 
 ## Objetivos de aprendizaje
 
-- Conectar todos los componentes de la Fase 11 (prompts, RAG, function calling, caché, guardrails) en un único servicio listo para producción
+- Conectar todos los componentes de la Fase 11 (prompts, RAG, function calling, caché, salvaguardas) en un único servicio listo para producción
 - Implementar la entrega de tokens por streaming, el manejo elegante de errores y la gestión de timeouts de las solicitudes
 - Incorporar observabilidad a la aplicación: registro de solicitudes, seguimiento de costos, percentiles de latencia y paneles de tasa de errores
 - Desplegar la aplicación con health checks, rate limiting y una estrategia de fallback ante caídas del proveedor
@@ -30,7 +30,7 @@ La brecha no es la inteligencia. Es la infraestructura. Tu prototipo llama a Ope
 
 Toda aplicación LLM en producción hoy -- Perplexity, Cursor, ChatGPT, Notion AI -- resolvió estos problemas. No siendo más lista con los prompts. Sino siendo rigurosa con la ingeniería.
 
-Este es el capstone. Construirás un servicio LLM de producción completo que integra gestión de prompts (L01-02), embeddings y búsqueda vectorial (L04-07), function calling (L09), evaluación (L10), caché (L11), guardrails (L12), streaming, manejo de errores, observabilidad y seguimiento de costos. Un servicio. Cada componente conectado.
+Este es el capstone. Construirás un servicio LLM de producción completo que integra gestión de prompts (L01-02), embeddings y búsqueda vectorial (L04-07), function calling (L09), evaluación (L10), caché (L11), salvaguardas (L12), streaming, manejo de errores, observabilidad y seguimiento de costos. Un servicio. Cada componente conectado.
 
 ## El concepto
 
@@ -40,27 +40,27 @@ Toda aplicación LLM seria sigue el mismo flujo. Los detalles varían. La estruc
 
 ```mermaid
 graph LR
-    Client["Client<br/>(Web, Mobile, API)"]
-    GW["API Gateway<br/>Auth + Rate Limit"]
+    Client["Cliente<br/>(web, móvil, API)"]
+    GW["Pasarela de API<br/>Autenticación y límites de solicitudes"]
     PR["Prompt Router<br/>Template Selection"]
-    Cache["Semantic Cache<br/>Embedding Lookup"]
+    Cache["Caché semántica<br/>Búsqueda por embedding"]
     LLM["LLM Call<br/>Streaming"]
-    Guard["Guardrails<br/>Input + Output"]
-    Eval["Eval Logger<br/>Quality Tracking"]
+    Guard["Controles de seguridad<br/>Entrada y salida"]
+    Eval["Registro de evaluaciones<br/>Seguimiento de la calidad"]
     Cost["Cost Tracker<br/>Token Accounting"]
-    Resp["Response<br/>SSE Stream"]
+    Resp["Respuesta<br/>Flujo de eventos SSE"]
 
     Client --> GW --> Guard
-    Guard -->|Input Check| PR
+    Guard -->|Validar entrada| PR
     PR --> Cache
-    Cache -->|Hit| Resp
-    Cache -->|Miss| LLM
+    Cache -->|Acierto| Resp
+    Cache -->|Fallo| LLM
     LLM --> Guard
-    Guard -->|Output Check| Eval
+    Guard -->|Validar salida| Eval
     Eval --> Cost --> Resp
 ```
 
-La solicitud entra a través de un API gateway que gestiona la autenticación y el rate limiting. Los guardrails de entrada verifican la inyección de prompts (prompt injection) y el contenido prohibido antes de que el prompt router seleccione la plantilla correcta. Una caché semántica comprueba si una pregunta similar fue respondida recientemente. Si hay un fallo de caché (cache miss), se llama al LLM con streaming habilitado. Los guardrails de salida validan la respuesta. El eval logger registra las métricas de calidad. El cost tracker contabiliza cada token. La respuesta llega por streaming de vuelta al cliente.
+La solicitud entra a través de un API gateway que gestiona la autenticación y el rate limiting. Las salvaguardas de entrada verifican la inyección de prompts (prompt injection) y el contenido prohibido antes de que el prompt router seleccione la plantilla correcta. Una caché semántica comprueba si una pregunta similar fue respondida recientemente. Si hay un fallo de caché (cache miss), se llama al LLM con streaming habilitado. Las salvaguardas de salida validan la respuesta. El eval logger registra las métricas de calidad. El cost tracker contabiliza cada token. La respuesta llega por streaming de vuelta al cliente.
 
 Siete componentes. Cada uno es una lección que ya completaste. La ingeniería está en el cableado.
 
@@ -75,7 +75,7 @@ Siete componentes. Cada uno es una lección que ya completaste. La ingeniería e
 | Function calling | L09 | Registro de herramientas + JSON Schema | Acceso a datos externos, acciones estructuradas |
 | Evaluación | L10 | Métricas propias + logging | Seguimiento de calidad de respuesta, latencia y precisión |
 | Caché | L11 | Caché semántica (basada en embeddings) | Evitar llamadas redundantes al LLM, reducir costo y latencia |
-| Guardrails | L12 | Reglas de regex + clasificador | Bloquear prompt injection, PII y contenido inseguro |
+| Salvaguardas | L12 | Reglas de regex + clasificador | Bloquear prompt injection, PII y contenido inseguro |
 | Cost tracker | L11 | Contador de tokens + tabla de precios | Contabilidad de costos por solicitud y agregada |
 | Streaming | -- | Server-Sent Events (SSE) | Entrega token por token, primer token en menos de un segundo |
 
@@ -85,19 +85,19 @@ Una respuesta de GPT-5 con 500 tokens de salida tarda entre 3 y 8 segundos en ge
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
-    participant S as Server
-    participant L as LLM API
+    participant C as Cliente
+    participant S as Servidor
+    participant L as API del LLM
 
     C->>S: POST /chat (stream=true)
-    S->>L: API call (stream=true)
+    S->>L: Llamada a la API (stream=true)
     L-->>S: token: "The"
     S-->>C: SSE: data: {"token": "The"}
     L-->>S: token: " capital"
     S-->>C: SSE: data: {"token": " capital"}
     L-->>S: token: " of"
     S-->>C: SSE: data: {"token": " of"}
-    Note over L,S: ...continues token by token...
+    Note over L,S: ...continúa token a token...
     L-->>S: [DONE]
     S-->>C: SSE: data: [DONE]
 ```
@@ -128,7 +128,7 @@ Give up: return fallback response
 
 **Capa 2: fallos del modelo.** El modelo devuelve JSON malformado, alucina el nombre de una función o produce una salida que no pasa la validación. Solución: reintentar con un prompt corregido. Incluye el error en el mensaje de reintento para que el modelo pueda autocorregirse.
 
-**Capa 3: fallos de la aplicación.** Un servicio aguas abajo no responde, el almacén vectorial va lento, un guardrail lanza una excepción. Solución: degradación elegante. Si el contexto de RAG no está disponible, continúa sin él. Si la caché está caída, sáltala. Nunca dejes que un sistema secundario derribe el flujo principal.
+**Capa 3: fallos de la aplicación.** Un servicio aguas abajo no responde, el almacén vectorial va lento, una salvaguarda lanza una excepción. Solución: degradación elegante. Si el contexto de RAG no está disponible, continúa sin él. Si la caché está caída, sáltala. Nunca dejes que un sistema secundario derribe el flujo principal.
 
 | Fallo | ¿Reintentar? | Fallback | Impacto en el usuario |
 |---------|--------|----------|-------------|
@@ -136,7 +136,7 @@ Give up: return fallback response
 | API 500 (error del servidor) | Sí, 3 intentos | Cambiar al modelo de fallback | Transparente para el usuario |
 | Timeout de la API (>30s) | Sí, 1 intento | Prompt más corto, modelo más pequeño | Calidad ligeramente inferior |
 | Salida malformada | Sí, con contexto del error | Devolver el texto sin procesar | Problemas menores de formato |
-| Bloqueo de guardrail | No | Explicar por qué se bloqueó la solicitud | Mensaje de error claro |
+| Bloqueo de salvaguarda | No | Explicar por qué se bloqueó la solicitud | Mensaje de error claro |
 | Almacén vectorial caído | No reintentar en el almacén vectorial | Saltarse el contexto de RAG | Calidad inferior, sigue funcional |
 | Caché caída | No reintentar en la caché | Llamada directa al LLM | Mayor latencia, mayor costo |
 
@@ -152,9 +152,9 @@ Cada paso intercambia calidad por disponibilidad. El usuario siempre recibe algo
 
 No puedes mejorar lo que no puedes ver. Toda aplicación LLM de producción necesita tres pilares de observabilidad.
 
-**Logging estructurado.** Cada solicitud produce una entrada de log JSON con: request ID, user ID, nombre de la plantilla de prompt, modelo usado, tokens de entrada, tokens de salida, latencia (ms), acierto/fallo de caché, guardrail aprobado/rechazado, costo (USD) y cualquier error.
+**Logging estructurado.** Cada solicitud produce una entrada de log JSON con: request ID, user ID, nombre de la plantilla de prompt, modelo usado, tokens de entrada, tokens de salida, latencia (ms), acierto/fallo de caché, salvaguarda aprobada/rechazada, costo (USD) y cualquier error.
 
-**Tracing.** Una sola solicitud de usuario toca entre 5 y 8 componentes. Los traces de OpenTelemetry te permiten ver el recorrido completo: ¿cuánto tardó el embedding? ¿Fue un acierto de caché? ¿Cuánto duró la llamada al LLM? ¿Añadió latencia el guardrail? Sin tracing, depurar problemas de producción es adivinar.
+**Tracing.** Una sola solicitud de usuario toca entre 5 y 8 componentes. Los traces de OpenTelemetry te permiten ver el recorrido completo: ¿cuánto tardó el embedding? ¿Fue un acierto de caché? ¿Cuánto duró la llamada al LLM? ¿Añadió latencia la salvaguarda? Sin tracing, depurar problemas de producción es adivinar.
 
 **Panel de métricas.** Los cinco números que todo equipo LLM vigila:
 
@@ -163,7 +163,7 @@ No puedes mejorar lo que no puedes ver. Toda aplicación LLM de producción nece
 | Latencia P50 | < 2s | La experiencia del usuario mediana |
 | Latencia P99 | < 10s | La latencia de cola genera abandono (churn) |
 | Tasa de aciertos de caché | > 30% | Ahorro directo de costos |
-| Tasa de bloqueos de guardrail | < 5% | Demasiado alta = falsos positivos que molestan a los usuarios |
+| Tasa de bloqueos de salvaguarda | < 5% | Demasiado alta = falsos positivos que molestan a los usuarios |
 | Costo por solicitud | < $0.01 | Viabilidad de la economía unitaria |
 
 ### A/B testing de prompts en producción
@@ -176,11 +176,11 @@ Tu prompt no está terminado cuando funciona. Está terminado cuando tienes dato
 
 ```mermaid
 graph TD
-    R["Incoming Request"]
+    R["Solicitud entrante"]
     H["Hash(user_id) mod 100"]
     A["Prompt v1 (90%)"]
     B["Prompt v2 (10%)"]
-    L["Log Both Results"]
+    L["Registrar ambos resultados"]
     
     R --> H
     H -->|0-89| A
@@ -245,8 +245,8 @@ Sin caché, el mismo tráfico cuesta $11,625/mes. Una tasa de aciertos de caché
 |---|------|----------|
 | 1 | API keys almacenadas en variables de entorno, no en el código | Seguridad |
 | 2 | Rate limiting por usuario (10-50 req/min por defecto) | Protección |
-| 3 | Guardrails de entrada activos (prompt injection, PII) | Seguridad de contenido |
-| 4 | Guardrails de salida activos (filtrado de contenido, validación de formato) | Seguridad de contenido |
+| 3 | Salvaguardas de entrada activos (prompt injection, PII) | Seguridad de contenido |
+| 4 | Salvaguardas de salida activos (filtrado de contenido, validación de formato) | Seguridad de contenido |
 | 5 | Caché semántica configurada y probada | Costos |
 | 6 | Streaming habilitado en todos los endpoints de chat | UX |
 | 7 | Backoff exponencial en todas las llamadas a la API del LLM | Fiabilidad |
@@ -271,7 +271,7 @@ El código construye un servicio LLM de producción completo con:
 - Servidor FastAPI con health checks y CORS
 - Gestión de plantillas de prompts con versionado y A/B testing
 - Caché semántica usando similitud coseno sobre embeddings
-- Guardrails de entrada y salida (prompt injection, PII, seguridad de contenido)
+- Salvaguardas de entrada y salida (prompt injection, PII, seguridad de contenido)
 - Llamadas LLM simuladas con streaming (SSE)
 - Backoff exponencial con jitter y cadena de modelos de fallback
 - Seguimiento de costos por solicitud y agregado
@@ -557,7 +557,7 @@ class SemanticCache:
         }
 ```
 
-### Paso 4: Guardrails
+### Paso 4: Salvaguardas
 
 La validación de entrada detecta prompt injection y PII antes de que el LLM lo vea. La validación de salida detecta contenido inseguro antes de que lo vea el usuario. Dos murallas. Nada pasa sin revisión.
 
@@ -1137,7 +1137,7 @@ También produce `outputs/skill-production-checklist.md` -- un marco de decisió
 
 4. **Implementa versionado de prompts con rollback.** Guarda todas las versiones de prompts con timestamps. Añade un endpoint que muestre métricas de calidad (latencia, valoraciones de los usuarios, tasa de errores) por versión del prompt. Implementa rollback automático: si una versión nueva del prompt tiene 2x la tasa de errores de la versión anterior a lo largo de 100 solicitudes, revierte automáticamente.
 
-5. **Añade tracing con OpenTelemetry.** Instrumenta cada componente (lookup de caché, verificación de guardrail, llamada al LLM, cálculo de costos) como un span separado. Cada span registra su duración. Exporta los traces a la consola. Muestra el trace completo de una única solicitud, con la contribución de cada componente a la latencia total visible.
+5. **Añade tracing con OpenTelemetry.** Instrumenta cada componente (lookup de caché, verificación de salvaguarda, llamada al LLM, cálculo de costos) como un span separado. Cada span registra su duración. Exporta los traces a la consola. Muestra el trace completo de una única solicitud, con la contribución de cada componente a la latencia total visible.
 
 ## Términos clave
 
@@ -1149,10 +1149,10 @@ También produce `outputs/skill-production-checklist.md` -- un marco de decisió
 | SSE (Server-Sent Events) | "Streaming" | Un protocolo HTTP unidireccional en el que el servidor empuja eventos al cliente -- usado por OpenAI, Anthropic y Google para la entrega token por token |
 | Backoff exponencial | "Lógica de reintentos" | Esperar 1s, 2s, 4s, 8s entre reintentos (doblando cada vez) con jitter aleatorio para evitar que todos los clientes reintenten a la vez |
 | Cadena de fallback | "Cascada de modelos" | Una lista ordenada de modelos probados en secuencia -- cuando el principal falla, se pasa a alternativas más baratas o más disponibles |
-| Degradación elegante | "Manejo de fallos parciales" | Cuando un componente secundario falla (caché, RAG, guardrails), el sistema continúa con funcionalidad reducida en lugar de caerse |
+| Degradación elegante | "Manejo de fallos parciales" | Cuando un componente secundario falla (caché, RAG, salvaguardas), el sistema continúa con funcionalidad reducida en lugar de caerse |
 | Costo por solicitud | "Economía unitaria" | El gasto total del LLM (tokens de entrada + tokens de salida con los precios del modelo) para una única solicitud de usuario -- el número que determina si tu modelo de negocio funciona |
 | Modo sombra | "Dark launch" | Ejecutar un prompt o modelo nuevo sobre tráfico real pero solo registrando los resultados, sin mostrarlos a los usuarios -- A/B testing sin riesgo |
-| Health check | "Readiness probe" | Un endpoint que devuelve el estado de todas las dependencias (caché, disponibilidad del LLM, guardrails) -- usado por balanceadores de carga y Kubernetes para enrutar el tráfico |
+| Health check | "Readiness probe" | Un endpoint que devuelve el estado de todas las dependencias (caché, disponibilidad del LLM, salvaguardas) -- usado por balanceadores de carga y Kubernetes para enrutar el tráfico |
 
 ## Lecturas adicionales
 
@@ -1162,8 +1162,8 @@ También produce `outputs/skill-production-checklist.md` -- un marco de decisió
 - [OpenTelemetry Python SDK](https://opentelemetry.io/docs/languages/python/) -- el estándar de trazabilidad distribuida, usado para instrumentar cada componente de un pipeline LLM
 - [Caché semántica con GPTCache](https://github.com/zilliztech/GPTCache) -- biblioteca de caché semántica para producción que implementa a escala los conceptos de esta lección
 - [Hamel Husain, "Your AI Product Needs Evals"](https://hamel.dev/blog/posts/evals/) -- la guía definitiva sobre desarrollo guiado por evaluaciones para aplicaciones LLM, complementa el componente de evaluación de este capstone
-- [Eugene Yan, "Patterns for Building LLM-based Systems"](https://eugeneyan.com/writing/llm-patterns/) -- patrones de arquitectura (guardrails, RAG, caché, enrutamiento) observados en despliegues LLM de producción en grandes empresas tecnológicas
+- [Eugene Yan, "Patterns for Building LLM-based Systems"](https://eugeneyan.com/writing/llm-patterns/) -- patrones de arquitectura (salvaguardas, RAG, caché, enrutamiento) observados en despliegues LLM de producción en grandes empresas tecnológicas
 - [Documentación de vLLM](https://docs.vllm.ai/) -- serving basado en PagedAttention: la capa de inferencia self-hosted por defecto usada bajo el capstone de FastAPI en esta lección.
 - [Hugging Face TGI](https://huggingface.co/docs/text-generation-inference/index) -- Text Generation Inference: servidor en Rust con continuous batching, Flash Attention y decodificación especulativa Medusa; la alternativa nativa de HF a vLLM.
-- [Documentación de NVIDIA TensorRT-LLM](https://nvidia.github.io/TensorRT-LLM/) -- el camino de mayor throughput en hardware de NVIDIA; cuantización, in-flight batching y kernels FP8 para despliegues empresariales.
-- [Hamel Husain -- Optimizing Latency: TGI vs vLLM vs CTranslate2 vs mlc](https://hamel.dev/notes/llm/inference/03_inference.html) -- comparación medida de throughput y latencia entre los principales frameworks de serving.
+- [Documentación de NVIDIA TensorRT-LLM](https://nvidia.github.io/TensorRT-LLM/) -- el camino de mayor rendimiento en hardware de NVIDIA; cuantización, in-flight batching y kernels FP8 para despliegues empresariales.
+- [Hamel Husain -- Optimizing Latency: TGI vs vLLM vs CTranslate2 vs mlc](https://hamel.dev/notes/llm/inference/03_inference.html) -- comparación medida de rendimiento y latencia entre los principales frameworks de serving.

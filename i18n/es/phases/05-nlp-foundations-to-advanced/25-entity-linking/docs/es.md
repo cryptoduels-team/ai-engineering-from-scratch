@@ -26,7 +26,7 @@ Ambos pasos pueden aprenderse. Ambos se miden en benchmarks. El pipeline combina
 
 ## El concepto
 
-![Entity linking pipeline: mention → candidates → disambiguated entity](../assets/entity-linking.svg)
+![Enlace de entidades: de la mención a los candidatos y a la entidad identificada](../assets/entity-linking.svg)
 
 **Generación de candidatos.** Dada la forma superficial de la mención ("Jordan"), se buscan candidatos en un índice de alias. Los diccionarios de alias de Wikipedia cubren la mayoría de las entidades nombradas: "JFK" → John F. Kennedy, Jacqueline Kennedy, aeropuerto JFK, JFK (película). Un índice típico devuelve 10-30 candidatos por mención.
 
@@ -147,22 +147,22 @@ Guarda como `outputs/skill-entity-linker.md`:
 ```markdown
 ---
 name: entity-linker
-description: Design an entity linking pipeline — KB, candidate generator, disambiguator, evaluation.
+description: Diseña un pipeline de enlazado de entidades: base de conocimiento, generador de candidatos, desambiguador y evaluación.
 version: 1.0.0
 phase: 5
 lesson: 25
 tags: [nlp, entity-linking, knowledge-graph]
 ---
 
-Given a use case (domain KB, language, volume, latency budget), output:
+Dado un caso de uso (base de conocimiento del dominio, idioma, volumen, presupuesto de latencia), devuelves:
 
-1. Knowledge base. Wikidata / Wikipedia / custom KB. Version date. Refresh cadence.
-2. Candidate generator. Alias-index, embedding, or hybrid. Target mention recall @ K.
-3. Disambiguator. Prior + context, embedding-based, generative, or LLM-prompted.
-4. NIL strategy. Threshold on top score, classifier, or explicit NIL candidate.
-5. Evaluation. Mention recall @ 30, top-1 accuracy, NIL-detection F1 on held-out set.
+1. Base de conocimiento. Wikidata / Wikipedia / base propia. Fecha de la versión. Cadencia de actualización.
+2. Generador de candidatos. Índice de alias, embeddings o híbrido. Recall objetivo de menciones @ K.
+3. Desambiguador. Prior + contexto, basado en embeddings, generativo o con prompting de LLM.
+4. Estrategia NIL. Umbral sobre la puntuación máxima, clasificador o candidato NIL explícito.
+5. Evaluación. Recall de menciones @ 30, exactitud top-1, F1 de detección de NIL en un conjunto reservado.
 
-Refuse any EL pipeline without a mention-recall baseline (you cannot evaluate a disambiguator without knowing candidate gen surfaced the right entity). Refuse any pipeline using LLM-prompted EL without constrained output to valid KB ids. Flag systems where popularity bias affects minority entities (e.g. name-clashes) without domain fine-tuning.
+Rechaza cualquier pipeline de EL sin una línea base de recall de menciones (no puedes evaluar un desambiguador sin saber si el generador de candidatos encontró la entidad correcta). Rechaza cualquier pipeline que use EL con prompting de LLM sin salida restringida a ids válidos de la base de conocimiento. Señala los sistemas en los que el sesgo de popularidad afecta a entidades minoritarias (por ejemplo, colisiones de nombres) sin ajuste al dominio.
 ```
 
 ## Ejercicios

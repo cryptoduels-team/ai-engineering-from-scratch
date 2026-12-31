@@ -2,10 +2,10 @@
 
 > Los contenedores hacen que el "funciona en mi máquina" sea cosa del pasado.
 
-**Type:** Build
-**Languages:** Docker
-**Prerequisites:** Fase 0, Lecciones 01 y 03
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Docker
+**Prerrequisitos:** Fase 0, Lecciones 01 y 03
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -26,16 +26,16 @@ Docker encapsula tu código, tu runtime, tus bibliotecas y tus herramientas del 
 
 ```mermaid
 graph TD
-    subgraph without["Without Docker"]
-        A1["Your machine<br/>Python 3.12<br/>CUDA 12.4<br/>PyTorch 2.3"] -->|crashes| X1["???"]
-        A2["Their machine<br/>Python 3.10<br/>CUDA 11.8<br/>PyTorch 2.1"] -->|crashes| X2["???"]
-        A3["Server<br/>Python 3.11<br/>CUDA 12.1<br/>PyTorch 2.2"] -->|crashes| X3["???"]
+    subgraph without["Sin Docker"]
+        A1["Tu máquina<br/>Python 3.12<br/>CUDA 12.4<br/>PyTorch 2.3"] -->|falla| X1["???"]
+        A2["La máquina de otro<br/>Python 3.10<br/>CUDA 11.8<br/>PyTorch 2.1"] -->|falla| X2["???"]
+        A3["El servidor<br/>Python 3.11<br/>CUDA 12.1<br/>PyTorch 2.2"] -->|falla| X3["???"]
     end
 
-    subgraph with_docker["With Docker — Same image everywhere"]
-        B1["Your machine<br/>Python 3.12 | CUDA 12.4<br/>PyTorch 2.3 | Your code"]
-        B2["Their machine<br/>Python 3.12 | CUDA 12.4<br/>PyTorch 2.3 | Your code"]
-        B3["Server<br/>Python 3.12 | CUDA 12.4<br/>PyTorch 2.3 | Your code"]
+    subgraph with_docker["Con Docker: la misma imagen en todas partes"]
+        B1["Tu máquina<br/>Python 3.12 | CUDA 12.4<br/>PyTorch 2.3 | Tu código"]
+        B2["La máquina de otro<br/>Python 3.12 | CUDA 12.4<br/>PyTorch 2.3 | Tu código"]
+        B3["El servidor<br/>Python 3.12 | CUDA 12.4<br/>PyTorch 2.3 | Tu código"]
     end
 ```
 
@@ -60,17 +60,17 @@ graph TD
 ### Patrones de contenedores comunes en IA
 
 ```
-Dev Container
-  Full toolkit. Editor support. Jupyter. Debugging tools.
-  Used during development and experimentation.
+Contenedor de desarrollo
+  Kit completo. Soporte de editor. Jupyter. Herramientas de depuración.
+  Se usa durante el desarrollo y la experimentación.
 
-Training Container
-  Minimal. Just the training script and dependencies.
-  Runs on GPU clusters. No editor, no Jupyter.
+Contenedor de entrenamiento
+  Mínimo. Solo el script de entrenamiento y sus dependencias.
+  Se ejecuta en clústeres de GPU. Sin editor, sin Jupyter.
 
-Inference Container
-  Optimized for serving. Small image. Fast cold start.
-  Runs behind a load balancer in production.
+Contenedor de inferencia
+  Optimizado para servir. Imagen pequeña. Inicio en frío rápido.
+  Se ejecuta detrás de un balanceador de carga en producción.
 ```
 
 ```figure
@@ -89,7 +89,7 @@ open /Applications/Docker.app
 # Ubuntu
 curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker $USER
-# Log out and back in for group change to take effect
+# Cierra la sesión y vuelve a entrar para aplicar el cambio de grupo
 ```
 
 Verifica:
@@ -130,24 +130,24 @@ Elegir la imagen base adecuada ahorra horas de depuración.
 
 ```
 nvidia/cuda:12.4.1-devel-ubuntu22.04
-  Full CUDA toolkit. Compilers included.
-  Use for: building packages that need nvcc (flash-attn, bitsandbytes)
-  Size: ~4 GB
+  Kit CUDA completo. Incluye compiladores.
+  Úsala para: compilar paquetes que necesitan nvcc (flash-attn, bitsandbytes)
+  Tamaño: ~4 GB
 
 nvidia/cuda:12.4.1-runtime-ubuntu22.04
-  CUDA runtime only. No compilers.
-  Use for: running pre-built code
-  Size: ~1.5 GB
+  Solo el runtime de CUDA. Sin compiladores.
+  Úsala para: ejecutar código ya compilado
+  Tamaño: ~1.5 GB
 
 pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime
-  PyTorch pre-installed on top of CUDA.
-  Use for: skipping the PyTorch install step
-  Size: ~6 GB
+  PyTorch preinstalado sobre CUDA.
+  Úsala para: saltarte el paso de instalar PyTorch
+  Tamaño: ~6 GB
 
 python:3.12-slim
-  No CUDA. CPU only.
-  Use for: inference on CPU, lightweight tools
-  Size: ~150 MB
+  Sin CUDA. Solo CPU.
+  Úsala para: inferencia en CPU, herramientas ligeras
+  Tamaño: ~150 MB
 ```
 
 ### Paso 4: Escribir un Dockerfile para desarrollo de IA
@@ -242,7 +242,7 @@ docker run --rm -it --gpus all \
 Los montajes de volúmenes son críticos para el trabajo de IA. Sin ellos, tus descargas de modelos de 14 GB desaparecen cuando el contenedor se detiene.
 
 ```bash
-# Mount your code
+# Monta el directorio de tu código
 -v $(pwd):/workspace
 
 # Mount a shared models directory
@@ -339,16 +339,16 @@ docker compose down -v
 # List running containers
 docker ps
 
-# List all images and their sizes
+# Enumera todas las imágenes y sus tamaños
 docker images
 
 # Remove unused images (reclaim disk space)
 docker system prune -a
 
-# Check GPU usage inside a running container
+# Comprueba el uso de la GPU dentro de un contenedor en ejecución
 docker exec -it <container_id> nvidia-smi
 
-# Copy a file from container to host
+# Copia un archivo del contenedor al equipo anfitrión
 docker cp <container_id>:/workspace/results.csv ./results.csv
 
 # View container logs

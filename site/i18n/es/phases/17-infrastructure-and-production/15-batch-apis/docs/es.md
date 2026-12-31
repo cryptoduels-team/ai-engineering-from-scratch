@@ -2,10 +2,10 @@
 
 > Cada proveedor importante ofrece una API de batch asíncrona con un descuento del 50% y un plazo de ~24 horas. OpenAI, Anthropic, Google y la mayoría de las plataformas de inferencia (Fireworks batch tier, Together batch) implementan el mismo patrón. Apila batch con prompt caching y los pipelines nocturnos bajan a ~10% del coste síncrono sin caché. La regla es brutalmente simple: si tolera horas de latencia, su sitio es batch. Pipelines de generación de contenido, clasificación de documentos, extracción de datos, generación de informes, etiquetado masivo, etiquetado de catálogos — cualquier cosa que tolere una latencia de 24 horas es dinero sobre la mesa hasta que pasa a batch. El patrón de producción de 2026 es hacer el triaje de cada carga de trabajo de LLM nueva en tres carriles: interactiva (síncrona con caché), semi-interactiva (cola asíncrona con fallback), batch (nocturna, con entrada cacheada apilada). Las cargas que se hacen pasar por interactivas pero toleran minutos de latencia desperdician la mayor parte.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de juguete de costes batch vs. sync)
-**Prerequisites:** Fase 17 · 14 (Prompt & Semantic Caching)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de juguete de costes batch vs. sync)
+**Prerrequisitos:** Fase 17 · 14 (Prompt & Semantic Caching)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 

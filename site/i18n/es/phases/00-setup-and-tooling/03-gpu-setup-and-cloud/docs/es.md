@@ -2,10 +2,10 @@
 
 > Entrenar en CPU está bien para aprender. Entrenar de verdad necesita una GPU.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 0, Lección 01
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 0, Lección 01
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 

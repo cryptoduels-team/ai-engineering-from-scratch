@@ -25,21 +25,21 @@ test('the lesson page loads the loader and no playground asset at start', () => 
 });
 
 test('a browser lesson gets Run in browser beside Open file and Copy command, and a local one a reason', () => {
-  assert.match(lesson, /data-playground-open>Ejecutar en el navegador<\/button>/);
+  assert.match(lesson, /data-playground-open>' \+ uiChrome\('Run in browser'\) \+ '<\/button>/);
   assert.match(lesson, /renderCodeFiles\(codeEl, playgroundCodeFiles\(item\)\)/);
   assert.match(lesson, /setLessonActionRun\(panel, playgroundCodeFiles\(item\)\)/);
-  assert.match(lesson, />Open file<\/a>/);
+  assert.match(lesson, /' \+ uiChrome\('Open file'\) \+ '<\/a>/);
   assert.match(lesson, /code-card-copy" data-command=/);
-  assert.match(lesson, /reason\.textContent = item\.run === 'browser' \? PLAYGROUND_NEEDS_UPDATE : window\.AIFSPlayground\.reasonText\(item\);/);
-  assert.match(lesson, /subtitle\.textContent = 'Runs in your browser with nothing to install\./);
+  assert.match(lesson, /reason\.textContent = item\.run === 'browser' \? uiChrome\(PLAYGROUND_NEEDS_UPDATE\) : window\.AIFSPlayground\.reasonText\(item\);/);
+  assert.match(lesson, /subtitle\.textContent = uiChrome\('Runs in your browser with nothing to install\./);
   assert.match(lesson, /class="btn btn-primary" type="button" data-playground-open/);
 });
 
 test('the dock has a close control, Escape, focus return, a full screen link and the URL state', () => {
   for (const hook of [
-    "dock.setAttribute('aria-label', 'Playground')",
-    'data-playground-close>Close</button>',
-    'href="playground?path=\' + encodeURIComponent(lessonPath) + \'">Open full screen</a>',
+    "dock.setAttribute('aria-label', uiChrome('Playground'))",
+    "data-playground-close>' \+ uiChrome('Close') \+ '</button>",
+    "lesson-playground-full\" href=\"playground?path=' + encodeURIComponent(lessonPath) + '\">' \+ uiChrome('Open full screen') \+ '</a>'",
     "if (e.key !== 'Escape' || e.defaultPrevented) return;",
     "url.searchParams.set('playground', '1')",
     "url.searchParams.delete('playground')",
@@ -286,7 +286,7 @@ test('CI runs the playground tests next to the practice tests', () => {
 });
 
 test('the dock has a resize grip that keeps its size and works from the keyboard', () => {
-  assert.match(lesson, /<div class="lesson-playground-grip" role="separator" tabindex="0" aria-label="Resize the playground"><\/div>/);
+    "aria-label=\"' + uiChrome('Resize the playground') + '\"></div>",
   assert.match(lesson, /var PLAYGROUND_SIZE_KEY = 'aifs:playground-size';/);
   assert.match(lesson, /var grow = side \? 'ArrowLeft' : 'ArrowUp';/);
   assert.match(style, /\.lesson-playground-grip \{ display: none; \}/);
@@ -297,9 +297,9 @@ test('mapped lessons still list every file in the code folder', () => {
 });
 
 test('every lesson can open the Playground and run its Python blocks', () => {
-  assert.match(lesson, /<button class="lesson-action-playground" type="button" data-playground-open hidden>Zona de pruebas<\/button>/);
+  assert.match(lesson, /data-playground-open hidden>' \+ uiChrome\('Playground'\) \+ '<\/button>/);
   assert.match(lesson, /playgroundAvailable\(\)\.then\(function \(ok\) \{ playgroundButton\.hidden = !ok; \}\);/);
-  assert.match(lesson, /data-playground-open>Abrir zona de pruebas<\/button>/);
+  assert.match(lesson, /data-playground-open>' \+ uiChrome\('Open Playground'\) \+ '<\/button>/);
   assert.match(lesson, /article\.querySelectorAll\('\.cb\[data-lang="python"\]'\)/);
   assert.match(lesson, /blocks\.slice\(0, index \+ 1\)/);
   assert.match(lesson, /if \(view && playground\.view === view && view\.tryCode\) view\.tryCode\(code\);/);

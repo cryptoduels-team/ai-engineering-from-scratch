@@ -16,7 +16,7 @@ Elimina causas primero, porque cada reponderación agrega varianza al gradiente.
 
 ## Los métodos
 
-| Método | Kind | Cause a la que apunta | Cómo activarlo |
+| Método | Tipo | Causa a la que apunta | Cómo activarlo |
 |---|---|---|---|
 | Sampling replay | elimina | sampling con top-p y top-k | un `--rollout-top-k` positivo, con o sin `--rollout-top-p` debajo de 1 |
 | Routing replay | elimina | las elecciones de expertos MoE | `--use-rollout-routing-replay` |
@@ -34,10 +34,10 @@ Elimina causas primero, porque cada reponderación agrega varianza al gradiente.
 
 ## Lo que medimos
 
-En nuestro GB10 con Qwen3-0.6B, dos de estos tocaron nuestros runs:
+En nuestro GB10 con Qwen3-0.6B, dos de estos tocaron nuestras ejecuciones:
 
-- El sampling replay bajó la brecha un 11.5 por ciento, de 0.0153 a 0.0135. [La sección 4.4](#s-lower-the-logprob-gap) tiene el run.
-- La inferencia determinista no está en la lista, porque no elimina ninguna causa de la brecha. Hizo que el motor se repitiera, y la brecha no se movió. [La sección 4.5](#s-use-deterministic-inference) tiene los runs.
+- El sampling replay bajó la brecha un 11.5 por ciento, de 0.0153 a 0.0135. [La sección 4.4](#s-lower-the-logprob-gap) tiene la ejecución.
+- La inferencia determinista no está en la lista, porque no elimina ninguna causa de la brecha. Hizo que el motor se repitiera, y la brecha no se movió. [La sección 4.5](#s-use-deterministic-inference) tiene las ejecuciones.
 
 No hemos ejecutado los otros métodos. La mayoría solo importa con un modelo MoE, rollouts multi-turn, baja precisión, entrenamiento async, o una GPU Hopper.
 

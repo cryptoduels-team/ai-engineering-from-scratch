@@ -37,7 +37,7 @@ module.exports = figure('fig-4-4', {
   block(120, 20, 400, entry, 'bloque 0x100000518 a 0x10000053c');
   f.arrow([170, 180], [170, 239], { style: 'call', label: 'b.hi no tomado', note: 'índice 0 a 4', packet: false });
   f.arrow([470, 180], [470, 239], { style: 'call', label: 'b.hi tomado', note: 'índice mayor que 4', packet: false });
-  block(20, 240, 300, table, 'bloque 0x10000053c · lectura de tabla');
+  block(20, 240, 300, table, 'bloque 0x10000053c · tabla');
   block(340, 240, 280, fallback, 'bloque 0x10000054c · default');
   f.text(20, 342, 'sucesores según basic_blocks: 0x518 → 0x53c y 0x54c · 0x53c → ninguno · 0x54c → ninguno', { size: 11, serif: true, hue: 'ink-soft' });
 });

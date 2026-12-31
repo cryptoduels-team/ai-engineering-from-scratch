@@ -1,65 +1,69 @@
-# Capability Negotiation Cheatsheet
+---
+description: Una referencia de una página para el dominio "Architecture and Components" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "Architecture and Components" domain, aligned to MCP 2026-07-28.
+# Guía rápida de negociación de capacidades
 
-## server/discover at a glance
+Una referencia de una página para el dominio "Architecture and Components" de MCPA, alineada a MCP 2026-07-28.
 
-| Field | Where | Meaning |
-|-------|-------|---------|
-| `supportedVersions` | result | Protocol versions the server accepts; pick one for later requests |
-| `capabilities` | result | A `ServerCapabilities` object: what the server offers |
-| `instructions` | result, optional | Natural-language guidance for the model, not a copy of tool descriptions |
-| `io.modelcontextprotocol/serverInfo` | `result._meta` | Self-reported name and version, for display and logs only |
-| `ttlMs` | result | Freshness hint in milliseconds; `DiscoverResult` is a `CacheableResult` |
-| `cacheScope` | result | `public` or `private`; never an access control by itself |
+## server/discover de un vistazo
 
-Implementing it: mandatory for every server. Calling it: optional for a client, which may send any request directly and handle a version error if one comes back.
+| Campo | Dónde | Significado |
+|-------|-------|-------------|
+| `supportedVersions` | result | Versiones de protocolo que el servidor acepta; elige una para las peticiones posteriores |
+| `capabilities` | result | Un objeto `ServerCapabilities`: lo que el servidor ofrece |
+| `instructions` | result, optional | Orientación en lenguaje natural para el modelo, no una copia de las descripciones de herramientas |
+| `io.modelcontextprotocol/serverInfo` | `result._meta` | Nombre y versión autodeclarados, solo para visualización y registros |
+| `ttlMs` | result | Indicación de frescura en milisegundos; `DiscoverResult` es un `CacheableResult` |
+| `cacheScope` | result | `public` o `private`; nunca un control de acceso por sí mismo |
 
-## ServerCapabilities and ClientCapabilities side by side
+Implementarlo: obligatorio para todo servidor. Llamarlo: opcional para un cliente, que puede enviar cualquier petición directamente y gestionar un error de versión si alguno vuelve.
 
-| ServerCapabilities key | Meaning | ClientCapabilities key | Meaning |
+## ServerCapabilities y ClientCapabilities en paralelo
+
+| Clave de ServerCapabilities | Significado | Clave de ClientCapabilities | Significado |
 |---|---|---|---|
-| `tools {listChanged}` | offers tools, may notify on change | `elicitation {form, url}` | can answer form or URL mode elicitation |
-| `resources {listChanged, subscribe}` | offers resources, may notify or accept subscriptions | `sampling` (deprecated) | can serve LLM completions back to the server |
-| `prompts {listChanged}` | offers prompt templates | `roots` (deprecated) | can list root directories |
-| `completions {}` | offers argument completion | `extensions {}` | supports named client-side extensions |
-| `logging {}` (deprecated) | can emit log notifications | | |
-| `extensions {}` | supports named server-side extensions | | |
+| `tools {listChanged}` | ofrece herramientas, puede notificar cambios | `elicitation {form, url}` | puede responder a elicitation en modo formulario o URL |
+| `resources {listChanged, subscribe}` | ofrece recursos, puede notificar o aceptar suscripciones | `sampling` (deprecated) | puede devolver al servidor completions del LLM |
+| `prompts {listChanged}` | ofrece plantillas de prompt | `roots` (deprecated) | puede listar directorios raíz |
+| `completions {}` | ofrece completado de argumentos | `extensions {}` | admite extensiones nombradas del lado del cliente |
+| `logging {}` (deprecated) | puede emitir notificaciones de log | | |
+| `extensions {}` | admite extensiones nombradas del lado del servidor | | |
 
-An empty object means supported with nothing extra to configure. A missing key means the primitive or feature is not offered at all.
+Un objeto vacío significa que está admitido sin nada extra que configurar. Una clave ausente significa que la primitiva o característica no se ofrece en absoluto.
 
-## The negotiation rule
+## La regla de negociación
 
-`DiscoverResult.capabilities` describes the server, once, cacheably. It says nothing about what any one client request can accept. `_meta["io.modelcontextprotocol/clientCapabilities"]` describes the client, and it must be present, correct, and current on every single request, because a server must never infer it from a prior call, even on the same connection.
+`DiscoverResult.capabilities` describe al servidor, una sola vez, de forma cacheable. No dice nada sobre lo que puede aceptar una petición concreta de un cliente. `_meta["io.modelcontextprotocol/clientCapabilities"]` describe al cliente, y debe estar presente, ser correcto y estar actualizado en cada petición, porque un servidor nunca debe inferirlo a partir de una llamada anterior, ni siquiera en la misma conexión.
 
 ## MissingRequiredClientCapabilityError (-32021)
 
-- Returned when handling a request needs a capability its own `clientCapabilities` did not declare.
-- `data.requiredCapabilities` is shaped like `ClientCapabilities`, naming exactly what was missing.
-- HTTP status: `400 Bad Request`.
-- Fix: retry the same request with the capability declared in that request's own `_meta`, not a different one.
+- Se devuelve cuando atender una petición requiere una capacidad que su propio `clientCapabilities` no declaró.
+- `data.requiredCapabilities` tiene la forma de `ClientCapabilities` y nombra exactamente lo que faltaba.
+- Estado HTTP: `400 Bad Request`.
+- Solución: reintenta la misma petición con la capacidad declarada en el `_meta` de esa propia petición, no en otra.
 
 ## UnsupportedProtocolVersionError (-32022)
 
-- Returned when a request names a protocol version the server does not implement.
-- `data.supported` lists the versions the server accepts; `data.requested` echoes what was asked for.
-- HTTP status: `400 Bad Request`.
-- Fix: retry with a new request id, using a version taken from `data.supported`.
-- A modern-only server should name its supported versions even when rejecting a legacy `initialize` request, since legacy clients cannot fall forward on their own.
+- Se devuelve cuando una petición nombra una versión de protocolo que el servidor no implementa.
+- `data.supported` lista las versiones que el servidor acepta; `data.requested` repite la solicitada.
+- Estado HTTP: `400 Bad Request`.
+- Solución: reintenta con un id de petición nuevo, usando una versión tomada de `data.supported`.
+- Un servidor solo moderno debería nombrar sus versiones admitidas incluso al rechazar una petición `initialize` heredada, ya que los clientes heredados no pueden avanzar por su cuenta.
 
-## Retry checklist
+## Lista de comprobación para reintentos
 
-1. Read the error's `data`, never guess a version or capability to retry with.
-2. Issue a brand new JSON-RPC id for the retry; do not reuse the failed request's id.
-3. Change only what the error asked for; keep the rest of the request the same.
-4. Do not cache a `-32021` or `-32022` response as if it were a normal result.
-5. Do not assume a later request inherits anything declared on an earlier one.
+1. Lee el `data` del error; nunca adivines una versión o una capacidad con la que reintentar.
+2. Emite un id JSON-RPC totalmente nuevo para el reintento; no reutilices el id de la petición fallida.
+3. Cambia solo lo que pidió el error; mantén igual el resto de la petición.
+4. No almacenes en caché una respuesta `-32021` o `-32022` como si fuera un resultado normal.
+5. No supongas que una petición posterior hereda algo declarado en una anterior.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- `server/discover` is mandatory to implement, optional to call.
-- Unknown tool is `-32602`; unknown method is `-32601`; missing capability is `-32021`; unsupported version is `-32022`.
-- `serverInfo` and `clientInfo` are self-reported, for display and logging, never for security decisions.
-- Requesting an older, real protocol version through the modern `_meta` shape is not the same as being a legacy client; a legacy client sends `initialize` instead.
+- `server/discover` es obligatorio de implementar, opcional de llamar.
+- Herramienta desconocida es `-32602`; método desconocido es `-32601`; capacidad faltante es `-32021`; versión no admitida es `-32022`.
+- `serverInfo` y `clientInfo` son autodeclarados, para visualización y registro, nunca para decisiones de seguridad.
+- Solicitar una versión de protocolo real más antigua mediante la forma moderna de `_meta` no equivale a ser un cliente heredado; un cliente heredado envía `initialize` en su lugar.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 6.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 6.

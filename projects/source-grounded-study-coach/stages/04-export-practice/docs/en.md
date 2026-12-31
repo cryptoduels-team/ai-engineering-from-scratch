@@ -1,68 +1,68 @@
-# Make the reading useful as a practice page
+# Haz que la lectura sirva como página de práctica
 
-> Export a portable reveal-and-review view with reproducible progress.
+> Exporta una vista portable de revelación y repaso con progreso reproducible.
 
-**Type:** Build  
-**Language:** TypeScript  
-**Stage:** 4 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** TypeScript  
+**Etapa:** 4 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-The finished page lets you type an answer, then reveal the expected answer and supporting quote. It also shows when each card is due. After revealing the source, the learner checks and records the actual typed answer locally. The page shows the next due date and downloads prior plus new attempts as JSON for the CLI. Re-recording a card edits its current session attempt, and reloading before download discards it. The page makes no network requests.
+La página terminada te deja escribir una respuesta y luego revelar la respuesta esperada y la cita que la respalda. También muestra cuándo vence cada tarjeta. Después de revelar la fuente, la persona que aprende comprueba y registra localmente la respuesta realmente escrita. La página muestra la siguiente fecha de vencimiento y descarga los intentos anteriores junto con los nuevos como JSON para la CLI. Volver a registrar una tarjeta edita su intento de la sesión actual, y recargar antes de descargar lo descarta. La página no hace ninguna petición de red.
 
 ```figure
 pj-source-grounded-study-coach-4
 ```
 
-## Work through an example
+## Trabaja con un ejemplo
 
-The authored seed-library deck contains three cards. After two correct storage answers and one incorrect harvest-year answer, the September 3 report lists the untouched sorting card and the harvest-year card as due. The storage card is due September 4. Exporting the same events reproduces these dates.
+El mazo semilla escrito a mano contiene tres tarjetas. Después de dos respuestas correctas sobre storage y una incorrecta sobre harvest-year, el informe del 3 de septiembre lista como pendientes la tarjeta de sorting que no se tocó y la de harvest-year. La tarjeta de storage vence el 4 de septiembre. Exportar los mismos eventos reproduce estas fechas.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Mantén el resultado esperado junto a tu implementación para poder distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `renderPractice(deck, progress, date): string`
 - `exportPractice(deck, attempts, initialDate, date, out)`
 - `proposeCard(source, endpoint, model, apiKey="")`
 
-Write progress.json and index.html. Reject a report date before the initial date or before any attempt. Escape questions, answers, source titles and quotes. Include the exact-grading and teaching-scheduler methods. The optional real HTTP proposal adapter must require nonempty question, answer and verbatim quote; answer occurs inside quote and quote inside source. Save model proposals separately for author review.
+Escribe progress.json e index.html. Rechaza una fecha de informe anterior a la fecha inicial o anterior a cualquier intento. Escapa las preguntas, las respuestas, los títulos de las fuentes y las citas. Incluye los métodos de calificación exacta y del programador didáctico. El adaptador opcional de propuestas por HTTP real debe exigir pregunta, respuesta y cita no vacías; la respuesta aparece dentro de la cita y la cita dentro de la fuente. Guarda las propuestas del modelo por separado para la revisión de autoría.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén en funcionamiento las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje y deja cerrada la solución de referencia mientras trabajas el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Use native details/summary for answer reveal so the page works without a framework or server. Test an HTML-like source title. For the adapter, run a local HTTP server that inspects the outgoing request and returns both valid and fabricated evidence.
+Usa details/summary nativos para revelar la respuesta, para que la página funcione sin framework ni servidor. Prueba un título de fuente con aspecto de HTML. Para el adaptador, levanta un servidor HTTP local que inspeccione la petición saliente y devuelva tanto evidencia válida como fabricada.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una vez desde la raíz del repositorio y después ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py source-grounded-study-coach --init my-source-grounded-study-coach
 python3 scripts/project_test.py source-grounded-study-coach --stage 4 --path my-source-grounded-study-coach
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza deliberadamente un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado aprobado exige que se ejecute cada prueba seleccionada; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-What can a learner do offline with only index.html? What must they retain to recompute progress or move to another interface?
+¿Qué puede hacer sin conexión una persona que aprende con solo index.html? ¿Qué debe conservar para recalcular el progreso o pasar a otra interfaz?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-A standalone answer-reveal practice page and progress.json with due cards and reproducible schedule state. The core uses authored questions and exact normalized answer matching. It does not judge arbitrary essays or infer understanding. The review intervals are a deterministic teaching policy, not an empirically validated learning-outcome claim. Source offsets use JavaScript UTF-16 code units.
+Una página de práctica independiente con revelación de respuestas y un progress.json con tarjetas pendientes y estado de programación reproducible. El núcleo usa preguntas escritas a mano y coincidencia exacta de respuestas normalizadas. No juzga ensayos arbitrarios ni infiere comprensión. Los intervalos de repaso son una política didáctica determinista, no una afirmación validada empíricamente sobre resultados de aprendizaje. Los desplazamientos de origen usan unidades de código UTF-16 de JavaScript.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-source-grounded-study-coach
 node --experimental-strip-types main.ts --deck ./fixtures/deck.json --attempts ./fixtures/attempts.json --initial-date 2026-09-01 --date 2026-09-03 --out ./study-output
 ```
 
-Use the Download attempts JSON button, then pass that file to --attempts with the selected review date as --date. Add a separate held-out evaluation of generated questions; a working transport and browser event export do not establish question quality.
+Usa el botón Download attempts JSON y luego pasa ese archivo a --attempts con la fecha de repaso seleccionada como --date. Añade una evaluación reservada e independiente de las preguntas generadas; un transporte que funciona y una exportación de eventos del navegador no establecen la calidad de las preguntas.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://nodejs.org/api/typescript.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://nodejs.org/api/typescript.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas específicas del proyecto se indican arriba.

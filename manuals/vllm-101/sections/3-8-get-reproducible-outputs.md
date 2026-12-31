@@ -2,7 +2,7 @@
 
 > Una semilla sola no da la misma salida en un lote ocupado, y la invariancia de lote cuesta velocidad.
 
-Corres evals y los puntajes cambian entre runs. Al terminar esta sección puedes obtener la misma salida para la misma petición.
+Corres evals y los puntajes cambian entre ejecuciones. Al terminar esta sección puedes obtener la misma salida para la misma petición.
 
 ## Conoce por qué cambian las salidas
 
@@ -10,7 +10,7 @@ La documentación de vLLM dice que vLLM no promete la misma salida por defecto, 
 
 - **El lote.** Los kernels parten sus sumas por el tamaño del lote. La misma petición suma sus números en un orden distinto en un lote de 3 que en un lote de 30. Las sumas de punto flotante dependen del orden. Una pequeña diferencia en un logit puede cambiar un token muestreado, y todos los tokens posteriores difieren.
 - **El schedule.** En el servidor multiprocess por defecto, el timing de las peticiones decide a cuál lote se une cada una.
-- **La caché de prefijos.** Una petición que reusa bloques en caché calcula su prompt de otra manera que una petición sin acierto de caché. En nuestros runs en 0.31.0, una caché caliente cambió la salida greedy de 11 de 32 prompts. El paper de 2026 "Same Request, Different Answer" encontró el mismo efecto en vLLM 0.11.
+- **La caché de prefijos.** Una petición que reusa bloques en caché calcula su prompt de otra manera que una petición sin acierto de caché. En nuestras ejecuciones en 0.31.0, una caché caliente cambió la salida greedy de 11 de 32 prompts. El paper de 2026 "Same Request, Different Answer" encontró el mismo efecto en vLLM 0.11.
 - **El dtype.** BF16 y FP16 redondean cada número de forma distinta, así que el mismo modelo en los dos dtypes escribe texto diferente.
 
 La semilla viene en 0 por defecto en el engine actual, y no puedes quitarla. El speculative decoding necesita que cada worker muestree los mismos tokens. Así que una semilla siempre está, y por sola no basta.
@@ -35,13 +35,13 @@ VLLM_BATCH_INVARIANT=1 vllm serve Qwen/Qwen3-8B 2>&1 | tee server.log
 
 El modo necesita una GPU NVIDIA con compute capability 8.0 o superior, lo que incluye la L4 y la GB10. La documentación de vLLM lista Qwen3-8B entre los modelos que probó en este modo. El modo apaga algunas funciones de velocidad que cambian el orden de las sumas, como el custom all-reduce con paralelismo de tensores.
 
-Corrimos una prueba con el pequeño Qwen3-0.6B en una L4. Con el modo encendido, un prompt greedy dio el mismo texto solo y dentro de un lote de 32 peticiones. Con el modo apagado, los dos textos diferían. Un prompt en un modelo pequeño prueba poco para el tuyo, así que corre la prueba del final de esta página en tu propio modelo.
+Corrimos una prueba con el pequeño Qwen3-0.6B en una L4. Con el modo encendido, un prompt greedy dio el mismo texto solo y dentro de un lote de 32 peticiones. Con el modo apagado, los dos textos diferían. Un prompt en un modelo pequeño prueba poco para el tuyo. Corre la prueba del final de esta página en tu propio modelo.
 
-## Ve qué cambió la salida en nuestros runs
+## Ve qué cambió la salida en nuestras ejecuciones
 
-Enviamos preguntas de ShareGPT después de un system prompt compartido de unos 170 tokens, greedy, con 128 tokens de salida y el thinking apagado. Comparamos cada salida con la salida de un segundo run, token por token. Fue en la segunda GPU de nuestro nodo L4 el 2026-10-22 y 2026-10-23, con `Qwen/Qwen3-0.6B`. Esa GPU se comparte con su dueño y no tenía clock lock.
+Enviamos preguntas de ShareGPT después de un system prompt compartido de unos 170 tokens, greedy, con 128 tokens de salida y el thinking apagado. Comparamos cada salida con la salida de una segunda ejecución, token por token. Fue en la segunda GPU de nuestro nodo L4 el 2026-10-22 y 2026-10-23, con `Qwen/Qwen3-0.6B`. Esa GPU se comparte con su dueño y no tenía clock lock.
 
-Un clock cambia la velocidad de un run. No cambia los tokens greedy. Cada conteo sigue siendo una sesión en una GPU.
+Un clock cambia la velocidad de una ejecución. No cambia los tokens greedy. Cada conteo sigue siendo una sesión en una GPU.
 
 ```listing
 title: salidas que difieren con un usuario, de 32
@@ -56,12 +56,12 @@ fresh against warm cache       21 of 32 (45) 11 of 32 (57)
 cache on against cache off     25 of 32 (26) 21 of 32 (48)
 ```
 
-- **Un usuario, el mismo estado de caché.** Una repetición después de un reinicio de caché, o una repetición con la caché apagada, dio el mismo texto para los 32 prompts.
+- **Un usuario, el mismo estado de caché.** Una repetición después de un reinicio de caché, o una repetición con la caché apagada, dio el mismo texto. Fue así para los 32 prompts.
 - **Un usuario, una caché caliente.** Los mismos prompts contra una caché caliente cambiaron 11 de 32 salidas. La caché encendida contra la apagada cambió 21 de 32.
-- **Muchos usuarios.** Con 64 usuarios enviados a la vez, dos runs con la caché apagada diferían en 50 de 64 salidas. El lote solo cambió la mayoría de las salidas, así que el efecto de la caché no pudo separarse con esa carga.
+- **Muchos usuarios.** Con 64 usuarios enviados a la vez, dos ejecuciones con la caché apagada diferían en 50 de 64 salidas. El lote solo cambió la mayoría de las salidas, así que el efecto de la caché no pudo separarse con esa carga.
 - **El dtype.** Enviamos 64 preguntas con un usuario con la caché apagada. BF16 contra FP16 cambió 48 de 64 salidas para Qwen3-0.6B y 56 de 64 para Qwen3-1.7B. El primer token diferente llegó en una posición mediana de 51 y 56. Una repetición en el mismo dtype no cambió ninguna.
 
-Así que con un usuario, un reinicio de caché basta para repetir exactamente una salida greedy. Bajo carga, un reinicio no bastó en nuestros runs. Para un servidor vivo, el modo batch-invariant es el arreglo que cubre esta página, y no lo probamos con esa carga. Nuestros conteos vienen de modelos pequeños y una GPU, así que prueba tu propio modelo.
+Así que con un usuario, un reinicio de caché basta para repetir exactamente una salida greedy. Bajo carga, un reinicio no bastó en nuestras ejecuciones. Para un servidor vivo, el modo batch-invariant es el arreglo que cubre esta página, y no lo probamos con esa carga. Nuestros conteos vienen de modelos pequeños y una GPU, así que prueba tu propio modelo.
 
 ## Conoce lo que el modo batch-invariant no cubre
 
@@ -69,17 +69,17 @@ En 0.31.0 el modo está en beta. Trabajo de otros equipos muestra tres límites.
 
 - **El costo de velocidad.** En el post "Defeating Nondeterminism in LLM Inference" de septiembre de 2025, Thinking Machines Lab corrió 1,000 peticiones de Qwen3-8B en vLLM. Tomaron 26 s por defecto y 55 s con kernels batch-invariant, y 42 s con un mejor kernel de atención. El paper CoRun de 2026 reporta que los kernels batch-invariant más que duplican la latencia y recortan el rendimiento hasta un 74 por ciento.
 - **Otros cambios en la ejecución.** El paper de 2026 "Vosti: Specifying, Implementing, and Verifying Deterministic LLM Inference" probó cambios como el chunking de prompts y la reutilización de la caché KV. El modo batch-invariant de vLLM dio logits diferentes bajo algunos de ellos.
-- **Algunos caminos del modelo.** En 0.31.0, un modelo que escoge su propio attention backend se salta la comprobación del modo, así que su salida aún puede depender del lote. La versión 0.32.0 comprueba el backend de cada capa de atención. Un arreglo para modelos MoE con paralelismo de datos, tensores, y expertos bajo torch.compile no está en 0.32.0.
+- **Algunos caminos del modelo.** En 0.31.0, un modelo que escoge su propio attention backend se salta la comprobación del modo. Así que su salida aún puede depender del lote. La versión 0.32.0 comprueba el backend de cada capa de atención. Un arreglo para modelos MoE con paralelismo de datos, tensores, y expertos bajo torch.compile no está en 0.32.0.
 
-Así que prueba el setup exacto que sirves: el modelo, el layout de paralelismo, la opción de la caché de prefijos, y el presupuesto de tokens.
+Prueba el setup exacto que sirves: el modelo, el layout de paralelismo, la opción de la caché de prefijos y el presupuesto de tokens.
 
 ## Comprueba el resultado
 
-Corre el mismo eval dos veces y compara las salidas token por token, no solo el puntaje. Entre los dos runs, reinicia la caché de prefijos o reinicia el servidor, como muestra [la página de benchmark](#s-benchmark-your-server-in-15-minutes). Si las salidas difieren, envía dos veces solo el prompt que falla. Si las dos respuestas coinciden cuando va solo, el lote causa la diferencia.
+Corre el mismo eval dos veces y compara las salidas token por token, no solo el puntaje. Entre las dos ejecuciones, reinicia la caché de prefijos o reinicia el servidor, como muestra [la página de benchmark](#s-benchmark-your-server-in-15-minutes). Si las salidas difieren, envía dos veces solo el prompt que falla. Si las dos respuestas coinciden cuando va solo, el lote causa la diferencia.
 
 ## Conoce el costo de velocidad en nuestra L4
 
-Medimos el costo en nuestra L4 el 2026-10-23, con el clock fijado en 900 MHz. Los runs fueron en el orden default, batch-invariant, default de nuevo, con dos semillas cada uno y un reinicio de caché antes de cada run.
+Medimos el costo en nuestra L4 el 2026-10-23 con la frecuencia fijada en 900 MHz. Probamos la configuración predeterminada, la variante independiente del lote y de nuevo la predeterminada. Usamos dos semillas por configuración y vaciamos la caché antes de cada ejecución.
 
 ```listing
 title: el modo batch-invariant contra el default, Qwen3-0.6B en vLLM 0.31.0
@@ -95,7 +95,7 @@ users   median TPOT default / batch-invariant   output tok/s default / batch-inv
 …
 ```
 
-En `Qwen/Qwen3-8B` a 8 usuarios, el tiempo por token fue 1.4 veces más largo y la salida tok/s 27 por ciento más baja. A 32 usuarios fueron 1.3 veces más largos y 23 por ciento más bajos. Los runs de 1 usuario del modelo 8B corrieron por debajo del lock, así que los dejamos fuera. El costo relativo cayó a medida que más usuarios compartían cada paso, y fue mayor en el modelo pequeño. Mídelo en tu modelo antes de encender el modo para un servidor vivo.
+En `Qwen/Qwen3-8B` a 8 usuarios, el tiempo por token fue 1.4 veces más largo y la salida tok/s 27 por ciento más baja. A 32 usuarios fueron 1.3 veces más largos y 23 por ciento más bajos. Las ejecuciones de 1 usuario del modelo 8B corrieron por debajo del lock, así que los dejamos fuera. El costo relativo cayó a medida que más usuarios compartían cada paso, y fue mayor en el modelo pequeño. Mídelo en tu modelo antes de encender el modo para un servidor vivo.
 
 ```takeaways
 - Una semilla no basta, porque el lote cambia el orden de las sumas.

@@ -17,7 +17,7 @@ La atención multi-cabeza es la configuración por defecto con la que viene todo
 
 ## El Concepto
 
-![Multi-head attention splits, attends, concatenates](../assets/multi-head-attention.svg)
+![Atención multicabeza: división, cálculo de la atención y concatenación](../assets/multi-head-attention.svg)
 
 **Divide.** Toma `X` de forma `(N, d_model)`. Proyecta a Q, K, V, cada uno de forma `(N, d_model)`. Aplica reshape a `(N, n_heads, d_head)` donde $d_{\text{head}} = d_{\text{model}} / n_{\text{heads}}$. Transpón a `(n_heads, N, d_head)`.
 
@@ -114,9 +114,9 @@ GQA a partir de PyTorch 2.5+:
 ```python
 from torch.nn.functional import scaled_dot_product_attention
 
-# scaled_dot_product_attention auto-dispatches Flash Attention on CUDA.
-# For GQA, pass Q of shape (B, n_heads, N, d_head) and K,V of shape
-# (B, n_kv_heads, N, d_head). PyTorch handles the repeat.
+# scaled_dot_product_attention selecciona Flash Attention automáticamente en CUDA.
+# Para GQA, pasa Q de forma (B, n_heads, N, d_head) y K,V de forma
+# (B, n_kv_heads, N, d_head). PyTorch se encarga de la repetición.
 out = scaled_dot_product_attention(q, k, v, is_causal=True, enable_gqa=True)
 ```
 

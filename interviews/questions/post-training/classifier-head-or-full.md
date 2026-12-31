@@ -20,11 +20,11 @@ Tienes un transformer preentrenado pequeño y 800 mensajes de texto etiquetados,
 
 ## Respuesta corta
 
-Cambia la cabeza de language-model por una capa lineal de dos clases y empieza con el cuerpo congelado. Entrenar solo la cabeza es rápido, no cuesta casi memoria, y rara vez sobreajusta con tan pocos datos. Descongela el cuerpo solo cuando el run congelado deja precisión sobre la mesa y el dominio está lejos del texto de preentrenamiento.
+Cambia la cabeza de language-model por una capa lineal de dos clases y empieza con el cuerpo congelado. Entrenar solo la cabeza es rápido, no cuesta casi memoria, y rara vez sobreajusta con tan pocos datos. Descongela el cuerpo solo cuando la ejecución congelada deja precisión sobre la mesa y el dominio está lejos del texto de preentrenamiento.
 
 ## Respuesta completa
 
-### Dos regímenes, un loop
+### Dos regímenes, un bucle
 
 El cuerpo mapea tokens a estados ocultos y se queda como está. La cabeza mapea un estado oculto agrupado a dos logits y es nueva. Entrenar solo la cabeza pone `requires_grad=False` en el cuerpo, así que el optimizer solo ve la cabeza. El fine-tuning completo deja que el gradiente fluya por todo el stack, y el cuerpo deriva hacia el objetivo de clasificación.
 
@@ -49,13 +49,13 @@ Con 80,000 ejemplos y un cuerpo más grande, el cuerpo tiene señal suficiente p
 - **Nivel 1:** ¿Qué le hace `requires_grad=False` en el cuerpo al optimizer? Esperado: el optimizer recibe solo los parámetros de la cabeza, así que los pesos del cuerpo nunca cambian.
 - **Nivel 2:** ¿Por qué mean pooling y no el último estado oculto? Esperado: el mean pooling con la máscara es estable entre longitudes y no necesita token especial; el last-token pooling conviene a los modelos decoder que vieron ese patrón.
 - **Nivel 2:** ¿Por qué mantener el split de test estratificado? Esperado: un balance de clases conocido te deja leer precisión y recall como números honestos.
-- **Nivel 3:** El update completo puntúa más bajo que el run congelado en estos datos. ¿Qué pasó? Esperado: el cuerpo sobreajustó el set pequeño y perdió la estructura preentrenada; baja el learning rate del cuerpo, descongela menos bloques, o quédate con la cabeza.
+- **Nivel 3:** El update completo puntúa más bajo que la ejecución congelada en estos datos. ¿Qué pasó? Esperado: el cuerpo sobreajustó el set pequeño y perdió la estructura preentrenada; baja la tasa de aprendizaje del cuerpo, descongela menos bloques, o quédate con la cabeza.
 
 ## Respuestas incorrectas
 
 - "Entrena un clasificador nuevo desde cero, el modelo es pequeño de todos modos." El cuerpo preentrenado ya codifica identidad de palabras, posición y co-ocurrencia; un modelo nuevo con 800 ejemplos tira eso a la basura.
-- "Actualizar cada peso siempre es más preciso, así que hazlo." Con 800 ejemplos cae dentro de un par de puntos del run congelado y cuesta unas tres veces el tiempo de entrenamiento, con un riesgo real de sobreajuste.
-- "Reporta precisión, las clases están balanceadas." La precisión y el recall te dicen qué error cometes, y la matriz de confusión muestra los conteos detrás del score.
+- "Actualizar cada peso siempre es más preciso, así que hazlo." Con 800 ejemplos cae dentro de un par de puntos de la ejecución congelada y cuesta unas tres veces el tiempo de entrenamiento, con un riesgo real de sobreajuste.
+- "Reporta precisión, las clases están balanceadas." La precisión y el recall te dicen qué error cometes, y la matriz de confusión muestra los conteos detrás de la puntuación.
 
 ## Enseñado en
 

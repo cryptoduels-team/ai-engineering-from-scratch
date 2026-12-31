@@ -25,7 +25,7 @@
       "stage": "pre"
     },
     {
-      "question": "¿Qué es el batching continuo y por qué mejora el throughput?",
+      "question": "¿Qué es el batching continuo y por qué mejora el rendimiento?",
       "options": [
         "Batching entre múltiples modelos",
         "Usar tamaños de batch más grandes",
@@ -33,7 +33,7 @@
         "Agregar y quitar solicitudes del batch en ejecución a medida que empiezan y terminan, en lugar de esperar a que se complete todo el batch"
       ],
       "correct": 3,
-      "explanation": "En el batching estático, una solicitud corta ocupa su espacio en el batch hasta que termina la solicitud más larga. El batching continuo llena de inmediato los espacios liberados con nuevas solicitudes, mantiene la GPU ocupada y mejora el throughput general.",
+      "explanation": "En el batching estático, una solicitud corta ocupa su espacio en el batch hasta que termina la solicitud más larga. El batching continuo llena de inmediato los espacios liberados con nuevas solicitudes, mantiene la GPU ocupada y mejora el rendimiento general.",
       "stage": "post"
     },
     {

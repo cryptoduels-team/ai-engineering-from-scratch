@@ -1,120 +1,120 @@
 ---
 name: skill-cot-patterns
-description: Decision framework for choosing the right reasoning technique based on task complexity, accuracy requirements, and cost constraints
+description: Marco de decisión para elegir la técnica de razonamiento adecuada según la complejidad de la tarea, los requisitos de exactitud y las restricciones de coste
 version: 1.0.0
 phase: 11
 lesson: 02
 tags: [chain-of-thought, few-shot, self-consistency, tree-of-thought, react, reasoning, prompting]
 ---
 
-# Reasoning Technique Selection Guide
+# Guía de selección de técnicas de razonamiento
 
-When you need an LLM to reason through a problem, choose the technique before writing the prompt. The technique determines the reasoning architecture. The prompt fills it in.
+Cuando necesites que un LLM razone sobre un problema, elige la técnica antes de escribir el prompt. La técnica determina la arquitectura de razonamiento. El prompt la rellena.
 
-## Quick Decision Tree
+## Árbol de decisión rápido
 
-1. Is the task a simple factual lookup or single-step classification?
-   - Yes: use **zero-shot**. CoT adds cost with no accuracy gain.
-   - No: continue.
+1. ¿La tarea es una consulta factual simple o una clasificación de un solo paso?
+   - Sí: usa **zero-shot**. La cadena de pensamiento añade coste sin ganancia de exactitud.
+   - No: continúa.
 
-2. Does the task require multi-step reasoning (math, logic, planning)?
-   - Yes: use **Chain-of-Thought**. Continue to step 3.
-   - No: use **few-shot** if format matters, zero-shot if it does not.
+2. ¿La tarea requiere razonamiento multipaso (matemáticas, lógica, planificación)?
+   - Sí: usa **cadena de pensamiento**. Continúa al paso 3.
+   - No: usa **few-shot** si el formato importa, zero-shot si no.
 
-3. Is a single reasoning error acceptable?
-   - Yes: use **few-shot CoT** (single sample, temperature 0.0).
-   - No: use **self-consistency** (N=5, temperature 0.7). Continue to step 4.
+3. ¿Es aceptable un único error de razonamiento?
+   - Sí: usa **cadena de pensamiento few-shot** (una muestra, temperatura 0.0).
+   - No: usa **autoconsistencia** (N=5, temperatura 0.7). Continúa al paso 4.
 
-4. Is the problem a search/planning problem with many possible paths?
-   - Yes: use **Tree-of-Thought**.
-   - No: self-consistency is sufficient.
+4. ¿El problema es de búsqueda o planificación con muchos caminos posibles?
+   - Sí: usa **Tree-of-Thought**.
+   - No: la autoconsistencia es suficiente.
 
-5. Does the task require external information or computation?
-   - Yes: use **ReAct** (reasoning + tool calls).
-   - No: pure reasoning techniques are sufficient.
+5. ¿La tarea requiere información externa o cálculo?
+   - Sí: usa **ReAct** (razonamiento + llamadas a herramientas).
+   - No: bastan las técnicas de razonamiento puras.
 
-## Technique Matrix
+## Matriz de técnicas
 
-| Technique | Accuracy Lift | Cost Multiplier | Latency | Best For |
+| Técnica | Mejora de exactitud | Multiplicador de coste | Latencia | Ideal para |
 |-----------|--------------|-----------------|---------|----------|
-| Zero-shot | Baseline | 1x | ~1s | Simple tasks, factual Q&A |
-| Few-shot | +5-15% | 1.2x | ~1s | Format matching, classification |
-| Zero-shot CoT | +10-20% | 1.3x | ~1.5s | Quick reasoning boost |
-| Few-shot CoT | +15-25% | 1.5x | ~2s | Math, logic, multi-step |
-| Self-Consistency (N=5) | +2-5% over CoT | 5x | ~5s | High-stakes reasoning |
-| Self-Consistency (N=10) | +1-2% over N=5 | 10x | ~10s | Critical decisions only |
-| Tree-of-Thought | Task-dependent | 10-40x | ~30s+ | Search, planning, puzzles |
-| ReAct | Task-dependent | 3-10x | ~5-15s | Knowledge-grounded tasks |
-| Prompt Chaining | +5-10% over single | 2-5x | ~5-10s | Complex multi-part tasks |
+| Zero-shot | Línea base | 1x | ~1s | Tareas simples, preguntas factuales |
+| Few-shot | +5-15% | 1.2x | ~1s | Ajuste de formato, clasificación |
+| Cadena de pensamiento zero-shot | +10-20% | 1.3x | ~1.5s | Refuerzo rápido del razonamiento |
+| Cadena de pensamiento few-shot | +15-25% | 1.5x | ~2s | Matemáticas, lógica, multipaso |
+| Autoconsistencia (N=5) | +2-5% sobre CoT | 5x | ~5s | Razonamiento de alto riesgo |
+| Autoconsistencia (N=10) | +1-2% sobre N=5 | 10x | ~10s | Solo decisiones críticas |
+| Tree-of-Thought | Según la tarea | 10-40x | ~30s+ | Búsqueda, planificación, acertijos |
+| ReAct | Según la tarea | 3-10x | ~5-15s | Tareas con base de conocimiento |
+| Encadenamiento de prompts | +5-10% sobre uno solo | 2-5x | ~5-10s | Tareas complejas de varias partes |
 
-## Model-Specific Guidance
+## Guía por modelo
 
 ### GPT-4o / GPT-4.1
-- Strong baseline reasoning. Zero-shot CoT often sufficient.
-- Few-shot CoT with 3 examples hits 95% on GSM8K.
-- Self-consistency gives marginal gains (95% to 97%) -- only worth it for critical tasks.
-- Supports structured outputs natively for answer extraction.
+- Razonamiento base sólido. La cadena de pensamiento zero-shot suele bastar.
+- La cadena de pensamiento few-shot con 3 ejemplos alcanza el 95% en GSM8K.
+- La autoconsistencia da ganancias marginales (95% a 97%): solo merece la pena en tareas críticas.
+- Admite salidas estructuradas de forma nativa para extraer la respuesta.
 
 ### Claude 3.5 Sonnet / Claude 3.7 Sonnet
-- Excellent at following structured prompt formats (XML tags).
-- Few-shot CoT with XML-delimited examples works best.
-- Extended thinking (Claude 3.7) is native CoT -- no need to prompt for it.
-- Self-consistency is effective because Claude's reasoning varies well at temperature 0.7.
+- Excelente siguiendo formatos de prompt estructurados (etiquetas XML).
+- La cadena de pensamiento few-shot con ejemplos delimitados por XML funciona mejor.
+- El razonamiento extendido (Claude 3.7) es CoT nativo: no hace falta pedirlo en el prompt.
+- La autoconsistencia es eficaz porque el razonamiento de Claude varía bien a temperatura 0.7.
 
 ### Llama 3.1/3.3 70B
-- Benefits most from few-shot CoT (larger accuracy gap vs zero-shot).
-- Self-consistency with N=5 recommended for reasoning tasks.
-- Needs more explicit format instructions than commercial models.
-- ToT is expensive on local inference -- consider only for batch processing.
+- La cadena de pensamiento few-shot es la que más le beneficia (mayor brecha de exactitud frente a zero-shot).
+- Se recomienda autoconsistencia con N=5 en tareas de razonamiento.
+- Necesita instrucciones de formato más explícitas que los modelos comerciales.
+- Tree-of-Thought es caro en inferencia local: considéralo solo para procesamiento por lotes.
 
 ### Gemini 2.5 Pro
-- Strong at multi-step reasoning out of the box.
-- Thinking mode provides built-in CoT without prompt engineering.
-- Few-shot examples help with format consistency more than accuracy.
-- Large context window (1M) makes example-heavy few-shot practical.
+- Fuerte en razonamiento multipaso de serie.
+- El modo de pensamiento ofrece CoT integrado sin ingeniería de prompts.
+- Los ejemplos few-shot ayudan más a la consistencia de formato que a la exactitud.
+- La ventana de contexto grande (1M) hace práctico el few-shot con muchos ejemplos.
 
-## Anti-Patterns
+## Antipatrones
 
-**CoT for simple tasks**: asking "What is 2+2? Let's think step by step" wastes tokens. The model gets simple arithmetic right without reasoning traces. CoT helps when there are 3+ steps.
+**Cadena de pensamiento para tareas simples**: preguntar "¿Cuánto es 2+2? Pensemos paso a paso" desperdicia tokens. El modelo acierta la aritmética simple sin trazas de razonamiento. La cadena de pensamiento ayuda cuando hay 3+ pasos.
 
-**Self-consistency at temperature 0.0**: all N samples will be identical. You must use temperature > 0 (0.5-0.8 recommended) for diverse reasoning paths.
+**Autoconsistencia a temperatura 0.0**: las N muestras serán idénticas. Debes usar temperatura > 0 (se recomienda 0.5-0.8) para obtener caminos de razonamiento diversos.
 
-**ToT for everything**: ToT requires O(b^d) LLM calls where b=branching factor and d=depth. A tree with b=3, d=3 needs up to 39 calls. Reserve for problems where cheaper techniques fail.
+**Tree-of-Thought para todo**: Tree-of-Thought requiere O(b^d) llamadas al LLM, donde b es el factor de ramificación y d la profundidad. Un árbol con b=3, d=3 necesita hasta 39 llamadas. Resérvalo para problemas en los que fallen técnicas más baratas.
 
-**Few-shot with bad examples**: examples with reasoning errors teach the model to make those errors. Every example must be verified. One wrong example can reduce accuracy more than zero examples.
+**Few-shot con malos ejemplos**: los ejemplos con errores de razonamiento enseñan al modelo a cometer esos errores. Hay que verificar cada ejemplo. Un ejemplo incorrecto puede reducir la exactitud más que cero ejemplos.
 
-**Extracting answers without a consistent format**: self-consistency requires comparing answers across samples. If the answer format varies ("$18", "18 dollars", "eighteen"), voting fails. Always enforce: "The answer is [number]."
+**Extraer respuestas sin un formato consistente**: la autoconsistencia requiere comparar respuestas entre muestras. Si el formato varía ("$18", "18 dólares", "dieciocho"), la votación falla. Exige siempre: "La respuesta es [número]."
 
-## Cost Optimization
+## Optimización de costes
 
-For a production system handling 10,000 queries/day at GPT-4o pricing ($2.50/1M input, $10/1M output):
+Para un sistema en producción que atiende 10.000 consultas al día con precios de GPT-4o ($2.50/1M de entrada, $10/1M de salida):
 
-| Technique | Avg Tokens/Query | Daily Cost | Accuracy |
+| Técnica | Tokens medios por consulta | Coste diario | Exactitud |
 |-----------|-----------------|------------|----------|
 | Zero-shot | ~200 | ~$5 | 78% |
-| Few-shot CoT | ~600 | ~$15 | 95% |
-| Self-Consistency (N=5) | ~3,000 | ~$75 | 97% |
-| ToT (b=3, d=2) | ~6,000 | ~$150 | Task-dependent |
+| Cadena de pensamiento few-shot | ~600 | ~$15 | 95% |
+| Autoconsistencia (N=5) | ~3,000 | ~$75 | 97% |
+| Tree-of-Thought (b=3, d=2) | ~6,000 | ~$150 | Según la tarea |
 
-The cost-optimal strategy for most applications: start with few-shot CoT. Add self-consistency only for queries where confidence is low (the escalation pattern from the Build It section).
+Para reducir el costo en la mayoría de las aplicaciones, empieza con una cadena de pensamiento guiada por unos pocos ejemplos (few-shot). Aplica la autoconsistencia solo cuando la confianza sea baja, como se explica en la sección «Constrúyelo».
 
-## Integration with Prompt Chaining
+## Integración con el encadenamiento de prompts
 
-Reasoning techniques compose with prompt chaining:
+Las técnicas de razonamiento se componen con el encadenamiento de prompts:
 
-**Chain Step 1** (Extract): zero-shot, temperature 0.0
-**Chain Step 2** (Reason): few-shot CoT, temperature 0.0
-**Chain Step 3** (Verify): self-consistency with N=3, temperature 0.7
+**Paso 1 de la cadena** (Extraer): zero-shot, temperatura 0.0
+**Paso 2 de la cadena** (Razonar): cadena de pensamiento few-shot, temperatura 0.0
+**Paso 3 de la cadena** (Verificar): autoconsistencia con N=3, temperatura 0.7
 
-This three-step chain costs ~3x a single CoT call but catches extraction errors, reasoning errors, and provides a confidence score from the verification step.
+Esta cadena de tres pasos cuesta unas 3x una sola llamada CoT, pero atrapa errores de extracción y de razonamiento, y aporta una puntuación de confianza del paso de verificación.
 
-## When to Move Beyond Prompting
+## Cuándo ir más allá del prompting
 
-If you are spending more time engineering prompts than writing application code, consider:
+Si dedicas más tiempo a la ingeniería de prompts que a escribir el código de la aplicación, plantéate:
 
-1. **Fine-tuning**: if you have 500+ labeled examples and the task is narrow
-2. **DSPy compilation**: if you want automated prompt optimization
-3. **Agent frameworks**: if the task requires multi-turn tool use (Phase 14)
-4. **RAG**: if the model needs access to private/current knowledge (Lessons 06-07)
+1. **Ajuste fino**: si tienes 500+ ejemplos etiquetados y la tarea es acotada
+2. **Compilación con DSPy**: si quieres optimización automática de prompts
+3. **Frameworks de agentes**: si la tarea requiere uso de herramientas en varios turnos (fase 14)
+4. **RAG**: si el modelo necesita acceso a conocimiento privado o actual (lecciones 06-07)
 
-Prompting techniques are the foundation. They work with any model, any provider, and require no training data. But they have limits. Knowing when to graduate to the next level is as important as mastering the techniques themselves.
+Las técnicas de prompting son la base. Funcionan con cualquier modelo, cualquier proveedor, y no requieren datos de entrenamiento. Pero tienen límites. Saber cuándo pasar al siguiente nivel es tan importante como dominar las técnicas.

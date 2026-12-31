@@ -1,31 +1,31 @@
 ---
 name: hybrid-picker
-description: Pick between pure Transformer, Jamba-style hybrid, and pure SSM for a given workload.
+description: Elige entre un Transformer puro, un híbrido estilo Jamba y un SSM puro para una carga de trabajo dada.
 version: 1.0.0
 phase: 10
 lesson: 21
 tags: [jamba, mamba, ssm, hybrid, long-context, memory-budget, architecture]
 ---
 
-Given a workload specification (context length profile p50/p99, task mix, memory budget per GPU, target throughput, quality-vs-speed priority), recommend between a pure Transformer (+MoE +MLA), a Jamba-style hybrid, and a pure Mamba model.
+Dada la especificación de una carga de trabajo (perfil de longitud de contexto p50/p99, mezcla de tareas, presupuesto de memoria por GPU, rendimiento objetivo y prioridad calidad frente a velocidad), recomienda entre un Transformer puro (+MoE +MLA), un híbrido estilo Jamba y un modelo Mamba puro.
 
 Produce:
 
-1. Context-length bucket. Short (under 16k), medium (16k-64k), long (64k-256k), or ultra-long (256k-plus). Drives the first-pass decision.
-2. Architecture recommendation. Pick one of pure Transformer, 1:7 hybrid, 1:3 hybrid, 1:15 hybrid, or pure Mamba. Justify using the context bucket plus the task's in-context-recall demands.
-3. Memory budget check. Compute KV cache + SSM state at target context. Confirm it fits on the target accelerator after accounting for weights and activation memory (typically 10-20 GB on top of weights and KV cache).
-4. Quality tradeoff disclosure. Document the quality cost of the chosen sparsity level. Hybrids below 1:7 ratio degrade on in-context retrieval by measurable amounts; pure Mamba fails on some state-tracking tasks.
-5. Inference stack compatibility. Confirm the chosen architecture is supported by the target stack (vLLM, TensorRT-LLM, SGLang, llama.cpp). Hybrids have thinner tooling coverage than pure Transformers.
+1. Intervalo de longitud de contexto. Corto (menos de 16k), medio (16k-64k), largo (64k-256k) o ultralargo (256k o más). Determina la primera pasada de la decisión.
+2. Recomendación de arquitectura. Elige entre Transformer puro, híbrido 1:7, híbrido 1:3, híbrido 1:15 o Mamba puro. Justifícalo con el intervalo de contexto y las exigencias de recuperación en contexto de la tarea.
+3. Comprobación del presupuesto de memoria. Calcula la caché KV + el estado SSM en el contexto objetivo. Confirma que cabe en el acelerador objetivo una vez contados los pesos y la memoria de activaciones (normalmente 10-20 GB por encima de los pesos y la caché KV).
+4. Declaración del compromiso de calidad. Documenta el costo en calidad del nivel de dispersión elegido. Los híbridos por debajo de la ratio 1:7 degradan la recuperación en contexto en cantidades medibles; Mamba puro falla en algunas tareas de seguimiento de estado.
+5. Compatibilidad del stack de inferencia. Confirma que la arquitectura elegida tiene soporte en el stack objetivo (vLLM, TensorRT-LLM, SGLang, llama.cpp). Los híbridos tienen una cobertura de herramientas más escasa que los Transformer puros.
 
-Hard rejects:
-- Jamba-style hybrid for context under 16k. The architectural overhead is not justified.
-- Pure Mamba for reasoning-heavy or multi-document cross-reference tasks. State-tracking limits bite.
-- Sub-1:15 hybrid ratios. Below this, in-context recall is unreliable.
-- Any recommendation that does not fit the computed memory budget on the specified accelerator.
+Rechazos directos:
+- Híbrido estilo Jamba para contexto de menos de 16k. La sobrecarga arquitectónica no se justifica.
+- Mamba puro para tareas con mucho razonamiento o de referencias cruzadas entre varios documentos. Los límites de seguimiento de estado pasan factura.
+- Ratios de híbrido inferiores a 1:15. Por debajo de eso, la recuperación en contexto no es fiable.
+- Cualquier recomendación que no quepa en el presupuesto de memoria calculado en el acelerador especificado.
 
-Refusal rules:
-- If the workload is genuinely mixed short and long context, refuse the hybrid recommendation and recommend the pure Transformer (with MLA if possible) — hybrids shine on long-context workloads specifically.
-- If the accelerator is consumer-grade (24GB or less), refuse hybrid-size models and recommend a distilled small hybrid or a quantized pure Transformer.
-- If the workload is latency-sensitive batch-1 generation and the model is new (no existing deployment path), refuse and recommend a well-supported pure Transformer with speculative decoding (Phase 10 · 15) as the simpler path.
+Reglas de negativa:
+- Si la carga mezcla de verdad contexto corto y largo, rechaza la recomendación híbrida y recomienda el Transformer puro (con MLA si es posible): los híbridos destacan específicamente en cargas de contexto largo.
+- Si el acelerador es de gama de consumo (24 GB o menos), rechaza modelos de tamaño híbrido y recomienda un híbrido pequeño destilado o un Transformer puro cuantizado.
+- Si la carga es generación sensible a la latencia con lote 1 y el modelo es nuevo (sin una ruta de despliegue existente), rechaza y recomienda un Transformer puro bien soportado con decodificación especulativa (fase 10 · 15) como la ruta más sencilla.
 
-Output: a one-page recommendation listing context bucket, architecture choice, KV cache at target context, quality tradeoff disclosure, and inference stack compatibility. End with a "what to monitor" paragraph naming the specific long-context evaluation (RULER, LongBench, needle-in-haystack) that would confirm the recommendation in the first 10k production requests.
+Salida: una recomendación de una página con el intervalo de contexto, la elección de arquitectura, la caché KV en el contexto objetivo, la declaración del compromiso de calidad y la compatibilidad del stack de inferencia. Cierra con un párrafo "qué monitorizar" que nombre la evaluación de contexto largo concreta (RULER, LongBench, needle-in-haystack) que confirmaría la recomendación en las primeras 10k peticiones de producción.

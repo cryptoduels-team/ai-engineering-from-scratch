@@ -12,7 +12,7 @@
 - Construir un pipeline de datos en streaming que tokenice, divida en fragmentos, mezcle y forme lotes con terabytes de texto sin cargarlo todo en memoria
 - Implementar filtros de calidad de datos (deduplicación, detección de idioma, filtrado de contenido) utilizados en pipelines reales de pre-entrenamiento
 - Crear secuencias de entrenamiento de longitud fija con máscaras de atención adecuadas y un manejo correcto de los límites entre documentos
-- Medir el throughput del pipeline para asegurar que el dataloader mantiene el ritmo de la velocidad de entrenamiento de la GPU
+- Medir el rendimiento del pipeline para asegurar que el dataloader mantiene el ritmo de la velocidad de entrenamiento de la GPU
 
 ## El problema
 
@@ -62,12 +62,12 @@ Limpiar esto no es opcional. Es la diferencia entre un modelo que genera párraf
 
 ```mermaid
 graph TD
-    A[Raw Text] --> B[HTML Strip]
-    B --> C[Language Detection]
-    C --> D[Quality Filter]
-    D --> E[Deduplication]
-    E --> F[PII Removal]
-    F --> G[Clean Text]
+    A[Texto sin procesar] --> B[Eliminar etiquetas HTML]
+    B --> C[Detectar el idioma]
+    C --> D[Filtrar por calidad]
+    D --> E[Eliminar duplicados]
+    E --> F[Eliminar datos personales]
+    F --> G[Texto limpio]
 
     style A fill:#1a1a2e,stroke:#e94560,color:#fff
     style B fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -98,12 +98,12 @@ MinHash + Locality-Sensitive Hashing (LSH) resuelve esto de manera eficiente.
 
 ```mermaid
 graph LR
-    A[Document] --> B[Shingling]
-    B --> C[MinHash Signature]
-    C --> D[LSH Buckets]
-    D --> E[Candidate Pairs]
-    E --> F[Jaccard Similarity]
-    F --> G[Deduplicated Set]
+    A[Documento] --> B[Crear fragmentos solapados]
+    B --> C[Firma MinHash]
+    C --> D[Grupos de LSH]
+    D --> E[Pares candidatos]
+    E --> F[Similitud de Jaccard]
+    F --> G[Conjunto sin duplicados]
 
     style A fill:#1a1a2e,stroke:#e94560,color:#fff
     style B fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -136,13 +136,13 @@ Mejor enfoque: empaquetar varios documentos en una sola secuencia, separados por
 
 ```mermaid
 graph TD
-    subgraph Naive Packing
+    subgraph "Empaquetado básico"
         A1["Doc A (200 tokens)"] --> P1["[PAD] x 1848"]
         A2["Doc B (500 tokens)"] --> P2["[PAD] x 1548"]
         A3["Doc C (100 tokens)"] --> P3["[PAD] x 1948"]
     end
 
-    subgraph Efficient Packing
+    subgraph "Empaquetado eficiente"
         B1["Doc A (200) | Doc B (500) | Doc C (100) | Doc D (400) | Doc E (848)"]
     end
 

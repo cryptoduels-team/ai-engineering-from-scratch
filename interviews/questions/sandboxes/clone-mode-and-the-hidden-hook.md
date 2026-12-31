@@ -34,7 +34,7 @@ El mount por defecto es la ruta del host montada lectura-escritura dentro de la 
 
 Las rutas extra siguen la primera, y `:ro` hace que una sea solo lectura, incluso un solo archivo. `sbx run` sin ruta monta el directorio actual, que es la trampa de la pregunta.
 
-### Qué mostró la corrida de clon registrada
+### Qué mostró la ejecución de clon registrada
 
 Dentro, `touch /run/sandbox/source/x` falló con `Read-only file system`, y un `git push` a `origin` terminó con `remote unpack failed`. El git daemon escucha en 9418 dentro, y la CLI escribe dos refspecs de fetch en el `.git/config` del host, así que un fetch actualiza `refs/remotes/sandbox-<name>/<branch>` y `refs/sandboxes/<name>/<branch>`. `sbx rm` quita el remote y el daemon e imprime el comando de recuperación, y la copia `refs/sandboxes` del fetch anterior sobrevivió a la remoción. `sbx stop` detiene el daemon, y un reinicio asigna un puerto nuevo y reescribe la URL del remote.
 

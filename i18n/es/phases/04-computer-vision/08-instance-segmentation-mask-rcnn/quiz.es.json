@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué Mask R-CNN reemplazó RoIPool por RoIAlign?",
+      "options": [
+        "RoIPool redondea las coordenadas de la caja a enteros en varios pasos, lo que desalinea el mapa de características respecto a los píxeles de entrada hasta en un píxel del mapa de características; RoIAlign usa muestreo bilineal sin redondeo, lo que preserva la localización",
+        "RoIPool era un problema de derechos de autor",
+        "RoIPool solo funciona en CPU",
+        "RoIAlign es más rápido en GPU"
+      ],
+      "correct": 0,
+      "explanation": "El redondeo de RoIPool provoca un desalineamiento de hasta el tamaño de un stride (por ejemplo, 32 píxeles en un mapa de características con stride 32). RoIAlign muestrea en coordenadas exactas de punto flotante mediante interpolación bilineal. En el artículo original, este cambio elevó el AP de máscaras en 3-4 puntos en COCO y hoy es estándar en todo detector al que le importe la localización."
+    },
+    {
+      "stage": "pre",
+      "question": "La cabeza de máscaras de Mask R-CNN genera una máscara de 28x28 por clase y por propuesta. ¿Por qué por clase?",
+      "options": [
+        "El artículo lo exigía así",
+        "Las máscaras binarias se sobrepondrían en un solo canal",
+        "Desacoplar la predicción de la máscara de la clasificación: la cabeza de máscaras solo tiene que aprender la forma de cada clase por separado, así la decisión del clasificador no afecta a qué máscara se genera, sino únicamente a qué canal se lee en la inferencia",
+        "Porque las máscaras binarias necesitan canales por clase para la retropropagación"
+      ],
+      "correct": 2,
+      "explanation": "Generar una máscara por clase y por propuesta desacopla el aprendizaje de la forma de la máscara de la clasificación. En la inferencia solo lees el canal que coincide con la clase predicha. Este desacoplamiento multi-tarea importa porque la forma de la máscara y la probabilidad de la clase son objetivos distintos que se entrenan con gradientes diferentes."
+    },
+    {
+      "stage": "post",
+      "question": "El diccionario de predicciones de Mask R-CNN en torchvision tiene `labels` que empiezan en 1, no en 0. ¿Por qué?",
+      "options": [
+        "torchvision usa indexación basada en 1 en todas partes",
+        "La clase 0 está reservada para el fondo; las clases del usuario siempre se numeran desde 1, de modo que la cabeza del clasificador puede tratar el fondo como una clase real con sus propios logits y gradientes",
+        "Lo determinaron los datos de entrenamiento",
+        "Es un bug heredado"
+      ],
+      "correct": 1,
+      "explanation": "La mayoría de los detectores tratan el fondo como la clase 0 y las clases de primer plano explícitas como 1..C. El softmax sobre (C+1) clases permite que la red aprenda a predecir activamente 'no hay ningún objeto aquí' en lugar de simplemente mostrar baja confianza en todas las clases. Un conjunto de datos con 4 clases reales necesita num_classes = 5 al cambiar el predictor."
+    },
+    {
+      "stage": "post",
+      "question": "Estás ajustando fino Mask R-CNN en un conjunto de datos de 500 imágenes y el mAP de validación se estanca mientras la pérdida de entrenamiento sigue bajando. ¿Qué es lo primero que probarías?",
+      "options": [
+        "Añadir más épocas",
+        "Usar una tasa de aprendizaje más alta",
+        "Cambiar a una U-Net de segmentación",
+        "Congela el backbone y el FPN para que el modelo solo ajuste fino la RPN y las cabezas; 500 imágenes son muy pocas para actualizar los 23 M de parámetros del backbone sin sobreajuste"
+      ],
+      "correct": 3,
+      "explanation": "En conjuntos de datos pequeños no tienes suficiente señal para ajustar fino todos los parámetros. Congelar el backbone y el FPN preentrenados (características de ImageNet + COCO) y entrenar solo la cabeza de objetividad de la RPN y las dos cabezas de clasificación/máscara es la receta estándar y suele resolver este estancamiento en una sola ejecución de entrenamiento."
+    },
+    {
+      "stage": "post",
+      "question": "El FPN dentro de Mask R-CNN tiene cuatro niveles (P2, P3, P4, P5) con strides de 4, 8, 16 y 32. ¿Por qué no usar simplemente un nivel?",
+      "options": [
+        "Para reducir la cantidad de parámetros",
+        "Cuatro niveles es arbitrario",
+        "Los objetos en imágenes naturales abarcan un rango de escalas; enviar cada propuesta al nivel del FPN que coincida con su tamaño le da a la cabeza un mapa de características con el campo receptivo adecuado para ese objeto, lo cual es estrictamente mejor que usar siempre una sola escala",
+        "Para usar más memoria de GPU"
+      ],
+      "correct": 2,
+      "explanation": "Un objeto pequeño en un mapa de características con stride 32 ocupa una sola celda, que contiene muy poca información espacial. El FPN envía los objetos pequeños a los niveles superficiales de alta resolución (P2) y los objetos grandes a los niveles profundos de baja resolución (P5), haciendo coincidir el campo receptivo con el tamaño del objeto. Por eso todos los detectores modernos tienen una pirámide."
+    }
+  ]
+}

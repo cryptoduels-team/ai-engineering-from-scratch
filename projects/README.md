@@ -1,10 +1,10 @@
-# Projects
+# Proyectos
 
-Build useful AI engineering tools from scratch, one tested stage at a time. The catalog covers 104 projects across Python, Rust, TypeScript, and Go: 79 ready to build and 25 on the [roadmap](ROADMAP.md).
+Construye herramientas útiles de ingeniería de IA desde cero, una etapa probada a la vez. El catálogo cubre 104 proyectos en Python, Rust, TypeScript y Go: 79 listos para construir y 25 en la [hoja de ruta](ROADMAP.md).
 
-Each ready project includes a working reference implementation, a learner starter, cumulative stage tests, mechanism diagrams, explanations, and recorded run/output GIFs. Core tests use local fixtures and require no model credentials. Optional framework comparisons use real SDKs with deterministic fake models. Planned projects have proposed outcomes and learning milestones; their implementations and completion tests are still to come.
+Cada proyecto listo incluye una implementación de referencia funcional, un starter para el aprendiz, pruebas acumulativas por etapa, diagramas de mecanismo, explicaciones y GIF grabados de ejecución y salida. Las pruebas del núcleo usan fixtures locales y no requieren credenciales de modelos. Las comparaciones opcionales con frameworks usan SDK reales con modelos falsos deterministas. Los proyectos planificados tienen resultados propuestos e hitos de aprendizaje; sus implementaciones y pruebas de finalización están por venir.
 
-## Start
+## Empezar
 
 ```bash
 python3 scripts/project_test.py semantic-notes-search --list
@@ -12,30 +12,30 @@ python3 scripts/project_test.py semantic-notes-search --init my-semantic-notes-s
 python3 scripts/project_test.py semantic-notes-search --stage 1 --path my-semantic-notes-search
 ```
 
-Use Python 3.12+, Node 22.18+ for TypeScript, rustc with edition 2021, and Go 1.23+. Install only the toolchains the project's language badges require. The reference solution is an instructor artifact:
+Usa Python 3.12+, Node 22.18+ para TypeScript, rustc con la edición 2021 y Go 1.23+. Instala solo los conjuntos de herramientas que exijan las insignias de lenguaje del proyecto. La solución de referencia es un artefacto del instructor:
 
 ```bash
 python3 scripts/project_test.py research-report-agent --all --solution --strict
 python3 scripts/project_test.py --all --solution --strict --report project-results.json
 ```
 
-The site is built with `node site/build-projects.js --strict`. It bundles project lessons and recordings for static hosting, so preview branches do not depend on unpublished GitHub main files.
+El sitio se compila con `node site/build-projects.js --strict`. Agrupa las lecciones de proyecto y las grabaciones para alojamiento estático, de modo que las ramas de vista previa no dependen de archivos no publicados de main en GitHub.
 
-## Learn with an agent
+## Aprender con un agente
 
-In Claude Code, use `/build-project <id>`. In Codex or another compatible host, ask it to use the `build-project` skill for the selected project. The tutor teaches one stage at a time: predict, build, test, reflect. It keeps learning notes in your own `PROJECTS-LEARNING.md`.
+En Claude Code, usa `/build-project <id>`. En Codex u otro host compatible, pídele que use la habilidad `build-project` para el proyecto seleccionado. El tutor enseña una etapa a la vez: predecir, construir, probar, reflexionar. Guarda las notas de aprendizaje en tu propio `PROJECTS-LEARNING.md`.
 
-## Completion evidence
+## Evidencia de finalización
 
 ```bash
 python3 scripts/project_test.py semantic-notes-search --all --strict --path my-semantic-notes-search --report completion.json
 ```
 
-Import `completion.json` on the project page and enter your name to download a printable HTML certificate. Every stage must pass with nonzero tests and no skips. Reference solutions, partial runs, and outdated manifests cannot qualify. The certificate is a local, self-attested community course record, not a proctored or vendor credential. Optional SDK verification is separate from core completion.
+Importa `completion.json` en la página del proyecto y escribe tu nombre para descargar un certificado HTML imprimible. Cada etapa debe aprobarse con pruebas distintas de cero y sin omisiones. Las soluciones de referencia, las ejecuciones parciales y los manifiestos desactualizados no califican. El certificado es un registro local autoatestado de curso comunitario, no una credencial supervisada ni de proveedor. La verificación opcional con SDK es independiente de la finalización del núcleo.
 
-## Ready catalog
+## Catálogo de proyectos listos
 
-| Project | Level | Languages | Stages | Estimate |
+| Proyecto | Nivel | Lenguajes | Etapas | Estimación |
 |---|---|---|---|---|
 | [Bookmark Path Organizer](bookmark-path-organizer/) | 1 | TypeScript | 4 | ~8h |
 | [CSV Repair Workbench](csv-repair-workbench/) | 1 | Python | 4 | ~8h |
@@ -117,28 +117,28 @@ Import `completion.json` on the project page and enter your name to download a p
 | [Mini Decompiler](mini-decompiler/) | 5 | Python | 8 | ~18h |
 | [Self-Improving Skill Loop](self-improving-skill-loop/) | 5 | Python | 4 | ~8h |
 
-## Roadmap
+## Hoja de ruta
 
-The [25 planned projects](ROADMAP.md) extend all five levels with practical applications, data and multimodal workflows, developer tooling, DevOps, and agent systems. Each brief names its deliverable, prerequisites, first demo and four proposed milestones. The website marks these cards as planned; they do not count toward completed stages or certificates.
+Los [25 proyectos planificados](ROADMAP.md) amplían los cinco niveles con aplicaciones prácticas, flujos de datos y multimodalidad, herramientas para desarrolladores, DevOps y sistemas de agentes. Cada resumen nombra su entregable, prerrequisitos, primera demostración y cuatro hitos propuestos. El sitio web marca estas tarjetas como planificadas; no cuentan para etapas completadas ni certificados.
 
-## Build an application you can use
+## Construir una aplicación que puedas usar
 
-The application track includes CSV Question Workbench, Document Extraction Review Desk, Calendar Focus Planner, Feedback Theme Board, Inbox Triage Desk, Source-Grounded Study Coach, Visual Evidence Library and Web Change Brief. Each accepts your own input and exports a reviewable artifact such as HTML, JSON, iCalendar or unsent email drafts.
+La ruta de aplicaciones incluye CSV Question Workbench, Document Extraction Review Desk, Calendar Focus Planner, Feedback Theme Board, Inbox Triage Desk, Source-Grounded Study Coach, Visual Evidence Library y Web Change Brief. Cada una acepta tu propia entrada y exporta un artefacto revisable como HTML, JSON, iCalendar o borradores de correo no enviados.
 
-Start with the stated prerequisites, run a fixture, change one input and predict the result. Then implement the stages in your own workspace. Editable mechanism figures show intermediate values; passing tests and explicit limits make the artifact easier for another developer to integrate. Popularity is an outcome to measure after release, not a guarantee attached to a lesson.
+Empieza con los prerrequisitos indicados, ejecuta un fixture, cambia una entrada y predice el resultado. Luego implementa las etapas en tu propio espacio de trabajo. Las figuras de mecanismo editables muestran valores intermedios; las pruebas aprobadas y los límites explícitos hacen que el artefacto sea más fácil de integrar para otro desarrollador. La popularidad es un resultado que se mide después del lanzamiento, no una garantía asociada a una lección.
 
-## Framework comparisons
+## Comparaciones con frameworks
 
-Document QA uses LangChain for splitters and model interfaces. Support routing uses Google ADK for real specialist handoffs. The cloud inspection project uses AWS Strands with a local model and keeps cloud calls opt-in. Typed workflows compare the hand-built executor with Mastra. Framework use is limited to those concrete jobs; standard-library implementations remain visible.
+Document QA usa LangChain para divisores e interfaces de modelo. El enrutamiento de soporte usa Google ADK para transferencias reales entre especialistas. El proyecto de inspección en la nube usa AWS Strands con un modelo local y mantiene las llamadas a la nube como opción explícita. Los flujos tipados comparan el ejecutor construido a mano con Mastra. El uso de frameworks se limita a esos trabajos concretos; las implementaciones con biblioteca estándar siguen siendo visibles.
 
-All four framework projects document their dependency setup and use `--optional --strict`. Missing modules produce a skip with an install hint; strict mode fails. Tests using fake models verify SDK integration, not live provider behavior.
+Los cuatro proyectos con frameworks documentan su configuración de dependencias y usan `--optional --strict`. Los módulos ausentes producen una omisión con sugerencia de instalación; el modo estricto falla. Las pruebas con modelos falsos verifican la integración con el SDK, no el comportamiento de un proveedor en vivo.
 
-## Scope and evidence
+## Alcance y evidencia
 
-The [local validation report](VALIDATION.md) records the 26 roadmap implementations, two additional projects, manual scenarios and verification boundaries.
+El [informe de validación local](VALIDATION.md) registra las 26 implementaciones de la hoja de ruta, dos proyectos adicionales, escenarios manuales y límites de verificación.
 
-Published fixtures are reviewable, not secret. Evaluation scores describe those fixtures and do not establish production performance. The sandbox project plans policies; it does not provide OS isolation. Desktop control verifies its fixture backend and keeps native access explicit. The browser project includes a real browser adapter in addition to deterministic fixtures. Voice processing includes real PCM segmentation and a multipart HTTP recognition adapter; the offline spoken fixture uses an explicitly supplied reference transcript.
+Los fixtures publicados son revisables, no secretos. Las puntuaciones de evaluación describen esos fixtures y no establecen rendimiento en producción. El proyecto de sandbox planifica políticas; no ofrece aislamiento del sistema operativo. El control de escritorio verifica su backend de fixtures y mantiene explícito el acceso nativo. El proyecto de navegador incluye un adaptador de navegador real además de fixtures deterministas. El procesamiento de voz incluye segmentación PCM real y un adaptador de reconocimiento HTTP multipart; el fixture hablado offline usa una transcripción de referencia suministrada explícitamente.
 
-## Contribute
+## Contribuir
 
-Read [AUTHORING.md](AUTHORING.md) and [SUBMITTING.md](SUBMITTING.md). Copy [_template/](_template/), write an original useful artifact, and add stages that test learner code.
+Lee [AUTHORING.md](AUTHORING.md) y [SUBMITTING.md](SUBMITTING.md). Copia [_template/](_template/), escribe un artefacto útil original y agrega etapas que prueben el código del aprendiz.

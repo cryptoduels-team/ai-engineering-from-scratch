@@ -1,61 +1,61 @@
-# Rank prefix and next-word candidates
+# Ordena candidatos por prefijo y palabra siguiente
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 2 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** TypeScript básico, objetos JSON, arreglos y ejecutar Node 22.18 o posterior. Completa primero las etapas anteriores.
 
-## What you build
+## Qué construyes
 
-Rank candidates by the longest observed history and show the underlying count.
+Ordena candidatos por el historial observado más largo y muestra el conteo subyacente.
 
-## Public contract
+## Contrato público
 
 ```typescript
 suggest(model: Model, prefix: string, history?: string[], limit?: number): Suggestion[]
 ```
 
-Normalize the prefix; filter words by startsWith. For each word use the longest matching suffix history (2 then 1), otherwise its unigram count. Sort by order descending, count descending, then lexical word. Return `{word,score,order,count,sources}`; score is order * 1000000 + count for display, sorting uses separate order/count. limit defaults to 5 and must be an integer 0..50.
+Normaliza el prefijo; filtra palabras con `startsWith`. Para cada palabra usa el sufijo de historial coincidente más largo (2 y luego 1); si no hay, su conteo de unigrama. Ordena por `order` descendente, `count` descendente y luego palabra léxica. Devuelve `{word,score,order,count,sources}`; `score` es `order * 1000000 + count` para mostrar, y el ordenamiento usa `order`/`count` por separado. `limit` vale 5 por defecto y debe ser un entero 0..50.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Cambia `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-For prefix `s` after history `["garden","club"]`, shares with order 2/count 1 precedes seed with order 0/count 20. A low raw count can still be stronger conditional evidence.
+Para el prefijo `s` después del historial `["garden","club"]`, `shares` con `order` 2 y `count` 1 precede a `seed` con `order` 0 y `count` 20. Un conteo crudo bajo puede seguir siendo evidencia condicional más fuerte.
 
 ```figure
 pj-vocabulary-autocomplete-pad-2
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py vocabulary-autocomplete-pad --init my-vocabulary-autocomplete-pad
 python3 scripts/project_test.py vocabulary-autocomplete-pad --stage 2 --path my-vocabulary-autocomplete-pad --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Unseen history backs off. A prefix with no candidates returns []; no remote completion is fabricated.
+Un historial no visto retrocede de nivel. Un prefijo sin candidatos devuelve `[]`; no se fabrica ninguna compleción remota.
 
-## Use your result
+## Usa tu resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-vocabulary-autocomplete-pad
 node cli.ts sample.json output
 ```
 
-A local autocomplete writing page and vocabulary-model.json. Open `output/report.html` and inspect the machine-readable companion files.
+Una página local de escritura con autocompletado y `vocabulary-model.json`. Abre `output/report.html` e inspecciona los archivos acompañantes legibles por máquina.
 
-## Extend it
+## Extiéndelo
 
-Add smoothing while preserving raw evidence counts.
+Agrega suavizado conservando los conteos crudos de evidencia.
 
-Scope: This is a transparent count-based local language model, not a hosted LLM. It suggests a single next token with up to two tokens of context. The browser editor operates at the end of input. No provider adapter is implied.
+Alcance: este es un modelo de lenguaje local transparente basado en conteos, no un LLM alojado. Sugiere un único token siguiente con hasta dos tokens de contexto. El editor del navegador opera al final de la entrada. No se implica ningún adaptador de proveedor.

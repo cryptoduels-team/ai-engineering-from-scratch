@@ -1,42 +1,42 @@
-# Load named configuration layers
+# Carga capas de configuración con nombre
 
-> Reject ambiguous configuration before comparing environments.
+> Rechaza la configuración ambigua antes de comparar entornos.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 1 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 1 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Build `Load` for a one-MiB JSON object containing ordered `layers`, required `observed`, and optional `sensitive` exact key names. Layer names must be unique. This tool uses flat, scalar keys; flatten nested configurations explicitly before use.
+Implementa `Load` para un objeto JSON de hasta un MiB con `layers` ordenadas, `observed` obligatorio y nombres exactos de clave `sensitive` opcionales. Los nombres de capa deben ser únicos. Esta herramienta usa claves planas y escalares; aplana explícitamente las configuraciones anidadas antes de usarla.
 
-## Worked example
+## Ejemplo resuelto
 
-The fixture declares timeout 30 in defaults.json, then timeout 5 in env:TIMEOUT. Both values survive input parsing. A nested timeout object is rejected because this contract does not imply a deep-merge policy.
+El fixture declara timeout 30 en defaults.json y luego timeout 5 en env:TIMEOUT. Ambos valores sobreviven al análisis de la entrada. Un objeto timeout anidado se rechaza porque este contrato no implica una política de fusión profunda.
 
 ```figure
 pj-configuration-drift-explainer-1
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Load(data []byte) (Input, error)` returns typed `Layer{Name, Values}` records. Reject unknown top-level/layer fields, trailing JSON, null maps, duplicate names and blank keys. Scalars may be null, string, boolean or number.
+`Load(data []byte) (Input, error)` devuelve registros tipados `Layer{Name, Values}`. Rechaza campos desconocidos en el nivel superior y en cada capa, JSON sobrante, mapas nulos, nombres duplicados y claves en blanco. Los escalares pueden ser null, cadena, booleano o número.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py configuration-drift-explainer --init /tmp/configuration-drift-explainer-work
 python3 scripts/project_test.py configuration-drift-explainer --stage 1 --path /tmp/configuration-drift-explainer-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de los esqueletos posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo. Ejecuta el comando del README con tu propia entrada después de superar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Add a separate JSON-flattening adapter and specify whether arrays should be atomic values.
+Añade un adaptador separado para aplanar JSON y especifica si los arreglos deben ser valores atómicos.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Go standard library](https://pkg.go.dev/std) y [Node standard library](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

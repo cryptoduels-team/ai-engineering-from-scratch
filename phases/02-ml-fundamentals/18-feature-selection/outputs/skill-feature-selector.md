@@ -1,79 +1,79 @@
 ---
 name: skill-feature-selector
-description: Quick reference decision tree for choosing the right feature selection method
+description: Árbol de decisión de referencia rápida para elegir el método de selección de características adecuado
 version: 1.0.0
 phase: 2
 lesson: 18
 tags: [feature-selection, mutual-information, rfe, lasso, tree-importance]
 ---
 
-# Feature Selection Strategy
+# Estrategia de selección de características
 
-A quick reference for picking and applying the right feature selection method.
+Una referencia rápida para elegir y aplicar el método de selección de características adecuado.
 
-## Step 1: Start with cleanup
+## Paso 1: Empieza con la limpieza
 
-Before applying any method, remove obviously useless features:
+Antes de aplicar cualquier método, elimina las características obviamente inútiles:
 
-- **Constant features**: variance = 0. Remove them.
-- **Near-constant features**: variance < 0.01 (or your threshold). Remove them.
-- **Duplicate features**: identical columns. Keep one, drop the rest.
-- **ID columns**: unique per row, carry no generalizable information. Remove them.
+- **Características constantes**: varianza = 0. Elimínalas.
+- **Características casi constantes**: varianza < 0.01 (o tu umbral). Elimínalas.
+- **Características duplicadas**: columnas idénticas. Conserva una, descarta el resto.
+- **Columnas de ID**: únicas por fila, no aportan información generalizable. Elimínalas.
 
-This takes seconds and can eliminate 10-30% of features in messy real-world datasets.
+Esto lleva segundos y puede eliminar el 10-30% de las características en conjuntos de datos reales desordenados.
 
-## Step 2: Choose a method based on your situation
+## Paso 2: Elige un método según tu situación
 
-### Quick Decision Tree
+### Árbol de decisión rápido
 
-1. **< 50 features?** Start with mutual information ranking. Keep top K.
-2. **50 - 500 features?** Use variance threshold first, then L1 (Lasso) if using a linear model, or tree importance if using trees.
-3. **> 500 features?** Chain methods: variance threshold -> mutual information filter (top 50%) -> RFE on survivors.
-4. **Need interpretability?** L1 regularization gives you exact zero/nonzero. Tree importance gives ranked scores.
-5. **Need to capture nonlinear relationships?** Mutual information or tree-based importance. Avoid L1 (linear only).
-6. **Need feature interactions?** RFE or tree-based importance. Filter methods miss interactions.
+1. **¿Menos de 50 características?** Empieza con la ordenación por información mutua. Conserva las K mejores.
+2. **¿De 50 a 500 características?** Usa primero el umbral de varianza y después L1 (Lasso) si usas un modelo lineal, o la importancia de árboles si usas árboles.
+3. **¿Más de 500 características?** Encadena métodos: umbral de varianza -> filtro de información mutua (50% superior) -> RFE sobre las supervivientes.
+4. **¿Necesitas interpretabilidad?** La regularización L1 te da exactamente cero/no cero. La importancia de árboles te da puntuaciones ordenadas.
+5. **¿Necesitas capturar relaciones no lineales?** Información mutua o importancia basada en árboles. Evita L1 (solo lineal).
+6. **¿Necesitas interacciones entre características?** RFE o importancia basada en árboles. Los métodos de filtro se pierden las interacciones.
 
-### Method Reference
+### Referencia de métodos
 
-| Method | When to Use | When to Avoid |
+| Método | Cuándo usarlo | Cuándo evitarlo |
 |--------|------------|---------------|
-| Variance threshold | Always, as a first step | Never skip this |
-| Mutual information | Quick ranking, nonlinear relationships | When you need feature interaction detection |
-| RFE | Thorough selection, moderate feature count | Very expensive models, > 1000 features |
-| L1 / Lasso | Linear models, fast embedded selection | Nonlinear problems, highly correlated features |
-| Tree importance | Nonlinear relationships, feature interactions | Biased by high-cardinality features |
-| Permutation importance | Model-agnostic validation, final check | Too slow for initial screening |
+| Umbral de varianza | Siempre, como primer paso | Nunca lo omitas |
+| Información mutua | Ordenación rápida, relaciones no lineales | Cuando necesitas detección de interacciones |
+| RFE | Selección exhaustiva, número moderado de características | Modelos muy costosos, > 1000 características |
+| L1 / Lasso | Modelos lineales, selección embebida rápida | Problemas no lineales, características muy correlacionadas |
+| Importancia de árboles | Relaciones no lineales, interacciones entre características | Sesgada por características de alta cardinalidad |
+| Importancia por permutación | Validación independiente del modelo, comprobación final | Demasiado lenta para un cribado inicial |
 
-## Step 3: Validate your selection
+## Paso 3: Valida tu selección
 
-- Compare model performance with selected features vs all features
-- Use cross-validation, not a single train/test split
-- If performance drops by more than 1-2%, you may have removed useful features
-- If performance improves, you successfully removed noise
+- Compara el rendimiento del modelo con las características seleccionadas frente a todas
+- Usa validación cruzada, no una única división entrenamiento/prueba
+- Si el rendimiento cae más de un 1-2%, puede que hayas eliminado características útiles
+- Si el rendimiento mejora, eliminaste ruido con éxito
 
-## Step 4: Handle common pitfalls
+## Paso 4: Gestiona las trampas comunes
 
-### Correlated features
-- L1 arbitrarily picks one from a correlated group and zeros the others
-- Compute the correlation matrix first and decide which correlated features to keep
-- Tree importance spreads importance across correlated features
+### Características correlacionadas
+- L1 elige una de un grupo correlacionado de forma arbitraria y pone las demás a cero
+- Calcula primero la matriz de correlación y decide qué características correlacionadas conservar
+- La importancia de árboles reparte la importancia entre las características correlacionadas
 
-### Data leakage
-- Fit feature selection on training data only
-- Apply the same selection to test data
-- In cross-validation, feature selection must happen inside each fold
+### Fuga de datos
+- Ajusta la selección de características solo con los datos de entrenamiento
+- Aplica la misma selección a los datos de prueba
+- En validación cruzada, la selección de características debe ocurrir dentro de cada fold
 
-### Overfitting to feature selection
-- RFE with too many iterations can overfit to the training set
-- Validate on held-out data, not the data used for selection
-- Use stability selection (repeat on subsamples) for more robust results
+### Sobreajuste a la selección de características
+- RFE con demasiadas iteraciones puede sobreajustar al conjunto de entrenamiento
+- Valida con datos reservados, no con los usados para seleccionar
+- Usa selección por estabilidad (repite en submuestras) para resultados más robustos
 
-## Step 5: Production checklist
+## Paso 5: Lista de comprobación para producción
 
-- [ ] Variance threshold applied as first filter
-- [ ] Feature selection fitted on training data only
-- [ ] Selected features documented (names, method used, scores)
-- [ ] Performance compared: selected features vs all features
-- [ ] Cross-validated, not single-split evaluation
-- [ ] Feature selection integrated into the training pipeline (not done manually)
-- [ ] Monitoring in place for feature drift (selected features may become stale)
+- [ ] Umbral de varianza aplicado como primer filtro
+- [ ] Selección de características ajustada solo con datos de entrenamiento
+- [ ] Características seleccionadas documentadas (nombres, método usado, puntuaciones)
+- [ ] Rendimiento comparado: características seleccionadas frente a todas
+- [ ] Evaluado con validación cruzada, no con una única división
+- [ ] Selección de características integrada en el pipeline de entrenamiento (no hecha a mano)
+- [ ] Monitorización en marcha para la deriva de características (las seleccionadas pueden quedar obsoletas)

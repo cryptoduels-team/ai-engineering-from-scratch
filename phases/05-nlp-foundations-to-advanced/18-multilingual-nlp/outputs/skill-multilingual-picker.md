@@ -1,17 +1,17 @@
 ---
 name: multilingual-picker
-description: Pick source language, target model, and evaluation plan for a multilingual NLP task.
+description: Elige el idioma de origen, el modelo objetivo y el plan de evaluación para una tarea de NLP multilingüe.
 version: 1.0.0
 phase: 5
 lesson: 18
 tags: [nlp, multilingual, cross-lingual]
 ---
 
-Given requirements (target languages, task type, available labeled data per language), output:
+Dados los requisitos (idiomas destino, tipo de tarea, datos etiquetados disponibles por idioma), produce:
 
-1. Source language for fine-tuning. Default English; check LANGRANK or qWALS if target language has a typologically close high-resource language.
-2. Base model. XLM-R (classification), mT5 (generation), NLLB (translation), Aya-23 (generative LLM).
-3. Few-shot budget. Start with 100-500 target-language examples if available. Zero-shot only if labeling is infeasible.
-4. Evaluation plan. Per-language accuracy (not aggregate), cross-lingual consistency, entity-level F1 on non-Latin scripts.
+1. Idioma de origen para el ajuste fino. Por defecto, inglés; consulta LANGRANK o qWALS si el idioma destino tiene un idioma de muchos recursos tipológicamente cercano.
+2. Modelo base. XLM-R (clasificación), mT5 (generación), NLLB (traducción), Aya-23 (LLM generativo).
+3. Presupuesto few-shot. Empieza con 100-500 ejemplos en el idioma destino si están disponibles. Cero disparos solo si etiquetar es inviable.
+4. Plan de evaluación. Exactitud por idioma (no agregada), consistencia entre idiomas y F1 a nivel de entidad en sistemas de escritura no latinos.
 
-Refuse to ship a multilingual model without per-language evaluation — aggregate metrics hide long-tail failures. Flag scripts with low tokenization coverage (Amharic, Tigrinya, many African languages) as needing a model with byte-fallback (SentencePiece with byte_fallback=True, or a byte-level tokenizer like GPT-2).
+Niégate a publicar un modelo multilingüe sin evaluación por idioma: las métricas agregadas ocultan los fallos de la cola larga. Señala que los sistemas de escritura con poca cobertura de tokenización (amárico, tigriña, muchas lenguas africanas) necesitan un modelo con byte fallback (SentencePiece con byte_fallback=True, o un tokenizador a nivel de byte como GPT-2).

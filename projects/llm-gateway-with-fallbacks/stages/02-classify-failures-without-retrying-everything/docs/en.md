@@ -1,50 +1,50 @@
-# Classify failures without retrying everything
+# Clasifica fallos sin reintentar todo
 
-> Separate a repairable outage from a broken request.
+> Separa una caída reparable de una solicitud rota.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 2 of 4
-**Prerequisites:** Stage 1 and HTTP status-code classes.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 2 de 4
+**Requisitos previos:** etapa 1 y clases de códigos de estado HTTP.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Implement `ClassifyStatus(status)` with three outcomes. A 2xx response succeeds; 429 and 5xx permit fallback; all other valid codes are terminal. Integers outside 100 through 599 are invalid.
+Implementa `ClassifyStatus(status)` con tres resultados. Una respuesta 2xx tiene éxito; 429 y 5xx permiten fallback; todos los demás códigos válidos son terminales. Los enteros fuera de 100 a 599 son inválidos.
 
-A 401 usually means the configured credential needs repair. Sending the same request to several providers can hide that mistake, so this project stops. A 503 indicates that a provider cannot serve the request right now, so another configured provider may help.
+Un 401 suele significar que la credencial configurada necesita reparación. Enviar la misma solicitud a varios proveedores puede ocultar ese error, así que este proyecto se detiene. Un 503 indica que un proveedor no puede atender la solicitud en este momento, por lo que otro proveedor configurado puede ayudar.
 
-## Worked example
+## Ejemplo resuelto
 
-Follow statuses `[503, 200]`: classify the first as `retry`, then the second as `success`. Follow `[401, 200]`: the 401 is `terminal` and the second provider is never contacted. A 307 is also terminal because the request layer refuses redirects.
+Sigue los estados `[503, 200]`: clasifica el primero como `retry` y luego el segundo como `success`. Sigue `[401, 200]`: el 401 es `terminal` y nunca se contacta al segundo proveedor. Un 307 también es terminal porque la capa de solicitudes rechaza las redirecciones.
 
-This routing policy visits each provider at most once. It does not sleep for `Retry-After`, retry the same endpoint, or promise that a timed-out generation was never billed.
+Esta política de enrutamiento visita cada proveedor como máximo una vez. No duerme por `Retry-After`, no reintenta el mismo endpoint ni promete que una generación que agotó el tiempo no se haya facturado.
 
 ```figure
 pj-llm-gateway-with-fallbacks-2
 ```
 
-## Implement the contract
+## Implementa el contrato
 
 ```go
 func ClassifyStatus(status int) (string, error)
 ```
 
-Validate the numeric range first, then test success, then the two retry conditions. Do not use `status >= 400` as the retry rule: it would include malformed requests and authentication failures.
+Valida primero el rango numérico, luego comprueba el éxito y después las dos condiciones de reintento. No uses `status >= 400` como regla de reintento: incluiría solicitudes mal formadas y fallos de autenticación.
 
-## Run your work
+## Ejecuta tu implementación
 
-From the repository root, initialize once; the grader preserves existing workspace files:
+Desde la raíz del repositorio, inicializa una vez; el evaluador preserva los archivos existentes del espacio de trabajo:
 
 ```bash
 python3 scripts/project_test.py llm-gateway-with-fallbacks --init /tmp/llm-gateway-with-fallbacks-work
 python3 scripts/project_test.py llm-gateway-with-fallbacks --stage 2 --path /tmp/llm-gateway-with-fallbacks-work --strict
 ```
 
-Your implementation belongs in `stage2.go` in that workspace. Provided adapters call those learner functions; they do not import the reference solution. Stage tests include cases separate from the Orchard demonstration.
+Tu implementación va en `stage2.go` de ese espacio de trabajo. Los adaptadores provistos llaman a esas funciones del aprendiz; no importan la solución de referencia. Las pruebas de etapa incluyen casos separados de la demostración de Orchard.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Predict the outcomes for 204, 301, 408, 429, 500 and 600. In this policy, 408 is terminal. If you choose to retry it in a future extension, write the new contract and side-effect assumptions before changing the implementation.
+Predice los resultados para 204, 301, 408, 429, 500 y 600. En esta política, 408 es terminal. Si decides reintentarlo en una extensión futura, escribe el nuevo contrato y las suposiciones de efectos secundarios antes de cambiar la implementación.
 
-[Go standard-library reference](https://pkg.go.dev/context). The runnable core uses only Go's standard library. External model calls are optional and do not run during ordinary grading.
+[Referencia de la biblioteca estándar de Go](https://pkg.go.dev/context). El núcleo ejecutable usa solo la biblioteca estándar de Go. Las llamadas a modelos externos son opcionales y no se ejecutan durante la evaluación ordinaria.

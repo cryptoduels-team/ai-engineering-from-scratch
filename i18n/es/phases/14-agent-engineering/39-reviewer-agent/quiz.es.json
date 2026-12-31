@@ -1,0 +1,90 @@
+{
+  "lesson": "39-reviewer-agent",
+  "title": "Agente revisor: separar el constructor del calificador",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el constructor no puede calificar su propio trabajo de forma confiable?",
+      "options": [
+        "Se queda sin tokens",
+        "El modelo rechaza la autoevaluación",
+        "La aceptación es necesaria pero no suficiente; la adecuación al problema, la disciplina de alcance, los supuestos documentados y la preparación para la entrega requieren un rol diferente con entradas diferentes",
+        "Se pierde la autenticación"
+      ],
+      "correct": 2,
+      "explanation": "La brecha entre el constructor y el revisor es donde vive la confiabilidad; la aceptación solo demuestra una versión más débil."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál NO es una de las cinco dimensiones de la rúbrica?",
+      "options": [
+        "Latencia de inferencia",
+        "Adecuación al problema",
+        "Disciplina de alcance",
+        "Calidad de la verificación"
+      ],
+      "correct": 0,
+      "explanation": "Las cinco son adecuación al problema, disciplina de alcance, supuestos, calidad de la verificación y preparación para la entrega."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué requiere la separación de roles?",
+      "options": [
+        "Un prompt de sistema diferente y entradas diferentes; el mismo modelo puede asumir ambos roles si cambia la postura y el revisor no tiene acceso de escritura al diff",
+        "Un modelo diferente",
+        "Una cuenta nueva",
+        "Hardware físico diferente"
+      ],
+      "correct": 0,
+      "explanation": "La disciplina está en la postura y las entradas, no en la identidad del modelo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo es la arquitectura de revisión de Cloudflare en 2026?",
+      "options": [
+        "Dos revisores en round-robin",
+        "Hasta siete revisores especialistas en paralelo bajo un Coordinador de Revisión que elimina hallazgos duplicados; el modelo de nivel más alto solo para el coordinador y niveles más económicos para los especialistas",
+        "Un solo revisor grande",
+        "Un único LLM secuencial"
+      ],
+      "correct": 1,
+      "explanation": "Cloudflare ejecutó 131,246 ejecuciones de revisión en 30 días usando la arquitectura de especialistas + coordinador."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estas NO es uno de los cuatro sesgos del juez LLM que enumera la lección?",
+      "options": [
+        "Localidad vectorial",
+        "Sesgo de verbosidad (las salidas más largas obtienen mejor puntuación)",
+        "Autopreferencia (misma familia de modelos)",
+        "Sesgo de posición (inconsistencia en el orden A,B frente a B,A)"
+      ],
+      "correct": 0,
+      "explanation": "Los cuatro son posición, verbosidad, autopreferencia y autoridad; la localidad vectorial no es uno de ellos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es un conjunto de calibración?",
+      "options": [
+        "Un nuevo corpus de entrenamiento",
+        "10-20 cierres de tareas históricas con veredictos correctos conocidos; vuelve a ejecutarlo con cada cambio de prompt; si la coincidencia con el revisor baja del 80%, corrige la rúbrica antes de lanzarlo",
+        "Un fixture de prueba A/B",
+        "Un índice vectorial"
+      ],
+      "correct": 1,
+      "explanation": "Los conjuntos de calibración mantienen al revisor honesto; si la coincidencia se desvía, corriges la rúbrica, no los datos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Dónde se integra el informe del revisor con el resto del entorno de trabajo?",
+      "options": [
+        "Sustituye a la verificación",
+        "Solo va al responsable",
+        "Se incluye en el paquete de traspaso (Lección 40); la revisión humana empieza a partir del informe, no desde una página en blanco",
+        "Anula la puerta de control"
+      ],
+      "correct": 2,
+      "explanation": "El informe de revisión alimenta el traspaso para que la siguiente sesión y el revisor humano empiecen a partir de un veredicto escrito."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "lesson": "08-inference-metrics-goodput",
-  "title": "Inference Metrics — TTFT, TPOT, ITL, Goodput, P99",
+  "title": "Métricas de inferencia — TTFT, TPOT, ITL, goodput, P99",
   "questions": [
     {
       "stage": "pre",
@@ -8,7 +8,7 @@
       "options": [
         "E/S de disco para los pesos",
         "Tiempo en cola, tiempo de solicitud de red y tiempo de prefill",
-        "Sobrecarga del GIL del tokenizer",
+        "Sobrecarga del GIL del tokenizador",
         "Tiempo de forward solo de decode"
       ],
       "correct": 1,

@@ -1,77 +1,77 @@
 ---
 name: skill-clustering-guide
-description: Choose the right clustering algorithm based on data shape, noise, and constraints
+description: Elige el algoritmo de agrupamiento adecuado según la forma de los datos, el ruido y las restricciones
 version: 1.0.0
 phase: 2
 lesson: 7
 tags: [clustering, k-means, dbscan, hierarchical, gmm, unsupervised]
 ---
 
-# Clustering Algorithm Selection Guide
+# Guía de selección de algoritmos de agrupamiento
 
-Clustering has no single best algorithm. The right choice depends on cluster shape, whether you know the number of clusters, how much noise is in the data, and how large the dataset is.
+El agrupamiento no tiene un único mejor algoritmo. La elección adecuada depende de la forma de los agrupamientos, de si conoces su número, de cuánto ruido contiene el conjunto de datos y de su tamaño.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. Do you know the number of clusters?
-   - Yes: K-Means or GMM
-   - No: DBSCAN (finds clusters automatically), or hierarchical (cut the dendrogram at different levels)
+1. ¿Conoces el número de agrupamientos?
+   - Sí: K-Means o GMM
+   - No: DBSCAN (encuentra los agrupamientos automáticamente) o jerárquico (corta el dendrograma a distintos niveles)
 
-2. What shape are the clusters?
-   - Roughly spherical (blob-like): K-Means
-   - Elliptical with different sizes: GMM
-   - Arbitrary shapes (crescents, rings, chains): DBSCAN
-   - Nested or hierarchical: hierarchical clustering
+2. ¿Qué forma tienen los agrupamientos?
+   - Aproximadamente esféricos (tipo nube): K-Means
+   - Elípticos con tamaños distintos: GMM
+   - Formas arbitrarias (medias lunas, anillos, cadenas): DBSCAN
+   - Anidados o jerárquicos: agrupamiento jerárquico
 
-3. Does the data contain noise or outliers?
-   - Yes: DBSCAN (labels noise points explicitly) or GMM (low-probability points are outliers)
-   - No: K-Means is fine
+3. ¿Contienen los datos ruido o valores atípicos?
+   - Sí: DBSCAN (etiqueta explícitamente los puntos de ruido) o GMM (los puntos de baja probabilidad son atípicos)
+   - No: K-Means está bien
 
-4. Do you need soft assignments (probabilities)?
-   - Yes: GMM gives P(cluster | data point) for each cluster
-   - No: K-Means or DBSCAN give hard assignments
+4. ¿Necesitas asignaciones blandas (probabilidades)?
+   - Sí: GMM da P(agrupamiento | punto) para cada agrupamiento
+   - No: K-Means o DBSCAN dan asignaciones duras
 
-5. How large is the dataset?
-   - Under 10,000: any algorithm works
-   - 10,000 to 1,000,000: K-Means (fast), Mini-Batch K-Means (faster)
-   - Over 1,000,000: Mini-Batch K-Means or BIRCH. Hierarchical is too slow.
+5. ¿Cuán grande es el conjunto de datos?
+   - Menos de 10.000: cualquier algoritmo funciona
+   - De 10.000 a 1.000.000: K-Means (rápido), Mini-Batch K-Means (más rápido)
+   - Más de 1.000.000: Mini-Batch K-Means o BIRCH. El jerárquico es demasiado lento.
 
-## When to use each approach
+## Cuándo usar cada enfoque
 
-**K-Means**: the default starting point. Fast (O(n * k * iterations)), simple, and good enough for many problems. Use the elbow method or silhouette score to pick K. Limitations: assumes spherical clusters, sensitive to initialization (use K-Means++ or run multiple times), cannot handle varying cluster sizes well.
+**K-Means**: el punto de partida por defecto. Rápido (O(n * k * iterations)), simple y suficiente para muchos problemas. Usa el método del codo o la puntuación de silueta para elegir K. Limitaciones: supone agrupamientos esféricos, es sensible a la inicialización (usa K-Means++ o ejecútalo varias veces) y no maneja bien tamaños de agrupamiento distintos.
 
-**DBSCAN**: best for discovering clusters of arbitrary shape and automatically detecting outliers. Two parameters: eps (neighborhood radius) and min_samples (minimum density). Does not require specifying K. Limitations: struggles when clusters have very different densities, and tuning eps can be tricky. Use a k-distance plot to estimate eps: compute the distance to each point's k-th nearest neighbor, sort, and look for an elbow.
+**DBSCAN**: el mejor para descubrir agrupamientos de forma arbitraria y detectar valores atípicos automáticamente. Dos parámetros: eps (radio del vecindario) y min_samples (densidad mínima). No requiere especificar K. Limitaciones: le cuesta cuando los agrupamientos tienen densidades muy distintas, y ajustar eps puede ser complicado. Usa un gráfico k-distancia para estimar eps: calcula la distancia de cada punto a su k-ésimo vecino más cercano, ordena y busca un codo.
 
-**Hierarchical (Agglomerative)**: builds a tree of merges. Useful when you want to explore cluster structure at multiple granularities (cut the dendrogram at different heights). Ward's linkage works best for compact clusters. Single linkage finds elongated clusters but is sensitive to noise. Limitations: O(n^2) memory and O(n^3) time, so impractical for large datasets.
+**Jerárquico (aglomerativo)**: construye un árbol de fusiones. Útil cuando quieres explorar la estructura de agrupamientos a múltiples granularidades (corta el dendrograma a distintas alturas). La vinculación de Ward funciona mejor para agrupamientos compactos. La vinculación simple encuentra agrupamientos alargados pero es sensible al ruido. Limitaciones: O(n^2) de memoria y O(n^3) de tiempo, así que no es práctico para conjuntos de datos grandes.
 
-**GMM (Gaussian Mixture Models)**: soft clustering with probabilistic assignments. Models each cluster as a Gaussian distribution with its own mean and covariance. Better than K-Means when clusters are elliptical or overlapping. Use BIC (Bayesian Information Criterion) to select the number of components. Limitations: assumes Gaussian distributions, can fail on non-convex shapes, sensitive to initialization.
+**GMM (modelos de mezcla gaussiana)**: agrupamiento blando con asignaciones probabilísticas. Modela cada agrupamiento como una distribución gaussiana con su propia media y covarianza. Mejor que K-Means cuando los agrupamientos son elípticos o se solapan. Usa BIC (criterio de información bayesiano) para seleccionar el número de componentes. Limitaciones: supone distribuciones gaussianas, puede fallar con formas no convexas y es sensible a la inicialización.
 
-## Evaluating cluster quality (no labels)
+## Evaluación de la calidad del agrupamiento (sin etiquetas)
 
-| Metric | What it measures | Range | Use when |
+| Métrica | Qué mide | Rango | Cuándo usarla |
 |--------|-----------------|-------|----------|
-| Silhouette score | Cohesion vs separation | -1 to 1 (higher is better) | Comparing K values or algorithms |
-| Inertia (within-cluster SS) | Tightness of clusters | 0 to inf (lower is better) | Elbow method for K-Means |
-| BIC / AIC | Model fit with complexity penalty | Lower is better | Choosing number of GMM components |
-| Calinski-Harabasz index | Ratio of between to within variance | Higher is better | Quick comparison |
-| Davies-Bouldin index | Average similarity between clusters | Lower is better | Penalizes overlapping clusters |
+| Puntuación de silueta | Cohesión frente a separación | -1 a 1 (más alto es mejor) | Comparar valores de K o algoritmos |
+| Inercia (SS intra-agrupamiento) | Compacidad de los agrupamientos | 0 a inf (más bajo es mejor) | Método del codo para K-Means |
+| BIC / AIC | Ajuste del modelo con penalización por complejidad | Más bajo es mejor | Elegir el número de componentes GMM |
+| Índice Calinski-Harabasz | Cociente entre varianza entre e intra | Más alto es mejor | Comparación rápida |
+| Índice Davies-Bouldin | Similitud media entre agrupamientos | Más bajo es mejor | Penaliza agrupamientos solapados |
 
-## Common mistakes
+## Errores comunes
 
-- Running K-Means without scaling features (features on larger scales dominate the distance calculation)
-- Picking K by eyeballing data in 2D when the actual data is high-dimensional (use silhouette scores)
-- Using K-Means on non-spherical clusters (crescent or ring-shaped data needs DBSCAN)
-- Setting DBSCAN eps too large (everything in one cluster) or too small (everything is noise)
-- Treating cluster labels as ground truth (clustering is exploratory; validate with domain knowledge)
-- Running hierarchical clustering on datasets with more than 20,000 points (memory and time explode)
+- Ejecutar K-Means sin escalar las características (las características en escalas mayores dominan el cálculo de distancia)
+- Elegir K mirando los datos en 2D cuando los datos reales son de alta dimensión (usa puntuaciones de silueta)
+- Usar K-Means con agrupamientos no esféricos (los datos en media luna o en anillo necesitan DBSCAN)
+- Fijar el eps de DBSCAN demasiado grande (todo en un agrupamiento) o demasiado pequeño (todo es ruido)
+- Tratar las etiquetas de agrupamiento como verdad de referencia (el agrupamiento es exploratorio; valídalo con conocimiento del dominio)
+- Ejecutar agrupamiento jerárquico en conjuntos de datos con más de 20.000 puntos (memoria y tiempo se disparan)
 
-## Quick reference
+## Referencia rápida
 
-| Algorithm | Cluster shape | Finds K | Handles noise | Soft assignments | Scalability |
+| Algoritmo | Forma del agrupamiento | ¿Encuentra K? | ¿Maneja ruido? | Asignaciones blandas | Escalabilidad |
 |-----------|--------------|---------|---------------|-----------------|-------------|
-| K-Means | Spherical | No (you set K) | No | No | Millions |
-| Mini-Batch K-Means | Spherical | No | No | No | Tens of millions |
-| DBSCAN | Arbitrary | Yes | Yes | No | Hundreds of thousands |
-| Hierarchical | Any (linkage-dependent) | Flexible (cut dendrogram) | Depends on linkage | No | Under 20k |
-| GMM | Elliptical | No (you set K) | Partial (low probability) | Yes | Under 100k |
-| HDBSCAN | Arbitrary | Yes | Yes | Partial | Hundreds of thousands |
+| K-Means | Esférica | No (tú fijas K) | No | No | Millones |
+| Mini-Batch K-Means | Esférica | No | No | No | Decenas de millones |
+| DBSCAN | Arbitraria | Sí | Sí | No | Cientos de miles |
+| Jerárquico | Cualquiera (según vinculación) | Flexible (cortar dendrograma) | Depende de la vinculación | No | Menos de 20k |
+| GMM | Elíptica | No (tú fijas K) | Parcial (baja probabilidad) | Sí | Menos de 100k |
+| HDBSCAN | Arbitraria | Sí | Sí | Parcial | Cientos de miles |

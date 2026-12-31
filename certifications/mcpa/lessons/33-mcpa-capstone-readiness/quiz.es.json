@@ -1,6 +1,6 @@
 {
   "lesson": "33-mcpa-capstone-readiness",
-  "title": "Leer un intercambio MCP de punta a punta",
+  "title": "Cómo interpretar un intercambio MCP de principio a fin",
   "questions": [
     {
       "stage": "pre",
@@ -12,7 +12,7 @@
         "Si el mensaje es un objeto de error JSON-RPC con un código, o un resultado normal que en su lugar lleva isError true"
       ],
       "correct": 3,
-      "explanation": "Un error de protocolo es un objeto de error JSON-RPC con un código numérico, mientras que un error de ejecución de tool es un resultado normal con isError true, y los dos necesitan correcciones distintas del modelo."
+      "explanation": "Un error de protocolo es un objeto de error JSON-RPC con un código numérico, mientras que un error de ejecución de herramienta es un resultado normal con isError true, y los dos necesitan correcciones distintas del modelo."
     },
     {
       "stage": "check",
@@ -20,7 +20,7 @@
       "options": [
         "El servidor devuelve UnsupportedProtocolVersionError y el cliente reintenta usando una versión que el propio error nombra",
         "El servidor baja la versión de cada petición posterior de la conexión para igualar la que el cliente pidió primero",
-        "El servidor abre un handshake initialize heredado para que ambos lados negocien una versión compartida antes de que nada más avance",
+        "El servidor abre un intercambio inicial initialize heredado para que ambos lados negocien una versión compartida antes de que nada más avance",
         "El servidor aplica en silencio su propia versión por defecto y registra una advertencia que nadie está garantizado a leer después"
       ],
       "correct": 0,
@@ -30,10 +30,10 @@
       "stage": "check",
       "question": "bob-readonly envía restart_service con argumentos completos y válidos, pero no declara ninguna capacidad de elicitation en esa petición concreta. ¿Qué devuelve el servidor?",
       "options": [
-        "Un resultado normal con isError true, explicando que el argumento environment que bob suministró no satisface el schema",
+        "Un resultado normal con isError true, explicando que el argumento environment que bob suministró no satisface el esquema",
         "El código de error -32021, MissingRequiredClientCapability, que nombra explícitamente elicitation como la capacidad ausente",
         "resultType input_required de todos modos, confiando en que bob suministrará un cliente que de alguna manera pueda seguir respondiendo a la elicitation",
-        "El código de error -32602, porque un llamador que le falta una capacidad necesaria se trata igual que una llamada a una tool desconocida"
+        "El código de error -32602, porque un llamador que le falta una capacidad necesaria se trata igual que una llamada a una herramienta desconocida"
       ],
       "correct": 1,
       "explanation": "Un servidor nunca debe suponer una capacidad que la petición no declaró, así que responde con -32021, MissingRequiredClientCapability, y nombra exactamente qué capacidad faltó."
@@ -55,19 +55,19 @@
       "question": "run_full_diagnostics se envía dos veces con argumentos idénticos, una vez sin declarar io.modelcontextprotocol/tasks y otra declarándolo. ¿Por qué las dos llamadas devuelven un resultType distinto?",
       "options": [
         "La primera llamada falló sin decírselo al cliente, que entonces reintentó automáticamente con un conjunto distinto de capacidades",
-        "El servidor alterna entre una task y un resultado síncrono al azar, solo para mostrar al cliente ambos caminos de código",
-        "Una task solo puede crearse después de que el cliente haya sondeado tasks/get una vez para registrar interés en ella",
-        "Las capacidades se declaran por petición y no para toda la conexión, así que solo la petición que se suma recibe una task"
+        "El servidor alterna entre una tarea y un resultado síncrono al azar, solo para mostrar al cliente ambos caminos de código",
+        "Una tarea solo puede crearse después de que el cliente haya sondeado tasks/get una vez para registrar interés en ella",
+        "Las capacidades se declaran por petición y no para toda la conexión, así que solo la petición que se suma recibe una tarea"
       ],
       "correct": 3,
-      "explanation": "Las capacidades de MCP se declaran por petición, no una vez para toda la conexión, así que el servidor solo devuelve resultType task cuando esa petición concreta declara la extensión de tasks y él también anunció soporte para ella."
+      "explanation": "Las capacidades de MCP se declaran por petición, no una vez para toda la conexión, así que el servidor solo devuelve resultType task cuando esa petición concreta declara la extensión de tareas y él también anunció soporte para ella."
     },
     {
       "stage": "post",
       "question": "Tras una ejecución completa, se edita in situ un campo de una entrada temprana del log de auditoría y se llama de nuevo a audit.verify(). ¿Qué reporta?",
       "options": [
         "Falso, nombrando el índice exacto de la entrada editada, porque su hash ya no coincide con lo que quedó registrado",
-        "Verdadero, porque verify solo recalcula el hash de la entrada más reciente escrita en el log",
+        "Verdadero, porque verify solo recalcula el hash de la entrada más reciente escrita en el registro",
         "Falso, nombrando el índice de la entrada registrada justo antes de la que se editó de verdad",
         "Verdadero, porque el campo editado cae por casualidad fuera de lo que la función de hash estaba diseñada a cubrir"
       ],

@@ -1,8 +1,8 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Replace Driver with an adapter that implements observe, act and capture. Run cli.ts --live only after serving the authored fixture and setting BROWSE_BIN.
+Reemplaza Driver por un adaptador que implemente observe, act y capture. Ejecuta cli.ts --live solo después de servir el fixture creado para el curso y configurar BROWSE_BIN.
 
-Offline mode exercises fixture transitions and recorded pixels. Pixel greenness is a fixture-specific signal, not general visual understanding. The live CLI is limited to explicitly allowed loopback pages.
+El modo offline ejercita las transiciones del fixture y los píxeles grabados. La intensidad de verde de los píxeles es una señal específica del fixture, no comprensión visual general. La CLI en vivo se limita a páginas de loopback permitidas explícitamente.
 
 ### pixels.py
 
@@ -20,8 +20,8 @@ export async function runAgent(driver: Driver, task: Task, maxSteps = 5)
 export function scoreRuns(statuses: string[])
 ```
 
-Record and class interfaces are supplied in the starter. Methods deliberately throw until implemented.
+Las interfaces de registro y de clase se suministran en el starter. Los métodos lanzan excepciones de forma deliberada hasta que se implementen.
 
-`inspectPNG` throws for missing or invalid PNG data. `runAgent` catches capture and inspection errors and returns `status: "screenshot-error"`, `trace`, `reason`, and `screenshot` (the returned path or `null` if capture failed), with no fabricated `visual` metrics. The CLI saves this receipt and exits with status 2.
+`inspectPNG` lanza una excepción ante datos PNG ausentes o inválidos. `runAgent` captura los errores de captura e inspección y devuelve `status: "screenshot-error"`, `trace`, `reason` y `screenshot` (la ruta devuelta o `null` si la captura falló), sin métricas `visual` inventadas. La CLI guarda este recibo y sale con código 2.
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No sustituyas las importaciones del aprendiz por importaciones de la referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

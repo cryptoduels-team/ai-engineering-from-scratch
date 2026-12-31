@@ -1,0 +1,78 @@
+{
+  "lesson": "28-alignment-research-ecosystem",
+  "title": "Ecosistema de investigación en alineación — MATS, Redwood, Apollo, METR",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué hace MATS y cuál es su escala aproximada?",
+      "options": [
+        "ML Alignment & Theory Scholars: un programa de mentoría en investigación con más de 527 becarios desde 2021, más de 180 artículos y cerca del 80 % de los egresados anteriores a 2025 trabajando en seguridad y protección",
+        "Un servicio de entrenamiento de modelos de recompensa",
+        "Un instituto de seguridad de IA de frontera propiedad de la UE",
+        "Un organismo regulador que emite licencias de exportación de IA"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué agenda introdujo Redwood Research?",
+      "options": [
+        "Privacidad diferencial para LLM",
+        "Marcado de agua mediante SynthID",
+        "IA constitucional",
+        "Control de la IA (Lección 10): seguridad a pesar de la subversión mediante protocolos U / T / H"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué organización es autora del artículo In-Context Scheming y del marco 'Towards Safety Cases for AI Scheming'?",
+      "options": [
+        "Eleos AI",
+        "METR",
+        "Apollo Research",
+        "MATS"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el estilo metodológico distintivo de METR dentro del ecosistema del alineamiento?",
+      "options": [
+        "Entrenamiento adversarial de modelos base",
+        "Inferencia verificable certificada por hardware",
+        "Solo red-teaming de código cerrado",
+        "Evaluaciones de capacidades basadas en tareas, estudios del horizonte temporal de tareas autónomas y síntesis de marcos de trabajo (por ejemplo, 'Common Elements of Frontier AI Safety Policies')"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué importa la coautoría entre múltiples organizaciones para las afirmaciones de seguridad?",
+      "options": [
+        "Los laboratorios que evalúan sus propios modelos tienen un conflicto de interés estructural; los evaluadores externos (Redwood, Apollo, METR, Eleos, UK AISI) pueden señalar y validar modos de fallo que el laboratorio podría infrarrepresentar",
+        "Aumenta la cantidad de citas",
+        "Lo exige la Ley de IA de la UE",
+        "Acelera la publicación"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la principal contribución de Eleos AI Research al ecosistema?",
+      "options": [
+        "Redacción de la ley de California sobre datos de entrenamiento",
+        "Estándares de marcas de agua",
+        "Evaluaciones previas al despliegue sobre el bienestar del modelo (Lección 19), incluida la evaluación externa de bienestar en la system card de Claude Opus 4",
+        "Benchmarks de AI Control"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

@@ -52,8 +52,8 @@ Los separadores importan: las etiquetas `<image>` y `</image>` delimitan la secu
 La inferencia es predicción del siguiente token en el vocabulario compartido. Ejemplo de prompt: "Dibuja un gato y descríbelo." Chameleon emite:
 
 ```
-<image> 4821 1029 2891 ... (1024 image tokens) </image>
-The cat is orange, sitting on a windowsill...
+<image> 4821 1029 2891 ... (1024 tokens de imagen) </image>
+El gato es naranja, sentado en un alféizar...
 ```
 
 El modelo elige el orden de forma autónoma — puede producir primero imagen y luego texto, primero texto y luego imagen, o intercalar. Mismo decoder, misma pérdida.

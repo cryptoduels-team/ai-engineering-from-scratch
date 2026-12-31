@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <style>
+      .box { fill: #faf6ef; stroke: #1a1a1a; stroke-width: 1.5; }
+      .hot { fill: #fff1d6; stroke: #c0392b; stroke-width: 1.5; }
+      .label { font-size: 14px; font-weight: 600; fill: #1a1a1a; }
+      .content { font-size: 11px; fill: #333; font-family: 'Menlo', monospace; }
+      .caption { font-size: 11px; fill: #555; font-style: italic; }
+      .title { font-size: 16px; font-weight: 700; fill: #1a1a1a; }
+      .dim { fill: #999; font-size: 10px; font-family: 'Menlo', monospace; }
+    </style>
+  </defs>
+
+  <text x="450" y="30" text-anchor="middle" class="title">tres modos de embeddings — el mismo pasaje, tres vectores</text>
+
+  <!-- Input passage -->
+  <rect x="40" y="55" width="820" height="40" class="box"/>
+  <text x="450" y="80" text-anchor="middle" class="content">"Apple released the first iPhone on June 29, 2007."</text>
+
+  <!-- Dense column -->
+  <rect x="40" y="115" width="260" height="260" class="box"/>
+  <text x="170" y="140" text-anchor="middle" class="label">denso</text>
+  <text x="170" y="160" text-anchor="middle" class="caption">un vector, tamaño fijo</text>
+
+  <rect x="60" y="180" width="220" height="30" class="hot"/>
+  <text x="170" y="200" text-anchor="middle" class="content">[0.23, -0.11, ..., 0.08]</text>
+  <text x="170" y="225" text-anchor="middle" class="dim">dim = 1024 (BGE-M3)</text>
+
+  <text x="170" y="260" text-anchor="middle" class="caption">la similitud coseno ordena</text>
+  <text x="170" y="278" text-anchor="middle" class="caption">los pasajes por significado</text>
+  <text x="170" y="310" text-anchor="middle" class="label">opción Matryoshka:</text>
+  <text x="170" y="328" text-anchor="middle" class="content">trunca a 256 dim</text>
+  <text x="170" y="346" text-anchor="middle" class="content">≈ 1% de pérdida de exactitud</text>
+  <text x="170" y="364" text-anchor="middle" class="content">6x menos almacenamiento</text>
+
+  <!-- Sparse column -->
+  <rect x="320" y="115" width="260" height="260" class="box"/>
+  <text x="450" y="140" text-anchor="middle" class="label">disperso (estilo SPLADE)</text>
+  <text x="450" y="160" text-anchor="middle" class="caption">un peso por token del vocabulario</text>
+
+  <rect x="340" y="180" width="220" height="30" class="hot"/>
+  <text x="450" y="200" text-anchor="middle" class="content">{iPhone: 2.1, Apple: 1.8, ...}</text>
+  <text x="450" y="225" text-anchor="middle" class="dim">casi todo ceros, |vocab| ranuras</text>
+
+  <text x="450" y="260" text-anchor="middle" class="caption">BM25 aprendido —</text>
+  <text x="450" y="278" text-anchor="middle" class="caption">pesos de término del transformer</text>
+  <text x="450" y="310" text-anchor="middle" class="label">fortaleza:</text>
+  <text x="450" y="328" text-anchor="middle" class="content">consultas por palabra clave,</text>
+  <text x="450" y="346" text-anchor="middle" class="content">entidades nombradas,</text>
+  <text x="450" y="364" text-anchor="middle" class="content">términos raros</text>
+
+  <!-- Multi-vector column -->
+  <rect x="600" y="115" width="260" height="260" class="box"/>
+  <text x="730" y="140" text-anchor="middle" class="label">multivector (ColBERT)</text>
+  <text x="730" y="160" text-anchor="middle" class="caption">un vector por token</text>
+
+  <rect x="620" y="180" width="220" height="30" class="hot"/>
+  <text x="730" y="200" text-anchor="middle" class="content">[v_Apple, v_released, ...]</text>
+  <text x="730" y="225" text-anchor="middle" class="dim">(n_tokens, 128)</text>
+
+  <text x="730" y="260" text-anchor="middle" class="caption">MaxSim: para cada token q</text>
+  <text x="730" y="278" text-anchor="middle" class="caption">toma la mejor coincidencia d</text>
+  <text x="730" y="310" text-anchor="middle" class="label">compromiso:</text>
+  <text x="730" y="328" text-anchor="middle" class="content">índice más grande,</text>
+  <text x="730" y="346" text-anchor="middle" class="content">mejor recall en consultas</text>
+  <text x="730" y="364" text-anchor="middle" class="content">largas y especializadas</text>
+
+  <text x="450" y="405" text-anchor="middle" class="caption">BGE-M3 emite los tres en una pasada — fusiónalos con suma ponderada o RRF</text>
+</svg>

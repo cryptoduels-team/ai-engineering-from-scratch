@@ -1,102 +1,102 @@
-# Sections, segments, permissions, and entropy
+# Secciones, segmentos, permisos y entropía
 
-Stage 2 of 6. This stage uses the section header table from lesson [32](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md) and the segment and section tables of the three formats from lesson [40](../../../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md).
+Etapa 2 de 6. Esta etapa usa la tabla de cabeceras de sección de la lección [32](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md) y las tablas de segmentos y secciones de los tres formatos de la lección [40](../../../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-You write five functions in the `layout` module:
+Escribes cinco funciones en el módulo `layout`:
 
-- `shannon_entropy(data)` returns bits per byte, rounded to 4 decimal places.
-- `sections(data)` lists every section with a permission string and the entropy of its bytes.
-- `segments(data)` lists ELF program headers and Mach-O segments.
-- `section_at_offset(section_list, offset)` and `section_at_address(section_list, address)` find the owner of a file offset or a virtual address. Stages 4, 5, and 6 use them.
+- `shannon_entropy(data)` devuelve bits por byte, redondeados a 4 decimales.
+- `sections(data)` lista cada sección con una cadena de permisos y la entropía de sus bytes.
+- `segments(data)` lista las cabeceras de programa ELF y los segmentos Mach-O.
+- `section_at_offset(section_list, offset)` y `section_at_address(section_list, address)` encuentran el dueño de un desplazamiento de archivo o de una dirección virtual. Las usan las etapas 4, 5 y 6.
 
-## Why it matters
+## Por qué importa
 
-Sections tell you what the link editor made. Segments tell you what the loader maps and with which permissions. A section that is writable and executable, or a data section with entropy near 8, is a fact a reviewer must see before a release. Entropy measures how evenly the byte values spread. The maximum is 8 bits per byte, when all 256 values occur equally often, and zero padding is 0. In the fixtures, the code sections measure from 5.5 to 5.9 and the string sections from 4.0 to 4.7. The padding between segments measures 0.0. Compressed or encrypted data comes close to 8.
+Las secciones dicen qué hizo el editor de enlaces. Los segmentos dicen qué mapea el cargador y con qué permisos. Una sección escribible y ejecutable, o una sección de datos con entropía cercana a 8, es un hecho que quien revisa debe ver antes de una versión. La entropía mide cuán parejos se reparten los valores de byte. El máximo es 8 bits por byte, cuando los 256 valores aparecen con igual frecuencia, y el relleno de ceros es 0. En los datos de ejemplo, las secciones de código miden de 5,5 a 5,9 y las de cadenas de 4,0 a 4,7. El relleno entre segmentos mide 0,0. Los datos comprimidos o cifrados se acercan a 8.
 
-Each format stores permissions in a different place:
+Cada formato guarda los permisos en un sitio distinto:
 
-| Format | Where | Bits |
+| Formato | Dónde | Bits |
 |---|---|---|
-| ELF section | `sh_flags` | `SHF_WRITE 0x1`, `SHF_ALLOC 0x2`, `SHF_EXECINSTR 0x4` |
-| ELF segment | `p_flags` | `PF_X 0x1`, `PF_W 0x2`, `PF_R 0x4` |
-| COFF and PE section | `Characteristics` | `MEM_EXECUTE 0x20000000`, `MEM_READ 0x40000000`, `MEM_WRITE 0x80000000` |
-| Mach-O segment | `initprot`, `maxprot` | `VM_PROT_READ 1`, `VM_PROT_WRITE 2`, `VM_PROT_EXECUTE 4` |
+| Sección ELF | `sh_flags` | `SHF_WRITE 0x1`, `SHF_ALLOC 0x2`, `SHF_EXECINSTR 0x4` |
+| Segmento ELF | `p_flags` | `PF_X 0x1`, `PF_W 0x2`, `PF_R 0x4` |
+| Sección COFF y PE | `Characteristics` | `MEM_EXECUTE 0x20000000`, `MEM_READ 0x40000000`, `MEM_WRITE 0x80000000` |
+| Segmento Mach-O | `initprot`, `maxprot` | `VM_PROT_READ 1`, `VM_PROT_WRITE 2`, `VM_PROT_EXECUTE 4` |
 
-An ELF section without `SHF_ALLOC` is not loaded, so its string is `"---"`. A Mach-O section has no permission bits of its own. It takes `initprot` of the segment with the same name. In a Mach-O object the only segment has an empty name, so use the instruction attributes (`0x80000400`) for `"r-x"` and the table `MACHO_SEGMENT_PERMS` for the rest.
+Una sección ELF sin `SHF_ALLOC` no se carga, así que su cadena es `"---"`. Una sección Mach-O no tiene bits de permisos propios. Toma `initprot` del segmento con el mismo nombre. En un objeto Mach-O el único segmento tiene nombre vacío, así que usa los atributos de instrucción (`0x80000400`) para `"r-x"` y la tabla `MACHO_SEGMENT_PERMS` para el resto.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-The ELF object for the tally program has 13 section headers of 64 bytes at `e_shoff` 1320. Entry 2 is `.text`. Its `sh_flags` is `0x6`, so `SHF_ALLOC` and `SHF_EXECINSTR` are set and `SHF_WRITE` is clear: `"r-x"`. Its `sh_offset` is 64 and `sh_size` is `0x13c` (316). Entry 5 is `.bss` with type `SHT_NOBITS` (8). Its size is 4, but it holds no bytes in the file. So `file_size` is 0 and its entropy is 0.0.
+El objeto ELF del programa tally tiene 13 cabeceras de sección de 64 bytes en `e_shoff` 1320. La entrada 2 es `.text`. Su `sh_flags` es `0x6`, así que `SHF_ALLOC` y `SHF_EXECINSTR` están activos y `SHF_WRITE` está apagado: `"r-x"`. Su `sh_offset` es 64 y `sh_size` es `0x13c` (316). La entrada 5 es `.bss` con tipo `SHT_NOBITS` (8). Su tamaño es 4, pero no guarda bytes en el archivo. Por eso `file_size` es 0 y su entropía es 0,0.
 
-Now compute entropy for the 15-byte string `tally report v3`. Count each byte value:
+Ahora calcula la entropía para la cadena de 15 bytes `tally report v3`. Cuenta cada valor de byte:
 
-| Byte | Count | p | p log2(1/p) |
+| Byte | Recuento | p | p log2(1/p) |
 |---|---|---|---|
-| `t`, `l`, `r`, space | 2 each | 2/15 | 0.3876 each |
-| `a`, `y`, `e`, `p`, `o`, `v`, `3` | 1 each | 1/15 | 0.2605 each |
+| `t`, `l`, `r`, espacio | 2 cada uno | 2/15 | 0,3876 cada uno |
+| `a`, `y`, `e`, `p`, `o`, `v`, `3` | 1 cada uno | 1/15 | 0,2605 cada uno |
 
-The sum is 4 × 0.3876 + 7 × 0.2605 = 3.3736 bits per byte. The bytes `aabb` give exactly 1.0, and the 256 values 0 to 255 once each give exactly 8.0.
+La suma es 4 × 0,3876 + 7 × 0,2605 = 3,3736 bits por byte. Los bytes `aabb` dan exactamente 1,0, y los 256 valores de 0 a 255 una vez cada uno dan exactamente 8,0.
 
-On the arm64 executable, `__TEXT,__text` is 768 bytes with entropy 5.8595, `__TEXT,__cstring` is 4.6413, and `__DATA,__common` is zerofill with `file_size` 0. The `__PAGEZERO` segment maps 4 GiB with no file bytes and permission `"---"`.
+En el ejecutable arm64, `__TEXT,__text` tiene 768 bytes con entropía 5,8595, `__TEXT,__cstring` tiene 4,6413 y `__DATA,__common` es zerofill con `file_size` 0. El segmento `__PAGEZERO` mapea 4 GiB sin bytes de archivo y con permiso `"---"`.
 
 ```figure
 pj-binary-inspector-2
 ```
 
-Move the sliders to set how many distinct byte values a region holds and how often the most common one appears. The lab computes the entropy and the permission string from the flag bits you select.
+Mueve los controles deslizantes para fijar cuántos valores de byte distintos tiene una región y con qué frecuencia aparece el más común. El laboratorio calcula la entropía y la cadena de permisos a partir de los bits de bandera que seleccionas.
 
-## Implement the contract
+## Implementa el contrato
 
-`shannon_entropy(data: bytes) -> float`: return 0.0 for empty input. Otherwise H = sum over byte values of p × log2(1/p), with p = count / length, rounded with `round(value, 4)`.
+`shannon_entropy(data: bytes) -> float`: devuelve 0,0 para una entrada vacía. En otro caso, H = suma sobre los valores de byte de p × log2(1/p), con p = count / length, redondeado con `round(value, 4)`.
 
-`sections(data: bytes) -> list[dict]`, one dictionary per section with exactly these keys:
+`sections(data: bytes) -> list[dict]`, un diccionario por sección con exactamente estas claves:
 
-| Key | ELF | COFF object | PE image | Mach-O |
+| Clave | ELF | Objeto COFF | Imagen PE | Mach-O |
 |---|---|---|---|---|
-| `index` | header index (skip index 0) | 1-based | 1-based | 1-based across all segments |
-| `name` | from `.shstrtab` | 8-byte name, or `/n` into the string table | same | `sectname` |
+| `index` | índice de cabecera (salta el índice 0) | base 1 | base 1 | base 1 en todos los segmentos |
+| `name` | de `.shstrtab` | nombre de 8 bytes, o `/n` hacia la tabla de cadenas | igual | `sectname` |
 | `segment` | `None` | `None` | `None` | `segname` |
-| `type` | `ELF_SECTION_TYPES` name | `"code"`, `"initialized"`, `"uninitialized"`, `"other"` | same | `MACHO_SECTION_TYPES` name |
+| `type` | nombre de `ELF_SECTION_TYPES` | `"code"`, `"initialized"`, `"uninitialized"`, `"other"` | igual | nombre de `MACHO_SECTION_TYPES` |
 | `addr` | `sh_addr` | 0 | `ImageBase + VirtualAddress` | `addr` |
-| `offset` | `sh_offset` | `PointerToRawData`, or 0 with no file bytes | same | `offset`, or 0 for zerofill |
+| `offset` | `sh_offset` | `PointerToRawData`, o 0 sin bytes de archivo | igual | `offset`, o 0 para zerofill |
 | `size` | `sh_size` | `SizeOfRawData` | `VirtualSize` | `size` |
-| `file_size` | 0 for `NOBITS`, else `sh_size` | 0 for uninitialized data | `min(SizeOfRawData, VirtualSize)` | 0 for zerofill types |
-| `perms` | from `sh_flags` | from `Characteristics` | same | from the segment |
-| `code` | `SHF_EXECINSTR` | `CNT_CODE 0x20` or `MEM_EXECUTE` | same | instruction attributes |
-| `entropy` | of `data[offset:offset + file_size]` | same | same | same |
+| `file_size` | 0 para `NOBITS`, si no `sh_size` | 0 para datos sin inicializar | `min(SizeOfRawData, VirtualSize)` | 0 para tipos zerofill |
+| `perms` | de `sh_flags` | de `Characteristics` | igual | del segmento |
+| `code` | `SHF_EXECINSTR` | `CNT_CODE 0x20` o `MEM_EXECUTE` | igual | atributos de instrucción |
+| `entropy` | de `data[offset:offset + file_size]` | igual | igual | igual |
 
-Raise `FormatError` when the file bytes of a section run past the end of the file. Also raise when a Mach-O `LC_SEGMENT_64` is too small for its `nsects` entries of 80 bytes.
+Lanza `FormatError` cuando los bytes de archivo de una sección se pasan del final del archivo. También lanza cuando un `LC_SEGMENT_64` de Mach-O es demasiado pequeño para sus `nsects` entradas de 80 bytes.
 
-`segments(data: bytes) -> list[dict]` returns `{"name", "addr", "size", "offset", "file_size", "perms", "max_perms", "entropy"}`. ELF names come from `ELF_SEGMENT_TYPES` and `max_perms` is `None`. Mach-O uses `segname`, `vmsize`, `initprot`, and `maxprot`. Relocatable ELF, COFF objects, and PE images return `[]`, because a PE image maps each section directly.
+`segments(data: bytes) -> list[dict]` devuelve `{"name", "addr", "size", "offset", "file_size", "perms", "max_perms", "entropy"}`. Los nombres ELF vienen de `ELF_SEGMENT_TYPES` y `max_perms` es `None`. Mach-O usa `segname`, `vmsize`, `initprot` y `maxprot`. El ELF reubicable, los objetos COFF y las imágenes PE devuelven `[]`, porque una imagen PE mapea cada sección directamente.
 
-`section_at_offset(section_list, offset)` returns the section with the smallest `file_size` whose file range holds the offset, or `None`. `section_at_address(section_list, address)` returns the first section whose `[addr, addr + size)` holds the address, or `None`.
+`section_at_offset(section_list, offset)` devuelve la sección con el `file_size` más pequeño cuyo rango de archivo contiene el desplazamiento, o `None`. `section_at_address(section_list, address)` devuelve la primera sección cuyo `[addr, addr + size)` contiene la dirección, o `None`.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py binary-inspector --stage 2 --path learning-artifacts/binary-inspector --strict
 ```
 
-The tests compare names, sizes, and offsets with `llvm-objdump -h` and `otool -l` output for the same files, and check the entropy values above.
+Las pruebas comparan nombres, tamaños y desplazamientos con la salida de `llvm-objdump -h` y `otool -l` para los mismos archivos, y comprueban los valores de entropía de arriba.
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-- Set the `sh_offset` of `.text` near the end of the file. `sections` must raise before it computes entropy over a short slice.
-- Raise `nsects` of the Mach-O `__PAGEZERO` command to 40. The command is 72 bytes, so the section entries would overlap the next command.
-- Compare `.bss` and `__common`. A tool that reads `size` bytes for a zero-fill section reports entropy for bytes that belong to another region.
-- Look at `__DATA_CONST`. Its `initprot` is `"rw-"` in the file. The `SG_READ_ONLY` flag tells dyld to make it read-only after it applies the fixups of stage 4.
+- Fija el `sh_offset` de `.text` cerca del final del archivo. `sections` debe lanzar antes de calcular la entropía sobre una porción corta.
+- Sube `nsects` del comando Mach-O `__PAGEZERO` a 40. El comando mide 72 bytes, así que las entradas de sección se solaparían con el comando siguiente.
+- Compara `.bss` con `__common`. Una herramienta que lee `size` bytes para una sección de relleno de ceros informa la entropía de bytes que pertenecen a otra región.
+- Mira `__DATA_CONST`. Su `initprot` es `"rw-"` en el archivo. La bandera `SG_READ_ONLY` le indica a dyld que la vuelva de solo lectura después de aplicar los fixups de la etapa 4.
 
-## Extensions
+## Posibles ampliaciones
 
-- Flag every region that is both writable and executable.
-- Add a sliding-window entropy profile of 256 bytes for the code section.
-- Read the ELF `GNU_RELRO` program header and report which sections it covers.
+- Marca toda región que sea a la vez escribible y ejecutable.
+- Añade un perfil de entropía de ventana deslizante de 256 bytes para la sección de código.
+- Lee la cabecera de programa `GNU_RELRO` del ELF e informa qué secciones cubre.
 
-## References
+## Referencias
 
-- [System V gABI, sections](https://www.sco.com/developers/gabi/latest/ch4.sheader.html) and [program header](https://www.sco.com/developers/gabi/latest/ch5.pheader.html)
+- [System V gABI, secciones](https://www.sco.com/developers/gabi/latest/ch4.sheader.html) y [cabecera de programa](https://www.sco.com/developers/gabi/latest/ch5.pheader.html)
 - [Microsoft PE Format, section flags](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#section-flags)
 - [Apple mach-o/loader.h](https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/mach-o/loader.h)
 - [Shannon, "A Mathematical Theory of Communication", 1948](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf)

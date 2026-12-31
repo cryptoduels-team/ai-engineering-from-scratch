@@ -4,8 +4,8 @@ lines: 157-161
 lang: text
 note: Lee qué nombre de variable lee el watchdog en 0.5.22, luego la regla del período de gracia.
 ---
-The code has two exits that skip the drain. If the server is already `UnHealthy`, the watchdog exits at once. It also exits at once if the environment variable `SGL_FORCE_SHUTDOWN` is true. At v0.5.22 the watchdog reads that old name directly {{code}}.
+El código tiene dos salidas que se saltan el drenado. Si el servidor ya está `UnHealthy`, el watchdog sale de inmediato. También sale de inmediato si la variable de entorno `SGL_FORCE_SHUTDOWN` vale true. En v0.5.22 el watchdog lee ese nombre viejo directamente {{code}}.
 
-The environment module declares the new name `SGLANG_FORCE_SHUTDOWN`. Its compatibility code copies `SGL_` variables to `SGLANG_` names, never the other way. **The code shows** that setting only `SGLANG_FORCE_SHUTDOWN` does not reach the watchdog. We read this in the code and did not run it, so we call it a likely bug. If you need a forced stop, set `SGL_FORCE_SHUTDOWN=1`.
+El módulo de entorno declara el nombre nuevo `SGLANG_FORCE_SHUTDOWN`. Su código de compatibilidad copia variables `SGL_` a nombres `SGLANG_`, nunca al revés. **El código muestra** que fijar solo `SGLANG_FORCE_SHUTDOWN` no llega al watchdog. Leímos esto en el código y no lo corremos, así que lo llamamos un bug probable. Si necesitas una parada forzada, fija `SGL_FORCE_SHUTDOWN=1`.
 
-**Our position:** set the termination grace period longer than your longest request at your output cap. A 32K-token answer at 30 tokens per second needs more than 18 minutes. Cap `max_tokens` before you set the grace period, or a drain can never finish in time.
+**Nuestra posición:** fija un período de gracia más largo que tu petición más larga en tu tope de salida. Una respuesta de 32K tokens a 30 tokens por segundo necesita más de 18 minutos. Topa `max_tokens` antes de fijar el período de gracia, o un drenado nunca podrá terminar a tiempo.

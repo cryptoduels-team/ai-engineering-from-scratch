@@ -22,7 +22,7 @@ Nada de eso significa que entiendas qué ocurre cuando un modelo genera texto.
 
 GPT-2 Small tiene 124.438.272 parámetros (con weight tying). Cada uno de ellos fue ajustado ejecutando un bucle de entrenamiento: forward pass, cálculo de la pérdida, backward pass, actualización de pesos. Doce bloques de transformer. Doce cabezas de atención por bloque. Un espacio de embeddings de 768 dimensiones. Un vocabulario de 50.257 tokens. Cada vez que el modelo genera un token, los 124 millones de parámetros participan en una única cadena de multiplicaciones de matrices que toma una secuencia de IDs de tokens y produce una distribución de probabilidad sobre el siguiente token.
 
-Si nunca has construido esto tú mismo, estás trabajando con una caja negra. Puedes usar la API. Puedes hacer fine-tuning. Pero cuando algo falla -- cuando el modelo alucina, cuando se repite, cuando se niega a seguir instrucciones -- no tienes un modelo mental del *porqué*.
+Si nunca has construido esto tú mismo, estás trabajando con una caja negra. Puedes usar la API. Puedes hacer un ajuste fino. Pero cuando algo falla -- cuando el modelo alucina, cuando se repite, cuando se niega a seguir instrucciones -- no tienes un modelo mental del *porqué*.
 
 Esta lección construye GPT-2 Small desde cero. No en PyTorch. En numpy. Cada multiplicación de matrices es visible. Cada gradiente lo calcula tu código. Verás exactamente cómo 124 millones de números conspiran para predecir la siguiente palabra.
 
@@ -47,17 +47,17 @@ Ese es el modelo completo. Sin convoluciones. Sin recurrencia. Solo embeddings, 
 
 ```mermaid
 graph TD
-    A["Token IDs\n(batch, seq_len)"] --> B["Token Embeddings\n(batch, seq_len, 768)"]
-    A --> C["Position Embeddings\n(batch, seq_len, 768)"]
-    B --> D["Add"]
+    A["IDs de tokens\n(batch, seq_len)"] --> B["Embeddings de tokens\n(batch, seq_len, 768)"]
+    A --> C["Embeddings posicionales\n(batch, seq_len, 768)"]
+    B --> D["Suma"]
     C --> D
-    D --> E["Transformer Block 1"]
-    E --> F["Transformer Block 2"]
+    D --> E["Bloque de transformer 1"]
+    E --> F["Bloque de transformer 2"]
     F --> G["..."]
-    G --> H["Transformer Block 12"]
-    H --> I["Layer Norm"]
-    I --> J["Linear Head\n(768 -> 50257)"]
-    J --> K["Softmax\nNext-token probabilities"]
+    G --> H["Bloque de transformer 12"]
+    H --> I["LayerNorm"]
+    I --> J["Cabeza lineal\n(768 -> 50257)"]
+    J --> K["Softmax\nProbabilidades del siguiente token"]
 
     style A fill:#1a1a2e,stroke:#e94560,color:#fff
     style B fill:#1a1a2e,stroke:#0f3460,color:#fff
@@ -99,7 +99,7 @@ K = input @ W_k    (768 -> 768)
 V = input @ W_v    (768 -> 768)
 
 attention_scores = Q @ K^T / sqrt(d_k)
-attention_scores = mask(attention_scores)   # causal mask: -inf for future positions
+attention_scores = mask(attention_scores)   # máscara causal: -inf para las posiciones futuras
 attention_weights = softmax(attention_scores)
 output = attention_weights @ V
 ```
@@ -110,25 +110,25 @@ La **atención multi-cabeza** divide el espacio de 768 dimensiones en 12 cabezas
 
 ```mermaid
 graph LR
-    subgraph MultiHead["Multi-Head Attention (12 heads)"]
+    subgraph MultiHead["Atención multi-cabeza (12 cabezas)"]
         direction TB
-        I["Input (768)"] --> S1["Split into 12 heads"]
-        S1 --> H1["Head 1\n(64 dims)"]
-        S1 --> H2["Head 2\n(64 dims)"]
+        I["Entrada (768)"] --> S1["Dividir en 12 cabezas"]
+        S1 --> H1["Cabeza 1\n(64 dims)"]
+        S1 --> H2["Cabeza 2\n(64 dims)"]
         S1 --> H3["..."]
-        S1 --> H12["Head 12\n(64 dims)"]
-        H1 --> C["Concat (768)"]
+        S1 --> H12["Cabeza 12\n(64 dims)"]
+        H1 --> C["Concatenar (768)"]
         H2 --> C
         H3 --> C
         H12 --> C
-        C --> O["Output Projection\n(768 -> 768)"]
+        C --> O["Proyección de salida\n(768 -> 768)"]
     end
 
-    subgraph SingleHead["Each Head Computes"]
+    subgraph SingleHead["Lo que calcula cada cabeza"]
         direction TB
         Q["Q = X @ W_q"] --> A["scores = Q @ K^T / 8"]
         K["K = X @ W_k"] --> A
-        A --> M["Apply causal mask"]
+        A --> M["Aplicar máscara causal"]
         M --> SM["Softmax"]
         SM --> MUL["weights @ V"]
         V["V = X @ W_v"] --> MUL
@@ -155,30 +155,30 @@ Para GPT-2 con 12 capas y 12 cabezas, la caché KV almacena 2 (K + V) x 12 capas
 
 Cuando envías un prompt a un LLM, la inferencia ocurre en dos fases distintas.
 
-**Prefill** procesa todo tu prompt en paralelo. Todos los tokens son conocidos, así que el modelo puede calcular la atención para todas las posiciones simultáneamente. Esta fase está limitada por cómputo (compute-bound) -- la GPU hace multiplicaciones de matrices a pleno throughput. Para un prompt de 1000 tokens en una A100, el prefill toma aproximadamente 20-50ms.
+**Prefill** procesa todo tu prompt en paralelo. Todos los tokens son conocidos, así que el modelo puede calcular la atención para todas las posiciones simultáneamente. Esta fase está limitada por cómputo (compute-bound) -- la GPU hace multiplicaciones de matrices a pleno rendimiento. Para un prompt de 1000 tokens en una A100, el prefill toma aproximadamente 20-50ms.
 
 **Decode** genera los tokens de uno en uno. Cada token nuevo depende de todos los tokens anteriores. Esta fase es memory-bound -- el cuello de botella es leer los pesos del modelo y la caché KV desde la memoria de la GPU, no la matemática de matrices en sí. Los núcleos de cómputo de la GPU permanecen mayormente inactivos esperando las lecturas de memoria. Para GPT-2, cada paso de decode toma aproximadamente el mismo tiempo sin importar cuántos FLOPs requieran las multiplicaciones de matrices, porque el ancho de banda de memoria es la restricción.
 
-Esta distinción importa en los sistemas de producción. El throughput del prefill escala con el cómputo de la GPU (más FLOPS = prefill más rápido). El throughput del decode escala con el ancho de banda de memoria (memoria más rápida = decode más rápido). Por eso el H100 de NVIDIA se centró en mejoras de ancho de banda de memoria respecto al A100 -- acelera directamente la generación de tokens.
+Esta distinción importa en los sistemas de producción. El rendimiento del prefill escala con el cómputo de la GPU (más FLOPS = prefill más rápido). El rendimiento del decode escala con el ancho de banda de memoria (memoria más rápida = decode más rápido). Por eso el H100 de NVIDIA se centró en mejoras de ancho de banda de memoria respecto al A100 -- acelera directamente la generación de tokens.
 
 ```mermaid
 graph LR
-    subgraph Prefill["Phase 1: Prefill"]
+    subgraph Prefill["Fase 1: precarga"]
         direction TB
-        P1["Full prompt\n(all tokens known)"]
-        P2["Parallel computation\n(compute-bound)"]
-        P3["Builds KV Cache"]
+        P1["Prompt completo\n(todos los tokens conocidos)"]
+        P2["Cómputo paralelo\n(compute-bound)"]
+        P3["Construye la caché KV"]
         P1 --> P2 --> P3
     end
 
-    subgraph Decode["Phase 2: Decode"]
+    subgraph Decode["Fase 2: Decode"]
         direction TB
-        D1["Generate token N"]
-        D2["Read KV Cache\n(memory-bound)"]
-        D3["Append to KV Cache"]
-        D4["Generate token N+1"]
+        D1["Generar token N"]
+        D2["Leer caché KV\n(memory-bound)"]
+        D3["Añadir a la caché KV"]
+        D4["Generar token N+1"]
         D1 --> D2 --> D3 --> D4
-        D4 -.->|repeat| D1
+        D4 -.->|repetir| D1
     end
 
     Prefill --> Decode
@@ -323,7 +323,7 @@ class FeedForward:
 
     def forward(self, x):
         h = x @ self.W1 + self.b1
-        h = np.maximum(0, h)  # GELU approximation: ReLU for simplicity
+        h = np.maximum(0, h)  # aproximación de GELU: se usa ReLU por sencillez
         return h @ self.W2 + self.b2
 
 
@@ -529,7 +529,7 @@ Esta lección produce `outputs/prompt-gpt-architecture-analyzer.md` -- un prompt
 | Weight tying | "Compartir los embeddings" | Usar la misma matriz para los embeddings de tokens de entrada y para la cabeza de proyección de salida -- ahorra 38M de parámetros en GPT-2 |
 | Conexión residual | "Skip connection" | Sumar la entrada directamente a la salida de una subcapa (x + sublayer(x)) -- habilita el flujo del gradiente en redes profundas |
 | Normalización de capa | "Normalizar las activaciones" | Normalizar a lo largo de la dimensión de características a media 0 y varianza 1, con parámetros de escala y sesgo aprendibles |
-| Pérdida de entropía cruzada | "Cuánto se equivocan las predicciones" | $-\log(\text{probability assigned to the correct next token})$, promediada sobre todas las posiciones -- el objetivo estándar de entrenamiento de los LLMs |
+| Pérdida de entropía cruzada | "Cuánto se equivocan las predicciones" | $-\log(\text{probabilidad asignada al token siguiente correcto})$, promediada sobre todas las posiciones -- el objetivo estándar de entrenamiento de los LLMs |
 
 ## Lecturas Adicionales
 

@@ -58,7 +58,7 @@ claim: El texto Mermaid tiene tres aristas condicionales, desde plan y desde pic
 caption: Lee desde __start__ arriba. Las flechas sólidas son llamadas a add_edge. Las flechas ámbar discontinuas vienen de Send y del tipo de retorno de Command. De capture/out/50-draw-fanout.txt.
 ```
 
-[La figura](#fig-6-2) dibuja el grafo y un run a través de él.
+[La figura](#fig-6-2) dibuja el grafo y una ejecución a través de él.
 
 ```figure
 id: fig-6-2
@@ -74,11 +74,11 @@ caption: Lee desde __start__ a la izquierda hasta __end__ a la derecha. Las flec
 
 **Arista condicional:** una arista con una función de routing. Después de que corre el nodo fuente, la función lee el estado y devuelve el siguiente nodo, una lista de nodos o `END`.
 
-El tercer argumento de `add_conditional_edges` lista los nodos que la función puede devolver. LangGraph usa esa lista para dibujar el grafo. [La sección 1.3](#s-one-create-agent-run) mostró las aristas condicionales de un agente: después de `model`, las llamadas a herramienta en el último mensaje eligen `tools` o `__end__`.
+El tercer argumento de `add_conditional_edges` lista los nodos que la función puede devolver. LangGraph usa esa lista para dibujar el grafo. [La sección 1.3](#s-one-create-agent-run) mostró las aristas condicionales de un agente: tras `model`, las llamadas a herramienta del último mensaje eligen `tools` o `__end__`.
 
 ## Send: una tarea por ítem
 
-**Send:** un valor que nombra un nodo y la entrada de un run de él. Una función de routing que devuelve una lista de ellos arranca una tarea por ítem, en el mismo paso.
+**Send:** un valor que nombra un nodo y la entrada de una ejecución de él. Una función de routing que devuelve una lista de ellos arranca una tarea por ítem, en el mismo paso.
 
 `fan_out` es la función de routing después de `plan`. Lee `subjects` y devuelve un `Send` por cada subject. Cada tarea `write_joke` recibe su propio dict pequeño como entrada, y no ve el estado completo:
 
@@ -139,7 +139,7 @@ lang: python
         return Command(update={"best": best, "log": [f"pick -> {target}"]}, goto=target)
 ```
 
-El `Literal` en el tipo de retorno nombra los dos destinos posibles. LangGraph lo lee para dibujar las dos aristas punteadas hacia afuera de `pick`, y la docs dice que la anotación es requerida para eso {{docs oss/python/langgraph/graph-api-send-command}}. El run fue a `publish`, y `retry` no corrió. Los dos últimos chunks del stream lo muestran:
+El `Literal` en el tipo de retorno nombra los dos destinos posibles. LangGraph lo lee para dibujar las dos aristas punteadas de `pick`, y la docs dice que la anotación es requerida para eso {{docs oss/python/langgraph/graph-api-send-command}}. La ejecución fue a `publish`, y `retry` no corrió. Los dos últimos chunks del stream lo muestran:
 
 ```listing
 title: los dos últimos chunks del run

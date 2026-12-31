@@ -1,54 +1,58 @@
-# Client Registration Guide
+---
+description: Una referencia de una página para el dominio "Security and Governance" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "Security and Governance" domain, aligned to MCP 2026-07-28.
+# Guía de registro de clientes
 
-## Registration priority order
+Una referencia de una página para el dominio "Security and Governance" de MCPA, alineada a MCP 2026-07-28.
 
-1. Pre-registered credentials already on file for this authorization server.
-2. A Client ID Metadata Document (CIMD), if the authorization server advertises `client_id_metadata_document_supported`.
-3. Dynamic Client Registration (DCR), deprecated, only if a `registration_endpoint` exists and CIMD is unavailable.
-4. Ask the person using the client to enter client information by hand.
+## Orden de prioridad del registro
 
-## What an authorization server checks in a CIMD
+1. Credenciales previamente registradas que ya constan para este servidor de autorización.
+2. Un Client ID Metadata Document (CIMD), si el servidor de autorización anuncia `client_id_metadata_document_supported`.
+3. Dynamic Client Registration (DCR), obsoleto, solo si existe un `registration_endpoint` y el CIMD no está disponible.
+4. Pedir a la persona que usa el cliente que introduzca a mano la información del cliente.
 
-| Check | Requirement |
-|-------|-------------|
-| Scheme and path | client_id is an https URL with a real path component |
-| Exact match | The document's own client_id field equals the fetched URL exactly |
-| Required fields | client_id, client_name, and redirect_uris are all present |
-| Redirect URIs | Each one is https, or http on localhost, and matches the authorization request |
-| Fetch safety | Guard against SSRF, cache respecting HTTP cache headers, warn extra hard on localhost-only redirects |
+## Qué comprueba un servidor de autorización en un CIMD
 
-## DCR application_type
+| Comprobación | Requisito |
+|--------------|-----------|
+| Esquema y ruta | client_id es una URL https con un componente de ruta real |
+| Coincidencia exacta | El campo client_id del propio documento es igual a la URL descargada exactamente |
+| Campos obligatorios | client_id, client_name y redirect_uris están todos presentes |
+| URIs de redirección | Cada una es https, o http en localhost, y coincide con la petición de autorización |
+| Seguridad de la descarga | Protección contra SSRF, caché respetando las cabeceras HTTP de caché, aviso extra enfático ante redirecciones solo a localhost |
 
-- `native`: desktop apps, mobile apps, CLI tools, and locally hosted apps reached through localhost.
-- `web`: remote, browser-based applications.
-- Omitting it defaults to `web` under OIDC, which can reject a localhost redirect URI.
+## application_type de DCR
 
-## Authorization server binding
+- `native`: aplicaciones de escritorio, aplicaciones móviles, herramientas de CLI y aplicaciones alojadas localmente a las que se llega por localhost.
+- `web`: aplicaciones remotas basadas en navegador.
+- Omitirlo hace que por defecto sea `web` en OIDC, lo que puede rechazar una URI de redirección de localhost.
 
-- Key persisted credentials by the issuer that issued them.
-- Detect an authorization server change through updated protected resource metadata.
-- Never reuse credentials from one authorization server against another; re-register instead.
-- CIMD ids are portable across authorization servers; DCR ids are not.
+## Vinculación con el servidor de autorización
+
+- Clavea las credenciales persistidas por el emisor que las emitió.
+- Detecta un cambio de servidor de autorización a través de la metadata actualizada de recurso protegido.
+- Nunca reutilices credenciales de un servidor de autorización contra otro; vuelve a registrarte.
+- Los ids de CIMD son portables entre servidores de autorización; los de DCR no.
 
 ## Confused deputy
 
-A proxy that forwards many downstream, dynamically registered clients to a third-party authorization server through one static client id must get the user's consent for each downstream client individually before it forwards that client's request.
+Un proxy que reenvía muchos clientes descendientes registrados dinámicamente a un servidor de autorización de terceros a través de un único client id estático debe obtener el consentimiento del usuario para cada cliente descendiente individualmente antes de reenviar la petición de ese cliente.
 
-## Authorization extensions
+## Extensiones de autorización
 
-| Extension | Fits | How it works |
-|-----------|------|---------------|
-| OAuth Client Credentials | CI pipelines, daemons, background services, no interactive user | Client authenticates with a JWT bearer assertion (recommended) or a client secret |
-| Enterprise-Managed Authorization | Employees behind a corporate identity provider | Client exchanges an SSO identity assertion for an ID-JAG, then the ID-JAG for an MCP access token |
+| Extensión | Encaja en | Cómo funciona |
+|-----------|-----------|---------------|
+| OAuth Client Credentials | Pipelines de CI, daemons, servicios en segundo plano, sin usuario interactivo | El cliente se autentica con una aserción bearer JWT (recomendado) o un secreto de cliente |
+| Enterprise-Managed Authorization | Empleados detrás de un proveedor de identidad corporativo | El cliente canjea una aserción de identidad SSO por un ID-JAG, y luego el ID-JAG por un token de acceso MCP |
 
-Both extensions are opt-in, declared in `clientCapabilities.extensions`, and never active by default.
+Ambas extensiones son opt-in, se declaran en `clientCapabilities.extensions` y nunca están activas por defecto.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- Dynamic Client Registration is deprecated; Client ID Metadata Documents are the preferred path after pre-registration.
-- A CIMD's client_id must equal the URL it was fetched from exactly, or the authorization server must reject it.
-- Credentials are keyed by issuer, never shared across authorization servers.
+- Dynamic Client Registration está obsoleto; los Client ID Metadata Documents son la ruta preferida después del pre-registro.
+- El client_id de un CIMD debe ser igual a la URL desde la que se descargó exactamente, o el servidor de autorización debe rechazarlo.
+- Las credenciales se clavean por emisor, nunca se comparten entre servidores de autorización.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 12.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 12.

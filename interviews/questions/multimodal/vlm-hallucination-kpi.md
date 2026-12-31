@@ -16,7 +16,7 @@ related: [multimodal/spatial-reasoning-limit]
 updated: 2026-11-03
 ---
 
-Tu modelo vision-language en producción responde preguntas sobre fotos de producto. Los tickets de soporte dicen que inventa objetos y malinterpreta números, pero el score del benchmark offline está bien. Diseña el monitoreo de producción y el plan de respuesta.
+Tu modelo vision-language en producción responde preguntas sobre fotos de producto. Los tickets de soporte dicen que inventa objetos y malinterpreta números, pero la puntuación del benchmark offline está bien. Diseña el monitoreo de producción y el plan de respuesta.
 
 ## Respuesta corta
 
@@ -39,7 +39,7 @@ def cross_modal_error_rate(image_emb, text_emb, text_confidence, sim_threshold=0
     return high_conf_low_sim.float().mean().item()
 ```
 
-La confianza del texto es la probabilidad media por token de la respuesta. El checker es un modelo contrastivo de imagen-texto independiente del generador. Los dos umbrales vienen de tus propios datos: calíbralos sobre una muestra etiquetada de respuestas con y sin grounding.
+La confianza del texto es la probabilidad media por token de la respuesta. El verificador es un modelo contrastivo de imagen-texto independiente del generador. Los dos umbrales vienen de tus propios datos: calíbralos sobre una muestra etiquetada de respuestas con y sin grounding.
 
 ### El dashboard
 
@@ -57,11 +57,11 @@ La confianza del texto es la probabilidad media por token de la respuesta. El ch
 
 ### Límites de la métrica
 
-Un checker contrastivo puntúa similitud de imagen completa, así que se pierde un dígito incorrecto en una descripción que de otro modo coincide. Empárelo con verificaciones de tarea: parsea los números de la respuesta y compáralos con un pase de reconocimiento de texto, o pídele al modelo la región que leyó y verifica que la región no esté vacía.
+Un checker contrastivo puntúa similitud de imagen completa, así que se pierde un dígito incorrecto en una descripción que de otro modo coincide. Empárelo con verificaciones de tarea: analiza los números de la respuesta y compáralos con un pase de reconocimiento de texto, o pídele al modelo la región que leyó y verifica que la región no esté vacía.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué un checker independiente y no la confianza del propio modelo? Esperado: el modelo está seguro cuando alucina, que es la falla; el checker da una segunda opinión que no comparte los puntos ciegos del generador.
+- **Nivel 3:** ¿Por qué un checker independiente y no la confianza del propio modelo? Esperado: el modelo está seguro cuando alucina, que es la falla; el verificador da una segunda opinión que no comparte los puntos ciegos del generador.
 - **Nivel 3:** ¿Cómo fijas los dos umbrales? Esperado: etiqueta unas cientos de respuestas como con o sin grounding, barre los umbrales, y escoge el par que atrapa la mayoría de las alucinaciones con una carga de revisión que el equipo pueda pagar.
 - **Nivel 4:** La tasa sube solo para un cliente. ¿Qué revisas? Esperado: su origen de imagen: resolución, iluminación, una línea de producto nueva con texto que el modelo malinterpreta; el split por cliente existe por esa razón.
 - **Nivel 4:** ¿Cómo decides entre un cambio de modelo y un cambio de ruteo? Esperado: el ruteo es barato e inmediato y protege a los usuarios hoy; un cambio de modelo necesita datos con grounding y una re-medicción; haz ambos en ese orden y deja que la métrica arbitre.

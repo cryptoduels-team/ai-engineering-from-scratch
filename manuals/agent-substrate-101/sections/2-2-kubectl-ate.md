@@ -29,7 +29,7 @@ go install ./cmd/kubectl-ate
 
 `kubectl` encuentra el plugin solo en tu `PATH`. Comprueba que `~/.local/bin` esté en él, o el directorio `$(go env GOPATH)/bin` cuando uses `go install`.
 
-**Medimos** la compilación una vez en un guest de servidor x86 con 16 vCPU y 23 GB. `go install` tomó 5 s después de la instalación del control plane, porque los módulos de Go ya estaban en disco. En nuestros runs siempre compilamos el plugin desde el tag. Verificamos que ambos archivos de release existen, y no medimos la descarga.
+**Medimos** la compilación una vez en un guest de servidor x86 con 16 vCPU y 23 GB. `go install` tomó 5 s después de la instalación del control plane, porque los módulos de Go ya estaban en disco. En nuestras ejecuciones siempre compilamos el plugin desde el tag. Verificamos que ambos archivos de release existen, y no medimos la descarga.
 
 Comprueba la versión antes de seguir:
 
@@ -63,7 +63,7 @@ Error: failed to connect to ate-api-server: getting api service: Get "https://12
 
 Los actores siguieron sirviendo peticiones durante esa caída. Solo el CLI y el proxy fallaron. [La sección 2.3](#s-your-first-actor-and-the-proxy) tiene los números.
 
-Segundo, la flag `--endpoint` omite el port-forward. Un programa dentro del cluster pasa la dirección de `ate-api-server` y le conecta directamente. Su pod debe estar en un namespace con la etiqueta `ate.dev/api-access=true` {{docs}}. Nosotros no pusimos esa etiqueta, y sí vimos la regla de red detrás de ella en el run con kagent. Un pod en `default` no podía alcanzar la API, y un pod en `kagent` sí. [La sección 5.1](#s-client-authentication) tiene esa sonda.
+Segundo, la flag `--endpoint` omite el port-forward. Un programa dentro del cluster pasa la dirección de `ate-api-server` y le conecta directamente. Su pod debe estar en un namespace con la etiqueta `ate.dev/api-access=true` {{docs}}. Nosotros no pusimos esa etiqueta, y sí vimos la regla de red detrás de ella en la ejecución con kagent. Un pod en `default` no podía alcanzar la API, y un pod en `kagent` sí. [La sección 5.1](#s-client-authentication) tiene esa sonda.
 
 ## La advertencia de la identidad compartida
 

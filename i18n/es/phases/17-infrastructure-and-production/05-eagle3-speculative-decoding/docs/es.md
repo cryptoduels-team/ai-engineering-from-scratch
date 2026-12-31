@@ -16,7 +16,7 @@
 
 ## El problema
 
-El decode está limitado por memoria. En una H100 ejecutando Llama 3.3 70B FP8, cada paso de decode lee todos los ~70 GB de pesos desde la HBM y emite un token por secuencia. El cómputo de la GPU está casi ocioso durante el decode — el cuello de botella es el ancho de banda de la HBM, no el throughput de las matmul.
+El decode está limitado por memoria. En una H100 ejecutando Llama 3.3 70B FP8, cada paso de decode lee todos los ~70 GB de pesos desde la HBM y emite un token por secuencia. El cómputo de la GPU está casi ocioso durante el decode — el cuello de botella es el ancho de banda de la HBM, no el rendimiento de las matmul.
 
 La decodificación especulativa aprovecha esa brecha. Genera K tokens candidatos con un modelo draft barato y luego pide al modelo objetivo que verifique los K en un único pase forward. Cada token verificado es efectivamente gratis (se amortiza en un forward en lote de K que el objetivo habría tenido que hacer de todos modos).
 
@@ -45,7 +45,7 @@ Alpha varía según la carga de trabajo. En chat general estilo ShareGPT, EAGLE-
 
 ### La receta de producción de 2026
 
-1. Despliega el modelo objetivo tal cual. Mide TTFT, ITL y throughput de línea base a la concurrencia objetivo.
+1. Despliega el modelo objetivo tal cual. Mide TTFT, ITL y rendimiento de línea base a la concurrencia objetivo.
 2. Habilita el draft EAGLE-3 vía vLLM `speculative_config`. Vuelve a ejecutar el benchmark.
 3. Registra la tasa de aceptación alpha. vLLM V1 la reporta como `spec_decode_metrics.accepted_tokens_per_request`. Divide entre la longitud de draft solicitada para obtener alpha.
 4. Si alpha < 0.55 en la distribución de tráfico de producción, desactiva el spec decode o entrena un draft EAGLE-3 específico de dominio.

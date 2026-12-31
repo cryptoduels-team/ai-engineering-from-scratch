@@ -1,6 +1,6 @@
 {
   "lesson": "11-mcp-server-design-and-integration",
-  "title": "MCP separa la capacidad del host",
+  "title": "Cómo separar las capacidades del entorno anfitrión con MCP",
   "questions": [
     {
       "stage": "pre",
@@ -28,7 +28,7 @@
     },
     {
       "stage": "check",
-      "question": "Un tools/call necesita entradas de roots, sampling y elicitation. ¿Cuál es el patrón de cable actual?",
+      "question": "Una solicitud tools/call necesita entradas de roots, sampling y elicitation. ¿Cuál es el formato de intercambio actual?",
       "options": [
         "El servidor crea una sesión de MCP, almacena callbacks pendientes y espera a notifications/initialized",
         "El cliente precarga en cada argumento inicial de herramienta todas las raíces, respuestas de aprobación y salidas de modelo posibles",
@@ -69,10 +69,10 @@
         "Un POST initialize que devuelve Mcp-Session-Id y exige un DELETE en el cierre",
         "Una sesión WebSocket propiedad del servidor que lleva solicitudes de sampling directas",
         "Un único endpoint POST, respuestas JSON o SSE por solicitud y sin sesión de protocolo",
-        "Un endpoint POST para solicitudes y un stream GET permanente reanudado con Last-Event-ID"
+        "Un punto de acceso POST para solicitudes y un flujo GET permanente reanudado con Last-Event-ID"
       ],
       "correct": 2,
-      "explanation": "El Streamable HTTP actual usa un único endpoint POST y solicitudes auto descritivas. Elimina el stream GET, las sesiones de protocolo, la eliminación de sesión y la reanudación con Last-Event-ID."
+      "explanation": "El Streamable HTTP actual usa un único endpoint POST y solicitudes auto descritivas. Elimina el flujo GET, las sesiones de protocolo, la eliminación de sesión y la reanudación con Last-Event-ID."
     }
   ]
 }

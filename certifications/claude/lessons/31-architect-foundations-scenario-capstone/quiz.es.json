@@ -30,10 +30,10 @@
       "stage": "check",
       "question": "Un JSON válido contiene un valor no respaldado por su fuente citada. ¿Qué puerta de arquitectura falló?",
       "options": [
-        "La validación de procedencia después de que la respuesta pase la validación estructural de schema",
+        "La validación de procedencia después de que la respuesta pase la validación estructural de esquema",
         "El presupuesto de contexto, porque el detalle de fuente ausente indica una ventana de evidencia insuficiente",
         "La autorización de herramientas, porque la recuperación devolvió evidencia insuficiente",
-        "La validación de schema, porque la estructura debería probar que la evidencia citada implica cada valor"
+        "La validación de esquema, porque la estructura debería probar que la evidencia citada implica cada valor"
       ],
       "correct": 0,
       "explanation": "La validez estructural pasó, pero la fuente no respalda el valor. La capa de procedencia debe rechazarlo o escalarlo."
@@ -66,7 +66,7 @@
       "stage": "post",
       "question": "Un diseño contiene muchas funcionalidades de Claude pero ningún control para un conflicto de política nombrado. ¿Cómo debería juzgarse?",
       "options": [
-        "Listo en cuanto la validación de schema pase para cada salida, con independencia de conflictos de política sin resolver",
+        "Listo en cuanto la validación de esquema pase para cada salida, con independencia de conflictos de política sin resolver",
         "Listo si el modelo elegido tiene suficiente contexto para incluir toda la política y cada fuente potencialmente en conflicto",
         "Sofisticado porque combinar más funcionalidades de producto aumenta el número de fronteras disponibles para absorber fallos de política",
         "Incompleto porque la densidad de funcionalidades no cierra ni controla la ruta de fallo del conflicto de política nombrado"

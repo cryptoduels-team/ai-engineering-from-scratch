@@ -10,6 +10,6 @@ int8 guarda valores de -128 a 127. La forma simétrica usa $[-127, 127]$, para q
 
 Un valor grande en un tensor hace grande la escala por tensor. Todos los valores pequeños entonces se redondean a unos pocos enteros o a 0. Los pesos y activaciones de LLM tienen tales valores atípicos. Las escalas por fila, las escalas por grupo y métodos como AWQ en la lección reducen esta pérdida.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 La lección también construye cuantización asimétrica con un punto cero, un barrido sobre anchos de bits, y GPTQ simulado, que corrige el error de redondeo de una columna con las columnas siguientes. Los motores de inferencia guardan pesos int8 o int4 en esta forma y multiplican por la escala dentro del producto matricial.

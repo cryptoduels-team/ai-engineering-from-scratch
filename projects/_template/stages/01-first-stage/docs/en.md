@@ -1,47 +1,47 @@
-# Parse a bounded task label
+# Analiza una etiqueta de tarea acotada
 
-> A queue needs stable identifiers before it can reliably deduplicate work.
+> Una cola necesita identificadores estables antes de poder deduplicar trabajo con fiabilidad.
 
-**Type:** Build
-**Languages:** Python
-**Stage:** 1 of 4 (starter; extend this draft)
-**Time:** ~1 hour
+**Tipo:** Construcción
+**Lenguajes:** Python
+**Etapa:** 1 de 4 (punto de partida; amplía este borrador)
+**Tiempo:** ~1 hora
 
-## What you build
+## Qué vas a construir
 
-Implement `first_function(argument: str) -> str` in `your_package/first.py`. It returns a normalized identifier or raises an error that identifies whether the input type or grammar is wrong.
+Implementa `first_function(argument: str) -> str` en `your_package/first.py`. Devuelve un identificador normalizado o lanza un error que indique si el tipo de entrada o la gramática son incorrectos.
 
-## Why it matters
+## Por qué importa
 
-A worker that treats `Ship-Report` and `ship-report` as different tasks can duplicate a delivery. A parser establishes a single representation before the task reaches persistent storage.
+Un trabajador que trata `Ship-Report` y `ship-report` como tareas distintas puede duplicar una entrega. Un analizador establece una única representación antes de que la tarea llegue al almacenamiento persistente.
 
-## The concept
+## El concepto
 
-Normalize surrounding whitespace and lowercase the label, then validate the entire result. For example, `  Ship-Report2  ` becomes `ship-report2`. Internal whitespace remains invalid. Do not remove bad characters until the string happens to pass: `ship/report` and `ship-report` might refer to different tasks.
+Normaliza los espacios en blanco de los extremos y pasa la etiqueta a minúsculas, luego valida el resultado completo. Por ejemplo, `  Ship-Report2  ` se convierte en `ship-report2`. Los espacios internos siguen siendo inválidos. No elimines los caracteres incorrectos hasta que la cadena pase por casualidad: `ship/report` y `ship-report` podrían referirse a tareas diferentes.
 
-Add an original, registered `figure` mechanism before marking this project ready. Show the input, normalization, length check, grammar check, and accepted or rejected terminal state.
+Añade un mecanismo `figure` original y registrado antes de marcar este proyecto como listo. Muestra la entrada, la normalización, la comprobación de longitud, la comprobación de gramática y el estado terminal aceptado o rechazado.
 
-## Your task
+## Tu tarea
 
 ```python
 def first_function(argument: str) -> str: ...
 ```
 
-Reject non-string inputs with `TypeError`. A normalized label must have 1 to 32 characters, begin with an ASCII letter, and contain lowercase ASCII letters, digits or single hyphens between nonempty segments. Invalid strings raise `ValueError`. The function has no filesystem or network effects.
+Rechaza las entradas que no sean cadenas con `TypeError`. Una etiqueta normalizada debe tener de 1 a 32 caracteres, empezar por una letra ASCII y contener letras ASCII minúsculas, dígitos o guiones simples entre segmentos no vacíos. Las cadenas inválidas lanzan `ValueError`. La función no tiene efectos en el sistema de archivos ni en la red.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py your-project-id --stage 1 --path /tmp/my-project-work
 ```
 
-The tests distinguish type errors from malformed text and check normalization, boundaries, ambiguous separators and traversal-like strings. Add an unseen example to your own tests before you inspect the solution.
+Las pruebas distinguen los errores de tipo del texto mal formado y comprueban la normalización, los límites, los separadores ambiguos y las cadenas con aspecto de recorrido de rutas. Añade un ejemplo no visto a tus propias pruebas antes de inspeccionar la solución.
 
-## Check yourself
+## Compruébalo tú mismo
 
-1. Why is rejecting a slash safer than replacing it with a hyphen?
-2. Which boundary would be missed by testing only a normal label?
+1. ¿Por qué rechazar una barra es más seguro que sustituirla por un guion?
+2. ¿Qué límite se pasaría por alto si solo probaras una etiqueta normal?
 
-## Going further
+## Para ir más allá
 
-Use the accepted label as a task key in stage two, then add explicit duplicate handling and a bounded retry state machine. Extend this scaffold to four complete stages and record a real artifact demonstration.
+Usa la etiqueta aceptada como clave de tarea en la etapa dos, luego añade un manejo explícito de duplicados y una máquina de estados de reintentos acotada. Amplía este esqueleto a cuatro etapas completas y registra una demostración real del artefacto.

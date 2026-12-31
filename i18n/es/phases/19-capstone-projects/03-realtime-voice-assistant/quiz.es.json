@@ -1,0 +1,90 @@
+{
+  "lesson": "03-realtime-voice-assistant",
+  "title": "Proyecto final 03 — Asistente de voz en tiempo real (de ASR a LLM a TTS)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué no se puede construir un agente de voz encadenando tres llamadas REST bloqueantes?",
+      "options": [
+        "Los endpoints REST tienen un timeout máximo de 30 segundos",
+        "REST es incompatible con WebRTC",
+        "La serialización de JSON es demasiado lenta para datos de audio",
+        "Una latencia de extremo a extremo por debajo de 800 ms requiere streaming en pipeline en cada etapa"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la función del turn-detector junto con el VAD?",
+      "options": [
+        "Mezcla música de fondo en el stream de salida",
+        "Detecta qué hablante está hablando en una llamada multiparte",
+        "Lee transcripciones parciales y evalúa si el usuario realmente terminó de hablar",
+        "Entrena un clon de voz personalizado para el agente"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Cuando el usuario empieza a hablar mientras el agente está a mitad de respuesta, ¿qué debe suceder para que el barge-in se sienta natural?",
+      "options": [
+        "El TTS termina la oración actual antes de ceder el turno",
+        "El agente sube el volumen del TTS para afirmar su prioridad",
+        "El TTS se cancela de inmediato, se descarta la salida restante del LLM y el ASR se reactiva",
+        "El pipeline almacena en buffer el audio del usuario hasta que el TTS termine"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se emite un filler corto como \"un momento, déjame revisar\" cuando una herramienta supera los ~300 ms?",
+      "options": [
+        "Activa un modelo ASR de respaldo",
+        "Evita el silencio para que la conversación no se estanque mientras se ejecuta la herramienta en un canal paralelo",
+        "Mejora el WER en la siguiente intervención",
+        "Reinicia el jitter buffer de WebRTC"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Dentro de cuánto tiempo, aproximadamente, desde el primer token del LLM debe salir el primer fragmento de audio del servidor?",
+      "options": [
+        "200ms",
+        "800ms",
+        "2 segundos",
+        "20ms"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué métrica mide directamente las interrupciones indebidas (barge-in) o el cierre de turno excesivamente prematuro?",
+      "options": [
+        "MOS",
+        "Tasa de cortes falsos",
+        "Tasa de aceptación",
+        "WER"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Con una pérdida de paquetes inferior al 3%, ¿cuáles dos comportamientos adaptativos utiliza el pipeline?",
+      "options": [
+        "Cambiar a un LLM más grande y desactivar el TTS",
+        "Retener transcripciones parciales y elevar el umbral de la puerta de voz del VAD",
+        "Reiniciar la sala de LiveKit",
+        "Recurrir a códecs de audio PSTN"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

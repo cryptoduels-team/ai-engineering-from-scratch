@@ -2,10 +2,10 @@
 
 > Una pose es un conjunto ordenado de puntos clave. Un detector de puntos clave es un regresor de mapas de calor. Todo lo demás es trabajo administrativo.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Phase 4 Lesson 06 (Detección), Phase 4 Lesson 07 (U-Net)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 lección 06 (Detección), Fase 4 lección 07 (U-Net)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de Aprendizaje
 
@@ -28,13 +28,13 @@ La pregunta de ingeniería es la escala. Una pose de una sola persona en una sol
 
 ```mermaid
 flowchart LR
-    subgraph TD["Top-down pipeline"]
-        A1["Detect person boxes"] --> A2["Crop each box"]
-        A2 --> A3["Per-box keypoint model<br/>(HRNet, ViTPose)"]
+    subgraph TD["Pipeline top-down"]
+        A1["Detectar cajas de personas"] --> A2["Recortar cada caja"]
+        A2 --> A3["Modelo de puntos clave por caja<br/>(HRNet, ViTPose)"]
     end
-    subgraph BU["Bottom-up pipeline"]
-        B1["One pass over image"] --> B2["All keypoint heatmaps<br/>+ association field"]
-        B2 --> B3["Group keypoints into<br/>instances (greedy matching)"]
+    subgraph BU["Pipeline bottom-up"]
+        B1["Una pasada sobre la imagen"] --> B2["Todos los mapas de calor de puntos clave<br/>+ campo de asociación"]
+        B2 --> B3["Agrupar puntos clave en<br/>instancias (emparejamiento voraz)"]
     end
 
     style TD fill:#dbeafe,stroke:#2563eb
@@ -44,14 +44,14 @@ flowchart LR
 - **Top-down** — detectar personas primero y luego ejecutar un modelo de puntos clave por persona en cada recorte. Máxima precisión; escala linealmente con el número de personas.
 - **Bottom-up** — una pasada hacia adelante predice todos los puntos clave más un campo de asociación; agruparlos. Tiempo constante independientemente del tamaño de la multitud.
 
-Top-down (HRNet, ViTPose) es el líder en precisión; bottom-up (OpenPose, HigherHRNet) es el líder en throughput para escenas multitudinarias.
+Top-down (HRNet, ViTPose) es el líder en precisión; bottom-up (OpenPose, HigherHRNet) es el líder en rendimiento para escenas multitudinarias.
 
 ### Regresión de mapas de calor
 
 En lugar de regresar `(x, y)` directamente, se predice un mapa de calor `H x W` por punto clave con un blob gaussiano centrado en la ubicación real.
 
 ```math
-\text{target}[k, y, x] = \exp\left(-\frac{(x - \mathit{cx}_k)^2 + (y - \mathit{cy}_k)^2}{2 \sigma^2}\right)
+\text{objetivo}[k, y, x] = \exp\left(-\frac{(x - \mathit{cx}_k)^2 + (y - \mathit{cy}_k)^2}{2 \sigma^2}\right)
 ```
 
 En la inferencia, el argmax de cada mapa de calor es la ubicación predicha del punto clave.
@@ -67,10 +67,10 @@ El argmax produce coordenadas enteras. Para precisión subpíxel, se refina ajus
 El truco de OpenPose para la asociación bottom-up. Para cada par de puntos clave conectados (p. ej., del hombro izquierdo al codo izquierdo), se predice un campo de 2 canales que codifica el vector unitario que apunta de uno al otro. Para asociar un hombro con su codo, se integra el PAF a lo largo de la línea que conecta los pares candidatos; el par con la integral más alta se empareja.
 
 ```
-For each connection (limb):
-  PAF channels: 2 (unit vector x, y)
-  Line integral: sum over sample points of (PAF . line_direction)
-  Higher integral = stronger match
+Para cada conexión (miembro):
+  Canales PAF: 2 (vector unitario x, y)
+  Integral de línea: suma sobre los puntos de muestreo de (PAF · dirección de la línea)
+  Integral más alta = mejor coincidencia
 ```
 
 Elegante y escala a tamaños de multitud arbitrarios sin recortes por persona.
@@ -185,7 +185,7 @@ for step in range(200):
     imgs = torch.from_numpy(np.stack([b[0] for b in batch]))
     hms = torch.from_numpy(np.stack([b[1] for b in batch]))
     pred = model(imgs)
-    # Upsample pred to full resolution
+    # Amplía la predicción a la resolución original
     pred = F.interpolate(pred, size=hms.shape[-2:], mode="bilinear", align_corners=False)
     loss = F.mse_loss(pred, hms)
     opt.zero_grad(); loss.backward(); opt.step()

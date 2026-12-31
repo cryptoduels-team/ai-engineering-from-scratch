@@ -2,7 +2,7 @@
   "id": "lora-forward",
   "title": "Capa lineal LoRA",
   "kind": "implement",
-  "summary": "Paso hacia adelante de una capa lineal con un adaptador de bajo rango, fusión del adaptador en el peso y el número de parámetros entrenables.",
+  "summary": "Calcula la salida de una capa lineal con un adaptador de bajo rango. Fusiona el adaptador con los pesos y cuenta los parámetros entrenables.",
   "difficulty": "easy",
   "tags": [
     "lora",

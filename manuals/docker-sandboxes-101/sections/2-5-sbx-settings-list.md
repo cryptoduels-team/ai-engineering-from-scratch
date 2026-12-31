@@ -1,12 +1,14 @@
 # sbx settings list
 
-> Cada configuración tiene un valor por defecto, una fuente, un override de usuario y una flag de reinicio; algunas tienen un alias de entorno, y `sbx settings list --json` es la única lista completa.
+> Cada configuración tiene un valor por defecto, una fuente, un override y una flag de reinicio, y algunas tienen un alias de entorno, pero `sbx settings list --json` es la lista completa.
 
 Tu empresa enruta cada conexión por un proxy, y tu primer `sbx run` no puede traer una plantilla. La solución es una configuración, `proxy`. Las preguntas son dónde fijarla, si el daemon debe reiniciarse y qué valor gana cuando una variable de entorno discrepa. Al terminar esta sección puedes leer un registro de `sbx settings list --json`, cambiar una configuración y saber cuándo se necesita `sbx daemon restart`.
 
 ## Un registro
 
-**Configuración:** una clave como `proxy` con un tipo, un valor por defecto, un valor evaluado y una fuente. `sbx settings list --json` imprimió 31 registros en el Mac de la grabación, cada uno con `key`, `type`, `default`, `value`, `source` y `description`, y algunos con `env_var` o `requires_restart`. La fuente es uno de tres valores: `default`, `envvar` u `override` {{help-sbx sbx settings list}}. El tipo es `bool`, `int`, `float`, `string` o `json`, y `sbx settings set KEY VALUE` analiza el valor por ese tipo {{help-sbx sbx settings set}}. Trece de las 31 claves no tienen `env_var`, entre ellas `proxy`, `mcp.forceLocalGateway` y `skills.defaultMode`, así que el entorno no puede fijarlas y solo un override puede.
+**Configuración:** una clave como `proxy` con un tipo, un valor por defecto, un valor evaluado y una fuente. `sbx settings list --json` imprimió 31 registros en el Mac de la grabación. Cada uno tiene `key`, `type`, `default`, `value`, `source` y `description`, y algunos con `env_var` o `requires_restart`. La fuente es uno de tres valores: `default`, `envvar` u `override` {{help-sbx sbx settings list}}. El tipo es `bool`, `int`, `float`, `string` o `json`, y `sbx settings set KEY VALUE` analiza el valor por ese tipo {{help-sbx sbx settings set}}.
+
+Trece de las 31 claves no tienen `env_var`, entre ellas `proxy`, `mcp.forceLocalGateway` y `skills.defaultMode`. El entorno no puede fijar esas trece. Solo un override puede.
 
 ```listing
 title: cinco de los 31 registros
@@ -75,7 +77,7 @@ note: Cortado a kit.trustedSigners, proxy, proxy.sandbox, skills.defaultMode y s
 ]
 ```
 
-El registro de `proxy` muestra la forma de un valor. Acepta una URL, una fuente PAC, `system` o `direct`, y una cadena vacía significa automático: `HTTP(S)_PROXY` si está definida, si no el proxy del sistema operativo del host. `proxy.sandbox` lo estrecha solo al egreso de la sandbox, y es la que tiene un alias de entorno, `DOCKER_SANDBOXES_PROXY`.
+El registro de `proxy` muestra la forma de un valor. Acepta una URL, una fuente PAC, `system` o `direct`. Una cadena vacía significa automático: `HTTP(S)_PROXY` si está definida, si no el proxy del sistema operativo del host. `proxy.sandbox` lo estrecha solo al egreso de la sandbox, y es la que tiene un alias de entorno, `DOCKER_SANDBOXES_PROXY`.
 
 ## Precedencia y reinicio
 
@@ -94,11 +96,13 @@ Some fields were truncated; use --no-trunc or --json to see them in full.
 RESTART=yes: existing daemon-side consumers require `sbx daemon restart`. Supported CLI clients and new sandboxes use their current proxy settings immediately.
 ```
 
-Quince claves llevan `"requires_restart": true` en el Mac de la grabación: las cuatro claves `proxy*`, las tres claves `no_proxy*`, las seis claves `ssh.*`, `tls.allowNegativeSerial` y `mcp.forceLocalGateway`. Las otras dieciséis aplican dentro de los cinco segundos. Algunas de ellas, como `skills.defaultMode` y `sandbox.disk.dockerVolume`, dicen en su descripción que solo las sandboxes creadas después del cambio ven el valor nuevo.
+Quince claves llevan `"requires_restart": true` en el Mac de la grabación: las cuatro `proxy*`, las tres `no_proxy*`, las seis `ssh.*`, `tls.allowNegativeSerial` y `mcp.forceLocalGateway`. Las otras dieciséis aplican dentro de los cinco segundos. Algunas de ellas, como `skills.defaultMode` y `sandbox.disk.dockerVolume`, dicen en su descripción que solo las sandboxes creadas después del cambio ven el valor nuevo.
 
 ## Dónde discrepan la CLI y las docs
 
-La página de configuraciones de las docs y la CLI listan claves distintas, y [la tabla de configuraciones](#s-ref-settings-keys-environment-variables-and-paths) imprime solo las claves que devolvió la CLI. Cuatro claves están en la CLI y no en las docs: `ssh.autoCreate`, `ssh.defaultAgent` con valor por defecto `shell`, `ssh.defaultTemplate` y `ssh.workspaceRoot`, como registra [el conflicto C20](#s-ref-sources-and-the-conflicts-register). Cuatro claves están en las docs y no en la salida de la CLI: `feature.model`, `feature.sandbox-gpu`, `feature.udp-egress` y `diagnostics.autoUploadErrorCooldownInDays`, como registra [el conflicto C19](#s-ref-sources-and-the-conflicts-register). La última tiene un valor por defecto documentado de 1 {{docs-sbx diagnostics.autoUploadErrorCooldownInDays}}. La captura ejecutó `sbx settings get` solo en `skills.defaultMode` y `kit.allowedSources`, así que lo que `get` responde para una clave `feature.*` está abierto.
+La página de configuraciones de las docs y la CLI listan claves distintas. [La tabla de configuraciones](#s-ref-settings-keys-environment-variables-and-paths) imprime solo las claves que devolvió la CLI.
+
+Cuatro claves están en la CLI y no en las docs: `ssh.autoCreate`, `ssh.defaultAgent` con valor por defecto `shell`, `ssh.defaultTemplate` y `ssh.workspaceRoot`. Lo registra [el conflicto C20](#s-ref-sources-and-the-conflicts-register). Cuatro claves están en las docs y no en la salida de la CLI: `feature.model`, `feature.sandbox-gpu`, `feature.udp-egress` y `diagnostics.autoUploadErrorCooldownInDays`, como registra [el conflicto C19](#s-ref-sources-and-the-conflicts-register). La última tiene un valor por defecto documentado de 1 {{docs-sbx diagnostics.autoUploadErrorCooldownInDays}}. La captura ejecutó `sbx settings get` solo en `skills.defaultMode` y `kit.allowedSources`, así que lo que `get` responde para una clave `feature.*` está abierto.
 
 Un valor por defecto discrepa. Las docs te dicen que ejecutes `sbx settings set platform.allowExperimentalFeatures true` antes de `feature.model` {{docs-sbx Enable model selection}}, lo que implica `false`. La captura imprime `true` con fuente `default`, como registra [el conflicto C18](#s-ref-sources-and-the-conflicts-register).
 

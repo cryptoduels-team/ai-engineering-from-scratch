@@ -1,57 +1,57 @@
-# Run a bounded local worker pool
+# Limita el número de procesos locales simultáneos
 
-> Concurrency becomes useful when every dispatched worker uses the same durable claim and receipt path.
+> Para ejecutar tareas en paralelo, cada proceso debe usar el mismo mecanismo persistente de asignación y entrega de resultados.
 
-**Type:** Build
-**Languages:** Go
-**Prerequisites:** Complete stages 1 through 3; understand their exported types and failure contracts.
-**Stage:** 4 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Requisitos previos:** completa las etapas 1 a 3; entiende sus tipos exportados y sus contratos de fallo.
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Run the whole farm across processes. Implement `stage4.go` in your initialized workspace. The supplied CLI calls your implementation; it does not import the reference solution.
+Ejecuta toda la granja entre procesos. Implementa `stage4.go` en tu espacio de trabajo inicializado. La CLI provista llama a tu implementación; no importa la solución de referencia.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-Implement a bounded goroutine pool around an injected callback. A channel carries unique work IDs; at most the configured worker count calls the callback simultaneously. Collect successful Items and sort by ID. If one callback fails, return its error alongside the successes you actually collected. Cancellation stops new useful work and is passed into every callback.
+Usa un grupo de goroutines con un límite de concurrencia para ejecutar la función recibida como argumento. Un canal distribuye identificadores de trabajo únicos. No permitas más llamadas simultáneas de las configuradas. Reúne los elementos Item obtenidos y ordénalos por identificador. Si una llamada falla, devuelve el error junto con los resultados que ya recibiste. Al cancelar, deja de iniciar tareas y comunica la cancelación a cada función.
 
-The final `run` command uses this pool to launch operating-system worker processes. Each callback executes this same compiled binary with the worker command. Each process acquires one persisted shard, evaluates its recorded predictions and submits through the current lease. Work runs in bounded waves until all shards finish or every remaining shard has an unexpired owner.
+El comando `run` usa este grupo para iniciar procesos del sistema operativo. Cada llamada ejecuta el mismo binario con el comando worker. Cada proceso obtiene una partición del registro persistente, evalúa las predicciones almacenadas y entrega el resultado con su asignación vigente. Sigue trabajando por grupos hasta que todas las particiones estén completas o las pendientes ya tengan una asignación vigente.
 
-For the four-case sample and workers 2, two waves create four short-lived processes. The bound 2 describes simultaneous processes, not total process count. The resulting report shows 3 correct out of 4, complete coverage, the dataset hash, shard owners and actual process IDs. PIDs vary between runs; the scores come from the supplied responses.
+Con cuatro casos y un límite de dos procesos simultáneos, se crean cuatro procesos de corta duración en dos tandas. El informe muestra tres aciertos de cuatro, cobertura completa, el hash del conjunto de datos, los titulares de las particiones y los identificadores reales de los procesos. Los PID varían entre ejecuciones. Las puntuaciones dependen de las respuestas proporcionadas.
 
-The final-stage tests run a delayed old worker alongside a replacement. After the replacement commits, the old process exits with a fencing error and the persisted snapshot remains unchanged. The tests also crash a worker, restart from disk, reject changed datasets and preserve corrupt input for diagnosis. This is same-host coordination, not a multi-machine transport.
+Las pruebas de etapa final ejecutan un worker antiguo retardado junto a un reemplazo. Después de que el reemplazo confirma, el proceso antiguo sale con un error de fencing y la instantánea persistida queda sin cambios. Las pruebas también hacen caer un worker, reinician desde disco, rechazan conjuntos de datos cambiados y conservan la entrada corrupta para diagnóstico. Esta es coordinación en el mismo host, no transporte entre máquinas.
 
 ```figure
 pj-distributed-eval-farm-4
 ```
 
-## Your contract
+## Tu contrato
 
 ```go
 func Parallel(ctx context.Context, ids []string, workers int, run func(context.Context, string) (string, error)) ([]Item, error)
 ```
 
-Keep the public signature and errors in `types.go`. Rejected calls must preserve the caller's prior state. Read [the project API](../../../API.md) for the final artifact's file and process boundaries.
+Conserva la firma pública y los errores en `types.go`. Las llamadas rechazadas deben preservar el estado previo del llamador. Lee [la API del proyecto](../../../API.md) para conocer los límites de archivos y procesos del artefacto final.
 
-## Implementation hint
+## Pista de implementación
 
-Only the dispatch goroutine closes the jobs channel. Close results after all workers exit. Give result collection enough capacity or keep draining it after an error to avoid stranding senders.
+Solo la goroutine que distribuye las tareas debe cerrar el canal de trabajo. Cierra el canal de resultados cuando terminen todos los procesos de trabajo. Dale suficiente capacidad o sigue leyendo después de un error para que ningún emisor quede bloqueado.
 
-## Verify your work
+## Comprueba tu trabajo
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py distributed-eval-farm --stage 4 --path /tmp/distributed-eval-farm-work --strict
 ```
 
-The grader exercises your selected workspace, including the earlier stages. Its reference mode is a separate instructor check and does not earn learner completion.
+El evaluador ejercita tu espacio de trabajo seleccionado, incluidas las etapas anteriores. Su modo de referencia es una comprobación separada del instructor y no otorga la finalización del aprendiz.
 
-## Investigate a failure
+## Investiga un fallo
 
-Run the sample with workers 1 and 2 and compare coverage and receipts, not wall-clock speed. Try workers 0 and a canceled context. Explain why a callback that ignores context can still delay pool shutdown.
+Ejecuta la muestra con uno y dos procesos. Compara la cobertura y los comprobantes, no el tiempo transcurrido. Prueba también con cero procesos y con un contexto cancelado. Explica por qué una función que ignora el contexto puede retrasar el cierre del grupo.
 
-## Sources and limits
+## Fuentes y limitaciones
 
-Study the standard-library [os package](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) and [Go pipelines guide](https://go.dev/blog/pipelines) as needed. These exercises and samples are original. Process recovery is demonstrated on one host; the README names the filesystem and evaluation limits you must preserve when adapting the artifact.
+Estudia según el caso el [paquete os](https://pkg.go.dev/os), [context](https://pkg.go.dev/context) y la [guía de pipelines de Go](https://go.dev/blog/pipelines) de la biblioteca estándar. Estos ejercicios y muestras son originales. La recuperación de procesos se demuestra en un solo host; el README nombra los límites de sistema de archivos y de evaluación que debes conservar al adaptar el artefacto.

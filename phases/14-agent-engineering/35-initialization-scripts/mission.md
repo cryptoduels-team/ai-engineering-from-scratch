@@ -1,27 +1,27 @@
-# Mission - Initialization Scripts for Agents
+# Misión - Scripts de inicialización para agentes
 
-## Goal
-Build `init_agent.py` that probes runtime, dependencies, test command, env vars, and state freshness, then writes `init_report.json` and halts the session loud when a block-severity probe fails.
+## Objetivo
+Construye `init_agent.py`, que sondea el entorno de ejecución, las dependencias, el comando de pruebas, las variables de entorno y la vigencia del estado, y luego escribe `init_report.json` y detiene la sesión de forma ruidosa cuando falla una sonda de severidad bloqueante.
 
-## Inputs
-- A repo with a `requirements.txt` (or equivalent), a test command, and the workbench state file from lesson 34
-- The probe table from the lesson (runtime, deps, paths, env, state freshness, last-known-good commit)
+## Entradas
+- Un repositorio con un `requirements.txt` (o equivalente), un comando de pruebas y el archivo de estado del workbench de la lección 34
+- La tabla de sondas de la lección (entorno de ejecución, dependencias, rutas, variables de entorno, vigencia del estado, último commit bueno conocido)
 
-## Deliverables
-- `init_agent.py` with one function per probe returning `(name, status, detail)`
-- `init_report.json` carrying the full probe set and a timestamp
-- Non-zero exit on any block-severity probe failure
+## Entregables
+- `init_agent.py` con una función por sonda que devuelve `(name, status, detail)`
+- `init_report.json` con el conjunto completo de sondas y una marca de tiempo
+- Código de salida distinto de cero ante cualquier fallo de una sonda de severidad bloqueante
 
-## Acceptance
-- `python3 code/main.py` exits zero on the happy path
-- Running it twice in a row is a no-op except for the timestamp
-- A simulated missing env var probe surfaces in the report and flips the exit code
+## Criterios de aceptación
+- `python3 code/main.py` termina con código cero en el camino feliz
+- Ejecutarlo dos veces seguidas no cambia nada salvo la marca de tiempo
+- Una sonda simulada de variable de entorno ausente aparece en el informe y cambia el código de salida
 
-## Out of scope
-- Auto-installing missing dependencies. The script halts and surfaces; the human fixes.
-- Calling an LLM from a probe. Probes stay deterministic plumbing.
+## Fuera de alcance
+- Instalar automáticamente las dependencias que faltan. El script se detiene y lo informa; la persona lo arregla.
+- Llamar a un LLM desde una sonda. Las sondas siguen siendo plomería determinista.
 
-## References
-- `docs/en.md` - full lesson
-- `code/main.py` - reference implementation
-- `outputs/skill-init-script.md` - extracted skill
+## Referencias
+- `docs/en.md` - lección completa
+- `code/main.py` - implementación de referencia
+- `outputs/skill-init-script.md` - skill extraída

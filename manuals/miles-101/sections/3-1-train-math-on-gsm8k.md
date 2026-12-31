@@ -20,13 +20,13 @@ Mantén `--global-batch-size` igual a los prompts por las respuestas, aquí 32 p
 
 ## Elige el tamaño del grupo
 
-Cambiamos solo `--n-samples-per-prompt` y definimos `--global-batch-size` para que coincida. Con 4 respuestas, el run de [la sección 1.1](#s-run-grpo-on-one-gpu) obtiene esta línea:
+Cambiamos solo `--n-samples-per-prompt` y definimos `--global-batch-size` para que coincida. Con 4 respuestas, la ejecución de [la sección 1.1](#s-run-grpo-on-one-gpu) obtiene esta línea:
 
 ```bash
 -e MILES_NUM_ROLLOUT=24 -e MILES_EXTRA_ARGS="--n-samples-per-prompt 4 --global-batch-size 128"
 ```
 
-La tabla compara los primeros 24 pasos de cada run. La ganancia es el reward medio de los pasos 16 a 23 menos la media de los pasos 0 a 7.
+La tabla compara los primeros 24 pasos de cada ejecución. La ganancia es el reward medio de los pasos 16 a 23 menos la media de los pasos 0 a 7.
 
 | Respuestas por prompt | Runs | Ganancia de reward | Longitud de respuesta, primeros 8 a últimos 8 pasos | Tiempo de rollout por paso |
 |---|---|---|---|---|
@@ -42,15 +42,15 @@ claim: La ganancia de reward con 4 y con 16 respuestas por prompt cayó dentro d
 caption: Ganancia de reward sobre los primeros 24 pasos para cada run. Las tres barras verdes son la misma receta con tres semillas.
 ```
 
-**Medimos** ningún efecto claro del tamaño del grupo sobre el reward en 24 pasos. El run de 16 respuestas ganó +0.097, y una de las tres semillas de 8 respuestas ganó +0.098. La dispersión de semillas con 8 respuestas, 0.038 a 0.098, cubre todos los runs.
+**Medimos** ningún efecto claro del tamaño del grupo sobre el reward en 24 pasos. La ejecución de 16 respuestas ganó +0.097, y una de las tres semillas de 8 respuestas ganó +0.098. La dispersión de semillas con 8 respuestas, 0.038 a 0.098, cubre todas las ejecuciones.
 
-El costo es claro. Más respuestas significan más tokens que escribir en cada paso. El rollout de 4 respuestas tomó 32.5 s en sus 14 pasos limpios. Nuestro run de 48 pasos con 8 respuestas y la semilla por defecto corrió en otro día. Corrió antes de agregar el guard de calor, así que ninguna pausa lo tocó. En los mismos 14 números de paso tomó 59.1 s.
+El costo es claro. Más respuestas significan más tokens que escribir en cada paso. El rollout de 4 respuestas tomó 32.5 s en sus 14 pasos limpios. Nuestra ejecución de 48 pasos con 8 respuestas y la semilla por defecto corrió en otro día. Corrió antes de agregar el guard de calor, así que ninguna pausa lo tocó. En los mismos 14 números de paso tomó 59.1 s.
 
-Cada paso del run de 16 respuestas se solapó con una pausa de calor, así que no tiene tiempo limpio. Su mediana de 188.2 s incluye las pausas.
+Cada paso de la ejecución de 16 respuestas se solapó con una pausa de calor, así que no tiene tiempo limpio. Su mediana de 188.2 s incluye las pausas.
 
-El run de 16 respuestas también registró 22,357 líneas `503 Service Unavailable`, en ráfagas de hasta 60 s. El cliente reintentó cada petición, y el run siguió. Con 512 peticiones abiertas, el router probablemente no encontró un motor libre por un momento. No confirmamos esa causa. [La sección 1.2](#s-add-a-watchdog) reproduce estas ráfagas a través del watchdog.
+La ejecución de 16 respuestas también registró 22,357 líneas `503 Service Unavailable`, en ráfagas de hasta 60 s. El cliente reintentó cada petición, y la ejecución siguió. Con 512 peticiones abiertas, el router probablemente no encontró un motor libre por un momento. No confirmamos esa causa. [La sección 1.2](#s-add-a-watchdog) reproduce estas ráfagas a través del watchdog.
 
-Lee este resultado con sus límites. Los runs con 4 y 16 respuestas tienen una semilla cada uno. El run de 16 respuestas terminó los 24 pasos. Luego el límite de tiempo de nuestra cola de runs detuvo el contenedor mientras se apagaba, como explican [las notas de laboratorio](#s-ref-lab-notes).
+Lee este resultado con sus límites. Las ejecuciones con 4 y 16 respuestas tienen una semilla cada uno. La ejecución de 16 respuestas terminó los 24 pasos. Luego el límite de tiempo de nuestra cola de ejecuciones detuvo el contenedor mientras se apagaba, como explican [las notas de laboratorio](#s-ref-lab-notes).
 
 ## Lo que no ejecutamos
 

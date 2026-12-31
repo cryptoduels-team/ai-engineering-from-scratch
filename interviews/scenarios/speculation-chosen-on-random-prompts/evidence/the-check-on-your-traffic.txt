@@ -4,9 +4,9 @@ lines: 58-63
 lang: text
 note: El ítem 4 pide la aceptación de tus respuestas más largas, por separado.
 ---
-Run a sample of your own traffic with and without speculation. Keep your real output lengths, and pass `--disable-ignore-eos` to the benchmark client. With no traffic sample, `--dataset-name speed-bench` reads a local copy of the SPEED-Bench prompts at v0.5.22 {{code}}. Compare these numbers:
+Corre una muestra de tu propio tráfico con y sin especulación. Conserva tus longitudes de salida reales, y pasa `--disable-ignore-eos` al client de benchmark. Sin muestra de tráfico, `--dataset-name speed-bench` lee una copia local de los prompts de SPEED-Bench en v0.5.22 {{code}}. Compara estos números:
 
-1. The acceptance length, from `sglang:spec_accept_length`.
-2. The median TPOT and the output throughput.
-3. The P99 ITL and the P99 TTFT, because a gain in the median can hide a loss in the tail.
-4. The acceptance length of your longest answers alone. Each `/generate` response gives it as `spec_accept_length` in `meta_info`.
+1. La longitud de aceptación, de `sglang:spec_accept_length`.
+2. El TPOT mediano y el rendimiento de salida.
+3. El P99 ITL y el P99 TTFT, porque una ganancia en la mediana puede esconder una pérdida en la cola.
+4. La longitud de aceptación de tus respuestas más largas por separado. Cada respuesta `/generate` la da como `spec_accept_length` en `meta_info`.

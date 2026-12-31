@@ -2,7 +2,7 @@
   "id": "gini-best-split",
   "title": "Impureza de Gini y la mejor división",
   "kind": "implement",
-  "summary": "Impureza de Gini y la mejor división de árbol de decisión sobre todos los atributos, con umbrales de punto medio, impureza ponderada de hijos y regla de desempate fija.",
+  "summary": "Prueba los puntos medios de cada atributo. Elige la división con menor impureza de Gini ponderada de los hijos y aplica un desempate fijo.",
   "difficulty": "hard",
   "tags": [
     "decision-trees",

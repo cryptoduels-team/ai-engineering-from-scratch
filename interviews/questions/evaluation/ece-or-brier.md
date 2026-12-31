@@ -46,10 +46,10 @@ Para opción múltiple, un softmax sobre las log-verosimilitudes de las opciones
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** Un predictor dice medio en cada ítem. ¿Cuál es su Brier score, y por qué? Expected: exactamente 0.25, porque el error cuadrático es 0.25 tanto si el resultado es cero como uno.
-- **Nivel 3:** ¿Por qué el ECE puede ser bajo mientras la calibración es mala? Expected: dentro de un bin, las predicciones sobreconfiadas y subconfiadas se cancelan en las medias del bin; la brecha absoluta solo evita la cancelación entre bins, y Brier penaliza el error de cada predicción.
-- **Nivel 4:** ¿Por qué la calibración es un reporte por modelo y no una métrica por tarea? Expected: el runner acumula pares de confianza y corrección a lo largo de todo el eval y lo computa una vez; los bins por tarea estarían casi vacíos.
-- **Nivel 4:** Un modelo tiene mayor precisión y un Brier score peor que un rival. ¿Cuál despliegas? Expected: el capstone argumenta por el mejor calibrado, porque reporta su incertidumbre de forma confiable; confírmalo con el reliability diagram.
+- **Nivel 3:** Un predictor dice medio en cada ítem. ¿Cuál es su Brier score, y por qué? Esperado: exactamente 0.25, porque el error cuadrático es 0.25 tanto si el resultado es cero como uno.
+- **Nivel 3:** ¿Por qué el ECE puede ser bajo mientras la calibración es mala? Esperado: dentro de un bin, las predicciones sobreconfiadas y subconfiadas se cancelan en las medias del bin; la brecha absoluta solo evita la cancelación entre bins, y Brier penaliza el error de cada predicción.
+- **Nivel 4:** ¿Por qué la calibración es un reporte por modelo y no una métrica por tarea? Esperado: el runner acumula pares de confianza y corrección a lo largo de todo el eval y lo computa una vez; los bins por tarea estarían casi vacíos.
+- **Nivel 4:** Un modelo tiene mayor precisión y un Brier score peor que un rival. ¿Cuál despliegas? Esperado: el capstone argumenta por el mejor calibrado, porque reporta su incertidumbre de forma confiable; confírmalo con el reliability diagram.
 
 ## Respuestas equivocadas
 

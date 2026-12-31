@@ -35,17 +35,17 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por coma");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      text("source", "Evidence", "Alice defeated Bob after 2 retries"),
-      text("claim", "Claim", "Bob defeated Alice after 2 retries"),
-      check("cited", "Citation resolves", true),
-      number("threshold", "Lexical threshold", 0.8, 0, 1, 0.05),
-      text("deltas", "Paired score deltas", "5,5,-30"),
+      text("source", "Evidencia", "Alice derrotó a Bob tras 2 reintentos"),
+      text("claim", "Aserción", "Bob derrotó a Alice tras 2 reintentos"),
+      check("cited", "La cita resuelve", true),
+      number("threshold", "Umbral léxico", 0.8, 0, 1, 0.05),
+      text("deltas", "Deltas de puntuación pareados", "5,5,-30"),
     ],
     calculate(v) {
       const stop = new Set(["a", "an", "the", "is", "of", "and"]);
@@ -86,32 +86,32 @@
       return {
         summary:
           stage === 4
-            ? "Mean paired change " +
+            ? "Cambio pareado medio " +
               (d.reduce((a, b) => a + b, 0) / d.length).toFixed(2) +
-              "; regressions remain visible."
-            : reason + ": lexical checks cannot establish truth.",
+              "; las regresiones siguen visibles."
+            : reason + ": los chequeos léxicos no pueden establecer verdad.",
         metrics: [
-          metric("Raw word overlap", overlap.toFixed(3)),
-          metric("Guarded score", score.toFixed(3)),
+          metric("Solapamiento crudo de palabras", overlap.toFixed(3)),
+          metric("Puntuación guardada", score.toFixed(3)),
           metric(
-            "State",
+            "Estado",
             !c.length ? "no_evidence" : kept ? "lexical_match" : "needs_review",
           ),
-          metric("Missing reference labels", "recall / coverage unavailable"),
+          metric("Etiquetas de referencia faltantes", "recall / cobertura no disponible"),
         ],
         bars:
           stage === 4
-            ? d.map((x, i) => bar("Question " + (i + 1), x))
+            ? d.map((x, i) => bar("Pregunta " + (i + 1), x))
             : [
-                bar("Word overlap", overlap, 1),
-                bar("Guarded support", score, 1),
+                bar("Solapamiento de palabras", overlap, 1),
+                bar("Soporte guardado", score, 1),
               ],
-        columns: ["Check", "Result"],
+        columns: ["Cheque", "Resultado"],
         rows: [
-          ["Citation", v.cited],
-          ["Number agreement", numeric],
-          ["Ordered match", ordered],
-          ["Human review needed", !kept],
+          ["Cita", v.cited],
+          ["Acuerdo numérico", numeric],
+          ["Coincidencia ordenada", ordered],
+          ["Revisión humana necesaria", !kept],
         ],
       };
     },
@@ -120,26 +120,26 @@
     "pj-report-judge-1",
     Object.assign(
       {
-        title: "Parse claims and citation references",
+        title: "Analiza aserciones y referencias de cita",
         steps: [
           {
-            label: "Input",
+            label: "Entrada",
             detail:
-              "Audit each factual sentence separately. Orchard has a sourced retry limit and an unrelated deployment claim; one valid marker must not make the whole paragraph pass.",
+              "Audita cada oración factual por separado. Orchard tiene un límite de reintentos con fuente y una aserción de despliegue no relacionada; un marcador válido no debe hacer pasar todo el párrafo.",
           },
           {
-            label: "Transform",
+            label: "Transformar",
             detail:
               "Worker A invokes worker B [S1]. Retry limit is 99 [S2].\nclaim 1 -> cites [S1]\nclaim 2 -> cites [S2]",
           },
           {
-            label: "Verify",
+            label: "Verificar",
             detail:
-              "Extract markers before removing them from the claim text. Deduplicate repeated markers without discarding sentence identity.",
+              "Extrae marcadores antes de quitarlos del texto de la aserción. Deduplica marcadores repetidos sin descartar la identidad de la oración.",
           },
         ],
         caption:
-          "What should happen when [S2] is absent from the evidence map?",
+          "¿Qué debería pasar cuando [S2] está ausente del mapa de evidencia?",
       },
       { lab: buildLab(1) },
     ),
@@ -148,26 +148,26 @@
     "pj-report-judge-2",
     Object.assign(
       {
-        title: "Check evidence before averaging scores",
+        title: "Checa evidencia antes de promediar puntuaciones",
         steps: [
           {
-            label: "Input",
+            label: "Entrada",
             detail:
-              'Word overlap misses relationships. The claim "Bob defeated Alice" shares every word with "Alice defeated Bob" but reverses who did what. Reject the ordering mismatch for human review; do not label this check semantic understanding.',
+              'El solapamiento de palabras pierde relaciones. La aserción "Bob derrotó a Alice" comparte cada palabra con "Alice derrotó a Bob" pero invierte quién hizo qué. Rechaza la discrepancia de orden para revisión humana; no etiquetes este cheque como comprensión semántica.',
           },
           {
-            label: "Transform",
+            label: "Transformar",
             detail:
               "source: Alice defeated Bob\nclaim: Bob defeated Alice\nword overlap=1; order check=false\nresult: order_requires_review",
           },
           {
-            label: "Verify",
+            label: "Verificar",
             detail:
-              "Compare ordered content tokens only after the negation and numeric guards. This conservative rule can reject valid paraphrases, so keep the reason visible.",
+              "Compara tokens de contenido ordenados solo después de los guardas de negación y numéricos. Esta regla conservadora puede rechazar paráfrasis válidas, así que mantén el motivo visible.",
           },
         ],
         caption:
-          "Write one true paraphrase that your lexical rule rejects. What evidence would a human need to resolve it?",
+          "Escribe una paráfrasis verdadera que tu regla léxica rechace. ¿Qué evidencia necesitaría un humano para resolverla?",
       },
       { lab: buildLab(2) },
     ),
@@ -176,26 +176,26 @@
     "pj-report-judge-3",
     Object.assign(
       {
-        title: "Report precision coverage and source recall",
+        title: "Reporta precisión, cobertura y recall de fuente",
         steps: [
           {
-            label: "Input",
+            label: "Entrada",
             detail:
-              "An empty report has no evidence and scores zero. Recall and fact coverage require labels; without labels they are unavailable, rather than automatically perfect. Only supported claims earn source recall or coverage.",
+              "Un reporte vacío no tiene evidencia y puntúa cero. El recall y la cobertura de hechos requieren etiquetas; sin etiquetas no están disponibles, en vez de ser automáticamente perfectos. Solo las aserciones soportadas ganan recall de fuente o cobertura.",
           },
           {
-            label: "Transform",
+            label: "Transformar",
             detail:
               "empty claims -> score 0, state no_evidence\n3 lexical matches, no reference labels -> recall null, coverage null\nscore is computed only from available metrics",
           },
           {
-            label: "Verify",
+            label: "Verificar",
             detail:
-              "Track supported claims once and derive all supported-evidence metrics from that collection. Do not let a dangling citation inflate source recall.",
+              "Rastrea las aserciones soportadas una vez y deriva todas las métricas de evidencia soportada de esa colección. No dejes que una cita colgante infle el recall de fuente.",
           },
         ],
         caption:
-          "Why can a 100 lexical-match score coexist with unavailable recall?",
+          "¿Por qué una puntuación de 100 de coincidencia léxica puede coexistir con recall no disponible?",
       },
       { lab: buildLab(3) },
     ),
@@ -204,26 +204,26 @@
     "pj-report-judge-4",
     Object.assign(
       {
-        title: "Compare paired revisions with bootstrap intervals",
+        title: "Compara revisiones pareadas con intervalos bootstrap",
         steps: [
           {
-            label: "Input",
+            label: "Entrada",
             detail:
-              "Compare the same questions before and after a report change. A gain on easy questions can hide one damaging regression; preserve per-question deltas beside the bootstrap interval.",
+              "Compara las mismas preguntas antes y después de un cambio de reporte. Una ganancia en preguntas fáciles puede esconder una regresión dañina; preserva los deltas por pregunta junto al intervalo bootstrap.",
           },
           {
-            label: "Transform",
+            label: "Transformar",
             detail:
               "baseline: q1=80,q2=70,q3=90\ncandidate: q1=85,q2=75,q3=60\ndeltas: +5,+5,-30; q3 remains a regression",
           },
           {
-            label: "Verify",
+            label: "Verificar",
             detail:
-              "Resample paired deltas with a deterministic seed. The interval describes this labeled sample, not factual accuracy on every future report.",
+              "Remuestrea deltas pareados con una semilla determinista. El intervalo describe esta muestra etiquetada, no la precisión factual en cada reporte futuro.",
           },
         ],
         caption:
-          "Would adding a second copy of q1 create independent evidence?",
+          "¿Crearía agregar una segunda copia de q1 evidencia independiente?",
       },
       { lab: buildLab(4) },
     ),

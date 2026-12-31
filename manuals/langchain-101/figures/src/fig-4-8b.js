@@ -4,8 +4,8 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-4-8b', {
   height: 430,
-  title: 'Qué hace AutoModeMiddleware con una tool call',
-  desc: 'El modelo pide dos tool calls, delete_branch con name main y add con 2 y 3. Para cada herramienta listada, AutoModeMiddleware le pregunta al modelo de decisión la pregunta noul is_risky, con las instrucciones, la tool call, la descripción de la herramienta, hasta 30 mensajes, y criteria null. delete_branch puntuó 0.999, en o por encima de 0.5, así que recibió un ToolMessage de error y no corrió. add puntuó 0.0, así que corrió y devolvió 5. Una herramienta que no está listada corre sin pregunta.',
+  title: 'Qué hace AutoModeMiddleware con una llamada a herramienta',
+  desc: 'El modelo pide dos llamadas a herramienta, delete_branch con name main y add con 2 y 3. Para cada herramienta listada, AutoModeMiddleware le pregunta al modelo de decisión la pregunta noul is_risky, con las instrucciones, la llamada, la descripción de la herramienta, hasta 30 mensajes, y criteria null. delete_branch puntuó 0.999, en o por encima de 0.5, así que recibió un ToolMessage de error y no corrió. add puntuó 0.0, así que corrió y devolvió 5. Una herramienta que no está listada corre sin pregunta.',
 }, f => {
   const ai = f.box({ x: 320, y: 12, w: 300, h: 48, hue: 'plum', title: 'AIMessage tool_calls', sub: 'delete_branch(main), add(2, 3)', anchor: 'middle' });
   const q = f.box({ x: 120, y: 100, w: 400, h: 84, hue: 'amber', title: 'pregunta is_risky, tipo noul', sub: ['instrucciones, tool_call, tool_description,', 'hasta 30 mensajes, criteria: null'] });

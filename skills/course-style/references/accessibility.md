@@ -1,10 +1,12 @@
-# Accessibility and reduced motion
+# Accesibilidad y movimiento reducido
 
-These defaults apply to every page, card, and figure in the course. Each one is a value or a markup rule that you can check in the output.
+Estos valores por defecto aplican a cada página, tarjeta y figura del curso.
+Cada uno es un valor o una regla de marcado que puedes comprobar en la salida.
 
-## Theme start-up
+## Arranque del tema
 
-Set the theme on the root element before the first paint. Read the stored choice first, then the system setting, then use light.
+Fija el tema en el elemento raíz antes del primer pintado. Lee primero la
+elección guardada, luego el ajuste del sistema y luego usa claro.
 
 ```javascript
 (function () {
@@ -17,51 +19,68 @@ Set the theme on the root element before the first paint. Read the stored choice
 })();
 ```
 
-- The storage key is `theme`. The values are `light` and `dark`.
-- Wrap every storage read and write in `try`, so private windows still render.
-- The theme toggle writes the new value to the root and to storage.
+- La clave de almacenamiento es `theme`. Los valores son `light` y `dark`.
+- Envuelve cada lectura y escritura de almacenamiento en `try`, para que las
+  ventanas privadas sigan renderizando.
+- El botón de tema escribe el valor nuevo en la raíz y en el almacenamiento.
 
-## Focus
+## Foco
 
-- Every link, button, input, and toggle shows a visible focus ring on `:focus-visible`.
-- The ring is `outline: 2px solid var(--blueprint)` with `outline-offset: 2px`.
-- The skip link is the first element in `body`. It is hidden until focus, then it shows with `padding: 12px 18px` and a `2px solid var(--ink)` outline.
-- Never remove an outline without a replacement ring of the same size.
+- Cada enlace, botón, entrada y botón de cambio muestra un anillo de foco
+  visible en `:focus-visible`.
+- El anillo es `outline: 2px solid var(--blueprint)` con `outline-offset: 2px`.
+- El enlace de salto es el primer elemento de `body`. Está oculto hasta el foco
+  y luego se muestra con `padding: 12px 18px` y un contorno
+  `2px solid var(--ink)`.
+- Nunca quites un contorno sin un anillo de reemplazo del mismo tamaño.
 
-## Targets
+## Objetivos
 
-- Menu rows, figure controls, and mobile buttons have `min-height: 44px`.
-- Modal close and toggle buttons have `min-height: 36px` and a minimum width of 78px or more.
-- Below 480px, body text is `16px`. Do not set reading text smaller than that.
+- Las filas de menú, los controles de figura y los botones móviles tienen
+  `min-height: 44px`.
+- Los botones de cierre y de cambio de modal tienen `min-height: 36px` y un
+  ancho mínimo de 78px o más.
+- Por debajo de 480px, el texto del cuerpo mide `16px`. No pongas texto de
+  lectura más pequeño.
 
-## Colour and contrast
+## Color y contraste
 
-- Body text uses `--ink` or `--ink-soft`. Both pass 4.5:1 in both themes.
-- `--ink-mute` measures 4.11:1 in light and 4.41:1 in dark. Use it only for large text or marks that are not text.
-- Never use colour alone to carry a state. Add a word, a border style, or a glyph. A planned card uses a dashed border as well as muted text.
-- Check the page in both themes before you finish.
+- El texto del cuerpo usa `--ink` o `--ink-soft`. Ambos superan 4.5:1 en ambos
+  temas.
+- `--ink-mute` mide 4.11:1 en claro y 4.41:1 en oscuro. Úsalo solo para texto
+  grande o marcas que no son texto.
+- Nunca uses solo el color para transmitir un estado. Añade una palabra, un
+  estilo de borde o un glifo. Una tarjeta planificada usa borde discontinuo
+  además de texto atenuado.
+- Revisa la página en ambos temas antes de terminar.
 
-## Figure markup
+## Marcado de figuras
 
-Static SVG figures:
+Figuras SVG estáticas:
 
-- The root has `role="img"` and `aria-labelledby="<id>-title <id>-desc"`.
-- The root has a `<title>` and a `<desc>` as direct children. The `<desc>` has at least 40 characters and says what the figure shows.
-- A course figure without `<title>` and `<desc>` has an `aria-label` that starts with its FIG_ label.
-- Every `id` in a figure starts with the figure id.
-- No scripts, event handlers, links, or `style` attributes inside a manual figure.
+- La raíz tiene `role="img"` y `aria-labelledby="<id>-title <id>-desc"`.
+- La raíz tiene un `<title>` y un `<desc>` como hijos directos. El `<desc>` tiene
+  al menos 40 caracteres y dice qué muestra la figura.
+- Una figura del curso sin `<title>` ni `<desc>` tiene un `aria-label` que empieza
+  por su etiqueta FIG_.
+- Cada `id` de una figura empieza por el id de la figura.
+- Sin scripts, manejadores de eventos, enlaces ni atributos `style` dentro de una
+  figura de manual.
 
-Interactive widgets:
+Widgets interactivos:
 
-- Each control has a `<label>` with a `for` attribute that points to the control id.
-- Each slider shows its current value as text next to the label.
-- A slider uses the native `<input type="range">` with `accent-color: var(--blueprint)`.
+- Cada control tiene un `<label>` con un atributo `for` que apunta al id del
+  control.
+- Cada deslizador muestra su valor actual como texto junto a la etiqueta.
+- Un deslizador usa el `<input type="range">` nativo con
+  `accent-color: var(--blueprint)`.
 
-## Reduced motion
+## Movimiento reducido
 
-The site respects `prefers-reduced-motion: reduce` in CSS, in lesson figures, and in SMIL animations.
+El sitio respeta `prefers-reduced-motion: reduce` en CSS, en figuras de lección y
+en animaciones SMIL.
 
-CSS block for pages:
+Bloque CSS para páginas:
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -78,20 +97,30 @@ CSS block for pages:
 }
 ```
 
-Rules:
+Reglas:
 
-- Under reduced motion, show the final state at once. Do not hide content until a transition ends.
-- Keep colour and opacity changes of 180ms or less. Remove movement, scale, and clip changes.
-- Smooth scrolling is off under reduced motion.
-- Pressed buttons do not scale under reduced motion.
+- Bajo movimiento reducido, muestra el estado final de inmediato. No ocultes
+  contenido hasta que termine una transición.
+- Mantén los cambios de color y opacidad de 180ms o menos. Quita movimiento,
+  escala y cambios de recorte.
+- El desplazamiento suave está desactivado bajo movimiento reducido.
+- Los botones pulsados no escalan bajo movimiento reducido.
 
-Animated lesson figures:
+Figuras de lección animadas:
 
-- An animated figure has a toggle button with `aria-pressed`. Its text is `Pause animation` or `Play animation`.
-- Its `aria-label` is `Pause explanatory animation` or `Play explanatory animation`.
-- Under reduced motion the toggle reads `Motion reduced`, is disabled, and has the label `Animation disabled because reduced motion is enabled`.
-- Under reduced motion the figure shows one static frame. The frame time comes from `data-static-time` on the host, 1.5 s by default.
-- Choose that moment so the static frame is a complete, readable picture.
-- The toggle is hidden in print.
+- Una figura animada tiene un botón de cambio con `aria-pressed`. Su texto es
+  `Pause animation` o `Play animation`.
+- Su `aria-label` es `Pause explanatory animation` o
+  `Play explanatory animation`.
+- Bajo movimiento reducido el botón lee `Motion reduced`, está deshabilitado y
+  tiene la etiqueta
+  `Animation disabled because reduced motion is enabled`.
+- Bajo movimiento reducido la figura muestra un cuadro estático. El tiempo del
+  cuadro sale de `data-static-time` en el host, 1.5 s por defecto.
+- Elige ese momento para que el cuadro estático sea una imagen completa y
+  legible.
+- El botón está oculto en impresión.
 
-Interactive explainers do not start to play by themselves under reduced motion. Draw one complete frame, and let the reader start playback with a control.
+Los explicadores interactivos no empiezan a reproducirse solos bajo movimiento
+reducido. Dibuja un cuadro completo y deja que el lector inicie la reproducción
+con un control.

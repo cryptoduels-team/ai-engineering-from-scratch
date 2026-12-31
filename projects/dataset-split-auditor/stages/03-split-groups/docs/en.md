@@ -1,53 +1,53 @@
-# Split groups with stable hashing
+# Distribuye los grupos mediante un hash estable
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Partition groups, not rows. Hash the seed and group id into a stable fraction and compare it with the requested test fraction. Every row in a group follows the same decision, regardless of input order.
+Particiona grupos, no filas. Calcula el hash de la semilla y el id de grupo para obtener una fracción estable y compárala con la fracción de prueba solicitada. Todas las filas de un grupo siguen la misma decisión, sin importar el orden de entrada.
 
-Hash partitioning gives an expected fraction rather than an exact row count. Small datasets may have an empty partition. Report that honestly instead of moving one row and breaking group isolation.
+El particionado por hash da una fracción esperada en lugar de un conteo exacto de filas. Los conjuntos de datos pequeños pueden tener una partición vacía. Infórmalo con honestidad en lugar de mover una fila y romper el aislamiento de grupos.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-If incident-A contains nine messages and incident-B contains one, a50 percent group split can yield nine train rows and one test row. Moving one message to balance counts would reintroduce incident leakage.
+Si incident-A contiene nueve mensajes e incident-B contiene uno, una partición de grupos al 50 por ciento puede dar nueve filas de entrenamiento y una de prueba. Mover un mensaje para equilibrar los conteos reintroduciría la fuga del incidente.
 
 ```figure
 pj-dataset-split-auditor-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `split_groups` against the stated contract.
+Implementa `split_groups` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-Derive the partition decision from seed plus group, never input row order. Reversing the input list may change row order but must preserve each id's partition membership.
+Deriva la decisión de partición de la semilla más el grupo, nunca del orden de las filas de entrada. Invertir la lista de entrada puede cambiar el orden de las filas, pero debe conservar la pertenencia a la partición de cada id.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py dataset-split-auditor --init learning-artifacts/dataset-split-auditor`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py dataset-split-auditor --init learning-artifacts/dataset-split-auditor`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py dataset-split-auditor --stage 3 --path learning-artifacts/dataset-split-auditor --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/dataset-split-auditor
 python3 cli.py samples/input.json --output split-audit.json --html split-audit.html
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Generate 20 groups with different sizes, change the seed and compare group isolation and row balance separately.
-
-
+Genera 20 grupos de tamaños distintos, cambia la semilla y compara el aislamiento de grupos y el balance de filas por separado.
 
 
-## References
 
-[Primary technical reference](https://scikit-learn.org/stable/common_pitfalls.html)
+
+## Referencias
+
+[Referencia técnica principal](https://scikit-learn.org/stable/common_pitfalls.html)

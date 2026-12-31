@@ -1,35 +1,35 @@
 ---
 name: skill-residual-block-reviewer
-description: Review a PyTorch residual block for skip-connection correctness, BN placement, activation order, and shape alignment
+description: Revisa un bloque residual de PyTorch en busca de corrección de conexiones skip, colocación de BN, orden de activaciones y alineación de formas
 version: 1.0.0
 phase: 4
 lesson: 3
 tags: [computer-vision, resnet, code-review, pytorch]
 ---
 
-# Residual Block Reviewer
+# Revisor de bloques residuales
 
-A focused reviewer for any PyTorch `nn.Module` claiming to implement a residual block. Catches the four mistakes that account for almost every broken ResNet rewrite.
+Revisor enfocado para cualquier `nn.Module` de PyTorch que afirme implementar un bloque residual. Detecta los cuatro errores que causan casi toda reescritura de ResNet rota.
 
-## When to use
+## Cuándo usarla
 
-- Someone wrote a custom BasicBlock or Bottleneck and loss is NaN or accuracy is stuck.
-- You are porting a block from one framework to another and want to verify equivalence.
-- You are reviewing a PR that changes ResNet internals (pre-activation, squeeze-excite, anti-alias).
-- A model ships fine on CIFAR-sized input but crashes on ImageNet resolution because the shortcut is wrong.
+- Alguien escribió un BasicBlock o Bottleneck personalizado y la pérdida es NaN o la exactitud está atascada.
+- Portas un bloque de un framework a otro y quieres verificar la equivalencia.
+- Revisas un PR que cambia las entrañas de ResNet (pre-activación, squeeze-excite, antialiasing).
+- Un modelo funciona bien con entradas del tamaño de CIFAR pero falla con la resolución de ImageNet porque el atajo es incorrecto.
 
-## Inputs
+## Entradas
 
-- A PyTorch class definition, either as source text or an importable path.
-- Optional `variant`: `basic` | `bottleneck` | `preact` | `seblock`.
+- Una definición de clase de PyTorch, ya sea como texto fuente o como ruta importable.
+- Opcional `variant`: `basic` | `bottleneck` | `preact` | `seblock`.
 
-## Four checks
+## Cuatro comprobaciones
 
-### 1. Shortcut shape alignment
+### 1. Alineación de formas del atajo
 
-For any block with `stride != 1` or `in_channels != out_channels`, the shortcut path **must** be a shape-matching module — typically a 1x1 conv plus BN. A bare `nn.Identity()` in this case is a guaranteed shape-mismatch error at forward time.
+Para cualquier bloque con `stride != 1` o `in_channels != out_channels`, la ruta del atajo **debe** ser un módulo que iguale la forma: normalmente una conv 1x1 más BN. Un `nn.Identity()` desnudo en ese caso es un error de desajuste de forma garantizado en la pasada hacia adelante.
 
-Diagnostic:
+Diagnóstico:
 ```
 [shortcut]
   detected:  nn.Identity | 1x1 Conv + BN | 1x1 Conv + BN + ReLU | other
@@ -37,40 +37,40 @@ Diagnostic:
   verdict:   ok | wrong | unnecessarily heavy
 ```
 
-### 2. BN placement relative to the addition
+### 2. Colocación de BN respecto a la suma
 
-The addition `out + shortcut(x)` must happen **before** the final ReLU (post-activation, original ResNet) or the final ReLU must be absent entirely (pre-activation ResNet v2). A block that applies ReLU in the main branch and then adds a raw shortcut produces an asymmetric activation range that hurts training.
+La suma `out + shortcut(x)` debe ocurrir **antes** del ReLU final (post-activación, ResNet original) o bien el ReLU final debe estar ausente por completo (ResNet v2 con pre-activación). Un bloque que aplica ReLU en la rama principal y luego suma un atajo sin procesar produce un rango de activación asimétrico que perjudica el entrenamiento.
 
-Diagnostic:
+Diagnóstico:
 ```
 [activation order]
   pattern:  post-act (conv-BN-ReLU-conv-BN-add-ReLU) | pre-act (BN-ReLU-conv-BN-ReLU-conv-add) | other
   verdict:  ok | suspect
 ```
 
-### 3. Bias on conv layers
+### 3. Sesgo en las capas de convolución
 
-Convs followed immediately by BatchNorm should have `bias=False`. BN's beta already parameterises the bias, so an extra conv bias wastes parameters and can slow convergence.
+Las conv seguidas inmediatamente de BatchNorm deben tener `bias=False`. La beta de BN ya parametriza el sesgo, así que un sesgo extra en la conv desperdicia parámetros y puede frenar la convergencia.
 
-Diagnostic:
+Diagnóstico:
 ```
 [bias]
   convs with BN and bias=True: <count>
   recommended fix: set bias=False on those layers
 ```
 
-### 4. In-place ReLU and autograd
+### 4. ReLU in-place y autograd
 
-`nn.ReLU(inplace=True)` on the tensor that will be added to the shortcut overwrites values that may still be needed for the residual add. Flag any `inplace=True` that is not followed by a layer that produces a new tensor before the add.
+`nn.ReLU(inplace=True)` sobre el tensor que se sumará al atajo sobrescribe valores que aún pueden ser necesarios para la suma residual. Marca cualquier `inplace=True` que no vaya seguido, antes de la suma, de una capa que produzca un tensor nuevo.
 
-Diagnostic:
+Diagnóstico:
 ```
 [in-place]
   risky inplace ops: <list>
   fix: inplace=False before the residual add
 ```
 
-## Report
+## Informe
 
 ```
 [block-review]
@@ -82,9 +82,9 @@ Diagnostic:
   summary:       one sentence
 ```
 
-## Rules
+## Reglas
 
-- Do not rewrite the block. Report only.
-- If the block is correct, say `ok` everywhere and stop. No suggestions.
-- If multiple things are wrong, list them in the order above (shortcut first because it is the most common cause of crashes).
-- Never flag a deliberate pre-activation or squeeze-excite variant as wrong when the user has specified it.
+- No reescribas el bloque. Solo informa.
+- Si el bloque es correcto, di `ok` en todas partes y detente. Sin sugerencias.
+- Si hay varios errores, enuméralos en el orden anterior (primero el atajo, porque es la causa más común de fallos).
+- Nunca marques como incorrecta una variante deliberada de pre-activación o squeeze-excite cuando el usuario la haya especificado.

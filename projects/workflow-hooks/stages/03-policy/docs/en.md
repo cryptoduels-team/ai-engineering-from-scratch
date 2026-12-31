@@ -1,20 +1,20 @@
-# Approve and select scoped rules
+# Aprueba y selecciona reglas acotadas
 
-**Stage 3 of 4.** Typescript. Plan about 2 hours.
+**Etapa 3 de 4.** TypeScript. Planifica unas 2 horas.
 
-Require independent-session support before an explicit approval transition. Retired rules cannot be silently resurrected. At hook time, include only approved rules matching the current scope or global scope. Return source ids with injected rule text so the user can trace where persistent guidance came from.
+Exige respaldo de sesiones independientes antes de una transición de aprobación explícita. Las reglas retiradas no pueden resucitar en silencio. Al ejecutarse el hook, incluye solo las reglas aprobadas que coincidan con el alcance actual o con el alcance global. Devuelve los ids de origen junto al texto de la regla inyectada para que quien usa pueda rastrear de dónde vino la guía persistente.
 
-The boundary for this stage is `transition, hook`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+La frontera de esta etapa es `transition, hook`. Conserva intacto el comportamiento de las etapas anteriores: el calificador final ejecuta todas las etapas contra el mismo espacio de trabajo.
 
 ```figure
 pj-workflow-hooks-3
 ```
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Repository memory and state](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md). Complete [stage 2](../../02-consolidate/docs/en.md) first.
+Antes de programar, repasa [tipos de objeto de TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Memoria y estado del repositorio](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md). Completa primero la [etapa 2](../../02-consolidate/docs/en.md).
 
-Approval applies to an exact candidate digest. A second source can change that digest and force another review. Retiring a rule removes it from emitted context while keeping its evidence available for inspection.
+La aprobación se aplica a un resumen exacto del candidato. Una segunda fuente puede cambiar ese resumen y forzar otra revisión. Retirar una regla la quita del contexto emitido mientras conserva su evidencia disponible para inspección.
 
 ```text
 candidate -> inspect approval_digest
@@ -23,18 +23,18 @@ emit orchard -> original rule + evidence
 retire -> next emit omits rule
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Apply state and scope filtering together. Never let a global or frequently repeated candidate bypass explicit approval.
+Aplica juntos el estado y el filtrado por alcance. Nunca dejes que un candidato global o repetido con frecuencia se salte la aprobación explícita.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py workflow-hooks --stage 3 --path learning-artifacts/workflow-hooks
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-What should the CLI do when the user supplies yesterday's digest after new evidence arrived?
+¿Qué debería hacer la CLI cuando quien usa entrega el resumen de ayer después de que llegó evidencia nueva?

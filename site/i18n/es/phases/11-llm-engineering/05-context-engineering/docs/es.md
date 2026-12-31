@@ -2,10 +2,10 @@
 
 > La ingeniería de prompts es un subconjunto. La ingeniería de contexto es el juego completo. Un prompt es una cadena que escribes. El contexto es todo lo que entra en la ventana del modelo: instrucciones del sistema, documentos recuperados, definiciones de herramientas, historial de conversación, ejemplos few-shot y el propio prompt. Los mejores ingenieros de IA de 2026 son ingenieros de contexto. Deciden qué entra, qué se queda fuera y en qué orden.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 10 (LLMs from Scratch), Fase 11 Lección 01-02
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 10 (LLMs from Scratch), Fase 11 Lección 01-02
+**Tiempo:** ~90 minutos
 **Related:** Fase 11 · 15 (Prompt Caching) — el diseño amigable con la caché es una extensión de la ingeniería de contexto. Fase 5 · 28 (Long-Context Evaluation) para ver cómo medir el lost-in-the-middle con NIAH/RULER.
 
 ## Objetivos de aprendizaje
@@ -35,14 +35,14 @@ Piensa en la ventana de contexto como la RAM, no como el disco. Es rápida y de 
 
 ```mermaid
 graph TD
-    subgraph Window["Context Window (128K tokens)"]
+    subgraph Window["Ventana de contexto (128K tokens)"]
         direction TB
-        S["System Prompt\n~500 tokens"] --> T["Tool Definitions\n~2K-8K tokens"]
-        T --> R["Retrieved Context\n~2K-10K tokens"]
-        R --> H["Conversation History\n~2K-20K tokens"]
-        H --> F["Few-shot Examples\n~1K-3K tokens"]
-        F --> Q["User Query\n~100-500 tokens"]
-        Q --> G["Generation Budget\n~2K-8K tokens"]
+        S["System Prompt\n~500 tokens"] --> T["Definiciones de herramientas\n~2K-8K tokens"]
+        T --> R["Contexto recuperado\n~2K-10K tokens"]
+        R --> H["Historial de conversación\n~2K-20K tokens"]
+        H --> F["Ejemplos few-shot\n~1K-3K tokens"]
+        F --> Q["Consulta del usuario\n~100-500 tokens"]
+        Q --> G["Presupuesto de generación\n~2K-8K tokens"]
     end
 
     style S fill:#1a1a2e,stroke:#e94560,color:#fff
@@ -71,13 +71,13 @@ Esto tiene implicaciones directas de ingeniería:
 
 ```mermaid
 graph LR
-    subgraph Attention["Attention Distribution Across Context"]
+    subgraph Attention["Distribución de atención a lo largo del contexto"]
         direction LR
-        P1["Position 0-20%\nHIGH attention\n(system prompt)"]
-        P2["Position 20-40%\nMODERATE"]
-        P3["Position 40-70%\nLOW attention\n(lost in middle)"]
-        P4["Position 70-90%\nMODERATE"]
-        P5["Position 90-100%\nHIGH attention\n(current query)"]
+        P1["Posición 0-20%\nATENCIÓN ALTA\n(system prompt)"]
+        P2["Posición 20-40%\nMODERADA"]
+        P3["Posición 40-70%\nATENCIÓN BAJA\n(lost in the middle)"]
+        P4["Posición 70-90%\nMODERADA"]
+        P5["Posición 90-100%\nATENCIÓN ALTA\n(consulta actual)"]
     end
 
     style P1 fill:#51cf66,color:#000
@@ -123,18 +123,18 @@ La ingeniería de contexto abarca tres horizontes temporales.
 
 ```mermaid
 graph TD
-    subgraph Memory["Memory Architecture"]
+    subgraph Memory["Arquitectura de memoria"]
         direction TB
-        STM["Short-term Memory\n(current conversation)\nDirect in context window"]
-        LTM["Long-term Memory\n(facts, preferences)\nDB -> retrieved on session start"]
-        EM["Episodic Memory\n(past interactions)\nEmbeddings -> retrieved on similarity"]
+        STM["Memoria a corto plazo\n(conversación actual)\nDirecta en la ventana de contexto"]
+        LTM["Memoria a largo plazo\n(hechos, preferencias)\nDB -> se recupera al iniciar la sesión"]
+        EM["Memoria episódica\n(interacciones pasadas)\nEmbeddings -> se recuperan por similitud"]
     end
 
-    Q["Current Query"] --> STM
+    Q["Consulta actual"] --> STM
     Q --> LTM
     Q --> EM
 
-    STM --> CW["Context Window"]
+    STM --> CW["Ventana de contexto"]
     LTM --> CW
     EM --> CW
 

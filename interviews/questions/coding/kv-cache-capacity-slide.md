@@ -16,7 +16,7 @@ related: [coding/top-k-then-sample]
 updated: 2026-11-03
 ---
 
-Un loop de decode mantiene keys y values en un cache preasignado y hace atender un query sobre el prefijo almacenado. La generación siempre se detiene un token antes de la longitud de contexto configurada, y los primeros tokens de un prompt largo atienden a filas de ceros extras. El código del cache es:
+Un bucle de decode mantiene keys y values en un cache preasignado y hace atender una consulta sobre el prefijo almacenado. La generación siempre se detiene un token antes de la longitud de contexto configurada, y los primeros tokens de un prompt largo atienden a filas de ceros extras. El código del cache es:
 
 ```python
 class KVCache:
@@ -48,7 +48,7 @@ El test de capacidad rechaza un append que termina exactamente en la capacidad, 
 
 ### Defecto uno: el borde
 
-Un append que llena el cache hasta su capacidad es válido. El test debe rechazar solo cuando la longitud nueva excedería la capacidad. Con la comparación estricta la última fila queda muerta, y un loop de generación que dimensiona el cache desde la longitud de contexto se detiene un token antes.
+Un append que llena el cache hasta su capacidad es válido. El test debe rechazar solo cuando la longitud nueva excedería la capacidad. Con la comparación estricta la última fila queda muerta, y un bucle de generación que dimensiona el cache desde la longitud de contexto se detiene un token antes.
 
 ### Defecto dos: el contador
 
@@ -79,22 +79,22 @@ Sumar a la longitud antes del chequeo significa que un append fallido deja el ca
         return self.v[:self.n]
 ```
 
-La copia dentro del buffer también protege el cache de cambios posteriores en los arreglos del caller.
+La copia dentro del buffer también protege el cache de cambios posteriores en los arreglos de quien hace la llamada.
 
-### Cómo esto encuentra al loop de generación
+### Cómo esto encuentra al bucle de generación
 
-El generador de la lección de ensamblaje mantiene la ventana activa dentro de la longitud de contexto descartando los tokens más viejos cuando el prompt más los tokens generados la excedería. Un cache con capacidad fija necesita la misma regla un nivel abajo: o rechaza el append y deja que el loop deslice la ventana, o evicta las filas más viejas. La práctica fija la versión que rechaza para que el borde sea explícito.
+El generador de la lección de ensamblaje mantiene la ventana activa dentro de la longitud de contexto descartando los tokens más viejos cuando el prompt más los tokens generados la excedería. Un cache con capacidad fija necesita la misma regla un nivel abajo: o rechaza el append y deja que el bucle deslice la ventana, o evicta las filas más viejas. La práctica fija la versión que rechaza para que el borde sea explícito.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Qué hace el paso de decode con las keys almacenadas? Expected: puntúa un query contra cada key almacenada, divide por la raíz cuadrada del tamaño de key, toma un softmax y pondera los values almacenados.
-- **Nivel 3:** Un segundo bug escribe cada append en la fila cero. ¿Cuál es el síntoma? Expected: los pasos nuevos sobreescriben a los viejos, así que la atención solo ve el último append y el modelo pierde su contexto.
-- **Nivel 4:** ¿Dónde cambia un cache pageado este diseño? Expected: la capacidad se vuelve un pool de bloques de tamaño fijo compartidos por requests, así que un append que necesita un bloque nuevo puede esperar o ser preemption en vez de fallar el request.
+- **Nivel 3:** ¿Qué hace el paso de decode con las claves almacenadas? Esperado: puntúa una consulta contra cada key almacenada, divide por la raíz cuadrada del tamaño de clave, toma un softmax y pondera los values almacenados.
+- **Nivel 3:** Un segundo bug escribe cada append en la fila cero. ¿Cuál es el síntoma? Esperado: los pasos nuevos sobreescriben a los viejos, así que la atención solo ve el último append y el modelo pierde su contexto.
+- **Nivel 4:** ¿Dónde cambia un cache pageado este diseño? Esperado: la capacidad se vuelve un pool de bloques de tamaño fijo compartidos por solicitudes, así que un append que necesita un bloque nuevo puede esperar o ser preemption en vez de fallar la solicitud.
 
 ## Respuestas equivocadas
 
 - "Usa mayor-o-igual para que el cache nunca se desborde." También rechaza el llenado exacto y desperdicia el último slot.
-- "Devuelve el buffer completo; las filas de cero no tienen efecto." Las keys de cero aún reciben peso de softmax y jalan la salida hacia los values de cero.
+- "Devuelve el buffer completo; las filas de cero no tienen efecto." Las claves de cero aún reciben peso de softmax y jalan la salida hacia los valores de cero.
 - "Actualiza el conteo primero para que los índices de slice sean más simples." Un append rechazado entonces corrompe la longitud.
 
 ## Enseñado en

@@ -1,15 +1,15 @@
-# Pon cada hecho en el tipo correcto de contexto
+# Decide dónde incluir cada dato en el contexto
 
 > El contexto es atención temporal. El conocimiento es evidencia mantenida. La memoria es continuidad. La caché es reutilización. Mezclarlos crea respuestas obsoletas y seguras de sí mismas.
 
 **Tipo:** Learn
 **Idiomas:** Python
-**Prerrequisitos:** [Convierte una petición en un contrato testeable](../../03-prompting-and-task-decomposition/), [Context Engineering](../../../../../phases/11-llm-engineering/05-context-engineering/)
+**Prerrequisitos:** [Convierte una petición en un contrato comprobable](../../03-prompting-and-task-decomposition/), [Ingeniería de contexto](../../../../../phases/11-llm-engineering/05-context-engineering/)
 **Tiempo:** ~105 minutos
 
 ## Objetivos de aprendizaje
 
-- Distinguir entre contexto de chat, instrucciones de Project, conocimiento de Project, memoria, connectors, recuperación y cache de prompts de API.
+- Distinguir entre contexto de chat, instrucciones de Project, conocimiento de Project, memoria, connectors, recuperación y caché de prompts de API.
 - Elegir qué persistir, recuperar, resumir, refrescar o descartar.
 - Construir un registro de fuentes con autoridad, propiedad, sensibilidad y metadatos de frescura.
 - Reducir la sobrecarga de contexto sin borrar evidencia requerida.
@@ -38,8 +38,8 @@ Claude puede recibir o reutilizar información a través de varios mecanismos. S
 | Conocimiento de Project | Suministrar un cuerpo de material de referencia mantenido | Los archivos carecen de controles de propiedad o frescura |
 | Memoria | Preservar continuidad útil entre conversaciones | Una preferencia recordada se confunde con un hecho aprobado |
 | Connectors | Acceder a un sistema externo bajo los permisos vigentes | Se malinterpretan los permisos, la sincronización o la frescura de la fuente |
-| Recuperación | Seleccionar chunks relevantes de un corpus mayor | Texto de aspecto relevante está incompleto o tiene poca autoridad |
-| Cache de prompts | Reutilizar prefixes de prompt de API estables de forma eficiente | Contenido dinámico se cachea o se ignora la invalidación |
+| Recuperación | Seleccionar fragmentos relevantes de un corpus mayor | Texto de aspecto relevante está incompleto o tiene poca autoridad |
+| Caché de prompts | Reutilizar prefijos de prompt de API estables de forma eficiente | Contenido dinámico se cachea o se ignora la invalidación |
 
 Una funcionalidad puede apoyar más de un trabajo, pero las distinciones previenen errores de categoría. La memoria puede recordarle a Claude que prefieres reportes concisos. No debería convertirse discretamente en la fuente de la política de reembolsos vigente. Un connector puede exponer el archivo más reciente. No prueba que el archivo esté aprobado.
 
@@ -50,10 +50,10 @@ Una ventana de contexto grande aumenta la capacidad, no la certeza. Cada documen
 Piensa en cuatro capas:
 
 ```text
-context package = governing instructions
-                + task-specific input
-                + retrieved authoritative evidence
-                + minimal continuity
+paquete de contexto = instrucciones aplicables
+                    + datos específicos de la tarea
+                    + evidencia recuperada de fuentes autorizadas
+                    + contexto mínimo para dar continuidad a la conversación
 ```
 
 Mantén estables las instrucciones estables. Añade solo la entrada de tarea requerida para la decisión actual. Recupera evidencia usando metadatos y reglas de autoridad. Lleva la conversación previa solo cuando cambia la tarea actual.
@@ -62,7 +62,7 @@ Las conversaciones largas suelen acumular planes abandonados, hechos corregidos 
 
 ### La recuperación es selección, no verificación
 
-Los sistemas de recuperación usualmente ordenan chunks por relevancia. La relevancia no responde:
+Los sistemas de recuperación usualmente ordenan fragmentos por relevancia. La relevancia no responde:
 
 - ¿Esta fuente está aprobada?
 - ¿Está vigente?
@@ -92,7 +92,7 @@ Las instrucciones describen comportamiento. El conocimiento suministra evidencia
 Una instrucción podría decir:
 
 ```text
-For refund questions, cite the governing section and expose regional conflicts.
+En las consultas sobre reembolsos, cita la sección aplicable e indica las discrepancias entre regiones.
 ```
 
 El conocimiento debería contener la política de reembolsos aprobada real. Poner prosa de política dentro de instrucciones de comportamiento puede hacer el mantenimiento más difícil. Poner reglas de comportamiento en archivos de conocimiento aleatorios puede hacerlas fáciles de pasar por alto.
@@ -111,15 +111,15 @@ Usa tres preguntas antes de confiar en la memoria:
 
 Si la deriva es plausible y la consecuencia importa, verifica. En un flujo, etiqueta el contexto derivado de memoria y mantén las citas hacia la fuente de registro real.
 
-### La cache de prompts es un mecanismo económico
+### La caché de prompts es un mecanismo económico
 
-La cache de prompts de API puede reducir el procesamiento repetido de un prefix estable. No mejora la verdad y no crea memoria a largo plazo.
+La caché de prompts de API puede reducir el procesamiento repetido de un prefijo estable. No mejora la verdad y no crea memoria a largo plazo.
 
 Coloca el contenido reutilizable antes del contenido dinámico cuando el comportamiento de caché de la API actual soporta ese patrón:
 
 ```text
-stable prefix: system rules + tool definitions + approved reference corpus
-dynamic suffix: user request + fresh retrieval + current state
+prefijo estable: reglas del sistema + definiciones de herramientas + corpus de referencia aprobado
+sufijo dinámico: solicitud del usuario + información recién recuperada + estado actual
 ```
 
 Los candidatos a caché son grandes, repetidos y estables. Los malos candidatos cambian por petición o contienen datos que no deberían persistir más allá de su frontera aprobada.
@@ -132,13 +132,13 @@ El conocimiento tiene un ciclo de vida:
 
 ```mermaid
 flowchart LR
-    A["Source created"] --> B["Classified and approved"]
-    B --> C["Indexed or uploaded"]
-    C --> D["Retrieved for a task"]
-    D --> E["Claims validated"]
-    E --> F["Reviewed on schedule"]
-    F -->|"still valid"| C
-    F -->|"superseded"| G["Archived and removed from active retrieval"]
+    A["Fuente creada"] --> B["Clasificada y aprobada"]
+    B --> C["Indexada o cargada"]
+    C --> D["Recuperada para una tarea"]
+    D --> E["Afirmaciones validadas"]
+    E --> F["Revisada en la fecha prevista"]
+    F -->|"sigue vigente"| C
+    F -->|"sustituida"| G["Archivada y excluida de la recuperación activa"]
 ```
 
 El trabajo duro no es subir. Es aprobar, refrescar y retirar.
@@ -150,13 +150,13 @@ El trabajo duro no es subir. Es aprobar, refrescar y retirar.
 Para un flujo recurrente, lista cada fuente de información y clasifícala:
 
 ```text
-Behavioral instruction:
-Task input:
-Authoritative knowledge:
-Reference knowledge:
-Conversation continuity:
-External connected data:
-Temporary calculation:
+Instrucción de comportamiento:
+Datos de entrada de la tarea:
+Conocimiento de fuentes autorizadas:
+Información de referencia:
+Continuidad de la conversación:
+Datos de sistemas externos conectados:
+Cálculo temporal:
 ```
 
 Si un elemento aparece en varias categorías, decide qué copia es autoritativa y cómo se eliminarán los duplicados.
@@ -186,7 +186,7 @@ Define el contrato de recuperación:
 - Filtra por permiso de usuario, región, producto y estado activo.
 - Prefiere política aprobada sobre notas de discusión.
 - Recupera suficiente texto circundante para preservar excepciones.
-- Devuelve IDs de fuente y fechas effective con los chunks.
+- Devuelve IDs de fuente y fechas de vigencia con los fragmentos.
 - Abstente cuando falte la autoridad requerida.
 - Expón conflictos en vez de mezclarlos de forma invisible.
 
@@ -219,7 +219,7 @@ La gestión del conocimiento es parte del producto, no limpieza posterior al lan
 
 ## Laboratorio interactivo
 
-Usa la figura de contexto-caché para cambiar el tamaño del prefix estable, el volumen de peticiones, el hit rate de caché, la frescura de las fuentes y el comportamiento de invalidación. Compara el ahorro de coste con la frontera de corrección: un hit de caché es útil solo mientras el prefix reutilizado siga aprobado.
+Usa la figura de contexto-caché para cambiar el tamaño del prefijo estable, el volumen de peticiones, la tasa de aciertos de caché, la frescura de las fuentes y el comportamiento de invalidación. Compara el ahorro de coste con la frontera de corrección: un acierto de caché es útil solo mientras el prefijo reutilizado siga aprobado.
 
 ```figure
 04-context-cache
@@ -243,7 +243,7 @@ python3 main.py
 python3 -m unittest discover tests -v
 ```
 
-El validador comprueba IDs de fuente únicos, fechas ISO, propiedad, autoridad, estado activo versus superado, totales de presupuesto, y que solo fuentes estables no secretas entren en el prefix cacheado.
+El validador comprueba IDs de fuente únicos, fechas ISO, propiedad, autoridad, estado activo versus superado, totales de presupuesto, y que solo fuentes estables no secretas entren en el prefijo cacheado.
 
 ## Conexión con el capstone
 
@@ -266,7 +266,7 @@ Cuando un escenario menciona trabajo repetido, respuestas obsoletas o contexto f
 - **Subirlo todo:** el volumen aumenta la contradicción y el coste de mantenimiento.
 - **Memoria como verdad:** la continuidad se confunde con una fuente de registro.
 - **Connector como aprobación:** el acceso a un archivo se confunde con autoridad.
-- **Recuperación como prueba:** se acepta un chunk relevante sin comprobaciones de procedencia o completitud.
+- **Recuperación como prueba:** se acepta un fragmento relevante sin comprobaciones de procedencia o completitud.
 - **Un chat infinito:** el contexto corregido y abandonado sigue activo.
 - **Caché como memoria:** se espera que una optimización de API preserve estado durable del usuario.
 - **Sin ruta de retiro:** los archivos superados siguen recuperables para siempre.
@@ -287,7 +287,7 @@ Cuando un escenario menciona trabajo repetido, respuestas obsoletas o contexto f
 - **Memory:** continuidad entre conversaciones soportada por el producto, sujeta al comportamiento actual de la funcionalidad.
 - **Connector:** una integración que expone datos o capacidades externas bajo permisos configurados.
 - **Retrieval:** seleccionar material relevante de un corpus mayor para una petición.
-- **Prompt caching:** reutilizar contenido de prompt elegible para reducir el procesamiento repetido de la API.
+- **Caché de prompts:** reutilizar contenido de prompt elegible para reducir el procesamiento repetido de la API.
 - **Source of record:** el sistema o documento autoritativo para un hecho.
 - **Freshness:** si la información es lo bastante vigente para su uso previsto.
 
@@ -296,8 +296,8 @@ Cuando un escenario menciona trabajo repetido, respuestas obsoletas o contexto f
 - [Centro de ayuda de Anthropic: ¿Qué son los Projects?](https://support.claude.com/en/articles/9517075-what-are-projects)
 - [Centro de ayuda de Anthropic: Usa la búsqueda de chats y la memoria de Claude](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context)
 - [Centro de ayuda de Anthropic: Usa connectors para extender las capacidades de Claude](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)
-- [Anthropic: Cache de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
-- [AI Engineering from Scratch: Retrieval-Augmented Generation](../../../../../phases/11-llm-engineering/06-rag/)
-- [AI Engineering from Scratch: Repository Memory and State](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/)
+- [Anthropic: caché de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [AI Engineering from Scratch: generación aumentada por recuperación](../../../../../phases/11-llm-engineering/06-rag/)
+- [AI Engineering from Scratch: memoria y estado del repositorio](../../../../../phases/14-agent-engineering/34-repo-memory-and-state/)
 
-Los nombres, disponibilidad, límites, comportamiento de retención y precios de Projects, memoria, connectors, modos de recuperación y cache de prompts pueden cambiar. Estas fuentes se verificaron el 2026-08-08. Verifica la documentación oficial actual de producto y privacidad antes del despliegue o del estudio para el examen.
+Los nombres, disponibilidad, límites, comportamiento de retención y precios de Projects, memoria, connectors, modos de recuperación y caché de prompts pueden cambiar. Estas fuentes se verificaron el 2026-08-08. Verifica la documentación oficial actual de producto y privacidad antes del despliegue o del estudio para el examen.

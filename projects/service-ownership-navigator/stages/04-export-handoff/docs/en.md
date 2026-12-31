@@ -1,61 +1,61 @@
-# Export a searchable directory and cited handoff packet
+# Exporta un directorio con buscador y un informe de traspaso con citas
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 4 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Export a local handoff with every ownership answer linked to evidence.
+Exporta un traspaso local con cada respuesta de propiedad enlazada a su evidencia.
 
-## Public contract
+## Contrato público
 
 ```typescript
 handoffPacket(catalog:Catalog,path:string):{schemaVersion:1,ownership,runbook,dependencies}; renderDirectory(catalog,packet):string
 ```
 
-Packet includes resolved ownership, local runbook report and catalog owner lists for direct service dependencies. HTML includes a searchable directory, runbook content, source table and exact handoff.json download. Source line 0 means a catalog entry rather than a text line.
+El paquete incluye la propiedad resuelta, el informe local del runbook y las listas de propietarios del catálogo para las dependencias directas del servicio. El HTML incluye un directorio buscable, el contenido del runbook, una tabla de fuentes y la descarga exacta de handoff.json.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene tipos públicos, esqueletos de funciones, la CLI y fixtures de entrada originales. Cambia `main.ts`; la CLI ya viene dada. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-The handoff JSON names the exact lookup path, effective owner, all matching rule lines, missing rollback reference and queue dependency owners. The HTML search can find a service by its root or catalog owner.
+El JSON de traspaso nombra la ruta exacta de búsqueda, el propietario efectivo, todas las líneas de reglas coincidentes, la referencia de rollback ausente y los propietarios de la dependencia queue. La búsqueda HTML puede encontrar un servicio por su raíz o por el propietario del catálogo.
 
 ```figure
 pj-service-ownership-navigator-4
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py service-ownership-navigator --init my-service-ownership-navigator
 python3 scripts/project_test.py service-ownership-navigator --stage 4 --path my-service-ownership-navigator --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas intactas. Cada etapa incluye entradas reservadas y separadas; pasar solo la demostración es insuficiente.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Do not notify owners or imply the runbook was exercised. Escape authored Markdown as plain text instead of injecting it as HTML.
+No notifiques a los propietarios ni sugieras que el runbook se ejercitó. Escapa el Markdown escrito como texto plano en lugar de inyectarlo como HTML.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-service-ownership-navigator
 node cli.ts sample.json output
 ```
 
-Static service directory and source-backed ownership lookup JSON. Open `output/report.html` and inspect the machine-readable companion files. Import loadCatalog and handoffPacket for programmatic lookups. JSON.parse(handoff.json) exposes ownership.owners, ownership.evidence and runbook.issues for the next handoff step.
+Directorio estático de servicios y JSON de búsqueda de propiedad respaldado por las fuentes. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina. Importa loadCatalog y handoffPacket para búsquedas programáticas. JSON.parse(handoff.json) expone ownership.owners, ownership.evidence y runbook.issues para el siguiente paso del traspaso.
 
-## Extend it
+## Amplía la solución
 
-Integrate the JSON lookup interface with a local command launcher.
+Integra la interfaz de búsqueda JSON con un lanzador de comandos local.
 
-Scope: This project uses a documented local ownership-rule format. It does not implement the full GitHub CODEOWNERS format. It operates entirely on supplied local data. It checks runbook references without executing instructions or sending notifications.
+Alcance: este proyecto usa un formato local documentado de reglas de propiedad. No implementa el formato completo de CODEOWNERS de GitHub. Opera por completo sobre datos locales suministrados. Comprueba referencias de runbook sin ejecutar instrucciones ni enviar notificaciones.

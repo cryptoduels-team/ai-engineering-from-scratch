@@ -1,11 +1,11 @@
-# Dataset tokenizado con ventana deslizante
+# Conjunto de datos tokenizado con ventana deslizante
 
 > Una ejecución de preentrenamiento es una función de los ids de tokens a los gradientes. Esta lección construye la cinta transportadora que alimenta los ids.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lecciones de la Fase 04, lecciones de Transformer de la Fase 07, Lección 30 de esta fase
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lecciones de la Fase 04, lecciones de Transformer de la Fase 07, Lección 30 de esta fase
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Convertir un corpus en bruto en un flujo de ids de tokens mediante una única llamada al tokenizador.
@@ -30,18 +30,18 @@ Un LM causal consume ids de forma `(B, T)` donde `B` es el tamaño de batch y `T
 
 ```mermaid
 flowchart LR
-    A[raw corpus text] --> B[tokenizer.encode]
-    B --> C[flat list of ids]
-    C --> D[sliding window slicer]
+    A[texto bruto del corpus] --> B[tokenizer.encode]
+    B --> C[lista plana de ids]
+    C --> D[segmentador de ventana deslizante]
     D --> E[(id_window_0)]
     D --> F[(id_window_1)]
     D --> G[(id_window_n)]
     E --> H[PyTorch Dataset]
     F --> H
     G --> H
-    H --> I[DataLoader with seeded shuffle]
-    I --> J[batches of B x T+1 ids]
-    J --> K[split into input and target]
+    H --> I[DataLoader con mezcla reproducida]
+    I --> J[lotes de B x T+1 ids]
+    J --> K[dividir en entrada y objetivo]
 ```
 
 El cortador nunca cruza el límite del corpus. Si la última ventana no tiene suficientes ids para llenar `T+1` posiciones, el cortador la descarta. Rellenar la cola con `<|pad|>` también es una opción válida, pero complica la máscara de pérdida. En esta lección descartamos.
@@ -68,7 +68,7 @@ sequenceDiagram
     Dataset->>Dataset: window = ids[start:start+T+1]
     Dataset->>DataLoader: (input_ids, target_ids)
     DataLoader->>Trainer: batch (B,T) input, (B,T) target
-    Note over Tokenizer,Dataset: tokenizer.encode runs once at build time
+    Note over Tokenizer,Dataset: tokenizer.encode se ejecuta una vez en la construcción
 ```
 
 El desplazamiento en uno ocurre dentro de `__getitem__`. El Dataset devuelve `(input, target)` donde `input = window[:-1]` y `target = window[1:]`. Ambos son tensores long de PyTorch. El bucle de entrenamiento los trata como la verdad de referencia.

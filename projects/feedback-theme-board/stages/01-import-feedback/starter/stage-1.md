@@ -1,3 +1,3 @@
-# Stage 1
+# Etapa 1
 
-Implement `parseFeedback(text); validateThemes(value)` in the workspace main module.
+Implementa `parseFeedback(text); validateThemes(value)` en el módulo principal del espacio de trabajo.

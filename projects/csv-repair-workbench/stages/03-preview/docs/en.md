@@ -1,33 +1,33 @@
-# Preview changes and review ambiguous values
+# Previsualiza cambios y revisa valores ambiguos
 
-Stage 3 of 4. Show every changed cell and quarantine uncertain dates.
+Etapa 3 de 4. Muestra cada celda modificada y pon en cuarentena las fechas inciertas.
 
-## Build the mechanism
+## Construye el mecanismo
 
-14/03/2026 becomes 2026-03-14. Both 03/04/2026 and 04/03/2026 remain pending because either ordering is plausible.
+14/03/2026 pasa a 2026-03-14. Tanto 03/04/2026 como 04/03/2026 quedan pendientes porque ambos órdenes son plausibles.
 
 ```figure
 pj-csv-repair-workbench-3
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement preview(table, recipe), returning rows, changes, pending and a SHA-256 review fingerprint.
+Implementa `preview(table, recipe)`, que devuelve `rows`, `changes`, `pending` y una huella de revisión SHA-256.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer espacio de trabajo inicial provee la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores porque las etapas posteriores las componen.
 
-## Verify it
+## Verifícalo
 
 ```bash
 python3 scripts/project_test.py csv-repair-workbench --stage 3 --path learning-artifacts/csv-repair-workbench --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Límite de fallo y extensión
 
-A date like 31/02/2026 is invalid, not merely ambiguous. Keep it visible instead of coercing it.
+Una fecha como 31/02/2026 es inválida, no solo ambigua. Déjala visible en lugar de forzarla.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Reemplaza la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

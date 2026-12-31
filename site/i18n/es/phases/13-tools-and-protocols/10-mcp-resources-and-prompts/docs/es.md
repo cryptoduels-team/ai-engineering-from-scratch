@@ -2,10 +2,10 @@
 
 > Las herramientas realizan operaciones. Los recursos exponen contenido direccionable. Los prompts empaquetan plantillas de mensajes seleccionadas por el usuario. Un buen servidor MCP mantiene esos contratos separados y predecibles.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13, Lección 07 (Construcción de un servidor MCP), Fase 13, Lección 09 (Transportes MCP)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13, Lección 07 (Construcción de un servidor MCP), Fase 13, Lección 09 (Transportes MCP)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

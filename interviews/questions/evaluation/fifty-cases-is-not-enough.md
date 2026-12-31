@@ -46,20 +46,20 @@ Ambas versiones corrieron sobre los mismos 50 casos, así que compáralas como p
 
 ### Cómo construir hasta 200
 
-La lección divide el set en un núcleo golden de 50 a 100 casos curados, 20 a 50 casos adversarios y 100 a 200 muestras de tráfico real. Versiona el set, y compara dos corridas solo sobre la misma versión.
+La lección divide el set en un núcleo golden de 50 a 100 casos curados, 20 a 50 casos adversarios y 100 a 200 muestras de tráfico real. Versiona el set, y compara dos ejecuciones solo sobre la misma versión.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué el intervalo se achica lento a medida que agregas casos? Expected: el ancho cae con la raíz cuadrada del tamaño de muestra, así que cuatro veces los casos reducen el ancho a la mitad.
-- **Nivel 2:** Las dos corridas usaron casos idénticos. ¿Eso ayuda? Expected: sí; una comparación pareada sobre diferencias por caso es más estrecha que dos intervalos independientes.
-- **Nivel 3:** ¿Qué intervalo usa la lección para una tasa de pase, y por qué? Expected: el intervalo Wilson, porque se comporta correctamente en muestras pequeñas y proporciones extremas donde la aproximación normal falla.
-- **Nivel 3:** Puedes pagar 200 llamadas a judge por corrida. ¿Cómo los divides? Expected: un núcleo golden, un slice adversario y una muestra de tráfico de producción, versionados y fijos entre las dos corridas que comparas.
+- **Nivel 2:** ¿Por qué el intervalo se achica lento a medida que agregas casos? Esperado: el ancho cae con la raíz cuadrada del tamaño de muestra, así que cuatro veces los casos reducen el ancho a la mitad.
+- **Nivel 2:** Las dos ejecuciones usaron casos idénticos. ¿Eso ayuda? Esperado: sí; una comparación pareada sobre diferencias por caso es más estrecha que dos intervalos independientes.
+- **Nivel 3:** ¿Qué intervalo usa la lección para una tasa de pase, y por qué? Esperado: el intervalo Wilson, porque se comporta correctamente en muestras pequeñas y proporciones extremas donde la aproximación normal falla.
+- **Nivel 3:** Puedes pagar 200 llamadas a judge por corrida. ¿Cómo los divides? Esperado: un núcleo golden, un slice adversario y una muestra de tráfico de producción, versionados y fijos entre las dos ejecuciones que comparas.
 
 ## Respuestas equivocadas
 
 - "Cuatro puntos son cuatro puntos." En 50 casos el intervalo es de 19 puntos de ancho; una brecha de cuatro puntos es ruido.
 - "Corre los mismos 50 casos tres veces." Repetir los casos mide la varianza del modelo, no la población; el intervalo sobre casos se queda ancho.
-- "Usa siempre mil casos." Mil casos dan un ancho de 3 puntos pero cuestan cinco veces un run de 200 casos; usa 200 para decisiones de rutina y 500 o más para decisiones cercanas.
+- "Usa siempre mil casos." Mil casos dan un ancho de 3 puntos pero cuestan cinco veces una ejecución de 200 casos; usa 200 para decisiones de rutina y 500 o más para decisiones cercanas.
 
 ## Enseñado en
 

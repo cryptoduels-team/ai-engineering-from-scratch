@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué es un notebook de Jupyter?",
+      "options": [
+        "Un documento interactivo que mezcla celdas de código ejecutable con texto en markdown y salidas en línea",
+        "Un gestor de paquetes para bibliotecas de Python",
+        "Un sistema de control de versiones para proyectos de ciencia de datos",
+        "Un editor de texto para escribir scripts de Python"
+      ],
+      "correct": 0,
+      "explanation": "Un notebook de Jupyter (.ipynb) es un entorno interactivo donde puedes escribir y ejecutar código en celdas, ver las salidas en línea y mezclar código con explicaciones en texto formateado."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué hace el kernel de Jupyter?",
+      "options": [
+        "Ejecuta el código en las celdas y mantiene las variables en memoria entre ejecuciones",
+        "Conecta el notebook a GitHub para el control de versiones",
+        "Gestiona el almacenamiento de archivos del notebook",
+        "Convierte las celdas de markdown en HTML"
+      ],
+      "correct": 0,
+      "explanation": "El kernel es un proceso de Python independiente que ejecuta el código de las celdas y mantiene el estado (variables, imports) en memoria. Todas las celdas de un notebook comparten el mismo kernel."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la diferencia entre los comandos mágicos %timeit y %%time?",
+      "options": [
+        "No hay diferencia, son alias",
+        "%timeit ejecuta el código muchas veces y promedia, %%time lo ejecuta una vez",
+        "%timeit mide el tiempo de reloj (wall time), %%time mide el tiempo de CPU",
+        "%timeit funciona en líneas individuales, %%time funciona en todo el notebook"
+      ],
+      "correct": 1,
+      "explanation": "%timeit ejecuta la instrucción muchas veces para obtener un promedio estadístico (útil para microbenchmarks). %%time ejecuta la celda una vez e informa el tiempo de reloj (wall time) (útil para las ejecuciones de entrenamiento)."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la causa más común de que un notebook funcione en tu máquina pero falle cuando alguien lo ejecuta de principio a fin?",
+      "options": [
+        "Falta el comando mágico %matplotlib inline",
+        "Usar demasiadas celdas de markdown",
+        "Ejecutar las celdas fuera de orden, lo que crea dependencias ocultas del orden de ejecución",
+        "Usar una versión diferente de Python"
+      ],
+      "correct": 2,
+      "explanation": "Ejecutar las celdas fuera de orden crea dependencias de estado ocultas. Una variable puede existir porque ejecutaste la celda 5 antes de la celda 2. Kernel > Restart & Run All verifica la ejecución lineal."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo deberías mover código de un notebook a un script .py?",
+      "options": [
+        "Nunca -- los notebooks siempre son mejores para el trabajo de IA",
+        "Solo cuando necesitas ejecutar en una GPU",
+        "En cuanto escribas más de 10 líneas de código",
+        "Cuando el código es una utilidad reutilizable, un pipeline de entrenamiento o código de producción"
+      ],
+      "correct": 3,
+      "explanation": "La regla es 'explora en notebooks, entrega en scripts.' Las utilidades reutilizables, los pipelines de entrenamiento y todo lo que se ejecuta en producción deben ser archivos .py. Los notebooks son para exploración y prototipado."
+    }
+  ]
+}

@@ -2,10 +2,10 @@
 
 > La lección 14 de la fase 10 nombró los seis controles arquitectónicos que ajusta todo modelo abierto. DeepSeek-V3 (diciembre de 2024, 671B de parámetros en total, 37B activos) ajusta los seis y añade cuatro más: Multi-Head Latent Attention, balanceo de carga sin pérdida auxiliar, Multi-Token Prediction y entrenamiento DualPipe. Esta lección recorre la arquitectura de DeepSeek-V3 de arriba a abajo y deriva cada conteo de parámetros a partir de la config publicada. Al final podrás explicar por qué la relación 671B/37B es la apuesta correcta y por qué MLA + MoE juntas superan a cada una por separado en la frontera.
 
-**Type:** Aprendizaje
-**Languages:** Python (stdlib, calculadora de parámetros), Rust
-**Prerequisites:** Fase 10 · 14 (recorridos de modelos abiertos), Fase 10 · 17 (NSA), Fase 10 · 18 (MTP), Fase 10 · 19 (DualPipe)
-**Time:** ~75 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python (stdlib, calculadora de parámetros), Rust
+**Prerrequisitos:** Fase 10 · 14 (recorridos de modelos abiertos), Fase 10 · 17 (NSA), Fase 10 · 18 (MTP), Fase 10 · 19 (DualPipe)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -73,21 +73,21 @@ Aquí está la config de DeepSeek-V3 (simplificada):
 
 ```
 hidden_size: 7168
-intermediate_size: 18432   (dense MLP hidden size, used on first few layers)
-moe_intermediate_size: 2048 (expert MLP hidden size)
+intermediate_size: 18432   (tamaño oculto del MLP denso, usado en las primeras capas)
+moe_intermediate_size: 2048 (tamaño oculto del MLP experto)
 num_hidden_layers: 61
-first_k_dense_layers: 3    (first 3 layers use dense MLP)
+first_k_dense_layers: 3    (las primeras 3 capas usan MLP denso)
 num_attention_heads: 128
-num_key_value_heads: 128   (formally equal to num_heads under MLA, but
-                           the real compression is in kv_lora_rank)
+num_key_value_heads: 128   (formalmente igual a num_heads bajo MLA, pero
+                           la compresión real está en kv_lora_rank)
 kv_lora_rank: 512          (MLA latent dimension)
-num_experts: 256            (MoE expert count per block)
+num_experts: 256            (cantidad de expertos MoE por bloque)
 num_experts_per_tok: 8      (top-8 routing)
-shared_experts: 1           (always-on shared expert per block)
+shared_experts: 1           (el shared expert siempre activo por bloque)
 max_position_embeddings: 163840
 rope_theta: 10000.0
 vocab_size: 129280
-mtp_module: 1               (1 MTP module at depth 1)
+mtp_module: 1               (1 módulo MTP en la profundidad 1)
 ```
 
 Analízala:

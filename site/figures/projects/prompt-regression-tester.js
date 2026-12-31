@@ -35,17 +35,17 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por coma");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      text("baseline", "Baseline response", '{"source":"source: notes.md"}'),
-      text("candidate", "Candidate response", "Ready. source: notes.md"),
-      text("required", "Required substring", "source:"),
-      number("minimum", "Minimum pass fraction", 1, 0, 1, 0.1),
-      number("budget", "Allowed regressions", 0, 0, 2),
+      text("baseline", "Respuesta baseline", '{"source":"source: notes.md"}'),
+      text("candidate", "Respuesta candidata", "Ready. source: notes.md"),
+      text("required", "Substring requerida", "source:"),
+      number("minimum", "Fracción mínima de paso", 1, 0, 1, 0.1),
+      number("budget", "Regresiones permitidas", 0, 0, 2),
     ],
     calculate(v) {
       const score = (s) => {
@@ -65,24 +65,24 @@
       return {
         summary:
           stage === 4
-            ? (ship ? "Ship" : "Block") +
-              ": paired checks control the decision."
-            : "Compare JSON syntax and source attribution independently.",
+            ? (ship ? "Envía" : "Bloquea") +
+              ": las pruebas pareadas controlan la decisión."
+            : "Compara la sintaxis JSON y la atribución de fuente de forma independiente.",
         metrics: [
-          metric("Candidate checks", passes + "/2"),
-          metric("Regressions", regressions),
-          metric("Decision", ship ? "ship" : "block"),
+          metric("Pruebas de candidata", passes + "/2"),
+          metric("Regresiones", regressions),
+          metric("Decisión", ship ? "envía" : "bloquea"),
         ],
         bars: [
-          bar("Baseline checks", a.filter(Boolean).length, 2),
-          bar("Candidate checks", passes, 2),
+          bar("Pruebas de baseline", a.filter(Boolean).length, 2),
+          bar("Pruebas de candidata", passes, 2),
         ],
-        columns: ["Promise", "Baseline", "Candidate", "Change"],
-        rows: ["JSON syntax", "Source locator"].map((s, i) => [
+        columns: ["Promesa", "Baseline", "Candidata", "Cambio"],
+        rows: ["Sintaxis JSON", "Locator de fuente"].map((s, i) => [
           s,
           a[i],
           b[i],
-          a[i] === b[i] ? "stable" : b[i] ? "improved" : "regressed",
+          a[i] === b[i] ? "estable" : b[i] ? "mejorada" : "regresada",
         ]),
       };
     },
@@ -91,26 +91,26 @@
     "pj-prompt-regression-tester-1",
     Object.assign(
       {
-        title: "Validate cases before scoring",
+        title: "Valida casos antes de puntuar",
         steps: [
           {
-            label: "Cases",
+            label: "Casos",
             detail:
-              "Orchard must return JSON and preserve a source locator. Keep `format-json` and `source-link` as different case ids: they are separate promises to the caller. The cassette hashes the entire case list, including prompts and checks, before comparing runs.",
+              "Orchard debe devolver JSON y preservar un locator de fuente. Mantén `format-json` y `source-link` como ids de caso diferentes: son promesas separadas para el llamador. El cassette hashea toda la lista de casos, incluyendo prompts y pruebas, antes de comparar corridas.",
           },
           {
-            label: "Validate",
+            label: "Validar",
             detail:
-              'case ids: [format-json, source-link]\nchecks: json; contains("source:")\nrepeat format-json -> reject before replay',
+              'case ids: [format-json, source-link]\nchecks: json; contains("source:")\nrepeat format-json -> rechazar antes del replay',
           },
           {
-            label: "Freeze",
+            label: "Congelar",
             detail:
-              "Build a set of ids while validating. Validate each check kind before looking up a recorded response.",
+              "Construye un conjunto de ids mientras validas. Valida cada tipo de prueba antes de buscar una respuesta grabada.",
           },
         ],
         caption:
-          "Change only the prompt wording. Why must the previous case hash stop matching?",
+          "Cambia solo la redacción del prompt. ¿Por qué el hash del caso anterior debe dejar de coincidir?",
       },
       { lab: buildLab(1) },
     ),
@@ -119,26 +119,26 @@
     "pj-prompt-regression-tester-2",
     Object.assign(
       {
-        title: "Score recorded outputs without a model",
+        title: "Puntúa salidas grabadas sin un modelo",
         steps: [
           {
             label: "Replay",
             detail:
-              "A valid JSON response can still omit its source. Score every assertion and retain the individual results so a maintainer can see which promise failed.",
+              "Una respuesta JSON válida aún puede omitir su fuente. Puntúa cada aserción y retén los resultados individuales para que un mantenedor pueda ver qué promesa falló.",
           },
           {
-            label: "Assertions",
+            label: "Aserciones",
             detail:
               'response: {"answer":"ready"}\njson -> true\ncontains("source:") -> false\ncase passed -> false',
           },
           {
             label: "Evidence",
             detail:
-              "Evaluate the list of checks first, then apply all(). A missing response must not become an empty passing checklist.",
+              "Evalúa la lista de pruebas primero, luego aplica all(). Una respuesta faltante no debe convertirse en una lista de pruebas vacía aprobada.",
           },
         ],
         caption:
-          "Would lowercasing the response before an excludes check change the contract for API_KEY?",
+          "¿Convertir la respuesta a minúsculas antes de una prueba excludes cambiaría el contrato para API_KEY?",
       },
       { lab: buildLab(2) },
     ),
@@ -147,26 +147,26 @@
     "pj-prompt-regression-tester-3",
     Object.assign(
       {
-        title: "Compare the same cases across revisions",
+        title: "Compara los mismos casos entre revisiones",
         steps: [
           {
             label: "Baseline",
             detail:
-              "The candidate fixes source attribution but replaces machine-readable JSON with friendly prose. Pair case ids before calculating the average: one improvement does not repair another broken interface.",
+              "La candidata corrige la atribución de fuente pero reemplaza el JSON legible por máquina con prosa amable. Apareja los ids de caso antes de calcular el promedio: una mejora no repara otra interfaz rota.",
           },
           {
-            label: "Candidate",
+            label: "Candidata",
             detail:
-              "format-json: pass -> fail = regressed\nsource-link: fail -> pass = improved\naggregate pass rate: unchanged",
+              "format-json: pasa -> falla = regresada\nsource-link: falla -> pasa = mejorada\ntasa de paso agregada: sin cambio",
           },
           {
-            label: "Pair",
+            label: "Aparear",
             detail:
-              "Keep model, settings and case hash alongside the responses. The CLI rejects changed model/settings unless you explicitly allow that experiment.",
+              "Mantén el modelo, la configuración y el hash del caso junto a las respuestas. El CLI rechaza cambios de modelo/configuración salvo que permits explícitamente ese experimento.",
           },
         ],
         caption:
-          "How would you explain a flat pass rate to the owner of the JSON consumer?",
+          "¿Cómo explicarías una tasa de paso plana al dueño del consumidor JSON?",
       },
       { lab: buildLab(3) },
     ),
@@ -175,26 +175,26 @@
     "pj-prompt-regression-tester-4",
     Object.assign(
       {
-        title: "Gate releases on explicit tolerances",
+        title: "Aprueba releases con tolerancias explícitas",
         steps: [
           {
-            label: "Thresholds",
+            label: "Umbrales",
             detail:
-              "Your release gate is an executable policy. With three cases and one regression, a candidate is blocked even if its other responses improve. Save the JSON and Markdown diff as CI artifacts.",
+              "Tu puerta de release es una política ejecutable. Con tres casos y una regresión, una candidata se bloquea aunque sus otras respuestas mejoren. Guarda el diff JSON y Markdown como artefactos de CI.",
           },
           {
             label: "Evidence",
             detail:
-              "cases=3; candidate passes=2; regressions=1\nminimum pass fraction=1; regression budget=0\ndecision=block; CLI exit=1",
+              "casos=3; candidata pasa=2; regresiones=1\nfracción mínima de paso=1; presupuesto de regresión=0\ndecisión=bloquea; CLI exit=1",
           },
           {
-            label: "Decision",
+            label: "Decisión",
             detail:
-              "Check that thresholds are finite and the suite is nonempty before comparing numbers. Exit status must agree with the reported decision.",
+              "Revisa que los umbrales sean finitos y la suite no esté vacía antes de comparar números. El estado de salida debe coincidir con la decisión reportada.",
           },
         ],
         caption:
-          "Which assertion would you add after a real support incident, and how would you keep its recording provenance?",
+          "¿Qué aserción agregarías tras un incidente de soporte real, y cómo conservarías la procedencia de su grabación?",
       },
       { lab: buildLab(4) },
     ),

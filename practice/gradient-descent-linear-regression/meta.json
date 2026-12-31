@@ -1,8 +1,8 @@
 {
   "id": "gradient-descent-linear-regression",
-  "title": "Regresión lineal por descenso de gradiente",
+  "title": "Descenso por gradiente para regresión lineal",
   "kind": "implement",
-  "summary": "Error cuadrático medio, sus gradientes para pesos y sesgo, y un bucle de descenso de gradiente por lotes que registra el coste tras cada actualización.",
+  "summary": "Calcula el error cuadrático medio y los gradientes de pesos y sesgo. Minimiza el costo por descenso por gradiente y regístralo en cada paso.",
   "difficulty": "easy",
   "tags": [
     "linear-regression",

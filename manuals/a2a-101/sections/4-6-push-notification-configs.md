@@ -1,10 +1,10 @@
 # Configuraciones de notificaciones push
 
-> Una TaskPushNotificationConfig le dice a un agente dónde hacer POST de los mismos objetos StreamResponse que lleva un stream, con credenciales que tú escogiste, después de que tu petición ya devolvió.
+> Una TaskPushNotificationConfig le dice a un agente dónde hacer POST de los objetos StreamResponse de un stream, con tus credenciales y tras la respuesta de tu petición.
 
 Una ejecución de pruebas puede sobrevivir a cualquier conexión que el planner quiera mantener abierta. Así que el planner envía `SendMessage` con `returnImmediately: true` y un webhook, recibe la tarea de vuelta en `TASK_STATE_SUBMITTED`, y cierra la conexión. De ahí en adelante `test-runner` publica ocho notificaciones a `http://localhost:41250/a2a-events`.
 
-Al terminar esta sección puedes registrar un webhook, autenticar lo que llega, y construir un receptor que siga siendo correcto cuando una notificación llegue dos veces.
+Al terminar esta sección puedes registrar un webhook y autenticar lo que llega. También puedes construir un receptor que siga siendo correcto cuando una notificación llegue dos veces.
 
 ## El objeto de configuración
 
@@ -84,7 +84,7 @@ El formato de petición de la especificación usa `application/a2a+json` {{spec 
 | a2a-dotnet {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} | sin sender: toda operación de config devuelve `-32003` | | | |
 | a2a-rs {{sdk-rust a2a-server/src/push/sender.rs at a2a-server-lf-v0.5.1}} | `application/json` | `A2A-Notification-Token` | 30 s | ninguno |
 
-Cada sender de la tabla publica un `StreamResponse` por evento. Así que acepta ambos content types, lee cualquiera de los dos headers de token, y pon el secreto del que dependas en `authentication`. La especificación no dice qué eventos se publican, y el SDK de referencia también publica el primer `Task` {{sdk src/a2a/server/tasks/push_notification_sender.py}}, así que maneja cada miembro de `StreamResponse`.
+Cada sender de la tabla publica un `StreamResponse` por evento. Así que acepta ambos content types, lee cualquiera de los dos headers de token, y pon el secreto del que dependas en `authentication`. La especificación no dice qué eventos se publican. El SDK de referencia también publica el primer `Task` {{sdk src/a2a/server/tasks/push_notification_sender.py}}, así que maneja cada miembro de `StreamResponse`.
 
 ## La entrega se intenta al menos una vez
 
@@ -105,7 +105,7 @@ Los reintentos son opcionales: un agente puede reintentar una entrega fallida co
 
 Cuatro operaciones gestionan las configs almacenadas de una tarea: crear, obtener, listar, y borrar {{proto A2AService}}. La captura lista, lee y borra su config después de la ejecución, como muestra [la figura](#fig-push-webhook). Una config debe quedarse hasta que la tarea se complete o hasta que un cliente la borre {{spec §3.1.7}}, y un borrado debe ser idempotente {{spec §3.1.10}}.
 
-Get y list devuelven las `credentials` almacenadas sin cambios, en el kit y en el SDK de referencia {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}, así que quien pueda llamarlas puede leer el secreto del webhook. Las cuatro operaciones necesitan `pushNotifications` en la card, o devuelven `PushNotificationNotSupportedError` {{spec §3.3.4}}.
+Get y list devuelven las `credentials` almacenadas sin cambios, en el kit y en el SDK de referencia {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}. Así que quien pueda llamarlas puede leer el secreto del webhook. Las cuatro operaciones necesitan `pushNotifications` en la card, o devuelven `PushNotificationNotSupportedError` {{spec §3.3.4}}.
 
 ```takeaways
 - Registra el webhook inline en `SendMessage`, para que ningún evento se escape antes de que exista la config.

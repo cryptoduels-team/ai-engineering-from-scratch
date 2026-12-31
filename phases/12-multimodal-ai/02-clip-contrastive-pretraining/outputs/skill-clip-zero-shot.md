@@ -1,30 +1,30 @@
 ---
 name: clip-zero-shot
-description: Run zero-shot image classification with a CLIP / SigLIP checkpoint, producing ranked predictions with similarity scores.
+description: Ejecuta clasificación de imágenes zero-shot con un checkpoint de CLIP / SigLIP y produce predicciones ordenadas con puntuaciones de similitud.
 version: 1.0.0
 phase: 12
 lesson: 02
 tags: [clip, siglip, zero-shot, vision-language]
 ---
 
-Given a list of images (file paths or URLs) and a list of candidate class names, produce a ranked zero-shot classification using a declared CLIP or SigLIP checkpoint. The skill is pure-prediction; it does not train or finetune.
+Dada una lista de imágenes (rutas de archivo o URL) y una lista de nombres de clase candidatos, produce una clasificación zero-shot ordenada usando un checkpoint declarado de CLIP o SigLIP. La skill es de predicción pura; no entrena ni hace ajuste fino.
 
 Produce:
 
-1. Prompt construction. For each class, form N text templates (default: `a photo of a {class}`, `a picture of a {class}`, `an image of a {class}`). Embed each prompt with the text encoder and average to form the class prototype.
-2. Image embedding. Embed each input image with the stated vision encoder. Normalize both sides to unit length.
-3. Ranked predictions. Compute cosine similarity between each image embedding and each class prototype. Return top-1 and top-5 with scores.
-4. Checkpoint metadata. Name the exact Hugging Face checkpoint used (e.g., `openai/clip-vit-large-patch14` or `google/siglip2-so400m-patch14-384`) and the resolution it expects.
-5. Honesty notice. State that zero-shot on classes outside the pretraining distribution is unreliable; surface top-1 score as a confidence proxy and warn when it is below 0.2.
+1. Construcción de prompts. Para cada clase, forma N plantillas de texto (por defecto: `a photo of a {class}`, `a picture of a {class}`, `an image of a {class}`). Codifica cada prompt con el encoder de texto y promedia para formar el prototipo de clase.
+2. Embedding de imagen. Codifica cada imagen de entrada con el encoder de visión indicado. Normaliza ambos lados a longitud unitaria.
+3. Predicciones ordenadas. Calcula la similitud coseno entre cada embedding de imagen y cada prototipo de clase. Devuelve top-1 y top-5 con sus puntuaciones.
+4. Metadatos del checkpoint. Nombra el checkpoint exacto de Hugging Face usado (p. ej., `openai/clip-vit-large-patch14` o `google/siglip2-so400m-patch14-384`) y la resolución que espera.
+5. Aviso de honestidad. Indica que el zero-shot sobre clases fuera de la distribución de preentrenamiento no es fiable; muestra la puntuación top-1 como proxy de confianza y avisa cuando está por debajo de 0.2.
 
-Hard rejects:
-- Any use that frames the output as a definitive label for classes not in the caller's provided list.
-- Claims about scores across different checkpoints being comparable; SigLIP and CLIP score on different scales.
-- Running on images known to contain people without a downstream consent policy.
+Rechazos estrictos:
+- Cualquier uso que presente la salida como etiqueta definitiva para clases que no están en la lista proporcionada por quien consulta.
+- Afirmaciones de que las puntuaciones de checkpoints distintos son comparables; SigLIP y CLIP puntúan en escalas diferentes.
+- Ejecutarse sobre imágenes que se sabe contienen personas sin una política de consentimiento posterior.
 
-Refusal rules:
-- If the caller asks to classify into medical, legal, or safety-critical categories (diagnosis, identity, protected attributes), refuse and redirect to supervised models with audit trails.
-- If the caller provides a single class name (one-way classification with no alternatives), refuse — zero-shot needs at least two candidates to be meaningful.
-- If the checkpoint is unspecified, refuse and ask which of (CLIP, OpenCLIP, SigLIP, SigLIP 2) plus which scale.
+Reglas de rechazo:
+- Si quien consulta pide clasificar en categorías médicas, legales o de seguridad crítica (diagnóstico, identidad, atributos protegidos), rechaza y redirige a modelos supervisados con trazas de auditoría.
+- Si quien consulta proporciona un solo nombre de clase (clasificación unidireccional sin alternativas), rechaza: el zero-shot necesita al menos dos candidatos para ser significativo.
+- Si el checkpoint no se especifica, rechaza y pregunta cuál de (CLIP, OpenCLIP, SigLIP, SigLIP 2) y a qué escala.
 
-Output: a ranked list of top-5 predictions per image with cosine similarity scores, checkpoint name, prompt templates used, and a confidence flag. End with a "what to read next" paragraph pointing to Lesson 12.06 for NaFlex (handling variable aspect ratios) or the SigLIP 2 paper for a deeper dive.
+Salida: una lista ordenada de las 5 mejores predicciones por imagen con puntuaciones de similitud coseno, nombre del checkpoint, plantillas de prompt usadas y una bandera de confianza. Termina con un párrafo «qué leer a continuación» que apunte a la lección 12.06 para NaFlex (manejo de proporciones de aspecto variables) o al paper de SigLIP 2 para una inmersión más profunda.

@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript, Java, C#, texto de WebAssembly
-**Prerequisites:** Phase 13 · 32 (ELF desde cero), 33 (desensamblado y flujo de control)
+**Prerequisites:** Fase 13 · 32 (ELF desde cero), 33 (desensamblado y flujo de control)
 **Time:** ~150 minutos
 
 ## Objetivos de aprendizaje
@@ -66,7 +66,7 @@ El byte 16 de cada fixture es `e3`. Eso es `0x80 | ord('c')`: el tipo de marshal
 00 00 00 00   kwonlyargcount 0
 01 00 00 00   stacksize 1
 00 00 00 00   flags 0
-f3 22 00 00 00   type 's' with FLAG_REF, 34 bytes of co_code follow
+f3 22 00 00 00   tipo 's' con FLAG_REF, siguen 34 bytes de co_code
 80 00  52 06  74 00  52 01  17 00  74 01 ...
 ```
 
@@ -130,8 +130,8 @@ El capítulo 6 de la JVMS define cada instrucción como un byte de opcode y los 
 Los bytes de `grade` desde el pc 4 en `Ledger-g.class`:
 
 ```text
-aa                 tableswitch at pc 4
-00 00 00           padding to pc 8
+aa                 tableswitch en pc 4
+00 00 00           padding hasta pc 8
 00 00 00 2c        default: 4 + 44 = 48
 00 00 00 06        low 6
 00 00 00 0a        high 10
@@ -168,11 +168,11 @@ El flujo de control es estructurado por construcción. La especificación dice q
 
 ```text
 0e                  br_table
-0b                  11 labels follow
-04 04 04 04 04 04   buckets 0 to 5: label 4, the outermost block, returns 0
-03 02 01 00         buckets 6, 7, 8, 9: labels 3, 2, 1, 0
-00                  bucket 10: label 0, shared with 9
-04                  default label 4
+0b                  siguen 11 etiquetas
+04 04 04 04 04 04   buckets 0 a 5: etiqueta 4, el bloque más externo, devuelve 0
+03 02 01 00         buckets 6, 7, 8, 9: etiquetas 3, 2, 1, 0
+00                  bucket 10: etiqueta 0, compartida con 9
+04                  etiqueta default 4
 ```
 
 Cada etiqueta es una profundidad. La etiqueta 0 es el `block` más interno, y el código después de su `end` es `i32.const 4` seguido de `br 4` para salir del bloque de resultado. Las seis instrucciones `block` antes de la tabla, las once etiquetas y las cinco instrucciones `br` después de ella son todo el `switch`, y un validador rechaza cualquier salto que se salga de la estructura. `disassemble_wasm()` sigue la profundidad para que el listado indenté como `wasm-objdump`, cubre cada opcode de un byte desde `unreachable` hasta `i64.extend32_s`, y coincide con el `wasm-objdump -d` capturado en 77 de 77 instrucciones en ambos builds.
@@ -191,7 +191,7 @@ Un ensamblado .NET es un archivo PE. `LedgerNet.dll` empieza con `MZ`, tiene tre
 78 21 00 00   MetaData RVA 0x2178
 84 07 00 00   MetaData size 1924
 01 00 00 00   Flags: COMIMAGE_FLAGS_ILONLY
-05 00 00 06   EntryPointToken 0x06000005, MethodDef row 5, which is Main
+05 00 00 06   EntryPointToken 0x06000005, fila 5 de MethodDef, que es Main
 ```
 
 La raíz de metadatos en el RVA `0x2178` empieza con la firma `42 53 4a 42`, que se lee `BSJB`, luego la versión 1.1 y la cadena `v4.0.30319`. Siguen cinco encabezados de stream: `#~` en el offset `0x6c`, y luego `#Strings`, `#US`, `#GUID` y `#Blob`. II.24.2 dice que cada tipo de stream aparece a lo sumo una vez. El stream `#~` empieza con un byte `HeapSizes`, cero aquí, así que todo índice de cadena, GUID y blob tiene dos bytes de ancho, y una máscara `Valid` de 64 bits que nombra las tablas presentes. Están activos catorce bits:

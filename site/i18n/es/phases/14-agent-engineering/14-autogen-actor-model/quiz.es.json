@@ -1,6 +1,6 @@
 {
   "lesson": "14-autogen-actor-model",
-  "title": "The Actor Model for Agents — Async Messages and Typed Runtimes",
+  "title": "El modelo de actores para agentes — Mensajes asíncronos y runtimes tipados",
   "questions": [
     {
       "stage": "pre",

@@ -4,4 +4,4 @@ lines: 146-146
 lang: text
 note: Cuatro pasos en un párrafo.
 ---
-On a GB10 that other programs share, start SGLang in a container with a memory limit. Start below the fraction of 0.7 that our kit used. Log the free memory of the machine once a second during startup. Raise the fraction only after you saw the peak.
+En un GB10 que otros programas comparten, inicia SGLang en un contenedor con un límite de memoria. Empieza debajo de la fracción de 0.7 que usó nuestro kit. Registra la memoria libre de la máquina una vez por segundo durante el arranque. Sube la fracción solo después de haber visto el pico.

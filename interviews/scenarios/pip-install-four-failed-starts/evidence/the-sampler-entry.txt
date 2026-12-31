@@ -4,8 +4,8 @@ lines: 61-65
 lang: text
 note: La línea de solución da la variable de entorno que se salta el build del sampler.
 ---
-### The sampler fails to compile after you set CUDA_HOME
+### El sampler falla al compilar después de fijar CUDA_HOME
 
-- **Cause:** the toolkit on the host does not match the CUDA build of PyTorch, so the FlashInfer sampler cannot compile. With a host toolkit at nvcc 13.4, we saw this on our L4 node.
-- **Check:** the error says `CUDA compiler and CUDA toolkit headers are incompatible`.
-- **Fix:** install the toolkit version that matches your PyTorch build. Or start with `VLLM_USE_FLASHINFER_SAMPLER=0`, as [the FP8 KV cache page](#s-fit-more-users-with-an-fp8-kv-cache) does.
+- **Causa:** el toolkit del host no coincide con el build de CUDA de PyTorch, así que el sampler de FlashInfer no puede compilar. Con un toolkit del host en nvcc 13.4, vimos esto en nuestro nodo L4.
+- **Comprobación:** el error dice `CUDA compiler and CUDA toolkit headers are incompatible`.
+- **Arreglo:** instala la versión del toolkit que coincide con tu build de PyTorch. O arranca con `VLLM_USE_FLASHINFER_SAMPLER=0`, como [la página de caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache).

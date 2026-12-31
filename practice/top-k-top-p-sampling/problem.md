@@ -2,7 +2,7 @@ Un modelo de lenguaje da un logit por cada token del vocabulario. El decoder deb
 
 ## Tarea
 
-Escribe cuatro funciones. Cada argumento `logits` es un array float 1D de longitud $V$.
+Escribe cuatro funciones. Cada argumento `logits` es un arreglo de tipo float 1D de longitud $V$.
 
 1. `top_k_filter(logits, k)` conserva los `k` logits mayores y pone todas las demás entradas a `-np.inf`. Ordena por logit, de mayor a menor. Cuando dos logits son iguales, el índice menor va primero. Si `k >= V`, conserva todas las entradas.
 2. `top_p_filter(logits, p)` calcula $\mathrm{softmax}(z)$ y ordena los tokens por probabilidad, de mayor a menor, con la misma regla de desempate. Conserva el prefijo más corto de los tokens ordenados cuya probabilidad acumulada es $\ge p$. El token que hace que la suma llegue a $p$ se conserva. Si ningún prefijo llega a $p$ por redondeo, conserva todos los tokens. Toda otra entrada se vuelve `-np.inf`.
@@ -19,22 +19,22 @@ El softmax de $z` es $e^{z_i} / \sum_j e^{z_j}$. Las entradas iguales a `-np.inf
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `logits` | array float | `(V,)` | una puntuación por token |
+| `logits` | arreglo de tipo float | `(V,)` | una puntuación por token |
 | `k` | int | escalar | el número de tokens a conservar, `k >= 1` |
 | `p` | float | escalar | la masa de probabilidad a conservar, `0 < p <= 1` |
 | `temperature` | float | escalar | el divisor de los logits, `temperature > 0` |
 | `rng` | `np.random.Generator` | objeto | la fuente del número aleatorio |
 
-- `top_k_filter` y `top_p_filter` devuelven un array float de forma `(V,)`. Las entradas conservadas tienen sus valores de entrada. Las eliminadas son `-np.inf`.
-- `sampling_probs` devuelve un array float de forma `(V,)` que suma 1.
+- `top_k_filter` y `top_p_filter` devuelven un arreglo de tipo float de forma `(V,)`. Las entradas conservadas tienen sus valores de entrada. Las eliminadas son `-np.inf`.
+- `sampling_probs` devuelve un arreglo de tipo float de forma `(V,)` que suma 1.
 - `sample` devuelve un `int`.
 
 ## Restricciones
 
 - `1 <= V <= 50000`.
-- Logits are finite floats and can be larger than 700.
+- Los logits son números finitos de coma flotante y pueden superar 700.
 - No cambies el array de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

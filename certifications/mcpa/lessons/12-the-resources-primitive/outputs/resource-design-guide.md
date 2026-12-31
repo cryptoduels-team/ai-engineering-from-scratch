@@ -1,62 +1,66 @@
-# Resource Design Guide
+---
+description: Una referencia de una página para diseñar y revisar recursos MCP, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for designing and reviewing MCP resources, aligned to MCP 2026-07-28.
+# Guía de diseño de recursos
 
-## The three methods
+Una referencia de una página para diseñar y revisar recursos MCP, alineada a MCP 2026-07-28.
 
-| Method | Returns | Cacheable |
+## Los tres métodos
+
+| Método | Devuelve | Cacheable |
 |---|---|---|
-| `resources/list` | The resource catalog visible to the caller: uri, name, description, mimeType, icons | Yes: ttlMs, cacheScope |
-| `resources/templates/list` | RFC 6570 URI templates for families of resources | Yes: ttlMs, cacheScope |
-| `resources/read` | One or more content items in `contents` for a given uri | Yes: ttlMs, cacheScope |
+| `resources/list` | El catálogo de recursos visible para el llamador: uri, name, description, mimeType, icons | Sí: ttlMs, cacheScope |
+| `resources/templates/list` | Plantillas de URI RFC 6570 para familias de recursos | Sí: ttlMs, cacheScope |
+| `resources/read` | Uno o más elementos de contenido en `contents` para una uri dada | Sí: ttlMs, cacheScope |
 
-## Choosing a URI scheme
+## Cómo elegir un esquema de URI
 
-| Scheme | Use it when | Notes |
+| Esquema | Úsalo cuando | Notas |
 |---|---|---|
-| `https://` | A capable client can fetch the same bytes directly from the web itself | Prefer another scheme if the server is the only path to the content |
-| `file://` | Content behaves like a filesystem | Need not map to a real filesystem; sanitize every path segment |
-| `git://` | Content is version-controlled | Identify the ref in the authority or path, not in a query string |
-| Custom | Anything else | Must follow RFC 3986; namespace it to the server's domain |
+| `https://` | Un cliente capaz puede descargar los mismos bytes directamente de la web | Prefiere otro esquema si el servidor es el único camino al contenido |
+| `file://` | El contenido se comporta como un sistema de archivos | No tiene por qué corresponder a un sistema de archivos real; sanea cada segmento de ruta |
+| `git://` | El contenido está bajo control de versiones | Identifica el ref en la autoridad o en la ruta, no en una cadena de consulta |
+| Personalizado | Cualquier otra cosa | Debe seguir RFC 3986; ponle un espacio de nombres del dominio del servidor |
 
-## Content shape
+## Forma del contenido
 
-- Text: `{"uri": ..., "mimeType": ..., "text": ...}`
-- Binary: `{"uri": ..., "mimeType": ..., "blob": "<base64>"}`
-- A single read may return more than one item in `contents` (for example, a directory-like resource returning every file underneath it).
+- Texto: `{"uri": ..., "mimeType": ..., "text": ...}`
+- Binario: `{"uri": ..., "mimeType": ..., "blob": "<base64>"}`
+- Una sola lectura puede devolver más de un elemento en `contents` (por ejemplo, un recurso tipo directorio que devuelve todos los archivos que contiene).
 
-## Error handling checklist
+## Lista de comprobación de manejo de errores
 
-- [ ] A missing or invalid resource returns JSON-RPC error `-32602` (Invalid params), never `-32601` and never `-32002`.
-- [ ] `error.data.uri` names the resource that was requested.
-- [ ] A missing resource never comes back as a complete result with an empty `contents` array.
-- [ ] Internal failures use `-32603`, not a resource-shaped error.
-- [ ] A client still recognizes legacy `-32002` from older servers, even though a 2026-07-28 server must not emit it.
+- [ ] Un recurso ausente o inválido devuelve el error JSON-RPC `-32602` (Invalid params), nunca `-32601` ni `-32002`.
+- [ ] `error.data.uri` nombra el recurso que se solicitó.
+- [ ] Un recurso ausente nunca vuelve como un resultado completo con un array `contents` vacío.
+- [ ] Los fallos internos usan `-32603`, no un error con forma de recurso.
+- [ ] Un cliente sigue reconociendo el `-32002` heredado de servidores antiguos, aunque un servidor 2026-07-28 no debe emitirlo.
 
-## Cache scope decision table
+## Tabla de decisión de cacheScope
 
-| Content | cacheScope | Typical ttlMs |
+| Contenido | cacheScope | ttlMs típico |
 |---|---|---|
-| A public catalog or changelog identical for every caller | `public` | Minutes to hours |
-| A resource that depends on the authenticated caller | `private` | Seconds to a few minutes |
-| Content that changes on every read | either | `0` |
+| Un catálogo o registro de cambios público idéntico para todo llamador | `public` | De minutos a horas |
+| Un recurso que depende del llamador autenticado | `private` | De segundos a unos minutos |
+| Contenido que cambia en cada lectura | cualquiera | `0` |
 
-`cacheScope` is a sharing boundary, not access control. Authorize every read regardless of what the cache hints say.
+`cacheScope` es una frontera de compartición, no un control de acceso. Autoriza cada lectura sin importar lo que digan las indicaciones de caché.
 
-## Security checklist
+## Lista de comprobación de seguridad
 
-- [ ] Validate every URI before it reaches storage or a database query.
-- [ ] Sanitize path segments against a synthetic root, for example `posixpath.normpath("/" + tail)`, so a `..` sequence can never resolve outside that root.
-- [ ] Authorize each read individually; a resource visible in `resources/list` is not automatically readable by every caller.
-- [ ] Encode binary content as base64 in `blob`, never embed raw bytes in `text`.
-- [ ] Treat resource content as untrusted data once it reaches the model, not as instructions.
+- [ ] Valida cada URI antes de que llegue al almacenamiento o a una consulta de base de datos.
+- [ ] Sanea los segmentos de ruta contra una raíz sintética, por ejemplo `posixpath.normpath("/" + tail)`, para que una secuencia `..` nunca pueda resolverse fuera de esa raíz.
+- [ ] Autoriza cada lectura individualmente; un recurso visible en `resources/list` no es automáticamente legible por todo llamador.
+- [ ] Codifica el contenido binario en base64 dentro de `blob`, nunca incrustes bytes crudos en `text`.
+- [ ] Trata el contenido del recurso como dato no confiable cuando llega al modelo, no como instrucciones.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- Resources are application-driven: the host chooses when one enters context, not the model.
-- `-32602` is the modern not-found code, carrying `data.uri`; `-32002` is legacy-only.
-- An empty `contents` array is never a valid way to report a missing resource.
-- `resources/read` is one of the six operations whose complete results must carry `ttlMs` and `cacheScope`.
-- The modern subscription request is `subscriptions/listen` with a `resourceSubscriptions` filter, not the retired `resources/subscribe`.
+- Los recursos los impulsa la aplicación: el host decide cuándo entra uno en contexto, no el modelo.
+- `-32602` es el código moderno de no encontrado y lleva `data.uri`; `-32002` es solo heredado.
+- Un array `contents` vacío nunca es una forma válida de informar un recurso ausente.
+- `resources/read` es una de las seis operaciones cuyos resultados completos deben llevar `ttlMs` y `cacheScope`.
+- La petición de suscripción moderna es `subscriptions/listen` con un filtro `resourceSubscriptions`, no el retirado `resources/subscribe`.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 10.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 10.

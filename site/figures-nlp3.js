@@ -49,8 +49,8 @@
       tag.childNodes[1].appendChild(anim('opacity', '0;0;1;1', 5, { begin: beg, keyTimes: '0;0.4;0.72;1' }));
       svg.appendChild(tag);
     });
-    card(host, 'POS TAGGER', 'tags drop onto tokens', svg,
-      'Each token gets one grammatical category. A tagger sweeps the sentence left to right, dropping a label onto every word: determiner, noun, auxiliary, verb, adverb. Those tags are what a lemmatizer and a dependency parser read next.');
+    card(host, 'ETIQUETADOR POS', 'las etiquetas caen sobre los tokens', svg,
+      'Cada token recibe una categoría gramatical. Un etiquetador barre la oración de izquierda a derecha, dejando una etiqueta sobre cada palabra: determiner, noun, auxiliary, verb, adverb. Esas etiquetas son lo que lee después un lematizador y un analizador de dependencias.');
   }
 
   // ── dependency-arcs: labeled head→dependent arcs draw themselves ────────────
@@ -73,15 +73,15 @@
       lab.appendChild(anim('opacity', '0;0;1;1', 6, { begin: (i * 0.8).toFixed(2), keyTimes: '0;0.6;0.74;1' }));
       svg.appendChild(lab);
     });
-    card(host, 'DEPENDENCY PARSE', 'arcs draw themselves', svg,
-      'Dependency parsing draws one labeled arc from each word to its head. The verb "running" is the root; "cats" is its subject, "were" its auxiliary, and the prepositional phrase hangs off it. Every edge is a (head, dependent, relation) triple.');
+    card(host, 'ANÁLISIS DE DEPENDENCIAS', 'los arcos se dibujan solos', svg,
+      'El análisis de dependencias dibuja un arco etiquetado desde cada palabra hacia su cabeza. El verbo «running» es la raíz; «cats» es su sujeto, «were» su auxiliar, y la frase preposicional cuelga de él. Cada arista es un trío (cabeza, dependiente, relación).');
   }
 
   // ── qa-span: an answer span sweeps and highlights inside a passage ──────────
   function qaSpan(host) {
     var W = 520, H = 210, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    svg.appendChild(txt(20, 26, 'Q:  When did the first iPhone launch?', { fill: SOFT, 'font-size': '12' }));
-    var lines = ['The first iPhone was announced in', 'January 2007 and launched on', 'June 29, 2007 to long queues.'];
+    svg.appendChild(txt(20, 26, 'P:  ¿Cuándo se lanzó el primer iPhone?', { fill: SOFT, 'font-size': '12' }));
+    var lines = ['El primer iPhone se anunció en', 'enero de 2007 y se lanzó el', '29 de junio de 2007 ante largas colas.'];
     var hy = [70, 96, 122];
     lines.forEach(function (l, i) { svg.appendChild(txt(24, hy[i], l, { 'font-family': 'var(--font-body,serif)', 'font-size': '15', fill: INK })); });
     var hl = svgEl('rect', { x: 24, y: hy[2] - 14, width: 0, height: 20, fill: BP, opacity: '0.22', rx: 2 });
@@ -92,18 +92,18 @@
     sx.appendChild(anim('cx', '24;24;24;152;152', 5, { keyTimes: '0;0.35;0.5;0.6;1' }));
     sx.appendChild(anim('opacity', '0;0;1;1;1', 5, { keyTimes: '0;0.35;0.5;0.6;1' }));
     svg.appendChild(sx);
-    var ans = txt(24, 178, 'answer: "June 29, 2007"', { fill: BP, 'font-size': '13', opacity: '0' });
+    var ans = txt(24, 178, 'respuesta: "June 29, 2007"', { fill: BP, 'font-size': '13', opacity: '0' });
     ans.appendChild(anim('opacity', '0;0;1;1', 5, { keyTimes: '0;0.6;0.7;1' }));
     svg.appendChild(ans);
     svg.appendChild(svgEl('line', { x1: 20, y1: 40, x2: 500, y2: 40, stroke: RULE, 'stroke-width': '1' }));
-    card(host, 'EXTRACTIVE QA', 'span highlights in the passage', svg,
-      'Extractive QA never invents an answer. Two heads predict the start and end token of a span inside the given passage; the model sweeps the text and lights up the contiguous run between them. The answer is lifted verbatim, so it cannot hallucinate.');
+    card(host, 'QA EXTRACTIVA', 'el span se ilumina en el pasaje', svg,
+      'El QA extractivo nunca inventa una respuesta. Dos cabezas predicen el token de inicio y de fin de un span dentro del pasaje dado; el modelo barre el texto e ilumina la secuencia contigua entre ambos. La respuesta se extrae verbatim, así que no puede alucinar.');
   }
 
   // ── summarize-collapse: a long bar collapses into a short summary bar ────────
   function summarizeCollapse(host) {
     var W = 520, H = 220, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    svg.appendChild(txt(20, 24, 'document', { fill: SOFT, 'font-size': '11' }));
+    svg.appendChild(txt(20, 24, 'documento', { fill: SOFT, 'font-size': '11' }));
     var dy = 36, lh = 13, full = [];
     for (var i = 0; i < 9; i++) {
       var w = 360 - (i % 3) * 40 - (i % 2) * 30;
@@ -111,7 +111,7 @@
       if (i === 1 || i === 4 || i === 7) full.push(r);
       svg.appendChild(r);
     }
-    svg.appendChild(txt(20, 178, 'summary', { fill: SOFT, 'font-size': '11' }));
+    svg.appendChild(txt(20, 178, 'resumen', { fill: SOFT, 'font-size': '11' }));
     var sy = 190;
     [0, 1, 2].forEach(function (j) {
       var src = full[j], y0 = Number(src.getAttribute('y')), w = Number(src.getAttribute('width'));
@@ -122,22 +122,22 @@
       clone.appendChild(anim('width', w + ';' + w + ';' + (w * 0.55) + ';' + (w * 0.55), 5, { begin: (j * 0.4).toFixed(2), keyTimes: '0;0.3;0.7;1' }));
       svg.appendChild(clone);
     });
-    card(host, 'SUMMARIZATION', 'a long bar collapses into a short one', svg,
-      'Extractive summarization ranks every sentence and lifts the few most central ones, in order. The long document collapses to a handful of verbatim lines. Abstractive systems instead rewrite; they read fluently but can fabricate facts the source never stated.');
+    card(host, 'RESUMEN AUTOMÁTICO', 'una barra larga colapsa en una corta', svg,
+      'El resumen extractivo rankea cada oración y extrae las pocas más centrales, en orden. El documento largo colapsa a un puñado de líneas verbatim. Los sistemas abstractivos en cambio reescriben; leen con fluidez pero pueden fabricar hechos que la fuente nunca declaró.');
   }
 
   // ── topic-drift: scattered words drift into colored topic clusters ──────────
   function topicDrift(host) {
     var W = 520, H = 230, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var clusters = [[130, 150], [300, 90], [410, 175]];
-    var labels = ['sports', 'finance', 'travel'];
+    var labels = ['deportes', 'finanzas', 'viajes'];
     clusters.forEach(function (c, i) {
       svg.appendChild(svgEl('circle', { cx: c[0], cy: c[1], r: '54', fill: BP, opacity: i === 0 ? '0.06' : '0.06', stroke: RULE, 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
       var lab = txt(c[0], c[1] - 62, labels[i], { 'text-anchor': 'middle', fill: SOFT, 'font-size': '11', opacity: '0' });
       lab.appendChild(anim('opacity', '0;0;1', 7, { keyTimes: '0;0.6;0.8' }));
       svg.appendChild(lab);
     });
-    var words = ['goal', 'team', 'score', 'stock', 'bond', 'yield', 'flight', 'hotel', 'visa'];
+    var words = ['gol', 'equipo', 'marcador', 'acción', 'bono', 'rendimiento', 'vuelo', 'hotel', 'visa'];
     words.forEach(function (w, i) {
       var c = clusters[Math.floor(i / 3)];
       var ang = (i % 3) / 3 * 6.28, tx = c[0] + Math.cos(ang) * 28, ty = c[1] + Math.sin(ang) * 28;
@@ -146,15 +146,15 @@
       t.appendChild(animT('translate', '0 0;0 0;' + (tx - sx) + ' ' + (ty - sy), 7, { begin: ((i % 3) * 0.3).toFixed(2), keyTimes: '0;0.3;0.85', calcMode: 'spline', keySplines: '0 0 1 1;.35 0 .25 1' }));
       svg.appendChild(t);
     });
-    card(host, 'TOPIC MODELING', 'words drift into clusters', svg,
-      'Unsupervised topic modeling needs no labels. Scattered vocabulary drifts together by co-occurrence or embedding similarity into a few coherent groups; each cluster, read by its top words, names a latent topic the corpus is "about".');
+    card(host, 'MODELADO DE TEMAS', 'las palabras derivan hacia clusters', svg,
+      'El modelado de temas no supervisado no necesita etiquetas. El vocabulario disperso deriva junto por co-ocurrencia o similitud de embeddings en unos pocos grupos coherentes; cada cluster, leído por sus palabras principales, nombra un tema latente del que «habla» el corpus.');
   }
 
   // ── coref-links: pronoun mentions animate links back to one entity ──────────
   function corefLinks(host) {
     var W = 520, H = 210, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     host.setAttribute('data-static-time', '6.2');
-    var ment = [['Tim Cook', 40, 60, true, 0], ['He', 230, 60, false, 20], ['the CEO', 330, 130, false, 29], ['Cook', 130, 150, false, 0]];
+    var ment = [['Tim Cook', 40, 60, true, 0], ['Él', 230, 60, false, 20], ['el CEO', 330, 130, false, 29], ['Cook', 130, 150, false, 0]];
     var anchor = ment[0];
     ment.forEach(function (m) {
       var w = m[0].length * 8 + 18;
@@ -171,19 +171,19 @@
       p.appendChild(anim('stroke-dashoffset', '320;320;0;0', 6, { begin: (i * 0.7).toFixed(2), keyTimes: '0;0.15;0.65;1' }));
       svg.appendChild(p);
     });
-    card(host, 'COREFERENCE', 'mentions link to one entity', svg,
-      'Three surface forms — "He", "the CEO", "Cook" — all point at the same person. Coreference resolution draws a link from every mention back into one cluster, so downstream NER, QA, and knowledge graphs count them as a single entity.');
+    card(host, 'COREFERENCIA', 'las menciones enlazan a una entidad', svg,
+      'Tres formas superficiales, «Él», «el CEO», «Cook», apuntan todas a la misma persona. La resolución de coreferencia dibuja un enlace desde cada mención de vuelta a un cluster, así que el NER, el QA y los grafos de conocimiento aguas abajo las cuentan como una sola entidad.');
   }
 
   // ── nli-router: a premise/hypothesis pair routes to one of three labels ─────
   function nliRouter(host) {
     var W = 520, H = 230, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    svg.appendChild(txt(20, 30, 't:  The cat is on the mat', { 'font-family': 'var(--font-body,serif)', 'font-size': '14', fill: INK }));
-    svg.appendChild(txt(20, 54, 'h:  There is a cat', { 'font-family': 'var(--font-body,serif)', 'font-size': '14', fill: SOFT }));
+    svg.appendChild(txt(20, 30, 't:  El gato está en la estera', { 'font-family': 'var(--font-body,serif)', 'font-size': '14', fill: INK }));
+    svg.appendChild(txt(20, 54, 'h:  Hay un gato', { 'font-family': 'var(--font-body,serif)', 'font-size': '14', fill: SOFT }));
     var hub = { x: 150, y: 110 };
     svg.appendChild(svgEl('circle', { cx: hub.x, cy: hub.y, r: '22', fill: 'none', stroke: BP, 'stroke-width': '1.8' }));
     svg.appendChild(txt(hub.x, hub.y + 4, 'NLI', { 'text-anchor': 'middle', fill: BP, 'font-size': '11' }));
-    var labs = [['entailment', 70], ['neutral', 130], ['contradiction', 190]];
+    var labs = [['implicación', 70], ['neutral', 130], ['contradicción', 190]];
     labs.forEach(function (l, i) {
       var ex = 420, ey = l[1];
       svg.appendChild(svgEl('path', { d: 'M ' + (hub.x + 22) + ' ' + hub.y + ' L ' + (ex - 8) + ' ' + ey, fill: 'none', stroke: RULE, 'stroke-width': '1' }));
@@ -199,14 +199,14 @@
     pulse.appendChild(anim('cy', hub.y + ';70', 1.6, { repeatCount: 'indefinite' }));
     pulse.appendChild(anim('opacity', '1;1;0', 1.6, { repeatCount: 'indefinite', keyTimes: '0;0.7;1' }));
     svg.appendChild(pulse);
-    card(host, 'NATURAL LANGUAGE INFERENCE', 'pair routes to one label', svg,
-      'NLI takes a premise t and a hypothesis h and routes the pair to exactly one of three labels: entailment, neutral, or contradiction. The same classifier powers hallucination checks, grounded-QA verification, and zero-shot labeling.');
+    card(host, 'INFERENCIA EN LENGUAJE NATURAL', 'el par enruta a una etiqueta', svg,
+      'El NLI toma una premisa t y una hipótesis h y enruta el par a exactamente una de tres etiquetas: implicación, neutral o contradicción. El mismo clasificador impulsa las comprobaciones de alucinación, la verificación de QA con fundamento y el etiquetado zero-shot.');
   }
 
   // ── relation-triples: text spans snap into a (subject,relation,object) graph ─
   function relationTriples(host) {
     var W = 520, H = 230, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    svg.appendChild(txt(20, 28, '"Tim Cook became CEO of Apple."', { 'font-family': 'var(--font-body,serif)', 'font-size': '14', fill: INK }));
+    svg.appendChild(txt(20, 28, '"Tim Cook se convirtió en CEO de Apple."', { 'font-family': 'var(--font-body,serif)', 'font-size': '14', fill: INK }));
     var subj = { x: 70, y: 150, w: 80, s: 'Tim Cook' };
     var obj = { x: 360, y: 150, w: 70, s: 'Apple' };
     [subj, obj].forEach(function (n) {
@@ -220,7 +220,7 @@
     var arr = svgEl('path', { d: 'M ' + x2 + ' ' + my + ' l -8 -5 l 0 10 z', fill: BP, opacity: '0' });
     arr.appendChild(anim('opacity', '0;0;1', 5, { keyTimes: '0;0.75;0.82' }));
     svg.appendChild(arr);
-    var rel = svgEl('g', {}, [txt((x1 + x2) / 2, my - 14, 'employer', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '11', opacity: '0' })]);
+    var rel = svgEl('g', {}, [txt((x1 + x2) / 2, my - 14, 'empleador', { 'text-anchor': 'middle', fill: SOFT, 'font-size': '11', opacity: '0' })]);
     rel.childNodes[0].appendChild(anim('opacity', '0;0;1', 5, { keyTimes: '0;0.78;0.9' }));
     svg.appendChild(rel);
     [[subj.x + subj.w / 2, 'Tim Cook', 90], [obj.x + obj.w / 2, 'Apple', 380]].forEach(function (m, i) {
@@ -228,15 +228,15 @@
       hl.appendChild(anim('opacity', '0;0;0.2;0.2;0', 5, { begin: (i * 0.5).toFixed(2), keyTimes: '0;0.05;0.2;0.4;0.55' }));
       svg.appendChild(hl);
     });
-    card(host, 'RELATION EXTRACTION', 'text → (subject, relation, object)', svg,
-      'Relation extraction anchors entity spans in the text, then snaps them into typed edges. "Tim Cook" and "Apple" become nodes; the verb phrase becomes the labeled edge between them. Aggregate the triples and you have a knowledge graph.');
+    card(host, 'EXTRACCIÓN DE RELACIONES', 'texto → (sujeto, relación, objeto)', svg,
+      'La extracción de relaciones ancla los spans de entidades en el texto, luego los encaja en aristas tipadas. «Tim Cook» y «Apple» se vuelven nodos; la frase verbal se vuelve la arista etiquetada entre ellos. Agrega los tríos y tienes un grafo de conocimiento.');
   }
 
   // ── constrained-decoder: invalid tokens get masked to -inf each step ────────
   function constrainedDecoder(host) {
     var W = 520, H = 250, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(txt(20, 26, 'emitted:  { "ok":', { 'font-family': MONO, 'font-size': '13', fill: INK }));
-    svg.appendChild(txt(20, 50, 'grammar wants a boolean → mask everything else', { 'font-size': '10', fill: SOFT }));
+    svg.appendChild(txt(20, 50, 'la gramática quiere un booleano → enmascara todo lo demás', { 'font-size': '10', fill: SOFT }));
     var cand = [['true', true], ['false', true], ['"yes"', false], ['42', false], ['null', false], ['[', false]];
     var bx = 30, by = 80, bw = 70, bh = 22, gap = 8;
     cand.forEach(function (c, i) {
@@ -252,11 +252,11 @@
         svg.appendChild(m);
       }
     });
-    var out = txt(30, 230, 'sampled from valid set → "true"', { 'font-family': MONO, 'font-size': '12', fill: BP, opacity: '0' });
+    var out = txt(30, 230, 'muestreado del conjunto válido → "true"', { 'font-family': MONO, 'font-size': '12', fill: BP, opacity: '0' });
     out.appendChild(anim('opacity', '0;0;1;1', 4, { keyTimes: '0;0.7;0.85;1' }));
     svg.appendChild(out);
-    card(host, 'CONSTRAINED DECODING', 'invalid tokens masked to −∞', svg,
-      'A logit processor sits between the model and the sampler. At each step it asks the grammar which tokens are legal and sets every invalid logit to negative infinity. The softmax then puts mass only on valid continuations, so the output is structurally correct by construction.');
+    card(host, 'DECODIFICACIÓN RESTRINGIDA', 'tokens inválidos enmascarados a −∞', svg,
+      'Un procesador de logits se sienta entre el modelo y el muestreador. En cada paso pregunta a la gramática qué tokens son legales y pone cada logit inválido en menos infinito. El softmax luego pone masa solo en continuaciones válidas, así que la salida es estructuralmente correcta por construcción.');
   }
 
   LF.register({

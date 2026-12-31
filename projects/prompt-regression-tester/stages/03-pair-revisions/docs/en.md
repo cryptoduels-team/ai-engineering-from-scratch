@@ -1,22 +1,22 @@
-# Compare the same cases across revisions
+# Compara los mismos casos entre revisiones
 
-**Stage 3 of 4.** Python. Plan about 2 hours.
+**Etapa 3 de 4.** Python. Planifica unas 2 horas.
 
-An average can hide a serious regression. Pair revisions by case id and label each as improved, regressed, stable pass, or stable fail. A new success must not cancel a lost required behavior.
+Un promedio puede ocultar una regresión grave. Empareja las revisiones por id de caso y etiqueta cada una como mejorado, con regresión, aprobado estable o fallido estable. Un nuevo éxito no debe cancelar un comportamiento requerido que se perdió.
 
-Use the same case list for both revisions. Extra cassette keys are ignored and missing keys fail. This lets you compare revisions even when one recording job was incomplete without fabricating a result.
+Usa la misma lista de casos para ambas revisiones. Las claves extra de la casete se ignoran y las claves faltantes fallan. Esto te permite comparar revisiones aunque un trabajo de grabación esté incompleto sin fabricar un resultado.
 
 ```figure
 pj-prompt-regression-tester-3
 ```
 
-Primary reference: [Primary technical reference](https://docs.python.org/3/library/difflib.html).
+Referencia principal: [Referencia técnica principal](https://docs.python.org/3/library/difflib.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Structured outputs](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md). Complete [stage 2](../../02-score-recordings/docs/en.md) first.
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Salidas estructuradas](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md). Completa primero la [etapa 2](../../02-score-recordings/docs/en.md).
 
-The candidate fixes source attribution but replaces machine-readable JSON with friendly prose. Pair case ids before calculating the average: one improvement does not repair another broken interface.
+La revisión candidata corrige la atribución de fuente pero reemplaza el JSON legible por máquina por prosa amigable. Empareja los ids de caso antes de calcular el promedio: una mejora no repara otra interfaz rota.
 
 ```text
 format-json: pass -> fail = regressed
@@ -24,18 +24,18 @@ source-link: fail -> pass = improved
 aggregate pass rate: unchanged
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Keep model, settings and case hash alongside the responses. The CLI rejects changed model/settings unless you explicitly allow that experiment.
+Conserva el modelo, la configuración y el hash del caso junto a las respuestas. La CLI rechaza un modelo o configuración cambiados salvo que permitas explícitamente ese experimento.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py prompt-regression-tester --stage 3 --path learning-artifacts/prompt-regression-tester
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-How would you explain a flat pass rate to the owner of the JSON consumer?
+¿Cómo explicarías una tasa de aprobación plana a quien consume el JSON?

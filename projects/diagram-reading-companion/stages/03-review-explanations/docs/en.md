@@ -1,61 +1,61 @@
-# Review explanations and reading order
+# Revisa las explicaciones y el orden de lectura
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 3 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Apply an author review without losing the original graph relationships.
+Aplica una revisión del autor sin perder las relaciones originales del grafo.
 
-## Public contract
+## Contrato público
 
 ```typescript
 reviewGraph(graph: Graph, value?: unknown): {schemaVersion:1;graph:Graph;order:string[];reviewed:boolean}
 ```
 
-Optional review `{schemaVersion:1,order,reviewed,explanations?:Record<string,string>}` must contain each node once. Known explanations can be replaced with nonempty text; edges stay unchanged. Without review use candidate order and reviewed:false. Return a deep copy.
+La revisión opcional `{schemaVersion:1,order,reviewed,explanations?:Record<string,string>}` debe contener cada nodo una sola vez. Las explicaciones conocidas se pueden reemplazar por texto no vacío; las aristas permanecen sin cambios. Si no hay revisión, usa el orden candidato y reviewed:false. Devuelve una copia profunda.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Modifica `main.ts`; la CLI ya viene incluida. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-A reviewer can choose collect,check,clarify,share and explain the missing-label branch first. The order is a full permutation; a duplicated check cannot replace share.
+Quien revisa puede elegir collect,check,clarify,share y explicar primero la rama sin etiqueta. El orden es una permutación completa; un check duplicado no puede sustituir a share.
 
 ```figure
 pj-diagram-reading-companion-3
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py diagram-reading-companion --init my-diagram-reading-companion
 python3 scripts/project_test.py diagram-reading-companion --stage 3 --path my-diagram-reading-companion --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa recién inicializada falla de forma intencional con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. No modifiques las entradas. Cada etapa incluye entradas reservadas propias; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Do not label an unreviewed order as reviewed. Reject stale IDs and empty explanations.
+No etiquetes como revisado un orden que no lo está. Rechaza los identificadores obsoletos y las explicaciones vacías.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-diagram-reading-companion
 node cli.ts sample.json output
 ```
 
-A navigable HTML diagram walkthrough and a reviewed graph manifest. Open `output/report.html` and inspect the machine-readable companion files.
+Obtendrás un recorrido HTML navegable del diagrama y un manifiesto del grafo revisado. Abre `output/report.html` e inspecciona los archivos asociados legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add an explanation change record for collaborative review.
+Añade un registro de cambios de explicaciones para la revisión colaborativa.
 
-Scope: The graph relationships are explicitly authored; the tool does not infer meaning from SVG geometry or claim image understanding. Supported SVG is a safe, constrained drawing subset. Reading order is a reviewable candidate, not a proof of pedagogy.
+Alcance: Las relaciones del grafo se escriben explícitamente; la herramienta no infiere significado a partir de la geometría del SVG ni afirma comprender imágenes. El SVG admitido es un subconjunto de dibujo seguro y acotado. El orden de lectura es una propuesta revisable, no una prueba de pedagogía.

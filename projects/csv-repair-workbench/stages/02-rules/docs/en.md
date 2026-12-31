@@ -1,33 +1,33 @@
-# Propose explicit normalization rules
+# Propón reglas explícitas de normalización
 
-Stage 2 of 4. Build an explicit ordered recipe from supplied policy.
+Etapa 2 de 4. Construye una receta explícita y ordenada a partir de la política suministrada.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Trim happens before alias lookup, so " North Garden " can map to the canonical North Garden. No guessed synonym is applied.
+El recorte de espacios ocurre antes de la búsqueda de alias, así que " North Garden " puede mapearse al North Garden canónico. No se aplica ningún sinónimo adivinado.
 
 ```figure
 pj-csv-repair-workbench-2
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; el calificador ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement propose(table, aliases=None, date_columns=None). Each rule is an explicit trim, alias or date operation.
+Implementa `propose(table, aliases=None, date_columns=None)`. Cada regla es una operación explícita de trim, alias o fecha.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer espacio de trabajo inicial provee la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores porque las etapas posteriores las componen.
 
-## Verify it
+## Verifícalo
 
 ```bash
 python3 scripts/project_test.py csv-repair-workbench --stage 2 --path learning-artifacts/csv-repair-workbench --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Límite de fallo y extensión
 
-An unknown column is an error. Missing values remain missing; an imputation policy is a possible extension.
+Una columna desconocida es un error. Los valores faltantes siguen faltantes; una política de imputación es una posible extensión.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Reemplaza la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

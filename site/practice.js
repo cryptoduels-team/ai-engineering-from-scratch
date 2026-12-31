@@ -188,7 +188,7 @@
         link.hidden = false;
         var row = rows[ids.indexOf(next)];
         var title = row ? $('.pr-row-title', row).textContent : '';
-        link.textContent = 'Continue: ' + title;
+        link.textContent = 'Continuar: ' + title;
       }
     }
 
@@ -205,7 +205,7 @@
         var pool = visible.length ? visible : ids;
         var pick = store ? store.randomUnsolved(pool) : pool[Math.floor(Math.random() * pool.length)];
         if (!pick) {
-          random.textContent = 'All solved';
+          random.textContent = 'Todo resuelto';
           return;
         }
         location.href = '/practice/' + pick;
@@ -480,7 +480,7 @@
     if (open) {
       details += '<p class="pr-res-msg">' + escapeHtml(result.message) + '</p>';
       if (result.expected !== null && result.expected !== undefined) details += '<div class="pr-res-io"><span>Esperado</span><pre>' + escapeHtml(result.expected) + '</pre></div>';
-      if (result.actual !== null && result.actual !== undefined) details += '<div class="pr-res-io"><span>Your value</span><pre>' + escapeHtml(result.actual) + '</pre></div>';
+      if (result.actual !== null && result.actual !== undefined) details += '<div class="pr-res-io"><span>Tu resultado</span><pre>' + escapeHtml(result.actual) + '</pre></div>';
     }
     details += '<p class="pr-res-why"><span>Qué comprueba esto</span>' + escapeHtml(result.explain) + '</p>';
     return '<li class="pr-res pr-res-' + result.status + '"><details' + (open ? ' open' : '') + '><summary><span class="pr-res-mark">' + mark + '</span><span class="pr-res-name">' + escapeHtml(result.name) + '</span></summary>' + details + '</details></li>';
@@ -509,7 +509,7 @@
     var extra = '';
     if (report.load_error) extra += '<p class="pr-res-load">' + escapeHtml(report.load_error) + '</p>';
     if (report.warnings && report.warnings.length) extra += '<div class="pr-res-out"><span>Warnings</span><pre>' + escapeHtml(report.warnings.join('\n')) + '</pre></div>';
-    if (report.stdout) extra += '<div class="pr-res-out"><span>Printed output</span><pre>' + escapeHtml(report.stdout) + '</pre></div>';
+    if (report.stdout) extra += '<div class="pr-res-out"><span>Salida impresa</span><pre>' + escapeHtml(report.stdout) + '</pre></div>';
     return head + extra + body;
   }
 
@@ -637,7 +637,7 @@
         hintButton.hidden = true;
       } else {
         hintButton.hidden = false;
-        hintButton.textContent = 'Show hint ' + (hintsShown + 1) + ' of ' + problem.hints.length;
+        hintButton.textContent = 'Mostrar pista ' + (hintsShown + 1) + ' de ' + problem.hints.length;
       }
     }
 
@@ -660,11 +660,11 @@
         if (!response.ok) throw new Error(String(response.status));
         return response.json();
       }).then(function (solution) {
-        lock.textContent = 'Open';
+        lock.textContent = 'Abrir solución';
         lock.setAttribute('data-open', '');
         lockedNote.hidden = true;
         solutionBox.hidden = false;
-        solutionBox.innerHTML = '<h3>Reference solution</h3>' + solutionHtml(solution.solution) + '<div class="pr-notes"><h3>Notes</h3>' + solution.notes + '</div>';
+        solutionBox.innerHTML = '<h3>Solución de referencia</h3>' + solutionHtml(solution.solution) + '<div class="pr-notes"><h3>Notas</h3>' + solution.notes + '</div>';
         renderMath(solutionBox);
         if (fresh) solutionBox.closest('.pr-solution').classList.add('pr-flash');
       }).catch(function () {});

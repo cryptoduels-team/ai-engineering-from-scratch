@@ -1,18 +1,18 @@
-# Inbox Triage Desk
+# Mesa de triaje de bandeja de entrada
 
-Turn exported email into an evidence-backed review queue and unsent reply drafts.
+Convierte correo exportado en una cola de revisión respaldada por evidencia y borradores de respuesta sin enviar.
 
-You build an HTML review desk, triage.json, and downloadable unsent .eml drafts. Inputs: A directory of exported .eml messages. Only plain-text bodies are classified; HTML-only messages remain visible for manual review.
+Construyes una mesa de revisión HTML, triage.json y borradores .eml descargables sin enviar. Entradas: un directorio de mensajes .eml exportados. Solo se clasifican los cuerpos en texto plano; los mensajes solo HTML permanecen visibles para revisión manual.
 
-## Before you start
+## Antes de empezar
 
-Python 3.10 or newer. The required core uses standard libraries and runs offline. Python ships MIME parsing, structured email generation and portable document export in its standard library.
+Python 3.10 o posterior. El núcleo requerido usa la biblioteca estándar y se ejecuta sin conexión. Python incluye análisis MIME, generación estructurada de correo y exportación de documentos portables en su biblioteca estándar.
 
-- Read and write dictionaries and lists in Python.
-- Understand a function returning a value or raising ValueError.
-- Know that email headers and a MIME body are different data structures.
+- Lee y escribe diccionarios y listas en Python.
+- Entiende una función que devuelve un valor o lanza ValueError.
+- Sabe que las cabeceras de correo y un cuerpo MIME son estructuras de datos distintas.
 
-## Build it
+## Constrúyelo
 
 ```bash
 python3 scripts/project_test.py inbox-triage-desk --init my-inbox-triage-desk
@@ -20,40 +20,40 @@ python3 scripts/project_test.py inbox-triage-desk --stage 1 --path my-inbox-tria
 python3 scripts/project_test.py inbox-triage-desk --all --solution --strict
 ```
 
-The first command creates an intentionally incomplete workspace. Later stages extend the same source file; their tests include new held-out inputs. Reference-solution passes verify the examples and do not earn a learner certificate.
+El primer comando crea un espacio de trabajo incompleto a propósito. Las etapas posteriores extienden el mismo archivo fuente; sus pruebas incluyen entradas reservadas nuevas. Las aprobaciones de la solución de referencia verifican los ejemplos y no otorgan un certificado de aprendiz.
 
-## Use it
+## Úsalo
 
 ```bash
 cd projects/inbox-triage-desk/solution
 python3 main.py --input ./fixtures --out ./inbox-output
 ```
 
-Open the resulting index.html locally. Copy the HTML and JSON into your own workflow, or import the named functions from main. The included demo runs the same implementation on original fixtures:
+Abre localmente el index.html resultante. Copia el HTML y el JSON a tu propio flujo de trabajo, o importa las funciones nombradas desde main. La demostración incluida ejecuta la misma implementación sobre fixtures originales:
 
 ```bash
 python3 demo.py
 ```
 
-## Stages
+## Etapas
 
-1. [Read MIME without losing message identity](stages/01-parse-messages/docs/en.md)
-2. [Group references and explain the queue](stages/02-group-and-triage/docs/en.md)
-3. [Create an unsent draft with a source quote](stages/03-draft-for-review/docs/en.md)
-4. [Export an auditable inbox desk](stages/04-export-the-desk/docs/en.md)
+1. [Lee MIME sin perder la identidad del mensaje](stages/01-parse-messages/docs/en.md)
+2. [Agrupa referencias y explica la cola](stages/02-group-and-triage/docs/en.md)
+3. [Crea un borrador sin enviar con una cita de origen](stages/03-draft-for-review/docs/en.md)
+4. [Exporta una mesa de bandeja auditable](stages/04-export-the-desk/docs/en.md)
 
-## What the result establishes
+## Qué establece el resultado
 
-The default classifier uses explicit phrase rules, not an LLM. It handles a folder of exported messages and never connects to your mailbox or sends replies. Dates, urgency and promised actions are not inferred.
+El clasificador predeterminado usa reglas de frases explícitas, no un LLM. Maneja una carpeta de mensajes exportados y nunca se conecta a tu buzón ni envía respuestas. Las fechas, la urgencia y las acciones prometidas no se infieren.
 
-Optional: append --provider-url http://127.0.0.1:1234/v1/chat/completions --model YOUR_MODEL. An OpenAI-compatible chat endpoint receives message bodies only when explicitly selected. INBOX_MODEL_API_KEY supplies authentication if needed. Remote providers require HTTPS; HTTP is accepted only for localhost and explicit loopback IP addresses. URL credentials and redirects are rejected. Proposals must contain an exact source quote and stay in model-proposals.json for review; they do not overwrite the rule decisions.
+Opcional: añade --provider-url http://127.0.0.1:1234/v1/chat/completions --model YOUR_MODEL. Un endpoint de chat compatible con OpenAI recibe los cuerpos de los mensajes solo cuando se selecciona explícitamente. INBOX_MODEL_API_KEY suministra la autenticación si hace falta. Los proveedores remotos requieren HTTPS; HTTP se acepta solo para localhost y direcciones IP de loopback explícitas. Se rechazan las credenciales en la URL y las redirecciones. Las propuestas deben contener una cita exacta de origen y quedan en model-proposals.json para revisión; no sobrescriben las decisiones por reglas.
 
-Provider tests use controlled responses or loopback HTTP. They verify request and response contracts, not a model's quality or live service availability. No account connection, outgoing message, recurring task or cloud deployment is configured by this project.
+Las pruebas de proveedor usan respuestas controladas o HTTP de loopback. Verifican los contratos de solicitud y respuesta, no la calidad de un modelo ni la disponibilidad de un servicio en vivo. Ninguna conexión de cuenta, mensaje saliente, tarea recurrente ni despliegue en la nube se configura en este proyecto.
 
-## Make it your own
+## Hazlo tuyo
 
-Replace the authored fixtures with a small export from your workflow and write down the expected result before running it. Preserve a second set of examples for evaluation. A useful before-and-after demonstration should show the input, inspectable intermediate evidence and portable output; it should not substitute a popularity claim for a measured result.
+Sustituye los fixtures creados para este proyecto por una exportación pequeña de tu flujo de trabajo y escribe el resultado esperado antes de ejecutarlo. Conserva un segundo conjunto de ejemplos para la evaluación. Una demostración útil de antes y después debe mostrar la entrada, la evidencia intermedia inspeccionable y la salida portable; no debe sustituir un resultado medido por una afirmación de popularidad.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/email.parser.html). All project code, lesson prose and fixtures are original.
+[Documentación oficial de la API](https://docs.python.org/3/library/email.parser.html). Todo el código del proyecto, la prosa de la lección y los fixtures son originales.

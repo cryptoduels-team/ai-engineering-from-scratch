@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Para un producto de búsqueda visual donde las consultas son texto y los elementos de la galería son imágenes, ¿qué backbone eliges primero?",
+      "options": [
+        "Un modelo CLIP o SigLIP: aprenden un espacio de embeddings compartido entre texto e imagen, de modo que la similitud coseno entre la consulta de texto y la galería de imágenes sea significativa desde el primer momento",
+        "Una ResNet-50 supervisada",
+        "Un descriptor ORB hecho a mano",
+        "Un modelo DINOv2 autosupervisado"
+      ],
+      "correct": 0,
+      "explanation": "La recuperación con consultas de texto requiere embeddings donde el texto y la imagen terminen en el mismo espacio. CLIP/SigLIP entrenan exactamente esto con la pérdida contrastiva de la Lección 18. Las características supervisadas de ImageNet son solo de imagen. DINOv2 es potente, pero también solo de imagen. Las consultas de texto exigen un codificador visión-lenguaje."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué significa 'semi-hard mining' en el entrenamiento con pérdida de tripletas?",
+      "options": [
+        "Para cada ancla, selecciona un negativo que esté más lejos que el positivo pero aún dentro del margen; los negativos fáciles no aportan gradiente y los negativos más duros pueden desestabilizar el entrenamiento, así que los semi-hard son el punto ideal",
+        "Minar criptomonedas para conseguir ejemplos de entrenamiento",
+        "Usar solo los negativos más duros posibles",
+        "Elegir tripletas al azar"
+      ],
+      "correct": 0,
+      "explanation": "El gradiente de la pérdida de tripletas solo es distinto de cero cuando d(a, n) < d(a, p) + margin. Los negativos fáciles (ya lejanos) dan gradiente cero. Los negativos más duros pueden colapsar el entrenamiento. Los semi-hard — d(a, p) < d(a, n) < d(a, p) + margin — son el punto donde la pérdida resulta informativa sin ser inestable. FaceNet introdujo esta receta en 2015 y sigue siendo la opción predeterminada para el ajuste fino con tripletas."
+    },
+    {
+      "stage": "post",
+      "question": "Tu sistema de recuperación reporta recall@10 = 0.95 pero recall@1 = 0.42. ¿Qué deberías concluir?",
+      "options": [
+        "El modelo se está sobreajustando",
+        "Los datos se están filtrando de la galería a las consultas",
+        "La evaluación está mal planteada",
+        "El espacio de embeddings tiene la estructura correcta — los elementos relevantes suelen estar en el top 10 — pero el ordenamiento dentro del top 10 es ruidoso; un modelo de re-ranking (cross-encoder, modelo de puntuación de segunda etapa) o un ajuste fino más largo de aprendizaje métrico arreglará el recall@1 sin dañar el recall@10"
+      ],
+      "correct": 3,
+      "explanation": "El recall@K frente al @1 te dice dónde está la información. Un recall@10 alto con un recall@1 bajo significa que la recuperación es aproximadamente correcta, pero el modelo no está seguro de cómo ordenar los primeros resultados. El re-ranking — un modelo aparte que puntúa cada candidato del top-K frente a la consulta — es la solución para producción y es lo que usan buscadores como Pinterest y Google Photos."
+    },
+    {
+      "stage": "post",
+      "question": "La similitud coseno sobre embeddings sin normalizar no es similitud coseno: ¿qué es lo que sale mal?",
+      "options": [
+        "La multiplicación de matrices desborda",
+        "Mezcla la dirección con la magnitud; cos(a, b) solo es correcto cuando ambos vectores están normalizados con L2. Con embeddings sin normalizar, los elementos de norma grande dominan sin importar la dirección, sesgando el ranking hacia vectores con magnitudes grandes",
+        "PyTorch lanza un error",
+        "Nada, no hay problema"
+      ],
+      "correct": 1,
+      "explanation": "cos(a, b) = (a . b) / (||a|| * ||b||). Omitir la normalización te da el producto interno crudo, que ordena por dirección ponderada por magnitud. En embeddings neuronales típicos, las magnitudes varían entre 2 y 3 veces de una muestra a otra, y eso solo ya domina el ranking. Normaliza siempre con L2 antes de calcular el coseno o antes de indexar en FAISS IndexFlatIP."
+    },
+    {
+      "stage": "post",
+      "question": "Entre la recuperación a nivel de instancia (encontrar exactamente este auto) y la recuperación a nivel de categoría (encontrar autos), ¿cuál requiere un ajuste fino con aprendizaje de métricas?",
+      "options": [
+        "A nivel de instancia. Los embeddings de DINOv2 y CLIP listos para usar discriminan bien entre categorías, pero no entre instancias visualmente similares de la misma categoría. Un ajuste fino con tripletas o contrastivo sobre pares (misma instancia, instancia distinta) compacta el embedding alrededor de cada instancia",
+        "Ambos requieren la misma cantidad de ajuste fino",
+        "A nivel de categoría",
+        "Ninguno de los dos"
+      ],
+      "correct": 0,
+      "explanation": "La recuperación a nivel de categoría es lo que ya hacen los modelos preentrenados: los gatos se agrupan cerca de otros gatos y los perros cerca de otros perros. La recuperación a nivel de instancia — el mismo auto, la misma cara, el mismo SKU de producto — necesita aprendizaje de métricas, porque dos instancias del mismo producto se ven muy similares en el espacio de embeddings general. El ajuste fino con tripletas o InfoNCE sobre pares etiquetados por instancia reduce la distancia intra-instancia y aumenta la distancia inter-instancia."
+    }
+  ]
+}

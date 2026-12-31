@@ -2,10 +2,10 @@
 
 > Tres familias estructuran la literatura sobre equidad. La equidad de grupo: paridad demográfica, igualación de probabilidades, igualdad de precisión de uso condicional — tasas iguales entre grupos protegidos en promedio. La equidad individual (Dwork et al. 2012): individuos similares reciben decisiones similares; condición de Lipschitz sobre el mapa de decisión. La equidad contrafáctica (Kusner et al. 2017): una decisión es equitativa para un individuo si no cambia cuando los atributos sensibles se alteran contrafácticamente. Resultado teórico de 2024 (NeurIPS 2024): existe un compromiso inherente entre la equidad contrafáctica (CF) y la precisión; un método independiente del modelo convierte un predictor óptimo pero injusto en uno CF con una pérdida de precisión acotada. Contrafácticos de backtracking (arXiv:2401.13935, enero de 2024): nuevo paradigma que evita exigir intervenciones sobre atributos legalmente protegidos. Reconciliación filosófica (ICLR Blogposts 2024): con grafos causales, satisfacer ciertas medidas de equidad de grupo implica la equidad contrafáctica.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, comparación de los tres criterios)
-**Prerequisites:** Fase 18 · 20 (sesgo), Fase 02 (ML clásico)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, comparación de los tres criterios)
+**Prerrequisitos:** Fase 18 · 20 (sesgo), Fase 02 (ML clásico)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

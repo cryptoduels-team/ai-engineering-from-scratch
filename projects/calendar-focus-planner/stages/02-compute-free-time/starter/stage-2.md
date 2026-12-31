@@ -1,3 +1,3 @@
-# Stage 2
+# Etapa 2
 
-Implement `availableSlots(events, window, bufferMinutes=0)` in the workspace main module.
+Implementa `availableSlots(events, window, bufferMinutes=0)` en el módulo principal del espacio de trabajo.

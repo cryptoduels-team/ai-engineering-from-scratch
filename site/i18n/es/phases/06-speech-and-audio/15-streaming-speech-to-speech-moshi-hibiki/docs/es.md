@@ -2,10 +2,10 @@
 
 > 2024-2026 redefinió la IA de voz. Moshi ofrece un único modelo que escucha y habla simultáneamente con 200 ms de latencia. Hibiki hace traducción speech-to-speech fragmento a fragmento. Ambos abandonan el pipeline ASR → LLM → TTS por una arquitectura unificada full-duplex sobre tokens del códec Mimi. Este es el nuevo diseño de referencia.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 13 (Códecs de audio neuronales), Fase 6 · 11 (Audio en tiempo real), Fase 7 · 05 (Transformer completo)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 13 (Códecs de audio neuronales), Fase 6 · 11 (Audio en tiempo real), Fase 7 · 05 (Transformer completo)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ La respuesta es **speech-to-speech full-duplex**. Latencia teórica de 160 ms (8
 
 ## El concepto
 
-![Moshi architecture: two parallel Mimi streams + inner-monologue text](../assets/moshi-hibiki.svg)
+![Arquitectura de Moshi: dos flujos paralelos de Mimi y texto del monólogo interno](../assets/moshi-hibiki.svg)
 
 ### La arquitectura de Moshi
 

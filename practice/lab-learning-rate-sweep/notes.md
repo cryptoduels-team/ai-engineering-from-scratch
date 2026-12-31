@@ -10,6 +10,6 @@ La pérdida es una cuadrática en $w$. El descenso de gradiente mueve el error a
 
 Un barrido que guarda `nan` para una ejecución divergente y luego llama a `np.argmin` reporta la tasa divergente como la mejor. Marca primero las ejecuciones divergentes. Una pérdida finita que termina por encima de su inicio también es una divergencia.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-Una red neuronal no tiene una hessiana fija única, así que el límite se mueve durante el entrenamiento. Esa es una razón para el warmup y el decay en la lección de la programación de la tasa de aprendizaje, y la razón por la que el LR range test barre tasas durante una sola ejecución.
+La matriz hessiana de una red neuronal cambia durante el entrenamiento y con ella cambia el límite de estabilidad. Por eso se aumenta gradualmente la tasa de aprendizaje al principio y se reduce después. La prueba de rango explora varias tasas en una sola ejecución.

@@ -1,10 +1,10 @@
-# Un bucle de herramientas es delegación controlada
+# Cómo controlar la delegación en un bucle de herramientas
 
 > Claude puede proponer una acción. Tu aplicación valida la petición, otorga la capacidad, observa el resultado y decide si el bucle continúa.
 
 **Tipo:** Build
 **Idiomas:** Python
-**Prerrequisitos:** [La Messages API es una máquina de estados](../../08-messages-api-and-application-lifecycle/), [La salida estructurada es un contrato no confiable](../../09-structured-output-and-defensive-parsing/)
+**Prerrequisitos:** [La API Messages funciona como una máquina de estados](../../08-messages-api-and-application-lifecycle/), [Por qué debes validar las salidas estructuradas](../../09-structured-output-and-defensive-parsing/)
 **Tiempo:** ~130 minutos
 
 ## Objetivos de aprendizaje
@@ -84,33 +84,45 @@ Tu cliente preserva todo ese contenido del asistente, valida y ejecuta la herram
 
 El ID coincidente no es decoración. Correlaciona un resultado con una petición. El mensaje del asistente debe permanecer inmediatamente antes de la secuencia de resultados en el historial de conversación que espera el protocolo.
 
-Consulta [Implement client tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use) para las formas actuales de SDK y API.
+Consulta [Implementar herramientas de cliente](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use) para las formas actuales de SDK y API.
 
 ## El bucle tiene estados explícitos
 
 ```mermaid
 stateDiagram-v2
+    state "Consultar al modelo" as AskModel
+    state "Comprobar el motivo de parada" as InspectStopReason
+    state "Validar la respuesta final" as ValidateFinal
+    state "Validar llamadas" as ValidateCalls
+    state "Recuperarse o detenerse" as RecoverOrStop
+    state "Autorizar llamadas" as AuthorizeCalls
+    state "Ejecutar llamadas" as ExecuteCalls
+    state "Devolver denegación" as ReturnDenial
+    state "Devolver resultados" as ReturnResults
+    state "Añadir resultados" as AppendResults
+    state "Verificar presupuestos" as CheckBudgets
+    state "Derivar el caso" as Escalate
     [*] --> AskModel
     AskModel --> InspectStopReason
     InspectStopReason --> ValidateFinal: end_turn
     InspectStopReason --> ValidateCalls: tool_use
-    InspectStopReason --> RecoverOrStop: other reason
+    InspectStopReason --> RecoverOrStop: otro motivo
     ValidateCalls --> AuthorizeCalls
-    AuthorizeCalls --> ExecuteCalls: allowed
-    AuthorizeCalls --> ReturnDenial: denied
+    AuthorizeCalls --> ExecuteCalls: permitido
+    AuthorizeCalls --> ReturnDenial: denegado
     ExecuteCalls --> ReturnResults
     ReturnDenial --> AppendResults
     ReturnResults --> AppendResults
     AppendResults --> CheckBudgets
-    CheckBudgets --> AskModel: budget remains
-    CheckBudgets --> Escalate: budget exhausted
+    CheckBudgets --> AskModel: queda presupuesto
+    CheckBudgets --> Escalate: presupuesto agotado
     ValidateFinal --> [*]
     Escalate --> [*]
 ```
 
 Cada transición puede fallar. La respuesta puede omitir un ID de herramienta. El nombre de la herramienta puede ser desconocido. Los argumentos pueden violar el schema. La autorización puede negar la llamada. El handler puede hacer timeout. Un resultado puede ser demasiado grande. Claude puede solicitar otra herramienta. La respuesta final puede aún así fallar su contrato de salida.
 
-No esconda estos estados detrás de un amplio `try/except` y un reintento genérico. Clasifíquelos y elija la recuperación por clase de fallo.
+No escondas estos estados detrás de un amplio `try/except` y un reintento genérico. Clasifícalos y elige la recuperación por clase de fallo.
 
 ## El diseño de herramientas es diseño de interfaz
 
@@ -134,15 +146,15 @@ Una descripción útil dice qué hace la herramienta, cuándo usarla, cuándo no
 Mala:
 
 ```text
-Calls GET /v3/orders/{id} in the Commerce service.
+Llama a GET /v3/orders/{id} en el servicio de comercio.
 ```
 
 Mejor:
 
 ```text
-Read the current status of one existing order from the commerce system.
-Use only when the user supplies an exact order ID. This tool is read-only.
-Do not use it to search by email or to modify shipment details.
+Consulta el estado actual de un pedido existente en el sistema de comercio.
+Usa esta herramienta de solo lectura únicamente si el usuario proporciona el identificador exacto del pedido.
+No la uses para buscar por correo electrónico ni para modificar los datos del envío.
 ```
 
 Los ejemplos dentro de las descripciones pueden aclarar formatos complicados, pero cada token se repite con el catálogo de herramientas. Mide si un ejemplo mejora la selección lo suficiente como para ganarse su coste de contexto.
@@ -174,11 +186,11 @@ El número de herramientas no es una puntuación de arquitectura. La selección 
 
 Una frontera de ejecución segura sigue este orden:
 
-1. Resuelve el nombre de la herramienta contra una allowlist.
+1. Resuelve el nombre de la herramienta contra una lista de permitidos.
 2. Valida tipos y límites de entrada.
 3. Vincula la identidad autenticada y el contexto de tenant desde la aplicación, no desde los argumentos.
 4. Comprueba el alcance de la capacidad y la propiedad del recurso.
-5. Exige aprobación para acciones consequential.
+5. Exige aprobación para acciones con consecuencias.
 6. Aplica idempotencia, timeout, límites de peticiones y de tamaño.
 7. Ejecuta en el sandbox más estrecho disponible.
 8. Redacta el resultado antes de devolvérselo a Claude o a los logs.
@@ -189,7 +201,7 @@ Para mutación, un registro de aprobación debería vincular al usuario, la acci
 
 ## Devuelve los fallos como resultados
 
-Un fallo de handler no es automáticamente un crash de la aplicación. Claude puede recuperarse si recibe un resultado de herramienta conciso y veraz.
+Un fallo del manejador de la herramienta no es automáticamente una caída de la aplicación. Claude puede recuperarse si recibe un resultado de herramienta conciso y veraz.
 
 ```json
 {
@@ -219,9 +231,9 @@ Claude puede solicitar más de una herramienta en una respuesta. Ejecútalas en 
 
 Dos búsquedas a menudo pueden correr en concurrencia. "Create invoice" seguido de "send invoice" tiene una dependencia y debe permanecer secuencial. Dos escrituras sobre el mismo registro pueden entrar en conflicto. Un pago y un email pueden requerir una transacción o un flujo compensatorio.
 
-Devuelve un `tool_result` por cada ID `tool_use` solicitado. Preserva suficiente orden para reconstruir la trayectoria. Si una llamada paralela falla, reporta cada resultado en vez de pretender que el batch tuvo éxito de forma uniforme.
+Devuelve un `tool_result` por cada ID `tool_use` solicitado. Preserva suficiente orden para reconstruir la trayectoria. Si una llamada paralela falla, reporta cada resultado en vez de pretender que el lote tuvo éxito de forma uniforme.
 
-Nota de producto, verificada 2026-08-08: las API helper para ejecución automática de herramientas y llamadas paralelas varían por SDK. No eliminan las responsabilidades de autorización de la aplicación. Consulta el [Tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) actual.
+Nota de producto, verificada 2026-08-08: las API helper para ejecución automática de herramientas y llamadas paralelas varían por SDK. No eliminan las responsabilidades de autorización de la aplicación. Consulta la [descripción general del uso de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) actual.
 
 ## Acota el agente
 
@@ -237,7 +249,7 @@ Un bucle de agente necesita condiciones terminales más allá de `end_turn`:
 - Aprobación humana requerida.
 - Predicado de estado final verificado.
 
-El predicado de estado final es más fuerte que preguntar si la respuesta suena completa. Un agente de deployment tiene éxito cuando la versión esperada está sana, no cuando dice "deployed". Un agente de investigación tiene éxito cuando las afirmaciones requeridas tienen fuentes resolvibles, no cuando produce un reporte largo.
+El predicado de estado final es más fuerte que preguntar si la respuesta suena completa. Un agente de despliegue tiene éxito cuando la versión esperada está sana, no cuando dice "deployed". Un agente de investigación tiene éxito cuando las afirmaciones requeridas tienen fuentes resolvibles, no cuando produce un reporte largo.
 
 Registra la trayectoria: versión de prompt, modelo, stop reason, nombre de herramienta, huella de argumento normalizado, decisión, latencia, clase de resultado y cambio de estado. Redacta los valores sensibles.
 
@@ -250,26 +262,26 @@ Usa un flujo fijo cuando los pasos y las ramas son conocidos. Usa un agente cuan
 | Extraer campos, validar, almacenar | Flujo | Secuencia conocida y contrato claro |
 | Clasificar y luego enrutar a una cola | Flujo | Conjunto finito de ramas |
 | Investigar un defecto desconocido en un repositorio | Agente | La ruta de búsqueda depende de los hallazgos |
-| Reembolsar tras un cargo duplicado verificado | Flujo con aprobación | Acción consequential y controles conocidos |
+| Reembolsar tras un cargo duplicado verificado | Flujo con aprobación | Acción con consecuencias y controles conocidos |
 | Reunir evidencia a través de sistemas internos cambiantes | Agente acotado | La elección de herramienta depende de la evidencia faltante |
 
 La autonomía se justifica cuando la tarea es valiosa, el entorno es accesible por herramientas, los errores son detectables y la recuperación es posible. Si los errores no pueden detectarse, añadir más turnos de agente solo esconde riesgo.
 
 ## Elige cuánto bucle poseer
 
-Después de la puerta de flujo, elige el harness más pequeño que cumpla el requisito operativo.
+Después de la puerta de flujo, elige el entorno de ejecución más pequeño que cumpla el requisito operativo.
 
 | Runtime | Qué maneja | Qué maneja aún tu aplicación | Prefiérelo cuando |
 |---|---|---|---|
-| Bucle Messages escrito a mano | Solo el trabajo de protocolo que implementes | Historial completo, stop reasons, schema y política, ejecución, reintentos, presupuestos, traces y recuperación | Necesitas control a nivel de cable, un runtime restringido, una máquina de estados personalizada, o educación y testing de protocolo |
-| SDK Tool Runner | Helpers de declaración de herramientas, secuencia de `tool_use` y `tool_result`, actualizaciones del estado de mensajes y streaming opcional por turno | Autorización, sandbox, idempotencia, divulgación de errores, límite de iteración, observabilidad y prueba de estado final | Un SDK soportado encaja y las herramientas de cliente aún corren bajo el control de tu aplicación |
-| Claude Managed Agents | Un harness de agente/sesión/entorno remoto con sandbox configurado, herramientas integradas y ejecución dirigida por eventos | Configuración del agente, aprobación de frontera de datos, ejecución de herramientas custom, decisiones de confirmación, persistencia de eventos, autorización de negocio y verificación de resultados | Necesitas la sesión gestionada y la frontera de sandbox gestionados y aceptas sus contratos actuales de beta, plataforma y eventos |
+| Bucle Messages escrito a mano | Solo el trabajo de protocolo que implementes | Historial completo, stop reasons, schema y política, ejecución, reintentos, presupuestos, trazas y recuperación | Necesitas control a nivel de cable, un runtime restringido, una máquina de estados personalizada, o educación y testing de protocolo |
+| SDK Tool Runner | Auxiliares de declaración de herramientas, secuencia de `tool_use` y `tool_result`, actualizaciones del estado de mensajes y streaming opcional por turno | Autorización, sandbox, idempotencia, divulgación de errores, límite de iteración, observabilidad y prueba de estado final | Un SDK soportado encaja y las herramientas de cliente aún corren bajo el control de tu aplicación |
+| Claude Managed Agents | Un entorno de ejecución remoto de agente, sesión y entorno, con sandbox configurado, herramientas integradas y ejecución dirigida por eventos | Configuración del agente, aprobación de frontera de datos, ejecución de herramientas personalizadas, decisiones de confirmación, persistencia de eventos, autorización de negocio y verificación de resultados | Necesitas la sesión gestionada y la frontera de sandbox gestionados y aceptas sus contratos actuales de beta, plataforma y eventos |
 
 El código en esta lección es deliberadamente la primera opción. Expone cada transición. Moverlo al [Tool Runner](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner) elimina la plomería repetitiva del bucle, pero no hace seguro un reembolso. Fija un límite de iteración, intercepta o envuelve la ejecución de herramientas, preserva la aprobación de la aplicación y valida el estado final.
 
 Nota de producto, verificada 2026-08-09: [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) está actualmente en beta pública y usa un contrato beta versionado. Proporciona agentes, entornos, sesiones gestionados, herramientas integradas y streaming de server-sent events. Trata el header, los recursos, los tipos de evento, el toolset, los límites y la disponibilidad del proveedor como volátiles. No lo selecciones solo porque la tarea se llame agente.
 
-Una integración con managed-agent es un consumidor de eventos, no una llamada de texto final. La aplicación envía eventos de usuario, consume eventos de sesión y de agente persistidos, y rastrea el estado. Una llamada de herramienta custom o una herramienta con puerta de permiso puede pausar la sesión con `requires_action`; la aplicación resuelve los IDs de evento referenciados con resultados o decisiones de confirmación. Una conexión SSE cerrada no es éxito. Concilia los eventos persistidos y el estado terminal. La lección 12 implementa esta frontera contra un fixture de eventos offline; la fuente actual es [Session event stream](https://platform.claude.com/docs/en/managed-agents/events-and-streaming).
+Una integración con managed-agent es un consumidor de eventos, no una llamada de texto final. La aplicación envía eventos de usuario, consume eventos de sesión y de agente persistidos, y rastrea el estado. Una llamada de herramienta custom o una herramienta con puerta de permiso puede pausar la sesión con `requires_action`; la aplicación resuelve los IDs de evento referenciados con resultados o decisiones de confirmación. Una conexión SSE cerrada no es éxito. Concilia los eventos persistidos y el estado terminal. La lección 12 implementa esta frontera contra un fixture de eventos offline; la fuente actual es [Flujo de eventos de sesión](https://platform.claude.com/docs/en/managed-agents/events-and-streaming).
 
 ## First-party no significa una sola frontera de ejecución
 
@@ -286,7 +298,7 @@ Clasifica una capacidad por dónde ejecutan el código y los datos, quién la au
 
 Una Skill y una herramienta a menudo son complementarias, no alternativas. Una Skill de revisión de reembolsos puede enseñar el procedimiento mientras una herramienta de cliente custom expone la operación aprobada. MCP puede llevar esa operación cuando varios hosts necesiten la misma interfaz estándar. Elige una herramienta de servidor ejecutada por el proveedor solo cuando su red, retención y semántica de resultados encajen con los datos. Elige una herramienta de cliente con schema de Anthropic solo cuando tu sandbox y tu validador de acciones estén listos para ejecutarla.
 
-Las categorías de ejecución actuales están documentadas en [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works), y el harness gestionado tiene una [configuración de herramientas](https://platform.claude.com/docs/en/managed-agents/tools) separada. Las versiones y la compatibilidad de modelos cambian, así que persiste el tipo y la versión de herramienta seleccionados en el trace.
+Las categorías de ejecución actuales están documentadas en [Cómo funciona el uso de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works), y el entorno de ejecución gestionado tiene una [configuración de herramientas](https://platform.claude.com/docs/en/managed-agents/tools) separada. Las versiones y la compatibilidad de modelos cambian, así que persiste el tipo y la versión de herramienta seleccionados en el trace.
 
 ## Construye el bucle
 
@@ -298,7 +310,7 @@ python3 main.py
 python3 -m unittest discover tests -v
 ```
 
-Lee el transcript impreso por la demo. Encuentra el bloque `tool_use` del asistente y su `tool_result` de usuario siguiente. Luego inspecciona el fixture de decisión impreso después de él. Cambia el caso de managed-agent para que la beta no sea aceptada y haz que la decisión falle antes de iniciar cualquier runtime. La corrección de protocolo y arquitectura debería ser visible, no supuesta.
+Lee la transcripción impresa por la demo. Encuentra el bloque `tool_use` del asistente y su `tool_result` de usuario siguiente. Luego inspecciona el fixture de decisión impreso después de él. Cambia el caso de managed-agent para que la beta no sea aceptada y haz que la decisión falle antes de iniciar cualquier runtime. La corrección de protocolo y arquitectura debería ser visible, no supuesta.
 
 ## Laboratorio interactivo
 
@@ -314,7 +326,7 @@ Ejecuta el bucle de herramientas, luego prueba una herramienta desconocida, argu
 
 ## Artefacto entregado
 
-`outputs/tool-loop-transcript.json` es un transcript de ejecución correlacionado y rellenado desde `demo()`. `outputs/runtime-and-tool-surface-decisions.json` es una comparación fechada sin proveedor a través de cuatro runtimes y cuatro composiciones de capacidades. Ejecuta `python3 main.py` para inspeccionar ambos y ejecuta la suite unitaria para verificar artefactos, límites de schema, negación de aprobación, puertas de runtime, fronteras de ejecución, fallo de handler y prevención de bucles descontrolados.
+`outputs/tool-loop-transcript.json` es una transcripción de ejecución correlacionada y rellenada desde `demo()`. `outputs/runtime-and-tool-surface-decisions.json` es una comparación fechada sin proveedor a través de cuatro runtimes y cuatro composiciones de capacidades. Ejecuta `python3 main.py` para inspeccionar ambos y ejecuta la suite unitaria para verificar artefactos, límites de schema, negación de aprobación, puertas de runtime, fronteras de ejecución, fallo de handler y prevención de bucles descontrolados.
 
 ## Verifícalo
 
@@ -355,13 +367,13 @@ El cuestionario prueba propuesta versus autorización, descripciones de herramie
 
 ## Lecturas adicionales
 
-- [Overview de uso de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)
-- [Implement client tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use)
-- [Handle tool errors](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use#handling-tool-use-and-tool-result-content-blocks)
+- [Descripción general del uso de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)
+- [Implementar herramientas de cliente](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use)
+- [Manejar errores de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use#handling-tool-use-and-tool-result-content-blocks)
 - [Tool Runner](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner)
-- [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works)
+- [Cómo funciona el uso de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works)
 - [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
-- [Session event stream](https://platform.claude.com/docs/en/managed-agents/events-and-streaming)
-- [Herramientas de managed-agent](https://platform.claude.com/docs/en/managed-agents/tools)
-- [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
-- [Handling stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)
+- [Flujo de eventos de sesión](https://platform.claude.com/docs/en/managed-agents/events-and-streaming)
+- [Herramientas de agentes gestionados](https://platform.claude.com/docs/en/managed-agents/tools)
+- [Construir agentes eficaces](https://www.anthropic.com/research/building-effective-agents)
+- [Manejo de stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)

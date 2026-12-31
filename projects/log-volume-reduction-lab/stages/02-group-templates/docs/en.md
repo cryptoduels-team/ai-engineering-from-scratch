@@ -1,42 +1,42 @@
-# Group repeated templates with source locators
+# Agrupa plantillas repetidas con localizadores de origen
 
-> Count repetition without discarding its source range.
+> Cuenta la repetición sin descartar su rango de origen.
 
-**Type:** Build
-**Languages:** Rust, Python
-**Stage:** 2 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Rust, Python
+**Etapa:** 2 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Group by the pair (level, template). A group contains total count, first and last source line, and the first encountered original message. Sorted group keys make serialization stable. Digit normalization is a heuristic, not semantic equivalence.
+Agrupa por el par (level, template). Cada grupo guarda el recuento total, la primera y la última línea de origen y el primer mensaje original encontrado. Las claves ordenadas hacen que la serialización sea estable. La normalización de dígitos es una heurística, no una equivalencia semántica.
 
-## Worked example
+## Ejemplo resuelto
 
-The 200-line burst contains 199 WARN retries and one ERROR disk-full message at line 138. Its retry group spans lines 1 through 200. The disk group has firstLine=lastLine=138.
+Ráfaga de 200 líneas: 199 reintentos WARN y un mensaje ERROR de disco lleno en la línea 138. Su grupo de reintentos abarca de la línea 1 a la 200. El grupo de disco tiene firstLine=lastLine=138.
 
 ```figure
 pj-log-volume-reduction-lab-2
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`group(&[Record])->Vec<Group>`; `Group{level,template,count,first,last,example}`. Return groups in lexical level/template order. Source ranges include gaps; they are not a claim that every intervening line belongs to the group.
+`group(&[Record])->Vec<Group>`; `Group{level,template,count,first,last,example}`. Devuelve los grupos en orden léxico de nivel y plantilla. Los rangos de origen incluyen huecos; no afirman que todas las líneas intermedias pertenezcan al grupo.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados, separados de la fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py log-volume-reduction-lab --init /tmp/log-volume-reduction-lab-work
 python3 scripts/project_test.py log-volume-reduction-lab --stage 2 --path /tmp/log-volume-reduction-lab-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del starter de la primera etapa; las notas de los starters posteriores describen el comportamiento nuevo. Las pruebas importan el espacio de trabajo del aprendiz. Cuando apruebes la etapa, ejecuta con tus propios datos el comando del README.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Create two different messages that collapse to the same digit template and discuss the diagnostic evidence this loses.
+Crea dos mensajes distintos que colapsen en la misma plantilla de dígitos y comenta qué evidencia diagnóstica se pierde.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [biblioteca estándar de Node](https://nodejs.org/api/). Todas las fixtures y las implementaciones son originales.

@@ -1,46 +1,46 @@
-# Forking Guide
+# Guía para crear un fork
 
-This course is MIT licensed. You're free to fork it and adapt it for your needs. Here's how to do it well.
+Este curso tiene licencia MIT. Puedes crear un fork y adaptarlo a tus necesidades. Aquí explicamos cómo hacerlo bien.
 
-## For Teams
+## Para equipos
 
-Want to use this as internal training? Fork and customize:
+¿Quieres usarlo como formación interna? Crea un fork y personalízalo:
 
-1. Fork the repository
-2. Remove phases your team doesn't need
-3. Add company-specific examples and data
-4. Add internal tool integrations to the outputs
-5. Keep the attribution — it helps the community grow
+1. Crea un fork del repositorio.
+2. Elimina las fases que tu equipo no necesite.
+3. Añade ejemplos y datos propios de tu empresa.
+4. Incorpora integraciones con herramientas internas en los productos.
+5. Conserva la atribución: ayuda a que la comunidad crezca.
 
-## For Schools & Universities
+## Para centros educativos y universidades
 
-Want to use this as course material?
+¿Quieres usarlo como material de curso?
 
-1. Fork the repository
-2. Map phases to your semester schedule
-3. Add grading rubrics to exercises
-4. Add your own assignments and exams
-5. Consider contributing improvements back upstream
+1. Crea un fork del repositorio.
+2. Relaciona las fases con el calendario de tu semestre.
+3. Añade rúbricas de evaluación a los ejercicios.
+4. Añade tus propios trabajos y exámenes.
+5. Considera contribuir con mejoras al repositorio original.
 
-## For Bootcamps
+## Para escuelas de programación
 
-Running a paid bootcamp? That's fine under MIT.
+¿Organizas una formación de pago? La licencia MIT lo permite.
 
-1. Fork and structure for your cohort timeline
-2. Add video content, live sessions, mentorship
-3. The code and docs are yours to build on
-4. Consider sponsoring the project or contributing back
+1. Crea un fork y estructúralo según el calendario de tu grupo.
+2. Añade vídeos, sesiones en directo y tutoría.
+3. Puedes ampliar el código y la documentación como quieras.
+4. Considera patrocinar el proyecto o contribuir con mejoras.
 
-## For Other Languages
+## Para otros lenguajes
 
-Want to teach this curriculum in a different programming language?
+¿Quieres enseñar este plan de estudios en otro lenguaje de programación?
 
-1. Fork the repository
-2. Re-implement code examples in your language
-3. Keep the lesson structure and documentation
-4. Submit a PR to link your fork from the main README
+1. Crea un fork del repositorio.
+2. Vuelve a implementar los ejemplos de código en tu lenguaje.
+3. Conserva la estructura de las lecciones y la documentación.
+4. Envía un PR para enlazar tu fork desde el README principal.
 
-## Keeping Your Fork Updated
+## Cómo mantener actualizado tu fork
 
 ```bash
 git remote add upstream https://github.com/rohitg00/ai-engineering-from-scratch.git
@@ -49,11 +49,11 @@ git fetch upstream
 git merge upstream/main
 ```
 
-## Attribution
+## Atribución
 
-Not required by MIT, but appreciated:
+La licencia MIT no la exige, pero se agradece:
 
-```
-Based on AI Engineering from Scratch
+```text
+Basado en AI Engineering from Scratch
 https://github.com/rohitg00/ai-engineering-from-scratch
 ```

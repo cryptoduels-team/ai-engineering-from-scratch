@@ -1,30 +1,30 @@
-# Run a harness under a call budget
+# Ejecuta el entorno de evaluación con un límite de llamadas
 
-> Spend calls on a policy, not on answer leakage.
+> Gasta las llamadas en una política, no en filtrar respuestas.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 3 of 4
-**Prerequisites:** Stages 1 and 2. Understand Go callbacks and context cancellation before adding a live model.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 3 de 4
+**Requisitos previos:** Las etapas 1 y 2. Entiende los callbacks de Go y la cancelación de contexto antes de añadir un modelo en vivo.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Implement `EvaluatePolicy` and `PolicyPrompt`; retain `Evaluate` as a baseline convenience wrapper. The three policies receive the same ordered cases and model configuration. `baseline` makes one call per case. `retry-errors` permits one extra call after a provider error. `evidence` appends only the case's declared evidence to its prompt.
+Implementa `EvaluatePolicy` y `PolicyPrompt`; conserva `Evaluate` como envoltorio de conveniencia para la línea base. Las tres políticas reciben los mismos casos ordenados y la misma configuración de modelo. `baseline` hace una llamada por caso. `retry-errors` permite una llamada extra después de un error del proveedor. `evidence` añade al prompt solo la evidencia declarada del caso.
 
-Charge `Calls` before every invocation. `Attempted` counts cases, `Errors` counts cases whose final call fails, and `Total` always includes every input case. Record each call's prompt, answer, failure and correctness in `Trace`. Never retry merely because an answer failed the scorer.
+Cobra `Calls` antes de cada invocación. `Attempted` cuenta casos, `Errors` cuenta los casos cuya llamada final falla, y `Total` incluye siempre todos los casos de entrada. Registra el prompt, la respuesta, el fallo y la corrección de cada llamada en `Trace`. Nunca reintentes solo porque una respuesta haya fallado el evaluador.
 
-## Worked example
+## Ejemplo resuelto
 
-The restore question's recorded first response is an error and its second response is `ready`. Baseline ends that case with `Calls=1, Attempted=1, Errors=1`. The retry policy uses `Calls=2, Attempted=1, Errors=0, Correct=1`.
+La primera respuesta registrada de la pregunta de restauración es un error y la segunda es `ready`. La línea base termina ese caso con `Calls=1, Attempted=1, Errors=1`. La política de reintento usa `Calls=2, Attempted=1, Errors=0, Correct=1`.
 
-Reduce the budget to one. The retry cannot happen, so the case remains an error and the state is `budget-exhausted`. Later cases remain in the denominator. On the expiry question, a valid but wrong `60 minutes` answer never triggers an oracle retry.
+Reduce el presupuesto a uno. El reintento no puede ocurrir, así que el caso sigue siendo un error y el estado es `budget-exhausted`. Los casos posteriores permanecen en el denominador. En la pregunta de expiración, una respuesta `60 minutes` válida pero incorrecta nunca dispara un reintento del oráculo.
 
 ```figure
 pj-harness-bench-3
 ```
 
-## Implement the contract
+## Implementa el contrato
 
 ```go
 func PolicyPrompt(c Case, policy string) string
@@ -32,21 +32,21 @@ func EvaluatePolicy(ctx context.Context, name, policy string, cases []Case, mode
 func Evaluate(name string, cases []Case, model Model, budget int) (Result, error)
 ```
 
-Keep per-case attempts separate from the run's call counter. Only the model prompt enters `ContextModel`; `Expected` stays on the scoring side. Construct a fresh recorded adapter for each policy so an earlier policy cannot consume a later policy's first response. Exhausted recordings return errors instead of repeating their final answer forever.
+Mantén los intentos por caso separados del contador de llamadas de la ejecución. Solo el prompt del modelo entra en `ContextModel`; `Expected` se queda en el lado de la puntuación. Construye un adaptador de grabación nuevo para cada política, de modo que una política anterior no consuma la primera respuesta de la siguiente. Las grabaciones agotadas devuelven errores en lugar de repetir su respuesta final para siempre.
 
-## Run your work
+## Ejecuta tu implementación
 
-From the repository root, initialize once; the grader preserves existing workspace files:
+Desde la raíz del repositorio, inicializa una vez; el evaluador conserva los archivos existentes del espacio de trabajo:
 
 ```bash
 python3 scripts/project_test.py harness-bench --init /tmp/harness-bench-work
 python3 scripts/project_test.py harness-bench --stage 3 --path /tmp/harness-bench-work --strict
 ```
 
-Your implementation belongs in `stage3.go` in that workspace. Provided adapters call those learner functions; they do not import the reference solution. Stage tests include cases separate from the Orchard demonstration.
+Tu implementación va en `stage3.go` dentro de ese espacio de trabajo. Los adaptadores provistos llaman a esas funciones del aprendiz; no importan la solución de referencia. Las pruebas de etapa incluyen casos distintos de la demostración de Orchard.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Run the completed learner artifact with `go run . --budget 2 --out /tmp/orchard-budget.json` from its workspace. Explain why spending a retry on an early case can leave a later case unattempted. A context deadline bounds the provided HTTP adapter; an arbitrary custom callback must cooperate with cancellation.
+Ejecuta el artefacto completado del aprendiz con `go run . --budget 2 --out /tmp/orchard-budget.json` desde su espacio de trabajo. Explica por qué gastar un reintento en un caso temprano puede dejar sin intentar un caso posterior. Un plazo de contexto acota el adaptador HTTP provisto; un callback personalizado arbitrario debe cooperar con la cancelación.
 
-[Go standard-library reference](https://pkg.go.dev/encoding/json). The runnable core uses only Go's standard library. External model calls are optional and do not run during ordinary grading.
+[Referencia de la biblioteca estándar de Go](https://pkg.go.dev/encoding/json). El núcleo ejecutable usa solo la biblioteca estándar de Go. Las llamadas externas al modelo son opcionales y no se ejecutan durante la evaluación ordinaria.

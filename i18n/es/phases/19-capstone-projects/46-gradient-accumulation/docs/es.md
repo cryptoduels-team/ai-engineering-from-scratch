@@ -12,7 +12,7 @@
 - Derivar la identidad del batch efectivo: `effective_batch = micro_batch * accum_steps * world_size`, que sobre el único dispositivo que usa esta lección es `micro_batch * accum_steps`.
 - Implementar el escalado de la pérdida por micro-batch para que el gradiente acumulado coincida con un único backward de batch completo.
 - Omitir la sincronización del optimizador hasta el último micro-batch (sync-on-last-step).
-- Leer una curva de throughput frente a batch efectivo y explicar el rendimiento decreciente.
+- Leer una curva de rendimiento frente a batch efectivo y explicar el rendimiento decreciente.
 
 ## El problema
 
@@ -24,13 +24,13 @@ El riesgo es que la pérdida ya no es el mismo número que era con el batch más
 
 ```mermaid
 flowchart LR
-  start[start] --> zero[zero grads]
-  zero --> mb1[micro batch 1: forward + scaled backward]
-  mb1 --> mb2[micro batch 2: forward + scaled backward]
+  start[start] --> zero[poner gradientes en cero]
+  zero --> mb1[microlote 1: propagación y retropropagación con escala]
+  mb1 --> mb2[microlote 2: propagación y retropropagación con escala]
   mb2 --> dots[...]
-  dots --> mbN[micro batch N: forward + scaled backward + sync]
-  mbN --> step[optimizer step]
-  step --> next[next effective step]
+  dots --> mbN[microlote N: propagación y retropropagación con escala + sincronización]
+  mbN --> step[paso del optimizador]
+  step --> next[siguiente paso efectivo]
 ```
 
 El contrato es breve:
@@ -61,15 +61,15 @@ salvo por el orden de suma en coma flotante. El buffer de gradiente acumulado al
 
 ### A dónde va el coste
 
-Cada micro-batch cuesta un forward y un backward. Con acumulación intercambias memoria por tiempo. La curva de throughput en `outputs/accum-curve.json` muestra qué ocurre cuando el batch efectivo crece con micro-batch fijo:
+Cada micro-batch cuesta un forward y un backward. Con acumulación intercambias memoria por tiempo. La curva de rendimiento en `outputs/accum-curve.json` muestra qué ocurre cuando el batch efectivo crece con micro-batch fijo:
 
 ```mermaid
 flowchart TD
-  micro[fixed micro batch] --> small[small accum: low loss noise budget, high stepper churn]
-  micro --> large[large accum: smooth loss, optimizer step rare]
-  small --> sps1[samples per second saturates at hardware limit]
-  large --> sps2[samples per second still hits hardware limit]
-  sps1 --> note[total samples per optimizer step scales linearly with accum]
+  micro[micro lote fijo] --> small[acumulación pequeña: presupuesto de ruido de pérdida bajo, alta rotación de pasos]
+  micro --> large[acumulación grande: pérdida suave, paso del optimizador raro]
+  small --> sps1[muestras por segundo se satura en el límite del hardware]
+  large --> sps2[muestras por segundo aún alcanza el límite del hardware]
+  sps1 --> note[muestras totales por paso del optimizador escala lineal con la acumulación]
   sps2 --> note
 ```
 
@@ -91,7 +91,7 @@ cc-grad-accumulation
 
 `train_one_optimizer_step` recorre los micro-batches. Para cada micro-batch excepto el último entra en `no_sync_context(model)`. En un solo proceso el contexto es un no-op; en DDP es aquí donde se omite el all-reduce de gradientes. La contabilidad es la misma en cualquier caso. Un `sync_counter` registra cuántas veces salimos del ámbito no_sync; con N micro-batches el conteo es uno por paso efectivo, no N.
 
-### Paso 3: la curva de throughput
+### Paso 3: la curva de rendimiento
 
 `sweep_effective_batches` ejecuta el mismo modelo con un micro-batch fijo y una lista de pasos de acumulación. Para cada configuración registra:
 
@@ -122,7 +122,7 @@ Tres patrones en el mundo real:
 
 ## Entrégalo
 
-`outputs/skill-gradient-accumulation.md` captura la receta para que un colega pueda incorporarla en un repositorio nuevo: escalar la pérdida por `accum_steps`, omitir la sincronización del optimizador en los micro-batches no finales, ejecutar el paso del optimizador una vez por batch efectivo y registrar el throughput frente al batch efectivo como JSON para que el trade-off sea visible.
+`outputs/skill-gradient-accumulation.md` captura la receta para que un colega pueda incorporarla en un repositorio nuevo: escalar la pérdida por `accum_steps`, omitir la sincronización del optimizador en los micro-batches no finales, ejecutar el paso del optimizador una vez por batch efectivo y registrar el rendimiento frente al batch efectivo como JSON para que el trade-off sea visible.
 
 ## Ejercicios
 

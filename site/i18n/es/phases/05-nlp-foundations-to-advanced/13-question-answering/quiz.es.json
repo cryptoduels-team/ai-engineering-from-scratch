@@ -1,6 +1,6 @@
 {
   "lesson": "13-question-answering",
-  "title": "Question Answering Systems",
+  "title": "Sistemas de pregunta y respuesta",
   "questions": [
     {
       "stage": "pre",
@@ -20,7 +20,7 @@
       "options": [
         "Un tokenizador y un etiquetador POS",
         "Un codificador y un decodificador entrenados conjuntamente",
-        "Un reranker y un traductor",
+        "Un modelo de reordenación y un traductor",
         "Un recuperador (que encuentra pasajes relevantes) y un lector (que extrae o genera la respuesta)"
       ],
       "correct": 3,

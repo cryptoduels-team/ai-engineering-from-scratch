@@ -2,10 +2,10 @@
 
 > Deja de estimar valor. Parametriza la política directamente, calcula el gradiente del retorno esperado y da pasos cuesta arriba. Williams (1992) lo escribió en un solo teorema. Es la razón por la que existen PPO, GRPO y todos los bucles de RL para LLM.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 3 · 03 (Retropropagación), Fase 9 · 03 (Monte Carlo), Fase 9 · 04 (Aprendizaje TD)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 3 · 03 (Retropropagación), Fase 9 · 03 (Monte Carlo), Fase 9 · 04 (Aprendizaje TD)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -19,7 +19,7 @@ Todos los algoritmos de RL para LLM en 2026 — PPO, DPO, GRPO — son un refina
 
 ## El concepto
 
-![Policy gradient: softmax policy, log-π gradient, return-weighted update](../assets/policy-gradient.svg)
+![Gradiente de política: política softmax, gradiente de log π y actualización ponderada por el retorno](../assets/policy-gradient.svg)
 
 **El teorema del gradiente de política.** Para cualquier política $\pi_\theta$ parametrizada por $\theta$:
 
@@ -29,12 +29,12 @@ Todos los algoritmos de RL para LLM en 2026 — PPO, DPO, GRPO — son un refina
 
 donde $G_t = \sum_{k=t}^{T} \gamma^{k-t} r_{k+1}$ es el retorno descontado desde el paso $t$. La esperanza se toma sobre trayectorias completas $\tau$ muestreadas de $\pi_\theta$.
 
-**La demostración es corta.** Deriva $J(\theta) = \sum_\tau P(\tau; \theta) G(\tau)$ bajo la esperanza. Usa $\nabla P(\tau; \theta) = P(\tau; \theta) \nabla \log P(\tau; \theta)$ (el truco de la derivada logarítmica). Factoriza $\log P(\tau; \theta) = \sum \log \pi_\theta(a_t \mid s_t) + \text{environment terms that do not depend on } \theta$. Los términos del entorno desaparecen. Dos líneas de álgebra te dan el teorema.
+**La demostración es corta.** Deriva $J(\theta) = \sum_\tau P(\tau; \theta) G(\tau)$ bajo la esperanza. Usa $\nabla P(\tau; \theta) = P(\tau; \theta) \nabla \log P(\tau; \theta)$ (el truco de la derivada logarítmica). Factoriza $\log P(\tau; \theta) = \sum \log \pi_\theta(a_t \mid s_t) + \text{términos del entorno independientes de } \theta$. Los términos del entorno desaparecen. Dos líneas de álgebra te dan el teorema.
 
 **Trucos de reducción de varianza.** El REINFORCE vanilla tiene una varianza asesina — los retornos son ruidosos, $\nabla \log \pi$ es ruidoso, y su producto es muy ruidoso. Dos soluciones estándar:
 
 1. **Resta del baseline.** Sustituye $G_t$ por $G_t - b(s_t)$ para cualquier baseline $b(s_t)$ que no dependa de $a_t$. Sin sesgo porque $\mathbb{E}[b(s_t) \cdot \nabla \log \pi(a_t \mid s_t)] = 0$. Elección típica: $b(s_t) = \hat{V}(s_t)$ aprendido por un crítico → actor-critic (Lección 07).
-2. **Reward-to-go.** Sustituye $\sum_t G_t \cdot \nabla \log \pi_\theta(a_t \mid s_t)$ por $\sum_t G_t^{\text{from } t} \cdot \nabla \log \pi_\theta(a_t \mid s_t)$. Solo importan los retornos futuros para una acción dada — las recompensas pasadas aportan ruido de media cero.
+2. **Reward-to-go.** Sustituye $\sum_t G_t \cdot \nabla \log \pi_\theta(a_t \mid s_t)$ por $\sum_t G_t^{\text{desde } t} \cdot \nabla \log \pi_\theta(a_t \mid s_t)$. Solo importan los retornos futuros para una acción dada — las recompensas pasadas aportan ruido de media cero.
 
 Combinando ambos, obtienes:
 
@@ -164,22 +164,22 @@ Guarda como `outputs/skill-policy-gradient-trainer.md`:
 ```markdown
 ---
 name: policy-gradient-trainer
-description: Produce a REINFORCE / actor-critic / PPO training config for a given task and diagnose variance issues.
+description: Produce una configuración de entrenamiento REINFORCE / actor-critic / PPO para una tarea dada y diagnostica problemas de varianza.
 version: 1.0.0
 phase: 9
 lesson: 6
 tags: [rl, policy-gradient, reinforce]
 ---
 
-Given an environment (discrete / continuous actions, horizon, reward stats), output:
+Dado un entorno (acciones discretas / continuas, horizonte, estadísticas de recompensa), produce:
 
-1. Policy head. Softmax (discrete) or Gaussian (continuous) with parameter counts.
-2. Baseline. None (vanilla), running mean, learned `V̂(s)`, or A2C critic.
-3. Variance controls. Reward-to-go on by default, return normalization, gradient clip value.
-4. Entropy bonus. Coefficient β and decay schedule.
-5. Batch size. Episodes per update; on-policy data freshness contract.
+1. Cabeza de política. Softmax (discreta) o gaussiana (continua) con recuento de parámetros.
+2. Línea base. Ninguna (vanilla), media móvil, `V̂(s)` aprendido o crítico A2C.
+3. Controles de varianza. Recompensa restante activada por defecto, normalización del retorno, valor de recorte de gradientes.
+4. Bonificación de entropía. Coeficiente β y calendario de decaimiento.
+5. Tamaño de lote. Episodios por actualización; contrato de frescura de los datos on-policy.
 
-Refuse REINFORCE-no-baseline on horizons > 500 steps. Refuse continuous-action control with a softmax head. Flag any run with `β = 0` and observed policy entropy < 0.1 as entropy-collapsed.
+Rechaza REINFORCE sin línea base en horizontes > 500 pasos. Rechaza el control de acciones continuas con una cabeza softmax. Señala cualquier ejecución con `β = 0` y entropía observada de la política < 0.1 como colapsada en entropía.
 ```
 
 ## Ejercicios
@@ -196,7 +196,7 @@ Refuse REINFORCE-no-baseline on horizons > 500 steps. Refuse continuous-action c
 | REINFORCE | «El algoritmo PG original» | Williams (1992); retornos de Monte Carlo multiplicados por el gradiente del logaritmo de la política |
 | Truco de la derivada logarítmica | «Estimador de la función score» | $\nabla P(\tau;\theta) = P(\tau;\theta) \cdot \nabla \log P(\tau;\theta)$; hace tratables los gradientes de esperanzas |
 | Baseline | «Reducción de varianza» | Cualquier $b(s)$ restado de $G$; sin sesgo porque $\mathbb{E}[b \cdot \nabla \log \pi] = 0$ |
-| Reward-to-go | «Solo cuentan los retornos futuros» | $G_t^{\text{from } t}$ en lugar del $G_0$ completo; correcto y con menor varianza |
+| Reward-to-go | «Solo cuentan los retornos futuros» | $G_t^{\text{desde } t}$ en lugar del $G_0$ completo; correcto y con menor varianza |
 | Bonus de entropía | «Fomenta la exploración» | El término $+\beta \cdot H(\pi(\cdot \mid s))$ impide que la política colapse |
 | On-policy | «Entrena con lo que acabas de ver» | La esperanza del gradiente es respecto a la política actual — no se pueden reutilizar los datos antiguos directamente |
 | Ventaja (advantage) | «Cuánto mejor que el promedio» | $A(s, a) = G(s, a) - V(s)$; la cantidad con signo que REINFORCE con baseline multiplica |

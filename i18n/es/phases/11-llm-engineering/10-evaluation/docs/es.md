@@ -35,22 +35,22 @@ Hay tres categorías de evaluación de LLM. Cada una tiene un papel. Ninguna es 
 
 ```mermaid
 graph TD
-    E[LLM Evaluation] --> A[Automated Metrics]
-    E --> L[LLM-as-Judge]
-    E --> H[Human Evaluation]
+    E[Evaluación de LLM] --> A[Métricas automatizadas]
+    E --> L[LLM como juez]
+    E --> H[Evaluación humana]
 
     A --> A1[BLEU]
     A --> A2[ROUGE]
     A --> A3[BERTScore]
     A --> A4[Exact Match]
 
-    L --> L1[Single Grader]
-    L --> L2[Pairwise Comparison]
-    L --> L3[Best-of-N]
+    L --> L1[Calificador único]
+    L --> L2[Comparación por pares]
+    L --> L3[Mejor de N]
 
-    H --> H1[Expert Review]
-    H --> H2[User Feedback]
-    H --> H3[A/B Testing]
+    H --> H1[Revisión experta]
+    H --> H2[Comentarios de usuarios]
+    H --> H3[Pruebas A/B]
 
     style A fill:#e8e8e8,stroke:#333
     style L fill:#e8e8e8,stroke:#333
@@ -113,18 +113,18 @@ Toda evaluación sigue el mismo pipeline de 6 pasos.
 
 ```mermaid
 flowchart LR
-    P[Prompt] --> R[Run]
-    R --> C[Collect]
-    C --> S[Score]
-    S --> CM[Compare]
-    CM --> D[Decide]
+    P[Prompt] --> R[Ejecutar]
+    R --> C[Recopilar]
+    C --> S[Puntuar]
+    S --> CM[Comparar]
+    CM --> D[Decidir]
 
-    P -->|test cases| R
-    R -->|model outputs| C
-    C -->|output + reference| S
-    S -->|scores + CI| CM
-    CM -->|baseline vs new| D
-    D -->|ship or block| P
+    P -->|casos de prueba| R
+    R -->|salidas del modelo| C
+    C -->|salida + referencia| S
+    S -->|puntuaciones + IC| CM
+    CM -->|línea base vs nueva| D
+    D -->|enviar o bloquear| P
 ```
 
 **Prompt**: Define tus casos de prueba. Cada caso tiene una entrada (consulta del usuario + contexto) y, opcionalmente, una respuesta de referencia.
@@ -196,7 +196,7 @@ Una suite de evals de 200 casos ejecutándose en cada PR con GPT-5-mini cuesta ~
 
 **Evaluación basada en impresiones.** "Leí 5 salidas y se veían bien." No puedes percibir una regresión de calidad del 5% leyendo ejemplos. Tu cerebro selecciona solo la evidencia que confirma.
 
-**Testing sobre ejemplos de entrenamiento.** Si tus casos de evaluación se solapan con ejemplos de tu prompt o de tus datos de fine-tuning, estás midiendo memorización, no generalización. Mantén los datos de evaluación separados.
+**Testing sobre ejemplos de entrenamiento.** Si tus casos de evaluación se solapan con ejemplos de tu prompt o de tus datos de ajuste fino, estás midiendo memorización, no generalización. Mantén los datos de evaluación separados.
 
 **Obsesión por una sola métrica.** Optimizar solo por corrección mientras se ignora la utilidad produce respuestas lacónicas, técnicamente precisas pero inútiles. Puntúa siempre múltiples criterios.
 
@@ -735,8 +735,8 @@ if __name__ == "__main__":
 ### Integración con promptfoo
 
 ```python
-# promptfoo uses YAML config to define eval suites.
-# Install: npm install -g promptfoo
+# promptfoo define los conjuntos de evaluación en una configuración YAML.
+# Instalación: npm install -g promptfoo
 #
 # promptfooconfig.yaml:
 # prompts:
@@ -759,7 +759,7 @@ if __name__ == "__main__":
 #         value: "The capital of France is Paris"
 #         threshold: 0.8
 #
-# Run: promptfoo eval
+# Ejecuta: promptfoo eval
 # View: promptfoo view
 ```
 

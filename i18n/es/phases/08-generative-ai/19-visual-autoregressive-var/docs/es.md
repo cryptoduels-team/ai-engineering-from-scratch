@@ -58,11 +58,11 @@ Pérdida de entrenamiento: en cada escala $k$, predecir los tokens $z_k$ dados t
 
 En inferencia:
 ```
-generate z_1 = sample from p(z_1)                    # 1 token
-generate z_2 = sample from p(z_2 | z_1)              # 4 tokens in parallel
-generate z_3 = sample from p(z_3 | z_1, z_2)         # 16 tokens in parallel
+generate z_1 = muestrear de p(z_1)                    # 1 token
+generate z_2 = muestrear de p(z_2 | z_1)              # 4 tokens en paralelo
+generate z_3 = muestrear de p(z_3 | z_1, z_2)         # 16 tokens en paralelo
 ...
-decode: f = sum of embed-and-upsample scales 1..K
+decode: f = suma de las escalas embed-y-escala 1..K
 image = VAE_decoder(f)
 ```
 

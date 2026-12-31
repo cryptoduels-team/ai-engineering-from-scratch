@@ -1,0 +1,90 @@
+{
+  "lesson": "18-agno-and-mastra-runtimes",
+  "title": "Runtimes de agentes para producción — Instanciación rápida y workflows tipados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué combinación de lenguajes recomienda la lección para cada runtime?",
+      "options": [
+        "Agno para TypeScript, Mastra para Python",
+        "Ambos priorizan Go",
+        "Agno para Python, Mastra para TypeScript",
+        "Ambos priorizan Rust"
+      ],
+      "correct": 2,
+      "explanation": "Agno es Python (con forma de FastAPI); Mastra es TypeScript (con forma del Vercel AI SDK)."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la forma de despliegue recomendada en producción para Agno?",
+      "options": [
+        "Un daemon con estado de larga duración",
+        "Solo un worker cron serverless",
+        "Un backend FastAPI sin estado y con alcance de sesión; cada solicitud inicia un agente nuevo y el estado de la sesión vive en una DB",
+        "Un servidor exclusivo de WebSocket"
+      ],
+      "correct": 2,
+      "explanation": "FastAPI sin estado por solicitud; el estado de la sesión externalizado en una DB."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son las tres primitivas de Mastra?",
+      "options": [
+        "Node, Edge, State",
+        "Plan, Worker, Solver",
+        "Agents, Tools, Workflows",
+        "Actor, Message, Inbox"
+      ],
+      "correct": 2,
+      "explanation": "Agents (LLM + rol), Tools (tipados con Zod) y Workflows son las tres primitivas de Mastra."
+    },
+    {
+      "stage": "check",
+      "question": "¿Aproximadamente qué costo de instanciación de agentes busca Agno según su documentación?",
+      "options": [
+        "Alrededor de 1 segundo y 1 GiB por agente",
+        "Alrededor de 2 microsegundos con unos 3.75 KiB por agente",
+        "Alrededor de 200 milisegundos y 100 MiB por agente",
+        "Alrededor de 10 minutos y 4 GiB por agente"
+      ],
+      "correct": 1,
+      "explanation": "La documentación de Agno cita alrededor de 2 microsegundos y unos 3.75 KiB por agente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué ofrece el Unified Model Router de Mastra?",
+      "options": [
+        "Una capa de base de datos vectorial",
+        "Una única superficie de cliente para miles de modelos en muchos proveedores",
+        "Un checkpointer de grafo",
+        "Una cola para llamadas a herramientas"
+      ],
+      "correct": 1,
+      "explanation": "El Unified Model Router de Mastra enumera más de 3300 modelos en 94 proveedores."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo es una razón equivocada elegir Agno solo por el rendimiento en sí mismo?",
+      "options": [
+        "Cuando usas Langfuse",
+        "Cuando la carga de trabajo es una sola llamada lenta a un agente por solicitud y la sobrecarga no es el cuello de botella",
+        "Cuando usas Python 3.13",
+        "Cuando despliegas en AWS"
+      ],
+      "correct": 1,
+      "explanation": "2 microsegundos importan a escala de fan-in de chat, no para una sola llamada lenta por solicitud."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué aspectos de la licencia deberías leer con cuidado antes de hacer un fork de Mastra?",
+      "options": [
+        "No hay un archivo de licencia",
+        "Los directorios ee/ son source-available en lugar de Apache 2.0 y restringen el uso comercial",
+        "Todo Mastra es GPL",
+        "Mastra requiere un CLA, pero no una revisión de la licencia"
+      ],
+      "correct": 1,
+      "explanation": "Mastra es Apache 2.0 excepto ee/, que es source-available; revisa las restricciones antes de hacer un fork."
+    }
+  ]
+}

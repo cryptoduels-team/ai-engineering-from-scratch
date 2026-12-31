@@ -1,9 +1,9 @@
 {
   "id": "docker-sandboxes-101",
   "title": "Docker Sandboxes and Docker Agent 101",
-  "subtitle": "MicroVMs aisladas para agentes de código, y el runtime de agente que corre dentro de ellas, comando a comando",
+  "subtitle": "Aprende, comando a comando, cómo se aíslan los agentes de programación en microVM y cómo funciona su entorno de ejecución.",
   "summary": "Cómo ejecutar en tus archivos a un agente en el que no confías. Cada listado de este manual proviene de una ejecución registrada de sbx y docker-agent en un Mac.",
-  "audience": "Eres un ingeniero que ejecuta agentes de código como Claude Code o Codex en tu propia máquina y quiere que el agente escriba y ejecute código sin tocar tu sistema de archivos real. Conoces Docker a nivel de ejecutar imágenes.",
+  "audience": "Ejecutas agentes de código como Claude Code o Codex en tu máquina y quieres que no toquen tus archivos reales. Conoces Docker.",
   "edition": "2026.10",
   "status": "ready",
   "pin": {
@@ -24,80 +24,80 @@
   "palette": [
     {
       "hue": "blue",
-      "meaning": "sbx, sandboxd, and the sandbox microVM"
+      "meaning": "sbx, sandboxd, y la microVM de la sandbox"
     },
     {
       "hue": "violet",
-      "meaning": "docker-agent, agent files, and the agent loop"
+      "meaning": "docker-agent, agent files, y el bucle del agente"
     },
     {
       "hue": "green",
-      "meaning": "the workspace: files, mounts, clones, kits, and templates"
+      "meaning": "el workspace: archivos, mounts, clones, kits, y templates"
     },
     {
       "hue": "amber",
-      "meaning": "lifecycle: sandbox states, sessions, and tool call phases"
+      "meaning": "ciclo de vida: estados de la sandbox, sesiones, y fases de las tool calls"
     },
     {
       "hue": "teal",
-      "meaning": "stored records: session.db, policy rules, the secret store, the audit log"
+      "meaning": "registros guardados: session.db, reglas de policy, el almacén de secretos, el registro de auditoría"
     },
     {
       "hue": "indigo",
-      "meaning": "network traffic: the proxy, served endpoints, and streams"
+      "meaning": "tráfico de red: el proxy, los endpoints servidos, y los streams"
     },
     {
       "hue": "plum",
-      "meaning": "models and model calls: Docker Model Runner and hosted providers"
+      "meaning": "modelos y llamadas al modelo: Docker Model Runner y proveedores hospedados"
     },
     {
       "hue": "olive",
-      "meaning": "tools and effects outside the agent: MCP servers, shell commands, HTTP APIs"
+      "meaning": "tools y efectos fuera del agente: servidores MCP, comandos de shell, APIs HTTP"
     },
     {
       "hue": "rose",
-      "meaning": "failure: blocked connections, denied tool calls, errors"
+      "meaning": "fallo: conexiones bloqueadas, tool calls denegadas, errores"
     },
     {
       "hue": "grey",
-      "meaning": "the host, the operator, Docker Hub, and anything outside both products"
+      "meaning": "el host, el operador, Docker Hub, y todo lo que está fuera de los dos productos"
     }
   ],
   "sources": [
     {
-      "name": "Shipped help text",
-      "path": "research/sources/help-sbx.md and help-docker-agent.md (sbx 0.47.0, docker-agent 1.149.0)",
-      "usedFor": "every command, flag, default, and path; cited as help-sbx or help-agent with the command"
+      "name": "Texto de ayuda incluido",
+      "path": "research/sources/help-sbx.md y help-docker-agent.md (sbx 0.47.0, docker-agent 1.149.0)",
+      "usedFor": "cada comando, flag, default y ruta; se cita como help-sbx o como help-agent junto al comando"
     },
     {
-      "name": "Agent file schema",
-      "path": "research/sources/agent-schema.json at v1.149.0 (bf4169c)",
-      "usedFor": "every key, type, and default of the agent file; cited as schema"
+      "name": "Esquema del agent file",
+      "path": "research/sources/agent-schema.json en v1.149.0 (bf4169c)",
+      "usedFor": "cada clave, tipo y default del agent file; se cita como schema"
     },
     {
-      "name": "Sandbox Kit Spec v3",
-      "path": "research/sources/SPEC-v3-at-v3.0.0-m.8.md (tag v3.0.0-m.8, 2026-10-02)",
-      "usedFor": "the kit descriptor and each capability, quoted exactly; cited as kitspec"
+      "name": "Especificación de Sandbox Kit v3",
+      "path": "research/sources/SPEC-v3-at-v3.0.0-m.8.md (etiqueta v3.0.0-m.8, 2026-10-02)",
+      "usedFor": "el descriptor del kit y cada capability, citados al pie de la letra; se citan como kitspec"
     },
     {
-      "name": "Docker documentation (vendored)",
-      "path": "research/sources/docs-sandboxes.md, docs-docker-agent.md, docs-model-runner.md, docs-mcp.md, fetched 2026-10-08",
-      "usedFor": "rules and limits the help text does not state, quoted exactly; cited as docs-sbx, docs-agent, docs-dmr, docs-mcp"
+      "name": "Documentación de Docker (copiada en el repositorio)",
+      "path": "research/sources/docs-sandboxes.md, docs-docker-agent.md, docs-model-runner.md, docs-mcp.md, consultados el 2026-10-08",
+      "usedFor": "las reglas y los límites que el texto de ayuda no indica, citados al pie de la letra; se citan como docs-sbx, docs-agent, docs-dmr y docs-mcp"
     },
     {
       "name": "Release notes",
-      "path": "research/sources/sbx-releases.md and docker-agent-CHANGELOG.md",
-      "usedFor": "when a behaviour appeared, changed, or was removed; cited as rel-sbx and rel-agent with the version"
+      "path": "research/sources/sbx-releases.md y docker-agent-CHANGELOG.md",
+      "usedFor": "cuándo apareció cada conducta, cuándo cambió y cuándo se eliminó; se citan como rel-sbx y rel-agent con la versión"
     },
     {
-      "name": "Docker blog posts and talks",
-      "path": "research/conflicts-register.md and research/plan.md, with dates",
-      "usedFor": "history and positioning only, never for a rule; cited as blog or talk with the date"
+      "name": "Entradas de blog y charlas de Docker",
+      "path": "research/conflicts-register.md y research/plan.md, con fechas",
+      "usedFor": "solo historia y posicionamiento, nunca como regla; se citan como blog o talk con la fecha"
     },
     {
-      "name": "Capture kit",
+      "name": "Kit de captura",
       "path": "manuals/docker-sandboxes-101/capture/",
-      "usedFor": "every command output, file, and record shown; cited by file"
+      "usedFor": "cada salida de comando, archivo y registro mostrado, citado por archivo"
     }
   ],
   "quoteSources": {
@@ -134,13 +134,13 @@
   "plate": {
     "figure": "plate-sandbox-run",
     "title": "Un agente, una microVM, un proxy",
-    "caption": "El agente corre en una microVM que crea sbx, su llamada al modelo sale por el proxy del host, y las claves de proveedor de dentro son marcadores. Léealo de arriba a abajo. De capture/out/27-sandbox-run.txt, 27-inside.txt y 27-inside-run.txt."
+    "caption": "El agente corre en una microVM de sbx. Su llamada al modelo sale por el proxy del host. Las claves de proveedor de dentro son marcadores. Léelo de arriba abajo. Procede de capture/out/27-sandbox-run.txt, 27-inside.txt y 27-inside-run.txt."
   },
   "parts": [
     {
       "number": 1,
       "title": "Los dos productos en una página",
-      "thesis": "sbx ejecuta cualquier agente dentro de una microVM de su propiedad, docker-agent ejecuta un agent file, y docker-agent run --sandbox los une a través de un kit y el proxy.",
+      "thesis": "sbx ejecuta cualquier agente en una microVM propia. docker-agent ejecuta un agent file y, con un kit y el proxy, lo une a la sandbox mediante docker-agent run --sandbox.",
       "accent": "blue",
       "sections": [
         {
@@ -180,12 +180,12 @@
           "file": "sections/2-5-sbx-settings-list.md"
         }
       ],
-      "summary": "Crear, parar y eliminar con sbx run; ejecutar y copiar con sbx exec y sbx cp; y abrir puertos con sbx ports."
+      "summary": "Crear, parar y eliminar con sbx run, ejecutar y copiar con sbx exec y sbx cp, y abrir puertos con sbx ports."
     },
     {
       "number": 3,
       "title": "sbx policy, sbx secret, sbx mcp",
-      "thesis": "Cinco capas aíslan al agente, y cada capa tiene sus propios comandos: el hipervisor, el workspace, la política y su proxy, el almacén de secretos y la pasarela MCP.",
+      "thesis": "Cinco capas aíslan al agente, con comandos propios: hipervisor, workspace, política y proxy, secretos y pasarela MCP.",
       "accent": "green",
       "sections": [
         {
@@ -218,7 +218,7 @@
     {
       "number": 4,
       "title": "Kits y sbxenv.yaml",
-      "thesis": "Un kit declara qué contiene una sandbox y a qué puede llegar, y un archivo de entorno declara la sandbox y sus secretos para aprobación antes de que nada se ejecute.",
+      "thesis": "Un kit declara qué contiene una sandbox y a qué llega, y un archivo de entorno declara la sandbox y sus secretos para aprobación antes de ejecutar nada.",
       "accent": "olive",
       "sections": [
         {
@@ -280,7 +280,7 @@
     {
       "number": 6,
       "title": "docker-agent serve y compartir",
-      "thesis": "El mismo sandbox corre en la nube, una organización lo acota con políticas y lee su audit log, los comandos viejos se mapan a los nuevos, y las afirmaciones se comprueban.",
+      "thesis": "En la nube, la sandbox aplica políticas y registra una auditoría, y los comandos nuevos sustituyen a los viejos con afirmaciones comprobadas.",
       "accent": "indigo",
       "sections": [
         {
@@ -309,7 +309,7 @@
     {
       "number": 7,
       "title": "Operarlo",
-      "thesis": "The same sandbox runs in the cloud, an organization narrows it with policies and reads its audit log, old commands map to new ones, and the claims are checked.",
+      "thesis": "La sandbox corre en la nube y una organización la acota con políticas y lee su registro de auditoría, mientras los comandos viejos mapean a nuevos.",
       "accent": "teal",
       "sections": [
         {
@@ -332,10 +332,10 @@
     }
   ],
   "reference": {
-    "title": "Reference",
+    "title": "Referencia",
     "accent": "grey",
-    "thesis": "Lookup tables for every name in the manual.",
-    "summary": "Every sbx and docker-agent command, settings keys and paths, agent file keys, toolsets, providers, sources and conflicts, a glossary, and the figure index.",
+    "thesis": "Tablas de consulta para cada nombre del manual.",
+    "summary": "Comandos sbx y docker-agent, claves de configuración y rutas, claves del agent file, toolsets, proveedores, fuentes y conflictos, glosario, e índice de figuras.",
     "sections": [
       {
         "id": "R.1",

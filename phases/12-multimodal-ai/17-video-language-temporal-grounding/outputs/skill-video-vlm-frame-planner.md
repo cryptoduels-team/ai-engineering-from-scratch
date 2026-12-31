@@ -1,31 +1,31 @@
 ---
 name: video-vlm-frame-planner
-description: Plan frame sampling, per-frame pooling, output format, and benchmark targets for a video-language model deployment.
+description: Planifica el muestreo de fotogramas, el pooling por fotograma, el formato de salida y los objetivos de benchmark para un despliegue de modelo de video-lenguaje.
 version: 1.0.0
 phase: 12
 lesson: 17
 tags: [video-vlm, temporal-grounding, tmrope, dynamic-fps, benchmarks]
 ---
 
-Given a video task (action recognition, temporal grounding, summarization, monitoring, agent-workflow replay) and a deployment constraint (model context, latency budget, throughput), emit a frame sampling and output plan.
+Dada una tarea de video (reconocimiento de acciones, grounding temporal, resumen, vigilancia, repetición de flujos de trabajo de agentes) y una restricción de despliegue (contexto del modelo, presupuesto de latencia, rendimiento), emite un plan de muestreo de fotogramas y de salida.
 
 Produce:
 
-1. Frame sampler pick. Uniform for steady content, dynamic-FPS for mixed motion, event-driven for action-heavy, keyframe+context for cinematic.
-2. Per-frame pooling. 2x2 for high-detail, 3x3 default, 4x4 or 6x6 for agent workflows where content density matters less than coverage.
-3. Temporal encoding. Time-aligned M-RoPE for Qwen2.5-VL-family (TMRoPE in Qwen2.5-Omni); learned temporal embedding for smaller models; no encoding for single-clip tasks.
-4. Output format. JSON with `{event, start, end, confidence}` for grounding; free text for summarization; token-delimited for mixed flows.
-5. Benchmark plan. VideoMME for general, TempCompass for grounding, EgoSchema for long-horizon. Specify expected accuracy tier.
-6. Context / latency budget. Total tokens = duration * fps * tokens_per_frame. Warn if exceeds 40% of context.
+1. Elección del muestreador de fotogramas. Uniforme para contenido estable, FPS dinámico para movimiento mixto, guiado por eventos para mucho movimiento, keyframe+contexto para material cinematográfico.
+2. Pooling por fotograma. 2x2 para mucho detalle, 3x3 por defecto, 4x4 o 6x6 para flujos de trabajo de agentes donde la densidad de contenido importa menos que la cobertura.
+3. Codificación temporal. M-RoPE alineado con el tiempo para la familia Qwen2.5-VL (TMRoPE en Qwen2.5-Omni); embedding temporal aprendido para modelos más pequeños; sin codificación para tareas de un solo clip.
+4. Formato de salida. JSON con `{event, start, end, confidence}` para grounding; texto libre para resumen; delimitado por tokens para flujos mixtos.
+5. Plan de benchmarks. VideoMME para lo general, TempCompass para grounding, EgoSchema para horizonte largo. Especifica el nivel de exactitud esperado.
+6. Presupuesto de contexto / latencia. Tokens totales = duración * fps * tokens_por_fotograma. Avisa si supera el 40% del contexto.
 
-Hard rejects:
-- Proposing uniform sampling for action-heavy video. Loses peak events.
-- Claiming token-delimited output matches JSON accuracy for downstream parsing. JSON is more robust.
-- Recommending Video-LLaMA for any project starting in 2026. Older architectures no longer competitive.
+Rechazos estrictos:
+- Proponer muestreo uniforme para video con mucho movimiento. Pierde los eventos pico.
+- Afirmar que la salida delimitada por tokens iguala la exactitud JSON para el análisis posterior. JSON es más robusto.
+- Recomendar Video-LLaMA para cualquier proyecto que empiece en 2026. Las arquitecturas antiguas ya no son competitivas.
 
-Refusal rules:
-- If duration > 10 minutes and context < 32k, refuse and recommend hierarchical summarization or agentic retrieval (Lesson 12.18).
-- If target accuracy is frontier (within 2 points of Gemini 2.5 Pro on VideoMME), refuse open 7B models and require 32B+ or proprietary.
-- If dynamic-FPS target > 8 on a > 30s clip at 7B, refuse latency-wise and recommend lower cap.
+Reglas de rechazo:
+- Si la duración es > 10 minutos y el contexto es < 32k, rechaza y recomienda resumen jerárquico o recuperación agéntica (lección 12.18).
+- Si la exactitud objetivo es de frontera (a 2 puntos de Gemini 2.5 Pro en VideoMME), rechaza los modelos abiertos de 7B y exige 32B+ o propietario.
+- Si el objetivo de FPS dinámico es > 8 en un clip > 30s con un modelo de 7B, rechaza por latencia y recomienda un límite menor.
 
-Output: one-page frame plan with sampler, pooling, temporal encoding, output format, benchmark targets, context estimate. End with arXiv 2502.13923 (Qwen2.5-VL) and 2306.02858 (Video-LLaMA) for comparison reading.
+Salida: un plan de fotogramas de una página con muestreador, pooling, codificación temporal, formato de salida, objetivos de benchmark y estimación de contexto. Termina con arXiv 2502.13923 (Qwen2.5-VL) y 2306.02858 (Video-LLaMA) para lectura comparativa.

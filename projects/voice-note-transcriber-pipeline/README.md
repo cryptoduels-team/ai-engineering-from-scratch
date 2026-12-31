@@ -1,8 +1,8 @@
-# Voice Note Transcriber Pipeline
+# Pipeline de transcripción de notas de voz
 
-Turn a selected WAV into a transcript, WebVTT captions and an audio review page. You build PCM decoding, acoustic activity detection, a real HTTP recognition adapter and portable exports with audio hashes.
+Convierte un WAV seleccionado en una transcripción, subtítulos WebVTT y una página de revisión de audio. Construyes decodificación PCM, detección de actividad acústica, un adaptador real de reconocimiento HTTP y exportaciones portables con hashes del audio.
 
-Python 3.10 or newer. The required core uses standard libraries. Learn bytes and context managers first, then sample rate, channels and an injected provider callable.
+Python 3.10 o posterior. El núcleo requerido usa la biblioteca estándar. Aprende primero bytes y gestores de contexto, después frecuencia de muestreo, canales y un llamable de proveedor inyectado.
 
 ```bash
 python3 scripts/project_test.py voice-note-transcriber-pipeline --init my-voice-pipeline
@@ -12,41 +12,41 @@ cd projects/voice-note-transcriber-pipeline/solution
 python3 pipeline.py --input fixtures/repair-note.wav --transcript-file fixtures/reference.json --out voice-output
 ```
 
-Open voice-output/index.html to play the embedded audio and seek to a cue. The directory also contains audio.wav, captions.vtt and transcript.json. Keep the VTT beside the page for its download link.
+Abre voice-output/index.html para reproducir el audio integrado y saltar a una señal. El directorio también contiene audio.wav, captions.vtt y transcript.json. Conserva el VTT junto a la página para su enlace de descarga.
 
-The original repair note was synthesized locally with the operating system's generic voice. Its companion transcript is supplied author text bound to the WAV's SHA256. The offline demo checks the pipeline with that speech fixture; it does not perform or claim speech recognition.
+La nota de reparación original se sintetizó localmente con la voz genérica del sistema operativo. Su transcripción acompañante es texto de autor suministrado, vinculado al SHA256 del WAV. La demostración sin conexión comprueba el pipeline con ese fixture de habla; no realiza ni afirma reconocimiento de voz.
 
-## Transcribe your own audio
+## Transcribe tu propio audio
 
-Use an explicit OpenAI-compatible audio/transcriptions endpoint that accepts multipart file and model fields:
+Usa un endpoint explícito de audio/transcriptions compatible con OpenAI que acepte los campos multipart file y model:
 
 ```bash
 python3 pipeline.py --input YOUR_NOTE.wav --endpoint http://127.0.0.1:8080/v1/audio/transcriptions --model YOUR_MODEL --out voice-output
 ```
 
-The selected audio is uploaded only in endpoint mode. TRANSCRIPTION_API_KEY supplies authentication if your endpoint requires it. Remote recognizers require HTTPS; HTTP is accepted only for localhost and explicit loopback IP addresses. URL credentials and redirects are rejected. The adapter sends actual WAV bytes, checks response text, bounds request time and response size, and propagates non-timeout failures. Tests inspect its multipart request using controlled responses; they do not measure a live recognizer's accuracy.
+El audio seleccionado se sube solo en modo endpoint. TRANSCRIPTION_API_KEY suministra la autenticación si tu endpoint la requiere. Los reconocedores remotos requieren HTTPS; HTTP se acepta solo para localhost y direcciones IP de loopback explícitas. Se rechazan las credenciales en la URL y las redirecciones. El adaptador envía bytes WAV reales, comprueba el texto de la respuesta, acota el tiempo de solicitud y el tamaño de la respuesta, y propaga los fallos que no son de tiempo de espera. Las pruebas inspeccionan su solicitud multipart con respuestas controladas; no miden la precisión de un reconocedor en vivo.
 
-The core accepts mono signed 16-bit PCM WAV, up to 20 MB through the CLI. If you already use FFmpeg, convert a phone recording explicitly before running it:
+El núcleo acepta WAV PCM mono de 16 bits con signo, hasta 20 MB mediante la CLI. Si ya usas FFmpeg, convierte explícitamente una grabación de teléfono antes de ejecutarlo:
 
 ```bash
 ffmpeg -i YOUR_NOTE.m4a -ac 1 -ar 16000 -c:a pcm_s16le YOUR_NOTE.wav
 ```
 
-FFmpeg is optional and is not installed by this project. Whole-clip recognition is the default. --segment opts into RMS-based activity splitting, which can omit quiet speech or include loud background noise. These timestamps describe selected segments, not word alignments.
+FFmpeg es opcional y este proyecto no lo instala. El reconocimiento de todo el clip es el comportamiento predeterminado. --segment opta por la división de actividad basada en RMS, que puede omitir habla tenue o incluir ruido de fondo fuerte. Estas marcas de tiempo describen los segmentos seleccionados, no alineaciones palabra por palabra.
 
-## Review and correct
+## Revisa y corrige
 
-Edit the text fields in an exported transcript.json while keeping its audio hash, then rerender without contacting a recognizer:
+Edita los campos de texto de un transcript.json exportado conservando su hash de audio, y después vuelve a renderizar sin contactar un reconocedor:
 
 ```bash
 python3 pipeline.py --input YOUR_NOTE.wav --review-file EDITED_TRANSCRIPT.json --out corrected-output
 ```
 
-Finite ordered cues must stay inside the audio duration. Unsupported encodings, overlapping spans, empty text and a mismatched audio hash fail visibly.
+Las señales finitas y ordenadas deben permanecer dentro de la duración del audio. Las codificaciones no admitidas, los tramos superpuestos, el texto vacío y un hash de audio no coincidente fallan de forma visible.
 
-1. [Decode the audio clock](stages/01-pcm/docs/en.md)
-2. [Measure acoustic activity](stages/02-activity/docs/en.md)
-3. [Send WAV through a recognizer](stages/03-transcribe/docs/en.md)
-4. [Export and review captions](stages/04-captions/docs/en.md)
+1. [Decodifica el reloj del audio](stages/01-pcm/docs/en.md)
+2. [Mide la actividad acústica](stages/02-activity/docs/en.md)
+3. [Envía el WAV a través de un reconocedor](stages/03-transcribe/docs/en.md)
+4. [Exporta y revisa los subtítulos](stages/04-captions/docs/en.md)
 
-[Python WAV API](https://docs.python.org/3/library/wave.html) and [WebVTT specification](https://www.w3.org/TR/webvtt1/). The implementations, spoken sentence and tests are original.
+[API WAV de Python](https://docs.python.org/3/library/wave.html) y [especificación WebVTT](https://www.w3.org/TR/webvtt1/). Las implementaciones, la oración hablada y las pruebas son originales.

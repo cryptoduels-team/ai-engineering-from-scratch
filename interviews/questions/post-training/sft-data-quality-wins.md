@@ -41,13 +41,13 @@ Cada ejemplo es un objetivo. Respuestas vagas, incorrectas o groseras en un set 
 
 ### Cuándo sí ayuda el volumen
 
-Una vez que el formato está aprendido, más ejemplos limpios amplían la cobertura de tareas. Las 70,000 conversaciones compartidas que entrenaron un chatbot abierto temprano muestran que el volumen funciona cuando la fuente ya tiene forma de asistente. Mezcla 2 a 5 por ciento de texto crudo de preentrenamiento en los batches, para que el modelo conserve su habilidad general.
+Una vez que el formato está aprendido, más ejemplos limpios amplían la cobertura de tareas. Las 70,000 conversaciones compartidas que entrenaron un chatbot abierto temprano muestran que el volumen funciona cuando la fuente ya tiene forma de asistente. Mezcla 2 a 5 por ciento de texto crudo de preentrenamiento en los lotes, para que el modelo conserve su habilidad general.
 
 ## Preguntas de seguimiento
 
 - **Nivel 1:** ¿Qué no le enseña SFT al modelo? Esperado: hechos nuevos; esos vienen del preentrenamiento, y SFT enseña el patrón de respuesta.
-- **Nivel 2:** ¿Cómo detectas que un dataset enseña mal comportamiento antes de entrenar? Esperado: samplea y léelo, puntúa longitud de respuesta y diversidad de vocabulario, revisa la ratio de instrucción a respuesta, y suelta la cola.
-- **Nivel 2:** Después de SFT el modelo responde bien pero perdió algo de habilidad de código. ¿Qué en el plan de datos aborda eso? Esperado: mezcla unos pocos por ciento de texto crudo de preentrenamiento en los batches de SFT y mantén el run corto.
+- **Nivel 2:** ¿Cómo detectas que un dataset enseña mal comportamiento antes de entrenar? Esperado: muestrea y léelo, puntúa longitud de respuesta y diversidad de vocabulario, revisa la ratio de instrucción a respuesta, y suelta la cola.
+- **Nivel 2:** Después de SFT el modelo responde bien pero perdió algo de habilidad de código. ¿Qué en el plan de datos aborda eso? Esperado: mezcla unos pocos por ciento de texto crudo de preentrenamiento en los lotes de SFT y mantén la ejecución corta.
 - **Nivel 3:** Los escritores producen respuestas largas y detalladas para todo. ¿Cuál es el riesgo? Esperado: el modelo aprende que la longitud es el patrón, y el preference tuning posterior puede amplificarla en verbosidad; ajusta la longitud de respuesta al producto.
 
 ## Respuestas incorrectas

@@ -2,10 +2,10 @@
 
 > El jerárquico es un supervisor anidado. Agentes gestores sobre subgestores sobre trabajadores. CrewAI `Process.hierarchical` es la versión de libro de texto: un `manager_llm` que delega tareas dinámicamente y valida salidas. El equivalente en LangGraph es `create_supervisor(create_supervisor(...))`. Es el patrón natural cuando la tarea es un organigrama real. También es el patrón con más probabilidad de colapsar en bucles de gestión — los agentes gestores asignan mal el trabajo, malinterpretan las sub-salidas o no llegan a consenso. El secuencial suele ganarle.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 05 (Supervisor Pattern)
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 05 (Supervisor Pattern)
+**Tiempo:** ~60 minutos
 
 ## Problema
 

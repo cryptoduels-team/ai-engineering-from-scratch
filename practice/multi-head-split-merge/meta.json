@@ -1,8 +1,8 @@
 {
   "id": "multi-head-split-merge",
-  "title": "Dividir cabezas, unir cabezas, atención multi-cabeza",
+  "title": "Separación y unión de cabezas en la atención multicabeza",
   "kind": "implement",
-  "summary": "Reorganiza (B, T, D) en H cabezas y de vuelta, y ejecuta autoatención multi-cabeza por lotes con matrices de proyección dadas.",
+  "summary": "Divide un tensor (B, T, D) en H cabezas y reconstruye su forma original. Aplica autoatención por lotes con las matrices de proyección dadas.",
   "difficulty": "medium",
   "tags": [
     "attention",

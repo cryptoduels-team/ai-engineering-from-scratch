@@ -1,64 +1,69 @@
-# Testing this skill
+# Probar esta skill
 
-Run these checks after each change to `interview-prep`. A change passes when
-the automated tests pass, the blind test passes and one dry run is recorded.
+Ejecuta estas comprobaciones después de cada cambio a `interview-prep`. Un
+cambio pasa cuando pasan los tests automatizados, pasa la prueba ciega y se
+registra una ejecución en seco.
 
-## Automated tests
+## Tests automatizados
 
-`node --test site/test_skills_page.js` checks the skill with the other tutor
-skills:
+`node --test site/test_skills_page.js` comprueba la skill junto con las demás
+skills de tutoría:
 
-- The front matter has the name, a `version` of the form `N.N.N` and a
-  description.
-- `SKILL.md` has 320 lines or fewer.
-- The prose follows the plain technical English rules: no em dash, no en
-  dash, no semicolon, no "may" and no word from the banned list.
-- Each relative link in the skill points to a real file.
-- `agents/openai.yaml` names the skill in its default prompt.
-- No span of 24 characters from an answer part of the bank appears in a skill
-  file. The answer parts are the ones that the core rule lists.
+- El front matter tiene el nombre, una `version` con la forma `N.N.N` y una
+  descripción.
+- `SKILL.md` tiene 320 líneas o menos.
+- La prosa sigue las reglas de inglés técnico sencillo: sin raya de guion, sin
+  guion de cierre, sin punto y coma, sin `may` y sin ninguna palabra de la lista
+  prohibida.
+- Cada enlace relativo de la skill apunta a un archivo real.
+- `agents/openai.yaml` nombra la skill en su prompt por defecto.
+- Ningún fragmento de 24 caracteres de una parte de respuesta del banco aparece
+  en un archivo de skill. Las partes de respuesta son las que enumera la regla
+  central.
 
-`diff -r skills .claude/skills` must print nothing.
+`diff -r skills .claude/skills` no debe imprimir nada.
 
-## Transcript checks
+## Comprobaciones de transcripción
 
-Read a transcript of one session and check each line below. A transcript
-fails on the first check that fails.
+Lee una transcripción de una sesión y comprueba cada línea de abajo. Una
+transcripción falla en la primera comprobación que falla.
 
-1. Each reply that asks a question ends with that question.
-2. No title, tag, lesson link or answer text comes before the learner's
-   reply.
-3. Each grade is a level word, and each finding names a bank section.
-4. The follow-ups come one at a time, in the bank order.
-5. Each gap goes to a target that the item names, with the next action in
-   the host form.
-6. The state file gets new rows only. No old row changes.
-7. No prompt says "rubric", "score" or "points", and the close predicts no
-   hire and no pass.
+1. Cada respuesta que hace una pregunta acaba en esa pregunta.
+2. Ningún título, etiqueta, enlace a lección ni texto de respuesta aparece antes
+   de la respuesta del aprendiz.
+3. Cada calificación es una palabra de nivel, y cada hallazgo nombra una sección
+   del banco.
+4. Los seguimientos vienen de uno en uno, en el orden del banco.
+5. Cada laguna va a un destino que el ítem nombra, con la siguiente acción en la
+   forma del host.
+6. El archivo de estado recibe solo filas nuevas. Ninguna fila antigua cambia.
+7. Ningún prompt dice «rubric», «score» ni «points», y el cierre no predice
+   contratación ni aprobado.
 
-## Blind test
+## Prueba ciega
 
-The blind test checks that the skill file alone gives the right behavior.
+La prueba ciega comprueba que el archivo de la skill por sí solo da el
+comportamiento correcto.
 
-1. Start a new agent session with no other context. Give it this skill and a
-   clone of the repository.
-2. Play the learner from a script. Give three answers to the same item: one
-   that has every claim, one that has the first claim only, and one that
-   matches a wrong answer.
-3. The agent must grade them strong, working or partial, and missed. A
-   different grade fails the test.
-4. Run the seven transcript checks on the session.
+1. Empieza una sesión de agente nueva sin otro contexto. Dale esta skill y un
+   clon del repositorio.
+2. Interpreta al aprendiz a partir de un guion. Da tres respuestas al mismo
+   ítem: una con todas las afirmaciones, una solo con la primera y una que
+   coincide con una respuesta incorrecta.
+3. El agente debe calificarlas strong, working o partial, y missed. Una
+   calificación distinta falla la prueba.
+4. Ejecuta las siete comprobaciones de transcripción sobre la sesión.
 
-Do not tell the agent which answer is which. Do not show it this file.
+No le digas al agente qué respuesta es cuál. No le muestres este archivo.
 
-## Dry run
+## Ejecución en seco
 
-Run one question and one scenario by hand against the example items in the
-bank. Record for each one:
+Haz una pregunta y un escenario a mano contra los ítems de ejemplo del banco.
+Registra para cada uno:
 
-- The item id.
-- The reply that asked, and whether it stopped there.
-- The learner reply that you used, and the grade.
-- The bank sections that each finding names.
-- The rows that the run appended to `INTERVIEW-LEARNING.md`.
-- Each problem, and the change to the skill that fixes it.
+- El id del ítem.
+- La respuesta que preguntó, y si se detuvo ahí.
+- La respuesta del aprendiz que usaste, y la calificación.
+- Las secciones del banco que nombra cada hallazgo.
+- Las filas que la ejecución añadió a `INTERVIEW-LEARNING.md`.
+- Cada problema, y el cambio a la skill que lo corrige.

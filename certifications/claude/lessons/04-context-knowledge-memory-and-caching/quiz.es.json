@@ -1,6 +1,6 @@
 {
   "lesson": "04-context-knowledge-memory-and-caching",
-  "title": "Pon cada hecho en el tipo correcto de contexto",
+  "title": "Decide dónde incluir cada dato en el contexto",
   "questions": [
     {
       "stage": "pre",
@@ -18,8 +18,8 @@
       "stage": "check",
       "question": "¿Qué establece la recuperación (retrieval) por sí sola?",
       "options": [
-        "Que el chunk con mayor ranking es autoritativo",
-        "Que un chunk seleccionado parece relevante para la consulta",
+        "Que el fragmento con mayor ranking es autoritativo",
+        "Que un fragmento seleccionado parece relevante para la consulta",
         "Que la fuente es completa, actual y aplicable a la jurisdicción del usuario",
         "Que el usuario autenticado puede realizar cualquier acción descrita por el texto recuperado"
       ],

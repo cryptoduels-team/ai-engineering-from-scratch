@@ -2,10 +2,10 @@
 
 > Un runtime de agentes para producción optimiza lo que los frameworks de prototipado ignoran: el coste de instanciación, las superficies de workflow tipadas y un backend listo para servir. La pareja de 2026: Agno (Python) apunta a la instanciación de agentes en microsegundos y a backends FastAPI sin estado. Mastra incluye agentes, herramientas, workflows, enrutamiento unificado de modelos y almacenamiento compuesto sobre el sustrato del Vercel AI SDK.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 14 · 01 (Bucle de agente), Fase 14 · 13 (LangGraph)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 14 · 01 (Bucle de agente), Fase 14 · 13 (LangGraph)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 

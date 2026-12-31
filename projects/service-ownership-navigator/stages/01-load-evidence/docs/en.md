@@ -1,61 +1,61 @@
-# Load service metadata and ownership rules
+# Carga los metadatos de los servicios y las reglas de asignación de responsables
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 1 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Keep source positions while combining service metadata and repository rules.
+Conserva las posiciones de origen al combinar metadatos de servicio y reglas del repositorio.
 
-## Public contract
+## Contrato público
 
 ```typescript
 parseOwnershipRules(text:string,source?:string):Rule[]; loadCatalog(value:unknown):Catalog
 ```
 
-Service `{id,name,root,owners,runbook,dependencies}` has a unique id/root and known dependency IDs. Owners are @user or @org/team names. Input runbooks maps repository-relative paths to Markdown. CODEOWNERS subset permits comments, whitespace-separated owner lists and patterns using *,**,? with optional leading/trailing slash. Reject negation, bracket patterns, backslashes and parent traversal. Rules retain 1-based line and source.
+El servicio `{id,name,root,owners,runbook,dependencies}` tiene un id y una raíz únicos, y dependencias con identificadores conocidos. Los propietarios son nombres @user o @org/team. Los runbooks de entrada asignan rutas relativas al repositorio a Markdown. El subconjunto de CODEOWNERS admite comentarios, listas de propietarios separadas por espacios y patrones con *,**,? con barra inicial o final opcional. Rechaza la negación, los patrones con corchetes, las barras invertidas y el recorrido hacia el directorio padre. Las reglas conservan la línea y la fuente, numeradas desde 1.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene tipos públicos, esqueletos de funciones, la CLI y fixtures de entrada originales. Cambia `main.ts`; la CLI ya viene dada. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-Line 2 `/services/ @fictional/platform` retains source CODEOWNERS and line 2. The catalog separately says images belongs to @fictional/media; that is evidence with a different origin.
+La línea 2 `/services/ @fictional/platform` conserva la fuente CODEOWNERS y la línea 2. El catálogo dice por separado que images pertenece a @fictional/media; esa es evidencia con un origen distinto.
 
 ```figure
 pj-service-ownership-navigator-1
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py service-ownership-navigator --init my-service-ownership-navigator
 python3 scripts/project_test.py service-ownership-navigator --stage 1 --path my-service-ownership-navigator --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas intactas. Cada etapa incluye entradas reservadas y separadas; pasar solo la demostración es insuficiente.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Resolve relative paths within the supplied repository namespace, never the host filesystem. Duplicate service roots are ambiguous.
+Resuelve las rutas relativas dentro del espacio de nombres del repositorio suministrado, nunca del sistema de archivos del host. Las raíces de servicio duplicadas son ambiguas.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-service-ownership-navigator
 node cli.ts sample.json output
 ```
 
-Static service directory and source-backed ownership lookup JSON. Open `output/report.html` and inspect the machine-readable companion files.
+Directorio estático de servicios y JSON de búsqueda de propiedad respaldado por las fuentes. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add line-aware catalog parsing if catalog-entry evidence needs exact JSON line numbers.
+Añade un análisis de catálogo con números de línea si la evidencia de una entrada de catálogo necesita el número exacto de línea JSON.
 
-Scope: This project uses a documented local ownership-rule format. It does not implement the full GitHub CODEOWNERS format. It operates entirely on supplied local data. It checks runbook references without executing instructions or sending notifications.
+Alcance: este proyecto usa un formato local documentado de reglas de propiedad. No implementa el formato completo de CODEOWNERS de GitHub. Opera por completo sobre datos locales suministrados. Comprueba referencias de runbook sin ejecutar instrucciones ni enviar notificaciones.

@@ -2,10 +2,10 @@
 
 > La Fase 7 · Lección 16 demostró la matemática: la regla de rechazo de Leviathan preserva exactamente la distribución del verificador. Esta lección es la vista de la pila de entrenamiento de la decodificación especulativa en producción en 2026. EAGLE-3 convirtió el modelo borrador de una aproximación barata en una red pequeña construida a propósito, entrenada sobre los propios estados ocultos del verificador, y luego añadió un bucle de training-time test que alinea sus distribuciones de entrenamiento e inferencia. Resultado: aceleración de extremo a extremo de 3× a 6.5×, tasas de aceptación por token superiores a 0.9 en chat, sin compromiso distribucional. Toda pila de inferencia de producción en 2026 la incluye por defecto.
 
-**Type:** Build
-**Languages:** Python (stdlib), Rust
-**Prerequisites:** Fase 7 · 16 (matemática de la decodificación especulativa), Fase 10 · 12 (optimización de inferencia)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), Rust
+**Prerrequisitos:** Fase 7 · 16 (matemática de la decodificación especulativa), Fase 10 · 12 (optimización de inferencia)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -37,7 +37,7 @@ Apila `N` de estas llamadas una tras otra usando un solo pase hacia adelante del
 Sea `α` la tasa de aceptación esperada por token borrador. Sea `c = cost(draft) / cost(verifier)` la relación de costos. El número esperado de tokens aceptados por pase del verificador es:
 
 ```math
-\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{N+1}}{1 - \alpha}
+\mathbb{E}[\text{aceptados}] = \frac{1 - \alpha^{N+1}}{1 - \alpha}
 ```
 
 El tiempo de reloj (wall time) total esperado por token aceptado es `(N * c + 1) / E[accepted]`. Minimiza eso respecto a `N` y obtienes el punto óptimo. Para `α = 0.8, c = 0.05`: el valor óptimo de `N` ronda 5–7 y la aceleración es 3.2×. Para `α = 0.95, c = 0.02`: el valor óptimo de `N` ronda 8–10 y la aceleración se acerca a 5×.

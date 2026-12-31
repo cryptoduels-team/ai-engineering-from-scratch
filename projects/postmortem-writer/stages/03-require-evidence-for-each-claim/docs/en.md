@@ -1,56 +1,56 @@
-# Require evidence for each claim
+# Exige evidencia para cada afirmación
 
 > claim cites e99 but ledger contains e1 -> invalid
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 3 of 4
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
 
-## Distinguish a citation from a conclusion
+## Distingue una cita de una conclusión
 
-A valid citation points to a distinct known event. That proves the source exists. It does not prove that the event logically establishes a causal claim. The composed review desk also checks exact quotations, keeps claims pending and requires an explicit reviewer and matching source hash for approved records.
+Una cita válida apunta a un evento conocido y distinto. Eso demuestra que la fuente existe. No demuestra que el evento establezca lógicamente una afirmación causal. La mesa de revisión compuesta también comprueba las citas textuales exactas, deja las afirmaciones pendientes y exige una persona revisora explícita y un hash de origen coincidente para los registros aprobados.
 
-## Work through one case
+## Resuelve un caso
 
-The claim "An alert followed deployment" cites e1 and e2. Both IDs exist, so provenance passes. The stronger claim "Deployment caused the outage" can cite the same two IDs and still require investigation. A quote saying "database failed" is rejected when the source only says "latency high".
+La afirmación "An alert followed deployment" cita e1 y e2. Ambos ids existen, así que la procedencia pasa. La afirmación más fuerte "Deployment caused the outage" puede citar los mismos dos ids y seguir exigiendo investigación. Una cita que dice "database failed" se rechaza cuando la fuente solo dice "latency high".
 
 ```figure
 pj-postmortem-writer-3
 ```
 
-## Your task
+## Tu tarea
 
 ```go
 func Verify(claim Claim,events []Event)error
 ```
 
-Implement these public signatures in your workspace. Keep invalid input separate from a budget limit or state conflict. Preserve the original evidence or input record whenever an operation fails. Tests load your workspace directly, so implementing a different function in the checked-in solution does not advance your stage.
+Implementa estas firmas públicas en tu espacio de trabajo. Mantén la entrada inválida separada de un límite de presupuesto o de un conflicto de estado. Conserva la evidencia o el registro de entrada original cada vez que una operación falla. Las pruebas cargan tu espacio de trabajo directamente, así que implementar una función distinta en la solución versionada no hace avanzar tu etapa.
 
-## Run the tests
+## Ejecuta las pruebas
 
 ```bash
 python3 scripts/project_test.py postmortem-writer --stage 3 --path /tmp/postmortem-writer-work
 ```
 
-The stage checks Supported, Dangling, NoEvidence, Duplicate, Blank. Use the failing case to locate the invariant you violated. Passing the normal example alone does not establish the boundary behavior.
+La etapa comprueba Supported, Dangling, NoEvidence, Duplicate, Blank. Usa el caso que falla para localizar el invariante que violaste. Aprobar solo el ejemplo normal no demuestra el comportamiento límite.
 
-## Implementation hints
+## Pistas de implementación
 
-Build a set of known event IDs and a separate set for evidence IDs within the claim. Reject blank claim text, missing evidence, duplicate citations and dangling references. Never fill in a missing source with a plausible substitute.
+Construye un conjunto de ids de evento conocidos y otro separado para los ids de evidencia dentro de la afirmación. Rechaza el texto de afirmación en blanco, la evidencia ausente, las citas duplicadas y las referencias colgantes. Nunca rellenes una fuente ausente con un sustituto plausible.
 
-Start with one valid record, then add the rejection case before optimizing. Keep source data unchanged on failure so the caller can diagnose what happened. Use the smallest function that expresses the boundary; an extra framework would hide the mechanism you are learning.
+Empieza con un registro válido y añade el caso de rechazo antes de optimizar. Mantén los datos de origen sin cambios cuando algo falla para que quien llama pueda diagnosticar qué ocurrió. Usa la función más pequeña que exprese el límite; un framework extra ocultaría el mecanismo que estás aprendiendo.
 
-## Check your understanding
+## Comprueba tu comprensión
 
-Invent two different claims that cite the same events. Explain which checks your code can perform and which judgment remains with a reviewer. Why must an approved decision become stale when the underlying log changes?
+Inventa dos afirmaciones distintas que citen los mismos eventos. Explica qué comprobaciones puede hacer tu código y qué juicio queda en manos de quien revisa. ¿Por qué una decisión aprobada debe quedar obsoleta cuando cambia el registro subyacente?
 
-Write your prediction before running the test. If the result surprises you, trace the input through validation, state construction and output. A passing reference implementation is a comparison tool; your own workspace must pass the cumulative grader to establish completion.
+Escribe tu predicción antes de ejecutar la prueba. Si el resultado te sorprende, sigue la entrada por la validación, la construcción de estado y la salida. Una implementación de referencia que pasa es una herramienta de comparación; tu propio espacio de trabajo debe pasar el evaluador acumulado para dar la etapa por completa.
 
-## Use it with your own data
+## Prueba la solución con tus propios datos
 
-`--events FILE --review FILE --out DIRECTORY` produces index.html, packet.json and packet.txt. Run the supplied files with `--events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. With no arguments, the CLI prints a small original fixture. Evidence checks establish source provenance; causal judgment and reviewer identity remain human responsibilities.
+`--events FILE --review FILE --out DIRECTORY` produce index.html, packet.json y packet.txt. Ejecuta los archivos provistos con `--events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet`. Sin argumentos, la CLI imprime un pequeño fixture original. Las comprobaciones de evidencia establecen la procedencia de la fuente; el juicio causal y la identidad de quien revisa siguen siendo responsabilidad humana.
 
-## Sources
+## Fuentes
 
 [Google SRE postmortem practice](https://sre.google/workbook/postmortem-culture/).

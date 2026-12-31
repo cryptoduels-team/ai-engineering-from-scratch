@@ -1,0 +1,65 @@
+{
+  "lesson": "phase-11/16-langgraph-state-machines",
+  "questions": [
+    {
+      "stage": "post",
+      "question": "¿Por qué el campo `messages` en un TypedDict de State de LangGraph necesita `Annotated[list, add_messages]`?",
+      "options": [
+        "Comprime la lista de mensajes cuando los checkpoints se escriben en disco.",
+        "Permite el streaming de deltas de tokens desde el modelo.",
+        "Convierte diccionarios simples en objetos de mensaje de LangChain en tiempo de ejecución.",
+        "Sin el reducer, las actualizaciones de los nodos sobrescriben la lista en lugar de añadir a ella, así que cada turno pierde el historial anterior."
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la diferencia entre `interrupt_before=['tools']` y `interrupt_after=['tools']`?",
+      "options": [
+        "`interrupt_before` pausa después de que el modelo emite tool_calls pero antes de que las herramientas se ejecuten; `interrupt_after` pausa después de que las herramientas ya se hayan ejecutado.",
+        "`interrupt_before` ejecuta primero la herramienta en un sandbox; `interrupt_after` la ejecuta en producción.",
+        "No hay diferencia; son alias.",
+        "`interrupt_before` es para pruebas unitarias; `interrupt_after` es para producción."
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Dado el historial de checkpoints de un thread, ¿cómo viajas en el tiempo hacia un estado anterior y exploras una rama distinta?",
+      "options": [
+        "Establece `graph.rewind = True` y vuelve a invocar el grafo.",
+        "Llama a `graph.reset(thread_id)` y luego a `graph.invoke(new_input, config)`.",
+        "Elimina el directorio de checkpoints y vuelve a invocar con el mismo thread_id.",
+        "Invoca el grafo con el `checkpoint_id` anterior deseado en la config; pasar `None` como entrada reproduce desde ese checkpoint, y pasar un nuevo valor lo añade antes de reanudar."
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "En un grafo ReAct de cuatro nodos (agent, tools, arista condicional, arista estática de vuelta a agent), ¿dónde se encuentra la arista condicional?",
+      "options": [
+        "Desde `START`, dirigiendo a `agent` o a `END` según la longitud de la entrada.",
+        "Desde `tools` de vuelta a `agent`, dirigiendo según si la salida de la herramienta estaba vacía.",
+        "No hay arista condicional; ambas son estáticas.",
+        "Desde `agent`, dirigiendo a `tools` si el último mensaje tiene tool_calls, y a `END` en caso contrario."
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo debes usar `Send(node_name, state)` en lugar de una arista simple?",
+      "options": [
+        "Para invocar un nodo en un proceso diferente y así aislarlo.",
+        "Para posponer un nodo hasta que expire un temporizador.",
+        "Para reintentar un nodo después de un fallo.",
+        "Para despachar N ejecuciones paralelas de un nodo destino cuyas salidas se vuelven a combinar mediante el reducer de estado."
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

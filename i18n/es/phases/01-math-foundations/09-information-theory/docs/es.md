@@ -58,8 +58,8 @@ Una moneda justa tiene la entropía máxima para una variable binaria: 1 bit. Un
 
 ```math
 \begin{aligned}
-\text{Fair coin:} \quad & H = -(0.5 \log_2(0.5) + 0.5 \log_2(0.5)) = 1.0 \text{ bit} \\
-\text{Biased coin:} \quad & H = -(0.99 \log_2(0.99) + 0.01 \log_2(0.01)) = 0.08 \text{ bits}
+\text{Moneda justa:} \quad & H = -(0.5 \log_2(0.5) + 0.5 \log_2(0.5)) = 1.0 \text{ bit} \\
+\text{Moneda sesgada:} \quad & H = -(0.99 \log_2(0.99) + 0.01 \log_2(0.01)) = 0.08 \text{ bits}
 \end{aligned}
 ```
 
@@ -78,7 +78,7 @@ $P$ es la distribución verdadera (las etiquetas). $Q$ son las predicciones de t
 En clasificación, $P$ es un vector one-hot (la clase verdadera tiene probabilidad 1, todo lo demás 0). Esto simplifica la entropía cruzada a:
 
 ```math
-H(P, Q) = -\log(q(\text{true\_class}))
+H(P, Q) = -\log(q(\text{clase\_verdadera}))
 ```
 
 Esa es la fórmula completa de la pérdida de entropía cruzada para clasificación. Maximiza la probabilidad predicha de la clase correcta.
@@ -151,11 +151,11 @@ La igualdad se cumple cuando $X$ y $Y$ son independientes. Si comparten informac
 
 ```mermaid
 graph TD
-    subgraph "Information Venn Diagram"
+    subgraph "Diagrama de Venn de la información"
         direction LR
         HX["H(X)"]
         HY["H(Y)"]
-        MI["I(X;Y)<br/>Mutual<br/>Information"]
+        MI["I(X;Y)<br/>Información<br/>mutua"]
         HXgY["H(X|Y)<br/>= H(X) - I(X;Y)"]
         HYgX["H(Y|X)<br/>= H(Y) - I(X;Y)"]
         HXY["H(X,Y) = H(X) + H(Y) - I(X;Y)"]
@@ -215,7 +215,7 @@ Esto funciona para cualquier relación entre característica y objetivo — line
 La clasificación estándar usa objetivos duros (hard targets): [0, 0, 1, 0]. La clase verdadera recibe probabilidad 1, todo lo demás recibe 0. El label smoothing los sustituye por objetivos suaves (soft targets):
 
 ```math
-\text{soft\_target} = (1 - \epsilon) \cdot \text{hard\_target} + \epsilon / \text{num\_classes}
+\text{soft\_target} = (1 - \epsilon) \cdot \text{hard\_target} + \epsilon / \text{núm\_clases}
 ```
 
 Con $\epsilon = 0.1$ y 4 clases:
@@ -233,7 +233,7 @@ Por qué es útil:
 La pérdida de entropía cruzada con label smoothing queda como:
 
 ```math
-L = (1 - \epsilon) \cdot \text{CE}(\text{hard\_target}, \text{prediction}) + \epsilon \cdot H_{\text{uniform}}(\text{prediction})
+L = (1 - \epsilon) \cdot \text{CE}(\text{objetivo\_duro}, \text{predicción}) + \epsilon \cdot H_{\text{uniforme}}(\text{predicción})
 ```
 
 El segundo término penaliza las predicciones alejadas de la distribución uniforme — una regularización directa sobre la confianza.
@@ -248,9 +248,9 @@ Tres perspectivas, la misma conclusión.
 
 ```math
 \begin{aligned}
-\text{Likelihood} &= \prod_i q(y_i) \\
-\text{Log-likelihood} &= \sum_i \log(q(y_i)) \\
-\text{Negative log-likelihood} &= -\sum_i \log(q(y_i))
+\text{Verosimilitud} &= \prod_i q(y_i) \\
+\text{Log-verosimilitud} &= \sum_i \log(q(y_i)) \\
+\text{Log-verosimilitud negativa} &= -\sum_i \log(q(y_i))
 \end{aligned}
 ```
 
@@ -276,8 +276,8 @@ La perplejidad es la exponencial de la entropía cruzada. Te dice el número efe
 
 ```math
 \begin{aligned}
-\text{Perplexity} &= 2^{H(P,Q)} \quad \text{(if using bits)} \\
-\text{Perplexity} &= e^{H(P,Q)} \quad \text{(if using nats)}
+\text{Perplejidad} &= 2^{H(P,Q)} \quad \text{(en bits)} \\
+\text{Perplejidad} &= e^{H(P,Q)} \quad \text{(en nats)}
 \end{aligned}
 ```
 

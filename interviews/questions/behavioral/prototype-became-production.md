@@ -51,10 +51,10 @@ Un service level objective, on-call y ownership de incidentes, revisión de segu
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** El otro equipo dice que la caída muestra que la herramienta es valiosa. ¿Cómo respondes? Expected: el valor es una razón para correr un piloto acotado con dueño, no una razón para mantener un sistema sin dueño sobre datos de producción.
-- **Nivel 3:** ¿Qué control técnico habría prevenido la deriva? Expected: una configuración o un control de acceso que rechace datos de producción a menos que la etapa esté fijada a pilot o production por un dueño.
-- **Nivel 4:** ¿Cuál es la primera responsabilidad operacional que vuelve producción un build? Expected: alguien acepta un compromiso de on-call o de ownership de incidentes; antes de eso el sistema tiene usuarios pero no dueño.
-- **Nivel 4:** El equipo quiere saltarse el piloto e ir directo a producción. ¿Qué evidencia lo justificaría? Expected: baja consecuencia, disposición operacional, y resultados medidos de outcome y guardrail de una audiencia real acotada.
+- **Nivel 3:** El otro equipo dice que la caída muestra que la herramienta es valiosa. ¿Cómo respondes? Esperado: el valor es una razón para correr un piloto acotado con dueño, no una razón para mantener un sistema sin dueño sobre datos de producción.
+- **Nivel 3:** ¿Qué control técnico habría prevenido la deriva? Esperado: una configuración o un control de acceso que rechace datos de producción a menos que la etapa esté fijada a pilot o production por un dueño.
+- **Nivel 4:** ¿Cuál es la primera responsabilidad operacional que vuelve producción un build? Esperado: alguien acepta un compromiso de on-call o de ownership de incidentes; antes de eso el sistema tiene usuarios pero no dueño.
+- **Nivel 4:** El equipo quiere saltarse el piloto e ir directo a producción. ¿Qué evidencia lo justificaría? Esperado: baja consecuencia, disposición operacional, y resultados medidos de outcome y guardrail de una audiencia real acotada.
 
 ## Respuestas equivocadas
 

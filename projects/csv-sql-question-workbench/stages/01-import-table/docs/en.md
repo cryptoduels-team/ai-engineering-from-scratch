@@ -1,72 +1,72 @@
-# Import a table without guessing away errors
+# Importa una tabla sin ocultar errores
 
-**Type:** Build
-**Language:** Python
-**Stage:** 1 of 4
-**Time:** ~2 hours, after the linked prerequisites
-**Prerequisites:** [development environment](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+**Tipo:** Construcción
+**Lenguaje:** Python
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas, después de los requisitos previos enlazados
+**Requisitos previos:** [entorno de desarrollo](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-This stage contributes to CSV Question Workbench: ask a CSV a question, inspect the executed SQL, and keep a reproducible read-only answer receipt.
+Esta etapa contribuye a CSV Question Workbench: pregunta a un CSV, inspecciona el SQL ejecutado y conserva un recibo de respuesta reproducible y de solo lectura.
 
-Your public contract is `load_csv(text, max_rows=10000)`. The supplied CLI and sample files live in your workspace; implement the domain functions in `main.py`. Keep their signatures so another application can call the same boundary.
+Tu contrato público es `load_csv(text, max_rows=10000)`. La CLI y los archivos de muestra suministrados viven en tu espacio de trabajo; implementa las funciones de dominio en `main.py`. Conserva sus firmas para que otra aplicación pueda llamar al mismo límite.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-Start with the file boundary. A CSV reader handles quoted commas and line breaks; splitting each line on commas cannot. Keep the original bytes fingerprint separate from parsed rows so the answer can identify the exact supplied file.
+Empieza por el límite del archivo. Un lector CSV maneja comas entrecomilladas y saltos de línea; dividir cada línea por comas no puede. Mantén la huella de los bytes originales separada de las filas analizadas para que la respuesta pueda identificar el archivo suministrado exacto.
 
-A column is numeric only when every nonempty cell is a finite decimal value within the safe integer magnitude of binary64, with no underflow to zero. Preserve integer-looking values with leading zeros as TEXT. Values above 9007199254740991 also stay TEXT so distinct identifiers cannot collapse into the same floating-point number. Decimal arithmetic remains approximate for REAL columns; use an explicit exact-number schema for that extension. Empty cells become SQL NULL later. This conservative rule keeps a mixed identifier column as text. Reject duplicate case-insensitive headers because SQLite treats their names as equivalent. Reject ragged records before creating a database.
+Una columna es numérica solo cuando cada celda no vacía es un valor decimal finito dentro de la magnitud de entero seguro de binary64, sin subdesbordamiento a cero. Conserva como TEXT los valores con aspecto de entero y ceros iniciales. Los valores mayores que 9007199254740991 también permanecen como TEXT, para que identificadores distintos no colapsen en el mismo número de coma flotante. La aritmética decimal sigue siendo aproximada para columnas REAL; usa un esquema explícito de números exactos para esa extensión. Las celdas vacías se convierten en SQL NULL más adelante. Esta regla conservadora mantiene como texto una columna mixta de identificadores. Rechaza encabezados duplicados sin distinguir mayúsculas, porque SQLite considera equivalentes esos nombres. Rechaza registros irregulares antes de crear una base de datos.
 
-| Input column | Nonempty values | Inferred type |
+| Columna de entrada | Valores no vacíos | Tipo inferido |
 |---|---|---|
 | region | West, East | TEXT |
 | units | 12, 7 | REAL |
 | ticket | 001, 002 | TEXT |
 | item_id | 9007199254740992, 9007199254740993 | TEXT |
 
-## Predict before running
+## Anticipa el resultado antes de ejecutar el código
 
-Trace a quoted cell containing a comma. Explain why changing one source character changes the fingerprint even if a downstream aggregate stays equal.
+Sigue una celda entrecomillada que contiene una coma. Explica por qué cambiar un carácter de origen cambia la huella aunque un agregado posterior siga siendo igual.
 
 ```figure
 pj-csv-sql-question-workbench-1
 ```
 
-Change the figure input and check the computed values. Relate one changed result to a line in your implementation; the figure is an explanatory model, not a replacement for the real program.
+Cambia la entrada de la figura y comprueba los valores calculados. Relaciona un resultado modificado con una línea de tu implementación; la figura es un modelo explicativo, no un reemplazo del programa real.
 
-## Build and verify
+## Construye y verifica
 
-From the repository root, initialize once. This copies public types, function stubs, a real command wrapper and original sample input. A fresh first-stage run should fail because the domain functions are not implemented.
+Desde la raíz del repositorio, inicializa una vez. Esto copia tipos públicos, esqueletos de funciones, un envoltorio de comandos real y datos de entrada originales. Una primera ejecución de la etapa 1 debe fallar porque las funciones del dominio no están implementadas.
 
 ```bash
 python3 scripts/project_test.py csv-sql-question-workbench --init my-csv-sql-question-workbench
 python3 scripts/project_test.py csv-sql-question-workbench --stage 1 --path my-csv-sql-question-workbench --strict
 ```
 
-Implement the contract with the standard library. Trace the worked example by hand first. Keep caller inputs unchanged and reject malformed data with an actionable error. Tests import your workspace, never the reference solution.
+Implementa el contrato con la biblioteca estándar. Recorre antes el ejemplo resuelto a mano. Mantén intactas las entradas del llamador y rechaza los datos mal formados con un error que indique qué hacer. Las pruebas importan tu espacio de trabajo, nunca la solución de referencia.
 
-## Hint ladder
+## Pistas progresivas
 
-1. Use csv.reader with strict parsing.
-2. Infer each column from all nonempty values, not the first record.
-3. Hash the input text before transformation.
+1. Usa csv.reader con análisis estricto.
+2. Infiere cada columna a partir de todos los valores no vacíos, no del primer registro.
+3. Calcula el hash del texto de entrada antes de transformarlo.
 
-## What you should see
+## Resultado esperado
 
-At this stage the grader reports real passing tests for stages 1 through 1. After completing all four stages, run the shipped tool on the supplied sample, then substitute your own input:
+En esta etapa, el calificador informa pruebas reales superadas de la etapa 1 a la 1. Después de completar las cuatro etapas, ejecuta la herramienta provista con la muestra suministrada y luego sustituye por tu propia entrada:
 
 ```bash
 cd my-csv-sql-question-workbench
 python3 cli.py sample.csv --question "sum units by region" --output output/report.html
 ```
 
-The final artifact is a self-contained HTML result table and JSON receipt containing the exact SQL and source fingerprint. Open the HTML and inspect the companion JSON instead of trusting an exit code alone. Change one input and explain exactly which result must change.
+El artefacto final es una tabla de resultados HTML autocontenida y un recibo JSON con el SQL exacto y la huella de la fuente. Abre el HTML e inspecciona el JSON que lo acompaña en lugar de confiar solo en un código de salida. Cambia una entrada y explica exactamente qué resultado debe cambiar.
 
-## Extend it
+## Amplía la solución
 
-Add a mixed numeric/text column and predict whether SUM should be allowed.
+Añade una columna mixta de números y texto y predice si SUM debería permitirse.
 
-Scope: The offline planner accepts a small explicit question grammar. The optional real model proposes SQL but receives only schema and question. SQLite authorization still controls execution. Source-level provenance does not imply inferred per-result-row lineage.
+Alcance: el planificador sin conexión acepta una gramática de preguntas pequeña y explícita. El modelo real opcional propone SQL, pero recibe solo el esquema y la pregunta. La autorización de SQLite sigue controlando la ejecución. La procedencia a nivel de fuente no implica linaje inferido por fila de resultado.
 
-Primary reference: [SQLite authorization callbacks](https://www.sqlite.org/c3ref/set_authorizer.html). The implementation and exercise data are original teaching examples.
+Referencia principal: [callbacks de autorización de SQLite](https://www.sqlite.org/c3ref/set_authorizer.html). La implementación y los datos del ejercicio son ejemplos didácticos originales.

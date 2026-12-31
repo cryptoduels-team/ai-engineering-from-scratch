@@ -73,13 +73,13 @@ Esta es la pérdida. Es una sigmoide sobre un único escalar por ejemplo, calcul
 
 ```mermaid
 flowchart LR
-  Triple[(x, y_w, y_l)] --> Pol[policy<br/>pi_theta]
-  Triple --> Ref[reference<br/>pi_ref, frozen]
+  Triple[(x, y_w, y_l)] --> Pol[política<br/>pi_theta]
+  Triple --> Ref[referencia<br/>pi_ref, congelada]
   Pol --> LWP[log pi_theta y_w]
   Pol --> LLP[log pi_theta y_l]
   Ref --> LWR[log pi_ref y_w]
   Ref --> LLR[log pi_ref y_l]
-  LWP --> Diff[beta * log-ratio diff]
+  LWP --> Diff[beta por la diferencia de logaritmos de cocientes]
   LLP --> Diff
   LWR --> Diff
   LLR --> Diff
@@ -125,17 +125,17 @@ cap-dpo-preference
 
 ```mermaid
 flowchart TD
-  P[(preference triples)] --> Tok[InstructionTokenizer]
+  P[(triples de preferencia)] --> Tok[InstructionTokenizer]
   Tok --> DS[PreferenceDataset]
   DS --> DL[DataLoader<br/>per-row decode]
-  DL --> Pol[Policy TinyGPT]
-  DL --> Ref[Reference TinyGPT<br/>frozen]
-  Pol --> LP[log pi for chosen and rejected]
-  Ref --> LR[log pi_ref for chosen and rejected]
-  LP --> Loss[DPO loss<br/>sigmoid * log-ratio diff]
+  DL --> Pol[Política de TinyGPT]
+  DL --> Ref[TinyGPT de referencia<br/>congelado]
+  Pol --> LP[log pi para elegido y rechazado]
+  Ref --> LR[log pi_ref para elegido y rechazado]
+  LP --> Loss[Pérdida DPO<br/>sigmoide por diferencia de logaritmos de cocientes]
   LR --> Loss
-  Loss --> Bwd[backward]
-  Bwd --> Opt[Adam optimiser]
+  Loss --> Bwd[retropropagación]
+  Bwd --> Opt[Optimizador Adam]
 ```
 
 El modelo es el mismo TinyGPT usado en la lección 39 (decoder-only, causal, tokenizador de bytes). La referencia y la política comparten la arquitectura; los pesos de la política se alejan de los de la referencia durante el entrenamiento, mientras la referencia permanece fija.

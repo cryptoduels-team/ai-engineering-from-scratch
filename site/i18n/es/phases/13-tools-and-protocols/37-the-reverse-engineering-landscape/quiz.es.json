@@ -1,54 +1,54 @@
 {
   "lesson": "37-the-reverse-engineering-landscape",
-  "title": "The Reverse Engineering Landscape: History, Tool Families, and How a Decompiler Is Built",
+  "title": "El panorama de la ingeniería inversa: historia, familias de herramientas y cómo se construye un descompilador",
   "questions": [
     {
       "stage": "pre",
-      "question": "radare2, rizin, angr, and Ghidra all open ledger-x86_64-O1.o and report four functions, yet grade sits at 0x08000050, 0x400010, and 0x100010 in three of them. What explains the three addresses?",
+      "question": "radare2, rizin, angr y Ghidra abren todos ledger-x86_64-O1.o y reportan cuatro funciones, pero grade queda en 0x08000050, 0x400010 y 0x100010 en tres de ellas. ¿Qué explica las tres direcciones?",
       "options": [
-        "The object was compiled three times and the compiler placed grade differently each time",
-        "Each tool chooses its own base address for a relocatable object, so the same function keeps its .text offset 0x10 under three different bases",
-        "The symbol table stores three alternative addresses and each tool picks one of them",
-        "Two of the tools disassembled the wrong section and the addresses belong to .rodata"
+        "El objeto se compiló tres veces y el compilador colocó grade de forma diferente en cada una",
+        "Cada herramienta elige su propia dirección base para un objeto reubicable, así la misma función conserva su offset 0x10 en .text bajo tres bases diferentes",
+        "La tabla de símbolos almacena tres direcciones alternativas y cada herramienta elige una de ellas",
+        "Dos de las herramientas desensamblaron la sección equivocada y las direcciones pertenecen a .rodata"
       ],
       "correct": 1,
-      "explanation": "A relocatable object has no load address. radare2 and rizin map the file at 0x08000000, angr at 0x400000, Ghidra at 0x100000. Subtracting the .text base gives the same offset 0x10 in every tool."
+      "explanation": "Un objeto reubicable no tiene dirección de carga. radare2 y rizin mapean el archivo en 0x08000000, angr en 0x400000 y Ghidra en 0x100000. Restar la base de .text da el mismo offset 0x10 en todas las herramientas."
     },
     {
       "stage": "check",
-      "question": "On ledger-x86_64-O0.o the harness reports 3 blocks for grade in radare2, 8 in rizin and angr, and 9 in Ghidra. Which statement matches the captured evidence?",
+      "question": "En ledger-x86_64-O0.o el harness reporta 3 bloques para grade en radare2, 8 en rizin y angr, y 9 en Ghidra. ¿Qué afirmación coincide con la evidencia capturada?",
       "options": [
-        "angr found more code than Ghidra because it decodes the alignment padding as case blocks",
-        "radare2 decoded the case blocks but merged them into one block because they share a target",
-        "Ghidra split the switch block at the jmp rax to place its switchD label, rizin resolved five cases as a switch_op, and radare2 stopped at the indirect jump with 36 bytes never reached",
-        "The four counts come from four different functions and the harness mixed them up"
+        "angr encontró más código que Ghidra porque decodifica el relleno de alineación como bloques de caso",
+        "radare2 decodificó los bloques de caso pero los fusionó en un solo bloque porque comparten un destino",
+        "Ghidra dividió el bloque del switch en el jmp rax para colocar su etiqueta switchD, rizin resolvió cinco casos como un switch_op y radare2 se detuvo en el salto indirecto con 36 bytes que nunca alcanzó",
+        "Los cuatro conteos provienen de cuatro funciones diferentes y el harness los mezcló"
       ],
       "correct": 2,
-      "explanation": "The counts come from the same bytes. The difference is how far each tool follows jmp rax: radare2 stops, rizin and Ghidra read the table through its relocations, angr keeps the case blocks but routes the jump to an unresolvable node."
+      "explanation": "Los conteos provienen de los mismos bytes. La diferencia está en hasta dónde sigue cada herramienta el jmp rax: radare2 se detiene, rizin y Ghidra leen la tabla a través de sus reubicaciones y angr conserva los bloques de caso pero enruta el salto a un nodo no resoluble."
     },
     {
       "stage": "check",
-      "question": "pypcode lifts sub rsp, 0x10 into nine operations that write CF, OF, SF, ZF, and PF, and pyvex lifts it into seven statements with PUT(cc_op) = 0x8 and no flag at all. What does the difference mean?",
+      "question": "pypcode levanta sub rsp, 0x10 en nueve operaciones que escriben CF, OF, SF, ZF y PF, y pyvex lo levanta en siete sentencias con PUT(cc_op) = 0x8 y ni una bandera. ¿Qué significa la diferencia?",
       "options": [
-        "P-code and VEX disagree about the semantics of subtraction on x86-64",
-        "P-code writes every flag eagerly; VEX stores a condition-code thunk (operation and operands) and computes a flag only when a later instruction reads it",
-        "pyvex lost the flags and its lift is incomplete for this instruction",
-        "The two lifts used different operand sizes, 64-bit in P-code and 32-bit in VEX"
+        "P-code y VEX discrepan sobre la semántica de la resta en x86-64",
+        "P-code escribe todas las banderas por adelantado; VEX guarda un thunk de condition-code (operación y operandos) y calcula una bandera solo cuando una instrucción posterior la lee",
+        "pyvex perdió las banderas y su levantamiento es incompleto para esta instrucción",
+        "Los dos levantamientos usaron tamaños de operando diferentes: 64 bits en P-code y 32 bits en VEX"
       ],
       "correct": 1,
-      "explanation": "Both lifts are complete. SLEIGH writes the flags at the instruction. VEX records cc_op, cc_dep1, cc_dep2, cc_ndep and evaluates a flag lazily at the branch that uses it."
+      "explanation": "Ambos levantamientos son completos. SLEIGH escribe las banderas en la instrucción. VEX registra cc_op, cc_dep1, cc_dep2, cc_ndep y evalúa una bandera de forma perezosa en la bifurcación que la usa."
     },
     {
       "stage": "check",
-      "question": "On sweep-trap.o llvm-objdump lists 8 instruction starts inside lookup and radare2, rizin, and Ghidra list 6. Where do the two extra starts come from?",
+      "question": "En sweep-trap.o llvm-objdump lista 8 inicios de instrucción dentro de lookup, y radare2, rizin y Ghidra listan 6. ¿De dónde salen los dos inicios adicionales?",
       "options": [
-        "llvm-objdump prints the relocation entries as instructions and the other tools hide them",
-        "The linear sweep decodes the four table bytes 31 c0 90 48 as xorl, nop, and a REX prefix that swallows the real addl, so it gains starts at 0x10, 0x12, and 0x13 and loses the start at 0x14",
-        "The sweep counts the padding nop after plus_one as part of lookup",
-        "radare2, rizin, and Ghidra skipped two legitimate instructions because they stop at the first jmp"
+        "llvm-objdump imprime las entradas de reubicación como instrucciones y las otras herramientas las ocultan",
+        "El barrido lineal decodifica los cuatro bytes de la tabla 31 c0 90 48 como xorl, nop y un prefijo REX que se traga el addl real, así que gana inicios en 0x10, 0x12 y 0x13 y pierde el inicio en 0x14",
+        "El barrido cuenta el nop de relleno después de plus_one como parte de lookup",
+        "radare2, rizin y Ghidra se saltaron dos instrucciones legítimas porque se detienen en el primer jmp"
       ],
       "correct": 1,
-      "explanation": "The harness reports extra starts 0x10, 0x12, 0x13 and a missing start at 0x14 for the sweep. The three graph builders leave 0x10 to 0x14 unclaimed, and the harness names that range as data inside a function."
+      "explanation": "El harness reporta inicios adicionales 0x10, 0x12, 0x13 y un inicio faltante en 0x14 para el barrido. Los tres constructores de grafos dejan 0x10 a 0x14 sin reclamar, y el harness nombra ese rango como datos dentro de una función."
     },
     {
       "stage": "post",

@@ -269,7 +269,7 @@ SCENARIOS = [
 
 
 def write(out_dir, name, text):
-    with open(os.path.join(out_dir, name), "w", encoding="utf-8") as handle:
+    with open(os.path.join(out_dir, name), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
 
 

@@ -2,10 +2,10 @@
 
 > Una característica tiene una definición y dos lectores. El entrenamiento lee su histórico tal como estaba en el momento de cada etiqueta, y el servicio lee su último valor. Cuando los dos lectores no coinciden, el modelo ve entradas con las que nunca entrenó.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 2, Lecciones 08 (Feature Engineering), 13 (ML Pipelines), 15 (Time Series) y 19 (ML System Design)
-**Time:** ~100 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 2, Lecciones 08 (Feature Engineering), 13 (ML Pipelines), 15 (Time Series) y 19 (ML System Design)
+**Tiempo:** ~100 minutos
 
 ## Objetivos de aprendizaje
 
@@ -42,15 +42,15 @@ Un feature store mantiene ambos almacenes llenos a partir de un único conjunto 
 
 ```mermaid
 flowchart LR
-    R[Raw events] --> D[Feature definitions<br/>in the registry]
-    D --> O[Offline store<br/>history with timestamps]
-    O --> J[Point-in-time join<br/>with labels]
-    J --> T[Training set]
-    O --> M[Materialize]
-    M --> N[Online store<br/>latest value per entity]
-    N --> S[Serving request]
-    S --> L[Logged features]
-    L --> K[Skew check]
+    R[Eventos sin procesar] --> D[Definiciones de características<br/>en el registro]
+    D --> O[Almacén histórico<br/>con marcas de tiempo]
+    O --> J[Unión con etiquetas<br/>según el instante de referencia]
+    J --> T[Conjunto de entrenamiento]
+    O --> M[Materializar]
+    M --> N[Almacén en línea<br/>Último valor por entidad]
+    N --> S[Solicitud de inferencia]
+    S --> L[Características registradas]
+    L --> K[Detección de discrepancias]
     J --> K
 ```
 

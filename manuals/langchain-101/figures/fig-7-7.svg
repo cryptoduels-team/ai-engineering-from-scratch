@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-7-7-title fig-7-7-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-7-7-title">evaluate con upload_results=False en dos targets</title>
-  <desc id="fig-7-7-desc">Dos columnas, una llamada a evaluate cada una, ambas con upload_results en False y un client que graba. A la izquierda el target es una función plain que suma dos números, sobre tres ejemplos, con el evaluator exact y el summary evaluator accuracy. Las filas puntuaron true, false y true, la accuracy fue 0.667, y el client no recibió ninguna request. A la derecha el target es una run de create_agent en Qwen3 4B sobre un ejemplo, con el evaluator same_answer. La respuesta 2 + 3 = 5. no coincidió con la referencia The sum is 5., así que la fila puntuó false, y el client recibió POST /runs 7 veces y PATCH 7 veces, porque evaluate corre el target dentro de tracing_context con enabled en local.</desc>
+  <desc id="fig-7-7-desc">Dos columnas, una llamada a evaluate cada una, ambas con upload_results en False y un cliente que graba. A la izquierda el target es una función simple que suma dos números, sobre tres ejemplos, con el evaluador exact y el evaluador de resumen accuracy. Las filas puntuaron true, false y true, la accuracy fue 0.667, y el cliente no recibió ninguna petición. A la derecha el target es una ejecución de create_agent en Qwen3 4B sobre un ejemplo, con el evaluador same_answer. La respuesta 2 + 3 = 5. no coincidió con la referencia The sum is 5., así que la fila puntuó false, y el cliente recibió POST /runs 7 veces y PATCH 7 veces, porque evaluate corre el target dentro de tracing_context con enabled en local.</desc>
   <defs><marker id="fig-7-7-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-7-7-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker></defs>
-  <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">UN TARGET FUNCIÓN PLAIN</text>
+  <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">UN TARGET FUNCIÓN SIMPLE</text>
   <text x="330" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">UN TARGET CREATE_AGENT</text>
   <rect x="20" y="32" width="290" height="46" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="32" y="50.25" font-size="12.5" font-weight="700">3 ejemplos: a + b</text>
@@ -20,7 +20,7 @@
   <line x1="60" y1="78" x2="60" y2="107" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-7-7-head-ink)"/>
   <line x1="60" y1="154" x2="60" y2="177" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-7-7-head-ink)"/>
   <path d="M270 154 V277" fill="none" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" stroke-linejoin="round" marker-end="url(#fig-7-7-head-ink)"/>
-  <text x="264" y="262" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">requests</text>
+  <text x="264" y="262" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">peticiones</text>
   <rect x="330" y="32" width="290" height="46" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="342" y="50.25" font-size="12.5" font-weight="700">1 ejemplo: What is 2 + 3?</text>
   <text x="342" y="67.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">create_agent en Qwen3 4B</text>
@@ -36,6 +36,6 @@
   <line x1="370" y1="78" x2="370" y2="107" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-7-7-head-ink)"/>
   <line x1="370" y1="154" x2="370" y2="177" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-7-7-head-ink)"/>
   <path d="M580 154 V277" fill="none" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.2" stroke-dasharray="5 4" stroke-linejoin="round" marker-end="url(#fig-7-7-head-rose)"/>
-  <text x="574" y="262" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">requests</text>
-  <text x="20" y="362" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Del kit, langsmith 0.14.17, con un client que graba cada request.</text>
+  <text x="574" y="262" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">peticiones</text>
+  <text x="20" y="362" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Del kit, langsmith 0.14.17, con un cliente que graba cada petición.</text>
 </svg>

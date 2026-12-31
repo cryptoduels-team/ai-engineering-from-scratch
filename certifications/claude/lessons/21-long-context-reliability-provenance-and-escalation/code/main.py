@@ -8,18 +8,18 @@ from pathlib import Path
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "reliability-packet.md"
 REQUIRED_HEADINGS = (
-    "## Scope and Coverage",
-    "## Provenance Envelope",
-    "## Partial Result",
-    "## Conflict",
-    "## Escalation",
-    "## Human Review",
+    "## Alcance y cobertura",
+    "## Envoltorio de procedencia",
+    "## Resultado parcial",
+    "## Conflicto",
+    "## Escalado",
+    "## Revisión humana",
 )
 REQUIRED_EVIDENCE = {
-    "coverage": ("18 of 24", "omitted"),
-    "provenance": ("source version", "content type", "location"),
-    "escalation": ("owner", "safe next action"),
-    "review": ("random sample",),
+    "coverage": ("18 de 24", "omitidos"),
+    "provenance": ("versión de la fuente", "tipo de contenido", "ubicación"),
+    "escalation": ("propietario", "siguiente acción segura"),
+    "review": ("muestra aleatoria",),
 }
 
 

@@ -1,6 +1,6 @@
 # Providers y modelos
 
-> Cada id de provider que conoce docker-agent 1.149.0, la credencial que lee, la forma de referencia `provider/model`, el orden de endpoints de DMR, la regla de `auto` y las claves que afinan un modelo.
+> Cada id de provider de docker-agent 1.149.0, su credencial, la forma `provider/model`, el orden de endpoints de DMR, la regla de `auto` y las claves de un modelo.
 
 `docker-agent doctor` imprimió 20 providers con sus variables de credencial en la máquina de la captura, todas `not set` ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/probes/docker-agent-doctor.txt)). Las docs nombran 31 ids, y la descripción de `provider` en el esquema lista los aliases integrados {{schema ProviderConfig}}. La tabla de abajo es la unión, en el orden del output del doctor y luego el de las docs. El doctor imprime ids canónicos como `fireworks-ai`, y los ids heredados siguen aceptados como aliases ([el conflicto C58](#s-ref-sources-and-the-conflicts-register)).
 
@@ -40,7 +40,7 @@
 | `azure` | ninguno | `AZURE_API_KEY` y un `base_url` |
 | un nombre bajo `providers` | ninguno | la variable en `token_key` |
 
-El doctor lista once ids que las tablas de las docs no cuentan como providers, y las docs listan diez que el doctor no imprimió. Una credencial también puede venir de `~/.config/cagent/.env`, de un comando `credential_helper` en la config de usuario, de Docker Desktop o de una referencia `op://` de 1Password {{docs-agent Secrets}}.
+El doctor lista once ids que las tablas de las docs no cuentan como providers. Las docs listan diez ausentes del doctor. Una credencial puede venir de `~/.config/cagent/.env`, de `credential_helper` en la config de usuario, de Docker Desktop o de una referencia `op://` {{docs-agent Secrets}}.
 
 ## La referencia de modelo
 
@@ -56,7 +56,7 @@ El doctor lista once ids que las tablas de las docs no cuentan como providers, y
 
 ## La regla de auto
 
-`auto` elige el primer provider en la nube con una credencial configurada y luego un modelo de Docker Model Runner traído localmente {{docs-agent Set up a model}}. Del lado de DMR prefiere el modelo nombrado en `model:` cuando ese modelo ya está traído. Si no, toma el primer modelo no-embedding disponible, en lugar de pedir traer `ai/qwen3:latest` {{docs-agent Docker Model Runner}}. Nunca elige un provider definido bajo `providers` {{docs-agent Provider Definitions}}. `DOCKER_AGENT_DEFAULT_MODEL` fija el modelo usado cuando no se da ninguno {{docs-agent User settings}}. En la máquina de la captura, sin credencial y con el runner inalcanzable, el doctor imprimió igual `auto -> dmr/ai/qwen3:latest` y reportó un problema ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/probes/docker-agent-doctor.txt)).
+`auto` elige el primer provider en la nube con una credencial configurada y luego un modelo de Docker Model Runner traído localmente {{docs-agent Set up a model}}. Del lado de DMR prefiere el modelo nombrado en `model:` cuando ese modelo ya está traído. Si no, toma el primer modelo no-embedding disponible, en lugar de pedir traer `ai/qwen3:latest` {{docs-agent Docker Model Runner}}. Nunca elige un provider definido bajo `providers` {{docs-agent Provider Definitions}}. `DOCKER_AGENT_DEFAULT_MODEL` fija el modelo usado cuando no se da ninguno {{docs-agent User settings}}. En la máquina de la captura, sin credencial y con DMR inalcanzable, el doctor imprimió `auto -> dmr/ai/qwen3:latest` y un problema ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/probes/docker-agent-doctor.txt)).
 
 ## El endpoint de DMR
 
@@ -72,7 +72,9 @@ El runner no necesita API key, y la API no está autenticada ([el conflicto C84]
 
 ## El gateway de modelos
 
-`--models-gateway` y `DOCKER_AGENT_MODELS_GATEWAY` enrutan tráfico de modelo por una sola dirección, y `bypass_models_gateway: true` o un `base_url` personalizado envía un modelo directamente a su provider {{docs-agent Model Configuration}}. `docker agent models` pregunta primero `/v1/models` al gateway y usa los providers con credenciales cuando el gateway no responde nada utilizable {{docs-agent features/cli}}. El gateway de Docker necesita un token de Docker. Desktop reparte uno que dura 15 minutos. Cuando Desktop no tiene ninguno, docker-agent intercambia el access token de `docker login` por uno nuevo por HTTPS {{docs-agent Secrets}}. El intercambio se cachea bajo el directorio de caché, `DOCKER_AGENT_NO_TOKEN_EXCHANGE=1` lo apaga, y `docker agent debug auth` muestra el token en uso.
+`--models-gateway` y `DOCKER_AGENT_MODELS_GATEWAY` enrutan el tráfico de modelo a una dirección. `bypass_models_gateway: true` o un `base_url` personalizado lo envía directo al provider {{docs-agent Model Configuration}}. `docker agent models` pregunta primero `/v1/models` al gateway y usa los providers con credenciales cuando el gateway no responde nada utilizable {{docs-agent features/cli}}. El gateway de Docker necesita un token de Docker. Desktop reparte uno que dura 15 minutos. Cuando Desktop no tiene ninguno, docker-agent intercambia el access token de `docker login` por uno nuevo por HTTPS {{docs-agent Secrets}}.
+
+El intercambio se cachea bajo el directorio de caché, `DOCKER_AGENT_NO_TOKEN_EXCHANGE=1` lo apaga, y `docker agent debug auth` muestra el token en uso.
 
 ## Claves que afinan un modelo
 

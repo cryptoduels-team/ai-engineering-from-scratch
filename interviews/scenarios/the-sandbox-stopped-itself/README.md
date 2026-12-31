@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: sbx v0.47.0
   model: none; shell commands inside the sandbox
-  hardware: one Mac with the microVM runtime
+  hardware: un Mac con el runtime de microVM
 source:
   - manuals/docker-sandboxes-101/capture/out/04-auto-stop.txt
   - manuals/docker-sandboxes-101/capture/out/04-prune.txt
@@ -29,7 +29,7 @@ source:
 
 Un developer abre un shell sandbox en un repositorio, arranca una instalación larga de dependencias, y cierra el terminal para ir a una reunión. Una hora después `sbx ls` muestra el sandbox con el status `stopped`. La instalación no terminó, y no se imprimió ningún error en ningún lado donde el developer miró. Concluyen que el daemon crashed o que alguien removió el sandbox, y quieren recrearlo desde cero.
 
-Tienes los dos listados, las líneas del log del daemon para ese sandbox, y la salida de un stop explícito y un prune de otro día.
+Tienes los dos listados, las líneas del registro del daemon para ese sandbox, y la salida de un stop explícito y un prune de otro día.
 
 ## Evidencia
 
@@ -40,7 +40,7 @@ Tienes los dos listados, las líneas del log del daemon para ese sandbox, y la s
 ## Preguntas
 
 1. ¿El sandbox crashed, fue removido, o se paró? ¿Qué listado lo zanja?
-2. ¿Qué dicen las dos líneas del log del daemon, y en qué nivel?
+2. ¿Qué dicen las dos líneas del registro del daemon, y en qué nivel?
 3. ¿Qué sobrevive a un stop, y qué no?
 4. ¿Cómo vuelves a entrar a este sandbox, y qué habría hecho prune?
 5. ¿Cómo mantienes un job corriendo después de que te desconectas?
@@ -48,7 +48,7 @@ Tienes los dos listados, las líneas del log del daemon para ese sandbox, y la s
 ## Recorrido
 
 1. **Lee el status.** El primer listado muestra `running` y el segundo `stopped`. Un sandbox removido no está listado. Un daemon crashed no podría responder `sbx ls`. El sandbox se paró.
-2. **Lee el log del daemon.** Ambas líneas son `INFO`, no errores. La primera dice que el grace period de auto-stop expiró y el runtime se está parando. La segunda dice que el runtime fue auto-stopped después de que la última sesión se desconectó. El trigger fue el terminal cerrado: era la última sesión. Cada línea lleva la versión del daemon, así que sabes qué release lo hizo.
+2. **Lee el registro del daemon.** Ambas líneas son `INFO`, no errores. La primera dice que el grace period de auto-stop expiró y el runtime se está parando. La segunda dice que el runtime fue auto-stopped después de que la última sesión se desconectó. El trigger fue el terminal cerrado: era la última sesión. Cada línea lleva la versión del daemon, así que sabes qué release lo hizo.
 3. **Sabe lo que un stop mantiene.** El stop explícito imprime `state preserved` y el comando de restart. El manual lista lo que persiste a través de un stop y un restart: paquetes instalados, imágenes Docker, cambios de configuración, historial de comandos, y archivos del workspace no en un mount. Un proceso en corrida no está en esa lista, así que la instalación murió con el microVM.
 4. **Vuelve del modo correcto.** `sbx run --name m101-demo` readjunta y arranca el sandbox parado. `sbx prune` lo habría borrado: en el capture removió ambos sandboxes parados y dejó una lista vacía, y `rm` y `prune` también borran los secrets scoped al sandbox.
 5. **Mantenlo corriendo a propósito.** `sbx run -d` contra un sandbox existente lo mantiene corriendo después de que las sesiones se desconectan, hasta que lo pares o remuevas. Un kit puede declarar la capability `long-running@1` para el mismo efecto. El ledger del manual marca el auto-stop como observado y no documentado, así que espera que ninguna página te avise.
@@ -65,7 +65,7 @@ El daemon paró el sandbox a propósito después de que se cerró la última ses
 
 ## Generaliza
 
-Cuando algo que arrancaste se fue, pregunta si se paró, falló, o fue borrado, y lee el log del componente que es dueño de su lifecycle antes de reconstruir nada. Una plataforma que para trabajo idle por su propia cuenta lo hará de nuevo. Encuentra la flag o la capability que marca trabajo como long-running y úsala a propósito.
+Cuando algo que arrancaste se fue, pregunta si se paró, falló, o fue borrado, y lee el registro del componente que es dueño de su lifecycle antes de reconstruir nada. Una plataforma que para trabajo idle por su propia cuenta lo hará de nuevo. Encuentra la opción o la capability que marca trabajo como long-running y úsala a propósito.
 
 ## Enseñado en
 

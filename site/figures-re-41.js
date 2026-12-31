@@ -112,11 +112,11 @@
         rows.push({ head: true, label: a.f });
         lastFunction = a.f;
       }
-      var where = a.r === 'param0' ? '+' + a.o : a.r.replace('param0->', 'via +').replace('0x', '') + ' +' + a.o;
+      var where = a.r === 'param0' ? '+' + a.o : a.r.replace('param0->', 'vía +').replace('0x', '') + ' +' + a.o;
       rows.push({ label: hex(a.a) + '  ' + a.t, sub: where + '  w' + a.w + ' ' + a.k, kind: a.k, pointee: a.r !== 'param0' });
     }
     if (step.callSites && step.callSites.length) {
-      rows.push({ head: true, label: 'main call sites' });
+      rows.push({ head: true, label: 'sitios de llamada de main' });
       for (i = 0; i < step.callSites.length; i++) {
         var c = step.callSites[i];
         rows.push({ label: hex(c.a) + '  callq ' + c.c, sub: 'rdi = ' + c.arg.replace('frame(rbp-0x70)', 'rows').replace(/^rows0x/, 'rows+0x'), kind: 'call', pointee: false });
@@ -126,9 +126,9 @@
   }
 
   function drawLeft(svg, rows, height) {
-    svg.appendChild(text(LEFT_X, 14, 'accesses in the listing', MUTE, 'start', 10.5));
+    svg.appendChild(text(LEFT_X, 14, 'accesos en el listado', MUTE, 'start', 10.5));
     if (!rows.length) {
-      svg.appendChild(text(LEFT_X, TOP + 12, 'nothing added yet, press add', MUTE));
+      svg.appendChild(text(LEFT_X, TOP + 12, 'aún no se añade nada, presiona añadir', MUTE));
       return;
     }
     var y = TOP;
@@ -165,7 +165,7 @@
   }
 
   function drawMiddle(svg, view, truthSize) {
-    svg.appendChild(text(MID_X, 14, 'inferred layout', MUTE, 'start', 10.5));
+    svg.appendChild(text(MID_X, 14, 'diseño inferido', MUTE, 'start', 10.5));
     var blocks = [];
     var i;
     var fields = view ? view.fields : [];
@@ -185,10 +185,10 @@
     }
     var footY = TOP + truthSize * BYTE + 16;
     if (!view) {
-      svg.appendChild(text(MID_X, footY, 'no fields yet', MUTE, 'start', 9.5));
+      svg.appendChild(text(MID_X, footY, 'aún no hay campos', MUTE, 'start', 9.5));
       return footY;
     }
-    var strideText = view.stride === null ? 'stride unknown' : 'stride ' + view.stride;
+    var strideText = view.stride === null ? 'stride desconocido' : 'stride ' + view.stride;
     var kinds = [];
     var seen = {};
     for (i = 0; i < view.strideEvidence.length; i++) {
@@ -210,12 +210,12 @@
     if (line) kindLines.push(line);
     for (i = 0; i < kindLines.length; i++) svg.appendChild(text(MID_X, footY + 11 + i * 11, kindLines[i], MUTE, 'start', 8.5));
     if (kindLines.length > 1) footY += (kindLines.length - 1) * 11;
-    var sizeText = view.size === null ? 'size unknown, at least ' + view.lowerBound : 'size ' + view.size;
+    var sizeText = view.size === null ? 'tamaño desconocido, al menos ' + view.lowerBound : 'tamaño ' + view.size;
     svg.appendChild(text(MID_X, footY + 24, sizeText, view.size === null ? WARN : INK, 'start', 9.5));
     var beyond = [];
     for (i = 0; i < fields.length; i++) if (fields[i].o >= truthSize) beyond.push('+' + fields[i].o);
     if (beyond.length) {
-      svg.appendChild(text(MID_X, footY + 36, beyond.length + ' fields past byte ' + truthSize + ':', WARN, 'start', 9.5));
+      svg.appendChild(text(MID_X, footY + 36, beyond.length + ' campos más allá del byte ' + truthSize + ':', WARN, 'start', 9.5));
       svg.appendChild(text(MID_X, footY + 47, beyond.join(' '), WARN, 'start', 8.5));
       return footY + 52;
     }
@@ -224,7 +224,7 @@
 
   function drawRight(svg, view) {
     var truth = DATA.truth;
-    svg.appendChild(text(RIGHT_X, 14, 'DWARF truth', MUTE, 'start', 10.5));
+    svg.appendChild(text(RIGHT_X, 14, 'verdad DWARF', MUTE, 'start', 10.5));
     var statuses = {};
     var i;
     if (view) {
@@ -257,16 +257,16 @@
     }
     var footY = TOP + truth.size * BYTE + 16;
     svg.appendChild(text(RIGHT_X, footY, 'DW_AT_byte_size ' + truth.size + ', align ' + truth.align, INK, 'start', 9.5));
-    svg.appendChild(text(RIGHT_X, footY + 11, 'padding bytes ' + truth.padding.length + ': 1-3, 10-15', MUTE, 'start', 8.5));
+    svg.appendChild(text(RIGHT_X, footY + 11, 'bytes de padding ' + truth.padding.length + ': 1-3, 10-15', MUTE, 'start', 8.5));
     if (view) {
-      var sizeLabel = view.sizeStatus === 'match' ? 'size matches' : 'size ' + view.sizeStatus;
+      var sizeLabel = view.sizeStatus === 'match' ? 'el tamaño coincide' : 'tamaño ' + view.sizeStatus;
       svg.appendChild(text(RIGHT_X, footY + 24, sizeLabel, view.sizeStatus === 'match' ? BP : WARN, 'start', 9.5));
     }
   }
 
   function verdictText(state, step, view) {
     var build = state.build;
-    if (!step) return build + ': no evidence yet. Press add to include the next function of the listing.';
+    if (!step) return build + ': aún no hay evidencia. Presiona añadir para incluir la siguiente función del listado.';
     var functions = DATA.order.slice(0, state.step).join(', ');
     var matches = 0;
     var missing = [];
@@ -277,14 +277,14 @@
       else if (view.rows[i].s === 'no-evidence') missing.push(view.rows[i].m);
       else if (view.rows[i].s === 'unexpected') unexpected++;
     }
-    var parts = [build + ', evidence from ' + functions + ': ' + matches + ' of ' + DATA.truth.members.length + ' members match'];
-    if (missing.length) parts.push('no access touches ' + missing.join(', '));
-    if (view.size === null) parts.push('size unknown, the accesses only prove at least ' + view.lowerBound + ' bytes');
-    else if (view.sizeStatus === 'match') parts.push('stride ' + view.stride + ' equals DW_AT_byte_size');
-    else parts.push('size ' + view.size + ' disagrees with DW_AT_byte_size ' + DATA.truth.size);
-    if (unexpected) parts.push(unexpected + ' fields fall past the real struct because the unrolled loop was not folded, the loop step 256 is 8 elements of 32');
-    if (step.callSites && step.callSites.length && build === 'O0') parts.push('main passes one frame object to every function at offsets 0, 0x20, 0x40');
-    if (step.function === 'main' && build !== 'O0') parts.push('main adds nothing, the compiler inlined every call');
+    var parts = [build + ', evidencia de ' + functions + ': ' + matches + ' de ' + DATA.truth.members.length + ' miembros coinciden'];
+    if (missing.length) parts.push('ningún acceso toca ' + missing.join(', '));
+    if (view.size === null) parts.push('tamaño desconocido, los accesos solo prueban al menos ' + view.lowerBound + ' bytes');
+    else if (view.sizeStatus === 'match') parts.push('stride ' + view.stride + ' es igual a DW_AT_byte_size');
+    else parts.push('tamaño ' + view.size + ' discrepa con DW_AT_byte_size ' + DATA.truth.size);
+    if (unexpected) parts.push(unexpected + ' campos caen más allá del struct real porque el bucle desenrollado no se plegó, el paso del bucle 256 son 8 elementos de 32');
+    if (step.callSites && step.callSites.length && build === 'O0') parts.push('main pasa un objeto de frame a cada función en los offsets 0, 0x20, 0x40');
+    if (step.function === 'main' && build !== 'O0') parts.push('main no añade nada, el compilador enlineó cada llamada');
     return parts.join('. ') + '.';
   }
 
@@ -297,10 +297,10 @@
     var current = el('div', { class: 're41__current' });
     var verdict = el('div', { class: 're41__verdict', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     var buildButtons = [];
-    var addButton = el('button', { type: 'button' }, ['add function']);
-    var allButton = el('button', { type: 'button' }, ['all']);
-    var resetButton = el('button', { type: 'button' }, ['reset']);
-    var foldButton = el('button', { type: 'button', 'aria-pressed': 'true' }, ['fold unrolled loops']);
+    var addButton = el('button', { type: 'button' }, ['añadir función']);
+    var allButton = el('button', { type: 'button' }, ['todo']);
+    var resetButton = el('button', { type: 'button' }, ['reiniciar']);
+    var foldButton = el('button', { type: 'button', 'aria-pressed': 'true' }, ['plegar bucles desenrollados']);
 
     function setDisabled(button, disabled) {
       if (disabled) button.setAttribute('disabled', 'disabled'); else button.removeAttribute('disabled');
@@ -312,7 +312,7 @@
       var rows = leftRows(step);
       var i;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Memory accesses, the struct layout inferred from them, and the DWARF layout of account')]));
+      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Accesos de memoria, el diseño del struct inferido de ellos, y el diseño DWARF de account')]));
       svg.appendChild(svgEl('desc', { id: descId }, [document.createTextNode(verdictText(state, step, view))]));
       var leftHeight = TOP;
       for (i = 0; i < rows.length; i++) leftHeight += rows[i].head ? ROW : ROW * 2;
@@ -328,8 +328,8 @@
       foldButton.setAttribute('aria-pressed', state.fold ? 'true' : 'false');
       setDisabled(foldButton, !(step && step.raw));
       current.textContent = step
-        ? 'step ' + state.step + ' of ' + DATA.order.length + ': added ' + step.function + ' from ' + DATA.builds[state.build].object + ', ' + step.accesses.length + ' accesses through the first parameter so far'
-        : 'step 0 of ' + DATA.order.length + ': no function added yet';
+        ? 'paso ' + state.step + ' de ' + DATA.order.length + ': se añadió ' + step.function + ' de ' + DATA.builds[state.build].object + ', ' + step.accesses.length + ' accesos por el primer parámetro hasta ahora'
+        : 'paso 0 de ' + DATA.order.length + ': aún no se añade ninguna función';
       verdict.textContent = verdictText(state, step, view);
       var warn = !step || view.size === null || view.sizeStatus !== 'match';
       if (view) {
@@ -352,19 +352,19 @@
 
     var controls = el('div', { class: 're41__controls' }, [
       el('div', {}, [el('div', { class: 're41__group-label' }, ['build']), buildRow]),
-      el('div', {}, [el('div', { class: 're41__group-label' }, ['evidence']), el('div', { class: 're41__row' }, [addButton, allButton, resetButton, foldButton])])
+      el('div', {}, [el('div', { class: 're41__group-label' }, ['evidencia']), el('div', { class: 're41__row' }, [addButton, allButton, resetButton, foldButton])])
     ]);
 
     host.appendChild(el('div', { class: 'lf re41' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['STRUCT RECOVERY']), el('span', {}, ['account, 32 bytes, three builds'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RECUPERACIÓN DE STRUCT']), el('span', {}, ['account, 32 bytes, tres builds'])]),
       el('div', { class: 'lf-body' }, [
-        el('p', { class: 're41__note' }, ['Pick a build, press reset, then add one function at a time. The left column lists every access through the first parameter. The middle column is the layout the pass infers from those accesses. The right column is the layout DWARF 5 records, with each member colored by how the inferred layout compares to it.']),
+        el('p', { class: 're41__note' }, ['Elige un build, presiona reiniciar, luego añade una función a la vez. La columna izquierda lista cada acceso por el primer parámetro. La columna central es el diseño que el pase infiere de esos accesos. La columna derecha es el diseño que registra DWARF 5, con cada miembro coloreado según cómo se compara el diseño inferido con él.']),
         controls,
         el('div', { class: 're41__scroll' }, [svg]),
         current,
         verdict
       ]),
-      el('div', { class: 'lf-cap' }, ['Blue is an integer field or a member that matches, amber is a floating-point field or a disagreement, black is a pointer. A grey dashed connector is a DWARF member that no access touched. The fold button applies to the -O2 build only, where the vectorised loop reads eight elements per pass: with folding off, the pass reports seven fields past the end of the struct.'])
+      el('div', { class: 'lf-cap' }, ['Azul es un campo entero o un miembro que coincide, ámbar es un campo de punto flotante o una discrepancia, negro es un puntero. Un conector gris discontinuo es un miembro DWARF que ningún acceso tocó. El botón de plegar aplica solo al build -O2, donde el bucle vectorizado lee ocho elementos por pasada: con el plegado apagado, el pase reporta siete campos más allá del fin del struct.'])
     ]));
     render();
   }

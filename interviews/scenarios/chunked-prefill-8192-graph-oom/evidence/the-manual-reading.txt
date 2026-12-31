@@ -1,7 +1,7 @@
 title: cómo lee el manual el arranque fallido
 source: manuals/sglang-101/sections/2-2-the-scheduler-loop-and-schedule-policy.md
-lines: 156-156
+lines: 158-158
 lang: text
 note: Un párrafo. El error real no es la última línea del log.
 ---
-The other direction failed on the L4 at startup. With a chunk of 8,192, the KV pool took the same 24,094 tokens as before. The prefill graph for 8,192 tokens then needed more than the 2.33 GB that remained. The last line of the log is a PyTorch assert that asks for a bug report. The real error is the out-of-memory line above it.
+La otra dirección falló en la L4 al arrancar. Con un chunk de 8,192, el pool KV tomó los mismos 24,094 tokens que antes. El grafo de prefill para 8,192 tokens necesitó entonces más de los 2.33 GB que quedaban. La última línea del log es un assert de PyTorch que pide un reporte de error. El error real es la línea de falta de memoria de arriba.

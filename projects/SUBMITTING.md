@@ -1,34 +1,34 @@
-# Submitting a project
+# Enviar un proyecto
 
-Build an artifact somebody can use after finishing the course. Teach it through four to eight stages, and make the entire reference path runnable offline without API keys. See [AUTHORING.md](AUTHORING.md) for the exact manifest, runner, figure, demonstration, and completion-evidence contracts.
+Construye un artefacto que alguien pueda usar al terminar el curso. Enséñalo mediante cuatro a ocho etapas y haz que toda la ruta de referencia se ejecute sin conexión y sin claves de API. Consulta [AUTHORING.md](AUTHORING.md) para los contratos exactos de manifiesto, ejecutor, figura, demostración y evidencia de finalización.
 
-## Pick a useful outcome
+## Elige un resultado útil
 
-Good projects deliver a report generator, evidence index, skill validator, memory service, workflow tool, protocol server, or evaluation harness. Bound the scope honestly. A fixture backend teaches a desktop protocol; label it clearly rather than describing it as an operating-system integration.
+Los buenos proyectos entregan un generador de informes, un índice de evidencia, un validador de habilidades, un servicio de memoria, una herramienta de flujo de trabajo, un servidor de protocolo o un banco de evaluación. Acota el alcance con honestidad. Un backend de fixtures enseña un protocolo de escritorio; etiquétalo con claridad en lugar de describirlo como una integración con el sistema operativo.
 
-Projects must use original implementations and lessons. Cite official documentation, specifications, and research papers for technical facts. Avoid personal-data scraping, security-control evasion, or a hosted-model call with no substantive engineering exercise.
+Los proyectos deben usar implementaciones y lecciones originales. Cita documentación oficial, especificaciones y papers de investigación para los hechos técnicos. Evita el raspado de datos personales, la elusión de controles de seguridad o una llamada a un modelo alojado sin ejercicio de ingeniería sustantivo.
 
-## Create the project
+## Crea el proyecto
 
 ```bash
 cp -R projects/_template projects/your-project-id
 ```
 
-Use a lowercase, hyphenated ID matching the directory. Set `source` to `community` and retain your name and GitHub handle in `author`. Keep `status` as `draft` while you develop the stages. The catalog preserves authorship and never promotes drafts automatically.
+Usa un ID en minúscula y con guiones que coincida con el directorio. Establece `source` en `community` y conserva tu nombre y tu identificador de GitHub en `author`. Mantén `status` como `draft` mientras desarrollas las etapas. El catálogo preserva la autoría y nunca promueve borradores automáticamente.
 
-The template has one small Python stage to demonstrate the contract. Extend it to four to eight stages and replace the example with your own artifact. Python, TypeScript, Rust, and Go use standard-library runners. Mixed projects declare the real runner for each stage. Include every module and fixture a fresh learner workspace needs.
+La plantilla tiene una pequeña etapa de Python para demostrar el contrato. Amplíala a cuatro u ocho etapas y reemplaza el ejemplo con tu propio artefacto. Python, TypeScript, Rust y Go usan ejecutores de biblioteca estándar. Los proyectos mixtos declaran el ejecutor real de cada etapa. Incluye todos los módulos y fixtures que necesite un espacio de trabajo nuevo del aprendiz.
 
-## Teach and verify each stage
+## Enseña y verifica cada etapa
 
-Explain the useful behavior, the governing invariant, one worked example, exact public function signatures, errors, and a command the learner can copy. Every stage needs five meaningful tests, a failure case, a starter that clearly fails, and an original registered mechanism figure. Tests must load the learner's workspace, never quietly import the checked-in solution.
+Explica el comportamiento útil, el invariante que lo rige, un ejemplo resuelto, las firmas exactas de las funciones públicas, los errores y un comando que el aprendiz pueda copiar. Cada etapa necesita cinco pruebas significativas, un caso de fallo, un starter que falle con claridad y una figura de mecanismo original registrada. Las pruebas deben cargar el espacio de trabajo del aprendiz, nunca importar en silencio la solución incluida en el repositorio.
 
-Later starters add files without overwriting earlier work. The initializer preserves existing files, including learner implementations, unless the learner explicitly passes `--force`. Include a held-out test or dataset, a measured evaluation result, and named end states for loops and budgets.
+Los starters posteriores agregan archivos sin sobrescribir el trabajo anterior. El inicializador conserva los archivos existentes, incluidas las implementaciones del aprendiz, salvo que este pase `--force` de forma explícita. Incluye una prueba o un conjunto de datos reservado, un resultado de evaluación medido y estados finales nombrados para bucles y presupuestos.
 
-## Demonstrate the artifact
+## Demuestra el artefacto
 
-Declare a terminating argv command under `demo`, for example `{"command":["python3","demo.py"],"cwd":"solution"}`. Record real output and commit the GIF or video and its poster under the project's `media/` directory. Declare those relative paths in `demos`. The site bundles lessons and recordings with its build so a preview does not depend on unpublished files on GitHub main.
+Declara un comando argv que termine bajo `demo`, por ejemplo `{"command":["python3","demo.py"],"cwd":"solution"}`. Graba la salida real y confirma el GIF o video junto con su póster en el directorio `media/` del proyecto. Declara esas rutas relativas en `demos`. El sitio agrupa lecciones y grabaciones con su compilación, de modo que una vista previa no dependa de archivos no publicados en main de GitHub.
 
-## Validate and submit
+## Valida y envía
 
 ```bash
 python3 scripts/project_test.py your-project-id --all --solution --strict
@@ -38,6 +38,6 @@ node --test site/test_projects_data.js
 node site/build-projects.js --strict
 ```
 
-The reference solution must pass every stage without skipped tests. The fresh starter must fail with an actionable implementation message. Strict mode rejects missing runtimes, empty suites, skipped tests, missing figures, and absent recordings. Do not commit generated `site/projects-data.js` or `site/project-content/` files.
+La solución de referencia debe aprobar todas las etapas sin pruebas omitidas. El starter nuevo debe fallar con un mensaje de implementación accionable. El modo estricto rechaza runtimes ausentes, suites vacías, pruebas omitidas, figuras ausentes y grabaciones faltantes. No confirmes los archivos generados `site/projects-data.js` ni `site/project-content/`.
 
-Open a feature-branch pull request. A maintainer reviews the original lessons, tests the reference artifact, tries the first stages as a learner, and checks the rendered project on the website. Completion certificates use full learner grading reports; reference-solution results and manual checkboxes do not establish completion.
+Abre una solicitud de extracción desde una rama de funcionalidad. Un mantenedor revisa las lecciones originales, prueba el artefacto de referencia, recorre las primeras etapas como aprendiz y comprueba el proyecto renderizado en el sitio web. Los certificados de finalización usan informes completos de calificación del aprendiz; los resultados de la solución de referencia y las casillas manuales no establecen finalización.

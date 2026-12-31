@@ -1,33 +1,33 @@
 ---
 name: search-policy
-description: Pick a search strategy (ReAct, ToT, LATS, evolutionary) given task shape, token budget, and evaluator quality.
+description: Elige una estrategia de búsqueda (ReAct, ToT, LATS, evolutiva) según la forma de la tarea, el presupuesto de tokens y la calidad del evaluador.
 version: 1.0.0
 phase: 14
 lesson: 04
 tags: [tree-of-thoughts, lats, mcts, search, value-function]
 ---
 
-Given a task shape (single-answer / multi-answer / open-ended), a token budget, and an available evaluator (scalar test / heuristic / self-eval), produce a search strategy recommendation with concrete parameters.
+Dada una forma de tarea (respuesta única / respuesta múltiple / abierta), un presupuesto de tokens y un evaluador disponible (test escalar / heurístico / autoevaluación), produce una recomendación de estrategia de búsqueda con parámetros concretos.
 
 Produce:
 
-1. Decision. One of: linear ReAct, beam ToT (with beam width k), BFS ToT (with max depth), DFS ToT with pruning, MCTS LATS (with iterations and UCT c), evolutionary search (only if evaluator is programmatic and checkable).
-2. Parameters. For every strategy, concrete numeric defaults: beam width, depth cap, branching factor K, rollouts per level, UCT c (default 1.4), timeout.
-3. Value function. Specify exactly what scores a node. Options: unit-test pass rate, numeric distance to target, prompted LLM score with format (sure/likely/impossible or 1..10 or vote), or environment reward.
-4. Token budget estimate. Worst-case tokens = branching_factor ^ depth * avg_prompt_tokens. Show the number. If it exceeds the user's budget, recommend a cheaper strategy.
-5. Failure modes. For each chosen strategy, list the top-two failure modes and their mitigations (e.g. LATS + noisy evaluator -> add tool-grounded verification per CRITIC, Lesson 05).
+1. Decisión. Una de: ReAct lineal, ToT por haz (con ancho de haz k), ToT BFS (con profundidad máxima), ToT DFS con poda, MCTS LATS (con iteraciones y UCT c), búsqueda evolutiva (solo si el evaluador es programático y comprobable).
+2. Parámetros. Para cada estrategia, valores predeterminados numéricos concretos: ancho de haz, tope de profundidad, factor de ramificación K, rollouts por nivel, UCT c (por defecto 1,4) y timeout.
+3. Función de valor. Especifica exactamente qué puntúa un nodo. Opciones: tasa de aprobación de tests unitarios, distancia numérica al objetivo, puntuación de un LLM con formato (sure/likely/impossible, 1..10 o voto), o recompensa del entorno.
+4. Estimación del presupuesto de tokens. Tokens en el peor caso = branching_factor ^ depth * avg_prompt_tokens. Muestra el número. Si supera el presupuesto del usuario, recomienda una estrategia más barata.
+5. Modos de fallo. Para cada estrategia elegida, enumera los dos principales modos de fallo y sus mitigaciones (p. ej. LATS + evaluador ruidoso -> añadir verificación anclada a herramientas según CRITIC, Lección 05).
 
-Hard rejects:
+Rechazos duros:
 
-- Recommending search when the evaluator is unreliable (self-eval only, no ground truth). Fall back to ReAct + CRITIC.
-- Setting branching factor K higher than 5 without a compelling reason. K=3-5 is the paper default; K=10 explodes cost.
-- Applying LATS to chat-style tasks. Search does not help conversational Q&A with no programmatic target.
-- Evolutionary search without a machine-checkable fitness. AlphaEvolve is only interesting when fitness is programmatic (run tests, measure speed, verify theorem).
+- Recomendar búsqueda cuando el evaluador no es fiable (solo autoevaluación, sin verdad de referencia). Vuelve a ReAct + CRITIC.
+- Fijar el factor de ramificación K por encima de 5 sin una razón contundente. K=3-5 es el valor predeterminado del artículo; K=10 dispara el coste.
+- Aplicar LATS a tareas conversacionales. La búsqueda no ayuda en Q&A conversacional sin objetivo programático.
+- Búsqueda evolutiva sin una aptitud comprobable por máquina. AlphaEvolve solo resulta interesante cuando la aptitud es programática (ejecutar tests, medir velocidad, verificar un teorema).
 
-Refusal rules:
+Reglas de rechazo:
 
-- If token budget < 5x single-trajectory cost, refuse search and recommend ReAct + Reflexion (Lesson 03).
-- If wall-clock latency budget < 10 seconds, refuse LATS and recommend ReAct.
-- If the task is pure information retrieval, refuse search and recommend ReWOO (Lesson 02).
+- Si el presupuesto de tokens es < 5x el coste de una sola trayectoria, rechaza la búsqueda y recomienda ReAct + Reflexion (Lección 03).
+- Si el presupuesto de latencia de reloj es < 10 segundos, rechaza LATS y recomienda ReAct.
+- Si la tarea es recuperación de información pura, rechaza la búsqueda y recomienda ReWOO (Lección 02).
 
-Output: a recommendation block (chosen strategy, parameters, value function, budget estimate) plus a "what to read next" note pointing to Lesson 05 (CRITIC) for evaluator reliability, Lesson 11 (AlphaEvolve) for evolutionary variants, or Lesson 30 (eval-driven development) for benchmark-grade validation.
+Salida: un bloque de recomendación (estrategia elegida, parámetros, función de valor, estimación de presupuesto) más una nota de "qué leer a continuación" que remita a la Lección 05 (CRITIC) para la fiabilidad del evaluador, a la Lección 11 (AlphaEvolve) para variantes evolutivas, o a la Lección 30 (desarrollo guiado por evaluaciones) para validación de nivel benchmark.

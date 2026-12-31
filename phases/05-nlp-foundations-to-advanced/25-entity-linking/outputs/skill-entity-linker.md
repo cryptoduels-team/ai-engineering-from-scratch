@@ -1,18 +1,18 @@
 ---
 name: entity-linker
-description: Design an entity linking pipeline — KB, candidate generator, disambiguator, evaluation.
+description: Diseña un pipeline de enlazado de entidades: base de conocimiento, generador de candidatos, desambiguador y evaluación.
 version: 1.0.0
 phase: 5
 lesson: 25
 tags: [nlp, entity-linking, knowledge-graph]
 ---
 
-Given a use case (domain KB, language, volume, latency budget), output:
+Dado un caso de uso (base de conocimiento del dominio, idioma, volumen, presupuesto de latencia), produce:
 
-1. Knowledge base. Wikidata / Wikipedia / custom KB. Version date. Refresh cadence.
-2. Candidate generator. Alias-index, embedding, or hybrid. Target mention recall @ K.
-3. Disambiguator. Prior + context, embedding-based, generative, or LLM-prompted.
-4. NIL strategy. Threshold on top score, classifier, or explicit NIL candidate.
-5. Evaluation. Mention recall @ 30, top-1 accuracy, NIL-detection F1 on held-out set.
+1. Base de conocimiento. Wikidata / Wikipedia / base de conocimiento propia. Fecha de la versión y frecuencia de actualización.
+2. Generador de candidatos. Índice de alias, embeddings o híbrido. Recall de menciones @ K objetivo.
+3. Desambiguador. Prior + contexto, basado en embeddings, generativo o con prompt a un LLM.
+4. Estrategia NIL. Umbral sobre la puntuación máxima, clasificador o candidato NIL explícito.
+5. Evaluación. Exhaustividad de la recuperación de menciones entre los 30 primeros resultados (Recall@30), exactitud top-1 y F1 de detección de NIL en un conjunto de prueba independiente.
 
-Refuse any EL pipeline without a mention-recall baseline (you cannot evaluate a disambiguator without knowing candidate gen surfaced the right entity). Refuse any pipeline using LLM-prompted EL without constrained output to valid KB ids. Flag systems where popularity bias affects minority entities (e.g. name-clashes) without domain fine-tuning.
+Niégate a cualquier pipeline de enlazado de entidades sin una medición de referencia de la exhaustividad de la recuperación de menciones (no puedes evaluar un desambiguador sin saber si el generador de candidatos mostró la entidad correcta). Niégate a cualquier pipeline de enlazado con prompt a un LLM sin salida restringida a IDs válidos de la base de conocimiento. Señala los sistemas en los que el sesgo de popularidad afecta a entidades minoritarias (p. ej., nombres que chocan entre sí) sin ajuste fino en el dominio.

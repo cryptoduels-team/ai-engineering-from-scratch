@@ -1,23 +1,23 @@
-# Agent Workbench Pack
+# Paquete de Agent Workbench
 
-Drop-in workbench for any repo that wants reliable agent work.
+Workbench listo para usar en cualquier repo que quiera trabajo de agente fiable.
 
-## What you get
+## Qué incluye
 
-- `AGENTS.md` short router into the rest of the pack.
-- `docs/` rules, reliability policy, handoff protocol, reviewer rubric.
-- `schemas/` JSON Schemas for state, board, and scope contract.
-- `scripts/` init, feedback runner, verification gate, handoff generator.
-- `bin/install.sh` idempotent installer.
+- `AGENTS.md`: router corto hacia el resto del paquete.
+- `docs/`: reglas, política de fiabilidad, protocolo de handoff y rúbrica del revisor.
+- `schemas/`: JSON Schemas para estado, tablero y contrato de alcance.
+- `scripts/`: inicialización, runner de feedback, puerta de verificación y generador de handoffs.
+- `bin/install.sh`: instalador idempotente.
 
-## Quickstart
+## Inicio rápido
 
-```
+```bash
 bin/install.sh
 $EDITOR task_board.json
 python3 scripts/init_agent.py
 ```
 
-## Versioning
+## Versionado
 
-The `VERSION` file is the contract. Major bumps require a state migration.
+El archivo `VERSION` es el contrato. Las subidas mayores requieren una migración de estado.

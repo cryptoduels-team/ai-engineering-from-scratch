@@ -1,0 +1,78 @@
+{
+  "lesson": "14-prompt-semantic-caching",
+  "title": "Economía del prompt caching y de la caché semántica",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia entre el cache semántico L1 y el cache de prompt/prefijo L2?",
+      "options": [
+        "L2 almacena embeddings; L1 almacena el KV de atención",
+        "L1 está del lado del proveedor y L2 del lado del cliente",
+        "L1 y L2 son lo mismo",
+        "L1 omite por completo el LLM cuando hay coincidencias por similitud de embeddings; L2 reutiliza el KV de atención en el proveedor para prefijos repetidos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué mecanismo de Anthropic marca los bloques como cacheables para el cache de prompts L2?",
+      "options": [
+        "El atributo cache_control explícito en los bloques de la solicitud",
+        "Sufijos en el nombre de archivo en las definiciones de herramientas",
+        "Un umbral implícito de longitud del prompt",
+        "Un endpoint /caches aparte"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo infla la factura el antipatrón de paralelización?",
+      "options": [
+        "Las solicitudes en paralelo evaden el batching",
+        "La paralelización activa un cargo por solicitud de las salvaguardas",
+        "Todas las solicitudes en paralelo comparten automáticamente una entrada de cache",
+        "N solicitudes en paralelo con el mismo prefijo llegan antes de que se complete la primera escritura de cache, así que cada una paga un recargo por escritura y no obtiene ningún descuento"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el antipatrón de contenido dinámico en los prefijos cacheables?",
+      "options": [
+        "Incluir contenido que cambia en cada solicitud (la hora actual al minuto, el ID de la solicitud, el orden aleatorizado de los ejemplos) dentro del prefijo cacheable, lo que aniquila la tasa de aciertos",
+        "Usar un prompt de sistema demasiado corto",
+        "Usar siempre streaming en las respuestas",
+        "Colocar los esquemas de herramientas en el prefijo"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo se pueden combinar batch y entrada en cache durante la noche para reducir el costo?",
+      "options": [
+        "Batch es incompatible con el uso de cache",
+        "Usar cache desactiva la elegibilidad para batch",
+        "Batch solo ahorra el costo de la salida",
+        "Las API de batch ofrecen un 50% de descuento; la entrada en cache suma otro factor de ~10x; combinados, los pipelines nocturnos bajan a ~10% del costo síncrono sin cache"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dice la lección sobre las afirmaciones de \"95% de precisión\" de la cache semántica?",
+      "options": [
+        "95% significa que deberías esperar un 95% de aciertos de cache",
+        "95% es la tasa de aciertos de cache predeterminada de OpenAI",
+        "95% es una tasa de aciertos de referencia documentada por el proveedor",
+        "95% se refiere a la corrección de las coincidencias, no a la tasa de aciertos; las tasas de aciertos reportadas en producción van desde ~10% (chat abierto) hasta ~70% (FAQ estructurado)"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

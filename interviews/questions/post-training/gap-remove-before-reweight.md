@@ -16,7 +16,7 @@ related: [post-training/logprob-gap-at-step-zero]
 updated: 2026-11-03
 ---
 
-Tu run de RL muestra un desacuerdo constante entre el trainer y el rollout engine sobre la probabilidad de cada token sampleado. Un ingeniero quiere activar de inmediato un importance weighting con techo. Otro dice que es un artefacto del kernel y debería ignorarse. Expón cómo decides, y qué probarías primero.
+Tu ejecución de RL muestra un desacuerdo constante entre el trainer y el rollout engine sobre la probabilidad de cada token muestreado. Un ingeniero quiere activar de inmediato un importance weighting con techo. Otro dice que es un artefacto del kernel y debería ignorarse. Expón cómo decides, y qué probarías primero.
 
 ## Respuesta corta
 
@@ -39,11 +39,11 @@ Un método que remueve una causa hace que ambos lados computen lo mismo, y esa p
 
 ### Lo que midió el manual
 
-El sampling replay con una semilla bajó la mediana de la brecha de 0.0153 a 0.0135, un 11.5 por ciento. Ningún paso del run con replay alcanzó el paso más bajo del run simple, y la reward se mantuvo en el mismo rango. La parte del sampler no es ruido: un recorte top-p eleva la log-probabilidad del engine de un token conservado por menos el log de la masa conservada, que con un top-p de 0.9 fue un desplazamiento mediano de cerca de 0.053 en una verificación fuera del framework de entrenamiento. La inferencia determinista no removió nada, porque no es una corrección.
+El sampling replay con una semilla bajó la mediana de la brecha de 0.0153 a 0.0135, un 11.5 por ciento. Ningún paso de la ejecución con replay alcanzó el paso más bajo de la ejecución simple, y la reward se mantuvo en el mismo rango. La parte del sampler no es ruido: un recorte top-p eleva la log-probabilidad del engine de un token conservado por menos el registro de la masa conservada, que con un top-p de 0.9 fue un desplazamiento mediano de cerca de 0.053 en una verificación fuera del framework de entrenamiento. La inferencia determinista no removió nada, porque no es una corrección.
 
 ### El piso del kernel
 
-En un modelo denso en BF16 en ambos lados, la brecha del manual se mantuvo en cerca de 0.015 por token en cada run saludable. Ese es el piso de un setup, no una ley. Una verificación con FP16 en ambos lados recortó la mediana de la brecha unas 7.8 veces, de 0.0073 a 0.00094 en un engine de serving contra un forward pass de referencia, y el peor token cayó de 0.355 a 0.033. FP16 en un solo lado no ayudó. La precisión es una palanca que remueve una causa, y cuesta rango numérico.
+En un modelo denso en BF16 en ambos lados, la brecha del manual se mantuvo en cerca de 0.015 por token en cada ejecución saludable. Ese es el piso de un setup, no una ley. Una verificación con FP16 en ambos lados recortó la mediana de la brecha unas 7.8 veces, de 0.0073 a 0.00094 en un engine de serving contra un forward pass de referencia, y el peor token cayó de 0.355 a 0.033. FP16 en un solo lado no ayudó. La precisión es una palanca que remueve una causa, y cuesta rango numérico.
 
 ### Cuándo re-pesar
 
@@ -51,12 +51,12 @@ El truncated importance sampling pesa cada token por la razón de la probabilida
 
 ### Cómo correr la comparación
 
-Misma semilla, mismos pasos, un cambio por run, y la brecha leída en cada paso. Un método que ayuda muestra una brecha menor en los mismos pasos. Una brecha que crece después de un cambio nombra la causa que añadiste.
+Misma semilla, mismos pasos, un cambio por ejecución, y la brecha leída en cada paso. Un método que ayuda muestra una brecha menor en los mismos pasos. Una brecha que crece después de un cambio nombra la causa que añadiste.
 
 ## Preguntas de seguimiento
 
 - **Nivel 3:** ¿Por qué un reweighting añade varianza? Esperado: los tokens con una razón grande reciben un peso grande, así que unos pocos tokens dominan el update; el techo lo limita, pero no lo remueve.
-- **Nivel 3:** El replay necesita un set de top-k y de top-p. ¿Por qué se necesita el top-k? Esperado: el framework requiere un top-k positivo para el replay, así que un run con solo top-p cambia el sampler sin re-replayar el set conservado.
+- **Nivel 3:** El replay necesita un set de top-k y de top-p. ¿Por qué se necesita el top-k? Esperado: el framework requiere un top-k positivo para el replay, así que una ejecución con solo top-p cambia el sampler sin re-replayar el set conservado.
 - **Nivel 4:** FP16 en el engine y BF16 en el trainer no cerraron la brecha. ¿Por qué? Esperado: el redondeo propio de cada lado fija un piso; la brecha solo se cierra cuando ambos lados redondean igual, así que la precisión debe coincidir en ambos lados.
 - **Nivel 4:** ¿Cuándo es el modo bit-exact la respuesta correcta, y cuándo no está disponible? Esperado: cuando necesitas una brecha de cero y tu modelo y GPU están en su contrato; fija un kernel de atención y operaciones batch-invariantes para modelos densos específicos en una generación de GPU, y rechaza el resto.
 
@@ -64,7 +64,7 @@ Misma semilla, mismos pasos, un cambio por run, y la brecha leída en cada paso.
 
 - "Activa importance sampling primero; es barato." Deja cada causa en su lugar, añade varianza, y oculta un error de setup que la verificación del paso 0 mostraría.
 - "La brecha es un artefacto del kernel, así que nunca importa." La parte del sampler era medible y removable, y una brecha que crece después de un cambio es una causa que añadiste.
-- "La inferencia determinista es un método de corrección." Hace que el engine se repita a sí mismo y deja la brecha donde estaba; los cuatro runs del manual muestran la misma brecha con ella activada y desactivada.
+- "La inferencia determinista es un método de corrección." Hace que el engine se repita a sí mismo y deja la brecha donde estaba; las cuatro ejecuciones del manual muestran la misma brecha con ella activada y desactivada.
 
 ## Enseñado en
 

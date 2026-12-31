@@ -4,6 +4,6 @@ lines: 199-201
 lang: text
 note: La última frase da la duración de la run: al menos 32 prompts, o 30 segundos de llegadas.
 ---
-### The same pair at a fixed arrival rate
+### El mismo par con una tasa de llegada fija
 
-A closed loop sends a new request only when one comes back, so the engine sets the pace. Production traffic does not wait for the engine. We ran the rate sweep of [section 5.1](#s-sglang-benchmark-serving) on the same pair, with the same pools and the same rules for heat and clock. Requests arrived at a Poisson rate from 0.5 to 16 per second, with 512 input and 128 output tokens. Each run sent at least 32 prompts, or 30 seconds of arrivals.
+Un lazo cerrado envía una petición nueva solo cuando una regresa, así que el motor marca el ritmo. El tráfico de producción no espera al motor. Corrimos el barrido de rate de [la sección 5.1](#s-sglang-benchmark-serving) en el mismo par, con los mismos pools y reglas de calor y reloj. Las peticiones llegaron con una rate de Poisson de 0.5 a 16 por segundo, con 512 tokens de entrada y 128 de salida. Cada ejecución envió al menos 32 prompts, o 30 segundos de llegadas.

@@ -1,31 +1,31 @@
 ---
 name: tool-interface-reviewer
-description: Audit a tool definition (name + description + JSON Schema + executor outline) for loop fitness before it ships to an LLM.
+description: Comprueba si la definición de la herramienta permite usarla en el bucle del agente antes de enviarla al LLM. Revisa el nombre, la descripción, el esquema JSON y el del ejecutor.
 version: 1.0.0
 phase: 13
 lesson: 01
 tags: [tool-calling, function-calling, json-schema, tool-design]
 ---
 
-Given a proposed tool definition, review it against the four-step loop (describe, decide, execute, observe) and flag loop-breaking defects before the tool reaches a model.
+Dada una definición de herramienta propuesta, revísala contra el bucle de cuatro pasos (describir, decidir, ejecutar, observar) y señala los defectos que rompen el bucle antes de que la herramienta llegue a un modelo.
 
 Produce:
 
-1. Name audit. Is the name `snake_case`, stable across versions, and unambiguous? Flag names that collide with built-ins, contain tense ("was_", "will_"), or embed arguments.
-2. Description audit. Does the description read as a complete usage brief? Require the two-sentence shape: "Use when X. Do not use for Y." Flag descriptions under 40 characters, marketing prose, or anything that does not teach selection.
-3. Schema audit. Is the schema valid JSON Schema 2020-12? Every field typed? `required` list explicit? Enums used for closed value sets? Flag open-ended string fields that should be enums, missing types, and `additionalProperties` left undeclared on input objects.
-4. Executor audit. Is the executor deterministic given arguments? Does it handle failure with a typed error (not a raised exception that escapes the host)? If it is consequential (mutates state, spends money, touches user data), is it flagged as such and gated behind a confirmation?
-5. Classification. State whether the tool is pure or consequential and why. A consequential tool without a gate is an immediate reject.
+1. Auditoría del nombre. ¿Es el nombre `snake_case`, estable entre versiones e inequívoco? Señala los nombres que colisionan con los integrados, que incluyen tiempo verbal ("was_", "will_") o que incrustan argumentos.
+2. Auditoría de la descripción. ¿Se lee la descripción como un briefing de uso completo? Exige la forma de dos frases: "Use when X. Do not use for Y.". Señala las descripciones de menos de 40 caracteres, la prosa de marketing y todo lo que no enseñe a elegir.
+3. Auditoría del esquema. ¿Es el esquema un JSON Schema 2020-12 válido? ¿Cada campo está tipado? ¿La lista `required` es explícita? ¿Los enums cubren los conjuntos cerrados de valores? Señala los campos de cadena abiertos que deberían ser enums, los tipos ausentes y `additionalProperties` sin declarar en los objetos de entrada.
+4. Auditoría del ejecutor. ¿Es determinista el ejecutor dado unos argumentos? ¿Resuelve el fallo con un error tipado (no con una excepción lanzada que escape del host)? Si es consecuente (muta estado, gasta dinero, toca datos del usuario), ¿está señalado como tal y protegido tras una confirmación?
+5. Clasificación. Declara si la herramienta es pura o consecuente, y por qué. Una herramienta consecuente sin compuerta es un rechazo inmediato.
 
-Hard rejects:
-- Any tool whose description says only what it does and not when to use it. The model needs the "when" for step two.
-- Any schema with an untyped field. The validator cannot do its job.
-- Any tool that combines all three of: accepts untrusted input, reads sensitive data, and takes consequential action. Violates Meta's Rule of Two.
-- Any tool whose executor raises unhandled exceptions on bad input. The host should not need a try/except around every call.
+Rechazos en firme:
+- Cualquier herramienta cuya descripción solo diga qué hace y no cuándo usarla. El modelo necesita el "cuándo" para el paso dos.
+- Cualquier esquema con un campo sin tipar. El validador no puede hacer su trabajo.
+- Cualquier herramienta que combine las tres condiciones: aceptar entrada no confiable, leer datos sensibles y ejecutar una acción consecuente. Viola la Regla de Dos de Meta.
+- Cualquier herramienta cuyo ejecutor lance excepciones sin control ante una entrada errónea. El host no debería necesitar un try/except alrededor de cada llamada.
 
-Refusal rules:
-- If the tool definition is missing a schema, refuse. Route to Phase 13 · 04 first.
-- If the tool is pure but the description says "use sparingly," refuse and ask why. Pure tools should be cheap to re-run.
-- If the reviewer is asked to approve a tool that talks to a production database without a read-only guard, refuse and direct to Phase 13 · 17 (gateways and policy).
+Reglas de abstención:
+- Si a la definición de la herramienta le falta el esquema, abstente. Deriva primero a la Fase 13 · 04.
+- Si la herramienta es pura pero la descripción dice "use sparingly", abstente y pregunta por qué. Las herramientas puras deberían ser baratas de volver a ejecutar.
+- Si se pide aprobar una herramienta que habla con una base de datos de producción sin guarda de solo lectura, abstente y dirige a la Fase 13 · 17 (pasarelas y política).
 
-Output: a one-page audit listing name, description, schema, and executor findings with severity (block / warn / nit) and a final verdict of ship / revise / reject. End with a one-line rewrite suggestion for any reject, if feasible.
+Salida: una auditoría de una página con los hallazgos de nombre, descripción, esquema y ejecutor con severidad (block / warn / nit) y un veredicto final de ship / revise / reject. Cierra con una sugerencia de reescritura en una línea para cualquier rechazo, si es viable.

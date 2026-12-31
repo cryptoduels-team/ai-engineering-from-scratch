@@ -2,10 +2,10 @@
 
 > Gallegos, Rossi, Barrow, Tanjim, Kim, Dernoncourt, Yu, Zhang, Ahmed (Computational Linguistics 2024, arXiv:2309.00770). Revisión fundamental de 2024 que distingue los daños representacionales (estereotipos, borrado) de los daños distributivos (distribución desigual de recursos) y categoriza las métricas de evaluación como basadas en embeddings, basadas en probabilidades o basadas en texto generado. Evidencia empírica 2024-2025: An et al. (PNAS Nexus, marzo de 2025) miden el sesgo interseccional de género x raza en GPT-3.5 Turbo, GPT-4o, Gemini 1.5 Flash, Claude 3.5 Sonnet y Llama 3-70B en la evaluación automatizada de currículums para 20 empleos de nivel inicial. WinoIdentity (COLM 2025, arXiv:2508.07111) introduce una evaluación de equidad basada en incertidumbre para identidades interseccionales. Yu & Ananiadou 2025 identifican neuronas de género en capas MLP; Ahsan & Wallace 2025 usan SAEs para revelar sesgo racial clínico; Zhou et al. 2024 (UniBias) manipulan cabezas de atención para eliminar sesgos. Metacrítica (arXiv:2508.11067): la literatura de 10 años se centra de forma desproporcionada en el sesgo de género binario.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, sonda de sesgo de juguete basada en embeddings)
-**Prerequisites:** Fase 05 (embeddings de palabras), Fase 18 · 01 (seguimiento de instrucciones)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, sonda de sesgo de juguete basada en embeddings)
+**Prerrequisitos:** Fase 05 (embeddings de palabras), Fase 18 · 01 (seguimiento de instrucciones)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

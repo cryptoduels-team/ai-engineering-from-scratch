@@ -1,61 +1,61 @@
 ---
 name: skill-structured-outputs
-description: Decision framework for choosing the right structured output strategy based on provider, reliability, and complexity
+description: Marco de decisión para elegir la estrategia de salida estructurada adecuada según el proveedor, la fiabilidad y la complejidad
 version: 1.0.0
 phase: 11
 lesson: 03
 tags: [structured-output, json, schema, constrained-decoding, pydantic, function-calling]
 ---
 
-# Structured Output Strategy
+# Estrategia de salida estructurada
 
-When building an LLM application that requires structured data, apply this decision framework.
+Cuando construyas una aplicación LLM que requiera datos estructurados, aplica este marco de decisión.
 
-## When to use each approach
+## Cuándo usar cada enfoque
 
-**Prompt-based ("Return JSON"):** Prototyping only. Acceptable for internal tools where occasional parse failures are tolerable. Add a try/except with retry. Never use in production pipelines.
+**Basado en prompt ("Devuelve JSON")**: solo para prototipos. Aceptable en herramientas internas donde unos fallos de parseo ocasionales son tolerables. Añade un try/except con reintento. No lo uses nunca en pipelines de producción.
 
-**JSON mode (API flag):** You need guaranteed valid JSON but the schema is simple or flexible. Works when you validate the shape on the application side. Available: OpenAI, Anthropic (via tool use), Google.
+**Modo JSON (flag de la API)**: necesitas JSON válido garantizado pero el esquema es simple o flexible. Funciona cuando validas la forma en el lado de la aplicación. Disponible en: OpenAI, Anthropic (mediante uso de herramientas), Google.
 
-**Schema mode (constrained decoding):** Production systems where every output must match a specific schema. Zero parse failures. Zero schema violations. Use this by default for any production extraction or classification task. Available: OpenAI structured outputs, Outlines, Guidance.
+**Modo esquema (decodificación restringida)**: sistemas de producción en los que toda salida debe coincidir con un esquema concreto. Cero fallos de parseo. Cero violaciones del esquema. Úsalo por defecto en cualquier tarea de extracción o clasificación en producción. Disponible en: salidas estructuradas de OpenAI, Outlines, Guidance.
 
-**Function calling / tool use:** The model needs to choose which function to call, not just fill parameters. You have multiple schemas and the model selects the appropriate one. Also use when integrating with existing tool/function infrastructure.
+**Llamada a funciones / uso de herramientas**: el modelo necesita elegir qué función llamar, no solo rellenar parámetros. Tienes varios esquemas y el modelo selecciona el adecuado. Úsalo también al integrarte con infraestructura existente de herramientas o funciones.
 
-**Instructor library:** You want Pydantic validation with automatic retry across any provider. Best DX for Python projects. Wraps OpenAI, Anthropic, Google, and open-source models.
+**Biblioteca Instructor**: quieres validación con Pydantic y reintento automático en cualquier proveedor. La mejor experiencia de desarrollo para proyectos en Python. Envuelve OpenAI, Anthropic, Google y modelos de código abierto.
 
-## Provider-specific guidance
+## Guía por proveedor
 
-**OpenAI:** Use `response_format` with `json_schema` type. Constrained decoding is built in. Pydantic models work directly. Most reliable structured output implementation.
+**OpenAI:** usa `response_format` con el tipo `json_schema`. La decodificación restringida viene integrada. Los modelos Pydantic funcionan directamente. La implementación de salida estructurada más fiable.
 
-**Anthropic:** Use tool use for structured output. Define a single tool with the desired schema. The model returns tool call arguments matching the schema. Reliable but requires the tool use API pattern.
+**Anthropic:** usa el uso de herramientas para la salida estructurada. Define una sola herramienta con el esquema deseado. El modelo devuelve argumentos de llamada que coinciden con el esquema. Fiable, pero requiere el patrón de API de uso de herramientas.
 
-**Open-source models (vLLM, Ollama):** Use Outlines or Guidance for constrained decoding. These libraries compile JSON Schemas into finite state machines that mask invalid tokens during generation. Requires running inference locally.
+**Modelos de código abierto (vLLM, Ollama):** usa Outlines o Guidance para la decodificación restringida. Estas bibliotecas compilan los JSON Schema en autómatas finitos que enmascaran los tokens inválidos durante la generación. Requiere ejecutar la inferencia en local.
 
-## Schema design guidelines
+## Pautas de diseño de esquemas
 
-1. Keep schemas flat when possible. Nested objects beyond 2 levels increase extraction errors.
-2. Use enums for categorical fields. Do not rely on the model inventing the right string.
-3. Make ambiguous fields required with explicit null support rather than optional. Forces the model to make a decision.
-4. Add descriptions to schema properties. The model reads these as instructions.
-5. Avoid union types (oneOf/anyOf) unless necessary. They increase decoding complexity.
-6. Set minimum/maximum on numbers. Catches hallucinated extreme values.
-7. Use minItems/maxItems on arrays to prevent empty or unbounded outputs.
+1. Mantén los esquemas planos cuando puedas. Los objetos anidados a más de 2 niveles aumentan los errores de extracción.
+2. Usa enums para los campos categóricos. No confíes en que el modelo invente la cadena correcta.
+3. Haz obligatorios los campos ambiguos con soporte explícito de null en lugar de opcionales. Obliga al modelo a decidir.
+4. Añade descripciones a las propiedades del esquema. El modelo las lee como instrucciones.
+5. Evita los tipos unión (oneOf/anyOf) salvo que hagan falta. Aumentan la complejidad de la decodificación.
+6. Fija mínimo y máximo en los números. Atrapa valores extremos alucinados.
+7. Usa minItems/maxItems en los arrays para evitar salidas vacías o sin límite.
 
-## Common failure patterns and fixes
+## Patrones de fallo frecuentes y sus soluciones
 
-- **Model wraps JSON in markdown fences**: switch from prompt-based to JSON mode or schema mode
-- **Schema-valid but factually wrong**: add an LLM-as-judge validation step after extraction
-- **Inconsistent enum values**: switch to constrained decoding or add post-processing normalization
-- **Missing optional fields**: make them required or add default values in application code
-- **Very slow extraction**: constrained decoding adds 5-15% latency, reduce schema complexity if latency-sensitive
-- **Large arrays with varied items**: chunk the input and extract per-chunk, then merge results
+- **El modelo envuelve el JSON en vallas de markdown**: cambia de basado en prompt a modo JSON o modo esquema
+- **Válido según el esquema pero fácticamente erróneo**: añade un paso de validación con LLM como juez después de la extracción
+- **Valores de enum inconsistentes**: pasa a decodificación restringida o añade normalización posterior
+- **Faltan campos opcionales**: hazlos obligatorios o añade valores por defecto en el código de la aplicación
+- **Extracción muy lenta**: la decodificación restringida añade un 5-15 % de latencia; reduce la complejidad del esquema si la latencia es sensible
+- **Arrays grandes con elementos variados**: trocea la entrada y extrae por trozo, luego combina los resultados
 
-## Reliability ladder
+## Escala de fiabilidad
 
-| Approach | Parse Success | Schema Match | Setup Effort |
+| Enfoque | Éxito de parseo | Coincidencia con el esquema | Esfuerzo de configuración |
 |----------|-------------|-------------|-------------|
-| Prompt-based | ~90% | ~80% | 1 minute |
-| JSON mode | 100% | ~90% | 5 minutes |
-| Schema mode | 100% | ~99% | 15 minutes |
-| Constrained decoding | 100% | 100% | 30 minutes |
-| Instructor + retry | 100% | ~99.5% | 10 minutes |
+| Basado en prompt | ~90% | ~80% | 1 minuto |
+| Modo JSON | 100% | ~90% | 5 minutos |
+| Modo esquema | 100% | ~99% | 15 minutos |
+| Decodificación restringida | 100% | 100% | 30 minutos |
+| Instructor + reintento | 100% | ~99.5% | 10 minutos |

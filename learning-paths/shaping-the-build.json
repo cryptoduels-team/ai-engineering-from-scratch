@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "shaping-the-build",
-  "title": "Product Judgment and Delivery",
-  "summary": "Turn evidence into outcomes, assumptions, testable slices, executable specifications, measurement plans, and owned feedback loops.",
+  "title": "Juicio de producto y entrega",
+  "summary": "Convierte la evidencia en resultados, supuestos, rebanadas comprobables, especificaciones ejecutables, planes de medición y bucles de retroalimentación con dueño.",
   "estimatedMinutes": 550,
   "lessons": [
     {"order": 1, "path": "phases/14-agent-engineering/47-outcomes-before-output", "minutes": 60, "required": true},

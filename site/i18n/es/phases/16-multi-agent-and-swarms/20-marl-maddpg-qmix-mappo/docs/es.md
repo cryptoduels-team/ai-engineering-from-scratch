@@ -2,10 +2,10 @@
 
 > La herencia del aprendizaje por refuerzo en la coordinación multiagente, que sigue guiando a los sistemas de agentes LLM en 2026. **MADDPG** (Lowe et al., NeurIPS 2017, arXiv:1706.02275) introdujo el Entrenamiento Centralizado con Ejecución Descentralizada (CTDE): durante el entrenamiento, cada crítico ve los estados y las acciones de todos los agentes; en tiempo de test solo corren los actores locales. Funciona en escenarios cooperativos, competitivos y mixtos. **QMIX** (Rashid et al., ICML 2018, arXiv:1803.11485) es descomposición de valor con una red de mezcla monótona; los Q por agente se combinan en un Q conjunto, de modo que `argmax` se distribuye limpiamente — dominante en StarCraft Multi-Agent Challenge (SMAC). **MAPPO** (Yu et al., NeurIPS 2022, arXiv:2103.01955) es PPO con una función de valor centralizada; "sorprendentemente efectivo" en particle-world, SMAC, Google Research Football, Hanabi, con un ajuste mínimo. Estos algoritmos sustentan el entrenamiento de políticas para equipos de agentes que deben actuar de forma descentralizada. MAPPO es el **baseline cooperativo por defecto de MARL en 2026**. Esta lección construye cada uno a partir de un pequeño grid-world de juguete y fija las tres ideas en la memoria muscular antes de tocar el entrenamiento de agentes LLM.
 
-**Type:** Aprender
-**Languages:** Python (stdlib, implementaciones pequeñas sin NumPy), TypeScript
-**Prerequisites:** Fase 09 (Aprendizaje por Refuerzo), Fase 16 · 09 (Redes de Enjambre en Paralelo)
-**Time:** ~90 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, implementaciones pequeñas sin NumPy), TypeScript
+**Prerrequisitos:** Fase 09 (Aprendizaje por Refuerzo), Fase 16 · 09 (Redes de Enjambre en Paralelo)
+**Tiempo:** ~90 minutos
 
 ## Problema
 

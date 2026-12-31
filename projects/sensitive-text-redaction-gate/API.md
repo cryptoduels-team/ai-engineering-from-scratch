@@ -1,47 +1,47 @@
-# Public API contract
+# Contrato de API pública
 
-Detect ASCII email patterns, valid IPv4 addresses and explicit literal identifiers. Merge overlapping spans, replace their union without exposing original values in receipts, and export redacted JSONL plus an inspectable HTML ledger.
+Detecta patrones de correo ASCII, direcciones IPv4 válidas e identificadores literales explícitos. Fusiona intervalos solapados, reemplaza su unión sin exponer valores originales en los recibos y exporta JSONL redactado más un registro HTML inspeccionable.
 
-## Detect bounded sensitive spans
+## Detectar intervalos sensibles acotados
 
 ```text
 detect(text, literals=()) -> list[dict]
 ```
 
-Return start/end Python character offsets and kind EMAIL, IPV4 or LITERAL. End is exclusive. Results sort by start, end, kind. Never return matched text. The detector validates dotted addresses with ipaddress rather than accepting every four-number string. Literal matching is case-sensitive and includes overlapping matches.
+Devuelve desplazamientos de caracteres Python start/end y kind EMAIL, IPV4 o LITERAL. El final es exclusivo. Los resultados se ordenan por start, end, kind. Nunca devuelve el texto coincidente. El detector valida las direcciones con puntos usando ipaddress en lugar de aceptar cualquier cadena de cuatro números. La coincidencia literal distingue mayúsculas y incluye coincidencias solapadas.
 
-Invalid text type, text over one million characters, empty literals and more than one hundred literals raise ValueError. More than 10,000 matches in a record also raises ValueError before a partial result is returned. Check the full allowed email-prefix alphabet at the starting boundary so punctuation-only inputs do not trigger repeated scans.
+Un tipo de texto inválido, texto de más de un millón de caracteres, literales vacíos y más de cien literales lanzan ValueError. Más de 10,000 coincidencias en un registro también lanzan ValueError antes de devolver un resultado parcial. Comprueba el alfabeto completo permitido de prefijos de correo en el límite inicial para que las entradas solo de puntuación no disparen escaneos repetidos.
 
-## Merge complete overlap unions
+## Fusionar uniones de solapamiento completas
 
 ```text
 merge_spans(spans, text_length) -> list[dict]
 ```
 
-Validate each span and sort a copy. Intersecting spans become one union with sorted unique kinds. Adjacent spans remain separate. Do not remove a small nested match and accidentally expose the remainder of a larger one.
+Valida cada intervalo y ordena una copia. Los intervalos que se intersecan se convierten en una sola unión con kinds únicos ordenados. Los intervalos adyacentes permanecen separados. No elimines una coincidencia pequeña anidada y expongas por accidente el resto de una mayor.
 
-Reject Boolean offsets, negative starts, empty spans, ends past text_length and unsupported kinds. Never mutate the caller spans.
+Rechaza desplazamientos booleanos, inicios negativos, intervalos vacíos, finales más allá de text_length y kinds no admitidos. Nunca muta los intervalos del llamador.
 
-## Replace spans without leaking source values
+## Reemplazar intervalos sin filtrar valores fuente
 
 ```text
 redact(text, literals=()) -> dict
 ```
 
-Compose detect and merge_spans. Walk left to right, append untouched text and the literal marker [REDACTED], then append the final suffix. Return text, spans and redacted_characters. Each receipt has index, start, end and kinds. Offsets always refer to the original string.
+Compone detect y merge_spans. Recorre de izquierda a derecha, añade el texto intacto y el marcador literal [REDACTED], luego añade el sufijo final. Devuelve text, spans y redacted_characters. Cada recibo tiene index, start, end y kinds. Los desplazamientos siempre se refieren a la cadena original.
 
-Do not hash short private values into public receipts: those hashes can still support dictionary guessing. Do not include source substrings in exceptions or receipts.
+No hashees valores privados cortos en recibos públicos: esos hashes aún pueden permitir adivinar por diccionario. No incluyas subcadenas fuente en excepciones ni recibos.
 
-## Export redacted records and bounded evidence
+## Exportar registros redactados y evidencia acotada
 
 ```text
 process(records, literals=()) -> dict; render_html(report) -> str
 ```
 
-Accept up to ten thousand records with exactly id and text. IDs must match [A-Za-z0-9_-]{1,64} and be unique. Return schema_version=1, records, ledger, totals and scope. The provided CLI writes JSONL and a receipt without raw input text. The HTML escapes redacted content and lets a reviewer expand the offset ledger.
+Acepta hasta diez mil registros con exactamente id y text. Los ID deben coincidir con [A-Za-z0-9_-]{1,64} y ser únicos. Devuelve schema_version=1, records, ledger, totals y scope. La CLI provista escribe JSONL y un recibo sin texto de entrada crudo. El HTML escapa el contenido redactado y permite a quien revisa expandir el registro de desplazamientos.
 
-Reject extra metadata rather than silently copying an unscanned field to output. A non-sensitive ID is a caller obligation; syntax validation cannot prove that an ID is public.
+Rechaza metadatos extra en lugar de copiar silenciosamente un campo no escaneado a la salida. Un ID no sensible es una obligación del llamador; la validación de sintaxis no puede demostrar que un ID es público.
 
-## Boundaries
+## Límites
 
-This is a bounded pattern-based redactor, not a general PII detector or an anonymization guarantee. It recognizes ASCII email syntax, valid dotted IPv4 addresses and case-sensitive literal strings. Names, phone numbers, IPv6, obfuscated addresses and encoded secrets can remain. IDs must be non-sensitive. Review remaining text before sharing it. The HTML contains only redacted text and offset receipts, never the original values or the configured literal dictionary.
+Este es un redactor acotado basado en patrones, no un detector general de PII ni una garantía de anonimización. Reconoce sintaxis de correo ASCII, direcciones IPv4 válidas con puntos y cadenas literales sensibles a mayúsculas. Nombres, números de teléfono, IPv6, direcciones ofuscadas y secretos codificados pueden permanecer. Los ID deben ser no sensibles. Revisa el texto restante antes de compartirlo. El HTML contiene solo texto redactado y recibos de desplazamiento, nunca los valores originales ni el diccionario literal configurado.

@@ -6,7 +6,7 @@ Tu actor llama a un servicio que tú operas, y el servicio debe saber qué actor
 
 Al terminar esta sección puedes escribir la regla de egress que adjunta un actor JWT y listar los claims del token. También puedes decir qué debe comprobar un servicio antes de confiar en uno.
 
-Nuestros runs muestran dos reglas así funcionando. Una es la regla que kagent escribe para cada sesión. La otra es nuestra propia regla, que envió un token a un servicio que devuelve sus headers de petición, para que pudiéramos decodificar el token. Los límites del final vienen de la documentación en v1.0.0, y decimos cuáles de ellos vimos.
+Nuestras ejecuciones muestran dos reglas así funcionando. Una es la regla que kagent escribe para cada sesión. La otra es nuestra propia regla, que envió un token a un servicio que devuelve sus headers de petición. Así pudimos decodificar el token. Los límites del final vienen de la documentación en v1.0.0, y decimos cuáles de ellos vimos.
 
 ## El gateway pregunta, el actor no
 
@@ -33,7 +33,7 @@ Solo el egress gateway tiene permitido llamar a `MintActorJwt`. Un global owner 
 
 ## La regla que escribe kagent
 
-kagent necesita este mecanismo para su propio tráfico. Cada sesión es un actor, y el harness dentro del actor le reporta al controller de kagent. Esta es la primera regla de la política de egress que kagent escribió para una sesión en nuestro run {{run}}.
+kagent necesita este mecanismo para su propio tráfico. Cada sesión es un actor, y el harness dentro del actor le reporta al controller de kagent. Esta es la primera regla de la política de egress que kagent escribió para una sesión en nuestra ejecución {{run}}.
 
 ```listing
 title: una regla de egress con un actor JWT
@@ -58,7 +58,7 @@ rules:
       - 8083
 ```
 
-Léela de abajo hacia arriba. La regla matchea HTTP simple a un host en el puerto 8083. Para una petición que matchee, el gateway reemplaza el header `authorization` con `Bearer ` y un token fresco. El token es para la audiencia `kagent-runtime`, y vive 300 segundos, la vida más corta que acepta la API.
+Léela de abajo hacia arriba. La regla se aplica a las solicitudes HTTP sin cifrar dirigidas a un host en el puerto 8083. En esos casos, la pasarela sustituye la cabecera `authorization` por `Bearer ` seguido de un token nuevo para `kagent-runtime`. El token dura 300 segundos, el mínimo que admite la API.
 
 El log del egress gateway muestra el resultado. El harness llamó al controller, la petición llevaba un header `authorization`, y el controller respondió 200.
 
@@ -75,7 +75,7 @@ Esta regla está en el kind `http`, así que el token cruzó la red del cluster 
 
 ## Qué dice el token
 
-Escribimos una regla como la de kagent para un actor llamado `jw2` en el atespace `lab-v`. La audiencia era `lab-echo`, la vida era de 600 segundos, y el host era un servicio en el cluster que devuelve sus headers de petición. El actor llamó a ese servicio, y decodificamos el token que volvió. El listado muestra el header y los claims, y deja fuera la firma.
+Escribimos una regla como la de kagent para un actor llamado `jw2` en el atespace `lab-v`. La audiencia era `lab-echo` y la vida era de 600 segundos. El host era un servicio del cluster que devuelve sus headers de petición. El actor llamó a ese servicio, y decodificamos el token que volvió. El listado muestra el header y los claims, y deja fuera la firma.
 
 ```listing
 title: el header y los claims de un actor JWT
@@ -121,7 +121,7 @@ claims: {
 
 El header nombraba el algoritmo `ES256`. Su `kid` era igual a la única clave en el key set que publicó el issuer. El código también permite `RS256` {{code}}.
 
-Vimos cuatro cosas más en ese run, una cada una, en el guest de servidor x86:
+Vimos cuatro cosas más en esa ejecución, una cada una, en el guest de servidor x86:
 
 - **El gateway reusa un token.** Dos peticiones seguidas llevaron el mismo token, con el mismo `jti`. Una petición después de un suspend y un resume del actor también lo llevó. Así que `jti` no es un id de petición, y un suspend no termina un token.
 - **El actor debe enviar el header.** El efecto reemplaza un header y no agrega uno. Una petición que el actor envió sin un header `authorization` llegó al servicio sin ninguno. Nuestras otras peticiones enviaron `Bearer placeholder`, y el gateway lo reemplazó.
@@ -130,7 +130,7 @@ Vimos cuatro cosas más en ese run, una cada una, en el guest de servidor x86:
 
 Dos detalles cambian cómo usas el token:
 
-- **`sub` es un nombre.** Un actor que eliminas y creas de nuevo con el mismo nombre recibe el mismo `sub`. Lígate a `actorUID` si la diferencia importa.
+- **`sub` es un nombre.** Un actor que eliminas y creas de nuevo con el mismo nombre recibe el mismo `sub`. Usa `actorUID` si la diferencia importa.
 - **Substrate no agrega ninguna audiencia.** La regla decide `aud`, y la persona que escribe la regla también decide qué host recibe el token.
 
 Crea la política antes de que el actor pida el nombre. En nuestro primer intento, el actor pidió el host antes de que existiera ninguna política. Creamos la política, y 4.5 segundos después el nombre aún no resolvía. En el segundo intento la política vino primero, y el nombre resolvió al instante. [El relay DNS](#s-the-dns-relay) describe otra actualización lenta como esta.
@@ -153,7 +153,7 @@ El issuer por defecto es un nombre de Service, así que solo un verificador dent
 
 ## Límites
 
-La documentación lista estos límites {{docs}}. Vimos el segundo en nuestro run, y no probamos ninguno de los otros:
+La documentación lista estos límites {{docs}}. Vimos el segundo en nuestra ejecución, y no probamos ninguno de los otros:
 
 - **Sin revocación.** Un token es válido hasta `exp`, también después de que elimines el actor. Mantén la vida en 300 segundos salvo que un servicio necesite más.
 - **Es un bearer token.** Un servicio que devuelve sus headers de petición en la respuesta le da el token al actor. Nuestro servicio de headers hizo eso, y vimos el mismo efecto con una credencial inyectada en nuestras pruebas de egress.
@@ -171,7 +171,7 @@ Usa el actor JWT para llamadas de un actor a servicios que tú controlas. Quita 
 - Adjunta un actor JWT con un efecto actorJwt bajo replaceHeaders en una regla de egress.
 - Mantén expirationSeconds en 300 salvo que un servicio necesite un token más largo.
 - Comprueba iss, firma, aud, exp, nbf, y que sub empiece con actor/.
-- Lígate a actorUID en actor.ate.dev cuando un nombre pueda reusarse.
+- Usa actorUID en actor.ate.dev cuando un nombre pueda reusarse.
 - Usa una audiencia por servicio, y rechaza tokens de otras audiencias.
 ```
 

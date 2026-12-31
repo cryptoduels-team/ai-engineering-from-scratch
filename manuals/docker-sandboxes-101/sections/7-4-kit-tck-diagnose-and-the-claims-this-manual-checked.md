@@ -1,8 +1,10 @@
 # kit-tck, sbx diagnose y las afirmaciones que verificó este manual
 
-> Toda afirmación que este manual repite de las páginas de Docker o de la comunidad se contrastó contra una captura o se marcó sin verificar, y esta sección es el libro de actas.
+> Toda afirmación que este manual repite se contrastó contra una captura o se marcó sin verificar, y esta sección es el libro de actas.
 
-Una página de proveedor dice que los valores de credenciales nunca entran a la VM {{docs-sbx Security model}}. Un hilo de Hacker News del 2026-08-10 dice que el proxy vuelve a firmar cada certificado, y un podcast del 2026-09-26 dice que nadie auditó el límite.Quieres saber cuál de esas tres cosas verificó alguien. Al terminar esta sección puedes decir qué afirmaciones verificó este manual, con qué archivo, y cuáles solo reporta.
+Una página de proveedor dice que los valores de credenciales nunca entran a la VM {{docs-sbx Security model}}. Un hilo de Hacker News del 2026-08-10 dice que el proxy vuelve a firmar cada certificado. Un podcast del 2026-09-26 dice que nadie auditó el límite.
+
+¿Cuál de esas tres cosas verificó alguien? Al terminar esta sección puedes decir qué afirmaciones verificó este manual, con qué archivo, y cuáles solo reporta.
 
 ## El libro de actas
 
@@ -30,7 +32,7 @@ Cada fila nombra la afirmación y su fuente, el veredicto y el archivo de captur
 | un host permitido puede sacar datos hacia afuera (HN 2026-08-10, charla 2026-04-07) | disputado | ambos lados se imprimen en [la sección del proxy](#s-sbx-policy-log-and-the-proxy), y ninguna captura lo probó |
 | una API HTTP de microVM, un runtime de Kubernetes, Warp Oz (blog 2026-05-26, blog 2026-08-21, charla 2026-03-31) | sin verificar | ninguna página de Docker los confirma (C105, C106) |
 | existe una auditoría independiente del límite | ninguna encontrada | el podcast del 2026-09-26 dice que no existe, y el corpus no tiene ninguna (T24) |
-| `sbx ls` se cuelga en macOS (#163), el arranque falla en Windows (#350) | sin reproducir | `99-final-state.txt`: `sbx ls` respondió al final del run |
+| `sbx ls` se cuelga en macOS (#163), el arranque falla en Windows (#350) | sin reproducir | `99-final-state.txt`: `sbx ls` respondió al final de la ejecución |
 | una sandbox se detiene sola después de que termina la última sesión (no está en las docs) | observado | `04-auto-stop.txt`: "auto-stop grace period expired, stopping runtime" |
 
 ```figure
@@ -38,7 +40,7 @@ id: fig-7-4
 kind: comparison
 title: confirmado por un archivo, o solo reportado
 claim: Ocho afirmaciones se confirmaron con un archivo grabado, cinco se reportan sin una prueba, y la comunidad disputa una más.
-caption: A la izquierda, cada afirmación confirmada con el archivo de captura que la muestra, coloreada por la capa a la que pertenece. A la derecha, las cajas discontinuas son afirmaciones que este manual reporta sin prueba, y la caja rosa es la afirmación que disputa la comunidad. De los archivos nombrados en cada caja.
+caption: A la izquierda, cada afirmación confirmada con el archivo de captura que la muestra, coloreada por la capa a la que pertenece. A la derecha, las cajas discontinuas son afirmaciones que este manual reporta sin prueba, y la rosa es la que disputa la comunidad. De los archivos nombrados en cada caja.
 ```
 
 ## sbx diagnose, el único autochequeo
@@ -71,7 +73,9 @@ Los 13 chequeos pasaron, y la forma JSON en `02-diagnose.json` trae las mismas f
 
 ## kit-tck, sin correr en esta edición
 
-**kit-tck:** la suite de conformidad de la Sandbox Kit Specification v3, con dos mitades independientes, una para un artefacto de kit publicado y otra para un runtime. La página de conformidad del repositorio de la especificación describe ambas ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/kit-spec-extras.md)). `kit-tck validate <reference>` juzga un artefacto publicado contra las reglas de publicación y de layout OCI, y el frontend de BuildKit corre los mismos chequeos antes de exportar. `kit-tck runtime --adapter <path>` maneja un adapter, un ejecutable con verbos como `capabilities`, `create`, `exec`, `stop`, `start`, `recreate` y `rm`.
+**kit-tck:** la suite de conformidad de la Sandbox Kit Specification v3, con dos mitades: una para un artefacto publicado y otra para un runtime. La página de conformidad del repositorio de la especificación describe ambas ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/kit-spec-extras.md)).
+
+`kit-tck validate <reference>` juzga un artefacto publicado contra las reglas de publicación y layout OCI, y BuildKit corre los mismos chequeos antes de exportar. `kit-tck runtime --adapter <path>` maneja un adapter, un ejecutable con verbos como `capabilities`, `create`, `exec`, `stop`, `start`, `recreate` y `rm`.
 
 La suite juzga lo que el runtime hace a través de esos verbos. Un adapter sale con 2 cuando rechaza una petición por política, y cualquier otro código distinto de cero es un fallo. Un runtime que no pueda brindar una capacidad requerida debe por tanto rechazar el kit.
 
@@ -90,16 +94,18 @@ kit-tck validate docker.io/me/sbx-kit-gh:1.0.0 --format json
 
 Los binarios `kit-tck` publicados se adjuntan a cada GitHub release de la especificación para Linux, macOS y Windows. `kit-tck inspect` lee el descriptor y la receta de un kit sin juzgarlo. La suite coloca tres valores conocidos en el entorno del adapter, `KIT_TCK_HOST_SENTINEL`, `KIT_TCK_BOUND_SECRET` y `KIT_TCK_SKILL_NAME`. Una fuga del entorno del host o de un secreto vinculado se vuelve visible.
 
-Esta edición no la corrió. El kit de captura construyó un artefacto v3 y lo empujó a un registry local (`28-buildx.txt`, `28-manifest.json`), pero ningún paso de `kit-tck` corrió contra él.
+Esta edición no la corrió. El kit de captura construyó un artefacto v3 y lo empujó a un registry local (`28-buildx.txt`, `28-manifest.json`), sin pasar `kit-tck`.
 
 ## El chequeo de regresión del agente
 
-Para los runs de agentes, el chequeo planeado es `docker-agent sessions diff --fail-on-divergence`, que compara las llamadas a herramienta de dos sesiones grabadas, no la prosa del asistente {{help-agent docker-agent sessions diff}}. Se detiene en la primera divergencia. El kit de captura lo corrió sobre sesiones grabadas (`21-sessions-diff.txt`). Dos reproducciones de un run son idénticas a lo largo de cinco turnos, y un run que llamó a `shell` primero diverge en el turno 0 y sale con 1. Una referencia relativa como `-1` necesita `--` antes, o el parser la lee como una flag. [La sección de sesiones](#s-session-db-sessions-diff-and-eval) explica el almacén de sesiones.
+Para las ejecuciones de agentes, el chequeo planeado es `docker-agent sessions diff --fail-on-divergence`, que compara las llamadas a herramienta de dos sesiones grabadas {{help-agent docker-agent sessions diff}}. Se detiene en la primera divergencia. El kit de captura lo corrió sobre sesiones grabadas (`21-sessions-diff.txt`).
+
+Dos reproducciones de una ejecución son idénticas a lo largo de cinco turnos. Una ejecución que llamó a `shell` primero diverge en el turno 0 y sale con 1. Una referencia relativa como `-1` necesita `--` antes, o el parser la lee como una flag. [La sección de sesiones](#s-session-db-sessions-diff-and-eval) explica el almacén de sesiones.
 
 ```takeaways
 - Toma una afirmación como confirmada solo cuando [un run capturado](manuals/docker-sandboxes-101/capture/out) muestra el comportamiento.
 - Corre `sbx diagnose` primero y adjunta `--output github-issue` a cualquier reporte.
-- Corre `kit-tck validate` en un kit que publiques, y lee sus hallazgos por la sección de la especificación que nombran.
+- Corre `kit-tck validate` en un kit que publiques: lee sus hallazgos por sección de la especificación.
 - Conserva dos sesiones grabadas por agente y compáralas con `sessions diff --fail-on-divergence`.
 ```
 

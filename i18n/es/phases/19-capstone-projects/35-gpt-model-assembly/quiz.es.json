@@ -1,0 +1,78 @@
+{
+  "lesson": "35-gpt-model-assembly",
+  "title": "Ensamblaje del modelo GPT",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la configuración de referencia de GPT-2 small que reproduce esta lección?",
+      "options": [
+        "vocab 30000, contexto 512, d_model 512, 6 cabezas, 6 capas",
+        "vocab 50257, contexto 1024, d_model 768, 12 cabezas, 12 capas, cerca de 124 millones de parámetros",
+        "vocab 50000, contexto 4096, d_model 4096, 32 cabezas, 32 capas",
+        "vocab 100000, contexto 2048, d_model 1024, 16 cabezas, 24 capas"
+      ],
+      "correct": 1,
+      "explanation": "GPT-2 small es la configuración de 124M de parámetros; igualarla confirma que el cableado es correcto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué significa el weight tying en el ensamblado del modelo?",
+      "options": [
+        "El embedding de tokens y la cabeza LM comparten exactamente el mismo tensor de parámetros; el optimizador actualiza una sola matriz que sirve tanto para las búsquedas como para la proyección de salida",
+        "Dos tensores distintos con la misma forma que se copian en cada paso",
+        "Un término de sesgo compartido entre capas",
+        "Una restricción sobre las cabezas de atención"
+      ],
+      "correct": 0,
+      "explanation": "Asignar lm_head.weight = tok_embed.weight comparte el almacenamiento; copiarlo no lo hace. Ahorra vocab por d_model parámetros."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo desplaza su ventana de contexto la generación?",
+      "options": [
+        "En cada paso toma los últimos context_length tokens de la secuencia en curso (el prompt más lo generado) y se los entrega al modelo",
+        "La recorta a la mitad del contexto en cada paso",
+        "La rellena con ceros hasta el contexto máximo",
+        "Reinicia desde el prompt en cada paso"
+      ],
+      "correct": 0,
+      "explanation": "La ventana deslizante descarta los tokens más antiguos cuando la secuencia en curso desborda la longitud de contexto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se inicializan la proyección de salida de la atención y la segunda capa lineal del MLP con una std menor que el resto?",
+      "options": [
+        "El dataset lo requiere",
+        "El muestreo top-k necesita pesos más pequeños",
+        "Ambos alimentan directamente una suma residual. Escalar su std por 1 sobre la raíz cuadrada de 2 por num_layers mantiene el flujo residual a escala a lo largo de doce capas",
+        "Ahorra memoria"
+      ],
+      "correct": 2,
+      "explanation": "Sin esa escala, el flujo residual crece con la profundidad y empuja el LayerNorm final a un régimen de valores muy grandes."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace la temperatura durante el muestreo?",
+      "options": [
+        "Selecciona la tasa de aprendizaje del optimizador",
+        "Divide los logits antes del softmax. Si T es menor que 1, agudiza la distribución hacia lo greedy; si T es igual a 1, conserva la distribución natural del modelo; si T es mayor que 1, la aplana",
+        "Escala los embeddings",
+        "Añade dropout a la cabeza"
+      ],
+      "correct": 1,
+      "explanation": "La temperatura es el parámetro más simple; combinada con top-k, controla cuán exploratoria es la generación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace el filtrado top-k antes del muestreo?",
+      "options": [
+        "Elige los k logits más bajos",
+        "Conserva los k logits con los valores más altos, enmascara el resto con infinito negativo y luego aplica softmax sobre los supervivientes, de modo que el muestreo multinomial solo ve los top k tokens",
+        "Elimina todos los logits por debajo de cero",
+        "Limita los logits a k"
+      ],
+      "correct": 1,
+      "explanation": "Top-k trunca la cola larga antes del softmax; top_k=1 es greedy, y un k más grande conserva más diversidad."
+    }
+  ]
+}

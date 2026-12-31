@@ -2,10 +2,10 @@
 
 > Un modelo grande tarda minutos en pasar de frío a estar sirviendo: un modelo de 70B en un nodo recién creado necesita aproximadamente 3-8 minutos antes del primer token. En un mundo verdaderamente serverless, eso no es un calentamiento — es una interrupción del servicio. Las mitigaciones operan en cinco capas: imágenes de nodo pre-sembradas (Bottlerocket en AWS, arquitectura de doble volumen), streaming de modelos (NVIDIA Run:ai Model Streamer, nativo en vLLM), instantáneas de memoria de GPU (checkpoints de Modal, reinicio hasta 10x más rápido), pools calientes (`min_workers=1`), carga por niveles (pipeline NVMe→DRAM→HBM de ServerlessLLM, reducción de latencia de 10-200x), más un sexto patrón adicional: la migración en vivo, que mueve los tokens de entrada (KB) en lugar de la caché KV (GB). Modal publica arranques en frío de 2-4s como mínimo; Baseten, 5-10s por defecto y menos de un segundo con precalentamiento. Esta lección te enseña a medir, presupuestar y apilar las cinco capas.
 
-**Type:** Aprendizaje
-**Languages:** Python, TypeScript (stdlib, simulador de juguete de la ruta de arranque en frío)
-**Prerequisites:** Fase 17 · 02 (Economía de plataformas de inferencia), Fase 17 · 03 (Autoescalado de GPU)
-**Time:** ~60 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, TypeScript (stdlib, simulador de juguete de la ruta de arranque en frío)
+**Prerrequisitos:** Fase 17 · 02 (Economía de plataformas de inferencia), Fase 17 · 03 (Autoescalado de GPU)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

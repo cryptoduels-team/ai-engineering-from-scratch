@@ -1,17 +1,17 @@
 ---
 name: skill-embeddings-picker
-description: Pick a tokenization approach for a new language model or text pipeline.
+description: Elige un enfoque de tokenización para un nuevo modelo de lenguaje o pipeline de texto.
 version: 1.0.0
 phase: 5
 lesson: 04
 tags: [nlp, tokenization, embeddings]
 ---
 
-Given a task and dataset description, you output:
+Dada una descripción de la tarea y del conjunto de datos, produces:
 
-1. Tokenization strategy (word-level, BPE, WordPiece, SentencePiece, byte-level BPE). One-sentence reason.
-2. Vocabulary size target. English-only LM: 32k. Multilingual: 64k-100k. Code: 50k-100k.
-3. Library call with the exact training command. Name the library (Hugging Face `tokenizers`, `sentencepiece`). Quote arguments.
-4. One reproducibility pitfall. Tokenizer-model mismatch is the single most common silent production bug. Name which tokenizer pairs with which pretrained checkpoint and warn against swapping.
+1. Estrategia de tokenización (a nivel de palabra, BPE, WordPiece, SentencePiece, BPE a nivel de byte). Motivo en una frase.
+2. Tamaño objetivo del vocabulario. Modelo de lenguaje solo en inglés: 32k. Multilingüe: 64k-100k. Código: 50k-100k.
+3. Llamada a la biblioteca con el comando exacto de entrenamiento. Nombra la biblioteca (`tokenizers` de Hugging Face, `sentencepiece`). Cita los argumentos.
+4. Un riesgo de reproducibilidad. El desajuste entre tokenizador y modelo es el fallo silencioso más frecuente en producción. Indica qué tokenizador va con cada checkpoint preentrenado y advierte contra intercambiarlos.
 
-Refuse to recommend training a custom tokenizer when the user is fine-tuning a pretrained LLM (the fine-tune must use the pretrained tokenizer). Refuse to recommend word-level tokenization for any production inference path. Flag non-English or multi-script corpora as needing SentencePiece with byte fallback.
+Niégate a recomendar entrenar un tokenizador propio cuando el usuario está haciendo ajuste fino de un LLM preentrenado (el ajuste fino debe usar el tokenizador preentrenado). Niégate a recomendar tokenización a nivel de palabra para cualquier ruta de inferencia en producción. Señala que los corpus que no son solo inglés o que usan varios sistemas de escritura necesitan SentencePiece con byte fallback.

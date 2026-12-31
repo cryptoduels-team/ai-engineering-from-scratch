@@ -1,26 +1,26 @@
-# Retain byte-accurate source spans
+# Conserva los bytes exactos de cada fragmento de origen
 
-**Stage 1 of 4.** Rust. Plan about 2 hours.
+**Etapa 1 de 4.** Rust. Calcula unas 2 horas.
 
-Split UTF-8 source into numbered lines and retain exclusive byte offsets into the original buffer. Strip only the line terminator. A finding must quote the exact slice rather than reconstructing evidence after normalization.
+Divide un origen UTF-8 en líneas numeradas y conserva los desplazamientos exclusivos en bytes dentro del búfer original. Elimina solo el terminador de línea. Un hallazgo debe citar el fragmento exacto en lugar de reconstruir la evidencia después de normalizar.
 
 ```figure
 pj-skill-scanner-1
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn spans(text:&str,max_bytes:usize)->Result<Vec<Span>,Error>
 ```
 
-Primary reference: [Official reference](https://agentskills.io/specification).
+Referencia principal: [Referencia oficial](https://agentskills.io/specification).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+Antes de programar, revisa [Pertenencia y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-Source evidence uses byte offsets. A line containing café occupies more UTF-8 bytes than visible letters, so character indices cannot safely slice a Rust string. Preserve start and end offsets while splitting lines.
+La evidencia de origen usa desplazamientos en bytes. Una línea con café ocupa más bytes UTF-8 que letras visibles, así que los índices de caracteres no pueden cortar con seguridad una cadena de Rust. Conserva los desplazamientos de inicio y fin al dividir las líneas.
 
 ```text
 text="café\n.env"
@@ -28,19 +28,19 @@ first line bytes [0,5)
 second line bytes [6,10)
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Advance the cursor by the original line bytes, including the newline. Strip CRLF only from the displayed quote.
+Avanza el cursor con los bytes originales de la línea, incluido el salto de línea. Elimina CRLF solo de la cita mostrada.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-scanner --init learning-artifacts/skill-scanner
 python3 scripts/project_test.py skill-scanner --stage 1 --path learning-artifacts/skill-scanner
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-How would a wrong offset turn an otherwise correct finding into invalid evidence?
+¿Cómo convertiría un desplazamiento erróneo un hallazgo por lo demás correcto en evidencia inválida?

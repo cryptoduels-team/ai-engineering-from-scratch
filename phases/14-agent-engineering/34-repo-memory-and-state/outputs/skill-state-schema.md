@@ -1,36 +1,36 @@
 ---
 name: state-schema
-description: Generate project-specific JSON Schemas for agent state and task board, a Python StateManager with atomic writes, and a migration scaffold so schema bumps cannot corrupt the workbench.
+description: Genera JSON Schemas específicos del proyecto para el estado del agente y el tablero de tareas, un StateManager en Python con escrituras atómicas y un esqueleto de migración para que las subidas de esquema no corrompan el workbench.
 version: 1.0.0
 phase: 14
 lesson: 34
 tags: [state, schema, json-schema, atomic-writes, migrations]
 ---
 
-Given a repo and the agent product running inside it, produce schema-first state files for the workbench.
+Dados un repo y el producto de agente que corre dentro, produce archivos de estado con esquema primero para el workbench.
 
 Produce:
 
-1. `schemas/agent_state.schema.json` covering required keys, allowed status values, array-vs-null discipline, and a `schema_version` integer.
-2. `schemas/task_board.schema.json` covering task id pattern, allowed owners, allowed statuses, and acceptance arrays.
-3. `tools/state_manager.py` exposing `load`, `commit`, and `update` with temp-and-rename atomic writes.
-4. `tools/migrate_state.py` scaffold for the next schema bump, fail-loud if the file is from an unknown version.
-5. `agent_state.json` and `task_board.json` seeded at `schema_version: 1` and a fresh backlog.
+1. `schemas/agent_state.schema.json` que cubra claves requeridas, valores de estado permitidos, disciplina array-vs-null y un entero `schema_version`.
+2. `schemas/task_board.schema.json` que cubra el patrón de id de tarea, owners permitidos, estados permitidos y arrays de aceptación.
+3. `tools/state_manager.py` que exponga `load`, `commit` y `update` con escrituras atómicas de temporal-y-renombrado.
+4. `tools/migrate_state.py` como esqueleto para la siguiente subida de esquema; falla ruidosamente si el archivo es de una versión desconocida.
+5. `agent_state.json` y `task_board.json` sembrados en `schema_version: 1` y con un backlog nuevo.
 
-Hard rejects:
+Rechazos duros:
 
-- A schema without a `schema_version` field. Migrations are not optional.
-- Allowing `null` where an array is expected. `null` is a write-time bug masquerading as data.
-- A writer that uses plain `open(path, "w")`. Atomic writes only; partial files corrupt the source of truth.
-- Storing tokens, raw chat transcripts, or PII inside state. State is for repo-relevant facts.
+- Un esquema sin campo `schema_version`. Las migraciones no son opcionales.
+- Permitir `null` donde se espera un array. Un `null` es un bug de escritura disfrazado de dato.
+- Un escritor que usa `open(path, "w")` simple. Solo escrituras atómicas; los archivos parciales corrompen la fuente de verdad.
+- Guardar tokens, transcripciones de chat sin procesar o PII dentro del estado. El estado es para hechos relevantes del repo.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the repo has no version control, refuse to ship state files. Atomic writes plus git diff is the durability story.
-- If the project does not have at least one acceptance command to validate the `done` transition, refuse the `status: done` enum value. Adding `done` without an acceptance check is theater.
-- If the project intends to share state across processes without a lock strategy, surface that finding before shipping; atomic rename is necessary but not sufficient.
+- Si el repo no tiene control de versiones, rechaza entregar archivos de estado. La historia de durabilidad es escrituras atómicas más git diff.
+- Si el proyecto no tiene al menos un comando de aceptación para validar la transición a `done`, rechaza el valor de enum `status: done`. Añadir `done` sin un check de aceptación es teatro.
+- Si el proyecto pretende compartir estado entre procesos sin estrategia de bloqueo, expón ese hallazgo antes de entregar; el renombrado atómico es necesario pero no suficiente.
 
-Output structure:
+Estructura de salida:
 
 ```
 <repo>/
@@ -44,8 +44,8 @@ Output structure:
     └── migrate_state.py
 ```
 
-End with "what to read next" pointing to:
+Termina con "qué leer a continuación" remitiendo a:
 
-- Lesson 35 for the initialization script that calls the manager on startup.
-- Lesson 38 for the verification gate that reads state to score completion.
-- Lesson 40 for the handoff generator that consumes the same schema.
+- Lección 35 para el script de inicialización que llama al manager al arrancar.
+- Lección 38 para la puerta de verificación que lee el estado para puntuar la finalización.
+- Lección 40 para el generador de handoffs que consume el mismo esquema.

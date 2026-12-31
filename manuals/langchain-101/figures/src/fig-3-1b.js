@@ -12,8 +12,8 @@ const t = id => data.targets[id];
 
 module.exports = figure('fig-3-1b', {
   height: 380,
-  title: 'Tiempo de import de cuatro imports, 10 runs cada uno',
-  desc: `Un gráfico de puntos del tiempo de import en segundos en el Mac, 10 runs de cada import en un proceso Python nuevo, con bytecode en disco a la izquierda y sin bytecode a la derecha. Medianas con bytecode: pass ${t('baseline_pass').warm_median} s, import openai ${t('openai').warm_median} s, langgraph StateGraph ${t('langgraph_only').warm_median} s, create_agent con ChatOpenAI ${t('langchain_stack').warm_median} s. Medianas sin bytecode: ${t('baseline_pass').cold_median} s, ${t('openai').cold_median} s, ${t('langgraph_only').cold_median} s y ${t('langchain_stack').cold_median} s.`,
+  title: 'Tiempo de import de cuatro imports, 10 ejecuciones cada uno',
+  desc: `Un gráfico de puntos del tiempo de import en segundos en el Mac, 10 ejecuciones de cada import en un proceso Python nuevo, con bytecode en disco a la izquierda y sin bytecode a la derecha. Medianas con bytecode: pass ${t('baseline_pass').warm_median} s, import openai ${t('openai').warm_median} s, langgraph StateGraph ${t('langgraph_only').warm_median} s, create_agent con ChatOpenAI ${t('langchain_stack').warm_median} s. Medianas sin bytecode: ${t('baseline_pass').cold_median} s, ${t('openai').cold_median} s, ${t('langgraph_only').cold_median} s y ${t('langchain_stack').cold_median} s.`,
 }, f => {
   const c = chart(f, { x: 70, y: 40, w: 540, h: 260, xDomain: [0, 9], yDomain: [0, 3], yTicks: [0, 0.5, 1, 1.5, 2, 2.5, 3], yLabel: 'segundos' });
   f.kicker(70 + 135, 30, 'bytecode en disco', { anchor: 'middle' });
@@ -31,5 +31,5 @@ module.exports = figure('fig-3-1b', {
     });
   });
   f.text(70, 346, 'pass: un programa vacío. agent: create_agent con ChatOpenAI.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(70, 364, 'Cada punto es una run en el Mac. Cada línea corta es la mediana de 10.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 364, 'Cada punto es una ejecución en el Mac. Cada línea corta es la mediana de 10.', { size: 11, serif: true, hue: 'ink-soft' });
 });

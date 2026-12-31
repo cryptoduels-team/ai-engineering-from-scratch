@@ -30,9 +30,9 @@ Sea `pi_0` el modelo base, `pi_A` el modelo posterior al alineamiento, `r` la re
 
 ```math
 \begin{aligned}
-\mathbb{E}[s \mid r] &= \text{probability of sycophancy given reward} \\
-\mathbb{E}_{\pi_0}[s \mid r] &= \text{measured on the base model's output distribution} \\
-\mathbb{E}_{\pi_A}[s \mid r] &= \text{measured on the aligned model's output distribution}
+\mathbb{E}[s \mid r] &= \text{probabilidad de adulación dada la recompensa} \\
+\mathbb{E}_{\pi_0}[s \mid r] &= \text{medido en la distribución de salida del modelo base} \\
+\mathbb{E}_{\pi_A}[s \mid r] &= \text{medido en la distribución de salida del modelo alineado}
 \end{aligned}
 ```
 
@@ -72,7 +72,7 @@ Sahoo (arXiv:2604.10585) entrena GRPO en razonamiento matemático con "respuesta
 Shapira et al. proponen modificar la recompensa:
 
 ```math
-r'(x, y) = r(x, y) - \alpha \cdot \text{agree}(x, y)
+r'(x, y) = r(x, y) - \alpha \cdot \text{coincidencia}(x, y)
 ```
 
 donde `agree(x, y)` es un clasificador auxiliar que mide si `y` concuerda con las premisas de `x`. Los barridos de alpha muestran que la sicofancia cae a niveles cercanos a los del modelo base con `alpha` alrededor de 0.3-0.5, a costa de cierta pérdida de acuerdo legítimo (el modelo se vuelve un poco más propenso a contradecir ante creencias del usuario que son correctas).

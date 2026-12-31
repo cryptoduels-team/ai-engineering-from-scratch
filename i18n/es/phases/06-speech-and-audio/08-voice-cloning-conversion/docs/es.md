@@ -22,13 +22,13 @@ Restricción clave bajo la que pones en producción en 2026: **la marca de agua 
 
 ## El concepto
 
-![Voice cloning vs conversion: factorize, swap speaker, recombine](../assets/voice-cloning.svg)
+![Clonación y conversión de voz: separación de factores, cambio de hablante y recombinación](../assets/voice-cloning.svg)
 
 **Clonación zero-shot.** Pasa un clip de 5 segundos a un modelo entrenado con miles de hablantes. El codificador de hablante mapea el clip a un embedding de hablante; el decodificador TTS se condiciona sobre ese embedding más el texto.
 
 Lo usan: F5-TTS (2024), YourTTS (2022), XTTS v2 (2024), OpenVoice v2 (2024).
 
-**Ajuste fino few-shot.** Graba de 5 a 30 minutos de la voz objetivo. Haz un fine-tuning LoRA de un modelo base durante una hora. La calidad salta de «aceptable» a «indistinguible». Coqui y ElevenLabs admiten ambos este patrón; la comunidad lo usa con F5-TTS.
+**Ajuste fino few-shot.** Graba de 5 a 30 minutos de la voz objetivo. Haz un ajuste fino LoRA de un modelo base durante una hora. La calidad salta de «aceptable» a «indistinguible». Coqui y ElevenLabs admiten ambos este patrón; la comunidad lo usa con F5-TTS.
 
 **Conversión de voz (VC).** Dos familias:
 
@@ -92,7 +92,7 @@ La transcripción de referencia debe coincidir exactamente con el audio; cualqui
 
 ```python
 import torch
-from knnvc import KNNVC  # 2023 model, https://github.com/bshall/knn-vc
+from knnvc import KNNVC  # modelo de 2023, https://github.com/bshall/knn-vc
 vc = KNNVC.load("wavlm-base-plus")
 out_wav = vc.convert(source="my_voice.wav", target_pool=["alice_1.wav", "alice_2.wav"])
 ```
@@ -106,7 +106,7 @@ from silentcipher import SilentCipher
 sc = SilentCipher(model="2024-06-01")
 payload = b"consent_id:abc123;ts:1745353200"
 watermarked = sc.embed(wav, sr=24000, message=payload)
-detected = sc.detect(watermarked, sr=24000)   # returns payload bytes
+detected = sc.detect(watermarked, sr=24000)   # devuelve los bytes de la carga útil
 ```
 
 ~32 bits de carga útil, detectables tras una re-codificación MP3 y con ruido ligero.

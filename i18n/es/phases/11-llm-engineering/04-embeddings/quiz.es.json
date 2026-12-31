@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué problema resuelven los embeddings que la búsqueda por palabras clave no puede resolver?",
+      "options": [
+        "Los embeddings usan menos almacenamiento",
+        "Los embeddings capturan el significado semántico y relacionan 'el pago no se procesó' con 'el cargo fue rechazado' aunque no compartan ninguna palabra",
+        "Los embeddings son más rápidos",
+        "Los embeddings funcionan sin conexión"
+      ],
+      "correct": 1,
+      "explanation": "La búsqueda por palabras clave trata las palabras como símbolos independientes. Los embeddings mapean el texto a vectores de alta dimensión donde la similitud semántica = proximidad geométrica. Los textos con el mismo significado se agrupan entre sí, sin importar las palabras elegidas.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué mide la similitud coseno entre dos vectores de embeddings?",
+      "options": [
+        "El ángulo entre los vectores, que indica cuán parecidas son sus direcciones sin importar la magnitud",
+        "La distancia euclidiana",
+        "La suma de sus componentes",
+        "La cantidad de dimensiones coincidentes"
+      ],
+      "correct": 0,
+      "explanation": "La similitud coseno = dot(A,B) / (|A|*|B|). Va de -1 (direcciones opuestas) a 1 (misma dirección). Dos textos con el mismo significado tendrán vectores que apuntan en casi la misma dirección, lo que da una similitud coseno cercana a 1.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es la dimensionalidad típica de los modelos modernos de embeddings de texto?",
+      "options": [
+        "2-10 dimensiones",
+        "768-3072 dimensiones",
+        "50-100 dimensiones",
+        "100,000+ dimensiones"
+      ],
+      "correct": 1,
+      "explanation": "Los modelos de embeddings modernos (OpenAI text-embedding-3, BGE, E5) producen vectores de 768 a 3072 dimensiones. Más dimensiones capturan más matices, pero cuestan más de almacenar y de buscar.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué deberías evaluar la calidad de los embeddings con benchmarks de recuperación en lugar de limitarte a revisar las puntuaciones de similitud?",
+      "options": [
+        "Las puntuaciones de similitud no usan la distancia coseno",
+        "Los benchmarks de recuperación son más rápidos",
+        "Las puntuaciones de similitud siempre están mal",
+        "Los valores absolutos de similitud varían según el modelo; lo que importa es si los documentos relevantes aparecen mejor posicionados que los irrelevantes (precision@k, recall)"
+      ],
+      "correct": 3,
+      "explanation": "Una similitud coseno de 0.85 puede significar 'muy similar' para un modelo y 'algo similar' para otro. Las métricas de recuperación (precision@k, recall) miden lo que realmente importa: ¿se devuelve el documento correcto?",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuándo usarías un modelo de embeddings local/de código abierto en lugar de uno basado en API?",
+      "options": [
+        "Cuando necesitas privacidad de los datos, funcionamiento sin conexión, menor costo a escala o ajuste fino para un dominio específico",
+        "Los modelos de API no admiten el procesamiento por lotes",
+        "Los modelos locales generan embeddings de mayor calidad",
+        "Los modelos locales siempre son mejores"
+      ],
+      "correct": 0,
+      "explanation": "Los embeddings de API (OpenAI, Cohere) son fáciles de usar, pero envían tus datos a servicios externos. Los modelos locales (BGE, E5, Nomic) mantienen los datos privados, eliminan los costos por llamada a escala y se pueden ajustar fino con datos específicos de un dominio.",
+      "stage": "post"
+    }
+  ]
+}

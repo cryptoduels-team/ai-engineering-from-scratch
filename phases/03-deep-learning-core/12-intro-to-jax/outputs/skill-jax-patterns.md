@@ -1,75 +1,75 @@
 ---
 name: skill-jax-patterns
-description: Functional programming patterns in JAX -- when and how to use grad, jit, vmap, and pmap
+description: Patrones de programación funcional en JAX: cuándo y cómo usar grad, jit, vmap y pmap
 version: 1.0.0
 phase: 3
 lesson: 12
 tags: [jax, functional-programming, autodiff, compilation, vectorization]
 ---
 
-# JAX Functional Patterns
+# Patrones funcionales de JAX
 
-JAX transforms pure functions. Every pattern below follows one rule: write a function that takes inputs and returns outputs, with no side effects. Then transform it.
+JAX transforma funciones puras. Cada patrón de abajo sigue una regla: escribe una función que reciba entradas y devuelva salidas, sin efectos secundarios. Después transfórmala.
 
-## The Four Transforms
+## Las cuatro transformaciones
 
-### grad -- Differentiate a function
+### grad -- Deriva una función
 
 ```python
 grads = jax.grad(loss_fn)(params, x, y)
 loss, grads = jax.value_and_grad(loss_fn)(params, x, y)
 ```
 
-Use when: you need gradients for optimization.
-Constraint: the function must return a scalar. For non-scalar outputs, use `jax.jacobian`.
+Úsalo cuando: necesites gradientes para optimizar.
+Restricción: la función debe devolver un escalar. Para salidas no escalares, usa `jax.jacobian`.
 
-### jit -- Compile a function
+### jit -- Compila una función
 
 ```python
 fast_fn = jax.jit(f)
 ```
 
-Use when: the function will be called more than once with same-shaped inputs.
-Constraint: no Python control flow that depends on traced values. Use `jax.lax.cond` for conditionals, `jax.lax.scan` for loops.
+Úsalo cuando: la función se vaya a llamar más de una vez con entradas de la misma forma.
+Restricción: sin flujo de control de Python que dependa de valores trazados. Usa `jax.lax.cond` para condicionales y `jax.lax.scan` para bucles.
 
-### vmap -- Vectorize a function
+### vmap -- Vectoriza una función
 
 ```python
 batch_fn = jax.vmap(f, in_axes=(None, 0))
 ```
 
-Use when: you wrote a function for one example and need it to work on batches.
-`in_axes` specifies which argument axis to batch over. `None` means do not batch (broadcast).
+Úsalo cuando: escribas una función para un ejemplo y necesites que funcione con lotes.
+`in_axes` especifica sobre qué eje del argumento se hace el lote. `None` significa no hacer lote (difundir).
 
-### pmap -- Parallelize across devices
+### pmap -- Paraleliza entre dispositivos
 
 ```python
 parallel_fn = jax.pmap(f, axis_name='devices')
 ```
 
-Use when: you have multiple GPUs/TPUs and want data parallelism.
-Inside the function, `jax.lax.pmean(x, 'devices')` averages across devices.
+Úsalo cuando: tengas varias GPU/TPU y quieras paralelismo de datos.
+Dentro de la función, `jax.lax.pmean(x, 'devices')` promedia entre dispositivos.
 
-## Composition Rules
+## Reglas de composición
 
-Transforms compose. The order matters:
+Las transformaciones se componen. El orden importa:
 
 ```python
 per_example_grads = jax.jit(jax.vmap(jax.grad(loss_fn), in_axes=(None, 0, 0)))
 ```
 
-Reading right to left: take gradient of loss_fn, vectorize over examples, compile the result.
+Leyendo de derecha a izquierda: toma el gradiente de loss_fn, vectoriza sobre los ejemplos, compila el resultado.
 
-Valid compositions:
-- `jit(grad(f))` -- compiled gradient computation
-- `jit(vmap(f))` -- compiled batched computation
-- `vmap(grad(f))` -- per-example gradients
-- `pmap(jit(f))` -- parallel compiled computation
-- `grad(jit(f))` -- gradient of compiled function (same as jit(grad(f)))
+Composiciones válidas:
+- `jit(grad(f))` -- cálculo de gradiente compilado
+- `jit(vmap(f))` -- cálculo por lotes compilado
+- `vmap(grad(f))` -- gradientes por ejemplo
+- `pmap(jit(f))` -- cálculo compilado y paralelo
+- `grad(jit(f))` -- gradiente de la función compilada (igual que jit(grad(f)))
 
-## Parameter Management Pattern
+## Patrón de gestión de parámetros
 
-JAX parameters are pytrees (nested dicts of arrays):
+Los parámetros de JAX son pytrees (diccionarios anidados de arreglos):
 
 ```python
 params = {
@@ -78,19 +78,19 @@ params = {
 }
 ```
 
-Update all parameters at once:
+Actualiza todos los parámetros a la vez:
 ```python
 params = jax.tree.map(lambda p, g: p - lr * g, params, grads)
 ```
 
-Count parameters:
+Cuenta los parámetros:
 ```python
 n_params = sum(p.size for p in jax.tree.leaves(params))
 ```
 
-## PRNG Key Management
+## Gestión de claves PRNG
 
-JAX requires explicit random keys:
+JAX exige claves aleatorias explícitas:
 
 ```python
 key = jax.random.PRNGKey(0)
@@ -98,48 +98,48 @@ key, subkey = jax.random.split(key)
 noise = jax.random.normal(subkey, shape)
 ```
 
-For multiple random operations, split once:
+Para varias operaciones aleatorias, divide una vez:
 ```python
 keys = jax.random.split(key, n)
 ```
 
-Never reuse a key. Always split before using.
+Nunca reutilices una clave. Divide siempre antes de usar.
 
-## Common Mistakes
+## Errores comunes
 
-1. **Mutating arrays inside jit**: JAX arrays are immutable. Use `x.at[i].set(v)` instead of `x[i] = v`.
+1. **Mutar arreglos dentro de jit**: los arreglos de JAX son inmutables. Usa `x.at[i].set(v)` en lugar de `x[i] = v`.
 
-2. **Using Python print inside jit**: `print` runs during tracing, not execution. Use `jax.debug.print("{}", x)`.
+2. **Usar print de Python dentro de jit**: `print` se ejecuta durante el trazado, no durante la ejecución. Usa `jax.debug.print("{}", x)`.
 
-3. **Python if/for inside jit on traced values**: Use `jax.lax.cond`, `jax.lax.switch`, `jax.lax.scan`, `jax.lax.fori_loop`.
+3. **if/for de Python dentro de jit sobre valores trazados**: usa `jax.lax.cond`, `jax.lax.switch`, `jax.lax.scan`, `jax.lax.fori_loop`.
 
-4. **Forgetting `.block_until_ready()`**: JAX uses async dispatch. For benchmarking, call `.block_until_ready()` to wait for actual completion.
+4. **Olvidar `.block_until_ready()`**: JAX usa despacho asíncrono. Para medir, llama a `.block_until_ready()` para esperar a la finalización real.
 
-5. **Reusing PRNG keys**: Two operations with the same key produce the same "random" values. Always split.
+5. **Reutilizar claves PRNG**: dos operaciones con la misma clave producen los mismos valores «aleatorios». Divide siempre.
 
-6. **Global state in jitted functions**: Global variables are captured at trace time. Changes after tracing are invisible. Pass everything as arguments.
+6. **Estado global en funciones jit**: las variables globales se capturan en el momento del trazado. Los cambios posteriores al trazado son invisibles. Pasa todo como argumentos.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. Is the function called more than once? Add `@jax.jit`.
-2. Does it need gradients? Wrap with `jax.grad` or `jax.value_and_grad`.
-3. Does it process one example but you have a batch? Wrap with `jax.vmap`.
-4. Do you have multiple devices? Wrap with `jax.pmap`.
-5. Does it use randomness? Thread PRNG keys through explicitly.
-6. Does it have Python control flow on array values? Replace with `jax.lax` primitives.
+1. ¿La función se llama más de una vez? Añade `@jax.jit`.
+2. ¿Necesita gradientes? Envuélvela con `jax.grad` o `jax.value_and_grad`.
+3. ¿Procesa un ejemplo pero tienes un lote? Envuélvela con `jax.vmap`.
+4. ¿Tienes varios dispositivos? Envuélvela con `jax.pmap`.
+5. ¿Usa aleatoriedad? Pasa las claves PRNG de forma explícita.
+6. ¿Tiene flujo de control de Python sobre valores de arreglo? Sustitúyelo por primitivas `jax.lax`.
 
-## When to Use JAX
+## Cuándo usar JAX
 
-Use JAX when:
-- You need per-example gradients (differential privacy, Fisher information)
-- You are training on TPUs (JAX is the native framework)
-- You need higher-order derivatives (Hessians, Jacobians)
-- You want to compile the entire training step to a single kernel
-- Your team is at Google DeepMind or Anthropic
+Usa JAX cuando:
+- Necesites gradientes por ejemplo (privacidad diferencial, información de Fisher)
+- Entrenes en TPU (JAX es el framework nativo)
+- Necesites derivadas de orden superior (Hessianos, Jacobianos)
+- Quieras compilar todo el paso de entrenamiento en un solo kernel
+- Tu equipo esté en Google DeepMind o Anthropic
 
-Use PyTorch when:
-- You want the largest ecosystem (HuggingFace, torchvision, Lightning)
-- You prioritize debugging ease over raw speed
-- You are deploying to NVIDIA GPUs with TorchServe/Triton
-- You are hiring (more PyTorch developers exist)
-- You want to iterate fast on new architectures
+Usa PyTorch cuando:
+- Quieras el ecosistema más grande (HuggingFace, torchvision, Lightning)
+- Priorices la facilidad de depuración sobre la velocidad bruta
+- Despliegues en GPU NVIDIA con TorchServe/Triton
+- Contrates personal (existen más desarrolladores de PyTorch)
+- Quieras iterar rápido en arquitecturas nuevas

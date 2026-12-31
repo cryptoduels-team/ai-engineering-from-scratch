@@ -297,6 +297,9 @@ def run_checks(submission, layers=None, deadline=None):
         except NotImplementedError:
             result["status"] = "fail"
             result["message"] = "Sin implementar todavía. Reemplaza la línea raise NotImplementedError por tu código."
+        except BaseException as error:
+            result["status"] = "error"
+            result["message"] = user_trace(error)
         result["ms"] = round((time.monotonic() - started) * 1000, 1)
         results.append(result)
     return results

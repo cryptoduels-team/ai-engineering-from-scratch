@@ -1,52 +1,52 @@
 ---
 name: the-reverse-engineering-landscape
-description: Run several disassemblers and decompilers on one object you built, normalise their addresses, and report where they agree and where each one invents or misses code.
+description: Ejecuta varios desensambladores y descompiladores sobre un objeto que compilaste, normaliza sus direcciones e informa dónde coinciden y dónde cada uno inventa o pierde código.
 version: 1.0.0
 phase: 13
 lesson: 37
 tags: [reverse-engineering, tool-comparison, disassembly, control-flow-graph, intermediate-representation, ghidra, radare2, rizin, angr]
 ---
 
-Given a relocatable or linked object that you built yourself, the compiler command that produced it, and two or more analysis tools, produce a comparison that says, for every function, which tools agree on instruction starts, blocks, and edges, and which bytes each tool decodes that the others do not. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dado un objeto reubicable o enlazado que compilaste tú mismo, el comando de compilación que lo produjo y dos o más herramientas de análisis, produce una comparación que diga, para cada función, qué herramientas coinciden en inicios de instrucción, bloques y aristas, y qué bytes decodifica cada herramienta que las demás no. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- The object file and the exact compiler and command that produced it.
-- The symbol table of the object (function names, offsets, sizes) read from the file itself.
-- For each tool: the version string, the exact headless command, and the raw output captured to a file beside the object.
-- The address each tool gave the `.text` section, so every address can be reduced to a section offset.
-- The lesson 37 harness (`code/main.py`) or an equivalent that reads captures and never trusts one tool as the oracle.
+- El archivo de objeto y el compilador y comando exactos que lo produjeron.
+- La tabla de símbolos del objeto (nombres, desplazamientos y tamaños de función) leída del archivo mismo.
+- Para cada herramienta: la cadena de versión, el comando headless exacto y la salida sin procesar capturada en un archivo junto al objeto.
+- La dirección que cada herramienta dio a la sección `.text`, para que toda dirección se reduzca a un desplazamiento de sección.
+- El harness de la lección 37 (`code/main.py`) o un equivalente que lea capturas y nunca confíe en una herramienta como oráculo.
 
-## Procedure
+## Procedimiento
 
-1. Capture first, compare second. Run every tool once in headless mode (`llvm-objdump -d -r`, `r2 -qc`, `rizin -qc`, an angr script, `analyzeHeadless -postScript`), store the output, and record the command and version in a manifest. Never compare live output that you cannot re-read.
-2. Read the function symbols from the ELF symbol table. They are the only shared ground truth. Compute the padding gaps between functions.
-3. Normalise every address to a `.text` offset by subtracting the base each tool reports for the section. Check that one known function lands at the same offset in every tool before you compare anything else.
-4. For each function extent, collect the set of instruction starts per tool. Take the majority set over the graph builders and report, per tool, the starts it adds and the starts it lacks.
-5. Collect block starts and edges per tool as offset pairs. Report counts and whether the sets match. When counts differ, list the edges each tool lacks relative to the union, and read the tool's own notes (switch resolution, computed jump, unresolvable target) before you judge.
-6. Account for bytes. For each tool, record code bytes inside symbols, padding bytes claimed, and symbol bytes left unclaimed. Name the bytes a tool claims that the majority does not as invented code, and the bytes it leaves that the majority decodes as missed code. Bytes inside a symbol that no graph builder decodes are data.
-7. Compare decompiler output on one small function with a known idiom (a division by a constant, a switch). Note which tool folds the idiom and which leaves the lifted arithmetic.
-8. For tools you did not run, say so in the report and describe them from their documentation only.
+1. Captura primero, compara después. Ejecuta cada herramienta una vez en modo headless (`llvm-objdump -d -r`, `r2 -qc`, `rizin -qc`, un script de angr, `analyzeHeadless -postScript`), almacena la salida y registra el comando y la versión en un manifiesto. Nunca compares salida en vivo que no puedas volver a leer.
+2. Lee los símbolos de función de la tabla de símbolos ELF. Son la única verdad de referencia compartida. Calcula los huecos de relleno entre funciones.
+3. Normaliza cada dirección a un desplazamiento de `.text` restando la base que cada herramienta reporta para la sección. Comprueba que una función conocida cae en el mismo desplazamiento en cada herramienta antes de comparar cualquier otra cosa.
+4. Para cada extensión de función, recoge el conjunto de inicios de instrucción por herramienta. Toma el conjunto de mayoría entre los constructores de grafo e informa, por herramienta, los inicios que añade y los que le faltan.
+5. Recoge inicios de bloque y aristas por herramienta como pares de desplazamiento. Informa los conteos y si los conjuntos coinciden. Cuando los conteos difieren, enumera las aristas que a cada herramienta le faltan respecto de la unión, y lee las notas propias de la herramienta (resolución de switch, salto calculado, destino no resoluble) antes de juzgar.
+6. Contabiliza los bytes. Para cada herramienta, registra bytes de código dentro de símbolos, bytes de relleno reclamados y bytes de símbolo sin reclamar. Nombra como código inventado los bytes que una herramienta reclama y la mayoría no, y como código perdido los bytes que deja y la mayoría decodifica. Los bytes dentro de un símbolo que ningún constructor de grafo decodifica son datos.
+7. Compara la salida del descompilador en una función pequeña con un idioma conocido (una división por constante, un switch). Anota qué herramienta pliega el idioma y qué herramienta deja la aritmética elevada.
+8. Para las herramientas que no ejecutaste, dilo en el informe y descríbelas solo a partir de su documentación.
 
-## Output
+## Salida
 
-For the object, report:
+Para el objeto, informa:
 
-- compiler, command, object name, and the manifest of tool versions and commands
-- the base each tool used and the offset check on one function
-- per function: instruction-start agreement, per-tool extra and missing starts, block counts, edge counts, edge sets missing per tool
-- per tool: code bytes inside symbols, padding bytes claimed, symbol bytes unclaimed, invented ranges, missed ranges
-- the data ranges inside symbols that no graph builder decodes
-- the functions a tool invents with no symbol, and the functions it misses
-- decompiler output for one function per tool with the idiom named
-- the list of tools described from documentation only
+- compilador, comando, nombre del objeto y el manifiesto de versiones y comandos de herramientas
+- la base que usó cada herramienta y la comprobación de desplazamiento en una función
+- por función: acuerdo de inicios de instrucción, inicios extra y faltantes por herramienta, conteos de bloque, conteos de arista, conjuntos de aristas faltantes por herramienta
+- por herramienta: bytes de código dentro de símbolos, bytes de relleno reclamados, bytes de símbolo sin reclamar, rangos inventados, rangos perdidos
+- los rangos de datos dentro de símbolos que ningún constructor de grafo decodifica
+- las funciones que una herramienta inventa sin símbolo, y las funciones que pierde
+- salida del descompilador para una función por herramienta con el idioma nombrado
+- la lista de herramientas descritas solo a partir de documentación
 
-## Failure modes
+## Modos de fallo
 
-- Comparing addresses before subtracting each tool's base, which makes every tool look wrong.
-- Treating one tool as the oracle. A linear sweep agrees with itself on data bytes.
-- Reading a block count as a measure of code found. A label split or a padding heuristic changes the count without changing the code.
-- Dropping a tool's own notes (switch resolution, unresolvable jump) from the report, which hides why edge counts differ.
-- Running the tools live inside the tests. Captures with recorded commands and versions are what make a disagreement reproducible.
-- Describing a tool you did not run as if you had run it.
-- Comparing captures made from different objects or different compiler versions.
+- Comparar direcciones antes de restar la base de cada herramienta, lo que hace que toda herramienta parezca incorrecta.
+- Tratar una herramienta como oráculo. Un barrido lineal está de acuerdo consigo mismo en bytes de datos.
+- Leer un conteo de bloques como medida del código encontrado. Un corte de etiqueta o una heurística de relleno cambia el conteo sin cambiar el código.
+- Omitir del informe las notas propias de una herramienta (resolución de switch, salto no resoluble), lo que oculta por qué difieren los conteos de aristas.
+- Ejecutar las herramientas en vivo dentro de las pruebas. Las capturas con comandos y versiones registrados son lo que hace reproducible una discrepancia.
+- Describir una herramienta que no ejecutaste como si la hubieras ejecutado.
+- Comparar capturas hechas de objetos distintos o de versiones de compilador distintas.

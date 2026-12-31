@@ -1,10 +1,17 @@
-# MCPA Blueprint Cheat Sheet
+---
+description: Una referencia de una página para el blueprint del examen MCPA: cinco dominios, sus pesos publicados, sus subcompetencias, los hechos del examen que se mantienen fijos sin importar el dominio que estés estudiando, una lista de distractores de la era legacy y la ruta completa de 34 lecciones.
+---
 
-A one-page reference for the MCPA exam blueprint: five domains, their published weights, their sub-competencies, the exam facts that stay fixed regardless of which domain you are studying, a legacy-era distractor checklist, and the full 34-lesson route.
+# Hoja de referencia del blueprint MCPA
 
-## The five domains and their weights
+Una referencia de una página para el blueprint del examen MCPA: cinco dominios,
+sus pesos publicados, sus subcompetencias, los hechos del examen que se
+mantienen fijos sin importar el dominio que estés estudiando, una lista de
+distractores de la era legacy y la ruta completa de 34 lecciones.
 
-| Domain | Weight | Sub-competencies (as published) |
+## Los cinco dominios y sus pesos
+
+| Dominio | Peso | Subcompetencias (según publicación) |
 |--------|--------|----------------------------------|
 | MCP Fundamentals | 16% | MCP Purpose and Scope; Core MCP Concepts; Interoperability and Value |
 | Architecture and Components | 14% | Schemas and Structured Data; MCP Hosts, Clients and Servers; Model Interaction Flow |
@@ -12,46 +19,67 @@ A one-page reference for the MCPA exam blueprint: five domains, their published 
 | Security and Governance | 24% | Trust Boundaries; Permissions and Consent; Risk and Safety Controls; Auditability and Observability |
 | Use Cases and Ecosystem | 20% | Roles, Responsibilities and Adoption; Operational Use Cases; Ecosystem and Portability |
 
-Weights total 100 percent. Interactions and Execution and Security and Governance together account for half the blueprint; treat them as the two domains that most deserve extra study hours and extra practice questions.
+Los pesos suman 100 por ciento. Interactions and Execution y Security and
+Governance juntos representan la mitad del blueprint; trátalos como los dos
+dominios que más merecen horas de estudio extra y preguntas de práctica extra.
 
-## Turning weight into hours
+## Convertir el peso en horas
 
-For a study-hours budget `H`, a domain weighted `W` percent gets `H * W / 100` hours. Example, for a 40-hour budget:
+Para un presupuesto de horas de estudio `H`, un dominio con peso `W` por ciento
+recibe `H * W / 100` horas. Ejemplo, para un presupuesto de 40 horas:
 
-- MCP Fundamentals (16%): 6.4 hours
-- Architecture and Components (14%): 5.6 hours
-- Interactions and Execution (26%): 10.4 hours
-- Security and Governance (24%): 9.6 hours
-- Use Cases and Ecosystem (20%): 8.0 hours
+- MCP Fundamentals (16%): 6.4 horas
+- Architecture and Components (14%): 5.6 horas
+- Interactions and Execution (26%): 10.4 horas
+- Security and Governance (24%): 9.6 horas
+- Use Cases and Ecosystem (20%): 8.0 horas
 
-Recompute this with your own hour budget using `allocate_study_hours` in `code/main.py`.
+Recalcula esto con tu propio presupuesto de horas usando `allocate_study_hours`
+en `code/main.py`.
 
-## Turning practice scores into a readiness estimate
+## Convertir las puntuaciones de práctica en una estimación de preparación
 
-Weight each domain's practice accuracy by its blueprint share and sum, rather than averaging the five domains evenly. A domain with no attempted questions yet counts as zero in the estimate, which is deliberate: it surfaces a coverage gap instead of hiding it. An unrecognized domain name is rejected rather than silently ignored. Recompute this with your own practice tallies using `estimate_readiness` in `code/main.py`.
+Pondera la precisión de práctica de cada dominio por su proporción en el
+blueprint y suma, en vez de promediar los cinco dominios por igual. Un dominio
+sin preguntas intentadas todavía cuenta como cero en la estimación, y eso es
+deliberado: hace visible un vacío de cobertura en vez de esconderlo. Un nombre de
+dominio no reconocido se rechaza en vez de ignorarse en silencio. Recalcula esto
+con tus propios recuentos de práctica usando `estimate_readiness` en
+`code/main.py`.
 
-## Fixed exam facts
+## Hechos fijos del examen
 
-- Format: online, proctored, multiple choice.
-- Aligned specification: Model Context Protocol 2026-07-28.
-- Fee: 250 USD for the exam alone.
-- Validity: 2 years.
-- Retakes: one retake included.
-- Duration: the certification page states 90 minutes; the Linux Foundation's own launch press release states 120 minutes. This curriculum follows the certification page and flags the conflict; reverify before relying on either number.
-- Item count: not published by either official source.
-- Passing score: not published by either official source.
+- Formato: en línea, con supervisión, de opción múltiple.
+- Especificación alineada: Model Context Protocol 2026-07-28.
+- Tarifa: 250 USD solo por el examen.
+- Validez: 2 años.
+- Reintentos: un reintento incluido.
+- Duración: la página de certificación indica 90 minutos; el comunicado de
+  lanzamiento de la Linux Foundation indica 120 minutos. Este currículo sigue la
+  página de certificación y señala el conflicto; vuelve a verificar antes de
+  apoyarte en cualquiera de las dos cifras.
+- Número de preguntas: no lo publica ninguna de las dos fuentes oficiales.
+- Nota de aprobado: no la publica ninguna de las dos fuentes oficiales.
 
-## Reading a question: catch the legacy-era distractor
+## Leer una pregunta: atrapar el distractor de era legacy
 
-- A setup step, handshake, or version negotiation before the first real request: there is none in 2026-07-28; every request carries its own version and capabilities in `_meta`.
-- A session or a sticky connection that remembers state between calls: there are no sessions; cross-request state travels as an explicit, server-minted handle passed back as an ordinary argument.
-- `-32601` used for an unknown tool: the correct code is `-32602`; `-32601` means the method itself is unknown.
-- A protocol error reported for a schema-invalid argument: that is a tool execution error, a normal result with `isError: true`, never a JSON-RPC error.
-- The full trap table lives in `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 16.
+- Un paso de configuración, un handshake o una negociación de versión antes de
+  la primera petición real: en 2026-07-28 no existe; cada petición lleva su
+  propia versión y capacidades en `_meta`.
+- Una sesión o una conexión persistente que recuerda estado entre llamadas: no
+  hay sesiones; el estado entre peticiones viaja como un handle explícito,
+  emitido por el servidor y devuelto como argumento ordinario.
+- `-32601` usado para una herramienta desconocida: el código correcto es
+  `-32602`; `-32601` significa que el propio método es desconocido.
+- Un error de protocolo informado para un argumento que incumple el esquema: eso
+  es un error de ejecución de herramienta, un resultado normal con
+  `isError: true`, nunca un error JSON-RPC.
+- La tabla completa de trampas vive en
+  `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 16.
 
-## The 34-lesson route
+## La ruta de 34 lecciones
 
-| Lesson | Domain(s) |
+| Lección | Dominio(s) |
 |--------|-----------|
 | 00 mcp-exam-strategy | MCP Fundamentals |
 | 01 reading-the-specification | MCP Fundamentals |
@@ -88,6 +116,9 @@ Weight each domain's practice accuracy by its blueprint share and sum, rather th
 | 32 registry-gateways-and-sdk-tiers | Use Cases and Ecosystem |
 | 33 mcpa-capstone-readiness | All five domains |
 
-Recompute the hours and readiness sections with your own numbers using `allocate_study_hours` and `estimate_readiness` in `code/main.py`; query the route programmatically with `route_for_domain` in the same file.
+Recalcula las secciones de horas y preparación con tus propios números usando
+`allocate_study_hours` y `estimate_readiness` en `code/main.py`; consulta la ruta
+por programa con `route_for_domain` en el mismo archivo.
 
-Source for every fact above, with retrieval date: `certifications/mcpa/research/source-verification-ledger.md` in this repository.
+Fuente de cada hecho anterior, con fecha de consulta:
+`certifications/mcpa/research/source-verification-ledger.md` en este repositorio.

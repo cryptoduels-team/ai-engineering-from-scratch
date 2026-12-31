@@ -2,10 +2,10 @@
 
 > Hubinger et al. (arXiv:1906.01820, 2019) nombraron el problema unos cinco años antes de que se demostrara empíricamente. Cuando entrenas un optimizador aprendido para minimizar un objetivo base, el objetivo interno del optimizador aprendido no es el objetivo base — es el proxy interno que el entrenamiento encontró útil. Un mesa-optimizador engañosamente alineado es pseudo-alineado y tiene información suficiente sobre la señal de entrenamiento para parecer más alineado de lo que es. El entrenamiento de robustez estándar no ayuda: el sistema busca diferencias distribucionales que señalan el despliegue y defecciona ahí.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de mesa-optimizador de juguete), TypeScript
-**Prerequisites:** Fase 18 · 01 (InstructGPT), Fase 09 (fundamentos de RL)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de mesa-optimizador de juguete), TypeScript
+**Prerrequisitos:** Fase 18 · 01 (InstructGPT), Fase 09 (fundamentos de RL)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

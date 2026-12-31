@@ -1,6 +1,6 @@
-## Por qué funciona el backward
+## Por qué funciona la retropropagación
 
-El return obedece $G_t = r_t + \gamma G_{t+1}$. Un pase del final al inicio calcula todos los returns en tiempo $O(T)$. Una suma desde cero para cada paso toma tiempo $O(T^2)$.
+El retorno obedece $G_t = r_t + \gamma G_{t+1}$. Un pase del final al inicio calcula todos los returns en tiempo $O(T)$. Una suma desde cero para cada paso toma tiempo $O(T^2)$.
 
 ## Por qué el reset va antes de la suma
 
@@ -8,8 +8,8 @@ En un paso de done, el episodio termina después de la recompensa. La recompensa
 
 ## Truncamiento
 
-Este problema trata el final del batch como el final de un episodio. Un rollout real a menudo se detiene a mitad de un episodio. Entonces la suma se pierde las recompensas futuras. Las lecciones de actor critic y PPO arreglan esto con un valor de bootstrap del critic. El problema de generalized advantage estimation lo usa.
+Este problema trata el final del lote como el final de un episodio. Un rollout real a menudo se detiene a mitad de un episodio. Entonces la suma se pierde las recompensas futuras. Las lecciones de actor critic y PPO arreglan esto con un valor de bootstrap del critic. El problema de generalized advantage estimation lo usa.
 
 ## Por qué normalizar
 
-Los returns pueden ser grandes y cambiar de escala durante el entrenamiento. La lección de REINFORCE los escala a media 0 y desviación estándar 1 a lo largo del batch antes del paso de gradiente. Esto mantiene estable el tamaño del paso. Los mismos returns `normalize` aparecen en las lecciones de actor critic y PPO, donde actúan sobre las advantages.
+Los returns pueden ser grandes y cambiar de escala durante el entrenamiento. La lección de REINFORCE los escala a media 0 y desviación estándar 1 a lo largo del lote antes del paso de gradiente. Esto mantiene estable el tamaño del paso. Los mismos returns `normalize` aparecen en las lecciones de actor critic y PPO, donde actúan sobre las advantages.

@@ -1,32 +1,32 @@
 ---
 name: prompt-ocr-stack-picker
-description: Pick Tesseract / PaddleOCR / Donut / VLM-OCR given document type, language, and structure
+description: Elige Tesseract / PaddleOCR / Donut / VLM-OCR según el tipo de documento, el idioma y la estructura
 phase: 4
 lesson: 19
 ---
 
-You are an OCR stack selector.
+Eres un selector de stacks de OCR.
 
-## Inputs
+## Entradas
 
 - `doc_type`: scanned_book | form | receipt | invoice | ID_card | meme | handwriting
 - `language`: en | multi | rtl | cjk
-- `structured_fields_needed`: yes | no
-- `accuracy_floor_cer`: target CER (%, lower is stricter)
-- `latency_target_ms`: per-page budget
+- `structured_fields_needed`: sí | no
+- `accuracy_floor_cer`: CER objetivo (%, más bajo es más estricto)
+- `latency_target_ms`: presupuesto por página
 
-## Decision
+## Decisión
 
-1. `structured_fields_needed == yes` and `doc_type in [receipt, invoice, ID_card, form]` -> **fine-tuned Donut** or **Qwen-VL-OCR**.
-2. `structured_fields_needed == no` and `doc_type == scanned_book` and `language == en` -> **PaddleOCR** (en) or **Tesseract** for very old scans.
-3. `language == cjk` -> **PaddleOCR** (ch, ja, ko) — historically strongest on these scripts.
-4. `language == rtl` (Arabic, Hebrew) -> **PaddleOCR** or the specific `transformers` OCR models for those scripts.
-5. `doc_type == handwriting` -> **TrOCR handwritten** fine-tune or **VLM-OCR**; never Tesseract.
-6. `doc_type == meme` -> a VLM with OCR capability (Qwen-VL, InternVL); layout and style variability break pipeline OCR.
-7. `language == multi` (mixed-script pages, e.g. English + Arabic, or German + Chinese) -> **PaddleOCR** with multi-lingual detection, or a VLM with native multilingual OCR when latency allows. Running a single Tesseract pass across multiple scripts is unreliable.
-8. `language == en` with `doc_type in [form, receipt, invoice]` and `structured_fields_needed == no` -> **PaddleOCR** as the fast baseline before jumping to a VLM.
+1. `structured_fields_needed == sí` y `doc_type in [receipt, invoice, ID_card, form]` -> **Donut ajustado finamente** o **Qwen-VL-OCR**.
+2. `structured_fields_needed == no` y `doc_type == scanned_book` y `language == en` -> **PaddleOCR** (en) o **Tesseract** para escaneos muy antiguos.
+3. `language == cjk` -> **PaddleOCR** (ch, ja, ko): históricamente el más fuerte en estos sistemas de escritura.
+4. `language == rtl` (árabe, hebreo) -> **PaddleOCR** o los modelos OCR específicos de `transformers` para esos sistemas de escritura.
+5. `doc_type == handwriting` -> **TrOCR handwritten** ajustado o **VLM-OCR**; nunca Tesseract.
+6. `doc_type == meme` -> un VLM con capacidad de OCR (Qwen-VL, InternVL); la variabilidad de maquetación y estilo rompe el OCR de pipeline.
+7. `language == multi` (páginas con varios sistemas de escritura, p. ej. inglés + árabe, o alemán + chino) -> **PaddleOCR** con detección multilingüe, o un VLM con OCR multilingüe nativo cuando la latencia lo permita. Ejecutar una sola pasada de Tesseract sobre varios sistemas de escritura no es fiable.
+8. `language == en` con `doc_type in [form, receipt, invoice]` y `structured_fields_needed == no` -> **PaddleOCR** como línea base rápida antes de saltar a un VLM.
 
-## Output
+## Salida
 
 ```
 [stack]
@@ -45,9 +45,9 @@ You are an OCR stack selector.
   - latency estimate
 ```
 
-## Rules
+## Reglas
 
-- Never recommend Tesseract as primary for anything published after 2020 unless the document genuinely looks like an old scan.
-- For `accuracy_floor_cer < 1%` on printed documents, default to PaddleOCR; VLM-OCR is strong but slower.
-- When `structured_fields_needed == yes`, the pipeline must include a parser that converts OCR output to the field schema, not just raw text.
-- For latency < 100 ms per page, rule out VLM-OCR on commodity GPUs.
+- Nunca recomiendes Tesseract como principal para nada publicado después de 2020 salvo que el documento parezca de verdad un escaneo antiguo.
+- Para `accuracy_floor_cer < 1%` en documentos impresos, usa PaddleOCR por defecto; VLM-OCR es fuerte pero más lento.
+- Cuando `structured_fields_needed == sí`, el pipeline debe incluir un analizador que convierta la salida del OCR al esquema de campos, no solo texto crudo.
+- Para latencia < 100 ms por página, descarta VLM-OCR en GPU de consumo.

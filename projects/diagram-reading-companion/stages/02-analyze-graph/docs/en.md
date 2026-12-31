@@ -1,61 +1,61 @@
-# Compute branches, cycles and candidate reading order
+# Identifica ramas y ciclos y propone un orden de lectura
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 2 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Keep branches and cycles visible instead of flattening a graph into a misleading list.
+Mantén visibles las ramas y los ciclos, en lugar de aplanar un grafo en una lista engañosa.
 
-## Public contract
+## Contrato público
 
 ```typescript
 analyzeGraph(graph: Graph): Analysis
 ```
 
-Return `{order,branches,cycles,unreachable}`. Visit roots (zero indegree) in node order, depth-first following edge order; then visit remaining nodes. A branch has more than one outgoing target. Cycles are DFS back-edge paths with repeated start at end, not an enumeration of every simple cycle. Unreachable lists nodes not reached from any zero-indegree root.
+Devuelve `{order,branches,cycles,unreachable}`. Visita las raíces (grado de entrada cero) en el orden de los nodos, en profundidad y siguiendo el orden de las aristas; después visita los nodos restantes. Una rama tiene más de un destino saliente. Los ciclos son caminos de arista atrás del DFS con el inicio repetido al final, no una enumeración de todos los ciclos simples. Unreachable enumera los nodos a los que no se llega desde ninguna raíz de grado de entrada cero.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Modifica `main.ts`; la CLI ya viene incluida. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-collect -> check branches to share and clarify. Candidate order is collect,check,share,clarify. Adding clarify -> check creates back-edge cycle [check,clarify,check] while preserving every node.
+collect -> check se ramifica hacia share y clarify. El orden candidato es collect,check,share,clarify. Añadir clarify -> check crea el ciclo de arista atrás [check,clarify,check] y conserva todos los nodos.
 
 ```figure
 pj-diagram-reading-companion-2
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py diagram-reading-companion --init my-diagram-reading-companion
 python3 scripts/project_test.py diagram-reading-companion --stage 2 --path my-diagram-reading-companion --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa recién inicializada falla de forma intencional con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. No modifiques las entradas. Cada etapa incluye entradas reservadas propias; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-A cycle-only component has no root but still belongs in the candidate order. Mark visited nodes before following edges.
+Un componente formado solo por un ciclo no tiene raíz, pero aun así pertenece al orden candidato. Marca los nodos visitados antes de seguir las aristas.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-diagram-reading-companion
 node cli.ts sample.json output
 ```
 
-A navigable HTML diagram walkthrough and a reviewed graph manifest. Open `output/report.html` and inspect the machine-readable companion files.
+Obtendrás un recorrido HTML navegable del diagrama y un manifiesto del grafo revisado. Abre `output/report.html` e inspecciona los archivos asociados legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Offer breadth-first order as an explicitly reviewed alternative.
+Ofrece el orden en anchura como alternativa revisada de forma explícita.
 
-Scope: The graph relationships are explicitly authored; the tool does not infer meaning from SVG geometry or claim image understanding. Supported SVG is a safe, constrained drawing subset. Reading order is a reviewable candidate, not a proof of pedagogy.
+Alcance: Las relaciones del grafo se escriben explícitamente; la herramienta no infiere significado a partir de la geometría del SVG ni afirma comprender imágenes. El SVG admitido es un subconjunto de dibujo seguro y acotado. El orden de lectura es una propuesta revisable, no una prueba de pedagogía.

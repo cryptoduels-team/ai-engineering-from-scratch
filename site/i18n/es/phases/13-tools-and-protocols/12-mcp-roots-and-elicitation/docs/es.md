@@ -2,10 +2,10 @@
 
 > Roots quedaron obsoletos en MCP 2026-07-28 y nunca fueron un sandbox de seguridad. Ponga el alcance en argumentos de herramienta visibles o en URIs de recursos, autorícelo en el servidor y use MRTR cuando una herramienta realmente necesite entrada del usuario. El usuario ve la decisión, el modelo ve el identificador, y cualquier instancia del servidor puede procesar el reintento.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Phase 13 · 07 (servidor MCP), Phase 13 · 11 (MRTR sin estado)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 · 07 (servidor MCP), Fase 13 · 11 (MRTR sin estado)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

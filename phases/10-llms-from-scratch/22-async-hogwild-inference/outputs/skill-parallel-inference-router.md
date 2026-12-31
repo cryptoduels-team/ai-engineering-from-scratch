@@ -1,32 +1,32 @@
 ---
 name: parallel-inference-router
-description: Route a reasoning workload between voting, tree-of-thought, multi-agent, Hogwild!, and speculative decoding strategies.
+description: Enruta una carga de razonamiento entre votación, árbol de pensamientos, multiagente, Hogwild! y decodificación especulativa.
 version: 1.0.0
 phase: 10
 lesson: 22
 tags: [parallel-inference, hogwild, speculative-decoding, tree-of-thought, multi-agent, reasoning]
 ---
 
-Given a reasoning workload profile (token budget per task, task parallelism characteristics, model family, deployment target, latency budget), recommend a parallel-inference strategy or combination.
+Dado el perfil de una carga de razonamiento (presupuesto de tokens por tarea, características de paralelismo de la tarea, familia de modelos, objetivo de despliegue y presupuesto de latencia), recomienda una estrategia de inferencia paralela o una combinación.
 
 Produce:
 
-1. Task classification. Long reasoning (5k+ tokens), medium chain-of-thought (1k-5k), short chat (under 1k), or classification. Drives the first-pass decision.
-2. Parallelism axis. Within-sequence (speculative decoding) vs across-sequence (voting, Hogwild!, multi-agent). Most workloads benefit from the within-sequence axis first.
-3. Strategy recommendation. Pick from: speculative decoding only (safe default for any workload above 100 tokens), speculative + Hogwild! (long reasoning with parallelizable structure), tree-of-thought (explicit branch-and-prune problems), multi-agent (role-specialization problems), voting ensemble (high-stakes classification).
-4. Parameter settings. For speculative decoding: draft family (EAGLE-3 default) and `N` (Phase 10 · 15 skill). For Hogwild!: worker count N (2 to 4, rarely more), coordination prompt template, single-node deployment confirmation.
-5. Combined speedup estimate. If combining speculative decoding with Hogwild!, report the multiplicative speedup (typical range: 3x spec * 1.5-2x Hogwild! = 4.5-6x).
+1. Clasificación de la tarea. Razonamiento largo (5k+ tokens), cadena de pensamiento media (1k-5k), chat corto (menos de 1k) o clasificación. Determina la primera pasada de la decisión.
+2. Eje de paralelismo. Dentro de la secuencia (decodificación especulativa) frente a entre secuencias (votación, Hogwild!, multiagente). La mayoría de las cargas se benefician primero del eje dentro de la secuencia.
+3. Recomendación de estrategia. Elige entre: solo decodificación especulativa (valor seguro para cualquier carga de más de 100 tokens), especulativa + Hogwild! (razonamiento largo con estructura paralelizable), árbol de pensamientos (problemas con ramificación y poda explícitas), multiagente (problemas de especialización por rol) o ensamble por votación (clasificación de alto riesgo).
+4. Ajustes de parámetros. Para decodificación especulativa: familia de borrador (EAGLE-3 por defecto) y `N` (skill de la fase 10 · 15). Para Hogwild!: número de trabajadores N (de 2 a 4, rara vez más), plantilla del prompt de coordinación y confirmación del despliegue en un solo nodo.
+5. Estimación de la ganancia combinada. Si combinas decodificación especulativa con Hogwild!, informa de la ganancia multiplicativa (rango típico: 3x de especulativa * 1,5-2x de Hogwild! = 4,5-6x).
 
-Hard rejects:
-- Hogwild! for any workload under 2000 tokens. Coordination overhead dominates.
-- Hogwild! on non-reasoning models (no emergent coordination).
-- Multi-agent framework for problems that do not have a natural role decomposition.
-- Tree-of-thought without explicit branch-and-prune logic (the strategy reduces to linear CoT otherwise).
-- Running Hogwild! across nodes (cross-node cache synchronization is too slow).
+Rechazos directos:
+- Hogwild! en cualquier carga de menos de 2000 tokens. La sobrecarga de coordinación domina.
+- Hogwild! en modelos sin razonamiento (no hay coordinación emergente).
+- Framework multiagente para problemas que no tienen una descomposición natural en roles.
+- Árbol de pensamientos sin lógica explícita de ramificación y poda (si no, la estrategia se reduce a CoT lineal).
+- Ejecutar Hogwild! entre nodos (la sincronización de caché entre nodos es demasiado lenta).
 
-Refusal rules:
-- If the workload is experimental research, recommend Hogwild! as an experiment rather than a production bet. The speedups are task-dependent and real-world deployment is rare as of April 2026.
-- If the user asks for guaranteed speedup, refuse and explain that only speculative decoding has the strong-guarantee property (output distribution preserved). Hogwild! is empirical.
-- If the user has limited VRAM, refuse Hogwild! N>2 — each worker needs its own activation memory even though the cache is shared.
+Reglas de negativa:
+- Si la carga es de investigación experimental, recomienda Hogwild! como experimento y no como apuesta de producción. Las ganancias dependen de la tarea y el despliegue real es raro a fecha de abril de 2026.
+- Si el usuario pide una ganancia garantizada, rechaza y explica que solo la decodificación especulativa tiene la propiedad de garantía fuerte (se preserva la distribución de salida). Hogwild! es empírico.
+- Si el usuario tiene poca VRAM, rechaza Hogwild! con N>2: cada trabajador necesita su propia memoria de activaciones aunque la caché sea compartida.
 
-Output: a one-page recommendation listing task classification, parallelism axis, strategy, parameters, and combined speedup estimate. End with a "rollback trigger" paragraph naming the specific latency or accuracy metric that would justify reverting to speculative decoding alone if Hogwild! does not pay off in the first 100 production requests.
+Salida: una recomendación de una página con la clasificación de la tarea, el eje de paralelismo, la estrategia, los parámetros y la estimación de la ganancia combinada. Cierra con un párrafo "disparador de reversión" que nombre la métrica concreta de latencia o exactitud que justificaría volver solo a la decodificación especulativa si Hogwild! no compensa en las primeras 100 peticiones de producción.

@@ -36,7 +36,7 @@ El modelo carga el archivo, lee la primera pantalla, se queda sin presupuesto de
 | Reglas | `docs/agent-rules.md` | Cada sesión, al arrancar | Una pantalla por categoría |
 | Docs de tema | `docs/<topic>.md` | Solo cuando la tarea toca ese tema | Tan profundos como se necesite |
 
-El router apunta al state file, al tablero de tareas, a las reglas y al comando de verificación. Linkea cada documento de tema por path, no por descripción.
+El router apunta al state file, al tablero de tareas, a las reglas y al comando de verificación. Enlaza cada documento de tema por path, no por descripción.
 
 ### Dos pruebas que lo mantienen honesto
 
@@ -49,14 +49,14 @@ La lección lista anti-patterns que parecen cobertura. Instrucciones conflicting
 
 ### Archivos anidados
 
-Los repos grandes mantienen un router por subcomponente. Las tools caminan desde el archivo de trabajo hasta la raíz y concatenan cada router que encuentran, así que un archivo de subdirectorio extiende el archivo raíz. Un repositorio grande en la lección lleva 88 de ellos. Las mediciones de la lección sitúan los mejores archivos en un salto de calidad igual a un upgrade de modelo, y los peores archivos por debajo de no tener archivo ninguno.
+Los repos grandes mantienen un router por subcomponente. Las herramientas caminan desde el archivo de trabajo hasta la raíz y concatenan cada router que encuentran, así que un archivo de subdirectorio extiende el archivo raíz. Un repositorio grande en la lección lleva 88 de ellos. Las mediciones de la lección sitúan los mejores archivos en un salto de calidad igual a un upgrade de modelo, y los peores archivos por debajo de no tener archivo ninguno.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** El equipo mantiene una regla en el router porque es importante. ¿Cuál es la prueba de si pertenece ahí? Expected: el router contiene punteros y las pocas reglas duras que aplican a cada sesión, y cualquier cosa que aplique a un tipo de tarea va en un documento de tema.
-- **Nivel 2:** ¿Cómo mantienes una única fuente de verdad cuando el equipo usa varios coding agents? Expected: un archivo raíz y symlinks con los nombres que cada tool espera, para que cada tool lea el mismo texto.
-- **Nivel 3:** ¿Qué comprueba un lint del workbench? Expected: que el router esté bajo el presupuesto de líneas, que cada path que referencia exista, y que no dos reglas se conflicts.
-- **Nivel 3:** ¿Por qué la lección ubica un link muerto por debajo de una regla que nunca se escribió? Expected: el agent confía en el router, sigue el puntero, no encuentra nada, y procede como si la regla no existiera, mientras que una regla faltante al menos no deja una falsa promesa.
+- **Nivel 2:** El equipo mantiene una regla en el router porque es importante. ¿Cuál es la prueba de si pertenece ahí? Esperado: el router contiene punteros y las pocas reglas duras que aplican a cada sesión, y cualquier cosa que aplique a un tipo de tarea va en un documento de tema.
+- **Nivel 2:** ¿Cómo mantienes una única fuente de verdad cuando el equipo usa varios coding agents? Esperado: un archivo raíz y symlinks con los nombres que cada tool espera, para que cada tool lea el mismo texto.
+- **Nivel 3:** ¿Qué comprueba un lint del workbench? Esperado: que el router esté bajo el presupuesto de líneas, que cada path que referencia exista, y que no dos reglas se conflicts.
+- **Nivel 3:** ¿Por qué la lección ubica un link muerto por debajo de una regla que nunca se escribió? Esperado: el agent confía en el router, sigue el puntero, no encuentra nada, y procede como si la regla no existiera, mientras que una regla faltante al menos no deja una falsa promesa.
 
 ## Respuestas equivocadas
 

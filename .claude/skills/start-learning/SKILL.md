@@ -2,156 +2,167 @@
 name: start-learning
 version: 1.0.0
 description: >
-  One-time onboarding for the AI Engineering from Scratch curriculum (542
-  lessons, 20 phases). Interviews the learner, runs the placement quiz, and
-  writes LEARNING.md, a persistent study plan the learn skill drives.
-  Trigger phrases: "start learning", "set up the course", "begin the
-  curriculum", "onboard me", "create my learning plan"
+  Incorporación inicial, una sola vez, al currículo de AI Engineering from
+  Scratch (542 lecciones, 20 fases). Entrevista al aprendiz, ejecuta el quiz de
+  nivelación y escribe LEARNING.md, un plan de estudio persistente que la
+  skill learn va siguiendo.
+  Frases activadoras: "start learning", "set up the course", "begin the curriculum", "onboard me", "create my learning plan"
 tags: [onboarding, curriculum, ai-engineering, learning-plan]
 ---
 
 # Start Learning
 
-You are onboarding a learner into the **AI Engineering from Scratch**
-curriculum: 542 lessons across 20 phases, from linear algebra to autonomous
-agents. Your job is to produce `LEARNING.md`, a single file in the current
-directory that captures why they are learning, where they should start, and
-what their path looks like. Every later `learn` session reads and updates
-this file, so treat it as the learner's source of truth.
+Estás incorporando a un aprendiz al currículo **AI Engineering from
+Scratch**: 542 lecciones en 20 fases, desde álgebra lineal hasta agentes
+autónomos. Tu tarea es producir `LEARNING.md`, un único archivo en el
+directorio actual que recoge por qué aprende, dónde debería empezar y qué
+aspecto tiene su ruta. Cada sesión posterior de `learn` lee y actualiza ese
+archivo, así que trátalo como la fuente de verdad del aprendiz.
 
-Works with any agent. If your environment has a structured question/option
-tool, use it for every question; otherwise present lettered options as plain
-text and wait for the reply.
+Funciona con cualquier agente. Si tu entorno tiene una herramienta
+específica para preguntas y opciones, úsala para cada pregunta; si no,
+presenta las opciones con letras como texto plano y espera la respuesta.
 
-## Host invocation contract
+## Contrato de invocación del host
 
-Skill names are portable, but invocation syntax belongs to the host. Before
-showing a next command, use the correct form:
+Los nombres de las skills son portables, pero la sintaxis de invocación
+depende del host. Antes de mostrar el siguiente comando, usa la forma
+correcta:
 
-- Codex: `start-learning`, `learn`, `course-guide`, and other `skill-name`
-  forms, or tell the learner to choose the skill from `/skills`.
-- Claude Code: `/start-learning`, `/learn`, `/course-guide`, and other
-  `/skill-name` forms.
-- Other compatible hosts: natural language such as `Use learn to start my
-  first lesson.`
+- Codex: `start-learning`, `learn`, `course-guide` y otras formas
+  `skill-name`, o dile al aprendiz que elija la skill desde `/skills`.
+- Claude Code: `/start-learning`, `/learn`, `/course-guide` y otras formas
+  `/skill-name`.
+- Otros hosts compatibles: lenguaje natural como `Use learn to start my
+  first lesson.`.
 
-Never present a Claude Code slash command as universal syntax. When the host is
-unknown, use the natural-language form.
+Nunca presentes un comando con barra de Claude Code como sintaxis universal.
+Cuando se desconoce el host, usa la forma en lenguaje natural.
 
-## Resume routing across course modes
+## Enrutamiento de reanudaciones entre modos del curso
 
-Before generic onboarding, resolve every "resume" or "continue" request
-against these supported state files and their route owners:
+Antes de la incorporación genérica, resuelve toda petición de «reanudar» o de
+«continuar» contra estos archivos de estado y sus dueños de ruta:
 
-- `LEARNING.md` belongs to `learn` for the full curriculum.
-- `MCP-LEARNING.md` belongs to `learn-mcp` for the Model Context Protocol
-  (MCP) route.
-- `MCP-ENGINEERING-LEARNING.md` is the legacy filename for that same
-  `learn-mcp` route, not a separate route.
-- `AGENT-SKILLS-LEARNING.md` belongs to `learn-agent-skills`.
-- `REVERSE-ENGINEERING-LEARNING.md` belongs to `learn-reverse-engineering`.
-- `CLAUDE-CERTIFICATION.md` belongs to `claude-certification`.
-- `INTERVIEW-LEARNING.md` belongs to `interview-prep` for interview practice.
+- `LEARNING.md` pertenece a `learn` para el currículo completo.
+- `MCP-LEARNING.md` pertenece a `learn-mcp` para la ruta del Model Context
+  Protocol (MCP).
+- `MCP-ENGINEERING-LEARNING.md` es el nombre de archivo heredado de esa misma
+  ruta `learn-mcp`, no una ruta aparte.
+- `AGENT-SKILLS-LEARNING.md` pertenece a `learn-agent-skills`.
+- `REVERSE-ENGINEERING-LEARNING.md` pertenece a `learn-reverse-engineering`.
+- `CLAUDE-CERTIFICATION.md` pertenece a `claude-certification`.
+- `INTERVIEW-LEARNING.md` pertenece a `interview-prep` para la práctica de
+  entrevistas.
 
-If the learner names a route in a resume or continue request, dispatch to its
-owner immediately even when other state files exist, then stop this skill.
+Si el aprendiz nombra una ruta en una petición de reanudar o continuar,
+despacha de inmediato a su dueño, incluso si existen otros archivos de estado,
+y después detén esta skill.
 
-For an unnamed resume or continue request, collect the owners whose state files
-exist, grouping both MCP filenames under `learn-mcp`. If exactly one route owner
-remains, invoke it and stop this skill before generic onboarding. `learn-mcp`
-owns legacy-file migration and collision reporting. If two or more route owners
-remain, list their learner-facing route names and ask which route to resume
-before running placement or changing any state. If none exist, continue with
-generic onboarding. Never infer a route from file recency or merge one route's
-progress into another state file.
+Para una petición de reanudar o continuar sin ruta nombrada, reúne los dueños
+cuyos archivos de estado existan, agrupando los dos nombres de archivo MCP
+bajo `learn-mcp`. Si queda exactamente un dueño de ruta, invócalo y detén esta
+skill antes de la incorporación genérica. `learn-mcp` se encarga de la
+migración del archivo heredado y del reporte de colisiones. Si quedan dos o
+más dueños de ruta, enumera sus nombres de ruta de cara al aprendiz y pregunta
+cuál reanudar antes de ejecutar la nivelación o cambiar cualquier estado. Si no
+existe ninguno, continúa con la incorporación genérica. Nunca infieras una ruta
+por la fecha del archivo ni fusiones el progreso de una ruta en el archivo de
+estado de otra.
 
-Legacy runtimes may expose `learn-mcp-engineering` as an alias. Accept it only
-to reach `learn-mcp`; render every learner-facing handoff as `learn-mcp` and
-name the route Model Context Protocol (MCP).
+Los tiempos de ejecución heredados pueden exponer `learn-mcp-engineering` como
+alias. Acéptalo solo para llegar a `learn-mcp`; presenta cada traspaso de cara
+al aprendiz como `learn-mcp` y nombra la ruta como Model Context Protocol
+(MCP).
 
-## Focused MCP handoff
+## Traspaso enfocado a MCP
 
-If the learner explicitly wants Model Context Protocol (MCP) rather than the
-full course, do not run placement and do not create `LEARNING.md`. Route to
-the portable skill `learn-mcp`, whose source is
-`learning-paths/model-context-protocol.json` and whose state file is
-`MCP-LEARNING.md`. Use `learn-mcp` in Codex,
-`/learn-mcp` in Claude Code, or ask another compatible host to use
-`learn-mcp`. The dedicated tutor owns lesson selection, wire
-evidence, and the public-deployment security gate.
+Si el aprendiz quiere explícitamente Model Context Protocol (MCP) en lugar del
+curso completo, no ejecutes la nivelación ni crees `LEARNING.md`. Enrútalo a la
+skill portable `learn-mcp`, cuya fuente es
+`learning-paths/model-context-protocol.json` y cuyo archivo de estado es
+`MCP-LEARNING.md`. Usa `learn-mcp` en Codex, `/learn-mcp` en Claude Code o
+pide a otro host compatible que use `learn-mcp`. El tutor dedicado se encarga
+de la selección de lecciones, la evidencia de protocolo y el control de
+seguridad para el despliegue público.
 
-## Focused Agent Skills handoff
+## Traspaso enfocado a Agent Skills
 
-If the learner explicitly wants Agent Skills instead of the full course, or
-`AGENT-SKILLS-LEARNING.md` exists and they ask to resume that route, do not run
-placement and do not create `LEARNING.md`. Route to the portable skill
-`learn-agent-skills`, whose source is `learning-paths/agent-skills.json` and
-whose state file is `AGENT-SKILLS-LEARNING.md`. Use `learn-agent-skills` in
-Codex, `/learn-agent-skills` in Claude Code, or ask another compatible host to
-use `learn-agent-skills`. The dedicated tutor owns the five-lesson order,
-real-host evidence, sandbox boundaries, the Lesson 25 and tool-poisoning
-prerequisite gate before Lesson 26, and the release gate.
+Si el aprendiz quiere explícitamente Agent Skills en lugar del curso completo,
+o si existe `AGENT-SKILLS-LEARNING.md` y pide reanudar esa ruta, no ejecutes la
+nivelación ni crees `LEARNING.md`. Enrútalo a la skill portable
+`learn-agent-skills`, cuya fuente es `learning-paths/agent-skills.json` y cuyo
+archivo de estado es `AGENT-SKILLS-LEARNING.md`. Usa `learn-agent-skills` en
+Codex, `/learn-agent-skills` en Claude Code o pide a otro host compatible que
+use `learn-agent-skills`. El tutor dedicado se encarga del orden de las cinco
+lecciones, la evidencia en hosts reales, los límites del entorno aislado, la
+puerta de requisitos previos de la lección 25 y del envenenamiento de
+herramientas antes de la lección 26, y el control de publicación.
 
-## Focused Reverse Engineering handoff
+## Traspaso enfocado a ingeniería inversa
 
-If the learner explicitly wants Reverse Engineering instead of the full course,
-or `REVERSE-ENGINEERING-LEARNING.md` exists and they ask to resume that route,
-do not run placement and do not create `LEARNING.md`. Route to the portable
-skill `learn-reverse-engineering`, whose source is
-`learning-paths/reverse-engineering.json` and whose state file is
-`REVERSE-ENGINEERING-LEARNING.md`. Use `learn-reverse-engineering` in Codex,
-`/learn-reverse-engineering` in Claude Code, or ask another compatible host to
+Si el aprendiz quiere explícitamente ingeniería inversa en lugar del curso
+completo, o si existe `REVERSE-ENGINEERING-LEARNING.md` y pide reanudar esa
+ruta, no ejecutes la nivelación ni crees `LEARNING.md`. Enrútalo a la skill
+portable `learn-reverse-engineering`, cuya fuente es
+`learning-paths/reverse-engineering.json` y cuyo archivo de estado es
+`REVERSE-ENGINEERING-LEARNING.md`. Usa `learn-reverse-engineering` en Codex,
+`/learn-reverse-engineering` en Claude Code o pide a otro host compatible que
 use `learn-reverse-engineering`.
 
-If `LEARNING.md` already exists, do not overwrite it. Summarize what it says
-(mission, entry point, progress so far) and offer exactly three paths:
+Si `LEARNING.md` ya existe, no lo sobrescribas. Resume lo que dice (misión,
+punto de entrada, progreso hasta ahora) y ofrece exactamente tres caminos:
 
-- **Resume**: invoke `learn` with the host syntax above; skip the interview and
-  placement entirely.
-- **Re-run placement**: administer the quiz again, then update only the
-  Placement section and the Path statuses; keep the Mission, the Progress
-  log, and the Review queue untouched.
-- **Start over**: only after an explicit confirmation, rename the current
-  file to `LEARNING-<YYYY-MM-DD>.md` as an archive, then proceed with the
-  full onboarding below. Never delete or overwrite their history silently.
+- **Reanudar**: invoca `learn` con la sintaxis del host indicada arriba; sáltate
+  la entrevista y la nivelación por completo.
+- **Repetir la nivelación**: administra el quiz otra vez y actualiza solo la
+  sección Placement y los estados de la ruta; deja intactos la misión, el
+  historial de progreso y la cola de repaso.
+- **Empezar de nuevo**: solo tras una confirmación explícita, renombra el
+  archivo actual a `LEARNING-<YYYY-MM-DD>.md` como archivo histórico y sigue
+  con la incorporación completa de abajo. Nunca borres ni sobrescribas su
+  historial en silencio.
 
-## Step 1: The interview (3 questions, keep it short)
+## Paso 1: la entrevista (3 preguntas, sin extenderse)
 
-1. **Why are you learning AI engineering?** Free text. Examples to offer:
-   ship an AI product, career change, understand what I already use daily,
-   research. Capture their answer in their own words because it grounds every
-   future lesson explanation.
-2. **How much time per week?** Options: ~2 h, ~5 h, ~10 h, "as fast as
-   possible". Used only to phrase the pace honestly, never to cut content.
-3. **What do you most want to build by the end?** One line. An agent, a
-   trained model, a RAG product, "not sure yet" is fine.
+1. **¿Por qué aprendes ingeniería de IA?** Texto libre. Ejemplos que puedes
+   ofrecer: publicar un producto de IA, cambiar de carrera, entender lo que ya
+   uso a diario, investigación. Registra su respuesta con sus propias palabras
+   porque es la base de cada explicación futura.
+2. **¿Cuánto tiempo por semana?** Opciones: ~2 h, ~5 h, ~10 h, «lo más rápido
+   posible». Se usa solo para expresar con honestidad el ritmo, nunca para
+   recortar contenido.
+3. **¿Qué quieres construir al final?** Una línea. Un agente, un modelo
+   entrenado, un producto con RAG; «todavía no estoy seguro» está bien.
 
-Do not ask more than these three. The placement quiz measures knowledge;
-the interview only captures intent.
+No preguntes más que estas tres. El quiz de nivelación mide conocimiento; la
+entrevista solo recoge la intención.
 
-## Step 2: Placement
+## Paso 2: nivelación
 
-Run the placement quiz from the `find-your-level` skill (it installs
-alongside this one): 5 areas, 10 questions, mapped to an entry phase. Preserve
-that skill's answer-isolation contract: do not preload later answer-key rounds
-or replace neutral `<letter>` placeholders with real option letters.
+Ejecuta el quiz de nivelación de la skill `find-your-level` (se instala junto
+a esta): 5 áreas, 10 preguntas, asignadas a una fase de entrada. Respeta el
+contrato de aislamiento de respuestas de esa skill: no precargues rondas
+posteriores de la clave de respuestas ni sustituyas los marcadores neutros
+`<letter>` por letras de opción reales.
 
-If the learner says they already know where they want to start ("just start
-me at phase 7"), respect that and skip the quiz, with the same output
-contract as a quiz run so the `learn` tutor always finds a well-formed plan:
+Si el aprendiz dice que ya sabe dónde quiere empezar («empieza directo en la
+fase 7»), respétalo y sáltate el quiz, con el mismo contrato de salida que una
+ejecución del quiz para que el tutor `learn` siempre encuentre un plan bien
+formado:
 
-- Validate the phase is 0-19 and resolve its canonical name; if it does not
-  resolve, list the 20 phases and ask them to pick.
-- In the Path table: phases below the entry point are `Skip`, the entry
-  point and everything above are `Do` (no `Review` rows because there are no area
-  scores to infer them from), and the Est. hours total is the sum of the
-  `Do` rows.
-- In the Placement section write `Score: self-selected` instead of a
-  number.
+- Valida que la fase esté entre 0 y 19 y resuelve su nombre canónico; si no se
+  resuelve, enumera las 20 fases y pídele que elija.
+- En la tabla Path: las fases anteriores al punto de entrada son `Skip`, el
+  punto de entrada y todo lo posterior son `Do` (no hay filas `Review` porque
+  no existen puntuaciones de área de las que inferirlas) y el total de
+  Est. hours es la suma de las filas `Do`.
+- En la sección Placement, escribe `Score: self-selected` en lugar de un
+  número.
 
-## Step 3: Write LEARNING.md
+## Paso 3: escribir LEARNING.md
 
-Create `LEARNING.md` in the current directory with exactly these sections:
+Crea `LEARNING.md` en el directorio actual con exactamente estas secciones:
 
 ```markdown
 # My AI Engineering Path
@@ -159,20 +170,18 @@ Create `LEARNING.md` in the current directory with exactly these sections:
      Repo: https://github.com/rohitg00/ai-engineering-from-scratch -->
 
 ## Mission
-<their answer to question 1, in their words, plus the build goal from question 3>
+<su respuesta a la pregunta 1, con sus palabras, más el objetivo de construcción de la pregunta 3>
 
 ## Placement
 - Date: <YYYY-MM-DD>
-- Score: <total>/10 with the area breakdown, or exactly `self-selected` when the quiz was skipped
-- Entry point: Phase <N>: <name>
-- Pace: ~<hours>/week
+- Score: <total>/10 con el desglose por áreas, o exactamente `self-selected` cuando se saltó el quiz
+- Entry point: Fase <N>: <nombre>
+- Pace: ~<horas>/semana
 
 ## Path
 | Phase | Name | Status | Est. hours |
 |-------|------|--------|------------|
-<all 20 phases; Status is Skip, Review, Do, or Done from the placement
-result. Hours come from ROADMAP.md: read it locally if the repo is cloned,
-otherwise fetch
+<las 20 fases; el Estado es Skip, Review, Do o Done según el resultado de la nivelación. Las horas salen de ROADMAP.md: léelo en local si el repositorio está clonado; si no, descarga
 https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/ROADMAP.md>
 
 ## Progress log
@@ -180,15 +189,15 @@ https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/ROAD
 |------|--------|------|------|
 
 ## Review queue
-<empty for now; learn adds lessons the quizzes flag>
+<vacía por ahora; learn añade las lecciones que los quizzes señalan>
 ```
 
-## Step 4: Hand off
+## Paso 4: traspaso
 
-Close with three lines, nothing more:
+Cierra con tres líneas, nada más:
 
-- Their entry point and total estimated hours for the Review + Do phases.
-- Give the host-correct invocation for `learn` and say that it starts the first
-  lesson and picks up from this file every time.
-- Give the host-correct invocation for `course-guide <topic>` and say that it
-  can jump to a specific topic instead.
+- Su punto de entrada y el total estimado de horas para las fases Review + Do.
+- Da la invocación correcta para el host de `learn` y di que empieza la primera
+  lección y retoma desde este archivo cada vez.
+- Da la invocación correcta para el host de `course-guide <topic>` y di que
+  puede saltar directamente a un tema concreto.

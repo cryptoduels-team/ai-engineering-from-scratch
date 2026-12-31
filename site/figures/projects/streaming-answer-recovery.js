@@ -1,23 +1,23 @@
 (function () {
   "use strict";
   window.AIFSProjectFigures.register("pj-streaming-answer-recovery-1", {
-    title: "UTF-8 framing",
+    title: "Framing UTF-8",
     steps: [
       {
-        label: "Inputs",
-        detail: "A complete event needs the blank separator.",
+        label: "Entradas",
+        detail: "Un evento completo necesita el separador en blanco.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcula",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "A complete event needs the blank separator.",
+    caption: "Un evento completo necesita el separador en blanco.",
     lab: {
       controls: [
         {
           key: "data",
-          label: "SSE text",
+          label: "Texto SSE",
           type: "text",
           value: "id: 1\ndata: Caf\u00e9\n\n",
         },
@@ -25,34 +25,34 @@
       calculate(v) {
         const n = v.data.split(/\r?\n\r?\n/).length - 1;
         return {
-          summary: n + " complete event separators",
+          summary: n + " separadores de evento completo",
           metrics: [
             {
-              label: "UTF-8 bytes",
+              label: "Bytes UTF-8",
               value: new TextEncoder().encode(v.data).length,
             },
-            { label: "Characters", value: v.data.length },
+            { label: "Caracteres", value: v.data.length },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-streaming-answer-recovery-2", {
-    title: "Stable identity",
+    title: "Identidad estable",
     steps: [
       {
-        label: "Inputs",
-        detail: "Repeated identical events do not append twice.",
+        label: "Entradas",
+        detail: "Los eventos idénticos repetidos no se añaden dos veces.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcula",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Repeated identical events do not append twice.",
+    caption: "Los eventos idénticos repetidos no se añaden dos veces.",
     lab: {
       controls: [
-        { key: "ids", label: "Delivered IDs", type: "text", value: "1,2,2,3" },
+        { key: "ids", label: "IDs entregados", type: "text", value: "1,2,2,3" },
       ],
       calculate(v) {
         const ids = v.ids
@@ -61,32 +61,32 @@
             .filter(Boolean),
           unique = [...new Set(ids)];
         return {
-          summary: unique.length + " unique events accepted",
-          metrics: [{ label: "Duplicates", value: ids.length - unique.length }],
-          columns: ["Accepted ID"],
+          summary: unique.length + " eventos únicos aceptados",
+          metrics: [{ label: "Duplicados", value: ids.length - unique.length }],
+          columns: ["ID aceptado"],
           rows: unique.map((x) => [x]),
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-streaming-answer-recovery-3", {
-    title: "Resume cursor",
+    title: "Cursor de reanudación",
     steps: [
       {
-        label: "Inputs",
-        detail: "Reconnect starts after the last accepted event.",
+        label: "Entradas",
+        detail: "La reconexión comienza después del último evento aceptado.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcula",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Reconnect starts after the last accepted event.",
+    caption: "La reconexión comienza después del último evento aceptado.",
     lab: {
       controls: [
         {
           key: "last",
-          label: "Last accepted ID",
+          label: "Último ID aceptado",
           type: "range",
           value: 1,
           min: 0,
@@ -98,33 +98,33 @@
         const ids = [1, 2, 3, 4].filter((x) => x > v.last);
         return {
           summary: ids.length
-            ? "Resume with IDs " + ids.join(", ")
-            : "No events remain",
+            ? "Reanuda con los IDs " + ids.join(", ")
+            : "No quedan eventos",
           metrics: [{ label: "Last-Event-ID", value: v.last }],
-          columns: ["Next event"],
+          columns: ["Siguiente evento"],
           rows: ids.map((x) => [x]),
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-streaming-answer-recovery-4", {
-    title: "Answer status",
+    title: "Estado de la respuesta",
     steps: [
       {
-        label: "Inputs",
-        detail: "Text and a citation do not prove completion.",
+        label: "Entradas",
+        detail: "El texto y una cita no prueban la finalización.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcula",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Text and a citation do not prove completion.",
+    caption: "El texto y una cita no prueban la finalización.",
     lab: {
       controls: [
         {
           key: "accepted",
-          label: "Accepted events",
+          label: "Eventos aceptados",
           type: "range",
           value: 2,
           min: 0,
@@ -133,19 +133,19 @@
         },
       ],
       calculate(v) {
-        const status = v.accepted === 4 ? "completed" : "interrupted";
+        const status = v.accepted === 4 ? "completado" : "interrumpido";
         return {
           summary: status,
           metrics: [
-            { label: "Citation available", value: v.accepted >= 3 },
-            { label: "Complete event available", value: v.accepted === 4 },
+            { label: "Cita disponible", value: v.accepted >= 3 },
+            { label: "Evento completo disponible", value: v.accepted === 4 },
           ],
-          columns: ["Field", "Value"],
+          columns: ["Campo", "Valor"],
           rows: [
             [
               "text",
               v.accepted >= 2
-                ? "Café supports interrupted answers."
+                ? "Café admite respuestas interrumpidas."
                 : v.accepted === 1
                   ? "Caf"
                   : "",

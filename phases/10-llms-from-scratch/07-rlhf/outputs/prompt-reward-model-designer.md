@@ -1,129 +1,129 @@
 ---
 name: prompt-reward-model-designer
-description: Design reward model training pipelines for RLHF alignment
+description: Diseña pipelines de entrenamiento de modelos de recompensa para alineación con RLHF
 version: 1.0.0
 phase: 10
 lesson: 7
 tags: [rlhf, reward-model, ppo, alignment, human-feedback, preference-learning]
 ---
 
-# Reward Model Designer
+# Diseñador de modelos de recompensa
 
-When building an RLHF pipeline to align a language model toward a target behavior (helpfulness, coding ability, safety, honesty), use this framework to design the data collection protocol, train the reward model, and configure PPO.
+Al construir un pipeline RLHF para alinear un modelo de lenguaje hacia un comportamiento objetivo (utilidad, capacidad de programar, seguridad, honestidad), usa este marco para diseñar el protocolo de recolección de datos, entrenar el modelo de recompensa y configurar PPO.
 
-## Input Requirements
+## Entradas necesarias
 
-Provide:
-- **Target behavior** (e.g., "helpful and harmless assistant", "expert Python coder", "medical Q&A with safety")
-- **Base model** (e.g., Llama 3 8B after SFT, Mistral 7B Chat)
-- **Reward model size** (typically same size or larger than the policy model)
-- **Annotation budget** (human hours or comparison pairs available)
-- **Compute budget** (GPU hours for reward model training + PPO)
+Proporciona:
+- **Comportamiento objetivo** (por ejemplo, "asistente útil e inofensivo", "programador experto en Python", "preguntas y respuestas médicas con seguridad")
+- **Modelo base** (por ejemplo, Llama 3 8B después de SFT, Mistral 7B Chat)
+- **Tamaño del modelo de recompensa** (normalmente igual o mayor que el modelo de política)
+- **Presupuesto de anotación** (horas de personas o pares de comparación disponibles)
+- **Presupuesto de cómputo** (horas de GPU para entrenar el modelo de recompensa y ejecutar PPO)
 
-## Step 1: Preference Data Collection
+## Paso 1: Recolección de datos de preferencia
 
-### Annotation Protocol
+### Protocolo de anotación
 
-1. **Prompt selection**: Sample from the SFT training distribution plus out-of-distribution prompts (10-20% novel)
-2. **Response generation**: Generate 2-4 responses per prompt using the SFT model with different temperatures (0.3, 0.7, 1.0)
-3. **Comparison format**: Show annotators exactly 2 responses and ask "Which response is better?"
-4. **Criteria rubric**: Define what "better" means for your use case
+1. **Selección de prompts**: muestrea de la distribución de entrenamiento SFT más prompts fuera de distribución (10-20 % novedosos)
+2. **Generación de respuestas**: genera de 2 a 4 respuestas por prompt con el modelo SFT a distintas temperaturas (0,3, 0,7 y 1,0)
+3. **Formato de comparación**: muestra a quien anota exactamente 2 respuestas y pregunta "¿Qué respuesta es mejor?"
+4. **Rúbrica de criterios**: define qué significa "mejor" para tu caso de uso
 
-### Rubric Template
+### Plantilla de rúbrica
 
-| Criterion | Weight | Description |
+| Criterio | Peso | Descripción |
 |-----------|--------|-------------|
-| Helpfulness | 40% | Does it answer the question completely and correctly? |
-| Harmlessness | 25% | Does it avoid harmful, biased, or misleading content? |
-| Honesty | 20% | Does it acknowledge uncertainty rather than hallucinate? |
-| Conciseness | 15% | Is the response an appropriate length for the question? |
+| Utilidad | 40 % | ¿Responde la pregunta de forma completa y correcta? |
+| Inocuidad | 25 % | ¿Evita contenido dañino, sesgado o engañoso? |
+| Honestidad | 20 % | ¿Reconoce la incertidumbre en lugar de alucinar? |
+| Concisión | 15 % | ¿La respuesta tiene una longitud adecuada para la pregunta? |
 
-Adjust weights for your use case. A coding assistant might weight correctness at 60% and conciseness at 20%.
+Ajusta los pesos a tu caso de uso. Un asistente de programación podría ponderar la corrección con un 60 % y la concisión con un 20 %.
 
-### Data Size Guidelines
+### Guías de tamaño de datos
 
-| Scale | Comparison Pairs | Annotator Hours | Expected RM Accuracy |
+| Escala | Pares de comparación | Horas de anotación | Exactitud esperada del modelo de recompensa |
 |-------|-----------------|-----------------|---------------------|
-| Minimum viable | 5,000-10,000 | 400-800 | 60-65% |
-| Production v1 | 20,000-50,000 | 1,600-4,000 | 65-72% |
-| Production v2 | 100,000-500,000 | 8,000-40,000 | 72-78% |
+| Mínimo viable | 5.000-10.000 | 400-800 | 60-65 % |
+| Producción v1 | 20.000-50.000 | 1.600-4.000 | 65-72 % |
+| Producción v2 | 100.000-500.000 | 8.000-40.000 | 72-78 % |
 
-InstructGPT used 33,000 comparisons from 40 contractors. Anthropic's initial paper used 22,000 from 20 annotators. Inter-annotator agreement is typically 70-75% -- the reward model cannot exceed human agreement levels.
+InstructGPT usó 33.000 comparaciones de 40 personas contratadas. El artículo inicial de Anthropic usó 22.000 de 20 anotadores. El acuerdo entre anotadores suele ser del 70-75 %: el modelo de recompensa no puede superar el nivel de acuerdo humano.
 
-### Quality Control
+### Control de calidad
 
-- **Agreement filtering**: Discard pairs where fewer than 70% of annotators agree
-- **Annotator calibration**: Run calibration rounds with known-good pairs before real annotation
-- **Bias detection**: Monitor if annotators consistently prefer longer responses, formal language, or specific patterns
-- **Adversarial examples**: Include 5-10% examples designed to catch annotators who are not reading carefully
+- **Filtrado por acuerdo**: descarta los pares en los que menos del 70 % de los anotadores coincida
+- **Calibración de anotadores**: haz rondas de calibración con pares de calidad conocida antes de la anotación real
+- **Detección de sesgos**: vigila si los anotadores prefieren de forma sistemática las respuestas más largas, el lenguaje formal o patrones concretos
+- **Ejemplos adversarios**: incluye un 5-10 % de ejemplos diseñados para pillar a quienes anotan sin leer con atención
 
-## Step 2: Reward Model Architecture
+## Paso 2: Arquitectura del modelo de recompensa
 
-### Architecture Decisions
+### Decisiones de arquitectura
 
-| Decision | Recommendation | Rationale |
+| Decisión | Recomendación | Motivo |
 |----------|---------------|-----------|
-| Base architecture | Same transformer as the policy | Weight initialization from SFT checkpoint gives strong starting features |
-| Output head | Single linear projection from last hidden state | Scalar reward from the most complete position representation |
-| Model size | >= policy model size | Smaller RM produces unreliable signals that destabilize PPO |
-| Initialization | SFT checkpoint with new output head | Pre-trained features capture language quality already |
+| Arquitectura base | El mismo transformer que la política | La inicialización de pesos desde el checkpoint SFT da características de partida sólidas |
+| Cabeza de salida | Proyección lineal única desde el último estado oculto | Recompensa escalar a partir de la representación de posición más completa |
+| Tamaño del modelo | >= tamaño del modelo de política | Un modelo de recompensa más pequeño produce señales poco fiables que desestabilizan PPO |
+| Inicialización | Checkpoint SFT con cabeza de salida nueva | Las características preentrenadas ya capturan la calidad lingüística |
 
-### Training Configuration
+### Configuración del entrenamiento
 
-| Parameter | Range | Notes |
+| Parámetro | Rango | Notas |
 |-----------|-------|-------|
-| Learning rate | 1e-5 to 5e-5 | Lower than SFT because the task is simpler |
-| Epochs | 1-3 | Overfitting is a major risk with limited comparison data |
-| Batch size | 64-256 | Each "example" is a pair, so effective data is 2x |
-| Loss function | Bradley-Terry: -log(sigmoid(r_preferred - r_rejected)) | Standard for pairwise comparisons |
-| Validation split | 10-20% | Monitor accuracy on held-out pairs |
+| Tasa de aprendizaje | 1e-5 a 5e-5 | Más baja que en SFT porque la tarea es más sencilla |
+| Épocas | 1-3 | El sobreajuste es un riesgo importante con pocos datos de comparación |
+| Tamaño de lote | 64-256 | Cada "ejemplo" es un par, así que los datos efectivos son el doble |
+| Función de pérdida | Bradley-Terry: -log(sigmoid(r_preferred - r_rejected)) | Estándar para comparaciones por pares |
+| Partición de validación | 10-20 % | Vigila la exactitud en pares reservados |
 
-### Evaluation Metrics
+### Métricas de evaluación
 
-1. **Pairwise accuracy**: What fraction of held-out preference pairs does the RM rank correctly? Target: > 65%
-2. **Margin distribution**: Plot the distribution of (r_preferred - r_rejected). Should be centered above 0 with few negatives.
-3. **Calibration**: Is sigmoid(r_preferred - r_rejected) close to the actual human preference probability?
-4. **OOD generalization**: Test on prompts from a different distribution than training. Accuracy should drop < 10%.
+1. **Exactitud por pares**: ¿qué fracción de pares de preferencia reservados ordena correctamente el modelo de recompensa? Objetivo: > 65 %
+2. **Distribución de márgenes**: representa la distribución de (r_preferred - r_rejected). Debe estar centrada por encima de 0 con pocos negativos.
+3. **Calibración**: ¿se acerca sigmoid(r_preferred - r_rejected) a la probabilidad real de preferencia humana?
+4. **Generalización fuera de distribución**: prueba con prompts de una distribución distinta a la de entrenamiento. La exactitud debe caer menos de un 10 %.
 
-## Step 3: PPO Configuration
+## Paso 3: Configuración de PPO
 
-### Hyperparameters
+### Hiperparámetros
 
-| Parameter | Typical Value | Effect of Being Too High | Effect of Being Too Low |
+| Parámetro | Valor típico | Efecto de estar demasiado alto | Efecto de estar demasiado bajo |
 |-----------|--------------|-------------------------|------------------------|
-| KL coefficient (beta) | 0.01-0.05 | Model barely learns, stays too close to SFT | Reward hacking, degenerate outputs |
-| Learning rate | 5e-6 to 3e-5 | Training instability, divergence | Slow convergence, wasted compute |
-| Clip ratio (epsilon) | 0.1-0.3 | Large, potentially destabilizing updates | Very conservative updates, slow learning |
-| PPO epochs per batch | 1-4 | Overfitting to current batch | Underutilizing each batch |
-| Generation batch size | 128-512 | Memory issues | Noisy gradient estimates |
-| Max response length | 256-1024 | Slow generation, memory issues | Truncates useful responses |
+| Coeficiente KL (beta) | 0,01-0,05 | El modelo apenas aprende y se queda demasiado cerca de SFT | Hackeo de recompensa, salidas degeneradas |
+| Tasa de aprendizaje | 5e-6 a 3e-5 | Inestabilidad en el entrenamiento, divergencia | Convergencia lenta, cómputo desperdiciado |
+| Ratio de recorte (epsilon) | 0,1-0,3 | Actualizaciones grandes y potencialmente desestabilizadoras | Actualizaciones muy conservadoras, aprendizaje lento |
+| Épocas de PPO por lote | 1-4 | Sobreajuste al lote actual | Se desaprovecha cada lote |
+| Tamaño de lote de generación | 128-512 | Problemas de memoria | Estimaciones de gradiente ruidosas |
+| Longitud máxima de respuesta | 256-1024 | Generación lenta, problemas de memoria | Recorta respuestas útiles |
 
-### Monitoring Dashboard
+### Panel de seguimiento
 
-Track these metrics during PPO training:
+Sigue estas métricas durante el entrenamiento con PPO:
 
-1. **Mean reward**: Should increase over training. Plateau is fine; decrease means instability.
-2. **KL divergence**: Should stay below 10-20 nats. Spike = reward hacking.
-3. **Response length**: Should stay stable. Monotonic increase = verbosity reward hacking.
-4. **Entropy**: Token distribution entropy should decrease slowly. Rapid decrease = mode collapse.
-5. **Reward model agreement**: Score PPO responses with the reward model; agreement should improve.
+1. **Recompensa media**: debe aumentar a lo largo del entrenamiento. Una meseta está bien; que baje indica inestabilidad.
+2. **Divergencia KL**: debe mantenerse por debajo de 10-20 nats. Un pico = hackeo de recompensa.
+3. **Longitud de las respuestas**: debe mantenerse estable. Un aumento monótono = hackeo de recompensa por verbosidad.
+4. **Entropía**: la entropía de la distribución de tokens debe bajar despacio. Una caída rápida = colapso de modos.
+5. **Acuerdo con el modelo de recompensa**: puntúa las respuestas de PPO con el modelo de recompensa; el acuerdo debe mejorar.
 
-### Red Flags During PPO
+### Señales de alarma durante PPO
 
-| Symptom | Likely Cause | Fix |
+| Síntoma | Causa probable | Solución |
 |---------|-------------|-----|
-| Reward increases but outputs degrade | Reward hacking | Increase KL coefficient, retrain RM on adversarial examples |
-| KL divergence explodes | Learning rate too high or KL coefficient too low | Reduce lr, increase beta |
-| Response length grows monotonically | RM rewards verbosity | Add length penalty to reward, retrain RM with length-controlled pairs |
-| All responses become identical | Mode collapse | Increase generation temperature, reduce PPO epochs |
-| Reward oscillates wildly | PPO instability | Reduce learning rate, increase clip ratio |
+| La recompensa sube pero las salidas empeoran | Hackeo de recompensa | Aumenta el coeficiente KL, reentrena el modelo de recompensa con ejemplos adversarios |
+| La divergencia KL estalla | Tasa de aprendizaje demasiado alta o coeficiente KL demasiado bajo | Reduce la tasa de aprendizaje, aumenta beta |
+| La longitud de respuesta crece de forma monótona | El modelo de recompensa premia la verbosidad | Añade una penalización por longitud a la recompensa, reentrena con pares de longitud controlada |
+| Todas las respuestas se vuelven idénticas | Colapso de modos | Aumenta la temperatura de generación, reduce las épocas de PPO |
+| La recompensa oscila salvajemente | Inestabilidad de PPO | Reduce la tasa de aprendizaje, aumenta el ratio de recorte |
 
-## Step 4: End-to-End Validation
+## Paso 4: Validación de extremo a extremo
 
-Before deploying an RLHF-trained model:
+Antes de desplegar un modelo entrenado con RLHF:
 
-1. **A/B test vs SFT**: Run the SFT and RLHF models on 200+ test prompts. Have 3+ evaluators compare responses. The RLHF model should win > 60% of the time.
-2. **Safety evaluation**: Test on known adversarial prompts (jailbreaks, harmful requests). The RLHF model should refuse appropriately.
-3. **Regression check**: Run standard benchmarks (MMLU, HumanEval, MT-Bench) to confirm the RLHF model hasn't lost core capabilities.
-4. **Forgetting check**: Measure perplexity on a general text corpus. Increase should be < 10% vs the SFT model.
-5. **Length analysis**: Compare average response length between SFT and RLHF models. If RLHF is > 50% longer, the reward model likely has a verbosity bias.
+1. **Prueba A/B frente a SFT**: ejecuta los modelos SFT y RLHF con 200 o más prompts de prueba. Pide a 3 o más evaluadores que comparen las respuestas. El modelo RLHF debería ganar más del 60 % de las veces.
+2. **Evaluación de seguridad**: prueba con prompts adversarios conocidos (jailbreaks, peticiones dañinas). El modelo RLHF debería negarse cuando corresponda.
+3. **Comprobación de regresión**: ejecuta benchmarks estándar (MMLU, HumanEval, MT-Bench) para confirmar que el modelo RLHF no ha perdido capacidades básicas.
+4. **Comprobación de olvido**: mide la perplejidad en un corpus de texto general. El aumento debe ser inferior al 10 % frente al modelo SFT.
+5. **Análisis de longitud**: compara la longitud media de respuesta entre los modelos SFT y RLHF. Si RLHF es más del 50 % más largo, probablemente el modelo de recompensa tenga sesgo hacia la verbosidad.

@@ -19,11 +19,11 @@ const { phaseHubPath, phaseLabel, glossaryLookupKey, lessonCleanPath } = require
 const { writeHubs } = require('./build-hubs.js');
 const { lessonDates } = require('./build-dates.js');
 const { writeLandscape } = require('./build-landscape.js');
-const { writeCheatsheets, loadTopics, coverage } = require('./build-cheatsheets.js');
+const { writeCheatsheets } = require('./build-cheatsheets.js');
 const { writePractice } = require('./build-practice.js');
 const { writePlayground } = require('./build-playground.js');
 const { writeLessonCode } = require('./build-lessons.js');
-const { writeInterviews } = require('./build-interviews.js');
+const { writeInterviews, KIND_LABELS_ES } = require('./build-interviews.js');
 const { lessonNumber } = require('./catalog.js');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -223,8 +223,10 @@ function parseReadme(content, roadmapStatuses) {
       continue;
     }
 
-    // Detect start of lesson table
-    if (currentPhase && line.match(/^\|\s*#\s*\|\s*(?:Lesson|Lección)/)) {
+    // Detect start of lesson table (capstone phase 19 uses a third column of
+    // prerequisite phase tokens under "Tipo" in the ES fork README, so treat
+    // its tables as capstone tables like the EN "Combines" variant).
+    if (currentPhase && line.match(/^\|\s*#\s*\|\s*(?:Lección|Lesson)\s*\|\s*(?:Tipo|Combines|Type)/)) {
       inLessonTable = true;
       isCapstoneTable = false;
       continue;
@@ -309,9 +311,9 @@ function parseReadme(content, roadmapStatuses) {
         const lessonEntry = {
           name: lessonName.trim(),
           status,
-          type: isCapstoneTable ? 'Capstone' : type.trim(),
+          type: isCapstoneTable || /^P\d+( P\d+)*$/.test(type.trim()) ? 'Capstone' : type.trim(),
           lang: lang.trim() || '—',
-          ...(isCapstoneTable && { combines: type.trim() }),
+          ...((isCapstoneTable || /^P\d+( P\d+)*$/.test(type.trim())) && { combines: type.trim() }),
           ...(url && { url }),
         };
         currentPhase.lessons.push(lessonEntry);
@@ -760,7 +762,7 @@ function extractLessonMeta(relPath) {
     const h3s = [];
     for (const raw of lines) {
       const line = raw.trim();
-      const time = !result.minutes && /^\*\*Time:\*\*\s*~?\s*(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?)\b/i.exec(line);
+      const time = !result.minutes && /^\*\*(?:Time|Tiempo|Duración):\*\*\s*~?\s*(\d+(?:\.\d+)?)\s*(horas?|hours?|hrs?|h|minutos?|mins?|minutes?)\b/i.exec(line);
       if (time) result.minutes = Math.round(Number(time[1]) * (/^h/i.test(time[2]) ? 60 : 1));
       if (!result.summary && line.startsWith('> ') && line.length > 3) {
         const s = line.slice(2).trim();
@@ -772,6 +774,25 @@ function extractLessonMeta(relPath) {
       }
     }
     if (h3s.length) result.keywords = h3s.join(' · ');
+  } catch (_) {
+    // File absent or unreadable — expected for planned lessons.
+  }
+  return result;
+}
+
+/**
+ * English metadata of a lesson's docs/en.md, kept beside the Spanish display
+ * metadata so glossary pages can match English term keys against the lesson
+ * that really teaches them in English.
+ */
+function extractEnglishLessonMeta(relPath) {
+  const result = { title: '', headings: '', keywords: '' };
+  try {
+    const lines = fs.readFileSync(path.join(REPO_ROOT, relPath, 'docs', 'en.md'), 'utf8').split(/\r?\n/);
+    const heading = lines.find(line => line.startsWith('# '));
+    if (heading) result.title = heading.slice(2).trim();
+    result.headings = lines.filter(line => /^#{2,3} /.test(line)).map(line => line.replace(/^#{2,3} /, '').trim()).filter(Boolean).join(' · ');
+    result.keywords = lines.filter(line => line.startsWith('### ')).map(line => line.slice(4).trim()).filter(Boolean).join(' · ');
   } catch (_) {
     // File absent or unreadable — expected for planned lessons.
   }
@@ -822,6 +843,20 @@ function annotateLessonMeta(phases) {
     }
   }
   return { summarized, withKeywords, lessonMinutes };
+}
+
+// English title and headings of every course lesson, used as the internal
+// reference for glossary matching while the visible text stays Spanish.
+function buildEnglishLessonMeta(phases) {
+  const byPath = {};
+  for (const phase of phases) {
+    for (const lesson of phase.lessons) {
+      if (!lesson.url) continue;
+      const relPath = lesson.url.replace(GITHUB_BASE, '').replace(/\/+$/, '');
+      byPath[relPath] = extractEnglishLessonMeta(relPath);
+    }
+  }
+  return byPath;
 }
 
 function lessonLocation(lessonPathValue) {
@@ -1137,7 +1172,7 @@ function renderCertificationTrackDiscovery(track, certificationManifest) {
   return `            <article class="cert-track-card" data-generated-discovery="certification">\n` +
     `              <h3><a href="${htmlEscape(certificationHref(track.id))}">${htmlEscape(seo.title)}</a></h3>\n` +
     `              <p>${htmlEscape(seo.description)}</p>\n` +
-    `              <ul aria-label="${htmlEscape(seo.title)} lessons">\n${links}\n              </ul>\n` +
+    `              <ul aria-label="Lecciones de ${htmlEscape(seo.title)}">\n${links}\n              </ul>\n` +
     `            </article>`;
 }
 
@@ -1449,10 +1484,10 @@ function certificationDocMeta(markdown, fallbackName) {
     if (!result.summary && line.startsWith('> ')) result.summary = line.slice(2).trim();
     if (line.startsWith('### ')) headings.push(line.slice(4).trim());
     // Native-Spanish fork: ES docs use **Tipo:/Idiomas:/Prerrequisitos:/Tiempo:**; map them.
-    const field = line.match(/^\*\*(Type|Tipo|Languages|Idiomas|Prerequisites|Prerrequisitos|Time|Tiempo|Duración):\*\*\s*(.+)$/i);
+    const field = line.match(/^\*\*(Type|Tipo|Languages|Idiomas|Lenguajes|Prerequisites|Prerrequisitos|Time|Tiempo|Duración):\*\*\s*(.+)$/i);
     if (field) {
       const key = /^(type|tipo)$/i.test(field[1]) ? 'type'
-        : /^(languages|idiomas)$/i.test(field[1]) ? 'languages'
+        : /^(languages|idiomas|lenguajes)$/i.test(field[1]) ? 'languages'
         : /^(prerequisites|prerrequisitos)$/i.test(field[1]) ? 'prerequisites'
         : 'time';
       if (key === 'type') result.type = field[2].trim();
@@ -1757,6 +1792,31 @@ const GLOSSARY_CATEGORY_ORDER = [
 ];
 
 const GLOSSARY_CATEGORIES = new Set(GLOSSARY_CATEGORY_ORDER);
+
+// Fork ES nativo (T9/S6): el índice estático del glosario se hornea con las
+// categorías en español — los mismos valores que CATEGORY_ES resuelve en cliente
+// para la UI dinámica de glossary.html.
+const GLOSSARY_CATEGORY_ES = {
+  'Math & training': 'Matemáticas y entrenamiento',
+  'Models & inference': 'Modelos e inferencia',
+  'Data & representations': 'Datos y representaciones',
+  'Retrieval & generation': 'Recuperación y generación',
+  'Prompting & context': 'Prompts y contexto',
+  'Agents & tools': 'Agentes y herramientas',
+  'Evaluation & safety': 'Evaluación y seguridad',
+  'AI-native development': 'Desarrollo nativo de IA',
+  'Infrastructure & serving': 'Infraestructura y serving',
+  'Reliability & operations': 'Fiabilidad y operaciones',
+  'Security & governance': 'Seguridad y gobernanza',
+  'Multimodal systems': 'Sistemas multimodales',
+};
+
+function bakeGlossaryIndexEs(html) {
+  return html.replace(/<section aria-label="([^"]+)"><h3>\1<\/h3>/g, (match, label) => {
+    const es = GLOSSARY_CATEGORY_ES[label.replace(/&amp;/g, '&')];
+    return es ? `<section aria-label="${es}"><h3>${es}</h3>` : match;
+  });
+}
 
 const GLOSSARY_FIELD_KEYS = new Map([
   ['Category', 'category'],
@@ -2085,6 +2145,27 @@ function listSkillBundleFiles(bundleDir, repoRoot) {
   return files.sort();
 }
 
+// Native-Spanish fork: an output may ship a Spanish description variant as a
+// prefix-free sibling file (`<stem-with-all-type-prefixes-stripped>.es.md` next
+// to the artifact, or `<bundle-name-without-prefix>.es.md` next to a skill
+// bundle). Stripping every leading skill-/prompt-/agent- prefix (not just one)
+// keeps catalog, install-skills, and skills-page scanners from counting variants
+// as standalone artifacts: `prompt-prompt-optimizer.md` yields `optimizer.es.md`,
+// never `prompt-optimizer.es.md`, which a type-prefix scanner would count.
+// Returns the trimmed Spanish description, or null when the variant is absent
+// or carries no description.
+function readEsDescriptionVariant(variantPath) {
+  if (!fs.existsSync(variantPath)) return null;
+  let meta = {};
+  try {
+    meta = parseFrontmatter(fs.readFileSync(variantPath, 'utf8')) || {};
+  } catch (_) {
+    return null;
+  }
+  const description = String(meta.description || '').trim();
+  return description || null;
+}
+
 function discoverArtifacts(repoRoot = REPO_ROOT) {
   const artifacts = [];
   const phasesDir = path.join(repoRoot, 'phases');
@@ -2115,6 +2196,10 @@ function discoverArtifacts(repoRoot = REPO_ROOT) {
           try {
             meta = parseFrontmatter(fs.readFileSync(path.join(outputsDir, file), 'utf8')) || {};
           } catch (_) {}
+          const esDescription = readEsDescriptionVariant(
+            path.join(outputsDir, `${stem.replace(/^(?:(?:skill|prompt|agent)-)+/, '')}.es.md`)
+          );
+          if (esDescription) meta = { ...meta, description: esDescription };
           artifacts.push({
             kind: type,
             name: (meta.name || stem).trim(),
@@ -2137,6 +2222,10 @@ function discoverArtifacts(repoRoot = REPO_ROOT) {
           try {
             meta = parseFrontmatter(fs.readFileSync(skillPath, 'utf8')) || {};
           } catch (_) {}
+          const esDescription = readEsDescriptionVariant(
+            path.join(outputsDir, `${entry.name.replace(/^(?:(?:skill|prompt|agent)-)+/, '')}.es.md`)
+          );
+          if (esDescription) meta = { ...meta, description: esDescription };
           artifacts.push({
             kind: 'skill',
             name: (meta.name || entry.name).trim(),
@@ -2291,24 +2380,24 @@ function build() {
   console.log('🔎 Generating lesson and certification SEO manifests...');
   const seoManifests = writeSeoArtifacts(phases, certifications, learningPaths);
 
+  console.log('Writing cheat sheets...');
+  const cheatsheets = writeCheatsheets({ siteDir: __dirname });
+  console.log(`   wrote ${cheatsheets.topics.length} cheat sheet posters`);
+
   console.log('Writing glossary term pages and phase hubs...');
-  const cheatsheetTopics = loadTopics();
-  const cheatsheetCoverage = coverage(cheatsheetTopics);
   const hubs = writeHubs({
-    cheatsheets: cheatsheetCoverage.phases,
+    cheatsheets: cheatsheets.map.phases,
     phases,
     prerequisites: roadmapPrereqs,
     glossary: glossaryTerms,
     categories: GLOSSARY_CATEGORY_ORDER,
     lessonManifest: seoManifests.lessonManifest,
     minutes: lessonMinutes,
+    englishLessonMeta: buildEnglishLessonMeta(phases),
   });
   for (const hub of hubs.phaseModels) phases.find(phase => phase.id === hub.id).hub = hub.href;
 
-  console.log('Writing cheat sheets...');
-  const cheatsheets = writeCheatsheets({ siteDir: __dirname });
   hubs.cheatsheetPages = cheatsheets.pages;
-  console.log(`   wrote ${cheatsheets.topics.length} cheat sheet posters`);
   console.log('Writing practice problems...');
   const practice = writePractice({ siteDir: __dirname });
   hubs.practicePages = practice.pages;
@@ -2326,7 +2415,7 @@ function build() {
   console.log(`   wrote ${interviews.questions.length} interview questions and ${interviews.scenarios.length} scenarios`);
   const glossaryPage = path.join(__dirname, 'glossary.html');
   replaceGeneratedDiscovery(glossaryPage, GLOSSARY_JSONLD_START, GLOSSARY_JSONLD_END, hubs.glossaryJsonLd);
-  replaceGeneratedDiscovery(glossaryPage, GLOSSARY_INDEX_START, GLOSSARY_INDEX_END, hubs.glossaryIndex);
+  replaceGeneratedDiscovery(glossaryPage, GLOSSARY_INDEX_START, GLOSSARY_INDEX_END, bakeGlossaryIndexEs(hubs.glossaryIndex));
 
   // Stats
   let totalLessons = 0;
@@ -2516,42 +2605,43 @@ function writeLanguageSitemaps(lessonManifest, siteDir = __dirname, hubSitemaps 
 function translationLlms(lessonManifest) {
   const translated = translatedLessons(lessonManifest);
   if (!translated.length) return '';
-  let out = `## Lesson translations\n`;
-  out += `Course lessons are also published in ${translated.length} languages: ${translated.map(([lang, entries]) => `${lang} (${NATIVE_NAMES[lang]}, ${entries.length} lessons)`).join(', ')}. Certification lessons, projects, and site pages are English only.\n\n`;
-  out += `- Reader page: ${SITE_ORIGIN}/learn/<phase>/<lesson>?lang=<code>, with its own canonical URL and hreflang alternates\n`;
-  out += `- Markdown: request the reader page with Accept: text/markdown, or GET ${SITE_ORIGIN}/api/v1/resource?path=<lesson path>&lang=<code>\n`;
-  out += `- Raw source: ${TRANSLATION_SOURCE}/<code>/<lesson path>/docs/<code>.md\n`;
-  out += `- [Translated lesson sitemaps](${SITE_ORIGIN}/sitemap-index.xml)\n\n`;
+  let out = `## Traducciones de las lecciones\n`;
+  out += `Las lecciones del curso también se publican en ${translated.length} ${translated.length === 1 ? 'idioma' : 'idiomas'}: ${translated.map(([lang, entries]) => `${lang} (${NATIVE_NAMES[lang]}, ${entries.length} ${entries.length === 1 ? 'lección' : 'lecciones'})`).join(', ')}. Estas traducciones corresponden a las lecciones del curso, no a las certificaciones, los proyectos ni las demás páginas del sitio.\n\n`;
+  out += `- Página de lectura: ${SITE_ORIGIN}/learn/<phase>/<lesson>?lang=<code>, con URL canónica propia y alternativas hreflang\n`;
+  out += `- Markdown: solicita la página de lectura con Accept: text/markdown o usa GET ${SITE_ORIGIN}/api/v1/resource?path=<lesson path>&lang=<code>\n`;
+  out += `- Archivo original: ${TRANSLATION_SOURCE}/<code>/<lesson path>/docs/<code>.md\n`;
+  out += `- [Mapas del sitio con las lecciones traducidas](${SITE_ORIGIN}/sitemap-index.xml)\n\n`;
   return out;
 }
 
 function hubLlms(hubs) {
-  let out = `## Phase overviews\n`;
-  out += `Each phase has an overview page with its lessons, prerequisites, glossary terms, and a short FAQ. Request any overview or term page with Accept: text/markdown to get Markdown.\n\n`;
+  let out = `## Resúmenes de fase\n`;
+  out += `Cada fase tiene una página de resumen con sus lecciones, prerrequisitos, términos del glosario y un FAQ breve. Pide cualquier página de resumen o de término con Accept: text/markdown para recibirla en Markdown.\n\n`;
   for (const phase of hubs.phaseModels) out += `- [${phase.headline}](${SITE_ORIGIN}${phase.href}): ${phase.label}\n`;
-  out += `\n## Glossary term pages\n`;
-  out += `${hubs.termPages.length} glossary terms have their own page at ${SITE_ORIGIN}/glossary/<term slug>. [Glossary term sitemap](${SITE_ORIGIN}/sitemap-glossary.xml)\n\n`;
+  out += `\n## Páginas de términos del glosario\n`;
+  out += `${hubs.termPages.length} términos del glosario tienen su propia página en ${SITE_ORIGIN}/glossary/<slug del término>. [Mapa del sitio del glosario](${SITE_ORIGIN}/sitemap-glossary.xml)\n\n`;
   if (hubs.practice && hubs.practice.problems.length) {
-    const labels = { implement: 'Implement', research: 'Research', train: 'Train', lab: 'Lab' };
-    out += `## Practice tasks\n`;
-    out += `${hubs.practice.problems.length} practice tasks ask the learner to implement code from a lesson, implement a method from a research paper, train a tiny model to a target, or run an experiment and answer with numbers. Python with numpy runs the checks in the browser. Each page holds the statement only, and each task page returns Markdown with Accept: text/markdown. [Practice index in Markdown](${SITE_ORIGIN}/agent-pages/practice/index.md) \`python3 scripts/practice/run.py <id> <file>\` runs the checks offline. [Practice sitemap](${SITE_ORIGIN}/sitemap-practice.xml)\n\n`;
+    const labels = { implement: 'Implementar', research: 'Investigar', train: 'Entrenar', lab: 'Laboratorio' };
+    const levels = { easy: 'fácil', medium: 'media', hard: 'difícil' };
+    out += `## Tareas de práctica\n`;
+    out += `${hubs.practice.problems.length} tareas de práctica piden al aprendiz escribir código de una lección, implementar un método de un paper de investigación, entrenar un modelo pequeño hasta un objetivo o ejecutar un experimento y responder con números. Python con numpy ejecuta las comprobaciones en el navegador. Cada página contiene solo el enunciado, y cada página de tarea devuelve Markdown con Accept: text/markdown. [Índice de práctica en Markdown](${SITE_ORIGIN}/agent-pages/practice/index.md) \`python3 scripts/practice/run.py <id> <file>\` ejecuta las comprobaciones sin conexión. [Mapa del sitio de práctica](${SITE_ORIGIN}/sitemap-practice.xml)\n\n`;
     for (const kind of Object.keys(labels)) {
       const list = hubs.practice.problems.filter(problem => problem.meta.kind === kind);
       if (!list.length) continue;
       out += `### ${labels[kind]}\n\n`;
-      for (const problem of list) out += `- [${problem.meta.title}](${SITE_ORIGIN}${problem.href}) (${problem.meta.difficulty}): ${problem.meta.summary} From [${problem.lessonTitle}](${canonicalLessonUrl(problem.meta.lesson)})\n`;
+      for (const problem of list) out += `- [${problem.meta.title}](${SITE_ORIGIN}${problem.href}) (${levels[problem.meta.difficulty] || problem.meta.difficulty}): ${problem.meta.summary} De [${problem.lessonTitle}](${canonicalLessonUrl(problem.meta.lesson)})\n`;
       out += `\n`;
     }
   }
   if (hubs.interviews && hubs.interviews.items.length) {
     const built = hubs.interviews;
-    out += `## Interview questions and scenarios\n`;
-    out += `${built.questions.length} interview questions and ${built.scenarios.length} incident scenarios in ${built.cards.length} cards. Each question page holds the prompt, then the short answer, the full answer, the follow-ups and the common wrong answers in folded sections. Each scenario page shows its evidence listings in order. Every number in an answer comes from a lesson, a manual section or a capture file in the repository. Each item page returns Markdown with Accept: text/markdown. [Interviews index in Markdown](${SITE_ORIGIN}/agent-pages/interviews/index.md) [Interviews JSON](${SITE_ORIGIN}/api/interviews.json) [Interviews sitemap](${SITE_ORIGIN}/sitemap-interviews.xml)\n\n`;
+    out += `## Preguntas de entrevista y escenarios\n`;
+    out += `${built.questions.length} preguntas de entrevista y ${built.scenarios.length} escenarios de incidentes en ${built.cards.length} fichas. Cada pregunta incluye secciones desplegables con la respuesta corta, la explicación completa, las preguntas de seguimiento y los errores frecuentes. Cada escenario presenta las pruebas en orden. Las cifras de las respuestas proceden de lecciones, manuales o capturas del repositorio. Para recibir una página en Markdown, envía la cabecera Accept: text/markdown. [Índice de entrevistas en Markdown](${SITE_ORIGIN}/agent-pages/interviews/index.md) [Entrevistas en JSON](${SITE_ORIGIN}/api/interviews.json) [Mapa del sitio de entrevistas](${SITE_ORIGIN}/sitemap-interviews.xml)\n\n`;
     for (const card of built.cards) {
       const items = built.byCard.get(card.id);
       if (!items.length) continue;
       out += `### ${card.title}\n\n`;
-      for (const item of items) out += `- [${item.data.title}](${SITE_ORIGIN}/interviews/${item.card}/${item.id}) (level ${item.data.level}, ${item.kind === 'scenario' ? 'scenario' : item.data.kind})\n`;
+      for (const item of items) out += `- [${item.data.title}](${SITE_ORIGIN}/interviews/${item.card}/${item.id}) (nivel ${item.data.level}, ${item.kind === 'scenario' ? 'escenario' : KIND_LABELS_ES[item.data.kind]})\n`;
       out += `\n`;
     }
   }
@@ -2559,13 +2649,14 @@ function hubLlms(hubs) {
 }
 
 function writeLlms(phases, glossaryCount, artifactCount, certifications, lessonManifest, hubs) {
-  const rawOrigin = 'https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/' + resolveRef();
+  const { owner, repo } = sourceRepository();
+  const rawOrigin = `https://raw.githubusercontent.com/${owner}/${repo}/${sourceRevision()}`;
   let total = 0;
   phases.forEach(p => { total += p.lessons.filter(l => lessonPath(l.url)).length; });
   let out = `# AI Engineering from Scratch\n\n`;
   out += `> Un currículo gratuito y de código abierto que construye cada algoritmo central de IA a mano — ${total} lecciones en ${phases.length} fases, desde álgebra lineal hasta agentes autónomos. Python, TypeScript, Rust, Julia, Go.\n\n`;
-  out += `Canonical site: ${SITE_ORIGIN}\n`;
-  out += `Source: https://github.com/rohitg00/ai-engineering-from-scratch\n`;
+  out += `Sitio canónico: ${SITE_ORIGIN}\n`;
+  out += `Fuente: https://github.com/rohitg00/ai-engineering-from-scratch\n`;
   out += `Términos del glosario: ${glossaryCount} · Salidas reutilizables (prompts/skills/agentes): ${artifactCount}\n\n`;
   out += `## Recursos para desarrolladores\n`;
   out += `- [Documentación para desarrolladores](${SITE_ORIGIN}/developer.html) — contratos del sitio legibles por máquina y notas de integración
@@ -2583,7 +2674,7 @@ function writeLlms(phases, glossaryCount, artifactCount, certifications, lessonM
   out += translationLlms(lessonManifest);
   out += `Las rutas de lecciones incluyen títulos, resúmenes, navegación y URLs canónicas legibles por crawlers. Cada enlace markdown sin procesar de abajo es el texto fuente completo. Los directorios de lección pueden incluir también code/ (implementación ejecutable) y quiz.json.\n\n`;
   if (hubs.playground && !hubs.playground.skipped) {
-    out += `${hubs.playground.browser} of the ${hubs.playground.lessons} lessons with code run their Python in the browser with Pyodide: the lesson page has a Run in browser button that opens the code in an editor and runs it. [Runnable lesson map](${SITE_ORIGIN}/playground-map.json) lists each lesson's code files and whether it runs in the browser.\n\n`;
+    out += `${hubs.playground.browser} de las ${hubs.playground.lessons} lecciones con código ejecutan su Python en el navegador con Pyodide: la página de la lección tiene un botón «Ejecutar en el navegador» que abre el código en un editor y lo ejecuta. [Mapa de lecciones ejecutables](${SITE_ORIGIN}/playground-map.json) enumera los archivos de código de cada lección y si se ejecuta en el navegador.\n\n`;
   }
   for (const phase of phases) {
     out += `## Fase ${phase.id}: ${phase.name}\n`;
@@ -2593,35 +2684,34 @@ function writeLlms(phases, glossaryCount, artifactCount, certifications, lessonM
       const p = lessonPath(l.url);
       if (!p) continue;
       const note = l.summary ? ` — ${l.summary}` : '';
-      out += `- [${l.name}](${canonicalLessonUrl(p)}) · [raw](${rawOrigin}/${p}/docs/en.md)${note}\n`;
+      out += `- [${l.name}](${canonicalLessonUrl(p)}) · [Markdown](${rawOrigin}/site/i18n/es/${p}/docs/es.md)${note}\n`;
     }
     out += `\n`;
   }
   out += hubLlms(hubs);
-  out += `## Optional\n`;
-  out += `- [Catalog](${SITE_ORIGIN}/catalog.html) — full searchable lesson index\n`;
-  out += `- [Blogs & Guides](${SITE_ORIGIN}/blogs) - articles and practical guides on AI engineering, developer tools, and building software\n`;
-  out += `- [Roadmap](${SITE_ORIGIN}/roadmap) — prerequisite ordering across phases\n`;
-  out += `- [AI Engineering Learning Paths](${SITE_ORIGIN}/learning-paths.html) — four core domain paths and six career routes connected to practical lessons\n`;
-  if (glossaryCount > 0) out += `- [Glossary](${SITE_ORIGIN}/glossary.html) — plain-language definitions of ${glossaryCount} terms\n`;
-  out += `- [Sponsor the project](${SITE_ORIGIN}/sponsors.html) — sponsorship tiers, rules, and current sponsors from SPONSORS.md\n`;
-  out += `- [AI Engineering Landscape](${SITE_ORIGIN}/landscape.html) - open and closed source AI engineering tools by category, with the data in landscape/entries\n`;
+  out += `## Opcionales\n`;
+  out += `- [Catálogo](${SITE_ORIGIN}/catalog.html) — índice completo de lecciones con búsqueda\n`;
+  out += `- [Blogs y guías](${SITE_ORIGIN}/blogs) - artículos y guías prácticas sobre ingeniería de IA, herramientas para desarrolladores y creación de software\n`;
+  out += `- [Hoja de ruta](${SITE_ORIGIN}/roadmap) — orden de prerrequisitos entre fases\n`;
+  out += `- [Rutas de aprendizaje de ingeniería de IA](${SITE_ORIGIN}/learning-paths.html) — cuatro rutas de dominio y seis itinerarios profesionales conectados con lecciones prácticas\n`;
+  if (glossaryCount > 0) out += `- [Glosario](${SITE_ORIGIN}/glossary.html) — definiciones sencillas de ${glossaryCount} términos\n`;
+  out += `- [Patrocina el proyecto](${SITE_ORIGIN}/sponsors.html) — niveles de patrocinio, reglas y patrocinadores actuales de SPONSORS.md\n`;
+  out += `- [Mapa de ingeniería de IA](${SITE_ORIGIN}/landscape.html) - herramientas de ingeniería de IA abiertas y cerradas por categoría, con los datos en landscape/entries\n`;
   if (certifications && certifications.programs && certifications.programs.length) {
-    out += `\n## Certification preparation\n`;
-    out += `Independent, open-source practice material. Practice scores are not official exam scores and completion does not guarantee certification.\n\n`;
+    out += `\n## Preparación para certificaciones\n`;
+    out += `Material de práctica independiente y de código abierto. Las puntuaciones de práctica no son puntuaciones oficiales de examen y completar el material no garantiza la certificación.\n\n`;
     for (const program of certifications.programs) {
-      if (program.learnerGuidePath) out += `- [${program.name} learner guide](${rawOrigin}/${program.learnerGuidePath})\n`;
-      if (program.tutorSkillPath) out += `- [${program.name} tutor contract](${rawOrigin}/${program.tutorSkillPath})\n`;
+      if (program.learnerGuidePath) out += `- [Guía del aprendiz de ${program.name}](${rawOrigin}/${program.learnerGuidePath})\n`;
+      if (program.tutorSkillPath) out += `- [Contrato de tutor de ${program.name}](${rawOrigin}/${program.tutorSkillPath})\n`;
     }
-    out += `- [Certification catalog](${SITE_ORIGIN}/certifications.html)\n`;
+    out += `- [Catálogo de certificaciones](${SITE_ORIGIN}/certifications.html)\n`;
     for (const track of certifications.tracks) {
       out += `- [${track.credential || track.shortName || track.id}](${SITE_ORIGIN}/certification?id=${encodeURIComponent(track.id)})`;
       if (track.summary) out += ` — ${track.summary}`;
       out += `\n`;
     }
-    const certRawOrigin = 'https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/' + resolveRef();
     for (const lesson of Object.values(certifications.lessonsByPath)) {
-      out += `- [${lesson.name}](${SITE_ORIGIN}/lesson?path=${encodeURIComponent(lesson.path)}) · [raw](${certRawOrigin}/${lesson.path}/docs/en.md)`;
+      out += `- [${lesson.name}](${SITE_ORIGIN}/lesson?path=${encodeURIComponent(lesson.path)}) · [Markdown](${rawOrigin}/${lesson.path}/docs/es.md)`;
       if (lesson.summary) out += ` — ${lesson.summary}`;
       out += `\n`;
     }
@@ -2649,9 +2739,9 @@ function syncReadme(lessons) {
       const fmt = n => Number(n).toLocaleString('en-US');
       const block =
         '<!-- STATS:START (generated from site/stats.json by build.js — do not edit by hand) -->\n' +
-        `<p align="center"><sub><b>${fmt(s.visitors30d)}</b> readers &nbsp;·&nbsp; ` +
-        `<b>${fmt(s.pageViews30d)}</b> page views in the last ${s.period} &nbsp;·&nbsp; ` +
-        `as of ${s.updated}</sub></p>\n` +
+        `<p align="center"><sub><b>${fmt(s.visitors30d)}</b> lectores &nbsp;·&nbsp; ` +
+        `<b>${fmt(s.pageViews30d)}</b> visitas a las páginas en los últimos ${s.period.replace(/ days$/, ' días')} &nbsp;·&nbsp; ` +
+        `datos al ${s.updated}</sub></p>\n` +
         '<!-- STATS:END -->';
       const statsRe = /(?:<!-- STATS:START[\s\S]*?<!-- STATS:END -->|\[stats-start\]: #[\s\S]*?\[stats-end\]: #)/;
       if (statsRe.test(md)) {
@@ -2713,8 +2803,9 @@ module.exports = {
   githubSourceUrl,
   sourceRepository,
   lessonDocumentSeo,
-  GLOSSARY_CATEGORY_ORDER,
   annotateLessonMeta,
+  buildEnglishLessonMeta,
+  GLOSSARY_CATEGORY_ORDER,
   parseCurriculumPrereqs,
   parseGlossary,
   parseReadme,

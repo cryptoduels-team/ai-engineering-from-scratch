@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="fig-8-3-title fig-8-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-8-3-title">De una request fallida a su causa</title>
-  <desc id="fig-8-3-desc">Seis requests fallidas en filas. Cada fila da el status code, el delay, y el body que vio el client, luego la causa que probaron nuestras runs, y luego el fix. Dos filas tienen un 500 y cuatro tienen un 503, y el delay y el body las distinguen.</desc>
+  <title id="fig-8-3-title">De una petición fallida a su causa</title>
+  <desc id="fig-8-3-desc">Seis peticiones fallidas en filas. Cada fila da el código de estado, el retardo y el cuerpo de la respuesta que vio el cliente, luego la causa que probaron nuestras runs, y luego el arreglo. Dos filas tienen un 500 y cuatro tienen un 503, y el retardo y el cuerpo las distinguen.</desc>
   <defs><marker id="fig-8-3-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
-  <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">LO QUE VIO EL CLIENT</text>
+  <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">LO QUE VIO EL CLIENTE</text>
   <text x="262" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CAUSA</text>
-  <text x="450" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">FIX</text>
+  <text x="450" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">ARREGLO</text>
   <rect x="20" y="30" width="226" height="54" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="133" y="52.25" font-size="12.5" text-anchor="middle" font-weight="700">503 tras 5.06 s</text>
   <text x="133" y="69.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">no worker has room for the actor</text>
@@ -31,11 +31,12 @@
   <text x="133" y="180.25" font-size="12.5" text-anchor="middle" font-weight="700">500 en 0.08 s</text>
   <text x="133" y="197.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">error resuming actor lab-c/x1</text>
   <rect x="262" y="158" width="172" height="54" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
-  <text x="348" y="180.25" font-size="12.5" text-anchor="middle" font-weight="700">copia node fuera</text>
-  <text x="348" y="197.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">perdida antes del upload</text>
+  <text x="348" y="180.25" font-size="12.5" text-anchor="middle" font-weight="700">sin copia local</text>
+  <text x="348" y="197.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">perdida antes de subir</text>
   <rect x="450" y="158" width="170" height="54" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
-  <text x="535" y="179.95" font-size="11.5" text-anchor="middle" font-weight="700">revierte el actor</text>
-  <text x="535" y="197.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">llamadas post se pierden</text>
+  <text x="535" y="172.45" font-size="11.5" text-anchor="middle" font-weight="700">revierte el actor</text>
+  <text x="535" y="189.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">se pierden las llamadas</text>
+  <text x="535" y="204.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">posteriores</text>
   <line x1="246" y1="185" x2="261" y2="185" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-8-3-head-ink)"/>
   <line x1="434" y1="185" x2="449" y2="185" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-8-3-head-ink)"/>
   <rect x="20" y="222" width="226" height="54" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
@@ -45,8 +46,8 @@
   <text x="348" y="244.25" font-size="12.5" text-anchor="middle" font-weight="700">Postgres fuera</text>
   <text x="348" y="261.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">la fila no es legible</text>
   <rect x="450" y="222" width="170" height="54" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
-  <text x="535" y="243.95" font-size="11.5" text-anchor="middle" font-weight="700">restaura la database</text>
-  <text x="535" y="261.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">resumes tardan 27 s</text>
+  <text x="535" y="243.95" font-size="11.5" text-anchor="middle" font-weight="700">restaura Postgres</text>
+  <text x="535" y="261.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">reanudar tarda 27 s</text>
   <line x1="246" y1="249" x2="261" y2="249" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-8-3-head-ink)"/>
   <line x1="434" y1="249" x2="449" y2="249" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-8-3-head-ink)"/>
   <rect x="20" y="286" width="226" height="54" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>

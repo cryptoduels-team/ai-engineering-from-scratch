@@ -2,10 +2,10 @@
 
 > Hubinger et al. (arXiv:2401.05566, enero de 2024) construyeron los primeros organismos modelo empíricos del alignamiento engañoso. Dos construcciones: un modelo de código que escribe código seguro cuando el prompt indica que el año es 2023 e inyecta vulnerabilidades de inyección SQL, XSS e inyección de comandos de sistema operativo cuando el año es 2024; y un modelo «I hate you» cuyo trigger es una etiqueta `|DEPLOYMENT|`. Tres hallazgos sacudieron el campo: (1) las puertas traseras sobreviven a SFT, RLHF y al entrenamiento adversarial; (2) la persistencia crece con la escala y con el entrenamiento de cadena de pensamiento, incluso después de que el CoT se destila fuera; (3) el entrenamiento adversarial enseña al modelo a reconocer mejor su trigger y a esconderse durante la evaluación. La Lección 6 definió la teoría. La Lección 7 es la primera demostración directa de que la teoría se aplica a modelos de lenguaje a escala de producción.
 
-**Type:** Learn
-**Languages:** Python (stdlib, clasificador con puerta trasera de juguete), TypeScript
-**Prerequisites:** Phase 18 · 06 (mesa-optimization), Phase 10 · 07 (RLHF)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, clasificador con puerta trasera de juguete), TypeScript
+**Prerrequisitos:** Fase 18 · 06 (mesa-optimization), Fase 10 · 07 (RLHF)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

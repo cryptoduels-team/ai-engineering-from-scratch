@@ -36,7 +36,7 @@
   function embeddingLookup(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
     var tx = 40, ty = 28, rw = 96, rh = 26, rows = 6;
-    svg.appendChild(txt(tx + rw / 2, ty - 8, 'token table  (V, D)', MUTE, 10));
+    svg.appendChild(txt(tx + rw / 2, ty - 8, 'tabla de tokens  (V, D)', MUTE, 10));
     var i;
     for (i = 0; i < rows; i++) {
       var ry = ty + i * rh;
@@ -47,7 +47,7 @@
     var sel = svgEl('rect', { x: tx - 2, y: ty - 2, width: rw + 4, height: rh - 1, rx: 4, fill: BP, opacity: '0.14', stroke: BP, 'stroke-width': '2.4' });
     sel.appendChild(anim('y', (ty - 2) + ';' + (ty - 2 + 3 * rh) + ';' + (ty - 2 + 3 * rh), '3s', { keyTimes: '0;0.45;1' }));
     svg.appendChild(sel);
-    svg.appendChild(txt(tx + rw / 2, ty + 3 * rh + 16, 'row 3', BP, 9));
+    svg.appendChild(txt(tx + rw / 2, ty + 3 * rh + 16, 'fila 3', BP, 9));
     // arrow: selected row flows right to the dense vector
     var flow = svgEl('path', { d: 'M' + (tx + rw + 4) + ' ' + (ty + 3 * rh + 11) + ' H300', fill: 'none', stroke: BP, 'stroke-width': '2', 'stroke-dasharray': '6 5' });
     flow.appendChild(anim('stroke-dashoffset', '22;0', '1s', { begin: '1.2s' }));
@@ -56,24 +56,24 @@
     var vx = 308, vy = ty + 3 * rh - 4, cell = 18;
     var tg = svgEl('g', {});
     for (i = 0; i < 5; i++) tg.appendChild(svgEl('rect', { x: vx + i * cell, y: vy, width: cell - 2, height: 22, rx: 2, fill: BP, opacity: (0.3 + i * 0.12).toFixed(2) }));
-    tg.appendChild(txt(vx + 5 * cell / 2, vy - 6, 'token vec (D)', BP, 9));
+    tg.appendChild(txt(vx + 5 * cell / 2, vy - 6, 'vec de tokens (D)', BP, 9));
     tg.appendChild(anim('opacity', '0;0;1;1', '3s', { keyTimes: '0;0.55;0.75;1', fill: 'freeze' }));
     svg.appendChild(tg);
     // position vector below it, then plus sign and sum
     var py = vy + 64;
     var pg = svgEl('g', {});
     for (i = 0; i < 5; i++) pg.appendChild(svgEl('rect', { x: vx + i * cell, y: py, width: cell - 2, height: 22, rx: 2, fill: WARN, opacity: (0.3 + i * 0.12).toFixed(2) }));
-    pg.appendChild(txt(vx + 5 * cell / 2, py + 36, 'position vec (D)', WARN, 9));
+    pg.appendChild(txt(vx + 5 * cell / 2, py + 36, 'vec de posición (D)', WARN, 9));
     svg.appendChild(pg);
     svg.appendChild(txt(vx + 5 * cell + 16, (vy + py) / 2 + 16, '+', INK, 18, 'middle'));
     var sumg = svgEl('g', {});
     for (i = 0; i < 5; i++) sumg.appendChild(svgEl('rect', { x: vx + 5 * cell + 30 + i * cell, y: (vy + py) / 2 + 4, width: cell - 2, height: 22, rx: 2, fill: INK, opacity: (0.25 + i * 0.13).toFixed(2) }));
-    sumg.appendChild(txt(vx + 5 * cell + 30 + 5 * cell / 2, (vy + py) / 2 - 4, 'input (B,T,D)', INK, 9));
+    sumg.appendChild(txt(vx + 5 * cell + 30 + 5 * cell / 2, (vy + py) / 2 - 4, 'entrada (B,T,D)', INK, 9));
     sumg.appendChild(anim('opacity', '0;0;1;1', '3s', { keyTimes: '0;0.7;0.9;1', fill: 'freeze' }));
     svg.appendChild(sumg);
-    card(host, 'EMBEDDING LOOKUP', 'select row · add position',
+    card(host, 'BÚSQUEDA DE EMBEDDINGS', 'selecciona fila · suma posición',
       svg,
-      'A token id is not arithmetic; it is an index. The id selects one row of the token table, returning a dense vector the model treats as the meaning of that id. Position has no inherent vector either, so a parallel positional embedding is looked up by slot and summed elementwise. The result is the (B, T, D) tensor the first attention block consumes.');
+      'Un id de token no es aritmética; es un índice. El id selecciona una fila de la tabla de tokens y devuelve un vector denso que el modelo trata como el significado de ese id. La posición tampoco tiene un vector inherente, así que se busca un embedding posicional paralelo por slot y se suma elemento a elemento. El resultado es el tensor (B, T, D) que consume el primer bloque de atención.');
   }
 
   // ── 34: transformer block — two residual bypasses skip the sublayers ────────
@@ -87,10 +87,10 @@
       if (sub) g.appendChild(txt(sx + w / 2, y + h / 2 + 12, sub, MUTE, 8));
       return g;
     }
-    svg.appendChild(txt(sx + w / 2, 16, 'input  (B, T, D)', INK, 10));
+    svg.appendChild(txt(sx + w / 2, 16, 'entrada  (B, T, D)', INK, 10));
     var ln1 = block(28, 26, 'LayerNorm 1', '', SURF, MUTE);
-    var attn = block(64, 40, 'attention', 'causal · multi-head', BG, BP);
-    var add1 = block(116, 24, 'add residual', '', BG, MUTE);
+    var attn = block(64, 40, 'atención', 'causal · multi-cabeza', BG, BP);
+    var add1 = block(116, 24, 'suma residual', '', BG, MUTE);
     var ln2 = block(150, 24, 'LayerNorm 2', '', SURF, MUTE);
     var mlp = block(182, 38, 'MLP  D→4D→D', '', BG, BP);
     host.setAttribute('data-static-time', '0.42');
@@ -111,30 +111,30 @@
     var rp2 = svgEl('path', { d: 'M' + sx + ' 132 C 120 132, 120 232, ' + sx + ' 232', fill: 'none', stroke: BP, 'stroke-width': '2', 'stroke-dasharray': '7 5' });
     rp2.appendChild(anim('stroke-dashoffset', '120;0', '2.2s', { begin: '0.5s' }));
     svg.appendChild(rp2);
-    svg.appendChild(txt(sx + w / 2, 238, 'output  (B, T, D)', INK, 10));
+    svg.appendChild(txt(sx + w / 2, 238, 'salida  (B, T, D)', INK, 10));
     // pre-LN annotation on the right
     svg.appendChild(txt(420, 60, 'pre-LN:', INK, 10, 'middle'));
-    svg.appendChild(txt(420, 76, 'norm sits', SOFT, 9, 'middle'));
-    svg.appendChild(txt(420, 90, 'inside the', SOFT, 9, 'middle'));
-    svg.appendChild(txt(420, 104, 'bypass, so', SOFT, 9, 'middle'));
-    svg.appendChild(txt(420, 118, 'the residual', SOFT, 9, 'middle'));
-    svg.appendChild(txt(420, 132, 'path stays', SOFT, 9, 'middle'));
-    svg.appendChild(txt(420, 146, 'clean to depth', BP, 9, 'middle'));
-    card(host, 'TRANSFORMER BLOCK', 'two residual bypasses',
+    svg.appendChild(txt(420, 76, 'la norm va', SOFT, 9, 'middle'));
+    svg.appendChild(txt(420, 90, 'dentro del', SOFT, 9, 'middle'));
+    svg.appendChild(txt(420, 104, 'bypass, así', SOFT, 9, 'middle'));
+    svg.appendChild(txt(420, 118, 'la ruta', SOFT, 9, 'middle'));
+    svg.appendChild(txt(420, 132, 'residual queda', SOFT, 9, 'middle'));
+    svg.appendChild(txt(420, 146, 'limpia a profundidad', BP, 9, 'middle'));
+    card(host, 'BLOQUE TRANSFORMER', 'dos bypasses residuales',
       svg,
-      'The block has exactly two sublayers and two residual paths. The input forks: one copy flows through LayerNorm then attention, the other skips straight to the add. The same fork repeats around the MLP. The clean bypass is what lets gradients reach the bottom of a deep stack, and placing the norm inside the bypass (pre-LN) is why the stack trains without a warmup crutch.');
+      'El bloque tiene exactamente dos subcapas y dos rutas residuales. La entrada se bifurca: una copia fluye por LayerNorm y luego atención, la otra salta directo a la suma. La misma bifurcación se repite alrededor del MLP. El bypass limpio es lo que permite que los gradientes lleguen al fondo de una pila profunda, y colocar la norm dentro del bypass (pre-LN) es la razón por la que la pila entrena sin muletas de warmup.');
   }
 
   // ── 35: GPT assembly — stack of blocks, head tied back to the token table ──
   function gptAssembly(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 304' });
     var cx = 200, w = 150;
-    svg.appendChild(txt(cx + w / 2, 16, 'token ids  (B, T)', INK, 10));
+    svg.appendChild(txt(cx + w / 2, 16, 'ids de tokens  (B, T)', INK, 10));
     // token + position embedding merge
     svg.appendChild(svgEl('rect', { x: cx, y: 24, width: 66, height: 30, rx: 4, fill: BG, stroke: BP, 'stroke-width': '1.8' }));
-    svg.appendChild(txt(cx + 33, 43, 'tok emb', BP, 9));
+    svg.appendChild(txt(cx + 33, 43, 'emb de token', BP, 9));
     svg.appendChild(svgEl('rect', { x: cx + 84, y: 24, width: 66, height: 30, rx: 4, fill: BG, stroke: WARN, 'stroke-width': '1.8' }));
-    svg.appendChild(txt(cx + 117, 43, 'pos emb', WARN, 9));
+    svg.appendChild(txt(cx + 117, 43, 'emb de posición', WARN, 9));
     svg.appendChild(txt(cx + 75, 70, '⊕', INK, 14));
     // the stack of 12 blocks as compressed bars, lighting up top to bottom
     var by = 84, bh = 11, n = 12, i;
@@ -144,30 +144,30 @@
       r.appendChild(anim('opacity', '0.16;0.9;0.16', '3.2s', { begin: (i * 0.14) + 's' }));
       svg.appendChild(r);
     }
-    svg.appendChild(txt(cx - 6, by + 6 * (bh + 1), '12 blocks', MUTE, 9, 'end'));
+    svg.appendChild(txt(cx - 6, by + 6 * (bh + 1), '12 bloques', MUTE, 9, 'end'));
     var ly = by + n * (bh + 1) + 6;
     svg.appendChild(svgEl('rect', { x: cx + 20, y: ly, width: w - 40, height: 22, rx: 3, fill: SURF, stroke: MUTE, 'stroke-width': '1.4' }));
-    svg.appendChild(txt(cx + w / 2, ly + 15, 'final LayerNorm', SOFT, 9));
+    svg.appendChild(txt(cx + w / 2, ly + 15, 'LayerNorm final', SOFT, 9));
     // LM head
     var hy = ly + 32;
     svg.appendChild(svgEl('rect', { x: cx + 20, y: hy, width: w - 40, height: 26, rx: 4, fill: BG, stroke: BP, 'stroke-width': '1.8' }));
-    svg.appendChild(txt(cx + w / 2, hy + 17, 'LM head → logits', BP, 9));
+    svg.appendChild(txt(cx + w / 2, hy + 17, 'cabeza LM → logits', BP, 9));
     // weight-tying arc: head reuses the token table
     var tie = svgEl('path', { d: 'M' + (cx + 20) + ' ' + (hy + 13) + ' C 90 ' + (hy + 13) + ', 90 39, ' + cx + ' 39', fill: 'none', stroke: BP, 'stroke-width': '1.8', 'stroke-dasharray': '6 5' });
     tie.appendChild(anim('stroke-dashoffset', '200;0', '2.6s'));
     svg.appendChild(tie);
-    svg.appendChild(txt(78, (hy + 39) / 2 + 20, 'weights', BP, 9, 'middle'));
-    svg.appendChild(txt(78, (hy + 39) / 2 + 32, 'tied', BP, 9, 'middle'));
+    svg.appendChild(txt(78, (hy + 39) / 2 + 20, 'pesos', BP, 9, 'middle'));
+    svg.appendChild(txt(78, (hy + 39) / 2 + 32, 'compartidos', BP, 9, 'middle'));
     // param tally on the right
-    svg.appendChild(txt(440, 70, '124M total', INK, 11, 'middle'));
+    svg.appendChild(txt(440, 70, '124M en total', INK, 11, 'middle'));
     svg.appendChild(txt(440, 88, '50257 × 768', SOFT, 9, 'middle'));
     svg.appendChild(txt(440, 102, '+ 1024 × 768', SOFT, 9, 'middle'));
-    svg.appendChild(txt(440, 116, '+ 12 blocks', SOFT, 9, 'middle'));
-    svg.appendChild(txt(440, 132, 'head free', BP, 9, 'middle'));
-    svg.appendChild(txt(440, 146, '(tied)', BP, 9, 'middle'));
-    card(host, 'GPT ASSEMBLY', 'embed · stack · tie',
+    svg.appendChild(txt(440, 116, '+ 12 bloques', SOFT, 9, 'middle'));
+    svg.appendChild(txt(440, 132, 'cabeza gratis', BP, 9, 'middle'));
+    svg.appendChild(txt(440, 146, '(compartida)', BP, 9, 'middle'));
+    card(host, 'ENSAMBLADO DE GPT', 'embed · pila · vínculo',
       svg,
-      'The whole 124M model is four pieces: a token table, a position table summed into it, twelve identical blocks lit in sequence, a final LayerNorm, and a language-model head. The head is not new weights; it reuses the token-embedding matrix transposed, which is why tying saves roughly 38M parameters at this scale and makes the count land exactly on the reference.');
+      'El modelo completo de 124M son cuatro piezas: una tabla de tokens, una tabla de posición sumada en ella, doce bloques idénticos iluminados en secuencia, una LayerNorm final y una cabeza de modelo de lenguaje. La cabeza no son pesos nuevos; reutiliza la matriz de embeddings de tokens transpuesta, y por eso compartirla ahorra unos 38M parámetros a esta escala y hace que el conteo caiga exactamente en la referencia.');
   }
 
   // ── 37: weight remapping — pretrained names rewired into local names ────────
@@ -176,8 +176,8 @@
     var lx = 30, rx = 330, w = 168, rh = 34, gap = 10, y0 = 40;
     var src = ['wte', 'h.0.attn.c_attn', 'h.0.mlp.c_fc'];
     var dst = ['tok_embed', 'blocks.0.attn.qkv', 'blocks.0.mlp.fc1'];
-    svg.appendChild(txt(lx + w / 2, 24, 'pretrained names', MUTE, 10));
-    svg.appendChild(txt(rx + w / 2, 24, 'local model', BP, 10));
+    svg.appendChild(txt(lx + w / 2, 24, 'nombres preentrenados', MUTE, 10));
+    svg.appendChild(txt(rx + w / 2, 24, 'modelo local', BP, 10));
     var i;
     for (i = 0; i < src.length; i++) {
       var y = y0 + i * (rh + gap);
@@ -196,12 +196,12 @@
     }
     // shape-check gate in the middle
     svg.appendChild(svgEl('rect', { x: 248, y: y0, width: 24, height: 3 * (rh + gap) - gap, rx: 4, fill: SURF, stroke: MUTE, 'stroke-width': '1.4' }));
-    svg.appendChild(txt(260, y0 - 6, 'shape', MUTE, 8));
+    svg.appendChild(txt(260, y0 - 6, 'forma', MUTE, 8));
     svg.appendChild(txt(260, y0 + (3 * (rh + gap) - gap) / 2, 'check', MUTE, 8, 'middle'));
-    svg.appendChild(txt(rx + w / 2, y0 + 3 * (rh + gap) - gap + 16, '✗ mismatch logged', WARN, 8, 'middle'));
-    card(host, 'WEIGHT REMAP', 'rename · shape-check · assign',
+    svg.appendChild(txt(rx + w / 2, y0 + 3 * (rh + gap) - gap + 16, '✗ forma incompatible registrada', WARN, 8, 'middle'));
+    card(host, 'REMAP DE PESOS', 'renombrar · comprobar forma · asignar',
       svg,
-      'A published checkpoint carries the original implementation\'s parameter names, not yours. The loader is a string-to-string mapper feeding a single shape check: matching tensors copy under no_grad into the local name, mismatches are logged and refused rather than copied blindly. Every assignment is recorded so a misload shows up in the report instead of as silent gibberish at generation time.');
+      'Un checkpoint publicado lleva los nombres de parámetros de la implementación original, no los tuyos. El loader es un mapeador de cadena a cadena que alimenta una única comprobación de forma: los tensores coincidentes se copian bajo no_grad al nombre local, los desacuerdos se registran y se rechazan en lugar de copiarse a ciegas. Cada asignación queda registrada para que una carga errónea aparezca en el reporte en lugar de como texto sin sentido silencioso al generar.');
   }
 
   // ── 39: SFT loss masking — instruction tokens get -100, only response scored ─
@@ -210,7 +210,7 @@
     var toks = ['<INST>', 'capital', 'of', 'France', '<RESP>', 'Paris', 'is', 'it'];
     var mask = [0, 0, 0, 0, 0, 1, 1, 1]; // 1 = response, scored
     var bw = 56, gap = 4, x0 = 24, y = 56;
-    svg.appendChild(txt(x0, 18, 'one causal sequence', MUTE, 10, 'start'));
+    svg.appendChild(txt(x0, 18, 'una secuencia causal', MUTE, 10, 'start'));
     var i;
     for (i = 0; i < toks.length; i++) {
       var x = x0 + i * (bw + gap);
@@ -228,28 +228,28 @@
     // bracket marking the masked instruction region
     var instW = 5 * (bw + gap) - gap;
     svg.appendChild(svgEl('path', { d: 'M' + x0 + ' ' + (y - 8) + ' V' + (y - 14) + ' H' + (x0 + instW) + ' V' + (y - 8), fill: 'none', stroke: MUTE, 'stroke-width': '1.4' }));
-    svg.appendChild(txt(x0 + instW / 2, y - 20, 'instruction · masked, zero gradient', MUTE, 9));
+    svg.appendChild(txt(x0 + instW / 2, y - 20, 'instrucción · enmascarada, gradiente cero', MUTE, 9));
     var respX = x0 + 5 * (bw + gap);
     var respW = 3 * (bw + gap) - gap;
     svg.appendChild(svgEl('path', { d: 'M' + respX + ' ' + (y - 8) + ' V' + (y - 14) + ' H' + (respX + respW) + ' V' + (y - 8), fill: 'none', stroke: BP, 'stroke-width': '1.6' }));
-    svg.appendChild(txt(respX + respW / 2, y - 20, 'response · scored', BP, 9));
+    svg.appendChild(txt(respX + respW / 2, y - 20, 'respuesta · puntuada', BP, 9));
     // gradient flowing only into the response region
     var gy = y + 78;
     var grad = svgEl('path', { d: 'M' + (respX + respW / 2) + ' ' + gy + ' V' + (gy + 24), fill: 'none', stroke: BP, 'stroke-width': '2', 'stroke-dasharray': '5 4' });
     grad.appendChild(anim('stroke-dashoffset', '0;18', '1s'));
     svg.appendChild(grad);
     svg.appendChild(svgEl('polygon', { points: (respX + respW / 2 - 4) + ',' + (gy + 24) + ' ' + (respX + respW / 2 + 4) + ',' + (gy + 24) + ' ' + (respX + respW / 2) + ',' + (gy + 32), fill: BP }));
-    svg.appendChild(txt(respX + respW / 2, gy + 46, 'update', BP, 9));
-    card(host, 'SFT LOSS MASK', 'instruction off · response scored',
+    svg.appendChild(txt(respX + respW / 2, gy + 46, 'actualización', BP, 9));
+    card(host, 'MÁSCARA DE PÉRDIDA SFT', 'instrucción desactivada · respuesta puntuada',
       svg,
-      'Instruction tuning packs each example into one sequence with boundary tokens, but the instruction is given, not learned. The collate function sets those positions to ignore_index -100 so cross-entropy skips them entirely. Only the tokens after the response boundary contribute loss, so the gradient teaches the model to produce the answer rather than to memorize the prompt.');
+      'El instruction tuning empaqueta cada ejemplo en una secuencia con tokens de frontera, pero la instrucción se da, no se aprende. La función collate fija esas posiciones en ignore_index -100 para que la entropía cruzada las salte por completo. Solo los tokens después de la frontera de la respuesta aportan pérdida, así el gradiente le enseña al modelo a producir la respuesta en lugar de memorizar el prompt.');
   }
 
   // ── 43: HDF5 buffer-then-extend — buffer fills, dataset resizes, range written ─
   function hdf5Buffer(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 230' });
     // incoming token stream on the left
-    svg.appendChild(txt(60, 36, 'tokenized docs', MUTE, 10));
+    svg.appendChild(txt(60, 36, 'docs tokenizados', MUTE, 10));
     var fy = 50;
     var b;
     for (b = 0; b < 4; b++) {
@@ -272,7 +272,7 @@
     svg.appendChild(txt(bx + bw + 20, by - 8, 'flush', BP, 8));
     // the HDF5 dataset that resizes by one chunk each flush
     var hx = 320, hy = 46, ch = 36, chunks = 4, cyc;
-    svg.appendChild(txt(hx + (chunks * (ch + 4)) / 2, hy - 12, 'HDF5 resizable dataset', SOFT, 9));
+    svg.appendChild(txt(hx + (chunks * (ch + 4)) / 2, hy - 12, 'conjunto de datos HDF5 redimensionable', SOFT, 9));
     for (cyc = 0; cyc < chunks; cyc++) {
       var cxp = hx + cyc * (ch + 4);
       var c = svgEl('rect', { x: cxp, y: hy, width: ch, height: 40, rx: 3, fill: BP, opacity: '0.12', stroke: BP, 'stroke-width': '1.4' });
@@ -282,27 +282,27 @@
       }
       svg.appendChild(c);
     }
-    svg.appendChild(txt(hx + (chunks - 1) * (ch + 4) + ch / 2, hy + 58, 'new range', BP, 8));
+    svg.appendChild(txt(hx + (chunks - 1) * (ch + 4) + ch / 2, hy + 58, 'rango nuevo', BP, 8));
     // mmap read marker at training time
     svg.appendChild(svgEl('rect', { x: hx, y: 150, width: chunks * (ch + 4) - 4, height: 26, rx: 3, fill: SURF, stroke: MUTE, 'stroke-width': '1.4' }));
-    svg.appendChild(txt(hx + (chunks * (ch + 4)) / 2 - 2, 167, 'mmap slice → batch buffer', SOFT, 9));
+    svg.appendChild(txt(hx + (chunks * (ch + 4)) / 2 - 2, 167, 'porción mmap → buffer de lote', SOFT, 9));
     var rd = svgEl('rect', { x: hx, y: 151, width: 30, height: 24, rx: 2, fill: WARN, opacity: '0.4' });
     rd.appendChild(anim('x', hx + ';' + (hx + chunks * (ch + 4) - 34) + ';' + hx, '4s'));
     svg.appendChild(rd);
-    card(host, 'HDF5 CORPUS', 'buffer · resize · mmap read',
+    card(host, 'CORPUS HDF5', 'buffer · redimensionar · lectura mmap',
       svg,
-      'Writing one document at a time fragments the file; writing everything at once loses the shard on a crash. The honest discipline is buffer-then-extend: accumulate tokens until the buffer matches the chunk size, resize the dataset by exactly that chunk, and write the new range. At training time a memory-mapped slice copies a hyperslab straight from the page cache into the batch buffer.');
+      'Escribir un documento a la vez fragmenta el archivo; escribir todo a la vez pierde el shard en un crash. La disciplina honesta es buffer-then-extend: acumula tokens hasta que el buffer iguale el tamaño del chunk, redimensiona el conjunto de datos exactamente en ese chunk, y escribe el rango nuevo. En tiempo de entrenamiento, una porción memory-mapped copia un hyperslab directo desde la caché de páginas al buffer de lote.');
   }
 
   // ── 46: gradient accumulation — micro-batches pile grads, step on the last ──
   function gradAccum(host) {
     var svg = svgEl('svg', { viewBox: '0 0 520 230' });
     var n = 4, bw = 70, gap = 22, x0 = 36, y = 40;
-    svg.appendChild(txt(260, 22, 'one effective batch = 4 micro-batches', MUTE, 10));
+    svg.appendChild(txt(260, 22, 'un batch efectivo = 4 micro-batches', MUTE, 10));
     // a gradient buffer bar that fills across the micro-batches
     var gy = 150, gx = x0, gw = n * (bw + gap) - gap;
     svg.appendChild(svgEl('rect', { x: gx, y: gy, width: gw, height: 24, rx: 3, fill: 'none', stroke: MUTE, 'stroke-width': '1.6' }));
-    svg.appendChild(txt(gx, gy - 8, 'accumulated grad buffer', MUTE, 9, 'start'));
+    svg.appendChild(txt(gx, gy - 8, 'buffer de gradiente acumulado', MUTE, 9, 'start'));
     var fill = svgEl('rect', { x: gx + 1, y: gy + 1, width: 0, height: 22, rx: 2, fill: BP, opacity: '0.4' });
     fill.appendChild(anim('width', '0;' + (gw / 4) + ';' + (gw / 2) + ';' + (3 * gw / 4) + ';' + (gw - 2) + ';0;0', '4s', { keyTimes: '0;0.2;0.4;0.6;0.85;0.9;1' }));
     svg.appendChild(fill);
@@ -326,14 +326,14 @@
     var sx = gx + gw + 18;
     var stepg = svgEl('g', {});
     stepg.appendChild(svgEl('rect', { x: sx, y: gy - 4, width: 86, height: 32, rx: 5, fill: WARN, opacity: '0.16', stroke: WARN, 'stroke-width': '2' }));
-    stepg.appendChild(txt(sx + 43, gy + 16, 'optimizer step', WARN, 9));
+    stepg.appendChild(txt(sx + 43, gy + 16, 'paso del optimizador', WARN, 9));
     stepg.appendChild(anim('opacity', '0.15;0.15;1;0.15', '4s', { keyTimes: '0;0.82;0.88;1' }));
     svg.appendChild(stepg);
-    svg.appendChild(txt(sx + 43, gy + 44, 'once per', MUTE, 8));
-    svg.appendChild(txt(sx + 43, gy + 56, 'effective batch', MUTE, 8));
-    card(host, 'GRADIENT ACCUMULATION', 'pile grads · step on last',
+    svg.appendChild(txt(sx + 43, gy + 44, 'una vez por', MUTE, 8));
+    svg.appendChild(txt(sx + 43, gy + 56, 'batch efectivo', MUTE, 8));
+    card(host, 'ACUMULACIÓN DE GRADIENTES', 'acumula gradientes · paso en el último',
       svg,
-      'When the accelerator holds 32 examples but the loss curve wants 512, run the backward pass micro-batch by micro-batch and let the gradients sum inside the parameter buffers. Each loss is divided by the accumulation count so the running sum matches a single full-batch backward, and the optimizer steps exactly once when the buffer is full, with synchronization deferred to the last micro-batch.');
+      'Cuando el acelerador contiene 32 ejemplos pero la curva de pérdida quiere 512, ejecuta la pasada hacia atrás micro-batch por micro-batch y deja que los gradientes se sumen dentro de los buffers de parámetros. Cada pérdida se divide por el conteo de acumulación para que la suma corrida iguale a una sola backward de batch completo, y el optimizador ejecuta su paso exactamente una vez cuando el buffer está lleno, con la sincronización aplazada al último micro-batch.');
   }
 
   // ── 47: atomic checkpoint — write temp, fsync, rename over the good file ────
@@ -341,8 +341,8 @@
     var svg = svgEl('svg', { viewBox: '0 0 520 240' });
     // payload buckets gathering into one file on the left
     var px = 30, py = 36, bw = 116, bh = 18, gap = 5;
-    var parts = ['model', 'optimizer', 'scheduler', 'step + losses', 'RNG state'];
-    svg.appendChild(txt(px + bw / 2, py - 10, 'checkpoint payload', MUTE, 9));
+    var parts = ['modelo', 'optimizador', 'scheduler', 'pasos + pérdidas', 'estado RNG'];
+    svg.appendChild(txt(px + bw / 2, py - 10, 'carga del checkpoint', MUTE, 9));
     var i;
     for (i = 0; i < parts.length; i++) {
       var yy = py + i * (bh + gap);
@@ -358,30 +358,30 @@
     svg.appendChild(flow);
     svg.appendChild(svgEl('rect', { x: tx, y: ty, width: 96, height: 46, rx: 5, fill: 'none', stroke: MUTE, 'stroke-width': '1.6', 'stroke-dasharray': '4 4' }));
     svg.appendChild(txt(tx + 48, ty + 20, 'ckpt.tmp', MUTE, 10));
-    svg.appendChild(txt(tx + 48, ty + 36, 'write + fsync', MUTE, 8));
+    svg.appendChild(txt(tx + 48, ty + 36, 'escritura + fsync', MUTE, 8));
     // the atomic rename arc onto the final filename
     var fx = 400, fy = 70;
     var ren = svgEl('path', { d: 'M' + (tx + 96) + ' ' + (ty + 23) + ' C ' + (fx - 20) + ' ' + (ty + 23) + ', ' + (fx - 20) + ' ' + (fy + 23) + ', ' + fx + ' ' + (fy + 23), fill: 'none', stroke: BP, 'stroke-width': '2', 'stroke-dasharray': '7 5' });
     ren.appendChild(anim('stroke-dashoffset', '40;0', '1.4s', { begin: '1s' }));
     svg.appendChild(ren);
     svg.appendChild(txt((tx + fx) / 2 + 48, ty + 6, 'os.replace', BP, 9, 'middle'));
-    svg.appendChild(txt((tx + fx) / 2 + 48, ty - 8, 'atomic', BP, 8, 'middle'));
+    svg.appendChild(txt((tx + fx) / 2 + 48, ty - 8, 'atómica', BP, 8, 'middle'));
     var fin = svgEl('g', {});
     fin.appendChild(svgEl('rect', { x: fx, y: fy, width: 96, height: 46, rx: 5, fill: BP, opacity: '0.14', stroke: BP, 'stroke-width': '2.2' }));
     fin.appendChild(txt(fx + 48, fy + 20, 'ckpt.pt', BP, 10));
-    fin.appendChild(txt(fx + 48, fy + 36, 'always valid', SOFT, 8));
+    fin.appendChild(txt(fx + 48, fy + 36, 'siempre válido', SOFT, 8));
     fin.appendChild(anim('opacity', '0.2;0.2;1;1', '2.4s', { keyTimes: '0;0.55;0.75;1', fill: 'freeze' }));
     svg.appendChild(fin);
     // a crash bolt that strikes the temp file but never the final one
     var bolt = svgEl('g', {});
     bolt.appendChild(svgEl('polygon', { points: (tx + 48) + ',150 ' + (tx + 40) + ',172 ' + (tx + 52) + ',172 ' + (tx + 44) + ',192', fill: 'none', stroke: WARN, 'stroke-width': '2' }));
-    bolt.appendChild(txt(tx + 48, 206, 'crash here?', WARN, 8));
-    bolt.appendChild(txt(tx + 48, 218, 'old file safe', WARN, 8));
+    bolt.appendChild(txt(tx + 48, 206, '¿crash aquí?', WARN, 8));
+    bolt.appendChild(txt(tx + 48, 218, 'archivo viejo a salvo', WARN, 8));
     bolt.appendChild(anim('opacity', '0;1;0', '2.4s'));
     svg.appendChild(bolt);
-    card(host, 'ATOMIC CHECKPOINT', 'write temp · rename over',
+    card(host, 'CHECKPOINT ATÓMICO', 'escribir temp · renombrar encima',
       svg,
-      'A resume needs the entire training state, model, optimizer, scheduler, step counters, and the RNG state for every randomness source, or the post-resume loss curve diverges from the uninterrupted one. The save writes into a temporary file, fsyncs, then renames over the final name. Because POSIX rename is atomic, a crash mid-write leaves the previous good checkpoint untouched rather than a half-written corpse.');
+      'Retomar el entrenamiento necesita todo el estado: modelo, optimizador, scheduler, contadores de pasos y el estado RNG de cada fuente de aleatoriedad, o la curva de pérdida tras reanudar diverge de la ininterrumpida. El guardado escribe en un archivo temporal, hace fsync y luego renombra sobre el nombre final. Como el rename de POSIX es atómico, un crash a media escritura deja el checkpoint bueno anterior intacto en lugar de un cadáver a medio escribir.');
   }
 
   LF.register({

@@ -7,7 +7,7 @@
   "edition": "2026.10",
   "status": "ready",
   "pin": {
-    "subject": "rea (rea-agents) with the Ghidra provider",
+    "subject": "rea (rea-agents) con el provider de Ghidra",
     "version": "rea-agents 6.7.0, Ghidra 12.1.4",
     "source": "https://github.com/morluto/rea",
     "commit": "27dc42d10249f0410904a75c0997842eb03b931c",
@@ -24,80 +24,80 @@
   "palette": [
     {
       "hue": "blue",
-      "meaning": "rea: the CLI, the MCP server, and its domain layer"
+      "meaning": "rea: la CLI, el servidor MCP, y su capa de dominio"
     },
     {
       "hue": "violet",
-      "meaning": "the Ghidra provider: analyzeHeadless, the bridge, and the decompiler"
+      "meaning": "el provider de Ghidra: analyzeHeadless, el bridge, y el decompiler"
     },
     {
       "hue": "green",
-      "meaning": "the artifact: the fixture files, their bytes, sections, and symbols"
+      "meaning": "el artifact: los archivos del fixture, sus bytes, secciones, y símbolos"
     },
     {
       "hue": "plum",
-      "meaning": "the agent and its model calls"
+      "meaning": "el agente y sus llamadas al modelo"
     },
     {
       "hue": "olive",
-      "meaning": "scripted and managed code: the JavaScript app and the WASM module"
+      "meaning": "código scripteado y managed: la app de JavaScript y el módulo WASM"
     },
     {
       "hue": "indigo",
-      "meaning": "MCP messages and sessions"
+      "meaning": "mensajes y sesiones MCP"
     },
     {
       "hue": "amber",
-      "meaning": "lifecycle: sessions, analysis phases, and claim states"
+      "meaning": "ciclo de vida: sesiones, fases de análisis, y estados de los claims"
     },
     {
       "hue": "teal",
-      "meaning": "durable records: Evidence bundles and snapshots"
+      "meaning": "registros durables: bundles de evidencia y snapshots"
     },
     {
       "hue": "rose",
-      "meaning": "failure: error envelopes, refused claims, and wrong output"
+      "meaning": "fallo: envelopes de error, claims rechazados, y salida incorrecta"
     },
     {
       "hue": "grey",
-      "meaning": "outside rea: the host, the compiler, and the reader"
+      "meaning": "fuera de rea: el host, el compilador, y el lector"
     }
   ],
   "sources": [
     {
-      "name": "rea source at the release tag",
+      "name": "Código fuente de rea en el tag del release",
       "path": "rea-agents-6.7.0 (27dc42d)",
-      "usedFor": "every claim about how rea works; files listed in each Sources line"
+      "usedFor": "cada afirmación sobre cómo funciona rea; los archivos se listan en la línea Sources de cada sección"
     },
     {
-      "name": "rea documentation at the release tag",
-      "path": "docs/ and DISCLAIMER.md at 27dc42d",
-      "usedFor": "documented behaviour, limits, and the responsible use rules"
+      "name": "Documentación de rea en el tag del release",
+      "path": "docs/ y DISCLAIMER.md en 27dc42d",
+      "usedFor": "el comportamiento documentado, los límites y las reglas de uso responsable"
     },
     {
-      "name": "Captured runs",
+      "name": "Runs capturadas",
       "path": "capture/out/ (rea 6.7.0, Ghidra 12.1.4, macOS 26.2 arm64)",
-      "usedFor": "every listing and every number in a figure"
+      "usedFor": "cada listado y cada número de una figura"
     },
     {
-      "name": "Format and architecture specifications",
-      "path": "ELF gABI, Mach-O headers, Intel SDM, Arm ARM",
-      "usedFor": "ELF, Mach-O, x86-64 and AArch64 encoding, and calling conventions"
+      "name": "Especificaciones de formato y arquitectura",
+      "path": "ELF gABI, cabeceras de Mach-O, Intel SDM, Arm ARM",
+      "usedFor": "la codificación de ELF, Mach-O, x86-64 y AArch64, y las convenciones de llamada"
     },
     {
-      "name": "Papers on program analysis",
-      "path": "papers named in each Sources line",
-      "usedFor": "disassembly, control-flow structuring, SSA, type recovery, and decompiler evaluation"
+      "name": "Artículos sobre análisis de programas",
+      "path": "artículos citados en cada línea de Sources",
+      "usedFor": "desensamblado, estructuración del flujo de control, SSA, recuperación de tipos y evaluación de descompiladores"
     },
     {
-      "name": "Statutes and court decisions",
-      "path": "17 U.S.C. 1201, Directive 2009/24/EC, CJEU and US decisions",
-      "usedFor": "the law of analysis and interoperability"
+      "name": "Leyes y sentencias",
+      "path": "17 U.S.C. 1201, Directiva 2009/24/EC, sentencias del TJUE y de los tribunales estadounidenses",
+      "usedFor": "el derecho del análisis y de la interoperabilidad"
     },
     {
-      "name": "Tool release notes",
-      "path": "vendor release notes named in each Sources line",
-      "usedFor": "Ghidra and other tool versions and features"
+      "name": "Notas de release de las herramientas",
+      "path": "notas de versión de los proveedores citadas en cada línea de Sources",
+      "usedFor": "las versiones y funciones de Ghidra y de otras herramientas"
     }
   ],
   "quoteSources": {
@@ -131,7 +131,7 @@
   "plate": {
     "figure": "plate-rea-investigation",
     "title": "Una función, cuatro vistas",
-    "caption": "El C que escribiste, las seis instrucciones que generó clang, el pseudocódigo que devolvió Ghidra, y el registro Evidence que escribió rea para ellos, de capture/out/06-function-percent-change.json."
+    "caption": "El C que escribiste, las seis instrucciones que generó clang, el pseudocódigo de Ghidra, y el registro Evidence de rea para ellos, de capture/out/06-function-percent-change.json."
   },
   "parts": [
     {
@@ -200,7 +200,7 @@
     {
       "number": 4,
       "title": "El proveedor de Ghidra",
-      "thesis": "Cada pregunta que rea le hace a Ghidra se convierte en una llamada al bridge dentro de un proyecto headless nuevo, y la respuesta carga con los límites de ese motor.",
+      "thesis": "Cada pregunta que rea le hace a Ghidra es una llamada al bridge en un proyecto headless nuevo, y la respuesta carga con los límites de ese motor.",
       "summary": "open_binary y el bridge, procedures, assembly, referencias y la jump table, y strings, y pseudocódigo.",
       "accent": "violet",
       "sections": [
@@ -312,10 +312,10 @@
     }
   ],
   "reference": {
-    "title": "Reference",
+    "title": "Referencia",
     "accent": "grey",
-    "thesis": "Lookup tables for every rea name in the manual.",
-    "summary": "Commands and MCP tools, Evidence fields, errors seen in the captures, a glossary, the sources, and the figure index.",
+    "thesis": "Tablas de lookup para cada nombre de rea en el manual.",
+    "summary": "Comandos y tools MCP, campos de Evidence, errores vistos en las capturas, un glosario, las fuentes, y el índice de figuras.",
     "sections": [
       {
         "id": "R.1",

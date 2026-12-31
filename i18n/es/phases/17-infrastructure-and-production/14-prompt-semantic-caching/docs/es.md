@@ -123,7 +123,7 @@ Esta lección produce `outputs/skill-cache-auditor.md`. Dada una plantilla de pr
 | `cache_control` | "Anthropic cache marker" | Atributo explícito que marca los bloques cacheables |
 | Recargo de escritura de caché | "write tax" | Coste extra de la primera escritura en caché tras un fallo (1.25x o 2x) |
 | Caché semántica L1 | "embedding cache" | Hash y embedding a nivel de aplicación antes de llamar al LLM |
-| GPTCache | "LLM caching lib" | Librería OSS popular de caché L1 |
+| GPTCache | "LLM caching lib" | Biblioteca OSS popular de caché L1 |
 | Tasa de aciertos de caché | "hits / total" | Fracción de peticiones servidas desde la caché |
 | Antipatrón de paralelización | "the N-write trap" | N peticiones en paralelo provocan N fallos de caché |
 | Trampa del contenido dinámico | "the time-in-prompt trap" | Los bytes dinámicos en el prefijo matan la tasa de aciertos |

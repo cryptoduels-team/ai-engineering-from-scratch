@@ -4,9 +4,9 @@ lines: 59-66
 lang: text
 note: Busca la fila de una run que no eligió modo, luego lee la nota bajo la tabla en el manual.
 ---
-**Safety mode:** what the runtime does with a call that no pattern matched. It reads the call's label, `safe`, `destructive`, or `unknown`, and the mode decides {{docs-agent Permissions}}:
+**Safety mode:** lo que hace el runtime con una llamada que ningún patrón matcheó. Lee la etiqueta de la llamada, `safe`, `destructive`, o `unknown`, y el modo decide {{docs-agent Permissions}}:
 
-| Mode | `safe` | `destructive` | `unknown` |
+| Modo | `safe` | `destructive` | `unknown` |
 |---|---|---|---|
 | `strict` | ask | ask | ask |
 | `balanced` | allow | ask | ask |

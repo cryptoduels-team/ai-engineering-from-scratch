@@ -34,7 +34,7 @@ La derivación de DPO supone datos emparejados, una referencia SFT que es el anc
 | Ganadores mucho más largos que perdedores | SimPO | log-probabilidad promedio por token más un margen; sin modelo de referencia |
 | Sin checkpoint SFT, una etapa | ORPO | log-verosimilitud negativa SFT más un término de preferencia de odds-ratio; el término SFT es el regularizador |
 | La fuerza de preferencia varía mucho | IPO | error cuadrático sobre un objetivo de uno sobre dos beta; la brecha está acotada |
-| La log-probabilidad del chosen cae en los logs de DPO | BPO | DPO más una penalización sobre movimientos a la baja de la respuesta chosen |
+| La log-probabilidad del chosen cae en los registros de DPO | BPO | DPO más una penalización sobre movimientos a la baja de la respuesta chosen |
 | Un set grande, limpio y emparejado | DPO | un beta conservador |
 
 ### El razonamiento para cada equipo

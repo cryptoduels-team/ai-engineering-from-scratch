@@ -2,10 +2,10 @@
 
 > La capa de proyección alinea un vector de imagen con un vector de descripción. Un decodificador visión-lenguaje real necesita que cada token de texto atienda a cada token de parche, para que el modelo pueda anclar cada palabra en una región. La atención cruzada (cross-attention) es como ocurre ese anclaje. El texto hace las consultas; las claves y los valores de la imagen responden. Esta lección construye el bloque de atención cruzada, la autoatención causal del texto y las formas de máscara que mantienen ambas válidas.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 19, lecciones 30-37 (fundamentos del Track B)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 19, lecciones 30-37 (fundamentos del Track B)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -24,23 +24,23 @@ La fusión tardía tiene dos ventajas. Primero, el flujo de texto se mantiene li
 
 ```mermaid
 flowchart TB
-  Image[image tokens B x Nv x D] --> Vis[frozen vision encoder]
-  Vis --> Mem[memory tokens B x Nv x D]
-  Text[text token ids] --> Emb[text embedding]
-  Emb --> Self[masked self-attention]
-  Self --> Cross[cross-attention queries=text keys/values=memory]
+  Image[tokens de imagen B x Nv x D] --> Vis[codificador de visión congelado]
+  Vis --> Mem[tokens de memoria B x Nv x D]
+  Text[ids de tokens de texto] --> Emb[embedding de texto]
+  Emb --> Self[autoatención enmascarada]
+  Self --> Cross[atención cruzada: consultas de texto y claves y valores de la memoria]
   Cross --> FFN[feed-forward]
-  FFN --> Out[next-token logits]
+  FFN --> Out[logits del siguiente token]
   Mem --> Cross
 ```
 
 ```mermaid
 flowchart LR
-  Q[text Q B x H x Nt x d] --> Scores[Q K^T / sqrt d]
-  K[image K B x H x Nv x d] --> Scores
-  Scores --> Soft[softmax over Nv]
-  V[image V B x H x Nv x d] --> Out
-  Soft --> Out[output B x H x Nt x d]
+  Q[texto Q B x H x Nt x d] --> Scores[Q K^T / sqrt d]
+  K[imagen K B x H x Nv x d] --> Scores
+  Scores --> Soft[softmax sobre Nv]
+  V[imagen V B x H x Nv x d] --> Out
+  Soft --> Out[salida B x H x Nt x d]
 ```
 
 ### Formas de las máscaras

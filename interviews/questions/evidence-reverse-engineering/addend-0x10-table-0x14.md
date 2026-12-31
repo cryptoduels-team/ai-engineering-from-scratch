@@ -26,7 +26,7 @@ El file offset de una función es `sh_offset + st_value - sh_addr`, aquí `0x40 
 
 ### Tablas que apuntan a tablas
 
-Solo el header ELF tiene una posición fija en el archivo. Toda otra estructura se encuentra por un offset guardado en otra estructura: `e_shoff` nombra la section header table, `sh_offset` nombra los bytes de una sección, `st_value` es un offset dentro de la sección nombrada por `st_shndx` mientras `sh_addr` vale cero en un objeto. Los tamaños importan tanto como los inicios: `grade` termina en el offset `0x3e` de `.text`, y los dos bytes `66 90` después de él son un `nop` que el compilador agregó para que la siguiente función empiece en una frontera de 16 bytes. No pertenecen a ningún símbolo, un desensamblador se detiene en `st_size`, y una comparación de bytes los enmascara.
+Solo el encabezado ELF tiene una posición fija en el archivo. Toda otra estructura se encuentra por un offset guardado en otra estructura: `e_shoff` nombra la section header table, `sh_offset` nombra los bytes de una sección, `st_value` es un offset dentro de la sección nombrada por `st_shndx` mientras `sh_addr` vale cero en un objeto. Los tamaños importan tanto como los inicios: `grade` termina en el offset `0x3e` de `.text`, y los dos bytes `66 90` después de él son un `nop` que el compilador agregó para que la siguiente función empiece en una frontera de 16 bytes. No pertenecen a ningún símbolo, un desensamblador se detiene en `st_size`, y una comparación de bytes los enmascara.
 
 ### Tres resultados de relocation
 

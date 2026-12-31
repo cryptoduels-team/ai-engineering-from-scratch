@@ -1,0 +1,78 @@
+{
+  "lesson": "72-code-exec-metric",
+  "title": "Métrica de ejecución de código",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el runner lanza un subprocess de Python nuevo por cada candidato en lugar de llamar a exec en línea?",
+      "options": [
+        "Evita contaminar builtins",
+        "exec está obsoleto en las versiones modernas de Python",
+        "Es más rápido que exec",
+        "Aísla los timeouts, los desbordes de salida y las importaciones peligrosas del proceso de evaluación host"
+      ],
+      "correct": 3,
+      "explanation": "Un bucle infinito o una asignación de memoria descontrolada en el código del candidato bloquea solo el subprocess. La evaluación host sigue avanzando."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la puntuación de una tarea con tres aserciones cuando dos pasan y una falla?",
+      "options": [
+        "0.667",
+        "1.0",
+        "0.0",
+        "0.5"
+      ],
+      "correct": 0,
+      "explanation": "La puntuación es la cantidad aprobadas dividida entre el total. Dos de tres es 0.667. El código de salida es assertion_fail."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué código de salida devuelve el runner cuando el código del candidato no se puede analizar?",
+      "options": [
+        "syntax_error",
+        "error",
+        "timeout",
+        "assertion_fail"
+      ],
+      "correct": 0,
+      "explanation": "compile() lanza un SyntaxError dentro del runner, el script interno lo captura y escribe exit_code=syntax_error."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el timeout de wall-clock es el control fundamental y no la lista de denegación de importaciones?",
+      "options": [
+        "En Python no se pueden denegar importaciones",
+        "subprocess.run no admite listas de denegación",
+        "La mayoría de los fallos son bucles infinitos, y un adversario decidido puede saltarse cualquier lista de denegación dentro del proceso",
+        "El wall-clock se verifica en tiempo de compilación"
+      ],
+      "correct": 2,
+      "explanation": "Las listas de denegación detectan el código perezoso, los timeouts detectan los bucles infinitos. La lista de denegación es un respaldo, el timeout es el piso mínimo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué devuelve pass_at_k(n, c, k) cuando n - c < k?",
+      "options": [
+        "Uno, porque la muestra debe contener al menos una solución aprobada",
+        "c / n, la tasa de aprobación empírica",
+        "Cero, porque la muestra no está definida",
+        "Lanza ValueError"
+      ],
+      "correct": 0,
+      "explanation": "Si hay menos fallos que el tamaño de la muestra, toda muestra de tamaño k incluye necesariamente al menos un caso aprobado, por lo que la probabilidad es 1."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo hace visible el runner un desbordamiento de salida y por qué el límite es de 256 KB?",
+      "options": [
+        "Solo stderr; el tamaño coincide con el valor predeterminado de las tuberías del sistema operativo",
+        "El valor de la puntuación, expresado como un porcentaje con dos decimales",
+        "El stdout del subproceso se transmite en flujo; en cuanto se supera el total acumulado de 256 KB, el proceso hijo se termina y la tarea se registra como exit_code=error con el detalle \"output overflow\"",
+        "El tamaño del código fuente candidato, limitado para que el código generado se mantenga pequeño"
+      ],
+      "correct": 2,
+      "explanation": "El límite protege al host. El código candidato que inunda stdout se termina a mitad de la transmisión; el runner normaliza el resultado bajo exit_code=error con el detalle \"output overflow\" en lugar de crear un nuevo código de salida."
+    }
+  ]
+}

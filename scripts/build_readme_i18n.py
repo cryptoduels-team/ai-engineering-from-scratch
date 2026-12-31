@@ -160,7 +160,12 @@ def main(argv=None):
     ap.add_argument("--dump", action="store_true")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
-    text = README.read_text(encoding="utf-8")
+    from audit_readme_locales import (
+        FULL_LOCALES, check_document as audit_locale,
+        reviewed_source, sync_stats_facts,
+    )
+
+    text, review_errors = reviewed_source(README.read_text(encoding="utf-8"))
 
     assert render(text, "en", {}) == text, "generator is not structure-lossless"
 
@@ -171,12 +176,6 @@ def main(argv=None):
         print(f"\n{len(keys)} translatable blocks; round-trip identity OK", file=sys.stderr)
         return 0
 
-    from audit_readme_locales import (
-        FULL_LOCALES, check_document as audit_locale,
-        source_review_errors, sync_stats_facts,
-    )
-
-    review_errors = source_review_errors(text)
     if review_errors:
         for error in review_errors:
             print(error, file=sys.stderr)

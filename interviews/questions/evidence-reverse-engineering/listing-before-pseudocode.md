@@ -20,7 +20,7 @@ Desde el pseudocódigo del decompilador, un agent reconstruye `percent_change`. 
 
 ## Respuesta corta
 
-El retorno de 16 bytes y el tercer parámetro son inferencia del decompilador, no del programa: `idiv` escribe el par `EDX:EAX`, el camino de cero deja `EDX` intacto, así que el decompilador modeló un resultado de 16 bytes y leyó `%rdx` como input. El listing dice que toda operación es de 32 bits de ancho, así que el rebuild honesto es `100 * (after - before) / before` en `int`; la versión con `long` divide el producto sin envolver y falla 26 de las celdas de overflow mientras compila a 26 bytes donde el original tiene 16. La regla es leer el listing antes que el pseudocódigo, escribir el rebuild desde los anchos de las operaciones, y citar el id del registro del que vino.
+El retorno de 16 bytes y el tercer parámetro son inferencia del decompilador, no del programa: `idiv` escribe el par `EDX:EAX`, el camino de cero deja `EDX` intacto, así que el decompilador modeló un resultado de 16 bytes y leyó `%rdx` como entrada. El listing dice que toda operación es de 32 bits de ancho, así que el rebuild honesto es `100 * (after - before) / before` en `int`; la versión con `long` divide el producto sin envolver y falla 26 de las celdas de overflow mientras compila a 26 bytes donde el original tiene 16. La regla es leer el listing antes que el pseudocódigo, escribir el rebuild desde los anchos de las operaciones, y citar el id del registro del que vino.
 
 ## Respuesta completa
 

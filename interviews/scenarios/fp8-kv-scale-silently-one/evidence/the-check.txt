@@ -4,8 +4,8 @@ lines: 110-114
 lang: text
 note: La última línea nombra la advertencia a buscar en el log.
 ---
-No output means that the checkpoint has no scales.
+Sin salida significa que el checkpoint no tiene scales.
 
-A checkpoint with one weight file has no index. For it, list the tensor names with the `safetensors` Python package.
+Un checkpoint con un solo archivo de pesos no tiene index. Para él, lista los nombres de tensor con el package Python `safetensors`.
 
-Then read the startup log. The warning `Using KV cache scaling factor 1.0` means that vLLM uses a scale of 1.0. If the checkpoint has scales and the log still shows the warning, the loader dropped them.
+Luego lee el log de arranque. El warning `Using KV cache scaling factor 1.0` significa que vLLM usa una escala de 1.0. Si el checkpoint tiene scales y el log aun muestra el warning, el loader los descartó.

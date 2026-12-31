@@ -1,42 +1,42 @@
-# Measure safe-read latency
+# Mide la latencia de lecturas seguras
 
-> Summarize observed samples without inventing a performance guarantee.
+> Resume las muestras observadas sin inventar una garantía de rendimiento.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 1 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 1 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Summarize nonnegative finite latency samples using nearest-rank percentiles. Keep the sample count and maximum so a tiny experiment does not masquerade as a stable distribution. The library adapter performs GET requests only.
+Resume muestras de latencia no negativas y finitas usando percentiles de rango más cercano. Conserva el número de muestras y el máximo para que un experimento diminuto no se disfrace de distribución estable. El adaptador de la biblioteca realiza solo peticiones GET.
 
-## Worked example
+## Ejemplo resuelto
 
-Samples [2,4,10,20,80] have P50=10, P95=80, maximum=80 and sample count 5. Sorting must not mutate the caller's array.
+Las muestras [2,4,10,20,80] tienen P50=10, P95=80, máximo=80 y número de muestras 5. Ordenar no debe modificar el arreglo de quien llama.
 
 ```figure
 pj-hedged-request-lab-1
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Summarize([]float64)(Distribution,error)` returns samples, p50Ms, p95Ms and maxMs. Reject empty, negative, NaN and infinite values. `SafeURL(string)error` accepts HTTP(S) URLs without credentials or fragments.
+`Summarize([]float64)(Distribution,error)` devuelve samples, p50Ms, p95Ms y maxMs. Rechaza los valores vacíos, negativos, NaN e infinitos. `SafeURL(string)error` acepta URL HTTP(S) sin credenciales ni fragmentos.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados distintos del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py hedged-request-lab --init /tmp/hedged-request-lab-work
 python3 scripts/project_test.py hedged-request-lab --stage 1 --path /tmp/hedged-request-lab-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan el espacio de trabajo del aprendiz. Ejecuta el comando del README con tu propia entrada después de aprobar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Collect repeated controlled runs. Nearest-rank P95 on five points is simply the maximum; it is not a tail estimate for production.
+Recolecta ejecuciones controladas repetidas. El P95 de rango más cercano sobre cinco puntos es simplemente el máximo; no es una estimación de cola para producción.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [biblioteca estándar de Node](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

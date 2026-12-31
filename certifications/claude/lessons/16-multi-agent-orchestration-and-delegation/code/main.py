@@ -3,34 +3,43 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "orchestration-contract.md"
 REQUIRED_HEADINGS = (
-    "## Goal and Scope",
-    "## Tasks and Dependencies",
-    "## Result States",
-    "## Budgets",
-    "## Merge Rules",
-    "## Independent Review",
+    "## Objetivo y alcance",
+    "## Tareas y dependencias",
+    "## Estados de resultado",
+    "## Presupuestos",
+    "## Reglas de fusión",
+    "## Revisión independiente",
 )
 REQUIRED_EVIDENCE = {
     "result states": ("complete", "partial", "blocked"),
-    "resource boundary": ("budget", "allowed tools"),
-    "merge integrity": ("provenance", "conflict"),
-    "review isolation": ("isolated",),
+    "resource boundary": ("presupuesto", "herramientas permitidas"),
+    "merge integrity": ("procedencia", "conflicto"),
+    "review isolation": ("aislado",),
 }
 
 
+FRONTMATTER = re.compile(r"\A---\r?\n.*?^---(?:\r?\n|\Z)", re.MULTILINE | re.DOTALL)
+
+
+# Placeholder markers match whole words; Spanish verbs contain them ("todos", "todavía").
+PLACEHOLDER = re.compile(r"\b(?:tbd|todo)\b|\[replace")
+
+
 def validate_text(text: str) -> dict[str, object]:
-    lowered = " ".join(text.lower().split())
-    findings = [f"missing heading: {heading}" for heading in REQUIRED_HEADINGS if heading not in text]
+    body = FRONTMATTER.sub("", text, count=1)
+    lowered = " ".join(body.lower().split())
+    findings = [f"missing heading: {heading}" for heading in REQUIRED_HEADINGS if heading not in body]
     for label, terms in REQUIRED_EVIDENCE.items():
         missing = [term for term in terms if term not in lowered]
         if missing:
             findings.append(f"missing {label}: {', '.join(missing)}")
-    if any(marker in lowered for marker in ("tbd", "todo", "[replace")):
+    if PLACEHOLDER.search(text.lower()):
         findings.append("unresolved placeholder")
     return {"status": "ready_for_dry_run" if not findings else "blocked", "score": max(0, 100 - 12 * len(findings)), "findings": findings}
 

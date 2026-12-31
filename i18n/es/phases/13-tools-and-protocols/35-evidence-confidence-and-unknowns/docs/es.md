@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, C, TypeScript
-**Prerequisites:** Phase 13 · 32 (ELF from scratch), Phase 13 · 33 (disassembly and control flow), Phase 13 · 34 (lifting to pseudocode)
+**Prerequisites:** Fase 13 · 32 (ELF from scratch), Fase 13 · 33 (disassembly and control flow), Fase 13 · 34 (lifting to pseudocode)
 **Time:** ~105 minutos
 
 ## Objetivos de aprendizaje

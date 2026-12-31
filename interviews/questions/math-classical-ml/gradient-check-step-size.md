@@ -26,7 +26,7 @@ Un error relativo cerca de 1e-3 está en la banda de advertencia, así que prime
 
 ### Qué computa la comprobación
 
-El gradiente numérico para un peso es la diferencia centrada: la loss en el peso más h, menos la loss en el peso menos h, dividida entre 2h. Su error de truncamiento se achica con h al cuadrado, mientras que la diferencia unilateral solo se achica con h. El error relativo lo compara con el valor analítico:
+El gradiente numérico para un peso es la diferencia centrada: la pérdida en el peso más h, menos la pérdida en el peso menos h, dividida entre 2h. Su error de truncamiento se achica con h al cuadrado, mientras que la diferencia unilateral solo se achica con h. El error relativo lo compara con el valor analítico:
 
 ```text
 rel_error = |analytical - numerical| / max(|analytical|, |numerical|, 1e-8)
@@ -38,8 +38,8 @@ Los umbrales de la lección: por debajo de 1e-7 es un match limpio, por debajo d
 
 1. **Paso demasiado grande.** La diferencia mide la pendiente de una cuerda, no de la tangente. Achica h.
 2. **Paso demasiado pequeño.** Las dos losses son casi iguales, y su resta sufre cancelación catastrófica: la diferencia verdadera está por debajo del ruido de redondeo, y el ruido se vuelve los dígitos principales. En float32 esto pasa temprano, así que corre la comprobación en float64 y mantén h entre 1e-5 y 1e-7.
-3. **Un quiebre en el punto de prueba.** Una ReLU o un max no tiene derivada en cero, y un paso que cruza el quiebre mide dos pendientes distintas. Comprueba en puntos lejos del quiebre, o en inputs donde se conoce el lado activo.
-4. **Partes estocásticas.** Dropout o un orden aleatorio de datos entre las dos evaluaciones de la loss cambia la loss por una razón distinta de h. Fija la seed y corre en modo de evaluación.
+3. **Un quiebre en el punto de prueba.** Una ReLU o un max no tiene derivada en cero, y un paso que cruza el quiebre mide dos pendientes distintas. Comprueba en puntos lejos del quiebre, o en entradas donde se conoce el lado activo.
+4. **Partes estocásticas.** Dropout o un orden aleatorio de datos entre las dos evaluaciones de la pérdida cambia la pérdida por una razón distinta de h. Fija la semilla y corre en modo de evaluación.
 5. **Un denominador equivocado.** Dividir solo por el valor analítico explota cuando está cerca de cero. Usa el max de ambas magnitudes con un piso.
 
 ### Luego mira el backward pass
@@ -51,7 +51,7 @@ Con una comprobación confiable, un 1e-3 estable es un bug. Revisa un grupo de p
 - **Nivel 3:** ¿Por qué se prefiere la fórmula bilateral sobre la unilateral? Esperado: su error cae con h al cuadrado en vez de con h, así que un h moderado da una estimación cercana sin cancelación.
 - **Nivel 3:** ¿Por qué no correr la comprobación en cada paso del entrenamiento de producción? Esperado: necesita dos forward passes por cada parámetro, así que es demasiado lenta; pertenece a los tests unitarios y al debugging.
 - **Nivel 4:** El error es diminuto para la mayoría de los pesos y grande para unos cuantos en una capa. ¿Qué dice ese patrón? Esperado: el backward pass de la capa está bien en general y mal en un camino, como un input compartido cuyas contribuciones fueron sobrescritas en vez de sumadas, o un quiebre en esos pesos.
-- **Nivel 4:** ¿Cómo compruebas una capa que contiene una máscara aleatoria? Esperado: fija la seed para que ambas evaluaciones de la loss usen la misma máscara, o corre la comprobación en modo de evaluación donde la máscara está apagada.
+- **Nivel 4:** ¿Cómo compruebas una capa que contiene una máscara aleatoria? Esperado: fija la semilla para que ambas evaluaciones de la pérdida usen la misma máscara, o corre la comprobación en modo de evaluación donde la máscara está apagada.
 
 ## Respuestas incorrectas
 

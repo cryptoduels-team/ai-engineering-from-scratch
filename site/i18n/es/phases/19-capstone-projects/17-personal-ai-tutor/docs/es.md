@@ -2,11 +2,11 @@
 
 > Khanmigo (Khan Academy), Duolingo Max, Google LearnLM / Gemini for Education, Quizlet Q-Chat y Synthesis Tutor lanzaron tutoría multimodal adaptativa a gran escala en 2026. La forma común es una política socrática (nunca simplemente dar la respuesta), un modelo del estudiante que se actualiza tras cada interacción (al estilo Bayesian knowledge tracing), entrada de voz + texto + matemáticas por foto, recuperación sobre el grafo curricular, planificación con repetición espaciada y filtros de seguridad estrictos para contenido apropiado a la edad. El proyecto final consiste en publicar un tutor específico de una materia (álgebra de K-12 o introducción a Python), ejecutar un estudio de eficacia de dos semanas con 10 estudiantes y superar una auditoría de seguridad de contenido.
 
-**Type:** Proyecto final
-**Languages:** Python (backend, modelo del estudiante), TypeScript (aplicación web, esqueleto del modelo del estudiante), SQL (grafo curricular vía Postgres + Neo4j)
-**Prerequisites:** Fase 5 (NLP), Fase 6 (voz), Fase 11 (ingeniería de LLM), Fase 12 (multimodal), Fase 14 (agentes), Fase 17 (infraestructura), Fase 18 (seguridad)
+**Tipo:** Proyecto final
+**Lenguajes:** Python (backend, modelo del estudiante), TypeScript (aplicación web, esqueleto del modelo del estudiante), SQL (grafo curricular vía Postgres + Neo4j)
+**Prerrequisitos:** Fase 5 (NLP), Fase 6 (voz), Fase 11 (ingeniería de LLM), Fase 12 (multimodal), Fase 14 (agentes), Fase 17 (infraestructura), Fase 18 (seguridad)
 **Fases ejercitadas:** P5 · P6 · P11 · P12 · P14 · P17 · P18
-**Time:** 30 horas
+**Tiempo:** 30 horas
 
 ## Problema
 
@@ -25,39 +25,39 @@ El estudio de eficacia es el entregable. 10 estudiantes, pre-test y post-test, d
 ## Arquitectura
 
 ```
-learner device
+dispositivo del estudiante
   |
-  +-- text         -> web app
-  +-- voice        -> LiveKit Agents (ASR + TTS)
-  +-- photo math   -> dots.ocr / PaliGemma 2
+  +-- texto          -> web app
+  +-- voz            -> LiveKit Agents (ASR + TTS)
+  +-- mates por foto -> dots.ocr / PaliGemma 2
        |
        v
-  tutor policy (LangGraph)
-       - Socratic decision head
-       - next-concept chooser (curriculum graph walk)
-       - hint scaffolder
-       - mastery update
+  política del tutor (LangGraph)
+       - cabeza de decisión socrática
+       - selector del siguiente concepto (recorrido del grafo curricular)
+       - andamio de pistas
+       - actualización de dominio
        |
        v
-  learner model (BKT / item-response theory)
-       - per-concept mastery probability
-       - spaced-repetition scheduler (SM-2 or FSRS)
+  modelo del estudiante (BKT / teoría de respuesta al ítem)
+       - probabilidad de dominio por concepto
+       - planificador de repetición espaciada (SM-2 o FSRS)
        |
        v
-  memory (agentmemory-style)
-       - episodic: every interaction
-       - semantic: learned mistakes, preferences
-       - retention policy: COPPA / GDPR aware
+  memoria (al estilo agentmemory)
+       - episódica: cada interacción
+       - semántica: errores aprendidos, preferencias
+       - política de retención: consciente de COPPA / GDPR
        |
        v
-  curriculum graph (Neo4j)
-       - prerequisite edges
-       - OER content attached
+  grafo curricular (Neo4j)
+       - aristas de prerrequisitos
+       - contenido OER adjunto
        |
        v
-  safety:
-    Llama Guard 4 + age-appropriate filter
-    memory access guarded by learner ID scope
+  seguridad:
+    Llama Guard 4 + filtro apropiado a la edad
+    acceso a la memoria acotado por el ID del estudiante
 ```
 
 ## Stack
@@ -99,15 +99,15 @@ cf-tutor-loop
 ## Úsalo
 
 ```
-learner: "I don't understand why 3x + 6 = 12 means x = 2"
+learner: "No entiendo por qué 3x + 6 = 12 implica que x = 2"
 [signal]   stuck
-[concept]  'isolating variables' (prerequisite: addition-subtraction-equality)
-[scaffold] "what number would you subtract from both sides to start?"
+[concept]  'isolating variables' (prerequisito: addition-subtraction-equality)
+[scaffold] "qué número restarías de ambos lados para empezar?"
 learner: "6"
 [signal]   correct
 [mastery]  addition-subtraction-equality: 0.62 -> 0.77
-[concept]  continue 'isolating variables'
-[scaffold] "great. now what is 3x / 3 equal to?"
+[concept]  continúa 'isolating variables'
+[scaffold] "genial. ahora, a cuánto equivale 3x / 3?"
 ```
 
 ## Entrega
@@ -129,7 +129,7 @@ learner: "6"
 
 2. Añade una prueba multimodal: la misma pregunta de concepto entregada como texto, voz y foto. Mide si los estudiantes convergen más rápido con la modalidad que prefieren.
 
-3. Construye un panel para padres: temas practicados, trayectorias de dominio, conceptos próximos, eventos de seguridad (cualquier activación de guardrails). Alineado con COPPA.
+3. Construye un panel para padres: temas practicados, trayectorias de dominio, conceptos próximos, eventos de seguridad (cualquier activación de salvaguardas). Alineado con COPPA.
 
 4. Añade un modo de cambio de idioma: el tutor acepta entrada en español y enseña en español. Mide la cobertura de X-Guard.
 

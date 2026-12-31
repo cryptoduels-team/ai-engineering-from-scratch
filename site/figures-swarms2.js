@@ -67,10 +67,10 @@
         svg.appendChild(g);
       }
     }
-    svg.appendChild(txt(CX, CY + 4, 'agree?', '11', MUTE));
-    svg.appendChild(txt(CX, H - 16, 'wave of agreement spreads around the ring  ·  node X (byzantine) never joins', '10', MUTE));
-    shell(host, 'CONSENSUS WAVE', 'one value spreads', svg,
-      'Honest agents converge on a shared value as the decision ripples around the ring. A single byzantine node (X) refuses to flip, so naive majority can still be captured. Classical BFT tolerates f < n/3 such nodes; the open question for LLM agents is correlated faults, not arbitrary ones.');
+    svg.appendChild(txt(CX, CY + 4, '¿acuerdo?', '11', MUTE));
+    svg.appendChild(txt(CX, H - 16, 'una ola de acuerdo se propaga por el anillo  ·  el nodo X (bizantino) nunca se une', '10', MUTE));
+    shell(host, 'OLA DE CONSENSO', 'un valor se propaga', svg,
+      'Los agentes honestos convergen en un valor compartido a medida que la decisión se propaga por el anillo. Un único nodo bizantino (X) se niega a cambiar, así que la mayoría ingenua todavía puede ser capturada. El BFT clásico tolera f < n/3 de tales nodos; la pregunta abierta para los agentes LLM son las fallas correlacionadas, no las arbitrarias.');
   }
 
   // ── swarm-auction: bidders raise bars over time; the winner is highlighted,
@@ -100,12 +100,12 @@
         var pay = svgEl('line', { x1: 40, y1: sy, x2: W - 30, y2: sy, stroke: WARN, 'stroke-width': '1.4', 'stroke-dasharray': '5 4', opacity: '0' });
         pay.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0;0;0.9;0.9', keyTimes: '0;0.55;0.7;1', dur: period + 's', repeatCount: 'indefinite' }));
         svg.appendChild(pay);
-        svg.appendChild(txt(44, sy - 6, 'pays 2nd price', '10', WARN, 'start'));
+        svg.appendChild(txt(44, sy - 6, 'paga el 2.º precio', '10', WARN, 'start'));
       }
     }
-    svg.appendChild(txt(W / 2, 28, 'second-price (Vickrey) auction', '11', MUTE));
-    shell(host, 'TOKEN AUCTION', 'highest bid wins', svg,
-      'Agents bid for a task; bids rise as the round runs. The highest bidder (a1) wins but pays the second-highest price — the dashed line. Truthful bidding is the dominant strategy under second-price, which is why mechanism design favors it for allocating work and tokens across agents.');
+    svg.appendChild(txt(W / 2, 28, 'subasta de segundo precio (Vickrey)', '11', MUTE));
+    shell(host, 'SUBASTA DE TOKENS', 'gana la oferta más alta', svg,
+      'Los agentes ofertan por una tarea; las ofertas suben a medida que corre la ronda. El postor más alto (a1) gana pero paga el segundo precio más alto, la línea discontinua. Ofertar la verdad es la estrategia dominante bajo segundo precio, y por eso el diseño de mecanismos la prefiere para asignar trabajo y tokens entre agentes.');
   }
 
   // ── swarm-stigmergy: ants leave pheromone on edges between nest and food;
@@ -136,21 +136,21 @@
         svg.appendChild(ant);
       }
     }
-    [[nest, 'nest'], [food, 'food']].forEach(function (n) {
+    [[nest, 'nest', 'nido'], [food, 'food', 'comida']].forEach(function (n) {
       svg.appendChild(svgEl('circle', { cx: n[0].x, cy: n[0].y, r: '16', fill: SURF, stroke: BP, 'stroke-width': '2' }));
       svg.appendChild(txt(n[0].x, n[0].y + 4, n[1] === 'nest' ? 'N' : 'F', '11', BP));
-      svg.appendChild(txt(n[0].x, n[0].y + 30, n[1], '10', MUTE));
+      svg.appendChild(txt(n[0].x, n[0].y + 30, n[2], '10', MUTE));
     });
-    svg.appendChild(txt(W / 2, H - 14, 'pheromone concentrates on the short route  ·  weak trails evaporate', '10', MUTE));
-    shell(host, 'STIGMERGY', 'ants reinforce trails', svg,
-      'No agent plans the route. Each deposits pheromone as it travels and prefers stronger trails, so the shortest path accumulates traffic while detours evaporate. ACO turns this into agent routing: the trail records which agent handled which task-type, decay lets better routes be rediscovered.');
+    svg.appendChild(txt(W / 2, H - 14, 'la feromona se concentra en la ruta corta  ·  los rastros débiles se evaporan', '10', MUTE));
+    shell(host, 'ESTIGMERGIA', 'las hormigas refuerzan rastros', svg,
+      'Ningún agente planifica la ruta. Cada una deposita feromona mientras viaja y prefiere rastros más fuertes, así que el camino más corto acumula tráfico mientras los desvíos se evaporan. ACO convierte esto en enrutamiento de agentes: el rastro registra qué agente manejó qué tipo de tarea, y la decadencia permite redescubrir mejores rutas.');
   }
 
   // ── swarm-hierarchy-token: a delegation token flows down a tree of managers
   //    to workers, then results bubble back up the same edges ──────────────────
   function hierarchyToken(host) {
     var W = 520, H = 260, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    var mgr = { x: 260, y: 36, l: 'MGR' };
+    var mgr = { x: 260, y: 36, l: 'GER' };
     var sub = [{ x: 150, y: 120, l: 'A' }, { x: 370, y: 120, l: 'B' }];
     var wrk = [{ x: 90, y: 210 }, { x: 210, y: 210 }, { x: 330, y: 210 }, { x: 430, y: 210 }];
     var edges = [
@@ -184,9 +184,9 @@
     node(mgr, true);
     sub.forEach(function (s) { node(s, false); });
     wrk.forEach(function (w, k) { node({ x: w.x, y: w.y, l: 'w' + k }, false); });
-    svg.appendChild(txt(W / 2, H - 6, 'blue = delegation down  ·  gold = results bubbling up', '10', MUTE));
-    shell(host, 'HIERARCHY', 'delegate down, return up', svg,
-      'A manager splits the goal and delegates down through sub-managers to workers; results return along the same edges. The risk: an LLM manager re-reasons the whole tree each turn, so small context drift misallocates work and the structure loops. Often a flat sequence beats it.');
+    svg.appendChild(txt(W / 2, H - 6, 'azul = delegación hacia abajo  ·  dorado = resultados subiendo', '10', MUTE));
+    shell(host, 'JERARQUÍA', 'delegate hacia abajo, devuelve hacia arriba', svg,
+      'Un gerente divide el objetivo y delega hacia abajo a través de sub-gerentes hasta los workers; los resultados regresan por las mismas aristas. El riesgo: un gerente LLM re-reasona todo el árbol cada turno, así que una pequeña deriva de contexto asigna mal el trabajo y la estructura da vueltas. A menudo una secuencia plana lo supera.');
   }
 
   // ── swarm-message-bus: typed packets travel along a shared spine; MCP and
@@ -194,15 +194,15 @@
   function messageBus(host) {
     var W = 520, H = 250, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var lanes = [
-      { y: 80, l: 'MCP · tool call', d: 'M70 80 L450 80', col: BP },
-      { y: 130, l: 'A2A · task', d: 'M70 130 L450 130', col: WARN },
-      { y: 180, l: 'ANP · identity', d: 'M70 180 L450 180', col: MUTE }
+      { y: 80, l: 'MCP · llamada a herramienta', d: 'M70 80 L450 80', col: BP },
+      { y: 130, l: 'A2A · tarea', d: 'M70 130 L450 130', col: WARN },
+      { y: 180, l: 'ANP · identidad', d: 'M70 180 L450 180', col: MUTE }
     ];
     var i, j;
     // endpoints
     [70, 450].forEach(function (x, e) {
       svg.appendChild(svgEl('rect', { x: x - 26, y: 60, width: 52, height: 140, rx: '5', fill: SURF, stroke: SOFT, 'stroke-width': '1.5' }));
-      svg.appendChild(txt(x, 52, e === 0 ? 'agent A' : 'agent B', '10', MUTE));
+      svg.appendChild(txt(x, 52, e === 0 ? 'agente A' : 'agente B', '10', MUTE));
     });
     for (i = 0; i < lanes.length; i++) {
       var ln = lanes[i];
@@ -219,9 +219,9 @@
         svg.appendChild(pkt);
       }
     }
-    svg.appendChild(txt(W / 2, H - 14, 'one shared spine, typed lanes  ·  each protocol carries its own message kind', '10', MUTE));
-    shell(host, 'MESSAGE BUS', 'packets on a shared spine', svg,
-      'Agents stop passing raw strings and speak typed protocols over a shared bus. MCP carries tool calls, A2A carries delegated tasks (and replies), ANP carries identity. Separating the lanes is what makes a multi-agent system auditable and lets agents built by different teams interoperate.');
+    svg.appendChild(txt(W / 2, H - 14, 'una columna compartida, carriles tipados  ·  cada protocolo lleva su propio tipo de mensaje', '10', MUTE));
+    shell(host, 'BUS DE MENSAJES', 'paquetes en una columna compartida', svg,
+      'Los agentes dejan de pasar cadenas crudas y hablan protocolos tipados sobre un bus compartido. MCP lleva llamadas a herramientas, A2A lleva tareas delegadas (y respuestas), ANP lleva identidad. Separar los carriles es lo que hace auditable un sistema multiagente y permite que agentes construidos por distintos equipos interoperan.');
   }
 
   // ── swarm-roles: agents take distinct shapes/roles and an artifact passes
@@ -230,9 +230,9 @@
     var W = 520, H = 250, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var R = [
       { x: 70, l: 'PLAN', shape: 'rect' },
-      { x: 200, l: 'EXEC', shape: 'circle' },
-      { x: 330, l: 'CRITIC', shape: 'diamond' },
-      { x: 450, l: 'VERIFY', shape: 'hex' }
+      { x: 200, l: 'EJEC', shape: 'circle' },
+      { x: 330, l: 'CRÍTICO', shape: 'diamond' },
+      { x: 450, l: 'VERIFICAR', shape: 'hex' }
     ];
     var y = 110, i;
     // connecting spine
@@ -241,7 +241,7 @@
     svg.appendChild(svgEl('path', { id: 'lf-rl-spine', d: spine, fill: 'none', stroke: SOFT, 'stroke-width': '1.4' }));
     // reject loop critic -> plan
     svg.appendChild(svgEl('path', { d: 'M330 ' + (y + 24) + ' Q200 ' + (y + 90) + ' 70 ' + (y + 24), fill: 'none', stroke: WARN, 'stroke-width': '1.3', 'stroke-dasharray': '5 4' }));
-    svg.appendChild(txt(200, y + 86, 'reject → re-plan', '10', WARN));
+    svg.appendChild(txt(200, y + 86, 'rechazo → replanificar', '10', WARN));
     function drawRole(r, idx) {
       var on = (idx === 1);
       if (r.shape === 'rect') svg.appendChild(svgEl('rect', { x: r.x - 26, y: y - 20, width: 52, height: 40, rx: '4', fill: SURF, stroke: BP, 'stroke-width': '1.8' }));
@@ -258,10 +258,10 @@
     art.appendChild(am);
     art.appendChild(anim('r', '6;9;6', 1.2, {}));
     svg.appendChild(art);
-    svg.appendChild(txt(W / 2, 40, 'the artifact flows through distinct roles', '11', MUTE));
-    svg.appendChild(txt(W / 2, H - 14, 'planner (□) · executor (○) · critic (◇, subjective) · verifier (⬡, deterministic)', '10', MUTE));
-    shell(host, 'ROLE SPECIALIZATION', 'one artifact, four roles', svg,
-      'More agents do not help; different agents do. The plan, the artifact, a subjective critique, and a deterministic check are separate roles with separate tools. The verifier is load-bearing: MAST traces nearly every multi-agent failure to missing or broken verification. A reject sends the artifact back to re-plan.');
+    svg.appendChild(txt(W / 2, 40, 'el artefacto fluye a través de roles distintos', '11', MUTE));
+    svg.appendChild(txt(W / 2, H - 14, 'planificador (□) · ejecutor (○) · crítico (◇, subjetivo) · verificador (⬡, determinista)', '10', MUTE));
+    shell(host, 'ESPECIALIZACIÓN DE ROLES', 'un artefacto, cuatro roles', svg,
+      'Más agentes no ayudan; agentes distintos sí. El plan, el artefacto, una crítica subjetiva y una comprobación determinista son roles separados con herramientas separadas. El verificador sostiene la estructura: MAST rastrea casi cada fallo multiagente hasta una verificación faltante o rota. Un rechazo manda el artefacto de vuelta a replanificar.');
   }
 
   // ── swarm-blackboard: writers post to a central board, readers subscribe;
@@ -270,7 +270,7 @@
     var W = 520, H = 260, CX = 260, CY = 130, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     // central board
     svg.appendChild(svgEl('rect', { x: CX - 70, y: CY - 38, width: 140, height: 76, rx: '6', fill: SURF, stroke: BP, 'stroke-width': '2' }));
-    svg.appendChild(txt(CX, CY - 14, 'BLACKBOARD', '10', BP));
+    svg.appendChild(txt(CX, CY - 14, 'PIZARRA', '10', BP));
     // a fact entry that turns from blue (verified) to gold (poisoned) and back
     svg.appendChild(svgEl('rect', { x: CX - 54, y: CY, width: 108, height: 16, rx: '3', fill: BP }));
     var fact = svgEl('rect', { x: CX - 54, y: CY, width: 108, height: 16, rx: '3', fill: WARN, opacity: '0' });
@@ -305,9 +305,9 @@
       pkt.appendChild(mm);
       svg.appendChild(pkt);
     }
-    svg.appendChild(txt(W / 2, H - 12, 'W writes, R reads  ·  a poisoned fact (gold) propagates to every reader', '10', MUTE));
-    shell(host, 'BLACKBOARD', 'shared state, shared risk', svg,
-      'Agents share facts through a central board instead of copying messages. The danger is memory poisoning: one agent writes a hallucination, every reader downstream adopts it as verified, and accuracy decays silently. Provenance, an unwritable verifier, and per-agent views are the mitigations that hold.');
+    svg.appendChild(txt(W / 2, H - 12, 'W escribe, R lee  ·  un hecho envenenado (dorado) se propaga a cada lector', '10', MUTE));
+    shell(host, 'PIZARRA', 'estado compartido, riesgo compartido', svg,
+      'Los agentes comparten hechos a través de una pizarra central en lugar de copiarse mensajes. El peligro es el envenenamiento de memoria: un agente escribe una alucinación, cada lector aguas abajo la adopta como verificada, y la exactitud decae en silencio. La procedencia, un verificador no escribible y las vistas por agente son las mitigaciones que sostienen.');
   }
 
   // ── swarm-speaker: a selector token hops between chat agents around a pool,
@@ -321,8 +321,8 @@
     }
     // central shared pool
     svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: '30', fill: SURF, stroke: SOFT, 'stroke-width': '1.4' }));
-    svg.appendChild(txt(CX, CY - 2, 'shared', '9', MUTE));
-    svg.appendChild(txt(CX, CY + 10, 'pool', '9', MUTE));
+    svg.appendChild(txt(CX, CY - 2, 'pool', '9', MUTE));
+    svg.appendChild(txt(CX, CY + 10, 'compartido', '9', MUTE));
     // spokes from pool to each agent
     for (i = 0; i < N; i++) {
       var ca = (px[i] - CX) / R, sa = (py[i] - CY) / R;
@@ -358,10 +358,10 @@
     var crownG = svgEl('g', {}, [svgEl('polygon', { points: '-8,4 -8,-4 -3,0 0,-7 3,0 8,-4 8,4', fill: WARN })]);
     crownG.appendChild(svgEl('animateTransform', { attributeName: 'transform', type: 'translate', values: motVals, dur: period + 's', repeatCount: 'indefinite', calcMode: 'discrete' }));
     svg.appendChild(crownG);
-    svg.appendChild(txt(W / 2, 22, 'selector picks the next speaker', '11', MUTE));
-    svg.appendChild(txt(W / 2, H - 12, 'the token hops A→B→C→D→E and settles on the chosen speaker', '10', MUTE));
-    shell(host, 'SPEAKER SELECTION', 'who talks next', svg,
-      'Agents react to one shared pool instead of a fixed graph. A selector — round-robin, an LLM, or a custom rule — picks who speaks next, so the token hops between candidates and settles on one. This avoids the edge explosion of hardcoding every possible handoff between N agents.');
+    svg.appendChild(txt(W / 2, 22, 'el selector escoge al siguiente orador', '11', MUTE));
+    svg.appendChild(txt(W / 2, H - 12, 'el token salta A→B→C→D→E y se detiene en el orador escogido', '10', MUTE));
+    shell(host, 'SELECCIÓN DE ORADOR', 'quién habla a continuación', svg,
+      'Los agentes reaccionan a un pool compartido en lugar de a un grafo fijo. Un selector, ya sea round-robin, un LLM o una regla personalizada, escoge quién habla a continuación, así que el token salta entre candidatos y se detiene en uno. Esto evita la explosión de aristas de codificar cada handoff posible entre N agentes.');
   }
 
   LF.register({

@@ -20,7 +20,7 @@ const MAX = 12000;
 const px = value => X0 + (value / MAX) * (X1 - X0);
 
 module.exports = figure('fig-3-4c', {
-  height: 282,
+  height: 306,
   title: 'Uso de disk de 25 actores suspendidos, y qué devuelve un delete',
   desc: `Barras horizontales con los MiB que reporta du en tres lugares en el guest servidor x86, con ${full.actors} actores suspendidos que retienen ${mib(held)} MiB de memoria en conjunto y de nuevo tras haber borrado los actores. Snapshots en el node: ${mib(full.node_snapshots_mib)} MiB, luego ${mib(empty.node_snapshots_mib)} MiB. Snapshot cache en el node: ${mib(full.node_snapshot_cache_mib)} MiB, luego ${mib(empty.node_snapshot_cache_mib)} MiB. Object store: ${mib(full.object_store_mib)} MiB, luego ${mib(empty.object_store_mib)} MiB, que son los golden snapshots de los cinco templates. Una línea discontinua marca ${mib(held)} MiB.`,
 }, f => {
@@ -30,7 +30,7 @@ module.exports = figure('fig-3-4c', {
   f.text(270, 19, 'tras haber borrado los actores', { size: 11, hue: 'ink-soft' });
 
   f.rule(px(held), 34, px(held), 216, { hue: 'ink', dash: 'dashed' });
-  f.text(px(held) - 6, 46, `${mib(held)} MiB: la memoria que retienen los ${full.actors} actores`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
+  f.text(px(held) - 6, 256, `${mib(held)} MiB: la memoria que retienen los ${full.actors} actores`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
 
   rows.forEach((row, index) => {
     const y = 60 + index * 52;
@@ -50,7 +50,7 @@ module.exports = figure('fig-3-4c', {
     f.rule(px(tick), 216, px(tick), 220, { hue: 'ink' });
     f.text(px(tick), 233, mib(tick), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text(X1 + 30, 233, 'MiB', { size: 11.5, serif: true, hue: 'ink-soft' });
-  f.text(20, 256, 'Cinco actores por cada 0/50/200/500/1000 MiB de bytes aleatorios, de 3 a 8 min de edad.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 272, 'El object store guarda un snapshot por actor y un golden por template.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(X1 + 12, 256, 'MiB', { size: 11.5, serif: true, hue: 'ink-soft' });
+  f.text(20, 281, 'Cinco actores por cada 0/50/200/500/1000 MiB de bytes aleatorios, de 3 a 8 min de edad.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 296, 'El object store guarda un snapshot por actor y un golden por template.', { size: 11, serif: true, hue: 'ink-soft' });
 });

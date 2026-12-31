@@ -2,10 +2,10 @@
 
 > En los sistemas multiagente de 2026 coexisten dos enfoques: el **pool de mensajes** (todos ven los mensajes de todos, como en AutoGen GroupChat o MetaGPT) y el **blackboard con suscripción** (los agentes se suscriben a los eventos relevantes, como en Context-Aware MCP o el framework Matrix). Ambos son la única parte con estado de un sistema multiagente — lo que significa que en ambos viven los bugs interesantes. El modo de fallo de referencia es el **envenenamiento de memoria**: un agente alucina un «hecho», otros agentes lo tratan como verificado, y la precisión se degrada gradualmente de una forma mucho más difícil de depurar que un crash inmediato. Esta lección construye ambas estructuras con la stdlib, inyecta un ataque de envenenamiento y muestra las tres mitigaciones que de verdad funcionan en producción.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib, `threading`), TypeScript
-**Prerequisites:** Fase 16 · 04 (Modelo primitivo), Fase 16 · 09 (Redes de enjambre paralelas)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib, `threading`), TypeScript
+**Prerrequisitos:** Fase 16 · 04 (Modelo primitivo), Fase 16 · 09 (Redes de enjambre paralelas)
+**Tiempo:** ~75 minutos
 
 ## Problema
 
@@ -58,7 +58,7 @@ Tres agentes trabajan en una tarea de investigación. El agente A es un agente d
 4. C, leyendo el estado compartido, escribe: «Recomiendo su adopción — una mejora del 42% es transformadora».
 5. El informe final cita una cifra del 42% que nunca existió.
 
-Ningún agente crasheó. Ningún test falló. El sistema «funcionó». La alucinación cruzó del contexto de un agente al razonamiento de todos los agentes aguas abajo a través del estado compartido.
+Ningún agente se detuvo y todas las pruebas pasaron. El sistema «funcionó». Sin embargo, el estado compartido propagó la alucinación de un agente al razonamiento de todos los que dependían de él.
 
 ### Por qué esto es estructural
 

@@ -63,7 +63,7 @@ flops_bwd_normal = 2 * L * f_layer
 flops_total_normal = 3 * L * f_layer
 
 flops_fwd_ckpt = L * f_layer
-flops_recompute = L * f_layer  # one extra forward per layer in the segment
+flops_recompute = L * f_layer  # un forward extra por capa in the segment
 flops_bwd_ckpt = 2 * L * f_layer
 flops_total_ckpt = 4 * L * f_layer
 overhead = 4 / 3 - 1 = 0.33 = 33%

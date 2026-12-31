@@ -1,32 +1,32 @@
-# Checks a figure must pass
+# Comprobaciones que debe pasar una figura
 
-Each check below has a rule name and a test that a script or a reviewer can run on the SVG file. Inside the AI Engineering from Scratch repo, `scripts/audit_manuals.js` runs all of them. Outside the repo, run the checks in `templates/figure.mjs` and read the list below by hand.
+Cada comprobación de abajo tiene un nombre de regla y un test que un script o un revisor puede ejecutar sobre el archivo SVG. Dentro del repositorio AI Engineering from Scratch, `scripts/audit_manuals.js` las ejecuta todas. Fuera del repositorio, ejecuta las comprobaciones de `templates/figure.mjs` y lee la lista de abajo a mano.
 
-## Root and accessibility
+## Raíz y accesibilidad
 
-| Rule | Test |
+| Regla | Test |
 |---|---|
-| viewBox | `viewBox="0 0 640 H"`, with H at most 760 |
-| role | the root has `role="img"` |
-| labels | the root has `aria-labelledby="<id>-title <id>-desc"` |
-| title | a `<title id="<id>-title">` with text, as a direct child of the root |
-| desc | a `<desc id="<id>-desc">` of at least 40 characters, as a direct child of the root |
-| ids | every `id` starts with `<id>-`, because all figures share one page |
-| font | the root has the mono `font-family`, and every `m-serif` text has the serif `font-family` |
-| ink | the root has `fill="var(--m-ink, #1a1a1a)"`, so text with no `fill` is visible on a dark page |
+| viewBox | `viewBox="0 0 640 H"`, con H como máximo 760 |
+| role | la raíz tiene `role="img"` |
+| labels | la raíz tiene `aria-labelledby="<id>-title <id>-desc"` |
+| title | un `<title id="<id>-title">` con texto, como hijo directo de la raíz |
+| desc | un `<desc id="<id>-desc">` de al menos 40 caracteres, como hijo directo de la raíz |
+| ids | cada `id` empieza por `<id>-`, porque todas las figuras comparten una página |
+| font | la raíz tiene el `font-family` mono, y cada texto `m-serif` tiene el `font-family` serif |
+| ink | la raíz tiene `fill="var(--m-ink, #1a1a1a)"`, así el texto sin `fill` se ve en una página oscura |
 
-The `desc` lists the real parts and what happens between them, in reading order. A screen reader user gets the full figure from it.
+El `desc` lista las partes reales y lo que ocurre entre ellas, en orden de lectura. Quien usa un lector de pantalla obtiene la figura completa a partir de él.
 
-## Allowed markup
+## Marcado permitido
 
-Elements:
+Elementos:
 
 ```text
 svg title desc defs g rect line path polyline polygon
 circle ellipse text tspan marker pattern animate animateTransform animateMotion
 ```
 
-Attributes:
+Atributos:
 
 ```text
 xmlns viewBox role aria-labelledby font-family id class x
@@ -39,70 +39,70 @@ attributeName type values keyTimes keySplines keyPoints calcMode dur
 begin path
 ```
 
-Classes: `m-serif`, `m-knock`, `m-packet`. No other class.
+Clases: `m-serif`, `m-knock`, `m-packet`. Ninguna otra clase.
 
-Not allowed: `style` elements or attributes, scripts, event handlers, links, images, `foreignObject`.
+No permitido: elementos o atributos `style`, scripts, manejadores de eventos, enlaces, imágenes, `foreignObject`.
 
-## Size and structure
+## Tamaño y estructura
 
-| Rule | Test |
+| Regla | Test |
 |---|---|
-| figure-size | the file is at most 40 KB and has at most 450 drawn elements |
-| figure-transform | `transform` only on `<g>`, and only as `translate(x, y)` |
-| figure-tspan | one `<text>` per line, no positioned `<tspan>` (no x, y, dx, dy, rotate) |
-| figure-text | nothing but text and plain `<tspan>` inside `<text>` |
-| figure-color | every `fill` and `stroke` is `none`, `transparent`, `currentColor`, `url(#<id>-...)`, or `var(--m-<token>, #hex)` |
-| figure-color | the hex in each `var()` equals the light value of that token |
+| figure-size | el archivo mide 40 KB como máximo y tiene 450 elementos dibujados como máximo |
+| figure-transform | `transform` solo sobre `<g>`, y solo como `translate(x, y)` |
+| figure-tspan | un `<text>` por línea, sin `<tspan>` posicionado (sin x, y, dx, dy, rotate) |
+| figure-text | nada más que texto y `<tspan>` simple dentro de `<text>` |
+| figure-color | cada `fill` y `stroke` es `none`, `transparent`, `currentColor`, `url(#<id>-...)` o `var(--m-<token>, #hex)` |
+| figure-color | el hex de cada `var()` es igual al valor claro de ese token |
 
-## Legibility
+## Legibilidad
 
-| Rule | Test |
+| Regla | Test |
 |---|---|
-| figure-font | every text has a font size of at least 11 units |
-| figure-bounds | every text box sits at least 1 unit inside the viewBox |
-| figure-ellipsis | no `…` and no `...` in any label |
-| figure-spill | a text inside a box keeps 2 units from each side and 1 unit from top and bottom |
-| figure-overlap | no two text boxes overlap by more than 0.5 units |
-| figure-crossing | no line or path crosses a text box, unless a knock patch or an opaque rect is drawn between the line and the text |
-| figure-hatch | no text sits on a hatched fill |
-| figure-lexicon | no figurative or stock AI word in labels, title, or desc |
+| figure-font | cada texto tiene un tamaño de fuente de al menos 11 unidades |
+| figure-bounds | cada caja de texto queda al menos 1 unidad dentro del viewBox |
+| figure-ellipsis | ni `…` ni `...` en ninguna etiqueta |
+| figure-spill | un texto dentro de una caja guarda 2 unidades de cada lado y 1 unidad arriba y abajo |
+| figure-overlap | dos cajas de texto no se solapan más de 0.5 unidades |
+| figure-crossing | ninguna línea o trazado cruza una caja de texto, salvo que un parche de recorte o un rect opaco se dibuje entre la línea y el texto |
+| figure-hatch | ningún texto se apoya sobre un relleno rayado |
+| figure-lexicon | ninguna palabra figurada ni de relleno de IA en etiquetas, título o desc |
 
-Measure a text box with the metrics in `grammar.md`: mono `0.6 × size` per character, serif `0.54 × size`, top at `y − 0.78 × size`, bottom at `y + 0.22 × size`. The crossing test shrinks the text box by 1.5 units on each side before it tests a line.
+Mide una caja de texto con las métricas de `grammar.md`: mono `0.6 × size` por carácter, serif `0.54 × size`, arriba en `y − 0.78 × size`, abajo en `y + 0.22 × size`. El test de cruce encoge la caja de texto 1.5 unidades de cada lado antes de probar una línea.
 
-When a label does not fit:
+Cuando una etiqueta no cabe:
 
-1. Shorten it to the real name, without an ellipsis.
-2. If it is still too long, put it outside the box with a leader rule.
-3. If there are many, put a number in the box and the text in a numbered key.
+1. Redúcela al nombre real, sin puntos suspensivos.
+2. Si sigue siendo demasiado larga, ponla fuera de la caja con una línea guía.
+3. Si hay muchas, pon un número en la caja y el texto en una clave numerada.
 
-Never reduce the font size below 11 to make a label fit.
+Nunca reduzcas el tamaño de fuente por debajo de 11 para que quepa una etiqueta.
 
-## Animation (only when the figure has beats)
+## Animación (solo cuando la figura tiene compases)
 
-| Rule | Test |
+| Regla | Test |
 |---|---|
 | begin | `begin="indefinite"` |
 | fill | `fill="freeze"` |
-| dur | a positive number of seconds, such as `0.45s` |
-| values | no `var()` inside `values` |
-| keyTimes | starts at 0, ends at 1, never decreases, and has one entry per value (or per key point) |
-| keySplines | one entry fewer than keyTimes, four numbers from 0 to 1 each, only with `calcMode="spline"` |
-| keyPoints | only with `calcMode="linear"` |
-| beat group | every `<g data-beat>` holds an opacity `<animate>` |
+| dur | un número positivo de segundos, como `0.45s` |
+| values | ningún `var()` dentro de `values` |
+| keyTimes | empieza en 0, termina en 1, nunca decrece, y tiene una entrada por valor (o por punto de clave) |
+| keySplines | una entrada menos que keyTimes, cuatro números de 0 a 1 cada uno, solo con `calcMode="spline"` |
+| keyPoints | solo con `calcMode="linear"` |
+| beat group | cada `<g data-beat>` contiene un `<animate>` de opacidad |
 
-## Caption
+## Pie de figura
 
-Put the caption in the page. Do not put it inside the SVG.
+Pon el pie en la página. No lo pongas dentro del SVG.
 
-| Rule | Test |
+| Regla | Test |
 |---|---|
-| figure-claim | the caption starts with the claim in bold: one sentence, at most 28 words, ending with a period |
-| reading | the next sentence says how to read the figure |
-| source | the last sentence names the source file or capture |
+| figure-claim | el pie empieza con la afirmación en negrita: una frase, de 28 palabras como máximo, que termina en punto |
+| reading | la siguiente frase dice cómo se lee la figura |
+| source | la última frase nombra el archivo o la captura de origen |
 
-## Sources
+## Fuentes
 
-| Rule | Test |
+| Regla | Test |
 |---|---|
-| figure-drift | when a script draws the figure, the committed SVG equals the script output |
-| figure-orphan | every SVG file in the figures folder is used by a page |
+| figure-drift | cuando un script dibuja la figura, el SVG confirmado coincide con la salida del script |
+| figure-orphan | cada archivo SVG de la carpeta figures lo usa alguna página |

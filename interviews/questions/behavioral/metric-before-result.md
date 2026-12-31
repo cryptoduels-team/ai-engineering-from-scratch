@@ -56,10 +56,10 @@ El ejemplo de la lección: pass cuando la tasa de servicio correcto es al menos 
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** Una métrica es fácil de recolectar pero no puede cambiar la decisión. ¿Qué haces con ella? Expected: quítala; la medición responde una decisión, no decora un dashboard.
-- **Nivel 2:** Da una counter-metric para la herramienta de incidentes. Expected: el tiempo de revisión agregado para el incidente commander, o las escalaciones que se movieron a otro equipo.
-- **Nivel 3:** La métrica de resultado pasa y el guardrail falla. ¿Cuál es el veredicto? Expected: fail; una restricción fija que se rompió significa que el resultado no se alcanzó.
-- **Nivel 3:** Los resultados vuelven ambiguous. ¿Qué se escribió ya para ese caso? Expected: el siguiente paso, como un conjunto de replays más grande, decidido antes del resultado para que nadie discuta el umbral después.
+- **Nivel 2:** Una métrica es fácil de recolectar pero no puede cambiar la decisión. ¿Qué haces con ella? Esperado: quítala; la medición responde una decisión, no decora un dashboard.
+- **Nivel 2:** Da una counter-metric para la herramienta de incidentes. Esperado: el tiempo de revisión agregado para el incidente commander, o las escalaciones que se movieron a otro equipo.
+- **Nivel 3:** La métrica de resultado pasa y el guardrail falla. ¿Cuál es el veredicto? Esperado: fail; una restricción fija que se rompió significa que el resultado no se alcanzó.
+- **Nivel 3:** Los resultados vuelven ambiguous. ¿Qué se escribió ya para ese caso? Esperado: el siguiente paso, como un conjunto de replays más grande, decidido antes del resultado para que nadie discuta el umbral después.
 
 ## Respuestas equivocadas
 

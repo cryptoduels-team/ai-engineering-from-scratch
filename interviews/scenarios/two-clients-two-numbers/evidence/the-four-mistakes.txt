@@ -4,9 +4,9 @@ lines: 79-84
 lang: text
 note: Cada ítem es una variable que mantener fija.
 ---
-## Avoid the four mistakes
+## Evita los cuatro errores
 
-1. **Reusing a warm cache.** With the random dataset and a fixed seed, a second run sends the same prompts. The prefix cache then serves part of them, and the second run looks faster. The next section gives the protocol.
-2. **Letting the model stop early.** Without `--ignore-eos`, some answers end before the output length. The run then measures fewer tokens than you asked for.
-3. **Skipping the warmup.** The first requests after a start pay for compiled kernels and cold caches. Use `--num-warmups` or send a few requests before you measure.
-4. **Ignoring the clock.** A GPU that throttles or that other work shares runs slower. Record `nvidia-smi --query-gpu=clocks.sm,temperature.gpu --format=csv -l 1` during the run. Compare two runs only at similar clocks.
+1. **Reusar una caché caliente.** Con el dataset random y una semilla fija, una segunda ejecución envía los mismos prompts. La caché de prefijos sirve entonces parte de ellos, y la segunda ejecución parece más rápido. La siguiente sección da el protocolo.
+2. **Dejar que el modelo pare antes.** Sin `--ignore-eos`, algunas respuestas terminan antes de la longitud de salida. La ejecución entonces mide menos tokens de los que pediste.
+3. **Saltar el calentamiento.** Las primeras peticiones después de un arranque pagan kernels compilados y cachés frías. Usa `--num-warmups` o envía unas pocas peticiones antes de medir.
+4. **Ignorar el clock.** Una GPU que hace throttle o que otro trabajo comparte corre más lento. Registra `nvidia-smi --query-gpu=clocks.sm,temperature.gpu --format=csv -l 1` durante la ejecución. Compara dos ejecuciones solo con clocks similares.

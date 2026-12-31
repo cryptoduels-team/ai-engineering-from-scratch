@@ -1,61 +1,61 @@
-# Compare omissions, numbers and readability measures
+# Compara omisiones, números y medidas de legibilidad
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 3 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Compare observable editing changes and surface recorded fact violations.
+Compara los cambios de edición observables y expón las violaciones registradas de hechos.
 
-## Public contract
+## Contrato público
 
 ```typescript
 measures(text:string):{words,sentences,averageWords,longWords}; compareParagraphs(paragraphs,proposals,definitions?):Comparison[]
 ```
 
-Require exactly one proposal per paragraph. Count Unicode word tokens, punctuation-separated sentences, mean words/sentence rounded to 2 decimals and words longer than 8 characters. Issues report changed numeric multiset, missing exact protected term, and missing case-insensitive required definition phrase. Return original/candidate, before/after measures and issues.
+Exige exactamente una propuesta por párrafo. Cuenta tokens de palabra Unicode, oraciones separadas por puntuación, medias de palabras por oración redondeadas a 2 decimales y palabras de más de 8 caracteres. Los problemas informan de un multiconjunto numérico cambiado, un término protegido exacto ausente y una frase de definición requerida ausente sin distinguir mayúsculas. Devuelve original/candidato, medidas antes/después y los problemas.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y las entradas originales de prueba. Cambia `main.ts`; la CLI ya viene provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-The sample second proposal changes 15% to 10% and drops the exact required definition phrase. Both issues stay visible even though the sentence-length measure decreases.
+La segunda propuesta de la muestra cambia 15% por 10% y pierde la frase exacta de definición requerida. Ambos problemas siguen a la vista aunque la medida de longitud de oración disminuya.
 
 ```figure
 pj-plain-language-rewrite-desk-3
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py plain-language-rewrite-desk --init my-plain-language-rewrite-desk
 python3 scripts/project_test.py plain-language-rewrite-desk --stage 3 --path my-plain-language-rewrite-desk --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa en un espacio nuevo falla de forma intencionada con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Mantén las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar la demostración por sí sola no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-A lower average is not proof of comprehension. A numeric literal changed from 15% to 10% must block acceptance even if the prose looks simpler.
+Una media más baja no es prueba de comprensión. Un literal numérico cambiado de 15% a 10% debe bloquear la aceptación aunque la prosa parezca más simple.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-plain-language-rewrite-desk
 node cli.ts sample.json output
 ```
 
-Accepted Markdown, a paragraph-level HTML comparison and revision-decisions.json. Open `output/report.html` and inspect the machine-readable companion files.
+Markdown aceptado, una comparación HTML por párrafos y revision-decisions.json. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add a human meaning checklist without pretending lexical checks cover every omission.
+Añade una lista de verificación humana de significado sin pretender que las comprobaciones léxicas cubran cada omisión.
 
-Scope: The baseline uses deterministic phrase substitutions and recorded author proposals. No live model adapter is shipped. Numeric, protected-term and definition checks are lexical safeguards, not a proof that every fact or nuance is preserved. The author reviews meaning.
+Alcance: La base usa sustituciones deterministas de frases y propuestas registradas por el autor. No se incluye ningún adaptador de modelo en vivo. Las comprobaciones de números, términos protegidos y definiciones son salvaguardas léxicas, no una prueba de que cada hecho o matiz se conserve. El autor revisa el significado.

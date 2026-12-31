@@ -60,5 +60,5 @@
   <circle cx="574" cy="126.48" r="2.8" fill="var(--m-amber-ink, #85590c)"/>
   <circle cx="612" cy="96.74" r="2.8" fill="var(--m-amber-ink, #85590c)"/>
   <path d="M56 18 H74" fill="none" stroke="var(--m-ink-soft, #4a4a4a)" stroke-width="2" stroke-linejoin="round"/>
-  <text x="80" y="22" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">mediana de tres runs, banda del más bajo al más alto</text>
+  <text x="80" y="22" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">mediana de tres ejecuciones, banda del más bajo al más alto</text>
 </svg>

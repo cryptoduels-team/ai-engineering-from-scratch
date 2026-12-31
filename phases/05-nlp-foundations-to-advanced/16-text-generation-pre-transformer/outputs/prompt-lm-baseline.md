@@ -1,15 +1,15 @@
 ---
 name: lm-baseline
-description: Build a reproducible n-gram language model baseline before training a neural LM.
+description: Construye una línea base reproducible de modelo de lenguaje n-grama antes de entrenar un LM neuronal.
 phase: 5
 lesson: 16
 ---
 
-Given a corpus and target use (next-word prediction, rescoring, perplexity baseline), output:
+Dado un corpus y su uso objetivo (predicción de la siguiente palabra, repuntuación, línea base de perplejidad), produce:
 
-1. N-gram order. Trigram for general English, 4-gram if corpus is large, 5-gram for speech rescoring.
-2. Smoothing. Modified Kneser-Ney is the default; Laplace only for teaching.
-3. Library. `kenlm` for production, `nltk.lm` for teaching, roll your own only to learn the math.
-4. Evaluation. Held-out perplexity with consistent tokenization between train and test sets.
+1. Orden del n-grama. Trigrama para inglés general, 4-grama si el corpus es grande y 5-grama para repuntuación de voz.
+2. Suavizado. Kneser-Ney modificado es la opción por defecto; Laplace solo para enseñar.
+3. Biblioteca. `kenlm` para producción, `nltk.lm` para enseñar, y escribe la tuya solo para aprender las matemáticas.
+4. Evaluación. Perplejidad en un conjunto de prueba independiente, con la misma tokenización entre entrenamiento y prueba.
 
-Refuse to report perplexity computed with different tokenization between systems being compared — perplexity numbers are comparable only under identical tokenization. Flag OOV rate in test set; KN handles OOV poorly unless you reserve a special `<UNK>` token during training.
+Niégate a informar una perplejidad calculada con tokenizaciones distintas entre los sistemas que se comparan: las cifras de perplejidad solo son comparables con una tokenización idéntica. Señala la tasa de OOV en el conjunto de prueba; KN gestiona mal las OOV salvo que reserves un token especial `<UNK>` durante el entrenamiento.

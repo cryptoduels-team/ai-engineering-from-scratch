@@ -23,11 +23,11 @@ En vLLM 0.31.0, la configuración tiene tres valores. `--async-scheduling` la en
 
 En esos casos, vLLM la apaga. Para la mayoría escribe una advertencia en el log, pero para un modelo de pooling solo una línea de debug. El servidor corre, así que el cambio es fácil de pasar por alto. Lee el log de arranque después de agregar un método de especulación o de cambiar el layout de paralelismo.
 
-## Ve en qué se diferencian dos runs de una configuración
+## Ve en qué se diferencian dos ejecuciones de una configuración
 
-Corrimos la barrida de carga de la L4 dos veces el 2026-10-21 con `Qwen/Qwen3-8B`, en [la sesión a clock completo](#l4-sessions). Un run no tenía flag, y uno tenía `--async-scheduling`. Para este modelo sin especulación, el flag fija lo que el valor por defecto ya fija, así que los dos runs son la misma configuración.
+Corrimos la barrida de carga de la L4 dos veces el 2026-10-21 con `Qwen/Qwen3-8B`, en [la sesión a clock completo](#l4-sessions). Una ejecución no tenía flag, y uno tenía `--async-scheduling`. Para este modelo sin especulación, el flag fija lo que el valor por defecto ya fija. Así que las dos ejecuciones son la misma configuración.
 
-Los dos runs diferieron en máximo 1.8 por ciento de salida y 0.8 por ciento de tiempo por token. Sus rangos de semillas se solaparon en toda concurrencia. Así que en esta tarjeta, una brecha de unos pocos puntos porcentuales entre dos configuraciones es variación entre runs salvo que los rangos de semillas se separen. [Las notas de laboratorio](#s-ref-lab-notes) tienen la tabla completa bajo las configs `vllm-b` y `vllm-async`.
+Las dos ejecuciones diferieron en máximo 1.8 por ciento de salida y 0.8 por ciento de tiempo por token. Sus rangos de semillas se solaparon en toda concurrencia. Así que en esta tarjeta, una brecha de unos pocos puntos porcentuales entre dos configuraciones es variación entre ejecuciones. Solo no lo es cuando los rangos de semillas se separan. [Las notas de laboratorio](#s-ref-lab-notes) tienen la tabla completa bajo las configs `vllm-b` y `vllm-async`.
 
 ## Ve cuánto cuesta apagarlo
 
@@ -38,9 +38,9 @@ Los dos runs diferieron en máximo 1.8 por ciento de salida y 0.8 por ciento de 
 | 1 | 241.7 / 249.6 ms | 3.98 / 3.87 | 375 / 368 MHz | 2 / 2 |
 | 4 | 272.6 / 277.2 ms | 13.02 / 12.85 | 428 / 450 MHz | 2 / 1 |
 
-Con un usuario, el tiempo por token subió 3.3 por ciento con async scheduling apagado, y los rangos de semillas no se solaparon. Esa brecha es más grande que el 0.8 por ciento en que diferieron dos runs de una configuración. Pero medimos esa variación en la otra GPU a clock completo. Con cuatro usuarios, subió 1.7 por ciento, con una sola semilla.
+Con un usuario, el tiempo por token subió 3.3 por ciento con async scheduling apagado, y los rangos de semillas no se solaparon. Esa brecha es más grande que el 0.8 por ciento en que diferieron dos ejecuciones de una configuración. Pero medimos esa variación en la otra GPU a clock completo. Con cuatro usuarios, subió 1.7 por ciento, con una sola semilla.
 
-La GPU corrió entre 368 y 450 MHz, muy por debajo de su clock completo. Los runs con async scheduling apagado con un usuario tenían un clock 2 por ciento más bajo, cerca del tamaño del efecto. Así que lee esto como un resultado sin confirmar. La ganancia es pequeña en estos tamaños de lote, y no la probamos a clock completo ni a alta concurrencia.
+La GPU corrió entre 368 y 450 MHz, muy por debajo de su clock completo. Las ejecuciones con async scheduling apagado con un usuario tenían un clock 2 por ciento más bajo, cerca del tamaño del efecto. Así que lee esto como un resultado sin confirmar. La ganancia es pequeña en estos tamaños de lote, y no la probamos a clock completo ni a alta concurrencia.
 
 ## Decide
 

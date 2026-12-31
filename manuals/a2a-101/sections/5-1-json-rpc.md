@@ -1,16 +1,18 @@
 # JSON-RPC
 
-> JSON-RPC hace POST de cada operación a una sola URL, la nombra en `method`, lleva el mensaje de petición en `params`, y devuelve el mensaje de respuesta o un error en una contestación 200.
+> JSON-RPC hace POST de cada operación a una URL y la nombra en `method`, con la petición en `params`, devolviendo la respuesta o un error en un 200.
 
 El planner le hace una pregunta a `code-reviewer` antes de enviar ningún diff: "What languages can you review?". La card lista `http://localhost:41242/a2a/jsonrpc` con el binding `JSONRPC`, así que el planner envía un POST a esa URL. El revisor responde con un mensaje y sin tarea, y el registro es `02-message-reply.http`.
 
-Al terminar esta sección puedes escribir cualquier llamada A2A como una petición JSON-RPC y leer su respuesta, sus frames de stream, y sus errores.
+Al terminar esta sección puedes escribir cualquier llamada A2A como una petición JSON-RPC. También puedes leer su respuesta, sus frames de stream y sus errores.
 
 ## El envelope
 
 **Protocol binding:** la forma que toman las once operaciones sobre un transporte, con sus nombres, rutas, envelopes, headers, y formas de error. Tres son estándar: JSON-RPC {{spec §9}}, gRPC {{spec §10}}, y HTTP+JSON {{spec §11}}, y una card nombra cada uno en `protocolBinding` {{proto AgentInterface}}. La guía de conceptos básicos todavía dice que toda petición y respuesta usa JSON-RPC 2.0 como formato de payload {{docs key-concepts}}. Eso describe un binding de tres ([conflicto D27](#s-ref-sources)).
 
-Una petición JSON-RPC es un objeto JSON con cuatro miembros {{spec §9.3}}. `jsonrpc` es siempre `2.0`, el cliente escoge `id`, `method` guarda el nombre de la operación, y `params` guarda el mensaje de petición. Los nombres de método están en PascalCase, como los nombres gRPC {{spec §9.1}}, así que `method` guarda `SendMessage` o `GetTask`, los nombres rpc de `A2AService` {{proto A2AService}}. La plantilla de §9.3 todavía muestra el estilo 0.3, `"method": "category/action"` {{spec §9.3}}, así que copia los nombres de §9.1 o de [operaciones por binding](#s-ref-operations-by-binding) ([conflicto D14](#s-ref-sources)). El kit responde al nombre viejo `message/send` con `-32601`, como muestra el intercambio 3 de `11-errors.http`.
+Una petición JSON-RPC es un objeto JSON con cuatro miembros {{spec §9.3}}. `jsonrpc` es siempre `2.0`, el cliente escoge `id`, `method` guarda el nombre de la operación, y `params` guarda el mensaje de petición. Los nombres de método están en PascalCase, como los nombres gRPC {{spec §9.1}}. Así `method` guarda `SendMessage` o `GetTask`, los nombres rpc de `A2AService` {{proto A2AService}}.
+
+La plantilla de §9.3 todavía muestra el estilo 0.3, `"method": "category/action"` {{spec §9.3}}. Así que copia los nombres de §9.1 o de [operaciones por binding](#s-ref-operations-by-binding) ([conflicto D14](#s-ref-sources)). El kit responde al nombre viejo `message/send` con `-32601`, como muestra el intercambio 3 de `11-errors.http`.
 
 La respuesta repite el `id` de la petición y guarda el mensaje de respuesta en `result` {{spec §9.4.1}}. Para `SendMessage` ese mensaje es un `SendMessageResponse` con un `task` o un `message` {{proto SendMessageResponse}}:
 
@@ -50,7 +52,7 @@ Content-Type: application/json
 
 Cada llamada es un POST a la URL de la interface escogida, porque el binding es JSON-RPC 2.0 sobre HTTP o HTTPS {{spec §9.1}}. La ruta no lleva nombre de operación, y el kit sirve las once operaciones en `/a2a/jsonrpc`. Tanto la petición como la respuesta usan `application/json` {{spec §9.1}}, donde HTTP+JSON usa su propio tipo, como explica [HTTP+JSON](#s-http-json).
 
-Los headers junto al cuerpo son los dos parámetros de servicio, `A2A-Version` y `A2A-Extensions`, que deben viajar como headers HTTP estándar de petición en este binding {{spec §9.2}}. [A2A-Version y A2A-Extensions](#s-version-and-extension-headers) da sus reglas y qué hace cada SDK sin ellos.
+Los headers junto al cuerpo son los dos parámetros de servicio, `A2A-Version` y `A2A-Extensions`. Deben viajar como headers HTTP estándar de petición en este binding {{spec §9.2}}. [A2A-Version y A2A-Extensions](#s-version-and-extension-headers) da sus reglas y qué hace cada SDK sin ellos.
 
 ## Streams como frames SSE
 

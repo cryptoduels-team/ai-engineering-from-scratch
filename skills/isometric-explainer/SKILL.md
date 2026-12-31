@@ -2,115 +2,118 @@
 name: isometric-explainer
 version: 1.0.0
 description: >
-  Builds an interactive isometric machine page. Each station of one invented machine stands for one step of a process.
-  A pure, tested state model drives the motion, the readouts and the copy. The page has controls and a verification loop.
-  Trigger phrases: "isometric explainer", "machine explainer", "explain this as a machine",
-  "interactive isometric figure", "explorable explainer", "show how it works inside".
+  Construye una página interactiva con una máquina isométrica. Cada estación de una
+  máquina inventada representa un paso de un proceso. Un modelo de estados puro y
+  testeado gobierna el movimiento, las lecturas y la copia. La página tiene controles
+  y un bucle de verificación.
+  Frases de activación: "isometric explainer", "machine explainer", "explain this as a
+  machine", "interactive isometric figure", "explorable explainer", "show how it works
+  inside".
 tags: [isometric, svg, interactive, explainer, simulation]
 ---
 
 # Isometric Explainer
 
-This skill makes a single-page interactive figure. The figure is a solid isometric machine on a bench. Each station of the machine stands for one step of a process. For example, a request card moves on a carriage, a probe drops, and a press stamps the card. A pure state model decides every move, so the picture, the numbers and the words match. The `templates/` folder holds a working starter, and `kit/` holds the geometry library it uses.
+Esta habilidad hace una figura interactiva de una sola página. La figura es una máquina isométrica maciza sobre un banco. Cada estación de la máquina representa un paso de un proceso. Por ejemplo, una tarjeta de petición avanza sobre un carro, una sonda baja y una prensa estampa la tarjeta. Un modelo de estados puro decide cada movimiento, así la imagen, los números y las palabras coinciden. La carpeta `templates/` guarda un arranque funcional, y `kit/` guarda la biblioteca de geometría que usa.
 
-## When to use
+## Cuándo usarla
 
-- The concept is a process with stations, order and failure modes: a loop, a pipeline, a cache, a queue, a retry policy.
-- The reader can break one part and see what fails.
-- The figure is the main content of a page.
+- El concepto es un proceso con estaciones, orden y modos de fallo: un bucle, un pipeline, una caché, una cola, una política de reintentos.
+- El lector puede romper una parte y ver qué falla.
+- La figura es el contenido principal de una página.
 
-## When not to use
+## Cuándo no usarla
 
-- A static diagram explains the idea. Make a flat SVG figure instead.
-- The concept has no order or state change. Make a static figure instead.
-- The figure is a small diagram inside a lesson or a README. Use the sibling skill `blueprint-figure`.
-- You cannot write a deterministic model of the behavior. Do not animate a guess.
-- The job needs more than 150 parts and the user has not approved the size.
+- Un diagrama estático explica la idea. Haz una figura SVG plana en su lugar.
+- El concepto no tiene orden ni cambio de estado. Haz una figura estática en su lugar.
+- La figura es un diagrama pequeño dentro de una lección o un README. Usa la habilidad hermana `blueprint-figure`.
+- No puedes escribir un modelo determinista del comportamiento. No animes una suposición.
+- El trabajo necesita más de 150 partes y el usuario no ha aprobado el tamaño.
 
-## Method
+## Método
 
-1. Invent the machine. Write one sentence: "X moves through Y, and that motion means Z." If you cannot write it, pick another machine. See `references/concept.md`.
-2. Count the parts on paper before you draw, and pick a tier.
+1. Inventa la máquina. Escribe una frase: «X se mueve por Y, y ese movimiento significa Z». Si no puedes escribirla, elige otra máquina. Ver `references/concept.md`.
+2. Cuenta las partes en papel antes de dibujar y elige un nivel.
 
-   | Tier | Parts | Approval |
+   | Nivel | Partes | Aprobación |
    |---|---|---|
-   | Figure | 40 to 80 | not needed |
-   | Hero | 80 to 150 | not needed |
-   | Larger | more than 150 | get the user's approval first |
+   | Figure | 40 a 80 | no hace falta |
+   | Hero | 80 a 150 | no hace falta |
+   | Larger | más de 150 | pide primero la aprobación del usuario |
 
-3. Write the state model first. Make `model.mjs` pure and deterministic, with no DOM and no clock. `simulate(config)` returns an event list and totals. Test it before any geometry. See `references/state-model.md`.
-4. Map each concept to a station. Write a table: station, concept word for its label, what it does, what fails without it.
-5. Write the parts list. List each part with its assembly, size in world units, tone and whether it moves. Geometry comes after the list.
-6. Set the camera. Use world units and one isometric camera. Set elevation to 30 degrees. Pick the azimuth so the working faces point at the viewer. Fit the projection over the assembled and the exploded pose.
-7. Build the static geometry once. Each part becomes one SVG group with a depth key. Movers get a `data-live` hook. See `references/geometry.md`.
-8. Animate by translation. Move a part by changing its `transform` only. Rebuild a path only when its shape changes, such as a rod that gets longer.
-9. Paint from back to front. Sort groups by depth key plus the depth of their current offset. Reorder the DOM only when the order changes.
-10. Paint with colour and ink. Each material has three flat tones, the main bodies have a heavy ink silhouette, and each body casts a short, flat, warm grey shadow on the bench. Exactly one accent colour marks the active part and its pill label. See `references/colour-and-ink.md`.
-11. Add controls that change the model. Run, step, break, repair, reset and the config switches all act on a real `simulate` run. Write the config to the URL. See `references/live.md`.
-12. Verify the page in a headless browser. Take screenshots at desktop and phone width in both themes. Add 4x close-ups, a line-end check, a scenario sweep with zero console errors and a contact sheet. See `references/verify.md`.
+3. Escribe primero el modelo de estados. Haz `model.mjs` puro y determinista, sin DOM y sin reloj. `simulate(config)` devuelve una lista de eventos y totales. Pruébalo antes de cualquier geometría. Ver `references/state-model.md`.
+4. Asigna cada concepto a una estación. Escribe una tabla: estación, palabra del concepto para su etiqueta, qué hace, qué falla sin ella.
+5. Escribe la lista de partes. Enumera cada parte con su ensamblaje, su tamaño en unidades de mundo, su tono y si se mueve. La geometría va después de la lista.
+6. Fija la cámara. Usa unidades de mundo y una sola cámara isométrica. Fija la elevación en 30 grados. Elige el acimut para que las caras de trabajo miren al espectador. Encaja la proyección sobre la pose ensamblada y la explotada.
+7. Construye la geometría estática una vez. Cada parte se convierte en un grupo SVG con una clave de profundidad. Los elementos móviles reciben un gancho `data-live`. Ver `references/geometry.md`.
+8. Anima por traslación. Mueve una parte cambiando solo su `transform`. Reconstruye un trazado solo cuando cambia su forma, como una barra que se alarga.
+9. Pinta de atrás hacia delante. Ordena los grupos por su clave de profundidad más la profundidad de su desplazamiento actual. Reordena el DOM solo cuando cambia el orden.
+10. Pinta con color y tinta. Cada material tiene tres tonos planos, los cuerpos principales tienen una silueta de tinta gruesa y cada cuerpo proyecta una sombra corta, plana y gris cálida sobre el banco. Exactamente un color de acento marca la parte activa y su etiqueta en forma de píldora. Ver `references/colour-and-ink.md`.
+11. Añade controles que cambien el modelo. Ejecutar, paso, romper, reparar, reiniciar y los interruptores de configuración actúan todos sobre una ejecución real de `simulate`. Escribe la configuración en la URL. Ver `references/live.md`.
+12. Verifica la página en un navegador sin interfaz. Toma capturas a ancho de escritorio y de teléfono en ambos temas. Añade acercamientos 4x, una comprobación de finales de línea, un barrido de escenarios con cero errores de consola y una hoja de contactos. Ver `references/verify.md`.
 
-## Rules
+## Reglas
 
-Truth:
-- The state model is the single source of truth. Motion, readouts, trace lines and outcome text all come from its events.
-- `simulate` with the same config returns the same events. A test proves this for every config combination.
-- Never fake a real model, a real service or real metrics. A scripted part says "fixed script" in the page copy.
-- Every page with simulated timing shows a sentence that starts "This is a simulation." and says that times are fixed costs, not measurements.
-- Use real arithmetic in the model. Tests assert the exact numbers that the page prints.
+Verdad:
+- El modelo de estados es la única fuente de verdad. El movimiento, las lecturas, las líneas de traza y el texto del resultado salen todos de sus eventos.
+- `simulate` con la misma configuración devuelve los mismos eventos. Un test lo prueba para cada combinación de configuración.
+- Nunca falsees un modelo real, un servicio real ni métricas reales. Una parte guionizada dice «fixed script» en la copia de la página.
+- Cada página con tiempos simulados muestra una frase que empieza por «This is a simulation.» y dice que los tiempos son costes fijos, no mediciones.
+- Usa aritmética real en el modelo. Los tests afirman los números exactos que imprime la página.
 
-Geometry:
-- All coordinates are world units. Pixels appear only in the projection.
-- Elevation is 30 degrees. The azimuth is one fixed value for the whole page. The reference page uses 60.
-- Solids use `inkSolid` from `kit/ink.mjs`: three flat tones for each material, an ink outline, and a heavier silhouette round each main body.
-- Every line ends on a solid or on another line. A line with a deliberate loose end carries `data-free="start"`, `"end"` or `""`.
-- Each station carries a pill label with a leader line to its working part, with its concept word in capitals, such as `CACHE` or `VERIFIER`. The page has a Labels switch and reads `?labels=0`.
-- Status lights show the state the model gives each station: green when it finished, red when it failed or left a gap.
-- Glass covers show what is inside a station: a light tint and one or two streaks.
-- A part that rests on another part gets a depth bias so it paints after its support.
+Geometría:
+- Todas las coordenadas son unidades de mundo. Los píxeles aparecen solo en la proyección.
+- La elevación es de 30 grados. El acimut es un valor fijo para toda la página. La página de referencia usa 60.
+- Los sólidos usan `inkSolid` de `kit/ink.mjs`: tres tonos planos por material, un contorno de tinta y una silueta más gruesa alrededor de cada cuerpo principal.
+- Cada línea termina en un sólido o en otra línea. Una línea con un final suelto deliberado lleva `data-free="start"`, `"end"` o `""`.
+- Cada estación lleva una etiqueta en forma de píldora con una línea guía hasta su parte de trabajo, con su palabra del concepto en mayúsculas, como `CACHE` o `VERIFIER`. La página tiene un interruptor Labels y lee `?labels=0`.
+- Las luces de estado muestran el estado que el modelo da a cada estación: verde cuando terminó, rojo cuando falló o dejó un hueco.
+- Las tapas de vidrio muestran lo que hay dentro de una estación: un tinte claro y una o dos vetas.
+- Una parte que se apoya sobre otra recibe un sesgo de profundidad para que se pinte después de su soporte.
 
-Motion:
-- Movers change `transform` only. A path that changes shape is rebuilt from cached results where it can be.
-- One beat lasts 0.1 to 1.3 seconds. Travel time grows with distance.
-- Explode uses a spring with stiffness 64, damping 14.2 and a 0.04 s stagger per assembly.
-- Clamp the frame step to 1/20 s so a slow frame never skips a beat.
-- With reduced motion, runs advance 40 times faster and explode snaps to its end pose.
-- The animation loop stops when the stage is off screen and when nothing moves.
+Movimiento:
+- Los elementos móviles cambian solo `transform`. Un trazado que cambia de forma se reconstruye a partir de resultados en caché cuando se puede.
+- Un compás dura de 0.1 a 1.3 segundos. El tiempo de viaje crece con la distancia.
+- La explosión usa un resorte con rigidez 64, amortiguación 14.2 y un desfase de 0.04 s por ensamblaje.
+- Limita el paso de fotograma a 1/20 s para que un fotograma lento nunca se salte un compás.
+- Con movimiento reducido, las ejecuciones avanzan 40 veces más rápido y la explosión salta a su pose final.
+- El bucle de animación se detiene cuando el escenario está fuera de pantalla y cuando nada se mueve.
 
-Page:
-- The workbench fits one screen at desktop width: toolbar, stage and readouts in `100svh`.
-- At phone width the page stacks and never scrolls sideways.
-- Buttons are at least 44 px tall. The stage takes focus and has keyboard keys for run, step, explode, break and repair.
-- The SVG has `role="img"` and an `aria-label` that names every station.
-- An `aria-live="polite"` region announces the outcome when a run ends.
+Página:
+- El banco de trabajo cabe en una pantalla a ancho de escritorio: barra de herramientas, escenario y lecturas en `100svh`.
+- A ancho de teléfono la página se apila y nunca hace scroll lateral.
+- Los botones miden al menos 44 px de alto. El escenario recibe el foco y tiene teclas para ejecutar, paso, explotar, romper y reparar.
+- El SVG tiene `role="img"` y un `aria-label` que nombra cada estación.
+- Una región `aria-live="polite"` anuncia el resultado cuando termina una ejecución.
 
-## Check before you finish
+## Comprueba antes de terminar
 
-- [ ] The one-sentence machine statement is written in the page copy or the build notes.
-- [ ] The part count matches the approved tier.
-- [ ] Model tests pass, including a sweep over every config combination.
-- [ ] The page is the output of the build script. Rebuilding produces no diff.
-- [ ] Every config control calls `simulate` and updates the URL.
-- [ ] Opening the URL with `?` parameters restores the same config.
-- [ ] Exactly one accent colour shows at any moment, and it follows the active part.
-- [ ] Every station shows a readable pill label in both themes and at phone width, and no pill covers a mover or another pill.
-- [ ] The wobble slider, the colour swatches and the Labels switch work, and `?labels=0` starts with the labels off.
-- [ ] A "The big idea" line under the figure says the point in plain words.
-- [ ] The line-end check reports zero loose ends.
-- [ ] The scenario sweep runs every config to the end with zero console errors.
-- [ ] Desktop and phone screenshots in light and dark show no clipping and no horizontal scroll.
-- [ ] The exploded pose stays inside the stage.
-- [ ] The simulation sentence is on the page.
+- [ ] La frase única de la máquina está escrita en la copia de la página o en las notas de construcción.
+- [ ] El recuento de partes coincide con el nivel aprobado.
+- [ ] Los tests del modelo pasan, incluido un barrido sobre cada combinación de configuración.
+- [ ] La página es la salida del script de construcción. Reconstruir no produce ningún diff.
+- [ ] Cada control de configuración llama a `simulate` y actualiza la URL.
+- [ ] Abrir la URL con parámetros `?` restaura la misma configuración.
+- [ ] Se muestra exactamente un color de acento en cada momento, y sigue a la parte activa.
+- [ ] Cada estación muestra una etiqueta legible en forma de píldora en ambos temas y a ancho de teléfono, y ninguna píldora tapa un elemento móvil ni otra píldora.
+- [ ] El deslizador de oscilación, las muestras de color y el interruptor Labels funcionan, y `?labels=0` arranca con las etiquetas apagadas.
+- [ ] Una línea «The big idea» debajo de la figura dice la idea en palabras llanas.
+- [ ] La comprobación de finales de línea informa de cero finales sueltos.
+- [ ] El barrido de escenarios lleva cada configuración hasta el final con cero errores de consola.
+- [ ] Las capturas de escritorio y de teléfono en claro y oscuro no muestran recortes ni scroll horizontal.
+- [ ] La pose explotada queda dentro del escenario.
+- [ ] La frase de simulación está en la página.
 
-## Files
+## Archivos
 
-- `references/concept.md`: invent the machine, the one-sentence test, concept mapping, sizing.
-- `references/state-model.md`: the model contract, event shape, tests, URL state.
-- `references/geometry.md`: units, camera, parts list, kit functions, shading, depth keys, labels.
-- `references/colour-and-ink.md`: materials, tones, ink weights, cast shadows, glass, status lights, pill labels, wobble and the dark theme.
-- `references/live.md`: the beat timeline, the draw loop, sorting, accent, controls, accessibility, layout.
-- `references/verify.md`: the headless verification loop with a script.
-- `templates/model.mjs`, `templates/model.test.mjs`, `templates/build.mjs`, `templates/live.js`: a working cache machine. Run `node templates/build.mjs` to write `templates/out.html`. Run `node --test templates/model.test.mjs` for the model tests.
-- `kit/iso-kit.mjs`, `kit/lathe.mjs`, `kit/tube.mjs`: projection, solids, lathe bodies, tubes and the base CSS. Keep `kit/LICENSE` with the kit.
-- `kit/ink.mjs`: the colour and ink layer: `inkSolid`, `silhouetteSvg`, `castShadowSvg`, `glassSvg`, `pillSvg`, `wobbleFilter`, `PALETTES` and `INK_CSS`.
+- `references/concept.md`: inventa la máquina, el test de una frase, el mapeo de conceptos, el dimensionado.
+- `references/state-model.md`: el contrato del modelo, la forma del evento, los tests, el estado en la URL.
+- `references/geometry.md`: unidades, cámara, lista de partes, funciones del kit, sombreado, claves de profundidad, etiquetas.
+- `references/colour-and-ink.md`: materiales, tonos, pesos de tinta, sombras proyectadas, vidrio, luces de estado, etiquetas en forma de píldora, oscilación y el tema oscuro.
+- `references/live.md`: la línea de tiempo de compases, el bucle de dibujo, la ordenación, el acento, los controles, la accesibilidad, la disposición.
+- `references/verify.md`: el bucle de verificación sin interfaz con un script.
+- `templates/model.mjs`, `templates/model.test.mjs`, `templates/build.mjs`, `templates/live.js`: una máquina de caché funcional. Ejecuta `node templates/build.mjs` para escribir `templates/out.html`. Ejecuta `node --test templates/model.test.mjs` para los tests del modelo.
+- `kit/iso-kit.mjs`, `kit/lathe.mjs`, `kit/tube.mjs`: proyección, sólidos, cuerpos de torno, tubos y el CSS base. Mantén `kit/LICENSE` con el kit.
+- `kit/ink.mjs`: la capa de color y tinta: `inkSolid`, `silhouetteSvg`, `castShadowSvg`, `glassSvg`, `pillSvg`, `wobbleFilter`, `PALETTES` e `INK_CSS`.
 
-Inside the AI Engineering from Scratch repo, also see `scripts/decompiler-machine/` and `site/test_decompiler_machine.js` for a full hero build in the colour and ink look, and `scripts/agent-machine/` for the older grey look.
+Dentro del repositorio AI Engineering from Scratch, mira también `scripts/decompiler-machine/` y `site/test_decompiler_machine.js` para una construcción hero completa con el aire de color y tinta, y `scripts/agent-machine/` para el aire gris anterior.

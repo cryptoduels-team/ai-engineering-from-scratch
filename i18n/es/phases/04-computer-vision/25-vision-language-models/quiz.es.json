@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "En el patrón VLM ViT-MLP-LLM, ¿qué componente es el que más comúnmente se entrena mientras los demás se mantienen congelados durante la alineación?",
+      "options": [
+        "Todos los componentes siempre se entrenan juntos",
+        "El codificador visual",
+        "El LLM",
+        "El proyector (el MLP de 2-4 capas entre el ViT y el LLM): mapea los tokens visuales al espacio de embeddings del LLM y carga con la mayor parte de la señal de alineación entre modalidades"
+      ],
+      "correct": 3,
+      "explanation": "La receta estándar de VLM entrena primero el proyector con el ViT y el LLM congelados (etapa de alineación) y luego, opcionalmente, descongela todo para el preentrenamiento y el ajuste de instrucciones. El proyector es pequeño (de decenas a cientos de millones de parámetros) y asume la mayor parte del esfuerzo del puente entre modalidades. El ajuste fino en producción suele entrenar solo el proyector + LoRA sobre la atención: barato y efectivo."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué hace DeepStack (usado en Qwen3-VL)?",
+      "options": [
+        "Duplica la profundidad del LLM",
+        "Usa solo las características de la capa más profunda del ViT",
+        "Apila características de varias profundidades del ViT antes de la proyección, de modo que el LLM ve tanto la semántica de alto nivel (capas profundas) como el detalle espacial fino (capas superficiales)",
+        "Es un esquema específico de cuantización"
+      ],
+      "correct": 2,
+      "explanation": "Los VLM convencionales proyectan solo las características de la última capa del ViT. DeepStack muestrea varias profundidades, las concatena y las proyecta. Las capas profundas aportan semántica ('esto es un gráfico'); las capas superficiales aportan posición y textura ('la barra en x=120 es roja'). La combinación cierra la brecha de grounding en tareas que requieren una localización fina, como las acciones de agentes GUI o la generación de descripciones densas."
+    },
+    {
+      "stage": "post",
+      "question": "Un VLM en producción muestra una alta confianza en el texto, pero el texto generado describe objetos que no están presentes en la imagen. ¿Qué métrica captura este fallo?",
+      "options": [
+        "Latencia de generación de tokens",
+        "Precisión en MMMU",
+        "Tasa de error entre modalidades (CMER): fracción de salidas en las que la confianza del texto es alta pero la similitud coseno imagen-texto (mediante un verificador de la familia CLIP) es baja; ~12% es lo típico en datos web sin curar",
+        "Perplejidad"
+      ],
+      "correct": 2,
+      "explanation": "CMER es un KPI de alineación en producción. Detecta el patrón clásico de alucinación de los VLM: el modelo está seguro de su texto, pero el texto no está fundamentado en la imagen. Monitorea el CMER por endpoint y por tipo de prompt; interpreta un CMER al alza como señal de que el modelo se está saliendo de la distribución o de que está encontrando una categoría de prompt que no puede manejar. Skywork.ai redujo las alucinaciones ~35% al convertir el CMER en un KPI de primer nivel."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los VLM modernos usan SigLIP o codificadores visuales propios en lugar de una ResNet de ImageNet supervisada como backbone?",
+      "options": [
+        "SigLIP tiene más parámetros",
+        "Las ResNets no pueden generar tokens",
+        "SigLIP es más rápido",
+        "Los codificadores al estilo CLIP/SigLIP se entrenan de forma conjunta con el texto, por lo que su espacio de salida ya está aproximadamente alineado con el lenguaje; el proyector entonces tiene mucha menos trabajo que hacer y el modelo razona mejor sobre conceptos visuales y textuales"
+      ],
+      "correct": 3,
+      "explanation": "El preentrenamiento visión-lenguaje moldea el codificador para que habite en un espacio compatible con el texto. Una ResNet de ImageNet supervisada se entrenó sin ninguna señal de texto, así que tender el puente hacia un LLM requiere proyectores mucho más grandes y más datos. Los codificadores CLIP/SigLIP/DINOv3 producen características que un LLM puede consumir con unas pocas capas lineales. Casi todos los VLM SOTA usan un codificador de la familia CLIP o SigLIP por esta razón."
+    },
+    {
+      "stage": "post",
+      "question": "Qwen3-VL-235B-A22B obtiene las mejores puntuaciones en OSWorld. ¿Qué es OSWorld y qué implica esto?",
+      "options": [
+        "Un benchmark de agentes en el que el modelo opera interfaces gráficas de escritorio: identifica botones, lee el estado de la interfaz y emite acciones; las mejores puntuaciones de Qwen3-VL implican que los VLM ya son agentes visuales viables para la automatización de GUI",
+        "Un benchmark de estimación de pose",
+        "Un benchmark sintético",
+        "Un benchmark de QA sobre video"
+      ],
+      "correct": 0,
+      "explanation": "OSWorld evalúa si un modelo puede operar de forma autónoma un entorno de escritorio a partir de capturas de pantalla. Las mejores puntuaciones globales de Qwen3-VL indican que el paradigma del 'agente visual' —el VLM lee la pantalla, decide la acción y llama a herramientas para usar el mouse/teclado— ha entrado en el terreno práctico. Es lo que ejecutan las demos de PC con IA de 2026; además, es una vía directa hacia el QA automatizado, el RPA y los productos de accesibilidad."
+    }
+  ]
+}

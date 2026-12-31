@@ -1,33 +1,33 @@
-# Parse subtitle cues and preserve their timing
+# Analiza las entradas de subtítulo y conserva su sincronización
 
-Stage 1 of 4. Parse cue identities and preserve exact timing strings.
+Etapa 1 de 4. Analiza las identidades de las entradas y conserva exactas las cadenas de tiempo.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Cue map opens at 00:00.000 and closes at 00:03.000. Its three-second window is preserved through every translation.
+El mapa de entradas abre en 00:00.000 y cierra en 00:03.000. Su ventana de tres segundos se conserva en todas las traducciones.
 
 ```figure
 pj-subtitle-localization-desk-1
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visual explica esta etapa; la evaluación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement parse_vtt(text). The supported subset keeps cue IDs, settings and multiline text; it skips NOTE blocks and rejects STYLE/REGION.
+Implementa parse_vtt(text). El subconjunto admitido conserva los ids de entrada, los ajustes y el texto en varias líneas; omite los bloques NOTE y rechaza STYLE/REGION.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto suministra la E/S de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén las funciones anteriores pasando, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py subtitle-localization-desk --stage 1 --path learning-artifacts/subtitle-localization-desk --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demostración, límites, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-Overlapping cues are legal; decreasing start times and zero-length intervals are not accepted.
+Las entradas solapadas son legales; los tiempos de inicio decrecientes y los intervalos de duración cero no se aceptan.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo de aprendizaje. Sustituye la ruta de muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

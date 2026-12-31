@@ -1,8 +1,8 @@
 {
   "id": "agent-substrate-101",
   "title": "Agent Substrate 101",
-  "subtitle": "Instala, ejecuta, conecta y depura actors de agentes con estado en Kubernetes, con una respuesta medida para cada decisión",
-  "summary": "Cómo instalar Agent Substrate, ejecutar actors que se suspenden y se reanudan, controlar su red, conectar kagent y agentgateway, y arreglar un cluster desde el síntoma. Medido en nuestros propios clusters con Agent Substrate v1.0.0.",
+  "subtitle": "Instala, ejecuta, conecta y depura agentes con estado en Kubernetes, con una respuesta medida para cada decisión.",
+  "summary": "Cómo instalar Agent Substrate, ejecutar agentes que se suspenden y se reanudan, controlar su red, conectar kagent y agentgateway, y arreglar el cluster. Medido en nuestros propios clusters con Agent Substrate v1.0.0.",
   "audience": "Ejecutas agentes en Kubernetes, o planeas hacerlo. Conoces pods, Services y los objetos de carga de trabajo del API de Kubernetes. Quieres darle a tus agentes identidad, memoria y permisos que sobrevivan a un reinicio.",
   "edition": "2026.11",
   "status": "ready",
@@ -15,95 +15,95 @@
     "verified": "2026-11-12"
   },
   "outcomes": [
-    "Instala Agent Substrate en un cluster kind desde las imágenes del release, crea un actor desde su template en Go y córrelo en el cluster",
-    "Registra el actor ante el controlador con una manifest que lleva su nombre, su skill, su cara visible y su health check",
-    "Enrola el actor con una API key cifrada en un Secret de Kubernetes y confirma el enlace en el log del controlador",
-    "Dibuja el mapa de skills del sistema y entrega trabajo con una manifest de tareas, luego lée las task receipts del actor",
-    "Escríbele a otro actor de tu sistema con una petición firmada y confirma que llegó la respuesta",
-    "Añade una skill nueva a un actor en ejecución, hale a la imagen nueva y confirma que el actor la sirve sin reiniciar el deployment"
+    "Instala Agent Substrate en un cluster kind desde las imágenes del release, crea un actor desde su template en Go y córrelo.",
+    "Registra el agente ante el controlador con una manifest que lleva su nombre, su skill, su cara visible y su health check",
+    "Enrola el agente con una API key cifrada en un Secret de Kubernetes y confirma el enlace en el log del controlador",
+    "Dibuja el mapa de skills del sistema y entrega trabajo con una manifest de tareas, luego lee las task receipts del agente",
+    "Escríbele a otro agente de tu sistema con una petición firmada y confirma que llegó la respuesta",
+    "Añade una skill nueva a un agente en ejecución, sube a la imagen nueva y confirma que el agente la sirve sin reiniciar."
   ],
   "palette": [
     {
       "hue": "blue",
-      "meaning": "the Substrate control plane: ate-api-server, ate-controller, ate-idp-server"
+      "meaning": "el plano de control de Substrate: ate-api-server, ate-controller, ate-idp-server"
     },
     {
       "hue": "violet",
-      "meaning": "workers and sandboxes: atelet, worker pods, gVisor, microVM"
+      "meaning": "workers y sandboxes: atelet, worker pods, gVisor, microVM"
     },
     {
       "hue": "green",
-      "meaning": "the actor: the workload you run"
+      "meaning": "el actor: la carga de trabajo que ejecutas"
     },
     {
       "hue": "plum",
-      "meaning": "the agent harness and model calls: kagent, the model"
+      "meaning": "el harness del agente y las llamadas al modelo: kagent, el modelo"
     },
     {
       "hue": "olive",
-      "meaning": "the client and hosts outside the cluster"
+      "meaning": "el cliente y los hosts fuera del cluster"
     },
     {
       "hue": "indigo",
-      "meaning": "the dataplane: atenet-router, atenet-egress, Envoy, agentgateway"
+      "meaning": "el plano de datos: atenet-router, atenet-egress, Envoy, agentgateway"
     },
     {
       "hue": "amber",
-      "meaning": "lifecycle: actor states and the steps between them"
+      "meaning": "ciclo de vida: estados del actor y los pasos entre ellos"
     },
     {
       "hue": "teal",
-      "meaning": "durable state: Postgres, the object store, snapshots"
+      "meaning": "el estado durable: Postgres, el almacén de objetos, snapshots"
     },
     {
       "hue": "rose",
-      "meaning": "failure: a crashed actor, a 500, a 503, lost calls"
+      "meaning": "fallo: un actor que se cae, un 500, un 503, llamadas perdidas"
     },
     {
       "hue": "grey",
-      "meaning": "outside Substrate: Kubernetes, the node, the operator"
+      "meaning": "fuera de Substrate: Kubernetes, el nodo, el operador"
     }
   ],
   "sources": [
     {
-      "name": "Recorded runs",
-      "path": "capture/lab/ (two x86 server guests and an Apple silicon laptop, Agent Substrate v1.0.0, kagent v1.0.0, agentgateway v1.7.0)",
-      "usedFor": "every listing and every number marked as measured"
+      "name": "Runs grabadas",
+      "path": "capture/lab/ (dos servidores virtuales x86 y un portátil con chip de Apple, Agent Substrate v1.0.0, kagent v1.0.0, agentgateway v1.7.0)",
+      "usedFor": "cada listado y cada número marcado como medido"
     },
     {
-      "name": "Agent Substrate source at the release tag",
+      "name": "Código fuente de Agent Substrate en el tag del release",
       "path": "v1.0.0 (b34fbee7)",
-      "usedFor": "every default, state, flag, and mechanism, and the reference tables"
+      "usedFor": "cada default, estado, flag y mecanismo, y las tablas de referencia"
     },
     {
-      "name": "Agent Substrate documentation at the tag",
-      "path": "docs/ at v1.0.0",
-      "usedFor": "install paths and documented behaviour, checked against the code and our runs"
+      "name": "Documentación de Agent Substrate en el tag",
+      "path": "docs/ en v1.0.0",
+      "usedFor": "las rutas de instalación y el comportamiento documentado, contrastados con el código y con nuestras runs"
     },
     {
-      "name": "Agent Substrate GitHub issues and pull requests",
+      "name": "Issues y pull requests de Agent Substrate en GitHub",
       "path": "github.com/agent-substrate/substrate",
-      "usedFor": "known failures, limits, and the history of each feature"
+      "usedFor": "fallos conocidos, límites y la historia de cada función"
     },
     {
-      "name": "kagent source at its release tag",
+      "name": "Código fuente de kagent en su tag de release",
       "path": "github.com/kagent-dev/kagent v1.0.0",
-      "usedFor": "how a Session becomes an Actor, and the egress policy that kagent writes"
+      "usedFor": "cómo una Session se convierte en un Actor, y la política de egress que escribe kagent"
     },
     {
-      "name": "agentgateway source at its release tag",
+      "name": "Código fuente de agentgateway en su tag de release",
       "path": "github.com/agentgateway/agentgateway v1.7.0",
-      "usedFor": "the Substrate policies of the agentgateway dataplane"
+      "usedFor": "las políticas de Substrate del plano de datos de agentgateway"
     },
     {
-      "name": "The Agent Substrate project site at version 1.0",
-      "path": "ate.dev, read 2026-11-12",
-      "usedFor": "the headline claims that section 1.1 sets beside our runs, checked against the docs at the tag"
+      "name": "El sitio del proyecto Agent Substrate en la versión 1.0",
+      "path": "ate.dev, consultado el 2026-11-12",
+      "usedFor": "las afirmaciones destacadas que la sección 1.1 pone junto a nuestras runs, contrastadas con las docs en el tag"
     },
     {
-      "name": "Agent Executor source and documentation",
-      "path": "github.com/google/ax, read 2026-11-12",
-      "usedFor": "section 7.5, built from source at one commit and run"
+      "name": "Código fuente y documentación de Agent Executor",
+      "path": "github.com/google/ax, consultado el 2026-11-12",
+      "usedFor": "la sección 7.5, construida desde el código en un commit y ejecutada"
     }
   ],
   "quoteSources": {
@@ -130,7 +130,7 @@
   "plate": {
     "figure": "plate-substrate-request",
     "title": "Una petición despierta un actor",
-    "caption": "En nuestro servidor de pruebas, la primera petición a un actor suspendido tardó 0,36 s, y las cuatro siguientes 0,06 a 0,09 s. El router preguntó a ate-api-server antes de cada una. De capture/lab/B-lifecycle/10-trace.tsv."
+    "caption": "En nuestro servidor de pruebas, la primera petición a un actor suspendido tardó 0,36 s. Las cuatro siguientes, de 0,06 a 0,09 s. El router preguntó a ate-api-server antes de cada una. De capture/lab/B-lifecycle/10-trace.tsv."
   },
   "parts": [
     {
@@ -179,7 +179,7 @@
       "number": 3,
       "title": "Actors",
       "thesis": "Un actor es un snapshot que corre por un tiempo, así que su velocidad y su seguridad dependen de dónde esté ese snapshot.",
-      "summary": "El ciclo de vida del actor: crear desde un template, suspender, restaurar y eliminar; y dónde vive el estado de cada uno.",
+      "summary": "El ciclo de vida del actor: crear desde un template, suspender, restaurar y eliminar, y dónde vive el estado de cada uno.",
       "accent": "amber",
       "sections": [
         {
@@ -352,7 +352,7 @@
     {
       "number": 9,
       "title": "Construir desde una tarjeta",
-      "thesis": "Cuatro programas pequeños que puedes ejecutar muestran lo que debes construir alrededor de Substrate: un suspensor de inactividad, un agente con estado, una sandbox de herramientas y un simulacro de fallo.",
+      "thesis": "Cuatro programas pequeños que puedes ejecutar muestran lo que debes construir alrededor de Substrate: un suspensor de inactividad, un agente con estado, una sandbox de herramientas y un simulacro.",
       "summary": "Los cuatro builds del kit de construcción, cada uno con su drill y su evidencia registrada.",
       "accent": "green",
       "sections": [
@@ -376,8 +376,8 @@
     }
   ],
   "reference": {
-    "title": "Reference",
-    "thesis": "The methods, objects, states, commands, flags, errors, terms, and sources this manual uses, in one place.",
+    "title": "Referencia",
+    "thesis": "Los métodos, objetos, estados, comandos, flags, errores, términos, y fuentes que usa este manual, en un solo lugar.",
     "accent": "teal",
     "sections": [
       {

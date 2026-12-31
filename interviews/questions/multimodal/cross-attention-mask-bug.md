@@ -16,7 +16,7 @@ related: [multimodal/perceiver-fixed-tokens]
 updated: 2026-11-03
 ---
 
-El decoder vision-language de un compañero entrena bien, pero en inferencia los captions son incorrectos desde el segundo token, y un test con una imagen de 197 tokens falla con un error de shape. Lee el bloque y el decode loop y encuentra los problemas.
+El decodificador vision-language de un compañero entrena bien, pero en inferencia los captions son incorrectos desde el segundo token, y un test con una imagen de 197 tokens falla con un error de shape. Lee el bloque y el decode loop y encuentra los problemas.
 
 ```python
 def causal_mask(n):
@@ -43,7 +43,7 @@ def generate(model, image, prompt_ids, steps):
 
 ## Respuesta corta
 
-Las máscaras están intercambiadas. La self-attention sobre el texto corre sin máscara, así que cada posición ve el futuro durante el entrenamiento, y el modelo aprende a copiar el siguiente token en vez de predecirlo, lo que se rompe en cuanto debe generar. La cross-attention recibe la máscara causal del texto, que es cuadrada sobre la longitud del texto y no puede aplicarse a scores que van de texto a imagen, de ahí el error de shape con 197 tokens de imagen. El decode loop además re-encodea la imagen en cada paso; encodea una vez, cachea las keys y values de la imagen, y reutilízalas.
+Las máscaras están intercambiadas. La self-attention sobre el texto corre sin máscara, así que cada posición ve el futuro durante el entrenamiento, y el modelo aprende a copiar el siguiente token en vez de predecirlo, lo que se rompe en cuanto debe generar. La cross-attention recibe la máscara causal del texto, que es cuadrada sobre la longitud del texto y no puede aplicarse a scores que van de texto a imagen, de ahí el error de shape con 197 tokens de imagen. El decode loop además re-encodea la imagen en cada paso; encodea una vez, almacena en caché las claves y values de la imagen, y reutilízalas.
 
 ## Respuesta completa
 
@@ -62,11 +62,11 @@ Con `mask=None`, la posición i atiende a las posiciones posteriores a ella. Baj
 
 ### Bug 2: la máscara causal en la cross-attention
 
-Los scores de la cross-attention tienen shape Nt por Nv. Una máscara causal de shape Nt por Nt solo encaja cuando Nv es igual a Nt, y entonces oculta silenciosamente parte de la imagen de los primeros tokens de texto. Con una memoria de imagen de 197 tokens y un texto más corto, los shapes no hacen broadcast y el forward falla. El capstone añade una función de validación de shapes, para que este error lance un error claro en vez de corromper una curva de pérdida.
+Las puntuaciones de la cross-attention tienen shape Nt por Nv. Una máscara causal de shape Nt por Nt solo encaja cuando Nv es igual a Nt, y entonces oculta silenciosamente parte de la imagen de los primeros tokens de texto. Con una memoria de imagen de 197 tokens y un texto más corto, los shapes no hacen broadcast y el forward falla. El capstone añade una función de validación de shapes, para que este error lance un error claro en vez de corromper una curva de pérdida.
 
-### Observación 3: sin cache de keys y values
+### Observación 3: sin cache de claves y values
 
-La imagen no cambia durante el decoding. Encodearla en cada paso y proyectar sus keys y values de nuevo multiplica el costo del encoder pesado por la cantidad de tokens generados. Encodea una vez, proyecta una vez, guarda las keys y values, y pásalas a cada paso. El capstone testea que las rutas con cache y sin cache dan logits idénticos.
+La imagen no cambia durante el decoding. Encodearla en cada paso y proyectar sus claves y values de nuevo multiplica el costo del codificador pesado por la cantidad de tokens generados. Encodea una vez, proyecta una vez, guarda las claves y values, y pásalas a cada paso. El capstone prueba que las rutas con cache y sin cache dan logits idénticos.
 
 ### El bloque corregido
 
@@ -87,9 +87,9 @@ def forward(self, text, image_kv, text_mask):
 
 ## Respuestas incorrectas
 
-- "Usa la máscara causal en ambas atenciones por seguridad." Los scores de cross-attention son texto por imagen, así que una máscara cuadrada de texto o bien falla o bien oculta parte de la imagen; la imagen no necesita máscara.
+- "Usa la máscara causal en ambas atenciones por seguridad." Las puntuaciones de cross-attention son texto por imagen, así que una máscara cuadrada de texto o bien falla o bien oculta parte de la imagen; la imagen no necesita máscara.
 - "Los captions son incorrectos porque el encoder de imagen es débil." Un modelo que acierta en el primer token y falla desde el segundo filtró el futuro en el entrenamiento; la máscara es la causa.
-- "Recomputar la imagen en cada paso está bien, el encoder es pequeño." El encoder es la parte más pesada por llamada, y la imagen nunca cambia; el cache es lo que hace rápido el captioning.
+- "Recomputar la imagen en cada paso está bien, el encoder es pequeño." El codificador es la parte más pesada por llamada, y la imagen nunca cambia; el cache es lo que hace rápido el captioning.
 
 ## Enseñado en
 

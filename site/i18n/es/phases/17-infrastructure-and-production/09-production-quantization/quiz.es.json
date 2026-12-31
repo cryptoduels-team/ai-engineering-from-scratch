@@ -1,6 +1,6 @@
 {
   "lesson": "09-production-quantization",
-  "title": "Production Quantization — AWQ, GPTQ, GGUF K-quants, FP8, MXFP4/NVFP4",
+  "title": "Cuantización de producción — AWQ, GPTQ, K-quants de GGUF, FP8, MXFP4/NVFP4",
   "questions": [
     {
       "stage": "pre",

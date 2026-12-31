@@ -141,7 +141,7 @@
     var grid = document.getElementById('phasesGrid');
     if (!grid) return;
     if (!PHASES.length) {
-      grid.innerHTML = '<p class="toc-empty">No phases are published yet.</p>';
+      grid.innerHTML = '<p class="toc-empty">Todavía no hay fases publicadas.</p>';
       return;
     }
     var hasProgress = !!window.AIFSProgress;
@@ -231,7 +231,7 @@
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'modalTitle');
     modal.setAttribute('aria-describedby', 'modalDesc');
-    closeBtn.setAttribute('aria-label', 'Close phase details');
+    closeBtn.setAttribute('aria-label', 'Cerrar detalles de la fase');
 
     document.addEventListener('click', function (e) {
       var row = e.target.closest('.toc-row, .phase-card');
@@ -316,7 +316,7 @@
     var origin = modalReturnFocus && modalReturnFocus.closest ? modalReturnFocus.closest('.toc-row, .phase-card') : null;
     modalReturnPhase = origin ? origin.getAttribute('data-phase') : null;
 
-    document.getElementById('modalPhaseNum').textContent = 'PHASE ' + String(p.id).padStart(2, '0');
+    document.getElementById('modalPhaseNum').textContent = (isEs() ? 'FASE ' : 'PHASE ') + String(p.id).padStart(2, '0');
     document.getElementById('modalTitle').textContent = phaseNameOf(p);
     document.getElementById('modalDesc').textContent = (isEs() && p.desc_es) ? p.desc_es : p.desc;
     var searchInput = document.getElementById('modalSearch');
@@ -392,8 +392,8 @@
 
     if (!html) {
       html = query
-        ? '<p class="modal-lessons-empty" role="status">No lessons match “' + escapeHtml(query) + '”.</p>'
-        : '<p class="modal-lessons-empty">No lessons are published in this phase yet.</p>';
+        ? '<p class="modal-lessons-empty" role="status">Ninguna lección coincide con “' + escapeHtml(query) + '”.</p>'
+        : '<p class="modal-lessons-empty">Todavía no hay lecciones publicadas en esta fase.</p>';
     }
     container.innerHTML = html;
 
@@ -424,7 +424,7 @@
       if (barEl && barFill) {
         barEl.style.display = '';
         barEl.setAttribute('role', 'progressbar');
-        barEl.setAttribute('aria-label', phaseNameOf(p) + ' progress');
+        barEl.setAttribute('aria-label', phaseNameOf(p) + ' progreso');
         barEl.setAttribute('aria-valuemin', '0');
         barEl.setAttribute('aria-valuemax', '100');
         barEl.setAttribute('aria-valuenow', String(pct));
@@ -473,8 +473,8 @@
   function wireCopyButton(btn, label, getText) {
     if (!btn || !label) return;
     var revertTimer = null;
-    var defaultLabel = label.textContent || 'copy';
-    var defaultAriaLabel = btn.getAttribute('aria-label') || 'Copy command';
+    var defaultLabel = label.textContent || 'copiar';
+    var defaultAriaLabel = btn.getAttribute('aria-label') || 'Copiar comando';
     function resetCopyState() {
       label.textContent = defaultLabel;
       btn.classList.remove('copied');
@@ -485,15 +485,15 @@
       revertTimer = setTimeout(resetCopyState, 1500);
     }
     function confirmCopied() {
-      label.textContent = 'copied';
+      label.textContent = 'copiado';
       btn.classList.add('copied');
-      btn.setAttribute('aria-label', 'Command copied');
+      btn.setAttribute('aria-label', 'Comando copiado');
       scheduleReset();
     }
     function reportCopyFailure() {
-      label.textContent = 'retry';
+      label.textContent = 'reintentar';
       btn.classList.remove('copied');
-      btn.setAttribute('aria-label', 'Copy failed. Try again');
+      btn.setAttribute('aria-label', 'No se pudo copiar. Inténtalo de nuevo');
       scheduleReset();
     }
     function fallbackCopy(text) {

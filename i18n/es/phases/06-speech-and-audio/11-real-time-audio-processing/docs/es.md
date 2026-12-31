@@ -25,7 +25,7 @@ Moshi (Kyutai, 2024) registró 200 ms en dúplex completo. GPT-4o-realtime (2024
 
 ## El concepto
 
-![Streaming audio pipeline with ring buffer, VAD gate, interruption](../assets/real-time.svg)
+![Procesamiento continuo de audio con búfer circular, detección de voz y gestión de interrupciones](../assets/real-time.svg)
 
 **Trama / fragmento / ventana.** El audio en tiempo real fluye en bloques de tamaño fijo. Elección común: 20 ms (320 muestras a 16 kHz). Todo lo de aguas abajo debe seguir esa cadencia.
 
@@ -108,8 +108,8 @@ class Dialog:
 
     def on_user_speech(self, frame):
         if self.tts_task and not self.tts_task.done():
-            self.tts_task.cancel()   # barge-in
-        # then feed to streaming ASR
+            self.tts_task.cancel()   # interrupción del usuario
+        # luego envíalo al reconocimiento de voz en tiempo real
 
     def on_final_user_utterance(self, text):
         self.tts_task = asyncio.create_task(self.reply(text))

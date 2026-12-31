@@ -1,50 +1,50 @@
-# Compare runs on equal denominators
+# Compara ejecuciones con denominadores iguales
 
-> Prove the runs are comparable before ranking them.
+> Prueba que las ejecuciones son comparables antes de ordenarlas.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 4 of 4
-**Prerequisites:** Stages 1 through 3. Read [Prompt Regression Tester](../../../../prompt-regression-tester/README.md) for paired output comparisons.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 4 de 4
+**Requisitos previos:** Las etapas 1 a 3. Lee [Prompt Regression Tester](../../../../prompt-regression-tester/README.md) para las comparaciones de salidas emparejadas.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Implement `Leaderboard` so it validates results before sorting. Require equal totals and unique harness names. Receipt-bearing results must have the same ordered dataset SHA-256, model-configuration SHA-256 and call budget. Reject missing receipts mixed into a receipt-bearing comparison.
+Implementa `Leaderboard` para que valide los resultados antes de ordenarlos. Exige totales iguales y nombres de harness únicos. Los resultados con recibo deben tener el mismo SHA-256 del conjunto de datos ordenado, el mismo SHA-256 de la configuración del modelo y el mismo presupuesto de llamadas. Rechaza los recibos ausentes mezclados en una comparación con recibos.
 
-`Fingerprint` serializes typed values before hashing. Dataset key order and whitespace disappear, but case order, prompts, expected answers and evidence remain part of the receipt. The model receipt includes adapter, model ID, generation settings, endpoint when live, and the full recording digest when replaying.
+`Fingerprint` serializa los valores tipados antes de aplicar el hash. El orden de las claves y los espacios en blanco del conjunto de datos desaparecen, pero el orden de los casos, los prompts, las respuestas esperadas y la evidencia siguen formando parte del recibo. El recibo del modelo incluye el adaptador, el id del modelo, los ajustes de generación, el endpoint cuando está en vivo y el resumen completo de la grabación al reproducir.
 
-## Worked example
+## Ejemplo resuelto
 
-The authored Orchard recording yields baseline `1/3` with three calls, retry `2/3` with four, and evidence `3/3` with three. Those are deliberately constructed responses that demonstrate the mechanism; they do not rank real models.
+La grabación de Orchard escrita para el ejercicio produce `1/3` en la línea base con tres llamadas, `2/3` en el reintento con cuatro y `3/3` en la evidencia con tres. Son respuestas construidas a propósito para demostrar el mecanismo; no ordenan modelos reales.
 
-Now replace the expiry question but keep three cases. Equal denominators still say `3`, while dataset digests differ. Reject that comparison with `ErrConflict`. Changing `max_tokens` from 128 to 256 must also reject a mixed comparison, even if the model name is unchanged.
+Ahora reemplaza la pregunta de expiración pero conserva tres casos. Los denominadores iguales siguen diciendo `3`, mientras que los resúmenes del conjunto de datos difieren. Rechaza esa comparación con `ErrConflict`. Cambiar `max_tokens` de 128 a 256 también debe rechazar una comparación mezclada, aunque el nombre del modelo no cambie.
 
 ```figure
 pj-harness-bench-4
 ```
 
-## Implement the contract
+## Implementa el contrato
 
 ```go
 func Leaderboard(results []Result) (string, error)
 ```
 
-Validate counters before sorting a copy: `Correct + Errors <= Attempted <= Total`, and receipt-bearing runs must satisfy `Attempted <= Calls <= CallBudget`. Rank by correct answers, then fewer final errors, then name. Legacy manually constructed results without any receipts retain the original counter-only API; use `EvaluatePolicy` for recorded or live comparisons.
+Valida los contadores antes de ordenar una copia: `Correct + Errors <= Attempted <= Total`, y las ejecuciones con recibo deben cumplir `Attempted <= Calls <= CallBudget`. Ordena por respuestas correctas, luego por menos errores finales y luego por nombre. Los resultados heredados construidos a mano sin recibos conservan la API original basada solo en contadores; usa `EvaluatePolicy` para comparaciones grabadas o en vivo.
 
-## Run your work
+## Ejecuta tu implementación
 
-From the repository root, initialize once; the grader preserves existing workspace files:
+Desde la raíz del repositorio, inicializa una vez; el evaluador conserva los archivos existentes del espacio de trabajo:
 
 ```bash
 python3 scripts/project_test.py harness-bench --init /tmp/harness-bench-work
 python3 scripts/project_test.py harness-bench --stage 4 --path /tmp/harness-bench-work --strict
 ```
 
-Your implementation belongs in `stage4.go` in that workspace. Provided adapters call those learner functions; they do not import the reference solution. Stage tests include cases separate from the Orchard demonstration.
+Tu implementación va en `stage4.go` dentro de ese espacio de trabajo. Los adaptadores provistos llaman a esas funciones del aprendiz; no importan la solución de referencia. Las pruebas de etapa incluyen casos distintos de la demostración de Orchard.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Run `go run . --cases fixtures/orchard-cases.json --recording fixtures/orchard-recording.json --out /tmp/orchard-runs.json` in your completed workspace. Inspect one trace from each policy. The HTTP adapter accepts a full chat-completions endpoint, `--model`, `--key-env`, `--temperature` and `--max-tokens`; the README has the command. Repeated live runs are needed to estimate variance, and these unsigned receipts do not attest that a remote model stayed fixed.
+Ejecuta `go run . --cases fixtures/orchard-cases.json --recording fixtures/orchard-recording.json --out /tmp/orchard-runs.json` en tu espacio de trabajo completado. Inspecciona una traza de cada política. El adaptador HTTP acepta un endpoint completo de chat-completions, `--model`, `--key-env`, `--temperature` y `--max-tokens`; el README tiene el comando. Hacen falta ejecuciones repetidas en vivo para estimar la varianza, y estos recibos sin firma no acreditan que un modelo remoto se haya mantenido fijo.
 
-[Go standard-library reference](https://pkg.go.dev/encoding/json). The runnable core uses only Go's standard library. External model calls are optional and do not run during ordinary grading.
+[Referencia de la biblioteca estándar de Go](https://pkg.go.dev/encoding/json). El núcleo ejecutable usa solo la biblioteca estándar de Go. Las llamadas externas al modelo son opcionales y no se ejecutan durante la evaluación ordinaria.

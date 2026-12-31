@@ -3,7 +3,7 @@
   const controls = [
     {
       key: "name",
-      label: "Name already filled (0/1)",
+      label: "Nombre ya completado (0/1)",
       type: "range",
       value: 0,
       min: 0,
@@ -12,7 +12,7 @@
     },
     {
       key: "email",
-      label: "Email already filled (0/1)",
+      label: "Email ya completado (0/1)",
       type: "range",
       value: 0,
       min: 0,
@@ -21,7 +21,7 @@
     },
     {
       key: "budget",
-      label: "Observation budget",
+      label: "Presupuesto de observaciones",
       type: "range",
       value: 4,
       min: 1,
@@ -30,17 +30,17 @@
     },
     {
       key: "green",
-      label: "Green pixels per ten thousand",
+      label: "Píxeles verdes por diez mil",
       type: "range",
       value: 100,
       min: 0,
       max: 10000,
       step: 1,
     },
-    { key: "origin", label: "Origin changed", type: "checkbox", value: false },
+    { key: "origin", label: "Origen cambiado", type: "checkbox", value: false },
     {
       key: "dangerous",
-      label: "Submit marked dangerous",
+      label: "Enviar marcado como peligroso",
       type: "checkbox",
       value: false,
     },
@@ -59,15 +59,15 @@
     return {
       summary:
         state +
-        "; completion requires values, allowed origin, DOM success and fixture pixel signal.",
+        "; la finalización requiere valores, origen permitido, éxito del DOM y señal de píxeles del fixture.",
       metrics: [
-        { label: "Required observations", value: observations },
-        { label: "Green fraction", value: v.green / 10000 },
+        { label: "Observaciones requeridas", value: observations },
+        { label: "Fracción verde", value: v.green / 10000 },
       ],
       bars: [
-        { label: "Fill actions", value: fills, max: 4 },
-        { label: "Submit and verify", value: 2, max: 4 },
-        { label: "Available observations", value: v.budget, max: 8 },
+        { label: "Acciones de llenado", value: fills, max: 4 },
+        { label: "Enviar y verificar", value: 2, max: 4 },
+        { label: "Observaciones disponibles", value: v.budget, max: 8 },
       ],
     };
   };
@@ -75,21 +75,21 @@
     "pj-browser-agent-1",
     Object.assign(
       {
-        title: "Turn DOM state into constrained actions",
+        title: "Convierte el estado del DOM en acciones acotadas",
         steps: [
-          { label: "Input contract", detail: "parseObservation, choose" },
+          { label: "Contrato de entrada", detail: "parseObservation, choose" },
           {
-            label: "Turn DOM state into constrained actions",
+            label: "Convierte el estado del DOM en acciones acotadas",
             detail:
-              "Read labels, values, disabled states and stable ids from a small form. Validate unique ids and field types. Choose one action at a time: fill the name, fill email, then click the uniquely identified Save request button. Page prose is never interpreted as instructions. Missing fields, ambiguous labels, dangerous buttons and unexpected origins cause an explicit blocked result.",
+              "Lee etiquetas, valores, estados deshabilitados e ids estables de un formulario pequeño. Valida ids únicos y tipos de campo. Elige una acción a la vez: llenar el nombre, llenar el email, luego hacer clic en el botón Save request identificado de forma única. La prosa de la página nunca se interpreta como instrucciones. Campos faltantes, etiquetas ambiguas, botones peligrosos y orígenes inesperados producen un resultado blocked explícito.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "The action union contains fill and click only; injected page prose has no execution path.",
+              "La unión de acciones contiene solo fill y click; la prosa inyectada de la página no tiene ruta de ejecución.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar la frontera antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -98,21 +98,21 @@
     "pj-browser-agent-2",
     Object.assign(
       {
-        title: "Stop on completion, stalling or budget",
+        title: "Detente en finalización, estancamiento o presupuesto",
         steps: [
-          { label: "Input contract", detail: "runAgent, FixtureDriver" },
+          { label: "Contrato de entrada", detail: "runAgent, FixtureDriver" },
           {
-            label: "Stop on completion, stalling or budget",
+            label: "Detente en finalización, estancamiento o presupuesto",
             detail:
-              "Observe after every action. Stop if the state repeats, if policy blocks an action, or if the step budget is consumed. Completion requires the DOM success flag and a separate screenshot check. Trace every selected action before execution. The fixture backend is explicitly a simulator; it supplies deterministic observations to test the loop and does not claim browser coverage.",
+              "Observa después de cada acción. Detente si el estado se repite, si la política bloquea una acción, o si se consume el presupuesto de pasos. La finalización requiere el flag de éxito del DOM y una verificación separada de la captura. Traza cada acción seleccionada antes de ejecutarla. El backend fixture es explícitamente un simulador; suministra observaciones deterministas para probar el bucle y no reclama cobertura de navegador.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "A successful run records name, email, submit and done. An unresponsive driver stops as stalled instead of clicking forever.",
+              "Una ejecución exitosa registra name, email, submit y done. Un driver sin respuesta se detiene como stalled en vez de hacer clic por siempre.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar la frontera antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -121,21 +121,21 @@
     "pj-browser-agent-3",
     Object.assign(
       {
-        title: "Verify screenshot pixels in Python",
+        title: "Verifica píxeles de la captura en Python",
         steps: [
-          { label: "Input contract", detail: "inspectPNG" },
+          { label: "Contrato de entrada", detail: "inspectPNG" },
           {
-            label: "Verify screenshot pixels in Python",
+            label: "Verifica píxeles de la captura en Python",
             detail:
-              "Read the PNG signature, chunk lengths and CRCs, then decompress a bounded image payload. Reverse PNG row filters and count green success pixels. Combine this visual signal with the DOM flag; neither alone is sufficient. This is a narrow pixel-state detector for the authored fixture, not OCR or general vision. Corrupt, oversized, interlaced and unsupported color formats fail explicitly.",
+              "Lee la firma del PNG, los largos de chunk y los CRC, luego descomprime un payload de imagen acotado. Invierte los filtros de fila del PNG y cuenta píxeles verdes de éxito. Combina esta señal visual con el flag del DOM; ninguna sola es suficiente. Este es un detector estrecho de estado de píxeles para el fixture creado a mano, no OCR ni visión general. Formatos corruptos, sobredimensionados, entrelazados y no soportados fallan explícitamente.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "A green 4x4 fixture scores 1.0 and a red fixture scores zero; the real browser screenshot usually has a small positive success fraction.",
+              "Un fixture verde 4x4 puntúa 1.0 y un fixture rojo puntúa cero; la captura real del navegador suele tener una fracción de éxito pequeña pero positiva.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar la frontera antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -144,21 +144,21 @@
     "pj-browser-agent-4",
     Object.assign(
       {
-        title: "Drive the real fixture and score the run",
+        title: "Conduce el fixture real y puntúa la ejecución",
         steps: [
-          { label: "Input contract", detail: "GstackDriver, scoreRuns" },
+          { label: "Contrato de entrada", detail: "GstackDriver, scoreRuns" },
           {
-            label: "Drive the real fixture and score the run",
+            label: "Conduce el fixture real y puntúa la ejecución",
             detail:
-              "Serve fixture.html over loopback and navigate to it with gstack browse. GstackDriver reads DOM observations, fills labels, clicks the observed button and captures a real screenshot. Commands use argument arrays instead of a shell. Run the same bounded policy with --live and compare its trace with the fixture backend. Keep completion scores separate for simulated and real-browser runs.",
+              "Sirve fixture.html sobre loopback y navega a él con gstack browse. GstackDriver lee observaciones del DOM, llena etiquetas, hace clic en el botón observado y captura una captura real. Los comandos usan arreglos de argumentos en vez de un shell. Ejecuta la misma política acotada con --live y compara su traza con el backend fixture. Mantén separados los puntajes de finalización para ejecuciones simuladas y de navegador real.",
           },
           {
-            label: "Observe the result",
+            label: "Observar el resultado",
             detail:
-              "Start `python3 -m http.server 8877 --bind 127.0.0.1 --directory projects/browser-agent/solution`, navigate with `$BROWSE_BIN goto http://127.0.0.1:8877/fixture.html`, then run `node projects/browser-agent/solution/main.ts --live`. The run saves browser-result.png and reports actual Chromium mode.",
+              "Arranca `python3 -m http.server 8877 --bind 127.0.0.1 --directory projects/browser-agent/solution`, navega con `$BROWSE_BIN goto http://127.0.0.1:8877/fixture.html`, luego ejecuta `node projects/browser-agent/solution/main.ts --live`. La ejecución guarda browser-result.png y reporta el modo real de Chromium.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar la frontera antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),

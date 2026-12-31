@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "using-coding-agents",
-  "title": "Agent-Assisted Engineering",
-  "summary": "Frame, plan, execute, delegate, verify, review, and improve coding-agent work inside real repositories.",
+  "title": "Ingeniería asistida por agentes",
+  "summary": "Enmarca, planifica, ejecuta, delega, verifica, revisa y mejora el trabajo con agentes de código dentro de repositorios reales.",
   "estimatedMinutes": 900,
   "lessons": [
     {"order": 1, "path": "phases/14-agent-engineering/31-agent-workbench-why-models-fail", "minutes": 45, "required": true},

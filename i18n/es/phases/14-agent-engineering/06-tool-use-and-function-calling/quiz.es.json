@@ -1,0 +1,90 @@
+{
+  "lesson": "06-tool-use-and-function-calling",
+  "title": "Uso de herramientas y llamada a funciones",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué señal usa Toolformer para decidir si conserva una anotación de herramienta candidata?",
+      "options": [
+        "Si la herramienta responde en menos de 100 ms",
+        "El acuerdo entre etiquetas humanas",
+        "Si incluir el resultado de la herramienta reduce la pérdida del siguiente token en el texto circundante",
+        "Si la herramienta emite JSON válido"
+      ],
+      "correct": 2,
+      "explanation": "La señal aut supervisada de Toolformer conserva las anotaciones cuyos resultados de herramienta reducen la pérdida del siguiente token."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la distribución de BFCL V4 que reporta la lección?",
+      "options": [
+        "100% de un solo turno",
+        "50% en vivo, 50% sintético",
+        "33% agéntico, 33% planificación, 33% reflexión",
+        "40% agéntico, 30% multi-turno, 10% en vivo, 10% no en vivo, 10% alucinación"
+      ],
+      "correct": 3,
+      "explanation": "Los pesos de BFCL V4 son 40 agéntico / 30 multi-turno / 10 en vivo / 10 no en vivo / 10 alucinación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la descripción de una herramienta es determinante?",
+      "options": [
+        "Es lo que el usuario ve en la interfaz",
+        "El modelo la lee para elegir la herramienta adecuada; las malas descripciones son la principal causa de los fallos por herramienta incorrecta",
+        "Es un requisito de JSON Schema",
+        "Controla las categorías de facturación"
+      ],
+      "correct": 1,
+      "explanation": "Las descripciones de las herramientas son la señal principal que usa el modelo para seleccionar herramientas; las descripciones deficientes provocan un enrutamiento hacia la herramienta equivocada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué papel juega tool_use_id en el llamado paralelo a herramientas?",
+      "options": [
+        "Relaciona cada resultado de herramienta con la llamada que lo originó, de modo que los resultados que regresan fuera de orden se enruten correctamente",
+        "Autoriza la llamada contra una API key",
+        "Comprime la carga JSON",
+        "Permite el uso de cache"
+      ],
+      "correct": 0,
+      "explanation": "tool_use_id es el token de correlación; intercambiarlos envía los resultados a la llamada equivocada."
+    },
+    {
+      "stage": "check",
+      "question": "¿A qué clase de fallos intenta detectar la evaluación basada en estado de V3?",
+      "options": [
+        "Fuga de tokens",
+        "Deriva en el versionado del esquema",
+        "Ejecución lenta de herramientas",
+        "Llamadas a herramientas que coinciden con el AST y parecen correctas, pero dejan la API en un estado incorrecto"
+      ],
+      "correct": 3,
+      "explanation": "La evaluación basada en estado verifica el estado resultante de la API (por ejemplo, que el archivo realmente se haya creado) en lugar de la coincidencia sintáctica de las llamadas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál de los problemas de 2026 NO incluye la lección entre los abiertos del function calling?",
+      "options": [
+        "Encadenamiento de herramientas a largo plazo",
+        "Velocidad de decodificación a nivel de token",
+        "Toma de decisiones dinámica entre muchas herramientas",
+        "Memoria entre turnos"
+      ],
+      "correct": 1,
+      "explanation": "Los problemas abiertos son la memoria, la toma de decisiones dinámica, las cadenas a largo plazo y la detección de alucinaciones; la velocidad de decodificación no está en la lista."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué una herramienta genérica run_shell(cmd) se considera una señal de alerta en esta lección?",
+      "options": [
+        "No se puede llamar en paralelo",
+        "Amplía el límite del sandbox; herramientas específicas como git_status() delimitan la superficie de lectura/escritura y el riesgo",
+        "Es lenta",
+        "Los proveedores la rechazan"
+      ],
+      "correct": 1,
+      "explanation": "Las herramientas de alcance restringido limitan la superficie del sandbox; una herramienta de shell genérica otorga toda la superficie del host."
+    }
+  ]
+}

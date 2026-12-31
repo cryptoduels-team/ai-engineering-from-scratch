@@ -1,6 +1,6 @@
-# Public API
+# API pública
 
-All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated otherwise. CLI failures exit nonzero; source inputs are preserved.
+Todas las funciones viven en `main.py`. Las entradas inválidas lanzan `ValueError` salvo que se indique otra cosa. Los fallos de la CLI salen con código distinto de cero; las entradas fuente se conservan.
 
 ### `parse_vtt`
 
@@ -8,7 +8,7 @@ All functions live in `main.py`. Invalid inputs raise `ValueError` unless stated
 def parse_vtt(text):
 ```
 
-Parse UTF-8 WebVTT text into cues {id,start,end,settings,text,duration}. Preserve timestamp strings and supplied IDs; assign cue-N to absent IDs. Allow overlapping cues with nondecreasing starts. Ignore NOTE blocks; reject STYLE/REGION blocks and malformed/duplicate/empty cues.
+Analiza texto WebVTT UTF-8 en cues {id,start,end,settings,text,duration}. Conserva las cadenas de marca de tiempo y los ID suministrados; asigna cue-N a los ID ausentes. Permite cues solapados con inicios no decrecientes. Ignora los bloques NOTE; rechaza bloques STYLE/REGION y cues mal formados, duplicados o vacíos.
 
 ### `propose`
 
@@ -16,7 +16,7 @@ Parse UTF-8 WebVTT text into cues {id,start,end,settings,text,duration}. Preserv
 def propose(cues, translations, glossary):
 ```
 
-Return cue proposals with proposed text, needs_translation and required_terms. translations maps known cue IDs to nonempty target text. glossary maps source phrases to required target phrases; replace residual source terms longest-first in supplied proposals. Missing translations retain source text and remain unapproved.
+Devuelve propuestas de cue con texto propuesto, needs_translation y required_terms. translations mapea ID de cue conocidos a texto destino no vacío. glossary mapea frases fuente a frases destino requeridas; reemplaza los términos fuente residuales de mayor a menor longitud en las propuestas suministradas. Las traducciones ausentes conservan el texto fuente y permanecen sin aprobar.
 
 ### `inspect`
 
@@ -24,7 +24,7 @@ Return cue proposals with proposed text, needs_translation and required_terms. t
 def inspect(proposals, cps=17):
 ```
 
-Return review rows with characters, cps, budget and flags. Count visible non-whitespace Unicode code points after stripping cue tags; budget=floor(duration*cps). Flags identify missing translations, missing required terms and reading-budget overflow. cps must be positive and finite.
+Devuelve filas de revisión con characters, cps, budget y flags. Cuenta puntos de código Unicode visibles no blancos tras quitar las etiquetas de cue; budget=floor(duration*cps). Las flags identifican traducciones ausentes, términos requeridos ausentes y desbordamiento del presupuesto de lectura. cps debe ser positivo y finito.
 
 ### `export_localized`
 
@@ -32,8 +32,8 @@ Return review rows with characters, cps, budget and flags. Count visible non-whi
 def export_localized(proposals, decisions=None, cps=17):
 ```
 
-Return {schema_version,fingerprint,cues,all_reviewed,vtt}. Review {fingerprint,cues:{id:{text,approved,override_budget?}}} is bound to proposals and reading budget. Approved text must satisfy glossary and structural syntax; over-budget approval needs explicit override_budget=true. vtt is None until every cue is approved.
+Devuelve {schema_version,fingerprint,cues,all_reviewed,vtt}. La revisión {fingerprint,cues:{id:{text,approved,override_budget?}}} está vinculada a las propuestas y al presupuesto de lectura. El texto aprobado debe satisfacer el glosario y la sintaxis estructural; una aprobación por encima del presupuesto necesita override_budget=true explícito. vtt es None hasta que todos los cues están aprobados.
 
-## Files and integration
+## Archivos e integración
 
-Input JSON contains vtt, translations, glossary and optional cps. Outputs review.html and translation-decisions.json. Download decisions.json, edit cue text and approved flags, then rerun with --decisions decisions.json. reviewed.vtt is created only when all cues are approved; an over-budget cue additionally needs override_budget=true. Consume reviewed.vtt with parse_vtt or a video player WebVTT track.
+La entrada JSON contiene vtt, translations, glossary y cps opcional. Salidas: review.html y translation-decisions.json. Descarga decisions.json, edita el texto de los cues y las flags approved, luego vuelve a ejecutar con --decisions decisions.json. reviewed.vtt solo se crea cuando todos los cues están aprobados; un cue por encima del presupuesto necesita además override_budget=true. Consume reviewed.vtt con parse_vtt o con una pista WebVTT de un reproductor de vídeo.

@@ -1,27 +1,27 @@
 ---
 name: vad-tuner
-description: Pick VAD model, threshold, silence hangover, pre-roll, and turn-detection strategy for a voice agent.
+description: Elige modelo VAD, umbral, hang-over de silencio, pre-roll y estrategia de detección de turno para un agente de voz.
 version: 1.0.0
 phase: 6
 lesson: 14
 tags: [vad, silero, cobra, turn-detection, flush-trick]
 ---
 
-Given the workload (consumer / call-center / edge / accessibility; noise profile; language mix; latency), output:
+Dada la carga de trabajo (consumidor / centro de llamadas / edge / accesibilidad; perfil de ruido; mezcla de idiomas; latencia), devuelve:
 
-1. VAD. Silero VAD (default) · Cobra (commercial accuracy) · pyannote segmentation (diarization-grade) · WebRTC VAD (legacy / tiny). One-sentence reason.
-2. Parameters. Threshold (0.3-0.5), min speech (200-300 ms), silence hangover (400-800 ms), pre-roll (250-500 ms).
-3. Semantic turn detection. Enabled (LiveKit turn-detector or custom MLP) or not. Reason tied to expected user speech patterns.
-4. Flush trick. Enabled (if STT supports it — Kyutai / Deepgram) or not. Expected latency savings.
-5. Guards. Reject speech shorter than min duration; always keep pre-roll; cap per-user silence-hangover override; fail-open if VAD service is down (treat everything as speech).
+1. VAD. Silero VAD (por defecto) . Cobra (exactitud comercial) . segmentación de pyannote (grado diarización) . WebRTC VAD (heredado / diminuto). Motivo en una frase.
+2. Parámetros. Umbral (0,3-0,5), habla mínima (200-300 ms), hang-over de silencio (400-800 ms), pre-roll (250-500 ms).
+3. Detección semántica de turno. Activada (LiveKit turn-detector o MLP propio) o no. Motivo ligado a los patrones de habla esperados del usuario.
+4. Flush trick. Activado (si el STT lo admite: Kyutai / Deepgram) o no. Ahorro de latencia esperado.
+5. Protecciones. Rechaza voz más corta que la duración mínima; conserva siempre el pre-roll; limita el override del hang-over de silencio por usuario; fail-open si el servicio VAD cae (trata todo como voz).
 
-Refuse energy-only VAD for production — too noisy. Refuse zero silence-hangover — will interrupt users. Refuse Whisper-based VAD when dedicated Silero is available (slower, less accurate).
+No uses VAD solo por energía en producción: es demasiado ruidoso. No pongas el hang-over de silencio a cero: interrumpirá a los usuarios. No uses VAD basado en Whisper si tienes Silero disponible (más lento y menos preciso).
 
-Example input: "Call-center IVR for airline rebooking. Noisy background (airport). English + Spanish. &lt; 500 ms turn detection."
+Ejemplo de entrada: "IVR de centro de llamadas para recambios de aerolínea. Fondo ruidoso (aeropuerto). Inglés + español. &lt; 500 ms de detección de turno."
 
-Example output:
-- VAD: Cobra (commercial) for the noise-resistance advantage. Fall-back to Silero if cost prohibitive.
-- Parameters: threshold 0.4 (airport noise floor is high); min speech 300 ms; silence hangover 600 ms (users often pause during IVR to read flight numbers); pre-roll 400 ms.
-- Semantic turn: LiveKit turn-detector enabled — mid-sentence pauses common ("I need to change my flight... to tomorrow").
-- Flush trick: enabled on Deepgram streaming. Expected savings: 400 ms → 150 ms turn-end latency.
-- Guards: fail-open if Cobra/Deepgram unreachable; audit log every VAD-fire event for tuning.
+Ejemplo de salida:
+- VAD: Cobra (comercial) por su ventaja frente al ruido. Alternativa Silero si el coste es prohibitivo.
+- Parámetros: umbral 0,4 (el piso de ruido del aeropuerto es alto); habla mínima 300 ms; hang-over de silencio 600 ms (los usuarios suelen pausar durante el IVR para leer números de vuelo); pre-roll 400 ms.
+- Turno semántico: LiveKit turn-detector activado; las pausas a media frase son habituales ("I need to change my flight... to tomorrow").
+- Flush trick: activado en Deepgram streaming. Ahorro esperado: 400 ms → 150 ms de latencia de fin de turno.
+- Protecciones: fail-open si Cobra/Deepgram no responde; registra en auditoría cada evento de disparo del VAD para el ajuste.

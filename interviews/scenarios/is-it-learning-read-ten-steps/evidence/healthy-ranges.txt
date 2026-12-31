@@ -4,10 +4,10 @@ lines: 41-47
 lang: text
 note: Cada fila nombra el campo del log y su rango.
 ---
-| Metric | Log name | Healthy range in steps 0 to 9 | What it tells you |
+| Métrica | Nombre en el log | Rango sano en los pasos 0 a 9 | Qué te dice |
 |---|---|---|---|
-| reward | `rollout/raw_reward` | 0.53 to 0.74, mean 0.62 to 0.65 per seed | the share of correct answers |
-| answer length | `rollout/response_lengths` | 626 to 787 tokens | how long the model talks |
-| cut share | `rollout/truncated` | 0.19 to 0.43 | the share of answers that hit the 1,024-token limit |
-| log probability gap | `train/train_rollout_logprob_abs_diff` | 0.0141 to 0.0164 | how far the trainer and the engine disagree on the same tokens |
-| KL between trainer and engine | `train/train_rollout_kl` | 0.00063 to 0.00075 | the same disagreement, as a distance between two probability distributions |
+| reward | `rollout/raw_reward` | 0.53 a 0.74, media de 0.62 a 0.65 por semilla | la parte de respuestas correctas |
+| longitud de respuesta | `rollout/response_lengths` | 626 a 787 tokens | cuánto habla el modelo |
+| parte cortada | `rollout/truncated` | 0.19 a 0.43 | la parte de respuestas que golpean el límite de 1,024 tokens |
+| brecha de log probabilidad | `train/train_rollout_logprob_abs_diff` | 0.0141 a 0.0164 | cuánto discrepan el entrenador y el engine sobre los mismos tokens |
+| KL entre entrenador y engine | `train/train_rollout_kl` | 0.00063 a 0.00075 | la misma discrepancia, como una distancia entre dos distribuciones de probabilidad |

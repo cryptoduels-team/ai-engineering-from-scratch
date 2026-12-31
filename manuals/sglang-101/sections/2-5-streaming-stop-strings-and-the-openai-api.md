@@ -1,6 +1,6 @@
 # Streaming, stop strings, y la API de OpenAI
 
-> SGLang revisa las condiciones de parada en el scheduler y construye texto en el detokenizer, y su endpoint nativo /generate reporta el timing y los datos de caché que el formato de OpenAI deja fuera.
+> SGLang revisa las paradas en el scheduler, el gestor del detokenizador arma el texto, y /generate reporta el timing y la caché que el formato OpenAI omite.
 
 Haces streaming de una respuesta a una ventana de chat, y la última palabra antes de tu stop string llega tarde. O la stop string misma se filtra al texto cuando speculative decoding está activado. O el cliente no muestra `cached_tokens` en absoluto, así que no puedes distinguir si tu prompt acertó la caché. Los tres son decisiones sobre dónde se hace el texto y quién reporta qué.
 
@@ -103,34 +103,34 @@ Pedimos un planeta en una palabra. El modelo 0.6B en 4 bits respondió "Ardens",
 
 El campo `cached_tokens` está ahí solo porque nuestro servidor corre con `--enable-cache-report`. Sin el flag, SGLang omite los detalles de caché del uso de OpenAI, aunque los calcule para cada petición {{code}}. El `meta_info` nativo reporta `cached_tokens` de cualquier forma.
 
-Una nota para lectores de Mac. En MLX en v0.5.22, decode es greedy a menos que pases `--mlx-enable-sampling`, así que `temperature`, las máscaras de gramática, y los logprobs de salida no tienen efecto ahí. El texto de ayuda de `sglang serve` lo dice. Nuestro kit usa temperatura 0, así que sus salidas son las mismas de cualquier forma. [La sección 4.6](#s-deterministic-inference-and-logprobs) cubre el muestreo y los logprobs en GPUs.
+Una nota para lectores de Mac. En MLX en v0.5.22, decode es greedy salvo que pases `--mlx-enable-sampling`. Ahí no aplican `temperature`, las máscaras de gramática, ni los logprobs de salida. El texto de ayuda de `sglang serve` lo dice. Nuestro kit usa temperatura 0, así que sus salidas son las mismas de cualquier forma. [La sección 4.6](#s-deterministic-inference-and-logprobs) cubre el muestreo y los logprobs en GPUs.
 
 ## Dónde se revisan las stop strings
 
 **Condición de parada:** una regla que termina una petición. Puede ser un stop token, una stop string, una expresión regular, el límite `max_new_tokens`, un abort, o el fin de una gramática.
 
-SGLang revisa las condiciones de parada en el scheduler, después de cada paso, en un orden fijo {{code}}. Una stop string se revisa antes que el token de fin de secuencia. El comentario del código da la razón. Speculative decoding puede aceptar más de un token en un paso. Una revisión por token recortaría solo el último token, y el resto de la stop string se filtraría a la salida. El detokenizer solo recorta de la salida el texto de parada coincidente.
+SGLang revisa las condiciones de parada en el scheduler, después de cada paso, en un orden fijo {{code}}. Una stop string se revisa antes que el token de fin de secuencia. El comentario del código da la razón. Speculative decoding puede aceptar más de un token en un paso. Una revisión por token recortaría solo el último token, y el resto de la stop string se filtraría a la salida. El gestor del detokenizador solo recorta de la salida el texto de parada coincidente.
 
 ```figure
 id: fig-2-5
 kind: sequence
 title: una petición en streaming con una stop string
-claim: El scheduler decide cuándo termina una petición, el detokenizer convierte ids en texto, y el streamer de salida retiene el texto que podría iniciar una stop string.
-caption: Lee de arriba abajo. Las líneas de vida azules son procesos de SGLang, la línea de vida oliva es el cliente, las flechas índigo punteadas son chunks en streaming. Comportamiento de schedule_batch.py, output_streamer.py, y detokenizer_manager.py en v0.5.22.
+claim: El scheduler decide cuándo termina una petición, el detokenizer convierte ids en texto, y el streamer retiene un posible inicio de stop string.
+caption: Lee de arriba abajo. Las líneas de vida azules son procesos de SGLang, la línea de vida oliva es el cliente, la flecha índigo es el stream. Comportamiento de schedule_batch.py, output_streamer.py, y detokenizer_manager.py en v0.5.22.
 ```
 
 ## Por qué el texto en streaming espera
 
 Dos reglas pueden retrasar un chunk {{code}}:
 
-- **Caracteres incompletos.** El detokenizer decodifica de forma incremental con dos desplazamientos por petición. Si el texto nuevo termina en un carácter UTF-8 incompleto, espera el siguiente token antes de enviar algo.
+- **Caracteres incompletos.** El gestor del detokenizador decodifica de forma incremental con dos desplazamientos por petición. Si el texto nuevo termina en un carácter UTF-8 incompleto, espera el siguiente token antes de enviar algo.
 - **Una posible stop string.** Si el final del texto podría ser el inicio de una stop string, el streamer de salida lo retiene. Si los tokens siguientes completan la stop string, el texto nunca aparece. Si no lo completan, el texto retenido sale con el chunk siguiente.
 
 Con el valor por defecto `--stream-interval 1`, SGLang hace streaming después de cada paso. Una petición sin streaming aún así envía progreso dentro del servidor cada 50 tokens, `SGLANG_FORCE_STREAM_INTERVAL`, para que el TokenizerManager pueda rastrearla {{code}}.
 
-## Un incidente: el detokenizer que nunca se movió
+## Un incidente: el gestor del detokenizador que nunca se movió
 
-La regla del carácter incompleto tiene un costo cuando los tokens nunca completan un carácter {{issue #34740}}. El detokenizer espera mientras el texto termina en el carácter de reemplazo U+FFFD. Los tokens de byte que nunca completan un carácter nunca avanzan los desplazamientos. Cada paso decodifica entonces la cola completa de nuevo, y el trabajo crece con el cuadrado de la longitud. El reporte lo encontró con una configuración de prueba que llena el id 100, que se decodifica a U+FFFD en DeepSeek-V4-Pro. El issue estaba abierto cuando lo revisamos.
+La regla del carácter incompleto tiene un costo cuando los tokens nunca completan un carácter {{issue #34740}}. El gestor del detokenizador espera mientras el texto termina en el carácter de reemplazo U+FFFD. Los tokens de byte que nunca completan un carácter nunca avanzan los desplazamientos. Cada paso decodifica entonces la cola completa de nuevo, y el trabajo crece con el cuadrado de la longitud. El reporte lo encontró con una configuración de prueba que llena el id 100, que se decodifica a U+FFFD en DeepSeek-V4-Pro. El issue estaba abierto cuando lo revisamos.
 
 ## Nuestra posición
 

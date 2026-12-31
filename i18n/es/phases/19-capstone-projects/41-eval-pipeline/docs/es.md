@@ -1,4 +1,4 @@
-# Lección capstone 41: Pipeline de evaluación completo
+# Proyecto final 41: Pipeline de evaluación completo
 
 > El entrenamiento es la parte que puedes monitorear con curvas de pérdida. La evaluación es la parte que tienes que diseñar. Esta lección construye un pipeline de evaluación unificado que toma cualquier modelo de lenguaje entrenado, ejecuta cuatro evaluaciones heterogéneas sobre él, agrega los resultados en un informe por tarea e incluye un mock local de LLM-as-judge para que el bucle funcione sin red. Las four evaluaciones cubren las dimensiones que todo modelo que llega a producción necesita: modelado del lenguaje (perplejidad), corrección en respuestas cortas (coincidencia exacta), similitud en formato abierto (F1 de tokens) y puntuación cualitativa (juez).
 
@@ -27,15 +27,15 @@ Esta lección construye ese pipeline, de extremo a extremo, en un solo archivo.
 
 ```mermaid
 flowchart LR
-  Model[trained model] --> PPL[perplexity eval<br/>held-out LM]
-  Model --> EM[exact-match eval<br/>factual short-form]
-  Model --> F1[token F1 eval<br/>open-ended]
-  Model --> J[mock judge<br/>1-5 scoring]
+  Model[modelo entrenado] --> PPL[evaluación de perplejidad<br/>LM reservado]
+  Model --> EM[evaluación de coincidencia exacta<br/>formato breve factual]
+  Model --> F1[evaluación F1 por token<br/>abierta]
+  Model --> J[juez simulado<br/>puntuación 1-5]
   PPL --> R[Report]
   EM --> R
   F1 --> R
   J --> R
-  R --> A[(aggregate score)]
+  R --> A[(puntuación agregada)]
 ```
 
 Cada evaluación es una función a partir de `(model, dataset) -> EvalResult`. El resultado lleva el valor de la métrica, los detalles por ejemplo para inspección y un nombre para el agregado. El pipeline las compone con una configuración que indica qué evaluaciones ejecutar y cómo ponderarlas.
@@ -85,11 +85,11 @@ No es un juez real, pero tiene la interfaz correcta. Se puede sustituir más ade
 
 ```mermaid
 flowchart LR
-  Inst[instruction] --> Judge[mock judge]
-  Pred[prediction] --> Judge
-  Ref[reference] --> Judge
-  Judge --> Score[1-5 score]
-  Judge --> Why[rationale]
+  Inst[instrucción] --> Judge[juez simulado]
+  Pred[predicción] --> Judge
+  Ref[referencia] --> Judge
+  Judge --> Score[puntuación 1-5]
+  Judge --> Why[razonamiento]
 ```
 
 ## Agregación
@@ -111,8 +111,8 @@ cg-eval-quadrant
 
 ```mermaid
 flowchart TD
-  Data[(held-out fixtures<br/>LM / EM / F1 / Judge)] --> Suite[EvalSuite]
-  Model[trained model] --> Suite
+  Data[(casos de prueba reservados<br/>LM / EM / F1 / evaluador)] --> Suite[EvalSuite]
+  Model[modelo entrenado] --> Suite
   Suite --> PE[perplexity_eval]
   Suite --> EE[exact_match_eval]
   Suite --> FE[token_f1_eval]
@@ -123,7 +123,7 @@ flowchart TD
   JE --> Agg
   Agg --> R[FinalReport<br/>per-task + aggregate]
   R --> JSON[(report.json)]
-  R --> Pretty[stdout table]
+  R --> Pretty[tabla de stdout]
 ```
 
 El `EvalSuite` es un orquestador ligero. Cada evaluación individual es una función libre que toma `(model, tokenizer, dataset, config)` y devuelve un `EvalResult`. El `Aggregator` recopila los resultados y produce el informe final. La demo imprime la tabla y escribe una copia en JSON que el CI posterior puede ingerir.

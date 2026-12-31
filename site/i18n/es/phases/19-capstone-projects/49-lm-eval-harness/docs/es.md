@@ -1,11 +1,11 @@
-# Harness de evaluación de modelos de lenguaje
+# Entorno de evaluación de modelos de lenguaje
 
 > Un modelo que funciona bien en una tarea que no puedes definir es un modelo que funciona bien por accidente. El harness es la definición de la tarea, la métrica, el runner y el leaderboard, en una sola forma breve e intercambiable.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 19, lecciones 42 a 45
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 19, lecciones 42 a 45
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -26,12 +26,12 @@ La trampa es sobreajustar el harness a un solo modelo. La solución es mantener 
 
 ```mermaid
 flowchart TD
-  tasks[task JSONLs: prompt, targets, metric, extras] --> loader[load_all_tasks]
+  tasks[JSONL de tareas: prompt, targets, metric, extras] --> loader[load_all_tasks]
   loader --> runner[run_leaderboard]
-  runner --> adapter[ModelAdapter.generate batch]
+  runner --> adapter[ModelAdapter.generate por lotes]
   adapter --> metrics[METRIC_FNS dispatch by name]
-  metrics --> scores[per example score]
-  scores --> board[Leaderboard: per task + overall]
+  metrics --> scores[puntuación por ejemplo]
+  scores --> board[Tabla de posiciones: por tarea + global]
   board --> out[leaderboard.json]
 ```
 
@@ -96,11 +96,11 @@ El adaptador es el punto de intercambio. La lección incluye `ToyAdapter`, un em
 
 ```mermaid
 flowchart LR
-  examples[N examples] --> batches[B-sized batches]
+  examples[N ejemplos] --> batches[lotes de tamaño B]
   batches --> adapter[adapter.generate]
-  adapter --> per[per example score 0..1]
-  per --> avg[task score]
-  avg --> over[overall = mean of task scores]
+  adapter --> per[puntuación por ejemplo 0..1]
+  per --> avg[puntuación de la tarea]
+  avg --> over[global = media de las puntuaciones de tareas]
 ```
 
 ```figure

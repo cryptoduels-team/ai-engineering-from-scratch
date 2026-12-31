@@ -33,7 +33,7 @@ Dos personas pueden realizar workflows distintos por buenas razones. Fusionar su
 | Causa | Qué le dice al build |
 |---|---|
 | Roles distintos | Dos tipos de usuario, quizá dos outcome frames |
-| Niveles de riesgo distintos | La rama es una feature, no ruido |
+| Niveles de riesgo distintos | La rama es una característica, no ruido |
 | Proceso legacy y actual | Una variante puede estar en retiro; confírmalo con el dueño |
 | Diferencia de experiencia | El camino del experto puede ser el objetivo y el otro la brecha de entrenamiento |
 | Desacuerdo de política | Se necesita una decisión humana antes de cualquier build |
@@ -51,10 +51,10 @@ A menudo el paso "extra" de un analista es el camino de excepción que el otro d
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** Un analista consulta a un supervisor antes de actuar y el otro no. ¿Qué es ese paso? Expected: un límite de autoridad; el build debe respetarlo, y las dos variantes pueden diferir en nivel de riesgo o rol.
-- **Nivel 2:** Solo puedes lanzar un camino. ¿Cómo eliges? Expected: por el riesgo y la frecuencia de cada variante, con la otra registrada como brecha nombrada, no promediando.
-- **Nivel 3:** El dueño dice que ambas están bien. ¿Qué registras? Expected: que la política permite ambas, con la evidencia, para que el asistente no fuerce una sobre todos.
-- **Nivel 3:** ¿Cómo evitas que la segunda variante desaparezca del plan? Expected: escríbela como un non-goal con su razón y un punto de revisión, para que permanezca visible como una decisión en vez de una omisión.
+- **Nivel 2:** Un analista consulta a un supervisor antes de actuar y el otro no. ¿Qué es ese paso? Esperado: un límite de autoridad; el build debe respetarlo, y las dos variantes pueden diferir en nivel de riesgo o rol.
+- **Nivel 2:** Solo puedes lanzar un camino. ¿Cómo eliges? Esperado: por el riesgo y la frecuencia de cada variante, con la otra registrada como brecha nombrada, no promediando.
+- **Nivel 3:** El dueño dice que ambas están bien. ¿Qué registras? Esperado: que la política permite ambas, con la evidencia, para que el asistente no fuerce una sobre todos.
+- **Nivel 3:** ¿Cómo evitas que la segunda variante desaparezca del plan? Esperado: escríbela como un non-goal con su razón y un punto de revisión, para que permanezca visible como una decisión en vez de una omisión.
 
 ## Respuestas equivocadas
 

@@ -1,0 +1,78 @@
+{
+  "lesson": "21-fairness-criteria-group-individual-counterfactual",
+  "title": "Criterios de equidad — grupal, individual y contrafáctica",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál coincide mejor con la definición de paridad demográfica para los grupos A=a y A=a'?",
+      "options": [
+        "Igual valor predictivo entre grupos",
+        "Iguales tasas de verdaderos positivos y falsos positivos entre grupos",
+        "Iguales tasas de aceptación: P(Y=1 | A=a) = P(Y=1 | A=a')",
+        "Igual constante de Lipschitz entre grupos"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué dice el resultado de imposibilidad de Chouldechova / Kleinberg-Mullainathan-Raghavan de 2017?",
+      "options": [
+        "Bajo tasas base desiguales, la paridad demográfica, la paridad de probabilidades (equalized odds) y la igualdad de precisión condicional del uso no pueden cumplirse todas al mismo tiempo",
+        "La equidad individual implica equidad contrafactual para cualquier DAG",
+        "La equidad contrafactual implica paridad demográfica",
+        "La equidad grupal siempre se puede lograr mediante re-ponderación"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Dwork et al. 2012 definen la equidad individual mediante:",
+      "options": [
+        "Un DAG causal con una intervención sobre el atributo sensible",
+        "Igual precisión entre grupos protegidos",
+        "Una condición de Lipschitz sobre la función de decisión respecto a una métrica de similitud específica de la tarea, de modo que individuos similares reciban decisiones similares",
+        "Paridad demográfica a nivel individual"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "La equidad contrafactual (Kusner et al. 2017) requiere:",
+      "options": [
+        "Constantes de Lipschitz iguales para todos los grupos",
+        "Solo estadísticas a nivel de grupo",
+        "Ninguna suposición causal",
+        "Un DAG causal; la decisión no cambia cuando se altera contrafactualmente el atributo sensible del individuo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué importan los contrafactuales de retroceso (arXiv:2401.13935) para el cumplimiento legal?",
+      "options": [
+        "Reemplazan las métricas de sesgo basadas en embeddings",
+        "Eliminan la necesidad de cualquier modelo causal",
+        "Demuestran que el teorema de imposibilidad es incorrecto",
+        "En lugar de intervenir sobre un atributo protegido (lo cual es legalmente problemático), preguntan qué combinación de características reales habría producido el resultado contrafactual"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué sostiene la reconciliación filosófica de ICLR Blogposts 2024?",
+      "options": [
+        "Con un grafo causal explícito, satisfacer ciertas medidas de equidad grupal implica la equidad contrafactual, por lo que la aparente oposición entre ambas familias es en parte un artefacto de dejar el modelo causal implícito",
+        "La equidad grupal y la equidad contrafactual no están relacionadas",
+        "Solo la equidad individual es justificable",
+        "Los teoremas de imposibilidad se resuelven mediante reponderación"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

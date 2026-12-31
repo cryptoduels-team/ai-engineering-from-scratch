@@ -1,53 +1,53 @@
-# Use a framework splitter without losing offsets
+# Usa un divisor del framework sin perder los desplazamientos
 
-Stage 4 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+La etapa 4 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-The adapter keeps the from-scratch retrieval and answer validator. The optional LangChain path contributes recursive splitting and a fake model interface, then converts every chunk back to exact source offsets. If a splitter rewrites text, reject it instead of inventing provenance. Repeated overlapping substrings must advance the search cursor by one position, not by the full chunk length.
+El adaptador conserva la recuperación desde cero y el validador de respuestas. La ruta opcional de LangChain aporta un corte recursivo y una interfaz de modelo falsa, y después convierte cada fragmento de vuelta a desplazamientos exactos en la fuente. Si un divisor reescribe el texto, recházalo en lugar de inventar procedencia. Las subcadenas solapadas repetidas deben avanzar el cursor de búsqueda una posición, no la longitud completa del fragmento.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-A framework splitter returns two overlapping copies of "aba" from "ababa". Their positions are 0 and 2; advancing the search cursor by the full chunk length would miss the second valid occurrence.
+Un divisor del framework devuelve dos copias solapadas de "aba" a partir de "ababa". Sus posiciones son 0 y 2; avanzar el cursor de búsqueda la longitud completa del fragmento omitiría la segunda aparición válida.
 
 ```figure
 pj-doc-qa-with-citations-4
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la evidencia de completitud.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `adapter.py`: `adapt_splits`, `framework_qa`. This artifact is stage 4 of Document QA With Citations and LangChain. It consumes explicit inputs and returns an inspectable result that the next stage can use.
+Implementa `adapter.py`: `adapt_splits`, `framework_qa`. Este artefacto es la etapa 4 de Document QA With Citations y LangChain. Consume entradas explícitas y devuelve un resultado inspeccionable que la siguiente etapa puede usar.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de la API pública](../../../API.md) y las firmas del esqueleto tipado. Devuelve los valores desde las funciones centrales y deja que el controlador provisto se encargue de la entrada de archivos, del análisis de argumentos y de la presentación.
 
-Move the cursor one character past the last match and verify every returned part against the original text. Keep the from-scratch retrieval and citation validator around the optional SDK path.
+Mueve el cursor un carácter más allá de la última coincidencia y verifica cada parte devuelta contra el texto original. Mantén la recuperación desde cero y el validador de citas alrededor de la ruta opcional del SDK.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py doc-qa-with-citations --init learning-artifacts/doc-qa-with-citations`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py doc-qa-with-citations --init learning-artifacts/doc-qa-with-citations`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py doc-qa-with-citations --stage 4 --path learning-artifacts/doc-qa-with-citations --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo recién inicializado debe fallar hasta que implementes el contrato. Cuando hayas completado todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/doc-qa-with-citations
 python3 cli.py samples/docs "When does cache expire?" --output answer.json --html answer.html
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Run the folder CLI with your own two text files. Then install the pinned optional dependencies and compare chunk offsets, not merely the number of chunks.
+Ejecuta la CLI de carpeta con dos archivos de texto propios. Después instala las dependencias opcionales con versión fijada y compara los desplazamientos de los fragmentos, no solo su número.
 
-The default answerer is local and extractive. Lexical overlap cannot establish semantic entailment. A valid citation can still be irrelevant or outdated; the content hash lets a reader detect source changes.
+El respondedor por defecto es local y extractivo. El solapamiento léxico no puede establecer implicación semántica. Una cita válida puede seguir siendo irrelevante o estar desactualizada; el hash del contenido permite a quien lee detectar cambios en la fuente.
 
-## Verify the actual framework
+## Verifica el framework real
 
-The five default stage tests check the adapter contract without importing the SDK. Install the pinned optional dependency, then include the five real-SDK tests explicitly:
+Las cinco pruebas de etapa por defecto comprueban el contrato del adaptador sin importar el SDK. Instala la dependencia opcional con versión fijada y luego incluye explícitamente las cinco pruebas con el SDK real:
 
 ```bash
 python3 -m venv .venv
@@ -56,8 +56,8 @@ python3 -m venv .venv
 .venv/bin/python projects/doc-qa-with-citations/solution/framework_demo.py
 ```
 
-Use `--path my-doc-qa-with-citations` instead of `--solution` to grade your implementation. Missing dependencies produce a skip in optional mode and a failure in strict optional mode. The verified SDK version is `langchain-text-splitters==1.1.2`; all model replies are local fixtures.
+Usa `--path my-doc-qa-with-citations` en lugar de `--solution` para evaluar tu implementación. Las dependencias que faltan producen una omisión en modo opcional y un fallo en el modo opcional estricto. La versión del SDK verificada es `langchain-text-splitters==1.1.2`; todas las respuestas del modelo son fixtures locales.
 
-## References
+## Referencias
 
-[Reference 1](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter)
+[Referencia 1](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter)

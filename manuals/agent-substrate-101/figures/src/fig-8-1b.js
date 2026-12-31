@@ -25,7 +25,7 @@ const cycles = store.cycles.reduce((sum, item) => sum + item.resume_from_store_s
 module.exports = figure('fig-8-1b', {
   height: 356,
   title: 'Un bucket fuera del cluster, y 20 o 100 ms de round trip añadido',
-  desc: `Dos paneles grafican cada uno de los ${cycles} ciclos en un guest. Con el bucket fuera del cluster y sin delay añadido, un resume de 1,000 MiB desde el bucket tomó una mediana de ${two(near.resume_from_store_seconds.median)} s. Con 20 ms de round trip añadido tomó ${two(far.resume_from_store_seconds.median)} s, y el suspend síncrono tomó ${two(far.suspend_sync_seconds.median)} s contra ${two(near.suspend_sync_seconds.median)} s. A 100 ms solo se midieron actores sin data en memoria.`,
+  desc: `Dos paneles grafican cada uno de los ${cycles} ciclos en un guest. Con el bucket fuera del cluster y sin retardo añadido, un resume de 1,000 MiB desde el bucket tomó una mediana de ${two(near.resume_from_store_seconds.median)} s. Con 20 ms de round trip añadido tomó ${two(far.resume_from_store_seconds.median)} s, y el suspend síncrono tomó ${two(far.suspend_sync_seconds.median)} s contra ${two(near.suspend_sync_seconds.median)} s. A 100 ms solo se midieron actores sin data en memoria.`,
 }, f => {
   f.dot(26, 18, { hue: 'ink-soft', r: 1.9 });
   f.text(36, 22, 'un ciclo', { size: 11, hue: 'ink-soft' });

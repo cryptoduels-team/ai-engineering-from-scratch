@@ -2,10 +2,10 @@
 
 > BLEU, ROUGE-L, F1, exact-match, accuracy. Cinco métricas que siguen representando la mayoría de los números de evaluación de LLM publicados. Implementa cada una desde primeros principios para que sepas qué significa el número.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fundamentos de la Fase 19 Track B, lección 70
-**Time:** ~90 min
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fundamentos de la Fase 19 Track B, lección 70
+**Tiempo:** ~90 min
 
 ## Objetivos de aprendizaje
 
@@ -52,11 +52,11 @@ Construye el multiconjunto de tokens para la predicción y el objetivo. La preci
 
 ```mermaid
 flowchart LR
-    A[pred text] -->|tokenize| P[pred tokens]
-    B[target text] -->|tokenize| T[target tokens]
-    P --> X[multiset intersection]
+    A[texto de predicción] -->|tokenizar| P[tokens de predicción]
+    B[texto objetivo] -->|tokenizar| T[tokens objetivo]
+    P --> X[intersección de multiconjuntos]
     T --> X
-    X --> PR[precision = inter / pred]
+    X --> PR[precisión = inter / pred]
     X --> RE[recall = inter / target]
     PR --> F[F1 = 2 P R / P + R]
     RE --> F
@@ -72,17 +72,17 @@ Para cada par candidato-referencia, calculamos la precisión modificada de n-gra
 
 ```mermaid
 flowchart TD
-    A[candidate tokens] --> B[count n-grams n=1..4]
-    R[reference tokens] --> C[max count per n-gram]
-    B --> D[clipped n-gram count]
+    A[tokens candidatos] --> B[contar n-gramas n=1..4]
+    R[tokens de referencia] --> C[conteo máximo por n-grama]
+    B --> D[conteo recortado de n-gramas]
     C --> D
-    D --> E[modified precision p_n]
-    A --> F[candidate length c]
-    R --> G[reference length r]
-    F --> BP[BP = 1 if c>=r else exp 1 - r/c]
+    D --> E[precisión modificada p_n]
+    A --> F[longitud del candidato c]
+    R --> G[longitud de referencia r]
+    F --> BP[BP = 1 si c>=r else exp 1 - r/c]
     G --> BP
-    E --> M[geometric mean of p_n]
-    M --> S[BLEU = BP * geo mean]
+    E --> M[media geométrica de p_n]
+    M --> S[BLEU = BP * media geométrica]
     BP --> S
 ```
 

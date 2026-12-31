@@ -8,8 +8,8 @@ La forma original de dropout no escala en entrenamiento. Multiplica las activaci
 
 ## Por qué la máscara es parte de la salida
 
-El paso backward debe usar la misma extracción aleatoria que el paso forward. Un objeto de capa conserva la máscara como estado. Una función la retorna, como en este problema.
+El paso de retropropagación debe usar la misma extracción aleatoria que el paso de propagación hacia delante. Un objeto de capa conserva la máscara como estado. Una función la retorna, como en este problema.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-Los transformers usan dropout con $p = 0.1$ después de la atención y después del bloque feed forward. La llamada `model.eval()` en la lección pone cada capa dropout en modo inferencia. Un modelo que se queda en modo entrenamiento da un resultado diferente en cada ejecución.
+Los transformers usan dropout con $p = 0.1$ después de la atención y después del bloque de propagación hacia delante. La llamada `model.eval()` en la lección pone cada capa dropout en modo inferencia. Un modelo que se queda en modo entrenamiento da un resultado diferente en cada ejecución.

@@ -1,10 +1,10 @@
-# T5, BART — Modelos encoder-decoder
+# T5 y BART: modelos con codificador y decodificador
 
 > Los encoders entienden. Los decoders generan. Vuelve a unirlos y obtienes un modelo construido para tareas de entrada → salida: traducir, resumir, reescribir, transcribir.
 
 **Type:** Learn
 **Languages:** Python, Rust
-**Prerequisites:** Phase 7 · 05 (Full Transformer), Phase 7 · 06 (BERT), Phase 7 · 07 (GPT)
+**Prerequisites:** Fase 7 · 05 (Full Transformer), Fase 7 · 06 (BERT), Fase 7 · 07 (GPT)
 **Time:** ~45 minutos
 
 ## El problema
@@ -34,7 +34,7 @@ El decoder-only se llevó el protagonismo, pero el encoder-decoder nunca desapar
 
 ## El concepto
 
-![Encoder-decoder with cross-attention](../assets/encoder-decoder.svg)
+![Codificador y decodificador con atención cruzada](../assets/encoder-decoder.svg)
 
 ### El bucle forward
 
@@ -56,8 +56,8 @@ Lo crucial: el encoder se ejecuta una vez por entrada. El decoder se ejecuta de 
 Elige segmentos aleatorios de la entrada (longitud media de 3 tokens, 15% del total). Reemplaza cada segmento por un centinela único: `<extra_id_0>`, `<extra_id_1>`, etc. El decoder emite solo los segmentos corrompidos, con su prefijo centinela:
 
 ```
-source: The quick <extra_id_0> fox jumps <extra_id_1> dog
-target: <extra_id_0> brown <extra_id_1> over the lazy
+origen: The quick <extra_id_0> fox jumps <extra_id_1> dog
+objetivo: <extra_id_0> brown <extra_id_1> over the lazy
 ```
 
 Señal más barata que predecir la secuencia completa. Competitivo con MLM (BERT) y prefix-LM (UniLM) en las ablaciones del artículo de T5.

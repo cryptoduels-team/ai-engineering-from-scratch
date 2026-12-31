@@ -10,6 +10,7 @@ const dir = path.join(root, 'scripts', 'decompiler-machine');
 const page = path.join(__dirname, 'inside-a-decompiler.html');
 const load = () => import(pathToFileURL(path.join(dir, 'model.mjs')).href);
 const fixture = () => import(pathToFileURL(path.join(dir, 'fixture.mjs')).href);
+const PYTHON = process.env.PYTHON || 'python3';
 const types = (run) => run.events.map((event) => event.type).join(' ');
 const lesson = (name) => path.join(root, 'phases', '13-tools-and-protocols', name);
 
@@ -164,8 +165,8 @@ test('the fixture bytes and instructions match the committed objects and listing
   assert.ok(doc.includes('return (param_2 - param_1) * 100 / param_1;'));
 });
 
-test('the fixture is the output of the capture script', { skip: spawnSync('python3', ['--version']).status !== 0 }, () => {
-  const result = spawnSync('python3', ['-I', path.join(dir, 'capture.py'), '--check'], { encoding: 'utf8' });
+test('the fixture is the output of the capture script', { skip: spawnSync(PYTHON, ['--version']).status !== 0 }, () => {
+  const result = spawnSync(PYTHON, ['-I', path.join(dir, 'capture.py'), '--check'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 

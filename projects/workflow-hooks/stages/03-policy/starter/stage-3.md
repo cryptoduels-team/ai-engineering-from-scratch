@@ -1,1 +1,1 @@
-Implement stage 3: Approve and select scoped rules. Keep earlier behavior passing.
+Implementa la etapa 3: Aprueba y selecciona reglas acotadas. Mantén pasando el comportamiento anterior.

@@ -1,6 +1,6 @@
 {
   "lesson": "10-tool-use-and-agentic-loops",
-  "title": "Un bucle de herramientas es delegación controlada",
+  "title": "Cómo controlar la delegación en un bucle de herramientas",
   "questions": [
     {
       "stage": "pre",
@@ -16,7 +16,7 @@
     },
     {
       "stage": "check",
-      "question": "Un SDK soportado está disponible, las herramientas custom se ejecutan en el sandbox existente de la aplicación y no se necesita una sesión durable remota ni un control de cable custom. ¿Qué bucle es el mejor valor por defecto?",
+      "question": "Un SDK soportado está disponible, las herramientas personalizadas se ejecutan en el sandbox existente de la aplicación y no se necesita una sesión durable remota ni un control de cable custom. ¿Qué bucle es el mejor valor por defecto?",
       "options": [
         "Tool Runner del SDK con autorización de la aplicación, presupuestos y validación del estado final",
         "Un bucle REST escrito a mano porque la secuencia de mensajes gestionada por el SDK elimina el control de política",
@@ -30,7 +30,7 @@
       "stage": "check",
       "question": "Una herramienta se queda en timeout tras haber enviado el servidor posiblemente un pago. ¿Qué debe ocurrir antes del reintento?",
       "options": [
-        "Extender el timeout y reenviar solo si la traza carece de un evento de éxito",
+        "Extender el tiempo de espera y reenviar solo si la traza carece de un evento de éxito",
         "Reconciliar la operación por clave de idempotencia y estado de servidor confirmado",
         "Reintentar una vez con argumentos idénticos porque la entrada determinista previene la duplicación",
         "Pedir a Claude que compare el error con la conversación e infiera el resultado"

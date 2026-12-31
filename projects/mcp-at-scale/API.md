@@ -1,8 +1,8 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Run `python3 cli.py /absolute/inventory.json --serve` as a stdio server. tools/call catalog_search takes query, max_chars and k; the response returns selected public schemas and their character count.
+Ejecuta `python3 cli.py /absolute/inventory.json --serve` como servidor stdio. tools/call catalog_search recibe query, max_chars y k; la respuesta devuelve los esquemas públicos seleccionados y su recuento de caracteres.
 
-The stdio transport implements the documented 2025-06-18 and 2025-11-25 initialization/tools subset. It is not a claim of full current MCP conformance. Inventory reads are local recordings; the generated tool count is not 250 distinct integrations.
+El transporte stdio implementa el subconjunto documentado de inicialización/tools de 2025-06-18 y 2025-11-25. No es una afirmación de conformidad completa con el MCP actual. Las lecturas de inventario son grabaciones locales; el número de herramientas generado no son 250 integraciones distintas.
 
 ### audit.py
 
@@ -36,6 +36,6 @@ def execute(tool, arguments, inventory)
 export function exchange(server: string, requests: Request[], timeout = 3000): Promise<Response[]>
 ```
 
-Record and class interfaces are supplied in the starter. Methods deliberately throw until implemented.
+Las interfaces de registro y de clase se proveen en el espacio de trabajo inicial. Los métodos lanzan excepciones a propósito hasta que se implementen.
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No reemplaces las importaciones del aprendiz por importaciones de referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

@@ -1,42 +1,42 @@
-# Export and replay an interrupted-answer trace
+# Exporta y reproduce la traza de una respuesta interrumpida
 
-> Ship the browser component with a replayable accepted-event artifact.
+> Entrega el componente de navegador junto con un artefacto reproducible de eventos aceptados.
 
-**Type:** Build
-**Languages:** TypeScript, Go
-**Stage:** 4 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** TypeScript, Go
+**Etapa:** 4 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Serialize accepted events and terminal state as a version-1 trace. Replay rebuilds the answer by running apply on each event and checks that completion agrees with the event ledger. The reusable mount component provides resume, cancellation, citations and a trace download.
+Serializa los eventos aceptados y el estado terminal como una traza de versión 1. La reproducción reconstruye la respuesta ejecutando apply sobre cada evento y comprueba que la finalización concuerde con el registro de eventos. El componente montable reutilizable ofrece reanudar, cancelar, citas y descarga de la traza.
 
-## Worked example
+## Ejemplo resuelto
 
-Download immediately after the first interruption. Replay yields text Caf and status interrupted. Download after resuming and replay yields the completed Unicode answer with one citation. A trace claiming completed without a complete event fails.
+Descarga justo después de la primera interrupción. La reproducción produce el texto Caf y el estado interrupted. Descargar después de reanudar y reproducir produce la respuesta Unicode completada con una cita. Una traza que afirma completed sin un evento complete falla.
 
 ```figure
 pj-streaming-answer-recovery-4
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`trace(state):string`; `replay(text):Answer`; `mount(host:HTMLElement,url:string):()=>void`. The returned disposer aborts work and clears the host. build-browser.ts strips native TypeScript into an importable browser module; no framework runtime is required.
+`trace(state):string`; `replay(text):Answer`; `mount(host:HTMLElement,url:string):()=>void`. La función de limpieza devuelta aborta el trabajo y vacía el host. build-browser.ts quita los tipos nativos de TypeScript para obtener un módulo de navegador importable; no se necesita ningún entorno de ejecución de framework.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada malformada antes de producir un artefacto parcial. Las pruebas incluyen registros retenidos, separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py streaming-answer-recovery --init /tmp/streaming-answer-recovery-work
 python3 scripts/project_test.py streaming-answer-recovery --stage 4 --path /tmp/streaming-answer-recovery-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del arranque de la primera etapa; las notas de arranque de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo de aprendizaje. Cuando apruebes la etapa, ejecuta el comando del README con tu propia entrada.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Store transport-level byte traces separately if you need to reproduce decoder failures. This exported trace records accepted application events and status, not discarded partial bytes.
+Guarda aparte las trazas de bytes a nivel de transporte si necesitas reproducir fallos del decodificador. Esta traza exportada registra los eventos de aplicación aceptados y el estado, no los bytes parciales descartados.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [Biblioteca estándar de Node](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

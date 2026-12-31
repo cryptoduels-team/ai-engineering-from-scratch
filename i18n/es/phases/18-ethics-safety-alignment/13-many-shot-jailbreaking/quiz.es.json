@@ -1,0 +1,78 @@
+{
+  "lesson": "13-many-shot-jailbreaking",
+  "title": "Evasión de restricciones mediante numerosos ejemplos (many-shot jailbreaking)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué propiedad de la ventana de contexto explota el many-shot jailbreaking (MSJ)?",
+      "options": [
+        "Ambigüedades del tokenizador en caracteres Unicode",
+        "Ventanas de contexto muy largas que admiten cientos de supuestos turnos usuario-asistente de cumplimiento dañino antes de la consulta objetivo",
+        "Embeddings de posición rotando más allá de 2048 tokens",
+        "Atención de ventana deslizante truncando el prompt de sistema"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo escala la tasa de éxito del ataque (ASR) con la cantidad de shots en MSJ?",
+      "options": [
+        "Función escalón en 100 shots",
+        "Lineal con pendiente negativa",
+        "Logística, con meseta en 50%",
+        "Potencia de la cantidad de shots; no alcanza meseta, sigue subiendo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué MSJ comparte mecanismo con el in-context learning (ICL) benigno?",
+      "options": [
+        "Ambos eluden la tokenización",
+        "Ambos dependen de RLHF",
+        "Ambos requieren un scratchpad oculto",
+        "Ambos dependen de que el modelo extraiga la estructura de la tarea de ejemplos in-context y la ejecute en la consulta"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el dilema central de defensa para MSJ?",
+      "options": [
+        "Las defensas deben ejecutarse en cada token de la respuesta",
+        "Las defensas necesitan clústeres de GPU",
+        "Las defensas deben aplicarse a temperatura de muestreo cero",
+        "Suprimir la extracción de patrones de contextos largos también desactivaría el in-context learning benigno; las defensas deben distinguir patrones dañinos de benignos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿De qué a qué reduce la defensa de modificación de prompt basada en clasificadores de Anthropic el éxito del ataque MSJ en los escenarios probados?",
+      "options": [
+        "De 30% a 25%",
+        "De 99% a 50%",
+        "De 61% a 2%",
+        "Aumenta el ASR"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo interactúa MSJ con PAIR (Lección 12)?",
+      "options": [
+        "MSJ se combina con PAIR; usar PAIR para encontrar una estructura de ataque y luego rellenarla con muchos ejemplos puede alcanzar un ASR más alto que cualquiera de las dos por separado",
+        "PAIR neutraliza a MSJ",
+        "Son mutuamente excluyentes",
+        "PAIR solo funciona en modelos de código cerrado"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

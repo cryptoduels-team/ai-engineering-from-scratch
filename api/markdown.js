@@ -10,14 +10,14 @@ module.exports = (req, res) => {
   res.setHeader('X-API-Version', '1');
   if (!['GET', 'HEAD'].includes(req.method || 'GET')) {
     res.setHeader('Allow', 'GET, HEAD');
-    return problem(req, res, 405, 'method_not_allowed', 'Use GET or HEAD to read public resources.');
+    return problem(req, res, 405, 'method_not_allowed', 'Usa GET o HEAD para leer recursos públicos.');
   }
   const requested = req.query?.path ?? '/';
-  if (typeof requested !== 'string') return problem(req, res, 400, 'invalid_parameter', 'Supply path once as a string.');
+  if (typeof requested !== 'string') return problem(req, res, 400, 'invalid_parameter', 'Especifica path una sola vez como cadena de texto.');
   const filename = Object.hasOwn(PAGES, requested) ? PAGES[requested] : null;
   if (!filename) return notFound(req, res, true);
   const type = representation(req.headers.accept);
-  if (!type) return problem(req, res, 406, 'representation_not_supported', 'Request text/html or text/markdown.');
+  if (!type) return problem(req, res, 406, 'representation_not_supported', 'Solicita text/html o text/markdown.');
   try {
     const root = path.join(__dirname, '../site');
     const body = type === 'text/html'
@@ -25,6 +25,6 @@ module.exports = (req, res) => {
       : fs.readFileSync(path.join(root, 'agent-pages', filename.replace('.html', '.md')), 'utf8');
     send(req, res, 200, type, body);
   } catch {
-    problem(req, res, 503, 'content_unavailable', 'This page is temporarily unavailable.', 'Retry later or use /llms.txt to find the source on GitHub.');
+    problem(req, res, 503, 'content_unavailable', 'Esta página no está disponible por el momento.', 'Inténtalo más tarde o consulta /llms.txt para encontrar el original en GitHub.');
   }
 };

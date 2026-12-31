@@ -1,69 +1,69 @@
-# Detect the format and parse the header
+# Detecta el formato y analiza la cabecera
 
-Stage 1 of 6. Read the [project README](../../../README.md) first. This stage applies the ELF header reader of lesson [32](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md). It adds COFF, PE32+, and Mach-O with the tables of lesson [40](../../../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md).
+Etapa 1 de 6. Lee primero el [README del proyecto](../../../README.md). Esta etapa aplica el lector de cabeceras ELF de la lección [32](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md). Añade COFF, PE32+ y Mach-O con las tablas de la lección [40](../../../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-You write three functions in the `formats` module:
+Escribes tres funciones en el módulo `formats`:
 
-- `detect_format(data)` reads the first bytes and returns `"elf64"`, `"coff"`, `"pe"`, or `"macho64"`.
-- `parse_header(data)` returns one dictionary shape for all four formats.
-- `load_commands(data)` returns the Mach-O load commands in file order.
+- `detect_format(data)` lee los primeros bytes y devuelve `"elf64"`, `"coff"`, `"pe"` o `"macho64"`.
+- `parse_header(data)` devuelve una sola forma de diccionario para los cuatro formatos.
+- `load_commands(data)` devuelve los comandos de carga Mach-O en el orden del archivo.
 
-Every later stage calls `parse_header` first. If the header is wrong, every section, symbol, and fixup after it is wrong too.
+Todas las etapas posteriores llaman primero a `parse_header`. Si la cabecera está mal, también lo estarán cada sección, símbolo y fixup que venga después.
 
-## Why it matters
+## Por qué importa
 
-A file extension does not identify a binary. A `.o` file from clang can be ELF or Mach-O. A `.obj` file is a COFF object and has no magic number at all. The inspector must decide from the bytes, and it must refuse a file it cannot read correctly. A tool that guesses and continues prints tables that look correct and are not.
+Una extensión de archivo no identifica a un binario. Un archivo `.o` de clang puede ser ELF o Mach-O. Un archivo `.obj` es un objeto COFF y no tiene número mágico alguno. El inspector debe decidir a partir de los bytes y debe rechazar un archivo que no pueda leer correctamente. Una herramienta que adivina y continúa imprime tablas que parecen correctas y no lo son.
 
-All four formats in this project are little-endian. The supplied `unpack(fmt, data, offset)` helper reads one record with `struct.unpack_from` and raises `FormatError` when the record runs past the end of the file. Use it for every read, so a truncated file always fails with a message that names the offset.
+Los cuatro formatos de este proyecto son little-endian. El ayudante provisto `unpack(fmt, data, offset)` lee un registro con `struct.unpack_from` y lanza `FormatError` cuando el registro se pasa del final del archivo. Úsalo en cada lectura, para que un archivo truncado siempre falle con un mensaje que nombre el desplazamiento.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-The first 32 bytes of the stripped arm64 build are:
+Los primeros 32 bytes de la compilación arm64 sin símbolos son:
 
 ```text
 cf fa ed fe 0c 00 00 01 00 00 00 00 02 00 00 00
 12 00 00 00 a8 05 00 00 85 00 20 00 00 00 00 00
 ```
 
-Read them as eight little-endian 32-bit fields (`<IiiIIIII`):
+Léelos como ocho campos little-endian de 32 bits (`<IiiIIIII`):
 
-| Field | Bytes | Value | Meaning |
+| Cabecera | Bytes | Valor | Significado |
 |---|---|---|---|
 | magic | `cf fa ed fe` | `0xfeedfacf` | Mach-O 64, little-endian |
-| cputype | `0c 00 00 01` | `0x0100000c` | arm64 (`CPU_TYPE_ARM` with the 64-bit flag) |
-| filetype | `02 00 00 00` | 2 | `MH_EXECUTE`, so kind is `"executable"` |
-| ncmds | `12 00 00 00` | 18 | 18 load commands follow |
-| sizeofcmds | `a8 05 00 00` | 1448 | they occupy bytes 32 to 1480 |
+| cputype | `0c 00 00 01` | `0x0100000c` | arm64 (`CPU_TYPE_ARM` con la bandera de 64 bits) |
+| filetype | `02 00 00 00` | 2 | `MH_EXECUTE`, así que el tipo es `"executable"` |
+| ncmds | `12 00 00 00` | 18 | 18 comandos de carga lo siguen |
+| sizeofcmds | `a8 05 00 00` | 1448 | ocupan los bytes 32 a 1480 |
 | flags | `85 00 20 00` | `0x00200085` | `MH_NOUNDEFS`, `MH_DYLDLINK`, `MH_TWOLEVEL`, `MH_PIE` |
 
-The load commands start at offset 32. Each starts with `cmd` and `cmdsize`. The first is `LC_SEGMENT_64` (`0x19`). The next starts at 32 plus its `cmdsize`. One of the 18 is `LC_MAIN` (`0x80000028`), whose `entryoff` is `0x5e8`. The `__TEXT` segment starts at virtual address `0x100000000`, so the entry point is `0x1000005e8`. That is the address of `_main` in the unstripped build.
+Los comandos de carga empiezan en el desplazamiento 32. Cada uno comienza con `cmd` y `cmdsize`. El primero es `LC_SEGMENT_64` (`0x19`). El siguiente empieza en 32 más su `cmdsize`. Uno de los 18 es `LC_MAIN` (`0x80000028`), cuyo `entryoff` es `0x5e8`. El segmento `__TEXT` empieza en la dirección virtual `0x100000000`, así que el punto de entrada es `0x1000005e8`. Esa es la dirección de `_main` en la compilación sin despojar.
 
-The other formats follow the same pattern:
+Los otros formatos siguen el mismo patrón:
 
-- ELF: `7f 45 4c 46`, then `EI_CLASS` 2 (64-bit) and `EI_DATA` 1 (little-endian). `e_type` 1 is relocatable. `e_machine` 62 (`0x3e`) is x86-64. The tally object has `e_shnum` 13 and `e_shstrndx` 1.
-- COFF object: no magic. Bytes `64 86` are machine `0x8664`, then `0a 00` is 10 sections. `SizeOfOptionalHeader` is 0, which is what makes it an object.
-- PE image: `MZ` at offset 0, `e_lfanew` at `0x3c` is `0x40`, and `PE\0\0` is at `0x40`. The optional header starts at `0x58` with magic `0x20b` (PE32+). `AddressOfEntryPoint` `0x1000` plus `ImageBase` `0x140000000` gives entry `0x140001000`.
+- ELF: `7f 45 4c 46`, luego `EI_CLASS` 2 (64 bits) y `EI_DATA` 1 (little-endian). `e_type` 1 es reubicable. `e_machine` 62 (`0x3e`) es x86-64. El objeto tally tiene `e_shnum` 13 y `e_shstrndx` 1.
+- Objeto COFF: sin número mágico. Los bytes `64 86` son la máquina `0x8664`; después `0a 00` son 10 secciones. `SizeOfOptionalHeader` es 0, que es lo que lo convierte en objeto.
+- Imagen PE: `MZ` en el desplazamiento 0, `e_lfanew` en `0x3c` es `0x40` y `PE\0\0` está en `0x40`. La cabecera opcional empieza en `0x58` con el número mágico `0x20b` (PE32+). `AddressOfEntryPoint` `0x1000` más `ImageBase` `0x140000000` da la entrada `0x140001000`.
 
 ```figure
 pj-binary-inspector-1
 ```
 
-Pick a format in the lab and change the fields. The lab computes the same decision that `detect_format` makes and shows which check fails first.
+Elige un formato en el laboratorio y cambia los campos. El laboratorio calcula la misma decisión que toma `detect_format` y muestra qué comprobación falla primero.
 
-## Implement the contract
+## Implementa el contrato
 
 `detect_format(data: bytes) -> str`
 
-- Fewer than 4 bytes: raise `FormatError`.
-- `\x7fELF`: require `EI_CLASS` 2 and `EI_DATA` 1, else raise `FormatError` that says "ELF64" or "little-endian". Return `"elf64"`.
-- `MZ`: read `e_lfanew` at `0x3c` and require `PE\0\0` there. Return `"pe"`.
-- `0xfeedfacf` read as a little-endian word: return `"macho64"`. Raise for `0xfeedface` ("32-bit") and for `ca fe ba be` ("universal").
-- Otherwise, if the first 20 bytes parse as a COFF file header with a machine in `COFF_MACHINES`, `SizeOfOptionalHeader` 0, and 1 to 96 sections, return `"coff"`.
-- Anything else: raise `FormatError("unknown format: ...")`.
+- Menos de 4 bytes: lanza `FormatError`.
+- `\x7fELF`: exige `EI_CLASS` 2 y `EI_DATA` 1; si no, lanza `FormatError` que diga "ELF64" o "little-endian". Devuelve `"elf64"`.
+- `MZ`: lee `e_lfanew` en `0x3c` y exige `PE\0\0` ahí. Devuelve `"pe"`.
+- `0xfeedfacf` leído como palabra little-endian: devuelve `"macho64"`. Lanza para `0xfeedface` ("32-bit") y para `ca fe ba be` ("universal").
+- Si no, y los primeros 20 bytes se analizan como cabecera de archivo COFF con una máquina en `COFF_MACHINES`, `SizeOfOptionalHeader` 0 y de 1 a 96 secciones, devuelve `"coff"`.
+- Cualquier otra cosa: lanza `FormatError("unknown format: ...")`.
 
-`parse_header(data: bytes) -> dict` returns:
+`parse_header(data: bytes) -> dict` devuelve:
 
 ```python
 {
@@ -77,40 +77,40 @@ Pick a format in the lab and change the fields. The lab computes the same decisi
 }
 ```
 
-Required `fields` keys, which later stages and the tests read:
+Claves obligatorias de `fields`, que leen las etapas posteriores y las pruebas:
 
-- ELF: `e_type`, `e_machine`, `e_flags`, `e_phoff`, `e_phnum`, `e_shoff`, `e_shnum`, `e_shstrndx`. Raise when a header table runs past the end of the file. Also raise when an entry size is not 64 (sections) or 56 (program headers), or when `e_shstrndx` is not below `e_shnum`. `entry` is `None` for a relocatable file.
-- COFF and PE: `machine`, `number_of_sections`, `time_date_stamp`, `pointer_to_symbol_table`, `number_of_symbols`, `size_of_optional_header`, `characteristics`, and `section_table` (the file offset of the first section entry).
-- PE adds `magic`, `entry_rva`, `image_base`, `section_alignment`, `file_alignment`, `size_of_image`, `size_of_headers`, `subsystem`, `dll_characteristics`, `dll_flags` (names from `DLL_CHARACTERISTICS`), and `data_directories`, a dictionary from the names in `PE_DIRECTORIES` to `{"rva", "size"}` for nonzero entries only. Refuse magic `0x10b` (PE32). `kind` is `"shared"` when characteristics bit `0x2000` (DLL) is set.
-- Mach-O: `cputype`, `filetype`, `ncmds`, `sizeofcmds`, `flags`, `flag_names`, and `load_commands` (the list of names).
+- ELF: `e_type`, `e_machine`, `e_flags`, `e_phoff`, `e_phnum`, `e_shoff`, `e_shnum`, `e_shstrndx`. Lanza cuando una tabla de cabeceras se pasa del final del archivo. También lanza cuando el tamaño de una entrada no es 64 (secciones) o 56 (cabeceras de programa), o cuando `e_shstrndx` no es menor que `e_shnum`. `entry` es `None` para un archivo reubicable.
+- COFF y PE: `machine`, `number_of_sections`, `time_date_stamp`, `pointer_to_symbol_table`, `number_of_symbols`, `size_of_optional_header`, `characteristics` y `section_table` (el desplazamiento en el archivo de la primera entrada de sección).
+- PE añade `magic`, `entry_rva`, `image_base`, `section_alignment`, `file_alignment`, `size_of_image`, `size_of_headers`, `subsystem`, `dll_characteristics`, `dll_flags` (nombres de `DLL_CHARACTERISTICS`) y `data_directories`, un diccionario de los nombres de `PE_DIRECTORIES` a `{"rva", "size"}` solo para entradas no nulas. Rechaza el número mágico `0x10b` (PE32). `kind` es `"shared"` cuando está activo el bit `0x2000` (DLL) de characteristics.
+- Mach-O: `cputype`, `filetype`, `ncmds`, `sizeofcmds`, `flags`, `flag_names` y `load_commands` (la lista de nombres).
 
-`load_commands(data: bytes) -> list[dict]` returns one `{"cmd", "name", "offset", "size"}` per command. Use `LOAD_COMMANDS` for names and `LC_0x...` for unknown values. Raise when `sizeofcmds` runs past the file, or when a `cmdsize` is below 8, not a multiple of 8, or runs past `sizeofcmds`.
+`load_commands(data: bytes) -> list[dict]` devuelve un `{"cmd", "name", "offset", "size"}` por comando. Usa `LOAD_COMMANDS` para los nombres y `LC_0x...` para los valores desconocidos. Lanza cuando `sizeofcmds` se pasa del archivo, o cuando un `cmdsize` es menor que 8, no es múltiplo de 8 o se pasa de `sizeofcmds`.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once, then grade:
+Desde la raíz del repositorio, inicializa una vez y después califica:
 
 ```bash
 python3 scripts/project_test.py binary-inspector --init learning-artifacts/binary-inspector
 python3 scripts/project_test.py binary-inspector --stage 1 --path learning-artifacts/binary-inspector --strict
 ```
 
-A fresh workspace fails with `not implemented yet: stage 1: implement parse_header`. The tests check all four formats, the 18 Mach-O load commands in `otool -l` order, the PE fields that `llvm-objdump -p` prints, five rejected variants, and the held-out program.
+Un espacio de trabajo nuevo falla con `not implemented yet: stage 1: implement parse_header`. Las pruebas comprueban los cuatro formatos, los 18 comandos de carga Mach-O en el orden de `otool -l`, los campos PE que imprime `llvm-objdump -p`, cinco variantes rechazadas y el programa reservado.
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-- Set the ELF `e_shoff` to a value near the end of the file. `parse_header` must raise before any section is read.
-- Set the first `cmdsize` of the Mach-O file to 0. Without the size check, the loop reads the same command forever.
-- Set `e_lfanew` past the end of the PE file. The `unpack` bounds check must name the offset.
-- Feed a C source file. The last COFF check must refuse it, because the machine field does not match.
+- Fija el `e_shoff` del ELF a un valor cerca del final del archivo. `parse_header` debe lanzar antes de leer cualquier sección.
+- Fija el primer `cmdsize` del archivo Mach-O a 0. Sin la comprobación de tamaño, el bucle lee el mismo comando para siempre.
+- Fija `e_lfanew` más allá del final del archivo PE. La comprobación de límites de `unpack` debe nombrar el desplazamiento.
+- Pásale un archivo fuente C. La última comprobación de COFF debe rechazarlo, porque el campo machine no coincide.
 
-## Extensions
+## Posibles ampliaciones
 
-- Add ELF32 and PE32 by reading the 32-bit field layouts. Keep the output shape the same.
-- Read one slice of a universal Mach-O: the fat header lists each architecture with an offset and a size.
-- Decode `LC_BUILD_VERSION` into a platform and minimum OS version.
+- Añade ELF32 y PE32 leyendo los diseños de campos de 32 bits. Mantén la misma forma de salida.
+- Lee una porción de un Mach-O universal: la cabecera fat lista cada arquitectura con un desplazamiento y un tamaño.
+- Decodifica `LC_BUILD_VERSION` en una plataforma y una versión mínima del sistema operativo.
 
-## References
+## Referencias
 
 - [System V gABI, ELF header](https://www.sco.com/developers/gabi/latest/ch4.eheader.html)
 - [Microsoft PE Format](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)

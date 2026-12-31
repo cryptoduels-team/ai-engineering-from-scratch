@@ -15,8 +15,14 @@ class OrchestrationContractTests(unittest.TestCase):
     def test_shipped_contract_is_ready(self):
         self.assertEqual(main.validate_text(self.text)["status"], "ready_for_dry_run")
 
+    def test_description_cannot_replace_missing_evidence(self):
+        body = self.text.split('---\n', 2)[-1].replace('aislado', 'compartido')
+        result = main.validate_text('---\ndescription: Revisor aislado.\n---\n' + body)
+        self.assertEqual(result['status'], 'blocked')
+        self.assertIn('missing review isolation: aislado', result['findings'])
+
     def test_dependency_section_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("## Tasks and Dependencies", "## Removed"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("## Tareas y dependencias", "## Removed"))["status"], "blocked")
 
     def test_partial_state_is_required(self):
         text = self.text.replace("partial", "incomplete").replace("Partial", "Incomplete")
@@ -24,11 +30,11 @@ class OrchestrationContractTests(unittest.TestCase):
         self.assertTrue(any("result states" in finding for finding in result["findings"]))
 
     def test_budget_and_tools_are_required(self):
-        text = self.text.replace("budget", "limit").replace("allowed tools", "capabilities")
+        text = self.text.replace("presupuesto", "límite").replace("herramientas permitidas", "capacidades")
         self.assertTrue(any("resource boundary" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_isolated_review_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("isolated", "shared"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("aislado", "compartido"))["status"], "blocked")
 
     def test_placeholder_blocks(self):
         self.assertEqual(main.validate_text(self.text + "\nTODO\n")["status"], "blocked")

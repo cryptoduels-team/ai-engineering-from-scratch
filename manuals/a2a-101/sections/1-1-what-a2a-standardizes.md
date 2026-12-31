@@ -1,6 +1,6 @@
 # Lo que estandariza A2A
 
-> A2A define un modelo de datos, un conjunto de operaciones y tres bindings para agentes que no pueden ver dentro de los demás, y deja todo lo que hay dentro de un agente a la implementación.
+> A2A define un modelo de datos, un conjunto de operaciones y tres bindings para agentes opacos entre sí, y deja su interior a la implementación.
 
 Tu planner necesita que se ejecuten las unit tests de `payments-api` en el commit `9f3c2e1`. El agente `test-runner` hace ese trabajo en el puerto 41241, en un container propiedad del equipo de plataforma. No puedes importarlo como una función. Solo puedes enviarle una petición y leer lo que devuelve.
 
@@ -18,23 +18,23 @@ La especificación tiene tres capas separadas {{spec §1.3}}.
 
 Un cliente primero lee el `AgentCard`, usualmente en `/.well-known/agent-card.json` {{spec §8.2}}, con un `GET` simple que no es ninguna de las once operaciones. La card de `test-runner` lista `/a2a/jsonrpc` y `/a2a/rest`, y [la figura](#fig-spec-layers) apila las capas detrás de cada ruta.
 
-Debajo de la línea discontinua, `test-runner` construye lo que el protocolo deja abierto: un router HTTP, un manejador de peticiones, un almacén de tareas y una difusión de eventos. El diagrama de §1.3 lista una operación Get Agent Card que §3.1 nunca define ([conflicto D25](#s-ref-sources)), y §1.4 nombra mal la ruta del proto ([conflicto D15](#s-ref-sources)).
+Debajo de la línea discontinua, `test-runner` construye lo que el protocolo deja abierto. Son un router HTTP, un manejador de peticiones, un almacén de tareas y una difusión de eventos. El diagrama de §1.3 lista una operación Get Agent Card que §3.1 nunca define ([conflicto D25](#s-ref-sources)). Además, §1.4 nombra mal la ruta del proto ([conflicto D15](#s-ref-sources)).
 
 ```figure
 id: fig-spec-layers
 kind: layers
 title: el stack de A2A para test-runner
-claim: A2A define la card, los bindings, las operaciones y los objetos, mientras que las partes del servidor y la lógica del agente de test-runner, debajo de la línea discontinua, pertenecen a su dueño.
-caption: Lee de arriba abajo desde el planner. Encima de la línea discontinua están las tres capas de spec §1.3 con las rutas reales de test-runner tomadas de las agent cards capturadas. Debajo están las partes propias del kit, y las cajas discontinuas marcan lo que añade un agente de producción.
+claim: A2A define la card, los bindings, las operaciones y los objetos, mientras el servidor y la lógica de test-runner son de su dueño.
+caption: Lee de arriba abajo desde el planner. Encima de la línea discontinua están las tres capas de spec §1.3, con las rutas reales de test-runner. Esas rutas salen de las agent cards capturadas. Debajo están las partes propias del kit, y las cajas discontinuas marcan lo que añade un agente de producción.
 ```
 
 ## Las reglas centrales
 
-**Un agente es opaco:** los agentes trabajan juntos sin compartir su razonamiento interno, sus planes ni su código de herramientas {{spec §1.2}}, así que un cliente solo ve lo que devuelve.
+**Un agente es opaco:** los agentes trabajan juntos sin compartir su razonamiento interno, sus planes ni su código de herramientas {{spec §1.2}}. Un cliente solo ve lo que el agente devuelve.
 
 **El servidor escoge la respuesta:** un mensaje recibe como respuesta un `Task` nuevo o un `Message` directo {{spec §3.1.1}}. La respuesta directa conviene a un intercambio simple, y [SendMessage](#s-send-message) muestra ambas.
 
-**El servidor es dueño de la tarea:** un cliente no puede suministrar el `taskId` de una tarea nueva {{spec §3.4.2}}, y el cliente solo genera el `messageId` {{proto Message}}.
+**El servidor es dueño de la tarea:** un cliente no puede suministrar el `taskId` de una tarea nueva {{spec §3.4.2}}. El cliente solo genera el `messageId` {{proto Message}}.
 
 **Una tarea está en uno de nueve estados:** `status.state` guarda un valor de `TaskState` {{proto TaskState}}, cuatro terminales y dos interrumpidos. [Task, TaskStatus y TaskState](#s-task-and-task-state) lista los nueve.
 
@@ -47,11 +47,11 @@ source: spec §3.1.1
 Una tarea en un estado terminal no acepta más mensajes. Los estados terminales son `TASK_STATE_COMPLETED`, `TASK_STATE_FAILED`, `TASK_STATE_CANCELED` y `TASK_STATE_REJECTED`.
 ```
 
-**Los artifacts llevan los resultados:** un mensaje no debería llevar la salida de una tarea {{spec §3.7}}, así que el planner lee el número de pruebas de `summary.json`.
+**Los artifacts llevan los resultados:** un mensaje no debería llevar la salida de una tarea {{spec §3.7}}. Por eso el planner lee el número de pruebas de `summary.json`.
 
 **Los eventos llegan en orden:** cada implementación debe entregar los eventos en el orden en que los creó {{spec §3.5.2}}. Un cliente que se reconecta confirma el estado con `GetTask` {{spec §3.7}}.
 
-**Las credenciales viajan en headers HTTP:** el cliente pone las credenciales en los headers o en los metadata del transporte en cada petición A2A {{spec §7.3}}. Así el planner envía `Authorization: Bearer` a `deployer` con cada petición.
+**Las credenciales viajan en headers HTTP:** el cliente pone las credenciales en los headers o en los metadata del transporte. Lo hace en cada petición A2A {{spec §7.3}}. Así el planner envía `Authorization: Bearer` a `deployer` con cada petición.
 
 ## El límite con MCP
 
@@ -86,7 +86,7 @@ La especificación también se contradice en diez lugares que cambian tu código
 ```takeaways
 - Construye tu cliente contra las operaciones y los objetos, y mantén cada binding en un módulo.
 - Trata todo lo que está detrás del endpoint de un agente remoto como privado.
-- Genera un `messageId` nuevo para cada mensaje, lee los resultados de los artifacts y envía las credenciales en headers HTTP.
+- Genera un `messageId` nuevo para cada mensaje y lee los resultados de los artifacts. Después envía las credenciales en headers HTTP.
 ```
 
 Sources: spec §1, §1.2, §1.3, §1.4, §3.1.1, §3.3.1, §3.3.2, §3.4.1, §3.4.2, §3.5.2, §3.7, §4.3.3, §7, §7.3, §8.2, §13.1 (research/sources/specification.md); proto A2AService, Message, TaskState (research/sources/a2a.proto); docs a2a-and-mcp, announcing-1.0, agent-discovery (research/sources/docs.md); capture/a2a_ref.py, capture/planner.py; capture/out/01-agent-cards.http, 03-blocking-task.http, 10-cancel.http, 19-planner.http

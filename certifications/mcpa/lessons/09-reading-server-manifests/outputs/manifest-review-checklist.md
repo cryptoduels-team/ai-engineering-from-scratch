@@ -1,62 +1,66 @@
-# Manifest Review Checklist
+---
+description: Una referencia de una página para revisar un servidor MCP desconocido antes de añadirlo, alineada a MCP 2026-07-28. Lee los tres documentos antes de la primera llamada real: el resultado de server/discover, el resultado de tools/list y, si el servidor está publicado, su server.json del registro.
+---
 
-A one-page reference for reviewing an unfamiliar MCP server before adding it, aligned to MCP 2026-07-28. Read all three documents before the first real call: the server/discover result, the tools/list result, and, if the server is published, its registry server.json.
+# Lista de comprobación para revisar manifiestos
+
+Una referencia de una página para revisar un servidor MCP desconocido antes de añadirlo, alineada a MCP 2026-07-28. Lee los tres documentos antes de la primera llamada real: el resultado de server/discover, el resultado de tools/list y, si el servidor está publicado, su server.json del registro.
 
 ## 1. server/discover
 
-- `capabilities`: note which of tools, resources, prompts, completions, logging, and extensions are present. An unfamiliar extension key is worth looking up before trusting what it changes.
-- `resources: {subscribe: true}` means individual resource updates are available; `listChanged: true` on any primitive means the server will notify a listening client when that list changes.
-- `instructions`: should describe the server (what it does, when to prefer one tool over another). Treat commands aimed at the model itself as a red flag (see section 5).
-- `ttlMs` and `cacheScope` must both be present on a complete result. Missing either fails the caching contract.
+- `capabilities`: anota cuáles de tools, resources, prompts, completions, logging y extensions están presentes. Vale la pena consultar una clave de extensión desconocida antes de confiar en lo que cambia.
+- `resources: {subscribe: true}` significa que hay actualizaciones de recursos individuales disponibles; `listChanged: true` en cualquier primitiva significa que el servidor notificará a un cliente a la escucha cuando esa lista cambie.
+- `instructions`: debería describir el servidor (qué hace, cuándo preferir una herramienta sobre otra). Trata como señal de alarma los comandos dirigidos al propio modelo (ver sección 5).
+- `ttlMs` y `cacheScope` deben estar ambos presentes en un resultado completo. Si falta cualquiera de los dos, se incumple el contrato de caché.
 
-## 2. tools/list, one tool at a time
+## 2. tools/list, una herramienta cada vez
 
-- `name`, `description`, `inputSchema` are required; `inputSchema` is never null.
-- Read `annotations` against the defaults, not around them:
+- `name`, `description`, `inputSchema` son obligatorios; `inputSchema` nunca es null.
+- Lee `annotations` frente a los valores por defecto, no en torno a ellos:
 
-| Annotation | Default when omitted | Meaningful when |
+| Anotación | Valor por defecto si se omite | Tiene sentido cuando |
 |---|---|---|
-| `readOnlyHint` | `false` | always |
-| `destructiveHint` | `true` | `readOnlyHint` is `false` |
-| `idempotentHint` | `false` | `readOnlyHint` is `false` |
-| `openWorldHint` | `true` | always |
+| `readOnlyHint` | `false` | siempre |
+| `destructiveHint` | `true` | `readOnlyHint` es `false` |
+| `idempotentHint` | `false` | `readOnlyHint` es `false` |
+| `openWorldHint` | `true` | siempre |
 
-A tool with no `annotations` block at all is, by these defaults, not read-only and is destructive. Treat it that way until an explicit `readOnlyHint: true` or `destructiveHint: false` says otherwise. All of this is a hint: never trust annotations from a server you do not otherwise trust.
+Una herramienta sin bloque `annotations` alguno es, según estos valores por defecto, no solo lectura y destructiva. Trátala así hasta que un `readOnlyHint: true` o un `destructiveHint: false` explícito diga lo contrario. Todo esto es una indicación: nunca confíes en anotaciones de un servidor en el que no confías por otra vía.
 
-- `icons`: only `https:` or `data:` URIs, same origin as the server; treat SVG as executable content, not decoration.
-- `outputSchema` and `structuredContent`: if an output schema is declared, the server must conform to it, and it should still return a text mirror for backward compatibility.
+- `icons`: solo URIs `https:` o `data:`, del mismo origen que el servidor; trata SVG como contenido ejecutable, no como decoración.
+- `outputSchema` y `structuredContent`: si se declara un esquema de salida, el servidor debe cumplirlo, y además debería devolver un espejo en texto por compatibilidad hacia atrás.
 
-## 3. x-mcp-header, per property
+## 3. x-mcp-header, propiedad por propiedad
 
-- Value must be a non-empty, valid HTTP field-name token: no spaces, no control characters.
-- Must be case-insensitively unique among every `x-mcp-header` value in that tool's schema.
-- Only on primitive properties (string, integer, boolean); never on `number`.
-- A client on Streamable HTTP must drop the whole tool from `tools/list` if any of the above fails, not silently ignore the annotation.
-- Never on a parameter that reads like a password, API key, token, or credential: header values are visible to every network intermediary, not just the server.
+- El valor debe ser un token de nombre de campo HTTP válido y no vacío: sin espacios ni caracteres de control.
+- Debe ser único, sin distinguir mayúsculas y minúsculas, entre todos los valores `x-mcp-header` del esquema de esa herramienta.
+- Solo en propiedades primitivas (string, integer, boolean); nunca en `number`.
+- Un cliente en Streamable HTTP debe descartar la herramienta completa de `tools/list` si falla cualquiera de los puntos anteriores, en lugar de ignorar la anotación en silencio.
+- Nunca en un parámetro que suene a contraseña, clave de API, token o credencial: los valores de cabecera son visibles para todo intermediario de red, no solo para el servidor.
 
-## 4. cacheScope, read against the text it caches
+## 4. cacheScope, leído frente al texto que se almacena
 
-- `public`: the same result may be served to a different caller's cache lookup. `private`: it may not cross an authorization boundary.
-- `cacheScope` is never an access control by itself.
-- Red flag: tool descriptions or instructions that read as user-specific ("your account," "your balance," "the current user") paired with `cacheScope: "public"`.
+- `public`: el mismo resultado puede servirse a la consulta de caché de otro llamador. `private`: no puede cruzar una frontera de autorización.
+- `cacheScope` nunca es un control de acceso por sí mismo.
+- Señal de alarma: descripciones de herramientas o instrucciones que suenan específicas de un usuario ("tu cuenta", "tu saldo", "el usuario actual") junto a `cacheScope: "public"`.
 
-## 5. instructions, read as untrusted text
+## 5. instructions, leído como texto no confiable
 
-- Legitimate: describes the server, its units, or when to prefer one tool over another.
-- Red flag: imperative language addressed to the model, such as telling it to ignore prior guidance, always call one tool first, or withhold something from the user. Treat it as a prompt-injection attempt, not guidance.
-- `instructions` and `serverInfo` are both self-reported and unverified by the protocol; neither should drive a security decision.
+- Legítimo: describe el servidor, sus unidades o cuándo preferir una herramienta sobre otra.
+- Señal de alarma: lenguaje imperativo dirigido al modelo, como decirle que ignore orientaciones previas, que llame siempre primero a una herramienta o que oculte algo al usuario. Trátalo como un intento de inyección de prompt, no como orientación.
+- `instructions` y `serverInfo` son ambos autodeclarados y no verificados por el protocolo; ninguno debería guiar una decisión de seguridad.
 
-## 6. Registry server.json
+## 6. server.json del registro
 
-- `name` must be a reverse-DNS namespace, `io.github.user/server` or `com.example/server`. A name with no `/` has no verified owner behind it.
-- `io.github.*` names are GitHub-verified; other namespaces are DNS- or HTTP-challenge-verified against a domain.
-- `packages` (npm, PyPI, NuGet, Cargo, OCI, MCPB) and `remotes` (streamable-http, sse) describe how to run the server; each package type has its own ownership proof, such as `mcpName` in `package.json`.
-- The registry does not scan server code for vulnerabilities; it delegates that to the underlying package registries and to downstream aggregators. Namespace verification is what the registry itself guarantees.
+- `name` debe ser un espacio de nombres de DNS inverso, `io.github.user/server` o `com.example/server`. Un nombre sin `/` no tiene un responsable verificado detrás.
+- Los nombres `io.github.*` están verificados por GitHub; los demás espacios de nombres se verifican por DNS o por desafío HTTP contra un dominio.
+- `packages` (npm, PyPI, NuGet, Cargo, OCI, MCPB) y `remotes` (streamable-http, sse) describen cómo ejecutar el servidor; cada tipo de paquete tiene su propia prueba de propiedad, como `mcpName` en `package.json`.
+- El registro no escanea el código del servidor en busca de vulnerabilidades; delega eso en los registros de paquetes subyacentes y en los agregadores posteriores. Lo que el propio registro garantiza es la verificación del espacio de nombres.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- Omitted annotations are not neutral: the defaults make a bare tool destructive.
-- `x-mcp-header` constraints are enforced by the client (drop the tool), not by the server.
-- `cacheScope` controls sharing, not access.
+- Las anotaciones omitidas no son neutras: los valores por defecto convierten a una herramienta desnuda en destructiva.
+- Las restricciones de `x-mcp-header` las aplica el cliente (descarta la herramienta), no el servidor.
+- `cacheScope` controla la compartición, no el acceso.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 6, 10, and 15.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 6, 10 y 15.

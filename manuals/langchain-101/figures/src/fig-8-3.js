@@ -16,8 +16,8 @@ const programs = [
 
 module.exports = figure('fig-8-3', {
   height: 380,
-  title: 'Tiempo más allá del modelo en una run de tres calls de Qwen3 4B',
-  desc: `Un gráfico de puntos de los milisegundos fuera del modelo en cada run en el Mac, ${v.a_plain_openai.n} runs por programa, contra Qwen3 4B en Ollama vía un proxy que temporizó cada model call. Medianas: loop plain de openai ${v.a_plain_openai.framework_ms_median} ms, loop bind_tools de ChatOpenAI ${v.b_bind_tools_loop.framework_ms_median} ms, create_agent ${v.c_create_agent.framework_ms_median} ms, create_agent con InMemorySaver ${v.d_create_agent_saver.framework_ms_median} ms, StateGraph hecho a mano ${v.e_stategraph.framework_ms_median} ms.`,
+  title: 'Tiempo más allá del modelo en una ejecución de tres llamadas de Qwen3 4B',
+  desc: `Un gráfico de puntos de los milisegundos fuera del modelo en cada ejecución en el Mac, ${v.a_plain_openai.n} ejecuciones por programa, contra Qwen3 4B en Ollama vía un proxy que temporizó cada llamada al modelo. Medianas: bucle plano de openai ${v.a_plain_openai.framework_ms_median} ms, bucle bind_tools de ChatOpenAI ${v.b_bind_tools_loop.framework_ms_median} ms, create_agent ${v.c_create_agent.framework_ms_median} ms, create_agent con InMemorySaver ${v.d_create_agent_saver.framework_ms_median} ms, StateGraph hecho a mano ${v.e_stategraph.framework_ms_median} ms.`,
 }, f => {
   const c = chart(f, { x: 70, y: 40, w: 540, h: 250, xDomain: [0, 5], yDomain: [0, 80], yTicks: [0, 20, 40, 60, 80], yLabel: 'milisegundos fuera del modelo' });
   programs.forEach(([key, label, hue], i) => {
@@ -29,6 +29,6 @@ module.exports = figure('fig-8-3', {
     f.text(cx, c.py(med) - 8, `${med} ms`, { size: 11, hue: 'ink', anchor: 'middle', knock: true, weight: 700 });
     label.forEach((line, k) => f.text(cx, 308 + k * 14, line, { size: 11, anchor: 'middle', hue: 'ink-soft' }));
   });
-  f.text(70, 356, `Cada punto es una run de tres model calls y dos tool calls, ${v.a_plain_openai.n} por programa.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(70, 356, `Cada punto es una ejecución de tres llamadas al modelo y dos a herramienta, ${v.a_plain_openai.n} por programa.`, { size: 11, serif: true, hue: 'ink-soft' });
   f.text(70, 372, 'La línea negra es la mediana. Las rondas de warm-up quedan fuera.', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -1,6 +1,6 @@
 # agentgateway con Substrate
 
-> agentgateway puede ser el dataplane de Substrate, el de la distribución de kagent, o un gateway detrás de una regla de egress, y solo el tercero elige modelos y herramientas.
+> agentgateway puede ser el dataplane de Substrate, el de kagent, o un gateway tras una regla de egress, y solo el tercero elige modelos y herramientas.
 
 Un compañero te dice que todo el tráfico de agentes pasa por agentgateway, así que puedes limitar qué modelos llama un agente. La primera mitad es cierta en algunos clusters. La segunda mitad depende de dónde está agentgateway en la ruta. Puede estar en tres lugares, y cada lugar decide cosas diferentes.
 
@@ -43,7 +43,7 @@ El nivel de log es una variable en el Deployment de egress, y el instalador lo f
 kubectl -n ate-system set env deploy/atenet-egress RUST_LOG=info
 ```
 
-**Medimos** 100 peticiones desde un actor en cada nivel, en un segundo guest de servidor x86 (16 vCPU, 23 GB), en un run. Cada petición tenía un header personalizado y un header `Authorization` con valores de prueba. En `debug` el gateway escribió 4,380 líneas y 1,590,006 bytes, y 200 líneas llevaban el valor del header personalizado. En `info` escribió 100 líneas y 46,300 bytes, y ninguna línea llevaba un valor de header. En `warn` no escribió nada. Las 300 peticiones devolvieron 200.
+**Medimos** 100 peticiones desde un actor en cada nivel, en un segundo guest de servidor x86 (16 vCPU, 23 GB), en una ejecución. Cada petición tenía un header personalizado y un header `Authorization` con valores de prueba. En `debug` el gateway escribió 4,380 líneas y 1,590,006 bytes, y 200 líneas llevaban el valor del header personalizado. En `info` escribió 100 líneas y 46,300 bytes, y ninguna línea llevaba un valor de header. En `warn` no escribió nada. Las 300 peticiones devolvieron 200.
 
 El cambio no dura. Después de la siguiente corrida de `ate-setup deploy ate-system`, el Deployment tuvo `RUST_LOG=debug` de nuevo. Fíjalo después de cada corrida del instalador, o en la herramienta que aplica tus manifests.
 
@@ -53,9 +53,11 @@ kagent instala su propia distribución de Substrate, como muestra [kagent 1.0 en
 
 Un costo de este dataplane es específico de las credenciales. El gateway, agentgateway v1.7.0, guarda cada credencial obtenida por 300 segundos. Así que un Secret rotado puede tardar hasta 5 minutos en llegar a las peticiones {{agentgateway}}. Con Envoy y el provider incluido, la siguiente petición recibe el nuevo valor.
 
-**Medimos** esto en el lugar A, en un segundo guest de servidor x86 (16 vCPU, 23 GB), con tres cambios de un Secret en cada dataplane. En agentgateway el upstream vio el nuevo valor después de 280.5, 200.9, y 100.6 s. En Envoy tomó 1.0, 1.0, y 1.6 s. Ninguna petición falló en ninguno de los dos. El código es el mismo en el lugar B, así que planea esos mismos 5 minutos allí. [Inyección de credenciales](#s-credential-injection) tiene el run.
+**Medimos** esto en el lugar A, en un segundo guest de servidor x86 (16 vCPU, 23 GB). Tres cambios de un Secret en cada dataplane. En agentgateway el upstream vio el nuevo valor después de 280.5, 200.9, y 100.6 s. En Envoy tomó 1.0, 1.0, y 1.6 s.
 
-Vimos los mismos dos costos que en el lugar A. El gateway de egress corría con `RUST_LOG=debug`, y 3,376 de sus 4,199 líneas de log en 3 minutos eran líneas debug. La llave privada de la CA estaba montada en su contenedor.
+Ninguna petición falló en ninguno de los dos. El código es el mismo en el lugar B, así que planea esos mismos 5 minutos allí. [Inyección de credenciales](#s-credential-injection) tiene la ejecución.
+
+Vimos los mismos dos costos que en el lugar A. El gateway de egress corría con `RUST_LOG=debug`. 3,376 de sus 4,199 líneas de log en 3 minutos eran debug. La llave privada de la CA estaba montada en su contenedor.
 
 También vimos la misma autenticación de ingress. Un pod simple sin certificado no podía llegar a un actor.
 
@@ -75,7 +77,7 @@ https://atenet-router.ate-system.svc:8444/ code=000 curl_exit=56 OpenSSL SSL_rea
 
 Los puertos 80 y 8081 rechazaron la conexión. Los puertos 443 y 8444 pidieron un certificado de cliente. El actor Session se quedó en `ACTOR_STATE_SUSPENDED` a través de la sonda.
 
-kagent mismo no tiene configuración de agentgateway. kagent escribe una política de egress para cada actor en la API de Substrate, y el dataplane aplica esa política. Así que el lugar B le da a kagent la misma política que el lugar A te da a ti, y no más.
+kagent mismo no tiene configuración de agentgateway. kagent escribe una política de egress para cada actor en la API de Substrate. El dataplane aplica esa política. Así que el lugar B le da a kagent la misma política que el lugar A te da a ti, y no más.
 
 ## Lugar C: un gateway que llaman los actores
 
@@ -189,9 +191,9 @@ Un segundo cluster ejecutó pruebas de nodo en el mismo guest al mismo tiempo, a
 
 Tres límites del gateway de egress aplican a este diseño, y una sección prueba cada uno:
 
-- El gateway reemplaza un header solo cuando la petición ya tiene ese header. Una petición sin header `authorization` pasó sin cambio. [Inyección de credenciales](#s-credential-injection) tiene ese run.
-- Un upgrade de WebSocket devolvió 403, así que el gateway detrás de egress debe usar peticiones HTTP simples o respuestas HTTP en streaming. [EgressPolicy y default deny](#s-egresspolicy-and-default-deny) tiene ese run.
-- Una regla removida no cierra una respuesta que está en streaming ni una conexión pass-through. Una conexión HTTP reusada se rechaza en su siguiente petición. [La elección de dataplane](#s-the-dataplane-choice) tiene esos runs.
+- El gateway reemplaza un header solo cuando la petición ya tiene ese header. Una petición sin header `authorization` pasó sin cambio. [Inyección de credenciales](#s-credential-injection) tiene esa ejecución.
+- Un upgrade de WebSocket devolvió 403, así que el gateway detrás de egress debe usar peticiones HTTP simples o respuestas HTTP en streaming. [EgressPolicy y default deny](#s-egresspolicy-and-default-deny) tiene esa ejecución.
+- Una regla removida no cierra una respuesta que está en streaming ni una conexión pass-through. Una conexión HTTP reusada se rechaza en su siguiente petición. [La elección de dataplane](#s-the-dataplane-choice) tiene esas ejecuciones.
 
 ```takeaways
 - Encuentra el lugar de agentgateway en tu cluster antes de prometer una política.

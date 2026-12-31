@@ -16,11 +16,11 @@ related: [prompting-structured-output/cot-when-it-hurts, prompting-structured-ou
 updated: 2026-11-03
 ---
 
-Un asistente de matemáticas samplea cinco paths de razonamiento por pregunta y toma un voto de mayoría. La precisión no se movió comparada con un path solo, y la factura es cinco veces más alta. El equipo fijó la temperatura en cero para reproducibilidad. ¿Qué pasó, y qué revisas además antes de mantener el voto?
+Un asistente de matemáticas muestrea cinco paths de razonamiento por pregunta y toma un voto de mayoría. La precisión no se movió comparada con un path solo, y la factura es cinco veces más alta. El equipo fijó la temperatura en cero para reproducibilidad. ¿Qué pasó, y qué revisas además antes de mantener el voto?
 
 ## Respuesta corta
 
-A temperatura cero los samples deberían ser idénticos, y solo un serving stack no-determinista los hace diferir un poco, así que los cinco paths son cerca de un path counteado cinco veces y el voto cambia casi nada. La lección samplea a 0.7 para que los paths difieran lo suficiente para que sus errores se cancelen. Luego revisa que la respuesta final salga en un formato fijo, porque sin una línea como "The answer is" seguida del número los votos no se pueden comparar, y revisa que la precisión del path solo se sitúe en el rango donde un voto ayuda, cerca de 60 a 85 por ciento.
+A temperatura cero los samples deberían ser idénticos, y solo un serving stack no-determinista los hace diferir un poco, así que los cinco paths son cerca de un path counteado cinco veces y el voto cambia casi nada. La lección muestrea a 0.7 para que los paths difieran lo suficiente para que sus errores se cancelen. Luego revisa que la respuesta final salga en un formato fijo, porque sin una línea como "The answer is" seguida del número los votos no se pueden comparar, y revisa que la precisión del path solo se sitúe en el rango donde un voto ayuda, cerca de 60 a 85 por ciento.
 
 ## Respuesta completa
 
@@ -30,7 +30,7 @@ Self-consistency funciona porque una cadena simple puede contener un error de ra
 
 ### Dónde está el lift
 
-En los experimentos originales sobre un modelo de 540B, el voto movió el score de matemáticas de nivel escolar de 56.5 por ciento para una cadena a 74.4 por ciento con 40 samples. Sobre un modelo que ya puntúa 97 por ciento, el voto añade cerca de un punto. La técnica paga más cuando la precisión de cadena simple está entre 60 y 85 por ciento: los errores son frecuentes pero no sistemáticos.
+En los experimentos originales sobre un modelo de 540B, el voto movió la puntuación de matemáticas de nivel escolar de 56.5 por ciento para una cadena a 74.4 por ciento con 40 samples. Sobre un modelo que ya puntúa 97 por ciento, el voto añade cerca de un punto. La técnica paga más cuando la precisión de cadena simple está entre 60 y 85 por ciento: los errores son frecuentes pero no sistemáticos.
 
 ### Cuántos samples
 

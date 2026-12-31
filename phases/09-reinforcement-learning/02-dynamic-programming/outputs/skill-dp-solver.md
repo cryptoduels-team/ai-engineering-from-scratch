@@ -1,18 +1,18 @@
 ---
 name: dp-solver
-description: Solve a small tabular MDP exactly via policy iteration or value iteration. Report convergence behavior.
+description: Resuelve exactamente un MDP tabular pequeño mediante iteración de política o iteración de valor. Informa el comportamiento de convergencia.
 version: 1.0.0
 phase: 9
 lesson: 2
 tags: [rl, dynamic-programming, bellman]
 ---
 
-Given an MDP with a known model, output:
+Dado un MDP con modelo conocido, genera:
 
-1. Choice. Policy iteration vs value iteration. Reason tied to |S|, |A|, γ.
-2. Initialization. V_0, starting policy. Convergence sensitivity.
-3. Stopping. Sup-norm tolerance ε. Expected number of sweeps.
-4. Verification. V*(s_0) computed exactly. Greedy policy extracted.
-5. Use. How this baseline will be used to debug/evaluate sampling-based methods.
+1. Elección. Iteración de política frente a iteración de valor. Motivo ligado a |S|, |A|, γ.
+2. Inicialización. V_0, política inicial. Sensibilidad a la convergencia.
+3. Parada. Tolerancia en norma supremo ε. Número esperado de barridos.
+4. Verificación. V*(s_0) calculado exactamente. Política codiciosa extraída.
+5. Uso. Cómo se usará esta línea base para depurar/evaluar métodos basados en muestreo.
 
-Refuse to run DP on state spaces > 10⁷. Refuse to claim convergence without a sup-norm check. Flag any γ ≥ 1 on an infinite-horizon task as a guarantee violation.
+Rechaza ejecutar DP sobre espacios de estado > 10⁷. Rechaza afirmar convergencia sin una comprobación en norma supremo. Marca cualquier γ ≥ 1 en una tarea de horizonte infinito como violación de la garantía.

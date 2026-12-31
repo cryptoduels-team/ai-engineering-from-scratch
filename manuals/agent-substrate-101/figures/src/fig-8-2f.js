@@ -31,9 +31,9 @@ module.exports = figure('fig-8-2f', {
   desc: `Cinco filas, una por cada estado del actor en el momento de un kubectl drain. Los dos actores que estaban RUNNING fallaron cada request tras el drain hasta un revert que mandamos, ${drain.cases[0].failed_after_drain} de ${drain.cases[0].requests_after_drain} y ${drain.cases[4].failed_after_drain} de ${drain.cases[4].requests_after_drain} requests. Los tres actores suspendidos regresaron 200 en su primera request tras el drain sin ningún comando, en el otro node.`,
 }, f => {
   f.rect(20, 14, 4, 10, { fill: color('green-ink'), stroke: 'none' });
-  f.text(30, 23, 'una request, 200', { size: 11, hue: 'ink-soft' });
+  f.text(30, 23, 'una petición, 200', { size: 11, hue: 'ink-soft' });
   f.rect(150, 14, 4, 10, { fill: color('rose-ink'), stroke: 'none' });
-  f.text(160, 23, 'una request, falló', { size: 11, hue: 'ink-soft' });
+  f.text(160, 23, 'una petición, falló', { size: 11, hue: 'ink-soft' });
   f.rule(298, 12, 298, 26, { hue: 'ink', dash: 'dashed' });
   f.text(306, 23, 'el revert que mandamos', { size: 11, hue: 'ink-soft' });
   f.rect(470, 14, 12, 10, { hue: 'grey', stroke: 'none' });

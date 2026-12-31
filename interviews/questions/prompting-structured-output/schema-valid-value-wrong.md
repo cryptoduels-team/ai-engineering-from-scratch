@@ -16,19 +16,19 @@ related: [prompting-structured-output/json-mode-is-not-a-schema, prompting-struc
 updated: 2026-11-03
 ---
 
-Un pipeline de extracción con enforcement estricto de schema ha reportado cero errores de validación durante un mes. Una revisión de finanzas encuentra que una porción de los totales de factura extraídos no matchean los documentos fuente, y que un campo de estado a menudo sostiene un valor que es permitido por el enum y equivocado para el documento. Los ingenieros dicen que el schema garantiza la corrección. ¿Qué les dices, y qué construyes?
+Un pipeline de extracción con enforcement estricto de esquema ha reportado cero errores de validación durante un mes. Una revisión de finanzas encuentra que una porción de los totales de factura extraídos no coinciden con los documentos originales, y que un campo de estado a menudo sostiene un valor que es permitido por el enum y equivocado para el documento. Los ingenieros dicen que el esquema garantiza la corrección. ¿Qué les dices, y qué construyes?
 
 ## Respuesta corta
 
-El enforcement de schema garantiza la shape, no la verdad. Un total con el tipo correcto y el número equivocado pasa cada verificación de formato, y un miembro del enum puede ser permitido y aún ser el equivocado. Construye un eval semántico: un set etiquetado de documentos con registros gold, exact match y precisión por campo, más una señal de confianza de extracción repetida o probabilidades de tokens que envíe los campos de baja confianza a revisión humana.
+El enforcement de esquema garantiza la shape, no la verdad. Un total con el tipo correcto y el número equivocado pasa cada verificación de formato, y un miembro del enum puede ser permitido y aún ser el equivocado. Construye un eval semántico: un set etiquetado de documentos con registros gold, exact match y precisión por campo, más una señal de confianza de extracción repetida o probabilidades de tokens que envíe los campos de baja confianza a revisión humana.
 
 ## Respuesta completa
 
-### Las fallas que un schema no puede ver
+### Las fallas que un esquema no puede ver
 
 La lección de salidas estructuradas las lista incluso con el enforcement encendido:
 
-| Falla | Ejemplo | Por qué el schema la pasa |
+| Falla | Ejemplo | Por qué el esquema la pasa |
 |---|---|---|
 | Valor inventado | el texto dice un monto y el registro sostiene otro | tipo correcto, contenido equivocado |
 | Confusión de enum | el modelo escoge un miembro permitido que no calza con el documento | el miembro está en el set |
@@ -43,7 +43,7 @@ La lección de decoding restringido añade dos causas que empeoran los valores: 
 2. **Métricas por campo.** Exact match sobre el registro, precisión por campo, y type compliance como una fila de sanity que debería sentarse cerca de 100 por ciento.
 3. **Una confianza por campo.** Corre la extracción tres veces y mide la acordación, o lee las probabilidades de tokens, y marca los campos que discrepan.
 4. **Una cola de revisión.** Los registros de baja confianza van a un humano antes de llegar a contabilidad.
-5. **Reparaciones del schema.** Pon un campo de razonamiento antes del estado, da a los miembros del enum descripciones que hagan explícito su significado, y añade un null o un miembro "other" si la fuente tiene casos que ningún miembro calza.
+5. **Reparaciones del esquema.** Pon un campo de razonamiento antes del estado, da a los miembros del enum descripciones que hagan explícito su significado, y añade un null o un miembro "other" si la fuente tiene casos que ningún miembro calza.
 
 ### Por qué el tamaño no lo arregla
 
@@ -51,7 +51,7 @@ La lección de salida estructurada nota que el enforcement de gramática deja a 
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Qué falla nunca puede ver un schema? Esperado: un valor con el tipo correcto y el contenido equivocado, como un total copiado de la línea equivocada.
+- **Nivel 3:** ¿Qué falla nunca puede ver un esquema? Esperado: un valor con el tipo correcto y el contenido equivocado, como un total copiado de la línea equivocada.
 - **Nivel 3:** ¿Cómo consigues una confianza por campo sin un modelo nuevo? Esperado: corre la extracción tres veces y mide la acordación, o lee las probabilidades de tokens, y marca los campos que discrepan para revisión.
 - **Nivel 4:** El enum de estado tiene un miembro que el modelo sigue escogiendo mal. ¿Cuáles son las arreglos candidatos? Esperado: describe los miembros para que su significado sea explícito, pon un campo de razonamiento antes del estado, y revisa si la fuente tiene casos que ningún miembro calza, lo que llama por un null o un miembro "other".
 - **Nivel 4:** ¿Cómo se ve el reporte final del eval? Esperado: schema compliance cerca de 100 por ciento como fila de sanity, luego exact match y precisión por campo en el set etiquetado, con los campos más difíciles nombrados.

@@ -16,18 +16,18 @@ class ReliabilityPacketTests(unittest.TestCase):
         self.assertEqual(main.validate_text(self.text)["status"], "ready_for_bounded_review")
 
     def test_coverage_count_is_required(self):
-        text = self.text.replace("18 of 24", "most").replace("omitted", "other")
+        text = self.text.replace("18 de 24", "la mayoría").replace("omitidos", "otros")
         self.assertTrue(any("coverage" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_provenance_location_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("location", "place"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("ubicación", "lugar"))["status"], "blocked")
 
     def test_conflict_owner_is_required(self):
-        text = self.text.replace("owner", "team").replace("safe next action", "follow up")
+        text = self.text.replace("propietario", "equipo").replace("siguiente acción segura", "seguimiento")
         self.assertTrue(any("escalation" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_random_sample_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("random sample", "flagged cases"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("muestra aleatoria", "casos marcados"))["status"], "blocked")
 
     def test_placeholder_blocks(self):
         self.assertEqual(main.validate_text(self.text + "\nTBD\n")["status"], "blocked")

@@ -9,7 +9,7 @@ Los rangos coinciden con [cómo se hizo este manual](#s-ref-how-this-manual-was-
 | Rango | Fuente | Qué toma el manual de ella | Clave de fuente |
 |---|---|---|---|
 | 1 | el código de SGLang en el tag, `baa9befa` | cada valor por defecto y cada mecanismo | los archivos fuente de cada sección, en la fuente del manual |
-| 2 | los runs capturados [en el Mac](manuals/sglang-101/capture/out) y [en las GPUs](manuals/sglang-101/capture/gpu) | cada listado y cada número marcado como medido | el nombre del archivo de captura |
+| 2 | las ejecuciones capturadas [en el Mac](manuals/sglang-101/capture/out) y [en las GPUs](manuals/sglang-101/capture/gpu) | cada listado y cada número marcado como medido | el nombre del archivo de captura |
 | 3 | issues y pull requests de SGLang | los incidentes y la historia de diseño de cada feature | `issue` y su número |
 | 4 | papers | el diseño original de RadixAttention y los métodos que SGLang implementa | `paper` y un título |
 | 5 | la documentación de SGLang en el tag | comportamiento documentado, contrastado con el código | `docs` y un encabezado |
@@ -22,8 +22,8 @@ Los rangos coinciden con [cómo se hizo este manual](#s-ref-how-this-manual-was-
 |---|---|
 | SGLang 0.5.22, tag `v0.5.22`, commit `baa9befa381511cd4d56f83980951e5a45fffc6d`, [github.com/sgl-project/sglang](https://github.com/sgl-project/sglang) | cada sección |
 | Miles 0.1.2, tag `v0.1.2`, commit `a22fd824`, [github.com/radixark/miles](https://github.com/radixark/miles) | [7.2](#s-sglang-as-an-rl-rollout-engine) |
-| El kit de captura y [sus runs en el Mac](manuals/sglang-101/capture/out), registrados el 2026-10-16 | cada sección con un listado |
-| El kit de GPU y [sus runs](manuals/sglang-101/capture/gpu), registrados del 2026-10-16 al 2026-10-21 en un nodo NVIDIA L4 y un DGX Spark (GB10) | cada sección con una medición de GPU |
+| El kit de captura y [sus ejecuciones en el Mac](manuals/sglang-101/capture/out), registrados el 2026-10-16 | cada sección con un listado |
+| El kit de GPU y [sus ejecuciones](manuals/sglang-101/capture/gpu), registrados del 2026-10-16 al 2026-10-21 en un nodo NVIDIA L4 y un DGX Spark (GB10) | cada sección con una medición de GPU |
 | La imagen de Miles `radixark/miles:latest` en el commit de Miles `08752a12`, con SGLang 0.5.22.dev46+g7b6993a | [7.2](#s-sglang-as-an-rl-rollout-engine) |
 
 ## Rango 3: pull requests

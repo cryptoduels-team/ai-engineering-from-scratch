@@ -2,10 +2,10 @@
 
 > MCP 2026-07-28 declara obsoleto Sampling para los nuevos diseños y elimina el canal de solicitudes de servidor a cliente. Si un flujo existente todavía necesita el modelo del cliente, el servidor devuelve un resultado `input_required` y el cliente reintenta la solicitud original con la salida del modelo. El bucle de razonamiento pasa a ser explícito, acotado y sin estado en la capa de protocolo.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13 · 07 (servidor MCP), Fase 13 · 10 (recursos y prompts)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13 · 07 (servidor MCP), Fase 13 · 10 (recursos y prompts)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

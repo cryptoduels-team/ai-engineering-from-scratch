@@ -2,7 +2,7 @@
   "id": "softmax-cross-entropy",
   "title": "Softmax estable y entropía cruzada",
   "kind": "implement",
-  "summary": "Softmax por lotes, entropía cruzada media y su gradiente, sin overflow para logits grandes.",
+  "summary": "Calcula softmax por lotes, la entropía cruzada media y su gradiente sin desbordamientos, incluso con logits grandes.",
   "difficulty": "easy",
   "tags": [
     "softmax",

@@ -48,23 +48,23 @@ const rows = [
 
 module.exports = figure('fig-6-3', {
   height: 650,
-  title: 'Dos runs de un entrypoint',
-  desc: `Cinco líneas de vida: tu código, el entrypoint del workflow, la tarea double, la tarea ask_human, y el checkpointer. Una sexta columna es el log de los cuerpos de task que corrieron, leído del capture. Run 1: invoke con ${inputs.join(', ')} corre los cuerpos ${runsAfterFirst.join(', ')}, guarda los results ${results.join(', ')}, llama ask_human con ${pause.total}, y se detiene con el interrupt "${pause.question}". Run 2: Command resume ${final.answer} corre el workflow de nuevo desde su inicio. Las llamadas a double devuelven los results guardados y el log recibe ${fresh} entradas nuevas. ask_human recibe ${final.answer}, y workflow devuelve total ${final.total} y answer ${final.answer}.`,
+  title: 'Dos ejecuciones de un entrypoint',
+  desc: `Cinco líneas de vida: tu código, el entrypoint del workflow, la tarea double, la tarea ask_human, y el checkpointer. Una sexta columna es el log de los cuerpos de tarea que corrieron, leído de la captura. Ejecución 1: invoke con ${inputs.join(', ')} corre los cuerpos ${runsAfterFirst.join(', ')}, guarda los results ${results.join(', ')}, llama ask_human con ${pause.total}, y se detiene con el interrupt "${pause.question}". Ejecución 2: Command resume ${final.answer} corre el workflow de nuevo desde su inicio. Las llamadas a double devuelven los results guardados y el log recibe ${fresh} entradas nuevas. ask_human recibe ${final.answer}, y workflow devuelve total ${final.total} y answer ${final.answer}.`,
 }, f => {
   lanes.forEach((lane, index) => {
     f.box({ x: cx(index), y: 8, w: 84, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11, anchor: 'middle', pad: 2 });
     f.lifeline(cx(index), 48, 640);
   });
-  f.kicker(LOG, 22, 'cuerpos de task');
+  f.kicker(LOG, 22, 'cuerpos de tarea');
   f.text(LOG, 38, 'el log, en orden', { size: 11, serif: true, hue: 'ink-soft' });
   f.rule(LOG - 12, 8, LOG - 12, 640, { hue: 'ink-mute', opacity: 0.4 });
-  f.text(20, 70, 'RUN 1', { size: 11, spacing: 1.2, hue: 'ink-mute', knock: true });
+  f.text(20, 70, 'EJECUCIÓN 1', { size: 11, spacing: 1.2, hue: 'ink-mute', knock: true });
   let n = 0;
   rows.forEach((row, index) => {
     const y = 92 + index * 42;
     if (!row) {
       f.rule(20, y - 4, LOG - 20, y - 4, { hue: 'ink-mute', dash: 'dashed' });
-      f.text(20, y + 12, 'RUN 2, EL RESUME', { size: 11, spacing: 1.2, hue: 'ink-mute', knock: true });
+      f.text(20, y + 12, 'EJECUCIÓN 2, EL RESUME', { size: 11, spacing: 1.2, hue: 'ink-mute', knock: true });
       return;
     }
     const [from, to, style, label, log] = row;
@@ -84,6 +84,6 @@ module.exports = figure('fig-6-3', {
     }
   });
   f.beat(0);
-  f.text(LOG, 610, `${runsAfterResume.length} entradas tras las dos runs:`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(LOG, 610, `${runsAfterResume.length} entradas tras ambas:`, { size: 11, serif: true, hue: 'ink-soft' });
   f.text(LOG, 626, 'cada double corrió una vez', { size: 11, serif: true, hue: 'teal', weight: 700 });
 });

@@ -1,66 +1,66 @@
-# Extract text before comparing pages
+# Extrae texto antes de comparar páginas
 
-> Scan HTML into normalized readable blocks and exclude known noise regions.
+> Escanea HTML en bloques legibles normalizados y excluye las regiones de ruido conocidas.
 
-**Type:** Build  
-**Language:** Go  
-**Stage:** 1 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Go  
+**Etapa:** 1 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué construyes
 
-A raw HTML diff is dominated by timestamps, navigation and markup. Extract a sequence of readable text blocks first. This project scans tag boundaries while respecting quoted attributes, drops comments, and ignores head, script, style, nav, footer and noscript regions. Paragraphs, headings, list items and structural containers form block boundaries.
+Un diff de HTML crudo está dominado por marcas de tiempo, navegación y marcado. Extrae primero una secuencia de bloques de texto legibles. Este proyecto escanea límites de etiquetas respetando atributos entrecomillados, descarta comentarios e ignora las regiones `head`, `script`, `style`, `nav`, `footer` y `noscript`. Los párrafos, encabezados, elementos de lista y contenedores estructurales forman límites de bloque.
 
 ```figure
 pj-web-change-brief-1
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-For <nav>Visits 12</nav><p>Bring a mug &amp; a spoon.</p>, return one block: Bring a mug & a spoon. Changing the visit count should not change the result. An inline strong tag inside a paragraph should preserve adjacent text without creating another block.
+Para `<nav>Visits 12</nav><p>Bring a mug &amp; a spoon.</p>`, devuelve un bloque: `Bring a mug & a spoon.`. Cambiar el conteo de visitas no debería cambiar el resultado. Una etiqueta `strong` en línea dentro de un párrafo debería conservar el texto adyacente sin crear otro bloque.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Conserva el resultado esperado junto a tu implementación para distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `ExtractBlocks(input string, ignorePhrases []string) ([]string, error)`
 
-Normalize entities and whitespace. Omit empty blocks. Optional nonempty phrases remove a whole matching block case-insensitively. Reject input beyond 2,000,000 bytes, unclosed tags/comments/ignored regions and more than 10,000 blocks. Keep this scanner's supported subset visible: it is not a full browser parser and cannot infer visual visibility.
+Normaliza entidades y espacios. Omite los bloques vacíos. Las frases no vacías opcionales eliminan un bloque completo que coincida sin distinguir mayúsculas. Rechaza entradas de más de 2.000.000 de bytes, etiquetas, comentarios o regiones ignoradas sin cerrar y más de 10.000 bloques. Mantén visible el subconjunto soportado por este escáner: no es un analizador completo de navegador y no puede inferir visibilidad visual.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén pasando las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje, dejando cerrada la solución de referencia mientras recorres el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Track whether a quote is open while finding a tag's closing angle bracket. Flush accumulated text only at block boundaries. Skip ignored regions before appending text. An empty tag must produce an error or safe no-op, never an index panic.
+Rastrea si hay una comilla abierta mientras buscas el corchete angular de cierre de una etiqueta. Vuelca el texto acumulado solo en los límites de bloque. Salta las regiones ignoradas antes de agregar texto. Una etiqueta vacía debe producir un error o una operación nula segura, nunca un pánico de índice.
 
-## Run your stage
+## Ejecuta tu etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una sola vez desde la raíz del repositorio y después ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py web-change-brief --init my-web-change-brief
 python3 scripts/project_test.py web-change-brief --stage 1 --path my-web-change-brief
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El espacio de trabajo inicial lanza a propósito un error de implementación. La inicialización posterior conserva tu fuente en lugar de reemplazarla. Un resultado aprobado exige que se ejecuten todas las pruebas seleccionadas; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-What useful text could a page author place in a footer? Why does removing a whole phrase-matching block need an explicit policy?
+¿Qué texto útil podría colocar quien autoriza la página en un pie de página? ¿Por qué eliminar un bloque completo que coincide con una frase necesita una política explícita?
 
-## Connect it to the finished artifact
+## Conéctalo al artefacto terminado
 
-A standalone change report, changes.json and a reusable baseline.json snapshot. The extractor is a deliberately limited readable-block scanner, not an HTML5 DOM or browser. It does not execute JavaScript, evaluate CSS visibility or fetch linked resources. Block order is ignored; repeated text counts are retained. Filtering phrases can hide useful changes, so use the same explicit filter policy for both snapshots.
+Alcance: un informe de cambios independiente, changes.json y una instantánea baseline.json reutilizable. El extractor es un escáner de bloques legibles deliberadamente limitado, no un DOM HTML5 ni un navegador. No ejecuta JavaScript, no evalúa visibilidad CSS ni obtiene recursos enlazados. El orden de los bloques se ignora; se conservan los conteos de texto repetido. Filtrar frases puede ocultar cambios útiles, así que usa la misma política explícita de filtro para ambas instantáneas.
 
-After completing the project, try your own inputs:
+Después de completar el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-web-change-brief
 go run . --before fixtures/before.html --after fixtures/after.html --url https://example.invalid/makerspace --out ./web-change-output
 ```
 
-Add a documented per-site extraction rule and a fixture for the real HTML you want to monitor. Keep a parser failure visible rather than returning an empty successful snapshot.
+Agrega una regla de extracción por sitio documentada y un fixture del HTML real que quieras monitorear. Mantén visible un fallo del analizador en lugar de devolver una instantánea vacía exitosa.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://pkg.go.dev/net/http). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://pkg.go.dev/net/http). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas propias del proyecto se indican arriba.

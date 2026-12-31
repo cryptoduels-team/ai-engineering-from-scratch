@@ -1,6 +1,6 @@
 {
   "lesson": "36-rebuild-and-prove-equal",
-  "title": "Rebuild and Prove Equal: Differential Tests, Byte Comparison, and the Evidence Loop",
+  "title": "Reconstruir y probar la igualdad: pruebas diferenciales, comparación de bytes y el bucle de evidencia",
   "questions": [
     {
       "stage": "pre",

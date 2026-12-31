@@ -2,10 +2,10 @@
 
 > El entrenamiento es la mitad del ciclo. La otra mitad es la medición. Esta lección construye tres superficies de evaluación a partir de primitivas: recuperación imagen-descripción reportada como R@1, R@5, R@10; visual question answering reportado como precisión de coincidencia exacta; e image captioning reportado como BLEU-4. Cada métrica es una función sobre las salidas del modelo y una suite de evaluación sintética que se ejecuta en segundos.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lecciones 58-62 de la Fase 19 (fundamentos del Track E: encoder, transformer, proyección, fusión con cross-attention, preentrenamiento)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lecciones 58-62 de la Fase 19 (fundamentos del Track E: encoder, transformer, proyección, fusión con cross-attention, preentrenamiento)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,15 +28,15 @@ Cada métrica es una función ligera. La lección las construye todas en código
 
 ```mermaid
 flowchart TB
-  Model[trained multimodal model] --> Embed[joint embeddings on eval set]
-  Embed --> Sim[similarity matrix]
-  Sim --> R1[R at 1]
-  Sim --> R5[R at 5]
-  Sim --> R10[R at 10]
-  Model --> VQA[predict answer token per question]
-  VQA --> EM[exact match accuracy]
-  Model --> Caps[generated captions]
-  Caps --> BLEU[BLEU-4 vs references]
+  Model[modelo multimodal entrenado] --> Embed[embeddings conjuntos en el conjunto de evaluación]
+  Embed --> Sim[matriz de similitud]
+  Sim --> R1[R en 1]
+  Sim --> R5[R en 5]
+  Sim --> R10[R en 10]
+  Model --> VQA[predecir token de respuesta por pregunta]
+  VQA --> EM[exactitud de coincidencia exacta]
+  Model --> Caps[subtítulos generados]
+  Caps --> BLEU[BLEU-4 vs referencias]
 ```
 
 ### Recall@K a partir de una matriz de similitud
@@ -56,7 +56,7 @@ Para cada (imagen, pregunta, respuesta), codifica la imagen, calcula el embeddin
 Donde `p_n` es la precisión de n-gramas modificada (recuento recortado de los n-gramas generados que aparecen en alguna referencia, dividido por el total de n-gramas generados), y `BP` es la penalización por brevedad:
 
 ```math
-\text{BP} = \begin{cases} 1 & \text{if generated length} > \text{reference length} \\ \exp(1 - r/g) & \text{otherwise, where } r \text{ is reference length and } g \text{ is generated} \end{cases}
+\text{BP} = \begin{cases} 1 & \text{si longitud generada} > \text{longitud de referencia} \\ \exp(1 - r/g) & \text{si no, donde } r \text{ es la longitud de referencia y } g \text{ la generada} \end{cases}
 ```
 
 El suavizado es necesario para muestras pequeñas donde algún `p_n` es cero. La implementación usa el «método 1» de Chen y Cherry (sumar 1 al numerador y al denominador para cualquier recuento cero), que es el valor por defecto más seguro para regímenes de recuentos bajos.

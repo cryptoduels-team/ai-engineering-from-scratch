@@ -20,26 +20,26 @@ Tienes un pequeño modelo de lenguaje pretrained y 800 mensajes de texto etiquet
 
 ## Respuesta corta
 
-Conserva el body pretrained y reemplaza la head de vocabulario con una capa lineal a dos clases sobre un vector de secuencia con mean pooling ponderado por máscara. Con 800 ejemplos, entrena solo la head con el body congelado: es rápido, ligero en memoria y rara vez sobreajusta, y en este fixture alcanza cerca de 0.9 de precisión y 0.85 de recall después de veinte épocas. El fine-tuning completo toma unas tres veces más y aterriza dentro de un par de puntos en cualquier dirección; empieza a rendir a la escala de 80,000 ejemplos o cuando el dominio se aleja mucho del texto de preentrenamiento.
+Conserva el cuerpo pretrained y reemplaza la head de vocabulario con una capa lineal a dos clases sobre un vector de secuencia con mean pooling ponderado por máscara. Con 800 ejemplos, entrena solo la head con el cuerpo congelado: es rápido, ligero en memoria y rara vez sobreajusta, y en este fixture alcanza cerca de 0.9 de precisión y 0.85 de recall después de veinte épocas. El fine-tuning completo toma unas tres veces más y aterriza dentro de un par de puntos en cualquier dirección; empieza a rendir a la escala de 80,000 ejemplos o cuando el dominio se aleja mucho del texto de preentrenamiento.
 
 ## Respuesta completa
 
 ### Qué conservar y qué reemplazar
 
-El body ya codifica identidad de palabra, posición y co-ocurrencia. Entrenar un clasificador fresco desde cero con 800 ejemplos tira eso a la basura. La head es la parte equivocada: proyecta al vocabulario. Reemplázala con una capa lineal del ancho hidden a dos logits sobre un vector poolado, y entrena con cross-entropy contra la etiqueta.
+El cuerpo ya codifica identidad de palabra, posición y co-ocurrencia. Entrenar un clasificador fresco desde cero con 800 ejemplos tira eso a la basura. La head es la parte equivocada: proyecta al vocabulario. Reemplázala con una capa lineal del ancho hidden a dos logits sobre un vector poolado, y entrena con cross-entropy contra la etiqueta.
 
 ### Pooling
 
-Un clasificador necesita un vector por mensaje. El mean pooling ponderado por la máscara de atención es la elección más simple y estable a través de longitudes y no necesita un token especial. Las alternativas son un token de clase inicial, con el que el body tendría que estar pretrained, y el último token no-padding, que usan los clasificadores estilo decoder.
+Un clasificador necesita un vector por mensaje. El mean pooling ponderado por la máscara de atención es la elección más simple y estable a través de longitudes y no necesita un token especial. Las alternativas son un token de clase inicial, con el que el cuerpo tendría que estar pretrained, y el último token no-padding, que usan los clasificadores estilo decoder.
 
-### Dos regímenes, un loop
+### Dos regímenes, un bucle
 
 | Régimen | Conjunto entrenable | Costo | Riesgo |
 |---|---|---|---|
 | Solo head | La head lineal | Rápido, casi gratis en memoria | Subajusta cuando el dominio está lejos del preentrenamiento |
 | Fine-tuning completo | Head y body | Unas tres veces más largo | Sobreajusta y olvida con datos pequeños |
 
-Ambos corren por la misma función de entrenamiento; el toggle voltea `requires_grad` en los parámetros del body, así que el optimizador solo ve la head en el primer régimen.
+Ambos corren por la misma función de entrenamiento; el toggle voltea `requires_grad` en los parámetros del cuerpo, así que el optimizador solo ve la head en el primer régimen.
 
 ### Datos y evaluación
 
@@ -47,14 +47,14 @@ Split 80/20, estratificado para que el conjunto de prueba mantenga el balance 50
 
 ### La decisión
 
-Con 800 ejemplos y un body diminuto, solo head es la llamada correcta. Con 80,000 ejemplos y un body más grande, el fine-tuning completo empieza a ganar. Un camino intermedio descongela solo el último bloque, lo cual cuesta menos que el tuning completo y aprende más que la head sola. El contrato es la API, no el ganador: una función de entrenamiento, un toggle.
+Con 800 ejemplos y un cuerpo diminuto, solo head es la llamada correcta. Con 80,000 ejemplos y un cuerpo más grande, el fine-tuning completo empieza a ganar. Un camino intermedio descongela solo el último bloque, lo cual cuesta menos que el tuning completo y aprende más que la head sola. El contrato es la API, no el ganador: una función de entrenamiento, un toggle.
 
 ## Seguimientos
 
-- **Nivel 2:** ¿Por qué el body congelado rara vez sobreajusta aquí? Esperado: solo se mueven los pocos parámetros de la head, así que el modelo no puede memorizar 640 ejemplos a través del body.
+- **Nivel 2:** ¿Por qué el cuerpo congelado rara vez sobreajusta aquí? Esperado: solo se mueven los pocos parámetros de la head, así que el modelo no puede memorizar 640 ejemplos a través del cuerpo.
 - **Nivel 2:** ¿Por qué estratificar el split? Esperado: para que el conjunto de prueba mantenga el balance de clases y precisión y recall signifiquen lo que dicen.
 - **Nivel 3:** La precisión importa más que el recall para este producto. ¿Qué cambia en el diseño? Esperado: el umbral de decisión sobre el logit de spam, elegido en un split de validación sellado aparte de los 640 mensajes de entrenamiento para intercambiar recall por precisión, de modo que los 160 mensajes de prueba queden intactos para los números finales; el régimen de entrenamiento queda igual.
-- **Nivel 3:** Los mensajes están en un dominio que el body nunca vio. ¿Qué régimen y por qué? Esperado: fine-tuning completo o parcial, porque las features congeladas no portan el dominio y la head sola subajusta.
+- **Nivel 3:** Los mensajes están en un dominio que el cuerpo nunca vio. ¿Qué régimen y por qué? Esperado: fine-tuning completo o parcial, porque las características congeladas no portan el dominio y la head sola subajusta.
 
 ## Respuestas equivocadas
 

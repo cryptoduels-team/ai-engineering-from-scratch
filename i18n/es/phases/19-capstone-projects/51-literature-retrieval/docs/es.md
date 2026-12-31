@@ -8,7 +8,7 @@
 **Time:** ~90 minutos
 
 ## Objetivos de aprendizaje
-- Modelar un registro pequeño de paper con los campos que el loop leerá aguas abajo.
+- Modelar un registro breve del artículo con los campos que leerá el bucle posterior.
 - Construir un índice BM25 sobre los abstracts usando solo estructuras de datos de la stdlib.
 - Recorrer un grafo de citas para descubrir papers que la búsqueda léxica pasó por alto.
 - Deduplicar los hits de las pasadas léxica y de grafo mediante un paper id estable.
@@ -24,7 +24,7 @@ La lección construye ambas pasadas. BM25 sobre los abstracts captura los hits l
 
 ```text
 Paper
-  id          : str           (stable identifier, "p001" for the mock corpus)
+  id          : str           (identificador estable, «p001» para the mock corpus)
   title       : str
   abstract    : str
   year        : int
@@ -44,23 +44,23 @@ cg-citation-hops
 
 ```mermaid
 flowchart TD
-    Q[query string] --> A[arxiv mock client]
-    Q --> S[semantic scholar mock client]
-    A --> L[load corpus]
+    Q[cadena de consulta] --> A[cliente simulado de arXiv]
+    Q --> S[cliente simulado de Semantic Scholar]
+    A --> L[cargar corpus]
     S --> L
-    L --> B[bm25 index]
-    L --> G[citation graph]
+    L --> B[índice bm25]
+    L --> G[grafo de citas]
     Q --> B
-    B --> R1[lexical hits]
-    R1 --> H[expand hops 1 to 2]
+    B --> R1[aciertos léxicos]
+    R1 --> H[expandir saltos 1 a 2]
     G --> H
-    H --> R2[graph hits]
-    R1 --> M[merge and dedup]
+    H --> R2[aciertos del grafo]
+    R1 --> M[fusionar y deduplicar]
     R2 --> M
-    M --> O[ranked paper list]
+    M --> O[lista de papers ordenada]
 ```
 
-El cliente de recuperación se encarga de ambas pasadas y del merge. Quien lo llama le entrega una consulta y recibe una lista rankeada donde cada entrada lleva campos de puntuación por paper (`bm25_score`, `graph_distance`, `recency_score`, `final_score`) que explican el ranking.
+El cliente de recuperación realiza ambas pasadas y combina los resultados. Recibe una consulta y devuelve los artículos ordenados por relevancia. Cada artículo incluye campos de puntuación (`bm25_score`, `graph_distance`, `recency_score`, `final_score`) que explican su posición.
 
 ## BM25 desde cero
 
@@ -72,7 +72,7 @@ El tokenizador es `lower` seguido de un split por caracteres no alfanuméricos. 
 \begin{aligned}
 \text{idf}(t) &= \log\!\left(\frac{N - \text{df} + 0.5}{\text{df} + 0.5} + 1.0\right) \\
 \text{tf\_norm}(t) &= \frac{f \cdot (k_1 + 1)}{f + k_1 \cdot \left(1 - b + b \cdot \text{dl} / \text{avgdl}\right)} \\
-\text{score}(d, q) &= \sum_{t \in q} \text{idf}(t) \cdot \text{tf\_norm}(t)
+\text{puntuación}(d, q) &= \sum_{t \in q} \text{idf}(t) \cdot \text{tf\_norm}(t)
 \end{aligned}
 ```
 
@@ -80,7 +80,7 @@ El tokenizador es `lower` seguido de un split por caracteres no alfanuméricos. 
 
 El grafo se construye una vez a partir del corpus. Las aristas hacia adelante van de un paper a sus references. Las aristas hacia atrás van de un paper a sus citations. El recorrido es una búsqueda en anchura sembrada con los primeros hits de BM25, con un tope de dos saltos.
 
-Dos saltos es un límite deliberado. Un salto es demasiado superficial; el agente muchas veces quiere el ancestro o el descendiente inmediato. Tres saltos hace explotar el tamaño del resultado en un grafo conexo y tiende a desviarse del tema. La lección expone el límite de saltos como un parámetro de configuración para que un loop aguas abajo pueda hacerlo más estricto.
+Dos saltos es un límite deliberado. Un salto es demasiado superficial; el agente muchas veces quiere el ancestro o el descendiente inmediato. Tres saltos hace explotar el tamaño del resultado en un grafo conexo y tiende a desviarse del tema. La lección expone el límite de saltos como un parámetro de configuración para que un bucle posterior pueda hacerlo más estricto.
 
 ## Deduplicación y ranking
 
@@ -106,7 +106,7 @@ Los dos clientes de API mock (`ArxivMockClient`, `SemanticScholarMockClient`) le
 
 El runner de la lección cincuenta y dos lee `paper.id`, `paper.title` y las tres primeras oraciones del abstract como contexto para el experimento. El evaluador de la lección cincuenta y tres lee `paper.year` y `paper.references` para atribuir un baseline a un paper concreto.
 
-El cliente de recuperación devuelve un `RetrievalResult` con tanto la lista rankeada como las métricas por consulta: recuento de hits, puntuación media, puntuación máxima y wall time total. El runner las registra en el log para que una pasada de observabilidad aguas abajo pueda graficar la calidad a lo largo del tiempo.
+El cliente de recuperación devuelve un `RetrievalResult` con la lista ordenada y las métricas de cada consulta: cantidad de resultados, puntuación media, puntuación máxima y tiempo total transcurrido. El ejecutor las registra para que el sistema de observabilidad pueda mostrar cómo evoluciona la calidad.
 
 ## Cómo leer el código
 

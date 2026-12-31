@@ -59,7 +59,7 @@ test('OpenAPI and MCP share typed contracts; descriptions, errors, identity and 
   assert.deepEqual(spec.components.schemas.Resource,schemas.resource);
   assert.deepEqual(spec.components.schemas.CatalogResult,schemas.searchOutput);
   const home = fs.readFileSync(path.join(__dirname,'../site/index.html'),'utf8');
-  assert.match(home, /href="developer(?:\.html)?">For devs/);
+  assert.match(home, /href="developer(?:\.html)?">Para desarrolladores/);
   const graph = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const website = graph['@graph'].find(item => item['@type'] === 'WebSite'); assert.match(website.sameAs,/github.com\/rohitg00/);
   assert.ok(!graph['@graph'].some(item => item['@type'] === 'Organization'));

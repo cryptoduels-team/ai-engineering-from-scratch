@@ -1,10 +1,10 @@
 # Serialización del estado, y lo que no hace round trip
 
-> Un checkpointer almacena el estado con msgpack, así que la mayoría de los valores Python vuelve como entró, y las tuplas, los sets de tuplas, las subclases de dict y las zonas horarias vuelven cambiados.
+> Un checkpointer almacena el estado con msgpack: la mayoría de los valores Python vuelve como entró, y tuplas, sets de tuplas, subclases de dict y zonas horarias no.
 
 Tu nodo pone un `Counter` en el estado y le suma en el siguiente paso. En un thread el código funciona. En un thread reanudado lanza, porque el valor que volvió del checkpoint es un `dict` simple. El estado que lees después de un checkpoint es el estado que el serializer pudo reconstruir.
 
-Al terminar esta sección puedes predecir qué valores sobreviven un checkpoint, elegir tipos que sí, y evitar que una fila de checkpoint ejecute código.
+Al terminar esta sección puedes predecir qué valores sobreviven un checkpoint, elegir tipos que sí, y evitar que una fila ejecute código.
 
 ## JsonPlusSerializer
 
@@ -16,7 +16,7 @@ Al terminar esta sección puedes predecir qué valores sobreviven un checkpoint,
 
 ## Lo que vuelve cambiado
 
-**Medimos** 29 valores en el Mac, Apple M1 Max con 10 núcleos y 64 GiB, con `langgraph-checkpoint` 4.3.2, un run cada uno. Cada valor pasó por `dumps_typed` y `loads_typed`, luego por un grafo de un nodo en `SqliteSaver` y `get_state`. Ambos paths dieron el mismo resultado para cada valor. Veinte valores hicieron round trip:
+**Medimos** 29 valores en el Mac, Apple M1 Max con 10 núcleos y 64 GiB, con `langgraph-checkpoint` 4.3.2, una ejecución cada uno. Cada valor pasó por `dumps_typed` y `loads_typed`, luego por un grafo de un nodo en `SqliteSaver` y `get_state`. Ambos paths dieron el mismo resultado para cada valor. Veinte valores hicieron round trip:
 
 - `str`, `int`, `float`, `bool`, `None`, `list` y `bytes`
 - un `dict` con claves enteras, un `set` y un `frozenset` de enteros
@@ -29,7 +29,7 @@ Nueve volvieron cambiados o no se guardaron. [La figura](#fig-5-6) los ordena.
 id: fig-5-6
 kind: decision
 title: lo que un checkpoint devuelve para nueve valores
-claim: Las tuplas y los sets de tuplas vuelven como listas, las subclases de dict como dicts, las zonas horarias como offsets fijos, y una clase simple no se guarda.
+claim: Las tuplas y los sets de tuplas vuelven como listas, las subclases de dict como dicts, las zonas horarias como offsets fijos, y una clase simple no.
 caption: Cada fila es un valor de nuestro run. Lee el valor a la izquierda, luego lo que devolvió get_state. Las filas ámbar cambiaron de tipo, y la fila rosa lanzó antes de cualquier checkpoint. De capture/lab/summary/serde-mac.json.
 ```
 
@@ -71,9 +71,9 @@ El log de arriba tiene un segundo aviso. Un enum, un dataclass o un modelo Pydan
 
 La misma regla te protege de una fila de checkpoint cambiada. Una fila nombra un módulo y una clase, y el loader importa y construye esa clase.
 
-**Medimos** lo que aceptan los loaders en el Mac, un run por caso. Una clase del lab escribió un archivo marker cuando se construyó. Con los settings por defecto, 5 de 26 casos construyeron la clase. Dos eran las opciones opt-in `allowed_json_modules=True` y `pickle_fallback=True`, y dos eran valores msgpack que nombraban la clase del lab. El quinto fue una fila de checkpoint de `SqliteSaver` que editamos para nombrar la clase, y `get_state` la construyó. Con `LANGGRAPH_STRICT_MSGPACK=true`, solo los dos casos opt-in construyeron la clase, y la fila editada volvió como un dict simple.
+**Medimos** lo que aceptan los loaders en el Mac, una ejecución por caso. Una clase del lab escribió un archivo marker cuando se construyó. Con los settings por defecto, 5 de 26 casos construyeron la clase. Dos eran las opciones opt-in `allowed_json_modules=True` y `pickle_fallback=True`, y dos eran valores msgpack que nombraban la clase del lab. El quinto fue una fila de checkpoint de `SqliteSaver` que editamos para nombrar la clase, y `get_state` la construyó. Con `LANGGRAPH_STRICT_MSGPACK=true`, solo los dos casos opt-in construyeron la clase, y la fila editada volvió como un dict simple.
 
-Así que en el pin, cualquiera que pueda escribir una fila de checkpoint puede hacer que tu proceso importe y construya una clase de su elección. El docstring de `JsonPlusSerializer` avisa de esto {{code libs/checkpoint/langgraph/checkpoint/serde/jsonplus.py}}. Fija `LANGGRAPH_STRICT_MSGPACK=true`, registra tus módulos y da acceso de escritura a la base de datos de checkpoints solo al servicio que ejecuta el grafo. [La sección 8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) cubre `load()` y los avisos detrás de estos casos.
+Así que en el pin, cualquiera que pueda escribir un checkpoint puede hacer que tu proceso importe y construya una clase de su elección. El docstring de `JsonPlusSerializer` avisa de esto {{code libs/checkpoint/langgraph/checkpoint/serde/jsonplus.py}}. Fija `LANGGRAPH_STRICT_MSGPACK=true`, registra tus módulos y da acceso de escritura a la base de datos de checkpoints solo al servicio que ejecuta el grafo. [La sección 8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) cubre `load()` y los avisos detrás de estos casos.
 
 `PostgresSaver` usa el mismo serializer, y no lo corrimos. `EncryptedSerializer` y el issue #8938, sobre filas en texto plano que acepta, vienen en la próxima edición, como dice [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
@@ -82,7 +82,7 @@ Así que en el pin, cualquiera que pueda escribir una fila de checkpoint puede h
 - Guarda horas en UTC con el nombre de zona como string aparte.
 - Convierte tuplas, sets de tuplas y subclases de dict antes de que entren al estado.
 - Fija LANGGRAPH_STRICT_MSGPACK=true y lista tus módulos en allowed_msgpack_modules.
-- Restringe quién puede escribir en la base de datos de checkpoints, porque una fila nombra la clase que se carga.
+- Restringe quién escribe en la base de datos de checkpoints: una fila nombra la clase que se carga.
 ```
 
 Sources: capture/out/29-checkpoint-sqlite.txt; capture/lab/summary/serde-mac.json, capture/lab/T13-serde-mac/01-serde-default.jsonl, capture/lab/T13-serde-mac/02-serde-strict-msgpack.jsonl, capture/lab/T13-serde-mac/03-round-trip.jsonl, capture/lab/T13-serde-mac/04-round-trip-log.txt, capture/lab/T13-serde-mac/t13_roundtrip.py; libs/checkpoint/langgraph/checkpoint/serde/jsonplus.py and libs/checkpoint/langgraph/checkpoint/serde/_msgpack.py at langgraph 1.2.22; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/checkpointers); GitHub issues langchain-ai/langgraph#8388, #8184, #8826, #8938, and advisories GHSA-g48c-2wqr-h844 and GHSA-fjqc-hq36-qh5p.

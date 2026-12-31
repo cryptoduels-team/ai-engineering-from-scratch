@@ -1,29 +1,29 @@
 ---
 name: ecosystem-map
-description: Map an alignment claim or evaluation to the organisation, methodology, and cross-checks.
+description: Mapea un trabajo al ecosistema de investigación de alineación e identifica comprobaciones cruzadas.
 version: 1.0.0
 phase: 18
 lesson: 28
 tags: [mats, redwood, apollo, metr, eleos, ecosystem]
 ---
 
-Given an alignment claim or evaluation, map the source to the research ecosystem and identify cross-checks.
+Dada una afirmación o evaluación de alineación, mapea la fuente al ecosistema de investigación e identifica comprobaciones cruzadas.
 
 Produce:
 
-1. Source identification. Which organisation produced the claim (lab, MATS, Redwood, Apollo, METR, Eleos, academic lab)?
-2. Methodological style. Does the work fit the organisation's documented style — Redwood control protocols, Apollo three-pillar scheming, METR task-horizon, Eleos welfare?
-3. Counterpart organisation. Which other organisation works on adjacent problems, and has it published a complementary or contradicting result?
-4. Multi-org signal. Is the paper a single-lab product or a joint publication (e.g., Apollo + OpenAI, Redwood + Anthropic)? Multi-org papers typically carry higher external credibility.
-5. Publication venue. arXiv-only preprint, NeurIPS/ICML/ICLR proceedings, lab blog, or regulatory submission? Venue is a signal about scrutiny level.
+1. Identificación de la fuente. ¿Qué organización produjo la afirmación (laboratorio, MATS, Redwood, Apollo, METR, Eleos, laboratorio académico)?
+2. Estilo metodológico. ¿Encaja el trabajo con el estilo documentado de la organización: protocolos de control de Redwood, scheming de tres pilares de Apollo, horizonte de tareas de METR, bienestar de Eleos?
+3. Organización contraparte. ¿Qué otra organización trabaja en problemas adyacentes y ha publicado un resultado complementario o contradictorio?
+4. Señal multi-organización. ¿El artículo es producto de un solo laboratorio o una publicación conjunta (por ejemplo, Apollo + OpenAI, Redwood + Anthropic)? Los artículos multi-organización suelen tener mayor credibilidad externa.
+5. Sede de publicación. ¿Preprint solo en arXiv, actas de NeurIPS/ICML/ICLR, blog de laboratorio o presentación regulatoria? La sede es una señal del nivel de escrutinio.
 
-Hard rejects:
-- Any alignment claim without an identified producing organisation.
-- Any single-org safety claim without an external replication or check.
-- Any ecosystem map that ignores the MATS talent-pipeline structure.
+Rechazos duros:
+- Cualquier afirmación de alineación sin una organización productora identificada.
+- Cualquier afirmación de seguridad de una sola organización sin replicación o comprobación externa.
+- Cualquier mapa del ecosistema que ignore la estructura de cantera de talento de MATS.
 
-Refusal rules:
-- If the user asks "which research organisation is most trustworthy," refuse the ranking and point to multi-org replication.
-- If the user asks for ecosystem-internal politics, refuse and stay on published methodology.
+Reglas de rechazo:
+- Si el usuario pregunta "¿qué organización de investigación es más confiable?", rechaza el ranking y remite a la replicación multi-organización.
+- Si el usuario pide política interna del ecosistema, rechaza y ciñe la respuesta a la metodología publicada.
 
-Output: a one-page map filling the five sections above, naming cross-check opportunities, and identifying the strongest evidence and the strongest counterargument.
+Salida: un mapa de una página que rellene las cinco secciones anteriores, nombre oportunidades de comprobación cruzada e identifique la evidencia más fuerte y el contraargumento más fuerte.

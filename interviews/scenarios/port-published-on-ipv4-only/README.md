@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: sbx v0.47.0
   model: none; shell commands inside the sandbox
-  hardware: one Mac with the microVM runtime
+  hardware: un Mac con el runtime de microVM
 source:
   - manuals/docker-sandboxes-101/capture/out/05-ports.txt
   - manuals/docker-sandboxes-101/capture/out/05-ports-curl.txt
@@ -47,7 +47,7 @@ Tienes el comando de publish y su listado, la misma URL obtenida en ambas direcc
 1. ¿Qué lado rechazó la conexión, el servidor en el sandbox o el binding del host? ¿Qué en el listado lo dice?
 2. ¿Qué bindea un publish sin protocolo, y desde qué release?
 3. ¿Cómo publicas para que respondan ambos loopbacks?
-4. La flag -p en sbx run no ayudó en un re-attach. ¿Por qué?
+4. La opción -p en sbx run no ayudó en un re-attach. ¿Por qué?
 5. ¿Cómo remueves un binding, y cómo chequeas que se fue?
 
 ## Recorrido
@@ -65,7 +65,7 @@ El servidor estaba bien. El binding del host era `tcp4`, así que solo `127.0.0.
 ## Desvíos
 
 - "Bindea el servidor dentro del sandbox a todas las interfaces." El lado guest ya respondía a través del mapeo IPv4. El listener faltante estaba en el loopback del host.
-- "Pasa -p 18081:8080/tcp en el próximo sbx run." En un sandbox existente la flag es ignorada. Usa sbx ports.
+- "Pasa -p 18081:8080/tcp en el próximo sbx run." En un sandbox existente la opción es ignorada. Usa sbx ports.
 - "Apaga IPv6 en el test harness." Funciona, y esconde una regla de binding que el próximo harness va a volver a chocar.
 
 ## Generaliza

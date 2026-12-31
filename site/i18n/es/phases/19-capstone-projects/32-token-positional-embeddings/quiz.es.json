@@ -1,6 +1,6 @@
 {
   "lesson": "32-token-positional-embeddings",
-  "title": "Token and Positional Embeddings",
+  "title": "Embeddings de tokens y embeddings posicionales",
   "questions": [
     {
       "stage": "pre",

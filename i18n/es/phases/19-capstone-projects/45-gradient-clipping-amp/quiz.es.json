@@ -1,0 +1,78 @@
+{
+  "lesson": "45-gradient-clipping-amp",
+  "title": "Recorte de gradientes y precisión mixta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué problema resuelve el recorte global de gradiente L2?",
+      "options": [
+        "Un solo lote malo puede disparar la norma del gradiente en órdenes de magnitud; el recorte limita el paso del optimizador en el peor de los casos, de modo que un lote no pueda borrar horas de aprendizaje",
+        "Deriva del vocabulario",
+        "Entrenamiento lento",
+        "Reinicio aleatorio"
+      ],
+      "correct": 0,
+      "explanation": "El recorte es el cinturón de seguridad que evita que un lote ruidoso arruine la curva de pérdida."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el orden correcto de las operaciones de GradScaler en un paso?",
+      "options": [
+        "scaler.scale(loss).backward(); scaler.unscale_(optimizer); clip_grad_norm_; scaler.step(optimizer); scaler.update()",
+        "backward, step, scale, update",
+        "Cualquier orden; el scaler los reordena internamente",
+        "step, scale, unscale, backward, update"
+      ],
+      "correct": 0,
+      "explanation": "Recorta sobre gradientes sin escalar entre unscale_ y step; update siempre se ejecuta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace scaler.update() en un paso omitido?",
+      "options": [
+        "Cierra la ejecución",
+        "Nada",
+        "Divide a la mitad el factor de escala y reinicia el contador de no-inf; olvidarse de llamarlo en la ruta de omisión es el error que produce 'el factor de escala nunca cambió'",
+        "Duplica el factor de escala"
+      ],
+      "correct": 2,
+      "explanation": "El scaler ajusta su factor según la proporción entre pasos omitidos y limpios en los pasos recientes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué es necesario verificar que la pérdida sea finita incluso con un GradScaler?",
+      "options": [
+        "Porque GradScaler es lento",
+        "Es decorativo",
+        "PyTorch lo requiere",
+        "GradScaler maneja los desbordes del paso hacia atrás, pero una pérdida no finita no produce gradientes útiles; omitir antes de backward ahorra cómputo y evita contaminar el estado del scaler"
+      ],
+      "correct": 3,
+      "explanation": "La verificación de la pérdida cubre fallos del paso hacia adelante; el scaler cubre fallos del paso hacia atrás."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la señal en producción en la tasa de omisiones móvil?",
+      "options": [
+        "Avisar siempre ante cualquier omisión",
+        "Un puñado de omisiones por ejecución es saludable; cientos de omisiones por época (por encima de aproximadamente un 5 % de tasa móvil) es una alerta dura de que el modelo está en un régimen que FP16 no puede sostener",
+        "La tasa de omisiones es irrelevante",
+        "Avisar solo ante omisiones consecutivas"
+      ],
+      "correct": 1,
+      "explanation": "Las alertas basadas en la tasa detectan modos de fallo silenciosos que los avisos por omisiones ocasionales no detectarían."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué cambiar de FP16 a autocast BF16 cuando las omisiones son frecuentes?",
+      "options": [
+        "BF16 tiene un rango de exponente más amplio que FP16 y rara vez necesita escalado de la pérdida; la tasa de omisiones suele caer a cero en el mismo modelo",
+        "BF16 es más lento, así que omite menos",
+        "BF16 es más nuevo",
+        "Tradición arbitraria"
+      ],
+      "correct": 0,
+      "explanation": "FP16 prioriza la precisión de la mantisa sobre el rango; BF16 hace el intercambio en la otra dirección y elimina por completo la clase de desbordamiento."
+    }
+  ]
+}

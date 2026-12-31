@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/40-dpo-from-scratch",
+  "title": "Lección de proyecto final 40: Optimización Directa de Preferencias desde cero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de leer: bajo el modelo de preferencias de Bradley-Terry, la probabilidad de que una persona prefiera la completación y_w sobre y_l dado el prompt x es sigmoid(r(x, y_w) - r(x, y_l)). ¿Cuál es la implicación?",
+      "options": [
+        "Solo importa la diferencia de recompensa; cualquier función que se sume tanto a r(x, y_w) como a r(x, y_l) se cancela.",
+        "Debes ajustar r antes de entrenar la política.",
+        "Bradley-Terry requiere una constante de normalización Z(x) que no se anule.",
+        "La función sigmoid es incompatible con la máxima verosimilitud."
+      ],
+      "correct": 0,
+      "explanation": "La preferencia de Bradley-Terry depende solo de la diferencia de recompensa. Todo lo que sea común a ambas completaciones se cancela. Esta es la razón estructural por la que DPO puede evitar un modelo de recompensa explícito: el término que depende solo del prompt en la fórmula de la política óptima se cancela."
+    },
+    {
+      "stage": "check",
+      "question": "La pérdida de DPO para un solo trío es -log sigmoid( beta * ( (logp_w_pol - logp_w_ref) - (logp_l_pol - logp_l_ref) ) ). Si logp_w_pol = logp_w_ref y logp_l_pol = logp_l_ref, ¿cuánto vale la pérdida?",
+      "options": [
+        "beta.",
+        "-1.",
+        "log(2).",
+        "0."
+      ],
+      "correct": 2,
+      "explanation": "Ambas diferencias son cero, así que el argumento de la sigmoid es cero, el valor de la sigmoid es 0.5 y -log(0.5) = log(2). Esta es la pérdida cuando la política no se ha movido en absoluto respecto a la referencia."
+    },
+    {
+      "stage": "check",
+      "question": "Durante el entrenamiento de DPO, la log-probabilidad de la respuesta elegida bajo el modelo de referencia cambia entre épocas porque la política se aleja de él. ¿Verdadero o falso?",
+      "options": [
+        "Verdadero solo cuando beta es distinto de cero.",
+        "Falso, a menos que los gradientes se desactiven explícitamente con no_grad.",
+        "Verdadero: la referencia deriva a medida que la política se actualiza.",
+        "Falso: la referencia está congelada; las log-probabilidades de la referencia se calculan una vez y se reutilizan."
+      ],
+      "correct": 3,
+      "explanation": "La referencia está congelada durante toda la ejecución de DPO. Sus parámetros nunca se actualizan. La implementación o bien guarda las log-probabilidades de la referencia una sola vez, o bien envuelve el forward pass de la referencia en no_grad con requires_grad=False establecido en sus parámetros."
+    },
+    {
+      "stage": "check",
+      "question": "Al tomar el gradiente de L_DPO respecto a logp_w_pol (la log-probabilidad de la política de la completación elegida), ¿cuál es el signo?",
+      "options": [
+        "Positivo (la pérdida aumenta al aumentar la log-probabilidad de la elegida).",
+        "Cero (la pérdida es independiente de las log-probabilidades de la política).",
+        "Indeterminado (depende de la referencia).",
+        "Negativo (la pérdida disminuye al aumentar la log-probabilidad de la elegida)."
+      ],
+      "correct": 3,
+      "explanation": "El gradiente es -beta * (1 - sigmoid(z)), que es no positivo. Aumentar la log-probabilidad de la elegida disminuye la pérdida, que es exactamente la señal de entrenamiento que queremos."
+    },
+    {
+      "stage": "post",
+      "question": "En tu fixture, la pérdida de DPO disminuye pero la política empieza a preferir completaciones más cortas en general, incluso cuando las más cortas son peores. ¿Cuál es la causa más probable?",
+      "options": [
+        "Sesgo de longitud: las secuencias más largas acumulan más términos de log-probabilidad (cada uno negativo), así que la suma de log-probs penaliza la longitud de forma estructural.",
+        "El optimizador está usando una tasa de aprendizaje incorrecta.",
+        "El modelo de referencia no está correctamente congelado.",
+        "El beta es demasiado bajo."
+      ],
+      "correct": 0,
+      "explanation": "La suma de log-probabilidades está sesgada hacia secuencias más cortas porque cada token adicional añade un término de log-probabilidad negativo. La solución estándar es normalizar las log-probs por la longitud de la completación al entrenar y evaluar."
+    },
+    {
+      "stage": "post",
+      "question": "Quieres reemplazar la pérdida sigmoid + log por la variante IPO (z - 1)^2. ¿Cuál es el efecto práctico en la dinámica de entrenamiento?",
+      "options": [
+        "Elimina por completo la necesidad del modelo de referencia.",
+        "No se satura como lo hace la pérdida sigmoidal, lo que la hace más resistente ante etiquetas de preferencia ruidosas.",
+        "No requiere ningún parámetro beta.",
+        "Es matemáticamente equivalente en todos los puntos."
+      ],
+      "correct": 1,
+      "explanation": "La pérdida cuadrática de IPO no se satura como la de la sigmoidal, lo que ayuda cuando las etiquetas de preferencia son ruidosas o cuando algunos trios están mal etiquetados. Empíricamente, reduce la sobreoptimización en conjuntos de datos de preferencias pequeños."
+    }
+  ]
+}

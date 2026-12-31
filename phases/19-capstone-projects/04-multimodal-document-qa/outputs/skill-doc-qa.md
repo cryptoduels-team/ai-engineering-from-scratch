@@ -1,45 +1,45 @@
 ---
 name: doc-qa
-description: Build a vision-first multimodal document QA system on 10k pages with late-interaction retrieval and evidence-region citations.
+description: Construye un sistema de preguntas y respuestas sobre documentos multimodales centrado en visión, con 10k páginas, recuperación de interacción tardía y citas por región de evidencia.
 version: 1.0.0
 phase: 19
 lesson: 04
 tags: [capstone, multimodal, rag, colpali, colqwen, late-interaction, pdf]
 ---
 
-Given a corpus of PDFs (10-Ks, scientific papers, scanned documents), build a pipeline that indexes pages as images using ColPali-style late interaction and answers questions with page-level evidence regions.
+Dado un corpus de PDF (informes 10-K, artículos científicos, documentos escaneados), construye un pipeline que indexe páginas como imágenes con interacción tardía al estilo ColPali y responda preguntas con regiones de evidencia a nivel de página.
 
-Build plan:
+Plan de construcción:
 
-1. Render every PDF page to a 1536x2048 PNG with PyMuPDF at 180 DPI.
-2. Embed every page with ColQwen2.5-v0.2 or ColQwen3-omni. Store multi-vector patch embeddings in Vespa, Qdrant multi-vector, or AstraDB.
-3. Apply DocPruner-style 50% patch pruning. Verify accuracy drop stays under 0.5% on ViDoRe v3.
-4. At query time: embed query tokens; compute MaxSim against every page's patches; rank top-k.
-5. Synthesize with Qwen3-VL-30B or Gemini 2.5 Pro passing the query plus top-5 page images. Require cited `(doc_id, page, region)` anchors.
-6. For equation- or table-heavy pages, run Nougat or dots.ocr as an optional text channel and feed it alongside the image.
-7. Build a Next.js 15 viewer that overlays evidence regions as bounding boxes on the source page.
-8. Evaluate on ViDoRe v3 and M3DocVQA. Produce a content-class × approach matrix comparing vision-first vs OCR-then-text on plain text, tables, charts, handwriting, and equations.
+1. Convierte cada página del PDF a PNG de 1536x2048 con PyMuPDF a 180 DPI.
+2. Genera un embedding por página con ColQwen2.5-v0.2 o ColQwen3-omni. Almacena embeddings de parches multivectoriales en Vespa, Qdrant multivectorial o AstraDB.
+3. Aplica una poda de parches del 50% al estilo DocPruner. Verifica que la caída de exactitud se mantenga por debajo de 0.5% en ViDoRe v3.
+4. En el momento de la consulta: genera el embedding de los tokens de la consulta, calcula MaxSim contra los parches de cada página y ordena los k principales.
+5. Sintetiza con Qwen3-VL-30B o Gemini 2.5 Pro pasando la consulta junto con las imágenes de las 5 páginas principales. Exige anclas citadas `(doc_id, page, region)`.
+6. En páginas con muchas ecuaciones o tablas, ejecuta Nougat o dots.ocr como canal de texto opcional y aliméntalo junto a la imagen.
+7. Construye un visor en Next.js 15 que superponga las regiones de evidencia como cajas delimitadoras sobre la página de origen.
+8. Evalúa en ViDoRe v3 y M3DocVQA. Produce una matriz de clase de contenido × enfoque que compare visión primero frente a OCR y luego texto en texto plano, tablas, gráficos, escritura manual y ecuaciones.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | ViDoRe v3 / M3DocVQA accuracy | Benchmark vs OCR-then-text baseline on matched pages |
-| 20 | Evidence-region grounding | Fraction of cited regions that contain the answer span |
-| 20 | Storage and latency engineering | DocPruner compression, index p95, answer p95 under 2s |
-| 20 | Multi-page reasoning | Accuracy on a hand-labeled 100-question multi-page set |
-| 15 | Source-inspection UX | Overlay fidelity, comparison tools, page-by-page explorer |
+| 25 | Exactitud en ViDoRe v3 / M3DocVQA | Benchmark frente a la línea base de OCR y luego texto en páginas emparejadas |
+| 20 | Anclaje de regiones de evidencia | Fracción de regiones citadas que contienen el fragmento de respuesta |
+| 20 | Ingeniería de almacenamiento y latencia | Compresión de DocPruner, p95 del índice, p95 de respuesta bajo 2s |
+| 20 | Razonamiento entre varias páginas | Exactitud en un conjunto etiquetado a mano de 100 preguntas multipágina |
+| 15 | Experiencia de inspección de fuentes | Fidelidad de la superposición, herramientas de comparación, explorador página por página |
 
-Hard rejects:
+Rechazos duros:
 
-- OCR-first pipelines pitched as "vision-first" by retrofitting OCR text into a single-vector embed.
-- Any system that drops patch-level bounding boxes and therefore cannot render evidence overlays.
-- Storage numbers reported without documenting DocPruner settings.
+- Pipelines con OCR primero presentados como "visión primero" por haber adaptado texto de OCR a un embedding de un solo vector.
+- Cualquier sistema que descarte las cajas delimitadoras por parche y, por tanto, no pueda dibujar superposiciones de evidencia.
+- Cifras de almacenamiento informadas sin documentar los ajustes de DocPruner.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to index scanned legal contracts without a dedicated redaction policy. ColQwen embeddings leak content.
-- Refuse to serve queries against a corpus the user has not disclosed. Audit trail is mandatory for regulated domains.
-- Refuse to compare to OCR-then-text without running both pipelines on the same corpus.
+- Niégate a indexar contratos legales escaneados sin una política de redacción dedicada. Los embeddings de ColQwen filtran contenido.
+- Niégate a responder consultas sobre un corpus que el usuario no ha divulgado. La trazabilidad de auditoría es obligatoria en dominios regulados.
+- Niégate a comparar con OCR y luego texto sin ejecutar ambos pipelines sobre el mismo corpus.
 
-Output: a repo containing the ingestion pipeline, the Vespa (or Qdrant multi-vector) config, the 100-question multi-page eval set, the viewer UI, and a write-up with the content-class x approach matrix and a concrete recommendation for which content classes still favor OCR-then-text in 2026.
+Entrega: un repositorio con el pipeline de ingesta, la configuración de Vespa (o Qdrant multivectorial), el conjunto de evaluación multipágina de 100 preguntas, la interfaz del visor y un informe con la matriz de clase de contenido x enfoque y una recomendación concreta sobre qué clases de contenido siguen favoreciendo OCR y luego texto en 2026.

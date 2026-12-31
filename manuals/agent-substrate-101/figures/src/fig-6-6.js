@@ -36,7 +36,7 @@ const x = mb => X0 + mb * PER_MB;
 
 module.exports = figure('fig-6-6', {
   height: 344,
-  title: 'Memoria en idle de cada dataplane, container por container',
+  title: 'Memoria en reposo de cada dataplane, contenedor por contenedor',
   desc: `Dos barras apiladas en un eje de 0 a 100 MB. El dataplane Envoy tiene ${sides[0].items.length} containers que retienen ${Math.round(sides[0].total)} MB en total: atenet-router y envoy en el pod atenet-router, y envoy, ext-proc, y sdsmint en el pod atenet-egress. Solo sdsmint retiene la CA key. El dataplane agentgateway tiene ${sides[1].items.length} containers que retienen ${Math.round(sides[1].total)} MB en total: un container agentgateway en cada pod. El container agentgateway en atenet-egress retiene la CA key.`,
 }, f => {
   for (let mb = 20; mb <= 100; mb += 20) f.rule(x(mb), 40, x(mb), AXIS, { hue: 'ink-mute', opacity: 0.2 });
@@ -79,5 +79,5 @@ module.exports = figure('fig-6-6', {
     f.rule(x(mb), AXIS, x(mb), AXIS + 5, { hue: 'ink' });
     f.text(x(mb), AXIS + 18, String(mb), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text(x(50), AXIS + 36, 'MB de memoria en idle, una muestra por container', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
+  f.text(x(50), AXIS + 36, 'MB de memoria en reposo, una muestra por contenedor', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
 });

@@ -36,7 +36,7 @@ Los tokens de texto son causales. Los códigos de imagen atienden a todos los de
 
 | Diseño | Pases por imagen | Pérdidas | Extras gratis |
 |---|---|---|---|
-| Next-token sobre códigos | uno por código, 1024 a 4096 | una cross-entropy | video con un tokenizer 3D; un stack para todo |
+| Next-token sobre códigos | uno por código, 1024 a 4096 | una cross-entropy | video con un tokenizador 3D; un stack para todo |
 | Difusión continua en el transformer | unos 20 | cross-entropy más una pérdida de difusión sobre parches | la fidelidad más alta, sin cuantizador |
 | Decoding discreto enmascarado | unos 16 | una cross-entropy sobre posiciones enmascaradas | inpainting; un checkpoint para responder, escribir y generar |
 
@@ -44,7 +44,7 @@ Por pase, el diseño enmascarado es más barato que la difusión continua, porqu
 
 ### Lo que paga el diseño enmascarado
 
-Mantiene el techo del tokenizer de todo diseño discreto: la imagen no puede ser mejor que la reconstrucción del cuantizador. Desenmascarar todo en un pase falla, porque los códigos se predicen de forma independiente y el resultado es incoherente; el schedule existe para que los códigos confirmados condicionen al resto.
+Mantiene el techo del tokenizador de todo diseño discreto: la imagen no puede ser mejor que la reconstrucción del cuantizador. Desenmascarar todo en un pase falla, porque los códigos se predicen de forma independiente y el resultado es incoherente; el schedule existe para que los códigos confirmados condicionen al resto.
 
 ### Inpainting gratis
 
@@ -55,7 +55,7 @@ Enmascara los códigos de una región, alimenta el resto más un prompt de texto
 - **Nivel 3:** ¿Por qué el modelo no puede desenmascarar todo en un pase? Esperado: cada posición enmascarada se predice desde una marginal que ignora a las demás, así que los códigos muestreados no coinciden; confirmar primero los confiables da condicionamiento al resto.
 - **Nivel 3:** ¿Por qué un schedule coseno gana a uno lineal? Esperado: gasta más pasos en las razones de medio rango donde cada predicción es más informativa, mientras que un schedule lineal se aplana antes.
 - **Nivel 4:** ¿Dónde difiere el costo por paso entre el discreto enmascarado y la difusión continua? Esperado: ambos son pases completos del transformer, pero la cabeza discreta emite logits sobre el codebook mientras la cabeza continua regresa una velocidad para cada parche; el pase discreto es más barato por paso.
-- **Nivel 4:** ¿Qué te haría renunciar a la simplicidad de un solo modelo por un especialista? Esperado: un requisito de fidelidad por encima del techo del tokenizer, o un presupuesto de latencia que ni dieciséis pases completos puedan cumplir, donde gana un generador continuo dedicado.
+- **Nivel 4:** ¿Qué te haría renunciar a la simplicidad de un solo modelo por un especialista? Esperado: un requisito de fidelidad por encima del techo del tokenizador, o un presupuesto de latencia que ni dieciséis pases completos puedan cumplir, donde gana un generador continuo dedicado.
 
 ## Respuestas incorrectas
 

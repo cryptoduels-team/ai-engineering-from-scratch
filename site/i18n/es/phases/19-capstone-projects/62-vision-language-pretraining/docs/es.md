@@ -2,10 +2,10 @@
 
 > El codificador, la proyección y el decodificador están conectados. Ahora hay que entrenarlos juntos. Dos objetivos dirigen el aprendizaje: una pérdida contrastiva imagen-texto (InfoNCE) que acerca los pares coincidentes en el espacio de embeddings conjunto, y una pérdida de modelado de lenguaje que pide al decodificador generar un caption para cada imagen. Combinadas, enseñan a la red tanto a encontrar la imagen correcta para un caption como a escribir un caption para la imagen.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lecciones 30-37 de la Fase 19 (fundamentos del Track B)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lecciones 30-37 de la Fase 19 (fundamentos del Track B)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -24,19 +24,19 @@ InfoNCE se encarga de la mitad del ranking. Para un batch de N pares, el modelo 
 
 ```mermaid
 flowchart TB
-  Batch[batch of N image-caption pairs] --> Enc[vision encoder]
-  Batch --> Tok[tokenize captions]
-  Enc --> Pool[CLS pool + projection]
-  Tok --> TxtEnc[text encoder mean pool]
-  Pool --> ImgEmb[image embeddings N x D]
-  TxtEnc --> TxtEmb[text embeddings N x D]
-  ImgEmb --> Sim[similarity matrix N x N]
+  Batch[lote de N pares imagen-subtítulo] --> Enc[codificador de visión]
+  Batch --> Tok[tokenizar subtítulos]
+  Enc --> Pool[pool CLS + proyección]
+  Tok --> TxtEnc[pool medio del codificador de texto]
+  Pool --> ImgEmb[embeddings de imagen N x D]
+  TxtEnc --> TxtEmb[embeddings de texto N x D]
+  ImgEmb --> Sim[matriz de similitud N x N]
   TxtEmb --> Sim
-  Sim --> CL[InfoNCE bidirectional]
-  Enc --> Dec[cross-attention decoder]
+  Sim --> CL[InfoNCE bidireccional]
+  Enc --> Dec[decodificador de cross-attention]
   Tok --> Dec
-  Dec --> LM[language modeling cross-entropy]
-  CL --> Total[contrastive + LM]
+  Dec --> LM[entropía cruzada de modelado de lenguaje]
+  CL --> Total[contrastivo + LM]
   LM --> Total
 ```
 

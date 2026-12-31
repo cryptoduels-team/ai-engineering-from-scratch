@@ -1,66 +1,66 @@
-# Read MIME without losing message identity
+# Lee MIME sin perder la identidad del mensaje
 
-> Parse exported messages and preserve their exact plain-text evidence.
+> Analiza los mensajes exportados y conserva la evidencia exacta de su texto plano.
 
-**Type:** Build  
-**Language:** Python  
-**Stage:** 1 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Python  
+**Etapa:** 1 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-An email is a structured message, not a body obtained by splitting at the first blank line. MIME can contain multiple alternatives, attachments and transfer encodings. Use BytesParser with an explicit policy, then select the plain-text body. Keep the sender, subject, message ID, reference IDs and body status beside the text.
+Un correo es un mensaje estructurado, no un cuerpo obtenido al partir por la primera línea en blanco. MIME puede contener varias alternativas, adjuntos y codificaciones de transferencia. Usa BytesParser con una política explícita y luego selecciona el cuerpo de texto plano. Conserva el remitente, el asunto, el id del mensaje, los ids de referencia y el estado del cuerpo junto al texto.
 
 ```figure
 pj-inbox-triage-desk-1
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-A message with From: Ada <ada@example.invalid>, Message-ID: <a@example.invalid>, and the body Please reserve a chair produces sender ada@example.invalid and the exact body text. A second HTML alternative must not replace that text. If Message-ID is absent, a digest of the original bytes supplies stable local identity.
+Un mensaje con From: Ada <ada@example.invalid>, Message-ID: <a@example.invalid> y el cuerpo Please reserve a chair produce el remitente ada@example.invalid y el texto exacto del cuerpo. Una segunda alternativa HTML no debe reemplazar ese texto. Si falta Message-ID, un resumen de los bytes originales aporta una identidad local estable.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de escribir código, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Guarda el resultado esperado junto a tu implementación para distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `parse_message(raw: bytes) -> dict`
 
-Return keys id, sender, subject, text, references and body_status. Reject empty input, input larger than 1,000,000 bytes, and missing sender addresses. Collapse whitespace in the subject but preserve body line breaks. Deduplicate reference IDs. An HTML-only body becomes empty text with no-plain-body status.
+Devuelve las claves id, sender, subject, text, references y body_status. Rechaza una entrada vacía, una entrada de más de 1,000,000 bytes y direcciones de remitente ausentes. Colapsa los espacios del asunto pero conserva los saltos de línea del cuerpo. Deduplica los ids de referencia. Un cuerpo solo con HTML queda como texto vacío con estado no-plain-body.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén funcionando las etapas anteriores. Implementa estas funciones en tu espacio de trabajo del aprendiz y deja la solución de referencia cerrada mientras trabajas el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Start with one plain message, then construct multipart/alternative. Prefer the parser's get_body over traversing every text part: an attached text file is not the email body. Test fallback IDs by parsing the same bytes twice.
+Empieza con un mensaje simple y luego construye un multipart/alternative. Prefiere get_body del analizador antes que recorrer cada parte de texto: un archivo de texto adjunto no es el cuerpo del correo. Prueba los ids de reserva analizando los mismos bytes dos veces.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una sola vez desde la raíz del repositorio y después ejecuta las pruebas acumuladas:
 
 ```bash
 python3 scripts/project_test.py inbox-triage-desk --init my-inbox-triage-desk
 python3 scripts/project_test.py inbox-triage-desk --stage 1 --path my-inbox-triage-desk
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza de forma intencionada un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado aprobado exige que se ejecute cada prueba seleccionada; una prueba omitida no demuestra que la etapa esté completa.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-Why must two messages with the same subject still keep separate identities? What information would be lost if HTML were silently converted to plain text?
+¿Por qué dos mensajes con el mismo asunto deben conservar identidades separadas? ¿Qué información se perdería si el HTML se convirtiera en silencio a texto plano?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-An HTML review desk, triage.json, and downloadable unsent .eml drafts. The default classifier uses explicit phrase rules, not an LLM. It handles a folder of exported messages and never connects to your mailbox or sends replies. Dates, urgency and promised actions are not inferred.
+Una mesa de revisión HTML, triage.json y borradores .eml sin enviar y descargables. El clasificador por defecto usa reglas de frases explícitas, no un LLM. Procesa una carpeta de mensajes exportados y nunca se conecta a tu buzón ni envía respuestas. Las fechas, la urgencia y las acciones prometidas no se infieren.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-inbox-triage-desk
 python3 main.py --input ./fixtures --out ./inbox-output
 ```
 
-Add a local attachment inventory with names and sizes. Keep attachments separate from text used for triage.
+Añade un inventario local de adjuntos con nombres y tamaños. Mantén los adjuntos separados del texto que se usa para clasificar.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/email.parser.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://docs.python.org/3/library/email.parser.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas propias del proyecto se indican arriba.

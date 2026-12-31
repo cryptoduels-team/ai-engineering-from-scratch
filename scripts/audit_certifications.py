@@ -849,8 +849,8 @@ def check_ai_native_learning_surface(audit: Audit, actual_lessons: set[str]) -> 
         "learning-artifacts/claude/",
         "python3 \"$LESSON/code/main.py\"",
         "python3 -m unittest discover",
-        "not affiliated",
-        "not included in the repository's EPUB/PDF book workflow",
+        "No está afiliada a Anthropic",
+        "se incluye de forma intencional en el proceso de generación de libros EPUB/PDF",
     )
     for token in guide_tokens:
         if token not in guide:
@@ -863,9 +863,9 @@ def check_ai_native_learning_surface(audit: Audit, actual_lessons: set[str]) -> 
         "learning-artifacts/claude/",
         "python3 <lesson-path>/code/main.py",
         "python3 -m unittest discover",
-        "Assessment mode",
-        "Never invent fake API code",
-        "book-generation pipeline",
+        "## Modo de evaluación",
+        "Nunca inventes\ncódigo de API falso",
+        "no las incluyas en el proceso de generación de libros del repositorio",
     )
     for token in skill_tokens:
         if token not in skill:
@@ -880,13 +880,13 @@ def check_ai_native_learning_surface(audit: Audit, actual_lessons: set[str]) -> 
         "certifications/claude/GETTING_STARTED.md",
         "skills/claude-certification/SKILL.md",
         "CLAUDE-CERTIFICATION.md",
-        "intentionally not converted into the books",
+        "Los planes de estudio de certificación no se incluyen en los libros.",
     )
     for token in readme_tokens:
         if token not in root_readme:
             audit.add("C080", ROOT_README_PATH, f"root README is missing certification onboarding text {token!r}")
 
-    for token in ("GETTING_STARTED.md", "../../skills/claude-certification/SKILL.md", "outside the EPUB/PDF book workflow"):
+    for token in ("GETTING_STARTED.md", "../../skills/claude-certification/SKILL.md", "fuera del proceso de generación de libros EPUB/PDF"):
         if token not in cert_readme:
             audit.add("C080", CERT_README_PATH, f"certification README is missing {token!r}")
     for lesson_path in sorted(actual_lessons):
@@ -909,7 +909,7 @@ def check_ai_native_learning_surface(audit: Audit, actual_lessons: set[str]) -> 
 
 def check_public_pages(audit: Audit) -> None:
     for page in PUBLIC_CERT_PAGES:
-        if not page.is_file() or "not affiliated" not in page.read_text(encoding="utf-8").lower():
+        if not page.is_file() or not re.search(r"\bno está afiliad[oa]\b", page.read_text(encoding="utf-8"), re.IGNORECASE):
             audit.add("C007", page, "public certification page must display the non-affiliation statement")
 
 
@@ -922,7 +922,7 @@ def run_provider_audit(audit: Audit, slug: str) -> None:
     for field in ("name", "provider", "publisher", "lastVerified", "guideVersion", "guideEffective", "summary", "disclaimer", "scoringNotice", "sourcePolicy"):
         require_string(audit, PROGRAM_PATH, program.get(field), field)
     disclaimer = str(program.get("disclaimer", "")).lower()
-    if "not affiliated" not in disclaimer or "not" not in disclaimer or PROVIDER_ENTITY not in disclaimer:
+    if not re.search(rf"\bno está afiliado a (?:la )?{re.escape(PROVIDER_ENTITY)}\b", disclaimer):
         audit.add("C007", PROGRAM_PATH, f"disclaimer must state that the curriculum is not affiliated with {PROVIDER_ENTITY}")
 
     declared_tracks = program.get("tracks")
@@ -946,7 +946,7 @@ def run_provider_audit(audit: Audit, slug: str) -> None:
     readme_text = CERT_README_PATH.read_text(encoding="utf-8") if CERT_README_PATH.is_file() else ""
     readme_counts = {
         code: int(count)
-        for code, count in re.findall(r"^\|\s*([A-Z][A-Z0-9-]+)\s*\|.*\|\s*(\d+)\s+lessons\s*\|$", readme_text, re.MULTILINE)
+        for code, count in re.findall(r"^\|\s*([A-Z][A-Z0-9-]+)\s*\|.*\|\s*(\d+)\s+lecciones\s*\|$", readme_text, re.MULTILINE)
     }
     for track in tracks_by_id.values():
         exam_code = track.get("examCode")

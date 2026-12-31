@@ -1,57 +1,57 @@
-# Make the approval invariant explicit in the plan
+# Indica en el plan qué acciones requieren aprobación
 
-> An update action with requiresApproval=false fails. A lookup-only plan with requiresApproval=true also violates the stated representation. One through ten actions are allowed, and every action has a supported tool and nonempty query.
+> Una acción update con requiresApproval=false falla. Un plan que solo tiene lookup con requiresApproval=true también viola la representación declarada. Se permiten de una a diez acciones, y cada acción tiene una herramienta admitida y una consulta no vacía.
 
-**Type:** Build
-**Stage:** 2 of 4
-**Time:** About 2 hours
+**Tipo:** Construcción
+**Etapa:** 2 de 4
+**Tiempo:** Unas 2 horas
 
-## The useful boundary
+## Alcance práctico
 
-A read classification creates lookup; a write classification creates update. Validate the resulting plan again at execution because it may have been serialized or edited. The requiresApproval flag must equal whether any action is update. This prevents one boolean from silently disabling a gate.
+Una clasificación de lectura crea lookup; una de escritura crea update. Valida el plan resultante otra vez en la ejecución, porque puede haber sido serializado o editado. El indicador requiresApproval debe equivaler a si alguna acción es update. Esto impide que un booleano desactive en silencio una puerta.
 
 ```figure
 pj-typed-workflow-agent-with-mastra-2
 ```
 
-## Work the example
+## Resuelve el ejemplo
 
-An update action with requiresApproval=false fails. A lookup-only plan with requiresApproval=true also violates the stated representation. One through ten actions are allowed, and every action has a supported tool and nonempty query.
+Una acción update con requiresApproval=false falla. Un plan que solo tiene lookup con requiresApproval=true también viola la representación declarada. Se permiten de una a diez acciones, y cada acción tiene una herramienta admitida y una consulta no vacía.
 
-Write the returned fields and the expected side-effect count before coding. Keep a second input that should fail so the successful example cannot become a hard-coded answer.
+Anota los campos devueltos y el número esperado de efectos secundarios antes de programar. Conserva una segunda entrada que deba fallar para que el ejemplo correcto no pueda convertirse en una respuesta fija.
 
-## Build the contract
+## Define el contrato
 
-Implement `makePlan(classification), validatePlan(plan) in main.ts` in your learner workspace. Preserve the exported names and continue using earlier stages rather than duplicating their policies.
+Implementa `makePlan(classification), validatePlan(plan) in main.ts` en tu espacio de trabajo de aprendizaje. Conserva los nombres exportados y sigue usando las etapas anteriores en lugar de duplicar sus políticas.
 
-The scratch checkpoint is local JSON, not authenticated authorization. The optional framework stores the actual plan and binds approval to its digest and ticket ID. A digest detects mismatched context; it does not identify who approved the operation.
+El punto de control de borrador es JSON local, no una autorización autenticada. El framework opcional almacena el plan real y vincula la aprobación a su resumen y al id del ticket. Un resumen detecta un contexto que no coincide; no identifica quién aprobó la operación.
 
-## Hints
+## Pistas
 
-Test a valid plan, then modify one field at a time. Check the action list before counting write tools. Keep the query unchanged so a resumed workflow cannot quietly execute a rewritten request.
+Prueba un plan válido y luego modifica un campo cada vez. Comprueba la lista de acciones antes de contar las herramientas de escritura. Mantén la consulta sin cambios para que un flujo de trabajo reanudado no ejecute en silencio una petición reescrita.
 
-## Verify your work
+## Comprueba tu trabajo
 
 ```bash
 python3 scripts/project_test.py typed-workflow-agent-with-mastra --init my-typed-workflow-agent-with-mastra
 python3 scripts/project_test.py typed-workflow-agent-with-mastra --stage 2 --path my-typed-workflow-agent-with-mastra --strict
 ```
 
-Initialize once. Cumulative tests import your workspace and preserve your earlier source. A reference-solution run verifies the teaching implementation and never grants a learner certificate. Optional SDK checks require the dependencies and commands in the project README.
+Inicializa una vez. Las pruebas acumulativas importan tu espacio de trabajo y conservan tu código anterior. Una ejecución de la solución de referencia verifica la implementación didáctica y nunca otorga un certificado de aprendiz. Las comprobaciones opcionales del SDK requieren las dependencias y comandos del README del proyecto.
 
-## Inspect the result
+## Examina el resultado
 
-What additional identity and access controls would a public approval endpoint need? Why is a plan hash alone insufficient?
+¿Qué controles adicionales de identidad y acceso necesitaría un punto de aprobación público? ¿Por qué no basta el hash de un plan?
 
-The completed project produces a scratch HTML/JSON workflow review and a real Mastra run stored in SQLite with a plan-bound approval document.
+El proyecto completado produce una revisión del flujo de trabajo en HTML/JSON de borrador y una ejecución real de Mastra almacenada en SQLite con un documento de aprobación vinculado al plan.
 
 ```bash
 cd projects/typed-workflow-agent-with-mastra/solution
 node --experimental-strip-types cli.ts --ticket fixtures/ticket.json --out workflow-output
 ```
 
-Replace the fixture with a small input from your own workflow. Keep expected outcomes and observed evidence together, then retain a separate set of cases for evaluation. Provider request tests establish serialization and control flow; they do not establish model quality.
+Sustituye el caso de prueba por una entrada pequeña de tu propio flujo de trabajo. Mantén juntos los resultados esperados y la evidencia observada, y conserva después un conjunto aparte de casos para evaluación. Las pruebas de solicitud al proveedor establecen la serialización y el flujo de control; no establecen la calidad del modelo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://mastra.ai/docs/workflows/suspend-and-resume). The implementation, policy choices and examples are original.
+[Documentación oficial de la API](https://mastra.ai/docs/workflows/suspend-and-resume). La implementación, las decisiones de política y los ejemplos son originales.

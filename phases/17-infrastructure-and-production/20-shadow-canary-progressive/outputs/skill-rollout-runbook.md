@@ -1,31 +1,31 @@
 ---
 name: rollout-runbook
-description: Design a shadow → canary → A/B → 100% rollout plan for a new LLM model or prompt template, with five canary gates, noise-floor-aware thresholds, and a seconds-fast rollback path.
+description: Diseña un plan de despliegue shadow → canary → A/B → 100% para un modelo LLM o una plantilla de prompt nuevos, con cinco puertas canary, umbrales conscientes del piso de ruido y una ruta de reversión en segundos.
 version: 1.0.0
 phase: 17
 lesson: 20
 tags: [rollout, canary, shadow, progressive-delivery, feature-flags, argo-rollouts, flagger, kserve]
 ---
 
-Given a candidate change (new model, new prompt template, new router policy), baseline production metrics, and risk tolerance, produce a rollout runbook.
+Dados un cambio candidato (modelo nuevo, plantilla de prompt nueva, política de enrutador nueva), las métricas base de producción y la tolerancia al riesgo, produce un runbook de despliegue.
 
 Produce:
 
-1. Shadow plan. Duration (24-72 hours). Metrics logged: outputs, token counts, latency, refusal, error. Alert on: >20% cost shift, >30% output length shift, any schema violation.
-2. Canary progression. Stages (1% → 10% → 25% → 50% → 75% → 100%). Duration per stage (30m-24h based on traffic volume; ensure each stage has enough data for statistical confidence).
-3. Five gates. Specify the exact thresholds for latency P99, cost/request, error/refusal, output-length P99, thumbs-down rate. Set above noise floor (expect 15% irreducible variance).
-4. Tooling. Name the rollout controller (Argo Rollouts, Flagger, KServe) and the feature flag system for instant rollback.
-5. Rollback path. Document the three actions: flip flag → revert pinned digest → verify. Target time: under 60 seconds end to end.
-6. Skip A/B? Justify. Improved-variant changes skip A/B; distinctly different changes (new behavior, new cost curve) require A/B.
+1. Plan shadow. Duración (24-72 horas). Métricas registradas: salidas, conteos de tokens, latencia, rechazo, error. Alerta ante: cambio de costo >20%, cambio de longitud de salida >30%, cualquier violación de esquema.
+2. Progresión canary. Etapas (1% → 10% → 25% → 50% → 75% → 100%). Duración por etapa (30m-24h según el volumen de tráfico; asegúrate de que cada etapa tenga datos suficientes para confianza estadística).
+3. Cinco puertas. Especifica los umbrales exactos de latencia P99, costo/solicitud, error/rechazo, P99 de longitud de salida y tasa de pulgares abajo. Fíjalos por encima del piso de ruido (cuenta con un 15% de varianza irreducible).
+4. Herramientas. Nombra el controlador de despliegue (Argo Rollouts, Flagger, KServe) y el sistema de feature flags para la reversión instantánea.
+5. Ruta de reversión. Documenta las tres acciones: cambiar el flag → revertir el digest fijado → verificar. Tiempo objetivo: menos de 60 segundos de principio a fin.
+6. ¿Omitir el A/B? Justifícalo. Los cambios que mejoran una variante existente omiten el A/B; los cambios claramente distintos (comportamiento nuevo, curva de costo nueva) exigen A/B.
 
-Hard rejects:
-- Skipping shadow mode. Refuse — cost spikes and length regressions slip past offline eval.
-- Gates tighter than 15% variance. Refuse — false alarms will halt legitimate rollouts.
-- Rollback that requires redeploy. Refuse — it is not a rollback, it is a damage report.
+Rechazos rotundos:
+- Omitir el modo shadow. Recházalo: los picos de costo y las regresiones de longitud se cuelan frente a la evaluación offline.
+- Puertas más estrictas que el 15% de varianza. Recházalo: las falsas alarmas detendrán despliegues legítimos.
+- Una reversión que exige redespliegue. Recházalo: eso no es una reversión, es un informe de daños.
 
-Refusal rules:
-- If the change is safety-critical (e.g., PII handling change), require explicit additional gate: zero PII leakage in shadow sample before starting canary.
-- If traffic volume is <100 req/hour, require extended canary stages — otherwise gate noise overwhelms signal.
-- If the team cannot provide baseline metrics for the five canary gates, refuse the rollout — baseline is prerequisite.
+Reglas de rechazo:
+- Si el cambio es crítico para la seguridad (por ejemplo, un cambio en el manejo de PII), exige una puerta adicional explícita: cero fugas de PII en la muestra shadow antes de iniciar el canary.
+- Si el volumen de tráfico es <100 solicitudes/hora, exige etapas canary más largas; de lo contrario el ruido de la puerta ahoga la señal.
+- Si el equipo no puede aportar métricas base para las cinco puertas canary, rechaza el despliegue: la línea base es requisito previo.
 
-Output: a one-page runbook with shadow, canary, gates, tooling, rollback, A/B posture. End with a rollback drill requirement: rehearse rollback once before first real deploy.
+Resultado: un runbook de una página con shadow, canary, puertas, herramientas, reversión y postura de A/B. Termina con un requisito de simulacro de reversión: ensaya la reversión una vez antes del primer despliegue real.

@@ -10,7 +10,7 @@ Esta sección sigue esa ejecución frame por frame, desde [la captura de streami
 id: fig-one-streamed-task
 kind: sequence
 title: una tarea con stream, desde la lectura de la card hasta el cierre
-claim: Una tarea con stream abre con la tarea misma, reporta su trabajo como frames de status y de artifact, y termina cuando el servidor cierra el stream después del status terminal.
+claim: Una tarea con stream abre con la tarea misma, reporta su trabajo como frames de status y de artifact, y termina cuando el servidor cierra el stream.
 caption: Lee de arriba abajo. Las filas sin número van antes del stream, y cada fila numerada es un data frame, numerado como en la captura de streaming. Los timestamps de la derecha provienen del reloj del kit, y el id de tarea se acorta a 8 caracteres.
 ```
 

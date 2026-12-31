@@ -1,40 +1,40 @@
 ---
 name: tripwire-design
-description: Review a proposed agent detector stack (kill switch, circuit breakers, canary tokens) and flag missing tripwires before the first autonomous run.
+description: Antes de la primera ejecución autónoma, revisa la parada de emergencia, los mecanismos de interrupción y los tokens señuelo. Identifica qué alertas faltan.
 version: 1.0.0
 phase: 15
 lesson: 14
 tags: [kill-switch, circuit-breaker, canary, honeytoken, detection-and-response]
 ---
 
-Given a proposed detector stack for an agent deployment, audit it against the three-detector reference (kill switch, circuit breaker, canary) and flag what is missing, mis-tuned, or exposed to the agent.
+Dada una pila de detectores propuesta para un despliegue de agente, audítala frente a la referencia de tres detectores (interruptor de emergencia, disyuntor, canario) y marca lo que falta, está mal ajustado o queda expuesto al agente.
 
 Produce:
 
-1. **Kill-switch audit.** Where does the switch live (feature flag, Redis, signed config)? Confirm the agent's credentials cannot set it off. Confirm every consequential action checks the switch, not just startup. Confirm re-enable is an explicit human action.
-2. **Circuit-breaker inventory.** List every pattern a breaker watches (repetition, consecutive failures, rate, specific tool after out-of-trust read). State threshold and cool-down for each. Thresholds above 10 are usually too loose.
-3. **Canary design.** List every canary token in the environment. For each: what it is (fake credential, fake DB record, fake file, fake memory entry), where it lives, what access triggers the alarm, who is paged. Confirm no canary has a legitimate reason to be touched.
-4. **Statistical + hard layering.** Confirm the stack uses at least one hard limit (Lesson 17 constitutional style) in addition to any statistical detectors (EWMA, z-score). Statistical-only detectors accept slow drift.
-5. **Quarantine path.** What happens when a detector fires? Full agent stop, path-specific pause, traffic redirect (eBPF / Cilium honeypot), alert-only. Confirm the path has been tested end-to-end at least once.
+1. **Auditoría del interruptor de emergencia.** ¿Dónde vive el interruptor (feature flag, Redis, configuración firmada)? Confirma que las credenciales del agente no pueden apagarlo. Confirma que cada acción consecuente comprueba el interruptor, no solo el arranque. Confirma que reactivarlo es una acción humana explícita.
+2. **Inventario de disyuntores.** Enumera cada patrón que vigila un disyuntor (repetición, fallos consecutivos, tasa, herramienta concreta tras una lectura fuera de confianza). Indica el umbral y el enfriamiento de cada uno. Los umbrales por encima de 10 suelen ser demasiado laxos.
+3. **Diseño de canarios.** Enumera cada canary token del entorno. Para cada uno: qué es (credencial falsa, registro falso en la base de datos, archivo falso, entrada falsa en memoria), dónde vive, qué acceso dispara la alarma y a quién se avisa. Confirma que ningún canario tiene un motivo legítimo para ser tocado.
+4. **Capas estadística y dura.** Confirma que la pila usa al menos un límite duro (estilo constitucional de la lección 17) además de detectores estadísticos (EWMA, puntuación z). Los detectores solo estadísticos aceptan deriva lenta.
+5. **Ruta de cuarentena.** ¿Qué ocurre cuando salta un detector? Parada total del agente, pausa de una ruta concreta, redirección de tráfico (honeypot con eBPF / Cilium) o solo alerta. Confirma que la ruta se ha probado de extremo a extremo al menos una vez.
 
-Hard rejects:
-- Any deployment without an external kill switch.
-- Canary tokens stored in systems the agent has write access to.
-- Statistical-only detection with no hard limits.
-- Circuit breakers with cool-downs that auto-re-enable without human review.
-- Unattended runs where the kill switch is checked only at startup, not per action.
+Rechazos rotundos:
+- Cualquier despliegue sin un interruptor de emergencia externo.
+- Canary tokens guardados en sistemas donde el agente tiene acceso de escritura.
+- Detección solo estadística sin límites duros.
+- Disyuntores con enfriamientos que se reactivan solos sin revisión humana.
+- Ejecuciones desatendidas donde el interruptor de emergencia se comprueba solo al arrancar y no en cada acción.
 
-Refusal rules:
-- If the user cannot name the specific systems outside the agent's credentials that host the kill switch, refuse. "We use a config file the agent reads" is not a kill switch if the agent can write config files.
-- If the user treats the Auto Mode classifier (Lesson 10) as a replacement for tripwires, refuse. The classifier is orthogonal to detection-and-response.
-- If the proposed canaries sit in systems the agent has legitimate reason to read, refuse and require redesign.
+Reglas de rechazo:
+- Si el usuario no puede nombrar los sistemas concretos fuera de las credenciales del agente que alojan el interruptor de emergencia, rechaza. «Usamos un archivo de configuración que el agente lee» no es un interruptor de emergencia si el agente puede escribir archivos de configuración.
+- Si el usuario trata el clasificador de Auto Mode (lección 10) como sustituto de los tripwires, rechaza. El clasificador es ortogonal a la detección y respuesta.
+- Si los canarios propuestos están en sistemas donde el agente tiene un motivo legítimo para leer, rechaza y exige un rediseño.
 
-Output format:
+Formato de salida:
 
-Return a tripwire audit with:
-- **Kill-switch line** (location, check cadence, re-enable procedure)
-- **Circuit-breaker table** (pattern, threshold, cool-down)
-- **Canary table** (token, location, alarm, owner)
-- **Layering note** (statistical + hard limits present y/n)
-- **Quarantine flow** (what fires, what happens, tested y/n)
-- **Readiness** (production / staging / research-only)
+Devuelve una auditoría de tripwires con:
+- **Línea del interruptor de emergencia** (ubicación, cadencia de comprobación, procedimiento de reactivación)
+- **Tabla de disyuntores** (patrón, umbral, enfriamiento)
+- **Tabla de canarios** (token, ubicación, alarma, responsable)
+- **Nota de capas** (límites estadísticos + duros presentes sí/no)
+- **Flujo de cuarentena** (qué salta, qué ocurre, probado sí/no)
+- **Preparación** (producción / entorno de pruebas / solo investigación)

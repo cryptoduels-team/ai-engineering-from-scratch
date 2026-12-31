@@ -2,10 +2,10 @@
 
 > Park et al. 2023 (UIST '23, arXiv:2304.03442) pobló **Smallville**, un sandbox de 25 agentes, con una arquitectura de tres partes: **flujo de memoria** (*memory stream*, registro en lenguaje natural), **reflexión** (síntesis de orden superior que el agente genera sobre su propio flujo) y **plan** (comportamiento a nivel de día, luego subplanes). El resultado emblemático fue la emergencia de la fiesta del Día de San Valentín: un agente al que se le dio como semilla «quiere organizar una fiesta de San Valentín», sin programación adicional, produjo invitaciones que se difundieron por la población, coordinó citas y la fiesta ocurrió — partiendo de 24 agentes que comenzaron sin ningún conocimiento de ella. Las ablaciones muestran que los tres componentes son necesarios para la credibilidad. Los fallos documentados son errores de normas espaciales (entrar en tiendas cerradas, compartir baños de una sola persona). Esta es la arquitectura de referencia para simulaciones de agentes y evaluación social multiagente en 2026.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 04 (Modelo Primitivo), Fase 16 · 13 (Memoria Compartida)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 04 (Modelo Primitivo), Fase 16 · 13 (Memoria Compartida)
+**Tiempo:** ~75 minutos
 
 ## Problema
 

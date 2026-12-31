@@ -33,7 +33,7 @@ DPO reduce RLHF a un solo paso de aprendizaje supervisado. Un modelo. Una funci�
 RLHF optimiza este objetivo:
 
 ```math
-\text{maximize:} \quad \mathbb{E}[R(x, y)] - \beta \cdot \mathrm{KL}(\pi \,\|\, \pi_{\text{ref}})
+\text{maximizar:} \quad \mathbb{E}[R(x, y)] - \beta \cdot \mathrm{KL}(\pi \,\|\, \pi_{\text{ref}})
 ```
 
 donde $R$ es el modelo de recompensa, $\pi$ es la política, $\pi_{\text{ref}}$ es el modelo de referencia y $\beta$ es el coeficiente KL.
@@ -84,28 +84,28 @@ La pérdida de DPO empuja al modelo a aumentar el cociente de log-probabilidades
 
 ```mermaid
 graph TD
-    subgraph DPO["DPO Training"]
+    subgraph DPO["Entrenamiento DPO"]
         direction TB
-        D["Preference Dataset\n(prompt, winner, loser)"] --> P1["Compute log P(winner)\nunder current model"]
-        D --> P2["Compute log P(loser)\nunder current model"]
-        D --> R1["Compute log P(winner)\nunder reference model"]
-        D --> R2["Compute log P(loser)\nunder reference model"]
+        D["Conjunto de preferencias\n(prompt, ganadora, perdedora)"] --> P1["Calcula log P(ganadora)\ncon el modelo actual"]
+        D --> P2["Calcula log P(perdedora)\ncon el modelo actual"]
+        D --> R1["Calcula log P(ganadora)\ncon el modelo de referencia"]
+        D --> R2["Calcula log P(perdedora)\ncon el modelo de referencia"]
 
-        P1 --> RATIO_W["Log ratio (winner)\nlog pi/pi_ref"]
+        P1 --> RATIO_W["Cociente log (ganadora)\nlog pi/pi_ref"]
         R1 --> RATIO_W
-        P2 --> RATIO_L["Log ratio (loser)\nlog pi/pi_ref"]
+        P2 --> RATIO_L["Cociente log (perdedora)\nlog pi/pi_ref"]
         R2 --> RATIO_L
 
         RATIO_W --> DIFF["beta * (ratio_w - ratio_l)"]
         RATIO_L --> DIFF
 
         DIFF --> LOSS["-log sigmoid(diff)"]
-        LOSS --> UPDATE["Gradient update\non current model"]
+        LOSS --> UPDATE["Actualización de gradiente\nsobre el modelo actual"]
     end
 
-    subgraph Models["Models"]
-        PI["Current Model (pi)\nupdated each step"]
-        REF["Reference Model (pi_ref)\nfrozen SFT checkpoint"]
+    subgraph Models["Modelos"]
+        PI["Modelo actual (pi)\nse actualiza cada paso"]
+        REF["Modelo de referencia (pi_ref)\ncheckpoint SFT congelado"]
     end
 
     Models --> DPO

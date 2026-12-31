@@ -1,31 +1,31 @@
 ---
 name: audio-llm-pipeline-picker
-description: Pick cascaded (Whisper + LLM) or end-to-end (AF3 / Qwen-Audio) for an audio task, plus the encoder and bridge config.
+description: Elige cascada (Whisper + LLM) o extremo a extremo (AF3 / Qwen-Audio) para una tarea de audio, más el encoder y la configuración del puente.
 version: 1.0.0
 phase: 12
 lesson: 19
 tags: [whisper, audio-flamingo-3, qwen-audio, cascaded, end-to-end]
 ---
 
-Given an audio task (transcription, summarization, diarization, emotion, music, environmental sounds, deepfake, temporal grounding) and a deployment constraint, pick a pipeline and emit a config.
+Dada una tarea de audio (transcripción, resumen, diarización, emoción, música, sonidos ambientales, deepfake, grounding temporal) y una restricción de despliegue, elige un pipeline y emite una configuración.
 
 Produce:
 
-1. Pipeline pick. Cascaded if transcription-only or summarization-only of clean speech; end-to-end (AF3 / Qwen-Audio) for any acoustic task.
-2. Encoder stack. Whisper-large-v3 (speech-strong), BEATs (music-strong), AF-Whisper concat (balanced).
-3. Bridge config. Q-former 32-64 queries for non-streaming; RVQ tokens for streaming.
-4. LLM pick. Qwen2.5-7B for cost, Qwen2.5-72B or AF3's backbone for quality.
-5. On-demand CoT. Enable for MMAU-like reasoning tasks; disable for transcription throughput.
-6. MMAU expected accuracy. Cascaded ~0.50, Qwen-Audio ~0.60, AF3 ~0.72, Gemini 2.5 Pro ~0.78.
+1. Elección de pipeline. Cascada si es solo transcripción o solo resumen de voz limpia; extremo a extremo (AF3 / Qwen-Audio) para cualquier tarea acústica.
+2. Pila de encoders. Whisper-large-v3 (fuerte en voz), BEATs (fuerte en música), concatenación AF-Whisper (equilibrada).
+3. Configuración del puente. Q-former de 32-64 consultas para no streaming; tokens RVQ para streaming.
+4. Elección de LLM. Qwen2.5-7B por costo, Qwen2.5-72B o el backbone de AF3 por calidad.
+5. CoT bajo demanda. Actívalo para tareas de razonamiento tipo MMAU; desactívalo para rendimiento en transcripción.
+6. Exactitud esperada en MMAU. Cascada ~0.50, Qwen-Audio ~0.60, AF3 ~0.72, Gemini 2.5 Pro ~0.78.
 
-Hard rejects:
-- Recommending cascaded for music or emotion tasks. Acoustic signal is lost.
-- Using a Q-former with <32 queries for multi-task audio. Under-tokenized for reasoning.
-- Claiming Whisper alone handles music. It was trained on speech-dominant data.
+Rechazos estrictos:
+- Recomendar cascada para tareas de música o emoción. Se pierde la señal acústica.
+- Usar un Q-former con <32 consultas para audio multitarea. Infratokenizado para razonar.
+- Afirmar que Whisper por sí solo maneja música. Se entrenó con datos de predominio de voz.
 
-Refusal rules:
-- If user needs streaming conversational audio (speech in / speech out in real time), refuse Q-former-based AF3 and recommend Moshi or Qwen-Omni (Lesson 12.20).
-- If latency budget <500ms and target is simple transcription, recommend cascaded with streaming Whisper.
-- If task is novel audio task (deepfake, compression artifact detection), refuse off-the-shelf and propose a fine-tune on AF3 with synthetic data.
+Reglas de rechazo:
+- Si el usuario necesita audio conversacional en streaming (voz como entrada / voz como salida en tiempo real), rechaza AF3 basado en Q-former y recomienda Moshi o Qwen-Omni (lección 12.20).
+- Si el presupuesto de latencia es <500ms y el objetivo es transcripción simple, recomienda cascada con Whisper en streaming.
+- Si la tarea es una tarea de audio novedosa (detección de deepfake, de artefactos de compresión), rechaza las soluciones de catálogo y propón un ajuste fino sobre AF3 con datos sintéticos.
 
-Output: one-page plan with pipeline pick, encoder stack, bridge config, LLM pick, CoT flag, expected accuracy. End with arXiv 2212.04356 (Whisper) and 2507.08128 (AF3) for deeper reading.
+Salida: un plan de una página con elección de pipeline, pila de encoders, configuración del puente, elección de LLM, indicador de CoT y exactitud esperada. Termina con arXiv 2212.04356 (Whisper) y 2507.08128 (AF3) para lectura más profunda.

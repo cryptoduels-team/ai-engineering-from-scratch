@@ -1,19 +1,19 @@
-# Multi-Agent Code Review Panel
+# Panel de revisión de código con múltiples agentes
 
-A review disagreement workbench that measures when quorum helps and when it hides findings.
+Una mesa de trabajo de desacuerdos de revisión que mide cuándo ayuda el quórum y cuándo esconde hallazgos.
 
-Node 22.18+ and Python 3 for the grader; TypeScript objects, sets, promises, AbortSignal and precision/recall. The core uses standard libraries. The grader checks your selected workspace; it never fills in missing behavior from the reference.
+Node 22.18+ y Python 3 para el calificador; objetos, conjuntos, promesas, AbortSignal y precisión/exhaustividad en TypeScript. El núcleo usa la biblioteca estándar. El calificador revisa el espacio de trabajo que elijas; nunca completa el comportamiento que falta a partir de la solución de referencia.
 
-## Build and run your version
+## Construye y ejecuta tu versión
 
-From the repository root, initialize once. A fresh starter fails intentionally.
+Desde la raíz del repositorio, inicializa una sola vez. Un espacio de trabajo nuevo falla a propósito.
 
 ```bash
 python3 scripts/project_test.py multi-agent-code-review-panel --init learning-artifacts/multi-agent-code-review-panel
 python3 scripts/project_test.py multi-agent-code-review-panel --stage 1 --path learning-artifacts/multi-agent-code-review-panel --strict
 ```
 
-Implement each stage, then run the cumulative grader and the supplied input driver:
+Implementa cada etapa y después ejecuta el calificador acumulativo y el controlador de entrada incluido:
 
 ```bash
 python3 scripts/project_test.py multi-agent-code-review-panel --all --path learning-artifacts/multi-agent-code-review-panel --strict
@@ -21,11 +21,11 @@ cd learning-artifacts/multi-agent-code-review-panel
 node cli.ts --input samples/review.json --output panel.json --html panel.html
 ```
 
-The driver and offline samples are provided scaffolding. Its imports resolve to your implementation. Public input types and function signatures live in the starter and [API contract](API.md).
+El controlador y las muestras sin conexión son andamiaje ya provisto. Sus importaciones resuelven contra tu implementación. Los tipos públicos de entrada y las firmas de las funciones viven en el espacio de trabajo inicial y en el [contrato de API](API.md).
 
-## Inspect the reference separately
+## Inspecciona la referencia por separado
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py multi-agent-code-review-panel --all --solution --strict
@@ -33,37 +33,37 @@ cd projects/multi-agent-code-review-panel/solution
 node cli.ts --input samples/review.json --output panel.json --html panel.html
 ```
 
-## Observe the change
+## Observa el cambio
 
-The broad reviewer flags a comment and two real candidates: precision 2/3. Quorum removes the lone comment false positive and reaches precision 1 while preserving the TLS severity disagreement. A budget of1 produces no consensus.
+El revisor amplio marca un comentario y dos candidatos reales: precisión 2/3. El quórum elimina el falso positivo aislado del comentario y alcanza precisión 1 conservando el desacuerdo de severidad de TLS. Un presupuesto de 1 no produce consenso.
 
-Edit a copy of the sample and rerun the command. Keep the input beside the output so someone else can reproduce the result; the supplied samples are authored teaching data.
+Edita una copia de la muestra y vuelve a ejecutar el comando. Conserva la entrada junto a la salida para que otra persona pueda reproducir el resultado; las muestras provistas son datos didácticos creados para este proyecto.
 
-## Integration and limits
+## Integración y límites
 
-Input files maps names to text or lines. Optional reviewers contain id,cost,findings recordings. Expected labels use {file,line,rule}; the report records the source fingerprint and per-reviewer versus consensus metrics.
+Los archivos de entrada asignan nombres a texto o líneas. Los reviewers opcionales contienen grabaciones de id, cost y findings. Las etiquetas esperadas usan {file,line,rule}; el informe registra la huella del origen y las métricas por revisor frente al consenso.
 
-Local reviewers are distinct static heuristics, not independent LLMs. Consensus measures support, not truth. External callbacks must honor AbortSignal; timeout cannot undo a remote side effect.
+Los revisores locales son heurísticas estáticas distintas, no LLM independientes. El consenso mide respaldo, no verdad. Los callbacks externos deben respetar AbortSignal; el tiempo de espera no puede deshacer un efecto secundario remoto.
 
-## Stages
+## Etapas
 
-1. [Validate reviewer evidence](stages/01-evidence/docs/en.md)
-2. [Aggregate independent support](stages/02-agreement/docs/en.md)
-3. [Reserve costs and enforce deadlines](stages/03-budgets/docs/en.md)
-4. [Measure panel precision and recall](stages/04-evaluate/docs/en.md)
+1. [Valida la evidencia del revisor](stages/01-evidence/docs/en.md)
+2. [Agrega el respaldo independiente](stages/02-agreement/docs/en.md)
+3. [Reserva costos y aplica plazos](stages/03-budgets/docs/en.md)
+4. [Mide la precisión y la exhaustividad del panel](stages/04-evaluate/docs/en.md)
 
 
-## Primary references
+## Referencias principales
 
-[AbortController in Node](https://nodejs.org/api/globals.html#class-abortcontroller)
-[Node test runner](https://nodejs.org/api/test.html)
+[AbortController en Node](https://nodejs.org/api/globals.html#class-abortcontroller)
+[Ejecutor de pruebas de Node](https://nodejs.org/api/test.html)
 
-## Reuse a PR review receipt
+## Reutiliza un recibo de revisión de PR
 
-Run PR Review Reporter on an authored diff, then provide its schema_version1 output with `--pr-report /path/review.json` and a matching full source snapshot:
+Ejecuta el Reportero de revisiones de PR sobre una diferencia creada para este proyecto y después suministra su salida schema_version1 con `--pr-report /path/review.json` y una instantánea completa del código fuente coincidente:
 
 ```bash
 node cli.ts --input samples/pr-snapshot.json --pr-report /path/review.json --output composed-panel.json
 ```
 
-The adapter converts high/medium/low severity to3/2/1, preserves file/line/rule identity and records pr_diff_sha256. Imported findings still pass the panel's source quote gate. This proves artifact compatibility; it does not turn correlated lexical detectors into independent judgments.
+El adaptador convierte la severidad high/medium/low a 3/2/1, conserva la identidad file/line/rule y registra pr_diff_sha256. Los hallazgos importados siguen pasando la puerta de citas de origen del panel. Esto prueba la compatibilidad de artefactos; no convierte detectores léxicos correlacionados en juicios independientes.

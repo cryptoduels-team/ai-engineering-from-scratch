@@ -1,33 +1,33 @@
-# Find feasible paths and expose missing prerequisites
+# Encuentra rutas viables e identifica los requisitos que faltan
 
-Stage 2 of 4. Expand a target into its prerequisite-first sequence.
+Etapa 2 de 4. Expande una meta hasta su secuencia con los prerrequisitos primero.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Publishing needs collection, and collection needs basics. With basics completed, the route contains collection then publishing.
+Publicar necesita recolección, y la recolección necesita lo básico. Con lo básico completado, la ruta contiene recolección y después publicación.
 
 ```figure
 pj-community-learning-path-finder-2
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement path_for(index,target,completed=None), returning missing prerequisites separately from the known steps.
+Implementa path_for(index,target,completed=None), que devuelve los prerrequisitos faltantes separados de los pasos conocidos.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py community-learning-path-finder --stage 2 --path learning-artifacts/community-learning-path-finder --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-A missing prerequisite cannot be silently skipped. Explicitly completed external IDs can satisfy it.
+Un prerrequisito faltante no se puede omitir en silencio. Los ID externos marcados explícitamente como completados pueden satisfacerlo.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

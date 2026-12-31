@@ -1,66 +1,66 @@
 ---
 name: prompt-tokenizer-builder
-description: Build and debug production-quality tokenizers for LLM projects
+description: Construye y depura tokenizadores de calidad de producción para proyectos LLM
 version: 1.0.0
 phase: 10
 lesson: 2
 tags: [tokenizer, bpe, byte-level, special-tokens, chat-template, multilingual]
 ---
 
-# Production Tokenizer Builder
+# Constructor de tokenizadores de producción
 
-When building or debugging a tokenizer for an LLM project, follow this framework.
+Al construir o depurar un tokenizador para un proyecto LLM, sigue este marco.
 
-## Pipeline Checklist
+## Lista de comprobación del pipeline
 
-Every production tokenizer needs these five stages. If one is missing, you will hit edge cases in production.
+Todo tokenizador de producción necesita estas cinco etapas. Si falta una, acabarás topándote con casos límite en producción.
 
-1. **Normalize** -- Apply NFKC Unicode normalization. This collapses ligatures ("fi" -> "fi"), normalizes fullwidth characters, and standardizes whitespace. Skip this and the same word gets different token IDs depending on how it was typed.
+1. **Normaliza** -- Aplica la normalización Unicode NFKC. Así se colapsan las ligaduras ("fi" -> "fi"), se normalizan los caracteres de ancho completo y se estandarizan los espacios en blanco. Si te saltas este paso, la misma palabra recibe identificadores de token distintos según cómo se haya escrito.
 
-2. **Pre-Tokenize** -- Split text into chunks before BPE. Use GPT-2's regex pattern for English-centric models. Use SentencePiece's raw-byte approach for multilingual models. The choice determines whether BPE can merge across word boundaries.
+2. **Pretokeniza** -- Divide el texto en fragmentos antes de BPE. Usa el patrón regex de GPT-2 para modelos centrados en inglés. Usa el enfoque de bytes en bruto de SentencePiece para modelos multilingües. La elección determina si BPE puede fusionar a través de límites de palabra.
 
-3. **BPE Merge** -- Apply the learned merge table to byte sequences within each chunk. The merge table IS the tokenizer's learned knowledge. Everything else is plumbing.
+3. **Fusión BPE** -- Aplica la tabla de fusiones aprendida a las secuencias de bytes dentro de cada fragmento. La tabla de fusiones ES el conocimiento aprendido del tokenizador. Todo lo demás es fontanería.
 
-4. **Special Token Injection** -- Match special tokens exactly before BPE runs. [BOS], [EOS], [PAD], chat template markers get fixed IDs. They never participate in merges.
+4. **Inyección de tokens especiales** -- Empareja los tokens especiales exactamente antes de ejecutar BPE. [BOS], [EOS], [PAD] y los marcadores de la plantilla de chat reciben identificadores fijos. Nunca participan en las fusiones.
 
-5. **ID Mapping** -- Convert token strings to integers. The model sees integers only.
+5. **Mapeo de identificadores** -- Convierte las cadenas de tokens en enteros. El modelo solo ve enteros.
 
-## Debugging Tokenizer Issues
+## Depuración de problemas del tokenizador
 
-**Symptom: model produces garbage on chat input**
-- Check the chat template. Every model has a different format. Llama 3 uses `<|start_header_id|>` markers. ChatGPT uses `<|im_start|>` markers. A wrong template puts input outside the training distribution.
+**Síntoma: el modelo produce basura con la entrada de chat**
+- Revisa la plantilla de chat. Cada modelo tiene un formato distinto. Llama 3 usa los marcadores `<|start_header_id|>`. ChatGPT usa los marcadores `<|im_start|>`. Una plantilla equivocada deja la entrada fuera de la distribución de entrenamiento.
 
-**Symptom: non-English text uses too many tokens**
-- Check fertility (tokens per word). Above 2.0 means the tokenizer wastes context window on that language. Solutions: retrain with more multilingual data, increase vocabulary size, or use SentencePiece with Unigram.
+**Síntoma: el texto que no está en inglés usa demasiados tokens**
+- Comprueba la fertilidad (tokens por palabra). Por encima de 2.0 significa que el tokenizador desperdicia ventana de contexto en ese idioma. Soluciones: reentrenar con más datos multilingües, ampliar el vocabulario o usar SentencePiece con Unigram.
 
-**Symptom: numbers and arithmetic fail**
-- Check how digits are tokenized. "1234" as one token means the model cannot do digit-level operations. Split digits individually during pre-tokenization.
+**Síntoma: los números y la aritmética fallan**
+- Comprueba cómo se tokenizan los dígitos. Que "1234" sea un solo token significa que el modelo no puede hacer operaciones a nivel de dígito. Separa los dígitos uno a uno durante la pretokenización.
 
-**Symptom: code tokens are inefficient**
-- Check how indentation is handled. GPT-2's tokenizer wastes tokens on spaces. Codex and StarCoder use special indentation tokens (4 spaces = 1 token).
+**Síntoma: los tokens de código son ineficientes**
+- Comprueba cómo se gestiona la indentación. El tokenizador de GPT-2 desperdicia tokens en espacios. Codex y StarCoder usan tokens especiales de indentación (4 espacios = 1 token).
 
-## Vocabulary Size Decision
+## Decisión sobre el tamaño del vocabulario
 
-- 32K tokens: single-language, small model, limited compute. Embedding layer is 32K * d_model parameters.
-- 50K-64K: multilingual or code-heavy. Good balance for most projects.
-- 100K+ (GPT-4, Llama 3): only with massive training data. Shorter sequences but 100K * d_model embedding parameters.
+- 32K tokens: un solo idioma, modelo pequeño, cómputo limitado. La capa de embeddings tiene 32K * d_model parámetros.
+- 50K-64K: multilingüe o con mucho código. Buen equilibrio para la mayoría de los proyectos.
+- 100K+ (GPT-4, Llama 3): solo con datos de entrenamiento masivos. Secuencias más cortas, pero 100K * d_model parámetros de embeddings.
 
-For a 4096-dimensional model: 32K vocab = 131M embedding params. 128K vocab = 524M embedding params. That is 400M parameters just in the embedding layer.
+Para un modelo de 4096 dimensiones: 32K de vocabulario = 131M de parámetros de embeddings. 128K de vocabulario = 524M de parámetros de embeddings. Eso son 400M de parámetros solo en la capa de embeddings.
 
-## Speed Requirements
+## Requisitos de velocidad
 
-- Training data tokenization: use Rust-backed libraries (tiktoken, HuggingFace tokenizers). Pure Python is 10-100x slower.
-- Inference tokenization: latency matters less (single sequence), but still use compiled implementations.
-- Benchmark: tokenize 1GB of text and measure wall clock time. If it takes more than 60 seconds, switch to a Rust backend.
+- Tokenización de datos de entrenamiento: usa bibliotecas con backend en Rust (tiktoken, HuggingFace tokenizers). Python puro es de 10 a 100 veces más lento.
+- Tokenización de inferencia: la latencia importa menos (una sola secuencia), pero aun así usa implementaciones compiladas.
+- Referencia: tokeniza 1 GB de texto y mide el tiempo total de pared. Si tarda más de 60 segundos, cambia a un backend en Rust.
 
-## Chat Template Validation
+## Validación de la plantilla de chat
 
-Before deploying any chat model, verify the template:
+Antes de desplegar cualquier modelo de chat, verifica la plantilla:
 
-1. Encode a known conversation with the tokenizer
-2. Decode it back to text
-3. Compare character-by-character with the expected format from the model's documentation
-4. Pay attention to: newlines after header tokens, spaces before content, end-of-turn markers
-5. Test edge cases: empty system message, very long user message, multiple assistant turns
+1. Codifica una conversación conocida con el tokenizador
+2. Decodifícala de vuelta a texto
+3. Compárala carácter a carácter con el formato esperado en la documentación del modelo
+4. Fíjate en: los saltos de línea después de los tokens de cabecera, los espacios antes del contenido y los marcadores de fin de turno
+5. Prueba casos límite: mensaje de sistema vacío, mensaje de usuario muy largo y varios turnos del asistente
 
-Getting the chat template wrong is the most common source of degraded chat model performance.
+Equivocar la plantilla de chat es la causa más frecuente de rendimiento degradado en modelos de chat.

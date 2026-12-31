@@ -39,7 +39,7 @@ El precio es una transferencia por cada petición, y más máquinas que correr. 
 La interfaz del connector es una de las partes más activas del código. En octubre de 2026, el trabajo abierto tenía tres partes. Una era el offload de KV que no depende del tamaño de paralelismo de tensores. Otra era una capa de compresión para los bloques transferidos. La última era un arreglo para bloques liberados durante una lectura remota. Fija la versión cuando construyas sobre un connector, y lee primero sus issues abiertos.
 
 ```takeaways
-- Un KV connector le permite a vLLM cargar y guardar bloques de caché fuera de la GPU que los calculó.
+- Un KV connector permite cargar y guardar bloques de caché en otra GPU.
 - El prefill desagregado controla el primer token y el stream por separado, y no sube el rendimiento.
 - Fija la versión y lee los issues abiertos antes de construir sobre un connector.
 ```

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="fig-8-1-title fig-8-1-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-8-1-title">Runs por segundo bajo langgraph dev con Qwen3 4B, por clientes concurrentes</title>
-  <desc id="fig-8-1-desc">Un gráfico de puntos de runs por segundo contra clientes concurrentes, 1, 4 y 16, en escala log, para langgraph dev en el guest servidor x86 con un agent Qwen3 4B en CPU, una run de carga por punto. Default de un job por worker: 0.185, 0.222, 0.223 runs por segundo. Diez jobs por worker: 0.191, 0.224, 0.226. Las 104 runs respondieron bien, con 0 errores.</desc>
+  <title id="fig-8-1-title">Ejecuciones por segundo bajo langgraph dev con Qwen3 4B, por clientes concurrentes</title>
+  <desc id="fig-8-1-desc">Un gráfico de puntos de ejecuciones por segundo contra clientes concurrentes, 1, 4 y 16, en escala log, para langgraph dev en el guest servidor x86 con un agente Qwen3 4B en CPU, una ejecución de carga por punto. Por defecto, un job por worker: 0.185, 0.222, 0.223 ejecuciones por segundo. Diez jobs por worker: 0.191, 0.224, 0.226. Las 104 ejecuciones respondieron bien, con 0 errores.</desc>
   <line x1="70" y1="280" x2="450" y2="280" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="64" y="284" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0</text>
   <line x1="70" y1="240" x2="450" y2="240" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -35,6 +35,6 @@
   <circle cx="423.66" cy="99.2" r="3.2" fill="var(--m-indigo-ink, #4b4f9e)"/>
   <text x="460" y="103.2" font-size="11" fill="var(--m-indigo-ink, #4b4f9e)">10 jobs por worker</text>
   <text x="460" y="118.2" font-size="11" fill="var(--m-rose-ink, #b0344d)">default, 1 job</text>
-  <text x="70" y="334" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es una run de carga del grafo de agent: 10 runs con 1 y 4 clientes, 32 con 16.</text>
-  <text x="70" y="350" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Ollama sirvió una model call a la vez, 0.44 a 0.45 por segundo desde 4 clientes.</text>
+  <text x="70" y="334" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es una ejecución de carga del grafo de agente: 10 con 1 y 4 clientes, 32 con 16.</text>
+  <text x="70" y="350" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Ollama sirvió una llamada al modelo a la vez, 0.44 a 0.45 por segundo desde 4 clientes.</text>
 </svg>

@@ -1,6 +1,6 @@
 {
   "lesson": "03-word-embeddings-word2vec",
-  "title": "Word Embeddings — Word2Vec from Scratch",
+  "title": "Embeddings de palabras: Word2Vec desde cero",
   "questions": [
     {
       "stage": "pre",

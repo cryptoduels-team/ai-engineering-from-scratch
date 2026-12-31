@@ -2,10 +2,10 @@
 
 > BERT ve a ambos lados. GPT ve solo el pasado. La máscara triangular es la línea de código con mayores consecuencias de toda la IA moderna.
 
-**Type:** Build
-**Languages:** Python, Rust
-**Prerequisites:** Fase 7 · 02 (Autoatención), Fase 7 · 05 (Transformer completo), Fase 7 · 06 (BERT)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, Rust
+**Prerrequisitos:** Fase 7 · 02 (Autoatención), Fase 7 · 05 (Transformer completo), Fase 7 · 06 (BERT)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -19,14 +19,14 @@ GPT-1 (2018), GPT-2 (2019), GPT-3 (2020), GPT-4 (2023), GPT-5 (2025), Claude, Ll
 
 ## El concepto
 
-![Causal mask creates a triangular attention matrix](../assets/causal-attention.svg)
+![La máscara causal produce una matriz triangular de atención](../assets/causal-attention.svg)
 
 ### La máscara
 
 Dada una secuencia de longitud $N$, construye una matriz $N \times N$:
 
 ```math
-M_{ij} = \begin{cases} 0 & \text{if } j \le i \\ -\infty & \text{if } j > i \end{cases}
+M_{ij} = \begin{cases} 0 & \text{si } j \le i \\ -\infty & \text{si } j > i \end{cases}
 ```
 
 Suma `M` a los puntajes de atención crudos antes del softmax. $\exp(-\infty) = 0$, así que las posiciones enmascaradas contribuyen con peso cero. Cada fila de la matriz de atención es una distribución de probabilidad solo sobre las posiciones anteriores.
@@ -86,7 +86,7 @@ Dados los tokens `[t1, t2, t3, t4]`:
 
 Para cada posición `i`, calcula `-log P(target_i | inputs[:i+1])`. Suma. Esa es la entropía cruzada de toda la secuencia.
 
-Cada LM transformer que hayas oído nombrar entrena con esta pérdida. Preentrenamiento, fine-tuning, SFT — la misma pérdida, datos distintos.
+Cada LM transformer que hayas oído nombrar entrena con esta pérdida. Preentrenamiento, ajuste fino, SFT — la misma pérdida, datos distintos.
 
 ### Estrategias de decodificación
 
@@ -107,7 +107,7 @@ En 2026, min-p + temperatura 0.7 es un valor por defecto razonable para modelos 
 
 1. **Decoder-only.** Sin sobrecarga de encoder. Un pase de atención + FFN por capa.
 2. **Escalado.** 124M → 1.5B → 175B → billones. Las leyes de escalado de Chinchilla (Lección 13) te dicen cómo gastar el cómputo.
-3. **Aprendizaje en contexto.** Surgió alrededor de los 6B–13B. El modelo puede seguir ejemplos few-shot sin fine-tuning.
+3. **Aprendizaje en contexto.** Surgió alrededor de los 6B–13B. El modelo puede seguir ejemplos few-shot sin ajuste fino.
 4. **RLHF.** El post-entrenamiento con preferencias humanas convirtió el texto crudo preentrenado en asistentes de chat.
 5. **Pre-norm + RoPE + SwiGLU.** Entrenamiento estable a escala.
 
@@ -165,7 +165,7 @@ print(tok.decode(out[0]))
 
 Bajo el capó, `generate()` ejecuta el pase hacia adelante, extrae los logits de la posición final, muestrea el siguiente token, lo agrega y repite. Todas las pilas de inferencia LLM de producción (vLLM, TensorRT-LLM, llama.cpp, Ollama, MLX) implementan el mismo bucle con optimización intensiva — prefill por lotes, batching continuo, paginación de la caché KV, decodificación especulativa.
 
-**GPT vs BERT, una línea cada uno:** GPT predice $P(x_t \mid x_{<t})$. BERT predice $P(x_{\text{masked}} \mid x_{\text{unmasked}})$. La pérdida determina si el modelo puede generar.
+**GPT vs BERT, una línea cada uno:** GPT predice $P(x_t \mid x_{<t})$. BERT predice $P(x_{\text{enmascarado}} \mid x_{\text{sin máscara}})$. La pérdida determina si el modelo puede generar.
 
 ## Ponlo en producción
 

@@ -1,10 +1,10 @@
 {
   "lesson": "30-bpe-tokenizer-from-scratch",
-  "title": "BPE Tokenizer From Scratch",
+  "title": "Tokenizador BPE desde cero",
   "questions": [
     {
       "stage": "pre",
-      "question": "¿Por qué un tokenizer BPE a nivel de byte parte de un alfabeto de 256 símbolos?",
+      "question": "¿Por qué un tokenizador BPE a nivel de byte parte de un alfabeto de 256 símbolos?",
       "options": [
         "Es el alfabeto más pequeño que admite el idioma inglés",
         "Garantiza que cualquier entrada UTF-8 pueda representarse antes de aprender ninguna fusión",

@@ -2,24 +2,96 @@
 id: delegation-feedback
 title: Delegation, Isolation and Feedback Ratchets
 code: DI
-subtitle: Plan from evidence, split work by exclusive ownership, and promote each correction to the earliest owning layer.
+subtitle: Planifica con evidencia, asigna responsables y corrige cada problema en la primera etapa donde se origina.
 hue: 280
 sources: phases/14-agent-engineering/44-plan-from-evidence, phases/14-agent-engineering/45-delegate-with-isolation, phases/14-agent-engineering/46-turn-feedback-into-system, phases/14-agent-engineering/54-build-the-feedback-ratchet, projects/workflow-hooks
 source_hash: f0b703417fb900be
 ---
 
-## Plan, delega, integra
+## Ciclo de mejora continua
+type: flow
+from: phases/14-agent-engineering/54-build-the-feedback-ratchet/docs/en.md
+
+1. **Observa**: registra una señal concreta.
+2. **Relaciona**: vincula la señal con un resultado, una restricción o un supuesto.
+3. **Localiza**: busca la primera capa donde surge el problema.
+4. **Cambia**: limita el alcance y asigna un único responsable.
+5. **Verifica**: comprueba que sea menos probable que se repita.
+6. **Revisa**: decide si conservar, ajustar o retirar el control.
+
+## Cinco compromisos por tarea
+type: concepts
+from: phases/14-agent-engineering/44-plan-from-evidence/docs/en.md, phases/14-agent-engineering/44-plan-from-evidence/code/main.py
+
+- **Identificador**: referencia estable para dependencias y traspasos.
+- **Cambio**: ajuste mínimo del comportamiento o del contrato.
+- **Evidencia**: datos del repositorio que justifican el cambio.
+- **Dependencias**: lo que debe estar listo antes de empezar.
+- **Prueba**: comprobación exacta que permite cerrar la tarea.
+- **Grupo de ejecución**: tareas sin dependencias pendientes que pueden avanzar juntas.
+- **Primero el contrato**: la implementación y la documentación esperan a que se defina.
+
+## Cuándo delegar
+type: comparison
+from: phases/14-agent-engineering/45-delegate-with-isolation/docs/en.md
+
+| Factor | Delegar | Trabajar en serie |
+|---|---|---|
+| Archivos | Archivos y contratos disjuntos | Los mismos archivos |
+| Decisiones | Incógnitas distintas | La misma decisión sin resolver |
+| Entorno | Árboles de trabajo o entornos aislados | Entorno mutable compartido |
+| Ejemplo | API y documentación en rutas distintas | La documentación abarca app/ y bloquea el plan |
+
+## Tres capas de aislamiento
+type: concepts
+from: phases/14-agent-engineering/45-delegate-with-isolation/docs/en.md
+
+- **Archivos**: separa los árboles de trabajo para evitar ediciones accidentales.
+- **Responsabilidad**: los contratos evitan que dos agentes editen la misma ruta.
+- **Estado**: separa registros y resultados para conservar la evidencia de cada agente.
+- **Límite**: dos árboles de trabajo limpios aún pueden producir diseños incompatibles.
+- **Integración**: revisa las pruebas, integra según las dependencias y valida el conjunto.
+
+## Dónde corregir cada problema
+type: concepts
+from: phases/14-agent-engineering/46-turn-feedback-into-system/docs/en.md, phases/14-agent-engineering/54-build-the-feedback-ratchet/docs/en.md, phases/14-agent-engineering/54-build-the-feedback-ratchet/code/main.py
+
+- **Resultado incorrecto, regresión o falso positivo**: evaluación o prueba.
+- **Datos ausentes, duplicados u obsoletos**: fuente de contexto.
+- **Acción no prevista o insegura**: alcance o permisos.
+- **Tiempo agotado o exceso de reintentos**: control de ejecución.
+- **Configuración repetida o comando fallido**: automatización o herramienta.
+- **Formato de salida incorrecto**: ejemplo de referencia y validador.
+- **Desacuerdo sobre el producto**: registro de decisiones o lista de tareas.
+- **Prioridad**: gravedad de 1 a 5 multiplicada por la frecuencia.
+
+## Funciones de la lección
+type: task-table
+from: phases/14-agent-engineering/44-plan-from-evidence/code/main.py, phases/14-agent-engineering/45-delegate-with-isolation/code/main.py, phases/14-agent-engineering/46-turn-feedback-into-system/code/main.py, phases/14-agent-engineering/54-build-the-feedback-ratchet/code/main.py
+
+| Tarea | Código |
+|---|---|
+| Valida los comprobantes del plan | `validate(items)` |
+| Agrupa las tareas por dependencias | `execution_waves(items)` |
+| Estado del plan: ready o blocked | `plan_document(items)` |
+| Detecta rutas anidadas en conflicto | `paths_overlap(left, right)` |
+| Estado de la delegación | `delegation_plan(units)` |
+| Convierte correcciones en controles | `promote(correction)` |
+| Elimina duplicados por huella | `ratchet(corrections)` |
+| Ordena las señales por prioridad | `backlog(signals)` |
+
+## Planifica, delega e integra
 type: architecture
 from: phases/14-agent-engineering/44-plan-from-evidence/docs/en.md, phases/14-agent-engineering/45-delegate-with-isolation/docs/en.md
 
 ```arch
-node | plan | 1,1 | Approved plan | waves from dependencies | store
-node | api | 2,1 | API work unit | owns its paths | process
-node | docs | 2,2 | Docs work unit | owns its paths | process
-node | h1 | 3,1 | Proof and handoff | API unit | store
-node | h2 | 3,2 | Proof and handoff | docs unit | store
-node | rev | 4,1 | Integration review | read only | model
-node | gate | 4,2 | Full verification gate | cross-unit | process
+node | plan | 1,1 | Plan aprobado | grupos según dependencias | store
+node | api | 2,1 | Unidad de API | gestiona sus rutas | process
+node | docs | 2,2 | Documentación | gestiona sus rutas | process
+node | h1 | 3,1 | Pruebas y entrega | unidad de API | store
+node | h2 | 3,2 | Pruebas y entrega | documentación | store
+node | rev | 4,1 | Revisión de integración | solo lectura | model
+node | gate | 4,2 | Verificación completa | entre unidades | process
 edge | plan | api |
 edge | plan | docs |
 edge | api | h1 |
@@ -29,93 +101,21 @@ edge | h2 | rev |
 edge | rev | gate |
 ```
 
-## El loop del ratchet
-type: flow
-from: phases/14-agent-engineering/54-build-the-feedback-ratchet/docs/en.md
-
-1. **Observe**: registra una señal concreta.
-2. **Connect**: llárela con un outcome, restricción o supuesto.
-3. **Locate**: encuentra la capa del sistema más temprana que posee la causa.
-4. **Change**: crea un cambio acotado con un solo owner.
-5. **Verify**: prueba que la recurrencia se vuelve menos probable.
-6. **Review**: decide mantener, revisar o jubilar el control.
-
-## Cinco compromisos por work item
-type: concepts
-from: phases/14-agent-engineering/44-plan-from-evidence/docs/en.md, phases/14-agent-engineering/44-plan-from-evidence/code/main.py
-
-- **Identifier**: referencia estable para dependencias y handoff.
-- **Change**: el cambio de comportamiento o contrato más pequeño.
-- **Evidence**: hechos del repositorio que justifican el cambio.
-- **Dependencies**: trabajo que debe ser verdad primero.
-- **Proof**: el chequeo exacto que cierra el ítem.
-- **Wave**: ítems cuyas dependencias están todas completas. Corren juntos.
-- **Contrato primero**: la implementación y los docs esperan al contrato.
-
-## Delegar o mantener serial
-type: comparison
-from: phases/14-agent-engineering/45-delegate-with-isolation/docs/en.md
-
-| Factor | Delegar | Mantener serial |
-|---|---|---|
-| Archivos | Archivos y contratos disjuntos | Los mismos archivos |
-| Decisiones | Incógnitas distintas | La misma decisión sin resolver |
-| Ambiente | Worktrees o sandboxes separados | El mismo ambiente mutable |
-| Ejemplo de lab | Unidades API y docs, paths disjuntos | La unidad docs posee app/, el plan bloquea |
-
-## Tres capas de aislamiento
-type: concepts
-from: phases/14-agent-engineering/45-delegate-with-isolation/docs/en.md
-
-- **Filesystem**: worktrees o sandboxes separados detienen ediciones compartidas accidentales.
-- **Ownership**: los contratos evitan que dos workers editen el mismo path.
-- **State**: logs y outputs separados conservan la evidencia de cada worker.
-- **Límite**: dos worktrees limpios pueden aún así producir diseños en conflicto.
-- **Integrator**: lee el output de proof, mergea en orden de dependencia, corre el gate completo.
-
-## Rutea una señal a su capa
-type: concepts
-from: phases/14-agent-engineering/46-turn-feedback-into-system/docs/en.md, phases/14-agent-engineering/54-build-the-feedback-ratchet/docs/en.md, phases/14-agent-engineering/54-build-the-feedback-ratchet/code/main.py
-
-- **Resultado equivocado, regresión, falso positivo**: evaluación o test.
-- **Contexto faltante, trabajo duplicado, fact obsoleto**: fuente de contexto.
-- **Acción fuera de scope o insegura**: scope o política de permisos.
-- **Timeout, tormenta de retries**: control de runtime.
-- **Setup repetido o error de comando**: automatización o herramienta.
-- **Error de formato de output**: ejemplo canónico más validator.
-- **Desacuerdo de producto**: decision record humano o backlog estructurado.
-- **Prioridad**: severidad por frecuencia. La severidad va de 1 a 5.
-
-## Funciones de la lección
-type: task-table
-from: phases/14-agent-engineering/44-plan-from-evidence/code/main.py, phases/14-agent-engineering/45-delegate-with-isolation/code/main.py, phases/14-agent-engineering/46-turn-feedback-into-system/code/main.py, phases/14-agent-engineering/54-build-the-feedback-ratchet/code/main.py
-
-| Tarea | Código |
-|---|---|
-| Chequea los receipts del plan | `validate(items)` |
-| Calcula las waves del plan | `execution_waves(items)` |
-| Status del plan ready o blocked | `plan_document(items)` |
-| Detecta overlap de paths padre | `paths_overlap(left, right)` |
-| Status de delegación | `delegation_plan(units)` |
-| Corrección a control | `promote(correction)` |
-| Dedupe por fingerprint | `ratchet(corrections)` |
-| Señales a acciones ordenadas | `backlog(signals)` |
-
-## CLI de workflow hooks
+## CLI de automatización del flujo de trabajo
 type: command-table
 span: 2
 from: projects/workflow-hooks/README.md, projects/workflow-hooks/solution/cli.ts, projects/workflow-hooks/stages/03-policy/docs/en.md
 
 | Comando | Qué hace |
 |---|---|
-| `python3 scripts/project_test.py workflow-hooks --init learning-artifacts/workflow-hooks` | Crea el workspace del aprendiz |
-| `python3 scripts/project_test.py workflow-hooks --stage <n> --path learning-artifacts/workflow-hooks` | Testea una etapa |
+| `python3 scripts/project_test.py workflow-hooks --init learning-artifacts/workflow-hooks` | Crea el espacio de trabajo del estudiante |
+| `python3 scripts/project_test.py workflow-hooks --stage <n> --path learning-artifacts/workflow-hooks` | Prueba una etapa |
 | `python3 scripts/project_test.py workflow-hooks --all --solution --strict` | Verifica la solución de referencia |
-| `node <dir>/cli.ts capture <store> <corrections.jsonl>` | Ingresa correcciones y guarda el store |
+| `node <dir>/cli.ts capture <store> <corrections.jsonl>` | Incorpora y guarda las correcciones |
 | `node <dir>/cli.ts inspect <store>` | Lista reglas con `approval_digest` |
-| `node <dir>/cli.ts approve <store> <digest>` | Aprueba la regla con el digest actual exacto |
-| `node <dir>/cli.ts emit <store> <scope>` | Imprime `additional_context` para las reglas aprobadas en scope |
-| `node <dir>/cli.ts retire <store> <digest>` | Quita la regla de los emits. La evidencia queda |
+| `node <dir>/cli.ts approve <store> <digest>` | Aprueba la regla con la huella actual |
+| `node <dir>/cli.ts emit <store> <scope>` | Imprime `additional_context` para las reglas aprobadas en ese ámbito |
+| `node <dir>/cli.ts retire <store> <digest>` | Deja de emitir la regla y conserva la evidencia |
 
 ## Ciclo de vida de la regla en código
 type: annotated-code
@@ -123,15 +123,15 @@ lang: typescript
 from: projects/workflow-hooks/solution/main.ts, projects/workflow-hooks/solution/cli.ts
 
 ```typescript
-const c = ingest(raw);                       // scope lowercased, rule case kept
-const rules = consolidate(corrections);      // group by scope and rule text
-rule.sessions.length                         // unique sessions, not events
-transition(rule, "approve");                 // needs minimumSessions = 2
-transition(rule, "retire");                  // retired cannot be approved
-hook(rules, "orchard");                      // approved, scope or global
-ruleDigest(rule);                            // sha256 of scope, text, evidence
-await save("rules.json", rules);             // temp file, then fs.rename
-await load("rules.json");                    // ENOENT gives an empty list
+const c = ingest(raw);                       // ámbito en minúsculas, regla intacta
+const rules = consolidate(corrections);      // agrupa por ámbito y texto de la regla
+rule.sessions.length                         // sesiones distintas, no eventos
+transition(rule, "approve");                 // requiere minimumSessions = 2
+transition(rule, "retire");                  // una regla retirada no se aprueba
+hook(rules, "orchard");                      // aprobada, del ámbito o global
+ruleDigest(rule);                            // sha256 del ámbito, texto y evidencia
+await save("rules.json", rules);             // archivo temporal y luego fs.rename
+await load("rules.json");                    // ENOENT devuelve una lista vacía
 ```
 
 ## Valores por defecto y límites
@@ -143,10 +143,10 @@ from: projects/workflow-hooks/solution/main.ts, phases/14-agent-engineering/46-t
 | `minimumSessions` | 2 | Sesiones independientes para aprobar |
 | `c.rule.length` | 500 | Una regla más larga es "too large" |
 | `c.source.length` | 2000 | Una fuente más larga es "too large" |
-| `version` del store | 1 | Otras versiones dan "invalid store" |
-| `mode` del archivo temporal | 0o600 | Permisos solo del owner |
-| Piso de `recurrence` | 1 | Por debajo se salta la corrección |
-| Fingerprint del control | 12 | Caracteres hex de sha256 |
+| `version` del almacén | 1 | Otras versiones dan "invalid store" |
+| `mode` del archivo temporal | 0o600 | Permisos solo para el propietario |
+| Mínimo de `recurrence` | 1 | Por debajo se salta la corrección |
+| Huella del control | 12 | Caracteres hexadecimales de sha256 |
 | `severity` de la señal | range(1, 6) | La frecuencia debe ser positiva |
 
 ## Errores y arreglos
@@ -156,31 +156,31 @@ from: phases/14-agent-engineering/44-plan-from-evidence/code/main.py, phases/14-
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| `has no repository evidence` | Un work item no tiene receipt | Agrega un path de archivo y línea |
-| `has no proof command` | Proof vacío | Nombra el chequeo exacto que lo cierra |
-| `dependency cycle among` | Los ítems se esperan entre sí | Encuentra el desacuerdo de producto oculto |
-| `overlap at` en `conflicts` | La unidad docs posee `app/`, un path padre | Dale a cada unidad paths exclusivos |
+| `has no repository evidence` | Falta evidencia | Indica archivo y línea |
+| `has no proof command` | Falta la prueba | Indica el comando de verificación |
+| `dependency cycle among` | Los ítems se esperan entre sí | Busca el desacuerdo de producto oculto |
+| `overlap at` en `conflicts` | La documentación abarca la ruta superior `app/` | Asigna rutas exclusivas |
 | `insufficient independent sessions` | Una sesión, muchos eventos | Espera una segunda sesión |
-| `exact current rule digest required` | El digest es viejo tras evidencia nueva | Corre inspect, aprueba el digest nuevo |
-| `credential-like content` | La regla o la fuente traen forma de key | Redacta antes de ingestar |
-| `conflicting correction id` | Mismo id, contenido distinto | Nunca reuses un id para contenido nuevo |
+| `exact current rule digest required` | La evidencia cambió la huella | Ejecuta inspect y aprueba la nueva huella |
+| `credential-like content` | Parece una credencial | Oculta el dato antes de incorporarlo |
+| `conflicting correction id` | Mismo ID, distinto contenido | Usa otro ID para el contenido nuevo |
 
 ## Preguntas
 type: qa
 from: phases/14-agent-engineering/44-plan-from-evidence/docs/en.md, phases/14-agent-engineering/45-delegate-with-isolation/docs/en.md, phases/14-agent-engineering/46-turn-feedback-into-system/docs/en.md, projects/workflow-hooks/stages/02-consolidate/docs/en.md
 
 - **¿Cuándo la evidencia es real?** Cuando puede cambiar el plan.
-- **¿El integrator reescribe la mayor parte de un resultado?** La descomposición fue equivocada.
-- **¿Por qué contar sesiones, y no eventos?** La entrega repetida del hook no es evidencia independiente.
-- **¿Promueve toda corrección?** No. Solo cuando la recurrencia o la consecuencia lo justifican.
-- **¿Quién posee los cambios de comportamiento público?** El humano. Los agentes poseen trabajo acotado.
+- **¿Hay que reescribir casi todo al integrar?** La división del trabajo no fue adecuada.
+- **¿Por qué contar sesiones y no eventos?** Repetir un evento no aporta evidencia independiente.
+- **¿Toda corrección se convierte en regla?** Solo si su frecuencia o su impacto lo justifican.
+- **¿Quién decide los cambios de comportamiento público?** La persona responsable. Los agentes tienen un alcance limitado.
 
 ## Consejos
 type: tips
 from: phases/14-agent-engineering/46-turn-feedback-into-system/docs/en.md, phases/14-agent-engineering/54-build-the-feedback-ratchet/docs/en.md, projects/workflow-hooks/README.md
 
-- Arregla la causa, no el síntoma. "El agente editó el README" es un síntoma.
-- Un test focado es más fuerte que un párrafo que le pide al agente que lo recuerde.
-- Dale a cada control un owner, una verificación y una condición de retiro.
-- Júbila un control solo con evidencia. No lo borres porque se sienta viejo.
-- Conserva el case exacto de API_KEY dentro de una regla.
+- Arregla la causa, no el síntoma; "el agente editó el README" es un síntoma.
+- Una prueba específica es más eficaz que un recordatorio.
+- Asigna a cada control un responsable, una prueba y una condición de retirada.
+- Retira un control solo si la evidencia lo justifica, no por su antigüedad.
+- Respeta las mayúsculas de API_KEY en la regla.

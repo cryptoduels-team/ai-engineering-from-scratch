@@ -1,4 +1,4 @@
-# Plantillas de prompts y completación de argumentos
+# Plantillas de prompts y sugerencias para completar argumentos
 
 > Un prompt es una plantilla que el servidor escribe y el usuario elige ejecutar. Nada sobre él debería sorprender a quien lo eligió.
 
@@ -43,9 +43,9 @@ Un servidor que soporta esta primitiva declara `prompts: {"listChanged": true}` 
 }
 ```
 
-Cada entrada en `prompts` nombra el prompt y lista sus `arguments`, cada uno con un `name`, una `description` y un flag `required`. Un cliente puede construir un formulario directamente desde esa lista antes de que el usuario haya escrito nada. Para resolver la plantilla, el cliente envía `prompts/get` con `name` y un mapa `arguments` de cadenas. Existen dos formas de fallo, y el examen se apoya en la diferencia con la primitiva de herramientas: aquí no hay canal `isError`, porque un prompt no ejecuta nada, solo renderiza texto. Un nombre de prompt desconocido y un argumento requerido faltante son ambos errores JSON-RPC ordinarios, `-32602`, no un resultado parcial que el modelo deba remendar. La revisión 2026-07-28 también permite a `prompts/get` responder con un `InputRequiredResult` en vez de un resultado final, la misma forma multi round-trip que mantiene un tools/call sin estado mientras un servidor todavía necesita una respuesta más antes de poder terminar de renderizar; ese mecanismo tiene su propia lección más adelante en esta ruta.
+Cada entrada en `prompts` nombra el prompt y lista sus `arguments`, cada uno con un `name`, una `description` y un flag `required`. Un cliente puede construir un formulario directamente desde esa lista antes de que el usuario haya escrito nada. Para resolver la plantilla, el cliente envía `prompts/get` con `name` y un mapa `arguments` de cadenas. Existen dos formas de fallo, y el examen se apoya en la diferencia con la primitiva de herramientas: aquí no hay canal `isError`, porque un prompt no ejecuta nada, solo renderiza texto. Un nombre de prompt desconocido y un argumento requerido faltante son ambos errores JSON-RPC ordinarios, `-32602`, no un resultado parcial que el modelo deba remendar. La revisión 2026-07-28 también permite a `prompts/get` responder con un `InputRequiredResult` en vez de un resultado final, la misma forma de múltiples viajes de ida y vuelta que mantiene un tools/call sin estado mientras un servidor todavía necesita una respuesta más antes de poder terminar de renderizar; ese mecanismo tiene su propia lección más adelante en esta ruta.
 
-Un resultado `prompts/get` exitoso lleva `messages`, cada uno con un `role` de `"user"` o `"assistant"` y un bloque de contenido. Un bloque `text` es el caso común, con los valores de argumento ya sustituidos en la redacción. Un mensaje puede llevar en cambio un `resource_link`, un `uri`, `name` y `mimeType` que apunta a un recurso sin inlinear sus bytes, útil para una guía de estilo o un runbook que la revisión debería citar pero no duplicar. Un mensaje también puede llevar un bloque `resource` embebido, el `uri`, `mimeType` del recurso, y `text` o un `blob` en base64, directamente en el mensaje cuando el contenido es lo bastante pequeño para enviarse inline. Los tres tipos de contenido aceptan las mismas anotaciones `audience` y `priority` que usan los recursos.
+Un resultado `prompts/get` exitoso lleva `messages`, cada uno con un `role` de `"user"` o `"assistant"` y un bloque de contenido. Un bloque `text` es el caso común, con los valores de argumento ya sustituidos en la redacción. Un mensaje puede llevar en cambio un `resource_link`, un `uri`, `name` y `mimeType` que apunta a un recurso sin incluir sus bytes en el mensaje, útil para una guía de estilo o un runbook que la revisión debería citar pero no duplicar. Un mensaje también puede llevar un bloque `resource` incrustado, el `uri`, `mimeType` del recurso, y `text` o un `blob` en base64, directamente en el mensaje cuando el contenido es lo bastante pequeño para enviarse en el mensaje. Los tres tipos de contenido aceptan las mismas anotaciones `audience` y `priority` que usan los recursos.
 
 ```json
 {
@@ -95,7 +95,7 @@ Rellenar varios argumentos a mano es tedioso, así que un servidor que declara l
 
 El segundo argumento siendo estrechado por el primero es todo el punto de `context.arguments`. Sin él, un servidor solo puede adivinar desde el prefijo escrito hasta ahora, y todo candidato que coincida con las letras vale, independientemente del lenguaje que el usuario ya haya elegido. Con `context.arguments` llevando `{"language": "python"}`, un servidor que ofrece sugerencias de frameworks puede descartar las entradas de JavaScript y Java y devolver solo las que realmente aplican. Los candidatos de completación, como las anotaciones de herramientas, son sugerencias, no control de acceso. Un cliente sigue validando lo que el usuario finalmente envía contra las reglas propias del prompt.
 
-Antes de 2026-07-28, los resultados de lista como `prompts/list` no tenían campos de caché requeridos en absoluto; un cliente dual-era que reciba un resultado `prompts/list` sin `ttlMs` ni `cacheScope` debería tratarlo como una respuesta sin caché, de un solo uso, en vez de suponer una ventana de frescura default.
+Antes de 2026-07-28, los resultados de lista como `prompts/list` no tenían campos de caché requeridos en absoluto; un cliente de dos eras que reciba un resultado `prompts/list` sin `ttlMs` ni `cacheScope` debería tratarlo como una respuesta sin caché, de un solo uso, en vez de suponer una ventana de frescura por defecto.
 
 ```figure
 mcpa-13-prompt-template
@@ -127,15 +127,15 @@ Ejecuta los tests desde el directorio de la lección:
 python3 -m unittest discover code/tests
 ```
 
-Comprueban las afirmaciones de esta lección: que `prompts/list` pagina y lleva pistas de caché, que un cursor no reconocido es rechazado, que `prompts/get` sustituye argumentos en un bloque de texto y adjunta un enlace de recurso, que un argumento requerido faltante y un nombre de prompt desconocido vuelven ambos como `-32602`, que un resultado de completación se limita a 100 valores y fija `hasMore` cuando existen más, que un prefijo más estrecho vuelve a caer por debajo del límite, que `context.arguments` encoge de forma medible el conjunto de candidatos, y que cada petición del escenario lleva sus metadatos de protocolo. El verificador wire del repositorio también valida la transcripción de la lección contra las reglas de 2026-07-28:
+Comprueban las afirmaciones de esta lección: que `prompts/list` pagina y lleva pistas de caché, que un cursor no reconocido es rechazado, que `prompts/get` sustituye argumentos en un bloque de texto y adjunta un enlace de recurso, que un argumento requerido faltante y un nombre de prompt desconocido vuelven ambos como `-32602`, que un resultado de completación se limita a 100 valores y fija `hasMore` cuando existen más, que un prefijo más estrecho vuelve a caer por debajo del límite, que `context.arguments` encoge de forma medible el conjunto de candidatos, y que cada petición del escenario lleva sus metadatos de protocolo. El verificador de mensajes del protocolo del repositorio también valida la transcripción de la lección contra las reglas de 2026-07-28:
 
 ```bash
 python3 scripts/check_mcpa_wire.py certifications/mcpa/lessons/13-prompts-and-completion
 ```
 
-## Conexión con el capstone
+## Conexión con el proyecto final
 
-El intercambio de punta a punta del capstone descubre un servidor, llama una herramienta y recorre el consentimiento, pero un host realista también deja al usuario recurrir a una plantilla revisada en vez de escribir texto libre, y ofrece completaciones mientras lo rellena. Cuando el capstone te pida justificar por qué una interacción particular usó un prompt en vez de una herramienta, responde desde el control: el usuario lo eligió a propósito, el servidor escribió su redacción, y nada sobre renderizarlo cambia el estado del modo en que lo hace una llamada de herramienta.
+El intercambio de punta a punta del proyecto final descubre un servidor, llama una herramienta y recorre el consentimiento, pero un host realista también deja al usuario recurrir a una plantilla revisada en vez de escribir texto libre, y ofrece completaciones mientras lo rellena. Cuando el proyecto final te pida justificar por qué una interacción particular usó un prompt en vez de una herramienta, responde desde el control: el usuario lo eligió a propósito, el servidor escribió su redacción, y nada sobre renderizarlo cambia el estado del modo en que lo hace una llamada de herramienta.
 
 ## Términos clave
 
@@ -144,8 +144,8 @@ El intercambio de punta a punta del capstone descubre un servidor, llama una her
 | Prompt | Una plantilla de mensaje controlada por el usuario y escrita por el servidor, con argumentos con nombre |
 | `prompts/list` | Petición cacheable y paginada que devuelve los prompts actualmente visibles para el llamador |
 | `prompts/get` | Petición que renderiza los mensajes de un prompt con los argumentos sustituidos |
-| `PromptMessage` | Un `role` más un bloque de contenido: texto, imagen, audio, enlace de recurso, o recurso embebido |
-| `resource_link` | Un bloque de contenido que apunta a un recurso por URI en vez de inlinear sus bytes |
+| `PromptMessage` | Un `role` más un bloque de contenido: texto, imagen, audio, enlace de recurso, o recurso incrustado |
+| `resource_link` | Un bloque de contenido que apunta a un recurso por URI en vez de incluir sus bytes en el mensaje |
 | `completion/complete` | Petición que devuelve sugerencias ordenadas para un argumento de una plantilla de prompt o recurso |
 | `ref/prompt` | Una referencia de completación que nombra el prompt cuyo argumento se está completando |
 | `ref/resource` | Una referencia de completación que nombra el URI o plantilla de recurso que se completa |

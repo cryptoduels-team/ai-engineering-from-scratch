@@ -2,7 +2,7 @@
 
 > Cada figura de este manual, en orden, por la única afirmación que hace su caption.
 
-Cada fila enlaza a su figura, y la afirmación es la frase en negrita que abre el caption. Cada número de una figura proviene de [nuestros runs capturados](manuals/reverse-engineering-101/capture/out), y la fuente de cada figura se enlaza desde su sección. Los colores siguen la paleta de la portada:
+Cada fila enlaza a su figura, y la afirmación es la frase en negrita que abre el caption. Cada número de una figura proviene de [nuestras ejecuciones capturadas](manuals/reverse-engineering-101/capture/out), y la fuente de cada figura se enlaza desde su sección. Los colores siguen la paleta de la portada:
 
 - blue es rea, su CLI, su servidor MCP y su capa de dominio
 - violet es el proveedor de Ghidra

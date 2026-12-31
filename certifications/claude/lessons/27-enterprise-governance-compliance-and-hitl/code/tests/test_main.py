@@ -16,19 +16,19 @@ class GovernanceControlPacketTests(unittest.TestCase):
         self.assertEqual(main.validate_text(self.text)["status"], "ready_for_governance_review")
 
     def test_all_control_types_are_required(self):
-        text = self.text.replace("corrective", "response").replace("Corrective", "Response")
+        text = self.text.replace("correctivo", "respuesta").replace("Correctivo", "Respuesta")
         self.assertEqual(main.validate_text(text)["status"], "blocked")
 
     def test_qualified_owner_is_required(self):
-        text = self.text.replace("qualified", "available").replace("owner", "team")
+        text = self.text.replace("cualificada", "disponible").replace("propietario", "equipo")
         self.assertTrue(any("accountability" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_queue_slo_and_fallback_are_required(self):
-        text = self.text.replace("queue SLO", "queue target").replace("manual urgent-triage queue", "manual path")
+        text = self.text.replace("SLO de la cola", "objetivo de la cola").replace("cola manual de triaje urgente", "ruta manual")
         self.assertTrue(any("operations" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_reassessment_section_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("## Reassessment", "## Removed"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("## Reevaluación", "## Removed"))["status"], "blocked")
 
     def test_placeholder_blocks(self):
         self.assertEqual(main.validate_text(self.text + "\nTODO\n")["status"], "blocked")

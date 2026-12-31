@@ -3,7 +3,7 @@ const { quality, send, problem, apiHeaders, cacheable, createLimiter } = require
 
 const METHODS = ['GET', 'HEAD', 'QUERY'];
 const MAX_BODY = 4096;
-const BODY_SHAPE = 'Send the query as plain text or as JSON {"q": "..."}.';
+const BODY_SHAPE = 'Envía la consulta como texto plano o como JSON {"q": "..."}.';
 
 function readStream(req) {
   return new Promise((resolve, reject) => {
@@ -12,7 +12,7 @@ function readStream(req) {
     let size = 0;
     req.on('data', chunk => {
       size += chunk.length;
-      if (size > MAX_BODY) return reject(new SearchInputError(`The request body must be at most ${MAX_BODY} bytes.`));
+      if (size > MAX_BODY) return reject(new SearchInputError(`El cuerpo de la solicitud admite como máximo ${MAX_BODY} bytes.`));
       chunks.push(chunk);
     });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
@@ -23,10 +23,10 @@ function readStream(req) {
 function bodyQuery(body, contentType) {
   if (Buffer.isBuffer(body)) body = body.toString('utf8');
   const size = typeof body === 'string' ? Buffer.byteLength(body) : Buffer.byteLength(JSON.stringify(body) || '');
-  if (size > MAX_BODY) throw new SearchInputError(`The request body must be at most ${MAX_BODY} bytes.`);
+  if (size > MAX_BODY) throw new SearchInputError(`El cuerpo de la solicitud admite como máximo ${MAX_BODY} bytes.`);
   if (typeof body === 'string') {
     if (!/^application\/json\b/i.test(contentType || '')) return body;
-    try { body = JSON.parse(body); } catch { throw new SearchInputError('The JSON body must be an object with a string q.'); }
+    try { body = JSON.parse(body); } catch { throw new SearchInputError('El cuerpo JSON debe ser un objeto con q como cadena.'); }
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new SearchInputError(BODY_SHAPE);
   if (typeof body.q === 'string') return body.q;
@@ -42,12 +42,12 @@ function createHandler({ run = search, limit = createLimiter() } = {}) {
     const method = req.method || 'GET';
     if (!METHODS.includes(method)) {
       res.setHeader('Allow', METHODS.join(', '));
-      return problem(req, res, 405, 'method_not_allowed', 'Use GET or HEAD with ?q=, or QUERY with the question in the body.');
+      return problem(req, res, 405, 'method_not_allowed', 'Usa GET o HEAD con ?q=, o QUERY con la pregunta en el cuerpo.');
     }
     const accept = req.headers?.accept;
     const jsonQuality = quality(accept, 'application/json');
     const markdownQuality = quality(accept, 'text/markdown');
-    if (!jsonQuality && !markdownQuality) return problem(req, res, 406, 'representation_not_supported', 'Request text/markdown or application/json.');
+    if (!jsonQuality && !markdownQuality) return problem(req, res, 406, 'representation_not_supported', 'Solicita text/markdown o application/json.');
     const namesJson = /(?:^|,)\s*application\/json\s*(?:;|,|$)/i.test(accept || '');
     const json = jsonQuality > markdownQuality || (jsonQuality === markdownQuality && namesJson);
     try {
@@ -57,7 +57,7 @@ function createHandler({ run = search, limit = createLimiter() } = {}) {
         args.q = bodyQuery(body, req.headers?.['content-type']);
       }
       if ('limit' in args) {
-        if (typeof args.limit !== 'string' || !/^\d+$/.test(args.limit)) throw new SearchInputError('limit must be an integer query parameter.');
+        if (typeof args.limit !== 'string' || !/^\d+$/.test(args.limit)) throw new SearchInputError('limit debe ser un número entero de tipo query parameter.');
         args.limit = Number(args.limit);
       }
       const found = run(args);
@@ -65,8 +65,8 @@ function createHandler({ run = search, limit = createLimiter() } = {}) {
       if (method !== 'QUERY') cacheable(res);
       send(req, res, 200, json ? 'application/json' : 'text/markdown', body);
     } catch (error) {
-      if (error instanceof SearchInputError) return problem(req, res, 400, 'invalid_parameter', error.message, `Example: /.well-known/search?q=how+does+attention+work. q is at most ${MAX_QUERY} characters.`);
-      problem(req, res, 503, 'content_unavailable', 'Search is temporarily unavailable.', 'Retry later or read /llms.txt.');
+      if (error instanceof SearchInputError) return problem(req, res, 400, 'invalid_parameter', error.message, `Ejemplo: /.well-known/search?q=how+does+attention+work. q admite como máximo ${MAX_QUERY} caracteres.`);
+      problem(req, res, 503, 'content_unavailable', 'La búsqueda no está disponible temporalmente.', 'Reinténtalo más tarde o lee /llms.txt.');
     }
   };
 }

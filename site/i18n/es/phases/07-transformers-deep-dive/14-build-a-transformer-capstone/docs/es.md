@@ -2,10 +2,10 @@
 
 > Trece lecciones. Un modelo. Sin atajos.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 7 · de la 01 a la 13. No te saltes ninguna.
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 7 · de la 01 a la 13. No te saltes ninguna.
+**Tiempo:** ~120 minutos
 
 ## El problema
 
@@ -17,23 +17,23 @@ Este es el "nanoGPT" del curso. No es original — el tutorial nanoGPT de Karpat
 
 ## El concepto
 
-![Transformer-from-scratch block diagram](../assets/capstone.svg)
+![Diagrama de bloques de un transformer construido desde cero](../assets/capstone.svg)
 
 La arquitectura, anotada:
 
 ```
-input tokens (B, N)
+tokens de entrada (B, N)
    │
    ▼
-token embedding + positional embedding  ◀── Lesson 04 (RoPE option)
+token embedding + embedding posicional  ◀── Lección 04 (opción RoPE)
    │
    ▼
 ┌──── block × L ────────────────────┐
-│  RMSNorm                          │  ◀── Lesson 05
-│  MultiHeadAttention (causal)      │  ◀── Lesson 03 + 07 (causal mask)
+│  RMSNorm                          │  ◀── Lección 05
+│  MultiHeadAttention (causal)      │  ◀── Lección 03 + 07 (máscara causal)
 │  residual                         │
 │  RMSNorm                          │
-│  SwiGLU FFN                       │  ◀── Lesson 05
+│  SwiGLU FFN                       │  ◀── Lección 05
 │  residual                         │
 └────────────────────────────────── ┘
    │
@@ -41,13 +41,13 @@ token embedding + positional embedding  ◀── Lesson 04 (RoPE option)
 final RMSNorm
    │
    ▼
-lm_head (tied to token embedding)
+lm_head (comparte pesos con el token embedding)
    │
    ▼
 logits (B, N, V)
    │
    ▼
-shift-by-one cross-entropy            ◀── Lesson 07
+entropía cruzada desplazada en uno   ◀── Lección 07
 ```
 
 ### Lo que incluimos

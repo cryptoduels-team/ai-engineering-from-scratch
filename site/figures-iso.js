@@ -15,16 +15,16 @@
 
   var MACHINES = {
     'self-attention': {
-      title: 'Self-attention, part by part',
+      title: 'La autoatención, pieza por pieza',
       parts: [
-        { id: 'x', label: 'X', note: 'token embeddings', col: 40, row: 0, size: 34, h: 26, kind: 'stack' },
-        { id: 'wq', label: 'Wq', note: 'query projection', col: 150, row: -52, size: 26, h: 10 },
-        { id: 'wk', label: 'Wk', note: 'key projection', col: 150, row: 0, size: 26, h: 10 },
-        { id: 'wv', label: 'Wv', note: 'value projection', col: 150, row: 52, size: 26, h: 10 },
-        { id: 'scores', label: 'Q·Kᵀ/√d', note: 'scaled scores', col: 270, row: -26, size: 36, h: 14 },
-        { id: 'softmax', label: 'softmax', note: 'rows sum to 1', col: 375, row: -26, size: 15, h: 22, kind: 'drum' },
-        { id: 'mix', label: 'weights·V', note: 'weighted values', col: 470, row: 26, size: 32, h: 20 },
-        { id: 'out', label: 'output', note: 'one vector per token', col: 565, row: 26, size: 28, h: 26, kind: 'stack' }
+        { id: 'x', label: 'X', note: 'embeddings de tokens', col: 40, row: 0, size: 34, h: 26, kind: 'stack' },
+        { id: 'wq', label: 'Wq', note: 'proyección de consulta', col: 150, row: -52, size: 26, h: 10 },
+        { id: 'wk', label: 'Wk', note: 'proyección de clave', col: 150, row: 0, size: 26, h: 10 },
+        { id: 'wv', label: 'Wv', note: 'proyección de valor', col: 150, row: 52, size: 26, h: 10 },
+        { id: 'scores', label: 'Q·Kᵀ/√d', note: 'puntuaciones escaladas', col: 270, row: -26, size: 36, h: 14 },
+        { id: 'softmax', label: 'softmax', note: 'las filas suman 1', col: 375, row: -26, size: 15, h: 22, kind: 'drum' },
+        { id: 'mix', label: 'pesos·V', note: 'valores ponderados', col: 470, row: 26, size: 32, h: 20 },
+        { id: 'out', label: 'salida', note: 'un vector por token', col: 565, row: 26, size: 28, h: 26, kind: 'stack' }
       ],
       flows: [
         { id: 'x-wq', from: 'x', to: 'wq' }, { id: 'x-wk', from: 'x', to: 'wk' }, { id: 'x-wv', from: 'x', to: 'wv' },
@@ -32,27 +32,27 @@
         { id: 'scores-softmax', from: 'scores', to: 'softmax' }, { id: 'softmax-mix', from: 'softmax', to: 'mix' },
         { id: 'wv-mix', from: 'wv', to: 'mix' }, { id: 'mix-out', from: 'mix', to: 'out' }
       ],
-      intro: 'Eight parts. Scroll the Build It steps and the part each step builds lights up.',
+      intro: 'Ocho piezas. Desplázate por los pasos de «Constrúyelo» y se ilumina la pieza que cada paso construye.',
       steps: [
-        { focus: ['softmax'], flows: [], caption: 'softmax: subtract the row max, exponentiate, divide by the sum' },
-        { focus: ['scores', 'softmax', 'mix'], flows: ['wq-scores', 'wk-scores', 'scores-softmax', 'softmax-mix', 'wv-mix'], caption: 'scores = Q·Kᵀ / √d, softmax per row, then weights · V' },
-        { focus: ['wq', 'wk', 'wv'], flows: ['x-wq', 'x-wk', 'x-wv'], caption: 'learned matrices Wq, Wk, Wv turn X into Q, K and V' },
-        { focus: ['x', 'wq', 'wk', 'wv', 'scores', 'softmax', 'mix', 'out'], flows: 'all', caption: 'one forward pass over a real sentence' },
-        { focus: ['softmax', 'out'], flows: ['scores-softmax'], caption: 'read the weight matrix: which token attends to which' }
+        { focus: ['softmax'], flows: [], caption: 'softmax: resta el máximo de la fila, aplica la exponencial, divide por la suma' },
+        { focus: ['scores', 'softmax', 'mix'], flows: ['wq-scores', 'wk-scores', 'scores-softmax', 'softmax-mix', 'wv-mix'], caption: 'puntuaciones = Q·Kᵀ / √d, softmax por fila, y luego pesos · V' },
+        { focus: ['wq', 'wk', 'wv'], flows: ['x-wq', 'x-wk', 'x-wv'], caption: 'las matrices aprendidas Wq, Wk, Wv convierten X en Q, K y V' },
+        { focus: ['x', 'wq', 'wk', 'wv', 'scores', 'softmax', 'mix', 'out'], flows: 'all', caption: 'una pasada hacia adelante sobre una frase real' },
+        { focus: ['softmax', 'out'], flows: ['scores-softmax'], caption: 'lee la matriz de pesos: qué token atiende a cuál' }
       ]
     },
     'mini-gpt': {
-      title: 'A mini GPT, part by part',
+      title: 'Un mini GPT, pieza por pieza',
       parts: [
-        { id: 'tokens', label: 'ids', note: 'token ids', col: 30, row: 0, size: 26, h: 12, kind: 'stack' },
-        { id: 'tok', label: 'wte', note: 'token embedding', col: 115, row: -30, size: 26, h: 18 },
-        { id: 'pos', label: 'wpe', note: 'position embedding', col: 115, row: 30, size: 26, h: 18 },
-        { id: 'attn', label: 'mask', note: 'causal self-attention', col: 215, row: 0, size: 30, h: 22 },
-        { id: 'heads', label: '12 heads', note: 'multi-head attention', col: 305, row: 0, size: 30, h: 22, kind: 'stack' },
-        { id: 'block', label: 'block', note: 'LayerNorm, attention, MLP, residuals', col: 395, row: 0, size: 32, h: 34, kind: 'stack' },
-        { id: 'head', label: 'lm_head', note: 'logits over the vocabulary', col: 480, row: 0, size: 26, h: 16 },
-        { id: 'loss', label: 'loss', note: 'cross-entropy on the next token', col: 570, row: -34, size: 14, h: 18, kind: 'drum' },
-        { id: 'sample', label: 'sample', note: 'pick the next token', col: 570, row: 34, size: 14, h: 18, kind: 'drum' }
+        { id: 'tokens', label: 'ids', note: 'ids de tokens', col: 30, row: 0, size: 26, h: 12, kind: 'stack' },
+        { id: 'tok', label: 'wte', note: 'embedding de tokens', col: 115, row: -30, size: 26, h: 18 },
+        { id: 'pos', label: 'wpe', note: 'embedding de posición', col: 115, row: 30, size: 26, h: 18 },
+        { id: 'attn', label: 'máscara', note: 'autoatención causal', col: 215, row: 0, size: 30, h: 22 },
+        { id: 'heads', label: '12 cabezas', note: 'atención multi-cabeza', col: 305, row: 0, size: 30, h: 22, kind: 'stack' },
+        { id: 'block', label: 'bloque', note: 'LayerNorm, atención, MLP, residuales', col: 395, row: 0, size: 32, h: 34, kind: 'stack' },
+        { id: 'head', label: 'lm_head', note: 'logits sobre el vocabulario', col: 480, row: 0, size: 26, h: 16 },
+        { id: 'loss', label: 'pérdida', note: 'entropía cruzada sobre el siguiente token', col: 570, row: -34, size: 14, h: 18, kind: 'drum' },
+        { id: 'sample', label: 'muestreo', note: 'elige el siguiente token', col: 570, row: 34, size: 14, h: 18, kind: 'drum' }
       ],
       flows: [
         { id: 'tokens-tok', from: 'tokens', to: 'tok' }, { id: 'tokens-pos', from: 'tokens', to: 'pos' },
@@ -61,38 +61,38 @@
         { id: 'block-head', from: 'block', to: 'head' }, { id: 'head-loss', from: 'head', to: 'loss' },
         { id: 'head-sample', from: 'head', to: 'sample' }
       ],
-      intro: 'Nine parts, from token ids to the next token. Each step below builds one of them.',
+      intro: 'Nueve piezas, de los ids de tokens al siguiente token. Cada paso de abajo construye una de ellas.',
       steps: [
-        { focus: ['tokens', 'tok', 'pos'], flows: ['tokens-tok', 'tokens-pos'], caption: 'token and position embeddings, summed' },
-        { focus: ['attn'], flows: ['tok-attn', 'pos-attn'], caption: 'one head; future positions masked to -inf before softmax' },
-        { focus: ['heads'], flows: ['attn-heads'], caption: '768 dims split into 12 heads of 64, then concatenated' },
-        { focus: ['block'], flows: ['heads-block'], caption: 'LayerNorm, attention, residual, LayerNorm, MLP, residual' },
-        { focus: ['tokens', 'tok', 'pos', 'attn', 'heads', 'block', 'head'], flows: ['tokens-tok', 'tokens-pos', 'tok-attn', 'pos-attn', 'attn-heads', 'heads-block', 'block-head'], caption: 'stack the blocks, add the output projection' },
-        { focus: ['head', 'loss'], flows: ['head-loss'], caption: 'training: next-token cross-entropy, then a gradient step' },
-        { focus: ['head', 'sample'], flows: ['head-sample'], caption: 'generation: sample one token, append it, run again' }
+        { focus: ['tokens', 'tok', 'pos'], flows: ['tokens-tok', 'tokens-pos'], caption: 'embeddings de token y de posición, sumados' },
+        { focus: ['attn'], flows: ['tok-attn', 'pos-attn'], caption: 'una cabeza; las posiciones futuras enmascaradas a -inf antes del softmax' },
+        { focus: ['heads'], flows: ['attn-heads'], caption: '768 dimensiones divididas en 12 cabezas de 64, luego concatenadas' },
+        { focus: ['block'], flows: ['heads-block'], caption: 'LayerNorm, atención, residual, LayerNorm, MLP, residual' },
+        { focus: ['tokens', 'tok', 'pos', 'attn', 'heads', 'block', 'head'], flows: ['tokens-tok', 'tokens-pos', 'tok-attn', 'pos-attn', 'attn-heads', 'heads-block', 'block-head'], caption: 'apila los bloques, añade la proyección de salida' },
+        { focus: ['head', 'loss'], flows: ['head-loss'], caption: 'entrenamiento: entropía cruzada del siguiente token, luego un paso de gradiente' },
+        { focus: ['head', 'sample'], flows: ['head-sample'], caption: 'generación: muestrea un token, añádelo, vuelve a ejecutar' }
       ]
     },
     'kv-cache': {
-      title: 'Decoding with a KV cache',
+      title: 'Decodificación con una caché KV',
       parts: [
-        { id: 'token', label: 'x_t', note: 'the newest token', col: 40, row: 0, size: 22, h: 12 },
-        { id: 'proj', label: 'q k v', note: 'project only the new token', col: 145, row: 0, size: 30, h: 18 },
-        { id: 'kc', label: 'K cache', note: 'keys of every past token', col: 265, row: -40, size: 17, h: 30, kind: 'drum' },
-        { id: 'vc', label: 'V cache', note: 'values of every past token', col: 265, row: 40, size: 17, h: 30, kind: 'drum' },
-        { id: 'attn', label: 'attend', note: 'one query against all keys', col: 380, row: 0, size: 32, h: 18 },
-        { id: 'tiles', label: 'tiles', note: 'softmax one block at a time', col: 480, row: 0, size: 30, h: 10, kind: 'stack' },
-        { id: 'out', label: 'out', note: 'context for the next token', col: 570, row: 0, size: 24, h: 18 }
+        { id: 'token', label: 'x_t', note: 'el token más reciente', col: 40, row: 0, size: 22, h: 12 },
+        { id: 'proj', label: 'q k v', note: 'proyecta solo el token nuevo', col: 145, row: 0, size: 30, h: 18 },
+        { id: 'kc', label: 'caché K', note: 'claves de cada token pasado', col: 265, row: -40, size: 17, h: 30, kind: 'drum' },
+        { id: 'vc', label: 'caché V', note: 'valores de cada token pasado', col: 265, row: 40, size: 17, h: 30, kind: 'drum' },
+        { id: 'attn', label: 'atención', note: 'una consulta contra todas las claves', col: 380, row: 0, size: 32, h: 18 },
+        { id: 'tiles', label: 'bloques', note: 'softmax un bloque a la vez', col: 480, row: 0, size: 30, h: 10, kind: 'stack' },
+        { id: 'out', label: 'salida', note: 'contexto para el siguiente token', col: 570, row: 0, size: 24, h: 18 }
       ],
       flows: [
         { id: 'token-proj', from: 'token', to: 'proj' }, { id: 'proj-kc', from: 'proj', to: 'kc' }, { id: 'proj-vc', from: 'proj', to: 'vc' },
         { id: 'proj-attn', from: 'proj', to: 'attn' }, { id: 'kc-attn', from: 'kc', to: 'attn' }, { id: 'vc-attn', from: 'vc', to: 'attn' },
         { id: 'attn-tiles', from: 'attn', to: 'tiles' }, { id: 'tiles-out', from: 'tiles', to: 'out' }
       ],
-      intro: 'Seven parts. The caches grow by one row per token instead of recomputing the past.',
+      intro: 'Siete piezas. Las cachés crecen una fila por token en lugar de recalcular el pasado.',
       steps: [
-        { focus: ['token', 'proj', 'kc', 'vc', 'attn'], flows: ['token-proj', 'proj-kc', 'proj-vc', 'proj-attn', 'kc-attn', 'vc-attn'], caption: 'append the new k and v; attend with one query' },
-        { focus: ['attn', 'tiles'], flows: ['attn-tiles'], caption: 'online softmax: running max and sum, no full N×N matrix' },
-        { focus: ['token', 'proj', 'kc', 'vc', 'attn', 'tiles', 'out'], flows: 'all', caption: '100 tokens: 5,050 attention ops naive, 100 with the cache' }
+        { focus: ['token', 'proj', 'kc', 'vc', 'attn'], flows: ['token-proj', 'proj-kc', 'proj-vc', 'proj-attn', 'kc-attn', 'vc-attn'], caption: 'añade la k y la v nuevas; atiende con una consulta' },
+        { focus: ['attn', 'tiles'], flows: ['attn-tiles'], caption: 'softmax en línea: máximo y suma acumulados, sin la matriz N×N completa' },
+        { focus: ['token', 'proj', 'kc', 'vc', 'attn', 'tiles', 'out'], flows: 'all', caption: '100 tokens: 5.050 operaciones de atención de forma ingenua, 100 con la caché' }
       ]
     }
   };
@@ -306,7 +306,7 @@
     var spec = MACHINES[(cfg && cfg.machine) || ''];
     if (!spec) throw new Error('unknown iso machine ' + (cfg && cfg.machine));
     var root = el('div', { 'class': 'lf lf-iso' });
-    var head = el('div', { 'class': 'lf-head' }, [el('span', { 'class': 'lf-label' }, [spec.title]), el('span', {}, ['isometric · follows the steps'])]);
+    var head = el('div', { 'class': 'lf-head' }, [el('span', { 'class': 'lf-label' }, [spec.title]), el('span', {}, ['isométrica · sigue los pasos'])]);
     var body = el('div', { 'class': 'lf-body' });
     var caption = el('p', { 'class': 'iso-caption', 'aria-live': 'polite' });
     var stage = el('div', { 'class': 'iso-stage lf-scroll' });
@@ -330,9 +330,9 @@
         el('span', {}, [el('span', { 'class': 'iso-key-label' }, [p.label]), ' ' + p.note])
       ]));
     });
-    var stepRow = el('div', { 'class': 'iso-steps', role: 'group', 'aria-label': 'Steps' });
+    var stepRow = el('div', { 'class': 'iso-steps', role: 'group', 'aria-label': 'Pasos' });
     var buttons = spec.steps.map(function (step, i) {
-      var b = el('button', { type: 'button', 'aria-pressed': 'false', title: step.caption }, ['Step ' + (i + 1)]);
+      var b = el('button', { type: 'button', 'aria-pressed': 'false', title: step.caption }, ['Paso ' + (i + 1)]);
       b.addEventListener('click', function () {
         var next = state === i ? -1 : i;
         set(next);
@@ -383,7 +383,7 @@
       buttons.forEach(function (b, n) { b.setAttribute('aria-pressed', String(n === i)); });
       caption.innerHTML = '';
       if (step) {
-        caption.appendChild(el('b', {}, ['STEP ' + (i + 1) + ' / ' + spec.steps.length]));
+        caption.appendChild(el('b', {}, ['PASO ' + (i + 1) + ' / ' + spec.steps.length]));
         caption.appendChild(document.createTextNode(step.caption));
       } else {
         caption.appendChild(document.createTextNode(spec.intro));

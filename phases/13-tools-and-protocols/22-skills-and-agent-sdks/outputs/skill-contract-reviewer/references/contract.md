@@ -1,15 +1,15 @@
-# Portable contract checklist
+# Lista de verificación del contrato portable
 
-- The bundle is a directory containing a regular `SKILL.md` file.
-- Frontmatter starts on the first line and has a closing delimiter.
-- `name` is present, no longer than 64 characters, and uses lowercase letters, digits, and single hyphens.
-- `name` matches the bundle directory.
-- `description` is present, no longer than 1024 characters, and states when the skill is useful.
-- Optional `compatibility` contains 1 to 500 characters when present.
-- Optional `metadata` maps string keys to string values.
-- Optional experimental `allowed-tools` is a non-empty space-separated string whose behavior is verified in the target host.
-- Unknown runtime fields are separated from the portable package contract and handled by an explicit adapter.
-- The Markdown body contains the procedure.
-- Optional portable metadata and host-specific extensions remain distinguishable.
+- El paquete es un directorio que contiene un archivo `SKILL.md` regular.
+- El frontmatter comienza en la primera línea y tiene delimitador de cierre.
+- `name` está presente, no supera 64 caracteres y usa letras minúsculas, dígitos y guiones simples.
+- `name` coincide con el directorio del paquete.
+- `description` está presente, no supera 1024 caracteres e indica cuándo es útil la skill.
+- El `compatibility` opcional contiene de 1 a 500 caracteres cuando está presente.
+- El `metadata` opcional asigna claves de cadena a valores de cadena.
+- El `allowed-tools` experimental opcional es una cadena no vacía separada por espacios cuyo comportamiento se verifica en el host de destino.
+- Los campos de tiempo de ejecución desconocidos se separan del contrato portable del paquete y los maneja un adaptador explícito.
+- El cuerpo Markdown contiene el procedimiento.
+- Los metadatos portables opcionales y las extensiones específicas del host siguen siendo distinguibles.
 
-Passing this checklist makes the package structurally loadable. It does not grant filesystem, network, secret, subprocess, or tool authority.
+Aprobar esta lista hace que el paquete sea estructuralmente cargable. No otorga autoridad sobre el sistema de archivos, la red, secretos, subprocesos ni herramientas.

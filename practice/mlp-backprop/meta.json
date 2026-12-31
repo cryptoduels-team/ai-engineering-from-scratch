@@ -2,7 +2,7 @@
   "id": "mlp-backprop",
   "title": "Retropropagación en un MLP de dos capas",
   "kind": "implement",
-  "summary": "Pasada hacia adelante con una cache y una hacia atrás que devuelve el gradiente de cada peso y sesgo de una red sigmoid de dos capas.",
+  "summary": "Guarda las activaciones al propagar la entrada por dos capas sigmoides. Calcula el gradiente de cada peso y sesgo mediante retropropagación.",
   "difficulty": "hard",
   "tags": [
     "backpropagation",

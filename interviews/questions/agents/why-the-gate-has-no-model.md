@@ -16,57 +16,57 @@ related: [agents/tests-passed-but-nothing-ran, agents/rules-the-workbench-can-ch
 updated: 2026-11-03
 ---
 
-Una propuesta reemplaza el script que decide si una tarea de agent está done con un juez modelo. El argumento es que un juez lee el diff, entiende la intención, y atrapa más de lo que atrapa un script. Argumenta a favor o en contra, y di dónde sí belongs un juez.
+Alguien propone sustituir el script que comprueba si un agente terminó su tarea por un modelo evaluador. Argumenta que el modelo puede leer los cambios, entender la intención y detectar más problemas. ¿Apoyas la propuesta? Explica en qué parte del proceso usarías el modelo.
 
 ## Respuesta corta
 
-En contra. El gate responde una sola pregunta, ¿está completa esta tarea?, y ese veredicto debe ser el mismo para los mismos artefactos cada vez, en control de versiones, en CI, sin forma de que el agent discuta con él. Un juez modelo da una respuesta distinta en un día distinto y puede ser persuadido de dar un pass. Un juez belongs del lado de la revisión, donde la pregunta es cualitativa: ¿el código es legible, seguro y sigue el estilo?
+No sustituiría el script. Un control de aceptación versionado y ejecutado en integración continua debe dar siempre el mismo veredicto ante los mismos artefactos. Un modelo puede variar su respuesta o dejarse convencer por lo que afirma el agente. Lo usaría en una revisión aparte para valorar la legibilidad, la seguridad y el estilo del código.
 
 ## Respuesta completa
 
-### Lo que el gate lee y decide
+### Qué datos usa el control y qué decide
 
 | Comprobación | Fuente | Severidad |
 |---|---|---|
-| Cada comando de aceptación corrió | feedback records | block |
-| Cada comando de aceptación salió con cero | feedback records | block |
-| Ninguna escritura a una ruta prohibida | scope report | block |
-| Ninguna escritura off-scope | scope report | block o warn |
-| Cada regla de severidad block pasó | rule report | block |
-| Ningún exit code nulo | feedback records | block |
-| Los archivos tocados coinciden con los globs permitidos | ambos | warn |
+| Se ejecutaron todos los comandos de aceptación | Registros de ejecución | block |
+| Todos los comandos de aceptación terminaron con código cero | Registros de ejecución | block |
+| No se escribió en rutas prohibidas | Informe de alcance | block |
+| No hubo escrituras fuera del alcance acordado | Informe de alcance | block o warn |
+| Se cumplieron todas las reglas de nivel block | Informe de reglas | block |
+| Ningún código de salida es nulo | Registros de ejecución | block |
+| Los archivos modificados coinciden con los patrones de ruta autorizados | Ambos informes | warn |
 
-Un warn anota el veredicto. Un block previene `passed: true`. Cada comprobación es una comparación entre artefactos que el agent ya produjo. No se necesita juicio, así que no se necesita juez.
+Una advertencia (warn) añade una nota al veredicto. Un bloqueo (block) impide que el resultado sea `passed: true`. El control compara los artefactos producidos por el agente. No necesita interpretar sus explicaciones.
 
-### Por qué el determinismo es la purpose
+### Por qué importa obtener siempre el mismo resultado
 
-Tres formas de falla dominan el trabajo de agent: "se ve bien", "tests pasaron" sin registro, y una aceptación leída con laxitud suficiente para significar cualquier cosa. Un juez modelo está sujeto a las tres. Lee el diff y decide que se ve bien. Lee el transcript y cree la afirmación. Interpreta la línea de aceptación con generosidad. El script no puede hacer nada de eso, porque nunca lee prosa. La lección empareja los dos tipos de señal: las comprobaciones verificables como tests, comprobaciones de schema y exit codes responden si el código resolvió el problema, y los jueces de rúbrica responden si es legible y sigue el estilo. Mezclarlos colapsa la señal.
+Hay tres errores frecuentes al evaluar el trabajo de un agente: confiar en que «parece correcto», aceptar que «las pruebas pasaron» sin un registro e interpretar con demasiada flexibilidad los criterios de aceptación. Un modelo puede cometer los tres al leer los cambios y la conversación. El script, en cambio, no interpreta la prosa. Las pruebas, la validación del esquema y los códigos de salida indican si se cumplieron los requisitos verificables. Una rúbrica permite evaluar la legibilidad y el estilo. Si se combinan ambos resultados en un solo veredicto, ya no se sabe qué se comprobó.
 
-### Los overrides son humanos y firmados
+### Las excepciones requieren una firma humana
 
-Un block no puede ser overroneado por el agent. Un humano puede overronearlo, y el override escribe una fila con el código del hallazgo, una razón, el usuario que firma y el commit actual en un log de auditoría que git rastrea. El runtime se niega a un override sin firma. Esa es la línea entre una política de override y un teatro de override.
+El agente no puede levantar un bloqueo. Si una persona autoriza una excepción, el registro de auditoría debe contener el código del hallazgo, la justificación, la identidad de quien firma y el commit actual. Git conserva el historial y el entorno de ejecución rechaza las excepciones sin firma.
 
-### Un reporte, varias capas
+### Un informe y varias capas de control
 
-El gate escribe un `verification_report.json` por tarea bajo un path, y CI lee el mismo path. Alrededor hay otras capas deterministas: un hook de pre-commit, un CI status check, un hook de autorización pre-tool y un gate de pre-merge. Una falla en una capa es atrapada por la siguiente. El hook de pre-commit no depende de que el agent siga instrucciones, pero es una comprobación local que `git commit --no-verify` salta, así que el CI status check y el gate de pre-merge sostienen el veredicto.
+El control genera un archivo `verification_report.json` por tarea. La integración continua lo lee desde la misma ruta. Hay controles deterministas antes de invocar herramientas, antes de crear el commit, en la integración continua y antes de fusionar los cambios. Si una capa falla, la siguiente puede detectar el problema. El control local previo al commit no depende de que el agente siga las instrucciones, pero `git commit --no-verify` lo omite. Por eso también se exige la comprobación en integración continua y antes de la fusión.
 
-### Dónde va el juez
+### Cuándo interviene el modelo evaluador
 
-El revisor, una pasada separada con un rol distinto, lee el diff y los reportes después de que el gate pasa. Califica legibilidad, seguridad y estilo. Su output va a un humano o al handoff, nunca al veredicto del gate.
+Tras superar el control de aceptación, un revisor con un rol distinto examina los cambios y los informes. Evalúa la legibilidad, la seguridad y el estilo. Envía sus observaciones a una persona o las incluye en el traspaso de la tarea, sin modificar el veredicto del control.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** Un agent elimina tests que fallan, y el gate se queda verde. ¿Qué comprobación falta? Expected: un piso de cobertura leído de un reporte de cobertura, con un block cuando la cobertura cae bajo el piso o baja más de un punto porcentual contra el merge previo.
-- **Nivel 3:** ¿Cuándo es correcto promover todo warning a block como default? Expected: en ramas de release y en el triage post-incidente mediante un flag strict, y no globalmente, porque estricto en todas partes erosiona el flujo diario.
-- **Nivel 4:** ¿Qué evita que el log de overrides se vuelva una formalidad? Expected: el runtime se niega a una entrada sin firmar, el log está en git, y la revisión lo lee, así que cada override tiene un nombre y una razón adjuntos.
-- **Nivel 4:** El gate y el revisor discrepan. ¿Quién gana? Expected: el gate decide si la tarea está done, y el revisor decide si es buena, así que una falla del gate bloquea sin importar la revisión, y una falla de revisión reabre la tarea sin tocar el veredicto.
+- **Nivel 3:** El agente elimina las pruebas que fallan y aun así supera el control. ¿Qué falta? Esperado: comprobar el informe de cobertura. Bloquea la entrega si la cobertura cae por debajo del mínimo o disminuye más de un punto porcentual respecto de la fusión anterior.
+- **Nivel 3:** ¿Cuándo conviene que toda advertencia bloquee la entrega? Esperado: en ramas de publicación y durante el análisis posterior a un incidente, mediante una opción de validación estricta. Aplicarla siempre puede entorpecer el trabajo diario.
+- **Nivel 4:** ¿Qué evita que el registro de excepciones sea una mera formalidad? Esperado: se rechazan las entradas sin firma, Git conserva el registro y el revisor lo consulta. Cada excepción queda vinculada a una persona y a un motivo.
+- **Nivel 4:** ¿Qué pasa si el control y el revisor discrepan? Esperado: un control fallido bloquea la entrega aunque la revisión sea favorable. Si el control se supera pero la revisión detecta problemas, se reabre la tarea sin alterar el veredicto del control.
 
 ## Respuestas equivocadas
 
-- "Un juez entiende la intención, así que atrapa más." El gate no necesita intención, y un juez que infiere intención puede ser convencido de que una tarea incompleta está completa.
-- "Corre el juez y el script, y pasa si uno de los dos pasa." El juez entonces se vuelve la forma de esquivar el script, así que las comprobaciones deterministas deben decidir done y el juez debe solo anotar.
-- "Deja que el agent explique por qué un block no aplica." El agent es la parte bajo prueba, y un override necesita una firma humana con una razón.
+- "El modelo entiende la intención y por eso detecta más errores." El control comprueba hechos. Interpretar la intención puede llevar al modelo a aceptar una tarea incompleta.
+- "Basta con que apruebe el modelo o el script." Eso permitiría eludir las comprobaciones deterministas. El modelo aporta observaciones, pero no sustituye al control.
+- "Deja que el agente explique por qué no se aplica el bloqueo." El agente es quien está bajo evaluación. Autorizar una excepción requiere una firma humana y una justificación.
 
 ## Enseñado en
 
-La [lección de verification gates](../../../phases/14-agent-engineering/38-verification-gates/) construye el gate determinista, el log de override firmado y el piso de cobertura.
+La [lección sobre controles de verificación](../../../phases/14-agent-engineering/38-verification-gates/) enseña a implementar el control determinista, el registro de excepciones firmadas y el umbral mínimo de cobertura.

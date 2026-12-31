@@ -1,6 +1,6 @@
 {
   "lesson": "22-embedding-models-deep-dive",
-  "title": "Embedding Models — The 2026 Deep Dive",
+  "title": "Modelos de embeddings — Análisis en profundidad de 2026",
   "questions": [
     {
       "stage": "pre",
@@ -67,7 +67,7 @@
       "question": "¿Por qué los modelos BGE suelen necesitar una cadena de prefijo del lado de la consulta?",
       "options": [
         "Para comprimir las consultas",
-        "Los prefijos cambian el comportamiento del tokenizer",
+        "Los prefijos cambian el comportamiento del tokenizador",
         "Lo requiere FAISS",
         "BGE se entrenó con un prompt de consulta explícito; omitirlo cuesta de 3 a 5 puntos de recall"
       ],

@@ -1,48 +1,48 @@
 ---
 name: skill-concept-prompt-designer
-description: Turn user utterances into well-formed SAM 3 concept prompts with splitting, disambiguation, and fallbacks
+description: Convierte enunciados de usuario en prompts de concepto de SAM 3 bien formados, con división, desambiguación y alternativas
 version: 1.0.0
 phase: 4
 lesson: 24
 tags: [sam3, open-vocab, prompt-engineering, segmentation]
 ---
 
-# Concept Prompt Designer
+# Diseñador de prompts de concepto
 
-SAM 3's accuracy depends heavily on how the concept prompt is phrased. This skill normalises free-form user utterances into prompts that SAM 3 handles well.
+La exactitud de SAM 3 depende mucho de cómo se frasea el prompt de concepto. Esta skill normaliza enunciados de usuario en forma libre hacia prompts que SAM 3 maneja bien.
 
-## When to use
+## Cuándo usarlo
 
-- Building a UI that accepts natural-language object queries.
-- Exposing SAM 3 through an API where upstream callers send sentences.
-- Debugging poor SAM 3 matches — often the prompt is malformed, not the model.
+- Construir una interfaz que acepte consultas de objetos en lenguaje natural.
+- Exponer SAM 3 mediante una API donde los llamadores aguas arriba envían frases.
+- Depurar coincidencias pobres de SAM 3: a menudo el prompt está mal formado, no el modelo.
 
-## Inputs
+## Entradas
 
-- `utterance`: raw user string.
-- `context`: optional domain hint (e.g. "surveillance", "medical", "retail").
-- `max_concepts`: maximum concepts to extract per utterance; default 5.
+- `utterance`: cadena cruda del usuario.
+- `context`: pista de dominio opcional (p. ej. "vigilancia", "médico", "comercio minorista").
+- `max_concepts`: conceptos máximos a extraer por enunciado; por defecto 5.
 
-## Rules SAM 3 prefers
+## Reglas que SAM 3 prefiere
 
-- **Short noun phrases, not sentences.** `"cat"` wins over `"there is a cat"`.
-- **Concrete nouns.** `"skateboard"` wins over `"thing to ride on"`.
-- **Modifiers immediately before the noun.** `"red car"` wins over `"car that is red"`.
-- **Lowercase.** SAM 3 is robust but empirically slightly better on lowercase inputs.
-- **Singular or plural.** Both work; plural helps when multiple instances are expected.
+- **Frases nominales cortas, no oraciones.** `"cat"` gana a `"there is a cat"`.
+- **Sustantivos concretos.** `"skateboard"` gana a `"thing to ride on"`.
+- **Modificadores inmediatamente antes del sustantivo.** `"red car"` gana a `"car that is red"`.
+- **Minúsculas.** SAM 3 es robusto pero empíricamente un poco mejor en entradas en minúsculas.
+- **Singular o plural.** Ambos funcionan; el plural ayuda cuando se esperan varias instancias.
 
-## Steps
+## Pasos
 
-1. **Tokenise by common separators** — comma, semicolon, "and", "or", "&".
-2. **Drop filler prefixes** — "find", "show me", "segment", "detect", "locate", "a", "an", "the".
-3. **Keep prepositional modifiers** only if they are visual — `"striped red umbrella"` yes, `"umbrella from yesterday"` no (the `"from yesterday"` is not in-image).
-4. **Disambiguate collisions** using the optional `context`:
-   - `"window"` in surveillance context -> `"building window"`.
-   - `"window"` in medical context -> often error; suggest user clarify.
-5. **Fallback** to the exact string if splitting yields zero concepts *and* the utterance contains at least one concrete noun. If no concrete noun can be extracted, do not emit a concept — return only warnings and ask the user to clarify (see Rules).
-6. **Cap at `max_concepts`.** If more concepts were extracted than the caller asked for, keep the first `max_concepts` in utterance order and emit the rest under `dropped` with reason `"exceeded max_concepts"`. This keeps latency bounded when a user pastes a long enumeration.
+1. **Tokeniza por separadores comunes**: coma, punto y coma, "and", "or", "&".
+2. **Quita prefijos de relleno**: "find", "show me", "segment", "detect", "locate", "a", "an", "the".
+3. **Conserva los modificadores preposicionales** solo si son visuales: `"striped red umbrella"` sí, `"umbrella from yesterday"` no (el `"from yesterday"` no está en la imagen).
+4. **Desambigua colisiones** usando el `context` opcional:
+   - `"window"` en contexto de vigilancia -> `"building window"`.
+   - `"window"` en contexto médico -> a menudo error; sugiere al usuario que aclare.
+5. **Alternativa**: usa la cadena exacta si la división produce cero conceptos *y* el enunciado contiene al menos un sustantivo concreto. Si no se puede extraer ningún sustantivo concreto, no emitas un concepto: devuelve solo las advertencias y pide al usuario que aclare (ver Reglas).
+6. **Limita a `max_concepts`.** Si se extrajeron más conceptos de los que pidió quien llama, conserva los primeros `max_concepts` en el orden del enunciado y emite el resto bajo `dropped` con la razón `"exceeded max_concepts"`. Esto mantiene acotada la latencia cuando un usuario pega una enumeración larga.
 
-## Output format
+## Formato de salida
 
 ```
 [designed prompts]
@@ -56,7 +56,7 @@ SAM 3's accuracy depends heavily on how the concept prompt is phrased. This skil
   Merge outputs with distinct concept tags per detection.
 ```
 
-## Examples
+## Ejemplos
 
 ```
 in:  "can you find me a cat or two dogs?"
@@ -76,9 +76,9 @@ in:  "striped red umbrella, green hat, pink balloon"
 out: ["striped red umbrella", "green hat", "pink balloon"]
 ```
 
-## Rules
+## Reglas
 
-- Never pass sentences longer than 8 words to SAM 3 — accuracy drops above that.
-- When an utterance contains no extractable concrete nouns, do not run SAM 3; return the warnings and ask for clarification.
-- Do not split on punctuation inside quoted strings; preserve `"black and white cat"` as one concept if it is quoted.
-- Always log the original utterance and the derived concepts for production debugging.
+- Nunca pases oraciones de más de 8 palabras a SAM 3: la exactitud cae por encima de eso.
+- Cuando un enunciado no contiene sustantivos concretos extraíbles, no ejecutes SAM 3; devuelve las advertencias y pide aclaración.
+- No dividas por puntuación dentro de cadenas entre comillas; conserva `"black and white cat"` como un solo concepto si está entre comillas.
+- Registra siempre el enunciado original y los conceptos derivados para depuración en producción.

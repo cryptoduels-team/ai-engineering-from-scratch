@@ -48,11 +48,11 @@ Los tokens de texto deben ser causales — no puedes permitir que un token de te
 La máscara:
 
 ```
-M[i, j] = 1 if:
-  (i is text and j is text and j <= i)   # causal for text
-  OR (i is image and j is image and same_image_block(i, j))   # bidirectional within image
-  OR (i is text and j is image and j < i)   # text attends to images that closed before it
-  OR (i is image and j is text and j < i_image_start)   # image attends to preceding text
+M[i, j] = 1 si:
+  (i es texto y j es texto y j <= i)   # causal para el texto
+  O (i es imagen y j es imagen y same_image_block(i, j))   # bidireccional dentro de la imagen
+  O (i es texto y j es imagen y j < i)   # el texto atiende a imágenes que se cerraron antes que él
+  O (i es imagen y j es texto y j < i_image_start)   # la imagen atiende al texto precedente
 ```
 
 Implementada como una máscara triangular por bloques en entrenamiento e inferencia.
@@ -64,7 +64,7 @@ La pérdida de difusión es estándar: añadir ruido a un parche de imagen y ped
 Durante el entrenamiento:
 1. Para cada parche de imagen $x_0$, muestrear un paso temporal aleatorio $t$.
 2. Muestrear ruido $\epsilon$ y calcular $x_t = (1-t) \cdot x_0 + t \cdot \epsilon$ (interpolación lineal para flow matching).
-3. El transformer predice $v_\theta(x_t, t)$; $\text{loss} = \mathop{\mathrm{MSE}}(v_\theta(x_t, t), \epsilon - x_0)$.
+3. El transformer predice $v_\theta(x_t, t)$; $\text{pérdida} = \mathop{\mathrm{MSE}}(v_\theta(x_t, t), \epsilon - x_0)$.
 4. Retropropagar junto con las pérdidas NTP de texto de la misma secuencia.
 
 En inferencia, la generación es:

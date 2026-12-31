@@ -19,7 +19,7 @@ Aplicaciones en 2026: enjambres de robots, enrutamiento de tráfico, flotas de v
 
 ## El concepto
 
-![Four MARL regimes: indep, centralized critic, self-play, league](../assets/marl.svg)
+![Cuatro modalidades de aprendizaje multiagente: independiente, crítico centralizado, juego contra uno mismo y liga](../assets/marl.svg)
 
 **Formalismo: juego de Markov.** Una generalización del MDP: estados $S$, una acción conjunta $a = (a_1, \ldots, a_n)$, transición $P(s' \mid s, a)$ y recompensas por agente $R_i(s, a, s')$. Cada agente $i$ maximiza su propio retorno bajo su propia política $\pi_i$. Si las recompensas son idénticas, es **totalmente cooperativo**. Si es de suma cero, es **adversarial**. Si es mixto, es de **suma general**.
 
@@ -144,22 +144,22 @@ Guarda como `outputs/skill-marl-architect.md`:
 ```markdown
 ---
 name: marl-architect
-description: Pick the right multi-agent RL regime (IPPO, CTDE, self-play, league) for a given task.
+description: Elige el régimen de RL multiagente adecuado (IPPO, CTDE, self-play, liga) para una tarea dada.
 version: 1.0.0
 phase: 9
 lesson: 10
 tags: [rl, multi-agent, marl, self-play]
 ---
 
-Given a task with `n` agents, output:
+Dada una tarea con `n` agentes, produce:
 
-1. Regime classification. Cooperative / adversarial / general-sum. Justify.
-2. Algorithm. IPPO / MAPPO / QMIX / self-play / league. Reason tied to coupling tightness and reward structure.
-3. Information access. Centralized training (what global info goes to the critic)? Decentralized execution?
-4. Credit assignment. Counterfactual baseline, value decomposition, or reward shaping.
-5. Exploration plan. Per-agent entropy, population-based training, or league.
+1. Clasificación del régimen. Cooperativo / adversarial / suma general. Justifica.
+2. Algoritmo. IPPO / MAPPO / QMIX / self-play / liga. Motivo ligado a la rigidez del acoplamiento y a la estructura de la recompensa.
+3. Acceso a la información. ¿Entrenamiento centralizado (qué información global llega al crítico)? ¿Ejecución descentralizada?
+4. Asignación de crédito. Línea base contrafactual, descomposición del valor o modelado de la recompensa.
+5. Plan de exploración. Entropía por agente, entrenamiento basado en poblaciones o liga.
 
-Refuse independent Q-learning on tightly-coupled cooperative tasks. Refuse to recommend self-play for general-sum with cycle risks. Flag any MARL pipeline without a fixed-opponent eval (cherry-picked self-play numbers are common).
+Rechaza Q-learning independiente en tareas cooperativas de acoplamiento rígido. Rechaza recomendar self-play para suma general con riesgos de ciclos. Señala cualquier canalización MARL sin evaluación contra un oponente fijo (las cifras de self-play escogidas a conveniencia son comunes).
 ```
 
 ## Ejercicios
@@ -176,7 +176,7 @@ Refuse independent Q-learning on tightly-coupled cooperative tasks. Refuse to re
 | CTDE | "Entrenamiento centralizado, ejecución descentralizada" | Crítico conjunto en el momento del entrenamiento; la política de cada agente usa solo observaciones locales. |
 | IPPO | "PPO independiente" | Cada agente ejecuta PPO por separado. Baseline simple; a menudo subestimado. |
 | MAPPO | "PPO multiagente" | PPO con una función de valor centralizada condicionada al estado global. |
-| QMIX | "Descomposición monótona del valor" | $Q_{\text{tot}} = f_{\text{monotone}}(Q_1, \ldots, Q_n)$ permite un argmax descentralizado. |
+| QMIX | "Descomposición monótona del valor" | $Q_{\text{tot}} = f_{\text{monótona}}(Q_1, \ldots, Q_n)$ permite un argmax descentralizado. |
 | COMA | "Multiagente contrafactual" | Advantage = mi Q menos el Q esperado marginalizando sobre mi acción. |
 | Self-play | "Agente vs. su yo del pasado" | Un solo agente, dos roles; estándar para juegos de suma cero. |
 | League play | "Entrenamiento de población" | Guarda en caché políticas pasadas y muestrea oponentes del grupo; maneja ciclos de estrategias. |

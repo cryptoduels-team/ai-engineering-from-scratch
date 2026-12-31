@@ -2,10 +2,10 @@
 
 > El texto es discreto. Las matemáticas son continuas. Cada vez que le pides a un LLM que encuentre documentos «similares», compare significados o busque más allá de las palabras clave, estás apoyándote en un puente entre esos dos mundos. Ese puente es un embedding. Si no entiendes los embeddings, no entiendes la IA moderna. Simplemente la usas.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 11, Lección 01 (Ingeniería de prompts)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 11, Lección 01 (Ingeniería de prompts)
+**Tiempo:** ~75 minutos
 **Relacionado:** Fase 5 · 22 (Análisis profundo de modelos de embedding) cubre denso vs disperso vs multivector, truncamiento Matryoshka y selección de modelos por eje. Esta lección se centra en el pipeline de producción (bases de datos vectoriales, HNSW, matemáticas de similitud). Lee la Fase 5 · 22 antes de elegir un modelo.
 
 ## Objetivos de aprendizaje
@@ -62,18 +62,18 @@ Los embeddings de palabras representan tokens individuales. Los sistemas de prod
 ```mermaid
 graph LR
     subgraph "2013: Word2Vec"
-        W1["king"] --> V1["[0.2, -0.1, ...]"]
-        W2["queen"] --> V2["[0.3, -0.2, ...]"]
+        W1["rey"] --> V1["[0.2, -0.1, ...]"]
+        W2["reina"] --> V2["[0.3, -0.2, ...]"]
     end
 
     subgraph "2019: Sentence-BERT"
-        S1["How do I reset my password?"] --> E1["[0.04, 0.12, ...]"]
-        S2["I need to change my password"] --> E2["[0.05, 0.11, ...]"]
+        S1["¿Cómo restablezco mi contraseña?"] --> E1["[0.04, 0.12, ...]"]
+        S2["Necesito cambiar mi contraseña"] --> E2["[0.05, 0.11, ...]"]
     end
 
-    subgraph "2024: Instruction-Tuned"
-        I1["search_query: password reset"] --> T1["[0.08, 0.09, ...]"]
-        I2["search_document: To reset your password, click..."] --> T2["[0.07, 0.10, ...]"]
+    subgraph "2024: Ajustados por instrucciones"
+        I1["search_query: restablecimiento de contraseña"] --> T1["[0.08, 0.09, ...]"]
+        I2["search_document: Para restablecer tu contraseña, haz clic..."] --> T2["[0.07, 0.10, ...]"]
     end
 ```
 
@@ -140,13 +140,13 @@ HNSW intercambia una pequeña pérdida de precisión (típicamente 95-99% de rec
 
 ```mermaid
 graph TD
-    subgraph "HNSW Layers"
-        L2["Layer 2 (sparse)"] -->|"long jumps"| L1["Layer 1 (medium)"]
-        L1 -->|"shorter jumps"| L0["Layer 0 (dense, all vectors)"]
+    subgraph "Capas HNSW"
+        L2["Capa 2 (dispersa)"] -->|"saltos largos"| L1["Capa 1 (media)"]
+        L1 -->|"saltos más cortos"| L0["Capa 0 (densa, todos los vectores)"]
     end
 
-    Q["Query vector"] -->|"enter at top"| L2
-    L0 -->|"nearest neighbors"| R["Top-k results"]
+    Q["Vector de consulta"] -->|"entrar por arriba"| L2
+    L0 -->|"vecinos más cercanos"| R["Resultados Top-k"]
 ```
 
 Opciones de producción:
@@ -191,10 +191,10 @@ El patrón de producción: el bi-encoder recupera los 100 mejores candidatos y e
 
 ```mermaid
 graph LR
-    Q["Query"] --> BE["Bi-Encoder: embed query"]
-    BE --> VS["Vector search: top 100"]
-    VS --> CE["Cross-Encoder: rerank"]
-    CE --> R["Top 10 results"]
+    Q["Consulta"] --> BE["Codificador dual: embedding de la consulta"]
+    BE --> VS["Búsqueda vectorial: top 100"]
+    VS --> CE["Codificador cruzado: reordenación"]
+    CE --> R["Top 10 resultados"]
 ```
 
 Modelos de reranking: Cohere Rerank 3.5 ($2 por cada 1000 consultas), BGE-reranker-v2 (gratis, código abierto), Jina Reranker v2 (gratis, código abierto).

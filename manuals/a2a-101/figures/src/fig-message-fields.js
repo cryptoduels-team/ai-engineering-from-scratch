@@ -16,10 +16,11 @@ const rows = [
   ['parts', true, ['text, raw', 'text', 'text "main"'], ['el remitente, al menos', 'un part']],
 ];
 const optional = [
-  ['metadata', 'el remitente: un objeto JSON'],
-  ['extensions', 'remitente: URIs de extensión'],
+  ['metadata', ['el remitente:', 'un objeto JSON']],
+  ['extensions', ['remitente:', 'URIs de extensión']],
   ['referenceTaskIds', 'remitente: tareas ligadas'],
 ];
+const NOTE_X = 163;
 const ROW = 34;
 const TOP = 48;
 
@@ -42,8 +43,8 @@ module.exports = figure('fig-message-fields', {
   for (const [field, who] of optional) {
     f.rect(20, y, 600, 28, { fill: color('paper'), stroke: color('ink-mute'), dash: 'dashed' });
     f.text(40, y + 18, field, { size: 12, hue: 'ink-mute' });
-    f.text(304, y + 18, 'sin definir en ninguna captura del kit', { size: 11, serif: true, hue: 'ink-mute', anchor: 'middle' });
-    f.text(452, y + 18, who, { size: 11, serif: true, hue: 'ink-soft' });
+    f.text(NOTE_X, y + 18, 'sin definir en ninguna captura del kit', { size: 11, serif: true, hue: 'ink-mute' });
+    [].concat(who).forEach((line, index) => f.text(452, y + 12 + index * 12, line, { size: 11, serif: true, hue: 'ink-soft' }));
     y += 28;
   }
   for (const column of columns) f.rule(column.x, TOP, column.x, requiredEnd, { hue: 'panel-edge' });

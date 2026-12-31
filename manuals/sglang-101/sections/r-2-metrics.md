@@ -40,7 +40,7 @@
 | `sglang:num_requests_total` | counter | peticiones terminadas | cuántas peticiones fueron servidas |
 | `sglang:num_paused_reqs` | gauge | peticiones pausadas por una actualización de pesos | ¿un entrenador de RL está pausando el servidor? |
 
-## Lo que registraron nuestros runs
+## Lo que registraron nuestras ejecuciones
 
 Después del benchmark de prefijo compartido, [el servidor por defecto](manuals/sglang-101/capture/out/metrics.txt) reportó `sglang:cache_hit_rate` 0.94. [El servidor con `--disable-radix-cache`](manuals/sglang-101/capture/out/no-radix-cache-metrics.txt) reportó 0.0 para el mismo benchmark. El gauge cubre una ventana reciente.
 

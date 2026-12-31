@@ -1,53 +1,53 @@
-# Parse explicit action records with line provenance
+# Analiza registros de acción explícitos con procedencia de línea
 
-Stage 1 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Natural meeting prose contains suggestions, decisions, and commitments. Start with an explicit format: ACTION owner | YYYY-MM-DD | task. This conservative parser avoids inventing an owner from nearby names.
+La prosa natural de una reunión contiene sugerencias, decisiones y compromisos. Empieza con un formato explícito: ACTION owner | YYYY-MM-DD | task. Este analizador conservador evita inventar un responsable a partir de nombres cercanos.
 
-Keep the original line number and text on every parsed record. A later reviewer must be able to trace an action to exactly what someone wrote. Non-action lines stay outside the output.
+Conserva el número de línea original y el texto en cada registro analizado. Quien revise después debe poder rastrear una acción hasta exactamente lo que alguien escribió. Las líneas que no son acciones quedan fuera de la salida.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-Line 1 is a decision, line 2 is ACTION Mira |2026-10-01|Update guide, and line 3 says Maybe ask Ravi. Only line 2 becomes an explicit candidate. The separate proposal grammar can recognize "Priya will test login by2026-10-02" after spaces are supplied normally.
+La línea 1 es una decisión, la línea 2 es ACTION Mira |2026-10-01|Update guide y la línea 3 dice Maybe ask Ravi. Solo la línea 2 se convierte en candidata explícita. La gramática separada de propuestas puede reconocer "Priya will test login by2026-10-02" cuando se añaden los espacios normales.
 
 ```figure
 pj-meeting-notes-to-actions-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de que la etapa está completa.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `parse_notes` against the stated contract.
+Implementa `parse_notes` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de la API](../../../API.md) y las firmas tipadas del esqueleto. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Enumerate original lines before filtering. Split ACTION on only the first two separators so the task body can contain another vertical bar without shifting owner and date.
+Enumera las líneas originales antes de filtrar. Divide ACTION solo por los dos primeros separadores para que el cuerpo de la tarea pueda contener otra barra vertical sin desplazar al responsable y la fecha.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py meeting-notes-to-actions --init learning-artifacts/meeting-notes-to-actions`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una sola vez con `python3 scripts/project_test.py meeting-notes-to-actions --init learning-artifacts/meeting-notes-to-actions`. Después califica de forma acumulada:
 
 ```bash
 python3 scripts/project_test.py meeting-notes-to-actions --stage 1 --path learning-artifacts/meeting-notes-to-actions --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando termines todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/meeting-notes-to-actions
 python3 cli.py samples/notes.txt --today 2026-09-29 --output actions.json --html actions.html --csv approved.csv
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Move an action down two lines and rerun. The stored citation must move too, while unrelated prose remains unassigned.
-
-
+Baja una acción dos líneas y vuelve a ejecutar. La cita guardada debe moverse también, mientras que la prosa sin relación sigue sin asignar.
 
 
-## References
 
-[Primary technical reference](https://docs.python.org/3/library/datetime.html)
+
+## Referencias
+
+[Referencia técnica principal](https://docs.python.org/3/library/datetime.html)

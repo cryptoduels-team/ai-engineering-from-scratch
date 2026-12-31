@@ -42,18 +42,18 @@ En el paso uno, m es 0.1 veces el gradiente. El promedio no se ha calentado, y l
 
 ### Qué hace la eliminación
 
-Los dos momentos se encogen por factores distintos, y el update toma su razón después de una raíz cuadrada. El primer momento se encoge por 0.1. El segundo momento se encoge por 0.001, y su raíz cuadrada por menos de 0.1, así que el denominador es demasiado pequeño y el paso demasiado grande. Los updates tempranos dan pasos desmedidos sobre estadísticas construidas con uno o dos gradientes. El síntoma es una loss que salta en los primeros pasos y un run que a veces diverge antes de estabilizarse.
+Los dos momentos se encogen por factores distintos, y el update toma su razón después de una raíz cuadrada. El primer momento se encoge por 0.1. El segundo momento se encoge por 0.001, y su raíz cuadrada por menos de 0.1, así que el denominador es demasiado pequeño y el paso demasiado grande. Los updates tempranos dan pasos desmedidos sobre estadísticas construidas con uno o dos gradientes. El síntoma es una pérdida que salta en los primeros pasos y una ejecución que a veces diverge antes de estabilizarse.
 
 ### Qué más protege los primeros pasos
 
-El warmup, una learning rate pequeña que sube en rampa durante los primeros pasos, protege el mismo periodo por una razón distinta: la corrección arregla la escala de los promedios, no su ruido. El consejo de la lección sobre ajuste: cambia primero la learning rate, luego beta2, casi nunca beta1 ni epsilon.
+El warmup, una learning rate pequeña que sube en rampa durante los primeros pasos, protege el mismo periodo por una razón distinta: la corrección arregla la escala de los promedios, no su ruido. El consejo de la lección sobre ajuste: cambia primero la tasa de aprendizaje, luego beta2, casi nunca beta1 ni epsilon.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Qué estima el primer momento y qué el segundo? Expected: la media corrida del gradiente, que es momentum, y la media corrida del gradiente al cuadrado, que fija un tamaño de paso por parámetro.
-- **Nivel 2:** Con beta1 en 0.9, ¿cuántos gradientes pasados promedia aproximadamente el primer momento? Expected: unos diez, de 1 entre (1 - 0.9).
-- **Nivel 3:** ¿Por qué Adam aún quiere un warmup si existe la corrección de sesgo? Expected: la corrección arregla la escala de los promedios, no su ruido; unos cuantos pasos de estadística son una mala estimación, así que una learning rate pequeña al inicio limita el daño.
-- **Nivel 3:** ¿Qué hiperparámetro de Adam cambias primero cuando el entrenamiento es inestable? Expected: la learning rate, luego beta2; casi nunca beta1 ni epsilon.
+- **Nivel 2:** ¿Qué estima el primer momento y qué el segundo? Esperado: la media corrida del gradiente, que es momentum, y la media corrida del gradiente al cuadrado, que fija un tamaño de paso por parámetro.
+- **Nivel 2:** Con beta1 en 0.9, ¿cuántos gradientes pasados promedia aproximadamente el primer momento? Esperado: unos diez, de 1 entre (1 - 0.9).
+- **Nivel 3:** ¿Por qué Adam aún quiere un warmup si existe la corrección de sesgo? Esperado: la corrección arregla la escala de los promedios, no su ruido; unos cuantos pasos de estadística son una mala estimación, así que una learning rate pequeña al inicio limita el daño.
+- **Nivel 3:** ¿Qué hiperparámetro de Adam cambias primero cuando el entrenamiento es inestable? Esperado: la tasa de aprendizaje, luego beta2; casi nunca beta1 ni epsilon.
 
 ## Respuestas equivocadas
 

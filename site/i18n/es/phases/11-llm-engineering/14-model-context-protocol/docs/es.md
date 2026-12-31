@@ -1,11 +1,11 @@
-# Model Context Protocol (MCP)
+# Protocolo de contexto de modelos (MCP)
 
 > MCP le da a un host de IA un único protocolo para descubrir e invocar herramientas, recursos y prompts. La revisión 2026-07-28 hace que ese protocolo sea sin estado: el contexto de capacidades y de versión viaja con cada solicitud, no en un handshake ligado a la conexión.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Phase 11 · 09 (Function Calling), Phase 11 · 03 (Structured Outputs)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 11 · 09 (Function Calling), Fase 11 · 03 (Structured Outputs)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -26,7 +26,7 @@ Es fácil pasar por alto el límite importante. MCP estandariza la comunicación
 
 ## El concepto
 
-![MCP host, stateless request, and server primitives](../assets/mcp-architecture.svg)
+![Aplicación anfitriona de MCP, solicitud sin estado y operaciones básicas del servidor](../assets/mcp-architecture.svg)
 
 ### Las tres primitivas de servidor
 

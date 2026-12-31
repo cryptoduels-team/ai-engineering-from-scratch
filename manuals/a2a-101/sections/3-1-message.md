@@ -81,7 +81,7 @@ Un mensaje con un `contextId` y sin `taskId` inicia una tarea nueva en esa conve
 
 ## Qué hacen los SDK con los ids
 
-Send Message operations are allowed to be idempotent, and an agent can use the `messageId` to find duplicate messages {{spec §3.3.1}}. So a retry of a send that timed out can reuse the same `messageId`. No SDK rejects a repeated id, and without a `taskId` each one creates another task for it.
+Las operaciones Send Message pueden ser idempotentes, y un agente puede usar el `messageId` para encontrar mensajes duplicados {{spec §3.3.1}}. Así que un reintento de un envío que hizo timeout puede reutilizar el mismo `messageId`. Ningún SDK rechaza un id repetido, y sin un `taskId` cada uno crea otra tarea para él.
 
 | SDK | Mensaje con solo `taskId` | Mismo `messageId` enviado dos veces a una tarea |
 |---|---|---|
@@ -92,7 +92,7 @@ Send Message operations are allowed to be idempotent, and an agent can use the `
 | .NET v1.0.0-preview2 | El contexto del agente recibe el `contextId` de la tarea, y el mensaje almacenado queda como se envió {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} | Aceptado. El mensaje se añade de nuevo al historial, y el handler corre de nuevo {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} |
 | Rust a2a-server-lf-v0.5.1 | El contexto del executor recibe el `contextId` de la tarea, y el mensaje almacenado queda como se envió {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} | Aceptado. El mensaje se añade de nuevo al historial, y el executor corre de nuevo {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} |
 
-Five SDKs infer the context for the agent and store the message as sent, and the reference SDK generates a new one. Send both ids, and the difference never reaches you.
+Cinco SDK infieren el contexto para el agente y guardan el mensaje como se envió, y el SDK de referencia genera uno nuevo. Envía los dos ids, y la diferencia nunca te llega.
 
 ## Campos opcionales y el mensaje de status
 
@@ -107,7 +107,7 @@ Ningún mensaje de las capturas del kit fija estos tres:
 ```takeaways
 - Genera un `messageId` nuevo para cada mensaje que envíes, y reutilízalo solo para reintentar el mismo mensaje.
 - Envía `ROLE_USER` desde el cliente y `ROLE_AGENT` desde el servidor, sea quien sea la parte.
-- Copia tanto el `taskId` como el `contextId` de la tarea en cada seguimiento, porque el SDK de referencia no infiere el contexto.
+- Copia tanto el `taskId` como el `contextId` de la tarea en cada seguimiento. El SDK de referencia no infiere el contexto.
 ```
 
 Sources: proto Message, Role, TaskStatus (research/sources/a2a.proto); spec §2.2, §3.3.1, §3.4.2, §3.4.3, §5.5, §5.7, §6.3, §11.2 (research/sources/specification.md); sdk src/a2a/server/agent_execution/active_task.py, src/a2a/server/agent_execution/context.py, src/a2a/server/request_handlers/default_request_handler_v2.py; sdk-go a2asrv/agentexec.go at v2.6.0; sdk-java server-common/src/main/java/org/a2aproject/sdk/server/requesthandlers/DefaultRequestHandler.java, server-common/src/main/java/org/a2aproject/sdk/server/tasks/TaskManager.java at v1.4.0.Final; sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0; sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2; sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1; capture/README.md; capture/out/02-message-reply.http, 06-input-required.http

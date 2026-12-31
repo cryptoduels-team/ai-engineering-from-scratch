@@ -1,167 +1,167 @@
-# AI Myths Busted
+# Ideas erróneas sobre la IA
 
-Common misconceptions about AI, ML, and deep learning. Each one explained with what's actually going on.
-
----
-
-## "AI understands language"
-
-**Reality:** LLMs predict the next token based on statistical patterns in training data. They have no understanding, no beliefs, no world model (that we can prove). They're very good at pattern matching across billions of examples. The output looks like understanding because the patterns are rich enough to cover most situations.
-
-**Why it matters:** If you treat an LLM as a reasoning engine, you'll be surprised when it confidently says wrong things. If you treat it as a pattern matcher, you'll design better systems around it.
+Sobre IA, aprendizaje automático y aprendizaje profundo hay ideas muy difundidas que no responden a la realidad. Aquí explicamos cada una con lo que ocurre en realidad.
 
 ---
 
-## "More parameters = smarter model"
+## «La IA entiende el lenguaje»
 
-**Reality:** A 7B parameter model trained on high-quality data with good techniques can outperform a 70B model trained on garbage. Chinchilla showed that most models were over-parameterized and under-trained. The quality and quantity of training data matters as much as model size. Phi-2 (2.7B) beat models 10x its size on many benchmarks.
+**Realidad:** Los modelos de lenguaje predicen el siguiente token a partir de patrones estadísticos de los datos de entrenamiento. No tienen comprensión, creencias ni un modelo del mundo que podamos demostrar. Son muy buenos reconociendo patrones en miles de millones de ejemplos. El resultado parece comprensión porque esos patrones cubren gran parte de las situaciones.
 
-**Why it matters:** Don't default to the biggest model. Match model size to your task and budget.
-
----
-
-## "Neural networks are black boxes"
-
-**Reality:** We have tools to understand what neural networks learn. Attention visualization shows what tokens the model focuses on. Probing classifiers reveal what information is stored in hidden representations. Mechanistic interpretability is finding actual circuits (induction heads, feature detectors). It's not complete transparency, but it's not a black box either.
-
-**Why it matters:** You can debug neural networks. Gradient analysis, activation visualization, and attention maps are real tools covered in this course.
+**Por qué importa:** Si tratas a un LLM como un motor de razonamiento, te sorprenderá cuando afirme algo incorrecto con seguridad. Si lo tratas como un sistema que reconoce patrones, diseñarás mejores sistemas a su alrededor.
 
 ---
 
-## "AI will replace programmers"
+## «Más parámetros implican un modelo más inteligente»
 
-**Reality:** AI changed programming, it didn't replace it. AI writes boilerplate. Humans design systems, make architectural decisions, review correctness, and handle the cases AI gets wrong. The role shifted from "write every line" to "review, direct, and architect." The best engineers use AI as a tool, not fear it as a replacement.
+**Realidad:** Un modelo de 7 000 millones de parámetros entrenado con datos de calidad y buenas técnicas puede superar a uno de 70 000 millones entrenado con datos basura. Chinchilla mostró que la mayoría de los modelos estaba sobredimensionada y poco entrenada. La calidad y la cantidad de los datos de entrenamiento importan tanto como el tamaño del modelo. Phi-2 (2 700 millones de parámetros) superó a modelos diez veces mayores en muchas pruebas de referencia.
 
-**Why it matters:** You're learning AI engineering, which is programming + AI. Both skills together are more valuable than either alone.
-
----
-
-## "You need a PhD in math to do AI"
-
-**Reality:** You need high school math plus the specific topics in Phase 1 of this course. Linear algebra, calculus, probability, and optimization. You don't need proofs. You need intuition for what operations do and why they matter. If you can multiply matrices and take derivatives, you can build neural networks.
-
-**Why it matters:** Phase 1 exists to give you exactly the math you need, nothing more.
+**Por qué importa:** No elijas siempre el modelo más grande. Ajusta el tamaño del modelo a tu tarea y a tu presupuesto.
 
 ---
 
-## "GPT stands for General Purpose Technology"
+## «Las redes neuronales son cajas negras»
 
-**Reality:** GPT stands for Generative Pre-trained Transformer. Generative = it produces text. Pre-trained = trained once on a large corpus before being adapted. Transformer = the architecture from the 2017 "Attention Is All You Need" paper.
+**Realidad:** Tenemos herramientas para entender qué aprenden las redes neuronales. La visualización de la atención muestra en qué tokens se fija el modelo. Los clasificadores de sondas revelan qué información se guarda en las representaciones ocultas. La interpretabilidad mecanística identifica circuitos concretos, como cabezas de inducción y detectores de características. No es transparencia total, pero tampoco una caja negra.
 
----
-
-## "Temperature makes the AI more creative"
-
-**Reality:** Temperature scales the logits before softmax. Higher temperature = flatter probability distribution = more random token selection. Lower temperature = sharper distribution = more deterministic. It's not creativity, it's randomness. A high-temperature model doesn't think harder, it just considers less likely tokens.
-
-**Why it matters:** When your output is too repetitive, raise temperature. When it's too chaotic, lower it. It's a randomness knob, nothing more.
+**Por qué importa:** Puedes depurar redes neuronales. El análisis de gradientes, la visualización de activaciones y los mapas de atención son herramientas reales que se explican en este curso.
 
 ---
 
-## "Fine-tuning teaches the model new knowledge"
+## «La IA va a sustituir a los programadores»
 
-**Reality:** Fine-tuning adjusts how the model uses existing knowledge, not what it knows. If information wasn't in the pre-training data, fine-tuning won't reliably add it. Fine-tuning is better for changing behavior (style, format, tone, task-specific patterns) than for adding facts. For new knowledge, use RAG.
+**Realidad:** La IA ha cambiado la programación, no la ha eliminado. Escribe código repetitivo. Las personas diseñan sistemas, toman decisiones de arquitectura, revisan la corrección y resuelven los casos en que la IA se equivoca. El trabajo pasó de «escribir cada línea» a «revisar, dirigir y diseñar la arquitectura». Los mejores ingenieros usan la IA como herramienta en lugar de temerla como sustituto.
 
-**Why it matters:** If you need the model to know about your company's internal docs, use RAG. If you need it to respond in a specific format, fine-tune.
-
----
-
-## "Bigger context window = better"
-
-**Reality:** Models degrade on long contexts. The "lost in the middle" problem means models pay more attention to the beginning and end of long prompts and less to the middle. A 200K context window doesn't mean the model uses all 200K tokens equally well. Also, longer contexts cost more and are slower.
-
-**Why it matters:** Don't dump everything into the context. Be selective. RAG with targeted retrieval beats stuffing the full document in.
+**Por qué importa:** Estás aprendiendo ingeniería de IA, que combina programación e IA. Dominar ambas áreas resulta más valioso que dominar una sola.
 
 ---
 
-## "AI agents are autonomous"
+## «Necesitas un doctorado en matemáticas para trabajar en IA»
 
-**Reality:** Current AI agents run in a loop: think, act, observe, repeat. They follow the pattern the harness defines. They don't have goals, plans, or self-awareness. They're reactive systems that use LLMs to decide what tool to call next. The "autonomy" comes from the loop, not from the AI.
+**Realidad:** Necesitas matemáticas de secundaria y los temas concretos de la fase 1 de este curso: álgebra lineal, cálculo, probabilidad y optimización. No necesitas demostraciones formales. Necesitas intuición sobre qué hacen las operaciones y por qué importan. Si sabes multiplicar matrices y calcular derivadas, puedes construir redes neuronales.
 
-**Why it matters:** When building agents, you're building the loop, the tools, and the guardrails. The LLM is just the decision-making component inside your system.
-
----
-
-## "Transformers understand order because of positional encoding"
-
-**Reality:** Transformers have no inherent sense of order. Self-attention treats input as a set, not a sequence. Positional encoding is a hack to inject order information by adding position-dependent vectors to the input. Different methods (sinusoidal, learned, RoPE, ALiBi) handle this differently. None of them truly give the model sequential understanding the way RNNs had it.
-
-**Why it matters:** This is why positional encoding research is still active. It's a solved-enough problem for most uses, but it's fundamentally a workaround.
+**Por qué importa:** La fase 1 existe para darte exactamente las matemáticas que necesitas, sin más.
 
 ---
 
-## "Pre-training is just reading the internet"
+## «GPT significa tecnología de propósito general»
 
-**Reality:** Pre-training is next-token prediction on a massive corpus. The model learns to predict what comes next given what came before. Through this simple objective, it learns grammar, facts, reasoning patterns, code structure, and more. But it also learns internet nonsense, biases, and incorrect information. The data curation, filtering, and deduplication matter enormously.
-
-**Why it matters:** Garbage in, garbage out. The quality of pre-training data is one of the biggest differentiators between models.
+**Realidad:** GPT significa *Generative Pre-trained Transformer* (transformador generativo preentrenado). Generativo indica que produce texto. Preentrenado indica que se entrenó una vez con un corpus amplio antes de adaptarlo. Transformer es la arquitectura del artículo «Attention Is All You Need», publicado en 2017.
 
 ---
 
-## "RLHF aligns AI with human values"
+## «La temperatura hace que la IA sea más creativa»
 
-**Reality:** RLHF aligns AI with the preferences of the specific humans who provided feedback. Those humans disagree with each other, have biases, and can't cover every situation. RLHF makes the model helpful and harmless in the ways the raters defined, not aligned with some universal human value system.
+**Realidad:** La temperatura escala los valores de salida previos a softmax. Una temperatura más alta produce una distribución de probabilidad más plana y una elección de tokens más aleatoria. Una temperatura más baja produce una distribución más acentuada y más determinista. No es creatividad: es aleatoriedad. Un modelo con temperatura alta no piensa mejor; simplemente considera tokens menos probables.
 
-**Why it matters:** RLHF is a training technique, not a solution to alignment. It's one tool in a larger toolkit.
-
----
-
-## "Embeddings capture meaning"
-
-**Reality:** Embeddings capture statistical co-occurrence patterns. Words that appear in similar contexts get similar vectors. This correlates with meaning well enough to be useful, but it's not semantic understanding. "King - Man + Woman = Queen" works because of distributional patterns, not because the model understands monarchy or gender.
-
-**Why it matters:** Embeddings are powerful for similarity search, clustering, and retrieval. But don't over-interpret what "similar" means.
+**Por qué importa:** Cuando la salida se repite demasiado, sube la temperatura. Cuando es demasiado caótica, bájala. Es un control de aleatoriedad, nada más.
 
 ---
 
-## "Zero-shot means no training"
+## «El ajuste fino enseña conocimientos nuevos al modelo»
 
-**Reality:** Zero-shot means no task-specific examples at inference time. The model was still trained on billions of tokens. It just hasn't seen examples of this specific task format. It generalizes from pre-training patterns. Few-shot means giving a few examples in the prompt. Neither means the model learned without training.
+**Realidad:** El ajuste fino cambia cómo utiliza el modelo los conocimientos que ya tiene, no lo que sabe. Si la información no estaba en los datos de preentrenamiento, el ajuste fino no la añadirá de forma fiable. El ajuste fino sirve más para cambiar el comportamiento, como el estilo, el formato, el tono o los patrones de una tarea, que para añadir datos. Para incorporar conocimientos nuevos, usa RAG.
 
----
-
-## "AI models learn like humans"
-
-**Reality:** Humans learn from few examples, generalize across domains, and update beliefs continuously. Neural networks need millions of examples, generalize within their training distribution, and have fixed weights after training. The learning analogy is loose at best. Backpropagation is nothing like how biological neurons learn.
-
-**Why it matters:** Don't anthropomorphize models. It leads to wrong expectations about what they can and can't do.
+**Por qué importa:** Si necesitas que el modelo conozca documentos internos de tu empresa, usa RAG. Si necesitas que responda con un formato concreto, ajusta el modelo.
 
 ---
 
-## "Scaling laws mean bigger is always better"
+## «Una ventana de contexto más grande siempre es mejor»
 
-**Reality:** Scaling laws describe predictable relationships between compute, data, and model size. They show diminishing returns: doubling parameters doesn't double performance. They also assume you scale data proportionally. Many practical improvements come from better architectures, training techniques, and data quality, not just scale.
+**Realidad:** Los modelos se degradan con contextos largos. El problema de «perderse en el medio» hace que presten más atención al principio y al final de los prompts extensos que a la zona intermedia. Una ventana de 200 000 tokens no significa que el modelo aproveche esos tokens por igual. Además, los contextos largos cuestan más y tardan más.
 
-**Why it matters:** A 7B model with good engineering can solve your problem. Don't reach for 70B by default.
-
----
-
-## "Open source AI is the same as open weights"
-
-**Reality:** Most "open source" models are open weights. You get the model files but not the training data, training code, or data pipeline. True open source (like OLMo) releases everything: data, code, intermediate checkpoints, evaluation. Open weights is useful but not the same commitment as open source.
-
-**Why it matters:** Know what you're getting. Open weights let you run and fine-tune. True open source lets you reproduce and understand.
+**Por qué importa:** No metas todo en el contexto. Sé selectivo. RAG con una recuperación específica supera a incluir el documento entero.
 
 ---
 
-## "Prompt engineering is not real engineering"
+## «Los agentes de IA son autónomos»
 
-**Reality:** Prompt engineering is system design. You're designing the interface between human intent and model behavior. Good prompt engineering requires understanding tokenization, attention patterns, context window limits, and output parsing. It's closer to API design than to "talking nicely to the AI."
+**Realidad:** Los agentes actuales ejecutan un bucle: piensan, actúan, observan y repiten. Siguen el patrón definido por el entorno de ejecución. No tienen objetivos, planes ni conciencia de sí mismos. Son sistemas reactivos que usan LLM para decidir qué herramienta llamar a continuación. La «autonomía» proviene del bucle, no de la IA.
 
-**Why it matters:** This course teaches prompt engineering as a real engineering discipline in Phase 11.
-
----
-
-## "CNNs are outdated, everything is transformers now"
-
-**Reality:** Vision Transformers (ViT) beat CNNs on many benchmarks, but CNNs are still used extensively. They're faster for inference, work well on mobile/edge, need less data, and have useful inductive biases (translation invariance, local patterns). Many production vision systems still use CNNs. The best architectures often combine both.
-
-**Why it matters:** Learn both (Phases 4 and 7). Use what works for your constraints.
+**Por qué importa:** Al construir agentes, construyes el bucle, las herramientas y las barreras de seguridad. El LLM solo es el componente que toma decisiones dentro de tu sistema.
 
 ---
 
-## "You need massive compute to train useful models"
+## «Los transformadores entienden el orden gracias a la codificación posicional»
 
-**Reality:** You need massive compute to pre-train foundation models. But fine-tuning, LoRA, and transfer learning let you adapt models on a single GPU. Many useful AI applications don't require training at all, just good prompting and RAG. The "compute barrier" is for building foundation models, not for using them.
+**Realidad:** Los transformadores no tienen una noción innata del orden. La autoatención trata la entrada como un conjunto, no como una secuencia. La codificación posicional es un mecanismo que añade información de orden sumando vectores dependientes de la posición. Los métodos como las funciones seno y coseno, las posiciones aprendidas, RoPE y ALiBi lo hacen de formas distintas. Ninguno proporciona al modelo una comprensión secuencial equivalente a la de las RNN.
 
-**Why it matters:** You can build real AI applications with a laptop. This course proves it.
+**Por qué importa:** Por eso sigue activa la investigación sobre codificación posicional. Es un problema suficientemente resuelto para casi todos los usos, pero en esencia sigue siendo una solución provisional.
+
+---
+
+## «El preentrenamiento consiste solo en leer internet»
+
+**Realidad:** El preentrenamiento predice el siguiente token en un corpus enorme. El modelo aprende a anticipar qué viene después según lo anterior. Con ese objetivo simple aprende gramática, datos, patrones de razonamiento, estructura del código y mucho más. También aprende información falsa, sesgos y estereotipos de internet. La selección, el filtrado y la deduplicación de los datos importan enormemente.
+
+**Por qué importa:** Si la entrada es mala, la salida también lo será. La calidad de los datos de preentrenamiento es una de las mayores diferencias entre modelos.
+
+---
+
+## «RLHF alinea la IA con los valores humanos»
+
+**Realidad:** RLHF alinea la IA con las preferencias de las personas concretas que proporcionaron retroalimentación. Esas personas discrepan entre sí, tienen sesgos y no pueden cubrir todas las situaciones. RLHF hace que el modelo sea útil e inofensivo según lo que definieron quienes lo evaluaron, no según un sistema de valores humanos universal.
+
+**Por qué importa:** RLHF es una técnica de entrenamiento, no una solución al problema de la alineación. Es una herramienta dentro de un conjunto más amplio.
+
+---
+
+## «Los embeddings capturan el significado»
+
+**Realidad:** Los embeddings capturan patrones estadísticos de coocurrencia. Las palabras que aparecen en contextos similares reciben vectores similares. Esa correlación con el significado resulta útil, pero no constituye comprensión semántica. «Rey - Hombre + Mujer = Reina» funciona por patrones de distribución, no porque el modelo entienda la monarquía o el género.
+
+**Por qué importa:** Los embeddings son potentes para buscar por similitud, agrupar y recuperar información. Pero no interpretes demasiado la palabra «similitud».
+
+---
+
+## «Zero-shot significa que no hubo entrenamiento»
+
+**Realidad:** Zero-shot indica que no se proporcionan ejemplos de la tarea concreta en el momento de la inferencia. El modelo sí se entrenó con miles de millones de tokens. Solo no ha visto ejemplos de ese formato de tarea. Generaliza a partir de los patrones del preentrenamiento. Few-shot significa dar unos pocos ejemplos en el prompt. Ninguno de los dos casos implica que el modelo haya aprendido sin entrenamiento.
+
+---
+
+## «Los modelos de IA aprenden como las personas»
+
+**Realidad:** Las personas aprenden con pocos ejemplos, generalizan entre dominios y actualizan sus creencias continuamente. Las redes neuronales necesitan millones de ejemplos, generalizan dentro de su distribución de entrenamiento y tienen pesos fijos después de entrenarse. La analogía con el aprendizaje es débil. La retropropagación no se parece a cómo aprenden las neuronas biológicas.
+
+**Por qué importa:** No atribuyas características humanas a los modelos. Eso lleva a expectativas equivocadas sobre lo que pueden y no pueden hacer.
+
+---
+
+## «Las leyes de escalado dicen que más grande siempre es mejor»
+
+**Realidad:** Las leyes de escalado describen relaciones predecibles entre cómputo, datos y tamaño del modelo. Muestran rendimientos decrecientes: duplicar los parámetros no duplica el rendimiento. También suponen que los datos crecen en proporción. Muchas mejoras prácticas provienen de mejores arquitecturas, técnicas de entrenamiento y calidad de los datos, no solo de la escala.
+
+**Por qué importa:** Un modelo de 7 000 millones de parámetros con buena ingeniería puede resolver tu problema. No recurras por defecto a uno de 70 000 millones.
+
+---
+
+## «La IA de código abierto es lo mismo que los pesos abiertos»
+
+**Realidad:** La mayoría de los modelos «de código abierto» publica solo sus pesos. Obtienes los archivos del modelo, pero no los datos de entrenamiento, el código de entrenamiento ni el proceso de datos. El código abierto real, como OLMo, publica todo: datos, código, puntos de control intermedios y evaluación. Los pesos abiertos son útiles, pero no implican el mismo compromiso que el código abierto.
+
+**Por qué importa:** Infórmate sobre lo que recibes. Los pesos abiertos permiten ejecutar y ajustar el modelo. El código abierto real permite reproducirlo y entenderlo.
+
+---
+
+## «La ingeniería de prompts no es ingeniería de verdad»
+
+**Realidad:** La ingeniería de prompts es diseño de sistemas. Diseñas la interfaz entre la intención humana y el comportamiento del modelo. Una buena ingeniería de prompts exige entender la tokenización, los patrones de atención, los límites de la ventana de contexto y el análisis de salidas. Se parece más al diseño de API que a «hablarle bonito a la IA».
+
+**Por qué importa:** Este curso enseña ingeniería de prompts como una disciplina real en la fase 11.
+
+---
+
+## «Las CNN están obsoletas; ahora todo son transformadores»
+
+**Realidad:** Los transformadores de visión (ViT) superan a las CNN en muchas pruebas de referencia, pero las CNN siguen usándose mucho. Son más rápidas en inferencia, funcionan bien en móviles y dispositivos locales, necesitan menos datos y tienen sesgos inductivos útiles, como la invariancia a traslaciones y el reconocimiento de patrones locales. Muchos sistemas de visión en producción siguen usando CNN. Las mejores arquitecturas a menudo combinan ambas.
+
+**Por qué importa:** Aprende las dos (fases 4 y 7). Usa lo que funcione con tus restricciones.
+
+---
+
+## «Necesitas una capacidad de cómputo enorme para entrenar modelos útiles»
+
+**Realidad:** Necesitas mucho cómputo para preentrenar modelos fundacionales. Pero el ajuste fino, LoRA y el aprendizaje por transferencia permiten adaptar modelos con una sola GPU. Muchas aplicaciones útiles de IA no requieren entrenamiento, solo buenos prompts y RAG. La barrera de cómputo afecta a quien crea modelos fundacionales, no a quien los utiliza.
+
+**Por qué importa:** Puedes construir aplicaciones reales de IA con un portátil. Este curso lo demuestra.

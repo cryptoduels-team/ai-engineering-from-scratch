@@ -55,7 +55,7 @@ El gran cambio de Qwen2.5-VL fue el video. Los FPS dinámicos no son solo "muest
 
 - Tiempo absoluto en los IDs de posición. En lugar de índices de frame (frame 0, 1, 2...), el eje temporal de M-RoPE sigue los timestamps reales, de modo que la distancia entre los IDs de dos frames refleja los segundos entre ellos. "A las 0:04, el gato salta." Ningún token de texto extra lleva el tiempo, así que la codificación no añade longitud de secuencia.
 - FPS dinámicos. Muestrear a 1 FPS para material lento, 4+ FPS para acción. El usuario o el entrenador elige; M-RoPE se adapta.
-- Atención por ventanas en el ViT. La atención espacial se limita a ventanas (local dentro de bloques) para ganar throughput; atención global cada pocas capas.
+- Atención por ventanas en el ViT. La atención espacial se limita a ventanas (local dentro de bloques) para ganar rendimiento; atención global cada pocas capas.
 - Formato de salida JSON explícito. Entrenado con datos de llamadas a herramientas: "{\"tool\": \"click\", \"coords\": [380, 220]}". Listo para agentes de fábrica.
 - Escalado MRoPE-v2. Las posiciones se escalan con el tamaño máximo de entrada para que un video de 10 minutos no se quede sin rango de frecuencias.
 

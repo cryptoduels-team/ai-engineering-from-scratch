@@ -1,12 +1,12 @@
 # De docker sandbox y cagent a sbx y docker-agent
 
-> Dos renombras y una reestructura de la CLI cambiaron cada comando del material de 2025 y de principios de 2026, y esta sección mapea cada línea vieja a su forma actual.
+> Dos renombres y una reestructura de la CLI cambiaron cada comando del material de 2025 y 2026, y esta sección mapea cada línea vieja a su forma actual.
 
 Un post de blog del 2026-02-23 te dice que ejecutes `docker sandbox run claude` y apuntes el proxy a `host.docker.internal:3128`. Una charla del 2025-09-24 muestra `cagent run agent.yaml` y `cagent push`. En una máquina con Docker Desktop 4.94.0, sbx 0.47.0 y docker-agent 1.149.0, ninguno de esos comandos existe. Al terminar esta sección puedes mapear cualquier comando de ese material a su forma actual y nombrar la versión que lo cambió.
 
 ## Dos líneas de producto y tres eliminaciones
 
-El producto de sandboxes tuvo cuatro vidas. La línea de tiempo del plan fecha un `docker sandbox run` basado en contenedores en Docker Desktop 4.50.0, el 2025-11-06, y el blog de preview siguió el 2025-11-25 {{blog 2025-11-25}}. Desktop 4.58.0 lo reemplazó con microVMs el 2026-01-26 {{docs-desktop 4.58.0}}, y Desktop 4.61.0 incluyó el plugin v0.12.0 el 2026-02-18 {{docs-desktop 4.61.0}}. Ese plugin es el cuya ayuda cita esta sección. El binario independiente `sbx` tuvo su primera tag pública, v0.21.0, el 2026-03-31 {{rel-sbx v0.21.0}}. Después Desktop 4.80.0 terminó con el plugin el 2026-06-29:
+El producto de sandboxes tuvo cuatro vidas. La línea de tiempo del plan fecha un `docker sandbox run` basado en contenedores en Desktop 4.50.0, y el blog de preview siguió el 2025-11-25 {{blog 2025-11-25}}. Desktop 4.58.0 lo reemplazó con microVMs el 2026-01-26 {{docs-desktop 4.58.0}}, y Desktop 4.61.0 incluyó el plugin v0.12.0 el 2026-02-18 {{docs-desktop 4.61.0}}. Ese plugin es el cuya ayuda cita esta sección. El binario independiente `sbx` tuvo su primera tag pública, v0.21.0, el 2026-03-31 {{rel-sbx v0.21.0}}. Después Desktop 4.80.0 terminó con el plugin el 2026-06-29:
 
 ```rule
 label: la nota de eliminación
@@ -17,9 +17,9 @@ Docker Desktop removed the experimental `docker sandbox` plugin. Move to `docker
 
 Ningún comando `docker sbx` existe en ningún árbol de ayuda, y el binario es `sbx` ([conflicto C1](#s-ref-sources-and-the-conflicts-register)).
 
-El producto de agentes tuvo tres nombres. Se lanzó como cagent con un blog el 2025-09-18 {{blog 2025-09-18}}, y Desktop 4.49.0 lo incluyó el 2025-10-23. Las notas de Desktop para 4.49.0 ahora usan el nombre actual, Docker Agent {{docs-desktop 4.49.0}}. Las docs del agente dicen que Docker Desktop 4.49 a 4.62 llamaban a la función cagent {{docs-agent Installation}}, y el plugin `docker agent` llegó con v1.23.3 el 2026-02-16 {{rel-agent v1.23.3}}.
+El producto de agentes tuvo tres nombres. Se lanzó como cagent con un blog el 2025-09-18 {{blog 2025-09-18}}, y Desktop 4.49.0 lo incluyó el 2025-10-23. Las notas de Desktop para 4.49.0 ahora usan el nombre actual, Docker Agent {{docs-desktop 4.49.0}}. Las docs del agente dicen que Docker Desktop 4.49 a 4.62 llamaban a la función cagent {{docs-agent Installation}}. El plugin `docker agent` llegó con v1.23.3 el 2026-02-16 {{rel-agent v1.23.3}}.
 
-La versión 1.23.4 reestructuró los comandos tres días después, y v1.30.0 terminó el cambio de nombre el 2026-03-09 {{rel-agent v1.30.0}}. Las docs fechan Docker Agent en Desktop hasta 4.63, mientras que la primera nota de release que lo nombra es 4.64.0 con v1.27.1 ([conflicto C49](#s-ref-sources-and-the-conflicts-register)). Desktop 4.81.0 eliminó el binario obsoleto `cagent` el 2026-07-06 {{docs-desktop 4.81.0}}. Desktop 4.94.0 incluye Docker Agent v1.144.0 {{docs-desktop 4.94.0}}, cinco releases por detrás del binario v1.149.0 que fija este manual. Muchas notas de Desktop no dicen ninguna versión incluida ([conflicto C50](#s-ref-sources-and-the-conflicts-register)).
+La versión 1.23.4 reestructuró los comandos tres días después, y v1.30.0 terminó el cambio de nombre el 2026-03-09 {{rel-agent v1.30.0}}. Las docs fechan Docker Agent en Desktop hasta 4.63. La primera nota que lo nombra es 4.64.0 con v1.27.1 ([conflicto C49](#s-ref-sources-and-the-conflicts-register)). Desktop 4.81.0 eliminó el binario obsoleto `cagent` el 2026-07-06 {{docs-desktop 4.81.0}}. Desktop 4.94.0 incluye Docker Agent v1.144.0 {{docs-desktop 4.94.0}}, cinco releases por detrás del binario v1.149.0 que fija este manual. Muchas notas de Desktop no dicen ninguna versión incluida ([conflicto C50](#s-ref-sources-and-the-conflicts-register)).
 
 ```figure
 id: fig-7-3
@@ -109,7 +109,7 @@ Al lado, el árbol v0.47.0 de [la ayuda de sbx capturada](manuals/docker-sandbox
 | kits de cualquier registry | antes de v0.34.0 | v0.34.0, 2026-06-26 | agrega el prefijo a `kit.allowedSources` |
 | una fuente de secreto `--command ./helper` relativa | docs anteriores a v0.46.0 | v0.46.0, 2026-09-28 | una ruta absoluta fuera de los mounts writes de la sandbox |
 | Windows 10 | principios de 2026 | v0.35.0, 2026-07-10 | Windows 11 con Windows Hypervisor Platform |
-| gateway del Toolkit en `host.docker.internal:8811`, cinco pasos manuales | blog de re:Invent, 2025-12-12 | v0.38.0, 2026-08-06 | `sbx mcp add` y `sbx mcp load`; el gateway del Toolkit es aparte |
+| gateway del Toolkit en `host.docker.internal:8811`, cinco pasos manuales | blog de re:Invent, 2025-12-12 | v0.38.0, 2026-08-06 | `sbx mcp add` y `sbx mcp load`, y el gateway del Toolkit es aparte |
 | "una sandbox por workspace" | blog 2026-03-11 | los nombres de sbx usan `<agent>-<workdir>` por defecto | `--name` para una segunda sandbox sobre un directorio, mira [la captura](manuals/docker-sandboxes-101/capture/out/04-second-sandbox.txt) |
 | `cagent run agent.yaml`, `cagent new`, `cagent exec` | blogs y charlas de 2025 | v1.23.4, 2026-02-19, y Desktop 4.81.0 | `docker agent run`, `docker agent new`, `docker agent run --exec` |
 | `cagent push`, `cagent pull`, `cagent acp`, `api`, `mcp`, `a2a` | blogs de 2025 | v1.23.4 | `docker agent share push` y `pull`, `docker agent serve acp`, `api`, `mcp`, `a2a` |
@@ -125,7 +125,7 @@ Al lado, el árbol v0.47.0 de [la ayuda de sbx capturada](manuals/docker-sandbox
 | `--sandbox` necesita Docker Desktop con soporte de sandbox | ayuda de v1.32.4 | sbx | `--sbx` sale true por defecto, y `--sbx=false` no tiene destino después de Desktop 4.80.0 |
 | mcp-gateway v0.22.0 en la GitHub Action | los defaults de la action | el repositorio está en v0.44.1 | fija la versión del gateway tú mismo |
 
-Las filas repiten la lista de consejos obsoletos S1 a S30 del registro y las filas del plugin C107 a C112, que [la sección de fuentes](#s-ref-sources-and-the-conflicts-register) imprime completas.
+Las filas repiten los consejos obsoletos S1 a S30 y las filas del plugin C107 a C112, que [la sección de fuentes](#s-ref-sources-and-the-conflicts-register) imprime completas.
 
 ## Lo que conservó el nombre viejo
 

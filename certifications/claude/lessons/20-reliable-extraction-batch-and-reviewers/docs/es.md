@@ -1,10 +1,10 @@
-# Extracción confiable, batch y revisores independientes
+# Extracción fiable, procesamiento por lotes y revisión independiente
 
 > El JSON válido demuestra que la forma sobrevivió. No demuestra que los hechos también.
 
 **Tipo:** Reference
 **Idiomas:** Python
-**Prerrequisitos:** [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [La salida estructurada es un contrato no confiable](../../09-structured-output-and-defensive-parsing/); Fase 14, lección 39
+**Prerrequisitos:** [Valida la afirmación, no la confianza](../../05-output-evaluation-and-validation/), [Por qué debes validar las salidas estructuradas](../../09-structured-output-and-defensive-parsing/); Fase 14, lección 39
 **Tiempo:** ~135 minutos
 
 ## Objetivos de aprendizaje
@@ -17,7 +17,7 @@
 
 ## El problema
 
-Un pipeline extrae obligaciones contractuales a JSON válido. Cada registro
+Un flujo de extracción procesa obligaciones contractuales a JSON válido. Cada registro
 cumple el schema. Los revisores jurídicos siguen rechazando el 18 por ciento.
 
 El modelo rellena fechas faltantes con valores verosímiles, etiqueta afirmaciones
@@ -105,20 +105,20 @@ estructurada. Extracción y ejecución tienen autoridades distintas.
 
 ```mermaid
 flowchart LR
-    O["Model output"] --> J{"Syntax valid?"}
-    J --> S{"Schema valid?"}
-    S --> M{"Semantics valid?"}
-    M --> P{"Evidence supports claim?"}
-    P --> A["Accept"]
-    J -->|"no"| R["Targeted repair"]
+    O["Salida del modelo"] --> J{"¿Sintaxis válida?"}
+    J --> S{"¿Esquema válido?"}
+    S --> M{"¿Significado correcto?"}
+    M --> P{"¿La evidencia respalda la afirmación?"}
+    P --> A["Aceptar"]
+    J -->|"no"| R["Corrección específica"]
     S -->|"no"| R
-    M -->|"no"| H["Retry or review"]
+    M -->|"no"| H["Reintentar o revisar"]
     P -->|"no"| H
 ```
 
 #### Sintaxis
 
-¿Se puede parsear el payload?
+¿Se puede analizar el payload?
 
 #### Esquema
 
@@ -190,7 +190,7 @@ Batch encaja en:
 - extracción offline a gran escala
 - conjuntos de datos de evaluación
 - clasificación nocturna
-- backfills y reprocesamiento
+- rellenos retroactivos y reprocesamiento
 - revisión independiente tras la generación
 
 Tiempo real encaja en:
@@ -281,7 +281,7 @@ El quiz comprueba decisiones de reparación, batch y revisor.
 Lleva el informe verificado al escenario de extracción de Architect
 Foundations como evidencia de las cuatro capas de validación.
 
-Crea un pipeline de extracción para cambios de política de soporte.
+Crea un flujo de extracción para cambios de política de soporte.
 
 ### Contrato de salida
 
@@ -376,7 +376,7 @@ estructurados antes de cualquier corrección controlada.
 2. Diseña ejemplos negativos que reduzcan obligaciones falsas.
 3. Calibra un revisor contra etiquetas humanas y reporta el desacuerdo.
 4. Construye conciliación de resultados batch barajados con IDs estables.
-5. Compara el coste por registro aceptado en pipelines de un pase y de generador más revisor.
+5. Compara el coste por registro aceptado en flujos de un solo pase y de generador más revisor.
 
 ## Términos clave
 

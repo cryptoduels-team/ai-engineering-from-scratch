@@ -4,7 +4,7 @@
 
 **Type:** Aprender
 **Languages:** --
-**Prerequisites:** Phase 0, Lesson 01
+**Prerequisites:** Fase 0, lección 01
 **Time:** ~30 minutos
 
 ## Objetivos de aprendizaje
@@ -26,13 +26,13 @@ Linux organiza todo bajo una única raíz `/`. No hay `C:\` ni `/Volumes`. Los d
 
 ```mermaid
 graph TD
-    root["/"] --> home["home/your-username/<br/>Your files — clone repos, run training"]
-    root --> tmp["tmp/<br/>Temporary files, cleared on reboot"]
-    root --> usr["usr/<br/>System programs and libraries"]
-    root --> etc["etc/<br/>Config files"]
-    root --> varlog["var/log/<br/>Logs — check when something breaks"]
-    root --> mnt["mnt/ or /media/<br/>External drives and volumes"]
-    root --> proc["proc/ and /sys/<br/>Virtual files — kernel and hardware info"]
+    root["/"] --> home["home/tu-usuario/<br/>Tus archivos: clonas repos, entrenas modelos"]
+    root --> tmp["tmp/<br/>Archivos temporales, se limpian al reiniciar"]
+    root --> usr["usr/<br/>Programas y bibliotecas del sistema"]
+    root --> etc["etc/<br/>Archivos de configuración"]
+    root --> varlog["var/log/<br/>Logs: revisa cuando algo se rompe"]
+    root --> mnt["mnt/ o /media/<br/>Unidades y volúmenes externos"]
+    root --> proc["proc/ y /sys/<br/>Archivos virtuales: info del kernel y el hardware"]
 ```
 
 Tu directorio home es `~` o `/home/your-username`. Casi todo lo que hagas ocurre aquí.
@@ -45,8 +45,8 @@ Estos son los 13 comandos que cubren la mayor parte de lo que harás en una máq
 
 ```bash
 pwd                         # Where am I?
-ls                          # What's here?
-ls -la                      # What's here, including hidden files with details?
+ls                          # ¿Qué hay aquí?
+ls -la                      # Muestra los detalles de todos los archivos, incluidos los ocultos
 cd /path/to/dir             # Go there
 cd ~                        # Go home
 cd ..                       # Go up one level
@@ -56,7 +56,7 @@ cd ..                       # Go up one level
 
 ```bash
 mkdir my-project            # Create a directory
-mkdir -p a/b/c              # Create nested directories in one shot
+mkdir -p a/b/c              # Crea directorios anidados con un solo comando
 
 cp file.txt backup.txt      # Copy a file
 cp -r src/ src-backup/      # Copy a directory (recursive)
@@ -64,8 +64,8 @@ cp -r src/ src-backup/      # Copy a directory (recursive)
 mv old.txt new.txt          # Rename a file
 mv file.txt /tmp/           # Move a file
 
-rm file.txt                 # Delete a file (no trash, it's gone)
-rm -rf my-dir/              # Delete a directory and everything inside
+rm file.txt                 # Elimina un archivo sin enviarlo a la papelera
+rm -rf my-dir/              # Elimina un directorio y todo su contenido
 ```
 
 `rm -rf` es permanente. No hay forma de deshacer. Verifica la ruta dos veces antes de pulsar Intro.
@@ -76,18 +76,18 @@ rm -rf my-dir/              # Delete a directory and everything inside
 cat file.txt                # Print entire file
 head -20 file.txt           # First 20 lines
 tail -20 file.txt           # Last 20 lines
-tail -f log.txt             # Follow a log file in real time (Ctrl+C to stop)
-less file.txt               # Scroll through a file (q to quit)
+tail -f log.txt             # Sigue un archivo de registro en tiempo real (Ctrl+C para detener la lectura)
+less file.txt               # Recorre un archivo (q para salir)
 ```
 
 ### Buscar
 
 ```bash
 grep "error" training.log           # Find lines containing "error"
-grep -r "learning_rate" .           # Search all files in current directory
+grep -r "learning_rate" .           # Busca en todos los archivos del directorio actual
 grep -i "cuda" config.yaml          # Case-insensitive search
 
-find . -name "*.py"                 # Find all Python files under current dir
+find . -name "*.py"                 # Busca todos los archivos de Python a partir del directorio actual
 find . -name "*.ckpt" -size +1G     # Find checkpoint files larger than 1GB
 ```
 
@@ -98,17 +98,17 @@ Cada archivo en Linux tiene un propietario y bits de permisos. Te toparás con e
 ```bash
 ls -l train.py
 # -rwxr-xr-- 1 user group 2048 Mar 19 10:00 train.py
-#  ^^^             owner permissions: read, write, execute
+#  ^^^             permisos del propietario: lectura, escritura y ejecución
 #     ^^^          group permissions: read, execute
-#        ^^        everyone else: read only
+#        ^^        los demás usuarios: solo lectura
 ```
 
 Soluciones habituales:
 
 ```bash
-chmod +x train.sh           # Make a script executable
+chmod +x train.sh           # Permite ejecutar un script
 chmod 755 deploy.sh         # Owner: full, others: read+execute
-chmod 644 config.yaml       # Owner: read+write, others: read only
+chmod 644 config.yaml       # Propietario: lectura y escritura; los demás: solo lectura
 
 chown user:group file.txt   # Change who owns a file (needs sudo)
 ```
@@ -120,10 +120,10 @@ Cuando algo dice «Permission denied», casi siempre es un problema de permisos.
 Ubuntu usa `apt`. Así se instala software a nivel de sistema.
 
 ```bash
-sudo apt update             # Refresh the package list (always do this first)
+sudo apt update             # Actualiza la lista de paquetes (hazlo siempre antes de instalar)
 sudo apt install -y htop    # Install a package (-y skips confirmation)
-sudo apt install -y build-essential  # C compiler, make, etc. Needed by many Python packages
-sudo apt install -y tmux    # Terminal multiplexer (keep sessions alive after disconnect)
+sudo apt install -y build-essential  # Compilador de C, make y otras herramientas que necesitan muchos paquetes de Python
+sudo apt install -y tmux    # Multiplexor de terminal (mantiene las sesiones activas aunque te desconectes)
 
 apt list --installed        # What's installed?
 sudo apt remove htop        # Uninstall
@@ -149,8 +149,8 @@ Normalmente estás conectado como usuario regular. Algunas operaciones requieren
 
 ```bash
 whoami                      # What user am I?
-sudo command                # Run a single command as root
-sudo su                     # Become root (exit to go back, use sparingly)
+sudo command                # Ejecuta un solo comando como root
+sudo su                     # Inicia una sesión como root (usa exit para salir y limita su uso)
 ```
 
 En las instancias GPU en la nube, normalmente eres el único usuario y ya tienes acceso sudo. No ejecutes todo como root. Usa sudo solo cuando sea necesario.
@@ -160,21 +160,21 @@ En las instancias GPU en la nube, normalmente eres el único usuario y ya tienes
 Cuando tu entrenamiento se cuelga o necesitas comprobar qué se está ejecutando:
 
 ```bash
-htop                        # Interactive process viewer (q to quit)
+htop                        # Visor interactivo de procesos (q para salir)
 ps aux | grep python        # Find running Python processes
-kill 12345                  # Gracefully stop process with PID 12345
-kill -9 12345               # Force kill (use when graceful doesn't work)
-nvidia-smi                  # GPU processes and memory usage
+kill 12345                  # Solicita al proceso con PID 12345 que termine de forma ordenada
+kill -9 12345               # Fuerza la terminación solo si el proceso no responde a la solicitud anterior
+nvidia-smi                  # Procesos de la GPU y uso de memoria
 ```
 
 systemd gestiona servicios (demonios en segundo plano). Lo usarás si ejecutas servidores de inferencia:
 
 ```bash
 sudo systemctl start nginx          # Start a service
-sudo systemctl stop nginx           # Stop it
-sudo systemctl restart nginx        # Restart it
-sudo systemctl status nginx         # Check if it's running
-sudo systemctl enable nginx         # Start automatically on boot
+sudo systemctl stop nginx           # Detén el servicio
+sudo systemctl restart nginx        # Reinicia el servicio
+sudo systemctl status nginx         # Comprueba si se está ejecutando
+sudo systemctl enable nginx         # Inicia el servicio automáticamente al arrancar el sistema
 ```
 
 ## Espacio en disco
@@ -182,14 +182,14 @@ sudo systemctl enable nginx         # Start automatically on boot
 Las máquinas GPU suelen tener espacio en disco limitado. Los modelos y los datasets lo llenan rápido.
 
 ```bash
-df -h                       # Disk usage for all mounted drives
-df -h /home                 # Disk usage for /home specifically
+df -h                       # Uso del espacio en todas las unidades montadas
+df -h /home                 # Uso del espacio en /home
 
-du -sh *                    # Size of each item in current directory
-du -sh ~/.cache             # Size of your cache (pip, huggingface models land here)
-du -sh /data/checkpoints/   # Check how big your checkpoints are
+du -sh *                    # Tamaño de cada elemento del directorio actual
+du -sh ~/.cache             # Tamaño de la caché (incluye paquetes de pip y modelos de Hugging Face)
+du -sh /data/checkpoints/   # Comprueba cuánto ocupan tus puntos de control
 
-# Find the biggest space hogs
+# Identifica qué elementos ocupan más espacio
 du -h --max-depth=1 / 2>/dev/null | sort -hr | head -20
 ```
 
@@ -202,7 +202,7 @@ pip cache purge
 # Clear apt cache
 sudo apt clean
 
-# Remove old checkpoints you don't need
+# Elimina los puntos de control antiguos que ya no necesites
 rm -rf checkpoints/epoch_01/ checkpoints/epoch_02/
 ```
 
@@ -213,15 +213,15 @@ Descargarás modelos, transferirás archivos y harás peticiones a APIs desde la
 ```bash
 # Download files
 wget https://example.com/model.bin                   # Download a file
-curl -O https://example.com/data.tar.gz              # Same thing with curl
+curl -O https://example.com/data.tar.gz              # La misma operación con curl
 curl -s https://api.example.com/health | python3 -m json.tool  # Hit an API, pretty-print JSON
 
 # Transfer files between machines
-scp model.bin user@remote:/data/                     # Copy file to remote machine
-scp user@remote:/data/results.csv .                  # Copy file from remote to local
+scp model.bin user@remote:/data/                     # Copia un archivo al equipo remoto
+scp user@remote:/data/results.csv .                  # Copia un archivo del equipo remoto al local
 scp -r user@remote:/data/checkpoints/ ./local-dir/   # Copy directory
 
-# Sync directories (faster than scp for large transfers, resumes on failure)
+# Sincroniza directorios (más rápido que scp en transferencias grandes; permite reanudar tras un fallo)
 rsync -avz --progress ./data/ user@remote:/data/
 rsync -avz --progress user@remote:/results/ ./results/
 ```
@@ -233,12 +233,12 @@ Para cualquier transferencia grande, usa `rsync` en lugar de `scp`. Solo transfi
 Cuando te conectas por SSH a una máquina remota, cerrar el portátil mata tu entrenamiento. tmux evita esto.
 
 ```bash
-tmux new -s train           # Start a new session named "train"
-# ... start your training, then:
+tmux new -s train           # Inicia una sesión nueva llamada "train"
+# ... inicia el entrenamiento y luego:
 # Ctrl+B, then D            # Detach (training keeps running)
 
 tmux ls                     # List sessions
-tmux attach -t train        # Reattach to session
+tmux attach -t train        # Vuelve a conectarte a la sesión
 
 # Inside tmux:
 # Ctrl+B, then %            # Split pane vertically
@@ -253,10 +253,10 @@ Ejecuta siempre los entrenamientos largos dentro de tmux. Siempre.
 Si estás en Windows, WSL2 te da un entorno Linux real sin necesidad de hacer dual-boot.
 
 ```bash
-# In PowerShell (admin)
+# En PowerShell como administrador
 wsl --install -d Ubuntu-24.04
 
-# After restart, open Ubuntu from Start menu
+# Tras reiniciar, abre Ubuntu desde el menú Inicio
 sudo apt update && sudo apt upgrade -y
 ```
 

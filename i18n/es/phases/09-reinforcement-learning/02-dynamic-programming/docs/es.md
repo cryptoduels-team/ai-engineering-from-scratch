@@ -17,7 +17,7 @@ Los necesitas en 2026 por tres razones. Primero, cada entorno tabular en la inve
 
 ## El concepto
 
-![Policy iteration and value iteration, side by side](../assets/dp.svg)
+![Comparación de la iteración de políticas y la iteración de valores](../assets/dp.svg)
 
 **Dos algoritmos, ambos iteración de punto fijo sobre Bellman.**
 
@@ -165,22 +165,22 @@ Guárdalo como `outputs/skill-dp-solver.md`:
 ```markdown
 ---
 name: dp-solver
-description: Solve a small tabular MDP exactly via policy iteration or value iteration. Report convergence behavior.
+description: Resuelve exactamente un MDP tabular pequeño mediante iteración de políticas o iteración de valores. Informa del comportamiento de convergencia.
 version: 1.0.0
 phase: 9
 lesson: 2
 tags: [rl, dynamic-programming, bellman]
 ---
 
-Given an MDP with a known model, output:
+Dado un MDP con un modelo conocido, produce:
 
-1. Choice. Policy iteration vs value iteration. Reason tied to |S|, |A|, γ.
-2. Initialization. V_0, starting policy. Convergence sensitivity.
-3. Stopping. Sup-norm tolerance ε. Expected number of sweeps.
-4. Verification. V*(s_0) computed exactly. Greedy policy extracted.
-5. Use. How this baseline will be used to debug/evaluate sampling-based methods.
+1. Elección. Iteración de políticas frente a iteración de valores. Motivo ligado a |S|, |A|, γ.
+2. Inicialización. V_0, política inicial. Sensibilidad a la convergencia.
+3. Criterio de parada. Tolerancia en norma suprema ε. Número esperado de barridos.
+4. Verificación. V*(s_0) calculado exactamente. Política codiciosa extraída.
+5. Uso. Cómo se empleará esta línea base para depurar o evaluar métodos basados en muestreo.
 
-Refuse to run DP on state spaces > 10⁷. Refuse to claim convergence without a sup-norm check. Flag any γ ≥ 1 on an infinite-horizon task as a guarantee violation.
+Rechaza ejecutar programación dinámica en espacios de estados > 10⁷. Rechaza afirmar convergencia sin una comprobación en norma suprema. Señala cualquier γ ≥ 1 en una tarea de horizonte infinito como incumplimiento de la garantía.
 ```
 
 ## Ejercicios

@@ -2,10 +2,10 @@
 
 > El Center for AI Safety (CAIS, San Francisco, fundado en 2022 por Hendrycks y Zhang) publica el marco de cuatro riesgos — uso malicioso, carreras de IA, riesgos organizacionales, IAs renegadas — y la declaración de mayo de 2023 sobre el riesgo de extinción firmada por cientos de profesores y líderes empresariales. Lanzamientos de CAIS en 2026: AI Dashboard para la evaluación de modelos de frontera, Remote Labor Index (con Scale AI), Superintelligence Strategy Paper, boletín AI Frontiers. Una entidad distinta: NIST Center for AI Standards and Innovation (CAISI) — acuerdos voluntarios orientados al gobierno de EE. UU. y evaluaciones de capacidades no clasificadas centradas en riesgos cibernéticos, biológicos y de armas químicas. CAIS señala el riesgo organizacional como uno de los cuatro riesgos de primer nivel: la cultura de seguridad, las auditorías rigurosas, las defensas multicapa y la seguridad de la información son fundamentales pero se sacrifican rutinariamente frente a la velocidad de despliegue. La SB-53 de California, si se firma, sería la primera regulación estatal de riesgo catastrófico de EE. UU.
 
-**Type:** Aprender
-**Languages:** Python (biblioteca estándar, inventario de cuatro riesgos y emparejador de mitigaciones), TypeScript
-**Prerequisites:** Fase 15 · 19 (RSP), Fase 15 · 20 (PF + FSF)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (biblioteca estándar, inventario de cuatro riesgos y emparejador de mitigaciones), TypeScript
+**Prerrequisitos:** Fase 15 · 19 (RSP), Fase 15 · 20 (PF + FSF)
+**Tiempo:** ~45 minutos
 
 ## El problema
 

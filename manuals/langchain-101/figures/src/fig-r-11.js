@@ -25,11 +25,11 @@ const count = r => subset.filter(t => r.tasks[t]).length;
 
 module.exports = figure('fig-r-11', {
   height: Y0 + 9 * RH + 3 * 22 + 50,
-  title: 'Tres runs greedy se repiten, tres runs con muestreo no',
-  desc: `Una cuadrícula de las 30 tasks del subset para Qwen3 4B en el Mac. El loop plain y el deep agent corrieron tres veces cada uno a temperature 0 y seed 42, y cada run dio el mismo resultado en cada task, con los mismos tokens y tool calls: ${count(ROWS[0])} y ${count(ROWS[3])} de 30. El loop plain a temperature 0.7 con seeds 1, 2 y 3 pasó ${seeds.map(k => SP.seeds[k].pass).join(', ')} de 30, y ${SP.mixed.length} tasks cambiaron de resultado entre seeds: ${SP.mixed.join(', ')}.`,
+  title: 'Tres ejecuciones greedy se repiten, tres con muestreo no',
+  desc: `Una cuadrícula de las 30 tareas del subconjunto para Qwen3 4B en el Mac. El bucle plano y el deep agent corrieron tres veces cada uno a temperature 0 y seed 42, y cada ejecución dio el mismo resultado en cada tarea, con los mismos tokens y llamadas a herramienta: ${count(ROWS[0])} y ${count(ROWS[3])} de 30. El bucle plano a temperature 0.7 con seeds 1, 2 y 3 pasó ${seeds.map(k => SP.seeds[k].pass).join(', ')} de 30, y ${SP.mixed.length} tareas cambiaron de resultado entre seeds: ${SP.mixed.join(', ')}.`,
 }, f => {
-  f.kicker(20, 22, 'Qwen3 4B, 30 tasks del subset');
-  f.kicker(620, 22, 'pass', { anchor: 'end' });
+  f.kicker(20, 22, 'Qwen3 4B, 30 tareas del subconjunto');
+  f.kicker(620, 22, 'aprobaciones', { anchor: 'end' });
   FAMS.forEach(p => {
     const ts = subset.filter(t => t.startsWith(p));
     const a = colX(ts[0]);
@@ -56,5 +56,5 @@ module.exports = figure('fig-r-11', {
   subset.filter(t => mixed.has(t)).forEach(t => {
     f.path(`M${colX(t) + (SQ - 2) / 2} ${y + 10} L${colX(t) + (SQ - 2) / 2 - 4} ${y + 17} L${colX(t) + (SQ - 2) / 2 + 4} ${y + 17} Z`, { hue: 'amber', head: false, width: 1.4, packet: false });
   });
-  f.text(20, y + 34, `marcas ámbar: las ${mixed.size} tasks cuyo resultado cambió entre seeds`, { size: 11, serif: true, hue: 'amber' });
+  f.text(20, y + 34, `marcas ámbar: las ${mixed.size} tareas cuyo resultado cambió entre seeds`, { size: 11, serif: true, hue: 'amber' });
 });

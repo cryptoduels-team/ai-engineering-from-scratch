@@ -1,3 +1,3 @@
-`trace(state):string`; `replay(text):Answer`; `mount(host:HTMLElement,url:string):()=>void`. The returned disposer aborts work and clears the host. build-browser.ts strips native TypeScript into an importable browser module; no framework runtime is required.
+`trace(state):string`; `replay(text):Answer`; `mount(host:HTMLElement,url:string):()=>void`. El disposer devuelto aborta el trabajo y limpia el host. build-browser.ts elimina el TypeScript nativo y produce un módulo de navegador importable; no se necesita ningún entorno de ejecución de framework.
 
-Ship the browser component with a replayable accepted-event artifact.
+Entrega el componente de navegador con un artefacto reproducible de eventos aceptados.

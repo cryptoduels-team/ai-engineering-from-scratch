@@ -60,18 +60,18 @@ Ordenar los logits negados con un sort estable mantiene el índice menor primero
 
 ### Un número aleatorio
 
-Un generador con semilla da muestras reproducibles solo si cada llamada consume la misma cantidad de draws. La función lee un número uniforme, lo compara con la suma acumulada, y devuelve el primer cruce. El redondeo puede dejar el último valor acumulativo un pelo por debajo de uno, así que el fallback devuelve el último token con probabilidad positiva en vez de fallar.
+Un generador con semilla da muestras reproducibles solo si cada llamada consume la misma cantidad de draws. La función lee un número uniforme, lo compara con la suma acumulada, y devuelve el primer cruce. El redondeo puede dejar el último valor acumulativo un pelo por debajo de uno, así que el mecanismo alternativo devuelve el último token con probabilidad positiva en vez de fallar.
 
 ### No cambies la entrada
 
-El filtro escribe en un arreglo nuevo. Escribir infinito negativo en los logits del caller destruye los valores que el paso siguiente, o un log, aún necesita.
+El filtro escribe en un arreglo nuevo. Escribir infinito negativo en los logits de quien hace la llamada destruye los valores que el paso siguiente, o un log, aún necesita.
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Qué produce top-k uno? Expected: decodificación greedy, el argmax cada vez.
-- **Nivel 2:** ¿Por qué el filtro debe correr antes del softmax y no después? Expected: poner probabilidades en cero después del softmax deja una distribución que no suma uno a menos que se renormalice; enmascarar los logits hace eso gratis.
-- **Nivel 3:** La lección de ensamblaje mantiene el contexto dentro de una longitud fija durante la generación. ¿Cómo? Expected: cuando el prompt más los tokens generados exceden la longitud de contexto, los tokens más viejos se descartan para que la ventana activa quepa.
-- **Nivel 3:** ¿Cómo haces que dos corridas con una semilla produzcan el mismo texto? Expected: el mismo generador, un draw por paso, la misma regla de empate y la misma temperature; cualquier draw extra desplaza cada token posterior.
+- **Nivel 2:** ¿Qué produce top-k uno? Esperado: decodificación greedy, el argmax cada vez.
+- **Nivel 2:** ¿Por qué el filtro debe correr antes del softmax y no después? Esperado: poner probabilidades en cero después del softmax deja una distribución que no suma uno a menos que se renormalice; enmascarar los logits hace eso gratis.
+- **Nivel 3:** La lección de ensamblaje mantiene el contexto dentro de una longitud fija durante la generación. ¿Cómo? Esperado: cuando el prompt más los tokens generados exceden la longitud de contexto, los tokens más viejos se descartan para que la ventana activa quepa.
+- **Nivel 3:** ¿Cómo haces que dos ejecuciones con una semilla produzcan el mismo texto? Esperado: el mismo generador, un draw por paso, la misma regla de empate y la misma temperature; cualquier draw extra desplaza cada token posterior.
 
 ## Respuestas equivocadas
 

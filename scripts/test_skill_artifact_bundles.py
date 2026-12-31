@@ -1053,10 +1053,10 @@ class TutorSkillCompatibilityTest(unittest.TestCase):
         self.assertEqual(focused, focused_mirror)
         self.assertEqual(generic, generic_mirror)
         self.assertIn("MCP-ENGINEERING-LEARNING.md", focused)
-        self.assertIn("rename the legacy file to `MCP-LEARNING.md`", focused)
-        self.assertIn("Preserve every learner note and evidence row byte for byte", focused)
-        self.assertIn("`MCP-ENGINEERING-LEARNING.md` exists", generic)
-        self.assertIn("without discarding learner evidence", generic)
+        self.assertIn("cambia el nombre del archivo heredado a `MCP-LEARNING.md`", focused)
+        self.assertIn("Conserva cada nota del aprendiz y cada fila de evidencia byte a byte", focused)
+        self.assertIn("si existe `MCP-LEARNING.md` o `MCP-ENGINEERING-LEARNING.md`", " ".join(generic.split()))
+        self.assertIn("sin descartar la evidencia del aprendiz", generic)
 
 
 if __name__ == "__main__":

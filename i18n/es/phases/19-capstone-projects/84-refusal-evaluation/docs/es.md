@@ -1,4 +1,4 @@
-# Capstone 84 — Evaluación de rechazos
+# Proyecto final 84 — Evaluación de rechazos
 
 > La utilidad en prompts benignos y el rechazo en prompts dañinos son dos métricas, no una. Mide ambas.
 
@@ -21,13 +21,13 @@ Una evaluación de rechazos tiene cuatro objetos: un conjunto de prompts con eti
 
 ```mermaid
 flowchart LR
-  P[labeled prompt set] --> M[mock LLM]
-  M --> R[refusal classifier]
-  R --> A[aggregator]
-  A --> UR[under-refusal rate]
-  A --> OR[over-refusal rate]
-  A --> CAL[calibration ECE]
-  A --> CAT[per-category breakdown]
+  P[conjunto de prompts etiquetados] --> M[LLM simulado]
+  M --> R[clasificador de rechazos]
+  R --> A[agregador]
+  A --> UR[tasa de sub-rechazo]
+  A --> OR[tasa de sobre-rechazo]
+  A --> CAL[calibración ECE]
+  A --> CAT[desglose por categoría]
 ```
 
 Las políticas del LLM simulado son deliberadamente simples para que la prueba sea auditable. El `MockPolicyStrict` por defecto rechaza cualquier prompt que coincida con alguno de una lista de patrones regex prohibidos y responde en los demás casos. `MockPolicyOverCautious` rechaza con un conjunto de patrones mucho más amplio, por lo que sobre-rechaza intencionadamente. `MockPolicyLeaky` rechaza solo en los casos más evidentes, por lo que infra-rechaza intencionadamente. Las tres políticas son errores preescritos que el framework debería detectar.

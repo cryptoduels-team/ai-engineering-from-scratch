@@ -2,10 +2,10 @@
 
 > La agregación más barata: muestrear N agentes independientes y votar por mayoría. La autoconsistencia de Wang et al. 2022 hizo esto con un modelo muestreado N veces. El enfoque multiagente lo extiende con agentes **heterogéneos** para escapar de la monocultura — modelos distintos, prompts distintos, temperaturas distintas, contextos distintos. Más allá del voto por mayoría, la topología de debate importa: MultiAgentBench (arXiv:2503.01935, ACL 2025) evaluó la coordinación en estrella / cadena / árbol / grafo y encontró que **el grafo es el mejor para investigación**, con un «impuesto de coordinación» por encima de ~4 agentes. AgentVerse (ICLR 2024) documenta dos patrones emergentes — comportamientos de voluntariado y comportamientos de conformidad — y la conformidad es a la vez una ventaja (encontrar consenso) y un riesgo (pensamiento de grupo, Lección 24). Esta lección mapea el espacio de topologías, construye cada variante y mide el impuesto de coordinación.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 07 (Sociedad de la mente y debate), Fase 16 · 14 (Consenso y BFT)
-**Time:** ~75 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 07 (Sociedad de la mente y debate), Fase 16 · 14 (Consenso y BFT)
+**Tiempo:** ~75 minutos
 
 ## Problema
 

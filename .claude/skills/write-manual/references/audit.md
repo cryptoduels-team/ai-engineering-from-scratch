@@ -1,10 +1,10 @@
-# The audit
+# La auditoría
 
-The audit reads every document, figure, listing, and quote of a manual, and prints one line per finding. It ends with `TOTAL <n>` and a count per rule. A manual does not merge until it prints `TOTAL 0`. Fix the text, the figure, or the capture. Never raise a limit to pass.
+La auditoría lee cada documento, figura, listado y cita de un manual e imprime una línea por hallazgo. Termina con `TOTAL <n>` y un recuento por regla. Un manual no se integra hasta que imprime `TOTAL 0`. Corrige el texto, la figura o la captura. Nunca subas un límite para pasar.
 
-## Inside the AI Engineering from Scratch repo
+## Dentro del repositorio AI Engineering from Scratch
 
-Run these from the repository root, in this order:
+Ejecuta esto desde la raíz del repositorio, en este orden:
 
 ```bash
 node --test site/test_manuals.js
@@ -15,62 +15,62 @@ node site/build-manuals.js --print dist/manuals
 npx --yes pagedjs-cli@0.4.3 dist/manuals/<id>/print.html -o dist/manuals/aiefs-manual-<id>.pdf
 ```
 
-- `build-manuals.js` validates `manual.json` against the schema, parses every section, and writes `site/manual-<id>.html`, `site/manuals.html`, and `site/manuals-data.js`. Never commit those three files.
-- Add `--drafts` to list draft manuals when you preview locally.
-- Add `--skip-capture` to the audit to skip the capture check while you write prose.
-- CI builds the PDF and attaches it to each release as `aiefs-manual-<id>.pdf`.
+- `build-manuals.js` valida `manual.json` contra el esquema, analiza cada sección y escribe `site/manual-<id>.html`, `site/manuals.html` y `site/manuals-data.js`. Nunca confirmes esos tres archivos.
+- Añade `--drafts` para listar los manuales en borrador cuando previsualices en local.
+- Añade `--skip-capture` a la auditoría para saltarte la comprobación de captura mientras escribes prosa.
+- CI construye el PDF y lo adjunta a cada release como `aiefs-manual-<id>.pdf`.
 
-## Rules
+## Reglas
 
-Each finding names its rule. Reproduce these checks in your own script when you work outside the repo.
+Cada hallazgo nombra su regla. Reproduce estas comprobaciones en tu propio script cuando trabajes fuera del repositorio.
 
-| Rule | Fails when |
+| Regla | Falla cuando |
 |---|---|
-| `dash` | prose holds an em dash or an en dash |
-| `semicolon` | prose holds a semicolon |
-| `may` | prose holds the word `may` |
-| `contraction` | prose holds a contraction |
-| `lexicon` | prose holds a banned word from [prose-rules.md](prose-rules.md) |
-| `tell` | a sentence has an intensifier, inflation, a `not X but Y` shape, or a staged run-up |
-| `long-sentence` | a sentence has more than 25 words |
-| `long-step` | a takeaway has more than 20 words |
-| `thesis` | a document has no thesis, or the thesis is more than one sentence or 30 words |
-| `figure-claim` | a claim is more than one sentence or 28 words, or does not end with a period |
-| `long-paragraph` | a paragraph has more than 6 sentences |
-| `outcome` | the first two paragraphs of a section lack "When you finish this section, you can" |
-| `takeaways` | a section has zero or more than one takeaways block |
-| `sources` | the last block is not a paragraph that starts with `Sources: ` |
-| `listing-fence` | a `json`, `jsonl`, `http`, or `sse` fence is not a `listing` |
-| `provenance` | a listing line, or a piece of it around `…`, is not in its source file |
-| `quote-key` | a quote cites a key that `quoteSources` does not declare |
-| `quote` | a quote of 24 or more characters is not found word for word in its vendored file |
-| `figure-orphan` | an SVG in `figures/` is not used by any document or the plate |
-| `figure-drift` | a committed SVG differs from what its source script builds |
-| `capture-drift` | `capture.check` exits with a non-zero status or passes its time limit |
+| `dash` | la prosa lleva una raya o una semirraya |
+| `semicolon` | la prosa lleva un punto y coma |
+| `may` | la prosa lleva la palabra `may` |
+| `contraction` | la prosa lleva una contracción |
+| `lexicon` | la prosa lleva una palabra prohibida de [prose-rules.md](prose-rules.md) |
+| `tell` | una frase tiene un intensificador, inflación, una forma `not X but Y` o un preámbulo escenificado |
+| `long-sentence` | una frase tiene más de 25 palabras |
+| `long-step` | una conclusión tiene más de 20 palabras |
+| `thesis` | un documento no tiene tesis, o la tesis tiene más de una frase o más de 30 palabras |
+| `figure-claim` | una afirmación tiene más de una frase o más de 28 palabras, o no termina en punto |
+| `long-paragraph` | un párrafo tiene más de 6 frases |
+| `outcome` | los dos primeros párrafos de una sección no tienen «When you finish this section, you can» |
+| `takeaways` | una sección tiene cero bloques de conclusiones o más de uno |
+| `sources` | el último bloque no es un párrafo que empieza por `Sources: ` |
+| `listing-fence` | un cerco `json`, `jsonl`, `http` o `sse` no es un `listing` |
+| `provenance` | una línea de listado, o un trozo suyo alrededor de `…`, no está en su archivo de origen |
+| `quote-key` | una cita cita una clave que `quoteSources` no declara |
+| `quote` | una cita de 24 caracteres o más no se encuentra palabra por palabra en su archivo incluido |
+| `figure-orphan` | ningún documento ni la placa usa un SVG de `figures/` |
+| `figure-drift` | un SVG confirmado difiere de lo que construye su script de origen |
+| `capture-drift` | `capture.check` sale con un estado distinto de cero o pasa su límite de tiempo |
 
-The figure lint adds its own rules for legibility and SVG structure. The sibling `blueprint-figure` skill lists them.
+El lint de figuras añade sus propias reglas de legibilidad y estructura SVG. La habilidad hermana `blueprint-figure` las lista.
 
-## How the checks read the text
+## Cómo leen las comprobaciones el texto
 
-- Before the prose checks, remove inline code, citations, and quoted text. Keep link text and drop the link target.
-- Split sentences at `.`, `!`, or `?` when a space and a capital letter, digit, quote, parenthesis, or `§` follow.
-- Do not split after `e.g.`, `i.e.`, `vs.`, `etc.`, or `Fig.`.
-- Before the quote check, drop link targets, `*`, and backticks, change curly quotes to straight quotes, and collapse white space. Do the same to the vendored file.
+- Antes de las comprobaciones de prosa, quita el código en línea, las referencias y el texto entre comillas. Conserva el texto del enlace y descarta su destino.
+- Parte las frases en `.`, `!` o `?` cuando siga un espacio y una mayúscula, un dígito, una comilla, un paréntesis o `§`.
+- No partas después de `e.g.`, `i.e.`, `vs.`, `etc.` ni `Fig.`.
+- Antes de la comprobación de citas, quita los destinos de enlace, `*` y las comillas invertidas, cambia las comillas tipográficas por comillas rectas y une el espacio en blanco. Haz lo mismo con el archivo incluido.
 
-## Build checks
+## Comprobaciones de construcción
 
-The build fails before the audit runs when:
+La construcción falla antes de que corra la auditoría cuando:
 
-- `manual.json` does not match the schema, or a section file is missing.
-- A document uses raw HTML, a horizontal rule, a nested list, a `####` heading, or an extra quote block.
-- A code fence has no language tag.
-- A `figure` fence lacks a key, uses an unknown kind, or names a figure that does not exist.
-- A `listing` or `rule` fence has no `---` line, or has no body.
-- A `takeaways` block has fewer than two items.
-- A `parts`, `palette`, `figure-index`, or `contents` block has a body.
-- A `rule` block cites a key that `quoteSources` does not declare, or a declared vendored file is missing.
+- `manual.json` no coincide con el esquema, o falta un archivo de sección.
+- Un documento usa HTML crudo, una regla horizontal, una lista anidada, un encabezado `####` o un bloque de cita extra.
+- Un cerco de código no tiene etiqueta de lenguaje.
+- Un cerco `figure` carece de una clave, usa un tipo desconocido o nombra una figura que no existe.
+- Un cerco `listing` o `rule` no tiene una línea `---`, o no tiene cuerpo.
+- Un bloque `takeaways` tiene menos de dos elementos.
+- Un bloque `parts`, `palette`, `figure-index` o `contents` tiene cuerpo.
+- Un bloque `rule` cita una clave que `quoteSources` no declara, o falta un archivo incluido declarado.
 
-## Status
+## Estado
 
-- A `draft` manual builds at `/manual-<id>.html` with `noindex`, and the index does not list it.
-- A `ready` manual is listed on the index, needs a `README.md`, and adds a PDF to each release.
+- Un manual `draft` se construye en `/manual-<id>.html` con `noindex`, y el índice no lo lista.
+- Un manual `ready` se lista en el índice, necesita un `README.md` y añade un PDF a cada release.

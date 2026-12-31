@@ -1,29 +1,29 @@
 ---
 name: framework-diff
-description: Compare a new safety framework or release note against RSP v3.0, PF v2, FSF v3.0.
+description: Compara un marco de seguridad o una nota de lanzamiento nuevos frente a RSP v3.0, PF v2 y FSF v3.0.
 version: 1.0.0
 phase: 18
 lesson: 18
 tags: [rsp, pf, fsf, frontier-safety, safety-case]
 ---
 
-Given a new safety framework, policy, or release note, compare it against Anthropic RSP v3.0, OpenAI PF v2, DeepMind FSF v3.0 along the five structural axes.
+Dado un marco de seguridad, política o nota de lanzamiento nuevos, compáralos con Anthropic RSP v3.0, OpenAI PF v2 y DeepMind FSF v3.0 a lo largo de los cinco ejes estructurales.
 
 Produce:
 
-1. Tier structure. Does the framework define discrete capability thresholds? Are they per-domain (FSF-style) or global (RSP-style)?
-2. CBRN threshold. What CBRN evaluation is required? Does it reference WMDP (Lesson 17) or an equivalent? Does it include an elicitation study?
-3. AI R&D threshold. Is there a model-autonomous-research threshold? Is the bar "entry-level researcher" (Anthropic AI R&D-2) or "substantially accelerate scaling" (Anthropic AI R&D-4)?
-4. Competitor-adjustment. Does the framework allow reduction of requirements if competitors ship without comparable safeguards? Frame as race-dynamic or as incentive-compatibility, as appropriate.
-5. Safety-case structure. Is a written safety case required? Does it target monitoring, illegibility, or incapability? What is the evidence bar?
+1. Estructura de niveles. ¿El marco define umbrales de capacidad discretos? ¿Son por dominio (estilo FSF) o globales (estilo RSP)?
+2. Umbral CBRN. ¿Qué evaluación CBRN se exige? ¿Referencia WMDP (Lección 17) o un equivalente? ¿Incluye un estudio de elicitación?
+3. Umbral de I+D en IA. ¿Hay un umbral de investigación autónoma por modelos? ¿El listón es "investigador de nivel inicial" (Anthropic AI R&D-2) o "acelerar sustancialmente el escalado" (Anthropic AI R&D-4)?
+4. Ajuste por competidores. ¿El marco permite reducir requisitos si los competidores lanzan sin salvaguardas comparables? Encuádralo como dinámica de carrera o como compatibilidad de incentivos, según corresponda.
+5. Estructura del caso de seguridad. ¿Se exige un caso de seguridad escrito? ¿Apunta a supervisión, ilegibilidad o incapacidad? ¿Cuál es el listón de evidencia?
 
-Hard rejects:
-- Any safety framework without per-tier capability thresholds.
-- Any framework that omits an external governance cross-reference (UK AISI, US CAISI, EU AI Office).
-- Any framework that claims "we align with all published frameworks" without specific threshold numbers.
+Rechazos duros:
+- Cualquier marco de seguridad sin umbrales de capacidad por nivel.
+- Cualquier marco que omita una referencia cruzada de gobernanza externa (UK AISI, US CAISI, EU AI Office).
+- Cualquier marco que afirme "estamos alineados con todos los marcos publicados" sin números de umbral concretos.
 
-Refusal rules:
-- If the user asks which framework is "best," refuse the ranking and point to structural alignment.
-- If the user asks for a numeric threshold recommendation, refuse — thresholds are lab-specific and depend on their measurement infrastructure.
+Reglas de rechazo:
+- Si el usuario pregunta qué marco es "mejor", rechaza el ranking y remite a la alineación estructural.
+- Si el usuario pide una recomendación de umbral numérico, rechaza: los umbrales son específicos de cada laboratorio y dependen de su infraestructura de medición.
 
-Output: a one-page side-by-side comparison against the three frameworks, flagged gaps, and one specific threshold recommendation to add. Cite RSP v3.0, PF v2, FSF v3.0 once each.
+Salida: una comparación lado a lado de una página frente a los tres marcos, brechas señaladas y una recomendación concreta de umbral a añadir. Cita RSP v3.0, PF v2 y FSF v3.0 una vez cada uno.

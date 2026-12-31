@@ -1,53 +1,53 @@
-# Publish accuracy and latency together
+# Publica exactitud y latencia juntas
 
-Stage 4 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 4 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Quality and latency measure different tradeoffs. Use nearest-rank percentiles so the definition is reproducible on small samples. Report p50 and p95 alongside accuracy, coverage, calibration, and number of measured predictions.
+La calidad y la latencia miden compensaciones distintas. Usa percentiles de rango más cercano para que la definición sea reproducible en muestras pequeñas. Informa p50 y p95 junto a exactitud, cobertura, calibración y número de predicciones medidas.
 
-The included demo uses explicitly synthetic recorded latencies, not timing claims about any local model. Substitute real measurements before making a performance decision.
+La demostración incluida usa latencias grabadas explícitamente sintéticas, no afirmaciones de tiempo sobre ningún modelo local. Sustituye estas por mediciones reales antes de tomar una decisión de rendimiento.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-Latencies[80,100,120,300,900] have nearest-rank p95 at ceil(.95*5)=5, so p95=900. The recording manifest keeps model revision, prompt revision, hardware and confidence method beside this number.
+Las latencias [80,100,120,300,900] tienen p95 de rango más cercano en ceil(.95*5)=5, así que p95=900. El manifiesto de la grabación conserva la revisión del modelo, la revisión del prompt, el hardware y el método de confianza junto a este número.
 
 ```figure
 pj-local-model-eval-harness-4
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `scorecard` against the stated contract.
+Implementa `scorecard` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del starter. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-record.py sends only the prompt to the model endpoint; expected labels remain local. Use a monotonic clock around the actual request and feed the resulting recording to cli.py.
+record.py envía solo el prompt al endpoint del modelo; las etiquetas esperadas permanecen locales. Usa un reloj monótono alrededor de la solicitud real y pasa la grabación resultante a cli.py.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py local-model-eval-harness --init learning-artifacts/local-model-eval-harness`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py local-model-eval-harness --init learning-artifacts/local-model-eval-harness`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py local-model-eval-harness --stage 4 --path learning-artifacts/local-model-eval-harness --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/local-model-eval-harness
 python3 cli.py samples/input.json --output scorecard.json --html reliability.html
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Compare two recordings with different labels. The CLI must reject the comparison even when both datasets have the same number of cases.
+Compara dos grabaciones con etiquetas distintas. La CLI debe rechazar la comparación aunque ambos conjuntos de datos tengan el mismo número de casos.
 
-Reported confidence is model self-report unless your adapter defines another method. ECE varies with bins and sample count. No model is downloaded or started, and the sample is not a hardware benchmark.
+La confianza informada es autoinforme del modelo salvo que tu adaptador defina otro método. El ECE varía con los bins y el conteo de muestras. No se descarga ni se inicia ningún modelo, y la muestra no es un benchmark de hardware.
 
 
-## References
+## Referencias
 
-[Primary technical reference](https://docs.python.org/3/library/statistics.html)
+[Referencia técnica principal](https://docs.python.org/3/library/statistics.html)

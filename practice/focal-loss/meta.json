@@ -1,8 +1,8 @@
 {
   "id": "focal-loss",
-  "title": "Focal loss",
+  "title": "Pérdida focal",
   "kind": "research",
-  "summary": "Focal loss binaria y multiclase con gamma y alpha, desde logits y sin overflow, más el gradiente binario.",
+  "summary": "Calcula la pérdida focal binaria y multiclase con gamma y alpha a partir de logits, sin desbordamientos. Obtén también el gradiente binario.",
   "difficulty": "easy",
   "tags": [
     "loss-functions",

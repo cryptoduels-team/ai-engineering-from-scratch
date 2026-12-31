@@ -35,24 +35,24 @@ Los dos dan el mismo número, porque 1 nat son 1.4427 bits y la base del exponen
 
 ### La estimación
 
-La loss es ln V. El exponente de ln V es V. Unos logits uniformes sobre V tokens dan exactamente esta loss y exactamente esta perplejidad. Otras predicciones por token pueden dar el mismo promedio, así que este número solo no prueba que el modelo no haya aprendido nada. Mira las predicciones por token y la distribución de los datos antes de decidir. La lección da una escala: GPT-2 alcanzó unos 30 en benchmarks comunes, y los modelos modernos están en un dígito en dominios bien representados.
+La pérdida es ln V. El exponente de ln V es V. Unos logits uniformes sobre V tokens dan exactamente esta loss y exactamente esta perplejidad. Otras predicciones por token pueden dar el mismo promedio, así que este número solo no prueba que el modelo no haya aprendido nada. Mira las predicciones por token y la distribución de los datos antes de decidir. La lección da una escala: GPT-2 alcanzó unos 30 en benchmarks comunes, y los modelos modernos están en un dígito en dominios bien representados.
 
 ### Qué comprobar antes de culpar al modelo
 
-- El texto y el tokenizer deben coincidir con el setup de entrenamiento. Un tokenizer diferente cambia el conteo de tokens y el vocabulario, y el número por token no es comparable.
-- Una perplejidad cercana a V en un texto in-domain apunta a un bug: un stream de etiquetas barajado, un mapeo de vocabulario equivocado, o pesos que nunca cargaron.
+- El texto y el tokenizador deben coincidir con el setup de entrenamiento. Un tokenizador diferente cambia el conteo de tokens y el vocabulario, y el número por token no es comparable.
+- Una perplejidad cercana a V en un texto in-domain apunta a un bug: un flujo de etiquetas barajado, un mapeo de vocabulario equivocado, o pesos que nunca cargaron.
 
 ## Seguimientos
 
-- **Nivel 2:** La loss se reporta en bits en vez de nats. ¿Qué cambia? Esperado: eleva 2 a la loss en vez de e; la perplejidad es el mismo número.
+- **Nivel 2:** La pérdida se reporta en bits en vez de nats. ¿Qué cambia? Esperado: eleva 2 a la pérdida en vez de e; la perplejidad es el mismo número.
 - **Nivel 2:** ¿Qué significa en palabras una perplejidad de 50? Esperado: en promedio el modelo está tan incierto como una elección uniforme entre 50 tokens.
 - **Nivel 3:** Dos modelos usan tokenizers diferentes. ¿Puedes comparar sus perplejidades? Esperado: no directamente; el conteo de tokens y el vocabulario difieren, así que los números por token miden cosas distintas.
-- **Nivel 3:** Aparece una perplejidad igual a V en un texto in-domain tras el entrenamiento. ¿Qué sospechas primero? Esperado: un bug del pipeline, como etiquetas que no se alinean con los inputs o pesos que no cargaron, porque el modelo no hace mejor que el azar.
+- **Nivel 3:** Aparece una perplejidad igual a V en un texto in-domain tras el entrenamiento. ¿Qué sospechas primero? Esperado: un bug del pipeline, como etiquetas que no se alinean con las entradas o pesos que no cargaron, porque el modelo no hace mejor que el azar.
 
 ## Respuestas incorrectas
 
 - "Perplejidad igual a V significa que el modelo es perfecto." Un modelo perfecto tiene perplejidad 1. V es lo que logra una adivinanza uniforme.
-- "Divide la loss entre V para obtener la perplejidad." La perplejidad es el exponente de la loss, no una razón.
+- "Divide la loss entre V para obtener la perplejidad." La perplejidad es el exponente de la pérdida, no una razón.
 - "Una perplejidad más baja en cualquier texto significa un mejor modelo." Solo en el mismo texto con el mismo tokenizer. Un texto o vocabulario diferente mueve el número sin ningún cambio en el modelo.
 
 ## Enseñado en

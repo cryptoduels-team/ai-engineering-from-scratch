@@ -6,6 +6,8 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, select = LF.select, clamp = LF.clamp;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   // ── perceptron-boundary: drag the weights, move the decision line ──────────
   function perceptronBoundary(host) {
@@ -48,19 +50,19 @@
         svg.appendChild(svgEl('rect', { x: px(p[0]) - 4, y: py(p[1]) - 4, width: '8', height: '8', fill: ok ? 'var(--ink-mute,#999)' : 'none', stroke: 'var(--ink-mute,#999)', 'stroke-width': '2' }));
       });
       var total = pos.length + neg.length;
-      status.innerHTML = miss + ' <small>of ' + total + ' misclassified</small>';
-      meta.textContent = miss === 0 ? 'all points correct: this line separates the two classes' : 'filled = correct, hollow = wrong side of the line';
-      formula.textContent = 'predict + when  ' + state.w1.toFixed(1) + '·x + ' + state.w2.toFixed(1) + '·y + (' + state.b.toFixed(1) + ') > 0';
+      status.innerHTML = miss + ' <small>de ' + total + ' mal clasificados</small>';
+      meta.textContent = miss === 0 ? 'todos los puntos correctos: esta línea separa las dos clases' : 'relleno = correcto, hueco = lado equivocado de la línea';
+      formula.textContent = 'predice + cuando  ' + state.w1.toFixed(1) + '·x + ' + state.w2.toFixed(1) + '·y + (' + state.b.toFixed(1) + ') > 0';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'w1', 'weight w1', -3, 3, 0.1),
-      slider(state, 'w2', 'weight w2', -3, 3, 0.1),
-      slider(state, 'b', 'bias b', -3, 3, 0.1)
+      slider(state, 'w1', 'peso w1', -3, 3, 0.1),
+      slider(state, 'w2', 'peso w2', -3, 3, 0.1),
+      slider(state, 'b', 'sesgo b', -3, 3, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PERCEPTRON BOUNDARY']), el('span', {}, ['drag the weights'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['FRONTERA DEL PERCEPTRÓN']), el('span', {}, ['arrastra los pesos'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['A perceptron predicts by the sign of w·x + b, so its decision surface is a straight line. Drag the weights and bias to rotate and shift that line until every blue circle sits on the positive side and every grey square on the negative one.'])
+      el('div', { class: 'lf-cap' }, ['Un perceptrón predice por el signo de w·x + b, así que su superficie de decisión es una recta. Arrastra los pesos y el sesgo para rotar y desplazar esa recta hasta que cada círculo azul quede del lado positivo y cada cuadrado gris del negativo.'])
     ]));
     state._render();
   }
@@ -107,18 +109,18 @@
         svg.appendChild(svgEl('circle', { cx: hidX, cy: hidY[j2], r: '15', fill: actFill(hv), stroke: 'var(--ink-soft,#555)', 'stroke-width': '1.2' }));
       });
       svg.appendChild(svgEl('circle', { cx: outX, cy: outY, r: '18', fill: actFill(out), stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
-      num.innerHTML = out.toFixed(3) + ' <small>output</small>';
-      meta.textContent = 'hidden = [' + h.map(function (v) { return v.toFixed(2); }).join(', ') + ']  ·  darker node = stronger activation';
+      num.innerHTML = esNum(out.toFixed(3)) + ' <small>salida</small>';
+      meta.textContent = 'oculta = [' + h.map(function (v) { return esNum(v.toFixed(2)); }).join(', ') + ']  ·  nodo más oscuro = activación más fuerte';
       formula.textContent = 'h = tanh(W₁x + b₁),  y = tanh(w₂·h + b₂)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'x1', 'input x1', -2, 2, 0.05),
-      slider(state, 'x2', 'input x2', -2, 2, 0.05)
+      slider(state, 'x1', 'entrada x1', -2, 2, 0.05),
+      slider(state, 'x2', 'entrada x2', -2, 2, 0.05)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MLP FORWARD PASS']), el('span', {}, ['drag the two inputs'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['PROPAGACIÓN DIRECTA MLP']), el('span', {}, ['arrastra las dos entradas'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Two inputs feed three hidden units through fixed weights, each squashed by tanh, then combine into one output. Blue edges are positive weights, gold are negative; node shading shows how strongly each unit fires for the inputs you set.'])
+      el('div', { class: 'lf-cap' }, ['Dos entradas alimentan tres unidades ocultas mediante pesos fijos, cada una comprimida por tanh, que luego se combinan en una sola salida. Las aristas azules son pesos positivos y las doradas, negativos; el sombreado de los nodos muestra cuán fuerte se activa cada unidad con las entradas que fijaste.'])
     ]));
     state._render();
   }
@@ -157,20 +159,20 @@
         svg.appendChild(svgEl('circle', { cx: px(l), cy: py(l * Math.log(per) / Math.LN10), r: '2.5', fill: 'var(--blueprint,#3553ff)' }));
       }
       mag = Math.pow(per, state.depth);
-      status.innerHTML = mag < 1e-4 ? '≈ ' + mag.toExponential(1) + ' <small>gradient</small>' : mag.toFixed(4) + ' <small>gradient</small>';
-      var verdict = state.act === 'relu' ? 'stable: derivative stays at 1, gradient survives depth'
-        : (mag < 1e-3 ? 'vanished: gradient is too small to train early layers' : 'shrinking with depth');
-      meta.textContent = 'per-layer factor ' + per.toFixed(2) + '  ·  after ' + state.depth + ' layers  ·  ' + verdict;
+      status.innerHTML = mag < 1e-4 ? '≈ ' + mag.toExponential(1) + ' <small>gradiente</small>' : esNum(mag.toFixed(4)) + ' <small>gradiente</small>';
+      var verdict = state.act === 'relu' ? 'estable: la derivada se mantiene en 1, el gradiente sobrevive a la profundidad'
+        : (mag < 1e-3 ? 'desvanecido: el gradiente es demasiado pequeño para entrenar las capas iniciales' : 'se encoge con la profundidad');
+      meta.textContent = 'factor por capa ' + esNum(per.toFixed(2)) + '  ·  tras ' + state.depth + ' capas  ·  ' + verdict;
       formula.textContent = '∂L/∂early ∝ Π σ′(zₗ) ≈ (' + per.toFixed(2) + ')^depth   (log scale)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'act', 'activation', [['sigmoid', 'sigmoid'], ['tanh', 'tanh'], ['relu', 'relu']]),
-      slider(state, 'depth', 'depth (layers)', 2, 20, 1)
+      select(state, 'act', 'activación', [['sigmoid', 'sigmoid'], ['tanh', 'tanh'], ['relu', 'relu']]),
+      slider(state, 'depth', 'profundidad (capas)', 2, 20, 1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['VANISHING GRADIENTS']), el('span', {}, ['pick activation, drag depth'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['GRADIENTES QUE SE DESVANECEN']), el('span', {}, ['elige activación, arrastra la profundidad'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Backprop multiplies one activation derivative per layer. Sigmoid caps that derivative at 0.25 and tanh stays below one, so the product collapses toward zero in deep nets (note the log axis). ReLU keeps a derivative of one for active units, which is why it made deep training practical.'])
+      el('div', { class: 'lf-cap' }, ['La retropropagación multiplica una derivada de activación por capa. La sigmoide limita esa derivada a 0,25 y la tanh se queda por debajo de uno, así que el producto colapsa hacia cero en redes profundas (nota el eje logarítmico). ReLU mantiene una derivada de uno en unidades activas, y por eso hizo práctico el entrenamiento profundo.'])
     ]));
     state._render();
   }
@@ -228,18 +230,18 @@
       svg.appendChild(svgEl('circle', { cx: px(0), cy: py(0), r: '3', fill: 'var(--warn,#b8870f)' }));
       var last = pts[pts.length - 1];
       var dist = Math.sqrt(last[0] * last[0] + last[1] * last[1]);
-      status.innerHTML = '‖θ − θ*‖ = ' + dist.toFixed(3);
-      meta.textContent = 'gold dot is the minimum  ·  ' + (state.opt === 'sgd' ? 'plain SGD zig-zags across the steep ravine wall' : state.opt === 'momentum' ? 'momentum averages out the zig-zag and rolls down the valley' : 'Adam rescales each axis, so the steep and flat directions advance together');
-      formula.textContent = 'f(x,y) = ½(x² + 20y²)   condition number 20  ·  ' + STEPS + ' steps';
+      status.innerHTML = '‖θ − θ*‖ = ' + esNum(dist.toFixed(3));
+      meta.textContent = 'el punto dorado es el mínimo  ·  ' + (state.opt === 'sgd' ? 'el SGD sin momentum zigzaguea por la pared escarpada del barranco' : state.opt === 'momentum' ? 'momentum promedia el zigzag y baja rodando por el valle' : 'Adam reescala cada eje, así que las direcciones escarpada y llana avanzan juntas');
+      formula.textContent = 'f(x,y) = ½(x² + 20y²)   número de condición 20  ·  ' + STEPS + ' pasos';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'opt', 'optimizer', [['SGD', 'sgd'], ['Momentum', 'momentum'], ['Adam', 'adam']]),
-      slider(state, 'lr', 'learning rate', 0.01, 0.18, 0.005)
+      select(state, 'opt', 'optimizador', [['SGD', 'sgd'], ['Momentum', 'momentum'], ['Adam', 'adam']]),
+      slider(state, 'lr', 'tasa de aprendizaje', 0.01, 0.18, 0.005)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['OPTIMIZER TRAJECTORY']), el('span', {}, ['pick optimizer, drag lr'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['TRAYECTORIA DEL OPTIMIZADOR']), el('span', {}, ['elige optimizador, arrastra la tasa'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['The loss is a narrow ravine: gentle along x, twenty times steeper along y. Plain SGD bounces across the steep walls and crawls down the valley. Momentum smooths the bounce; Adam normalizes each direction so both axes converge at a similar rate.'])
+      el('div', { class: 'lf-cap' }, ['La pérdida es un barranco estrecho: suave a lo largo de x, veinte veces más escarpada a lo largo de y. El SGD plano rebota contra las paredes escarpadas y arrastra los pasos por el valle. El momentum suaviza el rebote; Adam normaliza cada dirección para que ambos ejes convergencias a un ritmo similar.'])
     ]));
     state._render();
   }
@@ -279,21 +281,21 @@
       }
       svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
       for (l = 0; l <= L; l++) { var v = Math.pow(g, l); svg.appendChild(svgEl('circle', { cx: px(l), cy: py(Math.log(Math.sqrt(v)) / Math.LN10), r: '2.6', fill: 'var(--blueprint,#3553ff)' })); }
-      status.innerHTML = lastStd < 1e-3 ? '≈ ' + lastStd.toExponential(1) + ' <small>std @ L10</small>' : lastStd.toFixed(lastStd < 10 ? 2 : 0) + ' <small>std @ L10</small>';
-      var verdict = state.scheme === 'naive' ? 'exploding: activations blow up layer by layer'
-        : 'stable: variance held near one across all ten layers';
-      meta.textContent = 'per-layer gain ' + g.toFixed(2) + '  ·  ' + verdict;
-      formula.textContent = state.scheme === 'naive' ? 'Var = 1 (too large)  →  gain = n·Var grows with width'
-        : state.scheme === 'xavier' ? 'Var(w) = 1/n  →  gain ≈ 1' : 'Var(w) = 2/n  →  gain ≈ 1 after ReLU';
+      status.innerHTML = lastStd < 1e-3 ? '≈ ' + lastStd.toExponential(1) + ' <small>desv. @ L10</small>' : esNum(lastStd.toFixed(lastStd < 10 ? 2 : 0)) + ' <small>desv. @ L10</small>';
+      var verdict = state.scheme === 'naive' ? 'explosiva: las activaciones crecen capa a capa'
+        : 'estable: la varianza se mantiene cerca de uno en las diez capas';
+      meta.textContent = 'ganancia por capa ' + esNum(g.toFixed(2)) + '  ·  ' + verdict;
+      formula.textContent = state.scheme === 'naive' ? 'Var = 1 (demasiado grande)  →  la ganancia n·Var crece con el ancho'
+        : state.scheme === 'xavier' ? 'Var(w) = 1/n  →  ganancia ≈ 1' : 'Var(w) = 2/n  →  ganancia ≈ 1 tras ReLU';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      select(state, 'scheme', 'init scheme', [['naive (large)', 'naive'], ['Xavier / Glorot', 'xavier'], ['He / Kaiming', 'he']]),
+      select(state, 'scheme', 'esquema de inicialización', [['ingenuo (grande)', 'naive'], ['Xavier / Glorot', 'xavier'], ['He / Kaiming', 'he']]),
       slider(state, 'fanin', 'fan-in n', 64, 1024, 64)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['WEIGHT INIT VARIANCE']), el('span', {}, ['pick a scheme'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['VARIANZA DE INICIALIZACIÓN DE PESOS']), el('span', {}, ['elige un esquema'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Each layer multiplies the activation variance by a gain of n·Var(w). Naive large weights make that gain grow with width, so activations explode (log axis). Xavier sets Var(w)=1/n and He sets 2/n for ReLU, both holding the gain near one so signal magnitude stays flat across depth.'])
+      el('div', { class: 'lf-cap' }, ['Cada capa multiplica la varianza de la activación por una ganancia de n·Var(w). Los pesos ingenuos grandes hacen que esa ganancia crezca con el ancho, así que las activaciones explotan (eje logarítmico). Xavier fija Var(w)=1/n y He fija 2/n para ReLU; ambos mantienen la ganancia cerca de uno, de modo que la magnitud de la señal se mantiene plana a lo largo de la profundidad.'])
     ]));
     state._render();
   }
@@ -324,15 +326,15 @@
         svg.appendChild(svgEl('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: r.toFixed(1), fill: off ? 'var(--rule-soft,#ddd)' : 'var(--blueprint,#3553ff)', stroke: off ? 'var(--rule-soft,#ccc)' : 'var(--blueprint,#3553ff)', 'stroke-width': '1', opacity: off ? '0.45' : '1' }));
       }
       var scale = 1 / (1 - Math.min(0.95, state.p));
-      status.innerHTML = dropped + ' <small>of ' + N + ' dropped</small>';
-      meta.textContent = 'kept units scaled by 1/(1−p) = ' + scale.toFixed(2) + ' so the expected sum is unchanged';
-      formula.textContent = 'drop each unit with prob p = ' + state.p.toFixed(2) + ',  then divide survivors by (1 − p)';
+      status.innerHTML = dropped + ' <small>de ' + N + ' desactivadas</small>';
+      meta.textContent = 'las unidades conservadas se escalan por 1/(1−p) = ' + esNum(scale.toFixed(2)) + ' para que la suma esperada no cambie';
+      formula.textContent = 'desactiva cada unidad con probabilidad p = ' + esNum(state.p.toFixed(2)) + ',  luego divide las supervivientes entre (1 − p)';
     };
-    var grid = el('div', {}, [slider(state, 'p', 'dropout rate p', 0, 0.9, 0.05)]);
+    var grid = el('div', {}, [slider(state, 'p', 'tasa de dropout p', 0, 0.9, 0.05)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['DROPOUT MASK']), el('span', {}, ['drag the rate'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['MÁSCARA DE DROPOUT']), el('span', {}, ['arrastra la tasa'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Dropout zeroes a fraction p of units each step so the network cannot lean on any single one. Because only the survivors pass signal, they are scaled up by 1/(1−p) to keep the expected activation the same, and at test time the full layer runs with no scaling.'])
+      el('div', { class: 'lf-cap' }, ['Dropout desactiva una fracción p de unidades en cada paso para que la red no pueda apoyarse en ninguna en particular. Como solo las supervivientes pasan señal, se escalan por 1/(1−p) para mantener la activación esperada igual, y en prueba la capa completa corre sin escala.'])
     ]));
     state._render();
   }
@@ -360,18 +362,18 @@
       // after BN: zero mean, unit variance
       for (i = 0; i <= 140; i++) { var x2 = -RNG + 2 * RNG * i / 140; d2 += (i ? 'L' : 'M') + px(x2).toFixed(1) + ' ' + py(gauss(x2, 0, 1), 1).toFixed(1) + ' '; }
       svg.appendChild(svgEl('path', { d: d2, fill: 'none', stroke: 'var(--blueprint,#3553ff)', 'stroke-width': '2' }));
-      status.innerHTML = 'μ ' + muIn.toFixed(2) + ' → 0 <small>· σ ' + sdIn.toFixed(2) + ' → 1</small>';
-      meta.textContent = 'grey is the raw pre-activation, blue is after batch norm  ·  recentred and rescaled every batch';
-      formula.textContent = 'x̂ = (x − μ_B) / √(σ²_B + ε),  then  y = γ·x̂ + β';
+      status.innerHTML = 'μ ' + esNum(muIn.toFixed(2)) + ' → 0 <small>· σ ' + esNum(sdIn.toFixed(2)) + ' → 1</small>';
+      meta.textContent = 'gris es la preactivación cruda, azul es tras la normalización por lotes  ·  recentrada y reescalada en cada lote';
+      formula.textContent = 'x̂ = (x − μ_B) / √(σ²_B + ε),  luego  y = γ·x̂ + β';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'shift', 'input mean shift', -3, 3, 0.1),
-      slider(state, 'scaleIn', 'input spread σ', 0.3, 3, 0.1)
+      slider(state, 'shift', 'desplazamiento de la media de entrada', -3, 3, 0.1),
+      slider(state, 'scaleIn', 'dispersión de entrada σ', 0.3, 3, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BATCH NORM']), el('span', {}, ['drag the input shift'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['NORMALIZACIÓN POR LOTES']), el('span', {}, ['arrastra el desplazamiento de entrada'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Whatever mean and spread the layer below sends up (grey), batch norm subtracts the batch mean and divides by the batch standard deviation, snapping the distribution to zero mean and unit variance (blue). Learnable γ and β then let the network re-stretch it if a different scale is useful.'])
+      el('div', { class: 'lf-cap' }, ['Sea cual sea la media y la dispersión que envía la capa inferior (gris), la normalización por lotes resta la media del lote y divide por su desviación estándar, clavando la distribución en media cero y varianza unitaria (azul). Las γ y β aprendibles permiten a la red reestirarla si otra escala resulta útil.'])
     ]));
     state._render();
   }
@@ -401,15 +403,15 @@
       svg.appendChild(svgEl('circle', { cx: px(state.cap), cy: py(val(state.cap)), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       svg.appendChild(svgEl('circle', { cx: px(state.cap), cy: py(train(state.cap)), r: '4', fill: 'var(--ink-mute,#999)' }));
       var gap = val(state.cap) - train(state.cap);
-      status.innerHTML = 'gap ' + gap.toFixed(2) + ' <small>· ' + (state.cap < best ? 'underfit' : state.cap > best ? 'overfit' : 'best') + '</small>';
-      meta.textContent = 'train ' + train(state.cap).toFixed(2) + '  ·  val ' + val(state.cap).toFixed(2) + '  ·  early stop at capacity ' + best + ' (gold line)';
-      formula.textContent = 'train loss falls with capacity; val loss is U-shaped; stop where val bottoms out';
+      status.innerHTML = 'brecha ' + esNum(gap.toFixed(2)) + ' <small>· ' + (state.cap < best ? 'subajuste' : state.cap > best ? 'sobreajuste' : 'óptimo') + '</small>';
+      meta.textContent = 'entrenamiento ' + esNum(train(state.cap).toFixed(2)) + '  ·  validación ' + esNum(val(state.cap).toFixed(2)) + '  ·  parada temprana en capacidad ' + best + ' (línea dorada)';
+      formula.textContent = 'la pérdida de entrenamiento baja con la capacidad; la de validación es en U; detente donde la validación toca fondo';
     };
-    var grid = el('div', {}, [slider(state, 'cap', 'model capacity / epochs', 1, CMAX, 1)]);
+    var grid = el('div', {}, [slider(state, 'cap', 'capacidad del modelo / épocas', 1, CMAX, 1)]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LEARNING CURVES']), el('span', {}, ['drag capacity'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['CURVAS DE APRENDIZAJE']), el('span', {}, ['arrastra la capacidad'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['Grey is training loss, blue is validation loss. More capacity always lowers training loss, but validation loss bottoms out and then climbs as the model starts memorizing noise. The widening gap is the overfit signal; the gold line marks where early stopping would freeze the model.'])
+      el('div', { class: 'lf-cap' }, ['Gris es la pérdida de entrenamiento, azul la de validación. Más capacidad siempre baja la pérdida de entrenamiento, pero la de validación toca fondo y luego sube cuando el modelo empieza a memorizar ruido. La brecha que se abre es la señal de sobreajuste; la línea dorada marca donde la parada temprana congelaría el modelo.'])
     ]));
     state._render();
   }
@@ -441,21 +443,21 @@
       // current point
       svg.appendChild(svgEl('circle', { cx: px(raw), cy: py(clipped), r: '5', fill: 'var(--blueprint,#3553ff)' }));
       var scale = raw > t ? t / raw : 1;
-      status.innerHTML = clipped.toFixed(2) + ' <small>clipped norm</small>';
+      status.innerHTML = esNum(clipped.toFixed(2)) + ' <small>norma recortada</small>';
       bar.style.width = Math.min(100, clipped / GMAX * 100) + '%';
       barWrap.classList.toggle('over', raw > t);
-      meta.textContent = raw > t ? 'exploding: raw norm ' + raw.toFixed(2) + ' scaled by ' + scale.toFixed(2) + ' down to the cap'
-        : 'within budget: gradient passes through unchanged';
-      formula.textContent = 'if ‖g‖ > τ:  g ← g · τ / ‖g‖   →   clipped = min(‖g‖, τ) = min(' + raw.toFixed(1) + ', ' + t.toFixed(1) + ')';
+      meta.textContent = raw > t ? 'explosiva: norma cruda ' + esNum(raw.toFixed(2)) + ' escalada por ' + esNum(scale.toFixed(2)) + ' hasta el tope'
+        : 'dentro del presupuesto: el gradiente pasa sin cambios';
+      formula.textContent = 'si ‖g‖ > τ:  g ← g · τ / ‖g‖   →   recortado = min(‖g‖, τ) = min(' + raw.toFixed(1) + ', ' + t.toFixed(1) + ')';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'thresh', 'clip threshold τ', 0.2, 6, 0.1),
-      slider(state, 'norm', 'raw gradient norm', 0.2, 8, 0.1)
+      slider(state, 'thresh', 'umbral de recorte τ', 0.2, 6, 0.1),
+      slider(state, 'norm', 'norma cruda del gradiente', 0.2, 8, 0.1)
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['GRADIENT CLIPPING']), el('span', {}, ['drag threshold and norm'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['RECORTADO DE GRADIENTES']), el('span', {}, ['arrastra umbral y norma'])]),
       el('div', { class: 'lf-body' }, [grid, el('div', { class: 'lf-out' }, [svg, el('div', { style: 'margin-top:10px' }, [status]), barWrap, meta, formula])]),
-      el('div', { class: 'lf-cap' }, ['When a gradient norm spikes, a single step can throw the weights off a cliff. Clipping rescales any gradient whose norm exceeds the threshold τ back down to τ, keeping direction but capping magnitude. Below τ the gradient is untouched; above it the update is tamed to min(‖g‖, τ).'])
+      el('div', { class: 'lf-cap' }, ['Cuando la norma de un gradiente se dispara, un solo paso puede tirar los pesos por un barranco. El recorte reescala todo gradiente cuya norma supera el umbral τ de vuelta a τ, conservando la dirección pero limitando la magnitud. Por debajo de τ el gradiente queda intacto; por encima, el paso se doma a min(‖g‖, τ).'])
     ]));
     state._render();
   }

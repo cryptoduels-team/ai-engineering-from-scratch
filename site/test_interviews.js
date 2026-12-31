@@ -109,6 +109,24 @@ test('the search index gets every item with the prompt only, never an answer', (
   }
 });
 
+test('the exported search index reads the same Spanish titles as the visible pages', () => {
+  const records = interviews.interviewSearchRecords();
+  assert.equal(records.length, built.items.length);
+  const byUrl = new Map(records.map(record => [record.url, record]));
+  for (const item of built.items) {
+    const href = itemHref(item);
+    const record = byUrl.get(href);
+    assert.ok(record, item.id);
+    assert.equal(record.url, href);
+    assert.equal(record.language, 'es');
+    assert.equal(record.meta.title, item.data.title, `${href}: the search record lost the Spanish title`);
+    assert.ok(record.content.length > 40, `${href}: the search record has no prompt`);
+    const html = built.files.get(`${item.card}/${item.id}.html`);
+    assert.ok(html.includes(item.data.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')), `${href}: the visible page title disagrees with the item title`);
+    assert.deepEqual(record.filters.topic, [built.cardMap.get(item.card).title]);
+  }
+});
+
 test('two builds give the same bytes', () => {
   const again = interviews.buildInterviews();
   assert.deepEqual(Array.from(again.files.keys()), Array.from(built.files.keys()));
@@ -150,7 +168,7 @@ test('every page is in the sitemap, and llms.txt lists every item', () => {
     fs.rmSync(temp, { recursive: true, force: true });
   }
   const llms = hubLlms({ phaseModels: [], termPages: [], interviews: built });
-  assert.match(llms, /## Interview questions and scenarios/);
+  assert.match(llms, /## Preguntas de entrevista y escenarios/);
   for (const item of built.items) assert.ok(llms.includes(`${ORIGIN}${itemHref(item)}`), item.id);
 });
 
@@ -167,11 +185,11 @@ test('the API file lists cards and items without the answers', () => {
 });
 
 test('answer engines get Markdown pages with the full answers', () => {
-  assert.ok(built.markdown.get('index.md').startsWith('# Interview questions and scenarios'));
+  assert.ok(built.markdown.get('index.md').startsWith('# Preguntas de entrevista y escenarios para ingeniería de IA'));
   for (const item of built.items) {
     const md = built.markdown.get(`${item.card}/${item.id}.md`);
-    assert.ok(md.startsWith(`# ${item.data.title}\n\nCanonical page: ${ORIGIN}${itemHref(item)}`), item.id);
-    assert.ok(md.includes(item.kind === 'scenario' ? '## Resolution' : '## Short answer'));
+    assert.ok(md.startsWith(`# ${item.data.title}\n\nPágina canónica: ${ORIGIN}${itemHref(item)}`), item.id);
+    assert.ok(md.includes(item.kind === 'scenario' ? '## Resolución' : '## Respuesta corta'));
   }
   for (const [source, destination] of [['/interviews/:card([a-z0-9-]+)/:page([a-z0-9-]+)', '/agent-pages/interviews/:card/:page.md'], ['/interviews/:card([a-z0-9-]+)', '/agent-pages/interviews/:card.md']]) {
     const markdownRule = config.rewrites.find(rule => rule.source === source && rule.has);

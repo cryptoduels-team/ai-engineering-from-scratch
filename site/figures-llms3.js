@@ -51,7 +51,7 @@
       var phase = (e * 0.22).toFixed(2);
       lit.appendChild(anim('opacity', '0;0.7;0;0', '4.4s', { keyTimes: '0;' + phase + ';' + (Number(phase) + 0.2).toFixed(2) + ';1' }));
       svg.appendChild(lit);
-      svg.appendChild(svgEl('text', { x: ex0 + 10, y: ey + 22, 'font-family': 'var(--font-mono,monospace)', 'font-size': 11, fill: INK }, [document.createTextNode('expert ' + (e + 1))]));
+      svg.appendChild(svgEl('text', { x: ex0 + 10, y: ey + 22, 'font-family': 'var(--font-mono,monospace)', 'font-size': 11, fill: INK }, [document.createTextNode('experto ' + (e + 1))]));
     }
     // tokens on the left, each shooting a routing beam to its 2 experts
     var pick = [[0, 2], [1, 3], [0, 3], [1, 2]];
@@ -69,9 +69,9 @@
         svg.appendChild(beam);
       });
     });
-    svg.appendChild(svgEl('text', { x: W / 2, y: 224, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': 10, fill: MUTE }, [document.createTextNode('each token activates top-k of E experts — the rest stay idle')]));
-    card(host, 'MIXTURE OF EXPERTS', 'route each token to a few experts',
-      svg, 'A dense block runs one FFN for every token. An MoE block swaps in many expert FFNs and a router that sends each token to only the top-k of them. Total parameters scale with the number of experts, but compute per token scales only with k — so the model gets bigger without getting slower.');
+    svg.appendChild(svgEl('text', { x: W / 2, y: 224, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': 10, fill: MUTE }, [document.createTextNode('cada token activa top-k de E expertos; el resto permanece inactivo')]));
+    card(host, 'MIXTURE DE EXPERTS', 'envía cada token a unos pocos expertos',
+      svg, 'Un bloque denso ejecuta una FFN por cada token. Un bloque MoE intercambia eso por muchas FFN expertas y un router que envía cada token solo a las top-k de ellas. Los parámetros totales escalan con el número de expertos, pero el cómputo por token escala solo con k; así el modelo se hace más grande sin volverse más lento.');
   }
 
   // ── encoder-decoder: source encodes once, decoder cross-attends step by step ─
@@ -111,8 +111,8 @@
     });
     svg.appendChild(svgEl('text', { x: encX + 45, y: 218, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)',
       'font-size': 11, fill: MUTE }, [document.createTextNode('the cat sleeps')]));
-    card(host, 'ENCODER – DECODER', 'cross-attention lights up',
-      svg, 'The encoder reads the whole source once and freezes a dense representation. The decoder then generates the output token by token, cross-attending into that representation at every layer. Translation, summarization, and transcription are all this same input-to-output shape.');
+    card(host, 'ENCODER / DECODER', 'se ilumina la atención cruzada',
+      svg, 'El encoder lee la fuente completa una vez y congela una representación densa. El decoder luego genera la salida token por token, con atención cruzada hacia esa representación en cada capa. Traducción, resumen y transcripción son la misma forma de entrada a salida.');
   }
 
   // ── rnn-vs-parallel: serial hidden state crawling vs all-at-once attention ──
@@ -127,8 +127,8 @@
         svg.appendChild(svgEl('rect', { x: x, y: y, width: bw, height: 28, rx: 3, fill: SOFT, stroke: MUTE, 'stroke-width': 1 }));
       }
     }
-    row(50, 'RNN — serial', MUTE);
-    row(160, 'TRANSFORMER — parallel', BP);
+    row(50, 'RNN · serial', MUTE);
+    row(160, 'TRANSFORMER · paralelo', BP);
     // RNN: a hidden state token walks left to right, slowly
     var hs = svgEl('circle', { cx: x0 + bw / 2, cy: 64, r: 9, fill: WARN });
     var path = 'M ' + (x0 + bw / 2) + ' 64 L ' + (x0 + (n - 1) * (bw + gap) + bw / 2) + ' 64';
@@ -154,9 +154,9 @@
       }
     }
     svg.appendChild(svgEl('text', { x: W / 2, y: 214, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)',
-      'font-size': 11, fill: MUTE }, [document.createTextNode('serial: t+1 waits for t   vs   parallel: one matmul')]));
-    card(host, 'WHY TRANSFORMERS', 'serial state vs parallel attention',
-      svg, 'An RNN drags a single hidden state across the sequence one step at a time, so a 1,000-token input is 1,000 serial steps. A transformer lets every position attend to every other in one parallel matrix multiply. That single bet — drop recurrence — is what let the curves keep scaling after 2017.');
+      'font-size': 11, fill: MUTE }, [document.createTextNode('serial: t+1 espera a t   vs   paralelo: un matmul')]));
+    card(host, 'POR QUÉ TRANSFORMERS', 'estado serial vs atención paralela',
+      svg, 'Una RNN arrastra un único estado oculto a través de la secuencia paso a paso, así que una entrada de 1.000 tokens son 1.000 pasos seriales. Un transformer deja que cada posición atienda a todas las demás en una sola multiplicación de matrices en paralelo. Esa única apuesta, eliminar la recurrencia, es lo que permitió que las curvas siguieran escalando después de 2017.');
   }
 
   // ── draft-verify-tokens: cheap drafter proposes, verifier accepts or rejects ─
@@ -164,8 +164,8 @@
     var W = 520, H = 220;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var n = 5, bw = 64, gap = 12, x0 = 60, dy = 50, vy = 140;
-    svg.appendChild(svgEl('text', { x: 8, y: dy + 17, 'font-family': 'var(--font-mono,monospace)', 'font-size': 9, fill: MUTE }, [document.createTextNode('DRAFT')]));
-    svg.appendChild(svgEl('text', { x: 8, y: vy + 17, 'font-family': 'var(--font-mono,monospace)', 'font-size': 9, fill: BP }, [document.createTextNode('VERIFY')]));
+    svg.appendChild(svgEl('text', { x: 8, y: dy + 17, 'font-family': 'var(--font-mono,monospace)', 'font-size': 9, fill: MUTE }, [document.createTextNode('BORRADOR')]));
+    svg.appendChild(svgEl('text', { x: 8, y: vy + 17, 'font-family': 'var(--font-mono,monospace)', 'font-size': 9, fill: BP }, [document.createTextNode('VERIFICAR')]));
     var accepted = [1, 1, 1, 0, 0]; // last two rejected
     for (var i = 0; i < n; i++) {
       var x = x0 + i * (bw + gap);
@@ -183,7 +183,7 @@
       vfill.appendChild(anim('opacity', '0;0;' + (ok ? '0.8' : '0.25') + ';' + (ok ? '0.8' : '0.25'), '5s', { keyTimes: '0;0.62;0.7;1' }));
       svg.appendChild(vfill);
       svg.appendChild(svgEl('text', { x: x + bw / 2, y: vy + 47, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)',
-        'font-size': 10, fill: ok ? BP : WARN }, [document.createTextNode(ok ? 'accept' : 'reject')]));
+        'font-size': 10, fill: ok ? BP : WARN }, [document.createTextNode(ok ? 'aceptar' : 'rechazar')]));
     }
     // a single verifier sweep bar moving across to show "one forward pass"
     var sweep = svgEl('rect', { x: x0 - 6, y: vy - 6, width: 6, height: 42, fill: BP, opacity: 0.6 });
@@ -191,8 +191,8 @@
       values: '0 0;' + ((n - 1) * (bw + gap) + bw) + ' 0', dur: '5s', repeatCount: 'indefinite', keyTimes: '0;1' }));
     sweep.appendChild(anim('opacity', '0;0.6;0.6;0;0', '5s', { keyTimes: '0;0.5;0.6;0.65;1' }));
     svg.appendChild(sweep);
-    card(host, 'SPECULATIVE DECODING', 'draft → verify → keep the prefix',
-      svg, 'A cheap drafter proposes several tokens in quick small passes. The big model then verifies all of them in a single forward pass, accepting the longest prefix that matches its own distribution and rejecting the rest. When the draft is good you get many tokens for the price of one big step — with no change to the output distribution.');
+    card(host, 'DECODIFICACIÓN ESPECULATIVA', 'borrador → verificar → conservar el prefijo',
+      svg, 'Un borrador barato propone varios tokens en pasadas pequeñas y rápidas. El modelo grande luego verifica todos en una sola pasada hacia adelante, aceptando el prefijo más largo que coincide con su propia distribución y rechazando el resto. Cuando el borrador es bueno obtienes muchos tokens al precio de un paso grande, sin cambio en la distribución de salida.');
   }
 
   // ── multi-token-predict: one hidden state supervised on several future tokens ─
@@ -226,9 +226,9 @@
       svg.appendChild(tok);
     });
     svg.appendChild(svgEl('text', { x: hx + hw / 2, y: hy + hh + 22, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)',
-      'font-size': 10, fill: MUTE }, [document.createTextNode('one hidden state')]));
-    card(host, 'MULTI-TOKEN PREDICTION', 'one state, several futures',
-      svg, 'Standard training supervises each hidden state to predict exactly one next token — a weak signal. MTP adds depth heads that each predict a token further ahead, chained so the causal order survives. The richer signal sharpens the backbone, and the trained heads double as a speculative drafter at inference.');
+      'font-size': 10, fill: MUTE }, [document.createTextNode('un estado oculto')]));
+    card(host, 'PREDICCIÓN MULTI-TOKEN', 'un estado, varios futuros',
+      svg, 'El entrenamiento estándar supervisa cada estado oculto para predecir exactamente un siguiente token; una señal débil. MTP añade cabezas de profundidad que predicen un token más adelante cada una, encadenadas para que sobreviva el orden causal. La señal más rica afina el backbone, y las cabezas entrenadas también sirven de borrador especulativo en inferencia.');
   }
 
   // ── self-critique-loop: a draft answer cycles through critique then revision ─
@@ -237,9 +237,9 @@
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var cx = 260, cy = 120, r = 78;
     var stages = [
-      { a: -90, t: 'draft' },
-      { a: 30, t: 'critique' },
-      { a: 150, t: 'revise' }
+      { a: -90, t: 'borrador' },
+      { a: 30, t: 'crítica' },
+      { a: 150, t: 'revisar' }
     ];
     // the cycle ring
     svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: SOFT, 'stroke-width': 2 }));
@@ -261,7 +261,7 @@
     });
     // the written constitution feeding the critique node
     svg.appendChild(svgEl('rect', { x: 30, y: 80, width: 96, height: 70, rx: 4, fill: 'none', stroke: MUTE, 'stroke-width': 1 }));
-    svg.appendChild(svgEl('text', { x: 78, y: 72, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': 10, fill: MUTE }, [document.createTextNode('constitution')]));
+    svg.appendChild(svgEl('text', { x: 78, y: 72, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': 10, fill: MUTE }, [document.createTextNode('constitución')]));
     [0, 1, 2].forEach(function (k) {
       svg.appendChild(svgEl('line', { x1: 42, y1: 100 + k * 16, x2: 114, y2: 100 + k * 16, stroke: MUTE, 'stroke-width': 1, opacity: 0.6 }));
     });
@@ -270,8 +270,8 @@
     feed.appendChild(anim('stroke-dashoffset', '16;0', '1s'));
     feed.appendChild(anim('opacity', '0.2;0.8;0.2', '6s', { begin: '2s' }));
     svg.appendChild(feed);
-    card(host, 'CONSTITUTIONAL AI', 'critique and revise, no human',
-      svg, 'Instead of paying humans for preference labels, the model grades itself. It drafts an answer, critiques that draft against a written constitution of principles, and revises. The revised pairs become the training signal, so most of the alignment work loops through the model itself.');
+    card(host, 'IA CONSTITUCIONAL', 'criticar y revisar, sin humano',
+      svg, 'En lugar de pagar a humanos por etiquetas de preferencia, el modelo se califica a sí mismo. Redacta una respuesta, critica ese borrador contra una constitución escrita de principios, y lo revisa. Los pares revisados se vuelven la señal de entrenamiento, así que la mayor parte del trabajo de alineación da vueltas por el modelo mismo.');
   }
 
   // ── loss-masking: assistant tokens contribute loss, prompt tokens are masked ─
@@ -302,10 +302,10 @@
       }
       svg.appendChild(bar);
     });
-    svg.appendChild(svgEl('text', { x: 14, y: 30, 'font-family': 'var(--font-mono,monospace)', 'font-size': 10, fill: BP }, [document.createTextNode('loss ↑ only on assistant tokens')]));
-    svg.appendChild(svgEl('text', { x: 14, y: ty + 56, 'font-family': 'var(--font-mono,monospace)', 'font-size': 10, fill: MUTE }, [document.createTextNode('prompt tokens masked — gradient = 0')]));
-    card(host, 'SFT LOSS MASKING', 'learn the reply, not the prompt',
-      svg, 'A chat example contains system, user, and assistant turns, but the model should only be trained to produce the assistant turn. Loss masking zeroes the gradient on every prompt token so the model learns to answer rather than to memorize and replay the question.');
+    svg.appendChild(svgEl('text', { x: 14, y: 30, 'font-family': 'var(--font-mono,monospace)', 'font-size': 10, fill: BP }, [document.createTextNode('pérdida ↑ solo en tokens del asistente')]));
+    svg.appendChild(svgEl('text', { x: 14, y: ty + 56, 'font-family': 'var(--font-mono,monospace)', 'font-size': 10, fill: MUTE }, [document.createTextNode('tokens del prompt enmascarados; gradiente = 0')]));
+    card(host, 'MÁSCARA DE PÉRDIDA SFT', 'aprende la respuesta, no el prompt',
+      svg, 'Un ejemplo de chat contiene turnos de system, user y assistant, pero el modelo solo debe entrenarse para producir el turno del assistant. La máscara de pérdida pone el gradiente a cero en cada token del prompt para que el modelo aprenda a responder en lugar de memorizar y repetir la pregunta.');
   }
 
   // ── activation-recompute: store a few checkpoints, recompute the rest ────────
@@ -327,7 +327,7 @@
         f.appendChild(anim('opacity', '1;1;0.12;0.12', '5s', { keyTimes: '0;0.28;0.36;1' }));
       }
       svg.appendChild(f);
-      if (kept) svg.appendChild(svgEl('text', { x: x + bw / 2, y: fy - 6, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': 8, fill: BP }, [document.createTextNode('save')]));
+      if (kept) svg.appendChild(svgEl('text', { x: x + bw / 2, y: fy - 6, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': 8, fill: BP }, [document.createTextNode('guardar')]));
       // backward pass slot
       svg.appendChild(svgEl('rect', { x: x, y: by, width: bw, height: 30, rx: 3, fill: 'none', stroke: SOFT, 'stroke-width': 1 }));
     }
@@ -337,9 +337,9 @@
     rc.appendChild(anim('opacity', '0;0;0.55;0.55;0', '5s', { keyTimes: '0;0.45;0.5;0.95;1' }));
     svg.appendChild(rc);
     svg.appendChild(svgEl('text', { x: W / 2, y: by + 52, 'text-anchor': 'middle', 'font-family': 'var(--font-mono,monospace)',
-      'font-size': 10, fill: MUTE }, [document.createTextNode('recompute dropped activations during backward')]));
-    card(host, 'GRADIENT CHECKPOINTING', 'trade FLOPs for memory',
-      svg, 'Backward needs the forward activations, but keeping them all blows the memory budget. Checkpointing saves only a few layers (solid) and discards the rest. During backward, each dropped segment is recomputed from the nearest checkpoint — a little extra compute buys a large drop in peak memory.');
+      'font-size': 10, fill: MUTE }, [document.createTextNode('recalcula las activaciones descartadas durante el backward')]));
+    card(host, 'CHECKPOINTING DE GRADIENTES', 'intercambia FLOPs por memoria',
+      svg, 'El backward necesita las activaciones de la pasada hacia adelante, pero conservarlas todas excede el presupuesto de memoria. El checkpointing guarda solo unas pocas capas (sólidas) y descarta el resto. Durante el backward, cada segmento descartado se recalcula desde el checkpoint más cercano; un poco de cómputo extra compra una gran caída en la memoria pico.');
   }
 
   LF.register({

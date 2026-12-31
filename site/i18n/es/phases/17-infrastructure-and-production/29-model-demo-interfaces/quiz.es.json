@@ -1,6 +1,6 @@
 {
   "lesson": "29-model-demo-interfaces",
-  "title": "Model Demo Interfaces — From a Function to a Shareable App",
+  "title": "Interfaces de demostración de modelos — De una función a una aplicación compartible",
   "questions": [
     {
       "stage": "pre",
@@ -42,7 +42,7 @@
       "stage": "check",
       "question": "¿Qué escribe la demo en su registro de solicitudes?",
       "options": [
-        "La línea de solicitud completa con su query string y la dirección IP sin procesar del cliente",
+        "La línea de solicitud completa con los parámetros de consulta y la dirección IP sin procesar del cliente",
         "La ruta, el estado, la latencia, la longitud de la entrada y un hash con clave del cliente",
         "El stack trace de cada solicitud fallida, con las rutas de los archivos y los números de línea",
         "El texto de entrada y la respuesta del modelo, para que un revisor pueda reproducir cada solicitud"

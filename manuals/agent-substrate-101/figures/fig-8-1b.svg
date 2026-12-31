@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 356" role="img" aria-labelledby="fig-8-1b-title fig-8-1b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-8-1b-title">Un bucket fuera del cluster, y 20 o 100 ms de round trip añadido</title>
-  <desc id="fig-8-1b-desc">Dos paneles grafican cada uno de los 49 ciclos en un guest. Con el bucket fuera del cluster y sin delay añadido, un resume de 1,000 MiB desde el bucket tomó una mediana de 4.79 s. Con 20 ms de round trip añadido tomó 10.24 s, y el suspend síncrono tomó 8.39 s contra 7.09 s. A 100 ms solo se midieron actores sin data en memoria.</desc>
+  <desc id="fig-8-1b-desc">Dos paneles grafican cada uno de los 49 ciclos en un guest. Con el bucket fuera del cluster y sin retardo añadido, un resume de 1,000 MiB desde el bucket tomó una mediana de 4.79 s. Con 20 ms de round trip añadido tomó 10.24 s, y el suspend síncrono tomó 8.39 s contra 7.09 s. A 100 ms solo se midieron actores sin data en memoria.</desc>
   <circle cx="26" cy="18" r="1.9" fill="var(--m-ink-soft, #4a4a4a)"/>
   <text x="36" y="22" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">un ciclo</text>
   <line x1="120" y1="18" x2="138" y2="18" stroke="var(--m-ink-soft, #4a4a4a)" stroke-width="1.8"/>

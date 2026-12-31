@@ -1,28 +1,28 @@
-# Mission - Scope Contracts and Task Boundaries
+# Misión - Contratos de alcance y límites de tarea
 
-## Goal
-Write a per-task `scope_contract.json` and a glob-aware checker that compares the agent's diff against the contract and flags any forbidden or off-scope writes.
+## Objetivo
+Escribe un `scope_contract.json` por tarea y un verificador que entienda de globs, compare el diff del agente contra el contrato y señale cualquier escritura prohibida o fuera de alcance.
 
-## Inputs
-- A task description with allowed globs, forbidden globs, acceptance commands, rollback paragraph, approvals required
-- Two demo runs: one that stays in scope, one that creeps
+## Entradas
+- Una descripción de tarea con globs permitidos, globs prohibidos, comandos de aceptación, párrafo de reversión y aprobaciones requeridas
+- Dos ejecuciones de demostración: una que se mantiene en alcance y otra que se sale
 
-## Deliverables
-- `scope_contract.json` schema validator (subset of JSON Schema, glob arrays)
-- A diff parser that produces a `RunSummary` from touched files plus commands run
+## Entregables
+- Un validador del esquema de `scope_contract.json` (subconjunto de JSON Schema, arreglos de globs)
+- Un analizador de diffs que produce un `RunSummary` a partir de los archivos tocados y los comandos ejecutados
 - `scope_check(contract, run) -> (violations, in_scope, off_scope)`
-- `scope_report.json` saved next to the script
+- `scope_report.json` guardado junto al script
 
-## Acceptance
-- `python3 code/main.py` exits zero
-- The in-scope run reports zero violations
-- The creeping run reports the exact off-scope files and the reason for each
+## Criterios de aceptación
+- `python3 code/main.py` termina con código cero
+- La ejecución dentro de alcance informa cero infracciones
+- La ejecución desbordada informa los archivos exactos fuera de alcance y el motivo de cada uno
 
-## Out of scope
-- Time budgets, network egress allowlists. The lesson ships file globs; the exercise prompts extend it.
-- Wiring into a runtime interrupt. The lesson exits at the report.
+## Fuera de alcance
+- Presupuestos de tiempo y listas de permitidos de salida de red. La lección entrega globs de archivos; los ejercicios de la lección lo amplían.
+- Conectar con una interrupción del entorno de ejecución. La lección termina en el informe.
 
-## References
-- `docs/en.md` - full lesson
-- `code/main.py` - reference implementation
-- `outputs/skill-scope-contract.md` - extracted skill
+## Referencias
+- `docs/en.md` - lección completa
+- `code/main.py` - implementación de referencia
+- `outputs/skill-scope-contract.md` - skill extraída

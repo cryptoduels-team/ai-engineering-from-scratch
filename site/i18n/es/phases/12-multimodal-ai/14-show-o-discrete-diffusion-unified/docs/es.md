@@ -2,10 +2,10 @@
 
 > Transfusion mezcla representaciones continuas y discretas. Show-o (Xie et al., agosto de 2024) toma el camino contrario: los tokens de texto usan predicción causal del siguiente token, y los tokens de imagen usan difusión discreta enmascarada en el espíritu de MaskGIT. Ambos conviven dentro de un solo transformer con una máscara de atención híbrida. El resultado unifica VQA, texto-a-imagen, inpainting y generación de modalidad mixta sobre un solo backbone, un tokenizador por modalidad y una única formulación de pérdida (la predicción del siguiente token extendida a la predicción enmascarada). Esta lección recorre el diseño de Show-o — por qué la difusión discreta enmascarada es un generador de imágenes paralelo y de pocos pasos — y lo contrasta con Transfusion y Emu3.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, muestreador de difusión discreta enmascarada)
-**Prerequisites:** Fase 12 · 13 (Transfusion)
-**Time:** ~120 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, muestreador de difusión discreta enmascarada)
+**Prerrequisitos:** Fase 12 · 13 (Transfusion)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 

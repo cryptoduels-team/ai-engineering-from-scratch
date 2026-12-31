@@ -39,10 +39,10 @@ Piensa en estos cuatro protocolos como capas, cada una abordando una pregunta di
 
 ```mermaid
 flowchart TD
-  ANP["ANP — How do agents trust strangers?<br/>Decentralized identity (DID), E2EE, meta-protocol"]
-  A2A["A2A — How do agents collaborate on goals?<br/>Agent Cards, task lifecycle, streaming, negotiation"]
-  ACP["ACP — How do agents talk in auditable systems?<br/>Runs, trajectory metadata, session continuity"]
-  MCP["MCP — How does an agent use a tool?<br/>Tool discovery, execution, context sharing"]
+  ANP["ANP: ¿Cómo confían los agentes entre desconocidos?<br/>Identidad descentralizada (DID), E2EE, metaprotocolo"]
+  A2A["A2A: ¿Cómo colaboran los agentes en objetivos?<br/>Agent Cards, ciclo de vida de tareas, streaming, negociación"]
+  ACP["ACP: ¿Cómo hablan los agentes en sistemas auditables?<br/>Runs, metadatos de trayectoria, continuidad de sesión"]
+  MCP["MCP: ¿Cómo usa un agente una herramienta?<br/>Descubrimiento de herramientas, ejecución, compartir contexto"]
 
   style ANP fill:#f3e8ff,stroke:#7c3aed
   style A2A fill:#dbeafe,stroke:#2563eb
@@ -58,13 +58,13 @@ MCP se cubre en profundidad en la Fase 13. Repaso rápido: MCP estandariza cómo
 
 ```mermaid
 sequenceDiagram
-    participant Agent as Agent (client)
-    participant MCP1 as MCP Server<br/>(database, API, files)
+    participant Agent as Agente (cliente)
+    participant MCP1 as Servidor MCP<br/>(base de datos, API, archivos)
 
-    Agent->>MCP1: list tools
-    MCP1-->>Agent: tool definitions
-    Agent->>MCP1: call tool X
-    MCP1-->>Agent: result
+    Agent->>MCP1: listar herramientas
+    MCP1-->>Agent: definiciones de herramientas
+    Agent->>MCP1: llamar a la herramienta X
+    MCP1-->>Agent: resultado
 ```
 
 MCP es comunicación **agente-a-herramienta**. No ayuda a que los agentes hablen entre ellos.
@@ -81,23 +81,23 @@ A2A es el protocolo de **colaboración entre pares de agentes**. Mientras MCP co
 
 ```mermaid
 sequenceDiagram
-    participant Client as Client Agent
-    participant Remote as Remote Agent
+    participant Client as Agente cliente
+    participant Remote as Agente remoto
 
     Client->>Remote: GET /.well-known/agent-card.json
-    Remote-->>Client: Agent Card (skills, modes, security)
+    Remote-->>Client: Agent Card (habilidades, modos, seguridad)
 
     Client->>Remote: POST /message:send (returnImmediately)
-    Remote-->>Client: Task (TASK_STATE_SUBMITTED or TASK_STATE_WORKING)
+    Remote-->>Client: Tarea (TASK_STATE_SUBMITTED o TASK_STATE_WORKING)
 
-    alt Polling
+    alt Sondeo
         Client->>Remote: GET /tasks/{id}
-        Remote-->>Client: Task status + artifacts
+        Remote-->>Client: Estado de la tarea + artefactos
     else Streaming
         Client->>Remote: POST /message:stream
         Remote-->>Client: SSE: statusUpdate
         Remote-->>Client: SSE: artifactUpdate
-        Remote-->>Client: SSE: statusUpdate TASK_STATE_COMPLETED, stream closes
+        Remote-->>Client: SSE: statusUpdate TASK_STATE_COMPLETED, el stream se cierra
     end
 ```
 
@@ -174,12 +174,12 @@ Las tareas son la unidad de trabajo central en A2A. Pasan por estados definidos 
 stateDiagram-v2
     [*] --> SUBMITTED
     SUBMITTED --> WORKING
-    WORKING --> INPUT_REQUIRED: needs more info
-    INPUT_REQUIRED --> WORKING: client sends data
-    WORKING --> COMPLETED: success
+    WORKING --> INPUT_REQUIRED: necesita más información
+    INPUT_REQUIRED --> WORKING: el cliente envía datos
+    WORKING --> COMPLETED: éxito
     WORKING --> FAILED: error
-    WORKING --> CANCELED: client cancels
-    SUBMITTED --> REJECTED: agent declines
+    WORKING --> CANCELED: el cliente cancela
+    SUBMITTED --> REJECTED: el agente la rechaza
 
     COMPLETED --> [*]
     FAILED --> [*]
@@ -187,9 +187,9 @@ stateDiagram-v2
     REJECTED --> [*]
 
     note right of COMPLETED
-        Terminal states are immutable.
-        Follow-ups create new tasks
-        within the same contextId.
+        Los estados terminales son inmutables.
+        Los seguimientos crean tareas nuevas
+        dentro del mismo contextId.
     end note
 ```
 
@@ -294,13 +294,13 @@ ACP es el **protocolo empresarial**. Al contrario de lo que afirman muchos resú
 sequenceDiagram
     participant Client
     participant ACP as ACP Agent
-    participant Audit as Audit Log
+    participant Audit as Registro de auditoría
 
     Client->>ACP: POST /runs (mode: sync)
-    ACP->>ACP: Process request...
-    ACP->>Audit: Log trajectory:<br/>reasoning + tool calls
-    ACP-->>Client: Response + TrajectoryMetadata
-    Note over Audit: Every step recorded:<br/>tool_name, tool_input,<br/>tool_output, reasoning
+    ACP->>ACP: Procesar solicitud...
+    ACP->>Audit: Registrar trayectoria:<br/>razonamiento + llamadas a herramientas
+    ACP-->>Client: Respuesta + TrajectoryMetadata
+    Note over Audit: Cada paso registrado:<br/>tool_name, tool_input,<br/>tool_output, razonamiento
 ```
 
 #### Descubrimiento de agentes en ACP
@@ -309,10 +309,10 @@ ACP define cuatro métodos de descubrimiento:
 
 ```mermaid
 graph LR
-    A[Agent Discovery] --> B["Runtime<br/>GET /agents"]
-    A --> C["Open<br/>.well-known/agent.yml"]
-    A --> D["Registry<br/>Centralized catalog"]
-    A --> E["Embedded<br/>Container labels"]
+    A[Descubrimiento de agentes] --> B["Runtime<br/>GET /agents"]
+    A --> C["Leer<br/>.well-known/agent.yml"]
+    A --> D["Registro<br/>Catálogo centralizado"]
+    A --> E["Embebido<br/>Etiquetas de contenedor"]
 
     style B fill:#dbeafe,stroke:#2563eb
     style C fill:#d1fae5,stroke:#059669
@@ -358,11 +358,11 @@ ACP usa "Runs" en lugar de "Tasks". Un Run es una ejecución de agente con tres 
 stateDiagram-v2
     [*] --> created
     created --> in_progress
-    in_progress --> completed: success
+    in_progress --> completed: éxito
     in_progress --> failed: error
-    in_progress --> awaiting: needs input
-    awaiting --> in_progress: client resumes
-    in_progress --> cancelling: cancel request
+    in_progress --> awaiting: necesita entrada
+    awaiting --> in_progress: el cliente reanuda
+    in_progress --> cancelling: solicitud de cancelación
     cancelling --> cancelled
 
     completed --> [*]
@@ -419,18 +419,18 @@ ANP tiene tres capas:
 
 ```mermaid
 graph TB
-    subgraph Layer3["Layer 3: Application Protocol"]
-        AD[Agent Description Documents]
-        DISC[Discovery endpoints]
+    subgraph Layer3["Capa 3: Protocolo de aplicación"]
+        AD[Documentos de descripción de agente]
+        DISC[Endpoints de descubrimiento]
     end
-    subgraph Layer2["Layer 2: Meta-Protocol"]
-        NEG[AI-powered protocol negotiation]
-        CODE[Dynamic code generation]
+    subgraph Layer2["Capa 2: Metaprotocolo"]
+        NEG[Negociación de protocolo asistida por IA]
+        CODE[Generación dinámica de código]
     end
-    subgraph Layer1["Layer 1: Identity & Secure Communication"]
+    subgraph Layer1["Capa 1: Identidad y comunicación segura"]
         DID["did:wba (W3C DID)"]
         HPKE[HPKE E2EE - RFC 9180]
-        SIG[Signature verification]
+        SIG[Verificación de firma]
     end
 
     Layer3 --> Layer2
@@ -504,16 +504,16 @@ ANP **no** usa una web de confianza ni un grafo de endosos. La confianza es bila
 ```mermaid
 sequenceDiagram
     participant A as Agent A
-    participant Domain as Agent A's Domain
-    participant B as Agent B
+    participant Domain as Dominio del agente A
+    participant B as Agente B
 
-    A->>B: HTTP request + DID + signature
-    B->>Domain: Fetch DID document (HTTPS)
-    Domain-->>B: DID document + public key
-    B->>B: Verify signature with public key
-    B-->>A: Issue access token
-    A->>B: Subsequent requests use token
-    Note over A,B: Trust = TLS domain verification<br/>+ DID signature verification<br/>+ Principle of least trust
+    A->>B: Solicitud HTTP + DID + firma
+    B->>Domain: Obtener documento DID (HTTPS)
+    Domain-->>B: Documento DID + clave pública
+    B->>B: Verificar firma con clave pública
+    B-->>A: Emitir token de acceso
+    A->>B: Las solicitudes siguientes usan el token
+    Note over A,B: Confianza = verificación de dominio TLS<br/>+ verificación de firma DID<br/>+ principio de mínima confianza
 ```
 
 La confianza proviene de tres fuentes:
@@ -543,9 +543,9 @@ sequenceDiagram
     participant B as Agent B
 
     A->>B: protocolNegotiation (candidateProtocols)
-    B->>A: protocolNegotiation (counter-proposal)
+    B->>A: protocolNegotiation (contraoferta)
     A->>B: protocolNegotiation (accepted)
-    Note over A,B: Agents dynamically generate code<br/>to handle the agreed format.<br/>Max 10 rounds, then timeout.
+    Note over A,B: Los agentes generan código dinámicamente<br/>para manejar el formato acordado.<br/>Máximo 10 rondas y luego timeout.
 ```
 
 Los agentes intercambian mensajes (máximo 10 rondas) hasta que acuerdan un formato, y luego generan código dinámicamente para manejarlo. Valores de estado: `negotiating`, `rejected`, `accepted`, `timeout`.
@@ -574,16 +574,16 @@ Estos protocolos no son mutuamente excluyentes. Un sistema empresarial realista 
 
 ```mermaid
 graph TB
-    subgraph org["Your Organization"]
-        RA[Research Agent] <-->|A2A| CA[Coding Agent]
-        RA -->|MCP| SS[Search Server]
-        CA -->|MCP| GS[GitHub Server]
-        AUDIT["All agent responses carry<br/>ACP TrajectoryMetadata"]
+    subgraph org["Tu organización"]
+        RA[Agente de investigación] <-->|A2A| CA[Agente de programación]
+        RA -->|MCP| SS[Servidor de búsqueda]
+        CA -->|MCP| GS[Servidor de GitHub]
+        AUDIT["Todas las respuestas de agentes llevan<br/>TrajectoryMetadata de ACP"]
     end
 
-    subgraph ext["External (DID verified via ANP)"]
-        EA[External Agent]
-        PA[Partner Agent]
+    subgraph ext["Externo (DID verificado vía ANP)"]
+        EA[Agente externo]
+        PA[Agente socio]
     end
 
     RA <-->|ANP + A2A| EA
@@ -1137,13 +1137,13 @@ Conecta los cuatro protocolos en un sistema unificado:
 
 ```mermaid
 graph LR
-    REQ[Incoming Request] --> ANP_V{ANP: Verify DID}
-    ANP_V -->|Valid| A2A_D{A2A: Discover Agent}
-    ANP_V -->|Invalid| REJECT[Reject]
-    A2A_D -->|Found| ACP_A[ACP: Audit Run]
-    A2A_D -->|Not Found| REJECT
-    ACP_A --> A2A_T[A2A: Create Task]
-    A2A_T --> RESULT[Task + Audit Entry]
+    REQ[Solicitud entrante] --> ANP_V{ANP: ¿verificar DID?}
+    ANP_V -->|Válido| A2A_D{A2A: descubrir agente}
+    ANP_V -->|Inválido| REJECT[Rechazar]
+    A2A_D -->|Encontrado| ACP_A[ACP: auditar el Run]
+    A2A_D -->|No encontrado| REJECT
+    ACP_A --> A2A_T[A2A: crear tarea]
+    A2A_T --> RESULT[Tarea + entrada de auditoría]
 
     style ANP_V fill:#d1fae5,stroke:#059669
     style A2A_D fill:#dbeafe,stroke:#2563eb
@@ -1474,17 +1474,17 @@ Los protocolos resuelven el camino feliz. Esto es lo que se rompe en producción
 
 ```mermaid
 graph TD
-    START{Do agents need<br/>to use tools?}
-    START -->|Yes| MCP_R[Use MCP]
-    START -->|No| TALK{Do agents need to<br/>talk to each other?}
-    TALK -->|No| NONE[You don't need<br/>a protocol]
-    TALK -->|Yes| AUDIT{Need audit trails<br/>for compliance?}
-    AUDIT -->|Yes| ACP_R[A2A + ACP<br/>trajectory patterns]
-    AUDIT -->|No| ORG{All agents<br/>within your org?}
-    ORG -->|Yes| A2A_R[A2A<br/>Agent Cards + Tasks]
-    ORG -->|No| INFRA{Shared<br/>infrastructure?}
-    INFRA -->|Yes| BROKER[A2A + message broker]
-    INFRA -->|No| ANP_R[ANP + A2A<br/>DID verification]
+    START{¿Los agentes necesitan<br/>usar herramientas?}
+    START -->|Sí| MCP_R[Usar MCP]
+    START -->|No| TALK{¿Los agentes necesitan<br/>hablar entre ellos?}
+    TALK -->|No| NONE[No necesitas<br/>un protocolo]
+    TALK -->|Sí| AUDIT{¿Rastros de auditoría<br/>para cumplimiento?}
+    AUDIT -->|Sí| ACP_R[A2A + ACP<br/>patrones de trayectoria]
+    AUDIT -->|No| ORG{¿Todos los agentes<br/>en tu organización?}
+    ORG -->|Sí| A2A_R[A2A<br/>Agent Cards + tareas]
+    ORG -->|No| INFRA{¿Infraestructura<br/>compartida?}
+    INFRA -->|Sí| BROKER[A2A + broker de mensajes]
+    INFRA -->|No| ANP_R[ANP + A2A<br/>verificación de DID]
 
     style MCP_R fill:#d1fae5,stroke:#059669
     style A2A_R fill:#dbeafe,stroke:#2563eb

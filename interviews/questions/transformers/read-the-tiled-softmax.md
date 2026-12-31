@@ -16,7 +16,7 @@ related: [transformers/flash-attention-is-exact]
 updated: 2026-11-03
 ---
 
-Lee esta función de la lección. Computa la salida de la atención para una query contra keys y values en bloques de cuatro.
+Lee esta función de la lección. Computa la salida de la atención para una consulta contra claves y valores en bloques de cuatro.
 
 ```python
 def tiled_softmax_dot(q, K, V, tile=4):
@@ -37,52 +37,52 @@ def tiled_softmax_dot(q, K, V, tile=4):
     return [o / s for o in out]
 ```
 
-Explica el rol de `exp_old`, argumenta que el resultado es igual al `softmax(qK^T) V` de una pasada, y señala el input que hace que este código produzca un NaN.
+Explica el rol de `exp_old`, argumenta que el resultado es igual al `softmax(qK^T) V` de una pasada, y señala la entrada que hace que este código produzca un NaN.
 
 ## Respuesta corta
 
-El loop mantiene un máximo corriente `m` y una suma corriente `s` sobre los bloques vistos hasta ahora. Cuando un bloque sube el máximo, `exp_old` es la exponencial del máximo viejo menos el nuevo, y reescala la suma y la salida parcial de modo que cada término anterior queda expresado contra el nuevo máximo; un bloque que no sube el máximo da `exp_old` igual a uno. Al final cada weight es la exponencial de su score menos el máximo global, dividida por la suma global, que es exactamente el softmax estable. El input frágil es un primer bloque cuyos scores son todos menos infinito, como sería un bloque completamente enmascarado: `new_m` se queda en menos infinito, y `exp_new` evalúa menos infinito menos menos infinito, que es NaN.
+El bucle mantiene un máximo corriente `m` y una suma corriente `s` sobre los bloques vistos hasta ahora. Cuando un bloque sube el máximo, `exp_old` es la exponencial del máximo viejo menos el nuevo, y reescala la suma y la salida parcial de modo que cada término anterior queda expresado contra el nuevo máximo; un bloque que no sube el máximo da `exp_old` igual a uno. Al final cada peso es la exponencial de su puntuación menos el máximo global, dividida por la suma global, que es exactamente el softmax estable. La entrada frágil es un primer bloque cuyas puntuaciones son todas menos infinito, como sería un bloque completamente enmascarado: `new_m` se queda en menos infinito, y `exp_new` evalúa menos infinito menos menos infinito, que es NaN.
 
 ## Respuesta completa
 
 ### El invariante
 
-Después de cada bloque, `out` porta la suma sobre todas las keys vistas hasta ahora de `exp(score - m) * v`, y `s` porta la suma de `exp(score - m)`, ambas relativas al `m` corriente. La identidad que hace correcto el rescale es
+Después de cada bloque, `out` porta la suma sobre todas las claves vistas hasta ahora de `exp(score - m) * v`, y `s` porta la suma de `exp(score - m)`, ambas relativas al `m` corriente. La identidad que hace correcto el reescalado es
 
 ```text
 exp(score - m_new) = exp(score - m_old) * exp(m_old - m_new)
 ```
 
-así que multiplicar los acumuladores viejos por `exp(m_old - m_new)` los mueve al nuevo punto de referencia sin volver a tocar ningún score individual. El primer bloque no tiene referencia vieja, que es por lo que `exp_old` es cero cuando `m` aún es menos infinito: los acumuladores vacíos no contribuyen nada.
+así que multiplicar los acumuladores viejos por `exp(m_old - m_new)` los mueve al nuevo punto de referencia sin volver a tocar ninguna puntuación individual. El primer bloque no tiene referencia vieja, que es por lo que `exp_old` es cero cuando `m` aún es menos infinito: los acumuladores vacíos no contribuyen nada.
 
 ### Por qué la división final es exacta
 
-La división por `s` pasa una vez, al final, con el máximo global en cada exponencial. Esa es la definición de un softmax numéricamente estable sobre toda la fila, computada sin sostener nunca la fila completa. El working set es un bloque de keys y values y un vector de salida. El kernel real hace esto por bloque de queries, con bloques de keys y values streameados por la memoria on-chip, y escribe cada tile de salida una vez.
+La división por `s` pasa una vez, al final, con el máximo global en cada exponencial. Esa es la definición de un softmax numéricamente estable sobre toda la fila, computada sin sostener nunca la fila completa. El conjunto de trabajo es un bloque de claves y valores y un vector de salida. El kernel real hace esto por bloque de consultas, con bloques de claves y valores transmitidos por la memoria on-chip, y escribe cada tile de salida una vez.
 
 ### El NaN
 
-Un kernel causal salta los bloques que yacen enteramente arriba de la diagonal; un kernel que aplica la máscara poniendo los scores en menos infinito debe proteger el caso donde todos los scores del bloque son menos infinito. Aquí `max(-inf, -inf, ...)` es menos infinito, y `exp(-inf - (-inf))` es NaN, que envenena luego `s` y `out`. La protección: salta un bloque cuyo máximo es menos infinito, o testa `new_m` antes de computar `exp_new`.
+Un kernel causal salta los bloques que yacen enteramente arriba de la diagonal; un kernel que aplica la máscara poniendo las puntuaciones en menos infinito debe proteger el caso donde todas las puntuaciones del bloque son menos infinito. Aquí `max(-inf, -inf, ...)` es menos infinito, y `exp(-inf - (-inf))` es NaN, que envenena luego `s` y `out`. La protección: salta un bloque cuyo máximo es menos infinito, o comprueba `new_m` antes de computar `exp_new`.
 
-### Qué testa un revisor
+### Qué revisa un revisor
 
-1. Igualdad con el softmax de una pasada sobre inputs aleatorios, dentro de la tolerancia de punto flotante.
-2. Un segundo bloque cuyos scores son todos más bajos que el máximo del primer bloque, para que se ejercite la ruta de rescale con `exp_old` igual a uno.
-3. Un bloque cuyos scores son todos más altos, para que `exp_old` sea menor que uno y los términos anteriores se encojan.
+1. Igualdad con el softmax de una pasada sobre entradas aleatorias, dentro de la tolerancia de punto flotante.
+2. Un segundo bloque cuyas puntuaciones son todas más bajas que el máximo del primer bloque, para que se ejercite la ruta de reescalado con `exp_old` igual a uno.
+3. Un bloque cuyas puntuaciones son todas más altas, para que `exp_old` sea menor que uno y los términos anteriores se encojan.
 4. Un primer bloque completamente enmascarado, que no debe producir NaN.
 
 ## Seguimientos
 
-- **Nivel 3:** ¿Qué cuesta y qué compra un tile más pequeño? Esperado: más pasos de rescale y más overhead de loop contra un working set más pequeño on-chip; el kernel real escoge el tile para caber en la memoria on-chip.
+- **Nivel 3:** ¿Qué cuesta y qué compra un tile más pequeño? Esperado: más pasos de reescalado y más sobrecarga de bucle contra un conjunto de trabajo más pequeño on-chip; el kernel real escoge el tile para caber en la memoria on-chip.
 - **Nivel 3:** ¿Por qué `exp_old` se pone a cero y no a uno en el primer bloque? Esperado: no hay término anterior que cargar; los acumuladores están vacíos, y `exp(-inf - new_m)` sería cero de todos modos para un `new_m` finito.
-- **Nivel 4:** ¿Cómo cambia la máscara causal el loop en un kernel de producción? Esperado: los bloques completamente arriba de la diagonal se saltan en vez de enmascararse, y los bloques parcialmente enmascarados aplican menos infinito por entrada antes de tomar el máximo.
-- **Nivel 4:** ¿De dónde obtiene el backward pass los valores del softmax que necesita? Esperado: los recomputa desde el máximo de fila y la suma de fila almacenados en vez de almacenar la matriz N por N.
+- **Nivel 4:** ¿Cómo cambia la máscara causal el bucle en un kernel de producción? Esperado: los bloques completamente arriba de la diagonal se saltan en vez de enmascararse, y los bloques parcialmente enmascarados aplican menos infinito por entrada antes de tomar el máximo.
+- **Nivel 4:** ¿De dónde obtiene la pasada hacia atrás (backward) los valores del softmax que necesita? Esperado: los recomputa desde el máximo de fila y la suma de fila almacenados en vez de almacenar la matriz de N por N.
 
 ## Respuestas equivocadas
 
-- "`exp_old` es un factor de decaimiento como una learning rate." Es un cambio exacto de punto de referencia; la salida es idéntica a la fórmula de una pasada.
-- "Podrías almacenar los scores y normalizar al final." Eso almacena la fila completa, que es el costo de memoria que el kernel existe para evitar.
+- "`exp_old` es un factor de decaimiento como una tasa de aprendizaje." Es un cambio exacto de punto de referencia; la salida es idéntica a la fórmula de una pasada.
+- "Podrías almacenar las puntuaciones y normalizar al final." Eso almacena la fila completa, que es el costo de memoria que el kernel existe para evitar.
 - "Cada bloque debería normalizarse por su propia suma." Una normalización por bloque rompe el softmax global; solo la división final es correcta.
 
 ## Enseñado en
 
-La [lección de KV cache y Flash Attention](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) da esta función como el paso de construcción del softmax tileado.
+La [lección de caché KV y Flash Attention](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) da esta función como el paso de construcción del softmax teselado.

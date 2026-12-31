@@ -1,68 +1,72 @@
-# Extension Negotiation Guide
+---
+description: Una referencia de una página para el dominio "Use Cases and Ecosystem" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one page reference for the MCPA "Use Cases and Ecosystem" domain, aligned to MCP 2026-07-28.
+# Guía de negociación de extensiones
 
-## Identifier format
+Una referencia de una página para el dominio "Use Cases and Ecosystem" de MCPA, alineada a MCP 2026-07-28.
 
-`{vendor-prefix}/{extension-name}`, with a mandatory prefix (the same rule as `_meta` keys, except the prefix cannot be omitted).
+## Formato del identificador
 
-| Who | Prefix | Example |
-|-----|--------|---------|
-| Official extensions | `io.modelcontextprotocol` | `io.modelcontextprotocol/oauth-client-credentials` |
-| Third party extensions | a reversed domain the author owns | `com.example/my-extension` |
-| Invalid | no prefix at all | `my-extension` (missing the mandatory slash and prefix) |
+`{vendor-prefix}/{extension-name}`, con un prefijo obligatorio (la misma regla que las claves de `_meta`, salvo que aquí el prefijo no se puede omitir).
 
-## Where each side declares support
+| Quién | Prefijo | Ejemplo |
+|----|--------|---------|
+| Extensiones oficiales | `io.modelcontextprotocol` | `io.modelcontextprotocol/oauth-client-credentials` |
+| Extensiones de terceros | un dominio invertido que el autor posee | `com.example/my-extension` |
+| Inválido | sin prefijo alguno | `my-extension` (le falta la barra y el prefijo obligatorios) |
 
-| Side | Location | Shape |
+## Dónde declara cada lado su apoyo
+
+| Lado | Ubicación | Forma |
 |------|----------|-------|
-| Client | `params._meta["io.modelcontextprotocol/clientCapabilities"].extensions`, on every request | map of identifier to settings object |
-| Server | `server/discover` result, `capabilities.extensions` | map of identifier to settings object |
+| Cliente | `params._meta["io.modelcontextprotocol/clientCapabilities"].extensions`, en cada petición | mapa de identificador a objeto de ajustes |
+| Servidor | resultado de `server/discover`, `capabilities.extensions` | mapa de identificador a objeto de ajustes |
 
-An empty settings object, `{}`, means "supported, nothing to configure." Declarations are per request; nothing carries over from an earlier call, because 2026-07-28 has no `initialize` handshake and no session to hold one in.
+Un objeto de ajustes vacío, `{}`, significa "admitido, nada que configurar". Las declaraciones son por petición; nada se arrastra de una llamada anterior, porque 2026-07-28 no tiene handshake `initialize` ni sesión donde guardarlo.
 
-## Negotiation decision table
+## Tabla de decisión de negociación
 
-| Client declares it | Server declares it | Extension is mandatory for this call | Outcome |
+| El cliente la declara | El servidor la declara | La extensión es obligatoria para esta llamada | Desenlace |
 |---|---|---|---|
-| Yes | Yes | No (optional) | Active: the enhanced behavior runs |
-| Yes | Yes | Yes | Active: the enhanced behavior runs |
-| No, or malformed identifier | Yes or No | No (optional) | Falls back to core behavior |
-| No, or malformed identifier | Yes or No | Yes | Rejected: `-32021 MissingRequiredClientCapability`, `data.requiredCapabilities` names it |
-| Yes | No | Either | Not active: the server never implemented it, so it cannot run |
+| Sí | Sí | No (opcional) | Activa: se ejecuta el comportamiento mejorado |
+| Sí | Sí | Sí | Activa: se ejecuta el comportamiento mejorado |
+| No, o identificador mal formado | Sí o No | No (opcional) | Retrocede al comportamiento del núcleo |
+| No, o identificador mal formado | Sí o No | Sí | Rechazada: `-32021 MissingRequiredClientCapability`, `data.requiredCapabilities` la nombra |
+| Sí | No | Cualquiera | No activa: el servidor nunca la implementó, así que no puede ejecutarse |
 
-A malformed identifier, one without its mandatory prefix, never activates even if it happens to appear on both sides. Validating the identifier's shape is part of computing the active set.
+Un identificador mal formado, uno sin su prefijo obligatorio, nunca se activa aunque aparezca en ambos lados. Validar la forma del identificador es parte de calcular el conjunto activo.
 
-## Lifecycle checklist
+## Lista de comprobación del ciclo de vida
 
-1. **Propose**: an Extensions Track SEP in the main `modelcontextprotocol/modelcontextprotocol` repository, using the standard SEP guidelines.
-2. **Implement**: a working reference implementation in an official SDK, required before Core Maintainers will review it at all.
-3. **Review**: Core Maintainers review the SEP and hold final authority over acceptance.
-4. **Publish**: a pull request adds it to an extension repository, a repository under the `modelcontextprotocol` GitHub organization named with an `ext-` prefix, for example `ext-auth` or `ext-apps`.
-5. **Adopt**: other clients, servers, and SDKs may implement it; none are required to.
+1. **Proponer**: un SEP del Extensions Track en el repositorio principal `modelcontextprotocol/modelcontextprotocol`, usando las directrices estándar de SEP.
+2. **Implementar**: una implementación de referencia funcional en un SDK oficial, obligatoria antes de que los Core Maintainers siquiera la revisen.
+3. **Revisar**: los Core Maintainers revisan el SEP y tienen la autoridad final sobre su aceptación.
+4. **Publicar**: un pull request la añade a un repositorio de extensión, un repositorio bajo la organización de GitHub `modelcontextprotocol` con prefijo `ext-`, por ejemplo `ext-auth` o `ext-apps`.
+5. **Adoptar**: otros clientes, servidores y SDK pueden implementarla; ninguno está obligado.
 
-Before a SEP exists at all, a Working Group or Interest Group may incubate an idea in an `experimental-ext-` repository, clearly marked non official; Core Maintainers can archive or remove it at their discretion.
+Antes de que exista un SEP, un Working Group o un Interest Group puede incubar una idea en un repositorio `experimental-ext-`, claramente marcado como no oficial; los Core Maintainers pueden archivarlo o retirarlo a su discreción.
 
-Extensions version independently of the core protocol and of each other. A breaking change (removing or renaming a field, changing a field's type, changing what existing behavior means, or adding a new required field) must ship under a new identifier, typically an added `-v2` suffix, never under the old one.
+Las extensiones se versionan de forma independiente del protocolo del núcleo y entre sí. Un cambio incompatible (quitar o renombrar un campo, cambiar el tipo de un campo, cambiar lo que significa un comportamiento existente o añadir un campo obligatorio nuevo) debe publicarse bajo un identificador nuevo, normalmente con un sufijo `-v2` añadido, nunca bajo el antiguo.
 
-## Official extensions today
+## Extensiones oficiales hoy
 
-| Extension | Identifier | SEP | One line |
+| Extensión | Identificador | SEP | En una línea |
 |-----------|-----------|-----|----------|
-| Tasks | `io.modelcontextprotocol/tasks` | SEP-2663 | Durable job handles for long running work; poll instead of blocking |
-| MCP Apps | `io.modelcontextprotocol/ui` | SEP-1865 | A tool points at a sandboxed, renderable interface instead of only text |
-| Skills over MCP | `io.modelcontextprotocol/skills` | SEP-2640 | Discover and read reusable workflow instructions through the resources primitive |
-| OAuth Client Credentials | published from `ext-auth` | -- | Machine to machine authentication without a browser |
-| Enterprise-Managed Authorization | published from `ext-auth` | -- | Centralized access control for enterprise identity providers |
+| Tasks | `io.modelcontextprotocol/tasks` | SEP-2663 | Handles duraderos de trabajo para trabajo de larga duración; sondea en lugar de bloquear |
+| MCP Apps | `io.modelcontextprotocol/ui` | SEP-1865 | Una herramienta apunta a una interfaz renderizable en sandbox en lugar de solo texto |
+| Skills over MCP | `io.modelcontextprotocol/skills` | SEP-2640 | Descubre y lee instrucciones de flujo reutilizables mediante la primitiva de recursos |
+| OAuth Client Credentials | publicada desde `ext-auth` | -- | Autenticación máquina a máquina sin navegador |
+| Enterprise-Managed Authorization | publicada desde `ext-auth` | -- | Control de acceso centralizado para proveedores de identidad empresariales |
 
-Support for every one of these is opt-in per client. Check the extensions site's client support matrix before a design assumes a specific client already implements one.
+El soporte de todas y cada una es opt-in por cliente. Consulta la matriz de soporte de clientes del sitio de extensiones antes de que un diseño dé por hecho que un cliente concreto ya implementa alguna.
 
-## Remember for the exam
+## Recuerda para el examen
 
-- The prefix in an extension identifier is mandatory, not a convention.
-- Declarations are per request, in `_meta` and in `server/discover`, never a one time handshake.
-- An optional extension falls back to core behavior; a mandatory one that never mutually activates is rejected with `-32021`, not `-32601` or `-32602`.
-- A breaking change to an extension needs a new identifier; a non breaking addition does not.
-- Extensions are disabled by default on both client and server; conformance to the core spec never requires implementing any of them.
+- El prefijo de un identificador de extensión es obligatorio, no una convención.
+- Las declaraciones son por petición, en `_meta` y en `server/discover`, nunca un handshake único.
+- Una extensión opcional retrocede al comportamiento del núcleo; una obligatoria que nunca se activa mutuamente se rechaza con `-32021`, no con `-32601` ni `-32602`.
+- Un cambio incompatible en una extensión necesita un identificador nuevo; una adición no incompatible no.
+- Las extensiones están desactivadas por defecto en cliente y servidor; la conformidad con la especificación del núcleo nunca exige implementar ninguna.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, section 14.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sección 14.

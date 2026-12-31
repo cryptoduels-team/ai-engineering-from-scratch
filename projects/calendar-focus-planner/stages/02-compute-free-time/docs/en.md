@@ -1,71 +1,71 @@
-# Merge overlaps before finding gaps
+# Fusiona solapamientos antes de buscar huecos
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 2 of 4
-**Time:** ~2 hours, after the linked prerequisites
-**Prerequisites:** The previous stage and [development environment](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas, tras los requisitos previos enlazados
+**Requisitos previos:** La etapa anterior y [entorno de desarrollo](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-## What you build
+## Qué construyes
 
-This stage contributes to Calendar Focus Planner: find real free time in a calendar, place prioritized tasks, and explain which tasks do not fit.
+Esta etapa contribuye a Calendar Focus Planner: encontrar tiempo libre real en un calendario, colocar tareas priorizadas y explicar cuáles no caben.
 
-Your public contract is `availableSlots(events, window, bufferMinutes=0)`. The supplied CLI and sample files live in your workspace; implement the domain functions in `main.ts`. Keep their signatures so another application can call the same boundary.
+Tu contrato público es `availableSlots(events, window, bufferMinutes=0)`. La CLI y los archivos de muestra provistos viven en tu espacio de trabajo; implementa las funciones de dominio en `main.ts`. Conserva sus firmas para que otra aplicación pueda llamar a la misma frontera.
 
-## Work through the mechanism
+## Recorre el mecanismo
 
-Two overlapping meetings do not consume the sum of their durations. Expand each event by the chosen buffer, clip it to the work window, sort by start and merge overlapping or adjacent intervals. The complement of that union gives the actual free gaps.
+Dos reuniones solapadas no consumen la suma de sus duraciones. Expande cada evento con la amortiguación elegida, recórtalo a la ventana de trabajo, ordena por inicio y fusiona los intervalos solapados o adyacentes. El complemento de esa unión da los huecos libres reales.
 
-A cursor starts at the work-window beginning. Before each busy interval, emit a gap only if the interval starts after the cursor. Move the cursor to the busy end. After the final event, emit the remaining tail. This method is explainable and handles nested meetings without double counting.
+Un cursor empieza al inicio de la ventana de trabajo. Antes de cada intervalo ocupado, emite un hueco solo si el intervalo empieza después del cursor. Mueve el cursor al final del intervalo ocupado. Después del último evento, emite el resto final. Este método es explicable y maneja reuniones anidadas sin contar dos veces.
 
-| Input with 10-minute buffer | Merged occupied interval |
+| Entrada con amortiguación de 10 minutos | Intervalo ocupado fusionado |
 |---|---|
-| 09:20–10:25 and 09:50–11:10 | 09:20–11:10 |
+| 09:20–10:25 y 09:50–11:10 | 09:20–11:10 |
 | 12:50–14:40 | 12:50–14:40 |
-| Work window | 09:00–17:00 |
+| Ventana de trabajo | 09:00–17:00 |
 
-## Predict before running
+## Predice antes de ejecutar
 
-Calculate every free gap by hand. Verify busy duration plus free duration equals the window duration.
+Calcula cada hueco libre a mano. Verifica que la duración ocupada más la duración libre equivale a la duración de la ventana.
 
 ```figure
 pj-calendar-focus-planner-2
 ```
 
-Change the figure input and check the computed values. Relate one changed result to a line in your implementation; the figure is an explanatory model, not a replacement for the real program.
+Cambia la entrada de la figura y comprueba los valores calculados. Relaciona un resultado modificado con una línea de tu implementación; la figura es un modelo explicativo, no un reemplazo del programa real.
 
-## Build and verify
+## Construye y verifica
 
-From the repository root, initialize once. This copies public types, function stubs, a real command wrapper and original sample input. A fresh first-stage run should fail because the domain functions are not implemented.
+Desde la raíz del repositorio, inicializa una sola vez. Esto copia los tipos públicos, los esqueletos de funciones, un envoltorio de comando real y la entrada de muestra original. Una ejecución nueva de la primera etapa debería fallar porque las funciones de dominio no están implementadas.
 
 ```bash
 python3 scripts/project_test.py calendar-focus-planner --init my-calendar-focus-planner
 python3 scripts/project_test.py calendar-focus-planner --stage 2 --path my-calendar-focus-planner --strict
 ```
 
-Implement the contract with the standard library. Trace the worked example by hand first. Keep caller inputs unchanged and reject malformed data with an actionable error. Tests import your workspace, never the reference solution.
+Implementa el contrato con la biblioteca estándar. Traza primero el ejemplo resuelto a mano. Deja las entradas de quien llama sin cambios y rechaza los datos mal formados con un error accionable. Las pruebas importan tu espacio de trabajo, nunca la solución de referencia.
 
-## Hint ladder
+## Escalera de pistas
 
-1. Clip before discarding intervals outside the window.
-2. Compare each start with the last merged end.
-3. Return new objects so caller events remain unchanged.
+1. Recorta antes de descartar intervalos fuera de la ventana.
+2. Compara cada inicio con el último final fusionado.
+3. Devuelve objetos nuevos para que los eventos de quien llama queden sin cambios.
 
-## What you should see
+## Qué deberías ver
 
-At this stage the grader reports real passing tests for stages 1 through 2. After completing all four stages, run the shipped tool on the supplied sample, then substitute your own input:
+En esta etapa el calificador informa pruebas reales que aprueban para las etapas 1 a 2. Después de completar las cuatro etapas, ejecuta la herramienta entregada con la muestra provista y luego sustituye tu propia entrada:
 
 ```bash
 cd my-calendar-focus-planner
 node cli.ts sample.ics tasks.json 2026-10-14 output 10
 ```
 
-The final artifact is an inspectable HTML plan, machine-readable schedule, and portable ICS proposals for manual import. Open the HTML and inspect the companion JSON instead of trusting an exit code alone. Change one input and explain exactly which result must change.
+El artefacto final es un plan HTML inspeccionable, un horario legible por máquina y propuestas ICS portables para importar a mano. Abre el HTML e inspecciona el JSON acompañante en lugar de confiar solo en el código de salida. Cambia una entrada y explica exactamente qué resultado debe cambiar.
 
-## Extend it
+## Extiéndelo
 
-Vary the buffer and identify the exact point at which a 75-minute task no longer fits.
+Varía la amortiguación e identifica el punto exacto en que una tarea de 75 minutos deja de caber.
 
-Scope: The parser supports explicit UTC events and all-day dates. Recurrence and named time zones must be expanded by a calendar exporter first and are rejected when encountered. The CLI plans a 09:00–17:00 UTC day. It creates local proposals and never changes an account calendar.
+Alcance: el analizador admite eventos UTC explícitos y fechas de día completo. Las recurrencias y las zonas horarias con nombre deben expandirse antes con un exportador de calendario y se rechazan si aparecen. La CLI planifica un día de 09:00 a 17:00 UTC. Crea propuestas locales y nunca modifica un calendario de cuenta.
 
-Primary reference: [iCalendar RFC 5545](https://www.rfc-editor.org/rfc/rfc5545). The implementation and exercise data are original teaching examples.
+Referencia principal: [iCalendar RFC 5545](https://www.rfc-editor.org/rfc/rfc5545). La implementación y los datos de ejercicio son ejemplos didácticos originales.

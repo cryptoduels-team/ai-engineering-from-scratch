@@ -2,10 +2,10 @@
 
 > Gemini 3 Pro anuncia 10M tokens de contexto. Con 1M tokens, el MRCR de 8 agujas cae al 26.3%. Lo anunciado ≠ lo utilizable. La evaluación de contexto largo te indica la capacidad real del modelo sobre el que vas a producción.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 5 · 13 (Respuesta a preguntas), Fase 5 · 23 (Estrategias de chunking)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 13 (Respuesta a preguntas), Fase 5 · 23 (Estrategias de chunking)
+**Tiempo:** ~60 minutos
 
 ## El problema
 
@@ -21,7 +21,7 @@ La evaluación de contexto largo mide estos ejes. Esta lección nombra los bench
 
 ## El concepto
 
-![NIAH baseline, RULER multi-task, LongBench holistic](../assets/long-context-eval.svg)
+![Evaluación de contexto largo: referencia NIAH, tareas de RULER y evaluación integral de LongBench](../assets/long-context-eval.svg)
 
 **Needle-in-a-Haystack (NIAH, 2023).** Coloca un hecho ("la palabra mágica es piña") a una profundidad controlada dentro de un contexto largo. Pide al modelo que lo recupere. Barre profundidad × longitud. El benchmark original de contexto largo. Los modelos de frontera hoy lo saturan; es una línea base necesaria pero no suficiente.
 
@@ -68,7 +68,7 @@ def build_haystack(filler_text, needle, depth_ratio, total_tokens):
     if not filler_tokens:
         raise ValueError("filler_text produced no tokens")
 
-    # Repeat filler until long enough to fill the haystack body.
+    # Repite el texto de relleno hasta completar la longitud necesaria del contexto.
     body_len = max(total_tokens - len(needle_tokens), 0)
     while len(filler_tokens) < body_len:
         filler_tokens = filler_tokens + filler_tokens
@@ -158,22 +158,22 @@ Guarda como `outputs/skill-long-context-eval.md`:
 ```markdown
 ---
 name: long-context-eval
-description: Design a long-context evaluation battery for a given model and use case.
+description: Diseña una batería de evaluación de contexto largo para un modelo y un caso de uso dados.
 version: 1.0.0
 phase: 5
 lesson: 28
 tags: [nlp, long-context, evaluation]
 ---
 
-Given a target model, target context length, and use case, output:
+Dados un modelo objetivo, una longitud de contexto objetivo y un caso de uso, devuelves:
 
-1. Tests. NIAH depth × length grid; RULER multi-hop; custom domain task.
-2. Sampling. Depths 0, 0.25, 0.5, 0.75, 1.0 at each length.
-3. Metrics. Retrieval pass rate; reasoning pass rate; time-to-first-token; cost-per-query.
-4. Cutoff. Effective retrieval length (90% pass) and effective reasoning length (70% pass). Report both.
-5. Regression. Fixed harness, rerun on every model upgrade, surface deltas.
+1. Pruebas. Rejilla de profundidad × longitud de NIAH; RULER multi-salto; tarea propia del dominio.
+2. Muestreo. Profundidades 0, 0.25, 0.5, 0.75, 1.0 en cada longitud.
+3. Métricas. Tasa de éxito de recuperación; tasa de éxito de razonamiento; tiempo hasta el primer token; coste por consulta.
+4. Corte. Longitud efectiva de recuperación (90% de éxito) y longitud efectiva de razonamiento (70% de éxito). Informa de ambas.
+5. Regresión. Arnés fijo, reejecutar en cada actualización del modelo, mostrar las diferencias.
 
-Refuse to trust a context window from the model card alone. Refuse NIAH-only evaluation for any multi-hop workload. Refuse vendor self-reported long-context scores as independent evidence.
+Rechaza fiarte solo de la ventana de contexto de la ficha del modelo. Rechaza la evaluación solo con NIAH para cualquier carga de trabajo multi-salto. Rechaza las puntuaciones de contexto largo autodeclaradas por el proveedor como evidencia independiente.
 ```
 
 ## Ejercicios

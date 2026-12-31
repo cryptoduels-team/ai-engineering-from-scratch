@@ -2,10 +2,10 @@
 
 > Tu LLM no lee inglés. Lee enteros. El tokenizador decide si esos enteros transportan significado o lo desperdician.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 05 (Fundamentos de NLP)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 05 (Fundamentos de NLP)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -40,10 +40,10 @@ Cada LLM moderno usa tokenización por subpalabras. GPT-2, GPT-4, BERT, Llama 3,
 
 ```mermaid
 graph TD
-    A["Text: 'unhappiness'"] --> B{"Tokenization Strategy"}
-    B -->|Word-level| C["['unhappiness']\n1 token if in vocab\n[UNK] if not"]
-    B -->|Character-level| D["['u','n','h','a','p','p','i','n','e','s','s']\n11 tokens"]
-    B -->|Subword BPE| E["['un','happi','ness']\n3 tokens"]
+    A["Texto: 'unhappiness'"] --> B{"Estrategia de tokenización"}
+    B -->|Nivel de palabra| C["['unhappiness']\n1 token si está en el vocabulario\n[UNK] si no"]
+    B -->|Nivel de carácter| D["['u','n','h','a','p','p','i','n','e','s','s']\n11 tokens"]
+    B -->|Subpalabra BPE| E["['un','happi','ness']\n3 tokens"]
 
     style C fill:#ff6b6b,color:#fff
     style D fill:#ffa500,color:#fff
@@ -63,61 +63,61 @@ tokenizer-bpe
 Aquí está BPE ejecutándose sobre un corpus diminuto con las palabras "lower", "lowest" y "newest":
 
 ```
-Corpus (with word frequencies):
+Corpus (con frecuencias de palabra):
   "lower"  x5
   "lowest" x2
   "newest" x6
 
-Step 0 -- Start with characters:
+Paso 0 -- Empieza con caracteres:
   l o w e r       (x5)
   l o w e s t     (x2)
   n e w e s t     (x6)
 
-Step 1 -- Count adjacent pairs:
+Paso 1 -- Cuenta los pares adyacentes:
   (e,s): 8    (s,t): 8    (l,o): 7    (o,w): 7
   (w,e): 13   (e,r): 5    (n,e): 6    ...
 
-Step 2 -- Merge most frequent pair (w,e) -> "we":
+Paso 2 -- Fusiona el par más frecuente (w,e) -> "we":
   l o we r        (x5)
   l o we s t      (x2)
   n e we s t      (x6)
 
-Step 3 -- Recount and merge (e,s) -> "es":
+Paso 3 -- Recuenta y fusiona (e,s) -> "es":
   l o we r        (x5)
-  l o we s t      (x2)    <- 'es' only forms from 'e'+'s', not 'we'+'s'
-  n e we s t      (x6)    <- wait, the 'e' before 'we' and 's' after 'we'
+  l o we s t      (x2)    <- 'es' solo se forma con 'e'+'s', no 'we'+'s'
+  n e we s t      (x6)    <- ojo: la 'e' antes de 'we' y la 's' después de 'we'
 
-Actually tracking this precisely:
-  After "we" merge, remaining pairs:
+En realidad, siguiendo esto con precisión:
+  Tras la fusión "we", los pares restantes son:
   (l,o): 7   (o,we): 7   (we,r): 5   (we,s): 8
   (s,t): 8   (n,e): 6    (e,we): 6
 
-Step 3 -- Merge (we,s) -> "wes" or (s,t) -> "st" (tied at 8, pick first):
-  Merge (we,s) -> "wes":
+Paso 3 -- Fusiona (we,s) -> "wes" o (s,t) -> "st" (empate a 8, elige el primero):
+  Fusiona (we,s) -> "wes":
   l o we r        (x5)
   l o wes t       (x2)
   n e wes t       (x6)
 
-Step 4 -- Merge (wes,t) -> "west":
+Paso 4 -- Fusiona (wes,t) -> "west":
   l o we r        (x5)
   l o west        (x2)
   n e west        (x6)
 
-...continue until target vocab size reached.
+...continúa hasta alcanzar el tamaño de vocabulario objetivo.
 ```
 
 La tabla de fusiones es el tokenizador. Para codificar texto nuevo, aplica las fusiones en el orden en que se aprendieron. El corpus de entrenamiento determina qué fusiones existen, y esa elección moldea de forma permanente lo que el modelo ve.
 
 ```mermaid
 graph LR
-    subgraph Training["BPE Training Loop"]
+    subgraph Training["Bucle de entrenamiento BPE"]
         direction TB
-        T1["Start: character vocabulary"] --> T2["Count all adjacent pairs"]
-        T2 --> T3["Merge most frequent pair"]
-        T3 --> T4["Add merged token to vocab"]
-        T4 --> T5{"Reached target\nvocab size?"}
+        T1["Inicio: vocabulario de caracteres"] --> T2["Cuenta todos los pares adyacentes"]
+        T2 --> T3["Fusiona el par más frecuente"]
+        T3 --> T4["Añade el token fusionado al vocabulario"]
+        T4 --> T5{"¿Alcanzó el objetivo de\ntamaño de vocabulario?"}
         T5 -->|No| T2
-        T5 -->|Yes| T6["Done: save merge table"]
+        T5 -->|Sí| T6["Listo: guarda la tabla de fusiones"]
     end
 ```
 
@@ -167,17 +167,17 @@ Esta es una decisión de ingeniería real con consecuencias medibles.
 
 ```mermaid
 graph LR
-    subgraph Small["Small Vocab (32K)\ne.g., BERT, T5"]
-        S1["More tokens per text"]
-        S2["Longer sequences"]
-        S3["Smaller embedding matrix"]
-        S4["Better rare-word handling"]
+    subgraph Small["Vocabulario pequeño (32K) · p. ej., BERT, T5"]
+        S1["Más tokens por texto"]
+        S2["Secuencias más largas"]
+        S3["Matriz de embeddings más pequeña"]
+        S4["Mejor manejo de palabras raras"]
     end
-    subgraph Large["Large Vocab (128K+)\ne.g., Llama 3, GPT-4o"]
-        L1["Fewer tokens per text"]
-        L2["Shorter sequences"]
-        L3["Larger embedding matrix"]
-        L4["Faster inference"]
+    subgraph Large["Vocabulario grande (128K+) · p. ej., Llama 3, GPT-4o"]
+        L1["Menos tokens por texto"]
+        L2["Secuencias más cortas"]
+        L3["Matriz de embeddings más grande"]
+        L4["Inferencia más rápida"]
     end
 ```
 

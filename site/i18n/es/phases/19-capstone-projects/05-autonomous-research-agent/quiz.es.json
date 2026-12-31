@@ -1,51 +1,51 @@
 {
   "lesson": "05-autonomous-research-agent",
-  "title": "Capstone 05 — Autonomous Research Agent (AI-Scientist Class)",
+  "title": "Proyecto final 05 — Agente de investigación autónomo (clase AI-Scientist)",
   "questions": [
     {
       "stage": "pre",
-      "question": "What search shape does the AI-Scientist-class agent use to explore experiments?",
+      "question": "¿Qué forma de búsqueda usa el agente de clase AI-Scientist para explorar experimentos?",
       "options": [
-        "Breadth-first expansion with random scoring",
-        "Beam search over token outputs",
-        "Pure reinforcement learning from human feedback",
-        "Best-first tree search over experiment nodes with a novelty x quality x budget score"
+        "Expansión en amplitud con puntuación aleatoria",
+        "Búsqueda en haz sobre salidas de tokens",
+        "Aprendizaje por refuerzo puro a partir de retroalimentación humana",
+        "Búsqueda de árbol best-first sobre nodos de experimento con una puntuación de novedad x calidad x presupuesto"
       ],
       "correct": 3,
       "explanation": ""
     },
     {
       "stage": "pre",
-      "question": "Why is the sandbox configured with --network=none and bounded resource caps?",
+      "question": "¿Por qué el sandbox se configura con --network=none y límites de recursos acotados?",
       "options": [
-        "To force the agent to use prompt caching",
-        "To prevent network egress and contain experiment side effects within a reproducible envelope",
-        "To enforce deterministic floating-point arithmetic",
-        "To allow GPU passthrough by default"
+        "Para forzar al agente a usar prompt caching",
+        "Para prevenir el egreso de red y contener los efectos secundarios de los experimentos dentro de un entorno reproducible",
+        "Para imponer aritmética de punto flotante determinista",
+        "Para permitir passthrough de GPU por defecto"
       ],
       "correct": 1,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "What is the role of the vision critique step in the writer loop?",
+      "question": "¿Cuál es el rol del paso de crítica visual en el bucle del escritor?",
       "options": [
-        "Generates new experiment ideas from screenshots",
-        "Replaces matplotlib at render time",
-        "Translates figures into bar charts",
-        "Compiles the LaTeX draft to PDF, then has a VLM critique layout, figure legibility, and claim-evidence alignment"
+        "Genera nuevas ideas de experimento a partir de capturas de pantalla",
+        "Reemplaza matplotlib en el momento del renderizado",
+        "Traduce las figuras a gráficos de barras",
+        "Compila el borrador LaTeX a PDF y luego hace que un VLM critique el layout, la legibilidad de las figuras y la alineación entre afirmaciones y evidencia"
       ],
       "correct": 3,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "How does the reviewer ensemble gate the pipeline?",
+      "question": "¿Cómo condiciona el pipeline el ensemble de revisores?",
       "options": [
-        "Reviewers vote anonymously and the majority wins",
-        "Five judges score on NeurIPS-style rubrics and the weighted aggregate must clear a threshold, otherwise the draft loops back to the writer",
-        "A single judge accepts or rejects on a binary flag",
-        "Reviews run after publication only"
+        "Los revisores votan de forma anónima y gana la mayoría",
+        "Cinco jueces puntúan con rúbricas estilo NeurIPS y el agregado ponderado debe superar un umbral; si no, el borrador vuelve al escritor",
+        "Un solo juez acepta o rechaza con una bandera binaria",
+        "Las revisiones se ejecutan solo después de la publicación"
       ],
       "correct": 1,
       "explanation": ""

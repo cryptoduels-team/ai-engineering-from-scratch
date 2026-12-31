@@ -1,6 +1,6 @@
 # Capa de enrutamiento LLM — LiteLLM, OpenRouter, Portkey
 
-> El lock-in de proveedor sale caro. Las distintas cargas de trabajo de tool calling encajan mejor con modelos distintos. Las pasarelas de enrutamiento dan una única superficie de API, reintentos, failover, seguimiento de costes y guardrails. Tres arquetipos dominan 2026: LiteLLM (autoalojado de código abierto), OpenRouter (SaaS gestionado), Portkey (de grado de producción, liberado como código abierto en marzo de 2026). Esta lección nombra los criterios de decisión y recorre paso a paso una pasarela de enrutamiento construida con la stdlib.
+> El lock-in de proveedor sale caro. Las distintas cargas de trabajo de tool calling encajan mejor con modelos distintos. Las pasarelas de enrutamiento dan una única superficie de API, reintentos, failover, seguimiento de costes y salvaguardas. Tres arquetipos dominan 2026: LiteLLM (autoalojado de código abierto), OpenRouter (SaaS gestionado), Portkey (de grado de producción, liberado como código abierto en marzo de 2026). Esta lección nombra los criterios de decisión y recorre paso a paso una pasarela de enrutamiento construida con la stdlib.
 
 **Type:** Learn
 **Languages:** Python (stdlib, enrutamiento + failover + seguimiento de costes), TypeScript
@@ -55,7 +55,7 @@ Las pasarelas definen esto en una configuración. Los reintentos cuentan contra 
 
 Los prompts idénticos o casi idénticos se sirven de una caché en lugar de llegar al proveedor. El ahorro en bucles de agente repetidos puede ser del 30 al 60 por ciento. Las claves se basan en embeddings; los prompts casi idénticos comparten una entrada de caché.
 
-### Guardrails
+### Salvaguardas
 
 A nivel de pasarela:
 
@@ -63,7 +63,7 @@ A nivel de pasarela:
 - **Violaciones de política.** Rechazar los prompts con contenido prohibido.
 - **Filtros de salida.** Limpiar las completions en busca de fugas.
 
-Portkey y Kong incluyen guardrails opinionados. LiteLLM los deja opcionales.
+Portkey y Kong incluyen salvaguardas preconfiguradas. LiteLLM los deja opcionales.
 
 ### Rate limits por clave
 
@@ -80,7 +80,7 @@ Una clave de API = un equipo. Los presupuestos por clave impiden que un equipo c
 | Observabilidad | OpenTelemetry | Panel | OTel completo + enmascaramiento de PII |
 | Ideal para | Equipos que quieren control total | Prototipado rápido | Producción con cumplimiento normativo |
 
-LiteLLM gana cuando tienes un equipo de SRE y quieres soberanía de los datos. OpenRouter gana cuando quieres una única suscripción y cero infraestructura. Portkey gana cuando necesitas guardrails y cumplimiento normativo de serie.
+LiteLLM gana cuando tienes un equipo de SRE y quieres soberanía de los datos. OpenRouter gana cuando quieres una única suscripción y cero infraestructura. Portkey gana cuando necesitas salvaguardas y cumplimiento normativo de serie.
 
 ### Seguimiento de costes
 
@@ -138,17 +138,17 @@ Esta lección produce `outputs/skill-routing-config-designer.md`. Dado un perfil
 | Alias de modelo | "our_smart_model" | Nombre en tu código que la pasarela mapea a un modelo concreto |
 | Cadena de fallback | "lista de reintentos" | Lista ordenada de proveedores que se intentan ante un fallo |
 | Caché semántica | "caché de embeddings de prompts" | La clave es el embedding del prompt; los casi duplicados comparten un acierto de caché |
-| Guardrails | "filtros de entrada/salida" | Enmascarar PII y rechazar violaciones de política |
+| Salvaguardas | "filtros de entrada/salida" | Enmascarar PII y rechazar violaciones de política |
 | Rate limit por clave | "presupuesto de equipo" | Cuota acotada a una clave de API |
 | Seguimiento de costes | "gasto por solicitud" | Uso de tokens agregado x precio por modelo |
 | LiteLLM | "el proxy abierto" | Pasarela de enrutamiento OSS autoalojable |
 | OpenRouter | "el SaaS gestionado" | Pasarela alojada con facturación por créditos |
-| Portkey | "la opción de producción" | Código abierto + gestionado, con guardrails integrados |
+| Portkey | "la opción de producción" | Código abierto + gestionado, con salvaguardas integradas |
 
 ## Lecturas adicionales
 
 - [LiteLLM — documentación](https://docs.litellm.ai/) — pasarela de enrutamiento autoalojada
 - [OpenRouter — inicio rápido](https://openrouter.ai/docs/quickstart) — SaaS gestionado de enrutamiento
-- [Portkey — documentación](https://portkey.ai/docs) — enrutamiento de producción con guardrails
+- [Portkey — documentación](https://portkey.ai/docs) — enrutamiento de producción con salvaguardas
 - [TrueFoundry — LiteLLM vs OpenRouter](https://www.truefoundry.com/blog/litellm-vs-openrouter) — guía de decisión
 - [Relayplane — comparación de pasarelas LLM 2026](https://relayplane.com/blog/llm-gateway-comparison-2026) — análisis de proveedores

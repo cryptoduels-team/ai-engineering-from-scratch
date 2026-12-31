@@ -1,61 +1,65 @@
-# Registry and Gateway Guide
+---
+description: Una referencia de una página para el dominio "Use Cases and Ecosystem" de MCPA, alineada a MCP 2026-07-28. El MCP Registry es actualmente una vista previa: espera cambios incompatibles y reinicios de datos antes de la disponibilidad general.
+---
 
-A one-page reference for the MCPA "Use Cases and Ecosystem" domain, aligned to MCP 2026-07-28. The MCP Registry is currently a preview: expect breaking changes and data resets before general availability.
+# Guía de registro y pasarela
 
-## Registry admission checklist
+Una referencia de una página para el dominio "Use Cases and Ecosystem" de MCPA, alineada a MCP 2026-07-28. El MCP Registry es actualmente una vista previa: espera cambios incompatibles y reinicios de datos antes de la disponibilidad general.
 
-A server.json entry is admitted only when all of these hold:
+## Lista de comprobación de admisión en el registro
 
-- [ ] Name is a reverse DNS pair, `io.github.username/server` (GitHub authenticated) or `com.example/server` (domain authenticated)
-- [ ] The publisher has proven ownership of that exact authority (GitHub OAuth, a DNS TXT record, or an HTTP file at a well known path); a namespace never verified, or verified for someone else, is rejected
-- [ ] The server is publicly accessible: a public package (npm, PyPI, NuGet, Cargo, or a public OCI registry) or a remote URL reachable on the open internet; private-network or private-feed servers are refused
-- [ ] The version string is unique for this publish, immutable once published, and not a version range (`^1.2.3`, `~1.2.3`, `>=1.2.3`, `1.x`, and similar range syntaxes are prohibited)
-- [ ] The underlying artifact carries its own ownership proof matching the server.json name: `mcpName` in package.json for npm, an `mcp-name: name` string in the rendered README for PyPI, NuGet, and Cargo (visible text for Cargo, since crates.io strips HTML comments), or an `io.modelcontextprotocol.server.name` label for Docker or OCI images
+Una entrada de server.json se admite solo cuando se cumple todo lo siguiente:
 
-## Packages versus remotes
+- [ ] El nombre es un par de DNS inverso, `io.github.username/server` (autenticado por GitHub) o `com.example/server` (autenticado por dominio)
+- [ ] El publicador ha probado la propiedad de esa autoridad exacta (OAuth de GitHub, un registro TXT de DNS o un archivo HTTP en una ruta conocida); un espacio de nombres nunca verificado, o verificado para otro, se rechaza
+- [ ] El servidor es accesible públicamente: un paquete público (npm, PyPI, NuGet, Cargo o un registro OCI público) o una URL remota alcanzable en la internet abierta; los servidores de red privada o de feed privado se rechazan
+- [ ] La cadena de versión es única para esta publicación, inmutable una vez publicada, y no un rango de versiones (se prohíben `^1.2.3`, `~1.2.3`, `>=1.2.3`, `1.x` y sintaxis de rango similares)
+- [ ] El artefacto subyacente lleva su propia prueba de propiedad que coincide con el nombre de server.json: `mcpName` en package.json para npm, una cadena `mcp-name: name` en el README renderizado para PyPI, NuGet y Cargo (texto visible para Cargo, ya que crates.io quita los comentarios HTML), o una etiqueta `io.modelcontextprotocol.server.name` para imágenes de Docker u OCI
 
-| Field | What it points at | Client picks it when |
+## Paquetes frente a remotos
+
+| Campo | A qué apunta | El cliente lo elige cuando |
 |---|---|---|
-| `packages` | A stdio-launched artifact on a package registry (npm, PyPI, NuGet, Cargo, OCI, or MCPB) | It wants to run the server locally |
-| `remotes` | A `streamable-http` (or deprecated `sse`) URL the server answers directly | It wants to call a hosted server over the network |
+| `packages` | Un artefacto lanzado por stdio en un registro de paquetes (npm, PyPI, NuGet, Cargo, OCI o MCPB) | Quiere ejecutar el servidor localmente |
+| `remotes` | Una URL `streamable-http` (o `sse`, obsoleta) a la que el servidor responde directamente | Quiere llamar a un servidor alojado por la red |
 
-Both can be present on one entry; the host chooses. Align the `version` at the top of server.json with the underlying package or remote API version so the two never drift apart in meaning.
+Ambos pueden estar presentes en una entrada; el host elige. Alinea la `version` al principio de server.json con la versión de la API del paquete o remoto subyacente para que las dos nunca se separen en significado.
 
-## One fact worth memorizing
+## Un dato que vale la pena memorizar
 
-The `$schema` URL in server.json (for example `.../schemas/2025-12-11/server.schema.json`) is a metadata-format version. It is independent of the MCP protocol version (`2026-07-28`) the running server actually negotiates through `server/discover`. Never read one as evidence of the other.
+La URL de `$schema` en server.json (por ejemplo `.../schemas/2025-12-11/server.schema.json`) es una versión del formato de metadatos. Es independiente de la versión del protocolo MCP (`2026-07-28`) que el servidor en ejecución negocia de verdad mediante `server/discover`. Nunca leas una como evidencia de la otra.
 
-## Gateway request checklist, in order
+## Lista de comprobación de la pasarela, en orden
 
-1. Parse `params._meta` and confirm `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` are both present.
-2. Compare `MCP-Protocol-Version`, `Mcp-Method`, and (for `tools/call`, `resources/read`, `prompts/get`) `Mcp-Name` against the matching body fields. Any disagreement is `HeaderMismatch`, code `-32020`, HTTP `400`, returned before step 3.
-3. Route using the header value (that is the entire point of mirroring it), never a second read of the body.
-4. Authorize the caller for the resolved backend and tool or resource.
-5. Forward a fresh, self contained request; never place the caller's own token inside it.
-6. Pass `resultType`, `ttlMs`, and `cacheScope` back to the client unchanged.
+1. Analiza `params._meta` y confirma que `io.modelcontextprotocol/protocolVersion` e `io.modelcontextprotocol/clientCapabilities` están ambos presentes.
+2. Compara `MCP-Protocol-Version`, `Mcp-Method` y (para `tools/call`, `resources/read`, `prompts/get`) `Mcp-Name` con los campos correspondientes del cuerpo. Cualquier discrepancia es `HeaderMismatch`, código `-32020`, HTTP `400`, devuelto antes del paso 3.
+3. Enruta usando el valor de la cabecera (ese es todo el propósito de espejarla), nunca una segunda lectura del cuerpo.
+4. Autoriza al llamador para el backend resuelto y la herramienta o recurso.
+5. Reenvía una petición nueva y autocontenida; nunca coloques dentro el token del propio llamador.
+6. Devuelve al cliente `resultType`, `ttlMs` y `cacheScope` sin cambios.
 
-## The cacheScope rule, quotable
+## La regla de cacheScope, citable
 
-A `"private"` result must never be served to a different caller than the one it was fetched for. A `"public"` result may be shared across every caller. `cacheScope` is a caching hint, never an access control decision by itself.
+Un resultado `"private"` nunca debe servirse a un llamador distinto de aquel para el que se descargó. Un resultado `"public"` puede compartirse entre todos los llamadores. `cacheScope` es una indicación de caché, nunca una decisión de control de acceso por sí misma.
 
-## SDK tier requirements
+## Requisitos de nivel de SDK
 
-| Requirement | Tier 1 | Tier 2 | Tier 3 |
+| Requisito | Tier 1 | Tier 2 | Tier 3 |
 |---|---|---|---|
-| Conformance pass rate | 100% | 80% | no minimum |
-| New protocol features | before or at the next spec release | within 6 months | no timeline |
-| Issue triage | within 2 business days | within a month | no requirement |
-| Critical (P0) bug fix | within 7 days | within 2 weeks | no requirement |
-| Stable release | required | at least one | not required |
-| Roadmap | published | published (or a stated reason to stay Tier 2) | not required |
+| Tasa de conformidad | 100% | 80% | sin mínimo |
+| Nuevas características del protocolo | antes o en la próxima publicación de la especificación | en 6 meses | sin plazo |
+| Clasificación de incidencias | en 2 días hábiles | en un mes | sin requisito |
+| Corrección de errores críticos (P0) | en 7 días | en 2 semanas | sin requisito |
+| Publicación estable | obligatoria | al menos una | no obligatoria |
+| Hoja de ruta | publicada | publicada (o un motivo declarado para quedarse en Tier 2) | no obligatoria |
 
-Extensions (Tasks, MCP Apps, Skills, and the rest) are never required for any tier.
+Las extensiones (Tasks, MCP Apps, Skills y las demás) nunca son obligatorias para ningún nivel.
 
-## Relegation thresholds
+## Umbrales de relegación
 
-- Tier 1 to Tier 2: any conformance test fails continuously for 4 weeks on the current stable release
-- Tier 2 to Tier 3: more than 20% of conformance tests fail continuously for 4 weeks
-- Either tier: unresolved issues sitting for 2 months can also trigger relegation
-- Advancement runs the other direction: self assessment, an issue with evidence, a passing conformance run, and SDK Working Group sign off
+- Tier 1 a Tier 2: cualquier prueba de conformidad falla de forma continua durante 4 semanas en la publicación estable actual
+- Tier 2 a Tier 3: más del 20% de las pruebas de conformidad falla de forma continua durante 4 semanas
+- Cualquiera de los dos niveles: incidencias sin resolver que lleven 2 meses paradas también pueden disparar la relegación
+- El ascenso va en la otra dirección: autoevaluación, una incidencia con evidencia, una ejecución de conformidad satisfactoria y el visto bueno del SDK Working Group
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 9, 10, and 15.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 9, 10 y 15.

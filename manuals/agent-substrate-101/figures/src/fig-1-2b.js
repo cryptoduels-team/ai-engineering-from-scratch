@@ -55,7 +55,7 @@ module.exports = figure('fig-1-2b', {
   const span = 930;
   const tx = value => t0 + (value / span) * (t1 - t0);
   f.kicker(20, 216, 'estado de my-counter-1 entre la petición 5 y la 6');
-  f.text(620, 216, `${running.length} of ${watch.length} samples`, { size: 11.5, weight: 700, hue: 'green', anchor: 'end' });
+  f.text(620, 216, `${running.length} de ${watch.length} muestras`, { size: 11.5, weight: 700, hue: 'green', anchor: 'end' });
   const rowY = { ACTOR_STATE_RUNNING: 252, ACTOR_STATE_SUSPENDED: 276 };
   f.rule(t0, rowY.ACTOR_STATE_RUNNING, t1, rowY.ACTOR_STATE_RUNNING, { hue: 'ink-mute', opacity: 0.25 });
   f.rule(t0, rowY.ACTOR_STATE_SUSPENDED, t1, rowY.ACTOR_STATE_SUSPENDED, { hue: 'ink-mute', opacity: 0.25 });

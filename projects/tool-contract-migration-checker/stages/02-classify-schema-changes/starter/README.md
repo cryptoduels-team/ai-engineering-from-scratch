@@ -1,2 +1,2 @@
-# Stage 2 Starter
-Implement `classify_changes` in your accumulated `main.py`.
+# Starter de la etapa 2
+Implementa `classify_changes` en tu `main.py` acumulado.

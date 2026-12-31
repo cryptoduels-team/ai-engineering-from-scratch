@@ -51,7 +51,7 @@ El chequeo de intérprete atrapa la llamada `python3 -c`, porque un intérprete 
 | estructura | metacaracteres de shell cuando `shell=False` | `cat x; curl ...` |
 | ruta | cada argumento con forma de ruta resuelto contra el raíz | `../../etc/passwd` |
 
-El resultado es estructurado: `SandboxResult` lleva `exit_code`, `stdout`, `stderr`, `truncated`, `timed_out`, `denied`, `reason` y `duration_ms`. Las llamadas denegadas usan el código de salida centinela -100, los timeouts usan -101, y la truncación conserva el código de salida real con una bandera y una línea marcadora. El código aguas abajo lee el registro, no el texto de stderr. En timeout el runner mata el grupo de procesos.
+El resultado es estructurado: `SandboxResult` lleva `exit_code`, `stdout`, `stderr`, `truncated`, `timed_out`, `denied`, `reason` y `duration_ms`. Las llamadas denegadas usan el código de salida centinela -100, los tiempos de espera usan -101, y la truncación conserva el código de salida real con una bandera y una línea marcadora. El código aguas abajo lee el registro, no el texto de stderr. En timeout el runner mata el grupo de procesos.
 
 ### Qué se cuela
 
@@ -65,8 +65,8 @@ Sin namespaces, cgroups, seccomp, gVisor, Firecracker ni ningún aislamiento a n
 
 - **Nivel 2:** El agente escribe `tool.py` en el raíz y ejecuta `python3 tool.py`. ¿Qué eje lo atrapa? Esperado: ninguno; la forma del argv está limpia, y el contenido nunca se inspecciona, que es por eso que existe la capa de OS.
 - **Nivel 3:** ¿Por qué se compara `realpath(a)` y no `a`? Esperado: un symlink dentro del raíz puede apuntar afuera, y la ruta literal conserva el prefijo del raíz mientras el objetivo no lo hace.
-- **Nivel 3:** ¿Adónde va `SandboxResult` después de la llamada? Esperado: al harness de eval que compara códigos de salida por tarea y a un span de ejecución de herramienta, no a un parser de stderr.
-- **Nivel 4:** Mapea cada eje al control del sistema operativo que lo reemplaza en producción. Esperado: las listas de nombre y argv a seccomp y capacidades descartadas, el path jail a un mount de solo lectura con un directorio de scratch, el timeout a límites de cgroup, y todo el runner a una frontera de microVM.
+- **Nivel 3:** ¿Adónde va `SandboxResult` después de la llamada? Esperado: al harness de eval que compara códigos de salida por tarea y a un span de ejecución de herramienta, no a un analizador de stderr.
+- **Nivel 4:** Mapea cada eje al control del sistema operativo que lo reemplaza en producción. Esperado: las listas de nombre y argv a seccomp y capacidades descartadas, el path jail a un mount de solo lectura con un directorio de scratch, el tiempo de espera a límites de cgroup, y todo el runner a una frontera de microVM.
 
 ## Respuestas equivocadas
 

@@ -16,7 +16,7 @@ related: [post-training/kl-penalty-purpose]
 updated: 2026-11-03
 ---
 
-A cuatro días de un run de PPO, el score medio del reward model sigue subiendo. Una evaluación humana ciega de samples de cada checkpoint está plana, y los últimos dos checkpoints leen ligeramente peor. El equipo quiere seguir entrenando porque la curva se ve genial. ¿Qué dices?
+A cuatro días de una ejecución de PPO, el score medio del reward model sigue subiendo. Una evaluación humana ciega de samples de cada checkpoint está plana, y los últimos dos checkpoints leen ligeramente peor. El equipo quiere seguir entrenando porque la curva se ve genial. ¿Qué dices?
 
 ## Respuesta corta
 
@@ -59,7 +59,7 @@ El reward model es un proxy estadístico de una muestra de rankings humanos, no 
 - **Nivel 3:** ¿Cómo distingues reward hacking de un reward model que tiene razón y evaluadores que se equivocan? Esperado: lee los samples; si la gente sistemáticamente desaprueba lo que puntúa alto, el proxy está mal, porque los evaluadores definen el objetivo.
 - **Nivel 3:** El reward model es pequeño para ahorrar compute. ¿Eso importa aquí? Esperado: sí; un reward model que no puede representar las salidas de la política tiene más puntos ciegos, y las lecciones advierten contra uno más pequeño que la política.
 - **Nivel 4:** Cambias a DPO para librarte del reward model. ¿El problema desaparece? Esperado: no; la reward implícita puede sobreoptimizarse del mismo modo, con la misma curva de pico-y-colapso, así que el eval ciego y el early stopping se quedan.
-- **Nivel 4:** Diseña una guarda que pare un run por sí sola. Esperado: un eval reservado de humanos o juez confiable sobre un set fijo de prompts en cada checkpoint, un presupuesto KL, y una regla de parada para un eval que cae mientras la reward sube.
+- **Nivel 4:** Diseña una guarda que pare una ejecución por sí sola. Esperado: un eval reservado de humanos o juez confiable sobre un set fijo de prompts en cada checkpoint, un presupuesto KL, y una regla de parada para un eval que cae mientras la reward sube.
 
 ## Respuestas incorrectas
 

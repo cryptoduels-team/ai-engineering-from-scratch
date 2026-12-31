@@ -2,10 +2,10 @@
 
 > Antes de MCP, antes de A2A, existió FIPA-ACL. En 2000, la Foundation for Intelligent Physical Agents (FIPA, que en 2005 pasó a ser un comité de estándares de la IEEE Computer Society) ratificó un lenguaje de comunicación de agentes con veinte performativas, dos lenguajes de contenido y un conjunto de protocolos de interacción — contract net, subscribe/notify, request-when. Desapareció de la industria porque la sobrecarga de las ontologías era demasiado pesada para la web, pero el resurgimiento de los sistemas multiagente impulsado por los LLM está reimplementando en silencio las mismas ideas sin la semántica formal: los contratos JSON ocupan el lugar de las performativas, y el lenguaje natural, el de las ontologías. Esta lección lee FIPA-ACL en serio para que puedas ver qué decisiones de protocolo de 2026 son reinvención, cuáles son novedad y dónde va la ola actual a redescubrir problemas que los años 2000 ya resolvieron.
 
-**Type:** Learn
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 01 (Por qué multiagente)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 01 (Por qué multiagente)
+**Tiempo:** ~60 minutos
 
 ## Problema
 

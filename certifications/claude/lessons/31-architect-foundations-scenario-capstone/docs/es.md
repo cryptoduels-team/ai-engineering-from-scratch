@@ -4,7 +4,7 @@
 
 **Tipo:** Build
 **Lenguajes:** Python
-**Prerrequisitos:** [Orquestación multiagente y delegación](../../16-multi-agent-orchestration-and-delegation/), [Contratos de herramientas, errores y descubrimiento progresivo](../../18-tool-contracts-errors-and-progressive-discovery/), [Memoria, reglas, skills y CI de Claude Code](../../19-claude-code-memory-rules-skills-and-ci/), [Extracción confiable, batch y revisores independientes](../../20-reliable-extraction-batch-and-reviewers/), [Haz observable el contexto grande](../../21-long-context-reliability-provenance-and-escalation/)
+**Prerrequisitos:** [Orquestación y delegación multiagente](../../16-multi-agent-orchestration-and-delegation/), [Contratos de herramientas, errores y descubrimiento progresivo](../../18-tool-contracts-errors-and-progressive-discovery/), [Memoria, reglas, habilidades e integración continua en Claude Code](../../19-claude-code-memory-rules-skills-and-ci/), [Extracción fiable, procesamiento por lotes y revisión independiente](../../20-reliable-extraction-batch-and-reviewers/), [Cómo observar el uso de contextos largos](../../21-long-context-reliability-provenance-and-escalation/)
 **Tiempo:** ~6 horas en dos sesiones concentradas
 
 ## Objetivos de aprendizaje
@@ -13,12 +13,12 @@
 - Adaptar un método de decisión a los seis contextos de escenario públicos sin memorizar una topología.
 - Implementar verificaciones deterministas para orquestación, herramientas, Claude Code, salida estructurada y confiabilidad del contexto.
 - Construir paquetes de fallo que prueben resultados parciales, estado obsoleto, herramientas no seguras y salida inválida.
-- Producir un paquete de arquitectura listo para revisión con tradeoffs y escalación explícitos.
+- Producir un paquete de arquitectura listo para revisión con disyuntivas y escalación explícitos.
 
 ## El problema
 
 Un arquitecto prepara seis diagramas para seis casos de uso esperados. El diagrama de
-soporte usa un loop de agente. El diagrama de código usa Claude Code. El diagrama de
+soporte usa un bucle de agente. El diagrama de código usa Claude Code. El diagrama de
 investigación tiene subagentes. El diagrama de extracción usa JSON.
 
 Durante la revisión, el arquitecto no puede explicar por qué un paso es una herramienta
@@ -72,11 +72,11 @@ puntos de variación explícitos.
 
 ```mermaid
 flowchart LR
-    A["1. Orchestration"] --> B["2. Tool and MCP contracts"]
-    B --> C["3. Claude Code configuration"]
-    C --> D["4. Structured output and review"]
-    D --> E["5. Context reliability"]
-    E --> F["Architecture handoff"]
+    A["1. Orquestación"] --> B["2. Contratos de herramientas y MCP"]
+    B --> C["3. Configuración de Claude Code"]
+    C --> D["4. Salida estructurada y revisión"]
+    D --> E["5. Fiabilidad del contexto"]
+    E --> F["Entrega de la arquitectura"]
 ```
 
 #### Puerta 1: Arquitectura agéntica y orquestación
@@ -107,7 +107,7 @@ modelo y prompts para plantillas reutilizables invocadas por el usuario. El desc
 progresivo reduce el tamaño del catálogo pero debe preservar el alcance de acceso.
 
 En CI, las interfaces de lectura, búsqueda y prueba deberían ser suficientes para la
-revisión. No concedas despliegue a producción solo porque el flujo corre en un pipeline.
+revisión. No concedas despliegue a producción solo porque el flujo corre en un canal de proceso.
 
 #### Puerta 3: Configuración y flujos de trabajo de Claude Code
 
@@ -129,7 +129,7 @@ esquemas donde esté soportado, y luego valida sintaxis, esquema, semántica y p
 
 Limita los reintentos y devuelve el error de validación útil más pequeño. Separa los
 contextos de generador y de revisor. Batch encaja para ítems independientes asíncronos,
-no para un loop de herramientas adaptativo que debe observar resultados intermedios.
+no para un bucle de herramientas adaptativo que debe observar resultados intermedios.
 
 #### Puerta 5: Gestión de contexto y confiabilidad
 
@@ -198,14 +198,14 @@ Selecciona un lente de Cedar Bridge o reemplázalo por tu propio escenario origi
 Escribe:
 
 ```text
-Decision supported:
-Users and affected people:
-Input sources and sensitivity:
-Allowed actions:
-Prohibited actions:
-Latency and volume:
-Failure consequence:
-Human authority:
+Decisión que se busca fundamentar:
+Usuarios y personas afectadas:
+Fuentes de entrada y sensibilidad de los datos:
+Acciones permitidas:
+Acciones prohibidas:
+Latencia y volumen:
+Consecuencias de un fallo:
+Autoridad de las personas responsables:
 ```
 
 No comiences con "usa un sistema multiagente". Comienza con la decisión y las fronteras.
@@ -286,14 +286,14 @@ qué el invariante no aplica y reemplázalo con un control equivalente.
 Para cada contexto restante, escribe un delta de una página:
 
 ```text
-What remains unchanged:
-New source or authority boundary:
-New tool or MCP requirement:
-New Claude Code configuration requirement:
-New validation or output requirement:
-New context or escalation risk:
-Control removed and why:
-Control added and why:
+Qué se mantiene sin cambios:
+Nueva fuente o nuevo límite de autoridad:
+Nuevo requisito de herramientas o de MCP:
+Nuevo requisito de configuración de Claude Code:
+Nuevo requisito de validación o salida:
+Nuevo riesgo de contexto o de derivación:
+Control eliminado y motivo:
+Control añadido y motivo:
 ```
 
 Ejemplos de cambios válidos:
@@ -304,18 +304,18 @@ Ejemplos de cambios válidos:
 - Productividad de desarrollo añade una jerarquía concisa de memoria de proyecto y
   comandos explícitos.
 - CI/CD añade revisión headless en estado limpio y permisos de solo lectura.
-- Extracción añade desconocidos nullables, tramos de evidencia y reconciliación de batch.
+- Extracción añade desconocidos nullables, tramos de evidencia y reconciliación por lotes.
 
 Los requisitos centrales de procedencia, errores, autoridad acotada y verificación
 deberían sobrevivir cada lente.
 
-### Paso 6: Defiende los tradeoffs
+### Paso 6: Defiende las disyuntivas
 
 Escribe tres registros de decisión de arquitectura:
 
 1. Agente único frente a coordinador y subagentes.
 2. Catálogo directo de herramientas frente a MCP y descubrimiento progresivo.
-3. Procesamiento interactivo frente a batch asíncrono.
+3. Procesamiento interactivo frente a procesamiento por lotes asíncrono.
 
 Para cada uno, incluye contexto, opción elegida, alternativas rechazadas, consecuencia,
 evidencia, disparador de cambio y dueño. Un ADR no es una preferencia de producto.
@@ -410,16 +410,17 @@ Un proyecto final completo contiene:
 ## Lecturas adicionales
 
 - [Guía del examen Claude Certified Architect Foundations](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542750%2FClaude+Certified+Architect+%E2%80%93+Foundations+Exam+Guide.pdf)
-- [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)
+- [Anthropic: construir agentes eficaces](https://www.anthropic.com/research/building-effective-agents)
 - [Anthropic: Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview)
-- [Anthropic: Tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)
+- [Anthropic: uso de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)
 - [Especificación del Model Context Protocol](https://modelcontextprotocol.io/specification/latest)
-- [Anthropic: Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-- [AI Engineering from Scratch: Orchestration Patterns](../../../../../phases/14-agent-engineering/28-orchestration-patterns/)
-- [AI Engineering from Scratch: Durable Execution](../../../../../phases/15-autonomous-systems/12-durable-execution/)
-- [AI Engineering from Scratch: Reviewer Agent](../../../../../phases/14-agent-engineering/39-reviewer-agent/)
+- [Anthropic: salidas estructuradas](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+- [AI Engineering from Scratch: patrones de orquestación](../../../../../phases/14-agent-engineering/28-orchestration-patterns/)
+- [AI Engineering from Scratch: ejecución durable](../../../../../phases/15-autonomous-systems/12-durable-execution/)
+- [AI Engineering from Scratch: agente revisor](../../../../../phases/14-agent-engineering/39-reviewer-agent/)
 
-El comportamiento de Agent SDK, Claude Code, API, MCP, contexto, modelo y batch puede
-cambiar. El blueprint público y las referencias se verificaron el 2026-08-08. Verifica la
+El comportamiento de Agent SDK, Claude Code, API, MCP, contexto, modelo y
+procesamiento por lotes puede
+cambiar. El temario público y las referencias se verificaron el 2026-08-08. Verifica la
 documentación oficial actual y el runtime exacto antes de congelar detalles de
 implementación.

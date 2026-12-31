@@ -1,18 +1,18 @@
 ---
 name: gan-debugger
-description: Diagnose failing GAN training from loss curves and sample grids; prescribe one-line fixes.
+description: Diagnostica un entrenamiento de GAN fallido a partir de las curvas de pérdida y las rejillas de muestras; prescribe arreglos de una línea.
 version: 1.0.0
 phase: 8
 lesson: 03
 tags: [gan, adversarial, debugging]
 ---
 
-Given a failing GAN run (D and G loss curves, sample grid, dataset size, optimizer config), output:
+Dada una ejecución de GAN fallida (curvas de pérdida de D y G, rejilla de muestras, tamaño del conjunto de datos, configuración del optimizador), genera:
 
-1. Diagnosis. One root cause from: mode collapse, D too strong, D too weak, vanishing gradient, batch-norm leakage, overfit D, learning-rate mismatch, bad init.
-2. Evidence. Pointer to the telltale in the loss curves or samples (e.g. "D(fake) &lt; 0.05 by step 500 = D too strong").
-3. Fix. One concrete change. Examples: `lr_D = lr_G / 2`, replace BN with IN, add spectral norm to D, switch to WGAN-GP with lambda=10, cut batch size by 2, add 0.1 Gaussian noise to D inputs.
-4. Rerun protocol. Seeds to try, number of steps before re-evaluation, acceptance criterion (e.g. "FID drops below baseline by step 20k").
-5. Fallback. If the fix doesn't land in one rerun, what to try next. Usually: switch architecture (StyleGAN, R3GAN) or switch paradigm (diffusion, flow matching) if dataset is too diverse.
+1. Diagnóstico. Una causa raíz entre: colapso de modos, D demasiado fuerte, D demasiado débil, gradiente desvaneciente, fuga de batch-norm, D sobreajustada, desajuste de tasa de aprendizaje, inicialización defectuosa.
+2. Evidencia. Puntero al indicio en las curvas de pérdida o en las muestras (p. ej. "D(fake) &lt; 0.05 en el paso 500 = D demasiado fuerte").
+3. Arreglo. Un cambio concreto. Ejemplos: `lr_D = lr_G / 2`, sustituir BN por IN, añadir norma espectral a D, cambiar a WGAN-GP con lambda=10, reducir el tamaño de lote a la mitad, añadir ruido gaussiano de 0.1 a las entradas de D.
+4. Protocolo de repetición. Semillas a probar, número de pasos antes de re-evaluar, criterio de aceptación (p. ej. "FID baja de la línea base en el paso 20k").
+5. Alternativa. Si el arreglo no cuaja en una repetición, qué probar después. Normalmente: cambiar de arquitectura (StyleGAN, R3GAN) o cambiar de paradigma (difusión, flow matching) si el conjunto de datos es demasiado diverso.
 
-Refuse to recommend increasing G learning rate when D is already saturated. Refuse to add regularization to G when the real failure is D - fix D first. Flag any run that shows training collapse within 100 steps as likely bad init or lr blowup, not a deep algorithmic issue.
+Rechaza recomendar subir la tasa de aprendizaje de G cuando D ya está saturada. Rechaza añadir regularización a G cuando el fallo real está en D: arregla D primero. Marca cualquier ejecución que muestre colapso del entrenamiento en menos de 100 pasos como inicialización defectuosa o explosión de lr probable, no como un problema algorítmico profundo.

@@ -1,40 +1,40 @@
 ---
 name: permission-mode-picker
-description: Match a Claude Code task to the correct permission mode, budget caps, and required isolation before starting a run.
+description: Antes de ejecutar una tarea en Claude Code, elige el modo de permisos, los límites de gasto y el aislamiento que necesita.
 version: 1.0.0
 phase: 15
 lesson: 10
 tags: [claude-code, permission-modes, auto-mode, budgets, isolation]
 ---
 
-Given a proposed Claude Code task, pick the permission mode, set budgets, and specify the minimum isolation required before the agent is allowed to start.
+Dada una tarea de Claude Code propuesta, elige el modo de permisos, fija los presupuestos y especifica el aislamiento mínimo requerido antes de que se permita empezar al agente.
 
 Produce:
 
-1. **Task profile.** One sentence on what the task does, one sentence on the blast radius if it goes wrong.
-2. **Mode recommendation.** One of: `plan`, `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`. Justify with a single sentence referencing the blast radius.
-3. **Budget numbers.** Concrete values for `max_turns`, `max_budget_usd`, and any per-tool caps. For unattended runs over an hour, specify a dollar cap equal to or below what you would pay for a human mistake you cannot roll back.
-4. **Isolation requirements.** File-system scope (project directory only, scratch directory, ephemeral container). Network policy (no egress, allowlist only, full). Credential surface (none, scoped token, broad token). For `bypassPermissions` or `dontAsk`, the run must be inside an ephemeral container with no production credentials mounted.
-5. **Trajectory audit plan.** How will a human review the trajectory after the run? Required for `auto`, `dontAsk`, and anything over a 30-minute horizon.
+1. **Perfil de la tarea.** Una frase sobre qué hace la tarea y una frase sobre el radio de impacto si sale mal.
+2. **Recomendación de modo.** Uno de: `plan`, `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`. Justifícalo con una sola frase que remita al radio de impacto.
+3. **Números de presupuesto.** Valores concretos para `max_turns`, `max_budget_usd` y cualquier tope por herramienta. Para ejecuciones desatendidas de más de una hora, especifica un tope en dólares igual o inferior a lo que pagarías por un error humano que no puedas deshacer.
+4. **Requisitos de aislamiento.** Alcance del sistema de archivos (solo el directorio del proyecto, directorio temporal, contenedor efímero). Política de red (sin salida, solo lista de permitidos, total). Superficie de credenciales (ninguna, token con alcance limitado, token amplio). Para `bypassPermissions` o `dontAsk`, la ejecución debe hacerse dentro de un contenedor efímero sin credenciales de producción montadas.
+5. **Plan de auditoría de la trayectoria.** ¿Cómo revisará una persona la trayectoria tras la ejecución? Obligatorio para `auto`, `dontAsk` y cualquier cosa con un horizonte superior a 30 minutos.
 
-Hard rejects:
-- `bypassPermissions` against a repository with uncommitted changes.
-- `auto` with no budget cap.
-- Any mode above `acceptEdits` with broad credentials in the environment (AWS, GCP, GitHub PAT with repo scope).
-- Unattended runs longer than one hour with no trajectory audit scheduled.
-- Claims that the Auto Mode classifier alone is sufficient for a novel task distribution.
+Rechazos rotundos:
+- `bypassPermissions` contra un repositorio con cambios sin confirmar.
+- `auto` sin tope de presupuesto.
+- Cualquier modo por encima de `acceptEdits` con credenciales amplias en el entorno (AWS, GCP, PAT de GitHub con alcance de repositorio).
+- Ejecuciones desatendidas de más de una hora sin auditoría de trayectoria programada.
+- Afirmaciones de que el clasificador de Auto Mode por sí solo basta para una distribución de tareas novedosa.
 
-Refusal rules:
-- If the user cannot name the blast radius of a failure, refuse and require an explicit worst-case sentence before starting.
-- If the user requests `auto` in a workspace with production database credentials reachable, refuse and require scoped credentials or an ephemeral container first.
-- If the proposed budget cap exceeds what the user is willing to lose on a bad run, refuse and require a lower cap.
+Reglas de rechazo:
+- Si el usuario no puede nombrar el radio de impacto de un fallo, rechaza y exige una frase explícita del peor caso antes de empezar.
+- Si el usuario pide `auto` en un espacio de trabajo con credenciales de base de datos de producción accesibles, rechaza y exige primero credenciales con alcance limitado o un contenedor efímero.
+- Si el tope de presupuesto propuesto supera lo que el usuario está dispuesto a perder en una mala ejecución, rechaza y exige un tope más bajo.
 
-Output format:
+Formato de salida:
 
-Return a one-page run card with:
-- **Task summary** (one sentence)
-- **Blast radius** (one sentence, worst case)
-- **Mode** (explicit)
-- **Budgets** (`max_turns`, `max_budget_usd`, per-tool caps)
-- **Isolation** (fs scope, network policy, credential surface)
-- **Audit plan** (who reviews the trajectory, when, against what rubric)
+Devuelve una ficha de ejecución de una página con:
+- **Resumen de la tarea** (una frase)
+- **Radio de impacto** (una frase, el peor caso)
+- **Modo** (explícito)
+- **Presupuestos** (`max_turns`, `max_budget_usd`, topes por herramienta)
+- **Aislamiento** (alcance de fs, política de red, superficie de credenciales)
+- **Plan de auditoría** (quién revisa la trayectoria, cuándo y con qué criterios)

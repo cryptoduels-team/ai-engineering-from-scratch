@@ -2,7 +2,7 @@
   "id": "sinusoidal-positional-encoding",
   "title": "Codificación posicional sinusoidal",
   "kind": "implement",
-  "summary": "Construye la tabla de posiciones sin y cos con columnas intercaladas y base 10000, y la añade a un lote de embeddings de tokens.",
+  "summary": "Construye una tabla de posiciones con columnas alternas de seno y coseno en base 10000. Súmala a un lote de embeddings de tokens.",
   "difficulty": "easy",
   "tags": [
     "positional-encoding",

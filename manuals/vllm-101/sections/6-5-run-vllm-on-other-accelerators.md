@@ -35,7 +35,7 @@ Sin medir en nuestro hardware. Solo corrimos GPUs NVIDIA.
 
 ```takeaways
 - Otro hardware corre vLLM a través de un paquete plugin junto a vLLM.
-- Un plugin puede quedar varios releases por detrás del vLLM más nuevo, así que lee la versión a la que apunta.
+- Un plugin puede quedar varios releases por detrás del vLLM más nuevo. Lee la versión a la que apunta.
 - Usa la documentación de esa versión de vLLM, no la más nueva.
 ```
 

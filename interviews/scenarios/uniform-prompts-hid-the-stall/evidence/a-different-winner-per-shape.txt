@@ -4,8 +4,8 @@ lines: 270-274
 lang: text
 note: El último párrafo da el mecanismo.
 ---
-**We measured** a different winner for each traffic shape. With fixed lengths, the two engines tied on throughput. They made the same trade as at a full pool. The vLLM server gave the first token sooner, 1,499 against 1,775 ms, outside the seed spread. SGLang kept the stream smooth, with a P99 ITL of 81 against 502 ms.
+**Medimos** un ganador distinto para cada forma de tráfico. Con longitudes fijas, los dos motores empataron en rendimiento. Hicieron el mismo intercambio que con un pool lleno. El servidor vLLM dio el primer token antes, 1,499 contra 1,775 ms, fuera de la dispersión de las seeds. SGLang mantuvo el stream suave, con un P99 ITL de 81 contra 502 ms.
 
-With mixed lengths, vLLM led. At a ratio of 0.5 it gave 169.6 against 159.6 tok/s, 6 percent more and outside the seed spread. Its median time per token was 81.4 against 87.8 ms, and its P99 ITL was 191 against 363 ms. At 0.0 the throughput ranges overlapped, and vLLM still had the lower time per token and the lower P99 ITL. Every median clock was 1,410 MHz or higher.
+Con longitudes mixtas, vLLM iba adelante. Con una ratio de 0.5 dio 169.6 contra 159.6 tok/s, 6 por ciento más y fuera de la dispersión de las seeds. Su tiempo por token mediano fue de 81.4 contra 87.8 ms, y su P99 ITL de 191 contra 363 ms. Con 0.0 los rangos de rendimiento se solaparon, y vLLM aun tuvo tiempo por token más bajo y el P99 ITL más bajo. Cada reloj mediano fue de 1,410 MHz o más.
 
-Our reading: when new prompts arrive one by one, each prefill shares a step with the running decodes. The vLLM server split that work so that the stream stalled less.
+Nuestra lectura: cuando llegan prompts nuevos uno por uno, cada prefill comparte un paso con los decodes en marcha. El servidor vLLM repartió ese trabajo para que el stream se pausara menos.

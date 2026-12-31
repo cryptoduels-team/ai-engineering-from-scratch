@@ -130,11 +130,11 @@
     function loadMap() {
       if (!mapPromise) {
         mapPromise = env.fetch(mapUrl()).then(function (response) {
-          if (!response.ok) throw new Error('The playground map did not load.');
+          if (!response.ok) throw new Error('No se cargó el mapa de la zona de pruebas.');
           return response.json();
         }).then(function (map) {
           if (!map || !map.lessons || !map.assets || !map.assets.script || !map.assets.worker) {
-            throw new Error('The playground map is incomplete.');
+            throw new Error('El mapa de la zona de pruebas está incompleto.');
           }
           return map;
         });
@@ -275,13 +275,13 @@
 
     function loadFile(lessonPath, item, name) {
       var key = repoPath(lessonPath, name);
-      if (!key) return Promise.reject(new Error('Could not load ' + name + '. The path leaves the lesson folders.'));
+      if (!key) return Promise.reject(new Error('No se pudo cargar ' + name + '. La ruta sale de las carpetas de la lección.'));
       var shown = item.files.some(function (file) { return file.name === name; });
       return fileBytes(key).then(function (buffer) {
         var bytes = new Uint8Array(buffer);
         return shown ? new TextDecoder().decode(bytes) : fileContent(bytes);
       }, function () {
-        throw new Error('Could not load ' + name + '.');
+        throw new Error('No se pudo cargar ' + name + '.');
       });
     }
 

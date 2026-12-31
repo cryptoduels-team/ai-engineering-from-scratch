@@ -62,10 +62,10 @@ Corre n muestras por tarea con n al menos k, como en el ejemplo del capstone de 
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** En la segunda función, ¿por qué retorna uno cuando n menos c es menor que k? Expected: no puedes elegir k muestras fallidas de menos de k fallas, así que todo subconjunto de k contiene un pase.
-- **Nivel 3:** ¿Por qué computas el producto en espacio log? Expected: los coeficientes binomiales desbordan para n moderado; el log de la razón es una suma corta de logs.
-- **Nivel 4:** Un equipo corrió cinco muestras por tarea y reporta pass at ten. ¿Qué está mal? Expected: k excede n, así que nada fue medido; la segunda función cae a si alguna muestra pasó y la primera extrapola.
-- **Nivel 4:** ¿Coinciden las dos funciones en pass at one? Expected: sí; ambas se reducen a c sobre n cuando k es uno.
+- **Nivel 3:** En la segunda función, ¿por qué retorna uno cuando n menos c es menor que k? Esperado: no puedes elegir k muestras fallidas de menos de k fallas, así que todo subconjunto de k contiene un pase.
+- **Nivel 3:** ¿Por qué computas el producto en espacio log? Esperado: los coeficientes binomiales desbordan para n moderado; el registro de la razón es una suma corta de registros.
+- **Nivel 4:** Un equipo corrió cinco muestras por tarea y reporta pass at ten. ¿Qué está mal? Esperado: k excede n, así que nada fue medido; la segunda función cae a si alguna muestra pasó y la primera extrapola.
+- **Nivel 4:** ¿Coinciden las dos funciones en pass at one? Esperado: sí; ambas se reducen a c sobre n cuando k es uno.
 
 ## Respuestas equivocadas
 

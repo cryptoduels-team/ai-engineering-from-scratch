@@ -7,19 +7,19 @@
   const headerLab = {
     controls: [
       {
-        key: "magic", label: "First bytes", type: "select", value: "elf",
+        key: "magic", label: "Primeros bytes", type: "select", value: "elf",
         options: [
           { value: "elf", label: "7f 45 4c 46 (ELF)" },
-          { value: "mz", label: "4d 5a (MZ, PE image)" },
+          { value: "mz", label: "4d 5a (MZ, imagen PE)" },
           { value: "macho64", label: "cf fa ed fe (Mach-O 64)" },
           { value: "macho32", label: "ce fa ed fe (Mach-O 32)" },
           { value: "fat", label: "ca fe ba be (universal)" },
-          { value: "coff", label: "64 86 (COFF machine x86-64)" },
-          { value: "text", label: "69 6e 74 20 (C source text)" },
+          { value: "coff", label: "64 86 (máquina COFF x86-64)" },
+          { value: "text", label: "69 6e 74 20 (texto fuente C)" },
         ],
       },
-      { key: "size", label: "File size in bytes", type: "range", value: 2152, min: 0, max: 4096, step: 1 },
-      { key: "eiclass", label: "ELF EI_CLASS (1 = 32-bit, 2 = 64-bit)", type: "range", value: 2, min: 1, max: 2, step: 1 },
+      { key: "size", label: "Tamaño de archivo en bytes", type: "range", value: 2152, min: 0, max: 4096, step: 1 },
+      { key: "eiclass", label: "ELF EI_CLASS (1 = 32 bits, 2 = 64 bits)", type: "range", value: 2, min: 1, max: 2, step: 1 },
       { key: "eidata", label: "ELF EI_DATA (1 = little, 2 = big)", type: "range", value: 1, min: 1, max: 2, step: 1 },
       { key: "lfanew", label: "PE e_lfanew", type: "range", value: 64, min: 0, max: 4096, step: 4 },
       { key: "optional", label: "COFF SizeOfOptionalHeader", type: "range", value: 0, min: 0, max: 240, step: 16 },
@@ -32,37 +32,37 @@
         return ok;
       };
       let result = null;
-      if (!check("at least 4 bytes", v.size >= 4, v.size + " bytes")) result = "FormatError: file too short";
+      if (!check("al menos 4 bytes", v.size >= 4, v.size + " bytes")) result = "FormatError: archivo demasiado corto";
       else if (v.magic === "elf") {
-        if (!check("EI_CLASS is 2", v.eiclass === 2, "EI_CLASS " + v.eiclass)) result = "FormatError: only ELF64 is supported";
-        else if (!check("EI_DATA is 1", v.eidata === 1, "EI_DATA " + v.eidata)) result = "FormatError: only little-endian ELF";
-        else if (!check("64-byte header fits", v.size >= 64, "needs 64")) result = "FormatError: truncated header";
+        if (!check("EI_CLASS es 2", v.eiclass === 2, "EI_CLASS " + v.eiclass)) result = "FormatError: solo se soporta ELF64";
+        else if (!check("EI_DATA es 1", v.eidata === 1, "EI_DATA " + v.eidata)) result = "FormatError: solo ELF little-endian";
+        else if (!check("cabe la cabecera de 64 bytes", v.size >= 64, "necesita 64")) result = "FormatError: cabecera truncada";
         else result = "elf64";
       } else if (v.magic === "mz") {
         const end = v.lfanew + 4;
-        if (!check("e_lfanew field fits", v.size >= 0x40, "needs 0x40 bytes")) result = "FormatError: truncated at 0x3c";
-        else if (!check("PE\\0\\0 inside the file", end <= v.size, "signature at " + hex(v.lfanew) + ", ends " + hex(end))) result = "FormatError: no PE signature at " + hex(v.lfanew);
+        if (!check("cabe el campo e_lfanew", v.size >= 0x40, "necesita 0x40 bytes")) result = "FormatError: truncado en 0x3c";
+        else if (!check("PE\\0\\0 dentro del archivo", end <= v.size, "firma en " + hex(v.lfanew) + ", termina " + hex(end))) result = "FormatError: sin firma PE en " + hex(v.lfanew);
         else result = "pe";
-      } else if (v.magic === "macho64") result = check("magic 0xfeedfacf", true, "little-endian word") && "macho64";
-      else if (v.magic === "macho32") { check("magic 0xfeedface", false, "32-bit Mach-O"); result = "FormatError: 32-bit Mach-O is not supported"; }
-      else if (v.magic === "fat") { check("fat header", false, "several architectures"); result = "FormatError: universal Mach-O, extract one slice"; }
+      } else if (v.magic === "macho64") result = check("magic 0xfeedfacf", true, "palabra little-endian") && "macho64";
+      else if (v.magic === "macho32") { check("magic 0xfeedface", false, "32-bit Mach-O"); result = "FormatError: Mach-O de 32 bits no se soporta"; }
+      else if (v.magic === "fat") { check("cabecera fat", false, "varias arquitecturas"); result = "FormatError: Mach-O universal, extrae una slice"; }
       else {
         const machine = v.magic === "coff";
-        const fits = check("20-byte file header", v.size >= 20, v.size + " bytes");
-        const known = fits && check("machine in COFF_MACHINES", machine, machine ? "0x8664" : "0x6e69");
-        const object = known && check("SizeOfOptionalHeader is 0", v.optional === 0, String(v.optional));
-        const count = object && check("1 to 96 sections", v.sections >= 1 && v.sections <= 96, String(v.sections));
-        result = count ? "coff" : "FormatError: unknown format";
+        const fits = check("cabecera de archivo de 20 bytes", v.size >= 20, v.size + " bytes");
+        const known = fits && check("máquina en COFF_MACHINES", machine, machine ? "0x8664" : "0x6e69");
+        const object = known && check("SizeOfOptionalHeader es 0", v.optional === 0, String(v.optional));
+        const count = object && check("de 1 a 96 secciones", v.sections >= 1 && v.sections <= 96, String(v.sections));
+        result = count ? "coff" : "FormatError: formato desconocido";
       }
       const ok = !String(result).startsWith("FormatError");
       return {
-        summary: ok ? "detect_format returns \"" + result + "\"." : result + ".",
+        summary: ok ? "detect_format regresa \"" + result + "\"." : result + ".",
         metrics: [
-          { label: "Result", value: result },
-          { label: "Checks passed", value: rows.filter((r) => r[1] === "pass").length + " of " + rows.length },
+          { label: "Resultado", value: result },
+          { label: "Cheques pasados", value: rows.filter((r) => r[1] === "pass").length + " de " + rows.length },
         ],
-        bars: [{ label: "Bytes available for the header", value: Math.min(v.size, 4096), max: 4096 }],
-        columns: ["check", "outcome", "value"],
+        bars: [{ label: "Bytes disponibles para la cabecera", value: Math.min(v.size, 4096), max: 4096 }],
+        columns: ["cheque", "resultado", "valor"],
         rows,
       };
     },
@@ -70,10 +70,10 @@
 
   const entropyLab = {
     controls: [
-      { key: "length", label: "Region length in bytes", type: "range", value: 768, min: 0, max: 4096, step: 1 },
-      { key: "distinct", label: "Distinct byte values", type: "range", value: 120, min: 1, max: 256, step: 1 },
-      { key: "share", label: "Share of the most common value (%)", type: "range", value: 12, min: 0, max: 100, step: 1 },
-      { key: "zerofill", label: "Zero-fill section (no file bytes)", type: "checkbox", value: false },
+      { key: "length", label: "Longitud de la región en bytes", type: "range", value: 768, min: 0, max: 4096, step: 1 },
+      { key: "distinct", label: "Valores de byte distintos", type: "range", value: 120, min: 1, max: 256, step: 1 },
+      { key: "share", label: "Parte del valor más común (%)", type: "range", value: 12, min: 0, max: 100, step: 1 },
+      { key: "zerofill", label: "Sección zero-fill (sin bytes de archivo)", type: "checkbox", value: false },
       { key: "alloc", label: "ELF SHF_ALLOC", type: "checkbox", value: true },
       { key: "write", label: "ELF SHF_WRITE", type: "checkbox", value: false },
       { key: "exec", label: "ELF SHF_EXECINSTR", type: "checkbox", value: true },
@@ -92,21 +92,21 @@
       const perms = v.alloc ? (v.alloc ? "r" : "-") + (v.write ? "w" : "-") + (v.exec ? "x" : "-") : "---";
       const flags = (v.write ? 1 : 0) | (v.alloc ? 2 : 0) | (v.exec ? 4 : 0);
       return {
-        summary: "sh_flags " + hex(flags) + " gives \"" + perms + "\". Entropy over " + fileBytes + " file bytes is " + entropy + " bits per byte.",
+        summary: "sh_flags " + hex(flags) + " da \"" + perms + "\". La entropía sobre " + fileBytes + " bytes de archivo es " + entropy + " bits por byte.",
         metrics: [
-          { label: "Most common value p", value: round4(s) },
-          { label: "Each other value p", value: round4(rest) },
+          { label: "Valor más común p", value: round4(s) },
+          { label: "Cada otro valor p", value: round4(rest) },
           { label: "file_size", value: fileBytes },
           { label: "perms", value: perms },
         ],
         bars: [
-          { label: "Entropy (bits per byte)", value: entropy, max: 8 },
-          { label: "Upper bound log2(distinct)", value: round4(log2(k)), max: 8 },
+          { label: "Entropía (bits por byte)", value: entropy, max: 8 },
+          { label: "Cota superior log2(distinct)", value: round4(log2(k)), max: 8 },
         ],
         columns: ["term", "count", "p", "p log2(1/p)"],
         rows: [
-          ["most common value", 1, round4(s), round4(s > 0 ? s * log2(1 / s) : 0)],
-          ["other values", k - 1, round4(rest), round4(rest > 0 ? rest * log2(1 / rest) : 0)],
+          ["valor más común", 1, round4(s), round4(s > 0 ? s * log2(1 / s) : 0)],
+          ["otros valores", k - 1, round4(rest), round4(rest > 0 ? rest * log2(1 / rest) : 0)],
         ],
       };
     },
@@ -118,27 +118,27 @@
     const steps = [];
     const subs = [];
     let text = name.startsWith("__Z") ? name.slice(1) : name;
-    if (!text.startsWith("_Z")) return { result: null, steps: [["start", "no _Z prefix", "not mangled"]], subs };
+    if (!text.startsWith("_Z")) return { result: null, steps: [["start", "sin prefijo _Z", "no mangreado"]], subs };
     text = text.slice(2);
     let pos = 0;
     const peek = (n = 1) => text.slice(pos, pos + n);
     const fail = (why) => { throw new Error(why); };
-    const take = (n = 1) => { if (pos + n > text.length) fail("unexpected end"); const s = text.slice(pos, pos + n); pos += n; return s; };
+    const take = (n = 1) => { if (pos + n > text.length) fail("fin inesperado"); const s = text.slice(pos, pos + n); pos += n; return s; };
     const sourceName = () => {
       const start = pos;
       while (/[0-9]/.test(peek())) pos += 1;
-      if (start === pos) fail("expected a length");
+      if (start === pos) fail("se esperaba una longitud");
       const length = Number(text.slice(start, pos));
-      if (!length || pos + length > text.length) fail("bad source name");
+      if (!length || pos + length > text.length) fail("nombre de fuente incorrecto");
       const value = take(length);
-      steps.push([text.slice(start, pos), "source name", value]);
+      steps.push([text.slice(start, pos), "nombre de fuente", value]);
       return value;
     };
     const addSub = (parts) => {
       const key = parts.join("::");
       if (!subs.includes(key)) {
         subs.push(key);
-        steps.push(["", "record " + (subs.length === 1 ? "S_" : "S" + (subs.length - 2).toString(36).toUpperCase() + "_"), key]);
+        steps.push(["", "registro " + (subs.length === 1 ? "S_" : "S" + (subs.length - 2).toString(36).toUpperCase() + "_"), key]);
       }
     };
     const substitution = () => {
@@ -153,24 +153,24 @@
         take();
         index = parseInt(digits, 36) + 1;
       }
-      if (!(index < subs.length)) fail("substitution out of range");
-      steps.push([text.slice(start, pos), "substitution " + index, subs[index]]);
+      if (!(index < subs.length)) fail("sustitución fuera de rango");
+      steps.push([text.slice(start, pos), "sustitución " + index, subs[index]]);
       return subs[index].split("::");
     };
     const nested = (isFunction) => {
       take();
       let isConst = false;
-      if (peek() === "K") { take(); isConst = true; steps.push(["K", "const member", ""]); }
+      if (peek() === "K") { take(); isConst = true; steps.push(["K", "miembro const", ""]); }
       let parts = [];
       while (peek() !== "E") {
-        if (!peek()) fail("unterminated nested name");
+        if (!peek()) fail("nombre anidado sin terminar");
         if (peek() === "S") parts = substitution().slice();
         else if (/[0-9]/.test(peek())) parts.push(sourceName());
         else if (peek() === "C" || peek() === "D") {
           const code = take(2);
-          if (!"123".includes(code[1]) || !parts.length) fail("unsupported constructor form");
+          if (!"123".includes(code[1]) || !parts.length) fail("forma de constructor no soportada");
           parts.push((code[0] === "D" ? "~" : "") + parts[parts.length - 1]);
-        } else fail("unsupported nested component");
+        } else fail("componente anidado no soportado");
         if (peek() !== "E" || !isFunction) addSub(parts);
       }
       take();
@@ -183,7 +183,7 @@
         take();
         const inner = type();
         const out = { P: inner + "*", R: inner + "&", O: inner + "&&", K: inner + " const" }[code];
-        steps.push([code, "qualifier", out]);
+        steps.push([code, "calificador", out]);
         addSub([out]);
         return out;
       }
@@ -194,7 +194,7 @@
         return value.join("::");
       }
       if (/[0-9]/.test(code)) { const n = sourceName(); addSub([n]); return n; }
-      fail("unsupported type code " + JSON.stringify(code));
+      fail("código de tipo no soportado " + JSON.stringify(code));
     };
     try {
       let parts;
@@ -202,29 +202,29 @@
       if (peek() === "N") ({ parts, isConst } = nested(true));
       else if (peek(2) === "St") { take(2); parts = ["std", sourceName()]; }
       else if (/[0-9]/.test(peek())) parts = [sourceName()];
-      else fail("unsupported name");
+      else fail("nombre no soportado");
       if (pos === text.length) return { result: parts.join("::"), steps, subs };
       let params = [];
       while (pos < text.length) params.push(type());
       if (params.length === 1 && params[0] === "void") params = [];
       return { result: parts.join("::") + "(" + params.join(", ") + ")" + (isConst ? " const" : ""), steps, subs };
     } catch (error) {
-      steps.push(["", "stop", error.message]);
+      steps.push(["", "paro", error.message]);
       return { result: null, steps, subs };
     }
   }
 
   const demangleLab = {
     controls: [
-      { key: "name", label: "Mangled name", type: "text", value: "_ZN5tally5resetEPNS_7CounterE" },
+      { key: "name", label: "Nombre mangleado", type: "text", value: "_ZN5tally5resetEPNS_7CounterE" },
       {
-        key: "example", label: "Or pick a fixture name", type: "select", value: "typed",
+        key: "example", label: "O escoge un nombre de fixture", type: "select", value: "typed",
         options: [
-          { value: "typed", label: "Use the text field" },
+          { value: "typed", label: "Usa el campo de texto" },
           { value: "_ZNK5tally7Counter5totalEv", label: "_ZNK5tally7Counter5totalEv" },
           { value: "_ZN5tally5scaleEdi", label: "_ZN5tally5scaleEdi" },
           { value: "_Z1fRKiS_", label: "_Z1fRKiS_" },
-          { value: "_Z3fooIiEvT_", label: "_Z3fooIiEvT_ (template, outside the subset)" },
+          { value: "_Z3fooIiEvT_", label: "_Z3fooIiEvT_ (template, fuera del subconjunto)" },
         ],
       },
     ],
@@ -232,13 +232,13 @@
       const name = v.example === "typed" ? String(v.name || "").trim() : v.example;
       const traced = demangleTrace(name);
       return {
-        summary: traced.result === null ? "demangle(\"" + name + "\") returns None." : "demangle returns \"" + traced.result + "\".",
+        summary: traced.result === null ? "demangle(\"" + name + "\") regresa None." : "demangle regresa \"" + traced.result + "\".",
         metrics: [
-          { label: "Tokens read", value: traced.steps.length },
-          { label: "Substitutions recorded", value: traced.subs.length },
+          { label: "Tokens leídos", value: traced.steps.length },
+          { label: "Sustituciones registradas", value: traced.subs.length },
         ],
-        bars: [{ label: "Substitution table size", value: traced.subs.length, max: 8 }],
-        columns: ["input", "rule", "value"],
+        bars: [{ label: "Tamaño de la tabla de sustituciones", value: traced.subs.length, max: 8 }],
+        columns: ["entrada", "regla", "valor"],
         rows: traced.steps.slice(0, 24),
       };
     },
@@ -246,56 +246,56 @@
 
   const fixupLab = {
     controls: [
-      { key: "word", label: "Fixup word (hex)", type: "text", value: "0x001000000000098d" },
+      { key: "word", label: "Palabra fixup (hex)", type: "text", value: "0x001000000000098d" },
       {
-        key: "format", label: "Pointer format", type: "select", value: "6",
+        key: "format", label: "Formato de puntero", type: "select", value: "6",
         options: [
           { value: "6", label: "6, DYLD_CHAINED_PTR_64_OFFSET" },
           { value: "2", label: "2, DYLD_CHAINED_PTR_64" },
         ],
       },
-      { key: "offset", label: "File offset of this word", type: "range", value: 16416, min: 16384, max: 32760, step: 8 },
-      { key: "imports", label: "Entries in the imports table", type: "range", value: 4, min: 0, max: 16, step: 1 },
+      { key: "offset", label: "Offset de archivo de esta palabra", type: "range", value: 16416, min: 16384, max: 32760, step: 8 },
+      { key: "imports", label: "Entradas en la tabla de imports", type: "range", value: 4, min: 0, max: 16, step: 1 },
     ],
     calculate(v) {
       let raw;
       try {
         raw = BigInt(String(v.word).trim());
       } catch (error) {
-        return { summary: "Enter a hexadecimal word such as 0x8010000000000000.", metrics: [], bars: [] };
+        return { summary: "Introduce una palabra hexadecimal como 0x8010000000000000.", metrics: [], bars: [] };
       }
-      if (raw < 0n || raw >= 1n << 64n) return { summary: "A fixup word has 64 bits.", metrics: [], bars: [] };
+      if (raw < 0n || raw >= 1n << 64n) return { summary: "Una palabra fixup tiene 64 bits.", metrics: [], bars: [] };
       const bits = (shift, width) => Number((raw >> BigInt(shift)) & ((1n << BigInt(width)) - 1n));
       const bind = bits(63, 1) === 1;
       const next = bits(51, 12);
       const pageEnd = 16384 + 16384 * Math.floor((v.offset - 16384) / 16384) + 16384;
       const nextOffset = next ? v.offset + next * 4 : null;
       const leaves = nextOffset !== null && nextOffset + 8 > pageEnd;
-      const rows = [["bit 63 bind", bits(63, 1), bind ? "bind" : "rebase"], ["bits 51 to 62 next", next, next ? "+" + next * 4 + " bytes" : "end of chain"]];
+      const rows = [["bit 63 bind", bits(63, 1), bind ? "bind" : "rebase"], ["bits 51 a 62 next", next, next ? "+" + next * 4 + " bytes" : "fin de la cadena"]];
       let summary;
-      const metrics = [{ label: "Kind", value: bind ? "bind" : "rebase" }];
+      const metrics = [{ label: "Tipo", value: bind ? "bind" : "rebase" }];
       if (bind) {
         const ordinal = bits(0, 24);
         const addend = bits(24, 8);
-        rows.push(["bits 0 to 23 ordinal", ordinal, ordinal < v.imports ? "import " + ordinal : "outside the table"]);
-        rows.push(["bits 24 to 31 addend", addend, ""]);
-        metrics.push({ label: "Import ordinal", value: ordinal });
-        summary = ordinal < v.imports ? "Bind to import " + ordinal + "." : "FormatError: bind ordinal " + ordinal + " with " + v.imports + " imports.";
+        rows.push(["bits 0 a 23 ordinal", ordinal, ordinal < v.imports ? "import " + ordinal : "fuera de la tabla"]);
+        rows.push(["bits 24 a 31 addend", addend, ""]);
+        metrics.push({ label: "Ordinal de import", value: ordinal });
+        summary = ordinal < v.imports ? "Bind al import " + ordinal + "." : "FormatError: ordinal de bind " + ordinal + " con " + v.imports + " imports.";
       } else {
         let target = BigInt(bits(0, 36)) | (BigInt(bits(36, 8)) << 56n);
         if (v.format === "6") target += 0x100000000n;
-        rows.push(["bits 0 to 35 target", hex(bits(0, 36)), v.format === "6" ? "vm offset, add 0x100000000" : "vm address"]);
-        rows.push(["bits 36 to 43 high8", bits(36, 8), "top byte of the pointer"]);
-        metrics.push({ label: "Target", value: "0x" + target.toString(16) });
-        summary = "Rebase: dyld writes 0x" + target.toString(16) + " plus the slide.";
+        rows.push(["bits 0 a 35 target", hex(bits(0, 36)), v.format === "6" ? "offset de vm, suma 0x100000000" : "dirección de vm"]);
+        rows.push(["bits 36 a 43 high8", bits(36, 8), "byte alto del puntero"]);
+        metrics.push({ label: "Objetivo", value: "0x" + target.toString(16) });
+        summary = "Rebase: dyld escribe 0x" + target.toString(16) + " más el slide.";
       }
-      if (leaves) summary = "FormatError: the next fixup at " + hex(nextOffset) + " leaves its page.";
-      metrics.push({ label: "Next offset", value: nextOffset === null ? "none" : hex(nextOffset) });
+      if (leaves) summary = "FormatError: el siguiente fixup en " + hex(nextOffset) + " sale de su página.";
+      metrics.push({ label: "Offset siguiente", value: nextOffset === null ? "ninguno" : hex(nextOffset) });
       return {
         summary,
         metrics,
-        bars: [{ label: "next in 4-byte steps", value: next, max: 4095 }],
-        columns: ["field", "value", "meaning"],
+        bars: [{ label: "next en pasos de 4 bytes", value: next, max: 4095 }],
+        columns: ["campo", "valor", "significado"],
         rows,
       };
     },
@@ -313,10 +313,10 @@
     controls: [
       { key: "build", label: "Build", type: "select", value: "O2", options: [{ value: "O2", label: "-O2 stripped" }, { value: "O0", label: "-O0 stripped" }] },
       { key: "table", label: "LC_FUNCTION_STARTS", type: "checkbox", value: false },
-      { key: "calls", label: "Call targets", type: "checkbox", value: true },
-      { key: "entry", label: "Entry point", type: "checkbox", value: true },
-      { key: "prologues", label: "Prologue scan", type: "checkbox", value: true },
-      { key: "noise", label: "Prologue matches inside functions", type: "range", value: 0, min: 0, max: 6, step: 1 },
+      { key: "calls", label: "Objetivos de llamada", type: "checkbox", value: true },
+      { key: "entry", label: "Punto de entrada", type: "checkbox", value: true },
+      { key: "prologues", label: "Escaneo de prólogo", type: "checkbox", value: true },
+      { key: "noise", label: "Coincidencias de prólogo dentro de funciones", type: "range", value: 0, min: 0, max: 6, step: 1 },
     ],
     calculate(v) {
       const methods = METHODS[v.build];
@@ -328,24 +328,24 @@
         rows.push([name, methods[name].length, methods[name].map((i) => TRUTH[v.build][i]).join(" ")]);
       });
       const falsePositives = v.prologues ? v.noise : 0;
-      if (falsePositives) rows.push(["prologue noise", falsePositives, "addresses inside functions"]);
+      if (falsePositives) rows.push(["ruido de prólogo", falsePositives, "direcciones dentro de funciones"]);
       const tp = found.size;
       const reported = tp + falsePositives;
       const precision = reported ? round4(tp / reported) : 0;
       const recall = round4(tp / 6);
       return {
-        summary: "Union of the selected methods: " + tp + " of 6 true starts, " + falsePositives + " false positives.",
+        summary: "Unión de los métodos seleccionados: " + tp + " de 6 verdaderos starts, " + falsePositives + " falsos positivos.",
         metrics: [
-          { label: "True positives", value: tp },
-          { label: "False positives", value: falsePositives },
-          { label: "Precision", value: precision },
+          { label: "Verdaderos positivos", value: tp },
+          { label: "Falsos positivos", value: falsePositives },
+          { label: "Precisión", value: precision },
           { label: "Recall", value: recall },
         ],
         bars: [
-          { label: "Precision", value: precision, max: 1 },
+          { label: "Precisión", value: precision, max: 1 },
           { label: "Recall", value: recall, max: 1 },
         ],
-        columns: ["method", "found", "addresses"],
+        columns: ["método", "encontrados", "direcciones"],
         rows,
       };
     },
@@ -353,10 +353,10 @@
 
   const mapLab = {
     controls: [
-      { key: "size", label: "File size in bytes", type: "range", value: 50264, min: 1, max: 65536, step: 1 },
-      { key: "cells", label: "Cells", type: "range", value: 128, min: 1, max: 256, step: 1 },
-      { key: "start", label: "Section file offset (__text)", type: "range", value: 1512, min: 0, max: 65536, step: 8 },
-      { key: "length", label: "Section file size", type: "range", value: 768, min: 0, max: 8192, step: 8 },
+      { key: "size", label: "Tamaño de archivo en bytes", type: "range", value: 50264, min: 1, max: 65536, step: 1 },
+      { key: "cells", label: "Celdas", type: "range", value: 128, min: 1, max: 256, step: 1 },
+      { key: "start", label: "Offset de archivo de la sección (__text)", type: "range", value: 1512, min: 0, max: 65536, step: 8 },
+      { key: "length", label: "Tamaño de archivo de la sección", type: "range", value: 768, min: 0, max: 8192, step: 8 },
     ],
     calculate(v) {
       const cells = Math.min(v.cells, v.size) || 1;
@@ -368,21 +368,21 @@
         const a = Math.floor((i * v.size) / cells);
         const b = Math.floor(((i + 1) * v.size) / cells);
         const overlap = v.length ? Math.max(0, Math.min(b, sectionEnd) - Math.max(a, v.start)) : 0;
-        const region = overlap > 0 ? "__text" : b <= v.start ? "headers" : "segment or unmapped";
+        const region = overlap > 0 ? "__text" : b <= v.start ? "cabeceras" : "segmento o sin mapear";
         if (overlap > 0) owned += 1;
-        if (region === "headers") headers += 1;
+        if (region === "cabeceras") headers += 1;
         const near = overlap > 0 || (a < v.start + 1 && b > v.start - 2 * (v.size / cells)) || i < 2;
         if (near && rows.length < 12) rows.push([i, a + " to " + b, overlap, region]);
       }
       return {
-        summary: "Cell width is about " + Math.round(v.size / cells) + " bytes. The section owns " + owned + " cells; " + headers + " cells come before it.",
+        summary: "El ancho de celda es de unos " + Math.round(v.size / cells) + " bytes. La sección posee " + owned + " celdas; " + headers + " celdas vienen antes que ella.",
         metrics: [
-          { label: "Cells drawn", value: cells },
-          { label: "Cells labeled __text", value: owned },
-          { label: "Cells labeled headers", value: headers },
+          { label: "Celdas dibujadas", value: cells },
+          { label: "Celdas etiquetadas __text", value: owned },
+          { label: "Celdas etiquetadas cabeceras", value: headers },
         ],
-        bars: [{ label: "Share of cells for the section", value: owned, max: cells }],
-        columns: ["cell", "byte range", "overlap", "region"],
+        bars: [{ label: "Parte de celdas para la sección", value: owned, max: cells }],
+        columns: ["celda", "rango de bytes", "solapamiento", "región"],
         rows,
       };
     },
@@ -390,63 +390,63 @@
 
   const figures = [
     {
-      title: "Detect the format and parse the header",
+      title: "Detecta el formato y parsea la cabecera",
       steps: [
-        { label: "Read the magic", detail: "7f 45 4c 46 is ELF, MZ leads to a PE signature at e_lfanew, cf fa ed fe is Mach-O 64. A COFF object has no magic, so the machine field and SizeOfOptionalHeader 0 decide." },
-        { label: "Check the variant", detail: "ELF needs EI_CLASS 2 and EI_DATA 1. A PE optional header needs magic 0x20b. Mach-O 32 and universal files fail with a named reason." },
-        { label: "Parse one shape", detail: "parse_header returns format, arch, kind, entry, and the raw fields. LC_MAIN entryoff 0x5e8 plus __TEXT 0x100000000 gives entry 0x1000005e8." },
+        { label: "Lee la magic", detail: "7f 45 4c 46 es ELF, MZ lleva a una firma PE en e_lfanew, cf fa ed fe es Mach-O 64. Un objeto COFF no tiene magic, así que el campo machine y SizeOfOptionalHeader 0 deciden." },
+        { label: "Checa la variante", detail: "ELF necesita EI_CLASS 2 y EI_DATA 1. Una cabecera opcional PE necesita magic 0x20b. Mach-O 32 y archivos universales fallan con una razón nombrada." },
+        { label: "Parsea una forma", detail: "parse_header regresa format, arch, kind, entry y los campos crudos. LC_MAIN entryoff 0x5e8 más __TEXT 0x100000000 da entry 0x1000005e8." },
       ],
-      caption: "Every read goes through unpack, which raises FormatError with the offset when a record runs past the end.",
+      caption: "Toda lectura pasa por unpack, que lanza FormatError con el offset cuando un record se pasa del fin.",
       lab: headerLab,
     },
     {
-      title: "Sections, segments, permissions, and entropy",
+      title: "Secciones, segmentos, permisos y entropía",
       steps: [
-        { label: "Read the section table", detail: "ELF has 64-byte section headers, COFF and PE 40-byte entries, Mach-O 80-byte section_64 records inside each LC_SEGMENT_64." },
-        { label: "Translate permission bits", detail: "ELF uses SHF_ALLOC, SHF_WRITE, and SHF_EXECINSTR. COFF and PE use MEM_READ, MEM_WRITE, and MEM_EXECUTE. Mach-O uses initprot of the segment." },
-        { label: "Measure the file bytes", detail: "Entropy is the sum of p log2(1/p) over byte values, only over bytes in the file. NOBITS, uninitialized, and zerofill regions report 0." },
+        { label: "Lee la tabla de secciones", detail: "ELF tiene cabeceras de sección de 64 bytes, COFF y PE entradas de 40 bytes, Mach-O records section_64 de 80 bytes dentro de cada LC_SEGMENT_64." },
+        { label: "Traduce bits de permiso", detail: "ELF usa SHF_ALLOC, SHF_WRITE y SHF_EXECINSTR. COFF y PE usan MEM_READ, MEM_WRITE y MEM_EXECUTE. Mach-O usa initprot del segmento." },
+        { label: "Mide los bytes del archivo", detail: "La entropía es la suma de p log2(1/p) sobre valores de byte, solo sobre bytes en el archivo. Las regiones NOBITS, sin inicializar y zerofill reportan 0." },
       ],
-      caption: "tally report v3 gives 3.3736 bits per byte. __TEXT,__text of the arm64 build gives 5.8595.",
+      caption: "tally report v3 da 3,3736 bits por byte. __TEXT,__text del build arm64 da 5,8595.",
       lab: entropyLab,
     },
     {
-      title: "Symbols, string tables, and demangled names",
+      title: "Símbolos, tablas de cadenas y nombres demangleados",
       steps: [
-        { label: "Read the record", detail: "Elf64_Sym 24 bytes, COFF symbol 18 bytes plus auxiliary records, nlist_64 16 bytes." },
-        { label: "Resolve the name", detail: "Each name is an offset into a string table. read_cstring refuses an offset outside the table or a name with no NUL." },
-        { label: "Demangle the subset", detail: "Nested names record substitutions S_, S0_, S1_. _ZN5tally5resetEPNS_7CounterE becomes tally::reset(tally::Counter*)." },
+        { label: "Lee el record", detail: "Elf64_Sym 24 bytes, símbolo COFF 18 bytes más records auxiliares, nlist_64 16 bytes." },
+        { label: "Resuelve el nombre", detail: "Cada nombre es un offset hacia una tabla de cadenas. read_cstring rechaza un offset fuera de la tabla o un nombre sin NUL." },
+        { label: "Demanglea el subconjunto", detail: "Los nombres anidados registran sustituciones S_, S0_, S1_. _ZN5tally5resetEPNS_7CounterE se vuelve tally::reset(tally::Counter*)." },
       ],
-      caption: "A name outside the documented subset returns None. The demangler never raises.",
+      caption: "Un nombre fuera del subconjunto documentado regresa None. El demangler nunca lanza.",
       lab: demangleLab,
     },
     {
-      title: "Imports, exports, relocations, and chained fixups",
+      title: "Imports, exports, reubicaciones y fixups en cadena",
       steps: [
-        { label: "Find the chain", detail: "LC_DYLD_CHAINED_FIXUPS gives a header, one start per segment, and one page start per page." },
-        { label: "Decode each word", detail: "Bit 63 selects bind or rebase. Bits 51 to 62 give the distance to the next word in 4-byte steps. Zero ends the chain." },
-        { label: "Name the slot", detail: "A bind ordinal indexes the imports table: library ordinal, weak bit, and name offset. A rebase target plus the __TEXT base is the pointer value." },
+        { label: "Encuentra la cadena", detail: "LC_DYLD_CHAINED_FIXUPS da una cabecera, un start por segmento y un page start por página." },
+        { label: "Decodifica cada palabra", detail: "El bit 63 selecciona bind o rebase. Los bits 51 a 62 dan la distancia a la siguiente palabra en pasos de 4 bytes. Cero termina la cadena." },
+        { label: "Nombra el slot", detail: "Un ordinal de bind indexa la tabla de imports: ordinal de biblioteca, bit weak y offset de nombre. Un objetivo de rebase más la base __TEXT es el valor del puntero." },
       ],
-      caption: "The word 0x8010000000000003 at 0x100004018 binds _puts from libSystem.",
+      caption: "La palabra 0x8010000000000003 en 0x100004018 bind _puts desde libSystem.",
       lab: fixupLab,
     },
     {
-      title: "Strings with sections and recovered function starts",
+      title: "Cadenas con secciones y starts de función recuperados",
       steps: [
-        { label: "Run five methods", detail: "Symbols, LC_FUNCTION_STARTS, prologue patterns, bl and call targets, and the entry point each produce a list of addresses." },
-        { label: "Take the truth", detail: "The function symbols of the unstripped build are the answer key: six starts for the tally executable." },
-        { label: "Score each method", detail: "Precision is true starts over reported starts. Recall is true starts over all six." },
+        { label: "Corre cinco métodos", detail: "Símbolos, LC_FUNCTION_STARTS, patrones de prólogo, bl y objetivos de llamada, y el punto de entrada, cada uno produce una lista de direcciones." },
+        { label: "Toma la verdad", detail: "Los símbolos de función del build sin stripp son la hoja de respuestas: seis starts para el ejecutable tally." },
+        { label: "Puntúa cada método", detail: "La precisión es verdaderos starts sobre starts reportados. El recall es verdaderos starts sobre los seis." },
       ],
-      caption: "At -O2 the prologue scan finds 1 of 6, because the five leaf functions build no stack frame.",
+      caption: "En -O2 el escaneo de prólogo encuentra 1 de 6, porque las cinco funciones hoja no arman stack frame.",
       lab: startsLab,
     },
     {
-      title: "JSON report, HTML byte map, and build diff",
+      title: "Reporte JSON, mapa de bytes HTML y diff de builds",
       steps: [
-        { label: "Slice the file", detail: "Cell i covers i times size // cells up to (i + 1) times size // cells, so the cells cover every byte once." },
-        { label: "Label each cell", detail: "The section with the largest overlap wins. Before the first section the label is headers, then the segment, then unmapped." },
-        { label: "Shade by entropy", detail: "Opacity is 0.25 + 0.75 times entropy / 8, so padding is faint and code is bright." },
+        { label: "Rebana el archivo", detail: "La celda i cubre i por size // cells hasta (i + 1) por size // cells, así que las celdas cubren cada byte una vez." },
+        { label: "Etiqueta cada celda", detail: "Gana la sección con el mayor solapamiento. Antes de la primera sección la etiqueta es cabeceras, luego el segmento, luego sin mapear." },
+        { label: "Sombrea por entropía", detail: "La opacidad es 0,25 + 0,75 por entropía / 8, así que el padding es tenue y el código es brillante." },
       ],
-      caption: "The diff of the -O0 and -O2 builds shows __TEXT,__text 848 to 768 bytes and every function after main moved.",
+      caption: "El diff de los builds -O0 y -O2 muestra __TEXT,__text de 848 a 768 bytes y cada función después de main se movió.",
       lab: mapLab,
     },
   ];

@@ -1,6 +1,6 @@
 {
   "lesson": "14-evals-testing-debugging-and-observability",
-  "title": "Los evals convierten el comportamiento del agente en evidencia de ingeniería",
+  "title": "Cómo evaluar el comportamiento de un agente con pruebas verificables",
   "questions": [
     {
       "stage": "pre",
@@ -43,12 +43,12 @@
       "question": "La respuesta del proveedor es válida, pero el cliente SDK descarta un campo de la respuesta durante la serialización. ¿Qué debe inspeccionar la depuración?",
       "options": [
         "El prompt final de la aplicación y la configuración del modelo",
-        "La respuesta real por el cable y cada frontera de serialización",
+        "La respuesta transmitida y cada punto en el que se serializan los datos",
         "La declaración de tipos públicos del SDK sin capturar la respuesta cruda del proveedor",
         "El objeto mapeado final y el consumidor aguas abajo sin inspeccionar las fronteras anteriores"
       ],
       "correct": 1,
-      "explanation": "Comparar los datos del cable, los tipos del SDK y el mapeo de la aplicación identifica dónde desapareció el campo antes de cambiar el comportamiento del modelo."
+      "explanation": "Comparar los datos transmitidos, los tipos del SDK y el mapeo de la aplicación identifica dónde desapareció el campo antes de cambiar el comportamiento del modelo."
     },
     {
       "stage": "post",
@@ -68,7 +68,7 @@
       "options": [
         "Reintentar el mensaje malformado con un modelo mayor y preservar el mismo historial del cliente",
         "Pedir a un evaluador por modelo si la secuencia de herramientas pretendida era semánticamente razonable",
-        "Aumentar el timeout de la herramienta porque los resultados tardíos pueden causar un ordenamiento de bloques de contenido no válido",
+        "Aumentar el tiempo de espera de la herramienta porque los resultados tardíos pueden causar un ordenamiento de bloques de contenido no válido",
         "Corregir el estado del protocolo del cliente y añadir una prueba de contrato"
       ],
       "correct": 3,

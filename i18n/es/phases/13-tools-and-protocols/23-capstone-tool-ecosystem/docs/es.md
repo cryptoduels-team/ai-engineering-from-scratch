@@ -40,16 +40,16 @@ Esa frase oculta varios contratos independientes:
 
 ```mermaid
 flowchart LR
-  U[User] --> C[Agent client]
-  C --> G[Authorization gateway]
-  G --> M[Research MCP server]
-  M --> T[Search and report tools]
-  M --> R[Resources and prompts]
-  M --> Q[Task store]
-  M --> A[A2A client]
-  A --> W[Writer agent]
-  M --> UI[MCP App resource]
-  C --> O[Telemetry exporter]
+  U[Usuario] --> C[Cliente del agente]
+  C --> G[Pasarela de autorización]
+  G --> M[Servidor MCP de investigación]
+  M --> T[Herramientas de búsqueda e informes]
+  M --> R[Recursos y prompts]
+  M --> Q[Almacén de tareas]
+  M --> A[Cliente A2A]
+  A --> W[Agente redactor]
+  M --> UI[Recurso de la aplicación MCP]
+  C --> O[Exportador de telemetría]
   G --> O
   M --> O
   A --> O
@@ -65,12 +65,12 @@ flowchart TD
   I --> L1[llm.chat]
   I --> S[tools/call: arxiv_search]
   I --> D[A2A SendMessage]
-  D --> X[Opaque writer-agent execution]
+  D --> X[Ejecución interna del agente redactor]
   I --> G[tools/call: generate_report]
-  G --> K[tasks/get polling]
-  K --> V[completed Task with final result]
-  V --> UI[ui:// report resource]
-  I --> L2[llm.chat final synthesis]
+  G --> K[Consultas periódicas a tasks/get]
+  K --> V[Tarea completada con el resultado final]
+  V --> UI[Recurso del informe ui://]
+  I --> L2[Síntesis final con llm.chat]
 ```
 
 En una implementación real, cada salto propaga el contexto de traza. Los nombres y atributos de los spans deben seguir las convenciones semánticas de OpenTelemetry admitidas por la versión de instrumentación elegida. Por sí solo, un identificador de traza compartido no prueba el parentesco correcto, la exportación ni la ingesta en el backend.
@@ -135,12 +135,12 @@ Un Agent Skill puede indicar al runtime cómo ejecutar el flujo de trabajo de in
 
 ```mermaid
 flowchart TD
-  RI[Repository instructions] --> H[Host runtime]
-  SK[Agent Skill procedure] --> H
-  H --> P[Invocation and permission policy]
-  P --> MCP[MCP client adapter]
-  P --> A2A[A2A client adapter]
-  P --> EX[Sandboxed executor]
+  RI[Instrucciones del repositorio] --> H[Entorno de ejecución anfitrión]
+  SK[Procedimiento de la habilidad del agente] --> H
+  H --> P[Política de invocación y permisos]
+  P --> MCP[Adaptador del cliente MCP]
+  P --> A2A[Adaptador del cliente A2A]
+  P --> EX[Ejecutor aislado]
 ```
 
 Entrega el directorio completo de la skill cuando el procedimiento referencie archivos complementarios. El artefacto plano de este proyecto final antiguo es un plano del curso, no una prueba de que un host preserve un paquete portátil. Las lecciones 24 a 27 construyen y prueban el ciclo de vida completo del paquete.

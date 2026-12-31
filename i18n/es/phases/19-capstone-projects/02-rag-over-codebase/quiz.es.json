@@ -1,0 +1,90 @@
+{
+  "lesson": "02-rag-over-codebase",
+  "title": "Proyecto final 02 — RAG sobre base de código (búsqueda semántica entre repositorios)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué la búsqueda coseno ingenua sobre fragmentos crudos es insuficiente para la recuperación de código entre repositorios?",
+      "options": [
+        "Los índices vectoriales no pueden almacenar cargas útiles de más de 1 KB",
+        "La similitud coseno no está definida para los embeddings de código",
+        "Los modelos de embeddings no ven el código como tokens",
+        "Envenena los resultados en código generado, duplicación en monorepos y símbolos importados con poca frecuencia"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué significa la fragmentación consciente del AST en el pipeline de ingesta?",
+      "options": [
+        "Dividir el código en ventanas fijas de 256 tokens",
+        "Comprimir los fragmentos con gzip antes de almacenarlos",
+        "Cortar en los límites de los nodos de tree-sitter, como los rangos de funciones y clases",
+        "Eliminar los comentarios y los espacios en blanco antes de generar los embeddings"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son las tres modalidades recuperables que obtiene cada fragmento en este pipeline?",
+      "options": [
+        "Texto crudo, gzip y hash",
+        "IDs de tokens, árbol de sintaxis y grafo de llamadas",
+        "AST, IR y bytecode",
+        "Embedding denso, términos BM25 y un resumen en lenguaje natural"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el papel del modelo de reordenación basado en un codificador cruzado después del paso de recuperación híbrida?",
+      "options": [
+        "Puntúa cada par consulta-candidato en conjunto, lo que da mayor precisión que el coseno por sí solo",
+        "Reescribe los fragmentos para eliminar el código generado",
+        "Vuelve a generar el embedding de la consulta con un modelo diferente",
+        "Comprime los fragmentos antes de enviarlos al sintetizador"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el sintetizador rechaza las respuestas sin anclajes (repo/path:start-end)?",
+      "options": [
+        "La fidelidad de las citas condiciona la respuesta para que los usuarios puedan verificar cada afirmación",
+        "El esquema de la base de datos vectorial exige anclajes",
+        "Los anclajes reducen el costo de tokens en la llamada de síntesis",
+        "Los anclajes son necesarios para el reranking con BM25 en etapas posteriores"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué se requiere en el reindexado incremental para mantenerse por debajo de los 60 segundos en un push de 50 archivos?",
+      "options": [
+        "Descartar por completo el grafo de símbolos",
+        "Descartar el índice BM25 y reconstruirlo desde cero",
+        "Volver a generar los embeddings de todo el corpus de 2M de LOC en cada commit",
+        "Volver a generar los embeddings solo de los fragmentos cuyo texto cambió y recalcular las aristas de símbolos afectadas"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué métrica mide si las afirmaciones recuperadas son verificables en la fuente?",
+      "options": [
+        "Fidelidad de las citas",
+        "Latencia p95 de las consultas",
+        "nDCG@10",
+        "MRR@10"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

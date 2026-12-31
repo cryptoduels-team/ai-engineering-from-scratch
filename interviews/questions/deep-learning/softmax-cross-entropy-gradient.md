@@ -16,7 +16,7 @@ related: [deep-learning/mse-predicts-half-for-everything, deep-learning/loss-stu
 updated: 2026-11-03
 ---
 
-Esta función dice retornar, para cada logit, la derivada de la loss de cross-entropy.
+Esta función dice retornar, para cada logit, la derivada de la pérdida de cross-entropy.
 
 ```python
 def cce_gradient(logits, target_index):
@@ -30,13 +30,13 @@ Explica por qué bastan tres líneas. Luego describe el vector de gradiente en l
 
 ## Respuesta corta
 
-Para softmax seguido de cross-entropy sobre un objetivo one-hot, la derivada de la loss con respecto al logit i es la probabilidad predicha de la clase i menos el objetivo de la clase i. La función copia las probabilidades y resta 1 en la clase verdadera, que es ese vector. Cuando el modelo está seguro y acierta, cada entrada está cerca de cero. Cuando está seguro y falla, la entrada en la clase verdadera está cerca de menos 1 y la entrada en la clase que eligió está cerca de más 1.
+Para softmax seguido de cross-entropy sobre un objetivo one-hot, la derivada de la pérdida con respecto al logit i es la probabilidad predicha de la clase i menos el objetivo de la clase i. La función copia las probabilidades y resta 1 en la clase verdadera, que es ese vector. Cuando el modelo está seguro y acierta, cada entrada está cerca de cero. Cuando está seguro y falla, la entrada en la clase verdadera está cerca de menos 1 y la entrada en la clase que eligió está cerca de más 1.
 
 ## Respuesta completa
 
 ### Por qué la forma es tan simple
 
-La loss es menos el log de la probabilidad de la clase verdadera, y esa probabilidad es exp del logit verdadero sobre la suma de exp de todos los logits. Diferencia con respecto al logit i: el log del denominador contribuye más p_i para cada i, y el log del numerador contribuye menos 1 solo para la clase verdadera. La derivada del softmax sola es una matriz completa; combinada con el log colapsa a p menos el objetivo one-hot. La frase de la lección es que softmax y cross-entropy están emparejados a propósito.
+La pérdida es menos el registro de la probabilidad de la clase verdadera, y esa probabilidad es exp del logit verdadero sobre la suma de exp de todos los logits. Diferencia con respecto al logit i: el log del denominador contribuye más p_i para cada i, y el log del numerador contribuye menos 1 solo para la clase verdadera. La derivada del softmax sola es una matriz completa; combinada con el log colapsa a p menos el objetivo one-hot. La frase de la lección es que softmax y cross-entropy están emparejados a propósito.
 
 ### Leyendo el vector
 
@@ -54,16 +54,16 @@ Reemplaza el objetivo one-hot por el vector suavizado: con alpha de 0.1 sobre di
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿En qué suma el vector de gradiente? Expected: en cero; las probabilidades suman 1 y el objetivo one-hot suma 1.
-- **Nivel 2:** ¿Por qué emparejar softmax con cross-entropy en vez de con error cuadrático? Expected: el log deshace la exponencial, así que el gradiente es lineal en el error y nunca se aplana.
-- **Nivel 3:** ¿Cómo cambia el gradiente con label smoothing de 0.1 sobre diez clases? Expected: el objetivo se vuelve 0.91 en la clase verdadera y 0.01 en el resto, así que el gradiente es p menos ese vector y llega a cero en 0.91, no en 1.0.
-- **Nivel 3:** Un framework ofrece una loss sobre logits y una loss sobre log probabilidades. ¿Cuál llamas? Expected: la de los logits, que fusiona log-softmax y la log-verosimilitud negativa en un paso numéricamente estable.
+- **Nivel 2:** ¿En qué suma el vector de gradiente? Esperado: en cero; las probabilidades suman 1 y el objetivo one-hot suma 1.
+- **Nivel 2:** ¿Por qué emparejar softmax con cross-entropy en vez de con error cuadrático? Esperado: el log deshace la exponencial, así que el gradiente es lineal en el error y nunca se aplana.
+- **Nivel 3:** ¿Cómo cambia el gradiente con label smoothing de 0.1 sobre diez clases? Esperado: el objetivo se vuelve 0.91 en la clase verdadera y 0.01 en el resto, así que el gradiente es p menos ese vector y llega a cero en 0.91, no en 1.0.
+- **Nivel 3:** Un framework ofrece una pérdida sobre logits y una pérdida sobre log probabilidades. ¿Cuál llamas? Esperado: la de los logits, que fusiona log-softmax y la log-verosimilitud negativa en un paso numéricamente estable.
 
 ## Respuestas equivocadas
 
 - "El gradiente es menos 1 sobre p en la clase verdadera, como en binary cross-entropy." Esa es la derivada con respecto a la probabilidad; a través del softmax, la derivada con respecto al logit es p menos el objetivo.
 - "Solo la clase verdadera tiene gradiente, porque solo ella aparece en la loss." Cada logit aparece en el denominador del softmax, así que cada logit recibe su p como gradiente.
-- "Divide entre el número de clases." El gradiente por muestra es p menos el objetivo; promediar sobre un batch divide entre el tamaño de batch, no entre el conteo de clases.
+- "Divide entre el número de clases." El gradiente por muestra es p menos el objetivo; promediar sobre un lote divide entre el tamaño de lote, no entre el conteo de clases.
 
 ## Enseñado en
 

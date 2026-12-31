@@ -2,10 +2,10 @@
 
 > Un bloque es la unidad de todo LLM decoder moderno. Layer norm, atención multicabeza, residual, MLP, residual. La variante pre-LN entrena de forma estable sin warmup. La variante post-LN es la que presentó el artículo original. Esta lección construye ambas, lado a lado, y muestra cuál sobrevive una pila de 12 capas con tasas de aprendizaje comunes.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 19, lecciones 30 a 33 (tokenizador, embeddings, matemática de la atención, data loader por lotes)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 19, lecciones 30 a 33 (tokenizador, embeddings, matemática de la atención, data loader por lotes)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -27,15 +27,15 @@ Todo bloque transformer decoder-only es una función que recibe un tensor de for
 
 ```mermaid
 flowchart TB
-  X[Input embedding<br/>shape B, T, D] --> N1[LayerNorm 1]
-  N1 --> MHA[Multi head causal attention]
-  MHA --> R1[Add residual]
+  X[Embedding de entrada<br/>forma B, T, D] --> N1[LayerNorm 1]
+  N1 --> MHA[Atención causal multicsabeza]
+  MHA --> R1[Sumar residual]
   X --> R1
   R1 --> N2[LayerNorm 2]
-  N2 --> MLP[Position wise MLP<br/>D to 4D to D]
-  MLP --> R2[Add residual]
+  N2 --> MLP[MLP por posición<br/>D a 4D a D]
+  MLP --> R2[Sumar residual]
   R1 --> R2
-  R2 --> Y[Output, same shape]
+  R2 --> Y[Salida, misma forma]
 ```
 
 Esta es la variante pre-LN. El LayerNorm queda dentro de la rama residual, antes de la subcapa. La conexión residual lleva la señal sin normalizar hacia adelante.
@@ -44,15 +44,15 @@ La variante post-LN mueve el LayerNorm a después de la suma residual.
 
 ```mermaid
 flowchart TB
-  X[Input] --> MHA[Multi head causal attention]
-  MHA --> R1[Add residual]
+  X[Entrada] --> MHA[Atención causal multicsabeza]
+  MHA --> R1[Sumar residual]
   X --> R1
   R1 --> N1[LayerNorm 1]
   N1 --> MLP[Position wise MLP]
-  MLP --> R2[Add residual]
+  MLP --> R2[Sumar residual]
   N1 --> R2
   R2 --> N2[LayerNorm 2]
-  N2 --> Y[Output]
+  N2 --> Y[Salida]
 ```
 
 La forma es idéntica. El comportamiento en entrenamiento no. Con post-LN, el gradiente que regresa por el camino residual debe atravesar el LayerNorm. A doce capas de profundidad y con una tasa de aprendizaje de `3e-4`, ese gradiente se reduce lo suficiente como para necesitar una programación de warmup. Pre-LN deja el camino residual sin normalizar, así que los gradientes se propagan limpiamente hasta la capa de embeddings. Pre-LN es la configuración que se usa desde GPT-2 en adelante por esa razón.

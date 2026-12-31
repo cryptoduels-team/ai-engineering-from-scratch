@@ -1,42 +1,42 @@
-# Parse event and workload snapshots
+# Analiza instantáneas de eventos y de cargas de trabajo
 
-> Separate occurrence time from the time you captured the export.
+> Separa el momento en que ocurrió el evento del momento en que capturaste la exportación.
 
-**Type:** Build
-**Languages:** Go, TypeScript
-**Stage:** 1 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go, TypeScript
+**Etapa:** 1 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Parse a bundle containing observedAt plus events.items and workloads.items from exported Kubernetes JSON lists. Preserve a core/v1 Event subset. Use firstTimestamp and lastTimestamp, falling back to eventTime or metadata.creationTimestamp; series supplies the latest count and lastObservedTime.
+Analiza un paquete con observedAt, events.items y workloads.items a partir de listas JSON de Kubernetes exportadas. Conserva un subconjunto de Event de core/v1. Usa firstTimestamp y lastTimestamp, con eventTime o metadata.creationTimestamp como alternativa; series aporta el recuento más reciente y lastObservedTime.
 
-## Worked example
+## Ejemplo resuelto
 
-The authored warning occurred from 12:00 to 12:03, while the bundle was observed at 12:05. It targets pod-old, not merely the reusable name gallery-7-a. Workload objects retain only identity, owner UIDs and deployment revision annotation.
+La advertencia creada se produjo de 12:00 a 12:03, mientras el paquete se observó a las 12:05. Se dirige a pod-old, no solo al nombre reutilizable gallery-7-a. Los objetos de carga de trabajo conservan únicamente la identidad, los UID del propietario y la anotación de revisión del despliegue.
 
 ```figure
 pj-kubernetes-event-storyboard-1
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Parse([]byte)(Bundle,error)`. Reject files over one MiB, trailing JSON, absent item arrays, invalid timestamps, count below one, duplicate workload UIDs and missing event/object UIDs. A missing count defaults to one. Unknown Kubernetes fields are intentionally ignored.
+`Parse([]byte)(Bundle,error)`. Rechaza archivos de más de un MiB, JSON con datos sobrantes al final, arrays de elementos ausentes, marcas de tiempo inválidas, recuentos menores que uno, UID de carga de trabajo duplicados y UID de evento u objeto ausentes. Un recuento ausente toma el valor uno. Los campos de Kubernetes desconocidos se ignoran de forma intencional.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados, separados de la fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py kubernetes-event-storyboard --init /tmp/kubernetes-event-storyboard-work
 python3 scripts/project_test.py kubernetes-event-storyboard --stage 1 --path /tmp/kubernetes-event-storyboard-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del starter de la primera etapa; las notas de los starters posteriores describen el comportamiento nuevo. Las pruebas importan el espacio de trabajo del aprendiz. Cuando apruebes la etapa, ejecuta con tus propios datos el comando del README.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Export a fresh cluster snapshot with kubectl get events -A -o json and the relevant workloads. Do not infer observation time from an event timestamp.
+Exporta una instantánea nueva del clúster con kubectl get events -A -o json y las cargas de trabajo relevantes. No deduzcas el momento de observación a partir de la marca de tiempo de un evento.
 
-[Kubernetes core Event API](https://kubernetes.io/docs/reference/kubernetes-api/core/event-v1/).
+[API de Event del núcleo de Kubernetes](https://kubernetes.io/docs/reference/kubernetes-api/core/event-v1/).

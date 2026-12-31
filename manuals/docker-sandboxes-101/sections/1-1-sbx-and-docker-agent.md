@@ -2,9 +2,9 @@
 
 > Cada binario posee una cosa: sbx posee la microVM, su proxy y su almacén de secretos, y docker-agent posee el bucle entre un modelo, herramientas y subagentes.
 
-Quieres que un agente de código trabaje en un repositorio, pero que no lea tus claves SSH ni llame a cualquier host que se le antoje. Docker te da dos programas de línea de comandos para ese trabajo, `sbx` y `docker-agent`. Un Mac con Docker Desktop también tiene un tercer nombre, `docker agent`, y esta sección traza la línea entre los tres.
+Quieres que un agente de código trabaje en un repositorio, pero sin leer tus claves SSH ni llamar a cualquier host. Docker te da dos programas de línea de comandos para ese trabajo, `sbx` y `docker-agent`. Un Mac con Docker Desktop también tiene un tercer nombre, `docker agent`, y esta sección traza la línea entre los tres.
 
-Al terminar esta sección puedes nombrar al dueño de cada parte de un run con sandbox y elegir una ruta de lanzamiento. También puedes distinguir dos binarios de agente en una sola máquina.
+Al terminar esta sección puedes nombrar al dueño de cada parte de una ejecución con sandbox y elegir una ruta de lanzamiento. También puedes distinguir dos binarios de agente en una sola máquina.
 
 ## Lo que posee sbx
 
@@ -12,7 +12,7 @@ Al terminar esta sección puedes nombrar al dueño de cada parte de un run con s
 
 **sandboxd:** el daemon del host detrás de cada comando `sbx` local, al que se llega en `$HOME/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/sandboxd.sock` ([la captura](manuals/docker-sandboxes-101/capture/out/02-daemon-status.txt)). `sbx` corre sin Docker Desktop y sin Docker Engine {{docs-sbx Install Docker Sandboxes}}. Sí necesitas un inicio de sesión de Docker con `sbx login`, y `sbx diagnose` lo reporta como `Authentication — authenticated` ([la captura](manuals/docker-sandboxes-101/capture/out/02-diagnose.txt)). [El conflicto C15](#s-ref-sources-and-the-conflicts-register) registra por qué ambas afirmaciones se sostienen.
 
-El daemon también ejecuta el proxy, y una de sus dos categorías de log es `proxy` {{help-sbx sbx daemon log-level set}}. Toda conexión TCP saliente de la sandbox pasa por un proxy en tu host {{docs-sbx Architecture}}. En macOS, `sbx secret set` guarda cada clave en el Keychain del sistema {{docs-sbx Where secrets are stored}}. El proxy agrega la clave a una petición después de que la petición sale de la VM, así que la VM solo ve el marcador `proxy-managed` ([la captura](manuals/docker-sandboxes-101/capture/out/04-env.txt)). [El proxy](#s-sbx-policy-log-and-the-proxy) y [los secretos](#s-sbx-secret-set-import-and-set-custom) desmenuzan cada uno, y [la figura](#fig-1-1) muestra quién posee qué.
+El daemon también ejecuta el proxy, y una de sus dos categorías de log es `proxy` {{help-sbx sbx daemon log-level set}}. Toda conexión TCP saliente de la sandbox pasa por un proxy en tu host {{docs-sbx Architecture}}. En macOS, `sbx secret set` guarda cada clave en el Keychain del sistema {{docs-sbx Where secrets are stored}}. El proxy agrega la clave a una petición cuando ya salió de la VM. Así, la VM solo ve el marcador `proxy-managed` ([la captura](manuals/docker-sandboxes-101/capture/out/04-env.txt)). [El proxy](#s-sbx-policy-log-and-the-proxy) y [los secretos](#s-sbx-secret-set-import-and-set-custom) desmenuzan cada uno, y [la figura](#fig-1-1) muestra quién posee qué.
 
 ```figure
 id: fig-1-1
@@ -120,7 +120,7 @@ Commit: Homebrew
 
 Las pistas que imprime v1.149.0 todavía dicen `docker agent sandbox allow <host>` ([la captura](manuals/docker-sandboxes-101/capture/out/16-sandbox-list.txt)), y en este Mac ese comando ejecuta v1.144.0. Este manual escribe `docker-agent` en cada comando y fija v1.149.0, como resuelve [el conflicto C48](#s-ref-sources-and-the-conflicts-register). Un tercer build corre dentro de la plantilla de la sandbox, como muestra [la sección siguiente](#s-docker-agent-run-sandbox-end-to-end).
 
-La misma lista de plugins guarda `sandbox v0.13.0`, y `docker sandbox` imprime solo su aviso de eliminación ([la captura](manuals/docker-sandboxes-101/capture/out/29-docker-sandbox.txt)). [La sección de migración](#s-from-docker-sandbox-and-cagent-to-sbx-and-docker-agent) mapea sus comandos. La lista también guarda `ai v1.31.0`, el plugin detrás de `docker ai`, al que las docs llaman Gordon, el asistente de IA integrado en Docker {{docs-agent Docker Agent}}. Gordon queda fuera de este manual.
+La misma lista de plugins guarda `sandbox v0.13.0`, y `docker sandbox` imprime solo su aviso de eliminación ([la captura](manuals/docker-sandboxes-101/capture/out/29-docker-sandbox.txt)). [La sección de migración](#s-from-docker-sandbox-and-cagent-to-sbx-and-docker-agent) mapea sus comandos. La lista también guarda `ai v1.31.0`, el plugin detrás de `docker ai`. Las docs llaman Gordon a ese asistente de IA integrado en Docker {{docs-agent Docker Agent}}. Gordon queda fuera de este manual.
 
 ```takeaways
 - Instala `sbx`, inicia sesión con `sbx login` y ejecuta sandboxes sin Docker Desktop.

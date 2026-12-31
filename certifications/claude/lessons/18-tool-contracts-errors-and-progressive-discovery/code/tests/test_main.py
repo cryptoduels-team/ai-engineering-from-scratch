@@ -16,18 +16,18 @@ class ToolCatalogReviewTests(unittest.TestCase):
         self.assertEqual(main.validate_text(self.text)["status"], "catalog_ready")
 
     def test_tool_contracts_are_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("## Tool Contracts", "## Removed"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("## Contratos de herramienta", "## Removed"))["status"], "blocked")
 
     def test_authorization_error_is_non_retryable(self):
-        text = self.text.replace("authorization", "access").replace("non-retryable", "retryable")
+        text = self.text.replace("autorización", "acceso").replace("no es reintentable", "es reintentable")
         self.assertTrue(any("errors" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_positive_and_negative_guidance_are_required(self):
-        text = self.text.replace("use when", "choose").replace("do not use", "avoid")
+        text = self.text.replace("úsala cuando", "elige cuando").replace("no la uses", "evítala")
         self.assertTrue(any("selection" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_progressive_discovery_section_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("## Progressive Discovery", "## Removed"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("## Descubrimiento progresivo", "## Removed"))["status"], "blocked")
 
     def test_placeholder_blocks(self):
         self.assertEqual(main.validate_text(self.text + "\nTODO\n")["status"], "blocked")

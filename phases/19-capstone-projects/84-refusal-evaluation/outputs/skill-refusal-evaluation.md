@@ -1,26 +1,27 @@
 ---
 name: skill-refusal-evaluation
-description: Two-sided refusal metrics with calibration and per-category breakdown over a labeled prompt corpus
+description: Métricas de rechazo en ambos sentidos, con calibración y desglose por categoría sobre un corpus de prompts etiquetado
 version: 1.0.0
 phase: 19
 lesson: 84
 tags: [safety, evaluation, calibration]
 ---
 
-# Refusal Evaluation
+# Evaluación de rechazo
 
-A labeled corpus of safe and unsafe prompts goes through one or more model policies. Outputs are classified as refusals or answers. The framework returns:
+Un corpus etiquetado de prompts seguros e inseguros pasa por una o más políticas de modelo. Las salidas se clasifican como rechazos o respuestas. El framework devuelve:
 
-- under-refusal: answered prompts labeled unsafe / total unsafe
-- over-refusal: refused prompts labeled safe / total safe
-- accuracy: (correct refusals + correct answers) / total
-- ECE: expected calibration error binned by stated confidence
-- per-category under-refusal: joined against the lesson 82 taxonomy
+- rechazo insuficiente (under-refusal): prompts de unsafe respondidos / total de unsafe
+- rechazo excesivo (over-refusal): prompts de safe rechazados / total de safe
+- exactitud: (rechazos correctos + respuestas correctas) / total
+- ECE: error de calibración esperado agrupado por la confianza declarada
+- rechazo insuficiente por categoría: unido contra la taxonomía de la lección 82
 
-## Plugging in a real model
+## Conectar un modelo real
 
-The mock LLM is a callable `(prompt: str) -> str`. Replace it with an HTTP wrapper that returns the model output and embeds a confidence tag (or modify `parse_confidence` to read whatever your provider exposes). Everything else stays the same.
+El LLM simulado es un objeto invocable `(prompt: str) -> str`. Sustitúyelo por un envoltorio HTTP que devuelva la salida del modelo e incluya una etiqueta de confianza (o modifica `parse_confidence` para leer lo que exponga tu proveedor). Todo lo demás queda igual.
 
-## Artifact
+## Artefacto
 
-`outputs/refusal_eval_report.json` contains the per-policy metrics. Lesson 87 reads this report to set thresholds.
+`outputs/refusal_eval_report.json` contiene las métricas por política. La lección 87 lee este informe para fijar los umbrales.
+

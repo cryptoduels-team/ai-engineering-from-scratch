@@ -51,11 +51,11 @@ const narrowest = Math.min(...widths);
 
 module.exports = figure('fig-r-11b', {
   height: Y0 + nRows * RH + GROUPS.length * (HEAD + 6) + 50,
-  title: 'El pass rate y su intervalo para cada celda del segundo bench',
-  desc: `Puntos con intervalos Wilson de 95 por ciento para ${nRows} celdas del segundo bench, en ${GROUPS.length} grupos: dos experimentos de profile en Qwen3 4B y Qwen3 8B, la eval tool en cuatro modelos, y una run de rubric. ${small} de las celdas tienen menos de 30 tasks. El intervalo más ancho es de ${Math.round(100 * widest)} puntos y el más estrecho de ${Math.round(100 * narrowest)} puntos.`,
+  title: 'La tasa de aprobación y su intervalo para cada celda del segundo bench',
+  desc: `Puntos con intervalos Wilson de 95 por ciento para ${nRows} celdas del segundo bench, en ${GROUPS.length} grupos: dos experimentos de profile en Qwen3 4B y Qwen3 8B, la eval tool en cuatro modelos, y una ejecución de rubric. ${small} de las celdas tienen menos de 30 tareas. El intervalo más ancho es de ${Math.round(100 * widest)} puntos y el más estrecho de ${Math.round(100 * narrowest)} puntos.`,
 }, f => {
   f.kicker(20, 22, 'celda');
-  f.kicker(620, 22, 'pass de n', { anchor: 'end' });
+  f.kicker(620, 22, 'aprobaciones de n', { anchor: 'end' });
   [0, 0.5, 1].forEach(v => {
     f.text(px(v), 44, `${v * 100}%`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
   });
@@ -77,6 +77,6 @@ module.exports = figure('fig-r-11b', {
     y += 6;
   });
   f.beat(0);
-  f.text(20, y + 8, 'Los bigotes son intervalos Wilson de 95%. Los conteos rosa son celdas con menos de 30 tasks.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, y + 24, 'La celda de rubric solo contiene tasks que falló el loop plain, así que su baseline es 0 de 25.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 8, 'Los bigotes son intervalos Wilson de 95%. Los conteos rosa son celdas con menos de 30 tareas.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 24, 'La celda de rubric solo contiene tareas que falló el bucle plano, así que su línea base es 0 de 25.', { size: 11, serif: true, hue: 'ink-soft' });
 });

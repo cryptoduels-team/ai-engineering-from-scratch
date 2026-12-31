@@ -2,10 +2,10 @@
 
 > Un programa compilado es un conjunto de tablas que se apuntan entre sí. Un lector escrito por ti da una salida que puedes comprobar byte a byte.
 
-**Type:** Build
-**Languages:** Python (biblioteca estándar), TypeScript, C (solo como fixture)
-**Prerequisites:** Fase 0 · 01 (Entorno de desarrollo) con clang instalado, Python 3.10 o posterior, aritmética hexadecimal
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (biblioteca estándar), TypeScript, C (solo como fixture)
+**Prerrequisitos:** Fase 0 · 01 (Entorno de desarrollo) con clang instalado, Python 3.10 o posterior, aritmética hexadecimal
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 

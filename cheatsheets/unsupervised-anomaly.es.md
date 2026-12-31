@@ -2,7 +2,7 @@
 id: unsupervised-anomaly
 title: Clustering, Dimensionality Reduction and Anomalies
 code: CD
-subtitle: Cluster, reduce and flag outliers without labels. K-Means, DBSCAN, GMM, PCA, Isolation Forest, LOF.
+subtitle: Agrupa datos, reduce dimensiones y detecta anomalías sin etiquetas. K-means, DBSCAN, GMM, PCA, Isolation Forest y LOF.
 hue: 280
 sources: phases/02-ml-fundamentals/07-unsupervised-learning, phases/02-ml-fundamentals/16-anomaly-detection, phases/01-math-foundations/10-dimensionality-reduction
 source_hash: 3ccb116dd003a31f
@@ -13,15 +13,15 @@ type: architecture
 from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
 ```arch
-node | raw | 1,2 | Raw data | no labels
-node | pca | 2,1 | PCA | keep 90-95% variance
-node | clu | 3,1 | Clustering | K-Means, DBSCAN, GMM
+node | raw | 1,2 | Datos originales | sin etiquetas
+node | pca | 2,1 | PCA | conserva 90-95% de varianza
+node | clu | 3,1 | Agrupamiento | K-Means, DBSCAN, GMM
 node | det | 2,3 | Detector | Isolation Forest, LOF
-node | rec | 3,2 | Reconstruction error | high error is an outlier
-node | score | 3,3 | Anomaly score | rank, then threshold
-node | flag | 4,2 | Flagged points | human review
+node | rec | 3,2 | Error de reconstrucción | alto indica un valor atípico
+node | score | 3,3 | Puntuación de anomalía | ordena y aplica el umbral
+node | flag | 4,2 | Casos señalados | revisión humana
 edge | raw | pca |
-edge | pca | clu | reduced
+edge | pca | clu | reducción
 edge | pca | rec |
 edge | raw | det |
 edge | det | score |
@@ -57,7 +57,7 @@ sklearn_pca = SklearnPCA(n_components=2)          # explained_variance_ratio_
 tsne = TSNE(n_components=2, perplexity=30, random_state=42)
 reducer = UMAP(n_components=2, n_neighbors=15, min_dist=0.1, random_state=42)
 iso = IsolationForest(n_estimators=100, contamination=0.05, random_state=42)
-iso.fit(X_train)                                  # fit on normal data
+iso.fit(X_train)                                  # ajusta con datos normales
 lof = LocalOutlierFactor(n_neighbors=20, contamination=0.05, novelty=True)
 oc_svm = OneClassSVM(kernel="rbf", gamma="auto", nu=0.05)
 ```
@@ -70,18 +70,18 @@ from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-m
 - **Silhouette**: $(b - a) / \max(a, b)$, de -1 (cluster equivocado) a +1.
 - **Z-score**: $(x - \text{mean}) / \text{std}$. Marca cuando el valor absoluto pasa el threshold.
 - **Vallas IQR**: $Q1 - \text{factor} \cdot IQR$ y $Q3 + \text{factor} \cdot IQR$, con $IQR = Q3 - Q1$.
-- **Score de aislamiento**: $2^{-\text{average\_path\_length}(x) / c(n)}$. Cerca de 1 es anomalía, cerca de 0.5 es normal.
+- **Puntuación de aislamiento**: $2^{-\text{average\_path\_length}(x) / c(n)}$. Cerca de 1 es anomalía, cerca de 0.5 es normal.
 - **c(n)**: `2 * H(n-1) - 2*(n-1)/n`, longitud de camino esperada de una búsqueda fallida.
 - **Ratio explicado**: $\text{eigenvalue}_k / \sum \text{all eigenvalues}$
 - **Fracción de PCA perdida**: eigenvalues descartados sobre todos los eigenvalues.
 
-## Clustering: usa X cuando
+## Qué método de agrupamiento elegir
 type: command-table
 from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md
 
 | Comando | Qué hace |
 |---|---|
-| K-Means | Datos grandes, clusters esféricos, K conocido. Le perjudican los outliers |
+| K-Means | Datos grandes, clusters esféricos, K conocido. Le perjudican los valores atípicos |
 | DBSCAN | K desconocido, cualquier forma, encuentra ruido. Falla con densidad variable |
 | Hierarchical | Datos pequeños, necesita un dendrograma. Memoria $O(n^2)$ |
 | GMM | Clusters elípticos solapados, asignaciones suaves |
@@ -97,7 +97,7 @@ from: phases/01-math-foundations/10-dimensionality-reduction/docs/en.md, phases/
 | t-SNE | Plots 2D de vecindarios locales. Bajo 10k muestras |
 | UMAP | Plots 2D a escala. Algo de estructura global |
 | Kernel PCA | Manifold no lineal. La matriz kernel es n por n |
-| Z-score / IQR | Una feature a la vez. Muy rápido |
+| Z-score / IQR | Una característica a la vez. Muy rápido |
 | Isolation Forest | Sin supuestos. Funciona en altas dimensiones |
 | LOF | Anomalías locales, clusters de distinta densidad. Lento |
 | One-Class SVM | Datos pequeños a medianos. La matriz kernel crece cuadráticamente |
@@ -107,10 +107,10 @@ type: flow
 from: phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md
 
 1. **Baseline**: recoge un periodo con pocas anomalías o ninguna.
-2. **Features**: añade stats rodantes, features de tiempo y ratios.
-3. **Train**: ajusta el detector sobre el baseline. Aprende lo normal.
-4. **Score**: da a cada observación nueva un anomaly score.
-5. **Threshold**: elige el corte según el coste de falsas alarmas y omisiones.
+2. **Características**: añade estadísticas móviles, características de tiempo y ratios.
+3. **Entrenar**: ajusta el detector sobre la línea base. Aprende lo normal.
+4. **Puntuar**: da a cada observación nueva una puntuación de anomalía.
+5. **Umbral**: elige el corte según el coste de falsas alarmas y omisiones.
 6. **Alerta**: manda los puntos marcados a revisión humana.
 7. **Feedback**: registra anomalías verdaderas y falsas alarmas. Ajusta el threshold.
 
@@ -124,7 +124,7 @@ from: phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md, phases/02-ml-fu
 | `factor` de IQR | 1.5 | 3.0 marca menos puntos |
 | `n_estimators` | 100 | Árboles de aislamiento. Normalmente suficiente |
 | `max_samples` | 256 | Filas por árbol, del paper original |
-| Threshold de `predict` | 0.5 | Score por encima es anomalía |
+| Umbral de `predict` | 0.5 | Puntuación por encima es anomalía |
 | `contamination` | 0.05 | Fija el corte nada más, no los scores |
 | Perplejidad de t-SNE | 30 | Rango típico 5-50 |
 | Varianza conservada | 0.95 | O 0.90 para el corte de PCA |
@@ -136,10 +136,10 @@ from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-m
 | Síntoma | Causa | Arreglo |
 |---|---|---|
 | K-Means parte mal las lunas | Los clusters no son esféricos | Usa DBSCAN con eps=0.3 |
-| Los resultados de K-Means cambian por run | Mínimo local de la inercia | Fija la seed o usa K-Means++ |
-| El z-score se pierde puntos | Datos multimodales u outliers en entrenamiento | Usa IQR o Isolation Forest |
-| Los métodos por feature se pierden un punto | Anómalo solo en el espacio conjunto | Usa Isolation Forest |
-| 99.9% de accuracy, ninguna captura | 0.1% de anomalías, la accuracy no sirve | Precision@k y AUPRC |
+| Los resultados de K-Means cambian por ejecución | Mínimo local de la inercia | Fija la semilla o usa K-Means++ |
+| El z-score pierde puntos | Datos multimodales o valores atípicos en entrenamiento | Usa IQR o Isolation Forest |
+| Los métodos por característica pierden un punto | Anómalo solo en el espacio conjunto | Usa Isolation Forest |
+| 99.9% de exactitud, ninguna captura | 0.1% de anomalías, la exactitud no sirve | Precision@k y AUPRC |
 | Los operadores ignoran las alertas | Demasiadas falsas alarmas | Empieza con un threshold alto |
 | La mediana del score sube | Los datos cambiaron o el modelo está viejo | Reentrena con datos normales recientes |
 | Los gaps entre clusters de t-SNE difieren | Las distancias entre clusters no significan nada | Lee solo los clusters |
@@ -148,7 +148,7 @@ from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-m
 type: glossary
 from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
-- **DBSCAN**: clustering por densidad. Puntos core, border y noise.
+- **DBSCAN**: agrupamiento por densidad. Puntos núcleo, borde y ruido.
 - **GMM**: Gaussian Mixture Model. K gaussianas con asignaciones suaves.
 - **EM**: Expectation-Maximization. Paso E de probabilidades, paso M de parámetros.
 - **PCA**: Principal Component Analysis. Ejes de varianza máxima.
@@ -161,7 +161,7 @@ from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-m
 type: qa
 from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
-- **¿Cómo elijo K?** Busca el codo en la inercia. Comprueba el silhouette score.
+- **¿Cómo elijo K?** Busca el codo en la inercia. Comprueba la puntuación de silueta.
 - **¿Por qué modelar datos normales?** Las anomalías son raras y cambian. Las desviaciones de lo normal incluyen tipos nuevos.
 - **¿Cuál es el mejor setup de entrenamiento?** Semi-supervisado: ajusta solo sobre un set limpio de datos normales.
 - **¿Pocas anomalías etiquetadas?** Úsalas para evaluación, no para entrenamiento.

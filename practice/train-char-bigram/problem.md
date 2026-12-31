@@ -19,25 +19,25 @@ Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `ids` | array int | `(T,)` | los ids de carácter del texto de entrenamiento, de 0 a `vocab_size - 1` |
+| `ids` | arreglo de tipo int | `(T,)` | los ids de carácter del texto de entrenamiento, de 0 a `vocab_size - 1` |
 | `vocab_size` | int | | el número de caracteres, 29 |
 | `rng` | `np.random.Generator` | | la única fuente de números aleatorios |
 | `model` | cualquiera | | el valor que devuelve `train` |
-| `prev_ids` | array int | `(M,)` | los caracteres de contexto |
+| `prev_ids` | arreglo de tipo int | `(M,)` | los caracteres de contexto |
 
 - `train` devuelve el modelo. El modelo puede ser cualquier valor de Python, por ejemplo la matriz $W$.
-- `next_log_probs` devuelve un array float de forma `(M, 29)`. La fila $i$ guarda las log-probabilidades de los 29 caracteres tras `prev_ids[i]`.
+- `next_log_probs` devuelve un arreglo de tipo float de forma `(M, 29)`. La fila $i$ guarda las logaritmo de la probabilidades de los 29 caracteres tras `prev_ids[i]`.
 
 ## Restricciones
 
 - Presupuesto: como mucho 300 pasos de actualización, o sea como mucho 300 llamadas a `report`.
 - Objetivo: una log-verosimilitud negativa media de como mucho 2.55 nats por carácter sobre un texto reservado de otras entradas del glosario. Esta página no muestra ese texto. Un modelo uniforme da $\log 29 = 3.367$. Un modelo unigrama que ignora el contexto da unos 2.9.
-- Entrena con descenso de gradiente. Los pares que nunca aparecen en el texto deben conservar una log-probabilidad finitaite log probability.
+- Entrena con descenso de gradiente. Los pares que nunca aparecen en el texto deben conservar una logaritmo de la probabilidad finitaite log probability.
 - Toma cada número aleatorio de `rng`. La misma semilla debe dar el mismo modelo.
-- Do not change `ids`.
-- Usa solo numpy. Un Envío completo tiene un límite de 15 segundos.
+- No modifiques `ids`.
+- Usa solo NumPy. Un Envío completo tiene un límite de 15 segundos.
 
-## Examples
+## Ejemplos
 
 ```python
 ids = encode(TEXT)

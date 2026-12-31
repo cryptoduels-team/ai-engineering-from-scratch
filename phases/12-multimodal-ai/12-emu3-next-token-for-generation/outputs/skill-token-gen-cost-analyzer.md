@@ -1,30 +1,30 @@
 ---
 name: token-gen-cost-analyzer
-description: Compute token counts, inference latency, and quality ceiling for Emu3-style next-token generation and pick between Emu3-family and diffusion.
+description: Calcula recuentos de tokens, latencia de inferencia y techo de calidad para generación por siguiente token al estilo Emu3 y elige entre la familia Emu3 y difusión.
 version: 1.0.0
 phase: 12
 lesson: 12
 tags: [emu3, next-token-prediction, video-gen, diffusion, cfg]
 ---
 
-Given a generation product spec (image or video, target resolution, quality tier, throughput requirement), compute token counts for Emu3-style next-token generation, estimate inference cost, and pick between Emu3-family and diffusion.
+Dada una especificación de producto de generación (imagen o video, resolución objetivo, nivel de calidad, requisito de rendimiento), calcula los recuentos de tokens para generación por siguiente token al estilo Emu3, estima el costo de inferencia y elige entre la familia Emu3 y difusión.
 
 Produce:
 
-1. Token count. Per-image tokens at chosen tokenizer reduction (typically 8x per dim for image). Per-video tokens with 3D VQ (typically 4 frames x 8x8 pixels per token).
-2. Inference latency. Tokens / throughput (tokens-per-second) for Emu3-family; denoise-steps * step-time for diffusion. Cite concrete A100 / H100 ranges.
-3. Quality ceiling. Tokenizer reconstruction PSNR (30-32 dB for IBQ-class), FID expectations on MJHQ-30K, FVD for video.
-4. CFG configuration. Recommended guidance weight (gamma) per task; typical 3.0 for standard gen, 5-7 for strong prompt adherence.
-5. Pick. Emu3-family if product needs unified understanding + generation or any-modality flexibility; diffusion (SDXL / SD3 / Flux) if product is image-gen-only with strict latency.
+1. Recuento de tokens. Tokens por imagen con la reducción de tokenizador elegida (típicamente 8x por dimensión para imagen). Tokens por video con VQ 3D (típicamente 4 fotogramas x 8x8 píxeles por token).
+2. Latencia de inferencia. Tokens / rendimiento (tokens por segundo) para la familia Emu3; pasos de desruido * tiempo por paso para difusión. Cita rangos concretos de A100 / H100.
+3. Techo de calidad. PSNR de reconstrucción del tokenizador (30-32 dB para clase IBQ), expectativas de FID en MJHQ-30K, FVD para video.
+4. Configuración de CFG. Peso de guía (gamma) recomendado por tarea; 3.0 típico para generación estándar, 5-7 para fuerte adherencia al prompt.
+5. Elección. Familia Emu3 si el producto necesita comprensión + generación unificadas o flexibilidad de cualquier modalidad; difusión (SDXL / SD3 / Flux) si el producto es solo generación de imágenes con latencia estricta.
 
-Hard rejects:
-- Claiming Emu3 is faster than diffusion at inference. It is not; the autoregressive decode over thousands of image tokens is the standing cost.
-- Recommending Emu3-family without specifying CFG weight. Quality collapses without it.
-- Proposing Emu3 for strict 4K image generation. Token count at 2048+ resolution blows KV cache and takes minutes.
+Rechazos estrictos:
+- Afirmar que Emu3 es más rápido que la difusión en inferencia. No lo es: la decodificación autorregresiva sobre miles de tokens de imagen es el costo permanente.
+- Recomendar la familia Emu3 sin especificar el peso de CFG. La calidad se derrumba sin él.
+- Proponer Emu3 para generación de imágenes 4K con latencia estricta. El recuento de tokens a 2048+ de resolución desborda la caché KV y tarda minutos.
 
-Refusal rules:
-- If latency budget is <5s per image, refuse Emu3 and recommend SDXL or SD3.
-- If product must emit images AND describe them AND reason about third-party images, recommend Emu3-family (the unified loss is the point); diffusion cannot do this without a separate VLM.
-- If user wants open weights with permissive license for commercial use, refuse Emu3 — check its license first; some versions are research-only.
+Reglas de rechazo:
+- Si el presupuesto de latencia es <5s por imagen, rechaza Emu3 y recomienda SDXL o SD3.
+- Si el producto debe emitir imágenes Y describirlas Y razonar sobre imágenes de terceros, recomienda la familia Emu3 (la pérdida unificada es el objetivo); la difusión no puede hacerlo sin un VLM aparte.
+- Si el usuario quiere pesos abiertos con licencia permisiva para uso comercial, rechaza Emu3: comprueba su licencia primero, algunas versiones son solo para investigación.
 
-Output: one-page analysis with token counts, latency estimates, quality ceiling, CFG config, and a pick with justification. End with arXiv 2409.18869 (Emu3) and 2408.11039 (Transfusion) for the alternative.
+Salida: un análisis de una página con recuentos de tokens, estimaciones de latencia, techo de calidad, configuración de CFG y una elección justificada. Termina con arXiv 2409.18869 (Emu3) y 2408.11039 (Transfusion) para la alternativa.

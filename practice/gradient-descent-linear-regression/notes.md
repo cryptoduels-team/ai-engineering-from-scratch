@@ -10,6 +10,6 @@ El descenso de gradiente da un paso desde un punto. Ambos gradientes describen l
 
 Para este costo, el paso es estable cuando $\eta$ es menor que $1 / \lambda_{\max}$, donde $\lambda_{\max}$ es el autovalor más grande de $\frac{1}{n} X^\top X$ con una columna de unos añadida. Un paso más grande hace que el costo crezca en cada época. Estandariza las características primero, como hace la lección, para que una sola tasa de aprendizaje funcione para todos los pesos.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 El mismo bucle de predecir, costo, gradiente y actualización entrena la regresión logística en la siguiente lección. Solo cambian la predicción y el costo. Las lecciones del optimizador reemplazan la actualización simple con momentum y Adam.

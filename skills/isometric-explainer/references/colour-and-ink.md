@@ -1,80 +1,80 @@
-# Colour and ink
+# Color y tinta
 
-This is the look for every machine page. Colour shows what each part is made of. Ink shows its shape. The motion and the model stay the same. Only the paint changes. `kit/ink.mjs` holds the code. This file says how to use it.
+Este es el aire de toda página de máquina. El color muestra de qué está hecha cada parte. La tinta muestra su forma. El movimiento y el modelo se quedan igual. Solo cambia la pintura. `kit/ink.mjs` guarda el código. Este archivo dice cómo usarlo.
 
-## The look in one list
+## El aire en una lista
 
-- Warm paper behind the stage: `#f2efe7` in light, `#1f1c18` in dark.
-- Flat colour with three tones for each material: light, mid and dark. The tone of a face comes from the direction it faces. There are no gradients.
-- One body colour for the stations, picked with the swatches. The carriage or other main mover uses a second colour so that it stands out.
-- Dark navy ink. A heavy outline round each main body, about 2.6 px. Inner edges are 1.2 px, and seams and grooves are about 0.7 px in a soft ink.
-- A flat, hard-edged warm grey cast shadow on the bench, short and joined to the part that casts it. Never blue or purple, and never blurred.
-- Glass where a station shows something inside: a light tint and one or two white streaks.
-- Status lights: green when a station finished and red when it failed or reported a gap.
-- Pill labels with leader lines, and a "Hand-drawn wobble" slider.
+- Papel cálido detrás del escenario: `#f2efe7` en claro, `#1f1c18` en oscuro.
+- Color plano con tres tonos por material: claro, medio y oscuro. El tono de una cara sale de la dirección a la que mira. No hay degradados.
+- Un color de cuerpo para las estaciones, elegido con las muestras. El carro u otro elemento móvil principal usa un segundo color para que destaque.
+- Tinta azul marino oscura. Un contorno grueso alrededor de cada cuerpo principal, de unos 2.6 px. Las aristas internas son de 1.2 px, y las costuras y ranuras de unos 0.7 px en tinta suave.
+- Una sombra proyectada plana, de borde duro y gris cálida sobre el banco, corta y unida a la parte que la proyecta. Nunca azul ni púrpura, y nunca desenfocada.
+- Vidrio donde una estación muestra algo dentro: un tinte claro y una o dos vetas blancas.
+- Luces de estado: verde cuando una estación terminó y rojo cuando falló o informó de un hueco.
+- Etiquetas en forma de píldora con líneas guía, y un deslizador «Hand-drawn wobble».
 
-## Materials
+## Materiales
 
-`inkSolid(paths, style)` replaces `solidSvg`. It adds the class `m-<material>` to the solid, and CSS gives each material its three tones.
+`inkSolid(paths, style)` sustituye a `solidSvg`. Añade la clase `m-<material>` al sólido, y el CSS da a cada material sus tres tonos.
 
-| Material | Use it for | Set it with |
+| Material | Úsalo para | Fíjalo con |
 |---|---|---|
-| `mid` | station bodies, the body colour | `tone: "mid"`, the default for boxes |
-| `hi` | small light parts: heads, tiles, cards, paper | `tone: "hi"` |
-| `lo` | metal: bases, rails, rods, lamp housings | `tone: "lo"` |
-| `board` | the bench plate and anything off | `material: "board"` |
-| `ride` | the main mover, in a second colour | `material: "ride"` |
-| `glass` | covers and windows | `glassSvg(...)` |
-| `lamp` | status lights | `material: "lamp"`, then `data-state="ok"` or `"bad"` on a parent |
+| `mid` | cuerpos de estación, el color de cuerpo | `tone: "mid"`, el valor por defecto de las cajas |
+| `hi` | partes pequeñas y claras: cabezales, tejas, tarjetas, papel | `tone: "hi"` |
+| `lo` | metal: bases, raíles, barras, carcasas de lámpara | `tone: "lo"` |
+| `board` | la placa del banco y todo lo apagado | `material: "board"` |
+| `ride` | el elemento móvil principal, en un segundo color | `material: "ride"` |
+| `glass` | tapas y ventanas | `glassSvg(...)` |
+| `lamp` | luces de estado | `material: "lamp"`, después `data-state="ok"` o `"bad"` en un padre |
 
-The kit maps the four shade bands of a solid to three tones. The top face and band 3 get the light tone, bands 2 and 1 get the mid tone, and band 0 gets a mix of mid and dark. The dark tone alone reads as an ink line, so it is never used on a whole face.
+El kit asigna las cuatro bandas de sombra de un sólido a tres tonos. La cara superior y la banda 3 reciben el tono claro, las bandas 2 y 1 reciben el tono medio, y la banda 0 recibe una mezcla de medio y oscuro. El tono oscuro a solas se lee como una línea de tinta, así que nunca se usa en una cara entera.
 
-A part that a setting switches off keeps its shape and takes the board colours: put `data-off` on its group. Do not use opacity for this. Faded parts show the parts behind them and look like glass.
+Una parte que un ajuste apaga conserva su forma y toma los colores del tablero: pon `data-off` en su grupo. No uses opacidad para esto. Las partes atenuadas dejan ver las que hay detrás y parecen de vidrio.
 
-## Ink
+## Tinta
 
-- Draw a silhouette for each main body with `silhouetteSvg(points3, P)`. Pass the eight corners of one convex box. A hull over a part with a step or a gap draws a false straight line across the gap, so draw one hull for the base and one for the body.
-- Paint the silhouette as the last child of the body item, so that the body's own faces do not cover it.
-- Thin parts such as rods and posts keep the 1.1 px edge. They must look thin.
+- Dibuja una silueta para cada cuerpo principal con `silhouetteSvg(points3, P)`. Pasa las ocho esquinas de una caja convexa. Un casco sobre una parte con un escalón o un hueco dibuja una línea recta falsa a través del hueco, así que dibuja un casco para la base y otro para el cuerpo.
+- Pinta la silueta como el último hijo del elemento del cuerpo, para que las caras del propio cuerpo no la tapen.
+- Las partes finas como barras y postes conservan la arista de 1.1 px. Deben verse finas.
 
-## Cast shadows
+## Sombras proyectadas
 
-- `castShadowSvg(points3, P, z0)` pushes the points along the light onto the plane `z0` and fills their hull. The light is fixed: shadows fall toward the viewer and a little to the left.
-- Draw all shadows in one item with a large negative bias, so that they paint after the bench and before everything that stands on it.
-- One shadow for each body. Do not cast shadows of high, thin parts such as arms: their shadow lands away from the base and reads as a second object.
-- The bench itself can cast one shadow onto the paper below it.
+- `castShadowSvg(points3, P, z0)` empuja los puntos a lo largo de la luz hasta el plano `z0` y rellena su casco. La luz es fija: las sombras caen hacia el espectador y un poco a la izquierda.
+- Dibuja todas las sombras en un solo elemento con un sesgo negativo grande, para que se pinten después del banco y antes que todo lo que se apoya en él.
+- Una sombra por cuerpo. No proyectes sombras de partes altas y finas como los brazos: su sombra cae lejos de la base y se lee como un segundo objeto.
+- El banco mismo puede proyectar una sombra sobre el papel de debajo.
 
-## Glass
+## Vidrio
 
-- `glassSvg(x0, y0, z0, x1, y1, z1, P)` draws a tinted box and two streaks on its front face.
-- Give the glass a depth bias between the contents and anything that moves above them. The contents paint first, then the glass, then the mover.
+- `glassSvg(x0, y0, z0, x1, y1, z1, P)` dibuja una caja con tinte y dos vetas en su cara frontal.
+- Dale al vidrio un sesgo de profundidad entre el contenido y cualquier cosa que se mueva por encima. El contenido se pinta primero, después el vidrio, después el elemento móvil.
 
-## Status lights
+## Luces de estado
 
-- Put one lamp on each station, on the top face where no arm or head passes in front of it. Check the 4x close-up: a lamp that sits under a head disappears.
-- The model decides the state. A beat sets `pose.lamps[station]` to `ok` or `bad`, and `draw()` copies it to `data-state`. A gap counts as bad: an unknown name, a refused lift, a jump into the middle of an instruction.
+- Pon una lámpara en cada estación, en la cara superior donde ningún brazo ni cabezal pase por delante. Comprueba el acercamiento 4x: una lámpara bajo un cabezal desaparece.
+- El modelo decide el estado. Un compás pone `pose.lamps[station]` en `ok` o `bad`, y `draw()` lo copia a `data-state`. Un hueco cuenta como malo: un nombre desconocido, una elevación rechazada, un salto al medio de una instrucción.
 
-## Labels
+## Etiquetas
 
-- `pillSvg([x, y], dx, dy, text, on)` draws a cream pill with a leader line to a screen point. Project the 3D anchor with `K.iso`, and add the explode offset of the assembly, so that the leader stays on the part when the machine explodes.
-- The anchor is the working part, not the middle of the body.
-- Point the pills outward into empty space, above the machine. They must not cover a moving part or printed text. Long rows of stations need two or three rows of pills: compute each pill height from a fixed point on the station roof, and step the rows in turn.
-- Aim for 3 to 6 labels. A pipeline with more stations than that can have one pill for each station when the pills sit in clear space. Check every event of a run in the sweep frames.
-- The pill turns the accent colour while its station is hot.
-- Draw the pills in a `<g data-pills>` group after the depth-sorted layer, and redraw them when their text, their projected anchor or their hot state changes. The anchor moves when the machine explodes.
-- Give the page a Labels switch, and read `?labels=0`. The class `iso-nolabels` on the root hides them.
+- `pillSvg([x, y], dx, dy, text, on)` dibuja una píldora color crema con una línea guía hasta un punto de pantalla. Proyecta el ancla 3D con `K.iso` y suma el desplazamiento de explosión del ensamblaje, para que la línea guía se quede en la parte cuando la máquina explota.
+- El ancla es la parte de trabajo, no el centro del cuerpo.
+- Apunta las píldoras hacia fuera, al espacio libre por encima de la máquina. No deben tapar una parte móvil ni texto impreso. Las filas largas de estaciones necesitan dos o tres filas de píldoras: calcula la altura de cada píldora desde un punto fijo en el techo de la estación y escalona las filas por turnos.
+- Apunta a 3 o 6 etiquetas. Un pipeline con más estaciones que eso puede tener una píldora por estación cuando las píldoras quedan en espacio despejado. Comprueba cada evento de una ejecución en los fotogramas del barrido.
+- La píldora toma el color de acento mientras su estación está caliente.
+- Dibuja las píldoras en un grupo `<g data-pills>` después de la capa ordenada por profundidad, y redibújalas cuando cambien su texto, su ancla proyectada o su estado caliente. El ancla se mueve cuando la máquina explota.
+- Dale a la página un interruptor Labels y lee `?labels=0`. La clase `iso-nolabels` en la raíz las oculta.
 
-## Wobble and colour controls
+## Controles de oscilación y color
 
-- `wobbleFilter(id, scale)` returns a displacement filter. Put it on the depth-sorted layer only, not on the pills, so that the labels stay sharp.
-- A range input sets the `scale` of the `[data-wobble]` element. At 0, remove the filter from the layer: the frame loop gets cheaper.
-- Swatches set `--body-l`, `--body-m` and `--body-d` on the figure. In dark mode, blend the swatch toward the dark paper by about 0.38 with `blend()`, so that the colour does not glare.
+- `wobbleFilter(id, scale)` devuelve un filtro de desplazamiento. Ponlo solo en la capa ordenada por profundidad, no en las píldoras, para que las etiquetas se vean nítidas.
+- Un campo de rango fija la `scale` del elemento `[data-wobble]`. En 0, quita el filtro de la capa: el bucle de fotogramas sale más barato.
+- Las muestras fijan `--body-l`, `--body-m` y `--body-d` en la figura. En modo oscuro, mezcla la muestra hacia el papel oscuro unos 0.38 con `blend()`, para que el color no deslumbre.
 
-## Dark theme
+## Tema oscuro
 
-- Same look, darker paper and light ink. The `INK_CSS` dark block swaps the paper, ink, metal, ceramic, board, glass and shadow tokens.
-- Check the contrast of the ink against the darkest body tone, and of the pill text against the pill.
+- El mismo aire, con papel más oscuro y tinta clara. El bloque oscuro de `INK_CSS` cambia los tokens de papel, tinta, metal, cerámica, tablero, vidrio y sombra.
+- Comprueba el contraste de la tinta contra el tono de cuerpo más oscuro, y del texto de la píldora contra la píldora.
 
-## The big idea
+## La idea principal
 
-Put one short line under the figure that starts "The big idea" and says the point of the machine in plain words. It is copy, not a caption on the stage.
+Pon una línea corta debajo de la figura que empiece por «The big idea» y diga el punto de la máquina en palabras llanas. Es copia, no un pie de figura sobre el escenario.

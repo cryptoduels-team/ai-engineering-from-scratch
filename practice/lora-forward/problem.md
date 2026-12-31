@@ -20,16 +20,16 @@ Solo entrenan $A$ y $B$. $W$ y $b$ están congelados y no cuentan.
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | array float | `(N, in_features)` | una fila de entrada por cada uno de los `N` ejemplos |
-| `W` | array float | `(out_features, in_features)` | el peso congelado |
-| `b` | array float | `(out_features,)` | el sesgo congelado |
-| `A` | array float | `(r, in_features)` | la proyección descendente del adaptador |
-| `B` | array float | `(out_features, r)` | la proyección ascendente del adaptador |
+| `x` | arreglo de tipo float | `(N, in_features)` | una fila de entrada por cada uno de los `N` ejemplos |
+| `W` | arreglo de tipo float | `(out_features, in_features)` | el peso congelado |
+| `b` | arreglo de tipo float | `(out_features,)` | el sesgo congelado |
+| `A` | arreglo de tipo float | `(r, in_features)` | la proyección descendente del adaptador |
+| `B` | arreglo de tipo float | `(out_features, r)` | la proyección ascendente del adaptador |
 | `alpha` | float | escalar | el numerador de la escala LoRA |
 | `in_features`, `out_features`, `rank` | int | escalar | los tamaños de la capa y el rango |
 
-- `lora_forward` devuelve un array float de forma `(N, out_features)`.
-- `merge_lora` devuelve un array float nuevo de forma `(out_features, in_features)`.
+- `lora_forward` devuelve un arreglo de tipo float de forma `(N, out_features)`.
+- `merge_lora` devuelve un arreglo de tipo float nuevo de forma `(out_features, in_features)`.
 - `count_trainable` devuelve un `int` de Python.
 
 ## Restricciones
@@ -38,7 +38,7 @@ Solo entrenan $A$ y $B$. $W$ y $b$ están congelados y no cuentan.
 - El rango puede ser mayor que `in_features` o `out_features`.
 - `alpha > 0`.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

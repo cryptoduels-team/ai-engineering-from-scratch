@@ -1,6 +1,6 @@
 {
   "lesson": "24-agent-observability-platforms",
-  "title": "Agent Observability: Langfuse, Phoenix, Opik",
+  "title": "Observabilidad de agentes: Langfuse, Phoenix, Opik",
   "questions": [
     {
       "stage": "pre",

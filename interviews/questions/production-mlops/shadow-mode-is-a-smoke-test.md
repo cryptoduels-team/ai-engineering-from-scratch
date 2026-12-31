@@ -20,13 +20,13 @@ Un compañero quiere saltarse el canary. El modelo nuevo corrió en shadow duran
 
 ## Respuesta corta
 
-El shadow mode copia las requests de producción al candidato y loguea sus salidas, y ningún usuario las ve. Muestra que el candidato no crash-ea, no rechaza más seguido, no cuesta más y no escribe respuestas más largas. No puede mostrar que los usuarios prefieran las respuestas, porque ningún usuario leyó una. El shadow es un smoke test, y el canary es el primer test de calidad.
+En el modo de prueba en paralelo se envía al sistema candidato una copia de las solicitudes reales y se registran sus respuestas sin mostrarlas a los usuarios. Permite detectar interrupciones, aumentos de la tasa de rechazo, costos más altos o respuestas más largas. No demuestra qué respuestas prefieren los usuarios porque nadie las ha leído. Es una prueba básica de funcionamiento; el despliegue gradual con usuarios reales ofrece la primera prueba de calidad.
 
 ## Respuesta completa
 
 ### Qué registra el shadow
 
-Para cada request, la salida del candidato se loguea al lado de la salida de producción:
+Para cada solicitud, la salida del candidato se registra al lado de la salida de producción:
 
 - el texto de salida, como un diff contra producción;
 - los conteos de tokens, que dan el delta de costo;
@@ -43,14 +43,14 @@ Un cambio de calidad que un usuario notaría. La salida del candidato nunca lleg
 
 ### Qué viene después
 
-Un canary expone una porción creciente de usuarios al candidato, con una puerta en cada paso. La lección hace puerta sobre cinco métricas: percentiles de latencia, costo por request, tasa de error y de rechazo, la distribución de longitud de salida, y la tasa de feedback de usuario. La progresión corre del 1 por ciento a 10, 25, 50, 75 y 100 por ciento. El primer feedback de usuario aparece aquí, no en el shadow.
+Un canary expone una porción creciente de usuarios al candidato, con una puerta en cada paso. La lección hace puerta sobre cinco métricas: percentiles de latencia, costo por solicitud, tasa de error y de rechazo, la distribución de longitud de salida, y la tasa de feedback de usuario. La progresión corre del 1 por ciento a 10, 25, 50, 75 y 100 por ciento. El primer feedback de usuario aparece aquí, no en el shadow.
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Qué señal da el shadow que un eval offline no da? Esperado: el comportamiento del candidato sobre el mix real de requests, incluyendo costo y longitud de salida por request.
-- **Nivel 2:** El shadow muestra que el costo por request está 40 por ciento por encima de producción. ¿Qué haces? Esperado: para antes de cualquier canary. Un costo más de 20 por ciento por encima del baseline es una brecha de puerta, y un modelo que rompe la unit economics es un caso de rollback.
+- **Nivel 1:** ¿Qué señal da el shadow que un eval offline no da? Esperado: el comportamiento del candidato sobre el mix real de solicitudes, incluyendo costo y longitud de salida por solicitud.
+- **Nivel 2:** El shadow muestra que el costo por solicitud está 40 por ciento por encima de producción. ¿Qué haces? Esperado: para antes de cualquier canary. Un costo más de 20 por ciento por encima de la referencia es una brecha de puerta, y un modelo que rompe la unit economics es un caso de rollback.
 - **Nivel 2:** ¿Por qué el shadow no puede medir feedback de usuario? Esperado: ningún usuario ve la salida del candidato, así que no hay nada que un usuario califique o reporte.
-- **Nivel 3:** El shadow duplica la carga sobre tu servicio de modelos. ¿Cómo lo mantienes asequible? Esperado: envía una porción fija de las requests al candidato en vez de todas ellas, y loguea las mismas métricas para esa porción.
+- **Nivel 3:** El shadow duplica la carga sobre tu servicio de modelos. ¿Cómo lo mantienes asequible? Esperado: envía una porción fija de las solicitudes al candidato en vez de todas ellas, y registra las mismas métricas para esa porción.
 
 ## Respuestas incorrectas
 

@@ -89,7 +89,7 @@ Cuatro pasos separan tu YAML de un worker que puede recibir un actor {{code}}:
 
 Un Worker tiene tres estados. `WORKER_STATE_UNAVAILABLE` significa registrado y no Ready. `WORKER_STATE_ACTIVE` significa listo para actores. `WORKER_STATE_DRAINING` significa que el pod está terminando, y un worker nunca sale de ese estado.
 
-Un pod worker en terminación es lento a propósito. El controller fija su período de gracia de terminación en 3,600 segundos, y el worker da a sus actores hasta 30 minutos para detenerse {{code}}. Un rollout de un pool con actores en ejecución puede tomar eso.
+Un pod worker en terminación es lento a propósito. El controller fija su período de gracia de terminación en 3,600 segundos. El worker da a sus actores hasta 30 minutos para detenerse {{code}}. Un rollout de un pool con actores en ejecución puede tomar eso.
 
 ## Qué muestra `kubectl ate get workers`
 
@@ -117,11 +117,11 @@ El worker conservó 64 MiB de su límite de 3 GiB, así que reportó 3008Mi. Los
 
 El lado reservado es la suma de los límites que cada actor en ejecución declara en su ActorTemplate. Cada actor aquí declaró 1000 milicores y 256 MiB. Dos actores reservaron toda la capacidad de CPU y un sexto de la memoria. El worker está lleno, y la CPU es la razón.
 
-`cpuMillicores` tiene dos trabajos. El worker lo reserva para colocación, y el worker también lo escribe en el sandbox como una cuota de CPU por cada período de 100 ms {{code}}. La documentación dice que el kernel del nodo ralentiza al actor a esa cuota {{docs}}.
+`cpuMillicores` tiene dos trabajos. El worker lo reserva para colocación y lo escribe en el sandbox como cuota de CPU por cada período de 100 ms {{code}}. La documentación dice que el kernel del nodo ralentiza al actor a esa cuota {{docs}}.
 
-La cuota es un límite duro. Lo probamos con un programa que ejecuta una cantidad fija de pasos de loop, unos 5 segundos de trabajo en un core libre. Corrió con 1 thread y con 4 threads, bajo cuatro templates. Leímos el tiempo de CPU del actor desde su cgroup en el nodo, antes y después de cada run.
+La cuota es un límite duro. Lo probamos con un programa que ejecuta una cantidad fija de pasos de loop, unos 5 segundos de trabajo en un core libre. Corrió con 1 thread y con 4 threads, bajo cuatro templates. Leímos el tiempo de CPU del actor desde su cgroup en el nodo, antes y después de cada ejecución.
 
-**Medimos** tres runs por fila en un segundo guest de servidor x86 (16 vCPU, 23 GB). El pool tenía un pod worker con un límite de Kubernetes de 6 CPU.
+**Medimos** tres ejecuciones por fila en un segundo guest de servidor x86 (16 vCPU, 23 GB). El pool tenía un pod worker con un límite de Kubernetes de 6 CPU.
 
 | `cpuMillicores` | Threads | Tiempo real, s | Cores del host usados |
 |---|---|---|---|
@@ -138,7 +138,7 @@ La cuota es un límite duro. Lo probamos con un programa que ejecuta una cantida
 id: fig-4-1b
 kind: chart
 title: cores del host que usó un actor en cuatro límites de CPU
-claim: Un actor usó 0.25, 0.50, y 1.0 cores del host en límites de 250, 500, y 1000 milicores, y necesitó cuatro threads para usar 2.0 cores a 2000.
+claim: Un actor usó 0.25, 0.50, y 1.0 cores en límites de 250, 500, y 1000 milicores, y solo con cuatro threads llegó a 2.0 cores a 2000.
 caption: Lee los cores en el eje vertical contra el límite del template. La línea sólida es 1 thread y la punteada es 4 threads, con un punto por cada run. La línea fina punteada es el límite mismo. De capture/lab/summary/cpu-limit-x86.json.
 ```
 
@@ -161,15 +161,15 @@ note: El archivo completo, leído después de los runs. Las columnas son el lím
 Dos hechos sobre el interior del sandbox se siguen, y ambos pueden engañarte.
 
 - **El actor no ve su límite.** El programa contó 2 CPUs en los cuatro límites, y no podía leer los archivos del cgroup. Un runtime que dimensiona un pool de threads desde el conteo de CPU recibe 2 a 250 milicores.
-- **El tiempo de CPU leído dentro de un sandbox throttled es incorrecto.** A 250 milicores con 1 thread, el programa reportó 22 a 24 segundos de tiempo de CPU. El mismo run usó 6.9 segundos en el host. No uses `getrusage` ni `/proc` dentro de un actor para medir uso de CPU. Lee el cgroup en el nodo.
+- **El tiempo de CPU leído dentro de un sandbox throttled es incorrecto.** A 250 milicores con 1 thread, el programa reportó 22 a 24 segundos de tiempo de CPU. La misma ejecución usó 6.9 segundos en el host. No uses `getrusage` ni `/proc` dentro de un actor para medir uso de CPU. Lee el cgroup en el nodo.
 
-El segundo hecho explica una lectura anterior nuestra. Un comando de demo reportó 2.0 segundos de tiempo de CPU en 2.38 segundos bajo 500 milicores, lo que parecía que no había límite. Ese tiempo de CPU vino desde dentro del sandbox, así que no cuenta. [Un sandbox de herramienta](#s-a-tool-sandbox) tiene ese run y la corrección.
+El segundo hecho explica una lectura anterior nuestra. Un comando de demo reportó 2.0 segundos de tiempo de CPU en 2.38 segundos bajo 500 milicores. Parecía que no había límite. Ese tiempo de CPU vino desde dentro del sandbox, así que no cuenta. [Un sandbox de herramienta](#s-a-tool-sandbox) tiene esa ejecución y la corrección.
 
 Probamos un actor a la vez. Los límites de memoria, y los límites de CPU con varios actores ocupados en un worker, vienen en la próxima edición. Una fila no está explicada. Cuatro threads a 2000 milicores usaron 2.8 segundos de CPU del host, y 1 thread usó 4.6 a 5.1 segundos para el mismo trabajo.
 
 Un actor suspendido no reserva nada. El comando cuenta solo actores en ejecución.
 
-Dos hábitos de `kubectl` no se transfieren. El comando no tiene la flag `-A`, y lista los workers de todos los namespaces por defecto. Tiene cuatro filtros: `-n` para un namespace de Kubernetes, `-l` para etiquetas de pool, `-a` para los workers que sostienen actores de un atespace, y `--sandbox-class`.
+Dos hábitos de `kubectl` no se transfieren. El comando no tiene la flag `-A`, y lista los workers de todos los namespaces por defecto. Tiene cuatro filtros: `-n` para un namespace de Kubernetes, `-l` para etiquetas de pool, `-a` para un atespace y `--sandbox-class`.
 
 ## Un pool sin límites reporta todo el nodo
 
@@ -184,7 +184,7 @@ NAME                                   POOL             STATE                 AC
 6dfb9d1d-cce7-4e42-af53-799a4132fa5d   kagent-default   WORKER_STATE_ACTIVE   0/1000   0/16000           0/32797744Ki   kagent/kagent-default-679c58c6cb-pljdk   19m
 ```
 
-El worker reclama las 16 CPUs completas y toda la memoria del nodo. La documentación de Substrate dice que un worker sin límites reporta cero y no tiene vínculo. Nuestro run discrepa: el worker leyó el tamaño del nodo y lo reportó. Un usuario reportó lo mismo en un cluster más grande {{issue #3479}}.
+El worker reclama las 16 CPUs completas y toda la memoria del nodo. La documentación de Substrate dice que un worker sin límites reporta cero y no tiene vínculo. Nuestra ejecución discrepa: el worker leyó el tamaño del nodo y lo reportó. Un usuario reportó lo mismo en un cluster más grande {{issue #3479}}.
 
 El resultado es una capacidad que nada respalda. El pod no tiene límite, así que Kubernetes no reserva nada para él. Un segundo pool en el mismo nodo reclamaría las mismas 16 CPUs de nuevo. El control plane, el dataplane y Postgres también corren en ese nodo. [kagent 1.0 en Substrate](#s-kagent-on-substrate) muestra qué hizo ese worker bajo carga.
 

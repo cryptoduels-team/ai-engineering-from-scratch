@@ -2,19 +2,19 @@
   <title id="fig-stream-resubscribe-title">Un stream caído y su resuscripción</title>
   <desc id="fig-stream-resubscribe-desc">Tres líneas de vida: el planner, test-runner y su almacén de tareas. El planner abre SendStreamingMessage y recibe cuatro frames: la tarea en TASK_STATE_SUBMITTED, el status de working y dos chunks artifactUpdate de test-log.txt. Luego el planner cierra la conexión. test-runner añade los chunks 03 y 04 a la tarea almacenada mientras no hay ningún stream abierto, así que ningún cliente los ve. El planner llama SubscribeToTask, test-runner lee la tarea almacenada, y el primer frame es un snapshot del Task cuyo test-log.txt ya guarda cuatro parts. Los frames 2 a 5 llevan los chunks 05 a 08, el frame 6 el status de completed, y el stream cierra. Un segundo SubscribeToTask sobre la tarea terminada falla con -32004 UnsupportedOperationError.</desc>
   <defs><marker id="fig-stream-resubscribe-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-stream-resubscribe-head-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-indigo-ink, #4b4f9e)"/></marker><marker id="fig-stream-resubscribe-head-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-teal-ink, #18696a)"/></marker><marker id="fig-stream-resubscribe-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker></defs>
-  <rect x="28" y="10" width="136" height="40" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
-  <text x="96" y="25.1" font-size="12" text-anchor="middle" font-weight="700">planner</text>
-  <text x="96" y="42.3" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">agente cliente</text>
-  <line x1="96" y1="50" x2="96" y2="678" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
-  <rect x="270" y="10" width="136" height="40" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
-  <text x="338" y="25.1" font-size="12" text-anchor="middle" font-weight="700">test-runner</text>
-  <text x="338" y="42.3" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">localhost:41241</text>
-  <line x1="338" y1="50" x2="338" y2="678" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
-  <rect x="488" y="10" width="136" height="40" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
-  <text x="556" y="17.6" font-size="12" text-anchor="middle" font-weight="700">almacén</text>
-  <text x="556" y="34.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">dentro de</text>
-  <text x="556" y="49.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">test-runner</text>
-  <line x1="556" y1="50" x2="556" y2="678" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
+  <rect x="42" y="10" width="108" height="54" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
+  <text x="96" y="32.1" font-size="12" text-anchor="middle" font-weight="700">planner</text>
+  <text x="96" y="49.3" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">agente cliente</text>
+  <line x1="96" y1="64" x2="96" y2="678" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
+  <rect x="281" y="10" width="114" height="54" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
+  <text x="338" y="32.1" font-size="12" text-anchor="middle" font-weight="700">test-runner</text>
+  <text x="338" y="49.3" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">localhost:41241</text>
+  <line x1="338" y1="64" x2="338" y2="678" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
+  <rect x="527" y="10" width="90" height="54" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
+  <text x="572" y="24.6" font-size="12" text-anchor="middle" font-weight="700">almacén</text>
+  <text x="572" y="41.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">dentro de</text>
+  <text x="572" y="56.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">test-runner</text>
+  <line x1="572" y1="64" x2="572" y2="678" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <circle cx="24" cy="82" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="86" font-size="11" text-anchor="middle">1</text>
@@ -66,20 +66,20 @@
   <g data-beat="5"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/>
   <circle cx="24" cy="322" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="326" font-size="11" text-anchor="middle">6</text>
-  <line x1="338" y1="322" x2="555" y2="322" stroke="var(--m-teal-ink, #18696a)" stroke-width="1.2" marker-end="url(#fig-stream-resubscribe-head-teal)"/>
-  <circle class="m-packet" r="3.5" fill="var(--m-teal-ink, #18696a)" opacity="0"><animateMotion path="M338 322 L555 322" keyPoints="0;0;1;1" keyTimes="0;0.75;0.922;1" calcMode="linear" dur="3.2s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.75;0.775;0.922;1" dur="3.2s" begin="indefinite" fill="freeze"/></circle>
-  <rect class="m-knock" x="375" y="305.03" width="144" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="447" y="316" font-size="11.5" text-anchor="middle" fill="var(--m-teal-ink, #18696a)">append test_suite_03</text>
-  <rect class="m-knock" x="360.84" y="326.42" width="172.32" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="447" y="337" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">no hay ningún stream abierto</text>
+  <line x1="338" y1="322" x2="571" y2="322" stroke="var(--m-teal-ink, #18696a)" stroke-width="1.2" marker-end="url(#fig-stream-resubscribe-head-teal)"/>
+  <circle class="m-packet" r="3.5" fill="var(--m-teal-ink, #18696a)" opacity="0"><animateMotion path="M338 322 L571 322" keyPoints="0;0;1;1" keyTimes="0;0.75;0.922;1" calcMode="linear" dur="3.2s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.75;0.775;0.922;1" dur="3.2s" begin="indefinite" fill="freeze"/></circle>
+  <rect class="m-knock" x="383" y="305.03" width="144" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="455" y="316" font-size="11.5" text-anchor="middle" fill="var(--m-teal-ink, #18696a)">append test_suite_03</text>
+  <rect class="m-knock" x="368.84" y="326.42" width="172.32" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="455" y="337" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">no hay ningún stream abierto</text>
   <circle cx="24" cy="362" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="366" font-size="11" text-anchor="middle">7</text>
-  <line x1="338" y1="362" x2="555" y2="362" stroke="var(--m-teal-ink, #18696a)" stroke-width="1.2" marker-end="url(#fig-stream-resubscribe-head-teal)"/>
-  <circle class="m-packet" r="3.5" fill="var(--m-teal-ink, #18696a)" opacity="0"><animateMotion path="M338 362 L555 362" keyPoints="0;0;1;1" keyTimes="0;0.75;0.922;1" calcMode="linear" dur="3.2s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.75;0.775;0.922;1" dur="3.2s" begin="indefinite" fill="freeze"/></circle>
-  <rect class="m-knock" x="375" y="345.03" width="144" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="447" y="356" font-size="11.5" text-anchor="middle" fill="var(--m-teal-ink, #18696a)">append test_suite_04</text>
-  <rect class="m-knock" x="381.63" y="366.42" width="130.74" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="447" y="377" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">nadie recibe un frame</text>
+  <line x1="338" y1="362" x2="571" y2="362" stroke="var(--m-teal-ink, #18696a)" stroke-width="1.2" marker-end="url(#fig-stream-resubscribe-head-teal)"/>
+  <circle class="m-packet" r="3.5" fill="var(--m-teal-ink, #18696a)" opacity="0"><animateMotion path="M338 362 L571 362" keyPoints="0;0;1;1" keyTimes="0;0.75;0.922;1" calcMode="linear" dur="3.2s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.75;0.775;0.922;1" dur="3.2s" begin="indefinite" fill="freeze"/></circle>
+  <rect class="m-knock" x="383" y="345.03" width="144" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="455" y="356" font-size="11.5" text-anchor="middle" fill="var(--m-teal-ink, #18696a)">append test_suite_04</text>
+  <rect class="m-knock" x="389.63" y="366.42" width="130.74" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="455" y="377" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">nadie recibe un frame</text>
   </g>
   <g data-beat="6"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/>
   <circle cx="24" cy="402" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -90,12 +90,12 @@
   <text x="217" y="396" font-size="11.5" text-anchor="middle">SubscribeToTask 25239d4c</text>
   <circle cx="24" cy="442" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="446" font-size="11" text-anchor="middle">9</text>
-  <line x1="556" y1="442" x2="339" y2="442" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-stream-resubscribe-head-ink)"/>
-  <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M556 442 L339 442" keyPoints="0;0;1;1" keyTimes="0;0.789;0.934;1" calcMode="linear" dur="3.8s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.789;0.811;0.934;1" dur="3.8s" begin="indefinite" fill="freeze"/></circle>
-  <rect class="m-knock" x="388.8" y="425.03" width="116.4" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="447" y="436" font-size="11.5" text-anchor="middle">tarea almacenada</text>
-  <rect class="m-knock" x="357.87" y="446.42" width="178.26" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="447" y="457" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">log parts 01 a 04 hasta ahora</text>
+  <line x1="572" y1="442" x2="339" y2="442" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-stream-resubscribe-head-ink)"/>
+  <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M572 442 L339 442" keyPoints="0;0;1;1" keyTimes="0;0.789;0.934;1" calcMode="linear" dur="3.8s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.789;0.811;0.934;1" dur="3.8s" begin="indefinite" fill="freeze"/></circle>
+  <rect class="m-knock" x="396.8" y="425.03" width="116.4" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="455" y="436" font-size="11.5" text-anchor="middle">tarea almacenada</text>
+  <rect class="m-knock" x="365.87" y="446.42" width="178.26" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="455" y="457" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">log parts 01 a 04 hasta ahora</text>
   </g>
   <g data-beat="7"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.889;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.889;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.05s" begin="indefinite" fill="freeze"/>
   <circle cx="24" cy="482" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>

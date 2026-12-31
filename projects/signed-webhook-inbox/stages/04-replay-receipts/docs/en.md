@@ -1,42 +1,42 @@
-# Replay accepted deliveries with processing receipts
+# Reproduce entregas aceptadas con recibos de procesamiento
 
-> Make a new processing run explicit while keeping transport deduplication intact.
+> Hace explícita cada nueva ejecución de procesamiento sin romper la deduplicación del transporte.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 4 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 4 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Replay reads only accepted inbox entries. The authored local processor extracts eventId and data from JSON and writes a processing receipt keyed by delivery ID plus explicit run ID. Repeating the same run returns its existing receipt; a different run is a deliberate replay.
+La reproducción lee solo las entradas aceptadas de la bandeja. El procesador local del proyecto extrae eventId y data del JSON y escribe un recibo de procesamiento indexado por el ID de entrega más un ID de ejecución explícito. Repetir la misma ejecución devuelve su recibo existente; una ejecución distinta es una reproducción deliberada.
 
-## Worked example
+## Ejemplo resuelto
 
-Delivery delivery-1 carries business-42. Replay run review-1 creates one receipt; repeating review-1 creates none. A new delivery-2 may carry business-42 and is a distinct transport identity. Business-level deduplication is a downstream policy.
+La entrega delivery-1 lleva business-42. La ejecución de reproducción review-1 crea un recibo; repetir review-1 no crea ninguno. Una nueva entrega delivery-2 puede llevar business-42 y es una identidad de transporte distinta. La deduplicación a nivel de negocio es una política posterior.
 
 ```figure
 pj-signed-webhook-inbox-4
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Replay(dir,id,run,now)(Processing,created,error)`; fields schemaVersion, deliveryId, runId, businessEventId, bodySHA256, processedAt and payload. CLI modes demo, serve, sign, inspect and replay compose the contracts. The processor writes a local artifact and does not call an external side-effecting service.
+`Replay(dir,id,run,now)(Processing,created,error)`; campos schemaVersion, deliveryId, runId, businessEventId, bodySHA256, processedAt y payload. Los modos de CLI demo, serve, sign, inspect y replay componen los contratos. El procesador escribe un artefacto local y no llama a ningún servicio externo con efectos secundarios.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada malformada antes de producir un artefacto parcial. Las pruebas incluyen registros retenidos, separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py signed-webhook-inbox --init /tmp/signed-webhook-inbox-work
 python3 scripts/project_test.py signed-webhook-inbox --stage 4 --path /tmp/signed-webhook-inbox-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del arranque de la primera etapa; las notas de arranque de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo de aprendizaje. Cuando apruebes la etapa, ejecuta el comando del README con tu propia entrada.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Feed receipt.payload to a downstream queue with an idempotency key. External exactly-once effects require a separate transactional design; a local processing receipt cannot establish that guarantee.
+Envía receipt.payload a una cola posterior con una clave de idempotencia. Los efectos exactamente una vez externos requieren un diseño transaccional aparte; un recibo de procesamiento local no puede establecer esa garantía.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [Biblioteca estándar de Node](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

@@ -7,4 +7,4 @@ Cada número enlaza a su figura, y la afirmación es la frase en negrita que abr
 ```figure-index
 ```
 
-Sources: the figure blocks in front.md and in every file under sections/; the figure sources in figures/src/ (manuals/a2a-101)
+Sources: los bloques de figuras de front.md y de cada archivo en sections/; las fuentes de las figuras en figures/src/ (manuals/a2a-101)

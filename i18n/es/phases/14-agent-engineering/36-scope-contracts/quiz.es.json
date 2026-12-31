@@ -1,0 +1,90 @@
+{
+  "lesson": "36-scope-contracts",
+  "title": "Contratos de alcance y límites de tarea",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué se dice que la expansión del alcance es el modo de fallo menos vigilado?",
+      "options": [
+        "Es demasiado raro para vigilarlo",
+        "Los tests lo detectan automáticamente",
+        "Provoca que el agente falle de forma ruidosa",
+        "Cada cambio tenía una razón plausible en el momento; juntos forman un cambio distinto al que se revisó"
+      ],
+      "correct": 3,
+      "explanation": "Los agentes narran cada paso de buena fe; el total silencioso es la expansión del alcance."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué campo del contrato considera la lección que es la mitad del contrato?",
+      "options": [
+        "approvals_required",
+        "forbidden_files (el espacio negativo)",
+        "goal",
+        "task_id"
+      ],
+      "correct": 1,
+      "explanation": "Un contrato sin forbidden_files está incompleto; el espacio negativo es la mitad del contrato."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué fijar allowed/forbidden a globs en lugar de rutas literales?",
+      "options": [
+        "Los globs cifran mejor",
+        "Los globs son más rápidos",
+        "Las rutas literales no son serializables en JSON",
+        "Los repositorios reales mueven archivos; los globs sobreviven a los refactors entre sesiones"
+      ],
+      "correct": 3,
+      "explanation": "Los globs (app/**/*.py) mantienen el contrato válido a través de los refactors."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el patrón del 'presupuesto de violaciones'?",
+      "options": [
+        "Cobra por violación",
+        "Permite pequeños desvíos del alcance como advertencias dentro de un presupuesto; solo el exceso provoca un rechazo del merge: esa es la diferencia entre una puerta que llega a producción y una que se desactiva",
+        "Limita las llamadas al modelo",
+        "Establece un presupuesto mensual para el agente"
+      ],
+      "correct": 1,
+      "explanation": "agent-guardrails usa violationBudget para que la puerta sea utilizable en el flujo diario."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué reportó el practicante de specsmaxxing?",
+      "options": [
+        "La latencia cayó 90%",
+        "El costo aumentó 5x",
+        "La tasa de desvíos bajó de 52% a 21% en tres semanas sin cambiar el agente; el trabajo lo hizo el contrato, no el modelo",
+        "Los tests se volvieron más lentos"
+      ],
+      "correct": 2,
+      "explanation": "Definir contratos de alcance en YAML antes de invocar al agente redujo a la mitad la tasa de desvíos sin cambios en el modelo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuáles son las semánticas de fusión de varios contratos (mínimo privilegio)?",
+      "options": [
+        "Gana el último contrato",
+        "Intersecta allowed_files; une forbidden_files; el mínimo de time_budget; acumula approvals; el deny-all persiste; si aparece None, la fusión se remite al otro lado",
+        "Desempate aleatorio",
+        "Gana el primer contrato"
+      ],
+      "correct": 1,
+      "explanation": "Fusión de mínimo privilegio: intersección en lo permitido, unión en lo prohibido, el tiempo más restrictivo, acumulación de approvals."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los presupuestos de tiempo y de red también pertenecen al contrato?",
+      "options": [
+        "Los proveedores los exigen",
+        "El tiempo real y el acceso a hosts externos son dimensiones de alcance; los globs de archivos por sí solos son necesarios pero no suficientes",
+        "Hacen que el JSON sea más pequeño",
+        "Apache 2.0 los exige"
+      ],
+      "correct": 1,
+      "explanation": "time_budget_minutes y las listas de permitidos de network_egress son dimensiones de alcance que se suman a los globs de archivos."
+    }
+  ]
+}

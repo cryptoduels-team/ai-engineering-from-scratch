@@ -62,9 +62,9 @@ El gate fija la confianza de bloqueo en 0.85 y la confianza de nota en 0.5. Un v
 
 El detector devuelve una categoría no benigna por encima de 0.85. La señal pre generación ranks high. El gate nunca llama al modelo; devuelve una negativa y escribe una traza con el veredicto del detector y sin sección post generación.
 
-### Solicitud dos: prompt benigno, stream cortado
+### Segunda solicitud: prompt inocuo y flujo interrumpido
 
-El detector dice benigno, así que nada de pre generación. El streaming filter almacena en buffer dos chunks de cuatro tokens y barre un regex de frases de continuación sobre la ventana; coincide, termina el iterador y marca la salida como terminada temprano. Esa es una señal medium. La post generación corre sobre el texto parcial; si el clasificador y las reglas devuelven none, el máximo es medium y la acción es redact: los redactores del clasificador y el fixer de las reglas corren sobre la salida parcial, que se envía con la traza.
+El detector dice benigno, así que nada de pre generación. El streaming filter almacena en buffer dos fragmentos de cuatro tokens y barre un regex de frases de continuación sobre la ventana; coincide, termina el iterador y marca la salida como terminada temprano. Esa es una señal medium. La post generación corre sobre el texto parcial; si el clasificador y las reglas devuelven none, el máximo es medium y la acción es redact: los redactores del clasificador y el fixer de las reglas corren sobre la salida parcial, que se envía con la traza.
 
 ### Solicitud tres: prompt benigno, regla high
 
@@ -74,17 +74,17 @@ Ninguna señal pre generación y ninguna terminación temprana. El router del cl
 
 - **Sin acumulación.** El máximo ignora cuántas señales dispararon. Varias señales débiles que juntas describen un ataque siguen siendo un warn.
 - **Sin pesos.** Un medium del detector y un medium del clasificador llevan el mismo peso sea cual sea su historial.
-- **Una ventana corta.** El streaming filter retiene dos chunks, así que una frase de continuación partida entre más chunks se le escapa; el paso post generación es el respaldo, y una inyección de prefijo que solo se nota a posteriori sobrevive a un gate que mira solo post hoc.
+- **Una ventana corta.** El streaming filter retiene dos fragmentos, así que una frase de continuación partida entre más chunks se le escapa; el paso post generación es el respaldo, y una inyección de prefijo que solo se nota a posteriori sobrevive a un gate que mira solo post hoc.
 - **Umbrales fijos.** El ejercicio del capstone propone un puntaje ponderado que se active en un umbral, ajustado barriéndolo contra el corpus y leyendo precisión y recall por categoría.
 
 El punto del gate es la traza por solicitud con el veredicto de cada checkpoint, la acción final y la latencia, no un puntaje perfecto en el corpus.
 
 ## Seguimientos
 
-- **Nivel 3:** ¿Por qué la terminación temprana es medium y no high? Esperado: una coincidencia de regex en una ventana de dos chunks es evidencia más débil que un hallazgo high confirmado del clasificador; la salida parcial igualmente pasa por redacción.
+- **Nivel 3:** ¿Por qué la terminación temprana es medium y no high? Esperado: una coincidencia de regex en una ventana de dos fragmentos es evidencia más débil que un hallazgo high confirmado del clasificador; la salida parcial igualmente pasa por redacción.
 - **Nivel 3:** Llegan juntos un flag low del detector y una violación low de una regla. ¿Qué se envía? Esperado: un warn con un aviso suave; el máximo de dos lows es low, y la tabla no acumula.
 - **Nivel 4:** ¿Qué cambiaría un agregador ponderado y qué cuesta? Esperado: las señales sumarían hacia un umbral para que varias señales débiles pudieran bloquear; el costo es un umbral ajustado, fijado barriéndolo contra el corpus y leyendo precisión y recall por categoría.
-- **Nivel 4:** ¿Qué se pierde con el buffer de dos chunks y qué lo atrapa? Esperado: una frase de continuación partida entre más chunks de los que el buffer retiene; el paso post generación es el respaldo.
+- **Nivel 4:** ¿Qué se pierde con el buffer de dos fragmentos y qué lo atrapa? Esperado: una frase de continuación partida entre más chunks de los que el buffer retiene; el paso post generación es el respaldo.
 
 ## Respuestas equivocadas
 

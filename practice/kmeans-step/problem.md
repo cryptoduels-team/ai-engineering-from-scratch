@@ -26,21 +26,21 @@ Usa estas reglas.
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | array float | `(n, d)` | un punto en cada fila |
-| `centroids` | array float | `(k, d)` | un centroide en cada fila |
-| `assignments` | array int | `(n,)` | el cluster de cada punto, de `0` a `k - 1` |
-| `init_centroids` | array float | `(k, d)` | los centroides de arranque de `kmeans` |
+| `X` | arreglo de tipo float | `(n, d)` | un punto en cada fila |
+| `centroids` | arreglo de tipo float | `(k, d)` | un centroide en cada fila |
+| `assignments` | arreglo de tipo int | `(n,)` | el cluster de cada punto, de `0` a `k - 1` |
+| `init_centroids` | arreglo de tipo float | `(k, d)` | los centroides de arranque de `kmeans` |
 | `max_iterations` | int | escalar | el máximo número de pasos de actualización |
 
-- `assign` devuelve un array int de forma `(n,)`.
-- `update` devuelve un array float nuevo de forma `(k, d)`.
-- `kmeans` devuelve un array float de forma `(k, d)`, un array int de forma `(n,)` y un `int`.
+- `assign` devuelve un arreglo de tipo int de forma `(n,)`.
+- `update` devuelve un arreglo de tipo float nuevo de forma `(k, d)`.
+- `kmeans` devuelve un arreglo de tipo float de forma `(k, d)`, un arreglo de tipo int de forma `(n,)` y un `int`.
 
 ## Restricciones
 
 - `1 <= n <= 2000`, `1 <= k <= 20` y `1 <= d <= 20`.
 - No cambies los arrays de entrada.
-- Usa solo numpy. No uses números aleatorios. Los centroides de arranque están dados.
+- Usa solo NumPy. No uses números aleatorios. Los centroides de arranque están dados.
 
 ## Ejemplos
 

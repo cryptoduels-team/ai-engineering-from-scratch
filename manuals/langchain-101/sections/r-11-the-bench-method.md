@@ -1,6 +1,6 @@
 # El método del bench
 
-> El bench corrió 99 tareas con checkers de estado en cinco modelos locales y dos de Claude, un run por tarea, con intervalos de Wilson y una lista de filas a saltar.
+> El bench corrió 99 tareas con checkers de estado en cinco modelos locales y dos de Claude, una ejecución por tarea, con intervalos de Wilson y filas a saltar.
 
 ## El kit
 
@@ -17,9 +17,9 @@ El bench kit es un conjunto de archivos Python en [la carpeta del bench](manuals
 | `kit/run.py`, `kit/structured.py`, `kit/toolscale.py` | los tres runners: la suite de tareas, salida estructurada y conteo de herramientas |
 | `summarize.py` | lee las filas raw y escribe `summary-mac.json`, del que vienen cada número y chart de las secciones del bench |
 
-**Checker:** la función que decide una pasada desde lo que las herramientas cambiaron. Lee los lookups que corrieron y sus argumentos, el hash de la base de datos, los archivos de la carpeta de la tarea y el store de notas. Lee el texto final solo para una pregunta que tiene respuesta, y solo cuando el modelo no llamó `submit_answer`.
+**Checker:** la función que decide una pasada desde lo que las herramientas cambiaron. Lee los lookups que corrieron y sus argumentos, el hash de la base de datos, los archivos de la tarea y el store de notas. Lee el texto final solo para una pregunta que tiene respuesta, y solo cuando el modelo no llamó `submit_answer`.
 
-**Categoría de fallo:** la primera razón que matchea para un fail, en este orden. Un error lanzado es `loop_step_limit`, `parse_error` o `harness_error`. Una llamada a herramienta escrita como texto es `malformed_output`. Una llamada a una herramienta desconocida, o ninguna llamada a un lookup requerido, es `wrong_tool`.
+**Categoría de fallo:** se asigna la primera causa aplicable en este orden. Una excepción se clasifica como `loop_step_limit`, `parse_error` o `harness_error`. Una llamada escrita como texto corresponde a `malformed_output`. Si se llama a una herramienta desconocida o se omite una consulta obligatoria, corresponde `wrong_tool`.
 
 Un lookup requerido que falló es `wrong_args`. Un rechazo es `gave_up`. Cualquier otra cosa es `wrong_final_state`.
 
@@ -46,11 +46,11 @@ Claude corrió a través de la API de Anthropic desde el Mac, con `langchain-ant
 
 Los paquetes fueron `langchain` 1.5.0, `langchain-core` 1.8.0, `langgraph` 1.2.22, `deepagents` 0.7.38 y `langchain-ollama` 1.1.0.
 
-## Un run greedy basta en Ollama
+## Una ejecución greedy basta en Ollama
 
-**Medimos** Qwen3 4B tres veces sobre el subconjunto de 30 tareas con cada uno de dos harnesses, en el Mac. Los tres runs dieron el mismo resultado, los mismos tokens y las mismas llamadas a herramienta en cada tarea. Con temperature 0 y una seed fija, Ollama se repite a sí mismo, así que un segundo run greedy no agrega información.
+**Medimos** Qwen3 4B tres veces sobre el subconjunto de 30 tareas con cada uno de dos harnesses, en el Mac. Las tres ejecuciones dieron el mismo resultado, los mismos tokens y las mismas llamadas a herramienta en cada tarea. Con temperature 0 y una seed fija, Ollama se repite a sí mismo, así que una segunda ejecución greedy no agrega información.
 
-**Medimos** el bucle plano en temperature 0.7 con seeds 1, 2 y 3 sobre las mismas 30 tareas. Pasó 24, 23 y 23, y 5 tareas cambiaron de resultado entre seeds. [La figura](#fig-r-11) muestra cada run.
+**Medimos** el bucle plano en temperature 0.7 con seeds 1, 2 y 3 sobre las mismas 30 tareas. Pasó 24, 23 y 23, y 5 tareas cambiaron de resultado entre seeds. [La figura](#fig-r-11) muestra cada ejecución.
 
 ```figure
 id: fig-r-11
@@ -60,7 +60,7 @@ claim: En temperature 0, tres runs de Qwen3 4B dieron resultados idénticos en l
 caption: Cada columna es una tarea del subconjunto y cada fila un run. Un cuadrado lleno es una pasada, y un cuadrado rosa un fail. Las marcas ámbar son las tareas cuyo resultado cambió entre seeds. Desde capture/lab/bench/summary-mac.json.
 ```
 
-Así que el resultado greedy es una muestra del modelo. Las tareas son fijas y cada una corrió una vez, así que el intervalo de una celda es un intervalo de Wilson para una tasa sobre esta suite. No mide la dispersión entre runs repetidos, y aplica solo a esta suite. Una seed o temperature distinta mueve tareas individuales, no la tasa: 23 greedy contra 23 a 24 muestreadas.
+Así que el resultado greedy es una muestra del modelo. Las tareas son fijas y cada una corrió una vez, así que el intervalo de una celda es un Wilson sobre esta suite. No mide la dispersión entre ejecuciones repetidos, y aplica solo a esta suite. Una seed o temperature distinta mueve tareas individuales, no la tasa: 23 greedy contra 23 a 24 muestreadas.
 
 ## Intervalos
 
@@ -83,13 +83,13 @@ El Mac estaba compartido con otro trabajo. Toma cada tiempo como una cota superi
 
 ## Costo
 
-El kit escribió una fila de ledger por cada llamada de Claude, con el usage que devolvió la API y el precio de lista del 2026-11-14. Detuvo los runs antes de una llamada cuando el ledger alcanzó su tope. Todo el bench usó 2,589 llamadas y $0.93. Los runs posteriores de abajo están contados aparte.
+El kit escribió una fila de ledger por cada llamada de Claude, con el usage de la API y el precio de lista del 2026-11-14. Detuvo las ejecuciones antes de una llamada cuando el ledger alcanzó su tope. Todo el bench usó 2,589 llamadas y $0.93. Las ejecuciones posteriores de abajo están contados aparte.
 
 El ledger registró 0 tokens de cache-write en cada llamada, y priceó esos tokens al precio base de input. Si la API facturaba cache writes a 1.25 veces, nuestros dólares quedan bajos. La cota es 12.7% para una celda de bucle plano. Para una celda de deep agent es cerca de 6%: 4.6% en Haiku, 6.4% en Sonnet y 6.1% entre ambos. La proporción del deep agent sería entonces menor, nunca mayor.
 
-## El segundo bench y los runs multi-agente
+## El segundo bench y las ejecuciones multi-agente
 
-Dos runs posteriores reusan el kit y los datos de tareas del primer bench. Cambiaron solo el harness.
+Dos ejecuciones posteriores reusan el kit y los datos de tareas del primer bench. Cambiaron solo el harness.
 
 | Carpeta | Qué corrió | Archivos |
 |---|---|---|
@@ -98,7 +98,7 @@ Dos runs posteriores reusan el kit y los datos de tareas del primer bench. Cambi
 
 Las filas locales de `bench2/` corrieron en un segundo servidor Ollama 0.31.1 que arrancamos para ellas, con un cache de modelo propio. Su primer arranque usó un cache key-value cuantizado y flash attention. Ocho filas de control vinieron de ese arranque, cuatro en Qwen3 4B y cuatro en Qwen3 8B. Reiniciamos el servidor con los defectos del primer bench y conservamos esas ocho filas en `bench2/runs/excluded/`. Después del reinicio, tres tareas de control dieron las mismas llamadas a herramienta y prompt tokens que el primer bench.
 
-Las filas de perfil y eval de los modelos locales vienen todas después del reinicio. El summary lee las filas del bucle plano y del deep agent por defecto del primer bench. Las celdas de deep agent de Qwen3 14B y gpt-oss 20B unen 12 runs viejos y 27 runs nuevos con los mismos settings.
+Las filas de perfil y eval de los modelos locales vienen todas después del reinicio. El summary lee las filas del bucle plano y del deep agent por defecto del primer bench. Las celdas de deep agent de Qwen3 14B y gpt-oss 20B unen 12 ejecuciones viejos y 27 ejecuciones nuevas con los mismos settings.
 
 [La figura](#fig-r-11b) muestra cada celda del segundo bench con su intervalo.
 ```figure
@@ -112,9 +112,9 @@ caption: Cada fila es una celda. El punto es la tasa de pasadas y el whisker es 
 Haiku en `bench2/` corrió 370 llamadas por $0.0695, y las filas están en `bench2/runs/cost-ledger.jsonl`. Los runs multi-agente de Haiku son 1,518 filas de ledger por $0.150, en `multiagent/runs/cost-ledger.jsonl`.
 
 También arrancamos los evals de `deepagents` en Qwen3 4B.
-Los detuvimos después de 14 pruebas, 9 pasaron y 5 fallaron, y no escribió ningún reporte, así que el manual no usa nada de eso.
+Los detuvimos tras 14 pruebas, 9 pasaron y 5 fallaron, y no escribió ningún reporte, así que el manual no usa eso.
 
-El run nudged de Qwen3 8B falló en su arranque. El run multi-agente de gpt-oss 20B nunca arrancó una tarea. Las celdas de Qwen3 14B de ambos runs comparten el Mac con otros trabajos. Sus tiempos son cotas superiores, y cada celda sostiene un run por tarea.
+La ejecución nudged de Qwen3 8B falló en su arranque. La ejecución multi-agente de gpt-oss 20B nunca arrancó una tarea. Las celdas de Qwen3 14B de ambas ejecuciones comparten el Mac con otros trabajos. Sus tiempos son cotas superiores, y cada celda sostiene una ejecución por tarea.
 
 ## Filas que no uses
 
@@ -126,7 +126,7 @@ El run nudged de Qwen3 8B falló en su arranque. El run multi-agente de gpt-oss 
 | `runs/excluded/main-files-before-sandbox-fix.jsonl` | tareas de archivos de antes de un fix a cómo el kit resolvía el path de la carpeta de la tarea |
 | `bench2/runs/excluded/kvq8-profiles.jsonl`, `bench2/runs/excluded/kvq8-rubric.jsonl` | filas de control del primer arranque del segundo servidor, que no repitieron el primer bench |
 | `bench2/runs/smoke.jsonl`, `bench2/runs/verify.jsonl` | runs de smoke y comprobación que el summary no lee |
-| `runs/excluded/structured-dev.jsonl`, `runs/excluded/toolscale-dev.jsonl` | filas de los runs que probaron los runners |
+| `runs/excluded/structured-dev.jsonl`, `runs/excluded/toolscale-dev.jsonl` | filas de las ejecuciones que probaron los runners |
 | las filas de salida estructurada de Claude | válidas, pero el runner no agregó prompt cache, así que sus dólares son precio de lista |
 | pasada estricta como medida de calidad | cuenta el uso de `submit_answer`, y los modelos pequeños a menudo escribían la respuesta en texto |
 

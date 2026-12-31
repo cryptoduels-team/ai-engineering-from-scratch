@@ -2,10 +2,10 @@
 
 > La premisa de Minsky de 1986 — que la inteligencia es una sociedad de especialistas — se redescubre cada década. En 2023 Du et al. la convirtieron en un algoritmo concreto: múltiples instancias de LLM proponen respuestas, leen las respuestas de las demás, critican y actualizan. A lo largo de N rondas convergen hacia un consenso que supera a zero-shot CoT y a la reflexión en seis tareas de razonamiento y factualidad. Dos hallazgos importan: tanto **múltiples agentes** como **múltiples rondas** contribuyen de forma independiente. La sociedad supera al monólogo de un solo agente; el intercambio multi-ronda supera a la votación de una sola vez.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 04 (Modelo Primitivo)
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 04 (Modelo Primitivo)
+**Tiempo:** ~60 minutos
 
 ## Problema
 

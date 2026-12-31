@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 3: Review cue length, terminology and meaning. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 3: revisa la longitud de los subtítulos, la terminología y el significado. Consulta la lección de la etapa y API.md.

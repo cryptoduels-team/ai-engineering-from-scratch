@@ -16,18 +16,18 @@ related: [multi-agent/why-a-fresh-context-wins, multi-agent/the-verifier-that-ca
 updated: 2026-11-03
 ---
 
-Take-home. Diseña un sistema de investigación en el que un lead agent planea y varios workers buscan en paralelo, para un producto donde los usuarios hacen preguntas abiertas y esperan una respuesta citada. Entrega un documento de diseño con los prompts del lead y de los workers en outline, la memoria compartida, los failure modes que esperas y la mitigación para cada uno, los límites operacionales, y el modelo de costo. Di qué recortarías si el presupuesto se redujera a la mitad.
+Take-home. Diseña un sistema de investigación en el que un lead agent planea y varios workers buscan en paralelo, para un producto donde los usuarios hacen preguntas abiertas y esperan una respuesta citada. Entrega un documento de diseño con los prompts del lead y de los workers en outline, la memoria compartida, los modos de fallo que esperas y la mitigación para cada uno, los límites operacionales, y el modelo de costo. Di qué recortarías si el presupuesto se redujera a la mitad.
 
 ## Respuesta corta
 
-El lead descompone la pregunta en sub-preguntas, escala el número de workers a la complejidad de la pregunta, y sintetiza los summaries de los workers sin leer fuentes crudas. Cada worker tiene un contexto fresco, un scope explícito, un timeout de unas dos veces el runtime mediano y un tope de tokens. La memoria compartida lleva procedencia en cada entrada, es append-only, y la revisa un verifier de solo-lectura que re-obtiene las fuentes y reporta por su propio canal. Cada llamada saliente va detrás de un circuit breaker, el sistema se despliega con versiones lado a lado, y el modelo de costo declara desde el inicio que el patrón gasta unas 15 veces los tokens de un agent único.
+El lead descompone la pregunta en sub-preguntas, escala el número de workers a la complejidad de la pregunta, y sintetiza los summaries de los workers sin leer fuentes crudas. Cada worker tiene un contexto fresco, un scope explícito, un tiempo de espera de unas dos veces el runtime mediano y un tope de tokens. La memoria compartida lleva procedencia en cada entrada, es append-only, y la revisa un verifier de solo-lectura que re-obtiene las fuentes y reporta por su propio canal. Cada llamada saliente va detrás de un circuit breaker, el sistema se despliega con versiones lado a lado, y el modelo de costo declara desde el inicio que el patrón gasta unas 15 veces los tokens de un agent único.
 
 ## Respuesta completa
 
 ### El lead
 
 - Outline del prompt: descomponer, delegar, sintetizar, nunca investigar directamente.
-- Escalar el esfuerzo a la query: una pregunta simple recibe un agent y unos cuantos tool calls, y una compleja recibe más de diez workers. El lead estima esto, no quien llama.
+- Escalar el esfuerzo a la consulta: una pregunta simple recibe un agent y unos cuantos tool calls, y una compleja recibe más de diez workers. El lead estima esto, no quien llama.
 - Descomponer lo amplio primero, luego generar workers más profundos donde una sub-respuesta lo justifique.
 - Síntesis con procedencia: cada claim de la respuesta nombra al worker y la fuente de la que vino.
 - Manejo de conflictos: cuando dos workers devuelven hechos contradictorios, re-pregunta con una pregunta más estrecha o expón el desacuerdo, nunca elige en silencio.
@@ -36,7 +36,7 @@ El lead descompone la pregunta en sub-preguntas, escala el número de workers a 
 
 - Outline del prompt: una sub-pregunta, las fuentes a preferir, qué está fuera de scope, la forma de la salida.
 - Contexto fresco por worker, para que los tokens de planeación del lead nunca entren en la ventana de un worker.
-- Un timeout de unas dos veces el runtime mediano del worker, tras el cual el lead lo re-genera con un scope más estrecho o procede sin el resultado.
+- Un tiempo de espera de unas dos veces el runtime mediano del worker, tras el cual el lead lo re-genera con un scope más estrecho o procede sin el resultado.
 - Un tope duro de tokens por worker, del orden de diez veces el input esperado de la síntesis, para que un worker desbocado no gaste el presupuesto.
 
 ### Memoria compartida
@@ -59,9 +59,9 @@ El lead descompone la pregunta en sub-preguntas, escala el número de workers a 
 
 ### Operaciones
 
-- Traza el plan del lead, los tool calls de cada worker y la síntesis, para que una respuesta equivocada se pueda rastrear a un worker y una fuente.
+- Traza el plan del lead, las llamadas a herramientas de cada worker y la síntesis, para que una respuesta equivocada se pueda rastrear a un worker y una fuente.
 - Despliega versiones nuevas junto a las viejas y deja que las preguntas de vida larga terminen en la versión con la que empezaron.
-- Corre la auditoría de failure modes cada trimestre sobre una muestra de unos 1000 traces y rankea las mitigaciones por fallos removidos.
+- Corre la auditoría de modos de fallo cada trimestre sobre una muestra de unos 1000 traces y ordena las mitigaciones por fallos removidos.
 
 ### Modelo de costo
 
@@ -73,7 +73,7 @@ Mantén la regla de escalado del lead y sube la complejidad que una pregunta deb
 
 ### Lo que calificamos
 
-Los prompts en outline, el schema de memoria con los campos de procedencia, la tabla de fallos con una mitigación por fila, los tres límites operacionales con la razón de cada número, y una sección de costo que muestre el multiplicador en vez de esconderlo.
+Los prompts en outline, el esquema de memoria con los campos de procedencia, la tabla de fallos con una mitigación por fila, los tres límites operacionales con la razón de cada número, y una sección de costo que muestre el multiplicador en vez de esconderlo.
 
 ## Seguimientos
 

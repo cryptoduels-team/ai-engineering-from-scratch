@@ -1,8 +1,8 @@
 {
   "id": "kv-cache-append",
-  "title": "KV cache de capacidad fija",
+  "title": "Caché KV de capacidad fija",
   "kind": "implement",
-  "summary": "Añade keys y values a una cache preasignada, atiende una query sobre el prefijo válido y rechaza un añadido que supere la capacidad.",
+  "summary": "Añade claves y valores a una caché preasignada, procesa una consulta sobre el prefijo válido y rechaza las adiciones que superen la capacidad.",
   "difficulty": "medium",
   "tags": [
     "kv-cache",

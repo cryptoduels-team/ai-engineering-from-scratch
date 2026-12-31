@@ -1,0 +1,78 @@
+{
+  "lesson": "60-projection-layer-modality-align",
+  "title": "Capa de proyección para la alineación de modalidades",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el codificador de visión produce tokens que el decodificador de texto no puede consumir directamente?",
+      "options": [
+        "Los tokens de imagen están cifrados",
+        "Los tokens de imagen son demasiado cortos",
+        "Están en un formato de archivo diferente",
+        "Los tokens de imagen viven en una base que el codificador aprendió durante el preentrenamiento de visión, sin correspondencia con los vectores de palabras del decodificador"
+      ],
+      "correct": 3,
+      "explanation": "Los dos codificadores aprenden bases independientes; se necesita un módulo puente para alinearlos en un espacio compartido."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué una MLP de dos capas es suficiente para la alineación de modalidades en la práctica?",
+      "options": [
+        "Las proyecciones de una sola capa están prohibidas",
+        "PyTorch requiere dos capas",
+        "Una sola no linealidad (GELU) entre dos proyecciones lineales es empíricamente suficiente para alinear características al estilo CLIP con los embeddings de texto",
+        "Las proyecciones más profundas son ilegales"
+      ],
+      "correct": 2,
+      "explanation": "LLaVA y sus descendientes incluyen esta MLP de dos capas porque la no linealidad corrige desajustes de curvatura que una sola capa lineal no puede resolver."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el codificador de visión se congela durante esta etapa de alineación?",
+      "options": [
+        "El codificador está vacío",
+        "El codificador de 86 M de parámetros no puede reentrenarse sobre un corpus de prueba pequeño; la proyección de 1.3 M de parámetros, por sí sola, es lo bastante ligera para alinearse en minutos",
+        "Estar congelado implica menos tiempo de ejecución real",
+        "PyTorch no admite entrenar el codificador"
+      ],
+      "correct": 1,
+      "explanation": "Congelar el codificador y la tabla de texto hace que la proyección sea lo único que aprende, que es la forma operativa de todo VLM basado en adaptadores."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué devuelve cosine_alignment_loss(image_emb, text_emb) cuando los dos vectores apuntan en direcciones opuestas?",
+      "options": [
+        "Infinito",
+        "1.0",
+        "0.0",
+        "2.0"
+      ],
+      "correct": 3,
+      "explanation": "La pérdida es 1 - cos(ángulo). Los vectores antiparalelos tienen cos = -1, así que la pérdida es 1 - (-1) = 2.0."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se usa el pooling CLS para producir un único vector a nivel de imagen a partir de 197 tokens?",
+      "options": [
+        "Ahorra espacio en disco",
+        "PyTorch suma los tokens automáticamente",
+        "Los tokens de parche no se usan",
+        "Las descripciones son un vector por muestra, así que el lado de la imagen también necesita un vector; el token CLS es el resumen de imagen integrado del encoder"
+      ],
+      "correct": 3,
+      "explanation": "La alineación compara un vector de imagen con un vector de descripción; el pooling CLS produce ese vector de imagen sin parámetros adicionales."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué sistema de producción se relaciona más directamente con el patrón de la lección 60?",
+      "options": [
+        "LLaVA 1.5: encoder de visión congelado, LLM congelado, se entrena solo una proyección MLP de dos capas",
+        "PaLM",
+        "AlphaFold",
+        "Stable Diffusion"
+      ],
+      "correct": 0,
+      "explanation": "El entrenamiento de la etapa uno de LLaVA es exactamente esto: un encoder y un LM congelados, con un puente MLP de dos capas como única pieza entrenable."
+    }
+  ]
+}

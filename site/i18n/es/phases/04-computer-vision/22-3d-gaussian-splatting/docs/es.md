@@ -2,10 +2,10 @@
 
 > Una escena es una nube de millones de gaussianas 3D. Cada una tiene una posición, una orientación, una escala, una opacidad y un color que depende de la dirección de visión. Rasterízalas, haz backprop a través de la rasterización, y listo.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Lección 13 de la Fase 4 (Visión 3D y NeRF), Lección 12 de la Fase 1 (Operaciones con tensores), Lección 10 de la Fase 4 (conceptos básicos de difusión, opcional)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Lección 13 de la Fase 4 (Visión 3D y NeRF), Lección 12 de la Fase 1 (Operaciones con tensores), Lección 10 de la Fase 4 (conceptos básicos de difusión, opcional)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -44,11 +44,11 @@ Una escena típica tiene 1-5 millones de gaussianas. Cada una almacena unos 60 f
 
 ```mermaid
 flowchart LR
-    SCENE["Millions of 3D Gaussians<br/>(position, rotation, scale,<br/>opacity, SH colour)"] --> PROJ["Project to 2D<br/>(camera extrinsics + intrinsics)"]
-    PROJ --> TILES["Assign to tiles<br/>(16x16 screen-space)"]
-    TILES --> SORT["Depth-sort<br/>per tile"]
-    SORT --> ALPHA["Alpha-composite<br/>front-to-back"]
-    ALPHA --> PIX["Pixel colour"]
+    SCENE["Millones de gaussianas 3D<br/>(posición, rotación, escala,<br/>opacidad, color SH)"] --> PROJ["Proyecta a 2D<br/>(extríntricas + intrínsecas de cámara)"]
+    PROJ --> TILES["Asigna a tiles<br/>(16x16 en espacio de pantalla)"]
+    TILES --> SORT["Ordena por profundidad<br/>por tile"]
+    SORT --> ALPHA["Composición alfa<br/>de frente a atrás"]
+    ALPHA --> PIX["Color del píxel"]
 
     style SCENE fill:#dbeafe,stroke:#2563eb
     style ALPHA fill:#fef3c7,stroke:#d97706
@@ -65,8 +65,8 @@ La gaussiana 3D en la posición mundial `mu` con covarianza 3D `Sigma` se proyec
 \begin{aligned}
 \mu' &= \mathop{\mathrm{project}}(\mu) \\
 \Sigma' &= J W \Sigma W^T J^T \qquad (2 \times 2) \\[6pt]
-W &= \text{viewing transform (rotation + translation of camera)} \\
-J &= \text{Jacobian of the perspective projection at } \mu'
+W &= \text{transformación de vista (rotación + traslación de la cámara)} \\
+J &= \text{Jacobiano de la proyección en perspectiva en } \mu'
 \end{aligned}
 ```
 
@@ -78,10 +78,10 @@ Para un píxel, las gaussianas que lo cubren se ordenan de atrás hacia adelante
 
 ```math
 \begin{aligned}
-C_{\text{pixel}} &= \sum_i \alpha_i T_i c_i \\[6pt]
-T_i &= \prod_{j < i} (1 - \alpha_j) && \text{transmittance up to } i \\
-\alpha_i &= \text{opacity}_i \cdot \exp\left(-0.5 \, d^T \Sigma'^{-1} d\right) && \text{local contribution} \\
-c_i &= \mathop{\mathrm{eval\_SH}}(\text{SH}_i, \text{view\_direction}) && \text{view-dependent colour}
+C_{\text{píxel}} &= \sum_i \alpha_i T_i c_i \\[6pt]
+T_i &= \prod_{j < i} (1 - \alpha_j) && \text{transmitancia hasta } i \\
+\alpha_i &= \text{opacidad}_i \cdot \exp\left(-0.5 \, d^T \Sigma'^{-1} d\right) && \text{contribución local} \\
+c_i &= \mathop{\mathrm{eval\_SH}}(\text{SH}_i, \text{dirección\_vista}) && \text{color según la vista}
 \end{aligned}
 ```
 
@@ -209,7 +209,7 @@ class Splats2D(nn.Module):
         H, W = image_size, image_size
         self.means = nn.Parameter(torch.rand(num_splats, 2, generator=g) * torch.tensor([W, H]))
         self.log_scale = nn.Parameter(torch.ones(num_splats, 2) * math.log(2.0))
-        self.rot = nn.Parameter(torch.zeros(num_splats))  # single angle in 2D
+        self.rot = nn.Parameter(torch.zeros(num_splats))  # un solo ángulo en 2D
         self.colour_logits = nn.Parameter(torch.randn(num_splats, 3, generator=g) * 0.5)
         self.opacity_logit = nn.Parameter(torch.zeros(num_splats))
         self.depth = nn.Parameter(torch.rand(num_splats, generator=g))
@@ -308,7 +308,7 @@ def eval_sh_degree_3(sh_coeffs, dirs):
     result = result + C2[3] * xz[..., None] * sh_coeffs[..., 7, :]
     result = result + C2[4] * (x2 - y2)[..., None] * sh_coeffs[..., 8, :]
 
-    # degree 3 terms omitted here for brevity; full 16-coefficient version in the code file
+    # se omiten los términos de grado 3 por brevedad; el archivo de código contiene la versión completa con 16 coeficientes
     return result
 ```
 

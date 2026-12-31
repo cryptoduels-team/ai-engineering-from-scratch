@@ -2,7 +2,7 @@
   "id": "pairwise-distances",
   "title": "Distancias por pares vectorizadas",
   "kind": "implement",
-  "summary": "Matrices de distancia euclídea y similitud coseno a partir de un producto de matrices, con clip a 0 y regla de vector cero.",
+  "summary": "Calcula distancias euclídeas y similitudes del coseno por producto matricial. Limita los redondeos negativos a 0 y trata los vectores nulos.",
   "difficulty": "medium",
   "tags": [
     "distances",

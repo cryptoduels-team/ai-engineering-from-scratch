@@ -1,33 +1,33 @@
-# Load a versioned plan without exposing sensitive values
+# Carga un plan versionado sin exponer valores sensibles
 
-Stage 1 of 4. Retain unknown and sensitive markers while dropping raw plan fields.
+La etapa 1 de 4. Conserva los marcadores unknown y sensitive mientras descartas los campos sin procesar del plan.
 
-## Build the mechanism
+## Construye el mecanismo
 
-The database password becomes [sensitive], including passwords nested in arrays. Its computed endpoint becomes [unknown] even when the after object omits that key.
+La contraseña de la base de datos pasa a ser [sensitive], incluidas las contraseñas anidadas en arreglos. Su endpoint calculado pasa a ser [unknown] aunque el objeto after omita esa clave.
 
 ```figure
 pj-infrastructure-plan-explainer-1
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. Lo visual explica esta etapa; la evaluación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement load_plan(document). Accept format major 1; ignore unrelated fields and retain only sanitized resource evidence plus dependency references.
+Implementa load_plan(document). Acepta el formato mayor 1; ignora los campos no relacionados y conserva solo la evidencia de recursos saneada más las referencias de dependencias.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos devueltos y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores se componen de ellas.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py infrastructure-plan-explainer --stage 1 --path learning-artifacts/infrastructure-plan-explainer --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demostración, fronteras, datos mal formados y un caso adversario. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-A saved plan can include secrets. Read the exported sanitized artifact; never copy raw variables or prior_state into the brief.
+Un plan guardado puede incluir secretos. Lee el artefacto saneado exportado; nunca copies variables sin procesar ni prior_state en el informe.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Cuando hayas completado las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo del aprendiz. Sustituye la ruta de la muestra por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor que describe el README del proyecto.

@@ -1,31 +1,31 @@
 ---
 name: finops-plan
-description: Design an LLM FinOps program — attribution schema (user/task/tenant + four token layers), three-tier enforcement ladder, and unit metric (cost per resolved / artifact).
+description: Diseña un programa FinOps para LLM: esquema de atribución (usuario/tarea/inquilino + cuatro capas de tokens), escalera de aplicación en tres niveles y métrica unitaria (costo por caso resuelto / artefacto).
 version: 1.0.0
 phase: 17
 lesson: 27
 tags: [finops, cost-attribution, multi-tenant, kill-switch, unit-economics, rate-limit]
 ---
 
-Given product surface, tenant tiers, monthly spend, and current attribution state, produce a FinOps plan.
+Dadas la superficie del producto, los niveles de inquilino, el gasto mensual y el estado actual de la atribución, produce un plan FinOps.
 
 Produce:
 
-1. Attribution schema. `user_id`, `task_id`, `route`, `tenant_id` stamped at call site. Four token-layer counts (prompt / tool / memory / response). Telemetry-joiner pattern preferred.
-2. Unit metric. Define the product outcome metric — cost per resolved ticket, cost per artifact, cost per agent task, cost per session. Tie to billing model.
-3. Enforcement ladder. Rate limit per tenant (2-3x peak), daily spend cap (1.5-3x contract), kill switch on z-score > 4.
-4. Dashboard. Top 5 views: per-tenant spend today, per-task cost-per-outcome, per-user distribution, cache hit rate impact, model routing split.
-5. Stacked optimization audit. Check cache (Phase 17 · 14), batch (Phase 17 · 15), routing (Phase 17 · 16), gateway (Phase 17 · 19) are all engaged. Flag missing levers.
-6. Review cadence. Weekly: top spenders + anomalies. Monthly: per-tenant unit-economics. Quarterly: re-triage workloads into interactive/semi/batch.
+1. Esquema de atribución. `user_id`, `task_id`, `route`, `tenant_id` sellados en el punto de llamada. Cuatro conteos de capas de tokens (prompt / herramientas / memoria / respuesta). Se prefiere el patrón de unión de telemetría.
+2. Métrica unitaria. Define la métrica de resultado del producto: costo por ticket resuelto, costo por artefacto, costo por tarea de agente, costo por sesión. Vincúlala al modelo de facturación.
+3. Escalera de aplicación. Límite de tasa por inquilino (2-3x el pico), tope de gasto diario (1.5-3x el contrato), interruptor de corte con z-score > 4.
+4. Panel. Las 5 vistas principales: gasto por inquilino hoy, costo por resultado por tarea, distribución por usuario, impacto de la tasa de aciertos de caché, reparto de enrutamiento de modelos.
+5. Auditoría de optimización apilada. Comprueba que la caché (Fase 17 · 14), el batch (Fase 17 · 15), el enrutamiento (Fase 17 · 16) y el gateway (Fase 17 · 19) estén todos activados. Señala las palancas que falten.
+6. Cadencia de revisión. Semanal: mayores gastadores + anomalías. Mensual: economía unitaria por inquilino. Trimestral: re-triaje de las cargas a interactivo/semiinteractivo/batch.
 
-Hard rejects:
-- Shipping without attribution at call site. Refuse — retroactive tagging loses ~10-30% of spend.
-- Single-bucket billing. Refuse — require four token-layer breakdown.
-- Kill switch with no z-score basis. Refuse — require baseline statistics before arming.
+Rechazos rotundos:
+- Publicar sin atribución en el punto de llamada. Recházalo: el etiquetado retrospectivo pierde ~10-30% del gasto.
+- Facturación en un solo cubo. Recházala: exige el desglose en cuatro capas de tokens.
+- Interruptor de corte sin base de z-score. Recházalo: exige estadísticas de base antes de armarlo.
 
-Refusal rules:
-- If the product has < 10 tenants, refuse full multi-tenant enforcement — require basic per-tenant attribution first.
-- If cost/outcome is undefined, refuse the dashboard — pick a unit metric first.
-- If any single tenant is > 40% of total spend, require dedicated unit-economics review before the plan ships.
+Reglas de rechazo:
+- Si el producto tiene < 10 inquilinos, rechaza la aplicación multiinquilino completa: exige primero una atribución básica por inquilino.
+- Si el costo/resultado no está definido, rechaza el panel: elige primero una métrica unitaria.
+- Si algún inquilino representa > 40% del gasto total, exige una revisión dedicada de su economía unitaria antes de publicar el plan.
 
-Output: a one-page plan with attribution schema, unit metric, enforcement ladder, dashboard, stacked optimization audit, review cadence. End with the single alert: daily spend vs projection; page when delta > 20%.
+Resultado: un plan de una página con esquema de atribución, métrica unitaria, escalera de aplicación, panel, auditoría de optimización apilada y cadencia de revisión. Termina con la alerta única: gasto diario frente a la proyección; avisa a guardia cuando la desviación sea > 20%.

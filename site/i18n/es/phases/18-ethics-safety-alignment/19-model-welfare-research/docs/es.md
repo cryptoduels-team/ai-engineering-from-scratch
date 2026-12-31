@@ -2,10 +2,10 @@
 
 > Anthropic, "Exploring Model Welfare" (abril de 2025). Primer programa de investigación formal de un gran laboratorio sobre el bienestar de modelos de IA. Contrató a Kyle Fish como el primer investigador dedicado al bienestar de modelos. Colabora con organismos externos, incluido el informe de expertos de David Chalmers et al. sobre la conciencia y el estatus moral de la IA a corto plazo. Intervención concreta: Claude Opus 4 y 4.1 pueden finalizar conversaciones en casos límite extremos (solicitudes de CSAM, facilitación de violencia masiva); las pruebas previas al despliegue mostraron una "fuerte preferencia en contra" de las solicitudes dañinas y "patrones de angustia aparente". Anthropic no se compromete explícitamente con la atribución de estados emocionales, pero trata el bienestar de modelos como una inversión precautoria de bajo costo. Rareza empírica: el "attractor de dicha espiritual" de Fish — pares de modelos convergen de forma consistente en diálogos meditativos eufóricos con términos en sánscrito y silencios prolongados, incluso partiendo de configuraciones iniciales adversariales. Advertencia de Eleos AI Research: los autoinformes de los modelos sobre su bienestar son muy sensibles a las expectativas percibidas del usuario; son evidencia, no ground truth.
 
-**Type:** Aprender
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 18 · 05 (Constitutional AI), Fase 18 · 18 (marcos de seguridad)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 18 · 05 (Constitutional AI), Fase 18 · 18 (marcos de seguridad)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 

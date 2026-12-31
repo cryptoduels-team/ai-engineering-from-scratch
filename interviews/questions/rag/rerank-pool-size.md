@@ -16,45 +16,45 @@ related: [rag/bi-encoder-vs-cross-encoder, rag/cross-encoder-passes-per-query]
 updated: 2026-11-03
 ---
 
-Añades un cross-encoder detrás de un retriever híbrido. El prompt recibe K chunks. El equipo quiere una regla para N, el número de candidatos que scorea el reranker, y un ingeniero propone un N pequeño para proteger el presupuesto de latencia. ¿Cómo escoges N, y qué rechazarías?
+Incorporas un codificador cruzado (cross-encoder) después de la recuperación híbrida. El prompt final incluye K fragmentos. ¿Cómo eliges N, la cantidad de candidatos que evaluará el reordenador? Un ingeniero propone reducir N para cumplir el límite de latencia. ¿En qué condiciones rechazarías esa propuesta?
 
 ## Respuesta corta
 
-Escoge N desde la curva de recall de la salida rerankeada y el presupuesto de latencia juntos. Barre N sobre un set de queries held-out; el lift satura en una rodilla en algún lugar alrededor de 20 a 50 candidatos, y pasado ella cada candidato extra cuesta un forward pass por nada. Mantén N al menos tres veces K, porque el reranker solo puede promover un chunk que el retriever puso en el pool.
+Prueba distintos valores de N con consultas reservadas para evaluación y compara la exhaustividad tras la reordenación con la latencia. En el ejemplo, la mejora se reduce entre 20 y 50 candidatos y, a partir de ahí, evaluar más pares añade costo sin mejorar el resultado. Como regla práctica, empieza con al menos tres veces K candidatos: el reordenador no puede recuperar un fragmento que no recibió.
 
 ## Respuesta completa
 
-### El único tunable
+### Cuántos candidatos conviene evaluar
 
-El pipeline de dos etapas tiene un knob. El bi-encoder devuelve N candidatos, el cross-encoder scorea cada par y conserva K. La lección muestra la shape de la curva con valores ilustrativos: el recall at 1 sube desde N de 5 a N de 20, sube menos a N de 50, y no cambia a N de 100. Los valores no son mediciones del fixture; la rodilla es real.
+El codificador dual recupera N candidatos. El codificador cruzado evalúa cada par de consulta y documento y conserva los K mejores. En la curva ilustrativa de la lección, la exhaustividad en la posición 1 mejora cuando N pasa de 5 a 20, aumenta menos al llegar a 50 y se mantiene al llegar a 100. Son cifras ilustrativas, no mediciones de los datos de prueba. Determina dónde empieza a aplanarse la curva en tu propio sistema.
 
-### El cap
+### El límite de la recuperación inicial
 
-El cross-encoder no puede elevar el recall por encima del recall at N del bi-encoder. Un N bajo topa la calidad, no solo la latencia. Si N iguala a K, el reranker puede reordenar los K candidatos pero no puede meter uno nuevo, así que el recall at K no se puede mover y el lift parece cero.
+La exhaustividad entre los N candidatos iniciales limita la que puede alcanzar el reordenador. Si N es igual a K, solo se puede modificar el orden de los K fragmentos, no el conjunto seleccionado. Por eso la exhaustividad entre los K primeros permanece igual aunque el mejor resultado suba al primer puesto.
 
-### El lado del costo
+### Cómo controlar el costo
 
-- Batches los N pares en un forward pass. Scoreados uno por uno, la latencia se multiplica por N.
-- Planea la memoria. Un cross-encoder de 22M parámetros toma 88 MB en float32 antes de cualquier batch.
-- Cachea la salida del reranker por el hash de la query y el document id. Un corpus estable rerankea igual, así que los hits compran un corte de latencia gratis.
+- Procesa los N pares en un lote durante una sola pasada del modelo. Evaluarlos uno por uno exige N pasadas consecutivas.
+- Calcula la memoria necesaria. Los pesos de un codificador cruzado de 22 millones de parámetros ocupan 88 MB en float32, sin contar la memoria del lote.
+- Guarda las puntuaciones en caché usando como clave el hash de la consulta y el identificador del documento. Mientras no cambien los documentos ni el modelo, puedes reutilizarlas y reducir la latencia.
 
-### Pinne los tres juntos
+### Evalúa los dos modelos y N en conjunto
 
-El bi-encoder, el cross-encoder y N son una sola elección. Un cambio en cualquiera invalida el eval, así que el sweep corre de nuevo después de un cambio de modelo.
+El valor de N depende tanto del codificador dual como del codificador cruzado. Si cambias uno de los modelos, vuelve a comparar los valores de N.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué se aplana la curva? Esperado: pasada la rodilla los candidatos extra son rara vez relevantes, así que el reranker no tiene más que promover mientras cada uno aún cuesta un forward pass.
-- **Nivel 3:** Cortas N de 50 a 10 para ahorrar latencia. ¿Qué más se mueve? Esperado: el cap de recall, porque el reranker no puede ver un chunk fuera del pool; corre el eval de nuevo en vez de asumir.
-- **Nivel 4:** El embedder se actualiza. ¿El N escogido aún es válido? Esperado: no; un bi-encoder nuevo cambia el recall at N, así que el sweep debe correr de nuevo antes del release.
-- **Nivel 4:** ¿Cómo recuperas la latencia sin un N más pequeño? Esperado: un forward pass batcheado para los N pares, y un cache con key en la query y el document id.
+- **Nivel 3:** ¿Por qué se aplana la curva? Esperado: a partir de cierto punto es poco probable que los candidatos adicionales sean pertinentes. El modelo sigue gastando recursos en evaluarlos, pero apenas mejora la selección.
+- **Nivel 3:** ¿Qué ocurre si reduces N de 50 a 10 para ahorrar tiempo? Esperado: puede bajar la exhaustividad máxima, porque los fragmentos descartados ya no se pueden seleccionar. Vuelve a evaluar el sistema para medir el efecto.
+- **Nivel 4:** Si cambia el modelo de embeddings, ¿sigue siendo válido el valor elegido de N? Esperado: hay que comprobarlo. El nuevo codificador dual puede recuperar un conjunto distinto de candidatos. Repite la evaluación antes del despliegue.
+- **Nivel 4:** ¿Cómo reduces la latencia sin disminuir N? Esperado: procesa los N pares en un solo lote y guarda las puntuaciones en caché por consulta e identificador del documento.
 
 ## Respuestas incorrectas
 
-- "Fija N igual a K para ahorrar tiempo." Entonces el reranker solo puede reordenar los K chunks y nunca meter uno nuevo, así que el recall at K no se puede mover.
-- "El N más grande, el mejor." Pasada la rodilla el lift satura y cada candidato extra cuesta un forward pass.
-- "Escoge N una vez y mantenlo." N se pinnea con los dos modelos; un cambio en cualquiera invalida la elección.
+- "Fija N igual a K para ahorrar tiempo." Solo se puede cambiar el orden de los K fragmentos. La exhaustividad entre los K primeros se mantiene igual.
+- "Cuanto mayor sea N, mejor." Una vez que se aplana la curva, evaluar más candidatos aumenta el costo sin aportar una mejora apreciable.
+- "Elige N una vez y mantenlo." La elección de N depende de ambos modelos. Si cambias uno, vuelve a evaluarla.
 
 ## Enseñado en
 
-La lección de [cross-encoder](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) da la curva de latencia contra calidad, la regla de tres veces K y las notas de batching y memoria.
+La [lección sobre el codificador cruzado](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) muestra cómo comparar calidad y latencia, explica la regla de tres veces K y detalla cómo procesar los pares por lotes y estimar la memoria necesaria.

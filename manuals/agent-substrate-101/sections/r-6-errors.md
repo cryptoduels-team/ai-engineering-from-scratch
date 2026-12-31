@@ -1,8 +1,8 @@
 # Errores
 
-> Cada texto de error que grabaron nuestros runs, en orden alfabético, con dónde aparece, qué significa, y la sección que lo explica.
+> Cada texto de error que grabaron nuestras ejecuciones, en orden alfabético, con dónde aparece, qué significa, y la sección que lo explica.
 
-Busca en esta página un fragmento del texto en tu log. Nombres como `lab-c/r1` son el atespace y el actor de nuestro run, y tu texto tiene el tuyo propio. [La sección 8.3](#s-symptom-cause-fix) da el arreglo para cada uno, agrupado por síntoma. Todas las cadenas son de Agent Substrate v1.0.0, excepto la última tabla, que es de kagent v1.0.0. Una tabla lista textos que leímos en el código y no grabamos, y lo dice.
+Busca en esta página un fragmento del texto en tu log. Nombres como `lab-c/r1` son el atespace y el actor de nuestra ejecución, y tu texto tiene el tuyo propio. [La sección 8.3](#s-symptom-cause-fix) da el arreglo para cada uno, agrupado por síntoma. Todas las cadenas son de Agent Substrate v1.0.0, excepto la última tabla, que es de kagent v1.0.0. Una tabla lista textos que leímos en el código y no grabamos, y lo dice.
 
 ## De una petición a un actor
 
@@ -21,16 +21,16 @@ Los bodies en esta tabla son del dataplane Envoy, a menos que una fila nombre ag
 | `error resuming actor lab-c/x1` | 500 en 0.08 s | El resume falló porque el snapshot node-local había desaparecido. El actor ahora está crashed. | [3.5](#s-crashed-and-revertactor) |
 | `error resuming actor lab-c/r1` | 500 en 0.41 s | La petición llegó poco después de un reinicio de nodo, antes de que los workers se hubieran registrado. El actor ahora está crashed. | [8.2](#s-when-a-dependency-is-down) |
 | `error resuming actor lab-e/e-run` | 500 después de una espera de hasta 9 s | `ate-api-server` no pudo leer Postgres. | [8.2](#s-when-a-dependency-is-down) |
-| `ingress failed` | cualquier código de fallo en el router agentgateway: 404, 500, 503, y 504 en nuestros runs, y 401 y 403 en el código | El body de agentgateway para cada fallo de ingress excepto un pool lleno. No nombra la causa. Lo obtuvimos para un actor desconocido, para un header de routing faltante, y con Postgres o `ate-api-server` fuera. Lee el código de status y el header `ate-error-reason`. | [8.3](#s-symptom-cause-fix), [8.2](#s-when-a-dependency-is-down), [6.6](#s-the-dataplane-choice) |
+| `ingress failed` | cualquier código de fallo en el router agentgateway: 404, 500, 503, y 504 en nuestras ejecuciones, y 401 y 403 en el código | El body de agentgateway para cada fallo de ingress excepto un pool lleno. No nombra la causa. Lo obtuvimos para un actor desconocido, para un header de routing faltante, y con Postgres o `ate-api-server` fuera. Lee el código de status y el header `ate-error-reason`. | [8.3](#s-symptom-cause-fix), [8.2](#s-when-a-dependency-is-down), [6.6](#s-the-dataplane-choice) |
 | `method not allowed` | 405, router agentgateway, puerto 8444 | Un `POST` en el puerto que acepta solo `CONNECT`. | [6.1](#s-the-router-and-ingress) |
 | `no worker has room for the actor`, sin texto delante | 503, router agentgateway, del código | El pool lleno en agentgateway. El body no tiene texto `actor ... unavailable:` delante. | [4.4](#s-request-parking) |
 | `invalid actor reference` | 404, Envoy router | El header `ate-target-actor` no es `atespace/name`. | [6.1](#s-the-router-and-ingress) |
 | `upstream connect error or disconnect/reset before headers. reset reason: connection termination` | 503 en unos 0.06 s | El proceso en la sandbox salió. El actor aún lee RUNNING, por 20 minutos en nuestra vigilancia más larga. | [8.3](#s-symptom-cause-fix), [3.5](#s-crashed-and-revertactor) |
 | El mismo texto, tras un retraso más largo | 503 después de 0.50 a 5.07 s | El nodo de un actor en ejecución se detuvo. El actor aún lee RUNNING. Las 150 peticiones de nuestra sonda tenían este retraso. | [8.3](#s-symptom-cause-fix), [4.3](#s-placement) |
 | El mismo texto, en una petición que estaba abierta | 503 después de 2.2 s | Un suspend detuvo al actor durante la petición. El actor lee SUSPENDED, y la siguiente petición lo restaura. | [3.3](#s-suspendactor-and-resumeactor) |
-| código 000, sin body | timeout de cliente | La petición se colgó. En nuestros runs la causa fue Postgres, o el API server de Kubernetes para peticiones a través de `kubectl ate proxy`. | [8.2](#s-when-a-dependency-is-down) |
+| código 000, sin body | timeout de cliente | La petición se colgó. En nuestras ejecuciones la causa fue Postgres, o el API server de Kubernetes para peticiones a través de `kubectl ate proxy`. | [8.2](#s-when-a-dependency-is-down) |
 
-### Textos del código que nuestros runs no grabaron
+### Textos del código que nuestras ejecuciones no grabaron
 
 Estos bodies están en el código del router del dataplane Envoy en v1.0.0. `X` es el atespace y el nombre del actor.
 
@@ -69,7 +69,7 @@ Estos bodies están en el código del router del dataplane Envoy en v1.0.0. `X` 
 |---|---|---|
 | `actor "f-deny" in atespace "lab-f" has no egress policy` | `get egress-policy` sobre un actor que no tiene ninguna. El actor está en default deny. | [6.2](#s-egresspolicy-and-default-deny) |
 | `egress_policy.rules[2].tls_passthrough.ports: Required value` | Una regla pass-through necesita `ports`. | [6.2](#s-egresspolicy-and-default-deny) |
-| `Error: failed to connect to ate-api-server: no ready api pods in ate-system` | Ningún pod `ate-api-server` está listo. En un run la causa fue Postgres. En otro fue un reinicio de nodo, antes de que `ate-api-server` estuviera listo. | [8.2](#s-when-a-dependency-is-down), [4.3](#s-placement) |
+| `Error: failed to connect to ate-api-server: no ready api pods in ate-system` | Ningún pod `ate-api-server` está listo. En una ejecución la causa fue Postgres. En otro fue un reinicio de nodo, antes de que `ate-api-server` estuviera listo. | [8.2](#s-when-a-dependency-is-down), [4.3](#s-placement) |
 | `Error: failed to create actor: rpc error: code = AlreadyExists desc = Actor d2 already exists` | Un create con el nombre de un actor que un delete fallido dejó en `ACTOR_STATE_DELETING`. Su nodo estaba caído. | [8.2](#s-when-a-dependency-is-down) |
 | `Error: failed to create actor: rpc error: code = FailedPrecondition desc = Tag not found` | `create actor --template` para un template cuyo golden tag fue borrado. `get actor-templates` aún lista el id del tag. | [3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) |
 | `Error: failed to create tag: rpc error: code = Aborted desc = another operation is in progress for this actor` | `create tag` sobre un actor con un resume en progreso en un nodo que se había detenido. | [8.2](#s-when-a-dependency-is-down) |

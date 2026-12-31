@@ -1,39 +1,47 @@
-# Governance Control Packet: Patient Message Routing
+---
+description: Los falsos negativos en mensajes urgentes pueden retrasar la atención y la inyección de prompts puede alterar el enrutamiento; cada riesgo tiene propietario de dominio, control y decisión sobre el riesgo residual.
+---
 
-## Risk Register
+# Paquete de controles de gobernanza: enrutamiento de mensajes de pacientes
 
-Urgent-message false negatives can delay care; prompt injection can alter
-routing; stale clinical guidance can mislead review; reviewer overload can turn
-approval into rubber-stamping. Each risk has a domain owner and residual-risk
-decision.
+## Registro de riesgos
 
-## Data Map
+Los falsos negativos en mensajes urgentes pueden retrasar la atención; la
+inyección de prompts puede alterar el enrutamiento; una guía clínica obsoleta
+puede inducir a error en la revisión; la sobrecarga del revisor puede convertir
+la aprobación en un visto bueno automático. Cada riesgo tiene un propietario de
+dominio y una decisión sobre el riesgo residual.
 
-Only message text, case ID, language, and minimum routing context cross the
-application boundary. Patient identity remains in the clinical system of record.
-Payload, trace, evaluation, review, retention, deletion, and region boundaries
-are named separately.
+## Mapa de datos
 
-## Control Matrix
+Solo el texto del mensaje, el ID de caso, el idioma y el contexto mínimo de
+enrutamiento cruzan la frontera de la aplicación. La identidad del paciente
+permanece en el sistema clínico de registro. Las fronteras de payload, traza,
+evaluación, revisión, retención, eliminación y región se nombran por separado.
 
-Preventive: tenant and role gate before retrieval. Detective: urgent-case
-false-negative monitor. Corrective: disable automated routing and restore manual
-triage. Governance: privacy and clinical owners reapprove after material change.
+## Matriz de controles
 
-## Human Review
+Preventivo: puerta de tenant y rol antes de la recuperación. Detectivo: monitor
+de falsos negativos en casos urgentes. Correctivo: desactivar el enrutamiento
+automatizado y restaurar el triaje manual. Gobernanza: los propietarios de
+privacidad y clínica vuelven a aprobar tras un cambio material.
 
-Every urgent, conflicting, weak-evidence, or new-language case receives qualified
-clinical review. The packet includes sources, proposed category, flags, and
-trajectory. Queue SLO is five minutes with staffed capacity and reason-coded
-approve, edit, reject, and escalate outcomes.
+## Revisión humana
 
-## Fallback
+Cada caso urgente, en conflicto, con evidencia débil o en un idioma nuevo recibe
+revisión clínica cualificada. El paquete incluye fuentes, categoría propuesta,
+banderas y trayectoria. El SLO de la cola es de cinco minutos con capacidad
+asignada, y los resultados de aprobar, editar, rechazar y escalar llevan código
+de motivo.
 
-If review misses the queue SLO or source freshness fails, fallback sends the case
-to the existing manual urgent-triage queue and blocks any automated record change.
+## Respaldo
 
-## Reassessment
+Si la revisión incumple el SLO de la cola o falla la frescura de la fuente, el
+respaldo envía el caso a la cola manual de triaje urgente existente y bloquea
+cualquier cambio automatizado en los registros.
 
-Material change to use, population, model, data, authority, region, policy,
-scale, or observed harm triggers a new review. This packet does not claim legal
-or clinical compliance on behalf of authorized owners.
+## Reevaluación
+
+Un cambio material en uso, población, modelo, datos, autoridad, región,
+política, escala o daño observado activa una nueva revisión. Este paquete no
+declara cumplimiento legal ni clínico en nombre de los propietarios autorizados.

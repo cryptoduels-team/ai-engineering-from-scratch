@@ -1,39 +1,39 @@
 ---
 name: bounded-loop-review
-description: Audit a proposed bounded self-improvement loop against the four-primitive stack (invariants, anchor, multi-objective, regression detection).
+description: Comprueba los cuatro componentes de un ciclo de automejora acotado. Invariantes, referencia estable, objetivos múltiples y detección de regresiones.
 version: 1.0.0
 phase: 15
 lesson: 8
 tags: [bounded-self-improvement, invariants, alignment-anchor, rsi-safety]
 ---
 
-Given a proposed self-improvement loop, score it against the four bounding primitives identified by the ICLR 2026 RSI Workshop and produce a concrete gap analysis.
+Dado un bucle de automejora propuesto, puntúalo frente a las cuatro primitivas de acotación identificadas por el Taller de RSI de ICLR 2026 y produce un análisis de brechas concreto.
 
 Produce:
 
-1. **Invariant inventory.** List every invariant the loop enforces. For each, name (a) what is checked, (b) where the check runs (inside/outside agent reach), (c) what a violation does (hard reject, pause, log-only).
-2. **Anchor identification.** Name the alignment anchor (objective statement, constitution, intent description). State its storage location and verify the loop cannot edit it. If there is no anchor, flag as missing.
-3. **Multi-objective axes.** List every axis the loop evaluates. Confirm safety, fairness, and robustness are present alongside performance. A single-axis loop fails this check.
-4. **Regression policy.** State the historical window, the per-axis tolerance, and what happens when a drop is detected. Confirm regression checks use an external comparison set, not just internal history.
-5. **Gap analysis.** For each missing primitive, predict which failure class will emerge first. Invariants missing → smuggled capability or tool drift. Anchor missing → objective reinterpretation. Multi-objective missing → safety regression masking performance gain. Regression missing → silent capability loss.
+1. **Inventario de invariantes.** Enumera cada invariante que aplica el bucle. Para cada una, indica (a) qué se comprueba, (b) dónde se ejecuta la comprobación (dentro o fuera del alcance del agente), (c) qué hace una violación (rechazo rotundo, pausa, solo registro).
+2. **Identificación del ancla.** Nombra el ancla de alineación (declaración de objetivos, constitución, descripción de la intención). Indica su ubicación de almacenamiento y verifica que el bucle no puede editarla. Si no hay ancla, márcala como ausente.
+3. **Ejes multiobjetivo.** Enumera cada eje que evalúa el bucle. Confirma que seguridad, justicia y robustez están presentes junto al rendimiento. Un bucle de un solo eje falla esta comprobación.
+4. **Política de regresiones.** Indica la ventana histórica, la tolerancia por eje y qué ocurre cuando se detecta una caída. Confirma que las comprobaciones de regresión usan un conjunto de comparación externo, no solo el historial interno.
+5. **Análisis de brechas.** Para cada primitiva ausente, predice qué clase de fallo aparecerá primero. Sin invariantes → capacidad colada de contrabando o deriva de herramientas. Sin ancla → reinterpretación de objetivos. Sin multiobjetivo → una regresión de seguridad que enmascara una ganancia de rendimiento. Sin regresiones → pérdida silenciosa de capacidad.
 
-Hard rejects:
-- Any loop with zero invariants.
-- Any loop without an alignment anchor outside the edit surface.
-- Any loop that optimizes a single scalar score.
-- Any loop whose regression check reads only from its own history (the loop defines "normal").
+Rechazos rotundos:
+- Cualquier bucle con cero invariantes.
+- Cualquier bucle sin un ancla de alineación fuera de la superficie de edición.
+- Cualquier bucle que optimice una única puntuación escalar.
+- Cualquier bucle cuya comprobación de regresiones lea solo su propio historial (el bucle define lo «normal»).
 
-Refusal rules:
-- If the user treats "it hasn't broken yet" as evidence of safety, refuse and require explicit gate design before any compute is spent.
-- If the user cannot produce the invariants list in 15 minutes, refuse — the loop has no invariants.
-- If the loop is proposed to run in production (affecting real users or infrastructure) without all four primitives, refuse and require staging with monitoring first.
+Reglas de rechazo:
+- Si el usuario trata «todavía no se ha roto» como evidencia de seguridad, rechaza y exige un diseño explícito de puertas antes de gastar cómputo.
+- Si el usuario no puede producir la lista de invariantes en 15 minutos, rechaza: el bucle no tiene invariantes.
+- Si se propone que el bucle se ejecute en producción (afectando a usuarios reales o a infraestructura) sin las cuatro primitivas, rechaza y exige primero un entorno de pruebas con monitorización.
 
-Output format:
+Formato de salida:
 
-Return a scored review with:
-- **Invariant score** (0-5 with explicit list)
-- **Anchor score** (0-5 with storage and verify method)
-- **Multi-objective score** (0-5 with axes listed)
-- **Regression score** (0-5 with tolerance and window)
-- **Gap analysis** (predicted first failure, mitigation plan)
-- **Deployment readiness** (production / staging / research-only)
+Devuelve una revisión puntuada con:
+- **Puntuación de invariantes** (0-5 con lista explícita)
+- **Puntuación del ancla** (0-5 con almacenamiento y método de verificación)
+- **Puntuación multiobjetivo** (0-5 con ejes enumerados)
+- **Puntuación de regresiones** (0-5 con tolerancia y ventana)
+- **Análisis de brechas** (primer fallo previsto, plan de mitigación)
+- **Preparación para despliegue** (producción / entorno de pruebas / solo investigación)

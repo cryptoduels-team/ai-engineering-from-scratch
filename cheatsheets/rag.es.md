@@ -2,7 +2,7 @@
 id: rag
 title: Retrieval-Augmented Generation (RAG)
 code: RA
-subtitle: Chunk, index, retrieve, fuse, rerank, generate with citations and grade each stage. Python from the lessons.
+subtitle: Divide, indexa, recupera y reordena fragmentos. Genera respuestas con citas y evalúa cada etapa con Python.
 hue: 100
 sources: phases/11-llm-engineering/06-rag, phases/11-llm-engineering/07-advanced-rag, phases/05-nlp-foundations-to-advanced/13-question-answering, phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag, phases/19-capstone-projects/64-chunking-strategies-advanced, phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense, phases/19-capstone-projects/66-reranker-cross-encoder, phases/19-capstone-projects/67-query-rewriting-hyde, phases/19-capstone-projects/68-rag-eval-precision-recall, phases/19-capstone-projects/69-end-to-end-rag-system
 source_hash: daba05d015cad49c
@@ -13,34 +13,34 @@ type: architecture
 from: phases/19-capstone-projects/69-end-to-end-rag-system/docs/en.md, phases/19-capstone-projects/69-end-to-end-rag-system/code/main.py
 
 ```arch
-node | docs | 1,1 | Documents | offline indexing
-node | chunk | 2,1 | Chunker | recursive split
-node | index | 3,1 | HybridIndex | BM25 + dense
-node | gen | 4,1 | Generator | cited answer or refuse
-node | query | 1,2 | User query |
-node | rewrite | 2,2 | Rewriter | HyDE, multi-query, decompose
-node | retr | 3,2 | Retriever | RRF, top_n 12
-node | rerank | 4,2 | Reranker | cross-encoder, top_k 5
+node | docs | 1,1 | Documentos | indexación offline
+node | chunk | 2,1 | Partidor | división recursiva
+node | index | 3,1 | HybridIndex | BM25 + denso
+node | gen | 4,1 | Generador | respuesta citada o rechazo
+node | query | 1,2 | Consulta del usuario |
+node | rewrite | 2,2 | Reescribidor | HyDE, multi-query, descomposición
+node | retr | 3,2 | Recuperador | RRF, top_n 12
+node | rerank | 4,2 | Reranqueador | cross-encoder, top_k 5
 edge | docs | chunk |
 edge | chunk | index | chunks
 edge | query | rewrite |
-edge | rewrite | retr | rewrites
-edge | index | retr | search
+edge | rewrite | retr | reescrituras
+edge | index | retr | búsqueda
 edge | retr | rerank | top_n
 edge | rerank | gen | top_k
 ```
 
-## Una query: Pipeline.query
+## Una consulta: Pipeline.query
 type: flow
 from: phases/19-capstone-projects/69-end-to-end-rag-system/code/main.py, phases/19-capstone-projects/69-end-to-end-rag-system/docs/en.md
 
-1. **Rewriter**: `pick_strategy` elige decompose para " and ", hyde para api o config, lo demás multiquery.
-2. **HyDE**: BM25 busca la query. Dense busca el pasaje hipotético.
-3. **Subqueries**: cada reescrito busca solo. `rrf` fusiona las listas ordenadas.
-4. **HybridIndex**: BM25 top 8 y dense top 8, fusionados, quedan `top_n` 12.
-5. **Reranker**: score del cross-encoder más 0.3 por solapamiento con la query. Quedan `top_k` 5.
-6. **Generator**: el score top bajo `REFUSE_THRESHOLD` da "No lo sé."
-7. **Generator**: si no, una frase desde hasta 2 chunks, cada una con ancla `[doc_id:chunk_index]`.
+1. **Rewriter**: `pick_strategy` elige decompose para " and ", hyde para api o config, y multiquery para lo demás.
+2. **HyDE**: BM25 busca la consulta. Denso busca el pasaje hipotético.
+3. **Subconsultas**: cada reescritura busca por separado. `rrf` fusiona las listas ordenadas.
+4. **HybridIndex**: BM25 top 8 y denso top 8, fusionados, quedan `top_n` 12.
+5. **Reranker**: puntaje del cross-encoder más 0.3 por solapamiento con la consulta. Quedan `top_k` 5.
+6. **Generator**: el puntaje superior por debajo de `REFUSE_THRESHOLD` da "No lo sé."
+7. **Generator**: si no, una frase de hasta 2 chunks, cada una con ancla `[doc_id:chunk_index]`.
 
 ## Tareas en código
 type: task-table
@@ -54,7 +54,7 @@ from: phases/19-capstone-projects/64-chunking-strategies-advanced/code/main.py, 
 | Fusionar listas ordenadas | `rrf(rankings, k=60, weights=[1.0, 1.0])` |
 | Recuperar a través de un rewriter | `retrieve_with_rewriter(query, rewriter, retriever)` |
 | Reranquear candidatos | `rerank(model, query, candidates, top_k)` |
-| Score de ranking con grados | `ndcg_at_k(retrieved, graded, k)` |
+| Puntaje de ranking con grados | `ndcg_at_k(retrieved, graded, k)` |
 | Correr el demo con compuertas | `python3 code/main.py` sale 1 ante un FAIL |
 
 ## Recuperación híbrida con RRF
@@ -65,12 +65,12 @@ from: phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/code/main.py
 ```python
 retriever = HybridRetriever()                # BM25Index + DenseIndex
 for d in CORPUS:
-    retriever.add(d)                         # indexes both modalities
+    retriever.add(d)                         # indexa ambas modalidades
 result = retriever.search(q, k_each=5, k_out=5)
-result["bm25"], result["dense"], result["fused"]  # three ranked lists
-bm25 = BM25Index(k1=1.5, b=0.75)             # title tokens count 3 times
-idf = math.log((n - df + 0.5) / (df + 0.5) + 1.0)  # stays positive
-score[doc.doc_id] += w * (1.0 / (k + rank + 1))    # rank starts at 0
+result["bm25"], result["dense"], result["fused"]  # tres listas ordenadas
+bm25 = BM25Index(k1=1.5, b=0.75)             # los tokens del título cuentan triple
+idf = math.log((n - df + 0.5) / (df + 0.5) + 1.0)  # se mantiene positivo
+score[doc.doc_id] += w * (1.0 / (k + rank + 1))    # el rango empieza en 0
 ```
 
 ## Ensamblando y consultando el pipeline
@@ -79,41 +79,41 @@ lang: python
 from: phases/19-capstone-projects/69-end-to-end-rag-system/code/main.py
 
 ```python
-p = Pipeline()                        # chunker, index, rewriter, reranker
-p.ingest(CORPUS)                      # recursive split, target 400
-p.train_reranker_on(TRAIN_TRIPLES)    # fits the small cross-encoder
+p = Pipeline()                        # chunker, índice, reescritor, reranker
+p.ingest(CORPUS)                      # división recursiva, objetivo 400
+p.train_reranker_on(TRAIN_TRIPLES)    # ajusta el cross-encoder pequeño
 result = p.query("<question>")
-result.answer                         # sentences plus anchors
-result.citations                      # list of doc_id:chunk_index
-result.rewriter_strategy              # hyde, multiquery or decompose
-result.latency_ms                     # rewrite, retrieve, rerank, generate
+result.answer                         # frases más anclas
+result.citations                      # lista de doc_id:chunk_index
+result.rewriter_strategy              # hyde, multiquery o decompose
+result.latency_ms                     # reescritura, recuperación, rerank, generación
 ```
 
-## Estrategias de chunking
+## Estrategias de troceado
 type: command-table
 from: phases/19-capstone-projects/64-chunking-strategies-advanced/docs/en.md, phases/19-capstone-projects/64-chunking-strategies-advanced/code/main.py, phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/docs/en.md
 
 | Comando | Qué hace |
 |---|---|
-| `recursive_split` | Prosa sin estructura. El mejor baseline individual |
+| `recursive_split` | Prosa sin estructura. La mejor línea base individual |
 | `structural_markdown` | Markdown, RFC y docs de API. Corta por encabezados |
 | `sentence_chunks` | Párrafos largos de un solo tema. Objetivo 500 |
 | `semantic_chunks` | Párrafos cortos de tema mixto. Umbral 0.6 |
 | `fixed_window` | Solo como control. Corta a mitad de símbolo en código |
-| Parent-document | busca hijos pequeños, devuelve el padre. Desduplica padres |
+| Parent-document | busca hijos pequeños, devuelve el padre. Deduplica padres |
 | Contextual retrieval | antepone 50-100 palabras de contexto LLM a cada chunk |
-| Late chunking | embed de todo el doc por token, luego pool por chunk |
+| Late chunking | embedding de todo el doc por token, luego pool por chunk |
 
 ## Fórmulas clave
 type: concepts
 from: phases/11-llm-engineering/06-rag/docs/en.md, phases/11-llm-engineering/07-advanced-rag/docs/en.md, phases/19-capstone-projects/68-rag-eval-precision-recall/docs/en.md, phases/19-capstone-projects/68-rag-eval-precision-recall/code/main.py
 
-- **Cosine**: $\cos(a, b) = \frac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}$, de -1 a 1.
+- **Coseno**: $\cos(a, b) = \frac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}$, de -1 a 1.
 - **Término BM25**: $\mathrm{IDF}(t) \frac{tf \, (k_1 + 1)}{tf + k_1 (1 - b + b \, |d| / \mathrm{avgdl})}$
 - **RRF**: $\mathrm{RRF}(d) = \sum_R \frac{1}{k + \mathrm{rank}_R(d)}$
-- **Precision@k**: docs gold en el top k, dividido por k.
-- **Recall@k**: docs gold en el top k, dividido por todos los docs gold.
-- **MRR**: media de 1 / rank del primer doc relevante.
+- **Precisión@k**: documentos de referencia en el top k, dividido por k.
+- **Exhaustividad (recall)@k**: documentos de referencia en el top k, dividido por todos los documentos de referencia.
+- **MRR**: media de 1 / rango del primer documento relevante.
 - **Ganancia DCG**: $\frac{2^{rel} - 1}{\log_2(i + 2)}$ para la posición $i$ desde 0.
 - **nDCG@k**: el DCG dividido por el DCG del orden ideal. De 0 a 1.
 
@@ -125,10 +125,10 @@ from: phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/code/main.py, p
 |---|---|---|
 | `k1` de BM25 | 1.5 | el código de la lección 11.07 usa 1.2 |
 | `b` de BM25 | 0.75 | 0 ignora el largo, 1 normalización completa |
-| `k` de RRF | 60 | el rank 1 añade 1/61 |
+| `k` de RRF | 60 | el rango 1 añade 1/61 |
 | Tamaño de chunk | 256-512 | tokens, con solapamiento de 50 tokens |
-| Chunks por query | 5 a 10 | 2,500-5,000 tokens de contexto |
-| Pool N de rerank | 50 a 200 | el cross-encoder guarda el top K |
+| Chunks por query | 10 | 2,500-5,000 tokens de contexto |
+| Pool N de rerank | 200 | el cross-encoder guarda el top K |
 | `top_n`, `top_k` | 12 | el pipeline guarda 5 tras el rerank |
 | `REFUSE_THRESHOLD` | 0.05 | debajo, la respuesta es "No lo sé." |
 
@@ -141,7 +141,7 @@ from: phases/19-capstone-projects/68-rag-eval-precision-recall/docs/en.md, phase
 | Recall@k y precision@k bajos | El chunk cortó la respuesta, o el retriever la falla | Arregla los límites o añade una modalidad |
 | Buen recall@k, MRR bajo | El chunk correcto no está en la posición 1 | Añade un reranker cross-encoder |
 | MRR alto, faithfulness baja | El generador inventa contenido | Fuerza citar o rechazar en el prompt |
-| Faithfulness alta, relevancia baja | Respuesta anclada pero off-topic | Reescribe la query |
+| Faithfulness alta, relevancia baja | Respuesta anclada pero fuera de tema | Reescribe la consulta |
 | El código exacto `E-4021` no se recupera | El embedding lo trata como ruido | Añade BM25 y fusiona con RRF |
 | El rerank no muestra mejora | N igual a K | Pon N al menos 3 veces K |
 | HyDE deja caer el doc correcto | Identificador inventado en el pasaje | Limita el largo, pondera BM25 menor |
@@ -152,31 +152,31 @@ type: glossary
 from: phases/11-llm-engineering/06-rag/docs/en.md, phases/11-llm-engineering/07-advanced-rag/docs/en.md, phases/19-capstone-projects/66-reranker-cross-encoder/docs/en.md, phases/19-capstone-projects/68-rag-eval-precision-recall/docs/en.md
 
 - **RAG**: Retrieval-Augmented Generation. Recupera, mete en el prompt, genera.
-- **BM25**: Best Matching 25. Ranking de keywords con IDF y normalización por largo.
+- **BM25**: Best Matching 25. Ranking de palabras clave con IDF y normalización por largo.
 - **RRF**: Reciprocal Rank Fusion. Suma 1/(k + rank) sobre listas ordenadas.
 - **HyDE**: Hypothetical Document Embeddings. Busca con una respuesta falsa.
 - **MRR**: Mean Reciprocal Rank. Media de 1/rank del primer hit.
 - **nDCG**: Normalized Discounted Cumulative Gain. Calidad de ranking con grados.
-- **Qrels**: etiquetas gold. Queries con docs y respuestas gold.
-- **Bi / cross-encoder**: embedea query y doc por separado, o los lee juntos.
+- **Qrels**: etiquetas de referencia. Consultas con documentos y respuestas de referencia.
+- **Bi / cross-encoder**: embebe la consulta y el documento por separado, o los lee juntos.
 
 ## Preguntas
 type: qa
 from: phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/docs/en.md, phases/11-llm-engineering/07-advanced-rag/docs/en.md, phases/19-capstone-projects/68-rag-eval-precision-recall/docs/en.md, phases/19-capstone-projects/67-query-rewriting-hyde/docs/en.md, phases/11-llm-engineering/06-rag/docs/en.md
 
-- **¿Por qué RRF y no mezclar scores?** Los scores de BM25 son ilimitados. Los ranks se comparan entre modalidades.
+- **¿Por qué RRF y no mezclar puntajes?** Los puntajes de BM25 son ilimitados. Los rangos se comparan entre modalidades.
 - **¿Por qué reranquear solo el top N?** Un cross-encoder es 100-1000x más lento que un bi-encoder.
 - **¿Por qué citar recall@k?** El generador puede descartar un chunk malo. No puede usar un chunk que nunca vio.
 - **¿Por qué ayuda una respuesta HyDE equivocada?** El retriever usa sus palabras, no sus hechos.
-- **¿RAG o fine-tuning?** RAG para hechos. Fine-tuning para estilo, tono o un patrón de razonamiento.
+- **¿RAG o ajuste fino?** RAG para hechos. Ajuste fino para estilo, tono o un patrón de razonamiento.
 
 ## Consejos
 type: tips
 from: phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/docs/en.md, phases/05-nlp-foundations-to-advanced/13-question-answering/docs/en.md, phases/19-capstone-projects/66-reranker-cross-encoder/docs/en.md, phases/19-capstone-projects/68-rag-eval-precision-recall/docs/en.md
 
-- Empieza con recursivo de 512 tokens. Mide recall@5 en un conjunto eval de 50 queries.
+- Empieza con recursivo de 512 tokens. Mide recall@5 en un conjunto de evaluación de 50 consultas.
 - Dile al modelo que use solo el contexto y que diga "No lo sé."
 - Fija juntos el bi-encoder, el cross-encoder y el N.
-- Jueza con una familia de modelos distinta a la del generador.
-- Corta los qrels por clase de query: literal, parafraseada, multi-tema.
-- Jerarquiza el eval: 20 queries en CI, 200 nocturno, 2000 semanal.
+- Evalúa con una familia de modelos distinta a la del generador.
+- Corta los qrels por clase de consulta: literal, parafraseada, multi-tema.
+- Jerarquiza la evaluación: 20 consultas en CI, 200 nocturno, 2000 semanal.

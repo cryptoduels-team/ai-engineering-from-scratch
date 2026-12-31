@@ -1,42 +1,42 @@
-# Verify signatures and timestamp bounds
+# Verifica las firmas y el margen de tiempo permitido
 
-> Authenticate identity, timestamp and raw bytes under an explicit teaching scheme.
+> Autentica la identidad, la marca de tiempo y los bytes brutos con un esquema didáctico explícito.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 2 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 2 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-The authored signature is v1= followed by lowercase HMAC-SHA256 hex over decimalTimestamp + dot + deliveryID + dot + rawBody. The shared secret comes from an environment variable and is never written to the inbox. Verify with hmac.Equal and bound accepted timestamps.
+La firma del proyecto es v1= seguido de HMAC-SHA256 en hexadecimal minúscula sobre decimalTimestamp + punto + deliveryID + punto + rawBody. El secreto compartido proviene de una variable de entorno y nunca se escribe en la bandeja de entrada. Verifica con hmac.Equal y acota las marcas de tiempo aceptadas.
 
-## Worked example
+## Ejemplo resuelto
 
-At now=1770000000 and a 300-second window, now-300 and now+300 are accepted. now-301 is stale. Altering a single body byte or delivery ID fails authentication even inside the time window.
+Con now=1770000000 y una ventana de 300 segundos, se aceptan now-300 y now+300. now-301 está caducada. Alterar un solo byte del cuerpo o el ID de entrega invalida la autenticación incluso dentro de la ventana temporal.
 
 ```figure
 pj-signed-webhook-inbox-2
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Sign(key []byte,id string,timestamp int64,body []byte)string`; `Verify(Delivery,key,now,skew)error`. Keys require at least 16 bytes; skew must be 0..1 hour. Receiver uses five minutes. This format is original and not compatible with a named webhook provider.
+`Sign(key []byte,id string,timestamp int64,body []byte)string`; `Verify(Delivery,key,now,skew)error`. Las claves requieren al menos 16 bytes; el margen debe estar entre 0 y 1 hora. El receptor usa cinco minutos. Este formato es original y no es compatible con el de ningún proveedor de webhooks con nombre propio.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada malformada antes de producir un artefacto parcial. Las pruebas incluyen registros retenidos, separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py signed-webhook-inbox --init /tmp/signed-webhook-inbox-work
 python3 scripts/project_test.py signed-webhook-inbox --stage 2 --path /tmp/signed-webhook-inbox-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del arranque de la primera etapa; las notas de arranque de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo de aprendizaje. Cuando apruebes la etapa, ejecuta el comando del README con tu propia entrada.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Add a provider adapter only after implementing and testing its published raw-byte signing rules. Do not assume a different service uses this concatenation order.
+Añade un adaptador de proveedor solo después de implementar y probar sus reglas publicadas de firma sobre bytes brutos. No supongas que otro servicio usa este mismo orden de concatenación.
 
-[Go HMAC](https://pkg.go.dev/crypto/hmac) and [Go SHA-256](https://pkg.go.dev/crypto/sha256).
+[HMAC de Go](https://pkg.go.dev/crypto/hmac) y [SHA-256 de Go](https://pkg.go.dev/crypto/sha256).

@@ -29,7 +29,7 @@ const userX = user => {
 module.exports = figure('fig-5-4', {
   height: 388,
   title: 'Los namespaces del store del kit',
-  desc: `Un árbol de las etiquetas de namespace que devolvió list_namespaces: users, luego ${users.join(' y ')}, luego ${leaves.map(l => `${l.name} bajo ${l.user}`).join(', ')}. Bajo cada namespace están sus items con su key y value: ${items.map(i => `${i.key} "${i.value}" en ${i.ns}`).join(', ')}. Un área sombreada cubre ada y sus dos namespaces: search con el prefijo users, ada devolvió esos ${found.length} items. Una línea punteada bajo la segunda fila muestra dónde se detiene list_namespaces con max_depth 2, en ${shallow.length} namespaces. Una nota dice que una etiqueta parcial como ali no coincidió con nada en ${partial.length} backends de store en el lab.`,
+  desc: `Un árbol de las etiquetas de namespace que devolvió list_namespaces: users, luego ${users.join(' y ')}, luego ${leaves.map(l => `${l.name} bajo ${l.user}`).join(', ')}. Bajo cada namespace están sus elementos con su key y value: ${items.map(i => `${i.key} "${i.value}" en ${i.ns}`).join(', ')}. Un área sombreada cubre ada y sus dos namespaces: search con el prefijo users, ada devolvió esos ${found.length} elementos. Una línea punteada bajo la segunda fila muestra dónde se detiene list_namespaces con max_depth 2, en ${shallow.length} namespaces. Una nota dice que una etiqueta parcial como ali no coincidió con nada en ${partial.length} backends de store en el lab.`,
 }, f => {
   const adaLeaves = leaves.filter(l => l.user === 'ada');
   const left = Math.min(...adaLeaves.map(l => CX[l.path])) - 100;
@@ -57,6 +57,6 @@ module.exports = figure('fig-5-4', {
       f.text(CX[leaf.path] - 84, y + 26, item.value, { size: 11, serif: true, hue: 'ink-soft' });
     });
   });
-  f.text(20, 362, `El namespace es una tuple de etiquetas completas. Un search por ('users', 'ali') no devolvió nada`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 362, `El namespace es una tupla de etiquetas completas. Un search por ('users', 'ali') no devolvió nada`, { size: 11, serif: true, hue: 'ink-soft' });
   f.text(20, 378, `en ninguno de los ${partial.length} backends del lab, porque una etiqueta nunca coincide con parte de otra.`, { size: 11, serif: true, hue: 'ink-soft' });
 });

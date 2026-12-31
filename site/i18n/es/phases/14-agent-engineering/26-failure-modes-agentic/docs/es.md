@@ -2,10 +2,10 @@
 
 > MASFT (Berkeley, 2025) cataloga 14 modos de fallo multiagente en 3 categorías. La taxonomía de Microsoft documenta cómo los fallos existentes de la IA se amplifican en entornos agénticos. Los datos de campo de la industria convergen en cinco modos recurrentes: acciones alucinadas, expansión de alcance, errores en cascada, pérdida de contexto y mal uso de herramientas.
 
-**Type:** Aprender + Construir
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 05 (Self-Refine y CRITIC), Fase 14 · 24 (Observabilidad)
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 05 (Self-Refine y CRITIC), Fase 14 · 24 (Observabilidad)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -69,7 +69,7 @@ Puertas de verificación automatizadas en cada paso de una cadena de razonamient
 
 ### Dónde falla la monitorización de fallos
 
-- **Etiquetar solo los crashes.** La mayoría de los fallos de los agentes producen salidas que parecen válidas. Hacen falta comprobaciones a nivel de contenido.
+- **Etiquetar solo los fallos que interrumpen la ejecución.** La mayoría de los fallos de los agentes producen salidas que parecen válidas. Hacen falta comprobaciones a nivel de contenido.
 - **No tener línea base.** La detección de deriva necesita un último estado bueno conocido; sin él no puedes afirmar "esto va a peor".
 - **Alertar en exceso.** Cada fallo genera una alerta de pager. Agrupar y limitar la tasa.
 

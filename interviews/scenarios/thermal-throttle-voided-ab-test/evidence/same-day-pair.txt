@@ -1,15 +1,15 @@
 title: la misma comparación en una tarjeta enfriada, ambos servidores el mismo día
 source: manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md
-lines: 123-131
+lines: 125-133
 lang: text
 note: Lee las columnas de tiempo por token y P99 ITL, y la nota en la última fila.
 ---
-| Concurrency | Median TPOT with graphs / without | Output tok/s with / without | P99 ITL with / without |
+| Concurrencia | TPOT mediano con / sin graphs | Salida tok/s con / sin | P99 ITL con / sin |
 |---|---|---|---|
 | 1 | 60.15 / 60.64 ms | 13.93 / 14.67 | 104 / 104 ms |
 | 8 | 66.01 / 66.60 ms | 112.60 / 111.67 | 70 / 68 ms |
 | 16 | 70.08 / 70.59 ms | 201.21 / 200.16 | 80 / 73 ms |
 | 32 | 95.65 / 94.12 ms | 270.61 / 270.81 | 103 / 87 ms |
-| 64, see the note below | 103.39 / 103.12 ms | 264.10 / 265.30 | 109 / 90 ms |
+| 64, mira la nota de abajo | 103.39 / 103.12 ms | 264.10 / 265.30 | 109 / 90 ms |
 
-The L4 servers captured decode graphs only up to 48 running requests. At 64 users, batches above 48 ran eager on both servers, so the last row does not measure graphs.
+Los servidores L4 capturaron decode graphs solo hasta 48 peticiones en marcha. Con 64 usuarios, los lotes por encima de 48 corrieron eager en ambos servidores, así que la última fila no mide graphs.

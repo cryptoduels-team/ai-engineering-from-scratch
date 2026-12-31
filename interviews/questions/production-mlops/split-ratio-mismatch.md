@@ -30,14 +30,14 @@ Un hash de asignación pone a cada usuario en un brazo. A lo largo de una semana
 
 ### Por qué la victoria es nula
 
-Lo que sea que quitó usuarios de un brazo puede estar correlacionado con el resultado. Si los clientes lentos fallan antes de loguear una exposición en un brazo, ese brazo se ve más rápido y más feliz. El lift medido es entonces el dropout, no la variante. Ninguna corrección a posteriori restaura la randomización.
+Lo que sea que quitó usuarios de un brazo puede estar correlacionado con el resultado. Si los clientes lentos fallan antes de registrar una exposición en un brazo, ese brazo se ve más rápido y más feliz. El lift medido es entonces el dropout, no la variante. Ninguna corrección a posteriori restaura la randomización.
 
 ### Dónde mirar
 
-1. **La función de asignación.** El capstone de la aplicación de producción asigna con un hash determinista del user id, para que un usuario se quede en un brazo. Un sorteo aleatorio por request, o un hash sobre un campo que cambia, rompe el split.
-2. **El logging de exposición.** Un brazo puede soltar eventos, por ejemplo cuando el path de variante loguea después de una llamada que puede fallar.
-3. **Errores de cliente.** Una variante que crash-ea antes de loguear remueve sus usuarios del conteo.
-4. **Bots y reintentos.** Un bot o un loop de reintentos que aterriza en un brazo lo infla.
+1. **La función de asignación.** El capstone de la aplicación de producción asigna con un hash determinista del identificador de usuario, para que un usuario se quede en un brazo. Un sorteo aleatorio por solicitud, o un hash sobre un campo que cambia, rompe el split.
+2. **El logging de exposición.** Un brazo puede soltar eventos, por ejemplo cuando el path de variante registra después de una llamada que puede fallar.
+3. **Errores del cliente.** Si una variante falla antes de registrar a sus usuarios, estos quedan fuera del recuento.
+4. **Bots y reintentos.** Un bot o un bucle de reintentos que aterriza en un brazo lo infla.
 5. **Caches.** Un cache delante de la asignación puede servir la decisión de un brazo a muchos usuarios.
 
 ### Luego
@@ -46,7 +46,7 @@ Arregla la causa, descarta los datos, y reinicia. Pre-registra la verificación 
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué hashear el user id en vez de sortear un brazo al azar en cada request? Esperado: el mismo usuario aterriza en el mismo brazo en cada request, así que la experiencia es consistente y el conteo de exposición es por usuario.
+- **Nivel 2:** ¿Por qué calcular el hash del identificador de usuario en vez de sortear un brazo al azar en cada solicitud? Esperado: el mismo usuario aterriza en el mismo brazo en cada solicitud, así que la experiencia es consistente y el conteo de exposición es por usuario.
 - **Nivel 3:** Nombra dos causas que pongan más usuarios en la variante que en el control. Esperado: una falla de logging que suelta exposiciones del control, o un path de variante que trata los bots o reintentos distinto.
 - **Nivel 3:** ¿Puedes corregir el mismatch estadísticamente y conservar el resultado? Esperado: no. El mismatch muestra que los grupos no son comparables, y ninguna corrección restaura la randomización.
 

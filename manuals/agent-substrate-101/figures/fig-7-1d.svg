@@ -16,8 +16,7 @@
   <line x1="56" y1="62" x2="56" y2="284" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="56" y="50" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">segundos de cada turno en el client</text>
   <text x="56" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-plum-ink, #8a3d72)">PETICIONES AL MODELO</text>
-  <text x="206" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-amber-ink, #85590c)">EL RESTO DEL TURNO</text>
-  <text x="616" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-rose-ink, #b0344d)">SIN RESPUESTA, O ESPERÓ</text>
+  <text x="248" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-amber-ink, #85590c)">EL RESTO DEL TURNO</text>
   <rect x="63.92" y="175.72" width="6.4" height="108.28" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
   <rect x="63.92" y="165.23" width="6.4" height="10.49" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)"/>
   <rect x="74.03" y="160.59" width="6.4" height="123.41" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>

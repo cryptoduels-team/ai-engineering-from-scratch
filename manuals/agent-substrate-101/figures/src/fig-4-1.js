@@ -5,7 +5,7 @@ const { figure, color } = require('../../../_shared/figkit.js');
 module.exports = figure('fig-4-1', {
   height: 346,
   title: 'De un WorkerPool a dos workers registrados',
-  desc: 'El WorkerPool ballast en el namespace lab-c pide dos réplicas con un límite de 2 CPUs y 3 GiB. ate-controller lo lee, escribe un Deployment, y crea un registro Worker en ate-api-server por cada pod. atelet en el node registra cada worker, y el registro pasa a WORKER_STATE_ACTIVE. Cada uno de los dos worker pods luego reporta 2 de 1000 actores, 2000 de 2000 millicores y 512Mi de 3008Mi.',
+  desc: 'El WorkerPool ballast en el namespace lab-c pide dos réplicas con un límite de 2 CPUs y 3 GiB. ate-controller lo lee, escribe un Deployment, y crea un registro Worker en ate-api-server por cada pod. atelet en el node registra cada worker, y el registro pasa a WORKER_STATE_ACTIVE. Cada uno de los dos pods de trabajo informa después de 2 de 1000 actores, 2000 de 2000 millicores y 512Mi de 3008Mi.',
 }, f => {
   f.kicker(20, 18, 'Tú escribes');
   f.kicker(260, 18, 'Substrate reconcilia');

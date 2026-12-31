@@ -1,10 +1,10 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Import execute_jobs and provide invoke(job) -> (value, actual_cost). Use unit=nano_dollars only when rates and receipts have actually been converted to that unit.
+Importa `execute_jobs` y proporciona `invoke(job) -> (value, actual_cost)`. Usa `unit=nano_dollars` solo cuando las tarifas y los recibos se hayan convertido de verdad a esa unidad.
 
-Costs are caller-supplied integer receipts. A monotonic deadline gates dispatch but cannot interrupt a synchronous callback. The ledger is single-process and in-memory.
+Los costos son recibos enteros suministrados por quien llama. Una fecha límite monótona condiciona el despacho, pero no puede interrumpir un callback sincrónico. El libro mayor es de un solo proceso y vive en memoria.
 
-Both replay (`schedule`) and execution (`execute_jobs`) emit `events[].status`. Replay outcomes are `completed` or `rejected`; rejected events include a `reason` of `deadline` or `budget exceeded`. Execution may also return `needs_reconciliation` when actual usage is unknown or exceeds the reservation. Mode-specific cost and timing fields retain their distinct meanings.
+Tanto la repetición (`schedule`) como la ejecución (`execute_jobs`) emiten `events[].status`. Los desenlaces de la repetición son `completed` o `rejected`; los eventos rechazados incluyen un `reason` de `deadline` o `budget exceeded`. La ejecución también puede devolver `needs_reconciliation` cuando el uso real se desconoce o supera la reserva. Los campos de costo y tiempo propios de cada modo conservan significados distintos.
 
 ### main.py
 
@@ -17,4 +17,4 @@ def settle(state, request_id, actual)
 def schedule(jobs, limit, deadline_ms)
 ```
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No sustituyas las importaciones del aprendiz por importaciones de la solución de referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

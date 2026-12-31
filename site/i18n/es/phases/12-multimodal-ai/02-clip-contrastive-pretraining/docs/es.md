@@ -2,10 +2,10 @@
 
 > El CLIP de OpenAI (2021) demostró una sola idea lo bastante grande para impulsar los siguientes cinco años: alinear un codificador de imágenes y un codificador de texto en el mismo espacio vectorial usando solo pares imagen-leyenda ruidosos de la web y una pérdida contrastiva. Cero etiquetas supervisadas. 400 millones de pares. El espacio de embeddings resultante hace clasificación zero-shot, recuperación imagen-texto, y se integra como torre de visión en todos los VLM de 2026. SigLIP 2 (2025) reemplazó softmax por sigmoide y escaló más allá de CLIP a menor costo. Esta lección recorre la matemática desde InfoNCE hasta la pérdida sigmoidea por pares y construye el paso de entrenamiento en Python con stdlib.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, implementaciones de la pérdida InfoNCE + sigmoide)
-**Prerequisites:** Fase 12 · 01 (parches de ViT), Fase 7 (Transformers)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, implementaciones de la pérdida InfoNCE + sigmoide)
+**Prerrequisitos:** Fase 12 · 01 (parches de ViT), Fase 7 (Transformers)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 
@@ -48,8 +48,8 @@ donde `tau` es una temperatura aprendida (CLIP la inicializa en 0.07; aprendida 
 CLIP usa una entropía cruzada simétrica sobre filas y columnas:
 
 ```
-loss_i2t = CE(S, labels=identity)     # each image's positive is its own caption
-loss_t2i = CE(S^T, labels=identity)   # each caption's positive is its own image
+loss_i2t = CE(S, labels=identity)     # el positivo de cada imagen es su propia leyenda
+loss_t2i = CE(S^T, labels=identity)   # el positivo de cada leyenda es su propia imagen
 loss = (loss_i2t + loss_t2i) / 2
 ```
 
@@ -103,7 +103,7 @@ ALIGN (Google, 2021): la misma idea que CLIP, escala de 1800 millones de pares, 
 
 ### El techo del zero-shot
 
-Los modelos tipo CLIP se topan en torno al 76% de cero ejemplos... mejor dicho, 76% de zero-shot en ImageNet (CLIP-G, OpenCLIP-G). Ir más allá requiere datos mucho mayores (SigLIP 2 llega al 80%+) o cambios de arquitectura (cabezas supervisadas, más parámetros). El benchmark está saturándose; el valor real es el espacio de embeddings que consumen los VLM posteriores.
+Los modelos de la familia CLIP (CLIP-G y OpenCLIP-G) alcanzan cerca del 76 % de exactitud en ImageNet sin ejemplos previos (zero-shot). Para superar esa cifra se necesitan muchos más datos (SigLIP 2 supera el 80 %) o cambios en la arquitectura, como cabezas supervisadas o más parámetros. A medida que esta prueba se acerca a su límite, el valor de CLIP reside sobre todo en el espacio de embeddings que aprovechan los modelos de visión y lenguaje.
 
 ```figure
 multimodal-fusion

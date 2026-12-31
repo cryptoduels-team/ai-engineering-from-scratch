@@ -7,10 +7,10 @@ La cuantización guarda cada peso como un entero pequeño y una escala float. Me
 Escribe seis funciones auxiliares y `answers()`.
 
 1. `quantize_symmetric(tensor, num_bits)` devuelve `(quantized, scale)`. La escala es $s = \max \lvert W \rvert / q_{max}$. Si $\max \lvert W \rvert = 0$, usa $s = 1.0$. Los códigos son `round(W / s)` recortados a $[q_{min}, q_{max}]$, como enteros. Usa `np.round`, que redondea el valor intermedio al entero par.
-2. `quantize_per_row(tensor, num_bits)` hace lo mismo con una escala por fila. Devuelve los códigos y un array float de forma `(rows,)`. Una fila de ceros recibe la escala 1.0.
-3. `dequantize(quantized, scale)` devuelve el array float `quantized * scale`. Si `scale` es un array 1D, la fila $i$ usa `scale[i]`.
+2. `quantize_per_row(tensor, num_bits)` hace lo mismo con una escala por fila. Devuelve los códigos y un arreglo de tipo float de forma `(rows,)`. Una fila de ceros recibe la escala 1.0.
+3. `dequantize(quantized, scale)` devuelve el arreglo de tipo float `quantized * scale`. Si `scale` es un array 1D, la fila $i$ usa `scale[i]`.
 4. `relative_error(original, reconstructed)` devuelve $\lVert W - \hat W \rVert_F / \lVert W \rVert_F$.
-5. `bit_sweep(tensor, bits, per_row)` devuelve un array float con un error relativo por ancho de bits de `bits`. Usa `quantize_per_row` cuando `per_row` es `True`, y si no `quantize_symmetric`.
+5. `bit_sweep(tensor, bits, per_row)` devuelve un arreglo de tipo float con un error relativo por ancho de bits de `bits`. Usa `quantize_per_row` cuando `per_row` es `True`, y si no `quantize_symmetric`.
 6. `smallest_bits(bits, errors, threshold)` devuelve el ancho de bits menor cuyo error es menor o igual que `threshold`. Si ningún ancho pasa, devuelve `None`.
 
 Haz después el experimento en `answers()`.
@@ -25,17 +25,17 @@ Haz después el experimento en `answers()`.
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `tensor` | array float | `(rows, cols)` | la matriz de pesos |
+| `tensor` | arreglo de tipo float | `(rows, cols)` | la matriz de pesos |
 | `num_bits` | int | escalar | el ancho de bits $b$, de 2 a 8 |
-| `quantized` | array int | `(rows, cols)` | los códigos enteros |
-| `scale` | float o array float | escalar o `(rows,)` | una escala, o una por fila |
-| `bits` | list of ints | `(k,)` | los anchos de bits del barrido, en orden creciente |
-| `errors` | lista o array float | `(k,)` | un error por ancho de bits |
+| `quantized` | arreglo de tipo int | `(rows, cols)` | los códigos enteros |
+| `scale` | float o arreglo de tipo float | escalar o `(rows,)` | una escala, o una por fila |
+| `bits` | lista de enteros | `(k,)` | los anchos de bits del barrido, en orden creciente |
+| `errors` | lista o arreglo de tipo float | `(k,)` | un error por ancho de bits |
 
-- `quantize_symmetric` devuelve un array int y un `float` de Python.
-- `quantize_per_row` devuelve un array int y un array float de forma `(rows,)`.
-- `dequantize` devuelve un array float de forma `(rows, cols)`.
-- `relative_error` devuelve un float. `bit_sweep` devuelve un array float de forma `(k,)`.
+- `quantize_symmetric` devuelve un arreglo de tipo int y un `float` de Python.
+- `quantize_per_row` devuelve un arreglo de tipo int y un arreglo de tipo float de forma `(rows,)`.
+- `dequantize` devuelve un arreglo de tipo float de forma `(rows, cols)`.
+- `relative_error` devuelve un float. `bit_sweep` devuelve un arreglo de tipo float de forma `(k,)`.
 - `answers()` devuelve un dict con las cinco claves anteriores. Cada valor es un `float` de Python.
 
 ## Restricciones
@@ -43,7 +43,7 @@ Haz después el experimento en `answers()`.
 - `1 <= rows, cols <= 256`. La matriz original en `relative_error` no es toda ceros.
 - No cambies los arrays de entrada.
 - No redondees las respuestas. Las comprobaciones aceptan una diferencia relativa de `1e-6` respecto de la ejecución de referencia.
-- Usa solo numpy y la biblioteca estándar.
+- Usa solo NumPy y la biblioteca estándar.
 
 ## Ejemplos
 

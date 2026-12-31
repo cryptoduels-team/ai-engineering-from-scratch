@@ -19,11 +19,11 @@ Esta lección construye ambos, con el modo de fallo que le es propio a cada uno.
 
 ## El concepto
 
-![Extractive TextRank vs abstractive transformer](../assets/summarization.svg)
+![Resumen extractivo con TextRank frente a resumen abstractivo con un transformer](../assets/summarization.svg)
 
 **Extractivo.** Trata el artículo como un grafo donde los nodos son oraciones y las aristas son similitudes. Ejecuta PageRank (o algo parecido) sobre el grafo para puntuar las oraciones según su conexión con todo lo demás. Las oraciones con mayor puntuación forman el resumen. La implementación canónica es **TextRank** (Mihalcea y Tarau, 2004).
 
-**Abstractivo.** Haz fine-tuning de un transformer encoder-decoder (BART, T5, Pegasus) sobre pares de documento y resumen. En inferencia, el modelo lee el documento y genera el resumen token a token mediante cross-attention. Pegasus en particular usa un objetivo de preentrenamiento de gap-sentences que lo hace excelente para resumir sin mucho fine-tuning.
+**Abstractivo.** Haz un ajuste fino de un transformer encoder-decoder (BART, T5, Pegasus) sobre pares de documento y resumen. En inferencia, el modelo lee el documento y genera el resumen token a token mediante cross-attention. Pegasus en particular usa un objetivo de preentrenamiento de gap-sentences que lo hace excelente para resumir sin mucho ajuste fino.
 
 Evaluación con **ROUGE** (Recall-Oriented Understudy for Gisting Evaluation). ROUGE-1 y ROUGE-2 miden el solapamiento de unigramas y bigramas. ROUGE-L mide la subsecuencia común más larga. Más alto es mejor, pero 40 de ROUGE-L es "bueno" y 50 es "excepcional". Todos los artículos reportan las tres. Usa el paquete `rouge-score`.
 
@@ -100,7 +100,7 @@ summary = summarizer(article, max_length=120, min_length=60, do_sample=False)
 print(summary[0]["summary_text"])
 ```
 
-BART-large-CNN fue ajustado con fine-tuning sobre el corpus CNN/DailyMail. Produce resúmenes de estilo noticioso listos para usar. Para otros dominios (artículos científicos, diálogo, legal), usa el checkpoint de Pegasus correspondiente o haz fine-tuning con tus datos objetivo.
+BART-large-CNN fue ajustado con ajuste fino sobre el corpus CNN/DailyMail. Produce resúmenes de estilo noticioso listos para usar. Para otros dominios (artículos científicos, diálogo, legal), usa el checkpoint de Pegasus correspondiente o haz un ajuste fino con tus datos objetivo.
 
 ### Paso 3: evaluación con ROUGE
 
@@ -166,21 +166,21 @@ Guarda como `outputs/skill-summary-picker.md`:
 ```markdown
 ---
 name: summary-picker
-description: Pick extractive or abstractive, named library, factuality check.
+description: Elige extractivo o abstractivo, biblioteca concreta y comprobación de factualidad.
 version: 1.0.0
 phase: 5
 lesson: 12
 tags: [nlp, summarization]
 ---
 
-Given a task (document type, compliance requirement, length, compute budget), output:
+Dada una tarea (tipo de documento, requisito de cumplimiento, longitud, presupuesto de cómputo), devuelves:
 
-1. Approach. Extractive or abstractive. Explain in one sentence why.
-2. Starting model / library. Name it. `sumy.TextRankSummarizer`, `facebook/bart-large-cnn`, `google/pegasus-pubmed`, or an LLM prompt.
-3. Evaluation plan. ROUGE-1, ROUGE-2, ROUGE-L (use rouge-score with stemming). Plus factuality check if abstractive.
-4. One failure mode to probe. Entity swap is the most common in abstractive news summarization; flag samples where source entities do not appear in summary.
+1. Enfoque. Extractivo o abstractivo. Explica en una frase por qué.
+2. Modelo inicial / biblioteca. Nómbralo. `sumy.TextRankSummarizer`, `facebook/bart-large-cnn`, `google/pegasus-pubmed` o un prompt de LLM.
+3. Plan de evaluación. ROUGE-1, ROUGE-2, ROUGE-L (usa rouge-score con stemming). Además, comprobación de factualidad si es abstractivo.
+4. Un modo de fallo que sondear. El intercambio de entidades es el más común en el resumen abstractivo de noticias; señala las muestras en las que las entidades del origen no aparecen en el resumen.
 
-Refuse abstractive summarization for medical, legal, financial, or regulated content without a factuality gate. Flag input over the model's context window as needing chunked map-reduce summarization (not just truncation).
+Rechaza el resumen abstractivo para contenido médico, legal, financiero o regulado sin una barrera de factualidad. Señala que una entrada que supera la ventana de contexto del modelo necesita resumen map-reduce por fragmentos (no solo truncamiento).
 ```
 
 ## Ejercicios

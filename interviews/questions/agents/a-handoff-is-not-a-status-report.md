@@ -48,14 +48,14 @@ El log de feedback puede contener cientos de registros. El paquete lleva solo lo
 
 ### Deja un estado limpio
 
-Un paquete perfecto no sirve de nada si la sesión siguiente abre sobre un diff aplicado a medias, un archivo temporal suelto, una rama equivocada y tests que dan error antes de correr. La limpieza es su propia fase, y es una comprobación, no un hábito. El working tree se hace commit o se stash con una nota. No quedan artefactos temporales. Los tests están verdes, o rojos con la falla nombrada en los riesgos abiertos. El tablero de features coincide con la realidad. La rama es la esperada. La fase de limpieza emite una lista de problemas bloqueantes, y una lista vacía es la precondition que el generador asserta antes de escribir.
+Un paquete perfecto no sirve de nada si la sesión siguiente abre sobre un diff aplicado a medias, un archivo temporal suelto, una rama equivocada y tests que dan error antes de correr. La limpieza es su propia fase, y es una comprobación, no un hábito. El working tree se hace commit o se stash con una nota. No quedan artefactos temporales. Los tests están verdes, o rojos con la falla nombrada en los riesgos abiertos. El tablero de características coincide con la realidad. La rama es la esperada. La fase de limpieza emite una lista de problemas bloqueantes, y una lista vacía es la precondition que el generador asserta antes de escribir.
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Por qué gana el JSON cuando las dos formas discrepan? Expected: el agent siguiente carga el JSON, así que la forma legible por máquina es la que conduce la sesión siguiente.
-- **Nivel 2:** ¿Qué intentos fallidos pertenecen al paquete? Expected: cada registro con un exit distinto de cero, con la cadena de reintentos visible, para que la sesión siguiente no repita un callejón sin salida conocido.
-- **Nivel 2:** ¿Cuál es la diferencia entre un handoff y el state file? Expected: el state file se lee en cada turno y guarda dónde está el agent, mientras que el handoff se genera una vez al final de la sesión y le dice a la sesión siguiente dónde empezar.
-- **Nivel 3:** Dos sesiones en dos ramas distintas escribieron un handoff cada una. ¿Cómo elige la sesión siguiente uno de ellos? Expected: cada paquete lleva una rama, un último commit bueno conocido y un status de active, superseded o archived, y solo el paquete active de esta rama conduce la sesión.
+- **Nivel 1:** ¿Por qué gana el JSON cuando las dos formas discrepan? Esperado: el agent siguiente carga el JSON, así que la forma legible por máquina es la que conduce la sesión siguiente.
+- **Nivel 2:** ¿Qué intentos fallidos pertenecen al paquete? Esperado: cada registro con un exit distinto de cero, con la cadena de reintentos visible, para que la sesión siguiente no repita un callejón sin salida conocido.
+- **Nivel 2:** ¿Cuál es la diferencia entre un handoff y el state file? Esperado: el state file se lee en cada turno y guarda dónde está el agent, mientras que el handoff se genera una vez al final de la sesión y le dice a la sesión siguiente dónde empezar.
+- **Nivel 3:** Dos sesiones en dos ramas distintas escribieron un handoff cada una. ¿Cómo elige la sesión siguiente uno de ellos? Esperado: cada paquete lleva una rama, un último commit bueno conocido y un status de active, superseded o archived, y solo el paquete active de esta rama conduce la sesión.
 
 ## Respuestas equivocadas
 

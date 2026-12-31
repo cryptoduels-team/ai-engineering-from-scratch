@@ -4,7 +4,7 @@
 
 Tus usuarios esperan respuestas largas con carga baja. Al terminar esta sección puedes elegir la profundidad de draft para tu concurrencia.
 
-**Nuestro resultado:** en nuestra L4 con clock fijo, EAGLE3 en profundidad 3 dio 1.6 veces la salida del baseline a 32 usuarios, con prompts random y salidas de 128 tokens.
+**Nuestro resultado:** en nuestra L4 con clock fijo, EAGLE3 en profundidad 3 dio 1.6 veces la salida del baseline. Fue a 32 usuarios, con prompts random y salidas de 128 tokens.
 
 ## Enciéndelo
 
@@ -25,7 +25,7 @@ EAGLE3 mantiene async scheduling encendido. [La página de async scheduling](#s-
 
 Un draft más profundo puede dar más tokens por cada pasada del target model. Pero cada adivinación también cuesta trabajo en la revisión. Con un usuario, la GPU tiene cómputo sobrante en cada paso, así que las adivinaciones extra son casi gratis. Con muchos usuarios, cada paso ya está lleno, y las adivinaciones equivocadas quitan cómputo a los tokens reales.
 
-## Ve lo que muestran nuestros runs
+## Ve lo que muestran nuestras ejecuciones
 
 **Medimos** EAGLE3 en profundidades 1, 3, y 5 contra sin especulación en nuestra L4 con `Qwen/Qwen3-8B` el 2026-10-22. Fue [la sesión con el clock fijado a 900 MHz](#l4-sessions), y corrimos 1 y 32 usuarios con dos semillas cada uno. Los prompts vinieron del dataset random de la herramienta de benchmark, con 512 tokens de entrada y 128 tokens de salida.
 
@@ -33,11 +33,11 @@ Un draft más profundo puede dar más tokens por cada pasada del target model. P
 id: fig-4-1
 kind: chart
 title: la salida de EAGLE3 por profundidad de draft
-claim: Con el clock fijado, una profundidad de draft de 3 dio la salida más alta a 32 usuarios, y las profundidades 3 y 5 empataron con un usuario.
+claim: Con el clock fijado, la profundidad de draft 3 dio la salida más alta a 32 usuarios, y 3 y 5 empataron con uno.
 caption: Cada barra es la mediana de dos semillas. El run sin especulación con un usuario queda fuera, porque su clock cayó a 210 MHz. De capture/gpu/summary/l4.json.
 ```
 
-| Users, L4 locked session | Config | Median TPOT | Output tok/s | Median SM clock |
+| Usuarios, sesión L4 con clock fijado | Config | TPOT mediano | Salida tok/s | Reloj SM mediano |
 |---|---|---|---|---|
 | 32 | no speculation | 119.9 ms | 208.8 | 881 MHz |
 | 32 | depth 1 | 100.4 ms | 271.1 | 900 MHz |
@@ -51,9 +51,9 @@ A 32 usuarios, la profundidad 3 dio 1.6 veces la salida de sin especulación. Su
 
 Con un usuario, la profundidad 3 recortó el tiempo por token de 39.4 a 27.8 ms contra la profundidad 1. La profundidad 5 dio casi lo mismo que la 3, y sus rangos de semillas overlapaban.
 
-El run sin especulación con un usuario cayó a 210 MHz, por debajo del lock. Un lock fija el clock más alto, y no puede evitar que la GPU haga throttle. Así que no comparamos EAGLE3 contra sin especulación con un usuario.
+La ejecución sin especulación con un usuario cayó a 210 MHz, por debajo del lock. Un lock fija el clock más alto, y no puede evitar que la GPU haga throttle. Así que no comparamos EAGLE3 contra sin especulación con un usuario.
 
-No recolectamos datos de acceptance de estos runs, así que no damos una acceptance length aquí.
+No recolectamos datos de acceptance de estas ejecuciones, así que no damos una acceptance length aquí.
 
 El TPOT mediano cayó, pero las brechas entre los grupos de tokens crecieron. A 32 usuarios, el ITL mediano subió de 84 ms sin especulación a 133 ms en profundidad 3. Cada paso ahora envía varios tokens a la vez, así que el stream llega en grupos más grandes y menos frecuentes.
 
@@ -86,7 +86,7 @@ segment of the output   SGLang                 vLLM
 
 Hasta 4,096 tokens, la acceptance length no cayó de forma estable. Se mantuvo en unos 2.1 a 2.8 tokens por cada paso en los dos engines. Solo 2 de los 8 prompts pasaron de 2,048 tokens, así que el último segmento descansa en dos respuestas. La GPU se compartía y no tenía clock lock, lo que cambia la velocidad pero no la acceptance. Nuestro límite de 4,096 tokens vino de la memoria que podíamos usar en esa GPU. Así que no llegamos al rango del paper.
 
-Una segunda prueba el 2026-10-23 usó `Qwen/Qwen3-8B` en BF16 en la primera GPU del nodo. Corrió 8 usuarios, con respuestas de hasta 2,048 tokens y sin ignore-eos. La respuesta mediana fue de 1,800 a 2,000 tokens. vLLM dio la acceptance desde sus contadores antes y después de cada run:
+En una segunda prueba el 2026-10-23 usamos `Qwen/Qwen3-8B` en BF16 en la primera GPU del nodo. Simulamos 8 usuarios con respuestas de hasta 2,048 tokens, sin activar ignore-eos. La longitud mediana de las respuestas osciló entre 1,800 y 2,000 tokens. Calculamos la aceptación a partir de los contadores de vLLM antes y después de cada ejecución:
 
 ```listing
 title: acceptance de EAGLE3 en respuestas de unos 2,000 tokens, 8 usuarios
@@ -101,22 +101,22 @@ vLLM EAGLE3     GSM8K      2.69                     0.77 / 0.54 / 0.38
 vLLM EAGLE3     ShareGPT   2.35                     0.67 / 0.42 / 0.26
 ```
 
-El primer token de draft fue aceptado el 77 por ciento del tiempo en GSM8K y el 67 por ciento en ShareGPT, y cada posición posterior menos. En respuestas cortas de 128 tokens en la misma sesión, SGLang dio 2.69 a 2.78 en GSM8K y 2.33 a 2.43 en ShareGPT. Sus respuestas largas se quedaron dentro de 0.01 de esos rangos. No tenemos acceptance de respuestas cortas para vLLM de esta sesión, así que las filas de vLLM muestran solo el nivel en respuestas largas.
+El primer token de draft fue aceptado el 77 por ciento del tiempo en GSM8K y el 67 por ciento en ShareGPT. Cada posición posterior, menos. En respuestas cortas de 128 tokens en la misma sesión, SGLang dio 2.69 a 2.78 en GSM8K y 2.33 a 2.43 en ShareGPT. Sus respuestas largas se quedaron dentro de 0.01 de esos rangos. No tenemos acceptance de respuestas cortas para vLLM de esta sesión, así que las filas de vLLM muestran solo el nivel en respuestas largas.
 
 Lee la acceptance en tus propias respuestas largas antes de confiar en una ganancia. Las métricas del final de esta página la dan.
 
 ## Fija el clock antes de comparar
 
-Our first EAGLE3 runs had no clock lock. At one user, the run with no speculation ran at 210 MHz, and the EAGLE3 run at about 1,400 MHz. A gap that large hides the effect of speculation, so we set those runs aside.
+Nuestras primeras ejecuciones de EAGLE3 no tenían clock lock. Con un usuario, la ejecución sin especulación corrió a 210 MHz, y la ejecución de EAGLE3 a unos 1,400 MHz. Una brecha tan grande esconde el efecto de la especulación, así que dejamos esas ejecuciones a un lado.
 
-Antes de comparar speculative decoding con sin especulación, fija el clock o regístralo para cada run. Compara dos runs solo al mismo clock. El lock necesita root:
+Antes de comparar speculative decoding con sin especulación, fija el clock o regístralo para cada ejecución. Compara dos ejecuciones solo al mismo clock. El lock necesita root:
 
 ```bash
 sudo nvidia-smi -lgc 900,900
 sudo nvidia-smi -rgc
 ```
 
-El primer comando fija el clock SM en 900 MHz, y el segundo libera el lock después de los runs.
+El primer comando fija el clock SM en 900 MHz, y el segundo libera el lock después de las ejecuciones.
 
 ## Elige la profundidad
 

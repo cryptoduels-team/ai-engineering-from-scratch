@@ -1,12 +1,12 @@
 {
   "lesson": "24-rag-retrieval-and-data-pipelines",
-  "title": "RAG, recuperación y pipelines de datos",
+  "title": "RAG, recuperación y flujos de datos",
   "questions": [
     {
       "stage": "pre",
       "question": "Un sistema RAG se vuelve incorrecto con confianza justo después de una actualización de documentos, mientras que el modelo y la latencia no cambian. ¿Qué debe investigarse primero?",
       "options": [
-        "La ingesta, las versiones del índice, los filtros y los chunks recuperados",
+        "La ingesta, las versiones del índice, los filtros y los fragmentos recuperados",
         "Una regla de formato de salida que puede suprimir lenguaje cualificativo de respuestas que de otro modo estarían fundamentadas",
         "Una configuración de temperature que ahora hace que la generación sea menos determinista para los documentos actualizados",
         "Una regresión de pesos del modelo cerca de la actualización"
@@ -33,7 +33,7 @@
         "El filtrado posgeneración aplica la misma frontera",
         "Filtrar antes del contexto preserva el orden de relevancia original del recuperador entre usuarios con permisos diferentes",
         "Las instrucciones del prompt no son una frontera de autorización",
-        "Los metadatos de control de acceso no están disponibles para Claude una vez que un recuperador serializa los chunks de documentos en texto de prompt"
+        "Los metadatos de control de acceso no están disponibles para Claude una vez que un recuperador serializa los fragmentos de documentos en texto de prompt"
       ],
       "correct": 2,
       "explanation": "El contenido prohibido nunca debe entrar en el contexto del modelo. Una solicitud para ignorar texto no autorizado no aplica confidencialidad ni menor privilegio."
@@ -55,9 +55,9 @@
       "question": "Dos chunks de política activos están en conflicto. ¿Cuál es el comportamiento de sistema más fiable?",
       "options": [
         "Aplicar una regla de precedencia explícita si existe; de lo contrario, reportar el conflicto y escalarlo",
-        "Preferir el chunk del índice actualizado más recientemente porque la frescura establece la autoridad de política",
+        "Preferir el fragmento del índice actualizado más recientemente porque la frescura establece la autoridad de política",
         "Pedirle al modelo que armonice ambos chunks en una regla conservadora y marcar su respuesta como de baja confianza",
-        "Usar el chunk con la puntuación semántica más alta y luego citar el chunk de menor rango como contexto suplementario"
+        "Usar el fragmento con la puntuación semántica más alta y luego citar el fragmento de menor rango como contexto suplementario"
       ],
       "correct": 0,
       "explanation": "La similitud no establece autoridad. El sistema necesita una regla de precedencia confiable o un resultado de conflicto explícito que enrute a un propietario competente."
@@ -68,7 +68,7 @@
       "options": [
         "Limpiar las cachés del modelo y de recuperación antes de actualizar documentos en el índice activo actual",
         "Construir y validar un índice versionado y luego cambiar el puntero activo de forma atómica",
-        "Insertar cada chunk nuevo en el índice activo y luego eliminar los chunks obsoletos después de que las pruebas de humo de recuperación pasen",
+        "Insertar cada chunk nuevo en el índice activo y luego eliminar los fragmentos obsoletos después de que las pruebas de humo de recuperación pasen",
         "Aumentar la solapación entre chunks actualizados para que tanto el lenguaje de política antiguo como el nuevo sigan siendo recuperables durante el despliegue"
       ],
       "correct": 1,

@@ -1,26 +1,26 @@
-# Select the least costly sufficient profile
+# Selecciona el perfil suficiente menos costoso
 
-**Stage 3 of 4.** Rust. Plan about 2 hours.
+**Etapa 3 de 4.** Rust. Calcula unas 2 horas.
 
-Filter insufficient profiles before comparing cost. Respect the configured cost ceiling, break ties by name, and return an explicit no-suitable-profile error. Never downgrade a required isolation control merely because the budget is too small.
+Filtra los perfiles insuficientes antes de comparar costos. Respeta el techo de costo configurado, desempata por nombre y devuelve un error explícito de que no hay perfil adecuado. Nunca rebajes un control de aislamiento requerido solo porque el presupuesto es demasiado pequeño.
 
 ```figure
 pj-sandbox-ladder-3
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn select(n:&Needs,candidates:&[Profile],budget:u32)->Result<Profile,Error>
 ```
 
-Primary reference: [Official reference](https://docs.docker.com/engine/security/).
+Referencia principal: [Referencia oficial](https://docs.docker.com/engine/security/).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Docker for AI](../../../../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md). Complete [stage 2](../../02-define-modeled-control-profiles/docs/en.md) first.
+Antes de codificar, revisa [Pertenencia y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Docker para IA](../../../../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md). Completa primero la [etapa 2](../../02-define-modeled-control-profiles/docs/en.md).
 
-The cheapest sufficient profile may exceed the allowed budget. When kernel separation is required, budget 4 cannot silently downgrade to a container costing 3.
+El perfil suficiente más barato puede superar el presupuesto permitido. Cuando se exige separación de kernel, el presupuesto 4 no puede degradarse en silencio a un contenedor que cuesta 3.
 
 ```text
 kernel separation required; candidates costs 1,2,3,5
@@ -28,18 +28,18 @@ budget 4 -> no sufficient profile
 budget 5 -> microvm-fixture
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Filter by capabilities first, then cost, then stable name ordering. Return a limit error if the remaining set is empty.
+Filtra primero por capacidades, después por costo y después por un orden estable de nombres. Devuelve un error de límite si el conjunto restante está vacío.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py sandbox-ladder --stage 3 --path learning-artifacts/sandbox-ladder
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What should change when two sufficient profiles have the same modeled cost?
+¿Qué debería cambiar cuando dos perfiles suficientes tienen el mismo costo modelado?

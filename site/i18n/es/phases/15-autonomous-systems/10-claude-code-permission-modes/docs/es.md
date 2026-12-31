@@ -2,10 +2,10 @@
 
 > Una escalera de permisos — niveles graduados de autonomía, desde revisar-cada-acción hasta aprobar-todo — es la forma en que un harness gobierna lo que un agente autónomo puede hacer sin preguntar. Claude Code, el ejemplo práctico de esta lección, expone seis modos de este tipo: "plan" pregunta antes de cada acción, "default" (etiquetado como "Manual" en la UI) solo pregunta por las arriesgadas, "acceptEdits" aprueba automáticamente las escrituras de archivos pero aún confirma la ejecución de shell, y "bypassPermissions" aprueba todo. Auto Mode — el modo de permiso `auto` — reemplaza la aprobación por acción con un modelo clasificador separado que revisa cada acción antes de que se ejecute y bloquea todo lo que escale más allá de lo que la solicitud pidió. Los presupuestos de acciones se aplican mediante `max_turns` y `max_budget_usd`. La disponibilidad de `auto` depende del plan, la habilitación de la organización, el modelo y el proveedor — y Anthropic es explícito en que el clasificador, por sí solo, no es suficiente.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de clasificador de dos etapas), TypeScript
-**Prerequisites:** Phase 15 · 01 (agentes de largo horizonte), Phase 15 · 09 (panorama de agentes de programación)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de clasificador de dos etapas), TypeScript
+**Prerrequisitos:** Fase 15 · 01 (agentes de largo horizonte), Fase 15 · 09 (panorama de agentes de programación)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -51,7 +51,7 @@ Los controles de presupuesto acompañan al clasificador:
 
 ### Qué se le puede escapar al sistema
 
-- **Inyección de prompt sutil** que modula el comportamiento sin producir ni una sola acción marcada. La inyección indirecta de prompt no es una vulnerabilidad totalmente parcheable (responsable de preparedness de OpenAI, 2025, sobre agentes de navegador — véase la Lección 11).
+- **Inyección de prompt (prompt injection) sutil** que modula el comportamiento sin producir ni una sola acción marcada. La inyección indirecta de prompt no es una vulnerabilidad totalmente parcheable (responsable de preparedness de OpenAI, 2025, sobre agentes de navegador — véase la Lección 11).
 - **Mal comportamiento a nivel semántico.** Cada acción individual puede parecer segura mientras la trayectoria compuesta es dañina. El clasificador juzga la acción; no re-deriva la intención del usuario.
 - **Exfiltración a través de canales legítimos.** Escribir datos en un archivo que te pertenece y luego hacer `git push` a un repositorio público es una secuencia de acciones permitidas cuya composición es el problema.
 

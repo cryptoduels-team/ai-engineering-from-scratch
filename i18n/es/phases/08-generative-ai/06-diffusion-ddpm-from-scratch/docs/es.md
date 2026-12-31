@@ -15,7 +15,7 @@ Sohl-Dickstein et al. (2015) tenían una respuesta teórica: definir una cadena 
 
 ## El concepto
 
-![DDPM: forward noise, reverse denoise](../assets/ddpm.svg)
+![DDPM: adición progresiva de ruido y eliminación en sentido inverso](../assets/ddpm.svg)
 
 **Proceso directo $q$.** Añade ruido gaussiano en $T$ pasos pequeños. La forma cerrada — la razón por la que las matemáticas son tratables — es que el paso acumulado también es gaussiano:
 
@@ -172,7 +172,7 @@ El paper de DDPM ejecuta T=1000 pasos inversos. Nadie despliega eso en producci�
 2. **Destilación.** Entrena a un estudiante para igualar al profesor en menos pasos: Progressive Distillation (2 → 1), Consistency Models (arbitrario → 1-4), LCM, SDXL-Turbo, SD3-Turbo. Reduce la latencia otros 5-10× y requiere reentrenamiento.
 3. **Caché y compilación.** `torch.compile(unet, mode="reduce-overhead")`, los backends de difusión de TensorRT-LLM, atención `xformers`/SDPA, pesos bf16. Reduce la latencia por paso ~2×. Se combina con (1) y (2).
 
-Para un servidor de difusión en producción, la conversación sobre presupuesto es la misma que la literatura de producción describe para los LLMs: la latencia es `num_steps × step_cost + VAE_decode`, el throughput es `batch_size × (num_steps × step_cost)^-1`. El TTFT es pequeño (un paso); el equivalente al TPOT es el tiempo de respuesta completo, porque la generación de imágenes es "todo de golpe" desde la perspectiva del usuario.
+Para un servidor de difusión en producción, la conversación sobre presupuesto es la misma que la literatura de producción describe para los LLMs: la latencia es `num_steps × step_cost + VAE_decode`, el rendimiento es `batch_size × (num_steps × step_cost)^-1`. El TTFT es pequeño (un paso); el equivalente al TPOT es el tiempo de respuesta completo, porque la generación de imágenes es "todo de golpe" desde la perspectiva del usuario.
 
 ## Lecturas adicionales
 

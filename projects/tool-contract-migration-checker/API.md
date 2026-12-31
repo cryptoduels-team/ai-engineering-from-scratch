@@ -1,6 +1,6 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Tool Contract Migration Checker evaluates before-and-after JSON schemas for callable tools and checks backwards compatibility against recorded calls.
+Tool Contract Migration Checker evalúa esquemas JSON de antes y después para herramientas invocables y comprueba la compatibilidad hacia atrás contra llamadas grabadas.
 
 ### main.py
 
@@ -15,13 +15,13 @@ def build_report(old_contract: Dict[str, Any], new_contract: Dict[str, Any], cha
 def export_fixtures(output_path: str, counterexamples: List[Dict[str, Any]], broken_calls: List[Dict[str, Any]]) -> Dict[str, Any]
 ```
 
-### CLI invocation
+### Invocación de la CLI
 
 ```bash
 python3 cli.py --old samples/catalog_v1.json --new samples/catalog_v2.json --calls samples/saved_calls.json --output report.json --strict
 ```
 
-### Exit codes
+### Códigos de salida
 
-- `0`: The report is compatible: no breaking changes, no unresolved changes, and every saved call that was valid under the old contract still passes. Calls that were already invalid under the old contract are listed separately and do not affect the result. The CLI also exits 0 when `--strict` was not passed.
-- `1`: When `--strict` is enabled and `report["compatible"]` is `False` (due to breaking changes, unresolved keywords, or broken historical calls).
+- `0`: El informe es compatible: sin cambios rupturistas, sin cambios sin resolver, y toda llamada guardada que era válida bajo el contrato antiguo sigue pasando. Las llamadas que ya eran inválidas bajo el contrato antiguo se listan por separado y no afectan el resultado. La CLI también sale con 0 cuando no se pasó `--strict`.
+- `1`: Cuando `--strict` está habilitado y `report["compatible"]` es `False` (debido a cambios rupturistas, palabras clave sin resolver o llamadas históricas rotas).

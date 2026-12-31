@@ -11,30 +11,30 @@ Para la posición $p = 0, 1, \dots, \text{max\_len} - 1` y el par $i = 0, 1, \do
 
 $$PE[p, 2i] = \sin\left(p / \text{base}^{2i/d}\right), \qquad PE[p, 2i+1] = \cos\left(p / \text{base}^{2i/d}\right)$$
 
-El seno y el coseno de un par están en columnas adyacentes. Cuando `d_model` es impar, la last column has no pair. It stays 0. The exponent still divides by `d_model`.
+El seno y el coseno de un par están en columnas adyacentes. Cuando `d_model` es impar, la última columna no tiene pareja y permanece en 0. El exponente sigue teniendo como divisor `d_model`.
 
 `add_positional_encoding` añade la fila `t` de la tabla al vector del token `t`. Los tokens están en el penúltimo eje de `x`. Cada eje inicial recibe la misma tabla.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
 | `max_len` | int | | el número de posiciones |
 | `d_model` | int | | el número de columnas |
 | `base` | float | | la base de las frecuencias |
-| `x` | array float | `(..., T, d_model)` | los embeddings de `T` tokens, con cero o más ejes de lote iniciales |
+| `x` | arreglo de tipo float | `(..., T, d_model)` | los embeddings de `T` tokens, con cero o más ejes de lote iniciales |
 
-- `sinusoidal_pe` devuelve un array float de forma `(max_len, d_model)`.
-- `add_positional_encoding` devuelve un array float nuevo con la forma de `x`.
+- `sinusoidal_pe` devuelve un arreglo de tipo float de forma `(max_len, d_model)`.
+- `add_positional_encoding` devuelve un arreglo de tipo float nuevo con la forma de `x`.
 
-## Constraints
+## Restricciones
 
-- `1 <= max_len <= 8192` and `1 <= d_model <= 1024`.
-- Positions start at 0.
+- `1 <= max_len <= 8192` y `1 <= d_model <= 1024`.
+- Las posiciones empiezan en 0.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
-## Examples
+## Ejemplos
 
 ```python
 sinusoidal_pe(3, 4)

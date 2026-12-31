@@ -1,75 +1,78 @@
-# Routing gaps
+# Enrutar lagunas
 
-A gap is a claim that the learner missed, a wrong answer that they matched,
-or an unsupported number. Each gap goes to the material that teaches it.
+Una laguna es una afirmación que el aprendiz falló, una respuesta incorrecta con
+la que coincidió o un número sin respaldo. Cada laguna va al material que la
+enseña.
 
-## Targets
+## Destinos
 
-Take the targets from the item only. Use this order and stop at three.
+Toma los destinos solo del ítem. Usa este orden y detente en tres.
 
-| Order | Source | Show it as | Next action |
+| Orden | Fuente | Muéstralo como | Siguiente acción |
 |-------|--------|------------|-------------|
-| 1 | front matter `manuals`, `<manual-id>#s-<slug>` | `manuals/<manual-id>/sections/<file>.md` | read that section |
-| 2 | front matter `lessons`, `phases/NN-x/MM-y` | the lesson path | `learn` on that lesson, in the host form |
-| 3 | front matter `practice` | `practice/<id>` | do the practice task |
-| 4 | front matter `cheatsheet` | `cheatsheets/<id>.md` | read the cheat sheet |
-| 5 | the phase of a lesson target | the phase number | `check-understanding <phase>`, in the host form |
+| 1 | front matter `manuals`, `<manual-id>#s-<slug>` | `manuals/<manual-id>/sections/<file>.md` | lee esa sección |
+| 2 | front matter `lessons`, `phases/NN-x/MM-y` | la ruta de la lección | `learn` sobre esa lección, en la forma del host |
+| 3 | front matter `practice` | `practice/<id>` | haz la tarea de práctica |
+| 4 | front matter `cheatsheet` | `cheatsheets/<id>.md` | lee la hoja de referencia |
+| 5 | la fase de una lección de destino | el número de fase | `check-understanding <phase>`, en la forma del host |
 
-To find the file of a manual section, look in `manuals/<manual-id>/sections/`
-for the file whose name ends with `-<slug>.md`. A slug that starts with
-`ref-` names a reference section, such as `r-3-incident-index.md`.
+Para encontrar el archivo de una sección de manual, busca en
+`manuals/<manual-id>/sections/` el archivo cuyo nombre acaba en `-<slug>.md`. Un
+slug que empieza por `ref-` nombra una sección de referencia, como
+`r-3-incident-index.md`.
 
-Pick the target that is nearest to the missing claim. A gap on a measured
-number goes to the manual section first, because the manual holds the
-measurement. A gap on a concept goes to the lesson first.
+Elige el destino más cercano a la afirmación faltante. Una laguna sobre un
+número medido va primero a la sección del manual, porque el manual contiene la
+medición. Una laguna sobre un concepto va primero a la lección.
 
-If the item names no target that fits, give the `Taught in` sentence of the
-item and say that no closer target exists. Do not name a lesson or a section
-that the item does not name.
+Si el ítem no nombra ningún destino que encaje, da la frase `Taught in` del ítem
+y di que no existe un destino más cercano. No nombres una lección ni una sección
+que el ítem no nombre.
 
-## Show a route
+## Mostrar una ruta
 
-Use one line for each gap:
+Usa una línea por cada laguna:
 
 ```text
 Gap: <plain words>. Read <path>. Then <next action in the host form>.
 ```
 
-Show the site page of the item after the learner has answered, never
-before. The site shows the answer behind a fold, and a learner can open it
-by mistake.
+Muestra la página del ítem en el sitio después de que el aprendiz haya
+respondido, nunca antes. El sitio muestra la respuesta tras un pliegue, y el
+aprendiz puede abrirlo por error.
 
-## Due dates
+## Fechas de vencimiento
 
-Space the reviews. Set the `Due` date from the number of times the gap has
-been open.
+Espacia los repasos. Fija la fecha `Due` según el número de veces que la laguna
+ha estado abierta.
 
-| Times open | Due |
+| Veces abierta | Vencimiento |
 |------------|-----|
-| first time | the next day |
-| second time | three days later |
-| third time and after | seven days later |
+| primera vez | el día siguiente |
+| segunda vez | tres días después |
+| tercera vez y posteriores | siete días después |
 
-## Review mode
+## Modo Review
 
-1. Read the current state, as [the state file](state-file.md) says.
-2. List the open gaps that are due, oldest first. Ask the learner if they read
-   the target. Do not mark a gap closed on that answer alone.
-3. For each due gap, ask an item that tests the missed claim. Use a new item
-   from the same card at the same level when its `Short answer` or
-   `Full answer` holds that claim. Otherwise, ask again the prompt or the
-   follow-up of the old item that tests the claim, and say so. Do not use an
-   item that tests a different claim.
-4. Grade the reply on the missed claim. When the reply states the claim, close
-   the gap with a new Gaps row. Otherwise, add a new open row with the next
-   due date. The review Attempts row lists each `G-` id that it closed or
-   opened in its `Gaps` cell.
+1. Lee el estado actual, como dice [el archivo de estado](state-file.md).
+2. Enumera las lagunas abiertas y vencidas, de la más antigua a la más reciente.
+   Pregunta al aprendiz si leyó el destino. No marques una laguna como cerrada
+   solo por esa respuesta.
+3. Para cada laguna vencida, haz un ítem que pruebe la afirmación fallada. Usa un
+   ítem nuevo de la misma tarjeta y el mismo nivel cuando su `Short answer` o su
+   `Full answer` contenga esa afirmación. Si no, vuelve a hacer el prompt o el
+   seguimiento del ítem antiguo que prueba la afirmación, y dilo. No uses un
+   ítem que pruebe otra afirmación.
+4. Califica la respuesta sobre la afirmación fallada. Cuando la respuesta enuncia
+   la afirmación, cierra la laguna con una fila Gaps nueva. Si no, añade una fila
+   abierta nueva con la siguiente fecha de vencimiento. La fila Attempts de
+   repaso enumera cada id `G-` que cerró o abrió en su celda `Gaps`.
 
-Done when: each due gap has a new row, closed or open.
+Terminado cuando: cada laguna vencida tiene una fila nueva, cerrada o abierta.
 
-## Send a gap to a course skill
+## Enviar una laguna a una skill del curso
 
-When a gap needs a full lesson, offer `learn` on the target lesson in the
-host form. The course skill owns its own state file. Do not write lesson
-progress into `INTERVIEW-LEARNING.md`, and do not write gaps into
-`LEARNING.md`.
+Cuando una laguna necesita una lección completa, ofrece `learn` sobre la lección
+de destino en la forma del host. La skill del curso es dueña de su propio archivo
+de estado. No escribas el progreso de lecciones en `INTERVIEW-LEARNING.md` ni
+las lagunas en `LEARNING.md`.

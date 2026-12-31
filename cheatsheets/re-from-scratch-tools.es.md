@@ -2,33 +2,11 @@
 id: re-from-scratch-tools
 title: Binary Analysis Tools from Scratch
 code: BA
-subtitle: Read ELF and Mach-O, decode x86-64, build the CFG, lift to C and prove it. Python stdlib only.
+subtitle: Lee ELF y Mach-O, decodifica x86-64, crea el grafo de flujo de control y verifica la traducción a C con Python.
 hue: 28
 sources: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch, phases/13-tools-and-protocols/33-disassembly-and-control-flow, phases/13-tools-and-protocols/34-lifting-to-pseudocode, projects/binary-inspector, projects/mini-decompiler
 source_hash: 41d66339fce016da
 ---
-
-## De bytes a C verificado
-type: architecture
-from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md, phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md, phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md, projects/mini-decompiler/README.md
-
-```arch
-node | obj | 1,1 | Object file | ledger.c built by clang | store
-node | elf | 2,1 | ELF reader | sections, symbols, rela | process
-node | dec | 3,1 | Decoder | REX, ModRM, SIB | process
-node | cfg | 4,1 | CFG | blocks, dominators | process
-node | ir | 4,2 | Lifter | IR, flags variable | process
-node | ssa | 3,2 | SSA | phi, rename | process
-node | opt | 2,2 | Simplify | substitute, dead code | process
-node | c | 1,2 | Structure | if, while, do while | model
-edge | obj | elf | bytes
-edge | elf | dec | function bytes
-edge | dec | cfg | instructions
-edge | cfg | ir |
-edge | ir | ssa |
-edge | ssa | opt |
-edge | opt | c | C text
-```
 
 ## Ejecutar las lecciones
 type: command-table
@@ -36,14 +14,14 @@ from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.
 
 | Comando | Qué hace |
 |---|---|
-| `python3 code/main.py` (32) | Header, secciones, símbolos, relocations, mapa |
+| `python3 code/main.py` (32) | Cabecera, secciones, símbolos, relocations, mapa |
 | `python3 code/main.py <object>` (32) | Lee un archivo. Elige ELF o Mach-O |
-| `python3 code/main.py` (33) | Un reporte JSON por cada fixture |
+| `python3 code/main.py` (33) | Un informe JSON por cada fixture |
 | `python3 code/main.py disasm <object>` | Listado con objetivos de relocation |
 | `python3 code/main.py cfg <object> <function>` | Análisis de una función |
 | `python3 code/main.py` (34) | IR, SSA, pseudocódigo al lado de Ghidra |
-| `python3 -m unittest discover -s code/tests -v` | Suite de tests de las lecciones 32 y 34 |
-| `python3 code/tests/test_main.py` | Suite de tests de la lección 33 |
+| `python3 -m unittest discover -s code/tests -v` | Suite de pruebas de las lecciones 32 y 34 |
+| `python3 code/tests/test_main.py` | Suite de pruebas de la lección 33 |
 
 ## Formatos de registro ELF64
 type: task-table
@@ -51,11 +29,11 @@ from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.
 
 | Tarea | Código |
 |---|---|
-| Header tras e_ident, offset 16 | `"<HHIQQQIHHHHHH"` |
-| Section header, 64 bytes | `<IIQQQQIIQQ` |
+| Cabecera tras e_ident, offset 16 | `"<HHIQQQIHHHHHH"` |
+| Cabecera de sección, 64 bytes | `<IIQQQQIIQQ` |
 | Símbolo, 24 bytes | `<IBBHQQ` |
 | Registro Rela, 24 bytes | `<QQq` |
-| Program header, 56 bytes | `<IIQQQQQQ` |
+| Cabecera de programa, 56 bytes | `<IIQQQQQQ` |
 | Índice de símbolo de r_info | `ELF64_R_SYM(i)` es `i >> 32` |
 | Tipo de r_info | `ELF64_R_TYPE(i)` es `i & 0xffffffff` |
 | Símbolo Mach-O, 16 bytes | `nlist_64` no tiene campo de tamaño |
@@ -80,15 +58,37 @@ from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.
 ```python
 from main import ElfFile, MachOFile, FIXTURES
 elf = ElfFile.from_path(FIXTURES / "ledger-x86_64-O1.o")
-elf.header.e_shoff, elf.header.e_shnum      # 0x428 and 11 headers
-elf.function_span("percent_change")         # 16 bytes at 0x40
+elf.header.e_shoff, elf.header.e_shnum      # 0x428 y 11 cabeceras
+elf.function_span("percent_change")         # 16 bytes en 0x40
 elf.function_bytes("percent_change")        # 85 ff 74 09 ...
-elf.relocations_for(".text")                # 3 R_X86_64_PC32 records
-elf.file_offset_map()                       # 3 gaps of alignment
+elf.relocations_for(".text")                # 3 registros R_X86_64_PC32
+elf.file_offset_map()                       # 3 huecos de alineación
 tiny = ElfFile.from_path(FIXTURES / "tiny-x86_64")
-tiny.address_to_file_offset(0x4000b0)       # 0xb0 through PT_LOAD
+tiny.address_to_file_offset(0x4000b0)       # 0xb0 vía PT_LOAD
 macho = MachOFile.from_path(FIXTURES / "ledger-arm64-O1.o")
-macho.function_span("_percent_change")      # 24 bytes at 648
+macho.function_span("_percent_change")      # 24 bytes en 648
+```
+
+## De bytes a C verificado
+type: architecture
+from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md, phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md, phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md, projects/mini-decompiler/README.md
+
+```arch
+node | obj | 1,1 | Archivo objeto | ledger.c de clang | store
+node | elf | 2,1 | Lector ELF | secciones, símbolos, rela | process
+node | dec | 3,1 | Decodificador | REX, ModRM, SIB | process
+node | cfg | 4,1 | CFG | bloques, dominadores | process
+node | ir | 4,2 | Elevador | IR, flags variable | process
+node | ssa | 3,2 | SSA | phi, rename | process
+node | opt | 2,2 | Simplificar | sustituir, muerto | process
+node | c | 1,2 | Estructura | if, while, do while | model
+edge | obj | elf | bytes
+edge | elf | dec | bytes de función
+edge | dec | cfg | instrucciones
+edge | cfg | ir |
+edge | ir | ssa |
+edge | ssa | opt |
+edge | opt | c | texto C
 ```
 
 ## Barrido o descenso: calificar a -O0
@@ -99,7 +99,7 @@ from: phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md
 |---|---|---|---|
 | Instrucciones | 34 | 25 | 33 |
 | Bloques | 9 | 3 | 8 |
-| Edges | 7 | 2 | 11 |
+| Aristas | 7 | 2 | 11 |
 | Fallo | datos decodificados como código | se detiene en `jmpq *%rax` | nada |
 | Úsalo para | acuerdo con el oráculo | qué bytes se ejecutan | la CFG completa |
 
@@ -107,11 +107,11 @@ from: phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md
 type: flow
 from: phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md
 
-1. **Oráculo**: compara el decoder con `llvm-objdump -d` primero.
-2. **Descenso**: camina desde cada símbolo de función. Lee `unresolved`.
-3. **Tablas**: casa el idiom de tabla y su relocation para cada salto indirecto.
+1. **Oráculo**: compara el decodificador con `llvm-objdump -d` primero.
+2. **Descenso**: recorre cada símbolo de función. Lee `unresolved`.
+3. **Tablas**: casa el idiom de tabla y su relocation en cada salto indirecto.
 4. **Bytes**: los bytes que solo reclama el barrido son padding o datos.
-5. **CFG**: contrúyela con las tablas recuperadas. Cada back edge es un loop.
+5. **CFG**: contrúyela con las tablas recuperadas. Cada arista de retroceso es un bucle.
 
 ## De instrucción a IR
 type: command-table
@@ -138,9 +138,9 @@ from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.
 | "`percent_change` está en 0" | `st_value` usado como offset de archivo | Usa `sh_offset + st_value - sh_addr`, aquí `0x40` |
 | "`grade` mide 48 bytes" | El padding `66 90` contado como código | `st_size` es 46. El padding no pertenece a ningún símbolo |
 | "la tabla empieza en `0x10`" | Addend leído como el offset objetivo | Suma los 4 bytes al final de la instrucción: `0x14` |
-| Un listado plausible sobre una tabla de datos | El barrido lineal decodifica datos como código | El descenso desde el símbolo no reclama ningún byte de datos |
+| Un listado plausible sobre una tabla de datos | El barrido decodifica datos como código | El descenso por símbolo no reclama datos |
 | "jmp rax" y bloques muertos | Salto indirecto sin tabla | Lee objetivos de `.rela.rodata` y la comprobación de límites |
-| El decomentador reporta un tercer parámetro | `idivl` escribe `%rdx` y el ancho de retorno es una suposición | Una lectura antes de escribir en un registro de argumento es un parámetro |
+| El descompilador reporta un tercer parámetro | `idivl` escribe `%rdx`, el ancho de retorno es una suposición | Una lectura antes de escribir en un registro de argumento es un parámetro |
 
 ## Los dos proyectos
 type: comparison
@@ -149,12 +149,12 @@ from: projects/binary-inspector/README.md, projects/binary-inspector/API.md, pro
 
 | Factor | binary-inspector | mini-decompiler |
 |---|---|---|
-| Construye | Inspector estático para ELF, PE/COFF, Mach-O | Decomentador para un subconjunto de x86-64 |
+| Construye | Inspector estático para ELF, PE/COFF, Mach-O | Descompilador para un subconjunto de x86-64 |
 | Entrada | Objeto ELF64, objeto COFF, imagen PE32+, Mach-O 64 | Objeto ELF64 `ET_REL` construido por clang |
-| Salida | Reporte JSON, mapa de bytes HTML, diff de build | C estructurado y `report.json` |
+| Salida | Informe JSON, mapa de bytes HTML, diff de build | C estructurado y `report.json` |
 | Ejecución | `python3 cli.py inspect <file> --json report.json` | `python3 -m minidec verify <object> --source <source>` |
-| Comprobación | Inicios de función puntuados con precision y recall | Bytes enmascarados y una grilla de comportamiento |
-| Exit | 2 con `error: <message>` en un archivo malo | 0 en `pass` o `behaviour-only`, si no 1 |
+| Comprobación | Inicios de función puntuados con precisión y recall | Bytes enmascarados y una grilla de comportamiento |
+| Salida | 2 con `error: <message>` en un archivo malo | 0 en `pass` o `behaviour-only`, si no 1 |
 
 ## Comandos de proyecto
 type: command-table
@@ -163,9 +163,9 @@ from: projects/binary-inspector/README.md, projects/binary-inspector/API.md, pro
 
 | Comando | Qué hace |
 |---|---|
-| `python3 scripts/project_test.py <project> --init learning-artifacts/<project>` | Crea el workspace. La etapa 1 falla a propósito |
-| `python3 scripts/project_test.py <project> --all --path learning-artifacts/<project> --strict` | Ejecuta el grader cumulativo |
-| `python3 cli.py inspect <stripped> --truth <unstripped> --html report.html` | Puntúa inicios de función contra el build sin strippear |
+| `python3 scripts/project_test.py <project> --init learning-artifacts/<project>` | Crea el espacio de trabajo. La etapa 1 falla a propósito |
+| `python3 scripts/project_test.py <project> --all --path learning-artifacts/<project> --strict` | Ejecuta el corrector acumulativo |
+| `python3 cli.py inspect <stripped> --truth <unstripped> --html report.html` | Puntúa inicios de función contra la build sin strippear |
 | `python3 cli.py diff <old> <new> --json diff.json` | Crecimiento de secciones, símbolos movidos, imports cambiados |
 | `python3 -m minidec decompile <object> --ir --no-division-idioms` | Muestra IR y SSA, conserva la multiplicación mágica |
 | `python3 -m minidec verify <object> --source <source> --opt O1 --out <dir>` | Recompila, compara bytes, ejecuta la grilla |
@@ -174,8 +174,8 @@ from: projects/binary-inspector/README.md, projects/binary-inspector/API.md, pro
 type: qa
 from: phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md, phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md, phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md, projects/mini-decompiler/README.md
 
-- **¿Por qué el oráculo coincide con el barrido en la trampa?** `llvm-objdump` también es un barrido lineal.
-- **¿Cuándo un edge es un back edge?** Su objetivo domina su origen. Marca un loop.
-- **¿Por qué `do while` en `total` a -O1?** El header también es el bloque con el back edge.
+- **¿Por qué el oráculo coincide con el barrido en la trampa?** `llvm-objdump` también barre lineal.
+- **¿Cuándo una arista es de retroceso?** Su objetivo domina el origen; es bucle.
+- **¿Por qué `do while` en `total` a -O1?** La cabecera es el bloque de la arista.
 - **¿Por qué no hay jump table en `grade` a -O1?** Cada caso devuelve una constante. Una tabla de valores reemplazó los saltos.
-- **¿Un pase de comportamiento prueba equivalencia?** No. Cubre la grilla declarada en un solo host.
+- **¿Una pasada de comportamiento prueba equivalencia?** No. Solo cubre la grilla declarada en un host.

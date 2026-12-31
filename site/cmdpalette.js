@@ -22,6 +22,10 @@
   var PAGEFIND_URL = '/pagefind/pagefind.js';
   var PAGE_RESULTS = 6;
 
+  function isEs() {
+    return typeof window !== 'undefined' && window.AIFS_currentLang && window.AIFS_currentLang() === 'es';
+  }
+
   // ── Module state ─────────────────────────────────────────────────────
   var _index      = null;   // lazy-built flat array of searchable items
   var _activeIdx  = -1;
@@ -195,7 +199,7 @@
         _index.push({
           kind:     'certification-track',
           id:       'ct:' + trackId,
-          name:     track.credential || track.name || track.shortName || track.examCode || 'Certification track',
+          name:     track.credential || track.name || track.shortName || track.examCode || 'Ruta de certificación',
           summary:  track.summary || track.audience || '',
           keywords: [track.shortName, track.examCode, track.level, track.audience, domainNames].filter(Boolean).join(' '),
           examCode: track.examCode || '',
@@ -220,7 +224,7 @@
         _index.push({
           kind:       'certification-lesson',
           id:         'cl:' + certPath,
-          name:       certLesson.name || certLesson.title || certLesson.slug || 'Certification lesson',
+          name:       certLesson.name || certLesson.title || certLesson.slug || 'Lección de certificación',
           summary:    certLesson.summary || '',
           keywords:   certLesson.keywords || '',
           type:       certLesson.type || '',
@@ -576,7 +580,7 @@
 
       if (r.kind === 'learning-path') {
         dest = r.url;
-        chip = 'Learning path';
+        chip = 'Ruta de aprendizaje';
         chipClass += ' cp-item-chip--alt';
       } else if (r.kind === 'lesson') {
         // Prefer the in-site reader; fall back to GitHub URL
@@ -629,7 +633,7 @@
         if (r.level) metaParts.push(r.level);
       } else if (r.kind === 'artifact') {
         if (r.phaseId !== undefined && r.phaseId !== null) {
-          metaParts.push('Phase ' + String(r.phaseId).padStart(2, '0'));
+          metaParts.push((isEs() ? 'Fase ' : 'Phase ') + String(r.phaseId).padStart(2, '0'));
         }
       }
       var meta = metaParts.join(' · '); // ·
@@ -697,7 +701,7 @@
   }
 
   function lessonChip(r) {
-    return hasPhaseId(r) ? 'Phase ' + String(r.phaseId).padStart(2, '0') : 'Lesson';
+    return hasPhaseId(r) ? (isEs() ? 'Fase ' : 'Phase ') + String(r.phaseId).padStart(2, '0') : (isEs() ? 'Lección' : 'Lesson');
   }
 
   function lessonMeta(r) {

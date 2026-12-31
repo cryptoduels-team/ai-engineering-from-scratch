@@ -1,77 +1,78 @@
-# Loops
+# Circuitos
 
-A loop is a set of rounds for one role, in one session or across a few
-sessions. Use it when the learner asks for a full loop, a practice day or the
-loop of a named role.
+Un circuito es un conjunto de rondas para un rol, en una sesión o repartidas
+en varias sesiones. Úsalo cuando el aprendiz pida un circuito completo, un día
+de práctica o el circuito de un rol concreto.
 
-## Find the loop
+## Encontrar el circuito
 
-1. If `interviews/loops/<role-id>.md` exists, use it. Its front matter has
-   `role`, `title`, `minutes` and `updated`. Its body lists the rounds. Each
-   round names one value from `rounds`, its minutes and a card README.
-2. If it does not exist, build a default loop from the role in
-   `interviews/roles.yaml`, as below. Tell the learner that the loop is a
-   default.
+1. Si existe `interviews/loops/<role-id>.md`, úsalo. Su front matter tiene
+   `role`, `title`, `minutes` y `updated`. Su cuerpo enumera las rondas. Cada
+   ronda nombra un valor de `rounds`, sus minutos y un README de tarjeta.
+2. Si no existe, construye un circuito por defecto a partir del rol en
+   `interviews/roles.yaml`, como se describe abajo. Dile al aprendiz que el
+   circuito es un valor por defecto.
 
-## Default loop
+## Circuito por defecto
 
-Use the cards of the role in their `roles.yaml` order. Pick one item for
-each round from those cards.
+Usa las tarjetas del rol en su orden de `roles.yaml`. Elige un ítem para cada
+ronda de esas tarjetas.
 
-| Round | Item rule | Mode |
+| Ronda | Regla del ítem | Modo |
 |-------|-----------|------|
-| screen | level 1 or 2, kind `concept`, from the first card of the role | Question |
-| ml-depth | the learner's level, from the next card that has items | Question |
-| system-design | kind `design` or `tradeoff`, from `system-design` or another card of the role | Question |
-| debugging | one scenario, when the role lists `scenarios` | Scenario |
-| behavioral | one item from `behavioral` | Question |
+| screen | nivel 1 o 2, tipo `concept`, de la primera tarjeta del rol | Question |
+| ml-depth | el nivel del aprendiz, de la siguiente tarjeta que tenga ítems | Question |
+| system-design | tipo `design` o `tradeoff`, de `system-design` u otra tarjeta del rol | Question |
+| debugging | un escenario, cuando el rol incluye `scenarios` | Scenario |
+| behavioral | un ítem de `behavioral` | Question |
 
-Skip a round when no card of the role has an item for it. Say which round
-you skipped and why.
+Sáltate una ronda cuando ninguna tarjeta del rol tenga un ítem para ella. Di
+qué ronda te saltaste y por qué.
 
-## Rounds without an item
+## Rondas sin ítem
 
-A loop file can give a round as a task with no item, such as a design task
-with a load and a latency target. Look for an item on the card of that round
-first. If no item fits, tell the learner that the bank has no item for the
-round, and skip it. Do not grade a round that has no bank sections.
+Un archivo de circuito puede dar una ronda como una tarea sin ítem, como una
+tarea de diseño con un objetivo de carga y latencia. Busca primero un ítem en
+la tarjeta de esa ronda. Si ningún ítem encaja, dile al aprendiz que el banco no
+tiene ítem para la ronda y sáltatela. No califiques una ronda que no tiene
+secciones de banco.
 
-## Coding rounds
+## Rondas de código
 
-The `coding` card links to practice tasks under `practice/`. Give the
-learner the task id and its path, and tell them to run the task grader. Do
-not grade the code yourself. Record the result that the grader prints, with
-mode `loop:<role-id>`.
+La tarjeta `coding` enlaza a tareas de práctica bajo `practice/`. Da al aprendiz
+el id de la tarea y su ruta, y dile que ejecute el calificador de la tarea. No
+califiques el código tú mismo. Registra el resultado que imprime el calificador,
+con modo `loop:<role-id>`.
 
-The grader ends with the line `N of M checks pass.` Map it to the Grade
-column: all checks pass is `strong`, some checks pass is `partial`, and no
-check passes, or the code does not load, is `missed`. A check with `ERROR`
-or `SKIP` does not pass.
+El calificador termina con la línea `N of M checks pass.` Mapéala a la columna
+Grade: todas las comprobaciones pasan es `strong`, algunas pasan es `partial`, y
+ninguna pasa, o el código no carga, es `missed`. Una comprobación con `ERROR` o
+`SKIP` no pasa.
 
-## Run the loop
+## Ejecutar el circuito
 
-1. Give the plan: each round, its minutes and its mode. Do not give the item
-   titles.
-2. Run each round with its mode. Keep the core rule in each round.
-3. Between rounds, give the level word for the round that ended, in one line.
-   Keep the gap routes for the end.
-4. At the end, use Score and close for the whole loop. Write one Attempts
-   row for each round that ran, with mode `loop:<role-id>`. Do not write a
-   row for a skipped round.
+1. Da el plan: cada ronda, sus minutos y su modo. No des los títulos de los
+   ítems.
+2. Ejecuta cada ronda con su modo. Mantén la regla central en cada ronda.
+3. Entre rondas, da la palabra de nivel de la ronda que terminó, en una línea.
+   Deja las rutas de las lagunas para el final.
+4. Al final, usa Score and close para todo el circuito. Escribe una fila Attempts
+   por cada ronda ejecutada, con modo `loop:<role-id>`. No escribas fila para una
+   ronda saltada.
 
-Done when: each round that ran has an Attempts row, and the close lists the
-open gaps by round and the rounds that you skipped.
+Terminado cuando: cada ronda ejecutada tiene una fila Attempts, y el cierre
+enumera las lagunas abiertas por ronda y las rondas que te saltaste.
 
-## Behavioral rounds
+## Rondas de comportamiento
 
-A behavioral item has no single right claim. Grade the shape of the story
-against the item: the situation, the decision that the learner made, the
-measured result, and what they changed after. A story with no measured
-result is at most partial. Do not judge the person. Judge the evidence in
-the story.
+Un ítem de comportamiento no tiene una única afirmación correcta. Califica la
+forma de la historia contra el ítem: la situación, la decisión que tomó el
+aprendiz, el resultado medido y qué cambió después. Una historia sin resultado
+medido es como máximo partial. No juzgues a la persona. Juzga la evidencia de la
+historia.
 
-## Time
+## Tiempo
 
-If the host can show the time, give the minutes left at the start of each
-round. If the learner goes over the minutes of a round, finish the current
-step, then go on. Record `over time` in the `Note` cell.
+Si el host puede mostrar la hora, da los minutos restantes al inicio de cada
+ronda. Si el aprendiz se pasa de los minutos de una ronda, termina el paso
+actual y después continúa. Registra `over time` en la celda `Note`.

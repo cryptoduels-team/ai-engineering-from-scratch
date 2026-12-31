@@ -1,0 +1,4244 @@
+{
+ "certifications/claude/lessons/15-claude-code-for-development-teams/outputs/team-configuration-review.md": {
+  "heads": [
+   [
+    1,
+    "Revisión de configuración del equipo: Support Router"
+   ],
+   [
+    2,
+    "Alcance"
+   ],
+   [
+    2,
+    "Inventario de capacidades"
+   ],
+   [
+    2,
+    "Modos de permiso"
+   ],
+   [
+    2,
+    "Recuperación de contexto"
+   ],
+   [
+    2,
+    "Límite autónomo"
+   ],
+   [
+    2,
+    "Propiedad de worktree"
+   ],
+   [
+    2,
+    "Decisión de hook"
+   ],
+   [
+    2,
+    "Ejecución programada"
+   ],
+   [
+    2,
+    "Automatización de revisión"
+   ],
+   [
+    2,
+    "Fixture permitido"
+   ],
+   [
+    2,
+    "Fixture denegado"
+   ],
+   [
+    2,
+    "Evidencia de versión"
+   ],
+   [
+    2,
+    "Reversión"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`.env`",
+   "`/clear`",
+   "`/compact`",
+   "`/context`",
+   "`/goal`",
+   "`/loop`",
+   "`/loop`",
+   "`/rewind`",
+   "`PermissionRequest`",
+   "`acceptEdits`",
+   "`acceptEdits`",
+   "`anthropics/claude-code-action@v1`",
+   "`bypassPermissions`",
+   "`claude --worktree <owner-task>`",
+   "`default`",
+   "`dontAsk`",
+   "`permission-request-decision.json`",
+   "`python3 -m unittest`",
+   "`src/router.py`",
+   "`team-review-1.1`",
+   "`team-review-1.2`"
+  ],
+  "links": [],
+  "ids": [
+   "`.env`",
+   "`/clear`",
+   "`/compact`",
+   "`/context`",
+   "`/goal`",
+   "`/loop`",
+   "`/rewind`",
+   "`PermissionRequest`",
+   "`acceptEdits`",
+   "`anthropics/claude-code-action@v1`",
+   "`bypassPermissions`",
+   "`claude --worktree <owner-task>`",
+   "`default`",
+   "`dontAsk`",
+   "`permission-request-decision.json`",
+   "`python3 -m unittest`",
+   "`src/router.py`",
+   "`team-review-1.1`",
+   "`team-review-1.2`"
+  ],
+  "lines": 102
+ },
+ "certifications/claude/lessons/16-multi-agent-orchestration-and-delegation/outputs/orchestration-contract.md": {
+  "heads": [
+   [
+    1,
+    "Contrato de orquestación: decisión de migración del entorno de ejecución"
+   ],
+   [
+    2,
+    "Objetivo y alcance"
+   ],
+   [
+    2,
+    "Tareas y dependencias"
+   ],
+   [
+    2,
+    "Estados de resultado"
+   ],
+   [
+    2,
+    "Presupuestos"
+   ],
+   [
+    2,
+    "Reglas de fusión"
+   ],
+   [
+    2,
+    "Revisión independiente"
+   ]
+  ],
+  "fences": [],
+  "ticks": [],
+  "links": [],
+  "ids": [],
+  "lines": 42
+ },
+ "certifications/claude/lessons/17-agent-sdk-sessions-subagents-and-context/outputs/session-recovery-packet.md": {
+  "heads": [
+   [
+    1,
+    "Paquete de recuperación de sesión: migración del cliente"
+   ],
+   [
+    2,
+    "Objetivo y alcance"
+   ],
+   [
+    2,
+    "Estado durable"
+   ],
+   [
+    2,
+    "Revalidación"
+   ],
+   [
+    2,
+    "Reconciliación de efectos secundarios"
+   ],
+   [
+    2,
+    "Presupuesto de contexto"
+   ],
+   [
+    2,
+    "Revisión independiente"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`4cc0-demo`",
+   "`migration-client-v2-write-018`",
+   "`migration-v2`",
+   "`src/client.py`",
+   "`src/client.py`",
+   "`tests/test_client.py`",
+   "`tests/test_client.py`",
+   "`write-018`"
+  ],
+  "links": [],
+  "ids": [
+   "`4cc0-demo`",
+   "`migration-client-v2-write-018`",
+   "`migration-v2`",
+   "`src/client.py`",
+   "`tests/test_client.py`",
+   "`write-018`"
+  ],
+  "lines": 44
+ },
+ "certifications/claude/lessons/18-tool-contracts-errors-and-progressive-discovery/outputs/tool-catalog-review.md": {
+  "heads": [
+   [
+    1,
+    "Revisión del catálogo de herramientas: evidencia de soporte"
+   ],
+   [
+    2,
+    "Límite del catálogo"
+   ],
+   [
+    2,
+    "Contratos de herramienta"
+   ],
+   [
+    2,
+    "Matriz de errores"
+   ],
+   [
+    2,
+    "Descubrimiento progresivo"
+   ],
+   [
+    2,
+    "Autorización"
+   ],
+   [
+    2,
+    "Fixtures de selección"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`read_assigned_account`",
+   "`search_active_policy`"
+  ],
+  "links": [],
+  "ids": [
+   "`read_assigned_account`",
+   "`search_active_policy`"
+  ],
+  "lines": 43
+ },
+ "certifications/claude/lessons/19-claude-code-memory-rules-skills-and-ci/outputs/configuration-scope-audit.md": {
+  "heads": [
+   [
+    1,
+    "Auditoría del alcance de configuración: servicio Python"
+   ],
+   [
+    2,
+    "Jerarquía de instrucciones"
+   ],
+   [
+    2,
+    "Fixtures de reglas por ruta"
+   ],
+   [
+    2,
+    "Skill y comando"
+   ],
+   [
+    2,
+    "Paquete de Skill"
+   ],
+   [
+    2,
+    "Contrato de subagente"
+   ],
+   [
+    2,
+    "Distribución de plugins"
+   ],
+   [
+    2,
+    "Hooks"
+   ],
+   [
+    2,
+    "CI headless"
+   ],
+   [
+    2,
+    "Remediación"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`.claude/`",
+   "`.claude/settings.json`",
+   "`/agents`",
+   "`PermissionRequest`",
+   "`PreToolUse`",
+   "`allowed-tools`",
+   "`anthropics/claude-code-action@v1`",
+   "`blockers`",
+   "`docs/orders.md`",
+   "`enabledPlugins`",
+   "`evidence`",
+   "`extraKnownMarketplaces`",
+   "`isolation: worktree`",
+   "`maxTurns: 10`",
+   "`migration-review-skill/SKILL.md`",
+   "`migrations/**`",
+   "`next_step`",
+   "`references/review-checklist.md`",
+   "`scripts/check_scope.py`",
+   "`src/api/orders.py`",
+   "`status`"
+  ],
+  "links": [],
+  "ids": [
+   "`.claude/`",
+   "`.claude/settings.json`",
+   "`/agents`",
+   "`PermissionRequest`",
+   "`PreToolUse`",
+   "`allowed-tools`",
+   "`anthropics/claude-code-action@v1`",
+   "`blockers`",
+   "`docs/orders.md`",
+   "`enabledPlugins`",
+   "`evidence`",
+   "`extraKnownMarketplaces`",
+   "`isolation: worktree`",
+   "`maxTurns: 10`",
+   "`migration-review-skill/SKILL.md`",
+   "`migrations/**`",
+   "`next_step`",
+   "`references/review-checklist.md`",
+   "`scripts/check_scope.py`",
+   "`src/api/orders.py`",
+   "`status`"
+  ],
+  "lines": 77
+ },
+ "certifications/claude/lessons/19-claude-code-memory-rules-skills-and-ci/outputs/migration-review-skill/references/review-checklist.md": {
+  "heads": [
+   [
+    1,
+    "Lista de verificación de revisión de migración"
+   ],
+   [
+    2,
+    "Avance"
+   ],
+   [
+    2,
+    "Reversión"
+   ],
+   [
+    2,
+    "Evidencia"
+   ]
+  ],
+  "fences": [],
+  "ticks": [],
+  "links": [],
+  "ids": [],
+  "lines": 27
+ },
+ "certifications/claude/lessons/19-claude-code-memory-rules-skills-and-ci/outputs/migration-review-skill/SKILL.md": {
+  "heads": [
+   [
+    1,
+    "Revisión de migración"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`$ARGUMENTS`",
+   "`Blockers`",
+   "`Decision: blocked`",
+   "`Decision`",
+   "`Evidence`",
+   "`Risks`",
+   "`Rollback`",
+   "`Scope`",
+   "`allowed-tools`",
+   "`migrations/`",
+   "`python3 ${CLAUDE_SKILL_DIR}/scripts/check_scope.py $ARGUMENTS`"
+  ],
+  "links": [
+   "](references/review-checklist.md)",
+   "](scripts/check_scope.py)"
+  ],
+  "ids": [
+   "`$ARGUMENTS`",
+   "`Blockers`",
+   "`Decision: blocked`",
+   "`Decision`",
+   "`Evidence`",
+   "`Risks`",
+   "`Rollback`",
+   "`Scope`",
+   "`allowed-tools`",
+   "`migrations/`",
+   "`python3 ${CLAUDE_SKILL_DIR}/scripts/check_scope.py $ARGUMENTS`"
+  ],
+  "lines": 28
+ },
+ "certifications/claude/lessons/20-reliable-extraction-batch-and-reviewers/outputs/extraction-review-report.md": {
+  "heads": [
+   [
+    1,
+    "Informe de revisión de extracción: cambios de política de soporte"
+   ],
+   [
+    2,
+    "Contrato de extracción"
+   ],
+   [
+    2,
+    "Manifiesto de lote"
+   ],
+   [
+    2,
+    "Capas de validación"
+   ],
+   [
+    2,
+    "Hallazgos del revisor independiente"
+   ],
+   [
+    2,
+    "Resolución"
+   ],
+   [
+    2,
+    "Métricas"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`REV-017`",
+   "`REV-018`",
+   "`custom_id`",
+   "`null`",
+   "`null`",
+   "`null`",
+   "`null`",
+   "`null`",
+   "`policy-change-2`",
+   "`policy-w32-review`"
+  ],
+  "links": [],
+  "ids": [
+   "`REV-017`",
+   "`REV-018`",
+   "`custom_id`",
+   "`null`",
+   "`policy-change-2`",
+   "`policy-w32-review`"
+  ],
+  "lines": 47
+ },
+ "certifications/claude/lessons/21-long-context-reliability-provenance-and-escalation/outputs/reliability-packet.md": {
+  "heads": [
+   [
+    1,
+    "Paquete de fiabilidad: revisión de seguridad del repositorio"
+   ],
+   [
+    2,
+    "Alcance y cobertura"
+   ],
+   [
+    2,
+    "Envoltorio de procedencia"
+   ],
+   [
+    2,
+    "Resultado parcial"
+   ],
+   [
+    2,
+    "Conflicto"
+   ],
+   [
+    2,
+    "Escalado"
+   ],
+   [
+    2,
+    "Revisión humana"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`3a91c7e`",
+   "`8801`",
+   "`policy-auth-017`",
+   "`services/payments/**`"
+  ],
+  "links": [],
+  "ids": [
+   "`3a91c7e`",
+   "`8801`",
+   "`policy-auth-017`",
+   "`services/payments/**`"
+  ],
+  "lines": 41
+ },
+ "certifications/claude/lessons/22-business-discovery-requirements-and-slas/outputs/discovery-brief.md": {
+  "heads": [
+   [
+    1,
+    "Brief de descubrimiento: piloto de respuestas de facturación"
+   ],
+   [
+    2,
+    "Resultado"
+   ],
+   [
+    2,
+    "Requisitos"
+   ],
+   [
+    2,
+    "Datos y autoridad"
+   ],
+   [
+    2,
+    "Medidas"
+   ],
+   [
+    2,
+    "Supuestos"
+   ],
+   [
+    2,
+    "Fuera de alcance"
+   ]
+  ],
+  "fences": [],
+  "ticks": [],
+  "links": [],
+  "ids": [],
+  "lines": 45
+ },
+ "certifications/claude/lessons/23-end-to-end-architecture-and-value-tradeoffs/outputs/architecture-decision.md": {
+  "heads": [
+   [
+    1,
+    "ADR: patrón de revisión de contratos"
+   ],
+   [
+    2,
+    "Decisión"
+   ],
+   [
+    2,
+    "Puntuaciones de candidatos"
+   ],
+   [
+    2,
+    "Puertas duras"
+   ],
+   [
+    2,
+    "Rutas de fallo"
+   ],
+   [
+    2,
+    "Alternativas rechazadas"
+   ],
+   [
+    2,
+    "Condición de reversión"
+   ]
+  ],
+  "fences": [],
+  "ticks": [],
+  "links": [],
+  "ids": [],
+  "lines": 44
+ },
+ "certifications/claude/lessons/27-enterprise-governance-compliance-and-hitl/outputs/governance-control-packet.md": {
+  "heads": [
+   [
+    1,
+    "Paquete de controles de gobernanza: enrutamiento de mensajes de pacientes"
+   ],
+   [
+    2,
+    "Registro de riesgos"
+   ],
+   [
+    2,
+    "Mapa de datos"
+   ],
+   [
+    2,
+    "Matriz de controles"
+   ],
+   [
+    2,
+    "Revisión humana"
+   ],
+   [
+    2,
+    "Respaldo"
+   ],
+   [
+    2,
+    "Reevaluación"
+   ]
+  ],
+  "fences": [],
+  "ticks": [],
+  "links": [],
+  "ids": [],
+  "lines": 47
+ },
+ "certifications/claude/lessons/28-stakeholder-communication-adrs-and-lifecycle/outputs/delivery-handoff-packet.md": {
+  "heads": [
+   [
+    1,
+    "Paquete de entrega y traspaso: asistente de investigación empresarial"
+   ],
+   [
+    2,
+    "Decisión ejecutiva"
+   ],
+   [
+    2,
+    "ADR"
+   ],
+   [
+    2,
+    "Índice de contratos"
+   ],
+   [
+    2,
+    "Preparación operativa"
+   ],
+   [
+    2,
+    "Mapa de responsabilidades"
+   ],
+   [
+    2,
+    "Condición de reversión"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`v17`"
+  ],
+  "links": [],
+  "ids": [
+   "`v17`"
+  ],
+  "lines": 48
+ },
+ "certifications/claude/lessons/29-associate-workflow-capstone/outputs/checklist.md": {
+  "heads": [
+   [
+    1,
+    "Lista de verificación del capstone de flujo de trabajo Associate"
+   ],
+   [
+    2,
+    "Lunes: propósito y superficie"
+   ],
+   [
+    2,
+    "Martes: fuentes y contexto"
+   ],
+   [
+    2,
+    "Miércoles: diseño de prompt y tarea"
+   ],
+   [
+    2,
+    "Jueves: validación y gobernanza"
+   ],
+   [
+    2,
+    "Viernes: traspaso y recuperación"
+   ],
+   [
+    2,
+    "Cobertura de evaluación"
+   ],
+   [
+    2,
+    "Retrospectiva"
+   ],
+   [
+    2,
+    "Recomendación de lanzamiento"
+   ]
+  ],
+  "fences": [
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```"
+  ],
+  "ticks": [
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``"
+  ],
+  "links": [],
+  "ids": [],
+  "lines": 124
+ },
+ "certifications/claude/lessons/30-developer-application-capstone/outputs/architecture.md": {
+  "heads": [
+   [
+    1,
+    "Registro de arquitectura del asistente de estado de pedidos"
+   ],
+   [
+    2,
+    "Decisión"
+   ],
+   [
+    2,
+    "Contexto"
+   ],
+   [
+    2,
+    "Componentes"
+   ],
+   [
+    2,
+    "Decisiones y compensaciones"
+   ],
+   [
+    3,
+    "Flujo de trabajo en vez de agente autónomo"
+   ],
+   [
+    3,
+    "Herramienta directa en vez de MCP"
+   ],
+   [
+    3,
+    "Capacidad automática de solo lectura"
+   ],
+   [
+    3,
+    "Salida estructurada más validación local"
+   ],
+   [
+    3,
+    "Sin razonamiento extendido por defecto"
+   ],
+   [
+    2,
+    "Alternativas rechazadas"
+   ],
+   [
+    2,
+    "Frontera de seguridad"
+   ],
+   [
+    2,
+    "Verificación"
+   ],
+   [
+    2,
+    "Aviso sobre detalles de producto"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`lookup_order`",
+   "`manage_order`"
+  ],
+  "links": [],
+  "ids": [
+   "`lookup_order`",
+   "`manage_order`"
+  ],
+  "lines": 103
+ },
+ "certifications/claude/lessons/30-developer-application-capstone/outputs/runbook.md": {
+  "heads": [
+   [
+    1,
+    "Runbook del asistente de estado de pedidos"
+   ],
+   [
+    2,
+    "Objetivo del servicio"
+   ],
+   [
+    2,
+    "Primera respuesta"
+   ],
+   [
+    2,
+    "Clases de fallo"
+   ],
+   [
+    3,
+    "ID de pedido ausente o mal formado"
+   ],
+   [
+    3,
+    "Timeout del proveedor antes de la respuesta completa"
+   ],
+   [
+    3,
+    "Límite de tasa"
+   ],
+   [
+    3,
+    "Error de protocolo o esquema"
+   ],
+   [
+    3,
+    "Denegación de política"
+   ],
+   [
+    3,
+    "Pedido no encontrado"
+   ],
+   [
+    3,
+    "Herramienta no disponible"
+   ],
+   [
+    3,
+    "Incidente de seguridad o exposición de secretos"
+   ],
+   [
+    3,
+    "Regresión tras un cambio de modelo o de configuración"
+   ],
+   [
+    2,
+    "Regla de mutación ambigua"
+   ],
+   [
+    2,
+    "Evidencia de escalado"
+   ]
+  ],
+  "fences": [],
+  "ticks": [],
+  "links": [],
+  "ids": [],
+  "lines": 104
+ },
+ "certifications/claude/lessons/31-architect-foundations-scenario-capstone/outputs/architecture-packet.md": {
+  "heads": [
+   [
+    1,
+    "Paquete de escenario de Architect Foundations"
+   ],
+   [
+    2,
+    "1. Límite del escenario"
+   ],
+   [
+    2,
+    "2. Arquitectura agéntica y orquestación"
+   ],
+   [
+    3,
+    "Grafo de dependencias"
+   ],
+   [
+    2,
+    "3. Contratos de herramientas y MCP"
+   ],
+   [
+    2,
+    "4. Configuración y flujo de trabajo de Claude Code"
+   ],
+   [
+    3,
+    "CI headless"
+   ],
+   [
+    2,
+    "5. Prompt y salida estructurada"
+   ],
+   [
+    2,
+    "6. Gestión de contexto y fiabilidad"
+   ],
+   [
+    2,
+    "7. Fixtures de fallo"
+   ],
+   [
+    2,
+    "8. Decisiones de arquitectura"
+   ],
+   [
+    2,
+    "9. Deltas entre escenarios"
+   ],
+   [
+    2,
+    "10. Revisión y traspaso"
+   ]
+  ],
+  "fences": [
+   "```text",
+   "```",
+   "```mermaid",
+   "```",
+   "```text",
+   "```",
+   "```json",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```",
+   "```text",
+   "```"
+  ],
+  "ticks": [
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "``",
+   "`additionalProperties`",
+   "`false`",
+   "`input_schema`",
+   "`properties`",
+   "`required`"
+  ],
+  "links": [],
+  "ids": [
+   "`additionalProperties`",
+   "`false`",
+   "`input_schema`",
+   "`properties`",
+   "`required`"
+  ],
+  "lines": 216
+ },
+ "certifications/claude/lessons/32-architect-professional-system-capstone/outputs/architecture-packet-template.md": {
+  "heads": [
+   [
+    1,
+    "Paquete de arquitectura de Claude en producción"
+   ],
+   [
+    2,
+    "1. Decisión ejecutiva"
+   ],
+   [
+    2,
+    "2. Descubrimiento"
+   ],
+   [
+    2,
+    "3. Decisiones de arquitectura"
+   ],
+   [
+    2,
+    "4. Vistas del sistema y de los datos"
+   ],
+   [
+    2,
+    "5. RAG y conocimiento"
+   ],
+   [
+    2,
+    "6. Integración e identidad"
+   ],
+   [
+    2,
+    "7. Evaluación y observabilidad"
+   ],
+   [
+    2,
+    "8. Gobernanza"
+   ],
+   [
+    2,
+    "9. Operaciones y traspaso"
+   ],
+   [
+    2,
+    "10. Decisiones abiertas"
+   ]
+  ],
+  "fences": [],
+  "ticks": [],
+  "links": [],
+  "ids": [],
+  "lines": 88
+ },
+ "certifications/claude/lessons/32-architect-professional-system-capstone/outputs/reference-architecture-packet.md": {
+  "heads": [
+   [
+    1,
+    "Paquete de arquitectura de referencia: resolución de soporte regional"
+   ],
+   [
+    2,
+    "1. Decisión ejecutiva"
+   ],
+   [
+    2,
+    "2. Descubrimiento"
+   ],
+   [
+    2,
+    "3. Decisiones de arquitectura"
+   ],
+   [
+    2,
+    "4. Vistas del sistema y de los datos"
+   ],
+   [
+    2,
+    "5. RAG y conocimiento"
+   ],
+   [
+    2,
+    "6. Integración e identidad"
+   ],
+   [
+    2,
+    "7. Evaluación y observabilidad"
+   ],
+   [
+    2,
+    "8. Gobernanza"
+   ],
+   [
+    2,
+    "9. Operaciones y traspaso"
+   ],
+   [
+    2,
+    "10. Decisiones abiertas"
+   ]
+  ],
+  "fences": [],
+  "ticks": [],
+  "links": [],
+  "ids": [],
+  "lines": 94
+ },
+ "certifications/claude/lessons/32-architect-professional-system-capstone/outputs/scored-rubric.md": {
+  "heads": [
+   [
+    1,
+    "Rúbrica de referencia puntuada"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`reference-architecture-packet.md`"
+  ],
+  "links": [],
+  "ids": [
+   "`reference-architecture-packet.md`"
+  ],
+  "lines": 30
+ },
+ "certifications/mcpa/lessons/00-mcp-exam-strategy/outputs/mcpa-blueprint-cheatsheet.md": {
+  "heads": [
+   [
+    1,
+    "Hoja de referencia del blueprint MCPA"
+   ],
+   [
+    2,
+    "Los cinco dominios y sus pesos"
+   ],
+   [
+    2,
+    "Convertir el peso en horas"
+   ],
+   [
+    2,
+    "Convertir las puntuaciones de práctica en una estimación de preparación"
+   ],
+   [
+    2,
+    "Hechos fijos del examen"
+   ],
+   [
+    2,
+    "Leer una pregunta: atrapar el distractor de era legacy"
+   ],
+   [
+    2,
+    "La ruta de 34 lecciones"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32601`",
+   "`-32601`",
+   "`-32602`",
+   "`H * W / 100`",
+   "`H`",
+   "`W`",
+   "`_meta`",
+   "`allocate_study_hours`",
+   "`allocate_study_hours`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`certifications/mcpa/research/source-verification-ledger.md`",
+   "`code/main.py`",
+   "`code/main.py`",
+   "`code/main.py`",
+   "`estimate_readiness`",
+   "`estimate_readiness`",
+   "`isError: true`",
+   "`route_for_domain`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32601`",
+   "`-32602`",
+   "`H * W / 100`",
+   "`H`",
+   "`W`",
+   "`_meta`",
+   "`allocate_study_hours`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`certifications/mcpa/research/source-verification-ledger.md`",
+   "`code/main.py`",
+   "`estimate_readiness`",
+   "`isError: true`",
+   "`route_for_domain`"
+  ],
+  "lines": 124
+ },
+ "certifications/mcpa/lessons/01-reading-the-specification/outputs/spec-reading-guide.md": {
+  "heads": [
+   [
+    1,
+    "Guía de lectura de la especificación"
+   ],
+   [
+    2,
+    "Dónde empezar"
+   ],
+   [
+    2,
+    "Leer un MUST, SHOULD o MAY"
+   ],
+   [
+    2,
+    "Estados de característica frente a estados de revisión"
+   ],
+   [
+    2,
+    "Calendario de obsolescencia"
+   ],
+   [
+    2,
+    "Leer un SEP y su entrada de changelog"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`"
+  ],
+  "links": [],
+  "ids": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`"
+  ],
+  "lines": 75
+ },
+ "certifications/mcpa/lessons/02-the-integration-problem/outputs/mcp-scope-brief.md": {
+  "heads": [
+   [
+    1,
+    "Resumen de alcance de MCP"
+   ],
+   [
+    2,
+    "El argumento"
+   ],
+   [
+    2,
+    "Qué estandariza MCP"
+   ],
+   [
+    2,
+    "Qué deja MCP a la aplicación"
+   ],
+   [
+    2,
+    "Participantes y primitivas"
+   ],
+   [
+    2,
+    "Dos canales de error"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32022`",
+   "`-32601`",
+   "`-32602`",
+   "`-32602`",
+   "`CallToolResult`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`data.supported`",
+   "`initialize`",
+   "`isError: true`",
+   "`params._meta`",
+   "`prompts/list`",
+   "`resources/list`",
+   "`resultType`",
+   "`server/discover`",
+   "`tools/call`",
+   "`tools/list`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32022`",
+   "`-32601`",
+   "`-32602`",
+   "`CallToolResult`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`data.supported`",
+   "`initialize`",
+   "`isError: true`",
+   "`params._meta`",
+   "`prompts/list`",
+   "`resources/list`",
+   "`resultType`",
+   "`server/discover`",
+   "`tools/call`",
+   "`tools/list`"
+  ],
+  "lines": 60
+ },
+ "certifications/mcpa/lessons/03-json-rpc-and-meta/outputs/message-shapes-reference.md": {
+  "heads": [
+   [
+    1,
+    "Referencia de formas de mensaje"
+   ],
+   [
+    2,
+    "Las cuatro formas"
+   ],
+   [
+    2,
+    "Valores de `resultType`"
+   ],
+   [
+    2,
+    "Gramática de las claves `_meta`"
+   ],
+   [
+    2,
+    "Claves `_meta` reservadas"
+   ],
+   [
+    2,
+    "Regla de rechazo"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32602`",
+   "`400 Bad Request`",
+   "`InputRequiredResult`",
+   "`_meta`",
+   "`_meta`",
+   "`_meta`",
+   "`_meta`",
+   "`_meta`",
+   "`baggage`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientCapabilities`",
+   "`clientInfo`",
+   "`code`",
+   "`com.example.mcp/`",
+   "`com.mcp.tools/`",
+   "`complete`",
+   "`complete`",
+   "`complete`",
+   "`dev.mcp/`",
+   "`error`",
+   "`example`",
+   "`id`",
+   "`input_required`",
+   "`io.modelcontextprotocol/`",
+   "`io.modelcontextprotocol/clientCapabilities`",
+   "`io.modelcontextprotocol/clientInfo`",
+   "`io.modelcontextprotocol/logLevel`",
+   "`io.modelcontextprotocol/protocolVersion`",
+   "`io.modelcontextprotocol/serverInfo`",
+   "`io.modelcontextprotocol/subscriptionId`",
+   "`mcp.example/`",
+   "`mcp`",
+   "`mcp`",
+   "`message`",
+   "`method`",
+   "`modelcontextprotocol`",
+   "`org.modelcontextprotocol.api/`",
+   "`params`",
+   "`params`",
+   "`progressToken`",
+   "`protocolVersion`",
+   "`resultType`",
+   "`resultType`",
+   "`resultType`",
+   "`resultType`",
+   "`result`",
+   "`serverInfo`",
+   "`subscriptions/listen`",
+   "`task`",
+   "`traceparent`",
+   "`tracestate`",
+   "`{}`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32602`",
+   "`400 Bad Request`",
+   "`InputRequiredResult`",
+   "`_meta`",
+   "`baggage`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientCapabilities`",
+   "`clientInfo`",
+   "`code`",
+   "`com.example.mcp/`",
+   "`com.mcp.tools/`",
+   "`complete`",
+   "`dev.mcp/`",
+   "`error`",
+   "`example`",
+   "`id`",
+   "`input_required`",
+   "`io.modelcontextprotocol/`",
+   "`io.modelcontextprotocol/clientCapabilities`",
+   "`io.modelcontextprotocol/clientInfo`",
+   "`io.modelcontextprotocol/logLevel`",
+   "`io.modelcontextprotocol/protocolVersion`",
+   "`io.modelcontextprotocol/serverInfo`",
+   "`io.modelcontextprotocol/subscriptionId`",
+   "`mcp.example/`",
+   "`mcp`",
+   "`message`",
+   "`method`",
+   "`modelcontextprotocol`",
+   "`org.modelcontextprotocol.api/`",
+   "`params`",
+   "`progressToken`",
+   "`protocolVersion`",
+   "`resultType`",
+   "`result`",
+   "`serverInfo`",
+   "`subscriptions/listen`",
+   "`task`",
+   "`traceparent`",
+   "`tracestate`",
+   "`{}`"
+  ],
+  "lines": 72
+ },
+ "certifications/mcpa/lessons/04-the-stateless-core/outputs/stateless-design-checklist.md": {
+  "heads": [
+   [
+    1,
+    "Lista de verificación de diseño sin estado"
+   ],
+   [
+    2,
+    "El invariante"
+   ],
+   [
+    2,
+    "Por qué la ausencia de estado se paga sola"
+   ],
+   [
+    2,
+    "Conexión frente a sesión"
+   ],
+   [
+    2,
+    "Diseñar una herramienta con estado mediante handles emitidos por el servidor (SEP-2567)"
+   ],
+   [
+    2,
+    "Lista de verificación antes de publicar"
+   ],
+   [
+    2,
+    "Qué eliminó 2026-07-28"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [],
+  "links": [],
+  "ids": [],
+  "lines": 76
+ },
+ "certifications/mcpa/lessons/05-protocol-eras-and-compatibility/outputs/era-compatibility-matrix.md": {
+  "heads": [
+   [
+    1,
+    "Matriz de compatibilidad de eras del protocolo"
+   ],
+   [
+    2,
+    "Cronología de revisiones"
+   ],
+   [
+    2,
+    "Términos"
+   ],
+   [
+    2,
+    "La sonda stdio"
+   ],
+   [
+    2,
+    "La sonda HTTP"
+   ],
+   [
+    2,
+    "Matriz de compatibilidad"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`400 Bad Request`",
+   "`DiscoverResult`",
+   "`UnsupportedProtocolVersionError`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`data.supported`",
+   "`server/discover`",
+   "`supportedVersions`"
+  ],
+  "links": [],
+  "ids": [
+   "`400 Bad Request`",
+   "`DiscoverResult`",
+   "`UnsupportedProtocolVersionError`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`data.supported`",
+   "`server/discover`",
+   "`supportedVersions`"
+  ],
+  "lines": 80
+ },
+ "certifications/mcpa/lessons/06-hosts-clients-and-servers/outputs/architecture-roles-map.md": {
+  "heads": [
+   [
+    1,
+    "Mapa de roles de la arquitectura"
+   ],
+   [
+    2,
+    "Los tres participantes"
+   ],
+   [
+    2,
+    "Servidores locales frente a remotos"
+   ],
+   [
+    2,
+    "Características de servidor frente a características de cliente"
+   ],
+   [
+    2,
+    "Lista de verificación de agregación para un host con muchos servidores"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32602`",
+   "`<server-id>/<tool-name>`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`server/discover`",
+   "`serverInfo.name`",
+   "`serverInfo.name`",
+   "`tools/call`",
+   "`tools/list`",
+   "`tools`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32602`",
+   "`<server-id>/<tool-name>`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`server/discover`",
+   "`serverInfo.name`",
+   "`tools/call`",
+   "`tools/list`",
+   "`tools`"
+  ],
+  "lines": 78
+ },
+ "certifications/mcpa/lessons/07-discovery-and-capability-negotiation/outputs/capability-negotiation-cheatsheet.md": {
+  "heads": [
+   [
+    1,
+    "Guía rápida de negociación de capacidades"
+   ],
+   [
+    2,
+    "server/discover de un vistazo"
+   ],
+   [
+    2,
+    "ServerCapabilities y ClientCapabilities en paralelo"
+   ],
+   [
+    2,
+    "La regla de negociación"
+   ],
+   [
+    2,
+    "MissingRequiredClientCapabilityError (-32021)"
+   ],
+   [
+    2,
+    "UnsupportedProtocolVersionError (-32022)"
+   ],
+   [
+    2,
+    "Lista de comprobación para reintentos"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32021`",
+   "`-32021`",
+   "`-32022`",
+   "`-32022`",
+   "`-32601`",
+   "`-32602`",
+   "`400 Bad Request`",
+   "`400 Bad Request`",
+   "`CacheableResult`",
+   "`ClientCapabilities`",
+   "`DiscoverResult.capabilities`",
+   "`DiscoverResult`",
+   "`ServerCapabilities`",
+   "`_meta[\"io.modelcontextprotocol/clientCapabilities\"]`",
+   "`_meta`",
+   "`_meta`",
+   "`cacheScope`",
+   "`capabilities`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientCapabilities`",
+   "`clientInfo`",
+   "`completions {}`",
+   "`data.requested`",
+   "`data.requiredCapabilities`",
+   "`data.supported`",
+   "`data.supported`",
+   "`data`",
+   "`elicitation {form, url}`",
+   "`extensions {}`",
+   "`extensions {}`",
+   "`initialize`",
+   "`initialize`",
+   "`instructions`",
+   "`io.modelcontextprotocol/serverInfo`",
+   "`logging {}`",
+   "`private`",
+   "`prompts {listChanged}`",
+   "`public`",
+   "`resources {listChanged, subscribe}`",
+   "`result._meta`",
+   "`roots`",
+   "`sampling`",
+   "`server/discover`",
+   "`serverInfo`",
+   "`supportedVersions`",
+   "`tools {listChanged}`",
+   "`ttlMs`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32021`",
+   "`-32022`",
+   "`-32601`",
+   "`-32602`",
+   "`400 Bad Request`",
+   "`CacheableResult`",
+   "`ClientCapabilities`",
+   "`DiscoverResult.capabilities`",
+   "`DiscoverResult`",
+   "`ServerCapabilities`",
+   "`_meta[\"io.modelcontextprotocol/clientCapabilities\"]`",
+   "`_meta`",
+   "`cacheScope`",
+   "`capabilities`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientCapabilities`",
+   "`clientInfo`",
+   "`completions {}`",
+   "`data.requested`",
+   "`data.requiredCapabilities`",
+   "`data.supported`",
+   "`data`",
+   "`elicitation {form, url}`",
+   "`extensions {}`",
+   "`initialize`",
+   "`instructions`",
+   "`io.modelcontextprotocol/serverInfo`",
+   "`logging {}`",
+   "`private`",
+   "`prompts {listChanged}`",
+   "`public`",
+   "`resources {listChanged, subscribe}`",
+   "`result._meta`",
+   "`roots`",
+   "`sampling`",
+   "`server/discover`",
+   "`serverInfo`",
+   "`supportedVersions`",
+   "`tools {listChanged}`",
+   "`ttlMs`"
+  ],
+  "lines": 69
+ },
+ "certifications/mcpa/lessons/08-tool-schemas-and-structured-content/outputs/tool-schema-reference.md": {
+  "heads": [
+   [
+    1,
+    "Referencia de esquemas de herramientas"
+   ],
+   [
+    2,
+    "Campos de una definición de herramienta"
+   ],
+   [
+    2,
+    "Dialecto de JSON Schema"
+   ],
+   [
+    2,
+    "Reglas de $ref"
+   ],
+   [
+    2,
+    "outputSchema y structuredContent"
+   ],
+   [
+    2,
+    "Reglas de nombres de herramientas"
+   ],
+   [
+    2,
+    "Los dos canales de error"
+   ],
+   [
+    2,
+    "Datos de examen para este dominio"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`#/$defs/Foo`",
+   "`$defs`",
+   "`$defs`",
+   "`$ref`",
+   "`$ref`",
+   "`$schema`",
+   "`$schema`",
+   "`-32602`",
+   "`-32602`",
+   "`-32602`",
+   "`0-9`",
+   "`A-Z`",
+   "`a-z`",
+   "`allOf`",
+   "`allOf`",
+   "`anyOf`",
+   "`anyOf`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`data`",
+   "`else`",
+   "`else`",
+   "`https`",
+   "`if`",
+   "`if`",
+   "`isError: true`",
+   "`isError: true`",
+   "`isError: true`",
+   "`oneOf`",
+   "`oneOf`",
+   "`serverInfo.name`",
+   "`structuredContent`",
+   "`text`",
+   "`then`",
+   "`then`",
+   "`type: object`",
+   "`type: object`",
+   "`{\"type\": \"object\", \"additionalProperties\": false}`"
+  ],
+  "links": [],
+  "ids": [
+   "`#/$defs/Foo`",
+   "`$defs`",
+   "`$ref`",
+   "`$schema`",
+   "`-32602`",
+   "`0-9`",
+   "`A-Z`",
+   "`a-z`",
+   "`allOf`",
+   "`anyOf`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`data`",
+   "`else`",
+   "`https`",
+   "`if`",
+   "`isError: true`",
+   "`oneOf`",
+   "`serverInfo.name`",
+   "`structuredContent`",
+   "`text`",
+   "`then`",
+   "`type: object`",
+   "`{\"type\": \"object\", \"additionalProperties\": false}`"
+  ],
+  "lines": 61
+ },
+ "certifications/mcpa/lessons/09-reading-server-manifests/outputs/manifest-review-checklist.md": {
+  "heads": [
+   [
+    1,
+    "Lista de comprobación para revisar manifiestos"
+   ],
+   [
+    2,
+    "1. server/discover"
+   ],
+   [
+    2,
+    "2. tools/list, una herramienta cada vez"
+   ],
+   [
+    2,
+    "3. x-mcp-header, propiedad por propiedad"
+   ],
+   [
+    2,
+    "4. cacheScope, leído frente al texto que se almacena"
+   ],
+   [
+    2,
+    "5. instructions, leído como texto no confiable"
+   ],
+   [
+    2,
+    "6. server.json del registro"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`/`",
+   "`annotations`",
+   "`annotations`",
+   "`cacheScope: \"public\"`",
+   "`cacheScope`",
+   "`cacheScope`",
+   "`cacheScope`",
+   "`capabilities`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`com.example/server`",
+   "`data:`",
+   "`description`",
+   "`destructiveHint: false`",
+   "`destructiveHint`",
+   "`false`",
+   "`false`",
+   "`false`",
+   "`false`",
+   "`https:`",
+   "`icons`",
+   "`idempotentHint`",
+   "`inputSchema`",
+   "`inputSchema`",
+   "`instructions`",
+   "`instructions`",
+   "`io.github.*`",
+   "`io.github.user/server`",
+   "`listChanged: true`",
+   "`mcpName`",
+   "`name`",
+   "`name`",
+   "`number`",
+   "`openWorldHint`",
+   "`outputSchema`",
+   "`package.json`",
+   "`packages`",
+   "`private`",
+   "`public`",
+   "`readOnlyHint: true`",
+   "`readOnlyHint`",
+   "`readOnlyHint`",
+   "`readOnlyHint`",
+   "`remotes`",
+   "`resources: {subscribe: true}`",
+   "`serverInfo`",
+   "`structuredContent`",
+   "`tools/list`",
+   "`true`",
+   "`true`",
+   "`ttlMs`",
+   "`x-mcp-header`",
+   "`x-mcp-header`"
+  ],
+  "links": [],
+  "ids": [
+   "`/`",
+   "`annotations`",
+   "`cacheScope: \"public\"`",
+   "`cacheScope`",
+   "`capabilities`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`com.example/server`",
+   "`data:`",
+   "`description`",
+   "`destructiveHint: false`",
+   "`destructiveHint`",
+   "`false`",
+   "`https:`",
+   "`icons`",
+   "`idempotentHint`",
+   "`inputSchema`",
+   "`instructions`",
+   "`io.github.*`",
+   "`io.github.user/server`",
+   "`listChanged: true`",
+   "`mcpName`",
+   "`name`",
+   "`number`",
+   "`openWorldHint`",
+   "`outputSchema`",
+   "`package.json`",
+   "`packages`",
+   "`private`",
+   "`public`",
+   "`readOnlyHint: true`",
+   "`readOnlyHint`",
+   "`remotes`",
+   "`resources: {subscribe: true}`",
+   "`serverInfo`",
+   "`structuredContent`",
+   "`tools/list`",
+   "`true`",
+   "`ttlMs`",
+   "`x-mcp-header`"
+  ],
+  "lines": 66
+ },
+ "certifications/mcpa/lessons/10-model-interaction-flow/outputs/interaction-flow-trace.md": {
+  "heads": [
+   [
+    1,
+    "Traza del flujo de interacción con el modelo"
+   ],
+   [
+    2,
+    "Las cinco etapas, en orden"
+   ],
+   [
+    2,
+    "Lo que ve el modelo, antes y después"
+   ],
+   [
+    2,
+    "Tres formas en que un resultado de tools/call encamina el bucle"
+   ],
+   [
+    2,
+    "La puerta de confirmación"
+   ],
+   [
+    2,
+    "Ejemplo trabajado (de code/main.py)"
+   ],
+   [
+    2,
+    "Lista de comprobación para un bucle de host"
+   ]
+  ],
+  "fences": [
+   "```text",
+   "```"
+  ],
+  "ticks": [
+   "`-32602`",
+   "`-32602`",
+   "``",
+   "``",
+   "`annotations`",
+   "`annotations`",
+   "`annotations`",
+   "`archive_ticket`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`city`",
+   "`close_ticket`",
+   "`content`",
+   "`description`",
+   "`get_forecast({\"city\": \"Pune\"})`",
+   "`get_forecast({})`",
+   "`inputResponses`",
+   "`inputSchema`",
+   "`input_required`",
+   "`isError`",
+   "`name`",
+   "`open_ticket({\"title\": \"...\"})`",
+   "`outputSchema`",
+   "`requestState`",
+   "`structuredContent`",
+   "`tools/call`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32602`",
+   "`annotations`",
+   "`archive_ticket`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`city`",
+   "`close_ticket`",
+   "`content`",
+   "`description`",
+   "`get_forecast({\"city\": \"Pune\"})`",
+   "`get_forecast({})`",
+   "`inputResponses`",
+   "`inputSchema`",
+   "`input_required`",
+   "`isError`",
+   "`name`",
+   "`open_ticket({\"title\": \"...\"})`",
+   "`outputSchema`",
+   "`requestState`",
+   "`structuredContent`",
+   "`tools/call`"
+  ],
+  "lines": 68
+ },
+ "certifications/mcpa/lessons/11-the-tools-primitive/outputs/tool-result-anatomy.md": {
+  "heads": [
+   [
+    1,
+    "Anatomía del resultado de una herramienta"
+   ],
+   [
+    2,
+    "tools/list, de un vistazo"
+   ],
+   [
+    2,
+    "tools/call y CallToolResult"
+   ],
+   [
+    2,
+    "Catálogo de bloques de contenido"
+   ],
+   [
+    2,
+    "Valores por defecto de las anotaciones de herramientas"
+   ],
+   [
+    2,
+    "Los dos canales de error de una llamada a herramienta"
+   ],
+   [
+    2,
+    "listChanged en una línea"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32602`",
+   "`annotations`",
+   "`assistant`",
+   "`audience`",
+   "`audio`",
+   "`blob`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`content`",
+   "`cursor`",
+   "`data`",
+   "`data`",
+   "`data`",
+   "`destructiveHint`",
+   "`idempotentHint`",
+   "`image`",
+   "`isError: true`",
+   "`isError`",
+   "`isError`",
+   "`lastModified`",
+   "`mimeType`",
+   "`mimeType`",
+   "`mimeType`",
+   "`name`",
+   "`nextCursor`",
+   "`nextCursor`",
+   "`notifications/subscriptions/acknowledged`",
+   "`notifications/tools/list_changed`",
+   "`openWorldHint`",
+   "`outputSchema`",
+   "`priority`",
+   "`private`",
+   "`public`",
+   "`readOnlyHint`",
+   "`readOnlyHint`",
+   "`resource_link`",
+   "`resource`",
+   "`resource`",
+   "`resource`",
+   "`structuredContent`",
+   "`subscriptions/listen`",
+   "`text`",
+   "`text`",
+   "`text`",
+   "`tools/list`",
+   "`toolsListChanged: true`",
+   "`tools`",
+   "`ttlMs`",
+   "`uri`",
+   "`uri`",
+   "`user`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32602`",
+   "`annotations`",
+   "`assistant`",
+   "`audience`",
+   "`audio`",
+   "`blob`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`content`",
+   "`cursor`",
+   "`data`",
+   "`destructiveHint`",
+   "`idempotentHint`",
+   "`image`",
+   "`isError: true`",
+   "`isError`",
+   "`lastModified`",
+   "`mimeType`",
+   "`name`",
+   "`nextCursor`",
+   "`notifications/subscriptions/acknowledged`",
+   "`notifications/tools/list_changed`",
+   "`openWorldHint`",
+   "`outputSchema`",
+   "`priority`",
+   "`private`",
+   "`public`",
+   "`readOnlyHint`",
+   "`resource_link`",
+   "`resource`",
+   "`structuredContent`",
+   "`subscriptions/listen`",
+   "`text`",
+   "`tools/list`",
+   "`toolsListChanged: true`",
+   "`tools`",
+   "`ttlMs`",
+   "`uri`",
+   "`user`"
+  ],
+  "lines": 69
+ },
+ "certifications/mcpa/lessons/12-the-resources-primitive/outputs/resource-design-guide.md": {
+  "heads": [
+   [
+    1,
+    "Guía de diseño de recursos"
+   ],
+   [
+    2,
+    "Los tres métodos"
+   ],
+   [
+    2,
+    "Cómo elegir un esquema de URI"
+   ],
+   [
+    2,
+    "Forma del contenido"
+   ],
+   [
+    2,
+    "Lista de comprobación de manejo de errores"
+   ],
+   [
+    2,
+    "Tabla de decisión de cacheScope"
+   ],
+   [
+    2,
+    "Lista de comprobación de seguridad"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32002`",
+   "`-32002`",
+   "`-32002`",
+   "`-32601`",
+   "`-32602`",
+   "`-32602`",
+   "`-32603`",
+   "`..`",
+   "`0`",
+   "`blob`",
+   "`cacheScope`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`contents`",
+   "`contents`",
+   "`contents`",
+   "`contents`",
+   "`data.uri`",
+   "`error.data.uri`",
+   "`file://`",
+   "`git://`",
+   "`https://`",
+   "`posixpath.normpath(\"/\" + tail)`",
+   "`private`",
+   "`public`",
+   "`resourceSubscriptions`",
+   "`resources/list`",
+   "`resources/list`",
+   "`resources/read`",
+   "`resources/read`",
+   "`resources/subscribe`",
+   "`resources/templates/list`",
+   "`subscriptions/listen`",
+   "`text`",
+   "`ttlMs`",
+   "`{\"uri\": ..., \"mimeType\": ..., \"blob\": \"<base64>\"}`",
+   "`{\"uri\": ..., \"mimeType\": ..., \"text\": ...}`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32002`",
+   "`-32601`",
+   "`-32602`",
+   "`-32603`",
+   "`..`",
+   "`0`",
+   "`blob`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`contents`",
+   "`data.uri`",
+   "`error.data.uri`",
+   "`file://`",
+   "`git://`",
+   "`https://`",
+   "`posixpath.normpath(\"/\" + tail)`",
+   "`private`",
+   "`public`",
+   "`resourceSubscriptions`",
+   "`resources/list`",
+   "`resources/read`",
+   "`resources/subscribe`",
+   "`resources/templates/list`",
+   "`subscriptions/listen`",
+   "`text`",
+   "`ttlMs`",
+   "`{\"uri\": ..., \"mimeType\": ..., \"blob\": \"<base64>\"}`",
+   "`{\"uri\": ..., \"mimeType\": ..., \"text\": ...}`"
+  ],
+  "lines": 66
+ },
+ "certifications/mcpa/lessons/13-prompts-and-completion/outputs/prompt-and-completion-reference.md": {
+  "heads": [
+   [
+    1,
+    "Referencia de prompts y completado"
+   ],
+   [
+    2,
+    "prompts/list"
+   ],
+   [
+    2,
+    "prompts/get"
+   ],
+   [
+    2,
+    "Tipos de contenido de PromptMessage"
+   ],
+   [
+    2,
+    "Errores"
+   ],
+   [
+    2,
+    "completion/complete"
+   ],
+   [
+    2,
+    "Tipos de referencia"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32602`",
+   "`-32602`",
+   "`-32602`",
+   "`-32602`",
+   "`-32602`",
+   "`-32603`",
+   "`InputRequiredResult`",
+   "`argument`",
+   "`arguments`",
+   "`assistant`",
+   "`audio`",
+   "`blob`",
+   "`cacheScope`",
+   "`cacheScope`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`completion.values`",
+   "`completion/complete`",
+   "`completions: {}`",
+   "`context.arguments`",
+   "`context.arguments`",
+   "`cursor`",
+   "`data`",
+   "`data`",
+   "`description`",
+   "`description`",
+   "`hasMore`",
+   "`hasMore`",
+   "`hasMore`",
+   "`image`",
+   "`isError`",
+   "`messages`",
+   "`mimeType`",
+   "`mimeType`",
+   "`mimeType`",
+   "`mimeType`",
+   "`name`",
+   "`name`",
+   "`name`",
+   "`nextCursor`",
+   "`private`",
+   "`prompts/get`",
+   "`prompts/list`",
+   "`public`",
+   "`ref/prompt`",
+   "`ref/prompt`",
+   "`ref/resource`",
+   "`ref/resource`",
+   "`ref`",
+   "`resource_link`",
+   "`resource`",
+   "`resultType: \"complete\"`",
+   "`role`",
+   "`server/discover`",
+   "`text`",
+   "`text`",
+   "`text`",
+   "`total`",
+   "`true`",
+   "`ttlMs`",
+   "`ttlMs`",
+   "`ttlMs`",
+   "`uri`",
+   "`uri`",
+   "`user`",
+   "`value`",
+   "`{\"type\": \"ref/prompt\", \"name\": \"code_review\"}`",
+   "`{\"type\": \"ref/resource\", \"uri\": \"file:///src/{path}\"}`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32602`",
+   "`-32603`",
+   "`InputRequiredResult`",
+   "`argument`",
+   "`arguments`",
+   "`assistant`",
+   "`audio`",
+   "`blob`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`completion.values`",
+   "`completion/complete`",
+   "`completions: {}`",
+   "`context.arguments`",
+   "`cursor`",
+   "`data`",
+   "`description`",
+   "`hasMore`",
+   "`image`",
+   "`isError`",
+   "`messages`",
+   "`mimeType`",
+   "`name`",
+   "`nextCursor`",
+   "`private`",
+   "`prompts/get`",
+   "`prompts/list`",
+   "`public`",
+   "`ref/prompt`",
+   "`ref/resource`",
+   "`ref`",
+   "`resource_link`",
+   "`resource`",
+   "`resultType: \"complete\"`",
+   "`role`",
+   "`server/discover`",
+   "`text`",
+   "`total`",
+   "`true`",
+   "`ttlMs`",
+   "`uri`",
+   "`user`",
+   "`value`",
+   "`{\"type\": \"ref/prompt\", \"name\": \"code_review\"}`",
+   "`{\"type\": \"ref/resource\", \"uri\": \"file:///src/{path}\"}`"
+  ],
+  "lines": 67
+ },
+ "certifications/mcpa/lessons/14-multi-round-trip-requests-and-elicitation/outputs/mrtr-implementation-checklist.md": {
+  "heads": [
+   [
+    1,
+    "Lista de comprobación para implementar MRTR"
+   ],
+   [
+    2,
+    "Lado del servidor: terminar una llamada con input_required"
+   ],
+   [
+    2,
+    "Proteger requestState"
+   ],
+   [
+    2,
+    "Lado del cliente: gestionar el reintento"
+   ],
+   [
+    2,
+    "Cómo elegir elicitation en modo formulario o en modo URL"
+   ],
+   [
+    2,
+    "Comprobación rápida de trampas"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`"
+  ],
+  "links": [],
+  "ids": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`"
+  ],
+  "lines": 52
+ },
+ "certifications/mcpa/lessons/15-deprecated-client-features/outputs/deprecation-migration-guide.md": {
+  "heads": [
+   [
+    1,
+    "Guía de migración de características de cliente obsoletas"
+   ],
+   [
+    2,
+    "Qué significa Deprecated"
+   ],
+   [
+    2,
+    "Las tres características de cliente que SEP-2577 dejó obsoletas"
+   ],
+   [
+    2,
+    "También en el registro de obsolescencia"
+   ],
+   [
+    2,
+    "Todavía válidas, todavía en la red hoy (no las envuelvas como heredadas)"
+   ],
+   [
+    2,
+    "Realmente eliminado en 2026-07-28 (una lista distinta y más corta)"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`\"none\"`",
+   "`-32002`",
+   "`-32042`",
+   "`Last-Event-ID`",
+   "`Mcp-Session-Id`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`elicitationId`",
+   "`includeContext: \"thisServer\" / \"allServers\"`",
+   "`initialize`",
+   "`inputRequests`",
+   "`inputRequests`",
+   "`io.modelcontextprotocol/logLevel`",
+   "`io.modelcontextprotocol/tasks`",
+   "`logLevel`",
+   "`logging/setLevel`",
+   "`logging/setLevel`",
+   "`notifications/elicitation/complete`",
+   "`notifications/initialized`",
+   "`notifications/message`",
+   "`notifications/roots/list_changed`",
+   "`notifications/roots/list_changed`",
+   "`ping`",
+   "`resources/subscribe`",
+   "`resources/unsubscribe`",
+   "`roots/list`",
+   "`roots/list`",
+   "`roots`",
+   "`sampling/createMessage`",
+   "`sampling/createMessage`",
+   "`sampling`",
+   "`subscriptions/listen`",
+   "`tasks/list`",
+   "`tasks/result`"
+  ],
+  "links": [],
+  "ids": [
+   "`\"none\"`",
+   "`-32002`",
+   "`-32042`",
+   "`Last-Event-ID`",
+   "`Mcp-Session-Id`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`elicitationId`",
+   "`includeContext: \"thisServer\" / \"allServers\"`",
+   "`initialize`",
+   "`inputRequests`",
+   "`io.modelcontextprotocol/logLevel`",
+   "`io.modelcontextprotocol/tasks`",
+   "`logLevel`",
+   "`logging/setLevel`",
+   "`notifications/elicitation/complete`",
+   "`notifications/initialized`",
+   "`notifications/message`",
+   "`notifications/roots/list_changed`",
+   "`ping`",
+   "`resources/subscribe`",
+   "`resources/unsubscribe`",
+   "`roots/list`",
+   "`roots`",
+   "`sampling/createMessage`",
+   "`sampling`",
+   "`subscriptions/listen`",
+   "`tasks/list`",
+   "`tasks/result`"
+  ],
+  "lines": 59
+ },
+ "certifications/mcpa/lessons/16-notifications-and-subscriptions/outputs/notification-routing-table.md": {
+  "heads": [
+   [
+    1,
+    "Tabla de enrutamiento de notificaciones"
+   ],
+   [
+    2,
+    "Dos canales, nunca mezclados"
+   ],
+   [
+    2,
+    "Abrir y cerrar una suscripción"
+   ],
+   [
+    2,
+    "Progreso"
+   ],
+   [
+    2,
+    "Cancelación según el transporte"
+   ],
+   [
+    2,
+    "Las carreras son normales, no errores"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`_meta.progressToken`",
+   "`_meta[\"io.modelcontextprotocol/subscriptionId\"]`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`complete`",
+   "`logLevel`",
+   "`message`",
+   "`message`",
+   "`message`",
+   "`notifications/cancelled`",
+   "`notifications/cancelled`",
+   "`notifications/cancelled`",
+   "`notifications/cancelled`",
+   "`notifications/cancelled`",
+   "`notifications/message`",
+   "`notifications/progress`",
+   "`notifications/prompts/list_changed`",
+   "`notifications/resources/list_changed`",
+   "`notifications/resources/updated`",
+   "`notifications/subscriptions/acknowledged`",
+   "`notifications/subscriptions/acknowledged`",
+   "`notifications/tools/list_changed`",
+   "`notifications`",
+   "`progressToken`",
+   "`progress`",
+   "`progress`",
+   "`promptsListChanged`",
+   "`reason`",
+   "`requestId`",
+   "`resourceSubscriptions`",
+   "`resourceSubscriptions`",
+   "`resources/subscribe`",
+   "`resources/unsubscribe`",
+   "`resourcesListChanged`",
+   "`subscriptions/listen`",
+   "`subscriptions/listen`",
+   "`subscriptions/listen`",
+   "`subscriptions/listen`",
+   "`toolsListChanged`",
+   "`total`",
+   "`total`"
+  ],
+  "links": [],
+  "ids": [
+   "`_meta.progressToken`",
+   "`_meta[\"io.modelcontextprotocol/subscriptionId\"]`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`complete`",
+   "`logLevel`",
+   "`message`",
+   "`notifications/cancelled`",
+   "`notifications/message`",
+   "`notifications/progress`",
+   "`notifications/prompts/list_changed`",
+   "`notifications/resources/list_changed`",
+   "`notifications/resources/updated`",
+   "`notifications/subscriptions/acknowledged`",
+   "`notifications/tools/list_changed`",
+   "`notifications`",
+   "`progressToken`",
+   "`progress`",
+   "`promptsListChanged`",
+   "`reason`",
+   "`requestId`",
+   "`resourceSubscriptions`",
+   "`resources/subscribe`",
+   "`resources/unsubscribe`",
+   "`resourcesListChanged`",
+   "`subscriptions/listen`",
+   "`toolsListChanged`",
+   "`total`"
+  ],
+  "lines": 50
+ },
+ "certifications/mcpa/lessons/17-tool-invocation-lifecycle/outputs/tool-lifecycle-state-chart.md": {
+  "heads": [
+   [
+    1,
+    "Diagrama de estados del ciclo de vida de una invocación de herramienta"
+   ],
+   [
+    2,
+    "Los ocho puntos de control"
+   ],
+   [
+    2,
+    "Los dos canales de error"
+   ],
+   [
+    2,
+    "Pausar, cancelar y reemitir"
+   ],
+   [
+    2,
+    "Lista de comprobación antes de publicar una ruta tools/call"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32022`",
+   "`-32601`",
+   "`-32602`",
+   "`-32602`",
+   "`-32602`",
+   "`-32603`",
+   "`-32603`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`complete`",
+   "`complete`",
+   "`error`",
+   "`idempotentHint`",
+   "`inputRequests`",
+   "`inputResponses`",
+   "`input_required`",
+   "`input_required`",
+   "`input_required`",
+   "`isError: true`",
+   "`isError: true`",
+   "`isError`",
+   "`notifications/cancelled`",
+   "`requestId`",
+   "`requestState`",
+   "`requestState`",
+   "`requestState`",
+   "`resultType: \"input_required\"`",
+   "`resultType`",
+   "`server/discover`",
+   "`tools/call`",
+   "`tools/call`",
+   "`tools/list`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32022`",
+   "`-32601`",
+   "`-32602`",
+   "`-32603`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`complete`",
+   "`error`",
+   "`idempotentHint`",
+   "`inputRequests`",
+   "`inputResponses`",
+   "`input_required`",
+   "`isError: true`",
+   "`isError`",
+   "`notifications/cancelled`",
+   "`requestId`",
+   "`requestState`",
+   "`resultType: \"input_required\"`",
+   "`resultType`",
+   "`server/discover`",
+   "`tools/call`",
+   "`tools/list`"
+  ],
+  "lines": 50
+ },
+ "certifications/mcpa/lessons/18-error-handling/outputs/error-code-decision-table.md": {
+  "heads": [
+   [
+    1,
+    "Tabla de decisión de códigos de error"
+   ],
+   [
+    2,
+    "Paso 1: elegir el canal"
+   ],
+   [
+    2,
+    "Paso 2: elegir el código (solo errores de protocolo)"
+   ],
+   [
+    2,
+    "Paso 3: nunca emitas estos"
+   ],
+   [
+    2,
+    "Paso 4: colocar correctamente un código definido por la aplicación"
+   ],
+   [
+    2,
+    "Eventos de transporte sin código JSON-RPC"
+   ],
+   [
+    2,
+    "La única excepción a \"devolver siempre el id de la petición\""
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32000`",
+   "`-32768`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientCapabilities`",
+   "`code/main.py`",
+   "`complete`",
+   "`data.requested`",
+   "`data.requiredCapabilities`",
+   "`data.supported`",
+   "`docs/en.md`",
+   "`docs/en.md`",
+   "`id`",
+   "`id`",
+   "`isError`",
+   "`isError`",
+   "`isError`",
+   "`null`",
+   "`safe_error`",
+   "`{\"content\": [...], \"isError\": true}`",
+   "`{\"jsonrpc\": \"2.0\", \"id\": ..., \"error\": {\"code\": ..., \"message\": ..., \"data\": ...}}`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32000`",
+   "`-32768`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientCapabilities`",
+   "`code/main.py`",
+   "`complete`",
+   "`data.requested`",
+   "`data.requiredCapabilities`",
+   "`data.supported`",
+   "`docs/en.md`",
+   "`id`",
+   "`isError`",
+   "`null`",
+   "`safe_error`",
+   "`{\"content\": [...], \"isError\": true}`",
+   "`{\"jsonrpc\": \"2.0\", \"id\": ..., \"error\": {\"code\": ..., \"message\": ..., \"data\": ...}}`"
+  ],
+  "lines": 57
+ },
+ "certifications/mcpa/lessons/19-transports-and-http-headers/outputs/transport-selection-guide.md": {
+  "heads": [
+   [
+    1,
+    "Guía de selección de transporte"
+   ],
+   [
+    2,
+    "Cómo elegir un transporte"
+   ],
+   [
+    2,
+    "stdio de un vistazo"
+   ],
+   [
+    2,
+    "Cabeceras obligatorias de Streamable HTTP"
+   ],
+   [
+    2,
+    "Codificación centinela base64"
+   ],
+   [
+    2,
+    "Códigos de estado HTTP que no son errores JSON-RPC"
+   ],
+   [
+    2,
+    "Qué eliminó 2026-07-28 de Streamable HTTP"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32020`",
+   "`-32020`",
+   "`-32020`",
+   "`-32020`",
+   "`-32020`",
+   "`-32020`",
+   "`-32021`",
+   "`-32022`",
+   "`-32022`",
+   "`-32601`",
+   "`202`",
+   "`202`",
+   "`400`",
+   "`400`",
+   "`400`",
+   "`400`",
+   "`400`",
+   "`400`",
+   "`403`",
+   "`403`",
+   "`404`",
+   "`405`",
+   "`405`",
+   "`=?base64?{Base64EncodedValue}?=`",
+   "`HeaderMismatch`",
+   "`HeaderMismatch`",
+   "`Last-Event-ID`",
+   "`MCP-Protocol-Version`",
+   "`Mcp-Method`",
+   "`Mcp-Name`",
+   "`Mcp-Name`",
+   "`Mcp-Param-{Name}`",
+   "`Mcp-Param-{Name}`",
+   "`Mcp-Session-Id`",
+   "`Method not found`",
+   "`Origin`",
+   "`UnsupportedProtocolVersionError`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`endpoint`",
+   "`method`",
+   "`notifications/cancelled`",
+   "`params._meta[\"io.modelcontextprotocol/protocolVersion\"]`",
+   "`params.name`",
+   "`params.uri`",
+   "`prompts/get`",
+   "`resources/read`",
+   "`resources/read`",
+   "`stderr`",
+   "`stderr`",
+   "`stdin`",
+   "`stdout`",
+   "`subscriptions/listen`",
+   "`tools/call`",
+   "`x-mcp-header`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32020`",
+   "`-32021`",
+   "`-32022`",
+   "`-32601`",
+   "`202`",
+   "`400`",
+   "`403`",
+   "`404`",
+   "`405`",
+   "`=?base64?{Base64EncodedValue}?=`",
+   "`HeaderMismatch`",
+   "`Last-Event-ID`",
+   "`MCP-Protocol-Version`",
+   "`Mcp-Method`",
+   "`Mcp-Name`",
+   "`Mcp-Param-{Name}`",
+   "`Mcp-Session-Id`",
+   "`Method not found`",
+   "`Origin`",
+   "`UnsupportedProtocolVersionError`",
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`endpoint`",
+   "`method`",
+   "`notifications/cancelled`",
+   "`params._meta[\"io.modelcontextprotocol/protocolVersion\"]`",
+   "`params.name`",
+   "`params.uri`",
+   "`prompts/get`",
+   "`resources/read`",
+   "`stderr`",
+   "`stdin`",
+   "`stdout`",
+   "`subscriptions/listen`",
+   "`tools/call`",
+   "`x-mcp-header`"
+  ],
+  "lines": 73
+ },
+ "certifications/mcpa/lessons/20-caching-and-pagination/outputs/caching-decision-guide.md": {
+  "heads": [
+   [
+    1,
+    "Guía de decisión de caché y paginación"
+   ],
+   [
+    2,
+    "¿Necesita este resultado ttlMs y cacheScope?"
+   ],
+   [
+    2,
+    "Cómo elegir ttlMs"
+   ],
+   [
+    2,
+    "Cómo elegir cacheScope"
+   ],
+   [
+    2,
+    "Lista de comprobación de la caché del cliente"
+   ],
+   [
+    2,
+    "Lista de comprobación de la paginación"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`\"\"`",
+   "`\"complete\"`",
+   "`\"private\"`",
+   "`\"public\"`",
+   "`-32602 Invalid params`",
+   "`0`",
+   "`0`",
+   "`0`",
+   "`cacheScope`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`cursor`",
+   "`cursor`",
+   "`input_required`",
+   "`input_required`",
+   "`list_changed`",
+   "`nextCursor`",
+   "`nextCursor`",
+   "`prompts/list`",
+   "`resources/list`",
+   "`resources/read`",
+   "`resources/read`",
+   "`resources/templates/list`",
+   "`resultType`",
+   "`server/discover`",
+   "`tools/list`",
+   "`ttlMs`",
+   "`ttlMs`",
+   "`uri`"
+  ],
+  "links": [],
+  "ids": [
+   "`\"\"`",
+   "`\"complete\"`",
+   "`\"private\"`",
+   "`\"public\"`",
+   "`-32602 Invalid params`",
+   "`0`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`cursor`",
+   "`input_required`",
+   "`list_changed`",
+   "`nextCursor`",
+   "`prompts/list`",
+   "`resources/list`",
+   "`resources/read`",
+   "`resources/templates/list`",
+   "`resultType`",
+   "`server/discover`",
+   "`tools/list`",
+   "`ttlMs`",
+   "`uri`"
+  ],
+  "lines": 64
+ },
+ "certifications/mcpa/lessons/21-long-running-work-and-tasks/outputs/long-running-work-patterns.md": {
+  "heads": [
+   [
+    1,
+    "Patrones de trabajo de larga duración"
+   ],
+   [
+    2,
+    "Decide en este orden"
+   ],
+   [
+    2,
+    "Lista de comprobación de negociación de capacidades"
+   ],
+   [
+    2,
+    "Campos de CreateTaskResult"
+   ],
+   [
+    2,
+    "Reglas de sondeo y de estado"
+   ],
+   [
+    2,
+    "Entrada a mitad de vuelo frente a MRTR"
+   ],
+   [
+    2,
+    "Cancelación"
+   ],
+   [
+    2,
+    "Qué cambió frente a la característica experimental de 2025-11-25"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`\"complete\"`",
+   "`\"task\"`",
+   "`\"working\"`",
+   "`-32021`",
+   "`-32021`",
+   "`CreateTaskResult`",
+   "`CreateTaskResult`",
+   "`_meta`",
+   "`cancelled`",
+   "`capabilities.extensions`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`completed`",
+   "`completed`",
+   "`completed`",
+   "`createdAt`",
+   "`data.requiredCapabilities`",
+   "`error`",
+   "`failed`",
+   "`failed`",
+   "`failed`",
+   "`inputRequests`",
+   "`inputRequests`",
+   "`inputResponses`",
+   "`inputResponses`",
+   "`inputResponses`",
+   "`inputResponses`",
+   "`input_required`",
+   "`input_required`",
+   "`io.modelcontextprotocol/clientCapabilities.extensions[\"io.modelcontextprotocol/tasks\"]`",
+   "`io.modelcontextprotocol/tasks`",
+   "`io.modelcontextprotocol/tasks`",
+   "`isError: true`",
+   "`lastUpdatedAt`",
+   "`notifications/cancelled`",
+   "`notifications/tasks/created`",
+   "`null`",
+   "`pollIntervalMs`",
+   "`requestState`",
+   "`requestState`",
+   "`resultType: \"complete\"`",
+   "`resultType: \"complete\"`",
+   "`resultType: \"input_required\"`",
+   "`resultType: \"task\"`",
+   "`resultType: \"task\"`",
+   "`resultType`",
+   "`resultType`",
+   "`resultType`",
+   "`result`",
+   "`server/discover`",
+   "`server/discover`",
+   "`statusMessage`",
+   "`status`",
+   "`status`",
+   "`submitted`",
+   "`taskId`",
+   "`taskId`",
+   "`taskId`",
+   "`taskId`",
+   "`taskId`",
+   "`tasks/cancel`",
+   "`tasks/cancel`",
+   "`tasks/cancel`",
+   "`tasks/get`",
+   "`tasks/get`",
+   "`tasks/get`",
+   "`tasks/get`",
+   "`tasks/get`",
+   "`tasks/list`",
+   "`tasks/list`",
+   "`tasks/result`",
+   "`tasks/result`",
+   "`tasks/update`",
+   "`tasks/update`",
+   "`tasks/update`",
+   "`tasks`",
+   "`tools/call`",
+   "`tools/call`",
+   "`tools/call`",
+   "`ttlMs`",
+   "`working`",
+   "`working`"
+  ],
+  "links": [],
+  "ids": [
+   "`\"complete\"`",
+   "`\"task\"`",
+   "`\"working\"`",
+   "`-32021`",
+   "`CreateTaskResult`",
+   "`_meta`",
+   "`cancelled`",
+   "`capabilities.extensions`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`completed`",
+   "`createdAt`",
+   "`data.requiredCapabilities`",
+   "`error`",
+   "`failed`",
+   "`inputRequests`",
+   "`inputResponses`",
+   "`input_required`",
+   "`io.modelcontextprotocol/clientCapabilities.extensions[\"io.modelcontextprotocol/tasks\"]`",
+   "`io.modelcontextprotocol/tasks`",
+   "`isError: true`",
+   "`lastUpdatedAt`",
+   "`notifications/cancelled`",
+   "`notifications/tasks/created`",
+   "`null`",
+   "`pollIntervalMs`",
+   "`requestState`",
+   "`resultType: \"complete\"`",
+   "`resultType: \"input_required\"`",
+   "`resultType: \"task\"`",
+   "`resultType`",
+   "`result`",
+   "`server/discover`",
+   "`statusMessage`",
+   "`status`",
+   "`submitted`",
+   "`taskId`",
+   "`tasks/cancel`",
+   "`tasks/get`",
+   "`tasks/list`",
+   "`tasks/result`",
+   "`tasks/update`",
+   "`tasks`",
+   "`tools/call`",
+   "`ttlMs`",
+   "`working`"
+  ],
+  "lines": 71
+ },
+ "certifications/mcpa/lessons/22-trust-boundaries/outputs/trust-boundary-map.md": {
+  "heads": [
+   [
+    1,
+    "Mapa de fronteras de confianza"
+   ],
+   [
+    2,
+    "Las cinco zonas"
+   ],
+   [
+    2,
+    "Qué entra no confiable en el modelo"
+   ],
+   [
+    2,
+    "Reglas que aplicar"
+   ],
+   [
+    2,
+    "Lista de comprobación de señales de alarma"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`127.0.0.1`",
+   "`Origin`",
+   "`Origin`",
+   "`annotations`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientInfo`",
+   "`clientInfo`",
+   "`content`",
+   "`data:`",
+   "`data`",
+   "`description`",
+   "`destructiveHint: false`",
+   "`destructiveHint`",
+   "`file:`",
+   "`ftp:`",
+   "`https:`",
+   "`https`",
+   "`icons`",
+   "`idempotentHint`",
+   "`instructions`",
+   "`javascript:`",
+   "`name`",
+   "`openWorldHint`",
+   "`readOnlyHint`",
+   "`resources/read`",
+   "`server/discover`",
+   "`serverInfo.name`",
+   "`serverInfo`",
+   "`serverInfo`",
+   "`structuredContent`",
+   "`tools/call`"
+  ],
+  "links": [],
+  "ids": [
+   "`127.0.0.1`",
+   "`Origin`",
+   "`annotations`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientInfo`",
+   "`content`",
+   "`data:`",
+   "`data`",
+   "`description`",
+   "`destructiveHint: false`",
+   "`destructiveHint`",
+   "`file:`",
+   "`ftp:`",
+   "`https:`",
+   "`https`",
+   "`icons`",
+   "`idempotentHint`",
+   "`instructions`",
+   "`javascript:`",
+   "`name`",
+   "`openWorldHint`",
+   "`readOnlyHint`",
+   "`resources/read`",
+   "`server/discover`",
+   "`serverInfo.name`",
+   "`serverInfo`",
+   "`structuredContent`",
+   "`tools/call`"
+  ],
+  "lines": 53
+ },
+ "certifications/mcpa/lessons/23-oauth-authorization/outputs/authorization-flow-checklist.md": {
+  "heads": [
+   [
+    1,
+    "Lista de comprobación del flujo de autorización OAuth"
+   ],
+   [
+    2,
+    "Los tres roles"
+   ],
+   [
+    2,
+    "Descubrimiento de Protected Resource Metadata (tras un 401)"
+   ],
+   [
+    2,
+    "Descubrimiento de metadatos del servidor de autorización"
+   ],
+   [
+    2,
+    "PKCE"
+   ],
+   [
+    2,
+    "Indicador de recurso (RFC 8707)"
+   ],
+   [
+    2,
+    "Validación de iss (RFC 9207): la tabla de cuatro filas"
+   ],
+   [
+    2,
+    "Uso del token"
+   ],
+   [
+    2,
+    "Códigos de estado"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`Authorization: Bearer <token>`",
+   "`S256`",
+   "`S256`",
+   "`WWW-Authenticate`",
+   "`authorization_response_iss_parameter_supported`",
+   "`authorization_servers`",
+   "`base64`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`client_id`",
+   "`code_challenge = base64url(sha256(code_verifier))`",
+   "`code_challenge_methods_supported`",
+   "`hashlib`",
+   "`https://<host>/.well-known/oauth-protected-resource<path>`",
+   "`https://<host>/.well-known/oauth-protected-resource`",
+   "`https://auth.example.com/.well-known/oauth-authorization-server/tenant1`",
+   "`https://auth.example.com/.well-known/oauth-authorization-server`",
+   "`https://auth.example.com/.well-known/openid-configuration/tenant1`",
+   "`https://auth.example.com/.well-known/openid-configuration`",
+   "`https://auth.example.com/tenant1/.well-known/openid-configuration`",
+   "`https://auth.example.com/tenant1`",
+   "`https://auth.example.com`",
+   "`https://mcp.example.com/mcp`",
+   "`iss`",
+   "`issuer`",
+   "`resource_metadata=\"...\"`",
+   "`resource`",
+   "`resource`"
+  ],
+  "links": [],
+  "ids": [
+   "`Authorization: Bearer <token>`",
+   "`S256`",
+   "`WWW-Authenticate`",
+   "`authorization_response_iss_parameter_supported`",
+   "`authorization_servers`",
+   "`base64`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`client_id`",
+   "`code_challenge = base64url(sha256(code_verifier))`",
+   "`code_challenge_methods_supported`",
+   "`hashlib`",
+   "`https://<host>/.well-known/oauth-protected-resource<path>`",
+   "`https://<host>/.well-known/oauth-protected-resource`",
+   "`https://auth.example.com/.well-known/oauth-authorization-server/tenant1`",
+   "`https://auth.example.com/.well-known/oauth-authorization-server`",
+   "`https://auth.example.com/.well-known/openid-configuration/tenant1`",
+   "`https://auth.example.com/.well-known/openid-configuration`",
+   "`https://auth.example.com/tenant1/.well-known/openid-configuration`",
+   "`https://auth.example.com/tenant1`",
+   "`https://auth.example.com`",
+   "`https://mcp.example.com/mcp`",
+   "`iss`",
+   "`issuer`",
+   "`resource_metadata=\"...\"`",
+   "`resource`"
+  ],
+  "lines": 85
+ },
+ "certifications/mcpa/lessons/24-client-registration-and-identity/outputs/client-registration-guide.md": {
+  "heads": [
+   [
+    1,
+    "Guía de registro de clientes"
+   ],
+   [
+    2,
+    "Orden de prioridad del registro"
+   ],
+   [
+    2,
+    "Qué comprueba un servidor de autorización en un CIMD"
+   ],
+   [
+    2,
+    "application_type de DCR"
+   ],
+   [
+    2,
+    "Vinculación con el servidor de autorización"
+   ],
+   [
+    2,
+    "Confused deputy"
+   ],
+   [
+    2,
+    "Extensiones de autorización"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientCapabilities.extensions`",
+   "`client_id_metadata_document_supported`",
+   "`native`",
+   "`registration_endpoint`",
+   "`web`",
+   "`web`"
+  ],
+  "links": [],
+  "ids": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientCapabilities.extensions`",
+   "`client_id_metadata_document_supported`",
+   "`native`",
+   "`registration_endpoint`",
+   "`web`"
+  ],
+  "lines": 58
+ },
+ "certifications/mcpa/lessons/25-consent-and-least-privilege/outputs/consent-design-checklist.md": {
+  "heads": [
+   [
+    1,
+    "Lista de comprobación de diseño de consentimiento y mínimo privilegio"
+   ],
+   [
+    2,
+    "Cuándo preguntar a una persona"
+   ],
+   [
+    2,
+    "Cómo se recoge el consentimiento"
+   ],
+   [
+    2,
+    "Cómo se acota el consentimiento"
+   ],
+   [
+    2,
+    "Autorización escalonada (una puerta aparte, más baja)"
+   ],
+   [
+    2,
+    "Mínimo privilegio en lo que un servidor admite"
+   ],
+   [
+    2,
+    "Patrones de fallo que rechazar en una revisión de diseño"
+   ],
+   [
+    2,
+    "Datos de examen para este dominio"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`\"public\"`",
+   "`-32000`",
+   "`-32019`",
+   "`-32020`",
+   "`-32099`",
+   "`403`",
+   "`WWW-Authenticate`",
+   "`accept`",
+   "`accept`",
+   "`cacheScope: \"private\"`",
+   "`cancel`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`content`",
+   "`decline`",
+   "`destructiveHint`",
+   "`elicitation/create`",
+   "`initialize`",
+   "`inputRequests`",
+   "`inputResponses`",
+   "`isError: true`",
+   "`isError: true`",
+   "`openWorldHint`",
+   "`readOnlyHint`",
+   "`requestState`",
+   "`requestState`",
+   "`requestState`",
+   "`resultType: \"input_required\"`",
+   "`scope`",
+   "`scopes_supported`",
+   "`tools/list`",
+   "`tools/list`"
+  ],
+  "links": [],
+  "ids": [
+   "`\"public\"`",
+   "`-32000`",
+   "`-32019`",
+   "`-32020`",
+   "`-32099`",
+   "`403`",
+   "`WWW-Authenticate`",
+   "`accept`",
+   "`cacheScope: \"private\"`",
+   "`cancel`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`content`",
+   "`decline`",
+   "`destructiveHint`",
+   "`elicitation/create`",
+   "`initialize`",
+   "`inputRequests`",
+   "`inputResponses`",
+   "`isError: true`",
+   "`openWorldHint`",
+   "`readOnlyHint`",
+   "`requestState`",
+   "`resultType: \"input_required\"`",
+   "`scope`",
+   "`scopes_supported`",
+   "`tools/list`"
+  ],
+  "lines": 57
+ },
+ "certifications/mcpa/lessons/26-risk-and-safety-controls/outputs/threat-control-matrix.md": {
+  "heads": [
+   [
+    1,
+    "Matriz de amenazas y controles"
+   ],
+   [
+    2,
+    "Las diez amenazas"
+   ],
+   [
+    2,
+    "Los tres canales de negativa"
+   ],
+   [
+    2,
+    "Lista de comprobación de trabajo"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`$ref`",
+   "`$ref`",
+   "`-32000`",
+   "`-32000`",
+   "`-32000`",
+   "`-32002`",
+   "`-32019`",
+   "`-32020`",
+   "`-32042`",
+   "`-32099`",
+   "`-32099`",
+   "`-32602`",
+   "`-32602`",
+   "`-32768`",
+   "`Origin`",
+   "`RiskGateway.call`",
+   "`RiskGateway.observe`",
+   "`approve`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`data:`",
+   "`find_network_ref`",
+   "`https:`",
+   "`isError: true`",
+   "`isError: true`",
+   "`isError`",
+   "`isError`",
+   "`phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift`",
+   "`requestState`",
+   "`scan_for_injection`"
+  ],
+  "links": [],
+  "ids": [
+   "`$ref`",
+   "`-32000`",
+   "`-32002`",
+   "`-32019`",
+   "`-32020`",
+   "`-32042`",
+   "`-32099`",
+   "`-32602`",
+   "`-32768`",
+   "`Origin`",
+   "`RiskGateway.call`",
+   "`RiskGateway.observe`",
+   "`approve`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`data:`",
+   "`find_network_ref`",
+   "`https:`",
+   "`isError: true`",
+   "`isError`",
+   "`phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift`",
+   "`requestState`",
+   "`scan_for_injection`"
+  ],
+  "lines": 47
+ },
+ "certifications/mcpa/lessons/27-auditability-and-observability/outputs/audit-and-telemetry-spec.md": {
+  "heads": [
+   [
+    1,
+    "Resumen de campos de auditoría y telemetría"
+   ],
+   [
+    2,
+    "Estructura de campos de traceparent"
+   ],
+   [
+    2,
+    "Derivar un tramo hijo"
+   ],
+   [
+    2,
+    "Los cinco campos de una entrada de auditoría"
+   ],
+   [
+    2,
+    "Regla de redacción"
+   ],
+   [
+    2,
+    "Verificación de la cadena de hashes, como procedimiento"
+   ],
+   [
+    2,
+    "Por qué clientInfo nunca puede ser el who"
+   ],
+   [
+    2,
+    "Correlacionar a través de un salto"
+   ]
+  ],
+  "fences": [
+   "```python",
+   "```"
+  ],
+  "ticks": [
+   "`00`",
+   "`_meta`",
+   "`_meta`",
+   "``",
+   "``",
+   "`baggage`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientInfo.name`",
+   "`clientInfo.name`",
+   "`clientInfo`",
+   "`hash`",
+   "`hash`",
+   "`prev_hash`",
+   "`prev_hash`",
+   "`serverInfo`",
+   "`traceparent`",
+   "`traceparent`",
+   "`tracestate`"
+  ],
+  "links": [],
+  "ids": [
+   "`00`",
+   "`_meta`",
+   "`baggage`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientInfo.name`",
+   "`clientInfo`",
+   "`hash`",
+   "`prev_hash`",
+   "`serverInfo`",
+   "`traceparent`",
+   "`tracestate`"
+  ],
+  "lines": 62
+ },
+ "certifications/mcpa/lessons/28-roles-and-adoption/outputs/roles-responsibility-matrix.md": {
+  "heads": [
+   [
+    1,
+    "Matriz de roles y responsabilidades"
+   ],
+   [
+    2,
+    "Los seis roles"
+   ],
+   [
+    2,
+    "Tres rutas de adopción"
+   ],
+   [
+    2,
+    "Ejemplo trabajado: validación de Origin"
+   ],
+   [
+    2,
+    "Gobernanza en una página"
+   ],
+   [
+    2,
+    "Niveles de SDK como decisión de adopción"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`"
+  ],
+  "links": [],
+  "ids": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`"
+  ],
+  "lines": 55
+ },
+ "certifications/mcpa/lessons/29-operational-use-cases/outputs/use-case-decision-matrix.md": {
+  "heads": [
+   [
+    1,
+    "Matriz de decisión de casos de uso"
+   ],
+   [
+    2,
+    "Las cuatro preguntas"
+   ],
+   [
+    2,
+    "La matriz"
+   ],
+   [
+    2,
+    "Cuándo MCP es la herramienta equivocada"
+   ],
+   [
+    2,
+    "Cuatro preocupaciones operativas, en todo caso de uso"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientInfo`",
+   "`io.modelcontextprotocol/enterprise-managed-authorization`",
+   "`io.modelcontextprotocol/oauth-client-credentials`",
+   "`io.modelcontextprotocol/skills`",
+   "`io.modelcontextprotocol/tasks`",
+   "`io.modelcontextprotocol/ui`",
+   "`private`",
+   "`public`",
+   "`traceparent`",
+   "`tracestate`"
+  ],
+  "links": [],
+  "ids": [
+   "`_meta`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`clientInfo`",
+   "`io.modelcontextprotocol/enterprise-managed-authorization`",
+   "`io.modelcontextprotocol/oauth-client-credentials`",
+   "`io.modelcontextprotocol/skills`",
+   "`io.modelcontextprotocol/tasks`",
+   "`io.modelcontextprotocol/ui`",
+   "`private`",
+   "`public`",
+   "`traceparent`",
+   "`tracestate`"
+  ],
+  "lines": 47
+ },
+ "certifications/mcpa/lessons/30-the-extensions-framework/outputs/extension-negotiation-guide.md": {
+  "heads": [
+   [
+    1,
+    "Guía de negociación de extensiones"
+   ],
+   [
+    2,
+    "Formato del identificador"
+   ],
+   [
+    2,
+    "Dónde declara cada lado su apoyo"
+   ],
+   [
+    2,
+    "Tabla de decisión de negociación"
+   ],
+   [
+    2,
+    "Lista de comprobación del ciclo de vida"
+   ],
+   [
+    2,
+    "Extensiones oficiales hoy"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`-32021 MissingRequiredClientCapability`",
+   "`-32021`",
+   "`-32601`",
+   "`-32602`",
+   "`-v2`",
+   "`_meta`",
+   "`_meta`",
+   "`capabilities.extensions`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`com.example/my-extension`",
+   "`data.requiredCapabilities`",
+   "`experimental-ext-`",
+   "`ext-`",
+   "`ext-apps`",
+   "`ext-auth`",
+   "`ext-auth`",
+   "`ext-auth`",
+   "`initialize`",
+   "`io.modelcontextprotocol/oauth-client-credentials`",
+   "`io.modelcontextprotocol/skills`",
+   "`io.modelcontextprotocol/tasks`",
+   "`io.modelcontextprotocol/ui`",
+   "`io.modelcontextprotocol`",
+   "`modelcontextprotocol/modelcontextprotocol`",
+   "`modelcontextprotocol`",
+   "`my-extension`",
+   "`params._meta[\"io.modelcontextprotocol/clientCapabilities\"].extensions`",
+   "`server/discover`",
+   "`server/discover`",
+   "`{vendor-prefix}/{extension-name}`",
+   "`{}`"
+  ],
+  "links": [],
+  "ids": [
+   "`-32021 MissingRequiredClientCapability`",
+   "`-32021`",
+   "`-32601`",
+   "`-32602`",
+   "`-v2`",
+   "`_meta`",
+   "`capabilities.extensions`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`com.example/my-extension`",
+   "`data.requiredCapabilities`",
+   "`experimental-ext-`",
+   "`ext-`",
+   "`ext-apps`",
+   "`ext-auth`",
+   "`initialize`",
+   "`io.modelcontextprotocol/oauth-client-credentials`",
+   "`io.modelcontextprotocol/skills`",
+   "`io.modelcontextprotocol/tasks`",
+   "`io.modelcontextprotocol/ui`",
+   "`io.modelcontextprotocol`",
+   "`modelcontextprotocol/modelcontextprotocol`",
+   "`modelcontextprotocol`",
+   "`my-extension`",
+   "`params._meta[\"io.modelcontextprotocol/clientCapabilities\"].extensions`",
+   "`server/discover`",
+   "`{vendor-prefix}/{extension-name}`",
+   "`{}`"
+  ],
+  "lines": 72
+ },
+ "certifications/mcpa/lessons/31-mcp-apps/outputs/mcp-apps-review-checklist.md": {
+  "heads": [
+   [
+    1,
+    "Lista de comprobación de revisión de MCP Apps"
+   ],
+   [
+    2,
+    "Antes de confiar en un recurso `ui://`"
+   ],
+   [
+    2,
+    "Renderizado y el puente"
+   ],
+   [
+    2,
+    "Respaldo"
+   ],
+   [
+    2,
+    "Tabla de decisión"
+   ],
+   [
+    2,
+    "Recuerda para el examen"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`\"app\"`",
+   "`\"app\"`",
+   "`\"model\"`",
+   "`'none'`",
+   "`'self'`",
+   "`[\"model\", \"app\"]`",
+   "`[\"model\", \"app\"]`",
+   "`_meta.ui.csp`",
+   "`_meta.ui.csp`",
+   "`_meta.ui.permissions`",
+   "`_meta.ui.permissions`",
+   "`_meta.ui.resourceUri`",
+   "`_meta.ui.visibility`",
+   "`_meta`",
+   "`allow`",
+   "`app`",
+   "`base-uri`",
+   "`baseUriDomains`",
+   "`baseUriDomains`",
+   "`cacheScope`",
+   "`camera`",
+   "`capabilities.extensions`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`charset`",
+   "`clipboardWrite`",
+   "`connectDomains`",
+   "`content`",
+   "`csp`",
+   "`frame-src`",
+   "`frameDomains`",
+   "`frameDomains`",
+   "`geolocation`",
+   "`initialize`",
+   "`initialize`",
+   "`io.modelcontextprotocol/clientCapabilities.extensions`",
+   "`io.modelcontextprotocol/ui`",
+   "`io.modelcontextprotocol/ui`",
+   "`microphone`",
+   "`mimeType`",
+   "`mimeType`",
+   "`model`",
+   "`permissions`",
+   "`postMessage`",
+   "`resourceDomains`",
+   "`resources/read`",
+   "`server/discover`",
+   "`text/html;profile=mcp-app`",
+   "`text/html;profile=mcp-app`",
+   "`text/html`",
+   "`tools/call`",
+   "`tools/call`",
+   "`tools/call`",
+   "`tools/call`",
+   "`tools/call`",
+   "`ttlMs`",
+   "`ui/`",
+   "`ui/initialize`",
+   "`ui/initialize`",
+   "`ui://`",
+   "`ui://`",
+   "`ui://`",
+   "`visibility`",
+   "`visibility`",
+   "`visibility`"
+  ],
+  "links": [],
+  "ids": [
+   "`\"app\"`",
+   "`\"model\"`",
+   "`'none'`",
+   "`'self'`",
+   "`[\"model\", \"app\"]`",
+   "`_meta.ui.csp`",
+   "`_meta.ui.permissions`",
+   "`_meta.ui.resourceUri`",
+   "`_meta.ui.visibility`",
+   "`_meta`",
+   "`allow`",
+   "`app`",
+   "`base-uri`",
+   "`baseUriDomains`",
+   "`cacheScope`",
+   "`camera`",
+   "`capabilities.extensions`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`charset`",
+   "`clipboardWrite`",
+   "`connectDomains`",
+   "`content`",
+   "`csp`",
+   "`frame-src`",
+   "`frameDomains`",
+   "`geolocation`",
+   "`initialize`",
+   "`io.modelcontextprotocol/clientCapabilities.extensions`",
+   "`io.modelcontextprotocol/ui`",
+   "`microphone`",
+   "`mimeType`",
+   "`model`",
+   "`permissions`",
+   "`postMessage`",
+   "`resourceDomains`",
+   "`resources/read`",
+   "`server/discover`",
+   "`text/html;profile=mcp-app`",
+   "`text/html`",
+   "`tools/call`",
+   "`ttlMs`",
+   "`ui/`",
+   "`ui/initialize`",
+   "`ui://`",
+   "`visibility`"
+  ],
+  "lines": 53
+ },
+ "certifications/mcpa/lessons/32-registry-gateways-and-sdk-tiers/outputs/registry-and-gateway-guide.md": {
+  "heads": [
+   [
+    1,
+    "Guía de registro y pasarela"
+   ],
+   [
+    2,
+    "Lista de comprobación de admisión en el registro"
+   ],
+   [
+    2,
+    "Paquetes frente a remotos"
+   ],
+   [
+    2,
+    "Un dato que vale la pena memorizar"
+   ],
+   [
+    2,
+    "Lista de comprobación de la pasarela, en orden"
+   ],
+   [
+    2,
+    "La regla de cacheScope, citable"
+   ],
+   [
+    2,
+    "Requisitos de nivel de SDK"
+   ],
+   [
+    2,
+    "Umbrales de relegación"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`\"private\"`",
+   "`\"public\"`",
+   "`$schema`",
+   "`-32020`",
+   "`.../schemas/2025-12-11/server.schema.json`",
+   "`1.x`",
+   "`2026-07-28`",
+   "`400`",
+   "`>=1.2.3`",
+   "`HeaderMismatch`",
+   "`MCP-Protocol-Version`",
+   "`Mcp-Method`",
+   "`Mcp-Name`",
+   "`^1.2.3`",
+   "`cacheScope`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`com.example/server`",
+   "`io.github.username/server`",
+   "`io.modelcontextprotocol.server.name`",
+   "`io.modelcontextprotocol/clientCapabilities`",
+   "`io.modelcontextprotocol/protocolVersion`",
+   "`mcp-name: name`",
+   "`mcpName`",
+   "`packages`",
+   "`params._meta`",
+   "`prompts/get`",
+   "`remotes`",
+   "`resources/read`",
+   "`resultType`",
+   "`server/discover`",
+   "`sse`",
+   "`streamable-http`",
+   "`tools/call`",
+   "`ttlMs`",
+   "`version`",
+   "`~1.2.3`"
+  ],
+  "links": [],
+  "ids": [
+   "`\"private\"`",
+   "`\"public\"`",
+   "`$schema`",
+   "`-32020`",
+   "`.../schemas/2025-12-11/server.schema.json`",
+   "`1.x`",
+   "`2026-07-28`",
+   "`400`",
+   "`>=1.2.3`",
+   "`HeaderMismatch`",
+   "`MCP-Protocol-Version`",
+   "`Mcp-Method`",
+   "`Mcp-Name`",
+   "`^1.2.3`",
+   "`cacheScope`",
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`com.example/server`",
+   "`io.github.username/server`",
+   "`io.modelcontextprotocol.server.name`",
+   "`io.modelcontextprotocol/clientCapabilities`",
+   "`io.modelcontextprotocol/protocolVersion`",
+   "`mcp-name: name`",
+   "`mcpName`",
+   "`packages`",
+   "`params._meta`",
+   "`prompts/get`",
+   "`remotes`",
+   "`resources/read`",
+   "`resultType`",
+   "`server/discover`",
+   "`sse`",
+   "`streamable-http`",
+   "`tools/call`",
+   "`ttlMs`",
+   "`version`",
+   "`~1.2.3`"
+  ],
+  "lines": 65
+ },
+ "certifications/mcpa/lessons/33-mcpa-capstone-readiness/outputs/mcpa-readiness-checklist.md": {
+  "heads": [
+   [
+    1,
+    "Lista de comprobación de preparación para MCPA"
+   ],
+   [
+    2,
+    "MCP Fundamentals (16 por ciento)"
+   ],
+   [
+    2,
+    "Architecture and Components (14 por ciento)"
+   ],
+   [
+    2,
+    "Interactions and Execution (26 por ciento)"
+   ],
+   [
+    2,
+    "Security and Governance (24 por ciento)"
+   ],
+   [
+    2,
+    "Use Cases and Ecosystem (20 por ciento)"
+   ],
+   [
+    2,
+    "Revisión de trampas para el examen final"
+   ]
+  ],
+  "fences": [],
+  "ticks": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`certifications/mcpa/tracks/mcpa-f.json`",
+   "`certifications/mcpa/tracks/mcpa-f.json`",
+   "`certifications/mcpa/tracks/mcpa-f.json`",
+   "`code/main.py`",
+   "`code/main.py`",
+   "`code/main.py`",
+   "`docs/en.md`",
+   "`docs/en.md`"
+  ],
+  "links": [],
+  "ids": [
+   "`certifications/mcpa/research/mcp-2026-07-28-brief.md`",
+   "`certifications/mcpa/tracks/mcpa-f.json`",
+   "`code/main.py`",
+   "`docs/en.md`"
+  ],
+  "lines": 53
+ }
+}

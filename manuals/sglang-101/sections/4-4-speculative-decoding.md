@@ -1,16 +1,16 @@
 # --speculative-algorithm
 
-> El speculative decoding gasta cómputo ocioso de GPU para comprometer varios tokens por paso, así que recorta la latencia con carga baja y puede costar rendimiento cuando la GPU ya está llena.
+> El speculative decoding gasta cómputo ocioso de GPU para comprometer varios tokens por paso, así que recorta la latencia con carga baja y puede costar rendimiento con GPU llena.
 
 Un usuario encendió EAGLE-3 para Llama-3.1-8B en una A6000 y corrió dos pruebas. Con batch 1, la salida fue de 42.0 a 92.5 tok/s, más del doble de rápido. Con concurrencia 20, la salida cayó de 217.8 a 164.4 tok/s, un cuarto más lento. Ambos números están en el issue #5274, y ambos son correctos. Un maintainer respondió que el speculative decoding está pensado para batches pequeños, no para pruebas de estrés {{issue #5274}}.
 
-Al terminar esta sección puedes explicar el draft, la verify, y la longitud de aceptación, y leer los valores por defecto que elige SGLang. También puedes encontrar el límite de peticiones que fija la especulación y decidir dónde corresponde la especulación.
+Al terminar esta sección puedes explicar el draft, la verify, y la longitud de aceptación. También puedes leer los valores por defecto que elige SGLang. También puedes encontrar el límite de peticiones que fija la especulación y decidir dónde corresponde la especulación.
 
 ## El costo: el decode es un token a la vez
 
 Cada paso de decode compromete un token por petición, y el siguiente paso necesita ese token como entrada. Con batch 1 un paso lee cada peso del modelo para computar un token. La GPU tiene cómputo de sobra y el tráfico de memoria es el límite. Un batch más grande llena ese cómputo de sobra con otras peticiones.
 
-El speculative decoding lo llena con conjeturas. **Modelo draft:** un modelo pequeño, o una cabeza pequeña entrenada sobre el modelo target, que propone los siguientes tokens barato. **Verify pass:** un forward del modelo target sobre todos los tokens propuestos a la vez. El target acepta el prefijo más largo que casa con lo que él habría producido, y agrega un token propio.
+El speculative decoding lo llena con conjeturas. **Modelo draft:** un modelo pequeño, o una cabeza pequeña entrenada sobre el modelo target, que propone los siguientes tokens barato. **Verify pass:** un forward del modelo target sobre todos los tokens propuestos a la vez. El target acepta el prefijo más largo que coincide con lo que él habría producido, y agrega un token propio.
 
 **Longitud de aceptación:** el número de tokens comprometidos por verify pass, los drafts aceptados más ese token extra. Una longitud de aceptación de 3 significa que un forward del target compromete tres tokens.
 
@@ -25,14 +25,14 @@ caption: Lee de arriba abajo. Los números siguen el valor por defecto (3, 1, 4)
 ```
 
 1. **Draft.** El modelo draft corre `--speculative-num-steps` veces. Con `--speculative-eagle-topk` por encima de 1, cada paso conserva varios candidatos por nodo y hace crecer un árbol. Un constructor de árbol conserva los mejores `--speculative-num-draft-tokens` nodos y construye una máscara de árbol.
-2. **Verify.** El target corre una vez en modo `TARGET_VERIFY` sobre cada token de draft con la máscara de árbol. Para peticiones greedy conserva el camino más largo que casa. Para peticiones muestreadas compara probabilidades con temperatura, top-k, y top-p aplicados.
+2. **Verify.** El target corre una vez en modo `TARGET_VERIFY` sobre cada token de draft con la máscara de árbol. Para peticiones greedy conserva el camino más largo que coincide. Para peticiones muestreadas compara probabilidades con temperatura, top-k, y top-p aplicados.
 3. **Draft extend.** El modelo draft lee los tokens aceptados en modo `DRAFT_EXTEND_V2`, así que su caché queda lista para el siguiente paso.
 
 Los umbrales de aceptación `--speculative-accept-threshold-single` y `--speculative-accept-threshold-acc` valen 1.0 por defecto. Con esos valores, una petición greedy produce los mismos tokens que produciría sin especulación.
 
 ## Los algoritmos y los valores por defecto
 
-`--speculative-algorithm` acepta `EAGLE`, `EAGLE3`, `NEXTN`, `STANDALONE`, `NGRAM`, `DFLASH`, `DSPARK`, y `UNO`. `NEXTN` es otro nombre de `EAGLE`. Para DeepSeek V3 y otros modelos que incluyen capas de predicción multi-token en el checkpoint, SGLang fija la ruta del modelo draft a la ruta del modelo. `NGRAM` no necesita modelo draft alguno. Busca secuencias de tokens repetidas en el texto que ya ha visto.
+`--speculative-algorithm` acepta `EAGLE`, `EAGLE3`, `NEXTN`, `STANDALONE`, `NGRAM`, `DFLASH`, `DSPARK`, y `UNO`. `NEXTN` es otro nombre de `EAGLE`. Para DeepSeek V3 y modelos con capas de predicción multi-token en el checkpoint, SGLang fija la ruta del draft a la ruta del modelo. `NGRAM` no necesita modelo draft alguno. Busca secuencias de tokens repetidas en el texto que ya ha visto.
 
 Con `NGRAM`, SGLang apaga el mixed chunked prefill {{code}}. La página de documentación en v0.5.22 también dice que `NGRAM` apaga el overlap scheduler y corre solo en CUDA. El código de v0.5.22 acepta CUDA, CPU, y XPU, y apaga el overlap solo en CPU {{code}}. Lee `disable_overlap_schedule` desde `GET /server_info` para ver qué corre tu servidor. Cuando compares `NGRAM` sin especulación, corre ambos con el mismo ajuste de overlap.
 
@@ -45,22 +45,22 @@ Cuando dejas la forma sin fijar, SGLang elige `(num_steps, topk, num_draft_token
 
 Con topk 1, el código fuerza el conteo de tokens de draft al conteo de pasos más uno.
 
-## The limit nobody asked for
+## El límite que nadie pidió
 
 Los handlers de EAGLE, NGRAM, DFLASH, y DSPARK en v0.5.22 hacen cada uno lo mismo cuando no fijaste `--max-running-requests`. Fija el valor en 48 y registra una advertencia: `Max running requests is reset to 48 for speculative decoding` {{code}}. La especulación necesita memoria para los tokens de draft y funciona mejor con batch pequeño, así que el tope protege al servidor. También topa tu benchmark.
 
 Una prueba de rendimiento con especulación encendida y sin límite explícito mide un servidor que admite 48 peticiones. Si tu tráfico corre 200 peticiones concurrentes, las otras 152 esperan en la cola, y el tiempo hasta el primer token crece. La advertencia se imprime una vez al arrancar, y se desliza antes de la primera petición.
 
-## What to measure
+## Qué medir
 
 El scheduler registra `accept len` y `accept rate` en cada línea de log de decode, y `/metrics` exporta `sglang:spec_accept_length` y `sglang:spec_accept_rate`. Mídelos en tus propios prompts, porque la aceptación depende del texto y del draft. Un reporte de campo de David Noel Ng {{field David Noel Ng 2026-08}} en dos GH200 midió 3.5 a 5.05 tokens en DeepSeek-V4-Flash después de arreglar un loader.
 
-Run a sample of your own traffic with and without speculation. Keep your real output lengths, and pass `--disable-ignore-eos` to the benchmark client. With no traffic sample, `--dataset-name speed-bench` reads a local copy of the SPEED-Bench prompts at v0.5.22 {{code}}. Compare these numbers:
+Corre una muestra de tu propio tráfico con y sin especulación. Conserva tus longitudes de salida reales, y pasa `--disable-ignore-eos` al client de benchmark. Sin muestra de tráfico, `--dataset-name speed-bench` lee una copia local de los prompts de SPEED-Bench en v0.5.22 {{code}}. Compara estos números:
 
-1. The acceptance length, from `sglang:spec_accept_length`.
-2. The median TPOT and the output throughput.
-3. The P99 ITL and the P99 TTFT, because a gain in the median can hide a loss in the tail.
-4. The acceptance length of your longest answers alone. Each `/generate` response gives it as `spec_accept_length` in `meta_info`.
+1. La longitud de aceptación, de `sglang:spec_accept_length`.
+2. El TPOT mediano y el rendimiento de salida.
+3. El P99 ITL y el P99 TTFT, porque una ganancia en la mediana puede esconder una pérdida en la cola.
+4. La longitud de aceptación de tus respuestas más largas por separado. Cada respuesta `/generate` la da como `spec_accept_length` en `meta_info`.
 
 Luego barre la concurrencia con especulación encendida y apagada, y encuentra dónde se cruzan las dos líneas. Ant Group {{field Ant Group 2025-09}} midió esto en DeepSeek-R1 en H20. Los drafts más largos ganaron 21% con batch 1 y perdieron cerca de 18% con batch 32.
 
@@ -72,7 +72,7 @@ claim: La especulación duplicó la velocidad de una sola petición y recortó e
 caption: Salida tok/s para Llama-3.1-8B con y sin EAGLE-3 en una A6000, como se reportó en el issue 5274 el 2025-04-11. Las barras usan una sola escala.
 ```
 
-## What we measured on a GB10
+## Lo que medimos en un GB10
 
 Corrimos EAGLE-3 en `Qwen/Qwen3-30B-A3B-Instruct-2507` en un solo NVIDIA GB10. El draft era `lmsys/SGLang-EAGLE3-Qwen3-30B-A3B-Instruct-2507-SpecForge-Nex`, con la forma (3, 1, 4) que el cookbook de SGLang usa para este par.
 
@@ -89,9 +89,9 @@ note: Tres líneas del log de arranque. Los timestamps están recortados.
 … Max running requests is reset to 48 for speculative decoding. You can override this by explicitly setting --max-running-requests.
 ```
 
-The variable only removes the check. It does not teach the draft to read long prompts, which is the failure in issue #6783 below. Our prompts had 512 tokens, so this run says nothing about long contexts.
+La variable solo elimina la comprobación. No le enseña al draft a leer prompts largos, que es la falla del issue #6783 de abajo. Nuestros prompts tenían 512 tokens, así que esta ejecución no dice nada sobre contextos largos.
 
-We expected the same refusal on a 24 GB L4. We started `Qwen/Qwen3-8B` with the draft `Tengyunw/qwen3_8b_eagle3` and no variable, and the server started. That draft declares 40,960 positions, the same as its target, so the check had nothing to refuse. The variable belongs to one draft config, not to EAGLE-3. Compare `max_position_embeddings` in both configs before you set it.
+Esperábamos la misma negativa en una L4 de 24 GB. Iniciamos `Qwen/Qwen3-8B` con el draft `Tengyunw/qwen3_8b_eagle3` y sin variable, y el servidor arrancó. Ese draft declara 40,960 posiciones, las mismas que su target, así que la comprobación no tenía nada que rechazar. La variable pertenece a una config de draft, no a EAGLE-3. Compara `max_position_embeddings` en ambas configs antes de fijarla.
 
 ```listing
 title: un arranque de EAGLE-3 en una L4 de 24 GB
@@ -109,7 +109,7 @@ El mismo arranque muestra el precio de un draft en una tarjeta pequeña. El targ
 
 **Medimos** tres seeds en cada concurrencia de 1 a 64, con el servidor BF16 como base:
 
-| Concurrency | Baseline median TPOT | EAGLE-3 median TPOT | Baseline output tok/s | EAGLE-3 output tok/s |
+| Concurrencia | TPOT mediano base | TPOT mediano EAGLE-3 | Salida tok/s base | Salida tok/s EAGLE-3 |
 |---|---|---|---|---|
 | 1 | 32.52 ms | 20.30 ms | 29.14 | 40.93 |
 | 8 | 102.21 ms | 59.44 ms | 74.11 | 97.06 |
@@ -130,7 +130,7 @@ Este resultado va en contra del reporte de la A6000 de arriba, y el modelo lo ex
 
 El tope es el límite. Con concurrencia 64, el rendimiento seguía siendo más alto que la base, 276.32 contra 235.38 tok/s. El tiempo mediano hasta el primer token fue 7,772 ms contra 557 ms. El servidor admite 48 peticiones, y las otras 16 esperaron en la cola.
 
-## What we measured on a 24 GB L4
+## Lo que medimos en una L4 de 24 GB
 
 Corrimos el mismo barrido con el `Qwen/Qwen3-8B` denso y el draft `Tengyunw/qwen3_8b_eagle3` en una L4. El servidor por defecto corrió el 2026-10-16 y el servidor EAGLE-3 el 2026-10-17, ambos con un reloj mediano de 1,080 MHz o más. Esta vez fijamos la variable, como hace el barrido para cada servidor EAGLE-3.
 
@@ -146,7 +146,7 @@ note: Líneas de arranque del log del servidor del barrido. Los timestamps está
 
 **Medimos** un pool de 9,951 tokens contra 24,094 sin el draft. Ese pool contiene unas 15 de nuestras peticiones de 640 tokens, menos que el tope de 48.
 
-| Concurrency | Default median TPOT | EAGLE-3 median TPOT | Default output tok/s | EAGLE-3 output tok/s |
+| Concurrencia | TPOT mediano por defecto | TPOT mediano EAGLE-3 | Salida tok/s por defecto | Salida tok/s EAGLE-3 |
 |---|---|---|---|---|
 | 1 | 60.16 ms | 25.61 ms | 13.42 | 31.81 |
 | 8 | 66.01 ms | 35.58 ms | 112.62 | 181.55 |
@@ -165,22 +165,22 @@ caption: El violeta es el TPOT por defecto dividido entre el TPOT de EAGLE-3. El
 
 El pool explica la diferencia. Con 15 peticiones en el pool, el resto esperó una ranura. Con concurrencia 32, el tiempo mediano hasta el primer token fue 8,040 ms con EAGLE-3 y 2,970 ms sin él. En una tarjeta donde el pool KV es el límite, el draft gasta la memoria que el batch necesita.
 
-## Know the limits of our results
+## Conoce los límites de nuestros resultados
 
-Both sweeps used the `random` dataset of the benchmark client, with 512 tokens in, 128 tokens out, and `ignore_eos` on. At v0.5.22 that dataset takes the first turn of ShareGPT conversations, then cuts or repeats it to 512 tokens {{code}}. It is real text, but it is not your traffic.
+Los dos barridos usaron el conjunto `random` del client de benchmark, con 512 tokens de entrada, 128 de salida, e `ignore_eos` encendido. En v0.5.22 ese conjunto toma el primer turno de conversaciones de ShareGPT, luego lo corta o lo repite hasta 512 tokens {{code}}. Es texto real, pero no es tu tráfico.
 
-Other teams found that tests like ours can overstate the gain. We did not measure these effects ourselves:
+Otros equipos encontraron que pruebas como la nuestra pueden exagerar la ganancia. Nosotros no medimos esos efectos:
 
-- A 2026 benchmark study by NVIDIA researchers, SPEED-Bench, found that synthetic prompts overstated speculative throughput by 23 percent on average. It also found that the best draft length fell to 1 as the batch grew.
-- The same study found that random token ids left 20 to 30 percent of the experts idle in some layers of an MoE target.
-- A 2026 study of EAGLE-3 and other drafts, Test-Time Speculation, found that the acceptance length falls as the answer grows. On MATH answers that ran toward 20,000 tokens, it fell from about 3.7 to about 1.5.
-- A 2025 study of serving benchmarks compared speculation with the baseline. The median TPOT was 1.3 times lower, and the P99 TPOT was 1.16 times higher. TTFT also rose, because the draft runs its own prefill.
+- Un estudio de benchmark de 2026 de investigadores de NVIDIA, SPEED-Bench, encontró que los prompts sintéticos exageraban el rendimiento especulativo. La exageración promedio fue de un 23 por ciento. También encontró que la mejor longitud de draft caía a 1 a medida que crecía el batch.
+- El estudio encontró que los ids de token aleatorios dejaron del 20 al 30 por ciento de expertos inactivos en capas de un target MoE.
+- Un estudio de 2026 sobre EAGLE-3 y otros drafts, Test-Time Speculation, encontró que la longitud de aceptación cae a medida que crece la respuesta. En respuestas de MATH que rozaban los 20,000 tokens, cayó de unos 3.7 a unos 1.5.
+- Un estudio de 2025 sobre benchmarks de serving comparó la especulación con la base. El TPOT mediano fue 1.3 veces más bajo, y el P99 TPOT fue 1.16 veces más alto. El TTFT también subió, porque el draft corre su propio prefill.
 
-So our gains hold for 128 generated tokens with the end token ignored, on our test prompts. They do not predict the gain on long chat answers or on reasoning traces. Our reading of the GB10 result also depends on how real tokens choose their experts, and we did not measure the routing.
+Así que nuestras ganancias se sostienen para 128 tokens generados con el token final ignorado, en nuestros prompts de prueba. No predicen la ganancia en respuestas largas de chat ni en trazas de razonamiento. Nuestra lectura del resultado del GB10 también depende de cómo los tokens reales eligen sus expertos, y no medimos el ruteo.
 
-## Real prompts on the L4
+## Prompts reales en la L4
 
-El 2026-10-23 corrimos el mismo barrido de la L4 en cuatro datasets: el conjunto random, ShareGPT, preguntas de GSM8K, y prompts de código. El reloj se fijó en 900 MHz, la caché se limpió antes de cada run, y cada punto tuvo dos seeds.
+El 2026-10-23 corrimos el mismo barrido de la L4 en cuatro datasets: el conjunto random, ShareGPT, preguntas de GSM8K, y prompts de código. El reloj se fijó en 900 MHz, la caché se limpió antes de cada ejecución, y cada punto tuvo dos seeds.
 
 ```listing
 title: especulación en cuatro datasets, Qwen3-8B en SGLang 0.5.22, nuestra L4 a 900 MHz
@@ -202,7 +202,7 @@ code       365 to 366 / 566 to 581 / 377 to 386
 …
 ```
 
-EAGLE-3 recortó el tiempo por token a casi la mitad con 8 usuarios en cada dataset, con una longitud de aceptación de 2.35 a 2.78. Con 32 usuarios dio 1.6 veces la salida en GSM8K y código. En el conjunto random y ShareGPT no dio más salida. Ahí su primer token llegó 2 a 3 veces más tarde, porque el draft tomó espacio del pool que la cola necesitaba.
+EAGLE-3 recortó el tiempo por token a casi la mitad con 8 usuarios en cada dataset. Su longitud de aceptación fue de 2.35 a 2.78. Con 32 usuarios dio 1.6 veces la salida en GSM8K y código. En el conjunto random y ShareGPT no dio más salida. Ahí su primer token llegó 2 a 3 veces más tarde, porque el draft tomó espacio del pool que la cola necesitaba.
 
 NGRAM ayudó solo en GSM8K y código, por unos 1.1 a 1.2 veces con 8 usuarios. En los otros dos conjuntos fue más lento, y su P99 ITL subió a 244 a 779 ms. Así que el dataset cambió el resultado más de lo que sugiere el conjunto random. Prueba con tu propio tráfico.
 
@@ -224,7 +224,7 @@ segment of the output   SGLang                 vLLM
 2,048 to 4,096          2.33 and 2.48 (2)      2.35 and 2.60 (2)
 ```
 
-Hasta 4,096 tokens, la longitud de aceptación no cayó de forma sostenida. Se mantuvo en cerca de 2.1 a 2.8 tokens por verify step en ambos motores. Solo 2 de los 8 prompts correron más allá de 2,048 tokens antes del token final, así que el último segmento descansa en dos respuestas. El reloj cambia la velocidad y no la aceptación. Nuestro límite de 4,096 tokens vino de la memoria que pudimos usar en esa GPU. Así que nuestra prueba no alcanzó el rango del estudio.
+Hasta 4,096 tokens, la longitud de aceptación no cayó de forma sostenida. Se mantuvo en cerca de 2.1 a 2.8 tokens por verify step en ambos motores. Solo 2 de los 8 prompts pasaron de 2,048 tokens antes del token final, así que el último segmento descansa en dos respuestas. El reloj cambia la velocidad y no la aceptación. Nuestro límite de 4,096 tokens vino de la memoria que pudimos usar en esa GPU. Así que nuestra prueba no alcanzó el rango del estudio.
 
 Una segunda prueba usó `Qwen/Qwen3-8B` en BF16 con 8 usuarios, con respuestas de hasta 2,048 tokens y sin ignore-eos. La respuesta mediana fue de 1,800 a 2,000 tokens.
 
@@ -243,7 +243,7 @@ vLLM EAGLE3     ShareGPT   2.35                     0.67 / 0.42 / 0.26
 
 En respuestas cortas en la misma sesión, SGLang dio 2.69 a 2.78 en GSM8K y 2.33 a 2.43 en ShareGPT. Sus respuestas largas se mantuvieron dentro de 0.01 de esos rangos. No tenemos aceptación de respuestas cortas para vLLM en esta sesión, así que sus filas muestran solo el nivel en respuestas largas.
 
-## Our position
+## Nuestra posición
 
 Trata el speculative decoding como una herramienta de latencia para concurrencia baja y media. Enciéndelo para tráfico interactivo con unos pocos usuarios por réplica. Déjalo apagado para trabajos por lote y alta concurrencia en una tarjeta donde el pool KV es el límite, como en nuestra L4. En el GB10, donde el pool tenía espacio, la especulación aun dio 1.17 veces el rendimiento con 64 usuarios.
 
@@ -251,9 +251,9 @@ Mide el punto de cruce en tu modelo antes de aceptar esa regla. En el modelo mix
 
 Fija siempre `--max-running-requests` tú mismo cuando la especulación está encendida. Elígelo desde la concurrencia donde tu barrido muestra que la especulación aun gana.
 
-Usa primero las capas de draft que vienen con tu modelo. Un modelo con capas de predicción multi-token no necesita ninguna descarga extra. Para EAGLE-3, comprueba que el modelo draft soporte la longitud de tu prompt, y entrena un draft con tu propio tráfico cuando la aceptación sea baja. Google Cloud {{team Google Cloud 2025-11}} y Modal con Decagon {{team Modal 2025-11}} entrenaron ambos sus propios drafts. Modal reportó una aceptación un 38% más larga que los drafts de código abierto. Ambos son reportes de proveedores.
+Usa primero las capas de draft que vienen con tu modelo. Un modelo con capas de predicción multi-token no necesita ninguna descarga extra. Para EAGLE-3, comprueba que el draft soporte la longitud de tu prompt, y entrena uno con tu tráfico cuando la aceptación sea baja. Google Cloud {{team Google Cloud 2025-11}} y Modal con Decagon {{team Modal 2025-11}} entrenaron ambos sus propios drafts. Modal reportó una aceptación un 38% más larga que los drafts de código abierto. Ambos son reportes de proveedores.
 
-## Incidents
+## Incidentes
 
 **La especulación volvió más lenta una prueba de estrés.** Issue #5274 (2025-04-11): EAGLE-3 en una A6000 bajó el rendimiento con concurrencia 20 de 217.8 a 164.4 tok/s. Subió la velocidad con batch 1 de 42.0 a 92.5 tok/s. La solución fue correr especulación solo con batch pequeño.
 
@@ -265,7 +265,7 @@ Usa primero las capas de draft que vienen con tu modelo. Un modelo con capas de 
 - Enciende el speculative decoding para tráfico interactivo de baja concurrencia, y mide dónde deja de ganar.
 - Fija --max-running-requests explícitamente cada vez que fijes --speculative-algorithm.
 - Lee accept len en el log de decode en tus propios prompts antes de confiar en una aceleración.
-- Prueba la especulación con longitudes de salida reales y --disable-ignore-eos, y compara P99 ITL y P99 TTFT, no solo la mediana.
+- Prueba la especulación con longitudes reales y --disable-ignore-eos, y compara P99 ITL y P99 TTFT, no solo la mediana.
 - Comprueba la longitud de contexto del modelo draft contra tus prompts más largos.
 - Trata SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1 como una comprobación eliminada, y prueba los prompts largos tú mismo.
 ```

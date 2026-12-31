@@ -1,0 +1,78 @@
+{
+  "lesson": "26-compliance-frameworks",
+  "title": "Cumplimiento — SOC 2, HIPAA, GDPR, PCI-DSS, EU AI Act, ISO 42001",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuándo comienza la aplicación de la Ley de IA de la UE para los sistemas de alto riesgo?",
+      "options": [
+        "Ya se aplica plenamente desde 2024",
+        "2 de agosto de 2026",
+        "2 de febrero de 2025",
+        "1 de enero de 2030"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué límite de multas de dos niveles define la Ley de IA de la UE?",
+      "options": [
+        "Hasta 100 000 € por cualquier infracción",
+        "Hasta 15 millones de € o el 3 % de la facturación anual global por incumplir las obligaciones de los sistemas de alto riesgo (art. 99(4)); hasta 35 millones de € o el 7 % por prácticas de IA prohibidas (art. 99(3))",
+        "Hasta 1 millón de € fijos por cualquier infracción",
+        "No hay sanciones económicas, solo órdenes de retirada"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la limpieza de datos personales identificables en postprocesamiento no es una postura defendible frente al GDPR?",
+      "options": [
+        "El modelo ya vio los datos, así que el redactado en la capa de inferencia en tiempo real (antes de la llamada al LLM) es el estándar defendible en 2026",
+        "El GDPR prohíbe por completo el redactado",
+        "Es demasiado lento a escala",
+        "El postprocesamiento es idéntico al tiempo real"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la diferencia práctica entre SOC 2 Tipo I y Tipo II?",
+      "options": [
+        "El Tipo I requiere un BAA de HIPAA",
+        "El Tipo I es más riguroso que el Tipo II",
+        "El Tipo I atestigua que los controles están diseñados y documentados; el Tipo II atestigua que los controles funcionan de manera efectiva durante 6-12 meses",
+        "El Tipo II es solo para startups"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué busca lograr el mapeo de controles entre frameworks?",
+      "options": [
+        "Eliminar auditorías",
+        "Reemplazar todos los frameworks por ISO 42001",
+        "Una única política de controles que satisface los requisitos de múltiples frameworks (por ejemplo, el registro de accesos se mapea a ISO 27001 A.5.15-5.18, GDPR Art. 32, HIPAA §164.312(a))",
+        "Más controles distintos por framework"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué recomienda la lección para cargas de trabajo de HIPAA + LLM?",
+      "options": [
+        "Usar solo modelos on-prem, nunca administrados",
+        "Enviar PHI a cualquier proveedor; el BAA es opcional",
+        "HIPAA no se aplica a los LLM",
+        "Nunca envíes PHI a un servicio de IA externo sin un BAA firmado; los tres hyperscalers y los principales proveedores de API de LLM ofrecen BAAs"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

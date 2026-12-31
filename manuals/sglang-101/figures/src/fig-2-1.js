@@ -5,12 +5,12 @@ const { figure } = require('../../../_shared/figkit.js');
 module.exports = figure('fig-2-1', {
   height: 420,
   title: 'Los tres procesos de un servidor SGLang',
-  desc: 'Un cliente envía POST /generate al proceso principal, pid 5782, que sostiene el servidor HTTP y el TokenizerManager. Un TokenizedGenerateReqInput va por ZMQ a scheduler_0, pid 5909, que corre el modelo MLX. Un BatchTokenIDOutput va al detokenizer, que manda un BatchStrOutput de vuelta al proceso principal, y el proceso principal responde al cliente.',
+  desc: 'Un cliente envía POST /generate al proceso principal, pid 5782, que sostiene el servidor HTTP y el TokenizerManager. Un TokenizedGenerateReqInput va por ZMQ a scheduler_0, pid 5909, que corre el modelo MLX. Un BatchTokenIDOutput va al detokenizador, que manda un BatchStrOutput de vuelta al proceso principal, y el proceso principal responde al cliente.',
 }, f => {
   const client = f.box({ x: 20, y: 16, w: 170, h: 40, hue: 'olive', title: 'client', sub: ['curl o el benchmark'] });
   const main = f.box({ x: 20, y: 90, w: 170, h: 80, hue: 'blue', title: 'main · pid 5782', sub: ['HTTP server', 'TokenizerManager'] });
-  const sched = f.box({ x: 235, y: 90, w: 190, h: 80, hue: 'blue', title: 'scheduler_0 · pid 5909', titleSize: 12, sub: ['cola y batches', 'KV pool y árbol radix'] });
-  const detok = f.box({ x: 470, y: 90, w: 150, h: 80, hue: 'blue', title: 'detokenizer', sub: ['token ids a texto'] });
+  const sched = f.box({ x: 235, y: 90, w: 190, h: 80, hue: 'blue', title: 'scheduler_0 · pid 5909', titleSize: 12, sub: ['cola y lotes', 'KV pool y árbol radix'] });
+  const detok = f.box({ x: 470, y: 90, w: 150, h: 80, hue: 'blue', title: 'detokenizador', sub: ['ids de token a texto'] });
   const model = f.box({ x: 235, y: 214, w: 190, h: 48, hue: 'violet', title: 'modelo MLX', sub: ['Qwen3-0.6B-4bit'] });
 
   f.arrow([70, client.y + client.h], [70, main.y - 1], { style: 'call' });

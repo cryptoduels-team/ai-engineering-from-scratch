@@ -1,20 +1,20 @@
-# Manual authoring contract
+# Contrato de redacción de manuales
 
-A manual explains one subject at one exact version, from its purpose to each request and response. A lesson teaches a concept and moves on. A manual stays with one system until a reader can predict what it will do in a case the manual never showed.
+Un manual explica un tema en una versión exacta, desde su propósito hasta cada petición y cada respuesta. Una lección enseña un concepto y sigue adelante. Un manual se queda con un sistema hasta que quien lee puede predecir qué hará ante un caso que el manual nunca mostró.
 
-A 101 manual runs 60 to 100 pages: 6 to 8 parts, about 25 sections, 30 to 40 figures. Every record it shows came from a run. Every claim it makes traces to a ranked source. A claim that cannot be traced is cut.
+Un manual 101 ocupa de 60 a 100 páginas: 6 a 8 partes, unas 25 secciones, 30 a 40 figuras. Cada registro que muestra salió de una ejecución. Cada afirmación que hace se rastrea hasta una fuente jerarquizada. Una afirmación que no puede rastrearse se elimina.
 
-The tooling enforces most of this contract. `node scripts/audit_manuals.js` must report `TOTAL 0` before a manual merges.
+Las herramientas imponen la mayor parte de este contrato. `node scripts/audit_manuals.js` debe informar `TOTAL 0` antes de fusionar un manual.
 
-## What a manual is
+## Qué es un manual
 
-- **One subject, one version, one date.** The title page pins the version, the source commit, the release date, and the date the facts were last verified.
-- **Built from real runs.** A capture kit drives the subject offline and writes what it sees. Listings and figures are cut from those files, never typed from memory.
-- **Traced to ranked sources.** The manual lists its sources in authority order. Each section ends with the files it was written from.
-- **A companion to the lessons.** A manual links to phase lessons for depth. It never copies them.
-- **Original.** Never name or cite another guide, course, or book as a source. Cite specifications, source code, papers, and the subject's own documentation.
+- **Un tema, una versión, una fecha.** La portada fija la versión, el commit de la fuente, la fecha de publicación y la fecha en que los hechos se verificaron por última vez.
+- **Construido a partir de ejecuciones reales.** Un kit de captura maneja el tema sin conexión y escribe lo que observa. Los listados y las figuras se cortan de esos archivos, nunca se escriben de memoria.
+- **Rastreado hasta fuentes jerarquizadas.** El manual enumera sus fuentes en orden de autoridad. Cada sección termina con los archivos con los que se escribió.
+- **Complemento de las lecciones.** Un manual enlaza a lecciones de fase para profundizar. Nunca las copia.
+- **Original.** Nunca nombres ni cites otra guía, curso o libro como fuente. Cita especificaciones, código fuente, papers y la documentación del propio tema.
 
-## Files
+## Archivos
 
 ```text
 manuals/<id>/
@@ -30,78 +30,78 @@ manuals/<id>/
   research/sources/           vendored primary sources that the research checks against, with their license
 ```
 
-The `<id>` is lowercase and hyphenated, such as `a2a-101`. It matches the directory name.
+El `<id>` es minúsculo y separado por guiones, como `a2a-101`. Coincide con el nombre del directorio.
 
 ## manual.json
 
-| Field | Meaning |
+| Campo | Significado |
 |---|---|
-| `id`, `title`, `subtitle`, `summary` | identity and the one-paragraph pitch |
-| `audience` | who the reader is and what they already know |
-| `edition` | `YYYY.MM` of this edition |
-| `status` | `draft` builds the page and does not list it. `ready` lists the page and adds the PDF to each release |
-| `pin` | `subject`, `version`, `source` URL, `commit`, release `date`, `verified` date |
-| `outcomes` | at least three things the reader can do after the manual |
-| `palette` | the colour table: each `hue` and the one `meaning` it has in this manual |
-| `sources` | the ranked source list: `name`, `path`, `usedFor` |
-| `quoteSources` | map from a source key such as `spec` to a vendored file; `null` declares a key with no vendored file. Every source marker must use a declared key |
-| `capture` | `run` and `check` argv arrays, run from the manual directory, and an optional `timeoutSeconds` for the check (default 300) |
-| `front` | the front matter file |
-| `plate` | the cover figure: `figure`, `title`, `caption` |
-| `parts` | ordered parts: `number`, `title`, `thesis`, `summary`, `accent`, `sections` |
-| `reference` | the reference part: `title`, `thesis`, `accent`, `sections` |
-| `related` | repository paths of lessons that go deeper |
+| `id`, `title`, `subtitle`, `summary` | identidad y la presentación de un párrafo |
+| `audience` | quién es quien lee y qué sabe ya |
+| `edition` | `YYYY.MM` de esta edición |
+| `status` | `draft` compila la página y no la lista. `ready` lista la página y añade el PDF a cada release |
+| `pin` | `subject`, `version`, URL de `source`, `commit`, `date` de publicación, fecha `verified` |
+| `outcomes` | al menos tres cosas que quien lee puede hacer después del manual |
+| `palette` | la tabla de colores: cada `hue` y el único `meaning` que tiene en este manual |
+| `sources` | la lista de fuentes jerarquizada: `name`, `path`, `usedFor` |
+| `quoteSources` | mapa de una clave de fuente como `spec` a un archivo incluido; `null` declara una clave sin archivo incluido. Cada marcador de fuente debe usar una clave declarada |
+| `capture` | arreglos argv de `run` y `check`, ejecutados desde el directorio del manual, y un `timeoutSeconds` opcional para la comprobación (300 por defecto) |
+| `front` | el archivo de apertura |
+| `plate` | la figura de portada: `figure`, `title`, `caption` |
+| `parts` | partes ordenadas: `number`, `title`, `thesis`, `summary`, `accent`, `sections` |
+| `reference` | la parte de referencia: `title`, `thesis`, `accent`, `sections` |
+| `related` | rutas del repositorio de lecciones que profundizan |
 
-[manual.schema.json](manual.schema.json) is the machine-readable form, and the build validates every manifest against it. Section ids are `<part>.<n>` in order, such as `3.2`, and reference ids are `R.<n>`.
+[manual.schema.json](manual.schema.json) es la forma legible por máquina, y la compilación valida cada manifiesto contra ella. Los ids de sección son `<part>.<n>` en orden, como `3.2`, y los ids de referencia son `R.<n>`.
 
-## The shape of a manual
+## La forma de un manual
 
-**Front matter.** One document, `front.md`, titled "How to read this manual". It covers, in order: who the manual is for and what they can do after it, how it was made (the ranked sources table), the capture kit, the conventions, a first run the reader can do offline, how the parts are ordered (a `parts` block), colour in figures (a `palette` block), and figure 0.1, which teaches the arrow and colour grammar this manual uses. A user-first manual can open with a quickstart instead, and move how it was made, the capture kit, and the conventions to a reference section titled "How this manual was made" that the front matter links to. SGLang 101 uses this form.
+**Apertura.** Un documento, `front.md`, titulado "Cómo leer este manual". Trata, en orden: para quién es el manual y qué puede hacer quien lo lee después, cómo se hizo (la tabla de fuentes jerarquizadas), el kit de captura, las convenciones, una primera ejecución que se puede hacer sin conexión, cómo se ordenan las partes (un bloque `parts`), el color en las figuras (un bloque `palette`), y la figura 0.1, que enseña la gramática de flechas y colores que usa este manual. Un manual centrado en el usuario puede empezar con un inicio rápido y mover cómo se hizo, el kit de captura y las convenciones a una sección de referencia titulada "Cómo se hizo este manual" a la que enlaza la apertura. SGLang 101 usa esta forma.
 
-**Part 1, the subject on one page.** Two sections, read once and completely:
+**Parte 1, el tema en una página.** Dos secciones, para leer una vez y por completo:
 
-1. what the subject standardizes, and what it leaves to each implementation;
-2. one complete exchange from a capture, from the first request to the last response.
+1. qué estandariza el tema y qué deja a cada implementación;
+2. un intercambio completo de una captura, desde la primera petición hasta la última respuesta.
 
-**Middle parts.** One part for each layer of the subject, such as its discovery document, its data model, its operations, its bindings, and its security and extension rules. Each section title names one thing that the reader can find in the specification: an object, an operation, a binding, a header, an error, or an extension. Do not write a section about a general idea, such as state machines or threats. Put the idea in the section about the object or the operation that has it.
+**Partes centrales.** Una parte por cada capa del tema, como su documento de descubrimiento, su modelo de datos, sus operaciones, sus bindings y sus reglas de seguridad y extensión. Cada título de sección nombra una cosa que quien lee puede encontrar en la especificación: un objeto, una operación, un binding, una cabecera, un error o una extensión. No escribas una sección sobre una idea general, como máquinas de estados o amenazas. Pon la idea en la sección sobre el objeto o la operación que la tiene.
 
-**Last part, implementation.** Build a client and a server with the subject. Then show how to test both with the official conformance tools, and how to move from the previous version.
+**Última parte, implementación.** Construye un cliente y un servidor con el tema. Luego muestra cómo probar ambos con las herramientas oficiales de conformidad, y cómo migrar desde la versión anterior.
 
-**Reference.** API or method tables, objects and fields, states, errors, a glossary, the sources, and the index of figures (a `figure-index` block).
+**Referencia.** Tablas de API o de métodos, objetos y campos, estados, errores, un glosario, las fuentes y el índice de figuras (un bloque `figure-index`).
 
-## The shape of a section
+## La forma de una sección
 
-1. `# Title`. Name the part of the subject that the section explains, with the name that the specification uses, such as "CancelTask and terminal states".
-2. `> Thesis`. One sentence of at most 30 words: the claim the section proves.
-3. An opening paragraph that starts from a concrete situation, then says "When you finish this section, you can ...". The outcome sentence must be in the first two paragraphs.
-4. The body: `##` subsections, definition paragraphs that start with `**Term:**`, figures, listings, and tables.
-5. Exactly one `takeaways` block. It says what to do with the section, as actions.
-6. A final `Sources: ...` paragraph that names every file the section was written from. The audit reads it. The reader view does not render it.
+1. `# Título`. Nombra la parte del tema que explica la sección, con el nombre que usa la especificación, como "CancelTask and terminal states".
+2. `> Tesis`. Una sola oración de como máximo 30 palabras: la afirmación que demuestra la sección.
+3. Un párrafo de apertura que parte de una situación concreta y luego dice "Al terminar esta sección puedes ...". La oración de resultado debe estar en los dos primeros párrafos.
+4. El cuerpo: subsecciones `##`, párrafos de definición que empiezan con `**Término:**`, figuras, listados y tablas.
+5. Exactamente un bloque `takeaways`. Dice qué hacer con la sección, como acciones.
+6. Un párrafo final `Sources: ...` que nombra cada archivo con el que se escribió la sección. La auditoría lo lee. La vista de lectura no lo muestra.
 
-Reference sections and the front matter need a thesis and a sources line, but no outcome sentence or takeaways.
+Las secciones de referencia y la apertura necesitan una tesis y una línea de fuentes, pero no oración de resultado ni takeaways.
 
-## The markdown subset
+## El subconjunto de Markdown
 
-The renderer accepts a small subset so that every edition renders the same way.
+El renderizador acepta un subconjunto pequeño para que todas las ediciones se vean igual.
 
-| Construct | Syntax |
+| Construcción | Sintaxis |
 |---|---|
-| title | `# Title`, first line only |
-| thesis | `> one sentence`, directly under the title |
-| headings | `##` and `###`, with an optional `{#anchor}` |
-| paragraphs, lists | plain paragraphs, `-` or `1.` lists, one level only |
-| tables | pipe tables with a header row |
-| emphasis | `**bold**`, `*italic*`, inline code |
-| citation | `{{spec §4.1}}` stays in the source for verification and renders nothing |
-| cross-reference | `[the effect](#s-5-3)` or `[figure](#fig-5-3)`; print adds the page number |
-| repository link | `[the lesson](phases/13-tools-and-protocols/19-a2a-protocol)` |
-| code | fenced blocks with a language tag |
+| título | `# Título`, solo en la primera línea |
+| tesis | `> una oración`, directamente bajo el título |
+| encabezados | `##` y `###`, con un `{#ancla}` opcional |
+| párrafos, listas | párrafos simples, listas con `-` o `1.`, un solo nivel |
+| tablas | tablas de barras con una fila de cabecera |
+| énfasis | `**negrita**`, `*cursiva*`, código en línea |
+| cita | `{{spec §4.1}}` queda en la fuente para la verificación y no se muestra |
+| referencia cruzada | `[el efecto](#s-5-3)` o `[figura](#fig-5-3)`; la impresión añade el número de página |
+| enlace al repositorio | `[la lección](phases/13-tools-and-protocols/19-a2a-protocol)` |
+| código | bloques cercados con etiqueta de lenguaje |
 
-Raw HTML, horizontal rules, nested lists, headings below `###`, and quote blocks other than the thesis fail the build. Section anchors are `s-<id>` with dots as hyphens, such as `s-1-4` and `s-r-2`.
+El HTML en bruto, las líneas horizontales, las listas anidadas, los encabezados por debajo de `###` y las citas que no son la tesis hacen fallar la compilación. Las anclas de sección son `s-<id>` con los puntos como guiones, como `s-1-4` y `s-r-2`.
 
-## Fenced blocks
+## Bloques cercados
 
-A figure:
+Una figura:
 
 ````text
 ```figure
@@ -113,7 +113,7 @@ caption: Read left to right. Dashed borders are interrupted states. From capture
 ```
 ````
 
-A listing, cut from a capture file. Lines must appear in the source verbatim. Mark a cut with `…` on its own line or inside a line, and say what was cut in the note:
+Un listado, cortado de un archivo de captura. Las líneas deben aparecer en la fuente literalmente. Marca un corte con `…` en su propia línea o dentro de una línea, y di qué se cortó en la nota:
 
 ````text
 ```listing
@@ -129,7 +129,7 @@ note: The history array is cut after the first message.
 ```
 ````
 
-A rule from a source, stated in our own words. The `source` key must be declared in `quoteSources`:
+Una regla de una fuente, planteada con nuestras propias palabras. La clave `source` debe estar declarada en `quoteSources`:
 
 ````text
 ```rule
@@ -140,7 +140,7 @@ The server must reply with a task.
 ```
 ````
 
-Takeaways, two or more actions:
+Takeaways, dos o más acciones:
 
 ````text
 ```takeaways
@@ -149,83 +149,83 @@ Takeaways, two or more actions:
 ```
 ````
 
-Generated blocks take no body: `parts`, `palette`, `figure-index`, and `contents`.
+Los bloques generados no llevan cuerpo: `parts`, `palette`, `figure-index` y `contents`.
 
-A code block or a listing is highlighted at build time. The `lang` of a listing and the tag of a code block follow the convention in [CONTRIBUTING.md](../CONTRIBUTING.md#code-blocks): `bash` for commands, `console` for a session with `$ ` prompts, `text` for output and logs, and `ansi` for coloured logs. A `text` or `ansi` listing gets no Copy button. A `console` block copies its commands only.
+Un bloque de código o un listado se resalta al compilar. El `lang` de un listado y la etiqueta de un bloque de código siguen la convención de [CONTRIBUTING.md](../CONTRIBUTING.md#code-blocks): `bash` para comandos, `console` para una sesión con prompts `$ `, `text` para salida y registros, y `ansi` para registros con color. Un listado `text` o `ansi` no recibe botón de copiar. Un bloque `console` copia solo sus comandos.
 
-## Figures
+## Figuras
 
-### Ten kinds
+### Diez tipos
 
-| Kind | Use it for |
+| Tipo | Úsalo para |
 |---|---|
-| `sequence` | parties on lifelines, time running down, numbered exchanges |
-| `structure` | the anatomy of one record, object, or schema |
-| `flow` | stages that data passes through, with who writes and who reads |
-| `comparison` | two answers to one question, side by side |
-| `timeline` | tracks over a numbered axis such as commit sequence or time |
-| `tree` | ownership, containment, or delegation |
-| `state` | a state machine with its transitions |
-| `decision` | where something fails and what each outcome means |
-| `layers` | a stack of layers with the parts each one owns |
-| `chart` | measured runs plotted on axes: sweeps, distributions, and the spread over repeated runs |
+| `sequence` | partes sobre líneas de vida, el tiempo hacia abajo, intercambios numerados |
+| `structure` | la anatomía de un registro, objeto o esquema |
+| `flow` | etapas por las que pasan los datos, con quién escribe y quién lee |
+| `comparison` | dos respuestas a una misma pregunta, lado a lado |
+| `timeline` | pistas sobre un eje numerado, como la secuencia de commits o el tiempo |
+| `tree` | propiedad, contención o delegación |
+| `state` | una máquina de estados con sus transiciones |
+| `decision` | dónde falla algo y qué significa cada resultado |
+| `layers` | una pila de capas con las partes que tiene cada una |
+| `chart` | ejecuciones medidas sobre ejes: barridos, distribuciones y la dispersión entre ejecuciones repetidas |
 
-The templates in [_shared/templates](_shared/templates) show one of each, drawn with the figure kit. A `chart` uses [_shared/chart.js](_shared/chart.js) on top of the figure kit and reads its numbers from a summary file that the capture kit writes, so the figure and the data cannot drift apart.
+Las plantillas en [_shared/templates](_shared/templates) muestran uno de cada tipo, dibujado con el kit de figuras. Un `chart` usa [_shared/chart.js](_shared/chart.js) sobre el kit de figuras y lee sus números de un archivo de resumen que escribe el kit de captura, así la figura y los datos no pueden separarse.
 
-### Colour
+### Color
 
-Each manual has one colour table in `manual.json`, and a hue means the same thing in every figure of that manual. Four meanings stay fixed across all manuals:
+Cada manual tiene una tabla de colores en `manual.json`, y un tono significa lo mismo en todas las figuras de ese manual. Cuatro significados se mantienen fijos en todos los manuales:
 
-| Hue | Fixed meaning |
+| Tono | Significado fijo |
 |---|---|
-| `rose` | failure: errors, crashes, aborts, lost work |
-| `grey` | outside the subject: the host, the operator, out of scope |
-| `amber` | lifecycle: tasks, phases, state machines |
-| `teal` | durable state: storage and committed records |
+| `rose` | fallo: errores, caídas, abortos, trabajo perdido |
+| `grey` | fuera del tema: el host, el operador, fuera de alcance |
+| `amber` | ciclo de vida: tareas, fases, máquinas de estados |
+| `teal` | estado durable: almacenamiento y registros confirmados |
 
-Assign the other six hues (`blue`, `violet`, `green`, `plum`, `olive`, `indigo`) per manual.
+Asigna los otros seis tonos (`blue`, `violet`, `green`, `plum`, `olive`, `indigo`) por manual.
 
-### Arrows
+### Flechas
 
-Every manual draws exchanges with the same eight styles. Figure 0.1 of each manual teaches the ones it uses.
+Todos los manuales dibujan los intercambios con los mismos ocho estilos. La figura 0.1 de cada manual enseña los que usa.
 
-| Style | Means |
+| Estilo | Significa |
 |---|---|
-| solid ink | a call or request |
-| dashed ink | a reply |
-| solid teal | a durable write |
-| dashed amber | a state change |
-| solid plum | a model call or compute |
-| dashed olive | an effect outside the system |
-| dotted indigo | a stream or an event |
-| dashed rose | a failure |
+| tinta sólida | una llamada o petición |
+| tinta discontinua | una respuesta |
+| teal sólido | una escritura durable |
+| ámbar discontinuo | un cambio de estado |
+| plum sólido | una llamada a modelo o cómputo |
+| oliva discontinuo | un efecto fuera del sistema |
+| indigo punteado | un flujo o un evento |
+| rosa discontinuo | un fallo |
 
-### What a figure must show
+### Qué debe mostrar una figura
 
-- The real system with real names: actual ids, field names, method names, and sequence numbers from a capture. Never generic boxes such as "Component A", stat cards, or progress bars.
-- One claim. The caption starts with that claim in bold, one sentence of at most 28 words, then says how to read the figure, then names its source.
-- Never a before and after against an earlier build. Compare two behaviours of the subject instead.
+- El sistema real con nombres reales: ids, nombres de campo, nombres de método y números de secuencia reales de una captura. Nunca cajas genéricas como "Component A", tarjetas de métricas ni barras de progreso.
+- Una sola afirmación. La leyenda empieza con esa afirmación en negrita, una oración de como máximo 28 palabras, luego dice cómo leer la figura y luego nombra su fuente.
+- Nunca un antes y después contra una compilación anterior. Compara dos comportamientos del tema.
 
-### Legibility
+### Legibilidad
 
-- Text is at least 11 units at the 640-unit width, which is 11 pixels on screen and about 8 points in print.
-- No ellipsis in labels, no text over text, no text on a hatched fill, and no line through text.
-- A label that does not fit goes outside with a leader line or into a numbered key. Never shrink it.
-- Arrow labels sit on a small patch in the panel colour, marked `class="m-knock"`, so a line behind them stays hidden. The lint accepts only that patch, or an opaque box drawn after the line, as a mask. A patch never counts as the box a label must fit inside.
-- The audit measures every label and fails on any of these.
+- El texto mide al menos 11 unidades con el ancho de 640 unidades, que son 11 píxeles en pantalla y unos 8 puntos en impresión.
+- Sin puntos suspensivos en las etiquetas, sin texto sobre texto, sin texto sobre un relleno tramado y sin líneas que crucen texto.
+- Una etiqueta que no cabe va fuera con una línea guía o dentro de una clave numerada. Nunca la reduzcas.
+- Las etiquetas de flecha se apoyan en un parche pequeño del color del panel, marcado `class="m-knock"`, para que una línea detrás quede oculta. El linter acepta solo ese parche, o una caja opaca dibujada después de la línea, como máscara. Un parche nunca cuenta como la caja en la que debe caber una etiqueta.
+- La auditoría mide cada etiqueta y falla ante cualquiera de estos casos.
 
-### Technical rules
+### Reglas técnicas
 
-- `viewBox="0 0 640 H"` with H at most 760, `role="img"`, and `aria-labelledby="<id>-title <id>-desc"` on the root.
-- A `<title>` and a `<desc>` of at least 40 characters as direct children.
-- Every `id` starts with the figure id, because all figures share one page.
-- Colours only as `var(--m-<token>, #hex)`, where the hex is the token's light value from [_shared/tokens.css](_shared/tokens.css).
-- Only the elements and attributes the figure kit emits are allowed. No `style`, no scripts, no event handlers, no links, no images. At most 40 KB.
-- Transforms only as `translate()` on `<g>`. One `<text>` per line.
+- `viewBox="0 0 640 H"` con H como máximo 760, `role="img"` y `aria-labelledby="<id>-title <id>-desc"` en la raíz.
+- Un `<title>` y un `<desc>` de al menos 40 caracteres como hijos directos.
+- Cada `id` empieza con el id de la figura, porque todas las figuras comparten una página.
+- Colores solo como `var(--m-<token>, #hex)`, donde el hex es el valor claro del token en [_shared/tokens.css](_shared/tokens.css).
+- Solo se permiten los elementos y atributos que emite el kit de figuras. Sin `style`, sin scripts, sin manejadores de eventos, sin enlaces, sin imágenes. Como máximo 40 KB.
+- Transformaciones solo como `translate()` en `<g>`. Un `<text>` por línea.
 
-### The figure kit
+### El kit de figuras
 
-[_shared/figkit.js](_shared/figkit.js) draws figures from short scripts with the grammar above built in. It measures every label with the same metrics as the audit and throws when a label does not fit its box.
+[_shared/figkit.js](_shared/figkit.js) dibuja figuras a partir de scripts cortos con la gramática anterior incorporada. Mide cada etiqueta con las mismas métricas que la auditoría y falla cuando una etiqueta no cabe en su caja.
 
 ```javascript
 const { figure } = require('../../../_shared/figkit.js');
@@ -241,25 +241,25 @@ module.exports = figure('fig-1-2', {
 });
 ```
 
-Save it as `figures/src/fig-1-2.js` and run `node manuals/_shared/figkit.js build manuals/<id>`. The audit fails when a committed SVG differs from its source. A figure without a source file is checked as a hand-written SVG.
+Guárdalo como `figures/src/fig-1-2.js` y ejecuta `node manuals/_shared/figkit.js build manuals/<id>`. La auditoría falla cuando un SVG confirmado difiere de su fuente. Una figura sin archivo de origen se comprueba como SVG escrito a mano.
 
-### Object forms and project marks
+### Formas de objeto y marcas de proyecto
 
-Two shared modules draw objects that say what they are. [_shared/forms.js](_shared/forms.js) holds the forms, and [_shared/marks.js](_shared/marks.js) holds the project marks. Use them on the cover plate and in architecture figures. Never use them in a chart, a timeline, or a decision figure.
+Dos módulos compartidos dibujan objetos que dicen qué son. [_shared/forms.js](_shared/forms.js) contiene las formas, y [_shared/marks.js](_shared/marks.js) las marcas de proyecto. Úsalos en la lámina de portada y en las figuras de arquitectura. Nunca los uses en un gráfico, una línea de tiempo ni una figura de decisión.
 
-- A form must say what the object is, such as a terminal, a gateway with ports, a server tower, or a database cylinder.
-- A surface shows containment. A floor tile is a group such as a namespace, and a platform slab is a host. An open frame is a pod, and a shell with walls is a sandbox.
-- A layered stack is a workload with its state layers. Its dashed variant is a workload that is stopped or suspended.
-- Each form takes the figure, the isometric view, a position, a hue, and an optional mark. It returns anchor points for arrows and labels.
-- Each form has a flat variant under `forms.flat`, a front view of about 28 to 44 units. Use it in sequence, flow, structure, and layers figures, where depth would fight the data.
+- Una forma debe decir qué es el objeto, como un terminal, una pasarela con puertos, una torre de servidor o un cilindro de base de datos.
+- Una superficie muestra contención. Una loseta de piso es un grupo como un namespace, y una losa de plataforma es un host. Un marco abierto es un pod, y una carcasa con paredes es un sandbox.
+- Una pila en capas es una carga de trabajo con sus capas de estado. Su variante discontinua es una carga de trabajo detenida o suspendida.
+- Cada forma recibe la figura, la vista isométrica, una posición, un tono y una marca opcional. Devuelve puntos de anclaje para flechas y etiquetas.
+- Cada forma tiene una variante plana en `forms.flat`, una vista frontal de unos 28 a 44 unidades. Úsala en figuras de secuencia, flujo, estructura y capas, donde la profundidad competiría con los datos.
 
-A mark is the logo of a real project. The `mark` method of the figure kit draws it as one path in one palette colour.
+Una marca es el logotipo de un proyecto real. El método `mark` del kit de figuras la dibuja como una sola ruta en un solo color de la paleta.
 
-- A mark comes only from the official artwork of the project. Never draw a mark from memory.
-- `marks.js` records the source and the license or trademark note of each mark. Add both when you add a mark.
-- Each mark returns its path on an isometric face, on a floor, or flat.
-- Leave a mark out when it does not read at the size you have. A label alone is correct.
-- The sources page of the manual says that the marks belong to their owners.
+- Una marca proviene solo del arte oficial del proyecto. Nunca dibujes una marca de memoria.
+- `marks.js` registra la fuente y la nota de licencia o marca de cada marca. Añade ambas cuando añadas una marca.
+- Cada marca devuelve su ruta sobre una cara isométrica, sobre un piso o plana.
+- Omite la marca cuando no se lee al tamaño que tienes. Una etiqueta sola es correcta.
+- La página de fuentes del manual dice que las marcas pertenecen a sus dueños.
 
 ```javascript
 const forms = require('../../../_shared/forms.js');
@@ -270,51 +270,51 @@ f.leader([120, 40], router.top);
 forms.flat.tower(f, 420, 16, 'blue', { mark: 'substrate' });
 ```
 
-Keep the two modules out of `figures/src`, because the build treats every file there as a figure.
+Mantén los dos módulos fuera de `figures/src`, porque la compilación trata cada archivo de ahí como una figura.
 
-## Listings and the capture kit
+## Listados y el kit de captura
 
-- A JSON, HTTP, SSE, or JSONL block must be a `listing` with a `source`. The audit fails a `json` fence that is not a listing.
-- The capture kit lives in `capture/`. It runs offline, needs no network and no keys, and follows the repository dependency allowlist.
-- One exception: a manual about a library may install that library and its pinned companion packages in the kit's own environment, listed with exact versions in `capture/requirements.txt`. Its lab scripts and demos may use them too. Everything else stays on the allowlist, and the kit's `check` prints `skipped` with the reason when the packages are not installed.
-- A subject that is a proprietary binary or a hosted service cannot run offline in CI. Its kit records on the author's machine with the pinned binaries installed. Its `check` compares stored outputs after masking, and when the subject is not installed it prints `skipped` with the reason and exits 0. The front matter names the captures recorded that way and the machine they were recorded on.
-- `capture.run` writes `capture/out/`. `capture.check` writes to a temporary directory and compares with `capture/out/` after masking values that change on every run, such as timestamps and generated ids. The audit runs `capture.check` and fails on drift.
-- A listing names its source file in the `source:` field, so the build and the audit can check the excerpt. The reader view shows the title and the language, not the file path.
+- Un bloque JSON, HTTP, SSE o JSONL debe ser un `listing` con un `source`. La auditoría falla ante un cercado `json` que no es un listado.
+- El kit de captura vive en `capture/`. Corre sin conexión, no necesita red ni claves y sigue la lista de dependencias permitidas del repositorio.
+- Una excepción: un manual sobre una biblioteca puede instalar esa biblioteca y sus paquetes acompañantes fijados en el entorno propio del kit, enumerados con versiones exactas en `capture/requirements.txt`. Sus scripts de laboratorio y demos también pueden usarlos. Todo lo demás sigue la lista permitida, y el `check` del kit imprime `skipped` con el motivo cuando los paquetes no están instalados.
+- Un tema que es un binario propietario o un servicio alojado no puede correr sin conexión en CI. Su kit graba en la máquina del autor con los binarios fijados instalados. Su `check` compara las salidas guardadas después de enmascarar, y cuando el tema no está instalado imprime `skipped` con el motivo y sale con 0. La apertura nombra las capturas grabadas de esa forma y la máquina donde se grabaron.
+- `capture.run` escribe en `capture/out/`. `capture.check` escribe en un directorio temporal y compara con `capture/out/` después de enmascarar valores que cambian en cada ejecución, como marcas de tiempo e ids generados. La auditoría ejecuta `capture.check` y falla ante cualquier deriva.
+- Un listado nombra su archivo de origen en el campo `source:`, para que la compilación y la auditoría puedan comprobar el extracto. La vista de lectura muestra el título y el lenguaje, no la ruta del archivo.
 
-## Sources and quotes
+## Fuentes y citas
 
-- `sources` in `manual.json` is ranked by authority. When two sources disagree, the higher one wins and the text says so.
-- Vendor a source under `research/sources/` only when its license allows it, and keep its license file beside it.
-- The manuals present our own research, so we write every claim in our own words. Do not quote prose from a spec, docs, an issue, a post, or a code comment. Keep the force of a MUST, SHOULD, or MAY with "must", "should", or "is allowed to".
-- Quote marks are for literal strings only: log lines, error messages, CLI output, field values, and titles of reports. Put literal output in code font where you can.
-- Name another team only where you show their research or results, once, in plain prose, such as "SemiAnalysis measured ...".
-- Every source marker such as `{{spec §4.1}}` and every `rule` block must use a key declared in `quoteSources`. The build fails on an undeclared rule key or a missing file, and the audit flags an undeclared marker key.
-- The audit flags quoted prose of 24 or more characters next to a source marker, and a `rule` block that starts with a quote mark.
-- Citations, `Sources:` lines, and listing source paths live in the markdown for verification. They never render in a section. A reader sees no file paths, capture file names, commits, or citation chips in the prose.
-- Evidence is linked, never printed. A listing with a `source:` gets a "Full log" link to that file on GitHub. A paragraph that starts with **We measured** gets one "Raw runs" link: the summary file of the machine that the paragraph or its heading names, or the capture folder, when the section's `Sources:` line lists it. When that line lists several files under `capture/lab/summary`, the link goes to the one that a figure under the same heading cites, or to the summary folder. A section with no evidence path in its `Sources:` line gets no link. A ` ```lab-runs``` ` block renders one row for each sweep in `capture/gpu/summary/`. The build fails when a linked path does not exist.
-- A figure caption can end with a sentence that starts with "From" and names its sources. The reader view drops that sentence.
-- The sources reference page is the one place a reader sees where the facts came from. Write it for people: the kinds of sources, such as the code and docs, our measured runs, issues and pull requests, and papers, and the external reports by title and date. Do not list repository file paths there.
+- `sources` en `manual.json` está ordenada por autoridad. Cuando dos fuentes discrepan, gana la de más arriba y el texto lo dice.
+- Incluye una fuente en `research/sources/` solo cuando su licencia lo permite, y guarda su archivo de licencia al lado.
+- Los manuales presentan nuestra propia investigación, así que escribimos cada afirmación con nuestras palabras. No cites prosa de una especificación, documentación, un issue, una publicación o un comentario de código. Conserva la fuerza de un MUST, SHOULD o MAY con "debe", "debería" o "puede".
+- Las comillas son solo para cadenas literales: líneas de registro, mensajes de error, salida de CLI, valores de campo y títulos de informes. Pon la salida literal en tipografía de código cuando puedas.
+- Nombra a otro equipo solo donde muestres su investigación o sus resultados, una vez, en prosa simple, como "SemiAnalysis midió ...".
+- Cada marcador de fuente como `{{spec §4.1}}` y cada bloque `rule` debe usar una clave declarada en `quoteSources`. La compilación falla ante una clave `rule` no declarada o un archivo ausente, y la auditoría marca una clave de marcador no declarada.
+- La auditoría marca la prosa citada de 24 o más caracteres junto a un marcador de fuente, y un bloque `rule` que empieza con una comilla.
+- Las citas, las líneas `Sources:` y las rutas de origen de los listados viven en el Markdown para la verificación. Nunca se muestran en una sección. Quien lee no ve rutas de archivo, nombres de archivo de captura, commits ni fichas de cita en la prosa.
+- La evidencia se enlaza, nunca se imprime. Un listado con un `source:` recibe un enlace "Full log" a ese archivo en GitHub. Un párrafo que empieza con **We measured** recibe un enlace "Raw runs": el archivo de resumen de la máquina que nombra el párrafo o su encabezado, o la carpeta de captura, cuando la línea `Sources:` de la sección la enumera. Cuando esa línea enumera varios archivos bajo `capture/lab/summary`, el enlace va al que cita una figura bajo el mismo encabezado, o a la carpeta de resúmenes. Una sección sin ruta de evidencia en su línea `Sources:` no recibe enlace. Un bloque ` ```lab-runs``` ` muestra una fila por cada barrido en `capture/gpu/summary/`. La compilación falla cuando una ruta enlazada no existe.
+- La leyenda de una figura puede terminar con una oración que empieza con "From" y nombra sus fuentes. La vista de lectura descarta esa oración.
+- La página de referencia de fuentes es el único lugar donde quien lee ve de dónde vienen los hechos. Escríbela para personas: los tipos de fuente, como el código y la documentación, nuestras ejecuciones medidas, issues y pull requests, y los informes externos por título y fecha. No enumeres rutas de archivo del repositorio ahí.
 
-## Prose
+## Prosa
 
-Write to one reader, in the second person, about the mechanism. Start from a situation the reader has been in. Keep paragraphs short. Define a term once, use it the same way everywhere, and add it to the glossary.
+Escribe para una sola persona, en segunda persona, sobre el mecanismo. Parte de una situación que quien lee ha vivido. Mantén los párrafos cortos. Define un término una vez, úsalo igual en todas partes y añádelo al glosario.
 
-The audit enforces these limits from Simplified Technical English:
+La auditoría impone estos límites del inglés técnico simplificado:
 
-- at most 25 words in a sentence, 30 in a thesis, 28 in a figure claim;
-- no semicolons, no contractions, no em or en dashes;
-- no "may" as a verb: say "can", or state the condition;
-- at most 20 words in each takeaway, which is an instruction, and at most six sentences in a paragraph;
-- no figurative or slang words: write "the HTTP request" or "the stream", never "the wire";
-- no technical noun used as a verb, such as "gate", "ship", or "surface";
-- no stock AI vocabulary, such as "robust", "seamless", "crucial", or "leverage";
-- no filler intensifiers or "not X but Y" constructions.
+- como máximo 25 palabras por oración, 30 en una tesis, 28 en la afirmación de una figura;
+- sin puntos y coma, sin contracciones, sin rayas em ni en;
+- sin "may" como verbo: di "can", o enuncia la condición;
+- como máximo 20 palabras en cada takeaway, que es una instrucción, y como máximo seis oraciones en un párrafo;
+- sin palabras figuradas ni jerga: escribe "the HTTP request" o "the stream", nunca "the wire";
+- sin sustantivos técnicos usados como verbo, como "gate", "ship" o "surface";
+- sin vocabulario artificial de IA, como "robust", "seamless", "crucial" o "leverage";
+- sin intensificadores de relleno ni construcciones "no X sino Y".
 
-The word list is `LEXICON` in `scripts/audit_manuals.js`. Each entry names the plain word to use instead.
+La lista de palabras es `LEXICON` en `scripts/audit_manuals.js`. Cada entrada nombra la palabra simple que debe usarse en su lugar.
 
-Code, literal strings, and source markers are exempt.
+El código, las cadenas literales y los marcadores de fuente quedan exentos.
 
-## Build and check
+## Compilar y comprobar
 
 ```bash
 node --test site/test_manuals.js
@@ -324,10 +324,10 @@ node site/build-manuals.js --print dist/manuals
 npx --yes pagedjs-cli@0.4.3 dist/manuals/<id>/print.html -o dist/manuals/aiefs-manual-<id>.pdf
 ```
 
-`site/build-manuals.js` writes `site/manual-<id>.html`, the index `site/manuals.html`, and `site/manuals-data.js`. All three are generated on deploy and never committed. The index lists `ready` manuals only. Add `--drafts` to list drafts too when you preview locally. The PDF is built in CI and attached to each release as `aiefs-manual-<id>.pdf`. To attach the PDFs to an existing release again, start the Manuals workflow by hand and give the release tag.
+`site/build-manuals.js` escribe `site/manual-<id>.html`, el índice `site/manuals.html` y `site/manuals-data.js`. Los tres se generan al desplegar y nunca se confirman. El índice lista solo los manuales `ready`. Añade `--drafts` para listar también los borradores cuando previsualices en local. El PDF se compila en CI y se adjunta a cada release como `aiefs-manual-<id>.pdf`. Para adjuntar los PDF a un release existente otra vez, inicia a mano el flujo de trabajo Manuals e indica el tag del release.
 
-## Status and commits
+## Estado y commits
 
-- A `draft` manual builds at `/manual-<id>.html` with `noindex` and is not listed.
-- A `ready` manual is listed on the manuals page, needs a `README.md`, and adds a PDF to each release.
-- Size commits by judgment. A section with its figures and the captures it adds is a good unit: `feat(manual/<id>): <section slug>`. A small fix across sections can be one commit.
+- Un manual `draft` compila en `/manual-<id>.html` con `noindex` y no se lista.
+- Un manual `ready` se lista en la página de manuales, necesita un `README.md` y añade un PDF a cada release.
+- Dimensiona los commits por criterio. Una sección con sus figuras y las capturas que añade es una buena unidad: `feat(manual/<id>): <section slug>`. Un arreglo pequeño entre secciones puede ser un solo commit.

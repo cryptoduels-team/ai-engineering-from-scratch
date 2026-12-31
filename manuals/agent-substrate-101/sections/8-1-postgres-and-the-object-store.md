@@ -50,7 +50,7 @@ Este diseño tiene tres resultados que encontrarás.
 
 ## El Postgres incluido tiene una réplica
 
-En kind, `ate-setup` instala Postgres por ti. **El código** lo despliega como un StatefulSet con `replicas: 1`, la imagen `postgres:18-alpine`, y un volume claim de 500 GiB que el overlay de kind hace más pequeño. Nuestra instalación lo muestra como un pod, `postgres-0`, con dos contenedores.
+En kind, `ate-setup` instala Postgres por ti. **El código** lo despliega como un StatefulSet con `replicas: 1`, la imagen `postgres:18-alpine` y un volume claim de 500 GiB. El overlay de kind lo hace más pequeño. Nuestra instalación lo muestra como un pod, `postgres-0`, con dos contenedores.
 
 `ate-api-server` se conecta con dos logins. El login owner corre migraciones de schema. El login read-write sirve peticiones. Ambos usan certificados de cliente, así que la base de datos incluida no guarda password.
 
@@ -62,9 +62,11 @@ Los manifests le dan a la base de datos incluida ninguna réplica y ningún fail
 
 ## Usa un Postgres externo
 
-Ejecutamos una instalación contra un Postgres fuera del cluster. Los bullets después del run vienen del código y la documentación en el tag.
+Ejecutamos una instalación contra un Postgres fuera del cluster. Los bullets después de la ejecución vienen del código y la documentación en el tag.
 
-**Medimos** esto una vez en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), en un cluster kind nuevo de las imágenes de release. Postgres 18 corrió en un contenedor en el guest, fuera de la red de kind, con logins TLS y password. La instalación tomó tres intentos. El primero fue nuestro error con una variable del instalador. El segundo falló en el paso de la base de datos, y `ate-setup deploy ate-system` falló después tras 198 s. El tercer deploy tomó 29 s.
+**Medimos** esto una vez en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Un cluster kind nuevo de las imágenes de release. Postgres 18 corrió en un contenedor en el guest, fuera de la red de kind, con logins TLS y password. La instalación tomó tres intentos. El primero fue nuestro error con una variable del instalador. El segundo falló en el paso de la base de datos, y `ate-setup deploy ate-system` falló después tras 198 s.
+
+El tercer deploy tomó 29 s.
 
 ```listing
 title: el script de la base de datos, ejecutado sin transacción
@@ -79,7 +81,9 @@ QUERY:  CREATE ROLE "" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION
 CONTEXT:  PL/pgSQL function inline_code_block line 28 at EXECUTE
 ```
 
-La guía de la base de datos te dice ejecutar `setup.sql` con una conexión de administrador {{docs}}. El script guarda sus entradas con `set_config` en una forma que dura una transacción {{code}}. Ejecutado desde una tubería, cada statement es su propia transacción, así que el nombre de role estaba vacío cuando el script lo usó. Con `psql --single-transaction` el mismo archivo corrió sin error. El instalador envuelve el script en `BEGIN` y `COMMIT` para la base de datos incluida {{code}}. La guía no dice que debes hacer lo mismo.
+La guía de la base de datos te dice ejecutar `setup.sql` con una conexión de administrador {{docs}}. El script guarda sus entradas con `set_config` en una forma que dura una transacción {{code}}. Ejecutado desde una tubería, cada statement es su propia transacción. Así que el nombre de role estaba vacío cuando el script lo usó. Con `psql --single-transaction` el mismo archivo corrió sin error. El instalador envuelve el script en `BEGIN` y `COMMIT` para la base de datos incluida {{code}}.
+
+La guía no dice que debes hacer lo mismo.
 
 Mientras los roles faltaban, `ate-api-server` registró `password authentication failed` cada 2 s. Lee esa línea como una base de datos que nunca se preparó, y no solo como un password incorrecto.
 
@@ -90,7 +94,7 @@ Cuatro cosas diferían de la instalación incluida:
 - La instalación no desplegó ningún StatefulSet `postgres`. Sí desplegó la NetworkPolicy `postgres`, que entonces no selecciona ningún pod.
 - El registro de instalación en disco no tenía connection string, y el instalador pide ambas strings de nuevo en un reintento.
 
-**Medimos** el lifecycle en ese cluster. `create actor` tomó 0.24 s y la primera petición 0.48 s, una vez cada uno. Un suspend síncrono tomó una mediana de 0.86 s (0.59 a 1.16), y el resume después de él 0.31 s (0.25 a 0.74), en 10 ciclos. Otra instalación corrió en el guest en esos minutos, así que lee estos tiempos como valores superiores. El conteo continuó a través de cada suspend.
+**Medimos** el lifecycle en ese cluster. `create actor` tomó 0.24 s y la primera petición 0.48 s, una vez cada uno. Un suspend síncrono tomó una mediana de 0.86 s (0.59 a 1.16). El resume después de él tomó 0.31 s (0.25 a 0.74), en 10 ciclos. Otra instalación corrió en el guest en esos minutos, así que lee estos tiempos como valores superiores. El conteo continuó a través de cada suspend.
 
 **Medimos** una caída de esa base de datos, de 60.6 s. Un actor en ejecución falló 62 de 211 peticiones: 54 timeouts de cliente a los 9 s y 8 respuestas de 500. Respuesta de nuevo 0.7 s después de que la base de datos estuvo lista. Nuevos resumes fallaron en 19 de 43 peticiones, y el último fallido se envió 28.7 s después de lista. La base de datos incluida dio el mismo patrón, 66 de 158 peticiones y 27 s, como muestra [la sección 8.2](#s-when-a-dependency-is-down). Así que un Postgres externo remueve el pod único, y no acorta una caída por sí solo.
 
@@ -105,13 +109,13 @@ Los dos guests se llegan a través de la red en modo usuario del hypervisor. Una
 | ninguno | 0.56 ms | 0.64 s (0.61 a 0.70) | 0.32 s (0.30 a 0.36) | 0.03 s |
 | 20 ms | 26.5 ms | 1.13 s (1.01 a 1.81) | 0.82 s (0.71 a 1.20) | 0.08 s |
 
-Así que 20 ms de viaje de ida y vuelta a la base de datos agregaron unos 0.5 s a un suspend y a un resume. Una petición a un actor en ejecución pagó 0.05 s. Un suspend y un resume hacen cada uno varias llamadas de base de datos seguidas, y cada llamada paga el viaje de ida y vuelta. [La sección 8.2](#s-when-a-dependency-is-down) tiene dos caídas de esta base de datos.
+Así que 20 ms de viaje de ida y vuelta a la base de datos agregaron unos 0.5 s. Tanto a un suspend como a un resume. Una petición a un actor en ejecución pagó 0.05 s. Un suspend y un resume hacen cada uno varias llamadas de base de datos seguidas, y cada llamada paga el viaje de ida y vuelta. [La sección 8.2](#s-when-a-dependency-is-down) tiene dos caídas de esta base de datos.
 
 El resto de esta parte viene del código y la documentación en el tag.
 
 - `ate-api-server` toma dos connection strings: `--postgres-owner-connection-string` y `--postgres-read-write-connection-string`. El role owner corre migraciones, y el role read-write sirve peticiones. Los nombres de role por defecto son `substrate_owner` y `substrate_readwrite`.
 - El repositorio incluye un overlay para Cloud SQL a través de su proxy. Cualquier otro servicio PostgreSQL es tuyo para conectar.
-- La guía de escalado de Cloud SQL del proyecto dice que un connection pooler en modo transaction no funciona. Su razón es una sesión que escucha cambios de worker {{docs}}. El código en el tag no concuerda con esa razón. El watch de worker lee la tabla `worker_outbox` cada 50 ms, y los advisory locks duran una transacción {{code}}. Un run con un pooler está planeado para la próxima edición. Hasta entonces, usa modo session, o prueba el modo transaction tú mismo.
+- La guía de escalado de Cloud SQL del proyecto dice que un connection pooler en modo transaction no funciona. Su razón es una sesión que escucha cambios de worker {{docs}}. El código en el tag no concuerda con esa razón. El watch de worker lee la tabla `worker_outbox` cada 50 ms, y los advisory locks duran una transacción {{code}}. Una ejecución con un pooler está planeado para la próxima edición. Hasta entonces, usa modo session, o prueba el modo transaction tú mismo.
 - La primera réplica de un release nuevo migra el schema, y ninguna migración se revierte. Toma un backup antes de un upgrade, como describe [la sección 8.4](#s-upgrade-and-stale-advice).
 - El reporte de carga público más grande nombra a Postgres como el límite. Con 9,000 sandboxes en uso, la base de datos corrió a 53 a 60 de 64 cores mientras los API servers estaban en reposo. Ese número es de un issue contra un release candidate, y no es nuestro resultado.
 
@@ -139,7 +143,7 @@ note: La entrada de snapshot después de un suspend síncrono. Los atributos del
   state: ACTOR_STATE_SUSPENDED
 ```
 
-Lee la dirección de izquierda a derecha: la ubicación de snapshots, `atespaces`, el atespace, `actors`, el actor uid, `snapshots`, y el uuid del snapshot. Un tag tiene su propio prefijo, con `tags` y el tag uid en lugar de la parte del actor. La ruta usa el uid, así que un actor nuevo con un nombre viejo nunca lee el snapshot del borrado.
+Lee la dirección de izquierda a derecha: la ubicación de snapshots, `atespaces`, el atespace, `actors`, el actor uid, `snapshots` y el uuid. Un tag tiene su propio prefijo, con `tags` y el tag uid en lugar de la parte del actor. La ruta usa el uid, así que un actor nuevo con un nombre viejo nunca lee el snapshot del borrado.
 
 En kind el bucket es rustfs, un servidor compatible con S3 que corre como un pod en `ate-system`. La dirección aún empieza con `gs://`. El scheme nombra la ubicación que fijó el instalador, y el plugin de object store decide qué servicio recibe los bytes. No leas el scheme como prueba de que los datos fueron a Google Cloud.
 
@@ -159,7 +163,7 @@ caption: El cilindro es Postgres, el bucket es el object store, y la bandeja en 
 
 Un snapshot con fidelidad de memoria es tan grande como la memoria que sostiene datos en el actor. Nuestro actor ballast sostiene bytes aleatorios, así que cada MiB sostiene datos y muestra el peor caso. El mismo actor con 500 MiB de bytes en cero tuvo un snapshot de 4.6 MiB en el nodo, como muestra [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives).
 
-**Medimos** el uso de disco en un guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con un run y 25 actores suspendidos. Cinco actores sostuvieron cada uno 0, 50, 200, 500, y 1,000 MiB, que son 8,750 MiB en total.
+**Medimos** el uso de disco en un guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con una ejecución y 25 actores suspendidos. Cinco actores sostuvieron cada uno 0, 50, 200, 500, y 1,000 MiB, que son 8,750 MiB en total.
 
 | Lugar | Con 25 actores suspendidos | Después de borrar los 25 actores |
 |---|---|---|
@@ -171,13 +175,15 @@ Un snapshot con fidelidad de memoria es tan grande como la memoria que sostiene 
 
 El nodo sostuvo una copia de cada snapshot, 8,801 MiB para 8,750 MiB de memoria de actor. El bucket sostuvo los mismos datos más 2,064 MiB de golden snapshots, que se quedan mientras existan sus templates. El cache de snapshots no se encogió cuando los actores se fueron. `atelet` lo recorta en su propio horario.
 
-La copia de nodo es la parte que la gente olvida. Después de un suspend asíncrono, `atelet` conserva los archivos en el nodo por 30 minutos, como muestra [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives). Esos archivos están en un directorio del host que Kubernetes le cobra a ningún pod. Un issue público reporta un nodo que cruzó su umbral de presión de disco de esta forma, después del cual el kubelet echó a los pods worker.
+La copia de nodo es la parte que la gente olvida. Después de un suspend asíncrono, `atelet` conserva los archivos en el nodo por 30 minutos, como muestra [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives). Esos archivos están en un directorio del host que Kubernetes le cobra a ningún pod. Un issue público reporta un nodo que cruzó su umbral de presión de disco así. Después el kubelet echó a los pods worker.
 
-**Nuestra posición:** dimensiona el disco del nodo para la memoria de cada actor que pueda suspenderse en ese nodo dentro de 30 minutos, más el cache de snapshots. Dimensiona el bucket para la memoria de cada actor suspendido, más un golden snapshot por cada template. Para fidelidad de memoria, cuenta la memoria que sostiene datos y agrega cerca de 1 por ciento: nuestro nodo sostuvo 8,801 MiB para 8,750 MiB. Mantén espacio libre por encima de ambos números. Un snapshot files-only es mucho más pequeño. Para un actor con un archivo pequeño en su volumen, eran 44 KiB en el nodo y 48 KiB en el bucket.
+**Nuestra posición:** dimensiona el disco del nodo para la memoria de cada actor que se suspenda ahí en 30 minutos. Suma el cache de snapshots. Dimensiona el bucket para la memoria de cada actor suspendido, más un golden snapshot por cada template. Para fidelidad de memoria, cuenta la memoria que sostiene datos y agrega cerca de 1 por ciento. Nuestro nodo sostuvo 8,801 MiB para 8,750 MiB. Mantén espacio libre por encima de ambos números.
+
+Un snapshot files-only es mucho más pequeño. Para un actor con un archivo pequeño en su volumen, eran 44 KiB en el nodo y 48 KiB en el bucket.
 
 ## Un bucket fuera del cluster, y lo que cuesta la distancia
 
-Cada otro run en este manual usó un bucket en el cluster. Para esta parte movimos el bucket afuera y agregamos retraso de red. [La Figura 8.1b](#fig-8-1b) muestra cada ciclo.
+Cada otra ejecución en este manual usó un bucket en el cluster. Para esta parte movimos el bucket afuera y agregamos retraso de red. [La Figura 8.1b](#fig-8-1b) muestra cada ciclo.
 
 ```figure
 id: fig-8-1b
@@ -187,7 +193,9 @@ claim: Con 20 ms de viaje de ida y vuelta agregado, un resume de 1,000 MiB desde
 caption: Lee cada panel de izquierda a derecha, del bucket en el cluster al bucket fuera de él con más retraso. Cada punto es un ciclo, y una línea une las medianas de un tamaño. Los pasos en el eje horizontal no están a escala. De capture/lab/summary/object-store-x86.json.
 ```
 
-**Medimos** esto en el segundo guest de servidor x86 (16 vCPU, 23 GB), con cinco ciclos para cada celda a menos que la tabla diga menos. Un ciclo es un suspend con `--mode sync`, una espera hasta que la copia de nodo desaparezca, y una petición. `atelet` corrió con un retraso de subida de 3 s y un retraso de detach de 10 s, solo para estos runs. El bucket externo era rustfs en un contenedor en el mismo guest, fuera de la red de kind. Agregamos el retraso con `tc netem`, y una conexión desde un nodo tomó entonces 20.3 y 100.4 ms. Las 49 peticiones devolvieron 200.
+**Medimos** esto en el segundo guest de servidor x86 (16 vCPU, 23 GB), con cinco ciclos por celda. La tabla indica las excepciones. Un ciclo es un suspend con `--mode sync`, una espera hasta que la copia de nodo desaparezca, y una petición. `atelet` corrió con un retraso de subida de 3 s y un retraso de detach de 10 s, solo para estas ejecuciones. El bucket externo era rustfs en un contenedor en el mismo guest, fuera de la red de kind. Agregamos el retraso con `tc netem`, y una conexión desde un nodo tomó entonces 20.3 y 100.4 ms.
+
+Las 49 peticiones devolvieron 200.
 
 | Bucket | Viaje de ida y vuelta agregado | Datos en memoria | Suspend síncrono, mediana (rango) | Resume desde el bucket, mediana (rango) |
 |---|---|---|---|---|
@@ -202,9 +210,9 @@ caption: Lee cada panel de izquierda a derecha, del bucket en el cluster al buck
 | Afuera | 20 ms | 1,000 MiB, 4 ciclos | 8.39 s (7.17 a 8.90) | 10.24 s (9.62 a 10.87) |
 | Afuera | 100 ms | 0 MiB | 1.53 s (1.41 a 1.59) | 0.94 s (0.86 a 1.06) |
 
-Tres resultados salen de la tabla. Mover el bucket fuera del cluster, sin retraso, cambió poco. Un viaje de ida y vuelta de 20 ms más que duplicó el resume a 200 y a 1,000 MiB, y el suspend creció menos. A 100 ms hasta un actor sin datos pagó: su resume pasó de 0.25 s a 0.94 s.
+Tres resultados salen de la tabla. Mover el bucket fuera del cluster, sin retraso, cambió poco. Un viaje de ida y vuelta de 20 ms más que duplicó el resume a 200 y a 1,000 MiB. El suspend creció menos. A 100 ms hasta un actor sin datos pagó: su resume pasó de 0.25 s a 0.94 s.
 
-Lee los límites antes de usar estos números. El bucket corrió en el mismo guest, así que el retraso fue emulado, y el bucket compartió un disco y una CPU con el nodo. El ancho de banda no estaba limitado. Dos celdas a 100 ms faltaron en ese run, y la siguiente parte las tiene. El quinto ciclo de 1,000 MiB a 20 ms aún falta. La siguiente parte también mueve el bucket a otra máquina.
+Lee los límites antes de usar estos números. El bucket corrió en el mismo guest, así que el retraso fue emulado, y el bucket compartió un disco y una CPU con el nodo. El ancho de banda no estaba limitado. Dos celdas a 100 ms faltaron en esa ejecución, y la siguiente parte las tiene. El quinto ciclo de 1,000 MiB a 20 ms aún falta. La siguiente parte también mueve el bucket a otra máquina.
 
 **Nuestra posición:** mide el viaje de ida y vuelta desde tus nodos a tu bucket antes de prometer un tiempo de resume. Mantén el bucket en la región del cluster. Un actor que debe despertar rápido necesita su copia de nodo. Fija el retraso de detach al tiempo inactivo más largo de ese actor, como describe [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives).
 
@@ -216,11 +224,11 @@ Luego pusimos el bucket en otra máquina. [La Figura 8.1c](#fig-8-1c) muestra ca
 id: fig-8-1c
 kind: chart
 title: un bucket en otro guest, con TLS, un rate limit, y retraso agregado
-claim: Con el bucket en otro guest, una petición a un actor de 1,000 MiB recibió 504 a los 10 s y su primer 200 a los 12 s.
-caption: Lee cada panel de izquierda a derecha, de la ruta simple a las rutas con un límite. Cada punto es un ciclo, una línea corta es la mediana de un grupo, y el número arriba de un grupo son los MiB de datos. La escala vertical crece por diez en cada paso. De capture/lab/summary/remote-store-x86.json.
+claim: Con el bucket en otro guest, una petición a un actor de 1,000 MiB recibió 504 a los 10 s, y 200 a los 12 s.
+caption: Lee cada panel de izquierda a derecha, de la ruta simple a las rutas con un límite. Cada punto es un ciclo y una línea corta es la mediana de un grupo. El número arriba de un grupo son los MiB de datos. La escala vertical crece por diez en cada paso. De capture/lab/summary/remote-store-x86.json.
 ```
 
-**Medimos** esto en el segundo guest de servidor x86 (16 vCPU, 23 GB), con cinco ciclos para cada celda a menos que la tabla diga menos. El bucket era rustfs en un contenedor en otro guest del mismo servidor.
+**Medimos** esto en el segundo guest de servidor x86 (16 vCPU, 23 GB), con cinco ciclos por celda. La tabla indica las excepciones. El bucket era rustfs en un contenedor en otro guest del mismo servidor.
 
 El método fue el de arriba, con un cambio. Cuando una petición devolvió 504, el cliente la envió de nuevo cada segundo hasta el primer 200, y no envió ningún `revert`. Así que la última columna es un valor superior, con una coarsez de unos 1 s. Los 51 ciclos terminaron con 200 y el conteo correcto.
 
@@ -247,9 +255,9 @@ Cuatro resultados salen de la tabla.
 - **El ancho de banda fija el tiempo cuando el snapshot es grande.** A 20 Mbit/s, 200 MiB tomó 88 s en cada dirección. Eso está cerca del tamaño dividido por la tasa.
 - **Un suspend síncrono no tiene límite fijo mientras los datos se mueven.** Un suspend corrió 424 s y tuvo éxito.
 
-No leas las filas con 100 ms como las filas de un enlace real. En esta ruta, la misma copia de 300 MiB tomó 55 s en cada dirección con el retraso, lo que son unos 5.5 MiB por segundo. La red en modo usuario pasa cada conexión a través de un proceso en el host, y el retraso cortó su tasa por un factor de unos 18. No medimos un enlace real con 100 ms, así que no podemos dar sus números.
+No leas las filas con 100 ms como las filas de un enlace real. En esta ruta, la misma copia de 300 MiB tomó 55 s en cada dirección con el retraso. Son unos 5.5 MiB por segundo. La red en modo usuario pasa cada conexión por un proceso en el host. El retraso cortó su tasa por un factor de unos 18. No medimos un enlace real con 100 ms, así que no podemos dar sus números.
 
-**Medimos** las dos celdas que el run anterior perdió, con el método de ese run y cinco ciclos cada una. El bucket estaba en un contenedor en el mismo guest, con 100 ms agregados. A 200 MiB el suspend síncrono tomó una mediana de 7.17 s (5.26 a 8.43). La petición tomó 8.74 s (6.98 a 12.83) a su primer 200. A 1,000 MiB el suspend tomó 14.17 s (12.89 a 14.66), y la petición tomó 16.16 s (16.05 a 16.47). Seis de estas diez peticiones recibieron un 504 primero.
+**Medimos** las dos celdas que la ejecución anterior perdió, con el método de esa ejecución y cinco ciclos cada una. El bucket estaba en un contenedor en el mismo guest, con 100 ms agregados. A 200 MiB el suspend síncrono tomó una mediana de 7.17 s (5.26 a 8.43). La petición tomó 8.74 s (6.98 a 12.83) a su primer 200. A 1,000 MiB el suspend tomó 14.17 s (12.89 a 14.66), y la petición tomó 16.16 s (16.05 a 16.47). Seis de estas diez peticiones recibieron un 504 primero.
 
 Así que los mismos 200 MiB con el mismo retraso tomaron 8.74 s en una ruta y 55.1 s en la otra.
 
@@ -278,9 +286,9 @@ En el script, `kc` es `kubectl` con el kubeconfig del cluster. El plugin corre e
 
 ## Lo que viene
 
-Nuestro object store fue rustfs en cada run. Corrió en el cluster, en un contenedor en el mismo guest, y en otro guest del mismo servidor. Nuestro Postgres externo corrió en el mismo guest y en otro guest. La próxima edición agrega Google Cloud Storage, Amazon S3, y un enlace real con 100 ms de retraso. También agrega una base de datos gestionada, un restore de Postgres, y un restore de bucket. [Lo que viene en la próxima edición](#s-next-edition) tiene la lista completa.
+Nuestro object store fue rustfs en cada ejecución. Corrió en el cluster, en un contenedor en el mismo guest, y en otro guest del mismo servidor. Nuestro Postgres externo corrió en el mismo guest y en otro guest. La próxima edición agrega Google Cloud Storage, Amazon S3, y un enlace real con 100 ms de retraso. También agrega una base de datos gestionada, un restore de Postgres, y un restore de bucket. [Lo que viene en la próxima edición](#s-next-edition) tiene la lista completa.
 
-Hasta esos runs, no damos ningún procedimiento de backup probado. Dos backups a la misma hora del reloj no son un backup consistente. Un suspend o un delete entre ellos deja filas y objetos fuera de sincronía.
+Hasta esas ejecuciones, no damos ningún procedimiento de backup probado. Dos backups a la misma hora del reloj no son un backup consistente. Un suspend o un delete entre ellos deja filas y objetos fuera de sincronía.
 
 ```takeaways
 - Lista actores con `kubectl ate get actor`, porque Kubernetes no guarda ningún objeto actor.
@@ -290,7 +298,7 @@ Hasta esos runs, no damos ningún procedimiento de backup probado. Dos backups a
 - Dimensiona el disco del nodo para la memoria de todos los actores que suspendan ahí en 30 minutos.
 - Ejecuta `setup.sql` en una transacción cuando prepares un Postgres externo.
 - Mide el viaje de ida y vuelta desde tus nodos al bucket antes de prometer un tiempo de resume.
-- Reenvía una petición después de un 504 en un resume desde un bucket lejano, y no envíes revert.
+- Reenvía una petición tras un 504 en un resume desde un bucket lejano. No envíes revert.
 - Dale al plugin de object store una CA con `AWS_CA_BUNDLE`, porque la instalación no tiene ajuste para ello.
 ```
 

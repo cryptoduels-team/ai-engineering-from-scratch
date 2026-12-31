@@ -1,25 +1,25 @@
 (function () {
   "use strict";
   const steps = [
-    { label: "Validate", detail: "Apply the shared deterministic boundary." },
-    { label: "Choose", detail: "Keep route and capability separate." },
+    { label: "Validar", detail: "Aplica el límite determinista compartido." },
+    { label: "Elige", detail: "Mantén separados la ruta y la capacidad." },
     {
-      label: "Retain",
-      detail: "Store inspectable evidence and response state.",
+      label: "Conserva",
+      detail: "Almacena evidencia inspeccionable y estado de la respuesta.",
     },
   ];
   window.AIFSProjectFigures.register("pj-support-agent-with-google-adk-1", {
-    title: "Redact before any model request",
+    title: "Redacta antes de cualquier solicitud al modelo",
     steps,
     caption:
-      "The two documented patterns are a limited example, not a complete privacy filter.",
+      "Los dos patrones documentados son un ejemplo limitado, no un filtro de privacidad completo.",
     lab: {
       controls: [
         {
           key: "text",
-          label: "Ticket text",
+          label: "Texto del ticket",
           type: "text",
-          value: "invoice for learner@example.invalid api_key=EXAMPLE_VALUE",
+          value: "factura para learner@example.invalid api_key=EXAMPLE_VALUE",
         },
       ],
       calculate(v) {
@@ -29,25 +29,25 @@
         const valid = v.text.trim() && v.text.length <= 10000;
         return {
           summary: valid
-            ? "Only the cleaned text may enter the session."
-            : "Reject the ticket.",
+            ? "Solo el texto limpiado puede entrar a la sesión."
+            : "Rechaza el ticket.",
           metrics: [
-            { label: "Input characters", value: v.text.length },
+            { label: "Caracteres de entrada", value: v.text.length },
             {
-              label: "Changed by filter",
-              value: clean === v.text ? "no" : "yes",
+              label: "Cambiado por el filtro",
+              value: clean === v.text ? "no" : "sí",
             },
           ],
-          rows: [["Cleaned ticket", clean]],
-          columns: ["Boundary", "Text"],
+          rows: [["Ticket limpiado", clean]],
+          columns: ["Límite", "Texto"],
         };
       },
     },
   });
   const routes = {
-    billing: ["invoice", "refund", "payment"],
-    access: ["password", "login", "account"],
-    platform: ["outage", "latency", "error"],
+    billing: ["factura", "reembolso", "pago"],
+    access: ["clave", "acceso", "cuenta"],
+    platform: ["latencia", "error", "indisponibilidad"],
   };
   const tools = {
     billing: "read_invoice",
@@ -62,25 +62,25 @@
     return {
       scores,
       selected:
-        !scores[0][1] || scores[0][1] === scores[1][1] ? "human" : scores[0][0],
+        !scores[0][1] || scores[0][1] === scores[1][1] ? "humano" : scores[0][0],
     };
   }
   window.AIFSProjectFigures.register("pj-support-agent-with-google-adk-2", {
-    title: "Separate a routing score from permission",
+    title: "Separa la puntuación de enrutamiento del permiso",
     steps,
     caption:
-      "Ties escalate. A valid specialist cannot use another specialist’s tool.",
+      "En caso de empate, escala. Un especialista válido no puede usar la herramienta de otro especialista.",
     lab: {
       controls: [
         {
           key: "text",
-          label: "Ticket text",
+          label: "Texto del ticket",
           type: "text",
-          value: "invoice login",
+          value: "factura acceso",
         },
         {
           key: "tool",
-          label: "Requested capability",
+          label: "Capacidad solicitada",
           type: "select",
           value: "read_invoice",
           options: Object.values(tools).map((value) => ({
@@ -92,15 +92,15 @@
       calculate(v) {
         const r = route(v.text),
           allowed = tools[r.selected] === v.tool;
-        let summary = "Reject the requested capability.";
-        if (r.selected === "human")
-          summary = "Escalate before a model or read capability runs.";
-        else if (allowed) summary = "Authorize " + v.tool;
+        let summary = "Rechaza la capacidad solicitada.";
+        if (r.selected === "humano")
+          summary = "Escala antes de que se ejecute un modelo o una capacidad de lectura.";
+        else if (allowed) summary = "Autoriza " + v.tool;
         return {
           summary,
           metrics: [
-            { label: "Route", value: r.selected },
-            { label: "Allowed", value: allowed ? "yes" : "no" },
+            { label: "Ruta", value: r.selected },
+            { label: "Permitido", value: allowed ? "sí" : "no" },
           ],
           bars: r.scores.map(([label, value]) => ({ label, value, max: 3 })),
         };
@@ -108,15 +108,15 @@
     },
   });
   window.AIFSProjectFigures.register("pj-support-agent-with-google-adk-3", {
-    title: "A response must survive the transition",
+    title: "Una respuesta debe sobrevivir la transición",
     steps,
     caption:
-      "Terminal states cannot accept another event. Human routing permits escalation, not an automatic answer.",
+      "Los estados terminales no pueden aceptar otro evento. El enrutamiento humano permite escalación, no una respuesta automática.",
     lab: {
       controls: [
         {
           key: "state",
-          label: "Current state",
+          label: "Estado actual",
           type: "select",
           value: "routed",
           options: ["received", "routed", "answered", "escalated"].map(
@@ -125,7 +125,7 @@
         },
         {
           key: "event",
-          label: "Event",
+          label: "Evento",
           type: "select",
           value: "respond",
           options: ["classify", "respond", "escalate"].map((value) => ({
@@ -133,12 +133,12 @@
             label: value,
           })),
         },
-        { key: "human", label: "Human route", type: "checkbox", value: false },
+        { key: "human", label: "Ruta humana", type: "checkbox", value: false },
         {
           key: "text",
-          label: "Reply text",
+          label: "Texto de la respuesta",
           type: "text",
-          value: "Use the receipt invoice reference.",
+          value: "Usa la referencia de la factura del recibo.",
         },
       ],
       calculate(v) {
@@ -150,36 +150,36 @@
           next && !(v.event === "respond" && (v.human || !v.text.trim()));
         return {
           summary: valid
-            ? "Transition to " + next
-            : "Reject the transition and preserve prior state.",
-          metrics: [{ label: "Next state", value: valid ? next : v.state }],
+            ? "Transición a " + next
+            : "Rechaza la transición y preserva el estado anterior.",
+          metrics: [{ label: "Estado siguiente", value: valid ? next : v.state }],
           rows: [
             [
-              "Retained response",
-              valid && v.event === "respond" ? v.text.trim() : "none",
+              "Respuesta conservada",
+              valid && v.event === "respond" ? v.text.trim() : "ninguno",
             ],
           ],
-          columns: ["Session field", "Value"],
+          columns: ["Campo de sesión", "Valor"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-support-agent-with-google-adk-4", {
-    title: "Apply the same gate before ADK",
+    title: "Aplica la misma compuerta antes de ADK",
     steps,
     caption:
-      "Real SDK tests establish graph behavior. A deterministic fixture model is labeled; it does not establish language-model quality.",
+      "Las pruebas reales del SDK establecen el comportamiento del grafo. Un modelo fixture determinista está etiquetado; no establece la calidad del modelo de lenguaje.",
     lab: {
       controls: [
         {
           key: "text",
-          label: "Ticket topic",
+          label: "Tema del ticket",
           type: "text",
-          value: "account login",
+          value: "cuenta de acceso",
         },
         {
           key: "proposed",
-          label: "Model-proposed route",
+          label: "Ruta propuesta por el modelo",
           type: "select",
           value: "access",
           options: ["billing", "access", "platform"].map((value) => ({
@@ -190,27 +190,27 @@
       ],
       calculate(v) {
         const r = route(v.text);
-        const valid = r.selected !== "human" && r.selected === v.proposed;
-        let summary = "Reject the route override before running ADK.";
-        if (r.selected === "human")
-          summary = "Human escalation: no ADK model calls.";
+        const valid = r.selected !== "humano" && r.selected === v.proposed;
+        let summary = "Rechaza la sobrescritura de ruta antes de ejecutar ADK.";
+        if (r.selected === "humano")
+          summary = "Escalación humana: sin llamadas al modelo ADK.";
         else if (valid)
           summary =
-            "Run triage and specialist on cleaned text and authorized guidance.";
+            "Ejecuta triage y especialista con texto limpiado y orientación autorizada.";
         return {
           summary,
           metrics: [
-            { label: "Allowed route", value: r.selected },
-            { label: "Model calls", value: valid ? 2 : 0 },
+            { label: "Ruta permitida", value: r.selected },
+            { label: "Llamadas al modelo", value: valid ? 2 : 0 },
           ],
           rows: [
-            ["Read capability", valid ? tools[r.selected] : "none"],
+            ["Capacidad de lectura", valid ? tools[r.selected] : "ninguno"],
             [
-              "Reply state",
-              valid ? "answered with retained draft" : "no automatic answer",
+              "Estado de la respuesta",
+              valid ? "respondido con borrador conservado" : "sin respuesta automática",
             ],
           ],
-          columns: ["Gate result", "Value"],
+          columns: ["Resultado de la compuerta", "Valor"],
         };
       },
     },

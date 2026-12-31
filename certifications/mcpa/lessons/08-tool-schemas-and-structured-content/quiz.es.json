@@ -4,31 +4,31 @@
   "questions": [
     {
       "stage": "pre",
-      "question": "Una tool no toma parámetros. ¿Cuál es la forma recomendada de declararlo en inputSchema para que solo se acepte un objeto vacío?",
+      "question": "Una herramienta no toma parámetros. ¿Cuál es la forma recomendada de declararlo en inputSchema para que solo se acepte un objeto vacío?",
       "options": [
         "Un valor null, omitido por completo para que ningún cliente valide la llamada",
         "Solo type object, que acepta cualquier objeto, incluso con propiedades",
         "type object con additionalProperties false, que solo acepta objetos vacíos",
-        "Un schema vacío sin la clave type, que acepta cualquier valor JSON"
+        "Un esquema vacío sin la clave type, que acepta cualquier valor JSON"
       ],
       "correct": 2,
       "explanation": "La forma recomendada sin parámetros es type object con additionalProperties false, que acepta explícitamente solo un objeto vacío; inputSchema nunca debe ser null."
     },
     {
       "stage": "check",
-      "question": "El inputSchema de una tool no tiene ningún campo $schema. ¿Qué dialecto rige cómo un cliente valida los argumentos contra él en 2026-07-28?",
+      "question": "El inputSchema de una herramienta no tiene ningún campo $schema. ¿Qué dialecto rige cómo un cliente valida los argumentos contra él en 2026-07-28?",
       "options": [
         "Draft-07, mantenido como valor por defecto de respaldo para compatibilidad con servidores antiguos",
         "El dialecto contra el que la SDK propia del cliente conectado resulta estar construida",
-        "El objeto schema de OpenAPI 3.1, ya que los schemas de tool de MCP reutilizan su modelo de objeto",
-        "JSON Schema 2020-12, el dialecto por defecto que usa un schema cuando $schema no está presente"
+        "El objeto schema de OpenAPI 3.1, ya que los schemas de herramienta de MCP reutilizan su modelo de objeto",
+        "JSON Schema 2020-12, el dialecto por defecto que usa un esquema cuando $schema no está presente"
       ],
       "correct": 3,
-      "explanation": "Cuando un schema omite $schema, MCP lo deja por defecto en JSON Schema 2020-12; un schema puede declarar explícitamente otro dialecto, pero 2020-12 es siempre el valor de respaldo."
+      "explanation": "Cuando un esquema omite $schema, MCP lo deja por defecto en JSON Schema 2020-12; un esquema puede declarar explícitamente otro dialecto, pero 2020-12 es siempre el valor de respaldo."
     },
     {
       "stage": "check",
-      "question": "Una tool declara un outputSchema y una llamada a ella tiene éxito. ¿Qué debe contener el resultado, según la especificación de tools de 2026-07-28?",
+      "question": "Una herramienta declara un outputSchema y una llamada a ella tiene éxito. ¿Qué debe contener el resultado, según la especificación de herramientas de 2026-07-28?",
       "options": [
         "structuredContent conforme a outputSchema, además de los mismos datos serializados como texto",
         "Solo structuredContent, ya que un valor conforme al schema hace cualquier texto redundante",
@@ -40,7 +40,7 @@
     },
     {
       "stage": "check",
-      "question": "Un argumento de tools/call no pasa el inputSchema de la tool, por ejemplo falta un campo obligatorio. ¿Qué devuelve un servidor conforme 2026-07-28?",
+      "question": "Un argumento de tools/call no pasa el inputSchema de la herramienta, por ejemplo falta un campo obligatorio. ¿Qué devuelve un servidor conforme 2026-07-28?",
       "options": [
         "Un resultado normal con isError en false, ya que el servidor produjo una respuesta",
         "Un resultado normal con isError en true y un content que explica qué corregir",
@@ -52,10 +52,10 @@
     },
     {
       "stage": "post",
-      "question": "El inputSchema de una tool tiene un $ref que se resuelve a https://schemas.example.com/common.json. ¿Qué debe hacer una implementación conforme con esa referencia por defecto?",
+      "question": "El inputSchema de una herramienta tiene un $ref que se resuelve a https://schemas.example.com/common.json. ¿Qué debe hacer una implementación conforme con esa referencia por defecto?",
       "options": [
-        "Rechazar por completo la definición de la tool, ya que inputSchema nunca puede contener una ref",
-        "Obtener la URL la primera vez que valida el schema y después cachear la respuesta",
+        "Rechazar por completo la definición de la herramienta, ya que inputSchema nunca puede contener una ref",
+        "Obtener la URL la primera vez que valida el esquema y después cachear la respuesta",
         "Negarse a dereferenciarla automáticamente, ya que las refs de red requieren un opt-in explícito",
         "Tratar la propiedad referenciada como sin restricciones y aceptar cualquier valor que llegue ahí"
       ],
@@ -64,15 +64,15 @@
     },
     {
       "stage": "post",
-      "question": "¿Cuál de estos nombres de tool candidatos cumple las reglas de nomenclatura que debe seguir un servidor conforme 2026-07-28?",
+      "question": "¿Cuál de estos nombres de herramienta candidatos cumple las reglas de nomenclatura que debe seguir un servidor conforme 2026-07-28?",
       "options": [
-        "Un nombre de 200 caracteres construido concatenando una frase completa sobre la tool",
+        "Un nombre de 200 caracteres construido concatenando una frase completa sobre la herramienta",
         "\"get user\", separando las dos palabras del nombre con un espacio simple",
         "get/user@2026, mezclando una barra con un signo de arroba en un mismo nombre",
         "admin.tools.list, construido solo con letras y puntos y sin espacios"
       ],
       "correct": 3,
-      "explanation": "Los nombres de tool deben mantenerse entre 1 y 128 caracteres de letras, dígitos, guion bajo, guion y punto; los espacios, el signo de arroba y la barra quedan fuera de ese conjunto de caracteres permitido."
+      "explanation": "Los nombres de herramienta deben mantenerse entre 1 y 128 caracteres de letras, dígitos, guion bajo, guion y punto; los espacios, el signo de arroba y la barra quedan fuera de ese conjunto de caracteres permitido."
     }
   ]
 }

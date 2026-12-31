@@ -1,6 +1,6 @@
 # create_agent y el grafo que construye
 
-> `create_agent` compila un grafo de LangGraph con un nodo `model`, un nodo `tools` cuando hay herramientas, y un nodo por cada hook de middleware, con un límite de recursión de 9999.
+> `create_agent` compila un grafo de LangGraph con un nodo `model`, un nodo `tools` si hay herramientas un nodo por hook de middleware y recursion_limit 9999.
 
 Pasas un modelo, dos herramientas y un prompt a `create_agent`, y recibes de vuelta un objeto con `invoke` y `stream`. Parece un helper de chat. Es un grafo de LangGraph compilado, y cada error, chunk de stream y checkpoint del agente nombra uno de sus nodos.
 
@@ -19,7 +19,7 @@ La firma en el pin tiene dos parámetros posicionales y trece parámetros de pal
 | `system_prompt` | `None` | Un string se convierte en un `SystemMessage`. Va delante de los mensajes en cada llamada al modelo y queda fuera del estado. |
 | `middleware` | `()` | Cada hook de cada middleware se convierte en un nodo o un wrapper. El middleware también puede agregar herramientas y claves de estado. |
 | `response_format` | `None` | Un schema agrega una herramienta de salida estructurada o un formato de proveedor. [La sección 4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) explica ambos. |
-| `state_schema`, `context_schema` | `None` | El tipo de estado y el tipo de `context` para cada run. |
+| `state_schema`, `context_schema` | `None` | El tipo de estado y el tipo de `context` para cada ejecución. |
 | `checkpointer`, `store` | `None` | Estado guardado por thread, y memoria de largo plazo. La Parte 5 cubre ambos. |
 | `interrupt_before`, `interrupt_after` | `None` | Pausas estáticas antes o después de nodos nombrados. |
 | `name`, `debug`, `cache`, `transformers` | `None`, `False`, `None`, `None` | Un nombre de grafo, salida de debug, una caché de nodos y transformers de stream. |
@@ -84,7 +84,7 @@ Los hooks `wrap_model_call` y `wrap_tool_call` no agregan ningún nodo. Corren d
 id: fig-4-1
 kind: structure
 title: qué construye cada argumento de create_agent
-claim: Las herramientas construyen el nodo tools, el middleware construye nodos de hook y wrappers, y el prompt y el formato de respuesta cambian cada llamada al modelo sin un nodo propio.
+claim: Las herramientas construyen el nodo tools, el middleware nodos de hook y wrappers, y el prompt y el formato de respuesta cambian cada llamada sin nodo propio.
 caption: Lee los tres grafos de arriba. Cada uno agrega un argumento a create_agent. Una arista sólida tiene un siguiente nodo, y una arista ámbar discontinua elige el siguiente nodo en tiempo de ejecución. De capture/out/05-agent-graph.txt y capture/out/09-middleware-order.txt.
 ```
 
@@ -92,7 +92,7 @@ caption: Lee los tres grafos de arriba. Cada uno agrega un argumento a create_ag
 
 **AgentState:** el tipo de estado de todo agente, con las claves `messages`, `jump_to` y `structured_response`.
 
-`messages` usa el reducer `add_messages`, así que cada nodo agrega o reemplaza mensajes por id. `jump_to` es privado y dura un paso. Un middleware lo fija para mover el run a `model`, `tools` o el final. `structured_response` está en la salida y nunca en la entrada {{code libs/langchain_v1/langchain/agents/middleware/types.py}}. El middleware puede agregar claves propias, y el `state_schema` que pases gana un conflicto.
+`messages` usa el reducer `add_messages`, así que cada nodo agrega o reemplaza mensajes por id. `jump_to` es privado y dura un paso. Un middleware lo fija para mover la ejecución a `model`, `tools` o el final. `structured_response` está en la salida y nunca en la entrada {{code libs/langchain_v1/langchain/agents/middleware/types.py}}. El middleware puede agregar claves propias, y el `state_schema` que pases gana un conflicto.
 
 ## El bucle y cuándo se detiene
 
@@ -114,11 +114,11 @@ lang: json
 La función de arista lee el estado después de cada llamada al modelo, en este orden {{code libs/langchain_v1/langchain/agents/factory.py:1991-2042}}:
 
 1. Un valor `jump_to` fijado por un middleware gana.
-2. Ningún mensaje AI en el estado termina el run.
-3. Un mensaje AI sin llamadas a herramienta termina el run.
-4. Las llamadas a herramienta que aún no tienen resultado van a `tools`, cada una como su propio `Send`, así que las llamadas paralelas corren como tareas paralelas.
-5. Un `structured_response` nuevo termina el run.
-6. Si no, el run vuelve a `model`.
+2. Ningún mensaje AI en el estado termina la ejecución.
+3. Un mensaje AI sin llamadas a herramienta termina la ejecución.
+4. Las llamadas a herramienta sin resultado van a `tools`, cada una como su propio `Send`, y las paralelas corren como tareas paralelas.
+5. Un `structured_response` nuevo termina la ejecución.
+6. Si no, la ejecución vuelve a `model`.
 
 Una llamada a herramienta de salida estructurada no se envía a `tools`. El nodo `model` la maneja, como muestra [la sección 4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy). Un agente sin herramientas con un `ToolStrategy` o `AutoStrategy` tiene una arista de `model` a `model` en lugar del nodo `tools`. Esa arista comprueba `jump_to`, luego un `structured_response` nuevo, y si no buclea {{code libs/langchain_v1/langchain/agents/factory.py:2045-2068}}. Sin herramientas y con un `ProviderStrategy`, el nodo `model` va directo al final {{code libs/langchain_v1/langchain/agents/factory.py:1790-1803}}.
 
@@ -179,7 +179,7 @@ Una línea de nodo da un id y una etiqueta. `:::first` marca `__start__`, y `:::
 id: fig-4-1b
 kind: structure
 title: de las líneas de draw_mermaid a un dibujo
-claim: Cada línea de nodo de draw_mermaid se convierte en un nodo, y cada línea de arista se convierte en una flecha, sólida para --> y discontinua para -.->.
+claim: Cada línea de nodo de draw_mermaid da un nodo, y cada línea de arista una flecha, sólida para --> y discontinua para -.->.
 caption: Empareja las líneas de nodos numeradas a la izquierda con los nodos numerados a la derecha. Cada línea de arista muestra el estilo de flecha al que se convierte. De capture/out/48-draw-agent.txt.
 ```
 
@@ -236,13 +236,13 @@ keyword defaults:
 
 El método de API codifica todo el texto de Mermaid en base64. Pone el resultado en la URL de un request GET a un servicio público de renderizado {{code libs/core/langchain_core/runnables/graph_mermaid.py:463-501}}. Así que tus nombres de nodos, nombres de herramientas y metadata de los nodos salen de tu máquina en esa URL. No llames al defecto en un grafo cuyos nombres sean privados.
 
-`base_url` envía el mismo request a un servidor Mermaid que tú ejecutas {{code libs/core/langchain_core/runnables/graph_mermaid.py:463}}. El método `PYPPETEER` renderiza en un navegador headless local, con el paquete `pyppeteer`. Esa página aún carga el script de Mermaid desde una red de entrega de contenido pública, así que también necesita la red {{code libs/core/langchain_core/runnables/graph_mermaid.py:389-393}}. El kit no llama ninguno de los dos métodos. Captura el texto de Mermaid, y las figuras de este manual dibujan ese texto offline.
+`base_url` envía el mismo request a un servidor Mermaid que tú ejecutas {{code libs/core/langchain_core/runnables/graph_mermaid.py:463}}. El método `PYPPETEER` renderiza en un navegador headless local, con el paquete `pyppeteer`. Esa página aún carga el script de Mermaid desde una CDN pública, así que también necesita la red {{code libs/core/langchain_core/runnables/graph_mermaid.py:389-393}}. El kit no llama ninguno de los dos métodos. Captura el texto de Mermaid, y las figuras de este manual dibujan ese texto offline.
 
 ## Llamadas a herramienta paralelas y max_concurrency
 
 **max_concurrency:** la clave de la run config que limita cuántas tareas de un paso corren al mismo tiempo.
 
-**Medimos** llamadas a herramienta paralelas en el guest del servidor x86, 32 vCPU. Se le pidió a Qwen3 4B de 1 a 16 llamadas paralelas e hizo 2, 2, 4, 8, 16. Las celdas de ToolNode ejecutaron su respuesta real, 5 veces cada una. `create_agent` llamó al modelo en cada run, pidió 8, 3 veces cada una. La herramienta ejecutó un `pg_sleep` de 200 ms en PostgreSQL.
+**Medimos** llamadas a herramienta paralelas en el guest del servidor x86, 32 vCPU. Se le pidió a Qwen3 4B de 1 a 16 llamadas paralelas e hizo 2, 2, 4, 8, 16. Las celdas de ToolNode ejecutaron su respuesta real, 5 veces cada una. `create_agent` llamó al modelo en cada ejecución, pidió 8, 3 veces cada una. La herramienta ejecutó un `pg_sleep` de 200 ms en PostgreSQL.
 
 | `ToolNode` y llamada | 16 llamadas, cap 1 | 16 llamadas, cap 8 | 16 llamadas, sin cap |
 |---|---|---|---|
@@ -256,13 +256,13 @@ El método de API codifica todo el texto de Mermaid en base64. Pone el resultado
 | `ainvoke`, herramienta async | 1,668.7 ms, 1 a la vez | 421.9 ms, 4 a la vez | 210.5 ms, 8 a la vez |
 | `ainvoke`, herramienta sync | 1,669.7 ms, 1 a la vez | 431.0 ms, 4 a la vez | 231.2 ms, 8 a la vez |
 
-Cada celda de `ToolNode` da el wall time mediano y el número más grande de llamadas que corrieron a la vez. Cada celda de `create_agent` da el tiempo mediano desde el primer inicio de herramienta hasta el último fin de herramienta. Un run completo tomó 12 a 14 s con el modelo. Cada run exitoso ejecutó cada llamada una vez y escribió un `ToolMessage` por ella.
+Cada celda de `ToolNode` da el wall time mediano y el número más grande de llamadas que corrieron a la vez. Cada celda de `create_agent` da el tiempo mediano desde el primer inicio de herramienta hasta el último fin de herramienta. Una ejecución completa tomó 12 a 14 s con el modelo. Cada ejecución exitosa ejecutó cada llamada una vez y escribió un `ToolMessage` por ella.
 
-`create_agent` aplicó el cap en cada modo, porque cada llamada es su propia tarea `Send`. Sin cap, las herramientas sync corren en un thread pool. El pool por defecto de Python es min(32, cpu+4). Eso son 14 en el Mac de 10 núcleos y 32 en el guest, donde 16 llamadas sync corrieron a la vez en 264 ms.
+`create_agent` aplicó el cap en cada modo, porque cada llamada es su propia tarea `Send`. Sin cap, las herramientas sync corren en un thread pool. El pool por defecto de Python es min(32, cpu+4). Eso son 14 en el Mac de 10 núcleos y 32 en el guest, donde 16 llamadas sync corrieron juntas en 264 ms.
 
-La clave `max_concurrency` también fija el tamaño de ese pool, así que un valor por encima del defecto lo hace más grande {{code libs/core/langchain_core/runnables/config.py:659-675}}. Las herramientas async bajo `ainvoke` no tuvieron cap por defecto. Una herramienta con solo cuerpo async lanzó `NotImplementedError` bajo `invoke` en 125 de 125 filas de ToolNode y 9 de 9 runs de agente.
+La clave `max_concurrency` también fija el tamaño de ese pool, así que un valor por encima del defecto lo agranda {{code libs/core/langchain_core/runnables/config.py:659-675}}. Las herramientas async bajo `ainvoke` no tuvieron cap por defecto. Una herramienta con solo cuerpo async lanzó `NotImplementedError` bajo `invoke` en 125 de 125 filas de ToolNode y 9 de 9 ejecuciones de agente.
 
-Un `ToolNode` plano bajo `ainvoke` ignoró el cap, para herramientas async y para herramientas sync. El issue langgraph#8517 reporta el caso async {{issue langgraph#8517}}. Nuestros runs lo reproducen y muestran que las herramientas sync en el path async también están afectadas. Bajo `invoke`, `ToolNode` aplicó el cap. Fija `max_concurrency` en el run cuando una herramienta llame a un servicio con límite de tasa, y usa `create_agent` cuando necesites el cap bajo `ainvoke`.
+Un `ToolNode` invocado directamente mediante `ainvoke` ignoró el límite tanto para herramientas síncronas como asíncronas. La incidencia langgraph#8517 describe el caso asíncrono {{issue langgraph#8517}}. Lo reprodujimos y comprobamos que también afecta a las herramientas síncronas invocadas por la vía asíncrona. Con `invoke`, `ToolNode` sí respetó el límite. Configura `max_concurrency` si una herramienta accede a un servicio que limita la frecuencia de solicitudes. Usa `create_agent` si necesitas respetar ese límite con `ainvoke`.
 
 ## Los valores por defecto en el grafo compilado
 
@@ -287,11 +287,11 @@ agent.stream_mode = 'updates'
 type langgraph.graph.state.CompiledStateGraph
 ```
 
-El límite de 9999 pasos se aplica a cada run que no pase su propio `recursion_limit`. El stream mode por defecto es `updates`, así que un stream sin mode entrega un chunk por cada nodo que corrió. [La sección 1.3](#s-one-create-agent-run) ejecuta un agente contra el límite y muestra los chunks. Un `name` también agrega `lc_agent_name` al metadata.
+El límite de 9999 pasos se aplica a cada ejecución que no pase su propio `recursion_limit`. El stream mode por defecto es `updates`, así que un stream sin mode entrega un chunk por cada nodo que corrió. [La sección 1.3](#s-one-create-agent-run) ejecuta un agente contra el límite y muestra los chunks. Un `name` también agrega `lc_agent_name` al metadata.
 
 ## Cuánto cuesta la capa del agente
 
-**Medimos** una tarea en el Mac: dos herramientas y tres llamadas al modelo, contra Qwen3 4B en Ollama, 40 runs mezclados cada uno. Un bucle `openai` plano y `create_agent` enviaron los mismos schemas de herramienta y recibieron la misma respuesta en cada run. Un proxy cronometró cada llamada al modelo, y el tiempo fuera del modelo es el resto del run.
+**Medimos** una tarea en el Mac: dos herramientas y tres llamadas al modelo, contra Qwen3 4B en Ollama, 40 ejecuciones mezclados cada uno. Un bucle `openai` plano y `create_agent` enviaron los mismos schemas de herramienta y recibieron la misma respuesta en cada ejecución. Un proxy cronometró cada llamada al modelo, y el tiempo fuera del modelo es el resto de la ejecución.
 
 | Variante | Tiempo fuera del modelo, mediana | Más que el bucle plano, mismo round |
 |---|---|---|
@@ -301,7 +301,7 @@ El límite de 9999 pasos se aplica a cada run que no pase su propio `recursion_l
 | `create_agent` con `InMemorySaver` | 37.6 ms | 12.2 ms |
 | `StateGraph` hecho a mano | 36.7 ms | 11.5 ms |
 
-La capa del agente agregó unos 5 ms por cada llamada al modelo. Con `create_agent`, 2.3% de un run de 1.8 s estaba fuera del modelo. [La sección 8.3](#s-cost-the-framework-against-a-plain-sdk-loop) da la historia completa del costo, con tokens, bytes de request y tiempo de import.
+La capa del agente agregó unos 5 ms por cada llamada al modelo. Con `create_agent`, 2.3% de una ejecución de 1.8 s estaba fuera del modelo. [La sección 8.3](#s-cost-the-framework-against-a-plain-sdk-loop) da la historia completa del costo, con tokens, bytes de request y tiempo de import.
 
 ```takeaways
 - Espera un nodo de herramientas solo cuando el agente tenga una herramienta o un middleware wrap_tool_call.
@@ -309,7 +309,7 @@ La capa del agente agregó unos 5 ms por cada llamada al modelo. Con `create_age
 - Pasa recursion_limit en cada run, porque el defecto del agente es de 9999 pasos.
 - Transmite sin mode para obtener updates, el defecto de cada agente.
 - Presupuesta unos 5 ms de overhead del agente por cada llamada al modelo, muy por debajo del tiempo de modelo.
-- Fija max_concurrency en el run para limitar las llamadas a herramienta paralelas de create_agent, y no de un ToolNode plano bajo ainvoke.
+- Fija max_concurrency en el run para limitar las llamadas paralelas de create_agent, no las de un ToolNode bajo ainvoke.
 - Dale a cada herramienta un cuerpo sync cuando el agente corra bajo invoke.
 - Dibuja un grafo desde draw_mermaid, porque draw_mermaid_png envía el texto del grafo a un servicio público.
 ```

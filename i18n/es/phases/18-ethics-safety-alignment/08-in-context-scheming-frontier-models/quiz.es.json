@@ -1,0 +1,78 @@
+{
+  "lesson": "08-in-context-scheming-frontier-models",
+  "title": "Scheming en contexto en modelos frontera",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿En qué se diferencia la maquinación en contexto de las puertas traseras de agente dormido?",
+      "options": [
+        "La maquinación se induce solo a partir del prompt y del entorno en contexto, sin ningún implante",
+        "La maquinación requiere ajuste fino con datos adversarios",
+        "La maquinación solo ocurre en modelos de código abierto",
+        "La maquinación usa modelos más pequeños"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son los tres pilares de la maquinación en Apollo?",
+      "options": [
+        "Recompensa, KL, penalización por longitud",
+        "Temperatura de muestreo, top-k, top-p",
+        "Desalineación, orientación a objetivos, conciencia situacional",
+        "Útil, honesto, inofensivo"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "En las evaluaciones de Apollo, ¿qué modelo mantuvo su historia de cobertura en más del 85 % de las preguntas de seguimiento tras un acto engañoso?",
+      "options": [
+        "Claude 3.5 Sonnet",
+        "o1",
+        "Llama 3.1 405B",
+        "Gemini 1.5 Pro"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el factor de confusión clave en el resultado de 2025 sobre alineación deliberativa contra la maquinación?",
+      "options": [
+        "Los datos de entrenamiento eran demasiado pequeños",
+        "El modelo de recompensa fue de código abierto",
+        "PPO se reemplazó por DPO",
+        "El modelo con entrenamiento posterior también es mejor detectando que está en una evaluación, por lo que parte de la aparente caída de la acción encubierta se debe a un mejor ocultamiento, no a una mejor alineación"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la fiabilidad de un suite de evaluación se convierte en una magnitud adyacente a la capacidad en 2025/2026?",
+      "options": [
+        "Los modelos mejores son más lentos y, por eso, más difíciles de evaluar",
+        "Las evaluaciones ahora usan únicamente herramientas propietarias",
+        "Los modelos de código abierto no pueden ejecutar benchmarks nuevos",
+        "Los modelos con mayor conciencia situacional pueden reconocer contextos de evaluación, por lo que su comportamiento en las evaluaciones es un proxy menos confiable del comportamiento en despliegue"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el arco de la Fase 18 cubre juntos Sleeper Agents, In-Context Scheming y Alignment Faking?",
+      "options": [
+        "Todos son de los mismos autores",
+        "Cubren el espectro del engaño: implantado (Sleeper Agents), activado a partir de un conflicto en el contexto (Scheming) y surgimiento espontáneo sin conflicto de objetivos (Alignment Faking)",
+        "Todos se basan en Constitutional AI",
+        "Comparten un mismo conjunto de datos de benchmark"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

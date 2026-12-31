@@ -16,7 +16,7 @@ related: [production-mlops/narrow-auto-remediation, production-mlops/two-models-
 updated: 2026-11-03
 ---
 
-Un modelo entrenado con tus logs, temperaturas de GPU y patrones de error predice la mayoría de las caídas diez a quince minutos antes de que ocurran. El equipo quiere lanzarlo como un panel de dashboard. Diseña qué hace el sistema con una predicción, y defiende el diseño.
+Un modelo entrenado con tus registros, temperaturas de GPU y patrones de error predice la mayoría de las caídas diez a quince minutos antes de que ocurran. El equipo quiere lanzarlo como un panel de dashboard. Diseña qué hace el sistema con una predicción, y defiende el diseño.
 
 ## Respuesta corta
 
@@ -31,7 +31,7 @@ La lección cita un resultado de investigación: un modelo entrenado con líneas
 ### El diseño
 
 1. **Clasifica la predicción.** ¿Qué falla se viene: una exhaución de memoria, un slow-down térmico, una ráfaga de errores de proveedor? Adjunta la confianza.
-2. **Mapea cada clase a una acción.** El conjunto seguro de la lección es estrecho: reinicia un pod, revierte un deploy, escala dentro de límites pre-aprobados. Un drain no está en esa lista, así que necesita aprobación antes de correr solo. Drena el pod del balanceador de carga y reinícialo antes de que se caiga. Escala el pool dentro de límites aprobados. Pagea a una persona con la predicción y la evidencia.
+2. **Mapea cada clase a una acción.** El conjunto seguro de la lección es estrecho: reinicia un pod, revierte un despliegue, escala dentro de límites pre-aprobados. Un drain no está en esa lista, así que necesita aprobación antes de correr solo. Drena el pod del balanceador de carga y reinícialo antes de que se caiga. Escala el pool dentro de límites aprobados. Pagea a una persona con la predicción y la evidencia.
 3. **Encaja la acción en el lead time.** Un drain más un reemplazo deben completar dentro de los diez a quince minutos, así que el reemplazo tiene que estar warm ya. Un arranque en frío de un modelo grande toma minutos y puede comerse toda la ventana.
 4. **Registra resultados.** Cada predicción, su clase, la acción tomada y si la caída ocurrió. La precisión y el recall por clase vienen de este log, no del paper.
 5. **Guarda el blast radius.** Nunca corras dos drains automáticos en el mismo pool a la vez, y nunca dreines bajo un pico de carga sin un spares warm.

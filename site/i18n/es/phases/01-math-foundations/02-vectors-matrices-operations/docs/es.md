@@ -2,10 +2,10 @@
 
 > Toda red neuronal es solo multiplicación de matrices con pasos adicionales.
 
-**Type:** Build
-**Languages:** Python, Julia
-**Prerequisites:** Fase 1, Lección 01 (Intuición de Álgebra Lineal)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, Julia
+**Prerrequisitos:** Fase 1, Lección 01 (Intuición de Álgebra Lineal)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -46,7 +46,7 @@ Un vector 2D `[3, 4]` apunta a las coordenadas (3, 4) en un plano. Su longitud (
 Una matriz es una cuadrícula 2D. Filas y columnas. Una matriz $m \times n$ tiene $m$ filas y $n$ columnas.
 
 ```math
-A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \quad \text{2x3 matrix (2 rows, 3 columns)}
+A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \quad \text{matriz de 2x3 (2 filas, 3 columnas)}
 ```
 
 En las redes neuronales, las matrices de pesos transforman los vectores de entrada en vectores de salida. Una capa con 784 entradas y 128 salidas usa una matriz de pesos de 128x784.
@@ -102,7 +102,7 @@ Cuando sumas un vector de sesgo a una matriz de salidas, las formas no coinciden
 | 1  2  3 |   +   [10, 20, 30]
 | 4  5  6 |
 
-Broadcasting stretches the vector across rows:
+Broadcasting estira el vector a lo largo de las filas:
 
 | 1  2  3 |   | 10  20  30 |   | 11  22  33 |
 | 4  5  6 | + | 10  20  30 | = | 14  25  36 |

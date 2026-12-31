@@ -4,13 +4,13 @@ lines: 116-125
 lang: text
 note: Cada línea nombra los códigos y la única acción que les corresponde. La última línea trata de un send reintentado.
 ---
-Most A2A errors describe the request or the task, so resending the same bytes gets the same answer:
+La mayoría de los errores A2A describen la petición o la tarea, así que reenviar los mismos bytes obtiene la misma respuesta:
 
-- `-32603`, HTTP `500` or `503`, or a dropped connection: retry with backoff, and honor `Retry-After` {{spec §3.3.2}}.
-- HTTP `401`: get a fresh credential, then retry.
-- `-32600`, `-32602`, `-32005`, `-32009`, and their `400` forms: fix the request before you send it again.
-- `-32001`: stop, because the id is wrong, purged, or hidden from you {{spec §3.3.2}}.
-- `-32002`, or `-32004` on a terminal task: start a new task, as [CancelTask and terminal states](#s-cancel-task-and-terminal-states) shows.
-- `-32003`, `-32007`, or `-32004` from a capability check: read the card again.
+- `-32603`, HTTP `500` o `503`, o una conexión caída: reintenta con backoff, y honra `Retry-After` {{spec §3.3.2}}.
+- HTTP `401`: consigue una credencial nueva, y luego reintenta.
+- `-32600`, `-32602`, `-32005`, `-32009`, y sus formas `400`: corrige la petición antes de enviarla de nuevo.
+- `-32001`: detente, porque el id es incorrecto, purgado, o está oculto para ti {{spec §3.3.2}}.
+- `-32002`, o `-32004` en una tarea terminal: arranca una tarea nueva, como muestra [CancelTask y estados terminales](#s-cancel-task-and-terminal-states).
+- `-32003`, `-32007`, o `-32004` de una comprobación de capacidad: lee la card de nuevo.
 
-A retried `SendMessage` can start a second task, because duplicate detection by `messageId` is optional {{spec §3.3.1}}. Send the same `messageId` anyway, as [Message](#s-message) explains.
+Un `SendMessage` reintentado puede arrancar una segunda tarea, porque la detección de duplicados por `messageId` es opcional {{spec §3.3.1}}. Envía el mismo `messageId` de todos modos, como explica [Message](#s-message).

@@ -1,12 +1,12 @@
 # sbx exec, sbx cp y sbx ports
 
-> Tres verbos llegan dentro de una sandbox: `exec` ejecuta un comando e inicia una sandbox detenida, `cp` mueve archivos a través del límite, y `ports` usa `tcp4` salvo que le indiques lo contrario.
+> Tres verbos llegan dentro de una sandbox: `exec` ejecuta un comando e inicia una sandbox detenida, `cp` mueve archivos a través del límite, y `ports` usa `tcp4`.
 
-Un servidor dentro de `m101-demo` escucha en el puerto 8080. Desde el host quieres abrirlo, copiar un archivo dentro y leer un resultado afuera. `docker exec`, `docker cp` y `docker run -p` hacen esos trabajos para un contenedor, y `sbx` tiene los mismos tres verbos con una regla cambiada en cada uno. Al terminar esta sección puedes ejecutar un comando como cualquier usuario, copiar un archivo en cualquier dirección y publicar un puerto que `localhost` alcanza.
+Un servidor dentro de `m101-demo` escucha en el puerto 8080. Desde el host quieres abrirlo, copiar un archivo dentro y leer un resultado afuera. `docker exec`, `docker cp` y `docker run -p` hacen esos trabajos para un contenedor, y `sbx` tiene los mismos tres verbos con una regla cambiada en cada uno. Al terminar esta sección puedes ejecutar un comando como cualquier usuario, copiar un archivo en cualquier dirección y publicar un puerto `localhost`.
 
 ## sbx exec
 
-**exec:** `sbx exec [flags] SANDBOX COMMAND [ARG...]` ejecuta un comando dentro de la sandbox, e inicia primero una sandbox detenida {{help-sbx sbx exec}}. Las flags siguen a `docker exec`, pero el exec detached con `-d` o `--detach` no está soportado {{help-sbx sbx exec}}, así que `-d` aparece en la ayuda solo para decir eso. El plugin de 2025 ejecutaba `docker sandbox exec -d` en detached, que [el conflicto C31](#s-ref-sources-and-the-conflicts-register) registra. Con `--cloud`, `sbx exec` rechaza las flags `-d`, `--user` y `--privileged` en lugar de ignorarlas {{help-sbx sbx exec}}.
+**exec:** `sbx exec [flags] SANDBOX COMMAND [ARG...]` ejecuta un comando dentro de la sandbox, e inicia primero una sandbox detenida {{help-sbx sbx exec}}. Las flags siguen a `docker exec`, pero el exec detached (`-d` o `--detach`) no está soportado {{help-sbx sbx exec}}. Así, `-d` aparece en la ayuda solo para decir eso. El plugin de 2025 ejecutaba `docker sandbox exec -d` en detached, que [el conflicto C31](#s-ref-sources-and-the-conflicts-register) registra. Con `--cloud`, `sbx exec` rechaza las flags `-d`, `--user` y `--privileged` en lugar de ignorarlas {{help-sbx sbx exec}}.
 
 El comando corre como el usuario `agent`, uid 1000, con los grupos `sudo` y `docker`, en el directorio del workspace. `-u root` lo ejecuta como root, que la ayuda muestra para `apt-get update` y la captura usa para crear `/opt/marker-from-demo`. `-w` fija otro directorio de trabajo, `-e KEY=VALUE` y `--env-file FILE` fijan variables para ese solo comando, y `-it` abre un shell.
 
@@ -35,7 +35,9 @@ WORKSPACE_DIR=$CAPTURE/fixtures/repo
 
 ## sbx cp
 
-**cp:** `sbx cp SRC DST`, donde un lado es una ruta de sandbox escrita como `SANDBOX:PATH` y el otro lado es una ruta del host {{help-sbx sbx cp}}. Una copia de una sandbox a otra no está soportada {{help-sbx sbx cp}}. El `sbx cp m101-demo:/tmp/out.txt m101-demo-2:/tmp/x` de la captura sale con 1 y ese mensaje, así que enruta esa copia a través del host. Una copia de directorio coloca el directorio mismo en el destino. Cuando el destino es un directorio existente, la fuente entra en él, y `-L` sigue los enlaces simbólicos de la fuente. La ruta de sandbox es una ruta de contenedor, así que `/tmp/in.txt` en la captura queda fuera del mount del workspace y se elimina con la sandbox.
+**cp:** `sbx cp SRC DST`, donde un lado es una ruta de sandbox escrita como `SANDBOX:PATH` y el otro lado es una ruta del host {{help-sbx sbx cp}}. Una copia de una sandbox a otra no está soportada {{help-sbx sbx cp}}. El `sbx cp m101-demo:/tmp/out.txt m101-demo-2:/tmp/x` de la captura sale con 1 y ese mensaje, así que enruta esa copia a través del host. Una copia de directorio coloca el directorio mismo en el destino. Cuando el destino es un directorio existente, la fuente entra en él, y `-L` sigue los enlaces simbólicos de la fuente.
+
+La ruta de sandbox es una ruta de contenedor. Por eso, `/tmp/in.txt` en la captura queda fuera del mount del workspace y se elimina con la sandbox.
 
 La única regla con historial de seguridad es la copia hacia afuera. La release v0.38.0, publicada el 2026-08-06, corrigió una falla que dejaba que una copia hacia afuera con `sbx cp` escapara su destino. La falla es CVE-2026-17106 {{rel-sbx v0.38.0}}.
 
@@ -112,7 +114,7 @@ curl: (7) Failed to connect to ::1 port 18081 after <n> ms: Couldn't connect to 
 [exit 7]
 ```
 
-`--publish 8080/tcp` luego une las dos familias, cada una en un puerto efímero del host, y `sbx ports --json` lista cada binding como `host_ip`, `host_port`, `sandbox_port` y `protocol`.
+`--publish 8080/tcp` luego une las dos familias, cada una en un puerto efímero del host. `sbx ports --json` lista cada binding como `host_ip`, `host_port`, `sandbox_port` y `protocol`.
 
 ```listing
 title: un binding dual-stack junto al tcp4

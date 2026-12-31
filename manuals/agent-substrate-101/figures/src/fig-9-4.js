@@ -16,11 +16,11 @@ const OK_X = 552;
 module.exports = figure('fig-9-4', {
   height: 330,
   title: 'Seis fallos del drill, del síntoma a la primera buena respuesta',
-  desc: `Seis filas, una por cada fallo del drill en el segundo guest x86 server. Cada fila muestra el tiempo y status code de la primera request fallida como una barra rosa, el fix que corrieros con su tiempo, y el tiempo de la primera request que regresó 200 tras el fix. ${cases.map((c, i) => `${names[i]}: ${c.symptoms[0].http} en ${two(c.symptoms[0].seconds)} s, fix ${fixes[i]} en ${c.fix_seconds} s, luego 200 en ${two(c.recoveries[0].seconds)} s`).join('. ')}.`,
+  desc: `Seis filas, una por cada fallo del drill en el segundo guest x86 server. Cada fila muestra el tiempo y el código de estado de la primera petición fallida como una barra rosa, el arreglo que corrimos con su tiempo, y el tiempo de la primera petición que devolvió 200 tras el arreglo. ${cases.map((c, i) => `${names[i]}: ${c.symptoms[0].http} en ${two(c.symptoms[0].seconds)} s, arreglo ${fixes[i]} en ${c.fix_seconds} s, luego 200 en ${two(c.recoveries[0].seconds)} s`).join('. ')}.`,
 }, f => {
   f.kicker(16, 28, 'fallo');
-  f.kicker(X0, 28, 'request fallida', { hue: 'rose' });
-  f.kicker(FIX_X, 28, 'fix', { hue: 'blue' });
+  f.kicker(X0, 28, 'petición fallida', { hue: 'rose' });
+  f.kicker(FIX_X, 28, 'arreglo', { hue: 'blue' });
   f.kicker(OK_X, 28, 'primer 200', { hue: 'green' });
   cases.forEach((item, index) => {
     const y = 48 + index * 44;
@@ -29,7 +29,7 @@ module.exports = figure('fig-9-4', {
     f.rule(16, y - 8, 624, y - 8, { hue: 'ink-mute', opacity: 0.25 });
     f.text(16, y + 12, `${item.n}  ${names[index]}`, { size: 12, weight: 700 });
     f.rect(X0, y + 2, Math.max(3, symptom.seconds * PER_SECOND), 12, { fill: color('rose-fill'), stroke: color('rose-ink') });
-    f.text(X0, y + 28, `${symptom.http} in ${two(symptom.seconds)} s`, { size: 11, hue: 'rose' });
+    f.text(X0, y + 28, `${symptom.http} en ${two(symptom.seconds)} s`, { size: 11, hue: 'rose' });
     f.text(FIX_X, y + 12, fixes[index], { size: 11.5, weight: 700, hue: 'blue' });
     f.text(FIX_X, y + 28, `${item.fix_seconds.toFixed(1)} s`, { size: 11, serif: true, hue: 'ink-soft' });
     f.dot(OK_X + 4, y + 8, { hue: 'green', r: 3.5 });

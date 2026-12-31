@@ -1,3 +1,3 @@
-`ValidBody(status int,body []byte)(string,error)`; `Read(ctx,client,endpoint,index) Attempt`. Attempt records status, valid, cancelled, late, elapsedMs and optional value/error. Receipt distinguishes cancelRequested and unobserved. No client result can prove service computation stopped.
+`ValidBody(status int,body []byte)(string,error)`; `Read(ctx,client,endpoint,index) Attempt`. Attempt registra status, valid, cancelled, late, elapsedMs y, de forma opcional, value/error. Receipt distingue cancelRequested y unobserved. Ningún resultado del cliente puede demostrar que el servicio detuvo su cómputo.
 
-A fast error cannot win, and cancellation is an observation rather than a billing guarantee.
+Un error rápido no puede ganar, y la cancelación es una observación, no una garantía de facturación.

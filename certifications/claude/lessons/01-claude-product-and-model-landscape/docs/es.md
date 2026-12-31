@@ -1,10 +1,10 @@
-# Elige la superficie más pequeña capaz de sostener el trabajo
+# Elige el producto más sencillo que permita realizar la tarea
 
-> La selección de producto es arquitectura a escala de trabajo de conocimiento. La superficie equivocada puede volver obsoleta, no revisable o innecesariamente cara una salida correcta.
+> Elegir un producto es una decisión de arquitectura. Incluso un resultado correcto puede quedar obsoleto, ser difícil de revisar o costar demasiado si eliges mal.
 
 **Tipo:** Learn
 **Idiomas:** Python
-**Prerrequisitos:** [Estudia las decisiones, no el vocabulario](../../00-certification-strategy/), [Managed LLM Platforms](../../../../../phases/17-infrastructure-and-production/01-managed-llm-platforms/)
+**Prerrequisitos:** [Estudia las decisiones, no el vocabulario](../../00-certification-strategy/), [Plataformas gestionadas de LLM](../../../../../phases/17-infrastructure-and-production/01-managed-llm-platforms/)
 **Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
@@ -47,13 +47,13 @@ Solo entonces elige la superficie.
 
 Un chat nuevo suele ser el valor por defecto correcto para una tarea de una sola vez con una entrada clara. Te da una frontera de contexto limpia. Úsalo para redactar, hacer brainstorming, explicar, transformar texto suministrado y análisis cortos.
 
-Un chat de larga duración se vuelve peligroso cuando los viejas suposiciones influyen discretamente en el trabajo nuevo. Reinicia cuando cambia el objetivo, el contexto contiene instrucciones en conflicto, o no puedes explicar qué mensajes anteriores siguen importando. Antes de reiniciar, extrae un traspaso corto y verificado si se necesita continuidad.
+Un chat de larga duración se vuelve peligroso cuando las suposiciones viejas influyen discretamente en el trabajo nuevo. Reinicia cuando cambia el objetivo, el contexto contiene instrucciones en conflicto, o no puedes explicar qué mensajes anteriores siguen importando. Antes de reiniciar, extrae un traspaso corto y verificado si se necesita continuidad.
 
 La búsqueda de chats y la memoria pueden recuperar contexto previo, pero no son sustitutos de una fuente de verdad aprobada. La memoria es útil para preferencias y contexto de trabajo duradero. Una política, una lista de precios o un registro de cliente pertenecen a un sistema mantenido con propiedad y fechas.
 
 ### Los Projects son fronteras de contexto mantenidas
 
-Un Project agrupa chats enfocados con instrucciones de proyecto y una base de conocimiento. Es mejor encaje cuando el mismo contexto estable sostiene trabajo repetido, como una guía de marca, un programa de investigación, un procedimiento operativo o un engagement de cliente.
+Un Project agrupa chats enfocados con instrucciones de proyecto y una base de conocimiento. Es el mejor encaje cuando el mismo contexto estable sostiene trabajo repetido, como una guía de marca, un programa de investigación, un procedimiento operativo o un compromiso de cliente.
 
 La ventaja no es solo el almacenamiento. Es la repetibilidad. Cada conversación nueva empieza dentro de una frontera intencionada.
 
@@ -102,22 +102,22 @@ Pasa a una API, Claude Code o un runtime de agente cuando necesites integración
 
 No construyas una aplicación para evitar aprender a configurar un Project. Constrúyela cuando el flujo necesite un contrato que el producto de chat no puede expresar, como un schema de salida tipado, autorización propiedad de la aplicación o evaluación automatizada en cada release.
 
-### El despliegue es una decisión de plano de control
+### Cómo elegir el plano de control para el despliegue
 
 Elegir una superficie de trabajo y elegir dónde se ejecuta Claude son decisiones distintas. Un Project puede ser la superficie correcta para empleados mientras una aplicación separada usa una API alojada en la nube. No esconda ambas decisiones detrás de la palabra "Claude".
 
 Según se verificó el 9 de agosto de 2026, la documentación oficial de Anthropic describe cuatro rutas de despliegue que una revisión de arquitectura empresarial debería comparar:
 
-| Ruta | Plano de control y procurement | Fuerte encaje cuando | Revisar antes de aprobar |
+| Ruta | Plano de control y contratación | Conviene cuando | Revisar antes de aprobar |
 |---|---|---|---|
-| Claude for Enterprise y API directa de Claude | Anthropic administra el producto humano y los servicios de API first-party. Los asientos Enterprise y los workspaces de API directa son formas de uso separadas. | El procurement directo de Anthropic es aceptable, importa el acceso a productos first-party y ningún marketplace de nube es obligatorio. | Identidad empresarial y política de asientos, autenticación de API, presupuestos de workspace, términos de datos, funcionalidades disponibles y ciclo de vida del modelo. |
-| Amazon Bedrock | Autenticación, facturación, regiones, cuotas y límites de inferencia gestionados por AWS nativos. | La organización ya gobierna la AI de producción mediante AWS IAM, procurement de AWS y controles de compliance de AWS. | Acceso a modelos, endpoint regional, diferencias de funcionalidades, tratamiento de datos de AWS, cuotas y la generación exacta de la API de Bedrock. |
+| Claude for Enterprise y API directa de Claude | Anthropic administra el producto humano y los servicios de API first-party. Los asientos Enterprise y los workspaces de API directa son formas de uso separadas. | La contratación directa de Anthropic es aceptable, importa el acceso a productos first-party y ningún marketplace de nube es obligatorio. | Identidad empresarial y política de asientos, autenticación de API, presupuestos de workspace, términos de datos, funcionalidades disponibles y ciclo de vida del modelo. |
+| Amazon Bedrock | Autenticación, facturación, regiones, cuotas y límites de inferencia gestionados por AWS nativos. | La organización ya gobierna la AI de producción mediante AWS IAM, la contratación de AWS y controles de compliance de AWS. | Acceso a modelos, endpoint regional, diferencias de funcionalidades, tratamiento de datos de AWS, cuotas y la generación exacta de la API de Bedrock. |
 | Google Vertex AI | Identidad de proyecto de Google Cloud, facturación y endpoints globales, multi-región o regionales. | La carga de trabajo pertenece a un landing zone de Google Cloud existente y a sus controles de IAM, facturación, logging y residencia. | Soporte de modelos y funcionalidades, geografía del endpoint, capacidad provisionada versus pay-as-you-go y tratamiento de datos de Google Cloud. |
-| Microsoft Foundry | Endpoints y autenticación nativos de Azure con facturación de Azure Marketplace. La documentación actual describe opciones alojadas en Azure y alojadas por Anthropic. | El procurement de Azure, la identidad Entra, el RBAC de Azure y las operaciones de Foundry ya son la ruta aprobada. | Opción de hosting, tipo de despliegue, región o zona de datos, soporte de modelos y funcionalidades, y términos actuales del procesador. |
+| Microsoft Foundry | Endpoints y autenticación nativos de Azure con facturación de Azure Marketplace. La documentación actual describe opciones alojadas en Azure y alojadas por Anthropic. | La contratación de Azure, la identidad Entra, el RBAC de Azure y las operaciones de Foundry ya son la ruta aprobada. | Opción de hosting, tipo de despliegue, región o zona de datos, soporte de modelos y funcionalidades, y términos actuales del procesador. |
 
 Estas filas no son un ranking. Son un mapa de propiedad. La mejor ruta es la que satisface las restricciones de la organización con los menos planos de control nuevos.
 
-Trata el acceso directo de Anthropic como una familia de procurement, pero mantén sus controles explícitos. Claude for Enterprise gobierna personas nombradas y trabajo compartido. La API directa de Claude gobierna cargas de trabajo de aplicación a través de organizaciones y workspaces de API. Un asiento no es capacidad de API, y un límite de gasto de API no es una política de asientos.
+Trata el acceso directo de Anthropic como una familia de compras, pero mantén sus controles explícitos. Claude for Enterprise gobierna personas nombradas y trabajo compartido. La API directa de Claude gobierna cargas de trabajo de aplicación a través de organizaciones y workspaces de API. Un asiento no es capacidad de API, y un límite de gasto de API no es una política de asientos.
 
 Las nubes partner también difieren en quién opera y procesa cada capa. Según se verificó el 9 de agosto de 2026, la documentación de retención de datos de Anthropic dice que Anthropic es el procesador de datos para la API first-party de Claude y Microsoft Foundry, mientras que el proveedor de nube es el procesador de datos para Amazon Bedrock y Google Cloud. Foundry tiene además opciones de hosting cuyas fronteras deben leerse de la página actual de Foundry. Registra la oferta exacta, la región y la opción de hosting en vez de escribir solo "Azure" o "AWS".
 
@@ -136,7 +136,7 @@ Escribe los criterios de decisión antes de reunirte con un proveedor:
 
 Pondera cada criterio para la carga real, puntúa cada ruta con una razón breve y calcula el resultado. Una puntuación sin razón es decoración. Una puntuación copiada a una organización distinta es desinformación.
 
-Termina con un architecture decision record. Declara la ruta elegida, las alternativas rechazadas, las consecuencias y los disparadores de revisión. El compromiso de nube, los términos del procesador, las funcionalidades requeridas o el procurement pueden cambiar, así que una decisión aceptada aún necesita una fecha de revisión.
+Termina con un registro de decisión de arquitectura (ADR). Declara la ruta elegida, las alternativas rechazadas, las consecuencias y los disparadores de revisión. El compromiso de nube, los términos del procesador, las funcionalidades requeridas o la vía de contratación pueden cambiar, así que una decisión aceptada aún necesita una fecha de revisión.
 
 ### Las familias de modelos son roles, no niveles de estatus
 
@@ -152,16 +152,16 @@ La selección requiere evidencia. Ejecuta ejemplos representativos con el modelo
 
 ```mermaid
 flowchart TD
-    A["Define outcome and constraints"] --> B{"Repeated shared context?"}
-    B -->|"Yes"| C["Project or owned application"]
-    B -->|"No"| D["Fresh chat"]
-    C --> E{"Live external source or action?"}
+    A["Define el resultado y las restricciones"] --> B{"¿Se reutiliza un contexto compartido?"}
+    B -->|"Sí"| C["Proyecto o aplicación propia"]
+    B -->|"No"| D["Conversación nueva"]
+    C --> E{"¿Se necesita una fuente externa en vivo o una acción?"}
     D --> E
-    E -->|"Yes"| F["Approved connector, Research, or API"]
-    E -->|"No"| G["Provided files or project knowledge"]
-    F --> H["Test smallest plausible model"]
+    E -->|"Sí"| F["Conector autorizado, Research o API"]
+    E -->|"No"| G["Archivos proporcionados o conocimiento del proyecto"]
+    F --> H["Prueba el modelo más pequeño que podría servir"]
     G --> H
-    H --> I["Add evidence and review"]
+    H --> I["Aporta evidencia y revisa"]
 ```
 
 ## Constrúyelo
@@ -228,20 +228,20 @@ El cuestionario de la lección prueba el encaje de producto y modelo bajo restri
 Usa esta tarjeta compacta de decisión antes de empezar a trabajar:
 
 ```text
-Outcome:
-Recurrence:
-Required sources and freshness:
-Sensitivity:
-Output form:
-Human owner:
-Chosen surface:
-Chosen model family:
-Chosen deployment path:
-Cloud commitment and procurement route:
-Data boundary and processor:
-Human seats versus application budget:
-Why smaller or simpler alternatives fail:
-Changeable facts verified on:
+Resultado:
+Frecuencia:
+Fuentes necesarias y vigencia:
+Sensibilidad de los datos:
+Formato de salida:
+Persona responsable:
+Producto elegido:
+Familia de modelos elegida:
+Modalidad de despliegue:
+Compromisos de consumo en la nube y vía de contratación:
+Límites de los datos y responsable del tratamiento:
+Licencias por usuario frente al presupuesto de la aplicación:
+Por qué no bastan las alternativas más pequeñas o sencillas:
+Fecha de verificación de los datos que pueden cambiar:
 ```
 
 Si no puedes rellenar los campos de fuente y dueño, no estás listo para hacer prompting.
@@ -254,11 +254,11 @@ Para la selección de modelos, mantén un pequeño set de comparación. Diez tar
 - El trabajo repetido con contexto estable compartido apunta a un Project mantenido.
 - La investigación amplia, actual y multi-fuente apunta a Research.
 - Los datos externos frescos o la acción externa apuntan a un connector aprobado o una integración propia.
-- El comportamiento estructurado, automatizado y testeable apunta a una API o superficie de código.
-- El governance y procurement existentes de AWS pueden hacer de Bedrock el cambio operativo más pequeño.
-- El governance existentes de Google Cloud y los requisitos de endpoint pueden hacer de Vertex AI el cambio operativo más pequeño.
-- El procurement, la identidad y las operaciones de Foundry existentes de Azure pueden hacer de Microsoft Foundry el cambio operativo más pequeño.
-- El acceso directo de Anthropic puede encajar cuando el procurement directo y los controles first-party son aceptables, pero los asientos empresariales y las cargas de API siguen siendo decisiones separadas.
+- El comportamiento estructurado, automatizado y verificable apunta a una API o superficie de código.
+- La gobernanza y la contratación existentes de AWS pueden hacer de Bedrock el cambio operativo más pequeño.
+- La gobernanza existente de Google Cloud y los requisitos de endpoint pueden hacer de Vertex AI el cambio operativo más pequeño.
+- La contratación, la identidad y las operaciones de Foundry existentes de Azure pueden hacer de Microsoft Foundry el cambio operativo más pequeño.
+- El acceso directo de Anthropic puede encajar cuando la contratación directa y los controles first-party son aceptables, pero los asientos empresariales y las cargas de API siguen siendo decisiones separadas.
 - Selecciona el modelo más pequeño que cumple la calidad medida, no el modelo con la reputación más fuerte.
 - Reinicia cuando el contexto viejo es más propenso a contaminar que a ayudar.
 
@@ -269,10 +269,10 @@ Para la selección de modelos, mantén un pequeño set de comparación. Diez tar
 - Subir un archivo una vez y suponer que permanecerá actualizado.
 - Seleccionar Research para una búsqueda simple de un hecho.
 - Dar a un connector más autoridad de la que la tarea requiere.
-- Hardcodear precios actuales de modelos en una regla de decisión permanente.
+- Fijar en el código precios actuales de modelos dentro de una regla de decisión permanente.
 - Elegir Opus antes de probar si Sonnet o Haiku cumple el objetivo.
 - Construir una aplicación personalizada cuando una superficie nativa mantenida es suficiente.
-- Elegir una nube por un titular de funcionalidades ignorando procurement, identidad y propiedad de incidentes.
+- Elegir una nube por un titular de funcionalidades ignorando la contratación, la identidad y la propiedad de incidentes.
 - Tratar un asiento de usuario nombrado como capacidad de aplicación o un presupuesto de API como política de asientos.
 - Escribir "runs in our cloud" sin registrar la oferta exacta, la opción de hosting, la geografía del endpoint y el procesador.
 - Congelar el soporte actual de modelos y funcionalidades en una matriz de proveedor permanente.
@@ -302,10 +302,10 @@ Para la selección de modelos, mantén un pequeño set de comparación. Diez tar
 
 ## Lecturas adicionales
 
-- [Overview de modelos](https://platform.claude.com/docs/en/about-claude/models/overview)
+- [Descripción general de modelos](https://platform.claude.com/docs/en/about-claude/models/overview)
 - [Autenticación](https://platform.claude.com/docs/en/manage-claude/authentication)
-- [Workspaces](https://platform.claude.com/docs/en/manage-claude/workspaces)
-- [Configurar single sign-on](https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso)
+- [Espacios de trabajo](https://platform.claude.com/docs/en/manage-claude/workspaces)
+- [Configurar inicio de sesión único (SSO)](https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso)
 - [Límites de gasto de Claude Enterprise](https://platform.claude.com/docs/en/manage-claude/spend-limits-api)
 - [API y retención de datos](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)
 - [Claude en Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock)
@@ -319,5 +319,5 @@ Para la selección de modelos, mantén un pequeño set de comparación. Diez tar
 - [Cuándo usar búsqueda web, extended thinking y Research](https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research)
 - [Usar connectors para extender Claude](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)
 - [Usar connectors de Google Workspace](https://support.claude.com/en/articles/10166901-use-google-workspace-connectors)
-- [Context Engineering](../../../../../phases/11-llm-engineering/05-context-engineering/)
-- [Model Routing](../../../../../phases/17-infrastructure-and-production/16-model-routing/)
+- [Ingeniería de contexto](../../../../../phases/11-llm-engineering/05-context-engineering/)
+- [Enrutamiento de modelos](../../../../../phases/17-infrastructure-and-production/16-model-routing/)

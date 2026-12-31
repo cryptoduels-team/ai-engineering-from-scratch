@@ -1,37 +1,48 @@
-# Delivery Handoff Packet: Enterprise Research Assistant
+---
+description: Aprueba un piloto de solo lectura de seis semanas para reducir el ciclo del analista de dos días a seis horas manteniendo un respaldo completo de las fuentes, con reversión definida.
+---
 
-## Executive Decision
+# Paquete de entrega y traspaso: asistente de investigación empresarial
 
-Approve a six-week read-only pilot to reduce analyst cycle time from two days to
-six hours while maintaining complete source support. Business owner: research
-operations. Residual confidentiality risk requires security acceptance.
+## Decisión ejecutiva
+
+Aprueba un piloto de solo lectura de seis semanas para reducir el ciclo del
+analista de dos días a seis horas manteniendo un respaldo completo de las
+fuentes. Propietario de negocio: operaciones de investigación. El riesgo residual
+de confidencialidad requiere aceptación de seguridad.
 
 ## ADR
 
-Select a deterministic retrieve, rank, draft, validate, and human-approve
-workflow. Rejected adaptive agent because the path is stable and tool authority
-adds no measured value. Rejected one-call drafting because provenance failures
-cannot be localized.
+Selecciona un flujo de trabajo determinista de recuperar, ordenar, redactar,
+validar y aprobar humanamente. Se rechaza el agente adaptativo porque la ruta es
+estable y la autoridad de herramientas no aporta valor medido. Se rechaza la
+redacción en una sola llamada porque los fallos de procedencia no se pueden
+localizar.
 
-## Contract Index
+## Índice de contratos
 
-Retrieval, claim, identity, structured error, evaluation, and trace contracts
-each name a version rule, failure behavior, owner, and deterministic test.
+Los contratos de recuperación, afirmación, identidad, error estructurado,
+evaluación y traza nombran cada uno una regla de versión, un comportamiento de
+fallo, un propietario y un test determinista.
 
-## Operational Readiness
+## Preparación operativa
 
-Freshness, P95 latency, task quality, and cost SLO dashboards are live. Every
-alert has an owner and runbook. The support-platform owner completed a tabletop
-stale-policy incident, disabled the route, and proved rollback to index `v17`.
+Los paneles de SLO de frescura, latencia P95, calidad de tarea y coste están
+activos. Cada alerta tiene propietario y runbook. El propietario de la plataforma
+de soporte completó un simulacro de incidente de política obsoleta, desactivó la
+ruta y demostró el rollback al índice `v17`.
 
-## Ownership Map
+## Mapa de propiedad
 
-Research operations owns outcome; knowledge operations owns source freshness;
-identity owns permissions; quality owns labels and thresholds; SRE owns runtime;
-security approves confidentiality controls; product owns user communication.
+Operaciones de investigación es responsable del resultado; operaciones de conocimiento
+es responsable de la frescura de las fuentes; identidad es responsable de los permisos;
+calidad es responsable de las etiquetas y los umbrales; SRE es responsable del entorno de ejecución;
+seguridad aprueba los controles de confidencialidad; producto es responsable de la
+comunicación con el usuario.
 
-## Reversal Condition
+## Condición de reversión
 
-Reversal is triggered if P95 exceeds 20 seconds for two windows, unsupported
-claim rate exceeds 1 percent, reviewer load exceeds eight minutes per report, or
-the workflow requires unmodeled discovery in more than 20 percent of tasks.
+La reversión se activa si el P95 supera los 20 segundos durante dos ventanas, la
+tasa de afirmaciones sin respaldo supera el 1 por ciento, la carga del revisor
+supera los ocho minutos por informe o el flujo de trabajo requiere descubrimiento
+no modelado en más del 20 por ciento de las tareas.

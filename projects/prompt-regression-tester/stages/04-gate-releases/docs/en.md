@@ -1,22 +1,22 @@
-# Gate releases on explicit tolerances
+# Condiciona las publicaciones a tolerancias explícitas
 
-**Stage 4 of 4.** Python. Plan about 2 hours.
+**Etapa 4 de 4.** Python. Planifica unas 2 horas.
 
-A release rule converts measurements into a decision. Require a minimum pass fraction and a maximum number of regressions. Check the threshold domain first: NaN and out-of-range values must not disable the gate.
+Una regla de publicación convierte mediciones en una decisión. Exige una fracción mínima de aprobación y un número máximo de regresiones. Comprueba primero el dominio de los umbrales: `NaN` y los valores fuera de rango no deben desactivar la puerta.
 
-An empty suite fails closed. A release decision with zero evidence is not the same as a release with zero failures. The output keeps its measurements next to the decision for review.
+Un conjunto vacío falla en cerrado. Una decisión de publicación con cero evidencia no es lo mismo que una publicación con cero fallos. La salida conserva sus mediciones junto a la decisión para su revisión.
 
 ```figure
 pj-prompt-regression-tester-4
 ```
 
-Primary reference: [Primary technical reference](https://docs.python.org/3/library/difflib.html).
+Referencia principal: [Referencia técnica principal](https://docs.python.org/3/library/difflib.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Structured outputs](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md). Complete [stage 3](../../03-pair-revisions/docs/en.md) first.
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Salidas estructuradas](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md). Completa primero la [etapa 3](../../03-pair-revisions/docs/en.md).
 
-Your release gate is an executable policy. With three cases and one regression, a candidate is blocked even if its other responses improve. Save the JSON and Markdown diff as CI artifacts.
+Tu puerta de publicación es una política ejecutable. Con tres casos y una regresión, una candidata queda bloqueada aunque sus otras respuestas mejoren. Guarda el JSON y el diff en Markdown como artefactos de CI.
 
 ```text
 cases=3; candidate passes=2; regressions=1
@@ -24,24 +24,24 @@ minimum pass fraction=1; regression budget=0
 decision=block; CLI exit=1
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Check that thresholds are finite and the suite is nonempty before comparing numbers. Exit status must agree with the reported decision.
+Comprueba que los umbrales son finitos y que el conjunto no está vacío antes de comparar números. El código de salida debe coincidir con la decisión informada.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py prompt-regression-tester --stage 4 --path learning-artifacts/prompt-regression-tester
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando aprueben las etapas acumulativas, ejecuta tu artefacto con la muestra original desde la raíz del repositorio:
 
 ```bash
 python3 learning-artifacts/prompt-regression-tester/cli.py projects/prompt-regression-tester/examples/cases.json projects/prompt-regression-tester/examples/baseline.json projects/prompt-regression-tester/examples/candidate.json --out prompt-diff.json --markdown prompt-diff.md
 ```
 
-The supplied recordings are authored fixtures. The tool compares recorded responses; it does not call a model or establish semantic correctness. JSON case and response files are the public interface. A blocked gate exits 1.
+Las grabaciones provistas son fixtures creados para este proyecto. La herramienta compara respuestas grabadas; no llama a un modelo ni establece corrección semántica. Los archivos JSON de casos y respuestas son la interfaz pública. Una puerta bloqueada sale con código 1.
 
-## Investigate next
+## Investiga a continuación
 
-Which assertion would you add after a real support incident, and how would you keep its recording provenance?
+¿Qué aserción agregarías después de un incidente real de soporte y cómo conservarías la procedencia de su grabación?

@@ -14,7 +14,7 @@ module.exports = figure('fig-3-2', {
   const mount = f.box({ x: 350, y: 26, w: 270, h: 50, hue: 'green', dash: 'dashed', title: '/run/sandbox/source', sub: 'virtiofs ro · Read-only file system' });
   f.arrow(repo.right(), [mount.x - 1, repo.cy], { style: 'call', label: 'bind mount, ro' });
 
-  f.box({ x: 350, y: 110, w: 270, h: 70, hue: 'green', title: 'clone privado, misma ruta', sub: ['/dev/vde ext4 rw · origin = el mount', '81e11df from sandbox'] });
+  f.box({ x: 350, y: 110, w: 270, h: 70, hue: 'green', title: 'clone privado, misma ruta', sub: ['/dev/vde ext4 rw · origin = el mount', 'commit 81e11df, mensaje from sandbox'] });
   f.arrow([560, 76], [560, 109], { style: 'call', label: 'git clone' });
   f.arrow([370, 110], [370, 77], { style: 'fail', label: 'git push: unpacker error' });
 

@@ -502,7 +502,7 @@
     button.addEventListener('click', function () {
       if (!navigator.clipboard) return;
       navigator.clipboard.writeText(text()).then(function () {
-        button.textContent = 'Copied';
+        button.textContent = 'Copiado';
         setTimeout(function () { button.textContent = label; }, 1600);
       });
     });

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "software-engineering-fundamentals",
-  "title": "Software Engineering Fundamentals",
-  "summary": "Build the repository, debugging, testing, interface, security, release, and operational foundations AI systems depend on.",
+  "title": "Fundamentos de ingeniería de software",
+  "summary": "Construye los fundamentos de repositorio, depuración, pruebas, interfaz, seguridad, lanzamiento y operaciones de los que dependen los sistemas de IA.",
   "estimatedMinutes": 730,
   "lessons": [
     {"order": 1, "path": "phases/00-setup-and-tooling/01-dev-environment", "minutes": 45, "required": true},

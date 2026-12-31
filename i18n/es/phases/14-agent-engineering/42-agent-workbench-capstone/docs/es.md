@@ -1,4 +1,4 @@
-# Proyecto final: Distribuye un paquete reutilizable de workbench de agentes
+# Proyecto final: distribuye un entorno de trabajo reutilizable para agentes
 
 > La miniruta termina con un paquete que puedes soltar en cualquier repositorio. Once lecciones de superficies comprimidas en un directorio que puedes `cp -r` y tener un agente funcionando de forma fiable a la mañana siguiente. El proyecto final es el artefacto sobre el que se sustenta este currículo.
 
@@ -29,8 +29,8 @@ flowchart TD
   Pack --> Schemas[schemas/]
   Pack --> Scripts[scripts/]
   Pack --> Bin[bin/install.sh]
-  Bin --> Repo[target repo]
-  Repo --> Surfaces[all seven workbench surfaces wired]
+  Bin --> Repo[Repositorio de destino]
+  Repo --> Surfaces[Los siete componentes del entorno conectados]
 ```
 
 ### La estructura del paquete

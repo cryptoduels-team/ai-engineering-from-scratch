@@ -1,6 +1,6 @@
 {
   "lesson": "44-binary-diffing-and-symbolic-execution",
-  "title": "Binary Diffing and Symbolic Execution: Matching Functions and Solving for Inputs",
+  "title": "Diffing binario y ejecución simbólica: emparejar funciones y resolver entradas",
   "questions": [
     {
       "stage": "pre",

@@ -1,0 +1,78 @@
+{
+  "lesson": "37-loading-pretrained-weights",
+  "title": "Carga de pesos preentrenados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el loader necesita un mapa de nombres?",
+      "options": [
+        "Los pesos publicados de GPT-2 usan nombres como wte, wpe, h.N.attn.c_attn; el modelo local usa tok_embed, pos_embed, blocks.N.attn.qkv; el loader traduce uno al otro",
+        "Los archivos Safetensors están cifrados",
+        "Los tensores preentrenados y los parámetros locales comparten el mismo nombre",
+        "Torch lo requiere"
+      ],
+      "correct": 0,
+      "explanation": "Las dos convenciones de nombres provienen de historias distintas; el mapa es un dict literal que se expande por capa."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es la transposición de conv1d y qué tensores la necesitan?",
+      "options": [
+        "Todos los tensores de pesos",
+        "GPT-2 publicado guarda los pesos c_attn, c_proj y c_fc en el formato conv1d de tensorflow, que es la transposición de lo que nn.Linear.weight espera; el loader llama a .t() sobre ellos durante la asignación",
+        "Solo el embedding",
+        "Solo las escalas de LayerNorm"
+      ],
+      "correct": 1,
+      "explanation": "Tres sufijos necesitan transposición; los sesgos y las LayerNorm ya tienen la forma correcta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la cabeza LM no está en el archivo safetensors?",
+      "options": [
+        "Es demasiado grande",
+        "Se carga desde un archivo aparte",
+        "Se calcula en tiempo de ejecución a partir de los logits",
+        "Weight tying: la cabeza LM comparte almacenamiento con el embedding de tokens (wte), así que cargar wte y crear el alias lm_head.weight = tok_embed.weight después de la carga reconstruye la cabeza"
+      ],
+      "correct": 3,
+      "explanation": "Establecer lm_head.weight = tok_embed.weight después de que wte se carga restaura el alias; copiar en cambio duplica la cantidad de parámetros."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el loader ante una discrepancia de forma?",
+      "options": [
+        "Rellena el tensor más pequeño",
+        "Provoca un fallo en el proceso",
+        "Registra la discrepancia en LoadReport.shape_mismatch y se niega a asignar, dejando el parámetro local intacto",
+        "Trunca el tensor más grande"
+      ],
+      "correct": 2,
+      "explanation": "Los modelos cargados a medias son máquinas de fallos silenciosos; negarse a asignar mantiene honesto al informe."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el fixture stub de la demo no es una descarga real de GPT-2?",
+      "options": [
+        "Los archivos reales no están en formato safetensors",
+        "Los pesos reales están cifrados",
+        "La demo debe ejecutarse sin conexión y de forma rápida; el stub usa exactamente la convención de nombres de los modelos pretrained, de modo que la ruta de código del loader es idéntica, y sustituirlo por un archivo real no cambia nada en el loader",
+        "Safetensors no puede almacenar tensores grandes"
+      ],
+      "correct": 2,
+      "explanation": "La misma ruta de código, con una carga útil más pequeña; el loader funciona con cualquiera de las dos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se genera una muestra antes y después de la carga?",
+      "options": [
+        "Para medir la velocidad de inferencia",
+        "Para establecer la semilla aleatoria",
+        "Si las muestras posteriores a la carga son idénticas a las anteriores, la carga no modificó el modelo, lo que significa que el mapeo omitió todos los tensores sin dar ningún aviso",
+        "Para calentar el cache de la GPU"
+      ],
+      "correct": 2,
+      "explanation": "La generación de sanity es el filtro más barato: una huella de la muestra que no cambia revela una carga defectuosa que el resumen de LoadReport no detectaría por sí solo."
+    }
+  ]
+}

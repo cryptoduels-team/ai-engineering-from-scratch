@@ -20,7 +20,7 @@ La idea clave de 2024-2026: **un códec puramente reconstructivo produce voz bor
 
 ## El concepto
 
-![Four codec landscape: EnCodec, DAC, SNAC (multi-scale), Mimi (semantic+acoustic)](../assets/codec-comparison.svg)
+![Cuatro códecs: EnCodec, DAC, SNAC multiescala y Mimi con información semántica y acústica](../assets/codec-comparison.svg)
 
 ### El truco central: Cuantización Vectorial Residual (RVQ)
 
@@ -117,7 +117,7 @@ from moshi.models import loaders
 mimi = loaders.get_mimi()
 
 with torch.no_grad():
-    codes = mimi.encode(wav)  # shape (1, 8, frames@12.5Hz)
+    codes = mimi.encode(wav)  # forma (1, 8, frames@12.5Hz)
 
 semantic = codes[:, 0]
 acoustic = codes[:, 1:]
@@ -153,7 +153,7 @@ Regla general: **si construyes un modelo generativo, empieza con Mimi o SNAC. Si
 ## Errores comunes
 
 - **Demasiados codebooks.** Añadir codebooks aumenta la fidelidad linealmente, pero la longitud de secuencia del LM también crece linealmente. Detente en 8-12.
-- **Desajuste de frame rate.** Entrenar un LM con Mimi a 12.5 Hz y luego hacer fine-tuning con EnCodec a 50 Hz falla en silencio.
+- **Desajuste de frame rate.** Entrenar un LM con Mimi a 12.5 Hz y luego hacer un ajuste fino con EnCodec a 50 Hz falla en silencio.
 - **Asumir que todos los codebooks son iguales.** En Mimi, el codebook 0 lleva el contenido; perderlo destruye la inteligibilidad. Perder el codebook 7 apenas se nota.
 - **Usar la calidad de reconstrucción como única métrica.** Un códec puede tener una reconstrucción excelente pero ser inútil para generación basada en LM si la estructura semántica es mala.
 

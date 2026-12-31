@@ -1,61 +1,61 @@
-# Tokenize a corpus and count word histories
+# Tokeniza un corpus y cuenta historiales de palabras
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 1 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** TypeScript básico, objetos JSON, arreglos y ejecutar Node 22.18 o posterior. Completa primero las etapas anteriores.
 
-## What you build
+## Qué construyes
 
-Count words and one- or two-word histories without crossing sentence boundaries.
+Cuenta palabras e historiales de una o dos palabras sin cruzar límites de oración.
 
-## Public contract
+## Contrato público
 
 ```typescript
 tokenize(text: string): string[]; train(corpus: unknown): Model
 ```
 
-Input corpus is `{id:string,text:string}[]` with unique nonempty ids. Normalize NFC and lowercase. Tokens contain Unicode letters/numbers and internal apostrophes. Split sentences at period, question mark, exclamation mark or newline. Model `{schemaVersion:1,words,histories,sources}` maps tokens to counts, JSON-encoded histories to next-word counts and words to source ids.
+El corpus de entrada es `{id:string,text:string}[]` con ids únicos no vacíos. Normaliza a NFC y a minúsculas. Los tokens contienen letras y números Unicode y apóstrofos internos. Divide las oraciones por punto, signo de interrogación, signo de exclamación o salto de línea. El modelo `{schemaVersion:1,words,histories,sources}` asocia tokens con conteos, historiales codificados en JSON con conteos de palabra siguiente y palabras con ids de origen.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Cambia `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-Corpus `Garden club shares seeds. Garden club grows herbs.` counts garden=2, club=2 and records `["garden","club"] -> {shares:1,grows:1}`. No transition is recorded from seeds to garden.
+El corpus `Garden club shares seeds. Garden club grows herbs.` cuenta `garden=2`, `club=2` y registra `["garden","club"] -> {shares:1,grows:1}`. No se registra transición de `seeds` a `garden`.
 
 ```figure
 pj-vocabulary-autocomplete-pad-1
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py vocabulary-autocomplete-pad --init my-vocabulary-autocomplete-pad
 python3 scripts/project_test.py vocabulary-autocomplete-pad --stage 1 --path my-vocabulary-autocomplete-pad --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Use dictionaries safe for tokens such as constructor. Do not learn a transition across sentences. Sources must stay inspectable.
+Usa diccionarios seguros para tokens como `constructor`. No aprendas una transición entre oraciones. Las fuentes deben permanecer inspeccionables.
 
-## Use your result
+## Usa tu resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-vocabulary-autocomplete-pad
 node cli.ts sample.json output
 ```
 
-A local autocomplete writing page and vocabulary-model.json. Open `output/report.html` and inspect the machine-readable companion files.
+Una página local de escritura con autocompletado y `vocabulary-model.json`. Abre `output/report.html` e inspecciona los archivos acompañantes legibles por máquina.
 
-## Extend it
+## Extiéndelo
 
-Track paragraph provenance in addition to source identity.
+Registra la procedencia por párrafo además de la identidad de origen.
 
-Scope: This is a transparent count-based local language model, not a hosted LLM. It suggests a single next token with up to two tokens of context. The browser editor operates at the end of input. No provider adapter is implied.
+Alcance: este es un modelo de lenguaje local transparente basado en conteos, no un LLM alojado. Sugiere un único token siguiente con hasta dos tokens de contexto. El editor del navegador opera al final de la entrada. No se implica ningún adaptador de proveedor.

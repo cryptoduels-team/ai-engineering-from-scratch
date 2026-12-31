@@ -246,6 +246,10 @@
 .sk-how q { quotes: none; font-family: var(--font-mono); font-size: 0.86rem; color: var(--ink); }
 .sk-example svg { fill: var(--m-ink); }
 </style>
+  <meta name="agent:instructions" content="Busca en este curso con palabras clave o con una pregunta en lenguaje natural en lugar de rastrear las páginas una por una. Los resultados son pasajes de lecciones, términos del glosario, manuales, tareas de práctica y preguntas de entrevista, devueltos en Markdown con la URL de cada página de origen.">
+  <meta name="agent:endpoint" content="https://aiengineeringfromscratch.com/.well-known/search?q={query}">
+  <meta name="agent:method" content="GET">
+  <meta name="agent:documentation" content="https://aiengineeringfromscratch.com/docs">
 </head>
 <body>
   <a href="#main" class="skip-link">Saltar al contenido</a>
@@ -259,7 +263,7 @@
         <a href="roadmap.html">Hoja de ruta</a>
         <a href="glossary.html">Glosario</a>
         <a href="about.html">Acerca de</a>
-        <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">GitHub <span class="star-count" data-loading="true" aria-label="GitHub stars">…</span></a>
+        <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">GitHub <span class="star-count" data-loading="true" aria-label="Estrellas en GitHub">…</span></a>
       </nav>
       <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button"><span class="theme-icon" id="themeIcon">N</span></button>
     </div>
@@ -276,7 +280,7 @@
         <pre><code>npx skills add rohitg00/ai-engineering-from-scratch</code></pre>
         <p>Una sola skill: añade <code>--skill &lt;nombre&gt;</code>. Para listarlas primero: añade <code>--list</code>. Funciona con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.</p>
       </div>
-      <nav class="sk-index" aria-label="Grupos de skills"><a href="#start"><span>01</span>Empieza</a><a href="#learn"><span>02</span>Aprende y practica</a><a href="#paths"><span>03</span>Rutas enfocadas</a><a href="#certify"><span>04</span>Preparación de certificaciones</a><a href="#interview"><span>05</span>Práctica de entrevista</a><a href="#make"><span>06</span>Crea figuras y manuales</a><a href="#artifacts"><span>07</span>Artefactos de lecciones</a></nav>
+      <nav class="sk-index" aria-label="Grupos de habilidades"><a href="#start"><span>01</span>Empieza</a><a href="#learn"><span>02</span>Aprende y practica</a><a href="#paths"><span>03</span>Rutas enfocadas</a><a href="#certify"><span>04</span>Preparación de certificaciones</a><a href="#interview"><span>05</span>Práctica de entrevista</a><a href="#make"><span>06</span>Crea figuras y manuales</a><a href="#artifacts"><span>07</span>Artefactos de lecciones</a></nav>
     </section>
 
     <div class="container">
@@ -290,7 +294,7 @@
           <header><h3><code>/start-learning</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Pregunta por tus objetivos y tu tiempo, ejecuta el quiz de nivel y escribe un plan de estudio que siguen las demás skills.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>start learning</q> <q>set up the course</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>start learning</q> <q>set up the course</q></dd>
             <dt>Escribe</dt><dd>LEARNING.md</dd>
           </dl>
           
@@ -303,7 +307,7 @@
           <header><h3><code>/find-your-level</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Un quiz corto y adaptativo que te dice en qué fase empezar y qué lecciones puedes saltarte.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>find my level</q> <q>where should I start</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>find my level</q> <q>where should I start</q></dd>
             <dt>Escribe</dt><dd>Nada. Imprime un punto de partida.</dd>
           </dl>
           
@@ -316,7 +320,7 @@
           <header><h3><code>/course-guide</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Dale un tema, una pregunta o un error. Nombra las lecciones que lo enseñan y el siguiente comando a ejecutar.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>which lesson covers RAG</q> <q>I am stuck on attention</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>which lesson covers RAG</q> <q>I am stuck on attention</q></dd>
             <dt>Escribe</dt><dd>Nada. Te señala lecciones.</dd>
           </dl>
           
@@ -337,7 +341,7 @@
           <header><h3><code>/learn</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Enseña tu siguiente lección sección por sección en el terminal, hace preguntas y registra lo que terminaste.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>/learn</q> <q>teach me the next lesson</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>/learn</q> <q>teach me the next lesson</q></dd>
             <dt>Escribe</dt><dd>LEARNING.md</dd>
           </dl>
           
@@ -350,7 +354,7 @@
           <header><h3><code>/lesson-screen</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Abre una pantalla en tu navegador junto al terminal. Muestra la figura de la lección en cada paso y traza el código con valores reales. También construye una figura para tu lección mientras aprendes, de un blueprint a un modelo 3D. Tras el quiz, escribe una página de práctica con un ejercicio cronometrado y repaso espaciado. Sin un navegador local, te da la página de la lección.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>open the lesson screen</q> <q>build a figure for this lesson</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>open the lesson screen</q> <q>build a figure for this lesson</q></dd>
             <dt>Escribe</dt><dd>Una carpeta .lesson-screen con cada pantalla que mostró</dd>
           </dl>
           
@@ -363,7 +367,7 @@
           <header><h3><code>/check-understanding</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Te hace un quiz de una fase y te dice qué lecciones releer antes de seguir.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>quiz me on phase 3</q> <q>check my understanding</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>quiz me on phase 3</q> <q>check my understanding</q></dd>
             <dt>Escribe</dt><dd>Nada. Imprime tu puntuación y qué repasar.</dd>
           </dl>
           
@@ -376,7 +380,7 @@
           <header><h3><code>/build-project</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Guía una etapa de un proyecto del curso por sesión. Solo da pistas. Tú escribes el código y ejecutas el corrector de la etapa.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>build a project</q> <q>continue my project</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>build a project</q> <q>continue my project</q></dd>
             <dt>Escribe</dt><dd>PROJECTS-LEARNING.md</dd>
           </dl>
           
@@ -395,9 +399,9 @@
         <div class="sk-cards">
         <article class="sk-card" id="learn-mcp">
           <header><h3><code>/learn-mcp</code></h3><span class="sk-version">v1.0.0</span></header>
-          <p class="sk-line">Una lección cada vez por la ruta del Model Context Protocol: clientes, servidores, transports, seguridad, gateways y conformidad.</p>
+          <p class="sk-line">Una lección cada vez por la ruta del Model Context Protocol: clientes, servidores, transportes, seguridad, pasarelas y conformidad.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>teach me MCP</q> <q>continue the MCP path</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>teach me MCP</q> <q>continue the MCP path</q></dd>
             <dt>Escribe</dt><dd>MCP-LEARNING.md</dd>
           </dl>
           
@@ -410,7 +414,7 @@
           <header><h3><code>/learn-agent-skills</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Una lección cada vez por la ruta de Agent Skills: escribir, encontrar, ejecutar, asegurar, testear, empaquetar y portar skills.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>teach me agent skills</q> <q>continue the skills path</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>teach me agent skills</q> <q>continue the skills path</q></dd>
             <dt>Escribe</dt><dd>AGENT-SKILLS-LEARNING.md</dd>
           </dl>
           
@@ -423,7 +427,7 @@
           <header><h3><code>/learn-reverse-engineering</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Una lección cada vez por la ruta de Reverse Engineering: leer un programa compilado que construiste, decodificarlo, extraerlo, registrar evidencia y demostrar una reconstrucción igual.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>teach me reverse engineering</q> <q>continue the reverse engineering path</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>teach me reverse engineering</q> <q>continue the reverse engineering path</q></dd>
             <dt>Escribe</dt><dd>REVERSE-ENGINEERING-LEARNING.md</dd>
           </dl>
           
@@ -444,7 +448,7 @@
           <header><h3><code>/claude-certification</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Tutor para las cuatro vías independientes de certificación de Claude: elige una vía, aprende lección a lección, ejecuta labs y haz exámenes de práctica.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>prepare for the Claude certification</q> <q>resume my certification</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>prepare for the Claude certification</q> <q>resume my certification</q></dd>
             <dt>Escribe</dt><dd>CLAUDE-CERTIFICATION.md</dd>
           </dl>
           
@@ -457,7 +461,7 @@
           <header><h3><code>/mcpa-certification</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Tutor para el examen Model Context Protocol Associate: lecciones, labs prácticos y preguntas de práctica con feedback.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>prepare for MCPA</q> <q>MCPA practice exam</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>prepare for MCPA</q> <q>MCPA practice exam</q></dd>
             <dt>Escribe</dt><dd>MCPA-CERTIFICATION.md</dd>
           </dl>
           
@@ -478,7 +482,7 @@
           <header><h3><code>/interview-prep</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Hace una pregunta de entrevista o un escenario de incidente y espera tu respuesta. Luego califica la respuesta contra el banco de entrevistas, hace preguntas de seguimiento de una en una y envía cada hueco a la lección o sección del manual que la enseña.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>mock interview</q> <q>run an incident scenario</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>mock interview</q> <q>run an incident scenario</q></dd>
             <dt>Escribe</dt><dd>INTERVIEW-LEARNING.md</dd>
           </dl>
           
@@ -499,7 +503,7 @@
           <header><h3><code>/course-style</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Colores para claro y oscuro, fuentes, etiquetas de figuras y las reglas de inglés técnico sencillo. Las demás skills de este grupo la leen.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>use the course style</q> <q>check this text for plain English</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>use the course style</q> <q>check this text for plain English</q></dd>
             <dt>Escribe</dt><dd>Nada. Las demás skills la leen.</dd>
           </dl>
           <div class="sk-example sk-swatches" aria-label="Colores del curso"><i style="background:var(--bg)"></i><i style="background:var(--bg-surface)"></i><i style="background:var(--ink)"></i><i style="background:var(--blueprint)"></i><i style="background:var(--warn)"></i><span>Papel, superficie, tinta, blueprint, warning. Los dos temas.</span></div>
@@ -512,7 +516,7 @@
           <header><h3><code>/blueprint-figure</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Figuras SVG estáticas para lecciones, READMEs y manuales. Tiene nueve tipos de figura, reglas de color y comprobaciones de tamaño y solape de etiquetas.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>draw a figure of the request path</q> <q>make FIG_012 for this lesson</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>draw a figure of the request path</q> <q>make FIG_012 for this lesson</q></dd>
             <dt>Escribe</dt><dd>Un archivo SVG</dd>
           </dl>
           <a class="sk-example sk-example--svg" href="manuals.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 384" role="img" aria-labelledby="fig-four-parts-title fig-four-parts-desc" font-family="JetBrains Mono, ui-monospace, monospace">
@@ -585,18 +589,18 @@
           <header><h3><code>/motion-figure</code></h3><span class="sk-version">v1.1.0</span></header>
           <p class="sk-line">Figuras animadas e interactivas: animaciones SVG, widgets con slider, figuras con controles y un resultado calculado, y bandas dither como la del principio de esta página.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>animate this concept</q> <q>show how this system works</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>animate this concept</q> <q>show how this system works</q></dd>
             <dt>Escribe</dt><dd>Una figura de lección, una figura independiente o una banda dither</dd>
           </dl>
           <div class="sk-example sk-example--live"><figure class="sl" data-skill-loader>
             <div class="sl-head"><span>Skill loader · una sesión de agente</span><button type="button" class="sl-replay">Repetir</button></div>
             <p class="sl-note">Elige una petición. El agente siempre mantiene el nombre y la descripción de cada skill. Lee un SKILL.md completo y después las referencias que nombra, solo cuando una petición coincide.</p>
             <div class="sl-asks" role="group" aria-label="Peticiones"><button type="button" class="sl-ask" data-ask="0" aria-pressed="true">find my level</button><button type="button" class="sl-ask" data-ask="1" aria-pressed="false">teach me MCP</button><button type="button" class="sl-ask" data-ask="2" aria-pressed="false">draw a figure of the request path</button><button type="button" class="sl-ask" data-ask="3" aria-pressed="false">write a manual for this tool</button></div>
-            <div class="sl-pane"><h4><span>Cargado siempre</span><span>18 descripciones · 2,009 tokens</span></h4><ol class="sl-always"><li data-skill="start-learning"><span>start-learning</span><b>92</b></li><li data-skill="find-your-level"><span>find-your-level</span><b>79</b></li><li data-skill="course-guide"><span>course-guide</span><b>108</b></li><li data-skill="learn"><span>learn</span><b>102</b></li><li data-skill="lesson-screen"><span>lesson-screen</span><b>158</b></li><li data-skill="check-understanding"><span>check-understanding</span><b>51</b></li><li data-skill="build-project"><span>build-project</span><b>113</b></li><li data-skill="learn-mcp"><span>learn-mcp</span><b>95</b></li><li data-skill="learn-agent-skills"><span>learn-agent-skills</span><b>86</b></li><li data-skill="learn-reverse-engineering"><span>learn-reverse-engineering</span><b>125</b></li><li data-skill="claude-certification"><span>claude-certification</span><b>132</b></li><li data-skill="mcpa-certification"><span>mcpa-certification</span><b>115</b></li><li data-skill="interview-prep"><span>interview-prep</span><b>180</b></li><li data-skill="course-style"><span>course-style</span><b>121</b></li><li data-skill="blueprint-figure"><span>blueprint-figure</span><b>104</b></li><li data-skill="motion-figure"><span>motion-figure</span><b>120</b></li><li data-skill="isometric-explainer"><span>isometric-explainer</span><b>112</b></li><li data-skill="write-manual"><span>write-manual</span><b>116</b></li></ol></div>
+            <div class="sl-pane"><h4><span>Cargado siempre</span><span>18 descripciones · 2,220 tokens</span></h4><ol class="sl-always"><li data-skill="start-learning"><span>start-learning</span><b>102</b></li><li data-skill="find-your-level"><span>find-your-level</span><b>84</b></li><li data-skill="course-guide"><span>course-guide</span><b>115</b></li><li data-skill="learn"><span>learn</span><b>112</b></li><li data-skill="lesson-screen"><span>lesson-screen</span><b>176</b></li><li data-skill="check-understanding"><span>check-understanding</span><b>51</b></li><li data-skill="build-project"><span>build-project</span><b>124</b></li><li data-skill="learn-mcp"><span>learn-mcp</span><b>105</b></li><li data-skill="learn-agent-skills"><span>learn-agent-skills</span><b>89</b></li><li data-skill="learn-reverse-engineering"><span>learn-reverse-engineering</span><b>136</b></li><li data-skill="claude-certification"><span>claude-certification</span><b>156</b></li><li data-skill="mcpa-certification"><span>mcpa-certification</span><b>131</b></li><li data-skill="interview-prep"><span>interview-prep</span><b>202</b></li><li data-skill="course-style"><span>course-style</span><b>140</b></li><li data-skill="blueprint-figure"><span>blueprint-figure</span><b>116</b></li><li data-skill="motion-figure"><span>motion-figure</span><b>133</b></li><li data-skill="isometric-explainer"><span>isometric-explainer</span><b>125</b></li><li data-skill="write-manual"><span>write-manual</span><b>123</b></li></ol></div>
             <div class="sl-pane"><h4><span>Cargado para esta petición</span><span data-loaded-total></span></h4><ol class="sl-loaded" data-loaded></ol></div>
             <div class="sl-meter"><p><span>Contexto usado</span><span data-meter-label></span></p><div class="sl-track"><i data-meter></i></div></div>
             <p class="sl-verdict" data-verdict aria-live="polite"></p>
-            <script type="application/json" class="sl-data">{"skills":[{"name":"start-learning","tokens":92},{"name":"find-your-level","tokens":79},{"name":"course-guide","tokens":108},{"name":"learn","tokens":102},{"name":"lesson-screen","tokens":158},{"name":"check-understanding","tokens":51},{"name":"build-project","tokens":113},{"name":"learn-mcp","tokens":95},{"name":"learn-agent-skills","tokens":86},{"name":"learn-reverse-engineering","tokens":125},{"name":"claude-certification","tokens":132},{"name":"mcpa-certification","tokens":115},{"name":"interview-prep","tokens":180},{"name":"course-style","tokens":121},{"name":"blueprint-figure","tokens":104},{"name":"motion-figure","tokens":120},{"name":"isometric-explainer","tokens":112},{"name":"write-manual","tokens":116}],"requests":[{"say":"find my level","skill":"find-your-level","files":[{"path":"find-your-level/SKILL.md","tokens":2032},{"path":"references/answer-key.md","tokens":382}]},{"say":"teach me MCP","skill":"learn-mcp","files":[{"path":"learn-mcp/SKILL.md","tokens":2598}]},{"say":"draw a figure of the request path","skill":"blueprint-figure","files":[{"path":"blueprint-figure/SKILL.md","tokens":2588},{"path":"references/kinds.md","tokens":1296},{"path":"references/grammar.md","tokens":1862},{"path":"references/checks.md","tokens":1245}]},{"say":"write a manual for this tool","skill":"write-manual","files":[{"path":"write-manual/SKILL.md","tokens":5289},{"path":"references/manual-json.md","tokens":1588},{"path":"references/section-template.md","tokens":961},{"path":"references/research-and-sources.md","tokens":1252},{"path":"references/prose-rules.md","tokens":914}]}],"full":95501}</script>
+            <script type="application/json" class="sl-data">{"skills":[{"name":"start-learning","tokens":102},{"name":"find-your-level","tokens":84},{"name":"course-guide","tokens":115},{"name":"learn","tokens":112},{"name":"lesson-screen","tokens":176},{"name":"check-understanding","tokens":51},{"name":"build-project","tokens":124},{"name":"learn-mcp","tokens":105},{"name":"learn-agent-skills","tokens":89},{"name":"learn-reverse-engineering","tokens":136},{"name":"claude-certification","tokens":156},{"name":"mcpa-certification","tokens":131},{"name":"interview-prep","tokens":202},{"name":"course-style","tokens":140},{"name":"blueprint-figure","tokens":116},{"name":"motion-figure","tokens":133},{"name":"isometric-explainer","tokens":125},{"name":"write-manual","tokens":123}],"requests":[{"say":"find my level","skill":"find-your-level","files":[{"path":"find-your-level/SKILL.md","tokens":2271},{"path":"references/answer-key.md","tokens":439}]},{"say":"teach me MCP","skill":"learn-mcp","files":[{"path":"learn-mcp/SKILL.md","tokens":2950}]},{"say":"draw a figure of the request path","skill":"blueprint-figure","files":[{"path":"blueprint-figure/SKILL.md","tokens":2752},{"path":"references/kinds.md","tokens":1469},{"path":"references/grammar.md","tokens":2033},{"path":"references/checks.md","tokens":1314}]},{"say":"write a manual for this tool","skill":"write-manual","files":[{"path":"write-manual/SKILL.md","tokens":5716},{"path":"references/manual-json.md","tokens":1597},{"path":"references/section-template.md","tokens":995},{"path":"references/research-and-sources.md","tokens":1363},{"path":"references/prose-rules.md","tokens":971}]}],"full":105466}</script>
           </figure><span>En vivo: elige una petición. Los recuentos de tokens son los bytes de los archivos divididos entre 4, leídos de los archivos reales de skills.</span></div>
           <footer>
             <button type="button" class="sk-copy" data-copy="npx skills add rohitg00/ai-engineering-from-scratch --skill motion-figure" aria-label="Copiar el comando de instalación de motion-figure">Copiar instalación</button>
@@ -607,7 +611,7 @@
           <header><h3><code>/isometric-explainer</code></h3><span class="sk-version">v1.0.0</span></header>
           <p class="sk-line">Una máquina isométrica interactiva que muestra un proceso paso a paso. La gobierna un modelo de estados testeado. Los controles permiten romper una parte y ver qué falla.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>explain how a cache evicts entries as a machine</q> <q>make an isometric explainer for this lesson</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>explain how a cache evicts entries as a machine</q> <q>make an isometric explainer for this lesson</q></dd>
             <dt>Escribe</dt><dd>Una página HTML independiente y su fuente</dd>
           </dl>
           <a class="sk-example" href="inside-an-ai-agent.html"><img class="sk-light" src="anatomy/inside-an-ai-agent-machine.png" width="2400" height="1260" loading="lazy" decoding="async" alt="Una máquina isométrica de procesamiento de tarjetas que muestra cómo un agente de IA maneja una petición."><img class="sk-dark" src="anatomy/inside-an-ai-agent-machine-dark.png" width="2400" height="1260" loading="lazy" decoding="async" alt=""><span>Hecho con ella: Inside an AI Agent →</span></a>
@@ -620,7 +624,7 @@
           <header><h3><code>/write-manual</code></h3><span class="sk-version">v1.1.0</span></header>
           <p class="sk-line">Un manual largo sobre una herramienta en una versión fijada, con fuentes, índice, capturas offline de cada listado, figuras y una auditoría.</p>
           <dl>
-            <dt>Di <span title="prompts en inglés: las skills los escuchan literalmente">(en inglés)</span></dt><dd><q>write a manual for this tool</q> <q>start a 101 manual</q></dd>
+            <dt>Di <span title="Las habilidades reconocen estas frases exactas en inglés">(en inglés)</span></dt><dd><q>write a manual for this tool</q> <q>start a 101 manual</q></dd>
             <dt>Escribe</dt><dd>Una carpeta de manual: manual.json, secciones, figuras, capturas</dd>
           </dl>
           <a class="sk-example sk-example--text" href="manuals.html"><strong>Manuales</strong><span>Hay dos manuales publicados. Cada uno cubre una versión fijada. Leerlos →</span></a>

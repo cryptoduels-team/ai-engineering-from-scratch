@@ -1,38 +1,38 @@
 (function () {
   "use strict";
   window.AIFSProjectFigures.register("pj-durable-agent-jobs-1", {
-    title: "A retry needs one stable identity",
+    title: "Un reintento necesita una identidad estable",
     steps: [
       {
-        label: "Validate bytes",
+        label: "Valida bytes",
         detail:
-          "The identifier must start with a lowercase letter, then contain lowercase letters, digits or hyphens, with at most 64 characters.",
+          "El identificador debe empezar con una letra minúscula, luego contener letras minúsculas, dígitos o guiones, con máximo 64 caracteres.",
       },
       {
-        label: "Create intention",
+        label: "Crear intención",
         detail:
-          "A valid new job starts queued, version 0, attempts 0. It has no lease or output yet.",
+          "Un job válido nuevo empieza en cola, versión 0, intentos 0. Aún no tiene lease ni salida.",
       },
       {
-        label: "Bind input",
+        label: "Vincular entrada",
         detail:
-          "The CLI binds an identifier to immutable text. Identical enqueue is safe; changed text conflicts.",
+          "La CLI vincula un identificador a un texto inmutable. Encolar de nuevo texto idéntico es seguro; un texto distinto entra en conflicto.",
       },
     ],
     caption:
-      "Change the identifier and payload relationship to compute whether creation or redelivery is permitted.",
+      "Cambia el identificador y la relación con el payload para calcular si se permite crear o volver a entregar.",
     lab: {
       controls: [
-        { key: "id", label: "Job identifier", type: "text", value: "report-1" },
+        { key: "id", label: "Identificador del job", type: "text", value: "report-1" },
         {
           key: "exists",
-          label: "ID already stored",
+          label: "El ID ya está almacenado",
           type: "checkbox",
           value: false,
         },
         {
           key: "changed",
-          label: "Payload changed",
+          label: "Payload cambiado",
           type: "checkbox",
           value: false,
         },
@@ -40,50 +40,50 @@
       calculate(v) {
         const valid = /^[a-z][a-z0-9-]{0,63}$/.test(v.id);
         const conflict = valid && v.exists && v.changed;
-        let summary = "Create queued version 0; no effect executed";
-        if (!valid) summary = "Rejected: invalid identifier";
+        let summary = "Crear versión 0 en cola; ningún efecto ejecutado";
+        if (!valid) summary = "Rechazado: identificador inválido";
         else if (conflict)
-          summary = "Rejected: identity already binds different text";
+          summary = "Rechazado: la identidad ya vincula un texto distinto";
         else if (v.exists)
-          summary = "Identical redelivery: retain existing job";
+          summary = "Entrega repetida idéntica: conserva el job existente";
         return {
           summary: summary,
           metrics: [
-            { label: "Identifier length", value: v.id.length },
-            { label: "New jobs added", value: valid && !v.exists ? 1 : 0 },
-            { label: "Effects executed", value: 0 },
+            { label: "Longitud del identificador", value: v.id.length },
+            { label: "Jobs nuevos añadidos", value: valid && !v.exists ? 1 : 0 },
+            { label: "Efectos ejecutados", value: 0 },
           ],
-          bars: [{ label: "ID length /64", value: v.id.length, max: 64 }],
+          bars: [{ label: "Longitud del ID /64", value: v.id.length, max: 64 }],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-durable-agent-jobs-2", {
-    title: "Check authority before changing the ledger",
+    title: "Comprueba autoridad antes de cambiar el registro",
     steps: [
       {
-        label: "Compare version",
+        label: "Comparar versión",
         detail:
-          "The caller's expected version must equal the queued record's current version.",
+          "La versión esperada por quien llama debe igualar la versión actual del registro en cola.",
       },
       {
-        label: "Check attempt cap",
+        label: "Comprobar tope de intentos",
         detail:
-          "Recovery retains attempts. A queued job can still have exhausted its retry budget.",
+          "La recuperación conserva los intentos. Un job en cola puede aún haber agotado su presupuesto de reintentos.",
       },
       {
-        label: "Persist claim",
+        label: "Persistir el reclamo",
         detail:
-          "A successful transition increments version and attempts, sets expiry, then saves while the ledger lock is held.",
+          "Una transición exitosa incrementa versión e intentos, fija la expiración, y luego guarda mientras se sostiene el bloqueo del registro.",
       },
     ],
     caption:
-      "The lease interval is half open: expiry is the first millisecond at which completion is rejected.",
+      "El intervalo de lease es semiabierto: la expiración es el primer milisegundo en el que la finalización se rechaza.",
     lab: {
       controls: [
         {
           key: "current",
-          label: "Current version",
+          label: "Versión actual",
           type: "number",
           value: 2,
           min: 0,
@@ -92,7 +92,7 @@
         },
         {
           key: "expected",
-          label: "Expected version",
+          label: "Versión esperada",
           type: "number",
           value: 2,
           min: 0,
@@ -101,7 +101,7 @@
         },
         {
           key: "attempts",
-          label: "Previous attempts",
+          label: "Intentos previos",
           type: "range",
           value: 1,
           min: 0,
@@ -110,7 +110,7 @@
         },
         {
           key: "cap",
-          label: "Attempt cap",
+          label: "Tope de intentos",
           type: "range",
           value: 3,
           min: 1,
@@ -119,7 +119,7 @@
         },
         {
           key: "now",
-          label: "Claim time ms",
+          label: "Tiempo del reclamo ms",
           type: "number",
           value: 100,
           min: 0,
@@ -128,7 +128,7 @@
         },
         {
           key: "ttl",
-          label: "Lease duration ms",
+          label: "Duración del lease ms",
           type: "range",
           value: 10,
           min: 1,
@@ -138,27 +138,27 @@
       ],
       calculate(v) {
         const accepted = v.current === v.expected && v.attempts < v.cap;
-        let summary = "Claim accepted; persist before execution";
+        let summary = "Reclamo aceptado; persiste antes de ejecutar";
         if (v.current !== v.expected)
-          summary = "Conflict: stale expected version";
+          summary = "Conflicto: versión esperada desactualizada";
         else if (!accepted)
-          summary = "Attempt cap reached; retain queued record";
+          summary = "Tope de intentos alcanzado; conserva el registro en cola";
         return {
           summary: summary,
           metrics: [
             {
-              label: "Resulting version",
+              label: "Versión resultante",
               value: v.current + (accepted ? 1 : 0),
             },
             {
-              label: "Resulting attempts",
+              label: "Intentos resultantes",
               value: v.attempts + (accepted ? 1 : 0),
             },
-            { label: "Lease expiry", value: accepted ? v.now + v.ttl : 0 },
+            { label: "Expiración del lease", value: accepted ? v.now + v.ttl : 0 },
           ],
           bars: [
             {
-              label: "Attempts consumed",
+              label: "Intentos consumidos",
               value: v.attempts + (accepted ? 1 : 0),
               max: v.cap,
             },
@@ -168,31 +168,31 @@
     },
   });
   window.AIFSProjectFigures.register("pj-durable-agent-jobs-3", {
-    title: "Time and version independently fence a worker",
+    title: "El tiempo y la versión acotan por separado a un worker",
     steps: [
       {
-        label: "Try completion",
+        label: "Intentar finalización",
         detail:
-          "A running worker needs both its current version and time strictly before expiry.",
+          "Un worker en ejecución necesita tanto su versión actual como un tiempo estrictamente anterior a la expiración.",
       },
       {
-        label: "Reclaim",
+        label: "Recuperar",
         detail:
-          "At expiry, running v1 becomes queued v2. This invalidates the old worker before another claim.",
+          "En la expiración, v1 en ejecución pasa a v2 en cola. Esto invalida al worker viejo antes de otro reclamo.",
       },
       {
-        label: "Retry",
+        label: "Reintento",
         detail:
-          "The new worker claims v3. Old v1 cannot finish, even if it reports an earlier clock.",
+          "El worker nuevo reclama v3. El v1 viejo no puede terminar, aunque reporte un reloj anterior.",
       },
     ],
     caption:
-      "Move the clock to 110 and switch the submitted version to see the two independent checks.",
+      "Mueve el reloj a 110 y cambia la versión enviada para ver las dos comprobaciones independientes.",
     lab: {
       controls: [
         {
           key: "now",
-          label: "Completion time ms",
+          label: "Tiempo de finalización ms",
           type: "range",
           value: 109,
           min: 95,
@@ -201,7 +201,7 @@
         },
         {
           key: "version",
-          label: "Submitted version",
+          label: "Versión enviada",
           type: "number",
           value: 1,
           min: 0,
@@ -210,7 +210,7 @@
         },
         {
           key: "retry",
-          label: "Replacement already claimed v3",
+          label: "El reemplazo ya reclamó v3",
           type: "checkbox",
           value: false,
         },
@@ -219,60 +219,60 @@
         const current = v.retry ? 3 : 1,
           expiry = v.retry ? 120 : 110,
           accepted = v.version === current && v.now < expiry;
-        let summary = "Completion accepted";
-        if (v.version !== current) summary = "Rejected: stale version";
-        else if (!accepted) summary = "Rejected: lease expired";
+        let summary = "Finalización aceptada";
+        if (v.version !== current) summary = "Rechazado: versión desactualizada";
+        else if (!accepted) summary = "Rechazado: lease expirado";
         return {
           summary: summary,
           metrics: [
-            { label: "Current claim version", value: current },
-            { label: "Lease expires at", value: expiry },
-            { label: "Time remaining ms", value: Math.max(0, expiry - v.now) },
+            { label: "Versión actual del reclamo", value: current },
+            { label: "El lease expira en", value: expiry },
+            { label: "Tiempo restante ms", value: Math.max(0, expiry - v.now) },
           ],
           bars: [
-            { label: "Completion time", value: v.now, max: 125 },
-            { label: "Expiry", value: expiry, max: 125 },
+            { label: "Tiempo de finalización", value: v.now, max: 125 },
+            { label: "Expiración", value: expiry, max: 125 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-durable-agent-jobs-4", {
-    title: "Recover across the effect-completion gap",
+    title: "Recupera a través del hueco entre efecto y finalización",
     steps: [
       {
-        label: "Persist v1",
+        label: "Persistir v1",
         detail:
-          "Save the running claim before executing the local text receipt.",
+          "Guarda el reclamo en ejecución antes de ejecutar el recibo de texto local.",
       },
       {
-        label: "Publish effect",
+        label: "Publicar efecto",
         detail:
-          "A synced temporary receipt is linked without overwriting an existing output.",
+          "Un recibo temporal sincronizado se vincula sin sobreescribir una salida existente.",
       },
       {
-        label: "Crash and retry",
+        label: "Caída y reintento",
         detail:
-          "After expiry, recovery reaches v3, reuses an identical receipt when present and persists completed v4.",
+          "Tras la expiración, la recuperación llega a v3, reutiliza un recibo idéntico cuando existe y persiste v4 completado.",
       },
     ],
     caption:
-      "This computes a one-job process-crash timeline. It does not simulate a filesystem power failure.",
+      "Esto calcula una línea de tiempo de caída de proceso de un solo job. No simula una falla de energía del filesystem.",
     lab: {
       controls: [
         {
           key: "point",
-          label: "Crash point",
+          label: "Punto de caída",
           type: "select",
           value: "effect",
           options: [
-            { value: "claim", label: "After claim" },
-            { value: "effect", label: "After effect" },
+            { value: "claim", label: "Tras el reclamo" },
+            { value: "effect", label: "Tras el efecto" },
           ],
         },
         {
           key: "recover",
-          label: "Recovery clock ms",
+          label: "Reloj de recuperación ms",
           type: "range",
           value: 111,
           min: 100,
@@ -283,34 +283,34 @@
       calculate(v) {
         const effect = v.point === "effect",
           expired = v.recover >= 110;
-        let summary = "Lease still owned: replacement cannot execute";
+        let summary = "El lease sigue activo: el reemplazo no puede ejecutar";
         if (expired && effect)
-          summary = "Reclaim, reuse the existing effect, complete v4";
+          summary = "Recupera, reutiliza el efecto existente, completa v4";
         else if (expired)
-          summary = "Reclaim, publish the first effect, complete v4";
+          summary = "Recupera, publica el primer efecto, completa v4";
         return {
           summary: summary,
           metrics: [
-            { label: "Effects before restart", value: effect ? 1 : 0 },
+            { label: "Efectos antes del reinicio", value: effect ? 1 : 0 },
             {
-              label: "New effects on restart",
+              label: "Efectos nuevos al reiniciar",
               value: expired && !effect ? 1 : 0,
             },
-            { label: "Completed jobs", value: expired ? 1 : 0 },
+            { label: "Jobs completados", value: expired ? 1 : 0 },
           ],
-          columns: ["Moment", "Version", "Effects"],
+          columns: ["Momento", "Versión", "Efectos"],
           rows: [
-            ["claim at 100", 1, 0],
-            ["crash", 1, effect ? 1 : 0],
+            ["reclamo en 100", 1, 0],
+            ["caída", 1, effect ? 1 : 0],
             [
-              "restart at " + v.recover,
+              "reinicio en " + v.recover,
               expired ? 4 : 1,
               expired || effect ? 1 : 0,
             ],
           ],
           bars: [
             {
-              label: "Persisted effect count",
+              label: "Conteo de efectos persistidos",
               value: expired || effect ? 1 : 0,
               max: 1,
             },

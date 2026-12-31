@@ -31,11 +31,11 @@ Luego elige métricas que operacionalicen esas preguntas.
 
 ```mermaid
 flowchart LR
-  G[Goal] --> Q1[Question about outcome]
-  G --> Q2[Question about risk]
-  Q1 --> M1[Outcome metric]
-  Q2 --> M2[Guardrail metric]
-  M1 --> D[Decision rule]
+  G[Objetivo] --> Q1[Pregunta sobre el resultado]
+  G --> Q2[Pregunta sobre el riesgo]
+  Q1 --> M1[Métrica de resultado]
+  Q2 --> M2[Métrica de protección]
+  M1 --> D[Regla de decisión]
   M2 --> D
 ```
 

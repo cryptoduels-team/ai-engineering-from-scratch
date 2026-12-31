@@ -8,12 +8,12 @@ Fija cada variable antes de que arranque el proceso. `LANGGRAPH_DEFAULT_RECURSIO
 
 | Variable | Defecto | Qué hace | Leído en | Sección |
 |---|---|---|---|---|
-| `LANGGRAPH_DEFAULT_RECURSION_LIMIT` | `10007` | el límite de recursión de un run sin `recursion_limit` en su config | {{code libs/langgraph/langgraph/_internal/_config.py:42-43}} | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
+| `LANGGRAPH_DEFAULT_RECURSION_LIMIT` | `10007` | el límite de recursión de una ejecución sin `recursion_limit` en su config | {{code libs/langgraph/langgraph/_internal/_config.py:42-43}} | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
 | `LANGGRAPH_DELTA_MAX_SUPERSTEPS_SINCE_SNAPSHOT` | `5000` | los steps máximos que un `DeltaChannel` pasa sin un snapshot completo | {{code libs/langgraph/langgraph/_internal/_config.py:45-46}} | [5.5](#s-context-engineering-and-summarization) |
 | `LANGGRAPH_STRICT_MSGPACK` | `false` | `1`, `true` o `yes` bloquea todo tipo msgpack que no esté en la allow list | {{code libs/checkpoint/langgraph/checkpoint/serde/_msgpack.py:12-16}} | [5.6](#s-serialization-of-state-and-what-does-not-round-trip), [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) |
 | `LANGGRAPH_AES_KEY` | ninguno | la key de `EncryptedSerializer`, 16, 24 o 32 bytes. Sin ella y sin un argumento `key`, la clase lanza `ValueError` | {{code libs/checkpoint/langgraph/checkpoint/serde/encrypted.py:54-59}} | [R.4](#s-ref-checkpointer-and-store-api) |
 
-El límite de recursión de un grafo `create_agent` es 9999, que su propio config fija, así que la variable no lo cambia. [La sección 6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) midió la variable: a 25, un bucle plano se detuvo en 25. Que deja a un agente en 9999 viene del código, no de un run.
+El límite de recursión de un grafo `create_agent` es 9999, que su propio config fija, así que la variable no lo cambia. [La sección 6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) midió la variable: a 25, un bucle plano se detuvo en 25. Que deja a un agente en 9999 viene del código, no de una ejecución.
 
 ## LangChain
 
@@ -30,11 +30,11 @@ El límite de recursión de un grafo `create_agent` es 9999, que su propio confi
 | `LANGSMITH_TRACING_V2`, `LANGCHAIN_TRACING_V2` | ninguno | tracing encendido, cuando el valor es exactamente `true` | {{code src/langsmith/utils.py:138-140}} | [7.6](#s-langsmith-tracing) |
 | `LANGSMITH_TRACING`, `LANGCHAIN_TRACING` | ninguno | el mismo switch, leído cuando ninguna variable `TRACING_V2` está fijada | {{code src/langsmith/utils.py:138-140}} | [7.6](#s-langsmith-tracing) |
 | `LANGSMITH_API_KEY` | ninguno | la key del cliente de LangSmith | {{code src/langsmith/utils.py:803-805}} | [7.6](#s-langsmith-tracing) |
-| `LANGSMITH_ENDPOINT` | la API cloud de LangSmith | dónde envía el cliente los runs. Un servidor en tu propia red conserva los runs contigo | {{code src/langsmith/utils.py:789-797}} | [7.6](#s-langsmith-tracing) |
-| `LANGSMITH_PROJECT` | `default` | el proyecto de los runs tracados. El servidor lo crea en el primer run. El plugin de pytest lo usa como prefijo del experimento solo cuando `LANGSMITH_EXPERIMENT` está sin fijar | {{code src/langsmith/utils.py:420-436}} {{code src/langsmith/testing/_internal.py:428-431}} | [7.6](#s-langsmith-tracing), [7.7](#s-evaluation-with-langsmith) |
+| `LANGSMITH_ENDPOINT` | la API cloud de LangSmith | dónde envía el cliente las ejecuciones. Un servidor en tu propia red conserva las ejecuciones contigo | {{code src/langsmith/utils.py:789-797}} | [7.6](#s-langsmith-tracing) |
+| `LANGSMITH_PROJECT` | `default` | el proyecto de las ejecuciones con trazas. El servidor lo crea en la primera ejecución. El plugin de pytest lo usa como prefijo del experimento solo cuando `LANGSMITH_EXPERIMENT` está sin fijar | {{code src/langsmith/utils.py:420-436}} {{code src/langsmith/testing/_internal.py:428-431}} | [7.6](#s-langsmith-tracing), [7.7](#s-evaluation-with-langsmith) |
 | `LANGSMITH_TEST_SUITE` | el nombre del repositorio y el módulo de la prueba | el nombre del dataset que crea el plugin de pytest | {{code src/langsmith/testing/_internal.py:437-448}} | [7.7](#s-evaluation-with-langsmith) |
 | `LANGSMITH_EXPERIMENT` | ninguno | el prefijo de cada nombre de experimento del plugin de pytest, seguido de dos puntos y 8 caracteres hex aleatorios | {{code src/langsmith/testing/_internal.py:428-432}} | [7.7](#s-evaluation-with-langsmith) |
-| `LANGSMITH_TEST_TRACKING` | ninguno, lo que mantiene el registro encendido | `false` corre pruebas marcadas para LangSmith sin registro. No apaga `LANGSMITH_TRACING`, que aún envía los runs dentro de una prueba. Con el registro encendido, cada llamada `log_*` lanza a menos que `LANGSMITH_TRACING` sea `true` | {{code src/langsmith/utils.py:143-145}} | [7.7](#s-evaluation-with-langsmith) |
+| `LANGSMITH_TEST_TRACKING` | ninguno, lo que mantiene el registro encendido | `false` corre pruebas marcadas para LangSmith sin registro. No apaga `LANGSMITH_TRACING`, que aún envía las ejecuciones dentro de una prueba. Con el registro encendido, cada llamada `log_*` lanza a menos que `LANGSMITH_TRACING` sea `true` | {{code src/langsmith/utils.py:143-145}} | [7.7](#s-evaluation-with-langsmith) |
 | `LANGSMITH_TEST_CACHE` | ninguno | una carpeta donde el plugin de prueba cachea sus llamadas a la API | {{code src/langsmith/utils.py:513}} | [7.7](#s-evaluation-with-langsmith) |
 | `LANGCHAIN_CALLBACKS_BACKGROUND` | ninguno | las docs dicen que `false` hace esperar a los callbacks. No encontramos ninguna lectura de él en `langchain-core` 1.8.0 ni `langsmith` 0.14.17. `langgraph-cli` lo lista como un nombre reservado para su comando de deploy, y `langgraph-api` lo fija en `true` para su worker JS | solo las docs, y {{code libs/cli/langgraph_cli/deploy.py:76}} (línea 76 en el árbol del repo, línea 71 en el wheel 0.4.43) {{code langgraph_api/js/remote.py:119}} | [7.6](#s-langsmith-tracing) |
 
@@ -44,13 +44,13 @@ El tracing tiene tres switches que ganan sobre estas variables. Un `tracing_cont
 
 | Variable | Defecto | Qué hace | Leído en | Sección |
 |---|---|---|---|---|
-| `N_JOBS_PER_WORKER` | 10 en las docs, 1 bajo `langgraph dev` | los runs que un queue worker ejecuta al mismo tiempo | las docs, y el defecto de `langgraph dev` {{code langgraph_api/cli.py:273}} | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
+| `N_JOBS_PER_WORKER` | 10 en las docs, 1 bajo `langgraph dev` | las ejecuciones que un queue worker ejecuta al mismo tiempo | las docs, y el defecto de `langgraph dev` {{code langgraph_api/cli.py:273}} | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
 | `LANGGRAPH_CLOUD_LICENSE_KEY` | ninguno | la license de un servidor de `langgraph up` para producción | la captura `T15-agent-server-x86/08-up-start-excerpt.txt` | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
 | `LANGSMITH_API_KEY` | ninguno | la otra forma de arrancar `langgraph up`, para desarrollo local | la captura `T15-agent-server-x86/10-up-license-excerpt.txt` | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
 | `DISABLE_TRUSTSTORE` | ninguno | `true` detiene que `langgraph-api` meta `truststore` en la capa SSL, así que el servidor comprueba certificados sin el trust store del sistema operativo | {{code langgraph_api/server.py:11-17}} | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
 | `LANGGRAPH_HOST_API_KEY` | ninguno | la key de `langgraph deploy`, leída antes que `LANGSMITH_API_KEY` y `LANGCHAIN_API_KEY` | {{code libs/cli/langgraph_cli/deploy.py:96-100}} (líneas 96 a 100 en el árbol del repo, 91 a 95 en el wheel 0.4.43) | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
 
-Las docs dan al servidor un límite de recursión de 10011, y `langgraph-api` 0.18.0 fija ese valor {{code langgraph_api/utils/config.py:44}}. Nuestro run bajo `langgraph dev` aún se detuvo en 10007, como muestra [la sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy). El registro tiene los números como D105.
+Las docs dan al servidor un límite de recursión de 10011, y `langgraph-api` 0.18.0 fija ese valor {{code langgraph_api/utils/config.py:44}}. Nuestra ejecución bajo `langgraph dev` aún se detuvo en 10007, como muestra [la sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy). El registro tiene los números como D105.
 
 ## El capture kit
 

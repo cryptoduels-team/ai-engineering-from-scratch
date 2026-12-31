@@ -1,14 +1,14 @@
 # Spans de OpenTelemetry, con LangSmith apagado
 
-> Tracea llamadas a modelo y a herramienta con tus propios spans de OpenTelemetry, cuenta tokens desde el usage del proveedor, y confirma que LangSmith no recibe nada a menos que su flag esté en true.
+> Tracea llamadas a modelo y a herramienta con spans de OpenTelemetry, cuenta tokens del usage, y confirma que LangSmith no recibe nada salvo con su flag.
 
-Un cliente dice que el asistente fue lento y equivocado a las 10:42. Necesitas las llamadas a modelo de ese run, sus conteos de tokens, la herramienta que hizo timeout y las líneas de log, unidas por un solo id. Tus datos no pueden salir de tu red, así que un tracer hospedado queda fuera.
+Un cliente informa de que a las 10:42 el asistente tardó en responder y se equivocó. Usa un identificador común para vincular las llamadas al modelo, los tokens consumidos y las líneas de registro. Identifica también la herramienta que agotó el tiempo de espera. Como los datos no pueden salir de tu red, descarta los servicios de trazas externos.
 
 Al terminar esta sección puedes agregar tres clases de spans a un agente y unirlos a tus logs. Puedes encontrar las llamadas a modelo que esos spans pierden, y probar que ningún trace va a LangSmith.
 
 ## Tres spans
 
-**Span:** una operación cronometrada con un nombre, attributes, un status y un padre. El servicio hace tres clases. `agent.run` envuelve un run en la run task de [la sección 9.1](#s-the-run-endpoint-and-its-stream). Un middleware hace `model.call` alrededor de cada llamada a modelo y `tool.<name>` alrededor de cada intento de herramienta.
+**Span:** una operación cronometrada con un nombre, attributes, un status y un padre. El servicio hace tres clases. `agent.run` envuelve una ejecución en la run task de [la sección 9.1](#s-the-run-endpoint-and-its-stream). Un middleware hace `model.call` alrededor de cada llamada a modelo y `tool.<name>` alrededor de cada intento de herramienta.
 
 ```listing
 title: el span alrededor de cada llamada a modelo
@@ -30,9 +30,9 @@ class Tracing(AgentMiddleware):
             return response
 ```
 
-Los nombres de attributes siguen las convenciones de OpenTelemetry para generative AI. Los conteos de tokens son del proveedor mismo. Para Ollama son `prompt_eval_count` y `eval_count`, contados por el tokenizer del modelo. Para Anthropic son el `usage` de la respuesta.
+Los nombres de attributes siguen las convenciones de OpenTelemetry para generative AI. Los conteos de tokens son del proveedor mismo. Para Ollama son `prompt_eval_count` y `eval_count`, contados por el tokenizador del modelo. Para Anthropic son el `usage` de la respuesta.
 
-**Medimos** si Ollama reporta el prompt completo cuando el prompt ya está en su cache, en el Mac. Tres llamadas idénticas a Qwen3 4B reportaron cada una un `prompt_eval_count` de 65. La evaluación del prompt tomó 1401.9 ms la primera vez, que incluía cargar el modelo, y 68.6 y 28.7 ms después de eso. Así que el conteo es la longitud del prompt, y un cache hit se muestra solo en el tiempo.
+**Medimos** si Ollama reporta el prompt completo cuando el prompt ya está en su cache, en el Mac. Tres llamadas idénticas a Qwen3 4B reportaron cada una un `prompt_eval_count` de 65. La evaluación del prompt tomó 1401.9 ms la primera vez, incluida la carga del modelo, y 68.6 y 28.7 ms después. Así que el conteo es la longitud del prompt, y un cache hit se muestra solo en el tiempo.
 
 El exporter escribe una línea JSON por span a un archivo. Un collector o cualquier exporter OTLP puede tomar su lugar sin un cambio en el middleware.
 
@@ -47,7 +47,7 @@ note: El primer span model.call del archivo, en una línea.
 
 ## Lo que sostuvieron los spans
 
-**Medimos** los spans del primer run de la suite de Qwen3 14B en el Mac. El archivo sostuvo 234 spans: 34 `agent.run`, 65 `model.call`, 36 spans de herramienta y 99 spans de petición HTTP. Cada uno de los 65 spans `model.call` tenía un `agent.run` como su padre. Siete spans tuvieron status `ERROR`, y cada uno matcheó una falla inyectada. Eran un `search_faq`, tres timeouts de `read_order`, un `create_ticket` y dos llamadas a modelo primarias.
+**Medimos** los spans de la primera ejecución de la suite de Qwen3 14B en el Mac. El archivo sostuvo 234 spans: 34 `agent.run`, 65 `model.call`, 36 spans de herramienta y 99 spans de petición HTTP. Cada uno de los 65 spans `model.call` tenía un `agent.run` como su padre. Siete spans tuvieron status `ERROR`, y cada uno matcheó una falla inyectada. Eran un `search_faq`, tres timeouts de `read_order`, un `create_ticket` y dos llamadas a modelo primarias.
 
 FastAPI 0.162.7 agrega sus propios spans, uno por petición, a través del global tracer provider. El servicio apaga sus operation spans con `telemetry={"operation_spans": False}`, y los request spans se quedan. Son útiles: un `POST /threads/{thread_id}/runs` lento y su `agent.run` comparten un trace id.
 
@@ -55,9 +55,9 @@ FastAPI 0.162.7 agrega sus propios spans, uno por petición, a través del globa
 
 `SummarizationMiddleware` llama al modelo desde su propio hook, fuera de `awrap_model_call`. Así que ningún span `model.call` lo envuelve {{code libs/langchain_v1/langchain/agents/middleware/summarization.py:520-557}}, y un reporte de costo construido desde spans lo deja fuera.
 
-El servicio también registra cada llamada a modelo a través de un callback de LangChain, con el usage del proveedor y el nombre del span que estaba actual. **Medimos** los 20 evals de Claude Haiku 5.5 de ese modo y contra el usage de Anthropic en nuestro ledger de costos. El ledger tenía 64 llamadas y 76,076 input tokens, y el log del callback tenía los mismos 64 llamadas y el mismo total. Excluyendo el caso de caída, cuyas llamadas fueron al modelo de backup, los spans `model.call` sostuvieron 60,354 de esos tokens.
+El servicio también registra cada llamada a modelo con un callback de LangChain, con el usage del proveedor y el nombre del span actual. **Medimos** los 20 evals de Claude Haiku 5.5 de ese modo y contra el usage de Anthropic en nuestro ledger de costos. El ledger tenía 64 llamadas y 76,076 input tokens, y el log del callback las mismas 64 llamadas y el mismo total. Excluyendo el caso de caída, cuyas llamadas fueron al modelo de backup, los spans `model.call` sostuvieron 60,354 de esos tokens.
 
-Los otros 15,722 tokens vinieron de dos lugares. El summarizer hizo 3 llamadas con 3,966 input tokens, en el thread de seis turnos y en el bucle desbocado. En el caso desbocado el middleware de prueba reemplazó cada respuesta de modelo después de la llamada. Así que los spans registraron 0 tokens por 8 llamadas facturadas con 11,756 input tokens. Ese segundo gap viene de la prueba. El primero está en cada run de un agente que resume.
+Los otros 15,722 tokens vinieron de dos lugares. El summarizer hizo 3 llamadas con 3,966 input tokens, en el thread de seis turnos y en el bucle desbocado. En el caso desbocado el middleware de prueba reemplazó cada respuesta de modelo después de la llamada. Así que los spans registraron 0 tokens por 8 llamadas facturadas con 11,756 input tokens. Ese segundo gap viene de la prueba. El primero está en cada ejecución de un agente que resume.
 
 ```figure
 id: fig-9-4
@@ -69,7 +69,7 @@ caption: Cada barra es una conversación de eval con Claude Haiku 5.5, por núme
 
 ## Logs que llevan el trace id
 
-Cada línea de log es JSON, y el formatter agrega el trace id y el span id del span actual. Las líneas de abajo son un run del caso de herramienta colgada en Qwen3 14B. La línea `tool.error` tiene el span id de `agent.run` y no de un span de herramienta. `ToolErrorMiddleware` la escribe fuera del retry, después de que el último span de herramienta ha terminado. Une las líneas de log a los spans de herramienta por el trace id.
+Cada línea de log es JSON, y el formatter agrega el trace id y el span id del span actual. Las líneas de abajo son una ejecución del caso de herramienta colgada en Qwen3 14B. La línea `tool.error` tiene el span id de `agent.run` y no de un span de herramienta. `ToolErrorMiddleware` la escribe fuera del retry, después de que el último span de herramienta ha terminado. Une las líneas de log a los spans de herramienta por el trace id.
 
 ```listing
 title: dos líneas de log de un run, unidas a sus spans por trace_id
@@ -92,7 +92,7 @@ LangChain envía runs a LangSmith cuando `LANGSMITH_TRACING` está en true. Apun
 | `false` | 0 | 0 | ninguno |
 | sin fijar | 0 | 0 | ninguno |
 
-El run de control prueba que el grabador vería una subida: 10 peticiones y 337,363 bytes por una conversación corta. Los dos otros settings no enviaron nada. Una key en el entorno no basta para enviar datos. El flag sí.
+La ejecución de control prueba que el grabador vería una subida: 10 peticiones y 337,363 bytes por una conversación corta. Los dos otros settings no enviaron nada. Una key en el entorno no basta para enviar datos. El flag sí.
 
 ```takeaways
 - Envuelve llamadas a modelo e intentos de herramienta en tus propios spans, con attributes de tokens gen_ai.

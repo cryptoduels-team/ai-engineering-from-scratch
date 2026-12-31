@@ -40,12 +40,12 @@ LLaVA-1.5 en 7B:
 Pase hacia adelante con una imagen + prompt de texto:
 
 ```
-img -> ViT -> 576 patches of dim 1024
-patches -> MLP -> 576 tokens of dim 4096
-prompt: system + "<image>" placeholder + user question
-replace <image> token with the 576 projected tokens
-feed the full sequence to the LLM
-decode response
+img -> ViT -> 576 parches de dim 1024
+patches -> MLP -> 576 tokens de dim 4096
+prompt: system + placeholder "<image>" + pregunta del usuario
+reemplaza el token <image> por los 576 tokens proyectados
+alimenta la secuencia completa al LLM
+decodifica la respuesta
 ```
 
 La imagen ocupa 576 tokens del contexto del LLM. Con un contexto de 2048, quedan 1472 tokens para el texto. A 32k de contexto, es un error de redondeo.

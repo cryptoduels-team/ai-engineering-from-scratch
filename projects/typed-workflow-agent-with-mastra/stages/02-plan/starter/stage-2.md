@@ -1,1 +1,1 @@
-Implement stage 2: Validate tool plans and approval requirements. Keep earlier behavior passing.
+Implementa la etapa 2: Valida planes de herramientas y requisitos de aprobación. Mantén pasando el comportamiento anterior.

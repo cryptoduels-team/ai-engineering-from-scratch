@@ -1,3 +1,3 @@
-`dominated(data):string[]`; `sensitivity(data,id,steps=10)` returns steps+1 `{weight,weights,winner,scores}` records. Require 1..100 integer steps and another positive baseline criterion weight.
+`dominated(data):string[]`; `sensitivity(data,id,steps=10)` devuelve steps+1 registros `{weight,weights,winner,scores}`. Exige entre 1 y 100 pasos enteros y otro peso de criterio base positivo.
 
-Find when a preference change reverses the ranking.
+Encuentra cuándo un cambio de preferencia invierte el orden de la clasificación.

@@ -1,15 +1,15 @@
 ---
 name: seq2seq-design
-description: Design a sequence-to-sequence pipeline for a given task.
+description: Diseña un pipeline de secuencia a secuencia para una tarea dada.
 phase: 5
 lesson: 09
 ---
 
-Given a task (translation, summarization, paraphrase, question rewrite), output:
+Dada una tarea (traducción, resumen, paráfrasis, reescritura de preguntas), produce:
 
-1. Architecture. Pretrained transformer encoder-decoder (BART, T5, mBART, NLLB) is the default. RNN-based seq2seq only for specific constraints (streaming, edge inference, pedagogy).
-2. Starting checkpoint. Name it (`facebook/bart-base`, `google/flan-t5-base`, `facebook/nllb-200-distilled-600M`). Match checkpoint to task and language coverage.
-3. Decoding strategy. Greedy for deterministic output, beam search (width 4-5) for quality, sampling with temperature for diversity. One sentence justification.
-4. One failure mode to verify before shipping. Exposure bias manifests as generation drift on longer outputs; sample 20 outputs at 90th-percentile length and eyeball.
+1. Arquitectura. Un transformer preentrenado codificador-decodificador (BART, T5, mBART, NLLB) es la opción por defecto. seq2seq basado en RNN solo para restricciones concretas (streaming, inferencia en el borde, didáctica).
+2. Checkpoint inicial. Nómbralo (`facebook/bart-base`, `google/flan-t5-base`, `facebook/nllb-200-distilled-600M`). Ajusta el checkpoint a la tarea y a la cobertura de idiomas.
+3. Estrategia de decodificación. Voraz para salida determinista, búsqueda por haz (anchura 4-5) para calidad y muestreo con temperatura para diversidad. Justificación en una frase.
+4. Un modo de fallo que verificar antes de publicar. El sesgo de exposición se manifiesta como deriva de generación en salidas largas; muestrea 20 salidas en el percentil 90 de longitud y revísalas a ojo.
 
-Refuse to recommend training a seq2seq from scratch for under ~1M parallel examples. Flag any pipeline using greedy decoding for user-facing content as fragile (greedy repeats and loops).
+Niégate a recomendar entrenar un seq2seq desde cero con menos de ~1 M de ejemplos paralelos. Señala como frágil cualquier pipeline que use decodificación voraz para contenido de cara al usuario (la decodificación voraz repite y entra en bucles).

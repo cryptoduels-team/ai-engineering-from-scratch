@@ -57,8 +57,8 @@
     var CW = 30, X0 = 30, MX = 330, MW = 160, H = 26;
     var AY = 70, BY = 162;
 
-    svg.appendChild(txt(X0 + 4 * CW, 24, 'dataset on disk, 8 rows', 9, MUTE));
-    svg.appendChild(txt(MX + MW / 2, 24, 'held in memory', 9, MUTE));
+    svg.appendChild(txt(X0 + 4 * CW, 24, 'conjunto de datos en disco, 8 filas', 9, MUTE));
+    svg.appendChild(txt(MX + MW / 2, 24, 'retenido en memoria', 9, MUTE));
 
     svg.appendChild(txt(X0, AY - 10, 'rows = list(read_rows(path))', 10, INK, 'start'));
     strip(X0, AY, 8, CW, H).forEach(function (n) { svg.appendChild(n); });
@@ -70,8 +70,8 @@
     var fillA = grow(MX, AY, MW, H, WARN, D);
     fillA.setAttribute('opacity', '0.55');
     svg.appendChild(fillA);
-    svg.appendChild(txt(MX + MW / 2, AY + H + 16, '8 of 8 rows held', 9, WARN));
-    var waitA = txt(MX + MW / 2, AY + H + 30, 'step 1 waits for every row', 9, INKS);
+    svg.appendChild(txt(MX + MW / 2, AY + H + 16, '8 de 8 filas retenidas', 9, WARN));
+    var waitA = txt(MX + MW / 2, AY + H + 30, 'el paso 1 espera cada fila', 9, INKS);
     waitA.setAttribute('opacity', '0');
     waitA.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0;0;1;1;0', keyTimes: '0;0.45;0.5;0.92;1', dur: D, repeatCount: 'indefinite' }));
     svg.appendChild(waitA);
@@ -88,12 +88,12 @@
     fillB.setAttribute('opacity', '0.5');
     fillB.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0.5;1;0.5;1;0.5;1;0.5;1;0.5', keyTimes: '0;0.04;0.2;0.24;0.42;0.46;0.64;0.68;1', dur: D, repeatCount: 'indefinite' }));
     svg.appendChild(fillB);
-    svg.appendChild(txt(MX + MW / 2, BY + H + 16, '2 of 8 rows held', 9, BP));
-    svg.appendChild(txt(MX + MW / 2, BY + H + 30, 'step 1 starts with batch 1', 9, INKS));
+    svg.appendChild(txt(MX + MW / 2, BY + H + 16, '2 de 8 filas retenidas', 9, BP));
+    svg.appendChild(txt(MX + MW / 2, BY + H + 30, 'el paso 1 comienza con el lote 1', 9, INKS));
 
-    svg.appendChild(txt(260, 242, 'same rows, same batches, different memory', 9, MUTE));
-    shell(host, 'LIST VS GENERATOR', 'a list holds every row, a generator holds one batch', svg,
-      'Both loops read the same eight rows. The list version reads every row into memory before the first training step starts. The generator version holds one batch of two rows, and the first step starts when that batch is ready. For a real dataset, the list needs memory for the whole file, and the generator needs memory for one batch.');
+    svg.appendChild(txt(260, 242, 'mismas filas, mismos lotes, distinta memoria', 9, MUTE));
+    shell(host, 'LISTA VS GENERADOR', 'una lista retiene cada fila, un generador retiene un lote', svg,
+      'Ambos bucles leen las mismas ocho filas. La versión con lista lee cada fila en memoria antes de que empiece el primer paso de entrenamiento. La versión con generador retiene un lote de dos filas, y el primer paso comienza cuando ese lote está listo. Con un conjunto de datos real, la lista necesita memoria para el archivo completo, y el generador necesita memoria para un lote.');
   }
 
   LF.register({

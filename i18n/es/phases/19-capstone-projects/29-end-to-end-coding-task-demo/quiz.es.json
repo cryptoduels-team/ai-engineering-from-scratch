@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/29-end-to-end-coding-task-demo",
+  "title": "Lección de proyecto final 29: Agente de programación de extremo a extremo sobre el harness",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de leer la lección: ¿por qué la demo de extremo a extremo reemplaza el LLM por una política determinista?",
+      "options": [
+        "Las políticas deterministas siempre superan a los LLM en tareas de programación.",
+        "La lección no puede asumir el costo de inferencia.",
+        "El LLM es demasiado lento para ejecutarse en las pruebas.",
+        "El harness es lo que la lección pone a prueba; la política es el punto sustituible."
+      ],
+      "correct": 3,
+      "explanation": "El contrato del harness no le importa si la política es un LLM o una máquina de estados. Quitar el LLM elimina la red y la varianza, y convierte la lección en una prueba de integración reproducible."
+    },
+    {
+      "stage": "check",
+      "question": "La máquina de estados del agente tiene cinco estados. ¿En qué orden los ejecuta en una pasada normal?",
+      "options": [
+        "RUN_TESTS -> SURVEY -> INSPECT -> FIX -> VERIFY.",
+        "SURVEY -> RUN_TESTS -> INSPECT -> FIX -> VERIFY.",
+        "SURVEY -> FIX -> VERIFY -> RUN_TESTS -> INSPECT.",
+        "SURVEY -> INSPECT -> FIX -> RUN_TESTS -> VERIFY."
+      ],
+      "correct": 1,
+      "explanation": "El agente explora el proyecto, ejecuta las pruebas, inspecciona la prueba que falla, corrige el bug y luego verifica. RUN_TESTS viene antes que INSPECT porque el fallo de la prueba es la señal que lee la política."
+    },
+    {
+      "stage": "check",
+      "question": "El bug del fixture incluido es un off-by-one en src/fizz.py: range(1, n) en lugar de range(1, n + 1). ¿Dónde decide la política aplicar la corrección?",
+      "options": [
+        "Dentro del estado SURVEY, al leer la cabecera del archivo.",
+        "Fuera de la máquina de estados, en la cadena de puertas.",
+        "Dentro del estado VERIFY, después de volver a ejecutar.",
+        "Dentro del estado INSPECT, después de que la prueba fallida indique la salida esperada."
+      ],
+      "correct": 3,
+      "explanation": "INSPECT es donde la política lee la prueba fallida y conoce la forma esperada. La corrección se identifica ahí y se escribe en el siguiente estado, FIX."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué cadena de componentes atraviesa cada llamada a herramienta, en orden?",
+      "options": [
+        "ObservationLedger -> GateChain -> Sandbox -> SpanBuilder.",
+        "SpanBuilder -> GateChain -> Sandbox -> ObservationLedger.",
+        "GateChain -> SpanBuilder -> Sandbox -> ObservationLedger.",
+        "Sandbox -> GateChain -> SpanBuilder -> ObservationLedger."
+      ],
+      "correct": 2,
+      "explanation": "Primero la puerta (permitir / rechazar), luego el span (para que el rechazo también se registre), después el sandbox (solo si se permitió) y al final el registro (solo si hubo éxito). El código de la lección lo conecta así."
+    },
+    {
+      "stage": "post",
+      "question": "Reemplazas la política determinista con un LLM real. ¿Qué componente del harness cambia?",
+      "options": [
+        "El sandbox tiene que endurecerse con seccomp.",
+        "El formato de exposición de Prometheus se vuelve incompatible.",
+        "La cadena de gates tiene que reescribirse para manejar la estocasticidad del LLM.",
+        "Nada en el harness cambia; la política es la única pieza que se intercambia."
+      ],
+      "correct": 3,
+      "explanation": "La idea de la lección: el harness es agnóstico de la política. La costura es la interfaz next_action / observe. El LLM se conecta ahí sin tocar el gate, el sandbox, el ledger ni los spans."
+    },
+    {
+      "stage": "post",
+      "question": "La demo afirma que el agente resuelve el fixture en menos de 12 pasos. La política determinista usa 5. ¿Qué es probable que haga un agente con un LLM real y cómo lo maneja el harness?",
+      "options": [
+        "El LLM no puede ejecutarse dentro de este harness.",
+        "El LLM también usa 5 pasos; el harness no cambia.",
+        "El harness extiende el presupuesto en silencio.",
+        "El LLM puede usar más pasos; el step_budget limita el loop y una ejecución no resuelta se reporta como un fallo con un halted_reason."
+      ],
+      "correct": 3,
+      "explanation": "El presupuesto de pasos es el criterio de parada determinista y explícito. Un LLM que se desvía queda acotado y el reporte te dice exactamente por qué."
+    }
+  ]
+}

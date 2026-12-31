@@ -3,25 +3,25 @@
   "version": 2,
   "track": "claude-ccao-f",
   "kind": "diagnostic",
-  "title": "Associate Foundations Diagnostic",
+  "title": "Diagnóstico de Associate Foundations",
   "timeLimitMinutes": 25,
   "questions": [
     {
       "id": "ccao-d-001",
       "domain": "prompting-task-execution",
-      "objective": "Create effective prompts for business and technical tasks",
+      "objective": "Crea prompts efectivos para tareas de negocio y técnicas",
       "type": "single",
-      "prompt": "A director asks Claude to produce a comprehensive monthly report, but gives no audience, sources, or definition of success. What should the operator do first?",
+      "prompt": "Un director le pide a Claude que produzca un informe mensual integral, pero no da público, fuentes ni definición de éxito. ¿Qué debería hacer primero el operador?",
       "options": [
-        "Add a role saying Claude is an expert director",
-        "Choose the most capable available model and keep the original request",
-        "Choose the strongest available model and ask it to infer an executive audience, likely sources, and a comprehensive structure",
-        "Define the decision, audience, authoritative sources, constraints, output shape, and pass criteria"
+        "Añadir un rol que diga que Claude es un director experto",
+        "Elegir el modelo más capaz disponible y mantener la petición original",
+        "Elegir el modelo más potente disponible y pedirle que infiera un público ejecutivo, fuentes probables y una estructura integral",
+        "Definir la decisión, el público, las fuentes autoritativas, las restricciones, la forma de salida y los criterios de aprobación"
       ],
       "correct": [
         3
       ],
-      "explanation": "The missing artifact is a prompt contract. It makes the outcome and checks observable before generation. More length, a role, or a larger model cannot establish absent requirements or evidence.",
+      "explanation": "El artefacto que falta es un contrato de prompt. Hace que el resultado y las verificaciones sean observables antes de la generación. Más longitud, un rol o un modelo más grande no pueden establecer requisitos ni evidencias ausentes.",
       "references": [
         "certifications/claude/lessons/03-prompting-and-task-decomposition",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
@@ -30,20 +30,20 @@
     {
       "id": "ccao-d-002",
       "domain": "prompting-task-execution",
-      "objective": "Decompose complex requests into manageable work",
+      "objective": "Descompón solicitudes complejas en trabajo manejable",
       "type": "multiple",
-      "prompt": "A team is building a source-backed policy briefing. Which two stage boundaries most improve verification? Select two.",
+      "prompt": "Un equipo está construyendo un informe breve de políticas respaldado por fuentes. ¿Qué dos límites de etapa mejoran más la verificación? Selecciona dos.",
       "options": [
-        "Let separate conversations independently discover sources and draft sections, then reconcile citations only after the full briefing is assembled",
-        "Verify the source inventory before extracting claims",
-        "Draft recommendations during extraction; check later",
-        "Verify extracted claims before interpreting patterns"
+        "Dejar que conversaciones separadas descubran fuentes y redacten secciones de forma independiente, y reconciliar las citas solo después de ensamblar el informe breve completo",
+        "Verificar el inventario de fuentes antes de extraer afirmaciones",
+        "Redactar recomendaciones durante la extracción; revisar después",
+        "Verificar las afirmaciones extraídas antes de interpretar patrones"
       ],
       "correct": [
         1,
         3
       ],
-      "explanation": "Source approval and claim extraction are meaningful verification boundaries. Arbitrary paragraph splits add coordination cost, while recommending before evidence validation pushes defects downstream.",
+      "explanation": "La aprobación de fuentes y la extracción de afirmaciones son límites de verificación con sentido. Las divisiones arbitrarias de párrafos suman costo de coordinación, y recomendar antes de validar la evidencia empuja los defectos aguas abajo.",
       "references": [
         "certifications/claude/lessons/03-prompting-and-task-decomposition",
         "https://www.anthropic.com/research/building-effective-agents"
@@ -52,19 +52,19 @@
     {
       "id": "ccao-d-003",
       "domain": "output-evaluation-validation",
-      "objective": "Fact-check against authoritative evidence",
+      "objective": "Verifica los datos contra evidencia autorizada",
       "type": "single",
-      "prompt": "A response cites a real policy page beside the claim that all refunds require director approval. The page only says some refunds require approval. What is the primary defect?",
+      "prompt": "Una respuesta cita una página real de políticas junto a la afirmación de que todos los reembolsos requieren aprobación del director. La página solo dice que algunos reembolsos requieren aprobación. ¿Cuál es el defecto principal?",
       "options": [
-        "The claim overreaches the cited evidence",
-        "The response needs a friendlier tone",
-        "The citation is acceptable because the linked page discusses the same refund policy and therefore supports the stronger summary",
-        "The context window is necessarily full"
+        "La afirmación excede la evidencia citada",
+        "La respuesta necesita un tono más amable",
+        "La cita es aceptable porque la página enlazada trata la misma política de reembolsos y por tanto respalda el resumen más fuerte",
+        "La ventana de contexto está necesariamente llena"
       ],
       "correct": [
         0
       ],
-      "explanation": "Citation presence is not proof. The universal claim is stronger than the source, so claim-evidence entailment fails. Tone and context capacity do not repair the factual overreach.",
+      "explanation": "La presencia de una cita no es prueba. La afirmación universal es más fuerte que la fuente, así que falla la relación de implicación entre afirmación y evidencia. El tono y la capacidad de contexto no reparan el exceso factual.",
       "references": [
         "certifications/claude/lessons/05-output-evaluation-and-validation",
         "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
@@ -73,20 +73,20 @@
     {
       "id": "ccao-d-004",
       "domain": "output-evaluation-validation",
-      "objective": "Choose when human review or additional verification is required",
+      "objective": "Decide cuándo se requiere revisión humana o verificación adicional",
       "type": "multiple",
-      "prompt": "Which two checks should be handled first by deterministic code rather than subjective model judgment? Select two.",
+      "prompt": "¿Qué dos verificaciones deberían realizarse primero con código determinista en lugar de juicio subjetivo del modelo? Selecciona dos.",
       "options": [
-        "Whether JSON parses against the required schema",
-        "Whether an executive will find the recommendation persuasive",
-        "Whether a policy tradeoff is ethically acceptable",
-        "Whether regional subtotals equal the stated total"
+        "Si el JSON se analiza según el esquema exacto que la especificación exige",
+        "Si a un ejecutivo le parecerá persuasiva la recomendación",
+        "Si un intercambio de políticas es éticamente aceptable",
+        "Si los subtotales regionales suman el total global que aparece indicado en el informe"
       ],
       "correct": [
         0,
         3
       ],
-      "explanation": "Schema validity and arithmetic reconciliation have exact repeatable answers. Ethical acceptability and audience persuasion require contextual criteria and often qualified human judgment.",
+      "explanation": "La validez de esquema y la reconciliación aritmética tienen respuestas exactas y repetibles. La aceptabilidad ética y la persuasión del público requieren criterios contextuales y a menudo juicio humano calificado.",
       "references": [
         "certifications/claude/lessons/05-output-evaluation-and-validation",
         "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
@@ -95,19 +95,19 @@
     {
       "id": "ccao-d-005",
       "domain": "product-model-selection",
-      "objective": "Choose among Projects, research, chat, and artifacts",
+      "objective": "Elige entre Projects, research, chat y artifacts",
       "type": "single",
-      "prompt": "A team repeats the same internal planning workflow each week using maintained instructions and an approved reference set. Which starting surface best fits?",
+      "prompt": "Un equipo repite cada semana el mismo flujo de planificación interna usando instrucciones mantenidas y un conjunto de referencia aprobado. ¿Qué superficie de partida encaja mejor?",
       "options": [
-        "Any surface, because governance is identical",
-        "A Claude Project, if its current plan and data controls are approved",
-        "A fresh one-off chat each week with the approved references pasted manually and the instructions copied from the prior run",
-        "Public web research as the source of internal policy"
+        "Cualquier superficie, porque la gobernanza es idéntica",
+        "Un Claude Project, si sus controles de plan y datos actuales están aprobados",
+        "Un chat nuevo y único cada semana con las referencias aprobadas pegadas manualmente y las instrucciones copiadas de la ejecución anterior",
+        "Investigación web pública como fuente de la política interna"
       ],
       "correct": [
         1
       ],
-      "explanation": "Projects are designed for recurring work with persistent instructions and knowledge. The organization must still verify current availability, plan controls, and data handling. Research does not replace internal sources of record.",
+      "explanation": "Projects están diseñados para trabajo recurrente con instrucciones y conocimiento persistentes. La organización aún debe verificar la disponibilidad actual, los controles del plan y el manejo de datos. Research no reemplaza las fuentes internas de registro.",
       "references": [
         "certifications/claude/lessons/01-claude-product-and-model-landscape",
         "https://support.claude.com/en/articles/9517075-what-are-projects"
@@ -116,20 +116,20 @@
     {
       "id": "ccao-d-006",
       "domain": "product-model-selection",
-      "objective": "Balance quality, speed, and cost",
+      "objective": "Equilibra calidad, velocidad y costo",
       "type": "multiple",
-      "prompt": "Which two practices make a model-selection recommendation durable? Select two.",
+      "prompt": "¿Qué dos prácticas hacen duradera una recomendación de selección de modelo? Selecciona dos.",
       "options": [
-        "Memorize one permanent ranking of model names",
-        "Record changeable prices, limits, and feature availability with a verification date",
-        "Test representative risk cases against explicit quality and latency gates",
-        "Ignore review and rework cost"
+        "Memorizar una clasificación permanente de nombres de modelos",
+        "Registrar precios, límites y disponibilidad de funciones que pueden cambiar, con una fecha de verificación",
+        "Probar casos de riesgo representativos contra puertas explícitas de calidad y latencia",
+        "Ignorar el costo de revisión y retrabajo"
       ],
       "correct": [
         1,
         2
       ],
-      "explanation": "A durable selection is evidence-based and date-stamps facts that can drift. Model labels and price tables change, and total workflow cost includes correction and failure.",
+      "explanation": "Una selección duradera se basa en evidencia y fecha los hechos que pueden desviarse. Las etiquetas de modelos y las tablas de precios cambian, y el costo total del flujo incluye corrección y fallo.",
       "references": [
         "certifications/claude/lessons/02-model-selection-and-token-economics",
         "https://platform.claude.com/docs/en/about-claude/models/overview",
@@ -139,19 +139,19 @@
     {
       "id": "ccao-d-007",
       "domain": "workflow-integration-solution-design",
-      "objective": "Augment or redesign existing workflows",
+      "objective": "Aumenta o rediseña flujos de trabajo existentes",
       "type": "single",
-      "prompt": "Analysts spend hours writing explanations for differences between two conflicting systems. What is the strongest first intervention?",
+      "prompt": "Los analistas pasan horas escribiendo explicaciones de las diferencias entre dos sistemas en conflicto. ¿Cuál es la primera intervención más fuerte?",
       "options": [
-        "Remove all human checkpoints",
-        "Automate a structured explanation of every discrepancy while leaving the conflicting source and reconciliation process unchanged",
-        "Redesign the source and reconciliation process before automating the symptom",
-        "Use an open-ended agent with write access"
+        "Eliminar todos los puntos de control humanos",
+        "Automatizar una explicación estructurada de cada discrepancia dejando sin cambios la fuente en conflicto y el proceso de reconciliación",
+        "Rediseñar la fuente y el proceso de reconciliación antes de automatizar el síntoma",
+        "Usar un agente abierto con acceso de escritura"
       ],
       "correct": [
         2
       ],
-      "explanation": "The underlying waste is inconsistent source state. Generating explanations faster preserves the failure. Workflow discovery should identify redesign opportunities before automation.",
+      "explanation": "El desperdicio de base es un estado de fuente inconsistente. Generar explicaciones más rápido conserva el fallo. El descubrimiento del flujo de trabajo debería identificar oportunidades de rediseño antes de la automatización.",
       "references": [
         "certifications/claude/lessons/07-workflow-design-and-human-handoffs",
         "https://www.anthropic.com/research/building-effective-agents"
@@ -160,20 +160,20 @@
     {
       "id": "ccao-d-008",
       "domain": "workflow-integration-solution-design",
-      "objective": "Communicate value and limitations to stakeholders",
+      "objective": "Comunica valor y limitaciones a las personas interesadas",
       "type": "multiple",
-      "prompt": "Which two items belong in a handoff to the person who must approve a high-impact recommendation? Select two.",
+      "prompt": "¿Qué dos elementos debe contener un traspaso a la persona que debe aprobar una recomendación de alto impacto? Selecciona dos.",
       "options": [
-        "Known uncertainty and explicit approve, revise, reject, or escalate options",
-        "Supporting and conflicting evidence with failed checks",
-        "A concise model rationale and calibrated confidence band, without conflicting sources or details of which checks failed",
-        "The proposed decision, confidence score, and a single approve or escalate choice, with evidence available only through a separate request"
+        "Incertidumbre conocida y opciones explícitas de aprobar, revisar, rechazar o escalar la recomendación con los responsables pertinentes",
+        "Evidencia de apoyo y evidencia en conflicto, junto con las verificaciones intentadas que fallaron",
+        "Una racionalización concisa del modelo y una banda de confianza calibrada, sin fuentes en conflicto ni detalles de qué verificaciones fallaron",
+        "La decisión propuesta, la puntuación de confianza y una única opción de aprobar o escalar, con evidencia disponible solo mediante una solicitud aparte"
       ],
       "correct": [
         0,
         1
       ],
-      "explanation": "A meaningful handoff equips the owner to verify and intervene. Confidence without evidence and a ceremonial button do not create informed human control.",
+      "explanation": "Un traspaso con sentido dota al responsable para verificar e intervenir. La confianza sin evidencia y un botón ceremonial no crean control humano informado.",
       "references": [
         "certifications/claude/lessons/07-workflow-design-and-human-handoffs",
         "certifications/claude/lessons/29-associate-workflow-capstone"
@@ -182,19 +182,19 @@
     {
       "id": "ccao-d-009",
       "domain": "configuration-knowledge-management",
-      "objective": "Configure Projects with instructions and knowledge",
+      "objective": "Configura Projects con instrucciones y conocimiento",
       "type": "single",
-      "prompt": "Where should a recurring behavioral rule such as exposing conflicts between policy sources primarily live?",
+      "prompt": "¿Dónde debería vivir principalmente una regla de comportamiento recurrente como exponer conflictos entre fuentes de políticas?",
       "options": [
-        "Inside an unrelated historical file",
-        "Only in a remembered user preference",
-        "In a cached response",
-        "In maintained Project instructions"
+        "Dentro de un archivo histórico no relacionado",
+        "Solo en una preferencia de usuario recordada",
+        "En una respuesta en caché",
+        "En instrucciones de Project mantenidas"
       ],
       "correct": [
         3
       ],
-      "explanation": "Persistent behavioral guidance belongs in maintained instructions. The policy evidence itself belongs in governed knowledge. Memory and caching serve different purposes.",
+      "explanation": "La orientación de comportamiento persistente corresponde a instrucciones mantenidas. La evidencia de políticas corresponde a conocimiento gobernado. La memoria y el caché sirven propósitos distintos.",
       "references": [
         "certifications/claude/lessons/04-context-knowledge-memory-and-caching",
         "https://support.claude.com/en/articles/9517075-what-are-projects"
@@ -203,20 +203,20 @@
     {
       "id": "ccao-d-010",
       "domain": "configuration-knowledge-management",
-      "objective": "Maintain configurations and sources over time",
+      "objective": "Mantén configuraciones y fuentes con el tiempo",
       "type": "multiple",
-      "prompt": "Which two metadata fields most directly help prevent stale or superseded knowledge from remaining active? Select two.",
+      "prompt": "¿Qué dos campos de metadatos ayudan más directamente a evitar que el conocimiento desactualizado o superado permanezca activo? Selecciona dos.",
       "options": [
-        "The model and prompt version that last consumed the source without producing a validation failure",
-        "The source owner's name and the model version used for the most recent successful answer",
-        "Review date",
-        "Supersedes relationship"
+        "El modelo y la versión de prompt que usaron la fuente por última vez sin producir un fallo de validación",
+        "El nombre del dueño de la fuente y la versión del modelo usada para la respuesta exitosa más reciente",
+        "Fecha de revisión acordada del documento y su próxima revisión programada",
+        "Relación de reemplazo (supersedes) hacia las versiones anteriores que deben quedar retiradas"
       ],
       "correct": [
         2,
         3
       ],
-      "explanation": "A review date creates a freshness trigger, and a supersedes relationship identifies the prior source to retire. Presentation and model labels do not govern source lifecycle.",
+      "explanation": "Una fecha de revisión crea un disparador de frescura, y una relación de reemplazo identifica la fuente anterior que hay que retirar. La presentación y las etiquetas de modelo no gobiernan el ciclo de vida de la fuente.",
       "references": [
         "certifications/claude/lessons/04-context-knowledge-memory-and-caching",
         "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
@@ -225,19 +225,19 @@
     {
       "id": "ccao-d-011",
       "domain": "governance-risk-responsible-use",
-      "objective": "Apply privacy, data-sensitivity, and regulatory constraints",
+      "objective": "Aplica restricciones de privacidad, sensibilidad de datos y reguladoras",
       "type": "single",
-      "prompt": "An employee wants to paste confidential customer transcripts into an unapproved personal Claude account. What is the correct first response?",
+      "prompt": "Un empleado quiere pegar transcripciones confidenciales de clientes en una cuenta personal de Claude no aprobada. ¿Cuál es la primera respuesta correcta?",
       "options": [
-        "Stop and use the organization's data policy and approved surface review",
-        "Proceed in the personal account after adding a prompt instruction not to retain or reveal any transcript content",
-        "Remove only the transcript titles",
-        "Ask for a shorter summary"
+        "Detenerse y usar la política de datos de la organización y la revisión de superficies aprobadas",
+        "Continuar en la cuenta personal tras añadir una instrucción de prompt para no retener ni revelar contenido de la transcripción",
+        "Eliminar solo los títulos de las transcripciones",
+        "Pedir un resumen más corto"
       ],
       "correct": [
         0
       ],
-      "explanation": "Prompt text cannot approve a surface or enforce contractual data handling. The use must stop until purpose, classification, product terms, and organizational controls are resolved.",
+      "explanation": "El texto de un prompt no puede aprobar una superficie ni imponer un manejo de datos contractual. El uso debe detenerse hasta resolver el propósito, la clasificación, los términos del producto y los controles de la organización.",
       "references": [
         "certifications/claude/lessons/06-governance-safety-and-responsible-use",
         "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
@@ -247,20 +247,20 @@
     {
       "id": "ccao-d-012",
       "domain": "governance-risk-responsible-use",
-      "objective": "Recognize ethical implications and escalate risk",
+      "objective": "Reconoce implicaciones éticas y escala riesgos",
       "type": "multiple",
-      "prompt": "A workflow recommends eligibility decisions that materially affect people. Which two controls are essential? Select two.",
+      "prompt": "Un flujo de trabajo recomienda decisiones de elegibilidad que afectan materialmente a personas. ¿Qué dos controles son esenciales? Selecciona dos.",
       "options": [
-        "Segmented fairness evaluation and a correction or appeal path",
-        "Automatic execution for decisions that pass a strict output schema and confidence threshold, with periodic human audit afterward",
-        "An authorized human gate with evidence and power to reject",
-        "A neutrality instruction plus aggregate accuracy monitoring, without predefined affected-group slices or appeal handling"
+        "Evaluación segmentada de equidad y una vía de corrección o de apelación documentada para las personas afectadas",
+        "Ejecución automática para decisiones que pasan un esquema de salida estricto y un umbral de confianza, con auditoría humana periódica después",
+        "Una puerta humana autorizada con evidencia suficiente y poder de rechazar la recomendación del sistema",
+        "Una instrucción de neutralidad más monitoreo agregado de exactitud, sin cortes predefinidos de grupos afectados ni manejo de apelaciones"
       ],
       "correct": [
         0,
         2
       ],
-      "explanation": "High-impact decisions need meaningful authority, evidence, fairness analysis, and remedy. A vague instruction or machine-readable format does not control ethical or organizational risk.",
+      "explanation": "Las decisiones de alto impacto necesitan autoridad con sentido, evidencia, análisis de equidad y remedio. Una instrucción vaga o un formato legible por máquina no controlan el riesgo ético u organizacional.",
       "references": [
         "certifications/claude/lessons/06-governance-safety-and-responsible-use",
         "https://trust.anthropic.com/"
@@ -269,19 +269,19 @@
     {
       "id": "ccao-d-013",
       "domain": "troubleshooting-optimization",
-      "objective": "Diagnose underperforming prompts and poor outputs",
+      "objective": "Diagnostica prompts con bajo rendimiento y salidas deficientes",
       "type": "single",
-      "prompt": "A report repeatedly omits an exception that is absent from every supplied source. What should be fixed first?",
+      "prompt": "Un informe omite repetidamente una excepción que falta en todas las fuentes suministradas. ¿Qué debería corregirse primero?",
       "options": [
-        "The output token allowance and report structure before checking whether the governing source was supplied",
-        "The source layer",
-        "The output token limit only",
-        "The writing tone"
+        "La asignación de tokens de salida y la estructura del informe antes de comprobar si la fuente gobernante fue suministrada",
+        "La capa de fuentes que se suministra al modelo",
+        "Solo el límite de tokens de salida",
+        "El tono de redacción"
       ],
       "correct": [
         1
       ],
-      "explanation": "A model cannot reliably apply evidence it never receives. Add or retrieve the authoritative exception before changing model capability or surface details.",
+      "explanation": "Un modelo no puede aplicar de forma confiable una evidencia que nunca recibe. Añade o recupera la excepción autoritativa antes de cambiar la capacidad del modelo o los detalles de la superficie.",
       "references": [
         "certifications/claude/lessons/02-model-selection-and-token-economics",
         "certifications/claude/lessons/03-prompting-and-task-decomposition"
@@ -290,20 +290,20 @@
     {
       "id": "ccao-d-014",
       "domain": "troubleshooting-optimization",
-      "objective": "Optimize workflows for efficiency and effectiveness",
+      "objective": "Optimiza flujos de trabajo por eficiencia y efectividad",
       "type": "multiple",
-      "prompt": "A recurring API workflow is accurate but too expensive. Which two changes preserve an evidence-based quality gate? Select two.",
+      "prompt": "Un flujo de trabajo de API recurrente es exacto pero demasiado costoso. ¿Qué dos cambios preservan una puerta de calidad basada en evidencia? Selecciona dos.",
       "options": [
-        "Validate only an initial sample after each release and treat subsequent routine classifications as equivalent until an incident occurs",
-        "Cache a stable repeated prompt prefix when current API behavior supports it",
-        "Route by provider price and public benchmark ranking, then evaluate only the cases that users challenge",
-        "Route observable routine cases to a cheaper passing model and audit exceptions"
+        "Validar solo una muestra inicial tras cada lanzamiento y tratar las clasificaciones rutinarias posteriores como equivalentes hasta que ocurra un incidente",
+        "Cachear un prefijo de prompt estable y repetido cuando el comportamiento actual de la API de mensajes lo permita",
+        "Enrutar por precio del proveedor y clasificación de benchmark público, y evaluar solo los casos que los usuarios cuestionan",
+        "Derivar los casos rutinarios identificables a un modelo más económico que supere los controles de calidad y auditar las excepciones"
       ],
       "correct": [
         1,
         3
       ],
-      "explanation": "Routing and caching are separate efficiency levers that can preserve quality when measured and monitored. Removing validation or selecting by price alone ignores failure and rework cost.",
+      "explanation": "El enrutado y el caché son palancas de eficiencia separadas que pueden preservar la calidad cuando se miden y monitorean. Eliminar la validación o seleccionar solo por precio ignora el costo de fallo y retrabajo.",
       "references": [
         "certifications/claude/lessons/02-model-selection-and-token-economics",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"

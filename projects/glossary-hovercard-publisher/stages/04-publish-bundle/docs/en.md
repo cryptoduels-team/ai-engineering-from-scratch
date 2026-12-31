@@ -1,61 +1,61 @@
-# Export the lesson and reusable glossary bundle
+# Exporta la lección y el paquete de glosario reutilizable
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 4 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** TypeScript básico, objetos JSON, arreglos y ejecutar Node 22.18 o posterior. Completa primero las etapas anteriores.
 
-## What you build
+## Qué construyes
 
-Ship one standalone lesson with the exact glossary that produced it.
+Entrega una lección independiente con el glosario exacto que la produjo.
 
-## Public contract
+## Contrato público
 
 ```typescript
 publishGlossary(lesson: string, terms: Term[]): {html: string; glossary: Term[]; coverage: Coverage[]}
 ```
 
-Return a complete HTML page, copied glossary and coverage. The page includes the real annotated lesson and a glossary download button. Wire each term button to toggle its sibling definition span and aria-expanded; native button activation supports Enter and Space. JSON exports must roundtrip through validateGlossary. Definitions and embedded JSON must not introduce executable HTML.
+Devuelve una página HTML completa, el glosario copiado y la cobertura. La página incluye la lección anotada real y un botón para descargar el glosario. Conecta cada botón de término para alternar su `span` de definición hermano y `aria-expanded`; la activación nativa del botón admite Enter y Espacio. Las exportaciones JSON deben poder ir y volver por `validateGlossary`. Las definiciones y el JSON incrustado no deben introducir HTML ejecutable.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Cambia `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-Publish the sample, open the resulting lesson, use Tab to focus map scale, and press Enter. The exported glossary validates unchanged and the coverage report counts both canonical phrases and aliases.
+Publica la muestra, abre la lección resultante, usa Tab para enfocar `map scale` y pulsa Enter. El glosario exportado valida sin cambios y el informe de cobertura cuenta tanto las frases canónicas como los alias.
 
 ```figure
 pj-glossary-hovercard-publisher-4
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py glossary-hovercard-publisher --init my-glossary-hovercard-publisher
 python3 scripts/project_test.py glossary-hovercard-publisher --stage 4 --path my-glossary-hovercard-publisher --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-A definition containing angle brackets is text. The complete page must retain untouched code and links.
+Una definición que contiene signos de menor y mayor es texto. La página completa debe conservar intactos el código y los enlaces.
 
-## Use your result
+## Usa tu resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-glossary-hovercard-publisher
 node cli.ts sample.json output
 ```
 
-An annotated HTML lesson, glossary.json and a term-coverage report. Open `output/report.html` and inspect the machine-readable companion files. The CLI saves glossary.json as a plain Term array. Reuse it as the next input file's glossary field or call validateGlossary(JSON.parse(...)) from another editor.
+Una lección HTML anotada, glossary.json y un informe de cobertura de términos. Abre `output/report.html` e inspecciona los archivos acompañantes legibles por máquina. La CLI guarda glossary.json como un arreglo plano de `Term`. Úsalo de nuevo como campo `glossary` del siguiente archivo de entrada o llama a `validateGlossary(JSON.parse(...))` desde otro editor.
 
-## Extend it
+## Extiéndelo
 
-Add a review queue for terms with zero coverage.
+Agrega una cola de revisión para los términos con cobertura cero.
 
-Scope: Input HTML is a balanced fragment in a deliberately small subset, not arbitrary web-page HTML. Phrases never cross elements or entity boundaries. Native buttons supply keyboard interaction; glossary quality remains an editorial decision.
+Alcance: el HTML de entrada es un fragmento balanceado dentro de un subconjunto deliberadamente pequeño, no una página web arbitraria. Las frases nunca cruzan elementos ni límites de entidad. Los botones nativos aportan la interacción por teclado; la calidad del glosario sigue siendo una decisión editorial.

@@ -2,10 +2,10 @@
 
 > La regla de la cadena es el motor detrás de cada red neuronal que aprende.
 
-**Type:** Build
-**Language:** Python
-**Prerequisites:** Fase 1, Lección 04 (Derivadas y gradientes)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 1, Lección 04 (Derivadas y gradientes)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -65,19 +65,19 @@ Un grafo de computación hace visual la regla de la cadena. Cada operación se c
 
 ```mermaid
 graph TD
-    x1["x1 = 2"] --> mul["* (multiply)"]
+    x1["x1 = 2"] --> mul["* (multiplicar)"]
     x2["x2 = 3"] --> mul
-    mul -->|"a = 6"| add["+ (add)"]
+    mul -->|"a = 6"| add["+ (sumar)"]
     b["b = 1"] --> add
     add -->|"c = 7"| relu["relu"]
-    relu -->|"y = 7"| y["output y"]
+    relu -->|"y = 7"| y["salida y"]
 ```
 
 **Pase hacia atrás (calcular gradientes):**
 
 ```mermaid
 graph TD
-    dy["dy/dy = 1"] -->|"relu'(c)=1 since c>0"| dc["dy/dc = 1"]
+    dy["dy/dy = 1"] -->|"relu'(c)=1 porque c>0"| dc["dy/dc = 1"]
     dc -->|"dc/da = 1"| da["dy/da = 1"]
     dc -->|"dc/db = 1"| db["dy/db = 1"]
     da -->|"da/dx1 = x2 = 3"| dx1["dy/dx1 = 3"]
@@ -302,11 +302,11 @@ La clase Value básica maneja la suma, la multiplicación y relu. Un motor de au
 | Operación | Regla backward | Se usa en |
 |-----------|--------------|---------|
 | `__sub__` | Reutiliza add + neg | Cálculo de la pérdida (pred - target) |
-| `__pow__` | $n \cdot x^{n-1}$ | Activaciones polinómicas, MSE ($\text{error}^2$) |
+| `__pow__` | $n \cdot x^{n-1}$ | Activaciones polinómicas, MSE ($\text{error residual}^2$) |
 | `__truediv__` | Reutiliza mul + pow(-1) | Normalización, escalado de la tasa de aprendizaje |
-| `exp` | $\exp(x) \cdot \text{upstream}$ | Softmax, log-verosimilitud |
-| `log` | $(1/x) \cdot \text{upstream}$ | Pérdida de entropía cruzada, log-probabilidades |
-| `tanh` | $(1 - \tanh^2) \cdot \text{upstream}$ | Función de activación clásica |
+| `exp` | $\exp(x) \cdot \text{gradiente entrante}$ | Softmax, log-verosimilitud |
+| `log` | $(1/x) \cdot \text{gradiente entrante}$ | Pérdida de entropía cruzada, log-probabilidades |
+| `tanh` | $(1 - \tanh^2) \cdot \text{gradiente entrante}$ | Función de activación clásica |
 
 La parte ingeniosa: `__sub__` y `__truediv__` se definen a partir de operaciones existentes. Obtienen gradientes correctos gratis porque la regla de la cadena se compone a través de las operaciones subyacentes add/mul/pow.
 
@@ -358,10 +358,10 @@ Un `Neuron` calcula `tanh(w1*x1 + w2*x2 + ... + b)`. Un `Layer` es una lista de 
 
 ```python
 random.seed(42)
-model = MLP([2, 4, 1])  # 2 inputs, 4 hidden neurons, 1 output
+model = MLP([2, 4, 1])  # 2 entradas, 4 neuronas ocultas, 1 salida
 
 xs = [[0, 0], [0, 1], [1, 0], [1, 1]]
-ys = [-1, 1, 1, -1]  # XOR pattern (using -1/1 for tanh)
+ys = [-1, 1, 1, -1]  # Patrón XOR (se usa -1/1 para tanh)
 
 for step in range(100):
     preds = [model(x) for x in xs]
@@ -414,7 +414,7 @@ ad, num, diff = gradient_check(expr, 0.5)
 print(f"Autodiff:  {ad:.8f}")
 print(f"Numerical: {num:.8f}")
 print(f"Difference: {diff:.2e}")
-# Difference should be < 1e-5
+# La diferencia debe ser < 1e-5
 ```
 
 El gradient checking es esencial al implementar operaciones nuevas. Si tu pase hacia atrás tiene un bug, la comprobación numérica lo detecta. Toda implementación seria de deep learning ejecuta comprobaciones de gradientes durante el desarrollo.
@@ -524,7 +524,7 @@ La clase Value construida aquí es la base del ciclo de entrenamiento de redes n
 | Grafo dinámico | "Definir al ejecutar" | Un grafo de computación que se reconstruye en cada pase hacia adelante, lo que permite flujo de control de Python dentro de los modelos (estilo PyTorch) |
 | Gradient checking | "Verificación numérica" | Comparar los gradientes del autodiff contra gradientes numéricos por diferencias finitas para verificar la corrección. Esencial para depurar. |
 | MLP | "Perceptrón multicapa" | Una red neuronal con una o más capas ocultas de neuronas. Cada neurona calcula una suma ponderada más un sesgo y luego aplica una función de activación. |
-| Neurona | "Suma ponderada + activación" | La unidad básica: $\text{output} = \text{activation}(w_1 x_1 + w_2 x_2 + \cdots + b)$. Los pesos y el sesgo son parámetros entrenables. |
+| Neurona | "Suma ponderada + activación" | La unidad básica: $\text{salida} = \text{activación}(w_1 x_1 + w_2 x_2 + \cdots + b)$. Los pesos y el sesgo son parámetros entrenables. |
 
 ## Lecturas adicionales
 

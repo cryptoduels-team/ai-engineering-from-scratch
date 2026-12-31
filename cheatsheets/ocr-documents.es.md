@@ -2,7 +2,7 @@
 id: ocr-documents
 title: OCR and Document Understanding
 code: OD
-subtitle: Train CTC OCR, pick a document stack, retrieve pages with MaxSim and approve fields against exact source spans.
+subtitle: Entrena OCR con CTC, recupera páginas con MaxSim y valida cada campo contra el fragmento exacto de la fuente.
 hue: 165
 sources: phases/04-computer-vision/19-ocr-document-understanding, phases/12-multimodal-ai/22-document-diagram-understanding, phases/12-multimodal-ai/23-colpali-vision-native-rag, phases/19-capstone-projects/04-multimodal-document-qa, projects/document-extraction-desk
 source_hash: 31f050e1ba845909
@@ -13,14 +13,14 @@ type: architecture
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md
 
 ```arch
-node | img | 1,1 | Image | | client
-node | det | 2,1 | Text detection | DB, EAST, CRAFT | model
-node | box | 3,1 | Bounding boxes | word or line | store
-node | crop | 4,1 | Crop each region | fixed height | process
-node | rec | 4,2 | Recognition | CRNN + CTC | model
-node | txt | 3,2 | Text strings | | store
-node | lay | 2,2 | Layout ordering | reading order | process
-node | out | 1,2 | Reading-order text | | client
+node | img | 1,1 | Imagen | | client
+node | det | 2,1 | Detección de texto | DB, EAST, CRAFT | model
+node | box | 3,1 | Cajas delimitadoras | palabra o línea | store
+node | crop | 4,1 | Recortar cada región | altura fija | process
+node | rec | 4,2 | Reconocimiento | CRNN + CTC | model
+node | txt | 3,2 | Cadenas de texto | | store
+node | lay | 2,2 | Orden de layout | orden de lectura | process
+node | out | 1,2 | Texto en orden de lectura | | client
 edge | img | det |
 edge | det | box |
 edge | box | crop |
@@ -36,13 +36,13 @@ from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases
 
 | Tarea | Código |
 |---|---|
-| Loss CTC | `ctc_loss(log_probs, targets, ...)` |
-| Decode CTC greedy | `greedy_ctc_decode(log_probs, blank=0)` |
-| Recognizer de línea | `TinyCRNN(vocab_size=40, hidden=128, feat=32)` |
+| Pérdida CTC | `ctc_loss(log_probs, targets, ...)` |
+| Decodificación CTC voraz | `greedy_ctc_decode(log_probs, blank=0)` |
+| Reconocedor de línea | `TinyCRNN(vocab_size=40, hidden=128, feat=32)` |
 | OCR de producción | `PaddleOCR(lang="en").ocr(image_path)` |
-| Input de LayoutLMv3 | `layoutlm_input(tokens)` |
-| Schema JSON de Donut | `donut_schema("invoice")` |
-| Top-k páginas por MaxSim | `retrieve(query, pages, k=3)` |
+| Entrada de LayoutLMv3 | `layoutlm_input(tokens)` |
+| Esquema JSON de Donut | `donut_schema("invoice")` |
+| Las k mejores páginas según MaxSim | `retrieve(query, pages, k=3)` |
 
 ## Entrena un CRNN con CTC
 type: annotated-code
@@ -50,18 +50,18 @@ lang: python
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases/04-computer-vision/19-ocr-document-understanding/code/main.py
 
 ```python
-vocab = ["_"] + list("0123456789abcdefghijklmnopqrstuvwxyz")  # blank at index 0
+vocab = ["_"] + list("0123456789abcdefghijklmnopqrstuvwxyz")  # símbolo vacío en el índice 0
 model = TinyCRNN(vocab_size=len(vocab))
 opt = torch.optim.Adam(model.parameters(), lr=1e-3)
-imgs, targets, target_lens = build_batch(strings, vocab)    # height 32
+imgs, targets, target_lens = build_batch(strings, vocab)    # altura 32
 log_probs = model(imgs)                                     # (W', N, vocab)
 input_lens = torch.full((8,), log_probs.size(0), dtype=torch.long)
 loss = F.ctc_loss(log_probs, targets, input_lens, target_lens,
                   blank=0, reduction="mean", zero_infinity=True)
-opt.zero_grad(); loss.backward(); opt.step()                # ~3 to ~0.2 in 200 steps
+opt.zero_grad(); loss.backward(); opt.step()                # de ~3 a ~0.2 en 200 pasos
 ```
 
-## Late interaction MaxSim
+## Interacción tardía MaxSim
 type: annotated-code
 lang: python
 from: phases/12-multimodal-ai/23-colpali-vision-native-rag/code/main.py, phases/19-capstone-projects/04-multimodal-document-qa/code/main.py
@@ -69,13 +69,13 @@ from: phases/12-multimodal-ai/23-colpali-vision-native-rag/code/main.py, phases/
 ```python
 def maxsim(query_tokens, patches):
     s = 0.0
-    for q in query_tokens:                      # one vector per query token
-        best = max(cosine(q, p) for p in patches)  # best page patch
-        s += best                               # sum over query tokens
+    for q in query_tokens:                      # un vector por token de consulta
+        best = max(cosine(q, p) for p in patches)  # mejor parche de la página
+        s += best                               # suma sobre los tokens de consulta
     return s
 scored = [(p.doc_id, maxsim(query.tokens, p.patches)) for p in pages]
-scored.sort(key=lambda x: -x[1])                # top-k pages
-idx = build_index(prune=True)                   # DocPruner on, 50% patches
+scored.sort(key=lambda x: -x[1])                # las k mejores páginas
+idx = build_index(prune=True)                   # DocPruner conserva el 50% de los parches
 hits = idx.retrieve(q, k=3)
 ```
 
@@ -86,36 +86,36 @@ from: projects/document-extraction-desk/README.md, projects/document-extraction-
 
 | Comando | Qué hace |
 |---|---|
-| `python3 cli.py sample.txt --schema schema.json --output output/review.html` | Construye el desk de revisión HTML y un report JSON |
-| `--proposals <file>` | Carga candidatos OCR o de modelo externos |
-| `--approve <file>` | Aplica decisiones descargadas del desk HTML |
+| `python3 cli.py sample.txt --schema schema.json --output output/review.html` | Genera el panel de revisión HTML y un informe JSON |
+| `--proposals <file>` | Carga propuestas externas de OCR o de un modelo |
+| `--approve <file>` | Aplica las decisiones descargadas del panel HTML |
 | `python3 scripts/project_test.py document-extraction-desk --all --solution --strict` | Califica la solución de referencia |
-| `python main.py` | Corre el scaffold MaxSim y DocPruner del capstone |
-| `npm start` | Corre una vez el self-check del viewer y sale 0 |
-| `npm run serve` | Arranca el servidor HTTP del viewer en 127.0.0.1 |
+| `python main.py` | Prueba MaxSim y DocPruner en el proyecto final |
+| `npm start` | Ejecuta la autoprueba del visor y devuelve 0 |
+| `npm run serve` | Arranca el servidor HTTP del visor en 127.0.0.1 |
 
-## Document QA vision-first
+## Preguntas sobre imágenes de documentos
 type: flow
 from: phases/19-capstone-projects/04-multimodal-document-qa/docs/en.md
 
-1. **Ingest**: renderiza cada página PDF a un PNG 1536x2048. Conserva `{doc_id, page_num, image_path}`.
-2. **Embed**: corre ColQwen2.5-v0.2. Obtén ~2048 vectores de patch de dim 128 por página.
-3. **Prune**: DocPruner conserva la mitad de mayor señal de los patches.
-4. **Query**: embed los tokens del query. Corre MaxSim. Devuelve las top-k páginas.
-5. **Sintetiza**: da el query y las imágenes de las top-5 páginas al VLM. Cita (doc_id, page).
-6. **Evidencia**: dibuja los bounding boxes citados como overlays en el viewer.
-7. **Fallback OCR**: corre Nougat o dots.ocr en páginas densas en ecuaciones.
-8. **Eval**: reporta ViDoRe v3 nDCG@5 y M3DocVQA contra OCR-then-text.
+1. **Entrada**: convierte cada página PDF en un PNG de 1536x2048. Conserva `{doc_id, page_num, image_path}`.
+2. **Vectores**: ColQwen2.5-v0.2 genera ~2048 vectores de parches de 128 dimensiones por página.
+3. **Poda**: DocPruner conserva la mitad de los parches con más información.
+4. **Consulta**: calcula los embeddings de los tokens y usa MaxSim para elegir las k mejores páginas.
+5. **Síntesis**: pasa la consulta y las imágenes de las 5 mejores páginas al VLM. Cita (doc_id, page).
+6. **Evidencia**: superpón los rectángulos de las citas en el visor.
+7. **OCR de respaldo**: usa Nougat o dots.ocr en páginas con muchas ecuaciones.
+8. **Evaluación**: compara ViDoRe v3 nDCG@5 y M3DocVQA con el método que aplica OCR y luego procesa texto.
 
 ## Fórmulas y números
 type: concepts
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md
 
-- **Colapso CTC**: une repeticiones, luego quita blanks. "h h h _ _ e e l l _ l l o _ _" da "hello".
+- **CTC**: agrupa repeticiones y quita los símbolos vacíos. "h h h _ _ e e l l _ l l o _ _" da "hello".
 - **CER**: distancia Levenshtein dividida por la longitud de referencia. WER es lo mismo por palabra.
-- **MaxSim**: $\sum_i \max_j \cos(q_i, p_j)$ sobre tokens del query $q_i$ y patches de página $p_j$.
-- **Storage de ColPali**: 50 páginas x 729 patches x 128 dims x 4 bytes = ~18 MB raw, ~2.3 MB tras PQ 8x.
-- **Storage de text-RAG**: 50 chunks x 768 dims x 4 bytes = ~150 kB. ColPali es ~120x más raw, ~15x tras PQ.
+- **MaxSim**: $\sum_i \max_j \cos(q_i, p_j)$ para los tokens de la consulta $q_i$ y los parches de página $p_j$.
+- **ColPali**: 50 páginas x 729 parches x 128 dimensiones x 4 bytes = ~18 MB sin comprimir, ~2.3 MB con PQ 8x.
+- **text-RAG**: 50 fragmentos x 768 dimensiones x 4 bytes = ~150 kB. ColPali ocupa ~120x más sin comprimir y ~15x con PQ.
 - **ViDoRe**: ColPali-v1 puntúa ~80% nDCG@5. Text-RAG puntúa ~50-60%.
 
 ## Valores por defecto y límites
@@ -124,25 +124,25 @@ from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases
 
 | Ajuste | Valor por defecto | Nota |
 |---|---|---|
-| Target de CER | < 2% | En scans limpios |
-| Altura de input del CRNN | 32 | La CNN poola la altura a 1. El ancho es tiempo |
-| Render de página | 180 DPI | PyMuPDF en el capstone |
-| DocPruner | 50% | Bajo 0.5% de pérdida de accuracy |
-| Campos del schema | 1 a 30 | Nombres en minúsculas, labels únicos |
+| Objetivo de CER | < 2% | En escaneos limpios |
+| Altura de entrada del CRNN | 32 | La CNN reduce la altura a 1. El ancho es tiempo |
+| Resolución de página | 180 DPI | PyMuPDF en el proyecto final |
+| DocPruner | 50% | Bajo 0.5% de pérdida de exactitud |
+| Campos del esquema | 1 a 30 | Nombres en minúsculas, etiquetas únicas |
 | Tamaño del documento | 100000 | Caracteres máximo |
-| Candidatos | 300 | Proposals máximo por revisión |
+| Candidatos | 300 | Propuestas máximas por revisión |
 
-## Elige un stack de documentos
+## Herramientas según el documento
 type: concepts
 from: phases/12-multimodal-ai/22-document-diagram-understanding/docs/en.md, phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md, phases/04-computer-vision/19-ocr-document-understanding/docs/en.md
 
-- **Facturas impresas a escala**: LayoutLMv3 + reglas. Eficiente en costo.
-- **Mixto, manuscrito, formularios**: VLM-native (PaliGemma 2 o Qwen2.5-VL).
-- **Papers de arXiv**: Nougat para matemática, un VLM para figuras.
-- **Regulado**: pipeline de OCR + VLM validator como cross-check.
-- **Recibos con estructura fija**: fine-tune Donut.
-- **Documentos de texto puro**: text-RAG. Es más simple y usa menos storage.
-- **PDFs visualmente ricos**: ColPali para calidad, VisRAG para escala.
+- **Facturas impresas en grandes cantidades**: LayoutLMv3 con reglas reduce costos.
+- **Formularios, manuscritos y documentos mixtos**: usa directamente un VLM como PaliGemma 2 o Qwen2.5-VL.
+- **Artículos de arXiv**: Nougat para las fórmulas y un VLM para las figuras.
+- **Sectores regulados**: contrasta los resultados del OCR con un VLM.
+- **Recibos con estructura fija**: ajuste fino de Donut.
+- **Documentos de texto puro**: text-RAG. Es más simple y usa menos almacenamiento.
+- **PDF con muchas imágenes**: ColPali para mejorar la calidad y VisRAG para escalar.
 
 ## Solución de problemas
 type: troubleshooting
@@ -151,28 +151,28 @@ from: projects/document-extraction-desk/solution/main.py, projects/document-extr
 | Síntoma | Causa | Arreglo |
 |---|---|---|
 | "Approval belongs to another document version" | Cambió el texto, `sourceSha256` difiere | Revisa otra vez la versión nueva |
-| "Proposal does not match its exact source span" | La cita no está en `start`, `end` | Arregla los offsets de la proposal |
+| "Proposal does not match its exact source span" | Cita fuera de `start`, `end` | Corrige las posiciones |
 | "Use an ISO date: YYYY-MM-DD" | El texto del campo de fecha no es ISO | Corrige el texto fuente |
-| El estado del campo es ambiguo | Dos citas de Seats | Elige un span con `--approve` |
-| Donut falla en un paper | Los modelos sin OCR son especialistas | Usa Nougat para papers |
-| Faltan datos de chart en RAG | El OCR tira datos del chart | Embed imagen de página con ColPali |
+| Campo ambiguo | Dos citas de Seats | Elige un fragmento con `--approve` |
+| Donut falla en un artículo | Modelos sin OCR especializados | Usa Nougat |
+| Faltan datos de gráficos en RAG | El OCR los omite | Codifica la imagen de la página con ColPali |
 
 ## Abreviaturas
 type: glossary
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases/12-multimodal-ai/22-document-diagram-understanding/docs/en.md, phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md
 
-- **CTC**: Connectionist Temporal Classification. Entrena sin labels por timestep.
-- **CRNN**: conv features + BiLSTM + CTC. El baseline de 2015.
-- **VLM-OCR**: un modelo vision-language entrenado o prompteado para OCR.
-- **DocVQA**: el estándar de VQA de documentos. El score más citado.
+- **CTC**: clasificación temporal conexionista. No requiere etiquetas por paso temporal.
+- **CRNN**: convoluciones, BiLSTM y CTC. Modelo de referencia de 2015.
+- **VLM-OCR**: modelo de visión y lenguaje entrenado o guiado con prompts para OCR.
+- **DocVQA**: prueba de referencia para responder preguntas sobre documentos.
 - **ViDoRe**: Visual Document Retrieval Evaluation. La métrica es nDCG@5.
-- **PQ**: product quantization. Reduce el storage ~8x.
+- **PQ**: cuantización por producto. Reduce el espacio necesario unas 8 veces.
 
 ## Preguntas
 type: qa
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases/12-multimodal-ai/22-document-diagram-understanding/docs/en.md, phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md, projects/document-extraction-desk/README.md
 
-- **¿Por qué CTC?** Entrena sin alineación a nivel de carácter.
-- **¿Cuándo siguen ganando los pipelines de OCR?** Escala masiva de scans, fallos deterministas, output auditable.
-- **¿Por qué MaxSim sobre una media?** Cada token del query elige su mejor patch. Los patches irrelevantes no lo lavan.
-- **¿Los offsets prueban que el valor es correcto?** No. Prueban provenance. Un revisor confirma el campo.
+- **¿Por qué CTC?** Entrena sin alinear a nivel de carácter.
+- **¿Cuándo conviene el OCR?** Para procesar muchos escaneos con fallos reproducibles y salidas auditables.
+- **¿Por qué MaxSim y no la media?** Cada token elige el mejor parche sin que los irrelevantes diluyan su aporte.
+- **¿Las posiciones prueban que el valor es correcto?** No, solo su origen. Un revisor confirma el valor.

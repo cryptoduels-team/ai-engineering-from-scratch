@@ -1,6 +1,6 @@
 # Prompts amigos del prefijo
 
-> La caché de prefijos compara tokens desde el primero, así que un token cambiante cerca del inicio de un prompt puede costar más de lo que recupera el ajuste del servidor.
+> La caché de prefijos compara tokens desde el primero, así que un token cambiante cerca del inicio puede costar más de lo que recupera el ajuste del servidor.
 
 Un equipo corre DeepSeek-V4 para sesiones largas de agente en ocho GPUs, con caché jerárquica encendida. Sus paneles muestran `#cached-token: 0` en peticiones que repiten 100,000 tokens de historial. Ajustan los niveles de caché y la política de escritura. El hit rate apenas se mueve. Luego encuentran un hash aleatorio que su relay metió en el system prompt de cada petición.
 
@@ -26,7 +26,7 @@ note: Las tres líneas de resumen. Las quince líneas por petición de arriba es
 {"summary": "id-at-end", "median_ttft_ms": 88.2, "min_ttft_ms": 83.7, "max_ttft_ms": 118.1, "median_cached_tokens": 2985, "prompt_tokens": 3028}
 ```
 
-Medimos una espera 28 veces más larga hasta el primer token cuando el ID va al inicio: 1,255 ms contra 45 ms. El run usó nuestro Mac con Qwen3-0.6B en 4-bit MLX. El factor depende de la velocidad de prefill de la tarjeta. El número de tokens perdidos no.
+Medimos una espera 28 veces más larga hasta el primer token cuando el ID va al inicio: 1,255 ms contra 45 ms. La ejecución usó nuestro Mac con Qwen3-0.6B en 4-bit MLX. El factor depende de la velocidad de prefill de la tarjeta. El número de tokens perdidos no.
 
 El mismo ID al final costó 43 ms más que el prompt estable. Los tokens son casi los mismos en los tres casos. Solo cambia su orden.
 

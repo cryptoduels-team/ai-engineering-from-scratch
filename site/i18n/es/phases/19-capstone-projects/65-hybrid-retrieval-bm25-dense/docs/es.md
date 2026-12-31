@@ -2,10 +2,10 @@
 
 > La recuperación léxica y la semántica fallan en distribuciones de consulta opuestas. La recuperación híbrida con fusión de rangos recíprocos no interpola, vota - y el voto gana en cada clase de consulta.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 11, lecciones 04 (embeddings), 06 (RAG); fundamentos del Track B de la Fase 19 (lecciones 20-29); lección 64 de la Fase 19 (estrategias de chunking)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 11, lecciones 04 (embeddings), 06 (RAG); fundamentos del Track B de la Fase 19 (lecciones 20-29); lección 64 de la Fase 19 (estrategias de chunking)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Implementar BM25 desde cero a partir de la formulación de Robertson y Sparck Jones, con ponderación de campos, normalización por longitud de documento y k1 y b ajustables.
@@ -25,13 +25,13 @@ La elección entre los dos no es estática. La distribución de consultas es la 
 
 ```mermaid
 flowchart LR
-  Query[Query] --> BM25[BM25 Index]
-  Query --> Dense[Dense Index]
-  BM25 --> RanksA[Ranked List A]
-  Dense --> RanksB[Ranked List B]
-  RanksA --> RRF[Reciprocal Rank Fusion]
+  Query[Consulta] --> BM25[Índice BM25]
+  Query --> Dense[Índice denso]
+  BM25 --> RanksA[Lista ordenada A]
+  Dense --> RanksB[Lista ordenada B]
+  RanksA --> RRF[Fusión de rango recíproco]
   RanksB --> RRF
-  RRF --> Top[Top-k Chunks]
+  RRF --> Top[Fragmentos top-k]
 ```
 
 ### BM25 en un párrafo

@@ -2,7 +2,7 @@
   "id": "adam-step",
   "title": "Paso de Adam y AdamW",
   "kind": "implement",
-  "summary": "Un paso de Adam con corrección de sesgo y un contador de pasos que empieza en 1, más el decay de pesos desacoplado de AdamW, como función pura del estado.",
+  "summary": "Implementa un paso de Adam con corrección de sesgo y contador desde 1. Añade el decaimiento de pesos desacoplado de AdamW sin alterar el estado de entrada.",
   "difficulty": "medium",
   "tags": [
     "optimizers",

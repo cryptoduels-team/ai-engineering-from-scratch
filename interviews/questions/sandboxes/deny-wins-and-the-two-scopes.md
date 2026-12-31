@@ -26,7 +26,7 @@ Una regla de allow es una lista separada por comas de nombres de host, dominios,
 
 ### Qué fija `init`
 
-`policy init` fija la primera política global, no un default por sandbox. Corre una vez con `allow-all`, `balanced` o `deny-all`, y `sbx policy reset` o `sbx daemon start --policy` empiezan de nuevo. El preset balanced en el host grabado tenía seis grupos de red y dos reglas de filesystem, todos con `created_via: default`. La lista cambia entre versiones sin changelog, así que lee `sbx policy ls --wide --json` antes de confiar en ella.
+`policy init` fija la primera política global, no un valor predeterminado por sandbox. Corre una vez con `allow-all`, `balanced` o `deny-all`, y `sbx policy reset` o `sbx daemon start --policy` empiezan de nuevo. El preset balanced en el host grabado tenía seis grupos de red y dos reglas de filesystem, todos con `created_via: default`. La lista cambia entre versiones sin changelog, así que lee `sbx policy ls --wide --json` antes de confiar en ella.
 
 ### Scope, procedencia y quién puede editar
 
@@ -38,7 +38,7 @@ Una regla agregada con `--sandbox` imprime `scope: sandbox:<name>`, `layer: loca
 2. Un allow de cualquier scope activo admite el host.
 3. Nada coincidió: negación `implicit`, con la razón `No matching allow rule (default deny)`, que bajo balanced o deny-all se vuelve una solicitud de aprobación.
 
-Un host sin puerto se evalúa en el puerto 443, y `check network` chequea solo acceso de red, nunca un método o ruta HTTP. Un nombre de host permitido no se chequea contra reglas CIDR por la dirección a la que resuelve.
+Un host sin puerto se evalúa en el puerto 443, y `check network` comprueba solo acceso de red, nunca un método o ruta HTTP. Un nombre de host permitido no se comprueba contra reglas CIDR por la dirección a la que resuelve.
 
 ### Bajo governance de organización
 
@@ -55,7 +55,7 @@ Cuando una política de organización está activa, solo las reglas de allow de 
 
 ## Seguimientos
 
-- **Nivel 2:** Haces allow de `*.example.com` y niegas un CIDR que cubre su dirección. ¿Qué pasa con una conexión a `api.example.com`? Esperado: se permite; un nombre de host permitido no se chequea contra reglas CIDR por la dirección resuelta.
+- **Nivel 2:** Haces allow de `*.example.com` y niegas un CIDR que cubre su dirección. ¿Qué pasa con una conexión a `api.example.com`? Esperado: se permite; un nombre de host permitido no se comprueba contra reglas CIDR por la dirección resuelta.
 - **Nivel 3:** Un kit otorgó `example.com` a un sandbox y quieres que esté bloqueado ahí. ¿Qué haces, dado que la regla del kit no es editable? Esperado: agrega un deny local con `--deny-network` o `sbx policy deny network --sandbox`, porque un deny gana y un deny local solo estrecha.
 - **Nivel 3:** ¿Por qué se puede confiar en un deny local bajo governance central? Esperado: solo puede reducir el egress; se evalúa mientras los allows locales no, e incluso suprime un prompt de aprobación de organización.
 - **Nivel 4:** ¿Cómo mantienes honesta una lista de políticas grabada entre versiones? Esperado: captura `sbx policy ls --wide --json` con la versión y la fecha, porque el preset cambia sin changelog.

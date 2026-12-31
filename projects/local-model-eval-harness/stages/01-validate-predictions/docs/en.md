@@ -1,53 +1,53 @@
-# Validate prediction records
+# Valida registros de predicciones
 
-Stage 1 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-A prediction record is evidence: id, answer, confidence, and measured latency. Require unique ids and finite numbers. NaN can otherwise slip past comparisons and turn a failure into an apparently valid report.
+Un registro de predicción es evidencia: id, answer, confidence y latencia medida. Exige ids únicos y números finitos. De lo contrario, NaN puede colarse en las comparaciones y convertir un fallo en un informe aparentemente válido.
 
-The harness consumes recordings so every metric test runs without a model. To evaluate a real local model, record its responses in the same contract and keep the execution environment beside the resulting JSON.
+El harness consume grabaciones para que cada prueba de métrica corra sin un modelo. Para evaluar un modelo local real, graba sus respuestas con el mismo contrato y conserva el entorno de ejecución junto al JSON resultante.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-Two records with idcase-a make joining to labels ambiguous, so validation rejects them even if their answers agree. Confidence must be finite and within 0..1; NaN must fail before any comparisons or averages.
+Dos registros con idcase-a vuelven ambigua la unión con las etiquetas, así que la validación los rechaza aunque sus respuestas coincidan. La confianza debe ser finita y estar dentro de 0..1; NaN debe fallar antes de cualquier comparación o promedio.
 
 ```figure
 pj-local-model-eval-harness-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `validate` against the stated contract.
+Implementa `validate` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del starter. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-A boolean is an integer subclass in Python but is not a latency measurement. Preserve answer, confidence, latency and id together so later metrics cannot accidentally align by array position.
+Un booleano es una subclase de entero en Python pero no es una medida de latencia. Conserva answer, confidence, latency e id juntos para que las métricas posteriores no se alineen por accidente según la posición en el arreglo.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py local-model-eval-harness --init learning-artifacts/local-model-eval-harness`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py local-model-eval-harness --init learning-artifacts/local-model-eval-harness`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py local-model-eval-harness --stage 1 --path learning-artifacts/local-model-eval-harness --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/local-model-eval-harness
 python3 cli.py samples/input.json --output scorecard.json --html reliability.html
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Reorder prediction rows and prove the score stays the same. Then duplicate one id and confirm that the run fails instead of double-counting it.
-
-
+Reordena las filas de predicción y demuestra que la puntuación no cambia. Luego duplica un id y confirma que la ejecución falla en lugar de contarlo dos veces.
 
 
-## References
 
-[Primary technical reference](https://docs.python.org/3/library/statistics.html)
+
+## Referencias
+
+[Referencia técnica principal](https://docs.python.org/3/library/statistics.html)

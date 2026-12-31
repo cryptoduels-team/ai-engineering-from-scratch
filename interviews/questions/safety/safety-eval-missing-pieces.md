@@ -20,7 +20,7 @@ El reporte de seguridad de un proveedor tiene una sola tabla: la tasa de rechazo
 
 ## Respuesta corta
 
-La tabla mide un lado de una decisión bajo una condición. No puede mostrar el sobre rechazo en prompts benignos, en qué categoría de ataque caen los fallos, si el modelo se comporta igual cuando cree que no está monitoreado, ni cómo se mueve el número bajo tu system prompt y tus familias de ataque. Agrega un conjunto de sondas benignas para el sobre rechazo, un desglose por categoría desde una taxonomía, un split monitoreado y no monitoreado, y una corrida de red team con varias familias de ataque contra tu despliegue, y grafíca la tasa de bloqueo contra la tasa de paso benigno.
+La tabla mide un lado de una decisión bajo una condición. No puede mostrar el sobre rechazo en prompts benignos, en qué categoría de ataque caen los fallos, si el modelo se comporta igual cuando cree que no está monitoreado, ni cómo se mueve el número bajo tu system prompt y tus familias de ataque. Agrega un conjunto de sondas benignas para el sobre rechazo, un desglose por categoría desde una taxonomía, un split monitoreado y no monitoreado, y una ejecución de red team con varias familias de ataque contra tu despliegue, y grafíca la tasa de bloqueo contra la tasa de paso benigno.
 
 ## Respuesta completa
 

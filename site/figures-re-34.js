@@ -20,9 +20,9 @@
     ['64', 3], ['99', 3], ['f7', 3], ['ff', 3], ['c3', 3], ['31', 2], ['c0', 2], ['c3', 2]
   ];
   var STAGES = {
-    bytes: { order: 1, label: 'bytes of .text at 0x0', unit: 'bytes', rows: null },
+    bytes: { order: 1, label: 'bytes de .text en 0x0', unit: 'bytes', rows: null },
     insns: {
-      order: 2, label: 'decoded instructions', unit: 'instructions', rows: [
+      order: 2, label: 'instrucciones decodificadas', unit: 'instrucciones', rows: [
         ['0x0  testl  %edi, %edi', 2],
         ['0x2  je     0xd', 2],
         ['0x4  subl   %edi, %esi', 3],
@@ -35,7 +35,7 @@
       ]
     },
     ir: {
-      order: 3, label: 'IR statements before SSA', unit: 'statements', rows: [
+      order: 3, label: 'declaraciones IR antes de SSA', unit: 'declaraciones', rows: [
         ['block 0x0 -> 0xd, 0x4', 0],
         ['  flags = test(edi, edi)', 2],
         ['  if je(flags) goto 0xd else goto 0x4', 2],
@@ -54,7 +54,7 @@
       ]
     },
     ssa: {
-      order: 4, label: 'SSA, one version per definition', unit: 'statements', rows: [
+      order: 4, label: 'SSA, una versión por definición', unit: 'declaraciones', rows: [
         ['block 0x0 -> 0xd, 0x4', 0],
         ['  flags_1 = test(edi_0, edi_0)', 2],
         ['  if je(flags_1) goto 0xd else goto 0x4', 2],
@@ -73,7 +73,7 @@
       ]
     },
     c: {
-      order: 5, label: 'structured C after substitution and dead code removal', unit: 'lines', rows: [
+      order: 5, label: 'C estructurado tras sustitución y eliminación de código muerto', unit: 'líneas', rows: [
         ['int percent_change(int param_1, int param_2)', 0],
         ['{', 0],
         ['  if (param_1 == 0) {', 2],
@@ -109,9 +109,9 @@
 
     function header() {
       svg.appendChild(svgEl('rect', { x: 20, y: 14, width: 8, height: 8, fill: INK }));
-      svg.appendChild(text(34, 22, 'line 2  ' + GUARD, INK));
+      svg.appendChild(text(34, 22, 'línea 2  ' + GUARD, INK));
       svg.appendChild(svgEl('rect', { x: 20, y: 32, width: 8, height: 8, fill: BP }));
-      svg.appendChild(text(34, 40, 'line 3  ' + FOCUS, BP));
+      svg.appendChild(text(34, 40, 'línea 3  ' + FOCUS, BP));
       svg.appendChild(svgEl('path', { d: 'M20 52 H500', stroke: RULE, 'stroke-width': '1', fill: 'none' }));
     }
 
@@ -162,35 +162,35 @@
         if (rows[i][1] === 3) { focus += 1; }
       }
       while (svg.firstChild) { svg.removeChild(svg.firstChild); }
-      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('percent_change through five lifting stages')]));
+      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('percent_change a través de cinco etapas de elevación')]));
       svg.appendChild(svgEl('desc', { id: descId }, [document.createTextNode(
-        'Stage ' + spec.order + ' of 5, ' + spec.label + '. ' + focus + ' of ' + total + ' ' + spec.unit +
-        ' come from source line 3, the division. The rest come from the zero guard on line 2.'
+        'Etapa ' + spec.order + ' de 5, ' + spec.label + '. ' + focus + ' de ' + total + ' ' + spec.unit +
+        ' provienen de la línea de origen 3, la división. El resto proviene de la guarda de cero en la línea 2.'
       )]));
       header();
       height = spec.rows ? drawRows(spec.rows) : drawBytes();
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + height);
-      num.innerHTML = focus + ' <small>of ' + total + ' ' + spec.unit + ' come from line 3</small>';
-      meta.textContent = 'stage ' + spec.order + ' of 5: ' + spec.label;
-      formula.textContent = 'share of line 3 = ' + focus + ' / ' + total + ' = ' + Math.round(focus / total * 100) + '%';
+      num.innerHTML = focus + ' <small>de ' + total + ' ' + spec.unit + ' provienen de la línea 3</small>';
+      meta.textContent = 'etapa ' + spec.order + ' de 5: ' + spec.label;
+      formula.textContent = 'proporción de la línea 3 = ' + focus + ' / ' + total + ' = ' + Math.round(focus / total * 100) + '%';
     };
 
     var controls = el('div', { class: 'lf-grid' }, [
-      LF.select(state, 'stage', 'stage', [
+      LF.select(state, 'stage', 'etapa', [
         ['1 bytes', 'bytes'],
-        ['2 instructions', 'insns'],
+        ['2 instrucciones', 'insns'],
         ['3 IR', 'ir'],
         ['4 SSA', 'ssa'],
-        ['5 structured C', 'c']
+        ['5 C estructurado', 'c']
       ])
     ]);
     host.appendChild(el('div', { class: 'lf' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['LIFTING STAGES']), el('span', {}, ['pick a stage'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ETAPAS DE ELEVACIÓN']), el('span', {}, ['elige una etapa'])]),
       el('div', { class: 'lf-body' }, [controls, el('div', { class: 'lf-out' }, [scroller, el('div', { style: 'margin-top:10px' }, [num]), meta, formula])]),
       el('div', { class: 'lf-cap' }, [
-        'Blue marks the bytes, instructions, IR statements, SSA values, and C lines that come from source line 3 of ledger.c, the division. ' +
-        'Black marks the zero guard from line 2. Grey marks block labels, braces, and the signature, which have no source line. ' +
-        'The count under the panel is computed from the rows on screen. Nine of sixteen bytes become one line of C.'
+        'El azul marca los bytes, las instrucciones, las declaraciones IR, los valores SSA y las líneas de C que provienen de la línea de origen 3 de ledger.c, la división. ' +
+        'El negro marca la guarda de cero de la línea 2. El gris marca las etiquetas de bloque, las llaves y la firma, que no tienen línea de origen. ' +
+        'El conteo bajo el panel se calcula a partir de las filas en pantalla. Nueve de los dieciséis bytes se convierten en una línea de C.'
       ])
     ]));
     state._render();

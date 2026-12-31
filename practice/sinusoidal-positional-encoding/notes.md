@@ -8,8 +8,8 @@ El primer par gira una vez en unas 6 posiciones. Los últimos pares giran muy de
 
 ## El límite
 
-La tabla es fija y el modelo solo ve las posiciones de sus datos de entrenamiento. Con una longitud más larga, el modelo ve códigos que no aprendió. RoPE pone los mismos senos y cosenos en una rotación de las queries y los keys, y la puntuación entonces depende solo de la diferencia. Los modelos actuales usan RoPE por esta razón.
+La tabla es fija y el modelo solo ve las posiciones de sus datos de entrenamiento. Con una longitud más larga, el modelo ve códigos que no aprendió. RoPE pone los mismos senos y cosenos en una rotación de las consultas y las claves, y la puntuación entonces depende solo de la diferencia. Los modelos actuales usan RoPE por esta razón.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 El problema de RoPE usa las mismas frecuencias $\text{base}^{-2i/d}$. La lección completa del transformer suma esta tabla a los embeddings antes del primer bloque.

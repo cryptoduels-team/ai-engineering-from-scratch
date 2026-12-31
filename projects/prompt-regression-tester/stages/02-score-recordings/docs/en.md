@@ -1,22 +1,22 @@
-# Score recorded outputs without a model
+# Puntúa salidas grabadas sin un modelo
 
-**Stage 2 of 4.** Python. Plan about 2 hours.
+**Etapa 2 de 4.** Python. Planifica unas 2 horas.
 
-Record and replay isolates the evaluator from model availability and sampling variance. Each response is scored against each check; a case passes only when all its checks pass. Missing responses are failures.
+Grabar y reproducir aísla al evaluador de la disponibilidad del modelo y de la varianza del muestreo. Cada respuesta se puntúa contra cada comprobación; un caso aprueba solo cuando todas sus comprobaciones aprueban. Las respuestas faltantes son fallos.
 
-Literal substring checks are case-sensitive by design. Normalizing case or punctuation would change the assertion, so make such transformations explicit in a separate check type when needed.
+Las comprobaciones de subcadena literal distinguen mayúsculas por diseño. Normalizar mayúsculas o puntuación cambiaría la aserción, así que haz explícitas esas transformaciones en un tipo de comprobación aparte cuando haga falta.
 
 ```figure
 pj-prompt-regression-tester-2
 ```
 
-Primary reference: [Primary technical reference](https://docs.python.org/3/library/difflib.html).
+Referencia principal: [Referencia técnica principal](https://docs.python.org/3/library/difflib.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Structured outputs](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md). Complete [stage 1](../../01-validate-cases/docs/en.md) first.
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Salidas estructuradas](../../../../../phases/11-llm-engineering/03-structured-outputs/docs/en.md). Completa primero la [etapa 1](../../01-validate-cases/docs/en.md).
 
-A valid JSON response can still omit its source. Score every assertion and retain the individual results so a maintainer can see which promise failed.
+Una respuesta JSON válida puede seguir omitiendo su fuente. Puntúa cada aserción y conserva los resultados individuales para que quien mantiene el código vea qué promesa falló.
 
 ```text
 response: {"answer":"ready"}
@@ -25,18 +25,18 @@ contains("source:") -> false
 case passed -> false
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Evaluate the list of checks first, then apply all(). A missing response must not become an empty passing checklist.
+Evalúa primero la lista de comprobaciones y luego aplica `all()`. Una respuesta faltante no debe convertirse en una lista de comprobaciones vacía que apruebe.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py prompt-regression-tester --stage 2 --path learning-artifacts/prompt-regression-tester
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Would lowercasing the response before an excludes check change the contract for API_KEY?
+¿Convertir la respuesta a minúsculas antes de una comprobación `excludes` cambiaría el contrato de `API_KEY`?

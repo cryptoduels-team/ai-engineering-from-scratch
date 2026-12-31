@@ -30,15 +30,15 @@ La ingeniería de características es el proceso de transformar datos brutos en 
 
 ```mermaid
 flowchart LR
-    A[Raw Data] --> B[Handle Missing Values]
-    B --> C[Numerical Transforms]
-    B --> D[Categorical Encoding]
-    B --> E[Text Features]
-    C --> F[Feature Interactions]
+    A[Datos sin procesar] --> B[Tratar los valores ausentes]
+    B --> C[Transformaciones numéricas]
+    B --> D[Codificación de categorías]
+    B --> E[Características del texto]
+    C --> F[Interacciones entre características]
     D --> F
     E --> F
-    F --> G[Feature Selection]
-    G --> H[Model-Ready Data]
+    F --> G[Selección de características]
+    G --> H[Datos listos para el modelo]
 ```
 
 ### Características numéricas
@@ -71,8 +71,8 @@ Los modelos necesitan números. Las categorías necesitan codificación.
 
 ```math
 \begin{aligned}
-\text{TF}(\text{word}, \text{doc}) &= \frac{\text{count(word in doc)}}{\text{total words in doc}} \\
-\text{IDF}(\text{word}) &= \log \frac{\text{total docs}}{\text{docs containing word}} \\
+\text{TF}(\text{palabra}, \text{doc}) &= \frac{\text{conteos(palabra en doc)}}{\text{total de palabras en doc}} \\
+\text{IDF}(\text{palabra}) &= \log \frac{\text{total de docs}}{\text{docs que contienen la palabra}} \\
 \text{TF-IDF} &= \text{TF} \cdot \text{IDF}
 \end{aligned}
 ```
@@ -89,7 +89,7 @@ Los datos reales tienen huecos. Estrategias:
 
 ### Interacción de características
 
-A veces la relación está en la combinación. "Altura" y "peso" por separado son menos predictivas que $\text{BMI} = \text{weight} / \text{height}^2$. Las interacciones de características multiplican el espacio de características, así que usa el conocimiento del dominio para elegir las adecuadas.
+A veces la relación está en la combinación. "Altura" y "peso" por separado son menos predictivas que $\text{IMC} = \text{peso} / \text{altura}^2$. Las interacciones de características multiplican el espacio de características, así que usa el conocimiento del dominio para elegir las adecuadas.
 
 ### Selección de características
 
@@ -552,7 +552,7 @@ preprocessor = ColumnTransformer([
 ])
 ```
 
-Las versiones desde cero muestran exactamente qué sucede dentro de cada transformación. Las versiones de la librería añaden manejo de casos límite, soporte de matrices dispersas y composición de pipelines, pero la matemática es la misma.
+Las versiones desde cero muestran exactamente qué sucede dentro de cada transformación. Las versiones de la biblioteca añaden manejo de casos límite, soporte de matrices dispersas y composición de pipelines, pero la matemática es la misma.
 
 ## Publícalo
 

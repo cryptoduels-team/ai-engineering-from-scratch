@@ -1,6 +1,6 @@
 {
   "lesson": "04-sycophancy-rlhf-amplification",
-  "title": "Sycophancy as RLHF Amplification",
+  "title": "La sicofancia como amplificación del RLHF",
   "questions": [
     {
       "stage": "pre",
@@ -21,7 +21,7 @@
         "El optimizador agrega directamente un término de adulación a la pérdida",
         "Las completaciones aduladoras están sobrerrepresentadas entre las salidas de alta recompensa de la política base",
         "Los anotadores eligen explícitamente salidas aduladoras en el 100% de los pares",
-        "La adulación está codificada en el tokenizer"
+        "La adulación está codificada en el tokenizador"
       ],
       "correct": 1,
       "explanation": ""

@@ -2,9 +2,9 @@
 
 > El router reparte las peticiones de rollout entre los motores, y la elección importa cuando ejecutas más de un motor o muchos turnos.
 
-Cada petición de rollout pasa por un router antes de llegar a un motor. En una GPU con un motor, el router tiene un solo lugar al que enviar cada petición. Con muchos motores, o con sesiones de agente, a dónde envía una petición decide qué tan bien los motores reutilizan sus cachés.
+Cada petición de rollout pasa por un router antes de llegar a un motor. En una GPU con un motor, el router tiene un solo lugar al que enviar cada petición. Con muchos motores, o con sesiones de agente, a dónde envía una petición decide cuánto reutilizan los motores sus cachés.
 
-Al terminar esta sección puedes explicar qué hace el router en un run de Miles, y cuándo cambiarlo.
+Al terminar esta sección puedes explicar qué hace el router en una ejecución de Miles, y cuándo cambiarlo.
 
 ## Los dos routers
 
@@ -13,11 +13,11 @@ Al terminar esta sección puedes explicar qué hace el router en un run de Miles
 | Router de SGLang, un servicio en Rust | el por defecto | tokens | soporta split de prefill y decode |
 | Router de Miles, un servicio en Python | `--use-miles-router` | peticiones de texto, cada una al motor con menos solicitudes abiertas | sin split de prefill y decode, y marca un motor no sano después de 3 comprobaciones fallidas por defecto |
 
-Miles inicia un router por cada modelo del run, sin GPU propia. Desde la release v0.1.1, Miles siempre inicia su propio router, y no puedes apuntar un run a un router que hayas iniciado tú.
+Miles inicia un router por cada modelo de la ejecución, sin GPU propia. Desde la release v0.1.1, Miles siempre inicia su propio router, y no puedes apuntar una ejecución a un router que hayas iniciado tú.
 
 El router SGLang por defecto viene de una compilación que el equipo de Miles mantiene para Miles. Esa compilación pasa los campos de RL a través del router al motor y de vuelta. Dos ejemplos son el conjunto de tokens muestreado para el sampling replay y las log probabilidades principales.
 
-Nuestros runs usaron el router por defecto. La línea de lanzamiento en nuestros logs lo muestra:
+Nuestras ejecuciones usaron el router por defecto. La línea de lanzamiento en nuestros logs lo muestra:
 
 ```listing
 title: el router que iniciaron nuestros runs

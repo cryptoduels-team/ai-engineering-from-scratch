@@ -1,0 +1,78 @@
+{
+  "lesson": "66-reranker-cross-encoder",
+  "title": "Reordenación de resultados con un codificador cruzado",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia arquitectónica entre un bi-encoder y un cross-encoder?",
+      "options": [
+        "Un bi-encoder genera embeddings de la consulta y del documento de forma independiente; un cross-encoder lee la secuencia concatenada (consulta, documento) con atención completa entre ambos",
+        "Los bi-encoders se entrenan; los cross-encoders no",
+        "Los bi-encoders usan coseno; los cross-encoders usan producto punto",
+        "Los cross-encoders solo se ejecutan en GPU"
+      ],
+      "correct": 0,
+      "explanation": "La atención cruzada sobre la concatenación es lo que le da al cross-encoder su precisión; el bi-encoder nunca ve la consulta y el documento juntos."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué un cross-encoder no puede usarse como recuperador principal en un corpus de 10M de documentos?",
+      "options": [
+        "No puede generar embeddings de texto",
+        "Requiere un paso hacia adelante por cada par (consulta, documento), lo que equivale a 10M de pasos por consulta",
+        "No admite puntuaciones negativas",
+        "Requiere el token CLS al final de la secuencia"
+      ],
+      "correct": 1,
+      "explanation": "El rendimiento se desploma a escala de corpus; el cross-encoder se ejecuta una vez por par en lugar de una vez por documento al indexar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué determina el parámetro N en un pipeline de recuperación y reordenación de resultados?",
+      "options": [
+        "Es el tamaño del vocabulario",
+        "Es la dimensión oculta del cross-encoder",
+        "Es el número de capas del cross-encoder",
+        "Es el número de candidatos que devuelve el bi-encoder para que el cross-encoder los vuelva a puntuar"
+      ],
+      "correct": 3,
+      "explanation": "N indica cuántos candidatos se reordenan. El codificador cruzado no puede recuperar más resultados pertinentes de los que obtuvo el codificador dual entre los primeros N. Además, debe evaluar N pares, lo que afecta a la latencia."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué debes elegir N estrictamente mayor que K (normalmente 3x o más)?",
+      "options": [
+        "BM25 lo requiere para el cálculo del IDF",
+        "Un N más pequeño reduce la dimensionalidad de los embeddings",
+        "El cross-encoder requiere que N sea múltiplo de K",
+        "Si N es igual a K, el cross-encoder no puede reordenar, solo reponderar; la mejora del reranking se reduce a cero"
+      ],
+      "correct": 3,
+      "explanation": "Con N = K no hay nada que reordenar; la única función del cross-encoder es elegir los K correctos entre N, lo que requiere N > K."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace la cabeza de mean pooling del cross-encoder en esta lección?",
+      "options": [
+        "Hace pooling sobre la distribución del vocabulario",
+        "Calcula el softmax sobre las posiciones del documento",
+        "Promedia las salidas de la última capa sobre las posiciones que no son pad y las envía a una única cabeza lineal para producir un escalar de relevancia",
+        "Suma los índices de los embeddings"
+      ],
+      "correct": 2,
+      "explanation": "Haz mean pooling sobre las posiciones que no son pad y luego una única capa lineal devuelve la puntuación de relevancia; el CLS-pooling es una alternativa con una calidad similar."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué fallo en producción se puede detectar al registrar la puntuación que el codificador cruzado asigna al primer resultado?",
+      "options": [
+        "Consultas fuera de dominio: si la puntuación del primer resultado no alcanza el umbral fijado para el corpus, es probable que ningún documento responda a la consulta",
+        "Caídas de red",
+        "Deriva del vocabulario en el tokenizador",
+        "Corrupción del índice en el bi-encoder"
+      ],
+      "correct": 0,
+      "explanation": "Si el primer resultado recibe sistemáticamente una puntuación baja, es probable que ninguno de los documentos recuperados contenga la respuesta. Indica al LLM que la confianza es baja."
+    }
+  ]
+}

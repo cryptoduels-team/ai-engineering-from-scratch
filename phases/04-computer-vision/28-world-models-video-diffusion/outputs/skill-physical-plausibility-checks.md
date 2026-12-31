@@ -1,48 +1,48 @@
 ---
 name: skill-physical-plausibility-checks
-description: Automated checks for object permanence, gravity, and continuity on any generated video before shipping
+description: Comprobaciones automáticas de permanencia de objetos, gravedad y continuidad en cualquier vídeo generado antes de publicarlo
 version: 1.0.0
 phase: 4
 lesson: 28
 tags: [video-generation, quality, physics, evaluation]
 ---
 
-# Physical Plausibility Checks
+# Comprobaciones de plausibilidad física
 
-Production deployments of generated video need automated guardrails. Human review does not scale; physics checks catch the classic failure modes.
+Los despliegues de vídeo generado en producción necesitan salvaguardas automáticas. La revisión humana no escala; las comprobaciones de física atrapan los modos de fallo clásicos.
 
-## When to use
+## Cuándo usarlo
 
-- Any product that generates video from text or image prompts.
-- Automating QA on a video generation API endpoint.
-- Monitoring a video model's quality drift after fine-tuning or a base-model update.
+- Cualquier producto que genere vídeo a partir de prompts de texto o imagen.
+- Automatizar el control de calidad en un endpoint de API de generación de vídeo.
+- Vigilar la deriva de calidad de un modelo de vídeo tras un ajuste fino o una actualización del modelo base.
 
-## Inputs
+## Entradas
 
-- `video`: a tensor `(T, H, W, 3)` or a path to an mp4.
-- Optional reference info: expected number of objects, initial scene description.
+- `video`: un tensor `(T, H, W, 3)` o una ruta a un mp4.
+- Información de referencia opcional: número esperado de objetos, descripción inicial de la escena.
 
-## Checks
+## Comprobaciones
 
-### 1. Object permanence
-Track every detection across frames with SAM 3.1 Object Multiplex. Flag when a stable track disappears for <=3 frames and reappears — the model lost the object temporarily. Hard fail when an object disappears near the frame centre (not at an edge); soft fail at edges.
+### 1. Permanencia de objetos
+Sigue cada detección entre fotogramas con SAM 3.1 Object Multiplex. Señala cuando una pista estable desaparece durante <=3 fotogramas y reaparece: el modelo perdió el objeto temporalmente. Fallo duro cuando un objeto desaparece cerca del centro del fotograma (no en un borde); fallo suave en los bordes.
 
-### 2. Motion smoothness
-Optical flow between consecutive frames should be mostly continuous. Sudden per-pixel flow spikes indicate teleportation. Compute flow with RAFT; flag frames where the 99th-percentile flow magnitude exceeds the median by a factor > 10.
+### 2. Suavidad del movimiento
+El flujo óptico entre fotogramas consecutivos debería ser mayoritariamente continuo. Los picos repentinos de flujo por píxel indican teletransporte. Calcula el flujo con RAFT; señala los fotogramas donde la magnitud de flujo del percentil 99 excede la mediana por un factor > 10.
 
-### 3. Gravity / support
-For objects detected as solid (food, balls, tools), check that their vertical position is non-increasing in the absence of a lifting action. Flag upward drift unless a "grasping hand" is detected near the object.
+### 3. Gravedad / apoyo
+Para objetos detectados como sólidos (comida, pelotas, herramientas), comprueba que su posición vertical no aumenta en ausencia de una acción de elevación. Señala la deriva hacia arriba salvo que se detecte una "mano que agarra" cerca del objeto.
 
-### 4. Identity consistency
-For people or characters, use a face-recognition embedding across frames. Cosine similarity should stay > 0.8 across 5-frame windows for a persistent identity. Below threshold means the character morphed.
+### 4. Consistencia de identidad
+Para personas o personajes, usa una incrustación de reconocimiento facial entre fotogramas. La similitud del coseno debería mantenerse > 0.8 en ventanas de 5 fotogramas para una identidad persistente. Por debajo del umbral significa que el personaje se transformó.
 
-### 5. Hands and limbs
-Run a pose estimator (Lesson 21). Flag frames where a hand has > 5 or < 4 visible fingers; where an arm length doubles between frames; where limbs intersect the body through a surface.
+### 5. Manos y extremidades
+Ejecuta un estimador de pose (lección 21). Señala los fotogramas donde una mano tiene > 5 o < 4 dedos visibles; donde la longitud de un brazo se duplica entre fotogramas; donde las extremidades atraviesan la superficie del cuerpo.
 
-### 6. Text rendering (if prompt asked for text)
-If the user prompt included a string in quotes, OCR the generated frames and compute CER against the requested string. Flag > 20% CER.
+### 6. Renderizado de texto (si el prompt pidió texto)
+Si el prompt del usuario incluía una cadena entre comillas, aplica OCR a los fotogramas generados y calcula el CER frente a la cadena solicitada. Señala CER > 20 %.
 
-## Report
+## Informe
 
 ```
 [plausibility]
@@ -61,10 +61,10 @@ If the user prompt included a string in quotes, OCR the generated frames and com
   frame ranges where each failure occurred
 ```
 
-## Rules
+## Reglas
 
-- Do not hard-block on any single check; aggregate scores and hold the video for review when total anomalies exceed a threshold.
-- Weight identity drift and permanence violations highest — users notice them first.
-- Log per-check failure rates over time; a rising trend usually means the base model was updated or the prompt distribution shifted.
-- Never delete the flagged video; keep it for model debugging and post-mortems.
-- For sensitive content (people, children, public figures), require human review of every video regardless of score.
+- No bloquees de forma dura por ninguna comprobación aislada; agrega puntuaciones y retén el vídeo para revisión cuando el total de anomalías supere un umbral.
+- Pondera la deriva de identidad y las violaciones de permanencia como las más graves: los usuarios las notan primero.
+- Registra las tasas de fallo por comprobación a lo largo del tiempo; una tendencia al alza suele significar que se actualizó el modelo base o cambió la distribución de prompts.
+- Nunca borres el vídeo señalado; guárdalo para depurar el modelo y hacer análisis posteriores.
+- Para contenido sensible (personas, niños, figuras públicas), exige revisión humana de todos los vídeos independientemente de la puntuación.

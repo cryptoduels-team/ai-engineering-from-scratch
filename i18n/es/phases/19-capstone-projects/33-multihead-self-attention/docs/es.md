@@ -32,16 +32,16 @@ La entrada es `(B, T, D)`. La salida es `(B, T, D)`. La máscara es `(T, T)` o d
 
 ```mermaid
 flowchart LR
-    A["(B, T, D) input"] --> B[Linear D -> 3D]
-    B --> C["split into Q, K, V"]
-    C --> D["reshape to (B, H, T, d_head)"]
+    A["(B, T, D) entrada"] --> B[Lineal D -> 3D]
+    B --> C["se divide en Q, K, V"]
+    C --> D["redimensionar a (B, H, T, d_head)"]
     D --> E["scores = Q @ K.T / sqrt(d_head)"]
-    E --> F[apply causal mask]
-    F --> G[softmax over keys]
+    E --> F[aplicar máscara causal]
+    F --> G[softmax sobre las claves]
     G --> H["context = weights @ V"]
-    H --> I["reshape to (B, T, D)"]
-    I --> J[output Linear D -> D]
-    J --> K["(B, T, D) output"]
+    H --> I["redimensionar a (B, T, D)"]
+    I --> J[salida Lineal D -> D]
+    J --> K["(B, T, D) salida"]
 ```
 
 Las dos capas lineales (la proyección QKV y la proyección de salida) son los únicos parámetros del bloque. La máscara, el softmax, los matmul y los reshapes carecen de parámetros.
@@ -75,9 +75,9 @@ sequenceDiagram
     participant Softmax
     participant V
     Q->>Scores: Q @ K.T (B, H, T, T)
-    Scores->>Scores: divide by sqrt(d_head)
-    Mask->>Scores: set upper triangle to -inf
-    Scores->>Softmax: row-wise softmax over keys
+    Scores->>Scores: dividir por sqrt(d_head)
+    Mask->>Scores: fijar el triángulo superior en -inf
+    Scores->>Softmax: softmax por filas sobre las claves
     Softmax->>V: weights @ V -> (B, H, T, d_head)
 ```
 

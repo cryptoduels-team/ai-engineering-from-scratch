@@ -141,7 +141,7 @@ test('lesson pages cache stale translations briefly', async () => {
 });
 
 test('lesson Markdown requests that reject HTML get 406 when no Markdown exists', async () => {
-  const handler = lessonApi.createHandler({ loadAssets: () => lessonAssets({ readMarkdown() { throw new Error('ENOENT'); } }) });
+  const handler = lessonApi.createHandler({ loadAssets: () => lessonAssets({ readLocalMarkdown: undefined, readMarkdown() { throw new Error('ENOENT'); } }) });
   const url = PERCEPTRON_CLEAN;
   for (const method of ['GET', 'HEAD']) {
     const rejected = await invoke(handler, { method, url, headers: { accept: 'text/markdown' } });
@@ -156,17 +156,19 @@ test('lesson Markdown requests that reject HTML get 406 when no Markdown exists'
   assert.match(fallback.headers['content-type'], /^text\/html/);
 });
 
-test('lesson lang=en redirects to the URL without lang', async () => {
+test('lesson redirects strip invalid context but keep the requested English language', async () => {
   const handler = lessonApi.createHandler({ loadAssets: () => lessonAssets() });
   const response = await invoke(handler, { url: `${PERCEPTRON_CLEAN}?learningPath=x&lang=en` });
   assert.equal(response.statusCode, 308);
-  assert.doesNotMatch(response.headers.location, /lang=/);
+  assert.equal(response.headers.location, `${PERCEPTRON_CLEAN}?lang=en`);
   const legacy = await invoke(handler, { url: `/lesson?path=${encodeURIComponent(PERCEPTRON)}&learningPath=x&lang=en` });
   assert.equal(legacy.statusCode, 308);
   assert.equal(legacy.headers.location, response.headers.location);
   const page = await invoke(handler, { url: response.headers.location });
   assert.equal(page.statusCode, 200);
-  assert.doesNotMatch(page.body, /lang=en(?:&|")/);
+  assert.equal(page.headers['content-language'], 'en');
+  assert.match(page.body, /<html lang="en" dir="ltr"/);
+  assert.match(page.body, /XOR was unsolvable/);
 });
 
 test('lesson Content-Language is set only after the page renders', async () => {

@@ -16,12 +16,12 @@
 
 ## El problema
 
-Instalas PyTorch 2.4 para un proyecto de fine-tuning. La semana siguiente, otro proyecto necesita PyTorch 2.1 porque su compilación de CUDA está fijada. Actualizas globalmente y el primer proyecto se rompe. Vuelves a una versión anterior y el segundo se rompe.
+Instalas PyTorch 2.4 para un proyecto de ajuste fino. La semana siguiente, otro proyecto necesita PyTorch 2.1 porque su compilación de CUDA está fijada. Actualizas globalmente y el primer proyecto se rompe. Vuelves a una versión anterior y el segundo se rompe.
 
 Esto es el infierno de dependencias. Ocurre constantemente en el trabajo de IA/ML porque:
 
 - PyTorch, JAX y TensorFlow incluyen sus propios bindings de CUDA
-- Las librerías de modelos fijan versiones específicas de los frameworks
+- Las bibliotecas de modelos fijan versiones específicas de los frameworks
 - Un `pip install` global sobrescribe lo que había antes
 - Las compilaciones de CUDA 11.8 no funcionan con drivers de CUDA 12.x (y viceversa)
 
@@ -31,16 +31,16 @@ La solución: cada proyecto obtiene su propio entorno aislado con sus propios pa
 
 ```mermaid
 graph TD
-    subgraph without["Without virtual environments"]
-        SP[System Python] --> T24["torch 2.4.0 (CUDA 12.4)\nProject A needs this"]
-        SP --> T21["torch 2.1.0 (CUDA 11.8)\nProject B needs this"]
-        SP --> CONFLICT["CONFLICT: only one\ntorch version can exist"]
+    subgraph without["Sin entornos virtuales"]
+        SP["Python del sistema"] --> T24["torch 2.4.0 (CUDA 12.4)\nEl proyecto A lo necesita"]
+        SP --> T21["torch 2.1.0 (CUDA 11.8)\nEl proyecto B lo necesita"]
+        SP --> CONFLICT["CONFLICTO: solo puede\nexistir una versión de torch"]
     end
 
-    subgraph with["With virtual environments"]
-        PA["Project A (.venv/)"] --> PA1["torch 2.4.0 (CUDA 12.4)"]
+    subgraph with["Con entornos virtuales"]
+        PA["Proyecto A (.venv/)"] --> PA1["torch 2.4.0 (CUDA 12.4)"]
         PA --> PA2["transformers 4.44"]
-        PB["Project B (.venv/)"] --> PB1["torch 2.1.0 (CUDA 11.8)"]
+        PB["Proyecto B (.venv/)"] --> PB1["torch 2.1.0 (CUDA 11.8)"]
         PB --> PB2["diffusers 0.28"]
     end
 ```
@@ -95,14 +95,14 @@ Más lento que `uv`, pero funciona en cualquier lugar donde esté instalado Pyth
 
 ### Opción 3: conda (cuando lo necesites)
 
-Conda gestiona dependencias que no son de Python, como toolkits de CUDA, cuDNN y librerías de C. Úsalo cuando:
+Conda gestiona dependencias que no son de Python, como toolkits de CUDA, cuDNN y bibliotecas de C. Úsalo cuando:
 
 - Necesitas una versión específica del toolkit de CUDA sin instalarla a nivel del sistema
 - Estás en un clúster compartido donde no puedes instalar paquetes del sistema
-- Las instrucciones de instalación de una librería dicen "usa conda"
+- Las instrucciones de instalación de una biblioteca dicen "usa conda"
 
 ```bash
-# Install miniconda (not the full Anaconda)
+# Instala Miniconda, no la distribución completa de Anaconda
 curl -LsSf https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -o miniconda.sh
 bash miniconda.sh -b
 
@@ -170,7 +170,7 @@ uv pip install -e ".[torch,llm]" # everything
 Un lockfile fija cada dependencia (incluidas las transitivas) a versiones exactas. Esto garantiza la reproducibilidad: quien instale a partir del lockfile obtendrá exactamente los mismos paquetes.
 
 ```bash
-# uv generates uv.lock automatically when using uv add
+# uv genera uv.lock automáticamente al usar uv add
 uv add numpy
 
 # pip-tools approach
@@ -185,17 +185,17 @@ Haz commit de tu lockfile en git. Cuando alguien clone el repositorio, instalar�
 ### 1. Instalar globalmente
 
 ```bash
-pip install torch  # BAD: installs to system Python
+pip install torch  # INCORRECTO: instala en el Python del sistema
 
 source .venv/bin/activate
-pip install torch  # GOOD: installs to virtual environment
+pip install torch  # CORRECTO: instala en el entorno virtual
 ```
 
 Comprueba a dónde van tus paquetes:
 
 ```bash
-which python       # should show .venv/bin/python, not /usr/bin/python
-which pip           # should show .venv/bin/pip
+which python       # debe mostrar .venv/bin/python, no /usr/bin/python
+which pip           # debe mostrar .venv/bin/pip
 ```
 
 ### 2. Mezclar pip y conda
@@ -238,8 +238,8 @@ Los entornos virtuales ocupan entre 200MB y 2GB. Son locales, no portables de un
 nvidia-smi                # shows driver CUDA version (e.g., 12.4)
 python -c "import torch; print(torch.version.cuda)"  # shows PyTorch CUDA version
 
-# These must be compatible.
-# PyTorch CUDA version must be <= driver CUDA version.
+# Estas versiones deben ser compatibles.
+# Versión de CUDA de PyTorch <= versión de CUDA admitida por el controlador.
 ```
 
 ## Úsalo

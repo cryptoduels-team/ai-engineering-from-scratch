@@ -1,25 +1,25 @@
-# Binary Inspector
+# Inspector de binarios
 
-A static inspector that reads ELF, PE/COFF, and Mach-O files you compiled and reports their layout, names, links, and function starts.
+Un inspector estático que lee archivos ELF, PE/COFF y Mach-O que tú compilaste e informa su diseño, nombres, enlaces y comienzos de funciones.
 
-You give it an ELF64 object, a COFF object, a PE32+ image, or a Mach-O 64 file. It reports the format, the architecture, and the sections and segments with permissions and entropy. It also reports symbols with demangled C++ names, imports, exports, relocations, Mach-O chained fixups, strings with their section, and function starts. With the unstripped build of the same source, it scores each function start method with precision and recall. It writes a JSON report, a standalone HTML report with a byte map, and a diff between two builds.
+Le entregas un objeto ELF64, un objeto COFF, una imagen PE32+ o un archivo Mach-O 64. Informa el formato, la arquitectura y las secciones y segmentos con permisos y entropía. También informa símbolos con nombres C++ desmangados, importaciones, exportaciones, reubicaciones, arreglos encadenados de Mach-O, cadenas con su sección y comienzos de funciones. Con la compilación sin tiras del mismo código fuente, puntúa cada método de comienzo de función con precisión y exhaustividad. Escribe un informe JSON, un informe HTML autónomo con un mapa de bytes y una diferencia entre dos compilaciones.
 
-Python 3.10 or later and the standard library only. The grader also uses Python. The fixtures are already built, so you need clang only to rebuild them.
+Python 3.10 o posterior y solo la biblioteca estándar. El calificador también usa Python. Los fixtures ya están compilados, así que solo necesitas clang para volver a compilarlos.
 
-## Scope and rules
+## Alcance y reglas
 
-Every input in this project is a program you compiled from source in the fixtures. Use the inspector on your own builds. It reads files and never runs them. It does not remove protections, unpack, or analyze third-party software. Lesson [32](../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md) states the authorization rule that applies to every target in this track.
+Cada entrada de este proyecto es un programa que compilaste desde el código fuente de los fixtures. Usa el inspector con tus propias compilaciones. Lee archivos y nunca los ejecuta. No quita protecciones, no desempaqueta ni analiza software de terceros. La lección [32](../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md) establece la regla de autorización que aplica a cada objetivo de esta track.
 
-## Build and run your version
+## Construye y ejecuta tu versión
 
-From the repository root, initialize once. A fresh starter fails stage 1 on purpose.
+Desde la raíz del repositorio, inicializa una sola vez. Un espacio de trabajo nuevo falla la etapa 1 a propósito.
 
 ```bash
 python3 scripts/project_test.py binary-inspector --init learning-artifacts/binary-inspector
 python3 scripts/project_test.py binary-inspector --stage 1 --path learning-artifacts/binary-inspector --strict
 ```
 
-The workspace has one stub module per stage, the CLI, the JSON Schema of the report, and the fixtures. Implement each stage, then run the cumulative grader and the CLI on any file:
+El espacio de trabajo tiene un módulo esbozado por etapa, la CLI, el JSON Schema del informe y los fixtures. Implementa cada etapa y después ejecuta el calificador acumulativo y la CLI sobre cualquier archivo:
 
 ```bash
 python3 scripts/project_test.py binary-inspector --all --path learning-artifacts/binary-inspector --strict
@@ -29,9 +29,9 @@ python3 cli.py diff fixtures/tally-arm64-O0 fixtures/tally-arm64-O2 --json diff.
 python3 cli.py inspect path/to/your-own-build.o
 ```
 
-The CLI and the fixtures are supplied scaffolding. Its imports resolve to your modules. The [API contract](API.md) lists every public function and its return shape.
+La CLI y los fixtures son andamiaje provisto. Sus importaciones resuelven contra tus módulos. El [contrato de API](API.md) enumera cada función pública y la forma de su retorno.
 
-## Inspect the reference separately
+## Inspecciona la referencia por separado
 
 ```bash
 python3 scripts/project_test.py binary-inspector --all --solution --strict
@@ -39,50 +39,50 @@ cd projects/binary-inspector/solution
 python3 cli.py inspect fixtures/tally-arm64-O2.stripped --truth fixtures/tally-arm64-O2 --json report.json --html report.html
 ```
 
-## Observe the result
+## Observa el resultado
 
-The demo command reads the stripped arm64 executable. Strip removed every defined symbol, so the `symbols` method finds 0 of 6 function starts. `LC_FUNCTION_STARTS` still lists all 6. Direct `bl` targets find 5, because nothing calls `main`. The prologue scan finds 1, because the five tally functions at `-O2` have no stack frame. The four imports from `libSystem` come from the chained fixups, with the address of each slot that dyld fills.
+El comando de demostración lee el ejecutable arm64 sin símbolos. La eliminación de símbolos quitó cada símbolo definido, así que el método `symbols` encuentra 0 de 6 comienzos de función. `LC_FUNCTION_STARTS` sigue enumerando los 6. Los destinos directos de `bl` encuentran 5, porque nada llama a `main`. El escaneo de prólogos encuentra 1, porque las cinco funciones tally con `-O2` no tienen marco de pila. Las cuatro importaciones de `libSystem` provienen de los arreglos encadenados, con la dirección de cada ranura que dyld completa.
 
 ## Fixtures
 
-The fixture folder holds two C files, one C++ file, the build script, and the outputs of Apple clang 17:
+La carpeta de fixtures contiene dos archivos C, un archivo C++, el script de compilación y las salidas de Apple clang 17:
 
-| Target | Files |
+| Objetivo | Archivos |
 |---|---|
-| x86-64 Linux ELF objects | `tally` at `-O0` and `-O2`, `main` at `-O2`, `names.cpp` at `-O2` |
-| x86-64 Windows MSVC COFF objects | `tally` at `-O0` and `-O2`, `main` at `-O2` |
-| arm64 macOS Mach-O | `tally-arm64-O2.o`, executables at `-O0` and `-O2`, a stripped copy of the `-O2` executable, a dylib and its stripped copy |
-| PE32+ image | a small image that a Python script writes field by field, because the toolchain on the authoring machine has no Windows linker |
+| Objetos ELF de Linux x86-64 | `tally` con `-O0` y `-O2`, `main` con `-O2`, `names.cpp` con `-O2` |
+| Objetos COFF de Windows MSVC x86-64 | `tally` con `-O0` y `-O2`, `main` con `-O2` |
+| Mach-O de arm64 macOS | `tally-arm64-O2.o`, ejecutables con `-O0` y `-O2`, una copia sin símbolos del ejecutable `-O2`, una dylib y su copia sin símbolos |
+| Imagen PE32+ | una imagen pequeña que un script de Python escribe campo por campo, porque la cadena de herramientas de la máquina de autoría no tiene enlazador de Windows |
 
-Rebuild with the build script in the fixture folder. The script writes a new list of SHA-256 sums. The committed list records the build that the tests describe. A rebuild of the `-O0` executable can differ in its debug map entries, which hold object file paths. The tests read the committed files.
+Vuelve a compilar con el script de compilación de la carpeta de fixtures. El script escribe una lista nueva de sumas SHA-256. La lista confirmada registra la compilación que describen las pruebas. Una recompilación del ejecutable `-O0` puede diferir en sus entradas de mapa de depuración, que contienen rutas de archivos objeto. Las pruebas leen los archivos confirmados.
 
-A second program, `meter`, is the held-out case. Its sources, build script, and binaries live outside the workspace, and only the tests read them.
+Un segundo programa, `meter`, es el caso reservado. Su código fuente, su script de compilación y sus binarios viven fuera del espacio de trabajo, y solo las pruebas los leen.
 
-## Limits
+## Límites
 
-- ELF64 and Mach-O 64 little-endian, COFF objects for x86-64 and arm64 machines, PE32+ images. ELF32, PE32, big-endian files, and universal Mach-O files fail with a message that names the reason.
-- Chained fixups with pointer formats 2 and 6. The arm64e formats fail with a message.
-- The demangler covers the documented Itanium subset and returns `None` for the rest, including MSVC names.
-- Prologue and call target scans cover x86-64 and arm64.
+- ELF64 y Mach-O 64 little-endian, objetos COFF para máquinas x86-64 y arm64, imágenes PE32+. ELF32, PE32, los archivos big-endian y los archivos Mach-O universales fallan con un mensaje que nombra la razón.
+- Arreglos encadenados con formatos de puntero 2 y 6. Los formatos arm64e fallan con un mensaje.
+- El desmangador cubre el subconjunto de Itanium documentado y devuelve `None` para el resto, incluidos los nombres de MSVC.
+- Los escaneos de prólogo y de destino de llamadas cubren x86-64 y arm64.
 
-## Stages
+## Etapas
 
-1. [Detect the format and parse the header](stages/01-headers/docs/en.md)
-2. [Sections, segments, permissions, and entropy](stages/02-layout/docs/en.md)
-3. [Symbols, string tables, and demangled names](stages/03-symbols/docs/en.md)
-4. [Imports, exports, relocations, and chained fixups](stages/04-linkage/docs/en.md)
-5. [Strings with sections and recovered function starts](stages/05-discovery/docs/en.md)
-6. [JSON report, HTML byte map, and build diff](stages/06-report/docs/en.md)
+1. [Detecta el formato y analiza la cabecera](stages/01-headers/docs/en.md)
+2. [Secciones, segmentos, permisos y entropía](stages/02-layout/docs/en.md)
+3. [Símbolos, tablas de cadenas y nombres desmangados](stages/03-symbols/docs/en.md)
+4. [Importaciones, exportaciones, reubicaciones y arreglos encadenados](stages/04-linkage/docs/en.md)
+5. [Cadenas con secciones y comienzos de función recuperados](stages/05-discovery/docs/en.md)
+6. [Informe JSON, mapa de bytes HTML y diferencia de compilaciones](stages/06-report/docs/en.md)
 
-## Lessons this project applies
+## Lecciones que aplica este proyecto
 
-- [32, Program Anatomy: an ELF reader from scratch](../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md)
-- [40, Linking, Loading, and Stripped Binaries](../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md)
-- [41, Recovering Data and Types](../../phases/13-tools-and-protocols/41-recovering-data-and-types/docs/en.md)
+- [32, Anatomía de un programa: un lector de ELF desde cero](../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md)
+- [40, Enlazado, carga y binarios sin símbolos](../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/docs/en.md)
+- [41, Recuperación de datos y tipos](../../phases/13-tools-and-protocols/41-recovering-data-and-types/docs/en.md)
 
-## Primary references
+## Referencias principales
 
 - [System V gABI](https://www.sco.com/developers/gabi/latest/contents.html)
-- [Microsoft PE Format](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)
-- [Apple mach-o/loader.h](https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/mach-o/loader.h) and [mach-o/fixup-chains.h](https://github.com/apple-oss-distributions/dyld/blob/main/include/mach-o/fixup-chains.h)
-- [Itanium C++ ABI, mangling](https://itanium-cxx-abi.github.io/cxx-abi/abi.html#mangling)
+- [Formato PE de Microsoft](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)
+- [Apple mach-o/loader.h](https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/mach-o/loader.h) y [mach-o/fixup-chains.h](https://github.com/apple-oss-distributions/dyld/blob/main/include/mach-o/fixup-chains.h)
+- [Mangling de la ABI C++ de Itanium](https://itanium-cxx-abi.github.io/cxx-abi/abi.html#mangling)

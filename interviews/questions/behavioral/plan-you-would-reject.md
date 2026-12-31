@@ -16,7 +16,7 @@ related: [behavioral/leave-work-resumable, behavioral/split-that-only-looks-para
 updated: 2026-11-03
 ---
 
-Un compañero, o un coding agent, te entrega este plan para un cambio a una API pública: actualizar el endpoint, agregar tests, actualizar la documentación. Quieren aprobación para empezar. ¿Qué pides antes de decir que sí, y qué te haría rechazar el plan de inmediato?
+Un compañero, o un coding agent, te entrega este plan para un cambio a una API pública: actualizar el punto de acceso, agregar tests, actualizar la documentación. Quieren aprobación para empezar. ¿Qué pides antes de decir que sí, y qué te haría rechazar el plan de inmediato?
 
 ## Respuesta corta
 
@@ -44,7 +44,7 @@ Cuando varias superficies dependen de un comportamiento, el contrato va primero.
 
 ### La evidencia debe poder cambiar el plan
 
-Un helper existente elimina una abstracción planificada. Un test de compatibilidad fuerza un paso de migración. Una restricción de despliegue mueve un cambio de schema a otra tarea. Si un fragmento de evidencia no puede cambiar el plan, es decoración, no evidencia.
+Un helper existente elimina una abstracción planificada. Un test de compatibilidad fuerza un paso de migración. Una restricción de despliegue mueve un cambio de esquema a otra tarea. Si un fragmento de evidencia no puede cambiar el plan, es decoración, no evidencia.
 
 ### La lista de rechazo
 
@@ -52,10 +52,10 @@ Los primeros cinco chequeos son mecánicos: identificadores duplicados, ítems s
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** Un ítem lista dos comandos de prueba. ¿Qué haces? Expected: lo divide en dos ítems, porque un ítem necesita una prueba de finalización clara.
-- **Nivel 2:** Dos ítems dependen el uno del otro. ¿Qué suele esconder eso? Expected: un desacuerdo de producto o diseño sin resolver; el ciclo es el síntoma, la decisión faltante es la causa.
-- **Nivel 3:** El plan vive en un hilo de chat como casillas marcadas. ¿Por qué es un problema? Expected: una sesión puede terminar en cualquier momento, y otra persona no puede ver qué prueba corrió ni qué ítem está desbloqueado ahora; el plan pertenece junto al trabajo.
-- **Nivel 3:** Un ítem de migración necesita aprobación humana. ¿Cómo lo expresas en el grafo? Expected: como un ítem explícito con la aprobación como su prueba, que cada ítem dependiente espera.
+- **Nivel 2:** Un ítem lista dos comandos de prueba. ¿Qué haces? Esperado: lo divide en dos ítems, porque un ítem necesita una prueba de finalización clara.
+- **Nivel 2:** Dos ítems dependen el uno del otro. ¿Qué suele esconder eso? Esperado: un desacuerdo de producto o diseño sin resolver; el ciclo es el síntoma, la decisión faltante es la causa.
+- **Nivel 3:** El plan vive en un hilo de chat como casillas marcadas. ¿Por qué es un problema? Esperado: una sesión puede terminar en cualquier momento, y otra persona no puede ver qué prueba corrió ni qué ítem está desbloqueado ahora; el plan pertenece junto al trabajo.
+- **Nivel 3:** Un ítem de migración necesita aprobación humana. ¿Cómo lo expresas en el grafo? Esperado: como un ítem explícito con la aprobación como su prueba, que cada ítem dependiente espera.
 
 ## Respuestas equivocadas
 

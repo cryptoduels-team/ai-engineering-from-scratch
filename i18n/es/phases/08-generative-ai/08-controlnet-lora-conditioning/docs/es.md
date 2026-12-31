@@ -1,6 +1,6 @@
 # ControlNet, LoRA y condicionamiento
 
-> El texto, por sí solo, es una señal de control torpe. ControlNet te permite clonar un modelo de difusión preentrenado y dirigirlo con un mapa de profundidad, un esqueleto de pose, un scribble o una imagen de bordes. LoRA te permite hacer fine-tuning de un modelo de 2B parámetros entrenando 10 millones de parámetros. Juntos convirtieron Stable Diffusion de un juguete en el pipeline de imágenes de 2026 que se despliega en todas las agencias.
+> El texto, por sí solo, es una señal de control torpe. ControlNet te permite clonar un modelo de difusión preentrenado y dirigirlo con un mapa de profundidad, un esqueleto de pose, un scribble o una imagen de bordes. LoRA te permite hacer un ajuste fino de un modelo de 2B parámetros entrenando 10 millones de parámetros. Juntos convirtieron Stable Diffusion de un juguete en el pipeline de imágenes de 2026 que se despliega en todas las agencias.
 
 **Type:** Build
 **Languages:** Python, TypeScript
@@ -19,7 +19,7 @@ ControlNet + LoRA + texto = el kit de herramientas del profesional de 2026. La m
 
 ## El concepto
 
-![ControlNet clones the encoder; LoRA adds low-rank deltas](../assets/controlnet-lora.svg)
+![ControlNet copia el codificador y LoRA añade actualizaciones de bajo rango](../assets/controlnet-lora.svg)
 
 ### ControlNet (Zhang et al., 2023)
 
@@ -82,7 +82,7 @@ v4-controlnet-zero
 
 ```python
 def lora(W, A, B, x, alpha=1.0):
-    # W is frozen; A, B are the trainable low-rank factors.
+    # W permanece fija; A y B son los factores de bajo rango que se entrenan.
     return [W[i][j] * x[j] for i, j in ...] + alpha * (B @ (A @ x))
 ```
 
@@ -90,7 +90,7 @@ def lora(W, A, B, x, alpha=1.0):
 
 ```python
 side_out = control_net(x, condition)
-gated = gate * side_out  # gate initialized to 0
+gated = gate * side_out  # compuerta inicializada en 0
 h = base(x) + gated
 ```
 

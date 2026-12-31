@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Por qué una tasa de aprendizaje constante suele ser subóptima para entrenar redes neuronales?",
+      "options": [
+        "Usa demasiada memoria",
+        "Es demasiado alta al final del entrenamiento (provoca oscilaciones) o demasiado baja al principio (desperdicia cómputo)",
+        "Las tasas de aprendizaje constantes provocan sobreajuste",
+        "Solo funcionan con SGD"
+      ],
+      "correct": 1,
+      "explanation": "El tamaño de paso óptimo cambia durante el entrenamiento. Al principio, los pasos grandes avanzan rápidamente. Hacia el final del entrenamiento, se necesitan pasos pequeños para asentarse en un mínimo. Una tasa constante no puede satisfacer ambas necesidades.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es el propósito del calentamiento de la tasa de aprendizaje?",
+      "options": [
+        "Para permitir que las estadísticas del optimizador adaptativo (momentum, varianza) se estabilicen antes de dar pasos grandes",
+        "Para evitar el sobreajuste",
+        "Para aumentar gradualmente el tamaño de batch",
+        "Para inicializar los pesos correctamente"
+      ],
+      "correct": 0,
+      "explanation": "Las estimaciones de momento de Adam se inicializan en cero. Las primeras actualizaciones de gradiente se basan en estadísticas poco confiables. El calentamiento comienza con una LR muy pequeña y la va aumentando, lo que le da tiempo a Adam para acumular estimaciones significativas.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué plan de tasa de aprendizaje usan Llama 3, GPT-3 y la mayoría de los LLM actuales?",
+      "options": [
+        "Tasa de aprendizaje constante",
+        "Decaimiento por pasos cada 30 épocas",
+        "Decaimiento exponencial",
+        "Calentamiento lineal seguido de decaimiento coseno"
+      ],
+      "correct": 3,
+      "explanation": "El calentamiento lineal + el decaimiento coseno es el estándar para el entrenamiento de transformers. Llama 3 usó 2000 pasos de calentamiento con decaimiento coseno de 3e-4 a 3e-5. Este plan no requiere ajustar hitos.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué hace diferente a la política 1cycle de otros planes?",
+      "options": [
+        "No requiere ajuste de hiperparámetros",
+        "Solo funciona con SGD",
+        "Usa una tasa de aprendizaje constante",
+        "AUMENTA la tasa de aprendizaje en la primera mitad del entrenamiento y luego la baja de nuevo -- la fase de LR alta actúa como regularización"
+      ],
+      "correct": 3,
+      "explanation": "El 1cycle de Leslie Smith lleva la LR de baja a alta (primera mitad) y luego de alta a muy baja (segunda mitad). La fase de LR alta ayuda al modelo a explorar más del paisaje de pérdidas antes de asentarse en la mejor cuenca.",
+      "stage": "post"
+    },
+    {
+      "question": "Si la pérdida de entrenamiento se dispara y diverge repentinamente, ¿cuál es el problema más probable con la tasa de aprendizaje?",
+      "options": [
+        "La tasa de aprendizaje es demasiado baja",
+        "La tasa de aprendizaje es demasiado alta, lo que hace que el optimizador sobrepase el mínimo",
+        "El periodo de calentamiento es demasiado largo",
+        "La programación decae demasiado lentamente"
+      ],
+      "correct": 1,
+      "explanation": "Una tasa de aprendizaje demasiado alta hace que el optimizador dé pasos mayores que la cuenca de la pérdida, sobrepasando el mínimo y provocando que la pérdida aumente. Esto se manifiesta como una divergencia repentina.",
+      "stage": "post"
+    }
+  ]
+}

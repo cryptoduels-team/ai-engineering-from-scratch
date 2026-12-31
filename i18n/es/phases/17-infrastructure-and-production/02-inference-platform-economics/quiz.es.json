@@ -1,0 +1,78 @@
+{
+  "lesson": "02-inference-platform-economics",
+  "title": "Economía de plataformas de inferencia — Fireworks, Together, Baseten, Modal, Replicate, Anyscale",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué tres segmentos de mercado usa la lección para organizar los proveedores de inferencia de 2026?",
+      "options": [
+        "Inquilino único, multiinquilino, on-prem",
+        "Gratis, de pago, empresarial",
+        "Código abierto, comercial, híbrido",
+        "Silicio personalizado, plataformas de GPU, marketplaces API-first"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Alrededor de qué uso sostenido de GPU empieza a ganar la facturación por minuto (Baseten, Modal) a la facturación por token (Fireworks, Together)?",
+      "options": [
+        "5%",
+        "90%",
+        "60%",
+        "30%"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué plataforma se describe como serverless nativo de Python con facturación por segundo y arranques en frío de 2-4 s después de pre-warming?",
+      "options": [
+        "Anyscale",
+        "Baseten",
+        "Fireworks",
+        "Modal"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el diferenciador notable de precios de LoRA de Fireworks?",
+      "options": [
+        "Las solicitudes LoRA requieren un contrato dedicado de GPU separado",
+        "Las solicitudes servidas con LoRA se cobran a la tarifa por token del modelo base",
+        "Las solicitudes servidas con LoRA cuestan más que el modelo base",
+        "LoRA no se soporta en absoluto"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué plataforma es adecuada para un cliente regulado del sector salud que necesita SOC 2 Tipo II, una postura lista para HIPAA y GPUs dedicadas?",
+      "options": [
+        "Together",
+        "Anyscale",
+        "Baseten",
+        "Replicate"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la lección sostiene que las afirmaciones sobre motores propios son en su mayoría marketing competitivo en la capa de plataforma?",
+      "options": [
+        "Los motores personalizados nunca superan a vLLM",
+        "El precio por token es el único diferenciador real",
+        "vLLM y SGLang representan aproximadamente el 80% de la inferencia de código abierto en producción, por lo que la diferenciación entre plataformas viene más de la experiencia de desarrollo (DX), la atribución y los SLA que del motor",
+        "Todos los motores personalizados son forks de TensorRT-LLM"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

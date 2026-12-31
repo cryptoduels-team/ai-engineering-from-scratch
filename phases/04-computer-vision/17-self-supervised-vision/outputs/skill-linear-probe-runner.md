@@ -1,40 +1,40 @@
 ---
 name: skill-linear-probe-runner
-description: Write the complete linear-probe evaluation for any frozen encoder and labelled dataset
+description: Escribe la evaluación completa de linear-probe para cualquier codificador congelado y conjunto de datos etiquetado
 version: 1.0.0
 phase: 4
 lesson: 17
 tags: [self-supervised, evaluation, linear-probe, pytorch]
 ---
 
-# Linear Probe Runner
+# Ejecutor de linear-probe
 
-Evaluate a frozen encoder's features by training a single linear classifier on top. The standard evaluation for every self-supervised paper.
+Evalúa las características de un codificador congelado entrenando un único clasificador lineal encima. La evaluación estándar de todo paper autosupervisado.
 
-## When to use
+## Cuándo usarlo
 
-- Comparing self-supervised checkpoints.
-- Tracking feature quality over pretraining epochs.
-- Deciding whether a pretrained encoder is good enough for a downstream task without fine-tuning.
+- Comparar checkpoints autosupervisados.
+- Seguir la calidad de las características a lo largo de las épocas de preentrenamiento.
+- Decidir si un codificador preentrenado basta para una tarea posterior sin ajuste fino.
 
-## Inputs
+## Entradas
 
-- `encoder`: frozen `nn.Module` returning a fixed-dim feature per image.
-- `feature_dim`: dimensionality of the encoder output.
-- `train_dataset`: labelled dataset (image, class_id).
-- `val_dataset`: held-out set.
-- `num_classes`: task classes.
-- `epochs`: typically 100 for ImageNet-scale, 50 for smaller datasets.
+- `encoder`: `nn.Module` congelado que devuelve una característica de dimensión fija por imagen.
+- `feature_dim`: dimensión de la salida del codificador.
+- `train_dataset`: conjunto etiquetado (imagen, class_id).
+- `val_dataset`: conjunto reservado.
+- `num_classes`: clases de la tarea.
+- `epochs`: normalmente 100 para escala ImageNet, 50 para conjuntos más pequeños.
 
-## Steps
+## Pasos
 
-1. Set encoder to eval mode and `requires_grad=False` on every parameter.
-2. Feature-extract both train and val sets once. Store as numpy arrays or a memory-mapped file.
-3. Train a `nn.Linear(feature_dim, num_classes)` on the cached features with SGD + cosine schedule.
-4. Standard hyperparameters: `lr=0.1`, `momentum=0.9`, `weight_decay=0`, `batch_size=1024`. Linear probe is surprisingly sensitive to `lr` — sweep if accuracy is poor.
-5. Report top-1 accuracy on val at the end of training.
+1. Pon el codificador en modo eval y `requires_grad=False` en todos sus parámetros.
+2. Extrae características una sola vez de los conjuntos de entrenamiento y de validación. Guárdalas como arrays de numpy o un archivo mapeado en memoria.
+3. Entrena un `nn.Linear(feature_dim, num_classes)` sobre las características cacheadas con SGD + planificador coseno.
+4. Hiperparámetros estándar: `lr=0.1`, `momentum=0.9`, `weight_decay=0`, `batch_size=1024`. El linear-probe es sorprendentemente sensible a `lr`: barre valores si la exactitud es pobre.
+5. Informa de la exactitud top-1 en validación al final del entrenamiento.
 
-## Output template
+## Plantilla de salida
 
 ```python
 import torch
@@ -86,7 +86,7 @@ def linear_probe(encoder, feature_dim, train_loader, val_loader,
     return best_val
 ```
 
-## Report
+## Informe
 
 ```
 [linear probe]
@@ -96,9 +96,9 @@ def linear_probe(encoder, feature_dim, train_loader, val_loader,
   best_val_top1: <float>
 ```
 
-## Rules
+## Reglas
 
-- Never update encoder weights during linear probe; that would be a fine-tune, not a probe.
-- Precompute features once; retraining the encoder on every epoch wastes 100x compute.
-- Use SGD with cosine schedule and no weight decay; Adam sometimes underperforms here.
-- Sweep learning rates at least once per encoder family; the optimum varies across SSL methods.
+- Nunca actualices los pesos del codificador durante el linear-probe; eso sería un ajuste fino, no un probe.
+- Precalcula las características una vez; reentrenar el codificador en cada época desperdicia 100x cómputo.
+- Usa SGD con planificador coseno y sin decaimiento de pesos; Adam a veces rinde peor aquí.
+- Barre las tasas de aprendizaje al menos una vez por familia de codificadores; el óptimo varía entre métodos de SSL.

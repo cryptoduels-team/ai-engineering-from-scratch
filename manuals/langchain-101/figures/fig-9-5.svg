@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-labelledby="fig-9-5-title fig-9-5-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-9-5-title">Cinco fallas, los intentos en los spans, y qué le dijo cada modelo al cliente</title>
-  <desc id="fig-9-5-desc">Para cada falla inyectada, los spans de tool y model de la primera run de la suite en el Mac, y la respuesta de Qwen3 4B, Qwen3 14B, Claude Haiku 5.5. search_faq falla una vez: Qwen3 4B no tool call, said no data bad, Qwen3 14B answered after the retry ok, Claude Haiku 5.5 answered after the retry ok. read_order se cuelga cada intento: Qwen3 4B said order not found bad, Qwen3 14B said it cannot look it up now ok, Claude Haiku 5.5 said lookup timed out ok. create_ticket falla una vez: Qwen3 4B said it could not open one ok, Qwen3 14B said it could not open one ok, Claude Haiku 5.5 said it could not open one ok. primary model lanza: Qwen3 4B answered from backup ok, Qwen3 14B answered from backup ok, Claude Haiku 5.5 answered from backup ok. el modelo pide search_faq para siempre: Qwen3 4B answered after 8 calls ok, Qwen3 14B answered after 8 calls ok, Claude Haiku 5.5 answered after 8 calls ok.</desc>
+  <desc id="fig-9-5-desc">Para cada falla inyectada, los spans de tool y model de la primera ejecución de la suite en el Mac, y la respuesta de Qwen3 4B, Qwen3 14B, Claude Haiku 5.5. search_faq falla una vez: Qwen3 4B no tool call, said no data bad, Qwen3 14B answered after the retry ok, Claude Haiku 5.5 answered after the retry ok. read_order se cuelga cada intento: Qwen3 4B said order not found bad, Qwen3 14B said it cannot look it up now ok, Claude Haiku 5.5 said lookup timed out ok. create_ticket falla una vez: Qwen3 4B said it could not open one ok, Qwen3 14B said it could not open one ok, Claude Haiku 5.5 said it could not open one ok. primary model lanza: Qwen3 4B answered from backup ok, Qwen3 14B answered from backup ok, Claude Haiku 5.5 answered from backup ok. el modelo pide search_faq para siempre: Qwen3 4B answered after 8 calls ok, Qwen3 14B answered after 8 calls ok, Claude Haiku 5.5 answered after 8 calls ok.</desc>
   <text x="16" y="24" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">FALLA</text>
-  <text x="176" y="24" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">SPANS DE LA RUN</text>
+  <text x="176" y="24" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">SPANS DE LA EJECUCIÓN</text>
   <text x="344" y="24" font-size="11" font-weight="700">Qwen3 4B</text>
   <text x="444" y="24" font-size="11" font-weight="700">Qwen3 14B</text>
   <text x="544" y="24" font-size="11" font-weight="700">Haiku 5.5</text>
@@ -11,7 +11,7 @@
   <rect x="250" y="36" width="10" height="10" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="264" y="45" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">error</text>
   <rect x="176" y="52" width="10" height="10" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
-  <text x="190" y="61" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">model call ok</text>
+  <text x="190" y="61" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">llamada al modelo ok</text>
   <line x1="16" y1="74" x2="630" y2="74" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.4"/>
   <text x="16" y="92" font-size="11.5" font-weight="700">search_faq falla</text>
   <text x="16" y="107" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una vez</text>
@@ -64,7 +64,7 @@
   <rect x="190" y="256" width="10" height="12" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
   <rect x="204" y="256" width="10" height="12" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <rect x="218" y="256" width="10" height="12" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
-  <text x="176" y="284" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">model.call: principal, backup</text>
+  <text x="176" y="284" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">model.call: los dos modelos</text>
   <rect x="340" y="254" width="92" height="38" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
   <text x="346" y="269" font-size="11" class="m-serif">answered</text>
   <text x="346" y="284" font-size="11" class="m-serif">from backup</text>

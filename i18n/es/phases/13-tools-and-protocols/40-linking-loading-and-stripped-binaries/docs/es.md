@@ -87,7 +87,7 @@ La sección 5.2 de la psABI da las dos formas en la Figura 5.2. Aquí están los
      1f6: ff 25 d4 0e 00 00    jmpq   *0xed4(%rip)     # 0x10d0 = GOT+16
      1fc: 0f 1f 40 00          nopl   (%rax)
 
-     200: ff 25 d2 0e 00 00    jmpq   *0xed2(%rip)     # 0x10d8 = GOT+24, the slot for puts
+     200: ff 25 d2 0e 00 00    jmpq   *0xed2(%rip)     # 0x10d8 = GOT+24, la entrada de puts
      206: 68 00 00 00 00       pushq  $0x0             # index 0 into DT_JMPREL
      20b: e9 e0 ff ff ff       jmp    0x1f0            # PLT0
 ```
@@ -146,8 +146,8 @@ En el RVA `0x2000` hay un arreglo de descriptores de import de 20 bytes terminad
 La especificación dice que la IAT es "idéntica al contenido de la import lookup table hasta que la imagen se enlaza". Nuestra IAT en `0x2040` contiene los mismos dos RVAs, y el test comprueba que los 24 bytes en `0x2028` son iguales a los 24 bytes en `0x2040`. "Durante el enlazado, las entradas de la import address table se sobrescriben con las direcciones de 32 bits (para PE32) o 64 bits (para PE32+) de los símbolos que se están importando". El cargador de Windows lo hace antes de que se ejecute el entry point. No hay lazy binding ni stub. El código alcanza el slot directamente:
 
 ```text
-    100b: ff 15 2f 10 00 00    call qword ptr [rip + 0x102f]   # 0x1011 + 0x102f = 0x2040, the IAT slot of puts
-    1013: ff 15 2f 10 00 00    call qword ptr [rip + 0x102f]   # 0x1019 + 0x102f = 0x2048, the IAT slot of exit
+    100b: ff 15 2f 10 00 00    call qword ptr [rip + 0x102f]   # 0x1011 + 0x102f = 0x2040, la entrada de puts en la IAT
+    1013: ff 15 2f 10 00 00    call qword ptr [rip + 0x102f]   # 0x1019 + 0x102f = 0x2048, la entrada de exit en la IAT
 ```
 
 `FF /2` es la llamada cercana indirecta. Las dos instrucciones tienen los mismos bytes porque cada una está ocho bytes después de la otra y lee un slot ocho bytes después del otro. `iat_calls()` escanea la sección de código buscando `ff 15`, suma seis y el desplazamiento, y nombra el slot desde el directorio de imports.

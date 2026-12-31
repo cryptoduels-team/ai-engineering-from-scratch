@@ -1,10 +1,10 @@
-# La Messages API es una máquina de estados
+# La API Messages funciona como una máquina de estados
 
 > La API no recuerda tu conversación. Tu aplicación sí, y un content block mal colocado puede romper todo el bucle.
 
 **Tipo:** Build
 **Idiomas:** Python
-**Prerrequisitos:** [Gasta capacidad donde el fallo es costoso](../../02-model-selection-and-token-economics/), [Convierte una petición en un contrato testeable](../../03-prompting-and-task-decomposition/), [Pon cada hecho en el tipo correcto de contexto](../../04-context-knowledge-memory-and-caching/)
+**Prerrequisitos:** [Reserva los modelos más capaces para las tareas donde un error cuesta más](../../02-model-selection-and-token-economics/), [Convierte una petición en un contrato comprobable](../../03-prompting-and-task-decomposition/), [Decide dónde incluir cada dato en el contexto](../../04-context-knowledge-memory-and-caching/)
 **Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
@@ -14,7 +14,7 @@
 - Construir content blocks de imagen y documento con fronteras de asset explícitas
 - Preservar bloques de respuesta tipados y ramificar por `stop_reason`
 - Imponer higiene de sesión, reintento, timeout, retención y presupuesto de contexto
-- Testear un ciclo de vida completo sin depender de una API key en vivo
+- Probar un ciclo de vida completo sin depender de una API key en vivo
 
 ## El fallo que enseña el protocolo
 
@@ -27,7 +27,7 @@ Un ingeniero envía esta secuencia:
 
 La segunda petición falla, o Claude responde como si nunca hubiera pedido la herramienta.
 
-No pasó nada misterioso. La Messages API es stateless. El cliente no reenvió el mensaje del asistente que contiene el bloque `tool_use` original. Un `tool_result` no es un hecho independiente. Responde una petición de herramienta específica por ID, dentro de una secuencia de conversación propiedad de tu código.
+No pasó nada misterioso. La Messages API no guarda estado. El cliente no reenvió el mensaje del asistente que contiene el bloque `tool_use` original. Un `tool_result` no es un hecho independiente. Responde una petición de herramienta específica por ID, dentro de una secuencia de conversación propiedad de tu código.
 
 Los frameworks hacen fácil perder esto porque mantienen el array por ti. La certificación espera que razones por debajo de esa capa de conveniencia. Construye la máquina de estados cruda una vez. Cada SDK, framework de agente y runtime gestionado se vuelve más fácil de debuggear después.
 
@@ -49,24 +49,31 @@ Una petición suministra el modelo, las instrucciones de sistema, los mensajes, 
 }
 ```
 
-Los identificadores exactos del modelo y los campos de petición opcionales cambian. Trátalos como configuración, fija versiones deliberadas donde la plataforma lo permita y verifícalos en el [Models overview](https://platform.claude.com/docs/en/about-claude/models/overview) actual. El contrato duradero es que tu cliente envía contexto y recibe una respuesta tipada.
+Los identificadores exactos del modelo y los campos de petición opcionales cambian. Trátalos como configuración, fija versiones deliberadas donde la plataforma lo permita y verifícalos en el [Descripción general de modelos](https://platform.claude.com/docs/en/about-claude/models/overview) actual. El contrato duradero es que tu cliente envía contexto y recibe una respuesta tipada.
 
 ```mermaid
 stateDiagram-v2
+    state "Preparar solicitud" as BuildRequest
+    state "Llamar a la API Messages" as CallMessagesAPI
+    state "Guardar bloques del asistente" as PersistAssistantBlocks
+    state "Finalizar" as Finish
+    state "Ejecutar herramientas" as ExecuteTools
+    state "Recuperarse o notificar el fallo" as RecoverOrFail
+    state "Guardar resultados de herramientas" as PersistToolResults
     [*] --> BuildRequest
     BuildRequest --> CallMessagesAPI
     CallMessagesAPI --> PersistAssistantBlocks
     PersistAssistantBlocks --> Finish: end_turn
     PersistAssistantBlocks --> ExecuteTools: tool_use
-    PersistAssistantBlocks --> RecoverOrFail: max_tokens or refusal or other stop
+    PersistAssistantBlocks --> RecoverOrFail: max_tokens, refusal u otro motivo de parada
     ExecuteTools --> PersistToolResults
     PersistToolResults --> BuildRequest
-    RecoverOrFail --> BuildRequest: bounded retry is safe
-    RecoverOrFail --> [*]: fail or escalate
+    RecoverOrFail --> BuildRequest: es seguro reintentar dentro del límite
+    RecoverOrFail --> [*]: notificar el fallo o derivar
     Finish --> [*]
 ```
 
-Este diagrama es más útil que memorizar un método de SDK. Cada flecha es una responsabilidad de la aplicación. Puedes loguearla, testearla, reintentarla o negarla.
+Este diagrama es más útil que memorizar un método de SDK. Cada flecha es una responsabilidad de la aplicación. Puedes registrarla en el log, probarla, reintentarla o negarla.
 
 ## Elige dos patrones de acceso independientes
 
@@ -148,7 +155,7 @@ El texto puede decir "I will check that now" mientras la respuesta realmente se 
 | `refusal` | El modelo rechazó la petición | Preserva la negativa y usa un fallback o escalación aprobados |
 | `model_context_window_exceeded` | La generación llenó la ventana de contexto del modelo | Trata la respuesta como truncada y rediseña el presupuesto de contexto |
 
-Nota de producto, verificada 2026-08-08: las stop reasons soportadas y los requisitos de continuación pueden cambiar. La fuente de verdad actual es [Handling stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons). El código debería fallar cerrado ante un valor desconocido y capturar suficientes metadatos para diagnosticarlo.
+Nota de producto, verificada 2026-08-08: las stop reasons soportadas y los requisitos de continuación pueden cambiar. La fuente de verdad actual es [Manejo de stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons). El código debería fallar cerrado ante un valor desconocido y capturar suficientes metadatos para diagnosticarlo.
 
 Nunca escribas `while stop_reason != "end_turn"`. Eso convierte cada estado desconocido en otra petición y crea bucles descontrolados. Escribe una rama exhaustiva con un máximo de turnos, un deadline de reloj de pared y presupuestos por herramienta.
 
@@ -204,7 +211,7 @@ Texto, imágenes y documentos pertenecen a un array de contenido ordenado. Decla
 }
 ```
 
-Las imágenes pueden usar fuentes `base64`, `url` o `file` de la Files API. Los PDFs pueden usar fuentes URL, base64 o Files API dentro de bloques `document`. El orden de los bloques es parte del prompt: pon la instrucción y el contexto de confianza cerca del asset que gobiernan. Verifica las restricciones actuales de medios y modelos en [Vision](https://platform.claude.com/docs/en/build-with-claude/vision) y [PDF support](https://platform.claude.com/docs/en/build-with-claude/pdf-support).
+Las imágenes pueden usar fuentes `base64`, `url` o `file` de la Files API. Los PDFs pueden usar fuentes URL, base64 o Files API dentro de bloques `document`. El orden de los bloques es parte del prompt: pon la instrucción y el contexto de confianza cerca del asset que gobiernan. Verifica las restricciones actuales de medios y modelos en [Visión](https://platform.claude.com/docs/en/build-with-claude/vision) y [PDF support](https://platform.claude.com/docs/en/build-with-claude/pdf-support).
 
 La Files API cambia la reutilización y la retención, no el significado del content block. Sube una vez, recibe un `file_id` opaco y referéncialo en peticiones Messages posteriores en vez de reenviar bytes. Es útil para un PDF de política o una imagen reutilizada en muchas peticiones.
 
@@ -212,11 +219,11 @@ Nota de producto, verificada 2026-08-09: la [Files API](https://platform.claude.
 
 | Fuente | Datos que cruzan la frontera | Responsabilidad de reutilización y retención |
 |---|---|---|
-| Base64 inline | Los bytes codificados viajan en cada petición | No loguees el payload; mantén explícitos la retención y los límites de tamaño de petición |
+| Base64 inline | Los bytes codificados viajan en cada petición | No registres la carga en el log; mantén explícitos la retención y los límites de tamaño de petición |
 | URL | El proveedor recupera un asset de un origen remoto | Autoriza el origen, evita URLs con secretos y cuenta con los logs y la disponibilidad del origen |
-| `file_id` de Files API | Un identificador referencia bytes almacenados en el workspace de la API | Allowlist de IDs propiedad de la aplicación, registra dueño y propósito, impone aislamiento de workspace y elimina cuando termina la retención |
+| `file_id` de Files API | Un identificador referencia bytes almacenados en el workspace de la API | Lista de permitidos de IDs propiedad de la aplicación, registra dueño y propósito, impone aislamiento de workspace y elimina cuando termina la retención |
 
-Un `file_id` no es prueba de que el tenant actual pueda usar el archivo. Víncularo a un registro de aplicación que contenga tenant, workspace, tipo de medio, sensibilidad, hash de contenido, hora de subida y deadline de eliminación. Nunca aceptes un ID arbitrario suministrado por el modelo o el usuario y lo reenvíes directamente. Mantén los bytes crudos de imagen, el texto de PDF, las URLs firmadas y los file IDs opacos fuera de los traces ordinarios; loguea un hash de contenido y la decisión de política en su lugar.
+Un `file_id` no es prueba de que el tenant actual pueda usar el archivo. Vincúlalo a un registro de aplicación que contenga tenant, workspace, tipo de medio, sensibilidad, hash de contenido, hora de subida y deadline de eliminación. Nunca aceptes un ID arbitrario suministrado por el modelo o el usuario y lo reenvíes directamente. Mantén los bytes crudos de imagen, el texto de PDF, las URLs firmadas y los file IDs opacos fuera de las trazas ordinarias; registra un hash de contenido y la decisión de política en su lugar.
 
 ## El streaming cambia la entrega, no el significado
 
@@ -240,17 +247,17 @@ Exhibe texto provisional si la experiencia se beneficia, pero no lances trabajo 
 
 Una conexión caída crea ambigüedad. Rastrea si llegó un evento terminal completo. Si no, marca el intento como incompleto. Reintenta peticiones de solo lectura cuando sea seguro. Para operaciones que mutan, comprueba un registro de idempotencia antes de hacer nada de nuevo.
 
-Consulta [Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming) para los tipos de evento y los helpers de SDK actuales.
+Consulta [Streaming de Messages](https://platform.claude.com/docs/en/build-with-claude/streaming) para los tipos de evento y los helpers de SDK actuales.
 
 ## Batch, caché y thinking resuelven problemas distintos
 
 Estas funcionalidades a menudo se mezclan porque cada una cambia el coste o la latencia. Sus propósitos difieren.
 
-**Message Batches** procesan muchas peticiones independientes de forma asíncrona. Intercambian latencia de respuesta inmediata por throughput y economía de batch favorable. Úsalos para clasificación, extracción, evaluación o migración offline. No los uses para un bucle de herramientas interactivo que necesita la siguiente respuesta ahora. Rastrea cada petición por tu ID custom y maneja el fallo parcial del batch. Consulta [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing).
+**Message Batches** procesan muchas peticiones independientes de forma asíncrona. Intercambian latencia de respuesta inmediata por throughput y economía de batch favorable. Úsalos para clasificación, extracción, evaluación o migración offline. No los uses para un bucle de herramientas interactivo que necesita la siguiente respuesta ahora. Rastrea cada petición por tu ID custom y maneja el fallo parcial del batch. Consulta [Procesamiento por lotes](https://platform.claude.com/docs/en/build-with-claude/batch-processing).
 
-**Cache de prompts** reutiliza un prefix de prompt estable. Coloca instrucciones de sistema duraderas, definiciones de herramientas y material de referencia compartido antes del contenido volátil del usuario. Cambiar un byte dentro del prefix cacheado puede invalidar la reutilización aguas abajo. Los hits de caché mejoran el time to first token y la economía de entrada, pero no expanden la ventana de contexto ni hacen correctos los hechos obsoletos. Consulta [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
+**Caché de prompts** reutiliza un prefijo de prompt estable. Coloca instrucciones de sistema duraderas, definiciones de herramientas y material de referencia compartido antes del contenido volátil del usuario. Cambiar un byte dentro del prefijo cacheado puede invalidar la reutilización aguas abajo. Los aciertos de caché mejoran el tiempo hasta el primer token y la economía de entrada, pero no expanden la ventana de contexto ni hacen correctos los hechos obsoletos. Consulta [Caché de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
 
-**Extended thinking** asigna trabajo de razonamiento para tareas que se benefician de él. Consume presupuesto, cambia los bloques de respuesta y tiene reglas específicas de la funcionalidad para preservar bloques de thinking a través de turnos de herramienta. No edites ni fabriques contenido de thinking firmado. No lo actives por reflejo para extracción simple. Compara calidad, latencia y coste en un set de eval. Consulta [Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking).
+**Extended thinking** asigna trabajo de razonamiento para tareas que se benefician de él. Consume presupuesto, cambia los bloques de respuesta y tiene reglas específicas de la funcionalidad para preservar bloques de thinking a través de turnos de herramienta. No edites ni fabriques contenido de thinking firmado. No lo actives por reflejo para extracción simple. Compara calidad, latencia y coste en un set de eval. Consulta [Thinking extendido](https://platform.claude.com/docs/en/build-with-claude/extended-thinking).
 
 El razonamiento del examen es simple: elige el mecanismo desde la carga de trabajo. Jobs offline independientes sugieren batches. Prefijos estables repetidos sugieren caché. Razonamiento difícil con ganancias de calidad medidas sugiere thinking. Entrega rápida de tokens sugiere streaming.
 
@@ -267,8 +274,8 @@ El simulador ejecutable en `code/main.py` toma respuestas de proveedor guionizad
 - Recolecta un stream simulado solo después de `message_stop`.
 - Elige SDK o REST de forma independiente de sync, stream o batch.
 - Construye y valida content blocks de imagen y archivo reutilizable.
-- Rechaza file IDs fuera de la allowlist propiedad de la aplicación.
-- Produce un ledger de fronteras hasheado sin bytes de asset ni file IDs.
+- Rechaza file IDs fuera de la lista de permitidos propiedad de la aplicación.
+- Produce un registro de fronteras con hash, sin bytes de asset ni file IDs.
 
 Ejecútalo:
 
@@ -278,7 +285,7 @@ python3 main.py
 python3 -m unittest discover tests -v
 ```
 
-Ningún código de esta lección importa un SDK, lee una credencial, sube un archivo, obtiene una URL o llama a un modelo. `multimodal_lab_fixture()` usa una imagen sintética de un píxel y un file ID placeholder offline. En un experimento privado, reemplaza `ScriptedTransport.create()` con una llamada real de SDK y reemplaza el placeholder solo tras una subida autenticada. Mantén la máquina de estados, la allowlist y el ledger sin cambios.
+Ningún código de esta lección importa un SDK, lee una credencial, sube un archivo, obtiene una URL o llama a un modelo. `multimodal_lab_fixture()` usa una imagen sintética de un píxel y un file ID provisional offline. En un experimento privado, reemplaza `ScriptedTransport.create()` con una llamada real de SDK y reemplaza el marcador provisional solo tras una subida autenticada. Mantén la máquina de estados, la lista de permitidos y el registro sin cambios.
 
 ## Laboratorio interactivo
 
@@ -290,11 +297,11 @@ Usa la figura del ciclo de vida para recorrer la entrada del usuario, los conten
 
 ## Laboratorio de práctica
 
-Ejecuta el ciclo de vida guionizado, luego elimina el mensaje `tool_use` del asistente, cambia el ID de correlación o termina un stream sin `message_stop`. Después, cambia el file ID reutilizable por uno fuera de la allowlist propia, corrompe el base64 de la imagen o pide al selector de acceso tanto batch processing como tokens progresivos. Cada fallo debería mapear a un error nombrado de protocolo o de frontera de datos en vez de un reintento de prompt.
+Ejecuta el ciclo de vida guionizado, luego elimina el mensaje `tool_use` del asistente, cambia el ID de correlación o termina un flujo sin `message_stop`. Después, cambia el file ID reutilizable por uno fuera de la lista de permitidos propia, corrompe el base64 de la imagen o pide al selector de acceso tanto batch processing como tokens progresivos. Cada fallo debería mapear a un error nombrado de protocolo o de frontera de datos en vez de un reintento de prompt.
 
 ## Artefacto entregado
 
-`outputs/messages-lifecycle-transcript.json` sigue siendo el round trip de herramienta completo sin proveedor. `outputs/multimodal-request-fixture.json` añade cuatro decisiones de acceso, una petición mixta de imagen y documento, una allowlist de archivos propiedad de la aplicación y un ledger de frontera de assets redactado. Ejecutar `python3 main.py` imprime ambos fixtures. La suite unitaria verifica cada artefacto chequeado sin acceso de red.
+`outputs/messages-lifecycle-transcript.json` sigue siendo el ciclo completo de ida y vuelta de una llamada a herramienta, sin proveedor. `outputs/multimodal-request-fixture.json` añade cuatro decisiones de acceso, una petición mixta de imagen y documento, una lista de permitidos de archivos propiedad de la aplicación y un registro de frontera de assets redactado. Ejecutar `python3 main.py` imprime ambos fixtures. La suite unitaria verifica cada artefacto comprobado sin acceso de red.
 
 ## Verifícalo
 
@@ -314,15 +321,15 @@ Una aplicación Claude de producción tiene más estados que "request" y "respon
 
 ```mermaid
 flowchart LR
-    Intake[Validate intake] --> Authorize[Authorize capabilities]
-    Authorize --> Invoke[Invoke model]
-    Invoke --> Parse[Parse typed blocks]
-    Parse --> Act[Execute approved tools]
-    Act --> Verify[Verify result and final state]
-    Verify --> Deliver[Deliver or escalate]
-    Deliver --> Observe[Record trace and metrics]
-    Observe --> Evaluate[Run regression evals]
-    Evaluate --> Improve[Version prompt, model, tools, or code]
+    Intake[Validar la solicitud] --> Authorize[Autorizar capacidades]
+    Authorize --> Invoke[Invocar al modelo]
+    Invoke --> Parse[Analizar bloques por tipo]
+    Parse --> Act[Ejecutar herramientas autorizadas]
+    Act --> Verify[Verificar resultado y estado final]
+    Verify --> Deliver[Entregar o derivar]
+    Deliver --> Observe[Registrar la traza y las métricas]
+    Observe --> Evaluate[Ejecutar pruebas de regresión]
+    Evaluate --> Improve[Versionar el prompt, el modelo, las herramientas o el código]
     Improve --> Intake
 ```
 
@@ -341,7 +348,7 @@ Versiona la instrucción de sistema, la elección de modelo, el catálogo de her
 - Si un runtime restringido necesita REST crudo, presupuesta tests explícitos para headers, errores, SSE, reintentos y campos desconocidos.
 - Si un asset se repite, compara la transferencia inline con la reutilización de Files API y una política explícita de eliminación.
 - Si un `file_id` no está vinculado al tenant y workspace autenticados, recházalo antes de la petición.
-- Si se repite un prefix compartido largo, evalúa la cache de prompts.
+- Si se repite un prefijo compartido largo, evalúa la caché de prompts.
 - Si un reintento podría repetir un efecto secundario, exige idempotencia o conciliación primero.
 - Si aparece una nueva stop reason, falla cerrado y actualiza contra la documentación actual.
 
@@ -358,11 +365,11 @@ Versiona la instrucción de sistema, la elección de modelo, el catálogo de her
 - [Referencia de la Messages API](https://platform.claude.com/docs/en/api/messages)
 - [Ejemplos de Messages](https://platform.claude.com/docs/en/api/messages-examples)
 - [SDK de Python](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python)
-- [Vision](https://platform.claude.com/docs/en/build-with-claude/vision)
+- [Visión](https://platform.claude.com/docs/en/build-with-claude/vision)
 - [Soporte de PDF](https://platform.claude.com/docs/en/build-with-claude/pdf-support)
 - [Files API](https://platform.claude.com/docs/en/build-with-claude/files)
-- [Handling stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)
-- [Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming)
-- [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
-- [Cache de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
-- [Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)
+- [Manejo de stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)
+- [Streaming de Messages](https://platform.claude.com/docs/en/build-with-claude/streaming)
+- [Procesamiento por lotes](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
+- [Caché de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [Thinking extendido](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)

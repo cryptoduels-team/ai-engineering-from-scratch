@@ -8,7 +8,7 @@ const VM_OY = 584;
 module.exports = figure('plate-sandbox-run', {
   height: 700,
   title: 'Un agente, una microVM, un proxy',
-  desc: 'La docker-agent run --sandbox grabada en el Mac de la capture, dibujada como máquinas sobre un banco del host arriba de una microVM de vidrio. En el host, docker-agent v1.149.0 prepara el kit sandbox-kits/<hash>, escribe la allowlist con models.dev y localhost:12434 en las reglas del proxy, y le pide a sbx y sandboxd v0.47.0 crear la sandbox, que pasa a running. Debajo de la línea de Hypervisor.framework, la microVM docker-agent-<hash> de docker/docker-agent-sbx-templates:latest contiene docker-agent version main, sus herramientas de filesystem y shell, cuatro mounts de workspace, y un entorno cuyo proxy es gateway.docker.internal:3128 y cuyas keys de provider leen proxy-managed. La llamada al modelo sube a host.docker.internal:12434, a través del proxy en :3128, y sigue a Docker Model Runner en el puerto 12434 con ai/qwen3:4b. La respuesta es: The working directory contains README.md with 1 line.',
+  desc: 'La docker-agent run --sandbox grabada en el Mac de la capture, dibujada como máquinas sobre un banco del host arriba de una microVM de vidrio. En el host, docker-agent v1.149.0 prepara el kit sandbox-kits/<hash>, escribe la allowlist con models.dev y localhost:12434 en las reglas del proxy, y le pide a sbx y sandboxd v0.47.0 crear la sandbox, que pasa a running. Debajo de la línea de Hypervisor.framework, la microVM docker-agent-<hash> de docker/docker-agent-sbx-templates:latest contiene docker-agent version main, sus herramientas de filesystem y shell, cuatro mounts de workspace, y un entorno cuyo proxy es gateway.docker.internal:3128 y cuyas keys de provider leen proxy-managed. La llamada al modelo sube a host.docker.internal:12434, a través del proxy en :3128, y sigue a Docker Model Runner en el puerto 12434 con ai/qwen3:4b. La respuesta es: El directorio de trabajo contiene README.md con 1 línea.',
 }, f => {
   const host = f.isoView({ ox: 0, oy: HOST_OY, angle: 'true' });
   const vm = f.isoView({ ox: 0, oy: VM_OY, angle: 'true' });
@@ -121,5 +121,5 @@ module.exports = figure('plate-sandbox-run', {
   f.text(480, HOST_OY - 22, ':12434', { size: 11.5, anchor: 'middle', hue: 'plum', knock: true });
 
   f.beat(6);
-  f.box({ x: 20, y: 650, w: 600, h: 38, hue: 'grey', title: 'The working directory contains README.md with 1 line.', titleSize: 12, weight: 400 });
+  f.box({ x: 20, y: 650, w: 600, h: 38, hue: 'grey', title: 'El directorio de trabajo contiene README.md con 1 línea.', titleSize: 12, weight: 400 });
 });

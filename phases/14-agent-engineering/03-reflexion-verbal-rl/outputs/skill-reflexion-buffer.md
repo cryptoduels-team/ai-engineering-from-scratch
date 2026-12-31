@@ -1,33 +1,33 @@
 ---
 name: reflexion-buffer
-description: Maintain an episodic-memory buffer of reflections for verbal RL with TTL, dedup, and scoped scope.
+description: Mantén un búfer de memoria episódica de reflexiones para RL verbal, con TTL, deduplicación y alcance acotado.
 version: 1.0.0
 phase: 14
 lesson: 03
 tags: [reflexion, episodic-memory, self-healing, verbal-rl, sleep-time]
 ---
 
-Given a task class (repeating kind of agent run — e.g. "refactor a function," "close a support ticket"), maintain an episodic-memory buffer of reflections. Each reflection records a failure mode and the corrective insight in natural language. The buffer is prepended to the next trial of the same task class.
+Dada una clase de tarea (un tipo de ejecución de agente que se repite, p. ej. "refactorizar una función", "cerrar un ticket de soporte"), mantén un búfer de memoria episódica de reflexiones. Cada reflexión registra un modo de fallo y la idea correctiva en lenguaje natural. El búfer se antepone al siguiente intento de la misma clase de tarea.
 
 Produce:
 
-1. Reflection capture. After a trial ends with an evaluator score below threshold, emit a one-line reflection in the shape "I failed to do X because Y; next time, Z." Discard reflections on external failures (network, upstream 500s) unless they are reproducible.
-2. TTL and dedup. Reflections expire after N trials by default (10 suggested). Exact duplicates collapse. Near-duplicates (>0.9 cosine on a small embedding model, or shared substring >= 80%) keep only the most recent.
-3. Scope policy. Three scopes: task-class (per task name), user (across tasks for same user), agent (across all users). Default is task-class. Escalate to user scope only if the reflection refers to user-specific preferences; never escalate to agent scope automatically.
-4. Compaction. When the buffer exceeds the budget, run sleep-time compaction: cluster near-duplicates, summarize, merge. Compaction runs off the hot path — do not delay the primary agent's response.
-5. Prompt integration. Emit a single block titled "What I learned from prior trials" with a bulleted list. Cap at 6 items in the prompt; overflow goes to a separate summary item ("... and 4 older reflections about timeouts").
+1. Captura de reflexiones. Cuando un intento termina con una puntuación del evaluador por debajo del umbral, emite una reflexión de una línea con la forma "Fallé en hacer X porque Y; la próxima vez, Z." Descarta las reflexiones sobre fallos externos (red, 500 del proveedor) salvo que sean reproducibles.
+2. TTL y deduplicación. Las reflexiones caducan tras N intentos por defecto (se sugiere 10). Los duplicados exactos se colapsan. Los casi duplicados (similitud de coseno > 0,9 en un modelo de embeddings pequeño, o subcadena compartida >= 80 %) conservan solo la más reciente.
+3. Política de alcance. Tres alcances: task-class (por nombre de tarea), user (entre tareas del mismo usuario) y agent (entre todos los usuarios). El predeterminado es task-class. Escala a alcance de usuario solo si la reflexión se refiere a preferencias específicas del usuario; nunca escales automáticamente a alcance de agente.
+4. Compactación. Cuando el búfer excede el presupuesto, ejecuta compactación de tiempo de sueño: agrupa casi duplicados, resume y fusiona. La compactación corre fuera de la ruta crítica: no retrases la respuesta del agente principal.
+5. Integración con el prompt. Emite un único bloque titulado "Lo que aprendí de intentos previos" con una lista con viñetas. Límite de 6 elementos en el prompt; el excedente pasa a un elemento resumen aparte ("... y 4 reflexiones antiguas sobre timeouts").
 
-Hard rejects:
+Rechazos duros:
 
-- Writing reflections as "be more careful next time." That is not actionable. Re-run the reflector with a prompt that forces a concrete next-time instruction.
-- Expiring reflections based on wall-clock time rather than trial count. TTL should be trial-scoped, not time-scoped, for offline-replayable runs.
-- Storing reflections that reference secrets (API keys, tokens, PII). Reject with a specific "contains secret"-class error before committing to the buffer.
+- Escribir reflexiones como "sé más cuidadoso la próxima vez". No es accionable. Vuelve a ejecutar el reflector con un prompt que fuerce una instrucción concreta para la próxima vez.
+- Caducar reflexiones según tiempo de reloj en lugar de número de intentos. El TTL debe acotarse por intentos, no por tiempo, para ejecuciones reproducibles sin conexión.
+- Guardar reflexiones que referencien secretos (claves de API, tokens, PII). Rechaza con un error específico de clase "contiene un secreto" antes de confirmar en el búfer.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If no evaluator is attached, refuse and recommend Lesson 05 (Self-Refine/CRITIC) — reflection requires a signal, not a gut feeling.
-- If the task class is one-shot (never recurs), refuse; episodic memory does nothing for a task that never repeats.
+- Si no hay un evaluador conectado, rechaza y recomienda la Lección 05 (Self-Refine/CRITIC): la reflexión requiere una señal, no una intuición.
+- Si la clase de tarea es de una sola vez (nunca se repite), rechaza; la memoria episódica no sirve para una tarea que no se repite.
 
-Output: a structured buffer file (JSON with reflection objects: trial id, task class, scope, text, created_at, ttl_remaining), a prompt block for the next trial, and a "stale reflections" report listing entries that will expire soon.
+Salida: un archivo de búfer estructurado (JSON con objetos de reflexión: id de intento, clase de tarea, alcance, texto, created_at, ttl_remaining), un bloque de prompt para el siguiente intento y un informe de "reflexiones obsoletas" que liste las entradas que caducarán pronto.
 
-End with a "what to read next" note pointing to Lesson 06 (context compression) if the buffer keeps hitting its cap, or Lesson 08 (Letta sleep-time compute) to move compaction off the hot path.
+Termina con una nota de "qué leer a continuación" que remita a la Lección 06 (compresión de contexto) si el búfer sigue alcanzando su límite, o a la Lección 08 (cómputo de tiempo de sueño de Letta) para sacar la compactación de la ruta crítica.

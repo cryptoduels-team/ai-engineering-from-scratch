@@ -3,25 +3,25 @@
   "version": 2,
   "track": "claude-ccar-f",
   "kind": "diagnostic",
-  "title": "Architect Foundations Diagnostic",
+  "title": "Diagnóstico de Architect Foundations",
   "timeLimitMinutes": 30,
   "questions": [
     {
       "id": "ccar-f-d-001",
       "domain": "agentic-architecture-orchestration",
-      "objective": "Choose coordinator and subagent topologies",
+      "objective": "Elige topologías de coordinador y subagentes",
       "type": "single",
-      "prompt": "A workflow performs one deterministic checksum calculation between two model decisions. What should implement the checksum?",
+      "prompt": "Un flujo de trabajo realiza un cálculo determinista de suma de verificación entre dos decisiones del modelo. ¿Qué debería implementar la suma de verificación?",
       "options": [
-        "A forked coordinator",
-        "An independent reviewer session",
-        "A new subagent with a long reasoning loop",
-        "Deterministic code or a bounded tool"
+        "Un coordinador bifurcado",
+        "Una sesión de revisión independiente",
+        "Un nuevo subagente con un bucle de razonamiento largo",
+        "Código determinista o una herramienta acotada"
       ],
       "correct": [
         3
       ],
-      "explanation": "A checksum has an exact procedure and gains nothing from an autonomous context. Use code or a narrow tool, reserving subagents for isolated reasoning, specialization, parallel research, or independent review.",
+      "explanation": "Una suma de verificación tiene un procedimiento exacto y no gana nada con un contexto autónomo. Usa código o una herramienta estrecha, reservando los subagentes para razonamiento aislado, especialización, investigación en paralelo o revisión independiente.",
       "references": [
         "certifications/claude/lessons/16-multi-agent-orchestration-and-delegation",
         "https://www.anthropic.com/research/building-effective-agents",
@@ -34,20 +34,20 @@
     {
       "id": "ccar-f-d-002",
       "domain": "agentic-architecture-orchestration",
-      "objective": "Enforce prerequisites, decompose concerns, and structure handoffs",
+      "objective": "Aplica prerrequisitos, descompone responsabilidades y estructura los traspasos",
       "type": "multiple",
-      "prompt": "A coordinator delegates research to three independent specialists. Which two controls belong outside natural-language coordinator memory? Select two.",
+      "prompt": "Un coordinador delega investigación a tres especialistas independientes. ¿Qué dos controles deben residir fuera de la memoria del coordinador en lenguaje natural? Selecciona dos.",
       "options": [
-        "The requirement that synthesis waits for complete or explicitly partial specialist results",
-        "Maximum concurrency",
-        "The semantic judgment about which conflict is most important",
-        "The wording of the final executive summary"
+        "El requisito de que la síntesis espere resultados completos o explícitamente parciales de los especialistas",
+        "Concurrencia máxima",
+        "El juicio semántico sobre qué conflicto es más importante",
+        "La redacción del resumen ejecutivo final"
       ],
       "correct": [
         0,
         1
       ],
-      "explanation": "Concurrency and stage prerequisites are deterministic invariants and should be enforced structurally. The model remains useful for semantic prioritization and audience-specific synthesis after valid results are available.",
+      "explanation": "La concurrencia y los requisitos previos de etapa son invariantes deterministas y deberían exigirse estructuralmente. El modelo sigue siendo útil para la priorización semántica y la síntesis específica del público cuando hay resultados válidos disponibles.",
       "references": [
         "certifications/claude/lessons/16-multi-agent-orchestration-and-delegation",
         "certifications/claude/lessons/31-architect-foundations-scenario-capstone"
@@ -56,19 +56,19 @@
     {
       "id": "ccar-f-d-003",
       "domain": "agentic-architecture-orchestration",
-      "objective": "Implement the tool-use lifecycle from stop reason to tool result",
+      "objective": "Implementa el ciclo de vida del uso de herramientas desde el stop reason hasta el resultado de la herramienta",
       "type": "single",
-      "prompt": "Claude returns a tool-use stop reason with two calls. What must the harness do before asking Claude to continue?",
+      "prompt": "Claude devuelve una stop reason de tool-use con dos llamadas. ¿Qué debe hacer el entorno de ejecución del agente antes de pedirle a Claude que continúe?",
       "options": [
-        "Execute authorized calls, associate each result with its call ID, append the assistant and tool-result turns, then continue",
-        "Execute both authorized calls and summarize their outputs in a new user message, relying on conversation order instead of preserving each tool-use ID",
-        "Restart the conversation without prior content",
-        "Treat the tool-use stop reason as final completion"
+        "Ejecutar las llamadas autorizadas, asociar cada resultado con su ID de llamada, añadir los turnos de asistente y de resultado de herramienta, y luego continuar",
+        "Ejecutar ambas llamadas autorizadas y resumir sus salidas en un nuevo mensaje de usuario, confiando en el orden de la conversación en lugar de preservar cada ID de tool-use",
+        "Reiniciar la conversación sin contenido previo",
+        "Tratar la stop reason de tool-use como finalización definitiva"
       ],
       "correct": [
         0
       ],
-      "explanation": "Tool use is a protocol lifecycle. Results must preserve call identity and conversation order so Claude can connect each observation to the requested action. Authorization and error handling remain harness responsibilities.",
+      "explanation": "El uso de herramientas es un ciclo de vida protocolar. Los resultados deben preservar la identidad de la llamada y el orden de la conversación para que Claude pueda conectar cada observación con la acción solicitada. La autorización y el manejo de errores siguen siendo responsabilidades del entorno de ejecución del agente.",
       "references": [
         "certifications/claude/lessons/10-tool-use-and-agentic-loops",
         "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
@@ -77,20 +77,20 @@
     {
       "id": "ccar-f-d-004",
       "domain": "agentic-architecture-orchestration",
-      "objective": "Resume or fork without carrying stale context",
+      "objective": "Reanuda o bifurca sin arrastrar contexto obsoleto",
       "type": "multiple",
-      "prompt": "A long migration session resumes after the branch and dependency versions changed. Which two actions are strongest? Select two.",
+      "prompt": "Una sesión larga de migración se reanuda después de que la rama y las versiones de dependencias cambiaron. ¿Qué dos acciones son más fuertes? Selecciona dos.",
       "options": [
-        "Replay only the writes marked incomplete in the session summary, assuming idempotent edit tools will reconcile any branch differences",
-        "Resume from the compacted summary when it includes the branch name and dependency versions, without comparing them to current external state",
-        "Create a fresh working summary or session when inherited assumptions are no longer trustworthy",
-        "Reconcile current repository state against the durable manifest"
+        "Reejecutar solo las escrituras marcadas como incompletas en el resumen de la sesión, asumiendo que las herramientas de edición idempotentes reconciliarán cualquier diferencia de rama",
+        "Reanudar desde el resumen compactado cuando incluye el nombre de la rama y las versiones de dependencias, sin compararlos con el estado externo actual",
+        "Crear un resumen o una sesión de trabajo frescos cuando los supuestos heredados ya no son confiables",
+        "Reconciliar el estado actual del repositorio contra el manifiesto duradero"
       ],
       "correct": [
         2,
         3
       ],
-      "explanation": "Safe resume begins with external-state reconciliation. Material divergence may require a new or forked context built from authoritative state. Conversation history and compaction do not provide transactional recovery.",
+      "explanation": "Una reanudación segura comienza con la reconciliación del estado externo. La divergencia material puede requerir un contexto nuevo o bifurcado construido desde el estado autoritativo. El historial de conversación y la compactación no proveen recuperación transaccional.",
       "references": [
         "certifications/claude/lessons/17-agent-sdk-sessions-subagents-and-context",
         "https://platform.claude.com/docs/en/agent-sdk/sessions"
@@ -99,19 +99,19 @@
     {
       "id": "ccar-f-d-005",
       "domain": "tool-design-mcp-integration",
-      "objective": "Write precise tool descriptions and boundaries",
+      "objective": "Escribe descripciones y límites de herramientas precisos",
       "type": "single",
-      "prompt": "An agent has tools named search, find, and lookup, each described as finding information. What is the strongest repair?",
+      "prompt": "Un agente tiene herramientas llamadas search, find y lookup, cada una descrita como encontrar información. ¿Cuál es la reparación más fuerte?",
       "options": [
-        "Keep the overlapping names but expand each description with its data source, expected latency, and typical example queries",
-        "Rename and describe tools by action, source, positive use, negative use, scope, and side effects",
-        "Add a router model that selects among the unchanged overlapping tools, then retries a different choice whenever the first result is empty",
-        "Give every tool the same broad schema"
+        "Mantener los nombres superpuestos pero expandir cada descripción con su fuente de datos, latencia esperada y consultas de ejemplo típicas",
+        "Renombrar y describir las herramientas por acción, fuente, uso positivo, uso negativo, alcance y efectos secundarios",
+        "Añadir un modelo router que seleccione entre las herramientas superpuestas sin cambios, y reintentar una elección diferente cada vez que el primer resultado esté vacío",
+        "Dar a cada herramienta el mismo esquema amplio"
       ],
       "correct": [
         1
       ],
-      "explanation": "The catalog erased the selection boundaries the model needs. Precise contracts and non-overlapping ownership address the interface defect more directly than added prompt pressure or random retries.",
+      "explanation": "El catálogo borró los límites de selección que el modelo necesita. Los contratos precisos y la propiedad no superpuesta abordan el defecto de interfaz más directamente que la presión añadida al prompt o los reintentos aleatorios.",
       "references": [
         "certifications/claude/lessons/18-tool-contracts-errors-and-progressive-discovery",
         "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
@@ -121,20 +121,20 @@
     {
       "id": "ccar-f-d-006",
       "domain": "tool-design-mcp-integration",
-      "objective": "Return structured and retry-aware MCP errors",
+      "objective": "Devuelve errores MCP estructurados y conscientes de reintento",
       "type": "multiple",
-      "prompt": "A source search times out after returning 12 of 20 requested records. Which two error fields are essential for safe recovery? Select two.",
+      "prompt": "Una búsqueda de fuentes agota el tiempo después de devolver 12 de 20 registros solicitados. ¿Qué dos campos de error son esenciales para una recuperación segura? Selecciona dos.",
       "options": [
-        "A retryable category and affected scope",
-        "A failed status plus the original query arguments, leaving the client to infer whether any returned records remain valid or a retry is safe",
-        "The valid partial result with provenance and a trace reference",
-        "The complete exception type and stack trace so the client can classify retryability, without an explicit affected scope or partial-result contract"
+        "Una categoría reintenable y el alcance afectado",
+        "Un estado fallido más los argumentos de la consulta original, dejando que el cliente infiera si los registros devueltos siguen siendo válidos o si un reintento es seguro",
+        "El resultado parcial válido con procedencia y una referencia de traza",
+        "El tipo de excepción completo y la pila de llamadas para que el cliente clasifique la reintentabilidad, sin un alcance afectado explícito ni un contrato de resultado parcial"
       ],
       "correct": [
         0,
         2
       ],
-      "explanation": "The client must know whether and what to retry while retaining valid work. Structured partial state prevents duplicate effort and silent omissions. Raw internals create exposure without supplying a recovery contract.",
+      "explanation": "El cliente debe saber si y qué reintentar mientras retiene el trabajo válido. El estado parcial estructurado previene esfuerzo duplicado y omisiones silenciosas. Los internals crudos crean exposición sin suministrar un contrato de recuperación.",
       "references": [
         "certifications/claude/lessons/18-tool-contracts-errors-and-progressive-discovery",
         "https://modelcontextprotocol.io/specification/latest"
@@ -143,19 +143,19 @@
     {
       "id": "ccar-f-d-007",
       "domain": "tool-design-mcp-integration",
-      "objective": "Scope MCP configuration and resources",
+      "objective": "Acota el alcance de la configuración y los recursos MCP",
       "type": "single",
-      "prompt": "A shared repository needs an MCP server declaration, while each developer supplies a personal credential. Where should these live?",
+      "prompt": "Un repositorio compartido necesita una declaración de servidor MCP, mientras cada desarrollador suministra una credencial personal. ¿Dónde deberían vivir?",
       "options": [
-        "Version the server declaration together with encrypted credential values that each developer decrypts locally using a shared repository key",
-        "Put the server command in an untracked personal note only",
-        "Version the safe project declaration and reference credentials provisioned outside the repository",
-        "Embed the credential in a tool description"
+        "Versionar la declaración del servidor junto con valores de credenciales cifrados que cada desarrollador descifra localmente usando una clave del repositorio compartido",
+        "Poner el comando del servidor solo en una nota personal no rastreada",
+        "Versionar la declaración segura del proyecto y referenciar credenciales aprovisionadas fuera del repositorio",
+        "Incrustar la credencial en una descripción de herramienta"
       ],
       "correct": [
         2
       ],
-      "explanation": "Shared configuration should be reviewable and reproducible, while secret values remain outside version control. Environment references or approved secret stores connect the two without exposing credentials.",
+      "explanation": "La configuración compartida debería ser revisable y reproducible, mientras los valores de secretos permanecen fuera del control de versiones. Las referencias de entorno o los almacenes de secretos aprobados conectan ambos sin exponer credenciales.",
       "references": [
         "certifications/claude/lessons/11-mcp-server-design-and-integration",
         "certifications/claude/lessons/18-tool-contracts-errors-and-progressive-discovery"
@@ -164,19 +164,19 @@
     {
       "id": "ccar-f-d-008",
       "domain": "claude-code-configuration-workflows",
-      "objective": "Design CLAUDE.md hierarchy, imports, rules, and memory",
+      "objective": "Diseña la jerarquía de CLAUDE.md, imports, reglas y memoria",
       "type": "single",
-      "prompt": "A root CLAUDE.md contains hundreds of lines that apply only to database migrations. What is the strongest redesign?",
+      "prompt": "Un CLAUDE.md raíz contiene cientos de líneas que aplican solo a migraciones de base de datos. ¿Cuál es el rediseño más fuerte?",
       "options": [
-        "Delete every migration rule",
-        "Keep the complete migration guidance at the root but add a table of contents and tell Claude to ignore sections outside the files being edited",
-        "Copy the rules into every prompt",
-        "Keep the root as a concise router and move migration guidance into imported or path-scoped project rules"
+        "Eliminar toda regla de migración",
+        "Mantener la guía completa de migraciones en la raíz pero añadir una tabla de contenidos y decirle a Claude que ignore las secciones fuera de los archivos que se editan",
+        "Copiar las reglas en cada prompt",
+        "Mantener la raíz como un router conciso y mover la guía de migraciones a reglas de proyecto importadas o con alcance de ruta"
       ],
       "correct": [
         3
       ],
-      "explanation": "Guidance should live at the narrowest scope where it is true. A concise root preserves discoverability, while versioned path rules reduce irrelevant context and remain reproducible for the team.",
+      "explanation": "La guía debería vivir en el alcance más estrecho donde es cierta. Una raíz concisa facilita el descubrimiento, mientras las reglas de ruta versionadas reducen el contexto irrelevante y permanecen reproducibles para el equipo.",
       "references": [
         "certifications/claude/lessons/19-claude-code-memory-rules-skills-and-ci",
         "https://code.claude.com/docs/en/memory",
@@ -186,20 +186,20 @@
     {
       "id": "ccar-f-d-009",
       "domain": "claude-code-configuration-workflows",
-      "objective": "Choose plan mode, direct execution, or Explore",
+      "objective": "Elige modo plan, ejecución directa o Explore",
       "type": "multiple",
-      "prompt": "Which two situations justify planning or isolated exploration before edits? Select two.",
+      "prompt": "¿Qué dos situaciones justifican planificar o explorar de forma aislada antes de editar? Selecciona dos.",
       "options": [
-        "A formatter command already required by the project",
-        "The change spans unfamiliar subsystems and requirements are incomplete",
-        "A one-line bounded typo fix with an obvious test",
-        "A read-only codebase question would otherwise flood the main implementation context"
+        "Un comando de formateo ya requerido por el proyecto",
+        "El cambio abarca subsistemas poco familiares y los requisitos están incompletos",
+        "Una corrección acotada de una línea con un error tipográfico evidente y una prueba obvia",
+        "Una pregunta de solo lectura del código base inundaría de otro modo el contexto principal de implementación"
       ],
       "correct": [
         1,
         3
       ],
-      "explanation": "Broad ambiguity benefits from an approved plan, and a bounded explorer protects the main context. A small obvious edit or deterministic formatter generally does not need an extra reasoning phase.",
+      "explanation": "La ambigüedad amplia se beneficia de un plan aprobado, y un explorador acotado protege el contexto principal. Una edición pequeña y obvia o un formateador determinista generalmente no necesitan una fase extra de razonamiento.",
       "references": [
         "certifications/claude/lessons/19-claude-code-memory-rules-skills-and-ci",
         "certifications/claude/lessons/16-multi-agent-orchestration-and-delegation"
@@ -208,19 +208,19 @@
     {
       "id": "ccar-f-d-010",
       "domain": "claude-code-configuration-workflows",
-      "objective": "Run headless CI with structured output and independent review",
+      "objective": "Ejecuta CI headless con salida estructurada y revisión independiente",
       "type": "single",
-      "prompt": "What is the strongest starting state for a headless Claude Code pull-request review?",
+      "prompt": "¿Cuál es el estado inicial más fuerte para una revisión de pull-request no interactiva de Claude Code?",
       "options": [
-        "A clean commit with declared configuration, bounded read tools, structured findings, and deterministic gates",
-        "A workstation with undocumented user hooks",
-        "A production deployment credential",
-        "A resumed interactive session whose context already includes the pull-request discussion, prior tool results, and the implementer's local configuration"
+        "Un commit limpio con configuración declarada, herramientas de lectura acotadas, hallazgos estructurados y puertas deterministas",
+        "Una estación de trabajo con hooks de usuario sin documentar",
+        "Una credencial de despliegue a producción",
+        "Una sesión interactiva reanudada cuyo contexto ya incluye la discusión del pull-request, resultados de herramientas previos y la configuración local de quien implementó"
       ],
       "correct": [
         0
       ],
-      "explanation": "Fresh declared inputs make CI reproducible and reviewable. Interactive context, hidden local hooks, and deployment credentials introduce unstated state and unnecessary authority.",
+      "explanation": "Entradas frescas y declaradas hacen que CI sea reproducible y revisable. El contexto interactivo, los hooks locales ocultos y las credenciales de despliegue introducen estado no declarado y autoridad innecesaria.",
       "references": [
         "certifications/claude/lessons/19-claude-code-memory-rules-skills-and-ci",
         "https://code.claude.com/docs/en/headless"
@@ -229,19 +229,19 @@
     {
       "id": "ccar-f-d-011",
       "domain": "prompt-engineering-structured-output",
-      "objective": "Enforce schemas with tool use and tool choice",
+      "objective": "Aplica esquemas con uso de herramientas y tool choice",
       "type": "single",
-      "prompt": "An application needs a typed extraction record but must not perform any external action. What is the strongest design?",
+      "prompt": "Una aplicación necesita un registro de extracción tipado pero no debe realizar ninguna acción externa. ¿Cuál es el diseño más fuerte?",
       "options": [
-        "Allow missing fields to be silently invented",
-        "Use a no-side-effect extraction tool or structured-output mechanism, then validate the result",
-        "Request a fenced JSON example in ordinary text and use permissive extraction plus field defaults whenever the response varies from the example",
-        "Force a production write tool to obtain JSON"
+        "Permitir que los campos faltantes se inventen en silencio",
+        "Usar una herramienta de extracción sin efectos secundarios o un mecanismo de salida estructurada, y luego validar el resultado",
+        "Pedir un ejemplo JSON cercado en texto ordinario y usar extracción permisiva más valores por defecto de campo cada vez que la respuesta varíe del ejemplo",
+        "Forzar una herramienta de escritura de producción para obtener JSON"
       ],
       "correct": [
         1
       ],
-      "explanation": "Typed generation and real-world execution have different authority. A no-side-effect contract can enforce shape while semantic and provenance validation determine whether the extracted content is acceptable.",
+      "explanation": "La generación tipada y la ejecución en el mundo real tienen autoridad diferente. Un contrato sin efectos secundarios puede exigir la forma mientras la validación semántica y de procedencia determinan si el contenido extraído es aceptable.",
       "references": [
         "certifications/claude/lessons/20-reliable-extraction-batch-and-reviewers",
         "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
@@ -250,20 +250,20 @@
     {
       "id": "ccar-f-d-012",
       "domain": "prompt-engineering-structured-output",
-      "objective": "Validate, retry, and feed back semantic errors",
+      "objective": "Valida, reintenta y retroalimenta errores semánticos",
       "type": "multiple",
-      "prompt": "A valid extraction payload contains a deadline absent from the source. Which two responses are appropriate? Select two.",
+      "prompt": "Una carga útil de extracción válida contiene una fecha límite ausente en la fuente. ¿Qué dos respuestas son apropiadas? Selecciona dos.",
       "options": [
-        "Retry only within a bound, then escalate persistent ambiguity",
-        "Retry with progressively stronger instructions until the model returns the same deadline twice, then treat agreement as semantic validation",
-        "Accept the value after a schema check and attach a low-confidence flag, even though the cited source does not support the deadline",
-        "Return a targeted semantic or provenance error naming the field and allowed correction"
+        "Reintentar solo dentro de un límite, y escalar la ambigüedad persistente",
+        "Reintentar con instrucciones progresivamente más fuertes hasta que el modelo devuelva la misma fecha límite dos veces, y tratar el acuerdo como validación semántica",
+        "Aceptar el valor tras una comprobación de esquema y adjuntar una bandera de baja confianza, aunque la fuente citada no respalde la fecha límite",
+        "Devolver un error semántico o de procedencia dirigido que nombre el campo y la corrección permitida"
       ],
       "correct": [
         0,
         3
       ],
-      "explanation": "The failure occurs after schema validation. Specific feedback supports a safe repair such as null or a supported span, while bounded retries prevent ambiguous evidence from becoming endless guessing.",
+      "explanation": "El fallo ocurre después de la validación de esquema. La retroalimentación específica facilita una reparación segura como null o un fragmento respaldado, mientras los reintentos acotados previenen que la evidencia ambigua se vuelva adivinanza infinita.",
       "references": [
         "certifications/claude/lessons/20-reliable-extraction-batch-and-reviewers",
         "certifications/claude/lessons/09-structured-output-and-defensive-parsing"
@@ -272,19 +272,19 @@
     {
       "id": "ccar-f-d-013",
       "domain": "prompt-engineering-structured-output",
-      "objective": "Separate generator and independent reviewer passes",
+      "objective": "Separa las pasadas del generador y del revisor independiente",
       "type": "single",
-      "prompt": "Which input creates the strongest independent review of generated findings?",
+      "prompt": "¿Qué entrada crea la revisión independiente más fuerte de los hallazgos generados?",
       "options": [
-        "A request to improve the writing style",
-        "The artifact, sources, and rubric together with the generator's full decision trace and self-rating so the reviewer understands the original rationale",
-        "The artifact, source evidence, evaluation rubric, and required finding schema in a fresh context",
-        "Only the final confidence percentage"
+        "Una petición para mejorar el estilo de redacción",
+        "El artefacto, las fuentes y la rúbrica junto con la traza completa de decisiones del generador y su autoevaluación, para que el revisor entienda la racionalización original",
+        "El artefacto, la evidencia de la fuente, la rúbrica de evaluación y el esquema de hallazgos requerido en un contexto fresco",
+        "Solo el porcentaje final de confianza"
       ],
       "correct": [
         2
       ],
-      "explanation": "A fresh reviewer should inspect the artifact against evidence and criteria without inheriting the generator's narrative. Structured findings also preserve which claim failed and why.",
+      "explanation": "Un revisor fresco debería inspeccionar el artefacto contra la evidencia y los criterios sin heredar la narrativa del generador. Los hallazgos estructurados también preservan qué afirmación falló y por qué.",
       "references": [
         "certifications/claude/lessons/20-reliable-extraction-batch-and-reviewers",
         "certifications/claude/lessons/16-multi-agent-orchestration-and-delegation"
@@ -293,19 +293,19 @@
     {
       "id": "ccar-f-d-014",
       "domain": "context-management-reliability",
-      "objective": "Place facts to reduce lost-in-the-middle failures",
+      "objective": "Coloca los hechos para reducir fallos de lost-in-the-middle",
       "type": "single",
-      "prompt": "A policy fact is buried in a huge context and repeatedly missed. Which design is strongest?",
+      "prompt": "Un dato de política está enterrado en un contexto enorme y se pierde repetidamente. ¿Qué diseño es más fuerte?",
       "options": [
-        "Duplicate the full corpus several times",
-        "Place the full corpus inside the nominal context window and move the policy question to the beginning, trusting capacity plus task salience to preserve the buried fact",
-        "Remove source metadata",
-        "Place task and invariants clearly, retrieve a focused policy slice with provenance, and restate the decision question near generation"
+        "Duplicar el corpus completo varias veces",
+        "Colocar el corpus completo dentro de la ventana de contexto nominal y mover la pregunta de política al inicio, confiando en la capacidad más la prominencia de la tarea para preservar el dato enterrado",
+        "Eliminar los metadatos de la fuente",
+        "Colocar la tarea y los invariantes con claridad, recuperar un fragmento de política enfocado con procedencia, y reformular la pregunta de decisión cerca de la generación"
       ],
       "correct": [
         3
       ],
-      "explanation": "Focused evidence and deliberate placement improve reliable use without flooding the prompt. Capacity alone does not guarantee that a buried fact will control the decision.",
+      "explanation": "La evidencia enfocada y la colocación deliberada mejoran el uso confiable sin inundar el prompt. La capacidad por sí sola no garantiza que un dato enterrado controle la decisión.",
       "references": [
         "certifications/claude/lessons/21-long-context-reliability-provenance-and-escalation",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/long-context-tips",
@@ -315,20 +315,20 @@
     {
       "id": "ccar-f-d-015",
       "domain": "context-management-reliability",
-      "objective": "Calibrate confidence and human review",
+      "objective": "Calibra la confianza y la revisión humana",
       "type": "multiple",
-      "prompt": "Which two signals are stronger than an uncalibrated self-reported confidence percentage? Select two.",
+      "prompt": "¿Qué dos señales son más fuertes que un porcentaje de confianza autorreportado sin calibrar? Selecciona dos.",
       "options": [
-        "A confidence threshold chosen from the aggregate validation set without separate calibration for the current risk stratum",
-        "Conflict, novelty, and measured error rates for the risk stratum",
-        "Coverage and evidence-support class",
-        "Agreement between two identical reviewer prompts using the same evidence and model configuration"
+        "Un umbral de confianza elegido del conjunto de validación agregado sin calibración separada para el estrato de riesgo actual",
+        "Conflicto, novedad y tasas de error medidas para el estrato de riesgo",
+        "Cobertura y clase de apoyo de la evidencia",
+        "Acuerdo entre dos prompts de revisor idénticos usando la misma evidencia y la misma configuración de modelo"
       ],
       "correct": [
         1,
         2
       ],
-      "explanation": "Observable evidence, coverage, disagreement, novelty, and empirical errors support calibrated routing. Numeric precision and verbosity do not establish whether confidence matches real correctness.",
+      "explanation": "La evidencia observable, la cobertura, el desacuerdo, la novedad y los errores empíricos soportan un enrutado calibrado. La precisión numérica y la verbosidad no establecen si la confianza coincide con la corrección real.",
       "references": [
         "certifications/claude/lessons/21-long-context-reliability-provenance-and-escalation",
         "certifications/claude/lessons/14-evals-testing-debugging-and-observability"

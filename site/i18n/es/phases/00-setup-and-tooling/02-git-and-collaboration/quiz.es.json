@@ -2,31 +2,31 @@
   "questions": [
     {
       "stage": "pre",
-      "question": "What does 'version control' primarily help you do?",
+      "question": "¿En qué te ayuda principalmente el 'control de versiones'?",
       "options": [
-        "Automatically fix bugs in your code",
-        "Speed up code execution",
-        "Track changes to files over time and collaborate with others",
-        "Compress files to save disk space"
+        "Arreglar automáticamente errores en tu código",
+        "Acelerar la ejecución del código",
+        "Rastrear los cambios de los archivos a lo largo del tiempo y colaborar con otras personas",
+        "Comprimir archivos para ahorrar espacio en disco"
       ],
       "correct": 2,
-      "explanation": "Version control systems like git track every change made to files, allowing you to revert to previous states and collaborate with others on the same codebase."
+      "explanation": "Los sistemas de control de versiones como git rastrean cada cambio hecho en los archivos, lo que te permite volver a estados anteriores y colaborar con otras personas en el mismo código."
     },
     {
       "stage": "pre",
-      "question": "What is a 'repository' in the context of software development?",
+      "question": "¿Qué es un 'repositorio' en el contexto del desarrollo de software?",
       "options": [
-        "A package manager for installing libraries",
-        "A collection of files and their complete change history managed by version control",
-        "A database for storing user data",
-        "A cloud storage service like Google Drive"
+        "Un gestor de paquetes para instalar bibliotecas",
+        "Una colección de archivos y su historial completo de cambios gestionado por control de versiones",
+        "Una base de datos para almacenar datos de usuarios",
+        "Un servicio de almacenamiento en la nube como Google Drive"
       ],
       "correct": 1,
-      "explanation": "A repository (repo) is a directory tracked by git that contains all project files along with the full history of changes made to those files."
+      "explanation": "Un repositorio (repo) es un directorio rastreado por git que contiene todos los archivos del proyecto junto con el historial completo de cambios hecho en esos archivos."
     },
     {
       "stage": "post",
-      "question": "What is the correct sequence for saving and backing up your work in git?",
+      "question": "¿Cuál es la secuencia correcta para guardar y respaldar tu trabajo en git?",
       "options": [
         "git push, git add, git commit",
         "git clone, git add, git push",
@@ -34,19 +34,19 @@
         "git commit, git add, git push"
       ],
       "correct": 2,
-      "explanation": "First you stage changes with 'git add', then save a snapshot with 'git commit', then upload to the remote with 'git push'. This is the daily workflow."
+      "explanation": "Primero preparas los cambios con 'git add', luego guardas una instantánea con 'git commit' y después los subes al remoto con 'git push'. Este es el flujo de trabajo diario."
     },
     {
       "stage": "post",
-      "question": "What does 'git checkout -b experiment/new-optimizer' do?",
+      "question": "¿Qué hace 'git checkout -b experiment/new-optimizer'?",
       "options": [
-        "Creates a new branch named experiment/new-optimizer and switches to it",
-        "Deletes the branch experiment/new-optimizer",
-        "Downloads a branch from GitHub called experiment/new-optimizer",
-        "Reverts all files to match the experiment/new-optimizer branch"
+        "Crea una rama nueva llamada experiment/new-optimizer y cambia a ella",
+        "Elimina la rama experiment/new-optimizer",
+        "Descarga de GitHub una rama llamada experiment/new-optimizer",
+        "Restaura todos los archivos para que coincidan con la rama experiment/new-optimizer"
       ],
       "correct": 0,
-      "explanation": "The '-b' flag creates a new branch with the given name and immediately switches to it, allowing you to experiment without affecting the main branch."
+      "explanation": "La bandera '-b' crea una rama nueva con el nombre indicado y cambia a ella de inmediato, lo que te permite experimentar sin afectar la rama principal."
     },
     {
       "stage": "post",

@@ -59,7 +59,7 @@ El consentimiento de cookies fue diseñado para un rastreo en tiempo real y reve
 Remediaciones parciales:
 - **Unlearning.** Eliminación aproximada; medida con MIA (Lección 22).
 - **Localización basada en funciones de influencia.** Identificar los pesos más influidos por los datos; actualizar selectivamente.
-- **Supresión por fine-tuning.** Entrenar al modelo para que rechace las salidas derivadas de los datos.
+- **Supresión por ajuste fino.** Entrenar al modelo para que rechace las salidas derivadas de los datos.
 
 Ninguna resuelve completamente el problema. La ventana de cumplimiento está en el momento de la recolección.
 

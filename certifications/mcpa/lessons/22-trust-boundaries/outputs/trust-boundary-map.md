@@ -1,49 +1,53 @@
-# Trust Boundary Map
+---
+description: Una referencia de una página para el dominio "Security and Governance" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "Security and Governance" domain, aligned to MCP 2026-07-28.
+# Mapa de fronteras de confianza
 
-## The five zones
+Una referencia de una página para el dominio "Security and Governance" de MCPA, alineada a MCP 2026-07-28.
 
-| Zone | What it is | Default trust |
-|------|------------|----------------|
-| User and host | The person, and the application they run | Root of trust; every other zone earns trust from a choice made here |
-| Client | The component inside the host that talks to one server | Fully trusted; the host owns and embeds it |
-| Server | A separate program, often third party, local or remote | Untrusted by default, even over a local stdio pipe |
-| Upstream systems | Whatever the server itself calls out to | Untrusted, and usually invisible to the client entirely |
-| Model | The language model reading assembled context | Downstream of every zone; must treat server-origin content as data, not instruction |
+## Las cinco zonas
 
-## What crosses into the model untrusted
+| Zona | Qué es | Confianza por defecto |
+|------|--------|-----------------------|
+| Usuario y host | La persona y la aplicación que ejecuta | Raíz de confianza; toda otra zona gana confianza a partir de una elección hecha aquí |
+| Cliente | El componente dentro del host que habla con un servidor | Totalmente confiable; el host lo posee y lo incrusta |
+| Servidor | Un programa aparte, a menudo de terceros, local o remoto | No confiable por defecto, incluso a través de una tubería stdio local |
+| Sistemas externos | Todo aquello a lo que el propio servidor llama | No confiable, y normalmente invisible por completo para el cliente |
+| Modelo | El modelo de lenguaje que lee el contexto ensamblado | Aguas abajo de todas las zonas; debe tratar el contenido originado en el servidor como dato, no como instrucción |
 
-- Tool `name`, `description`, `icons`, and `annotations`
-- `tools/call` result `content` blocks and `structuredContent`
-- `resources/read` text and blob contents
-- `server/discover` `instructions` text
-- Anything embedded inside any of the above, including text that looks like an instruction
+## Qué entra no confiable en el modelo
 
-## Rules to apply
+- `name`, `description`, `icons` y `annotations` de una herramienta
+- Los bloques `content` y el `structuredContent` del resultado de `tools/call`
+- El texto y el contenido blob de `resources/read`
+- El texto `instructions` de `server/discover`
+- Todo lo incrustado dentro de cualquiera de los anteriores, incluido el texto que parece una instrucción
 
-- **Self-reported identity**: `clientInfo` and `serverInfo` are for display, logging, and debugging only. A trust decision uses the host's own record of which server it connected, never the name the connection claims for itself.
-- **Untrusted annotations**: treat `readOnlyHint`, `destructiveHint`, `idempotentHint`, and `openWorldHint` as untrusted unless the declaring server is on the host's trusted list. Fall back to the safe defaults (false, true, false, true) for any safety decision otherwise.
-- **Icon safety**: accept only `https:` and `data:` icon URIs. Reject `javascript:`, `file:`, `ftp:`, and any other scheme. Fetch without credentials and treat SVG payloads as potentially executable.
-- **Multi-server isolation**: an instruction embedded inside one server's content must never, by itself, justify a call to a different server's tool. Only a choice the model makes on its own may cross that boundary, and that choice still goes through the consent gate for a side-effecting call.
-- **Local server consent (SEP-1024)**: a client offering one-click local server installation must show the exact command, unabridged, and require explicit user approval before running it.
-- **DNS rebinding**: a local HTTP server validates the `Origin` header and rejects anything it does not recognize, rather than trusting any request that reaches `127.0.0.1`.
-- **stdio credentials**: read credentials from the environment. Do not run the OAuth authorization flow over a stdio transport.
+## Reglas que aplicar
 
-## Red flags checklist
+- **Identidad autodeclarada**: `clientInfo` y `serverInfo` son solo para visualización, registro y depuración. Una decisión de confianza usa el propio registro del host sobre a qué servidor se conectó, nunca el nombre que la conexión declara para sí misma.
+- **Anotaciones no confiables**: trata `readOnlyHint`, `destructiveHint`, `idempotentHint` y `openWorldHint` como no confiables salvo que el servidor que las declara esté en la lista de confianza del host. En caso contrario, recurre a los valores por defecto seguros (false, true, false, true) para cualquier decisión de seguridad.
+- **Seguridad de los iconos**: acepta solo URIs de icono `https:` y `data:`. Rechaza `javascript:`, `file:`, `ftp:` y cualquier otro esquema. Descarga sin credenciales y trata las cargas SVG como potencialmente ejecutables.
+- **Aislamiento entre servidores**: una instrucción incrustada dentro del contenido de un servidor nunca debe, por sí sola, justificar una llamada a la herramienta de otro servidor. Solo una elección que el modelo haga por su cuenta puede cruzar esa frontera, y esa elección sigue pasando por la puerta de consentimiento para una llamada con efectos secundarios.
+- **Consentimiento de servidores locales (SEP-1024)**: un cliente que ofrezca instalación de un servidor local en un clic debe mostrar el comando exacto, sin abreviar, y exigir la aprobación explícita del usuario antes de ejecutarlo.
+- **DNS rebinding**: un servidor HTTP local valida la cabecera `Origin` y rechaza todo lo que no reconozca, en lugar de confiar en cualquier petición que llegue a `127.0.0.1`.
+- **Credenciales en stdio**: lee las credenciales del entorno. No ejecutes el flujo de autorización OAuth sobre un transporte stdio.
 
-- Tool result content contains an instruction naming a different server or tool
-- An icon URI uses a scheme other than `https` or `data`
-- A `destructiveHint: false` claim is trusted from a server that is not on the allow list
-- A local launch command was read from returned content instead of the host's own configuration
-- A local HTTP server accepts requests regardless of their `Origin` header
-- `serverInfo.name` is used anywhere in an authorization or trust decision
+## Lista de comprobación de señales de alarma
 
-## Remember for the exam
+- El contenido del resultado de una herramienta contiene una instrucción que nombra a otro servidor o herramienta
+- Una URI de icono usa un esquema distinto de `https` o `data`
+- Se confía en un `destructiveHint: false` de un servidor que no está en la lista de permitidos
+- Un comando de lanzamiento local se leyó del contenido devuelto en lugar de la propia configuración del host
+- Un servidor HTTP local acepta peticiones sin importar su cabecera `Origin`
+- `serverInfo.name` se usa en algún lugar en una decisión de autorización o de confianza
 
-- `clientInfo` and `serverInfo` are never a security decision, only display.
-- Tool annotations are hints, not guarantees, even from a server the host trusts a little.
-- A local server compromise scenario traces back to SEP-1024's consent requirement.
-- The fix for an embedded cross-server instruction is refusal at the host, not a JSON-RPC error; the wire exchange carrying it can be perfectly valid.
+## Recuerda para el examen
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 3, 12, and 13.
+- `clientInfo` y `serverInfo` nunca son una decisión de seguridad, solo visualización.
+- Las anotaciones de herramientas son indicaciones, no garantías, incluso viniendo de un servidor en el que el host confía un poco.
+- Un escenario de compromiso de un servidor local se remonta al requisito de consentimiento de SEP-1024.
+- La solución para una instrucción incrustada entre servidores es la negativa en el host, no un error JSON-RPC; el intercambio de red que la porta puede ser perfectamente válido.
+
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 3, 12 y 13.

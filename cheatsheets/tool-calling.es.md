@@ -2,13 +2,13 @@
 id: tool-calling
 title: Tool Calling and Structured Outputs
 code: TC
-subtitle: Declare tools, read calls, return results, run calls in parallel, stream arguments, and force JSON that validates.
+subtitle: Declara herramientas, procesa llamadas en paralelo, transmite argumentos, valida el JSON y devuelve resultados.
 hue: 30
 sources: phases/11-llm-engineering/03-structured-outputs, phases/11-llm-engineering/09-function-calling, phases/13-tools-and-protocols/01-the-tool-interface, phases/13-tools-and-protocols/02-function-calling-deep-dive, phases/13-tools-and-protocols/03-parallel-and-streaming-tool-calls, phases/13-tools-and-protocols/04-structured-output, phases/13-tools-and-protocols/05-tool-schema-design, phases/19-capstone-projects/21-tool-registry-schema-validation, phases/19-capstone-projects/23-function-call-dispatcher, projects/tool-contract-migration-checker
 source_hash: ba9bf49229d13a30
 ---
 
-## Tareas de function call
+## Llamadas a funciones
 type: task-table
 from: phases/11-llm-engineering/09-function-calling/docs/en.md
 
@@ -23,7 +23,7 @@ from: phases/11-llm-engineering/09-function-calling/docs/en.md
 | Encontrar una llamada Anthropic | `b.type == "tool_use"` |
 | Devolver un resultado Anthropic | `{"type": "tool_result", "tool_use_id": ...}` |
 
-## Tareas de structured output
+## Tareas con salidas estructuradas
 type: task-table
 from: phases/11-llm-engineering/03-structured-outputs/docs/en.md, phases/13-tools-and-protocols/04-structured-output/docs/en.md
 
@@ -35,36 +35,36 @@ from: phases/11-llm-engineering/03-structured-outputs/docs/en.md, phases/13-tool
 | Leer el resultado tipado | `message.parsed` |
 | Reintentar ante errores de validación | `instructor.from_openai(OpenAI())` |
 
-## El loop de herramientas
+## Bucle de herramientas
 type: architecture
 from: phases/13-tools-and-protocols/01-the-tool-interface/docs/en.md, phases/11-llm-engineering/09-function-calling/docs/en.md
 
 ```arch
-node | user | 1,1 | User | message
-node | host | 2,1 | Host | registry, loop bound
-node | model | 3,1 | Model | text, call or refuse
-node | result | 1,2 | Tool result | tool message, same id
-node | exec | 2,2 | Executor | your code runs it
-node | valid | 3,2 | Validator | JSON Schema 2020-12
-edge | user | host | message
-edge | host | model | tools
-edge | model | valid | tool call
-edge | valid | exec | valid args
-edge | exec | result | result
-edge | result | host | observe
+node | user | 1,1 | Usuario | mensaje
+node | host | 2,1 | Anfitrión | registro y límite de pasos
+node | model | 3,1 | Modelo | texto, llamada o rechazo
+node | result | 1,2 | Resultado | mensaje de herramienta, mismo ID
+node | exec | 2,2 | Ejecutor | ejecuta tu código
+node | valid | 3,2 | Validador | JSON Schema 2020-12
+edge | user | host | mensaje
+edge | host | model | herramientas
+edge | model | valid | llamada
+edge | valid | exec | datos válidos
+edge | exec | result | resultado
+edge | result | host | observa
 ```
 
 ## Una llamada a herramienta
 type: flow
 from: phases/13-tools-and-protocols/01-the-tool-interface/docs/en.md, phases/13-tools-and-protocols/01-the-tool-interface/code/main.py, phases/11-llm-engineering/09-function-calling/docs/en.md
 
-1. **Host**: declara nombre, descripción e input schema.
+1. **Anfitrión**: declara nombre, descripción y schema de entrada.
 2. **Modelo**: responde, llama herramientas, o se rehúsa.
 3. **Modelo**: cada llamada trae `id`, `name`, `arguments`.
-4. **Host**: valida los argumentos contra el schema.
-5. **Executor**: ejecuta el código, devuelve un resultado serializable.
-6. **Host**: añade un mensaje `tool` con el mismo id.
-7. **Host**: repite hasta que no haya llamadas o se llegue a `MAX_TURNS`.
+4. **Anfitrión**: valida los argumentos contra el schema.
+5. **Ejecutor**: ejecuta el código, devuelve un resultado serializable.
+6. **Anfitrión**: añade un mensaje `tool` con el mismo id.
+7. **Anfitrión**: repite hasta que no haya llamadas o se llegue a `MAX_TURNS`.
 
 ## Ida y vuelta OpenAI
 type: annotated-code
@@ -74,14 +74,14 @@ from: phases/11-llm-engineering/09-function-calling/docs/en.md
 ```python
 response = client.chat.completions.create(
     model="gpt-4o", messages=messages,
-    tools=tools, tool_choice="auto",           # model picks tool or text
+    tools=tools, tool_choice="auto",           # el modelo elige herramienta o texto
 )
 tool_call = response.choices[0].message.tool_calls[0]
-args = json.loads(tool_call.function.arguments)  # arguments are a string
-result = get_weather(**args)                   # your code executes
+args = json.loads(tool_call.function.arguments)  # argumentos como cadena
+result = get_weather(**args)                   # tu código ejecuta la llamada
 messages += [
-    response.choices[0].message,               # keep the assistant turn
-    {"role": "tool", "tool_call_id": tool_call.id,  # same id as the call
+    response.choices[0].message,               # conserva el turno del asistente
+    {"role": "tool", "tool_call_id": tool_call.id,  # mismo ID que la llamada
      "content": json.dumps(result)},
 ]
 final = client.chat.completions.create(model="gpt-4o", messages=messages)
@@ -94,19 +94,19 @@ from: phases/13-tools-and-protocols/04-structured-output/code/main.py, phases/13
 
 ```python
 def process_model_output(raw: str, schema: dict) -> ParsedResult:
-    if raw.startswith("__REFUSAL__"):            # model declined: no retry
+    if raw.startswith("__REFUSAL__"):            # el modelo rechazó la tarea, no reintentes
         return ParsedResult("refusal", raw.removeprefix("__REFUSAL__").strip(), [])
     try:
         parsed = json.loads(raw)
-    except json.JSONDecodeError as e:            # failure 1: not JSON
+    except json.JSONDecodeError as e:            # fallo 1: no es JSON
         return ParsedResult("parse_error", None, [ValidationError("$", str(e))])
-    errs = validate(schema, parsed)              # list of path and message
+    errs = validate(schema, parsed)              # lista de rutas y mensajes
     if errs:
-        return ParsedResult("violation", parsed, errs)  # inject errs, retry
+        return ParsedResult("violation", parsed, errs)  # incluye los errores y reintenta
     return ParsedResult("ok", parsed, [])
 ```
 
-## Formas por provider
+## Formas por proveedor
 type: concepts
 from: phases/13-tools-and-protocols/02-function-calling-deep-dive/docs/en.md
 
@@ -117,11 +117,11 @@ from: phases/13-tools-and-protocols/02-function-calling-deep-dive/docs/en.md
 - **Prohibir herramientas**: `tool_choice: "none"`, `{type: "none"}`, `mode: "NONE"`.
 - **Strict**: `strict: true`, siempre activo, `responseSchema`.
 
-## Llamadas paralelas y en streaming
+## Llamadas paralelas y transmisión de resultados
 type: concepts
 from: phases/13-tools-and-protocols/03-parallel-and-streaming-tool-calls/docs/en.md, phases/13-tools-and-protocols/03-parallel-and-streaming-tool-calls/code/main.py
 
-- **Activar**: `parallel_tool_calls: true` es el default de OpenAI.
+- **Activar**: `parallel_tool_calls: true` es el valor por defecto de OpenAI.
 - **Serial**: apágalo cuando las llamadas dependan entre sí.
 - **Correlacionar**: cada resultado lleva su id de llamada. El orden es libre.
 - **Stream OpenAI**: une los chunks por `index` hasta `finish_reason = "tool_calls"`.
@@ -134,7 +134,7 @@ type: concepts
 from: phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md, phases/13-tools-and-protocols/04-structured-output/docs/en.md
 
 - **Nombre**: `snake_case`, verbo luego sustantivo: `get_weather`. Sin argumentos en el nombre.
-- **Descripción**: "Use when {condition}. Do not use for {close-but-wrong-cases}."
+- **Descripción**: `Use when {condition}. Do not use for {close-but-wrong-cases}.`
 - **Enums**: pon todo set cerrado en un `enum`.
 - **Herramientas atómicas**: divide una herramienta cuando `action` tenga más de tres valores.
 - **Modo strict**: cada property en `required`, `additionalProperties: false`, sin `$ref`.
@@ -149,8 +149,8 @@ from: phases/13-tools-and-protocols/02-function-calling-deep-dive/docs/en.md, ph
 | Herramientas Anthropic por petición | 64 | Límite duro |
 | Profundidad de schema OpenAI | 5 | Modo strict |
 | String de argumento OpenAI | 8192 bytes | Tamaño máximo |
-| Longitud de descripción | 1024 caracteres | El texto más largo se trunca |
-| `MAX_TURNS` | 5 | Límite del loop de la lección |
+| Longitud de la descripción | 1024 caracteres | El texto más largo se trunca |
+| `MAX_TURNS` | 5 | Límite del bucle de la lección |
 | Retries de reparación | 3x | Más significa un schema malo |
 | `timeout_ms` | 30_000 | Por registro de herramienta |
 
@@ -162,18 +162,18 @@ from: phases/13-tools-and-protocols/03-parallel-and-streaming-tool-calls/docs/en
 |---|---|---|
 | `json.loads` explota a mitad del stream | Los argumentos son JSON parcial | Parsea tras la señal de fin de llamada |
 | 400 en tiempo de petición, modo strict | Regla de schema strict rota | Todo en `required`, sin `$ref` |
-| Se elige la herramienta equivocada | Dos descripciones se solapan | Añade una línea "Do not use for" |
+| Se elige la herramienta equivocada | Dos descripciones se solapan | Añade una línea `Do not use for` |
 | Valor fuera del `enum` | Salida basada en prompt | Usa constrained decoding |
 | `refusal` en la respuesta | La entrada no encaja en el schema | Trátalo como un resultado tipado |
 | Campos extra en `input` | El schema de Anthropic es consultivo | Valida en el servidor |
-| Errores de schema reintentados | Los errores son deterministas | Arregla los argumentos, sin retry |
+| Errores de schema reintentados | Los errores son deterministas | Arregla los argumentos, sin reintentos |
 | Resultados en la llamada equivocada | Casados por nombre, no por id | Devuelve cada resultado con su id |
 
 ## Preguntas y respuestas
 type: qa
 from: phases/11-llm-engineering/09-function-calling/docs/en.md, phases/13-tools-and-protocols/01-the-tool-interface/docs/en.md, phases/13-tools-and-protocols/04-structured-output/docs/en.md, phases/11-llm-engineering/03-structured-outputs/docs/en.md
 
-- **¿Structured output o llamada?** La salida son datos finales. Una llamada pide actuar.
+- **¿Salida estructurada o llamada?** La salida son datos finales. Una llamada pide actuar.
 - **¿Por qué no pedir JSON por prompt?** Falla entre 5 y 15 por ciento de las veces.
 - **¿Por qué un id de llamada?** Los resultados paralelos vuelven fuera de orden.
 - **¿Puede un schema cazar un valor erróneo?** No. Tipo correcto, valor inventado.

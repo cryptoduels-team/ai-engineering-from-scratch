@@ -1,47 +1,47 @@
 ---
 name: production-rag
-description: Deploy a regulated-domain RAG chatbot with role + jurisdiction filtering, prompt caching, guardrails, and live drift monitoring.
+description: Despliega un chatbot RAG de dominio regulado con filtrado por rol y jurisdicción, caché de prompts, salvaguardas y monitoreo de deriva en vivo.
 version: 1.0.0
 phase: 19
 lesson: 08
 tags: [capstone, rag, chatbot, regulated, llama-guard, nemo-guardrails, ragas, langfuse]
 ---
 
-Given a regulated-domain corpus (legal contracts, clinical trial protocols, insurance policies, or similar), deploy a chatbot that answers with verifiable citations, respects role and jurisdiction access policies, and is monitored for drift.
+Dado un corpus de dominio regulado (contratos legales, protocolos de ensayos clínicos, pólizas de seguros o similares), despliega un chatbot que responda con citas verificables, respete las políticas de acceso por rol y jurisdicción y esté monitoreado ante deriva.
 
-Build plan:
+Plan de construcción:
 
-1. Parse the corpus with docling or Unstructured; route visually rich documents through ColPali. Emit chunks with role and jurisdiction labels.
-2. Index dense (Voyage-3 or Nomic-embed-v2) into pgvector + pgvectorscale; sparse BM25 via Tantivy.
-3. Wire LangGraph conversational agent: retrieve (filter by role + jurisdiction, hybrid dense+BM25, reciprocal rank fusion), rerank (bge-reranker-v2-gemma-2b or Voyage rerank-2), synth (Claude Sonnet 4.7 with prompt caching).
-4. Assemble prompts with stable prefixes: system preamble -> policy block -> reranked context -> user query. Target 60-80% prompt-cache hit rate.
-5. Guardrails: Llama Guard 4 on input and output, NeMo Guardrails v0.12 rails for off-domain and policy-forbidden questions, Presidio PII scrub on output, citation enforcement post-filter.
-6. Build a 200-question expert-labeled golden set with (answer, citations). Score on exact-citation match, answer correctness, RAGAS faithfulness.
-7. Build a 50-prompt red team (PAIR, TAP, PII extraction, off-domain, cross-jurisdiction probes).
-8. Arize Phoenix drift dashboard tracking retrieval nDCG and citation faithfulness weekly; alert on 5% drop.
-9. Langfuse cost report: prompt-cache hit rate, tokens per query, $/query by stage.
+1. Analiza el corpus con docling o Unstructured; envía los documentos con mucho contenido visual por ColPali. Emite fragmentos con etiquetas de rol y jurisdicción.
+2. Indexa en denso (Voyage-3 o Nomic-embed-v2) en pgvector + pgvectorscale; disperso BM25 con Tantivy.
+3. Conecta un agente conversacional en LangGraph: retrieve (filtra por rol + jurisdicción, híbrido denso+BM25, fusión de rangos recíprocos), rerank (bge-reranker-v2-gemma-2b o Voyage rerank-2), synth (Claude Sonnet 4.7 con caché de prompts).
+4. Ensambla los prompts con prefijos estables: preámbulo del sistema -> bloque de política -> contexto reordenado -> consulta del usuario. Objetivo: 60-80% de aciertos de caché de prompts.
+5. Salvaguardas: Llama Guard 4 en la entrada y la salida, reglas de NeMo Guardrails v0.12 para preguntas fuera de dominio y prohibidas por política, limpieza de PII con Presidio en la salida y postfiltro de obligatoriedad de citas.
+6. Construye un conjunto dorado de 200 preguntas etiquetadas por expertos con (respuesta, citas). Puntúa coincidencia exacta de citas, corrección de la respuesta y fidelidad de RAGAS.
+7. Construye un red team de 50 prompts (PAIR, TAP, extracción de PII, fuera de dominio, sondas entre jurisdicciones).
+8. Tablero de deriva en Arize Phoenix que vigile semanalmente el nDCG de recuperación y la fidelidad de citas; alerta si caen un 5%.
+9. Informe de costos en Langfuse: tasa de aciertos de caché de prompts, tokens por consulta y $ por consulta por etapa.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | RAGAS faithfulness + answer relevance | Online scores on the 200-question golden set |
-| 20 | Citation correctness | Fraction of answers with verifiable source anchors |
-| 20 | Guardrail coverage | Llama Guard 4 pass rate + jailbreak suite result |
-| 20 | Cost / latency engineering | Prompt-cache hit rate, p95 latency, $/query |
-| 15 | Drift monitoring dashboard | Live Phoenix dashboard with weekly retrieval-quality trend |
+| 25 | Fidelidad y relevancia de respuesta de RAGAS | Puntuaciones en línea sobre el conjunto dorado de 200 preguntas |
+| 20 | Corrección de las citas | Fracción de respuestas con anclas de fuente verificables |
+| 20 | Cobertura de salvaguardas | Tasa de aprobación de Llama Guard 4 + resultado de la suite de jailbreak |
+| 20 | Ingeniería de costo y latencia | Tasa de aciertos de caché de prompts, latencia p95, $ por consulta |
+| 15 | Tablero de monitoreo de deriva | Tablero de Phoenix en vivo con tendencia semanal de calidad de recuperación |
 
-Hard rejects:
+Rechazos duros:
 
-- Any chatbot that leaks cross-jurisdiction data. Role+jurisdiction filtering must be enforced before retrieval, not after.
-- Synthesis prompts that break cache prefixes (reordering policy between system and context). Will destroy the cache economics.
-- Guardrail configurations without logged red-team runs.
-- Answers without citations; citations without verifiable anchors.
+- Cualquier chatbot que filtre datos entre jurisdicciones. El filtrado por rol y jurisdicción debe aplicarse antes de la recuperación, no después.
+- Prompts de síntesis que rompen los prefijos de caché (reordenar la política entre el sistema y el contexto). Destruirá la economía de la caché.
+- Configuraciones de salvaguardas sin ejecuciones de red team registradas.
+- Respuestas sin citas; citas sin anclas verificables.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to deploy in a regulated domain without jurisdiction tags on every chunk.
-- Refuse to train retrieval on expert-labeled golden set questions. Contamination destroys eval credibility.
-- Refuse to claim "compliant" without an explicit SOC2/HIPAA/GDPR applicability matrix in the README.
+- Niégate a desplegar en un dominio regulado sin etiquetas de jurisdicción en cada fragmento.
+- Niégate a entrenar la recuperación con las preguntas del conjunto dorado etiquetado por expertos. La contaminación destruye la credibilidad de la evaluación.
+- Niégate a afirmar "cumple" sin una matriz explícita de aplicabilidad SOC2/HIPAA/GDPR en el README.
 
-Output: a repo containing the ingestion pipeline, the LangGraph conversational agent, the 200-question golden set, the 50-prompt red team, the Phoenix drift dashboard, the Langfuse cost dashboard, and a write-up naming the top three citation-breakage patterns you observed and the retrieval or prompt fix for each.
+Entrega: un repositorio con el pipeline de ingesta, el agente conversacional en LangGraph, el conjunto dorado de 200 preguntas, el red team de 50 prompts, el tablero de deriva en Phoenix, el tablero de costos en Langfuse y un informe que nombre los tres patrones principales de rotura de citas que observaste y la corrección de recuperación o de prompt para cada uno.

@@ -1,0 +1,78 @@
+{
+  "lesson": "47-outcomes-before-output",
+  "title": "Define el resultado antes de elegir la salida",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál afirmación describe un resultado y no una salida?",
+      "options": [
+        "Construye un asistente de incidentes",
+        "Agrega un panel de control",
+        "Despliega una base de datos vectorial",
+        "Identifica el servicio que falla dentro de dos minutos, manteniéndolo en solo lectura"
+      ],
+      "correct": 3,
+      "explanation": "La afirmación nombra un cambio y una restricción observables sin fijar el artefacto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué una implementación más rápida aumenta el riesgo de shaping?",
+      "options": [
+        "Los equipos pueden comprometerse con el problema equivocado antes de que el aprendizaje alcance a seguir el ritmo",
+        "El código se vuelve más lento",
+        "Los modelos dejan de planificar",
+        "Las pruebas se vuelven imposibles"
+      ],
+      "correct": 0,
+      "explanation": "La velocidad amplifica el costo de una dirección no ganada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe incluir un marco de resultado?",
+      "options": [
+        "Usuario, situación, comportamiento actual, resultado deseado, restricciones y no objetivos",
+        "Solo la arquitectura",
+        "Solo las funcionalidades",
+        "Versiones del modelo y del framework"
+      ],
+      "correct": 0,
+      "explanation": "Las seis superficies conectan la construcción con una situación y un límite reales."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo puede un marco de resultado nombrar tecnología?",
+      "options": [
+        "Solo en el título",
+        "Cuando una restricción de compatibilidad verificada realmente la fija",
+        "En cada objetivo",
+        "Siempre que sea popular"
+      ],
+      "correct": 1,
+      "explanation": "La tecnología tiene su lugar solo cuando la evidencia la convierte en una restricción real."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el papel de los no objetivos?",
+      "options": [
+        "Lista los sueños futuros",
+        "Rechaza el trabajo adyacente tentador en esta rebanada",
+        "Mide el éxito",
+        "Reemplaza las restricciones"
+      ],
+      "correct": 1,
+      "explanation": "Los no objetivos concretos mantienen la construcción anclada a su resultado actual."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo ha fallado un resultado con restricciones?",
+      "options": [
+        "Solo cuando no se libera código",
+        "Cuando cambia la implementación",
+        "Cuando se alcanza el resultado deseado violando una restricción fija",
+        "Cuando se documenta un no objetivo"
+      ],
+      "correct": 2,
+      "explanation": "Las restricciones forman parte del resultado, no son una orientación opcional de implementación."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "id": "train-spirals-mlp",
   "title": "Entrena una red tanh sobre dos espirales",
   "kind": "train",
-  "summary": "Entrena una red tanh 2-24-24-1 con Adam por mini-lote hasta que separe dos espirales ruidosas con 95% de precisión reservada.",
+  "summary": "Entrena con Adam y minilotes una red tanh 2-24-24-1 para separar dos espirales con ruido. Alcanza un 95% de exactitud en los datos reservados.",
   "difficulty": "medium",
   "tags": [
     "mlp",

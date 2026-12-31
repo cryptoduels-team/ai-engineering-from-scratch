@@ -2,7 +2,7 @@
 id: llm-pipeline-capstone
 title: End-to-End LLM and Fine-Tuning Pipeline
 code: EE
-subtitle: Plan, run and gate a hashed stage DAG. Head swap, SFT loss mask and DPO loss from the capstones, with defaults.
+subtitle: Ejecuta y valida un grafo de etapas con hashes. Sustituye la cabeza y aplica máscaras en SFT y pérdidas DPO.
 hue: 215
 sources: phases/10-llms-from-scratch/13-building-complete-llm-pipeline, phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline, phases/19-capstone-projects/38-classifier-finetuning, phases/19-capstone-projects/39-instruction-tuning-sft, phases/19-capstone-projects/40-dpo-from-scratch
 source_hash: 2d1fd91ad69bc1db
@@ -14,12 +14,12 @@ from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, 
 
 | Comando | Qué hace |
 |---|---|
-| `python code/main.py plan` | Valida el manifest, imprime DAG y gates |
+| `python code/main.py plan` | Valida el manifest, imprime DAG y umbrales |
 | `python code/main.py run` | Corre etapas, imprime el JSON del manifest |
-| `python code/main.py gate` | Aplica gates de eval. Imprime `SHIP` o `HOLD` |
-| `python code/main.py` | Demo: plan, run, un gate que pasa y uno que falla |
+| `python code/main.py gate` | Aplica umbrales de evaluación. Imprime `SHIP` o `HOLD` |
+| `python code/main.py` | Ejemplo con plan, ejecución y dos umbrales: uno se supera y otro no |
 | `./pipeline.sh config/llama3.3-8b-domainX.yaml` | Capstone 07: de datos a model card |
-| `run_demo()` | Capstones 38 a 40. Sale en cero con éxito |
+| `run_demo()` | Capstones 38 a 40. Sale con cero |
 
 ## DAG de doce etapas
 type: architecture
@@ -27,17 +27,17 @@ span: 2
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, phases/10-llms-from-scratch/13-building-complete-llm-pipeline/code/main.py
 
 ```arch
-node | tok | 1,1 | 01-02 Tokenizer | vocab, merges | store
-node | data | 2,1 | 03 Dataset | sharded | store
-node | base | 3,1 | 04-05 Checkpoint | pre-train, scale | gpu
-node | sft | 4,1 | 06 SFT model | checkpoint + recipe | gpu
-node | ppo | 4,2 | 07 Reward + PPO | policy | gpu
-node | dpo | 3,2 | 08 DPO | policy | gpu
-node | cai | 2,2 | 09 CAI / GRPO | refined policy | gpu
-node | eval | 1,2 | 10 Eval report | scores, diffs | process
-node | quant | 2,3 | 11 Quantized | weights + delta | store
-node | srv | 3,3 | 12 Server spec | endpoint | process
-node | gate | 1,3 | Ship gate | SHIP or HOLD | client
+node | tok | 1,1 | 01-02 Tokenizador | vocab, merges | store
+node | data | 2,1 | 03 Dataset | fragmentado | store
+node | base | 3,1 | 04-05 Checkpoint | pre-entrenamiento, escala | gpu
+node | sft | 4,1 | 06 Modelo SFT | checkpoint + receta | gpu
+node | ppo | 4,2 | 07 Recompensa + PPO | política | gpu
+node | dpo | 3,2 | 08 DPO | política | gpu
+node | cai | 2,2 | 09 CAI / GRPO | política refinada | gpu
+node | eval | 1,2 | 10 Informe de evaluación | puntuaciones, diffs | process
+node | quant | 2,3 | 11 Cuantizado | pesos + delta | store
+node | srv | 3,3 | 12 Especificación del servidor | endpoint | process
+node | gate | 1,3 | Umbral de publicación | SHIP o HOLD | client
 edge | tok | data |
 edge | data | base |
 edge | base | sft |
@@ -56,14 +56,14 @@ edge | srv | gate |
 type: flow
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, phases/10-llms-from-scratch/13-building-complete-llm-pipeline/code/main.py
 
-1. **Orquestador**: resuelve el DAG desde el manifest.
-2. **Orquestador**: salta una etapa si su output ya existe con el hash correcto.
-3. **Etapa**: corre. El orquestador mide wall clock y costo.
-4. **Orquestador**: verifica el hash del output contra el hash de input de la siguiente etapa.
-5. **CostTracker**: se detiene con `halted_over_budget` cuando el costo total pasa el presupuesto.
+1. **Orquestador**: resuelve el DAG del manifest.
+2. **Orquestador**: salta una etapa si su salida ya existe con el hash correcto.
+3. **Etapa**: corre. El orquestador mide tiempo de reloj y costo.
+4. **Orquestador**: verifica el hash de la salida contra el hash de entrada de la etapa siguiente.
+5. **CostTracker**: se detiene con `halted_over_budget` si el costo total supera el presupuesto.
 6. **En fallo**: escribe un manifest parcial y sale con código distinto de cero.
 
-## Manifest y gates
+## Manifiesto y controles
 type: annotated-code
 lang: yaml
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md
@@ -74,17 +74,17 @@ seed: 42
 git_commit: a1b2c3d4
 stages:
   01_tokenizer:
-    input_hash: sha256:...  # output hash of the stage before
-    output_hash: sha256:...  # input hash of the next stage
+    input_hash: sha256:...  # hash de salida de la etapa anterior
+    output_hash: sha256:...  # hash de entrada de la etapa siguiente
 gates:
-  mmlu:      >= baseline + 0.5   # no regression
+  mmlu:      >= baseline + 0.5   # sin regresión
   humaneval: >= baseline + 1.0
   safety_refusal_rate: <= 0.05
-  kl_from_reference: <= 25.0  # KL budget gate
+  kl_from_reference: <= 25.0  # control del límite de KL
   cost_total_usd: <= 50000
 ```
 
-## Defaults de gates en main.py
+## Valores por defecto de umbrales en main.py
 type: defaults
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/code/main.py
 
@@ -96,7 +96,7 @@ from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/code/main.py
 | `safety_refusal_rate` | 0.05 | op `<=` |
 | `kl_from_reference` | 25.0 | op `<=` |
 | `cost_total_usd` | 50000.0 | op `<=` |
-| `budget_usd` | 50000.0 | El run se detiene por encima |
+| `budget_usd` | 50000.0 | La ejecución se detiene si se supera |
 | `seed` | 42 | En `Manifest` |
 
 ## Los tres capstones, lado a lado
@@ -104,14 +104,14 @@ type: comparison
 span: 2
 from: phases/19-capstone-projects/38-classifier-finetuning, phases/19-capstone-projects/39-instruction-tuning-sft, phases/19-capstone-projects/40-dpo-from-scratch
 
-| Factor | 38 Head swap de clasificador | 39 Instruction SFT | 40 DPO |
+| Factor | 38 Intercambio de cabeza del clasificador | 39 SFT de instrucciones | 40 DPO |
 |---|---|---|---|
-| Construye | Body + mean pool + head de 2 clases | `TinyGPT` entrenado en tokens de respuesta | Policy contra una referencia congelada |
+| Construye | Body + mean pool + cabeza de 2 clases | `TinyGPT` entrenado en tokens de respuesta | Política contra referencia congelada |
 | Datos | 800 SMS, 640 train, 160 test | 200 pares, 160 train, 40 test | 12 tríos (prompt, chosen, rejected) |
-| Modelo | hidden 64, 4 heads, 2 bloques, max 32 | hidden 96, 2 bloques | hidden 64, 2 bloques |
-| Train | 20 epochs solo head, 20 completo | 20 epochs, lr 5e-4 | 30 epochs, beta 0.2, lr 1e-3 |
-| Métrica | Precision, recall, F1, confusión | Exact-match por categoría | Margin de chosen menos rejected |
-| Chequeo | Solo head y completo reportan ambos | El exact-match sube con los epochs | El loss baja, el margin crece |
+| Modelo | hidden 64, 4 cabezas, 2 bloques, max 32 | hidden 96, 2 bloques | hidden 64, 2 bloques |
+| Entrenamiento | 20 epochs solo cabeza, 20 completo | 20 epochs, lr 5e-4 | 30 epochs, beta 0.2, lr 1e-3 |
+| Métrica | Precisión, recall, F1, confusión | Exact-match por categoría | Margen de chosen menos rejected |
+| Comprobación | Solo cabeza y completo reportan ambos | El exact-match sube con las épocas | La pérdida baja, el margen crece |
 
 ## Llamadas clave en los capstones
 type: task-table
@@ -120,31 +120,31 @@ from: phases/19-capstone-projects/38-classifier-finetuning/code/main.py, phases/
 
 | Tarea | Código |
 |---|---|
-| Congela el body para entrenamiento solo del head | `freeze_body(model)` |
-| Pool de hidden states con el mask | `mean_pool(h, mask)` |
-| Batea un batch y marca labels con -100 | `sft_collate(batch)` |
-| Loss causal sobre tokens de respuesta | `shifted_loss(logits, labels)` |
-| Pontúa una completación bajo un modelo | `sequence_log_prob(...)` |
-| Loss DPO y margin de reward implícito | `dpo_loss(lp_w_pol, lp_l_pol, lp_w_ref, lp_l_ref, beta=cfg.beta)` |
-| Arranca la policy desde la referencia | `policy.load_state_dict(reference.state_dict())` |
+| Congela el body para entrenar solo la cabeza | `freeze_body(model)` |
+| Pool de hidden states con la máscara | `mean_pool(h, mask)` |
+| Arma un lote y marca etiquetas con -100 | `sft_collate(batch)` |
+| Pérdida causal sobre tokens de respuesta | `shifted_loss(logits, labels)` |
+| Puntúa una completación bajo un modelo | `sequence_log_prob(...)` |
+| Pérdida DPO y margen de recompensa implícito | `dpo_loss(lp_w_pol, lp_l_pol, lp_w_ref, lp_l_ref, beta=cfg.beta)` |
+| Arranca la política desde la referencia | `policy.load_state_dict(reference.state_dict())` |
 
-## Loss DPO
+## Pérdida DPO
 type: annotated-code
 lang: python
 from: phases/19-capstone-projects/40-dpo-from-scratch/code/main.py
 
 ```python
-diff_w = logp_w_pol - logp_w_ref  # chosen log-ratio
-diff_l = logp_l_pol - logp_l_ref  # rejected log-ratio
-margin = diff_w - diff_l  # implicit reward difference
+diff_w = logp_w_pol - logp_w_ref  # logaritmo del cociente de la elegida
+diff_l = logp_l_pol - logp_l_ref  # logaritmo del cociente de la rechazada
+margin = diff_w - diff_l  # diferencia de recompensa implícita
 z = beta * margin
-loss = -F.logsigmoid(z)  # numerically stable
+loss = -F.logsigmoid(z)  # estable numéricamente
 for p in reference.parameters():
-    p.requires_grad = False  # reference never trains
+    p.requires_grad = False  # la referencia no se entrena
 reference.eval()
 ```
 
-## Líneas de log del capstone 07
+## Líneas de registro del capstone 07
 type: command-table
 from: phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline/docs/en.md
 
@@ -154,9 +154,9 @@ from: phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline/docs/en.md
 | `val loss 1.42 -> 1.03` | SFT, 3 epochs en 8xH100 |
 | `1 epoch, beta=0.08, 4xH100` | Corrida de DPO |
 | `GPTQ-INT4 4.6 GB, AWQ-INT4 4.8 GB` | Tamaños de cuantización |
-| `EAGLE-3 acceptance 0.74` | Check de speculative decoding |
-| `p99 126ms @ bs=8` | Latencia de cola en batch 8 |
-| `MMLU-Pro +3.2, MT-Bench-v2 +0.41` | Ganancia de eval sobre el base |
+| `EAGLE-3 acceptance 0.74` | Comprobación de decodificación especulativa |
+| `p99 126ms @ bs=8` | Latencia de cola en lote 8 |
+| `MMLU-Pro +3.2, MT-Bench-v2 +0.41` | Ganancia de evaluación sobre la base |
 
 ## Solución de problemas
 type: troubleshooting
@@ -164,32 +164,32 @@ from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, 
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| `HOLD: missing metric <metric>` | El report de eval no tiene valor | Agrega la métrica a la etapa de eval |
-| `input hash missing for stage` | El artifact upstream no está en el store | Re-corre la etapa upstream |
+| `HOLD: missing metric <metric>` | El informe de evaluación no tiene valor | Agrega la métrica a la etapa de evaluación |
+| `input hash missing for stage` | El artefacto anterior no está en el almacén | Re-corre la etapa anterior |
 | `halted_over_budget` | Costo total sobre `budget_usd` | Arregla la estimación de costo en el plan |
-| El modelo DPO pasó por la ruta SFT | Artifacts sin tipo | Artifacts tipados y firmas de etapa |
-| El modelo aprende a predecir la instrucción | Sin loss mask | `-100` en instrucción, pad, frontera |
-| El fine-tuning completo hace overfit con 800 ejemplos | Datos chicos lavan el body | Entrena solo el head |
-| La accuracy de MMLU-Pro salta | Contaminación en los datos de entrenamiento | Check MinHash, rechaza cualquier overlap |
+| El modelo DPO pasó por la ruta SFT | Artefactos sin tipo | Artefactos tipados y firmas de etapa |
+| El modelo predice la instrucción | Falta una máscara de pérdida | Usa `-100` en instrucciones, relleno y límites |
+| El ajuste fino completo sobreajusta con 800 ejemplos | Pocos datos alteran el modelo base | Entrena solo la cabeza |
+| La exactitud de MMLU-Pro salta | Contaminación en los datos de entrenamiento | Comprobación MinHash, rechaza cualquier solapamiento |
 | DPO prefiere completaciones cortas | Sesgo de longitud | Divide log-prob por la longitud de la completación |
 
 ## Rollback y consejos
 type: tips
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, phases/19-capstone-projects/40-dpo-from-scratch/docs/en.md
 
-- Corre `plan` primero siempre. Es gratis. `run` es caro.
-- Barato de re-correr: tokenizer, eval, cuantización, servidor de inferencia.
+- Corre `plan` primero siempre: es gratis; `run` es caro.
+- Barato de re-correr: tokenizador, evaluación, cuantización, servidor de inferencia.
 - Medio: SFT, DPO, CAI. Conserva el modelo base.
-- Caro: pre-entrenamiento. Usa el último checkpoint bueno.
-- Un fallo en la etapa 06 invalida 06 a 12. En la 11, solo 11 y 12.
-- Dirige artifacts por hash. Un filename como `latest.pt` es una trampa.
+- El preentrenamiento es costoso. Usa el último punto de control válido.
+- Un fallo en la etapa 06 invalida 06 a 12; en la 11, solo 11 y 12.
+- Dirige artefactos por hash; un nombre como `latest.pt` es una trampa.
 - FLOPs de pre-entrenamiento: 6 x params x tokens.
 
 ## Preguntas y respuestas
 type: qa
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, phases/19-capstone-projects/40-dpo-from-scratch/docs/en.md, phases/19-capstone-projects/39-instruction-tuning-sft/docs/en.md
 
-- **¿Qué dos gates atrapan la mayoría de desastres?** Un gate de regresión y un gate de presupuesto KL.
-- **¿Reproducible o determinista?** Reproducible. Los floats difieren al nivel 1e-5.
-- **¿Por qué log Z(x) desaparece de DPO?** Es el mismo para chosen y rejected.
-- **¿Por qué greedy para exact-match?** La temperatura hace estocástica la métrica.
+- **¿Qué dos umbrales atrapan más desastres?** Uno de regresión y otro de presupuesto KL.
+- **¿Reproducible o determinista?** Reproducible; los floats difieren en 1e-5.
+- **¿Por qué log Z(x) desaparece de DPO?** Es igual para chosen y rejected.
+- **¿Por qué greedy para exact-match?** La temperatura vuelve estocástica la métrica.

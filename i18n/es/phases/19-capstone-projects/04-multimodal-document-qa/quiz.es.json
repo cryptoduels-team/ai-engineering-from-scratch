@@ -1,0 +1,90 @@
+{
+  "lesson": "04-multimodal-document-qa",
+  "title": "Proyecto final 04 — Preguntas y respuestas sobre documentos multimodales (análisis visual de PDF, tablas y gráficos)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el estado del arte en 2026 prefiere la interacción tardía centrada en la visión en lugar de OCR y luego texto en PDFs financieros y artículos científicos?",
+      "options": [
+        "Los pipelines de OCR deforman tablas rotadas, ecuaciones densas e imágenes de gráficos, y pierden la mitad de la señal",
+        "El OCR no puede ejecutarse en GPU",
+        "Los modelos de visión son más baratos por página",
+        "El OCR es más lento que el renderizado"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué significa la interacción tardía en la recuperación estilo ColPali?",
+      "options": [
+        "Cada token de la consulta puntúa contra cada token de parche, y los máximos por token se suman mediante MaxSim",
+        "Los embeddings se calculan después de que el usuario hace clic en un resultado",
+        "El modelo de reordenación solo se ejecuta sobre el candidato final",
+        "Los embeddings se posponen hasta el momento de la evaluación"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Aproximadamente cuántos vectores de parche genera un embedding de ColQwen por página y qué problema de almacenamiento eso crea?",
+      "options": [
+        "Exactamente 128 vectores, que caben sin problema en cualquier base de datos vectorial",
+        "Alrededor de 2048 vectores de parche por página, lo que infla el almacenamiento bruto frente a los índices de un solo vector",
+        "1 vector por página, sin problema de almacenamiento",
+        "16 vectores con una sobrecarga de almacenamiento despreciable"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace DocPruner en este pipeline?",
+      "options": [
+        "Elimina páginas duplicadas del PDF antes de la ingesta",
+        "Comprime el índice multi-vector conservando los parches de alta señal en cerca de un 50%, con una pérdida de precisión despreciable",
+        "Recorta bounding boxes alrededor de las regiones con evidencia",
+        "Reescribe el embedding de la consulta para obtener vectores más cortos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué sigue incrustado un canal de texto OCR en algunas páginas?",
+      "options": [
+        "Los VLM no pueden leer imágenes a 180 DPI",
+        "El OCR es la modalidad principal de recuperación",
+        "Mejora la calidad del renderizado de los PDF",
+        "Las páginas con muchas ecuaciones y muchas tablas se benefician de un respaldo de texto además de la imagen"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿A qué benchmark apunta este proyecto final para la evaluación de recuperación centrada en la visión?",
+      "options": [
+        "ViDoRe v3",
+        "RewardBench-2",
+        "MMLU-Pro",
+        "SWE-bench Pro"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿A qué se refiere la rúbrica con el grounding en la región de evidencia?",
+      "options": [
+        "Latencia del re-ranker en la cola p99",
+        "Cantidad total de páginas recuperadas por consulta",
+        "Fracción de las bounding boxes citadas que realmente contienen el fragmento de la respuesta",
+        "Ratio de compresión logrado por DocPruner"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

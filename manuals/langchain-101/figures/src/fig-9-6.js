@@ -53,8 +53,8 @@ const keys = Object.entries(data.causes.codes);
 
 module.exports = figure('fig-9-6', {
   height: bottom + 40 + keys.length * 15 + 8,
-  title: 'Los mismos 27 tests en tres modelos reales',
-  desc: `Cada fila es un test del service de referencia, y cada columna es una run de toda la suite. ${data.models.map(m => `${m.label}: ${m.reps.map(r => `${r.passed} de ${r.total}`).join(', ')}`).join('. ')}. Una letra en una celda fallida nombra la causa, con la llave debajo de la cuadrícula.`,
+  title: 'Las mismas 27 pruebas en tres modelos reales',
+  desc: `Cada fila es una prueba del servicio de referencia, y cada columna es una ejecución de toda la suite. ${data.models.map(m => `${m.label}: ${m.reps.map(r => `${r.passed} de ${r.total}`).join(', ')}`).join('. ')}. Una letra en una celda fallida nombra la causa, con la llave debajo de la cuadrícula.`,
 }, f => {
   for (const g of groups) {
     const width = g.reps * (CELL + GAP) - GAP;
@@ -65,8 +65,8 @@ module.exports = figure('fig-9-6', {
       f.text(cx, 54, String(rep.passed), { size: 11, anchor: 'middle', hue: 'plum' });
     });
   }
-  f.text(16, 40, 'run de la suite', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(16, 54, 'tests pasados en la run', { size: 11, serif: true, hue: 'plum' });
+  f.text(16, 40, 'ejecución de la suite', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(16, 54, 'pruebas pasadas en la ejecución', { size: 11, serif: true, hue: 'plum' });
   ROWS.forEach(([name, label], r) => {
     const y = TOP + r * ROW;
     if (r === 20) f.rule(16, y - 2, 630, y - 2, { hue: 'ink-mute', dash: 'dashed' });
@@ -89,7 +89,7 @@ module.exports = figure('fig-9-6', {
       });
     }
   });
-  f.text(groups[groups.length - 1].x + 32, TOP + 21 * ROW + 12, 'tests del service,', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(groups[groups.length - 1].x + 32, TOP + 21 * ROW + 12, 'pruebas del servicio,', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(groups[groups.length - 1].x + 32, TOP + 22 * ROW + 12, 'no corridos en Claude', { size: 11, serif: true, hue: 'ink-soft' });
   keys.forEach(([code, text], k) => {
     const y = bottom + 30 + k * 15;

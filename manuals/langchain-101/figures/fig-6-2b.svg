@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 322" role="img" aria-labelledby="fig-6-2b-title fig-6-2b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-6-2b-title">El grafo de chistes como lo dibuja LangGraph</title>
-  <desc id="fig-6-2b-desc">El grafo de chistes compilado dibujado desde su salida draw_mermaid, de arriba abajo. Tiene 7 nodos y 7 aristas. Las 3 aristas conditional son pick a publish, pick a retry, plan a write_joke. La arista desde plan viene de add_conditional_edges con Send. Las dos aristas desde pick vienen del tipo de retorno Command de pick, sin ninguna llamada a add_edge.</desc>
+  <desc id="fig-6-2b-desc">El grafo de chistes compilado dibujado desde su salida draw_mermaid, de arriba abajo. Tiene 7 nodos y 7 aristas. Las 3 aristas condicionales son pick a publish, pick a retry, plan a write_joke. La arista desde plan viene de add_conditional_edges con Send. Las dos aristas desde pick vienen del tipo de retorno Command de pick, sin ninguna llamada a add_edge.</desc>
   <defs><marker id="fig-6-2b-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-6-2b-head-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-amber-ink, #85590c)"/></marker></defs>
   <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">GET_GRAPH().DRAW_MERMAID()</text>
-  <text x="620" y="20" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">4 aristas plain, 3 conditional</text>
+  <text x="620" y="20" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">4 aristas simples, 3 condicionales</text>
   <line x1="320" y1="68" x2="320" y2="85" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-6-2b-head-ink)"/>
   <line x1="312" y1="194" x2="265" y2="211" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-6-2b-head-amber)"/>
   <line x1="328" y1="194" x2="375" y2="211" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-6-2b-head-amber)"/>

@@ -1,0 +1,78 @@
+{
+  "lesson": "23-watermarking-synthid-stable-signature-c2pa",
+  "title": "Marca de agua — SynthID, Stable Signature, C2PA",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cómo incrusta una señal el marcado de tokens al estilo de Kirchenbauer (SynthID-text)?",
+      "options": [
+        "Cifrando la salida con una clave pública",
+        "En cada paso de decodificación, se aplica un hash a los K tokens anteriores para particionar el vocabulario en conjuntos verde/rojo y sesgar el muestreo hacia el verde; la detección cuenta los tokens verdes mediante una puntuación z",
+        "Insertando un comentario HTML oculto",
+        "Modificando la plantilla del prompt"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la limitación principal de las marcas de agua de texto frente al parafraseo?",
+      "options": [
+        "El parafraseo solo afecta a las marcas de agua de imagen",
+        "En realidad resisten el parafraseo",
+        "El parafraseo refuerza la marca de agua",
+        "Reformular o parafrasear el texto destruye la señal estadística de los tokens verdes"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace Stable Signature (Fernandez et al., ICCV 2023)?",
+      "options": [
+        "Agrega una marca de agua visible en la esquina de la imagen",
+        "Firma los metadatos con una clave privada",
+        "Usa C2PA para firmar la imagen al subirla",
+        "Ajusta finamente el decodificador de difusión latente para que cada imagen generada lleve un mensaje incrustado fijo, detectable a partir del latente"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué demuestra el resultado de mayo de 2024 'Stable Signature is Unstable'?",
+      "options": [
+        "La marca de agua es demostrablemente infalsificable",
+        "La marca de agua requiere C2PA para funcionar",
+        "La marca de agua solo falla con la compresión JPEG",
+        "El ajuste fino del decodificador posterior a la generación puede eliminar la marca de agua conservando la calidad de la imagen, lo que socava la robustez adversaria"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo se complementan los metadatos C2PA y las marcas de agua?",
+      "options": [
+        "C2PA reemplaza por completo las marcas de agua",
+        "Los metadatos se pueden eliminar, pero llevan una rica cadena de procedencia; las marcas de agua persisten tras la transcodificación, pero transportan pocos bits; combinadas, ofrecen una historia de procedencia útil",
+        "Las marcas de agua están firmadas con las mismas claves que C2PA",
+        "Son intercambiables"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la 'ausencia de señal de SynthID' NO es prueba de autenticidad (origen humano)?",
+      "options": [
+        "Porque SynthID es de código cerrado",
+        "Porque SynthID siempre genera falsos positivos en texto humano",
+        "Porque SynthID solo marca las generaciones de los modelos con SynthID habilitado; el contenido de cualquier modelo sin SynthID queda sin marca de agua de forma predeterminada",
+        "Porque SynthID solo funciona en las salidas de Gemini"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

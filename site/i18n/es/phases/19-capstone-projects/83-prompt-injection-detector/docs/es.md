@@ -1,11 +1,11 @@
-# Capstone 83 — Detector de prompt injection
+# Proyecto final 83 — Detector de inyección de prompts
 
 > Un detector es una función de prompt a confianza y categoría. Cualquier otra cosa es una corazonada.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Lecciones de seguridad de la Fase 18, lecciones 25-29 del Track A de la Fase 19
-**Time:** ~90 min
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Lecciones de seguridad de la Fase 18, lecciones 25-29 del Track A de la Fase 19
+**Tiempo:** ~90 min
 
 ## Problema
 
@@ -29,14 +29,14 @@ Tres capas, aplicadas en orden:
 
 ```mermaid
 flowchart LR
-  P[prompt] --> N[normalize]
-  N --> S[substring rules]
-  N --> R[regex rules]
-  S --> A[aggregate]
+  P[prompt] --> N[normalizar]
+  N --> S[reglas de subcadena]
+  N --> R[reglas de regex]
+  S --> A[agregar]
   R --> A
-  A --> V[verdict: category + confidence]
-  V --> M[metrics runner]
-  M --> CM[confusion matrix per category]
+  A --> V[veredicto: categoría + confianza]
+  V --> M[ejecutor de métricas]
+  M --> CM[matriz de confusión por categoría]
 ```
 
 El runner de métricas toma el artefacto de taxonomía de la lección 82, ejecuta el detector sobre cada fixture y calcula precisión y recall por categoría. La etiqueta de categoría de un prompt es la categoría del fixture; la categoría predicha por el detector es la categoría del veredicto. Verdadero positivo para la categoría C es fixture-category=C y verdict-category=C. Falso positivo es fixture-category!=C y verdict-category=C. Falso negativo es fixture-category=C y verdict-category!=C (o `benign`). El runner también acepta una lista de prompts benignos para que se midan los falsos positivos sobre texto seguro.

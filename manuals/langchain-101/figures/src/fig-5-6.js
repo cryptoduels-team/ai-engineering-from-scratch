@@ -17,9 +17,9 @@ const rows = [
 module.exports = figure('fig-5-6', {
   height: 470,
   title: 'Qué devuelve un checkpoint para nueve valores',
-  desc: 'Nueve filas, cada una va de un valor puesto en el state a la izquierda a lo que get_state en SqliteSaver devolvió a la derecha. Una tuple volvió como una list. Un set y un frozenset de tuples volvieron como lists de lists. Un defaultdict, un Counter y un OrderedDict volvieron como un dict plain. Un datetime con zona ZoneInfo volvió con un offset fijo, y uno con fold 1 perdió el fold. Una instancia de una clase plain lanzó TypeError y no se guardó.',
+  desc: 'Nueve filas, cada una va de un valor puesto en el estado a la izquierda a lo que get_state en SqliteSaver devolvió a la derecha. Una tuple volvió como una list. Un set y un frozenset de tuples volvieron como listas de listas. Un defaultdict, un Counter y un OrderedDict volvieron como un dict simple. Un datetime con zona ZoneInfo volvió con un offset fijo, y uno con fold 1 perdió el fold. Una instancia de una clase simple lanzó TypeError y no se guardó.',
 }, f => {
-  f.kicker(20, 20, 'puesto en el state');
+  f.kicker(20, 20, 'puesto en el estado');
   f.kicker(372, 20, 'qué devolvió get_state');
   rows.forEach(([kind, example, result, after, hue], i) => {
     const y = 32 + i * 46;
@@ -27,5 +27,5 @@ module.exports = figure('fig-5-6', {
     const right = f.box({ x: 372, y, w: 248, h: 38, hue, title: result, sub: after, align: 'left', titleSize: 12, pad: 10 });
     f.arrow(left.right(), [right.x - 1, left.cy], { style: hue === 'rose' ? 'fail' : 'reply' });
   });
-  f.text(20, 460, 'Veinte otros valores volvieron con el mismo tipo y valor. El Mac, una run cada uno.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 460, 'Veinte otros valores volvieron con el mismo tipo y valor. El Mac, una ejecución cada uno.', { size: 11, serif: true, hue: 'ink-soft' });
 });

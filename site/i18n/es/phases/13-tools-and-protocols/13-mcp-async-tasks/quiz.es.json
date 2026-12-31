@@ -1,6 +1,6 @@
 {
   "lesson": "13-mcp-async-tasks",
-  "title": "MCP Tasks Extension: Durable Work on a Stateless Core",
+  "title": "Extensión Tasks de MCP: trabajo duradero sobre un núcleo sin estado",
   "questions": [
     {
       "stage": "pre",

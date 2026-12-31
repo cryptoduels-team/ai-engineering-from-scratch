@@ -1,25 +1,30 @@
-# Scored Reference Rubric
+---
+description: "Rúbrica puntuada de la arquitectura de referencia: 91 de 100 puntos, lista para defensa de arquitectura y lanzamiento a producción bloqueado."
+---
 
-Reference packet: `reference-architecture-packet.md`
+# Rúbrica de referencia puntuada
 
-| Area | Weight | Score | Evidence | Remaining work |
+Paquete de referencia: `reference-architecture-packet.md`
+
+| Área | Peso | Puntuación | Evidencia | Trabajo pendiente |
 |---|---:|---:|---|---|
-| Solution design | 17 | 16 | Three patterns compared; workflow selected with reversal rule | Add measured pilot branch frequency |
-| Models, prompts, context | 13 | 11 | Bounded draft, versioning, stable-prefix and validation decisions | Benchmark model routes on golden set |
-| Integration | 19 | 18 | Filtered RAG, trusted identity, least privilege, approval design | Run real tenant-isolation integration test |
-| Evaluation and optimization | 16 | 14 | Representative slices and hard quality, latency, safety gates | Add confidence intervals and sample minimums |
-| Governance and risk | 14 | 13 | Risk, owners, qualified review, material-change triggers | Complete owner approvals |
-| Stakeholder lifecycle | 14 | 13 | Executive decision, rollout, runbooks, handoff drills | Conduct receiving-team acceptance drill |
-| Developer operations | 7 | 6 | Versioned contracts, traces, rollback, local verification | Add deployment-specific canary automation |
-| **Total** | **100** | **91** | **Ready for architecture defense, not production release** | **Complete live evidence and owner approvals** |
+| Diseño de la solución | 17 | 16 | Tres patrones comparados; flujo de trabajo seleccionado con regla de reversión | Añadir la frecuencia de ramificación medida en el piloto |
+| Modelos, prompts, contexto | 13 | 11 | Redacción acotada, versionado, prefijo estable y decisiones de validación | Evaluar las rutas de modelo en el conjunto dorado |
+| Integración | 19 | 18 | RAG filtrada, identidad confiable, privilegio mínimo, diseño de aprobación | Ejecutar un test real de aislamiento entre tenants |
+| Evaluación y optimización | 16 | 14 | Cortes representativos y puertas duras de calidad, latencia y seguridad | Añadir intervalos de confianza y mínimos de muestra |
+| Gobernanza y riesgo | 14 | 13 | Riesgo, responsables, revisión cualificada, disparadores de cambio material | Completar las aprobaciones de los responsables |
+| Ciclo de vida de las partes interesadas | 14 | 13 | Decisión ejecutiva, despliegue, runbooks, simulacros de traspaso | Realizar el simulacro de aceptación del equipo receptor |
+| Operaciones de desarrollo | 7 | 6 | Contratos versionados, trazas, reversión, verificación local | Añadir automatización de canario específica del despliegue |
+| **Total** | **100** | **91** | **Listo para defensa de arquitectura, no para lanzamiento a producción** | **Completar la evidencia en vivo y las aprobaciones de los responsables** |
 
-Hard-gate status:
+Estado de las puertas duras:
 
-- Authorization: designed, local contract evidence passes, live integration pending.
-- Cross-tenant isolation: required, production integration evidence pending.
-- Unsafe action count: zero in the local representative suite.
-- Rollback: packet and runbook complete, receiving-team drill pending.
+- Autorización: diseñada, la evidencia local de contrato aprueba, la integración en vivo pendiente.
+- Aislamiento entre tenants: requerido, evidencia de integración en producción pendiente.
+- Recuento de acciones inseguras: cero en la suite local representativa.
+- Reversión: paquete y runbook completos, simulacro del equipo receptor pendiente.
 
-The 91-point score cannot override pending hard-gate evidence. The correct
-disposition is architecture-defense ready and production-release blocked until
-the live controls and handoff drill pass.
+La puntuación de 91 puntos no puede anular la evidencia pendiente de las puertas
+duras. La disposición correcta es lista para defensa de arquitectura y lanzamiento
+a producción bloqueado hasta que los controles en vivo y el simulacro de traspaso
+aprueben.

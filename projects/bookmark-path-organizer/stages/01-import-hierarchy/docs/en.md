@@ -1,61 +1,61 @@
-# Import bookmarks with their original hierarchy
+# Importa marcadores con su jerarquía original
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 1 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** TypeScript básico, objetos JSON, arreglos y ejecutar Node 22.18 o posterior. Completa primero las etapas anteriores.
 
-## What you build
+## Qué construyes
 
-Flatten a folder tree while keeping original URLs and every ancestor folder.
+Aplana un árbol de carpetas conservando las URL originales y cada carpeta ascendente.
 
-## Public contract
+## Contrato público
 
 ```typescript
 importBookmarks(input: unknown): Bookmark[]
 ```
 
-Input is an array of folders `{title,children}` or bookmarks `{id,title,url,notes?}`. Return `{id,title,url,notes,folders:string[]}`. IDs must be unique; notes default to an empty string. Validate absolute HTTP(S) URLs without credentials. Limit folder nesting to 32. Stage 1 may validate URLs directly; normalizeURL is introduced in stage 2.
+La entrada es un arreglo de carpetas `{title,children}` o marcadores `{id,title,url,notes?}`. Devuelve `{id,title,url,notes,folders:string[]}`. Los ids deben ser únicos; `notes` vale una cadena vacía por defecto. Valida URL HTTP(S) absolutas sin credenciales. Limita el anidamiento de carpetas a 32. La etapa 1 puede validar las URL directamente; `normalizeURL` se presenta en la etapa 2.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Cambia `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-A folder `Maps / Basics` containing bookmark `a` produces `folders:["Maps","Basics"]`; the original `https://EXAMPLE.invalid/#intro` remains verbatim. An empty input returns `[]`.
+Una carpeta `Maps / Basics` que contiene el marcador `a` produce `folders:["Maps","Basics"]`; el `https://EXAMPLE.invalid/#intro` original permanece literal. Una entrada vacía devuelve `[]`.
 
 ```figure
 pj-bookmark-path-organizer-1
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py bookmark-path-organizer --init my-bookmark-path-organizer
 python3 scripts/project_test.py bookmark-path-organizer --stage 1 --path my-bookmark-path-organizer --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Reject duplicate IDs, missing titles, non-string notes and unsafe protocols. Recurse with a copied ancestor array, not one shared array.
+Rechaza ids duplicados, títulos ausentes, notas que no sean cadenas y protocolos inseguros. Recursa con una copia del arreglo de ancestros, no con un solo arreglo compartido.
 
-## Use your result
+## Usa tu resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-bookmark-path-organizer
 node cli.ts sample.json output
 ```
 
-A standalone reading-path page and bookmarks.json with retained original URLs. Open `output/report.html` and inspect the machine-readable companion files.
+Una página de ruta de lectura independiente y `bookmarks.json` con las URL originales retenidas. Abre `output/report.html` e inspecciona los archivos acompañantes legibles por máquina.
 
-## Extend it
+## Extiéndelo
 
-Add an import adapter for one browser export format while keeping this typed boundary.
+Agrega un adaptador de importación para un formato de exportación de navegador manteniendo esta frontera tipada.
 
-Scope: The importer consumes the documented JSON folder tree, not arbitrary browser HTML. URL equality is document-oriented because fragments are removed; query strings remain significant. Ranking uses lexical tokens, not a remote model. Links are never fetched.
+Alcance: el importador consume el árbol JSON de carpetas documentado, no HTML arbitrario de navegador. La igualdad de URL está orientada al documento porque se eliminan los fragmentos; las cadenas de consulta siguen siendo significativas. El ordenamiento usa tokens léxicos, no un modelo remoto. Los enlaces nunca se solicitan.

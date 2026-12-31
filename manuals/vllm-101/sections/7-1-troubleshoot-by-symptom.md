@@ -52,17 +52,17 @@ caption: Cada fila es una entrada de abajo, en el mismo orden. Lee el síntoma, 
 - **Comprobación:** encuentra la línea que nombra el attention backend, y el error de FlashInfer después de ella.
 - **Arreglo:** agrega `--attention-backend TRITON_ATTN`. [La página de caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache) muestra nuestro caso.
 
-### The first start stops with a message that nvcc is missing
+### El primer arranque se detiene con un mensaje de que falta nvcc
 
 - **Causa:** FlashInfer compila sus kernels en el primer arranque, y el host tiene un driver pero no la toolchain de CUDA. Vimos esto en una instalación nueva de 0.31.0 con uv en nuestro nodo L4.
 - **Comprobación:** el error viene de `flashinfer/jit/cpp_ext.py` y dice `Could not find nvcc and default cuda_home='/usr/local/cuda' doesn't exist`.
 - **Arreglo:** instala una toolchain de CUDA, fíjala en `CUDA_HOME`, y arranca de nuevo. O usa la imagen oficial, que trae la toolchain.
 
-### The sampler fails to compile after you set CUDA_HOME
+### El sampler falla al compilar después de fijar CUDA_HOME
 
-- **Cause:** the toolkit on the host does not match the CUDA build of PyTorch, so the FlashInfer sampler cannot compile. With a host toolkit at nvcc 13.4, we saw this on our L4 node.
-- **Check:** the error says `CUDA compiler and CUDA toolkit headers are incompatible`.
-- **Fix:** install the toolkit version that matches your PyTorch build. Or start with `VLLM_USE_FLASHINFER_SAMPLER=0`, as [the FP8 KV cache page](#s-fit-more-users-with-an-fp8-kv-cache) does.
+- **Causa:** el toolkit del host no coincide con el build de CUDA de PyTorch, así que el sampler de FlashInfer no puede compilar. Con un toolkit del host en nvcc 13.4, vimos esto en nuestro nodo L4.
+- **Comprobación:** el error dice `CUDA compiler and CUDA toolkit headers are incompatible`.
+- **Arreglo:** instala la versión del toolkit que coincide con tu build de PyTorch. O arranca con `VLLM_USE_FLASHINFER_SAMPLER=0`, como [la página de caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache).
 
 ### Un DGX Spark se queda sin memoria aunque la fracción deja espacio
 
@@ -90,17 +90,17 @@ caption: Cada fila es una entrada de abajo, en el mismo orden. Lee el síntoma, 
 
 ### La longitud máxima es más corta después de una actualización
 
-- **Causa:** la versión 0.30.0 cambió cómo lee vLLM el context scaling como YaRN, y algunos modelos ahora reciben una longitud derivada más corta.
+- **Causa:** la versión 0.30.0 cambió cómo lee vLLM el context scaling como YaRN. Algunos modelos ahora reciben una longitud derivada más corta.
 - **Comprobación:** compara la longitud derivada en el log de arranque con la anterior.
 - **Arreglo:** fija `--max-model-len` tú mismo, después de confirmar que el modelo soporta la longitud.
 
 ## Las peticiones fallan mientras el servidor corre
 
-### A request returns HTTP 400 about the maximum context length
+### Una petición devuelve HTTP 400 sobre la longitud máxima de contexto
 
-- **Cause:** the prompt tokens plus `max_tokens` are more than `--max-model-len`.
-- **Check:** the error says `This model's maximum context length is` and gives the counts. When `max_tokens` alone is above the limit, the error says that `max_tokens` cannot be greater than `max_model_len`, as it did on our L4.
-- **Fix:** send a shorter prompt or a smaller `max_tokens`, or start the server with a larger maximum length if the pool allows it.
+- **Causa:** los tokens del prompt y `max_tokens` suman más que `--max-model-len`.
+- **Comprobación:** el error dice `This model's maximum context length is` y da los conteos. Cuando `max_tokens` solo ya está arriba del límite, el error dice que `max_tokens` no puede ser mayor que `max_model_len`, como ocurrió en nuestra L4.
+- **Arreglo:** envía un prompt más corto o un `max_tokens` menor, o arranca con longitud máxima mayor si el pool lo permite.
 
 ### Cada petición falla después de un error en el engine
 
@@ -114,17 +114,17 @@ caption: Cada fila es una entrada de abajo, en el mismo orden. Lee el síntoma, 
 
 - **Causa:** las peticiones esperan en la cola porque el pool o el lote está lleno.
 - **Comprobación:** `vllm:num_requests_waiting` está arriba de 0 y `vllm:kv_cache_usage_perc` está cerca de 1.
-- **Arreglo:** atiende a menos usuarios en la GPU, o abre espacio en el pool con una caché KV FP8 o una longitud máxima más corta.
+- **Arreglo:** atiende a menos usuarios en la GPU, o abre espacio en el pool con una caché KV FP8. También sirve una longitud máxima más corta.
 
 ### El stream tiene brechas largas cuando muchos usuarios están activos
 
 - **Causa:** los prompts nuevos comparten pasos de decode con las peticiones activas, y los prompts largos toman una gran parte de cada paso.
 - **Comprobación:** compara el P99 ITL con el ITL mediano. Una brecha grande significa paradas, no una GPU lenta.
-- **Arreglo:** baja el presupuesto de tokens, como muestra [la página del token budget](#s-keep-long-prompts-from-stalling-short-ones). En nuestras máquinas las brechas también dependían de las longitudes de los prompts y del engine, como muestra [la página de engines](#s-decide-between-vllm-and-sglang).
+- **Arreglo:** baja el presupuesto de tokens, como muestra [la página del token budget](#s-keep-long-prompts-from-stalling-short-ones). En nuestras máquinas las brechas también dependían de las longitudes de los prompts y del engine. [La página de engines](#s-decide-between-vllm-and-sglang) lo muestra.
 
 ### El contador de preemption sube
 
-- **Causa:** una petición activa necesitó un bloque nuevo y no había ninguno libre. vLLM detiene la petición y la calcula de nuevo después.
+- **Causa:** una petición activa necesitó un bloque y no había ninguno libre. vLLM detiene la petición y la recalcula después.
 - **Comprobación:** `vllm:num_preemptions_total` sube, y la línea periódica del log muestra un conteo de preemption.
 - **Arreglo:** sube `--gpu-memory-utilization`, o baja `--max-num-seqs` o `--max-num-batched-tokens`.
 
@@ -166,22 +166,22 @@ caption: Cada fila es una entrada de abajo, en el mismo orden. Lee el síntoma, 
 - **Comprobación:** corre las mismas peticiones sin `--speculative-config`.
 - **Arreglo:** actualiza, o apaga la especulación para tráfico JSON.
 
-### La salida cambia de run a run
+### La salida cambia de ejecución a run
 
-- **Causa:** vLLM no promete la misma salida por defecto. El lote al que se une una petición cambia el orden de las sumas. Un acierto de la caché de prefijos también puede cambiar una salida greedy. En nuestros runs con Qwen3-0.6B con un usuario, una caché caliente cambió 11 de 32 salidas greedy. Esa GPU era una L4 compartida sin clock lock. Un cambio de dtype, como BF16 a FP16, también cambia la mayoría de las salidas.
+- **Causa:** vLLM no promete la misma salida por defecto. El lote al que se une una petición cambia el orden de las sumas. Un acierto de la caché de prefijos también puede cambiar una salida greedy. En nuestras ejecuciones con Qwen3-0.6B con un usuario, una caché caliente cambió 11 de 32 salidas greedy. Esa GPU era una L4 compartida sin clock lock. Un cambio de dtype, como BF16 a FP16, también cambia la mayoría de las salidas.
 - **Comprobación:** envía la misma petición sola dos veces. Si las respuestas coinciden, el lote causa el cambio. Si difieren, la segunda petición puede acertar en la caché de prefijos. Repite la prueba con `--no-enable-prefix-caching`. Si ahora las respuestas coinciden, la caché causa el cambio.
-- **Arreglo:** offline, fija `VLLM_ENABLE_V1_MULTIPROCESSING=0`. Online, el modo batch-invariant ayuda, pero en 0.31.0 no cubre todos los caminos. Reinicia la caché de prefijos entre los runs que compares. [La página de reproducibilidad](#s-get-reproducible-outputs) lo cubre.
+- **Arreglo:** offline, fija `VLLM_ENABLE_V1_MULTIPROCESSING=0`. Online, el modo batch-invariant ayuda, pero en 0.31.0 no cubre todos los caminos. Reinicia la caché de prefijos entre las ejecuciones que compares. [La página de reproducibilidad](#s-get-reproducible-outputs) lo cubre.
 
 ## El benchmark es incorrecto
 
-### El segundo run del benchmark es más rápido que el primero
+### La segunda ejecución del benchmark es más rápido que el primero
 
 - **Causa:** con una semilla fija, el dataset random envía los mismos prompts de nuevo, y la caché de prefijos los atiende. En nuestra prueba con Qwen3-0.6B a 16 usuarios, una repetición sin reinicio leyó un TTFT mediano unas 6 veces más bajo. Esa GPU era una L4 compartida sin clock lock.
-- **Comprobación:** `vllm:prefix_cache_hits_total` sube durante el segundo run.
-- **Arreglo:** reinicia la caché de prefijos antes de cada run, usa una semilla nueva, y registra los tokens en caché. [La página de benchmark](#s-benchmark-your-server-in-15-minutes) da el protocolo. La ruta `POST /reset_prefix_cache` existe solo con `VLLM_SERVER_DEV_MODE=1`, así que úsala solo en un servidor que no esté expuesto.
+- **Comprobación:** `vllm:prefix_cache_hits_total` sube durante la segunda ejecución.
+- **Arreglo:** reinicia la caché de prefijos antes de cada ejecución, usa una semilla nueva, y registra los tokens en caché. [La página de benchmark](#s-benchmark-your-server-in-15-minutes) da el protocolo. La ruta `POST /reset_prefix_cache` existe solo con `VLLM_SERVER_DEV_MODE=1`, así que úsala solo en un servidor que no esté expuesto.
 
 ```takeaways
-- Lee las últimas líneas del log y las métricas de espera y de caché antes de cambiar un flag.
+- Lee las últimas líneas del log y las métricas de espera y de caché. Hazlo antes de cambiar un flag.
 - Comprueba el issue abierto para tu modelo, GPU, y versión antes de culpar a tu setup.
 - Prueba un cambio a la vez, con el mismo benchmark y clock.
 ```

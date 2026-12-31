@@ -1,52 +1,52 @@
 {
   "schemaVersion": 1,
   "id": "reverse-engineering",
-  "title": "Reverse Engineering",
-  "summary": "Read a compiled program you built yourself: parse the file, decode the instructions, lift them to pseudocode, record evidence, and prove a rebuild equal, then learn the field around that pipeline with its main tools.",
+  "title": "Ingeniería inversa",
+  "summary": "Lee un programa compilado que construiste tú mismo: analiza el archivo, decodifica las instrucciones, elévalas a pseudocódigo, registra evidencia y demuestra que la reconstrucción es igual, y luego aprende el campo en torno a ese pipeline con sus herramientas principales.",
   "estimatedMinutes": 1945,
   "stateFile": "REVERSE-ENGINEERING-LEARNING.md",
   "prerequisites": [
     {
       "type": "knowledge",
       "required": true,
-      "title": "Python, hexadecimal, and the command line",
-      "description": "You can read Python, run a command, and convert between hexadecimal and decimal. No prior assembly or binary analysis experience is required."
+      "title": "Python, hexadecimal y la línea de comandos",
+      "description": "Puedes leer Python, ejecutar un comando y convertir entre hexadecimal y decimal. No se requiere experiencia previa en ensamblador ni análisis binario."
     },
     {
       "type": "software",
       "required": true,
-      "title": "Python 3.10 or later",
-      "description": "Every reader, decoder, lifter, and ledger in the path uses the Python standard library only. The compiled fixtures are in the repository."
+      "title": "Python 3.10 o posterior",
+      "description": "Cada lector, decodificador, elevador y registro de la ruta usa solo la biblioteca estándar de Python. Los fixtures compilados están en el repositorio."
     },
     {
       "type": "software",
       "required": false,
-      "title": "clang for rebuilding fixtures and Lesson 36",
-      "description": "clang rebuilds the fixtures from source and compiles the Lesson 36 differential driver. Without it, Lesson 36 reads the committed objects and reports its behaviour claims as unknown."
+      "title": "clang para reconstruir fixtures y la lección 36",
+      "description": "clang reconstruye los fixtures desde el código fuente y compila el driver diferencial de la lección 36. Sin él, la lección 36 lee los objetos confirmados y reporta sus afirmaciones de comportamiento como desconocidas."
     },
     {
       "id": "own-binaries-only",
       "type": "knowledge",
       "required": true,
-      "title": "Analyze only programs you built or are authorized to analyze",
-      "description": "Before Lesson 32's lab, confirm that every target is a program you wrote and compiled, or one with written authorization. Lesson 32 opens with the law and the authorization rules."
+      "title": "Analiza solo programas que construiste o que estás autorizado a analizar",
+      "description": "Antes del laboratorio de la lección 32, confirma que cada objetivo es un programa que escribiste y compilaste, o uno con autorización por escrito. La lección 32 abre con la ley y las reglas de autorización."
     }
   ],
   "invocation": {
-    "codex": "learn-reverse-engineering, or choose it from /skills",
+    "codex": "learn-reverse-engineering, o elige desde /skills",
     "claudeCode": "/learn-reverse-engineering",
-    "portableFallback": "Use learn-reverse-engineering to start or resume the Reverse Engineering path."
+    "portableFallback": "Usa learn-reverse-engineering para iniciar o reanudar la ruta de Ingeniería inversa."
   },
-  "conceptualFallback": "Read the website or each lesson's docs/en.md and trace the named fixture by hand. Record the checkpoint as conceptual and leave decoder, lifter, ledger, and proof evidence pending until the repository and Python 3 are available.",
+  "conceptualFallback": "Lee el sitio web o la docs/en.md de cada lección y traza a mano el fixture nombrado. Registra el punto de control como conceptual y deja pendientes la evidencia de decodificador, elevador, registro y prueba hasta que el repositorio y Python 3 estén disponibles.",
   "quickStart": {
     "estimatedMinutes": 10,
     "lessonPath": "phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch",
-    "goal": "Parse one compiled object you did not hand-write the bytes of, and name its sections, symbols, and relocations.",
+    "goal": "Analiza un objeto compilado cuyos bytes no escribiste a mano, y nombra sus secciones, símbolos y reubicaciones.",
     "workingDirectory": "phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch",
     "command": "python3 code/main.py code/fixtures/ledger-x86_64-O0.o",
     "expectedEvidence": [
-      "The reader names the file format from its first four bytes.",
-      "The section table, the four function symbols, and the relocation records print with their offsets."
+      "El lector nombra el formato del archivo a partir de sus primeros cuatro bytes.",
+      "La tabla de secciones, los cuatro símbolos de función y los registros de reubicación se imprimen con sus desplazamientos."
     ]
   },
   "lessons": [
@@ -61,7 +61,7 @@
       "prerequisiteChecks": [
         "own-binaries-only"
       ],
-      "checkpoint": "Parse an ELF64 and a Mach-O fixture, and match the section, symbol, and relocation output against the recorded reference."
+      "checkpoint": "Analiza un fixture ELF64 y uno Mach-O, y compara la salida de secciones, símbolos y reubicaciones contra la referencia registrada."
     },
     {
       "order": 2,
@@ -71,7 +71,7 @@
       "path": "phases/13-tools-and-protocols/33-disassembly-and-control-flow",
       "minutes": 150,
       "required": true,
-      "checkpoint": "Decode the fixture functions with a result that matches llvm-objdump, then build the control-flow graph and its dominators for grade."
+      "checkpoint": "Decodifica las funciones del fixture con un resultado que coincida con llvm-objdump, y luego construye el grafo de flujo de control y sus dominadores para calificar."
     },
     {
       "order": 3,
@@ -81,7 +81,7 @@
       "path": "phases/13-tools-and-protocols/34-lifting-to-pseudocode",
       "minutes": 150,
       "required": true,
-      "checkpoint": "Lift percent_change to SSA and structured pseudocode, and explain each difference from the Ghidra output."
+      "checkpoint": "Eleva percent_change a SSA y pseudocódigo estructurado, y explica cada diferencia frente a la salida de Ghidra."
     },
     {
       "order": 4,
@@ -91,7 +91,7 @@
       "path": "phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns",
       "minutes": 105,
       "required": true,
-      "checkpoint": "Record one finding as an evidence entry with its confidence, limitations, and residual unknowns, and recompute its evidence id."
+      "checkpoint": "Registra un hallazgo como entrada de evidencia con su confianza, limitaciones e incógnitas residuales, y recalcula su id de evidencia."
     },
     {
       "order": 5,
@@ -101,7 +101,7 @@
       "path": "phases/13-tools-and-protocols/36-rebuild-and-prove-equal",
       "minutes": 110,
       "required": true,
-      "checkpoint": "Run the differential grid and the relocation-masked byte comparison on a rebuilt function, and record the result as evidence."
+      "checkpoint": "Ejecuta la cuadrícula diferencial y la comparación de bytes con reubicaciones enmascaradas sobre una función reconstruida, y registra el resultado como evidencia."
     },
     {
       "order": 6,
@@ -111,7 +111,7 @@
       "path": "phases/13-tools-and-protocols/37-the-reverse-engineering-landscape",
       "minutes": 150,
       "required": true,
-      "checkpoint": "Run the comparison harness on the four fixture functions and explain each place where a tool invents or misses code, then name the same pipeline stage in three tools."
+      "checkpoint": "Ejecuta el arnés de comparación sobre las cuatro funciones del fixture y explica cada lugar donde una herramienta inventa u omite código, y luego nombra la misma etapa del pipeline en tres herramientas."
     },
     {
       "order": 7,
@@ -121,7 +121,7 @@
       "path": "phases/13-tools-and-protocols/38-calling-conventions-and-stack-frames",
       "minutes": 140,
       "required": true,
-      "checkpoint": "Infer parameter count, frame size, and saved registers for one function under three ABIs, and cite the spec rule behind each inference."
+      "checkpoint": "Infiere el número de parámetros, el tamaño de frame y los registros guardados para una función bajo tres ABI, y cita la regla de la spec detrás de cada inferencia."
     },
     {
       "order": 8,
@@ -131,7 +131,7 @@
       "path": "phases/13-tools-and-protocols/39-compiler-idioms-and-optimization",
       "minutes": 150,
       "required": true,
-      "checkpoint": "Recover a divisor from its magic multiplier and shift, and classify the switch lowering of one function at -O0 and -O2 with the evidence instructions."
+      "checkpoint": "Recupera un divisor a partir de su multiplicador mágico y su desplazamiento, y clasifica el lowering del switch de una función en -O0 y -O2 con las instrucciones de evidencia."
     },
     {
       "order": 9,
@@ -141,7 +141,7 @@
       "path": "phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries",
       "minutes": 160,
       "required": true,
-      "checkpoint": "Trace one imported call through its stub and fixup in a Mach-O build, and name the functions of a stripped build with signatures made from the unstripped one."
+      "checkpoint": "Traza una llamada importada a través de su stub y su fixup en un build Mach-O, y nombra las funciones de un build stripped con firmas tomadas del build completo."
     },
     {
       "order": 10,
@@ -151,7 +151,7 @@
       "path": "phases/13-tools-and-protocols/41-recovering-data-and-types",
       "minutes": 140,
       "required": true,
-      "checkpoint": "Infer a struct layout from memory accesses and match every field against the DWARF reader, then resolve one virtual call to its vtable slot."
+      "checkpoint": "Infiere el layout de un struct a partir de accesos a memoria y compara cada campo contra el lector DWARF, y luego resuelve una llamada virtual a su slot de vtable."
     },
     {
       "order": 11,
@@ -161,7 +161,7 @@
       "path": "phases/13-tools-and-protocols/42-dynamic-analysis-of-your-own-program",
       "minutes": 130,
       "required": true,
-      "checkpoint": "Grade the static claims for one build as confirmed, refuted, or not observed from a debugger transcript, and explain the -O2 build where breakpoints never hit."
+      "checkpoint": "Califica las afirmaciones estáticas de un build como confirmadas, refutadas o no observadas a partir de una transcripción de depurador, y explica el build -O2 donde los breakpoints nunca se activan."
     },
     {
       "order": 12,
@@ -171,7 +171,7 @@
       "path": "phases/13-tools-and-protocols/43-bytecode-and-managed-formats",
       "minutes": 150,
       "required": true,
-      "checkpoint": "Parse the same function from a .pyc, a class file, and a Wasm module, match each listing against the reference tool, and list what each container keeps."
+      "checkpoint": "Analiza la misma función desde un .pyc, un archivo class y un módulo Wasm, compara cada listado contra la herramienta de referencia, y lista lo que conserva cada contenedor."
     },
     {
       "order": 13,
@@ -181,7 +181,7 @@
       "path": "phases/13-tools-and-protocols/44-binary-diffing-and-symbolic-execution",
       "minutes": 150,
       "required": true,
-      "checkpoint": "Match functions between two optimization levels with the staged matcher, show the relocation case that masking fixes, and solve one input for each path of grade."
+      "checkpoint": "Compara funciones entre dos niveles de optimización con el matcher por etapas, muestra el caso de reubicación que el enmascarado resuelve, y resuelve una entrada para cada ruta de calificación."
     },
     {
       "order": 14,
@@ -191,7 +191,7 @@
       "path": "phases/13-tools-and-protocols/45-ai-assisted-reverse-engineering",
       "minutes": 140,
       "required": true,
-      "checkpoint": "Score the candidate reconstructions on all six scorecard fields and explain the failing evidence for each candidate that does not pass."
+      "checkpoint": "Puntúa las reconstrucciones candidatas en los seis campos de la tarjeta de puntuación y explica la evidencia fallida de cada candidata que no pasa."
     }
   ],
   "optionalLessons": []

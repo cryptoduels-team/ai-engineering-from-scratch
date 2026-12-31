@@ -49,7 +49,7 @@ Este paso existe por un bug documentado en otro proyecto de reconstrucción: una
 
 ### Lo que el compare de la propia herramienta puede ver
 
-La herramienta de comparación hace diff del texto del provider en ocho dimensiones, y su dimensión de assembly lleva dos limitaciones fijas: el texto exacto del provider se compara sin normalización de dirección ni de nombres generados, y el assembly es texto opaco del provider con normalización de relocation no disponible. Una dimensión de assembly `unchanged` significa texto igual de un mismo motor, una `changed` significa texto diferente, y ninguna es una afirmación sobre bytes. Dos copias del mismo código en direcciones diferentes se diffean como changed. La prueba a nivel de bytes es la parte que la herramienta te deja a ti.
+La herramienta de comparación hace diff del texto del proveedor en ocho dimensiones, y su dimensión de assembly lleva dos limitaciones fijas: el texto exacto del proveedor se compara sin normalización de dirección ni de nombres generados, y el assembly es texto opaco del proveedor con normalización de relocation no disponible. Una dimensión de assembly `unchanged` significa texto igual de un mismo motor, una `changed` significa texto diferente, y ninguna es una afirmación sobre bytes. Dos copias del mismo código en direcciones diferentes se diffean como changed. La prueba a nivel de bytes es la parte que la herramienta te deja a ti.
 
 ## Seguimientos
 

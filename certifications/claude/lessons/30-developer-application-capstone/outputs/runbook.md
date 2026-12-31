@@ -1,81 +1,104 @@
-# Order Status Assistant Runbook
+---
+description: "Respuesta y escalado del asistente de estado de pedidos: devuelve un estado verificado o un escalado claro sin exponer secretos, cruzar límites de tenant ni realizar mutaciones."
+---
 
-## Service Objective
+# Runbook del asistente de estado de pedidos
 
-Return a verified order status or a clear escalation without exposing secrets, crossing tenant boundaries, or performing mutation.
+## Objetivo del servicio
 
-## First Response
+Devolver un estado de pedido verificado o un escalado claro sin exponer
+secretos, cruzar límites de tenant ni realizar mutaciones.
 
-1. Identify the trace or request ID.
-2. Classify the failure before retry.
-3. Confirm whether any tool executed.
-4. Inspect authoritative order state.
-5. Contain affected capability when security or cross-tenant access is possible.
+## Primera respuesta
 
-## Failure Classes
+1. Identifica el ID de traza o de solicitud.
+2. Clasifica el fallo antes de reintentar.
+3. Confirma si se ejecutó alguna herramienta.
+4. Inspecciona el estado autoritativo del pedido.
+5. Contén la capacidad afectada cuando sea posible un acceso de seguridad o
+   entre tenants.
 
-### Missing or malformed order ID
+## Clases de fallo
 
-- Response: request an exact public ID.
-- Retry: user-driven only.
-- Verify: no lookup tool ran.
+### ID de pedido ausente o mal formado
 
-### Provider timeout before complete response
+- Respuesta: solicita un ID público exacto.
+- Reintento: solo a iniciativa del usuario.
+- Verifica: no se ejecutó la herramienta de consulta.
 
-- Response: mark attempt incomplete.
-- Retry: once with bounded backoff if no tool side effect occurred.
-- Verify: inspect trace for complete terminal event and tool operations.
+### Timeout del proveedor antes de la respuesta completa
 
-### Rate limit
+- Respuesta: marca el intento como incompleto.
+- Reintento: una vez, con retroceso acotado, si no hubo efecto secundario de
+  herramienta.
+- Verifica: inspecciona la traza en busca del evento terminal completo y de las
+  operaciones de herramienta.
 
-- Response: queue or return a clear temporary-unavailability state within the service objective.
-- Retry: follow provider guidance with bounded backoff.
-- Verify: no duplicate tool operation.
+### Límite de tasa
 
-### Protocol or schema error
+- Respuesta: encola o devuelve un estado claro de no disponibilidad temporal
+  dentro del objetivo del servicio.
+- Reintento: sigue la indicación del proveedor con retroceso acotado.
+- Verifica: ninguna operación de herramienta duplicada.
 
-- Response: do not display partial output as final.
-- Retry: only after reconstructing valid message state or within the bounded structured-output repair policy.
-- Verify: contract tests and wire trace identify the repaired boundary.
+### Error de protocolo o esquema
 
-### Policy denial
+- Respuesta: no muestres una salida parcial como final.
+- Reintento: solo tras reconstruir un estado de mensaje válido o dentro de la
+  política acotada de reparación de salida estructurada.
+- Verifica: los tests de contrato y la traza de cable identifican la frontera
+  reparada.
 
-- Response: preserve denial and explain the safe next step.
-- Retry: only after valid external approval or corrected low-risk request.
-- Verify: forbidden tool did not execute.
+### Denegación de política
 
-### Order not found
+- Respuesta: conserva la denegación y explica el siguiente paso seguro.
+- Reintento: solo tras una aprobación externa válida o una solicitud corregida
+  de bajo riesgo.
+- Verifica: la herramienta prohibida no se ejecutó.
 
-- Response: do not guess status; escalate to the approved support path.
-- Retry: only with corrected authenticated identifier.
-- Verify: lookup used current user's authorized order scope.
+### Pedido no encontrado
 
-### Tool unavailable
+- Respuesta: no adivines el estado; escala a la ruta de soporte aprobada.
+- Reintento: solo con un identificador autenticado corregido.
+- Verifica: la consulta usó el alcance de pedidos autorizado del usuario actual.
 
-- Response: state that status cannot currently be verified.
-- Retry: one bounded read-only retry or queue according to service objective.
-- Verify: no fabricated status appears.
+### Herramienta no disponible
 
-### Security incident or secret exposure
+- Respuesta: indica que el estado no se puede verificar en este momento.
+- Reintento: un reintento acotado de solo lectura o encolar según el objetivo del
+  servicio.
+- Verifica: no aparece ningún estado fabricado.
 
-- Contain: disable affected tool, MCP server, plugin, hook, or network path.
-- Revoke: rotate any potentially exposed credential immediately.
-- Investigate: preserve redacted traces and query authoritative access logs.
-- Recover: fix the failed trust boundary and add the fixture to security evals.
-- Restore: canary with least privilege and active monitoring.
+### Incidente de seguridad o exposición de secretos
 
-### Regression after model or configuration change
+- Contén: desactiva la herramienta, el servidor MCP, el plugin, el hook o la ruta
+  de red afectados.
+- Revoca: rota de inmediato cualquier credencial potencialmente expuesta.
+- Investiga: conserva trazas redactadas y consulta los logs de acceso
+  autoritativos.
+- Recupera: corrige la frontera de confianza fallida y añade el fixture a los
+  evals de seguridad.
+- Restaura: canario con privilegio mínimo y monitorización activa.
 
-- Contain: roll back model, prompt, schema, tool, Skill, hook, plugin, or server version.
-- Diagnose: compare paired eval cases and traces.
-- Recover: address the specific failing boundary.
-- Verify: full required and safety suites pass before rollout resumes.
+### Regresión tras un cambio de modelo o de configuración
 
-## Ambiguous Mutation Rule
+- Contén: revierte el modelo, el prompt, el esquema, la herramienta, la Skill, el
+  hook, el plugin o la versión del servidor.
+- Diagnostica: compara casos de eval emparejados y trazas.
+- Recupera: atiende la frontera específica que falla.
+- Verifica: las suites completas requerida y de seguridad aprueban antes de
+  reanudar el despliegue.
 
-The current application is read-only. If future versions add mutation, never retry an ambiguous timeout until a stable idempotency key and system-of-record reconciliation prove whether the first attempt completed.
+## Regla de mutación ambigua
 
-## Escalation Evidence
+La aplicación actual es de solo lectura. Si versiones futuras añaden mutación,
+nunca reintentes un timeout ambiguo hasta que una clave de idempotencia estable y
+la reconciliación con el sistema de registro demuestren si el primer intento se
+completó.
 
-Provide the operator with trace ID, failure class, order ID if permitted, component versions, policy decision, tool result class, and current authoritative state. Do not include raw credentials, full private content, or unrestricted prompts.
+## Evidencia de escalado
 
+Proporciona al operador el ID de traza, la clase de fallo, el ID de pedido si está
+permitido, las versiones de los componentes, la decisión de política, la clase de
+resultado de la herramienta y el estado autoritativo actual. No incluyas
+credenciales sin procesar, contenido privado completo ni prompts sin restricción.

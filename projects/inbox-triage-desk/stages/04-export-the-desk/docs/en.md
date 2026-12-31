@@ -1,66 +1,66 @@
-# Export an auditable inbox desk
+# Exporta un panel de clasificación de mensajes que se pueda auditar
 
-> Write portable HTML, JSON and draft files from the same review records.
+> Escribe archivos HTML, JSON y de borrador portables a partir de los mismos registros de revisión.
 
-**Type:** Build  
-**Language:** Python  
-**Stage:** 4 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Python  
+**Etapa:** 4 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué vas a construir
 
-The export is the useful end product. Someone should be able to inspect the input, category, reason and exact matched phrase without running Python. Sort entries by priority and then message ID so repeated exports are easy to compare. Keep the JSON report as the integration boundary for another app.
+La exportación es el producto final útil. Cualquiera debe poder inspeccionar la entrada, la categoría, el motivo y la frase coincidente exacta sin ejecutar Python. Ordena las entradas por prioridad y luego por id de mensaje para que las exportaciones repetidas sean fáciles de comparar. Conserva el informe JSON como frontera de integración para otra aplicación.
 
 ```figure
 pj-inbox-triage-desk-4
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-The authored repair-event fixture has one action message, one informational reply and one unclear note. It becomes two threads and three queue entries. Opening index.html shows each full body and a downloadable unsent draft; triage.json retains thread membership and evidence offsets.
+El fixture de evento de reparación incluido tiene un mensaje de acción, una respuesta informativa y una nota poco clara. Se convierte en dos hilos y tres entradas de cola. Al abrir index.html se ve cada cuerpo completo y un borrador sin enviar descargable; triage.json conserva la pertenencia al hilo y los desplazamientos de la evidencia.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de escribir código, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Guarda el resultado esperado junto a tu implementación para distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `export_desk(messages, out: Path, rules=None) -> dict`
 
-Write index.html and triage.json plus one digest-named .eml per unique message. Never use a subject or sender directly as a filename. Escape all message text and subjects in HTML. Include a schema version, rule method and review-required status. Empty input still exports a valid empty desk.
+Escribe index.html y triage.json además de un .eml con nombre derivado de un resumen por cada mensaje único. Nunca uses un asunto o un remitente directamente como nombre de archivo. Escapa todo el texto de los mensajes y los asuntos en HTML. Incluye una versión de esquema, el método de la regla y el estado de revisión requerida. Una entrada vacía sigue exportando una mesa vacía válida.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén funcionando las etapas anteriores. Implementa estas funciones en tu espacio de trabajo del aprendiz y deja la solución de referencia cerrada mientras trabajas el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Use one report structure for JSON and HTML rendering to prevent divergent totals. Put an HTML-like string in a test subject and verify it is escaped. Verify a draft file actually exists rather than only testing its displayed link.
+Usa una sola estructura de informe para el renderizado JSON y HTML para evitar totales divergentes. Pon una cadena con forma de HTML en un asunto de prueba y comprueba que se escapa. Verifica que el archivo del borrador existe en lugar de probar solo el enlace que se muestra.
 
-## Run your stage
+## Ejecuta la etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una sola vez desde la raíz del repositorio y después ejecuta las pruebas acumuladas:
 
 ```bash
 python3 scripts/project_test.py inbox-triage-desk --init my-inbox-triage-desk
 python3 scripts/project_test.py inbox-triage-desk --stage 4 --path my-inbox-triage-desk
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El esqueleto lanza de forma intencionada un error de implementación. Una inicialización posterior conserva tu código en lugar de reemplazarlo. Un resultado aprobado exige que se ejecute cada prueba seleccionada; una prueba omitida no demuestra que la etapa esté completa.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-What survives if you move the output directory to another computer? What additional agreement would a consumer need before depending on your JSON format?
+¿Qué sobrevive si mueves el directorio de salida a otra computadora? ¿Qué acuerdo adicional necesitaría un consumidor antes de depender de tu formato JSON?
 
-## Connect it to the finished artifact
+## Integra el resultado en el artefacto final
 
-An HTML review desk, triage.json, and downloadable unsent .eml drafts. The default classifier uses explicit phrase rules, not an LLM. It handles a folder of exported messages and never connects to your mailbox or sends replies. Dates, urgency and promised actions are not inferred.
+Una mesa de revisión HTML, triage.json y borradores .eml sin enviar y descargables. El clasificador por defecto usa reglas de frases explícitas, no un LLM. Procesa una carpeta de mensajes exportados y nunca se conecta a tu buzón ni envía respuestas. Las fechas, la urgencia y las acciones prometidas no se infieren.
 
-After completing the project, try your own inputs:
+Cuando termines el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-inbox-triage-desk
 python3 main.py --input ./fixtures --out ./inbox-output
 ```
 
-Import triage.json into a local dashboard, or add a reviewed decision file keyed by message ID. Keep edits distinct from the original evidence.
+Importa triage.json en un tablero local o añade un archivo de decisiones revisadas indexado por id de mensaje. Mantén las ediciones separadas de la evidencia original.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/email.parser.html). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://docs.python.org/3/library/email.parser.html). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas propias del proyecto se indican arriba.

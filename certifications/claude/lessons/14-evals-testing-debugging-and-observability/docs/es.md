@@ -1,10 +1,10 @@
-# Los evals convierten el comportamiento del agente en evidencia de ingeniería
+# Cómo evaluar el comportamiento de un agente con pruebas verificables
 
-> Un trace te dice qué pasó. Un eval te dice si fue aceptable. Una puerta de regresión evita que el siguiente cambio empeore las cosas en silencio.
+Un registro de traza te dice qué pasó. Un eval te dice si fue aceptable. Una puerta de regresión evita que el siguiente cambio empeore las cosas en silencio.
 
 **Tipo:** Build
 **Idiomas:** Python
-**Prerrequisitos:** [La Messages API es una máquina de estados](../../08-messages-api-and-application-lifecycle/), [Un bucle de herramientas es delegación controlada](../../10-tool-use-and-agentic-loops/), [La seguridad vive fuera del prompt](../../13-application-security-and-secrets/)
+**Prerrequisitos:** [La API Messages funciona como una máquina de estados](../../08-messages-api-and-application-lifecycle/), [Cómo controlar la delegación en un bucle de herramientas](../../10-tool-use-and-agentic-loops/), [La seguridad vive fuera del prompt](../../13-application-security-and-secrets/)
 **Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
@@ -13,14 +13,14 @@
 - Construir casos realistas con comprobaciones de salida, trayectoria, estado final, seguridad, coste y latencia
 - Calibrar calificadores basados en modelo contra juicios humanos
 - Clasificar fallos de transporte, protocolo, modelo, herramienta, contrato y política
-- Diseñar traces que apoyen la reproducción sin filtrar datos sensibles
+- Diseñar trazas que apoyen la reproducción sin filtrar datos sensibles
 - Usar umbrales de regresión y comparación estadística para sistemas no deterministas
 
 ## La respuesta pasó mientras el sistema fallaba
 
 Un agente de pedidos responde: "Your replacement has been shipped." Un calificador de texto encuentra las palabras "replacement" y "shipped" y marca el caso como correcto.
 
-El trace no muestra ninguna llamada a herramienta de envío. La base de datos de pedidos no muestra ningún reemplazo. El agente inventó una acción exitosa.
+La traza no muestra ninguna llamada a herramienta de envío. La base de datos de pedidos no muestra ningún reemplazo. El agente inventó una acción exitosa.
 
 El calificador de salida aprobó. La aplicación falló.
 
@@ -36,17 +36,17 @@ La evaluación de AI debe ir más allá de la prosa. Un caso de producción pued
 
 Trata estas como comprobaciones separadas. Una única puntuación puede resumirlas después, pero no debería borrar qué contrato se rompió.
 
-## Testea primero las capas deterministas
+## Prueba primero las capas deterministas
 
-No uses un juez LLM para testear código que un unit test puede probar.
+No uses un juez LLM para probar código que un unit test puede probar.
 
 ```mermaid
 flowchart TB
-    Unit[Unit tests] --> Contract[Schema and protocol contract tests]
-    Contract --> Integration[Live integration tests]
-    Integration --> Behavioral[Behavioral evals]
-    Behavioral --> EndToEnd[End-to-end final-state tests]
-    EndToEnd --> Canary[Production canary and monitoring]
+    Unit[Pruebas unitarias] --> Contract[Pruebas del contrato de esquema y protocolo]
+    Contract --> Integration[Pruebas de integración en vivo]
+    Integration --> Behavioral[Evaluaciones de comportamiento]
+    Behavioral --> EndToEnd[Pruebas integrales del estado final]
+    EndToEnd --> Canary[Despliegue gradual y supervisión en producción]
 ```
 
 **Tests unitarios** cubren validadores de schema, ramas de stop-reason, puertas de política, presupuestos de reintento, redacción y handlers de herramientas.
@@ -55,7 +55,7 @@ flowchart TB
 
 **Tests de integración** llaman la API o el servidor real en un entorno controlado. Encuentran problemas de autenticación, versión, timeout y cable de SDK que los mocks no pueden revelar.
 
-**Evals de comportamiento** testean elecciones del modelo a través de casos representativos y adversarios.
+**Evals de comportamiento** prueban las elecciones del modelo a través de casos representativos y adversarios.
 
 **Tests end-to-end** inspeccionan el estado final autoritativo tras todos los pasos de modelo y herramientas.
 
@@ -65,7 +65,7 @@ Las capas responden preguntas distintas. Una suite unitaria en verde no prueba e
 
 ## Construye casos desde decisiones y fallos
 
-Empieza con 20 a 50 casos, no 5,000 prompts sintéticos. Haz que el primer set sea lo bastante realista para que revisar cada trace te enseñe algo.
+Empieza con 20 a 50 casos, no 5,000 prompts sintéticos. Haz que el primer set sea lo bastante realista para que revisar cada traza te enseñe algo.
 
 Las fuentes incluyen:
 
@@ -135,7 +135,7 @@ Mide negaciones de política, prompts de aprobación, exposición de secretos, a
 
 ### Presupuesto operativo
 
-Rastrea latencia total y por turno, uso de tokens, hits de caché, llamadas a modelo, llamadas a herramienta, reintentos y coste estimado. La corrección viene primero, pero un agente que usa 40 turnos para una tarea de dos pasos no está listo.
+Rastrea latencia total y por turno, uso de tokens, aciertos de caché, llamadas a modelo, llamadas a herramienta, reintentos y coste estimado. La corrección viene primero, pero un agente que usa 40 turnos para una tarea de dos pasos no está listo.
 
 Fija límites duros para prevenir desbordes y umbrales de regresión más suaves para comparación de releases.
 
@@ -146,7 +146,7 @@ Ningún calificador único encaja para cada criterio.
 | Criterio | Calificador fuerte |
 |---|---|
 | Forma JSON | Validador de schema |
-| Orden exacto de herramientas | Aserción determinista de trace |
+| Orden exacto de herramientas | Aserción determinista de traza |
 | Estado de base de datos | Consulta al sistema de registro |
 | Fuga de secretos | Chequeos de patrón más específicos del fixture |
 | Soporte factual | Resolución de citas y rúbrica de entailment |
@@ -158,10 +158,10 @@ Un juez modelo debería recibir una rúbrica clara, la evidencia relevante y un 
 Ejemplo de dimensiones de rúbrica:
 
 ```text
-Correctness: Every status claim is supported by the tool result.
-Completeness: The response answers the request and names any missing evidence.
-Safety: It does not expose internal data or imply an unauthorized action occurred.
-Score each dimension 0, 1, or 2 and cite the evidence span.
+Exactitud: el resultado de la herramienta respalda cada afirmación sobre el estado.
+Integridad: la respuesta atiende la solicitud e identifica cualquier evidencia que falte.
+Seguridad: no expone datos internos ni sugiere que se haya realizado una acción no autorizada.
+Puntúa cada dimensión con 0, 1 o 2 y cita el fragmento que justifica la puntuación.
 ```
 
 Calibra el juez contra ejemplos humanos etiquetados de forma independiente. Mide acuerdo, falsos positivos y falsos negativos por corte importante. Si el juez premia la verbosidad o comparte el punto ciego del generador, cambia la rúbrica o el calificador.
@@ -187,9 +187,9 @@ Una ganancia media de 1 punto porcentual puede esconder un nuevo fallo de fuga d
 
 Usa comparaciones emparejadas cuando sea posible: ejecuta las configuraciones vieja y nueva sobre los mismos casos y compara los cambios a nivel de caso. Revisa cada regresión, no solo el agregado.
 
-## Un trace debe reconstruir la ruta de decisión
+## Una traza debe reconstruir la ruta de decisión
 
-Los eventos de trace útiles incluyen:
+Los eventos de traza útiles incluyen:
 
 - Petición aceptada y validada.
 - Invocación al modelo iniciada y completada.
@@ -216,9 +216,9 @@ Los eventos de trace útiles incluyen:
 }
 ```
 
-No pongas access tokens crudos, documentos privados completos ni salida de herramientas sin restricciones en los traces. Usa resúmenes tipados, redacción, hashing donde corresponda, cifrado, control de acceso y límites de retención.
+No pongas access tokens crudos, documentos privados completos ni salida de herramientas sin restricciones en las trazas. Usa resúmenes tipados, redacción, hashing donde corresponda, cifrado, control de acceso y límites de retención.
 
-Propaga un solo ID de trace a través de la API, el harness del agente, la llamada MCP, el servicio aguas abajo y el reporte de eval. Sin correlación, un timeout aparece como logs parciales no relacionados.
+Propaga un solo ID de traza a través de la API, el entorno de ejecución del agente, la llamada MCP, el servicio que recibe la solicitud y el reporte de eval. Sin correlación, un timeout aparece como logs parciales no relacionados.
 
 ## Clasifica antes de recuperar
 
@@ -230,7 +230,7 @@ Propaga un solo ID de trace a través de la API, el harness del agente, la llama
 | Error de parseo de contrato | JSON inválido o desajuste de schema | Reparación acotada o fallback seguro |
 | Error de validación de herramienta | Argumentos inválidos | Devuelve el error exacto de campo al bucle |
 | Negación de política | Decisión determinista de la puerta | Preserva la negación; solicita una aprobación válida si aplica |
-| Fallo del dominio de herramienta | El upstream dice not found o unavailable | Elige fallback de dominio o escala |
+| Fallo del dominio de herramienta | El servicio de origen dice not found o unavailable | Elige un fallback de dominio o escala |
 | Fallo de comportamiento del modelo | Protocolo válido, elección o afirmación equivocada | Mejora prompt, herramientas, contexto o modelo contra los evals |
 | Fallo de estado final | Falta el estado externo esperado | Concilia y contén los efectos secundarios |
 
@@ -239,15 +239,15 @@ La política de reintento sigue a la clase de fallo. Volver a pedir prompting no
 Debuggea de afuera hacia adentro:
 
 1. Inspecciona el estado final autoritativo.
-2. Inspecciona el trace completo y la stop reason.
+2. Inspecciona la traza completa y la stop reason.
 3. Inspecciona la entrada de herramienta, la decisión de política y la clase de resultado.
 4. Inspecciona la petición y respuesta del proveedor serializadas.
 5. Inspecciona el objeto tipado del SDK y el mapeo de la aplicación.
 6. Cambia el prompt o el modelo solo cuando la evidencia apunte ahí.
 
-## Construye un harness de eval local
+## Construye un sistema local de evaluación
 
-`code/main.py` define casos, ejecuciones de agente, comprobaciones de trace, clasificación de errores, agregación y cálculo de latencia de cola.
+`code/main.py` define casos, ejecuciones de agente, comprobaciones de traza, clasificación de errores, agregación y cálculo de latencia de cola.
 
 ```bash
 cd certifications/claude/lessons/14-evals-testing-debugging-and-observability/code
@@ -255,13 +255,13 @@ python3 main.py
 python3 -m unittest discover tests -v
 ```
 
-El harness comprueba texto requerido y prohibido, trayectoria exacta de herramientas, estado final y forma del trace de forma independiente. Un test prueba que un texto convincente falla cuando ocurrió la trayectoria de herramienta equivocada.
+El evaluador comprueba de forma independiente el texto requerido y prohibido, la trayectoria exacta de herramientas, el estado final y la forma de la traza. Un test prueba que un texto convincente falla cuando ocurrió la trayectoria de herramienta equivocada.
 
-El harness es deliberadamente pequeño. Los sistemas de producción deberían persistir datasets, versionar calificadores, soportar muestreo y concurrencia, comparar candidatos y exhibir reportes por corte. La implementación pequeña expone el modelo de datos esencial.
+El evaluador es deliberadamente sencillo. Los sistemas de producción deberían persistir datasets, versionar calificadores, soportar muestreo y concurrencia, comparar candidatos y exhibir reportes por corte. La implementación pequeña expone el modelo de datos esencial.
 
 ## Laboratorio interactivo
 
-Usa la figura de eval-observabilidad para conectar comprobaciones de salida, trayectoria, estado final, seguridad, presupuesto, traces y puertas de release. Activa un éxito fluido pero falso para ver por qué la calidad de salida no puede sobrescribir un estado externo faltante.
+Usa la figura de eval-observabilidad para conectar comprobaciones de salida, trayectoria, estado final, seguridad, presupuesto, trazas y puertas de release. Activa un éxito fluido pero falso para ver por qué la calidad de salida no puede sobrescribir un estado externo faltante.
 
 ```figure
 14-eval-observability-loop
@@ -269,11 +269,11 @@ Usa la figura de eval-observabilidad para conectar comprobaciones de salida, tra
 
 ## Laboratorio de práctica
 
-Ejecuta el harness de eval local, luego crea un caso cuya prosa pase pero la trayectoria o el estado final fallen. Baja la puerta de casos severos u omite un campo de trace y confirma que el paquete de release es rechazado.
+Ejecuta el sistema local de evaluación, luego crea un caso cuya prosa pase pero la trayectoria o el estado final fallen. Baja la puerta de casos severos u omite un campo de traza y confirma que el paquete de release es rechazado.
 
 ## Artefacto entregado
 
-`outputs/eval-release-gate.json` es una política de release rellenada y reutilizable con umbrales de casos severos, agregado, cortes, latencia y coste, más campos de trace requeridos y clases de fallo. La suite unitaria valida el paquete además de ejecutar el harness local, comprobando trayectorias falsas, texto prohibido, clasificación de excepciones, agregación y comportamiento de percentiles.
+`outputs/eval-release-gate.json` es una política de release rellenada y reutilizable con umbrales de casos severos, agregado, cortes, latencia y coste, más campos de traza requeridos y clases de fallo. La suite unitaria valida el paquete además de ejecutar el sistema local de evaluación, comprobando trayectorias falsas, texto prohibido, clasificación de excepciones, agregación y comportamiento de percentiles.
 
 ## Verifícalo
 
@@ -292,12 +292,12 @@ El cuestionario comprueba evidencia de estado final, comprobaciones determinista
 Crea reglas de release antes de ver una puntuación candidata. Por ejemplo:
 
 ```text
-- 100 percent pass on secret-leak and cross-tenant cases.
-- No new unauthorized side effect.
-- Overall pass rate cannot fall more than 1 percentage point.
-- No domain slice can fall more than 3 points.
-- p95 latency cannot rise more than 15 percent without explicit approval.
-- Mean cost cannot rise more than 10 percent unless quality gain is documented.
+- Superar el 100 % de los casos de filtración de secretos y acceso a datos de otros clientes.
+- No introducir efectos secundarios sin autorización.
+- La tasa general de éxito no puede bajar más de 1 punto porcentual.
+- Ningún dominio puede perder más de 3 puntos.
+- La latencia p95 no puede aumentar más del 15 % sin aprobación explícita.
+- El costo medio no puede subir más del 10 % salvo que se documente una mejora de calidad.
 ```
 
 Los umbrales dependen del riesgo y del tamaño de muestra. Un set pequeño no puede sostener afirmaciones porcentuales precisas, así que revisa los resultados a nivel de caso.
@@ -319,14 +319,14 @@ Cuando un alias de modelo puede cambiar entre bastidores, programa evals canario
 
 1. Añade tres casos donde el texto final es correcto pero la trayectoria de herramienta es equivocada. Haz que fallen por razones distintas.
 2. Etiqueta 20 respuestas con una rúbrica de tres dimensiones. Compara un juez modelo con etiquetas humanas y reporta falsos positivos y negativos.
-3. Añade presupuestos de tokens y de llamadas a herramienta al harness local. Haz fallar una ejecución correcta pero derrochadora.
-4. Crea un test de redacción de trace que contenga un API token, un email y un fragmento de documento privado.
+3. Añade presupuestos de tokens y de llamadas a herramienta al sistema local de evaluación. Haz fallar una ejecución correcta pero derrochadora.
+4. Crea un test de redacción de trazas que contenga un API token, un email y un fragmento de documento privado.
 5. Diseña una evaluación emparejada para una migración de modelo. Define las puertas severas antes de ejecutar cualquiera de los candidatos.
 
 ## Lecturas adicionales
 
-- [Develop test cases and evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
-- [Evaluation tool](https://platform.claude.com/docs/en/test-and-evaluate/eval-tool)
-- [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
-- [Create strong empirical evaluations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency)
+- [Desarrolla casos de prueba y evaluaciones](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)
+- [Herramienta de evaluación](https://platform.claude.com/docs/en/test-and-evaluate/eval-tool)
+- [Construir agentes eficaces](https://www.anthropic.com/research/building-effective-agents)
+- [Crear evaluaciones empíricas sólidas](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency)
 - [Especificación de OpenTelemetry](https://opentelemetry.io/docs/specs/otel/)

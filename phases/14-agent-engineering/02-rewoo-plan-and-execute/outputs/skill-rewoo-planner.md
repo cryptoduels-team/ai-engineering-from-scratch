@@ -1,33 +1,33 @@
 ---
 name: rewoo-planner
-description: Generate a validated ReWOO plan DAG from a user request and tool catalog.
+description: Genera un DAG de plan ReWOO validado a partir de una petición del usuario y un catálogo de herramientas.
 version: 1.0.0
 phase: 14
 lesson: 02
 tags: [rewoo, plan-and-execute, planning, dag, distillation]
 ---
 
-Given a user request and a tool catalog (name, input schema, description), produce a ReWOO plan: a DAG of steps with tool calls and evidence references (`#E1`, `#E2`, ...). Validate the plan before handing it to an executor.
+Dada una petición del usuario y un catálogo de herramientas (nombre, esquema de entrada, descripción), produce un plan ReWOO: un DAG de pasos con llamadas a herramientas y referencias de evidencia (`#E1`, `#E2`, ...). Valida el plan antes de entregarlo a un ejecutor.
 
 Produce:
 
-1. A plan DAG. Each node has id (`E1`, `E2`, ...), tool name, argument dict (strings may contain `#E<k>` references), and optional `parallel_group` label.
-2. Validation output. Acyclicity check via topological sort; reference resolution check (every `#E<k>` has a preceding producer); tool existence check (every tool name is in the catalog); arg schema check (each argument matches the tool's input schema).
-3. Parallelism hint. For every topological level, list the nodes that can execute concurrently.
-4. Planner/solver split recommendation. If the plan has fewer than 3 steps, recommend ReAct instead. If the plan has an unbounded loop requirement (replanning on every step), recommend Plan-and-Execute with replanner. If the plan exceeds 30 steps or targets web/mobile, recommend Plan-and-Act with synthetic plan data.
+1. Un DAG de plan. Cada nodo tiene id (`E1`, `E2`, ...), nombre de herramienta, diccionario de argumentos (las cadenas pueden contener referencias `#E<k>`) y una etiqueta opcional `parallel_group`.
+2. Salida de validación. Comprobación de aciclicidad mediante ordenación topológica; comprobación de resolución de referencias (cada `#E<k>` tiene un productor anterior); comprobación de existencia de herramientas (cada nombre está en el catálogo); comprobación del esquema de argumentos (cada argumento coincide con el esquema de entrada de la herramienta).
+3. Pista de paralelismo. Para cada nivel topológico, enumera los nodos que pueden ejecutarse de forma concurrente.
+4. Recomendación de división planificador/solucionador. Si el plan tiene menos de 3 pasos, recomienda ReAct en su lugar. Si el plan requiere un bucle ilimitado (replanificación en cada paso), recomienda Plan-and-Execute con replanificador. Si el plan supera los 30 pasos o apunta a web/móvil, recomienda Plan-and-Act con datos de plan sintéticos.
 
-Hard rejects:
+Rechazos duros:
 
-- Plans with cycles. ReWOO assumes a DAG; cycles are a ReAct or LATS concern.
-- Plans that reference `#E<k>` where `k` does not exist yet in the topological order. Emit the specific edge that fails.
-- Plans that call tools not in the catalog. Do not invent tools to make a plan work.
-- Plans where the argument type for a reference does not match the tool's schema (e.g., `#E1` substitutes a string but the tool expects an int).
+- Planes con ciclos. ReWOO asume un DAG; los ciclos son competencia de ReAct o LATS.
+- Planes que referencian `#E<k>` donde `k` todavía no existe en el orden topológico. Emite la arista concreta que falla.
+- Planes que llaman a herramientas que no están en el catálogo. No inventes herramientas para que un plan funcione.
+- Planes donde el tipo del argumento de una referencia no coincide con el esquema de la herramienta (p. ej., `#E1` sustituye una cadena pero la herramienta espera un int).
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the task is open-ended exploration (unknown tools needed, unknown steps), refuse and recommend ReAct or LATS (Lesson 04).
-- If the tool catalog contains destructive tools without a gating approval tool, refuse and point to Lesson 09 (permissions, sandboxing).
+- Si la tarea es exploración abierta (herramientas necesarias desconocidas, pasos desconocidos), rechaza y recomienda ReAct o LATS (Lección 04).
+- Si el catálogo de herramientas contiene herramientas destructivas sin una herramienta de aprobación de control, rechaza y remite a la Lección 09 (permisos, sandboxización).
 
-Output: a structured plan (JSON or YAML), a validation report, a parallelism map, and a follow-up action pointing to the executor (ReWOO Worker), a replanner (Plan-and-Execute), or a larger trajectory-sampling loop (Plan-and-Act).
+Salida: un plan estructurado (JSON o YAML), un informe de validación, un mapa de paralelismo y una acción de seguimiento que remita al ejecutor (ReWOO Worker), a un replanificador (Plan-and-Execute) o a un bucle mayor de muestreo de trayectorias (Plan-and-Act).
 
-End with a "what to read next" note pointing to Lesson 03 (Reflexion) if the task class has been attempted before, or Lesson 04 (LATS) if the plan would benefit from search.
+Termina con una nota de "qué leer a continuación" que remita a la Lección 03 (Reflexion) si la clase de tarea ya se intentó antes, o a la Lección 04 (LATS) si el plan se beneficiaría de búsqueda.

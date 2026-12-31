@@ -1,9 +1,9 @@
 title: de dónde vino el valor del flag y el único par que ambos lados aceptan
 source: manuals/sglang-101/sections/7-2-sglang-as-an-rl-rollout-engine.md
-lines: 211-213
+lines: 215-217
 lang: text
 note: El primer párrafo explica por qué el nombre llegó al trainer sin cambios.
 ---
-The flag value came from the wrong example. In the FSDP actor, the SGLang Triton attention bridge turns on only when `torch.version.hip` is set, which means AMD GPUs {{code}}. On an NVIDIA GPU the value goes straight to transformers, which has no attention named `triton`.
+El valor del flag vino del ejemplo equivocado. En el actor FSDP, el bridge de atención Triton de SGLang se enciende solo cuando `torch.version.hip` está fijado, lo que significa GPUs AMD {{code}}. En una GPU NVIDIA el valor va directo a transformers, que no tiene ninguna atención llamada `triton`.
 
-The only true on-policy contract in Miles pairs the SGLang `fa3` backend with `flash_attention_3` in FSDP {{code}}. We ran the job again with the contract flags to see where it stops.
+El único contrato true on-policy en Miles empareja el backend `fa3` de SGLang con `flash_attention_3` en FSDP {{code}}. Corrimos el trabajo otra vez con los flags del contrato para ver dónde se detiene.

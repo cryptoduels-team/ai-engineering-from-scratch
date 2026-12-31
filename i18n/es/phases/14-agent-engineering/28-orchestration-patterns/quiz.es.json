@@ -1,0 +1,90 @@
+{
+  "lesson": "28-orchestration-patterns",
+  "title": "Patrones de orquestación: Supervisor, Swarm, Hierarchical",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son los cuatro patrones de orquestación que lista la lección?",
+      "options": [
+        "Push, pull, batch, stream",
+        "Supervisor-worker, swarm/peer-to-peer, jerárquico, debate",
+        "Secuencial, paralelo, distribuido, federado",
+        "Planificar, actuar, reflexionar, refinar"
+      ],
+      "correct": 1,
+      "explanation": "Supervisor-worker, swarm, jerárquico y debate se repiten en los frameworks de 2026."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la recomendación de LangChain para 2026 respecto a la supervisión?",
+      "options": [
+        "Usar siempre create_supervisor",
+        "Evitar la supervisión por completo",
+        "Preferir llamadas directas a herramientas en lugar de create_supervisor para obtener un control más fino de la ingeniería de contexto",
+        "Ejecutar los supervisores en GPUs"
+      ],
+      "correct": 2,
+      "explanation": "La supervisión basada en llamadas a herramientas te da un control preciso sobre lo que ve cada especialista."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué distingue a un swarm de una topología supervisor-worker?",
+      "options": [
+        "Un swarm solo se ejecuta con cron",
+        "Un swarm no tiene un router central; los agentes se traspasan el control directamente mediante una superficie de herramientas compartida",
+        "Un swarm usa GPUs",
+        "Un swarm es de un solo agente"
+      ],
+      "correct": 1,
+      "explanation": "Un swarm es peer-to-peer; el supervisor centraliza el enrutamiento a través de un solo LLM."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo se justifica la orquestación jerárquica?",
+      "options": [
+        "Nunca; es un antipatrón",
+        "Solo con GPUs",
+        "Cuando el presupuesto de contexto de un solo supervisor no puede contener las descripciones de todos los especialistas",
+        "Siempre; escala gratis"
+      ],
+      "correct": 2,
+      "explanation": "Los supervisores anidados están pensados para poblaciones grandes de especialistas que exceden el presupuesto de un solo supervisor."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el orden de decisión recomendado que respalda Anthropic?",
+      "options": [
+        "Empieza con un solo agente junto con patrones de flujo de trabajo; agrega topología solo cuando sea necesario; supervisor antes que swarm, y este antes que jerárquico; debate cuando la precisión pesa más que el costo",
+        "Empieza con debate",
+        "Empieza siempre con un sistema multiagente jerárquico",
+        "Empieza con swarm y ve contrayéndote hacia un solo agente"
+      ],
+      "correct": 0,
+      "explanation": "La guía de Anthropic es construir el sistema adecuado para tus necesidades, no el más sofisticado."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la jerarquía falsa en esta lección?",
+      "options": [
+        "Tres capas de supervisores solo porque 'es una empresa' cuando en realidad hay apenas dos equipos; colápsalo",
+        "Un orquestador escrito en TypeScript",
+        "Un YAML mal etiquetado",
+        "Un fixture de prueba"
+      ],
+      "correct": 0,
+      "explanation": "Las capas que no corresponden a equipos reales agregan complejidad operativa sin ningún beneficio."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo mitigas los traspasos que rebotan en un swarm (A -> B -> A -> B)?",
+      "options": [
+        "Fija la temperatura en 0",
+        "Reduce el límite de solicitudes",
+        "Agrega un contador de saltos y rechaza la solicitud después de N transferencias",
+        "Desactiva el tracing"
+      ],
+      "correct": 2,
+      "explanation": "Un contador de saltos limita los ciclos del swarm antes de que entren en un bucle infinito."
+    }
+  ]
+}

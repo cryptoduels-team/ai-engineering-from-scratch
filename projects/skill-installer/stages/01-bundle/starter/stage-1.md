@@ -1,1 +1,1 @@
-Implement stage 1: Validate a portable bundle. Keep earlier behavior passing.
+Implementa la etapa 1: Valida un paquete portable. Mantén pasando el comportamiento anterior.

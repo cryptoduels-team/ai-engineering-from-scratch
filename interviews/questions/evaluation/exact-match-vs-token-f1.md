@@ -36,24 +36,24 @@ Token F1 divide ambos lados en tokens, cuenta la intersección de multiconjuntos
 |---|---|
 | Una fecha, un número, una letra, una etiqueta | Exact match con normalización |
 | Una frase corta con varias redacciones válidas | Token F1, mejor score sobre todas las referencias |
-| Una oración o un párrafo | Token F1 como piso, un judge calibrado para el significado |
+| Una oración o un párrafo | Token F1 como piso, un evaluador calibrado para el significado |
 
 ### Por qué no cambiar todo
 
-Token F1 paga por palabras compartidas, no por corrección. Una respuesta larga que repite la pregunta y luego da la entidad equivocada puede puntuar más alto que una respuesta corta correcta. Mantén exact match donde la respuesta es determinista. Usa token F1 donde la paráfrasis es normal. Usa un judge donde solo cuenta el significado, y calíbralo primero.
+Token F1 paga por palabras compartidas, no por corrección. Una respuesta larga que repite la pregunta y luego da la entidad equivocada puede puntuar más alto que una respuesta corta correcta. Mantén exact match donde la respuesta es determinista. Usa token F1 donde la paráfrasis es normal. Usa un evaluador donde solo cuenta el significado, y calíbralo primero.
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Qué significa un token F1 de uno? Expected: la predicción y la referencia tienen el mismo multiconjunto de tokens tras normalización, en cualquier orden.
-- **Nivel 2:** La referencia es "Paris" y la predicción es "Paris." ¿Qué métrica falla sin normalización? Expected: exact match; con la regla de la puntuación terminal final pasa.
-- **Nivel 2:** ¿Cuándo tomas el mejor score sobre varias referencias? Expected: cuando una pregunta tiene más de una cadena de respuesta válida; las métricas F1 y ROUGE-L toman el target de mayor score.
-- **Nivel 3:** Token F1 es alto y la respuesta está mal. ¿Cómo pasó eso? Expected: solapamiento léxico con contenido equivocado, como una entidad equivocada dentro de una oración que comparte la mayoría de los tokens con la referencia; califica la entidad con exact match o usa un judge.
+- **Nivel 1:** ¿Qué significa un token F1 de uno? Esperado: la predicción y la referencia tienen el mismo multiconjunto de tokens tras normalización, en cualquier orden.
+- **Nivel 2:** La referencia es "Paris" y la predicción es "Paris." ¿Qué métrica falla sin normalización? Esperado: exact match; con la regla de la puntuación terminal final pasa.
+- **Nivel 2:** ¿Cuándo tomas el mejor score sobre varias referencias? Esperado: cuando una pregunta tiene más de una cadena de respuesta válida; las métricas F1 y ROUGE-L toman el target de mayor score.
+- **Nivel 3:** Token F1 es alto y la respuesta está mal. ¿Cómo pasó eso? Esperado: solapamiento léxico con contenido equivocado, como una entidad equivocada dentro de una oración que comparte la mayoría de los tokens con la referencia; califica la entidad con exact match o usa un evaluador.
 
 ## Respuestas equivocadas
 
 - "Exact match está roto, así que quítalo." Exact match con normalización es la métrica correcta para fechas, números y letras de opción múltiple; el paso faltante es la normalización.
 - "Token F1 entiende el significado." Cuenta tokens compartidos; dos respuestas sin tokens compartidos pueden ser ambas correctas, y una respuesta equivocada puede compartir la mayoría de los tokens.
-- "Un humano daría esto 100, así que usa siempre un judge." Un judge cuesta dinero y necesita un run de calibración; para una fecha, el exact match normalizado es gratis y exacto.
+- "Un humano daría esto 100, así que usa siempre un judge." Un evaluador cuesta dinero y necesita una ejecución de calibración; para una fecha, el exact match normalizado es gratis y exacto.
 
 ## Enseñado en
 

@@ -1,17 +1,17 @@
 ---
 name: checkpoint-save-resume
-description: Atomic, sharded checkpoints with full RNG capture so a killed run resumes mid-epoch with the same loss trajectory.
+description: Checkpoints atómicos y fragmentados con captura completa del RNG para que una ejecución interrumpida se reanude a mitad de época con la misma trayectoria de pérdida.
 version: 1.0.0
 phase: 19
 lesson: 47
 tags: [training, durability, resume, sharded-state]
 ---
 
-## When to use
+## Cuándo usarlo
 
-Any training run longer than the wallclock cap of the cluster, any run that must survive a node reboot, any model too large for a single payload.
+Cualquier entrenamiento más largo que el límite de tiempo de reloj del clúster, cualquier ejecución que deba sobrevivir a un reinicio de nodo, cualquier modelo demasiado grande para un solo payload.
 
-## Payload shape
+## Forma del payload
 
 ```python
 {
@@ -25,30 +25,31 @@ Any training run longer than the wallclock cap of the cluster, any run that must
 }
 ```
 
-## Atomic save
+## Guardado atómico
 
-1. Write the payload to a unique temp file in the same directory as the target.
-2. `os.replace(tmp, target)` to swap atomically.
-3. Never write directly to the target name.
+1. Escribe el payload en un archivo temporal único en el mismo directorio que el destino.
+2. `os.replace(tmp, target)` para intercambiar de forma atómica.
+3. Nunca escribas directamente con el nombre de destino.
 
-## Sharded layout
+## Diseño fragmentado
 
-- `model.shard-NNN.pt` per shard, round robin on keys or split by parameter group.
-- `meta.pt` carries optimizer, scheduler, train state, RNG, and the shard manifest.
-- `index.json` carries `sha256` for every shard and for `meta.pt`.
-- Loader verifies every hash before merging and rejects shard paths outside the checkpoint directory.
-- Load every file with `torch.load(path, map_location="cpu", weights_only=True)`. Keep RNG state as plain lists so it survives the weights-only loader.
+- `model.shard-NNN.pt` por fragmento, por turnos sobre las claves o divididos por grupo de parámetros.
+- `meta.pt` contiene optimizador, planificador, estado de entrenamiento, RNG y el manifiesto de fragmentos.
+- `index.json` contiene el `sha256` de cada fragmento y de `meta.pt`.
+- El cargador verifica cada hash antes de fusionar y rechaza rutas de fragmentos fuera del directorio del checkpoint.
+- Carga cada archivo con `torch.load(path, map_location="cpu", weights_only=True)`. Mantén el estado del RNG como listas simples para que sobreviva al cargador solo de pesos.
 
-## Mid-epoch resume
+## Reanudación a mitad de época
 
-- Save `(epoch, batch_in_epoch)` next to `step`.
-- Restore RNG state before the first batch of the resumed epoch.
-- Fast-forward the generator past consumed batches.
+- Guarda `(epoch, batch_in_epoch)` junto a `step`.
+- Restaura el estado del RNG antes del primer lote de la época reanudada.
+- Avanza el generador rápido para saltar los lotes ya consumidos.
 
-## Failure modes
+## Modos de fallo
 
-- Cross-device rename: not atomic, lose the previous file. Put temp in same directory.
-- Forgetting RNG: resumed loss diverges from baseline. Run the demo's assertion.
-- Forgetting optimizer state: next step lurches. Same diff blows up.
-- Pruning the wrong checkpoint: keep last K plus best.
-- Loading with `weights_only=False`: a `.pt` file is a pickle, so an untrusted checkpoint runs code on load.
+- Renombrar entre dispositivos: no es atómico, se pierde el archivo anterior. Pon el temporal en el mismo directorio.
+- Olvidar el RNG: la pérdida reanudada diverge de la línea base. Ejecuta la aserción de la demo.
+- Olvidar el estado del optimizador: el siguiente paso da un salto brusco. La misma diferencia se dispara.
+- Podar el checkpoint equivocado: conserva los últimos K más el mejor.
+- Cargar con `weights_only=False`: un archivo `.pt` es un pickle, así que un checkpoint no confiable ejecuta código al cargarse.
+

@@ -20,7 +20,7 @@ Hace seis meses un router en cascada recortó la factura a más de la mitad sin 
 
 ## Respuesta corta
 
-El tráfico derivó y el router no. Su clasificador aprendió la mezcla de preguntas de hace seis meses, los usuarios ahora hacen preguntas más largas y difíciles, y el primer pase del modelo barato falla su propia comprobación de confianza más seguido, que es lo que registra la tasa de escalaciones al alza. La calidad cayó en silencio en los requests que no se escalaban. Pon un gate de calidad online en cada ruta, reentrena el clasificador con el tráfico actual, y trata una tasa de escalaciones por encima de ~30 por ciento como prueba de que el modelo barato está sobre-enrutado.
+El tráfico derivó y el router no. Su clasificador aprendió la mezcla de preguntas de hace seis meses, los usuarios ahora hacen preguntas más largas y difíciles, y el primer pase del modelo barato falla su propia comprobación de confianza más seguido, que es lo que registra la tasa de escalaciones al alza. La calidad cayó en silencio en las solicitudes que no se escalaban. Pon un gate de calidad online en cada ruta, reentrena el clasificador con el tráfico actual, y trata una tasa de escalaciones por encima de ~30 por ciento como prueba de que el modelo barato está sobre-enrutado.
 
 ## Respuesta completa
 
@@ -41,7 +41,7 @@ Cada causa tiene su propia corrección: reentrena el clasificador con tráfico e
 La lección pone gates a las rutas con señales vivas, no con el conjunto offline:
 
 - pulgares arriba y abajo por ruta;
-- un judge automatizado sobre una muestra held-out del 5 por ciento por ruta;
+- un evaluador automatizado sobre una muestra held-out del 5 por ciento por ruta;
 - la tasa de escalaciones, donde una cascada que eleva más del 30 por ciento de los requests está sobre-enrutando;
 - la tasa de rechazos por ruta.
 
@@ -51,10 +51,10 @@ El patrón de cascada fue diseñado para ~1.2 veces la latencia mediana y ~2 vec
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué el eval offline no atrapó la pérdida? Expected: el conjunto de eval se construyó con la distribución vieja. Pontúa el modelo con preguntas que los usuarios ya no hacen.
-- **Nivel 3:** ¿Qué métrica online da el aviso más temprano? Expected: la tasa de escalaciones por ruta. Sube cuando el modelo barato falla su propia comprobación de confianza más seguido, antes de que los pulgares o una muestra del judge muestren la pérdida.
-- **Nivel 4:** El proveedor actualizó el modelo barato detrás del mismo alias. ¿Cómo lo sabes? Expected: un cambio abrupto en escalaciones o scores del judge en una fecha sin deploy por tu parte. Fija la versión del modelo y registra el modelo servido en cada llamada.
-- **Nivel 4:** ¿Dónde pones la alarma de la tasa de escalaciones? Expected: cerca del objetivo de diseño, ~10 por ciento escalado para el patrón de cascada, con el 30 por ciento de la lección como línea dura de sobre-enrutamiento.
+- **Nivel 3:** ¿Por qué el eval offline no atrapó la pérdida? Esperado: el conjunto de eval se construyó con la distribución vieja. Pontúa el modelo con preguntas que los usuarios ya no hacen.
+- **Nivel 3:** ¿Qué métrica online da el aviso más temprano? Esperado: la tasa de escalaciones por ruta. Sube cuando el modelo barato falla su propia comprobación de confianza más seguido, antes de que los pulgares o una muestra del evaluador muestren la pérdida.
+- **Nivel 4:** El proveedor actualizó el modelo barato detrás del mismo alias. ¿Cómo lo sabes? Esperado: un cambio abrupto en escalaciones o scores del evaluador en una fecha sin deploy por tu parte. Fija la versión del modelo y registra el modelo servido en cada llamada.
+- **Nivel 4:** ¿Dónde pones la alarma de la tasa de escalaciones? Esperado: cerca del objetivo de diseño, ~10 por ciento escalado para el patrón de cascada, con el 30 por ciento de la lección como línea dura de sobre-enrutamiento.
 
 ## Respuestas equivocadas
 

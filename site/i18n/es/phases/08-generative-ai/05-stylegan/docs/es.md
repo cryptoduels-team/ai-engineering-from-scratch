@@ -2,10 +2,10 @@
 
 > La mayoría de los generadores mezclan $z$ en todas las capas al mismo tiempo. StyleGAN lo separó: primero mapea $z$ hacia un $w$ intermedio y luego *inyecta* $w$ en cada nivel de resolución mediante AdaIN. Ese único cambio desenredó el espacio latente y convirtió los rostros fotorrealistas en un problema resuelto durante siete años seguidos.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 8 · 03 (GANs), Fase 4 · 08 (Normalización), Fase 3 · 07 (CNNs)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 8 · 03 (GANs), Fase 4 · 08 (Normalización), Fase 3 · 07 (CNNs)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ El resultado: $W$ tiene ejes aproximadamente ortogonales para el «estilo de alt
 
 ## El concepto
 
-![StyleGAN: mapping network + AdaIN + per-layer noise](../assets/stylegan.svg)
+![StyleGAN: red de transformación, AdaIN y ruido por capa](../assets/stylegan.svg)
 
 **Red de mapeo.** $f: Z \to W$, un MLP de 8 capas. $Z = \mathcal{N}(0, I)^{512}$. $W$ no está forzada a ser gaussiana — aprende una forma adaptada a los datos.
 

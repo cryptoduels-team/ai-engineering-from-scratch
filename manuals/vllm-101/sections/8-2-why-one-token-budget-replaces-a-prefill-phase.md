@@ -2,7 +2,7 @@
 
 > Esta página explica el loop del scheduler, decode primero, y la preemption por recomputación.
 
-La mayoría de las explicaciones del serving de LLM describen una fase de prefill y una fase de decode. El scheduler de vLLM no tiene ninguna de las dos. Al terminar esta sección puedes explicar qué hace el scheduler en un paso, y por qué ese diseño hace que el chunked prefill sea el valor por defecto.
+La mayoría de las explicaciones del serving de LLM describen una fase de prefill y una fase de decode. El scheduler de vLLM no tiene ninguna de las dos. Al terminar esta sección puedes explicar qué hace el scheduler en un paso. También puedes explicar por qué ese diseño hace que el chunked prefill sea el valor por defecto.
 
 ## Una pregunta para cada petición
 
@@ -11,7 +11,7 @@ El scheduler hace la misma pregunta sobre cada petición: ¿cuántos tokens le f
 En cada paso, el scheduler tiene un presupuesto de tokens, fijado por `--max-num-batched-tokens`. Para `vllm serve` en una GPU con menos de 70 GiB, como la L4, el valor por defecto es 2,048. Gasta el presupuesto en este orden:
 
 1. Da a cada petición activa los tokens que necesita, hasta el presupuesto.
-2. Admite peticiones en espera mientras queden presupuesto y espacio para peticiones activas. `--max-num-seqs` limita las peticiones activas. Para `vllm serve`, el valor por defecto es 256 en una GPU con menos de 70 GiB y 1,024 en una más grande que no sea una A100.
+2. Admite peticiones en espera mientras queden presupuesto y espacio para peticiones activas. `--max-num-seqs` limita las peticiones activas. Para `vllm serve`, el valor por defecto es 256 en una GPU con menos de 70 GiB. Es 1,024 en una más grande que no sea una A100.
 
 Un prompt largo que no cabe en el resto del presupuesto recibe una parte del presupuesto ahora y el resto en pasos posteriores. Eso es chunked prefill. Viene encendido por defecto, porque el diseño del presupuesto no necesita nada más para soportarlo.
 
@@ -25,7 +25,9 @@ caption: Cada fila es un paso del scheduler. Los chunks de prompt se dibujan a e
 
 ## Por qué va decode primero
 
-Las peticiones activas van primero, así que un usuario que ya ve un stream lo sigue viendo. Un prompt nuevo espera el presupuesto que queda. La documentación de vLLM enuncia el intercambio. Un presupuesto más pequeño da un stream más suave, y uno más grande da un primer token más rápido para prompts largos. El valor pequeño por defecto de 2,048 es una elección a favor del stream. Las GPUs con 70 GiB o más reciben 8,192, y [la página de prompts largos](#s-keep-long-prompts-from-stalling-short-ones) lista la regla.
+Las peticiones activas van primero, así que un usuario que ya ve un stream lo sigue viendo. Un prompt nuevo espera el presupuesto que queda. La documentación de vLLM enuncia el intercambio. Un presupuesto más pequeño da un stream más suave. Uno más grande da un primer token más rápido para prompts largos.
+
+El valor pequeño por defecto de 2,048 es una elección a favor del stream. Las GPUs con 70 GiB o más reciben 8,192, y [la página de prompts largos](#s-keep-long-prompts-from-stalling-short-ones) lista la regla.
 
 ## Qué pasa cuando la memoria se agota
 

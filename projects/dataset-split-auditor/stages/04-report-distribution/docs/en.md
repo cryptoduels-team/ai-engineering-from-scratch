@@ -1,53 +1,53 @@
-# Report split size and leakage together
+# Informa del tamaño de cada partición y de las fugas entre ellas
 
-Stage 4 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 4 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-A clean split can still be useless when nearly all records land in training. Report row counts, group counts, and leakage in one artifact. Keeping these numbers together prevents a clean-leakage claim from hiding an empty test set.
+Una partición limpia puede seguir siendo inútil cuando casi todos los registros caen en entrenamiento. Informa el conteo de filas, el conteo de grupos y la fuga en un solo artefacto. Mantener juntos estos números impide que una afirmación de fuga cero oculte un conjunto de prueba vacío.
 
-The checker does not certify statistical representativeness. Time-dependent tasks often need a chronological split, which this project deliberately leaves as a later extension.
+El verificador no certifica representatividad estadística. Las tareas que dependen del tiempo suelen necesitar una partición cronológica, que este proyecto deja deliberadamente como extensión posterior.
 
-## Work through one concrete case
+## Recorre un caso concreto
 
-A report with zero leaks and test_rows=0 is unusable. The supplied dirty fixture has both partitions but still fails because content and group evidence remain. These are distinct reasons for the same gate outcome.
+Un informe con cero fugas y `test_rows=0` no es usable. La muestra sucia provista tiene ambas particiones pero igual falla porque sigue habiendo evidencia de contenido y de grupo. Son motivos distintos para el mismo desenlace de la puerta.
 
 ```figure
 pj-dataset-split-auditor-4
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de la evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `summarize` against the stated contract.
+Implementa `summarize` según el contrato indicado.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato público de API](../../../API.md) y las firmas tipadas del espacio de trabajo inicial. Devuelve valores desde las funciones del núcleo y deja que el controlador provisto se encargue de leer archivos, analizar argumentos y presentar resultados.
 
-The CLI composes summarize with provenance indexes and optionally returns exit 2. A CI job should retain the JSON artifact even when the gate fails so a reviewer can locate the problem.
+La CLI compone `summarize` con índices de procedencia y, de forma opcional, devuelve el código de salida 2. Un trabajo de CI debería conservar el artefacto JSON aunque la puerta falle, para que quien revise pueda localizar el problema.
 
-## Verify and inspect
+## Verifica e inspecciona
 
-From the repository root, initialize once with `python3 scripts/project_test.py dataset-split-auditor --init learning-artifacts/dataset-split-auditor`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py dataset-split-auditor --init learning-artifacts/dataset-split-auditor`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py dataset-split-auditor --stage 4 --path learning-artifacts/dataset-split-auditor --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debería fallar hasta que implementes el contrato. Cuando estén completas todas las etapas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/dataset-split-auditor
 python3 cli.py samples/input.json --output split-audit.json --html split-audit.html
 ```
 
-## Investigate the failure boundary
+## Investiga el límite de fallo
 
-Create an authored clean pair, run --check and confirm exit 0. Add a normalized copy under a new id and confirm exit 2 with both original ids in the artifact.
+Crea un par limpio propio, ejecuta `--check` y confirma el código de salida 0. Agrega una copia normalizada con un id nuevo y confirma el código 2 con ambos ids originales en el artefacto.
 
-Normalization finds exact normalized copies, not paraphrases. Stable group hashing does not guarantee balanced classes or time-aware evaluation. Source text remains present in exported partitions.
+La normalización encuentra copias normalizadas exactas, no paráfrasis. El hash estable de grupos no garantiza clases balanceadas ni una evaluación respetuosa del tiempo. El texto fuente permanece presente en las particiones exportadas.
 
 
-## References
+## Referencias
 
-[Primary technical reference](https://scikit-learn.org/stable/common_pitfalls.html)
+[Referencia técnica principal](https://scikit-learn.org/stable/common_pitfalls.html)

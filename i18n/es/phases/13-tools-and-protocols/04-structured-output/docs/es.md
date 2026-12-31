@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript (stdlib, subconjunto de JSON Schema 2020-12)
-**Prerequisites:** Phase 13 · 02 (análisis profundo de function calling)
+**Prerequisites:** Fase 13 · 02 (análisis profundo de function calling)
 **Time:** ~75 minutos
 
 ## Objetivos de aprendizaje
@@ -92,7 +92,7 @@ Los proveedores comerciales eligen una de estas técnicas detrás de escena. El 
 Cuando estás fuera del modo estricto (tool use de Anthropic, OpenAI sin modo estricto, Gemini antiguo), el patrón de recuperación es:
 
 ```
-generate -> parse -> validate -> if fail, inject error and retry, max 3x
+generate -> parse -> validate -> si falla, inyecta el error y reintenta, máx. 3x
 ```
 
 Un reintento suele bastar. Tres reintentos capturan los fallos esporádicos de los modelos débiles. Más de tres es señal de un esquema mal diseñado: hay entradas para las que el modelo no puede satisfacerlo, y el prompt o el esquema necesita corregirse.

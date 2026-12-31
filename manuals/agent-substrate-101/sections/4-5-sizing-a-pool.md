@@ -20,25 +20,25 @@ El número de actores que ejecuta un worker es el mínimo de tres valores:
 id: fig-4-5
 kind: comparison
 title: los actores en ejecución por worker siguen la CPU que reporta el worker
-claim: Dos workers con un límite de 2 CPU ejecutaron cuatro actores de 1 CPU, y un worker sin límites ejecutó dieciséis en un nodo con 16 vCPUs.
+claim: Dos workers con límite de 2 CPU ejecutaron cuatro actores de 1 CPU, y un worker sin límites ejecutó dieciséis en 16 vCPUs.
 caption: Cada cuadrado verde es un actor en ejecución que declara 1 CPU. El cuadrado rosa es un actor que no encontró espacio. Los cuadrados ámbar son turnos que esperaron. Las dos columnas son dos máquinas de prueba distintas. De capture/lab/I-capacity/02-workers-when-full.txt y capture/lab/K-kagent/parallel/workers-during.txt.
 ```
 
 **Medimos** la columna izquierda en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). El pool tenía dos workers con un límite de 2 CPUs y 3 GiB. Cada actor declaró 1 CPU y 256 MiB. Corrieron cuatro actores, dos en cada worker. Ocho peticiones que necesitaban un quinto actor en ejecución devolvieron todas 503. La CPU era el límite: cada worker había reservado 512Mi de 3008Mi.
 
-**Medimos** la columna derecha en un segundo guest de servidor x86 (16 vCPU, 31 GB), en el run con kagent. El pool de kagent no fija límites, y cada actor declara 1 CPU y 1 GiB. Iniciamos 24 turnos al mismo tiempo, un run. El worker llegó a 16 actores en ejecución y 16000 de 16000 milicores, y los otros 8 turnos esperaron. Los 24 turnos completaron, en 4.3 a 7.8 segundos. Con 8 turnos al mismo tiempo, los 8 completaron en 2.5 a 3.6 segundos.
+**Medimos** la columna derecha en un segundo guest de servidor x86 (16 vCPU, 31 GB), en la ejecución con kagent. El pool de kagent no fija límites, y cada actor declara 1 CPU y 1 GiB. Iniciamos 24 turnos al mismo tiempo, una ejecución. El worker llegó a 16 actores en ejecución y 16000 de 16000 milicores, y los otros 8 turnos esperaron. Los 24 turnos completaron, en 4.3 a 7.8 segundos. Con 8 turnos al mismo tiempo, los 8 completaron en 2.5 a 3.6 segundos.
 
-[La gráfica de turnos paralelos de la sección 7.1](#fig-7-1c) muestra el tiempo de cada turno en ambos runs.
+[La gráfica de turnos paralelos de la sección 7.1](#fig-7-1c) muestra el tiempo de cada turno en ambas ejecuciones.
 
 El segundo resultado parece capacidad gratis, y es lo contrario. Ese worker prometió cada CPU del nodo a los actores, y el control plane corre en el mismo nodo. Fija límites, como [WorkerPool](#s-workerpool) explica.
 
-El valor de CPU de un template es una reserva para colocación, y el worker también lo escribe en el sandbox como una cuota de CPU {{code}}. Esa cuota es un límite duro.
+El valor de CPU de un template es una reserva para colocación. El worker también lo escribe en el sandbox como una cuota de CPU {{code}}. Esa cuota es un límite duro.
 
-**Medimos** una cantidad fija de trabajo bajo cuatro límites en un segundo guest de servidor x86 (16 vCPU, 23 GB). Cada una de ocho filas tenía tres runs. El actor usó 0.25, 0.50, y 1.01 cores del host a 250, 500, y 1000 milicores, con un thread o con cuatro. A 2000 milicores, un thread usó 1.12 cores y cuatro threads usaron 1.96 a 2.01. El trabajo tomó 27.1 a 27.6 segundos a 250 milicores y 4.9 a 5.4 segundos a 1000.
+**Medimos** una cantidad fija de trabajo bajo cuatro límites en un segundo guest de servidor x86 (16 vCPU, 23 GB). Cada una de ocho filas tenía tres ejecuciones. El actor usó 0.25, 0.50, y 1.01 cores del host a 250, 500, y 1000 milicores, con un thread o con cuatro. A 2000 milicores, un thread usó 1.12 cores y cuatro threads usaron 1.96 a 2.01. El trabajo tomó 27.1 a 27.6 segundos a 250 milicores y 4.9 a 5.4 segundos a 1000.
 
 [WorkerPool](#s-workerpool) tiene la tabla y la gráfica.
 
-Así que un valor bajo aprieta más actores en un worker, y cada uno es eso más lento cuando está ocupado. Dimensiona el valor desde la CPU que necesita un turno, y no desde el promedio. El actor aún ve 2 CPUs en cada límite, así que fija los conteos de threads en el template tú mismo. Varios actores ocupados en un worker al mismo tiempo son un run para la próxima edición.
+Así que un valor bajo aprieta más actores en un worker, y cada uno es eso más lento cuando está ocupado. Dimensiona el valor desde la CPU que necesita un turno, y no desde el promedio. El actor aún ve 2 CPUs en cada límite, así que fija los conteos de threads en el template tú mismo. Varios actores ocupados en un worker al mismo tiempo son una ejecución para la próxima edición.
 
 Una ráfaga de resumes dentro de la capacidad del pool es barata.
 
@@ -50,7 +50,7 @@ Dos reportes de otras personas te ayudan a elegir el límite de CPU de un actor.
 
 Un contribuyente midió el uso real de CPU en workers completamente reservados, en el issue 3441 {{issue #3441}}. Siete actores con 1 CPU cada uno usaron entre 0.55 y 0.8 cores juntos, en la mediana. Un límite generoso por tanto te cuesta casi un worker entero, porque Substrate en v1.0.0 no tiene overcommit.
 
-Un usuario midió el tiempo de resume contra el límite de CPU del actor en un release candidate de v1.0.0, en el issue 3431 {{issue #3431}}. La mediana fue de 0.46 segundos a 50 milicores, 0.23 segundos a 100, y unos 0.15 segundos desde 250 hacia arriba. Un límite bajo 250 milicores ahorra capacidad y cuesta tiempo de resume.
+Un usuario midió el tiempo de resume contra el límite de CPU del actor, en un release candidate de v1.0.0 (issue 3431 {{issue #3431}}). La mediana fue de 0.46 segundos a 50 milicores, 0.23 segundos a 100, y unos 0.15 segundos desde 250 hacia arriba. Un límite bajo 250 milicores ahorra capacidad y cuesta tiempo de resume.
 
 ## Actores suspendidos: disco, en tres lugares
 
@@ -68,21 +68,21 @@ Tres reglas salen de esos números:
 
 El disco que necesita un nodo para snapshots es por tanto el número de suspends en 30 minutos, por el tamaño del snapshot. Un nodo que suspende 200 actores de 200 MiB cada media hora necesita 40 GiB para snapshots solamente. El directorio de snapshots es un path en el nodo, y Kubernetes lo cobra a ningún pod.
 
-En un pool que se extiende sobre nodos, dimensiona cada nodo por separado. Un actor suspendido solo se restaura en el nodo de su último suspend, durante 30 minutos con los timers por defecto. En nuestros runs en dos nodos worker, ningún actor se movió fuera de un nodo detenido. Cuando el nodo volvió, Kubernetes dejó los pods worker nuevos en el otro nodo. [Placement](#s-placement) tiene esos runs.
+En un pool que se extiende sobre nodos, dimensiona cada nodo por separado. Un actor suspendido solo se restaura en el nodo de su último suspend, durante 30 minutos con los timers por defecto. En nuestras ejecuciones en dos nodos worker, ningún actor se movió fuera de un nodo detenido. Cuando el nodo volvió, Kubernetes dejó los pods worker nuevos en el otro nodo. [Placement](#s-placement) tiene esas ejecuciones.
 
 ## Muchos resumes al mismo tiempo
 
-Un pool con workers libres aún tiene un límite en qué tan rápido inicia actores. Enviamos ráfagas de resumes a un nodo y medimos cada petición. [La Figura 4.5b](#fig-4-5b) muestra cada petición de dos runs.
+Un pool con workers libres aún tiene un límite en qué tan rápido inicia actores. Enviamos ráfagas de resumes a un nodo y medimos cada petición. [La Figura 4.5b](#fig-4-5b) muestra cada petición de dos ejecuciones.
 
 ```figure
 id: fig-4-5b
 kind: chart
 title: resumes al mismo tiempo en un nodo
-claim: Un nodo completó 32 a 39 resumes por segundo desde 50 hasta 300 al mismo tiempo, así que la espera creció con el tamaño de la ráfaga.
+claim: Un nodo completó 32 a 39 resumes por segundo desde 50 hasta 300 simultáneos, y la espera creció con la ráfaga.
 caption: En el panel izquierdo cada línea es una ráfaga, con sus peticiones en orden desde la primera respuesta hasta la última. Una línea pasa por 31 de ellas. Los tamaños en su eje horizontal no están a escala. El panel derecho tiene la tasa de cada ráfaga contra el tamaño de la ráfaga. La línea punteada es el 0.5 s que declara el sitio del proyecto. Cuatro peticiones del segundo run no recibieron respuesta en 90 s y no están dibujadas. De capture/lab/summary/scale-x86.json y capture/lab/summary/bursts-one-node-x86.json.
 ```
 
-**Medimos** el primer run en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Tenía un nodo kind y un pool de 200 workers gVisor. El actor era un contador Python con un límite de 128 MiB, y cada actor tenía su propio snapshot en el nodo. Un proceso cliente en un pod envió cada ráfaga al router, sobre una o dos conexiones HTTP/2. Cada tamaño de ráfaga corrió tres veces, y las 933 peticiones devolvieron 200.
+**Medimos** la primera ejecución en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Tenía un nodo kind y un pool de 200 workers gVisor. El actor era un contador Python con un límite de 128 MiB, y cada actor tenía su propio snapshot en el nodo. Un proceso cliente en un pod envió cada ráfaga al router, sobre una o dos conexiones HTTP/2. Cada tamaño de ráfaga corrió tres veces, y las 933 peticiones devolvieron 200.
 
 | Resumes al mismo tiempo | Mediana de cada ráfaga | Petición más lenta | Resumes por segundo |
 |---|---|---|---|
@@ -94,7 +94,7 @@ caption: En el panel izquierdo cada línea es una ráfaga, con sus peticiones en
 
 La tasa deja de subir alrededor de 37 resumes por segundo. De ahí en adelante una ráfaga más grande solo espera más, y el doble de ráfaga tomó el doble de tiempo. Un primer arranque desde el golden snapshot corrió a la misma tasa: 34 a 38 por segundo para 150 actores nuevos, en tres oleadas.
 
-**Medimos** un segundo run en el mismo guest, en un nodo kind nuevo con un límite de 700 pods. El pool creció de 50 a 300 workers en pasos de 50, y cada paso estuvo listo en 17 a 21 s. En cada paso la API de Kubernetes respondió `/readyz` en una mediana de 105 a 108 ms, así que 300 workers no la ralentizaron. El actor fue el mismo contador, y cada petición abrió su propia conexión. Un resume simple tomó una mediana de 0.35 s, en 20 resumes.
+**Medimos** una segunda ejecución en el mismo guest, en un nodo kind nuevo con un límite de 700 pods. El pool creció de 50 a 300 workers en pasos de 50, y cada paso estuvo listo en 17 a 21 s. En cada paso la API de Kubernetes respondió `/readyz` en una mediana de 105 a 108 ms, así que 300 workers no la ralentizaron. El actor fue el mismo contador, y cada petición abrió su propia conexión. Un resume simple tomó una mediana de 0.35 s, en 20 resumes.
 
 | Resumes al mismo tiempo | Ráfagas | Mediana de cada ráfaga | Percentil 95 | Resumes por segundo |
 |---|---|---|---|---|
@@ -116,37 +116,37 @@ claim: Dentro de una ráfaga unas 100 restauraciones corrieron a la vez, y cada 
 caption: La primera columna tiene 20 restauraciones enviadas de a una, un punto cada una. Cada otra columna es una ráfaga de 134 a 150 resumes, como una caja de sus tiempos de restauración. El número sobre una caja es el conteo mediano de restauraciones en progreso en un momento. Las ráfagas de 200 y 300 no están en el log. De capture/lab/summary/restore-limit-x86.json.
 ```
 
-**Medimos** esto en el segundo run, desde el log de restauración de `atelet` y la CPU de cada proceso, muestreado cada segundo. Sola, la restauración dentro del worker tomó una mediana de 0.27 s, en 20 restauraciones. En ocho ráfagas, una mediana de 75 a 116 restauraciones estaban en progreso en un momento. Cada una tomó una mediana de 2.1 a 2.9 s dentro del worker, y cada ráfaga completó 35 a 41 restauraciones por segundo. Así que nada limita cuántas restauraciones empiezan a la vez, y cada una se ralentiza cuando unas 100 corren juntas.
+**Medimos** esto en la segunda ejecución, desde el log de restauración de `atelet` y la CPU de cada proceso, muestreado cada segundo. Sola, la restauración dentro del worker tomó una mediana de 0.27 s, en 20 restauraciones. En ocho ráfagas, una mediana de 75 a 116 restauraciones estaban en progreso en un momento. Cada una tomó una mediana de 2.1 a 2.9 s dentro del worker, y cada ráfaga completó 35 a 41 restauraciones por segundo. Así que nada limita cuántas restauraciones empiezan a la vez, y cada una se ralentiza cuando unas 100 corren juntas.
 
 Descartamos las partes que podíamos cambiar o vigilar, en 13 ráfagas sin petición colgada:
 
 - `ate-api-server`: con 1, 2, y 4 réplicas la tasa fue de 36 a 37, 35 a 39, y 32 a 36 por segundo. Usó 0.24 a 0.39 cores en promedio en una ráfaga, y ningún thread más de 0.06 cores.
 - El router: con 1 réplica de `atenet-router` la tasa fue de 35 a 39, y con 4 réplicas 35.5 y 36.3.
 - Postgres, `kube-apiserver`, y etcd: cada uno usó menos de 0.25 cores en promedio, y ningún thread más de 0.07 cores.
-- El cliente: uno o cuatro procesos curl dieron la misma tasa. Igual una conexión por petición, contra una o dos en el primer run.
+- El cliente: uno o cuatro procesos curl dieron la misma tasa. Igual una conexión por petición, contra una o dos en la primera ejecución.
 - El nodo: 9.5 a 11.4 de sus 24 cores estaban ocupados en promedio en una ráfaga, con picos de 14 a 16. La espera de I/O fue de 0.02 a 0.12 cores en promedio, en las ráfagas que la registraron.
 
 Los procesos más ocupados fueron los sandboxes gVisor, a 2.1 a 2.9 cores en promedio, y los procesos del worker, a 1.5 a 2.2. Así que el límite está en el nodo, dentro de las restauraciones de gVisor que corren juntas. CPU simple, espera de disco, y el control plane de Substrate están descartados. Esta edición no mide su causa, y la siguiente sí. La contención de locks en el kernel guest o en gVisor, y un costo de virtualización anidada, son posibles. Estamos seguros de lo que el límite no es, y menos seguros de dónde está.
 
 ## Más réplicas de ate-api-server
 
-**Medimos** dos ráfagas de 150 con cuatro réplicas de `ate-api-server`, en el segundo run. 33 de 300 peticiones devolvieron 500 y 3 devolvieron 503. El Postgres incluido permite 100 conexiones, y las cuatro réplicas las agotaron. El API server registró `FATAL: remaining connection slots are reserved for roles with the SUPERUSER attribute (SQLSTATE 53300)` y `FATAL: sorry, too many clients already`. Sus argumentos no tienen ninguna flag para el tamaño de su pool de conexiones.
+**Medimos** dos ráfagas de 150 con cuatro réplicas de `ate-api-server`, en la segunda ejecución. 33 de 300 peticiones devolvieron 500 y 3 devolvieron 503. El Postgres incluido permite 100 conexiones, y las cuatro réplicas las agotaron. El API server registró `FATAL: remaining connection slots are reserved for roles with the SUPERUSER attribute (SQLSTATE 53300)` y `FATAL: sorry, too many clients already`. Sus argumentos no tienen ninguna flag para el tamaño de su pool de conexiones.
 
 Ocho actores terminaron `ACTOR_STATE_CRASHED`, y un `revert` trajo a cada uno de vuelta, en 0.33 a 0.38 s. Dos actores más se quedaron en `ACTOR_STATE_RESUMING` por al menos 4 minutos, y [la sección 8.2](#s-when-a-dependency-is-down) los tiene.
 
-**Nuestra posición:** mantén las dos réplicas de `ate-api-server` que fija la instalación, cuando uses el Postgres incluido. Más réplicas no elevaron la tasa en un nodo, y cuatro de ellas fallaron resumes y crashed actores. Si necesitas más réplicas para disponibilidad, sube primero el límite de conexiones de Postgres. Un run con ese cambio está planeado para la próxima edición.
+**Nuestra posición:** mantén las dos réplicas de `ate-api-server` que fija la instalación, cuando uses el Postgres incluido. Más réplicas no elevaron la tasa en un nodo, y cuatro de ellas fallaron resumes y crashed actores. Si necesitas más réplicas para disponibilidad, sube primero el límite de conexiones de Postgres. Una ejecución con ese cambio está planeado para la próxima edición.
 
 ## El conteo de actores almacenados
 
-El conteo de actores almacenados no cambió estos números. En el primer run elevamos el conteo a 10,750 filas de actores en Postgres. Un resume simple tomó una mediana de 0.36 a 0.38 s en cada uno de cuatro tamaños, con 10 resumes cada uno. La base de datos tenía 20 MB a 10,750 filas, y `kubectl ate get actors` tomó 0.86 s. Los creates corrieron a 76 a 86 por segundo, y ninguno de 10,000 falló.
+El conteo de actores almacenados no cambió estos números. En la primera ejecución elevamos el conteo a 10,750 filas de actores en Postgres. Un resume simple tomó una mediana de 0.36 a 0.38 s en cada uno de cuatro tamaños, con 10 resumes cada uno. La base de datos tenía 20 MB a 10,750 filas, y `kubectl ate get actors` tomó 0.86 s. Los creates corrieron a 76 a 86 por segundo, y ninguno de 10,000 falló.
 
 **Nuestra posición:** planifica el pool para la ráfaga, y no solo para el conteo pico. Si 100 sesiones despiertan en el mismo segundo en un nodo como el nuestro, la última espera unos 2.7 s. Con 300 espera unos 9 s. Reparte en el tiempo un despertar de muchos actores en tu cliente. Más nodos son la otra respuesta. Hasta que la próxima edición los mida, mide esa tasa tú mismo.
 
-Dos límites detuvieron los runs. Cada actor suspendido de este tipo conservó 12.9 MB en el disco del nodo, y 450 de ellos dejaron 3.9 GB libres en el guest. También paramos en 10,750 filas, bajo las 20,000 que planeamos. En el segundo run la subida retardada de 300 snapshots llevó el disco del guest de 4.9 a 4.0 GB en un minuto. Así que 200 y 300 al mismo tiempo corrieron dos veces cada uno, y no tres. Un worker inactivo usó una mediana de 16.7 MB de memoria, en 200 workers.
+Dos límites detuvieron las ejecuciones. Cada actor suspendido de este tipo conservó 12.9 MB en el disco del nodo, y 450 de ellos dejaron 3.9 GB libres en el guest. También paramos en 10,750 filas, bajo las 20,000 que planeamos. En la segunda ejecución la subida retardada de 300 snapshots llevó el disco del guest de 4.9 a 4.0 GB en un minuto. Así que 200 y 300 al mismo tiempo corrieron dos veces cada uno, y no tres. Un worker inactivo usó una mediana de 16.7 MB de memoria, en 200 workers.
 
 ## Sin autoscaler
 
-Substrate v1.0.0 no tiene código que cambie `spec.replicas` {{code}}. El WorkerPool tiene una subrecurso `scale`, así que un HorizontalPodAutoscaler o tu propio controller puede cambiar el conteo. El controller publica `ate.workerpool.desired_workers` y `ate.workerpool.ready_workers` con ese fin {{docs}}. Un run con un autoscaler está planeado para la próxima edición.
+Substrate v1.0.0 no tiene código que cambie `spec.replicas` {{code}}. El WorkerPool tiene una subrecurso `scale`, así que un HorizontalPodAutoscaler o tu propio controller puede cambiar el conteo. El controller publica `ate.workerpool.desired_workers` y `ate.workerpool.ready_workers` con ese fin {{docs}}. Una ejecución con un autoscaler está planeado para la próxima edición.
 
 Planea como si no tuvieras ninguno. [Request parking](#s-request-parking) sostiene una petición por 5 segundos. No planees que un pod worker nuevo arranque y se registre en ese tiempo.
 
@@ -173,14 +173,14 @@ Lee la tabla como cuatro límites separados: límites faltantes, memoria de nodo
 
 1. Mide la memoria pico de un actor, y fija el límite del template un poco arriba de ella.
 2. Fija el límite de CPU del actor en 250 milicores o más.
-3. Elige los actores por cada worker. Fija los límites del worker a ese conteo por la reserva de un actor, más 64 MiB. En `microvm` la reserva de memoria es el límite más un overhead, 7.6 MiB en nuestro run.
+3. Elige los actores por cada worker. Fija los límites del worker a ese conteo por la reserva de un actor, más 64 MiB. En `microvm` la reserva de memoria es el límite más un overhead, 7.6 MiB en nuestra ejecución.
 4. Fija `replicas` al pico de actores en ejecución dividido entre ese conteo, más workers de reserva.
 5. Dimensiona el disco del nodo para 30 minutos de snapshots, y vigílalo.
 
 ```takeaways
 - Calcula los actores en ejecución por worker desde los límites declarados, nunca desde el uso real.
 - Cuenta un actor con proceso muerto como en ejecución, hasta que un suspend lo marque crashed.
-- Mantén los límites de CPU de los actores en 250 milicores o más para proteger el tiempo de resume.
+- Mantén los límites de CPU en 250 milicores o más, para no perder tiempo de resume.
 - Dimensiona el disco del nodo como suspends en 30 minutos por el tamaño del snapshot.
 - Dimensiona el pool para el pico, porque Substrate no tiene autoscaler.
 - Planea unos 37 resumes por segundo en un nodo, y reparte en el tiempo un despertar más grande.

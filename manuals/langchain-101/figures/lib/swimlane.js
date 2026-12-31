@@ -2,7 +2,7 @@
 
 const CONTROL = new Set(['task', 'load_skill', 'submit_answer']);
 const LABEL = { single: 'agente', skills: 'agente', orders_db: 'orders db', synthesize: 'synth' };
-const PATTERN_NAME = { single: 'agente único', subagents: 'subagentes (Deep Agents)', handoffs: 'transferencias de agent', skills: 'skills', router: 'router' };
+const PATTERN_NAME = { single: 'agente único', subagents: 'subagentes (Deep Agents)', handoffs: 'transferencias de agente', skills: 'habilidades', router: 'enrutador' };
 const LANE_H = 24;
 const HEAD_H = 24;
 const GAP = 10;
@@ -40,8 +40,8 @@ function panel(f, { x, y, w, run, tmax, beat }) {
   const px = t => left + (t / tmax) * width;
   f.beat(beat);
   f.text(x, y + 14, PATTERN_NAME[run.pattern] || run.pattern, { size: 12, weight: 700 });
-  const verdict = run.passed ? 'pass' : 'fail';
-  f.text(x + w, y + 14, `${run.calls} model calls, ${(run.in / 1000).toFixed(1)}k tokens in, ${verdict}`, { size: 11, anchor: 'end', hue: run.passed ? 'ink-soft' : 'rose' });
+  const verdict = run.passed ? 'pasa' : 'falla';
+  f.text(x + w, y + 14, `${run.calls} llamadas al modelo, ${(run.in / 1000).toFixed(1)}k tokens de entrada, ${verdict}`, { size: 11, anchor: 'end', hue: run.passed ? 'ink-soft' : 'rose' });
   const top = y + HEAD_H;
   lanes.forEach((lane, i) => {
     const ly = top + i * LANE_H;
@@ -84,14 +84,14 @@ function axis(f, { x, y, w, tmax, step }) {
 
 function legend(f, { x, y, turns }) {
   f.rect(x, y - 9, 16, 10, { hue: 'plum' });
-  f.text(x + 22, y, 'model call, numeradas en orden', { size: 11, hue: 'ink-soft' });
+  f.text(x + 22, y, 'llamadas al modelo numeradas', { size: 11, hue: 'ink-soft' });
   f.mark(`M${x + 236} ${y}l4 -7l4 7z`, { hue: 'green' });
-  f.text(x + 250, y, 'tool de dominio', { size: 11, hue: 'ink-soft' });
-  f.mark(`M${x + 356} ${y}l4 -7l4 7z`, { hue: 'amber' });
-  f.text(x + 370, y, 'task, transfer, skill, submit', { size: 11, hue: 'ink-soft' });
+  f.text(x + 250, y, 'herramienta de dominio', { size: 11, hue: 'ink-soft' });
+  f.mark(`M${x + 416} ${y}l4 -7l4 7z`, { hue: 'amber' });
+  f.text(x + 430, y, 'task, transfer, skill, submit', { size: 11, hue: 'ink-soft' });
   if (turns) {
     f.rule(x, y + 12, x + 16, y + 12, { hue: 'amber', dash: 'dashed' });
-    f.text(x + 22, y + 16, 'inicio del siguiente turn de usuario', { size: 11, hue: 'ink-soft' });
+    f.text(x + 22, y + 16, 'inicio del siguiente turno de usuario', { size: 11, hue: 'ink-soft' });
   }
 }
 

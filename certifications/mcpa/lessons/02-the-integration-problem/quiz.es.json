@@ -19,7 +19,7 @@
       "question": "En la revisión 2026-07-28, ¿cómo sabe un servidor qué versión de protocolo usa una petición?",
       "options": [
         "Desde la versión que el servidor anunció en su última respuesta de tools/list",
-        "Desde el handshake initialize que abrió la conexión antes",
+        "Desde el intercambio inicial initialize que abrió la conexión antes",
         "Desde un identificador de sesión que el servidor asignó en la primera petición",
         "Desde io.modelcontextprotocol/protocolVersion en el _meta de la petición"
       ],
@@ -48,7 +48,7 @@
         "Las tres primitivas las elige el modelo en tiempo de ejecución, sin el host"
       ],
       "correct": 1,
-      "explanation": "El modelo decide cuándo invocar tools, la aplicación host decide qué resources entran en el contexto y el usuario selecciona explícitamente los prompts."
+      "explanation": "El modelo decide cuándo invocar tools, la aplicación host decide qué recursos entran en el contexto y el usuario selecciona explícitamente los prompts."
     },
     {
       "stage": "post",

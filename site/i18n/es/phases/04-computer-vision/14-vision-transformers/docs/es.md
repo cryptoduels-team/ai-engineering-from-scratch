@@ -2,17 +2,17 @@
 
 > Corta la imagen en parches, trata cada parche como una palabra y ejecuta un transformer estándar. No mires atrás.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 7 Lección 02 (Autoatención), Fase 4 Lección 04 (Clasificación de imágenes)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 7 Lección 02 (Autoatención), Fase 4 Lección 04 (Clasificación de imágenes)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
 - Implementar desde cero el patch embedding, el positional embedding aprendido, el class token y los bloques del encoder del transformer para construir un ViT mínimo
 - Explicar por qué se creía que ViT necesitaba cantidades masivas de datos de preentrenamiento, hasta que DeiT y MAE demostraron lo contrario
 - Comparar ViT, Swin y ConvNeXt según sus priors arquitectónicos (ninguno, atención en ventana local, backbone convolucional)
-- Hacer fine-tuning de un ViT preentrenado en un dataset pequeño usando `timm` y la receta estándar de linear probe / fine-tuning
+- Hacer un ajuste fino de un ViT preentrenado en un dataset pequeño usando `timm` y la receta estándar de linear probe / ajuste fino
 
 ## El problema
 
@@ -28,13 +28,13 @@ Para 2026, las CNN puras siguen siendo competitivas en dispositivos edge (ConvNe
 
 ```mermaid
 flowchart LR
-    IMG["Image<br/>(3, 224, 224)"] --> PATCH["Patch embedding<br/>conv 16x16 s=16<br/>-> (768, 14, 14)"]
-    PATCH --> FLAT["Flatten to<br/>(196, 768) tokens"]
-    FLAT --> CAT["Prepend<br/>[CLS] token"]
-    CAT --> POS["Add learned<br/>positional embed"]
-    POS --> ENC["N transformer<br/>encoder blocks"]
-    ENC --> CLS["Take [CLS]<br/>token output"]
-    CLS --> HEAD["MLP classifier"]
+    IMG["Imagen<br/>(3, 224, 224)"] --> PATCH["Embedding de parche<br/>conv 16x16 s=16<br/>-> (768, 14, 14)"]
+    PATCH --> FLAT["Aplanar a<br/>(196, 768) tokens"]
+    FLAT --> CAT["Anteponer<br/>[CLS] token"]
+    CAT --> POS["Sumar el embedding<br/>posicional aprendido"]
+    POS --> ENC["N bloques del<br/>codificador transformer"]
+    ENC --> CLS["Tomar la salida<br/>del token [CLS]"]
+    CLS --> HEAD["Clasificador MLP"]
 
     style PATCH fill:#dbeafe,stroke:#2563eb
     style ENC fill:#fef3c7,stroke:#d97706
@@ -84,7 +84,7 @@ Estándar. Autoatención multi-cabeza, MLP, conexiones residuales, pre-LayerNorm
 x = x + MSA(LN(x))
 x = x + MLP(LN(x))
 
-MLP is two-layer with GELU: Linear(d -> 4d) -> GELU -> Linear(4d -> d)
+MLP de dos capas con GELU: Linear(d -> 4d) -> GELU -> Linear(4d -> d)
 ```
 
 ViT-B/16 apila 12 de estos bloques, cada uno con 12 cabezas de atención, para un total de 86M de parámetros.
@@ -121,7 +121,7 @@ En 2026, ConvNeXt-V2 y Swin-V2 son ambos de nivel de producción; la elección c
 
 ### Preentrenamiento MAE
 
-Masked Autoencoder (He et al., 2022): enmascarar el 75% de los parches al azar, entrenar el encoder para que procese solo el 25% visible y entrenar un decoder pequeño para reconstruir los parches enmascarados a partir de la salida del encoder. Tras el preentrenamiento, se descarta el decoder y se hace fine-tuning del encoder.
+Masked Autoencoder (He et al., 2022): enmascarar el 75% de los parches al azar, entrenar el encoder para que procese solo el 25% visible y entrenar un decoder pequeño para reconstruir los parches enmascarados a partir de la salida del encoder. Tras el preentrenamiento, se descarta el decoder y se hace un ajuste fino del encoder.
 
 MAE hace que ViT sea entrenable solo con ImageNet-1k, alcanza SOTA y es la receta autosupervisada por defecto en la actualidad.
 
@@ -251,7 +251,7 @@ Esta lección produce:
 ## Ejercicios
 
 1. **(Fácil)** Imprime las formas de todos los tensores intermedios de un forward pass por el ViT diminuto de arriba. Confirma: entrada `(N, 3, 64, 64)` -> parches `(N, 16, 192)` -> con CLS `(N, 17, 192)` -> entrada del clasificador `(N, 192)` -> salida `(N, num_classes)`.
-2. **(Medio)** Haz fine-tuning de un `timm` ViT-S/16 preentrenado sobre el dataset de CIFAR sintético de la Lección 4. Compáralo con el fine-tuning de ResNet-18 sobre los mismos datos. Reporta el tiempo de entrenamiento y la precisión final.
+2. **(Medio)** Haz un ajuste fino de un `timm` ViT-S/16 preentrenado sobre el dataset de CIFAR sintético de la Lección 4. Compáralo con el ajuste fino de ResNet-18 sobre los mismos datos. Reporta el tiempo de entrenamiento y la precisión final.
 3. **(Difícil)** Implementa el preentrenamiento MAE para el ViT diminuto: enmascara el 75% de los parches, entrena el encoder + un decoder pequeño para reconstruir los parches enmascarados. Evalúa la precisión de linear probe sobre los datos sintéticos antes y después del preentrenamiento.
 
 ## Términos clave

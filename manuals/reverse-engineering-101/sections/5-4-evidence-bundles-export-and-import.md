@@ -26,7 +26,7 @@ note: La petición y la copia de texto del resultado están cortadas.
 }
 ```
 
-La escritura es canónica y atómica. `writeEvidenceBundle` valida el bundle de nuevo y streamea partes de JSON canónico. `writeTextParts` crea un archivo de staging con `wx` y modo `0600` y lo sincroniza. Luego renombra el archivo sobre el destino cuando `overwrite` es true, o le hace hard-link cuando el destino no debe existir. El contrato dice lo mismo: una exportación de bundle completa streamea JSON canónico a un archivo que aparece en un paso atómico {{mcp Tool results}}.
+La escritura es canónica y atómica. `writeEvidenceBundle` valida el bundle de nuevo y streamea partes de JSON canónico. `writeTextParts` crea un archivo de staging con `wx` y modo `0600` y lo sincroniza. Luego renombra el archivo sobre el destino cuando `overwrite` es true, o le hace hard-link cuando el destino no debe existir. El contrato dice lo mismo: una exportación de bundle completa streamea JSON canónico. El archivo aparece en un paso atómico {{mcp Tool results}}.
 
 La captura copió el archivo que el servidor escribió a `11-bundle-O1.json`, con el directorio de la captura enmascarado y una newline agregada. Sus siete arrays llevan un artifact, un provider, ningún environment, ningún scenario, ninguna capture, ningún unknown, y ocho records.
 
@@ -105,7 +105,7 @@ same bytes as the MCP export: no
 same JSON content as the MCP export: yes
 ```
 
-El byte de diferencia es la newline que el kit agregó a su copia. Quítala, y la copia tiene 178,397 bytes y el digest `47160c2d`, el digest del archivo del CLI. El servidor MCP y el CLI escriben los mismos bytes canónicos para los mismos registros, que es lo que prometía la tesis de esta sección.
+El byte de diferencia es la newline que el kit agregó a su copia. Quítala, y la copia tiene 178,397 bytes y el digest `47160c2d`, el digest del archivo del CLI. El servidor MCP y el CLI escriben los mismos bytes canónicos para los mismos registros. Eso es lo que prometía la tesis de esta sección.
 
 `rea evidence-import PATH` valida un bundle y reporta sus conteos. En el CLI no hay sesión, así que `imported` y `total` son ambos el número de records en el archivo: `{"imported": 8, "unknowns_added": 0, "total": 8}` en `13-evidence-import.json`. La documentación del CLI traza la línea: llamadas separadas del CLI leen los records guardados completos {{cli Import, export and compare Evidence}}.
 
@@ -144,7 +144,7 @@ Los quince son los seis records nuevos y nueve que ya estaban ahí:
 id: fig-5-5
 kind: flow
 title: un bundle desde la sesión MCP hasta cuatro lectores
-claim: Un archivo canónico sale de la sesión, y el summary del CLI, la exportación del CLI, la importación del CLI y una segunda sesión MCP lo leen todos sin Ghidra.
+claim: Un archivo canónico sale de la sesión, y cuatro lectores lo leen sin Ghidra: summary, exportación, importación y otra sesión MCP.
 caption: Lee de izquierda a derecha. El teal sólido es una escritura durable, el ink sólido una llamada. De capture/out/10-mcp-14-export-evidence-bundle-O1.json, 11-bundles.txt, 11-inspect-evidence-bundle-O1.json, 12-evidence-export.txt, 13-evidence-import.json y 10-mcp-23-import-evidence-bundle-O1.json.
 ```
 

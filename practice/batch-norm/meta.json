@@ -1,8 +1,8 @@
 {
   "id": "batch-norm",
-  "title": "Normalización por lotes hacia adelante y hacia atrás",
+  "title": "Normalización por lotes y retropropagación",
   "kind": "implement",
-  "summary": "Pasadas hacia adelante de entrenamiento e inferencia con estadísticas en ejecución, y la pasada hacia atrás completa para x, gamma y beta.",
+  "summary": "Normaliza durante el entrenamiento y la inferencia con estadísticas acumuladas. Calcula los gradientes de x, gamma y beta.",
   "difficulty": "hard",
   "tags": [
     "batch-norm",

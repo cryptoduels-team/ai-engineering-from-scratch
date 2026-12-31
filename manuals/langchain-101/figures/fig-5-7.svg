@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 418" role="img" aria-labelledby="fig-5-7-title fig-5-7-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-5-7-title">Siete procesos del assistant, y qué dejó cada uno</title>
-  <desc id="fig-5-7-desc">Una tabla con una fila por cada uno de los siete procesos de la run del assistant en el Mac, y una columna por cada conteo leído cuando el proceso terminó. El proceso 3 aprobó el email, lo envió, y fue matado con exit code 137. El proceso 4 reanudó y encontró la misma aprobación esperando otra vez. El proceso 5 aprobó de nuevo, send_email corrió una segunda vez, y el check de la key saltó el envío. Al final send_email había corrido 2 veces y el outbox guardó 1 email. El proceso 7 en un thread nuevo todavía encontró 2 memorias en el store.</desc>
+  <title id="fig-5-7-title">Siete procesos del asistente, y qué dejó cada uno</title>
+  <desc id="fig-5-7-desc">Una tabla con una fila por cada uno de los siete procesos de la ejecución del asistente en el Mac, y una columna por cada conteo leído cuando el proceso terminó. El proceso 3 aprobó el email, lo envió, y fue matado con exit code 137. El proceso 4 reanudó y encontró la misma aprobación esperando otra vez. El proceso 5 aprobó de nuevo, send_email corrió una segunda vez, y la verificación de la llave saltó el envío. Al final send_email había corrido 2 veces y el outbox guardó 1 email. El proceso 7 en un thread nuevo todavía encontró 2 memorias en el store.</desc>
   <text x="252.5" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink-soft, #4a4a4a)">siguiente</text>
   <text x="252.5" y="37" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink-soft, #4a4a4a)">nodo</text>
   <text x="333.5" y="22" font-size="11" text-anchor="middle" font-weight="700" fill="var(--m-ink-soft, #4a4a4a)">check-</text>
@@ -89,6 +89,6 @@
   <text x="576.5" y="323" font-size="12" text-anchor="middle" font-weight="700" fill="var(--m-teal-ink, #18696a)">1</text>
   <text x="20" y="358" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada fila es un proceso Python nuevo, en el thread t1 salvo indicación.</text>
   <text x="20" y="376" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Los conteos se leyeron cuando el proceso terminó. send_email corrió dos veces y</text>
-  <text x="20" y="394" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">se envió un email, porque la segunda run encontró su tool_call_id en</text>
+  <text x="20" y="394" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">se envió un email, porque la segunda ejecución encontró su tool_call_id en</text>
   <text x="20" y="412" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">el outbox. Los checkpoints cuentan las filas del thread en esa fila.</text>
 </svg>

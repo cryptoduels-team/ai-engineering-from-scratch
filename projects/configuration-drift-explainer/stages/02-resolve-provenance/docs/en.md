@@ -1,42 +1,42 @@
-# Resolve precedence with provenance
+# Determina qué configuración prevalece y de dónde procede
 
-> Keep every shadowed setting while choosing the last declared value.
+> Conserva cada ajuste ensombrecido mientras eliges el último valor declarado.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 2 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 2 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Implement `Resolve` over validated layers. A later layer overrides an earlier one. Preserve all source names and values in order for each key. Resolution is an internal operation and can contain secrets; only the report is safe to export.
+Implementa `Resolve` sobre capas ya validadas. Una capa posterior sustituye a una anterior. Conserva todos los nombres de origen y sus valores en orden para cada clave. La resolución es una operación interna y puede contener secretos; solo el informe es seguro de exportar.
 
-## Worked example
+## Ejemplo resuelto
 
-timeout has history [(defaults.json,30),(env:TIMEOUT,5)] and effective value 5. An unrelated region value remains local. Explicit null replaces an earlier value instead of deleting the key.
+timeout tiene el historial [(defaults.json,30),(env:TIMEOUT,5)] y valor efectivo 5. Un valor region no relacionado permanece local. Un null explícito sustituye un valor anterior en lugar de borrar la clave.
 
 ```figure
 pj-configuration-drift-explainer-2
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Resolve(layers []Layer) map[string]Effective`, where `Effective{Value any, History []Source}` and `Source{Layer string, Value any}`. Empty layers produce an empty map.
+`Resolve(layers []Layer) map[string]Effective`, con `Effective{Value any, History []Source}` y `Source{Layer string, Value any}`. Unas capas vacías producen un mapa vacío.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py configuration-drift-explainer --init /tmp/configuration-drift-explainer-work
 python3 scripts/project_test.py configuration-drift-explainer --stage 2 --path /tmp/configuration-drift-explainer-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de los esqueletos posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo. Ejecuta el comando del README con tu propia entrada después de superar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Compare explicit null, missing key and an empty string. They represent three different effective configurations.
+Compara el null explícito, la clave ausente y la cadena vacía. Representan tres configuraciones efectivas distintas.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Go standard library](https://pkg.go.dev/std) y [Node standard library](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

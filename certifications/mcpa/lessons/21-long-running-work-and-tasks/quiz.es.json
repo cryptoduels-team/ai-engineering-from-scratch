@@ -7,7 +7,7 @@
       "question": "¿Por qué un servidor no puede simplemente mantener la conexión abierta hasta que termine una pipeline de veinte minutos?",
       "options": [
         "Timeouts de transporte, sin canal de entrada durante la ejecución y sin recuperación ante un fallo",
-        "Porque MCP exige que cada llamada a una tool use la extensión de tasks para cualquier tool",
+        "Porque MCP exige que cada llamada a una herramienta use la extensión de tareas para cualquier tool",
         "Porque el cliente siempre cierra la conexión justo cuando se completa una petición",
         "Porque JSON-RPC prohíbe que cualquier petición tardara más de un segundo en responder"
       ],
@@ -20,7 +20,7 @@
       "options": [
         "En el campo tasks de la respuesta tools/list que el servidor devolvió antes",
         "En el propio params._meta de esa petición, bajo el campo clientCapabilities.extensions",
-        "En un encabezado de sesión que el servidor emite después de la primera llamada a una tool con éxito",
+        "En un encabezado de sesión que el servidor emite después de la primera llamada a una herramienta con éxito",
         "En un initialize de una sola vez que ambos lados recuerdan para la conexión"
       ],
       "correct": 1,
@@ -33,46 +33,46 @@
         "Que tanto la petición de sondeada como el trabajo subyacente han terminado por completo",
         "Que el cliente debe reenviar tools/call para mantener el trabajo subyacente en marcha",
         "Que la propia petición de sondeada tuvo éxito, pero el trabajo subyacente sigue ejecutándose",
-        "Que el servidor rechazó la sondeada porque la task no está lista para ser leída"
+        "Que el servidor rechazó la sondeada porque la tarea no está lista para ser leída"
       ],
       "correct": 2,
       "explanation": "tasks/get siempre completa, así que su propio resultType es complete; el estado real del trabajo viaja en el campo status anidado e independiente, que aquí sigue diciendo working."
     },
     {
       "stage": "check",
-      "question": "Una task pasa a input_required y tasks/get devuelve un mapa inputRequests. ¿Cómo responde el cliente?",
+      "question": "Una tarea pasa a input_required y tasks/get devuelve un mapa inputRequests. ¿Cómo responde el cliente?",
       "options": [
-        "Espera, porque las tasks input_required se reanudan automáticamente sin ninguna respuesta",
+        "Espera, porque las tareas input_required se reanudan automáticamente sin ninguna respuesta",
         "Reintenta la tools/call original con un id nuevo y la misma clave inputRequests",
         "Envía una petición elicitation/create nueva directamente al servidor por su cuenta",
         "Envía tasks/update con inputResponses claveadas para las entradas aún pendientes"
       ],
       "correct": 3,
-      "explanation": "La entrada de una task se responde a través de tasks/update con inputResponses claveadas para las entradas pendientes; el cliente nunca reenvía la tools/call original para esto."
+      "explanation": "La entrada de una tarea se responde a través de tasks/update con inputResponses claveadas para las entradas pendientes; el cliente nunca reenvía la tools/call original para esto."
     },
     {
       "stage": "post",
       "question": "Una tools/call termina con isError true dentro de su content. ¿Qué status alcanza su task?",
       "options": [
-        "completed, porque la llamada a la tool produjo su propio resultado normalmente definido",
+        "completed, porque la llamada a la herramienta produjo su propio resultado normalmente definido",
         "cancelled, porque un error dentro de un resultado cuenta como una cancelación implícita",
         "input_required, porque el modelo debe aprobar el error antes de que cuente",
         "failed, porque cualquier error en cualquier parte del resultado se trata como un fallo JSON-RPC"
       ],
       "correct": 0,
-      "explanation": "Un resultado de tool con isError true sigue siendo un intercambio de protocolo exitoso, así que la task alcanza completed; failed queda reservado para un error JSON-RPC durante la ejecución, no para un fallo a nivel de tool."
+      "explanation": "Un resultado de herramienta con isError true sigue siendo un intercambio de protocolo exitoso, así que la tarea alcanza completed; failed queda reservado para un error JSON-RPC durante la ejecución, no para un fallo a nivel de herramienta."
     },
     {
       "stage": "post",
-      "question": "¿Qué tipo de trabajo encaja mejor en la extensión de tasks que no en una llamada simple o una ida y vuelta MRTR?",
+      "question": "¿Qué tipo de trabajo encaja mejor en la extensión de tareas que no en una llamada simple o una ida y vuelta MRTR?",
       "options": [
-        "Leer un resource cuyo contenido nunca cambia entre peticiones separadas",
-        "Una pipeline de despliegue que puede pausarse para aprobación y podría sobrevivir a un timeout",
-        "Listar las tools que un servidor expone actualmente a un cliente que acaba de conectarse",
+        "Leer un recurso cuyo contenido nunca cambia entre peticiones separadas",
+        "Un proceso de despliegue que puede detenerse a la espera de aprobación y continuar después de que venza el plazo de la solicitud",
+        "Listar las herramientas que un servidor expone actualmente a un cliente que acaba de conectarse",
         "Pedir a una persona que confirme un único valor antes de terminar la petición actual"
       ],
       "correct": 1,
-      "explanation": "Una task justifica su complejidad añadida cuando el trabajo podría sobrevivir a un timeout, pausarse para entrada a mitad de ejecución o necesitar soportar un reinicio o una cancelación, a diferencia de las otras opciones aquí."
+      "explanation": "Una tarea justifica su complejidad añadida cuando el trabajo podría continuar tras agotarse el tiempo de espera, pausarse para entrada a mitad de ejecución o necesitar soportar un reinicio o una cancelación, a diferencia de las otras opciones aquí."
     }
   ]
 }

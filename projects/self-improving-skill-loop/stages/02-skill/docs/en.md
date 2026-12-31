@@ -1,27 +1,27 @@
-# Execute and score a transparent routing skill
+# Ejecuta y puntúa una skill de enrutamiento transparente
 
-**Stage 2 of 4.** Python. Plan about 2 hours.
+**Etapa 2 de 4.** Python. Calcula unas 2 horas.
 
-A routing skill is an ordered list of conjunctions. Matching every term makes multiword rules more specific than a bag of independent keywords, and first-match order is part of the contract. Evaluation stores predicted and expected labels per case so an aggregate cannot hide who regressed.
+Una skill de enrutamiento es una lista ordenada de conjunciones. Que coincidan todos los términos hace que las reglas de varias palabras sean más específicas que un saco de palabras clave independientes, y el orden de primera coincidencia forma parte del contrato. La evaluación guarda la etiqueta predicha y la esperada por caso para que un agregado no oculte quién empeoró.
 
 ```figure
 pj-self-improving-skill-loop-2
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def route(text,rules,default='unknown'):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://docs.python.org/3/library/hashlib.html).
+Referencia principal: [Referencia 1](https://docs.python.org/3/library/hashlib.html).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Model evaluation](../../../../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Complete [stage 1](../../01-dataset/docs/en.md) first.
+Antes de codificar, revisa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Evaluación de modelos](../../../../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Completa primero la [etapa 1](../../01-dataset/docs/en.md).
 
-The routing skill is a transparent ordered list. A rule requires every term, and the first matching rule wins. Record each expected/predicted pair before calculating accuracy so errors can drive a proposal.
+La skill de enrutamiento es una lista ordenada transparente. Una regla exige todos los términos y gana la primera regla que coincide. Registra cada par esperado/predicho antes de calcular la exactitud para que los errores puedan guiar una propuesta.
 
 ```text
 rule terms=[password,reset], label=access
@@ -29,18 +29,18 @@ rule terms=[password,reset], label=access
 "password rejected" -> unknown
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Normalize input words once. Empty term sets must never become match-everything rules.
+Normaliza las palabras de entrada una sola vez. Los conjuntos de términos vacíos nunca deben convertirse en reglas que coinciden con todo.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py self-improving-skill-loop --stage 2 --path learning-artifacts/self-improving-skill-loop
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What happens when a broad early rule shadows a more precise later rule?
+¿Qué pasa cuando una regla amplia temprana tapa una regla más precisa posterior?

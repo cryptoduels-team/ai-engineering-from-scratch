@@ -1,15 +1,15 @@
-# Retry Storm Lab
+# Laboratorio de tormenta de reintentos
 
-Help SDK authors choose retry behavior when many clients fail together. Replay concurrent clients against a deterministic service model, compare bounded backoff and jitter with a shared retry budget, then run the same policy against a local HTTP fixture. Export amplification and recovery timelines with a reusable client policy.
+Ayuda a quienes escriben SDK a elegir el comportamiento de reintento cuando muchos clientes fallan a la vez. Reproduce clientes concurrentes contra un modelo determinista del servicio, compara el retroceso acotado y el jitter con un presupuesto compartido de reintentos, y después ejecuta la misma política contra un fixture HTTP local. Exporta líneas de tiempo de amplificación y recuperación con una política de cliente reutilizable.
 
-Standard libraries only. Four stages, approximately eight hours. Go, TypeScript implementations are exercised by the grader.
+Solo la biblioteca estándar. Cuatro etapas, unas ocho horas. Las implementaciones en Go y TypeScript son ejercitadas por el calificador.
 
-## Build it
+## Constrúyelo
 
-1. [Model concurrent failures with a deterministic clock](stages/01-deterministic-service/docs/en.md)
-2. [Compare bounded backoff and jitter](stages/02-bounded-jitter/docs/en.md)
-3. [Enforce shared retry budgets and server delays](stages/03-shared-budget/docs/en.md)
-4. [Replay against a local HTTP service](stages/04-local-http-replay/docs/en.md)
+1. [Modela fallos concurrentes con un reloj determinista](stages/01-deterministic-service/docs/en.md)
+2. [Compara retroceso acotado y jitter](stages/02-bounded-jitter/docs/en.md)
+3. [Aplica presupuestos compartidos de reintento y retrasos del servidor](stages/03-shared-budget/docs/en.md)
+4. [Reproduce contra un servicio HTTP local](stages/04-local-http-replay/docs/en.md)
 
 ```bash
 python3 scripts/project_test.py retry-storm-lab --init /tmp/retry-storm-lab-work
@@ -17,9 +17,9 @@ python3 scripts/project_test.py retry-storm-lab --stage 1 --path /tmp/retry-stor
 python3 scripts/project_test.py retry-storm-lab --all --solution --strict
 ```
 
-The fresh starter fails until you implement it. Reference-solution runs never grant learner completion certificates.
+El espacio de trabajo nuevo falla hasta que lo implementes. Las ejecuciones de la solución de referencia nunca otorgan certificados de finalización al aprendiz.
 
-## Run controlled comparisons
+## Ejecuta comparaciones controladas
 
 ```bash
 cd projects/retry-storm-lab/solution
@@ -32,18 +32,18 @@ node --experimental-strip-types cli.ts /tmp/retry-wire.json
 python3 demo.py
 ```
 
-Use --base-ms, --max-ms and --attempts to set policy bounds. Simulation inputs --fail-until-ms and --capacity change the failure window and per-millisecond capacity. --jitter=false preserves synchronized exponential waits; --jitter=true applies seeded spreading.
+Usa --base-ms, --max-ms y --attempts para fijar los límites de la política. Las entradas de simulación --fail-until-ms y --capacity cambian la ventana de fallo y la capacidad por milisegundo. --jitter=false conserva esperas exponenciales sincronizadas; --jitter=true aplica dispersión con semilla.
 
-The simulator is a discrete, exact-millisecond capacity model. The real loopback fixture returns one 503 per client and then 200; it does not model an external service's capacity. JSON mode distinguishes the two. TypeScript consumes the Go receipt, verifies all counters and exports an amplification timeline.
+El simulador es un modelo de capacidad discreto y exacto al milisegundo. El fixture real de loopback devuelve un 503 por cliente y después 200; no modela la capacidad de un servicio externo. El modo JSON distingue ambos. TypeScript consume el recibo de Go, verifica todos los contadores y exporta una línea de tiempo de amplificación.
 
-Reuse the Go `Fetch` client with your context, bounded http.Client and URL. It performs GET only, returns each observed attempt and does not retry transport errors or nonlisted statuses. Server Retry-After above the policy cap ends the request. Redirect behavior and connection limits belong to the supplied HTTP client. Cancellation limits waiting; it does not prove upstream work stopped. The default Local adapter sets a two-second per-client deadline.
+Reutiliza el cliente `Fetch` de Go con tu contexto, un http.Client acotado y una URL. Realiza solo GET, devuelve cada intento observado y no reintenta errores de transporte ni estados no enumerados. Un Retry-After del servidor por encima del límite de la política termina la solicitud. El comportamiento de redirecciones y los límites de conexión pertenecen al cliente HTTP suministrado. La cancelación limita la espera; no prueba que el trabajo aguas arriba se haya detenido. El adaptador Local predeterminado fija un plazo de dos segundos por cliente.
 
-The budget is in-process and shared by the fixture's clients. It never claims transactional rollback or coordination across processes. Live peaks align each client's elapsed clock, while simulation peaks share one exact clock. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after) specifies Retry-After.
+El presupuesto es del proceso y lo comparten los clientes del fixture. Nunca afirma reversión transaccional ni coordinación entre procesos. Los picos en vivo alinean el reloj transcurrido de cada cliente, mientras que los picos de la simulación comparten un único reloj exacto. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after) especifica Retry-After.
 
-## Completion evidence
+## Evidencia de finalización
 
 ```bash
 python3 scripts/project_test.py retry-storm-lab --all --path /tmp/retry-storm-lab-work --strict --report /tmp/retry-storm-lab-result.json
 ```
 
-Local reports are unsigned, self-reported evidence. The editable figures calculate illustrative values; the CLI runs the actual implementation.
+Los informes locales son evidencia autoinformada sin firma. Las figuras editables calculan valores ilustrativos; la CLI ejecuta la implementación real.

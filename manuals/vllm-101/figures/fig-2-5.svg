@@ -33,5 +33,5 @@
   <rect x="501" y="142.65" width="60" height="117.35" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)"/>
   <text x="531" y="136.65" font-size="11" text-anchor="middle" fill="var(--m-green-ink, #336b40)">83.8</text>
   <text x="531" y="277" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">FP8</text>
-  <text x="66" y="312" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Ambos runs a 32 usuarios con el mismo pool de KV. Mediana de dos seeds.</text>
+  <text x="66" y="312" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Ambas ejecuciones a 32 usuarios con el mismo pool de KV. Mediana de dos seeds.</text>
 </svg>

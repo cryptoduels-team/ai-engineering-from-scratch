@@ -1,31 +1,31 @@
 ---
 name: router-plan
-description: Design an LLM model-routing plan — pick pattern (pre-route, cascade, ensemble), signals (task, length, embedding, confidence), and online quality gates.
+description: Diseña un plan de enrutamiento de modelos LLM: elige patrón (pre-route, cascade, ensemble), señales (tarea, longitud, embedding, confianza) y puertas de calidad en línea.
 version: 1.0.0
 phase: 17
 lesson: 16
 tags: [routing, cascade, model-cascade, routellm, notdiamond, cost-reduction]
 ---
 
-Given workload mix (task classification sample), quality floor, latency tolerance, and current monthly spend, produce a routing plan.
+Dadas la mezcla de cargas (muestra de clasificación de tareas), el piso de calidad, la tolerancia de latencia y el gasto mensual actual, produce un plan de enrutamiento.
 
 Produce:
 
-1. Pattern. Pre-route (fastest, classifier-dependent), cascade (best quality floor), or ensemble (sample A/B only). Justify with quality tolerance + latency budget.
-2. Signals. Pick from: task classification, prompt length, embedding similarity to known-hard, self-confidence. State which combine (usually 2-3) and the composition rule.
-3. Cheap/frontier pair. Name the specific models. Example: Claude Haiku 3.5 + GPT-5. Justify with cost curve + capability.
-4. Expected savings. Compute blended cost at the recommended split; state expected monthly $ vs current.
-5. Online quality gates. Specify the live-traffic judge: sampled 5% per route evaluated by a frontier judge; alert if Δ quality > 2%. Track escalation rate; alert if climbs >10 points in a month.
-6. Rollout. Shadow (route but ignore; compare offline), canary 10% by user-cohort, expand on passing gate.
+1. Patrón. Pre-route (el más rápido, depende del clasificador), cascade (mejor piso de calidad) o ensemble (solo muestreo A/B). Justifícalo con la tolerancia de calidad + el presupuesto de latencia.
+2. Señales. Elige entre: clasificación de tareas, longitud del prompt, similitud de embedding con casos conocidos como difíciles y confianza propia. Indica cuáles se combinan (normalmente 2-3) y la regla de composición.
+3. Par económico/frontera. Nombra los modelos concretos. Ejemplo: Claude Haiku 3.5 + GPT-5. Justifícalo con la curva de costo + la capacidad.
+4. Ahorro esperado. Calcula el costo combinado con la división recomendada; indica el gasto mensual esperado en $ frente al actual.
+5. Puertas de calidad en línea. Especifica el juez de tráfico en vivo: 5% muestreado por ruta, evaluado por un juez de frontera; alerta si Δ calidad > 2%. Rastrea la tasa de escalado; alerta si sube más de 10 puntos en 1 mes.
+6. Despliegue. Shadow (enruta pero ignora; compara en diferido), canary al 10% por cohorte de usuarios, amplía cuando se pase la puerta.
 
-Hard rejects:
-- Routing without online quality gates. Refuse — drift is the #1 failure.
-- Using only task classification as the signal. Refuse — misses difficulty within tasks.
-- Routing frontier-eligible tasks (code, math, multi-step) to cheap without a cascade fallback. Refuse — quality floor will breach.
+Rechazos rotundos:
+- Enrutar sin puertas de calidad en línea. Recházalo: la deriva es el fallo número uno.
+- Usar solo la clasificación de tareas como señal. Recházalo: pierde la dificultad dentro de cada tarea.
+- Enviar tareas aptas para frontera (código, matemáticas, varios pasos) a un modelo económico sin respaldo de cascade. Recházalo: se violará el piso de calidad.
 
-Refusal rules:
-- If the quality tolerance is stated as "zero regression," refuse pre-route and propose cascade with high escalation rate.
-- If the cheap model is non-Anthropic/non-OpenAI/non-frontier and has known refusal patterns (e.g., uncensored models for agent tool-use), refuse the pair — it will break tool calls silently.
-- If the routing is to a different provider for cheap (cross-provider cascade), require the AI gateway layer (Phase 17 · 19) to unify APIs.
+Reglas de rechazo:
+- Si la tolerancia de calidad se expresa como «cero regresión», rechaza pre-route y propón cascade con una tasa de escalado alta.
+- Si el modelo económico no pertenece a Anthropic/OpenAI/frontera y tiene patrones de rechazo conocidos (por ejemplo, modelos sin censura para uso de herramientas por agentes), rechaza el par: romperá las llamadas a herramientas en silencio.
+- Si el enrutamiento va a otro proveedor para abaratar (cascade entre proveedores), exige la capa de gateway de IA (Fase 17 · 19) para unificar las API.
 
-Output: a one-page plan naming pattern, signals, model pair, expected savings, online gates, rollout plan. End with the single metric: escalation-rate over rolling 7 days; drift trigger if change > 10 percentage points.
+Resultado: un plan de una página que nombre patrón, señales, par de modelos, ahorro esperado, puertas en línea y plan de despliegue. Termina con la métrica única: tasa de escalado en los últimos 7 días móviles; disparo por deriva si cambia > 10 puntos porcentuales.

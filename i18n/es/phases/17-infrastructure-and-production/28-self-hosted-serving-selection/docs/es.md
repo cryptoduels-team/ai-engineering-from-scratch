@@ -1,6 +1,6 @@
-# Selección de serving autoalojado — Cómo emparejar el motor con el hardware y la escala
+# Inferencia en infraestructura propia: cómo elegir el motor según el hardware y la escala
 
-> La selección del motor es una función del hardware, la escala y el ecosistema — no una lectura de leaderboard. Cuatro motores dominan la inferencia autoalojada en 2026: llama.cpp, Ollama, vLLM, SGLang, con TGI rezagado en modo de mantenimiento. **llama.cpp** es el más rápido en CPU — el soporte de modelos más amplio, control total sobre la cuantización y el threading. **Ollama** es la instalación de un comando para el portátil de desarrollo, ~15-30% más lento que llama.cpp (Go + CGo + serialización HTTP), una brecha de throughput de 3x bajo carga similar a producción. **TGI entró en modo de mantenimiento el 11 de diciembre de 2025** — solo correcciones de errores, ~10% de throughput bruto más lento que vLLM pero históricamente observabilidad de primer nivel e integración con el ecosistema HF. Ese estado de mantenimiento lo convierte en una apuesta arriesgada a largo plazo — SGLang o vLLM son valores por defecto más seguros para proyectos nuevos. **vLLM** es el valor por defecto de producción de propósito general — v0.15.1 (febrero de 2026) añade PyTorch 2.10, RTX Blackwell SM120 y optimización para H200. **SGLang** es el especialista en multi-turno agéntico / prefijos pesados — más de 400.000 GPUs en producción (xAI, LinkedIn, Cursor, Oracle, GCP, Azure, AWS). Restricciones de hardware: CPU primero → llama.cpp. AMD / no-NVIDIA → vLLM es la ruta con mejor soporte (TRT-LLM está bloqueado a NVIDIA). Patrón de pipeline en 2026: dev = Ollama, staging = llama.cpp, prod = vLLM o SGLang. Los motores toman formatos de pesos distintos — GGUF para la familia llama.cpp, HF safetensors para los motores de GPU — así que puede haber una conversión de formato entre etapas.
+> La selección del motor es una función del hardware, la escala y el ecosistema — no una lectura de leaderboard. Cuatro motores dominan la inferencia autoalojada en 2026: llama.cpp, Ollama, vLLM, SGLang, con TGI rezagado en modo de mantenimiento. **llama.cpp** es el más rápido en CPU — el soporte de modelos más amplio, control total sobre la cuantización y el threading. **Ollama** es la instalación de un comando para el portátil de desarrollo, ~15-30% más lento que llama.cpp (Go + CGo + serialización HTTP), una brecha de rendimiento de 3x bajo carga similar a producción. **TGI entró en modo de mantenimiento el 11 de diciembre de 2025** — solo correcciones de errores, ~10% de rendimiento bruto más lento que vLLM pero históricamente observabilidad de primer nivel e integración con el ecosistema HF. Ese estado de mantenimiento lo convierte en una apuesta arriesgada a largo plazo — SGLang o vLLM son valores por defecto más seguros para proyectos nuevos. **vLLM** es el valor por defecto de producción de propósito general — v0.15.1 (febrero de 2026) añade PyTorch 2.10, RTX Blackwell SM120 y optimización para H200. **SGLang** es el especialista en multi-turno agéntico / prefijos pesados — más de 400.000 GPUs en producción (xAI, LinkedIn, Cursor, Oracle, GCP, Azure, AWS). Restricciones de hardware: CPU primero → llama.cpp. AMD / no-NVIDIA → vLLM es la ruta con mejor soporte (TRT-LLM está bloqueado a NVIDIA). Patrón de pipeline en 2026: dev = Ollama, staging = llama.cpp, prod = vLLM o SGLang. Los motores toman formatos de pesos distintos — GGUF para la familia llama.cpp, HF safetensors para los motores de GPU — así que puede haber una conversión de formato entre etapas.
 
 **Type:** Learn
 **Languages:** Python, TypeScript (stdlib, recorredor del árbol de decisión de motores)
@@ -27,7 +27,7 @@ En 2026 importa el árbol de elección: primero el hardware, segundo la escala, 
 | Motor | Ideal para | Notas |
 |--------|----------|-------|
 | **llama.cpp** | CPU / edge / dependencias mínimas / soporte de modelos más amplio | El más rápido en CPU, control total |
-| **Ollama** | Portátiles de desarrollo, usuario único, instalación de un comando | 15-30% más lento que llama.cpp; brecha de 3x en throughput de producción |
+| **Ollama** | Portátiles de desarrollo, usuario único, instalación de un comando | 15-30% más lento que llama.cpp; brecha de 3x en rendimiento de producción |
 | **TGI** | Ecosistema HF, industrias reguladas | **Modo de mantenimiento el 11 de diciembre de 2025** |
 | **vLLM** | Producción de propósito general, 100+ usuarios | Valor por defecto general en producción; v0.15.1 feb 2026 |
 | **SGLang** | Multi-turno agéntico, cargas con prefijos pesados | Más de 400.000 GPUs en producción |
@@ -40,7 +40,7 @@ En 2026 importa el árbol de elección: primero el hardware, segundo la escala, 
 
 **NVIDIA Hopper (H100 / H200)** → vLLM, SGLang o TRT-LLM. Los tres de primer nivel.
 
-**NVIDIA Blackwell (B200 / GB200)** → TRT-LLM es el líder en throughput (Fase 17 · 07). vLLM y SGLang van muy cerca.
+**NVIDIA Blackwell (B200 / GB200)** → TRT-LLM es el líder en rendimiento (Fase 17 · 07). vLLM y SGLang van muy cerca.
 
 **Apple Silicon (serie M)** → llama.cpp (Metal). Ollama lo envuelve.
 
@@ -68,7 +68,7 @@ En 2026 importa el árbol de elección: primero el hardware, segundo la escala, 
 
 ### La trampa del modo de mantenimiento de TGI
 
-Hugging Face TGI entró en modo de mantenimiento el 11 de diciembre de 2025 — de aquí en adelante, solo correcciones de errores. Históricamente: observabilidad de primer nivel, integración de primera clase con el ecosistema HF (model cards, herramientas de seguridad), ligeramente por detrás de vLLM en throughput bruto.
+Hugging Face TGI entró en modo de mantenimiento el 11 de diciembre de 2025 — de aquí en adelante, solo correcciones de errores. Históricamente: observabilidad de primer nivel, integración de primera clase con el ecosistema HF (model cards, herramientas de seguridad), ligeramente por detrás de vLLM en rendimiento bruto.
 
 Para proyectos nuevos en 2026: no elijas TGI por defecto. Los despliegues de TGI existentes pueden continuar, pero deberían migrar finalmente. SGLang y vLLM son los valores por defecto más seguros.
 
@@ -89,7 +89,7 @@ La Fase 17 · 01 (hiperscaladores gestionados) y · 02 (plataformas de inferenci
 - Modo de mantenimiento de TGI: 11 de diciembre de 2025.
 - vLLM v0.15.1: febrero de 2026; PyTorch 2.10; soporte para Blackwell SM120.
 - Huella de producción de SGLang: más de 400.000 GPUs.
-- Brecha de throughput de Ollama frente a llama.cpp: 15-30% más lento; 3x bajo carga de producción.
+- Brecha de rendimiento de Ollama frente a llama.cpp: 15-30% más lento; 3x bajo carga de producción.
 
 ```figure
 data-parallel
@@ -116,11 +116,11 @@ Esta lección produce `outputs/skill-engine-picker.md`. Dadas unas restricciones
 | Término | Lo que dice la gente | Lo que en realidad significa |
 |------|----------------|------------------------|
 | llama.cpp | "el de CPU" | Soporte de modelos más amplio, el más rápido en CPU |
-| Ollama | "el de portátil" | Instalación de un comando, throughput de nivel dev |
+| Ollama | "el de portátil" | Instalación de un comando, rendimiento de nivel dev |
 | TGI | "el serving de HF" | En modo de mantenimiento desde dic. de 2025 |
 | vLLM | "el default" | Base de producción amplia en 2026 |
 | SGLang | "el agéntico" | Prefijos pesados, RadixAttention |
-| TRT-LLM | "bloqueado a NVIDIA" | Líder en throughput en Blackwell, solo NVIDIA |
+| TRT-LLM | "bloqueado a NVIDIA" | Líder en rendimiento en Blackwell, solo NVIDIA |
 | GGUF | "el formato de llama.cpp" | Variantes K-quant incluidas |
 | Production-stack | "el K8s de vLLM" | Despliegue de referencia de la Fase 17 · 18 |
 | Patrón de pipeline | "dev→stage→prod" | Ollama → llama.cpp → vLLM; los formatos de pesos difieren por motor |

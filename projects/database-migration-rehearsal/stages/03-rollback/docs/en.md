@@ -1,33 +1,33 @@
-# Exercise rollback and detect data loss
+# Ensaya la reversión y detecta pérdidas de datos
 
-Stage 3 of 4. Exercise the declared reverse operation and compare all captured state.
+Etapa 3 de 4. Practica la operación inversa declarada y compara todo el estado capturado.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Deleting attendee 2 and then dropping a newly added column does not restore the attendee. A syntactically successful rollback still fails reversibility.
+Borrar al asistente 2 y luego eliminar una columna añadida no restaura al asistente. Una reversión sintácticamente correcta sigue fallando la reversibilidad.
 
 ```figure
 pj-database-migration-rehearsal-3
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement test_rollback(source,migration,rollback). Compare schema, content hashes, counts and sequence values with the original snapshot.
+Implementa test_rollback(source,migration,rollback). Compara el esquema, los hashes de contenido, los recuentos y los valores de secuencia con la instantánea original.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py database-migration-rehearsal --stage 3 --path learning-artifacts/database-migration-rehearsal --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-This checks the supplied rollback against this input snapshot. It does not prove recovery for every production dataset or preserve connection-level configuration.
+Esto comprueba la reversión suministrada contra esta instantánea de entrada. No demuestra la recuperación para cualquier conjunto de datos de producción ni conserva la configuración a nivel de conexión.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

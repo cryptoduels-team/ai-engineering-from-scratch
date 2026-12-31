@@ -1,8 +1,8 @@
 {
   "id": "generalized-advantage-estimation",
-  "title": "Estimación de ventaja generalizada",
+  "title": "Estimación generalizada de la ventaja",
   "kind": "implement",
-  "summary": "Errores TD y ventajas GAE con gamma, lambda, flags done y un valor de bootstrap, más los objetivos del critic.",
+  "summary": "Calcula los errores TD, las ventajas GAE y los objetivos del crítico con gamma, lambda, indicadores de fin y una estimación del valor futuro.",
   "difficulty": "medium",
   "tags": [
     "reinforcement-learning",

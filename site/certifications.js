@@ -26,6 +26,15 @@
     return Object.prototype.hasOwnProperty.call(KIND_LABELS, key) ? KIND_LABELS[key] : text;
   }
 
+  // Los roles de lección pueden venir en EN del manifest; se mapean solo valores conocidos para el texto visible.
+  var ROLE_LABELS = { core: 'núcleo', capstone: 'proyecto final', orientation: 'orientación', review: 'repaso' };
+
+  function roleLabel(value) {
+    var text = value == null ? '' : String(value);
+    var key = text.toLowerCase();
+    return Object.prototype.hasOwnProperty.call(ROLE_LABELS, key) ? ROLE_LABELS[key] : text;
+  }
+
   function formatCount(value) {
     return (Number(value) || 0).toLocaleString('en');
   }
@@ -563,7 +572,7 @@
       var lesson = findLesson(path);
       var done = lessonIsComplete(path);
       var domains = Array.isArray(normalized.domains) ? normalized.domains : [];
-      var origin = path.indexOf('phases/') === 0 ? 'Temario principal' : (normalized.role || lesson.type || 'Lección de certificación');
+      var origin = path.indexOf('phases/') === 0 ? 'Temario principal' : (roleLabel(normalized.role) || lesson.type || 'Lección de certificación');
       return '<article class="cert-lesson-row' + (done ? ' is-complete' : '') + '">' +
         '<div class="cert-lesson-num">' + String(index + 1).padStart(2, '0') + '</div>' +
         '<div class="cert-lesson-copy"><h3>' + esc(lesson.name) + '</h3><p>' + esc((done ? 'Completa · ' : '') + origin + (lesson.summary ? ' · ' + lesson.summary : '')) + '</p></div>' +
@@ -736,7 +745,7 @@
     if (!mount) return;
     if (!assessment && located && located.meta.path && window.AIFSContentSource) {
       fetch(window.AIFSContentSource.repoUrl(located.meta.path)).then(function (response) {
-        if (!response.ok) throw new Error('Could not load practice data');
+        if (!response.ok) throw new Error('No se pudieron cargar los datos de la práctica');
         return response.json();
       }).then(function (loaded) {
         assessment = Object.assign({}, loaded, located.meta, { id: id });

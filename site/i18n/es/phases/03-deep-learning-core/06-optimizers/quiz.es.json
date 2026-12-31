@@ -49,15 +49,15 @@
       "stage": "post"
     },
     {
-      "question": "Which optimizer is the modern default for training transformers and LLMs?",
+      "question": "¿Qué optimizador es el predeterminado moderno para entrenar transformers y LLMs?",
       "options": [
-        "SGD with momentum",
+        "SGD con momentum",
         "RMSProp",
         "AdamW",
-        "Vanilla SGD"
+        "SGD vanilla"
       ],
       "correct": 2,
-      "explanation": "AdamW (Adam with decoupled weight decay) is used to train BERT, GPT, LLaMA, and virtually all modern transformers. It combines adaptive learning rates with proper weight decay regularization.",
+      "explanation": "AdamW (Adam con weight decay desacoplado) se usa para entrenar BERT, GPT, LLaMA y prácticamente todos los transformers modernos. Combina tasas de aprendizaje adaptativas con una regularización de weight decay adecuada.",
       "stage": "post"
     }
   ]

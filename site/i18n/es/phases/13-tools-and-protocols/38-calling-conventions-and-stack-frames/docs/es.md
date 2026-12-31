@@ -2,10 +2,10 @@
 
 > Un desensamblado muestra qué registros lee una función. Solo el ABI dice qué significan esos registros, y el ABI lo elige la cabecera del objeto, así que esta lección lee primero la cabecera y luego comprueba cada registro contra la regla que lo puso ahí.
 
-**Type:** Build
-**Languages:** Python, TypeScript, C, ensamblador x86-64 y AArch64
-**Prerequisites:** Fase 13 · 32 (ELF desde cero), Fase 13 · 33 (desensamblado y flujo de control)
-**Time:** ~140 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript, C, ensamblador x86-64 y AArch64
+**Prerrequisitos:** Fase 13 · 32 (ELF desde cero), Fase 13 · 33 (desensamblado y flujo de control)
+**Tiempo:** ~140 minutos
 
 ## Objetivos de aprendizaje
 

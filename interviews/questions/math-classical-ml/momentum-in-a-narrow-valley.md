@@ -30,7 +30,7 @@ La función es (1 - x)^2 + 100 (y - x^2)^2. Su mínimo está en (1, 1), al fondo
 
 ### El descenso plano
 
-El update es w = w - lr por gradiente. El tamaño del paso lo fija la learning rate sola. Una learning rate lo bastante grande para moverse a lo largo del piso sobrepasa las paredes, y una learning rate lo bastante pequeña para quedarse dentro de las paredes se arrastra por el piso. La lección corre esto con una learning rate de 0.0005 durante 5000 pasos y aun ve progreso lento.
+El update es w = w - lr por gradiente. El tamaño del paso lo fija la tasa de aprendizaje sola. Una learning rate lo bastante grande para moverse a lo largo del piso sobrepasa las paredes, y una learning rate lo bastante pequeña para quedarse dentro de las paredes se arrastra por el piso. La lección corre esto con una tasa de aprendizaje de 0.0005 durante 5000 pasos y aun ve progreso lento.
 
 ### El momentum
 
@@ -43,13 +43,13 @@ La velocidad es una suma exponencial de gradientes pasados. Las componentes que 
 
 ### A dónde lleva esto
 
-Adam va un paso más allá y también divide el paso de cada peso entre el tamaño en corrida de sus gradientes, así que cada peso recibe su propio tamaño de paso. En la corrida de Rosenbrock de la lección, Adam con una learning rate de 0.01 converge más rápido, momentum sigue un camino más suave, y el descenso plano va atrás.
+Adam va un paso más allá y también divide el paso de cada peso entre el tamaño en corrida de sus gradientes, así que cada peso recibe su propio tamaño de paso. En la ejecución de Rosenbrock de la lección, Adam con una tasa de aprendizaje de 0.01 converge más rápido, momentum sigue un camino más suave, y el descenso plano va atrás.
 
 ## Seguimientos
 
 - **Nivel 2:** ¿Qué controla beta? Esperado: cuánto de la velocidad pasada sobrevive cada paso; 0.9 conserva aproximadamente los últimos diez gradientes.
 - **Nivel 3:** El momentum sobrepasa el mínimo y regresa. ¿Por qué? Esperado: la velocidad lleva el punto pasado el fondo cuando el gradiente ya cambió de signo; un beta más pequeño o una learning rate decaiciente lo amortigua.
-- **Nivel 3:** ¿Cómo se ve este zigzag en una corrida de entrenamiento real? Esperado: la loss cae rápido y luego se aplana mientras los pesos oscilan; una learning rate más pequeña o el momentum lo suaviza.
+- **Nivel 3:** ¿Cómo se ve este zigzag en una ejecución de entrenamiento real? Esperado: la pérdida cae rápido y luego se aplana mientras los pesos oscilan; una tasa de aprendizaje más pequeña o el momentum lo suaviza.
 - **Nivel 4:** ¿Por qué Adam ayuda en el mismo valle más allá de lo que hace el momentum? Esperado: escala el paso de cada peso por el inverso del tamaño en corrida de su gradiente, así que la dirección empinada toma pasos pequeños y la dirección plana toma pasos grandes.
 
 ## Respuestas incorrectas

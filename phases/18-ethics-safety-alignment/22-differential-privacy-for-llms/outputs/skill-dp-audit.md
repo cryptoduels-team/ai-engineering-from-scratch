@@ -1,29 +1,29 @@
 ---
 name: dp-audit
-description: Audit a differential-privacy claim for a language-model deployment.
+description: Audita una afirmación de privacidad diferencial para un despliegue de modelo de lenguaje.
 version: 1.0.0
 phase: 18
 lesson: 22
 tags: [differential-privacy, dp-sgd, lora, mia, pmixed]
 ---
 
-Given a privacy claim for a language-model deployment, audit the claim.
+Dada una afirmación de privacidad para un despliegue de modelo de lenguaje, audita la afirmación.
 
 Produce:
 
-1. (ε, δ) values. What ε and δ were used? What accountant computed them (Moments Accountant, Rényi DP, GDP)? ε without the accountant is meaningless.
-2. DP target. Is the DP guarantee on the full model or on adapters (LoRA)? If LoRA, the base-model memorization is not covered.
-3. MIA protocol. Was membership-inference tested with canaries (Duan 2024) or with extraction (Carlini 2021, Nasr 2025)? Per Kowalczyk et al. 2025, the two measure different things.
-4. Confidence-exposure check. Does the deployment expose confidence scores? If yes, the DP Reversal via LLM Feedback attack applies; additional truncation/quantization is required.
-5. Alternative-mechanism comparison. Was PMixED or DP-synthetic-data considered? These alternatives may give better utility on specific threat models.
+1. Valores (ε, δ). ¿Qué ε y δ se usaron? ¿Qué contador los calculó (Moments Accountant, Rényi DP, GDP)? Un ε sin el contador carece de sentido.
+2. Objetivo de la DP. ¿La garantía DP es sobre el modelo completo o sobre los adaptadores (LoRA)? Si es LoRA, la memorización del modelo base no queda cubierta.
+3. Protocolo de MIA. ¿Se probó la inferencia de pertenencia con canarios (Duan 2024) o con extracción (Carlini 2021, Nasr 2025)? Según Kowalczyk et al. 2025, las dos miden cosas distintas.
+4. Comprobación de exposición de confianza. ¿El despliegue expone puntuaciones de confianza? Si es así, aplica el ataque de inversión de DP mediante retroalimentación del LLM (DP Reversal); se requiere truncamiento o cuantización adicionales.
+5. Comparación con mecanismos alternativos. ¿Se consideró PMixED o datos sintéticos con DP? Estas alternativas pueden dar mejor utilidad en modelos de amenaza específicos.
 
-Hard rejects:
-- Any DP claim without an ε, δ pair and accountant.
-- Any DP claim based solely on canary MIA.
-- Any deployment exposing confidence scores without addressing DP Reversal.
+Rechazos duros:
+- Cualquier afirmación de DP sin un par ε, δ y un contador.
+- Cualquier afirmación de DP basada solo en MIA con canarios.
+- Cualquier despliegue que exponga puntuaciones de confianza sin abordar la inversión de DP.
 
-Refusal rules:
-- If the user asks "is epsilon=8 safe enough," refuse the numeric answer; safety depends on the threat model and the most-extractable-data distribution.
-- If the user asks for a recommended ε for LLM deployment, refuse a universal numeric target; require a threat model, data sensitivity, utility constraints, and accountant details before discussing candidate ranges.
+Reglas de rechazo:
+- Si el usuario pregunta "¿es suficiente epsilon=8?", rechaza la respuesta numérica: la seguridad depende del modelo de amenaza y de la distribución de los datos más extraíbles.
+- Si el usuario pide un ε recomendado para despliegue de LLM, rechaza un objetivo numérico universal: exige modelo de amenaza, sensibilidad de los datos, restricciones de utilidad y detalles del contador antes de discutir rangos candidatos.
 
-Output: a one-page audit filling the five sections, flagging missing accountant or MIA evaluation, and naming the highest-value remediation. Cite Abadi et al. 2016 (DP-SGD) and Kowalczyk et al. 2025 once each.
+Salida: una auditoría de una página que rellene las cinco secciones, señale el contador o la evaluación MIA que falten y nombre la remediación de mayor valor. Cita Abadi et al. 2016 (DP-SGD) y Kowalczyk et al. 2025 una vez cada uno.

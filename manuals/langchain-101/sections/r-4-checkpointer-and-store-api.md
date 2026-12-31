@@ -29,7 +29,7 @@ Cada clase es una subclase de `BaseCheckpointSaver` {{code checkpoint/langgraph/
 
 ## Las tablas en disco
 
-`setup()` crea las tablas. Llámalo una vez antes del primer run en una base de datos nueva.
+`setup()` crea las tablas. Llámalo una vez antes de la primera ejecución en una base de datos nueva.
 
 | Saver | Tablas |
 |---|---|
@@ -57,7 +57,7 @@ Cada clase es una subclase de `BaseCheckpointSaver` {{code checkpoint/langgraph/
 | `checkpoint_id` | un checkpoint del thread, para un replay o un fork |
 | `checkpoint_ns` | el namespace de un subgrafo. El string vacío es el grafo de arriba |
 
-Un grafo con checkpointer lanza `ValueError` cuando el config del run no tiene entradas `configurable` en absoluto {{code langgraph/langgraph/pregel/main.py:2701-2705}}. Un `configurable` con otras claves pasa esa comprobación y falla después, como con `KeyError: 'checkpoint_ns'`. [La referencia de errores](#s-ref-errors) tiene el texto.
+Un grafo con checkpointer lanza `ValueError` cuando el config de la ejecución no tiene entradas `configurable` en absoluto {{code langgraph/langgraph/pregel/main.py:2701-2705}}. Un `configurable` con otras claves pasa esa comprobación y falla después, como con `KeyError: 'checkpoint_ns'`. [La referencia de errores](#s-ref-errors) tiene el texto.
 
 ## Métodos de estado de un grafo compilado
 

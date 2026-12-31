@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "knn-pre-1",
+      "stage": "pre",
+      "question": "A KNN se le llama «aprendiz perezoso». ¿Qué significa eso?",
+      "options": [
+        "Converge lentamente durante el entrenamiento",
+        "Usa una versión simplificada de la función de pérdida",
+        "No hace ningún cálculo durante el entrenamiento y lo calcula todo en el momento de la predicción",
+        "Solo funciona con conjuntos de datos pequeños"
+      ],
+      "correct": 2,
+      "explanation": "El aprendizaje perezoso significa que KNN almacena los datos de entrenamiento y no hace ningún trabajo durante el «entrenamiento». Todo el cálculo (cálculos de distancias, votación) ocurre cuando se solicita una predicción."
+    },
+    {
+      "id": "knn-pre-2",
+      "stage": "pre",
+      "question": "¿Por qué es crítico el escalado de características para KNN?",
+      "options": [
+        "KNN no puede manejar números negativos sin escalado",
+        "KNN usa descenso de gradiente, que requiere entradas normalizadas",
+        "El escalado de características reduce el número de vecinos necesarios",
+        "Los cálculos de distancias están dominados por las características con rangos más grandes, por lo que el escalado es necesario para hacer comparaciones justas"
+      ],
+      "correct": 3,
+      "explanation": "KNN se basa en distancias. Una característica con rango 0-1000 dominará sobre una característica con rango 0-1 en los cálculos de distancias. El escalado pone todas las características en rangos comparables."
+    },
+    {
+      "id": "knn-post-1",
+      "stage": "post",
+      "question": "En 100 dimensiones con puntos aleatorios uniformes, ¿qué ocurre con la razón entre la distancia máxima y la distancia mínima?",
+      "options": [
+        "Aumenta drásticamente, haciendo que los vecinos sean más distinguibles",
+        "Se acerca a 1, haciendo que todos los puntos estén casi equidistantes entre sí",
+        "Se mantiene igual que en 2 dimensiones",
+        "Se vuelve negativa debido a un desbordamiento numérico"
+      ],
+      "correct": 1,
+      "explanation": "Esta es la maldición de la dimensionalidad. En dimensiones altas, las distancias convergen: max_dist / min_dist se acerca a 1. Cuando todos los puntos están equidistantes, «el más cercano» deja de tener sentido."
+    },
+    {
+      "id": "knn-post-2",
+      "stage": "post",
+      "question": "¿Qué métrica de distancia es la más apropiada para comparar documentos de texto representados como vectores TF-IDF?",
+      "options": [
+        "Distancia de Chebyshev",
+        "Distancia coseno",
+        "Distancia L2 (euclidiana)",
+        "Distancia L1 (Manhattan)"
+      ],
+      "correct": 1,
+      "explanation": "La distancia coseno mide el ángulo entre vectores, ignorando la magnitud. Para texto, la longitud del documento (la magnitud) es ruido: la dirección captura el significado. El coseno supera consistentemente a L1/L2 en texto."
+    },
+    {
+      "id": "knn-post-3",
+      "stage": "post",
+      "question": "¿Qué le sucede a la frontera de decisión de KNN a medida que K aumenta de 1 a N (el tamaño completo del conjunto de datos)?",
+      "options": [
+        "La frontera se vuelve más compleja y detallada",
+        "La frontera permanece igual sin importar el valor de K",
+        "La frontera se vuelve circular",
+        "La frontera se suaviza y finalmente predice la clase mayoritaria para cada punto"
+      ],
+      "correct": 3,
+      "explanation": "K=1 produce fronteras irregulares que siguen cada punto (sobreajuste). A medida que K aumenta, las fronteras se suavizan. K=N significa que cada consulta considera todos los puntos, siempre prediciendo la clase mayoritaria (sesgo máximo)."
+    }
+  ]
+}

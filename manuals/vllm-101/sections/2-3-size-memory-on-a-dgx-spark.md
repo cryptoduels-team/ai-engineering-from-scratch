@@ -14,12 +14,12 @@ vLLM 0.31.0 lo sabe. En una GPU integrada lee la memoria libre del sistema opera
 
 ## No confíes en la fracción como un límite duro
 
-La fracción fija la parte que vLLM planea usar. En memoria unificada no siempre limita lo que vLLM llega a tomar. Reportes de otros usuarios muestran dos casos. Nosotros no los vimos en nuestro run:
+La fracción fija la parte que vLLM planea usar. En memoria unificada no siempre limita lo que vLLM llega a tomar. Reportes de otros usuarios muestran dos casos. Nosotros no los vimos en nuestra ejecución:
 
 - El issue 46307 reporta un GB10 con una fracción de 0.70. Usó unos 112 GiB durante el profile de arranque, contra una parte de unos 83 GiB. La máquina dejó de responder. El issue se cerró como obsoleto, sin arreglo.
 - El issue 44740 reporta una estimación negativa de la memoria de CUDA graphs con especulación MTP en el GB10. La caché KV creció demasiado, y el arranque se quedó sin memoria. El issue está abierto.
 
-En nuestro run, los números coincidieron con la parte de 0.75. Ese es un solo run, y sin especulación.
+En nuestra ejecución, los números coincidieron con la parte de 0.75. Ese es una sola ejecución, y sin especulación.
 
 Para darle un tamaño fijo a la caché, fíjalo en bytes con `--kv-cache-memory-bytes`, como explica [la página de out of memory](#s-fix-out-of-memory-at-startup). Comprueba que los pesos, la caché, y unos cuantos GiB para el profile dejen espacio al sistema operativo.
 
@@ -27,7 +27,7 @@ Para darle un tamaño fijo a la caché, fíjalo en bytes con `--kv-cache-memory-
 
 Suma los pesos, la caché KV que quieres, y unos cuantos GiB para el profile de arranque y los CUDA graphs. Divide la suma entre la memoria total. Deja espacio para el sistema operativo y la caché de páginas, que usan la misma memoria.
 
-Nuestro run con `Qwen/Qwen3-30B-A3B-Instruct-2507` en BF16 usó una fracción de 0.75:
+Nuestra ejecución con `Qwen/Qwen3-30B-A3B-Instruct-2507` en BF16 usó una fracción de 0.75:
 
 | Parte | Tamaño |
 |---|---|
@@ -79,7 +79,7 @@ grep -E "Model loading took|Available KV cache memory|GPU KV cache size" server.
 free -g
 ```
 
-Si `free -g` muestra casi nada de memoria disponible con el servidor inactivo, baja la fracción 0.05 y arranca de nuevo. Si la línea de la caché KV es más grande de lo que permite tu parte, fija el tamaño de la caché en bytes en su lugar.
+Si `free -g` muestra casi nada de memoria disponible con el servidor inactivo, baja la fracción 0.05 y arranca de nuevo. Si la línea de la caché KV es más grande de lo que permite tu parte, fija la caché en bytes.
 
 ```takeaways
 - En memoria unificada, la fracción de memoria es una parte de toda la máquina.

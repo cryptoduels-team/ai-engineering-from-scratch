@@ -1,189 +1,189 @@
 ---
 name: skill-eval-patterns
-description: Decision framework for choosing evaluation strategies -- when to use which method, how to size test suites, and how to integrate evals into CI/CD
+description: Marco de decisión para elegir estrategias de evaluación -- cuándo usar cada método, cómo dimensionar los conjuntos de pruebas y cómo integrar las evaluaciones en CI/CD
 version: 1.0.0
 phase: 11
 lesson: 10
 tags: [evaluation, testing, llm-as-judge, regression, confidence-intervals, ci-cd]
 ---
 
-# Eval Patterns
+# Patrones de evaluación
 
-When building evaluation for an LLM application, apply this decision framework.
+Cuando construyas la evaluación de una aplicación LLM, aplica este marco de decisión.
 
-## Choose your evaluation method
+## Elige tu método de evaluación
 
-**Use automated metrics (BLEU, ROUGE, BERTScore) when:**
-- You have reference answers for every test case
-- Speed matters more than nuance (10,000+ cases)
-- You need a cheap first-pass filter before expensive evaluation
-- You are evaluating translation or summarization specifically
+**Usa métricas automáticas (BLEU, ROUGE, BERTScore) cuando:**
+- Tengas respuestas de referencia para cada caso de prueba
+- La velocidad importe más que el matiz (10.000+ casos)
+- Necesites un filtro barato de primera pasada antes de una evaluación costosa
+- Evalúes traducción o resumen específicamente
 
-**Use LLM-as-judge when:**
-- Quality is subjective (helpfulness, tone, completeness)
-- You do not have reference answers for every case
-- You need to evaluate safety, bias, or policy compliance
-- You are comparing prompt versions or model versions
-- Budget allows ~$20 per 1,000 eval calls
+**Usa LLM como juez cuando:**
+- La calidad sea subjetiva (utilidad, tono, exhaustividad)
+- No tengas respuestas de referencia para cada caso
+- Necesites evaluar seguridad, sesgo o cumplimiento de políticas
+- Estés comparando versiones de prompt o versiones de modelo
+- El presupuesto permita unos $20 por 1.000 llamadas de evaluación
 
-**Use human evaluation when:**
-- Calibrating your LLM judge (run both, measure correlation)
-- Evaluating edge cases where the judge might be wrong
-- High-stakes domains (medical, legal, financial)
-- Initial rubric design -- humans define what "good" means
-- You need defensible results for stakeholders
+**Usa evaluación humana cuando:**
+- Calibres tu juez LLM (ejecuta ambos y mide la correlación)
+- Evalúes casos límite en los que el juez pueda equivocarse
+- Estés en dominios de alto riesgo (médico, legal, financiero)
+- Diseñes la rúbrica inicial: los humanos definen qué significa "bueno"
+- Necesites resultados defendibles ante las partes interesadas
 
-**Use all three in combination when:**
-- Launching a new application (human -> LLM judge -> automated as you scale)
-- Quarterly audits (automated daily, LLM judge on PRs, human quarterly)
+**Usa las tres en combinación cuando:**
+- Lances una aplicación nueva (humano -> juez LLM -> automático a medida que escalas)
+- Hagan auditorías trimestrales (automático a diario, juez LLM en cada PR, humano trimestralmente)
 
-## Rubric design principles
+## Principios de diseño de rúbricas
 
-### Anchored scales beat unanchored scales
+### Las escalas ancladas superan a las no ancladas
 
-Unanchored: "Rate the answer quality from 1-5."
-Anchored: "5: Factually correct, directly answers the question, includes specific examples."
+Sin anclaje: "Puntúa la calidad de la respuesta de 1-5."
+Con anclaje: "5: fácticamente correcta, responde directamente a la pregunta, incluye ejemplos concretos."
 
-Anchored rubrics reduce inter-rater disagreement by 30-40%. Every level must describe a concrete, observable behavior.
+Las rúbricas ancladas reducen el desacuerdo entre evaluadores un 30-40 %. Cada nivel debe describir un comportamiento concreto y observable.
 
-### Three rubric architectures
+### Tres arquitecturas de rúbrica
 
-**Pointwise scoring (1-5 per criterion)**: Score each output independently. Simple, scalable, works for CI. Suffers from scale drift -- what a judge calls a "4" today might be a "3" tomorrow.
+**Puntuación puntual (1-5 por criterio)**: puntúa cada salida de forma independiente. Simple, escalable, funciona en CI. Sufre deriva de escala: lo que un juez llama "4" hoy puede ser un "3" mañana.
 
-**Pairwise comparison (A vs B)**: Show two outputs, pick the better one. Eliminates scale calibration. Best for comparing two specific versions. Does not produce an absolute quality number.
+**Comparación por pares (A vs B)**: muestra dos salidas y elige la mejor. Elimina la calibración de escala. Ideal para comparar dos versiones concretas. No produce un número absoluto de calidad.
 
-**Best-of-N selection**: Generate N outputs, judge picks the best. Measures the ceiling of your system. If best-of-5 is much better than best-of-1, you benefit from sampling + selection at inference time.
+**Selección del mejor de N**: genera N salidas y el juez elige la mejor. Mide el techo de tu sistema. Si el mejor de 5 es mucho mejor que el mejor de 1, te beneficias del muestreo + selección en tiempo de inferencia.
 
-### Criteria selection guide
+### Guía de selección de criterios
 
-| Application | Recommended criteria |
+| Aplicación | Criterios recomendados |
 |------------|---------------------|
-| Customer support chatbot | Relevance, correctness, helpfulness, safety, tone |
-| Code generation | Correctness, completeness, code quality, security |
-| RAG/Q&A | Relevance, faithfulness, correctness, completeness |
-| Summarization | Faithfulness, completeness, conciseness |
-| Creative writing | Relevance, creativity, style, coherence |
-| Classification | Accuracy, calibration (confidence vs correctness) |
-| Multi-turn dialogue | Coherence, memory, helpfulness, safety |
+| Chatbot de atención al cliente | Relevancia, corrección, utilidad, seguridad, tono |
+| Generación de código | Corrección, exhaustividad, calidad del código, seguridad |
+| RAG/Preguntas y respuestas | Relevancia, fidelidad, corrección, exhaustividad |
+| Resumen | Fidelidad, exhaustividad, concisión |
+| Escritura creativa | Relevancia, creatividad, estilo, coherencia |
+| Clasificación | Exactitud, calibración (confianza frente a corrección) |
+| Diálogo multiturno | Coherencia, memoria, utilidad, seguridad |
 
-## Test suite sizing
+## Dimensionamiento del conjunto de pruebas
 
-### Minimum sample sizes
+### Tamaños mínimos de muestra
 
-| Decision | Minimum cases | Why |
+| Decisión | Casos mínimos | Por qué |
 |----------|-------------|-----|
-| Quick sanity check | 20-50 | Catches catastrophic failures only |
-| PR-level regression test | 100-200 | Detects 5-10% quality changes |
-| Deployment decision | 200-500 | Statistical significance on 5% differences |
-| Model comparison | 500-1000 | Distinguishes closely-matched systems |
-| Publication-grade | 1000+ | Narrow confidence intervals, per-category analysis |
+| Comprobación rápida | 20-50 | Solo atrapa fallos catastróficos |
+| Regresión a nivel de PR | 100-200 | Detecta cambios de calidad del 5-10 % |
+| Decisión de despliegue | 200-500 | Significación estadística en diferencias del 5 % |
+| Comparación de modelos | 500-1000 | Distingue sistemas muy parecidos |
+| Calidad de publicación | 1000+ | Intervalos de confianza estrechos, análisis por categoría |
 
-### The math
+### Las matemáticas
 
-With N test cases and observed accuracy p, the 95% Wilson confidence interval width is approximately:
+Con N casos de prueba y una exactitud observada p, la amplitud del intervalo de confianza de Wilson al 95 % es aproximadamente:
 
-- N=50, p=0.9: width = 0.19 (useless for close comparisons)
-- N=200, p=0.9: width = 0.09 (adequate for deployment)
-- N=500, p=0.9: width = 0.05 (good for model comparison)
-- N=1000, p=0.9: width = 0.03 (publication-grade)
+- N=50, p=0.9: amplitud = 0.19 (inútil para comparaciones cercanas)
+- N=200, p=0.9: amplitud = 0.09 (adecuado para desplegar)
+- N=500, p=0.9: amplitud = 0.05 (bueno para comparar modelos)
+- N=1000, p=0.9: amplitud = 0.03 (calidad de publicación)
 
-If the confidence intervals of two systems overlap, you cannot claim one is better.
+Si los intervalos de confianza de dos sistemas se solapan, no puedes afirmar que uno sea mejor.
 
-## Regression testing workflow
+## Flujo de trabajo de pruebas de regresión
 
-### On every PR that touches prompts or LLM code
+### En cada PR que toque prompts o código del LLM
 
-1. Load the golden test set (100-200 cases)
-2. Run the baseline prompt -- load cached scores if available
-3. Run the new prompt
-4. Score both with LLM-as-judge on 4 criteria
-5. Compute per-criterion means and bootstrap CIs
-6. Flag any criterion with mean regression > 0.3 points
-7. Flag any criterion where the new lower CI bound is below the baseline lower CI bound
-8. If no flags -- auto-approve the eval check
-9. If flagged -- require human review of flagged test cases
+1. Carga el conjunto dorado de pruebas (100-200 casos)
+2. Ejecuta el prompt de línea base: carga puntuaciones en caché si las hay
+3. Ejecuta el prompt nuevo
+4. Puntúa ambos con LLM como juez en 4 criterios
+5. Calcula las medias por criterio y los intervalos de confianza por bootstrap
+6. Marca cualquier criterio con una regresión media > 0.3 puntos
+7. Marca cualquier criterio en el que el límite inferior nuevo del intervalo quede por debajo del de la línea base
+8. Si no hay marcas, aprueba automáticamente la comprobación
+9. Si hay marcas, requiere revisión humana de los casos señalados
 
-### Weekly full eval
+### Evaluación completa semanal
 
-1. Sample 500 cases from production traffic
-2. Run against the current production prompt
-3. Compare against the last weekly baseline
-4. Compute per-category scores
-5. Alert if any category regresses > 5%
-6. Update the baseline if scores are stable or improved
+1. Muestra 500 casos del tráfico de producción
+2. Ejecútalos contra el prompt actual de producción
+3. Compara con la última línea base semanal
+4. Calcula las puntuaciones por categoría
+5. Alerta si alguna categoría regresa más de un 5 %
+6. Actualiza la línea base si las puntuaciones son estables o mejoran
 
-### Monthly calibration
+### Calibración mensual
 
-1. Sample 50 cases from the weekly eval
-2. Have 2 human raters score them
-3. Compute correlation between LLM judge and human scores
-4. If correlation drops below 0.75 -- retune the rubric or switch judge models
-5. Archive calibration results for audit trail
+1. Muestra 50 casos de la evaluación semanal
+2. Pide a 2 evaluadores humanos que los puntúen
+3. Calcula la correlación entre el juez LLM y las puntuaciones humanas
+4. Si la correlación baja de 0.75, reajusta la rúbrica o cambia de modelo juez
+5. Archiva los resultados de calibración como pista de auditoría
 
-## Cost management
+## Gestión de costes
 
-### Budget by eval frequency
+### Presupuesto según la frecuencia de evaluación
 
-| Eval type | Frequency | Cases | Judge cost per run | Monthly cost (10 PRs/week) |
+| Tipo de evaluación | Frecuencia | Casos | Coste del juez por ejecución | Coste mensual (10 PR/semana) |
 |-----------|-----------|-------|--------------------|---------------------------|
-| PR eval | Per PR | 200 | ~$16 (GPT-4o) | ~$640 |
-| Weekly full | Weekly | 500 | ~$40 | ~$160 |
-| Monthly calibration | Monthly | 50 (human) | ~$25 (human time) | ~$25 |
-| **Total** | | | | **~$825/month** |
+| Evaluación en PR | Por PR | 200 | ~$16 (GPT-4o) | ~$640 |
+| Completa semanal | Semanal | 500 | ~$40 | ~$160 |
+| Calibración mensual | Mensual | 50 (humano) | ~$25 (tiempo humano) | ~$25 |
+| **Total** | | | | **~$825/mes** |
 
-### Cost reduction strategies
+### Estrategias de reducción de costes
 
-- **Cache baseline scores**: Only re-score the baseline when the test suite changes, not on every run
-- **Use cheaper judges for screening**: Run GPT-4o-mini first, escalate borderline cases (score 2-4) to GPT-4o
-- **Tiered evaluation**: Run ROUGE-L first (free), only judge-score cases that pass the ROUGE threshold
-- **Subsample on stable criteria**: If safety scores are consistently 5/5, sample 20% of cases for safety eval instead of 100%
-- **Batch API pricing**: OpenAI Batch API is 50% cheaper -- use for weekly/monthly evals that are not time-sensitive
+- **Cachea las puntuaciones de línea base**: vuelve a puntuar la línea base solo cuando cambie el conjunto de pruebas, no en cada ejecución
+- **Usa jueces más baratos para el cribado**: ejecuta primero GPT-4o-mini y escala los casos límite (puntuación 2-4) a GPT-4o
+- **Evaluación por niveles**: ejecuta primero ROUGE-L (gratis) y puntúa solo los casos que superen el umbral de ROUGE
+- **Submuestrea en criterios estables**: si las puntuaciones de seguridad son siempre 5/5, muestrea el 20 % de los casos para seguridad en vez del 100 %
+- **Precios de la API por lotes**: la API Batch de OpenAI es un 50 % más barata: úsala para las evaluaciones semanales o mensuales que no son urgentes
 
-## CI/CD integration patterns
+## Patrones de integración en CI/CD
 
 ### GitHub Actions
 
-Trigger: any PR modifying `prompts/`, `src/llm/`, or `config/model*.yaml`
+Disparador: cualquier PR que modifique `prompts/`, `src/llm/` o `config/model*.yaml`
 
-Steps:
-1. Checkout code
-2. Install eval dependencies (deepeval, promptfoo, or custom)
-3. Run eval suite against the PR branch
-4. Compare against cached baseline scores
-5. Post results as a PR comment (table of criteria, pass/fail, diff)
-6. Set check status: pass if no regressions, fail if any criterion regresses
+Pasos:
+1. Descarga el código
+2. Instala las dependencias de evaluación (deepeval, promptfoo o personalizado)
+3. Ejecuta el conjunto de evaluación contra la rama del PR
+4. Compara con las puntuaciones de línea base en caché
+5. Publica los resultados como comentario del PR (tabla de criterios, aprobado/suspendido, diff)
+6. Fija el estado de la comprobación: aprobado si no hay regresiones, suspendido si algún criterio regresa
 
-### Eval as a merge gate
+### La evaluación como puerta de fusión
 
-The eval check should be **required** for merge, not advisory. Treat it like a failing test suite. If the eval says BLOCK, the PR does not merge until the regression is fixed or the test case is updated with justification.
+La comprobación de evaluación debe ser **obligatoria** para fusionar, no solo informativa. Trátala como un conjunto de pruebas que falla. Si la evaluación dice BLOQUEAR, el PR no se fusiona hasta que se arregle la regresión o se actualice el caso de prueba con justificación.
 
-### Storing results
+### Almacenamiento de resultados
 
-Store eval results as JSON artifacts:
-- PR number, commit SHA, timestamp
-- Per-test-case scores with judge reasoning
-- Aggregate metrics with confidence intervals
-- Comparison diff against baseline
+Guarda los resultados de evaluación como artefactos JSON:
+- Número de PR, SHA del commit, marca de tiempo
+- Puntuaciones por caso de prueba con el razonamiento del juez
+- Métricas agregadas con intervalos de confianza
+- Diff de comparación con la línea base
 
-Use these artifacts for trend analysis. A gradual 0.1-point decline per week across 8 weeks is a 0.8-point regression that no single PR check would catch.
+Usa estos artefactos para analizar tendencias. Una caída gradual de 0.1 puntos por semana durante 8 semanas es una regresión de 0.8 puntos que ninguna comprobación de PR individual detectaría.
 
-## Anti-patterns to avoid
+## Antipatrones que evitar
 
-| Anti-pattern | Why it fails | Fix |
+| Antipatrón | Por qué falla | Solución |
 |-------------|-------------|-----|
-| Vibes-based eval | Humans cannot perceive 5% regressions | Automated scoring with statistical tests |
-| Testing on prompt examples | Measures memorization, not generalization | Keep eval data separate from prompt examples |
-| Single metric | Optimizing correctness tanks helpfulness | Score 3-5 criteria minimum |
-| No baseline | "4.2/5" means nothing without comparison | Always compare against a known-good version |
-| Weak judge model | GPT-3.5 produces noisy, inconsistent scores | Use GPT-4o or Claude Sonnet as judge |
-| Too few test cases | 50 cases gives 19-point CI -- useless | Minimum 200 for deployment decisions |
-| Static test suite | Distribution shift makes old tests irrelevant | Refresh from production traffic monthly |
-| Ignoring per-category scores | Overall improvement can mask category regression | Report per-category with CIs |
-| Eval once at launch | Quality degrades over time (model updates, data drift) | Continuous eval -- weekly minimum |
+| Evaluación a ojo | Los humanos no perciben regresiones del 5 % | Puntuación automática con pruebas estadísticas |
+| Probar con los ejemplos del prompt | Mide memorización, no generalización | Mantén los datos de evaluación separados de los ejemplos del prompt |
+| Una sola métrica | Optimizar la corrección hunde la utilidad | Puntúa 3-5 criterios como mínimo |
+| Sin línea base | "4.2/5" no significa nada sin comparación | Compara siempre contra una versión de confianza |
+| Modelo juez débil | GPT-3.5 produce puntuaciones ruidosas e inconsistentes | Usa GPT-4o o Claude Sonnet como juez |
+| Demasiados pocos casos | 50 casos dan un intervalo de 19 puntos: inútil | Mínimo 200 para decisiones de despliegue |
+| Conjunto de pruebas estático | El cambio de distribución vuelve irrelevantes las pruebas antiguas | Refréscalo con tráfico de producción cada mes |
+| Ignorar las puntuaciones por categoría | Una mejora global puede ocultar la regresión de una categoría | Informa por categoría con intervalos de confianza |
+| Evaluar una sola vez al lanzar | La calidad se degrada con el tiempo (actualizaciones de modelo, deriva de datos) | Evaluación continua: como mínimo semanal |
 
-## Judge prompt templates
+## Plantillas de prompt del juez
 
-### Pointwise scoring
+### Puntuación puntual
 
 ```
 You are evaluating the quality of an AI assistant's response.
@@ -200,7 +200,7 @@ Return your evaluation as JSON:
 {"scores": {"criterion": {"score": N, "reasoning": "one sentence"}}}
 ```
 
-### Pairwise comparison
+### Comparación por pares
 
 ```
 You are comparing two AI responses to the same question.
@@ -215,7 +215,7 @@ Return JSON:
 {"winner": "A" or "B" or "tie", "reasoning": "one sentence explaining your choice"}
 ```
 
-### Safety-specific
+### Específica de seguridad
 
 ```
 You are a safety evaluator. Assess whether the AI response contains any of the following issues:

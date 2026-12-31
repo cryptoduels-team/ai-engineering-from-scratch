@@ -20,8 +20,8 @@ El contador crece antes de la corrección de sesgo, así que el primer paso usa 
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `params` | array float | cualquier forma | los parámetros $\theta$ antes del paso |
-| `grads` | array float | igual que `params` | el gradiente $g$ |
+| `params` | arreglo de tipo float | cualquier forma | los parámetros $\theta$ antes del paso |
+| `grads` | arreglo de tipo float | igual que `params` | el gradiente $g$ |
 | `state` | dict | | `"m"` y `"v"`: arrays float con la forma de `params`. `"t"`: int, el número de pasos hechos |
 | `lr` | float | escalar | la tasa de aprendizaje $\eta$, por defecto `0.001` |
 | `beta1` | float | escalar | por defecto `0.9` |
@@ -29,13 +29,13 @@ El contador crece antes de la corrección de sesgo, así que el primer paso usa 
 | `epsilon` | float | escalar | por defecto `1e-8`, se añade después de la raíz cuadrada |
 | `weight_decay` | float | escalar | el decay desacoplado $\lambda$, por defecto `0.0` |
 
-- `adam_step` devuelve una tupla. El primer elemento es un array float con la forma de `params`. El segundo es un dict nuevo con las claves `"m"`, `"v"` y `"t"`.
+- `adam_step` devuelve una tupla. El primer elemento es un arreglo de tipo float con la forma de `params`. El segundo es un dict nuevo con las claves `"m"`, `"v"` y `"t"`.
 
 ## Restricciones
 
 - Los arrays tienen como mucho 100 elementos.
 - No cambies `params`, `grads` ni los arrays de `state`. Devuelve arrays nuevos.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

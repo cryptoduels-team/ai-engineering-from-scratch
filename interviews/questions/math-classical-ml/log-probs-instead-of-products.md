@@ -34,7 +34,7 @@ El log convierte un producto en una suma: log(a por b) es igual a log(a) más lo
 
 ### Dónde ya lo usas
 
-La loss de cross-entropy es la log-probabilidad negativa de la clase correcta. Entrenar un clasificador o un modelo de lenguaje ya trabaja en espacio de logs. Log-softmax computa las log-probabilidades directamente desde los logits, así que las probabilidades diminutas nunca se forman.
+La pérdida de cross-entropy es la log-probabilidad negativa de la clase correcta. Entrenar un clasificador o un modelo de lenguaje ya trabaja en espacio de registros. Log-softmax computa las log-probabilidades directamente desde los logits, así que las probabilidades diminutas nunca se forman.
 
 ### Comparar oraciones
 
@@ -44,7 +44,7 @@ Una oración más larga tiene una suma más negativa aun cuando cada palabra sea
 
 - **Nivel 1:** ¿Por qué toda log-probabilidad es cero o negativa? Esperado: una probabilidad está entre 0 y 1, y el log de un número así es a lo más 0.
 - **Nivel 2:** ¿Cómo comparas dos oraciones de longitud diferente? Esperado: compara la log-probabilidad media por token, o la perplejidad, no la suma cruda.
-- **Nivel 2:** ¿Dónde aparece esto en una función de loss? Esperado: cross-entropy es la log-probabilidad negativa de la clase correcta, así que el entrenamiento ya corre en espacio de logs.
+- **Nivel 2:** ¿Dónde aparece esto en una función de loss? Esperado: cross-entropy es la log-probabilidad negativa de la clase correcta, así que el entrenamiento ya corre en espacio de registros.
 - **Nivel 3:** ¿Cómo obtienes log-probabilidades desde los logits sin formar primero las probabilidades? Esperado: log-softmax, que resta el log-sum-exp de los logits a cada logit.
 
 ## Respuestas incorrectas

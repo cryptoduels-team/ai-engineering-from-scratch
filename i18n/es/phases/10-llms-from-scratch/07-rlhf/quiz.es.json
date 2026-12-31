@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿De qué aprende el modelo de recompensa en RLHF?",
+      "options": [
+        "El modelo SFT evaluando sus propias respuestas, así no se necesitan etiquetas humanas",
+        "Pares de preferencias humanas: dadas dos respuestas, cuál prefirieron los humanos",
+        "Texto web sin procesar: las respuestas que se leen como páginas web de alta calidad obtienen puntuaciones más altas",
+        "Puntuaciones de benchmarks: las respuestas que sacarían mejor nota en MMLU se consideran mejores"
+      ],
+      "correct": 1,
+      "explanation": "El modelo de recompensa se entrena con datos de preferencia: pares de respuestas al mismo prompt donde una persona etiquetó cuál es mejor. Aprende a asignar puntuaciones más altas a las respuestas que coinciden con las preferencias humanas.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué se usa una penalización por divergencia KL en el entrenamiento PPO de RLHF?",
+      "options": [
+        "Para acelerar el entrenamiento deteniendo PPO antes de tiempo, una vez que la política se ha alejado lo suficiente del modelo SFT",
+        "Para reducir el uso de memoria permitiendo que la política y el modelo SFT compartan la mayor parte de sus pesos durante el entrenamiento",
+        "Para animar a la política a explorar respuestas que el modelo SFT nunca daría, y así encontrar mejores",
+        "Para evitar que la política se aleje demasiado del modelo SFT, lo que llevaría al reward hacking"
+      ],
+      "correct": 3,
+      "explanation": "Sin la penalización KL, el modelo encuentra formas degeneradas de maximizar la puntuación de recompensa (por ejemplo, generando texto repetitivo que explota las debilidades del modelo de recompensa). La KL mantiene el modelo cerca de la línea base SFT, que se comporta bien.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuántos modelos separados se necesitan para un pipeline completo de RLHF?",
+      "options": [
+        "Dos: el modelo de recompensa y el modelo de política optimizado contra él",
+        "Cuatro: los modelos SFT, de recompensa y de política, más uno que escribe prompts",
+        "Tres: el modelo SFT, el modelo de recompensa y el modelo de política que se está optimizando",
+        "Uno: el modelo SFT, optimizado directamente contra las evaluaciones humanas"
+      ],
+      "correct": 2,
+      "explanation": "RLHF requiere: (1) el modelo SFT como punto de partida y referencia KL, (2) el modelo de recompensa entrenado con preferencias, (3) el modelo de política que se optimiza con PPO. Esta complejidad es la razón por la que se desarrolló DPO (lección 08).",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué es el 'reward hacking' en RLHF?",
+      "options": [
+        "Cuando adversarios atacan el modelo de recompensa para que asigne puntuaciones altas a respuestas dañinas o inseguras",
+        "Cuando el modelo de recompensa se entrena con pares de preferencias corruptos o mal etiquetados por evaluadores humanos",
+        "Cuando la tasa de aprendizaje es demasiado alta y la puntuación de recompensa de la política oscila de forma descontrolada entre pasos de PPO",
+        "Cuando la política encuentra formas de maximizar la puntuación de recompensa sin mejorar realmente la calidad de las respuestas"
+      ],
+      "correct": 3,
+      "explanation": "El modelo de recompensa es un proxy imperfecto del juicio humano. La política puede descubrir patrones que obtienen recompensas altas (por ejemplo, respuestas verbosas, reservas excesivas) sin ser realmente más útil. La penalización KL limita esto.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué evita el mecanismo de recorte (clipping) de PPO?",
+      "options": [
+        "Que la penalización KL crezca hasta superar por completo la recompensa",
+        "Actualizaciones de la política excesivamente grandes que podrían desestabilizar el entrenamiento",
+        "Que el modelo de recompensa asigne puntajes a respuestas que no se parecen a nada con lo que fue entrenado",
+        "Gradientes que crezcan tanto que se desborden, con un tope en un máximo fijo"
+      ],
+      "correct": 1,
+      "explanation": "PPO recorta el ratio de probabilidad entre la política nueva y la antigua a un rango como [0.8, 1.2]. Esto evita que una sola actualización cambie la política de forma demasiado drástica, lo que hace que el entrenamiento sea más estable que con el gradiente de política clásico.",
+      "stage": "post"
+    }
+  ]
+}

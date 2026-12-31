@@ -1,48 +1,52 @@
-# MRTR Implementation Checklist
+---
+description: Una referencia de una página para construir Multi Round-Trip Requests y elicitation en un servidor o cliente, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for building Multi Round-Trip Requests and elicitation into a server or client, aligned to MCP 2026-07-28.
+# Lista de comprobación para implementar MRTR
 
-## Server side: ending a call with input_required
+Una referencia de una página para construir Multi Round-Trip Requests y elicitation en un servidor o cliente, alineada a MCP 2026-07-28.
 
-- Only end a request with resultType input_required when the request is tools/call, prompts/get, or resources/read. No other client request may receive it.
-- Include at least one of inputRequests or requestState in every InputRequiredResult.
-- Each inputRequests entry names a server chosen key and a request object that is exactly one of elicitation/create, sampling/createMessage, or roots/list.
-- Never include an inputRequests type the requesting client did not declare in that request's clientCapabilities. If a tool always needs elicitation and the request lacks the capability, refuse with -32021 (data.requiredCapabilities) instead of guessing.
-- Do not assume the client will ever retry. Do not hold any resource open, in memory or otherwise, waiting for the answer.
+## Lado del servidor: terminar una llamada con input_required
 
-## Protecting requestState
+- Solo termina una petición con resultType input_required cuando la petición sea tools/call, prompts/get o resources/read. Ninguna otra petición de cliente puede recibirlo.
+- Incluye al menos uno de inputRequests o requestState en todo InputRequiredResult.
+- Cada entrada de inputRequests nombra una clave elegida por el servidor y un objeto de petición que sea exactamente uno de elicitation/create, sampling/createMessage o roots/list.
+- Nunca incluyas un tipo de inputRequests que el cliente solicitante no declaró en el clientCapabilities de esa petición. Si una herramienta necesita siempre elicitation y la petición carece de la capacidad, rechaza con -32021 (data.requiredCapabilities) en lugar de adivinar.
+- No supongas que el cliente vaya a reintentar alguna vez. No mantengas ningún recurso abierto, en memoria ni de otra forma, esperando la respuesta.
 
-- Treat requestState as attacker controlled input the moment it crosses the client, even if your own server produced the bytes.
-- If requestState affects authorization, resource access, or business logic, protect its integrity with HMAC or an AEAD cipher. Reject state that fails verification.
-- Bind the payload to three things and check all three on every retry: the authenticated principal (not clientInfo, which is self reported), a short expiry, and a digest of the originating request's salient parameters (method, tool name, arguments).
-- Enforce single use server side when a token must be redeemed at most once. Signature and expiry checks alone do not stop replay of a still valid token.
-- Never encode secrets, credentials, or personal data directly into requestState even when it is encrypted; treat it as logged, cached, and copied by intermediaries.
+## Proteger requestState
 
-## Client side: handling the retry
+- Trata requestState como entrada controlada por un atacante en cuanto cruza el cliente, incluso si los bytes los produjo tu propio servidor.
+- Si requestState afecta a la autorización, al acceso a recursos o a la lógica de negocio, protege su integridad con HMAC o un cifrado AEAD. Rechaza el estado que no supere la verificación.
+- Vincula la carga útil a tres cosas y comprueba las tres en cada reintento: el principal autenticado (no clientInfo, que es autodeclarado), una caducidad corta y un resumen de los parámetros relevantes de la petición de origen (método, nombre de herramienta, argumentos).
+- Exige un solo uso en el servidor cuando un token deba canjearse como máximo una vez. Las comprobaciones de firma y caducidad por sí solas no impiden la repetición de un token aún válido.
+- Nunca codifiques secretos, credenciales ni datos personales directamente en requestState, ni siquiera cifrado; trátalo como algo que los intermediarios registran, cachean y copian.
 
-- Treat requestState as fully opaque: do not parse it, inspect it, decode it, or make decisions based on its contents.
-- If the InputRequiredResult carried inputRequests, construct every requested input before retrying. If it did not, the client may retry immediately.
-- If the InputRequiredResult carried requestState, echo the exact same string on the retry. If it did not, do not add one.
-- Always use a new JSON-RPC id on the retry. It is an independent request, not a continuation of the original id.
-- inputRequests and requestState apply only to the client's next retry of that one original request; never reuse them on an unrelated call running in parallel.
+## Lado del cliente: gestionar el reintento
 
-## Choosing form mode or URL mode elicitation
+- Trata requestState como totalmente opaco: no lo analices, no lo inspecciones, no lo decodifiques ni tomes decisiones a partir de su contenido.
+- Si el InputRequiredResult trajo inputRequests, construye todas las entradas solicitadas antes de reintentar. Si no lo trajo, el cliente puede reintentar de inmediato.
+- Si el InputRequiredResult trajo requestState, devuelve exactamente la misma cadena en el reintento. Si no lo trajo, no añadas uno.
+- Usa siempre un id JSON-RPC nuevo en el reintento. Es una petición independiente, no una continuación del id original.
+- inputRequests y requestState se aplican solo al siguiente reintento de esa única petición original; nunca los reutilices en una llamada no relacionada que corra en paralelo.
 
-| Situation | Mode | Why |
+## Cómo elegir elicitation en modo formulario o en modo URL
+
+| Situación | Modo | Por qué |
 |---|---|---|
-| Confirm a destructive action, pick from a short list, fill a short form | form | Structured data the client can validate against requestedSchema and show to the user |
-| Collect a password, API key, access token, or payment detail | url | Form mode must never carry these; URL mode keeps them out of the MCP client entirely |
-| Run a third-party OAuth flow on the user's behalf | url | The server acts as its own OAuth client to the third party; the client's bearer token to the MCP server is unrelated and unchanged |
+| Confirmar una acción destructiva, elegir de una lista corta, rellenar un formulario corto | form | Datos estructurados que el cliente puede validar contra requestedSchema y mostrar al usuario |
+| Recoger una contraseña, clave de API, token de acceso o dato de pago | url | El modo formulario nunca debe llevarlos; el modo URL los mantiene fuera del cliente MCP por completo |
+| Ejecutar un flujo OAuth de terceros en nombre del usuario | url | El servidor actúa como su propio cliente OAuth ante el tercero; el token bearer del cliente hacia el servidor MCP es ajeno y no cambia |
 
-- form mode requestedSchema is a flat object of primitive properties only: string, number, integer, boolean, and single or multi select enums. No nested objects, no arrays of objects.
-- ElicitResult.action is accept, decline, or cancel. Accept carries content for form mode and nothing for URL mode. Handle all three; do not treat decline or cancel as an error.
-- URL mode carries only a mode, message, and url in 2026-07-28. There is no elicitationId and no notifications/elicitation/complete: both were removed along with the legacy -32042 error code. The server learns the outcome only when the client retries the original request with the requestState it was given.
+- El requestedSchema del modo formulario es un objeto plano de propiedades primitivas solamente: string, number, integer, boolean y enumerados de selección única o múltiple. Sin objetos anidados, sin arrays de objetos.
+- ElicitResult.action es accept, decline o cancel. Accept lleva content en el modo formulario y nada en el modo URL. Gestiona los tres; no trates decline ni cancel como un error.
+- El modo URL lleva solo un mode, un message y un url en 2026-07-28. No hay elicitationId ni notifications/elicitation/complete: ambos se eliminaron junto con el código de error heredado -32042. El servidor conoce el desenlace solo cuando el cliente reintenta la petición original con el requestState que se le dio.
 
-## Quick trap check
+## Comprobación rápida de trampas
 
-- A retry that reuses the original id is wrong; it must be new.
-- A retry that changes or omits a requestState the server sent is wrong; it must be echoed exactly.
-- The specification requires a server to reject requestState that fails verification but does not prescribe the channel. This lab answers a tampered or expired requestState the way an expired handle is treated, with a tool execution error (isError true) the model can read and act on by calling the tool again; asking again with a fresh input_required result is also a valid choice.
-- A server that pushes elicitation/create down an open stream without ending the original call is implementing the pre-2026-07-28 pattern SEP-2322 replaced.
+- Un reintento que reutiliza el id original es incorrecto; debe ser nuevo.
+- Un reintento que cambia u omite un requestState que el servidor envió es incorrecto; debe devolverse exactamente.
+- La especificación exige que un servidor rechace el requestState que no supera la verificación, pero no prescribe el canal. Este laboratorio responde a un requestState manipulado o caducado como se trata un handle caducado, con un error de ejecución de herramienta (isError true) que el modelo puede leer y atender volviendo a llamar a la herramienta; volver a preguntar con un nuevo resultado input_required también es una opción válida.
+- Un servidor que empuja elicitation/create por un flujo abierto sin terminar la llamada original está implementando el patrón anterior a 2026-07-28 que SEP-2322 reemplazó.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 7 and 11.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 7 y 11.

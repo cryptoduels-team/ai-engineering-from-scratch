@@ -8,7 +8,7 @@ Al terminar esta sección puedes declarar un schema de estado y elegir un reduce
 
 ## El schema de estado
 
-**Estado:** los datos compartidos de un run de grafo, declarados como un schema cuyas claves son los valores que los nodos leen y escriben.
+**Estado:** los datos compartidos de una ejecución de grafo, declarados como un schema cuyas claves son los valores que los nodos leen y escriben.
 
 **Reducer:** una función del valor viejo y una update que devuelve el nuevo valor de una clave de estado.
 
@@ -44,7 +44,7 @@ lang: python
 
 LangGraph aplica cada clave de la update con el reducer de esa clave. `subjects` no tiene reducer, así que la lista reemplaza la lista vacía de la entrada. `log` tiene `operator.add`, así que `["plan"]` se une al final de la lista vieja. Cada nodo posterior le agrega una entrada a `log` del mismo modo.
 
-El run termina con seis entradas en `log`, una por cada run de nodo:
+La ejecución termina con seis entradas en `log`, una por cada ejecución de nodo:
 
 ```listing
 title: el estado final del run
@@ -70,7 +70,7 @@ note: El estado final. Las claves topic y subjects están cortadas.
 
 ## Dos escrituras a una clave en un paso
 
-Los tres runs de `write_joke` ocurren en un paso, y cada uno devuelve un chiste bajo `jokes`. El reducer une las tres updates, así que el estado contiene tres chistes. [La sección 6.2](#s-edges-send-and-command) muestra cómo el grafo arranca tres runs de un nodo.
+Las tres ejecuciones de `write_joke` ocurren en un paso, y cada uno devuelve un chiste bajo `jokes`. El reducer une las tres updates, así que el estado contiene tres chistes. [La sección 6.2](#s-edges-send-and-command) muestra cómo el grafo arranca tres ejecuciones de un nodo.
 
 Una clave sin reducer acepta una escritura en cada paso. El kit construye un grafo cuyos dos nodos empiezan ambos después de `__start__`, y ambos escriben `value`:
 
@@ -89,7 +89,7 @@ lang: python
     g.add_edge(START, "b")
 ```
 
-El run lanza al final del paso, y el error nombra la clave:
+La ejecución lanza al final del paso, y el error nombra la clave:
 
 ```listing
 title: el error por dos escrituras a una clave
@@ -110,11 +110,11 @@ claim: Tres escrituras a una clave con operator.add se unen en una lista, y dos 
 caption: Lee cada columna desde las escrituras arriba hasta el estado abajo. La columna de izquierda es jokes en el grafo de chistes, y la columna de derecha es value en el grafo de dos nodos. De capture/out/34-stategraph-reducers-send-command.txt.
 ```
 
-La lista unida conserva el orden de los tres subjects: cats, dogs, owls. El check del kit registra ese orden de nuevo en cada run.
+La lista unida conserva el orden de los tres subjects: cats, dogs, owls. El check del kit registra ese orden de nuevo en cada ejecución.
 
 ## Lo que el error deja en un thread guardado
 
-En un grafo con checkpointer, el error hace más que fallar un run. Ambos cuerpos de nodo corrieron antes de que la update lanzara, y ambas escrituras se guardaron como pending writes. Cada lectura posterior del thread aplica esas escrituras de nuevo, y vuelve a lanzar.
+En un grafo con checkpointer, el error hace más que fallar una ejecución. Ambos cuerpos de nodo corrieron antes de que la update lanzara, y ambas escrituras se guardaron como pending writes. Cada lectura posterior del thread aplica esas escrituras de nuevo, y vuelve a lanzar.
 
 La parte de runtime corrió el grafo de dos nodos con un checkpointer, `InMemorySaver`. Cada nodo le pidió a Qwen3 4B un dígito y lo devolvió como `x`, en el guest del servidor x86:
 
@@ -139,7 +139,7 @@ Así que `get_state` lanza, y una página de administración que lea el thread t
 
 ## Recuperando el thread
 
-**Medimos** cuatro salidas en el guest del servidor x86 con Qwen3 4B, un run cada una, en el mismo grafo:
+**Medimos** cuatro salidas en el guest del servidor x86 con Qwen3 4B, una ejecución cada una, en el mismo grafo:
 
 ```listing
 title: los dos primeros de cuatro salidas de un conflicto LastValue
@@ -160,7 +160,7 @@ invoke(None): ok -> {'x': 3}
 node bodies run by invoke(None): []; model calls so far 8
 ```
 
-- Un reducer repara el thread a partir de sus escrituras guardadas. El mismo saver, bajo un grafo con `x: Annotated[int, operator.add]`, leyó el thread al instante y terminó el run. Ningún nodo corrió de nuevo, así que ninguna llamada al modelo se pagó dos veces. El valor fue 3, la entrada 0 más 1 más 2.
+- Un reducer repara el thread a partir de sus escrituras guardadas. El mismo saver, bajo un grafo con `x: Annotated[int, operator.add]`, leyó el thread al instante y terminó la ejecución. Ningún nodo corrió de nuevo, así que ninguna llamada al modelo se pagó dos veces. El valor fue 3, la entrada 0 más 1 más 2.
 - `update_state` también recupera el thread. Escribe un checkpoint nuevo con el valor que pasas, y el repro del issue #9712 lee el thread de nuevo después de él. El grafo sigue estando mal, empero. El siguiente `invoke(None)` corrió ambos nodos y ambas llamadas al modelo de nuevo, y volvió a lanzar.
 - Un fork desde el checkpoint de entrada, bajo el mismo grafo, corrió ambos nodos y lanzó.
 - `delete_thread` limpia el thread, y pierdes su historial.

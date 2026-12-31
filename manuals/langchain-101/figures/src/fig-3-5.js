@@ -30,7 +30,7 @@ const line = (f, x, y, w, content, hue, options = {}) => {
 module.exports = figure('fig-3-5', {
   height: 400,
   title: 'Cómo el nodo model arma cada petición',
-  desc: `Dos filas, una por cada llamada al modelo de la run en 06-agent-run.txt. A la izquierda de cada fila está state.messages antes de la call, en teal: ${calls[0].messages.length - 1} mensaje antes de la call 1 y ${calls[1].messages.length - 1} antes de la call 2. En el medio está la petición que recibió el modelo de chat: primero el system prompt violeta "${system.slice(8)}", punteado porque no está en el state, luego los mismos mensajes del state. Una flecha plum lleva la petición al modelo de chat. Una flecha teal lleva la respuesta de vuelta, y el nodo model la agrega a state.messages: una tool call a ${replies[0].tool_calls[0].name} después de la call 1, y "${replies[1].content}" después de la call 2. Entre las filas el nodo tools agrega el ToolMessage. El state termina con ${final.length} mensajes y sin mensaje system.`,
+  desc: `Dos filas, una por cada llamada al modelo de la ejecución en 06-agent-run.txt. A la izquierda de cada fila está state.messages antes de la llamada, en teal: ${calls[0].messages.length - 1} mensaje antes de la llamada 1 y ${calls[1].messages.length - 1} antes de la llamada 2. En el medio está la petición que recibió el modelo de chat: primero el system prompt violeta "${system.slice(8)}", punteado porque no está en el state, luego los mismos mensajes del state. Una flecha plum lleva la petición al modelo de chat. Una flecha teal lleva la respuesta de vuelta, y el nodo model la agrega a state.messages: una llamada a herramienta a ${replies[0].tool_calls[0].name} después de la llamada 1, y "${replies[1].content}" después de la llamada 2. Entre las filas el nodo tools agrega el ToolMessage. El state termina con ${final.length} mensajes y sin mensaje system.`,
 }, f => {
   f.kicker(20, 18, 'state.messages');
   f.kicker(236, 18, 'la petición');
@@ -50,7 +50,7 @@ module.exports = figure('fig-3-5', {
     state.forEach((message, k) => line(f, 244, top + 26 + k * 24, 184, short(message), 'teal'));
     f.arrow([216, top + 14 + 24], [235, top + 14 + 24], { style: 'call' });
 
-    const model = f.box({ x: 510, y: top - 4, w: 110, h: 44, hue: 'plum', title: `call ${calls[r].call}`, sub: `tools: ${calls[r].tools.join(', ')}`, titleSize: 11.5 });
+    const model = f.box({ x: 510, y: top - 4, w: 110, h: 44, hue: 'plum', title: `llamada ${calls[r].call}`, sub: `tools: ${calls[r].tools.join(', ')}`, titleSize: 11.5 });
     f.arrow([436, top + 16], [model.x - 1, top + 16], { style: 'model', label: `${request.length} mensajes`, labelX: 473 });
 
     f.beat(r * 2 + 2);
@@ -63,8 +63,8 @@ module.exports = figure('fig-3-5', {
 
   f.beat(5);
   const end = 34 + 2 * ROW + 6;
-  f.text(20, end + 10, `luego el nodo tools agrega "${short(final[2])}", y la call 2 lo ve.`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, end + 28, `Al final de la run state.messages guarda ${final.length} mensajes. El system prompt no es uno de ellos.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, end + 10, `luego el nodo tools agrega "${short(final[2])}", y la llamada 2 lo ve.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, end + 28, `Al final de la ejecución state.messages guarda ${final.length} mensajes. El system prompt no es uno de ellos.`, { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(20, end + 40, 14, 12, { fill: color('violet-fill'), stroke: color('violet-ink'), dash: 'dashed' });
-  f.text(40, end + 50, 'el system_prompt de create_agent: se envía primero en cada call, nunca se guarda', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(40, end + 50, 'el system_prompt de create_agent: se envía primero en cada llamada, nunca se guarda', { size: 11, serif: true, hue: 'ink-soft' });
 });

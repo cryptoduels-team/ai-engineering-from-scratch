@@ -30,7 +30,7 @@ const listOf = (body, node) => `[${(enter(body, node)['scratchpad.resume'] || []
 const ran = (body, node) => logs(body).some(l => l.node === node);
 const calls = (body, node) => logs(body).filter(l => l.node === node && l.event.startsWith('model call')).length;
 const returned = (body, node) => logs(body).filter(l => l.node === node && /returned/.test(l.event)).map(l => /'([^']+)'/.exec(l.event)[1]);
-const plural = n => `${n} model call${n === 1 ? '' : 's'}`;
+const plural = n => `${n} ${n === 1 ? 'llamada' : 'llamadas'} a modelo`;
 
 const askId1 = i1[0].id;
 const approveId = i1[1].id;
@@ -71,10 +71,10 @@ const RH = 76;
 
 module.exports = figure('fig-2-4', {
   height: 520,
-  title: 'Tres calls que responden tres preguntas en dos nodos en paralelo',
-  desc: `Una cuadrícula de cuatro nodos contra cuatro calls en un thread con InMemorySaver y Qwen3 4B en el guest servidor x86. ask, approve y other corren en paralelo después de START, y after corre al final. ask y approve le piden al modelo una pregunta antes de llamar interrupt. Call 1 inicia la run: ask se detiene en su primer interrupt con id ${askId1}, approve se detiene con id ${approveId}, y other termina. Call 2a reanuda con un valor plain y lanza ${err}, porque hay dos interrupts en espera, y no hace ninguna llamada al modelo. Call 2b reanuda con un mapa de id a respuesta: approve le vuelve a preguntar al modelo, recibe OK, y termina. ask le vuelve a preguntar al modelo, reproduce su primera respuesta, pide su segunda pregunta, y se detiene con id ${askId2}. other no corre, porque sus writes guardadas se reaplican. Call 3 reanuda con A2: ask corre una tercera vez con dos model calls y termina, y after corre. Las calls hicieron ${perCall['run 1']}, ${perCall['run 2a']}, ${perCall['run 2b']} y ${perCall['run 3']} model calls, ${total} para cinco prompts. El thread guarda ${history.length} checkpoints, steps ${history.slice().reverse().join(', ')}.`,
+  title: 'Tres llamadas que responden tres preguntas en dos nodos en paralelo',
+  desc: `Una cuadrícula de cuatro nodos contra cuatro llamadas en un thread con InMemorySaver y Qwen3 4B en el guest servidor x86. ask, approve y other corren en paralelo después de START, y after corre al final. ask y approve le piden al modelo una pregunta antes de llamar interrupt. La llamada 1 inicia la ejecución: ask se detiene en su primer interrupt con id ${askId1}, approve se detiene con id ${approveId}, y other termina. La llamada 2a reanuda con un valor plano y lanza ${err}, porque hay dos interrupts en espera, y no hace ninguna llamada al modelo. La llamada 2b reanuda con un mapa de id a respuesta: approve le vuelve a preguntar al modelo, recibe OK, y termina. ask le vuelve a preguntar al modelo, reproduce su primera respuesta, pide su segunda pregunta, y se detiene con id ${askId2}. other no corre, porque sus escrituras guardadas se reaplican. La llamada 3 reanuda con A2: ask corre una tercera vez con dos llamadas al modelo y termina, y after corre. Las llamadas hicieron ${perCall['run 1']}, ${perCall['run 2a']}, ${perCall['run 2b']} y ${perCall['run 3']} llamadas al modelo, ${total} para cinco prompts. El thread guarda ${history.length} checkpoints, steps ${history.slice().reverse().join(', ')}.`,
 }, f => {
-  f.kicker(20, 22, 'call');
+  f.kicker(20, 22, 'llamada');
   f.text(20, 40, 'valor de resume', { size: 11, serif: true, hue: 'ink-soft' });
   COLS.forEach((c, k) => {
     f.text(c.x + c.w / 2, 22, c.sub, { size: 11, anchor: 'middle', hue: 'ink-mute' });
@@ -102,13 +102,13 @@ module.exports = figure('fig-2-4', {
   f.beat(2);
   const c2 = COLS[1];
   f.rect(c2.x, Y0, c2.w, 3 * RH - 10, { hue: 'rose', dash: 'dashed' });
-  ['Runtime', 'Error', '', '2 esperando', 'ningún nodo', 'corrió'].forEach((line, i) => {
+  ['Runtime', 'Error', '', '2', 'esperando', 'no corre', 'ningún', 'nodo'].forEach((line, i) => {
     if (line) f.text(c2.x + c2.w / 2, Y0 + 40 + i * 16, line, { size: 11, anchor: 'middle', hue: i < 2 ? 'rose' : 'ink-soft', weight: i < 2 ? 700 : undefined });
   });
 
   f.beat(5);
   const my = Y0 + 4 * RH + 8;
-  f.text(20, my + 14, 'model calls', { size: 11.5, hue: 'plum', weight: 700 });
+  f.text(20, my + 14, 'llamadas al modelo', { size: 11.5, hue: 'plum', weight: 700 });
   f.text(20, my + 40, 'checkpoints', { size: 11.5, hue: 'teal', weight: 700 });
   const made = [history.filter(s => s <= 0), [], [], history.filter(s => s > 0)];
   COLS.forEach((c, k) => {
@@ -127,5 +127,5 @@ module.exports = figure('fig-2-4', {
   f.text(248, ky, 'termina', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(340, ky - 11, 22, 14, { hue: 'teal', dash: 'dashed' });
   f.text(368, ky, 'writes reaplicadas, sin run', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ky + 22, `list: la lista de resume al entrar, ${total} model calls para cinco prompts en total`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ky + 22, `list: la lista de resume al entrar, ${total} llamadas al modelo para cinco prompts en total`, { size: 11, serif: true, hue: 'ink-soft' });
 });

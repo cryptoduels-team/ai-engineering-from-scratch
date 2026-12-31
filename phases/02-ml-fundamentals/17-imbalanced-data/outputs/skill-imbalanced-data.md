@@ -1,94 +1,94 @@
 ---
 name: skill-imbalanced-data
-description: Decision checklist for handling imbalanced classification problems
+description: Lista de comprobación para decidir cómo gestionar problemas de clasificación desequilibrada
 version: 1.0.0
 phase: 2
 lesson: 17
 tags: [imbalanced-data, smote, class-weights, threshold-tuning, evaluation]
 ---
 
-# Imbalanced Data Strategy
+# Estrategia para datos desequilibrados
 
-A decision checklist for handling imbalanced classification. Follow this sequence to pick the right approach for your problem.
+Una lista de comprobación para decidir cómo gestionar la clasificación desequilibrada. Sigue esta secuencia para elegir el enfoque adecuado para tu problema.
 
-## Step 1: Measure the imbalance
+## Paso 1: Mide el desequilibrio
 
-- Count samples per class
-- Compute the imbalance ratio (majority / minority)
-- Mild: ratio < 3:1 (e.g., 70/30)
-- Moderate: ratio 3:1 to 20:1 (e.g., 95/5)
-- Severe: ratio > 20:1 (e.g., 99/1)
+- Cuenta las muestras por clase
+- Calcula la proporción de desequilibrio (mayoritaria / minoritaria)
+- Leve: proporción < 3:1 (p. ej. 70/30)
+- Moderado: proporción de 3:1 a 20:1 (p. ej. 95/5)
+- Grave: proporción > 20:1 (p. ej. 99/1)
 
-## Step 2: Pick the right metric
+## Paso 2: Elige la métrica adecuada
 
-Prefer precision/recall/F1 over accuracy for imbalanced datasets. Choose based on your problem:
+Prefiere precisión/recall/F1 sobre la exactitud en conjuntos de datos desequilibrados. Elige según tu problema:
 
-| Situation | Primary Metric | Secondary Metric |
+| Situación | Métrica principal | Métrica secundaria |
 |-----------|---------------|-----------------|
-| Missing positives is very costly (fraud, disease) | Recall | F2 score |
-| False alarms are costly (spam filter, recommendations) | Precision | F0.5 score |
-| Both matter roughly equally | F1 score | MCC |
-| Need a single ranking metric | AUPRC | AUC-ROC |
-| Need to compare across datasets | MCC | AUPRC |
+| Perder positivos es muy costoso (fraude, enfermedad) | Recall | Puntuación F2 |
+| Las falsas alarmas son costosas (filtro de spam, recomendaciones) | Precisión | Puntuación F0.5 |
+| Ambos importan más o menos por igual | Puntuación F1 | MCC |
+| Necesitas una única métrica de ordenación | AUPRC | AUC-ROC |
+| Necesitas comparar entre conjuntos de datos | MCC | AUPRC |
 
-## Step 3: Choose a rebalancing strategy
+## Paso 3: Elige una estrategia de reequilibrio
 
-### By imbalance severity
+### Según la gravedad del desequilibrio
 
-| Imbalance | First Try | Second Try | Avoid |
+| Desequilibrio | Primer intento | Segundo intento | Evitar |
 |-----------|-----------|------------|-------|
-| Mild (< 3:1) | Class weights | Threshold tuning | Oversampling (unnecessary) |
-| Moderate (3:1 to 20:1) | SMOTE + class weights | Threshold tuning on top | Undersampling (too much data loss) |
-| Severe (> 20:1) | SMOTE + class weights + threshold | Ensemble with balanced bagging | Undersampling alone |
+| Leve (< 3:1) | Pesos de clase | Ajuste de umbral | Sobremuestreo (innecesario) |
+| Moderado (3:1 a 20:1) | SMOTE + pesos de clase | Ajuste de umbral encima | Submuestreo (demasiada pérdida de datos) |
+| Grave (> 20:1) | SMOTE + pesos de clase + umbral | Ensamble con balanced bagging | Submuestreo solo |
 
-### By dataset size
+### Según el tamaño del conjunto de datos
 
-| Dataset Size | Preferred Strategy | Reason |
+| Tamaño del conjunto de datos | Estrategia preferida | Motivo |
 |-------------|-------------------|--------|
-| < 1,000 samples | Oversampling or SMOTE | Cannot afford to lose majority data |
-| 1,000 - 10,000 | SMOTE + threshold tuning | Enough minority samples for k-NN |
-| > 10,000 | Class weights or undersampling | Fast, sufficient minority data |
+| < 1.000 muestras | Sobremuestreo o SMOTE | No te puedes permitir perder datos de la mayoría |
+| De 1.000 a 10.000 | SMOTE + ajuste de umbral | Suficientes muestras minoritarias para k-NN |
+| > 10.000 | Pesos de clase o submuestreo | Rápido, datos minoritarios suficientes |
 
-## Step 4: Apply the technique
+## Paso 4: Aplica la técnica
 
-### Class weights (always try first)
-- In sklearn: `class_weight='balanced'`
-- No data modification needed
-- Works with any loss-based model
-- Equivalent to oversampling in expectation
+### Pesos de clase (prueba siempre primero)
+- En sklearn: `class_weight='balanced'`
+- No hace falta modificar los datos
+- Funciona con cualquier modelo basado en pérdida
+- Equivale al sobremuestreo en esperanza
 
 ### SMOTE
-- Apply only to training data (never test/validation)
-- Use k=5 neighbors (default)
-- Combine with class weights for best results
-- Watch for noisy synthetic points near the boundary
+- Aplícalo solo a los datos de entrenamiento (nunca a prueba/validación)
+- Usa k=5 vecinos (por defecto)
+- Combínalo con pesos de clase para mejores resultados
+- Vigila los puntos sintéticos ruidosos cerca de la frontera
 
-### Threshold tuning
-- Train model, get predicted probabilities on validation set
-- Sweep thresholds from 0.05 to 0.95
-- Pick threshold maximizing your chosen metric
-- Always tune on validation data, never test data
+### Ajuste de umbral
+- Entrena el modelo y obtén las probabilidades predichas en el conjunto de validación
+- Barre umbrales de 0.05 a 0.95
+- Elige el umbral que maximice la métrica elegida
+- Ajusta siempre con datos de validación, nunca con los de prueba
 
-## Step 5: Validate properly
+## Paso 5: Valida correctamente
 
-- Use stratified cross-validation (preserves class ratios in each fold)
-- Report metrics on the original (non-resampled) test set
-- Never apply SMOTE before splitting -- only on training folds
-- Compare against the "always predict majority" baseline
+- Usa validación cruzada estratificada (conserva las proporciones de clase en cada fold)
+- Informa de las métricas en el conjunto de prueba original (sin remuestrear)
+- Nunca apliques SMOTE antes de dividir: solo en los folds de entrenamiento
+- Compara con la línea base «predecir siempre la mayoritaria»
 
-## Step 6: Common mistakes to avoid
+## Paso 6: Errores comunes que evitar
 
-- Applying SMOTE to the entire dataset before train/test split (data leakage)
-- Using accuracy as the evaluation metric
-- Not trying class weights first (simplest approach, often sufficient)
-- Oversampling and then cross-validating (synthetic points leak across folds)
-- Ignoring threshold tuning (free performance, no retraining needed)
-- Using random undersampling on small datasets (throws away too much data)
+- Aplicar SMOTE a todo el conjunto de datos antes de dividir en entrenamiento/prueba (fuga de datos)
+- Usar la exactitud como métrica de evaluación
+- No probar primero los pesos de clase (el enfoque más simple, a menudo suficiente)
+- Sobremuestrear y después validar cruzadamente (los puntos sintéticos se filtran entre folds)
+- Ignorar el ajuste de umbral (rendimiento gratis, sin reentrenar)
+- Usar submuestreo aleatorio en conjuntos de datos pequeños (descarta demasiados datos)
 
-## Quick Decision Tree
+## Árbol de decisión rápido
 
-1. Is the imbalance ratio < 3:1? -> Try class weights only
-2. Is the dataset > 10,000 samples? -> Class weights + threshold tuning
-3. Is the dataset < 1,000 samples? -> SMOTE + class weights
-4. Otherwise -> SMOTE + class weights + threshold tuning
-5. Still not good enough? -> Balanced bagging ensemble
+1. ¿La proporción de desequilibrio es < 3:1? -> Prueba solo pesos de clase
+2. ¿El conjunto de datos tiene > 10.000 muestras? -> Pesos de clase + ajuste de umbral
+3. ¿El conjunto de datos tiene < 1.000 muestras? -> SMOTE + pesos de clase
+4. En otro caso -> SMOTE + pesos de clase + ajuste de umbral
+5. ¿Sigue sin ser suficiente? -> Ensamble de balanced bagging

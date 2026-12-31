@@ -32,7 +32,7 @@ Un stack de thread es de unos 1 MB, así que 10,000 threads necesitan unos 10 GB
 | Llamadas concurrentes | 10,000 |
 | Memoria para stacks | unos 10 GB |
 
-Ese es el costo de mantener las llamadas abiertas, no de hacer nada con ellas. Una llamada al modelo está ligada por I/O. El thread envía una request y luego espera tokens, y está ocioso cerca del 99 por ciento de su vida.
+Ese es el costo de mantener las llamadas abiertas, no de hacer nada con ellas. Una llamada al modelo está ligada por I/O. El thread envía una solicitud y luego espera tokens, y está ocioso cerca del 99 por ciento de su vida.
 
 ### Qué cambian las fibers
 
@@ -40,16 +40,16 @@ Las fibers cooperativas ceden en I/O en vez de sostener un stack mientras espera
 
 ### La excepción
 
-El post-procesamiento ligado a CPU quiere threads o procesos: embedding, trucos del tokenizer, cualquier cosa que compute en vez de esperar. Separa la capa de I/O de la capa de CPU y dale a cada una su propio modelo de concurrencia.
+El post-procesamiento ligado a CPU quiere threads o procesos: embedding, trucos del tokenizador, cualquier cosa que compute en vez de esperar. Separa la capa de I/O de la capa de CPU y dale a cada una su propio modelo de concurrencia.
 
-### Cómo esto encaja con el resto del runtime
+### Cómo se integra en el entorno de ejecución
 
 La capa asíncrona maneja las llamadas en vuelo. La durabilidad es una preocupación separada: un checkpoint por paso bajo un run id de modo que un crash del proceso pierda las llamadas en vuelo y nada más, y cualquier worker reanude desde el último checkpoint. La carga pico diez veces el promedio es una razón para ambas: fibers para sostener las llamadas barato, y colas con leases para esparcirlas entre workers.
 
 ## Seguimientos
 
-- **Nivel 2:** ¿Por qué importa más el conteo de threads que el conteo de requests? Esperado: cada thread sostiene un stack esté o no haciendo trabajo, así que la memoria escala con la concurrencia, no con el throughput.
-- **Nivel 2:** ¿Qué se rompe si corres el paso de embedding en el loop asíncrono? Esperado: una tarea ligada a CPU bloquea el loop, así que cada llamada en espera se estanca detrás de ella, y por eso el trabajo de CPU va a threads o procesos.
+- **Nivel 2:** ¿Por qué importa más el conteo de threads que el conteo de solicitudes? Esperado: cada thread sostiene un stack esté o no haciendo trabajo, así que la memoria escala con la concurrencia, no con el rendimiento.
+- **Nivel 2:** ¿Qué se rompe si corres el paso de embedding en el bucle asíncrono? Esperado: una tarea ligada a CPU bloquea el bucle, así que cada llamada en espera se estanca detrás de ella, y por eso el trabajo de CPU va a threads o procesos.
 - **Nivel 3:** La memoria cabe tras el cambio. ¿Cuál es el siguiente límite? Esperado: los rate limits del servicio de modelo y la profundidad de la cola, así que el runtime necesita back-pressure y un lease por corrida en vez de más concurrencia.
 - **Nivel 3:** ¿Cómo demuestras el cambio antes de enviarlo? Esperado: corre la comparación de la lección sobre tu propia forma de llamada, mide wall-clock y memoria pico de ambas versiones a la misma concurrencia, y deja los números junto a la decisión.
 
@@ -57,7 +57,7 @@ La capa asíncrona maneja las llamadas en vuelo. La durabilidad es una preocupac
 
 - "Agrega memoria hasta que los threads caben." La memoria para stacks ociosos es desperdicio, y el próximo pico necesita más, mientras que las fibers eliminan el costo.
 - "Haz los threads más pequeños con un stack size reducido." Un stack más pequeño sigue siendo un stack por llamada ociosa, y el tiempo ocioso se queda en 99 por ciento.
-- "Usa fibers para todo, incluidos los embeddings." Un paso ligado a CPU en el loop cooperativo bloquea cada llamada en espera, así que la capa de CPU conserva threads o procesos.
+- "Usa fibers para todo, incluidos los embeddings." Un paso ligado a CPU en el bucle cooperativo bloquea cada llamada en espera, así que la capa de CPU conserva threads o procesos.
 
 ## Enseñado en
 

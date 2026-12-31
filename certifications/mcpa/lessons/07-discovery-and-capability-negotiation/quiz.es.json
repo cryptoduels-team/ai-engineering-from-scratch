@@ -6,13 +6,13 @@
       "stage": "pre",
       "question": "Un cliente quiere la identidad de un servidor, las versiones de protocolo soportadas y sus capacidades en un solo round trip antes de enviar nada más. ¿Qué petición le da las tres a la vez?",
       "options": [
-        "resources/list, que devuelve los resources legibles del servidor y sus URIs",
+        "resources/list, que devuelve los recursos legibles del servidor y sus URIs",
         "server/discover, que devuelve las versiones soportadas, las capacidades y la identidad, todo junto",
         "prompts/list, que devuelve las plantillas reutilizables que un usuario puede seleccionar",
-        "el handshake initialize, que una conexión completa antes de cualquier petición"
+        "el intercambio inicial initialize, que una conexión completa antes de cualquier petición"
       ],
       "correct": 1,
-      "explanation": "server/discover es la única petición construida para esto: su DiscoverResult lleva supportedVersions, capabilities y la identidad autoinformada del servidor todo junto, y la revisión 2026-07-28 eliminó el handshake initialize por completo."
+      "explanation": "server/discover es la única petición construida para esto: su DiscoverResult lleva supportedVersions, capabilities y la identidad declarada por el propio servidor del servidor todo junto, y la revisión 2026-07-28 eliminó el intercambio inicial initialize por completo."
     },
     {
       "stage": "check",
@@ -31,7 +31,7 @@
       "question": "Una petición tools/call omite la capacidad elicitation de clientCapabilities, pero la herramienta que se llama la necesita para hacer una pregunta de seguimiento a media llamada. ¿Qué hace un servidor conforme?",
       "options": [
         "Procede de todos modos y salta en silencio la pregunta de seguimiento para mantenerse rápido",
-        "Devuelve un error tools/call -32602 porque los argumentos no pasan el input schema",
+        "Devuelve un error tools/call -32602 porque los argumentos no pasan el esquema de entrada",
         "Pone la llamada en cola y espera a que el cliente se reconecte con elicitation activado",
         "Devuelve MissingRequiredClientCapabilityError, código -32021, nombrando exactamente qué capacidad faltaba a la petición"
       ],
@@ -44,7 +44,7 @@
       "options": [
         "Reintentar la misma petición con una versión tomada de los datos del error",
         "Tratar al servidor como inaccesible y dejar de enviarle más peticiones",
-        "Retroceder al handshake initialize de la revisión anterior",
+        "Retroceder al intercambio inicial initialize de la revisión anterior",
         "Reenviar la petición idéntica sin cambios, ya que el servidor reintenta automáticamente"
       ],
       "correct": 0,
@@ -72,7 +72,7 @@
         "Autenticar al servidor antes de que el cliente envíe su primera petición real"
       ],
       "correct": 2,
-      "explanation": "serverInfo es autoinformado y no verificado por el protocolo, por lo que la especificación dice usarlo solo para mostrar, registrar y depurar, nunca para decisiones de seguridad o autorización."
+      "explanation": "serverInfo es declarado por el propio servidor y no verificado por el protocolo, por lo que la especificación dice usarlo solo para mostrar, registrar y depurar, nunca para decisiones de seguridad o autorización."
     }
   ]
 }

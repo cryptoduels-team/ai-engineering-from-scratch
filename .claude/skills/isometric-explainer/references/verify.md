@@ -1,32 +1,32 @@
-# Verification loop
+# Bucle de verificación
 
-Do not trust the code. Look at the pixels. Run this loop after each build, and fix every finding before the next run.
+No te fíes del código. Mira los píxeles. Ejecuta este bucle después de cada construcción y corrige cada hallazgo antes de la siguiente ejecución.
 
-## What to check
+## Qué comprobar
 
-1. **Model tests.** `node --test` passes, including the config sweep.
-2. **Build is the source.** Rebuild and compare. The published page has no diff.
-3. **Screens.** Desktop at 1440 by 900 and phone at 390 by 844, each in light and dark, at device scale 2. Stop the run at a mid event with `seek(n)` so movers are away from home.
-4. **No sideways scroll.** `document.documentElement.scrollWidth - innerWidth` is 0 at every size.
-5. **Close-ups at 4x.** Crop each station at device scale 4. Look for gaps between parts, text off its plate and lines that stop short.
-6. **Line ends.** Every open line end without `data-free` sits on a painted part.
-7. **Scenario sweep.** Load every config, seek to every event and finish the run. Collect `console.error` and `pageerror` messages. The count must be 0.
-8. **Contact sheet.** Put one frame per event of a run in a grid and read it as a strip. A reader must be able to follow the steps without captions.
-9. **Exploded pose.** Explode, wait 1.5 s and check that no part leaves the stage.
-10. **Labels.** In every sweep frame, no pill covers another pill or a moving part. Check `?labels=0` once.
-11. **Wrapping.** Readouts and labels wrap only at spaces, commas or parentheses. A flag such as `-O0` never splits at its hyphen.
+1. **Tests del modelo.** `node --test` pasa, incluido el barrido de configuración.
+2. **La construcción es la fuente.** Reconstruye y compara. La página publicada no tiene diff.
+3. **Pantallas.** Escritorio a 1440 por 900 y teléfono a 390 por 844, cada uno en claro y oscuro, con escala de dispositivo 2. Detén la ejecución en un evento intermedio con `seek(n)` para que los elementos móviles estén lejos de su origen.
+4. **Sin scroll lateral.** `document.documentElement.scrollWidth - innerWidth` es 0 en todos los tamaños.
+5. **Acercamientos 4x.** Recorta cada estación con escala de dispositivo 4. Busca huecos entre partes, texto fuera de su placa y líneas que se quedan cortas.
+6. **Finales de línea.** Cada final de línea abierto sin `data-free` se apoya en una parte pintada.
+7. **Barrido de escenarios.** Carga cada configuración, avanza hasta cada evento y termina la ejecución. Recoge los mensajes `console.error` y `pageerror`. El recuento debe ser 0.
+8. **Hoja de contactos.** Pon un fotograma por evento de una ejecución en una rejilla y léela como una tira. El lector debe poder seguir los pasos sin pies de figura.
+9. **Pose explotada.** Explota, espera 1.5 s y comprueba que ninguna parte salga del escenario.
+10. **Etiquetas.** En cada fotograma del barrido, ninguna píldora tapa otra píldora ni una parte móvil. Comprueba `?labels=0` una vez.
+11. **Ajuste de línea.** Las lecturas y las etiquetas se parten solo en espacios, comas o paréntesis. Una opción como `-O0` nunca se parte por su guion.
 
-## Findings from real runs
+## Hallazgos de ejecuciones reales
 
-This loop found the defects below. A code review did not find them.
+Este bucle encontró los defectos de abajo. Una revisión de código no los encontró.
 
-- A card resting on a station top had a smaller depth key than the station and never showed. Fix: a positive depth bias.
-- Nameplates on station faces were hidden each time the carriage parked in front of them. Fix: move plates where no mover passes.
-- Exploded parts left the top of the stage. Fix: add the exploded high points to `fitProjection`.
+- Una tarjeta apoyada sobre la tapa de una estación tenía una clave de profundidad menor que la estación y nunca se mostraba. Arreglo: un sesgo de profundidad positivo.
+- Las placas de nombre en las caras de las estaciones quedaban ocultas cada vez que el carro se aparcaba delante. Arreglo: mueve las placas donde no pase ningún elemento móvil.
+- Las partes explotadas salían por la parte superior del escenario. Arreglo: añade los puntos altos explotados a `fitProjection`.
 
 ## Script
 
-This script uses Playwright. Install it in a scratch folder, then run `node verify.mjs out.html shots`.
+Este script usa Playwright. Instálalo en una carpeta de trabajo temporal y después ejecuta `node verify.mjs out.html shots`.
 
 ```js
 import { chromium } from "playwright";
@@ -97,12 +97,12 @@ await browser.close();
 console.log(errors.length ? errors.join("\n") : "0 errors");
 ```
 
-The line-end check finds ends that float over empty paper. It does not find a rod that ends in the air in front of a solid. Check those in the 4x close-ups.
+La comprobación de finales de línea encuentra finales que flotan sobre papel vacío. No encuentra una barra que acaba en el aire delante de un sólido. Compruébalas en los acercamientos 4x.
 
-## Contact sheet
+## Hoja de contactos
 
-Write a small HTML file with a 4-column CSS grid of the sweep frames. Screenshot it with `fullPage: true`. One image then shows the whole run.
+Escribe un archivo HTML pequeño con una rejilla CSS de 4 columnas de los fotogramas del barrido. Hazle una captura con `fullPage: true`. Una sola imagen muestra así la ejecución completa.
 
-## Close-ups
+## Acercamientos
 
-Crop with `page.screenshot({ clip })` at device scale 4. Take the clip from the SVG bounding box, for example 30% of its width around one station. Look at each station once per build.
+Recorta con `page.screenshot({ clip })` a escala de dispositivo 4. Toma el recorte de la caja delimitadora del SVG, por ejemplo el 30 % de su ancho alrededor de una estación. Mira cada estación una vez por construcción.

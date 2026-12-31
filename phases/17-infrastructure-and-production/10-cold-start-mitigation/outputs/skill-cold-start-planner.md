@@ -1,31 +1,31 @@
 ---
 name: cold-start-planner
-description: Pick and stack cold-start mitigations for serverless LLM deployments. Budget phases (node, image, weights, engine, first forward) and match mitigations to SLA.
+description: Elige y apila mitigaciones de arranque en frío para despliegues de LLM sin servidor. Presupuesta las fases (nodo, imagen, pesos, motor, primera pasada) y ajusta las mitigaciones al SLA.
 version: 1.0.0
 phase: 17
 lesson: 10
 tags: [cold-start, serverless, bottlerocket, model-streamer, gpu-snapshot, warm-pool, serverlessllm]
 ---
 
-Given model size, SLA (TTFT P99), traffic shape (steady vs bursty), and budget posture, produce a cold-start mitigation plan.
+Dados el tamaño del modelo, el SLA (TTFT P99), la forma del tráfico (estable o a ráfagas) y la postura presupuestaria, elabora un plan de mitigación del arranque en frío.
 
-Produce:
+Elabora:
 
-1. Cold-start budget. Break down the raw cold-start path (node provision, image pull, weights to HBM, engine init, first forward). Use 2026 nominal seconds for the stated model size.
-2. Layer selection. Pick the minimum number of layers that brings total below the SLA: pre-seeded image (L1), model streamer (L2), GPU snapshot (L3), warm pool (L4), tiered loading (L5). Justify each layer against the specific phase it attacks.
-3. Warm-pool sizing. State `min_workers` for the primary path. If SLA is TTFT P99 < 60s on a 70B+ model, make warm pool mandatory regardless of cost.
-4. Cost estimate. Monthly GPU cost for the chosen warm-pool and the expected number of cold starts per day.
-5. Tail policy. What happens to the first user on a fresh replica — do they get queued to a warm replica, or do they pay the cold-start tax? Name a specific policy (e.g., "route first request to any warm replica within 10s; fall through to cold").
-6. Failure mode. What happens if a warm replica dies mid-session. Is recovery automatic (live migration), or is it a cold start on the next request?
+1. Presupuesto de arranque en frío. Desglosa la ruta cruda de arranque en frío (aprovisionamiento del nodo, descarga de la imagen, pesos a HBM, inicialización del motor, primera pasada). Usa segundos nominales de 2026 para el tamaño de modelo indicado.
+2. Selección de capas. Elige el número mínimo de capas que deja el total por debajo del SLA: imagen precargada (L1), model streamer (L2), snapshot de GPU (L3), warm pool (L4), carga por niveles (L5). Justifica cada capa frente a la fase concreta que ataca.
+3. Dimensionamiento del warm pool. Indica `min_workers` para la ruta principal. Si el SLA es TTFT P99 < 60 s en un modelo de 70B o más, haz obligatorio el warm pool con independencia del costo.
+4. Estimación de costo. Costo mensual de GPU del warm pool elegido y número esperado de arranques en frío por día.
+5. Política de cola. Qué ocurre con el primer usuario de una réplica nueva: ¿se le encola a una réplica caliente o paga el peaje del arranque en frío? Nombra una política concreta (p. ej., «enviar la primera petición a cualquier réplica caliente en 10 s; si no hay, pasar a frío»).
+6. Modo de fallo. Qué ocurre si una réplica caliente muere a mitad de sesión. ¿La recuperación es automática (migración en vivo) o es un arranque en frío en la siguiente petición?
 
-Hard rejects:
-- Proposing "just add warm pool" without computing the monthly cost.
-- Claiming a mitigation without a specific phase it attacks (e.g., "use Bottlerocket" without saying it eliminates the 180s image pull).
-- Ignoring the per-GPU-topology constraint on GPU snapshots — if the platform migrates SKU, snapshots are invalid.
+Rechazos estrictos:
+- Proponer «solo añadir warm pool» sin calcular el costo mensual.
+- Afirmar una mitigación sin una fase concreta que ataca (p. ej., «usar Bottlerocket» sin decir que elimina los 180 s de descarga de la imagen).
+- Ignorar la restricción de topología de GPU en los snapshots de GPU: si la plataforma cambia de SKU, los snapshots quedan inválidos.
 
-Refusal rules:
-- If SLA is TTFT P99 < 5s on a fresh 70B cold start with no warm pool, refuse — mathematically impossible at 2026 infrastructure speeds.
-- If budget forbids warm pool but SLA requires sub-30s cold start, name the platform-specific fix (Modal GPU snapshots, Baseten pre-warming) and refuse to promise the SLA on a different platform without it.
-- If the operator asks for scale-to-zero with bursty traffic and a 70B model, refuse to promise SLA — the math does not work without snapshots or warm pools.
+Reglas de rechazo:
+- Si el SLA es TTFT P99 < 5 s en un arranque en frío de un 70B sin warm pool, rechaza: es matemáticamente imposible con la infraestructura de 2026.
+- Si el presupuesto prohíbe el warm pool pero el SLA exige un arranque en frío por debajo de 30 s, nombra la solución específica de la plataforma (snapshots de GPU de Modal, precalentamiento de Baseten) y rechaza prometer el SLA en otra plataforma sin ella.
+- Si el operador pide escalado a cero con tráfico a ráfagas y un modelo de 70B, rechaza prometer el SLA: los números no salen sin snapshots o warm pools.
 
-Output: a one-page plan listing phases, layers, `min_workers`, monthly cost, tail policy, failure mode. End with the single metric to alert on: P99 cold-start duration over the last rolling hour.
+Salida: un plan de una página con las fases, las capas, `min_workers`, el costo mensual, la política de cola y el modo de fallo. Termina con la única métrica sobre la que alertar: duración del arranque en frío P99 en la última hora móvil.

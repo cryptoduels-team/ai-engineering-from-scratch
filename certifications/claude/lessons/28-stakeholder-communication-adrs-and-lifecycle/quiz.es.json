@@ -1,6 +1,6 @@
 {
   "lesson": "28-stakeholder-communication-adrs-and-lifecycle",
-  "title": "Comunicación con partes interesadas, ADRs y propiedad del ciclo de vida",
+  "title": "Comunicación con las partes interesadas, registros de decisiones (ADR) y responsabilidades",
   "questions": [
     {
       "stage": "pre",
@@ -60,7 +60,7 @@
         "Excluir el tiempo de revisor de la scorecard porque la corrección humana queda fuera del rendimiento de IA medido"
       ],
       "correct": 2,
-      "explanation": "El workflow puede haber desplazado trabajo en lugar de reducirlo. La adopción debe conectarse a los resultados de negocio y de calidad previstos sin carga operativa oculta."
+      "explanation": "El flujo de trabajo puede haber desplazado trabajo en lugar de reducirlo. La adopción debe conectarse a los resultados de negocio y de calidad previstos sin carga operativa oculta."
     },
     {
       "stage": "post",

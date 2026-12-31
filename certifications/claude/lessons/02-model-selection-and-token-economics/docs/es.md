@@ -1,10 +1,10 @@
-# Gasta capacidad donde el fallo es costoso
+# Reserva los modelos más capaces para las tareas donde un error cuesta más
 
 > La selección de modelos no es un ejercicio de ranking. Es un problema de asignación entre calidad, latencia, contexto y coste.
 
 **Tipo:** Learn
 **Idiomas:** Python
-**Prerrequisitos:** [Elige la superficie más pequeña capaz de sostener el trabajo](../../01-claude-product-and-model-landscape/), [Caching, Rate Limiting and Cost Optimization](../../../../../phases/11-llm-engineering/11-caching-cost/)
+**Prerrequisitos:** [Elige el producto más sencillo que permita realizar la tarea](../../01-claude-product-and-model-landscape/), [Caché, límites de tasa y optimización de costes](../../../../../phases/11-llm-engineering/11-caching-cost/)
 **Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
@@ -14,7 +14,7 @@
 - Explicar el no-determinismo del muestreo y por qué una afirmación de release necesita evaluación repetida.
 - Elegir configuraciones de velocidad, esfuerzo y pensamiento solo tras verificación actual del modelo y la plataforma.
 - Distinguir el fallo de modelo del fallo de prompt, contexto, fuente o flujo.
-- Usar routing, caché, batching y límites de salida como palancas de optimización separadas.
+- Usar enrutamiento, caché, procesamiento por lotes y límites de salida como palancas de optimización separadas.
 
 ## El problema
 
@@ -24,7 +24,7 @@ El gerente responde moviendo todo al modelo más rápido. El coste baja. Los res
 
 Ambos diseños usan nombres de modelo como política. Ninguno describe el trabajo.
 
-Una decisión de producción empieza con el coste del fallo. Un error tipográfico en un brainstorm interno es barato. Una excepción faltante en una decisión de reembolso es más cara. El modelo, el prompt, el contexto, la calidad de la fuente y el proceso de revisión deberían reflejar esa diferencia.
+Una decisión de producción empieza con el coste del fallo. Un error tipográfico en una lluvia de ideas interna es barato. Una excepción faltante en una decisión de reembolso es más cara. El modelo, el prompt, el contexto, la calidad de la fuente y el proceso de revisión deberían reflejar esa diferencia.
 
 ## El concepto
 
@@ -35,8 +35,8 @@ Los modelos procesan tokens, no páginas ni palabras. Los tokens de entrada incl
 Para planificar, separa cuatro buckets:
 
 ```text
-total input = stable instructions + task input + retrieved knowledge + prior turns
-total output = requested answer + structured metadata
+entrada total = instrucciones estables + datos de la tarea + conocimiento recuperado + turnos anteriores
+salida total = respuesta solicitada + metadatos estructurados
 ```
 
 No escondas toda la entrada en un solo número. Las instrucciones estables pueden beneficiarse de la caché. El conocimiento recuperado puede podarse. Los turnos previos pueden resumirse o descartarse. La entrada de tarea usualmente no se puede eliminar.
@@ -46,22 +46,22 @@ No escondas toda la entrada en un solo número. Las instrucciones estables puede
 Los precios cambian. La ecuación duradera no:
 
 ```text
-request cost = input_tokens / 1,000,000 x input_rate
-             + output_tokens / 1,000,000 x output_rate
-             + tool or feature charges
+costo por solicitud = input_tokens / 1,000,000 x input_rate
+                    + output_tokens / 1,000,000 x output_rate
+                    + cargos por herramientas o funciones
 ```
 
 Para un flujo:
 
 ```text
-workflow cost = request cost x requests per case x cases per month
-              + review cost
-              + failure and rework cost
+costo del flujo = costo por solicitud x solicitudes por caso x casos por mes
+                + costo de la revisión
+                + costo de los fallos y del trabajo que hay que repetir
 ```
 
 La revisión y el retrabajo importan. Un modelo más barato que genera el doble de corrección humana puede ser la opción costosa.
 
-Considera una tarifa ilustrativa, no vigente. El modelo A cuesta 1 unidad por entrada y 5 por salida. El modelo B cuesta 3 y 15. Un caso usa 20,000 tokens de entrada y 2,000 de salida. El modelo B cuesta tres veces más por llamada. Si el modelo A aprueba el 98 por ciento de los casos de triage y los casos difíciles se pueden detectar, enruta el trabajo ordinario a A y escala el resto incierto. Si los casos difíciles no se pueden detectar de forma segura, el diseño de routing está incompleto.
+Considera una tarifa ilustrativa, no vigente. El modelo A cuesta 1 unidad por entrada y 5 por salida. El modelo B cuesta 3 y 15. Un caso usa 20,000 tokens de entrada y 2,000 de salida. El modelo B cuesta tres veces más por llamada. Si el modelo A aprueba el 98 por ciento de los casos de triage y los casos difíciles se pueden detectar, enruta el trabajo ordinario a A y escala el resto incierto. Si los casos difíciles no se pueden detectar de forma segura, el diseño de enrutamiento está incompleto.
 
 ### La calidad necesita un umbral, no una sensación
 
@@ -79,9 +79,9 @@ El mejor modelo es la opción más barata que supera todos los umbrales requerid
 
 ### El muestreo produce una distribución, no una reproducción
 
-En cada token generado, un modelo de lenguaje tiene una distribución sobre continuationes posibles. El muestreo selecciona de esa distribución. Un ajuste de temperatura, en modelos que lo aceptan, cambia cuán concentrada está la distribución. No convierte la inferencia del modelo en una función determinista.
+En cada token generado, un modelo de lenguaje tiene una distribución sobre continuaciones posibles. El muestreo selecciona de esa distribución. Un ajuste de temperatura, en modelos que lo aceptan, cambia cuán concentrada está la distribución. No convierte la inferencia del modelo en una función determinista.
 
-La documentación oficial de la API de Anthropic afirma que incluso la temperatura cero no es totalmente determinista. Peticiones idénticas pueden producir resultados distintos a través de la API first-party y las nubes partner. Un ID de modelo fijado estabiliza los pesos del modelo, pero la documentación de versionado de modelos de Anthropic también dice que la infraestructura de serving, como routing, clasificadores de seguridad y lógica de muestreo, puede cambiar.
+La documentación oficial de la API de Anthropic afirma que incluso la temperatura cero no es totalmente determinista. Peticiones idénticas pueden producir resultados distintos a través de la API first-party y las nubes partner. Un ID de modelo fijado estabiliza los pesos del modelo, pero la documentación de versionado de modelos de Anthropic también dice que la infraestructura de serving, como el enrutamiento, los clasificadores de seguridad y la lógica de muestreo, puede cambiar.
 
 Esto cambia lo que cuenta como evidencia:
 
@@ -113,7 +113,7 @@ Mejorar el modelo ayuda principalmente con la capa cinco. Puede ocultar las dem�
 Los usuarios experimentan más que el tiempo total de reloj:
 
 - Tiempo antes de la primera salida visible.
-- Tiempo entre chunks transmitidos.
+- Tiempo entre fragmentos transmitidos.
 - Tiempo total de generación.
 - Tiempo de herramientas y recuperación.
 - Tiempo de aprobación humana.
@@ -122,34 +122,34 @@ Un modelo más capaz puede reducir el número de reintentos mientras tarda más 
 
 ### Enruta por restricciones observables
 
-Una política de routing simple podría clasificar el trabajo en tres carriles:
+Una política de enrutamiento simple podría clasificar el trabajo en tres carriles:
 
 | Carril | Ejemplo | Política |
 |---|---|---|
-| Routine | Formatear una actualización suministrada | Modelo rápido, plantilla estricta |
-| Ambiguous | Comparar notas en conflicto | Modelo balanceado, requisitos de fuente |
-| Consequential | Recomendar una excepción | Modelo capaz más revisión obligatoria |
+| Rutinario | Formatear una actualización suministrada | Modelo rápido, plantilla estricta |
+| Ambiguo | Comparar notas en conflicto | Modelo balanceado, requisitos de fuente |
+| Con consecuencias | Recomendar una excepción | Modelo capaz más revisión obligatoria |
 
-El clasificador mismo puede fallar. Usa señales deterministas donde sea posible: longitud del documento, tipo de tarea, etiqueta de sensibilidad, acción solicitada o selección explícita del usuario. Registra las decisiones de route y audita los desvíos.
+El clasificador mismo puede fallar. Usa señales deterministas donde sea posible: longitud del documento, tipo de tarea, etiqueta de sensibilidad, acción solicitada o selección explícita del usuario. Registra las decisiones de enrutamiento y audita los desvíos.
 
 ```mermaid
 flowchart LR
-    A["Classify task and consequence"] --> B["Try smallest qualified model"]
-    B --> C{"Meets measured gate?"}
-    C -->|"Yes"| D["Return for normal review"]
-    C -->|"No"| E["Diagnose failure layer"]
-    E --> F{"Capability failure?"}
-    F -->|"Yes"| G["Escalate model or thinking mode"]
-    F -->|"No"| H["Repair source, prompt, context, or workflow"]
+    A["Clasifica la tarea y sus consecuencias"] --> B["Prueba el modelo más pequeño que cumpla los requisitos"]
+    B --> C{"¿Supera el umbral medido?"}
+    C -->|"Sí"| D["Enviar a la revisión habitual"]
+    C -->|"No"| E["Localiza la capa que falló"]
+    E --> F{"¿Falta capacidad?"}
+    F -->|"Sí"| G["Usa un modelo o modo de razonamiento más potente"]
+    F -->|"No"| H["Corrige la fuente, el prompt, el contexto o el flujo de trabajo"]
 ```
 
-### Caché, batching y límites resuelven problemas distintos
+### Caché, procesamiento por lotes y límites resuelven problemas distintos
 
-**Cache de prompts** reduce el coste y la latencia de procesar repetidamente prefijos de prompt estables cuando el modelo y la plataforma actuales lo soportan. No hace que las instrucciones obsoletas sean correctas.
+**Caché de prompts** reduce el coste y la latencia de procesar repetidamente prefijos de prompt estables cuando el modelo y la plataforma actuales lo soportan. No hace que las instrucciones obsoletas sean correctas.
 
 **Caché semántica** reutiliza un resultado previo para una petición lo bastante similar. Necesita una política de frescura y es arriesgada para trabajo personalizado, de cambio rápido o con consecuencias.
 
-**Batch processing** intercambia tiempo de respuesta por coste y throughput. Encaja para trabajo offline como clasificación nocturna o extracción masiva, no para trabajo interactivo con un usuario esperando.
+**Batch processing** intercambia tiempo de respuesta por coste y rendimiento. Encaja para trabajo offline como clasificación nocturna o extracción masiva, no para trabajo interactivo con un usuario esperando.
 
 **Límites de salida** previenen respuestas innecesariamente largas. También truncan trabajo si se fijan por debajo del requisito de la tarea. Pide la salida útil más pequeña y valida la completitud.
 
@@ -168,11 +168,11 @@ La elección de modelo es solo una palanca de configuración:
 | Contrato de prompt y salida | Instrucciones, fronteras de evidencia, formato y longitud solicitada | Seguimiento de instrucciones, validez del schema, tiempo de corrección |
 | Muestreo | Controles de aleatoriedad en generaciones de modelos que aún los aceptan | Variación de resultado, fallos severos, diversidad de estilo |
 
-Según se verificó el 9 de agosto de 2026, el overview oficial de modelos lista `claude-sonnet-5` y `claude-opus-5` como los IDs exactos de la API de Claude. Sonnet 5 tiene pensamiento adaptativo activado por defecto, acepta pensamiento desactivado y soporta los valores de esfuerzo low y high usados en el artefacto. Opus 5 acepta pensamiento adaptativo y el valor de esfuerzo medium usado en el artefacto.
+Según se verificó el 9 de agosto de 2026, el resumen oficial de modelos lista `claude-sonnet-5` y `claude-opus-5` como los IDs exactos de la API de Claude. Sonnet 5 tiene pensamiento adaptativo activado por defecto, acepta pensamiento desactivado y soporta los valores de esfuerzo low y high usados en el artefacto. Opus 5 acepta pensamiento adaptativo y el valor de esfuerzo medium usado en el artefacto.
 
 El modo rápido es más estrecho. La documentación oficial actual lista Opus 5 y Opus 4.8, no Sonnet 5, y limita la funcionalidad a la API de Claude, incluidos Managed Agents en vez de plataformas partner. Es una preview de investigación que requiere acceso, `speed: "fast"` y el header `anthropic-beta: fast-mode-2026-02-01`. Usa el mismo modelo con inferencia más rápida y precio premium; no promete mayor inteligencia. Disponibilidad, soporte y precios pueden cambiar de forma independiente.
 
-No construyas una matriz de compatibilidad permanente en el código de routing ni en las notas de estudio. Antes de cada experimento:
+No construyas una matriz de compatibilidad permanente en el código de enrutamiento ni en las notas de estudio. Antes de cada experimento:
 
 1. Registra el ID exacto del modelo y la plataforma.
 2. Abre las páginas oficiales actuales de soporte de modelos, pensamiento, esfuerzo, velocidad y precios.
@@ -180,7 +180,7 @@ No construyas una matriz de compatibilidad permanente en el código de routing n
 4. No pruebes una combinación no soportada ni supongas que caerá silenciosamente a una alternativa.
 5. Ejecuta las configuraciones soportadas repetidamente contra el mismo set de tareas y puerta.
 
-Cambia una palanca a la vez cuando la plataforma lo permita. Si el soporte te obliga a cambiar modelo y velocidad a la vez, llama a eso una alternativa de routing, no prueba de que la velocidad sola causó el resultado.
+Cambia una palanca a la vez cuando la plataforma lo permita. Si el soporte te obliga a cambiar modelo y velocidad a la vez, llama a eso una alternativa de enrutamiento, no una prueba de que la velocidad sola causó el resultado.
 
 ### Una puntuación de examen escalada no es un porcentaje
 
@@ -190,12 +190,12 @@ Por tanto, 720 nunca es evidencia de que 72 por ciento de aciertos sea la línea
 
 ## Constrúyelo
 
-Crea un benchmark de selección de modelos de diez casos para un flujo de operaciones semanal.
+Crea una prueba comparativa de selección de modelos de diez casos para un flujo de operaciones semanal.
 
 - Cuatro casos de formateo y clasificación rutinarios.
 - Tres casos de síntesis ambiguos.
 - Dos casos con material de fuente en conflicto.
-- Un caso consequential que debe escalar a un humano.
+- Un caso con consecuencias que debe escalar a un humano.
 
 Define una rúbrica antes de ejecutar cualquier modelo:
 
@@ -217,10 +217,10 @@ Tu reporte debe responder:
 - ¿Qué casos pueden usar el modelo más pequeño con seguridad?
 - ¿Qué señal observable enruta un caso hacia arriba?
 - ¿Qué fallos no fueron fallos de modelo?
-- ¿Cuánto ahorro de coste produce el routing bajo un volumen ilustrativo?
+- ¿Cuánto ahorro de coste produce el enrutamiento bajo un volumen ilustrativo?
 - ¿Qué pasa cuando el router está incierto?
 
-Luego crea un artefacto de ensayos de modo para un caso ambiguo o consequential:
+Luego crea un artefacto de ensayos de modo para un caso ambiguo o con consecuencias:
 
 1. Define calidad mínima, latencia p95 máxima, coste medio máximo y un número mínimo de ejecuciones repetidas antes de ver resultados.
 2. Propón al menos tres configuraciones que varíen velocidad, esfuerzo o pensamiento.
@@ -242,19 +242,19 @@ Usa la figura de riesgo para cambiar consecuencia, incertidumbre, reversibilidad
 
 ## Laboratorio de práctica
 
-Ejecuta el benchmark de routing de diez casos. Cambia un caso consequential para que omita revisión, duplica un ID de caso o declara mal el coste ruteado y mira cómo falla la validación determinista. Luego elimina una ejecución repetida de modo, cambia un valor p95 conciliado, intenta el modo no soportada documentada, o selecciona una configuración que falle el coste. Repara la evidencia en vez de debilitar la puerta.
+Ejecuta la prueba comparativa de enrutamiento de diez casos. Cambia un caso con consecuencias para que omita revisión, duplica un ID de caso o declara mal el coste ruteado y mira cómo falla la validación determinista. Luego elimina una ejecución repetida de modo, cambia un valor p95 conciliado, intenta el modo no soportada documentada, o selecciona una configuración que falle el coste. Repara la evidencia en vez de debilitar la puerta.
 
 ## Artefacto entregado
 
-`outputs/model-routing-benchmark.json` conserva el contrato de routing de diez casos a través de trabajo routine, ambiguo, de fuente en conflicto y consequential. Incluye puertas medidas, carriles elegidos, estimaciones de tokens, tiempo de revisión y una comparación entre routing y usar el modelo más grande para cada caso.
+`outputs/model-routing-benchmark.json` conserva el contrato de enrutamiento de diez casos a través de trabajo rutinario, ambiguo, de fuente en conflicto y con consecuencias. Incluye puertas medidas, carriles elegidos, estimaciones de tokens, tiempo de revisión y una comparación entre enrutar y usar el modelo más grande para cada caso.
 
 `outputs/mode-trials.json` es el artefacto de configuración aplicada. Registra evidencia de documentación actual, velocidad, esfuerzo, pensamiento, prerequisitos de petición del modo rápido, calidad repetida, latencia p95, coste medio, combinaciones no soportadas, el modo seleccionado y disparadores de rerun.
 
-Las declaraciones de soporte están fechadas desde documentación oficial y usan `docs-supported`, no live-request-verified, como su estado. Los valores de calidad, latencia y coste son datos ilustrativos de ejercicio, no ejecuciones de proveedor ni resultados de benchmark. Sustitúyelos por resultados repetidos de tu propio set de tareas y cuenta.
+Las declaraciones de soporte están fechadas desde documentación oficial y usan `docs-supported`, no live-request-verified, como su estado. Los valores de calidad, latencia y coste son datos ilustrativos de ejercicio, ni ejecuciones de proveedor ni resultados de una prueba comparativa. Sustitúyelos por resultados repetidos de tu propio set de tareas y cuenta.
 
 ## Verifícalo
 
-Verifica el benchmark sin llamar a un proveedor:
+Verifica la prueba comparativa sin llamar a un proveedor:
 
 ```bash
 cd certifications/claude/lessons/02-model-selection-and-token-economics/code
@@ -262,26 +262,26 @@ python3 main.py
 python3 -m unittest discover tests -v
 ```
 
-El validador conserva las comprobaciones originales del benchmark y valida por separado los ensayos de modo. Requiere evidencia actual de soporte oficial, una etiqueta explícita de medición ilustrativa, prerequisitos de petición del modo rápido, al menos tres ejecuciones repetidas por modo docs-supported, huellas de resultado observadas, resúmenes conciliados, una opción docs-unsupported no intentada y la selección de la configuración aprobatoria menos costosa. No hace ninguna afirmación hardcoded sobre qué modelo futuro soporta qué modo.
+El validador conserva las comprobaciones originales de la prueba comparativa y valida por separado los ensayos de modo. Requiere evidencia actual de soporte oficial, una etiqueta explícita de medición ilustrativa, prerequisitos de petición del modo rápido, al menos tres ejecuciones repetidas por modo docs-supported, huellas de resultado observadas, resúmenes conciliados, una opción docs-unsupported no intentada y la selección de la configuración aprobatoria menos costosa. No da por sentado qué modelo futuro soporta qué modo.
 
 ## Conexión con el capstone
 
-El cuestionario prueba routing, diagnóstico de capa de fallo y razonamiento de coste. Usa el benchmark validado como evidencia de selección de modelos en los capstones 29 al 32, luego sustituye las mediciones ilustrativas por resultados de tus propios casos representativos.
+El cuestionario prueba el enrutamiento, el diagnóstico de capa de fallo y el razonamiento de coste. Usa la prueba comparativa validada como evidencia de selección de modelos en los capstones 29 al 32, luego sustituye las mediciones ilustrativas por resultados de tus propios casos representativos.
 
 ## Úsalo
 
 Usa esta frase de decisión:
 
 ```text
-For [task class], choose [model family or mode] because it clears [quality gate]
-across [repeated runs] within [p95 latency and mean cost limit]. Escalate when
-[observable condition], and require [review rule] when [consequence threshold].
-Model, platform, speed, effort, and thinking support checked in official docs on [date].
+Para [tipo de tarea], elige [familia de modelos o modo] porque supera [criterio de calidad]
+en [ejecuciones repetidas] sin rebasar [límites de latencia p95 y costo medio].
+Usa una opción más potente si [condición observable] y exige [regla de revisión] si [umbral de impacto].
+Modelo, plataforma, velocidad, esfuerzo y opciones de razonamiento verificados en la documentación oficial el [fecha].
 ```
 
 Si tu justificación es solo "es más inteligente", no has terminado la decisión.
 
-Revisa el overview actual de modelos y las páginas de precios antes de ejecutar el benchmark. Guarda los identificadores exactos del modelo en los resultados del benchmark, no en la política atemporal. Esto previene que un cambio de alias del modelo invalide discretamente tu evidencia.
+Revisa el resumen actual de modelos y las páginas de precios antes de ejecutar la prueba comparativa. Guarda los identificadores exactos del modelo en los resultados de la prueba, no en la política atemporal. Esto previene que un cambio de alias del modelo invalide discretamente tu evidencia.
 
 Mantén las configuraciones no soportadas en el registro de decisión, no en peticiones de producción. Su rechazo explica por qué un modo tentador no se probó y crea un disparador claro para verificación futura.
 
@@ -290,7 +290,7 @@ Mantén las configuraciones no soportadas en el registro de decisión, no en pet
 - Arregla criterios, fuentes y contexto faltantes antes de pagar por más capacidad.
 - Usa el modelo más pequeño que supere una puerta de calidad representativa.
 - Incluye corrección humana y coste de fallo, no solo precio de tokens.
-- Enruta trabajo consequential o ambiguo hacia arriba usando señales observables.
+- Enruta trabajo con consecuencias o ambiguo hacia arriba usando señales observables.
 - Haz batch solo cuando el flujo tolera finalización retrasada.
 - Cachea material estable y reutilizable solo cuando la frescura y el aislamiento lo permitan.
 - Trata funcionalidades, precios y límites de modelos como hechos fechados.
@@ -300,7 +300,7 @@ Mantén las configuraciones no soportadas en el registro de decisión, no en pet
 
 ## Trampas comunes
 
-- Elegir por reputación de familia en vez de un benchmark de tareas.
+- Elegir por reputación de familia en vez de una prueba comparativa de tareas.
 - Comparar modelos con un ejemplo fácil.
 - Reportar calidad promedio mientras se esconden fallos de casos críticos.
 - Llamar a toda salida pobre una limitación del modelo.
@@ -317,7 +317,7 @@ Mantén las configuraciones no soportadas en el registro de decisión, no en pet
 ## Ejercicios
 
 1. Calcula simbólicamente el coste mensual de un flujo con 50,000 casos y dos niveles de modelo.
-2. Escribe tres señales deterministas de routing para un flujo de soporte.
+2. Escribe tres señales deterministas de enrutamiento para un flujo de soporte.
 3. Diagnostica cinco fallos como problemas de requisito, fuente, contexto, prompt, modelo o flujo.
 4. Identifica una tarea que debería usar batch processing y una que debe permanecer interactiva.
 5. Verifica una funcionalidad de pensamiento actual en documentación oficial y registra modelo, plataforma y fecha.
@@ -330,9 +330,9 @@ Mantén las configuraciones no soportadas en el registro de decisión, no en pet
 |---|---|
 | Token economics | La relación entre entrada, salida, volumen de peticiones, tarifas de modelos y coste de flujo |
 | Quality gate | Un umbral medible que una configuración candidata debe superar |
-| Routing | Seleccionar un modelo o carril de ejecución a partir de señales de la tarea |
-| Escalation | Mover trabajo incierto o consequential a mayor capacidad o revisión humana |
-| Prompt caching | Reutilizar computación del proveedor para material de prompt estable |
+| Enrutamiento (routing) | Seleccionar un modelo o carril de ejecución a partir de señales de la tarea |
+| Escalación | Mover trabajo incierto o con consecuencias a mayor capacidad o revisión humana |
+| Caché de prompts | Reutilizar computación del proveedor para material de prompt estable |
 | Rework cost | Esfuerzo humano o de máquina requerido para corregir una salida inadecuada |
 | Sampling | Seleccionar tokens generados a partir de distribuciones de probabilidad del modelo |
 | Mode trial | Una evaluación repetida y fechada de una configuración exacta de modelo, plataforma, velocidad, esfuerzo y pensamiento |
@@ -341,7 +341,7 @@ Mantén las configuraciones no soportadas en el registro de decisión, no en pet
 
 ## Lecturas adicionales
 
-- [Overview de modelos](https://platform.claude.com/docs/en/about-claude/models/overview)
+- [Resumen de modelos](https://platform.claude.com/docs/en/about-claude/models/overview)
 - [Referencia de la API de Create a Message](https://platform.claude.com/docs/en/api/messages/create)
 - [Trabajar con Messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
 - [IDs de modelos y versionado](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions)
@@ -351,9 +351,9 @@ Mantén las configuraciones no soportadas en el registro de decisión, no en pet
 - [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking)
 - [Effort](https://platform.claude.com/docs/en/build-with-claude/effort)
 - [Fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode)
-- [Cache de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
-- [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
+- [Caché de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [Procesamiento por lotes](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
 - [FAQ de certificación de Anthropic](https://anthropic-partners.skilljar.com/page/faq-certifications)
-- [Caching, Rate Limiting and Cost Optimization](../../../../../phases/11-llm-engineering/11-caching-cost/)
-- [Prompt and Semantic Caching Economics](../../../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/)
-- [Model Routing as a Cost-Reduction Primitive](../../../../../phases/17-infrastructure-and-production/16-model-routing/)
+- [Caché, límites de tasa y optimización de costes](../../../../../phases/11-llm-engineering/11-caching-cost/)
+- [Economía del caché de prompts y semántico](../../../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/)
+- [El enrutamiento de modelos como primitiva de reducción de costes](../../../../../phases/17-infrastructure-and-production/16-model-routing/)

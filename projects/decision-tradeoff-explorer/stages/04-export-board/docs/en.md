@@ -1,42 +1,42 @@
-# Export the chosen scenario
+# Exporta el escenario elegido
 
-> Make the board produce a reusable decision record.
+> Haz que el tablero produzca un registro de decisión reutilizable.
 
-**Type:** Build
-**Languages:** TypeScript
-**Stage:** 4 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** TypeScript
+**Etapa:** 4 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Export criteria.csv, decision-record.json and an interactive HTML board. Sliders recompute the scores. The user selects an eligible option and downloads the current weights, source notes and scored rows. Choosing the top-ranked option is a default, not a requirement.
+Exporta criteria.csv, decision-record.json y un tablero HTML interactivo. Los deslizadores recalculan las puntuaciones. El usuario elige una opción elegible y descarga los pesos actuales, las notas de origen y las filas puntuadas. Elegir la opción mejor clasificada es un valor por defecto, no un requisito.
 
-## Worked example
+## Ejemplo resuelto
 
-Increase accessibility until open gallery wins, select it and download. The JSON weights must match the visible slider values. Its chosen field may differ from winner when a user deliberately selects another eligible option.
+Aumenta accessibility hasta que gane open gallery, selecciónala y descarga. Los pesos del JSON deben coincidir con los valores visibles de los deslizadores. Su campo chosen puede diferir de winner cuando un usuario elige a propósito otra opción elegible.
 
 ```figure
 pj-decision-tradeoff-explorer-4
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`record(data,weights={},chosen?):object`; `csv(data):string`; `html(data):string`. Version-1 records retain criteria, options, weights, scores, chosen, winner, dominated and assumptions. HTML payloads escape closing script tags; CSV quotes cells and prefixes formula-leading text.
+`record(data,weights={},chosen?):object`; `csv(data):string`; `html(data):string`. Los registros de versión 1 conservan criteria, options, weights, scores, chosen, winner, dominated y assumptions. Las cargas HTML escapan las etiquetas de cierre de script; el CSV entrecomilla las celdas y antepone texto a las fórmulas iniciales.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py decision-tradeoff-explorer --init /tmp/decision-tradeoff-explorer-work
 python3 scripts/project_test.py decision-tradeoff-explorer --stage 4 --path /tmp/decision-tradeoff-explorer-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de los esqueletos posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo. Ejecuta el comando del README con tu propia entrada después de superar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Feed the downloaded record back into score using its options, criteria and weights, and compare every score before accepting it as review evidence.
+Vuelve a alimentar score con el registro descargado, usando sus opciones, criterios y pesos, y compara cada puntuación antes de aceptarlo como evidencia de revisión.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Go standard library](https://pkg.go.dev/std) y [Node standard library](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

@@ -1,32 +1,32 @@
 ---
 name: otel-genai
-description: Instrument an agent with OpenTelemetry GenAI semantic conventions — invoke_agent, chat, tool_call spans with correct attributes and opt-in content capture.
+description: Instrumenta un agente con las convenciones semánticas de OpenTelemetry GenAI: spans invoke_agent, chat y tool_call con atributos correctos y captura de contenido opcional.
 version: 1.0.0
 phase: 14
 lesson: 23
 tags: [opentelemetry, genai, observability, tracing, semantic-conventions]
 ---
 
-Given an agent runtime, wire OTel GenAI semantic conventions.
+Dado un runtime de agente, cablea las convenciones semánticas de OTel GenAI.
 
 Produce:
 
-1. `invoke_agent` span per agent run. Kind CLIENT for remote agent services, INTERNAL for in-process. Name: `invoke_agent {gen_ai.agent.name}`.
-2. `chat` span per LLM call with `gen_ai.operation.name=chat`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`.
-3. `tool_call` span per tool invocation with `gen_ai.tool.name` and, when applicable, `gen_ai.data_source.id` (RAG corpus / memory store).
-4. Opt-in content capture: default OFF; when ON, store inputs/outputs externally and record `*.reference_id` on spans.
-5. Context propagation: use W3C trace context headers so multi-process runs (Claude Agent SDK CLI subprocess) stitch into one trace.
+1. Span `invoke_agent` por ejecución de agente. Kind CLIENT para servicios de agente remotos, INTERNAL para en proceso. Nombre: `invoke_agent {gen_ai.agent.name}`.
+2. Span `chat` por llamada al LLM con `gen_ai.operation.name=chat`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`.
+3. Span `tool_call` por invocación de herramienta con `gen_ai.tool.name` y, cuando aplique, `gen_ai.data_source.id` (corpus RAG / almacén de memoria).
+4. Captura de contenido opcional: APAGADA por defecto; cuando esté ENCENDIDA, guarda entradas/salidas externamente y registra `*.reference_id` en los spans.
+5. Propagación de contexto: usa cabeceras de contexto de traza W3C para que las ejecuciones multiproceso (subproceso CLI de Claude Agent SDK) se unan en una sola traza.
 
-Hard rejects:
+Rechazos duros:
 
-- Capturing full prompts/outputs inline by default. PII and secret leakage risk; also violates the spec.
-- Missing `gen_ai.provider.name`. Multi-provider dashboards break.
-- Orphan tool spans. Always set parent-child relation via active context.
+- Capturar prompts/salidas completos en línea por defecto. Riesgo de fuga de PII y secretos; además viola la especificación.
+- Omitir `gen_ai.provider.name`. Los paneles multiproveedor se rompen.
+- Spans de herramienta huérfanos. Fija siempre la relación padre-hijo mediante el contexto activo.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the runtime cannot propagate context across process boundaries, refuse. Multi-process trace stitching is required for Claude Agent SDK + CLI users.
-- If the product has regulatory constraints (HIPAA, GDPR), refuse inline content capture. External store with access control only.
-- If the backend does not set `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`, warn: attribute names may change on collector upgrade.
+- Si el runtime no puede propagar contexto entre fronteras de proceso, rechaza. La unión de trazas multiproceso es requerida para usuarios de Claude Agent SDK + CLI.
+- Si el producto tiene restricciones regulatorias (HIPAA, GDPR), rechaza la captura de contenido en línea. Solo almacén externo con control de acceso.
+- Si el backend no fija `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`, avisa: los nombres de atributos pueden cambiar al actualizar el collector.
 
-Output: `tracer.py`, `attributes.py`, `content_store.py`, `README.md` explaining span structure, stability opt-in, and content-capture policy. End with "what to read next" pointing to Lesson 24 (backends: Langfuse, Phoenix, Opik) or Lesson 17 for Claude Agent SDK trace-context propagation.
+Salida: `tracer.py`, `attributes.py`, `content_store.py` y `README.md` que explique la estructura de spans, la opción de estabilidad y la política de captura de contenido. Termina con "qué leer a continuación" que remita a la Lección 24 (backends: Langfuse, Phoenix, Opik) o a la Lección 17 para la propagación de contexto de traza en Claude Agent SDK.

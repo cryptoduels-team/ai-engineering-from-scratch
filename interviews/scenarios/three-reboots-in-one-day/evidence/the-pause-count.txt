@@ -4,8 +4,8 @@ lines: 53-57
 lang: text
 note: Lee los umbrales y el número total de pausas.
 ---
-## The heat guard
+## El guard de calor
 
-The GB10 runs hot under sustained load, so a script pauses the Miles container when the GPU reaches 84 C. It resumes the container when the GPU is at 74 C or below after at least 45 seconds, or after 120 seconds at most. On its first day the limits were 80 C and 68 C, and they changed to 84 C and 74 C that morning. When the guard stops, it resumes a paused container first, so no run stays paused.
+El GB10 se calienta bajo carga sostenida, así que un script pausa el contenedor de Miles cuando la GPU llega a 84 C. Reanuda el contenedor cuando la GPU está en 74 C o menos tras al menos 45 segundos, o tras 120 segundos como máximo. En su primer día los límites fueron 80 C y 68 C, y cambiaron a 84 C y 74 C esa mañana. Cuando el guard se detiene, reanuda primero un contenedor pausado, así ninguna ejecución queda pausado.
 
-The pause log holds 1,005 pauses, each with its resume, up to 2026-10-22.
+El log de pausas guarda 1,005 pausas, cada una con su reanudación, hasta 2026-10-22.

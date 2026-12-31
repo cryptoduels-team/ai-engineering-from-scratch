@@ -1,61 +1,61 @@
-# Export an editable collection and progress file
+# Exporta una colección editable y un archivo de progreso
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 4 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** TypeScript básico, objetos JSON, arreglos y ejecutar Node 22.18 o posterior. Completa primero las etapas anteriores.
 
-## What you build
+## Qué construyes
 
-Carry reading order and completion between a browser review and the next command.
+Lleva el orden de lectura y el avance entre una revisión en el navegador y el siguiente comando.
 
-## Public contract
+## Contrato público
 
 ```typescript
 applyProgress(items: Reading[], value?: unknown): {items: Reading[]; progress: Progress}; renderCollection(items: Reading[], progress: Progress): string
 ```
 
-Progress is `{schemaVersion:1,order:string[],completed:string[]}`. Order is a full permutation of current IDs; completed contains unique known IDs. The browser provides Move up/down, Read checkboxes and a JSON download. All visible text is escaped or assigned with textContent.
+`progress` es `{schemaVersion:1,order:string[],completed:string[]}`. `order` es una permutación completa de los ids actuales; `completed` contiene ids conocidos únicos. El navegador ofrece Mover arriba/abajo, casillas Leído y una descarga JSON. Todo el texto visible se escapa o se asigna con `textContent`.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Cambia `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-If current IDs are `["a","b"]`, review `{schemaVersion:1,order:["b","a"],completed:["a"]}` renders b before a and checks a as read. `["a","a"]` is not a permutation and must fail.
+Si los ids actuales son `["a","b"]`, la revisión `{schemaVersion:1,order:["b","a"],completed:["a"]}` dibuja `b` antes que `a` y marca `a` como leído. `["a","a"]` no es una permutación y debe fallar.
 
 ```figure
 pj-bookmark-path-organizer-4
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py bookmark-path-organizer --init my-bookmark-path-organizer
 python3 scripts/project_test.py bookmark-path-organizer --stage 4 --path my-bookmark-path-organizer --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Reject stale progress rather than silently dropping unknown IDs. Escape closing-script text in embedded JSON.
+Rechaza el progreso obsoleto en lugar de descartar en silencio ids desconocidos. Escapa el texto de cierre de script en el JSON incrustado.
 
-## Use your result
+## Usa tu resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-bookmark-path-organizer
 node cli.ts sample.json output
 ```
 
-A standalone reading-path page and bookmarks.json with retained original URLs. Open `output/report.html` and inspect the machine-readable companion files. Pass downloaded progress back with `node cli.ts sample.json resumed-output progress.json`; compare the new progress.json and the displayed order.
+Una página de ruta de lectura independiente y `bookmarks.json` con las URL originales retenidas. Abre `output/report.html` e inspecciona los archivos acompañantes legibles por máquina. Devuelve el progreso descargado con `node cli.ts sample.json resumed-output progress.json`; compara el nuevo `progress.json` y el orden mostrado.
 
-## Extend it
+## Extiéndelo
 
-Merge progress across revised collections with an explicit conflict report.
+Fusiona progreso entre colecciones revisadas con un informe explícito de conflictos.
 
-Scope: The importer consumes the documented JSON folder tree, not arbitrary browser HTML. URL equality is document-oriented because fragments are removed; query strings remain significant. Ranking uses lexical tokens, not a remote model. Links are never fetched.
+Alcance: el importador consume el árbol JSON de carpetas documentado, no HTML arbitrario de navegador. La igualdad de URL está orientada al documento porque se eliminan los fragmentos; las cadenas de consulta siguen siendo significativas. El ordenamiento usa tokens léxicos, no un modelo remoto. Los enlaces nunca se solicitan.

@@ -1,6 +1,6 @@
 {
   "lesson": "69-end-to-end-rag-system",
-  "title": "End-to-End RAG System",
+  "title": "Sistema RAG de extremo a extremo",
   "questions": [
     {
       "stage": "pre",
@@ -19,12 +19,12 @@
       "question": "¿Cuál es el papel de refuse-on-low-confidence en el generador de respuestas?",
       "options": [
         "Registra cada negativa en disco",
-        "Devuelve «No lo sé» cuando la puntuación top-1 del reranker queda por debajo de un umbral específico del corpus, lo que evita respuestas alucinadas cuando el contexto recuperado no aborda la consulta",
+        "Devuelve «No lo sé» cuando la puntuación que el modelo de reordenación asigna al primer resultado queda por debajo de un umbral específico del corpus, lo que evita respuestas alucinadas cuando el contexto recuperado no aborda la consulta",
         "Bloquea las consultas de más de 100 tokens",
         "Dispara una nueva recuperación con un chunker diferente"
       ],
       "correct": 1,
-      "explanation": "Una puntuación rank-1 consistentemente baja es el modelo diciéndote que nada en el corpus responde a esa consulta; rechaza en lugar de alucinar."
+      "explanation": "Si la puntuación del primer resultado es sistemáticamente baja, es probable que el corpus no contenga la respuesta. Abstente de responder en vez de inventar una respuesta."
     },
     {
       "stage": "check",
@@ -43,7 +43,7 @@
       "question": "¿Cuál es el propósito del código de salida de la demo que termina por sí sola?",
       "options": [
         "Python lo requiere",
-        "El reranker lo usa como señal de entrenamiento",
+        "El modelo de reordenación lo usa como señal de entrenamiento",
         "Cosmético",
         "Codifica aprobado/reprobado según los umbrales de la métrica; una prueba de humo en CI puede conectar la demo al pipeline y condicionar el merge a una salida distinta de cero"
       ],

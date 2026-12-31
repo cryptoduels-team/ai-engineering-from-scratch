@@ -8,18 +8,18 @@ from pathlib import Path
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "delivery-handoff-packet.md"
 REQUIRED_HEADINGS = (
-    "## Executive Decision",
+    "## Decisión ejecutiva",
     "## ADR",
-    "## Contract Index",
-    "## Operational Readiness",
-    "## Ownership Map",
-    "## Reversal Condition",
+    "## Índice de contratos",
+    "## Preparación operativa",
+    "## Mapa de propiedad",
+    "## Condición de reversión",
 )
 REQUIRED_EVIDENCE = {
-    "operations": ("rollback", "alert", "slo"),
-    "decision": ("rejected", "reversal"),
-    "accountability": ("owner",),
-    "drill": ("tabletop",),
+    "operations": ("rollback", "alerta", "slo"),
+    "decision": ("rechaza", "reversión"),
+    "accountability": ("propietario",),
+    "drill": ("simulacro",),
 }
 
 

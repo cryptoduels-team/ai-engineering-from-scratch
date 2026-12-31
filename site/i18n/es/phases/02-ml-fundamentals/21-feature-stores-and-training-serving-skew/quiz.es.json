@@ -1,6 +1,6 @@
 {
   "lesson": "21-feature-stores-and-training-serving-skew",
-  "title": "Feature Stores and Training-Serving Skew",
+  "title": "Feature stores y skew entre entrenamiento y servicio",
   "questions": [
     {
       "stage": "pre",

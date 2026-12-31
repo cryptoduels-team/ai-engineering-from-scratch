@@ -1,10 +1,10 @@
 Un modelo puede escaparse de la verdad de dos maneras. Puede ser demasiado simple y fallar en todos los conjuntos de entrenamiento: eso es el sesgo. Puede ser demasiado flexible y cambiar mucho de un conjunto de entrenamiento al siguiente: eso es la varianza. En este laboratorio ajustas polinomios de grado 1 a 12 sobre muchos conjuntos de entrenamiento remuestreados y mides ambas partes del error.
 
-`support.py` da la función verdadera $f(x) = \sin(1.5x) + 0.5x$, el generador de datos, un ajuste polinómico por mínimos cuadrados y los puntos de test `X_TEST`, 100 puntos de $-2.5$ a $2.5$. `generate_data(n_samples, noise_std, seed)` saca $x$ uniforme en $[-3, 3]$ y $y = f(x) + \epsilon$ con $\epsilon \sim N(0, \sigma^2)$.
+`support.py` da la función verdadera $f(x) = \sin(1.5x) + 0.5x$, el generador de datos, un ajuste polinómico por mínimos cuadrados y los puntos de prueba `X_TEST`, 100 puntos de $-2.5$ a $2.5$. `generate_data(n_samples, noise_std, seed)` saca $x$ uniforme en $[-3, 3]$ y $y = f(x) + \epsilon$ con $\epsilon \sim N(0, \sigma^2)$.
 
 ## Tarea
 
-Escribe cinco funciones auxiliares y `answers()`. Sea `predictions` con una fila por ronda de entrenamiento $b = 1 \dots B$ y una columna por punto de test $t = 1 \dots T$. Sea $\bar p_t$ la media de la columna $t$.
+Escribe cinco funciones auxiliares y `answers()`. Sea `predictions` con una fila por ronda de entrenamiento $b = 1 \dots B$ y una columna por punto de prueba $t = 1 \dots T$. Sea $\bar p_t$ la media de la columna $t$.
 
 1. `decompose(predictions, y_true)` devuelve la tupla `(bias_sq, variance)`.
    - $\text{bias}^2 = \frac{1}{T} \sum_t (\bar p_t - f_t)^2$.
@@ -20,8 +20,8 @@ Escribe cinco funciones auxiliares y `answers()`. Sea `predictions` con una fila
 Haz después el experimento en `answers()`.
 
 1. Barre el grado sobre `DEGREES`, de 1 a 12. Usa `N_ROUNDS`, `N_TRAIN`, `NOISE_STD` y `seed=0`.
-2. Mide el sesgo al cuadrado, la varianza y el error de test en cada grado.
-3. Informa `best_degree` y su error de test como `best_test_error`.
+2. Mide el sesgo al cuadrado, la varianza y el error de prueba en cada grado.
+3. Informa `best_degree` y su error de prueba como `best_test_error`.
 4. Informa `crossover_degree`.
 5. Informa el sesgo al cuadrado en el grado 1 como `bias_sq_degree_1` y la varianza en el grado 12 como `variance_degree_12`.
 
@@ -29,13 +29,13 @@ Haz después el experimento en `answers()`.
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `predictions` | array float | `(B, T)` | una fila de predicciones de test por ronda de entrenamiento |
-| `y_true` | array float | `(T,)` | la función verdadera en los puntos de test, sin ruido |
+| `predictions` | arreglo de tipo float | `(B, T)` | una fila de predicciones de prueba por ronda de entrenamiento |
+| `y_true` | arreglo de tipo float | `(T,)` | la función verdadera en los puntos de prueba, sin ruido |
 | `noise_std` | float | escalar | la desviación estándar del ruido $\sigma$ |
 | `degrees` | lista de ints | `(k,)` | los grados polinómicos a ajustar |
 | `n_rounds` | int | escalar | el número de conjuntos de entrenamiento $B$ |
 | `n_train` | int | escalar | el número de puntos en cada conjunto de entrenamiento |
-| `results` | dict | `k` keys | la salida de `sweep_degrees` |
+| `results` | dict | `k` claves | la salida de `sweep_degrees` |
 
 - `decompose` devuelve una tupla de dos floats.
 - `expected_test_error` devuelve un float.
@@ -44,10 +44,10 @@ Haz después el experimento en `answers()`.
 
 ## Restricciones
 
-- `1 <= B <= 200` and `1 <= T <= 200`.
+- `1 <= B <= 200` y `1 <= T <= 200`.
 - No cambies los arrays de entrada.
 - No redondees las respuestas. Las comprobaciones aceptan una diferencia relativa de `1e-6` respecto de la ejecución de referencia.
-- Usa solo numpy y la biblioteca estándar.
+- Usa solo NumPy y la biblioteca estándar.
 
 ## Ejemplos
 

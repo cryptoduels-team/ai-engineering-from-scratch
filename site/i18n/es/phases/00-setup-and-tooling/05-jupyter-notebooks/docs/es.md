@@ -2,10 +2,10 @@
 
 > Los notebooks son el banco de trabajo de la ingeniería de IA. Aquí prototipas y luego llevas a producción lo que funciona.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 0, Lección 01
-**Time:** ~30 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 0, Lección 01
+**Tiempo:** ~30 minutos
 
 ## Objetivos de aprendizaje
 
@@ -26,18 +26,18 @@ Un notebook es una lista de celdas. Cada celda es código o texto.
 
 ```mermaid
 graph TD
-    A["**Markdown Cell**\n# My Experiment\nTesting learning rate 0.01"] --> B["**Code Cell** ► Run\nmodel.fit(X, y, lr=0.01)\n---\nOutput: loss = 0.342"]
-    B --> C["**Code Cell** ► Run\nplt.plot(losses)\n---\nOutput: inline plot"]
+    A["**Celda de Markdown**\n# Mi experimento\nProbando una tasa de aprendizaje de 0.01"] --> B["**Celda de código** ► Ejecutar\nmodel.fit(X, y, lr=0.01)\n---\nSalida: loss = 0.342"]
+    B --> C["**Celda de código** ► Ejecutar\nplt.plot(losses)\n---\nSalida: gráfica inline"]
 ```
 
 El kernel es un proceso de Python que se ejecuta en segundo plano. Cuando ejecutas una celda, esta envía el código al kernel, que lo ejecuta y devuelve el resultado. Todas las celdas comparten el mismo kernel, por lo que las variables persisten entre celdas.
 
 ```mermaid
 graph LR
-    A[Notebook UI] <--> B[Kernel\nPython process]
-    B --> C[Keeps variables in memory]
-    B --> D[Runs cells in whatever order you click]
-    B --> E[Dies when you restart it]
+    A[UI del notebook] <--> B[Kernel\nproceso de Python]
+    B --> C[Mantiene las variables en memoria]
+    B --> D[Ejecuta las celdas en el orden en que haces clic]
+    B --> E[Muere cuando lo reinicias]
 ```
 
 Eso de "en el orden en que hagas clic" es a la vez el superpoder y el riesgo de dispararte en el pie.

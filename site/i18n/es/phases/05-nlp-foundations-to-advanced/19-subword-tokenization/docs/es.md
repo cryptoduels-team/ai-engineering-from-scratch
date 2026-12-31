@@ -2,10 +2,10 @@
 
 > Los tokenizadores de palabras se atascan ante palabras no vistas. Los tokenizadores de caracteres disparan la longitud de la secuencia. Los tokenizadores de subpalabras quedan en el punto medio. Todo LLM moderno se basa en uno.
 
-**Type:** Learn
-**Languages:** Python
-**Prerequisites:** Fase 5 · 01 (Procesamiento de texto), Fase 5 · 04 (GloVe / FastText / Subpalabras)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 5 · 01 (Procesamiento de texto), Fase 5 · 04 (GloVe / FastText / Subpalabras)
+**Tiempo:** ~60 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ Todos los LLM de frontera de 2026 usan uno de tres algoritmos (BPE, Unigram, Wor
 
 ## El concepto
 
-![BPE vs Unigram vs WordPiece, character-by-character](../assets/subword-tokenization.svg)
+![Comparación de BPE, Unigram y WordPiece carácter por carácter](../assets/subword-tokenization.svg)
 
 **BPE (Byte-Pair Encoding).** Empieza con un vocabulario a nivel de caracteres. Cuenta todos los pares adyacentes. Fusiona el par más frecuente en un token nuevo. Repite hasta alcanzar el tamaño de vocabulario objetivo. Algoritmo dominante: GPT-2/3/4, Llama, Gemma, Qwen2, Mistral.
 
@@ -79,7 +79,7 @@ def encode_bpe(word, merges):
     return symbols
 ```
 
-Enfoque ingenuo: $O(n \cdot \lvert \text{merges} \rvert)$. Las implementaciones de producción (tiktoken, HF Tokenizers) usan búsqueda por rango de fusión con colas de prioridad y se ejecutan en tiempo casi lineal.
+Enfoque ingenuo: $O(n \cdot \lvert \text{fusiones} \rvert)$. Las implementaciones de producción (tiktoken, HF Tokenizers) usan búsqueda por rango de fusión con colas de prioridad y se ejecutan en tiempo casi lineal.
 
 ### Paso 3: SentencePiece en la práctica
 
@@ -90,8 +90,8 @@ spm.SentencePieceTrainer.train(
     input="corpus.txt",
     model_prefix="my_tokenizer",
     vocab_size=8000,
-    model_type="bpe",          # or "unigram"
-    character_coverage=0.9995, # lower for CJK (e.g. 0.9995 for English, 0.995 for Japanese)
+    model_type="bpe",          # o "unigram"
+    character_coverage=0.9995, # menor para CJK (p. ej., 0.9995 para inglés y 0.995 para japonés)
     normalization_rule_name="nmt_nfkc",
 )
 
@@ -141,22 +141,22 @@ Guarda como `outputs/skill-bpe-vs-wordpiece.md`:
 ```markdown
 ---
 name: tokenizer-picker
-description: Pick tokenizer algorithm, vocab size, library for a given corpus and deployment target.
+description: Elige algoritmo de tokenizador, tamaño de vocabulario y biblioteca para un corpus y un destino de despliegue dados.
 version: 1.0.0
 phase: 5
 lesson: 19
 tags: [nlp, tokenization]
 ---
 
-Given a corpus (size, languages, domain) and deployment target (training from scratch / fine-tuning / API-compatible inference), output:
+Dado un corpus (tamaño, idiomas, dominio) y un destino de despliegue (entrenamiento desde cero / ajuste fino / inferencia compatible con API), devuelves:
 
-1. Algorithm. BPE, Unigram, or WordPiece. One-sentence reason.
-2. Library. SentencePiece, HF Tokenizers, or tiktoken. Reason.
-3. Vocab size. Rounded to nearest 1k. Reason tied to model size and language coverage.
-4. Coverage settings. `character_coverage`, `byte_fallback`, special-token list.
-5. Validation plan. Average tokens-per-word on held-out set, OOV rate, compression ratio, round-trip decode equality.
+1. Algoritmo. BPE, Unigram o WordPiece. Motivo en una frase.
+2. Biblioteca. SentencePiece, HF Tokenizers o tiktoken. Motivo.
+3. Tamaño de vocabulario. Redondeado al millar más cercano. Motivo ligado al tamaño del modelo y a la cobertura de idiomas.
+4. Ajustes de cobertura. `character_coverage`, `byte_fallback`, lista de tokens especiales.
+5. Plan de validación. Media de tokens por palabra en un conjunto reservado, tasa de OOV, ratio de compresión, igualdad de decodificación de ida y vuelta.
 
-Refuse to train a character-coverage <0.995 tokenizer on corpora with rare-script content. Refuse to ship a vocab without a frozen `tokenizer.json` hash check in CI. Flag any monolingual tokenizer under 16k vocab as likely under-spec.
+Rechaza entrenar un tokenizador con `character_coverage` <0.995 en corpus con contenido de sistemas de escritura poco frecuentes. Rechaza publicar un vocabulario sin una comprobación congelada del hash de `tokenizer.json` en CI. Señala como probablemente insuficiente cualquier tokenizador monolingüe con un vocabulario por debajo de 16k.
 ```
 
 ## Ejercicios

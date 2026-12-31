@@ -1,6 +1,6 @@
 # InternVL3: Preentrenamiento multimodal nativo
 
-> Todo VLM abierto anterior a InternVL3 siguió la misma receta de tres pasos: tomar un LLM de texto entrenado con billones de tokens de texto, acoplarle un codificador de visión y luego hacer fine-tuning de las uniones. Esto funciona, pero acumula deuda de alineamiento: el LLM de texto gastó todo su presupuesto de preentrenamiento en texto puro y no entiende de forma nativa los tokens visuales. Cuando agregas la visión post-hoc, el LLM debe reaprender a relacionar la entrada visual con su razonamiento textual sin olvidar el texto. InternVL3 (Zhu et al., abril de 2025) rechaza el enfoque post-hoc: un solo preentrenamiento, con texto y multimodalidad intercalados desde el primer paso. El resultado iguala a Gemini 2.5 Pro en MMMU-Pro con 78B de parámetros y pesos abiertos. Esta lección examina el argumento a favor del preentrenamiento nativo y qué cambia al adoptarlo.
+> Todo VLM abierto anterior a InternVL3 siguió la misma receta de tres pasos: tomar un LLM de texto entrenado con billones de tokens de texto, acoplarle un codificador de visión y luego hacer un ajuste fino de las uniones. Esto funciona, pero acumula deuda de alineamiento: el LLM de texto gastó todo su presupuesto de preentrenamiento en texto puro y no entiende de forma nativa los tokens visuales. Cuando agregas la visión post-hoc, el LLM debe reaprender a relacionar la entrada visual con su razonamiento textual sin olvidar el texto. InternVL3 (Zhu et al., abril de 2025) rechaza el enfoque post-hoc: un solo preentrenamiento, con texto y multimodalidad intercalados desde el primer paso. El resultado iguala a Gemini 2.5 Pro en MMMU-Pro con 78B de parámetros y pesos abiertos. Esta lección examina el argumento a favor del preentrenamiento nativo y qué cambia al adoptarlo.
 
 **Type:** Aprendizaje
 **Languages:** Python, TypeScript (stdlib, mezclador de corpus de entrenamiento)
@@ -20,7 +20,7 @@ El entrenamiento post-hoc de VLM es el predeterminado. LLaVA, BLIP-2, Qwen-VL, I
 
 1. LLM congelado + codificador de visión congelado + proyector entrenable, entrenados en pares de caption para alinear los embeddings.
 2. Descongelar el LLM, entrenar con datos de instrucciones (LLaVA-Instruct, ShareGPT4V).
-3. Fine-tuning opcional por tarea.
+3. Ajuste fino opcional por tarea.
 
 Aparecen tres síntomas de la deuda de alineamiento:
 

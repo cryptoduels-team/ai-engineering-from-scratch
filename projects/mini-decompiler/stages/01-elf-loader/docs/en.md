@@ -1,37 +1,37 @@
-# Read an ELF relocatable object
+# Lee un archivo objeto ELF reubicable
 
-Stage 1 of 8. Read the [project prerequisites](../../../README.md) first. This stage applies [Program Anatomy: An ELF Reader From Scratch](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md) and the relocation part of [Disassembly and Control Flow](../../../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md).
+Etapa 1 de 8. Lee primero los [requisitos previos del proyecto](../../../README.md). Esta etapa aplica [Anatomía de un programa: un lector ELF desde cero](../../../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md) y la parte de reubicaciones de [Desensamblado y flujo de control](../../../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-You build the loader that every later stage reads from. It accepts the bytes of one ELF64 little-endian x86-64 relocatable object (`ET_REL`), and it gives back:
+Construyes el cargador del que leen todas las etapas posteriores. Acepta los bytes de un objeto reubicable ELF64 little-endian x86-64 (`ET_REL`) y devuelve:
 
-- the section headers, each with its name and its bytes,
-- the symbol table, with name, value, size, type, binding and section name,
-- every RELA record, grouped by the section it patches and sorted by offset,
-- one function at a time: its bytes, the relocations inside it, and the alignment padding after it.
+- las cabeceras de sección, cada una con su nombre y sus bytes,
+- la tabla de símbolos, con nombre, valor, tamaño, tipo, enlace y nombre de sección,
+- cada registro RELA, agrupado por la sección que parchea y ordenado por desplazamiento,
+- una función a la vez: sus bytes, las reubicaciones que contiene y el relleno de alineación que le sigue.
 
-It also resolves a relocation to the place it points at after linking.
+También resuelve una reubicación al sitio al que apunta después de enlazar.
 
-## Why it matters
+## Por qué importa
 
-A relocatable object is the output of `clang -c`. The link editor has not run yet, so every address that refers to another section is a field of zero bytes plus a RELA record. The jump table of `band`, the lookup table at `-O1`, and every call to another function are visible only through those records. If the loader drops them, stage 3 cannot find the jump table, stage 7 cannot name the lookup table, and stage 8 compares bytes that the link editor will overwrite.
+Un objeto reubicable es la salida de `clang -c`. El editor de enlaces aún no ha corrido, así que cada dirección que refiere a otra sección es un campo de ceros más un registro RELA. La tabla de saltos de `band`, la tabla de búsqueda con `-O1` y cada llamada a otra función solo son visibles a través de esos registros. Si el cargador los descarta, la etapa 3 no encuentra la tabla de saltos, la 7 no puede nombrar la tabla de búsqueda y la 8 compara bytes que el editor de enlaces sobrescribirá.
 
-A function symbol gives the start and the size. The bytes between the end of one function and the start of the next are alignment padding. Stage 3 decodes the padding with a linear sweep to show where the sweep and the recursive descent disagree, so the loader reports it separately.
+Un símbolo de función da el inicio y el tamaño. Los bytes entre el final de una función y el inicio de la siguiente son relleno de alineación. La etapa 3 decodifica el relleno con un barrido lineal para mostrar dónde discrepan el barrido y el descenso recursivo, así que el cargador lo informa por separado.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-Build the fixture yourself, or use the committed objects. The objects were built with:
+Compila el dato de ejemplo tú mismo o usa los objetos versionados. Los objetos se compilaron con:
 
 ```bash
 clang -target x86_64-unknown-linux-gnu -O1 -fno-asynchronous-unwind-tables -c samples.c -o samples-x86_64-O1.o
 ```
 
-The header of `samples-x86_64-O1.o` starts with `7f 45 4c 46 02 01`: the magic, `ELFCLASS64` (2) and little-endian (1). At offset 16, `e_type` is 1 (`ET_REL`) and `e_machine` is 62 (`EM_X86_64`). The section header table is at `e_shoff`, each entry is 64 bytes, and the first five section names are the empty null section, `.strtab`, `.text`, `.rela.text` and `.rodata`. `.text` is 0xb2 bytes long.
+La cabecera de `samples-x86_64-O1.o` empieza con `7f 45 4c 46 02 01`: el número mágico, `ELFCLASS64` (2) y little-endian (1). En el desplazamiento 16, `e_type` es 1 (`ET_REL`) y `e_machine` es 62 (`EM_X86_64`). La tabla de cabeceras de sección está en `e_shoff`, cada entrada mide 64 bytes y los cinco primeros nombres de sección son la sección nula vacía, `.strtab`, `.text`, `.rela.text` y `.rodata`. `.text` mide 0xb2 bytes.
 
-The five function symbols, in address order, with their sizes:
+Los cinco símbolos de función, en orden de dirección, con sus tamaños:
 
-| name | value | size | next start | padding |
+| nombre | valor | tamaño | inicio siguiente | relleno |
 |---|---|---|---|---|
 | `tenths_and_fifths` | 0x0 | 0x23 | 0x30 | 13 |
 | `thirds` | 0x30 | 0x1a | 0x50 | 6 |
@@ -39,60 +39,60 @@ The five function symbols, in address order, with their sizes:
 | `fold` | 0x70 | 0x26 | 0xa0 | 10 |
 | `record` | 0xa0 | 0x12 | 0xb2 | 0 |
 
-`band` holds one relocation. The record in `.rela.text` has `r_offset` 0x5f, type 2 (`R_X86_64_PC32`), the `.rodata` section symbol, and addend -4. Inside the function the offset is 0x5f - 0x50 = 0xf.
+`band` contiene una reubicación. El registro de `.rela.text` tiene `r_offset` 0x5f, tipo 2 (`R_X86_64_PC32`), el símbolo de sección `.rodata` y addend -4. Dentro de la función el desplazamiento es 0x5f - 0x50 = 0xf.
 
-The field belongs to `leaq (%rip), %rcx`, which starts at 0x5c and ends at 0x63. The psABI says the link editor stores S + A - P in a PC-relative field, where S is the symbol value, A is the addend and P is the field address. The processor adds the field to the address of the next instruction. So the operand reaches:
+El campo pertenece a `leaq (%rip), %rcx`, que empieza en 0x5c y termina en 0x63. El psABI dice que el editor de enlaces guarda S + A - P en un campo relativo a PC, donde S es el valor del símbolo, A el addend y P la dirección del campo. El procesador suma el campo a la dirección de la instrucción siguiente. Así, el operando alcanza:
 
 ```text
 S + A - P + end = 0 + (-4) - 0x5f + 0x63 = 0
 ```
 
-The table starts at `.rodata+0x0`. Its first eight bytes are `05 00 00 00 08 00 00 00`: the values 5 and 8 of the `switch` in `band`.
+La tabla empieza en `.rodata+0x0`. Sus primeros ocho bytes son `05 00 00 00 08 00 00 00`: los valores 5 y 8 del `switch` de `band`.
 
-At `-O0`, `.rodata` itself has six relocations, one per jump table entry. Each is a PC-relative record against `.text` whose target, resolved with the table base as the end, is 0x78, 0x81, 0x8a, 0x93, 0x9c and 0xa5. These are the six case blocks of `band`.
+Con `-O0`, `.rodata` tiene seis reubicaciones, una por entrada de la tabla de saltos. Cada una es un registro relativo a PC contra `.text` cuyo destino, resuelto con la base de la tabla como final, es 0x78, 0x81, 0x8a, 0x93, 0x9c y 0xa5. Son los seis bloques de caso de `band`.
 
 ```figure
 pj-mini-decompiler-1
 ```
 
-Change the addend, the field offset and the instruction length in the lab. The target moves by the same amount as the distance from the field to the end of the instruction, which is why `relocation_target` refuses a PC-relative record without that end.
+Cambia el addend, el desplazamiento del campo y la longitud de la instrucción en el laboratorio. El destino se mueve lo mismo que la distancia del campo al final de la instrucción, por eso `relocation_target` rechaza un registro relativo a PC sin ese final.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement these in the `elf` module. The starter keeps the dataclasses, the constants, `_cstring`, `_slice`, `section`, `has_section`, `functions`, `relocation_at` and `symbolize`.
+Implementa estas piezas en el módulo `elf`. El esqueleto conserva las dataclasses, las constantes, `_cstring`, `_slice`, `section`, `has_section`, `functions`, `relocation_at` y `symbolize`.
 
-| function | contract |
+| función | contrato |
 |---|---|
-| `ElfObject(data: bytes)` | Raise `ElfError` unless the data has the ELF magic, `ELFCLASS64`, little-endian encoding, `EM_X86_64`, `ET_REL` and `e_shentsize` 64. Read every section header; `SHT_NOBITS` has no bytes. Name sections from `e_shstrndx`. Then set `self.symbols` and `self.relocations`. Any table outside the file raises `ElfError`. |
-| `ElfObject._read_symbols() -> list[Symbol]` | Every 24-byte `Elf64_Sym` of every `SHT_SYMTAB`, named through the string table at `sh_link`. Type is `st_info & 0xf`, binding is `st_info >> 4`. |
-| `ElfObject._read_relocations() -> dict[str, list[Relocation]]` | Every 24-byte `Elf64_Rela` of every `SHT_RELA`, keyed by the name of section `sh_info`, sorted by offset. A symbol index past the table raises `ElfError`. |
-| `ElfObject.function_extent(name, section=".text") -> (start, end, padding_end)` | From the function symbol: `start` is the value, `end` is `start + size`, `padding_end` is the next function start or the section size. Unknown names raise `ElfError`. |
-| `ElfObject.function(name, section=".text") -> FunctionBytes` | The bytes in `[start, end)` and the relocations inside that range, with offsets relative to `start`. |
-| `relocation_target(relocation, field_end=None) -> Target` | Absolute: `S + A`. PC-relative (`R_X86_64_PC32`, `R_X86_64_PLT32`): `S + A + (field_end - P)`. A PC-relative record with no `field_end` raises `ValueError`. A section symbol has S = 0. |
+| `ElfObject(data: bytes)` | Lanza `ElfError` salvo que los datos tengan el número mágico ELF, `ELFCLASS64`, codificación little-endian, `EM_X86_64`, `ET_REL` y `e_shentsize` 64. Lee cada cabecera de sección; `SHT_NOBITS` no tiene bytes. Nombra las secciones desde `e_shstrndx`. Luego fija `self.symbols` y `self.relocations`. Cualquier tabla fuera del archivo lanza `ElfError`. |
+| `ElfObject._read_symbols() -> list[Symbol]` | Cada `Elf64_Sym` de 24 bytes de cada `SHT_SYMTAB`, nombrado mediante la tabla de cadenas en `sh_link`. El tipo es `st_info & 0xf`, el enlace es `st_info >> 4`. |
+| `ElfObject._read_relocations() -> dict[str, list[Relocation]]` | Cada `Elf64_Rela` de 24 bytes de cada `SHT_RELA`, con clave del nombre de la sección `sh_info`, ordenado por desplazamiento. Un índice de símbolo fuera de la tabla lanza `ElfError`. |
+| `ElfObject.function_extent(name, section=".text") -> (start, end, padding_end)` | Del símbolo de función: `start` es el valor, `end` es `start + size`, `padding_end` es el inicio de la función siguiente o el tamaño de la sección. Los nombres desconocidos lanzan `ElfError`. |
+| `ElfObject.function(name, section=".text") -> FunctionBytes` | Los bytes en `[start, end)` y las reubicaciones dentro de ese rango, con desplazamientos relativos a `start`. |
+| `relocation_target(relocation, field_end=None) -> Target` | Absoluta: `S + A`. Relativa a PC (`R_X86_64_PC32`, `R_X86_64_PLT32`): `S + A + (field_end - P)`. Un registro relativo a PC sin `field_end` lanza `ValueError`. Un símbolo de sección tiene S = 0. |
 
-The CLI is supplied. After this stage the loader runs, and the `disasm` command starts to work after stage 2.
+La CLI viene provista. Tras esta etapa el cargador funciona, y el comando `disasm` empieza a funcionar tras la etapa 2.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize a workspace once:
+Desde la raíz del repositorio, inicializa un espacio de trabajo una vez:
 
 ```bash
 python3 scripts/project_test.py mini-decompiler --init learning-artifacts/mini-decompiler
 python3 scripts/project_test.py mini-decompiler --stage 1 --path learning-artifacts/mini-decompiler --strict
 ```
 
-A fresh workspace fails with `not implemented yet: Stage 1: implement ElfObject.__init__`. The tests check the section order, the symbol table above, the `band` relocation, the jump table targets at `-O0`, the held-out object, and these failure cases.
+Un espacio de trabajo nuevo falla con `not implemented yet: Stage 1: implement ElfObject.__init__`. Las pruebas comprueban el orden de secciones, la tabla de símbolos de arriba, la reubicación de `band`, los destinos de la tabla de saltos con `-O0`, el objeto reservado y estos casos de fallo.
 
-## Failure cases
+## Casos de fallo
 
-- Bytes that start with `MZ`, or only the four magic bytes, raise `ElfError`.
-- A 32-bit class, big-endian data, another machine or an executable (`ET_EXEC`) raises `ElfError` with the field that failed.
-- A file cut at 200 bytes, or an `e_shoff` past the end, raises `ElfError` instead of reading garbage.
-- A RELA record that names symbol 0xffff, past the end of the symbol table, raises `ElfError`.
-- `relocation_at(".text", 0x60)` returns `None`, because 0x60 is inside the field but is not its start.
+- Unos bytes que empiezan con `MZ`, o solo los cuatro bytes mágicos, lanzan `ElfError`.
+- Una clase de 32 bits, datos big-endian, otra máquina o un ejecutable (`ET_EXEC`) lanzan `ElfError` con el campo que falló.
+- Un archivo cortado a 200 bytes, o un `e_shoff` más allá del final, lanza `ElfError` en lugar de leer basura.
+- Un registro RELA que nombra el símbolo 0xffff, más allá del final de la tabla de símbolos, lanza `ElfError`.
+- `relocation_at(".text", 0x60)` devuelve `None`, porque 0x60 está dentro del campo pero no es su inicio.
 
-## Extensions
+## Posibles ampliaciones
 
-- Read `.symtab` entries with `SHN_COMMON` and `SHN_ABS` and report them as unknown sections.
-- Accept `R_X86_64_GOTPCREL` and record that the target is a GOT slot, which only exists after linking.
-- Read an `ET_DYN` shared object through its program headers and its dynamic symbol table.
+- Lee entradas de `.symtab` con `SHN_COMMON` y `SHN_ABS` e infórmalas como secciones desconocidas.
+- Acepta `R_X86_64_GOTPCREL` y registra que el destino es una ranura GOT, que solo existe tras enlazar.
+- Lee un objeto compartido `ET_DYN` a través de sus cabeceras de programa y su tabla de símbolos dinámica.

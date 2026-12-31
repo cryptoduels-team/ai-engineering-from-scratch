@@ -24,9 +24,9 @@ Esta lección incluye ese repositorio con aspecto real y ejecuta la misma tarea 
 
 ```mermaid
 flowchart TD
-  Task[Task: validate /signup and add tests] --> A[Prompt-only run]
-  Task --> B[Workbench-guided run]
-  A --> M[Measure: 5 outcomes]
+  Task[Tarea: valida /signup y añade pruebas] --> A[Ejecución solo con prompt]
+  Task --> B[Ejecución guiada por workbench]
+  A --> M[Medir: 5 resultados]
   B --> M
   M --> Report[before-after-report.md]
 ```

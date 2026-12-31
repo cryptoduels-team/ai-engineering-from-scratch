@@ -1,13 +1,13 @@
-# Capstone 13: Servidor MCP sin estado con Registry y gobernanza
+# Proyecto final 13: Servidor MCP sin estado con registro y gobernanza
 
 > MCP en producción no es un proceso de servidor único. Es una cadena de contratos: metadatos publicables, descubrimiento en vivo, un sobre de solicitud sin estado, autorización, política, auditoría y evidencia de despliegue.
 
-**Type:** Capstone
-**Languages:** Modelos de referencia en Python y TypeScript; cualquier lenguaje de producción
-**Prerequisites:** Fase 11, Fase 13, Fase 14, Fase 17 y Fase 18
+**Tipo:** Proyecto final
+**Lenguajes:** Modelos de referencia en Python y TypeScript; cualquier lenguaje de producción
+**Prerrequisitos:** Fase 11, Fase 13, Fase 14, Fase 17 y Fase 18
 **Análisis MCP en profundidad requeridos:** [Lección 28: Contratos de herramientas](../../../13-tools-and-protocols/28-mcp-tool-contracts-and-content/docs/en.md), [Lección 29: Fiabilidad](../../../13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control/docs/en.md), [Lección 30: Cadena de suministro del Registry](../../../13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift/docs/en.md) y [Lección 31: Operaciones de conformidad](../../../13-tools-and-protocols/31-mcp-conformance-versioning-and-operations/docs/en.md)
 **Objetivo de protocolo:** MCP `2026-07-28`
-**Time:** ~25 horas
+**Tiempo:** ~25 horas
 
 ## Objetivos de aprendizaje
 
@@ -150,15 +150,15 @@ Rechaza los encabezados espejo discordantes con el error `-32020` especificado. 
 
 ```mermaid
 flowchart LR
-  R[Registry API] --> J[server.json]
-  J --> C[MCP client]
+  R[API de registro] --> J[server.json]
+  J --> C[Cliente MCP]
   C --> D[server/discover]
   C --> L[tools/list]
-  C --> G[Authorization and policy gateway]
-  G --> RO[Read-only MCP replicas]
-  G --> RW[State-changing MCP replicas]
-  RO --> A[Audit sink]
-  RW --> H[Approval record]
+  C --> G[Compuerta de autorización y políticas]
+  G --> RO[Réplicas MCP de solo lectura]
+  G --> RW[Réplicas MCP con cambios de estado]
+  RO --> A[Sumidero de auditoría]
+  RW --> H[Registro de aprobaciones]
   RW --> A
 ```
 

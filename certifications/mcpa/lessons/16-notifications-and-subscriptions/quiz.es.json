@@ -1,24 +1,24 @@
 {
   "lesson": "16-notifications-and-subscriptions",
-  "title": "El stream de suscripciones: notificaciones, progreso y cancelación",
+  "title": "El flujo de suscripciones: notificaciones, progreso y cancelación",
   "questions": [
     {
       "stage": "pre",
-      "question": "La lista de tools de un servidor acababa de cambiar. ¿Por qué no puede reportar ese cambio como la respuesta a una petición ordinaria?",
+      "question": "La lista de herramientas de un servidor acababa de cambiar. ¿Por qué no puede reportar ese cambio como la respuesta a una petición ordinaria?",
       "options": [
-        "La capacidad de tools tiene que renegociarse primero con una llamada de descubrimiento nueva",
-        "El cliente debe sondear la lista de tools de nuevo antes de que cualquier cambio sea visible",
+        "La capacidad de herramientas tiene que renegociarse primero con una llamada de descubrimiento nueva",
+        "El cliente debe sondear la lista de herramientas de nuevo antes de que cualquier cambio sea visible",
         "Una respuesta cierra la petición a la que contesta, no dejando nada abierto para el cambio",
         "JSON-RPC no permite a un servidor enviar un mensaje no solicitado, ni siquiera"
       ],
       "correct": 2,
-      "explanation": "Una respuesta JSON-RPC está ligada a la única petición que cierra, por lo que un cambio en curso sin ninguna petición en vuelo necesita una notification por un stream en su lugar."
+      "explanation": "Una respuesta JSON-RPC está ligada a la única petición que cierra, por lo que un cambio en curso sin ninguna petición en vuelo necesita una notification por un flujo en su lugar."
     },
     {
       "stage": "check",
-      "question": "Un cliente abre un stream subscriptions/listen con un id de petición nuevo. ¿Qué debe ser el primer mensaje de ese stream?",
+      "question": "Un cliente abre un flujo subscriptions/listen con un id de petición nuevo. ¿Qué debe ser el primer mensaje de ese stream?",
       "options": [
-        "resources/subscribe, confirmando que la vigilancia del resource se registró correctamente",
+        "resources/subscribe, confirmando que la vigilancia del recurso se registró correctamente",
         "Un resultado tools/list vacío que solo confirma que el nuevo stream se abrió",
         "notifications/resources/updated, informando lo que el servidor produzca primero",
         "notifications/subscriptions/acknowledged, llevando el id de la petición listen como subscriptionId"
@@ -30,13 +30,13 @@
       "stage": "check",
       "question": "Una petición tools/call incluye un progressToken y el servidor informa del progreso mientras se ejecuta. ¿Dónde aparecen esas notificaciones de progreso?",
       "options": [
-        "Solo en el canal de respuesta de esa misma petición, nunca en un stream listen",
+        "Solo en el canal de respuesta de esa misma petición, nunca en un flujo listen",
         "En un canal de registro separado que está condicionado por una configuración logLevel",
-        "En el stream que haya acuseado por última vez una suscripción para ese cliente",
-        "En el stream subscriptions/listen, etiquetado con ese mismo id de suscripción"
+        "En el flujo que haya acuseado por última vez una suscripción para ese cliente",
+        "En el flujo subscriptions/listen, etiquetado con ese mismo id de suscripción"
       ],
       "correct": 0,
-      "explanation": "Las notificaciones de progreso están acotadas a la petición que llevaba el progressToken y viajan solo por su canal de respuesta; nunca llevan un id de suscripción y nunca aparecen en un stream listen."
+      "explanation": "Las notificaciones de progreso están acotadas a la petición que llevaba el progressToken y viajan solo por su canal de respuesta; nunca llevan un id de suscripción y nunca aparecen en un flujo listen."
     },
     {
       "stage": "check",
@@ -44,20 +44,20 @@
       "options": [
         "Cerrar el stdin del subproceso para que el servidor trate el tubo cerrado como una cancelación",
         "Enviar una notificación notifications/cancelled que nombre el id exacto de la petición",
-        "Enviar un tools/call nuevo para el mismo id con un objeto arguments vacío",
+        "Enviar una nueva solicitud tools/call para el mismo id con un objeto arguments vacío",
         "Esperar, ya que stdio no tiene forma de cancelar una petición una vez que empieza"
       ],
       "correct": 1,
-      "explanation": "En stdio no hay un stream por petición que cerrar, por lo que el cliente cancela enviando notifications/cancelled con el id de la petición a la que ya no quiere respuesta."
+      "explanation": "En stdio no hay un flujo por petición que cerrar, por lo que el cliente cancela enviando notifications/cancelled con el id de la petición a la que ya no quiere respuesta."
     },
     {
       "stage": "post",
-      "question": "Un servidor termina una suscripción durante un apagado planificado, en lugar de que la conexión simplemente se caiga. ¿Qué debe enviar antes de cerrar el stream?",
+      "question": "Un servidor termina una suscripción durante un apagado planificado, en lugar de que la conexión simplemente se caiga. ¿Qué debe enviar antes de cerrar el flujo?",
       "options": [
         "Una petición subscriptions/listen nueva, propia, dirigida de vuelta al cliente",
         "Un mensaje notifications/cancelled que nombre cada resource que la suscripción vigilaba",
         "Un resultado para la petición listen original, complete, con el id de suscripción",
-        "Nada en absoluto, ya que un stream guiado por notificaciones nunca recibe un mensaje de cierre"
+        "Nada en absoluto, ya que un flujo guiado por notificaciones nunca recibe un mensaje de cierre"
       ],
       "correct": 2,
       "explanation": "Un servidor que termina una suscripción a propósito debería responder a la petición listen original con un resultado complete que lleve el id de suscripción, para que el cliente pueda distinguir un final limpio de una caída abrupta del transporte."
@@ -66,7 +66,7 @@
       "stage": "post",
       "question": "Un proceso de servidor por stdio se reinicia tras un fallo. ¿Qué debe hacer el cliente para seguir recibiendo las notificaciones a las que se había suscrito?",
       "options": [
-        "Enviar un encabezado Last-Event-ID para que el stream continúe desde donde se interrumpió",
+        "Enviar un encabezado Last-Event-ID para que el flujo continúe desde donde se interrumpió",
         "Reconectarse y esperar, ya que el nuevo proceso reanuda automáticamente cada suscripción anterior",
         "No hacer nada, porque el estado de suscripción sobrevive a un reinicio en disco",
         "Reenviar subscriptions/listen con un id nuevo, ya que el nuevo proceso no recuerda nada"

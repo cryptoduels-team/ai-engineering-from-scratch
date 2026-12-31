@@ -1,6 +1,6 @@
 {
   "lesson": "23-otel-genai-conventions",
-  "title": "OpenTelemetry GenAI Semantic Conventions",
+  "title": "Convenciones semánticas GenAI de OpenTelemetry",
   "questions": [
     {
       "stage": "pre",

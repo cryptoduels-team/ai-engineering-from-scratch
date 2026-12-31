@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "imbalanced-pre-1",
+      "stage": "pre",
+      "question": "Un conjunto de datos de detección de fraude tiene 99.9% de transacciones legítimas y 0.1% de fraude. Un modelo predice 'legítima' para cada transacción. ¿Cuál es su exactitud?",
+      "options": [
+        "99.9%",
+        "0.1%",
+        "50%",
+        "100%"
+      ],
+      "correct": 0,
+      "explanation": "Exactitud = 999/1000 = 99.9%. El modelo no detecta ningún fraude pero parece excelente según la exactitud. Esta es precisamente la razón por la que la exactitud es peligrosa para conjuntos de datos desbalanceados."
+    },
+    {
+      "id": "imbalanced-pre-2",
+      "stage": "pre",
+      "question": "¿Qué métrica identificaría correctamente como inútil al modelo que siempre predice negativo?",
+      "options": [
+        "Exactitud (99.9%)",
+        "Tasa de verdaderos negativos (100%)",
+        "Recall (0%) o puntuación F1 (0%)",
+        "Especificidad (100%)"
+      ],
+      "correct": 2,
+      "explanation": "Recall = TP/(TP+FN) = 0/total_positives = 0%. F1 = 2*0*0/(0+0) = 0. Ambas muestran correctamente que el modelo no detecta nada de la clase positiva. La exactitud oculta este fallo."
+    },
+    {
+      "id": "imbalanced-post-1",
+      "stage": "post",
+      "question": "¿Cómo genera SMOTE muestras sintéticas de la clase minoritaria?",
+      "options": [
+        "Invirtiendo las etiquetas de las muestras de la clase mayoritaria",
+        "Interpolando entre una muestra minoritaria y uno de sus K vecinos minoritarios más cercanos",
+        "Generando puntos aleatorios en cualquier parte del espacio de características",
+        "Duplicando exactamente muestras minoritarias existentes"
+      ],
+      "correct": 1,
+      "explanation": "SMOTE elige un punto de la clase minoritaria, selecciona uno de sus K vecinos minoritarios más cercanos y crea un punto nuevo en el segmento de recta entre ellos: new = x + rand(0,1) * (neighbor - x). Esto produce muestras verosímiles y no duplicadas."
+    },
+    {
+      "id": "imbalanced-post-2",
+      "stage": "post",
+      "question": "Bajas el umbral de clasificación de 0.5 a 0.3 en un conjunto de datos desbalanceado. ¿Qué ocurre con la precisión y el recall?",
+      "options": [
+        "Tanto la precisión como el recall aumentan",
+        "La precisión aumenta pero el recall disminuye",
+        "El recall aumenta (se detectan más positivos) pero la precisión disminuye (más falsos positivos)",
+        "Ninguno cambia -- el umbral solo afecta la velocidad"
+      ],
+      "correct": 2,
+      "explanation": "Bajar el umbral significa que más muestras se predicen como positivas. Esto captura más verdaderos positivos (sube el recall) pero también añade más falsos positivos (baja la precisión). El ajuste del umbral intercambia precisión por recall."
+    },
+    {
+      "id": "imbalanced-post-3",
+      "stage": "post",
+      "question": "¿Por qué el AUPRC (área bajo la curva de precisión-recall) es más informativo que el AUC-ROC en conjuntos de datos muy desbalanceados?",
+      "options": [
+        "El AUC-ROC no se puede calcular para datos desbalanceados",
+        "El AUPRC no requiere un umbral",
+        "El AUPRC siempre es más alto que el AUC-ROC",
+        "Un clasificador aleatorio tiene un AUPRC igual a la tasa de la clase positiva (por ejemplo, 0.001), lo que hace visibles las mejoras, mientras que el AUC-ROC parte de 0.5 sin importar el desbalance"
+      ],
+      "correct": 3,
+      "explanation": "Con datos desbalanceados, el AUC-ROC puede parecer engañosamente bueno porque la gran cantidad de verdaderos negativos infla la tasa de verdaderos negativos. La línea base del AUPRC equivale a la tasa de positivos, lo que hace que las mejoras reales en la detección de la clase minoritaria sean mucho más evidentes."
+    }
+  ]
+}

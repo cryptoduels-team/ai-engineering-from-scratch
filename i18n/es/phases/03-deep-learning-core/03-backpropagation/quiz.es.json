@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué es la regla de la cadena en el contexto de las redes neuronales?",
+      "options": [
+        "Una técnica para agrupar datos en lotes",
+        "Un método para inicializar los pesos",
+        "Una regla para encadenar capas entre sí",
+        "Si y = f(g(x)), entonces dy/dx = f'(g(x)) * g'(x) -- multiplica las derivadas a lo largo del camino"
+      ],
+      "correct": 3,
+      "explanation": "La regla de la cadena te permite calcular la derivada de una función compuesta multiplicando las derivadas locales en cada paso. La retropropagación aplica esto sistemáticamente a lo largo del grafo computacional.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué la retropropagación es más eficiente que calcular cada gradiente de manera independiente?",
+      "options": [
+        "Usa menos memoria",
+        "Calcula todos los gradientes en una sola pasada hacia atrás en lugar de una pasada hacia adelante por parámetro",
+        "Solo funciona en redes pequeñas",
+        "Evita usar la regla de la cadena"
+      ],
+      "correct": 1,
+      "explanation": "Calcular los gradientes de manera independiente requiere una pasada hacia adelante por parámetro (millones de pasadas para una red grande). La retropropagación calcula todos los gradientes en una sola pasada hacia atrás reutilizando los valores intermedios almacenados durante la pasada hacia adelante.",
+      "stage": "pre"
+    },
+    {
+      "question": "En la pasada hacia atrás, ¿por qué usamos '+=' en lugar de '=' al acumular gradientes?",
+      "options": [
+        "Es una convención de Python",
+        "Un valor puede usarse en múltiples operaciones, por lo que su gradiente es la suma de los gradientes de todos los caminos",
+        "Hace que el código se ejecute más rápido",
+        "Evita el desbordamiento"
+      ],
+      "correct": 1,
+      "explanation": "Cuando un Value se usa como entrada de múltiples operaciones (por ejemplo, x usado tanto en x*w1 como en x*w2), su gradiente total es la suma de los gradientes que fluyen de vuelta desde cada operación. Usar += acumula esto correctamente.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué causa el problema del desvanecimiento del gradiente en redes profundas con sigmoide?",
+      "options": [
+        "La función de pérdida está mal elegida",
+        "La red tiene demasiados parámetros",
+        "La tasa de aprendizaje es demasiado pequeña",
+        "La derivada de la sigmoide tiene un máximo de 0.25, por lo que los gradientes se reducen exponencialmente a través de las capas"
+      ],
+      "correct": 3,
+      "explanation": "La derivada de la sigmoide alcanza su máximo en 0.25 (cuando z=0). Cada capa multiplica el gradiente por 0.25 como máximo, de modo que después de 10 capas el gradiente es como máximo 0.25^10 = ~0.000001 de la señal original.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué es importante el orden topológico en el pase hacia atrás?",
+      "options": [
+        "Reduce el uso de memoria",
+        "Acelera el pase hacia adelante",
+        "Garantiza que el gradiente de cada nodo se acumule por completo antes de propagarlo a sus hijos",
+        "Hace que el código sea más limpio"
+      ],
+      "correct": 2,
+      "explanation": "El orden topológico garantiza que procesemos los nodos en el orden correcto: el gradiente de un nodo debe acumularse por completo a partir de todos los caminos posteriores antes de propagarlo a través de él. Sin este orden, los gradientes estarían incompletos.",
+      "stage": "post"
+    }
+  ]
+}

@@ -32,8 +32,8 @@ Aquí está la demostración. Una capa lineal calcula $f(x) = Wx + b$. Apila dos
 
 ```math
 \begin{aligned}
-\text{Layer 1:} \quad h &= W_1 x + b_1 \\
-\text{Layer 2:} \quad y &= W_2 h + b_2
+\text{Capa 1:} \quad h &= W_1 x + b_1 \\
+\text{Capa 2:} \quad y &= W_2 h + b_2
 \end{aligned}
 ```
 
@@ -113,7 +113,7 @@ Rectified Linear Unit. Popularizada para el aprendizaje profundo por Nair y Hint
 Rango de salida: $[0, \infty)$. La derivada es trivialmente simple:
 
 ```math
-\text{relu}'(x) = \begin{cases} 1 & \text{if } x > 0 \\ 0 & \text{if } x \le 0 \end{cases}
+\text{relu}'(x) = \begin{cases} 1 & \text{si } x > 0 \\ 0 & \text{si } x \le 0 \end{cases}
 ```
 
 No hay gradiente que se desvanezca para entradas positivas. El gradiente es exactamente 1 y pasa directo. Por esto las redes profundas se volvieron entrenables -- ReLU preserva la magnitud del gradiente a través de las capas.
@@ -125,7 +125,7 @@ Pero existe un modo de fallo: el problema de la neurona muerta. Si la entrada po
 La solución más simple para las neuronas muertas.
 
 ```math
-\text{leaky\_relu}(x) = \begin{cases} x & \text{if } x > 0 \\ \alpha x & \text{if } x \le 0 \end{cases}
+\text{leaky\_relu}(x) = \begin{cases} x & \text{si } x > 0 \\ \alpha x & \text{si } x \le 0 \end{cases}
 ```
 
 Donde $\alpha$ es una constante pequeña, típicamente 0.01. El lado negativo tiene una pendiente pequeña en lugar de cero, así que las neuronas muertas siguen recibiendo una señal de gradiente y pueden recuperarse.
@@ -172,28 +172,28 @@ Cada salida está entre 0 y 1. Todas las salidas suman 1. Esto la convierte en l
 
 ```mermaid
 graph LR
-    subgraph "Activation Functions"
-        S["Sigmoid<br/>Range: (0,1)<br/>Saturates both ends"]
-        T["Tanh<br/>Range: (-1,1)<br/>Zero-centered"]
-        R["ReLU<br/>Range: [0,inf)<br/>Dead neurons"]
-        G["GELU<br/>Range: ~(-0.17,inf)<br/>Smooth gating"]
+    subgraph "Funciones de activación"
+        S["Sigmoid<br/>Rango: (0,1)<br/>Satura ambos extremos"]
+        T["Tanh<br/>Rango: (-1,1)<br/>Centrada en cero"]
+        R["ReLU<br/>Rango: [0,inf)<br/>Neuronas muertas"]
+        G["GELU<br/>Rango: ~(-0.17,inf)<br/>Gating suave"]
     end
-    S -->|"Vanishing gradient"| Problem["Deep networks<br/>don't train"]
-    T -->|"Less severe but<br/>still vanishes"| Problem
-    R -->|"Gradient = 1<br/>for x > 0"| Solution["Deep networks<br/>train fast"]
-    G -->|"Smooth gradient<br/>everywhere"| Solution
+    S -->|"Gradiente que <br/>se desvanece"| Problem["Redes profundas<br/>no entrenan"]
+    T -->|"Menos severo pero<br/>igual se desvanece"| Problem
+    R -->|"Gradiente = 1<br/>para x > 0"| Solution["Redes profundas<br/>entrenan rápido"]
+    G -->|"Gradiente suave<br/>en todas partes"| Solution
 ```
 
 ### Comparación del flujo de gradientes
 
 ```mermaid
 graph TD
-    Input["Input Signal"] --> L1["Layer 1"]
-    L1 --> L5["Layer 5"]
-    L5 --> L10["Layer 10"]
-    L10 --> Output["Output"]
+    Input["Señal de entrada"] --> L1["Capa 1"]
+    L1 --> L5["Capa 5"]
+    L5 --> L10["Capa 10"]
+    L10 --> Output["Salida"]
 
-    subgraph "Gradient at Layer 1"
+    subgraph "Gradiente en la capa 1"
         SigGrad["Sigmoid: ~0.000001"]
         TanhGrad["Tanh: ~0.001"]
         ReluGrad["ReLU: ~1.0"]
@@ -205,19 +205,19 @@ graph TD
 
 ```mermaid
 flowchart TD
-    Start["What are you building?"] --> Hidden{"Hidden layers<br/>or output?"}
+    Start["¿Qué estás construyendo?"] --> Hidden{"¿Capas ocultas<br/>o de salida?"}
 
-    Hidden -->|"Hidden layers"| Arch{"Architecture?"}
-    Hidden -->|"Output layer"| Task{"Task type?"}
+    Hidden -->|"Capas ocultas"| Arch{"¿Arquitectura?"}
+    Hidden -->|"Capa de salida"| Task{"¿Tipo de tarea?"}
 
-    Arch -->|"Transformer / NLP"| GELU["Use GELU"]
-    Arch -->|"CNN / Vision"| ReLU["Use ReLU or Swish"]
-    Arch -->|"RNN / LSTM"| Tanh["Use Tanh"]
-    Arch -->|"Simple MLP"| ReLU2["Use ReLU"]
+    Arch -->|"Transformer / NLP"| GELU["Usa GELU"]
+    Arch -->|"CNN / Visión"| ReLU["Usa ReLU o Swish"]
+    Arch -->|"RNN / LSTM"| Tanh["Usa Tanh"]
+    Arch -->|"MLP simple"| ReLU2["Usa ReLU"]
 
-    Task -->|"Binary classification"| Sigmoid["Use Sigmoid"]
-    Task -->|"Multi-class classification"| Softmax["Use Softmax"]
-    Task -->|"Regression"| Linear["Use Linear (no activation)"]
+    Task -->|"Clasificación binaria"| Sigmoid["Usa Sigmoid"]
+    Task -->|"Clasificación <br/>multiclase"| Softmax["Usa Softmax"]
+    Task -->|"Regresión"| Linear["Usa lineal (sin activación)"]
 ```
 
 ```figure

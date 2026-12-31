@@ -1,8 +1,8 @@
 {
   "id": "int8-quantization",
-  "title": "Cuantización int8 simétrica",
+  "title": "Cuantización simétrica en int8",
   "kind": "implement",
-  "summary": "Cuantización int8 absmax con una escala por tensor y una por fila, con desquantización y regla de fila cero.",
+  "summary": "Cuantiza en int8 según el máximo absoluto, con escala por tensor o por fila. Invierte la cuantización y trata las filas de ceros.",
   "difficulty": "medium",
   "tags": [
     "quantization",

@@ -2,7 +2,7 @@
 
 > Tres rutas y una línea de log te dicen en un minuto si el servidor está arriba, si cargó el modelo correcto, y cuánto puede contener.
 
-Tu servidor arrancó y quieres saber que funciona antes de enviarle tráfico real. Al terminar esta sección puedes consultar la ruta de health, la lista de modelos, las métricas, y el tamaño de la caché KV.
+Tu servidor arrancó y quieres saber que funciona antes de enviarle tráfico real. Al terminar esta sección puedes consultar la ruta de health, la lista de modelos y las métricas. También puedes leer el tamaño de la caché KV.
 
 ## Consulta la ruta de health
 
@@ -54,7 +54,7 @@ note: Una línea del log de arranque.
 
 El primer número es el total de tokens de contexto que el servidor puede sostener entre todos los usuarios. El segundo número es cuántas peticiones de la longitud máxima completa caben al mismo tiempo. Con peticiones más cortas caben más, y el número sube.
 
-Si el primer número es mucho más pequeño de lo esperabas, quizá otro programa esté ocupando memoria de GPU, o la fracción de memoria sea baja. [La página de memoria](#s-count-the-memory-before-you-pick-a-gpu) muestra cómo predecir este número antes de arrancar.
+Si el primer número es mucho más pequeño de lo esperabas, quizá otro programa esté ocupando memoria de GPU. También puede ser que la fracción de memoria sea baja. [La página de memoria](#s-count-the-memory-before-you-pick-a-gpu) muestra cómo predecir este número antes de arrancar.
 
 ## Lee las métricas
 

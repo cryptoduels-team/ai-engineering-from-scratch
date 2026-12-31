@@ -1,51 +1,51 @@
 {
   "lesson": "10-multi-agent-software-team",
-  "title": "Capstone 10 — Multi-Agent Software Engineering Team",
+  "title": "Proyecto final 10 — Equipo de ingeniería de software multiagente",
   "questions": [
     {
       "stage": "pre",
-      "question": "Why does a single-agent harness hit a ceiling on large tasks even with a 200k-token context?",
+      "question": "¿Por qué un harness de agente único choca con un techo en tareas grandes incluso con un contexto de 200k tokens?",
       "options": [
-        "Models lack support for git",
-        "Single agents cannot make tool calls",
-        "Context cannot hold the architecture plan, four parallel codebase slices, reviewer commentary, and test output at once",
-        "Sandboxes refuse to host more than one process"
+        "A los modelos les falta soporte para git",
+        "Los agentes únicos no pueden hacer llamadas a herramientas",
+        "El contexto no puede contener a la vez el plan de arquitectura, cuatro porciones paralelas del código base, los comentarios del revisor y la salida de las pruebas",
+        "Los sandbox rechazan hospedar más de un proceso"
       ],
       "correct": 2,
       "explanation": ""
     },
     {
       "stage": "pre",
-      "question": "What does the architect role own in this factory shape?",
+      "question": "¿De qué se hace cargo el rol de arquitecto en esta forma de fábrica?",
       "options": [
-        "Running the test suite in a clean sandbox",
-        "Reading the issue and emitting a plan with subtasks that have explicit interfaces",
-        "Reviewing the merged diff for hallucinations",
-        "Force-merging branches when coders disagree"
+        "Ejecutar la suite de pruebas en un sandbox limpio",
+        "Leer el issue y emitir un plan con subtareas que tengan interfaces explícitas",
+        "Revisar el diff fusionado en busca de alucinaciones",
+        "Forzar la fusión de ramas cuando los programadores discrepan"
       ],
       "correct": 1,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "Why does each coder work in its own git worktree plus a Daytona sandbox?",
+      "question": "¿Por qué cada programador trabaja en su propio git worktree más un sandbox de Daytona?",
       "options": [
-        "The architect requires worktree IDs",
-        "Daytona is the only sandbox that supports SSH",
-        "Isolated working trees let N coders implement subtasks in parallel without stepping on shared files",
-        "Worktrees are faster to clone than branches"
+        "El arquitecto requiere IDs de worktree",
+        "Daytona es el único sandbox que soporta SSH",
+        "Los árboles de trabajo aislados permiten que N programadores implementen subtareas en paralelo sin pisarse archivos compartidos",
+        "Los worktree se clonan más rápido que las ramas"
       ],
       "correct": 2,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "What constraint is placed on the reviewer to keep it honest?",
+      "question": "¿Qué restricción se impone al revisor para mantenerlo honesto?",
       "options": [
-        "It cannot approve diffs it authored or proposed",
-        "It can only run after the tester signs off",
-        "It must approve every diff it reads",
-        "It must be the same model as the architect"
+        "No puede aprobar diffs que él mismo haya escrito o propuesto",
+        "Solo puede ejecutarse después de que el tester dé su visto bueno",
+        "Debe aprobar todo diff que lee",
+        "Debe ser el mismo modelo que el arquitecto"
       ],
       "correct": 0,
       "explanation": ""

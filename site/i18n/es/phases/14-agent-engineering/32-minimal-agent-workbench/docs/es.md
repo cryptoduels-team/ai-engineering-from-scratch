@@ -2,10 +2,10 @@
 
 > El banco de trabajo útil más pequeño son tres archivos: un router de instrucciones en la raíz, un archivo de estado y un tablero de tareas. Todo lo demás se monta encima. Si un repo no puede sostener estos tres, ningún modelo lo salvará.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 31 (Por qué los modelos capaces siguen fallando)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 31 (Por qué los modelos capaces siguen fallando)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
@@ -26,7 +26,7 @@ Tres archivos. Cada uno con una función. Cada uno lo bastante legible por máqu
 
 ```mermaid
 flowchart LR
-  Agent[Agent Loop] --> Router[AGENTS.md]
+  Agent[Bucle del agente] --> Router[AGENTS.md]
   Router --> State[agent_state.json]
   Router --> Board[task_board.json]
   State --> Agent

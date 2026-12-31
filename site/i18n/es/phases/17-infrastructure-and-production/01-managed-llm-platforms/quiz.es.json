@@ -1,6 +1,6 @@
 {
   "lesson": "01-managed-llm-platforms",
-  "title": "Managed LLM Platforms — Bedrock, Vertex AI, Azure OpenAI",
+  "title": "Plataformas LLM gestionadas — Bedrock, Vertex AI, Azure OpenAI",
   "questions": [
     {
       "stage": "pre",

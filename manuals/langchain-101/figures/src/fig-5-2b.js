@@ -23,14 +23,14 @@ function panel(f, c, key) {
 
 module.exports = figure('fig-5-2b', {
   height: 370,
-  title: 'Runs por segundo y p99 de escritura de checkpoint en un AsyncPostgresSaver, por threads',
-  desc: `Dos gráficos de puntos contra threads simultáneos, 1, 4, 16 y 64, en escala log, dos runs por punto, en el guest servidor x86 con Qwen3 4B en CPU. Izquierda: runs por segundo. Una conexión da ${list('single', 1, 'runs_per_s', 2)} en 1 thread y ${list('single', 64, 'runs_per_s', 2)} en 64. Un pool de 20 da ${list('pool20', 1, 'runs_per_s', 2)} en 1 thread y ${list('pool20', 64, 'runs_per_s', 2)} en 64. Derecha: el p99 de aput en ms, en escala log. En 64 threads son ${list('single', 64, 'aput_p99_ms', 0)} ms con una conexión y ${list('pool20', 64, 'aput_p99_ms', 0)} ms con el pool.`,
+  title: 'Ejecuciones por segundo y p99 de escritura de checkpoint en un AsyncPostgresSaver, por threads',
+  desc: `Dos gráficos de puntos contra threads simultáneos, 1, 4, 16 y 64, en escala log, dos ejecuciones por punto, en el guest servidor x86 con Qwen3 4B en CPU. Izquierda: ejecuciones por segundo. Una conexión da ${list('single', 1, 'runs_per_s', 2)} en 1 thread y ${list('single', 64, 'runs_per_s', 2)} en 64. Un pool de 20 da ${list('pool20', 1, 'runs_per_s', 2)} en 1 thread y ${list('pool20', 64, 'runs_per_s', 2)} en 64. Derecha: el p99 de aput en ms, en escala log. En 64 threads son ${list('single', 64, 'aput_p99_ms', 0)} ms con una conexión y ${list('pool20', 64, 'aput_p99_ms', 0)} ms con el pool.`,
 }, f => {
-  const left = chart(f, { x: 60, y: 40, w: 220, h: 230, xScale: 'log2', xDomain: [0.8, 80], yDomain: [0, 0.3], xTicks: levels, yTicks: [0, 0.1, 0.2, 0.3], yLabel: 'runs por segundo', xLabel: 'threads simultáneos' });
+  const left = chart(f, { x: 60, y: 40, w: 220, h: 230, xScale: 'log2', xDomain: [0.8, 80], yDomain: [0, 0.3], xTicks: levels, yTicks: [0, 0.1, 0.2, 0.3], yLabel: 'ejecuciones por segundo', xLabel: 'threads simultáneos' });
   panel(f, left, 'runs_per_s');
   const right = chart(f, { x: 380, y: 40, w: 220, h: 230, xScale: 'log2', yScale: 'log10', xDomain: [0.8, 80], yDomain: [1, 1000], xTicks: levels, yTicks: [1, 10, 100, 1000], yLabel: 'aput p99, ms', xLabel: 'threads simultáneos' });
   panel(f, right, 'aput_p99_ms');
   legend(f, setups, 60, 318);
-  f.text(60, 344, `Cada punto es una run. Las ${data.runs_right_total} de ${data.runs_total} runs respondieron bien, con ${data.errors_total} errores.`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(60, 360, 'El p99 se mide en el client, así que incluye la espera del event loop.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(60, 344, `Cada punto es una ejecución. Las ${data.runs_right_total} de ${data.runs_total} ejecuciones respondieron bien, con ${data.errors_total} errores.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(60, 360, 'El p99 se mide en el cliente, así que incluye la espera del bucle de eventos.', { size: 11, serif: true, hue: 'ink-soft' });
 });

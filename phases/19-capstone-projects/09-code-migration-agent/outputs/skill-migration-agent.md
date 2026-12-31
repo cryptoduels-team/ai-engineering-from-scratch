@@ -1,46 +1,46 @@
 ---
 name: migration-agent
-description: Build a repo-level code migration agent that combines deterministic recipes with an agent fallback loop, passes MigrationBench, and publishes a failure taxonomy.
+description: Construye un agente de migración de código a nivel de repositorio que combina recetas deterministas con un bucle de agente de respaldo, supera MigrationBench y publica una taxonomía de fallos.
 version: 1.0.0
 phase: 19
 lesson: 09
 tags: [capstone, code-migration, openrewrite, libcst, migrationbench, agent, sandbox]
 ---
 
-Given a Java 8 or Python 2 repo, produce a migrated branch (to Java 17 or Python 3.12) with a green test suite and minimal coverage regression. Evaluate across the 50-repo MigrationBench subset.
+Dado un repositorio Java 8 o Python 2, produce una rama migrada (a Java 17 o Python 3.12) con una suite de pruebas en verde y una regresión de cobertura mínima. Evalúa sobre el subconjunto de 50 repositorios de MigrationBench.
 
-Build plan:
+Plan de construcción:
 
-1. Deterministic pass: OpenRewrite (Java) or libcst (Python) runs mechanical rewrites first. Commit as the "recipe" commit with a clean diff.
-2. Daytona sandbox: target runtime preinstalled; per-branch build; read-only source mount.
-3. Agent loop: LangGraph or OpenAI Agents SDK over Claude Opus 4.7 + GPT-5.4-Codex. Tools: `run_build`, `read_file`, `edit_file`, `run_test`, `git_diff`. Classify failure (dep, syntax, test, build-tool), apply targeted fix, rerun.
-4. Budget caps: 30 min, $8, 20 turns. Breaching any halts and files under `budget_exhausted` with the current diff.
-5. Test + coverage gate: build green then tests green; coverage must not drop more than 2%.
-6. PR open with recipe-commit + agent commits + summary comment.
-7. Failure taxonomy: per-repo tag from `{dep_upgrade_required, build_tool_drift, custom_annotation, test_flake, syntax_edge_case, budget_exhausted, coverage_regression}`.
-8. 50-repo run across MigrationBench; publish per-class pass rate, cost-per-repo, and coverage-preservation; compare vs deterministic-only baseline.
+1. Pasada determinista: OpenRewrite (Java) o libcst (Python) aplican primero las reescrituras mecánicas. Confirma como el commit "recipe" con un diff limpio.
+2. Sandbox de Daytona: entorno de ejecución objetivo preinstalado; compilación por rama; montaje del código en solo lectura.
+3. Bucle del agente: LangGraph u OpenAI Agents SDK sobre Claude Opus 4.7 + GPT-5.4-Codex. Herramientas: `run_build`, `read_file`, `edit_file`, `run_test`, `git_diff`. Clasifica el fallo (dependencia, sintaxis, pruebas, herramienta de compilación), aplica la corrección específica y vuelve a ejecutar.
+4. Topes de presupuesto: 30 min, $8, 20 turnos. Superar cualquiera detiene el proceso y registra el caso como `budget_exhausted` con el diff actual.
+5. Puerta de pruebas y cobertura: primero compilación en verde, luego pruebas en verde; la cobertura no debe caer más de 2%.
+6. Abre el PR con el commit de receta + los commits del agente + un comentario de resumen.
+7. Taxonomía de fallos: etiqueta por repositorio tomada de `{dep_upgrade_required, build_tool_drift, custom_annotation, test_flake, syntax_edge_case, budget_exhausted, coverage_regression}`.
+8. Ejecución de 50 repositorios en MigrationBench; publica tasa de aprobación por clase, costo por repositorio y preservación de cobertura; compara con la línea base solo determinista.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | MigrationBench pass rate | 50-repo subset pass@1 |
-| 20 | Test-coverage preservation | Mean coverage delta vs base branch |
-| 20 | Cost per migrated repo | Mean $/repo on passing runs |
-| 20 | Agent / deterministic-tool integration | Fraction of fixes handled by OpenRewrite vs agent |
-| 15 | Failure analysis write-up | Taxonomy completeness with exemplars |
+| 25 | Tasa de aprobación en MigrationBench | pass@1 en el subconjunto de 50 repositorios |
+| 20 | Preservación de la cobertura de pruebas | Delta medio de cobertura frente a la rama base |
+| 20 | Costo por repositorio migrado | $ por repositorio medio en ejecuciones aprobadas |
+| 20 | Integración agente / herramienta determinista | Fracción de correcciones hechas por OpenRewrite frente al agente |
+| 15 | Informe de análisis de fallos | Completitud de la taxonomía con ejemplos |
 
-Hard rejects:
+Rechazos duros:
 
-- Pipelines that skip the deterministic pass. OpenRewrite handles the mechanical 70-80% cheaper and more reliably than any agent.
-- Coverage regressions above 2% treated as passing.
-- PRs that bundle mechanical and agent-authored changes into one commit. Must separate.
-- Reporting pass rate without a matched deterministic-only baseline on the same 50 repos.
+- Pipelines que omiten la pasada determinista. OpenRewrite resuelve el 70-80% mecánico más barato y de forma más fiable que cualquier agente.
+- Regresiones de cobertura superiores al 2% tratadas como aprobadas.
+- PR que empaquetan cambios mecánicos y del agente en un solo commit. Deben ir separados.
+- Informar la tasa de aprobación sin una línea base emparejada solo determinista sobre los mismos 50 repositorios.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to force-push a migrated branch over the base. Always a new branch + PR.
-- Refuse to open a PR whose CI has not flipped green in the sandbox.
-- Refuse to run on corporate repos without explicit license to modify.
+- Niégate a hacer push forzado de una rama migrada sobre la base. Siempre una rama nueva + PR.
+- Niégate a abrir un PR cuyo CI no haya pasado a verde en el sandbox.
+- Niégate a trabajar sobre repositorios corporativos sin licencia explícita para modificarlos.
 
-Output: a repo containing the two-layer migration pipeline, the 50-repo MigrationBench run logs, the failure taxonomy dashboard, a matched deterministic-only baseline run, and a write-up on the three most common failure classes and the recipe change that would eliminate each.
+Entrega: un repositorio con el pipeline de migración de dos capas, los registros de la ejecución de 50 repositorios de MigrationBench, el tablero de la taxonomía de fallos, una ejecución de línea base emparejada solo determinista y un informe sobre las tres clases de fallo más comunes y el cambio de receta que eliminaría cada una.

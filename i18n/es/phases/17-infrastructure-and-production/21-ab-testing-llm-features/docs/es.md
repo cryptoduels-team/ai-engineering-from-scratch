@@ -106,7 +106,7 @@ Esta lección produce `outputs/skill-ab-plan.md`. Dados un cambio de funcionalid
 
 1. Ejecuta `code/main.py`. Para un aumento esperado del 5% con una conversión base del 3%, ¿qué tamaño muestral se necesita para una potencia del 80%?
 2. Elige Statsig o GrowthBook para un cliente regulado del sector salud con despliegue on-prem.
-3. Diseña una prueba A/B que enfrente GPT-4 vs GPT-3.5 en costo por ticket resuelto. ¿Cuál es la métrica principal, la métrica de guardrail y la secundaria?
+3. Diseña una prueba A/B que enfrente GPT-4 vs GPT-3.5 en costo por ticket resuelto. ¿Cuál es la métrica principal, la métrica de salvaguarda y la secundaria?
 4. Tu canary pasa pero la prueba A/B muestra -1,2% de conversión. ¿Despliegas? Escribe los criterios de escalamiento.
 5. Aplica CUPED con una covariable del periodo previo que explica el 60% de la varianza del periodo posterior (correlación al cuadrado 0,6). Calcula el aumento del tamaño muestral efectivo.
 

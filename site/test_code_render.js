@@ -15,6 +15,19 @@ const palette = require('./cmdpalette.js');
 
 const SESSION = '$ pip install numpy \\\n    --quiet\nInstalled numpy\n\n$ python3 main.py --steps 3\nloss 0.25';
 
+test('Spanish lesson illustrations stay inside the local lesson assets directory', () => {
+  const spanishLessonPath = 'phases/09-reinforcement-learning/05-dqn';
+  const image = '![Red "objetivo" & <datos>](../assets/dqn.svg)';
+  const rendered = markdown.parseMd(image, { spanishLessonPath });
+  assert.ok(rendered.includes('src="/i18n/es/phases/09-reinforcement-learning/05-dqn/assets/dqn.svg"'));
+  assert.ok(rendered.includes('alt="Red &quot;objetivo&quot; &amp; &lt;datos&gt;"'));
+  assert.doesNotMatch(markdown.parseMd(image), /<img/);
+  assert.doesNotMatch(markdown.parseMd(image, { spanishLessonPath: 'phases/../outside' }), /<img/);
+  for (const src of ['../assets/../file.svg', 'https://example.org/file.svg', '../assets/file.svg?x=1']) {
+    assert.doesNotMatch(markdown.parseMd(`![Red](${src})`, { spanishLessonPath }), /<img/);
+  }
+});
+
 function renderers() {
   const list = [{ name: 'regex', render: markdown.renderCodeBlock }];
   if (code.engine() === 'shiki') list.push({ name: 'shiki', render: code.render });
@@ -32,9 +45,9 @@ test.before(async () => {
 test('code blocks carry their kind, a label and one Copy button', () => {
   for (const { name, render } of renderers()) {
     const html = render('def f(x):\n    return x + 1', 'python');
-    assert.match(html, /^<div class="cb" data-kind="code" data-lang="python"><div class="cb-head"><span class="cb-label">python<\/span><button type="button" class="cb-copy">Copy<\/button><\/div><pre><code>/, name);
+    assert.match(html, /^<div class="cb" data-kind="code" data-lang="python"><div class="cb-head"><span class="cb-label">python<\/span><button type="button" class="cb-copy">Copiar<\/button><\/div><pre><code>/, name);
     assert.equal((html.match(/class="cb-copy"/g) || []).length, 1, name);
-    assert.equal(pageText(html).replace(/^pythonCopy/, ''), 'def f(x):\n    return x + 1', name);
+    assert.equal(pageText(html).replace(/^pythonCopiar/, ''), 'def f(x):\n    return x + 1', name);
   }
 });
 
@@ -42,7 +55,7 @@ test('console blocks split the prompt, the commands and the output', () => {
   for (const { name, render } of renderers()) {
     const html = render(SESSION, 'console');
     assert.match(html, /data-kind="terminal"/, name);
-    assert.match(headOf(html), /<span class="cb-label">terminal<\/span><button type="button" class="cb-copy">Copy<\/button>/, name);
+    assert.match(headOf(html), /<span class="cb-label">terminal<\/span><button type="button" class="cb-copy">Copiar<\/button>/, name);
     assert.equal((html.match(/<span class="cb-p">\$ <\/span>/g) || []).length, 2, name);
     const commands = [...html.matchAll(/<span class="cb-ln">((?:(?!<span class="cb-ln">)[\s\S])*?)<\/span>(?=\n|<\/code>)/g)].map(match => pageText(match[1]));
     assert.deepEqual(commands, ['pip install numpy \\', '    --quiet', 'python3 main.py --steps 3'], name);
@@ -130,7 +143,7 @@ test('the Copy handler copies commands only from a terminal block and the code f
   const node = text => ({ textContent: text });
   function block(lines, codeText) {
     const root = { querySelectorAll: selector => (selector === '.cb-ln' ? lines.map(node) : []), querySelector: () => node(codeText) };
-    const button = { textContent: 'Copy', closest: selector => (selector === '.cb-copy' ? button : root) };
+    const button = { textContent: 'Copiar', closest: selector => (selector === '.cb-copy' ? button : root) };
     return button;
   }
   const terminal = block(['pip install numpy \\', '    --quiet', 'python3 main.py'], '$ pip install numpy \\\n    --quiet\nInstalled\n$ python3 main.py');
@@ -140,7 +153,7 @@ test('the Copy handler copies commands only from a terminal block and the code f
   listener({ target: { closest: () => null } });
   await Promise.resolve();
   assert.deepEqual(copied, ['pip install numpy \\\n    --quiet\npython3 main.py', 'x = 1\nprint(x)']);
-  assert.equal(terminal.textContent, 'Copied');
+  assert.equal(terminal.textContent, 'Copiado');
 });
 
 test('practice pages render code at build time and leak no answers', () => {
@@ -152,6 +165,8 @@ test('practice pages render code at build time and leak no answers', () => {
   }
   for (const problem of built.problems) {
     const page = built.pages.find(item => item.href === problem.href);
+    const meta = page.html.match(/<p class="pr-prob-meta">(.*?)<\/p>/)[1];
+    assert.doesNotMatch(meta, /<\/span><span/, problem.id);
     const text = pageText(page.html);
     const starter = new Set(problem.files['starter.py'].split('\n').map(line => line.trim()));
     for (const line of problem.files['solution.py'].split('\n').map(item => item.trim())) {
@@ -171,12 +186,13 @@ test('cheat sheet annotated code copies the code parts without data attributes',
     const block = /<div class="cs-ann" data-lang="[^"]*"><button type="button" class="cb-copy" aria-label="Copiar código">Copiar<\/button>([\s\S]*?)<\/div><\/div><\/section>/.exec(page.html);
     assert.ok(block, page.file);
     assert.match(block[1], /<code class="cb-ln">/, page.file);
+    assert.doesNotMatch(block[1], /<\/code><span>\S/, page.file);
   }
 });
 
 test('the search helper builds filtered records and indexes the main content', () => {
   const record = interviewRecord({ url: '/interviews/kv-cache', title: 'KV cache', content: 'Why the cache grows.', topic: 'inference', level: 2, role: ['inference-engineer'] });
-  assert.deepEqual(record, { url: '/interviews/kv-cache', content: 'Why the cache grows.', language: 'en', meta: { title: 'KV cache' }, filters: { type: ['Interview'], topic: ['inference'], level: ['2'], role: ['inference-engineer'] } });
+  assert.deepEqual(record, { url: '/interviews/kv-cache', content: 'Why the cache grows.', language: 'es', meta: { title: 'KV cache' }, filters: { type: ['Interview'], topic: ['inference'], level: ['2'], role: ['inference-engineer'] } });
   assert.throws(() => interviewRecord({ url: '/x', title: 't', content: 'c', topic: 'a', level: 5, role: 'r' }), /level/);
   assert.throws(() => interviewRecord({ url: 'https://example.com', title: 't', content: 'c', topic: 'a', level: 1, role: 'r' }), /site path/);
   const html = searchHtml('<header>nav</header><main id="main"><h1>Title</h1><script>x()</script><p>Body</p><textarea>starter</textarea></main>', 'Practice');
@@ -245,7 +261,7 @@ test('lesson search records use the lesson route, the lesson name, type and phas
   assert.throws(() => lessonRecord({ lessonPath: 'certifications/x/lessons/y', title: 't', phase: 'p', markdown: '# t\n\nbody' }), /phases/);
 });
 
-test('lesson search records read only English docs of published lessons', () => {
+test('lesson search prefers published Spanish lessons and falls back to English when unavailable', () => {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'aiefs-lessons-'));
   try {
     const write = (lesson, lang, text) => {
@@ -266,6 +282,17 @@ test('lesson search records read only English docs of published lessons', () => 
     const records = lessonSearchRecords({ repoRoot: repo, phases });
     assert.deepEqual(records.map(record => [record.url, record.meta.title, record.filters.phase[0]]), [['/lesson?path=phases%2F01-math%2F01-vectors', 'Vectors', 'Math']]);
     assert.equal(records[0].content.includes('traducido'), false);
+    assert.equal(records[0].language, 'en');
+    const local = path.join(repo, 'site/i18n/es/phases/01-math/01-vectors/docs');
+    fs.mkdirSync(local, { recursive: true });
+    fs.writeFileSync(path.join(local, 'es.md'), '# Vectores\n\nTexto traducido.');
+    const translated = lessonSearchRecords({ repoRoot: repo, phases });
+    assert.equal(translated.length, 1);
+    assert.equal(translated[0].language, 'es');
+    assert.equal(translated[0].url, records[0].url);
+    assert.equal(translated[0].meta.title, 'Vectores');
+    assert.match(translated[0].content, /Texto traducido/);
+    assert.doesNotMatch(translated[0].content, /English body/);
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
   }

@@ -1,34 +1,34 @@
 ---
 name: vllm-stack-decider
-description: Decide vLLM deployment layout — production-stack Helm chart, KV offload (native CPU or LMCache), router/observability integration — given workload and fleet size.
+description: Decide el layout de despliegue de vLLM —Helm chart de production-stack, descarga de KV (CPU nativa o LMCache), integración de router/observabilidad— según la carga y el tamaño de la flota.
 version: 1.0.0
 phase: 17
 lesson: 18
 tags: [vllm, production-stack, lmcache, kv-offload, connector-api]
 ---
 
-Given workload (prompt shape, concurrency, prefix reuse pattern), fleet (engines, GPU type), and operational context (Kubernetes-native, multi-tenant, budget), produce a vLLM stack plan.
+Dados la carga (forma del prompt, concurrencia, patrón de reutilización de prefijos), la flota (motores, tipo de GPU) y el contexto operativo (nativo de Kubernetes, multiinquilino, presupuesto), produce un plan de stack vLLM.
 
 Produce:
 
-1. Stack. Use vLLM production-stack Helm chart (recommended for new deployments) or roll your own. State which operators/CRDs apply.
-2. KV offload. Choose:
-   - None (short prompts, low concurrency — overhead exceeds benefit).
-   - Native vLLM CPU offload (single-engine HBM pressure, simple).
-   - LMCache connector (multi-engine prefix reuse, preemption-heavy, or multi-tenant shared prompts).
-3. HBM utilization monitoring. Set `--gpu-memory-utilization` with headroom; alert at 92%+ sustained as a pre-preemption signal.
-4. Router integration. Cache-aware router (Phase 17 · 11). Confirm KV-event channel configured.
-5. Observability. Prometheus scrape per engine, OTel GenAI attributes (Phase 17 · 13), Grafana dashboard template from production-stack.
-6. Expected impact. Quantify expected throughput gain vs current — reference the 16x H100 benchmark shape (LMCache helps when KV footprint exceeds HBM).
+1. Stack. Usa el Helm chart de vLLM production-stack (recomendado para despliegues nuevos) o construye el tuyo. Indica qué operadores/CRD aplican.
+2. Descarga de KV. Elige:
+   - Ninguna (prompts cortos, baja concurrencia: la sobrecarga supera el beneficio).
+   - Descarga nativa a CPU de vLLM (presión de HBM en un solo motor, sencilla).
+   - Conector LMCache (reutilización de prefijos entre motores, expulsión frecuente de KV o prompts compartidos multiinquilino).
+3. Monitorización de la utilización de HBM. Fija `--gpu-memory-utilization` con margen; alerta al 92%+ sostenido como señal previa a la expulsión de KV.
+4. Integración del enrutador. Enrutador consciente de la caché (Fase 17 · 11). Confirma que el canal de eventos KV está configurado.
+5. Observabilidad. Scraping de Prometheus por motor, atributos OTel GenAI (Fase 17 · 13), plantilla de panel de Grafana de production-stack.
+6. Impacto esperado. Cuantifica la ganancia de rendimiento esperada frente a la actual; cita la forma del benchmark de 16x H100 (LMCache ayuda cuando la huella de KV excede la HBM).
 
-Hard rejects:
-- Deploying LMCache without shared prefixes or preemption. Refuse — overhead, no benefit.
-- Running vLLM without HBM-pressure monitoring. Refuse — first preemption will be a surprise.
-- Hand-rolling production-stack when the Helm chart covers the use case. Refuse — reinvent cost.
+Rechazos rotundos:
+- Desplegar LMCache sin prefijos compartidos ni expulsión de KV. Recházalo: hay sobrecarga y ningún beneficio.
+- Ejecutar vLLM sin monitorizar la presión de HBM. Recházalo: la primera expulsión de KV será una sorpresa.
+- Construir production-stack a mano cuando el Helm chart cubre el caso de uso. Recházalo: es costo de reinventar.
 
-Refusal rules:
-- If the fleet has <2 engines, refuse LMCache — cross-engine reuse is the point; single-engine use native.
-- If the workload has prompts < 1K tokens and < 100 concurrency, refuse offload of any kind — HBM headroom suffices.
-- If the team doesn't have K8s capability, refuse production-stack — start with a single-engine vLLM + simple proxy.
+Reglas de rechazo:
+- Si la flota tiene <2 motores, rechaza LMCache: la reutilización entre motores es el objetivo; con un solo motor usa la descarga nativa.
+- Si la carga tiene prompts < 1K tokens y < 100 de concurrencia, rechaza cualquier descarga: el margen de HBM basta.
+- Si el equipo no tiene capacidad de K8s, rechaza production-stack: empieza con un vLLM de un solo motor + un proxy sencillo.
 
-Output: a one-page plan naming stack, KV offload choice, HBM monitoring, router integration, observability, expected impact. End with the single gate: HBM utilization P99 over last 24h.
+Resultado: un plan de una página que nombre stack, elección de descarga de KV, monitorización de HBM, integración del enrutador, observabilidad e impacto esperado. Termina con la compuerta única: utilización de HBM P99 de las últimas 24h.

@@ -50,13 +50,13 @@ El aislamiento del sistema de archivos no resuelve la propiedad. Dos worktrees l
 
 ```mermaid
 flowchart TD
-  P[Approved plan] --> A[API work unit]
-  P --> D[Docs work unit]
-  A --> H1[Proof and handoff]
-  D --> H2[Proof and handoff]
-  H1 --> R[Read-only integration review]
+  P[Plan aprobado] --> A[Unidad de trabajo de API]
+  P --> D[Unidad de trabajo de docs]
+  A --> H1[Prueba y traspaso]
+  D --> H2[Prueba y traspaso]
+  H1 --> R[Revisión de integración de solo lectura]
   H2 --> R
-  R --> G[Full verification gate]
+  R --> G[Compuerta de verificación completa]
 ```
 
 ## El integrador no reconstruye el trabajo

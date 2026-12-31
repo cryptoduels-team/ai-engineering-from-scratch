@@ -1,0 +1,90 @@
+{
+  "lesson": "13-langgraph-stateful-graphs",
+  "title": "Orquestación de grafos con estado — Ejecución duradera y checkpoints",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué trata LangGraph como la unidad central del agente?",
+      "options": [
+        "Un índice vectorial",
+        "Una máquina de estados con estado tipado, nodos de función y aristas condicionales",
+        "Un único registro de herramientas",
+        "Una llamada LLM de formato libre"
+      ],
+      "correct": 1,
+      "explanation": "LangGraph modela al agente como un grafo de estados: los nodos son funciones puras, las aristas son transiciones y el estado está tipado y es inmutable."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué problema resuelve la ejecución durable?",
+      "options": [
+        "Reducir el costo de inferencia",
+        "Generar embeddings más rápido",
+        "Reanudar una ejecución de 40 pasos desde el paso 38 cuando falla, con el estado exacto, en lugar de empezar de nuevo",
+        "Traducir entre proveedores"
+      ],
+      "correct": 2,
+      "explanation": "Los checkpoints después de cada nodo permiten que el runtime reanude desde el último paso exitoso."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estas NO es una de las tres topologías que LangGraph admite?",
+      "options": [
+        "Anillo de gradiente",
+        "Jerárquica (subgrafos anidados)",
+        "Supervisor",
+        "Enjambre (entre pares)"
+      ],
+      "correct": 0,
+      "explanation": "Las topologías son supervisor, enjambre y jerárquica. El anillo de gradiente no es una topología de LangGraph."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué los nodos deben ser deterministas para que la reanudación funcione de forma limpia?",
+      "options": [
+        "Lo exige el GIL",
+        "El determinismo reduce el costo de tokens",
+        "La reanudación asume que las mismas entradas producen la misma actualización de estado; las semillas aleatorias, el reloj del sistema y las API externas deben capturarse",
+        "Los proveedores exigen determinismo"
+      ],
+      "correct": 2,
+      "explanation": "Si un nodo depende de un no determinismo no capturado, la reanudación no puede reconstruir el estado posterior al paso."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es una arista condicional?",
+      "options": [
+        "Una arista con un TTL",
+        "Una arista elegida por una función del estado, que se usa para ramificar el grafo",
+        "Una arista que solo se ejecuta en GPU",
+        "Una arista ponderada por la pérdida de entrenamiento"
+      ],
+      "correct": 1,
+      "explanation": "Las aristas condicionales ramifican según el estado; usarlas en exceso hace que el grafo sea difícil de razonar."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué sale mal cuando los checkpoints son demasiado pequeños?",
+      "options": [
+        "El disco se llena",
+        "El grafo no puede llegar a END",
+        "El estado de las herramientas y las escrituras a la memoria no son recuperables; el estado completo debe serializarse",
+        "El modelo produce respuestas más cortas"
+      ],
+      "correct": 2,
+      "explanation": "Guardar checkpoints solo de los turnos de la conversación deja el estado de las herramientas y las escrituras a la memoria fuera del alcance de la reanudación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Dónde encaja la intervención humana (human-in-the-loop) en el diseño de LangGraph?",
+      "options": [
+        "Pausar antes de un nodo crítico, mostrar el estado serializado a una persona, aceptar modificaciones y reanudar; el checkpointer hace que esto sea barato",
+        "Solo en START y END",
+        "A través de una API de proveedor separada",
+        "Requiere un fork del runtime"
+      ],
+      "correct": 0,
+      "explanation": "Como el estado ya se serializa entre nodos, la revisión y edición humana es un patrón natural de pausa y reanudación."
+    }
+  ]
+}

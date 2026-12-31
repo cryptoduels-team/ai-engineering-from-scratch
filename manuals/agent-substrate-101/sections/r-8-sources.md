@@ -1,6 +1,6 @@
 # Fuentes
 
-> El manual ordena sus fuentes por autoridad, con nuestros propios runs grabados primero, y esta página lista cada clase y qué toman de ella las secciones.
+> El manual ordena sus fuentes por autoridad, con nuestras propias ejecuciones grabadas primero, y esta página lista cada clase y qué toman de ella las secciones.
 
 Los rangos coinciden con [cómo se hizo este manual](#s-ref-how-this-manual-was-made). Cuando dos fuentes discrepan, gana la de mayor rango y la sección lo dice. Cada fuente fue leída o grabada el 2026-11-12, una semana después del release de Agent Substrate v1.0.0.
 
@@ -8,7 +8,7 @@ Los rangos coinciden con [cómo se hizo este manual](#s-ref-how-this-manual-was-
 
 | Rango | Fuente | Qué toma de ella el manual |
 |---|---|---|
-| 1 | nuestros runs grabados en seis clusters en cuatro máquinas: cinco con Agent Substrate v1.0.0 y uno con la distribución Substrate de kagent v1.0.0. Dos de los seis corrieron agentgateway v1.7.0 | cada listing, y cada número en un párrafo que empieza con "Medimos" |
+| 1 | nuestras ejecuciones grabadas en seis clusters en cuatro máquinas: cinco con Agent Substrate v1.0.0 y uno con la distribución Substrate de kagent v1.0.0. Dos de los seis corrieron agentgateway v1.7.0 | cada listing, y cada número en un párrafo que empieza con "Medimos" |
 | 2 | el código fuente de Agent Substrate en el tag de release v1.0.0 | cada valor por defecto, estado, flag, y mecanismo, y las tablas de referencia |
 | 3 | la documentación de Agent Substrate en el mismo tag | pasos de instalación, el orden de upgrade, y comportamiento documentado que no ejecutamos |
 | 4 | issues y pull requests de Agent Substrate en GitHub | fallos conocidos, límites, y la historia de una característica |
@@ -16,9 +16,9 @@ Los rangos coinciden con [cómo se hizo este manual](#s-ref-how-this-manual-was-
 | 6 | el código fuente de agentgateway en su tag v1.7.0 | las políticas de Substrate del dataplane de agentgateway |
 | 7 | el código y la documentación de Agent Executor en un commit, construido y ejecutado sin modelo y luego con un modelo open pequeño en CPU | cómo una tarea se convierte en actor en [7.5](#s-agent-executor) |
 
-Nuestros runs están encima del código a propósito. El código dice para qué está construido el sistema. Un run dice qué hizo en un cluster real, con los timers, las imágenes, y el instalador del release. Donde un run contradice la documentación, la sección reporta ambos.
+Nuestras ejecuciones están encima del código a propósito. El código dice para qué está construido el sistema. Una ejecución dice qué hizo en un cluster real, con los timers, las imágenes, y el instalador del release. Donde una ejecución contradice la documentación, la sección reporta ambos.
 
-## Rango 1: nuestros runs grabados
+## Rango 1: nuestras ejecuciones grabadas
 
 Veinticuatro experimentos, cada uno con sus scripts y su salida cruda en [la carpeta de capture](manuals/agent-substrate-101/capture/lab). [Cómo se hizo este manual](#s-ref-how-this-manual-was-made) describe las máquinas y el método.
 
@@ -39,7 +39,7 @@ Veinticuatro experimentos, cada uno con sus scripts y su salida cruda en [la car
 | N, las demos | un suspendedor por inactividad, un agente con estado, una sandbox de herramientas, y un drill de fallos, en su propia instalación en el segundo guest con 16 vCPU y 31 GB | Parte 9 |
 | P, un nodo que se detiene | 13 casos en el cluster con dos nodos worker: reverts durante y después de la caída, un rescate desde un tag, un actor suspendido en async, un actor en ejecución, y el regreso del nodo | [3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives), [3.5](#s-crashed-and-revertactor), [4.3](#s-placement), [8.2](#s-when-a-dependency-is-down) |
 | Q, comprobaciones de red | ocho comprobaciones en el segundo guest (16 vCPU, 23 GB): pérdida de dependencia en agentgateway, una conexión reusada después de remover una regla, un model gateway detrás de egress sobre TLS, el nivel de log de egress, un suspend como corte, un Secret cambiado, los puertos del router, y el límite de CPU | [4.1](#s-workerpool), Parte 6, [7.2](#s-agentgateway), [8.2](#s-when-a-dependency-is-down) |
-| R, Agent Executor | la instalación de su head commit en Agent Substrate v1.0.0, en qué se convierte cada uno de sus objetos, tiempos de lifecycle, y dónde discrepan sus documentos y el run | [7.5](#s-agent-executor) |
+| R, Agent Executor | la instalación de su head commit en Agent Substrate v1.0.0, en qué se convierte cada uno de sus objetos, tiempos de lifecycle, y dónde discrepan sus documentos y la ejecución | [7.5](#s-agent-executor) |
 | S, un modelo real | un modelo open pequeño en CPU, turnos de kagent con él, y cinco seguimientos de Agent Executor: una llamada de modelo, la imagen del agente de ejemplo, un clon que tiene éxito, pérdida de worker bajo una tarea, y el release v0.3.1 | [7.1](#s-kagent-on-substrate), [7.5](#s-agent-executor) |
 | T, un drain y un bucket fuera del cluster | cinco drains de un nodo worker, un paro de nodo con el otro nodo lleno, y un bucket fuera del cluster con retraso agregado y con una caída, en el segundo guest (16 vCPU, 23 GB) | [4.3](#s-placement), [8.1](#s-postgres-and-the-object-store), [8.2](#s-when-a-dependency-is-down) |
 | U, Postgres, upgrade, y scale | una instalación con un Postgres fuera del cluster y su caída, un upgrade de v1.0.0-rc.3 a v1.0.0, y ráfagas de resumes en un nodo con hasta 10,750 filas de actor, en el primer guest | [1.1](#s-what-substrate-does-and-what-it-leaves-to-you), [4.5](#s-sizing-a-pool), [8.1](#s-postgres-and-the-object-store), [8.4](#s-upgrade-and-stale-advice) |
@@ -58,13 +58,13 @@ Veinticuatro experimentos, cada uno con sus scripts y su salida cruda en [la car
 | kagent, tag `v1.0.0`, lanzado el 2026-11-09, [github.com/kagent-dev/kagent](https://github.com/kagent-dev/kagent) | [7.1](#s-kagent-on-substrate), [8.1](#s-postgres-and-the-object-store) |
 | agentgateway, tag `v1.7.0`, [github.com/agentgateway/agentgateway](https://github.com/agentgateway/agentgateway) | [6.6](#s-the-dataplane-choice), [7.2](#s-agentgateway) |
 
-El manual lee más siete partes del código de Substrate. Son la definición de API, los workflows de lifecycle del API server, el snapshot tracker de `atelet`, y el código de request parking del router. Las otras son la migración de base de datos, los manifests de instalación, y el plugin de línea de comandos. La fuente del manual registra los archivos que usó cada sección, y la auditoría comprueba ese registro.
+El manual lee más siete partes del código de Substrate. Son la definición de API, los workflows de lifecycle del API server, el snapshot tracker de `atelet` y el request parking del router. Las otras son la migración de base de datos, los manifests de instalación, y el plugin de línea de comandos. La fuente del manual registra los archivos que usó cada sección, y la auditoría comprueba ese registro.
 
 ## Rango 3: documentación en el tag
 
-Estas páginas de la documentación de Agent Substrate se citan por sus títulos. Comprobamos cada afirmación que repetimos contra el código, y contra un run donde tuvimos uno.
+Estas páginas de la documentación de Agent Substrate se citan por sus títulos. Comprobamos cada afirmación que repetimos contra el código, y contra una ejecución donde tuvimos uno.
 
-El sitio del proyecto, ate.dev, sirve las mismas páginas en la versión 1.0. Leímos las 48 páginas del sitio el 2026-11-12 y comparamos las 38 que tienen un archivo en el tag con ese archivo. Encontramos diferencias solo de renderizado, como texto de enlace y placeholders, y ninguna diferencia de contenido. La primera página del sitio es una fuente por sí misma, porque enuncia resultados sin condiciones. [Qué hace Substrate, y qué te deja a ti](#s-what-substrate-does-and-what-it-leaves-to-you) pone cada una de esas afirmaciones al lado de nuestros runs.
+El sitio del proyecto, ate.dev, sirve las mismas páginas en la versión 1.0. Leímos las 48 páginas del sitio el 2026-11-12 y comparamos las 38 que tienen un archivo en el tag con ese archivo. Encontramos diferencias solo de renderizado, como texto de enlace y placeholders, y ninguna diferencia de contenido. La primera página del sitio es una fuente por sí misma, porque enuncia resultados sin condiciones. [Qué hace Substrate, y qué te deja a ti](#s-what-substrate-does-and-what-it-leaves-to-you) pone cada una de esas afirmaciones al lado de nuestras ejecuciones.
 
 | Página | Usado en |
 |---|---|
@@ -83,7 +83,7 @@ El sitio del proyecto, ate.dev, sirve las mismas páginas en la versión 1.0. Le
 | la referencia de comandos del instalador y la guía de instalación para operadores | Parte 2, [la referencia de flags](#s-ref-flags-and-gates) |
 | la referencia de `kubectl ate` | [2.2](#s-kubectl-ate), [la referencia de comandos](#s-ref-kubectl-ate) |
 
-Tres afirmaciones en estas páginas no coinciden con el release. El quickstart dice que Substrate suspende a un actor inactivo, y nuestro run y el código muestran que no lo hace. El runbook de upgrade da una versión de ejemplo que no existe. El texto de ayuda de un flag del instalador dice que un credential provider requiere Envoy, y el provider funcionó con agentgateway.
+Tres afirmaciones en estas páginas no coinciden con el release. El quickstart dice que Substrate suspende a un actor inactivo, y nuestra ejecución y el código muestran que no lo hace. El runbook de upgrade da una versión de ejemplo que no existe. El texto de ayuda de un flag del instalador dice que un credential provider requiere Envoy, y el provider funcionó con agentgateway.
 
 ## Rango 4: issues
 
@@ -98,7 +98,7 @@ Los issues son reportes de usuarios y mantenedores. Nombramos un issue donde exp
 | [#3203](https://github.com/agent-substrate/substrate/issues/3203) | una propuesta para otros backends de storage, que los mantenedores rechazaron antes del release | [8.5](#s-limits-at-v1-0-0) |
 | [#3602](https://github.com/agent-substrate/substrate/issues/3602) | un directorio durable no tiene límite de tamaño | [8.5](#s-limits-at-v1-0-0) |
 | [#3347](https://github.com/agent-substrate/substrate/issues/3347) | la reutilización de un nombre no es segura | [8.5](#s-limits-at-v1-0-0) |
-| [#3285](https://github.com/agent-substrate/substrate/issues/3285) | un cambio de política de egress no cierra conexiones abiertas, lo cual nuestro run confirmó | [6.6](#s-the-dataplane-choice), [8.5](#s-limits-at-v1-0-0) |
+| [#3285](https://github.com/agent-substrate/substrate/issues/3285) | un cambio de política de egress no cierra conexiones abiertas, lo cual nuestra ejecución confirmó | [6.6](#s-the-dataplane-choice), [8.5](#s-limits-at-v1-0-0) |
 
 Otras secciones citan más issues, y cada una los nombra en su propio texto.
 

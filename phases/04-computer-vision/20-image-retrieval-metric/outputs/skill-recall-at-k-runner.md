@@ -1,41 +1,41 @@
 ---
 name: skill-recall-at-k-runner
-description: Write a clean evaluation harness for recall@K with train/val/gallery splits and proper data contract
+description: Prepara un entorno para evaluar la exhaustividad (recall@K). Separa los datos de entrenamiento, validación y galería y define el contrato de datos.
 version: 1.0.0
 phase: 4
 lesson: 20
 tags: [retrieval, evaluation, recall, faiss]
 ---
 
-# Recall@K Runner
+# Ejecutor de Recall@K
 
-Turn a folder of query and gallery images plus labels into a reproducible recall@K number.
+Convierte una carpeta de imágenes de consulta y de galería más etiquetas en un número recall@K reproducible.
 
-## When to use
+## Cuándo usarlo
 
-- First retrieval benchmark for a new backbone.
-- Tracking embedding quality across fine-tune epochs.
-- Comparing two retrieval systems on the same dataset.
+- Primer benchmark de recuperación para un backbone nuevo.
+- Seguir la calidad de las incrustaciones a lo largo de las épocas de ajuste fino.
+- Comparar dos sistemas de recuperación sobre el mismo conjunto de datos.
 
-## Inputs
+## Entradas
 
-- `query_images`: list of paths.
-- `gallery_images`: list of paths (query may or may not overlap).
-- `query_labels`, `gallery_labels`: class or instance IDs.
-- `encoder_fn`: callable `image -> embedding` (precomputed or live).
-- `ks`: list like `[1, 5, 10]`.
+- `query_images`: lista de rutas.
+- `gallery_images`: lista de rutas (la consulta puede solaparse o no).
+- `query_labels`, `gallery_labels`: IDs de clase o de instancia.
+- `encoder_fn`: invocable `image -> embedding` (precalculado o en vivo).
+- `ks`: lista como `[1, 5, 10]`.
 
-## Steps
+## Pasos
 
-1. Encode every gallery image once. Save as numpy array.
-2. Encode every query image.
-3. L2-normalise both sets of embeddings.
-4. For each query, compute similarity against all gallery items.
-5. Sort descending, take top max(ks).
-6. For each K, check whether any of the top-K gallery items shares the query's label.
-7. Report `recall@K = fraction of queries that had at least one correct neighbour in top K`.
+1. Codifica cada imagen de galería una vez. Guárdala como array de numpy.
+2. Codifica cada imagen de consulta.
+3. Normaliza en L2 ambos conjuntos de incrustaciones.
+4. Para cada consulta, calcula la similitud frente a todos los elementos de la galería.
+5. Ordena de forma descendente, toma los top max(ks).
+6. Para cada K, comprueba si alguno de los top-K de la galería comparte la etiqueta de la consulta.
+7. Informa de `recall@K = fracción de consultas que tuvieron al menos un vecino correcto en el top K`.
 
-## Output template
+## Plantilla de salida
 
 ```python
 import numpy as np
@@ -93,7 +93,7 @@ def evaluate(query_images, query_labels, gallery_images, gallery_labels, encoder
     return recall_at_k(q_emb, g_emb, np.array(query_labels), np.array(gallery_labels), ks)
 ```
 
-## Report
+## Informe
 
 ```
 [evaluation]
@@ -107,9 +107,9 @@ def evaluate(query_images, query_labels, gallery_images, gallery_labels, encoder
   recall@10: <float>
 ```
 
-## Rules
+## Reglas
 
-- Normalise embeddings before computing similarity; FAISS IndexFlatIP on normalised vectors equals cosine.
-- When a query's ground-truth label is absent from the gallery, exclude it; otherwise recall is trivially capped below 1.
-- If query and gallery overlap, exclude the query itself from its own top-K or you measure self-similarity, not retrieval.
-- For `num_queries > 10,000`, batch the similarity matmul to avoid OOM.
+- Normaliza las incrustaciones antes de calcular la similitud; FAISS IndexFlatIP sobre vectores normalizados equivale al coseno.
+- Cuando la etiqueta de verdad de referencia de una consulta no está en la galería, exclúyela; si no, el recall queda trivialmente topado por debajo de 1.
+- Si consulta y galería se solapan, excluye la propia consulta de su top-K: si no, mides autosimilitud, no recuperación.
+- Para `num_queries > 10,000`, haz el matmul de similitud por lotes para evitar OOM.

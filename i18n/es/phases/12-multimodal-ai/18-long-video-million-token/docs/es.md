@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python (stdlib, simulador needle-in-haystack + enrutador de recuperación agéntica), TypeScript
-**Prerequisites:** Phase 12 · 17 (tokens temporales de video)
+**Prerequisites:** Fase 12 · 17 (tokens temporales de video)
 **Time:** ~180 minutos
 
 ## Objetivos de aprendizaje

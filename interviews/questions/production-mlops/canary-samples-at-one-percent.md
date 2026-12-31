@@ -34,8 +34,8 @@ La cadencia de la lección es una revisión de puerta cada 5 a 15 minutos, depen
 |---|---|
 | Latencia P50 y P95 | legible, con una banda ancha |
 | Latencia P99 | una o dos muestras la deciden, así que mantén más de una ventana |
-| Costo por request | cada request reporta sus tokens, así que un gran desplazamiento se ve |
-| Tasa de error y de rechazo | un baseline de unos pocos por ciento da un puñado de eventos, así que es ruidosa |
+| Costo por solicitud | cada solicitud reporta sus tokens, así que un gran desplazamiento se ve |
+| Tasa de error y de rechazo | una referencia de unos pocos por ciento da un puñado de eventos, así que es ruidosa |
 | Distribución de longitud de salida | gruesa, pero un gran desplazamiento se ve |
 | Feedback de usuarios | solo algunos usuarios califican una respuesta, así que una ventana sostiene unas pocas calificaciones como máximo |
 
@@ -51,7 +51,7 @@ Para cada paso, enuncia el número de ventanas que deben pasar con todas las pue
 
 - **Nivel 2:** ¿En qué paso se vuelve usable la puerta de feedback de usuarios? Esperado: al 10 por ciento, donde el canary ve unas diez veces más puntos por ventana.
 - **Nivel 2:** ¿Por qué una ventana más larga no arregla el primer paso? Esperado: una ventana más larga añade puntos lento, y una regresión corre toda la ventana antes de que la puerta pueda disparar.
-- **Nivel 3:** El tráfico cae a una décima parte de noche. ¿Cómo cambia el plan? Esperado: la misma porción da cerca de un request por minuto, así que alarga la permanencia, empieza en una porción más alta, o corre la rampa durante el día.
+- **Nivel 3:** El tráfico cae a una décima parte de noche. ¿Cómo cambia el plan? Esperado: la misma porción da cerca de una solicitud por minuto, así que alarga la permanencia, empieza en una porción más alta, o corre la rampa durante el día.
 - **Nivel 3:** Una brecha debe sostenerse dos ventanas antes de que la puerta dispare. ¿Qué cuesta eso? Esperado: una regresión real sigue corriendo a través de las dos ventanas hasta la parada, así que la regla troca menos falsas alarmas por una exposición más larga.
 
 ## Respuestas incorrectas

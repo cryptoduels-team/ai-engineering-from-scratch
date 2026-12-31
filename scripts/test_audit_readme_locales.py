@@ -9,12 +9,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import audit_certifications
 import build_readme_i18n
 
 from audit_readme_locales import (
     BOLD_COUNT, FACT, HTML_ALT, ISO_DATE, ROOT, SOURCE, body, check, check_document,
-    fenced_blocks, landing_facts, language_codes, outside_fences, sync_stats_facts,
-    numeric_amounts, source_fingerprint, source_review_errors, untranslated_fragments,
+    fenced_blocks, inline_code_tokens, landing_facts, language_codes, outside_fences,
+    prose_fragments, protected_inline_tokens, sync_stats_facts, numeric_amounts, source_fingerprint,
+    source_review_errors, untranslated_fragments,
 )
 
 
@@ -110,6 +112,7 @@ class ReadmeLocaleAuditTest(unittest.TestCase):
 
     def test_stats_prose_changes_still_require_translation_review(self):
         changed = self.source.replace("page views in the last 30 days", "visitors in the last 30 days")
+        self.assertNotEqual(changed, self.source)
         self.assertNotEqual(source_fingerprint(self.source), source_fingerprint(changed))
 
     def test_unclosed_fence_reports_a_review_error(self):
@@ -205,11 +208,17 @@ class ReadmeLocaleAuditTest(unittest.TestCase):
         self.assert_reports(self.chinese + "\n" + line + "\n", "English text remains untranslated")
 
     def test_reflowed_english_paragraph_is_rejected(self):
-        paragraph = next(span["key"] for span in build_readme_i18n.spans(self.source)
-                         if span["kind"] == "prose" and span["end"] - span["start"] > 1
-                         and len(span["key"].split()) > 20
-                         and not any(mark in span["key"] for mark in ("`", "[", "<")))
-        self.assertIn(paragraph, untranslated_fragments(self.source, paragraph, "hi"))
+        # The root README is translated here, so build the wrapped paragraph from the
+        # canonical English copy instead of hunting for English text in it.
+        english = (
+            "Every lesson builds the algorithm from first principles before importing\n"
+            "a framework, so the production library stops being a black box.\n"
+        )
+        self.assertIn(
+            "Every lesson builds the algorithm from first principles before importing a framework, "
+            "so the production library stops being a black box.",
+            untranslated_fragments(english, english.replace("\n", " "), "hi"),
+        )
 
     def test_untranslated_image_description(self):
         description = next(
@@ -251,6 +260,74 @@ class ReadmeLocaleAuditTest(unittest.TestCase):
         changed = self.chinese.replace("`start-learning`", "start-learning")
         self.assert_reports(changed, "inline code formatting missing")
 
+    def test_inline_code_span_may_wrap_across_lines(self):
+        text = "Lessons whose entry file starts with a `# requires: pkg1,\npkg2` comment listing non-stdlib deps.\n"
+        self.assertEqual(inline_code_tokens(text), {"# requires: pkg1, pkg2"})
+
+    def test_wrapped_and_single_line_spellings_are_the_same_token(self):
+        wrapped = "starts with a `# requires: pkg1,\npkg2` comment.\n"
+        single = "starts with a `# requires: pkg1, pkg2` comment.\n"
+        self.assertEqual(inline_code_tokens(wrapped), inline_code_tokens(single))
+        self.assertIn(
+            "# requires: pkg1, pkg2", protected_inline_tokens(wrapped),
+        )
+
+    def test_code_span_line_endings_normalize_as_commonmark_spaces(self):
+        for ending in ("\r\n", "\r", "\n"):
+            with self.subTest(ending=repr(ending)):
+                text = f"a `pkg1,{ending}pkg2` b\n"
+                self.assertEqual(inline_code_tokens(text), {"pkg1, pkg2"})
+
+    def test_only_surrounding_padding_is_stripped_within_a_span(self):
+        # One pair of surrounding spaces goes; padding beyond that is kept.
+        self.assertEqual(inline_code_tokens("a `  x  y  ` b\n"), {" x  y "})
+        self.assertEqual(inline_code_tokens("a ` ` b\n"), {" "})
+        self.assertEqual(inline_code_tokens("a `  pkg1 ,  pkg2  ` b\n"), {" pkg1 ,  pkg2 "})
+        self.assertEqual(inline_code_tokens("a `pkg1,   pkg2` b\n"), {"pkg1,   pkg2"})
+
+    def test_prose_between_wrapped_inline_span_ends_is_not_code(self):
+        source = "with a `# requires: pkg1,\npkg2` comment listing non-stdlib deps are skipped.\n"
+        locale = "con un `# requires: pkg1,\npkg2` comentario que enumera dependencias no estándar.\n"
+        self.assertEqual(untranslated_fragments(source, locale, "es"), [])
+        self.assertEqual(inline_code_tokens(source), {"# requires: pkg1, pkg2"})
+
+    def test_previous_inline_literals_are_still_protected(self):
+        text = "Run `--execute` then read `code/main.py` for `needs <deps>`.\n"
+        self.assertEqual(
+            inline_code_tokens(text), {"--execute", "code/main.py", "needs <deps>"},
+        )
+        source = text
+        locale = "Ejecuta `--execute` y lee `code/main.py` como `necesita <deps>`.\n"
+        self.assertEqual(
+            [e for e in check(source, locale, "es") if "inline code" in e], [],
+        )
+
+    def test_fenced_span_delimiters_are_not_inline_code(self):
+        text = "before\n````text\n`unclosed inside fence\n````\nafter `real`\n"
+        self.assertEqual(inline_code_tokens(text), {"real"})
+
+    def test_malformed_inline_span_is_not_treated_as_code(self):
+        self.assertEqual(inline_code_tokens("a `dangling span and prose.\n"), set())
+        self.assertEqual(inline_code_tokens("a ` span ` with `trailing`\n"), {"span", "trailing"})
+
+    def test_untranslated_prose_outside_wrapped_span_is_still_reported(self):
+        source = "with a `# requires: pkg1,\npkg2` comment listing non-stdlib deps are skipped.\n"
+        identical = untranslated_fragments(source, source, "es")
+        self.assertIn("comment listing non-stdlib deps are skipped.", identical)
+        self.assertFalse(any("pkg2`" in fragment for fragment in identical), identical)
+
+    def test_skip_reason_may_be_described_in_the_locale_language(self):
+        # "needs <deps>" is a skip reason a translation may phrase in its own words;
+        # the command literals stay protected.
+        self.assertEqual(
+            [error for error in check(self.source, self.chinese, "zh") if "inline code" in error],
+            [],
+        )
+        for token in ("start-learning", "catalog.json"):
+            with self.subTest(token=token):
+                self.assertIn(token, inline_code_tokens(self.source))
+                self.assertIn(token, protected_inline_tokens(self.source))
+
     def test_course_route_range_is_preserved(self):
         changed = self.chinese.replace("第 47–54 课", "第 47 课", 1)
         self.assert_reports(changed, "course range 47")
@@ -260,10 +337,12 @@ class ReadmeLocaleAuditTest(unittest.TestCase):
             root = Path(directory)
             readme = root / "README.md"
             out = root / "i18n"
-            readme.write_text(self.source, encoding="utf-8")
+            spanish = (ROOT / "README.md").read_text(encoding="utf-8")
+            readme.write_text(spanish, encoding="utf-8")
             full = out / "zh" / "README.md"
             full.parent.mkdir(parents=True)
             full.write_text(self.chinese_document, encoding="utf-8")
+            # This fixture contains just one of the reviewed languages.
             with patch.multiple(build_readme_i18n, ROOT=root, README=readme, OUT_ROOT=out), \
                  patch("audit_readme_locales.FULL_LOCALES", ("zh",)), \
                  patch("readme_translations.TRANSLATIONS", {"zz": {}}), \
@@ -272,6 +351,66 @@ class ReadmeLocaleAuditTest(unittest.TestCase):
                 self.assertEqual(build_readme_i18n.main([]), 0)
             self.assertEqual(full.read_text(encoding="utf-8"), self.chinese_document)
             self.assertFalse((out / "zz" / "README.md").exists())
+
+    def test_spanish_root_supplies_live_stats_but_not_translation_prose(self):
+        import audit_readme_locales as audit
+        root = (ROOT / 'README.md').read_text(encoding='utf-8')
+        changed = ISO_DATE.sub('2032-01-15', root)
+        source, errors = audit.reviewed_source(changed)
+        self.assertEqual(errors, [])
+        self.assertEqual(source, sync_stats_facts(changed, self.source))
+        self.assertIn('2032-01-15', source)
+        self.assertEqual(source_fingerprint(source), source_fingerprint(self.source))
+
+    def test_spanish_root_cannot_drop_a_lesson(self):
+        import audit_readme_locales as audit
+        root = (ROOT / 'README.md').read_text(encoding='utf-8')
+        broken = audit.LESSON_ROW.sub('', root, count=1)
+        self.assertNotEqual(broken, root)
+        _, errors = audit.reviewed_source(broken)
+        self.assertIn('lesson row count differs', errors)
+
+
+    def _audit_claude(self, readme_text):
+        import audit_certifications
+
+        found = audit_certifications.Audit()
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "README.md"
+            target.write_text(readme_text, encoding="utf-8")
+            original = audit_certifications.use_provider
+
+            def patched(slug):
+                original(slug)
+                if slug == "claude":
+                    audit_certifications.CERT_README_PATH = target
+
+            with patch.object(audit_certifications, "use_provider", patched):
+                audit_certifications.run_provider_audit(found, "claude")
+        return found.findings
+
+    def test_localized_audit_requires_spanish_route_counts_and_readme_phrase(self):
+        original = (audit_certifications.ROOT / "certifications" / "claude" / "README.md").read_text(encoding="utf-8")
+        findings = self._audit_claude(original.replace("| 9 lecciones |", "| 9 lessons |"))
+        self.assertTrue(any("route count must be 9" in finding.message for finding in findings), findings)
+
+    def test_localized_audit_requires_spanish_readme_book_workflow_phrase(self):
+        original = (audit_certifications.ROOT / "certifications" / "claude" / "README.md").read_text(encoding="utf-8")
+        findings = self._audit_claude(
+            original.replace("fuera del proceso de generación de libros EPUB/PDF", "outside the EPUB/PDF book workflow")
+        )
+        self.assertTrue(
+            any("fuera del proceso de generaci\u00f3n de libros EPUB/PDF" in finding.message for finding in findings),
+            findings,
+        )
+
+    def test_localized_audit_requires_spanish_guide_disclaimer_phrase(self):
+        guide = (audit_certifications.ROOT / "certifications" / "claude" / "GETTING_STARTED.md").read_text(encoding="utf-8")
+        for token in (
+            "No está afiliada a Anthropic",
+            "se incluye de forma intencional en el proceso de generación de libros EPUB/PDF",
+        ):
+            self.assertIn(token, guide)
 
 
 if __name__ == "__main__":

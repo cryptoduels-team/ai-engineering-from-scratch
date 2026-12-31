@@ -169,19 +169,19 @@ const html = `<!DOCTYPE html>
   <style>${k.ISO_CSS}${ink.INK_CSS}${readFileSync(join(HERE, "page.css"), "utf8")}</style>
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to content</a>
+  <a href="#main" class="skip-link">Saltar al contenido</a>
   <header class="site-header">
     <div class="header-inner">
       <a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH</a>
       <nav class="header-nav">
-        <a href="index.html#contents">Contents</a>
-        <a href="catalog.html">Catalog</a>
-        <a href="roadmap.html">Roadmap</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="about.html">About</a>
-        <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">GitHub <span class="star-count" data-loading="true" aria-label="GitHub stars">…</span></a>
+        <a href="index.html#contents">Contenido</a>
+        <a href="catalog.html">Catálogo</a>
+        <a href="roadmap.html">Hoja de ruta</a>
+        <a href="glossary.html">Glosario</a>
+        <a href="about.html">Acerca de</a>
+        <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">GitHub <span class="star-count" data-loading="true" aria-label="estrellas de GitHub">…</span></a>
       </nav>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button"><span class="theme-icon" id="themeIcon">N</span></button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button"><span class="theme-icon" id="themeIcon">N</span></button>
     </div>
   </header>
 
@@ -316,7 +316,7 @@ const html = `<!DOCTYPE html>
         <p><strong>Cada etapa alimenta a la siguiente.</strong> El encabezado da las secciones, las secciones dan los bytes, el decodificador da las instrucciones y el grafo da la forma. Un error en una estación viaja en el carro hasta todas las estaciones posteriores.</p>
         <p><strong>Los bytes no dicen cuáles son código.</strong> El descenso recursivo sigue los saltos. El barrido lineal decodifica cada byte. En el programa de datos en código, el barrido lee cuatro bytes de datos como instrucciones y pierde la instrucción real en 0x14.</p>
         <p><strong>Los símbolos llevan nombres, no significado.</strong> Quita los símbolos y la lógica de la función se mantiene, pero el nombre, el tamaño y el final se vuelven desconocidos. Los nombres de los parámetros nunca estuvieron en el archivo.</p>
-        <p><strong>El pseudocódigo es una afirmación.</strong> El registro separa lo que los bytes mostraron de lo que la máquina inferió. La lección 36 prueba que un candidato es igual ejecuyándolo y reconstruyéndolo.</p>
+        <p><strong>El pseudocódigo es una afirmación.</strong> El registro separa lo que los bytes mostraron de lo que la máquina inferió. La lección 36 prueba que un candidato es igual ejecutándolo y reconstruyéndolo.</p>
       </div>
       <div class="dm-cta">
         <p>Construye cada estación desde cero.</p>
@@ -328,13 +328,13 @@ const html = `<!DOCTYPE html>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>© 2026 · open source · free forever</p>
+      <p>© 2026 · código abierto · gratis para siempre</p>
       <div class="footer-links">
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener">GitHub</a>
-        <a href="about.html">About</a>
-        <a href="catalog.html">Catalog</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="https://github.com/rohitg00/ai-engineering-from-scratch/issues/new/choose" target="_blank" rel="noopener">Report</a>
+        <a href="about.html">Acerca de</a>
+        <a href="catalog.html">Catálogo</a>
+        <a href="glossary.html">Glosario</a>
+        <a href="https://github.com/rohitg00/ai-engineering-from-scratch/issues/new/choose" target="_blank" rel="noopener">Reportar</a>
         <a href="sponsors.html">Patrocina el proyecto</a>
       </div>
     </div>

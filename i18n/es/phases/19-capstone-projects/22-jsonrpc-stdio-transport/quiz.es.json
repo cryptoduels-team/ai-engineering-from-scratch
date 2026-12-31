@@ -1,0 +1,90 @@
+{
+  "lesson": "22-jsonrpc-stdio-transport",
+  "title": "JSON-RPC 2.0 sobre stdio delimitado por saltos de línea",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué distingue a una notificación JSON-RPC de una solicitud en la transmisión?",
+      "options": [
+        "Las notificaciones omiten el campo id; los servidores no deben responderles",
+        "Un campo de versión jsonrpc diferente",
+        "Las notificaciones usan un espacio de nombres de método diferente",
+        "Las notificaciones se envuelven en una matriz"
+      ],
+      "correct": 0,
+      "explanation": "La ausencia de id es la única marca. Los servidores no responden, porque no hay ningún id con el que correlacionar."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el JSON delimitado por saltos de línea es suficiente para el encuadre de stdio?",
+      "options": [
+        "Porque UTF-8 no tiene ningún byte de salto de línea",
+        "Porque la especificación lo exige",
+        "Porque las tuberías garantizan la atomicidad del salto de línea",
+        "Porque JSON no permite saltos de línea literales dentro de las cadenas sin escaparlos, así que cada objeto puede ocupar una sola línea"
+      ],
+      "correct": 3,
+      "explanation": "json.dumps genera una sola línea por objeto; los saltos de línea literales dentro de las cadenas se escapan. Eso convierte a \\n en un separador de registros seguro."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué código de error devuelve el transporte cuando falla el análisis de JSON?",
+      "options": [
+        "-32600",
+        "-32700",
+        "-32603",
+        "-32601"
+      ],
+      "correct": 1,
+      "explanation": "-32700 es Parse error. El id de la respuesta es null porque no se pudo extraer ningún id."
+    },
+    {
+      "stage": "check",
+      "question": "Si un handler lanza un ValueError simple, ¿qué devuelve el transporte?",
+      "options": [
+        "No devuelve nada; la conexión se cae",
+        "Invalid params (-32602)",
+        "Method not found (-32601)",
+        "Internal error (-32603) con el nombre de la clase de excepción en data"
+      ],
+      "correct": 3,
+      "explanation": "Las excepciones no mapeadas aparecen como -32603. data.exception conserva el nombre de la clase para el cliente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué devuelve el servidor cuando un lote contiene solo notificaciones?",
+      "options": [
+        "Nada: no se escribe ningún byte",
+        "Un null por cada notificación",
+        "Un array vacío",
+        "Una única respuesta null"
+      ],
+      "correct": 0,
+      "explanation": "Regla de la especificación: si todas las entradas son notificaciones, el servidor permanece en silencio."
+    },
+    {
+      "stage": "post",
+      "question": "Llega una línea con JSON dañado en medio de una sesión. ¿Qué pasa con las líneas siguientes?",
+      "options": [
+        "Se almacenan en el buffer hasta que se reintenta la línea dañada",
+        "El transporte escribe una respuesta -32700 y sigue leyendo la siguiente línea como si fuera nueva",
+        "El transporte cierra el stream",
+        "Todas se rechazan con -32600"
+      ],
+      "correct": 1,
+      "explanation": "La capa de framing no debe envenenar el stream. Un error de parseo implica una respuesta de error y el bucle continúa."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el transporte no consulta el registro de herramientas directamente?",
+      "options": [
+        "Para que la capa de transporte conserve únicamente la forma de JSON-RPC; el handler es el que une el transporte con el registro",
+        "Porque el registro es asíncrono",
+        "Porque el registro guarda secretos",
+        "Porque el transporte se ejecuta en un proceso diferente"
+      ],
+      "correct": 0,
+      "explanation": "El transporte maneja la comunicación por el cable. El dispatcher (en la próxima lección) es donde el transporte se encuentra con el registro y con el timeout."
+    }
+  ]
+}

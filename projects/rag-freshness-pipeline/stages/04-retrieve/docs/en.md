@@ -1,44 +1,44 @@
-# Exclude expired evidence at query time
+# Excluye la evidencia caducada en el momento de la consulta
 
-**Stage 4 of 4.** Python. Plan about 2 hours.
+**Etapa 4 de 4.** Python. Calcula unas 2 horas.
 
-Freshness is a query-time contract as well as an ingestion concern. A background job can fail, so every candidate must satisfy the age limit before ranking. Inject the clock instead of calling the system clock inside tests, and reject future timestamps rather than treating them as extra fresh.
+La frescura es un contrato del momento de la consulta además de una preocupación de la ingesta. Una tarea en segundo plano puede fallar, así que cada candidato debe cumplir el límite de antigüedad antes de ordenarse. Inyecta el reloj en lugar de llamar al reloj del sistema dentro de las pruebas, y rechaza las marcas de tiempo futuras en vez de tratarlas como extra frescas.
 
 ```figure
 pj-rag-freshness-pipeline-4
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def retrieve(documents,query,now,max_age=3600,k=3):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://docs.python.org/3/library/os.html#os.replace).
+Referencia principal: [Reference 1](https://docs.python.org/3/library/os.html#os.replace).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 3](../../03-snapshot/docs/en.md) first.
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 3](../../03-snapshot/docs/en.md).
 
-After the edit, a query must return the 15-minute policy and never the retired 60-minute text. Freshness is enforced when answering, even if no ingestion job has run since the last snapshot.
+Después de la edición, una consulta debe devolver la política de 15 minutos y nunca el texto retirado de 60 minutos. La frescura se aplica al responder, aunque no se haya ejecutado ninguna tarea de ingesta desde la última instantánea.
 
 ```text
 updated=200; now=210; max_age=60 -> age 10, eligible
 updated=200; now=500; max_age=60 -> age 300, excluded
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Read one committed snapshot for the query. Return its version and the source hash with each hit so callers can detect stale citations.
+Lee una instantánea confirmada para la consulta. Devuelve su versión y el hash del origen con cada resultado para que los llamadores puedan detectar citas obsoletas.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py rag-freshness-pipeline --stage 4 --path learning-artifacts/rag-freshness-pipeline
 ```
 
-After the cumulative stages pass, run your artifact on the original sample input from the repository root:
+Cuando las etapas acumulativas pasen, ejecuta tu artefacto con la entrada de muestra original desde la raíz del repositorio:
 
 ```bash
 python3 learning-artifacts/rag-freshness-pipeline/cli.py ingest orchard-index.json projects/rag-freshness-pipeline/examples/before.json
@@ -46,8 +46,8 @@ python3 learning-artifacts/rag-freshness-pipeline/cli.py ingest orchard-index.js
 python3 learning-artifacts/rag-freshness-pipeline/cli.py query orchard-index.json tokens --now 210 --max-age 60
 ```
 
-The importer expects the complete corpus, not a partial change feed. POSIX flock coordinates local writers; it is not a distributed database lock. Retrieval is lexical and source timestamps are caller supplied.
+El importador espera el corpus completo, no un flujo de cambios parcial. POSIX flock coordina a los escritores locales; no es un bloqueo de base de datos distribuida. La recuperación es léxica y las marcas de tiempo de origen las proporciona el llamador.
 
-## Investigate next
+## Qué investigar a continuación
 
-Should a future-dated document receive a negative age and become the best result?
+¿Debería un documento con fecha futura recibir una antigüedad negativa y convertirse en el mejor resultado?

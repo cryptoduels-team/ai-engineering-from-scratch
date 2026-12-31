@@ -1,8 +1,8 @@
-# SMIL rules for animated lesson figures
+# Reglas SMIL para figuras animadas de lección
 
-This file holds the twelve rules in full, then one note for each rule, then a validator. The rules are facts that real figures on the course site proved. A figure that breaks one of them can mount with no console error and still show the wrong motion.
+Este archivo guarda las doce reglas completas, después una nota por regla y después un validador. Las reglas son hechos que figuras reales del sitio del curso demostraron. Una figura que rompe una de ellas puede montarse sin error de consola y aun así mostrar el movimiento equivocado.
 
-## The rules, in full
+## Las reglas, completas
 
 ```text
 Animated lesson figures are declarative SVG. Facts proven on this site:
@@ -20,11 +20,11 @@ Animated lesson figures are declarative SVG. Facts proven on this site:
 12. Widget code is ES5: var and function expressions, no arrow functions, no let or const, no template literals. viewBox `0 0 520 H`. Redraw in `state._render` by clearing and re-adding SVG children.
 ```
 
-## Notes on each rule
+## Notas sobre cada regla
 
-**Rule 1.** Count elements, not text nodes. The 55 limit includes the `<svg>`, groups, shapes, text elements, and every animation element. A long lesson can hold ten or more figures, so each figure must stay small.
+**Regla 1.** Cuenta elementos, no nodos de texto. El límite de 55 incluye el `<svg>`, los grupos, las formas, los elementos de texto y cada elemento de animación. Una lección larga puede tener diez figuras o más, así que cada figura debe quedarse pequeña.
 
-**Rule 2.** These are the entry values that the course modules use:
+**Regla 2.** Estos son los valores de entrada que usan los módulos del curso:
 
 ```js
 var SPL = '0.23 1 0.32 1';
@@ -32,31 +32,31 @@ node.appendChild(svgEl('animate', { attributeName: 'opacity', values: '0;1', key
 node.appendChild(svgEl('animateTransform', { attributeName: 'transform', type: 'scale', additive: 'sum', values: '0.95;1', keyTimes: '0;1', dur: '0.5s', begin: begin, fill: 'freeze', calcMode: 'spline', keySplines: SPL }));
 ```
 
-The `additive: 'sum'` keeps the group's `translate`. Without it, the scale replaces the translate and the group jumps to the origin. Draw the group's content around (0, 0) so that the scale grows from the group's centre.
+El `additive: 'sum'` conserva el `translate` del grupo. Sin él, la escala sustituye al translate y el grupo salta al origen. Dibuja el contenido del grupo alrededor de (0, 0) para que la escala crezca desde el centro del grupo.
 
-**Rule 3.** The browser does not report a bad `keyTimes` list. It ignores the list and spaces the values evenly. So the figure mounts, the console stays empty, and the timing is wrong. Check the attribute text with the validator below.
+**Regla 3.** El navegador no informa de una lista `keyTimes` mala. Ignora la lista y espacia los valores de forma uniforme. Así la figura se monta, la consola queda vacía y el tiempo es incorrecto. Comprueba el texto del atributo con el validador de abajo.
 
-**Rule 4.** Two values give one spline. Four values give three splines, separated by `;`. A `keySplines` attribute without `calcMode="spline"` has no effect, so it hides a mistake.
+**Regla 4.** Dos valores dan un spline. Cuatro valores dan tres splines, separados por `;`. Un atributo `keySplines` sin `calcMode="spline"` no tiene efecto, así que oculta un error.
 
-**Rule 5.** A motion with `keyPoints="0;0;1;1"` and `keyTimes="0;0.1;0.8;1"` waits, moves, then waits. If a `values` attribute stays on the element, it replaces the path and the motion is wrong.
+**Regla 5.** Un movimiento con `keyPoints="0;0;1;1"` y `keyTimes="0;0.1;0.8;1"` espera, se mueve y después espera. Si queda un atributo `values` en el elemento, sustituye al trazado y el movimiento es incorrecto.
 
-**Rule 6.** To change a box from grey to blue, draw the grey box. Put a blue box with `fill-opacity="0"` on top of it. Animate the blue box's `fill-opacity`. Both colours stay as `var()`, so both themes work.
+**Regla 6.** Para cambiar una caja de gris a azul, dibuja la caja gris. Pon encima una caja azul con `fill-opacity="0"`. Anima el `fill-opacity` de la caja azul. Los dos colores quedan como `var()`, así funcionan los dos temas.
 
-**Rule 7.** The runtime also includes x1, y1, x2, and y2 in the list of geometry attributes that play once. Treat those four as geometry too. An animation with no `repeatCount` also plays once and freezes, because the runtime adds `repeatCount="1"` and `fill="freeze"`. A loop with `fill="freeze"` also changes to play once.
+**Regla 7.** El entorno incluye también x1, y1, x2 y y2 en la lista de atributos de geometría que se reproducen una vez. Trata esos cuatro también como geometría. Una animación sin `repeatCount` también se reproduce una vez y se congela, porque el entorno añade `repeatCount="1"` y `fill="freeze"`. Un bucle con `fill="freeze"` también cambia para reproducirse una vez.
 
-**Rule 8.** The static frame is one moment of the timeline. At that moment, every entry must be complete and every label must be visible. With default timing, all entries must end before 1.5 s. A moving dot can be anywhere on its path, but it must be visible.
+**Regla 8.** El fotograma estático es un momento de la línea de tiempo. En ese momento, cada entrada debe estar completa y cada etiqueta debe ser visible. Con el tiempo por defecto, todas las entradas deben terminar antes de 1.5 s. Un punto en movimiento puede estar en cualquier punto de su trazado, pero debe ser visible.
 
-**Rule 9.** This rule applies to slider widgets. Create ids once, outside the render function, and give them to the new nodes on every render. The reconciled nodes also get a 220 ms transition on opacity and transform, and a 180 ms transition on fill and stroke.
+**Regla 9.** Esta regla se aplica a los widgets con deslizador. Crea los ids una vez, fuera de la función de pintado, y dáselos a los nodos nuevos en cada pintado. Los nodos reconciliados también reciben una transición de 220 ms en opacidad y transform, y de 180 ms en fill y stroke.
 
-**Rule 10.** The `.lf-out svg` element inside a widget card has a 560 px cap. The animated host cap is 760 px.
+**Regla 10.** El elemento `.lf-out svg` dentro de una tarjeta de widget tiene un tope de 560 px. El tope del host animado es de 760 px.
 
-**Rule 11.** Write each colour with a default value: `var(--blueprint,#3553ff)`. The default is the light theme value. The dark theme redefines the variable, so the figure changes with the theme.
+**Regla 11.** Escribe cada color con un valor por defecto: `var(--blueprint,#3553ff)`. El valor por defecto es el del tema claro. El tema oscuro redefine la variable, así la figura cambia con el tema.
 
-**Rule 12.** The course runtime itself is ES5. Some old modules use ES6 syntax. New code must use ES5.
+**Regla 12.** El entorno del curso es ES5. Algunos módulos antiguos usan sintaxis ES6. El código nuevo debe usar ES5.
 
-## Validator
+## Validador
 
-Paste this function into the browser console on a lesson page. Call `checkMotionFigure(document.querySelector('[data-figure^="request-path"]'))`. It returns a list of problems. An empty list means the markup passes.
+Pega esta función en la consola del navegador en una página de lección. Llama a `checkMotionFigure(document.querySelector('[data-figure^="request-path"]'))`. Devuelve una lista de problemas. Una lista vacía significa que el marcado pasa.
 
 ```js
 function checkMotionFigure(host) {
@@ -123,4 +123,4 @@ function checkMotionFigure(host) {
 }
 ```
 
-The validator checks the markup after mount. It does not check the static frame, the dark theme, or the phone width. Check those by eye.
+El validador comprueba el marcado después del montaje. No comprueba el fotograma estático, el tema oscuro ni el ancho de teléfono. Compruébalos a ojo.

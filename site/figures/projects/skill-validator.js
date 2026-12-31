@@ -35,19 +35,19 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por coma");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      text("name", "Metadata name", "orchard-release"),
-      text("directory", "Directory name", "orchard-release"),
-      text("description", "Description", "Check deployment evidence"),
-      text("body", "Instructions", "Read the restore log before approving."),
-      text("resource", "Resource path", "references/restore.md"),
-      check("activate", "Activate instructions", true),
-      number("budget", "Character budget", 120, 0, 300),
+      text("name", "Nombre de metadatos", "orchard-release"),
+      text("directory", "Nombre de directorio", "orchard-release"),
+      text("description", "Descripción", "Revisa la evidencia de despliegue"),
+      text("body", "Instrucciones", "Lee el registro de restauración antes de aprobar."),
+      text("resource", "Ruta de recurso", "references/restore.md"),
+      check("activate", "Activar instrucciones", true),
+      number("budget", "Presupuesto de caracteres", 120, 0, 300),
     ],
     calculate(v) {
       const grammar =
@@ -63,34 +63,34 @@
       const count = [...context].length;
       return {
         summary: !grammar
-          ? "Invalid name"
+          ? "Nombre inválido"
           : !identity
-            ? "Directory identity conflict"
+            ? "Conflicto de identidad de directorio"
             : !safe
-              ? "Resource path rejected"
+              ? "Ruta de recurso rechazada"
               : count > v.budget
-                ? "Limit: complete context does not fit"
-                : "Complete context accepted by the modeled checks",
+                ? "Límite: el contexto completo no cabe"
+                : "Contexto completo aceptado por las comprobaciones modeladas",
         metrics: [
-          metric("Name valid", grammar),
-          metric("Directory matches", identity),
-          metric("Characters", count),
-          metric("Tokens", "not measured"),
+          metric("Nombre válido", grammar),
+          metric("El directorio coincide", identity),
+          metric("Caracteres", count),
+          metric("Tokens", "sin medir"),
         ],
         bars: [
-          bar("Context characters", count, v.budget),
-          bar("Allowed characters", v.budget),
+          bar("Caracteres de contexto", count, v.budget),
+          bar("Caracteres permitidos", v.budget),
         ],
-        columns: ["Boundary", "Value"],
+        columns: ["Límite", "Valor"],
         rows: [
-          ["Quoted metadata", "name: " + JSON.stringify(v.name)],
-          ["Discovery", discovery],
-          ["Context", context],
+          ["Metadatos entrecomillados", "name: " + JSON.stringify(v.name)],
+          ["Descubrimiento", discovery],
+          ["Contexto", context],
           [
-            "Resource",
+            "Recurso",
             safe
-              ? "lexically relative; filesystem must be checked"
-              : "rejected",
+              ? "relativo léxicamente; el filesystem debe comprobarse"
+              : "rechazado",
           ],
         ],
       };
@@ -100,26 +100,26 @@
     "pj-skill-validator-1",
     Object.assign(
       {
-        title: "Parse an explicit frontmatter subset",
+        title: "Analiza un subconjunto explícito de frontmatter",
         steps: [
           {
-            label: "Header boundary",
+            label: "Límite de cabecera",
             detail:
-              "The installer emits quoted metadata. Accept plain single-line scalars and JSON-compatible double-quoted scalars, including escaped quotes and Unicode. Reject tags, aliases and multiline YAML rather than silently reinterpreting them.",
+              "El instalador emite metadatos entrecomillados. Acepta escalares planos de una línea y escalares entrecomillados compatibles con JSON, incluidas comillas escapadas y Unicode. Rechaza tags, aliases y YAML multilínea en lugar de reinterpretarlos silenciosamente.",
           },
           {
-            label: "Key split",
+            label: "División de clave",
             detail:
-              'description: "Check \\"replicas\\" first"\nparsed description: Check "replicas" first\ndescription: | -> unsupported syntax',
+              'description: "Check \\"replicas\\" first"\ndescripción analizada: Check "replicas" first\ndescription: | -> sintaxis no soportada',
           },
           {
-            label: "Duplicate gate",
+            label: "Compuerta de duplicados",
             detail:
-              "Split a header line at its first colon. Decode quoted values before metadata validation; duplicate keys are conflicts.",
+              "Divide una línea de cabecera en su primer dos puntos. Decodifica los valores entrecomillados antes de la validación de metadatos; las claves duplicadas son conflictos.",
           },
         ],
         caption:
-          "Why does a standards-compatible subset need an explicit unsupported-syntax error?",
+          "¿Por qué un subconjunto compatible con estándares necesita un error explícito de sintaxis no soportada?",
       },
       { lab: buildLab(1) },
     ),
@@ -128,26 +128,26 @@
     "pj-skill-validator-2",
     Object.assign(
       {
-        title: "Validate names and descriptions",
+        title: "Valida nombres y descripciones",
         steps: [
           {
-            label: "Read fields",
+            label: "Leer campos",
             detail:
-              "Metadata identifies a package. Orchard-release with an uppercase letter fails the portable lowercase grammar; orchard-release in a differently named directory fails identity validation.",
+              "Los metadatos identifican un paquete. Orchard-release con una letra mayúscula falla la gramática portable en minúsculas; orchard-release en un directorio de otro nombre falla la validación de identidad.",
           },
           {
-            label: "Name grammar",
+            label: "Gramática del nombre",
             detail:
-              "directory=orchard-release\nname=orchard-release -> valid\nname=orchard--release -> invalid name",
+              "directory=orchard-release\nname=orchard-release -> válido\nname=orchard--release -> nombre inválido",
           },
           {
-            label: "Folder identity",
+            label: "Identidad de carpeta",
             detail:
-              "Count name bytes and description Unicode scalar values according to the contract. Preserve the human description after parsing.",
+              "Cuenta los bytes del nombre y los valores escalares Unicode de la descripción según el contrato. Preserva la descripción humana después de analizar.",
           },
         ],
         caption:
-          "Why should changing a directory name require changing metadata too?",
+          "¿Por qué cambiar un nombre de directorio debería requerir cambiar los metadatos también?",
       },
       { lab: buildLab(2) },
     ),
@@ -156,26 +156,26 @@
     "pj-skill-validator-3",
     Object.assign(
       {
-        title: "Contain resource paths",
+        title: "Contiene rutas de recurso",
         steps: [
           {
-            label: "Relative input",
+            label: "Entrada relativa",
             detail:
-              "Resource lookup is relative to the skill folder. Resolve references/restore.md and verify its canonical path stays within that folder; reject parent traversal before reading anything.",
+              "La búsqueda de recursos es relativa a la carpeta de la skill. Resuelve references/restore.md y verifica que su ruta canónica permanezca dentro de esa carpeta; rechaza el traversing hacia el padre antes de leer nada.",
           },
           {
-            label: "Component gate",
+            label: "Compuerta de componentes",
             detail:
-              "resource references/restore.md -> contained file\nresource ../private.md -> invalid component\nsymlink outside root -> escapes root",
+              "recurso references/restore.md -> archivo contenido\nrecurso ../private.md -> componente inválido\nsymlink fuera del root -> escapa del root",
           },
           {
-            label: "Canonicalize",
+            label: "Canalizar",
             detail:
-              "Validate path components before joining, then canonicalize. This educational loader does not close adversarial path-replacement races.",
+              "Valida los componentes de ruta antes de unir, luego canaliza. Este loader educativo no cierra las carreras adversarias de reemplazo de ruta.",
           },
         ],
         caption:
-          "Why is starts_with on raw path text insufficient for containment?",
+          "¿Por qué starts_with sobre el texto de ruta crudo es insuficiente para la contención?",
       },
       { lab: buildLab(3) },
     ),
@@ -184,26 +184,26 @@
     "pj-skill-validator-4",
     Object.assign(
       {
-        title: "Load context within a character budget",
+        title: "Carga contexto dentro de un presupuesto de caracteres",
         steps: [
           {
-            label: "Discover metadata",
+            label: "Descubrir metadatos",
             detail:
-              "Discovery loads metadata only; activation appends instructions. The CLI can then append one explicit reference if the complete context fits. Count characters, not bytes or model tokens, and never truncate half an instruction.",
+              "El descubrimiento carga solo metadatos; la activación añade instrucciones. El CLI puede entonces añadir una referencia explícita si el contexto completo cabe. Cuenta caracteres, no bytes ni tokens del modelo, y nunca trunca media instrucción.",
           },
           {
-            label: "Choose activation",
+            label: "Elegir activación",
             detail:
-              "metadata length=80; body=120; separators=2\nactivation needs 202 characters\nbudget 200 -> Limit",
+              "metadata length=80; body=120; separators=2\nla activación necesita 202 caracteres\npresupuesto 200 -> Límite",
           },
           {
-            label: "Count characters",
+            label: "Contar caracteres",
             detail:
-              "Assemble the complete context before comparing its character count with the budget. Include separators and requested resource text.",
+              "Ensambla el contexto completo antes de comparar su conteo de caracteres con el presupuesto. Incluye separadores y el texto de recurso solicitado.",
           },
         ],
         caption:
-          "How would you expose a tokenizer-based budget without confusing it with this character limit?",
+          "¿Cómo expondrías un presupuesto basado en tokenizer sin confundirlo con este límite de caracteres?",
       },
       { lab: buildLab(4) },
     ),

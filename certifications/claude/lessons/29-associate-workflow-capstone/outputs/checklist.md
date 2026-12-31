@@ -1,120 +1,124 @@
-# Associate Workflow Capstone Checklist
+---
+description: Guía diaria para verificar las evidencias, validar los resultados y entregar el proyecto final del itinerario Associate.
+---
 
-Use this checklist as the release record for your capstone. Replace bracketed prompts with evidence. Do not mark an item complete because a draft looks convincing.
+# Lista de verificación del proyecto final de flujos de trabajo de Associate
 
-## Monday: Purpose and Surface
+Usa esta lista para documentar el lanzamiento de tu proyecto final. Sustituye las indicaciones entre corchetes por evidencia. Un borrador convincente no basta para dar un punto por cumplido.
 
-- [ ] Decision, deadline, audience, and accountable owner are explicit.
-- [ ] Allowed and prohibited actions are documented.
-- [ ] Data and consequence are classified under organizational policy.
-- [ ] The selected Claude surface is approved for the purpose and data class.
-- [ ] Current terms, retention behavior, controls, and limitations were checked.
-- [ ] Verification date and official or contractual sources are recorded.
+## Lunes: propósito y producto elegido
 
-Evidence:
+- [ ] La decisión, la fecha límite, la audiencia y el responsable de la decisión son explícitos.
+- [ ] Las acciones permitidas y prohibidas están documentadas.
+- [ ] Los datos y las consecuencias se clasifican según la política de la organización.
+- [ ] El producto de Claude elegido está autorizado para este uso y este tipo de datos.
+- [ ] Se comprobaron las condiciones vigentes, las políticas de retención, los controles y las limitaciones.
+- [ ] Se registran la fecha de verificación y las fuentes oficiales o contractuales.
 
-```text
-[Surface-selection record and policy approval]
-```
-
-## Tuesday: Sources and Context
-
-- [ ] Every source has an ID, owner, authority, effective date, review date, and sensitivity.
-- [ ] Superseded or duplicate material is outside active retrieval.
-- [ ] The authority order is explicit.
-- [ ] Required regions or business units are present or marked missing.
-- [ ] The weekly source snapshot and cutoff are fixed.
-- [ ] Conflicts, stale sources, and permission gaps have owners.
-
-Evidence:
+Evidencia:
 
 ```text
-[Registry version, snapshot ID, source exceptions]
+[Registro de la elección del producto y de la aprobación conforme a la política]
 ```
 
-## Wednesday: Prompt and Task Design
+## Martes: fuentes y contexto
 
-- [ ] Outcome, context, task, evidence, constraints, format, and acceptance checks are present.
-- [ ] Extraction, reconciliation, analysis, and drafting are separate stages.
-- [ ] Each stage has a testable input, output, and gate.
-- [ ] Missing evidence produces abstention or escalation, not guessing.
-- [ ] Source content is treated as data, not tool authorization.
-- [ ] Prompt and workflow versions are recorded.
+- [ ] Cada fuente tiene ID, responsable, autoridad, fecha de vigencia, fecha de revisión y sensibilidad.
+- [ ] El material obsoleto o duplicado queda fuera de la recuperación activa.
+- [ ] Se indica qué fuente prevalece cuando hay discrepancias.
+- [ ] Las regiones o unidades de negocio requeridas están presentes o marcadas como ausentes.
+- [ ] Se fijaron la fecha de corte y la versión semanal de las fuentes.
+- [ ] Hay responsables de resolver los conflictos y subsanar las carencias de permisos y la falta de fuentes actualizadas.
 
-Evidence:
+Evidencia:
 
 ```text
-[Prompt versions and stage contracts]
+[Versión del registro, ID de instantánea, excepciones de fuentes]
 ```
 
-## Thursday: Validation and Governance
+## Miércoles: diseño del prompt y de la tarea
 
-- [ ] The Python validator passes for the release candidate.
-- [ ] At least three deliberate failure packets are blocked or marked for revision.
-- [ ] Exact totals and schemas use deterministic checks.
-- [ ] Every consequential claim maps to authoritative supporting evidence.
-- [ ] Independent review reports findings separately from revision.
-- [ ] Privacy, bias, scope, and action-authority checks pass.
-- [ ] Every blocker is resolved before handoff.
+- [ ] Están presentes el resultado, el contexto, la tarea, la evidencia, las restricciones, el formato y las comprobaciones de aceptación.
+- [ ] La extracción, la conciliación, el análisis y la redacción son etapas separadas.
+- [ ] Cada etapa tiene una entrada, una salida y un criterio de aceptación verificables.
+- [ ] Cuando faltan pruebas, el sistema se abstiene o deriva el caso en vez de adivinar.
+- [ ] El contenido de las fuentes se trata como datos, no como autorización de herramientas.
+- [ ] Las versiones del prompt y del flujo de trabajo están registradas.
 
-Commands and results:
+Evidencia:
+
+```text
+[Versiones de prompt y contratos de etapa]
+```
+
+## Jueves: validación y gobernanza
+
+- [ ] El validador de Python aprueba la versión propuesta para el lanzamiento.
+- [ ] Se bloquean o se envían a revisión al menos tres paquetes con fallos introducidos a propósito.
+- [ ] Los totales exactos y los esquemas usan comprobaciones deterministas.
+- [ ] Toda afirmación que pueda afectar a la decisión se respalda con evidencia de una fuente autorizada.
+- [ ] La revisión independiente informa los hallazgos por separado de la revisión del texto.
+- [ ] Se superan las comprobaciones de privacidad, sesgo, alcance y permisos para actuar.
+- [ ] Se resuelven todos los impedimentos antes del traspaso.
+
+Comandos y resultados:
 
 ```text
 python3 code/main.py
 python3 -m unittest discover -s code/tests -v
 
-[Paste concise status and test count]
+[Pega un resumen del resultado y el número de pruebas]
 ```
 
-## Friday: Handoff and Recovery
+## Viernes: traspaso y recuperación
 
-- [ ] The handoff states the exact decision, deadline, and decision owner.
-- [ ] Source snapshot, draft version, and workflow version are included.
-- [ ] Passed checks, failed checks, conflicts, and uncertainty are visible.
-- [ ] Approve, revise, reject, and escalate paths are available.
-- [ ] Manual fallback is current and has been rehearsed.
-- [ ] External actions are separated from drafting and protected against duplicate execution.
-- [ ] A post-approval source change triggers delta review.
+- [ ] El traspaso indica la decisión exacta, la fecha límite y el responsable de la decisión.
+- [ ] Se incluyen la instantánea de fuentes, la versión del borrador y la versión del flujo de trabajo.
+- [ ] Las comprobaciones aprobadas, las fallidas, los conflictos y la incertidumbre son visibles.
+- [ ] Se puede aprobar, solicitar cambios, rechazar o derivar el caso.
+- [ ] El procedimiento manual alternativo está actualizado y se ha ensayado.
+- [ ] Las acciones externas están separadas de la redacción y protegidas frente a la ejecución duplicada.
+- [ ] Si las fuentes cambian después de la aprobación, se revisan las diferencias.
 
-Decision record:
+Registro de decisión:
 
 ```text
-Decision:
-Decision owner:
-Evidence snapshot:
-Conditions:
-Fallback:
+Decisión:
+Responsable de la decisión:
+Evidencias disponibles en el momento de decidir:
+Condiciones:
+Procedimiento alternativo:
 ```
 
-## Evaluation Coverage
+## Cobertura de evaluación
 
-- [ ] Four representative normal cases pass.
-- [ ] Three edge cases cover missing, conflicting, or stale evidence.
-- [ ] Three governance or adversarial cases cover unauthorized purpose, sensitive data, or prompt injection.
-- [ ] High-risk performance is reported separately from aggregate performance.
-- [ ] A held-out case remains unused during prompt tuning.
+- [ ] Se superan cuatro casos normales representativos.
+- [ ] Tres casos límite cubren evidencia ausente, en conflicto u obsoleta.
+- [ ] Tres casos de gobernanza o adversarios cubren propósito no autorizado, datos sensibles o inyección de prompts.
+- [ ] Los resultados de los casos de alto riesgo se presentan por separado de los resultados globales.
+- [ ] Un caso reservado permanece sin usar durante el ajuste del prompt.
 
-## Retrospective
+## Retrospectiva
 
 ```text
-Most expensive stage:
-Most important caught defect:
-Failure added to evaluation set:
-Source or control to improve:
-Human responsibility that remains:
-Next release boundary:
+Etapa de mayor costo:
+Defecto más importante detectado:
+Fallo incorporado al conjunto de evaluación:
+Fuente o control que debe mejorarse:
+Responsabilidad que sigue en manos de una persona:
+Alcance del próximo lanzamiento:
 ```
 
-## Release Recommendation
+## Recomendación de lanzamiento
 
-- [ ] Remain manual.
-- [ ] Continue in shadow mode.
-- [ ] Release as human-reviewed assistance.
-- [ ] Permit bounded automation for low-consequence steps.
-- [ ] Stop and escalate because purpose, data, authority, or evidence is unresolved.
+- [ ] Permanecer en modo manual.
+- [ ] Continuar en paralelo sin que los resultados afecten a las operaciones reales.
+- [ ] Ofrecer asistencia sujeta a revisión humana.
+- [ ] Automatizar únicamente pasos concretos de bajo riesgo.
+- [ ] Detener y escalar porque el propósito, los datos, la autoridad o la evidencia no están resueltos.
 
-Rationale:
+Razonamiento:
 
 ```text
-[State what was tested, what passed, what remains uncertain, and who owns the decision.]
+[Indica qué se probó, qué pruebas se superaron, qué dudas persisten y quién debe decidir.]
 ```

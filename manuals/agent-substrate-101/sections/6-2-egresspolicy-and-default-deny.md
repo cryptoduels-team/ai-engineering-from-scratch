@@ -35,11 +35,11 @@ Tres partes de Substrate manejan lo que sale de ese link {{code}}:
 id: fig-6-2
 kind: flow
 title: dónde se decide una conexión saliente
-claim: Una conexión desde un actor pasa dos comprobaciones, el relay DNS por el nombre y atenet-egress por la petición, y cada una lee la misma política.
+claim: Una conexión desde un actor pasa dos comprobaciones: el relay DNS por el nombre y atenet-egress por la petición, con la misma política.
 caption: Lee de izquierda a derecha. El camino de arriba es una búsqueda de nombre y el camino de abajo es la conexión misma. Las flechas punteadas desde arriba son la política que lee cada comprobación. El host upstream ve la IP de atenet-egress, nunca la del actor. De capture/lab/F-egress/envoy/20-results.txt y las fuentes de atunnel y router en v1.0.0.
 ```
 
-El host upstream nunca ve al actor. En nuestro run el servidor de prueba reportó al llamador como `10.244.0.22`, la IP del pod de `atenet-egress`. El networking de actores es solo IPv4 en esta versión {{docs}}.
+El host upstream nunca ve al actor. En nuestra ejecución el servidor de prueba reportó al llamador como `10.244.0.22`, la IP del pod de `atenet-egress`. El networking de actores es solo IPv4 en esta versión {{docs}}.
 
 ## La política es un registro de API, una por actor
 
@@ -160,11 +160,11 @@ content-length: 26
 actor egress policy denied
 ```
 
-En Envoy, la misma petición desde el mismo actor terminó con `curl: (56) Recv failure: Connection reset by peer`. El texto de Envoy `egress denied` aparece solo cuando el actor tiene una política y la petición no matchea con ella.
+En Envoy, la misma solicitud del mismo actor terminó con `curl: (56) Recv failure: Connection reset by peer`. Envoy solo muestra `egress denied` cuando el actor tiene una política y la solicitud no cumple sus condiciones.
 
 ## El header Host no abre otro host
 
-Una política que nombra hosts invita a un ataque: conectar a una IP de tu elección y reclamar un nombre permitido en el header `Host`. Lo probamos. La política permitía solo `whoami.egress-target.svc.cluster.local`. El actor se conectó a la IP de un segundo servicio, `drip`, y envió el nombre permitido.
+Una política que nombra hosts invita a un ataque: conectar a una IP de tu elección y reclamar un nombre permitido en `Host`. Lo probamos. La política permitía solo `whoami.egress-target.svc.cluster.local`. El actor se conectó a la IP de un segundo servicio, `drip`, y envió el nombre permitido.
 
 ```listing
 title: una petición a otra IP con el header Host permitido

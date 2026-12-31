@@ -39,13 +39,13 @@ El paralelismo de tensores también divide los pesos y la caché KV, así que ca
 
 ## Comprueba el enlace entre GPUs
 
-El paralelismo de tensores envía datos después de cada capa. En GPUs unidas solo por PCIe, como dos L4 en un host, ese tráfico puede costar más de lo que la división ahorra. La documentación de vLLM sugiere paralelismo de pipeline en una máquina así, porque solo envía datos en las fronteras de etapa. El paralelismo de pipeline también acepta un conteo de GPUs que no divide el modelo de forma pareja. Mide los layouts entre sí en una máquina así antes de elegir.
+El paralelismo de tensores envía datos después de cada capa. En GPUs unidas solo por PCIe, como dos L4 en un host, ese tráfico cuesta más de lo que la división ahorra. La documentación de vLLM sugiere paralelismo de pipeline en una máquina así, porque solo envía datos en las fronteras de etapa. El paralelismo de pipeline también acepta un conteo de GPUs que no divide el modelo de forma pareja. Mide los layouts entre sí en una máquina así antes de elegir.
 
 Sin medir en nuestro hardware. No hemos corrido vLLM en dos L4 con paralelismo de tensores ni de datos.
 
 ## Arranca una segunda máquina
 
-vLLM corre un servidor a través de máquinas con Ray, el valor por defecto para más de una máquina, o con su propio lanzador multiproceso. No corrimos ninguno de los dos. Los pasos siguientes vienen de la documentación de vLLM 0.31.0, para dos máquinas con 8 GPUs cada una.
+vLLM corre un servidor a través de máquinas con Ray. Ray es el valor por defecto para más de una máquina, y la otra opción es su propio lanzador multiproceso. No corrimos ninguno de los dos. Los pasos siguientes vienen de la documentación de vLLM 0.31.0, para dos máquinas con 8 GPUs cada una.
 
 Primero, comprueba que las GPUs puedan hablar entre sí. La guía de troubleshooting de vLLM tiene un script de prueba corto que corre llamadas all-reduce de NCCL y Gloo. Guárdalo como `test.py` en cada máquina. Ejecútalo en ambas máquinas a la vez, con `NODE_RANK=0` en la primera máquina y `NODE_RANK=1` en la segunda:
 
@@ -93,7 +93,7 @@ Con paralelismo de datos, vLLM arranca un engine core por cada copia, y un coord
 
 ## Usa paralelismo de contexto para prompts muy largos
 
-Para prompts de cientos de miles de tokens, vLLM puede dividir una secuencia entre GPUs con paralelismo de contexto de prefill y de decode. Úsalo solo cuando una petición larga sea el problema, no cuando muchas sean cortas.
+Para prompts de cientos de miles de tokens, vLLM divide una secuencia entre GPUs. Úsalo solo para una petición larga, no para muchas cortas.
 
 ```takeaways
 - Usa paralelismo de datos cuando el modelo cabe, y paralelismo de tensores cuando no cabe.

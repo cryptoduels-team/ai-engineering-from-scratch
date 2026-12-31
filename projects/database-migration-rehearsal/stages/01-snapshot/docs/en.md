@@ -1,33 +1,33 @@
-# Snapshot a local database and define invariants
+# Toma una instantánea de una base de datos local y define invariantes
 
-Stage 1 of 4. Capture schema, row counts and content identities from a read-only source.
+Etapa 1 de 4. Captura el esquema, los recuentos de filas y las identidades de contenido de una fuente de solo lectura.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Two attendees occupy the source table. A snapshot records the CREATE TABLE statement, count 2 and a hash of sorted row representations.
+Dos asistentes ocupan la tabla de origen. Una instantánea registra la sentencia CREATE TABLE, el recuento 2 y un hash de las representaciones de fila ordenadas.
 
 ```figure
 pj-database-migration-rehearsal-1
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement snapshot(source). Use SQLite backup into memory so WAL-visible committed state is included without opening the source writable.
+Implementa snapshot(source). Usa la copia de seguridad de SQLite en memoria para incluir el estado confirmado visible en el WAL sin abrir la fuente en modo escritura.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py database-migration-rehearsal --stage 1 --path learning-artifacts/database-migration-rehearsal --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-A row count alone cannot detect replacing Ada with another person. Content hashes detect equal-count data changes.
+Un recuento de filas por sí solo no detecta que se sustituya a Ada por otra persona. Los hashes de contenido detectan cambios en los datos con el mismo recuento.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

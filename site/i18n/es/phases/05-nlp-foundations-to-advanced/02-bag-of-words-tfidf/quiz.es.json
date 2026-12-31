@@ -1,6 +1,6 @@
 {
   "lesson": "02-bag-of-words-tfidf",
-  "title": "Bag of Words, TF-IDF, and Text Representation",
+  "title": "Bolsa de palabras, TF-IDF y representación del texto",
   "questions": [
     {
       "stage": "pre",

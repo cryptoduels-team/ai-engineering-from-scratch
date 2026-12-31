@@ -1,10 +1,10 @@
 # Un proof harness más allá de compare_functions
 
-> compare_functions hace diff de líneas del texto de Ghidra, así que la igualdad de una función reconstruida necesita un harness que ejecute ambos sobre una grilla de entradas y compare bytes después de enmascarar las reubicaciones.
+> compare_functions hace diff de líneas del texto de Ghidra, así que la igualdad necesita un harness que ejecute ambos sobre una grilla y compare bytes enmascarados.
 
-Reconstruiste `percent_change` desde el pseudocódigo de [la sección 4.6](#s-analyze-function-and-pseudocode), conservaste el `long` que el descompilador ofrecía, y diez tests escritos a mano pasan. [La sección 7.1](#s-verify-reconstruction) mostró que rea solo puede decirte si dos textos de Ghidra coinciden. La prueba de que tu rebuild es igual al original tiene que venir de un harness que tú corras. [La lección 36](phases/13-tools-and-protocols/36-rebuild-and-prove-equal) construye uno con la stdlib de Python.
+Reconstruiste `percent_change` desde el pseudocódigo de [la sección 4.6](#s-analyze-function-and-pseudocode), conservaste el `long` que el descompilador ofrecía. Diez tests escritos a mano pasan. [La sección 7.1](#s-verify-reconstruction) mostró que rea solo puede decirte si dos textos de Ghidra coinciden. La prueba de que tu rebuild es igual al original tiene que venir de un harness que tú corras. [La lección 36](phases/13-tools-and-protocols/36-rebuild-and-prove-equal) construye uno con la stdlib de Python.
 
-El kit de la captura corrió ese harness sobre `ledger-x86_64-O1.o` y registró cuatro archivos bajo `17-`. Al terminar esta sección puedes correr las dos piernas del harness sobre tu rebuild y leer las filas de mismatch y el reporte de bytes. Luego puedes decir qué clase de hazard o qué reubicación nombra cada fallo.
+El kit de la captura corrió ese harness sobre `ledger-x86_64-O1.o` y registró cuatro archivos bajo `17-`. Al terminar esta sección puedes correr las dos piernas del harness sobre tu rebuild. Leerás las filas de mismatch y el reporte de bytes, y dirás qué clase de hazard o qué reubicación nombra cada fallo.
 
 ## Lo que compare_functions puede ver
 
@@ -34,9 +34,9 @@ Para `total` la misma comparación reportó `changed` en cinco dimensiones ([la 
 
 rea 6.7.0 no tiene replay de compilador ni comparación de bytes consciente de reubicaciones. Las dos piernas de abajo son la parte que rea te deja a ti.
 
-## Leg one: execute and compare
+## Primera pierna: ejecutar y comparar
 
-**Input grid:** la lista de celdas de entrada que el harness alimenta al original y al rebuild. Cada clase de celdas representa un hazard que el listing muestra. El `input_grid()` de la lección toma cada pareja de diez valores `before` y siete valores `after` para `percent_change`, y 22 puntajes para `grade`, 92 celdas en total. Cada celda tiene una clase, y la clase dice por qué existe.
+**Input grid:** la lista de celdas de entrada que el harness alimenta al original y al rebuild. Cada clase de celdas representa un hazard que el listing muestra. El `input_grid()` de la lección toma cada pareja de diez valores `before` y siete valores `after` para `percent_change`. Toma además 22 puntajes para `grade`, 92 celdas en total. Cada celda tiene una clase, y la clase dice por qué existe.
 
 ```listing
 title: las 92 celdas por clase de hazard
@@ -142,11 +142,11 @@ note: Una de las 92 filas.
     },
 ```
 
-La diferencia es 536870912, el producto de 32 bits hace wrap a -2147483648, y el divisor es -1. En x86-64 `IDIV` lanza la excepción de divide error, porque el cociente no cabe en 32 bits {{spec Intel SDM Vol. 2, IDIV}}. En AArch64 `SDIV` no tiene trap y devuelve -2147483648 {{spec Arm DDI 0487, SDIV}}. El reporte registra `"arch": "aarch64"` con la fila, y una corrida de la misma grilla en un host Linux x86-64 registra la cadena `trap` en su lugar. El oráculo depende de la arquitectura, así que una prueba nombra el host que la corrió.
+La diferencia es 536870912, el producto de 32 bits hace wrap a -2147483648, y el divisor es -1. En x86-64 `IDIV` lanza la excepción de divide error, porque el cociente no cabe en 32 bits {{spec Intel SDM Vol. 2, IDIV}}. En AArch64 `SDIV` no tiene trap y devuelve -2147483648 {{spec Arm DDI 0487, SDIV}}. El reporte registra `"arch": "aarch64"` con la fila. Una corrida de la misma grilla en un host Linux x86-64 registra en su lugar la cadena `trap`. El oráculo depende de la arquitectura, así que una prueba nombra el host que la corrió.
 
-## Leg two: recompile and compare bytes
+## Segunda pierna: recompilar y comparar bytes
 
-**Relocation masking:** poner en cero los bytes de cada campo de reubicación en ambas funciones antes de compararlas. Los dos pasos que siguen comparan los registros de reubicación por offset, tipo y sección destino, y luego leen los bytes a los que apunta cada reubicación. El `ElfObject` de la lección lee el objeto ELF64 con `struct.unpack_from`, y `mask_relocations()`, `prove_bytes()` y `read_table()` hacen los tres pasos. Sin el primer paso una comparación de bytes simple rechaza un rebuild correcto cuya tabla está en otro offset. Sin el tercer paso acepta uno incorrecto.
+**Relocation masking:** poner en cero los bytes de cada campo de reubicación en ambas funciones antes de compararlas. Los dos pasos que siguen comparan los registros de reubicación por offset, tipo y sección destino. Luego leen los bytes a los que apunta cada reubicación. El `ElfObject` de la lección lee el objeto ELF64 con `struct.unpack_from`, y `mask_relocations()`, `prove_bytes()` y `read_table()` hacen los tres pasos. Sin el primer paso una comparación de bytes simple rechaza un rebuild correcto cuya tabla está en otro offset. Sin el tercer paso acepta uno incorrecto.
 
 ```listing
 title: grade en el objeto original
@@ -176,7 +176,7 @@ note: Una de las cuatro entradas de función. El inicio es el offset dentro de .
 title: una constante incorrecta pasa la comparación enmascarada
 source: capture/out/17-harness-bytes.json
 lang: json
-note: Una de las ocho entradas de candidato. El path de la fuente, los offsets que difieren, los rangos enmascarados y las dos tablas están cortados, y la línea reasons imprime ambas tablas.
+note: Una de las ocho entradas de candidato. El path de la fuente, los offsets que difieren, los rangos enmascarados y las dos tablas están cortados. La línea reasons imprime ambas tablas.
 ---
       "candidate": "grade_case10_wrong",
       …
@@ -201,9 +201,9 @@ note: Una de las ocho entradas de candidato. El path de la fuente, los offsets q
       ]
 ```
 
-`grade_case10_wrong.c` devuelve 3 para `case 10`. Sus 46 bytes de código igualan al original después de enmascarar, y su única reubicación tiene el mismo offset, tipo y sección. Solo las cinco entradas de la tabla difieren.
+`grade_case10_wrong.c` devuelve 3 para `case 10`. Sus 46 bytes de código igualan al original después de enmascarar. Su única reubicación tiene el mismo offset, tipo y sección. Solo las cinco entradas de la tabla difieren.
 
-Los addends difieren en cada candidato de `grade`, `+0x10` contra `-0x4`. El objeto original guarda la tabla `labels` de `grade_label` en `.rodata` antes de la tabla del switch, y el objeto candidato no. Un addend diferente es un offset diferente, así que el harness compara la forma del registro y luego lee la tabla a través de él. Ambas tablas leen `1, 2, 3, 4, 4` para los dos rebuilds correctos.
+Los addends difieren en cada candidato de `grade`, `+0x10` contra `-0x4`. El objeto original guarda la tabla `labels` de `grade_label` en `.rodata` antes de la tabla del switch, y el objeto candidato no. Un addend diferente es un offset diferente. Por eso el harness compara la forma del registro y luego lee la tabla a través de él. Ambas tablas leen `1, 2, 3, 4, 4` para los dos rebuilds correctos.
 
 | Candidato | Texto fuente | Tamaño | Bytes enmascarados | Registros de reubicación | Tabla | Status |
 |---|---|---|---|---|---|---|
@@ -224,7 +224,7 @@ El tamaño es un diagnóstico y nunca una aceptación. `percent_change_wide` tie
 id: fig-7-2
 kind: flow
 title: dos piernas de una prueba
-claim: La pierna uno ejecuta el original y el candidato sobre 92 celdas, y la pierna dos compara 46 bytes enmascarados, un registro de reubicación y cinco entradas de tabla.
+claim: La pierna uno ejecuta el original y el candidato sobre 92 celdas, y la pierna dos compara 46 bytes enmascarados y cinco entradas de tabla.
 caption: Lee cada columna de arriba abajo. Las cajas grises son el harness y el compilador, que corren fuera de rea, y las cajas verdes son los bytes del fixture. El teal es una comprobación pasada y el rosa una fallida. De capture/out/17-harness-execute-plausible.json, 17-harness-execute-equal.json y 17-harness-bytes.json.
 ```
 
@@ -232,17 +232,19 @@ caption: Lee cada columna de arriba abajo. Las cajas grises son el harness y el 
 id: fig-7-3
 kind: decision
 title: dónde se detiene cada uno de los ocho candidatos
-claim: Tres candidatos se detienen en la comprobación de tamaño, uno pasa todas las comprobaciones de bytes y falla en la tabla a la que apunta, y cuatro llegan a pass.
+claim: Tres candidatos se detienen en la comprobación de tamaño, uno pasa los bytes y falla en su tabla, y cuatro llegan a pass.
 caption: Lee de arriba abajo. Cada caja gris es una comprobación de la pierna dos. Las cajas rosa punteadas a su derecha son los candidatos que fallan ahí, con la razón que imprime el reporte. Las cajas teal de abajo pasaron todas las comprobaciones. De capture/out/17-harness-bytes.json.
 ```
 
 ## Lo que agregan las mediciones de 2026
 
-Los hazards de la grilla no son especiales de este fixture. Liu, Raff y Micinski midieron ocho sistemas de descompilación en nueve configuraciones en 2026 ([arXiv 2609.05370](https://arxiv.org/abs/2609.05370)). Candidatos que pasaron todas las pruebas del benchmark seguían divergiendo en entradas fuzzed. Eso les pasó en el 4.9 por ciento de ellos en total y hasta en el 13 por ciento en un sistema. El conjunto de pruebas era 300 funciones de biblioteca y 287 funciones con vulnerabilidades divulgadas. Ahí el modelo de refinamiento más fuerte subió el build rate de Ghidra de 75 a 90 por ciento, y la tasa de match behavioral bajó de 74 a 62 por ciento.
+Los hazards de la grilla no son especiales de este fixture. Liu, Raff y Micinski midieron ocho sistemas de descompilación en nueve configuraciones en 2026 ([arXiv 2609.05370](https://arxiv.org/abs/2609.05370)). Candidatos que pasaron todas las pruebas del benchmark seguían divergiendo en entradas fuzzed. Eso les pasó en el 4.9 por ciento de ellos en total y hasta en el 13 por ciento en un sistema. El conjunto de pruebas era 300 funciones de biblioteca y 287 funciones con vulnerabilidades divulgadas.
+
+Ahí el modelo de refinamiento más fuerte subió el build rate de Ghidra de 75 a 90 por ciento. La tasa de match behavioral bajó de 74 a 62 por ciento.
 
 Ellos trazaron la causa a campos, tipos, callees y guards inventados que reemplazaron los unknowns visibles que un descompilador deja atrás. `percent_change_wide.c` es un tipo inventado, y `grade_thresholds.c` es un guard inventado. Ambos compilan, ambos pasan los diez casos naive, y ambos cuentan como re-ejecutables bajo un benchmark que recompila y corre las aserciones que incluye. Los autores proponen síntesis de driver por función y fuzzing desde la referencia, que es la pierna uno con una grilla generada.
 
-La lección agrega una tercera fuente para la comprobación de la constante. Las páginas de evidencia de rea describen un proyecto de reconstrucción que comparó bytes de instrucción mientras confiaba en el target de la reubicación. Un literal fuente de `0.0` pasó contra un literal target de `128.0` hasta que el proyecto auditó 1,548 referencias de punto flotante. `grade_case10_wrong.c` es la versión de este manual de ese defecto, y `read_table()` es la auditoría.
+La lección agrega una tercera fuente para la comprobación de la constante. Las páginas de evidencia de rea describen un proyecto de reconstrucción que comparó bytes de instrucción. Ese proyecto confiaba en el target de la reubicación. Un literal fuente de `0.0` pasó contra un literal target de `128.0` hasta que el proyecto auditó 1,548 referencias de punto flotante. `grade_case10_wrong.c` es la versión de este manual de ese defecto, y `read_table()` es la auditoría.
 
 ```takeaways
 - Escribe el rebuild desde los anchos del listing, y luego correlo sobre una grilla que haga wrap de cada intermedio.

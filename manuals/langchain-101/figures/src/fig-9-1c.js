@@ -19,12 +19,12 @@ const scale = 600 / total;
 module.exports = figure('fig-9-1c', {
   height: 236,
   title: 'Qué vieron 50 clients, sin y con un heartbeat en el stream',
-  desc: ROWS.map(([label, c]) => `${label}: ${parts(c).map(([n, v]) => `${v} ${n}`).join(', ')}, ${c.runs_per_s_exact} runs cada segundo`).join('. ') + '. Un worker, Qwen3 4B en el Mac, read timeout 120 s.',
+  desc: ROWS.map(([label, c]) => `${label}: ${parts(c).map(([n, v]) => `${v} ${n}`).join(', ')}, ${c.runs_per_s_exact} ejecuciones cada segundo`).join('. ') + '. Un worker, Qwen3 4B en el Mac, read timeout 120 s.',
 }, f => {
   ROWS.forEach(([label, cell], r) => {
     const y = 20 + r * 86;
     f.text(16, y + 12, label, { size: 11.5, weight: 700 });
-    f.text(16, y + 28, `${cell.runs_per_s_exact} runs cada segundo, mediana ${cell.p50_s.toFixed(0)} s por run`, { size: 11, serif: true, hue: 'ink-soft' });
+    f.text(16, y + 28, `${cell.runs_per_s_exact} ejecuciones cada segundo, mediana ${cell.p50_s.toFixed(0)} s por ejecución`, { size: 11, serif: true, hue: 'ink-soft' });
     let x = 16;
     for (const [name, value, hue] of parts(cell)) {
       if (!value) continue;

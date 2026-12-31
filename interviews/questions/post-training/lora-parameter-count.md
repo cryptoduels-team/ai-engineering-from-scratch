@@ -55,7 +55,7 @@ La escala `alpha / r` fija cuánto cuenta la salida del adapter. Con alpha igual
 
 ### Qué matrices
 
-El conteo de arriba es una matriz. Los adapters en las proyecciones de query y value de cada capa son el arranque usual. Añadir las proyecciones de key y output y las capas del MLP eleva un poco la calidad y, en la tabla de 7B de la lección, eleva el conteo de 9.4M a 37.7M.
+El conteo de arriba es una matriz. Los adapters en las proyecciones de consulta y value de cada capa son el arranque usual. Añadir las proyecciones de clave y output y las capas del MLP eleva un poco la calidad y, en la tabla de 7B de la lección, eleva el conteo de 9.4M a 37.7M.
 
 ## Preguntas de seguimiento
 

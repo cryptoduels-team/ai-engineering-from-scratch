@@ -2,10 +2,10 @@
 
 > Guárdalo todo. Predice mirando a tus vecinos. El algoritmo más simple que realmente funciona.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 1 (Lección 14 Normas y Distancias)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 1 (Lección 14 Normas y Distancias)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -38,13 +38,13 @@ Dado un conjunto de datos de puntos etiquetados y un nuevo punto de consulta:
 
 ```mermaid
 graph TD
-    Q["Query point ?"] --> D["Compute distances<br>to all training points"]
-    D --> S["Sort by distance"]
-    S --> K["Select K nearest"]
-    K --> C{"Classification<br>or Regression?"}
-    C -->|Classification| V["Majority vote"]
-    C -->|Regression| A["Average values"]
-    V --> P["Prediction"]
+    Q["¿Punto de consulta?"] --> D["Calcular distancias<br>a todos los puntos de entrenamiento"]
+    D --> S["Ordenar por distancia"]
+    S --> K["Seleccionar los K más cercanos"]
+    K --> C{"¿Clasificación<br>o regresión?"}
+    C -->|Clasificación| V["Voto por mayoría"]
+    C -->|Regresión| A["Promedio de valores"]
+    V --> P["Predicción"]
     A --> P
 ```
 
@@ -65,16 +65,16 @@ Un punto de partida habitual es $K = \sqrt{N}$ para un conjunto de datos de $N$ 
 
 ```mermaid
 graph LR
-    subgraph "K=1 (overfitting)"
-        A["Jagged boundary<br>follows every point"]
+    subgraph "K=1 (sobreajuste)"
+        A["Frontera dentada<br>sigue cada punto"]
     end
-    subgraph "K=15 (good)"
-        B["Smooth boundary<br>captures true pattern"]
+    subgraph "K=15 (bueno)"
+        B["Frontera suave<br>captura el patrón real"]
     end
-    subgraph "K=N (underfitting)"
-        C["Flat boundary<br>predicts majority class"]
+    subgraph "K=N (subajuste)"
+        C["Frontera plana<br>predice la clase mayoritaria"]
     end
-    A -->|"increase K"| B -->|"increase K"| C
+    A -->|"aumentar K"| B -->|"aumentar K"| C
 ```
 
 ### Métricas de distancia
@@ -107,8 +107,8 @@ d(a, b) = 1 - \frac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}
 \begin{aligned}
 & d(a, b) = \left( \sum_i \lvert a_i - b_i \rvert^p \right)^{1/p} \\[6pt]
 & p=1\text{: Manhattan} \\
-& p=2\text{: Euclidean} \\
-& p \to \infty\text{: Chebyshev (max absolute difference)}
+& p=2\text{: euclídea} \\
+& p \to \infty\text{: Chebyshev (diferencia absoluta máxima)}
 \end{aligned}
 ```
 
@@ -130,9 +130,9 @@ El KNN estándar da el mismo peso a los K vecinos. Pero un vecino a distancia 0.
 
 ```math
 \begin{aligned}
-& \text{weight}_i = \frac{1}{\text{distance}_i + \epsilon} \\[6pt]
-& \text{For classification: weighted vote} \\
-& \text{For regression: weighted average} = \frac{\sum_i w_i y_i}{\sum_i w_i}
+& \text{peso}_i = \frac{1}{\text{distancia}_i + \epsilon} \\[6pt]
+& \text{Para clasificación: voto ponderado} \\
+& \text{Para regresión: promedio ponderado} = \frac{\sum_i w_i y_i}{\sum_i w_i}
 \end{aligned}
 ```
 
@@ -170,12 +170,12 @@ Un KD-tree particiona recursivamente el espacio a lo largo de los ejes de las ca
 
 ```mermaid
 graph TD
-    R["Split on x1 at 5.0"] -->|"x1 <= 5.0"| L["Split on x2 at 3.0"]
-    R -->|"x1 > 5.0"| RR["Split on x2 at 7.0"]
-    L -->|"x2 <= 3.0"| LL["Leaf: 3 points"]
-    L -->|"x2 > 3.0"| LR["Leaf: 4 points"]
-    RR -->|"x2 <= 7.0"| RL["Leaf: 2 points"]
-    RR -->|"x2 > 7.0"| RRR["Leaf: 5 points"]
+    R["Dividir x1 en 5.0"] -->|"x1 <= 5.0"| L["Dividir x2 en 3.0"]
+    R -->|"x1 > 5.0"| RR["Dividir x2 en 7.0"]
+    L -->|"x2 <= 3.0"| LL["Hoja: 3 puntos"]
+    L -->|"x2 > 3.0"| LR["Hoja: 4 puntos"]
+    RR -->|"x2 <= 7.0"| RL["Hoja: 2 puntos"]
+    RR -->|"x2 > 7.0"| RRR["Hoja: 5 puntos"]
 ```
 
 Para encontrar el vecino más cercano, recorre el árbol hasta la hoja que contiene la consulta y luego retrocede, comprobando las particiones vecinas solo si podrían contener puntos más cercanos.
@@ -199,8 +199,8 @@ KNN es un aprendiz perezoso: no realiza ningún trabajo en el entrenamiento y to
 
 | Aspecto | Perezoso (KNN) | Ávido (SVM, red neuronal) |
 |--------|------------|------------------------|
-| Tiempo de entrenamiento | $O(1)$ solo almacenar los datos | $O(n \cdot \text{epochs})$ |
-| Tiempo de predicción | $O(n \cdot d)$ por consulta | $O(d)$ o $O(\text{parameters})$ |
+| Tiempo de entrenamiento | $O(1)$ solo almacenar los datos | $O(n \cdot \text{épocas})$ |
+| Tiempo de predicción | $O(n \cdot d)$ por consulta | $O(d)$ o $O(\text{parámetros})$ |
 | Memoria en la predicción | Almacena todo el conjunto de entrenamiento | Solo almacena los parámetros del modelo |
 | Se adapta a datos nuevos | Añade puntos al instante | Reentrena el modelo |
 | Frontera de decisión | Implícita, calculada sobre la marcha | Explícita, fija tras el entrenamiento |
@@ -217,9 +217,9 @@ En lugar del voto por mayoría, el KNN para regresión promedia los valores obje
 
 ```math
 \begin{aligned}
-& \text{prediction} = \frac{1}{K} \sum_{i \in K \text{ nearest neighbors}} y_i \\[6pt]
-& \text{Or with distance weighting:} \\
-& \text{prediction} = \frac{\sum_i w_i y_i}{\sum_i w_i} \quad \text{where } w_i = \frac{1}{\text{distance}_i + \epsilon}
+& \text{predicción} = \frac{1}{K} \sum_{i \in K \text{ vecinos más cercanos}} y_i \\[6pt]
+& \text{O con ponderación por distancia:} \\
+& \text{predicción} = \frac{\sum_i w_i y_i}{\sum_i w_i} \quad \text{donde } w_i = \frac{1}{\text{distancia}_i + \epsilon}
 \end{aligned}
 ```
 
@@ -288,13 +288,13 @@ Construye un KD-tree desde cero que divida recursivamente por la mediana de cada
 ```python
 class KDTree:
     def __init__(self, X, indices=None, depth=0):
-        # Recursively partition the data
+        # Divide los datos de forma recursiva
         self.axis = depth % len(X[0])
-        # Split on median of the current axis
+        # Divide según la mediana del eje actual
         ...
 
     def query(self, point, k=1):
-        # Traverse to leaf, then backtrack
+        # Avanza hasta una hoja y luego retrocede
         ...
 ```
 
@@ -355,7 +355,7 @@ distances, indices = index.search(query_vectors, k=5)
 
 4. Implementa un KD-tree y mide el tiempo de consulta frente a la fuerza bruta para conjuntos de datos de 1k, 10k y 100k puntos en 2D, 10D y 50D. ¿A partir de qué dimensionalidad el KD-tree deja de ser más rápido que la fuerza bruta?
 
-5. Construye un regresor KNN ponderado para $y = \sin(x) + \text{noise}$. Compáralo con el KNN sin ponderar para $K=3, 10, 30$. Demuestra que la ponderación produce predicciones más suaves, especialmente para K grandes.
+5. Construye un regresor KNN ponderado para $y = \sin(x) + \text{ruido}$. Compáralo con el KNN sin ponderar para $K=3, 10, 30$. Demuestra que la ponderación produce predicciones más suaves, especialmente para K grandes.
 
 ## Términos clave
 

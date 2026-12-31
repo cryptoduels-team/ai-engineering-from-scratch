@@ -16,7 +16,7 @@ Vigila el P99 ITL, la peor brecha de cada 100. Una pausa larga en un stream se s
 
 **Medimos** de 1 a 64 usuarios a la vez en nuestra L4 con `Qwen/Qwen3-8B` el 2026-10-21, en [la sesión a clock completo](#l4-sessions). Cada petición enviaba 512 tokens de prompt y pedía 128 tokens, con tres semillas por punto.
 
-| Users, L4 full-clock session | Output tok/s | Median TTFT | P99 ITL | Share of requests that met the target | Median SM clock |
+| Usuarios, sesión L4 a clock completo | Salida tok/s | TTFT mediano | P99 ITL | Parte de peticiones que cumplieron la meta | Reloj SM mediano |
 |---|---|---|---|---|---|
 | 8 | 112.8 | 0.25 s | 67 ms | 75% | 1,485 MHz |
 | 16 | 201.3 | 0.29 s | 85 ms | 64% | 1,455 MHz |
@@ -27,7 +27,7 @@ Hasta 16 usuarios, cada usuario nuevo sumaba salida, y el stream se mantenía es
 
 ### Trata los resultados por debajo de 32 usuarios como afectados por la reutilización de la caché de prefijos
 
-Esta barrida mantuvo un solo servidor para todos los conteos de usuarios, y no reinició la caché de prefijos entre ellos. Cada semilla enviaba los mismos prompts primeras en cada conteo, así que muchas peticiones encontraron su prompt en la caché y se saltaron el prefill. El 2026-10-23 corrimos la barrida de nuevo en la misma L4, con un reinicio antes de cada run y el clock fijado en 900 MHz. La comparamos con un run sin flush de esa misma sesión:
+En este barrido usamos un único servidor para todos los niveles de concurrencia sin vaciar la caché de prefijos entre pruebas. Con cada semilla se enviaban primero los mismos prompts. Muchas solicitudes encontraban su prompt en caché y omitían la precarga. El 2026-10-23 repetimos el barrido en la misma L4. Vaciamos la caché antes de cada ejecución y fijamos la frecuencia en 900 MHz. Comparamos los resultados con otra ejecución de la misma sesión sin vaciar la caché:
 
 ```listing
 title: TTFT mediano con y sin flush de caché, Qwen3-8B en nuestra L4 a 900 MHz
@@ -44,7 +44,9 @@ users   vLLM                                   SGLang
 …
 ```
 
-Con el reinicio, el 50 por ciento de las peticiones cumplió nuestra meta a 8 usuarios, contra 75 a 81 por ciento sin él. A 16 usuarios la proporción cayó de unos 65 por ciento a 25 por ciento. El P99 ITL a 16 usuarios fue de 522 ms con el reinicio, contra 82 a 84 ms en el run sin flush de la misma sesión. A partir de 32 usuarios la cola dominaba, y el reinicio cambiaba poco. Así que el stream se rompe entre 8 y 16 usuarios en esta tarjeta, no entre 16 y 32. La tabla de arriba se queda como registro de la sesión a clock completo.
+Con el reinicio, el 50 por ciento de las peticiones cumplió nuestra meta a 8 usuarios, contra 75 a 81 por ciento sin él. A 16 usuarios la proporción cayó de unos 65 por ciento a 25 por ciento. El P99 ITL a 16 usuarios fue de 522 ms con el reinicio. En la ejecución sin flush de la misma sesión fue de 82 a 84 ms. A partir de 32 usuarios la cola dominaba, y el reinicio cambiaba poco. Así que el stream se rompe entre 8 y 16 usuarios en esta tarjeta, no entre 16 y 32.
+
+La tabla de arriba se queda como registro de la sesión a clock completo.
 
 Cada paso tiene un presupuesto de 2,048 tokens en esta GPU. Cuando llegan prompts nuevos, sus chunks comparten el paso con los streams activos, así que los streams activos se pausan. [La página del token budget](#s-why-one-token-budget-replaces-a-prefill-phase) explica el orden.
 
@@ -60,18 +62,18 @@ claim: Un tope de 16 secuencias igualó el valor por defecto hasta 16 usuarios, 
 caption: Cada punto es la mediana de tres semillas, y las bandas las abarcan. El tiempo hasta el primer token usa escala log. De capture/gpu/summary/l4.json.
 ```
 
-| Users, L4 full-clock session | Config | Output tok/s | Median TTFT | Median ITL | P99 ITL | Median SM clock |
+| Usuarios, sesión L4 a clock completo | Config | Salida tok/s | TTFT mediano | ITL mediano | P99 ITL | Reloj SM mediano |
 |---|---|---|---|---|---|---|
 | 32 | default | 275.1 | 1.8 s | 80.5 ms | 613 ms | 1,275 MHz |
 | 32 | `--max-num-seqs 16` | 171.8 | 12.3 s | 69.8 ms | 595 ms | 1,365 MHz |
 
-El tope hizo cada stream un poco más suave. Pero la mitad de los usuarios esperó en la cola su primer token, y la salida cayó un 38 por ciento. El run con tope tenía el clock más alto, así que el clock no explica la pérdida. A 64 usuarios, el run con tope cayó a 630 MHz, así que no comparamos esa fila.
+El tope hizo cada stream un poco más suave. Pero la mitad de los usuarios esperó en la cola su primer token, y la salida cayó un 38 por ciento. La ejecución con tope tenía el clock más alto, así que el clock no explica la pérdida. A 64 usuarios, la ejecución con tope cayó a 630 MHz, así que no comparamos esa fila.
 
 Un tope no abre espacio para más usuarios. Solo elige quién espera.
 
 ### Prueba un tope a 64 usuarios
 
-A 64 usuarios, el P99 ITL de vLLM en nuestra L4 era de más de un segundo, contra unos 150 ms de SGLang. El 2026-10-23 intentamos cerrar esa brecha con un tope. El clock estaba fijado en 900 MHz, y cada run tenía dos semillas y un reinicio de caché. `--max-num-active-seqs` es un segundo tope en 0.31.0, sobre las peticiones que corren en un paso.
+A 64 usuarios, el P99 ITL de vLLM en nuestra L4 era de más de un segundo, contra unos 150 ms de SGLang. El 2026-10-23 intentamos cerrar esa brecha con un tope. El clock estaba fijado en 900 MHz, y cada ejecución tenía dos semillas y un reinicio de caché. `--max-num-active-seqs` es un segundo tope en 0.31.0, sobre las peticiones que corren en un paso.
 
 ```listing
 title: topes a 64 usuarios en nuestra L4, vLLM 0.31.0 contra SGLang 0.5.22
@@ -91,11 +93,11 @@ vLLM default, earlier run     900                       11.8 s            1,359 
 --max-num-active-seqs 16      795 / 683                 44.8 to 48.8 s    1,133 to 1,139 ms     129 to 136
 ```
 
-Ningún tope que probamos acercó el P99 ITL de vLLM al valor de SGLang. Con 16 o 32 peticiones activas, el P99 ITL se quedó por encima de 1.1 s, y el primer token esperó de 17 a 65 s. Muchos runs de este bloque corrieron por debajo del lock, y el archivo los lista todos. Así que en esta tarjeta, un tope no arregla las brechas largas a 64 usuarios. Sí lo arregla menos usuarios por réplica.
+Ningún tope que probamos acercó el P99 ITL de vLLM al valor de SGLang. Con 16 o 32 peticiones activas, el P99 ITL se quedó por encima de 1.1 s. El primer token esperó de 17 a 65 s. Muchas ejecuciones de este bloque corrieron por debajo del lock, y el archivo los lista todos. Así que en esta tarjeta, un tope no arregla las brechas largas a 64 usuarios. Sí lo arregla menos usuarios por réplica.
 
 ## Ve lo que hace un pool pequeño
 
-El pool KV también limita a los usuarios. **Medimos** un pool de 6,560 tokens, con `--num-gpu-blocks-override 410` y `--max-model-len 4096`, contra nuestro pool de 24,096 tokens. Ambos corrieron en nuestra L4 el 2026-10-22 en [la sesión con el clock fijado a 900 MHz](#l4-sessions), a 32 usuarios y dos semillas cada uno.
+El pool KV también limita a los usuarios. **Medimos** un pool de 6,560 tokens, con `--num-gpu-blocks-override 410` y `--max-model-len 4096`, contra nuestro pool de 24,096 tokens. Ambos corrieron en nuestra L4 el 2026-10-22, en [la sesión con el clock fijado a 900 MHz](#l4-sessions). Fue a 32 usuarios y con dos semillas cada uno.
 
 | Pool, sesión L4 con clock fijo | TTFT mediano | P99 TTFT | Clock SM mediano |
 |---|---|---|---|
@@ -106,7 +108,7 @@ Una petición de 640 tokens necesita 640 tokens de pool al final. Así que solo 
 
 vLLM inicia una petición nueva solo cuando sus bloques caben en el pool. Una petición activa que necesita un bloque nuevo puede expulsar a otra, lo que vLLM cuenta como una preemption. Así que la mayoría de las 32 peticiones esperaron en la cola antes de empezar.
 
-El run con el pool pequeño cayó a unos 250 MHz, por debajo del lock. Un clock 3.6 veces más bajo puede hacer un paso hasta 3.6 veces más lento. El primer token llegó 10 veces más tarde, así que la cola causó la mayor parte de la espera. No compares el rendimiento ni el tiempo por token de estos dos runs.
+La ejecución con el pool pequeño cayó a unos 250 MHz, por debajo del lock. Un clock 3.6 veces más bajo puede hacer un paso hasta 3.6 veces más lento. El primer token llegó 10 veces más tarde, así que la cola causó la mayor parte de la espera. No compares el rendimiento ni el tiempo por token de estas dos ejecuciones.
 
 ## Ajústalo
 

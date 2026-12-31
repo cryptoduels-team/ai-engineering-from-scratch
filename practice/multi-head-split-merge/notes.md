@@ -4,12 +4,12 @@ numpy almacena un array en orden row-major. Un reshape conserva ese orden y solo
 
 ## Por qué las cabezas usan columnas contiguas
 
-Cualquier asignación fija de columnas a cabezas da un modelo equivalente, porque las matrices de proyección pueden aprender cualquier orden. El diseño por bloques es la convención de la lección y de la mayoría de las librerías. Importa cuando cargas pesos entrenados: un diseño con stride lee los pesos entrenados en el orden equivocado.
+Cualquier asignación fija de columnas a cabezas da un modelo equivalente, porque las matrices de proyección pueden aprender cualquier orden. El diseño por bloques es la convención de la lección y de la mayoría de las librerías. Importa cuando cargas pesos entrenados: una disposición en memoria con saltos lee los pesos entrenados en el orden equivocado.
 
 ## El costo de más cabezas
 
 El número de parámetros no cambia con `H`. Cada cabeza tiene un `d_head` menor, y la escala $\sqrt{d_{head}}$ cambia con él. El tensor de pesos tiene forma `(B, H, T, T)`, así que la memoria para los pesos crece con el número de cabezas.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-La atención grouped-query, en la misma lección, divide `K` y `V` en menos cabezas que `Q` y las repite. La lección del KV cache guarda las claves y valores divididos, un bloque por cabeza.
+La atención con consultas agrupadas, en la misma lección, divide `K` y `V` en menos cabezas que `Q` y las repite. La lección de la caché KV guarda las claves y valores divididos, un bloque por cabeza.

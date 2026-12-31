@@ -2,10 +2,10 @@
 
 > La decodificación autorregresiva es serial. Cada token espera al anterior. La decodificación especulativa rompe la cadena: un modelo barato propone N tokens y el modelo caro verifica los N en un solo pase hacia adelante. Cuando el borrador acierta, pagas un solo pase grande por N generaciones.
 
-**Type:** Build
-**Languages:** Python, Rust
-**Prerequisites:** Fase 7 · 07 (GPT Causal LM), Fase 7 · 12 (KV Cache & Flash Attention)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, Rust
+**Prerrequisitos:** Fase 7 · 07 (GPT Causal LM), Fase 7 · 12 (KV Cache & Flash Attention)
+**Tiempo:** ~60 minutos
 
 ## El problema
 
@@ -66,7 +66,7 @@ shared trunk → hidden h_t
 
 Cada cabeza produce sus propios logits. En la inferencia, muestreas de cada cabeza para obtener una secuencia candidata y luego verificas con un solo pase hacia adelante, usando un esquema de atención en árbol que considera todas las continuaciones candidatas a la vez.
 
-Ventajas: no hay segundo modelo. Inconvenientes: añade parámetros entrenables; requiere una etapa de fine-tuning supervisado (~1B de tokens); la tasa de aceptación es algo menor que la del especulativo vanilla con un buen borrador.
+Ventajas: no hay segundo modelo. Inconvenientes: añade parámetros entrenables; requiere una etapa de ajuste fino supervisado (~1B de tokens); la tasa de aceptación es algo menor que la del especulativo vanilla con un buen borrador.
 
 ### EAGLE — un mejor borrador reutilizando estados ocultos
 
@@ -165,11 +165,11 @@ Empíricamente: el histograma de tokens producidos por el bucle especulativo deb
 Producción:
 
 ```bash
-# vLLM with EAGLE
+# vLLM con EAGLE
 vllm serve meta-llama/Llama-3.1-70B-Instruct \
     --speculative-config '{"method": "eagle", "model": "/models/llama-3.1-eagle-70b", "draft_tensor_parallel_size": 1, "num_speculative_tokens": 5}'
 
-# vLLM with vanilla draft model
+# vLLM con un modelo proponente estándar
 vllm serve meta-llama/Llama-3.1-70B-Instruct \
     --speculative-config '{"method": "draft_model", "model": "meta-llama/Llama-3.2-1B-Instruct", "num_speculative_tokens": 5}'
 ```
@@ -181,7 +181,7 @@ TensorRT-LLM tiene la ruta Medusa más rápida a mediados de 2026. `faster-whisp
 | Estrategia | Cuándo elegirla | Aceleración |
 |----------|--------------|---------|
 | Borrador vanilla (familia Llama 1B/3B) | Prototipo rápido, sin entrenamiento | 1.8–2.3× |
-| Cabezas Medusa | Puedes hacer fine-tuning del verificador | 2–3× |
+| Cabezas Medusa | Puedes hacer un ajuste fino del verificador | 2–3× |
 | EAGLE-2 / 3 | Producción, velocidad máxima | 3–4× |
 | Lookahead | Sin borrador, sin entrenamiento, sin parámetros extra | 1.3–1.6× |
 

@@ -2,10 +2,10 @@
 
 > El AI Scientist v2 de Sakana (Yamada et al., arXiv:2504.08066) ejecuta el ciclo completo de investigación: hipótesis, código, experimentos, figuras, redacción, envío. Es el primer sistema con un artículo generado que supera la revisión por pares en un workshop de ICLR 2025. Una evaluación independiente (Beel et al.) encontró que el 42% de los experimentos falló por errores de código y que la revisión de literatura etiquetó con frecuencia conceptos establecidos como novedosos. La propia documentación de Sakana advierte que la base de código ejecuta código escrito por LLMs y recomienda aislarla con Docker. Ambas mitades de ese panorama son el punto.
 
-**Type:** Aprendizaje
-**Languages:** Python, TypeScript (stdlib, juguete de máquina de estados del ciclo de investigación)
-**Prerequisites:** Fase 15 · 03 (AlphaEvolve), Fase 15 · 04 (DGM)
-**Time:** ~60 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, TypeScript (stdlib, juguete de máquina de estados del ciclo de investigación)
+**Prerrequisitos:** Fase 15 · 03 (AlphaEvolve), Fase 15 · 04 (DGM)
+**Tiempo:** ~60 minutos
 
 ## El problema
 

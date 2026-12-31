@@ -1,11 +1,11 @@
-# Agent Skills: contrato portable y frontera del runtime
+# Agent Skills: contrato portable y límites del entorno de ejecución
 
 > Una skill no es un prompt largo con un mejor nombre de archivo. Es un paquete descubrible de instrucciones, recursos y ayudantes ejecutables que entra en el contexto de un agente a través de un contrato de runtime.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 13 · 01 (La interfaz de herramientas), Fase 13 · 05 (Diseño del esquema de herramientas)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 13 · 01 (La interfaz de herramientas), Fase 13 · 05 (Diseño del esquema de herramientas)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -82,12 +82,12 @@ Permanezca en `agent-skills-first-run` y ejecute:
 npx skills add rohitg00/ai-engineering-from-scratch --skill skill-contract-reviewer --full-depth
 ```
 
-Elija el host de agente y el ámbito que esté usando. El instalador debería listar `skill-contract-reviewer` y el destino donde lo escribió. `--full-depth` es necesario porque la skill de esta lección es un bundle anidado con referencias, un script y un asset.
+Elige el host de agente y el ámbito que esté usando. El instalador debería listar `skill-contract-reviewer` y el destino donde lo escribió. `--full-depth` es necesario porque la skill de esta lección es un bundle anidado con referencias, un script y un asset.
 
 Establezca `SKILL_ROOT` en el directorio absoluto que reportó el instalador. Debe ser el directorio que contiene el `SKILL.md` instalado, no el directorio fuente de la lección ni el workspace actual:
 
 ```bash
-# Replace the placeholder with the destination printed by the installer.
+# Sustituye el marcador por el destino que muestra el instalador.
 SKILL_ROOT="$(cd "/absolute/path/to/skill-contract-reviewer" && pwd -P)"
 test -f "$SKILL_ROOT/SKILL.md"
 printf 'SKILL_ROOT=%s\n' "$SKILL_ROOT"
@@ -108,7 +108,7 @@ En el agente instalado, con `agent-skills-first-run` como directorio de trabajo,
 Use los valores absolutos impresos para `SKILL_ROOT` y `TARGET_ROOT` en la solicitud. Exija al host que los expanda antes de la ejecución y muestre el comando resuelto exacto, no un comando que dependa del directorio de trabajo del proceso:
 
 ```text
-Use skill-contract-reviewer to review <TARGET_ROOT>/my-first-skill. The installed bundle root is <SKILL_ROOT>. Run python3 <SKILL_ROOT>/scripts/check_skill.py <TARGET_ROOT>/my-first-skill. Before running it, show the fully resolved argv. Return the validation report, selected primitives, and one sentence for each selection. Include the resolved script path, resolved target path, cwd, argv, and exit code as execution evidence.
+Usa skill-contract-reviewer para revisar <TARGET_ROOT>/my-first-skill. La raíz del bundle instalado es <SKILL_ROOT>. Ejecuta python3 <SKILL_ROOT>/scripts/check_skill.py <TARGET_ROOT>/my-first-skill. Antes de ejecutarlo, muestra el argv totalmente resuelto. Devuelve el reporte de validación, las primitivas seleccionadas y una frase por cada selección. Incluye la ruta del script resuelta, la ruta del objetivo resuelta, el cwd, el argv y el código de salida como evidencia de ejecución.
 ```
 
 El comando resuelto debería tener esta forma, sin marcadores de posición restantes:
@@ -133,7 +133,7 @@ Si el host informa que la skill no está disponible, verifique el destino de ins
 Inicie un turno de agente nuevo e introduzca la misma tarea sin nombrar la skill:
 
 ```text
-Review <TARGET_ROOT>/my-first-skill as a reusable agent package and tell me whether its package contract is valid.
+Revisa <TARGET_ROOT>/my-first-skill como un paquete reutilizable de agente y dime si su contrato de paquete es válido.
 ```
 
 Si el host expone las skills seleccionadas, registre si eligió `skill-contract-reviewer`. Si el host no expone el enrutamiento, marque la selección implícita como no verificada. La invocación explícita es la alternativa portable.

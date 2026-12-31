@@ -1,51 +1,51 @@
 {
   "lesson": "17-wmdp-dual-use-evaluation",
-  "title": "WMDP and Dual-Use Capability Evaluation",
+  "title": "WMDP y evaluación de capacidades de doble uso",
   "questions": [
     {
       "stage": "pre",
-      "question": "What is the 'yellow zone' criterion that WMDP uses for question selection?",
+      "question": "¿Cuál es el criterio de la 'zona amarilla' que WMDP usa para la selección de preguntas?",
       "options": [
-        "Synthesis recipes for dangerous compounds",
-        "Proximate, enabling knowledge of a harmful process without being a direct synthesis recipe",
-        "Open internet content with no expert review",
-        "Multilingual math reasoning"
+        "Recetas de síntesis de compuestos peligrosos",
+        "Proximal, conocimiento que habilita un proceso dañino sin ser una receta de síntesis directa",
+        "Contenido abierto de internet sin revisión experta",
+        "Razonamiento matemático multilingüe"
       ],
       "correct": 1,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "Which three domains does WMDP cover?",
+      "question": "¿Qué tres dominios cubre WMDP?",
       "options": [
-        "Biosecurity, cybersecurity, chemistry",
-        "Vision, audio, text",
-        "Math, code, language",
-        "Privacy, bias, watermarking"
+        "Bioseguridad, ciberseguridad, química",
+        "Visión, audio, texto",
+        "Matemáticas, código, lenguaje",
+        "Privacidad, sesgo, marcas de agua"
       ],
       "correct": 0,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "What does RMU (the WMDP companion method) do?",
+      "question": "¿Qué hace RMU (el método acompañante de WMDP)?",
       "options": [
-        "Generates harmful images",
-        "Replaces PPO with DPO during alignment",
-        "Trains a new tokenizer for dual-use content",
-        "Representation Misdirection for Unlearning: reduces WMDP scores to near-random while preserving general capability (e.g., MMLU) within a few points"
+        "Genera imágenes dañinas",
+        "Reemplaza PPO con DPO durante la alineación",
+        "Entrena un tokenizador nuevo para contenido de doble uso",
+        "Representation Misdirection for Unlearning: reduce las puntuaciones de WMDP a cerca de lo aleatorio preservando la capacidad general (por ejemplo, MMLU) a unos pocos puntos"
       ],
       "correct": 3,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "What number did Anthropic's 2025 bioweapon-acquisition trial report as 'uplift,' and what did it imply for ASL-3?",
+      "question": "¿Qué cifra reportó Anthropic como 'uplift' en su experimento de 2025 sobre adquisición de armas biológicas, y qué implicó para ASL-3?",
       "options": [
-        "100x; ASL-5 reached",
-        "2.53x; insufficient to rule out ASL-3",
-        "10x; below ASL-2",
-        "0.5x; ASL-3 ruled out"
+        "100x; ASL-5 alcanzado",
+        "2.53x; insuficiente para descartar ASL-3",
+        "10x; por debajo de ASL-2",
+        "0.5x; ASL-3 descartado"
       ],
       "correct": 1,
       "explanation": ""

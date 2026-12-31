@@ -44,13 +44,13 @@ Una sonda posterior probó cada puerto desde dos pods. Uno estaba en otro namesp
 | Puerto de pod 15021 | timeout | `404` en HTTP simple, el listener de readiness |
 | Puerto de pod 15000 | timeout | timeout |
 
-**Medimos** cada puerto una vez en cada dataplane, en un segundo guest de servidor x86 (16 vCPU, 23 GB), con un timeout de cliente de 4 s. Los puertos 443 y 8444 necesitan un certificado de cliente en ambos dataplanes. Con agentgateway el Service tiene cinco puertos y el contenedor declara seis, y la configuración renderizada liga 8443 y 8444 para los llamadores. Los puertos 80 y 8081 son entradas muertas en el Service. Con Envoy el Service tiene dos puertos.
+**Medimos** cada puerto una vez en cada dataplane, en un segundo guest de servidor x86 (16 vCPU, 23 GB). El timeout de cliente era de 4 s. Los puertos 443 y 8444 necesitan un certificado de cliente en ambos dataplanes. Con agentgateway el Service tiene cinco puertos y el contenedor declara seis, y la configuración renderizada liga 8443 y 8444 para los llamadores. Los puertos 80 y 8081 son entradas muertas en el Service. Con Envoy el Service tiene dos puertos.
 
 ```listing
 title: tres sondas más en el dataplane agentgateway
 source: capture/lab/Q-network/m-router-ports/agentgateway/11-port-probes-supplement.txt
 lang: text
-note: Tres líneas del archivo. La primera es desde un pod en otro namespace, y las otras dos usaron el certificado de cliente permitido. Los campos después del status son el tamaño en bytes, el número de familias de métricas, y la primera línea del cuerpo.
+note: Tres líneas del archivo. La primera es desde un pod en otro namespace, y las otras dos usaron el certificado de cliente permitido. Tras el status: el tamaño en bytes, el número de familias de métricas y la primera línea del cuerpo.
 ---
 stats 15020 /metrics from another namespace: 200|13394|58|# HELP agentgateway_substrate_request_parking_active Number of requests waiting for a Substrate actor to become routable.|
 …
@@ -129,7 +129,7 @@ curl: (56) OpenSSL SSL_read: OpenSSL/3.3.2: error:0A00045C:SSL routines::tlsv13 
 exit=56
 ```
 
-Ningún rechazo lleva un status HTTP, así que una librería cliente reporta un error de transporte. Cuando depures un llamador, busca la alerta TLS primero. El cuerpo de error de agentgateway también es menos útil después de la autenticación: dice `ingress failed` tanto para un actor desconocido como para un header faltante.
+Ningún rechazo lleva un status HTTP, así que una librería cliente reporta un error de transporte. Cuando depures un llamador, busca la alerta TLS primero. El cuerpo de error de agentgateway es menos útil tras la autenticación: dice `ingress failed` para un actor desconocido y para un header faltante.
 
 Una afirmación en material antiguo es incorrecta para un cluster instalado. El router agentgateway sí autentica llamadores. El instalador agrega la comprobación del certificado de cliente y la lista de permitidos a cada instalación de agentgateway que hace. También instalamos con una lista de permitidos vacía. La regla en la configuración del router se volvió `source.spiffeId in []`, y el router rechazó a ambos llamadores que probamos.
 

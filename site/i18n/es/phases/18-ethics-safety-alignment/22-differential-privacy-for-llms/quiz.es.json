@@ -1,6 +1,6 @@
 {
   "lesson": "22-differential-privacy-for-llms",
-  "title": "Differential Privacy for LLMs",
+  "title": "Privacidad diferencial para LLMs",
   "questions": [
     {
       "stage": "pre",
@@ -18,7 +18,7 @@
       "stage": "check",
       "question": "¿Cuál NO es un paso de DP-SGD según lo descrito por Abadi et al. 2016?",
       "options": [
-        "Volver a aleatorizar el tokenizer del modelo entre pasos",
+        "Volver a aleatorizar el tokenizador del modelo entre pasos",
         "Recortar cada gradiente por ejemplo a un umbral C",
         "Sumar los gradientes recortados y añadir ruido gaussiano escalado por sigma * C",
         "Muestrear un mini-batch y calcular los gradientes por ejemplo"
@@ -33,7 +33,7 @@
         "LoRA aumenta epsilon por diseño",
         "LoRA elimina la necesidad de un accountant",
         "DP-SGD completo en un modelo de frontera es prohibitivo; LoRA limita las actualizaciones del gradiente a un adapter pequeño, lo que reduce el almacenamiento de gradientes por ejemplo y aun así ofrece garantías de DP en el adapter",
-        "Usa LoRA como tokenizer"
+        "Usa LoRA como tokenizador"
       ],
       "correct": 2,
       "explanation": ""

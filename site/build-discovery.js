@@ -7,8 +7,8 @@ const ROOT = path.join(SITE, '..');
 const CHUNK = 1400;
 const MIN_CHUNK = 40;
 const LIST_LIMIT = 30;
-const SEARCH_HEADING = '## Search and full index';
-const SKIPPED_SECTIONS = /^(?:exercises?|further reading|references)$/i;
+const SEARCH_HEADING = '## Búsqueda e índice completo';
+const SKIPPED_SECTIONS = /^(?:exercises?|further reading|references|ejercicios?|lecturas adicionales|referencias)$/i;
 const KINDS = { Practice: 'practice', 'Cheat sheet': 'cheatsheet', Phase: 'phase', Glossary: 'glossary', Manual: 'manual' };
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&#39;': "'", '&nbsp;': ' ' };
 
@@ -70,7 +70,7 @@ function collectPassages({ resources, pages = [], interviews = [], markdownText 
     for (const piece of chunks(text)) passages.push({ url: sitePath(url), title, section, kind, text: piece });
   };
   for (const entry of resources) {
-    for (const { section, markdown } of markdownSections(entry.markdown)) if (!SKIPPED_SECTIONS.test(section)) add(entry.url, entry.title, section, entry.kind, markdownText(markdown));
+    for (const { section, markdown } of markdownSections(entry.spanish?.markdown || entry.markdown)) if (!SKIPPED_SECTIONS.test(section)) add(entry.url, entry.title, section, entry.kind, markdownText(markdown));
   }
   for (const page of pages) {
     const { title, sections } = htmlSections(page.content);
@@ -91,8 +91,8 @@ function writeSearchIndex({ root = ROOT, siteDir = SITE } = {}) {
 
 function searchSection() {
   return `${SEARCH_HEADING}\n\n` +
-    `- [Search](${ORIGIN}${SEARCH_PATH}?q=attention): GET ${ORIGIN}${SEARCH_PATH}?q=<keywords or a question>. Returns ranked Markdown passages from lessons, glossary terms, manuals, practice tasks, and interview questions, each with its source URL. No key.\n` +
-    `- [Full index](${ORIGIN}/llms-full.txt): every lesson, practice task, interview question, and manual section, with links.\n\n`;
+    `- [Buscar](${ORIGIN}${SEARCH_PATH}?q=atenci%C3%B3n): GET ${ORIGIN}${SEARCH_PATH}?q=<palabras clave o pregunta>. Devuelve pasajes de Markdown ordenados por relevancia, con la URL de origen de cada lección, término del glosario, manual, tarea de práctica o pregunta de entrevista. No requiere clave.\n` +
+    `- [Índice completo](${ORIGIN}/llms-full.txt): enlaces a todas las lecciones, tareas de práctica, preguntas de entrevista y secciones de los manuales.\n\n`;
 }
 
 function hasSearch(llms) {
@@ -109,7 +109,7 @@ function compactSection(block) {
   const isBullet = line => /^\s*- /.test(line);
   let lines = block.split('\n');
   const before = lines.filter(isBullet).length;
-  lines = lines.filter(line => !(isBullet(line) && line.includes(' · [raw](')));
+  lines = lines.filter(line => !(isBullet(line) && / · \[(?:raw|Markdown)\]\(/.test(line)));
   if (lines.filter(isBullet).length > LIST_LIMIT) lines = lines.filter(line => !isBullet(line));
   const removed = before - lines.filter(isBullet).length;
   if (!removed) return block;
@@ -118,7 +118,7 @@ function compactSection(block) {
     const next = lines.slice(at + 1).find(value => value.trim());
     return Boolean(next) && !next.startsWith('#');
   });
-  return kept.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + `\n\n${removed} links are in the [full index](${ORIGIN}/llms-full.txt).\n\n`;
+  return kept.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + `\n\nConsulta ${removed === 1 ? "1 enlace" : `${removed} enlaces`} en el [índice completo](${ORIGIN}/llms-full.txt).\n\n`;
 }
 
 function compactLlms(full) {

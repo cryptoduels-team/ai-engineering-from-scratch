@@ -1,51 +1,51 @@
 {
   "lesson": "04-vllm-serving-internals",
-  "title": "Serving Engine Internals — PagedAttention, Continuous Batching, Chunked Prefill",
+  "title": "Funcionamiento interno del motor de serving — PagedAttention, Continuous Batching, Chunked Prefill",
   "questions": [
     {
       "stage": "pre",
-      "question": "What is the main problem classic static batching has with mixed-length requests?",
+      "question": "¿Cuál es el problema principal del batching estático clásico con solicitudes de longitudes mixtas?",
       "options": [
-        "It only works with FP4",
-        "It cannot use GPUs at all",
-        "Padding to the longest prompt and longest output wastes memory and stalls the whole batch on the slowest sequence",
-        "It requires NVLink between every GPU"
+        "Solo funciona con FP4",
+        "No puede usar GPUs en absoluto",
+        "El padding hasta el prompt más largo y la salida más larga desperdicia memoria y detiene todo el batch en la secuencia más lenta",
+        "Requiere NVLink entre cada GPU"
       ],
       "correct": 2,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "How does PagedAttention reduce KV cache fragmentation from 60-80% to under 4%?",
+      "question": "¿Cómo PagedAttention reduce la fragmentación de la caché KV de 60-80% a menos de 4%?",
       "options": [
-        "By disabling KV cache entirely",
-        "By holding the full prompt in CPU RAM",
-        "By compressing weights to INT4",
-        "By allocating KV cache in fixed-size blocks (default 16 tokens) referenced through a per-sequence block table"
+        "Desactivando la caché KV por completo",
+        "Manteniendo el prompt completo en la RAM de la CPU",
+        "Comprimiendo los pesos a INT4",
+        "Asignando la caché KV en bloques de tamaño fijo (16 tokens por defecto) referenciados mediante una tabla de bloques por secuencia"
       ],
       "correct": 3,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "What invariant defines continuous batching in vLLM's V1 scheduler?",
+      "question": "¿Qué invariante define al continuous batching en el scheduler V1 de vLLM?",
       "options": [
-        "Each request gets its own dedicated GPU stream",
-        "The scheduler waits 10 ms windows to fill a batch before running",
-        "The scheduler runs once per request and the batch never changes",
-        "The scheduler runs once per decode iteration, admitting finished sequences out and waiting ones in"
+        "Cada solicitud recibe su propio stream de GPU dedicado",
+        "El scheduler espera ventanas de 10 ms para llenar un batch antes de ejecutarse",
+        "El scheduler se ejecuta una vez por solicitud y el batch nunca cambia",
+        "El scheduler se ejecuta una vez por iteración de decode, sacando las secuencias terminadas y metiendo las que esperan"
       ],
       "correct": 3,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "Which latency metric does chunked prefill primarily protect under mixed load?",
+      "question": "¿Qué métrica de latencia protege principalmente el chunked prefill bajo carga mixta?",
       "options": [
-        "Mean throughput",
-        "Cold-start time",
-        "Network RTT",
-        "P99 inter-token latency (ITL)"
+        "Throughput medio",
+        "Tiempo de arranque en frío",
+        "RTT de red",
+        "Latencia inter-token P99 (ITL)"
       ],
       "correct": 3,
       "explanation": ""

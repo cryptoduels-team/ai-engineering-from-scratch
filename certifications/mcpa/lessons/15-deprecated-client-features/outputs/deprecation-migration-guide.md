@@ -1,55 +1,59 @@
-# Deprecated Client Feature Migration Guide
+---
+description: Una referencia de una página para el dominio "Interactions and Execution" de MCPA, alineada a MCP 2026-07-28.
+---
 
-A one-page reference for the MCPA "Interactions and Execution" domain, aligned to MCP 2026-07-28.
+# Guía de migración de características de cliente obsoletas
 
-## What Deprecated means
+Una referencia de una página para el dominio "Interactions and Execution" de MCPA, alineada a MCP 2026-07-28.
 
-- Active: fully specified, required by the current revision.
-- Deprecated: still fully specified and fully functional, with a documented migration path, and a minimum twelve month window (measured from the deprecating revision's release) before it is even eligible for removal.
-- Removed: deleted from the draft specification, absent from the next Current revision.
-- Earliest removal is the first revision released as Current on or after the window elapses. The actual removal date is a separate Core Maintainer decision and can land later.
+## Qué significa Deprecated
 
-## The three client-facing features deprecated by SEP-2577
+- Active: totalmente especificada, exigida por la revisión actual.
+- Deprecated: sigue totalmente especificada y funcional, con una ruta de migración documentada y una ventana mínima de doce meses (medidos desde la publicación de la revisión que la deprecia) antes de que siquiera sea elegible para su eliminación.
+- Removed: eliminada de la especificación en borrador, ausente de la siguiente revisión Current.
+- La eliminación más temprana es la primera revisión publicada como Current una vez transcurrida la ventana. La fecha real de eliminación es una decisión aparte de los Core Maintainers y puede llegar más tarde.
 
-| Feature | What it did | Migration path | Earliest removal |
+## Las tres características de cliente que SEP-2577 dejó obsoletas
+
+| Característica | Qué hacía | Ruta de migración | Eliminación más temprana |
 |---|---|---|---|
-| Roots | Let a client hand a server directory hints as informational guidance | Pass directories or files via tool parameters, resource URIs, or server configuration | First revision on or after 2027-07-28 |
-| Sampling | Let a server ask the client to run an LLM generation on its behalf | Integrate directly with an LLM provider API | First revision on or after 2027-07-28 |
-| Logging | Let a server send structured log notifications to a client | Log to stderr on stdio transports, or use OpenTelemetry for observability | First revision on or after 2027-07-28 |
+| Roots | Permitía a un cliente entregar al servidor indicaciones de directorios como orientación informativa | Pasar directorios o archivos mediante parámetros de herramienta, URIs de recurso o configuración del servidor | Primera revisión a partir de 2027-07-28 |
+| Sampling | Permitía a un servidor pedir al cliente que ejecutara una generación de LLM en su nombre | Integrarse directamente con la API de un proveedor de LLM | Primera revisión a partir de 2027-07-28 |
+| Logging | Permitía a un servidor enviar notificaciones de log estructuradas a un cliente | Registrar en stderr en transportes stdio, o usar OpenTelemetry para observabilidad | Primera revisión a partir de 2027-07-28 |
 
-## Also on the deprecated registry
+## También en el registro de obsolescencia
 
-| Feature | Deprecated in | Migration path | Earliest removal |
+| Característica | Obsoleta desde | Ruta de migración | Eliminación más temprana |
 |---|---|---|---|
-| Dynamic Client Registration | 2026-07-28 | Client ID Metadata Documents | First revision on or after 2027-07-28 |
-| `includeContext: "thisServer" / "allServers"` | 2025-11-25 | Omit the field, or send `"none"` (the default) | Follows Sampling |
-| HTTP+SSE transport | 2025-03-26 | Streamable HTTP | Three months after SEP-2596 reaches Final |
+| Dynamic Client Registration | 2026-07-28 | Client ID Metadata Documents | Primera revisión a partir de 2027-07-28 |
+| `includeContext: "thisServer" / "allServers"` | 2025-11-25 | Omite el campo o envía `"none"` (el valor por defecto) | Sigue a Sampling |
+| Transporte HTTP+SSE | 2025-03-26 | Streamable HTTP | Tres meses después de que SEP-2596 llegue a Final |
 
-## Still valid, still on the wire today (do not wrap these as legacy)
+## Todavía válidas, todavía en la red hoy (no las envuelvas como heredadas)
 
-- `roots/list` as an MRTR `inputRequests` entry, gated by the client declaring the `roots` capability.
-- `sampling/createMessage` as an MRTR `inputRequests` entry, gated by the client declaring the `sampling` capability.
-- A per-request `io.modelcontextprotocol/logLevel` key in `_meta`, answered by `notifications/message` on that request's own response stream, at or above the requested level, only while that request is in flight.
+- `roots/list` como entrada de `inputRequests` de MRTR, condicionada a que el cliente declare la capacidad `roots`.
+- `sampling/createMessage` como entrada de `inputRequests` de MRTR, condicionada a que el cliente declare la capacidad `sampling`.
+- Una clave `io.modelcontextprotocol/logLevel` por petición en `_meta`, respondida con `notifications/message` en el flujo de respuesta de esa misma petición, en el nivel solicitado o superior, solo mientras esa petición está en vuelo.
 
-## Actually removed by 2026-07-28 (a different, shorter list)
+## Realmente eliminado en 2026-07-28 (una lista distinta y más corta)
 
-- `initialize` and `notifications/initialized`
-- `Mcp-Session-Id` and the Streamable HTTP GET and DELETE session endpoints
-- `resources/subscribe` and `resources/unsubscribe` (use `subscriptions/listen`)
+- `initialize` y `notifications/initialized`
+- `Mcp-Session-Id` y los extremos de sesión GET y DELETE de Streamable HTTP
+- `resources/subscribe` y `resources/unsubscribe` (usa `subscriptions/listen`)
 - `ping`
-- `logging/setLevel` (the connection wide log level setter; no session left to hold a level)
+- `logging/setLevel` (el fijador de nivel de log para toda la conexión; no queda sesión donde guardar un nivel)
 - `notifications/roots/list_changed`
-- `Last-Event-ID` and SSE resumability
-- Any server-initiated request outside MRTR
-- `tasks/result` and `tasks/list` (tasks moved to the `io.modelcontextprotocol/tasks` extension)
-- `notifications/elicitation/complete` and the URL-mode `elicitationId` field
-- Error codes `-32002` and `-32042`
+- `Last-Event-ID` y la reanudabilidad de SSE
+- Cualquier petición iniciada por el servidor fuera de MRTR
+- `tasks/result` y `tasks/list` (las tareas se movieron a la extensión `io.modelcontextprotocol/tasks`)
+- `notifications/elicitation/complete` y el campo `elicitationId` del modo URL
+- Los códigos de error `-32002` y `-32042`
 
-## Remember for the exam
+## Recuerda para el examen
 
-- Deprecated is not removed. A feature can be both fully functional today and scheduled for removal later.
-- `roots/list`, `sampling/createMessage`, and a per-request `logLevel` all pass a 2026-07-28 wire checker unwrapped.
-- `logging/setLevel` and `notifications/roots/list_changed` do not exist in 2026-07-28 at all.
-- A distractor naming an exact removal date (rather than "the first revision on or after") is describing the window wrong.
+- Deprecated no es eliminated. Una característica puede estar totalmente funcional hoy y programada para eliminarse más tarde.
+- `roots/list`, `sampling/createMessage` y un `logLevel` por petición pasan un verificador de red de 2026-07-28 sin envolverlos.
+- `logging/setLevel` y `notifications/roots/list_changed` no existen en absoluto en 2026-07-28.
+- Un distractor que nombra una fecha exacta de eliminación (en lugar de "la primera revisión a partir de") describe mal la ventana.
 
-Source: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, sections 11 and 15.
+Fuente: `certifications/mcpa/research/mcp-2026-07-28-brief.md`, secciones 11 y 15.

@@ -48,7 +48,7 @@ El caso del enunciado es el tercero.
 
 - **Voto ponderado por confianza.** Cada votante adjunta una sonda de confianza, auto-reportada o de un modelo de calibración, y el peso del voto escala con ella. La lección reporta una mejora grande en grafos totalmente conectados. Ayuda más contra la conformidad, porque un agent que adoptó una posición que no derivó tiende a reportar baja confianza.
 - **Agregación sin líder por mediana geométrica.** Los workers proponen en paralelo, los evaluadores puntúan las propuestas, y la respuesta es la mediana geométrica de las posiciones puntuadas. Es robusta mientras la fracción fallida esté bajo la mitad, y resiste outliers y se jala hacia el cluster denso en vez de la media sesgada por el modelo.
-- **Voto ponderado con un core y un edge.** Los pesos vienen de la calidad de respuesta y un score de confianza aprendido del historial. Un core pequeño alcanza acuerdo primero y el edge lo sigue, lo cual acota la latencia y permite elegir el core por diversidad.
+- **Voto ponderado con un core y un edge.** Los pesos vienen de la calidad de respuesta y una puntuación de confianza aprendido del historial. Un core pequeño alcanza acuerdo primero y el edge lo sigue, lo cual acota la latencia y permite elegir el core por diversidad.
 
 ### La ronda reducida
 

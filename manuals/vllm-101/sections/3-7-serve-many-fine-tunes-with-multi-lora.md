@@ -54,7 +54,7 @@ Sin medir en nuestro hardware. No hemos medido el costo del conteo de adaptadore
 
 ```takeaways
 - Un modelo base sirve muchos adaptadores, y una petición elige uno por nombre.
-- Sube --max-loras al número de adaptadores ocupados, y fija el límite de rank a tu rank más grande.
+- Sube --max-loras al número de adaptadores ocupados. Fija el límite de rank a tu rank más grande.
 - Dos adaptadores nunca comparten bloques de caché de prefijos.
 ```
 

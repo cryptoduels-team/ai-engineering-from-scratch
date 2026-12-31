@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué efecto tiene la temperatura < 1.0 sobre la distribución de salida de un modelo de lenguaje?",
+      "options": [
+        "Elimina todos los tokens excepto el de mayor probabilidad",
+        "No tiene ningún efecto en la salida",
+        "Hace la distribución más uniforme (más aleatoria)",
+        "Agudiza la distribución, haciendo que el token de mayor probabilidad sea más probable"
+      ],
+      "correct": 3,
+      "explanation": "La temperatura < 1.0 divide los logits por un número menor que 1, lo que amplifica las diferencias entre los logits. Después de softmax, el token de mayor probabilidad obtiene una proporción aún mayor. Una temperatura cercana a 0 da una decodificación greedy (argmax)."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia clave entre el muestreo top-k y el top-p (nucleus)?",
+      "options": [
+        "Top-k es más rápido que top-p",
+        "Top-k mantiene un número fijo de tokens; top-p mantiene un número variable según la probabilidad acumulada",
+        "Top-p solo funciona con temperatura = 1.0",
+        "Top-k opera sobre logits mientras que top-p opera sobre probabilidades"
+      ],
+      "correct": 1,
+      "explanation": "Top-k siempre mantiene exactamente k tokens sin importar la distribución de probabilidad. Top-p mantiene adaptativamente el conjunto más pequeño de tokens cuya probabilidad acumulada supera p. Cuando el modelo está seguro, top-p mantiene pocos tokens; cuando no lo está, mantiene muchos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué no puedes hacer backpropagation a través de una operación de muestreo estándar z ~ N(mu, sigma^2)?",
+      "options": [
+        "La operación de muestreo es no determinista y no tiene una derivada bien definida con respecto a mu y sigma",
+        "PyTorch no admite distribuciones normales",
+        "Las distribuciones normales no tienen gradientes",
+        "El gradiente siempre es exactamente cero"
+      ],
+      "correct": 0,
+      "explanation": "El muestreo introduce una discontinuidad estocástica — no puedes calcular d(sample)/d(mu) para una extracción aleatoria. El truco de reparametrización resuelve esto escribiendo z = mu + sigma * epsilon (donde epsilon ~ N(0,1)), haciendo de z una función determinista y diferenciable de mu y sigma."
+    },
+    {
+      "stage": "post",
+      "question": "En MCMC Metropolis-Hastings, ¿qué sucede si la desviación estándar de la propuesta se fija demasiado grande?",
+      "options": [
+        "La cadena converge más rápido porque da pasos más grandes",
+        "La mayoría de las propuestas caen en regiones de baja probabilidad y son rechazadas, por lo que la cadena apenas se mueve",
+        "El período de burn-in se vuelve cero",
+        "La distribución estacionaria cambia a una distribución uniforme"
+      ],
+      "correct": 1,
+      "explanation": "Con una desviación estándar de propuesta grande, los puntos propuestos están lejos de la posición actual y es probable que caigan en regiones de baja probabilidad. Estos son rechazados, lo que hace que la cadena se quede atascada en el punto actual. La tasa de aceptación óptima es de aproximadamente 23% para propuestas gaussianas de alta dimensión."
+    },
+    {
+      "stage": "post",
+      "question": "En el muestreo por rechazo, ¿qué ocurre con la tasa de aceptación a medida que aumenta la dimensionalidad de la distribución objetivo?",
+      "options": [
+        "Cae exponencialmente porque la mayor parte del volumen de la propuesta se rechaza",
+        "Permanece constante independientemente de la dimensión",
+        "Aumenta porque hay más dimensiones en las que aceptar",
+        "Se acerca al 50% en todos los casos"
+      ],
+      "correct": 0,
+      "explanation": "En dimensiones altas, el volumen de la distribución propuesta que se solapa con la distribución objetivo se reduce exponencialmente. La cota M crece y la tasa de aceptación (1/M) cae exponencialmente. Esta es la maldición de la dimensionalidad en el muestreo por rechazo."
+    }
+  ]
+}

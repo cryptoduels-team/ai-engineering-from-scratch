@@ -1,13 +1,13 @@
 {
   "lesson": "28-long-context-evaluation",
-  "title": "Long-Context Evaluation — NIAH, RULER, LongBench, MRCR",
+  "title": "Evaluación de contexto largo — NIAH, RULER, LongBench, MRCR",
   "questions": [
     {
       "stage": "pre",
       "question": "¿Qué mide el benchmark original de NIAH?",
       "options": [
         "Si el modelo puede recuperar un dato insertado a profundidades controladas a lo largo de un contexto extenso",
-        "Fertilidad del tokenizer",
+        "Fertilidad del tokenizador",
         "Deriva del coseno de los embeddings",
         "Solo razonamiento multi-hop"
       ],
@@ -19,7 +19,7 @@
       "question": "¿Por qué la ventana de contexto anunciada suele ser muy distinta del contexto realmente utilizable?",
       "options": [
         "Los embeddings se desbordan",
-        "Los tokenizers truncan",
+        "Los tokenizadores truncan",
         "La atención se degrada con la longitud y la tarea; los máximos de la ficha técnica rara vez se sostienen bajo cargas multi-hop o de razonamiento",
         "Beam search se vuelve más lento"
       ],

@@ -1,22 +1,22 @@
 (function () {
   "use strict";
   const controls = [
-    { key: "question", label: "Question", type: "text", value: "cache expire" },
+    { key: "question", label: "Pregunta", type: "text", value: "expira la caché" },
     {
       key: "text",
-      label: "Source text",
+      label: "Texto de origen",
       type: "text",
-      value: "Cache entries expire after sixty seconds. Bananas are yellow.",
+      value: "Las entradas de caché expiran tras sesenta segundos. Los plátanos son amarillos.",
     },
     {
       key: "quote",
-      label: "Proposed quote",
+      label: "Cita propuesta",
       type: "text",
-      value: "Bananas are yellow.",
+      value: "Los plátanos son amarillos.",
     },
     {
       key: "size",
-      label: "Chunk characters",
+      label: "Caracteres por fragmento",
       type: "range",
       value: 35,
       min: 10,
@@ -25,7 +25,7 @@
     },
     {
       key: "overlap",
-      label: "Chunk overlap",
+      label: "Solape de fragmentos",
       type: "range",
       value: 5,
       min: 0,
@@ -42,7 +42,7 @@
       valid = offset >= 0 && v.quote.trim().length > 0;
     if (v.overlap >= v.size)
       return {
-        summary: "Reject overlap at or above chunk size",
+        summary: "Rechaza el solape igual o mayor al tamaño de fragmento",
         metrics: [],
         bars: [],
       };
@@ -54,18 +54,18 @@
     }
     return {
       summary: !valid
-        ? "Reject unsupported quote"
+        ? "Rechaza la cita no respaldada"
         : matches === 0
-          ? "Exact quote exists, but query relevance needs review"
-          : "Exact quote with lexical query overlap",
+          ? "La cita exacta existe, pero la relevancia de la consulta necesita revisión"
+          : "Cita exacta con solape léxico de la consulta",
       metrics: [
-        { label: "Quote start", value: offset },
-        { label: "Query terms supported", value: matches },
+        { label: "Inicio de la cita", value: offset },
+        { label: "Términos de la consulta respaldados", value: matches },
       ],
       bars: [
-        { label: "Matched query terms", value: matches, max: terms.size || 1 },
+        { label: "Términos de consulta coincidentes", value: matches, max: terms.size || 1 },
       ],
-      columns: ["start", "end", "chunk"],
+      columns: ["inicio", "fin", "fragmento"],
       rows: chunks,
     };
   };
@@ -73,26 +73,26 @@
     "pj-doc-qa-with-citations-1",
     Object.assign(
       {
-        title: "Load local documents with stable provenance",
+        title: "Carga documentos locales con procedencia estable",
         steps: [
           {
-            label: "Input",
+            label: "Entrada",
             detail:
-              "Keep source identity, content hash and exact offsets before retrieving anything.",
+              "Conserva la identidad del origen, el hash del contenido y los desplazamientos exactos antes de recuperar nada.",
           },
           {
-            label: "Transform",
+            label: "Transformar",
             detail:
-              "Keep source identity, content hash and exact offsets before retrieving anything. Character windows are an intentionally simple baseline: overlap preserves context near boundaries but does not create new evidence. The loader refuses symlinks that escape its root, so a document scan cannot silently read another directory.",
+              "Conserva la identidad del origen, el hash del contenido y los desplazamientos exactos antes de recuperar nada. Las ventanas de caracteres son una línea base intencionalmente simple: el solape preserva el contexto cerca de los límites pero no crea evidencia nueva. El cargador rechaza los enlaces simbólicos que escapan de su raíz, así que un escaneo de documentos no puede leer en silencio otro directorio.",
           },
           {
-            label: "Verify",
+            label: "Verificar",
             detail:
-              "The second overlapping chunk of abcdef starts at offset 3 when size=4 and overlap=1.",
+              "El segundo fragmento solapado de abcdef comienza en el desplazamiento 3 cuando size=4 y overlap=1.",
           },
         ],
         caption:
-          "The second overlapping chunk of abcdef starts at offset 3 when size=4 and overlap=1.",
+          "El segundo fragmento solapado de abcdef comienza en el desplazamiento 3 cuando size=4 y overlap=1.",
       },
       { lab: { controls, calculate } },
     ),
@@ -101,26 +101,26 @@
     "pj-doc-qa-with-citations-2",
     Object.assign(
       {
-        title: "Rank chunks with an inspectable keyword score",
+        title: "Ordena fragmentos con una puntuación de palabras clave inspeccionable",
         steps: [
           {
-            label: "Input",
+            label: "Entrada",
             detail:
-              "Term frequency saturates through a logarithm, and document frequency reduces the weight of common words.",
+              "La frecuencia de término se satura mediante un logaritmo, y la frecuencia de documento reduce el peso de las palabras comunes.",
           },
           {
-            label: "Transform",
+            label: "Transformar",
             detail:
-              "Term frequency saturates through a logarithm, and document frequency reduces the weight of common words. Return the whole chunk contract with its score, not just the text, because the next stage needs source offsets. This lexical baseline will miss synonyms; measure it before adding an embedding service.",
+              "La frecuencia de término se satura mediante un logaritmo, y la frecuencia de documento reduce el peso de las palabras comunes. Devuelve el contrato completo del fragmento con su puntuación, no solo el texto, porque la siguiente etapa necesita los desplazamientos del origen. Esta línea base léxica perderá sinónimos; mídela antes de agregar un servicio de embeddings.",
           },
           {
-            label: "Verify",
+            label: "Verificar",
             detail:
-              "A socket query selects the socket chunk, while an unknown term abstains.",
+              "Una consulta por socket selecciona el fragmento del socket, mientras que un término desconocido se abstiene.",
           },
         ],
         caption:
-          "A socket query selects the socket chunk, while an unknown term abstains.",
+          "Una consulta por socket selecciona el fragmento del socket, mientras que un término desconocido se abstiene.",
       },
       { lab: { controls, calculate } },
     ),
@@ -129,26 +129,26 @@
     "pj-doc-qa-with-citations-3",
     Object.assign(
       {
-        title: "Accept only answers grounded in retrieved spans",
+        title: "Acepta solo respuestas fundamentadas en fragmentos recuperados",
         steps: [
           {
-            label: "Input",
+            label: "Entrada",
             detail:
-              "Ask the model to select an exact quote and a source id, then validate both.",
+              "Pide al modelo que seleccione una cita exacta y un id de origen, y luego valida ambos.",
           },
           {
-            label: "Transform",
+            label: "Transformar",
             detail:
-              "Ask the model to select an exact quote and a source id, then validate both. A quoted substring gives a checkable span; it does not guarantee the source is true. Empty retrieval returns an explicit abstention without calling the model. A later paraphrasing writer would need a different support gate.",
+              "Pide al modelo que seleccione una cita exacta y un id de origen, y luego valida ambos. Un subcadena entrecomillada da un fragmento verificable; no garantiza que el origen sea verdadero. Una recuperación vacía devuelve una abstención explícita sin llamar al modelo. Un redactor de paráfrasis posterior necesitaría una compuerta de respaldo diferente.",
           },
           {
-            label: "Verify",
+            label: "Verificar",
             detail:
-              "A model response containing words absent from its cited chunk is rejected.",
+              "Se rechaza una respuesta del modelo que contenga palabras ausentes del fragmento citado.",
           },
         ],
         caption:
-          "A model response containing words absent from its cited chunk is rejected.",
+          "Se rechaza una respuesta del modelo que contenga palabras ausentes del fragmento citado.",
       },
       { lab: { controls, calculate } },
     ),
@@ -157,26 +157,26 @@
     "pj-doc-qa-with-citations-4",
     Object.assign(
       {
-        title: "Use a framework splitter without losing offsets",
+        title: "Usa un splitter de framework sin perder desplazamientos",
         steps: [
           {
-            label: "Input",
+            label: "Entrada",
             detail:
-              "The adapter keeps the from-scratch retrieval and answer validator.",
+              "El adaptador conserva la recuperación y el validador de respuestas hechos desde cero.",
           },
           {
-            label: "Transform",
+            label: "Transformar",
             detail:
-              "The adapter keeps the from-scratch retrieval and answer validator. The optional LangChain path contributes recursive splitting and a fake model interface, then converts every chunk back to exact source offsets. If a splitter rewrites text, reject it instead of inventing provenance. Repeated overlapping substrings must advance the search cursor by one position, not by the full chunk length.",
+              "El adaptador conserva la recuperación y el validador de respuestas hechos desde cero. La ruta opcional de LangChain aporta la división recursiva y una interfaz de modelo falsa, y luego convierte cada fragmento de vuelta a desplazamientos exactos del origen. Si un splitter reescribe texto, recházalo en lugar de inventar procedencia. Las subcadenas solapadas repetidas deben avanzar el cursor de búsqueda una posición, no la longitud completa del fragmento.",
           },
           {
-            label: "Verify",
+            label: "Verificar",
             detail:
-              "Framework chunks are converted to the same source-span contract used by the baseline.",
+              "Los fragmentos del framework se convierten al mismo contrato de fragmento de origen que usa la línea base.",
           },
         ],
         caption:
-          "Framework chunks are converted to the same source-span contract used by the baseline.",
+          "Los fragmentos del framework se convierten al mismo contrato de fragmento de origen que usa la línea base.",
       },
       { lab: { controls, calculate } },
     ),

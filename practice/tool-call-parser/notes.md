@@ -4,12 +4,12 @@ La lección de function calling muestra que un proveedor envía `arguments` como
 
 ## Por qué las rutas y un orden fijo
 
-La lección del registro de herramientas devuelve rutas de JSON pointer, porque un modelo corrige `/lines/1/qty: expected integer, got number` más rápido que una frase. Un orden de errores fijo hace que la salida sea la misma en cada ejecución. Así un test puede compararla, y un bucle de reintento puede ver cuándo el modelo no progresa.
+La lección del registro de herramientas devuelve rutas de JSON pointer, porque un modelo corrige `/lines/1/qty: expected integer, got number` más rápido que una frase. Un orden de errores fijo hace que la salida sea la misma en cada ejecución. Así una prueba puede compararla, y un bucle de reintento puede ver cuándo el modelo no progresa.
 
 ## La trampa del booleano
 
 En Python, `bool` es una subclase de `int`. Sin una comprobación separada, `true` pasa como entero y como número. JSON Schema mantiene estos tipos separados, así que el validador también debe hacerlo.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 La lección del registro añade `minLength`, `maxLength` y `pattern`, y sugiere `$ref` después. Las lecciones de MCP validan la entrada de las herramientas con el mismo tipo de schema antes de que un servidor ejecute la herramienta.

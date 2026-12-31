@@ -2,10 +2,10 @@
 
 > ELIZA respondía mediante coincidencias de patrones. DialogFlow mapeaba intenciones. GPT respondía a partir de los pesos. Claude ejecuta herramientas y verifica. Cada era resolvió el peor fallo de la anterior.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 5 · 13 (Pregunta y respuesta), Fase 5 · 14 (Recuperación de información)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 5 · 13 (Pregunta y respuesta), Fase 5 · 14 (Recuperación de información)
+**Tiempo:** ~75 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ Las arquitecturas de chatbots han pasado por cuatro paradigmas; cada uno se intr
 
 ## El concepto
 
-![Chatbot evolution: rule-based → retrieval → neural → agent](../assets/chatbot.svg)
+![Evolución de los asistentes conversacionales: reglas, recuperación, redes neuronales y agentes](../assets/chatbot.svg)
 
 ### El medio siglo guionizado, 1950-2001
 
@@ -160,7 +160,7 @@ def agent_loop(user_message, tools, llm, max_steps=5):
 
 Tres cosas que nombrar. Las herramientas son funciones que el LLM puede invocar. El bucle termina cuando el LLM devuelve una respuesta final en lugar de una llamada a herramienta. El presupuesto de pasos evita bucles infinitos en tareas ambiguas.
 
-La producción real añade: anclaje por recuperación primero (inyectar documentos relevantes antes de cada llamada al LLM), guardrails (rechazar acciones destructivas sin confirmación), observabilidad (registrar cada paso) y evaluaciones (comprobaciones automatizadas de que el comportamiento del agente se mantiene dentro de la especificación).
+La producción real añade: anclaje por recuperación primero (inyectar documentos relevantes antes de cada llamada al LLM), salvaguardas (rechazar acciones destructivas sin confirmación), observabilidad (registrar cada paso) y evaluaciones (comprobaciones automatizadas de que el comportamiento del agente se mantiene dentro de la especificación).
 
 ### Paso 5: enrutamiento híbrido
 
@@ -200,7 +200,7 @@ Usa siempre enrutamiento híbrido en producción. Ninguna arquitectura por sí s
 ## Modos de fallo que aun así llegan a producción
 
 - **Fabricación confiada.** El agente LLM afirma haber completado una acción que no completó. Mitigación: verificar los resultados, registrar las llamadas a herramientas, nunca dejar que el LLM afirme haber hecho algo sin un retorno exitoso de la herramienta.
-- **Inyección de prompt.** El usuario inserta texto que sobrescribe el system prompt. Clasificada como LLM01 en el OWASP Top 10 for LLM Applications 2025. Dos variantes: inyección directa (pegada en el chat) e inyección indirecta (oculta en documentos, correos electrónicos o salidas de herramientas que el agente lee).
+- **Inyección de prompt (prompt injection).** El usuario inserta texto que sobrescribe el system prompt. Clasificada como LLM01 en el OWASP Top 10 for LLM Applications 2025. Dos variantes: inyección directa (pegada en el chat) e inyección indirecta (oculta en documentos, correos electrónicos o salidas de herramientas que el agente lee).
 
   Las tasas de ataque varían según el escenario. Las tasas de éxito medidas oscilan entre ~0,5 % y ~8,5 % en los modelos frontera en benchmarks generales de uso de herramientas y de programación. Configuraciones concretas de alto riesgo (ataques adaptativos contra agentes de programación con IA, orquestación vulnerable) han llegado a ~84 %. Los CVE en producción incluyen EchoLeak (CVE-2025-32711, CVSS 9.3) — un fallo de exfiltración de datos zero-click en Microsoft 365 Copilot activado por un correo electrónico controlado por el atacante.
 
@@ -218,21 +218,21 @@ Guarda como `outputs/skill-chatbot-architect.md`:
 ```markdown
 ---
 name: chatbot-architect
-description: Design a chatbot stack for a given use case.
+description: Diseña una pila de chatbot para un caso de uso dado.
 version: 1.0.0
 phase: 5
 lesson: 17
 tags: [nlp, agents, chatbot]
 ---
 
-Given a product context (user need, compliance constraints, available tools, data volume), output:
+Dado un contexto de producto (necesidad del usuario, restricciones de cumplimiento, herramientas disponibles, volumen de datos), devuelves:
 
-1. Architecture. Rule-based, retrieval, neural, LLM agent, or hybrid (specify which paths go where).
-2. LLM choice if applicable. Name the model family (Claude, GPT-4, Llama-3.1, Mixtral). Match to tool-use quality and cost.
-3. Grounding strategy. RAG sources, retrieval method (see lesson 14), tool contracts.
-4. Evaluation plan. Task success rate, tool-call correctness, off-task rate, hallucination rate on held-out dialogs.
+1. Arquitectura. Basada en reglas, recuperación, neuronal, agente LLM o híbrida (especifica qué rutas van a dónde).
+2. Elección de LLM si aplica. Nombra la familia de modelos (Claude, GPT-4, Llama-3.1, Mixtral). Adéciala a la calidad y el coste del uso de herramientas.
+3. Estrategia de anclaje. Fuentes de RAG, método de recuperación (véase la lección 14), contratos de herramientas.
+4. Plan de evaluación. Tasa de éxito de tareas, corrección de llamadas a herramientas, tasa de fuera de tarea, tasa de alucinación en diálogos reservados.
 
-Refuse to recommend a pure-LLM agent for any destructive action (payments, account deletion, data modification) without a structured confirmation flow. Refuse to skip the prompt-injection audit if the agent has write access to anything.
+Rechaza recomendar un agente puramente LLM para cualquier acción destructiva (pagos, eliminación de cuentas, modificación de datos) sin un flujo de confirmación estructurado. Rechaza omitir la auditoría de inyección de prompt si el agente tiene acceso de escritura a algo.
 ```
 
 ## Ejercicios

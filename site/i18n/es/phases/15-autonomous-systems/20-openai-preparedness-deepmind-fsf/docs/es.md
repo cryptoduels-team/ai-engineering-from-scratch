@@ -2,10 +2,10 @@
 
 > El OpenAI Preparedness Framework v2 (abril de 2025) introduce Research Categories —Long-range Autonomy, Sandbagging, Autonomous Replication and Adaptation, Undermining Safeguards— distintas de las Tracked Categories. Las Tracked Categories activan Capabilities Reports más Safeguards Reports revisados por el Safety Advisory Group. El FSF v3 de DeepMind (septiembre de 2025, con Tracked Capability Levels añadidos el 17 de abril de 2026) integra la autonomía en los dominios ML R&D y Cyber (ML R&D autonomy level 1 = automatizar por completo el pipeline de I+D de IA a coste competitivo frente a humanos + herramientas de IA). El FSF v3 aborda explícitamente la deceptive alignment mediante monitoreo automatizado del uso indebido del razonamiento instrumental. La nota honesta: las Research Categories del PF v2 (incluida Long-range Autonomy) no activan mitigaciones automáticamente; el lenguaje de la política es «potencial». El propio DeepMind dice que el monitoreo automatizado «no seguirá siendo suficiente a largo plazo» si el razonamiento instrumental se fortalece.
 
-**Type:** Learn
-**Languages:** Python (biblioteca estándar, herramienta de diff de tablas de decisión entre tres frameworks), TypeScript
-**Prerequisites:** Fase 15 · 19 (Anthropic RSP)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (biblioteca estándar, herramienta de diff de tablas de decisión entre tres frameworks), TypeScript
+**Prerrequisitos:** Fase 15 · 19 (Anthropic RSP)
+**Tiempo:** ~45 minutos
 
 ## El problema
 

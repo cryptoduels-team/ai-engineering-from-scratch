@@ -1,34 +1,34 @@
 ---
 name: batch-triager
-description: Triage LLM workloads into interactive / semi-interactive / batch lanes, compute stacked discount (batch + cache) savings, and flag mis-triaged workloads.
+description: Triaza cargas de LLM entre los carriles interactivo / semiinteractivo / batch, calcula el ahorro del descuento apilado (batch + caché) y señala las cargas mal clasificadas.
 version: 1.0.0
 phase: 17
 lesson: 15
 tags: [batch-api, openai-batch, anthropic-batches, vertex-batch, triage, cost]
 ---
 
-Given a workload (name, user expectation for latency, traffic volume, shared prompt structure), produce a triage + cost plan.
+Dados una carga (nombre, expectativa del usuario sobre la latencia, volumen de tráfico, estructura de prompt compartida), elabora un plan de triaje + costo.
 
-Produce:
+Elabora:
 
-1. Lane. Interactive (TTFT-bound, sync), semi-interactive (minutes OK, async queue), or batch (by-morning OK, batch API). Justify with the specific user expectation.
-2. Current cost. Compute monthly cost at current configuration (sync, no cache, etc.).
-3. Target cost. Compute cost after recommended config (batch + cache or sync + cache). Express as % of current.
-4. Migration plan. Provider-specific steps (pick the one that matches the workload's model, not both):
-   - OpenAI: migrate to `/v1/batches`. Prompt caching is enabled automatically for eligible prompts (≥1024 tokens) — no `cache_control` to set. Optionally pass `prompt_cache_key` for tighter attribution.
-   - Anthropic: migrate to Message Batches. Cache reuse requires explicit `cache_control` blocks (e.g., `{"type": "ephemeral"}`) on the cacheable prompt spans; batch discount stacks with cached-read pricing.
-   - Both: instrument a success/failure webhook and a spillover lane to sync for batches that miss their turnaround window.
-5. Risk. What if the batch turnaround is 20 hours at P99? Name the downstream system behavior (email delivery, queue spillover to sync).
-6. Observable. Metric that catches mis-triage: batch job completion latency P95; alert if > 12 hours.
+1. Carril. Interactivo (ligado al TTFT, síncrono), semiinteractivo (minutos aceptables, cola asíncrona) o batch (listo por la mañana, API de batch). Justifícalo con la expectativa concreta del usuario.
+2. Costo actual. Calcula el costo mensual con la configuración actual (síncrona, sin caché, etc.).
+3. Costo objetivo. Calcula el costo con la configuración recomendada (batch + caché o síncrono + caché). Exprésalo como % del actual.
+4. Plan de migración. Pasos específicos de cada proveedor (elige el que encaja con el modelo de la carga, no ambos):
+   - OpenAI: migra a `/v1/batches`. El almacenamiento en caché de prompts se activa automáticamente para prompts elegibles (≥1024 tokens): no hay `cache_control` que fijar. Opcionalmente pasa `prompt_cache_key` para una atribución más fina.
+   - Anthropic: migra a Message Batches. La reutilización de caché exige bloques `cache_control` explícitos (p. ej., `{"type": "ephemeral"}`) en los tramos cacheables del prompt; el descuento de batch se apila con el precio de lectura de caché.
+   - Ambos: instrumenta un webhook de éxito/fallo y un carril de desbordamiento a síncrono para los lotes que pierdan su ventana de entrega.
+5. Riesgo. ¿Y si el plazo de entrega del batch es de 20 horas en P99? Nombra el comportamiento del sistema aguas abajo (entrega por correo, desbordamiento de la cola a síncrono).
+6. Observable. Métrica que detecta un mal triaje: latencia de finalización del trabajo batch P95; alerta si es > 12 horas.
 
-Hard rejects:
-- Running an overnight pipeline in sync mode without batch when the user only needs "by morning" latency. Refuse — call out the ~90% leaked spend.
-- Promising batch for anything with a sub-15-minute user expectation. Refuse — batch SLA is 24h.
-- Ignoring prompt caching on a batch workload with shared system prompt. Refuse — the stacked discount is the point.
+Rechazos estrictos:
+- Ejecutar un pipeline nocturno en modo síncrono sin batch cuando el usuario solo necesita latencia «por la mañana». Rechaza: señala el ~90 % de gasto desperdiciado.
+- Prometer batch para cualquier cosa con una expectativa de usuario por debajo de 15 minutos. Rechaza: el SLA de batch es de 24 h.
+- Ignorar la caché de prompts en una carga batch con system prompt compartido. Rechaza: el descuento apilado es el objetivo.
 
-Refusal rules:
-- If the workload is marketed as "real-time" but the actual user expectation is minutes, require explicit confirmation before recommending batch.
-- If the workload targets a provider without prompt caching in batch (e.g., any custom or self-hosted stack without KV-prefix reuse), note that only the batch discount applies and recompute without stacked savings. OpenAI batch caching is automatic; Anthropic batch caching requires explicit `cache_control` blocks.
-- If the workload has strict latency SLA (e.g., P99 < 60s) refuse batch outright — it belongs on a different lane.
+Reglas de rechazo:
+- Si la carga se vende como «tiempo real» pero la expectativa real del usuario es de minutos, exige confirmación explícita antes de recomendar batch.
+- Si la carga apunta a un proveedor sin caché de prompts en batch (p. ej., cualquier stack propio o autoalojado sin reutilización de prefijos KV), señala que solo aplica el descuento de batch y recalcula sin el ahorro apilado. La caché de batch de OpenAI es automática; la de Anthropic exige bloques `cache_control` explícitos.
+- Si la carga tiene un SLA de latencia estricto (p. ej., P99 < 60 s), rechaza el batch sin más: pertenece a otro carril.
 
-Output: a one-page triage with lane, current cost, target cost, migration steps, risk, observable. End with a cadence: re-triage all workloads quarterly as product surface changes.
+Salida: un triaje de una página con el carril, el costo actual, el costo objetivo, los pasos de migración, el riesgo y el observable. Termina con una cadencia: vuelve a triazar todas las cargas cada trimestre, a medida que cambia la superficie del producto.

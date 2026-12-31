@@ -1,22 +1,22 @@
 {
   "lesson": "02-inference-platform-economics",
-  "title": "Inference Platform Economics — Fireworks, Together, Baseten, Modal, Replicate, Anyscale",
+  "title": "Economía de plataformas de inferencia — Fireworks, Together, Baseten, Modal, Replicate, Anyscale",
   "questions": [
     {
       "stage": "pre",
-      "question": "Which three market segments does the lesson use to organize 2026 inference vendors?",
+      "question": "¿Qué tres segmentos de mercado usa la lección para organizar los proveedores de inferencia de 2026?",
       "options": [
-        "Single-tenant, multi-tenant, on-prem",
-        "Free, paid, enterprise",
-        "Open-source, commercial, hybrid",
-        "Custom silicon, GPU platforms, API-first marketplaces"
+        "Inquilino único, multiinquilino, on-prem",
+        "Gratis, de pago, empresarial",
+        "Código abierto, comercial, híbrido",
+        "Silicio personalizado, plataformas de GPU, marketplaces API-first"
       ],
       "correct": 3,
       "explanation": ""
     },
     {
       "stage": "check",
-      "question": "Around what sustained GPU utilization does per-minute billing (Baseten, Modal) start to beat per-token billing (Fireworks, Together)?",
+      "question": "¿Alrededor de qué uso sostenido de GPU empieza a ganar la facturación por minuto (Baseten, Modal) a la facturación por token (Fireworks, Together)?",
       "options": [
         "5%",
         "90%",
@@ -28,7 +28,7 @@
     },
     {
       "stage": "check",
-      "question": "Which platform is described as Python-native serverless with per-second billing and 2-4s cold starts after pre-warming?",
+      "question": "¿Qué plataforma se describe como serverless nativo de Python con facturación por segundo y arranques en frío de 2-4 s después de pre-warming?",
       "options": [
         "Anyscale",
         "Baseten",
@@ -40,12 +40,12 @@
     },
     {
       "stage": "check",
-      "question": "What is Fireworks's notable LoRA pricing differentiator?",
+      "question": "¿Cuál es el diferenciador notable de precios de LoRA de Fireworks?",
       "options": [
-        "LoRA requests require a separate dedicated GPU contract",
-        "LoRA-served requests are charged at the base model's per-token rate",
-        "LoRA-served requests cost more than base model",
-        "LoRA is not supported at all"
+        "Las solicitudes LoRA requieren un contrato dedicado de GPU separado",
+        "Las solicitudes servidas con LoRA se cobran a la tarifa por token del modelo base",
+        "Las solicitudes servidas con LoRA cuestan más que el modelo base",
+        "LoRA no se soporta en absoluto"
       ],
       "correct": 1,
       "explanation": ""

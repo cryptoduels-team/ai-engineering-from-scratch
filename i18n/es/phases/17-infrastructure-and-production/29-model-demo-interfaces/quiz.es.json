@@ -1,0 +1,78 @@
+{
+  "lesson": "29-model-demo-interfaces",
+  "title": "Interfaces de demostración de modelos — De una función a una aplicación compartible",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "La página ya limita el área de texto con maxlength. ¿Por qué el servidor vuelve a comprobar la longitud?",
+      "options": [
+        "Los navegadores ignoran maxlength en un área de texto salvo que JavaScript esté desactivado",
+        "Cualquier cliente puede enviar una solicitud sin la página",
+        "El navegador aplica maxlength solo después de que termina la llamada al modelo",
+        "El atributo maxlength cuenta bytes, así que permite demasiados caracteres"
+      ],
+      "correct": 1,
+      "explanation": "Una comprobación en el navegador solo ayuda a los usuarios honestos. Un script o curl pueden enviar cualquier cuerpo, así que el servidor repite cada comprobación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son las tres partes del contrato de la demo en esta lección?",
+      "options": [
+        "El prompt, los pesos del modelo y el servidor GPU",
+        "La entrada, la llamada al modelo y la salida",
+        "El frontend, el backend y la capa de base de datos",
+        "La página de inicio de sesión, la página de pago y la página de resultados"
+      ],
+      "correct": 1,
+      "explanation": "El contrato tiene una entrada, una llamada al modelo y una salida. La demo pone un límite en cada parte, y los errores forman parte de la salida."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la página de la demo envía una solicitud POST y lee el stream con fetch() en lugar de usar EventSource?",
+      "options": [
+        "EventSource no puede analizar el formato text/event-stream que devuelve el servidor",
+        "fetch() reduce el tiempo hasta el primer token porque omite las cabeceras de la respuesta",
+        "Un handler de http.server de Python solo puede enviar un stream en respuesta a una solicitud POST",
+        "EventSource solo envía solicitudes GET, así que la entrada va en la URL"
+      ],
+      "correct": 3,
+      "explanation": "EventSource solo envía GET. Una solicitud GET lleva la entrada en la URL, y los servidores y los proxies escriben las URLs en sus registros de acceso."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué escribe la demo en su registro de solicitudes?",
+      "options": [
+        "La línea de solicitud completa con los parámetros de consulta y la dirección IP sin procesar del cliente",
+        "La ruta, el estado, la latencia, la longitud de la entrada y un hash con clave del cliente",
+        "El stack trace de cada solicitud fallida, con las rutas de los archivos y los números de línea",
+        "El texto de entrada y la respuesta del modelo, para que un revisor pueda reproducir cada solicitud"
+      ],
+      "correct": 1,
+      "explanation": "El registro no guarda el texto de entrada ni la dirección del cliente. El hash con clave cuenta las solicitudes por cliente sin almacenar la dirección."
+    },
+    {
+      "stage": "post",
+      "question": "El modelo falla después de que el servidor envió el estado 200 y tres eventos de token. ¿Qué hace la demo?",
+      "options": [
+        "Cambia la línea de estado a 500 y vuelve a enviar las cabeceras de la respuesta",
+        "Ejecuta el modelo de nuevo en segundo plano y envía nuevos tokens sin avisar",
+        "Envía un evento de error en el stream y la página lo muestra",
+        "Cierra la conexión sin ningún mensaje y deja que el navegador agote el tiempo de espera más tarde"
+      ],
+      "correct": 2,
+      "explanation": "La línea de estado ya se envió, así que el servidor no puede cambiarla. El stream lleva un evento de error con un código, un mensaje y una pista."
+    },
+    {
+      "stage": "post",
+      "question": "Cien clientes se mantienen cada uno por debajo del límite de solicitudes por cliente. ¿Qué control evita que usen todo el presupuesto del modelo?",
+      "options": [
+        "Un valor maxlength más pequeño en el área de texto del formulario HTML de la página",
+        "Un token bucket con una capacidad mayor y un relleno más rápido para cada cliente",
+        "Una cabecera Content-Security-Policy que permite solo un script inline con hash",
+        "Un límite diario de uso que cuenta las llamadas de todos los clientes"
+      ],
+      "correct": 3,
+      "explanation": "Un límite de solicitudes controla cada cliente, pero no el total. El límite de uso cuenta cada llamada al modelo en un día y rechaza las llamadas después de un número fijo."
+    }
+  ]
+}

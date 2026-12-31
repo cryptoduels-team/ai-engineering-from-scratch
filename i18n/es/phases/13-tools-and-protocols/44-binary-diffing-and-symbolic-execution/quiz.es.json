@@ -1,0 +1,90 @@
+{
+  "lesson": "44-binary-diffing-and-symbolic-execution",
+  "title": "Diffing binario y ejecución simbólica: emparejar funciones y resolver entradas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Se comparan dos compilaciones del mismo código fuente función por función. En la estrategia de BinDiff, ¿cuándo se permite que una firma cree una coincidencia?",
+      "options": [
+        "Cuando las dos funciones comparten al menos la mitad de sus instrucciones",
+        "Cuando las dos funciones tienen la misma dirección",
+        "Cuando el valor de la firma aparece exactamente una vez en cada binario",
+        "Cuando las dos funciones tienen el mismo tamaño"
+      ],
+      "correct": 2,
+      "explanation": "La página de conceptos de BinDiff describe un atributo a la vez: un valor único en ambos lados es una coincidencia, un valor ambiguo se desglosa con el siguiente atributo, y un valor sin contraparte queda sin emparejar."
+    },
+    {
+      "stage": "check",
+      "question": "grade es idéntico byte por byte en ledger-x86_64-O1.o y ledger-x86_64-O2.o, y sin embargo el correlador Exact Function Bytes Match de Ghidra no lo emparejó. ¿Por qué?",
+      "options": [
+        "Ghidra compara mnemónicos, no bytes",
+        "La función tiene un tamaño diferente en los dos programas",
+        "Los dos objetos fueron compilados con compiladores diferentes",
+        "Ghidra aplica reubicaciones al importar, y .rodata queda 0x70 bytes más adelante en el programa O2, por lo que el desplazamiento relativo a RIP en el leaq difiere entre las dos imágenes cargadas"
+      ],
+      "correct": 3,
+      "explanation": "Las imágenes cargadas difieren en cuatro bytes del desplazamiento del leaq (122 frente a 234). El correlador de instrucciones enmascara los operandos y empareja, y la etapa de bytes enmascarados de la lección hace lo mismo."
+    },
+    {
+      "stage": "check",
+      "question": "radiff2 -AC reporta grade en -O0 frente a -O1 como UNMATCH con ratio 0.426829, y la lección reproduce ese número solo comparando 82 bytes en lugar de los 118 de la función. ¿Qué explica el 82?",
+      "options": [
+        "radare2 elimina el prólogo y el epílogo antes de calcular la huella",
+        "El listado de grade en -O0 tiene 82 instrucciones",
+        "radare2 mide cantidades de instrucciones, no bytes",
+        "Sin aplicar reubicaciones, radare2 no resuelve la tabla de saltos, por lo que su huella contiene solo los bloques alcanzables antes del salto indirecto más el caso por defecto"
+      ],
+      "correct": 3,
+      "explanation": "La huella es la concatenación de los bloques básicos que el análisis encontró. Con -e bin.relocs.apply=true radare2 encuentra los 118 bytes y el ratio pasa a ser 0.288136, lo que la lección también reproduce."
+    },
+    {
+      "stage": "check",
+      "question": "El emparejador ejecuta la etapa de forma del grafo de flujo antes de la etapa de nombres y empareja percent_change en -O0 con grade_label en -O1. ¿Qué salió mal?",
+      "options": [
+        "La tabla de símbolos estaba corrupta",
+        "Un rombo de cuatro bloques con secuencia de grados 0/2, 1/1, 1/1, 2/0 es la forma de todo if-else que se une antes del retorno, por lo que la forma era única en ambos lados pero no específica",
+        "Las dos funciones calculan el mismo valor",
+        "El emparejador comparó los objetos equivocados"
+      ],
+      "correct": 1,
+      "explanation": "La etapa tiene calidad media por esta razón. BinDiff ejecuta el emparejamiento por nombres temprano cuando existen nombres, y en ese orden las cuatro funciones coinciden por el nombre."
+    },
+    {
+      "stage": "post",
+      "question": "Un ejecutor simbólico ejecuta total con count restringido a 0 <= count <= N y reporta 3, 5 y 9 caminos para N = 2, 4, 8. ¿Qué hace un count sin restricciones?",
+      "options": [
+        "Fusiona todos los caminos en uno",
+        "Produce exactamente un camino más",
+        "Hace que el solver devuelva unsat",
+        "Produce un camino por cada número posible de iteraciones, así que el ejecutor nunca termina sin un límite o un tope"
+      ],
+      "correct": 3,
+      "explanation": "Cada iteración se bifurca en un camino de salida y un camino de continuación. El estudio de Baldoni et al. señala los bucles sobre entrada simbólica como la principal fuente de la explosión de caminos, y el tope de la lección de 24 bloques por camino muestra el corte."
+    },
+    {
+      "stage": "post",
+      "question": "Para percent_change, la búsqueda acotada devuelve before = -10, after = -15, angr devuelve before = 21055744, after = 332315210, y z3 devuelve before = -25092599, after = 305712160 para la consulta result == 50. ¿Qué afirmación es correcta?",
+      "options": [
+        "Solo una de las tres respuestas puede ser correcta",
+        "angr y z3 discrepan, así que la restricción es insatisfacible",
+        "La búsqueda acotada está equivocada porque sus números son pequeños",
+        "Las tres respuestas son modelos de la misma restricción, y un solver devuelve algún testigo, no uno específico"
+      ],
+      "correct": 3,
+      "explanation": "La lección evalúa cada modelo con el evaluador de IR y todos dan 50. Un modelo prueba la satisfacibilidad; una entrada específica necesita una restricción adicional."
+    },
+    {
+      "stage": "post",
+      "question": "Ghidra Version Tracking emparejó grade en -O1 y -O2 solo por Exact Symbol Name. El grade_case10_wrong.o emparejado tiene los mismos 46 bytes de código que grade. ¿Qué comprobación distingue los dos casos?",
+      "options": [
+        "Leer los bytes a los que apunta la reubicación de lea: la tabla es 1, 2, 3, 4, 4 en el original y 1, 2, 3, 4, 3 en el candidato",
+        "Un hash de mnemónicos",
+        "Comparar los tamaños de las funciones",
+        "Una firma de la forma del grafo de flujo"
+      ],
+      "correct": 0,
+      "explanation": "Las firmas de bytes, de mnemónicos y de forma pasan todas. Solo la comprobación de datos referenciados, que lee la tabla a través de la reubicación y la comprobación de límites, reporta la constante modificada."
+    }
+  ]
+}

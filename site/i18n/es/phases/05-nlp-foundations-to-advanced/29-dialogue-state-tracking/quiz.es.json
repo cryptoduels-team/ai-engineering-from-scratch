@@ -1,6 +1,6 @@
 {
   "lesson": "29-dialogue-state-tracking",
-  "title": "Dialogue State Tracking",
+  "title": "Seguimiento del estado del diálogo",
   "questions": [
     {
       "stage": "pre",
@@ -92,7 +92,7 @@
       "options": [
         "La confirmación aumenta la JGA",
         "Incluso un buen DST tiene tasas de error de slots distintas de cero; una confirmación determinista evita acciones en la cuenta equivocada o con el monto equivocado",
-        "Requerido por los tokenizers",
+        "Requerido por los tokenizadores",
         "Latencia"
       ],
       "correct": 1,

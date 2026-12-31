@@ -83,5 +83,5 @@ module.exports = figure('fig-8-2d', {
     f.arrow(state.right(), [act.x - 1, state.cy], { style: 'call' });
     f.arrow(act.right(), [result.x - 1, act.cy], { style: index === 4 ? 'fail' : 'state' });
   });
-  f.text(20, 484, 'Una run por caso en dos worker nodes, dataplane Envoy, timers default.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 484, 'Una run por caso en dos worker nodes, dataplane Envoy, temporizadores por defecto.', { size: 11, serif: true, hue: 'ink-soft' });
 });

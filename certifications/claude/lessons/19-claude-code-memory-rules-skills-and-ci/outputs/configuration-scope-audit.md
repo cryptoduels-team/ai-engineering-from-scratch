@@ -1,63 +1,77 @@
-# Configuration Scope Audit: Python Service
+---
+description: La guía raíz contiene propósito, estructura, comandos canónicos, límite de seguridad y enlaces; las guías de API, migración y documentación quedan en su alcance de ruta.
+---
 
-## Instruction Hierarchy
+# Auditoría del alcance de configuración: servicio Python
 
-The root guide contains purpose, layout, canonical commands, security boundary,
-and links. API, migration, and documentation guidance remain at path scope.
+## Jerarquía de instrucciones
 
-## Path Rule Fixtures
+La guía raíz contiene propósito, estructura, comandos canónicos, límite de
+seguridad y enlaces. Las guías de API, migración y documentación permanecen en
+el alcance de ruta.
 
-The API allow fixture `src/api/orders.py` loads contract and authorization
-guidance. The deny fixture `docs/orders.md` does not. Migration fixtures prove
-append-only guidance loads only under `migrations/**`.
+## Fixtures de reglas por ruta
 
-## Skill and Command
+El fixture allow de API `src/api/orders.py` carga la guía de contrato y
+autorización. El fixture deny `docs/orders.md` no lo hace. Los fixtures de
+migración prueban que la guía de solo adición se carga únicamente bajo
+`migrations/**`.
 
-The migration-review Skill packages reusable evidence gathering. The legacy
-explicit ADR command remains compatible, but new multi-step procedures use a
-Skill so supporting files load on demand. Neither grants authorization.
+## Skill y comando
 
-## Skill Package
+La Skill migration-review empaqueta la recopilación reutilizable de evidencia.
+El comando explícito ADR heredado sigue siendo compatible, pero los
+procedimientos nuevos de varios pasos usan una Skill para que los archivos de
+apoyo se carguen a demanda. Ninguno concede autorización.
 
-`migration-review-skill/SKILL.md` defines a trigger description and a narrow
-`allowed-tools` grant. It routes detailed evidence to
-`references/review-checklist.md` and validates every argument with
-`scripts/check_scope.py`. The grant pre-approves that bundled checker for the
-invocation turn; it does not restrict all other tools or override deny rules.
+## Paquete de Skill
 
-## Subagent Contract
+`migration-review-skill/SKILL.md` define una descripción de activación y una
+concesión estrecha de `allowed-tools`. Deriva la evidencia detallada a
+`references/review-checklist.md` y valida cada argumento con
+`scripts/check_scope.py`. La concesión preaprueba ese checker empaquetado para
+el turno de invocación; no restringe todas las demás herramientas ni anula las
+reglas deny.
 
-`/agents` registers a migration auditor with read-only tools, `maxTurns: 10`,
-and `isolation: worktree` when edits are requested. Its response contains
-`status`, `evidence`, `blockers`, and `next_step`. It stops at the turn box and
-reports an obstacle instead of claiming success or widening scope.
+## Contrato de subagente
 
-## Plugin Distribution
+`/agents` registra un auditor de migración con herramientas de solo lectura,
+`maxTurns: 10` e `isolation: worktree` cuando se solicitan ediciones. Su
+respuesta contiene `status`, `evidence`, `blockers` y `next_step`. Se detiene en
+el límite de turnos y reporta un obstáculo en vez de afirmar éxito o ampliar el
+alcance.
 
-Project Skills and agents are committed under `.claude/`. Shared plugin sources
-and defaults live in `.claude/settings.json` through
-`extraKnownMarketplaces` and `enabledPlugins`, with folder trust and review.
-Organization managed settings restrict allowed marketplaces and non-negotiable
-permissions. Versions and rollback are recorded before rollout.
+## Distribución de plugins
+
+Las Skills y los agentes de proyecto se confirman bajo `.claude/`. Las fuentes
+y los valores predeterminados de los plugins compartidos viven en
+`.claude/settings.json` mediante `extraKnownMarketplaces` y `enabledPlugins`,
+con confianza de carpeta y revisión. La configuración gestionada por la
+organización restringe los marketplaces permitidos y los permisos no
+negociables. Las versiones y la reversión se registran antes del despliegue.
 
 ## Hooks
 
-A deterministic pre-write hook blocks paths outside declared scope. A post-edit
-hook formats only changed files. A pre-command hook blocks secret printing and
-destructive operations. A `PreToolUse` structured decision uses exit 0 with JSON;
-an exit 2 hook writes its blocking reason to stderr and prints no JSON. A
-`PermissionRequest` hook uses its own nested decision shape.
+Un hook determinista previo a la escritura bloquea rutas fuera del alcance
+declarado. Un hook posterior a la edición formatea solo los archivos cambiados.
+Un hook previo al comando bloquea la impresión de secretos y las operaciones
+destructivas. Una decisión estructurada de `PreToolUse` usa salida 0 con JSON;
+un hook con salida 2 escribe su motivo de bloqueo en stderr y no imprime JSON.
+Un hook de `PermissionRequest` usa su propia forma de decisión anidada.
 
-## Headless CI
+## CI headless
 
-CI starts from a fresh checkout with versioned project configuration, read-only
-review tools, bounded runtime, structured findings, and separate deterministic
-tests. It never inherits an interactive session. As verified 2026-08-09,
-managed Code Review is a Team and Enterprise research preview; it reports
-findings without replacing gates. Repository automation uses
-`anthropics/claude-code-action@v1` with explicit workflow permissions and tools.
+El CI parte de un checkout limpio con configuración de proyecto versionada,
+herramientas de revisión de solo lectura, entorno de ejecución acotado, hallazgos
+estructurados y tests deterministas separados. Nunca hereda una sesión
+interactiva. Según lo verificado el 2026-08-09, la revisión gestionada de código
+es una vista previa de investigación para Team y Enterprise; informa hallazgos
+sin reemplazar las puertas. La automatización del repositorio usa
+`anthropics/claude-code-action@v1` con permisos de workflow y herramientas
+explícitos.
 
-## Remediation
+## Remediación
 
-Stable finding IDs, original evidence, current diff, tests, and acceptance rules
-are passed to the remediation review. Local preferences are excluded.
+Los IDs de hallazgo estables, la evidencia original, el diff actual, los tests y
+las reglas de aceptación se pasan a la revisión de remediación. Las preferencias
+locales quedan excluidas.

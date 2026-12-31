@@ -4,7 +4,7 @@
 
 **Tipo:** Build
 **Lenguajes:** Python
-**Prerrequisitos:** [Arquitectura end-to-end y tradeoffs de valor](../../23-end-to-end-architecture-and-value-tradeoffs/); Fase 13, lecciones 01, 05, 06, 16 y 18
+**Prerrequisitos:** [Arquitectura de extremo a extremo: cómo equilibrar costos y beneficios](../../23-end-to-end-architecture-and-value-tradeoffs/); Fase 13, lecciones 01, 05, 06, 16 y 18
 **Tiempo:** ~150 minutos
 
 ## Objetivos de aprendizaje
@@ -37,7 +37,7 @@ aprobación cuando una herramienta se ejecuta.
 
 Los protocolos se solapan, pero resuelven problemas primarios distintos.
 
-| Forma | Mejor ajuste | Tradeoff principal |
+| Forma | Mejor ajuste | Disyuntiva principal |
 |-------|----------|---------------|
 | API directa | Tu aplicación conoce un contrato de servicio y necesita baja sobrecarga | Acoplamiento estrecho al servicio y descubrimiento personalizado |
 | CLI | Automatización local o de CI alrededor de un ejecutable | Carga de gestión de procesos, entorno y salida |
@@ -58,23 +58,23 @@ parte remota posee una tarea autónoma, no cuando es simplemente un endpoint de 
 
 ```mermaid
 sequenceDiagram
-    participant U as User identity
-    participant H as Claude host
-    participant R as Capability registry
-    participant G as Authorization gate
-    participant S as Service
-    U->>H: Request with identity and purpose
-    H->>R: Discover capabilities allowed for role
-    R-->>H: Narrow tool definitions
-    H->>H: Claude selects a tool
-    H->>G: Tool, arguments, identity, context
-    G->>G: Scope, policy, approval, freshness
-    alt authorized
-        G->>S: Execute with bounded credential
-        S-->>G: Structured result
-        G-->>H: Result plus audit reference
-    else denied
-        G-->>H: Structured non-retryable error
+    participant U as Identidad del usuario
+    participant H as Aplicación anfitriona de Claude
+    participant R as Registro de capacidades
+    participant G as Control de autorización
+    participant S as Servicio
+    U->>H: Solicitud con identidad y propósito
+    H->>R: Consultar capacidades permitidas para el rol
+    R-->>H: Definiciones acotadas de herramientas
+    H->>H: Claude elige una herramienta
+    H->>G: Herramienta, argumentos, identidad y contexto
+    G->>G: Alcance, política, aprobación y vigencia
+    alt autorizado
+        G->>S: Ejecutar con credencial de alcance limitado
+        S-->>G: Resultado estructurado
+        G-->>H: Resultado y referencia de auditoría
+    else denegado
+        G-->>H: Error estructurado que no admite reintentos
     end
 ```
 
@@ -101,7 +101,7 @@ Lleva:
 - referencia de aprobación para acción elevada
 - IDs de solicitud y de traza
 
-Los sistemas downstream deben hacer su propia decisión de autorización usando claims de
+Los sistemas que reciben la solicitud deben decidir si la autorizan a partir de las declaraciones de
 identidad confiables. No concedas una credencial de servicio amplia y le pidas a Claude
 que simule permisos de usuario.
 
@@ -151,7 +151,7 @@ Las herramientas fallan de formas que requieren recuperación distinta.
 Las categorías pueden incluir validación, autorización, no encontrado, conflicto,
 límite de tasa, dependencia, timeout e interna. Indica al agente si el reintento es
 seguro y qué puede cambiar el resultado. No devuelvas stack traces crudos, tokens ni
-mensajes upstream que contengan secretos.
+mensajes aguas arriba que contengan secretos.
 
 ### El descubrimiento progresivo reduce la hinchazón de capacidades
 
@@ -168,7 +168,7 @@ no puede conocer.
 MCP estandariza el intercambio de capacidades. Tu aplicación sigue siendo dueña de la
 identidad, el aislamiento de tenant, el consentimiento, la aprobación, la política, la
 auditoría y la gestión de credenciales. La seguridad de transporte no es autorización, y
-un handshake de protocolo exitoso no concede permiso sobre todas las herramientas.
+un intercambio inicial de protocolo exitoso no concede permiso sobre todas las herramientas.
 
 ## Constrúyelo
 
@@ -295,7 +295,7 @@ MCP exitosa resuelven la autorización.
 
 ### Una cuenta de servicio para cada usuario
 
-El servicio downstream solo ve una autoridad amplia de aplicación. Los límites por
+El servicio que recibe la solicitud solo ve una autoridad amplia de aplicación. Los límites por
 usuario se convierten en política de prompt en lugar de política exigible.
 
 ### Confirmación sin vinculación

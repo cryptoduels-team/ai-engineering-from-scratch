@@ -1,12 +1,12 @@
 # Objetos y campos
 
-> El proto define cada objeto en una petición, una respuesta, o un frame de stream, y cada campo tiene un nombre JSON en lowerCamelCase, un tipo, y una regla de presencia.
+> El proto define cada objeto en una petición, una respuesta o un frame de stream, y cada campo tiene nombre JSON en lowerCamelCase, tipo y regla de presencia.
 
-Las filas en negrita nombran mensajes del proto, la fuente normativa para los objetos de datos, y las filas de debajo de cada una son sus campos {{spec §1.4}}. Los campos llevan sus nombres JSON en lowerCamelCase {{spec §5.5}}, aunque el ejemplo de §5.5 convierte `push_notification_config`, un campo que el proto nombra `task_push_notification_config` ([conflicto D22](#s-ref-sources-the-conflict-register)).
+Las filas en negrita nombran mensajes del proto, la fuente normativa para los objetos de datos. Las filas de debajo de cada una son sus campos {{spec §1.4}}. Los campos llevan sus nombres JSON en lowerCamelCase {{spec §5.5}}, aunque el ejemplo de §5.5 convierte `push_notification_config`, un campo que el proto nombra `task_push_notification_config` ([conflicto D22](#s-ref-sources-the-conflict-register)).
 
 *Sí* en la columna Req. marca un campo `REQUIRED`, que debe estar presente y fijado en cada mensaje válido {{spec §5.7}}. Un array requerido guarda un elemento o más, aun así una lista `tasks` vacía es legítima ([conflicto D19](#s-ref-sources-the-conflict-register)). Un tipo que empieza con `optional` usa la palabra clave del proto que registra si el campo fue fijado.
 
-Las tablas dejan fuera algunos campos opcionales. `Task`, `Message`, `Part`, `Artifact`, y ambos eventos de stream llevan un objeto `metadata`, y `Message` y `Artifact` llevan `extensions`, una lista de URIs. Un part puede nombrar un `filename`, un artifact una `description`, una skill sus `examples`, y una card una `documentationUrl` y un `iconUrl`. Todo mensaje de petición, desde `SendMessageRequest` hasta `GetExtendedAgentCardRequest`, lleva una cadena `tenant` opcional que debe coincidir con el `tenant` de la interface escogida cuando está fijado {{proto SendMessageRequest}}. [Operaciones por binding](#s-ref-operations-by-binding) lista los mensajes de petición y respuesta.
+Las tablas dejan fuera algunos campos opcionales. `Task`, `Message`, `Part`, `Artifact`, y ambos eventos de stream llevan un objeto `metadata`, y `Message` y `Artifact` llevan `extensions`, una lista de URIs. Un part puede nombrar un `filename`, un artifact una `description`, una skill sus `examples`, y una card una `documentationUrl` y un `iconUrl`. Todo mensaje de petición, desde `SendMessageRequest` hasta `GetExtendedAgentCardRequest`, lleva una cadena `tenant` opcional. Debe coincidir con el `tenant` de la interface escogida cuando está fijado {{proto SendMessageRequest}}. [Operaciones por binding](#s-ref-operations-by-binding) lista los mensajes de petición y respuesta.
 
 ## Objetos Task y Message
 
@@ -112,7 +112,7 @@ Las tablas dejan fuera algunos campos opcionales. `Task`, `Message`, `Part`, `Ar
 
 ## Nombres que el proto no define
 
-Material más viejo y páginas desactualizadas de la documentación todavía usan estos nombres, y ninguno existe en el proto v1.0.1 ([conflicto D10](#s-ref-sources-the-conflict-register)).
+Material más viejo y páginas desactualizadas de la documentación todavía usan estos nombres. Ninguno existe en el proto v1.0.1 ([conflicto D10](#s-ref-sources-the-conflict-register)).
 
 | Nombre | Usa en su lugar |
 |---|---|

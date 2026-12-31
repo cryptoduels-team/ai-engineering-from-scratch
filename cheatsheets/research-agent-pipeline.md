@@ -125,7 +125,7 @@ from: phases/19-capstone-projects/50-hypothesis-generator/code/main.py, phases/1
 
 ## Report agent defaults
 type: defaults
-from: projects/research-report-agent/solution/report_agent/critic.py, projects/research-report-agent/solution/report_agent/evaluate.py, projects/research-report-agent/solution/report_agent/writer.py, projects/research-report-agent/solution/report_agent/planner.py, projects/research-report-agent/solution/run_report.py, projects/research-report-agent/README.md
+from: projects/research-report-agent/solution/report_agent/critic.py, projects/research-report-agent/solution/report_agent/evaluate.py, projects/research-report-agent/solution/report_agent/writer.py, projects/research-report-agent/solution/report_agent/planner.py, projects/research-report-agent/solution/run_report.py, projects/research-report-agent/README.md, projects/research-report-agent/stages/07-score-the-report/docs/en.md
 
 | Setting | Default | Note |
 |---|---|---|

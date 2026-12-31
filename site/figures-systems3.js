@@ -56,32 +56,32 @@
       ]));
       svg.appendChild(g);
     }
-    svg.appendChild(txt(20, 40, 'text:', 11, INK));
+    svg.appendChild(txt(20, 40, 'texto:', 11, INK));
     // a text token stream on the left, generated left-to-right (causal)
     for (var t = 0; t < 5; t++) {
       svg.appendChild(svgEl('rect', { x: 20, y: 56 + t * 26, width: 100, height: 18, rx: 2, fill: BP, 'fill-opacity': '0' }, [
         anim('fill-opacity', '0;0.7;0.7', '6s', { keyTimes: '0;' + (t / 8 + 0.02).toFixed(3) + ';1' })
       ]));
     }
-    svg.appendChild(txt(ox, oy - 8, 'image: parallel masked unmasking', 10, MUTE));
-    svg.appendChild(txt(20, 200, 'causal NTP', 10, MUTE));
-    shell(host, 'SHOW-O UNIFIED', 'text left-to-right · image unmasks in parallel', svg,
-      'Text tokens are generated one at a time, left to right, by next-token prediction. Image tokens start fully masked and are recovered in parallel: each step predicts every masked cell at once and keeps the most confident, re-masking the rest. After a handful of waves the whole image is filled in — far fewer steps than autoregressive image decoding.');
+    svg.appendChild(txt(ox, oy - 8, 'imagen: desenmascarado paralelo', 10, MUTE));
+    svg.appendChild(txt(20, 200, 'NTP causal', 10, MUTE));
+    shell(host, 'SHOW-O UNIFIED', 'texto de izquierda a derecha · imagen se desenmascara en paralelo', svg,
+      'Los tokens de texto se generan de uno en uno, de izquierda a derecha, por predicción del siguiente token. Los tokens de imagen empiezan totalmente enmascarados y se recuperan en paralelo: cada paso predice todas las celdas enmascaradas a la vez y conserva la más confidente, volviendo a enmascarar el resto. Tras unas cuantas olas la imagen completa queda rellenada: muchos menos pasos que el descodificado autoregresivo de imágenes.');
   }
 
   // ── any-to-any-stream (MIO): four modality tokens merge into one stream ─────
   function anyToAny(host) {
     var svg = newSvg(240);
     var mods = [
-      { y: 30, label: 'text', col: BP },
-      { y: 78, label: 'image', col: WARN },
-      { y: 126, label: 'speech', col: BP },
-      { y: 174, label: 'music', col: MUTE }
+      { y: 30, label: 'texto', col: BP },
+      { y: 78, label: 'imagen', col: WARN },
+      { y: 126, label: 'voz', col: BP },
+      { y: 174, label: 'música', col: MUTE }
     ];
     var laneX = 24, mergeX = 250, outX = 470;
     // one transformer block in the middle
     svg.appendChild(svgEl('rect', { x: mergeX, y: 60, width: 90, height: 110, rx: 4, fill: 'var(--bg-surface,#eee)', stroke: SOFT, 'stroke-width': '1' }));
-    svg.appendChild(txt(mergeX + 45, 122, 'one', 11, INK, 'middle'));
+    svg.appendChild(txt(mergeX + 45, 122, 'un', 11, INK, 'middle'));
     svg.appendChild(txt(mergeX + 45, 138, 'transformer', 11, INK, 'middle'));
     mods.forEach(function (m, mi) {
       svg.appendChild(txt(laneX, m.y + 4, m.label, 11, m.col));
@@ -104,16 +104,16 @@
       os.appendChild(anim('fill-opacity', '0;0.9;0', '2.5s', { begin: (o * 0.5).toFixed(2) + 's' }));
       svg.appendChild(os);
     }
-    svg.appendChild(txt(outX - 30, 100, 'any output', 10, MUTE, 'middle'));
-    shell(host, 'ANY-TO-ANY STREAM', 'four modalities → one shared vocabulary', svg,
-      'Text, image, speech, and music are each tokenized into one shared vocabulary, then interleaved into a single sequence that one causal transformer consumes. Because every modality is just tokens, the model can emit any modality as output — the decode stream alternates token types and streams out fast enough for conversation.');
+    svg.appendChild(txt(outX - 30, 100, 'cualquier salida', 10, MUTE, 'middle'));
+    shell(host, 'FLUJO CUALQUIERA A CUALQUIERA', 'cuatro modalidades → un vocabulario compartido', svg,
+      'Texto, imagen, voz y música se tokenizan cada uno en un vocabulario compartido, luego se entrelazan en una sola secuencia que consume un transformer causal. Como cada modalidad son solo tokens, el modelo puede emitir cualquier modalidad como salida: el flujo de descodificado alterna tipos de token y sale lo bastante rápido para una conversación.');
   }
 
   // ── video-diffusion-denoise (Sora-style): noisy frame strip sharpens ───────
   function videoDenoise(host) {
     var svg = newSvg(220);
     var fw = 90, fh = 64, gap = 10, oy = 40, ox = 16, frames = 5;
-    svg.appendChild(txt(ox, 28, 'spatiotemporal patches denoise over T steps', 10, MUTE));
+    svg.appendChild(txt(ox, 28, 'los parches espaciotemporales se limpian de ruido en T pasos', 10, MUTE));
     for (var f = 0; f < frames; f++) {
       var fx = ox + f * (fw + gap);
       var g = svgEl('g', {});
@@ -140,8 +140,8 @@
     }
     svg.appendChild(txt(ox, oy + fh + 24, 'frame 1', 9, MUTE));
     svg.appendChild(txt(ox + (frames - 1) * (fw + gap), oy + fh + 24, 'frame ' + frames, 9, MUTE));
-    shell(host, 'VIDEO DIFFUSION', 'noise → coherent motion', svg,
-      'A 3-D VAE compresses the clip into spatiotemporal patches, and a diffusion transformer denoises them. The grey speckle is the noise the model removes step by step; the blue shape resolving and shifting across frames is the temporal coherence the network has to model — the same object, lighting, and motion held consistent through the strip.');
+    shell(host, 'DIFUSIÓN DE VIDEO', 'ruido → movimiento coherente', svg,
+      'Un VAE 3-D comprime el clip en parches espaciotemporales, y un transformer de difusión los limpia. Las motas grises son el ruido que el modelo va quitando paso a paso; la forma azul que se resuelve y se desplaza entre frames es la coherencia temporal que la red tiene que modelar: el mismo objeto, la misma iluminación y el mismo movimiento manteniéndose consistentes a lo largo de la tira.');
   }
 
   // ── inpaint-mask-reinject: masked region regenerates, context held fixed ───
@@ -150,7 +150,7 @@
     var ix = 140, iy = 30, iw = 240, ih = 168;
     // outer image (kept context) — soft fill
     svg.appendChild(svgEl('rect', { x: ix, y: iy, width: iw, height: ih, fill: BP, 'fill-opacity': '0.14', stroke: SOFT, 'stroke-width': '1' }));
-    svg.appendChild(txt(ix + 8, iy + 18, 'kept context (re-injected each step)', 10, INK));
+    svg.appendChild(txt(ix + 8, iy + 18, 'contexto conservado (re-inyectado en cada paso)', 10, INK));
     // masked region
     var mx = ix + 70, my = iy + 56, mw = 100, mh = 84;
     var maskRect = svgEl('rect', { x: mx, y: my, width: mw, height: mh, fill: 'var(--bg-surface,#eee)', stroke: WARN, 'stroke-width': '1.5', 'stroke-dasharray': '5 3' });
@@ -170,13 +170,13 @@
       anim('fill-opacity', '0;0;0.7;0.7', '4s', { keyTimes: '0;0.15;0.75;1' })
     ]);
     svg.appendChild(fill);
-    svg.appendChild(txt(mx + mw / 2, my + mh + 18, 'regenerated only here', 10, WARN, 'middle'));
+    svg.appendChild(txt(mx + mw / 2, my + mh + 18, 'regenerado solo aquí', 10, WARN, 'middle'));
     // side label
-    svg.appendChild(txt(18, 110, 'denoise', 11, INK));
-    svg.appendChild(txt(18, 126, 'inside', 11, INK));
-    svg.appendChild(txt(18, 142, 'mask', 11, INK));
-    shell(host, 'INPAINTING', 'denoise inside the mask, hold the rest', svg,
-      'Inpainting denoises only the masked region while re-injecting the known pixels at every step so the boundary stays consistent. The marching dashes are the mask edge; inside it the noise resolves into new content, while the surrounding context is held fixed and pixel-identical.');
+    svg.appendChild(txt(18, 110, 'limpiar', 11, INK));
+    svg.appendChild(txt(18, 126, 'dentro de la', 11, INK));
+    svg.appendChild(txt(18, 142, 'máscara', 11, INK));
+    shell(host, 'INPAINTING', 'limpia el ruido dentro de la máscara, sostiene el resto', svg,
+      'El inpainting limpia el ruido solo de la región enmascarada mientras reinyecta los píxeles conocidos en cada paso para que el límite permanezca consistente. Los guiones discontinuos que marchan son el borde de la máscara; dentro, el ruido se resuelve en contenido nuevo, mientras el contexto circundante se mantiene fijo e idéntico píxel a píxel.');
   }
 
   // ── agentic-rag-loop: retrieve → reason → act cycle ────────────────────────
@@ -184,9 +184,9 @@
     var svg = newSvg(250);
     var cx = 260, cy = 148, R = 78;
     var nodes = [
-      { a: -90, label: 'retrieve', col: BP },
-      { a: 30, label: 'reason', col: WARN },
-      { a: 150, label: 'act / refine', col: BP }
+      { a: -90, label: 'recuperar', col: BP },
+      { a: 30, label: 'razonar', col: WARN },
+      { a: 150, label: 'actuar / refinar', col: BP }
     ];
     // circular arrow track
     svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: R, fill: 'none', stroke: SOFT, 'stroke-width': '1.5', 'stroke-dasharray': '6 6' }, [
@@ -215,16 +215,16 @@
     for (var d = 0; d < 4; d++) {
       svg.appendChild(svgEl('rect', { x: 30, y: 70 + d * 18, width: 60, height: 12, rx: 1, fill: BP, 'fill-opacity': (0.25 + d * 0.12).toFixed(2) }));
     }
-    svg.appendChild(txt(cx, 22, 'agentic RAG: loop until the answer is grounded', 10, MUTE, 'middle'));
-    shell(host, 'AGENTIC RAG', 'retrieve → reason → act → repeat', svg,
-      'Basic RAG retrieves once and answers. Agentic RAG loops: retrieve candidates, reason over whether they actually answer the query, then act — rewrite the query, rerank, or retrieve again. The orbiting token is one query cycling the loop until the context is good enough to answer, which is what multi-hop questions need.');
+    svg.appendChild(txt(cx, 22, 'RAG agéntico: bucle hasta que la respuesta quede fundamentada', 10, MUTE, 'middle'));
+    shell(host, 'RAG AGÉNTICO', 'recuperar → razonar → actuar → repetir', svg,
+      'El RAG básico recupera una vez y responde. El RAG agéntico hace bucle: recupera candidatos, razona si realmente responden la consulta, y luego actúa: reescribir la consulta, rerankear, o recuperar de nuevo. El token en órbita es una consulta dando vueltas al bucle hasta que el contexto es lo bastante bueno para responder, y eso es lo que necesitan las preguntas multi-hop.');
   }
 
   // ── mcp-nxm-collapse: N hosts × M servers → one protocol hub ───────────────
   function mcpMatrix(host) {
     var svg = newSvg(250);
     var hosts = ['Claude', 'ChatGPT', 'Cursor'];
-    var servers = ['db', 'calendar', 'files'];
+    var servers = ['db', 'calendario', 'archivos'];
     var hubX = 260, hubY = 125;
     // hub
     svg.appendChild(svgEl('circle', { cx: hubX, cy: hubY, r: 26, fill: BP, 'fill-opacity': '0.18', stroke: BP, 'stroke-width': '1.5' }));
@@ -256,9 +256,9 @@
       svg.appendChild(pkt2);
     });
     svg.appendChild(txt(40, 232, 'N hosts', 10, MUTE));
-    svg.appendChild(txt(404, 232, 'M servers', 10, MUTE));
-    shell(host, 'MCP COLLAPSES N×M', 'one protocol, every host ↔ every server', svg,
-      'Before MCP every host and every server spoke a bespoke protocol, an N×M integration matrix. MCP is one JSON-RPC spec in the middle: write one server and any compliant host discovers and calls its tools, resources, and prompts. Requests flow in, results flow back, through a single wire format.');
+    svg.appendChild(txt(404, 232, 'M servidores', 10, MUTE));
+    shell(host, 'MCP COLAPSA N×M', 'un protocolo, cada host ↔ cada servidor', svg,
+      'Antes de MCP, cada host y cada servidor hablaba un protocolo a medida, una matriz de integración N×M. MCP es una sola spec JSON-RPC en el medio: escribe un servidor y cualquier host conforme descubre y llama sus herramientas, recursos y prompts. Las solicitudes entran, los resultados regresan, por un solo formato de cable.');
   }
 
   // ── a2a-task-lifecycle: agent sends a Task, states advance, artifact returns ─
@@ -268,9 +268,9 @@
     var sx = 150, dx = 92, sy = 70;
     // client and remote agent boxes
     svg.appendChild(svgEl('rect', { x: 20, y: 30, width: 90, height: 36, rx: 4, fill: BP, 'fill-opacity': '0.16', stroke: BP, 'stroke-width': '1.5' }));
-    svg.appendChild(txt(65, 52, 'client agent', 10, INK, 'middle'));
+    svg.appendChild(txt(65, 52, 'agente cliente', 10, INK, 'middle'));
     svg.appendChild(svgEl('rect', { x: 410, y: 30, width: 90, height: 36, rx: 4, fill: WARN, 'fill-opacity': '0.16', stroke: WARN, 'stroke-width': '1.5' }));
-    svg.appendChild(txt(455, 52, 'remote agent', 10, INK, 'middle'));
+    svg.appendChild(txt(455, 52, 'agente remoto', 10, INK, 'middle'));
     // task message flying client → remote
     var task = svgEl('rect', { x: -30, y: -8, width: 60, height: 16, rx: 3, fill: BP });
     task.appendChild(svgEl('animateMotion', { dur: '8s', repeatCount: 'indefinite', path: 'M 110 48 L 410 48', keyTimes: '0;0.12;1', keyPoints: '0;1;1', calcMode: 'linear' }));
@@ -297,10 +297,10 @@
     art.appendChild(svgEl('animateMotion', { dur: '8s', repeatCount: 'indefinite', path: 'M 410 190 L 110 190', keyTimes: '0;0.86;0.98;1', keyPoints: '0;0;1;1', calcMode: 'linear' }));
     art.appendChild(anim('opacity', '0;0;1;0', '8s', { keyTimes: '0;0.86;0.94;1' }));
     svg.appendChild(art);
-    svg.appendChild(txt(260, 215, 'artifact', 9, WARN, 'middle'));
-    svg.appendChild(txt(260, 100, 'task lifecycle (state stays opaque to caller)', 10, MUTE, 'middle'));
-    shell(host, 'A2A TASK LIFECYCLE', 'SendMessage → TASK_STATE_* → artifact', svg,
-      'One agent sends a message with SendMessage, and the remote agent opens a Task. The caller watches only its status.state values: TASK_STATE_SUBMITTED, TASK_STATE_WORKING, sometimes TASK_STATE_INPUT_REQUIRED, then TASK_STATE_COMPLETED. The remote agent\'s internal reasoning stays opaque — the caller sees state changes and, at the end, an artifact returned as the output.');
+    svg.appendChild(txt(260, 215, 'artefacto', 9, WARN, 'middle'));
+    svg.appendChild(txt(260, 100, 'ciclo de vida de la tarea (el estado sigue opaco para quien llama)', 10, MUTE, 'middle'));
+    shell(host, 'CICLO DE VIDA DE TAREA A2A', 'SendMessage → TASK_STATE_* → artefacto', svg,
+      'Un agente envía un mensaje con SendMessage, y el agente remoto abre una Task. Quien llama solo observa sus valores de status.state: TASK_STATE_SUBMITTED, TASK_STATE_WORKING, a veces TASK_STATE_INPUT_REQUIRED, y luego TASK_STATE_COMPLETED. El razonamiento interno del agente remoto sigue opaco: quien llama ve cambios de estado y, al final, un artefacto devuelto como salida.');
   }
 
   // ── rvq-codec-cascade: residual vector quantization, semantic vs acoustic ──
@@ -313,16 +313,16 @@
       wd += ' L ' + xx + ' ' + yy.toFixed(1);
     }
     svg.appendChild(svgEl('path', { d: wd, fill: 'none', stroke: MUTE, 'stroke-width': '1.5' }));
-    svg.appendChild(txt(24, 60, 'waveform', 10, MUTE));
+    svg.appendChild(txt(24, 60, 'forma de onda', 10, MUTE));
     // encoder block
     svg.appendChild(svgEl('rect', { x: 116, y: 96, width: 30, height: 48, rx: 3, fill: 'var(--bg-surface,#eee)', stroke: SOFT, 'stroke-width': '1' }));
     svg.appendChild(txt(131, 124, 'enc', 9, INK, 'middle'));
     // cascade of codebooks; residual shrinks down the stack
     var books = [
-      { y: 30, label: 'CB0  semantic', col: BP, amp: 1.0 },
-      { y: 78, label: 'CB1  acoustic', col: WARN, amp: 0.55 },
-      { y: 126, label: 'CB2  acoustic', col: WARN, amp: 0.32 },
-      { y: 174, label: 'CB3  acoustic', col: WARN, amp: 0.18 }
+      { y: 30, label: 'CB0  semántico', col: BP, amp: 1.0 },
+      { y: 78, label: 'CB1  acústico', col: WARN, amp: 0.55 },
+      { y: 126, label: 'CB2  acústico', col: WARN, amp: 0.32 },
+      { y: 174, label: 'CB3  acústico', col: WARN, amp: 0.18 }
     ];
     books.forEach(function (b, i) {
       var bx = 200;
@@ -346,9 +346,9 @@
         ]));
       }
     });
-    svg.appendChild(txt(200, 220, 'each codebook quantizes the residual of the last', 10, MUTE));
-    shell(host, 'RVQ AUDIO CODEC', 'semantic codebook 0, acoustic 1..N', svg,
-      'Instead of one giant codebook, neural audio codecs cascade small ones: the first quantizes the encoder output, each next one quantizes the residual left over. The shrinking bars are that residual getting smaller down the stack. Forcing codebook 0 to carry linguistic content (semantic) and the rest acoustic detail is what makes token-based speech models work.');
+    svg.appendChild(txt(200, 220, 'cada codebook cuantiza el residual del anterior', 10, MUTE));
+    shell(host, 'CODEC DE AUDIO RVQ', 'codebook semántico 0, acústicos 1..N', svg,
+      'En vez de un codebook gigante, los codecs de audio neuronales encadenan codebooks pequeños: el primero cuantiza la salida del codificador, y cada siguiente cuantiza el residual que queda. Las barras que se encogen son ese residual reduciéndose a lo largo de la pila. Forzar al codebook 0 a llevar el contenido lingüístico (semántico) y al resto el detalle acústico es lo que hace funcionar los modelos de voz basados en tokens.');
   }
 
   LF.register({

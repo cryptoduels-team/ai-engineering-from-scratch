@@ -247,14 +247,14 @@ print(ner("Apple sued Google over its iPhone in the US."))
 
 ### NER basado en LLM (la opción de 2026)
 
-El NER con LLM zero-shot y few-shot ya es competitivo con los modelos ajustados por fine-tuning en muchos dominios, y drásticamente mejor cuando los datos etiquetados escasean.
+El NER con LLM zero-shot y few-shot ya es competitivo con los modelos ajustados por ajuste fino en muchos dominios, y drásticamente mejor cuando los datos etiquetados escasean.
 
 - **Prompting zero-shot.** Dale al LLM una lista de tipos de entidad y un esquema de ejemplo. Pide la salida en JSON. Funciona de inmediato; la precisión es moderada en dominios nuevos.
 - **Prompting estilo ZeroTuneBio.** Descompón la tarea en extracción de candidatos → explicación del significado → juicio → re-verificación. Un prompt de varias etapas (no de una sola pasada) eleva sustancialmente la precisión en NER biomédico. El mismo patrón funciona en los dominios legal, financiero y científico.
 - **Prompting dinámico con RAG.** Recupera, en cada llamada de inferencia, los ejemplos etiquetados más similares de un pequeño conjunto semilla anotado y construye el prompt few-shot al vuelo. En los benchmarks de 2026, esto eleva el F1 de GPT-4 en NER biomédico un 11-12% frente al prompting estático.
 - **Descomposición por tipo de entidad.** En documentos largos, una única llamada que extrae todos los tipos de entidad a la vez pierde recall a medida que crece la longitud. Ejecuta una pasada de extracción por tipo de entidad. Mayor costo de inferencia, precisión sustancialmente mayor. Es el patrón estándar para notas clínicas y contratos legales.
 
-Recomendación de producción a fecha de 2026: empieza con una línea base LLM zero-shot antes de recolectar datos de entrenamiento. A menudo el F1 es lo bastante bueno como para que nunca necesites hacer fine-tuning.
+Recomendación de producción a fecha de 2026: empieza con una línea base LLM zero-shot antes de recolectar datos de entrenamiento. A menudo el F1 es lo bastante bueno como para que nunca necesites hacer un ajuste fino.
 
 ### Dónde el NER clásico sigue ganando
 
@@ -267,7 +267,7 @@ Incluso con LLMs disponibles, el NER clásico gana cuando:
 
 ### Dónde falla
 
-- **Cambio de dominio.** Un NER entrenado en CoNLL sobre contratos legales rinde peor que un gazetteer. Haz fine-tuning con tu dominio.
+- **Cambio de dominio.** Un NER entrenado en CoNLL sobre contratos legales rinde peor que un gazetteer. Haz un ajuste fino con tu dominio.
 - **Entidades anidadas.** "Bank of America Tower" es a la vez un ORG y un FACILITY. El BIO estándar no puede representar spans superpuestos. Necesitas NER anidado (modelos multipasada o basados en spans).
 - **Entidades largas.** "United States Federal Deposit Insurance Corporation." Los modelos a nivel de token a veces la parten. Usa `aggregation_strategy` o aplica postproceso.
 - **Tipos escasos.** Etiquetas de NER médico como DRUG_BRAND, ADVERSE_EVENT, DOSE. Los modelos de propósito general no tienen ni idea. Scispacy y BioBERT son el punto de partida ahí.
@@ -279,28 +279,28 @@ Guarda como `outputs/skill-ner-picker.md`:
 ```markdown
 ---
 name: ner-picker
-description: Pick the right NER approach for a given extraction task.
+description: Elige el enfoque de NER adecuado para una tarea de extracción dada.
 version: 1.0.0
 phase: 5
 lesson: 06
 tags: [nlp, ner, extraction]
 ---
 
-Given a task description (domain, label set, language, latency, data volume), output:
+Dada una descripción de la tarea (dominio, conjunto de etiquetas, idioma, latencia, volumen de datos), devuelves:
 
-1. Approach. Rule-based + gazetteer, CRF, BiLSTM-CRF, or transformer fine-tune.
-2. Starting model. Name it (spaCy model ID, Hugging Face checkpoint ID, or "custom, trained from scratch").
-3. Labeling strategy. BIO, BILOU, or span-based. Justify in one sentence.
-4. Evaluation. Use `seqeval`. Always report entity-level F1 (not token-level).
+1. Enfoque. Basado en reglas + gacetero, CRF, BiLSTM-CRF o ajuste de un transformer.
+2. Modelo inicial. Nómbralo (ID de modelo de spaCy, ID de checkpoint de Hugging Face o "personalizado, entrenado desde cero").
+3. Estrategia de etiquetado. BIO, BILOU o basada en spans. Justifícala en una frase.
+4. Evaluación. Usa `seqeval`. Informa siempre del F1 a nivel de entidad (no a nivel de token).
 
-Refuse to recommend fine-tuning a transformer for under 500 labeled examples unless the user already has a pretrained domain model. Flag nested entities as needing span-based or multi-pass models. Require a gazetteer audit if the user mentions "production scale" and labels are unchanged from CoNLL-2003.
+Rechaza recomendar ajustar un transformer con menos de 500 ejemplos etiquetados, salvo que el usuario ya tenga un modelo de dominio preentrenado. Señala que las entidades anidadas necesitan modelos basados en spans o de varias pasadas. Exige una auditoría del gacetero si el usuario menciona "escala de producción" y las etiquetas no han cambiado respecto a CoNLL-2003.
 ```
 
 ## Ejercicios
 
 1. **Fácil.** Implementa `bio_to_spans` (la inversa de `spans_to_bio`) y verifica la consistencia de ida y vuelta en 10 oraciones.
 2. **Medio.** Entrena el CRF de sklearn-crfsuite de arriba en el conjunto de datos de NER en inglés CoNLL-2003. Reporta el F1 por entidad usando `seqeval`. Resultado típico: ~84 F1.
-3. **Difícil.** Haz fine-tuning de `distilbert-base-cased` en un conjunto de datos de NER específico de dominio (médico, legal o financiero). Compáralo con el modelo pequeño de spaCy. Documenta las comprobaciones de fuga de datos (data leakage) y escribe qué te sorprendió.
+3. **Difícil.** Haz un ajuste fino de `distilbert-base-cased` en un conjunto de datos de NER específico de dominio (médico, legal o financiero). Compáralo con el modelo pequeño de spaCy. Documenta las comprobaciones de fuga de datos (data leakage) y escribe qué te sorprendió.
 
 ## Términos clave
 
@@ -318,4 +318,4 @@ Refuse to recommend fine-tuning a transformer for under 500 labeled examples unl
 - [Lample et al. (2016). Neural Architectures for Named Entity Recognition](https://arxiv.org/abs/1603.01360) — el artículo del BiLSTM-CRF. Canónico.
 - [Devlin et al. (2018). BERT: Pre-training of Deep Bidirectional Transformers](https://arxiv.org/abs/1810.04805) — introduce el patrón de token-classification que se volvió estándar.
 - [spaCy linguistic features — named entities](https://spacy.io/usage/linguistic-features#named-entities) — referencia práctica de cada atributo de `Doc.ents` y `Span`.
-- [seqeval](https://github.com/chakki-works/seqeval) — la librería correcta para las métricas. Úsala siempre.
+- [seqeval](https://github.com/chakki-works/seqeval) — la biblioteca correcta para las métricas. Úsala siempre.

@@ -2,10 +2,10 @@
 
 > Los modelos de difusión necesitan de 20 a 50 pasos de muestreo porque recorren una trayectoria curva desde el ruido hasta los datos. Flow matching (Lipman et al., 2023) y rectified flow (Liu et al., 2022) entrenan trayectorias rectas. Trayectorias más rectas implican menos pasos, y menos pasos implican inferencia más rápida. Stable Diffusion 3, Flux.1 y AudioCraft 2 cambiaron todos a flow matching en 2024.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 8 · 06 (DDPM), Fase 1 · Cálculo
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 8 · 06 (DDPM), Fase 1 · Cálculo
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ Rectified flow (Liu 2022) va más allá: endereza iterativamente las trayectoria
 
 ## El concepto
 
-![Flow matching: straight-line interpolation between noise and data](../assets/flow-matching.svg)
+![Emparejamiento de flujo: interpolación lineal entre ruido y datos](../assets/flow-matching.svg)
 
 ### Flujo en línea recta
 
@@ -94,7 +94,7 @@ def train_step(x0, net, rng, lr):
     target = x1 - x0
     pred = net_forward(x_t, t)
     loss = (pred - target) ** 2
-    # backprop + update
+    # retropropagación y actualización
 ```
 
 ### Paso 2: inferencia multipaso

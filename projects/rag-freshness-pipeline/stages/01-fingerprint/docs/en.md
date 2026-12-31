@@ -1,27 +1,27 @@
-# Normalize documents and fingerprint content
+# Normaliza documentos y calcula la huella del contenido
 
-**Stage 1 of 4.** Python. Plan about 2 hours.
+**Etapa 1 de 4.** Python. Calcula unas 2 horas.
 
-Identity and content are different keys. Preserve the caller id while hashing normalized Unicode content, so equivalent encodings do not trigger unnecessary indexing. Timestamps remain metadata: changing a timestamp must not pretend that the document content changed.
+La identidad y el contenido son claves distintas. Conserva el id del llamador mientras calculas el hash del contenido Unicode normalizado, para que las codificaciones equivalentes no provoquen indexación innecesaria. Las marcas de tiempo siguen siendo metadatos: cambiar una marca de tiempo no debe fingir que el contenido del documento cambió.
 
 ```figure
 pj-rag-freshness-pipeline-1
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def normalize(doc):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://docs.python.org/3/library/os.html#os.replace).
+Referencia principal: [Reference 1](https://docs.python.org/3/library/os.html#os.replace).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+Antes de programar, repasa las [estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y la [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-The Orchard policy keeps the same document id when its timeout changes. Normalize Unicode and line endings before hashing the body, and retain updated time separately. A later observation of unchanged content is a refresh, not a rewrite.
+La política de Orchard conserva el mismo id de documento cuando cambia su timeout. Normaliza el Unicode y los finales de línea antes de calcular el hash del cuerpo, y conserva la hora de actualización por separado. Una observación posterior de contenido sin cambios es un refresco, no una reescritura.
 
 ```text
 id=orchard-auth
@@ -30,19 +30,19 @@ updated: 100 -> 200
 content hash: unchanged
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Hash normalized UTF-8 bytes. Do not hash the timestamp into content identity.
+Calcula el hash de los bytes UTF-8 normalizados. No incluyas la marca de tiempo en la identidad del contenido.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py rag-freshness-pipeline --init learning-artifacts/rag-freshness-pipeline
 python3 scripts/project_test.py rag-freshness-pipeline --stage 1 --path learning-artifacts/rag-freshness-pipeline
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Why should two differently encoded versions of café produce the same fingerprint?
+¿Por qué deberían dos versiones de café codificadas de forma distinta producir la misma huella?

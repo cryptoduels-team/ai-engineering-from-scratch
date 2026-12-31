@@ -1,3 +1,3 @@
-# Extract text before comparing pages
+# Extrae el texto antes de comparar páginas
 
-Implement the contracts in main.go using this stage's lesson. Initialization preserves your existing source files.
+Implementa los contratos de main.go con la lección de esta etapa. La inicialización conserva tus archivos de origen existentes.

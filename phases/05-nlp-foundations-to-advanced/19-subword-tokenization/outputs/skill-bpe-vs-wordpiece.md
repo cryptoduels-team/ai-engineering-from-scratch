@@ -1,18 +1,18 @@
 ---
 name: skill-bpe-vs-wordpiece
-description: Pick tokenizer algorithm, vocab size, library for a given corpus and deployment target.
+description: Elige el algoritmo de tokenizador, el tamaño del vocabulario y la biblioteca para un corpus y un destino de despliegue dados.
 version: 1.0.0
 phase: 5
 lesson: 19
 tags: [nlp, tokenization]
 ---
 
-Given a corpus (size, languages, domain) and deployment target (training from scratch / fine-tuning / API-compatible inference), output:
+Dado un corpus (tamaño, idiomas, dominio) y un destino de despliegue (entrenar desde cero / ajuste fino / inferencia compatible con una API), produce:
 
-1. Algorithm. BPE, Unigram, or WordPiece. One-sentence reason.
-2. Library. SentencePiece, HF Tokenizers, or tiktoken. Reason.
-3. Vocab size. Rounded to nearest 1k. Reason tied to model size and language coverage.
-4. Coverage settings. `character_coverage`, `byte_fallback`, special-token list.
-5. Validation plan. Average tokens-per-word on held-out set, OOV rate, compression ratio, round-trip decode equality.
+1. Algoritmo. BPE, Unigram o WordPiece. Motivo en una frase.
+2. Biblioteca. SentencePiece, HF Tokenizers o tiktoken. Motivo.
+3. Tamaño del vocabulario. Redondeado al millar más cercano. Motivo ligado al tamaño del modelo y a la cobertura de idiomas.
+4. Ajustes de cobertura. `character_coverage`, `byte_fallback` y la lista de tokens especiales.
+5. Plan de validación. Media de tokens por palabra en un conjunto de prueba independiente, tasa de OOV, ratio de compresión e igualdad de decodificación ida y vuelta.
 
-Refuse to train a character-coverage <0.995 tokenizer on corpora with rare-script content. Refuse to ship a vocab without a frozen `tokenizer.json` hash check in CI. Flag any monolingual tokenizer under 16k vocab as likely under-spec.
+Niégate a entrenar un tokenizador con character-coverage <0.995 para corpus con contenido en sistemas de escritura poco frecuentes. Niégate a publicar un vocabulario sin una comprobación del hash de `tokenizer.json` congelado en CI. Señala que cualquier tokenizador monolingüe con un vocabulario de menos de 16k probablemente esté infradimensionado.

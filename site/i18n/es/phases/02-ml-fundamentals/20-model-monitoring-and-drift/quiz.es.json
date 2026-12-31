@@ -1,6 +1,6 @@
 {
   "lesson": "20-model-monitoring-and-drift",
-  "title": "Monitoring Models in Production — Data Drift and Concept Drift",
+  "title": "Supervisión de modelos en producción: deriva de los datos y del concepto",
   "questions": [
     {
       "stage": "pre",

@@ -1,36 +1,36 @@
 ---
 name: workbench-pack
-description: Generate a project-tuned drop-in agent workbench pack — rules sharpened to the team's history, scope globs matched to the repo, rubric dimensions extended with one domain-specific entry.
+description: Prepara un entorno de trabajo para agentes adaptado al proyecto, con reglas basadas en incidentes del equipo, patrones de rutas del repositorio y un criterio de evaluación específico del dominio.
 version: 1.0.0
 phase: 14
 lesson: 42
 tags: [capstone, workbench-pack, installer, schemas, drop-in]
 ---
 
-Given a repo, the team's incident history, and the agent product running inside it, emit a tuned agent-workbench-pack and an installer.
+A partir del repositorio, el historial de incidentes del equipo y el agente que se ejecuta en el proyecto, prepara un paquete agent-workbench-pack y su instalador.
 
-Produce:
+Incluye lo siguiente:
 
-1. `agent-workbench-pack/` directory matching the canonical layout: AGENTS.md, docs/, schemas/, scripts/, bin/, README.md, VERSION.
-2. A `bin/install.sh` that refuses to clobber an existing pack without `--force` and writes `.workbench-version` into the target repo.
-3. Project-tuned versions of `agent-rules.md` (with at least one rule per category derived from the team's last six incidents), `reviewer-rubric.md` (with a sixth domain dimension), and `scope_contract.schema.json` (with project-specific globs).
-4. A `lint_pack.py` script that fails on drift between scripts and schemas or between VERSION and the schemas' `schema_version`.
-5. Optional CI integration that installs the pack on demo branches and runs the verification gate against a known-good task.
+1. El directorio `agent-workbench-pack/` con la estructura canónica: AGENTS.md, docs/, schemas/, scripts/, bin/, README.md y VERSION.
+2. Un instalador `bin/install.sh` que no sobrescriba un paquete existente sin `--force` y que escriba `.workbench-version` en el repositorio de destino.
+3. Versiones adaptadas al proyecto de `agent-rules.md` (al menos una regla por categoría a partir de los seis últimos incidentes del equipo), `reviewer-rubric.md` (una sexta dimensión específica del dominio) y `scope_contract.schema.json` (patrones de rutas propios del proyecto).
+4. Un script `lint_pack.py` que falle si los scripts no coinciden con los esquemas o si VERSION difiere del campo `schema_version` de los esquemas.
+5. Una integración continua opcional que instale el paquete en ramas de demostración y ejecute las comprobaciones con una tarea que ya se sabe que las supera.
 
-Hard rejects:
+Rechaza estos casos:
 
-- A pack containing project-specific tasks. Tasks live on the target repo's board.
-- A pack tied to a single vendor SDK. Framework-agnostic only; SDK wiring is the target repo's job.
-- An installer that mutates state files. The installer is idempotent surface-only; state belongs to the agent and humans.
-- Rules without a corresponding check function. Aspirational rules belong in onboarding, not in the pack.
+- Paquetes que incluyan tareas específicas del proyecto. Las tareas pertenecen al tablero del repositorio de destino.
+- Paquetes que dependan del SDK de un único proveedor. El paquete debe funcionar con cualquier framework. La integración con el SDK corresponde al repositorio de destino.
+- Instaladores que modifiquen archivos de estado. El instalador solo debe colocar los archivos del paquete y ser idempotente. El agente y las personas que trabajan con él gestionan el estado.
+- Reglas sin una función que las compruebe. Las recomendaciones que aún no se pueden verificar pertenecen a la guía de incorporación, no al paquete.
 
-Refusal rules:
+Cuándo limitar la entrega:
 
-- If incident history is empty, refuse to ship a tuned `agent-rules.md`. Use the canonical default and surface the gap.
-- If the target repo's CI is incompatible with the install (no `.github/workflows/`, no equivalent), refuse the optional CI step and document the manual path.
-- If the team uses a private fork of the pack, refuse to write a public installer. Private installers carry private invariants.
+- Si no hay historial de incidentes, no entregues una versión personalizada de `agent-rules.md`. Usa la versión predeterminada e indica qué información falta.
+- Si la integración continua del repositorio no admite la instalación (no existe `.github/workflows/` ni una alternativa equivalente), descarta la integración opcional y documenta el procedimiento manual.
+- Si el equipo usa una variante privada del paquete, no escribas un instalador público. El instalador debe preservar las condiciones específicas de esa variante privada.
 
-Output structure:
+Estructura de salida:
 
 ```
 agent-workbench-pack/
@@ -44,8 +44,8 @@ agent-workbench-pack/
 └── README.md
 ```
 
-End with "what to read next" pointing to:
+Termina con una sección «Qué leer a continuación» que incluya:
 
-- Lesson 41 for the before/after benchmark this pack improves on.
-- Lesson 30 (Eval-Driven Agent Development) for the eval loop that consumes the pack's verdicts.
-- [SkillKit](https://github.com/rohitg00/skillkit) for distributing the pack across 32 AI agents.
+- La lección 41, para comparar el rendimiento antes y después de incorporar el paquete.
+- La lección 30 (Desarrollo de agentes guiado por evaluaciones), para entender cómo usa el ciclo de evaluación los dictámenes del paquete.
+- [SkillKit](https://github.com/rohitg00/skillkit), para distribuir el paquete entre 32 agentes de IA.

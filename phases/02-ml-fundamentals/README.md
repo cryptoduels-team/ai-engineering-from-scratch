@@ -1,25 +1,27 @@
-# Phase 2: ML Fundamentals
+# Fase 2: Fundamentos de ML
 
-> Classical machine learning is still the backbone of most production AI.
+> El aprendizaje automático clásico sigue siendo la columna vertebral de la
+> mayoría de la IA en producción.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 1 Math Foundations and NumPy. Check the route with
+**Prerrequisitos:** Fase 1, Fundamentos matemáticos, y NumPy. Comprueba la ruta con
 `python3 phases/00-setup-and-tooling/01-dev-environment/code/verify.py --route ml-foundations`.
 
-**First lesson:** [What Is Machine Learning](01-what-is-machine-learning/)
+**Primera lección:** [¿Qué es el aprendizaje automático?](01-what-is-machine-learning/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/02-ml-fundamentals/01-what-is-machine-learning/code/ml_intro.py
 ```
 
-Keep the command, exit code, test accuracy, random baseline, and one sentence
-explaining why the learned classifier beats that baseline.
+Conserva el comando, el código de salida, la precisión de la prueba, la línea
+base aleatoria y una frase que explique por qué el clasificador aprendido supera
+esa línea base.
 
-**Next action:** Change the class separation, predict how accuracy will move,
-run it again, then continue to [Linear Regression from Scratch](02-linear-regression/).
+**Siguiente paso:** Cambia la separación de clases, predice cómo variará la
+precisión, vuelve a ejecutar y continúa en [Regresión lineal desde cero](02-linear-regression/).
 
-Browse the [full Phase 2 lesson list](../../README.md#phase-2) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 2](../../README.md#phase-2) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

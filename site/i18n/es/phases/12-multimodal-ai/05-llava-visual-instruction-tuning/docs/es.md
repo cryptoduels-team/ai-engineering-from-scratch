@@ -2,10 +2,10 @@
 
 > LLaVA (abril de 2023) es la arquitectura multimodal más copiada del planeta. Reemplazó el Q-Former de BLIP-2 por un MLP de 2 capas, sustituyó la atención cruzada con compuertas de Flamingo por una concatenación ingenua de tokens, y se entrenó sobre 158k turnos de instrucciones visuales generados por GPT-4 a partir de captions de solo texto. Cualquier practicante que construyó un VLM entre 2023 y 2026 construyó alguna variante de LLaVA. LLaVA-1.5 incorporó un proyector MLP y un codificador de 336px. LLaVA-NeXT añadió el tiling AnyRes para entradas de alta resolución. LLaVA-OneVision unificó imagen, multi-imagen y video en una sola receta. Esta lección lee la receta, implementa el proyector y explica por qué "ganó lo simple".
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, proyector + constructor de plantillas de instrucciones)
-**Prerequisites:** Fase 12 · 02 (CLIP), Fase 11 (Ingeniería de LLM — ajuste por instrucciones)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, proyector + constructor de plantillas de instrucciones)
+**Prerrequisitos:** Fase 12 · 02 (CLIP), Fase 11 (Ingeniería de LLM — ajuste por instrucciones)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 
@@ -40,12 +40,12 @@ LLaVA-1.5 en 7B:
 Pase hacia adelante con una imagen + prompt de texto:
 
 ```
-img -> ViT -> 576 patches of dim 1024
-patches -> MLP -> 576 tokens of dim 4096
-prompt: system + "<image>" placeholder + user question
-replace <image> token with the 576 projected tokens
-feed the full sequence to the LLM
-decode response
+img -> ViT -> 576 parches de dim 1024
+patches -> MLP -> 576 tokens de dim 4096
+prompt: system + placeholder "<image>" + pregunta del usuario
+reemplaza el token <image> por los 576 tokens proyectados
+alimenta la secuencia completa al LLM
+decodifica la respuesta
 ```
 
 La imagen ocupa 576 tokens del contexto del LLM. Con un contexto de 2048, quedan 1472 tokens para el texto. A 32k de contexto, es un error de redondeo.

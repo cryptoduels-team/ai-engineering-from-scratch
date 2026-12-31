@@ -1,61 +1,61 @@
-# Accept suggestions in a writing pad
+# Acepta sugerencias en un bloc de escritura
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 3 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 3 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** TypeScript básico, objetos JSON, arreglos y ejecutar Node 22.18 o posterior. Completa primero las etapas anteriores.
 
-## What you build
+## Qué construyes
 
-Distinguish an unfinished token from a completed word before inserting a suggestion.
+Distingue un token sin terminar de una palabra completa antes de insertar una sugerencia.
 
-## Public contract
+## Contrato público
 
 ```typescript
 completeText(model: Model, text: string, limit?: number): {prefix:string;history:string[];suggestions:Suggestion[]}; acceptSuggestion(text:string,prefix:string,word:string):string
 ```
 
-Use only the text after the final sentence boundary. If it ends in a word character/apostrophe, pop the final token as prefix; otherwise prefix is empty. History is the last two complete tokens. Acceptance replaces the exact suffix prefix and adds one space. Require a normalized single-token suggestion.
+Usa solo el texto posterior al último límite de oración. Si termina en un carácter de palabra o apóstrofo, saca el token final como prefijo; si no, el prefijo está vacío. El historial son los dos últimos tokens completos. Aceptar reemplaza el sufijo exacto del prefijo y agrega un espacio. Exige una sugerencia normalizada de un solo token.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Cambia `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-`Garden club sh` becomes prefix sh and history [garden,club]. Accepting shares produces `Garden club shares `, preserving earlier text. A space after club means an empty prefix.
+`Garden club sh` produce el prefijo `sh` y el historial `[garden,club]`. Aceptar `shares` produce `Garden club shares `, conservando el texto anterior. Un espacio después de `club` significa un prefijo vacío.
 
 ```figure
 pj-vocabulary-autocomplete-pad-3
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py vocabulary-autocomplete-pad --init my-vocabulary-autocomplete-pad
 python3 scripts/project_test.py vocabulary-autocomplete-pad --stage 3 --path my-vocabulary-autocomplete-pad --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-After a period, history resets. Do not append a completion to the prefix instead of replacing it. Reject stale prefixes.
+Después de un punto, el historial se reinicia. No agregues una compleción al prefijo en lugar de reemplazarlo. Rechaza prefijos obsoletos.
 
-## Use your result
+## Usa tu resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-vocabulary-autocomplete-pad
 node cli.ts sample.json output
 ```
 
-A local autocomplete writing page and vocabulary-model.json. Open `output/report.html` and inspect the machine-readable companion files.
+Una página local de escritura con autocompletado y `vocabulary-model.json`. Abre `output/report.html` e inspecciona los archivos acompañantes legibles por máquina.
 
-## Extend it
+## Extiéndelo
 
-Support caret-position editing rather than the documented end-of-input position.
+Admite edición en la posición del cursor en lugar de la posición al final de la entrada documentada.
 
-Scope: This is a transparent count-based local language model, not a hosted LLM. It suggests a single next token with up to two tokens of context. The browser editor operates at the end of input. No provider adapter is implied.
+Alcance: este es un modelo de lenguaje local transparente basado en conteos, no un LLM alojado. Sugiere un único token siguiente con hasta dos tokens de contexto. El editor del navegador opera al final de la entrada. No se implica ningún adaptador de proveedor.

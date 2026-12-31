@@ -65,7 +65,7 @@ Glorot y Bengio (2010) dedujeron la solución para las activaciones sigmoid y ta
 En la práctica, los pesos se extraen de:
 
 ```math
-w \sim \text{Uniform}(-\text{limit}, \text{limit}) \quad \text{where } \text{limit} = \sqrt{\frac{6}{\text{fan}_{\text{in}} + \text{fan}_{\text{out}}}}
+w \sim \text{Uniforme}(-\text{límite}, \text{límite}) \quad \text{donde } \text{límite} = \sqrt{\frac{6}{\text{fan}_{\text{in}} + \text{fan}_{\text{out}}}}
 ```
 
 o:
@@ -108,22 +108,22 @@ Llama 3 (405B parámetros, 126 capas) usa un esquema similar. Sin este escalado,
 
 ```mermaid
 flowchart TD
-    subgraph "Zero Init"
-        Z1["Layer 1<br/>All weights = 0"] --> Z2["Layer 2<br/>All neurons identical"]
-        Z2 --> Z3["Layer 3<br/>Still identical"]
-        Z3 --> ZR["Result: 1 effective neuron<br/>regardless of width"]
+    subgraph "Inicialización cero"
+        Z1["Capa 1<br/>Todos los pesos = 0"] --> Z2["Capa 2<br/>Todas las neuronas idénticas"]
+        Z2 --> Z3["Capa 3<br/>Aún idénticas"]
+        Z3 --> ZR["Resultado: 1 neurona efectiva<br/>sin importar el ancho"]
     end
 
-    subgraph "Xavier Init"
-        X1["Layer 1<br/>Var = 2/(fan_in+fan_out)"] --> X2["Layer 2<br/>Signal stable"]
-        X2 --> X3["Layer 50<br/>Signal stable"]
-        X3 --> XR["Result: Trains with<br/>sigmoid/tanh"]
+    subgraph "Inicialización Xavier"
+        X1["Capa 1<br/>Var = 2/(fan_in+fan_out)"] --> X2["Capa 2<br/>Señal estable"]
+        X2 --> X3["Capa 50<br/>Señal estable"]
+        X3 --> XR["Resultado: Entrena con<br/>sigmoid/tanh"]
     end
 
-    subgraph "Kaiming Init"
-        K1["Layer 1<br/>Var = 2/fan_in"] --> K2["Layer 2<br/>Signal stable"]
-        K2 --> K3["Layer 50<br/>Signal stable"]
-        K3 --> KR["Result: Trains with<br/>ReLU/GELU"]
+    subgraph "Inicialización Kaiming"
+        K1["Capa 1<br/>Var = 2/fan_in"] --> K2["Capa 2<br/>Señal estable"]
+        K2 --> K3["Capa 50<br/>Señal estable"]
+        K3 --> KR["Resultado: Entrena con<br/>ReLU/GELU"]
     end
 ```
 
@@ -131,16 +131,16 @@ flowchart TD
 
 ```mermaid
 graph LR
-    subgraph "Mean Activation Magnitude"
+    subgraph "Magnitud media de activación"
         direction LR
-        L1["Layer 1"] --> L10["Layer 10"] --> L25["Layer 25"] --> L50["Layer 50"]
+        L1["Capa 1"] --> L10["Capa 10"] --> L25["Capa 25"] --> L50["Capa 50"]
     end
 
-    subgraph "Results"
-        R1["Random N(0,1): EXPLODES by layer 5"]
-        R2["Random N(0,0.01): Vanishes by layer 10"]
-        R3["Xavier + Sigmoid: ~1.0 at layer 50"]
-        R4["Kaiming + ReLU: ~1.0 at layer 50"]
+    subgraph "Resultados"
+        R1["Aleatorio N(0,1): EXPLOTA en la capa 5"]
+        R2["Aleatorio N(0,0.01): Se desvanece en la capa 10"]
+        R3["Xavier + Sigmoid: ~1,0 en la capa 50"]
+        R4["Kaiming + ReLU: ~1,0 en la capa 50"]
     end
 ```
 
@@ -148,14 +148,14 @@ graph LR
 
 ```mermaid
 flowchart TD
-    Start["What activation?"] --> Act{"Activation type?"}
+    Start["¿Qué activación?"] --> Act{"¿Tipo de activación?"}
 
     Act -->|"Sigmoid / Tanh"| Xavier["Xavier/Glorot<br/>Var = 2/(fan_in + fan_out)"]
     Act -->|"ReLU / Leaky ReLU"| Kaiming["Kaiming/He<br/>Var = 2/fan_in"]
-    Act -->|"GELU / Swish"| Kaiming2["Kaiming/He<br/>(same as ReLU)"]
-    Act -->|"Transformer residual"| GPT["Scale by 1/sqrt(2N)<br/>N = num layers"]
+    Act -->|"GELU / Swish"| Kaiming2["Kaiming/He<br/>(igual que ReLU)"]
+    Act -->|"Residual de <br/>Transformer"| GPT["Escalar por 1/sqrt(2N)<br/>N = número de capas"]
 
-    Xavier --> Check["Verify: activation magnitudes<br/>stay between 0.5 and 2.0<br/>through all layers"]
+    Xavier --> Check["Verificar: las magnitudes de activación<br/>se mantienen entre 0,5 y 2,0<br/>a lo largo de todas las capas"]
     Kaiming --> Check
     Kaiming2 --> Check
     GPT --> Check
@@ -356,7 +356,7 @@ Esta lección produce:
 
 3. Crea una función de «chequeo de salud de la inicialización» que reciba las dimensiones de las capas de una red y el tipo de activación, y luego recomiende la inicialización correcta y avise si la inicialización actual causará problemas.
 
-4. Ejecuta el experimento con $\text{fan} _{\text{in}} = 16$ frente a $\text{fan} _{\text{in}} = 1024$. Xavier y Kaiming se adaptan al fan_in, pero la inicialización aleatoria no. Muestra cómo la brecha entre «funciona» y «se rompe» se amplía con capas más grandes.
+4. Ejecuta el experimento con $\text{fan}_{\text{in}} = 16$ frente a $\text{fan}_{\text{in}} = 1024$. Xavier y Kaiming se adaptan al fan_in, pero la inicialización aleatoria no. Muestra cómo la brecha entre «funciona» y «se rompe» se amplía con capas más grandes.
 
 5. Implementa la inicialización ortogonal (genera una matriz aleatoria, calcula su SVD y usa la matriz ortogonal U). Compárala con Kaiming en redes ReLU de 50 capas.
 
@@ -368,7 +368,7 @@ Esta lección produce:
 | Ruptura de la simetría | «Hacer que las neuronas sean diferentes» | Usar la inicialización aleatoria para garantizar que las neuronas aprendan características distintas en lugar de calcular funciones idénticas |
 | Fan-in | «Número de entradas de una neurona» | El número de conexiones entrantes, que determina cómo se acumula la varianza de la entrada en la suma ponderada |
 | Fan-out | «Número de salidas de una neurona» | El número de conexiones salientes, relevante para mantener la varianza del gradiente durante la retropropagación |
-| Inicialización Xavier/Glorot | «La inicialización para sigmoid» | $\mathrm{Var}(w) = 2/(\text{fan} _{\text{in}} + \text{fan} _{\text{out}})$, diseñada para preservar la varianza a través de las activaciones sigmoid y tanh |
+| Inicialización Xavier/Glorot | «La inicialización para sigmoid» | $\mathrm{Var}(w) = 2/(\text{fan}_{\text{in}} + \text{fan}_{\text{out}})$, diseñada para preservar la varianza a través de las activaciones sigmoid y tanh |
 | Inicialización Kaiming/He | «La inicialización para ReLU» | $\mathrm{Var}(w) = 2/\text{fan}_{\text{in}}$, tiene en cuenta que ReLU anula la mitad de las activaciones |
 | Propagación de la varianza | «Cómo las señales crecen o se reducen a través de las capas» | El análisis matemático de cómo cambia la varianza de las activaciones capa por capa según la escala de los pesos |
 | Escalado residual | «El truco de inicialización de GPT-2» | Escalar los pesos de las conexiones residuales por $1/\sqrt{2N}$ para evitar el crecimiento de la varianza a través de las $N$ capas del transformer |

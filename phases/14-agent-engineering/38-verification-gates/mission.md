@@ -1,27 +1,27 @@
-# Mission - Verification Gates
+# Misión - Compuertas de verificación
 
-## Goal
-Implement `verify(task_id, artifacts)` as a pure deterministic function over scope report, rule report, feedback log, and diff, emitting one `verification_report.json` per task close-out.
+## Objetivo
+Implementa `verify(task_id, artifacts)` como función pura y determinista sobre el informe de alcance, el informe de reglas, el registro de retroalimentación y el diff, que emite un `verification_report.json` por cada cierre de tarea.
 
-## Inputs
-- Stub loaders for `scope_report.json`, `rule_report.json`, `feedback_record.jsonl`, and the diff
-- The check table: acceptance ran, acceptance exited zero, scope clean, no `null` exits, all block-severity rules pass
+## Entradas
+- Cargadores stub para `scope_report.json`, `rule_report.json`, `feedback_record.jsonl` y el diff
+- La tabla de comprobaciones: la aceptación se ejecutó, la aceptación terminó con código cero, el alcance está limpio, no hay salidas `null`, todas las reglas de severidad bloqueante pasan
 
-## Deliverables
-- A pure `verify(task_id, artifacts) -> VerdictReport`
-- A printer that shows per-check results and the final pass/fail
-- Three demo scenarios written to disk: clean pass, scope creep, missing acceptance
+## Entregables
+- Un `verify(task_id, artifacts) -> VerdictReport` puro
+- Una impresora que muestra el resultado por comprobación y el veredicto final
+- Tres escenarios de demostración escritos en disco: acierto limpio, desbordamiento de alcance, aceptación ausente
 
-## Acceptance
-- `python3 code/main.py` exits zero
-- The clean-pass scenario reports `passed: true`; the other two report `passed: false`
-- Each scenario writes a separate `verification_report.json` under `outputs/verification/`
+## Criterios de aceptación
+- `python3 code/main.py` termina con código cero
+- El escenario de acierto limpio informa `passed: true`; los otros dos informan `passed: false`
+- Cada escenario escribe un `verification_report.json` separado en `outputs/verification/`
 
-## Out of scope
-- LLM-as-judge logic. The gate stays deterministic; qualitative judgment belongs to the reviewer in lesson 39.
-- Signed override audit logs. The exercise prompts extend the gate that way.
+## Fuera de alcance
+- Lógica de LLM como juez. La compuerta sigue siendo determinista; el juicio cualitativo le corresponde al revisor de la lección 39.
+- Registros de anulación firmados. Los ejercicios de la lección amplían la compuerta en esa dirección.
 
-## References
-- `docs/en.md` - full lesson
-- `code/main.py` - reference implementation
-- `outputs/skill-verification-gate.md` - extracted skill
+## Referencias
+- `docs/en.md` - lección completa
+- `code/main.py` - implementación de referencia
+- `outputs/skill-verification-gate.md` - skill extraída

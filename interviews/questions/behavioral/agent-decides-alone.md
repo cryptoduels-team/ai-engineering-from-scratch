@@ -16,7 +16,7 @@ related: [behavioral/locked-bounded-delegated, behavioral/split-that-only-looks-
 updated: 2026-11-03
 ---
 
-Tu organización quiere dejar que coding agents fusionen cambios sin un humano en el loop para una clase de tareas. Te piden que escribas la política que dice qué decisiones puede tomar un agent por su cuenta. ¿Cómo trazas esa línea y cómo se mueve con el tiempo?
+Tu organización quiere dejar que coding agents fusionen cambios sin un humano en el bucle para una clase de tareas. Te piden que escribas la política que dice qué decisiones puede tomar un agent por su cuenta. ¿Cómo trazas esa línea y cómo se mueve con el tiempo?
 
 ## Respuesta corta
 
@@ -28,7 +28,7 @@ La línea sigue la consecuencia y la reversibilidad, no la dificultad de la tare
 
 El sistema concede libertad donde la evidencia y el rollback son fuertes, y exige un checkpoint donde la consecuencia es alta. Eso es una propiedad de cada decisión, así que la política se escribe por clase de decisión, no por tarea ni por modelo.
 
-### Lo que es del humano y lo que es del agent
+### Responsabilidades de la persona y del agente
 
 | El humano conserva | El agent puede ser dueño |
 |---|---|
@@ -51,9 +51,9 @@ La prueba debe coincidir con la afirmación. Un unit test no prueba una ruta de 
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** Un agent propone una dependencia fuera de la allowlist con un buen argumento. ¿Qué pasa? Expected: la decisión bounded escala a un humano; el argumento es insumo de la decisión, no un permiso.
-- **Nivel 4:** ¿Cómo ensanchas la autonomía de una clase de decisiones de forma segura? Expected: muestra la capa de prueba, el rollback y una ventana sin incidentes de esa clase, luego cambia el modo y registra la evidencia y el revisor.
-- **Nivel 4:** ¿Qué evidencia te haría estrechar de nuevo la autonomía? Expected: un incidente que un control de nivel inferior no haya atrapado, lo que muestra que la capa de prueba era más débil de lo que la política asumía.
+- **Nivel 3:** Un agent propone una dependencia fuera de la allowlist con un buen argumento. ¿Qué pasa? Esperado: la decisión bounded escala a un humano; el argumento es insumo de la decisión, no un permiso.
+- **Nivel 4:** ¿Cómo ensanchas la autonomía de una clase de decisiones de forma segura? Esperado: muestra la capa de prueba, el rollback y una ventana sin incidentes de esa clase, luego cambia el modo y registra la evidencia y el revisor.
+- **Nivel 4:** ¿Qué evidencia te haría estrechar de nuevo la autonomía? Esperado: un incidente que un control de nivel inferior no haya atrapado, lo que muestra que la capa de prueba era más débil de lo que la política asumía.
 
 ## Respuestas equivocadas
 

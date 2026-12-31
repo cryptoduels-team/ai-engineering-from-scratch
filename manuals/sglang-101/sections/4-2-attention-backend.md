@@ -2,7 +2,7 @@
 
 > SGLang tiene muchos kernels de atención porque ninguno gana en toda GPU y todo modelo, y su elección por defecto registra regresiones que alguien ya pagó.
 
-En enero de 2026 un usuario actualizó FlashInfer y sirvió Qwen3-235B en GPUs H20. La latencia inter-token mediana fue de 39.44 ms a 283.52 ms, siete veces más lenta, y nada más del setup había cambiado. El kernel FA3 dio 56.73 ms en el mismo run. Ese reporte es el issue #17411, y el código que elige tu backend de atención en v0.5.22 todavía lo cita.
+En enero de 2026 un usuario actualizó FlashInfer y sirvió Qwen3-235B en GPUs H20. La latencia inter-token mediana fue de 39.44 ms a 283.52 ms, siete veces más lenta, y nada más del setup había cambiado. El kernel FA3 dio 56.73 ms en la misma ejecución. Ese reporte es el issue #17411, y el código que elige tu backend de atención en v0.5.22 todavía lo cita.
 
 Al terminar esta sección puedes nombrar el backend que SGLang elige para tu GPU y tu modelo, y explicar por qué. También puedes dividir prefill y decode entre dos backends y decidir cuándo anular el valor por defecto.
 
@@ -36,13 +36,13 @@ La solución obvia es leer un benchmark, encontrar el kernel más rápido, y pas
 
 ## Cómo elige SGLang un valor por defecto
 
-Cuando no pasas `--attention-backend`, el arranque llama una función que lee tu GPU, el tipo de atención del modelo, y tu configuración de speculative decoding.
+Sin `--attention-backend`, el arranque llama una función que lee tu GPU, el tipo de atención del modelo y tu config de speculative decoding.
 
 ```figure
 id: fig-4-3
 kind: decision
 title: el backend de atención por defecto en v0.5.22
-claim: SGLang elige el backend de atención a partir de la generación de GPU y el tipo de atención del modelo, y cada rama registra un límite medido.
+claim: SGLang elige el backend de atención por la generación de GPU y tipo de atención del modelo, y cada rama registra un límite medido.
 caption: Lee de arriba abajo. Los modelos MHA siguen el camino izquierdo y los modelos MLA el derecho. Hopper significa CUDA 12.3 o posterior. De get_default_attn_backend en v0.5.22.
 ```
 
@@ -67,13 +67,13 @@ La página de backend de atención en la documentación de v0.5.22 todavía list
 
 ## Qué medir
 
-Lee el backend resuelto en el log de arranque antes de medir nada con benchmark. Luego cambia un flag, corre de nuevo el mismo benchmark a tu concurrencia real, y compara la latencia inter-token en p50 y p99. La atención es una parte de un paso de decode, así que un kernel más rápido puede mover los números end-to-end menos de lo que sugiere su propio benchmark.
+Lee el backend resuelto en el log de arranque antes de medir nada con benchmark. Luego cambia un flag, corre de nuevo el mismo benchmark a tu concurrencia real, y compara la latencia inter-token en p50 y p99. La atención es parte de un paso de decode. Un kernel más rápido puede mover los números end-to-end menos de lo que sugiere su benchmark.
 
 En nuestra captura en el Mac, SGLang corrió a través del runtime MLX. Los argumentos del servidor resuelven a `torch_native`, pero MLX corre su propio camino de atención, así que ninguno de estos backends corrió ahí.
 
 ## Lo que medimos en una L4
 
-Corrimos el barrido de carga de [la sección 5.1](#s-sglang-benchmark-serving) en una L4 con `Qwen/Qwen3-8B`, tres seeds por punto. El servidor por defecto resolvió su backend a `flashinfer` y corrió el 2026-10-16. El segundo servidor fijó `--attention-backend triton` y corrió el 2026-10-18. Ambos tenían el mismo pool de 24,094 tokens y reprodujeron decode graphs hasta 48 peticiones corriendo. Cada run tuvo una frecuencia de reloj SM mediana de 1,000 MHz o más.
+Corrimos el barrido de carga de [la sección 5.1](#s-sglang-benchmark-serving) en una L4 con `Qwen/Qwen3-8B`, tres seeds por punto. El servidor por defecto resolvió su backend a `flashinfer` y corrió el 2026-10-16. El segundo servidor fijó `--attention-backend triton` y corrió el 2026-10-18. Ambos tenían el mismo pool de 24,094 tokens y reprodujeron decode graphs hasta 48 peticiones corriendo. Cada ejecución tuvo una frecuencia de reloj SM mediana de 1,000 MHz o más.
 
 ```listing
 title: el servidor Triton bajo carga
@@ -85,18 +85,18 @@ note: El pool al arrancar, y una línea de decode con 33 peticiones corriendo.
 [2026-10-18 16:11:42] Decode batch, #running-req: 33, #token: 20422, token usage: 0.85, cuda graph: True, gen throughput (token/s): 311.50, #queue-req: 0
 ```
 
-| Concurrencia | Output tok/s, flashinfer / triton | Median TPOT, flashinfer / triton | Median TTFT, flashinfer / triton |
+| Concurrencia | Salida tok/s, flashinfer / triton | TPOT mediano, flashinfer / triton | TTFT mediano, flashinfer / triton |
 |---|---|---|---|
 | 1 | 13.42 / 13.94 | 60.16 / 59.98 ms | 189 / 183 ms |
 | 8 | 112.62 / 112.90 | 66.01 / 65.83 ms | 170 / 187 ms |
 | 32 | 270.11 / 270.91 | 96.18 / 96.99 ms | 2,970 / 2,833 ms |
 | 64 | 250.85 / 257.29 | 107.42 / 107.76 ms | 18,349 / 18,260 ms |
 
-**Medimos** un empate en rendimiento y tiempo por token. El rendimiento estuvo dentro de 4 por ciento y el tiempo por token mediano dentro de 1 ms en cada concurrencia. La mediana del TTFT difirió hasta en 9 por ciento, en ambas direcciones, fuera de la dispersión de seeds con 2, 16, y 32 usuarios. Los dos servidores corrieron dos días separados. Nuestra lectura: en un modelo denso de 8B con contextos bajo 1,000 tokens, el kernel de atención es una parte pequeña de cada paso. Las lecturas de pesos fijan el ritmo.
+**Medimos** un empate en rendimiento y tiempo por token. El rendimiento estuvo dentro de 4 por ciento y el tiempo por token mediano dentro de 1 ms en cada concurrencia. La mediana del TTFT difirió hasta 9 por ciento, en ambas direcciones, fuera de la dispersión de seeds con 2, 16, y 32 usuarios. Los dos servidores corrieron dos días separados. Nuestra lectura: en un modelo denso de 8B con contextos bajo 1,000 tokens, el kernel de atención es una parte menor del paso. Las lecturas de pesos fijan el ritmo.
 
 ## Nuestra posición
 
-Deja `--attention-backend` sin fijar a menos que tengas un benchmark con tu propio tráfico. El valor por defecto codifica regresiones que otros usuarios encontraron, como #17411, y anulaciones de modelo, como DeepSeek V3 en SM100. El mismo issue también es la excepción: un usuario que mide puede ganarle a un valor por defecto que una actualización de biblioteca rompió. Mide, luego anula, y escribe la razón junto al flag.
+Deja `--attention-backend` sin fijar a menos que tengas un benchmark con tu propio tráfico. El valor por defecto codifica regresiones que otros usuarios encontraron, como #17411, y anulaciones de modelo, como DeepSeek V3 en SM100. El mismo issue es la excepción: un usuario que mide gana contra un valor por defecto que una actualización de biblioteca rompió. Mide, luego anula, y escribe la razón junto al flag.
 
 Prefiere el backend que soporta cada feature que necesitas sobre el que gana un microbenchmark. Speculative decoding con topk arriba de 1 necesita `flashinfer`, `fa3`, o `triton` cuando el tamaño de página está arriba de 1.
 
@@ -104,13 +104,13 @@ Prefiere el backend que soporta cada feature que necesitas sobre el que gana un 
 
 **Una actualización de biblioteca volvió a Hopper siete veces más lento.** Issue #17411 (2026-01-20): FlashInfer 0.6.1 degradó el kernel de atención de Hopper. La latencia inter-token mediana en H20 fue de 39.44 ms a 283.52 ms. SGLang hizo de `fa3` el valor por defecto de MHA en Hopper dos días después.
 
-**El otro motor perdió sus graphs.** Un reporte de campo de Varad More {{field Varad More 2026-04}} midió Gemma 3 4B en una A10G a 149 tok/s en SGLang y 84 tok/s en vLLM. La causa estaba fuera de la velocidad de atención. vLLM corrió ese modelo con `--enforce-eager`, sin CUDA graphs, por su atención de ventana deslizante entrelazada. Una comparación de backends solo es justa cuando ambos servidores reproduces graphs.
+**El otro motor perdió sus graphs.** Un reporte de campo de Varad More {{field Varad More 2026-04}} midió Gemma 3 4B en una A10G a 149 tok/s en SGLang y 84 tok/s en vLLM. La causa estaba fuera de la velocidad de atención. vLLM corrió ese modelo con `--enforce-eager`, sin CUDA graphs, por su ventana deslizante entrelazada. Una comparación de backends solo es justa cuando ambos servidores reproduces graphs.
 
 ```takeaways
 - Lee el backend de atención resuelto en el log de arranque antes de cada benchmark.
 - Deja --attention-backend sin fijar hasta que un benchmark con tu tráfico muestre una elección mejor.
 - Revisa los límites de features, como speculative topk y tamaño de página, antes de elegir un backend.
-- Fija las versiones de tu biblioteca de kernels y corre de nuevo las pruebas de latencia después de cada actualización.
+- Fija las versiones de tu biblioteca de kernels y corre de nuevo las pruebas de latencia tras cada actualización.
 ```
 
 Sources: python/sglang/srt/arg_groups/model_override_base.py (get_default_attn_backend), arg_groups/choices.py (ATTENTION_BACKEND_CHOICES), layers/attention/base_attn_backend.py, layers/attention/attention_registry.py, model_executor/model_runner_components/attention_backend_setup.py, arg_groups/fields/spec.py, and docs/docs/advanced_features/attention_backend.mdx at v0.5.22; PR #32114; issue #17411; field report by Varad More (2026-04-22); capture/gpu/out-l4/server-load-triton.log, capture/gpu/summary/l4.json (load.default, load.triton).

@@ -4,7 +4,7 @@
   "questions": [
     {
       "stage": "pre",
-      "question": "Una llamada a una tool destructiva necesita que una persona la apruebe antes de que el servidor la ejecute. ¿Cómo pide esa aprobación el servidor en MCP 2026-07-28?",
+      "question": "Una llamada a una herramienta destructiva necesita que una persona la apruebe antes de que el servidor la ejecute. ¿Cómo pide esa aprobación el servidor en MCP 2026-07-28?",
       "options": [
         "Envía una petición nueva iniciada por el servidor directamente al cliente por la conexión aún abierta, sin demora",
         "Devuelve un resultado input_required que lleva una petición elicitation/create, y el cliente reintenta con una respuesta",
@@ -24,31 +24,31 @@
         "Todos los scopes que el authorization server haya emitido alguna vez a cualquier cliente, solo para ahorrarse una ida y vuelta"
       ],
       "correct": 2,
-      "explanation": "La estrategia de selección de scope es usar el scope del challenge WWW-Authenticate cuando está presente y volver a scopes_supported como conjunto inicial mínimo cuando el challenge lo omite."
+      "explanation": "La estrategia de selección de alcance es usar el scope del challenge WWW-Authenticate cuando está presente y volver a scopes_supported como conjunto inicial mínimo cuando el challenge lo omite."
     },
     {
       "stage": "check",
-      "question": "Un cliente ya tiene un token acotado a files:read. Una llamada a una tool recibe HTTP 403 con error insufficient_scope y scope files:write. ¿Qué debe pedir el cliente a continuación?",
+      "question": "Un cliente ya tiene un token acotado a files:read. Una llamada a una herramienta recibe HTTP 403 con error insufficient_scope y scope files:write. ¿Qué debe pedir el cliente a continuación?",
       "options": [
         "Solo files:write, descartando files:read, porque el servidor solo pidió esta vez el scope nuevo",
         "Todos los scopes que el servidor haya definido alguna vez, para que ninguna llamada futura vuelva a disparar un 403",
-        "El scope que la llamada a la tool anterior en esta misma sesión estuviera usando ya en su lugar",
+        "El scope que la llamada a la herramienta anterior en esta misma sesión estuviera usando ya en su lugar",
         "La unión de files:read y files:write, para no perder la concesión anterior durante la re-autorización"
       ],
       "correct": 3,
-      "explanation": "La autorización de paso superior calcula la unión de los scopes concedidos antes y los scopes del challenge actual, así que un challenge de scope por operación nunca descarta en silencio permisos que el cliente ya tenía."
+      "explanation": "La autorización de paso superior calcula la unión de los scopes concedidos antes y los scopes del challenge actual, así que un challenge de alcance por operación nunca descarta en silencio permisos que el cliente ya tenía."
     },
     {
       "stage": "check",
-      "question": "Una persona aprueba la tool delete_file en un servidor. ¿Qué cubre esa única aprobación?",
+      "question": "Una persona aprueba la herramienta delete_file en un servidor. ¿Qué cubre esa única aprobación?",
       "options": [
         "Solo delete_file en sí; otra tool diferente en ese mismo servidor sigue necesitando su aprobación propia",
-        "Lo que la anotación destructiveHint de la tool afirma ahora mismo que es seguro, aunque ese valor cambie",
-        "Todas las tools de ese servidor, porque la persona ya confía en el servidor en su conjunto",
+        "Lo que la anotación destructiveHint de la herramienta afirma ahora mismo que es seguro, aunque ese valor cambie",
+        "Todas las herramientas de ese servidor, porque la persona ya confía en el servidor en su conjunto",
         "Todas las llamadas futuras a delete_file más cualquier otra tool cuyo nombre también empiece por delete"
       ],
       "correct": 0,
-      "explanation": "El consentimiento está acotado a la tool exacta por nombre para la que se concedió, nunca a un servidor, un patrón de nombre o una categoría, así que una segunda tool sensible siempre necesita su propia aprobación explícita."
+      "explanation": "El consentimiento está acotado a la herramienta exacta por nombre para la que se concedió, nunca a un servidor, un patrón de nombre o una categoría, así que una segunda herramienta sensible siempre necesita su propia aprobación explícita."
     },
     {
       "stage": "post",
@@ -64,15 +64,15 @@
     },
     {
       "stage": "post",
-      "question": "El token de un llamador solo lleva payments:read. El servidor también expone una tool send_payment acotada a payments:write. ¿Qué debe devolver tools/list a este llamador?",
+      "question": "El token de un llamador solo lleva payments:read. El servidor también expone una herramienta send_payment acotada a payments:write. ¿Qué debe devolver tools/list a este llamador?",
       "options": [
         "Un resultado de error, porque un cliente nunca debería llamar a tools/list sin tener todos los scopes que define el servidor",
-        "La lista completa de tools, pero con send_payment marcada isError para que el modelo aprenda a no llamarla",
-        "Una lista de tools que omite send_payment, porque el resultado puede variar según la autorización de la petición",
-        "La lista completa de tools incluida send_payment, porque tools/list nunca debe variar entre llamadores distintos"
+        "La lista completa de herramientas, pero con send_payment marcada isError para que el modelo aprenda a no llamarla",
+        "Una lista de herramientas que omite send_payment, porque el resultado puede variar según la autorización de la petición",
+        "La lista completa de herramientas incluida send_payment, porque tools/list nunca debe variar entre llamadores distintos"
       ],
       "correct": 2,
-      "explanation": "El privilegio mínimo también aplica a los resultados de lista: tools/list no debe cambiar como efecto secundario de peticiones no relacionadas, pero sí puede variar según la autorización presentada, así que un llamador solo ve las tools que sus scopes actuales permiten de verdad."
+      "explanation": "El privilegio mínimo también aplica a los resultados de lista: tools/list no debe cambiar como efecto secundario de peticiones no relacionadas, pero sí puede variar según la autorización presentada, así que un llamador solo ve las herramientas que sus scopes actuales permiten de verdad."
     }
   ]
 }

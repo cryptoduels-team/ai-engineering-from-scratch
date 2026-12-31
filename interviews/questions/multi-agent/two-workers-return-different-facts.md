@@ -20,11 +20,11 @@ En un sistema de investigación de lead-and-workers, dos workers respondieron su
 
 ## Respuesta corta
 
-El lead resolvió un conflicto de síntesis escogiendo un lado en silencio, lo cual la lección llama el peor fallo de este patrón, porque el usuario nunca aprende que ocurrió un desacuerdo. Dos causas aguas abajo lo hicieron probable: la descomposición le dio a dos workers el mismo terreno, y ningún worker tenía un scope que lo impidiera derivar al territorio del otro. El arreglo es un lead que detecta contradicción entre los outputs de los workers y o bien re-pregunta con una pregunta más estrecha o escribe el desacuerdo en la respuesta, más procedencia en cada claim sintetizado.
+El lead resolvió un conflicto de síntesis escogiendo un lado en silencio, lo cual la lección llama el peor fallo de este patrón, porque el usuario nunca aprende que ocurrió un desacuerdo. Dos causas aguas abajo lo hicieron probable: la descomposición le dio a dos workers el mismo terreno, y ningún worker tenía un scope que lo impidiera derivar al territorio del otro. El arreglo es un lead que detecta contradicción entre las salidas de los workers y o bien re-pregunta con una pregunta más estrecha o escribe el desacuerdo en la respuesta, más procedencia en cada claim sintetizado.
 
 ## Respuesta completa
 
-### Tres failure modes del patrón
+### Tres modos de fallo del patrón
 
 | Fallo | Qué pasó aquí |
 |---|---|
@@ -46,7 +46,7 @@ La lección pregunta cómo detectar contradicción sin una llamada a modelo. Can
 
 ### Previene el solape
 
-Descompón lo amplio primero y estrecha después, y dale a cada worker un scope explícito en su prompt: la sub-pregunta, qué está fuera de scope, y las fuentes a preferir. Agrega un timeout de worker de unas dos veces el runtime mediano y un tope de tokens por worker, de modo que un worker que deambula se corta y el lead lo re-genera con una pregunta más estrecha o procede sin él.
+Descompón lo amplio primero y estrecha después, y dale a cada worker un scope explícito en su prompt: la sub-pregunta, qué está fuera de scope, y las fuentes a preferir. Agrega un tiempo de espera de worker de unas dos veces el runtime mediano y un tope de tokens por worker, de modo que un worker que deambula se corta y el lead lo re-genera con una pregunta más estrecha o procede sin él.
 
 ### Procedencia en la síntesis
 
@@ -55,8 +55,8 @@ Cada claim de la respuesta final lleva al worker y la fuente de la que vino. Eso
 ## Seguimientos
 
 - **Nivel 3:** ¿Por qué una elección silenciosa es peor que una elección equivocada con nota? Esperado: un desacuerdo anotado le permite al lector revisar las fuentes, mientras que una elección silenciosa presenta un hecho no resuelto como zanjado.
-- **Nivel 3:** El re-pregunta agrega una ronda y el objetivo de latencia está apretado. ¿Qué haces? Esperado: expón el desacuerdo en la respuesta en vez de re-preguntar, y registra la llave para una corrida posterior.
-- **Nivel 4:** ¿Cómo pruebas el detector de conflictos? Esperado: aliméntalo con outputs de workers con una contradicción plantada en una llave y valores coincidentes en otras, y afirma que exactamente esa llave queda marcada.
+- **Nivel 3:** El re-pregunta agrega una ronda y el objetivo de latencia está apretado. ¿Qué haces? Esperado: expón el desacuerdo en la respuesta en vez de re-preguntar, y registra la llave para una ejecución posterior.
+- **Nivel 4:** ¿Cómo pruebas el detector de conflictos? Esperado: aliméntalo con salidas de workers con una contradicción plantada en una llave y valores coincidentes en otras, y afirma que exactamente esa llave queda marcada.
 - **Nivel 4:** Los dos workers coinciden y están ambos equivocados. ¿Qué atrapa eso? Esperado: nada en el lead, porque el acuerdo no es correctitud, así que un verifier independiente con su propio acceso a fuentes tiene que revisar el claim.
 
 ## Respuestas incorrectas

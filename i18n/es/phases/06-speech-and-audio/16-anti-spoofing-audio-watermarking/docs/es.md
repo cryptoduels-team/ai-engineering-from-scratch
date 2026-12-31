@@ -19,7 +19,7 @@ La detección cubre a los adversarios que no cooperan. Las marcas de agua cubren
 
 ## El concepto
 
-![Anti-spoofing vs watermarking vs provenance — three defense layers](../assets/spoofing-watermark.svg)
+![Tres capas de defensa: detección de suplantaciones, marcas de agua y procedencia](../assets/spoofing-watermark.svg)
 
 ### ASVspoof 5 — el benchmark 2024-2025
 
@@ -36,7 +36,7 @@ Estado del arte en ASVspoof 5: ~7.23% de EER. En el anterior ASVspoof 2019 LA: 0
 
 **AASIST** (2021, actualizado hasta 2026). Atención de grafos sobre características espectrales. Actual SOTA en la tarea de contramedidas de ASVspoof 5.
 
-**RawNet2.** Front-end convolucional sobre la forma de onda cruda + backbone TDNN. Un baseline más simple; sigue siendo competitivo con fine-tuning.
+**RawNet2.** Front-end convolucional sobre la forma de onda cruda + backbone TDNN. Un baseline más simple; sigue siendo competitivo con ajuste fino.
 
 **NeXt-TDNN + características SSL.** Variante de 2025: estilo ECAPA + características de WavLM + focal loss. Alcanza el 0.42% de EER en ASVspoof 2019 LA.
 
@@ -114,7 +114,7 @@ watermark = generator.get_watermark(audio, sample_rate=16000, message=payload)
 watermarked = audio + watermark
 
 result, decoded_payload = detector.detect_watermark(watermarked, sample_rate=16000)
-# result: float in [0, 1] — probability of watermark presence
+# resultado: float en [0, 1], probabilidad de que haya una marca de agua
 # decoded_payload: 16 bits; match against embedded payload
 ```
 
@@ -172,7 +172,7 @@ Guarda como `outputs/skill-spoof-defender.md`. Elige el modelo de detección, la
 
 1. **Fácil.** Ejecuta `code/main.py`. Detector de juguete + incrustación/detección de marca de agua de juguete sobre audio sintético.
 2. **Medio.** Instala `audioseal`, incrusta una carga útil de 16 bits en una salida de TTS y vuelve a decodificar. Corrompe el audio con ruido y mide la Bit Recovery Accuracy.
-3. **Difícil.** Haz fine-tuning de un RawNet2 o de un AASIST en ASVspoof 2019 LA. Mide el EER. Prueba sobre un conjunto held-out de clips generados con F5-TTS — observa cómo se degrada la detección OOD.
+3. **Difícil.** Haz un ajuste fino de un RawNet2 o de un AASIST en ASVspoof 2019 LA. Mide el EER. Prueba sobre un conjunto held-out de clips generados con F5-TTS — observa cómo se degrada la detección OOD.
 
 ## Términos clave
 

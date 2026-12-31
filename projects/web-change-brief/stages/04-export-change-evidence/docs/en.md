@@ -1,67 +1,67 @@
-# Export a brief a person can inspect
+# Exporta un informe que una persona pueda inspeccionar
 
-> Show exact added and removed statements beside the source and hashes.
+> Muestra las declaraciones exactas agregadas y eliminadas junto a la fuente y los hashes.
 
-**Type:** Build  
-**Language:** Go  
-**Stage:** 4 of 4  
-**Time:** About 2 hours
+**Tipo:** Construcción  
+**Lenguaje:** Go  
+**Etapa:** 4 de 4  
+**Tiempo:** Unas 2 horas
 
-## What you are building
+## Qué construyes
 
-The report should answer what changed without requiring someone to read raw HTML. List the exact added and removed normalized statements, their occurrence counts and the number of unchanged blocks. Include the source URL and both hashes so another tool can relate the brief to saved snapshots.
+El informe debe responder qué cambió sin exigir que alguien lea HTML crudo. Enumera las declaraciones normalizadas exactas agregadas y eliminadas, sus conteos de aparición y el número de bloques sin cambios. Incluye la URL de origen y ambos hashes para que otra herramienta pueda relacionar el informe con las instantáneas guardadas.
 
 ```figure
 pj-web-change-brief-4
 ```
 
-## Work through an example
+## Recorre un ejemplo
 
-The makerspace fixture changes the repair start from 14:00 to 15:00, reduces volunteer availability from three places to one, and adds a step-free entrance note. Changing the navigation count and footer timestamp does not appear. The report preserves the before and after statements instead of inventing a summary of their intent.
+El fixture de makerspace cambia el inicio de reparación de 14:00 a 15:00, reduce la disponibilidad de voluntarios de tres plazas a una y agrega una nota de entrada sin escalones. Cambiar el conteo de navegación y la marca de tiempo del pie no aparece. El informe conserva las declaraciones de antes y después en lugar de inventar un resumen de su intención.
 
-Before coding, write down the returned fields for that example and one input that should fail. Keep the expected result beside your implementation so you can distinguish a contract change from a bug.
+Antes de programar, anota los campos devueltos para ese ejemplo y una entrada que deba fallar. Conserva el resultado esperado junto a tu implementación para distinguir un cambio de contrato de un error.
 
-## Implement the contract
+## Implementa el contrato
 
 - `ExportBrief(brief Brief, directory string) error`
 - `CLI flags: --before, --after, --url, --out, --fetch, --baseline, --accept, --ignore`
 
-Write changes.json and index.html. Use html/template so untrusted page text is escaped and URL contexts are handled safely. Empty change lists display an explicit no-change message. The CLI also writes the new snapshot to the output directory; live mode overwrites an existing baseline only when --accept is supplied. Errors return a nonzero exit code.
+Escribe `changes.json` e `index.html`. Usa `html/template` para que el texto no confiable de la página se escape y los contextos de URL se manejen con seguridad. Las listas de cambios vacías muestran un mensaje explícito de sin cambios. La CLI también escribe la instantánea nueva en el directorio de salida; el modo en vivo sobrescribe una línea base existente solo cuando se suministra `--accept`. Los errores devuelven un código de salida distinto de cero.
 
-Keep earlier stages working. Implement these functions in your learner workspace, leaving the reference solution closed while you work through the example.
+Mantén pasando las etapas anteriores. Implementa estas funciones en tu espacio de trabajo de aprendizaje, dejando cerrada la solución de referencia mientras recorres el ejemplo.
 
-## Hints and failure cases
+## Pistas y casos de fallo
 
-Build a Brief with a script-looking text block and verify the HTML contains escaped text. Decode the JSON report and inspect occurrence counts. Run the actual CLI on different saved files, then open its output rather than judging the page from the template source alone.
+Construye un `Brief` con un bloque de texto que parezca un script y verifica que el HTML contiene el texto escapado. Decodifica el informe JSON e inspecciona los conteos de aparición. Ejecuta la CLI real sobre archivos guardados distintos y después abre su salida en lugar de juzgar la página solo por la fuente de la plantilla.
 
-## Run your stage
+## Ejecuta tu etapa
 
-Initialize once from the repository root, then run the cumulative tests:
+Inicializa una sola vez desde la raíz del repositorio y después ejecuta las pruebas acumulativas:
 
 ```bash
 python3 scripts/project_test.py web-change-brief --init my-web-change-brief
 python3 scripts/project_test.py web-change-brief --stage 4 --path my-web-change-brief
 ```
 
-The starter deliberately raises an implementation error. Later initialization preserves your source rather than replacing it. A passing result requires every selected test to run; a skipped test is not completion evidence.
+El espacio de trabajo inicial lanza a propósito un error de implementación. La inicialización posterior conserva tu fuente en lugar de reemplazarla. Un resultado aprobado exige que se ejecuten todas las pruebas seleccionadas; una prueba omitida no es evidencia de finalización.
 
-## Check your reasoning
+## Comprueba tu razonamiento
 
-What can the person confirm directly from this report, and what would require the original HTML or rendered page? Why should a generated narrative never replace exact change evidence?
+¿Qué puede confirmar directamente la persona a partir de este informe y qué requeriría el HTML original o la página renderizada? ¿Por qué una narrativa generada nunca debe reemplazar la evidencia exacta del cambio?
 
-## Connect it to the finished artifact
+## Conéctalo al artefacto terminado
 
-A standalone change report, changes.json and a reusable baseline.json snapshot. The extractor is a deliberately limited readable-block scanner, not an HTML5 DOM or browser. It does not execute JavaScript, evaluate CSS visibility or fetch linked resources. Block order is ignored; repeated text counts are retained. Filtering phrases can hide useful changes, so use the same explicit filter policy for both snapshots.
+Alcance: un informe de cambios independiente, changes.json y una instantánea baseline.json reutilizable. El extractor es un escáner de bloques legibles deliberadamente limitado, no un DOM HTML5 ni un navegador. No ejecuta JavaScript, no evalúa visibilidad CSS ni obtiene recursos enlazados. El orden de los bloques se ignora; se conservan los conteos de texto repetido. Filtrar frases puede ocultar cambios útiles, así que usa la misma política explícita de filtro para ambas instantáneas.
 
-After completing the project, try your own inputs:
+Después de completar el proyecto, prueba tus propias entradas:
 
 ```bash
 cd my-web-change-brief
 go run . --before fixtures/before.html --after fixtures/after.html --url https://example.invalid/makerspace --out ./web-change-output
 ```
 
-Add a review note field or Markdown export for a team handoff. Keep automatic outbound notifications as a separately configured integration with its own tests.
+Agrega un campo de nota de revisión o una exportación a Markdown para el traspaso a un equipo. Mantén las notificaciones salientes automáticas como una integración configurada por separado con sus propias pruebas.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://pkg.go.dev/net/http). The implementation, examples and fixtures are original. The reference explains the underlying API; the project-specific policies are stated above.
+[Documentación oficial de la API](https://pkg.go.dev/net/http). La implementación, los ejemplos y los fixtures son originales. La referencia explica la API subyacente; las políticas propias del proyecto se indican arriba.

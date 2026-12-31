@@ -32,11 +32,11 @@ Esta lección construye una miniatura de cada una.
 Un motor de ejecución duradera persiste el estado completo del programa tras cada "paso" (super-step, en el lenguaje de LangGraph). En caso de fallo:
 
 ```
-worker crashes mid-step
-  -> lease timeout
-  -> another worker picks up the thread_id
-  -> resumes from last checkpoint
-  -> no duplicate side effects
+el worker falla a mitad del paso
+  -> se agota el tiempo de arrendamiento
+  -> otro worker retoma el thread_id
+  -> reanuda desde el último checkpoint
+  -> sin efectos secundarios duplicados
 ```
 
 Requisitos para que esto funcione:
@@ -58,14 +58,14 @@ Este es el diseño de referencia para producción en abril de 2026.
 arXiv:2408.09955 describe un experimento de escalado: miles de agentes concurrentes en un mismo clúster. Arquitectura:
 
 ```
-agent i:
+agente i:
   state ∈ {Idle, Processing, Response}
-  in_queue   <- messages addressed to agent i
-  out_queue  -> replies + side effects
+  in_queue   <- mensajes dirigidos al agente i
+  out_queue  -> respuestas + efectos secundarios
 
-coordinators:
-  intra-group chat  (agents in the same group)
-  inter-group admin chat  (high-level routing)
+coordinadores:
+  chat intra-grupo  (agentes del mismo grupo)
+  chat inter-grupo  (enrutamiento de alto nivel)
 ```
 
 La coordinación en dos capas permite que la conversación intragrupo sea densa mientras la conversación intergrupo permanece dispersa — el patrón usado para mantener el coste lineal con miles de agentes.

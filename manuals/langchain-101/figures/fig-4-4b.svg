@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-labelledby="fig-4-4b-title fig-4-4b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-4b-title">Prompt tokens de cada run contra el número de tools</title>
-  <desc id="fig-4-4b-desc">Dos gráficos de puntos de los prompt tokens de cada run, en escala log, en 5, 20, 50 y 100 tools, sin el selector en azul y con LLMToolSelectorMiddleware en plum. En Claude Haiku 5.5 la run mediana envió 7381, 12959, 25767, 44645 tokens sin el selector y 10941, 14391, 20722, 33277 con él, en 5, 4.5, 4.5, 4.5 y 9, 9, 9, 10 model calls. Con prompt caching las diez runs en 100 tools costaron $0.016 sin el selector y $0.033 con él. En Qwen3 4B el selector cortó los tokens, y las runs fallaron en su lugar.</desc>
+  <title id="fig-4-4b-title">Tokens de prompt de cada ejecución contra el número de herramientas</title>
+  <desc id="fig-4-4b-desc">Dos gráficos de puntos de los tokens de prompt de cada ejecución, en escala log, en 5, 20, 50 y 100 herramientas, sin el selector en azul y con LLMToolSelectorMiddleware en plum. En Claude Haiku 5.5 la ejecución mediana envió 7381, 12959, 25767, 44645 tokens sin el selector y 10941, 14391, 20722, 33277 con él, en 5, 4.5, 4.5, 4.5 y 9, 9, 9, 10 llamadas al modelo. Con caché de prompt las diez ejecuciones en 100 herramientas costaron $0.016 sin el selector y $0.033 con él. En Qwen3 4B el selector cortó los tokens, y las ejecuciones fallaron en su lugar.</desc>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">A. CLAUDE HAIKU 5.5</text>
   <line x1="70" y1="261.03" x2="300" y2="261.03" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -22,7 +22,7 @@
   <line x1="271.25" y1="282" x2="271.25" y2="286" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="271.25" y="299" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">100</text>
   <text x="185" y="316" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tools ligadas al agent</text>
-  <text x="70" y="40" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">prompt tokens por run</text>
+  <text x="70" y="40" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tokens de prompt por ejecución</text>
   <circle cx="87.75" cy="130.66" r="1.7" fill="var(--m-blue-ink, #2f5d9a)"/>
   <circle cx="89.75" cy="131.08" r="1.7" fill="var(--m-blue-ink, #2f5d9a)"/>
   <circle cx="91.75" cy="148.82" r="1.7" fill="var(--m-blue-ink, #2f5d9a)"/>
@@ -127,7 +127,7 @@
   <line x1="581.25" y1="282" x2="581.25" y2="286" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="581.25" y="299" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">100</text>
   <text x="495" y="316" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tools ligadas al agent</text>
-  <text x="380" y="40" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">prompt tokens por run</text>
+  <text x="380" y="40" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tokens de prompt por ejecución</text>
   <circle cx="397.75" cy="152.89" r="1.7" fill="var(--m-blue-ink, #2f5d9a)"/>
   <circle cx="399.75" cy="152.74" r="1.7" fill="var(--m-blue-ink, #2f5d9a)"/>
   <circle cx="401.75" cy="162.99" r="1.7" fill="var(--m-blue-ink, #2f5d9a)"/>
@@ -252,7 +252,7 @@
   <circle cx="588.25" cy="144.12" r="1.7" fill="var(--m-plum-ink, #8a3d72)"/>
   <path d="M417.4 166.3 L474.9 153.4 L532.4 128.9 L589.9 125.2" fill="none" stroke="var(--m-plum-ink, #8a3d72)" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round"/>
   </g>
-  <text x="20" y="342" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">A. COBRADO POR 10 RUNS, CON PROMPT CACHING</text>
+  <text x="20" y="342" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">A. COBRADO POR 10 EJECUCIONES, CON CACHÉ</text>
   <text x="178" y="362" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">5</text>
   <text x="242" y="362" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">20</text>
   <text x="306" y="362" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">50</text>
@@ -267,17 +267,17 @@
   <text x="242" y="398" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">$0.014</text>
   <text x="306" y="398" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">$0.025</text>
   <text x="370" y="398" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">$0.033</text>
-  <text x="20" y="418" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">sin selector, calls</text>
+  <text x="20" y="418" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">sin selector, llamadas</text>
   <text x="178" y="418" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">5</text>
   <text x="242" y="418" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">4.5</text>
   <text x="306" y="418" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">4.5</text>
   <text x="370" y="418" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">4.5</text>
-  <text x="20" y="436" font-size="11" fill="var(--m-plum-ink, #8a3d72)">selector, calls</text>
+  <text x="20" y="436" font-size="11" fill="var(--m-plum-ink, #8a3d72)">selector, llamadas</text>
   <text x="178" y="436" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">9</text>
   <text x="242" y="436" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">9</text>
   <text x="306" y="436" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">9</text>
   <text x="370" y="436" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">10</text>
-  <text x="380" y="342" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">B. SEGUNDOS MEDIANOS POR RUN</text>
+  <text x="370" y="342" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">B. SEGUNDOS MEDIANOS POR EJECUCIÓN</text>
   <text x="520" y="362" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">5</text>
   <text x="553" y="362" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">20</text>
   <text x="586" y="362" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">50</text>

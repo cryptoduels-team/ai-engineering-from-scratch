@@ -1,6 +1,6 @@
 {
   "lesson": "39-compiler-idioms-and-optimization",
-  "title": "Compiler Idioms: What Optimization Does to Your Code and How to Read It Back",
+  "title": "Idioms del compilador: qué le hace la optimización a tu código y cómo leerlo de vuelta",
   "questions": [
     {
       "stage": "pre",

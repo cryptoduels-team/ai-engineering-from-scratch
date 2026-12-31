@@ -4,7 +4,7 @@
 
 Entrenas un modelo con GRPO. En cada paso, un servidor de inference escribe miles de respuestas, una función de recompensa las puntúa, y el entrenador actualiza los pesos. Luego el servidor debe responder los siguientes prompts con los pesos nuevos, en las mismas GPUs que el entrenador acaba de usar. Un motor de serving construido para chat nunca tuvo que devolver su memoria ni cambiar sus pesos mientras corre. Nunca tuvo que iguar los números de otro programa hasta el último bit.
 
-Al terminar esta sección puedes describir un paso de RL con SGLang como motor de rollouts y nombrar los endpoints de SGLang que llama cada fase. También puedes elegir un método de transferencia de pesos y decir qué cubre "true on-policy" y qué no. El ejemplo es Miles v0.1.2 (commit `a22fd824`), el framework de RL que RadixArk mantiene junto a SGLang.
+Al terminar esta sección puedes describir un paso de RL con SGLang como motor de rollouts. También puedes nombrar los endpoints de SGLang que llama cada fase. También puedes elegir un método de transferencia de pesos y decir qué cubre "true on-policy" y qué no. El ejemplo es Miles v0.1.2 (commit `a22fd824`), el framework de RL que RadixArk mantiene junto a SGLang.
 
 ## El recibo de entrenar con números viejos
 
@@ -46,7 +46,7 @@ Lee esto como un alquiler. SGLang genera y puntúa el rollout. SGLang libera sus
 id: fig-7-2b
 kind: timeline
 title: memoria de GPU a través de un paso de RL colocados
-claim: SGLang y el entrenador nunca sostienen la GPU al mismo tiempo en este modo, y SGLang recupera su caché KV solo después de que llegan los pesos nuevos.
+claim: SGLang y el entrenador nunca usan la GPU a la vez en este modo, y SGLang recupera su caché KV solo tras llegar los pesos nuevos.
 caption: Lee de izquierda a derecha, una columna por fase de train.py. Una celda llena significa que la memoria está en la GPU. De train.py e inference_controller.py en Miles en v0.1.2.
 ```
 
@@ -54,11 +54,15 @@ caption: Lee de izquierda a derecha, una columna por fase de train.py. Una celda
 
 El alquiler funciona a través de endpoints HTTP de SGLang que existen en v0.5.22 estándar {{code}}. La guía de RL de SGLang enuncia la regla de diseño. SGLang actúa como una biblioteca que el entrenador llama, no como un framework que posee el bucle {{docs}}. Miles maneja cada motor como un proceso `sglang serve` ordinario sobre HTTP.
 
-**Liberación de memoria:** `POST /release_memory_occupation` libera memoria de GPU por tag, y `POST /resume_memory_occupation` la devuelve. El servidor necesita `--enable-memory-saver`, que está apagado por defecto. Los tags son `kv_cache`, `weights`, y `cuda_graph`. La documentación lista solo los dos primeros, y el código acepta los tres, así que gana el código. El ahorrador de memoria libera memoria física pero conserva las direcciones virtuales, así que los CUDA graphs capturados siguen válidos sin una nueva captura. La llamada afirma que el servidor está ocioso, así que pausa la generación primero.
+**Liberación de memoria:** `POST /release_memory_occupation` libera memoria de GPU por tag, y `POST /resume_memory_occupation` la devuelve. El servidor necesita `--enable-memory-saver`, que está apagado por defecto.
 
-**Pausa y reanudación:** `POST /pause_generation` toma un modo. El valor por defecto de SGLang es `abort`, que termina cada petición en marcha. Miles usa `retract` por defecto, que devuelve las peticiones en marcha a la cola de espera para que hagan prefill de nuevo después de la actualización. Un tercer modo, `in_place`, conserva su caché KV de los pesos viejos.
+Los tags son `kv_cache`, `weights` y `cuda_graph`. La documentación lista solo los dos primeros, y el código acepta los tres, así que gana el código. El ahorrador libera memoria física pero conserva las direcciones virtuales. Así, los CUDA graphs capturados siguen válidos sin recapturarlos. La llamada afirma que el servidor está ocioso, así que pausa la generación primero.
 
-**La sesión de actualización de pesos:** `begin_weight_update`, luego una o más llamadas `update_weights_from_*`, luego `end_weight_update`. La sesión existe porque las capas cuantizadas necesitan un reempaquetado único después de la carga. Hacerlo una vez por refit es más barato que una vez por bucket. Después de la sesión, `update_weight_version` sella la nueva versión. Una petición que vivió a través de un refit reporta rangos de `weight_versions` en su `meta_info`, así que puedes ver qué tokens vinieron de qué pesos. [La figura 7.2](#fig-7-2) muestra una actualización con la transferencia por defecto.
+**Pausa y reanudación:** `POST /pause_generation` toma un modo. El valor por defecto de SGLang es `abort`, que termina cada petición en marcha. Miles usa `retract` por defecto. Ese modo devuelve las peticiones en marcha a la cola para que hagan prefill de nuevo tras la actualización. Un tercer modo, `in_place`, conserva su caché KV de los pesos viejos.
+
+**La sesión de actualización de pesos:** `begin_weight_update`, luego una o más llamadas `update_weights_from_*`, luego `end_weight_update`. La sesión existe porque las capas cuantizadas necesitan un reempaquetado único después de la carga. Hacerlo una vez por refit es más barato que una vez por bucket.
+
+Después de la sesión, `update_weight_version` sella la nueva versión. Una petición que vivió un refit reporta rangos de `weight_versions` en su `meta_info`. Así puedes ver qué tokens vinieron de qué pesos. [La figura 7.2](#fig-7-2) muestra una actualización con la transferencia por defecto.
 
 ```figure
 id: fig-7-2
@@ -79,11 +83,11 @@ Miles elige la transferencia con `--update-weight-transfer-mode` {{code}}:
 | `p2p` | Mooncake RDMA escribe en las direcciones de GPU que publica cada rank del motor | MoE multi-nodo |
 | `disk-delta` | los bytes cambiados del checkpoint van a almacenamiento compartido, y cada motor parchea una copia local | sin ruta RDMA ni NCCL |
 
-Con `--colocate`, Miles ignora este flag y siempre envía handles de CUDA IPC a través de `/update_weights_from_tensor`. Un equipo que fija `p2p` en un run colocados mide lo incorrecto y nunca se entera.
+Con `--colocate`, Miles ignora este flag y siempre envía handles de CUDA IPC a través de `/update_weights_from_tensor`. Un equipo que fija `p2p` en una ejecución colocadas mide lo incorrecto y nunca se entera.
 
 **El equipo de Miles reporta** timings de P2P en clusters H100 con un bucket de 1 GB {{team 2026-10}}. Qwen3-235B-A22B en 8 nodos pasó de 10,754 ms con broadcast NCCL a 3,162 ms, 71% menos. Kimi-K2 en 32 nodos pasó de 53,279 ms a 7,227 ms, 86% menos. En un nodo P2P fue más lento: GLM-4.7-9B-Flash tomó 68.6% más y una prueba de GLM-5 de 4 capas tomó 72.2% más. La razón está en el diseño. Broadcast envía el modelo completo a cada rank del motor, y con expert parallelism cada rank necesita solo una fracción de él.
 
-**RadixArk reporta** que cerca del 2% de los parámetros BF16 cambian en un paso {{team 2026-08}}. Para GLM-4.7-Flash la carga de disk-delta cayó de 62.4 GB a 0.69 a 0.83 GB por actualización, con una pausa de generación de 3 a 5 s. Estos son sus números del post de Miles v0.1 del 2026-08-18. No los reproducimos.
+**RadixArk reporta** que cerca del 2% de los parámetros BF16 cambian en un paso {{team 2026-08}}. Para GLM-4.7-Flash la carga de disk-delta cayó de 62.4 GB a 0.69 a 0.83 GB por actualización. Eso supone una pausa de generación de 3 a 5 s. Estos son sus números del post de Miles v0.1 del 2026-08-18. No los reproducimos.
 
 **Nuestra posición:** empieza colocados en un nodo con la ruta de CUDA IPC. Cambia a GPUs separadas solo cuando el tiempo de rollout domina el paso. Elige `p2p` solo para MoE multi-nodo, donde la tabla del proveedor muestra la ganancia, y conserva `broadcast` en todas partes más.
 
@@ -91,7 +95,7 @@ Con `--colocate`, Miles ignora este flag y siempre envía handles de CUDA IPC a 
 
 Aquí el motor de serving y el entrenador deben acordar en un número. Dale a SGLang y a Megatron o FSDP los mismos pesos y los mismos tokens. Sus kernels aun pueden devolver log probabilidades distintas, porque sus reducciones corren en otro orden. Entonces la razón de PPO mezcla "la política cambió" con "los kernels difieren". Miles reporta la brecha como `train/train_rollout_logprob_abs_diff`, que debería ser exactamente 0 en modo true on-policy.
 
-Dos hechos de SGLang importan primero. SGLang devuelve log probabilidades después de la escala de temperatura salvo que la petición sea greedy o `SGLANG_RETURN_ORIGINAL_LOGPROB` esté fijado, como explica [la sección 4.6](#s-deterministic-inference-and-logprobs). A veces el rollout muestrea con una temperatura distinta de 1, y el entrenador computa log probabilidades con temperatura 1. Entonces el entrenador ve una diferencia que ningún kernel causa.
+Dos hechos de SGLang importan primero. SGLang devuelve log probabilidades después de la escala de temperatura. No lo hace si la petición es greedy o si `SGLANG_RETURN_ORIGINAL_LOGPROB` está fijado, como explica [la sección 4.6](#s-deterministic-inference-and-logprobs). A veces el rollout muestrea con una temperatura distinta de 1, y el entrenador computa log probabilidades con temperatura 1. Entonces el entrenador ve una diferencia que ningún kernel causa.
 
 Segundo, `--rl-on-policy-target` acepta un solo valor en v0.5.22, `fsdp`, y fuerza inference determinista {{code}}. Ese modo reemplaza los kernels de multiplicación de matrices, softmax, y normalización con versiones invariantes al batch y fuerza el muestreador de PyTorch. También apaga la radix cache salvo que el backend de atención sea `fa3`, `fa4`, `triton`, o `ascend`.
 
@@ -101,7 +105,7 @@ Miles se construye sobre eso con un plan de lanzamiento que fija flags concordan
 - **Issue #3714:** el serving determinista fija el límite de canal NCCL en 8 mientras el entrenador usa 24. La transferencia de pesos falla entonces con `Message truncated : received 6144 bytes instead of 2048` {{issue radixark/miles#3714}}.
 - **Issue #3277:** después de un retract, el re-prefill bajo los pesos nuevos sobreescribe las rutas MoE registradas. La respuesta lleva entonces rutas nuevas con log probabilidades viejas {{issue radixark/miles#3277}}.
 
-**Nuestra posición:** trata true on-policy como un diagnóstico para modelos Qwen3 densos, no como un interruptor para cada run. Registra la brecha de log-probabilidad en cada run de todos modos. Una brecha grande significa un problema de conversión o de kernel, y ningún algoritmo de RL arregla eso.
+**Nuestra posición:** trata true on-policy como un diagnóstico para modelos Qwen3 densos, no como un interruptor para cada ejecución. Registra la brecha de log-probabilidad en cada ejecución de todos modos. Una brecha grande significa un problema de conversión o de kernel, y ningún algoritmo de RL arregla eso.
 
 ## Lo que medimos con Miles en un GB10
 
@@ -125,17 +129,17 @@ timer.py:42 - Timer update_weights end (elapsed: 0.7s)
 id: fig-7-2c
 kind: chart
 title: Un paso GRPO en un GB10, por fase
-claim: En un GB10, las fases del entrenador tomaron 1.8 veces más tiempo que el rollout de SGLang, y la actualización de pesos tomó menos de un segundo.
-caption: Segundos medianos por fase sobre 12 pasos. El azul es la generación de SGLang, el violeta es el entrenador, y el ámbar es la actualización de pesos y la liberación de memoria entre ellos. De capture/gpu/summary/miles-gb10.json.
+claim: En un GB10, las fases del entrenador tardaron 1.8 veces más que el rollout de SGLang, y actualizar pesos tomó menos de un segundo.
+caption: Segundos medianos por fase sobre 12 pasos. El azul es la generación de SGLang y el violeta, el entrenador. El ámbar es la actualización de pesos y la liberación de memoria entre ellos. De capture/gpu/summary/miles-gb10.json.
 ```
 
-El rollout no fue el cuello de botella a este tamaño. Para un modelo 0.6B en una GPU, un motor de serving más rápido ahorraría como máximo cerca de un tercio del paso, 35 por ciento. La actualización de pesos y la liberación de memoria, de las que trata gran parte de esta sección, costaron 2.4 s. El paso tomó unos 165 s, sumados desde las medianas de fase.
+El rollout no fue el cuello de botella a este tamaño. Para un modelo 0.6B en una GPU, un motor de serving más rápido ahorraría como máximo un tercio del paso. Es un 35 por ciento. La actualización de pesos y la liberación de memoria, de las que trata gran parte de esta sección, costaron 2.4 s. El paso tomó unos 165 s, sumados desde las medianas de fase.
 
-La brecha de log-probabilidad se mantuvo entre 0.0143 y 0.0163 en los 12 pasos. Ese es el número que el modo true on-policy existe para llevar a 0, y el modo plano no lo mueve. La recompensa cruda subió y bajó entre 0.586 y 0.758. Doce pasos son muy pocos para mostrar aprendizaje, así que lee el run como un timing y una brecha, no como una curva de entrenamiento.
+La diferencia entre los logaritmos de las probabilidades se mantuvo entre 0.0143 y 0.0163 durante los 12 pasos. El modo estrictamente basado en la política actual busca reducirla a 0. El modo convencional no lo consigue. La recompensa sin normalizar fluctuó entre 0.586 y 0.758. Doce pasos no bastan para demostrar aprendizaje. Esta prueba mide tiempos y discrepancias, no la evolución del entrenamiento.
 
 ### Forty-eight steps
 
-Luego corrimos el mismo trabajo por 48 pasos, con la misma configuración: fracción de memoria 0.4 y temperatura 1, primero con la seed por defecto. A través de esos pasos la política empezó a aprender, y el rollout se volvió más rápido a medida que lo hacía.
+Luego corrimos el mismo trabajo por 48 pasos con la misma configuración: fracción de memoria 0.4 y temperatura 1. Usamos primero la seed por defecto. A través de esos pasos la política empezó a aprender. El rollout se volvió más rápido a medida que lo hacía.
 
 ```listing
 title: el último paso GRPO de 48
@@ -149,7 +153,7 @@ Subprocess scheduler_0 (pid=3263) crashed with exit code -15. Triggering SIGQUIT
 Job 'raysubmit_MKE9XLVeZ87U7iQV' succeeded
 ```
 
-**Medimos** una recompensa cruda media de 0.636 sobre los primeros 8 pasos y 0.758 sobre los últimos 8. Las respuestas se hicieron más cortas. Su longitud media cayó de 724 a 447 tokens, y la parte de muestras cortadas en el límite de 1,024 tokens cayó de 0.33 a 0.08. SGLang tenía menos tokens que hacer, así que el rollout cayó de 60.2 s a 32.7 s por paso. Su rate subió de 3,084 a 3,501 tokens por segundo.
+**Medimos** una recompensa cruda media de 0.636 sobre los primeros 8 pasos y 0.758 sobre los últimos 8. Las respuestas se hicieron más cortas. Su longitud media cayó de 724 a 447 tokens. La parte de muestras cortadas en el límite de 1,024 tokens cayó de 0.33 a 0.08. SGLang tenía menos tokens que hacer, así que el rollout cayó de 60.2 s a 32.7 s por paso. Su rate subió de 3,084 a 3,501 tokens por segundo.
 
 ```figure
 id: fig-7-2d
@@ -161,17 +165,17 @@ caption: Recompensa cruda y la parte de muestras cortadas en 1,024 tokens para c
 
 De un paso al siguiente la recompensa cambió hasta 0.207, de 0.801 en el paso 30 a 0.594 en el paso 31. Lee la tendencia desde las medias de 8 pasos, no desde un paso.
 
-La brecha de log-probabilidad no se movió. Fue 0.0153 sobre los primeros 8 pasos y 0.0146 sobre los últimos 8, y se mantuvo entre 0.0138 y 0.0162 en los 48. En 48 pasos de este run 0.6B, el entrenamiento no cerró la brecha. Miles atribuye la brecha a diferencias entre los kernels de SGLang y FSDP. El modo true on-policy es la parte de Miles que trabaja en ello.
+La brecha de log-probabilidad no se movió. Fue 0.0153 sobre los primeros 8 pasos y 0.0146 sobre los últimos 8, y se mantuvo entre 0.0138 y 0.0162 en los 48. En 48 pasos de esta ejecución 0.6B, el entrenamiento no cerró la brecha. Miles atribuye la brecha a diferencias entre los kernels de SGLang y FSDP. El modo true on-policy es la parte de Miles que trabaja en ello.
 
 Las últimas líneas del log también necesitan una nota. El scheduler de SGLang imprimió `crashed with exit code -15`, y el trabajo de Ray reportó éxito después. El código de salida -15 significa que el scheduler recibió SIGTERM, aquí al final de un trabajo terminado. Alerta sobre el estado del trabajo, no sobre esa línea sola.
 
-Dos líneas del log vale la pena conocerlas antes de confiar en un run. Cerca del 30 por ciento de las muestras en el run de 12 pasos tocaron el límite de 1,024 tokens, y 20 por ciento sobre los 48 pasos. Así que la recompensa incluye respuestas cortadas antes del final. Y SGLang imprimió `post-warmup freeze_gc failed` una vez al arrancar. El entrenamiento corrió normalmente después de ello, así que la advertencia no costó nada aquí.
+Dos líneas del log vale la pena conocerlas antes de confiar en una ejecución. Cerca del 30 por ciento de las muestras de la ejecución de 12 pasos tocaron el límite de 1,024 tokens. Fue el 20 por ciento en los 48 pasos. Así que la recompensa incluye respuestas cortadas antes del final. Y SGLang imprimió `post-warmup freeze_gc failed` una vez al arrancar. El entrenamiento corrió normalmente después de ello, así que la advertencia no costó nada aquí.
 
-### Two more seeds
+### Dos seeds más
 
-We ran the same 48 steps twice more, with `MILES_SEED=2` and `MILES_SEED=3`. The variable sets the train seed and the rollout seed. The GB10 shut down three times under this load on 2026-10-18, and its boot list shows three short boots that day. So these runs had a guard. A script paused the container when the GPU reached 84 C, or 80 C in the first 30 minutes. It resumed the container after about 45 to 60 seconds, at 72 C or below.
+Corrimos los mismos 48 pasos dos veces más, con `MILES_SEED=2` y `MILES_SEED=3`. La variable fija la seed de entrenamiento y la de rollout. El GB10 se apagó tres veces bajo esta carga el 2026-10-18, y su lista de arranque muestra tres arranques cortos ese día. Así que estas ejecuciones tuvieron un guard. Un script pausó el contenedor cuando la GPU llegó a 84 C, o 80 C en los primeros 30 minutos. Reanudó el contenedor después de unos 45 a 60 segundos, a 72 C o menos.
 
-Over the 9.3 hours of seeds 2 and 3, the container was paused for about 58 percent of the time. A pause stops the process and does not change its arithmetic. So we read the reward, the lengths, the cut share, and the log-probability gap as valid. We did not test this with a paused and an unpaused run of the same seed. The rollout times are not, and we do not report them for seeds 2 and 3.
+En las 9.3 horas de las seeds 2 y 3, el contenedor estuvo pausado cerca del 58 por ciento del tiempo. Una pausa detiene el proceso y no cambia su aritmética. Así que leemos la recompensa, las longitudes, la parte cortada, y la brecha de log-probabilidad como válidos. No probamos esto con una ejecución pausada y otro sin pausa de la misma seed. Los tiempos de rollout no, y no los reportamos para las seeds 2 y 3.
 
 ```listing
 title: el último paso de la seed 2
@@ -193,7 +197,7 @@ Job 'raysubmit_y4umCbEa8Qp5Bbad' succeeded
 
 **Medimos** el mismo resultado con las tres seeds. La recompensa subió, las respuestas se hicieron más cortas, y menos de ellas fueron cortadas. La brecha de log-probabilidad se mantuvo entre 0.0136 y 0.0164 en los 144 pasos. El mayor cambio de recompensa de un paso al siguiente fue 0.207, 0.160, y 0.203 para las tres seeds.
 
-### True on-policy did not start on a GB10
+### True on-policy no arrancó en un GB10
 
 Luego fijamos `--true-on-policy-mode` con los flags del ejemplo Triton de Miles. SGLang arrancó, y el entrenador se detuvo 61 segundos después de que empezó el launcher.
 
@@ -208,9 +212,9 @@ ValueError: Specified `attn_implementation="triton"` is not supported. The only 
 [2026-10-17 16:29:42.606 trainer_controller_actor] cell.py:251 - ft op=execute phase=fail cell=trainer-engine-actor-00000 fn=init elapsed_s=0.7
 ```
 
-The flag value came from the wrong example. In the FSDP actor, the SGLang Triton attention bridge turns on only when `torch.version.hip` is set, which means AMD GPUs {{code}}. On an NVIDIA GPU the value goes straight to transformers, which has no attention named `triton`.
+El valor del flag vino del ejemplo equivocado. En el actor FSDP, el bridge de atención Triton de SGLang se enciende solo cuando `torch.version.hip` está fijado, lo que significa GPUs AMD {{code}}. En una GPU NVIDIA el valor va directo a transformers, que no tiene ninguna atención llamada `triton`.
 
-The only true on-policy contract in Miles pairs the SGLang `fa3` backend with `flash_attention_3` in FSDP {{code}}. We ran the job again with the contract flags to see where it stops.
+El único contrato true on-policy en Miles empareja el backend `fa3` de SGLang con `flash_attention_3` en FSDP {{code}}. Corrimos el trabajo otra vez con los flags del contrato para ver dónde se detiene.
 
 ```listing
 title: los flags del contrato en un GB10
@@ -225,11 +229,11 @@ AssertionError: FlashAttention v3 Backend requires SM>=80 and SM<=90. Please use
 [2026-10-17 22:06:46.137 rollout_executor] http_utils.py:241 - Error: Server error '503 Service Unavailable' for url 'http://172.17.0.3:20035/generate'
 ```
 
-SGLang se detuvo 21 segundos después de arrancar. Su backend FA3 acepta GPUs desde SM 8.0 hasta SM 9.0, y el GB10 es SM 12.1. Con la imagen de Miles que corrimos, en el commit 08752a12, el único contrato true on-policy necesita FA3, así que no puede arrancar en un GB10.
+SGLang se detuvo 21 segundos después de arrancar. Su backend FA3 acepta GPUs desde SM 8.0 hasta SM 9.0, y el GB10 es SM 12.1. Con la imagen de Miles que corrimos, en el commit 08752a12, el único contrato true on-policy necesita FA3. Por eso no puede arrancar en un GB10.
 
-Lo que pasó después es la parte que hay que recordar. El motor de rollout ya no estaba, pero el trabajo de Miles no se detuvo. Su bucle de rollout seguía enviando peticiones al router, que respondía `503 Service Unavailable`. El log contiene unas 200,000 de esas erreurs durante 63 minutos, hasta que detuvimos el contenedor. El trabajo nunca reportó un fallo. No registramos la GPU durante esa hora.
+Lo que pasó después es la parte que hay que recordar. El motor de rollout ya no estaba, pero el trabajo de Miles no se detuvo. Su bucle de rollout seguía enviando peticiones al router, que respondía `503 Service Unavailable`. El log contiene unas 200,000 de esas errores durante 63 minutos, hasta que detuvimos el contenedor. El trabajo nunca reportó un fallo. No registramos la GPU durante esa hora.
 
-**Nuestra posición sobre el resultado del GB10:** antes de planear un run true on-policy, comprueba que tu GPU y tu imagen tengan ambos kernels del contrato. Luego vigila el log del servidor SGLang, no solo el entrenador, porque un motor de rollout muerto puede parecer uno lento. En la imagen que corrimos, en el commit 08752a12 de Miles, ese contrato significa FlashAttention 3 en ambos lados, una ruta escrita para GPUs Hopper.
+**Sobre el GB10:** antes de planear una ejecución true on-policy, comprueba que tu GPU y tu imagen tengan ambos kernels del contrato. Luego vigila el log del servidor SGLang, no solo el entrenador, porque un motor de rollout muerto puede parecer uno lento. En la imagen que corrimos, en el commit 08752a12 de Miles, ese contrato significa FlashAttention 3 en ambos lados, una ruta escrita para GPUs Hopper.
 
 ## Miles corre con su propio SGLang
 
@@ -239,7 +243,7 @@ Al menos cuatro cosas que Miles llama no existen en v0.5.22: el endpoint `/pull_
 
 Esa rama es un resumen justo de esta sección. RL le pide a un motor de serving cosas que los usuarios de serving nunca pidieron. Debe devolver memoria y cambiar pesos en una sesión. Debe reportar qué pesos produjeron cada token e iguar otro programa bit por bit. Algunas de esas peticiones ya están en SGLang estándar. El resto vive en una rama hasta que están listos.
 
-**Un incidente real:** el issue #860 en el repositorio de Miles reporta que `/release_memory_occupation` "silently does nothing" para modelos con atención de ventana deslizante {{issue radixark/miles#860}}. El pool KV de ventana deslizante apaga el ahorrador de memoria en su constructor, así que un run colocados se queda sin memoria cuando arranca Megatron. Un usuario vio 30.19 GB de pool KV quedarse residentes en DeepSeek-V4-Flash. El issue estaba abierto el 2026-10-16. Comprueba que cada tag de memoria realmente libere memoria en un modelo nuevo antes de confiar en la colocación.
+**Un incidente real:** el issue #860 en el repositorio de Miles reporta que `/release_memory_occupation` "silently does nothing" para modelos con atención de ventana deslizante {{issue radixark/miles#860}}. El pool KV de ventana deslizante apaga el ahorrador de memoria en su constructor. Por eso una ejecución colocada se queda sin memoria cuando arranca Megatron. Un usuario vio 30.19 GB de pool KV quedarse residentes en DeepSeek-V4-Flash. El issue estaba abierto el 2026-10-16. Comprueba que cada tag de memoria realmente libere memoria en un modelo nuevo antes de confiar en la colocación.
 
 ```takeaways
 - Fija la imagen de Miles y su lock de lanzamiento, y nunca mezcles un SGLang estándar dentro.

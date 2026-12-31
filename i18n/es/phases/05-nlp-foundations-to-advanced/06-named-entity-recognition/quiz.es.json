@@ -1,0 +1,102 @@
+{
+  "lesson": "06-named-entity-recognition",
+  "title": "Reconocimiento de entidades nombradas",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué es el etiquetado BIO?",
+      "options": [
+        "Una representación en árbol de las entidades",
+        "Un esquema binario de entidad vs. no entidad",
+        "Etiquetas por token: B-TYPE para el inicio de la entidad, I-TYPE para el interior y O para el exterior",
+        "Un estilo de tokenización"
+      ],
+      "correct": 2,
+      "explanation": "BIO convierte la extracción de fragmentos en clasificación de tokens con prefijos B/I/O."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué los gazetteers basados en reglas son frágiles en el NER en producción?",
+      "options": [
+        "Son lentos",
+        "No pueden manejar entidades de varios tokens",
+        "Tienen cobertura nula en entidades nuevas y no pueden desambiguar (por ejemplo, Apple fruta vs. empresa)",
+        "Requieren GPUs"
+      ],
+      "correct": 2,
+      "explanation": "Los gazetteers pueden coincidir con cadenas conocidas, pero no pueden desambiguar el sentido ni generalizar a nombres no vistos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la ventaja clave de una CRF frente a una HMM para el NER?",
+      "options": [
+        "Las CRF evitan el algoritmo de Viterbi",
+        "Las CRF son discriminativas y pueden combinar características arbitrarias (forma, mayúsculas, vecinos)",
+        "Las CRF son más rápidas",
+        "Las CRF nunca necesitan datos de entrenamiento"
+      ],
+      "correct": 1,
+      "explanation": "Las CRF son discriminativas y te permiten condicionar sobre características ricas y superpuestas."
+    },
+    {
+      "stage": "check",
+      "question": "En una arquitectura BiLSTM-CRF, ¿qué papel cumple la capa CRF?",
+      "options": [
+        "Realiza la tokenización",
+        "Reemplaza los embeddings",
+        "Preentrena el LSTM",
+        "Impone secuencias BIO válidas modelando las transiciones entre etiquetas sobre las emisiones del LSTM"
+      ],
+      "correct": 3,
+      "explanation": "La CRF sobre las características del LSTM modela las dependencias entre etiquetas y descarta las secuencias ilegales."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué NER debe evaluarse con F1 a nivel de entidad y no con F1 a nivel de token?",
+      "options": [
+        "Los spans predichos deben coincidir exactamente con los spans reales; el F1 a nivel de token sobreestima la precisión al contar coincidencias parciales",
+        "El F1 a nivel de entidad es obligatorio en HuggingFace",
+        "El F1 a nivel de token no puede manejar BIO",
+        "El F1 a nivel de entidad es más fácil de calcular"
+      ],
+      "correct": 0,
+      "explanation": "La coincidencia exacta de spans es la métrica significativa; el F1 a nivel de token infla las puntuaciones mediante solapamiento parcial."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace aggregation_strategy='simple' en el pipeline de NER de HuggingFace?",
+      "options": [
+        "Devuelve solo la entidad con mayor confianza",
+        "Combina los tokens B-X e I-X contiguos en un solo span",
+        "Convierte la salida a minúsculas",
+        "Omite la tokenización"
+      ],
+      "correct": 1,
+      "explanation": "Combina los tokens BIO contiguos del mismo tipo en entidades a nivel de span."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué BIO estándar falla con entidades anidadas?",
+      "options": [
+        "BIO es un esquema plano por token y no puede expresar dos spans superpuestos de tipos distintos",
+        "BIO requiere un transformer",
+        "BIO no puede representar entidades de varios tokens",
+        "BIO descarta la etiqueta de tipo"
+      ],
+      "correct": 0,
+      "explanation": "BIO asigna una etiqueta por token; los spans anidados requieren modelos multi-paso o basados en spans."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo sigue superando el NER clásico (CRF o BiLSTM-CRF) a un LLM en 2026?",
+      "options": [
+        "En textos narrativos de dominio abierto",
+        "En entidades anidadas",
+        "Siempre que la entrada esté en inglés",
+        "Bajo presupuestos de latencia ajustados, abundancia de etiquetas, ontologías estables o restricciones regulatorias no generativas"
+      ],
+      "correct": 3,
+      "explanation": "El NER clásico gana en latencia, en regímenes con abundantes datos etiquetados, en ontologías fijas y en restricciones on-prem."
+    }
+  ]
+}

@@ -1,3 +1,3 @@
-# Render accessible definitions in context
+# Renderiza definiciones accesibles en contexto
 
-Keep the main.ts implementation from the previous stage. Add the functions documented in ../stages/03-accessible-definitions/docs/en.md from the repository. The initial workspace already declares every public signature.
+Conserva la implementación de main.ts de la etapa anterior. Agrega las funciones documentadas en ../stages/03-accessible-definitions/docs/en.md del repositorio. El espacio de trabajo inicial ya declara cada firma pública.

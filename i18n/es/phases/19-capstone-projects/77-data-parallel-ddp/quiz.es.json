@@ -1,0 +1,78 @@
+{
+  "lesson": "77-data-parallel-ddp",
+  "title": "Paralelismo de datos distribuido (DDP) desde cero",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué DDP hace broadcast de los parámetros en el constructor en lugar de depender de la misma semilla en todos los procesos?",
+      "options": [
+        "El broadcast ahorra memoria",
+        "El broadcast es más rápido que fijar la semilla",
+        "PyTorch prohíbe inicializar con la misma semilla",
+        "Incluso con la misma semilla, el redondeo en coma flotante puede producir pequeñas diferencias entre procesos. La difusión garantiza pesos idénticos byte a byte antes de entrenar"
+      ],
+      "correct": 3,
+      "explanation": "Las operaciones en punto flotante en hardware distinto (o incluso con distinto orden de procesos) pueden diferir a nivel de bits. Un broadcast desde el proceso 0 es la única forma de obtener pesos idénticos byte a byte en todas partes."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué hace DDP después del backward y antes de optimizer.step?",
+      "options": [
+        "Hace allreduce-SUM del gradiente de cada parámetro y lo divide por world_size para obtener el gradiente medio",
+        "Nada",
+        "Guarda un checkpoint",
+        "Hace broadcast de los logits"
+      ],
+      "correct": 0,
+      "explanation": "El gradiente medio es invariante respecto a world_size, así que una tasa de aprendizaje ajustada en un proceso funciona en N procesos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se divide por world_size después del allreduce-SUM en lugar de usar allreduce-MEAN?",
+      "options": [
+        "allreduce-MEAN no existe en gloo",
+        "world_size es desconocido",
+        "La división por world_size en cada proceso es una operación local; allreduce-MEAN se implementaría de la misma forma por debajo",
+        "La división produce NaN"
+      ],
+      "correct": 2,
+      "explanation": "Ambos enfoques dan la misma aritmética. NCCL incluye allreduce-AVG desde la 2.10; gloo no, así que se divide localmente después del SUM."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué logra el bucketing de gradientes en DDP en producción?",
+      "options": [
+        "Combina muchos allreduce pequeños en un solo allreduce grande, amortizando el piso de latencia por llamada",
+        "Libera memoria de gradientes",
+        "Cuantiza los gradientes a int8",
+        "Se salta el backward"
+      ],
+      "correct": 0,
+      "explanation": "Un modelo de 1B de parámetros tiene miles de tensores de gradiente; un allreduce por tensor pagaría la latencia de gloo o NCCL miles de veces."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué existe no_sync() en DDP de PyTorch?",
+      "options": [
+        "Para cambiar de backend",
+        "Para desactivar DDP",
+        "Para depurar",
+        "La acumulación de gradientes en K microbatches requiere omitir el allreduce posterior al backward en K-1 de ellos; no_sync envuelve esa pausa"
+      ],
+      "correct": 3,
+      "explanation": "Sin no_sync, el allreduce se dispara K veces por paso acumulado y el rendimiento cae al mínimo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la implementación de referencia de esta lección recorre secuencialmente el micro-batch de cada proceso en un solo proceso?",
+      "options": [
+        "Es la única forma de usar gloo",
+        "Un solo proceso es más rápido",
+        "Ahorra memoria",
+        "Ofrece una línea base idéntica byte a byte: el gradiente medio secuencial debe coincidir con el gradiente medio con allreduce de DDP en cada paso"
+      ],
+      "correct": 3,
+      "explanation": "La equivalencia con el bucle de referencia es la prueba de correctitud fundamental; sin ella, los errores de sincronización de gradientes permanecen ocultos hasta el paso 10000."
+    }
+  ]
+}

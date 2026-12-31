@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué hace que depurar código de IA/ML sea fundamentalmente diferente de depurar una aplicación web típica?",
+      "options": [
+        "El código de IA siempre requiere una GPU para depurar",
+        "El código de IA usa lenguajes de programación distintos",
+        "Los errores de IA a menudo no provocan fallos -- producen resultados incorrectos de forma silenciosa y sin mensajes de error",
+        "El código de IA no se puede depurar con herramientas estándar como las sentencias print"
+      ],
+      "correct": 2,
+      "explanation": "Los peores errores de IA producen resultados que parecen válidos. Un bucle de entrenamiento mal configurado puede ejecutarse durante horas sin errores mientras el modelo no aprende nada útil, a diferencia de las aplicaciones web, que fallan mostrando trazas de pila."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué mide un profiler?",
+      "options": [
+        "Cuánto tiempo y memoria consume cada parte del código",
+        "Cuántos errores existen en la base de código",
+        "Si el código produce resultados correctos",
+        "La cobertura de código de las pruebas unitarias"
+      ],
+      "correct": 0,
+      "explanation": "Los profilers miden el consumo de recursos -- tiempo de ejecución por función, asignación de memoria y utilización de GPU -- y te ayudan a encontrar cuellos de botella y optimizar el rendimiento."
+    },
+    {
+      "stage": "post",
+      "question": "Tu modelo alcanza un 99% de precisión en el conjunto de prueba. ¿Qué error específico de IA deberías sospechar primero?",
+      "options": [
+        "El tamaño de lote es demasiado grande",
+        "Fuga de datos -- las muestras de prueba pueden haberse filtrado en el conjunto de entrenamiento",
+        "La tasa de aprendizaje es demasiado alta",
+        "El modelo tiene demasiados parámetros"
+      ],
+      "correct": 1,
+      "explanation": "Una precisión sospechosamente alta a menudo indica fuga de datos -- superposición entre los datos de entrenamiento y de prueba, o características que contienen la etiqueta objetivo. Siempre verifica la superposición entre entrenamiento y prueba."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el hallazgo más común al perfilar el desglose de tiempos de un bucle de entrenamiento?",
+      "options": [
+        "La asignación de memoria de GPU es el cuello de botella",
+        "El paso hacia atrás toma el 90% del tiempo",
+        "La carga de datos toma más tiempo que los pasos hacia adelante y hacia atrás combinados",
+        "Escribir los logs toma la mayor parte del tiempo"
+      ],
+      "correct": 2,
+      "explanation": "La carga de datos a menudo toma el 60% o más del tiempo de entrenamiento cuando num_workers=0 en el DataLoader. La solución es establecer num_workers > 0 para cargar los datos en paralelo con el cálculo de la GPU."
+    },
+    {
+      "stage": "post",
+      "question": "Ves una pérdida NaN en el paso 500. ¿Qué enfoque te ayudará a encontrar la causa raíz?",
+      "options": [
+        "Cambiar del optimizador Adam a SGD",
+        "Reiniciar el entrenamiento desde cero con una semilla aleatoria diferente",
+        "Aumentar el tamaño de batch para estabilizar los gradientes",
+        "Usa detect_nan para comprobar si hay NaN/Inf en los gradientes y añade breakpoint() en el punto donde ocurre el fallo"
+      ],
+      "correct": 3,
+      "explanation": "Primero identifica DÓNDE se origina el NaN comprobando los gradientes de cada parámetro. Un breakpoint condicional en el paso del NaN te permite inspeccionar los valores de los tensores de forma interactiva. Causas comunes: tasa de aprendizaje demasiado alta, log(0) o división por cero."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Cuál es la idea central detrás de LoRA (Low-Rank Adaptation)?",
+      "options": [
+        "Los modelos más pequeños siempre son mejores",
+        "Las actualizaciones de pesos durante el ajuste fino tienen un rango intrínseco bajo, por lo que se pueden aproximar con dos matrices pequeñas en lugar de actualizar la matriz de pesos completa",
+        "La mayoría de los pesos no importan",
+        "El ajuste fino solo necesita la última capa"
+      ],
+      "correct": 1,
+      "explanation": "Aghajanyan et al. demostraron que las actualizaciones del ajuste fino ocupan un subespacio de baja dimensión. LoRA aprovecha esto representando la actualización como W + BA, donde B (d x r) y A (r x d) tienen un rango pequeño r, típicamente de 8 a 64.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuánta memoria ahorra LoRA en comparación con el ajuste fino completo de un modelo de 8B?",
+      "options": [
+        "Solo ahorra espacio en disco",
+        "Ningún ahorro",
+        "De ~56GB a ~6GB al entrenar <1% de los parámetros mientras se mantienen congelados los pesos base",
+        "Reducción del 50%"
+      ],
+      "correct": 2,
+      "explanation": "El ajuste fino completo necesita gradientes y estados del optimizador para los 8B parámetros (~56GB). LoRA congela los pesos base y entrena solo las matrices del adaptador (~80M de parámetros con rango 16), lo que requiere ~6GB en total.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es QLoRA?",
+      "options": [
+        "Un algoritmo de ajuste fino diferente",
+        "LoRA aplicado a activaciones cuantizadas",
+        "LoRA cuantizado: el modelo base se carga con precisión de 4 bits mientras los adaptadores LoRA se entrenan en 16 bits, combinando los ahorros de memoria de ambas técnicas",
+        "Una versión más rápida de LoRA"
+      ],
+      "correct": 2,
+      "explanation": "QLoRA (Dettmers et al.) carga el modelo base congelado en 4 bits (cuantización NF4) mientras entrena los adaptadores LoRA en FP16/BF16. Esto permite ajustar fino un modelo de 7B en una sola GPU de consumo con 6GB de VRAM.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué controla el parámetro 'rango' (r) en LoRA?",
+      "options": [
+        "La tasa de aprendizaje",
+        "El número de épocas de entrenamiento",
+        "La capacidad del adaptador: un rango más alto captura adaptaciones más complejas, pero usa más parámetros y más memoria",
+        "El número de capas a ajustar fino"
+      ],
+      "correct": 2,
+      "explanation": "El rango r determina el tamaño de las matrices del adaptador A (r x d) y B (d x r). Con rango 4 se entrenan muy pocos parámetros (rápido y barato). Con rango 64 se entrenan más parámetros (más expresivo). La mayoría de las tareas funcionan bien con rango 8-32.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué sucede cuando fusionas los pesos de LoRA en el modelo base?",
+      "options": [
+        "La fusión no es posible",
+        "El modelo se vuelve más grande",
+        "El modelo necesita reentrenarse",
+        "Las matrices del adaptador se suman a los pesos base (W_merged = W_base + B*A), lo que produce un modelo estándar sin sobrecarga en la inferencia"
+      ],
+      "correct": 3,
+      "explanation": "Dado que LoRA suma W_base + B*A, puedes calcular B*A una sola vez y sumarlo de forma permanente a W_base. El modelo fusionado tiene la misma arquitectura y la misma velocidad de inferencia que el original, sin sobrecarga del adaptador.",
+      "stage": "post"
+    }
+  ]
+}

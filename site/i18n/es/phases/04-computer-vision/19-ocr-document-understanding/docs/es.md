@@ -2,10 +2,10 @@
 
 > El OCR es un pipeline de tres etapas — detectar las cajas de texto, reconocer los caracteres y luego disponerlos en el layout. Cada sistema OCR moderno reordena estas etapas o las fusiona.
 
-**Type:** Aprender + Usar
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 06 (Detección), Fase 7 Lección 02 (Autoatención)
-**Time:** ~45 minutos
+**Tipo:** Aprender + Usar
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 06 (Detección), Fase 7 Lección 02 (Autoatención)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
@@ -32,13 +32,13 @@ Cada nivel tiene enfoques clásicos y modernos, y la distancia entre "quiero tex
 
 ```mermaid
 flowchart LR
-    IMG["Image"] --> DET["Text detection<br/>(DB, EAST, CRAFT)"]
-    DET --> BOX["Word/line<br/>bounding boxes"]
-    BOX --> CROP["Crop each region"]
-    CROP --> REC["Recognition<br/>(CRNN + CTC)"]
-    REC --> TXT["Text strings"]
-    TXT --> LAY["Layout<br/>ordering"]
-    LAY --> OUT["Reading-order text"]
+    IMG["Imagen"] --> DET["Detección de texto<br/>(DB, EAST, CRAFT)"]
+    DET --> BOX["Cajas delimitadoras<br/>de palabras/líneas"]
+    BOX --> CROP["Recortar cada región"]
+    CROP --> REC["Reconocimiento<br/>(CRNN + CTC)"]
+    REC --> TXT["Cadenas de texto"]
+    TXT --> LAY["Ordenamiento<br/>del layout"]
+    LAY --> OUT["Texto en orden de lectura"]
 
     style DET fill:#dbeafe,stroke:#2563eb
     style REC fill:#fef3c7,stroke:#d97706
@@ -54,8 +54,8 @@ flowchart LR
 El reconocimiento OCR produce una secuencia de longitud variable a partir de un mapa de características de longitud fija. CTC (Graves et al., 2006) permite entrenar esto sin alineación a nivel de carácter. El modelo emite una distribución sobre (vocabulario + blank) en cada paso temporal; la pérdida CTC marginaliza sobre todas las alineaciones que se reducen al texto objetivo tras fusionar repeticiones y eliminar los blanks.
 
 ```
-raw output: "h h h _ _ e e l l _ l l o _ _"
-after merge repeats and remove blanks: "hello"
+salida cruda: "h h h _ _ e e l l _ l l o _ _"
+tras fusionar repeticiones y quitar espacios en blanco: "hello"
 ```
 
 CTC es la razón por la que CRNN funcionó en 2015 y sigue entrenando la mayoría de los modelos OCR de producción en 2026.
@@ -235,7 +235,7 @@ processor = DonutProcessor.from_pretrained("naver-clova-ix/donut-base-finetuned-
 model = VisionEncoderDecoderModel.from_pretrained("naver-clova-ix/donut-base-finetuned-cord-v2")
 ```
 
-Para recibos, facturas y formularios con estructura repetible, afina Donut (fine-tuning). Para documentos arbitrarios u OCR con razonamiento, un VLM como Qwen-VL-OCR es el estándar actual.
+Para recibos, facturas y formularios con estructura repetible, afina Donut (ajuste fino). Para documentos arbitrarios u OCR con razonamiento, un VLM como Qwen-VL-OCR es el estándar actual.
 
 ## Ponlo en producción
 

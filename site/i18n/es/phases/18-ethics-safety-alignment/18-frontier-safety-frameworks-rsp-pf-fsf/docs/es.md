@@ -2,10 +2,10 @@
 
 > Tres marcos de los grandes laboratorios definen la gobernanza sectorial de la capacidad de frontera en 2026. La Responsible Scaling Policy v3.0 de Anthropic (febrero de 2026) introduce una escala de niveles de seguridad de IA (AI Safety Levels, ASL-1 a ASL-5+), modelada sobre los niveles de bioseguridad, con ASL-3 activado en mayo de 2025 para modelos relevantes a CBRN. El Preparedness Framework v2 de OpenAI (abril de 2025) define cinco criterios para las capacidades rastreadas y separa los Capabilities Reports de los Safeguards Reports. El Frontier Safety Framework v3.0 de DeepMind (septiembre de 2025) introduce los Critical Capability Levels (CCL), incluido un nuevo CCL de manipulación dañina (Harmful Manipulation). Los tres incluyen ahora cláusulas de ajuste por competencia que permiten aplazamientos si laboratorios pares lanzan sin salvaguardas comparables. La alineación entre laboratorios sigue siendo estructural, no terminológica: «Capability Thresholds», «High Capability thresholds» y «Critical Capability Levels» denotan construcciones análogas.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 18 · 17 (WMDP), Fase 18 · 07-09 (fallos de engaño)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 18 · 17 (WMDP), Fase 18 · 07-09 (fallos de engaño)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -18,10 +18,10 @@
 ## El problema
 
 Las lecciones 7-17 establecen que el engaño es posible, que existen capacidades de doble uso y que la evaluación tiene límites. Un laboratorio con un modelo de capacidad de frontera necesita una estructura de gobernanza interna que:
-- Defina umbrales para cuándo se requieren nuevas salvaguardas.
-- Defina las evaluaciones requeridas antes de escalar.
+- Define umbrales para cuándo se requieren nuevas salvaguardas.
+- Define las evaluaciones requeridas antes de escalar.
 - Describa cómo es un caso de seguridad.
-- Maneje el problema de la dinámica de carrera (si los competidores lanzan sin salvaguardas, ¿qué haces?).
+- Maneja el problema de la dinámica de carrera (si los competidores lanzan sin salvaguardas, ¿qué haces?).
 
 Los tres marcos de 2025-2026 son el estado del arte — imperfectos, en evolución y lo bastante alineados entre laboratorios como para que la pregunta de gobernanza sea ya si los marcos son adecuados, no si existen.
 

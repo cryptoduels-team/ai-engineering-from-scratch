@@ -2,254 +2,257 @@
 name: write-manual
 version: 1.1.0
 description: >
-  Writes a long technical manual that explains one subject at one pinned version, from its purpose to each request and response.
-  Every listing comes from an offline capture, every claim traces to a ranked source, and an audit must report TOTAL 0.
-  Use it for "write a manual", "write a 101 manual for <subject>", "manual.json", "add a manual section",
-  "build a capture kit", "audit the manual", or "pin a spec version and document it".
+  Escribe un manual técnico largo que explica un tema en una versión fijada, desde su
+  propósito hasta cada petición y respuesta. Cada listado sale de una captura sin
+  conexión, cada afirmación se remonta a una fuente jerarquizada, y una auditoría debe
+  informar TOTAL 0.
+  Úsalo para "write a manual", "write a 101 manual for <subject>", "manual.json",
+  "add a manual section", "build a capture kit", "audit the manual" o "pin a spec
+  version and document it".
 tags: [manuals, documentation, specifications, technical-writing, audit]
 ---
 
-# Write a manual
+# Escribe un manual
 
-A manual explains one subject, such as a protocol, a file format, or a runtime, at one exact version. A lesson teaches a concept and moves on. A manual stays with one system until the reader can predict what it does in a case the manual never showed.
+Un manual explica un tema, como un protocolo, un formato de archivo o un entorno de ejecución, en una versión exacta. Una lección enseña un concepto y sigue adelante. Un manual se queda con un sistema hasta que el lector puede predecir qué hace en un caso que el manual nunca mostró.
 
-This skill gives the full method. It covers research, ranked sources, and a register of conflicts between sources. It also covers an offline capture kit, a fixed section shape, prose limits, and an audit that must report `TOTAL 0`. It works in any repository. Inside the AI Engineering from Scratch repo, the tooling already exists, and `manuals/a2a-101/` is the worked example.
+Esta habilidad da el método completo. Cubre la investigación, las fuentes jerarquizadas y un registro de conflictos entre fuentes. Cubre también un kit de captura sin conexión, una forma fija de sección, límites de prosa y una auditoría que debe informar `TOTAL 0`. Funciona en cualquier repositorio. Dentro del repositorio AI Engineering from Scratch, el utillaje ya existe, y `manuals/a2a-101/` es el ejemplo resuelto.
 
-## When to use
+## Cuándo usarla
 
-- The reader must predict the behavior of one system, at one version, in cases you did not show.
-- The subject has a specification, a schema, or a source tree that you can pin to a commit.
-- You can run the subject, or a faithful stand-in, offline and record its requests and responses.
-- The result is 60 to 100 pages with figures, and other people will maintain it.
+- El lector debe predecir el comportamiento de un sistema, en una versión, en casos que no mostraste.
+- El tema tiene una especificación, un esquema o un árbol de código que puedes fijar a un commit.
+- Puedes ejecutar el tema, o un sustituto fiel, sin conexión y registrar sus peticiones y respuestas.
+- El resultado tiene de 60 a 100 páginas con figuras, y otras personas lo van a mantener.
 
-## When not to use
+## Cuándo no usarla
 
-- You teach a general concept, such as attention or retrieval. Write a lesson instead.
-- The subject has no version to pin, or changes every week.
-- You cannot run the subject and cannot record its output. A manual without captures is an essay.
-- You want a short how-to. A manual of fewer than about 15 sections does not need this shape.
+- Enseñas un concepto general, como atención o recuperación. Escribe una lección en su lugar.
+- El tema no tiene versión que fijar, o cambia cada semana.
+- No puedes ejecutar el tema ni registrar su salida. Un manual sin capturas es un ensayo.
+- Quieres un cómo hacer corto. Un manual de menos de unas 15 secciones no necesita esta forma.
 
-## Size of a 101 manual
+## Tamaño de un manual 101
 
-| Item | Target |
+| Elemento | Objetivo |
 |---|---|
-| pages | 60 to 100 |
-| parts | 6 to 8, plus one reference part |
-| sections | about 25 |
-| figures | 30 to 40 |
-| outcomes in `manual.json` | at least 3 |
-| takeaways per section | exactly 1 block, with at least 2 items |
+| páginas | 60 a 100 |
+| partes | 6 a 8, más una parte de referencia |
+| secciones | unas 25 |
+| figuras | 30 a 40 |
+| resultados en `manual.json` | al menos 3 |
+| conclusiones por sección | exactamente 1 bloque, con al menos 2 elementos |
 
-The worked example has 7 parts, 28 sections, 7 reference sections, and 31 figures.
+El ejemplo resuelto tiene 7 partes, 28 secciones, 7 secciones de referencia y 31 figuras.
 
-## Method
+## Método
 
-1. **Pin the subject.** Record the version, source URL, commit, release date, and verified date.
-2. **Rank the sources.** List them in authority order: schema or proto, specification, project docs, reference SDK, capture kit.
-3. **Vendor what the license allows.** Copy each quotable source unchanged into `research/sources/`, with its license file beside it.
-4. **Write the fact brief.** Index every rule you will use by section and line number, in `research/`. See [references/research-and-sources.md](references/research-and-sources.md).
-5. **Open the conflict register.** Give each disagreement between two sources an id (`D1`, `D2`, ...) as you find it.
-6. **Build the capture kit.** Drive the subject offline and write deterministic files to `capture/out/`. See [references/capture-kit.md](references/capture-kit.md).
-7. **Plan the contents from the specification.** Name each section after one thing the reader can find in the spec.
-8. **Write `manual.json`.** Fill the pin, outcomes, palette, ranked sources, quote sources, capture commands, and parts. See [references/manual-json.md](references/manual-json.md).
-9. **Write the front matter.** Title it "How to read this manual" and follow the order in "Front matter" below.
-10. **Write one section at a time.** Use the section shape below. Cut every listing from a capture file.
-11. **Draw each figure from a capture.** Follow the figure must-haves below and the sibling `blueprint-figure` skill.
-12. **Run what you did not test.** Turn each "we did not test" sentence into a run, and write a build part with demos. See "Validate before the first review".
-13. **Look at every figure as a rendered image.** Fix what you see, then look again. See "Review figures as images".
-14. **Build and audit.** Fix every finding until the audit prints `TOTAL 0`. See [references/audit.md](references/audit.md).
-15. **Get two independent audits.** One checks numbers against the recordings. One checks code-based claims against the source at the pin.
-16. **Size commits by judgment.** A section with its figures and the captures it adds is a good unit.
+1. **Fija el tema.** Registra la versión, la URL de origen, el commit, la fecha de publicación y la fecha de verificación.
+2. **Jerarquiza las fuentes.** Lístalas en orden de autoridad: esquema o proto, especificación, documentación del proyecto, SDK de referencia, kit de captura.
+3. **Incluye lo que la licencia permita.** Copia cada fuente citable sin cambios en `research/sources/`, con su archivo de licencia al lado.
+4. **Escribe el resumen de hechos.** Indexa cada regla que vayas a usar por sección y número de línea, en `research/`. Ver [references/research-and-sources.md](references/research-and-sources.md).
+5. **Abre el registro de conflictos.** Dale un id (`D1`, `D2`, ...) a cada desacuerdo entre dos fuentes según lo encuentres.
+6. **Construye el kit de captura.** Ejecuta el tema sin conexión y escribe archivos deterministas en `capture/out/`. Ver [references/capture-kit.md](references/capture-kit.md).
+7. **Planifica el contenido desde la especificación.** Nombra cada sección con una cosa que el lector pueda encontrar en la especificación.
+8. **Escribe `manual.json`.** Rellena la fijación, los resultados, la paleta, las fuentes jerarquizadas, las fuentes de cita, los comandos de captura y las partes. Ver [references/manual-json.md](references/manual-json.md).
+9. **Escribe el front matter.** Titúlalo «How to read this manual» y sigue el orden de «Front matter» más abajo.
+10. **Escribe una sección cada vez.** Usa la forma de sección de abajo. Corta cada listado de un archivo de captura.
+11. **Dibuja cada figura a partir de una captura.** Sigue los requisitos de figura de abajo y la habilidad hermana `blueprint-figure`.
+12. **Ejecuta lo que no probaste.** Convierte cada frase «we did not test» en una ejecución y escribe una parte de construcción con demostraciones. Ver «Valida antes de la primera revisión».
+13. **Mira cada figura como imagen renderizada.** Corrige lo que veas y vuelve a mirar. Ver «Revisa las figuras como imágenes».
+14. **Construye y audita.** Corrige cada hallazgo hasta que la auditoría imprima `TOTAL 0`. Ver [references/audit.md](references/audit.md).
+15. **Consigue dos auditorías independientes.** Una comprueba los números contra las grabaciones. La otra comprueba las afirmaciones sobre el código contra la fuente en la fijación.
+16. **Dimensiona los commits por criterio.** Una sección con sus figuras y las capturas que añade es una buena unidad.
 
-## Plan the contents from the specification
+## Planifica el contenido desde la especificación
 
-Build the table of contents from the names the specification uses, then decide what each part proves.
+Construye la tabla de contenidos con los nombres que usa la especificación y después decide qué prueba cada parte.
 
-- **Front matter.** One document, `front.md`, titled "How to read this manual".
-- **Part 1, the subject on one page.** Two sections: what the subject standardizes, then one complete exchange from a capture.
-- **Middle parts.** One part per layer of the subject, such as discovery, data model, operations, bindings, security, and extensions.
-- **Last part, implementation.** Build a client and a server. Test both with the official conformance tools. Explain migration from the previous version.
-- **Reference part.** Method tables, objects, states, errors, a glossary, the sources and conflicts, and the figure index.
+- **Front matter.** Un documento, `front.md`, titulado «How to read this manual».
+- **Parte 1, el tema en una página.** Dos secciones: qué estandariza el tema y después un intercambio completo de una captura.
+- **Partes centrales.** Una parte por capa del tema, como descubrimiento, modelo de datos, operaciones, enlaces, seguridad y extensiones.
+- **Última parte, implementación.** Construye un cliente y un servidor. Prueba los dos con las herramientas de conformidad oficiales. Explica la migración desde la versión anterior.
+- **Parte de referencia.** Tablas de métodos, objetos, estados, errores, un glosario, las fuentes y los conflictos, y el índice de figuras.
 
-Each section title names one object, operation, binding, header, error, or extension from the specification. "CancelTask and terminal states" is a good title. "State machines" is not, because no specification defines an object with that name. Put a general idea in the section about the object that has it.
+Cada título de sección nombra un objeto, operación, enlace, encabezado, error o extensión de la especificación. «CancelTask y estados terminales» es un buen título. «Máquinas de estados» no lo es, porque ninguna especificación define un objeto con ese nombre. Pon una idea general en la sección sobre el objeto que la tiene.
 
 ## Front matter
 
-`front.md` covers these topics, in this order:
+`front.md` cubre estos temas, en este orden:
 
-1. Who the manual is for, and what they can do after it.
-2. How it was made, with the ranked sources table.
-3. The capture kit.
-4. The conventions: citation forms, listing cuts, and id shortening.
-5. A first run that the reader can do offline.
-6. How the parts are ordered, as an empty `parts` block.
-7. Colour in figures, as an empty `palette` block.
-8. Figure 0.1, which teaches the arrow and colour grammar of this manual.
+1. Para quién es el manual y qué puede hacer después.
+2. Cómo se hizo, con la tabla de fuentes jerarquizadas.
+3. El kit de captura.
+4. Las convenciones: formas de cita, cortes de listado y acortado de ids.
+5. Una primera ejecución que el lector puede hacer sin conexión.
+6. Cómo se ordenan las partes, como bloque `parts` vacío.
+7. Color en las figuras, como bloque `palette` vacío.
+8. La figura 0.1, que enseña la gramática de flechas y colores de este manual.
 
-## Section shape
+## Forma de sección
 
-Every section file follows this order. Reference sections and the front matter need a thesis and a sources line, but no outcome sentence and no takeaways.
+Cada archivo de sección sigue este orden. Las secciones de referencia y el front matter necesitan una tesis y una línea de fuentes, pero no una frase de resultado ni conclusiones.
 
-1. `# Title`, with the name the specification uses.
-2. `> Thesis`, directly under the title: one sentence of at most 30 words, the claim the section proves.
-3. An opening paragraph that starts from a concrete situation the reader has been in.
-4. The sentence "When you finish this section, you can ..." inside the first two paragraphs.
-5. The body: `##` subsections, definitions that start with `**Term:**`, figures, listings, rules, and tables.
-6. Exactly one `takeaways` block, with two or more actions.
-7. A last paragraph that starts with `Sources:` and names every file the section was written from.
+1. `# Título`, con el nombre que usa la especificación.
+2. `> Tesis`, justo debajo del título: una frase de 30 palabras como máximo, la afirmación que la sección demuestra.
+3. Un párrafo inicial que parte de una situación concreta en la que el lector haya estado.
+4. La frase «When you finish this section, you can ...» dentro de los dos primeros párrafos.
+5. El cuerpo: subsecciones `##`, definiciones que empiezan con `**Término:**`, figuras, listados, reglas y tablas.
+6. Exactamente un bloque `takeaways`, con dos o más acciones.
+7. Un último párrafo que empieza por `Sources:` y nombra cada archivo con el que se escribió la sección.
 
-A complete template is in [references/section-template.md](references/section-template.md).
+Una plantilla completa está en [references/section-template.md](references/section-template.md).
 
-## Fenced block kinds
+## Tipos de bloque cercado
 
-| Fence | Holds | Required keys |
+| Cerco | Guarda | Claves obligatorias |
 |---|---|---|
-| `figure` | one figure, by id | `id`, `kind`, `title`, `claim`, `caption` |
-| `listing` | lines cut from one capture file | `title`, `source`, `lang`, optional `note`, then `---` and the lines |
-| `rule` | one quote, checked word for word | `label`, `source`, then `---` and the quote |
-| `takeaways` | the actions for the section | two or more `- item` lines |
-| `parts`, `palette`, `figure-index`, `contents` | generated tables | no body |
+| `figure` | una figura, por id | `id`, `kind`, `title`, `claim`, `caption` |
+| `listing` | líneas cortadas de un archivo de captura | `title`, `source`, `lang`, `note` opcional, después `---` y las líneas |
+| `rule` | una cita, comprobada palabra por palabra | `label`, `source`, después `---` y la cita |
+| `takeaways` | las acciones de la sección | dos o más líneas `- item` |
+| `parts`, `palette`, `figure-index`, `contents` | tablas generadas | sin cuerpo |
 
-Every other fence needs a language tag. A `json`, `jsonl`, `http`, or `sse` fence must be a `listing` instead.
+Cualquier otro cerco necesita una etiqueta de lenguaje. Un cerco `json`, `jsonl`, `http` o `sse` debe ser un `listing` en su lugar.
 
-## Markdown subset
+## Subconjunto de Markdown
 
-Use only these constructs, so every edition renders the same way:
+Usa solo estas construcciones, para que cada edición se dibuje igual:
 
-- One `#` title on the first line, and the thesis quote under it.
-- `##` and `###` headings, each with an optional `{#anchor}`.
-- Paragraphs, and one-level `-` or `1.` lists.
-- Pipe tables with a header row.
-- Bold, italic, and inline code.
-- `{{key ref}}` citations, `[text](#s-5-3)` cross-references, and repository links.
+- Un título `#` en la primera línea, y la cita de la tesis debajo.
+- Encabezados `##` y `###`, cada uno con un `{#anchor}` opcional.
+- Párrafos y listas `-` o `1.` de un nivel.
+- Tablas de barras verticales con una fila de cabecera.
+- Negrita, cursiva y código en línea.
+- Citas `{{key ref}}`, referencias cruzadas `[text](#s-5-3)` y enlaces al repositorio.
 
-Raw HTML, horizontal rules, nested lists, `####` headings, and other quote blocks fail the build. Section anchors are `s-` plus the id with dots as hyphens, such as `s-1-4` or `s-r-2`.
+El HTML crudo, las reglas horizontales, las listas anidadas, los encabezados `####` y otros bloques de cita hacen fallar la construcción. Los anclas de sección son `s-` más el id con puntos como guiones, como `s-1-4` o `s-r-2`.
 
-## Listings
+## Listados
 
-- Cut every listing from a file in `capture/out/`. Never type a request or a response from memory.
-- Each listing line must appear in its source file exactly as written.
-- Mark a cut with `…` on its own line or inside a line.
-- Say what you cut in the `note`.
-- Name the source file in `source`, so the reader can open the full record.
+- Corta cada listado de un archivo en `capture/out/`. Nunca escribas una petición o una respuesta de memoria.
+- Cada línea del listado debe aparecer en su archivo de origen exactamente como está escrita.
+- Marca un corte con `…` en su propia línea o dentro de una línea.
+- Di qué cortaste en la `note`.
+- Nombra el archivo de origen en `source`, para que el lector pueda abrir el registro completo.
 
-## Recordings from a live system
+## Grabaciones de un sistema en vivo
 
-Some subjects cannot run offline in CI, such as a cluster runtime. Record them on your own machines and keep the proof in the repository.
+Algunos temas no se pueden ejecutar sin conexión en CI, como un entorno de ejecución de clúster. Grabalos en tus propias máquinas y guarda la prueba en el repositorio.
 
-- Put the raw recordings in `capture/lab/<experiment>/`, one folder for each experiment, with the scripts that made them.
-- Compute every chart and every quoted number from the raw files with `capture/run.py`. It writes one summary file for each data set to `capture/lab/summary/`.
-- Keep each run in the summary, not only the median. A chart needs the runs.
-- Make `capture.check` rebuild the summaries and compare them. For the recording itself, print one `skipped` line with the reason.
-- Name the machine and the count in every measured paragraph. Start that paragraph with **We measured**.
-- Never set numbers from two machines side by side as one comparison. Say that the machines differ.
-- State the window of a count. "103 of 103 during the outage" is a different claim from a count over the full run.
-- Remove secrets before anything reads the copy: keys, tokens, kubeconfigs, host names, public addresses, and names of people. Record each removal without the secret.
-- Keep each recording file small, and cut a long log to an excerpt file whose lines are exact.
+- Pon las grabaciones crudas en `capture/lab/<experiment>/`, una carpeta por experimento, con los scripts que las hicieron.
+- Calcula cada gráfico y cada número citado a partir de los archivos crudos con `capture/run.py`. Escribe un archivo de resumen por conjunto de datos en `capture/lab/summary/`.
+- Guarda cada ejecución en el resumen, no solo la mediana. Un gráfico necesita las ejecuciones.
+- Haz que `capture.check` reconstruya los resúmenes y los compare. Para la propia grabación, imprime una línea `skipped` con el motivo.
+- Nombra la máquina y el recuento en cada párrafo medido. Empieza ese párrafo con **We measured**.
+- Nunca pongas números de dos máquinas en paralelo como una sola comparación. Di que las máquinas difieren.
+- Declara la ventana de un recuento. «103 de 103 durante la caída» es una afirmación distinta de un recuento de toda la ejecución.
+- Quita los secretos antes de que nada lea la copia: claves, tokens, kubeconfigs, nombres de host, direcciones públicas y nombres de personas. Registra cada eliminación sin el secreto.
+- Mantén pequeño cada archivo de grabación, y corta un registro largo a un archivo de extracto cuyas líneas sean exactas.
 
-## Validate before the first review
+## Valida antes de la primera revisión
 
-A manual that passes the audit can still be short on proof. Do these before you ask for a review.
+Un manual que pasa la auditoría puede quedarse corto de pruebas. Haz esto antes de pedir una revisión.
 
-- List every sentence that says you did not test something. Run each one that your lab can run, and replace the sentence with the result.
-- Give the manual a last part named "Build". Write small programs that a reader can run, record one run of each, and show the recording.
-- Build the piece that the subject leaves to the user. For a runtime with no idle timer, that is the program that suspends idle work.
-- Include a failure drill: one script that causes each documented failure and prints the symptom, the state, the fix, and the time.
-- Set the headline claims of the project site beside your results in one table. Say which ones your runs confirm.
-- When a second run disagrees with the first, keep both and say that the cause is not found. Do not pick one.
-- Correct your own early conclusion when a later run or the raw file contradicts it.
+- Enumera cada frase que dice que no probaste algo. Ejecuta cada una que tu laboratorio pueda ejecutar y sustituye la frase por el resultado.
+- Dale al manual una última parte llamada «Build». Escribe programas pequeños que el lector pueda ejecutar, registra una ejecución de cada uno y muestra la grabación.
+- Construye la pieza que el tema deja al usuario. Para un entorno sin temporizador de inactividad, ese es el programa que suspende el trabajo inactivo.
+- Incluye un simulacro de fallo: un script que causa cada fallo documentado e imprime el síntoma, el estado, el arreglo y el tiempo.
+- Pon las afirmaciones principales del sitio del proyecto junto a tus resultados en una tabla. Di cuáles confirman tus ejecuciones.
+- Cuando una segunda ejecución no coincide con la primera, guarda las dos y di que no se encontró la causa. No elijas una.
+- Corrige tu propia conclusión temprana cuando una ejecución posterior o el archivo crudo la contradiga.
 
-## Two independent audits
+## Dos auditorías independientes
 
-Ask two reviewers who wrote none of the text. Give them the files, not your conclusions.
+Pide a dos revisores que no escribieron nada del texto. Dales los archivos, no tus conclusiones.
 
-- **Numbers and consistency.** Every measured number matches its recording and is the same in every section, figure, takeaway, and table. Every listing line is in its source file. Each measured paragraph names the right machine.
-- **Code-based claims.** Every flag, default, timer, limit, method, field, state, command, and error string matches the source at the pin. Each finding names a source file and line.
-- Confirm each finding against the evidence before you apply it. An audit can be wrong too.
-- Record which findings you applied, skipped, or partly applied, with the reason.
+- **Números y consistencia.** Cada número medido coincide con su grabación y es el mismo en cada sección, figura, conclusión y tabla. Cada línea de listado está en su archivo de origen. Cada párrafo medido nombra la máquina correcta.
+- **Afirmaciones sobre el código.** Cada opción, valor por defecto, temporizador, límite, método, campo, estado, comando y cadena de error coincide con la fuente en la fijación. Cada hallazgo nombra un archivo de origen y una línea.
+- Confirma cada hallazgo contra la prueba antes de aplicarlo. Una auditoría también puede equivocarse.
+- Registra qué hallazgos aplicaste, saltaste o aplicaste en parte, con el motivo.
 
-## Sources, quotes, and conflicts
+## Fuentes, citas y conflictos
 
-- Rank `sources` by authority. When two sources disagree, the higher one wins and the text says so.
-- Quote a rule word for word, then cite its key: `"quoted text" {{spec §3.1.5}}`.
-- Declare every citation key in `quoteSources`. Map it to a vendored file, or to `null` when the source cannot be vendored.
-- Paraphrase sources with a `null` key, such as an SDK. Never quote them.
-- When sources disagree, quote both sides in the section, say which one the manual follows, and link the register entry.
-- Keep the register in the sources reference section. Give it five columns: id, sources, choice, sections, and upstream status.
-- Never name or cite another guide, course, or book. Cite specifications, source code, papers, and the subject's own documentation.
+- Jerarquiza `sources` por autoridad. Cuando dos fuentes no coinciden, gana la de mayor autoridad y el texto lo dice.
+- Cita una regla palabra por palabra y después cita su clave: `"quoted text" {{spec §3.1.5}}`.
+- Declara cada clave de cita en `quoteSources`. Asígnala a un archivo incluido en el repositorio, o a `null` cuando la fuente no se pueda incluir.
+- Parafrasea las fuentes con clave `null`, como un SDK. Nunca las cites literalmente.
+- Cuando las fuentes no coinciden, cita los dos lados en la sección, di cuál sigue el manual y enlaza la entrada del registro.
+- Guarda el registro en la sección de referencia de fuentes. Dale cinco columnas: id, fuentes, elección, secciones y estado corriente arriba.
+- Nunca nombres ni cites otra guía, curso o libro. Cita especificaciones, código fuente, papers y la documentación del propio tema.
 
-## Prose limits
+## Límites de prosa
 
-| Limit | Value |
+| Límite | Valor |
 |---|---|
-| words in a sentence | at most 25 |
-| words in a thesis | at most 30, one sentence |
-| words in a figure claim | at most 28, one sentence ending with a period |
-| words in a takeaway | at most 20, an instruction in imperative mood |
-| sentences in a paragraph | at most 6 |
+| palabras en una frase | 25 como máximo |
+| palabras en una tesis | 30 como máximo, una frase |
+| palabras en una afirmación de figura | 28 como máximo, una frase que termina en punto |
+| palabras en una conclusión | 20 como máximo, una instrucción en imperativo |
+| frases en un párrafo | 6 como máximo |
 
-Write in the second person, about the mechanism. Define a term once, use it the same way everywhere, and add it to the glossary. Quotes, code, and citations are exempt from the limits.
+Escribe en segunda persona, sobre el mecanismo. Define un término una vez, úsalo igual en todas partes y añádelo al glosario. Las citas, el código y las referencias están exentos de los límites.
 
-Use no semicolons, no contractions, and no em or en dashes. Never write the word `may`. Use "can", or state the condition. Avoid the banned words in [references/prose-rules.md](references/prose-rules.md).
+No uses punto y coma, ni contracciones, ni rayas ni semirrayas. Nunca escribas la palabra `may`. Usa «can» o enuncia la condición. Evita las palabras prohibidas de [references/prose-rules.md](references/prose-rules.md).
 
-## Figure must-haves
+## Requisitos de figura
 
-Use the sibling `blueprint-figure` skill to draw the figures. Every figure in a manual must also meet these rules:
+Usa la habilidad hermana `blueprint-figure` para dibujar las figuras. Cada figura de un manual debe cumplir además estas reglas:
 
-- Use one of ten kinds: `sequence`, `structure`, `flow`, `comparison`, `timeline`, `tree`, `state`, `decision`, `layers`, `chart`.
-- Draw a measured result as a `chart` that reads a summary file. Plot each run as a dot, add a median line, and label the lines directly.
-- Keep one chart for each data set. A second section links to it.
-- Show the real system: real ids, field names, method names, and sequence numbers from a capture.
-- Make one claim of at most 28 words. The caption says how to read the figure, then names its capture file.
-- Never draw generic boxes such as "Component A", stat cards, or progress bars.
-- Compare two behaviors of the subject. Never compare against an earlier build.
-- Give each hue one meaning per manual. `rose` is failure, `grey` is outside the subject, `amber` is lifecycle, `teal` is durable state.
-- Draw exchanges with the eight arrow styles below. Figure 0.1 teaches the ones the manual uses.
-- Use `viewBox="0 0 640 H"` with H at most 760, text at least 11 units, and a file of at most 40 KB.
-- Put a `<title>` and a `<desc>` of at least 40 characters on the root, which has `role="img"`.
-- Start every `id` in the SVG with the figure id, because all figures share one page.
-- Write colours only as `var(--m-<token>, #hex)`, with the light value of the token as the hex.
+- Usa uno de diez tipos: `sequence`, `structure`, `flow`, `comparison`, `timeline`, `tree`, `state`, `decision`, `layers`, `chart`.
+- Dibuja un resultado medido como un `chart` que lee un archivo de resumen. Traza cada ejecución como un punto, añade una línea de mediana y etiqueta las líneas directamente.
+- Mantén un gráfico por conjunto de datos. Una segunda sección enlaza a él.
+- Muestra el sistema real: ids, nombres de campo, nombres de método y números de secuencia reales de una captura.
+- Haz una afirmación de 28 palabras como máximo. El pie dice cómo se lee la figura y después nombra su archivo de captura.
+- Nunca dibujes cajas genéricas como «Component A», tarjetas de métricas ni barras de progreso.
+- Compara dos comportamientos del tema. Nunca compares con una versión anterior.
+- Dale a cada tono un significado por manual. `rose` es fallo, `grey` es fuera del tema, `amber` es ciclo de vida, `teal` es estado duradero.
+- Dibuja los intercambios con los ocho estilos de flecha de abajo. La figura 0.1 enseña los que usa el manual.
+- Usa `viewBox="0 0 640 H"` con H como máximo 760, texto de al menos 11 unidades y un archivo de 40 KB como máximo.
+- Pon un `<title>` y un `<desc>` de al menos 40 caracteres en la raíz, que tiene `role="img"`.
+- Empieza cada `id` del SVG por el id de la figura, porque todas las figuras comparten una página.
+- Escribe los colores solo como `var(--m-<token>, #hex)`, con el valor claro del token como hex.
 
-| Arrow style | Means |
+| Estilo de flecha | Significa |
 |---|---|
-| solid ink | a call or request |
-| dashed ink | a reply |
-| solid teal | a durable write |
-| dashed amber | a state change |
-| solid plum | a model call or compute |
-| dashed olive | an effect outside the system |
-| dotted indigo | a stream or an event |
-| dashed rose | a failure |
+| tinta sólida | una llamada o petición |
+| tinta discontinua | una respuesta |
+| teal sólido | una escritura duradera |
+| ámbar discontinuo | un cambio de estado |
+| ciruela sólido | una llamada al modelo o cómputo |
+| oliva discontinuo | un efecto fuera del sistema |
+| índigo punteado | un flujo o un evento |
+| rosa discontinuo | un fallo |
 
-## Object forms and project marks
+## Formas de objeto y marcas de proyecto
 
-The cover plate and the architecture figures show things, not data. A row of identical cubes says nothing.
+La placa de cubierta y las figuras de arquitectura muestran cosas, no datos. Una fila de cubos idénticos no dice nada.
 
-- Give each object a form that says what it is: a terminal for a client, a unit with ports for a gateway, a tower for a server, a cylinder for a database, a bucket for an object store.
-- Show containment with surfaces: a slab for a host, a floor tile for a group, an open frame for a pod, walls for a sandbox.
-- Show the state that matters. Draw a stopped or suspended workload as a dashed ghost beside the solid running form.
-- Make the size and the position of an object reflect its role. Put the main event at the centre.
-- Put the real project mark on the object that runs that project. Take the mark from the official artwork, never from memory.
-- Draw a mark in one palette colour, projected onto the face it sits on. Leave it out when it does not read at 28 to 40 units.
-- Record the source and the license or trademark note of each mark beside its path data.
-- Say on the sources page that the marks belong to their owners and identify the projects.
-- Use forms and marks on the cover and on architecture figures. Keep charts, timelines, and decision figures flat.
+- Dale a cada objeto una forma que diga qué es: una terminal para un cliente, una unidad con puertos para una pasarela, una torre para un servidor, un cilindro para una base de datos, un cubo para un almacén de objetos.
+- Muestra la contención con superficies: una losa para un host, una teja de suelo para un grupo, un marco abierto para un pod, paredes para un sandbox.
+- Muestra el estado que importa. Dibuja una carga detenida o suspendida como un fantasma discontinuo junto a la forma sólida en ejecución.
+- Haz que el tamaño y la posición de un objeto reflejen su papel. Pon el evento principal en el centro.
+- Pon la marca real del proyecto en el objeto que ejecuta ese proyecto. Toma la marca del arte oficial, nunca de memoria.
+- Dibuja una marca en un solo color de la paleta, proyectada sobre la cara en la que se apoya. Déjala fuera cuando no se lea a 28 o 40 unidades.
+- Registra el origen y la nota de licencia o marca de cada marca junto a sus datos de trazado.
+- Di en la página de fuentes que las marcas pertenecen a sus dueños e identifica los proyectos.
+- Usa formas y marcas en la cubierta y en las figuras de arquitectura. Mantén planos los gráficos, las líneas de tiempo y las figuras de decisión.
 
-Inside the AI Engineering from Scratch repo, the forms are in `manuals/_shared/forms.js`, the marks are in `manuals/_shared/marks.js`, and the figure kit draws a mark with `mark`. `manuals/agent-substrate-101/` is the worked example.
+Dentro del repositorio AI Engineering from Scratch, las formas están en `manuals/_shared/forms.js`, las marcas están en `manuals/_shared/marks.js`, y el kit de figuras dibuja una marca con `mark`. `manuals/agent-substrate-101/` es el ejemplo resuelto.
 
-## Review figures as images
+## Revisa las figuras como imágenes
 
-A figure that passes the lint can still be hard to read. Judge the render, not the source.
+Una figura que pasa el lint puede seguir siendo difícil de leer. Juzga el render, no la fuente.
 
-- Render each figure at the page width and at twice that, in the light theme and the dark theme, and look at it.
-- Ask if a reader gets the one claim in five seconds, and if each object is clear without its label.
-- Fix crowding, overlap, clipped labels, and labels far from what they name. Then render and look again.
-- Do at least three rounds for an ordinary figure and four for the cover.
-- Check a figure against its section. A caption must not claim more than the recording shows.
+- Renderiza cada figura al ancho de la página y al doble, en tema claro y en tema oscuro, y mírala.
+- Pregunta si un lector capta la afirmación única en cinco segundos, y si cada objeto queda claro sin su etiqueta.
+- Corrige el amontonamiento, el solape, las etiquetas recortadas y las etiquetas lejos de lo que nombran. Después renderiza y vuelve a mirar.
+- Haz al menos tres rondas para una figura corriente y cuatro para la cubierta.
+- Contrasta una figura con su sección. Un pie no debe afirmar más de lo que muestra la grabación.
 
-## Build and audit
+## Construye y audita
 
-Inside the AI Engineering from Scratch repo, run these from the repository root:
+Dentro del repositorio AI Engineering from Scratch, ejecuta esto desde la raíz del repositorio:
 
 ```bash
 node --test site/test_manuals.js
@@ -258,9 +261,9 @@ node manuals/_shared/figkit.js build manuals/<id>
 node scripts/audit_manuals.js --manual <id>
 ```
 
-Outside the repo, build your own audit from [references/audit.md](references/audit.md). It lists each check, so you can write it as one script. Fix the text, never the limit. A manual does not merge until the audit prints `TOTAL 0`.
+Fuera del repositorio, construye tu propia auditoría a partir de [references/audit.md](references/audit.md). Lista cada comprobación, así puedes escribirla como un solo script. Corrige el texto, nunca el límite. Un manual no se integra hasta que la auditoría imprime `TOTAL 0`.
 
-Audit the tree that you commit, not the tree on your disk. An ignore rule can drop a file that a listing cites, and the local audit still passes.
+Audita el árbol que confirmas, no el árbol de tu disco. Una regla de ignore puede dejar fuera un archivo que cita un listado, y la auditoría local sigue pasando.
 
 ```bash
 git add manuals/<id>
@@ -268,46 +271,46 @@ STAGED=$(mktemp -d)
 git checkout-index -a --prefix="$STAGED/" && (cd "$STAGED" && node scripts/audit_manuals.js --manual <id>)
 ```
 
-Inside the repo, also do these before the first push:
+Dentro del repositorio, haz también esto antes del primer push:
 
-- Check that `.gitignore` keeps the recorded `.log` files of your capture folder. Add an exception when it does not.
-- Add the manual to one topic in `cheatsheets/topics.yaml`, then run `node scripts/cheatsheets/generate.js --stamp <topic id>`.
-- Preview with `node site/build-manuals.js --drafts`, and serve `site/` with a static server.
+- Comprueba que `.gitignore` conserva los archivos `.log` grabados de tu carpeta de captura. Añade una excepción cuando no lo haga.
+- Añade el manual a un tema de `cheatsheets/topics.yaml` y después ejecuta `node scripts/cheatsheets/generate.js --stamp <topic id>`.
+- Previsualiza con `node site/build-manuals.js --drafts` y sirve `site/` con un servidor estático.
 
-## Commit rules
+## Reglas de commit
 
-- Size commits by judgment. A section with its figures and the captures it adds is a good unit. A small fix across sections can be one commit.
-- Use the message `feat(manual/<id>): <section slug>`.
-- Never commit generated output. Inside the repo, that is `site/manual-<id>.html`, `site/manuals.html`, and `site/manuals-data.js`.
-- Keep `status` at `draft` until the manual is complete. A `ready` manual needs a `README.md`.
-- Update vendored sources only together with the `pin` in `manual.json`.
+- Dimensiona los commits por criterio. Una sección con sus figuras y las capturas que añade es una buena unidad. Un arreglo pequeño repartido por secciones puede ser un solo commit.
+- Usa el mensaje `feat(manual/<id>): <section slug>`.
+- Nunca confirmes salida generada. Dentro del repositorio, eso es `site/manual-<id>.html`, `site/manuals.html` y `site/manuals-data.js`.
+- Mantén `status` en `draft` hasta que el manual esté completo. Un manual `ready` necesita un `README.md`.
+- Actualiza las fuentes incluidas solo junto con la `pin` de `manual.json`.
 
-## Check before you finish
+## Comprueba antes de terminar
 
-- [ ] `manual.json` validates, and `pin` has subject, version, source, commit, date, and verified.
-- [ ] Every section title names one thing that the specification defines.
-- [ ] Every section has a thesis, an outcome sentence in its first two paragraphs, one takeaways block, and a `Sources:` line.
-- [ ] Every `json`, `jsonl`, `http`, and `sse` block is a `listing` with a capture source.
-- [ ] The capture check runs offline and reports no drift.
-- [ ] Every quote of 24 or more characters is found word for word in its vendored file.
-- [ ] Every conflict has a register id, and each section that meets it links that id.
-- [ ] Every figure SVG is used by a document and matches its source script.
-- [ ] Every figure was viewed as a rendered image, and each chart plots its runs.
-- [ ] The cover and the architecture figures use forms that say what each object is, with marks from official artwork.
-- [ ] Each "we did not test" sentence that the lab can answer is replaced by a result.
-- [ ] The build part has demos with their sources and one recorded run of each.
-- [ ] Each measured paragraph names its machine and count, and no comparison mixes two machines.
-- [ ] Two independent audits ran, and each finding is applied, skipped, or partly applied with a reason.
-- [ ] The audit prints `TOTAL 0` on the staged tree.
-- [ ] The manual is in a cheat sheet topic, and the recordings hold no secret, host name, or address.
-- [ ] Commits are sized by judgment, with messages such as `feat(manual/<id>): <section slug>`.
+- [ ] `manual.json` valida, y `pin` tiene subject, version, source, commit, date y verified.
+- [ ] Cada título de sección nombra una cosa que la especificación define.
+- [ ] Cada sección tiene una tesis, una frase de resultado en sus dos primeros párrafos, un bloque de conclusiones y una línea `Sources:`.
+- [ ] Cada bloque `json`, `jsonl`, `http` y `sse` es un `listing` con un origen de captura.
+- [ ] La comprobación de captura corre sin conexión y no informa de deriva.
+- [ ] Cada cita de 24 caracteres o más se encuentra palabra por palabra en su archivo incluido.
+- [ ] Cada conflicto tiene un id de registro, y cada sección que lo encuentra enlaza ese id.
+- [ ] Cada figura SVG la usa un documento y coincide con su script de origen.
+- [ ] Cada figura se miró como imagen renderizada, y cada gráfico traza sus ejecuciones.
+- [ ] La cubierta y las figuras de arquitectura usan formas que dicen qué es cada objeto, con marcas tomadas del arte oficial.
+- [ ] Cada frase «we did not test» que el laboratorio pueda responder se sustituye por un resultado.
+- [ ] La parte de construcción tiene demostraciones con sus fuentes y una ejecución grabada de cada una.
+- [ ] Cada párrafo medido nombra su máquina y su recuento, y ninguna comparación mezcla dos máquinas.
+- [ ] Se ejecutaron dos auditorías independientes, y cada hallazgo se aplicó, se saltó o se aplicó en parte con un motivo.
+- [ ] La auditoría imprime `TOTAL 0` sobre el árbol preparado.
+- [ ] El manual está en un tema de la hoja de referencia, y las grabaciones no guardan ningún secreto, nombre de host ni dirección.
+- [ ] Los commits están dimensionados por criterio, con mensajes como `feat(manual/<id>): <section slug>`.
 
-## Files
+## Archivos
 
-- [references/manual-json.md](references/manual-json.md): every field of `manual.json`, with a starter file.
-- [references/section-template.md](references/section-template.md): a section skeleton with each fence kind.
-- [references/research-and-sources.md](references/research-and-sources.md): the fact brief, vendoring, quotes, and the conflict register.
-- [references/capture-kit.md](references/capture-kit.md): how to record deterministic captures and check them for drift.
-- [references/prose-rules.md](references/prose-rules.md): the limits and the full banned word list.
-- [references/audit.md](references/audit.md): every audit rule, and how to reproduce the audit outside the repo.
-- Inside the AI Engineering from Scratch repo, also see `manuals/AUTHORING.md`, `manuals/manual.schema.json`, and `manuals/a2a-101/`.
+- [references/manual-json.md](references/manual-json.md): cada campo de `manual.json`, con un archivo de inicio.
+- [references/section-template.md](references/section-template.md): un esqueleto de sección con cada tipo de cerco.
+- [references/research-and-sources.md](references/research-and-sources.md): el resumen de hechos, la inclusión de fuentes, las citas y el registro de conflictos.
+- [references/capture-kit.md](references/capture-kit.md): cómo grabar capturas deterministas y comprobarlas en busca de deriva.
+- [references/prose-rules.md](references/prose-rules.md): los límites y la lista completa de palabras prohibidas.
+- [references/audit.md](references/audit.md): cada regla de auditoría, y cómo reproducir la auditoría fuera del repositorio.
+- Dentro del repositorio AI Engineering from Scratch, mira también `manuals/AUTHORING.md`, `manuals/manual.schema.json` y `manuals/a2a-101/`.

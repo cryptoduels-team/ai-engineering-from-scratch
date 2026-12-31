@@ -6,10 +6,10 @@ Los momentos empiezan en 0. Después de un paso, $m = (1 - \beta_1) g$, que es s
 
 En $t = 1$, $\hat m = g$ y $\hat v = g^2$. El update es $\eta g / (|g| + \epsilon)$, que es aproximadamente $\eta$ veces el signo de $g$. Adam es invariante a la escala del gradiente. Por eso una sola tasa de aprendizaje funciona para parámetros con gradientes de tamaños muy diferentes.
 
-## Weight decay desacoplado
+## Decaimiento de pesos desacoplado
 
 La regularización L2 suma $\lambda \theta$ al gradiente. En Adam, ese término luego pasa por la división por $\sqrt{\hat v}$, así que los parámetros con gradientes grandes reciben casi ningún decaimiento. AdamW aplica el decaimiento directamente a los parámetros. Entonces cada parámetro se encoge por el mismo factor $1 - \eta \lambda$ en cada paso.
 
-## Hacia dónde va esto
+## Cómo seguir
 
-AdamW con warmup y decaimiento coseno es el optimizador por defecto para transformers en las fases posteriores. La lección sobre schedules de tasa de aprendizaje cambia $\eta$ en cada paso alrededor de este mismo update.
+AdamW con calentamiento y decaimiento cosenoidal es el optimizador por defecto para transformers en las fases posteriores. En la lección sobre cómo programar la tasa de aprendizaje, se ajusta $\eta$ en cada paso de esta misma regla de actualización.

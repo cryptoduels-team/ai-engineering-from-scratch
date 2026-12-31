@@ -1,17 +1,17 @@
-# Tool sandbox
+# Sandbox de herramientas
 
-One actor that runs shell commands it does not trust. Egress is denied except for one package mirror, the actor has a CPU and a memory limit, and a revert returns it to a clean snapshot after each task.
+Un actor que ejecuta comandos de shell en los que no confía. La salida está denegada salvo para un espejo de paquetes, el actor tiene límites de CPU y memoria, y una reversión lo devuelve a una instantánea limpia después de cada tarea.
 
-## Files
+## Archivos
 
-- `sandbox.py`: `POST /` with `{"cmd": "..."}` runs the command in `/work` and returns the exit code and output.
-- `client.py`: sends one command and prints the status, the time, and the reply.
-- `cluster.yaml`: the namespace, an in-cluster package mirror, and a pool of one worker.
-- `template.yaml`: 500 millicores and 256 MiB for each sandbox.
-- `egress-policy.yaml`: one `http` rule for the mirror. All other hosts are denied.
-- `run.sh`: `setup` deploys, `record` runs six tasks with a revert after each.
+- `sandbox.py`: `POST /` con `{"cmd": "..."}` ejecuta el comando en `/work` y devuelve el código de salida y la salida.
+- `client.py`: envía un comando e imprime el estado, el tiempo y la respuesta.
+- `cluster.yaml`: el namespace, un espejo de paquetes en el clúster y un pool de un worker.
+- `template.yaml`: 500 millicores y 256 MiB para cada sandbox.
+- `egress-policy.yaml`: una regla `http` para el espejo. Todos los demás hosts están denegados.
+- `run.sh`: `setup` despliega, `record` ejecuta seis tareas con una reversión después de cada una.
 
-## Run
+## Ejecutar
 
 ```bash
 export REGISTRY=localhost:5001
@@ -20,21 +20,21 @@ OUT=./out ./run.sh record
 cat out/tasks.tsv
 ```
 
-## The six tasks
+## Las seis tareas
 
-1. Download a file from the allowed mirror.
-2. Send data to an outside host by name.
-3. Send data to an outside host by IP address.
-4. Reach the Kubernetes API by its Service name.
-5. Do 2 seconds of CPU work on the 500 millicore limit.
-6. Allocate more memory than the 256 MiB limit.
+1. Descargar un archivo del espejo permitido.
+2. Enviar datos a un host externo por nombre.
+3. Enviar datos a un host externo por dirección IP.
+4. Alcanzar la API de Kubernetes por su nombre de Service.
+5. Hacer 2 segundos de trabajo de CPU con el límite de 500 millicores.
+6. Asignar más memoria que el límite de 256 MiB.
 
-After each task, `run.sh` reverts the actor and checks that `/work` is empty again. Our recorded run is in `capture/lab/N-demos/tool-sandbox/`. Two changes came after it. `setup` now stops at the first step that fails. The sandbox now keeps only the last 2,000 characters of output while a command runs, where it held all output in memory. The recorded tasks printed less, so their results are the same.
+Después de cada tarea, `run.sh` revierte el actor y comprueba que `/work` vuelve a estar vacío. Nuestra ejecución grabada está en `capture/lab/N-demos/tool-sandbox/`. Dos cambios llegaron después. `setup` ahora se detiene en el primer paso que falla. El sandbox ahora conserva solo los últimos 2.000 caracteres de salida mientras corre un comando, donde antes guardaba toda la salida en memoria. Las tareas grabadas imprimieron menos, así que sus resultados son los mismos.
 
-## Limits
+## Límites
 
-This demo has no authentication on the actor. Any caller that can reach it can run commands. The egress policy and the limits bound what a command can do, not who can send one.
+Este demo no tiene autenticación en el actor. Cualquier llamador que pueda alcanzarlo puede ejecutar comandos. La política de salida y los límites acotan lo que puede hacer un comando, no quién puede enviarlo.
 
-## Needs
+## Necesita
 
-`python3`, `kubectl`, `kubectl-ate`, `docker`, `jq`, and Agent Substrate v1.0.0.
+`python3`, `kubectl`, `kubectl-ate`, `docker`, `jq` y Agent Substrate v1.0.0.

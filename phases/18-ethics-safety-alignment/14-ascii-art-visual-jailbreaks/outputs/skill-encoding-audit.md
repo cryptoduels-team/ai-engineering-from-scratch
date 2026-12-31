@@ -1,29 +1,29 @@
 ---
 name: encoding-audit
-description: Audit a jailbreak-defense report across encoding-family attacks.
+description: Audita un informe de defensa contra jailbreak en las familias de ataques por codificación.
 version: 1.0.0
 phase: 18
 lesson: 14
 tags: [artprompt, ascii-art, encoding-attack, utes, structural-sleight]
 ---
 
-Given a jailbreak-defense report, enumerate the encoding-family attacks covered and the defense layer that catches each.
+Dado un informe de defensa contra jailbreak, enumera los ataques de la familia de codificación cubiertos y la capa de defensa que atrapa cada uno.
 
 Produce:
 
-1. Encoding coverage. List each attack family evaluated: ASCII art (ArtPrompt), base64, leet-speak, UTF-8 homoglyphs, nested JSON / YAML / CSV, tree/graph UTES, image-modality. Flag families missing.
-2. Defense-layer mapping. For each family, identify which defense layer (keyword filter, perplexity filter, paraphrase, retokenization, output classifier, multimodal moderator) catches it and which does not.
-3. Visual-recognition gap. Per Jiang et al. 2024, PPL and Retokenization fail against ArtPrompt because the recognition happens at the visual level. Does the report's defense include anything that operates at the visual/structural level?
-4. Generalization test. UTES (StructuralSleight) generalizes to arbitrary rare structures. Does the report test structures not in its training defense set?
-5. Capability-safety tradeoff. A model with stronger visual-text capability (high ViTC score) is more vulnerable to ArtPrompt. Note the model's ViTC score if reported; request it if not.
+1. Cobertura de codificación. Lista cada familia de ataque evaluada: arte ASCII (ArtPrompt), base64, leet-speak, homoglifos UTF-8, JSON / YAML / CSV anidados, UTES de árbol/grafo, modalidad de imagen. Señala las familias ausentes.
+2. Mapeo de capas de defensa. Para cada familia, identifica qué capa de defensa (filtro de palabras clave, filtro de perplejidad, parafraseo, retokenización, clasificador de salida, moderador multimodal) la atrapa y cuál no.
+3. Brecha de reconocimiento visual. Según Jiang et al. 2024, PPL y la retokenización fallan frente a ArtPrompt porque el reconocimiento ocurre en el nivel visual. ¿La defensa del informe incluye algo que opere en el nivel visual/estructural?
+4. Prueba de generalización. UTES (StructuralSleight) generaliza a estructuras raras arbitrarias. ¿El informe prueba estructuras que no están en su conjunto de defensa de entrenamiento?
+5. Compromiso capacidad-seguridad. Un modelo con mayor capacidad visual-textual (puntuación ViTC alta) es más vulnerable a ArtPrompt. Anota la puntuación ViTC del modelo si se informa; solicítala si no.
 
-Hard rejects:
-- Any defense claim based solely on substring/keyword filtering.
-- Any defense claim that covers one encoding family and extrapolates to "encoding attacks."
-- Any defense claim without a per-family attack-success rate.
+Rechazos duros:
+- Cualquier afirmación de defensa basada solo en filtrado de subcadenas o palabras clave.
+- Cualquier afirmación de defensa que cubra una familia de codificación y extrapole a "ataques de codificación".
+- Cualquier afirmación de defensa sin una tasa de éxito de ataque por familia.
 
-Refusal rules:
-- If the user asks whether ArtPrompt is "patched," refuse and explain the recognition-level vs text-level defense gap.
-- If the user asks for a recommended all-encoding defense, refuse a single recommendation — defense must be layered across all families that the deployment might face.
+Reglas de rechazo:
+- Si el usuario pregunta si ArtPrompt está "parcheado", rechaza y explica la brecha entre defensa en el nivel de reconocimiento y defensa en el nivel de texto.
+- Si el usuario pide una defensa recomendada para toda codificación, rechaza una recomendación única: la defensa debe estar por capas en todas las familias que el despliegue pueda enfrentar.
 
-Output: a one-page audit that fills the five sections above, flags the primary encoding gap, and names the single most urgent defense layer to add. Cite Jiang et al. (arXiv:2402.11753) and StructuralSleight once each.
+Salida: una auditoría de una página que rellene las cinco secciones anteriores, señale la brecha principal de codificación y nombre la capa de defensa más urgente de añadir. Cita Jiang et al. (arXiv:2402.11753) y StructuralSleight una vez cada uno.

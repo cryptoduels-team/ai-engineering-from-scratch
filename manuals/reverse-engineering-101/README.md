@@ -1,62 +1,62 @@
 # Reverse Engineering 101
 
-rea, the `rea-agents` package at 6.7.0, with the Ghidra 12.1.4 provider, from the first `rea doctor` to an agent that keeps an evidence ledger over MCP. The web edition is at [aiengineeringfromscratch.com/manual-reverse-engineering-101.html](https://aiengineeringfromscratch.com/manual-reverse-engineering-101.html), and each release of the course attaches the PDF as `aiefs-manual-reverse-engineering-101.pdf`.
+rea, el paquete `rea-agents` en 6.7.0, con el proveedor de Ghidra 12.1.4, desde el primer `rea doctor` hasta un agente que mantiene un libro de evidencia por MCP. La edición web está en [aiengineeringfromscratch.com/manual-reverse-engineering-101.html](https://aiengineeringfromscratch.com/manual-reverse-engineering-101.html), y cada release del curso adjunta el PDF como `aiefs-manual-reverse-engineering-101.pdf`.
 
-## What is in it
+## Qué contiene
 
-- 26 sections in 8 parts, then six reference sections. Part 1 puts rea on one page, Part 2 covers the right to analyze and the install, Parts 3 to 5 cover the artifact, the Ghidra provider, and the Evidence record, Part 6 covers JavaScript and WASM, Part 7 proves a rebuild equal, and Part 8 drives rea from an agent.
-- A cover plate and the figures that the figure index lists, drawn with the figure kit from the capture files. They animate on the web and show the final frame in print.
-- A capture kit in `capture/`, in Python with the standard library only. It runs the real `rea` command line and its MCP server with Ghidra and writes what they return to `capture/out/`.
-- Listings cut from `capture/out/`, and quotes checked against the rea README and documentation at the tag.
-- Four fixture programs written for this manual: `ledger.c` with four functions, `ledger-main.c`, a six-file JavaScript application, and a WebAssembly text module. The fixtures also hold an Evidence bundle that rea 6.5.0 wrote and two small Claude Code configuration files for `rea setup`.
+- 26 secciones en 8 partes, y luego seis secciones de referencia. La parte 1 pone rea en una página, la parte 2 cubre el derecho a analizar y la instalación, las partes 3 a 5 cubren el artefacto, el proveedor de Ghidra y el registro de Evidence, la parte 6 cubre JavaScript y WASM, la parte 7 demuestra que una reconstrucción es igual, y la parte 8 maneja rea desde un agente.
+- Una lámina de portada y las figuras que enumera el índice de figuras, dibujadas con el kit de figuras a partir de los archivos de captura. Se animan en la web y muestran el cuadro final en impresión.
+- Un kit de captura en `capture/`, en Python solo con la biblioteca estándar. Ejecuta la línea de comandos real de `rea` y su servidor MCP con Ghidra, y escribe lo que devuelven en `capture/out/`.
+- Listados cortados de `capture/out/`, y citas comprobadas contra el README y la documentación de rea en el tag.
+- Cuatro programas fixture escritos para este manual: `ledger.c` con cuatro funciones, `ledger-main.c`, una aplicación JavaScript de seis archivos, y un módulo de texto de WebAssembly. Los fixtures también guardan un paquete de Evidence que escribió rea 6.5.0 y dos archivos pequeños de configuración de Claude Code para `rea setup`.
 
-## Files
+## Archivos
 
-| Path | Holds |
+| Ruta | Contiene |
 |---|---|
-| `manual.json` | the manifest: the pin, the parts, the palette, the sources, the cover plate |
-| `front.md`, `sections/` | the text, one file per section |
-| `figures/src/` | the figure sources, built to `figures/*.svg` |
-| `capture/` | the kit, its fixtures, and its recorded output in `capture/out/` |
-| `examples/` | `mcp-registration.json`, the MCP registration that section 8.1 lists |
+| `manual.json` | el manifiesto: el pin, las partes, la paleta, las fuentes, la lámina de portada |
+| `front.md`, `sections/` | el texto, un archivo por sección |
+| `figures/src/` | las fuentes de las figuras, convertidas en `figures/*.svg` |
+| `capture/` | el kit, sus fixtures y su salida grabada en `capture/out/` |
+| `examples/` | `mcp-registration.json`, el registro MCP que enumera la sección 8.1 |
 
-## The pin
+## El pin
 
-| Item | Value |
+| Elemento | Valor |
 |---|---|
-| rea | `rea-agents` 6.7.0, published 2026-10-18, tag `rea-agents-6.7.0`, commit `27dc42d10249f0410904a75c0997842eb03b931c` |
-| Ghidra | 12.1.4 PUBLIC, built 2026-Sep-21 |
+| rea | `rea-agents` 6.7.0, publicado el 2026-10-18, tag `rea-agents-6.7.0`, commit `27dc42d10249f0410904a75c0997842eb03b931c` |
+| Ghidra | 12.1.4 PUBLIC, compilada el 2026-Sep-21 |
 | JDK | OpenJDK 21.0.12.1 |
-| Verified | 2026-10-18 |
+| Verificado | 2026-10-18 |
 
-Release 6.7.0 holds the changes of 6.6.0, which was tagged but not published to npm. The WebAssembly and Go providers, the raw-binary format, and `DISCLAIMER.md` came in 6.5.0. Every claim in this manual describes 6.7.0, and every capture was recorded again with it.
+La release 6.7.0 lleva los cambios de 6.6.0, que se marcó con tag pero no se publicó en npm. Los proveedores de WebAssembly y Go, el formato de binario crudo y `DISCLAIMER.md` llegaron en 6.5.0. Cada afirmación de este manual describe 6.7.0, y cada captura se grabó de nuevo con ella.
 
-## The recording host
+## El host de grabación
 
-The kit was recorded on one Mac with macOS 26.2 on Apple silicon, with these versions:
+El kit se grabó en una Mac con macOS 26.2 sobre Apple silicon, con estas versiones:
 
-| Item | Version |
+| Elemento | Versión |
 |---|---|
-| rea | `rea-agents` 6.7.0 from the npx cache, Node 22.22.0 |
-| Ghidra | 12.1.4 from Homebrew, `GHIDRA_INSTALL_DIR=/opt/homebrew/Cellar/ghidra/12.1.4/libexec` |
-| JDK | OpenJDK 21.0.12.1 from Homebrew, `JAVA_HOME=/opt/homebrew/opt/openjdk@21` |
+| rea | `rea-agents` 6.7.0 de la caché de npx, Node 22.22.0 |
+| Ghidra | 12.1.4 de Homebrew, `GHIDRA_INSTALL_DIR=/opt/homebrew/Cellar/ghidra/12.1.4/libexec` |
+| JDK | OpenJDK 21.0.12.1 de Homebrew, `JAVA_HOME=/opt/homebrew/opt/openjdk@21` |
 | clang | Apple clang 17.0.0 |
-| WABT | 1.0.42 from Homebrew. `inspect-wasm-artifact` runs its tools through `REA_WABT_BIN_DIRECTORY`. |
+| WABT | 1.0.42 de Homebrew. `inspect-wasm-artifact` ejecuta sus herramientas a través de `REA_WABT_BIN_DIRECTORY`. |
 
-## Run the kit
+## Ejecutar el kit
 
 ```bash
 cd manuals/reverse-engineering-101
 python3 capture/run.py --check
 ```
 
-The check captures again into a temporary directory. Then it compares each file with `capture/out/` after it masks timestamps, durations, run ids, temporary paths, and process ids. If rea 6.7.0, Ghidra 12.1.4, or JDK 21 is absent, the check prints `skipped` with the reason and exits 0. A full run takes about 125 s on the recording host, and `capture/README.md` lists every file it writes and every cut it makes.
+La comprobación captura de nuevo en un directorio temporal. Luego compara cada archivo con `capture/out/` después de enmascarar marcas de tiempo, duraciones, ids de ejecución, rutas temporales e ids de proceso. Si faltan rea 6.7.0, Ghidra 12.1.4 o JDK 21, la comprobación imprime `skipped` con el motivo y sale con 0. Una ejecución completa tarda unos 125 s en el host de grabación, y `capture/README.md` enumera cada archivo que escribe y cada corte que hace.
 
-Run `python3 capture/run.py` to record the files again, and `python3 capture/run.py --build-fixtures` to rebuild the fixture binaries. Another clang changes the executables and the objects, and with them every SHA-256, `evidence_id`, and bundle digest in `capture/out/`, so a rebuild needs a new recording.
+Ejecuta `python3 capture/run.py` para grabar los archivos de nuevo, y `python3 capture/run.py --build-fixtures` para reconstruir los binarios fixture. Otro clang cambia los ejecutables y los objetos, y con ellos cada SHA-256, cada `evidence_id` y cada digest de paquete en `capture/out/`, así que una reconstrucción necesita una grabación nueva.
 
-## Build and check
+## Compilar y comprobar
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 node manuals/_shared/figkit.js build manuals/reverse-engineering-101
@@ -64,4 +64,4 @@ node site/build-manuals.js
 node scripts/audit_manuals.js --manual reverse-engineering-101
 ```
 
-On a host with rea, Ghidra, and the JDK, the audit runs the full capture check, which takes about two minutes. Set `AIEFS_CAPTURE_SKIP=1` to skip that check. The audit must report `TOTAL 0`. See [manuals/AUTHORING.md](../AUTHORING.md) for the contract.
+En un host con rea, Ghidra y el JDK, la auditoría ejecuta la comprobación completa de captura, que tarda unos dos minutos. Define `AIEFS_CAPTURE_SKIP=1` para omitir esa comprobación. La auditoría debe informar `TOTAL 0`. Consulta [manuals/AUTHORING.md](../AUTHORING.md) para el contrato.

@@ -1,23 +1,23 @@
-# Feedback Theme Board
+# Tablero de temas de retroalimentación
 
-Group product feedback with inspectable phrase evidence, count distinct sources, and export local issue drafts.
+Agrupa la retroalimentación de producto con evidencia de frases inspeccionable, cuenta fuentes distintas y exporta borradores locales de incidencias.
 
-You finish with a portable evidence board, JSON summary and unsent Markdown investigation drafts.
+Terminas con un tablero de evidencia portable, un resumen JSON y borradores de investigación en Markdown sin enviar.
 
-## Run the finished tool
+## Ejecuta la herramienta terminada
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 cd projects/feedback-theme-board/solution
 node cli.ts sample.jsonl themes.json output
 ```
 
-The sample is authored for this project. Substitute your own input through the same CLI. No model key is needed for the baseline. See the command help before enabling an optional external adapter.
+La muestra está creada para este proyecto. Sustituye tu propia entrada por la misma CLI. No hace falta clave de modelo para la línea base. Consulta la ayuda del comando antes de habilitar un adaptador externo opcional.
 
-## Build it yourself
+## Constrúyelo tú mismo
 
-Start with [development setup](../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md) and [data management](../../phases/00-setup-and-tooling/09-data-management/docs/en.md). You should be able to read a JSON object, call a function, run a terminal command and interpret a failing test before starting.
+Empieza con [configuración del entorno](../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md) y [gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Deberías poder leer un objeto JSON, llamar a una función, ejecutar un comando de terminal e interpretar una prueba que falla antes de empezar.
 
 ```bash
 python3 scripts/project_test.py feedback-theme-board --init my-feedback-theme-board
@@ -25,25 +25,25 @@ python3 scripts/project_test.py feedback-theme-board --stage 1 --path my-feedbac
 python3 scripts/project_test.py feedback-theme-board --all --path my-feedback-theme-board --strict --report completion.json
 ```
 
-The fresh workspace intentionally fails until you implement the functions. The CLI, input files and public types are supplied so completion does not require copying a reference entry point. Work through the stages in order:
+El espacio de trabajo nuevo falla a propósito hasta que implementes las funciones. La CLI, los archivos de entrada y los tipos públicos se proveen para que completar no exija copiar un punto de entrada de referencia. Recorre las etapas en orden:
 
-1. [Import feedback with stable identities](stages/01-import-feedback/docs/en.md)
-2. [Match phrases while preserving original spans](stages/02-match-evidence/docs/en.md)
-3. [Count evidence without inflating source support](stages/03-count-without-inflation/docs/en.md)
-4. [Publish evidence and reviewable investigation drafts](stages/04-publish-and-integrate/docs/en.md)
+1. [Importa retroalimentación con identidades estables](stages/01-import-feedback/docs/en.md)
+2. [Empareja frases conservando los tramos originales](stages/02-match-evidence/docs/en.md)
+3. [Cuenta evidencia sin inflar el respaldo de fuentes](stages/03-count-without-inflation/docs/en.md)
+4. [Publica evidencia y borradores de investigación revisables](stages/04-publish-and-integrate/docs/en.md)
 
-## Reuse the artifact
+## Reutiliza el artefacto
 
-The CLI and importable functions consume ordinary local files and return structured output. Keep input identity and explicit failure metadata when integrating with another program. The HTML output has no third-party scripts and can be shared after inspecting the included source data.
+La CLI y las funciones importables consumen archivos locales ordinarios y devuelven salida estructurada. Conserva la identidad de la entrada y los metadatos explícitos de fallo al integrar con otro programa. La salida HTML no tiene scripts de terceros y se puede compartir tras inspeccionar los datos de origen incluidos.
 
-## Verification and scope
+## Verificación y alcance
 
 ```bash
 python3 scripts/project_test.py feedback-theme-board --all --solution --strict
 ```
 
-The baseline matches explicit word phrases, not semantic sentiment or truth. Distinct source labels are not verified people or market size. Optional model suggestions produce a separate proposed configuration that must be reviewed before use; nothing posts to an issue tracker.
+La línea base empareja frases explícitas de palabras, no sentimiento semántico ni verdad. Las etiquetas de fuente distintas no son personas verificadas ni tamaño de mercado. Las sugerencias opcionales de un modelo producen una configuración propuesta aparte que debe revisarse antes de usarse; nada se publica en un gestor de incidencias.
 
-Grading validates the supplied deterministic contracts. A learner certificate is a self-attested completion record; it does not claim live-provider verification or professional certification. Read the JSON receipt and test at least one new input before treating the tool as integrated.
+El calificador valida los contratos deterministas suministrados. Un certificado de aprendiz es un registro de finalización autoinformado; no afirma verificación con proveedores en vivo ni certificación profesional. Lee el recibo JSON y prueba al menos una entrada nueva antes de tratar la herramienta como integrada.
 
-Primary reference: [JSON text interchange, RFC 8259](https://www.rfc-editor.org/rfc/rfc8259).
+Referencia principal: [intercambio de texto JSON, RFC 8259](https://www.rfc-editor.org/rfc/rfc8259).

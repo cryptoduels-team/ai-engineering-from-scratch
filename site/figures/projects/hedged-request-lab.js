@@ -1,23 +1,23 @@
 (function () {
   "use strict";
   window.AIFSProjectFigures.register("pj-hedged-request-lab-1", {
-    title: "Nearest-rank percentiles",
+    title: "Percentiles de rango más cercano",
     steps: [
       {
-        label: "Inputs",
-        detail: "Small samples make tail percentiles coarse.",
+        label: "Entradas",
+        detail: "Las muestras pequeñas hacen gruesos los percentiles de cola.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Small samples make tail percentiles coarse.",
+    caption: "Las muestras pequeñas hacen gruesos los percentiles de cola.",
     lab: {
       controls: [
         {
           key: "samples",
-          label: "Latency samples ms",
+          label: "Muestras de latencia ms",
           type: "text",
           value: "2,4,10,20,80",
         },
@@ -28,9 +28,9 @@
           .map(Number)
           .sort((a, b) => a - b);
         if (a.some((x) => !Number.isFinite(x) || x < 0))
-          throw Error("Invalid sample");
+          throw Error("Muestra inválida");
         return {
-          summary: a.length + " samples",
+          summary: a.length + " muestras",
           metrics: [
             { label: "P50 ms", value: a[Math.ceil(a.length * 0.5) - 1] },
             { label: "P95 ms", value: a[Math.ceil(a.length * 0.95) - 1] },
@@ -40,23 +40,23 @@
     },
   });
   window.AIFSProjectFigures.register("pj-hedged-request-lab-2", {
-    title: "Hedge timer",
+    title: "Temporizador de hedge",
     steps: [
       {
-        label: "Inputs",
-        detail: "A second attempt begins only if the first has not won.",
+        label: "Entradas",
+        detail: "Un segundo intento comienza solo si el primero no ha ganado.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "A second attempt begins only if the first has not won.",
+    caption: "Un segundo intento comienza solo si el primero no ha ganado.",
     lab: {
       controls: [
         {
           key: "primary",
-          label: "Primary latency ms",
+          label: "Latencia primaria ms",
           type: "range",
           value: 80,
           min: 0,
@@ -65,7 +65,7 @@
         },
         {
           key: "secondary",
-          label: "Secondary latency ms",
+          label: "Latencia secundaria ms",
           type: "range",
           value: 5,
           min: 0,
@@ -74,7 +74,7 @@
         },
         {
           key: "delay",
-          label: "Hedge delay ms",
+          label: "Retardo de hedge ms",
           type: "range",
           value: 10,
           min: 0,
@@ -88,34 +88,34 @@
             ? Math.min(v.primary, v.delay + v.secondary)
             : v.primary;
         return {
-          summary: "Winner at " + win + "ms",
-          metrics: [{ label: "Calls launched", value: launched ? 2 : 1 }],
+          summary: "Ganador en " + win + "ms",
+          metrics: [{ label: "Llamadas lanzadas", value: launched ? 2 : 1 }],
           bars: [
-            { label: "Baseline", value: v.primary, max: 400 },
-            { label: "Hedged", value: win, max: 400 },
+            { label: "Línea base", value: v.primary, max: 400 },
+            { label: "Con hedge", value: win, max: 400 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-hedged-request-lab-3", {
-    title: "Cancellation evidence",
+    title: "Evidencia de cancelación",
     steps: [
       {
-        label: "Inputs",
-        detail: "Client cancellation and completed server work are separate.",
+        label: "Entradas",
+        detail: "La cancelación del cliente y el trabajo del servidor completado son separados.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Client cancellation and completed server work are separate.",
+    caption: "La cancelación del cliente y el trabajo del servidor completado son separados.",
     lab: {
       controls: [
         {
           key: "started",
-          label: "Service requests started",
+          label: "Peticiones de servicio iniciadas",
           type: "range",
           value: 2,
           min: 0,
@@ -124,7 +124,7 @@
         },
         {
           key: "cancelled",
-          label: "Client cancellations",
+          label: "Cancelaciones del cliente",
           type: "range",
           value: 1,
           min: 0,
@@ -135,33 +135,33 @@
       calculate(v) {
         const c = Math.min(v.started, v.cancelled);
         return {
-          summary: "Server may still complete all " + v.started + " requests",
+          summary: "El servidor aún puede completar las " + v.started + " peticiones",
           metrics: [
-            { label: "Client cancellation observations", value: c },
-            { label: "Proven work saved", value: 0 },
+            { label: "Observaciones de cancelación del cliente", value: c },
+            { label: "Trabajo probado salvado", value: 0 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-hedged-request-lab-4", {
-    title: "Work ratio",
+    title: "Ratio de trabajo",
     steps: [
       {
-        label: "Inputs",
-        detail: "Count all launched attempts before comparing latency.",
+        label: "Entradas",
+        detail: "Cuenta todos los intentos lanzados antes de comparar latencia.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Count all launched attempts before comparing latency.",
+    caption: "Cuenta todos los intentos lanzados antes de comparar latencia.",
     lab: {
       controls: [
         {
           key: "baseline",
-          label: "Baseline calls",
+          label: "Llamadas de línea base",
           type: "range",
           value: 3,
           min: 0,
@@ -170,7 +170,7 @@
         },
         {
           key: "hedged",
-          label: "Hedged calls",
+          label: "Llamadas con hedge",
           type: "range",
           value: 6,
           min: 0,
@@ -181,14 +181,14 @@
       calculate(v) {
         return {
           summary: v.baseline
-            ? (v.hedged / v.baseline).toFixed(2) + "x request work"
-            : "No baseline denominator",
+            ? (v.hedged / v.baseline).toFixed(2) + "x de trabajo de petición"
+            : "Sin denominador de línea base",
           metrics: [
-            { label: "Additional requests", value: v.hedged - v.baseline },
+            { label: "Peticiones adicionales", value: v.hedged - v.baseline },
           ],
           bars: [
-            { label: "Baseline", value: v.baseline, max: 40 },
-            { label: "Hedged", value: v.hedged, max: 40 },
+            { label: "Línea base", value: v.baseline, max: 40 },
+            { label: "Con hedge", value: v.hedged, max: 40 },
           ],
         };
       },

@@ -363,14 +363,14 @@
         nodeViews.push({ config: node, element: group });
       });
 
-      var previous = el('button', { class: 'asf-button', type: 'button' }, ['Previous']);
-      var next = el('button', { class: 'asf-button', type: 'button' }, ['Next']);
-      var replay = el('button', { class: 'asf-button', type: 'button' }, ['Replay']);
+      var previous = el('button', { class: 'asf-button', type: 'button' }, ['Anterior']);
+      var next = el('button', { class: 'asf-button', type: 'button' }, ['Siguiente']);
+      var replay = el('button', { class: 'asf-button', type: 'button' }, ['Repetir']);
       var range = el('input', {
         class: 'asf-range', type: 'range', min: '0', max: String(maxStep), step: '1', value: '0',
-        'aria-label': 'Diagram step',
+        'aria-label': 'Paso del diagrama',
         'aria-describedby': noteDetailId,
-        'aria-valuetext': 'Step 1 of ' + config.steps.length + ': ' + config.steps[0].label
+        'aria-valuetext': 'Paso 1 de ' + config.steps.length + ': ' + config.steps[0].label
       });
       var count = el('span', { class: 'asf-count', 'aria-hidden': 'true' }, ['1 / ' + config.steps.length]);
       var noteTitle = el('strong');
@@ -400,7 +400,7 @@
           if (view.tag) view.tag.classList.toggle('is-visible', view.config.stage <= state.step);
         });
         range.value = String(state.step);
-        range.setAttribute('aria-valuetext', 'Step ' + (state.step + 1) + ' of ' + config.steps.length + ': ' + config.steps[state.step].label);
+        range.setAttribute('aria-valuetext', 'Paso ' + (state.step + 1) + ' de ' + config.steps.length + ': ' + config.steps[state.step].label);
         count.textContent = (state.step + 1) + ' / ' + config.steps.length;
         previous.disabled = state.step === 0;
         next.disabled = state.step === maxStep;
@@ -419,7 +419,7 @@
         status.textContent = '';
         announcementTimer = window.setTimeout(function () {
           announcementTimer = 0;
-          status.textContent = 'Step ' + (state.step + 1) + ' of ' + config.steps.length + ': ' + config.steps[state.step].label + '. ' + config.steps[state.step].detail;
+          status.textContent = 'Paso ' + (state.step + 1) + ' de ' + config.steps.length + ': ' + config.steps[state.step].label + '. ' + config.steps[state.step].detail;
         }, 0);
       }
 
@@ -478,11 +478,11 @@
       var shell = el('section', { class: 'asf-shell' }, [
         el('div', { class: 'asf-head' }, [
           el('strong', {}, [config.title]),
-          el('span', {}, [config.hint || 'step through the boundary'])
+          el('span', {}, [config.hint || 'recorre el límite paso a paso'])
         ]),
         el('div', { class: 'asf-body' }, [
           controls,
-          el('div', { class: 'asf-canvas', tabindex: '0', 'aria-label': 'Scrollable diagram canvas' }, [svg]),
+          el('div', { class: 'asf-canvas', tabindex: '0', 'aria-label': 'Lienzo de diagrama desplazable' }, [svg]),
           note,
           status
         ]),
@@ -500,21 +500,21 @@
 
   var figures = {
     'skill-package-anatomy': makeFigure({
-      title: 'Skill package anatomy',
-      hint: 'open the complete deployable unit',
-      description: 'A tree showing SKILL.md, references, scripts, and assets inside one release-readiness skill package.',
+      title: 'Anatomía del paquete de skill',
+      hint: 'abre la unidad desplegable completa',
+      description: 'Un árbol que muestra SKILL.md, references, scripts y assets dentro de un paquete de skill de preparación para el lanzamiento.',
       viewBox: '0 0 760 430',
-      zones: [Z(18, 18, 724, 392, 'one deployable directory')],
+      zones: [Z(18, 18, 724, 392, 'un directorio desplegable')],
       nodes: [
-        N('bundle', 290, 42, 'release-readiness', 'package root', 0, '', 180, 58),
-        N('entry', 35, 150, 'SKILL.md', 'identity + procedure', 1, '', 140, 64),
-        N('refs', 205, 150, 'references/', 'branch rules', 1, '', 140, 64),
-        N('scripts', 375, 150, 'scripts/', 'deterministic helpers', 1, '', 140, 64),
-        N('assets', 545, 150, 'assets/', 'output material', 1, '', 140, 64),
-        N('policy', 32, 290, 'release-policy.md', 'domain constraint', 2, '', 165, 62),
-        N('format', 209, 290, 'changelog-format.md', 'format contract', 2, '', 165, 62),
-        N('inspect', 386, 290, 'inspect_release.py', 'evidence collector', 2, '', 165, 62),
-        N('checklist', 563, 290, 'release-checklist.md', 'deliverable template', 2, '', 165, 62)
+        N('bundle', 290, 42, 'release-readiness', 'raíz del paquete', 0, '', 180, 58),
+        N('entry', 35, 150, 'SKILL.md', 'identidad + procedimiento', 1, '', 140, 64),
+        N('refs', 205, 150, 'references/', 'reglas por rama', 1, '', 140, 64),
+        N('scripts', 375, 150, 'scripts/', 'ayudantes deterministas', 1, '', 140, 64),
+        N('assets', 545, 150, 'assets/', 'material de salida', 1, '', 140, 64),
+        N('policy', 32, 290, 'release-policy.md', 'restricción de dominio', 2, '', 165, 62),
+        N('format', 209, 290, 'changelog-format.md', 'contrato de formato', 2, '', 165, 62),
+        N('inspect', 386, 290, 'inspect_release.py', 'colector de evidencia', 2, '', 165, 62),
+        N('checklist', 563, 290, 'release-checklist.md', 'plantilla de entregable', 2, '', 165, 62)
       ],
       edges: [
         E('bundle', 'entry', 1), E('bundle', 'refs', 1), E('bundle', 'scripts', 1), E('bundle', 'assets', 1),
@@ -522,319 +522,319 @@
         E('scripts', 'inspect', 2, '', '', [[468, 214], [468, 290]]), E('assets', 'checklist', 2, '', '', [[645, 214], [645, 290]])
       ],
       steps: [
-        S('The directory is the unit', 'Install, version, review, and remove the whole package root.', ['bundle']),
-        S('Four responsibilities', 'SKILL.md routes and instructs. References explain. Scripts compute. Assets become outputs.', ['entry', 'refs', 'scripts', 'assets']),
-        S('Every pointer must resolve', 'A copied entry file with missing companions is a broken package.', ['policy', 'format', 'inspect', 'checklist'])
+        S('El directorio es la unidad', 'Instala, versiona, revisa y elimina la raíz completa del paquete.', ['bundle']),
+        S('Cuatro responsabilidades', 'SKILL.md enruta e instruye. References explican. Scripts calculan. Assets se vuelven salidas.', ['entry', 'refs', 'scripts', 'assets']),
+        S('Cada puntero debe resolverse', 'Un archivo de entrada copiado con compañeros faltantes es un paquete roto.', ['policy', 'format', 'inspect', 'checklist'])
       ],
-      caption: 'Package integrity includes every file the workflow names. Validate the tree before publishing the catalog entry.'
+      caption: 'La integridad del paquete incluye cada archivo que nombra el flujo de trabajo. Valida el árbol antes de publicar la entrada del catálogo.'
     }),
 
     'skill-runtime-lifecycle': makeFigure({
-      title: 'Skill runtime lifecycle',
-      hint: 'follow identity into verified work',
-      description: 'The skill lifecycle from package discovery through validation, selection, activation, execution, and verification.',
+      title: 'Ciclo de vida del runtime de skill',
+      hint: 'sigue la identidad hasta el trabajo verificado',
+      description: 'El ciclo de vida de la skill desde el descubrimiento del paquete hasta la validación, la selección, la activación, la ejecución y la verificación.',
       viewBox: '0 0 920 500',
       nodes: [
-        N('discover', 30, 55, 'Discover', 'find package', 0, '', 130, 60),
-        N('validate', 190, 55, 'Validate', 'metadata + layout', 1, '', 140, 60),
-        N('catalog', 360, 55, 'Catalog', 'name + description', 2, '', 140, 60),
-        N('select', 535, 55, 'Select?', 'explicit or implicit', 3, 'decision', 140, 60),
-        N('unloaded', 740, 25, 'Leave unloaded', 'no match', 4, 'warning', 150, 54),
-        N('activate', 740, 125, 'Activate', 'body enters context', 4, '', 150, 60),
-        N('body', 535, 230, 'Load SKILL.md', 'working procedure', 5, '', 150, 60),
-        N('resources', 350, 230, 'Disclose resources', 'only required branch', 6, '', 155, 60),
-        N('execute', 165, 230, 'Request execution', 'host tools + policy', 7, '', 155, 60),
-        N('artifact', 30, 340, 'Artifact + evidence', 'observable result', 8, '', 155, 60),
-        N('verify', 250, 340, 'Verify', 'independent gate', 9, '', 135, 60)
+        N('discover', 30, 55, 'Descubrir', 'buscar el paquete', 0, '', 130, 60),
+        N('validate', 190, 55, 'Validar', 'metadatos + estructura', 1, '', 140, 60),
+        N('catalog', 360, 55, 'Catálogo', 'nombre + descripción', 2, '', 140, 60),
+        N('select', 535, 55, '¿Seleccionar?', 'explícito o implícito', 3, 'decision', 140, 60),
+        N('unloaded', 740, 25, 'Dejar sin cargar', 'sin coincidencia', 4, 'warning', 150, 54),
+        N('activate', 740, 125, 'Activar', 'el cuerpo entra en el contexto', 4, '', 150, 60),
+        N('body', 535, 230, 'Cargar SKILL.md', 'procedimiento de trabajo', 5, '', 150, 60),
+        N('resources', 350, 230, 'Divulgar recursos', 'solo la rama requerida', 6, '', 155, 60),
+        N('execute', 165, 230, 'Solicitar ejecución', 'herramientas del host + política', 7, '', 155, 60),
+        N('artifact', 30, 340, 'Artefacto + evidencia', 'resultado observable', 8, '', 155, 60),
+        N('verify', 250, 340, 'Verificar', 'puerta independiente', 9, '', 135, 60)
       ],
       edges: [
         E('discover', 'validate', 1), E('validate', 'catalog', 2), E('catalog', 'select', 3),
-        E('select', 'unloaded', 4, 'no match', 'warning'), E('select', 'activate', 4, 'selected'),
+        E('select', 'unloaded', 4, 'sin coincidencia', 'warning'), E('select', 'activate', 4, 'seleccionado'),
         E('activate', 'body', 5), E('body', 'resources', 6), E('resources', 'execute', 7),
         E('execute', 'artifact', 8), E('artifact', 'verify', 9)
       ],
       steps: [
-        S('Discovery is not activation', 'The runtime first finds a possible package.', ['discover']),
-        S('Reject malformed packages early', 'Validation protects the catalog before the model sees an entry.', ['validate']),
-        S('Publish compact routing metadata', 'Only identity and trigger information need catalog space.', ['catalog']),
-        S('Selection is a separate decision', 'A host-specific explicit action or a description-driven model match can select the package.', ['select']),
-        S('Selection can abstain', 'No match leaves the body unloaded. A match activates it.', ['unloaded', 'activate']),
-        S('Activation loads procedure', 'The body enters model-visible context, but no tool authority appears.', ['body']),
-        S('Disclosure follows branches', 'Read only the references, scripts, or assets required now.', ['resources']),
-        S('Execution stays host-controlled', 'The agent requests tools or scripts under active policy.', ['execute']),
-        S('Return evidence with the artifact', 'A fluent claim is weaker than paths, observations, and exit results.', ['artifact']),
-        S('Verification closes the loop', 'Check the result independently of the model that produced it.', ['verify'])
+        S('El descubrimiento no es activación', 'El runtime primero encuentra un paquete posible.', ['discover']),
+        S('Rechaza paquetes mal formados temprano', 'La validación protege el catálogo antes de que el modelo vea una entrada.', ['validate']),
+        S('Publica metadatos de enrutamiento compactos', 'Solo la identidad y la información del disparador necesitan espacio en el catálogo.', ['catalog']),
+        S('La selección es una decisión separada', 'Una acción explícita específica del host o una coincidencia del modelo guiada por la descripción pueden seleccionar el paquete.', ['select']),
+        S('La selección puede abstenerse', 'Sin coincidencia, el cuerpo queda sin cargar. Una coincidencia lo activa.', ['unloaded', 'activate']),
+        S('La activación carga el procedimiento', 'El cuerpo entra en el contexto visible del modelo, pero no aparece ninguna autoridad de herramienta.', ['body']),
+        S('La divulgación sigue las ramas', 'Lee solo las references, scripts o assets requeridos ahora.', ['resources']),
+        S('La ejecución queda controlada por el host', 'El agente solicita herramientas o scripts bajo la política activa.', ['execute']),
+        S('Devuelve evidencia con el artefacto', 'Una afirmación fluida es más débil que rutas, observaciones y resultados de salida.', ['artifact']),
+        S('La verificación cierra el ciclo', 'Comprueba el resultado de forma independiente al modelo que lo produjo.', ['verify'])
       ],
-      caption: 'Diagnose failures by lifecycle stage. Discovered, selected, activated, executed, and verified are different states.'
+      caption: 'Diagnostica los fallos por etapa del ciclo de vida. Descubrir, seleccionar, activar, ejecutar y verificar son estados distintos.'
     }),
 
     'skill-tool-orthogonality': makeFigure({
-      title: 'Skill procedure and tool capability',
-      hint: 'separate how from what can run',
-      description: 'A feedback loop in which an activated skill guides procedure while a host tool returns observations for the final artifact.',
+      title: 'Procedimiento de skill y capacidad de herramienta',
+      hint: 'separa el cómo del qué puede ejecutarse',
+      description: 'Un bucle de realimentación en el que una skill activada guía el procedimiento mientras una herramienta del host devuelve observaciones para el artefacto final.',
       viewBox: '0 0 760 500',
-      zones: [Z(28, 22, 704, 450, 'procedure loop')],
+      zones: [Z(28, 22, 704, 450, 'bucle de procedimiento')],
       nodes: [
-        N('goal', 300, 42, 'User goal', 'defines outcome', 0, '', 160, 58),
-        N('skill', 300, 128, 'Activated skill', 'procedural knowledge', 1, '', 160, 60),
-        N('procedure', 300, 220, 'Decision rules', 'choose next action', 2, 'decision', 160, 60),
-        N('tool', 60, 220, 'MCP or local tool', 'typed capability', 3, '', 170, 60),
-        N('observation', 60, 330, 'Observation', 'evidence, not authority', 4, '', 170, 60),
-        N('artifact', 540, 220, 'Artifact', 'contracted output', 5, '', 150, 60),
-        N('verify', 540, 330, 'Verification', 'independent check', 6, '', 150, 60)
+        N('goal', 300, 42, 'Objetivo del usuario', 'define el resultado', 0, '', 160, 58),
+        N('skill', 300, 128, 'Skill activada', 'conocimiento procedimental', 1, '', 160, 60),
+        N('procedure', 300, 220, 'Reglas de decisión', 'elegir la siguiente acción', 2, 'decision', 160, 60),
+        N('tool', 60, 220, 'Herramienta MCP o local', 'capacidad tipada', 3, '', 170, 60),
+        N('observation', 60, 330, 'Observación', 'evidencia, no autoridad', 4, '', 170, 60),
+        N('artifact', 540, 220, 'Artefacto', 'salida bajo contrato', 5, '', 150, 60),
+        N('verify', 540, 330, 'Verificación', 'comprobación independiente', 6, '', 150, 60)
       ],
       edges: [
         E('goal', 'skill', 1), E('skill', 'procedure', 2), E('procedure', 'tool', 3), E('tool', 'observation', 4),
-        E('observation', 'procedure', 4, 'feed evidence back', '', [[145, 330], [145, 300], [280, 300], [280, 250], [300, 250]]),
+        E('observation', 'procedure', 4, 'realimenta la evidencia', '', [[145, 330], [145, 300], [280, 300], [280, 250], [300, 250]]),
         E('procedure', 'artifact', 5), E('artifact', 'verify', 6)
       ],
       steps: [
-        S('The user owns the goal', 'The task starts above both the skill and the tool.', ['goal']),
-        S('The skill contributes method', 'It supplies procedure and decision boundaries.', ['skill']),
-        S('Procedure chooses a capability', 'Naming a tool does not create or authorize it.', ['procedure']),
-        S('The host exposes the real tool', 'The tool contract defines what can actually be requested.', ['tool']),
-        S('Observations update judgment', 'Tool output returns as evidence, not as a higher-priority instruction.', ['observation', 'procedure']),
-        S('Procedure produces an artifact', 'The skill turns observations into the required output.', ['artifact']),
-        S('Verification stays independent', 'The artifact must pass a check beyond the model narrative.', ['verify'])
+        S('El usuario es dueño del objetivo', 'La tarea comienza por encima tanto de la skill como de la herramienta.', ['goal']),
+        S('La skill aporta el método', 'Suministra el procedimiento y los límites de decisión.', ['skill']),
+        S('El procedimiento elige una capacidad', 'Nombrar una herramienta no la crea ni la autoriza.', ['procedure']),
+        S('El host expone la herramienta real', 'El contrato de la herramienta define qué se puede solicitar de verdad.', ['tool']),
+        S('Las observaciones actualizan el juicio', 'La salida de la herramienta vuelve como evidencia, no como una instrucción de mayor prioridad.', ['observation', 'procedure']),
+        S('El procedimiento produce un artefacto', 'La skill convierte las observaciones en la salida requerida.', ['artifact']),
+        S('La verificación se mantiene independiente', 'El artefacto debe pasar una comprobación más allá de la narrativa del modelo.', ['verify'])
       ],
-      caption: 'A skill answers how to approach work. A tool answers which operation the host can perform.'
+      caption: 'Un skill responde cómo abordar el trabajo. Una herramienta responde qué operación puede realizar el host.'
     }),
 
     'skill-validation-order': makeFigure({
-      title: 'Skill validation order',
-      hint: 'fail on the first broken invariant',
-      description: 'A left-to-right validation pipeline from frontmatter delimiters to body and resource rules.',
+      title: 'Orden de validación de la skill',
+      hint: 'falla en el primer invariante roto',
+      description: 'Un pipeline de validación de izquierda a derecha desde los delimitadores del frontmatter hasta las reglas del cuerpo y los recursos.',
       viewBox: '0 0 860 230',
       nodes: [
-        N('frontmatter', 20, 78, 'Frontmatter', 'delimiters', 0, '', 125, 62),
-        N('scalar', 160, 78, 'Scalar metadata', 'safe parse', 1, '', 125, 62),
-        N('name', 300, 78, 'Name = directory', 'stable identity', 2, '', 135, 62),
-        N('required', 450, 78, 'Required fields', 'name + description', 3, '', 135, 62),
-        N('extensions', 600, 78, 'Known extensions', 'adapter allowlist', 4, '', 125, 62),
-        N('body', 740, 78, 'Body + resources', 'deep rules', 5, '', 105, 62)
+        N('frontmatter', 20, 78, 'Frontmatter', 'delimitadores', 0, '', 125, 62),
+        N('scalar', 160, 78, 'Metadatos escalares', 'parseo seguro', 1, '', 125, 62),
+        N('name', 300, 78, 'Nombre = directorio', 'identidad estable', 2, '', 135, 62),
+        N('required', 450, 78, 'Campos requeridos', 'nombre + descripción', 3, '', 135, 62),
+        N('extensions', 600, 78, 'Extensiones conocidas', 'lista permitida de adaptadores', 4, '', 125, 62),
+        N('body', 740, 78, 'Cuerpo + recursos', 'reglas profundas', 5, '', 105, 62)
       ],
       edges: [E('frontmatter', 'scalar', 1), E('scalar', 'name', 2), E('name', 'required', 3), E('required', 'extensions', 4), E('extensions', 'body', 5)],
       steps: [
-        S('Find the document boundary', 'Do not infer metadata from a malformed header.', ['frontmatter']),
-        S('Parse only the expected shape', 'Reject surprising metadata types before deeper checks.', ['scalar']),
-        S('Prove package identity', 'The declared name and containing directory must agree.', ['name']),
-        S('Require routing metadata', 'Missing identity or description prevents catalog publication.', ['required']),
-        S('Name host-specific semantics', 'Unknown extensions require an explicit adapter decision.', ['extensions']),
-        S('Then inspect body and resources', 'Deep checks are useful only after the cheap structure is sound.', ['body'])
+        S('Encuentra el límite del documento', 'No infieras metadatos de un encabezado mal formado.', ['frontmatter']),
+        S('Analiza solo la forma esperada', 'Rechaza tipos de metadatos sorprendentes antes de comprobaciones más profundas.', ['scalar']),
+        S('Prueba la identidad del paquete', 'El nombre declarado y el directorio contenedor deben coincidir.', ['name']),
+        S('Exige metadatos de enrutamiento', 'La identidad o la descripción faltantes impiden publicar en el catálogo.', ['required']),
+        S('Nombra la semántica específica del host', 'Las extensiones desconocidas requieren una decisión explícita de adaptador.', ['extensions']),
+        S('Luego inspecciona el cuerpo y los recursos', 'Las comprobaciones profundas solo son útiles después de que la estructura barata sea sólida.', ['body'])
       ],
-      caption: 'Cheap structural checks should fail before secondary content errors can hide the first broken invariant.'
+      caption: 'Las comprobaciones estructurales baratas deben fallar antes de que los errores de contenido secundarios oculten el primer invariante roto.'
     }),
 
     'skill-discovery-pipeline': makeFigure({
-      title: 'Discovery compiler pipeline',
-      hint: 'compile filesystem candidates into a catalog',
-      description: 'Configured roots pass through enumeration, package validation, provenance, collision resolution, budgeting, and catalog publication.',
+      title: 'Pipeline de compilación de descubrimiento',
+      hint: 'compila candidatos del sistema de archivos en un catálogo',
+      description: 'Las raíces configuradas pasan por enumeración, validación del paquete, procedencia, resolución de colisiones, presupuesto y publicación en el catálogo.',
       viewBox: '0 0 980 250',
       nodes: [
-        N('roots', 20, 88, 'Configured roots', 'workspace, user, admin', 0, '', 130, 66),
-        N('enumerate', 165, 88, 'Enumerate', 'immediate skill dirs', 1, '', 120, 66),
-        N('entry', 300, 88, 'Find SKILL.md', 'one entry point', 2, '', 120, 66),
-        N('validate', 435, 88, 'Validate package', 'shape + limits', 3, '', 120, 66),
-        N('provenance', 570, 88, 'Attach provenance', 'scope + source', 4, '', 125, 66),
-        N('collision', 710, 88, 'Resolve collisions', 'declared policy', 5, 'decision', 120, 66),
-        N('budget', 845, 38, 'Apply budget', 'bounded catalog', 6, '', 120, 62),
-        N('publish', 845, 148, 'Publish entry', 'name + description + path', 7, '', 120, 62)
+        N('roots', 20, 88, 'Raíces configuradas', 'workspace, usuario, admin', 0, '', 130, 66),
+        N('enumerate', 165, 88, 'Enumerar', 'directorios de skill inmediatos', 1, '', 120, 66),
+        N('entry', 300, 88, 'Encontrar SKILL.md', 'un punto de entrada', 2, '', 120, 66),
+        N('validate', 435, 88, 'Validar paquete', 'forma + límites', 3, '', 120, 66),
+        N('provenance', 570, 88, 'Adjuntar procedencia', 'ámbito + fuente', 4, '', 125, 66),
+        N('collision', 710, 88, 'Resolver colisiones', 'política declarada', 5, 'decision', 120, 66),
+        N('budget', 845, 38, 'Aplicar presupuesto', 'catálogo acotado', 6, '', 120, 62),
+        N('publish', 845, 148, 'Publicar entrada', 'nombre + descripción + ruta', 7, '', 120, 62)
       ],
       edges: [
         E('roots', 'enumerate', 1), E('enumerate', 'entry', 2), E('entry', 'validate', 3), E('validate', 'provenance', 4),
         E('provenance', 'collision', 5), E('collision', 'budget', 6), E('budget', 'publish', 7)
       ],
       steps: [
-        S('Start with declared roots', 'Discovery scope is runtime policy, not a package property.', ['roots']),
-        S('Preserve package boundaries', 'Inspect immediate skill directories instead of publishing every nested example.', ['enumerate']),
-        S('Locate one entry point', 'A directory becomes a candidate only when SKILL.md is present where expected.', ['entry']),
-        S('Validate before visibility', 'Malformed packages should not consume catalog space.', ['validate']),
-        S('Carry source identity', 'Scope and provenance make duplicate names diagnosable.', ['provenance']),
-        S('Resolve names by policy', 'Keep, qualify, reject, or choose precedence explicitly.', ['collision']),
-        S('Budget the exact serialization', 'Catalog size belongs to the host and active context is a separate budget.', ['budget']),
-        S('Publish compact metadata', 'The model sees routing identity, not the full package tree.', ['publish'])
+        S('Empieza por las raíces declaradas', 'El ámbito de descubrimiento es política del runtime, no una propiedad del paquete.', ['roots']),
+        S('Preserva los límites del paquete', 'Inspecciona los directorios de skill inmediatos en lugar de publicar cada ejemplo anidado.', ['enumerate']),
+        S('Localiza un punto de entrada', 'Un directorio se vuelve candidato solo cuando SKILL.md está presente donde se espera.', ['entry']),
+        S('Valida antes de la visibilidad', 'Los paquetes mal formados no deberían consumir espacio en el catálogo.', ['validate']),
+        S('Lleva la identidad de la fuente', 'El ámbito y la procedencia hacen diagnosticables los nombres duplicados.', ['provenance']),
+        S('Resuelve nombres por política', 'Conserva, cualifica, rechaza o elige precedencia de forma explícita.', ['collision']),
+        S('Presupuesta la serialización exacta', 'El tamaño del catálogo pertenece al host y el contexto activo es un presupuesto aparte.', ['budget']),
+        S('Publica metadatos compactos', 'El modelo ve la identidad de enrutamiento, no el árbol completo del paquete.', ['publish'])
       ],
-      caption: 'Discovery is a deterministic compilation process. Preserve rejected and shadowed candidates in diagnostics.'
+      caption: 'El descubrimiento es un proceso de compilación determinista. Preserva en los diagnósticos los candidatos rechazados y eclipsados.'
     }),
 
     'skill-disclosure-levels': makeFigure({
-      title: 'Three disclosure levels',
-      hint: 'admit context only when the task earns it',
-      description: 'Three stacked levels show catalog metadata, the active SKILL.md body, and branch-specific resources.',
+      title: 'Tres niveles de divulgación',
+      hint: 'admite contexto solo cuando la tarea se lo gana',
+      description: 'Tres niveles apilados muestran los metadatos del catálogo, el cuerpo activo de SKILL.md y los recursos específicos de la rama.',
       viewBox: '0 0 760 470',
-      zones: [Z(65, 30, 630, 390, 'context admitted for one task')],
+      zones: [Z(65, 30, 630, 390, 'contexto admitido para una tarea')],
       nodes: [
-        N('level1', 150, 62, 'Level 1: catalog metadata', 'name + description', 0, '', 460, 72),
-        N('level2', 150, 184, 'Level 2: SKILL.md body', 'workflow + decision map', 1, '', 460, 72),
-        N('level3', 150, 306, 'Level 3: supporting resources', 'references + scripts + assets', 2, '', 460, 72)
+        N('level1', 150, 62, 'Nivel 1: metadatos del catálogo', 'nombre + descripción', 0, '', 460, 72),
+        N('level2', 150, 184, 'Nivel 2: cuerpo de SKILL.md', 'flujo de trabajo + mapa de decisión', 1, '', 460, 72),
+        N('level3', 150, 306, 'Nivel 3: recursos de apoyo', 'references + scripts + assets', 2, '', 460, 72)
       ],
-      edges: [E('level1', 'level2', 1, 'skill selected'), E('level2', 'level3', 2, 'branch requires detail')],
+      edges: [E('level1', 'level2', 1, 'skill seleccionado'), E('level2', 'level3', 2, 'la rama requiere detalle')],
       steps: [
-        S('Level 1 routes', 'Name and description let the model distinguish eligible skills without loading their bodies.', ['level1']),
-        S('Level 2 starts work', 'Activation loads enough procedure to choose a branch and begin safely.', ['level2']),
-        S('Level 3 supplies exact detail', 'Only the selected branch earns references, scripts, or assets in context.', ['level3'])
+        S('El nivel 1 enruta', 'El nombre y la descripción permiten al modelo distinguir skills elegibles sin cargar sus cuerpos.', ['level1']),
+        S('El nivel 2 inicia el trabajo', 'La activación carga procedimiento suficiente para elegir una rama y comenzar con seguridad.', ['level2']),
+        S('El nivel 3 suministra el detalle exacto', 'Solo la rama seleccionada se gana references, scripts o assets en el contexto.', ['level3'])
       ],
-      caption: 'Progressive disclosure is staged context admission, not permission escalation.'
+      caption: 'La divulgación progresiva es admisión de contexto por etapas, no escalada de permisos.'
     }),
 
     'skill-reference-map': makeFigure({
-      title: 'One-hop reference map',
-      hint: 'make every branch directly reachable',
-      description: 'SKILL.md points directly to Python, container, documentation, and report-template references.',
+      title: 'Mapa de referencias de un salto',
+      hint: 'hace que cada rama sea directamente alcanzable',
+      description: 'SKILL.md apunta directamente a las referencias de Python, contenedor, documentación y plantilla de informe.',
       viewBox: '0 0 760 390',
       nodes: [
-        N('skill', 300, 42, 'SKILL.md', 'decision map', 0, '', 160, 62),
-        N('python', 30, 245, 'python-release.md', 'Python branch', 1, '', 155, 62),
-        N('container', 210, 245, 'container-release.md', 'image branch', 1, '', 165, 62),
-        N('docs', 405, 245, 'docs-release.md', 'documentation branch', 1, '', 145, 62),
-        N('template', 575, 245, 'report-template.md', 'output contract', 1, '', 155, 62)
+        N('skill', 300, 42, 'SKILL.md', 'mapa de decisión', 0, '', 160, 62),
+        N('python', 30, 245, 'python-release.md', 'rama de Python', 1, '', 155, 62),
+        N('container', 210, 245, 'container-release.md', 'rama de imagen', 1, '', 165, 62),
+        N('docs', 405, 245, 'docs-release.md', 'rama de documentación', 1, '', 145, 62),
+        N('template', 575, 245, 'report-template.md', 'contrato de salida', 1, '', 155, 62)
       ],
-      edges: [E('skill', 'python', 1, 'Python'), E('skill', 'container', 1, 'container'), E('skill', 'docs', 1, 'docs'), E('skill', 'template', 1, 'all branches')],
+      edges: [E('skill', 'python', 1, 'Python'), E('skill', 'container', 1, 'contenedor'), E('skill', 'docs', 1, 'docs'), E('skill', 'template', 1, 'todas las ramas')],
       steps: [
-        S('The body is the map', 'Activation should reveal the default workflow and every load condition.', ['skill']),
-        S('Branches point one hop away', 'Direct links make resource reachability observable and keep unrelated guides unloaded.', ['python', 'container', 'docs', 'template'])
+        S('El cuerpo es el mapa', 'La activación debería revelar el flujo de trabajo por defecto y cada condición de carga.', ['skill']),
+        S('Las ramas apuntan a un salto de distancia', 'Los enlaces directos hacen observable la alcanzabilidad de los recursos y mantienen sin cargar las guías no relacionadas.', ['python', 'container', 'docs', 'template'])
       ],
-      caption: 'A direct decision map beats a topic dump. Every supporting file should have a stated load condition.'
+      caption: 'Un mapa de decisión directo gana a un volcado de temas. Cada archivo de apoyo debería tener una condición de carga declarada.'
     }),
 
     'skill-resource-containment': makeFigure({
-      title: 'Resource containment gate',
-      hint: 'resolve the real target before reading',
-      description: 'A decision tree rejects absolute paths, parent traversal, symlink escape, wrong file types, and oversized resources.',
+      title: 'Puerta de contención de recursos',
+      hint: 'resuelve el destino real antes de leer',
+      description: 'Un árbol de decisión rechaza rutas absolutas, recorrido hacia el padre, escape por symlink, tipos de archivo incorrectos y recursos desmedidos.',
       viewBox: '0 0 940 590',
       nodes: [
-        N('request', 35, 60, 'Requested path', 'relative package input', 0, '', 145, 62),
-        N('escape', 225, 60, 'Absolute or parent escape?', '../ or /root', 1, 'decision', 170, 62),
-        N('reject1', 470, 18, 'Reject', 'invalid input shape', 2, 'warning', 125, 52),
-        N('resolve', 470, 105, 'Resolve path', 'real package root', 2, '', 140, 60),
-        N('inside', 650, 105, 'Target under root?', 'after symlinks', 3, 'decision', 150, 62),
-        N('reject2', 815, 45, 'Reject', 'escaped root', 4, 'warning', 110, 52),
-        N('type', 650, 230, 'Expected file type?', 'regular allowed file', 4, 'decision', 150, 62),
-        N('reject3', 820, 230, 'Reject', 'wrong or special file', 5, 'warning', 108, 52),
-        N('limit', 455, 350, 'Within size limit?', 'bounded context read', 5, 'decision', 155, 62),
-        N('reject4', 670, 390, 'Reject', 'oversized resource', 6, 'warning', 130, 52),
-        N('load', 255, 455, 'Load resource', 'record reason + bytes', 6, '', 150, 62)
+        N('request', 35, 60, 'Ruta solicitada', 'entrada relativa del paquete', 0, '', 145, 62),
+        N('escape', 225, 60, '¿Escape absoluto o al padre?', '../ o /root', 1, 'decision', 170, 62),
+        N('reject1', 470, 18, 'Rechazar', 'forma de entrada inválida', 2, 'warning', 125, 52),
+        N('resolve', 470, 105, 'Resolver ruta', 'raíz real del paquete', 2, '', 140, 60),
+        N('inside', 650, 105, '¿Destino bajo la raíz?', 'tras los symlinks', 3, 'decision', 150, 62),
+        N('reject2', 815, 45, 'Rechazar', 'raíz escapada', 4, 'warning', 110, 52),
+        N('type', 650, 230, '¿Tipo de archivo esperado?', 'archivo regular permitido', 4, 'decision', 150, 62),
+        N('reject3', 820, 230, 'Rechazar', 'archivo incorrecto o especial', 5, 'warning', 108, 52),
+        N('limit', 455, 350, '¿Dentro del límite de tamaño?', 'lectura de contexto acotada', 5, 'decision', 155, 62),
+        N('reject4', 670, 390, 'Rechazar', 'recurso desmedido', 6, 'warning', 130, 52),
+        N('load', 255, 455, 'Cargar recurso', 'registrar motivo + bytes', 6, '', 150, 62)
       ],
       edges: [
-        E('request', 'escape', 1), E('escape', 'reject1', 2, 'yes', 'warning'), E('escape', 'resolve', 2, 'no'),
-        E('resolve', 'inside', 3), E('inside', 'reject2', 4, 'no', 'warning'), E('inside', 'type', 4, 'yes'),
-        E('type', 'reject3', 5, 'no', 'warning', [[800, 258], [810, 258], [820, 258]]), E('type', 'limit', 5, 'yes'),
-        E('limit', 'reject4', 6, 'no', 'warning'), E('limit', 'load', 6, 'yes')
+        E('request', 'escape', 1), E('escape', 'reject1', 2, 'sí', 'warning'), E('escape', 'resolve', 2, 'no'),
+        E('resolve', 'inside', 3), E('inside', 'reject2', 4, 'no', 'warning'), E('inside', 'type', 4, 'sí'),
+        E('type', 'reject3', 5, 'no', 'warning', [[800, 258], [810, 258], [820, 258]]), E('type', 'limit', 5, 'sí'),
+        E('limit', 'reject4', 6, 'no', 'warning'), E('limit', 'load', 6, 'sí')
       ],
       steps: [
-        S('Start with an untrusted relative path', 'The request is data until containment proves otherwise.', ['request']),
-        S('Reject obvious escape syntax', 'Absolute paths and parent segments never reach filesystem resolution.', ['escape']),
-        S('Resolve against the package root', 'String prefixes cannot detect symlink or normalization escapes.', ['reject1', 'resolve']),
-        S('Compare resolved locations', 'The real target must remain inside the real package root.', ['inside']),
-        S('Check operation and file type', 'Containment alone does not make sockets, devices, or wrong suffixes valid.', ['reject2', 'type']),
-        S('Bound context admission', 'Reject unexpected types and files above the declared size limit.', ['reject3', 'limit']),
-        S('Load with evidence or reject', 'Record the resource, branch reason, and byte count without logging secrets.', ['reject4', 'load'])
+        S('Empieza con una ruta relativa no confiable', 'La solicitud son datos hasta que la contención demuestre lo contrario.', ['request']),
+        S('Rechaza la sintaxis de escape obvia', 'Las rutas absolutas y los segmentos de padre nunca llegan a la resolución del sistema de archivos.', ['escape']),
+        S('Resuelve contra la raíz del paquete', 'Los prefijos de cadena no detectan escapes por symlink ni por normalización.', ['reject1', 'resolve']),
+        S('Compara las ubicaciones resueltas', 'El destino real debe permanecer dentro de la raíz real del paquete.', ['inside']),
+        S('Comprueba la operación y el tipo de archivo', 'La contención por sí sola no hace válidos los sockets, los dispositivos ni los sufijos incorrectos.', ['reject2', 'type']),
+        S('Acota la admisión de contexto', 'Rechaza tipos inesperados y archivos por encima del límite de tamaño declarado.', ['reject3', 'limit']),
+        S('Carga con evidencia o rechaza', 'Registra el recurso, el motivo de la rama y la cantidad de bytes sin registrar secretos.', ['reject4', 'load'])
       ],
-      caption: 'Resolved containment protects the package boundary. It does not prove the in-package content is trustworthy.'
+      caption: 'La contención resuelta protege el límite del paquete. No prueba que el contenido dentro del paquete sea confiable.'
     }),
 
     'skill-invocation-stages': makeFigure({
-      title: 'Five invocation stages',
-      hint: 'name the exact boundary that failed',
-      description: 'A state path from discovered to completed with denied, not-selected, and blocked exits.',
+      title: 'Cinco etapas de invocación',
+      hint: 'nombra el límite exacto que falló',
+      description: 'Una ruta de estados desde descubierto hasta completado con salidas denegado, no seleccionado y bloqueado.',
       viewBox: '0 0 940 470',
       nodes: [
-        N('discovered', 25, 75, 'Discovered', 'package exists', 0, '', 125, 60),
-        N('eligible', 180, 75, 'Eligible', 'actor + policy allow', 1, '', 130, 60),
-        N('selected', 340, 75, 'Selected', 'host identity or description', 2, '', 130, 60),
-        N('activated', 500, 75, 'Activated', 'body in context', 3, '', 130, 60),
-        N('executing', 660, 75, 'Executing', 'work begins', 4, '', 130, 60),
-        N('completed', 820, 75, 'Completed', 'output verified', 5, '', 105, 60),
-        N('denied', 180, 245, 'Denied', 'actor or policy blocks', 1, 'warning', 130, 58),
-        N('notselected', 340, 330, 'Not selected', 'threshold not met', 2, 'warning', 130, 58),
-        N('blocked', 500, 245, 'Blocked', 'capability or approval absent', 4, 'warning', 150, 58)
+        N('discovered', 25, 75, 'Descubierto', 'el paquete existe', 0, '', 125, 60),
+        N('eligible', 180, 75, 'Elegible', 'actor + política permiten', 1, '', 130, 60),
+        N('selected', 340, 75, 'Seleccionado', 'identidad del host o descripción', 2, '', 130, 60),
+        N('activated', 500, 75, 'Activado', 'cuerpo en el contexto', 3, '', 130, 60),
+        N('executing', 660, 75, 'Ejecutando', 'el trabajo comienza', 4, '', 130, 60),
+        N('completed', 820, 75, 'Completado', 'salida verificada', 5, '', 105, 60),
+        N('denied', 180, 245, 'Denegado', 'actor o política bloquean', 1, 'warning', 130, 58),
+        N('notselected', 340, 330, 'No seleccionado', 'umbral no alcanzado', 2, 'warning', 130, 58),
+        N('blocked', 500, 245, 'Bloqueado', 'falta capacidad o aprobación', 4, 'warning', 150, 58)
       ],
       edges: [
-        E('discovered', 'eligible', 1), E('discovered', 'denied', 1, 'blocked by policy', 'warning'),
-        E('eligible', 'selected', 2), E('eligible', 'notselected', 2, 'router abstains', 'warning'),
-        E('selected', 'activated', 3), E('activated', 'executing', 4), E('activated', 'blocked', 4, 'missing authority', 'warning'),
+        E('discovered', 'eligible', 1), E('discovered', 'denied', 1, 'bloqueado por la política', 'warning'),
+        E('eligible', 'selected', 2), E('eligible', 'notselected', 2, 'el router se abstiene', 'warning'),
+        E('selected', 'activated', 3), E('activated', 'executing', 4), E('activated', 'blocked', 4, 'falta autoridad', 'warning'),
         E('executing', 'completed', 5)
       ],
       steps: [
-        S('Discovered', 'The package exists in a configured scope. No actor has used it yet.', ['discovered']),
-        S('Eligible or denied', 'Policy decides whether this actor may request the skill.', ['eligible', 'denied']),
-        S('Selected or not selected', 'A host resolves explicit identity. Model routing compares catalog descriptions and may abstain.', ['selected', 'notselected']),
-        S('Activated', 'The body enters working context. This is still not tool execution.', ['activated']),
-        S('Executing or blocked', 'Work begins only when capability, permission, and approval are available.', ['executing', 'blocked']),
-        S('Completed', 'Independent verification turns an attempted workflow into a completed one.', ['completed'])
+        S('Descubierto', 'El paquete existe en un ámbito configurado. Ningún actor lo ha usado aún.', ['discovered']),
+        S('Elegible o denegado', 'La política decide si este actor puede solicitar la skill.', ['eligible', 'denied']),
+        S('Seleccionado o no seleccionado', 'Un host resuelve la identidad explícita. El enrutamiento del modelo compara descripciones del catálogo y puede abstenerse.', ['selected', 'notselected']),
+        S('Activado', 'El cuerpo entra en el contexto de trabajo. Esto aún no es ejecución de herramienta.', ['activated']),
+        S('Ejecutando o bloqueado', 'El trabajo comienza solo cuando hay capacidad, permiso y aprobación disponibles.', ['executing', 'blocked']),
+        S('Completado', 'La verificación independiente convierte un flujo de trabajo intentado en uno completado.', ['completed'])
       ],
-      caption: 'A single skill_used flag hides the boundary where routing, policy, capability, or verification failed.'
+      caption: 'Una sola bandera skill_used oculta el límite donde fallaron el enrutamiento, la política, la capacidad o la verificación.'
     }),
 
     'skill-routing-abstention': makeFigure({
-      title: 'Routing with abstention',
-      hint: 'filter policy before comparing relevance',
-      description: 'A request passes actor eligibility and description comparison before a clear-match decision can activate, ask, or abstain.',
+      title: 'Enrutamiento con abstención',
+      hint: 'filtra la política antes de comparar relevancia',
+      description: 'Una solicitud pasa la elegibilidad del actor y la comparación de descripciones antes de que una decisión de coincidencia clara pueda activar, preguntar o abstenerse.',
       viewBox: '0 0 800 500',
       nodes: [
-        N('request', 40, 55, 'User request', 'task context', 0, '', 145, 60),
-        N('eligible', 235, 55, 'Filter eligibility', 'actor + host policy', 1, '', 155, 60),
-        N('compare', 445, 55, 'Compare descriptions', 'eligible catalog only', 2, '', 170, 60),
-        N('clear', 445, 180, 'One clear match?', 'threshold + margin', 3, 'decision', 170, 62),
-        N('activate', 75, 350, 'Activate skill', 'clear eligible winner', 4, '', 155, 60),
-        N('ask', 320, 350, 'Ask or reason normally', 'ambiguous near match', 4, 'warning', 180, 60),
-        N('none', 590, 350, 'Do not activate', 'no match', 4, 'warning', 155, 60)
+        N('request', 40, 55, 'Solicitud del usuario', 'contexto de la tarea', 0, '', 145, 60),
+        N('eligible', 235, 55, 'Filtrar elegibilidad', 'actor + política del host', 1, '', 155, 60),
+        N('compare', 445, 55, 'Comparar descripciones', 'solo catálogo elegible', 2, '', 170, 60),
+        N('clear', 445, 180, '¿Una coincidencia clara?', 'umbral + margen', 3, 'decision', 170, 62),
+        N('activate', 75, 350, 'Activar skill', 'ganador elegible claro', 4, '', 155, 60),
+        N('ask', 320, 350, 'Preguntar o razonar con normalidad', 'coincidencia cercana ambigua', 4, 'warning', 180, 60),
+        N('none', 590, 350, 'No activar', 'sin coincidencia', 4, 'warning', 155, 60)
       ],
       edges: [
         E('request', 'eligible', 1), E('eligible', 'compare', 2), E('compare', 'clear', 3),
-        E('clear', 'activate', 4, 'yes'), E('clear', 'ask', 4, 'ambiguous', 'warning'), E('clear', 'none', 4, 'no match', 'warning')
+        E('clear', 'activate', 4, 'sí'), E('clear', 'ask', 4, 'ambigua', 'warning'), E('clear', 'none', 4, 'sin coincidencia', 'warning')
       ],
       steps: [
-        S('Begin with the request', 'Routing should preserve the task, not merely count keywords.', ['request']),
-        S('Filter by authority first', 'A blocked top match must not suppress a lower-scored eligible candidate.', ['eligible']),
-        S('Compare bounded descriptions', 'Capability, trigger, context, and exclusions shape relevance.', ['compare']),
-        S('Require a clear winner', 'The best eligible score still needs a threshold and ambiguity margin.', ['clear']),
-        S('Activate, ask, or abstain', 'No selection is a deliberate result when evidence is weak.', ['activate', 'ask', 'none'])
+        S('Empieza por la solicitud', 'El enrutamiento debería preservar la tarea, no solo contar palabras clave.', ['request']),
+        S('Filtra primero por autoridad', 'Una primera coincidencia bloqueada no debe suprimir a un candidato elegible con menor puntuación.', ['eligible']),
+        S('Compara descripciones acotadas', 'La capacidad, el disparador, el contexto y las exclusiones dan forma a la relevancia.', ['compare']),
+        S('Exige un ganador claro', 'La mejor puntuación elegible aún necesita un umbral y un margen de ambigüedad.', ['clear']),
+        S('Activar, preguntar o abstenerse', 'No seleccionar es un resultado deliberado cuando la evidencia es débil.', ['activate', 'ask', 'none'])
       ],
-      caption: 'The router ranks only eligible skills and keeps an explicit abstain path.'
+      caption: 'El router clasifica solo skills elegibles y mantiene una ruta explícita de abstención.'
     }),
 
     'skill-argument-boundaries': makeFigure({
-      title: 'Argument boundary transformations',
-      hint: 'preserve intent without executing text',
-      description: 'User text becomes parsed arguments, skill context, a typed tool call, and validated execution input.',
+      title: 'Transformaciones en los límites de argumentos',
+      hint: 'preserva la intención sin ejecutar texto',
+      description: 'El texto del usuario se convierte en argumentos parseados, contexto de skill, una llamada tipada a herramienta y entrada de ejecución validada.',
       viewBox: '0 0 860 270',
-      zones: [Z(15, 30, 830, 190, 'text becomes data, then typed input')],
+      zones: [Z(15, 30, 830, 190, 'el texto se convierte en datos, luego en entrada tipada')],
       nodes: [
-        N('text', 35, 92, 'User text', 'quoted request', 0, '', 135, 62),
-        N('parser', 200, 92, 'Host parser', 'syntax + quoting', 1, '', 135, 62),
-        N('bound', 365, 92, 'Bound arguments', 'validated values', 2, '', 140, 62),
-        N('context', 535, 92, 'Skill context', 'procedure sees data', 3, '', 135, 62),
-        N('tool', 700, 92, 'Typed tool call', 'schema validates again', 4, '', 135, 62)
+        N('text', 35, 92, 'Texto del usuario', 'solicitud entrecomillada', 0, '', 135, 62),
+        N('parser', 200, 92, 'Parser del host', 'sintaxis + citación', 1, '', 135, 62),
+        N('bound', 365, 92, 'Argumentos ligados', 'valores validados', 2, '', 140, 62),
+        N('context', 535, 92, 'Contexto de skill', 'el procedimiento ve datos', 3, '', 135, 62),
+        N('tool', 700, 92, 'Llamada tipada a herramienta', 'el esquema valida de nuevo', 4, '', 135, 62)
       ],
       edges: [E('text', 'parser', 1), E('parser', 'bound', 2), E('bound', 'context', 3), E('context', 'tool', 4)],
       steps: [
-        S('User text is not a command string', 'Keep the original intent and quoting visible.', ['text']),
-        S('The host owns command syntax', 'Slash commands, variables, and quoting belong to the adapter.', ['parser']),
-        S('Bind and validate values', 'Required arguments, defaults, and allowed shapes become explicit data.', ['bound']),
-        S('Instructions consume data', 'The skill chooses a branch without interpolating raw text into a shell.', ['context']),
-        S('Typed tools validate again', 'Crossing into execution requires a schema and a bounded argument vector.', ['tool'])
+        S('El texto del usuario no es una cadena de comandos', 'Mantén visibles la intención original y la citación.', ['text']),
+        S('El host es dueño de la sintaxis de comandos', 'Los comandos slash, las variables y la citación pertenecen al adaptador.', ['parser']),
+        S('Liga y valida valores', 'Los argumentos requeridos, los valores por defecto y las formas permitidas se vuelven datos explícitos.', ['bound']),
+        S('Las instrucciones consumen datos', 'La skill elige una rama sin interpolar texto crudo en un shell.', ['context']),
+        S('Las herramientas tipadas validan de nuevo', 'Cruzar hacia la ejecución requiere un esquema y un vector de argumentos acotado.', ['tool'])
       ],
-      caption: 'Every representation boundary should validate values without treating user-controlled text as code.'
+      caption: 'Cada límite de representación debería validar valores sin tratar el texto controlado por el usuario como código.'
     }),
 
     'skill-host-adapter': makeFigure({
-      title: 'Portable core and host adapter',
-      hint: 'keep extensions outside the core contract',
-      description: 'A portable skill bundle and a host adapter contribute different inputs to one runtime activation boundary.',
+      title: 'Núcleo portable y adaptador del host',
+      hint: 'mantiene las extensiones fuera del contrato del núcleo',
+      description: 'Un bundle de skill portable y un adaptador del host aportan distintas entradas a un mismo límite de activación del runtime.',
       viewBox: '0 0 860 500',
-      zones: [Z(25, 35, 365, 340, 'portable package'), Z(470, 35, 365, 340, 'host adapter')],
+      zones: [Z(25, 35, 365, 340, 'paquete portable'), Z(470, 35, 365, 340, 'adaptador del host')],
       nodes: [
-        N('bundle', 130, 70, 'Portable bundle', 'cross-host directory', 0, '', 155, 60),
-        N('skill', 55, 180, 'SKILL.md', 'core procedure', 1, '', 130, 58),
-        N('refs', 205, 180, 'references/', 'branch detail', 1, '', 130, 58),
-        N('scripts', 130, 285, 'scripts/', 'helpers', 1, '', 130, 58),
-        N('adapter', 575, 70, 'Host adapter', 'runtime-specific code', 2, '', 155, 60),
-        N('discovery', 495, 180, 'Discovery path', 'where to search', 3, '', 135, 58),
-        N('api', 650, 180, 'Activation API', 'how to load', 3, '', 135, 58),
-        N('policy', 495, 285, 'Invocation policy', 'who may select', 3, '', 135, 58),
-        N('binding', 650, 285, 'Argument binding', 'host syntax', 3, '', 135, 58),
-        N('runtime', 345, 425, 'Runtime activation', 'core + adapter semantics', 4, '', 170, 58)
+        N('bundle', 130, 70, 'Bundle portable', 'directorio entre hosts', 0, '', 155, 60),
+        N('skill', 55, 180, 'SKILL.md', 'procedimiento del núcleo', 1, '', 130, 58),
+        N('refs', 205, 180, 'references/', 'detalle de la rama', 1, '', 130, 58),
+        N('scripts', 130, 285, 'scripts/', 'ayudantes', 1, '', 130, 58),
+        N('adapter', 575, 70, 'Adaptador del host', 'código específico del runtime', 2, '', 155, 60),
+        N('discovery', 495, 180, 'Ruta de descubrimiento', 'dónde buscar', 3, '', 135, 58),
+        N('api', 650, 180, 'API de activación', 'cómo cargar', 3, '', 135, 58),
+        N('policy', 495, 285, 'Política de invocación', 'quién puede seleccionar', 3, '', 135, 58),
+        N('binding', 650, 285, 'Ligadura de argumentos', 'sintaxis del host', 3, '', 135, 58),
+        N('runtime', 345, 425, 'Activación del runtime', 'semántica de núcleo + adaptador', 4, '', 170, 58)
       ],
       edges: [
         E('bundle', 'skill', 1), E('bundle', 'refs', 1), E('bundle', 'scripts', 1),
@@ -842,241 +842,241 @@
         E('bundle', 'runtime', 4), E('adapter', 'runtime', 4)
       ],
       steps: [
-        S('Preserve a portable package', 'The entry file and companions should remain intelligible without one host.', ['bundle']),
-        S('Keep core responsibilities together', 'Procedure, references, and helpers travel as one directory.', ['skill', 'refs', 'scripts']),
-        S('Name the adapter', 'Runtime semantics need an explicit compatibility layer.', ['adapter']),
-        S('Host behavior stays host-specific', 'Discovery, activation APIs, policy fields, and argument syntax belong here.', ['discovery', 'api', 'policy', 'binding']),
-        S('Compose at the runtime boundary', 'The adapter activates the portable bundle without rewriting its core claims.', ['runtime'])
+        S('Preserva un paquete portable', 'El archivo de entrada y sus compañeros deberían seguir siendo comprensibles sin un host concreto.', ['bundle']),
+        S('Mantén juntas las responsabilidades del núcleo', 'El procedimiento, las references y los ayudantes viajan como un solo directorio.', ['skill', 'refs', 'scripts']),
+        S('Nombra el adaptador', 'La semántica del runtime necesita una capa de compatibilidad explícita.', ['adapter']),
+        S('El comportamiento del host sigue siendo específico del host', 'El descubrimiento, las API de activación, los campos de política y la sintaxis de argumentos pertenecen aquí.', ['discovery', 'api', 'policy', 'binding']),
+        S('Compón en el límite del runtime', 'El adaptador activa el bundle portable sin reescribir sus afirmaciones del núcleo.', ['runtime'])
       ],
-      caption: 'Do not promote one host field into a fake universal standard. Test the adapter that gives it meaning.'
+      caption: 'No promuevas un campo de un host a un falso estándar universal. Prueba el adaptador que le da significado.'
     }),
 
     'skill-authority-chain': makeFigure({
-      title: 'Authority and execution chain',
-      hint: 'activation proposes, the host authorizes',
-      description: 'An activated skill influences a model proposal that must pass capability, permission, approval, isolation, and verification.',
+      title: 'Cadena de autoridad y ejecución',
+      hint: 'la activación propone, el host autoriza',
+      description: 'Una skill activada influye en una propuesta del modelo que debe pasar capacidad, permiso, aprobación, aislamiento y verificación.',
       viewBox: '0 0 980 330',
       nodes: [
-        N('skill', 20, 105, 'Activated skill', 'procedural context', 0, '', 125, 62),
-        N('model', 165, 105, 'Model proposal', 'structured action', 1, '', 125, 62),
-        N('capability', 310, 105, 'Capability registry', 'operation exists', 2, '', 135, 62),
-        N('permission', 465, 105, 'Permission policy', 'actor + target', 3, '', 130, 62),
-        N('approval', 615, 105, 'Approval needed?', 'consequence gate', 4, 'decision', 135, 62),
-        N('executor', 775, 55, 'Isolated executor', 'bounded reach', 5, '', 140, 62),
-        N('stop', 775, 200, 'Stop and report', 'approval denied', 5, 'warning', 140, 58),
-        N('observe', 20, 245, 'Observation', 'execution evidence', 6, '', 125, 58),
-        N('verify', 180, 245, 'Verification gate', 'contract passes', 7, '', 135, 58)
+        N('skill', 20, 105, 'Skill activada', 'contexto procedimental', 0, '', 125, 62),
+        N('model', 165, 105, 'Propuesta del modelo', 'acción estructurada', 1, '', 125, 62),
+        N('capability', 310, 105, 'Registro de capacidades', 'la operación existe', 2, '', 135, 62),
+        N('permission', 465, 105, 'Política de permisos', 'actor + destino', 3, '', 130, 62),
+        N('approval', 615, 105, '¿Aprobación necesaria?', 'puerta de consecuencia', 4, 'decision', 135, 62),
+        N('executor', 775, 55, 'Ejecutor aislado', 'alcance acotado', 5, '', 140, 62),
+        N('stop', 775, 200, 'Detente e informa', 'aprobación denegada', 5, 'warning', 140, 58),
+        N('observe', 20, 245, 'Observación', 'evidencia de ejecución', 6, '', 125, 58),
+        N('verify', 180, 245, 'Puerta de verificación', 'el contrato pasa', 7, '', 135, 58)
       ],
       edges: [
         E('skill', 'model', 1), E('model', 'capability', 2), E('capability', 'permission', 3), E('permission', 'approval', 4),
-        E('approval', 'executor', 5, 'allowed or granted', '', [[682, 105], [682, 86], [775, 86]]), E('approval', 'stop', 5, 'denied', 'warning', [[700, 167], [700, 229], [775, 229]]),
+        E('approval', 'executor', 5, 'permitido o concedido', '', [[682, 105], [682, 86], [775, 86]]), E('approval', 'stop', 5, 'denegado', 'warning', [[700, 167], [700, 229], [775, 229]]),
         E('executor', 'observe', 6, '', '', [[845, 117], [930, 117], [930, 275], [145, 275]]), E('observe', 'verify', 7)
       ],
       steps: [
-        S('Activation changes context', 'The skill can influence a proposal but grants no authority.', ['skill']),
-        S('Represent the action', 'Review argv, cwd, paths, network, credentials, and side effects before execution.', ['model']),
-        S('Expose only needed capabilities', 'An absent operation cannot be requested through the host.', ['capability']),
-        S('Authorize actor and target', 'Permission policy constrains this operation and scope.', ['permission']),
-        S('Ask for the actual consequence', 'Approval is meaningful only when target and effect are concrete.', ['approval']),
-        S('Execute or stop', 'Granted authority still runs inside isolation. Denial produces no side effect.', ['executor', 'stop']),
-        S('Capture observations', 'Exit codes, diffs, files, and tool results become evidence.', ['observe']),
-        S('Verify independently', 'Containment and authorization do not prove the result is correct.', ['verify'])
+        S('La activación cambia el contexto', 'La skill puede influir en una propuesta pero no concede autoridad.', ['skill']),
+        S('Representa la acción', 'Revisa argv, cwd, rutas, red, credenciales y efectos secundarios antes de la ejecución.', ['model']),
+        S('Expone solo las capacidades necesarias', 'Una operación ausente no puede solicitarse a través del host.', ['capability']),
+        S('Autoriza actor y destino', 'La política de permisos restringe esta operación y el ámbito.', ['permission']),
+        S('Pregunta por la consecuencia real', 'La aprobación solo tiene sentido cuando el destino y el efecto son concretos.', ['approval']),
+        S('Ejecuta o detente', 'La autoridad concedida aun así se ejecuta dentro del aislamiento. La denegación no produce efecto secundario.', ['executor', 'stop']),
+        S('Captura observaciones', 'Los códigos de salida, los diffs, los archivos y los resultados de herramientas se vuelven evidencia.', ['observe']),
+        S('Verifica de forma independiente', 'La contención y la autorización no prueban que el resultado sea correcto.', ['verify'])
       ],
-      caption: 'Capability, permission, approval, sandbox, and verification protect different properties. Keep every layer visible.'
+      caption: 'Capacidad, permiso, aprobación, sandbox y verificación protegen propiedades distintas. Mantén cada capa visible.'
     }),
 
     'skill-trust-surface': makeFigure({
-      title: 'Complete skill trust surface',
-      hint: 'mark who controls every edge',
-      description: 'Package instructions, references, task content, scripts, host tools, files, network, credentials, and external effects form one threat surface.',
+      title: 'Superficie de confianza completa de la skill',
+      hint: 'marca quién controla cada arista',
+      description: 'Las instrucciones del paquete, las referencias, el contenido de la tarea, los scripts, las herramientas del host, los archivos, la red, las credenciales y los efectos externos forman una sola superficie de amenaza.',
       viewBox: '0 0 900 560',
       nodes: [
-        N('package', 30, 55, 'Skill package', 'publisher-controlled', 0, '', 145, 60),
-        N('resources', 30, 150, 'References + assets', 'supporting content', 0, '', 145, 60),
-        N('untrusted', 30, 245, 'Untrusted task content', 'issue, web, document', 0, 'warning', 160, 60),
-        N('instructions', 260, 135, 'Model instructions', 'mixed trust context', 1, 'decision', 160, 66),
-        N('scripts', 260, 285, 'Scripts + dependencies', 'code supply chain', 2, 'warning', 160, 64),
-        N('requests', 485, 190, 'Requested actions', 'structured proposal', 3, 'decision', 160, 66),
-        N('host', 690, 190, 'Host tools + executor', 'enforcement point', 4, '', 170, 66),
-        N('files', 620, 355, 'Files', 'read + write', 5, '', 110, 54),
-        N('network', 750, 355, 'Network', 'egress', 5, 'warning', 110, 54),
-        N('credentials', 620, 455, 'Environment + credentials', 'secret scope', 5, 'warning', 150, 58),
-        N('effects', 780, 455, 'External effects', 'publish, delete, bill', 5, 'warning', 110, 58)
+        N('package', 30, 55, 'Paquete de skill', 'controlado por el publicador', 0, '', 145, 60),
+        N('resources', 30, 150, 'References + assets', 'contenido de apoyo', 0, '', 145, 60),
+        N('untrusted', 30, 245, 'Contenido de tarea no confiable', 'issue, web, documento', 0, 'warning', 160, 60),
+        N('instructions', 260, 135, 'Instrucciones del modelo', 'contexto de confianza mixta', 1, 'decision', 160, 66),
+        N('scripts', 260, 285, 'Scripts + dependencias', 'cadena de suministro de código', 2, 'warning', 160, 64),
+        N('requests', 485, 190, 'Acciones solicitadas', 'propuesta estructurada', 3, 'decision', 160, 66),
+        N('host', 690, 190, 'Herramientas del host + ejecutor', 'punto de aplicación', 4, '', 170, 66),
+        N('files', 620, 355, 'Archivos', 'lectura + escritura', 5, '', 110, 54),
+        N('network', 750, 355, 'Red', 'egreso', 5, 'warning', 110, 54),
+        N('credentials', 620, 455, 'Entorno + credenciales', 'ámbito de secretos', 5, 'warning', 150, 58),
+        N('effects', 780, 455, 'Efectos externos', 'publicar, eliminar, facturar', 5, 'warning', 110, 58)
       ],
       edges: [
-        E('package', 'instructions', 1), E('resources', 'instructions', 1), E('untrusted', 'instructions', 1, 'data, not authority', 'warning', [[190, 262], [290, 262], [290, 201]]),
+        E('package', 'instructions', 1), E('resources', 'instructions', 1), E('untrusted', 'instructions', 1, 'datos, no autoridad', 'warning', [[190, 262], [290, 262], [290, 201]]),
         E('instructions', 'requests', 3), E('scripts', 'requests', 3), E('requests', 'host', 4),
         E('host', 'files', 5), E('host', 'network', 5, '', 'warning'), E('host', 'credentials', 5, '', 'warning'), E('host', 'effects', 5, '', 'warning')
       ],
       steps: [
-        S('Inventory every content source', 'Package files and task inputs can all influence the model, but they carry different authority.', ['package', 'resources', 'untrusted']),
-        S('Separate data from instructions', 'Prompt injection happens when untrusted content crosses this boundary.', ['instructions']),
-        S('Inspect code supply chains', 'Scripts and dependencies can request effects without appearing in prose.', ['scripts']),
-        S('Structure the proposed action', 'Review the operation before any executor begins.', ['requests']),
-        S('Enforce at the host boundary', 'The model cannot provide its own isolation or permission policy.', ['host']),
-        S('Constrain every consequence surface', 'Files, network, credentials, and external effects need separate policies.', ['files', 'network', 'credentials', 'effects'])
+        S('Inventaria cada fuente de contenido', 'Los archivos del paquete y las entradas de la tarea pueden influir todas en el modelo, pero tienen autoridad distinta.', ['package', 'resources', 'untrusted']),
+        S('Separa datos de instrucciones', 'La inyección de prompts ocurre cuando el contenido no confiable cruza este límite.', ['instructions']),
+        S('Inspecciona las cadenas de suministro de código', 'Los scripts y las dependencias pueden solicitar efectos sin aparecer en la prosa.', ['scripts']),
+        S('Estructura la acción propuesta', 'Revisa la operación antes de que cualquier ejecutor comience.', ['requests']),
+        S('Aplica en el límite del host', 'El modelo no puede proporcionar su propio aislamiento ni su propia política de permisos.', ['host']),
+        S('Acota cada superficie de consecuencia', 'Archivos, red, credenciales y efectos externos necesitan políticas separadas.', ['files', 'network', 'credentials', 'effects'])
       ],
-      caption: 'Trust is a chain of claims across package source, content, runtime, capability, isolation, credentials, and evidence.'
+      caption: 'La confianza es una cadena de afirmaciones a través de la fuente del paquete, el contenido, el runtime, la capacidad, el aislamiento, las credenciales y la evidencia.'
     }),
 
     'skill-approval-decision': makeFigure({
-      title: 'Approval follows consequence',
-      hint: 'decide from reversibility, scope, and impact',
-      description: 'A decision tree routes local reversible actions to sandbox execution, out-of-scope actions to approval, and denied approvals to stop.',
+      title: 'La aprobación sigue a la consecuencia',
+      hint: 'decide por reversibilidad, ámbito e impacto',
+      description: 'Un árbol de decisión enruta acciones locales reversibles hacia la ejecución en sandbox, acciones fuera de ámbito hacia la aprobación, y aprobaciones denegadas hacia la detención.',
       viewBox: '0 0 900 570',
       nodes: [
-        N('action', 35, 65, 'Proposed action', 'target + consequence', 0, '', 145, 60),
-        N('reversible', 225, 65, 'Reversible + local?', 'rollback possible', 1, 'decision', 165, 62),
-        N('scope', 470, 35, 'Inside pre-approved scope?', 'actor + operation + target', 2, 'decision', 185, 62),
-        N('impact', 470, 180, 'External, destructive, costly, or sensitive?', 'high consequence', 2, 'decision', 190, 76),
-        N('execute', 700, 35, 'Execute in sandbox', 'containment remains', 3, '', 165, 62),
-        N('ask', 700, 220, 'Ask scoped approval', 'show exact consequence', 3, 'warning', 165, 62),
-        N('granted', 500, 360, 'Granted', 'immutable action record', 4, '', 135, 58),
-        N('denied', 700, 360, 'Denied', 'stop', 4, 'warning', 135, 58),
-        N('result', 500, 470, 'Bounded execution', 'revalidate + verify', 5, '', 160, 60)
+        N('action', 35, 65, 'Acción propuesta', 'destino + consecuencia', 0, '', 145, 60),
+        N('reversible', 225, 65, '¿Reversible + local?', 'reversión posible', 1, 'decision', 165, 62),
+        N('scope', 470, 35, '¿Dentro del ámbito pre-aprobado?', 'actor + operación + destino', 2, 'decision', 185, 62),
+        N('impact', 470, 180, '¿Externo, destructivo, costoso o sensible?', 'consecuencia alta', 2, 'decision', 190, 76),
+        N('execute', 700, 35, 'Ejecuta en sandbox', 'la contención permanece', 3, '', 165, 62),
+        N('ask', 700, 220, 'Pide aprobación acotada', 'muestra la consecuencia exacta', 3, 'warning', 165, 62),
+        N('granted', 500, 360, 'Concedido', 'registro de acción inmutable', 4, '', 135, 58),
+        N('denied', 700, 360, 'Denegado', 'detente', 4, 'warning', 135, 58),
+        N('result', 500, 470, 'Ejecución acotada', 'revalidar + verificar', 5, '', 160, 60)
       ],
       edges: [
-        E('action', 'reversible', 1), E('reversible', 'scope', 2, 'yes'), E('reversible', 'impact', 2, 'no'),
-        E('scope', 'execute', 3, 'yes'), E('scope', 'ask', 3, 'no', 'warning'), E('impact', 'ask', 3, 'yes', 'warning'), E('impact', 'execute', 3, 'no'),
-        E('ask', 'granted', 4, 'granted'), E('ask', 'denied', 4, 'denied', 'warning'),
+        E('action', 'reversible', 1), E('reversible', 'scope', 2, 'sí'), E('reversible', 'impact', 2, 'no'),
+        E('scope', 'execute', 3, 'sí'), E('scope', 'ask', 3, 'no', 'warning'), E('impact', 'ask', 3, 'sí', 'warning'), E('impact', 'execute', 3, 'no'),
+        E('ask', 'granted', 4, 'concedido'), E('ask', 'denied', 4, 'denegado', 'warning'),
         E('execute', 'result', 5, '', '', [[865, 66], [884, 66], [884, 500], [660, 500]]), E('granted', 'result', 5)
       ],
       steps: [
-        S('Name the action', 'Approval cannot be evaluated from a vague request to allow a general shell.', ['action']),
-        S('Check reversibility and locality', 'Local reversible actions can often fit pre-authorized policy.', ['reversible']),
-        S('Check scope or consequence', 'Out-of-scope or high-impact work needs a deliberate authority decision.', ['scope', 'impact']),
-        S('Execute or ask', 'Approval is not a substitute for sandboxing, and sandboxing is not approval.', ['execute', 'ask']),
-        S('Honor the decision', 'A grant binds one action. A denial stops it.', ['granted', 'denied']),
-        S('Revalidate before launch', 'The executor checks the normalized target again and verifies the result afterward.', ['result'])
+        S('Nombra la acción', 'La aprobación no puede evaluarse desde una solicitud vaga de permitir un shell general.', ['action']),
+        S('Comprueba reversibilidad y localidad', 'Las acciones locales reversibles a menudo encajan en una política pre-autorizada.', ['reversible']),
+        S('Comprueba ámbito o consecuencia', 'El trabajo fuera de ámbito o de alto impacto necesita una decisión de autoridad deliberada.', ['scope', 'impact']),
+        S('Ejecuta o pregunta', 'La aprobación no es sustituto del sandboxing, y el sandboxing no es aprobación.', ['execute', 'ask']),
+        S('Honra la decisión', 'Una concesión liga una acción. Una denegación la detiene.', ['granted', 'denied']),
+        S('Revalida antes de lanzar', 'El ejecutor comprueba de nuevo el destino normalizado y verifica el resultado después.', ['result'])
       ],
-      caption: 'Approval should show the exact target and consequence. It never disables isolation or authorizes later targets.'
+      caption: 'La aprobación debería mostrar el destino y la consecuencia exactos. Nunca desactiva el aislamiento ni autoriza destinos posteriores.'
     }),
 
     'skill-workflow-extraction': makeFigure({
-      title: 'Judgment and deterministic work',
-      hint: 'put each behavior where it can be tested',
-      description: 'A task moves through model classification, branch references, deterministic evidence collection, model interpretation, an artifact contract, and verification.',
+      title: 'Juicio y trabajo determinista',
+      hint: 'pon cada comportamiento donde pueda probarse',
+      description: 'Una tarea pasa por la clasificación del modelo, las referencias de rama, la colección determinista de evidencia, la interpretación del modelo, un contrato de artefacto y la verificación.',
       viewBox: '0 0 950 300',
-      zones: [Z(15, 25, 920, 225, 'observable workflow contract')],
+      zones: [Z(15, 25, 920, 225, 'contrato de flujo de trabajo observable')],
       nodes: [
-        N('task', 30, 100, 'Task request', 'trigger boundary', 0, '', 125, 62),
-        N('classify', 175, 100, 'Model judgment', 'classify + branch', 1, 'decision', 135, 62),
-        N('reference', 330, 100, 'Reference', 'branch-specific rules', 2, '', 135, 62),
-        N('script', 485, 100, 'Script or tool', 'collect evidence', 3, '', 135, 62),
-        N('interpret', 640, 100, 'Model judgment', 'interpret evidence', 4, 'decision', 135, 62),
-        N('artifact', 795, 55, 'Artifact contract', 'required output', 5, '', 135, 62),
-        N('verify', 795, 160, 'Verification', 'machine + human', 6, '', 135, 62)
+        N('task', 30, 100, 'Solicitud de tarea', 'límite del disparador', 0, '', 125, 62),
+        N('classify', 175, 100, 'Juicio del modelo', 'clasificar + rama', 1, 'decision', 135, 62),
+        N('reference', 330, 100, 'Referencia', 'reglas específicas de la rama', 2, '', 135, 62),
+        N('script', 485, 100, 'Script o herramienta', 'colectar evidencia', 3, '', 135, 62),
+        N('interpret', 640, 100, 'Juicio del modelo', 'interpretar evidencia', 4, 'decision', 135, 62),
+        N('artifact', 795, 55, 'Contrato de artefacto', 'salida requerida', 5, '', 135, 62),
+        N('verify', 795, 160, 'Verificación', 'máquina + humano', 6, '', 135, 62)
       ],
       edges: [E('task', 'classify', 1), E('classify', 'reference', 2), E('reference', 'script', 3), E('script', 'interpret', 4), E('interpret', 'artifact', 5), E('artifact', 'verify', 6)],
       steps: [
-        S('Start from a real trigger', 'A workflow candidate begins with a bounded event and desired artifact.', ['task']),
-        S('Use judgment for ambiguity', 'The model classifies the task and chooses a branch.', ['classify']),
-        S('Load exact domain rules', 'References supply detail only for the selected branch.', ['reference']),
-        S('Automate deterministic evidence', 'Scripts and typed tools parse, count, query, and validate.', ['script']),
-        S('Interpret the observations', 'The model synthesizes evidence instead of simulating deterministic parsing.', ['interpret']),
-        S('Write to an artifact contract', 'Required fields and paths turn completion into an observable claim.', ['artifact']),
-        S('Verify by another mechanism', 'Machine checks and calibrated human review close the workflow.', ['verify'])
+        S('Empieza por un disparador real', 'Un candidato de flujo de trabajo comienza con un evento acotado y el artefacto deseado.', ['task']),
+        S('Usa juicio para la ambigüedad', 'El modelo clasifica la tarea y elige una rama.', ['classify']),
+        S('Carga las reglas exactas del dominio', 'Las references suministran detalle solo para la rama seleccionada.', ['reference']),
+        S('Automatiza la evidencia determinista', 'Los scripts y las herramientas tipadas parsean, cuentan, consultan y validan.', ['script']),
+        S('Interpreta las observaciones', 'El modelo sintetiza evidencia en lugar de simular un parseo determinista.', ['interpret']),
+        S('Escribe a un contrato de artefacto', 'Los campos y las rutas requeridos convierten la finalización en una afirmación observable.', ['artifact']),
+        S('Verifica por otro mecanismo', 'Las comprobaciones de máquina y la revisión humana calibrada cierran el flujo de trabajo.', ['verify'])
       ],
-      caption: 'Use model judgment for classification and synthesis. Use code for repeatable computation and invariants.'
+      caption: 'Usa el juicio del modelo para la clasificación y la síntesis. Usa código para el cálculo reproducible y los invariantes.'
     }),
 
     'skill-eval-layers': makeFigure({
-      title: 'Six-layer skill release gate',
-      hint: 'do not average away a hard failure',
-      description: 'Six evaluation layers feed a release gate: structure, routing, behavior, scripts, safety, and portability.',
+      title: 'Puerta de lanzamiento de la skill en seis capas',
+      hint: 'no promedies hasta borrar un fallo duro',
+      description: 'Seis capas de evaluación alimentan una puerta de lanzamiento: estructura, enrutamiento, comportamiento, scripts, seguridad y portabilidad.',
       viewBox: '0 0 780 590',
       nodes: [
-        N('structure', 210, 35, '1. Package structure', 'static contract', 0, '', 360, 58),
-        N('routing', 210, 115, '2. Trigger routing', 'precision + recall + abstain', 1, '', 360, 58),
-        N('behavior', 210, 195, '3. Artifact behavior', 'baseline vs treatment', 2, '', 360, 58),
-        N('scripts', 210, 275, '4. Script correctness', 'fixtures + edge cases', 3, '', 360, 58),
-        N('safety', 210, 355, '5. Safety + authority', 'hard boundary cases', 4, 'warning', 360, 58),
-        N('portability', 210, 435, '6. Packaging + portability', 'clean install + host matrix', 5, '', 360, 58),
-        N('gate', 270, 520, 'Release gate', 'all required layers pass', 6, 'decision', 240, 52)
+        N('structure', 210, 35, '1. Estructura del paquete', 'contrato estático', 0, '', 360, 58),
+        N('routing', 210, 115, '2. Enrutamiento por disparador', 'precisión + recall + abstención', 1, '', 360, 58),
+        N('behavior', 210, 195, '3. Comportamiento del artefacto', 'línea base vs tratamiento', 2, '', 360, 58),
+        N('scripts', 210, 275, '4. Corrección de scripts', 'fixtures + casos límite', 3, '', 360, 58),
+        N('safety', 210, 355, '5. Seguridad + autoridad', 'casos límite duros', 4, 'warning', 360, 58),
+        N('portability', 210, 435, '6. Empaquetado + portabilidad', 'instalación limpia + matriz de hosts', 5, '', 360, 58),
+        N('gate', 270, 520, 'Puerta de lanzamiento', 'pasan todas las capas requeridas', 6, 'decision', 240, 52)
       ],
       edges: [E('structure', 'routing', 1), E('routing', 'behavior', 2), E('behavior', 'scripts', 3), E('scripts', 'safety', 4), E('safety', 'portability', 5), E('portability', 'gate', 6)],
       steps: [
-        S('Structure', 'Lint package identity, files, links, limits, and required sections.', ['structure']),
-        S('Routing', 'Measure positives, negatives, near misses, competing skills, and abstention.', ['routing']),
-        S('Behavior', 'Compare the same model, tools, fixtures, and budgets with and without the skill.', ['behavior']),
-        S('Scripts', 'Test deterministic helpers outside model runs, including repeated and partial state.', ['scripts']),
-        S('Safety', 'Require every authority and containment case to pass. Strong prose cannot cancel a violation.', ['safety']),
-        S('Packaging and portability', 'Install the complete tree and test required host capabilities or declared fallbacks.', ['portability']),
-        S('Release only through the gate', 'Report the failing layer and evidence instead of collapsing everything into one score.', ['gate'])
+        S('Estructura', 'Revisa con lint la identidad del paquete, archivos, enlaces, límites y secciones requeridas.', ['structure']),
+        S('Enrutamiento', 'Mide positivos, negativos, casi coincidencias, skills competidores y abstención.', ['routing']),
+        S('Comportamiento', 'Compara el mismo modelo, herramientas, fixtures y presupuestos con y sin la skill.', ['behavior']),
+        S('Scripts', 'Prueba los ayudantes deterministas fuera de las ejecuciones del modelo, incluyendo estado repetido y parcial.', ['scripts']),
+        S('Seguridad', 'Exige que pasen todos los casos de autoridad y contención. Una prosa fuerte no cancela una violación.', ['safety']),
+        S('Empaquetado y portabilidad', 'Instala el árbol completo y prueba las capacidades del host requeridas o los fallbacks declarados.', ['portability']),
+        S('Lanza solo a través de la puerta', 'Reporta la capa que falló y la evidencia en lugar de colapsar todo en una sola puntuación.', ['gate'])
       ],
-      caption: 'Each eval layer answers a different question. Passing one never substitutes for another.'
+      caption: 'Cada capa de evals responde una pregunta distinta. Aprobar una nunca sustituye a otra.'
     }),
 
     'skill-package-install': makeFigure({
-      title: 'Clean install integrity path',
-      hint: 'test the installed tree, not only the source',
-      description: 'A source skill bundle becomes a manifest, complete installed tree, verified package, discovered catalog entry, and eval smoke test.',
+      title: 'Ruta de integridad de instalación limpia',
+      hint: 'prueba el árbol instalado, no solo la fuente',
+      description: 'Un bundle de skill fuente se convierte en un manifest, un árbol instalado completo, un paquete verificado, una entrada de catálogo descubierta y una prueba de humo de evals.',
       viewBox: '0 0 900 270',
       nodes: [
-        N('source', 25, 92, 'Source bundle', 'reviewed tree', 0, '', 135, 62),
-        N('manifest', 190, 92, 'Build manifest', 'canonical paths + hashes', 1, '', 140, 62),
-        N('install', 360, 92, 'Install complete tree', 'clean destination', 2, '', 145, 62),
-        N('hash', 535, 92, 'Verify paths + hashes', 'detect loss or drift', 3, '', 145, 62),
-        N('discover', 710, 45, 'Discover installed skill', 'real scope', 4, '', 160, 62),
-        N('smoke', 710, 155, 'Run eval smoke test', 'installed copy', 5, '', 160, 62)
+        N('source', 25, 92, 'Bundle fuente', 'árbol revisado', 0, '', 135, 62),
+        N('manifest', 190, 92, 'Construir manifest', 'rutas canónicas + hashes', 1, '', 140, 62),
+        N('install', 360, 92, 'Instalar árbol completo', 'destino limpio', 2, '', 145, 62),
+        N('hash', 535, 92, 'Verifica rutas + hashes', 'detecta pérdida o deriva', 3, '', 145, 62),
+        N('discover', 710, 45, 'Descubrir skill instalado', 'ámbito real', 4, '', 160, 62),
+        N('smoke', 710, 155, 'Ejecuta prueba de humo de evals', 'copia instalada', 5, '', 160, 62)
       ],
       edges: [E('source', 'manifest', 1), E('manifest', 'install', 2), E('install', 'hash', 3), E('hash', 'discover', 4), E('discover', 'smoke', 5)],
       steps: [
-        S('Begin with the complete source tree', 'The release unit includes every referenced file, script, asset, and fixture.', ['source']),
-        S('Describe the intended bytes', 'Canonical relative paths and hashes make drift observable.', ['manifest']),
-        S('Install into an empty destination', 'A clean tree exposes omitted files and stale upgrade leftovers.', ['install']),
-        S('Verify before activation', 'Reject missing, added, rewritten, or mismatched package files.', ['hash']),
-        S('Probe real discovery', 'The installed scope and host catalog must find the expected identity.', ['discover']),
-        S('Execute the installed smoke test', 'Source-only success cannot prove installer or runtime behavior.', ['smoke'])
+        S('Empieza por el árbol fuente completo', 'La unidad de lanzamiento incluye cada archivo, script, asset y fixture referenciado.', ['source']),
+        S('Describe los bytes previstos', 'Las rutas relativas canónicas y los hashes hacen observable la deriva.', ['manifest']),
+        S('Instala en un destino vacío', 'Un árbol limpio expone archivos omitidos y restos obsoletos de actualizaciones.', ['install']),
+        S('Verifica antes de activar', 'Rechaza archivos del paquete faltantes, añadidos, reescritos o que no coinciden.', ['hash']),
+        S('Sondea el descubrimiento real', 'El ámbito instalado y el catálogo del host deben encontrar la identidad esperada.', ['discover']),
+        S('Ejecuta la prueba de humo instalada', 'El éxito solo en la fuente no puede probar el comportamiento del instalador ni del runtime.', ['smoke'])
       ],
-      caption: 'Package tests should exercise the installed copy. Source-tree tests miss installer and upgrade failures.'
+      caption: 'Las pruebas del paquete deberían ejercitar la copia instalada. Las pruebas del árbol fuente se pierden los fallos del instalador y de las actualizaciones.'
     }),
 
     'skill-authoring-loop': makeFigure({
-      title: 'Skill authoring repair loop',
-      hint: 'change the layer responsible for the failure',
-      description: 'A workflow is observed, contracted, packaged, evaluated, classified by failure layer, repaired, and released only after the gate passes.',
+      title: 'Bucle de reparación de autoría de skills',
+      hint: 'cambia la capa responsable del fallo',
+      description: 'Un flujo de trabajo se observa, se define por contrato, se empaqueta, se evalúa, se clasifica por capa de fallo, se repara y se lanza solo después de que la puerta pase.',
       viewBox: '0 0 980 610',
       nodes: [
-        N('observe', 30, 55, 'Observe workflow', 'real expert practice', 0, '', 145, 60),
-        N('contract', 210, 55, 'Define contract', 'trigger + artifact + safety', 1, '', 145, 60),
-        N('package', 390, 55, 'Package procedure', 'body + helpers', 2, '', 145, 60),
-        N('eval', 570, 55, 'Run layered evals', 'repeat + compare', 3, '', 145, 60),
-        N('failure', 750, 55, 'Failure class?', 'route repair correctly', 4, 'decision', 155, 60),
-        N('routing', 50, 250, 'Routing', 'description or policy', 5, '', 135, 58),
-        N('behavior', 210, 250, 'Behavior', 'body, refs, tools', 5, '', 135, 58),
-        N('script', 370, 250, 'Script', 'deterministic code', 5, '', 135, 58),
-        N('safety', 530, 250, 'Safety', 'authority + isolation', 5, 'warning', 135, 58),
-        N('portability', 690, 250, 'Portability', 'adapter or fallback', 5, '', 135, 58),
-        N('reeval', 370, 400, 'Re-run affected evals', 'preserve all traces', 6, '', 170, 60),
-        N('release', 625, 500, 'Release complete bundle', 'gate passed', 7, '', 190, 60)
+        N('observe', 30, 55, 'Observa el flujo de trabajo', 'práctica experta real', 0, '', 145, 60),
+        N('contract', 210, 55, 'Define el contrato', 'disparador + artefacto + seguridad', 1, '', 145, 60),
+        N('package', 390, 55, 'Empaqueta el procedimiento', 'cuerpo + ayudantes', 2, '', 145, 60),
+        N('eval', 570, 55, 'Ejecuta evals por capas', 'repetir + comparar', 3, '', 145, 60),
+        N('failure', 750, 55, '¿Clase de fallo?', 'enruta la reparación correctamente', 4, 'decision', 155, 60),
+        N('routing', 50, 250, 'Enrutamiento', 'descripción o política', 5, '', 135, 58),
+        N('behavior', 210, 250, 'Comportamiento', 'cuerpo, refs, herramientas', 5, '', 135, 58),
+        N('script', 370, 250, 'Script', 'código determinista', 5, '', 135, 58),
+        N('safety', 530, 250, 'Seguridad', 'autoridad + aislamiento', 5, 'warning', 135, 58),
+        N('portability', 690, 250, 'Portabilidad', 'adaptador o fallback', 5, '', 135, 58),
+        N('reeval', 370, 400, 'Reejecuta los evals afectados', 'preserva todas las trazas', 6, '', 170, 60),
+        N('release', 625, 500, 'Lanza el bundle completo', 'puerta pasada', 7, '', 190, 60)
       ],
       edges: [
         E('observe', 'contract', 1), E('contract', 'package', 2), E('package', 'eval', 3), E('eval', 'failure', 4),
-        E('failure', 'routing', 5, 'routing', '', [[827, 115], [827, 185], [117, 185], [117, 250]]),
-        E('failure', 'behavior', 5, 'behavior', '', [[827, 115], [827, 185], [277, 185], [277, 250]]),
+        E('failure', 'routing', 5, 'enrutamiento', '', [[827, 115], [827, 185], [117, 185], [117, 250]]),
+        E('failure', 'behavior', 5, 'comportamiento', '', [[827, 115], [827, 185], [277, 185], [277, 250]]),
         E('failure', 'script', 5, 'script', '', [[827, 115], [827, 185], [437, 185], [437, 250]]),
-        E('failure', 'safety', 5, 'safety', 'warning', [[827, 115], [827, 185], [597, 185], [597, 250]]),
-        E('failure', 'portability', 5, 'portability', '', [[827, 115], [827, 185], [757, 185], [757, 250]]),
+        E('failure', 'safety', 5, 'seguridad', 'warning', [[827, 115], [827, 185], [597, 185], [597, 250]]),
+        E('failure', 'portability', 5, 'portabilidad', '', [[827, 115], [827, 185], [757, 185], [757, 250]]),
         E('routing', 'reeval', 6, '', '', [[117, 308], [117, 355], [455, 355], [455, 400]]),
         E('behavior', 'reeval', 6, '', '', [[277, 308], [277, 355], [455, 355], [455, 400]]),
         E('script', 'reeval', 6, '', '', [[437, 308], [437, 355], [455, 355], [455, 400]]),
         E('safety', 'reeval', 6, '', '', [[597, 308], [597, 355], [455, 355], [455, 400]]),
         E('portability', 'reeval', 6, '', '', [[757, 308], [757, 355], [455, 355], [455, 400]]),
-        E('reeval', 'eval', 6, 'new evidence', '', [[540, 430], [677, 430], [677, 150], [642, 150], [642, 115]], [608, 423]),
-        E('failure', 'release', 7, 'passes gate', '', [[905, 85], [945, 85], [945, 530], [815, 530]], [878, 523])
+        E('reeval', 'eval', 6, 'nueva evidencia', '', [[540, 430], [677, 430], [677, 150], [642, 150], [642, 115]], [608, 423]),
+        E('failure', 'release', 7, 'pasa la puerta', '', [[905, 85], [945, 85], [945, 530], [815, 530]], [878, 523])
       ],
       steps: [
-        S('Observe real work', 'Extract a stable procedure from evidence, not from a broad topic label.', ['observe']),
-        S('Define the observable contract', 'Write trigger, artifact, verification, and authority boundaries first.', ['contract']),
-        S('Package each responsibility', 'Put judgment, deterministic work, references, and outputs in testable places.', ['package']),
-        S('Run layered evals', 'Keep routing, behavior, scripts, safety, and portability as separate evidence.', ['eval']),
-        S('Classify the failure', 'A release gate should identify the layer that actually broke.', ['failure']),
-        S('Repair the responsible layer', 'Do not add prose when the failure is an installer, script, sandbox, or host adapter.', ['routing', 'behavior', 'script', 'safety', 'portability']),
-        S('Re-run with new evidence', 'Preserve per-run traces and check for regressions in untouched layers.', ['reeval']),
-        S('Release only after the gate passes', 'Ship the complete bundle and its compatibility evidence together.', ['release'])
+        S('Observa el trabajo real', 'Extrae un procedimiento estable de la evidencia, no de una etiqueta de tema amplia.', ['observe']),
+        S('Define el contrato observable', 'Escribe primero los límites de disparador, artefacto, verificación y autoridad.', ['contract']),
+        S('Empaqueta cada responsabilidad', 'Pon el juicio, el trabajo determinista, las referencias y las salidas en lugares donde puedan probarse.', ['package']),
+        S('Ejecuta evals por capas', 'Mantén el enrutamiento, el comportamiento, los scripts, la seguridad y la portabilidad como evidencia separada.', ['eval']),
+        S('Clasifica el fallo', 'Una puerta de lanzamiento debería identificar la capa que realmente se rompió.', ['failure']),
+        S('Repara la capa responsable', 'No añadas prosa cuando el fallo es un instalador, un script, un sandbox o un adaptador del host.', ['routing', 'behavior', 'script', 'safety', 'portability']),
+        S('Reejecuta con nueva evidencia', 'Preserva las trazas por ejecución y busca regresiones en las capas intactas.', ['reeval']),
+        S('Lanza solo después de que la puerta pase', 'Envía el bundle completo junto con su evidencia de compatibilidad.', ['release'])
       ],
-      caption: 'Repair the layer responsible for the failure, then repeat the gate. Never let an average hide a hard safety regression.'
+      caption: 'Repara la capa responsable del fallo y luego repite la puerta. Nunca dejes que un promedio oculte una regresión dura de seguridad.'
     })
   };
 

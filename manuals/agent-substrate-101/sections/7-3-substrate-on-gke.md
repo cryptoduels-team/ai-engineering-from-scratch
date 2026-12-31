@@ -2,9 +2,13 @@
 
 > Agent Substrate on GKE es un instalador y su documentación para un sistema que operas en tu propio cluster GKE Standard, y Google no ejecuta su control plane.
 
-Tu equipo ejecuta GKE, y lees que Agent Substrate está disponible de forma general ahí. Abres la página del cluster y buscas una casilla. No encuentras ninguna, y `gcloud` no tiene comando para ello. Esta edición no ejecuta Substrate en GKE. Esta sección viene de la documentación de Google y del código del instalador, ambos leídos el 2026-11-12, y lo dice donde importa. Un run medido en GKE es el primer artículo planeado para la próxima edición, listado en [Lo que viene en la próxima edición](#s-next-edition).
+Tu equipo ejecuta GKE, y lees que Agent Substrate está disponible de forma general ahí. Abres la página del cluster y buscas una casilla. No encuentras ninguna, y `gcloud` no tiene comando para ello.
 
 Al terminar esta sección puedes decir qué crea el instalador de GKE y qué te deja operar a ti. También puedes comprobar un cluster contra los requisitos y encontrar la cuota que limita tu tasa de resume.
+
+Esta edición no ejecuta Substrate en GKE. Esta sección viene de la documentación de Google y del código del instalador, leídos el 2026-11-12. Lo dice donde importa.
+
+Una ejecución medida en GKE es el primer artículo planeado para la próxima edición. Está listado en [Lo que viene en la próxima edición](#s-next-edition).
 
 ## Qué significa "en GKE"
 
@@ -19,7 +23,7 @@ Agent Substrate on GKE es software de código abierto que despliegas en tu propi
 
 El producto no tiene cargo extra. Pagas el precio normal de GKE por el cluster, los discos, los buckets, y el repositorio de imágenes que crea el instalador {{docs}}.
 
-Así que una afirmación de que Substrate es una capacidad gestionada de Google Cloud va más allá de lo que dice la documentación. Los modos de fallo del control plane en [Cuándo una dependencia está caída](#s-when-a-dependency-is-down) también son tuyos en GKE.
+Así que afirmar que Substrate es una capacidad gestionada de Google Cloud va más allá de la documentación. Los modos de fallo del control plane en [Cuándo una dependencia está caída](#s-when-a-dependency-is-down) también son tuyos en GKE.
 
 ## Qué crea el instalador
 
@@ -56,13 +60,13 @@ Cuatro detalles de la instalación te costarán tiempo si los pasas por alto.
 | Más de unas 800 sandboxes en un nodo | Sube los límites inotify y los límites de la tabla de vecinos del kernel. El instalador hace eso solo para clusters que él crea. |
 | Tu cuenta | Siete roles de IAM, de Service Usage Admin a Monitoring Editor. |
 
-Dos filas merecen un comentario. La regla de x86 viene de la documentación de GKE. Un post antiguo de Google nombra máquinas Arm, y ese texto no concuerda con la documentación, así que seguimos la documentación. En nuestra laptop Apple silicon las imágenes de release upstream corrieron en arm64, pero ese run no dice nada sobre GKE.
+Dos filas merecen un comentario. La regla de x86 viene de la documentación de GKE. Un post antiguo de Google nombra máquinas Arm, y ese texto no concuerda con la documentación, así que seguimos la documentación. En nuestra laptop Apple silicon las imágenes de release upstream corrieron en arm64, pero esa ejecución no dice nada sobre GKE.
 
 La fila de GPU es un límite de Substrate, y GKE no puede removerlo. [Límites en v1.0.0](#s-limits-at-v1-0-0) tiene el detalle.
 
 ## Las cuotas y los límites que acotan tu escala
 
-La documentación nombra estos números {{docs}}. El run de GKE planeado los probará.
+La documentación nombra estos números {{docs}}. La ejecución de GKE planeado los probará.
 
 | Límite | Valor | Por qué te importa |
 |---|---|---|
@@ -76,7 +80,7 @@ La cuota de tokens es fácil de pasar por alto. Se comparte con cada otro worklo
 
 Un pool de workers microVM tiene un límite más. Un pod worker microVM solicita el recurso `ate.dev/kvm`, y el auto-provisionamiento de nodos no puede ver ese recurso en un pool con cero nodos. Un pool así no crece desde cero. La documentación da tres patrones que mantienen un nodo o un buffer listo.
 
-La documentación de GKE también dice que Substrate no suspende por sí solo a un actor inactivo. Eso concuerda con nuestro run en kind, donde un actor inactivo se quedó en `ACTOR_STATE_RUNNING` por 900 s.
+La documentación de GKE también dice que Substrate no suspende por sí solo a un actor inactivo. Eso concuerda con nuestra ejecución en kind, donde un actor inactivo se quedó en `ACTOR_STATE_RUNNING` por 900 s.
 
 ## Las fechas
 
@@ -90,7 +94,7 @@ La documentación de GKE también dice que Substrate no suspende por sí solo a 
 
 Un texto de septiembre 2026 que llama a Substrate on GKE una característica no de producción está desactualizado. Un post de Google con fecha 2026-11-05 dijo disponible de forma general cuatro días antes de que lo hiciera la release note. Usa la fecha de la release note.
 
-## Lo que dicen nuestros runs sobre GKE, y lo que no
+## Lo que dicen nuestras ejecuciones sobre GKE, y lo que no
 
 El control plane en GKE es el mismo software que ejecutamos en kind. Tres de nuestros resultados son propiedades de ese software, así que espéralos en GKE. Substrate no suspende a un actor inactivo. Un snapshot es durable solo después de la subida. PostgreSQL está en cada ruta de petición.
 
@@ -100,7 +104,7 @@ Nuestros tiempos no se transfieren. Nuestro object store estaba en el cluster, e
 - Planea personal para el control plane y PostgreSQL, porque Google no los opera.
 - Comprueba el cluster contra la tabla de requisitos antes de ejecutar el instalador.
 - Escribe el tag v1.0.0 cuando el instalador pida una versión.
-- Sube la cuota de intercambio de tokens a 60 veces tus resumes pico por segundo, más el uso de otros workloads.
+- Sube la cuota de intercambio de tokens a 60 veces tus resumes pico por segundo. Suma el uso de otros workloads.
 - Borra tú el disco de PostgreSQL después de una limpieza.
 - Mide el tiempo de resume en tu propio cluster, con tu propio bucket.
 ```

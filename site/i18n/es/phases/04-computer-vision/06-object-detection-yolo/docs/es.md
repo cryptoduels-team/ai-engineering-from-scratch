@@ -2,10 +2,10 @@
 
 > La detección es clasificación más regresión, ejecutada en cada posición de un mapa de características, y luego depurada con supresión de no máximos.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 03 (CNNs), Fase 4 Lección 04 (Clasificación de imágenes), Fase 4 Lección 05 (Transferencia de aprendizaje)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 03 (CNNs), Fase 4 Lección 04 (Clasificación de imágenes), Fase 4 Lección 05 (Transferencia de aprendizaje)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -30,13 +30,13 @@ Un clasificador produce C números por imagen. Un detector estilo YOLO produce `
 
 ```mermaid
 flowchart LR
-    IMG["Input 416x416 RGB"] --> BB["Backbone<br/>(ResNet, DarkNet, ...)"]
-    BB --> FM["Feature map<br/>(C_feat, 13, 13)"]
-    FM --> HEAD["Detection head<br/>(1x1 convs)"]
-    HEAD --> OUT["Output tensor<br/>(13, 13, B * (5 + C))"]
-    OUT --> DEC["Decode<br/>(grid + sigmoid + exp)"]
-    DEC --> NMS["Non-max suppression"]
-    NMS --> RESULT["Final boxes"]
+    IMG["Entrada 416x416 RGB"] --> BB["Backbone<br/>(ResNet, DarkNet, ...)"]
+    BB --> FM["Mapa de características<br/>(C_feat, 13, 13)"]
+    FM --> HEAD["Cabeza de detección<br/>(convs 1x1)"]
+    HEAD --> OUT["Tensor de salida<br/>(13, 13, B * (5 + C))"]
+    OUT --> DEC["Decodificar<br/>(red + sigmoid + exp)"]
+    DEC --> NMS["Supresión de no máximos"]
+    NMS --> RESULT["Cajas finales"]
 
     style IMG fill:#dbeafe,stroke:#2563eb
     style HEAD fill:#fef3c7,stroke:#d97706
@@ -59,13 +59,13 @@ Una regresión simple predeciría `(x, y, w, h)` para cada objeto como coordenad
 Las anclas abordan un segundo problema. Una conv 3x3 no puede regresar fácilmente una caja de 500 píxeles de ancho a partir de una celda de características con un campo receptivo de 16 píxeles. En su lugar, predefinimos `B` formas de caja previas (anclas) por celda y predecimos pequeñas deltas respecto a cada ancla. El modelo aprende a elegir la ancla correcta y a ajustarla, en lugar de regresar desde cero.
 
 ```
-Anchor box priors (example for 416x416 input):
+Priors de anchor box (ejemplo para entrada 416x416):
 
-  small:   (30,  60)
-  medium:  (75,  170)
-  large:   (200, 380)
+  pequeño:   (30,  60)
+  mediano:   (75,  170)
+  grande:    (200, 380)
 
-At each grid cell, every anchor emits (tx, ty, tw, th, obj, c_1, ..., c_C).
+En cada celda de la cuadrícula, cada anchor emite (tx, ty, tw, th, obj, c_1, ..., c_C).
 ```
 
 Los detectores modernos suelen usar FPN con distintos conjuntos de anclas por resolución —anclas pequeñas en mapas someros de alta resolución, anclas grandes en mapas profundos de baja resolución—. La misma idea, más escalas.
@@ -76,10 +76,10 @@ Las `tx, ty, tw, th` crudas no son coordenadas de caja; son objetivos de regresi
 
 ```math
 \begin{aligned}
-\text{centre } x &= (\sigma(t_x) + \text{cell}_x) \cdot \text{stride} \\
-\text{centre } y &= (\sigma(t_y) + \text{cell}_y) \cdot \text{stride} \\
-\text{width} &= \text{anchor}_w \cdot \exp(t_w) \\
-\text{height} &= \text{anchor}_h \cdot \exp(t_h)
+\text{centro } x &= (\sigma(t_x) + \text{celda}_x) \cdot \text{paso} \\
+\text{centro } y &= (\sigma(t_y) + \text{celda}_y) \cdot \text{paso} \\
+\text{ancho} &= \text{ancla}_w \cdot \exp(t_w) \\
+\text{alto} &= \text{ancla}_h \cdot \exp(t_h)
 \end{aligned}
 ```
 
@@ -104,8 +104,8 @@ NMS(boxes, scores, iou_threshold):
     sort boxes by score descending
     keep = []
     while boxes not empty:
-        pick the top-scoring box, add to keep
-        remove every box with IoU > iou_threshold to the picked box
+        toma la caja con mayor puntuación, la añade a keep
+        elimina toda caja con IoU > iou_threshold con la caja elegida
     return keep
 ```
 
@@ -117,10 +117,10 @@ La pérdida de YOLO son tres pérdidas sumadas con pesos:
 
 ```math
 \begin{aligned}
-L = {} & \lambda_{\text{coord}} \cdot L_{\text{box}}(\text{pred}, \text{target}, \text{where obj}=1) \\
-+ {} & \lambda_{\text{obj}} \cdot L_{\text{obj}}(\text{pred}, 1, \text{where obj}=1) \\
-+ {} & \lambda_{\text{noobj}} \cdot L_{\text{obj}}(\text{pred}, 0, \text{where obj}=0) \\
-+ {} & \lambda_{\text{cls}} \cdot L_{\text{cls}}(\text{pred}, \text{target}, \text{where obj}=1)
+L = {} & \lambda_{\text{coord}} \cdot L_{\text{box}}(\text{pred}, \text{objetivo}, \text{donde obj}=1) \\
++ {} & \lambda_{\text{obj}} \cdot L_{\text{obj}}(\text{pred}, 1, \text{donde obj}=1) \\
++ {} & \lambda_{\text{noobj}} \cdot L_{\text{obj}}(\text{pred}, 0, \text{donde obj}=0) \\
++ {} & \lambda_{\text{cls}} \cdot L_{\text{cls}}(\text{pred}, \text{objetivo}, \text{donde obj}=1)
 \end{aligned}
 ```
 
@@ -296,7 +296,7 @@ def yolo_loss(pred, target, has_obj, lambda_coord=5.0, lambda_obj=1.0, lambda_no
     has_obj_t = torch.from_numpy(has_obj).bool()
     target_t = torch.from_numpy(target).float()
 
-    # box-regression loss: only on cells with objects
+    # pérdida de regresión de las cajas: solo en celdas con objetos
     box_pred = pred[..., :4][has_obj_t]
     box_true = target_t[..., :4][has_obj_t]
     loss_box = torch.nn.functional.mse_loss(box_pred, box_true, reduction="sum")
@@ -309,7 +309,7 @@ def yolo_loss(pred, target, has_obj, lambda_coord=5.0, lambda_obj=1.0, lambda_no
     loss_obj_neg = torch.nn.functional.binary_cross_entropy_with_logits(
         obj_pred[~has_obj_t], obj_true[~has_obj_t], reduction="sum")
 
-    # classification loss on cells with objects
+    # pérdida de clasificación en las celdas con objetos
     cls_pred = pred[..., 5:][has_obj_t]
     cls_true = target_t[..., 5:][has_obj_t]
     loss_cls = torch.nn.functional.binary_cross_entropy_with_logits(

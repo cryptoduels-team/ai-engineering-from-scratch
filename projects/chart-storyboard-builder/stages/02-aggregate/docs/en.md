@@ -1,33 +1,33 @@
-# Compute aggregates and choose a chart grammar
+# Calcula agregados y elige una gramática de gráfico
 
-Stage 2 of 4. Compute the plotted data and expose missing periods.
+Etapa 2 de 4. Calcula los datos que se trazarán y expone los periodos ausentes.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Week 1 totals 18 people and averages 9. Supplying weeks 1 through 4 adds week 3 as an explicit absent period.
+La semana 1 suma 18 personas y promedia 9. Si se indican las semanas 1 a 4, la semana 3 se añade como periodo ausente explícito.
 
 ```figure
 pj-chart-storyboard-builder-2
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement aggregate(table,reducer="sum",periods=None,grammar="bar"). Empty groups return null, never fabricated zero.
+Implementa aggregate(table,reducer="sum",periods=None,grammar="bar"). Los grupos vacíos devuelven null, nunca un cero inventado.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py chart-storyboard-builder --stage 2 --path learning-artifacts/chart-storyboard-builder --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-Do not accept a period list that drops observed data. Both bar and line axes include zero.
+No aceptes una lista de periodos que descarte datos observados. Tanto los ejes de barras como los de líneas incluyen el cero.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

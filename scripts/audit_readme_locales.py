@@ -17,8 +17,12 @@ import sys
 import unicodedata
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "README.md"
+# The reviewed English README is an internal reference: the root README is the
+# public Spanish landing page, so structure and language checks compare against
+# this copy while only the generated statistics are synced from the root.
+SOURCE = ROOT / "i18n" / "readme-source.en.md"
 SOURCE_DIGEST = ROOT / "i18n" / "readme-source.sha256"
+LIVE_ROOT = ROOT / "README.md"
 FULL_LOCALES = (
     "es", "fr", "pt", "pt-BR", "de", "it", "zh", "zh-TW", "ja", "ko", "hi",
     "ar", "ru", "tr", "id", "nl", "vi", "sv", "fi", "pl", "cs", "ro", "he",
@@ -31,7 +35,10 @@ HTML_TEXT = re.compile(r">([^<>]+)<")
 HTML_ALT = re.compile(r'\balt="([^"]+)"')
 HTML_ID = re.compile(r'\bid="([^"]+)"')
 FIGURE_SUB = re.compile(r"<sub>(FIG_\d{3}\s*·\s*[A-Z])</sub>")
-INLINE_CODE = re.compile(r"`([^`\n]+)`")
+# CommonMark: backtick spans may wrap lines and take the shortest run that closes;
+# a blank line ends a paragraph and therefore any open span.
+BACKTICK_RUN = re.compile(r"`+")
+LINE_BOUNDARY = re.compile(r"\n[ \t]*\n")
 LESSON_ROW = re.compile(r"^\|\s*\d{2}\s*\|\s*\[[^\]]+\]\((?:\.\./\.\./)?(phases/[^)]+)\)", re.M)
 FACT = re.compile(r"(?<!\d)\d+(?:,\d{3})*(?:-\d{2})*(?:\.\d+)?")
 STATS_BLOCK = re.compile(r"(<!-- STATS:START[^\n]*-->)(.*?)(<!-- STATS:END -->)", re.S)
@@ -76,10 +83,11 @@ def source_fingerprint(source: str) -> str:
 
 def source_review_errors(source: str) -> list[str]:
     if language_codes(source) != set(FULL_LOCALES):
-        return ["README language navigation must match the complete locales in FULL_LOCALES"]
+        return ["English README language navigation must match the complete locales in FULL_LOCALES"]
     if not SOURCE_DIGEST.is_file():
         return ["missing i18n/readme-source.sha256 translation review record"]
-    if SOURCE_DIGEST.read_text(encoding="utf-8").strip() != source_fingerprint(source):
+    recorded = SOURCE_DIGEST.read_text(encoding="utf-8").strip()
+    if recorded != source_fingerprint(source):
         return ["English README changed: review every locale before updating i18n/readme-source.sha256"]
     return []
 
@@ -125,9 +133,9 @@ def outside_fences(text: str) -> str:
     return "\n".join(lines)
 
 
-def local_link_errors(text: str, lang: str) -> list[str]:
+def local_link_errors(text: str, lang: str, *, root_document: bool = False) -> list[str]:
     errors = []
-    base = ROOT / "i18n" / lang
+    base = ROOT if root_document else ROOT / "i18n" / lang
     visible = outside_fences(text)
     for target in MD_LINK.findall(visible) + HTML_TARGET.findall(visible):
         if target.startswith(("http://", "https://", "#", "mailto:", "data:")):
@@ -135,7 +143,7 @@ def local_link_errors(text: str, lang: str) -> list[str]:
         path = target.split("#", 1)[0].split("?", 1)[0]
         if not path:
             continue
-        if not path.startswith("../../"):
+        if not root_document and not path.startswith("../../"):
             errors.append(f"repo-relative target lacks ../../ prefix: {target}")
             continue
         if not (base / path).exists():
@@ -234,9 +242,9 @@ def prose_fragments(text: str) -> set[str]:
     descriptions = HTML_ALT.findall(visible)
     visible = re.sub(r"</?(?:p|div|table|thead|tbody|tfoot|tr|th|td|br|h[1-6])\b[^>]*>", "\n", visible)
     visible = re.sub(r"<[^>]*>", "", visible)
+    visible = blank_code_spans(visible)
     fragments = set()
     for line in visible.splitlines() + descriptions:
-        line = INLINE_CODE.sub("", line)
         line = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", line)
         line = re.sub(r"https?://[^\s)]+", "", line)
         cells = re.split(r"(?<!\\)\|", line) if line.lstrip().startswith("|") else [line]
@@ -273,10 +281,91 @@ def untranslated_fragments(source: str, locale: str, lang: str) -> list[str]:
     return errors
 
 
+def backtick_spans(text: str) -> list[str]:
+    """CommonMark code spans, including ones that wrap across lines.
+
+    Fenced blocks and HTML comments are excluded first so their backticks
+    cannot open or close a span; an unclosed opener stays literal prose.
+    """
+    return [content for _, _, content in backtick_marks(text)]
+
+
+def span_content(raw: str) -> str:
+    """Normalize a code span the way CommonMark renders it.
+
+    Line endings become spaces; a pair of surrounding spaces is removed only
+    when the content is not all spaces, and any other spacing is kept.
+    """
+    value = raw.replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+    if len(value) >= 2 and value.startswith(" ") and value.endswith(" ") and value.strip():
+        return value[1:-1]
+    return value
+
+
+def backtick_marks(text: str) -> list[tuple[int, int, str]]:
+    visible = re.sub(r"<!--.*?-->", "", outside_fences(text), flags=re.S)
+    blank_lines = [match.span() for match in LINE_BOUNDARY.finditer(visible)]
+
+    def reaches_paragraph_end(position: int) -> bool:
+        return any(first <= position < last for first, last in blank_lines)
+
+    spans = []
+    index = 0
+    while index < len(visible):
+        opener = BACKTICK_RUN.match(visible, index)
+        if opener is None:
+            index += 1
+            continue
+        opener_length = len(opener.group())
+        cursor = opener.end()
+        closer = None
+        while cursor < len(visible):
+            closer = BACKTICK_RUN.search(visible, cursor)
+            if closer is None or reaches_paragraph_end(closer.start()):
+                closer = None
+                break
+            if len(closer.group()) == opener_length:
+                break
+            cursor = closer.end()
+        if closer is None:
+            index = opener.end()
+            continue
+        spans.append((opener.start(), closer.end(), visible[opener.end():closer.start()]))
+        index = closer.end()
+    return spans
+
+
+def blank_code_spans(text: str) -> str:
+    """Replace code spans with spaces so their content is not read as prose."""
+    marks = {start: end for start, end, _ in backtick_marks(text)}
+    characters = list(text)
+    for start, end in marks.items():
+        for position in range(start, end):
+            if characters[position] != "\n":
+                characters[position] = " "
+    return "".join(characters)
+
+
+def inline_code_tokens(text: str) -> set[str]:
+    tokens = {
+        match.strip()
+        for match in re.findall(r"<code\b[^>]*>(.*?)</code>", text, re.S | re.I)
+    }
+    tokens.update(span_content(span) for span in backtick_spans(text))
+    return tokens
+
+# Tokens a translated README may describe in its own words:
+# - "23 lessons" / "23 lecciones" is a phase summary label, not a code literal;
+# - "needs <deps>" is a skip reason emitted by --execute that locales may phrase
+#   in their own language instead of repeating the English literal.
+OPTIONAL_INLINE_TOKENS = frozenset({"needs <deps>"})
+LESSON_COUNT_TOKEN = re.compile(r"\d+ (?:lessons|lecciones)")
+
+
 def protected_inline_tokens(text: str) -> set[str]:
     return {
-        token for token in INLINE_CODE.findall(text)
-        if not re.fullmatch(r"\d+ lessons", token)
+        token for token in inline_code_tokens(text)
+        if not LESSON_COUNT_TOKEN.fullmatch(token)
         and not token.startswith(" comment listing non-stdlib deps")
     }
 
@@ -352,7 +441,7 @@ def sync_stats_facts(source: str, locale: str) -> str:
     return locale[:locale_match.start(2)] + translated_stats + locale[locale_match.end(2):]
 
 
-def check(source: str, locale: str, lang: str) -> list[str]:
+def check(source: str, locale: str, lang: str, *, root_document: bool = False) -> list[str]:
     errors: list[str] = []
     language_bar = language_codes(source)
     if not set(FULL_LOCALES).issubset(language_bar) or lang not in language_bar:
@@ -364,8 +453,12 @@ def check(source: str, locale: str, lang: str) -> list[str]:
     identical_prose = untranslated_fragments(source, locale, lang)
     if identical_prose:
         errors.append(f"English text remains untranslated: {len(identical_prose)} fragment(s), e.g. {identical_prose[:5]}")
-    localized_inline = set(INLINE_CODE.findall(locale))
-    missing_tokens = sorted(token for token in protected_inline_tokens(source) if token not in localized_inline)
+    localized_inline = inline_code_tokens(locale)
+    source_tokens = protected_inline_tokens(source)
+    missing_tokens = sorted(
+        token for token in source_tokens - OPTIONAL_INLINE_TOKENS
+        if token not in localized_inline
+    )
     if missing_tokens:
         errors.append(f"inline code formatting missing: {len(missing_tokens)} token(s), e.g. {missing_tokens[:5]}")
     source_headings = Counter(re.findall(r"^(#{1,6})\s", outside_fences(source), re.M))
@@ -384,7 +477,7 @@ def check(source: str, locale: str, lang: str) -> list[str]:
         errors.append("explicit HTML IDs differ")
     if Counter(FIGURE_SUB.findall(source)) != Counter(FIGURE_SUB.findall(locale)):
         errors.append("figure identifiers differ")
-    errors.extend(local_link_errors(locale, lang))
+    errors.extend(local_link_errors(locale, lang, root_document=root_document))
     source_lesson_rows = LESSON_ROW.findall(source)
     locale_lesson_rows = LESSON_ROW.findall(locale)
     if not source_lesson_rows:
@@ -465,15 +558,31 @@ def check_document(source: str, document: str, lang: str) -> list[str]:
     return errors + check(source, body(document), lang)
 
 
+def reviewed_source(root: str) -> tuple[str, list[str]]:
+    """Check the Spanish landing page against the reviewed English source."""
+    if not SOURCE.is_file():
+        return "", ["missing i18n/readme-source.en.md internal English reference"]
+    reference = SOURCE.read_text(encoding="utf-8")
+    errors = source_review_errors(reference)
+    if errors:
+        return reference, errors
+    try:
+        source = sync_stats_facts(root, reference)
+    except ValueError as exc:
+        return reference, [str(exc)]
+    return source, check(source, root, "es", root_document=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--lang", choices=FULL_LOCALES)
     args = parser.parse_args()
-    source = SOURCE.read_text(encoding="utf-8")
-    review_errors = source_review_errors(source)
-    for error in review_errors:
-        print(error)
-    failed = bool(review_errors)
+    source, review_errors = reviewed_source(LIVE_ROOT.read_text(encoding="utf-8"))
+    if review_errors:
+        for error in review_errors:
+            print(error)
+        return 1
+    failed = False
     for lang in ((args.lang,) if args.lang else FULL_LOCALES):
         path = ROOT / "i18n" / lang / "README.md"
         if not path.is_file():

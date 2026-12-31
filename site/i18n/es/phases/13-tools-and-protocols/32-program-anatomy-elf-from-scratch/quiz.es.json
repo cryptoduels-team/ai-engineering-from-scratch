@@ -1,6 +1,6 @@
 {
   "lesson": "32-program-anatomy-elf-from-scratch",
-  "title": "Program Anatomy: An ELF Reader From Scratch",
+  "title": "Anatomía de un programa: un lector de ELF desde cero",
   "questions": [
     {
       "stage": "pre",

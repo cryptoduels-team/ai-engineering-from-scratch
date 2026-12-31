@@ -2,10 +2,10 @@
 
 > Si no se puede calificar a la vez la recuperación y la respuesta, no se puede poner el sistema en producción. Las dos no son la misma métrica, y el mismo prompt falla en ejes distintos.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 11 lecciones 06 (RAG), 10 (evaluación); Fase 19 fundamentos del Track B (lecciones 20-29); Fase 19 lecciones 64, 65, 66, 67
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 11 lecciones 06 (RAG), 10 (evaluación); Fase 19 fundamentos del Track B (lecciones 20-29); Fase 19 lecciones 64, 65, 66, 67
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 - Calcular cuatro métricas de recuperación a partir de qrels gold: precision@k, recall@k, MRR (mean reciprocal rank) y nDCG@k.
@@ -30,15 +30,15 @@ Esta lección construye las seis sobre un archivo fixture de qrels. El eval es o
 
 ```mermaid
 flowchart LR
-  Qrels[Qrels: query + gold docs + gold answer] --> Retriever[Retriever]
-  Retriever --> Top[Top-K Docs]
-  Top --> Retrieval[Precision/Recall/MRR/nDCG]
-  Qrels --> Gen[Answer Generator]
+  Qrels[Qrels: consulta, documentos y respuesta de referencia] --> Retriever[Retriever]
+  Retriever --> Top[Docs top-K]
+  Top --> Retrieval[Precisión / exhaustividad / MRR / nDCG]
+  Qrels --> Gen[Generador de respuestas]
   Top --> Gen
-  Gen --> Answer[Generated Answer]
-  Answer --> Faithful[Faithfulness]
+  Gen --> Answer[Respuesta generada]
+  Answer --> Faithful[Fidelidad]
   Top --> Faithful
-  Answer --> Relevant[Answer Relevance]
+  Answer --> Relevant[Relevancia de la respuesta]
   Qrels --> Relevant
 ```
 

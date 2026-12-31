@@ -1,33 +1,33 @@
-# Apply migrations only to the disposable copy
+# Aplica las migraciones solo a la copia desechable
 
-Stage 2 of 4. Run the supplied SQL on a disposable in-memory copy.
+Etapa 2 de 4. Ejecuta el SQL suministrado sobre una copia desechable en memoria.
 
-## Build the mechanism
+## Construye el mecanismo
 
-ALTER TABLE attendees ADD COLUMN city TEXT changes the copy. Reading the original file afterward still returns its original schema and rows.
+ALTER TABLE attendees ADD COLUMN city TEXT modifica la copia. Leer el archivo original después sigue devolviendo su esquema y sus filas originales.
 
 ```figure
 pj-database-migration-rehearsal-2
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Implement rehearse(source,migration), retaining evidence even when a multi-statement script partially succeeds and then errors.
+Implementa rehearse(source,migration), conservando la evidencia incluso cuando un script de varias sentencias acierta en parte y luego falla.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py database-migration-rehearsal --stage 2 --path learning-artifacts/database-migration-rehearsal --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-ATTACH and dangerous PRAGMAs can undermine copy-only behavior. Deny them and extension/file functions. The policy is not an operating-system sandbox.
+ATTACH y las PRAGMA peligrosas pueden minar el comportamiento de solo copia. Deniégalos, junto con las funciones de extensión y de archivo. La política no es un aislamiento del sistema operativo.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

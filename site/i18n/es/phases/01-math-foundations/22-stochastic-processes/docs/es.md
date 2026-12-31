@@ -2,10 +2,10 @@
 
 > Aleatoriedad con estructura. Las matemáticas detrás de los paseos aleatorios, las cadenas de Markov y los modelos de difusión.
 
-**Type:** Learn
-**Language:** Python
-**Prerequisites:** Fase 1, Lecciones 06-07 (probabilidad, Bayes)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 1, Lecciones 06-07 (probabilidad, Bayes)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -43,12 +43,12 @@ Después de $n$ pasos, tu posición es la suma de $n$ valores aleatorios $\pm 1$
 Esto es contraintuitivo. El paseo es justo -- sin deriva en ninguna dirección. Pero con el tiempo, se aleja cada vez más de donde comenzó. La desviación estándar después de $n$ pasos es $\sqrt{n}$.
 
 ```
-Step 0:  Position = 0
-Step 1:  Position = +1 or -1
-Step 2:  Position = +2, 0, or -2
+Paso 0:   Posición = 0
+Paso 1:   Posición = +1 o -1
+Paso 2:   Posición = +2, 0 o -2
 ...
-Step 100: Expected distance from origin ~ 10 (sqrt(100))
-Step 10000: Expected distance from origin ~ 100 (sqrt(10000))
+Paso 100: Distancia esperada al origen ~ 10 (sqrt(100))
+Paso 10000: Distancia esperada al origen ~ 100 (sqrt(10000))
 ```
 
 **En 2D**, el paseo se mueve hacia arriba, abajo, izquierda o derecha con igual probabilidad. El mismo escalado $\sqrt{n}$ se aplica a la distancia al origen. La trayectoria traza un patrón similar a un fractal.
@@ -61,7 +61,7 @@ Este escalado $\sqrt{n}$ aparece en todas partes en ML. El ruido del SGD escala 
 
 El movimiento browniano es la base matemática de la difusión. Modela el agitamiento aleatorio de las partículas en un fluido, las fluctuaciones de los precios de las acciones y -- lo más importante -- el proceso de ruido en los modelos de difusión.
 
-**La ruina del jugador.** Un caminante aleatorio que comienza en la posición $k$, con barreras absorbentes en 0 y $N$. ¿Cuál es la probabilidad de llegar a $N$ antes que a 0? Para un paseo justo: $P(\text{reach } N) = k/N$. Esto es sorprendentemente simple y elegante. Se conecta con la teoría de martingalas -- el paseo aleatorio justo es una martingala (valor futuro esperado = valor actual).
+**La ruina del jugador.** Un caminante aleatorio que comienza en la posición $k$, con barreras absorbentes en 0 y $N$. ¿Cuál es la probabilidad de llegar a $N$ antes que a 0? Para un paseo justo: $P(\text{alcanzar } N) = k/N$. Esto es sorprendentemente simple y elegante. Se conecta con la teoría de martingalas -- el paseo aleatorio justo es una martingala (valor futuro esperado = valor actual).
 
 ### Cadenas de Markov
 
@@ -74,7 +74,7 @@ P(X_{t+1} = j \mid X_t = i, X_{t-1} = \ldots) = P(X_{t+1} = j \mid X_t = i)
 Esta es la propiedad de Markov. Significa que puedes describir toda la dinámica con una matriz de transición $P$:
 
 ```math
-P[i][j] = \text{probability of going from state } i \text{ to state } j
+P[i][j] = \text{probabilidad de ir del estado } i \text{ al estado } j
 ```
 
 Cada fila de $P$ suma 1 (tienes que ir a alguna parte).
@@ -95,9 +95,9 @@ Para la cadena del clima, la distribución estacionaria es [0.55, 0.18, 0.27] --
 
 ```mermaid
 graph LR
-    S["Sunny"] -->|0.7| S
-    S -->|0.1| R["Rainy"]
-    S -->|0.2| C["Cloudy"]
+    S["Soleado"] -->|0.7| S
+    S -->|0.1| R["Lluvioso"]
+    S -->|0.2| C["Nublado"]
     R -->|0.3| S
     R -->|0.4| R
     R -->|0.3| C
@@ -128,7 +128,7 @@ La mayoría de las cadenas que encuentras en ML satisfacen ambas condiciones.
 La generación de tokens en un modelo de lenguaje es aproximadamente un proceso de Markov. Dado el contexto actual, el modelo produce una distribución sobre el siguiente token. La temperatura controla la nitidez:
 
 ```math
-P(\text{token}_i) = \frac{\exp(\text{logit}_i / \text{temperature})}{\sum_j \exp(\text{logit}_j / \text{temperature})}
+P(\text{token}_i) = \frac{\exp(\text{logit}_i / \text{temperatura})}{\sum_j \exp(\text{logit}_j / \text{temperatura})}
 ```
 
 - Temperatura = 1.0: distribución estándar
@@ -150,7 +150,7 @@ El movimiento browniano es continuo pero no derivable en ningún punto -- se agi
 En la simulación discreta, aproximas el movimiento browniano mediante:
 
 ```math
-B(t + dt) = B(t) + \sqrt{dt} \, z, \quad \text{where } z \sim \mathcal{N}(0, 1)
+B(t + dt) = B(t) + \sqrt{dt} \, z, \quad \text{donde } z \sim \mathcal{N}(0, 1)
 ```
 
 El escalado $\sqrt{dt}$ es importante. Proviene del teorema central del límite aplicado a los paseos aleatorios.
@@ -172,7 +172,7 @@ A temperatura $T = 0$, esto es descenso de gradiente puro. A alta temperatura, e
 **Conexión con los modelos de difusión.** El proceso hacia adelante de un modelo de difusión es:
 
 ```math
-x_t = \sqrt{\alpha_t} \, x_{t-1} + \sqrt{1 - \alpha_t} \cdot \text{noise}
+x_t = \sqrt{\alpha_t} \, x_{t-1} + \sqrt{1 - \alpha_t} \cdot \text{ruido}
 ```
 
 Esta es una cadena de Markov que mezcla gradualmente los datos con ruido. Tras suficientes pasos, $x_T$ es ruido gaussiano puro.
@@ -181,15 +181,15 @@ El proceso inverso -- ir del ruido de vuelta a los datos -- también es una cade
 
 ```mermaid
 graph LR
-    subgraph "Forward Process (add noise)"
-        X0["x_0 (data)"] -->|"+ noise"| X1["x_1"]
-        X1 -->|"+ noise"| X2["x_2"]
-        X2 -->|"..."| XT["x_T (pure noise)"]
+    subgraph "Proceso directo (añadir ruido)"
+        X0["x_0 (datos)"] -->|"+ ruido"| X1["x_1"]
+        X1 -->|"+ ruido"| X2["x_2"]
+        X2 -->|"..."| XT["x_T (ruido puro)"]
     end
-    subgraph "Reverse Process (denoise)"
-        XT2["x_T (noise)"] -->|"neural net"| XR2["x_{T-1}"]
-        XR2 -->|"neural net"| XR1["x_{T-2}"]
-        XR1 -->|"..."| XR0["x_0 (generated data)"]
+    subgraph "Proceso inverso (eliminar ruido)"
+        XT2["x_T (ruido)"] -->|"red neuronal"| XR2["x_{T-1}"]
+        XR2 -->|"red neuronal"| XR1["x_{T-2}"]
+        XR1 -->|"..."| XR0["x_0 (datos generados)"]
     end
 ```
 
@@ -310,7 +310,7 @@ def langevin_dynamics(grad_U, x0, dt, temperature, n_steps, seed=None):
     return np.array(trajectory)
 ```
 
-El gradiente empuja $x$ hacia baja energía. El ruido evita que se atasque. En el equilibrio, la distribución de las muestras es proporcional a $\exp(-U(x)/\text{temperature})$.
+El gradiente empuja $x$ hacia baja energía. El ruido evita que se atasque. En el equilibrio, la distribución de las muestras es proporcional a $\exp(-U(x)/\text{temperatura})$.
 
 ### Paso 4: Metropolis-Hastings
 

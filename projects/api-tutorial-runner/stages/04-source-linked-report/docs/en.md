@@ -1,61 +1,61 @@
-# Export source-linked failures and correction proposals
+# Exporta fallos vinculados a la fuente y propuestas de corrección
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 4 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Produce portable test evidence and require a reviewed correction rather than silently editing a tutorial.
+Produce evidencia de prueba portable y exige una corrección revisada en lugar de editar un tutorial en silencio.
 
-## Public contract
+## Contrato público
 
 ```typescript
 exportResults(steps,receipts):{junit,html,corrections}; acceptedCorrections(receipts,value):{id,line,proposal}[]
 ```
 
-JUnit has one testcase per receipt with failure/skipped elements. HTML shows source lines and real request/response evidence. Correction draft `{id,line,issue,proposal:"",approved:false}` is editable in the browser. Versioned corrections reimport only when id,line,issue match the current failing receipt, approved is boolean and an approved proposal is nonempty.
+JUnit tiene un elemento testcase por recibo, con elementos failure o skipped. El HTML muestra las líneas de origen y la evidencia real de petición y respuesta. El borrador de corrección `{id,line,issue,proposal:"",approved:false}` se puede editar en el navegador. Las correcciones versionadas solo se reimportan cuando id, line e issue coinciden con el recibo fallido actual, approved es booleano y la propuesta aprobada no está vacía.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los datos de entrada originales. Modifica `main.ts`; la CLI ya está incluida. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que indica `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-The report exports 3 testcases with 1 failure and 1 skip. Write a proposed correction changing bookName to title, review it, download corrections.json and reimport it. The source tutorial itself stays unchanged until an author applies a patch.
+El informe exporta 3 casos de prueba con 1 fallo y 1 omisión. Escribe una corrección propuesta que cambie bookName por title, revísala, descarga corrections.json y vuelve a importarlo. El tutorial de origen permanece sin cambios hasta que quien escribe el tutorial aplique un parche.
 
 ```figure
 pj-api-tutorial-runner-4
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py api-tutorial-runner --init my-api-tutorial-runner
 python3 scripts/project_test.py api-tutorial-runner --stage 4 --path my-api-tutorial-runner --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa recién inicializada falla de forma intencional con un error explícito de función no implementada. Conserva las firmas y rechaza las entradas mal formadas con errores que indiquen qué hacer. No modifiques las entradas. Cada etapa incluye entradas reservadas propias; aprobar la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-The report CLI exits zero after successfully writing a report even if examples fail; inspect results.json/JUnit. No correction changes the tutorial automatically.
+La CLI del informe termina con código cero tras escribir un informe aunque los ejemplos fallen; inspecciona results.json y el JUnit. Ninguna corrección cambia el tutorial de forma automática.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Cuando termines la etapa cuatro, pasa un archivo JSON tuyo por el mismo punto de entrada:
 
 ```bash
 cd my-api-tutorial-runner
 node cli.ts sample.json output
 ```
 
-Replayable request manifest, JUnit results and annotated tutorial HTML. Open `output/report.html` and inspect the machine-readable companion files. After downloading corrections.json, run `node cli.ts sample.json reviewed-output --corrections corrections.json`. accepted-corrections.json contains only reviewed proposals tied to current failures.
+Obtienes un manifiesto de peticiones reproducible, resultados JUnit y HTML de tutorial anotado. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina. Después de descargar corrections.json, ejecuta `node cli.ts sample.json reviewed-output --corrections corrections.json`. accepted-corrections.json contiene solo las propuestas revisadas vinculadas a los fallos actuales.
 
-## Extend it
+## Amplía la solución
 
-Connect accepted-corrections.json to a review-only documentation patch generator.
+Conecta accepted-corrections.json con un generador de parches de documentación que solo se use para revisión.
 
-Scope: The default fixture is an actual temporary loopback HTTP server serving authored JSON routes. It is a tutorial checker, not a production load tester. External test endpoints require the --allow-network flag. Responses are JSON; redirects, streaming protocols, credentials and full OpenAPI validation are outside this subset.
+Alcance: el fixture por defecto es un servidor HTTP temporal real en loopback que sirve rutas JSON escritas a mano. Es un verificador de tutoriales, no un probador de carga de producción. Los puntos de prueba externos requieren la opción `--allow-network`. Las respuestas son JSON; las redirecciones, los protocolos de streaming, las credenciales y la validación completa de OpenAPI quedan fuera de este subconjunto.

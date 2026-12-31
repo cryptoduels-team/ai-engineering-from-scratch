@@ -1,61 +1,61 @@
-# Export the learned model and editor function
+# Exporta el modelo aprendido y la función de editor
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 4 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 4 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** TypeScript básico, objetos JSON, arreglos y ejecutar Node 22.18 o posterior. Completa primero las etapas anteriores.
 
-## What you build
+## Qué construyes
 
-Validate a portable model and ship a pad that calls the same suggestion functions.
+Valida un modelo portable y entrega un bloc que llama a las mismas funciones de sugerencia.
 
-## Public contract
+## Contrato público
 
 ```typescript
 importModel(value: unknown): Model; renderPad(model: Model, initial?: string): string
 ```
 
-Import checks schema version, positive integer counts, normalized words, source arrays, history-key length and conditional counts bounded by unigram counts. Return a copy. The pad shows evidence on each suggestion and exports the exact model plus writing text.
+La importación comprueba la versión de esquema, conteos enteros positivos, palabras normalizadas, arreglos de origen, longitud de claves de historial y conteos condicionales acotados por los conteos de unigramas. Devuelve una copia. El bloc muestra evidencia en cada sugerencia y exporta el modelo exacto más el texto escrito.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y los fixtures de entrada originales. Cambia `main.ts`; la CLI ya está provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz seleccionado por `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-Export the model, parse it through importModel and call suggest again. The candidate list should be identical; JSON transport must not change token counts or source evidence.
+Exporta el modelo, analízalo con `importModel` y vuelve a llamar a `suggest`. La lista de candidatos debe ser idéntica; el transporte JSON no debe cambiar los conteos de tokens ni la evidencia de origen.
 
 ```figure
 pj-vocabulary-autocomplete-pad-4
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el calificador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py vocabulary-autocomplete-pad --init my-vocabulary-autocomplete-pad
 python3 scripts/project_test.py vocabulary-autocomplete-pad --stage 4 --path my-vocabulary-autocomplete-pad --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa nueva falla a propósito con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Deja las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar solo la demostración no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Treat imported JSON as data. Embedded script delimiters must be escaped; use DOM textContent for suggestions.
+Trata el JSON importado como datos. Los delimitadores de script incrustados deben escaparse; usa `textContent` del DOM para las sugerencias.
 
-## Use your result
+## Usa tu resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-vocabulary-autocomplete-pad
 node cli.ts sample.json output
 ```
 
-A local autocomplete writing page and vocabulary-model.json. Open `output/report.html` and inspect the machine-readable companion files. Use `importModel(JSON.parse(modelFile))`, then `suggest(model,"se",["shares","native"])`. To reuse through the CLI, pass `{model: exportedModel, text:"Garden club sh"}` as input JSON.
+Una página local de escritura con autocompletado y `vocabulary-model.json`. Abre `output/report.html` e inspecciona los archivos acompañantes legibles por máquina. Usa `importModel(JSON.parse(modelFile))` y después `suggest(model,"se",["shares","native"])`. Para reutilizar a través de la CLI, pasa `{model: exportedModel, text:"Garden club sh"}` como JSON de entrada.
 
-## Extend it
+## Extiéndelo
 
-Package suggest as an editor plugin.
+Empaqueta `suggest` como complemento de editor.
 
-Scope: This is a transparent count-based local language model, not a hosted LLM. It suggests a single next token with up to two tokens of context. The browser editor operates at the end of input. No provider adapter is implied.
+Alcance: este es un modelo de lenguaje local transparente basado en conteos, no un LLM alojado. Sugiere un único token siguiente con hasta dos tokens de contexto. El editor del navegador opera al final de la entrada. No se implica ningún adaptador de proveedor.

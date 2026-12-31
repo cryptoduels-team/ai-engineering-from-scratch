@@ -1,25 +1,26 @@
-# Phase 0: Setup & Tooling
+# Fase 0: Entorno y herramientas
 
-> Get your environment ready for everything that follows.
+> Prepara tu entorno para todo lo que sigue.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** None. You need Git and Python 3.11 or newer to begin. Other
-tools are installed only when your route needs them.
+**Prerrequisitos:** Ninguno. Necesitas Git y Python 3.11 o superior para
+empezar. El resto de herramientas se instalan solo cuando tu ruta las necesita.
 
-**First lesson:** [Dev Environment](01-dev-environment/)
+**Primera lección:** [Entorno de desarrollo](01-dev-environment/)
 
-From the repository root, run the route-aware preflight:
+Desde la raíz del repositorio, ejecuta la verificación previa de la ruta:
 
 ```bash
 python3 phases/00-setup-and-tooling/01-dev-environment/code/verify.py --route beginner
 ```
 
-Keep the command, repository-root working directory, exit code, required check
-results, and the printed `Next:` command. Optional misses are not failures.
+Conserva el comando, el directorio de trabajo en la raíz del repositorio, el
+código de salida, los resultados de las comprobaciones obligatorias y el comando
+`Next:` impreso. Los fallos opcionales no cuentan como errores.
 
-**Next action:** Fix every required failure, rerun until the command exits 0,
-then continue to [Git and Collaboration](02-git-and-collaboration/).
+**Siguiente paso:** Corrige todos los fallos obligatorios, vuelve a ejecutar
+hasta que el comando termine con 0 y continúa en [Git y colaboración](02-git-and-collaboration/).
 
-Browse the [full Phase 0 lesson list](../../README.md#phase-0) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 0](../../README.md#phase-0) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

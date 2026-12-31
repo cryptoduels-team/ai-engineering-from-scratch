@@ -1,39 +1,39 @@
 ---
 name: lm-eval-harness
-description: Minimal language model evaluation harness with JSONL task spec, five metrics, swappable adapter, and leaderboard JSON output.
+description: Crea un entorno mínimo de evaluación de modelos de lenguaje con tareas en JSONL, cinco métricas, un adaptador intercambiable y resultados en JSON para la tabla de clasificación.
 version: 1.0.0
 phase: 19
 lesson: 49
 tags: [evaluation, metrics, leaderboard, harness]
 ---
 
-## When to use
+## Cuándo usarlo
 
-Compare two models, two checkpoints, or two prompt templates against a fixed set of tasks. Anything that ships and that you need to monitor over time.
+Para comparar dos modelos, dos checkpoints o dos plantillas de prompt frente a un conjunto fijo de tareas. Todo lo que se entrega y que necesitas monitorear a lo largo del tiempo.
 
-## Task spec
+## Especificación de la tarea
 
-One JSONL line per example:
+Una línea JSONL por ejemplo:
 
 ```json
 {"id": "ex-001", "prompt": "...", "targets": ["..."], "metric": "exact_match", "extras": {}}
 ```
 
-All examples in a file share a metric. The file name is the task name.
+Todos los ejemplos de un archivo comparten métrica. El nombre del archivo es el nombre de la tarea.
 
-## Metrics
+## Métricas
 
-| Metric | Signature | Use for |
+| Métrica | Firma | Úsala para |
 |--------|-----------|---------|
-| exact_match | normalize lower + whitespace, equality | Arithmetic, factoid answers |
-| substring_contains | target must appear in normalized prediction | Free-form generation with anchor words |
-| multiple_choice | first letter match | A/B/C/D style questions |
-| rouge_l | LCS F1 over tokenized text | Summary, paraphrase |
-| code_exec | run prediction's `f` on io_pairs, count matches | Code generation |
+| exact_match | normalizar a minúsculas + espacios, igualdad | Aritmética, respuestas factuales |
+| substring_contains | el objetivo debe aparecer en la predicción normalizada | Generación libre con palabras ancla |
+| multiple_choice | coincidencia de la primera letra | Preguntas tipo A/B/C/D |
+| rouge_l | F1 de LCS sobre texto tokenizado | Resumen, paráfrasis |
+| code_exec | ejecuta la `f` de la predicción sobre io_pairs, cuenta coincidencias | Generación de código |
 
-All metrics return float in [0.0, 1.0]. Task score is the mean.
+Todas las métricas devuelven un float en [0.0, 1.0]. La puntuación de la tarea es la media.
 
-## Adapter
+## Adaptador
 
 ```python
 class Adapter(Protocol):
@@ -41,15 +41,16 @@ class Adapter(Protocol):
     def generate(self, prompts: list[str]) -> list[str]: ...
 ```
 
-The adapter is the only model-specific code.
+El adaptador es el único código específico del modelo.
 
-## Leaderboard JSON
+## JSON de la tabla de clasificación
 
-Schema string, timestamp, per-task scores and latency, overall mean. Include per-example records when comparing runs so prediction-level regressions are visible.
+Cadena de esquema, marca de tiempo, puntuaciones y latencia por tarea y media global. Incluye registros por ejemplo cuando compares ejecuciones, para que las regresiones a nivel de predicción sean visibles.
 
-## Failure modes
+## Modos de fallo
 
-- Metric returns outside [0, 1]: overall score becomes uninterpretable.
-- Mixed metrics in one task file: assertion fires; keep one metric per file.
-- code_exec without restricted namespace: arbitrary code execution.
-- No schema string: format evolution breaks downstream dashboards.
+- Una métrica devuelve un valor fuera de [0, 1]: la puntuación global deja de ser interpretable.
+- Métricas mezcladas en un archivo de tarea: la aserción salta; mantén una métrica por archivo.
+- code_exec sin espacio de nombres restringido: ejecución de código arbitrario.
+- Sin cadena de esquema: la evolución del formato rompe los tableros posteriores.
+

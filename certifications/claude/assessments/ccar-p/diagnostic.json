@@ -3,25 +3,25 @@
   "version": 2,
   "track": "claude-ccar-p",
   "kind": "diagnostic",
-  "title": "Architect Professional Diagnostic",
+  "title": "Diagnóstico de Architect Professional",
   "timeLimitMinutes": 30,
   "questions": [
     {
       "id": "ccar-p-diag-001",
       "domain": "solution-design-architecture",
-      "objective": "Translate business problems into Claude solutions",
+      "objective": "Traduce problemas de negocio a soluciones con Claude",
       "type": "single",
-      "prompt": "A director asks for a fully autonomous claims agent but provides no baseline, authority limit, or error-cost information. What should the architect do first?",
+      "prompt": "Un director pide un agente de reclamos totalmente autónomo pero no da información de línea base, límite de autoridad ni costo del error. ¿Qué debería hacer primero el arquitecto?",
       "options": [
-        "Build a constrained pilot around the existing claims process, use the most capable model, and defer authority and error-cost decisions until stakeholders see outputs",
-        "Run structured discovery to define outcome, workflow, constraints, authority, measures, and non-goals",
-        "Select the most capable model",
-        "Create five specialist agents"
+        "Construir un piloto acotado alrededor del proceso de reclamos existente, usar el modelo más capaz y posponer las decisiones de autoridad y costo del error hasta que las partes interesadas vean las salidas",
+        "Ejecutar un descubrimiento estructurado para definir resultado, flujo de trabajo, restricciones, autoridad, medidas y no-objetivos",
+        "Seleccionar el modelo más capaz",
+        "Crear cinco agentes especialistas"
       ],
       "correct": [
         1
       ],
-      "explanation": "The architecture cannot be evaluated until the business outcome, current process, authority, risk, and measurable constraints are explicit. Technology selection before discovery optimizes unverified assumptions.",
+      "explanation": "La arquitectura no puede evaluarse hasta que el resultado de negocio, el proceso actual, la autoridad, el riesgo y las restricciones medibles sean explícitos. Seleccionar tecnología antes del descubrimiento optimiza supuestos no verificados.",
       "references": [
         "certifications/claude/lessons/22-business-discovery-requirements-and-slas",
         "certifications/claude/lessons/10-tool-use-and-agentic-loops",
@@ -32,20 +32,20 @@
     {
       "id": "ccar-p-diag-002",
       "domain": "solution-design-architecture",
-      "objective": "Choose workflow, agentic, or augmented-LLM patterns",
+      "objective": "Elige patrones de flujo de trabajo, agénticos o de LLM aumentado",
       "type": "multiple",
-      "prompt": "A process has stable steps, strict auditability, and only one ambiguous classification step. Which TWO design choices are strongest?",
+      "prompt": "Un proceso tiene pasos estables, auditabilidad estricta y un solo paso de clasificación ambiguo. ¿Cuáles DOS decisiones de diseño son las más sólidas?",
       "options": [
-        "Use an adaptive agent for the entire stable sequence",
-        "Use Claude only for the bounded classification judgment",
-        "Expose the full approved business-tool catalog under read-only credentials, then use the prompt to constrain Claude to the known sequence",
-        "Use deterministic orchestration for the known sequence"
+        "Usar un agente adaptativo para toda la secuencia estable",
+        "Usar Claude solo para el juicio de clasificación acotado",
+        "Exponer el catálogo completo de herramientas de negocio aprobado con credenciales de solo lectura y luego usar el prompt para acotar a Claude a la secuencia conocida",
+        "Usar orquestación determinista para la secuencia conocida"
       ],
       "correct": [
         1,
         3
       ],
-      "explanation": "Known transitions belong in code, while Claude can handle the bounded semantic decision. This minimizes variability, permission surface, latency, and testing burden without losing useful judgment.",
+      "explanation": "Las transiciones conocidas pertenecen al código, mientras Claude puede manejar la decisión semántica acotada. Esto minimiza la variabilidad, la superficie de permisos, la latencia y la carga de pruebas sin perder un juicio útil.",
       "references": [
         "certifications/claude/lessons/23-end-to-end-architecture-and-value-tradeoffs"
       ]
@@ -53,19 +53,19 @@
     {
       "id": "ccar-p-diag-003",
       "domain": "models-prompting-context",
-      "objective": "Reuse stable prompts with caching, modular prompts, and Skills",
+      "objective": "Reutiliza prompts estables con caché, prompts modulares y Skills",
       "type": "single",
-      "prompt": "An application sends the same long policy and system instructions before a short changing user request. Quality is acceptable, but cost and first-token latency are high. What is the most direct first optimization?",
+      "prompt": "Una aplicación envía la misma política larga y las mismas instrucciones del sistema antes de una solicitud de usuario corta y cambiante. La calidad es aceptable, pero el costo y la latencia del primer token son altos. ¿Cuál es la primera optimización más directa?",
       "options": [
-        "Discard most of the policy",
-        "Raise temperature",
-        "Place stable content in a reusable prefix and apply current prompt-caching guidance",
-        "Route each request through a smaller model that summarizes the repeated policy before the production model receives the summary and changing user content"
+        "Descartar la mayor parte de la política",
+        "Subir la temperatura",
+        "Colocar el contenido estable en un prefijo reutilizable y aplicar la guía actual de caché de prompts",
+        "Enrutar cada solicitud por un modelo más pequeño que resuma la política repetida antes de que el modelo de producción reciba el resumen y el contenido cambiante del usuario"
       ],
       "correct": [
         2
       ],
-      "explanation": "A stable repeated prefix is the intended caching shape and can reduce repeated processing without removing required policy. The team must verify current cache behavior and measure hit rate.",
+      "explanation": "Un prefijo estable y repetido es la forma pensada para la caché y puede reducir el procesamiento repetido sin eliminar la política requerida. El equipo debe verificar el comportamiento actual de la caché y medir la tasa de aciertos.",
       "references": [
         "certifications/claude/lessons/04-context-knowledge-memory-and-caching",
         "certifications/claude/lessons/02-model-selection-and-token-economics",
@@ -76,20 +76,20 @@
     {
       "id": "ccar-p-diag-004",
       "domain": "models-prompting-context",
-      "objective": "Select models from explicit tradeoffs",
+      "objective": "Selecciona modelos a partir de tradeoffs explícitos",
       "type": "multiple",
-      "prompt": "Which TWO measurements are necessary to compare a faster model and a more capable model for production routing?",
+      "prompt": "¿Cuáles DOS mediciones son necesarias para comparar un modelo más rápido y un modelo más capaz para el enrutamiento en producción?",
       "options": [
-        "Task quality on representative classes and risk strata",
-        "Published per-token price and median first-token latency from a non-representative synthetic request",
-        "Provider benchmark ranking for each model",
-        "End-to-end latency and cost per accepted outcome"
+        "La calidad de la tarea en clases representativas y estratos de riesgo",
+        "El precio por token publicado y la mediana de latencia del primer token de una solicitud sintética no representativa",
+        "La clasificación de benchmarks del proveedor para cada modelo",
+        "La latencia de extremo a extremo y el costo por resultado aceptado"
       ],
       "correct": [
         0,
         3
       ],
-      "explanation": "Model selection depends on observed task quality, latency, and full outcome cost for the real distribution. Names and unsourced size claims cannot establish production fitness.",
+      "explanation": "La selección de modelo depende de la calidad de la tarea observada, la latencia y el costo completo del resultado en la distribución real. Los nombres y las afirmaciones de tamaño sin fuente no pueden establecer la idoneidad para producción.",
       "references": [
         "certifications/claude/lessons/02-model-selection-and-token-economics",
         "certifications/claude/lessons/26-production-observability-latency-and-cost"
@@ -98,19 +98,19 @@
     {
       "id": "ccar-p-diag-005",
       "domain": "integration",
-      "objective": "Design RAG chunking and indexing",
+      "objective": "Diseña chunking e indexación para RAG",
       "type": "single",
-      "prompt": "A RAG assistant becomes confidently wrong immediately after a policy refresh. Model version and latency are unchanged. What should the architect inspect first?",
+      "prompt": "Un asistente RAG empieza a equivocarse con confianza justo después de una actualización de la política. La versión del modelo y la latencia no cambian. ¿Qué debería inspeccionar primero el arquitecto?",
       "options": [
-        "The number of agents",
-        "The answer-generation prompt and model sampling settings, while treating the active retrieval index as correct because the refresh job completed successfully",
-        "Prompt temperature, answer style, and reasoning effort, because the refresh may have changed how confidently the same model summarizes policy language",
-        "Ingestion, active index versions, metadata filters, and retrieved chunks"
+        "El número de agentes",
+        "El prompt de generación de respuestas y los ajustes de muestreo del modelo, tratando el índice de recuperación activo como correcto porque el proceso de actualización terminó con éxito",
+        "La temperatura del prompt, el estilo de respuesta y el esfuerzo de razonamiento, porque la actualización pudo haber cambiado cuán confiablemente el mismo modelo resume el lenguaje de la política",
+        "La ingesta, las versiones activas del índice, los filtros de metadatos y los fragmentos recuperados"
       ],
       "correct": [
         3
       ],
-      "explanation": "The timing isolates the likely change to the data pipeline. The model cannot use the active policy if parsing, version activation, filtering, or ranking supplied stale evidence.",
+      "explanation": "El momento aísla el cambio probable en el pipeline de datos. El modelo no puede usar la política activa si el análisis, la activación de versión, el filtrado o la ordenación entregaron evidencia obsoleta.",
       "references": [
         "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines",
         "certifications/claude/lessons/08-messages-api-and-application-lifecycle",
@@ -121,20 +121,20 @@
     {
       "id": "ccar-p-diag-006",
       "domain": "integration",
-      "objective": "Find authentication and authorization gaps",
+      "objective": "Encuentra vacíos de autenticación y autorización",
       "type": "multiple",
-      "prompt": "A support drafting agent does not need refund or deletion capability. Which TWO changes create the strongest least-privilege boundary?",
+      "prompt": "Un agente de redacción de soporte no necesita capacidad de reembolso ni de eliminación. ¿Cuáles DOS cambios crean la frontera de mínimo privilegio más sólida?",
       "options": [
-        "Keep every tool discoverable and prohibit calls in the prompt",
-        "Remove their scopes from the execution credential and authorize each call",
-        "Remove those tools from discovery for the role",
-        "Allow the calls under the existing credential and require a complete audit event plus automatic incident alert when either capability is selected"
+        "Dejar todas las herramientas disponibles para el descubrimiento y prohibir sus llamadas en el prompt",
+        "Retirar sus scopes de la credencial de ejecución y autorizar cada llamada al verificar la solicitud",
+        "Retirar esas herramientas del descubrimiento para el rol de redacción",
+        "Permitir las llamadas con la credencial existente y exigir un evento de auditoría completo más una alerta automática de incidente cuando se seleccione cualquiera de las dos capacidades"
       ],
       "correct": [
         1,
         2
       ],
-      "explanation": "Narrow discovery reduces exposure and selection error, while execution-time scope enforcement prevents direct or stale unauthorized calls. Prompt warnings and audit alone leave the capability intact.",
+      "explanation": "Un descubrimiento acotado reduce la exposición y el error de selección, mientras que la aplicación de scopes en tiempo de ejecución previene llamadas directas u obsoletas no autorizadas. Las advertencias del prompt y la auditoría por sí solas dejan la capacidad intacta.",
       "references": [
         "certifications/claude/lessons/25-integration-protocols-identity-and-least-privilege"
       ]
@@ -142,19 +142,19 @@
     {
       "id": "ccar-p-diag-007",
       "domain": "evaluation-testing-optimization",
-      "objective": "Build representative datasets and mixed-method test frameworks",
+      "objective": "Construye datasets representativos y frameworks de prueba de métodos mixtos",
       "type": "single",
-      "prompt": "A grounded-answer evaluation is failing. Which measurement most directly determines whether the required source ever reached generation?",
+      "prompt": "Una evaluación de respuestas fundamentadas está fallando. ¿Qué medición determina más directamente si la fuente requerida llegó alguna vez a la generación?",
       "options": [
-        "Retrieval recall at K",
-        "HTTP success rate",
-        "Final answer length",
-        "The groundedness score of the final answer against whatever passages the retriever returned, without a separate labeled retrieval-recall measurement"
+        "El recall de recuperación en K",
+        "La tasa de éxito HTTP",
+        "La longitud de la respuesta final",
+        "La puntuación de fundamentación de la respuesta final contra los pasajes que devolvió el recuperador, sin una medición separada de recall de recuperación etiquetada"
       ],
       "correct": [
         0
       ],
-      "explanation": "Recall at K measures whether labeled relevant evidence appeared in the candidate set. It separates a retrieval failure from a generation or citation-support failure.",
+      "explanation": "El recall en K mide si la evidencia relevante etiquetada apareció en el conjunto de candidatos. Separa un fallo de recuperación de un fallo de generación o de respaldo de citas.",
       "references": [
         "certifications/claude/lessons/24-rag-retrieval-and-data-pipelines",
         "certifications/claude/lessons/05-output-evaluation-and-validation"
@@ -163,20 +163,20 @@
     {
       "id": "ccar-p-diag-008",
       "domain": "evaluation-testing-optimization",
-      "objective": "Run A/B tests and iterative improvements",
+      "objective": "Ejecuta pruebas A/B y mejoras iterativas",
       "type": "multiple",
-      "prompt": "Which TWO practices make an architecture A/B test safer and more informative?",
+      "prompt": "¿Cuáles DOS prácticas hacen que una prueba A/B de arquitectura sea más segura y más informativa?",
       "options": [
-        "Gate rollout on quality, safety, latency, and cost per success",
-        "Stratify results by task and risk class",
-        "Randomize all eligible users at once after offline gates pass, with a kill switch and continuous aggregate monitoring",
-        "Use aggregate task success as the only release metric"
+        "Condicionar el despliegue a calidad, seguridad, latencia y costo por éxito en cada clase de tarea",
+        "Estratificar los resultados por tarea y clase de riesgo, y medir cada estrato por separado",
+        "Randomizar a todos los usuarios elegidos a la vez después de pasar las puertas sin conexión, con un kill switch y monitoreo agregado continuo",
+        "Usar el éxito agregado de tareas como la única métrica de lanzamiento"
       ],
       "correct": [
         0,
         1
       ],
-      "explanation": "Strata prevent aggregate improvements from hiding high-risk regressions. Multi-dimensional gates and progressive exposure limit harm while measuring the full production tradeoff.",
+      "explanation": "Los estratos evitan que las mejoras agregadas oculten regresiones de alto riesgo. Las puertas multidimensionales y la exposición progresiva limitan el daño mientras se mide el equilibrio completo en producción.",
       "references": [
         "certifications/claude/lessons/26-production-observability-latency-and-cost",
         "certifications/claude/lessons/14-evals-testing-debugging-and-observability"
@@ -185,19 +185,19 @@
     {
       "id": "ccar-p-diag-009",
       "domain": "governance-safety-risk",
-      "objective": "Account for GDPR, HIPAA, FedRAMP, and applicable regulation",
+      "objective": "Considera GDPR, HIPAA, FedRAMP y la regulación aplicable",
       "type": "single",
-      "prompt": "A proposed analysis upload contains customer names and account identifiers that the trend analysis does not need. What is the strongest first control?",
+      "prompt": "Una carga de análisis propuesta contiene nombres de clientes e identificadores de cuenta que el análisis de tendencias no necesita. ¿Cuál es el control inicial más sólido?",
       "options": [
-        "Add a longer system prompt",
-        "Remove or pseudonymize unnecessary identifiers before the data enters the workflow",
-        "Upload the complete record into an approved restricted workspace, apply output redaction, and retain the original input under the standard audit schedule",
-        "Upload it and ask Claude not to remember"
+        "Añadir un prompt del sistema más largo",
+        "Retirar o pseudonimizar los identificadores innecesarios antes de que los datos entren al flujo de trabajo",
+        "Subir el registro completo a un espacio de trabajo restringido aprobado, aplicar ocultación de salidas y conservar la entrada original según el programa estándar de auditoría",
+        "Subirlo y pedirle a Claude que no lo recuerde"
       ],
       "correct": [
         1
       ],
-      "explanation": "Data minimization removes unnecessary sensitive fields from the entire processing and retention surface. Prompt language does not control provider or application storage boundaries.",
+      "explanation": "La minimización de datos retira los campos sensibles innecesarios de toda la superficie de procesamiento y retención. El lenguaje del prompt no controla las fronteras de almacenamiento del proveedor ni de la aplicación.",
       "references": [
         "certifications/claude/lessons/27-enterprise-governance-compliance-and-hitl",
         "certifications/claude/lessons/06-governance-safety-and-responsible-use",
@@ -207,20 +207,20 @@
     {
       "id": "ccar-p-diag-010",
       "domain": "governance-safety-risk",
-      "objective": "Design human-in-the-loop validation",
+      "objective": "Diseña validación con humano en el circuito",
       "type": "multiple",
-      "prompt": "Which TWO properties are required for human review to function as a meaningful high-risk control?",
+      "prompt": "¿Cuáles DOS propiedades se requieren para que la revisión humana funcione como un control de alto riesgo con sentido?",
       "options": [
-        "A review queue that accepts every triggered case without capacity limits, relying on priority ordering and overtime escalation to preserve coverage",
-        "A polished recommendation with citations, confidence, and a suggested decision that lets reviewers process the queue within the service level",
-        "A qualified reviewer with authority and sufficient evidence",
-        "A defined trigger, service level, fallback, and audit record"
+        "Una cola de revisión que acepta todos los casos disparados sin límites de capacidad, confiando en el ordenamiento por prioridad y el escalado por horas extra para preservar la cobertura",
+        "Una recomendación pulida con citas, confianza y una decisión sugerida que permita a los revisores procesar la cola dentro del nivel de servicio",
+        "Un revisor calificado con autoridad y evidencia suficiente para decidir en cada caso",
+        "Un disparador definido, nivel de servicio, alternativa de respaldo y registro de auditoría para cada revisión"
       ],
       "correct": [
         2,
         3
       ],
-      "explanation": "Review works only when an appropriate person can inspect evidence, make an authorized decision, and operate within a defined process. Unbounded load and automation bias weaken the control.",
+      "explanation": "La revisión solo funciona cuando una persona adecuada puede inspeccionar la evidencia, tomar una decisión autorizada y operar dentro de un proceso definido. La carga ilimitada y el sesgo de automatización debilitan el control.",
       "references": [
         "certifications/claude/lessons/27-enterprise-governance-compliance-and-hitl"
       ]
@@ -228,19 +228,19 @@
     {
       "id": "ccar-p-diag-011",
       "domain": "stakeholder-lifecycle",
-      "objective": "Communicate decisions and tradeoffs",
+      "objective": "Comunica decisiones y tradeoffs",
       "type": "single",
-      "prompt": "What should lead an executive architecture review?",
+      "prompt": "¿Qué debería encabezar una revisión de arquitectura ejecutiva?",
       "options": [
-        "A complete list of SDK methods",
-        "The number of model calls",
-        "The business decision, options, expected value, investment, residual risk, evidence plan, and owner",
-        "A complete target-state sequence diagram with latency estimates, model calls, integration boundaries, and operating assumptions before stating the investment decision"
+        "Una lista completa de los métodos del SDK",
+        "El número de llamadas al modelo",
+        "La decisión de negocio, las opciones, el valor esperado, la inversión, el riesgo residual, el plan de evidencia y el responsable",
+        "Un diagrama de secuencia completo del estado objetivo con estimaciones de latencia, llamadas al modelo, fronteras de integración y supuestos operativos antes de declarar la decisión de inversión"
       ],
       "correct": [
         2
       ],
-      "explanation": "Executives own a value, investment, and risk decision. Technical components support that choice, but the narrative must first make the decision and consequences explicit.",
+      "explanation": "Los ejecutivos son dueño de una decisión de valor, inversión y riesgo. Los componentes técnicos apoyan esa elección, pero la narrativa debe hacer explícitos primero la decisión y las consecuencias.",
       "references": [
         "certifications/claude/lessons/28-stakeholder-communication-adrs-and-lifecycle",
         "certifications/claude/lessons/00-certification-strategy"
@@ -249,20 +249,20 @@
     {
       "id": "ccar-p-diag-012",
       "domain": "stakeholder-lifecycle",
-      "objective": "Support discovery, design, handoff, monitoring, and iteration",
+      "objective": "Apoya descubrimiento, diseño, traspaso, monitoreo e iteración",
       "type": "multiple",
-      "prompt": "Which TWO pieces of evidence most strongly demonstrate operational handoff?",
+      "prompt": "¿Cuáles DOS evidencias demuestran con más fuerza el traspaso operativo?",
       "options": [
-        "The receiving team successfully runs an incident and rollback drill",
-        "The repository contains reviewed setup, deployment, troubleshooting, and rollback documentation, but the receiving team has not exercised it",
-        "Owners, alerts, runbooks, evaluation, access, and change processes meet acceptance criteria",
-        "The architect presents an approved operations deck covering system components, alerts, owners, and recovery paths to the receiving team"
+        "El equipo receptor ejecuta con éxito un ejercicio de incidente y reversión aprobado por operaciones",
+        "El repositorio contiene documentación revisada de configuración, despliegue, resolución de problemas y reversión, pero el equipo receptor no la ha ejercitado",
+        "Responsables, alertas, guías de operación, evaluación, acceso y procesos de cambio cumplen los criterios de aceptación operativos acordados",
+        "El arquitecto presenta al equipo receptor una presentación de operaciones aprobada que cubre componentes del sistema, alertas, responsables y rutas de recuperación"
       ],
       "correct": [
         0,
         2
       ],
-      "explanation": "Handoff is accepted operating ability and responsibility. A drill plus verified readiness artifacts proves the receiving team can detect, contain, recover, evaluate, and change the system.",
+      "explanation": "El traspaso es capacidad y responsabilidad operativa aceptadas. Un ejercicio más artefactos de preparación verificados demuestran que el equipo receptor puede detectar, contener, restaurar, evaluar y modificar el sistema.",
       "references": [
         "certifications/claude/lessons/28-stakeholder-communication-adrs-and-lifecycle"
       ]
@@ -270,19 +270,19 @@
     {
       "id": "ccar-p-diag-013",
       "domain": "developer-productivity-operations",
-      "objective": "Configure Claude tools and team environments",
+      "objective": "Configura herramientas Claude y entornos de equipo",
       "type": "single",
-      "prompt": "A team gets inconsistent Claude Code behavior because each developer maintains private instructions and commands. What is the strongest improvement?",
+      "prompt": "Un equipo obtiene un comportamiento inconsistente de Claude Code porque cada desarrollador mantiene instrucciones y comandos privados. ¿Cuál es la mejora más sólida?",
       "options": [
-        "Standardize on a centrally managed user-level configuration distributed outside the repository so project history stays focused on product code",
-        "Grant unrestricted permissions",
-        "Publish a canonical setup prompt for developers to paste into each new session, then audit adherence through periodic output reviews rather than versioned configuration",
-        "Use a shared, versioned project configuration with concise instructions, scoped rules, reusable Skills or commands, and tests"
+        "Estandarizar en una configuración a nivel de usuario gestionada centralmente y distribuida fuera del repositorio, para que el historial del proyecto se centre en el código de producto",
+        "Conceder permisos sin restricciones",
+        "Publicar un prompt de configuración canónico para que los desarrolladores lo peguen en cada nueva sesión y luego auditar la adherencia con revisiones periódicas de salidas, en lugar de configuración versionada",
+        "Usar una configuración de proyecto compartida y versionada con instrucciones concisas, reglas acotadas, Skills o comandos reutilizables y pruebas"
       ],
       "correct": [
         3
       ],
-      "explanation": "Versioned project configuration makes behavior reviewable, repeatable, and maintainable. Scope-specific rules and tested reusable assets reduce drift without broadening permissions.",
+      "explanation": "Una configuración de proyecto versionada hace que el comportamiento sea revisable, reproducible y mantenible. Las reglas específicas por alcance y los activos reutilizables probados reducen la deriva sin ampliar permisos.",
       "references": [
         "certifications/claude/lessons/15-claude-code-for-development-teams",
         "certifications/claude/lessons/19-claude-code-memory-rules-skills-and-ci"
@@ -291,20 +291,20 @@
     {
       "id": "ccar-p-diag-014",
       "domain": "developer-productivity-operations",
-      "objective": "Support debugging and operational incident resolution",
+      "objective": "Apoya el debugging y la resolución de incidentes operativos",
       "type": "multiple",
-      "prompt": "A headless Claude Code workflow intermittently changes files outside its intended scope. Which TWO controls best improve operational safety and diagnosis?",
+      "prompt": "Un flujo de trabajo no interactivo de Claude Code cambia de forma intermitente archivos fuera de su alcance previsto. ¿Cuáles DOS controles mejoran más la seguridad operativa y el diagnóstico?",
       "options": [
-        "A final full-repository test suite that runs only after all model edits, without recording attempted out-of-scope writes that were later reverted",
-        "Structured traces and verification gates that record attempted and accepted changes",
-        "A concise scope instruction listing permitted directories, combined with a requirement that Claude self-report any requested exception before writing",
-        "Path-scoped permissions or hooks that block out-of-scope writes"
+        "Una suite final de pruebas de todo el repositorio que se ejecuta solo después de todas las ediciones del modelo, sin registrar las escrituras fuera de alcance intentadas y luego revertidas",
+        "Trazas estructuradas y puertas de verificación que registran los cambios intentados y aceptados durante cada sesión",
+        "Una instrucción de alcance concisa que liste los directorios permitidos, combinada con el requisito de que Claude reporte por sí mismo cualquier excepción solicitada antes de escribir",
+        "Permisos o hooks acotados por ruta que bloqueen escrituras fuera de alcance antes de que se ejecuten"
       ],
       "correct": [
         1,
         3
       ],
-      "explanation": "Deterministic scope enforcement prevents the unsafe action, while structured evidence and verification show what happened and why. Prompt compliance alone is probabilistic and not a boundary.",
+      "explanation": "La aplicación determinista del alcance previene la acción no segura, mientras que la evidencia estructurada y la verificación muestran qué pasó y por qué. El cumplimiento del prompt por sí solo es probabilista y no es una frontera.",
       "references": [
         "certifications/claude/lessons/15-claude-code-for-development-teams",
         "certifications/claude/lessons/26-production-observability-latency-and-cost"

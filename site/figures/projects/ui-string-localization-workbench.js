@@ -1,28 +1,28 @@
 window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-1", {
-  title: "Read message keys, placeholders and context",
+  title: "Lee claves de mensaje, marcadores de posición y contexto",
   steps: [
     {
-      label: "Read evidence",
+      label: "Lee la evidencia",
       detail:
-        "Record stable keys and exact interpolation contracts before translation.",
+        "Registra claves estables y contratos exactos de interpolación antes de la traducción.",
     },
     {
-      label: "Compute",
+      label: "Calcula",
       detail:
         "placeholders(text:string):string[]; readCatalog(value:unknown):Message[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspecciona el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "text",
-        label: "Message template",
+        label: "Plantilla de mensaje",
         type: "text",
         value: "{count} of {count} tools",
       },
@@ -30,46 +30,46 @@ window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-1", {
     calculate(v) {
       const p = v.text.match(/\{[a-zA-Z_][a-zA-Z0-9_]*\}/g) || [];
       return {
-        summary: "Multiplicity is part of the contract.",
-        columns: ["Placeholder"],
+        summary: "La multiplicidad es parte del contrato.",
+        columns: ["Marcador de posición"],
         rows: p.sort().map((x) => [x]),
-        metrics: [{ label: "Occurrences", value: p.length }],
+        metrics: [{ label: "Ocurrencias", value: p.length }],
       };
     },
   },
 });
 
 window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-2", {
-  title: "Generate bounded translation proposals",
+  title: "Genera propuestas de traducción acotadas",
   steps: [
     {
-      label: "Read evidence",
+      label: "Lee la evidencia",
       detail:
-        "Bound recorded translation proposals and report contract problems before review.",
+        "Acota las propuestas de traducción registradas e informa problemas del contrato antes de la revisión.",
     },
     {
-      label: "Compute",
+      label: "Calcula",
       detail:
         "proposeTranslations(messages:Message[],recorded:unknown,locale:string):Proposal[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspecciona el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "source",
-        label: "Source template",
+        label: "Plantilla de origen",
         type: "text",
         value: "{count} tools",
       },
       {
         key: "proposal",
-        label: "Proposed translation",
+        label: "Propuesta de traducción",
         type: "text",
         value: "Herramientas",
       },
@@ -81,9 +81,9 @@ window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-2", {
       return {
         summary:
           JSON.stringify(a) === JSON.stringify(b)
-            ? "Placeholder contract preserved."
-            : "Block approval: placeholder multiset changed.",
-        columns: ["Source", "Proposal"],
+            ? "Contrato de marcadores preservado."
+            : "Bloquea la aprobación: el multiconjunto de marcadores cambió.",
+        columns: ["Origen", "Propuesta"],
         rows: [[JSON.stringify(a), JSON.stringify(b)]],
       };
     },
@@ -91,31 +91,31 @@ window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-2", {
 });
 
 window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-3", {
-  title: "Preview strings with supplied interpolation values",
+  title: "Previsualiza cadenas con valores de interpolación suministrados",
   steps: [
     {
-      label: "Read evidence",
+      label: "Lee la evidencia",
       detail:
-        "Render interpolation as text so reviewers can see real layout content.",
+        "Renderiza la interpolación como texto para que los revisores vean contenido real del diseño.",
     },
     {
-      label: "Compute",
+      label: "Calcula",
       detail:
         "previewMessage(template:string,values:Record<string,string|number>):string",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspecciona el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
-      { key: "name", label: "Member name", type: "text", value: "Lina" },
+      { key: "name", label: "Nombre del miembro", type: "text", value: "Lina" },
       {
         key: "count",
-        label: "Selected tools",
+        label: "Herramientas seleccionadas",
         type: "range",
         value: 3,
         min: 0,
@@ -125,11 +125,11 @@ window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-3", {
     ],
     calculate(v) {
       return {
-        summary: "Variables render as text in the preview.",
-        columns: ["Message", "Preview"],
+        summary: "Las variables se renderizan como texto en la previsualización.",
+        columns: ["Mensaje", "Previsualización"],
         rows: [
-          ["Greeting", "Hola, " + v.name],
-          ["Count", v.count + " herramientas"],
+          ["Saludo", "Hola, " + v.name],
+          ["Conteo", v.count + " herramientas"],
         ],
       };
     },
@@ -137,36 +137,36 @@ window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-3", {
 });
 
 window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-4", {
-  title: "Export approved locale and unresolved questions",
+  title: "Exporta el locale aprobado y las preguntas sin resolver",
   steps: [
     {
-      label: "Read evidence",
+      label: "Lee la evidencia",
       detail:
-        "Export only explicitly approved translations with their context checks.",
+        "Exporta solo las traducciones explícitamente aprobadas con sus comprobaciones de contexto.",
     },
     {
-      label: "Compute",
+      label: "Calcula",
       detail:
         "reviewTranslations(messages,proposals,value?):{catalog,unresolved,review}; renderWorkbench(messages,proposals,state,locale,values?):string",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspecciona el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación TypeScript.",
   lab: {
     controls: [
       {
         key: "approve",
-        label: "Approve translation",
+        label: "Aprobar traducción",
         type: "checkbox",
         value: true,
       },
       {
         key: "ack",
-        label: "Acknowledge ambiguous context",
+        label: "Reconocer contexto ambiguo",
         type: "checkbox",
         value: false,
       },
@@ -174,10 +174,10 @@ window.AIFSProjectFigures.register("pj-ui-string-localization-workbench-4", {
     calculate(v) {
       const accepted = v.approve && v.ack;
       return {
-        summary: accepted ? "Export this key." : "Keep this key unresolved.",
+        summary: accepted ? "Exporta esta clave." : "Mantén esta clave sin resolver.",
         metrics: [
-          { label: "Approved keys", value: accepted ? 1 : 0 },
-          { label: "Unresolved keys", value: accepted ? 0 : 1 },
+          { label: "Claves aprobadas", value: accepted ? 1 : 0 },
+          { label: "Claves sin resolver", value: accepted ? 0 : 1 },
         ],
       };
     },

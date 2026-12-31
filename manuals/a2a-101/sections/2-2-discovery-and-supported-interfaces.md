@@ -2,7 +2,7 @@
 
 > La spec estandariza solo la ruta well-known de una card, y un cliente toma la primera entrada de `supportedInterfaces` que habla antes de revisar un flag de capability.
 
-El planner empieza con tres puertos en su configuración: `41241`, `41242` y `41243`. Antes de delegar cualquier trabajo, obtiene tres cards, escoge una interface de cada una y registra qué agentes hacen stream y cuál quiere un token.
+El planner empieza con tres puertos en su configuración: `41241`, `41242` y `41243`. Antes de delegar trabajo obtiene tres cards, escoge una interface de cada una y registra qué agentes hacen stream y cuál quiere un token.
 
 Al terminar esta sección puedes localizar la card de un agente, escoger la interface a llamar y evitar las llamadas que su card descarta.
 
@@ -12,7 +12,7 @@ La spec nombra tres formas de alcanzar una card, y estandariza los detalles de s
 
 - **URI well-known.** El cliente obtiene `https://{server_domain}/.well-known/agent-card.json` de un host que ya conoce {{spec §8.2}}. El proyecto recomienda esta ruta para agentes públicos {{docs agent-discovery}}.
 - **Registro o catálogo.** El cliente consulta un catálogo curado de agentes {{spec §8.2}}, y la especificación actual no fija una API estándar para ese registro {{docs agent-discovery}}.
-- **Configuración directa.** El cliente empieza desde URLs de Agent Card o contenido de card que ya tiene {{spec §8.2}}, guardado en código, un archivo de configuración o una variable de entorno {{docs agent-discovery}}.
+- **Configuración directa.** El cliente empieza desde URLs de Agent Card o contenido de card que ya tiene {{spec §8.2}}. Ese contenido puede estar guardado en código, en un archivo de configuración o en una variable de entorno {{docs agent-discovery}}.
 
 Los puertos del planner vienen de configuración directa en [el script de ejecución del kit](manuals/a2a-101/capture/run.py), y cada card de la ruta well-known.
 
@@ -59,7 +59,7 @@ source: spec §8.3.2
 Lee `supportedInterfaces` cuando la card lo tiene, y selecciona el primer transporte que soportes.
 ```
 
-Soportar significa un binding y una versión que el cliente implementa. Un cliente JSON-RPC 1.0 salta una entrada `GRPC` y una entrada `JSONRPC` en `0.3`, ya que una card puede listar un binding en varias versiones {{spec §3.6.2}}.
+Soportar significa un binding y una versión que el cliente implementa. Un cliente JSON-RPC 1.0 salta una entrada `GRPC` y una entrada `JSONRPC` en `0.3`. Una card puede listar un binding en varias versiones {{spec §3.6.2}}.
 
 Las otras tres reglas piden al cliente preferir entradas anteriores y usar la URL de la entrada escogida. El cliente también pone el campo `tenant` de cada mensaje de petición en el valor exacto de esa entrada de `AgentInterface` {{spec §8.3.2}}. Ninguna card del kit fija un tenant.
 
@@ -106,7 +106,7 @@ HTTP/1.1 200 OK
         "reason": "PUSH_NOTIFICATION_NOT_SUPPORTED",
 ```
 
-El id de tarea no existe, y aun así el error nombra la capability faltante, así que la llamada costó un viaje de ida y vuelta que la card ya había resuelto.
+El id de tarea no existe. Aun así, el error nombra la capability faltante, así que la llamada costó un viaje de ida y vuelta que la card ya resolvía.
 
 Las skills, los modes y los campos de seguridad dicen si el agente sirve para el trabajo y qué necesita. El planner mapea `run-tests` a `test-runner` y adjunta un token bearer a cada llamada de `deployer` ([el código del planner](manuals/a2a-101/capture/planner.py)). [Part](#s-part) y [esquemas de seguridad](#s-security-schemes-and-in-task-authorization) leen esos campos.
 
@@ -117,7 +117,7 @@ Una card cambia poco, así que la spec pide a ambos lados usar caché HTTP ordin
 El kit no envía ningún header `Cache-Control` ni `ETag`, como lista [el README del kit](manuals/a2a-101/capture/README.md). Una card extendida reemplaza la card pública en caché para una sesión autenticada, como explica [cards extendidas y firmas](#s-extended-cards-and-signatures).
 
 ```takeaways
-- Mantén los hosts de tus agentes en configuración hasta que ejecutes un registro, y obtén cada card de `/.well-known/agent-card.json`.
+- Mantén los hosts de tus agentes en configuración hasta que ejecutes un registro. Obtén cada card de `/.well-known/agent-card.json`.
 - Toma la primera entrada de `supportedInterfaces` cuyo binding y versión hables, y refleja su `tenant` en cada petición.
 - Salta cualquier operación cuyo flag de capability esté ausente o sea `false`, porque el servidor debe rechazarla.
 - Guarda las cards con caché HTTP estándar, y revalida una card expirada con su `ETag`.

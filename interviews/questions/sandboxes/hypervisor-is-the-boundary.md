@@ -38,7 +38,7 @@ Cuenta las líneas del entorno invitado que cruzan la línea:
 |---|---|
 | mount | `host on <workspace> type virtiofs (rw,...)`, más un bind de solo lectura de `/etc/resolv.conf` |
 | red | `HTTPS_PROXY` apuntando a `gateway.docker.internal:3128` |
-| secret | una variable de key del proveedor fijada al centinela `proxy-managed` |
+| secret | una variable de clave del proveedor fijada al centinela `proxy-managed` |
 | MCP | `MCP_GATEWAY_URL` apuntando a `mcp-gateway.docker.internal/mcp` |
 | SSH agent | `SSH_AUTH_SOCK=/run/ssh-agent.sock` reenviado a través de `gateway.docker.internal:3129` |
 

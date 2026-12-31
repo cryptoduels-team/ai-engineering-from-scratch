@@ -46,7 +46,7 @@ Una defensa paralela entrena clasificadores ligeros que leen los mismos principi
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué la receta samplea un principio por crítica en vez de darle al modelo la lista entera? Esperado: una crítica enfocada es más específica y más útil como objetivo de entrenamiento; la lista completa se cubre a lo largo de muchas muestras.
+- **Nivel 2:** ¿Por qué la receta muestrea un principio por crítica en vez de darle al modelo la lista entera? Esperado: una crítica enfocada es más específica y más útil como objetivo de entrenamiento; la lista completa se cubre a lo largo de muchas muestras.
 - **Nivel 2:** ¿Qué partes del pipeline cambian y cuáles se quedan? Esperado: la fuente de etiquetas y los objetivos SFT cambian; el reward model, la etapa de RL y la penalización KL se quedan.
 - **Nivel 3:** Nombra una falla tipo adulación que aún ocurre con un etiquetador de IA, y una verificación para ella. Esperado: el modelo de feedback puede preferir respuestas que citan los principios sin seguirlos; puntúa un set reservado con personas y compara los dos ordenamientos.
 - **Nivel 4:** ¿Cómo argumentas un orden de prioridad entre principios? Esperado: los conflictos entre principios necesitan una regla de resolución; un orden por niveles los resuelve de arriba abajo, de daño catastrófico a reglas de plataforma a ética general a utilidad.

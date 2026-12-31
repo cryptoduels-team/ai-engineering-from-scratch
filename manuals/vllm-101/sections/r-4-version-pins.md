@@ -1,6 +1,6 @@
 # Versiones fijadas
 
-> Esta página lista las versiones de vLLM, PyTorch, CUDA, y las imágenes que usaron nuestros runs.
+> Esta página lista las versiones de vLLM, PyTorch, CUDA, y las imágenes que usaron nuestras ejecuciones.
 
 Usa esta página para igualar tu setup al nuestro antes de comparar un número.
 
@@ -30,17 +30,17 @@ Usa esta página para igualar tu setup al nuestro antes de comparar un número.
 
 | Modelo | Máquina | Uso |
 |---|---|---|
-| `Qwen/Qwen3-8B` | L4 | todos los runs de L4 excepto el run de pesos FP8 |
-| `Qwen/Qwen3-8B-FP8` | L4 | el run de pesos FP8 |
+| `Qwen/Qwen3-8B` | L4 | todas las ejecuciones de L4 excepto la ejecución de pesos FP8 |
+| `Qwen/Qwen3-8B-FP8` | L4 | la ejecución de pesos FP8 |
 | `Tengyunw/qwen3_8b_eagle3` | L4 | el draft EAGLE3 |
-| `Qwen/Qwen3-30B-A3B-Instruct-2507` | DGX Spark | todos los runs de GB10 |
+| `Qwen/Qwen3-30B-A3B-Instruct-2507` | DGX Spark | todas las ejecuciones de GB10 |
 
 ## El engine de comparación y el client
 
 | Elemento | Valor |
 |---|---|
-| SGLang | 0.5.22, para los runs cara a cara |
-| Benchmark client | `sglang.benchmark.serving` de SGLang 0.5.22, con `--backend vllm` para los runs de vLLM |
+| SGLang | 0.5.22, para las ejecuciones cara a cara |
+| Benchmark client | `sglang.benchmark.serving` de SGLang 0.5.22, con `--backend vllm` para las ejecuciones de vLLM |
 | PyTorch del entorno del client | 2.14.1 con CUDA 13.0 |
 
 Sources: the vLLM source at v0.31.0 (requirements/cuda.txt, docker/Dockerfile), the GitHub release list of vllm-project/vllm (fetched 2026-10-21), capture/gpu/summary/l4.json and gb10.json (environment), capture/gpu/out-gb10/server-load-vllm.log.

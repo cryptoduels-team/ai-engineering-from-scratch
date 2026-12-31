@@ -1,6 +1,6 @@
 {
   "lesson": "27-finops-llms",
-  "title": "FinOps for LLMs — Unit Economics and Multi-Tenant Attribution",
+  "title": "FinOps para LLMs — Economía unitaria y atribución multi-tenant",
   "questions": [
     {
       "stage": "pre",

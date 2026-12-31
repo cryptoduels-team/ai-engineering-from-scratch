@@ -1,27 +1,27 @@
-# Propose rules from development errors only
+# Propón reglas solo con los errores de desarrollo
 
-**Stage 3 of 4.** Python. Plan about 2 hours.
+**Etapa 3 de 4.** Python. Calcula unas 2 horas.
 
-Generate candidates only from mistakes in the development split. A token needs repeated support and an unambiguous label; this stops one-off names and contradictory examples from immediately becoming policy. Candidate generation never receives holdout cases. It proposes a change rather than publishing one.
+Genera candidatos solo a partir de errores de la partición de desarrollo. Un token necesita apoyo repetido y una etiqueta inequívoca; eso impide que un nombre aislado o ejemplos contradictorios se conviertan de inmediato en política. La generación de candidatos nunca recibe los casos de retención. Propone un cambio en lugar de publicarlo.
 
 ```figure
 pj-self-improving-skill-loop-3
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```python
 def propose(development,rules,min_support=2):
     raise NotImplementedError("Implement the stage contract")
 ```
 
-Primary reference: [Reference 1](https://docs.python.org/3/library/hashlib.html).
+Referencia principal: [Referencia 1](https://docs.python.org/3/library/hashlib.html).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [Model evaluation](../../../../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Complete [stage 2](../../02-skill/docs/en.md) first.
+Antes de codificar, revisa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [Evaluación de modelos](../../../../../phases/02-ml-fundamentals/09-model-evaluation/docs/en.md). Completa primero la [etapa 2](../../02-skill/docs/en.md).
 
-Propose from development errors only. Invoice appears in two billing examples and can become a rule; a term used by both billing and access examples is ambiguous. Keep the holdout text out of this function.
+Propón solo desde los errores de desarrollo. invoice aparece en dos ejemplos de facturación y puede convertirse en una regla; un término usado tanto por ejemplos de facturación como de acceso es ambiguo. Mantén el texto de retención fuera de esta función.
 
 ```text
 development: invoice wrong; invoice late -> billing
@@ -29,18 +29,18 @@ min_support=2 -> candidate terms=[invoice]
 holdout: invoice missing -> used only after proposal
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Count each term once per case and collect all associated labels. Require a unique label and enough independent support before proposing it.
+Cuenta cada término una vez por caso y recopila todas las etiquetas asociadas. Exige una etiqueta única y suficiente apoyo independiente antes de proponerlo.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py self-improving-skill-loop --stage 3 --path learning-artifacts/self-improving-skill-loop
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What failure would repeated copies of one development message cause without deduplication?
+¿Qué fallo causarían copias repetidas de un mensaje de desarrollo sin deduplicación?

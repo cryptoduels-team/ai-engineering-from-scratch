@@ -49,10 +49,10 @@ El trabajo multi-agent se rompe más por handoffs viejos que por mal output. Cad
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué una sesión fresca es mejor que una tercera compaction? Expected: las pérdidas de compaction se acumulan, mientras que una sesión fresca arranca desde el paquete, el state file y el repo, que son el system of record.
-- **Nivel 3:** ¿Qué debe ser cierto del árbol antes de que corra el handoff? Expected: la comprobación de limpieza pasa, así que el árbol está en commit o stash con una nota, no quedan archivos temporales, los tests están verdes o nombrados como riesgos, y la rama es la correcta.
-- **Nivel 4:** El handoff es barato, pero la sesión siguiente tiene que reconstruir su contexto de trabajo. ¿Cómo mantienes ese costo bajo? Expected: el paquete lista los artefactos exactos que la sesión siguiente debe cargar antes de actuar, y el router apunta a ellos, para que la sesión cargue el state, el tablero y el contrato activo y nada más.
-- **Nivel 4:** Se usan dos productos de coding agent en una tarea, uno detrás de otro. ¿Qué hace que la transición funcione? Expected: el schema del paquete, porque la forma JSON es neutral al producto y ambos runtime leen los mismos campos.
+- **Nivel 3:** ¿Por qué una sesión fresca es mejor que una tercera compaction? Esperado: las pérdidas de compaction se acumulan, mientras que una sesión fresca arranca desde el paquete, el state file y el repo, que son el system of record.
+- **Nivel 3:** ¿Qué debe ser cierto del árbol antes de que corra el handoff? Esperado: la comprobación de limpieza pasa, así que el árbol está en commit o stash con una nota, no quedan archivos temporales, los tests están verdes o nombrados como riesgos, y la rama es la correcta.
+- **Nivel 4:** El handoff es barato, pero la sesión siguiente tiene que reconstruir su contexto de trabajo. ¿Cómo mantienes ese costo bajo? Esperado: el paquete lista los artefactos exactos que la sesión siguiente debe cargar antes de actuar, y el router apunta a ellos, para que la sesión cargue el state, el tablero y el contrato activo y nada más.
+- **Nivel 4:** Se usan dos productos de coding agent en una tarea, uno detrás de otro. ¿Qué hace que la transición funcione? Esperado: el esquema del paquete, porque la forma JSON es neutral al producto y ambos runtime leen los mismos campos.
 
 ## Respuestas equivocadas
 

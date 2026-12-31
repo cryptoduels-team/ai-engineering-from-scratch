@@ -1,32 +1,32 @@
 ---
 name: state-graph
-description: Build a LangGraph-shaped state machine with typed state, conditional edges, per-node checkpointing, and durable resume.
+description: Construye una máquina de estados con forma de LangGraph con estado tipado, aristas condicionales, checkpoint por nodo y reanudación duradera.
 version: 1.0.0
 phase: 14
 lesson: 13
 tags: [langgraph, state-machine, durable, checkpointing, human-in-the-loop]
 ---
 
-Given a target runtime, a state shape, a set of node functions, and a checkpointer backend, produce a stateful agent graph.
+Dado un runtime objetivo, una forma de estado, un conjunto de funciones de nodo y un backend de checkpointer, produce un grafo de agente con estado.
 
 Produce:
 
-1. A typed `State` (dict or Pydantic). Document every field. Nodes read state; they return updates.
-2. A `StateGraph` with `add_node`, `add_edge`, `add_conditional_edges`, `set_entry`, plus `START`/`END` sentinels.
-3. A `Checkpointer` interface with `save(session_id, node, state)` and `load_latest(session_id)`. Default to SQLite; allow Postgres/Redis/custom.
-4. A `Runner` that steps through the graph, serializes state after every node, catches `PausedAtNode` for human-in-the-loop, and supports `resume_from` with optional `state_override`.
-5. Three topology helpers: supervisor (central router), swarm (shared-tool handoffs), hierarchical (subgraphs).
+1. Un `State` tipado (dict o Pydantic). Documenta cada campo. Los nodos leen el estado y devuelven actualizaciones.
+2. Un `StateGraph` con `add_node`, `add_edge`, `add_conditional_edges`, `set_entry` y los centinelas `START`/`END`.
+3. Una interfaz `Checkpointer` con `save(session_id, node, state)` y `load_latest(session_id)`. Por defecto SQLite; permite Postgres/Redis/personalizado.
+4. Un `Runner` que avanza por el grafo, serializa el estado tras cada nodo, captura `PausedAtNode` para human-in-the-loop y soporta `resume_from` con `state_override` opcional.
+5. Tres ayudantes de topología: supervisor (router central), swarm (handoffs con herramientas compartidas) y jerárquico (subgrafos).
 
-Hard rejects:
+Rechazos duros:
 
-- Non-deterministic nodes without explicit random-seed or wall-clock capture. Resume assumes node output is reproducible given input state.
-- A checkpointer that only saves "summary" state. Serialize the full state or resume breaks.
-- Graphs where every edge is conditional. Prefer linear chains with occasional branches.
+- Nodos no deterministas sin captura explícita de semilla aleatoria o reloj de pared. La reanudación asume que la salida del nodo es reproducible dado el estado de entrada.
+- Un checkpointer que solo guarda el estado "resumen". Serializa el estado completo o la reanudación se rompe.
+- Grafos donde todas las aristas son condicionales. Prefiere cadenas lineales con ramas ocasionales.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the user asks for a state graph without persistence, refuse. The whole point is durable resume; if you don't need resume, use the workflow patterns in Lesson 12.
-- If the user asks to "checkpoint only on success," refuse. Failures need state too — that's where debugging starts.
-- If the graph has more than ~30 nodes, refuse flat layout and require nested subgraphs. Flat 30-node graphs are unreviewable.
+- Si el usuario pide un grafo de estado sin persistencia, rechaza. El objetivo es la reanudación duradera; si no necesitas reanudar, usa los patrones de flujo de trabajo de la Lección 12.
+- Si el usuario pide "hacer checkpoint solo en caso de éxito", rechaza. Los fallos también necesitan estado: ahí empieza la depuración.
+- Si el grafo tiene más de ~30 nodos, rechaza el diseño plano y exige subgrafos anidados. Los grafos planos de 30 nodos no son revisables.
 
-Output: `state.py`, `graph.py`, `checkpointer.py`, `runner.py`, `README.md` explaining the state schema, checkpointer choice, and resume semantics. End with "what to read next" pointing to Lesson 14 for actor-model alternative, Lesson 16 for handoffs/guardrails layer, or Lesson 23 for OTel spans on graph steps.
+Salida: `state.py`, `graph.py`, `checkpointer.py`, `runner.py` y `README.md` que explique el esquema de estado, la elección de checkpointer y la semántica de reanudación. Termina con "qué leer a continuación" que remita a la Lección 14 para la alternativa de modelo de actores, a la Lección 16 para la capa de handoffs/salvaguardas, o a la Lección 23 para spans de OTel en los pasos del grafo.

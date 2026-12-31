@@ -1,8 +1,8 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Call guard(raw,schema) at the application boundary, or repair(generate,schema,maxAttempts) where generate receives structured Issue[] and a one-based attempt number.
+Llama a `guard(raw,schema)` en el límite de la aplicación, o a `repair(generate,schema,maxAttempts)` donde `generate` recibe un `Issue[]` estructurado y un número de intento que empieza en uno.
 
-This is an explicit JSON Schema subset. $ref, format and combinators are rejected. Schema acceptance does not establish whether an answer is factually correct. Recorded repair is not a live model call.
+Este es un subconjunto explícito de JSON Schema. Se rechazan `$ref`, `format` y los combinadores. Que el esquema se acepte no establece si una respuesta es factualmente correcta. La reparación grabada no es una llamada en vivo a un modelo.
 
 ### main.ts
 
@@ -14,6 +14,6 @@ export function guard( raw: string, schema: Schema, ):
 export async function repair( generate: (feedback: Issue[], attempt: number) => Promise<string>, schema: Schema, maxAttempts = 3, )
 ```
 
-Record and class interfaces are supplied in the starter. Methods deliberately throw until implemented.
+Las interfaces de registro y de clase se proveen en el espacio de trabajo inicial. Los métodos lanzan excepciones a propósito hasta que se implementen.
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No sustituyas las importaciones del aprendiz por importaciones de la solución de referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

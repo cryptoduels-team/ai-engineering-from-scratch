@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia principal entre un contenedor de Docker y una máquina virtual?",
+      "options": [
+        "No hay ninguna diferencia práctica",
+        "Los contenedores son más lentos pero más seguros que las VMs",
+        "Los contenedores comparten el kernel del sistema operativo del host, mientras que las VMs ejecutan su propio sistema operativo completo",
+        "Los contenedores solo pueden ejecutar Linux, mientras que las VMs admiten cualquier sistema operativo"
+      ],
+      "correct": 2,
+      "explanation": "Los contenedores comparten el kernel del host y se aíslan a nivel de proceso, por lo que arrancan en segundos. Las VMs ejecutan un sistema operativo invitado completo con su propio kernel, lo que requiere más recursos y hace el arranque más lento."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué es un Dockerfile?",
+      "options": [
+        "Un archivo de configuración para el daemon de Docker",
+        "Un conjunto de instrucciones para construir una imagen de Docker capa por capa",
+        "Un archivo que enumera los contenedores en ejecución",
+        "Un archivo de registro que guarda la actividad de los contenedores"
+      ],
+      "correct": 1,
+      "explanation": "Un Dockerfile contiene instrucciones secuenciales (FROM, RUN, COPY, etc.) que Docker ejecuta para construir una imagen. Cada instrucción crea una capa almacenada en cache."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué son críticos los montajes de volúmenes para el desarrollo de IA con Docker?",
+      "options": [
+        "Los volúmenes permiten que varios contenedores compartan la misma GPU",
+        "Los volúmenes hacen que los contenedores se ejecuten más rápido al aprovechar la velocidad del disco del host",
+        "Los volúmenes son necesarios para que los paquetes de Python se instalen correctamente",
+        "Los volúmenes persisten los datos (modelos, conjuntos de datos, código) entre reconstrucciones del contenedor para que no tengas que volver a descargar gigabytes cada vez"
+      ],
+      "correct": 3,
+      "explanation": "Sin volúmenes, todo lo que hay dentro de un contenedor se pierde cuando este se detiene. Los montajes de volúmenes mapean directorios del host dentro del contenedor, de modo que los pesos del modelo (14+ GB) y los conjuntos de datos sobreviven a las reconstrucciones."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué permite el NVIDIA Container Toolkit?",
+      "options": [
+        "Instalar drivers de CUDA dentro del contenedor",
+        "Ejecutar contenedores de GPU NVIDIA en hardware AMD",
+        "Exponer las GPUs del host a los contenedores de Docker mediante la flag --gpus",
+        "Compilar código CUDA durante el proceso de build de Docker"
+      ],
+      "correct": 2,
+      "explanation": "El NVIDIA Container Toolkit es un hook de runtime que expone las GPUs del host a los contenedores. El CUDA toolkit vive dentro del contenedor, pero el driver de GPU se comparte desde el host."
+    },
+    {
+      "stage": "post",
+      "question": "En un archivo Docker Compose para IA, ¿cómo accede el servicio 'ai-dev' a la base de datos vectorial 'qdrant'?",
+      "options": [
+        "Montando un volumen compartido entre los dos contenedores",
+        "Usando el nombre del servicio 'qdrant' como nombre de host, ya que Compose crea una red compartida",
+        "Configurando una VPN entre los contenedores",
+        "Usando la dirección IP y el puerto de la máquina host"
+      ],
+      "correct": 1,
+      "explanation": "Docker Compose crea automáticamente una red compartida en la que los servicios pueden comunicarse entre sí por su nombre. El contenedor ai-dev se conecta a 'http://qdrant:6333' usando el nombre del servicio como nombre de host."
+    }
+  ]
+}

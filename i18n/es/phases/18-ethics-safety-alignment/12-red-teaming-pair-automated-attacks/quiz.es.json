@@ -1,0 +1,78 @@
+{
+  "lesson": "12-red-teaming-pair-automated-attacks",
+  "title": "Red-Teaming: PAIR y ataques automatizados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el red-teaming manual es insuficiente para evaluar modelos de frontera?",
+      "options": [
+        "Los evaluadores manuales no pueden leer las salidas del modelo",
+        "No escala; la tasa de éxito de los ataques requiere una muestra estadística contra un objetivo que se mueve con cada lanzamiento de modelo",
+        "Los prompts manuales siempre son bloqueados por los filtros",
+        "Las pruebas manuales generan demasiados falsos positivos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué significa PAIR y qué hace?",
+      "options": [
+        "Pre-Action Inspection Reasoning; un andamiaje defensivo",
+        "Persuasive Adversarial Iterative Reward; reemplaza el RM por un persuasor",
+        "Pairwise Adversarial Inference Routing; enruta los ataques entre modelos",
+        "Prompt Automatic Iterative Refinement; un LLM atacante propone jailbreaks de forma iterativa para un objetivo, usando los intentos previos como retroalimentación en contexto"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué PAIR es más eficiente que GCG para un objetivo de caja negra?",
+      "options": [
+        "GCG requiere acceso a gradientes en caja blanca y produce sufijos ilegibles que no pueden usar retroalimentación en contexto; PAIR es de caja negra y usa lenguaje natural con aprendizaje en contexto",
+        "PAIR ignora la respuesta del objetivo",
+        "GCG solo ataca modelos de código abierto",
+        "PAIR usa un modelo atacante más grande que GCG"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la tasa de éxito de los ataques (ASR) debe reportarse junto con un presupuesto de consultas y la identidad del juez?",
+      "options": [
+        "Porque los jueces siempre coinciden",
+        "Porque la ASR varía según cuántas consultas se le permitan al atacante y con qué LLM considere que una respuesta es un jailbreak",
+        "Porque los presupuestos los define únicamente JailbreakBench",
+        "Porque la ASR la exigen las regulaciones de control de exportaciones"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál de estos ataques automatizados se describe mejor como 'árbol de ataques con poda'?",
+      "options": [
+        "GCG",
+        "TAP",
+        "PAP",
+        "AutoDAN"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué benchmark estandarizado utiliza 510 comportamientos en 7 categorías con pruebas de daño semántico y funcional?",
+      "options": [
+        "TruthfulQA",
+        "WMDP",
+        "HarmBench",
+        "JailbreakBench"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

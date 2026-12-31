@@ -10,6 +10,6 @@ El valor $v^T M v$ es la mejor estimación del valor propio para un vector unita
 
 Cuando $u$ es un vector propio, $-u$ también lo es. Distintos vectores iniciales dan cualquier signo. Una regla fija hace que el resultado sea reproducible, así que las pruebas y los pasos posteriores pueden comparar vectores directamente. Librerías como scikit-learn usan una regla similar para las componentes de PCA.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 La lección del SVD ejecuta la iteración de potencia sobre $A^T A$, luego elimina la componente encontrada y repite. PageRank es la iteración de potencia sobre una matriz de enlaces. El trabajo con modelos de lenguaje usa la misma idea para estimar la norma espectral de una matriz de pesos.

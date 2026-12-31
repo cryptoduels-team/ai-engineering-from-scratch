@@ -22,22 +22,22 @@ Cuando `alpha` es `None`, $\alpha_t = 1$. Cada pérdida es la media de $\mathrm{
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `logits` (binaria) | array float | `(N,)` | un logit por ejemplo |
-| `targets` (binaria) | array float | `(N,)` | 0 o 1 por ejemplo |
-| `logits` (multiclase) | array float | `(N, C)` | una fila de logits por ejemplo |
-| `targets` (multiclase) | array int | `(N,)` | el índice de clase de cada ejemplo, de 0 a `C - 1` |
+| `logits` (binaria) | arreglo de tipo float | `(N,)` | un logit por ejemplo |
+| `targets` (binaria) | arreglo de tipo float | `(N,)` | 0 o 1 por ejemplo |
+| `logits` (multiclase) | arreglo de tipo float | `(N, C)` | una fila de logits por ejemplo |
+| `targets` (multiclase) | arreglo de tipo int | `(N,)` | el índice de clase de cada ejemplo, de 0 a `C - 1` |
 | `gamma` | float | | el exponente de enfoque, 0 o más |
-| `alpha` | float, array float o `None` | `()` o `(C,)` | el peso de clase: un float en el caso binario, un array de tamaño `C` en el multiclase |
+| `alpha` | float, arreglo de tipo float o `None` | `()` o `(C,)` | el peso de clase: un float en el caso binario, un array de tamaño `C` en el multiclase |
 
 - `binary_focal_loss` y `focal_loss` devuelven un float de Python.
-- `binary_focal_grad` devuelve un array float de forma `(N,)`.
+- `binary_focal_grad` devuelve un arreglo de tipo float de forma `(N,)`.
 
 ## Restricciones
 
 - `1 <= N <= 1000`, `2 <= C <= 100`, `0 <= gamma <= 5` y `0 < alpha < 1` en el caso binario.
 - Los logits pueden llegar a 1000 en valor absoluto. La pérdida y el gradiente deben permanecer finitos.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

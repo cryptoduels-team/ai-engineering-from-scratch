@@ -20,7 +20,7 @@ Un solo modelo que responde todas estas preguntas con un único prompt es un **m
 
 ## El concepto
 
-![Audio-language model: audio encoder + projector + LLM decoder](../assets/alm-architecture.svg)
+![Modelo de audio y lenguaje: codificador de audio, proyector y decodificador de un LLM](../assets/alm-architecture.svg)
 
 ### La plantilla de tres componentes
 

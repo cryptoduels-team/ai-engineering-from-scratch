@@ -1,11 +1,11 @@
-# Autoescaling de GPU en Kubernetes — Karpenter, KAI Scheduler, Gang Scheduling
+# Escalado automático de GPU en Kubernetes: Karpenter, KAI Scheduler y programación en grupo
 
 > Tres capas, no una. Karpenter aprovisiona nodos dinámicamente (en menos de un minuto, un 40% más rápido que Cluster Autoscaler). KAI Scheduler se encarga del gang scheduling, del conocimiento de topología y de las colas jerárquicas — evita la trampa de asignación parcial de 7 de 8, en la que siete nodos esperan y queman dinero por una única GPU faltante. Los autoescaladores a nivel de aplicación (NVIDIA Dynamo Planner, llm-d Workload Variant Autoscaler) escalan según señales específicas de inferencia — profundidad de cola, utilización de la caché KV — no según el ciclo de trabajo (duty cycle) de CPU/DCGM. La trampa clásica del HPA es que `DCGM_FI_DEV_GPU_UTIL` es una medición de ciclo de trabajo: 100% puede ser 10 peticiones o 100. vLLM preasigna la memoria de la caché KV, así que la memoria nunca desencadena una reducción de réplicas. Esta lección te enseña a componer las tres capas y a evitar la política `WhenEmptyOrUnderutilized` por defecto de Karpenter, que termina trabajos de GPU en mitad de una inferencia.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, simulador de juguete de autoescalado por profundidad de cola)
-**Prerequisites:** Fase 17 · 02 (Economía de plataformas de inferencia), Fase 17 · 04 (Componentes internos del motor de serving)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, simulador de juguete de autoescalado por profundidad de cola)
+**Prerrequisitos:** Fase 17 · 02 (Economía de plataformas de inferencia), Fase 17 · 04 (Componentes internos del motor de serving)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

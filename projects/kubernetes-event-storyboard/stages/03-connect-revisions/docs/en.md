@@ -1,42 +1,42 @@
-# Connect evidence to workload revisions
+# Vincula la evidencia con las revisiones de las cargas de trabajo
 
-> Follow owner UIDs without guessing from names.
+> Sigue los UID de propietario sin adivinar a partir de los nombres.
 
-**Type:** Build
-**Languages:** Go, TypeScript
-**Stage:** 3 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go, TypeScript
+**Etapa:** 3 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Map object UIDs to workload snapshots and walk ownerReferences until revision annotations are found. Cycles terminate through a visited set. Exactly one distinct revision can be attached; missing or conflicting revisions remain unknown. Investigations are suggestions based on reason, never causal conclusions.
+Mapea los UID de objeto a las instantáneas de carga de trabajo y recorre ownerReferences hasta encontrar las anotaciones de revisión. Los ciclos terminan gracias a un conjunto de visitados. Solo puede quedar asociada una revisión distinta; si falta o hay conflicto, la revisión queda desconocida. Las investigaciones son sugerencias basadas en el motivo, nunca conclusiones causales.
 
-## Worked example
+## Ejemplo resuelto
 
-pod-old owns an edge to rs-7 with revision 7. pod-new links to rs-8 with revision 8. A missing owner snapshot leaves revision blank; do not substitute a workload with the same name.
+pod-old tiene una arista hacia rs-7 con la revisión 7. pod-new enlaza con rs-8, revisión 8. Si falta la instantánea del propietario, la revisión queda en blanco; no sustituyas una carga de trabajo por otra con el mismo nombre.
 
 ```figure
 pj-kubernetes-event-storyboard-3
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`Connect(rows []Row,workloads []Workload) []Row` returns copied rows with optional revision and investigation text. It does not mutate the input. Revision annotation key is deployment.kubernetes.io/revision.
+`Connect(rows []Row,workloads []Workload) []Row` devuelve filas copiadas con la revisión y el texto de investigación opcionales. No modifica la entrada. La clave de la anotación de revisión es deployment.kubernetes.io/revision.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados, separados de la fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py kubernetes-event-storyboard --init /tmp/kubernetes-event-storyboard-work
 python3 scripts/project_test.py kubernetes-event-storyboard --stage 3 --path /tmp/kubernetes-event-storyboard-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del starter de la primera etapa; las notas de los starters posteriores describen el comportamiento nuevo. Las pruebas importan el espacio de trabajo del aprendiz. Cuando apruebes la etapa, ejecuta con tus propios datos el comando del README.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Add Deployment objects with conflicting revision annotations and observe the conservative unknown result.
+Añade objetos Deployment con anotaciones de revisión en conflicto y observa el resultado conservador de revisión desconocida.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [biblioteca estándar de Node](https://nodejs.org/api/). Todas las fixtures y las implementaciones son originales.

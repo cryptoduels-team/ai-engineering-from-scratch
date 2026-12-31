@@ -1,26 +1,26 @@
 ---
 name: skill-probability-reasoning
-description: Choose the right probability distribution for a given ML problem
+description: Elige la distribución de probabilidad adecuada para un problema de ML dado
 version: 1.0.0
 phase: 1
 lesson: 6
 tags: [probability, distributions, modeling]
 ---
 
-# Probability Distribution Selection
+# Selección de distribuciones de probabilidad
 
-How to pick the right distribution when modeling data, designing loss functions, or setting priors.
+Cómo elegir la distribución adecuada al modelar datos, diseñar funciones de pérdida o fijar prioris.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. Is the outcome discrete (categories, counts) or continuous (measurements, scores)?
-2. Is the outcome bounded (e.g., [0, 1]) or unbounded?
-3. How many possible outcomes are there? Two? k? Infinite?
-4. Is the data symmetric or skewed?
-5. Are events independent or correlated?
-6. Are you modeling a rate, a count, a proportion, or a measurement?
+1. ¿El resultado es discreto (categorías, conteos) o continuo (mediciones, puntuaciones)?
+2. ¿El resultado está acotado (p. ej. [0, 1]) o no?
+3. ¿Cuántos resultados posibles hay? ¿Dos? ¿k? ¿Infinitos?
+4. ¿Los datos son simétricos o sesgados?
+5. ¿Los eventos son independientes o están correlacionados?
+6. ¿Modelas una tasa, un conteo, una proporción o una medición?
 
-## Distribution decision tree
+## Árbol de decisión de distribuciones
 
 ```
 Is the variable discrete?
@@ -41,49 +41,49 @@ Is the variable discrete?
      |   On a simplex (sums to 1)? --> Dirichlet (alpha)
 ```
 
-## Mapping real-world ML scenarios to distributions
+## De escenarios reales de ML a distribuciones
 
-| Scenario | Distribution | Parameters |
+| Escenario | Distribución | Parámetros |
 |---|---|---|
-| Binary classification output | Bernoulli | p = sigmoid(logit) |
-| Multi-class classification output | Categorical | p = softmax(logits) |
-| Token prediction in language models | Categorical over vocab | p from softmax |
-| Pixel intensity (normalized) | Beta or Uniform [0, 1] | Depends on image stats |
-| Word count in a document | Poisson | lambda = avg word count |
-| Time between user requests | Exponential | lambda = request rate |
-| Measurement error | Normal | mu = 0, sigma from data |
-| Weight initialization | Normal or Uniform | Kaiming/Xavier rules |
-| VAE latent space prior | Standard Normal | mu = 0, sigma = 1 |
-| Bayesian prior on proportions | Beta | alpha, beta from belief |
-| Bayesian prior on category weights | Dirichlet | alpha vector |
-| Noise in regression targets | Normal | mu = 0, sigma estimated |
-| Outlier-robust regression | Student's t | low degrees of freedom |
-| Duration/lifetime modeling | Weibull or Gamma | shape and scale |
-| Topic distribution per document (LDA) | Dirichlet | alpha < 1 for sparse |
+| Salida de clasificación binaria | Bernoulli | p = sigmoid(logit) |
+| Salida de clasificación multiclase | Categorical | p = softmax(logits) |
+| Predicción de tokens en modelos de lenguaje | Categorical sobre el vocabulario | p de la softmax |
+| Intensidad de píxel (normalizada) | Beta o Uniform [0, 1] | Depende de las estadísticas de la imagen |
+| Conteo de palabras en un documento | Poisson | lambda = media de palabras |
+| Tiempo entre peticiones de usuario | Exponential | lambda = tasa de peticiones |
+| Error de medición | Normal | mu = 0, sigma según los datos |
+| Inicialización de pesos | Normal o Uniform | reglas de Kaiming/Xavier |
+| Priori del espacio latente en VAE | Normal estándar | mu = 0, sigma = 1 |
+| Priori bayesiano sobre proporciones | Beta | alpha, beta según la creencia |
+| Priori bayesiano sobre pesos de categorías | Dirichlet | vector alpha |
+| Ruido en objetivos de regresión | Normal | mu = 0, sigma estimado |
+| Regresión robusta a valores atípicos | Student's t | grados de libertad bajos |
+| Modelado de duración o vida útil | Weibull o Gamma | forma y escala |
+| Distribución de temas por documento (LDA) | Dirichlet | alpha < 1 para dispersión |
 
-## When distributions go wrong
+## Cuándo las distribuciones fallan
 
-- Using Normal when data has a hard lower bound (e.g., prices, distances). The normal assigns nonzero probability to negative values. Use log-normal or gamma instead.
-- Using Poisson when the variance differs from the mean. Poisson assumes mean = variance. If variance > mean, use negative binomial.
-- Using Bernoulli for multi-class problems. Bernoulli is strictly binary. Use categorical for k > 2.
-- Assuming independence when observations are correlated. Time series, spatial data, and grouped data violate independence. Use autoregressive or hierarchical models.
+- Usar Normal cuando los datos tienen un límite inferior duro (p. ej. precios, distancias). La normal asigna probabilidad distinta de cero a valores negativos. Usa log-normal o gamma.
+- Usar Poisson cuando la varianza difiere de la media. Poisson supone media = varianza. Si la varianza > la media, usa binomial negativa.
+- Usar Bernoulli en problemas multiclase. Bernoulli es estrictamente binaria. Usa categorical para k > 2.
+- Suponer independencia cuando las observaciones están correlacionadas. Las series temporales, los datos espaciales y los datos agrupados violan la independencia. Usa modelos autorregresivos o jerárquicos.
 
-## Common mistakes
+## Errores comunes
 
-- Confusing PDF values with probabilities. A PDF can exceed 1. Probability comes from integrating the PDF over an interval.
-- Forgetting that softmax outputs are categorical probabilities, not independent Bernoulli probabilities. They sum to 1 by construction.
-- Using a uniform prior when you have domain knowledge. Informative priors reduce variance without biasing the result if chosen well.
-- Treating log-probabilities as probabilities. Log-probs are always negative (or zero). They do not sum to 1.
+- Confundir los valores de la FDP con probabilidades. Una FDP puede superar 1. La probabilidad sale de integrar la FDP sobre un intervalo.
+- Olvidar que las salidas de softmax son probabilidades categorical, no probabilidades Bernoulli independientes. Suman 1 por construcción.
+- Usar un priori uniforme cuando tienes conocimiento del dominio. Los prioris informativos reducen la varianza sin sesgar el resultado si se eligen bien.
+- Tratar log-probabilidades como probabilidades. Las log-probabilidades son siempre negativas (o cero). No suman 1.
 
-## Quick reference: distribution properties
+## Referencia rápida: propiedades de las distribuciones
 
-| Distribution | Support | Mean | Variance | Key property |
+| Distribución | Soporte | Media | Varianza | Propiedad clave |
 |---|---|---|---|---|
-| Bernoulli(p) | {0, 1} | p | p(1-p) | Simplest discrete |
-| Binomial(n, p) | {0..n} | np | np(1-p) | Sum of n Bernoulli |
-| Poisson(lam) | {0, 1, 2, ...} | lam | lam | Mean = variance |
-| Normal(mu, s^2) | (-inf, inf) | mu | s^2 | Max entropy for given mean/var |
-| Exponential(lam) | [0, inf) | 1/lam | 1/lam^2 | Memoryless |
-| Beta(a, b) | [0, 1] | a/(a+b) | ab/((a+b)^2(a+b+1)) | Conjugate to Binomial |
-| Gamma(a, b) | (0, inf) | a/b | a/b^2 | Conjugate to Poisson |
-| Dirichlet(alpha) | Simplex | alpha_i/sum | (see formula) | Conjugate to Categorical |
+| Bernoulli(p) | {0, 1} | p | p(1-p) | La discreta más simple |
+| Binomial(n, p) | {0..n} | np | np(1-p) | Suma de n Bernoulli |
+| Poisson(lam) | {0, 1, 2, ...} | lam | lam | Media = varianza |
+| Normal(mu, s^2) | (-inf, inf) | mu | s^2 | Máxima entropía para media/varianza dadas |
+| Exponential(lam) | [0, inf) | 1/lam | 1/lam^2 | Sin memoria |
+| Beta(a, b) | [0, 1] | a/(a+b) | ab/((a+b)^2(a+b+1)) | Conjugada de Binomial |
+| Gamma(a, b) | (0, inf) | a/b | a/b^2 | Conjugada de Poisson |
+| Dirichlet(alpha) | Simplex | alpha_i/sum | (ver fórmula) | Conjugada de Categorical |

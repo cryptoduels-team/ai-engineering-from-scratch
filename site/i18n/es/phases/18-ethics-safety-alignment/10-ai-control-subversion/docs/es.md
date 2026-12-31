@@ -2,10 +2,10 @@
 
 > Greenblatt, Shlegeris, Sachan, Roger (Redwood Research, arXiv:2312.06942, ICML 2024). Control reformula la pregunta de seguridad: dado un modelo fuerte U no fiable que puede estar optimizando de forma adversarial contra ti, ¿qué protocolos te permiten extraer trabajo útil acotando la probabilidad de un resultado inaceptable? Los recursos son un modelo más débil de confianza T, un presupuesto de trabajo humano de confianza H y la capacidad de editar las salidas de U. Dentro de este marco, Trusted Editing domina en el sentido de Pareto a Untrusted Monitoring en tareas de backdoors en código. El marco hereda supuestos de peor caso de la ingeniería de seguridad: la seguridad es la probabilidad de que un U elegido adversarialmente no pueda causar un resultado concreto inaceptable, medida bajo presión de red team que hace las veces de U.
 
-**Type:** Aprender
-**Languages:** Python (stdlib, frontera seguridad-vs-utilidad en la tarea de backdoors en código), TypeScript
-**Prerequisites:** Fase 18 · 07 (agentes durmientes), Fase 18 · 08 (scheming), Fase 18 · 09 (fingir alineación)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, frontera seguridad-vs-utilidad en la tarea de backdoors en código), TypeScript
+**Prerrequisitos:** Fase 18 · 07 (agentes durmientes), Fase 18 · 08 (scheming), Fase 18 · 09 (fingir alineación)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

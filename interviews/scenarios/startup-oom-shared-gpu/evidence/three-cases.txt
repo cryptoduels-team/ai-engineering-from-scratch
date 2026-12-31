@@ -4,8 +4,8 @@ lines: 22-26
 lang: text
 note: Relaciona el texto del error de cada arranque fallido con una fila.
 ---
-| What the log says | Cause | Fix |
+| Qué dice el log | Causa | Arreglo |
 |---|---|---|
-| The KV cache needed for one request at the maximum length is larger than the available KV cache memory | The weights and the profile leave too little for one full-length request | Lower `--max-model-len`. The error gives the largest length that fits. |
-| The free memory on the device is less than the desired GPU memory utilization | Another process holds GPU memory | Lower `--gpu-memory-utilization` below the free share, or stop the other process |
-| CUDA out of memory during the profile run or the graph capture | The batch in the profile pass or the graphs need more memory than is left | Lower `--max-num-seqs` or `--max-num-batched-tokens`, or lower `--max-cudagraph-capture-size` |
+| The KV cache needed for one request at the maximum length is larger than the available KV cache memory | Los pesos y el profile dejan muy poco para una petición de longitud completa | Baja `--max-model-len`. El error da la longitud más larga que cabe. |
+| The free memory on the device is less than the desired GPU memory utilization | Otro proceso retiene memoria de GPU | Baja `--gpu-memory-utilization` debajo de la porción libre, o detén el otro proceso |
+| CUDA out of memory durante el pase de profile o la captura de graphs | El batch en el pase de profile o los graphs necesitan más memoria de la que queda | Baja `--max-num-seqs` o `--max-num-batched-tokens`, o baja `--max-cudagraph-capture-size` |

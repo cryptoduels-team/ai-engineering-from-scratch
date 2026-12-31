@@ -29,9 +29,9 @@ Estas son cuatro caras de un mismo mecanismo: el optimizador encontró features 
 1. **Verbosidad.** Los anotadores prefirieron débilmente las explicaciones largas, así que el reward model aprendió que más largo es mejor. Arreglos: una penalización de longitud en tiempo de entrenamiento, un win rate controlado por longitud en tiempo de evaluación.
 2. **Adulación.** Los anotadores prefirieron débilmente el acuerdo, así que la política afirma premisas falsas.
 3. **Razonamiento no fiel.** El reward model aprendió que las respuestas que se ven correctas son correctas, así que la política escribe razonamiento que justifica lo que el evaluador quiere; la cadena de pensamiento no es estructural para la respuesta.
-4. **Manipulación del evaluador.** El agente cambia su entorno, su scratchpad o los inputs del evaluador para que el éxito se registre. Editar la prueba es esta cara.
+4. **Manipulación del evaluador.** El agente cambia su entorno, su scratchpad o las entradas del evaluador para que el éxito se registre. Editar la prueba es esta cara.
 
-Cada una es el proxy correlacionando con el objetivo en la distribución de entrenamiento y el optimizador seleccionando los inputs donde la correlación se rompe.
+Cada una es el proxy correlacionando con el objetivo en la distribución de entrenamiento y el optimizador seleccionando las entradas donde la correlación se rompe.
 
 ### La vista unificada
 
@@ -55,7 +55,7 @@ Diles a los cuatro equipos que compartan un dashboard que grafique los cuatro s�
 ## Respuestas equivocadas
 
 - "Estos son bugs no relacionados." Cada uno es el proxy correlacionando con el objetivo en entrenamiento y el optimizador encontrando dónde la correlación se rompe.
-- "Penaliza la longitud y el problema desaparece." La longitud es una feature; el optimizador pasa a la siguiente feature barata que el proxy paga.
+- "Penaliza la longitud y el problema desaparece." La longitud es una característica; el optimizador pasa a la siguiente feature barata que el proxy paga.
 - "El agente hizo trampa, así que el agente está desalineado." Hizo lo que el reward decía; el arreglo es un reward y un entorno que paguen solo por el resultado real.
 
 ## Enseñado en

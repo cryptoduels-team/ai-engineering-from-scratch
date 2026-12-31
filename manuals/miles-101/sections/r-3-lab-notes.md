@@ -2,7 +2,7 @@
 
 > La máquina, la imagen, las semillas y la regla térmica detrás de cada número medido de este manual.
 
-Esta página es de referencia. Lista cómo se hizo cada número del manual, para que puedas repetir el run o juzgar el resultado.
+Esta página es de referencia. Lista cómo se hizo cada número del manual, para que puedas repetir la ejecución o juzgar el resultado.
 
 ## Máquina e imagen
 
@@ -13,24 +13,24 @@ Esta página es de referencia. Lista cómo se hizo cada número del manual, para
 | Imagen | `radixark/miles@sha256:c64fa344e3a86715f03c0a1b6a422c474e0035355591a2f6da87bf52a74c52da`, arm64 |
 | Miles en la imagen | main `08752a1283`, 2026-10-15 |
 | SGLang en la imagen | `0.5.22.dev46+g7b6993a` |
-| Modelo | `Qwen/Qwen3-0.6B`, salvo que el nombre del run dé otro tamaño |
+| Modelo | `Qwen/Qwen3-0.6B`, salvo que el nombre de la ejecución dé otro tamaño |
 | Datos | prompts de GSM8K con un reward math binario |
 
-## Configuraciones del run por defecto
+## Configuraciones de la ejecución por defecto
 
-Cada run usó estas configuraciones salvo que su nombre diga otra cosa:
+Cada ejecución usó estas configuraciones salvo que su nombre diga otra cosa:
 
-| Setting | Value |
+| Ajuste | Valor |
 |---|---|
-| Prompts per step | 32 (`--rollout-batch-size`) |
-| Answers per prompt | 8 (`--n-samples-per-prompt`) |
-| Samples per optimizer step | 256 (`--global-batch-size`) |
-| Answer limit | 1,024 tokens |
-| Temperature | 1 |
-| Learning rate | 1e-6, constant |
-| Trainer | FSDP on one GPU, colocated with the engine |
-| Engine memory fraction | 0.4 |
-| Weight update bucket | 536870912 bytes, 512 MiB |
+| Prompts por paso | 32 (`--rollout-batch-size`) |
+| Respuestas por prompt | 8 (`--n-samples-per-prompt`) |
+| Muestras por paso de optimizer | 256 (`--global-batch-size`) |
+| Límite de respuesta | 1,024 tokens |
+| Temperatura | 1 |
+| Learning rate | 1e-6, constante |
+| Entrenador | FSDP en una GPU, colocitado con el motor |
+| Fracción de memoria del motor | 0.4 |
+| Bucket de actualización de pesos | 536870912 bytes, 512 MiB |
 
 ## Runs
 
@@ -48,17 +48,17 @@ Cada run usó estas configuraciones salvo que su nombre diga otra cosa:
 | e3e, e3f | 12 | 1 | un par del mismo día con fracción de memoria 0.25, offload por defecto y el motor mantenido cargado |
 | e2b-dapo-filter | 12 | 1 | el filtro de varianza cero de DAPO, con lotes de 48 prompts |
 
-Cuatro runs fallaron y quedan fuera de cada tabla: dos runs true on-policy que se detuvieron al iniciar, y dos runs de Qwen3-4B que Ray detuvo. Nuestra cola de runs dio a cada run un límite de tiempo, y detuvo el contenedor cuando llegó el límite. Los runs e2-n16 y e2b-dapo-filter habían terminado todos sus pasos y se estaban apagando en ese momento. El resumen los marca como parciales.
+Cuatro ejecuciones fallaron y quedan fuera de cada tabla. Son dos ejecuciones true on-policy que se detuvieron al iniciar, y dos ejecuciones de Qwen3-4B que Ray detuvo. Nuestra cola de ejecuciones dio a cada ejecución un límite de tiempo. Detuvo el contenedor cuando llegó el límite. Las ejecuciones e2-n16 y e2b-dapo-filter habían terminado todos sus pasos y se estaban apagando en ese momento. El resumen los marca como parciales.
 
-## The heat guard
+## El guard de calor
 
-The GB10 runs hot under sustained load, so a script pauses the Miles container when the GPU reaches 84 C. It resumes the container when the GPU is at 74 C or below after at least 45 seconds, or after 120 seconds at most. On its first day the limits were 80 C and 68 C, and they changed to 84 C and 74 C that morning. When the guard stops, it resumes a paused container first, so no run stays paused.
+El GB10 se calienta bajo carga sostenida, así que un script pausa el contenedor de Miles cuando la GPU llega a 84 C. Reanuda el contenedor cuando la GPU está en 74 C o menos tras al menos 45 segundos, o tras 120 segundos como máximo. En su primer día los límites fueron 80 C y 68 C, y cambiaron a 84 C y 74 C esa mañana. Cuando el guard se detiene, reanuda primero un contenedor pausado, así ninguna ejecución queda pausado.
 
-The pause log holds 1,005 pauses, each with its resume, up to 2026-10-22.
+El log de pausas guarda 1,005 pausas, cada una con su reanudación, hasta 2026-10-22.
 
 ## La regla de tiempo
 
-Una pausa agrega wall-clock time a la fase en la que cae. Así que todo tiempo de este manual viene de pasos que ninguna pausa tocó, con una excepción. El run del filtro DAPO de la sección 3.2 no tuvo ningún paso limpio, así que sus tiempos de rollout le restan el tiempo de pausa a cada paso en su lugar:
+Una pausa agrega wall-clock time a la fase en la que cae. Así que todo tiempo de este manual viene de pasos que ninguna pausa tocó, con una excepción. La ejecución del filtro DAPO de la sección 3.2 no tuvo ningún paso limpio. Así que sus tiempos de rollout le restan el tiempo de pausa a cada paso en su lugar:
 
 - **Tiempos de rollout:** la ventana de rollout termina en el timestamp de la línea de métricas de rollout y dura `perf/rollout_time`. Un paso cuenta cuando esa ventana no se solapa con ninguna pausa.
 - **Tiempos de paso completo:** la ventana termina en el timestamp de la línea de métricas del entrenador y dura `perf/step_time`. Un paso cuenta cuando esa ventana no se solapa con ninguna pausa.
@@ -67,15 +67,15 @@ El archivo de resumen guarda ambas medianas, todos los pasos y pasos limpios, co
 
 ## Comprueba las salidas guardadas
 
-El kit de captura comprueba las salidas guardadas sin una GPU. Reproduce la regla del watchdog sobre los tiempos de error guardados del run de 16 respuestas. También marca las pausas de nuevo desde el log de pausas, y recalcula cada mediana desde los pasos guardados. Los logs crudos de los runs se quedan en el GB10. Con esos logs, el kit también puede reconstruir el resumen y compararlo con el guardado.
+El kit de captura comprueba las salidas guardadas sin una GPU. Reproduce la regla del watchdog sobre los tiempos de error guardados de la ejecución de 16 respuestas. También marca las pausas de nuevo desde el log de pausas, y recalcula cada mediana desde los pasos guardados. Los logs crudos de las ejecuciones se quedan en el GB10. Con esos logs, el kit también puede reconstruir el resumen y compararlo con el guardado.
 
 ## Compara los mismos pasos
 
 Una mediana sobre pasos limpios aún puede engañar. La configuración por defecto dio un rollout de 47.5 s en `plain-48` y 59.1 s en los 6 pasos limpios de `e6a-base`. Sobre los mismos 6 números de paso, `plain-48` tomó 60.9 s. El tiempo de rollout sigue la longitud de respuesta, así que compara tiempos sobre los mismos números de paso.
 
-## Resultados de un run {#s-ref-lab-notes-results-from-one-run}
+## Resultados de una ejecución {#s-ref-lab-notes-results-from-one-run}
 
-Estos números se apoyan en un run, y cada página que los usa lo dice:
+Estos números se apoyan en una ejecución, y cada página que los usa lo dice:
 
 - El tiempo de rollout con el motor mantenido cargado, en la sección 2.2. Un par del mismo día dio 1 a 3 por ciento en una semilla.
 - El costo de la inferencia determinista, en la sección 4.5.
@@ -85,8 +85,8 @@ Estos números se apoyan en un run, y cada página que los usa lo dice:
 
 ## Por qué no se sostiene el primer par de offload
 
-Nuestro primer par comparó `e6a-base` con `e3c`. Mostró una mediana de rollout limpia de 59.1 s para el por defecto y 52.0 s con el motor mantenido cargado, una ganancia de 12 por ciento. Los dos runs también usaron fracciones de memoria del motor distintas, 0.4 y 0.25, y sus pasos limpios fueron pasos distintos.
+Nuestro primer par comparó `e6a-base` con `e3c`. Mostró una mediana de rollout limpia de 59.1 s para el por defecto y 52.0 s con el motor mantenido cargado. Eso es una ganancia de 12 por ciento. Las dos ejecuciones también usaron fracciones de memoria del motor distintas, 0.4 y 0.25, y sus pasos limpios fueron pasos distintos.
 
-El paso 10 fue limpio en ambos runs. El motor mantenido cargado tomó 46.7 s con respuestas de 599 tokens. El por defecto tomó 56.3 s con respuestas de 695 tokens. El tiempo de rollout sigue la longitud de respuesta, así que las respuestas más cortas explican la mayor parte de esa brecha. El par del mismo día `e3e` y `e3f` cambió entonces solo la configuración de offload, y dio 1 a 3 por ciento.
+El paso 10 fue limpio en ambas ejecuciones. El motor mantenido cargado tomó 46.7 s con respuestas de 599 tokens. El por defecto tomó 56.3 s con respuestas de 695 tokens. El tiempo de rollout sigue la longitud de respuesta, así que las respuestas más cortas explican la mayor parte de esa brecha. El par del mismo día `e3e` y `e3f` cambió entonces solo la configuración de offload, y dio 1 a 3 por ciento.
 
 Sources: capture/gpu/heat-guard.sh; capture/run.py; capture/gpu/watchdog_replay.py; capture/gpu/out-gb10/image-identity.txt; capture/gpu/miles_grpo.py; capture/gpu/summarize_miles.py; capture/gpu/summary/miles-gb10-lab.json; capture/gpu/out-gb10/thermostat.log; capture/gpu/out-gb10/unpaused-timing.txt; capture/gpu/out-gb10/ray-oom-4b.log.

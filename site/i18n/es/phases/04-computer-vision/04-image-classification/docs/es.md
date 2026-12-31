@@ -2,10 +2,10 @@
 
 > Un clasificador es una función que va de los píxeles a una distribución de probabilidad sobre las clases. Todo lo demás es fontanería.
 
-**Type:** Build
-**Languages:** Python
-**Prerequisites:** Fase 2 Lección 09 (Evaluación de modelos), Fase 3 Lección 10 (Mini Framework), Fase 4 Lección 03 (CNNs)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 2 Lección 09 (Evaluación de modelos), Fase 3 Lección 10 (Mini Framework), Fase 4 Lección 03 (CNNs)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,16 +28,16 @@ Esta lección cablea el pipeline completo a mano para que cada parte sea inspecc
 
 ```mermaid
 flowchart LR
-    A["Dataset<br/>(images + labels)"] --> B["Augment<br/>(random transforms)"]
-    B --> C["Normalise<br/>(mean/std)"]
-    C --> D["DataLoader<br/>(batch + shuffle)"]
-    D --> E["Model<br/>(CNN)"]
+    A["Conjunto de datos<br/>(imágenes + etiquetas)"] --> B["Aumento<br/>(transformaciones aleatorias)"]
+    B --> C["Normalizar<br/>(media/std)"]
+    C --> D["DataLoader<br/>(lote + shuffle)"]
+    D --> E["Modelo<br/>(CNN)"]
     E --> F["Logits<br/>(N, C)"]
-    F --> G["Cross-entropy loss"]
-    F --> H["Argmax<br/>at eval"]
-    G --> I["Backward"]
-    I --> J["Optimizer step"]
-    J --> K["Scheduler step"]
+    F --> G["Pérdida de entropía cruzada"]
+    F --> H["Argmax<br/>en evaluación"]
+    G --> I["Retropropagación"]
+    I --> J["Paso del optimizador"]
+    J --> K["Paso del scheduler"]
     K --> E
 
     style A fill:#dbeafe,stroke:#2563eb
@@ -72,11 +72,11 @@ La forma de la derecha es la numéricamente estable (log-sum-exp). `nn.CrossEntr
 Una CNN tiene sesgo inductivo frente a la traslación (por la compartición de pesos), pero ninguna invariancia incorporada a recortes, volteos, jitter de color u oclusión. La única forma de enseñarle esas invariancias es mostrarle píxeles que las ejerciten. Cada transformación aleatoria durante el entrenamiento es una forma de decir: "estas dos imágenes tienen la misma etiqueta; aprende las características que ignoran la diferencia."
 
 ```
-Original crop:  "dog facing left"
-Flip:           "dog facing right"       <- same label, different pixels
-Rotate(+15):    "dog, slight tilt"
-Colour jitter:  "dog in warmer light"
-RandomErasing:  "dog with patch missing"
+Recorte original:  "perro mirando a la izquierda"
+Volteo:            "perro mirando a la derecha"   <- misma etiqueta, píxeles distintos
+Rotación(+15):     "perro, ligera inclinación"
+Jitter de color:   "perro en luz más cálida"
+RandomErasing:     "perro con un parche faltante"
 ```
 
 La regla: el aumento debe preservar la etiqueta. Cutout y la rotación aplicadas a un dígito pueden convertir un "6" en un "9"; para ese dataset se usan rangos de rotación más pequeños y se eligen aumentos que respeten las invariancias específicas de los dígitos.
@@ -92,8 +92,8 @@ Mixup:
   y = lambda * y_i + (1 - lambda) * y_j
 
 Cutmix:
-  paste a random rectangle of x_j into x_i
-  y = area-weighted mix of y_i and y_j
+  pegar un rectángulo aleatorio de x_j en x_i
+  y = mezcla ponderada por área de y_i e y_j
 ```
 
 Por qué ayuda: el modelo deja de memorizar objetivos one-hot abruptos y aprende a interpolar entre clases. La pérdida de entrenamiento sube, la exactitud de test sube. Es la mejora de robustez más barata que existe para cualquier clasificador.
@@ -263,7 +263,7 @@ def train_one_epoch(model, loader, optimizer, device, num_classes, use_mixup=Tru
         total += x.size(0)
         # Training accuracy vs the un-mixed labels `y` is only an approximation
         # when mixup is on (the model saw soft targets, not y). Treat it as a
-        # rough progress signal; rely on val accuracy for real performance.
+        # indica el avance aproximado; evalúa el rendimiento real con la exactitud de validación.
         with torch.no_grad():
             pred = logits.argmax(dim=-1)
             correct += (pred == y).sum().item()
@@ -306,9 +306,9 @@ from main import synthetic_cifar, ArrayDataset
 from main import standardize, random_hflip, random_crop, compose
 from main import mixup_batch, soft_cross_entropy
 from main import train_one_epoch, evaluate
-# TinyResNet comes from the previous lesson (03-cnns-lenet-to-resnet).
-# Adjust the import path to wherever you stored the previous lesson's code.
-from cnns_lenet_to_resnet import TinyResNet  # example placeholder
+# TinyResNet procede de la lección anterior (03-cnns-lenet-to-resnet).
+# Ajusta la ruta de importación según dónde hayas guardado el código de la lección anterior.
+from cnns_lenet_to_resnet import TinyResNet  # marcador de ejemplo
 
 X, Y = synthetic_cifar(num_per_class=500)
 split = int(0.9 * len(X))

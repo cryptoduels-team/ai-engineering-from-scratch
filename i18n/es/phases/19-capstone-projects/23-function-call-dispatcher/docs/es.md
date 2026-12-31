@@ -24,18 +24,18 @@ Entre el bucle del harness (lección veinte) y el registry de herramientas (lecc
 
 ```mermaid
 flowchart TD
-    loop[harness loop]
-    disp[dispatcher]
-    reg[tool registry]
-    handler[handler]
+    loop[Bucle del entorno de ejecución]
+    disp[despachador]
+    reg[registro de herramientas]
+    handler[manejador]
     loop --> disp
-    disp -->|get name| reg
-    disp -->|validate args| reg
-    disp -->|asyncio.wait_for handler args timeout| handler
+    disp -->|obtener nombre| reg
+    disp -->|validar args| reg
+    disp -->|asyncio.wait_for manejador args timeout| handler
     handler -->|success| disp
-    handler -->|TimeoutError -> retry or fail| disp
-    handler -->|Exception -> map to error code| disp
-    disp -->|Ok result or DispatchError| loop
+    handler -->|TimeoutError -> reintentar o fallar| disp
+    handler -->|Excepción: asignar un código de error| disp
+    disp -->|Resultado ok o <br/>DispatchError| loop
 ```
 
 El dispatcher es la única capa que sabe de temporizadores, reintentos e idempotencia. El bucle no. El registry no. El handler no. Ese aislamiento es el objetivo.
@@ -92,34 +92,34 @@ El dispatcher envuelve `gather` en un semáforo. El límite de concurrencia por 
 
 ```mermaid
 flowchart TD
-    start([caller: dispatch name, args, opts])
+    start([llamador: dispatch name, args, opts])
     validate[registry.validate name, args]
     schema_err[DispatchError kind=schema]
-    idem_check{idempotency cache?}
-    in_flight[await existing future]
-    cached[return cached result]
+    idem_check{¿caché de idempotencia?}
+    in_flight[esperar future existente]
+    cached[devolver resultado en caché]
     attempt[asyncio.wait_for handler args, timeout]
-    success[cache + return result]
-    timeout_branch{TimeoutError + idempotent?}
-    retry[retry with backoff]
+    success[caché + devolver resultado]
+    timeout_branch{¿TimeoutError + idempotente?}
+    retry[reintentar con backoff]
     fail[DispatchError]
-    transient_branch{TransientError?}
-    other[map Exception to kind, no retry]
+    transient_branch{¿TransientError?}
+    other[mapear Exception a kind, sin reintento]
     exhausted[DispatchError]
 
     start --> validate
-    validate -->|errors| schema_err
+    validate -->|errores| schema_err
     validate -->|ok| idem_check
-    idem_check -->|hit in flight| in_flight
-    idem_check -->|hit recent| cached
-    idem_check -->|miss| attempt
+    idem_check -->|acierto en vuelo| in_flight
+    idem_check -->|acierto reciente| cached
+    idem_check -->|fallo de caché| attempt
     attempt --> success
     attempt --> timeout_branch
-    timeout_branch -->|yes| retry
+    timeout_branch -->|sí| retry
     timeout_branch -->|no| fail
     attempt --> transient_branch
-    transient_branch -->|yes, attempts left| retry
-    transient_branch -->|exhausted| exhausted
+    transient_branch -->|sí, intentos restantes| retry
+    transient_branch -->|agotado| exhausted
     attempt --> other
     retry --> attempt
 ```

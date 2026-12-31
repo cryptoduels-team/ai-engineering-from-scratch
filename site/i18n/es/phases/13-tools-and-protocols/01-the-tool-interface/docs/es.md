@@ -2,10 +2,10 @@
 
 > Un modelo de lenguaje produce tokens. Un programa toma acciones. La brecha entre ambos es la interfaz de herramientas: un contrato que permite al modelo solicitar una acción y al anfitrión ejecutarla. Todos los stacks de 2026 — function calling en OpenAI, Anthropic y Gemini; el `tools/call` de MCP; las task parts de A2A — son codificaciones distintas del mismo bucle de cuatro pasos. Esta lección nombra el bucle y muestra la maquinaria mínima para ejecutarlo.
 
-**Type:** Learn
-**Languages:** Python (stdlib, sin LLM)
-**Prerequisites:** Fase 11 (APIs de completion de LLM)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, sin LLM)
+**Prerrequisitos:** Fase 11 (APIs de completion de LLM)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 

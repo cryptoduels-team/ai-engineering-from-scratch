@@ -2,10 +2,10 @@
 
 > El RAG de documentos vision-nativo es solo una parte. El RAG multimodal en producción va más allá — recuperar a través de texto, imágenes, audio y video para flujos de trabajo como planificación de viajes ("encuéntrame un brunch vegano tranquilo con luz natural"), triaje médico ("qué lesión coincide con esta foto + estas notas"), e-commerce ("conjuntos parecidos a esta selfie, en mi talla") y servicio de campo ("diagnostica este sonido de motor más la foto de la pieza"). Tres surveys de 2025 — Abootorabi et al., Mei et al., Zhao et al. — codificaron los subproblemas: recuperación entre modalidades, fusión de la recuperación, fundamentación de la generación, evaluación multimodal. Esta lección analiza los surveys y diseña un pipeline de producción.
 
-**Type:** Build
-**Languages:** Python (stdlib, recuperador entre modalidades con fusión + generador fundamentado), TypeScript
-**Prerequisites:** Fase 12 · 23 (ColPali), Fase 11 (fundamentos de RAG)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib, recuperador entre modalidades con fusión + generador fundamentado), TypeScript
+**Prerrequisitos:** Fase 12 · 23 (ColPali), Fase 11 (fundamentos de RAG)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 

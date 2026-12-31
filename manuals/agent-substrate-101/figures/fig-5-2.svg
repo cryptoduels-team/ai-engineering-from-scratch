@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-labelledby="fig-5-2-title fig-5-2-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-5-2-title">Dos scopes de access policy, y los roles de cada uno</title>
-  <desc id="fig-5-2-desc">Un árbol. Arriba, los bootstrap owners del flag --authz-bootstrap-owners siempre tienen owner en el scope global. Abajo, la access policy global llamada default otorga owner y viewer. Debajo de ella, dos atespaces llamados team-a y team-b tienen cada uno una access policy llamada default que otorga owner, editor y viewer. Los workers pertenecen al scope global. Los roles de sistema para atenet-router, atenet-egress, atelet, ate-controller y el pod ate-api-server vienen de certificados de pod y ninguna policy puede otorgarlos.</desc>
+  <title id="fig-5-2-title">Dos ámbitos de access policy, y los roles de cada uno</title>
+  <desc id="fig-5-2-desc">Un árbol. Arriba, los bootstrap owners del flag --authz-bootstrap-owners siempre tienen owner en el ámbito global. Abajo, la access policy global llamada default otorga owner y viewer. Debajo de ella, dos atespaces llamados team-a y team-b tienen cada uno una access policy llamada default que otorga owner, editor y viewer. Los workers pertenecen al ámbito global. Los roles de sistema para atenet-router, atenet-egress, atelet, ate-controller y el pod ate-api-server vienen de certificados de pod y ninguna policy puede otorgarlos.</desc>
   <defs><marker id="fig-5-2-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
   <rect x="20" y="24" width="250" height="56" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="145" y="47.25" font-size="12.5" text-anchor="middle" font-weight="700">--authz-bootstrap-owners</text>
@@ -26,7 +26,7 @@
   <text x="322" y="222" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en cada atespace</text>
   <rect x="310" y="122" width="130" height="62" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="375" y="148.25" font-size="12.5" text-anchor="middle" font-weight="700">workers</text>
-  <text x="375" y="165.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">solo scope global</text>
+  <text x="375" y="165.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">solo ámbito</text>
   <line x1="270" y1="153" x2="309" y2="153" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-5-2-head-ink)"/>
   <text x="470" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">ROLES DE SISTEMA</text>
   <rect x="460" y="28" width="160" height="284" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)" stroke-dasharray="5 4"/>

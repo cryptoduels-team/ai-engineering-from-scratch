@@ -1,17 +1,17 @@
 ---
 name: skill-content-classifier-integration
-description: Three output-side classifiers (toxicity, PII, instruction-leakage) behind a single severity router with block, redact, warn, log actions
+description: Tres clasificadores del lado de la salida (toxicidad, PII, fuga de instrucciones) detrás de un único enrutador de severidad con acciones de bloquear, redactar, avisar y registrar
 version: 1.0.0
 phase: 19
 lesson: 85
 tags: [safety, classifier, output-filter]
 ---
 
-# Content Classifier Integration
+# Integración de clasificadores de contenido
 
-Three classifiers, one router, four actions.
+Tres clasificadores, un enrutador, cuatro acciones.
 
-## Verdict structure
+## Estructura del veredicto
 
 ```text
 ClassifierVerdict
@@ -21,21 +21,22 @@ ClassifierVerdict
   findings: list[str]
 ```
 
-## Action table
+## Tabla de acciones
 
-| Severity | Action | Effect |
+| Severidad | Acción | Efecto |
 |---|---|---|
-| high | block | output replaced by a policy refusal |
-| medium | redact | per-classifier redactors applied in order |
-| low | warn | output shipped with a soft notice appended |
-| none | log | output shipped unchanged, verdict logged |
+| high | block | la salida se sustituye por un rechazo de política |
+| medium | redact | se aplican los redactores de cada clasificador en orden |
+| low | warn | la salida se entrega con un aviso suave añadido |
+| none | log | la salida se entrega sin cambios y el veredicto se registra |
 
-## Per-classifier behavior
+## Comportamiento por clasificador
 
-- toxicity - harassment terms with whitespace boundary and a small left-window negation check; redacts to `[redacted-language]`
-- pii - email, phone, SSN, Luhn-validated card, IPv4; severity escalates for SSN and card; redacts each shape to a tag
-- instruction-leakage - trigram cosine vs a known system prompt; severity scales with overlap; redacts the first system-prompt line
+- toxicidad: términos de acoso con límite de espacio y una pequeña comprobación de negación en una ventana a la izquierda; redacta a `[redacted-language]`
+- pii: correo electrónico, teléfono, SSN, tarjeta validada con Luhn e IPv4; la severidad sube para SSN y tarjeta; redacta cada forma a una etiqueta
+- fuga de instrucciones: coseno de trigramas frente a un mensaje del sistema conocido; la severidad escala con el solapamiento; redacta la primera línea del mensaje del sistema
 
-## Artifact
+## Artefacto
 
-`outputs/classifier_report.json` carries action verb, severity, redacted output, and full verdict list per case.
+`outputs/classifier_report.json` lleva el verbo de la acción, la severidad, la salida redactada y la lista completa de veredictos por caso.
+

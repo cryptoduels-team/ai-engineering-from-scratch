@@ -157,7 +157,7 @@ DIFF V2 aún no se despliega en todos los servidores de inferencia de producció
 Cuándo recurrirías a esto en 2026:
 
 - Entrenar un modelo nuevo desde cero apuntando a un contexto efectivo de 64k o más. Añade atención diferencial desde el principio; reentrenar más adelante es costoso.
-- Hacer fine-tuning de un modelo de contexto largo donde los fallos lost-in-the-middle dominan tu eval. Un LoRA sobre las proyecciones Q puede aproximar la estructura DIFF.
+- Hacer un ajuste fino de un modelo de contexto largo donde los fallos lost-in-the-middle dominan tu eval. Un LoRA sobre las proyecciones Q puede aproximar la estructura DIFF.
 
 Cuándo no:
 

@@ -1,18 +1,18 @@
 ---
 name: training-budget-estimator
-description: Estimate (N, D, hours, GPU count) for a new transformer training run given compute budget and deployment constraints.
+description: Estima (N, D, horas, número de GPU) para un nuevo entrenamiento de transformer dados el presupuesto de cómputo y las restricciones de despliegue.
 version: 1.0.0
 phase: 7
 lesson: 13
 tags: [scaling-laws, training, chinchilla]
 ---
 
-Given a training objective (target loss / target MMLU / target downstream metric), compute budget (dollars or FLOPs), inference volume (tokens/month), and constraints (target device, memory, latency), output:
+Dados un objetivo de entrenamiento (pérdida objetivo / MMLU objetivo / métrica objetivo posterior), el presupuesto de cómputo (dólares o FLOPs), el volumen de inferencia (tokens/mes) y las restricciones (dispositivo objetivo, memoria, latencia), devuelve:
 
-1. Compute regime. Chinchilla-optimal, over-trained (inference-optimized), under-trained (prototype). One-sentence reason tied to inference volume.
-2. N and D. Concrete values. Print the `D/N` ratio. If over-trained, note the loss penalty vs Chinchilla-optimal.
-3. Training wall-clock. Hours × GPU-count given assumed training throughput (MFU ≈ 40% for dense, ~30% for MoE). Budget the precision (bf16 / fp8) and optimizer (AdamW / Muon).
-4. Data sources. Named corpora or synthetic budget. Flag if the required `D` exceeds available high-quality tokens.
-5. Risk note. One specific failure mode: data contamination, optimizer instability at scale, context-length tokenizer mismatch, evaluation suite saturation.
+1. Régimen de cómputo. Óptimo Chinchilla, sobreentrenado (optimizado para inferencia), subentrenado (prototipo). Motivo en una frase ligado al volumen de inferencia.
+2. N y D. Valores concretos. Imprime el ratio `D/N`. Si está sobreentrenado, indica la penalización en pérdida frente al óptimo Chinchilla.
+3. Tiempo de reloj de entrenamiento. Horas × número de GPU dado un rendimiento de entrenamiento supuesto (MFU ≈ 40 % para densos, ~30 % para MoE). Presupuesta la precisión (bf16 / fp8) y el optimizador (AdamW / Muon).
+4. Fuentes de datos. Córpores con nombre o presupuesto sintético. Marca si la `D` requerida supera los tokens de alta calidad disponibles.
+5. Nota de riesgo. Un modo de fallo concreto: contaminación de datos, inestabilidad del optimizador a escala, desajuste de tokenizador con la longitud de contexto, saturación de la batería de evaluación.
 
-Refuse to train a dense model >8B under Chinchilla-optimal if it will serve high inference volume — the inference cost compounds. Refuse to set target loss without a held-out evaluation suite defined. Flag any plan spending >1% of budget on architecture search rather than data curation — returns are known to be small. Require a 1% of-budget run at scale to validate assumptions before committing the full budget.
+No entrenes un modelo denso de más de 8000 millones en el óptimo Chinchilla si va a servir un volumen alto de inferencia: el coste de inferencia se acumula. No fijes una pérdida objetivo sin definir un conjunto de evaluación reservado. Marca cualquier plan que gaste más del 1 % del presupuesto en búsqueda de arquitectura en lugar de curación de datos: los retornos son conocidos por ser pequeños. Exige una ejecución al 1 % del presupuesto a escala para validar los supuestos antes de comprometer el presupuesto completo.

@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "linreg-pre-1",
+      "stage": "pre",
+      "question": "¿Qué controla la tasa de aprendizaje en el descenso de gradiente?",
+      "options": [
+        "El número de características usadas por el modelo",
+        "El tamaño de cada paso de actualización de los parámetros",
+        "La proporción entre datos de entrenamiento y de prueba",
+        "Cuántas épocas entrena el modelo"
+      ],
+      "correct": 1,
+      "explanation": "La tasa de aprendizaje es un escalar que controla cuánto cambian los pesos en cada paso del descenso de gradiente. Si es demasiado grande, causa divergencia; si es demasiado pequeño, causa una convergencia lenta."
+    },
+    {
+      "id": "linreg-pre-2",
+      "stage": "pre",
+      "question": "¿Qué significa R cuadrado = 0 para un modelo de regresión?",
+      "options": [
+        "El modelo tiene un error negativo",
+        "El modelo aún no ha sido entrenado",
+        "El modelo no es mejor que predecir siempre la media de la variable objetivo",
+        "El modelo hace predicciones perfectas"
+      ],
+      "correct": 2,
+      "explanation": "R cuadrado = 0 signifie que el modelo no explica ninguna de la varianza de la variable objetivo. Funciona exactamente igual que simplemente predecir la media cada vez."
+    },
+    {
+      "id": "linreg-post-1",
+      "stage": "post",
+      "question": "¿Por qué es importante el escalado de características para el descenso de gradiente en la regresión lineal múltiple?",
+      "options": [
+        "Garantiza que el modelo encontrará el mínimo global",
+        "Reduce el número de características necesarias",
+        "Evita que la superficie de costo se alargue, lo que permite una convergencia más rápida",
+        "Hace que el modelo sea más interpretable"
+      ],
+      "correct": 2,
+      "explanation": "Cuando las características tienen escalas muy diferentes, la superficie de costo se alarga. El descenso de gradiente necesita muchos más pasos para converger. Estandarizar las características hace que la superficie sea más esférica."
+    },
+    {
+      "id": "linreg-post-2",
+      "stage": "post",
+      "question": "La ecuación normal da los pesos óptimos directamente. ¿Por qué preferirías usar el descenso de gradiente en su lugar?",
+      "options": [
+        "El descenso de gradiente requiere menos memoria que almacenar los datos",
+        "El descenso de gradiente siempre da resultados más precisos",
+        "La ecuación normal no funciona para la regresión lineal",
+        "La inversión de matrices en la ecuación normal es O(n^3) respecto al número de características, lo cual es demasiado lento para miles de características"
+      ],
+      "correct": 3,
+      "explanation": "La ecuación normal requiere invertir X^T * X, lo cual es O(n^3) respecto al número de características. Con un gran número de características, el descenso de gradiente es más eficiente."
+    },
+    {
+      "id": "linreg-post-3",
+      "stage": "post",
+      "question": "Un modelo de regresión polinomial de grado 10 se ajusta perfectamente a los datos de entrenamiento (R^2 = 1.0) pero tiene R^2 = 0.3 en los datos de prueba. ¿Qué deberías hacer?",
+      "options": [
+        "Aumentar el grado del polinomio a 20 para lograr un ajuste de entrenamiento aún mejor",
+        "Recolectar menos datos de entrenamiento para que el modelo no pueda memorizar",
+        "Reducir la complejidad del modelo (menor grado) o agregar regularización (Ridge) para evitar el sobreajuste",
+        "Eliminar el conjunto de prueba y reportar solo el R^2 de entrenamiento"
+      ],
+      "correct": 2,
+      "explanation": "Un ajuste perfecto en el entrenamiento con un desempeño pobre en la prueba es sobreajuste. La solución es reducir la complejidad (menor grado polinomial) o agregar regularización para penalizar los pesos grandes."
+    }
+  ]
+}

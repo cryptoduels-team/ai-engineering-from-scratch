@@ -1,26 +1,26 @@
-# Validate names and descriptions
+# Valida nombres y descripciones
 
-**Stage 2 of 4.** Rust. Plan about 2 hours.
+**Etapa 2 de 4.** Rust. Planifica unas 2 horas.
 
-The loader accepts only lowercase names of 1 to 64 bytes with single interior hyphens, no leading digit restriction, and a nonblank description up to 1024 characters. Validate the skill directory name against metadata so discovery cannot silently rename a package.
+El cargador acepta solo nombres en minúsculas de 1 a 64 bytes con guiones interiores simples, sin restricción de dígito inicial, y una descripción no vacía de hasta 1024 caracteres. Valida el nombre del directorio de la skill contra los metadatos para que el descubrimiento no pueda renombrar un paquete en silencio.
 
 ```figure
 pj-skill-validator-2
 ```
 
-## Implementation boundary
+## Límite de implementación
 
 ```rust
 pub fn validate(fields: &std::collections::BTreeMap<String,String>, directory: &str) -> Result<Skill, Error>
 ```
 
-Primary reference: [Official reference](https://agentskills.io/specification).
+Referencia principal: [Referencia oficial](https://agentskills.io/specification).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Complete [stage 1](../../01-parse-an-explicit-frontmatter-subset/docs/en.md) first.
+Antes de programar, repasa [Propiedad y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Completa primero la [etapa 1](../../01-parse-an-explicit-frontmatter-subset/docs/en.md).
 
-Metadata identifies a package. Orchard-release with an uppercase letter fails the portable lowercase grammar; orchard-release in a differently named directory fails identity validation.
+Los metadatos identifican un paquete. `Orchard-release` con una letra mayúscula falla la gramática portátil de minúsculas; `orchard-release` en un directorio con otro nombre falla la validación de identidad.
 
 ```text
 directory=orchard-release
@@ -28,18 +28,18 @@ name=orchard-release -> valid
 name=orchard--release -> invalid name
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Count name bytes and description Unicode scalar values according to the contract. Preserve the human description after parsing.
+Cuenta los bytes del nombre y los valores escalares Unicode de la descripción según el contrato. Conserva la descripción legible después de analizarla.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-validator --stage 2 --path learning-artifacts/skill-validator
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Why should changing a directory name require changing metadata too?
+¿Por qué cambiar el nombre de un directorio debe exigir cambiar también los metadatos?

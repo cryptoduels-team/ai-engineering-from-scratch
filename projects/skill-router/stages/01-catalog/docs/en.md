@@ -1,39 +1,39 @@
-# Parse a typed skill catalog
+# Analiza un catálogo de habilidades tipado
 
-**Stage 1 of 4.** Typescript. Plan about 2 hours.
+**Etapa 1 de 4.** Typescript. Calcula unas 2 horas.
 
-A skill manifest declares an id, description, keywords, path patterns, priority, dependencies and permissions. Validate arrays and numbers at runtime rather than trusting a JSON cast. Tokenization normalizes punctuation and case and removes repeated words, so repeating a prompt cannot inflate its score.
+Un manifiesto de habilidad declara un id, una descripción, palabras clave, patrones de ruta, prioridad, dependencias y permisos. Valida los arreglos y los números en tiempo de ejecución en lugar de confiar en un cast de JSON. La tokenización normaliza la puntuación y las mayúsculas y elimina las palabras repetidas, de modo que repetir un prompt no puede inflar su puntuación.
 
-The boundary for this stage is `parseSkill, tokens`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `parseSkill, tokens`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta cada etapa contra el mismo espacio de trabajo.
 
 ```figure
 pj-skill-router-1
 ```
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Tool schema design](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md).
+Antes de programar, revisa [Objetos y tipos en TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Diseño de esquemas de herramientas](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md).
 
-Discover a skill from its SKILL.md name and description, then read routing.json as a local routing extension. The directory name must match the skill name. Routing metadata is not part of the portable skill format.
+Descubre una habilidad a partir del name y la description de su SKILL.md y luego lee routing.json como extensión local de enrutamiento. El nombre del directorio debe coincidir con el nombre de la habilidad. Los metadatos de enrutamiento no forman parte del formato portable de habilidades.
 
 ```text
 skills/release-review/SKILL.md -> name release-review
 routing.json -> keywords,paths,priority,requires,permissions
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Validate the merged record with parseSkill. Refuse symlinked or oversized discovery files before parsing them.
+Valida el registro fusionado con parseSkill. Rechaza los archivos de descubrimiento enlazados simbólicamente o demasiado grandes antes de analizarlos.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-router --init learning-artifacts/skill-router
 python3 scripts/project_test.py skill-router --stage 1 --path learning-artifacts/skill-router
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-What should happen when directory release-review declares name publish?
+¿Qué debería ocurrir cuando el directorio release-review declara el name publish?

@@ -94,7 +94,7 @@ test('a python block gets Shiki token classes', t => {
 
 test('a console block is a terminal block whose Copy copies only the commands', () => {
   const html = blockFor(lessonBlocks(MD), SESSION, 'console');
-  assert.match(html, /^<div class="cb" data-kind="terminal" data-lang="console"><div class="cb-head"><span class="cb-label">terminal<\/span><button type="button" class="cb-copy">Copy<\/button><\/div>/);
+  assert.match(html, /^<div class="cb" data-kind="terminal" data-lang="console"><div class="cb-head"><span class="cb-label">terminal<\/span><button type="button" class="cb-copy">Copiar<\/button><\/div>/);
   const commands = [...html.matchAll(/<span class="cb-ln">((?:(?!<span class="cb-ln">)[\s\S])*?)<\/span>(?=\n|<\/code>)/g)].map(match => pageText(match[1]));
   assert.deepEqual(commands, ['pip install numpy \\', '    --quiet', 'python3 main.py --steps 3']);
   const output = [...html.matchAll(/<span class="cb-o">([^<]*)<\/span>/g)].map(match => match[1]);
@@ -196,7 +196,7 @@ test('the browser falls back when the fragment request outlasts its timeout', as
 test('the lesson template fetches fragments and keeps the browser fallback', () => {
   const template = fs.readFileSync(path.join(__dirname, 'lesson.html'), 'utf8');
   assert.match(template, /fetch\('lesson-code\/' \+ path \+ '\.json'\)/);
-  assert.match(template, /parseMd\(md, \{ renderCode: window\.AIFSLessonMarkdown\.prerenderedCode\(codeBlocks\) \}\)/);
+  assert.match(template, /parseMd\(md, \{\s*renderCode: window\.AIFSLessonMarkdown\.prerenderedCode\(codeBlocks\),\s*spanishLessonPath: document\.documentElement\.lang === 'es' \? lessonPath : null\s*\}\)/);
   const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
   assert.match(config.functions['api/lesson.js'].includeFiles, /site\/lesson\{[^{}]*,-code\/\*\*\}/);
   for (const [name, settings] of Object.entries(config.functions)) assert.ok(String(settings.includeFiles || '').length <= 256, name);

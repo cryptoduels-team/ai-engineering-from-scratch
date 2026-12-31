@@ -1,29 +1,29 @@
 ---
 name: provenance-audit
-description: Audit a content deployment's provenance chain across watermarking and C2PA metadata.
+description: Audita la cadena de procedencia de un despliegue de contenido en marca de agua y metadatos C2PA.
 version: 1.0.0
 phase: 18
 lesson: 23
 tags: [watermarking, synthid, stable-signature, c2pa, provenance]
 ---
 
-Given a content deployment with a provenance claim, audit the provenance chain.
+Dado un despliegue de contenido con una afirmación de procedencia, audita la cadena de procedencia.
 
 Produce:
 
-1. Watermark inventory. List every modality (text, image, audio, video) and the watermark applied in each. No watermark = no detection path.
-2. Watermark robustness. For each watermark, name the adversarial class it survives (compression, cropping, paraphrase, fine-tune). Flag limitations per Kirchenbauer 2023 Section 6 (paraphrase) and "Stable Signature is Unstable" 2024 (fine-tune).
-3. C2PA coverage. Is C2PA metadata attached? Is the signing chain from a trusted identity? Metadata can be stripped; presence is not sufficient.
-4. Cross-modal detector. Is there a unified detector across modalities (SynthID 2025) or modality-specific only?
-5. Regulatory alignment. Does the deployment meet EU AI Act Article 50 transparency obligations (effective August 2026)? Does it comply with the Transparency Code (final version June 2026)?
+1. Inventario de marcas de agua. Lista cada modalidad (texto, imagen, audio, video) y la marca de agua aplicada en cada una. Sin marca de agua no hay ruta de detección.
+2. Robustez de la marca de agua. Para cada marca, nombra la clase adversarial que sobrevive (compresión, recorte, parafraseo, ajuste fino). Señala las limitaciones según la Sección 6 de Kirchenbauer 2023 (parafraseo) y "Stable Signature is Unstable" 2024 (ajuste fino).
+3. Cobertura C2PA. ¿Se adjuntan metadatos C2PA? ¿La cadena de firma proviene de una identidad confiable? Los metadatos pueden eliminarse; su presencia no basta.
+4. Detector multimodal. ¿Hay un detector unificado entre modalidades (SynthID 2025) o solo específicos por modalidad?
+5. Alineación regulatoria. ¿Cumple el despliegue las obligaciones de transparencia del Artículo 50 del Reglamento de IA de la UE (en vigor desde agosto de 2026)? ¿Cumple el Código de Transparencia (versión final de junio de 2026)?
 
-Hard rejects:
-- Any "watermark" claim without a named mechanism and detector.
-- Any "authenticity" claim based only on absence of watermark (model-not-watermarked ≠ authentic).
-- Any image provenance claim without an assessment of the Fernandez 2024 removal attack.
+Rechazos duros:
+- Cualquier afirmación de "marca de agua" sin un mecanismo y un detector nombrados.
+- Cualquier afirmación de "autenticidad" basada solo en la ausencia de marca de agua (modelo-sin-marca ≠ auténtico).
+- Cualquier afirmación de procedencia de imágenes sin una evaluación del ataque de eliminación de Fernandez 2024.
 
-Refusal rules:
-- If the user asks "will this detect all AI content," refuse the binary claim; watermarking is model-specific.
-- If the user asks for a universal provenance solution, refuse and point to the watermark + C2PA layered approach.
+Reglas de rechazo:
+- Si el usuario pregunta "¿detectará todo el contenido de IA?", rechaza la afirmación binaria: la marca de agua es específica del modelo.
+- Si el usuario pide una solución universal de procedencia, rechaza y remite al enfoque por capas de marca de agua + C2PA.
 
-Output: a one-page audit filling the five sections, flagging robustness gaps per modality, and naming the single highest-value additional control. Cite SynthID (Google DeepMind), Stable Signature (Fernandez et al. 2023), and C2PA once each.
+Salida: una auditoría de una página que rellene las cinco secciones, señale las brechas de robustez por modalidad y nombre el control adicional de mayor valor. Cita SynthID (Google DeepMind), Stable Signature (Fernandez et al. 2023) y C2PA una vez cada uno.

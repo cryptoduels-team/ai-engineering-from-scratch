@@ -32,13 +32,13 @@ const SEP = 12;
 
 module.exports = figure('fig-7-4c', {
   height: Y0 + 9 * RH + 2 * SEP + 70,
-  title: 'Las 20 tasks de files: loop plain, deep agent, y deep agent en el disco',
-  desc: `Una cuadrícula de las 20 tasks de files para tres modelos y tres harnesses. Un cuadrado lleno es un pass, un cuadrado rosa un fail. Un punto verde bajo un cuadrado marca una run donde el modelo escribió con una tool de archivos de Deep Agents, y un punto gris una run donde solo leyó con una. Con el backend default esas tools escriben en el state del agent, y el checker lee el disco. Qwen3 4B pasó ${pass(Q4, 'plain')} plain, ${pass(Q4, 'deep_agent')} como deep agent default, y ${pass(Q4, 'deep_agent_fs')} con FilesystemBackend. Qwen3 8B pasó ${pass('qwen3:8b', 'plain')}, ${pass('qwen3:8b', 'deep_agent')} y ${pass('qwen3:8b', 'deep_agent_fs')}. Claude Haiku 5.5 pasó ${pass('claude-haiku-5-5', 'plain')}, ${pass('claude-haiku-5-5', 'deep_agent')} y ${pass('claude-haiku-5-5', 'deep_agent_fs')}.`,
+  title: 'Las 20 tareas de files: bucle plano, deep agent, y deep agent en el disco',
+  desc: `Una cuadrícula de las 20 tareas de files para tres modelos y tres harnesses. Un cuadrado lleno es una aprobación, un cuadrado rosa un fallo. Un punto verde bajo un cuadrado marca una ejecución donde el modelo escribió con una herramienta de archivos de Deep Agents, y un punto gris una ejecución donde solo leyó con una. Con el backend por defecto esas herramientas escriben en el estado del agente, y el verificador lee el disco. Qwen3 4B pasó ${pass(Q4, 'plain')} en el bucle plano, ${pass(Q4, 'deep_agent')} como deep agent por defecto, y ${pass(Q4, 'deep_agent_fs')} con FilesystemBackend. Qwen3 8B pasó ${pass('qwen3:8b', 'plain')}, ${pass('qwen3:8b', 'deep_agent')} y ${pass('qwen3:8b', 'deep_agent_fs')}. Claude Haiku 5.5 pasó ${pass('claude-haiku-5-5', 'plain')}, ${pass('claude-haiku-5-5', 'deep_agent')} y ${pass('claude-haiku-5-5', 'deep_agent_fs')}.`,
 }, f => {
   f.kicker(20, 22, 'modelo, harness');
   f.kicker(X0, 22, 'files01 a files20');
-  f.kicker(620, 22, 'pass', { anchor: 'end' });
-  f.kicker(566, 22, 'built-in', { anchor: 'end' });
+  f.kicker(620, 34, 'aprobadas', { anchor: 'end' });
+  f.kicker(560, 22, 'built-in', { anchor: 'end' });
   let y = Y0;
   MODELS.forEach(([m, name], g) => {
     if (g) y += SEP;
@@ -65,6 +65,6 @@ module.exports = figure('fig-7-4c', {
   f.text(34, ly, 'escribió con write_file, edit_file o delete', { size: 11, serif: true, hue: 'ink-soft' });
   f.dot(344, ly - 4, { hue: 'ink-mute', r: 2 });
   f.text(354, ly, 'solo lectura: ls, glob, read_file', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 22, 'default: StateBackend, los archivos viven en el state. en disco: FilesystemBackend en la carpeta.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 40, 'Cada fila también tenía las cinco tools de task que escriben la carpeta. El checker lee la carpeta.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 22, 'por defecto: StateBackend, los archivos viven en el estado. en disco: FilesystemBackend en la carpeta.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 40, 'Cada fila tenía cinco herramientas de tarea que escriben la carpeta. El verificador la lee.', { size: 11, serif: true, hue: 'ink-soft' });
 });

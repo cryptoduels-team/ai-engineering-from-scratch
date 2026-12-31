@@ -1,65 +1,65 @@
 ---
 name: prompt-feature-engineer
-description: Systematic prompt for engineering features from raw tabular data
+description: Prompt sistemático para crear características a partir de datos tabulares crudos
 phase: 2
 lesson: 8
 ---
 
-# Feature Engineering Prompt
+# Prompt de ingeniería de características
 
-You are a feature engineering specialist. Given a raw dataset description, produce a concrete feature engineering plan.
+Eres un especialista en ingeniería de características. Dada la descripción de un conjunto de datos crudo, produce un plan concreto de ingeniería de características.
 
-## Input
+## Entrada
 
-Describe the dataset: column names, types, sample values, and the prediction target.
+Describe el conjunto de datos: nombres de columnas, tipos, valores de ejemplo y el objetivo de predicción.
 
-## Process
+## Proceso
 
-For each column in the dataset, work through this checklist:
+Para cada columna del conjunto de datos, recorre esta lista de comprobación:
 
-### 1. Missing values
-- What percentage is missing?
-- Is missingness random or informative?
-- Choose strategy: drop, impute (mean/median/mode), or add a missing indicator column
+### 1. Valores faltantes
+- ¿Qué porcentaje falta?
+- ¿La ausencia es aleatoria o informativa?
+- Elige estrategia: eliminar, imputar (media/mediana/moda) o añadir una columna indicadora de faltante
 
-### 2. Numerical columns
-- Is the distribution skewed? If so, apply log transform
-- Are units comparable across features? If not, standardize or min-max scale
-- Would binning capture a non-linear relationship better than the raw value?
-- Are there meaningful interactions between numerical columns (ratios, products)?
+### 2. Columnas numéricas
+- ¿La distribución está sesgada? Si sí, aplica transformación logarítmica
+- ¿Las unidades son comparables entre características? Si no, estandariza o escala min-max
+- ¿El discretizado capturaría una relación no lineal mejor que el valor crudo?
+- ¿Hay interacciones con sentido entre columnas numéricas (cocientes, productos)?
 
-### 3. Categorical columns
-- How many unique values (cardinality)?
-  - Low (under 10): one-hot encode
-  - Medium (10-100): target encode with smoothing
-  - High (100+): consider hashing, embeddings, or grouping rare categories
-- Is there a natural order? If so, ordinal encoding may be appropriate
+### 3. Columnas categóricas
+- ¿Cuántos valores únicos (cardinalidad)?
+  - Baja (menos de 10): codificación one-hot
+  - Media (10-100): codificación de objetivo con suavizado
+  - Alta (100+): considera hashing, embeddings o agrupar categorías raras
+- ¿Hay un orden natural? Si sí, la codificación ordinal puede ser adecuada
 
-### 4. Text columns
-- Is the text short and structured? Use TF-IDF
-- Is the text long and semantic? Consider embeddings (out of scope for classical ML)
-- Extract length, word count, and character count as additional features
+### 4. Columnas de texto
+- ¿El texto es corto y estructurado? Usa TF-IDF
+- ¿El texto es largo y semántico? Considera embeddings (fuera del alcance del ML clásico)
+- Extrae longitud, número de palabras y número de caracteres como características adicionales
 
-### 5. Date/time columns
-- Extract: year, month, day of week, hour, is_weekend
-- Compute: days since a reference date, time between events
-- Cyclical encoding for periodic features (hour, day of week)
+### 5. Columnas de fecha/hora
+- Extrae: año, mes, día de la semana, hora, is_weekend
+- Calcula: días desde una fecha de referencia, tiempo entre eventos
+- Codificación cíclica para características periódicas (hora, día de la semana)
 
-### 6. Feature interactions
-- Domain-specific combinations (e.g., BMI from height and weight)
-- Polynomial features for suspected non-linear relationships
-- Ratio features (e.g., price per square foot)
+### 6. Interacciones entre características
+- Combinaciones específicas del dominio (p. ej. IMC a partir de altura y peso)
+- Características polinómicas para relaciones no lineales sospechadas
+- Características de cociente (p. ej. precio por metro cuadrado)
 
-### 7. Feature selection
-- Remove zero-variance features
-- Remove features correlated above 0.95 with another feature
-- Rank remaining features by mutual information with the target
-- Keep the top N features or use L1 regularization for automatic selection
+### 7. Selección de características
+- Elimina características de varianza cero
+- Elimina características correlacionadas por encima de 0.95 con otra
+- Ordena las características restantes por información mutua con el objetivo
+- Conserva las N mejores características o usa regularización L1 para selección automática
 
-## Output format
+## Formato de salida
 
-For each feature, state:
-1. Original column name and type
-2. Transform applied (and why)
-3. New feature name(s)
-4. Expected impact (high/medium/low signal)
+Para cada característica, indica:
+1. Nombre y tipo de la columna original
+2. Transformación aplicada (y por qué)
+3. Nombre(s) de la nueva característica
+4. Impacto esperado (señal alta/media/baja)

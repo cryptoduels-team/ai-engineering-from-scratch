@@ -37,11 +37,11 @@ Hay cuatro niveles de control de la salida estructurada, cada uno más fiable qu
 
 ```mermaid
 graph LR
-    subgraph Spectrum["Structured Output Spectrum"]
+    subgraph Spectrum["Espectro de salida estructurada"]
         direction LR
-        A["Prompt-based\n'Return JSON'\n~90% valid"] --> B["JSON Mode\nGuaranteed valid JSON\nNo schema guarantee"]
-        B --> C["Schema Mode\nJSON + matches schema\nGuaranteed compliance"]
-        C --> D["Constrained Decoding\nToken-level enforcement\n100% compliance"]
+        A["Basado en prompt\n'Devuelve JSON'\n~90% válido"] --> B["Modo JSON\nJSON válido garantizado\nSin garantía de esquema"]
+        B --> C["Modo de esquema\nJSON + coincide con el esquema\nCumplimiento garantizado"]
+        C --> D["Decodificación restringida\nRefuerzo a nivel de token\n100% de cumplimiento"]
     end
 
     style A fill:#1a1a2e,stroke:#ff6b6b,color:#fff
@@ -104,11 +104,11 @@ Una interfaz alternativa para el mismo problema. En lugar de pedirle al modelo q
 
 ```mermaid
 graph TD
-    subgraph ToolUse["Tool Use Flow"]
-        U["User: Extract product info\nfrom this review text"] --> M["Model processes input"]
-        M --> TC["Tool Call:\nextract_product(\n  product='Sony WH-1000XM5',\n  price=348.00,\n  in_stock=true\n)"]
-        TC --> V["Validate against\nfunction schema"]
-        V --> R["Structured Result:\n{product, price, in_stock}"]
+    subgraph ToolUse["Flujo de llamadas a herramientas"]
+        U["Usuario: Extrae la información del producto\nde este texto de reseña"] --> M["El modelo procesa la entrada"]
+        M --> TC["Llamada de herramienta:\nextract_product(\n  product='Sony WH-1000XM5',\n  price=348.00,\n  in_stock=true\n)"]
+        TC --> V["Validar contra\nel esquema de la función"]
+        V --> R["Resultado estructurado:\n{product, price, in_stock}"]
     end
 
     style U fill:#1a1a2e,stroke:#0f3460,color:#fff

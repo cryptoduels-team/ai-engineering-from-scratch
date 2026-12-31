@@ -20,7 +20,7 @@ Un nodo de un árbol de clasificación contiene 6 gatos y 4 perros. Da su impure
 
 ## Respuesta corta
 
-Las proporciones de clase son 0.6 y 0.4. Gini es 1 menos la suma de las proporciones al cuadrado, así que 1 menos 0.36 menos 0.16, que es 0.48. La entropía es menos la suma de la proporción por el log base 2 de la proporción, que da 0.971 bits. El árbol prueba cada feature y umbral y conserva el split con la mayor caída desde la impureza del padre hacia la impureza ponderada de los dos hijos.
+Las proporciones de clase son 0.6 y 0.4. Gini es 1 menos la suma de las proporciones al cuadrado, así que 1 menos 0.36 menos 0.16, que es 0.48. La entropía es menos la suma de la proporción por el log base 2 de la proporción, que da 0.971 bits. El árbol prueba cada característica y umbral y conserva el split con la mayor caída desde la impureza del padre hacia la impureza ponderada de los dos hijos.
 
 ## Respuesta completa
 
@@ -37,7 +37,7 @@ Gini es la probabilidad de que una muestra aleatoria en el nodo quede mal etique
 
 ### Cómo los usa el árbol
 
-El information gain de un split es la impureza del padre menos el promedio ponderado de la impureza de los hijos, donde cada hijo se pondera por su proporción de las muestras. El algoritmo es codicioso: en cada nodo ordena cada feature, prueba cada punto medio entre valores distintos como umbral, y conserva el par con el mayor gain. Luego recursa en ambos hijos. El split codicioso no encuentra el mejor árbol, porque ese problema es NP-hard, pero funciona bien en la práctica.
+El information gain de un split es la impureza del padre menos el promedio ponderado de la impureza de los hijos, donde cada hijo se pondera por su proporción de las muestras. El algoritmo es codicioso: en cada nodo ordena cada característica, prueba cada punto medio entre valores distintos como umbral, y conserva el par con el mayor gain. Luego recursa en ambos hijos. El split codicioso no encuentra el mejor árbol, porque ese problema es NP-hard, pero funciona bien en la práctica.
 
 ### Gini o entropía
 

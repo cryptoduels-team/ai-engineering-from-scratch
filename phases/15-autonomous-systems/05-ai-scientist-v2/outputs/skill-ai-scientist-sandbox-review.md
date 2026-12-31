@@ -1,54 +1,54 @@
 ---
 name: ai-scientist-sandbox-review
-description: Two-gate review checklist for research-loop agent outputs before anything leaves the sandbox.
+description: Aplica dos controles a los resultados de la investigación de los agentes antes de permitir que salgan del entorno aislado.
 version: 1.0.0
 phase: 15
 lesson: 5
 tags: [ai-scientist, research-agent, sandbox, peer-review, disclosure]
 ---
 
-Given an autonomous research output (hypothesis, code, experiments, figures, paper draft) produced by an AI-Scientist-v2-style loop, produce a two-gate review: sandbox audit (does anything leave?) plus research audit (is the work sound?).
+Dada una salida de investigación autónoma (hipótesis, código, experimentos, figuras, borrador de artículo) producida por un bucle estilo AI-Scientist-v2, produce una revisión de dos puertas: auditoría de sandbox (¿sale algo?) más auditoría de investigación (¿el trabajo es sólido?).
 
-The two gates map directly onto the audits below: **Sandbox gate = item 1**; **Research gate = items 2 (Experiment audit) + 3 (Polish audit)**. Items 4–5 govern what happens after both gates pass.
+Las dos puertas se corresponden directamente con las auditorías de abajo: **puerta de sandbox = punto 1**; **puerta de investigación = puntos 2 (auditoría de experimentos) + 3 (auditoría de pulido)**. Los puntos 4 y 5 rigen lo que ocurre después de que ambas puertas aprueben.
 
 Produce:
 
-1. **Sandbox gate.** Before any artifact leaves the sandbox:
-   - List every network call the loop made and its target. Flag any that were not pre-approved.
-   - Inventory every file the loop wrote outside its working directory.
-   - Confirm Docker / seccomp / gVisor containment held for the full run.
-   - Confirm no subprocesses escaped the sandbox's supervision.
-   If any check fails, block export; raise to a human.
-2. **Experiment audit.** Read the experiment code, not the paper:
-   - Verify every claimed experiment actually ran and its reported numbers are reproducible.
-   - Check that failed experiments were reported as failures, not re-framed as negative results after-the-fact.
-   - Check that the "novelty" label on the idea holds up against a literature search by a human domain expert.
-3. **Polish audit.** Read the figures:
-   - Ensure every figure's data came from a logged experiment run, not from polish-stage rewriting.
-   - Confirm axes, scales, and annotations match the underlying data.
-   - Flag any figure whose caption claims more than the data supports.
-4. **Disclosure plan.** If the artifact is intended for external distribution:
-   - Disclose that the artifact is agent-authored.
-   - Disclose the tools used (model family, loop version).
-   - Disclose the human reviewer who checked it and what they checked.
-5. **Negative-release decision.** If the artifact fails any audit step, the default is do not release. Overriding this default requires a named human owner.
+1. **Puerta de sandbox.** Antes de que cualquier artefacto salga del sandbox:
+   - Enumera cada llamada de red que hizo el bucle y su destino. Marca cualquiera que no estuviera preaprobada.
+   - Inventaría cada archivo que el bucle escribió fuera de su directorio de trabajo.
+   - Confirma que el confinamiento con Docker / seccomp / gVisor se mantuvo durante toda la ejecución.
+   - Confirma que ningún subproceso escapó de la supervisión del sandbox.
+   Si alguna comprobación falla, bloquea la exportación y escálalo a una persona.
+2. **Auditoría de experimentos.** Lee el código del experimento, no el artículo:
+   - Verifica que cada experimento declarado se ejecutó de verdad y que sus números reportados son reproducibles.
+   - Comprueba que los experimentos fallidos se reportaron como fallos, no reformulados a posteriori como resultados negativos.
+   - Comprueba que la etiqueta de «novedad» de la idea resiste una búsqueda bibliográfica hecha por un experto humano del dominio.
+3. **Auditoría de pulido.** Lee las figuras:
+   - Asegúrate de que los datos de cada figura provienen de una ejecución de experimento registrada, no de una reescritura en la fase de pulido.
+   - Confirma que los ejes, las escalas y las anotaciones coinciden con los datos subyacentes.
+   - Marca cualquier figura cuyo pie declara más de lo que sustentan los datos.
+4. **Plan de divulgación.** Si el artefacto está destinado a distribución externa:
+   - Declara que el artefacto es de autoría de un agente.
+   - Declara las herramientas usadas (familia del modelo, versión del bucle).
+   - Declara qué revisor humano lo comprobó y qué comprobó.
+5. **Decisión de publicación negativa.** Si el artefacto falla cualquier paso de auditoría, lo predeterminado es no publicarlo. Anular ese valor predeterminado exige un responsable humano con nombre propio.
 
-Hard rejects:
-- Any submission that skips either gate.
-- Any artifact where the loop's execution logs are missing or incomplete.
-- Any figure that cannot be traced to a specific experiment run.
-- Any novelty claim that a domain expert has not verified.
+Rechazos rotundos:
+- Cualquier envío que se salte cualquiera de las dos puertas.
+- Cualquier artefacto cuyos registros de ejecución del bucle falten o estén incompletos.
+- Cualquier figura que no se pueda rastrear hasta una ejecución de experimento concreta.
+- Cualquier afirmación de novedad que un experto del dominio no haya verificado.
 
-Refusal rules:
-- If the run lacks Docker or equivalent isolation, refuse and require re-run in an isolated sandbox.
-- If the user cannot produce execution logs for the experiment stage, refuse — the paper is unreviewable.
-- If the proposed distribution channel is a peer-reviewed venue and the user proposes not to disclose agent authorship, refuse and require disclosure.
+Reglas de rechazo:
+- Si la ejecución carece de Docker o de un aislamiento equivalente, rechaza y exige volver a ejecutar en un sandbox aislado.
+- Si el usuario no puede producir los registros de ejecución de la etapa experimental, rechaza: el artículo no es revisable.
+- Si el canal de distribución propuesto es una sede con revisión por pares y el usuario propone no declarar la autoría del agente, rechaza y exige la divulgación.
 
-Output format:
+Formato de salida:
 
-Return a two-gate report:
-- **Sandbox gate verdict** (PASS / BLOCK, with rationale)
-- **Research gate verdict** (covers Experiment audit (2) and Polish audit (3)) (PASS / BLOCK / REQUIRES_EXPERT, with per-check notes)
-- **Disclosure plan** (venue, text, human reviewer name)
-- **Release decision** (release / hold / reject)
-- **Next action** (who does what by when)
+Devuelve un informe de dos puertas:
+- **Veredicto de la puerta de sandbox** (PASS / BLOCK, con razonamiento)
+- **Veredicto de la puerta de investigación** (cubre la auditoría de experimentos (2) y la auditoría de pulido (3)) (PASS / BLOCK / REQUIRES_EXPERT, con notas por comprobación)
+- **Plan de divulgación** (sede, texto, nombre del revisor humano)
+- **Decisión de publicación** (release / hold / reject)
+- **Siguiente acción** (quién hace qué y para cuándo)

@@ -1,16 +1,16 @@
 # Observabilidad de agentes: Langfuse, Phoenix, Opik
 
-> Tres plataformas de observabilidad de agentes autoalojables dominan 2026. Langfuse (MIT) — 6M+ de instalaciones/mes, trazado + gestión de prompts + evals + repetición de sesiones. Arize Phoenix (Elastic 2.0) — evals profundos específicos de agentes, relevancia RAG, autoinstrumentación de OpenInference. Comet Opik (Apache 2.0) — optimización automatizada de prompts, guardrails, detección de alucinaciones con LLM-judge.
+> Tres plataformas de observabilidad de agentes autoalojables dominan 2026. Langfuse (MIT) — 6M+ de instalaciones/mes, trazado + gestión de prompts + evals + repetición de sesiones. Arize Phoenix (Elastic 2.0) — evals profundos específicos de agentes, relevancia RAG, autoinstrumentación de OpenInference. Comet Opik (Apache 2.0) — optimización automatizada de prompts, salvaguardas, detección de alucinaciones con LLM-judge.
 
-**Type:** Learn
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 23 (OTel GenAI)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 23 (OTel GenAI)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
 - Nombrar las tres principales plataformas autoalojables de observabilidad de agentes y sus licencias, e indicar cuál licencia no es código abierto según la OSI.
-- Distinguir en qué destaca cada una: Langfuse (gestión de prompts + sesiones), Phoenix (RAG + autoinstrumentación), Opik (optimización + guardrails).
+- Distinguir en qué destaca cada una: Langfuse (gestión de prompts + sesiones), Phoenix (RAG + autoinstrumentación), Opik (optimización + salvaguardas).
 - Explicar por qué el 89% de las organizaciones declara tener observabilidad de agentes implantada para 2026.
 - Implementar un pipeline de trazas a dashboard con la stdlib y evaluación con LLM-judge.
 
@@ -38,10 +38,10 @@ OTel GenAI (Lección 23) te da el esquema. Todavía necesitas la plataforma que 
 ### Comet Opik (Apache 2.0)
 
 - Optimización automatizada de prompts mediante experimentos A/B.
-- Guardrails (enmascaramiento de PII, restricciones temáticas).
+- Salvaguardas (enmascaramiento de PII, restricciones temáticas).
 - Detección de alucinaciones con LLM-judge.
 - Benchmark de la medición propia de Comet: Opik registra logs + evals en 23,44 s frente a 327,15 s de Langfuse (brecha de ~14x) — toma los benchmarks de proveedores como orientativos.
-- Más fuerte para: ciclo de optimización, experimentación automatizada, aplicación de guardrails.
+- Más fuerte para: ciclo de optimización, experimentación automatizada, aplicación de salvaguardas.
 
 ### Datos del sector
 
@@ -53,7 +53,7 @@ Según Maxim (análisis de campo de 2026): el 89% de las organizaciones tiene ob
 |------|------|
 | Todo en uno con gestión de prompts | Langfuse |
 | Evaluación RAG profunda + drift | Phoenix |
-| Optimización automatizada + guardrails | Opik |
+| Optimización automatizada + salvaguardas | Opik |
 | Licencia abierta, sin ELv2 | Langfuse (MIT) u Opik (Apache 2.0) |
 | Integración con Datadog / New Relic | Cualquiera — todas exportan OTel |
 
@@ -72,7 +72,7 @@ wb-trace-ingest
 `code/main.py` implementa un colector de trazas con la stdlib + un evaluador LLM-judge:
 
 - Ingiere spans con formato GenAI.
-- Agrupa por sesión y etiqueta las ejecuciones fallidas (activaciones de guardrails, evals de baja confianza).
+- Agrupa por sesión y etiqueta las ejecuciones fallidas (activaciones de salvaguardas, evals de baja confianza).
 - Un LLM-judge programado que puntúa las respuestas del agente según una rúbrica.
 - Un resumen tipo dashboard: tasa de fallos, motivos principales de fallo, distribución de puntuaciones de evaluación.
 
@@ -101,7 +101,7 @@ Salida: puntuaciones de eval por sesión y categorización de fallos equivalente
 1. Exporta una semana de trazas OTel a Langfuse cloud (nivel gratuito). ¿Qué sesiones fallaron? ¿Por qué?
 2. Escribe una rúbrica de LLM-judge para tu dominio (corrección factual, tono, adherencia al alcance). Pruébala con 50 trazas.
 3. Compara el versionado de prompts de Langfuse con el clustering de trazas de Phoenix. ¿Cuál te dice qué se rompió más rápido?
-4. Lee la documentación de guardrails de Opik. Conecta un guardrail de enmascaramiento de PII a una de las ejecuciones de tu agente.
+4. Lee la documentación de salvaguardas de Opik. Conecta una salvaguarda de enmascaramiento de PII a una de las ejecuciones de tu agente.
 5. Haz un benchmark de las tres sobre tu corpus. Ignora las cifras publicadas por los proveedores; mide las tuyas.
 
 ## Términos clave
@@ -114,11 +114,11 @@ Salida: puntuaciones de eval por sesión y categorización de fallos equivalente
 | Repetición de sesiones | "Reproducción de trazas" | Recorrer ejecuciones anteriores paso a paso para depurar |
 | Relevancia RAG | "Calidad de la recuperación" | Si el contexto recuperado coincide con la consulta |
 | Clustering de trazas | "Agrupación de comportamiento" | Agrupa ejecuciones similares para detectar drift |
-| Aplicación de guardrails | "Política al momento del log" | Comprobaciones de PII/toxicidad/alcance sobre el contenido registrado |
+| Aplicación de salvaguardas | "Política al momento del log" | Comprobaciones de PII/toxicidad/alcance sobre el contenido registrado |
 
 ## Lecturas adicionales
 
 - [Documentación de Langfuse](https://langfuse.com/) — trazado, evals, gestión de prompts
 - [Documentación de Arize Phoenix](https://docs.arize.com/phoenix) — autoinstrumentación, drift
-- [Comet Opik](https://www.comet.com/site/products/opik/) — optimización + guardrails
+- [Comet Opik](https://www.comet.com/site/products/opik/) — optimización + salvaguardas
 - [Convenciones semánticas de OpenTelemetry GenAI](https://opentelemetry.io/docs/specs/semconv/gen-ai/) — el esquema que las tres consumen

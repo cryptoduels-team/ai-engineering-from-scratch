@@ -14,11 +14,11 @@
     return {
       title,
       steps: [
-        { label: "Read the inputs", detail },
+        { label: "Lee las entradas", detail },
         {
-          label: "Compute the result",
+          label: "Calcula el resultado",
           detail:
-            "Change a control and inspect the recomputed intermediate state.",
+            "Cambia un control e inspecciona el estado intermedio recalculado.",
         },
       ],
       caption: detail,
@@ -28,20 +28,20 @@
   window.AIFSProjectFigures.register(
     "pj-harness-bench-1",
     config(
-      "Validate the benchmark cases",
-      "Parse editable case JSON before running any policy.",
+      "Valida los casos del benchmark",
+      "Analiza el JSON editable de casos antes de ejecutar cualquier política.",
       {
         controls: [
           field(
             "cases",
-            "Case JSON",
+            "JSON de casos",
             '[{"ID":"expiry","Prompt":"Link lifetime?","Expected":"15 minutes"},{"ID":"restore","Prompt":"Final state?","Expected":"ready"}]',
           ),
-          range("limit", "Maximum cases", 3, 6),
+          range("limit", "Casos máximos", 3, 6),
         ],
         calculate(v) {
           const cases = JSON.parse(v.cases);
-          if (!Array.isArray(cases)) throw new Error("Expected a case array");
+          if (!Array.isArray(cases)) throw new Error("Se esperaba un array de casos");
           const seen = new Set();
           const rows = cases.map((c) => {
             let status = "accepted";
@@ -67,28 +67,28 @@
               status = "invalid evidence";
             else if (seen.has(c.ID)) status = "duplicate ID";
             seen.add(c?.ID);
-            return [c?.ID || "(missing)", status];
+            return [c?.ID || "(faltante)", status];
           });
           const invalid = rows.filter((r) => r[1] !== "accepted").length;
           const over = cases.length > v.limit;
           return {
             summary: over
-              ? "Rejected: case budget exceeded"
+              ? "Rechazado: presupuesto de casos excedido"
               : invalid
-                ? "Rejected: repair invalid records"
-                : "Typed case set accepted",
+                ? "Rechazado: repara los registros inválidos"
+                : "Conjunto de casos tipado aceptado",
             metrics: [
-              { label: "Cases", value: cases.length },
-              { label: "Invalid records", value: invalid },
+              { label: "Casos", value: cases.length },
+              { label: "Registros inválidos", value: invalid },
             ],
             bars: [
               {
-                label: "Cases / limit",
+                label: "Casos / límite",
                 value: cases.length,
                 max: Math.max(1, v.limit, cases.length),
               },
             ],
-            columns: ["Case", "Validation"],
+            columns: ["Caso", "Validación"],
             rows,
           };
         },
@@ -98,12 +98,12 @@
   window.AIFSProjectFigures.register(
     "pj-harness-bench-2",
     config(
-      "Inspect exact-match normalization",
-      "Case and whitespace can change; numbers and punctuation stay meaningful.",
+      "Inspecciona la normalización de coincidencia exacta",
+      "Las mayúsculas y los espacios pueden cambiar; los números y la puntuación siguen siendo significativos.",
       {
         controls: [
-          field("actual", "Model answer", " 15   MINUTES "),
-          field("expected", "Expected answer", "15 minutes"),
+          field("actual", "Respuesta del modelo", " 15   MINUTES "),
+          field("expected", "Respuesta esperada", "15 minutes"),
         ],
         calculate(v) {
           const normalize = (s) =>
@@ -113,11 +113,11 @@
           const correct = expected !== "" && actual === expected;
           return {
             summary: correct
-              ? "Exact answer contract satisfied"
-              : "Answer contract failed",
-            metrics: [{ label: "Score", value: correct ? 1 : 0 }],
-            bars: [{ label: "Correct", value: correct ? 1 : 0, max: 1 }],
-            columns: ["Field", "Normalized value"],
+              ? "Contrato de respuesta exacta cumplido"
+              : "Falló el contrato de respuesta",
+            metrics: [{ label: "Puntuación", value: correct ? 1 : 0 }],
+            bars: [{ label: "Correcta", value: correct ? 1 : 0, max: 1 }],
+            columns: ["Campo", "Valor normalizado"],
             rows: [
               ["actual", actual],
               ["expected", expected],
@@ -130,13 +130,13 @@
   window.AIFSProjectFigures.register(
     "pj-harness-bench-3",
     config(
-      "Run a bounded policy",
-      "An authored three-case model illustrates actual call accounting. This figure makes no network calls.",
+      "Ejecuta una política acotada",
+      "Un modelo de tres casos predefinido ilustra la contabilidad real de llamadas. Esta figura no hace llamadas de red.",
       {
         controls: [
           {
             key: "policy",
-            label: "Policy",
+            label: "Política",
             type: "select",
             value: "retry-errors",
             options: ["baseline", "retry-errors", "evidence"].map((value) => ({
@@ -144,15 +144,15 @@
               label: value,
             })),
           },
-          range("budget", "Call budget", 4, 6),
-          field("stale", "Answer without expiry evidence", "60 minutes"),
+          range("budget", "Presupuesto de llamadas", 4, 6),
+          field("stale", "Respuesta sin evidencia de caducidad", "60 minutes"),
         ],
         calculate(v) {
           let calls = 0,
             attempted = 0,
             correct = 0,
             errors = 0,
-            state = "completed";
+            state = "completado";
           const cases = [
             { id: "expiry", expected: "15 minutes" },
             { id: "restore", expected: "ready" },
@@ -161,7 +161,7 @@
           const rows = [];
           for (const c of cases) {
             if (calls >= v.budget) {
-              state = "budget-exhausted";
+              state = "presupuesto-agotado";
               break;
             }
             attempted++;
@@ -170,7 +170,7 @@
             const attempts = v.policy === "retry-errors" ? 2 : 1;
             for (let attempt = 1; attempt <= attempts; attempt++) {
               if (calls >= v.budget) {
-                state = "budget-exhausted";
+                state = "presupuesto-agotado";
                 break;
               }
               calls++;
@@ -179,27 +179,27 @@
               answer = c.expected;
               if (c.id === "expiry" && v.policy !== "evidence")
                 answer = v.stale;
-              rows.push([c.id, attempt, failed ? "provider error" : answer]);
+              rows.push([c.id, attempt, failed ? "error del proveedor" : answer]);
               if (!failed) break;
             }
             if (failed) errors++;
             else if (answer.trim().toLowerCase() === c.expected) correct++;
           }
           return {
-            summary: `${state}: ${correct}/3 correct using ${calls} calls`,
+            summary: `${state}: ${correct}/3 correctas usando ${calls} llamadas`,
             metrics: [
-              { label: "Attempted cases", value: attempted },
-              { label: "Final errors", value: errors },
+              { label: "Casos intentados", value: attempted },
+              { label: "Errores finales", value: errors },
             ],
             bars: [
-              { label: "Correct / all cases", value: correct, max: 3 },
+              { label: "Correctas / todos los casos", value: correct, max: 3 },
               {
-                label: "Calls / budget",
+                label: "Llamadas / presupuesto",
                 value: calls,
                 max: Math.max(1, v.budget),
               },
             ],
-            columns: ["Case", "Attempt", "Observed response"],
+            columns: ["Caso", "Intento", "Respuesta observada"],
             rows,
           };
         },
@@ -209,30 +209,30 @@
   window.AIFSProjectFigures.register(
     "pj-harness-bench-4",
     config(
-      "Check comparison receipts",
-      "Equal totals are insufficient: compare the complete dataset and model configuration before ranking.",
+      "Revisa los recibos de comparación",
+      "Los totales iguales son insuficientes: compara el conjunto de datos y la configuración del modelo completos antes de clasificar.",
       {
         controls: [
-          field("datasetA", "Dataset receipt A", "orchard-v1-ordered"),
-          field("datasetB", "Dataset receipt B", "orchard-v1-ordered"),
+          field("datasetA", "Recibo de datos A", "orchard-v1-ordered"),
+          field("datasetB", "Recibo de datos B", "orchard-v1-ordered"),
           field(
             "modelA",
-            "Model config A",
+            "Configuración del modelo A",
             '{"model":"local","max_tokens":128}',
           ),
           field(
             "modelB",
-            "Model config B",
+            "Configuración del modelo B",
             '{"max_tokens":128,"model":"local"}',
           ),
-          range("correctA", "Correct A out of 3", 1, 3),
-          range("correctB", "Correct B out of 3", 2, 3),
+          range("correctA", "Correctas de A, de 3", 1, 3),
+          range("correctB", "Correctas de B, de 3", 2, 3),
         ],
         calculate(v) {
           const canonical = (s) => {
             const value = JSON.parse(s);
             if (!value || Array.isArray(value) || typeof value !== "object")
-              throw new Error("Model configuration must be an object");
+              throw new Error("La configuración del modelo debe ser un objeto");
             return JSON.stringify(
               Object.keys(value)
                 .sort()
@@ -250,17 +250,17 @@
             rows.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
           return {
             summary: comparable
-              ? `Comparable under the same fixed four-call budget. Leader: ${rows[0][0]}`
-              : "Reject comparison: receipt mismatch",
+              ? `Comparable bajo el mismo presupuesto fijo de cuatro llamadas. Líder: ${rows[0][0]}`
+              : "Rechaza la comparación: los recibos no coinciden",
             metrics: [
-              { label: "Dataset match", value: datasetSame },
-              { label: "Model match", value: modelSame },
+              { label: "Coincidencia de datos", value: datasetSame },
+              { label: "Coincidencia de modelo", value: modelSame },
             ],
             bars: [
-              { label: "A correct", value: v.correctA, max: 3 },
-              { label: "B correct", value: v.correctB, max: 3 },
+              { label: "Correctas de A", value: v.correctA, max: 3 },
+              { label: "Correctas de B", value: v.correctB, max: 3 },
             ],
-            columns: ["Run", "Correct", "Total"],
+            columns: ["Ejecución", "Correctas", "Total"],
             rows,
           };
         },

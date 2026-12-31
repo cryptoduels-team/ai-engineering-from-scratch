@@ -28,16 +28,16 @@ La evaluación de modelos es donde falla la mayoría de los proyectos de ML. La 
 
 ```mermaid
 flowchart LR
-    A[Full Dataset] --> B[Train Set 60-70%]
-    A --> C[Validation Set 15-20%]
-    A --> D[Test Set 15-20%]
-    B --> E[Fit Model]
+    A[Conjunto de datos completo] --> B[Conjunto de entrenamiento 60-70%]
+    A --> C[Conjunto de validación 15-20%]
+    A --> D[Conjunto de prueba 15-20%]
+    B --> E[Ajustar el modelo]
     E --> C
-    C --> F[Tune Hyperparameters]
+    C --> F[Ajustar hiperparámetros]
     F --> E
-    F --> G[Final Model]
+    F --> G[Modelo final]
     G --> D
-    D --> H[Report Performance]
+    D --> H[Reportar el rendimiento]
 ```
 
 Tres divisiones, tres propósitos:
@@ -54,27 +54,27 @@ Con datasets pequeños, una única división train/validation desperdicia datos 
 
 ```mermaid
 flowchart TB
-    subgraph Fold1["Fold 1"]
+    subgraph Fold1["Partición 1"]
         direction LR
-        V1["Val"] --- T1a["Train"] --- T1b["Train"] --- T1c["Train"] --- T1d["Train"]
+        V1["Validación"] --- T1a["Entrenamiento"] --- T1b["Entrenamiento"] --- T1c["Entrenamiento"] --- T1d["Entrenamiento"]
     end
-    subgraph Fold2["Fold 2"]
+    subgraph Fold2["Partición 2"]
         direction LR
-        T2a["Train"] --- V2["Val"] --- T2b["Train"] --- T2c["Train"] --- T2d["Train"]
+        T2a["Entrenamiento"] --- V2["Validación"] --- T2b["Entrenamiento"] --- T2c["Entrenamiento"] --- T2d["Entrenamiento"]
     end
-    subgraph Fold3["Fold 3"]
+    subgraph Fold3["Partición 3"]
         direction LR
-        T3a["Train"] --- T3b["Train"] --- V3["Val"] --- T3c["Train"] --- T3d["Train"]
+        T3a["Entrenamiento"] --- T3b["Entrenamiento"] --- V3["Validación"] --- T3c["Entrenamiento"] --- T3d["Entrenamiento"]
     end
-    subgraph Fold4["Fold 4"]
+    subgraph Fold4["Partición 4"]
         direction LR
-        T4a["Train"] --- T4b["Train"] --- T4c["Train"] --- V4["Val"] --- T4d["Train"]
+        T4a["Entrenamiento"] --- T4b["Entrenamiento"] --- T4c["Entrenamiento"] --- V4["Validación"] --- T4d["Entrenamiento"]
     end
-    subgraph Fold5["Fold 5"]
+    subgraph Fold5["Partición 5"]
         direction LR
-        T5a["Train"] --- T5b["Train"] --- T5c["Train"] --- T5d["Train"] --- V5["Val"]
+        T5a["Entrenamiento"] --- T5b["Entrenamiento"] --- T5c["Entrenamiento"] --- T5d["Entrenamiento"] --- V5["Validación"]
     end
-    Fold1 --> R["Average scores"]
+    Fold1 --> R["Promediar las puntuaciones"]
     Fold2 --> R
     Fold3 --> R
     Fold4 --> R
@@ -103,15 +103,15 @@ De esta matriz se derivan todas las demás métricas:
 - **Exactitud** (accuracy) = $(TP + TN) / (TP + TN + FP + FN)$. Fracción de predicciones correctas. Resulta engañosa cuando las clases están desbalanceadas.
 - **Precisión** = $TP / (TP + FP)$. De todo lo que se predijo como positivo, ¿cuántos lo eran realmente? Es útil cuando los falsos positivos son costosos (p. ej., un filtro de spam que marca correos reales como spam).
 - **Recall** (sensibilidad) = $TP / (TP + FN)$. De todos los positivos reales, ¿cuántos capturamos? Es útil cuando los falsos negativos son costosos (p. ej., una prueba de detección de cáncer que pasa por alto un tumor).
-- **Puntuación F1** = $2 \cdot \text{precision} \cdot \text{recall} / (\text{precision} + \text{recall})$. Media armónica de la precisión y el recall. Equilibra ambas cuando ninguna domina claramente.
+- **Puntuación F1** = $2 \cdot \text{precisión} \cdot \text{exhaustividad} / (\text{precisión} + \text{exhaustividad})$. Media armónica de la precisión y la exhaustividad. Equilibra ambas cuando ninguna domina claramente.
 - **AUC-ROC**: Área bajo la curva ROC (Receiver Operating Characteristic). Grafica la tasa de verdaderos positivos frente a la tasa de falsos positivos a diversos umbrales de clasificación. AUC = 0.5 significa adivinar al azar; AUC = 1.0 significa separación perfecta. Es independiente del umbral: mide qué tan bien el modelo ordena los positivos por encima de los negativos, independientemente del punto de corte que elijas.
 
 ### Métricas de regresión
 
-- **MSE** (error cuadrático medio) = $\text{mean}((y_{\text{true}} - y_{\text{pred}})^2)$. Penaliza los errores grandes de manera cuadrática. Es sensible a los valores atípicos.
+- **MSE** (error cuadrático medio) = $\text{media}((y_{\text{real}} - y_{\text{pred}})^2)$. Penaliza los errores grandes de manera cuadrática. Es sensible a los valores atípicos.
 - **RMSE** (raíz del error cuadrático medio) = $\sqrt{\text{MSE}}$. Tiene las mismas unidades que la variable objetivo. Es más fácil de interpretar que el MSE.
-- **MAE** (error absoluto medio) = $\text{mean}(\lvert y_{\text{true}} - y_{\text{pred}} \rvert)$. Trata todos los errores de manera lineal. Es más robusto a los valores atípicos que el MSE.
-- **R-squared** (R cuadrado) = $1 - SS_{\text{res}} / SS_{\text{tot}}$, donde $SS_{\text{res}} = \sum (y_{\text{true}} - y_{\text{pred}})^2$ y $SS_{\text{tot}} = \sum (y_{\text{true}} - y_{\text{mean}})^2$. Fracción de la varianza explicada por el modelo. $R^2 = 1.0$ es perfecto. $R^2 = 0.0$ significa que el modelo no es mejor que predecir siempre la media. $R^2$ puede ser negativo si el modelo es peor que la media.
+- **MAE** (error absoluto medio) = $\text{media}(\lvert y_{\text{real}} - y_{\text{pred}} \rvert)$. Trata todos los errores de manera lineal. Es más robusto a los valores atípicos que el MSE.
+- **R-squared** (R cuadrado) = $1 - SS_{\text{res}} / SS_{\text{tot}}$, donde $SS_{\text{res}} = \sum (y_{\text{real}} - y_{\text{pred}})^2$ y $SS_{\text{tot}} = \sum (y_{\text{real}} - y_{\text{media}})^2$. Fracción de la varianza explicada por el modelo. $R^2 = 1.0$ es perfecto. $R^2 = 0.0$ significa que el modelo no es mejor que predecir siempre la media. $R^2$ puede ser negativo si el modelo es peor que la media.
 
 ### Curvas de aprendizaje
 
@@ -667,7 +667,7 @@ Esta lección produce:
 | Precisión | "Cuántos positivos predichos son correctos" | $TP / (TP + FP)$: la fracción de predicciones positivas que son realmente positivas |
 | Recall | "Cuántos positivos reales encontramos" | $TP / (TP + FN)$: la fracción de positivos reales que fueron correctamente identificados |
 | AUC-ROC | "Qué tan bien el modelo separa las clases" | El área bajo la curva de la tasa de verdaderos positivos frente a la tasa de falsos positivos en todos los umbrales, desde 0.5 (aleatorio) hasta 1.0 (perfecto) |
-| R-squared | "Cuánta varianza se explica" | $1 - (\text{sum of squared residuals} / \text{total sum of squares})$: la fracción de la varianza del objetivo capturada por el modelo |
+| R-squared | "Cuánta varianza se explica" | $1 - (\text{suma de residuos al cuadrado} / \text{suma total de cuadrados})$: la fracción de la varianza del objetivo capturada por el modelo |
 | Fuga de datos | "El modelo hizo trampa" | Usar información durante el entrenamiento que no estaría disponible en el momento de la predicción, lo que lleva a una evaluación optimista |
 | Curva de aprendizaje | "Cómo cambia el rendimiento con más datos" | Una gráfica de las puntuaciones de entrenamiento y validación frente al tamaño del conjunto de entrenamiento, que revela subajuste o sobreajuste |
 | División estratificada | "Mantener equilibradas las proporciones de clase" | Dividir los datos de modo que cada subconjunto tenga la misma proporción de cada clase que el dataset completo |

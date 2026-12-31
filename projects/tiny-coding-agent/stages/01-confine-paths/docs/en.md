@@ -1,22 +1,22 @@
-# Confine file tools to a workspace
+# Confina las herramientas de archivo a un espacio de trabajo
 
-**Stage 1 of 4.** Python. Plan about 2 hours.
+**Etapa 1 de 4.** Python. Planifica unas 2 horas.
 
-An agent file tool must interpret paths relative to the workspace, then resolve symlinks before checking containment. String prefixes are insufficient: /tmp/work-other starts with /tmp/work but is a different directory.
+Una herramienta de archivos de un agente debe interpretar las rutas relativas al espacio de trabajo y después resolver los enlaces simbólicos antes de comprobar la contención. Los prefijos de cadena no bastan: `/tmp/work-other` empieza con `/tmp/work` pero es un directorio distinto.
 
-This protects file-tool paths in a trusted local teaching workspace. It does not sandbox Python tests, prevent a concurrent symlink race, or isolate hostile code. Only run trusted fixtures in this project.
+Esto protege las rutas de la herramienta de archivos en un espacio de trabajo local confiable de enseñanza. No aísla las pruebas de Python, no evita una carrera concurrente de enlaces simbólicos ni aísla código hostil. En este proyecto solo ejecuta fixtures confiables.
 
 ```figure
 pj-tiny-coding-agent-1
 ```
 
-Primary reference: [Primary technical reference](https://docs.python.org/3/library/subprocess.html).
+Referencia principal: [Referencia técnica principal](https://docs.python.org/3/library/subprocess.html).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Python data structures](https://docs.python.org/3/tutorial/datastructures.html) and [The agent loop](../../../../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md).
+Antes de programar, repasa [Estructuras de datos de Python](https://docs.python.org/3/tutorial/datastructures.html) y [El bucle del agente](../../../../../phases/14-agent-engineering/01-the-agent-loop/docs/en.md).
 
-The Orchard basket repair runs in a disposable copy of a trusted Python workspace. Resolve every requested file under that root before opening it. A path may look local while a symlink redirects it outside the workspace.
+La reparación del cesto de Orchard se ejecuta en una copia desechable de un espacio de trabajo Python confiable. Resuelve cada archivo solicitado bajo esa raíz antes de abrirlo. Una ruta puede parecer local mientras un enlace simbólico la redirige fuera del espacio de trabajo.
 
 ```text
 basket.py -> contained existing file
@@ -24,19 +24,19 @@ basket.py -> contained existing file
 symlink to external file -> reject
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Compare resolved path components, not string prefixes. The caller chooses the workspace; a model response must not choose a new root.
+Compara componentes de ruta resueltos, no prefijos de cadena. Quien llama elige el espacio de trabajo; una respuesta de modelo no debe elegir una raíz nueva.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py tiny-coding-agent --init learning-artifacts/tiny-coding-agent
 python3 scripts/project_test.py tiny-coding-agent --stage 1 --path learning-artifacts/tiny-coding-agent
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Why does copying a trusted repository not turn its tests into sandboxed code?
+¿Por qué copiar un repositorio confiable no convierte sus pruebas en código aislado?

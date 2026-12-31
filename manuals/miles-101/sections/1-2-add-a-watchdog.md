@@ -1,16 +1,16 @@
-# Agrega un watchdog antes de dejar un run solo
+# Agrega un watchdog antes de dejar una ejecución solo
 
-> Cuando el motor de rollout muere, un run de Miles no falla: un script pequeño tiene que detenerlo por ti.
+> Cuando el motor de rollout muere, una ejecución de Miles no falla: un script pequeño tiene que detenerlo por ti.
 
-Dejamos un run solo durante una hora. Al volver, la GPU estaba ociosa y el log había crecido hasta 147 MB. El motor de rollout había muerto durante el arranque, y el run le había estado enviando peticiones desde entonces.
+Dejamos una ejecución solo durante una hora. Al volver, la GPU estaba ociosa y el log había crecido hasta 147 MB. El motor de rollout había muerto durante el arranque, y la ejecución le había estado enviando peticiones desde entonces.
 
-Al terminar esta sección puedes reconocer un run cuyo motor murió. También puedes iniciar un watchdog que detenga ese run en unos minutos.
+Al terminar esta sección puedes reconocer una ejecución cuyo motor murió. También puedes iniciar un watchdog que detenga esa ejecución en unos minutos.
 
-**Nuestro resultado:** un run cuyo motor murió registró 200,533 errores HTTP 503 en 63 minutos y nunca falló. El watchdog detuvo en 183 s una prueba con el mismo error. Un replay de un run sano mostró que seis checks seguidos son muy pocos, así que el script espera diez.
+**Nuestro resultado:** una ejecución cuyo motor murió registró 200,533 errores HTTP 503 en 63 minutos y nunca falló. El watchdog detuvo en 183 s una prueba con el mismo error. Un replay de una ejecución correcta mostró que seis checks seguidos son muy pocos, así que el script espera diez.
 
 ## Cómo se ve un motor muerto
 
-El run de abajo usó una configuración que esta GPU no puede ejecutar. El motor de rollout se detuvo durante el arranque. El entrenador no se detuvo y le siguió enviando peticiones al motor durante 63 minutos:
+La ejecución de abajo usó una configuración que esta GPU no puede ejecutar. El motor de rollout se detuvo durante el arranque. El entrenador no se detuvo y le siguió enviando peticiones al motor durante 63 minutos:
 
 ```listing
 title: un motor que murió, y un run que no se dio cuenta
@@ -35,11 +35,11 @@ $ grep -c "503 Service Unavailable" true-on-policy-fa3.log
 200533
 ```
 
-El run escribió 200,533 líneas de error y nunca reportó un fallo.
+La ejecución escribió 200,533 líneas de error y nunca reportó un fallo.
 
-**Router:** the small service that forwards each rollout request to an engine. [Section 8.6](#s-which-router-to-use) explains it.
+**Router:** el pequeño servicio que reenvía cada petición de rollout a un engine. [La sección 8.6](#s-which-router-to-use) lo explica.
 
-**503 Service Unavailable:** the HTTP status that the router returns when no rollout engine can take the request.
+**503 Service Unavailable:** el status HTTP que devuelve el router cuando ningún motor de rollout puede tomar la petición.
 
 ```figure
 id: fig-1-2
@@ -51,11 +51,11 @@ caption: La pista de arriba es nuestro run fallido. La pista de abajo es la prue
 
 ## Por qué el watchdog espera diez checks
 
-En nuestros 17 runs que terminaron de forma normal, el log no tenía ninguna línea `503 Service Unavailable`. Nuestro run de 16 respuestas de [la sección 3.1](#s-train-math-on-gsm8k) registró 22,357. Vinieron en ráfagas de hasta unos 60 s, con hasta 2,209 en un minuto. El cliente reintentó cada petición y el run terminó todos sus pasos.
+En nuestras 17 ejecuciones que terminaron de forma normal, el log no tenía ninguna línea `503 Service Unavailable`. Nuestra ejecución de 16 respuestas de [la sección 3.1](#s-train-math-on-gsm8k) registró 22,357. Vinieron en ráfagas de hasta unos 60 s, con hasta 2,209 en un minuto. El cliente reintentó cada petición y la ejecución terminó todos sus pasos.
 
-En el run fallido, los errores nunca se detuvieron. Cada minuto completo tuvo al menos 2,669, durante 63 minutos.
+En la ejecución fallida, los errores nunca se detuvieron. Cada minuto completo tuvo al menos 2,669, durante 63 minutos.
 
-Un conteo solo no distingue estos dos runs; el tiempo sí. Cada 30 s, el watchdog cuenta los errores de los últimos 60 s. Solo detiene el run cuando ese conteo supera 100 en un número fijo de checks seguidos.
+Un conteo solo no distingue estas dos ejecuciones. El tiempo sí. Cada 30 s, el watchdog cuenta los errores de los últimos 60 s. Solo detiene la ejecución cuando ese conteo supera 100 en un número fijo de checks seguidos.
 
 ```listing
 title: la regla del watchdog reproducida sobre un run sano
@@ -71,15 +71,15 @@ checks  healthy offsets stopped  most checks in a row  dead engine stopped after
     10   0 of 30                    6                     273 to 302 s
 ```
 
-**Medimos** la regla con los tiempos reales de error de ese run sano. Con 6 checks detuvo el run en 17 de los 30 casos, porque dos ráfagas cayeron separadas 45 s. Ningún caso llegó a más de 6 checks seguidos. Con 10 checks, ningún caso detuvo el run sano, y a un motor muerto lo detienen en unos cinco minutos.
+**Medimos** la regla con los tiempos reales de error de esa ejecución correcta. Con 6 checks detuvo la ejecución en 17 de los 30 casos, porque dos ráfagas cayeron separadas 45 s. Ningún caso llegó a más de 6 checks seguidos. Con 10 checks, ningún caso detuvo la ejecución correcta, y a un motor muerto lo detienen en unos cinco minutos.
 
 ## Inicia el watchdog
 
 El script lee los últimos 60 segundos del log del contenedor cada 30 segundos. Detiene el contenedor cuando el conteo pasa el límite en un número fijo de checks seguidos.
 
-Si Docker mismo falla, el script lo dice. Sale con 2 cuando no puede listar los contenedores. Una lectura de log fallida no cuenta como check. El script también sale con 2 ante un límite o un número de checks inválido: un valor que no sea entero, o 0 checks.
+Si Docker mismo falla, el script lo dice. Sale con 2 cuando no puede listar los contenedores. Una lectura de log fallida no cuenta como check. El script también sale con 2 ante un límite o un número de checks inválido. Un valor que no sea entero, o 0 checks.
 
-El tercer valor es el número de checks seguidos. Su defecto es 10, que un run sano no llegó a alcanzar en nuestro replay:
+El tercer valor es el número de checks seguidos. Su defecto es 10, que una ejecución correcta no llegó a alcanzar en nuestro replay:
 
 ```bash
 #!/bin/sh
@@ -128,7 +128,7 @@ Guárdalo como `~/miles-lab/watchdog.sh` o descarga el mismo script:
 curl -fsSL -o ~/miles-lab/watchdog.sh https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/manuals/miles-101/capture/gpu/watchdog.sh
 ```
 
-Inícalo en una segunda terminal justo después de que arranque el run, con el nombre del contenedor de [la sección 1.1](#s-run-grpo-on-one-gpu):
+Inícalo en una segunda terminal justo después de que arranque la ejecución, con el nombre del contenedor de [la sección 1.1](#s-run-grpo-on-one-gpu):
 
 ```bash
 sh ~/miles-lab/watchdog.sh miles-plain 100 10
@@ -151,15 +151,15 @@ $ echo $?
 1
 ```
 
-El watchdog detuvo el contenedor 183 s después de iniciarlo y salió con 1. Ejecutamos esta prueba antes de subir el defecto a 10, así que usó 6 checks. Con 10 checks, la misma regla necesita cuatro checks más y se detiene unos dos minutos después. Un script que lanza runs uno tras otro puede leer ese código de salida y saltar al siguiente run. Un código de salida 2 significa que el watchdog perdió Docker y el run se queda sin guard.
+El watchdog detuvo el contenedor 183 s después de iniciarlo y salió con 1. Ejecutamos esta prueba antes de subir el defecto a 10, así que usó 6 checks. Con 10 checks, la misma regla necesita cuatro checks más y se detiene unos dos minutos después. Un script que lanza runs uno tras otro puede leer ese código de salida y saltar a la siguiente ejecución. Un código de salida 2 significa que el watchdog perdió Docker y la ejecución se queda sin guard.
 
-El segundo contenedor imprime el error durante 60 s y luego se queda callado dos minutos. Lo hace tres veces, como las ráfagas de un motor ocupado. El watchdog lo dejó correr hasta el final, a los 541 s, y salió con 0. Sus silencios de dos minutos son más largos que los gaps reales de 45 s, así que prueba también con el replay de arriba.
+El segundo contenedor imprime el error durante 60 s y luego se queda callado dos minutos. Lo hace tres veces, como las ráfagas de un motor ocupado. El watchdog lo dejó correr hasta el final, a los 541 s, y salió con 0. Sus silencios de dos minutos son más largos que los gaps reales de 45 s. Prueba también con el replay de arriba.
 
 ## Vigila el calor de la GPU {#s-add-a-watchdog-guard-the-gpu-heat}
 
-Nuestro GB10 llegó a 84 C una y otra vez bajo horas de carga. El guard de calor que describe [cómo lo probamos](#s-front-how-we-tested-it) pausó nuestros runs 1,005 veces en cinco días. Ejecútalo en un GB10, o en cualquier GPU que se caliente cuando dejas un run solo durante horas. Un run corto de unos pocos pasos no lo necesita.
+Nuestro GB10 llegó a 84 C una y otra vez bajo horas de carga. El guard de calor que describe [cómo lo probamos](#s-front-how-we-tested-it) pausó nuestras ejecuciones 1,005 veces en cinco días. Ejecútalo en un GB10, o en cualquier GPU que se caliente cuando dejas una ejecución solo durante horas. Una ejecución corta de unos pocos pasos no lo necesita.
 
-Descarga el script que ejecutamos e inícalo en una tercera terminal, en el host, no en el contenedor. La parte `rm` borra un archivo de parada que una sesión anterior puede haber dejado, porque el script sale de inmediato si ese archivo existe. Bórralo solo cuando ninguna de tus colas use ese archivo para detener el guard. Los comandos se detienen en el primer fallo, así que una descarga fallida no lanza una copia vieja:
+Descarga el script que ejecutamos e inícalo en una tercera terminal, en el host, no en el contenedor. La parte `rm` borra un archivo de parada que una sesión anterior puede haber dejado. El script sale de inmediato si ese archivo existe. Bórralo solo cuando ninguna de tus colas use ese archivo para detener el guard. Los comandos se detienen en el primer fallo, así que una descarga fallida no lanza una copia vieja:
 
 ```bash
 curl -fsSL -o ~/miles-lab/heat-guard.sh https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/manuals/miles-101/capture/gpu/heat-guard.sh \
@@ -169,11 +169,11 @@ curl -fsSL -o ~/miles-lab/heat-guard.sh https://raw.githubusercontent.com/rohitg
 
 Cada 5 s, el script lee la temperatura de la GPU con `nvidia-smi`. Pausa el primer contenedor en ejecución de la imagen `radixark/miles:latest` a 84 C. Lo reanuda a 74 C o menos, después de al menos 45 s o como máximo 120 s. Cada pausa y reanudación queda registrada en `~/miles-lab/runs/thermostat.log`.
 
-Detén el script con Ctrl+C. Reanuda el contenedor que pausó antes de salir, así ningún run queda pausado. En nuestra prueba, un Ctrl+C durante una pausa reanudó el run en menos de 5 s. También se detiene cuando existe el archivo `~/miles-lab/queue2.done`, que es como nuestra cola de runs lo detuvo.
+Detén el script con Ctrl+C. Reanuda el contenedor que pausó antes de salir, así ninguna ejecución queda pausado. En nuestra prueba, un Ctrl+C durante una pausa reanudó la ejecución en menos de 5 s. También se detiene cuando existe el archivo `~/miles-lab/queue2.done`, que es como nuestra cola de ejecuciones lo detuvo.
 
 Lee el log de pausas al comparar tiempos. Un paso que se solapó con una pausa tomó más tiempo por una razón ajena al trabajo. [La sección 5.3](#s-repeat-a-run) muestra cómo cronometrar solo pasos limpios.
 
-El watchdog solo detiene el run. Para averiguar por qué murió el motor, lee las líneas del motor por encima del primer error. [La sección 7.1](#s-troubleshoot-by-symptom) lista las causas que encontramos.
+El watchdog solo detiene la ejecución. Para averiguar por qué murió el motor, lee las líneas del motor por encima del primer error. [La sección 7.1](#s-troubleshoot-by-symptom) lista las causas que encontramos.
 
 ```takeaways
 - Inicia el watchdog en una segunda terminal para cada run que dejes solo.

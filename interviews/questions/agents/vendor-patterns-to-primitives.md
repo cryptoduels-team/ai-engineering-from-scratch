@@ -16,11 +16,11 @@ related: [agents/harness-or-a-smarter-model]
 updated: 2026-11-03
 ---
 
-Un deck de vendor lista sus features de harness: un loop que re-inyecta la intención original cuando el agent intenta parar temprano, un split plan-ejecutar-verificar, separación de control plane, pasaportes firmados por llamada a herramienta, compaction progresiva, hooks, skills con progressive disclosure, y agents en sandbox. Traduce cada una a la primitiva que es, y di qué deja fuera el deck.
+Un deck de vendor lista sus características de harness: un bucle que re-inyecta la intención original cuando el agent intenta parar temprano, un split plan-ejecutar-verificar, separación de control plane, pasaportes firmados por llamada a herramienta, compaction progresiva, hooks, skills con progressive disclosure, y agents en sandbox. Traduce cada una a la primitiva que es, y di qué deja fuera el deck.
 
 ## Respuesta corta
 
-Cada entrada es una primitiva de sistemas distribuidos con un nombre nuevo. El loop de re-inyección es un trigger que re-enfila la tarea con contexto fresco, plan-ejecutar-verificar son tres workers con una cola entre ellos, el pasaporte es una política de autorización enforcement por un worker pre-acción, y la compaction es un worker de state-management sobre la persistencia de sesión. Los hooks son triggers alrededor del camino de invocación, las skills son un function registry cuya metadata carga just in time, los sandboxes son el compute plane, y el ítem de control plane es el split de control plane y data plane que antecede a los agents. Los decks suelen dejar fuera las colas, los workers como unidad de despliegue, la semántica de triggers, la persistencia como preocupación propia y la autorización como plano separado.
+Cada entrada es una primitiva de sistemas distribuidos con un nombre nuevo. El bucle de re-inyección es un trigger que re-enfila la tarea con contexto fresco, plan-ejecutar-verificar son tres workers con una cola entre ellos, el pasaporte es una política de autorización enforcement por un worker pre-acción, y la compaction es un worker de state-management sobre la persistencia de sesión. Los hooks son triggers alrededor del camino de invocación, las habilidades son un function registry cuya metadata carga just in time, los sandboxes son el compute plane, y el ítem de control plane es el split de control plane y data plane que antecede a los agents. Los decks suelen dejar fuera las colas, los workers como unidad de despliegue, la semántica de triggers, la persistencia como preocupación propia y la autorización como plano separado.
 
 ## Respuesta completa
 
@@ -30,7 +30,7 @@ Cada entrada es una primitiva de sistemas distribuidos con un nombre nuevo. El l
 |---|---|
 | Function | Una llamada a herramienta, una comprobación de regla, un paso de verificación, una invocación de modelo |
 | Worker | El constructor, el revisor, el verificador, un servidor de protocolo |
-| Trigger | Un tick del loop, una request HTTP, un mensaje de cola, un cron, un cambio de archivo, un hook |
+| Trigger | Un tick del bucle, una solicitud HTTP, un mensaje de cola, un cron, un cambio de archivo, un hook |
 | Runtime | La frontera que decide qué corre dónde, con qué timeouts y recursos |
 | HTTP o RPC | El wire entre caller y worker, incluido el protocolo de llamadas a herramienta y la API del modelo |
 | Queue | El buffer durable con back-pressure, retry e idempotencia: el tablero de tareas, el log de feedback, el inbox de revisión |
@@ -52,7 +52,7 @@ Cada entrada es una primitiva de sistemas distribuidos con un nombre nuevo. El l
 
 ### Cómo mapean las superficies
 
-Las instrucciones son policy más function metadata. El state es session persistence. El scope es una política de autorización por tarea. El feedback es un log de invocaciones escrito en una cola. La verificación es una función determinista disparada al cierre de la tarea que falla cerrada. La revisión es un worker separado con acceso de solo lectura a los artefactos del constructor y acceso de solo escritura a los reportes de revisión. El handoff es un registro durable emitido por un trigger de fin de sesión y leído por el trigger de arranque de la sesión siguiente.
+Las instrucciones son policy más function metadata. El state es session persistence. El scope es una política de autorización por tarea. El feedback es un registro de invocaciones escrito en una cola. La verificación es una función determinista disparada al cierre de la tarea que falla cerrada. La revisión es un worker separado con acceso de solo lectura a los artefactos del constructor y acceso de solo escritura a los reportes de revisión. El handoff es un registro durable emitido por un trigger de fin de sesión y leído por el trigger de arranque de la sesión siguiente.
 
 ### Lo que los decks dejan fuera
 
@@ -64,10 +64,10 @@ El vocabulario cambia en cada ciclo de release. Las primitivas no. Un equipo que
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Qué primitiva falta con más frecuencia en un producto de agent que de otra manera se ve completo? Expected: la cola, porque sin un buffer durable el tablero, el log de feedback y el inbox de revisión son mensajes de chat que se desvanecen.
-- **Nivel 3:** El deck dice que sus hooks son una frontera de seguridad. Pon a prueba la afirmación. Expected: un hook es un trigger más una función dentro del runtime, y una frontera de seguridad es una política de autorización enforcement fuera del alcance del agent, así que pregunta dónde vive la política y quién puede cambiarla.
-- **Nivel 4:** Dos vendors describen lo mismo como un handoff y como un checkpoint. ¿Cómo lo distingues? Expected: mapea ambos a persistencia y triggers, y mira si el registro lo lee el trigger de arranque de la sesión siguiente, lo que lo hace un handoff, o la misma sesión al reanudar, lo que lo hace un checkpoint.
-- **Nivel 4:** ¿Qué haría legítima una novena primitiva? Expected: una capacidad que no se pueda construir con las ocho, lo cual es raro, así que la primera comprobación es si es una variante de estado compartido o una variante de policy que no has visto.
+- **Nivel 3:** ¿Qué primitiva falta con más frecuencia en un producto de agent que de otra manera se ve completo? Esperado: la cola, porque sin un buffer durable el tablero, el log de feedback y el inbox de revisión son mensajes de chat que se desvanecen.
+- **Nivel 3:** El deck dice que sus hooks son una frontera de seguridad. Pon a prueba la afirmación. Esperado: un hook es un trigger más una función dentro del runtime, y una frontera de seguridad es una política de autorización enforcement fuera del alcance del agent, así que pregunta dónde vive la política y quién puede cambiarla.
+- **Nivel 4:** Dos vendors describen lo mismo como un handoff y como un checkpoint. ¿Cómo lo distingues? Esperado: mapea ambos a persistencia y triggers, y mira si el registro lo lee el trigger de arranque de la sesión siguiente, lo que lo hace un handoff, o la misma sesión al reanudar, lo que lo hace un checkpoint.
+- **Nivel 4:** ¿Qué haría legítima una novena primitiva? Esperado: una capacidad que no se pueda construir con las ocho, lo cual es raro, así que la primera comprobación es si es una variante de estado compartido o una variante de policy que no has visto.
 
 ## Respuestas equivocadas
 

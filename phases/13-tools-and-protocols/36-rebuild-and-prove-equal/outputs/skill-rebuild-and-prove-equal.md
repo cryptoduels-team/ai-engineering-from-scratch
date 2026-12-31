@@ -1,85 +1,85 @@
 ---
 name: rebuild-and-prove-equal
-description: Prove a rebuilt function equal to the original with a differential grid, a relocation-aware byte compare, and an evidence-backed proof record.
+description: Prueba que una función reconstruida es igual a la original con una rejilla diferencial, una comparación de bytes consciente de reubicaciones y un registro de prueba respaldado por evidencia.
 version: 1.0.0
 phase: 13
 lesson: 36
 tags: [reverse-engineering, differential-testing, elf, relocations, mcp, evidence]
 ---
 
-Given an original object file we own, function evidence from an analysis provider, and a candidate rebuild in C, produce a two-legged proof and a proof record that names every evidence id it rests on. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dado un archivo de objeto original que poseemos, evidencia de funciones de un proveedor de análisis y una reconstrucción candidata en C, produce una prueba de dos patas y un registro de prueba que nombre cada id de evidencia en el que se apoya. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- The original object or executable, its SHA-256, and proof that we wrote and compiled it.
-- The exact compiler, version, target, and flags that built the original.
-- The instruction listing and pseudocode of each target function, with their evidence ids.
-- The candidate rebuild, one function per file, with the same function names as the original.
-- The integer width and signedness of every operand, read from the listing.
-- The architecture the proof runs on, and whether the original object can be linked on it.
-- For each relocation inside a function: offset, type, width, target section, and the shape of the data it points at.
+- El objeto o ejecutable original, su SHA-256 y prueba de que lo escribimos y compilamos.
+- El compilador, la versión, el destino y los flags exactos que compilaron el original.
+- El listado de instrucciones y el pseudocódigo de cada función destino, con sus ids de evidencia.
+- La reconstrucción candidata, una función por archivo, con los mismos nombres de función que el original.
+- El ancho entero y la signatura de cada operando, leídos del listado.
+- La arquitectura donde corre la prueba, y si el objeto original puede enlazarse en ella.
+- Para cada reubicación dentro de una función: desplazamiento, tipo, ancho, sección destino y la forma de los datos a los que apunta.
 
-## Procedure
+## Procedimiento
 
-1. Read the listing before the pseudocode. Write the rebuild from the operations the listing shows.
-2. Record the evidence id of every record the rebuild came from.
-3. Build an input grid with one class per hazard: zero guard, negative, rounding, overflow, trap, and each branch boundary.
-4. Add the inputs that make every intermediate wrap at the width the listing uses.
-5. Compile the original, the renamed candidate, and a driver into one program. Link the original object when the host can run it.
-6. Install a `SIGFPE` handler in the driver so a divide trap becomes a recorded outcome.
-7. Run the grid. Record every cell with inputs, original output, candidate output, and class.
-8. Check the original column against a model of the target semantics. Report every disagreement.
-9. Recompile the candidate with the exact original flags.
-10. Read both objects: symbol offset and size, function bytes, and the `.rela` records inside the function.
-11. Mask every relocation field, then compare sizes and bytes.
-12. Compare relocation records by offset, type, and target section. Treat a different addend as a different offset, not a failure.
-13. Read the constants each relocation points at and compare them entry by entry.
-14. Write one claim per leg per function with status `pass`, `fail`, or `unknown`.
-15. Aggregate fail first, then unknown. Never report `pass` for a claim that did not run.
-16. Mint the proof record with `predicate_type`, `operation`, `confidence`, `authority`, the claims, and the evidence links. Hash it for its id.
+1. Lee el listado antes del pseudocódigo. Escribe la reconstrucción a partir de las operaciones que muestra el listado.
+2. Registra el id de evidencia de cada registro del que vino la reconstrucción.
+3. Construye una rejilla de entradas con una clase por peligro: guarda de cero, negativo, redondeo, desbordamiento, trap y cada frontera de rama.
+4. Añade las entradas que hacen que cada intermedio dé la vuelta al ancho que usa el listado.
+5. Compila el original, el candidato renombrado y un driver en un solo programa. Enlaza el objeto original cuando el host pueda ejecutarlo.
+6. Instala un manejador de `SIGFPE` en el driver para que un trap de división se convierta en un resultado registrado.
+7. Ejecuta la rejilla. Registra cada celda con entradas, salida del original, salida del candidato y clase.
+8. Comprueba la columna del original contra un modelo de la semántica del destino. Informa cada discrepancia.
+9. Recompila el candidato con los flags originales exactos.
+10. Lee ambos objetos: desplazamiento y tamaño de símbolo, bytes de función y los registros `.rela` dentro de la función.
+11. Enmascara cada campo de reubicación y luego compara tamaños y bytes.
+12. Compara los registros de reubicación por desplazamiento, tipo y sección destino. Trata un addend distinto como un desplazamiento distinto, no como un fallo.
+13. Lee las constantes a las que apunta cada reubicación y compáralas entrada por entrada.
+14. Escribe una afirmación por pata por función con estado `pass`, `fail` o `unknown`.
+15. Agrega primero fail, luego unknown. Nunca informes `pass` para una afirmación que no se ejecutó.
+16. Acuña el registro de prueba con `predicate_type`, `operation`, `confidence`, `authority`, las afirmaciones y los enlaces de evidencia. Calcula su hash para el id.
 
-## Required matrix
+## Matriz requerida
 
-For every function, report:
+Para cada función, informa:
 
-- function name, original offset, and size in bytes
-- evidence ids of the listing and pseudocode records
-- grid size and the count per class
-- naive test count and result
-- grid mismatches with the first three cells in full
-- host architecture and whether the original was the fixture object or a native build of its source
-- model disagreements with the observed original
-- candidate size, masked ranges, differing offsets
-- relocation records on both sides with target section and addend
-- referenced constants on both sides
-- claim statuses and the aggregate status
-- proof record id
+- nombre de función, desplazamiento original y tamaño en bytes
+- ids de evidencia de los registros de listado y pseudocódigo
+- tamaño de la rejilla y el conteo por clase
+- conteo y resultado de la prueba ingenua
+- discordancias de la rejilla con las tres primeras celdas completas
+- arquitectura del host y si el original fue el objeto fixture o una compilación nativa de su fuente
+- discrepancias del modelo con el original observado
+- tamaño del candidato, rangos enmascarados, desplazamientos que difieren
+- registros de reubicación en ambos lados con sección destino y addend
+- constantes referenciadas en ambos lados
+- estados de las afirmaciones y el estado agregado
+- id del registro de prueba
 
-## Hard rejects
+## Rechazos duros
 
-- Calling a rebuild equal because hand-written tests passed.
-- A grid without overflow inputs for every multiply, add, or subtract in the function.
-- A grid that skips the architecture-dependent trap cell without saying so.
-- Comparing bytes without masking relocation fields.
-- Masking relocation fields without comparing the constants they point at.
-- Reporting byte equality across different compilers, versions, or flags.
-- Treating size equality as acceptance.
-- Reading a model's output as an observation. The model is derived evidence.
-- A claim with status `pass` and no evidence id.
-- An aggregate `pass` while any claim is `unknown`.
-- A proof record whose id does not recompute from its content.
-- Any analysis of a program we do not own or have written authorization for.
+- Llamar igual a una reconstrucción porque pasaron pruebas escritas a mano.
+- Una rejilla sin entradas de desbordamiento para cada multiplicación, suma o resta de la función.
+- Una rejilla que omite la celda de trap dependiente de la arquitectura sin decirlo.
+- Comparar bytes sin enmascarar los campos de reubicación.
+- Enmascarar campos de reubicación sin comparar las constantes a las que apuntan.
+- Informar igualdad de bytes entre compiladores, versiones o flags distintos.
+- Tratar la igualdad de tamaño como aceptación.
+- Leer la salida de un modelo como una observación. El modelo es evidencia derivada.
+- Una afirmación con estado `pass` y sin id de evidencia.
+- Un `pass` agregado mientras alguna afirmación es `unknown`.
+- Un registro de prueba cuyo id no se recalcula desde su contenido.
+- Cualquier análisis de un programa que no poseemos o para el que no tenemos autorización escrita.
 
 ## Produce
 
-Return these sections:
+Devuelve estas secciones:
 
-1. Evidence: the records the rebuild came from, by id, with their limitations.
-2. Candidate: the C text and the listing operations it maps to.
-3. Leg One: grid design, counts per class, naive result, mismatches, model check, host and original kind.
-4. Leg Two: sizes, masked ranges, byte result, relocation records, referenced constants.
-5. Claims: one row per claim with status and evidence ids.
-6. Proof Record: the JSON record and its `ev_` id.
-7. Unknowns: every input class, architecture, or compiler the proof did not cover.
+1. Evidencia: los registros de los que vino la reconstrucción, por id, con sus limitaciones.
+2. Candidato: el texto en C y las operaciones del listado a las que corresponde.
+3. Pata uno: diseño de la rejilla, conteos por clase, resultado ingenuo, discordancias, comprobación del modelo, host y tipo de original.
+4. Pata dos: tamaños, rangos enmascarados, resultado de bytes, registros de reubicación, constantes referenciadas.
+5. Afirmaciones: una fila por afirmación con estado e ids de evidencia.
+6. Registro de prueba: el registro JSON y su id `ev_`.
+7. Desconocidos: cada clase de entrada, arquitectura o compilador que la prueba no cubrió.
 
-End with the first failing claim. If every claim passed, state the grid, flags, and architecture the pass covers.
+Termina con la primera afirmación que falla. Si todas las afirmaciones pasaron, declara la rejilla, los flags y la arquitectura que cubre el pass.

@@ -1,10 +1,10 @@
 # HTTP+JSON
 
-> HTTP+JSON nombra cada operación con un verbo y una ruta de las anotaciones `google.api.http` del proto, y envía los mensajes de petición y respuesta como cuerpos JSON simples.
+> HTTP+JSON nombra cada operación con un verbo y una ruta de las anotaciones `google.api.http` del proto, y envía petición y respuesta como cuerpos JSON simples.
 
 El planner repite su primera ejecución de pruebas sobre la segunda interface de `test-runner`, `http://localhost:41241/a2a/rest` con el binding `HTTP+JSON`. Responden el mismo agente y el mismo almacén de tareas, en `16-rest-binding.http`, y solo el envelope difiere de `03-blocking-task.http`.
 
-Al terminar esta sección puedes mapear cualquier operación a su ruta, fijar su content type, y enviar un `tenant` cuando la card lo pida.
+Al terminar esta sección puedes mapear cualquier operación a su ruta y fijar su content type. También puedes enviar un `tenant` cuando la card lo pida.
 
 ## Rutas desde el proto
 
@@ -45,7 +45,7 @@ Content-Type: application/a2a+json
 id: fig-two-json-bindings
 kind: comparison
 title: SendMessage y GetTask en dos bindings JSON
-claim: JSON-RPC hace POST de cada operación a una URL y la nombra en el cuerpo, HTTP+JSON la nombra con un verbo y una ruta, y gRPC llama un rpc.
+claim: JSON-RPC hace POST de cada operación a una URL y la nombra en el cuerpo, HTTP+JSON la nombra con verbo y ruta, y gRPC usa rpc.
 caption: Cada fila es una operación, encabezada por su línea rpc de a2a.proto. Las negritas marcan dónde nombra cada binding la operación, y la tipografía en cursiva nombra el mensaje que llena ese lugar. A la izquierda, las capturas blocking-task y polling. A la derecha, la captura HTTP+JSON. Ids acortados a 8 caracteres.
 ```
 
@@ -63,7 +63,7 @@ Un error usa el código de status HTTP y la forma JSON de `google.rpc.Status` en
 
 Aquí el valor también puede viajar en la ruta. Cada rpc tiene una segunda forma `google.api.http` con un prefijo `/{tenant}`, como `post: "/{tenant}/message:send"` {{proto A2AService}}. Solo el proto lista estas rutas, y §5.3, §11.3, y §11.5 muestran las simples {{spec §11.3}}. En JSON-RPC el valor es `params.tenant`, y en gRPC es el campo del mensaje. La guía de migración describe esto como tenant scoping integrado en las peticiones gRPC {{docs whats-new-v1}}, lo cual lo subestima.
 
-La guía del proyecto nombra tres claves de ruteo para varios agentes en un host: un prefijo de URL, la credencial, y el campo `tenant` {{docs multi-tenancy}}. Un despliegue puede usar más de una de ellas {{docs multi-tenancy}}.
+La guía del proyecto nombra tres claves de ruteo en un host: un prefijo de URL, la credencial y el campo `tenant` {{docs multi-tenancy}}. Un despliegue puede usar varias {{docs multi-tenancy}}.
 
 El cliente del SDK de referencia envuelve el transporte en un `TenantTransportDecorator` cuando la interface escogida fija un tenant {{sdk src/a2a/client/client_factory.py}} {{sdk src/a2a/client/transports/tenant_decorator.py}}. Su transporte HTTP+JSON pone el valor en el prefijo de la ruta {{sdk src/a2a/client/transports/rest.py}}. Su servidor monta cada ruta de nuevo bajo `/{tenant}`, copia el valor al contexto de la llamada, y nunca lo compara con la card {{sdk src/a2a/server/routes/rest_routes.py}} {{sdk src/a2a/server/routes/rest_dispatcher.py}}. El agente lee `RequestContext.tenant` y decide qué significa {{sdk src/a2a/server/agent_execution/context.py}}.
 

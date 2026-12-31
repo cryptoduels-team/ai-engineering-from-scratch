@@ -2,10 +2,10 @@
 
 > Un compilador optimizador reemplaza los constructos del código fuente con formas de instrucciones más baratas. Cada forma tiene una derivación, y esta lección construye el reconocedor que ejecuta la derivación hacia atrás y la comprueba contra el código fuente.
 
-**Type:** Build
-**Languages:** Python, TypeScript, C, ensamblador x86-64, ensamblador AArch64
-**Prerequisites:** Fase 13 · 33 (desensamblado y flujo de control), Fase 13 · 34 (elevación a pseudocódigo), Fase 13 · 38 (convenciones de llamada)
-**Time:** ~150 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript, C, ensamblador x86-64, ensamblador AArch64
+**Prerrequisitos:** Fase 13 · 33 (desensamblado y flujo de control), Fase 13 · 34 (elevación a pseudocódigo), Fase 13 · 38 (convenciones de llamada)
+**Tiempo:** ~150 minutos
 
 ## Objetivos de aprendizaje
 

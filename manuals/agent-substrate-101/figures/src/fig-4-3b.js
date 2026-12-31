@@ -51,22 +51,23 @@ module.exports = figure('fig-4-3b', {
   f.text(px(marked) + 6, 90, `WORKER_STATE_UNAVAILABLE tras ${Math.round(marked)} s`, { size: 11, hue: 'rose' });
   f.rule(px(drained), 88, px(drained), 118, { hue: 'ink' });
   f.text(px(drained) - 6, 124, `pods evictados, ${clock(drained)}`, { size: 11, anchor: 'end', hue: 'ink-soft' });
-  f.text(px(0), 124, 'ACTIVE', { size: 11, hue: 'violet' });
+  f.text(px(0), 132, 'ACTIVE', { size: 11, hue: 'violet' });
 
   track(152, 'actor u1', 'suspendido, sync');
   band(152, 0, before[0].start, 'teal');
   band(152, before[0].start, crashed.end, 'amber');
   band(152, crashed.end, started, 'rose');
+  f.rule(px(before[0].start), 134, px(before[0].start), 152, { hue: 'ink' });
   f.text(px(before[0].start) + 6, 146, `RESUMING en el node detenido, ${clock(crashed.end - before[0].start)}`, { size: 11, hue: 'amber' });
   f.rule(px(crashed.end), 150, px(crashed.end), 174, { hue: 'ink' });
   f.text(px(crashed.end) - 6, 180, `ACTOR_STATE_CRASHED a ${clock(crashed.end)}`, { size: 11, anchor: 'end', hue: 'rose' });
 
-  track(208, 'requests', 'una barra por cada una');
-  for (const p of probes) f.rect(px(p.start), 208, Math.max(1.2, px(p.end) - px(p.start)), 14, { fill: color('rose-ink'), stroke: 'none' });
-  f.text(px(before[0].start), 238, `${timeouts} veces 504 tras 10 s, ${refused} veces 503`, { size: 11, hue: 'rose' });
-  f.text(px(before[0].start), 252, 'actor lab-n/u1 unavailable', { size: 11, hue: 'rose' });
-  f.text(X1, 238, `${after.length} veces 503 de inmediato`, { size: 11, anchor: 'end', hue: 'rose' });
-  f.text(X1, 252, 'AssignWorker prerequisite not met', { size: 11, anchor: 'end', hue: 'rose' });
+  f.text(20, 208, 'requests, una barra por cada una', { size: 11, serif: true, hue: 'ink-soft' });
+  for (const p of probes) f.rect(px(p.start), 216, Math.max(1.2, px(p.end) - px(p.start)), 14, { fill: color('rose-ink'), stroke: 'none' });
+  f.text(20, 246, `${timeouts} veces 504 tras 10 s, ${refused} veces 503`, { size: 11, hue: 'rose' });
+  f.text(20, 260, 'actor lab-n/u1 unavailable', { size: 11, hue: 'rose' });
+  f.text(X1, 246, `${after.length} veces 503 de inmediato`, { size: 11, anchor: 'end', hue: 'rose' });
+  f.text(X1, 260, 'AssignWorker prerequisite not met', { size: 11, anchor: 'end', hue: 'rose' });
 
   f.rule(px(0), 272, px(SPAN), 272, { hue: 'ink' });
   for (let s = 0; s <= SPAN; s += 60) {

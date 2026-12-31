@@ -45,9 +45,9 @@ Un tensor es un arreglo multidimensional con tres propiedades críticas: shape, 
 ```python
 import torch
 
-x = torch.zeros(3, 4)           # shape: (3, 4), dtype: float32, device: cpu
-x = torch.randn(2, 3, 224, 224) # batch of 2 RGB images, 224x224
-x = torch.tensor([1, 2, 3])     # from a Python list
+x = torch.zeros(3, 4)           # forma: (3, 4), tipo de datos: float32, dispositivo: cpu
+x = torch.randn(2, 3, 224, 224) # lote de 2 imágenes RGB de 224x224
+x = torch.tensor([1, 2, 3])     # a partir de una lista de Python
 ```
 
 **Shape** es la dimensionalidad. Un escalar tiene shape (), un vector (n,), una matriz (m, n), y un lote de imágenes (batch, channels, height, width).
@@ -76,10 +76,10 @@ Cada operación requiere que todos los tensores estén en el mismo device. Este 
 
 ```python
 x = torch.randn(2, 3, 4)
-x.view(2, 12)      # reshape to (2, 12) -- must be contiguous
-x.reshape(6, 4)    # reshape to (6, 4) -- works always
+x.view(2, 12)      # cambia la forma a (2, 12); los datos deben ser contiguos
+x.reshape(6, 4)    # cambia la forma a (6, 4); funciona en ambos casos
 x.permute(2, 0, 1) # reorder dimensions
-x.unsqueeze(0)     # add dimension: (1, 2, 3, 4)
+x.unsqueeze(0)     # añade una dimensión: (1, 2, 3, 4)
 x.squeeze()        # remove size-1 dimensions
 ```
 
@@ -89,11 +89,11 @@ Tu mini framework exigía que implementaras backward() para cada módulo. PyTorc
 
 ```mermaid
 graph LR
-    x["x (leaf)"] --> mul["*"]
-    w["w (leaf, requires_grad)"] --> mul
+    x["x (hoja)"] --> mul["*"]
+    w["w (hoja, requires_grad)"] --> mul
     mul --> add["+"]
-    b["b (leaf, requires_grad)"] --> add
-    add --> loss["loss"]
+    b["b (hoja, requires_grad)"] --> add
+    add --> loss["pérdida"]
     loss --> |".backward()"| add
     add --> |"grad"| b
     add --> |"grad"| mul
@@ -174,7 +174,7 @@ Nota: `CrossEntropyLoss` combina `LogSoftmax` + `NLLLoss` internamente. Pásale 
 |-----------|-------------|-----------|
 | SGD(params, lr, momentum) | CNNs, pipelines bien afinados | 0.01--0.1 |
 | Adam(params, lr) | Punto de partida por defecto | 1e-3 |
-| AdamW(params, lr, weight_decay) | Transformers, fine-tuning | 1e-4--1e-3 |
+| AdamW(params, lr, weight_decay) | Transformers, ajuste fino | 1e-4--1e-3 |
 | LBFGS(params) | Escala pequeña, segundo orden | 1.0 |
 
 ### El bucle de entrenamiento
@@ -184,9 +184,9 @@ Todo bucle de entrenamiento de PyTorch sigue el mismo patrón de 5 pasos. Ya lo 
 ```mermaid
 sequenceDiagram
     participant D as DataLoader
-    participant M as Model
-    participant L as Loss fn
-    participant O as Optimizer
+    participant M as Modelo
+    participant L as Función de pérdida
+    participant O as Optimizador
 
     loop Each Epoch
         D->>M: batch = next(dataloader)
@@ -252,7 +252,7 @@ Esto mueve recursivamente cada parámetro y buffer a la GPU. Luego mueve cada lo
 inputs, targets = inputs.to(device), targets.to(device)
 ```
 
-**La precisión mixta** reduce a la mitad el uso de memoria y duplica el throughput en GPUs modernas (A100, H100, RTX 4090) al ejecutar forward/backward en float16 mientras se mantienen los pesos maestros en float32:
+**La precisión mixta** reduce a la mitad el uso de memoria y duplica el rendimiento en GPUs modernas (A100, H100, RTX 4090) al ejecutar forward/backward en float16 mientras se mantienen los pesos maestros en float32:
 
 ```python
 from torch.amp import autocast, GradScaler
@@ -507,7 +507,7 @@ Esta lección produce dos artefactos:
 
 2. **Implementa un buscador de learning rate.** Entrena durante una época con un learning rate que crece exponencialmente (de 1e-7 a 1.0). Grafica la pérdida frente al LR. El LR óptimo está justo antes de que la pérdida empiece a subir. Usa esto para elegir un mejor LR para el modelo MNIST.
 
-3. **Migra a GPU con precisión mixta.** Añade `torch.amp.autocast` y `GradScaler` al bucle de entrenamiento. Mide el throughput (muestras/segundo) con y sin precisión mixta en GPU. En una A100, espera una aceleración de ~2x.
+3. **Migra a GPU con precisión mixta.** Añade `torch.amp.autocast` y `GradScaler` al bucle de entrenamiento. Mide el rendimiento (muestras/segundo) con y sin precisión mixta en GPU. En una A100, espera una aceleración de ~2x.
 
 4. **Construye un Dataset personalizado.** Descarga Fashion-MNIST (mismo formato que MNIST pero con prendas de ropa). Implementa una clase `FashionMNISTDataset(Dataset)` con `__getitem__` y `__len__`. Entrena el mismo MLP y compara la precisión. Fashion-MNIST es más difícil -- espera ~88% frente a ~98%.
 

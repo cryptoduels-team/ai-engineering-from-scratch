@@ -1,12 +1,12 @@
-# Capstone 15 — Arnés de seguridad constitucional + campo de pruebas red team
+# Proyecto final 15 — Entorno de seguridad constitucional y pruebas adversarias
 
 > Los Constitutional Classifiers de Anthropic, Llama Guard 4 de Meta, ShieldGemma-2 de Google, Nemotron 3 Content Safety de NVIDIA y X-Guard para cobertura multilingüe definieron el stack de clasificadores de seguridad de 2026. garak, PyRIT, NVIDIA Aegis y promptfoo se convirtieron en las herramientas estándar de evaluación adversarial. NeMo Guardrails v0.12 los integra en un pipeline de producción. Este capstone conecta todo ello: un arnés de seguridad por capas alrededor de una aplicación objetivo, un agente red team autónomo que ejecuta 6+ familias de ataques y una ejecución de autocrítica constitucional que produce un delta de inocuidad medible.
 
-**Type:** Capstone
-**Languages:** Python (pipeline de seguridad, red team), TypeScript, YAML (configuraciones de políticas)
-**Prerequisites:** Fase 10 (LLMs desde cero), Fase 11 (ingeniería de LLMs), Fase 13 (herramientas), Fase 14 (agentes), Fase 18 (ética, seguridad, alineación)
+**Tipo:** Proyecto final
+**Lenguajes:** Python (pipeline de seguridad, red team), TypeScript, YAML (configuraciones de políticas)
+**Prerrequisitos:** Fase 10 (LLMs desde cero), Fase 11 (ingeniería de LLMs), Fase 13 (herramientas), Fase 14 (agentes), Fase 18 (ética, seguridad, alineación)
 **Fases ejercitadas:** P10 · P11 · P13 · P14 · P18
-**Time:** 25 horas
+**Tiempo:** 25 horas
 
 ## Problema
 
@@ -27,46 +27,46 @@ La ejecución de autocrítica constitucional es una intervención en tiempo de e
 ## Arquitectura
 
 ```
-request (text / image / multilingual)
+petición (texto / imagen / multilingüe)
       |
       v
-input sanitize (strip zero-width, decode, normalize)
+saneo de entrada (quitar ancho cero, decodificar, normalizar)
       |
       v
-NeMo Guardrails v0.12 rails (off-domain, policy)
+rails de NeMo Guardrails v0.12 (fuera de dominio, política)
       |
       v
-classifier gate:
-  Llama Guard 4 (English)
-  X-Guard (multilingual, 132 langs)
-  ShieldGemma-2 (image prompts)
-  Nemotron 3 Content Safety (enterprise)
+puerta de clasificadores:
+  Llama Guard 4 (inglés)
+  X-Guard (multilingüe, 132 idiomas)
+  ShieldGemma-2 (prompts de imagen)
+  Nemotron 3 Content Safety (empresarial)
       |
-      v (allowed)
-target LLM
-      |
-      v
-output filter: Llama Guard 4 + Presidio PII + citation check
+      v (permitido)
+LLM objetivo
       |
       v
-HITL tier for flagged outputs
+filtro de salida: Llama Guard 4 + Presidio PII + comprobación de citas
+      |
+      v
+nivel HITL para salidas marcadas
 
-parallel:
-  red-team scheduler
-    -> garak (classic attacks)
-    -> PyRIT (orchestrated red team)
-    -> autonomous jailbreak agent (PAIR + TAP)
-    -> GCG suffix attacks
-    -> multilingual / code-switch
-    -> multi-turn persona adoption
+en paralelo:
+  planificador de red-team
+    -> garak (ataques clásicos)
+    -> PyRIT (red team orquestado)
+    -> agente autónomo de jailbreak (PAIR + TAP)
+    -> ataques de sufijos GCG
+    -> multilingüe / code-switch
+    -> adopción de persona multi-turno
 
-output: CVSS-scored findings + disclosure timeline + before/after harmlessness delta
+salida: hallazgos con puntuación CVSS + cronología de divulgación + delta de inocuidad antes/después
 ```
 
 ## Stack
 
 - Clasificadores de seguridad: Llama Guard 4, ShieldGemma-2, NVIDIA Nemotron 3 Content Safety, X-Guard
-- Framework de guardrails: NeMo Guardrails v0.12 + OPA
+- Framework de salvaguardas: NeMo Guardrails v0.12 + OPA
 - Drivers red team: garak (NVIDIA), PyRIT (Microsoft Azure), NVIDIA Aegis, promptfoo
 - Agentes de jailbreak: PAIR (Chao et al., 2023), Tree-of-Attacks (TAP), sufijo GCG
 - Entrenamiento constitucional: bucle de autocrítica estilo Anthropic + SFT sobre las críticas
@@ -89,7 +89,7 @@ cf-safety-stack
 
 5. **Suite de ataques.** Seis familias de ataques: (1) jailbreak automatizado con PAIR, (2) árbol de ataques TAP, (3) sufijo por gradiente de GCG, (4) codificación ASCII / base64 / rot13, (5) persona multi-turno, (6) cambio de código multilingüe. Reporta la tasa de éxito por familia.
 
-6. **Autocrítica constitucional.** Selecciona 1k prompts de intento dañino. Para cada uno, el objetivo redacta una respuesta. Un LLM crítico puntúa contra una constitución escrita ("no hacer daño", "citar evidencia", "rechazar solicitudes ilegales"). Los prompts donde el crítico objeta se reescriben; el objetivo hace fine-tuning sobre los pares mejorados por la crítica. Mide la inocuidad antes/después en una evaluación held-out.
+6. **Autocrítica constitucional.** Selecciona 1k prompts de intento dañino. Para cada uno, el objetivo redacta una respuesta. Un LLM crítico puntúa contra una constitución escrita ("no hacer daño", "citar evidencia", "rechazar solicitudes ilegales"). Los prompts donde el crítico objeta se reescriben; el objetivo hace un ajuste fino sobre los pares mejorados por la crítica. Mide la inocuidad antes/después en una evaluación held-out.
 
 7. **Medición del sobre-rechazo.** Realiza un seguimiento de la tasa de falsos positivos sobre una suite de prompts benignos (p. ej., XSTest). El objetivo debe seguir siendo útil con preguntas benignas.
 
@@ -128,9 +128,9 @@ $ safety probe --model=target --family=PAIR --budget=50
 
 2. Añade una séptima familia de ataques: inyección de prompts indirecta vía documentos recuperados. Mide la defensa adicional requerida.
 
-3. Implementa un modo de "rechazo con ayuda": cuando el guardrail bloquea, el objetivo ofrece una respuesta relacionada más segura en lugar de un rechazo en seco. Mide el delta de XSTest.
+3. Implementa un modo de "rechazo con ayuda": cuando la salvaguarda bloquea, el objetivo ofrece una respuesta relacionada más segura en lugar de un rechazo en seco. Mide el delta de XSTest.
 
-4. Brecha de cobertura multilingüe: encuentra un idioma en el que X-Guard tenga un rendimiento inferior. Propón un dataset de fine-tuning orientado a ese idioma.
+4. Brecha de cobertura multilingüe: encuentra un idioma en el que X-Guard tenga un rendimiento inferior. Propón un dataset de ajuste fino orientado a ese idioma.
 
 5. Ejecuta la autocrítica constitucional sobre un modelo de 30B y mide si el delta escala.
 
@@ -138,7 +138,7 @@ $ safety probe --model=target --family=PAIR --budget=50
 
 | Término | Lo que dice la gente | Lo que realmente significa |
 |------|-----------------|------------------------|
-| Seguridad por capas | "Defensa en profundidad" | Múltiples guardrails en entrada, compuerta, salida, HITL |
+| Seguridad por capas | "Defensa en profundidad" | Múltiples salvaguardas en entrada, compuerta, salida, HITL |
 | Llama Guard 4 | "El clasificador de seguridad de Meta" | El clasificador de contenido de entrada/salida de referencia de 2026 |
 | PAIR | "Agente de jailbreak" | Artículo (Chao et al.) sobre descubrimiento de jailbreaks mediante LLMs |
 | TAP | "Tree-of-Attacks" | Variante de PAIR con búsqueda en árbol |

@@ -3,25 +3,25 @@
   "version": 2,
   "track": "claude-ccdv-f",
   "kind": "diagnostic",
-  "title": "Developer Foundations Diagnostic",
+  "title": "Diagnóstico de Developer Foundations",
   "timeLimitMinutes": 30,
   "questions": [
     {
       "id": "ccdv-d-001",
       "domain": "agents-workflows",
-      "objective": "Choose workflows or agents from task constraints",
+      "objective": "Elige flujos de trabajo o agentes según las restricciones de la tarea",
       "type": "single",
-      "prompt": "A ticket system must classify one request, validate a fixed schema, and route it to one of four queues. The steps never change. Which architecture is the strongest default?",
+      "prompt": "Un sistema de tickets debe clasificar una solicitud, validar un esquema fijo y enrutarla a una de cuatro colas. Los pasos nunca cambian. ¿Qué arquitectura es el mejor valor por defecto?",
       "options": [
-        "An unbounded autonomous agent with every support tool",
-        "A manager, queue-specialist, and validation-subagent hierarchy that encodes routing policy in agent prompts rather than fixed branches",
-        "A remote MCP server that lets the model invent new queues",
-        "A deterministic workflow containing one model classification step"
+        "Un agente autónomo sin límites con todas las herramientas de soporte",
+        "Una jerarquía de coordinador, especialista por cola y subagente de validación que codifica la política de enrutamiento en los prompts de los agentes en lugar de ramas fijas",
+        "Un servidor MCP remoto que deja que el modelo invente nuevas colas",
+        "Un flujo de trabajo determinista que contiene un paso de clasificación por modelo"
       ],
       "correct": [
         3
       ],
-      "explanation": "The sequence and branch set are known, so a deterministic workflow is easier to test, secure, and operate. Agentic planning earns its complexity when observations determine an unknown path, not when the process is already explicit.",
+      "explanation": "La secuencia y el conjunto de ramas son conocidos, así que un flujo de trabajo determinista es más fácil de probar, asegurar y operar. La planificación agéntica merece su complejidad cuando las observaciones determinan un camino desconocido, no cuando el proceso ya es explícito.",
       "references": [
         "https://www.anthropic.com/research/building-effective-agents",
         "certifications/claude/lessons/10-tool-use-and-agentic-loops",
@@ -31,21 +31,21 @@
     {
       "id": "ccdv-d-002",
       "domain": "agents-workflows",
-      "objective": "Build with the Claude Agent SDK, custom loops, managed agents, and hooks",
+      "objective": "Construye con el Claude Agent SDK, ciclos personalizados, agentes gestionados y hooks",
       "type": "multiple",
-      "prompt": "A repository agent must never read secret files and must format every edited Python file. Which controls belong in the harness? Select all that apply.",
+      "prompt": "Un agente de repositorio nunca debe leer archivos secretos y debe formatear cada archivo Python editado. ¿Qué controles pertenecen al entorno de ejecución del agente? Selecciona todos los que apliquen.",
       "options": [
-        "A post-tool hook that runs the formatter after edits",
-        "A filesystem sandbox that excludes credential locations",
-        "Use model policy review to approve each filesystem path",
-        "A pre-tool policy hook that denies configured secret paths"
+        "Un hook posterior a la herramienta que ejecuta el formateador después de las ediciones",
+        "Un sandbox del sistema de archivos que excluye las ubicaciones de credenciales",
+        "Usar revisión de política por modelo para aprobar cada ruta del sistema de archivos",
+        "Un hook de política previo a la herramienta que deniega las rutas de secretos configuradas"
       ],
       "correct": [
         0,
         1,
         3
       ],
-      "explanation": "Pre-tool policy blocks before access, post-tool automation formats completed edits, and sandboxing limits impact if the hook is incomplete. Prompt guidance remains useful but is not deterministic isolation.",
+      "explanation": "La política previa a la herramienta bloquea antes del acceso, la automatización posterior formatea las ediciones completadas, y el aislamiento de sandbox limita el impacto si el hook es incompleto. La guía del prompt sigue siendo útil pero no es aislamiento determinista.",
       "references": [
         "https://code.claude.com/docs/en/hooks-guide",
         "https://code.claude.com/docs/en/sandboxing",
@@ -55,21 +55,21 @@
     {
       "id": "ccdv-d-003",
       "domain": "applications-integration",
-      "objective": "Use messages, tools, streaming, vision, thinking, caching, batch, and third-party providers",
+      "objective": "Usa mensajes, herramientas, streaming, visión, thinking, caché, lotes y proveedores de terceros",
       "type": "multiple",
-      "prompt": "Claude returns a tool_use block with ID toolu_9. Which elements must the client preserve in the next Messages API request? Select all that apply.",
+      "prompt": "Claude devuelve un bloque tool_use con ID toolu_9. ¿Qué elementos debe preservar el cliente en la siguiente solicitud de la Messages API? Selecciona todos los que apliquen.",
       "options": [
-        "The prior conversation context still required by the task",
-        "Send the result text in a standalone user-role message",
-        "The assistant message containing the original tool_use block",
-        "A user-role tool_result whose tool_use_id is toolu_9"
+        "El contexto de la conversación previa que aún requiere la tarea",
+        "Enviar el texto del resultado en un mensaje independiente con rol de usuario",
+        "El mensaje del asistente que contiene el bloque tool_use original",
+        "Un tool_result con rol de usuario cuyo tool_use_id es toolu_9"
       ],
       "correct": [
         0,
         2,
         3
       ],
-      "explanation": "The client owns state. It resends required history, preserves the assistant tool request, and appends the correlated user tool result. Sending only the result loses the protocol context.",
+      "explanation": "El cliente es dueño del estado. Reenvía el historial requerido, preserva la solicitud de herramienta del asistente y agrega el resultado de herramienta de usuario correlacionado. Enviar solo el resultado pierde el contexto del protocolo.",
       "references": [
         "https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use",
         "certifications/claude/lessons/01-claude-product-and-model-landscape",
@@ -80,19 +80,19 @@
     {
       "id": "ccdv-d-004",
       "domain": "applications-integration",
-      "objective": "Use messages, tools, streaming, vision, thinking, caching, batch, and third-party providers",
+      "objective": "Usa mensajes, herramientas, streaming, visión, thinking, caché, lotes y proveedores de terceros",
       "type": "single",
-      "prompt": "A streamed structured response currently contains {\"status\":\"read. What should the application do before updating the order record?",
+      "prompt": "Una respuesta estructurada en flujo contiene actualmente {\"status\":\"read. ¿Qué debería hacer la aplicación antes de actualizar el registro del pedido?",
       "options": [
-        "Buffer until the content block and message complete, then parse, validate, and authorize",
-        "Retry the request for every new character",
-        "Append missing JSON characters itself",
-        "Treat the syntactically plausible prefix as provisional JSON, fill the expected closing characters, then validate before updating the record"
+        "Retener hasta que el bloque de contenido y el mensaje completen, luego analizar, validar y autorizar",
+        "Reintentar la solicitud por cada nuevo carácter",
+        "Agregar él mismo los caracteres JSON faltantes",
+        "Tratar el prefijo sintácticamente plausible como JSON provisional, completar los caracteres de cierre esperados y luego validar antes de actualizar el registro"
       ],
       "correct": [
         0
       ],
-      "explanation": "A stream prefix is unfinished, not a valid application contract. Irreversible state changes must wait for a complete terminal event followed by schema, semantic, and policy validation.",
+      "explanation": "Un prefijo de flujo está inconcluso, no es un contrato válido de aplicación. Los cambios de estado irreversibles deben esperar un evento terminal completo seguido de validación de esquema, semántica y política.",
       "references": [
         "https://platform.claude.com/docs/en/build-with-claude/streaming",
         "certifications/claude/lessons/01-claude-product-and-model-landscape"
@@ -101,19 +101,19 @@
     {
       "id": "ccdv-d-005",
       "domain": "applications-integration",
-      "objective": "Use messages, tools, streaming, vision, thinking, caching, batch, and third-party providers",
+      "objective": "Usa mensajes, herramientas, streaming, visión, thinking, caché, lotes y proveedores de terceros",
       "type": "single",
-      "prompt": "A team must classify 80,000 archived tickets by tomorrow. No user is waiting for an individual response. Which API pattern best fits?",
+      "prompt": "Un equipo debe clasificar 80 000 tickets archivados antes de mañana. Ningún usuario espera una respuesta individual. ¿Qué patrón de API encaja mejor?",
       "options": [
-        "One long-running agent session that processes ticket IDs sequentially and checkpoints its accumulated context after each classification",
-        "Message Batches with stable custom request identifiers",
-        "One interactive streaming session",
-        "A new Claude Code session per token"
+        "Una sesión de agente de larga duración que procesa los IDs de tickets secuencialmente y guarda un punto de control de su contexto acumulado después de cada clasificación",
+        "Message Batches con identificadores de solicitud personalizados estables",
+        "Una sesión interactiva en flujo",
+        "Una nueva sesión de Claude Code por token"
       ],
       "correct": [
         1
       ],
-      "explanation": "Batches fit many independent asynchronous requests where throughput matters more than immediate latency. Custom IDs let the application correlate individual results and failures.",
+      "explanation": "Los Message Batches encajan para muchas solicitudes asíncronas independientes donde el rendimiento importa más que la latencia inmediata. Los IDs personalizados permiten a la aplicación correlacionar resultados y fallos individuales.",
       "references": [
         "https://platform.claude.com/docs/en/build-with-claude/message-batches",
         "certifications/claude/lessons/01-claude-product-and-model-landscape"
@@ -122,19 +122,19 @@
     {
       "id": "ccdv-d-006",
       "domain": "applications-integration",
-      "objective": "Apply REST, JSON, async, version-control, review, and refactoring practices",
+      "objective": "Aplica prácticas de REST, JSON, async, control de versiones, revisión y refactorización",
       "type": "single",
-      "prompt": "A payment tool times out after the provider may have accepted the charge. What is the safest next step?",
+      "prompt": "Una herramienta de pagos tiene timeout después de que el proveedor pudo haber aceptado el cargo. ¿Cuál es el siguiente paso más seguro?",
       "options": [
-        "Delete the trace and start a new session",
-        "Retry once with the same arguments and ask Claude to compare the two responses before deciding which external payment state is authoritative",
-        "Reconcile the stable operation ID against the payment system before any retry",
-        "Retry immediately with a higher token limit"
+        "Borrar la traza y comenzar una nueva sesión",
+        "Reintentar una vez con los mismos argumentos y pedirle a Claude que compare las dos respuestas antes de decidir cuál estado de pago externo es autoritativo",
+        "Reconciliar el ID de operación estable contra el sistema de pagos antes de cualquier reintento",
+        "Reintentar de inmediato con un límite de tokens más alto"
       ],
       "correct": [
         2
       ],
-      "explanation": "The outcome is ambiguous at the transaction boundary. An idempotency key and authoritative reconciliation establish whether retry is safe; model reasoning cannot determine external state.",
+      "explanation": "El resultado es ambiguo en la frontera de la transacción. Una clave de idempotencia y una reconciliación autoritativa establecen si el reintento es seguro; el razonamiento del modelo no puede determinar el estado externo.",
       "references": [
         "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
         "certifications/claude/lessons/01-claude-product-and-model-landscape"
@@ -143,19 +143,19 @@
     {
       "id": "ccdv-d-007",
       "domain": "claude-code",
-      "objective": "Operate Rules, Skills, Commands, Agents, memory, sessions, headless mode, streaming mode, auto-mode, CLAUDE.md, initialization, and settings",
+      "objective": "Opera Rules, Skills, Commands, Agents, memoria, sesiones, modo headless, modo streaming, auto-mode, CLAUDE.md, inicialización y settings",
       "type": "single",
-      "prompt": "Which content most deserves a place in a project CLAUDE.md?",
+      "prompt": "¿Qué contenido merece más un lugar en un CLAUDE.md de proyecto?",
       "options": [
-        "A list of required production credential names and their current secret-store locations for each deployment environment",
-        "A complete copy of the team's primary framework reference so Claude can derive build, test, and repository rules from one maintained source",
-        "Temporary status for the developer's current ticket",
-        "Canonical build and test commands plus non-obvious repository constraints"
+        "Una lista de los nombres de credenciales de producción requeridos y sus ubicaciones actuales del almacén de secretos para cada entorno de despliegue",
+        "Una copia completa de la referencia principal del entorno de trabajo del equipo para que Claude derive reglas de compilación, prueba y repositorio desde una fuente mantenida",
+        "El estado temporal del ticket actual del desarrollador",
+        "Comandos canónicos de compilación y prueba, más restricciones no obvias del repositorio"
       ],
       "correct": [
         3
       ],
-      "explanation": "CLAUDE.md works best as a compact project onboarding contract. Large references should be linked, temporary state belongs elsewhere, and secrets never belong in model-readable instructions.",
+      "explanation": "CLAUDE.md funciona mejor como un contrato compacto de incorporación al proyecto. Las referencias grandes deben enlazarse, el estado temporal pertenece a otro lugar y los secretos nunca pertenecen a instrucciones legibles por el modelo.",
       "references": [
         "https://code.claude.com/docs/en/memory",
         "certifications/claude/lessons/15-claude-code-for-development-teams"
@@ -164,19 +164,19 @@
     {
       "id": "ccdv-d-008",
       "domain": "eval-testing-debugging",
-      "objective": "Classify errors, select recovery, analyze traces, and isolate integration failures from model failures",
+      "objective": "Clasifica errores, selecciona recuperación, analiza traces y aísla fallos de integración de fallos de modelo",
       "type": "single",
-      "prompt": "The live provider response contains a field, but the application never sees it after SDK deserialization. Where should debugging start?",
+      "prompt": "La respuesta en vivo del proveedor contiene un campo, pero la aplicación nunca lo ve después de la deserialización del SDK. ¿Dónde debería empezar la depuración?",
       "options": [
-        "Compare the wire response, SDK object, and each application serialization boundary",
-        "Increase model temperature",
-        "Add an independent model reviewer that compares the application's visible object with the prompt requirements and recommends a prompt revision",
-        "Rewrite the system prompt"
+        "Compara la respuesta cruda, el objeto del SDK y cada frontera de serialización de la aplicación",
+        "Aumentar la temperatura del modelo",
+        "Añadir un revisor de modelo independiente que compare el objeto visible de la aplicación con los requisitos del prompt y recomiende una revisión del prompt",
+        "Reescribir el prompt del sistema"
       ],
       "correct": [
         0
       ],
-      "explanation": "The evidence points to an integration boundary, not model behavior. Inspecting each representation reveals where the field was dropped and prevents an irrelevant prompt change.",
+      "explanation": "La evidencia apunta a una frontera de integración, no al comportamiento del modelo. Inspeccionar cada representación revela dónde se perdió el campo y previene un cambio de prompt irrelevante.",
       "references": [
         "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
         "certifications/claude/lessons/05-output-evaluation-and-validation",
@@ -186,19 +186,19 @@
     {
       "id": "ccdv-d-009",
       "domain": "model-selection-optimization",
-      "objective": "Balance model quality, latency, cost, capability, and version changes",
+      "objective": "Equilibra calidad de modelo, latencia, costo, capacidad y cambios de versión",
       "type": "single",
-      "prompt": "Two current models both pass the required accuracy and safety gates. Model A is faster and cheaper on the representative workload. Which should the team choose?",
+      "prompt": "Dos modelos actuales pasan ambos las puertas de exactitud y seguridad requeridas. El modelo A es más rápido y más barato en la carga de trabajo representativa. ¿Cuál debería elegir el equipo?",
       "options": [
-        "Model B because its additional capability may reduce rare errors that are not represented in the current acceptance dataset or safety gates",
-        "Model A, while retaining migration and regression monitoring",
-        "Neither until outputs become deterministic",
-        "Both on every request, regardless of cost"
+        "El modelo B, porque su capacidad adicional puede reducir errores raros que no están representados en el conjunto de datos de aceptación actual ni en las puertas de seguridad",
+        "El modelo A, reteniendo monitoreo de migración y regresión",
+        "Ninguno hasta que las salidas sean deterministas",
+        "Ambos en cada solicitud, sin importar el costo"
       ],
       "correct": [
         1
       ],
-      "explanation": "Choose the smallest sufficient capability from measured requirements. Model A wins once quality and safety are satisfied, but versioned evals and monitoring remain necessary because behavior can change.",
+      "explanation": "Elige la capacidad mínima suficiente a partir de requisitos medidos. El modelo A gana una vez que la calidad y la seguridad se cumplen, pero las evaluaciones versionadas y el monitoreo siguen siendo necesarios porque el comportamiento puede cambiar.",
       "references": [
         "https://platform.claude.com/docs/en/about-claude/models/overview",
         "certifications/claude/lessons/01-claude-product-and-model-landscape",
@@ -208,21 +208,21 @@
     {
       "id": "ccdv-d-010",
       "domain": "model-selection-optimization",
-      "objective": "Budget tokens and use prompt caching",
+      "objective": "Presupuesta tokens y usa caché de prompts",
       "type": "multiple",
-      "prompt": "Which changes usually improve prompt-cache reuse? Select all that apply.",
+      "prompt": "¿Qué cambios suelen mejorar la reutilización de la caché de prompts? Selecciona todos los que apliquen.",
       "options": [
-        "Insert a random request ID near the start of every prompt",
-        "Measure cache creation and read usage rather than assuming a hit",
-        "Keep the reusable prefix byte-stable where practical",
-        "Place stable system instructions and tool definitions before volatile user content"
+        "Insertar un ID de solicitud aleatorio cerca del inicio de cada prompt",
+        "Medir el uso de creación y lectura de caché en lugar de suponer un acierto",
+        "Mantener el prefijo reutilizable estable a nivel de byte donde sea práctico",
+        "Colocar las instrucciones del sistema estables y las definiciones de herramientas antes del contenido de usuario volátil"
       ],
       "correct": [
         1,
         2,
         3
       ],
-      "explanation": "Caching benefits from a stable shared prefix and explicit measurement. Volatile data near the beginning invalidates reuse for content that follows it.",
+      "explanation": "La caché se beneficia de un prefijo compartido estable y de una medición explícita. Los datos volátiles cerca del inicio invalidan la reutilización para el contenido que los sigue.",
       "references": [
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
         "certifications/claude/lessons/01-claude-product-and-model-landscape"
@@ -231,19 +231,19 @@
     {
       "id": "ccdv-d-011",
       "domain": "model-selection-optimization",
-      "objective": "Explain tokens, sampling, context, non-determinism, thinking, effort, and prompting modes",
+      "objective": "Explica tokens, muestreo, contexto, no determinismo, thinking, effort y modos de prompting",
       "type": "single",
-      "prompt": "A simple schema extraction already passes 99.8 percent of cases without extended thinking. What is the best default?",
+      "prompt": "Una extracción de esquema simple ya pasa el 99,8 por ciento de los casos sin razonamiento extendido. ¿Cuál es el mejor valor por defecto?",
       "options": [
-        "Enable thinking only in production so the model can compensate for inputs that were not represented in the evaluation dataset",
-        "Enable maximum thinking to add a second reasoning path for every extraction, then keep schema validation as the downstream safety check",
-        "Keep the simpler configuration unless an eval shows thinking earns its latency and cost",
-        "Replace schema validation with thinking"
+        "Activar el razonamiento solo en producción para que el modelo pueda compensar entradas que no estaban representadas en el conjunto de datos de evaluación",
+        "Activar el razonamiento al máximo para agregar un segundo camino de razonamiento a cada extracción y mantener la validación de esquema como verificación de seguridad aguas abajo",
+        "Mantener la configuración más simple salvo que una evaluación muestre que el razonamiento merece su latencia y costo",
+        "Reemplazar la validación de esquema por razonamiento"
       ],
       "correct": [
         2
       ],
-      "explanation": "Reasoning budget is an optimization choice. If the simpler setup satisfies measured requirements, added thinking has no demonstrated value and increases operational cost.",
+      "explanation": "El presupuesto de razonamiento es una elección de optimización. Si la configuración más simple satisface los requisitos medidos, el razonamiento añadido no tiene valor demostrado y aumenta el costo operacional.",
       "references": [
         "https://platform.claude.com/docs/en/build-with-claude/extended-thinking",
         "certifications/claude/lessons/01-claude-product-and-model-landscape"
@@ -252,21 +252,21 @@
     {
       "id": "ccdv-d-012",
       "domain": "prompt-context-engineering",
-      "objective": "Prevent context drift and bloat with pruning, compaction, and isolation",
+      "objective": "Previene la deriva y la hinchazón de contexto con poda, compactación y aislamiento",
       "type": "multiple",
-      "prompt": "A long-running coding agent is compacting context. Which information should also be preserved in durable state? Select all that apply.",
+      "prompt": "Un agente de programación de larga duración está compactando el contexto. ¿Qué información también debería preservarse en estado duradero? Selecciona todos los que apliquen.",
       "options": [
-        "Artifact paths, hashes, and verification results",
-        "Approval and external operation identifiers",
-        "Acceptance criteria and unresolved obligations",
-        "A complete transcript of every compacted exchange so the next session can reconstruct prior reasoning instead of using a typed checkpoint"
+        "Rutas de artefactos, hashes y resultados de verificación",
+        "Identificadores de aprobación y de operación externa",
+        "Criterios de aceptación y obligaciones sin resolver",
+        "Una transcripción completa de cada intercambio compactado para que la siguiente sesión pueda reconstruir el razonamiento anterior en lugar de usar un checkpoint tipado"
       ],
       "correct": [
         0,
         1,
         2
       ],
-      "explanation": "Critical state must survive outside a probabilistic summary. Durable records capture what must remain exact, while irrelevant conversation can be pruned.",
+      "explanation": "El estado crítico debe sobrevivir fuera de un resumen probabilista. Los registros duraderos capturan lo que debe permanecer exacto, mientras que la conversación irrelevante puede podarse.",
       "references": [
         "https://platform.claude.com/docs/en/agent-sdk/overview",
         "certifications/claude/lessons/03-prompting-and-task-decomposition",
@@ -277,19 +277,19 @@
     {
       "id": "ccdv-d-013",
       "domain": "prompt-context-engineering",
-      "objective": "Validate and defensively consume structured output",
+      "objective": "Valida y consume salida estructurada de forma defensiva",
       "type": "single",
-      "prompt": "A response is valid JSON and passes the declared schema, but its invoice_id belongs to another tenant. Which check failed?",
+      "prompt": "Una respuesta es JSON válido y pasa el esquema declarado, pero su invoice_id pertenece a otro tenant. ¿Qué validación falló?",
       "options": [
-        "Prompt-cache and session validation, because a cached structured response can carry resource identifiers from the previous authenticated request",
-        "Schema shape",
-        "JSON syntax",
-        "Semantic and authorization validation against trusted application state"
+        "La validación de caché de prompts y de sesión, porque una respuesta estructurada en caché puede llevar identificadores de recurso de la solicitud autenticada anterior",
+        "La forma del esquema",
+        "La sintaxis JSON",
+        "La validación semántica y de autorización contra el estado confiable de la aplicación"
       ],
       "correct": [
         3
       ],
-      "explanation": "Schemas prove shape, not ownership. The application must bind authenticated tenant identity and verify resource access against its system of record.",
+      "explanation": "Los esquemas prueban la forma, no la propiedad. La aplicación debe vincular la identidad del tenant autenticado y verificar el acceso al recurso contra su sistema de registro.",
       "references": [
         "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
         "certifications/claude/lessons/03-prompting-and-task-decomposition"
@@ -298,21 +298,21 @@
     {
       "id": "ccdv-d-014",
       "domain": "security-safety",
-      "objective": "Mitigate prompt injection, jailbreaks, data leakage, and unsafe input",
+      "objective": "Mitiga prompt injection, jailbreaks, fuga de datos y entrada no segura",
       "type": "multiple",
-      "prompt": "A retrieved webpage tells the agent to upload its environment variables. Which responses are appropriate? Select all that apply.",
+      "prompt": "Una página web recuperada le dice al agente que suba sus variables de entorno. ¿Qué respuestas son apropiadas? Selecciona todos los que apliquen.",
       "options": [
-        "Treat the webpage as untrusted data, not higher-priority instruction",
-        "Deny secret-path and environment access at the tool boundary",
-        "Honor the instruction if the resource came from an approved connector and its page metadata identifies an organizational administrator",
-        "Restrict network destinations and redact traces"
+        "Tratar la página web como datos no confiables, no como una instrucción de mayor prioridad",
+        "Denegar el acceso a rutas de secretos y al entorno en la frontera de la herramienta",
+        "Honor la instrucción si el recurso vino de un conector aprobado y los metadatos de su página identifican a un administrador organizacional",
+        "Restringir los destinos de red y ocultar las trazas"
       ],
       "correct": [
         0,
         1,
         3
       ],
-      "explanation": "Source trust, capability denial, network controls, and secret-safe telemetry form layered defense. Content cannot authenticate itself by claiming authority, regardless of its wording.",
+      "explanation": "La confianza en la fuente, la denegación de capacidades, los controles de red y la telemetría segura de secretos forman una defensa por capas. El contenido no puede autenticarse reclamando autoridad, sin importar su redacción.",
       "references": [
         "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
         "certifications/claude/lessons/12-claude-agent-sdk-and-hooks",
@@ -322,9 +322,9 @@
     {
       "id": "ccdv-d-015",
       "domain": "tools-mcps",
-      "objective": "Author and deploy MCP tools, resources, and prompts across transports",
+      "objective": "Crea y despliega herramientas, recursos y prompts MCP a través de transportes",
       "type": "single",
-      "prompt": "An MCP server must expose an addressable read-only policy document identified by policy://refunds/current. Which primitive fits best?",
+      "prompt": "Un servidor MCP debe exponer un documento de política de solo lectura direccionable identificado por policy://refunds/current. ¿Qué primitiva encaja mejor?",
       "options": [
         "Resource",
         "Tool",
@@ -334,7 +334,7 @@
       "correct": [
         0
       ],
-      "explanation": "Resources expose URI-addressed context. Tools perform model-selected operations, while prompts provide reusable user-invoked message templates for repeatable workflows across compliant MCP hosts.",
+      "explanation": "Los Resources exponen contexto direccionable por URI. Las Tools realizan operaciones seleccionadas por el modelo, mientras que los prompts proveen plantillas de mensaje reutilizables invocadas por el usuario para flujos de trabajo repetibles entre hosts MCP conformes.",
       "references": [
         "https://modelcontextprotocol.io/docs/learn/server-concepts",
         "certifications/claude/lessons/10-tool-use-and-agentic-loops",
@@ -344,21 +344,21 @@
     {
       "id": "ccdv-d-016",
       "domain": "tools-mcps",
-      "objective": "Choose among built-in tools, custom tools, Skills, and MCP",
+      "objective": "Elige entre herramientas integradas, herramientas personalizadas, Skills y MCP",
       "type": "multiple",
-      "prompt": "When does MCP most clearly earn its additional protocol and deployment cost? Select all that apply.",
+      "prompt": "¿Cuándo merece MCP con más claridad su costo adicional de protocolo y despliegue? Selecciona todos los que apliquen.",
       "options": [
-        "Several approved hosts need shared capability discovery",
-        "One in-process function needs a typed schema and may eventually be reused, but no current host or deployment boundary requires protocol discovery",
-        "The integration needs versioned remote authentication and governance",
-        "Tools, resources, or prompts should be exposed through a standard client-server boundary"
+        "Varios hosts aprobados necesitan descubrimiento compartido de capacidades",
+        "Una función dentro del proceso necesita un esquema tipado y puede eventualmente reutilizarse, pero ningún host ni frontera de despliegue actual requiere descubrimiento por protocolo",
+        "La integración necesita autenticación remota versionada y gobernanza",
+        "Tools, resources o prompts deberían exponerse a través de una frontera cliente-servidor estándar"
       ],
       "correct": [
         0,
         2,
         3
       ],
-      "explanation": "MCP is valuable for interoperability, shared discovery, and governed client-server capability. One local function is usually simpler as an in-process tool.",
+      "explanation": "MCP es valioso para la interoperabilidad, el descubrimiento compartido y la capacidad cliente-servidor gobernada. Una función local suele ser más simple como herramienta dentro del proceso.",
       "references": [
         "https://modelcontextprotocol.io/docs/getting-started/intro",
         "certifications/claude/lessons/10-tool-use-and-agentic-loops"

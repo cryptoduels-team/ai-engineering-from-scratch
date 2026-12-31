@@ -2,14 +2,14 @@
 
 > Un LLM de frontera que genera un token requiere un pase hacia adelante completo sobre miles de millones de parámetros. Ese pase está masivamente sobredimensionado: la mayor parte del tiempo un modelo mucho más pequeño puede adivinar correctamente los siguientes 3-5 tokens, y el modelo grande solo necesita *verificar* la conjetura. Cuando la conjetura acierta, obtienes 5 tokens por el precio de uno. La decodificación especulativa (Leviathan et al. 2023) hizo esta idea exacta, y EAGLE-3 (2025) llevó las tasas de aceptación a ~4.5 tokens por verificación — una aceleración de 4-5x con la misma distribución de salida.
 
-**Type:** Build
-**Languages:** Python (con numpy)
-**Prerequisites:** Fase 10 Lección 12 (Optimización de Inferencia), Fase 10 Lección 04 (Pre-entrenamiento de Mini-GPT)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (con numpy)
+**Prerrequisitos:** Fase 10 Lección 12 (Optimización de Inferencia), Fase 10 Lección 04 (Pre-entrenamiento de Mini-GPT)
+**Tiempo:** ~75 minutos
 
 ## El Problema
 
-El throughput de decodificación para un modelo de clase 70B en H100 es típicamente de 40-80 tokens/segundo. Cada token requiere un pase hacia adelante completo que lee todos los pesos del modelo desde el HBM. No puedes hacer el modelo más pequeño sin cambiar su salida. No puedes aumentar el tamaño de batch más allá de la memoria. Estás atascado — a menos que puedas lograr que el modelo emita más de un token por pase hacia adelante.
+El rendimiento de decodificación para un modelo de clase 70B en H100 es típicamente de 40-80 tokens/segundo. Cada token requiere un pase hacia adelante completo que lee todos los pesos del modelo desde el HBM. No puedes hacer el modelo más pequeño sin cambiar su salida. No puedes aumentar el tamaño de batch más allá de la memoria. Estás atascado — a menos que puedas lograr que el modelo emita más de un token por pase hacia adelante.
 
 La generación autorregresiva parece inherentemente serial: `x_{t+1} = sample(p(· | x_{1:t}))`. Pero hay una oportunidad de concurrencia. Si tuvieras un predictor barato que dijera "los siguientes 4 tokens son probablemente [a, b, c, d]" podrías verificar las 5 posiciones en **un único pase hacia adelante del modelo grande** y aceptar el prefijo coincidente más largo.
 
@@ -36,12 +36,12 @@ Si el borrador coincide perfectamente con el objetivo, obtienes K+1 tokens por p
 La decodificación especulativa es **demostrablemente equivalente en distribución a muestrear de p**. La regla de rechazo:
 
 ```
-For each drafted token x_t:
+Para cada token redactado x_t:
     r ~ Uniform(0, 1)
     if r < p(x_t) / q(x_t):
-        accept x_t
+        acepta x_t
     else:
-        sample replacement from residual: (p - q)+ / ||(p - q)+||_1
+        muestrea un reemplazo del residuo: (p - q)+ / ||(p - q)+||_1
         stop
 ```
 
@@ -54,10 +54,10 @@ donde `(p - q)+` denota la parte positiva de la diferencia punto a punto. Cuando
 Si la tasa de aceptación a nivel de token del modelo borrador es `α`, el número esperado de tokens producidos por pase hacia adelante del objetivo es:
 
 ```math
-\mathbb{E}[\text{tokens}] = \frac{1 - \alpha^{K+1}}{1 - \alpha} \qquad K = \text{draft length}, \ \alpha \in [0, 1]
+\mathbb{E}[\text{tokens}] = \frac{1 - \alpha^{K+1}}{1 - \alpha} \qquad K = \text{longitud del borrador}, \ \alpha \in [0, 1]
 ```
 
-Con `α = 0.8, K = 4`: `(1 - 0.8^5)/(1 - 0.8) = 3.36` tokens por pase. Un único pase del objetivo cuesta aproximadamente `cost_q * K + cost_p` (K pasos del borrador más una verificación del objetivo). Si `cost_p >> cost_q * K` la relación de aceleración es `3.36× / 1 = 3.36×` en throughput.
+Con `α = 0.8, K = 4`: `(1 - 0.8^5)/(1 - 0.8) = 3.36` tokens por pase. Un único pase del objetivo cuesta aproximadamente `cost_q * K + cost_p` (K pasos del borrador más una verificación del objetivo). Si `cost_p >> cost_q * K` la relación de aceleración es `3.36× / 1 = 3.36×` en rendimiento.
 
 El único parámetro real es `α`, que depende por completo de la alineación entre borrador y objetivo. Un buen borrador lo es todo.
 
@@ -144,7 +144,7 @@ def speculative_step(p_target, q_draft, K, temperature=1.0):
     # 2. Target computes p at every drafted position + 1 extra
     p_probs_all = target_forward_batched(p_target, draft_tokens, temperature)
 
-    # 3. Accept/reject left-to-right
+    # 3. Acepta o rechaza de izquierda a derecha
     accepted = []
     for k, tok in enumerate(draft_tokens):
         r = np.random.uniform()
@@ -155,7 +155,7 @@ def speculative_step(p_target, q_draft, K, temperature=1.0):
             residual /= residual.sum()
             accepted.append(np.random.choice(len(residual), p=residual))
             return accepted
-    # 4. All K accepted → sample bonus token from target
+    # 4. Si se aceptan los K tokens, muestrea un token adicional del modelo objetivo
     accepted.append(np.random.choice(len(p_probs_all[-1]), p=p_probs_all[-1]))
     return accepted
 ```

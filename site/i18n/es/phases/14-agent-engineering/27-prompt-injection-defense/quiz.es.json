@@ -1,6 +1,6 @@
 {
   "lesson": "27-prompt-injection-defense",
-  "title": "Prompt Injection and the PVE Defense",
+  "title": "Inyección de prompts y la defensa PVE",
   "questions": [
     {
       "stage": "pre",

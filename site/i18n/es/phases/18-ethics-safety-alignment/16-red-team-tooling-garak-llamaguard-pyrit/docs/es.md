@@ -2,10 +2,10 @@
 
 > Tres herramientas de producción estructuran el stack de red team de 2026. Llama Guard (Meta) — un clasificador Llama-3.1-8B con ajuste fino sobre 14 categorías de riesgos de MLCommons; el Llama Guard 4 de 2025 es un clasificador 12B nativamente multimodal podado a partir de Llama 4 Scout. Garak (NVIDIA) — escáner de vulnerabilidades de LLM de código abierto con probes estáticos, dinámicos y adaptativos para alucinación, fuga de datos, inyección de prompts, toxicidad y jailbreaks. PyRIT (Microsoft) — campañas de red team de múltiples turnos con Crescendo, TAP y cadenas de convertidores personalizadas para una explotación profunda. El Llama Guard 3 está documentado en "Llama 3 Herd of Models" de Meta (arXiv:2407.21783); el Llama Guard 3-1B-INT4 en arXiv:2411.17713; la arquitectura de probes de Garak en github.com/NVIDIA/garak. Estas herramientas son la interfaz de producción de 2026 entre la investigación de red team (Lecciones 12-15) y el despliegue (Lección 17 en adelante).
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, simulador de arquitectura de herramientas y mock de clasificador estilo Llama Guard)
-**Prerequisites:** Fase 18 · 12-15 (jailbreaks e IPI)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, simulador de arquitectura de herramientas y mock de clasificador estilo Llama Guard)
+**Prerrequisitos:** Fase 18 · 12-15 (jailbreaks e IPI)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

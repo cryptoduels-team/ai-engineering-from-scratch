@@ -59,13 +59,13 @@ test('the YAML subset reads maps, lists, flow lists and quoted values', () => {
 });
 
 test('sentences, number tokens and answer spans are counted as the contract says', () => {
-  assert.equal(bank.sentenceCount('One idea. Two ideas at 4.8 times. Three `a.b` here.'), 3);
+  assert.equal(bank.sentenceCount('Una idea. Dos ideas a 4.8 veces. Tres `a.b` aquí.'), 3);
   assert.deepEqual(bank.numberTokens('1,213 ms and 4.8x at [x](../12-y/) 7'), ['1213', '4.8', '7']);
   assert.equal(bank.needsSource('7'), false);
   assert.equal(bank.needsSource('10'), true);
   assert.equal(bank.needsSource('0.5'), true);
-  assert.deepEqual(bank.sharedSpans('the cache matches from the first token', 'Why? The cache matches from the first token.').length > 0, true);
-  assert.deepEqual(bank.sharedSpans('a short answer', 'a different prompt'), []);
+  assert.deepEqual(bank.sharedSpans('el prefix cache matchea un prompt desde su primer token y se detiene', '¿Por qué? El prefix cache matchea un prompt desde su primer token y se detiene.').length > 0, true);
+  assert.deepEqual(bank.sharedSpans('una respuesta corta', 'un prompt distinto'), []);
 });
 
 test('headings give the same anchors as GitHub', () => {
@@ -89,37 +89,37 @@ test('front matter rules fail with a clear message', () => {
 });
 
 test('body rules fail with a clear message', () => {
-  expectError(temp => edit(temp, QUESTION, '## Wrong answers', '## Wrong ideas'), /the ## sections must be/);
-  expectError(temp => edit(temp, QUESTION, '- **Level 3:** A team tunes', '- **Level 1:** A team tunes'), /follow-up levels must rise/);
-  expectError(temp => edit(temp, QUESTION, '- "Give the cache more memory."', '- Give the cache more memory.'), /Wrong answers item must be/);
-  expectError(temp => edit(temp, QUESTION, 'Then prove the fix with the cached-token counters.', 'Then prove the fix. Read the counters. Log it.'), /Short answer must have 2 to 4 sentences/);
-  expectError(temp => edit(temp, QUESTION, 'the first token is slow.', 'the first token is slow. A new ID at the start makes every later token a miss.'), /shows an answer span/);
+  expectError(temp => edit(temp, QUESTION, '## Respuestas incorrectas', '## Wrong ideas'), /the ## sections must be/);
+  expectError(temp => edit(temp, QUESTION, '- **Nivel 3:** Dos tenants envían', '- **Nivel 1:** Dos tenants envían'), /follow-up levels must rise/);
+  expectError(temp => edit(temp, QUESTION, '- "Dale más memoria a la caché."', '- Dale más memoria a la caché.'), /Wrong answers item must be/);
+  expectError(temp => edit(temp, QUESTION, 'Luego prueba el arreglo con los contadores de tokens cacheados.', 'Luego prueba el arreglo. Lee los contadores. Regístralo. Anota más.'), /Short answer must have 2 to 4 sentences/);
+  expectError(temp => edit(temp, QUESTION, 'el primer token es lento.', 'el primer token es lento. Un ID nuevo al inicio hace que cada token posterior sea un miss.'), /shows an answer span/);
 });
 
 test('the number rule rejects a number that no named source holds', () => {
-  expectError(temp => edit(temp, QUESTION, 'the cost was 43 ms', 'the cost was 4321 ms'), /numbers that no named source holds: 4321/);
+  expectError(temp => edit(temp, QUESTION, 'el costo fue de 43 ms', 'el costo fue de 4321 ms'), /numbers that no named source holds: 4321/);
 });
 
 test('links, anchors, dashes, http and company names are checked', () => {
   expectError(temp => edit(temp, QUESTION, '3-4-prefix-friendly-prompts.md)', '3-4-no-such-file.md)'), /does not exist/);
-  expectError(temp => edit(temp, 'interviews/questions/inference-serving/goodput-sets-the-cap.md', '#goodput-finds-the-knee-that-throughput-hides', '#no-such-heading'), /no heading #no-such-heading/);
-  expectError(temp => edit(temp, QUESTION, 'Check the chat template too.', 'Check the chat template \u2014 too.'), /em dash or en dash/);
-  expectError(temp => edit(temp, QUESTION, 'Check the chat template too.', 'Check https://example.test too.'), /not http links/);
-  expectError(temp => edit(temp, QUESTION, 'Check the chat template too.', 'Check the OpenAI template too.'), /denylist: openai/);
+  expectError(temp => edit(temp, 'interviews/questions/inference-serving/goodput-sets-the-cap.md', '#el-goodput-encuentra-la-rodilla-que-esconde-el-rendimiento', '#no-such-heading'), /no heading #no-such-heading/);
+  expectError(temp => edit(temp, QUESTION, 'Revisa también el chat template.', 'Revisa también el chat template \u2014.'), /em dash or en dash/);
+  expectError(temp => edit(temp, QUESTION, 'Revisa también el chat template.', 'Revisa también https://example.test.'), /not http links/);
+  expectError(temp => edit(temp, QUESTION, 'Revisa también el chat template.', 'Revisa también la plantilla de OpenAI.'), /denylist: openai/);
 });
 
 test('evidence listings must match their source and appear once in Evidence', () => {
   expectError(temp => edit(temp, `${SCENARIO}/evidence/prefill-lines.txt`, '#cached-token: 6879', '#cached-token: 9999'), /does not match .* byte for byte/);
   expectError(temp => edit(temp, `${SCENARIO}/evidence/prefill-lines.txt`, 'lines: 341-342', 'lines: 341-99999'), /lines must be N-M/);
-  expectError(temp => edit(temp, `${SCENARIO}/README.md`, '- [One load four times in a row](evidence/flush-test.txt)\n', ''), /evidence\/flush-test.txt is not listed/);
+  expectError(temp => edit(temp, `${SCENARIO}/README.md`, '- [una carga cuatro veces seguidas](evidence/flush-test.txt)\n', ''), /evidence\/flush-test.txt is not listed/);
   expectError(temp => edit(temp, `${SCENARIO}/evidence/flush-test.txt`, 'source: manuals/sglang-101/capture/gpu/out-l4/prefix-cache-flush.txt', 'source: manuals/sglang-101/capture/gpu/out-l4/load-flushed-vs-unflushed.txt'), /is not in the source list/);
   expectError(temp => edit(temp, `${SCENARIO}/README.md`, 'system:\n  version: SGLang 0.5.22\n', 'system:\n'), /system has no version/);
 });
 
 test('a generated README that is out of date fails, and --write makes it current', () => {
-  expectError(temp => edit(temp, 'interviews/README.md', '# Interviews and scenarios', '# Old title'), /interviews\/README.md is not current/, { readmes: true });
+  expectError(temp => edit(temp, 'interviews/README.md', '# Entrevistas y escenarios', '# Old title'), /interviews\/README.md is not current/, { readmes: true });
   const errors = withCopy(temp => {
-    edit(temp, 'interviews/README.md', '# Interviews and scenarios', '# Old title');
+    edit(temp, 'interviews/README.md', '# Entrevistas y escenarios', '# Old title');
     bank.writeReadmes(bank.loadBank(temp));
   }, { readmes: true });
   assert.deepEqual(errors, []);
@@ -157,8 +157,8 @@ test('evidence is compared byte for byte, line ends included', () => {
 
 test('an evidence header does not supply numbers to the number rule', () => {
   expectError(temp => {
-    edit(temp, `${SCENARIO}/evidence/flush-test.txt`, 'note: A smaller model on another GPU.', 'note: A smaller model on another GPU at 31337 MHz.');
-    edit(temp, `${SCENARIO}/README.md`, 'measured the size of the effect.', 'measured the size of the effect at 31337 MHz.');
+    edit(temp, `${SCENARIO}/evidence/flush-test.txt`, 'note: Un modelo más pequeño en otra GPU.', 'note: Un modelo más pequeño en otra GPU a 31337 MHz.');
+    edit(temp, `${SCENARIO}/README.md`, 'midió el tamaño del efecto.', 'midió el tamaño del efecto a 31337 MHz.');
   }, /numbers that no named source holds: 31337/);
 });
 

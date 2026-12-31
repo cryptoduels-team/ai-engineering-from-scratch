@@ -1,6 +1,6 @@
 # El tamaño del checkpoint, DeltaChannel y el costo de un superstep
 
-> El framework tomó menos de medio punto porcentual del tiempo de un agente real, mientras sus checkpoints crecieron hasta 10 MB en 100 llamadas a herramienta, así que gasta tu esfuerzo en los bytes.
+> El framework tomó menos de medio punto porcentual del tiempo de un agente real, mientras los checkpoints crecieron hasta 10 MB en 100 llamadas a herramienta, no el tiempo.
 
 Tu agente lee un documento largo página por página, 100 llamadas a herramienta en un thread. Los mensajes de toda la conversación tienen unos 110 KB. El archivo SQLite guarda 10.1 MB por ese único thread. Nadie escribió 10 MB de nada. El saver escribió la conversación de nuevo en cada superstep.
 
@@ -14,7 +14,7 @@ Al terminar esta sección puedes predecir el tamaño de un thread a partir de su
 
 Un thread de n supersteps con un mensaje cada uno guarda 1, 2, 3, hasta n mensajes. Esa suma crece con n al cuadrado.
 
-**Medimos** un run de `create_agent` por saver en el guest del servidor x86 con Qwen3 4B y un contexto de 16,384 tokens. La herramienta `read_page` devuelve una página que nombra el cursor de la siguiente página, así que el modelo debe hacer una llamada por turno. Cada run hizo 100 round trips de herramienta, 101 llamadas al modelo y 203 supersteps, y terminó con `DONE`. El modelo tomó casi todo el tiempo en cada run. No usamos los tiempos, porque cada saver corrió una vez en un guest cargado:
+**Medimos** una ejecución de `create_agent` por saver en el guest del servidor x86 con Qwen3 4B y un contexto de 16,384 tokens. La herramienta `read_page` devuelve una página que nombra el cursor de la siguiente, así que el modelo debe hacer una llamada por turno. Cada ejecución hizo 100 round trips de herramienta, 101 llamadas al modelo y 203 supersteps, y terminó con `DONE`. El modelo tomó casi todo el tiempo en cada ejecución. No usamos los tiempos, porque cada saver corrió una vez en un guest cargado:
 
 ```listing
 title: el tamaño del checkpoint a lo largo de 100 round trips de herramienta reales
@@ -32,11 +32,11 @@ La fila creció de 689 bytes a 98,637 bytes. Las 203 filas contenían 10,132,489
 
 ## DeltaChannel guarda las escrituras
 
-**DeltaChannel:** un tipo de canal beta que guarda solo las escrituras de cada superstep, y una instantánea completa después de un número fijado de updates. [La sección 5.5](#s-context-engineering-and-summarization) lo mide a lo largo de 5,000 pasos.
+**DeltaChannel:** un tipo de canal beta que guarda solo las escrituras de cada superstep, y una instantánea completa cada número fijado de updates. [La sección 5.5](#s-context-engineering-and-summarization) lo mide a lo largo de 5,000 pasos.
 
 Un checkpoint de `DeltaChannel` no guarda ningún valor entre instantáneas {{code libs/langgraph/langgraph/channels/delta.py:193-202}}. Una instantánea viene cada `snapshot_frequency` updates, 100 por defecto {{code libs/langgraph/langgraph/channels/delta.py:74}}, o después de 5,000 supersteps {{code libs/langgraph/langgraph/_internal/_config.py:45-47}}. Una lectura reconstruye la lista desde la última instantánea y las escrituras posteriores a ella {{code libs/langgraph/langgraph/pregel/_checkpoint.py:458-499}}.
 
-`create_agent` mantiene `messages` en un `BinaryOperatorAggregate`. Su argumento `state_schema` toma una subclase de `AgentState`, y el tercer run usó una que intercambia el canal:
+`create_agent` mantiene `messages` en un `BinaryOperatorAggregate`. Su argumento `state_schema` toma una subclase de `AgentState`, y la tercera ejecución usó una que intercambia el canal:
 
 ```listing
 title: create_agent con una lista de mensajes DeltaChannel
@@ -60,23 +60,23 @@ note: El bloque sqlite-delta, cortado a las líneas de tamaño y de lectura.
    get_state at the end, 30 reads after 3 warmups: median 2.76 ms (p10 2.75, p90 2.8); 202 messages
 ```
 
-El run hizo el mismo trabajo: 100 round trips, 101 llamadas al modelo y la misma última respuesta. El thread contenía 398,383 bytes contra 10,244,112, alrededor de una veintiséisava parte.
+La ejecución hizo el mismo trabajo: 100 round trips, 101 llamadas al modelo y la misma última respuesta. El thread contenía 398,383 bytes contra 10,244,112, alrededor de una veintiséisava parte.
 
-Las filas se quedaron cerca de 750 bytes, excepto las dos instantáneas en las filas 100 y 200. Leímos el thread 30 veces al final de cada run, y no usamos esos tiempos. [La figura](#fig-2-6) traza cada fila de ambos runs.
+Las filas se quedaron cerca de 750 bytes, excepto las dos instantáneas en las filas 100 y 200. Leímos el thread 30 veces al final de cada ejecución, y no usamos esos tiempos. [La figura](#fig-2-6) traza cada fila de ambas ejecuciones.
 
 ```figure
 id: fig-2-6
 kind: chart
 title: bytes de cada fila de checkpoint, mensajes simples contra DeltaChannel
-claim: Las filas simples contienen la lista completa y crecen hasta 99 KB, y las filas de DeltaChannel se quedan cerca de 750 bytes excepto una instantánea por cada 100 updates.
-caption: Cada punto es una fila de la tabla de checkpoints de un run de create_agent de 100 round trips de herramienta reales, en orden, 203 filas por run. Teal es el canal simple, indigo es DeltaChannel, y los dos anillos son sus filas de instantánea. De capture/lab/internals/09-growth/growth.json.
+claim: Las filas simples contienen la lista completa y crecen hasta 99 KB, y las de DeltaChannel quedan en unos 750 bytes salvo una instantánea cada 100 updates.
+caption: Cada punto es una fila de checkpoints de un run de create_agent con 100 round trips de herramienta reales, en orden, 203 filas por run. Teal es el canal simple, indigo es DeltaChannel, y los dos anillos son sus filas de instantánea. De capture/lab/internals/09-growth/growth.json.
 ```
 
 El reducer `_messages_delta_reducer` tiene un nombre privado, y el canal es beta. La sección 5.5 lista las reglas para cambiar el canal de un thread que ya existe.
 
 ## Cuánto cuesta un superstep
 
-**Medimos** el tiempo de cada parte de un run en el guest del servidor x86 con Qwen3 4B. Cada run fue un run de `create_agent` de 10 round trips de herramienta, 22 supersteps, 30 runs por celda después de 2 warmups. El tiempo de framework es el wall time menos el tiempo dentro de la llamada a Ollama y dentro de la función de herramienta:
+**Medimos** el tiempo de cada etapa en la máquina virtual x86 con Qwen3 4B. Cada ejecución de `create_agent` incluyó 10 intercambios con herramientas y 22 superpasos. Por celda hicimos 30 ejecuciones después de 2 de calentamiento. Para calcular el tiempo del framework restamos del tiempo total el dedicado a Ollama y a la función de la herramienta:
 
 | Saver y modo | parte del wall |
 |---|---|
@@ -90,7 +90,7 @@ El reducer `_messages_delta_reducer` tiene un nombre privado, y el canal es beta
 
 El guest estaba cargado, así que lee la parte y el orden de las filas, y no los milisegundos.
 
-El modelo llenó más del 99.5 por ciento de cada run. Las funciones del bucle mismas, planificar, aplicar y hacer checkpoint, fueron una parte pequeña del tiempo de framework. [La figura](#fig-2-6b) apila las partes.
+El modelo llenó más del 99.5 por ciento de cada ejecución. Las funciones del bucle mismas, planificar, aplicar y hacer checkpoint, fueron una parte pequeña del tiempo de framework. [La figura](#fig-2-6b) apila las partes.
 
 ```figure
 id: fig-2-6b
@@ -104,11 +104,11 @@ Así que el bucle no es donde un agente gasta su tiempo. El costo que crece son 
 
 ## Qué hacer
 
-Estima los bytes de un thread como los bytes de un mensaje, por supersteps al cuadrado, dividido entre dos. Eso dio 9.98 MB para el run de arriba, contra 10.13 MB medidos. Cuando ese número pase lo que tu base de datos deba contener por thread, recorta o resume los mensajes, como muestra la sección 5.5. O pasa a `create_agent` un `state_schema` con una lista de mensajes `DeltaChannel`, y acepta un canal beta.
+Estima los bytes de un thread como los bytes de un mensaje, por supersteps al cuadrado, dividido entre dos. Eso dio 9.98 MB para la ejecución de arriba, contra 10.13 MB medidos. Cuando ese número pase lo que tu base de datos contenga por thread, recorta o resume los mensajes, como muestra la sección 5.5. O pasa a `create_agent` un `state_schema` con una lista de mensajes `DeltaChannel`, y acepta un canal beta.
 
 No ajustes el bucle primero.
 
-Elige `durability` por correctness, como argumenta [la sección 2.3](#s-the-checkpoint-write-path-and-durability). La configuración más costosa en nuestros runs, `sync` en SQLite, tomó 0.449 % del wall time.
+Elige `durability` por correctness, como argumenta [la sección 2.3](#s-the-checkpoint-write-path-and-durability). La configuración más costosa en nuestras ejecuciones, `sync` en SQLite, tomó 0.449 % del wall time.
 
 ```takeaways
 - Espera que los bytes del checkpoint crezcan con el cuadrado de la longitud del thread en SqliteSaver e InMemorySaver.

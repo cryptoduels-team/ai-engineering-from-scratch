@@ -2,10 +2,10 @@
 
 > La ingeniería del caos para LLMs es en 2026 una disciplina propia. Requisitos previos antes de ejecutar experimentos en producción: SLI/SLO definidos, observabilidad de trazas+métricas+logs, rollback automatizado, runbooks, on-call. La arquitectura tiene cuatro planos: control (planificador de experimentos), objetivo (servicios, infraestructura, almacenes de datos), seguridad (salvaguardas + aborto + filtros de tráfico), observabilidad (métricas + trazas + logs), retroalimentación (hacia ajustes de SLO). Las salvaguardas son obligatorias: las alertas de burn rate pausan los experimentos si el consumo diario del presupuesto de errores es > 2x lo esperado; las ventanas de supresión + la correlación por trace-ID deduplican el ruido de alertas. Cadencia: canary pequeño semanal + revisión de SLO; game day mensual + postmortem; auditoría de resiliencia entre equipos + mapeo de dependencias trimestral. Experimentos específicos de LLMs: sobrecarga de memoria, fallos de red, caídas de proveedores, prompts malformados, tormentas de desalojo de la caché KV. Herramientas: Harness Chaos Engineering (recomendaciones derivadas por LLM, reducción del blast radius, integración de herramientas MCP); LitmusChaos (CNCF); Chaos Mesh (CNCF, nativo de Kubernetes).
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, runner de experimentos de caos de juguete)
-**Prerequisites:** Fase 17 · 23 (SRE para IA), Fase 17 · 13 (Observabilidad)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, runner de experimentos de caos de juguete)
+**Prerrequisitos:** Fase 17 · 23 (SRE para IA), Fase 17 · 13 (Observabilidad)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 
@@ -16,7 +16,7 @@
 
 ## El problema
 
-El testing de caos en stacks tradicionales está establecido. Los stacks de LLMs añaden nuevos modos de fallo. Un prompt de 4K tokens con un carácter envenenado bloquea el tokenizer durante 12 segundos. Un proveedor upstream responde 429; tu gateway reintenta; tu servicio sufre OOM por la concurrencia amplificada por los reintentos. Una tormenta de desalojo de la caché KV bajo carga de ráfaga provoca cascadas de re-prefill que saturan el cómputo.
+Las pruebas de caos son habituales en los sistemas tradicionales. Los sistemas con LLM presentan nuevos modos de fallo. Un prompt de 4K tokens con un carácter problemático bloquea el tokenizador durante 12 segundos. Un proveedor devuelve el código 429. La pasarela reintenta las solicitudes. El aumento de solicitudes simultáneas agota la memoria del servicio. Una tormenta de desalojo de la caché KV bajo carga de ráfaga provoca cascadas de re-prefill que saturan el cómputo.
 
 Ninguno de estos aparece en las pruebas unitarias. La ingeniería del caos es la forma de descubrirlos antes que los usuarios.
 
@@ -60,7 +60,7 @@ Si falta alguno, el caos se convierte en un incidente real.
 
 3. **Simulación de caída de proveedor** — 100% de 429 desde OpenAI. Observar: ¿el routing hace failover a Anthropic? (Fase 17 · 16, 19)
 
-4. **Prompt malformado** — inyectar un payload que bloquea el tokenizer (p. ej., unicode profundamente anidado, un codepoint UTF-8 enorme). Observar: ¿una sola solicitud deja bloqueado a un worker?
+4. **Prompt malformado** — usar una entrada de prueba que bloquee el tokenizador (p. ej., unicode profundamente anidado, un codepoint UTF-8 enorme). Comprueba si una sola solicitud bloquea un proceso de trabajo.
 
 5. **Tormenta de desalojo KV** — forzar el desalojo saturando el block budget de vLLM. Observar: ¿LMCache se recupera o el servicio se degrada?
 
@@ -122,7 +122,7 @@ Esta lección produce `outputs/skill-chaos-plan.md`. Dado el stack y la madurez,
 | LitmusChaos | "workflow de CNCF" | Herramienta de caos para Kubernetes graduada en CNCF |
 | Chaos Mesh | "CRD de CNCF" | Caos nativo de Kubernetes, en sandbox de CNCF |
 | Harness CE | "comercial, asistido por IA" | Caos de Harness con recomendaciones de IA |
-| Malformed prompt | "bomba de tokenizer" | Entrada que bloquea la tokenización |
+| Prompt malformado | «Bomba de tokenización» | Entrada que bloquea la tokenización |
 | KV eviction storm | "cascada de preemption" | Desalojo masivo que desencadena re-prefills |
 
 ## Lecturas adicionales

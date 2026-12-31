@@ -1,71 +1,71 @@
-# Invent the machine
+# Inventa la máquina
 
-Each part of the machine does one step of the process. After one run, a reader can explain the process without the captions.
+Cada parte de la máquina hace un paso del proceso. Después de una ejecución, el lector puede explicar el proceso sin los pies de figura.
 
-## The one-sentence test
+## El test de una frase
 
-Write this sentence before anything else:
+Escribe esta frase antes que nada:
 
-> X moves through Y, and that motion means Z.
+> X se mueve por Y, y ese movimiento significa Z.
 
-Examples that pass the test:
+Ejemplos que pasan el test:
 
-- A request card rides a carriage round a loop past stations, and each lap means one model turn.
-- A request card stops under a probe, and a probe that finds a stored copy means a cache hit.
-- A slip goes through a schema gauge and past a permission bolt, and a slip that stops means a rejected tool call.
+- Una tarjeta de petición viaja sobre un carro por un bucle más allá de las estaciones, y cada vuelta significa un turno del modelo.
+- Una tarjeta de petición se detiene bajo una sonda, y una sonda que encuentra una copia almacenada significa un acierto de caché.
+- Una papeleta pasa por un medidor de esquema y más allá de un cerrojo de permisos, y una papeleta que se detiene significa una llamada a herramienta rechazada.
 
-If the sentence needs the word "represents" twice, the machine is too abstract. Pick objects that do the job physically. A drawer holds documents, a press makes something new, a gauge measures and a bolt blocks.
+Si la frase necesita la palabra «representa» dos veces, la máquina es demasiado abstracta. Elige objetos que hagan el trabajo de forma física. Un cajón guarda documentos, una prensa hace algo nuevo, un medidor mide y un cerrojo bloquea.
 
-## Pick objects that do the job
+## Elige objetos que hagan el trabajo
 
-| Concept shape | Physical object | Motion that carries the meaning |
+| Forma del concepto | Objeto físico | Movimiento que lleva el significado |
 |---|---|---|
-| Ordered steps | Track and carriage | The carriage stops at each station in order |
-| Stored items | Drawer, bin, rack | Cards appear in it or leave it |
-| Expensive work | Press, crank, calculator | A head comes down, a crank turns |
-| A check | Gauge with a needle, plunger | The needle stays at zero on a match and swings on a mismatch |
-| A block | Bolt, latch | The bolt slides across or stays shut |
-| A limit or budget | Counter, quadrant, dial | The pointer advances and stops at the limit |
-| A record | Printer and paper tape | One line prints per event |
-| Fixed knowledge | Sealed housing with a drum inside | The drum shows only in the exploded view |
+| Pasos ordenados | Vía y carro | El carro se detiene en cada estación en orden |
+| Elementos almacenados | Cajón, contenedor, estante | Las tarjetas aparecen en él o salen de él |
+| Trabajo costoso | Prensa, manivela, calculadora | Un cabezal baja, una manivela gira |
+| Una comprobación | Medidor con aguja, émbolo | La aguja se queda en cero si coincide y oscila si no |
+| Un bloqueo | Cerrojo, pestillo | El cerrojo se desliza o se queda cerrado |
+| Un límite o presupuesto | Contador, cuadrante, dial | El puntero avanza y se detiene en el límite |
+| Un registro | Impresora y cinta de papel | Se imprime una línea por evento |
+| Conocimiento fijo | Carcasa sellada con un tambor dentro | El tambor solo se ve en la vista explotada |
 
-## Map concepts to stations
+## Asigna conceptos a estaciones
 
-Make a table before geometry. One row per station:
+Haz una tabla antes de la geometría. Una fila por estación:
 
-| Field | Example from the agent bench |
+| Campo | Ejemplo del banco de agentes |
 |---|---|
-| Part | Verifier gauge |
-| Nameplate word | `VERIFIER` |
-| Is | An external check of the answer, outside the model |
-| Does | The plunger comes down on the answer slip and recomputes the numbers |
-| Why | The model that wrote the answer is a poor judge of it |
-| Without it | An unchecked answer goes straight to the exit |
+| Parte | Medidor verificador |
+| Palabra de la placa | `VERIFIER` |
+| Es | Una comprobación externa de la respuesta, fuera del modelo |
+| Hace | El émbolo baja sobre la papeleta de respuesta y recalcula los números |
+| Por qué | El modelo que escribió la respuesta es mal juez de ella |
+| Sin él | Una respuesta sin verificar va directa a la salida |
 
-The same table feeds the inspector panel, the labels and the tour. Keep it in one content module.
+La misma tabla alimenta el panel del inspector, las etiquetas y el recorrido. Mantenla en un solo módulo de contenido.
 
-## Break it on purpose
+## Rómpela a propósito
 
-List the failures the reader can cause. Each one is a config switch or a fault value in the model. The reference page has three switches (retrieval, tool access, verification) and four fault values (none, times out once, always times out, malformed call). That gives 2 x 2 x 2 x 4 = 32 runs, and a test runs all 32.
+Enumera los fallos que el lector puede causar. Cada uno es un interruptor de configuración o un valor de avería en el modelo. La página de referencia tiene tres interruptores (recuperación, acceso a herramientas, verificación) y cuatro valores de avería (ninguno, expira una vez, expira siempre, llamada malformada). Eso da 2 x 2 x 2 x 4 = 32 ejecuciones, y un test ejecuta las 32.
 
-Write one scenario button per interesting failure. The reference page has eight, for example "Malformed tool call: the schema gauge rejects it."
+Escribe un botón de escenario por cada fallo interesante. La página de referencia tiene ocho, por ejemplo «Malformed tool call: the schema gauge rejects it.»
 
-## Size the job
+## Dimensiona el trabajo
 
-Count parts from the parts list. Do not count them from the picture. A part is one solid, one moving group or one line set that a reviewer can point at.
+Cuenta las partes a partir de la lista de partes. No las cuentes a partir de la imagen. Una parte es un sólido, un grupo móvil o un conjunto de líneas que un revisor puede señalar.
 
-| Tier | Parts | Time | Typical use |
+| Nivel | Partes | Tiempo | Uso típico |
 |---|---|---|---|
-| Figure | 40 to 80 | about 1 hour | One mechanism inside a lesson |
-| Hero | 80 to 150 | 2 to 4 hours | A standalone page with five to ten stations |
-| Larger | more than 150 | ask first | Get the user's approval before you start |
+| Figure | 40 a 80 | cerca de 1 hora | Un mecanismo dentro de una lección |
+| Hero | 80 a 150 | 2 a 4 horas | Una página independiente con cinco a diez estaciones |
+| Larger | más de 150 | pregunta antes | Pide la aprobación del usuario antes de empezar |
 
-Tell the user the tier and the part count before you write geometry. If the count grows past the tier during the build, stop and ask.
+Dile al usuario el nivel y el recuento de partes antes de escribir geometría. Si el recuento crece por encima del nivel durante la construcción, detente y pregunta.
 
-## Honest labels
+## Etiquetas honestas
 
-The page states what is simulated. The reference page says:
+La página declara qué está simulado. La página de referencia dice:
 
 > This is a simulation. The model step is a fixed script that reads the cards on the carriage and picks the next move. No model runs in your browser. The invoices, the arithmetic and every check are real. Times are fixed costs set by the simulation, not measurements.
 
-Copy this shape. Name the scripted part, say what is real, and say that times are fixed costs.
+Copia esta forma. Nombra la parte guionizada, di qué es real y di que los tiempos son costes fijos.

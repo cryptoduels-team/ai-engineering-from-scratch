@@ -1,94 +1,94 @@
 ---
 name: skill-ensemble-builder
-description: Choose the right ensemble method and configure it for your problem
+description: Elige el método de ensamble adecuado y configúralo para tu problema
 version: 1.0.0
 phase: 2
 lesson: 11
 tags: [ensemble, bagging, boosting, random-forest, xgboost, stacking]
 ---
 
-# Ensemble Method Selection Guide
+# Guía de selección de métodos de ensamble
 
-Ensembles combine multiple models to produce better predictions than any single model. The question is always: which kind of ensemble, and when?
+Los ensambles combinan varios modelos para producir predicciones mejores que cualquier modelo individual. La pregunta siempre es: ¿qué tipo de ensamble, y cuándo?
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. What is the main problem with your current model?
-   - High variance (overfitting): use bagging (Random Forest)
-   - High bias (underfitting): use boosting (Gradient Boosting, XGBoost)
-   - Both, or you want maximum accuracy: use stacking
+1. ¿Cuál es el problema principal de tu modelo actual?
+   - Varianza alta (sobreajuste): usa bagging (Random Forest)
+   - Sesgo alto (subajuste): usa boosting (Gradient Boosting, XGBoost)
+   - Ambos, o quieres la máxima exactitud: usa stacking
 
-2. How much data do you have?
-   - Under 1,000 rows: Random Forest (robust, hard to misconfigure)
-   - 1,000 to 100,000: XGBoost or LightGBM (best overall for tabular)
-   - Over 100,000: LightGBM (fastest gradient boosting, handles large data well)
+2. ¿Cuántos datos tienes?
+   - Menos de 1.000 filas: Random Forest (robusto, difícil de configurar mal)
+   - De 1.000 a 100.000: XGBoost o LightGBM (lo mejor en conjunto para tabular)
+   - Más de 100.000: LightGBM (el gradient boosting más rápido, maneja bien datos grandes)
 
-3. How much tuning time can you invest?
-   - Minimal: Random Forest with defaults (almost always works)
-   - Moderate: XGBoost with learning_rate=0.1, tune n_estimators with early stopping
-   - Maximum: LightGBM or XGBoost with Bayesian hyperparameter search
+3. ¿Cuánto tiempo de ajuste puedes invertir?
+   - Mínimo: Random Forest con los valores por defecto (casi siempre funciona)
+   - Moderado: XGBoost con learning_rate=0.1, ajusta n_estimators con parada temprana
+   - Máximo: LightGBM o XGBoost con búsqueda bayesiana de hiperparámetros
 
-4. Do you need interpretability?
-   - Yes: single decision tree or small Random Forest with feature importance
-   - Partial: gradient boosting with SHAP values
-   - No: stacking or deep ensembles
+4. ¿Necesitas interpretabilidad?
+   - Sí: un solo árbol de decisión o un Random Forest pequeño con importancia de características
+   - Parcial: gradient boosting con valores SHAP
+   - No: stacking o ensambles profundos
 
-5. Is the data noisy with many outliers?
-   - Yes: Random Forest (bagging is robust to noise)
-   - No: gradient boosting (can push accuracy further on clean data)
+5. ¿Los datos son ruidosos con muchos valores atípicos?
+   - Sí: Random Forest (el bagging es robusto al ruido)
+   - No: gradient boosting (puede empujar más la exactitud con datos limpios)
 
-## When to use each method
+## Cuándo usar cada método
 
-**Random Forest (Bagging)**: your safe first choice. Trains many trees on bootstrap samples and averages. Reduces variance without increasing bias. Nearly impossible to overfit on moderate data. Minimal tuning needed: set n_estimators=100-500 and leave defaults.
+**Random Forest (bagging)**: tu primera opción segura. Entrena muchos árboles sobre muestras bootstrap y los promedia. Reduce la varianza sin aumentar el sesgo. Casi imposible de sobreajustar con datos moderados. Ajuste mínimo necesario: fija n_estimators=100-500 y deja los valores por defecto.
 
-**AdaBoost**: sequential boosting with sample reweighting. Works well with simple base learners (decision stumps). Sensitive to outliers and noisy labels because it upweights misclassified points. Largely replaced by gradient boosting in practice.
+**AdaBoost**: boosting secuencial con reponderación de muestras. Funciona bien con aprendices base simples (tocones de decisión). Sensible a valores atípicos y etiquetas ruidosas porque aumenta el peso de los puntos mal clasificados. En la práctica ha sido sustituido en gran medida por gradient boosting.
 
-**Gradient Boosting**: fits each new tree to the residuals of the ensemble so far. Reduces bias. The most powerful method for tabular data. Requires tuning: learning_rate, n_estimators, max_depth, min_child_weight, subsample.
+**Gradient Boosting**: ajusta cada árbol nuevo a los residuos del ensamble hasta ese momento. Reduce el sesgo. El método más potente para datos tabulares. Requiere ajuste: learning_rate, n_estimators, max_depth, min_child_weight, subsample.
 
-**XGBoost**: gradient boosting with regularization, second-order optimization, and systems-level speedups. Handles missing values natively. The default for Kaggle competitions and production ML on tabular data.
+**XGBoost**: gradient boosting con regularización, optimización de segundo orden y aceleraciones a nivel de sistemas. Maneja los valores faltantes de forma nativa. La opción por defecto en competiciones de Kaggle y en ML de producción con datos tabulares.
 
-**LightGBM**: gradient boosting with leaf-wise growth (instead of level-wise). Faster than XGBoost on large datasets. Uses histogram-based splits. Best for datasets over 50k rows.
+**LightGBM**: gradient boosting con crecimiento por hojas (en lugar de por niveles). Más rápido que XGBoost en conjuntos de datos grandes. Usa divisiones por histograma. Lo mejor para conjuntos de datos de más de 50k filas.
 
-**CatBoost**: gradient boosting with native categorical feature handling. No need to one-hot encode. Good when you have many categorical features.
+**CatBoost**: gradient boosting con manejo nativo de características categóricas. No hace falta codificar one-hot. Bueno cuando tienes muchas características categóricas.
 
-**Stacking**: trains a meta-learner on the predictions of multiple diverse base models. Use when you need the absolute best accuracy and have compute to spare. Always generate base model predictions via cross-validation to avoid leakage.
+**Stacking**: entrena un meta-aprendiz con las predicciones de varios modelos base diversos. Úsalo cuando necesites la mejor exactitud absoluta y tengas cómputo de sobra. Genera siempre las predicciones de los modelos base mediante validación cruzada para evitar fuga.
 
-**Voting**: simplest ensemble. Hard voting (majority class) or soft voting (average probabilities). Quick way to combine 2-3 diverse models without a meta-learner.
+**Voting**: el ensamble más simple. Votación dura (clase mayoritaria) o votación blanda (promedio de probabilidades). Forma rápida de combinar 2-3 modelos diversos sin meta-aprendiz.
 
-## Common mistakes
+## Errores comunes
 
-- Using gradient boosting without early stopping (it will overfit if you let it run too many rounds)
-- Setting learning_rate too high (above 0.3 usually causes instability)
-- Not tuning max_depth for gradient boosting (default of unlimited or very deep trees overfit)
-- Stacking with models that are all the same type (diversity is the point of stacking)
-- Using AdaBoost on noisy data (outliers get higher and higher weight each round)
-- Expecting Random Forest to fix underfitting (it reduces variance, not bias)
+- Usar gradient boosting sin parada temprana (sobreajustará si lo dejas correr demasiadas rondas)
+- Fijar learning_rate demasiado alta (por encima de 0.3 suele causar inestabilidad)
+- No ajustar max_depth en gradient boosting (el valor por defecto de árboles ilimitados o muy profundos sobreajusta)
+- Hacer stacking con modelos todos del mismo tipo (la diversidad es el sentido del stacking)
+- Usar AdaBoost con datos ruidosos (los atípicos reciben cada vez más peso en cada ronda)
+- Esperar que Random Forest arregle el subajuste (reduce la varianza, no el sesgo)
 
-## Tuning priorities by method
+## Prioridades de ajuste por método
 
 **Random Forest:**
-1. n_estimators: 100-500 (more is rarely worse, just slower)
-2. max_depth: None (let trees grow fully) or cap at 10-20 for speed
-3. max_features: "sqrt" for classification, "log2" or n/3 for regression
+1. n_estimators: 100-500 (más rara vez es peor, solo más lento)
+2. max_depth: None (deja que los árboles crezcan completos) o limítalo a 10-20 por velocidad
+3. max_features: "sqrt" para clasificación, "log2" o n/3 para regresión
 
 **XGBoost / LightGBM:**
-1. learning_rate: 0.01-0.3 (lower is better if you have compute for more trees)
-2. n_estimators: use early stopping on a validation set instead of guessing
-3. max_depth: 3-8 (start with 6)
-4. min_child_weight / min_data_in_leaf: 1-20 (higher prevents overfitting)
+1. learning_rate: 0.01-0.3 (más baja es mejor si tienes cómputo para más árboles)
+2. n_estimators: usa parada temprana en un conjunto de validación en lugar de adivinar
+3. max_depth: 3-8 (empieza con 6)
+4. min_child_weight / min_data_in_leaf: 1-20 (más alto evita el sobreajuste)
 5. subsample: 0.7-1.0
 6. colsample_bytree: 0.7-1.0
-7. reg_alpha (L1) and reg_lambda (L2): 0-10
+7. reg_alpha (L1) y reg_lambda (L2): 0-10
 
-## Quick reference
+## Referencia rápida
 
-| Method | Reduces | Speed | Tuning effort | Best for |
+| Método | Reduce | Velocidad | Esfuerzo de ajuste | Mejor para |
 |--------|---------|-------|--------------|----------|
-| Random Forest | Variance | Fast | Low | Noisy data, quick baseline |
-| AdaBoost | Bias | Fast | Low | Simple base learners, clean data |
-| Gradient Boosting | Bias | Medium | High | Tabular data, competitions |
-| XGBoost | Both | Fast | High | Production tabular ML |
-| LightGBM | Both | Fastest | High | Large datasets (50k+ rows) |
-| CatBoost | Both | Medium | Medium | Many categorical features |
-| Stacking | Both | Slow | High | Maximum accuracy, diverse models |
-| Voting | Variance | Fast | None | Quick combination of 2-3 models |
+| Random Forest | Varianza | Rápido | Bajo | Datos ruidosos, línea base rápida |
+| AdaBoost | Sesgo | Rápido | Bajo | Aprendices base simples, datos limpios |
+| Gradient Boosting | Sesgo | Medio | Alto | Datos tabulares, competiciones |
+| XGBoost | Ambos | Rápido | Alto | ML tabular en producción |
+| LightGBM | Ambos | El más rápido | Alto | Conjuntos de datos grandes (50k+ filas) |
+| CatBoost | Ambos | Medio | Medio | Muchas características categóricas |
+| Stacking | Ambos | Lento | Alto | Máxima exactitud, modelos diversos |
+| Voting | Varianza | Rápido | Ninguno | Combinación rápida de 2-3 modelos |

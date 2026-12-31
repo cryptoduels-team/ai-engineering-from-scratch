@@ -2,66 +2,66 @@
   "schemaVersion": 1,
   "kind": "career-route",
   "id": "applied-ai-engineer",
-  "title": "LLM Product Engineering",
-  "workFamily": "LLM Product Engineering",
-  "commonTitles": ["Applied AI Engineer", "LLM Engineer", "AI Product Engineer"],
-  "summary": "Turn language-model capability into evaluated, safe, cost-aware product behavior that can survive production traffic.",
-  "keywords": "applied ai engineer llm product prompt structured output rag tools evaluation guardrails production",
-  "decisionPrompt": "Do you want to turn language-model capability into a reliable product feature with measurable user behavior?",
-  "mission": "Build on shared foundations to ship grounded LLM features with explicit contracts, evaluation, safety, cost, and release controls.",
+  "title": "Ingeniería de producto LLM",
+  "workFamily": "Ingeniería de producto LLM",
+  "commonTitles": ["Ingeniero de IA aplicada", "Ingeniero de LLM", "Ingeniero de producto de IA"],
+  "summary": "Convierte la capacidad de los modelos de lenguaje en comportamiento de producto evaluado, seguro y consciente de costos que puede resistir tráfico de producción.",
+  "keywords": "ingeniero ia aplicada llm producto prompt salida estructurada rag herramientas evaluación guardrails producción",
+  "decisionPrompt": "¿Quieres convertir la capacidad de un modelo de lenguaje en una función de producto confiable con comportamiento de usuario medible?",
+  "mission": "Sobre los fundamentos compartidos, publica funciones LLM fundamentadas con contratos, evaluación, seguridad, costos y controles de lanzamiento explícitos.",
   "responsibilities": [
-    "Shape model behavior with prompts, schemas, context, retrieval, and tools.",
-    "Define evaluation sets and guardrails around product requirements.",
-    "Balance quality, latency, cost, and operational risk.",
-    "Ship through production interfaces and controlled rollout stages."
+    "Da forma al comportamiento del modelo con prompts, esquemas, contexto, recuperación y herramientas.",
+    "Define conjuntos de evaluación y guardarrailes en torno a los requisitos del producto.",
+    "Equilibra calidad, latencia, costo y riesgo operativo.",
+    "Publica mediante interfaces de producción y etapas de despliegue controlado."
   ],
   "goodFitIf": [
-    "You want to connect model behavior directly to a user-facing product.",
-    "You enjoy balancing quality, safety, latency, and cost.",
-    "You prefer measured product behavior over isolated model demos."
+    "Quieres conectar el comportamiento del modelo directamente con un producto de cara al usuario.",
+    "Disfrutas equilibrar calidad, seguridad, latencia y costo.",
+    "Prefieres comportamiento de producto medido antes que demos aisladas de modelos."
   ],
   "baseline": [
-    "Complete the shared software engineering and AI foundations, or demonstrate equivalent working knowledge.",
-    "Be able to call a model API and build a small web or service interface.",
-    "Understand basic evaluation, testing, and production error handling."
+    "Completa los fundamentos compartidos de ingeniería de software e IA, o demuestra conocimiento de trabajo equivalente.",
+    "Puedes llamar a una API de modelos y construir una pequeña interfaz web o de servicio.",
+    "Entiendes evaluación, pruebas y manejo de errores en producción básicos."
   ],
-  "boundary": "This is a specialist overlay after shared foundations and focuses on LLM product engineering. It does not cover every applied AI modality or replace product discovery and live production ownership.",
-  "timeNote": "The estimate covers lesson time only. Portfolio work and practice take additional time.",
+  "boundary": "Esta es una superposición especializada tras los fundamentos compartidos y se centra en la ingeniería de producto LLM. No cubre toda modalidad de IA aplicada ni reemplaza el descubrimiento de producto ni la propiedad de producción real.",
+  "timeNote": "La estimación cubre solo el tiempo de lecciones. El trabajo del portafolio y la práctica requieren tiempo adicional.",
   "portfolioProof": {
-    "title": "Production LLM Feature",
-    "description": "Build a grounded LLM feature with a clear user contract, measurable quality, safety controls, and a staged release plan.",
+    "title": "Función LLM en producción",
+    "description": "Construye una función LLM fundamentada con un contrato de usuario claro, calidad medible, controles de seguridad y un plan de lanzamiento por etapas.",
     "evidence": [
-      "A user contract and structured output schema",
-      "A grounded application using retrieval or tools",
-      "An evaluation set and guardrail report",
-      "A quality, latency, and cost scorecard",
-      "A deployment and staged rollout record"
+      "Un contrato de usuario y un esquema de salida estructurada",
+      "Una aplicación fundamentada que usa recuperación o herramientas",
+      "Un conjunto de evaluación y un informe de guardarrailes",
+      "Una tarjeta de puntuación de calidad, latencia y costo",
+      "Un registro de despliegue y lanzamiento por etapas"
     ]
   },
   "projects": ["token-counter-and-cost-meter", "json-schema-output-guard", "doc-qa-with-citations", "research-report-agent", "llm-gateway-with-fallbacks", "streaming-answer-recovery"],
   "readinessCriteria": [
-    "Can choose prompts, schemas, retrieval, and tools based on a product requirement.",
-    "Can build an evaluation set before tuning behavior.",
-    "Can identify and test safety and failure boundaries.",
-    "Can measure quality, latency, and cost together.",
-    "Can explain deployment, gateway, canary, and rollback choices."
+    "Eliges prompts, esquemas, recuperación y herramientas según un requisito del producto.",
+    "Construyes un conjunto de evaluación antes de ajustar el comportamiento.",
+    "Identificas y pruebas límites de seguridad y de fallo.",
+    "Mides calidad, latencia y costo juntos.",
+    "Explicas las elecciones de despliegue, gateway, canario y reversión."
   ],
   "coverage": {
-    "strong": ["Prompt and structured output design", "Context, retrieval, and tools", "LLM evaluation and guardrails", "Cost-aware production rollout"],
-    "partial": ["Product discovery", "User experience research", "Full cloud operations"],
-    "outsideCourse": ["Vision and audio product specialization", "Foundation-model training ownership", "Commercial product management"]
+    "strong": ["Diseño de prompts y salida estructurada", "Contexto, recuperación y herramientas", "Evaluación de LLM y guardarrailes", "Despliegue en producción consciente de costos"],
+    "partial": ["Descubrimiento de producto", "Investigación de experiencia de usuario", "Operaciones cloud completas"],
+    "outsideCourse": ["Especialización en producto de visión y audio", "Propiedad del entrenamiento de modelos fundamento", "Gestión comercial de producto"]
   },
-  "completionClaim": "Completing this route shows that you can build and evaluate a production-style LLM feature. It does not guarantee a role or prove ownership of a live commercial product.",
+  "completionClaim": "Completar esta ruta muestra que puedes construir y evaluar una función LLM estilo producción. No garantiza un puesto ni prueba la propiedad de un producto comercial real.",
   "sourceBasis": {
     "reviewedAt": "2026-08-29",
-    "method": "Synthesized from current primary job descriptions across AI field, product, platform, data, developer, and evaluation teams."
+    "method": "Sintetizado a partir de descripciones de puesto primarias actuales de equipos de campo, producto, plataforma, datos, desarrollo y evaluación de IA."
   },
   "estimatedMinutes": 885,
   "stages": [
     {
       "id": "common-core",
-      "title": "Common Core",
-      "outcome": "Shape language-model behavior through prompts, schemas, context, retrieval, and tools.",
+      "title": "Núcleo común",
+      "outcome": "Da forma al comportamiento del modelo de lenguaje mediante prompts, esquemas, contexto, recuperación y herramientas.",
       "lessonPaths": [
         "phases/11-llm-engineering/01-prompt-engineering",
         "phases/11-llm-engineering/03-structured-outputs",
@@ -70,35 +70,35 @@
         "phases/11-llm-engineering/06-rag",
         "phases/11-llm-engineering/09-function-calling"
       ],
-      "artifact": "A grounded feature prototype with a typed user contract and observable tool or retrieval behavior."
+      "artifact": "Un prototipo de función fundamentada con un contrato de usuario tipado y comportamiento observable de herramientas o recuperación."
     },
     {
       "id": "role-practice",
-      "title": "Role Practice",
-      "outcome": "Measure quality and control cost and safety before production exposure.",
+      "title": "Práctica del rol",
+      "outcome": "Mide la calidad y controla costo y seguridad antes de la exposición en producción.",
       "lessonPaths": [
         "phases/11-llm-engineering/10-evaluation",
         "phases/11-llm-engineering/11-caching-cost",
         "phases/11-llm-engineering/12-guardrails"
       ],
-      "artifact": "An evaluation suite with guardrail tests and a quality, latency, and cost scorecard."
+      "artifact": "Un suite de evaluación con pruebas de guardarrailes y una tarjeta de puntuación de calidad, latencia y costo."
     },
     {
       "id": "proof-project",
-      "title": "Proof Project",
-      "outcome": "Package the feature as a production-style application behind operational controls.",
+      "title": "Proyecto de prueba",
+      "outcome": "Empaqueta la función como una aplicación estilo producción detrás de controles operativos.",
       "lessonPaths": [
         "phases/11-llm-engineering/13-production-app",
         "phases/17-infrastructure-and-production/19-ai-gateways"
       ],
-      "artifact": "A deployed LLM feature with routing, limits, observability hooks, and documented failure behavior."
+      "artifact": "Una función LLM desplegada con enrutamiento, límites, hooks de observabilidad y comportamiento de fallo documentado."
     },
     {
       "id": "interview-readiness-evidence",
-      "title": "Interview and Readiness Evidence",
-      "outcome": "Show how the feature advances through controlled exposure with rollback evidence.",
+      "title": "Evidencia de entrevista y preparación",
+      "outcome": "Muestra cómo la función avanza mediante exposición controlada con evidencia de reversión.",
       "lessonPaths": ["phases/17-infrastructure-and-production/20-shadow-canary-progressive"],
-      "artifact": "A product case study with eval results, cost tradeoffs, release gates, and a rollback decision."
+      "artifact": "Un caso de estudio de producto con resultados de evaluación, compensaciones de costo, puertas de lanzamiento y una decisión de reversión."
     }
   ],
   "lessons": [

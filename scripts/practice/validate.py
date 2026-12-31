@@ -33,7 +33,12 @@ META_KEYS = {
 }
 KINDS = ("implement", "research", "train", "lab")
 ARXIV = re.compile(r"^https://arxiv\.org/abs/\d{4}\.\d{4,5}$")
-SECTIONS = ("## Task", "## Input and output", "## Constraints", "## Examples")
+SECTIONS = (
+    ("## Task", "## Tarea"),
+    ("## Input and output", "## Entrada y salida"),
+    ("## Constraints", "## Restricciones"),
+    ("## Examples", "## Ejemplos"),
+)
 ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LEAK_MIN = 18
 MIN_HINTS = 2
@@ -185,12 +190,24 @@ def hint_list(text):
     return [part.strip() for part in parts[1:] if part.strip()]
 
 
+def headings(statement):
+    found = []
+    fenced = False
+    for line in statement.splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        elif not fenced:
+            found.append(line.rstrip())
+    return found
+
+
 def shape_problems(problem):
     found = []
     statement = (problem / "problem.md").read_text()
-    for heading in SECTIONS:
-        if not re.search(rf"^{re.escape(heading)}\s*$", statement, flags=re.M):
-            found.append(f"problem.md needs the section {heading!r}")
+    lines = headings(statement)
+    for accepted in SECTIONS:
+        if not any(line in accepted for line in lines):
+            found.append(f"problem.md needs the section {' or '.join(repr(name) for name in reversed(accepted))}")
     if re.search(r"^# ", statement, flags=re.M):
         found.append("problem.md must not have a level 1 heading. The page uses the title from meta.json")
     for name in ("hints.md", "notes.md", "problem.md"):

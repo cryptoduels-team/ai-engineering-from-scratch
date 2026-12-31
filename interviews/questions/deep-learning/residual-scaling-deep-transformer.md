@@ -20,7 +20,7 @@ Un transformer con pesos inicializados con Kaiming entrena sin problema a 20 cap
 
 ## Respuesta corta
 
-Kaiming mantiene la varianza constante a través de cada subcapa, pero un bloque residual suma la salida del subcapa de vuelta sobre su entrada, y la varianza de una suma de términos independientes se suma. Con N sumas residuales la varianza del stream crece en proporción a N, así que un stack más profundo lleva una señal residual más grande, y los logits de atención y las activaciones feed-forward construidos con ella crecen con él. La corrección GPT-2 escala los pesos de las capas que escriben en el residual stream por 1 sobre la raíz cuadrada de 2N, para que la varianza acumulada se mantenga igual a cualquier profundidad.
+Kaiming mantiene la varianza constante a través de cada subcapa, pero un bloque residual suma la salida del subcapa de vuelta sobre su entrada, y la varianza de una suma de términos independientes se suma. Con N sumas residuales la varianza del flujo crece en proporción a N, así que un stack más profundo lleva una señal residual más grande, y los logits de atención y las activaciones feed-forward construidos con ella crecen con él. La corrección GPT-2 escala los pesos de las capas que escriben en el residual stream por 1 sobre la raíz cuadrada de 2N, para que la varianza acumulada se mantenga igual a cualquier profundidad.
 
 ## Respuesta completa
 
@@ -32,15 +32,15 @@ Kaiming responde una pregunta: cómo dibujar pesos para que una multiplicación 
 x = x + sublayer(x)
 ```
 
-Si la salida del subcapa tiene varianza parecida a la de x y es aproximadamente independiente de ella, la suma tiene el doble de varianza. Cada bloque suma de nuevo. Después de N sumas el stream ha crecido en proporción a N. La lección lo enuncia directamente: cada suma incrementa la varianza, y con N capas residuales la varianza crece proporcionalmente a N.
+Si la salida del subcapa tiene varianza parecida a la de x y es aproximadamente independiente de ella, la suma tiene el doble de varianza. Cada bloque suma de nuevo. Después de N sumas el flujo ha crecido en proporción a N. La lección lo enuncia directamente: cada suma incrementa la varianza, y con N capas residuales la varianza crece proporcionalmente a N.
 
 ### Por qué se muestra como profundidad
 
-A 20 capas el crecimiento es un factor modesto y el optimizador lo maneja. A 126 capas, la profundidad que la lección cita para un modelo de 405B parámetros, el stream es lo bastante grande en la inicialización para que el softmax dentro de la atención y las activaciones en los bloques feed-forward corran lejos de su rango previsto, y los primeros updates son desmedidos. Sin una corrección, dice la lección, el residual stream crecería sin cota a través del stack.
+A 20 capas el crecimiento es un factor modesto y el optimizador lo maneja. A 126 capas, la profundidad que la lección cita para un modelo de 405B parámetros, el flujo es lo bastante grande en la inicialización para que el softmax dentro de la atención y las activaciones en los bloques feed-forward corran lejos de su rango previsto, y los primeros updates son desmedidos. Sin una corrección, dice la lección, el residual stream crecería sin cota a través del stack.
 
 ### La corrección
 
-GPT-2 escala los pesos de las proyecciones residuales, las capas que escriben en el stream, por 1 sobre la raíz cuadrada de 2N, donde N es el número de capas. El 2 cuenta las dos escrituras por capa, una de la atención y una del bloque feed-forward. La suma de 2N contribuciones cada una escalada por ese factor tiene la misma varianza que una, así que el stream se mantiene en rango a cualquier profundidad. La lección nota que el modelo 405B usa un esquema similar y que un transformer construido desde cero debe agregar este scale por su cuenta.
+GPT-2 escala los pesos de las proyecciones residuales, las capas que escriben en el flujo, por 1 sobre la raíz cuadrada de 2N, donde N es el número de capas. El 2 cuenta las dos escrituras por capa, una de la atención y una del bloque feed-forward. La suma de 2N contribuciones cada una escalada por ese factor tiene la misma varianza que una, así que el flujo se mantiene en rango a cualquier profundidad. La lección nota que el modelo 405B usa un esquema similar y que un transformer construido desde cero debe agregar este scale por su cuenta.
 
 ### Cómo confirmar antes de cambiar nada
 
@@ -48,10 +48,10 @@ Empuja tokens aleatorios por el modelo sin entrenar y registra la magnitud del r
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué Kaiming no contempla esto? Expected: preserva la varianza a través de una multiplicación matricial seguida de ReLU; no sabe nada de la suma que sigue.
-- **Nivel 3:** ¿Por qué 2N y no N? Expected: cada capa de transformer escribe en el stream dos veces, una desde la atención y una desde el bloque feed-forward, así que N capas hacen 2N sumas.
-- **Nivel 4:** ¿Cómo confirmarías el diagnóstico antes de cambiar la inicialización? Expected: empuja input aleatorio por el modelo sin entrenar y registra la magnitud del residual stream por capa; el crecimiento con la profundidad lo confirma, y la versión escalada debería quedar plana.
-- **Nivel 4:** ¿Un layout Pre-LN elimina la necesidad del scale? Expected: normaliza lo que entra a cada subcapa y ayuda a la estabilidad, pero las sumas hacia el stream se sientan fuera de la norma, así que la lección aún aplica el scale a los escritores.
+- **Nivel 3:** ¿Por qué Kaiming no contempla esto? Esperado: preserva la varianza a través de una multiplicación matricial seguida de ReLU; no sabe nada de la suma que sigue.
+- **Nivel 3:** ¿Por qué 2N y no N? Esperado: cada capa de transformer escribe en el flujo dos veces, una desde la atención y una desde el bloque feed-forward, así que N capas hacen 2N sumas.
+- **Nivel 4:** ¿Cómo confirmarías el diagnóstico antes de cambiar la inicialización? Esperado: empuja input aleatorio por el modelo sin entrenar y registra la magnitud del residual stream por capa; el crecimiento con la profundidad lo confirma, y la versión escalada debería quedar plana.
+- **Nivel 4:** ¿Un layout Pre-LN elimina la necesidad del scale? Esperado: normaliza lo que entra a cada subcapa y ayuda a la estabilidad, pero las sumas hacia el flujo se sientan fuera de la norma, así que la lección aún aplica el scale a los escritores.
 
 ## Respuestas equivocadas
 

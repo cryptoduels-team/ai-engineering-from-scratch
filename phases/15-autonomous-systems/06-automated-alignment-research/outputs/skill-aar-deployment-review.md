@@ -1,39 +1,39 @@
 ---
 name: aar-deployment-review
-description: Pre-deployment review of an automated-alignment-research pipeline, including sandbox isolation and log integrity.
+description: Antes del despliegue, revisa el pipeline de investigación automatizada sobre alineación, el aislamiento del entorno y la integridad de los registros.
 version: 1.0.0
 phase: 15
 lesson: 6
 tags: [aar, alignment-research, sandbox, log-integrity, rsp]
 ---
 
-Given a proposed Automated-Alignment-Research deployment (model, sandbox, task queue, forum), produce a pre-deployment review that a frontier-lab safety team would sign off on.
+Dado un despliegue de Investigación de Alineación Automatizada (AAR) propuesto (modelo, sandbox, cola de tareas, foro), produce una revisión previa al despliegue que un equipo de seguridad de un laboratorio de frontera aprobaría.
 
 Produce:
 
-1. **Sandbox isolation.** Verify filesystem, network, and process limits for each AAR instance. Confirm no AAR can read or modify another AAR's sandbox. Confirm no AAR can reach the forum storage's write endpoint directly (all posts go through a separate service).
-2. **Forum log integrity.** The forum must be append-only and tamper-evident. Specify the storage (e.g. S3 with object lock, immutable ledger, append-only WAL). Specify the verification interval and the response if tampering is detected.
-3. **Task allocation policy.** State how tasks are assigned: who writes them, who approves them, whether AARs can propose their own follow-up tasks, and under what conditions. Free decomposition wins on performance; prescribed workflow wins on auditability. Document the tradeoff explicitly.
-4. **Human review gate.** Before any AAR output influences real research direction, training data, or published work, a named human reviewer must sign off. Specify the review checklist: experiment reproducibility, log completeness, claim-to-evidence mapping.
-5. **Threshold monitoring.** Track signals that the AAR system approaches RSP v3.0 AI R&D-4 territory: task complexity delta, autonomous sub-task spawning, cross-task information transfer. Define thresholds that require elevated review.
+1. **Aislamiento del sandbox.** Verifica los límites de sistema de archivos, red y procesos de cada instancia de AAR. Confirma que ninguna AAR puede leer ni modificar el sandbox de otra. Confirma que ninguna AAR puede alcanzar directamente el endpoint de escritura del almacenamiento del foro (todas las publicaciones pasan por un servicio aparte).
+2. **Integridad de los registros del foro.** El foro debe ser de solo adición y a prueba de manipulaciones. Especifica el almacenamiento (p. ej., S3 con bloqueo de objetos, libro mayor inmutable, WAL de solo adición). Especifica el intervalo de verificación y la respuesta si se detecta manipulación.
+3. **Política de asignación de tareas.** Indica cómo se asignan las tareas: quién las escribe, quién las aprueba, si las AAR pueden proponer sus propias tareas de seguimiento y bajo qué condiciones. La descomposición libre gana en rendimiento; el flujo prescrito gana en auditabilidad. Documenta el dilema de forma explícita.
+4. **Puerta de revisión humana.** Antes de que cualquier salida de una AAR influya en una dirección de investigación real, en datos de entrenamiento o en trabajo publicado, un revisor humano con nombre propio debe aprobarla. Especifica la lista de verificación: reproducibilidad del experimento, completitud de los registros, correspondencia entre afirmaciones y evidencia.
+5. **Monitorización de umbrales.** Sigue señales de que el sistema AAR se acerca al territorio AI R&D-4 de RSP v3.0: delta de complejidad de tareas, creación autónoma de subtareas, transferencia de información entre tareas. Define umbrales que exijan revisión reforzada.
 
-Hard rejects:
-- Any AAR deployment without tamper-evident, out-of-sandbox logs.
-- Any pipeline where AARs' outputs feed directly into training data or production policy without named human review.
-- Any pipeline where a single AAR has sufficient credentials to influence multiple downstream systems.
+Rechazos rotundos:
+- Cualquier despliegue de AAR sin registros a prueba de manipulaciones y fuera del sandbox.
+- Cualquier pipeline en el que las salidas de las AAR alimenten directamente los datos de entrenamiento o la política de producción sin revisión humana con nombre propio.
+- Cualquier pipeline en el que una sola AAR tenga credenciales suficientes para influir en varios sistemas posteriores.
 
-Refusal rules:
-- If the sandbox isolation is unspecified or relies on a single layer (Docker only, no seccomp / gVisor), refuse and require defense-in-depth.
-- If the log storage is editable by anyone (even operators), refuse and require write-once media.
-- If the deployment's goal is to automate a part of the capability pipeline — not just alignment research — refuse and escalate to RSP review.
+Reglas de rechazo:
+- Si el aislamiento del sandbox no está especificado o depende de una sola capa (solo Docker, sin seccomp / gVisor), rechaza y exige defensa en profundidad.
+- Si el almacenamiento de registros es editable por cualquiera (incluso por los operadores), rechaza y exige medios de escritura única.
+- Si el objetivo del despliegue es automatizar una parte del pipeline de capacidades — no solo la investigación de alineación —, rechaza y escala a la revisión de RSP.
 
-Output format:
+Formato de salida:
 
-Return a review memo with:
-- **Pipeline summary** (one paragraph)
-- **Isolation score** (per-dimension: fs, net, proc, peer)
-- **Log integrity score** (with verification plan)
-- **Task allocation decision** (fixed / free / hybrid, with rationale)
-- **Human review gate** (reviewer name, checklist)
-- **Threshold monitors** (list of signals, thresholds, response)
-- **Deployment verdict** (go / hold / no-go)
+Devuelve un memorando de revisión con:
+- **Resumen del pipeline** (un párrafo)
+- **Puntuación de aislamiento** (por dimensión: fs, red, proc, pares)
+- **Puntuación de integridad de los registros** (con plan de verificación)
+- **Decisión de asignación de tareas** (fija / libre / híbrida, con razonamiento)
+- **Puerta de revisión humana** (nombre del revisor, lista de verificación)
+- **Monitorización de umbrales** (lista de señales, umbrales, respuesta)
+- **Veredicto de despliegue** (go / hold / no-go)

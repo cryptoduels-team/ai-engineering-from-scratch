@@ -26,7 +26,7 @@ Un perceptron toma una suma ponderada, suma un sesgo y aplica un umbral, así qu
 
 ### Lo que un perceptron puede dibujar
 
-La salida es 1 cuando w1 x1 + w2 x2 + b es al menos 0, y 0 en otro caso. El conjunto de puntos donde la suma iguala 0 es una línea, y el entrenamiento mueve esa línea. La regla de aprendizaje es pequeña: cuando una predicción está mal, suma la learning rate por el error por el input a cada peso, y el error al sesgo. Cuando la predicción está bien, el error es 0 y nada se mueve. Sobre un dataset linealmente separable esto encuentra una línea separadora. En XOR no hay ninguna, así que los pesos siguen cambiando para siempre. El run de la lección con 1000 epochs reporta que no convergió.
+La salida es 1 cuando w1 x1 + w2 x2 + b es al menos 0, y 0 en otro caso. El conjunto de puntos donde la suma iguala 0 es una línea, y el entrenamiento mueve esa línea. La regla de aprendizaje es pequeña: cuando una predicción está mal, suma la tasa de aprendizaje por el error por la entrada a cada peso, y el error al sesgo. Cuando la predicción está bien, el error es 0 y nada se mueve. Sobre un dataset linealmente separable esto encuentra una línea separadora. En XOR no hay ninguna, así que los pesos siguen cambiando para siempre. La ejecución de la lección con 1000 epochs reporta que no convergió.
 
 ### La corrección
 
@@ -38,7 +38,7 @@ NAND neuron:  weights [-1.0, -1.0], bias 1.5
 AND neuron:   weights [1.0, 1.0],   bias -1.5   on the two hidden outputs
 ```
 
-La primera capa convierte los cuatro puntos de entrada en nuevas features. En ese espacio de features las dos clases son separables, y la neurona de salida dibuja allí una línea.
+La primera capa convierte los cuatro puntos de entrada en nuevas features. En ese espacio de características las dos clases son separables, y la neurona de salida dibuja allí una línea.
 
 ### De cableado a mano a aprendido
 
@@ -46,10 +46,10 @@ La función escalón no tiene un gradiente útil, así que los pesos ocultos no 
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Qué hace la regla de aprendizaje cuando una predicción está bien? Expected: el error es 0, así que ningún peso cambia.
-- **Nivel 2:** ¿Por qué la función escalón bloquea el aprendizaje en la versión de dos capas? Expected: no tiene un gradiente útil, así que backpropagation no puede repartir culpa a los pesos ocultos; el sigmoid es suave y tiene gradiente en todas partes.
-- **Nivel 2:** ¿Por qué funcionan pesos de 20 y -20 en la versión sigmoid? Expected: los pesos grandes hacen que el sigmoid actúe como un escalón, así que cada neurona oculta es un OR o un NAND nítido.
-- **Nivel 3:** ¿La función mayoría de tres entradas es linealmente separable? Expected: sí; producir 1 cuando al menos dos inputs son 1 es un semiespacio, así que un perceptron lo aprende.
+- **Nivel 1:** ¿Qué hace la regla de aprendizaje cuando una predicción está bien? Esperado: el error es 0, así que ningún peso cambia.
+- **Nivel 2:** ¿Por qué la función escalón bloquea el aprendizaje en la versión de dos capas? Esperado: no tiene un gradiente útil, así que backpropagation no puede repartir culpa a los pesos ocultos; el sigmoid es suave y tiene gradiente en todas partes.
+- **Nivel 2:** ¿Por qué funcionan pesos de 20 y -20 en la versión sigmoid? Esperado: los pesos grandes hacen que el sigmoid actúe como un escalón, así que cada neurona oculta es un OR o un NAND nítido.
+- **Nivel 3:** ¿La función mayoría de tres entradas es linealmente separable? Esperado: sí; producir 1 cuando al menos dos entradas son 1 es un semiespacio, así que un perceptron lo aprende.
 
 ## Respuestas equivocadas
 

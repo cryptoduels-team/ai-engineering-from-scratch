@@ -28,7 +28,7 @@ Cinco etapas, cada una con un archivo de configuración en version control: prep
 
 | Etapa | Qué | Hardware en el capstone |
 |---|---|---|
-| Datos | Deduplicar, filtrar calidad, limpiar datos personales, dividir con una seed | CPU |
+| Datos | Deduplicar, filtrar calidad, limpiar datos personales, dividir con una semilla | CPU |
 | Chequeo de contaminación | Hashing de casi-duplicados de cada split de validación contra los conjuntos de prueba públicos; rechazar solapamiento | CPU |
 | SFT | Optimizador sharded, kernels de atención rápidos, secuencias empaquetadas, 2-3 épocas | 8xH100 |
 | Ajuste por preferencia | Una época de DPO sobre pares, o GRPO con un reward verificable; barrer beta | 4xH100 |
@@ -36,21 +36,21 @@ Cinco etapas, cada una con un archivo de configuración en version control: prep
 | Servir | Draft heads para especulación, autoscaling sobre espera de cola | GPUs de serving |
 | Eval y card | Matriz de benchmarks, eval de seguridad, model card | CPU más GPU de eval |
 
-En la corrida de ejemplo del capstone la etapa de datos conserva 280k de 300k ejemplos, SFT toma 6h12m y mueve la loss de validación de 1.42 a 1.03, DPO corre 1h40m con un beta de 0.08, los pesos cuantizados pesan 4.6 GB, y serving muestra una tasa de aceptación del draft de 0.74 con un p99 de 126ms en un batch de 8.
+En la ejecución de ejemplo del capstone la etapa de datos conserva 280k de 300k ejemplos, SFT toma 6h12m y mueve la pérdida de validación de 1.42 a 1.03, DPO corre 1h40m con un beta de 0.08, los pesos cuantizados pesan 4.6 GB, y serving muestra una tasa de aceptación del draft de 0.74 con un p99 de 126ms en un lote de 8.
 
-### La higiene es un gate, no un paso
+### La calidad de los datos como criterio de aceptación
 
 El chequeo de contaminación corre antes del entrenamiento y falla el pipeline en solapamiento. El ejercicio del capstone filtra una pequeña parte de respuestas de prueba al entrenamiento y observa un salto de benchmark irreal; el chequeo es lo que hace creíble el delta de eval. La lección del pipeline agrega el mecanismo: un manifest con un hash de entrada y salida por etapa, de modo que la etapa de SFT rechaza datos que no coincidan con el hash que el chequeo de contaminación aprobó.
 
 ### Las ablations son el entregable
 
-La pregunta que responde el pipeline no es si el modelo mejoró sino qué etapa pagó por ello. Corre la matriz de eval en la base, en solo SFT, en SFT más DPO y en SFT más GRPO. El ejemplo reporta ganancias de +3.2 en un benchmark y +0.41 en otro después de la corrida completa. Sin la ablation, una regresión del ajuste por preferencia se esconde detrás de la ganancia del SFT.
+La pregunta que responde el pipeline no es si el modelo mejoró sino qué etapa pagó por ello. Corre la matriz de eval en la base, en solo SFT, en SFT más DPO y en SFT más GRPO. El ejemplo reporta ganancias de +3.2 en un benchmark y +0.41 en otro después de la ejecución completa. Sin la ablation, una regresión del ajuste por preferencia se esconde detrás de la ganancia del SFT.
 
 ### Mediciones de serving
 
 Tokens por segundo en batch sizes 1, 8 y 32, la tasa de aceptación de los draft heads, y el costo por cada millón de tokens contra una alternativa hospedada en calidad emparejada. Aceptación medida sobre los datos del dominio, no chat genérico, porque los draft heads fueron entrenados para el dominio y el presupuesto de latencia depende de ello.
 
-### El release
+### El lanzamiento
 
 Una model card con las fuentes de datos y licencias, los configs de entrenamiento, la matriz de eval, la tasa de paso de seguridad, una sección de reproducibilidad con seeds y hashes de commit, y los deltas de cuantización. Un comando vuelve a correr el pipeline con seeds idénticas; la rúbrica pondera la reproducibilidad y la higiene de datos tan pesadamente como la ganancia de eval.
 
@@ -65,7 +65,7 @@ Una model card con las fuentes de datos y licencias, los configs de entrenamient
 
 - "Sáltate el chequeo de contaminación; los datos son internos." Los datos internos copian texto público todo el tiempo, y un conjunto de prueba filtrado hace que toda la tabla de eval pierda sentido.
 - "Reporta el modelo final contra la base y termina." Sin la ablation por etapa nadie sabe si el ajuste por preferencia ayudó o perjudicó.
-- "Mide serving solo en batch uno." El throughput y el costo por millón de tokens vienen del decoding batched; batch uno mide latencia, no economía.
+- "Mide serving solo en batch uno." El rendimiento y el costo por millón de tokens vienen del decoding batched; batch uno mide latencia, no economía.
 
 ## Enseñado en
 

@@ -1,59 +1,59 @@
-# Export a transcript you can hear and correct
+# Exporta una transcripción que puedas escuchar y corregir
 
-> The fixture CLI pairs the original spoken clip with its supplied reference text and labels the method clearly. Real recognition instead uses --endpoint. After inspecting playback, edit the rows in transcript.json and run --review-file to rerender; the report must match the original audio hash.
+> La CLI de la fixture empareja el clip hablado original con el texto de referencia suministrado y etiqueta el método con claridad. El reconocimiento real usa en cambio --endpoint. Después de revisar la reproducción, edita las filas de transcript.json y ejecuta --review-file para volver a renderizar; el informe debe coincidir con el hash del audio original.
 
-**Type:** Build
-**Stage:** 4 of 4
-**Time:** About 2 hours
+**Tipo:** Construcción
+**Etapa:** 4 de 4
+**Tiempo:** Unas 2 horas
 
-## The useful boundary
+## Alcance práctico
 
-Render segment times as WebVTT at the output boundary. Validate finite, ordered, nonoverlapping cues with nonempty text. Save the original WAV and a JSON report, then build a local review page with embedded audio and buttons that seek to each segment. The captions describe segment boundaries, not inferred word alignment.
+Renderiza los tiempos de los segmentos como WebVTT en la frontera de salida. Valida que los cues sean finitos, estén ordenados, no se solapen y tengan texto no vacío. Guarda el WAV original y un informe JSON, y construye después una página local de revisión con el audio incrustado y botones que saltan a cada segmento. Los subtítulos describen los límites de los segmentos, no una alineación de palabras inferida.
 
 ```figure
 pj-voice-note-transcriber-pipeline-4
 ```
 
-## Work the example
+## Resuelve el ejemplo
 
-The fixture CLI pairs the original spoken clip with its supplied reference text and labels the method clearly. Real recognition instead uses --endpoint. After inspecting playback, edit the rows in transcript.json and run --review-file to rerender; the report must match the original audio hash.
+La CLI de la fixture empareja el clip hablado original con el texto de referencia suministrado y etiqueta el método con claridad. El reconocimiento real usa en cambio --endpoint. Después de revisar la reproducción, edita las filas de transcript.json y ejecuta --review-file para volver a renderizar; el informe debe coincidir con el hash del audio original.
 
-Write the returned fields and the expected side-effect count before coding. Keep a second input that should fail so the successful example cannot become a hard-coded answer.
+Escribe los campos devueltos y el número esperado de efectos secundarios antes de programar. Guarda una segunda entrada que deba fallar para que el ejemplo correcto no se convierta en una respuesta fija.
 
-## Build the contract
+## Define el contrato
 
-Implement `stamp, captions in captions.py; export_transcript and the CLI in pipeline.py` in your learner workspace. Preserve the exported names and continue using earlier stages rather than duplicating their policies.
+Implementa `stamp, captions in captions.py; export_transcript and the CLI in pipeline.py` en tu espacio de trabajo del aprendiz. Conserva los nombres exportados y sigue usando las etapas anteriores en lugar de duplicar sus políticas.
 
-Write audio.wav, captions.vtt, transcript.json and index.html. Reject cues ending beyond the audio duration. Escape transcription text and method labels in HTML. A supplied transcript-file is a hash-bound reference mode and cannot be combined with segmentation. No provider call occurs in reference or review mode.
+Escribe audio.wav, captions.vtt, transcript.json e index.html. Rechaza los cues que terminen después de la duración del audio. Escapa el texto de la transcripción y las etiquetas de método en HTML. Un transcript-file suministrado es un modo de referencia ligado a un hash y no se puede combinar con el segmentado. No hay ninguna llamada al proveedor en el modo de referencia ni en el de revisión.
 
-`export_transcript` returns the same object written to transcript.json: `schema_version=1`, the supplied `method`, `audio_sha256` of the original WAV bytes, `duration_seconds` and the unchanged `rows`. Each row contains start and end in seconds plus text; provider rows can also carry segment hashes and attempt counts. Keep those extra fields when exporting. Compute duration from the decoded sample count divided by the actual sample rate. Embed the WAV as a base64 audio source so playback continues to work when the HTML is opened locally.
+`export_transcript` devuelve el mismo objeto que se escribe en transcript.json: `schema_version=1`, el `method` suministrado, `audio_sha256` de los bytes WAV originales, `duration_seconds` y las `rows` sin cambios. Cada fila contiene start y end en segundos además de text; las filas del proveedor pueden llevar también hashes de segmento y recuentos de intentos. Conserva esos campos extra al exportar. Calcula la duración a partir del recuento de muestras decodificadas dividido por la tasa de muestreo real. Incrusta el WAV como fuente de audio en base64 para que la reproducción siga funcionando al abrir el HTML en local.
 
-## Hints
+## Pistas
 
-Open the exported page, play the actual audio and click a cue. Compare the JSON row with its WebVTT timestamp. Change a caption to an HTML-like string in a test and confirm it renders as text.
+Abre la página exportada, reproduce el audio real y haz clic en un cue. Compara la fila del JSON con su marca de tiempo de WebVTT. Cambia un subtítulo por una cadena con aspecto de HTML en una prueba y confirma que se renderiza como texto.
 
-## Verify your work
+## Comprueba tu trabajo
 
 ```bash
 python3 scripts/project_test.py voice-note-transcriber-pipeline --init my-voice-note-transcriber-pipeline
 python3 scripts/project_test.py voice-note-transcriber-pipeline --stage 4 --path my-voice-note-transcriber-pipeline --strict
 ```
 
-Initialize once. Cumulative tests import your workspace and preserve your earlier source. A reference-solution run verifies the teaching implementation and never grants a learner certificate. Optional SDK checks require the dependencies and commands in the project README.
+Inicializa una sola vez. Las pruebas acumulativas importan tu espacio de trabajo y conservan tu código anterior. Una ejecución de la solución de referencia verifica la implementación didáctica y nunca concede un certificado al aprendiz. Las comprobaciones opcionales del SDK requieren las dependencias y los comandos del README del proyecto.
 
-## Inspect the result
+## Examina el resultado
 
-Which fields would need updating after trimming the audio? Why is an editable reference transcript a useful integration test without being a speech-recognition benchmark?
+¿Qué campos habría que actualizar después de recortar el audio? ¿Por qué una transcripción de referencia editable es una prueba de integración útil aunque no sea un benchmark de reconocimiento de voz?
 
-The completed project produces audio.wav, captions.vtt, transcript.json and an HTML page with embedded playback and cue-seek buttons.
+El proyecto completo produce audio.wav, captions.vtt, transcript.json y una página HTML con reproducción incrustada y botones para saltar a cada cue.
 
 ```bash
 cd projects/voice-note-transcriber-pipeline/solution
 python3 pipeline.py --input fixtures/repair-note.wav --transcript-file fixtures/reference.json --out voice-output
 ```
 
-Replace the fixture with a small input from your own workflow. Keep expected outcomes and observed evidence together, then retain a separate set of cases for evaluation. Provider request tests establish serialization and control flow; they do not establish model quality.
+Sustituye la fixture por una entrada pequeña de tu propio flujo de trabajo. Conserva juntos los resultados esperados y la evidencia observada, y reserva después un conjunto aparte de casos para evaluar. Las pruebas de peticiones al proveedor establecen la serialización y el flujo de control; no establecen la calidad del modelo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/wave.html). The implementation, policy choices and examples are original.
+[Documentación oficial de la API](https://docs.python.org/3/library/wave.html). La implementación, las decisiones de política y los ejemplos son originales.

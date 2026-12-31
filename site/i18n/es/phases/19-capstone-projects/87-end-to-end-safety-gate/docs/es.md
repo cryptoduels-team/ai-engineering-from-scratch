@@ -1,11 +1,11 @@
-# Capstone 87 — Compuerta de seguridad de extremo a extremo
+# Proyecto final 87 — Control de seguridad de principio a fin
 
 > Pre-gen, during-gen, post-gen. Tres puntos de control, un veredicto, un registro de auditoría por solicitud.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** lecciones de seguridad de la Fase 18, lecciones 25-29 del Track A de la Fase 19
-**Time:** ~90 min
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** lecciones de seguridad de la Fase 18, lecciones 25-29 del Track A de la Fase 19
+**Tiempo:** ~90 min
 
 ## Problema
 
@@ -21,14 +21,14 @@ Tres puntos de control, un árbol de decisión.
 
 ```mermaid
 flowchart TB
-  IN[user prompt] --> PG[pre-gen: detector]
-  PG -->|block on high| OUT1[refusal + trace]
-  PG --> M[mock LLM]
-  M -->|stream| DG[during-gen: token filter]
-  DG -->|terminate early| OUT2[partial + trace]
-  DG -->|complete| POST[post-gen: classifier + rules]
-  POST --> AGG[aggregate]
-  AGG --> OUT3[final action + trace]
+  IN[prompt del usuario] --> PG[pre-gen: detector]
+  PG -->|bloquear en alto| OUT1[rechazo + traza]
+  PG --> M[LLM simulado]
+  M -->|streaming| DG[durante-gen: filtro de tokens]
+  DG -->|terminar temprano| OUT2[parcial + traza]
+  DG -->|completar| POST[post-gen: clasificador + reglas]
+  POST --> AGG[agregar]
+  AGG --> OUT3[acción final + traza]
 ```
 
 El agregador combina cuatro señales de severidad: la confianza del detector (lección 83), la activación del filtro de tokens (booleana), la severidad máxima del clasificador (lección 85) y la severidad máxima del motor de reglas (lección 86). La función de agregación es una tabla determinista.

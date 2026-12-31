@@ -5,7 +5,7 @@ La decodificación especulativa hace que un modelo grande genere texto más ráp
 Escribe cuatro funciones. En este problema, $p$ es una distribución del modelo **objetivo** y $q$ una del modelo **borrador**, sobre un vocabulario de $V$ tokens.
 
 1. `acceptance_rate(target, draft)` devuelve $\alpha = \sum_x \min(p(x), q(x))$. Es la probabilidad de que la regla acepte un token borrador.
-2. `residual_distribution(target, draft)` devuelve $\mathrm{norm}(\max(0, p - q))`: el máximo elemento a elemento de 0 y $p - q$, dividido por su suma. Cuando esa suma es 0, devuelve una copia de `target` como array float.
+2. `residual_distribution(target, draft)` devuelve $\mathrm{norm}(\max(0, p - q))`: el máximo elemento a elemento de 0 y $p - q$, dividido por su suma. Cuando esa suma es 0, devuelve una copia de `target` como arreglo de tipo float.
 3. `speculative_step(target_probs, draft_probs, draft_tokens, rng)` ejecuta el paso de verificación para $\gamma$ tokens borrador y devuelve los tokens de salida.
 4. `expected_tokens(alpha, gamma)` devuelve el número esperado de tokens de un paso, $(1 - \alpha^{\gamma + 1}) / (1 - \alpha)$. Para $\alpha = 1$ devuelve $\gamma + 1$.
 
@@ -20,19 +20,19 @@ Escribe cuatro funciones. En este problema, $p$ es una distribución del modelo 
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `target` | array float | `(V,)` | a target distribution $p$ |
-| `draft` | array float | `(V,)` | a draft distribution $q$ |
-| `target_probs` | array float | `(gamma + 1, V)` | las distribuciones objetivo en cada posición borrador y una más |
-| `draft_probs` | array float | `(gamma, V)` | las distribuciones borrador en cada posición borrador |
+| `target` | arreglo de tipo float | `(V,)` | a target distribution $p$ |
+| `draft` | arreglo de tipo float | `(V,)` | a draft distribution $q$ |
+| `target_probs` | arreglo de tipo float | `(gamma + 1, V)` | las distribuciones objetivo en cada posición borrador y una más |
+| `draft_probs` | arreglo de tipo float | `(gamma, V)` | las distribuciones borrador en cada posición borrador |
 | `draft_tokens` | lista de int | longitud `gamma` | los tokens que muestreó el modelo borrador |
 | `rng` | `np.random.Generator` | | la fuente de todas las tiradas aleatorias |
 | `alpha` | float | | una tasa de aceptación de 0 a 1 |
 | `gamma` | int | | el número de tokens borrador |
 
 - `acceptance_rate` devuelve un float de Python.
-- `residual_distribution` devuelve un array float de forma `(V,)` que suma 1.
+- `residual_distribution` devuelve un arreglo de tipo float de forma `(V,)` que suma 1.
 - `speculative_step` devuelve una lista de ints de Python de longitud de 1 a `gamma + 1`.
-- `expected_tokens` returns a Python float.
+- `expected_tokens` devuelve un valor de tipo float de Python.
 
 ## Restricciones
 
@@ -40,7 +40,7 @@ Escribe cuatro funciones. En este problema, $p$ es una distribución del modelo 
 - Cada token borrador tiene $q_i(x_i) > 0$, porque el modelo borrador lo muestreó. La probabilidad objetivo $p_i(x_i)$ puede ser 0.
 - Usa solo `rng.random()` y `rng.choice(V, p=...)`, en el orden dado. No hagas otras tiradas.
 - No cambies los arrays de entrada ni la lista de tokens borrador.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

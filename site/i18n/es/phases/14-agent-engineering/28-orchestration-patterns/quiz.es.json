@@ -1,6 +1,6 @@
 {
   "lesson": "28-orchestration-patterns",
-  "title": "Orchestration Patterns: Supervisor, Swarm, Hierarchical",
+  "title": "Patrones de orquestación: Supervisor, Swarm, Hierarchical",
   "questions": [
     {
       "stage": "pre",

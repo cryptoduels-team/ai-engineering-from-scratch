@@ -1,58 +1,58 @@
-# The LF toolkit and two complete examples
+# El kit LF y dos ejemplos completos
 
-The course runtime puts one object on the page: `window.LF`. Figure modules use it to build DOM and SVG nodes, to make controls, and to register figures by name. This file lists each function, the mount sequence, and two complete modules. The last section has a small preview page for work outside the course site.
+El entorno del curso pone un objeto en la página: `window.LF`. Los módulos de figura lo usan para construir nodos DOM y SVG, para hacer controles y para registrar figuras por nombre. Este archivo lista cada función, la secuencia de montaje y dos módulos completos. La última sección tiene una pequeña página de vista previa para trabajar fuera del sitio del curso.
 
-## Functions on `window.LF`
+## Funciones en `window.LF`
 
-| Function | What it does |
+| Función | Qué hace |
 |---|---|
-| `LF.el(tag, attrs, kids)` | Makes an HTML element. The key `class` sets `className`. The key `html` sets `innerHTML`. A string in `kids` becomes a text node. |
-| `LF.svgEl(tag, attrs, kids)` | Makes an SVG element. For an animation element with no `repeatCount`, it adds `repeatCount="1"` and `fill="freeze"`. A loop that also has `fill="freeze"` changes to play once. A loop of `<animate>` on a geometry attribute also changes to play once. |
-| `LF.smil(tag, attrs, kids)` | The same as `LF.svgEl`. Use it to show that a node is an animation. |
-| `LF.slider(state, key, label, min, max, step, fmt)` | Makes a labelled range input. On input it sets `state[key]` to a number, updates the value text and `aria-valuetext`, and calls `state._render()`. `fmt` formats the shown value. |
-| `LF.select(state, key, label, options)` | Makes a labelled select. `options` is a list of `[text, value]` pairs. On change it sets `state[key]` to the string value and calls `state._render()`. |
-| `LF.register(map)` | Adds each `name: function` pair to the registry. A later call with the same name replaces the earlier function. |
-| `LF.uid(prefix)` | Returns a new id such as `lf-3`. Call it once per figure, outside the render function. |
-| `LF.clamp(x, lo, hi)` and `LF.lerp(a, b, t)` | Small number helpers. |
-| `LF.fmtInt(n)` and `LF.fmtSeq(n)` | Format `12345` as `12,345`, and `8192` as `8K`. |
-| `LF.textWidth(text, size, serif)` | Returns the width of a label in viewBox units: 0.6 x size per character for mono, 0.54 for serif. Size a box as this width plus 16. |
-| `LF.wrapText(text, size, width, serif)` | Returns the label as a list of lines. Each line fits `width`, except a single word that is wider than `width`: that word stays whole on its own line, so widen the box for it. Draw one `<text>` per line. |
-| `LF.hold(node, begin)` | Hides a mover until its motion begins at `begin` seconds, then shows it. Use it on every dot, token or packet whose `animateMotion` has a delayed `begin`. Without it the mover sits at the SVG origin. |
-| `LF.motion` | The motion values `feedback` 180ms, `enter` 220ms, `press` 160ms, and the two easing curves. |
-| `LF.autoplay`, `LF.raf` | Script-driven animation helpers for old figures. Do not use them in new figures. Use SMIL. |
-| `LF.registerDisposer(host, fn)` | Adds a cleanup function that runs when the lesson unmounts the host. |
+| `LF.el(tag, attrs, kids)` | Hace un elemento HTML. La clave `class` fija `className`. La clave `html` fija `innerHTML`. Una cadena en `kids` se convierte en un nodo de texto. |
+| `LF.svgEl(tag, attrs, kids)` | Hace un elemento SVG. Para un elemento de animación sin `repeatCount`, añade `repeatCount="1"` y `fill="freeze"`. Un bucle que también tiene `fill="freeze"` cambia para reproducirse una vez. Un bucle de `<animate>` sobre un atributo de geometría también cambia para reproducirse una vez. |
+| `LF.smil(tag, attrs, kids)` | Lo mismo que `LF.svgEl`. Úsalo para dejar claro que un nodo es una animación. |
+| `LF.slider(state, key, label, min, max, step, fmt)` | Hace un campo de rango con etiqueta. Al introducir un valor pone `state[key]` en un número, actualiza el texto del valor y `aria-valuetext`, y llama a `state._render()`. `fmt` da formato al valor mostrado. |
+| `LF.select(state, key, label, options)` | Hace un select con etiqueta. `options` es una lista de pares `[text, value]`. Al cambiar pone `state[key]` en el valor de cadena y llama a `state._render()`. |
+| `LF.register(map)` | Añade cada par `name: function` al registro. Una llamada posterior con el mismo nombre sustituye a la función anterior. |
+| `LF.uid(prefix)` | Devuelve un id nuevo como `lf-3`. Llámalo una vez por figura, fuera de la función de pintado. |
+| `LF.clamp(x, lo, hi)` y `LF.lerp(a, b, t)` | Ayudantes numéricos pequeños. |
+| `LF.fmtInt(n)` y `LF.fmtSeq(n)` | Dan formato a `12345` como `12,345`, y a `8192` como `8K`. |
+| `LF.textWidth(text, size, serif)` | Devuelve el ancho de una etiqueta en unidades del viewBox: 0.6 x size por carácter para mono, 0.54 para serif. Dimensiona una caja como este ancho más 16. |
+| `LF.wrapText(text, size, width, serif)` | Devuelve la etiqueta como una lista de líneas. Cada línea cabe en `width`, salvo una sola palabra más ancha que `width`: esa palabra se queda entera en su propia línea, así que ensancha la caja para ella. Dibuja un `<text>` por línea. |
+| `LF.hold(node, begin)` | Oculta un elemento móvil hasta que su movimiento empieza en `begin` segundos, y después lo muestra. Úsalo en cada punto, token o paquete cuyo `animateMotion` tenga un `begin` retardado. Sin él, el elemento móvil se queda en el origen del SVG. |
+| `LF.motion` | Los valores de movimiento `feedback` 180ms, `enter` 220ms, `press` 160ms y las dos curvas de suavizado. |
+| `LF.autoplay`, `LF.raf` | Ayudantes de animación por script para figuras antiguas. No los uses en figuras nuevas. Usa SMIL. |
+| `LF.registerDisposer(host, fn)` | Añade una función de limpieza que se ejecuta cuando la lección desmonta el host. |
 
-## The figure function
+## La función de figura
 
-A figure function has the signature `function (host, cfg)`.
+Una función de figura tiene la firma `function (host, cfg)`.
 
-- `host` is the `div.lesson-figure` element. Append one `.lf` card to it.
-- `cfg` is the JSON object after the name in the fence. It is `{}` when the fence has no JSON or bad JSON.
-- The function can return a dispose function. The runtime calls it when the lesson changes.
-- To change the static frame time, set `host.setAttribute('data-static-time', '3.2')` before the SVG mounts.
+- `host` es el elemento `div.lesson-figure`. Añádele una tarjeta `.lf`.
+- `cfg` es el objeto JSON que va después del nombre en el cerco. Es `{}` cuando el cerco no tiene JSON o el JSON es malo.
+- La función puede devolver una función de liberación. El entorno la llama cuando cambia la lección.
+- Para cambiar el tiempo del fotograma estático, pon `host.setAttribute('data-static-time', '3.2')` antes de que se monte el SVG.
 
-## The slider render contract
+## El contrato de pintado del deslizador
 
-`LF.slider` and `LF.select` wrap `state._render` the first time you call them. The wrapper keeps the old SVG nodes and copies the new attributes onto them. This lets CSS transitions run between two renders. Three rules follow from this.
+`LF.slider` y `LF.select` envuelven `state._render` la primera vez que los llamas. El envoltorio guarda los nodos SVG viejos y copia los atributos nuevos sobre ellos. Así las transiciones CSS corren entre dos pintados. De aquí salen tres reglas.
 
-1. Define `state._render` before the first control call. A render function that you define later is not wrapped, and every render replaces the nodes.
-2. In `state._render`, remove every SVG child and add new ones in the same order every time. The wrapper matches old and new nodes by position and tag.
-3. Give every node all of its attributes on every render. The wrapper removes any attribute that the new node does not have. This includes an id that the runtime added.
+1. Define `state._render` antes de la primera llamada a un control. Una función de pintado que definas después no queda envuelta, y cada pintado sustituye los nodos.
+2. En `state._render`, quita cada hijo SVG y añade hijos nuevos en el mismo orden cada vez. El envoltorio empareja nodos viejos y nuevos por posición y etiqueta.
+3. Dale a cada nodo todos sus atributos en cada pintado. El envoltorio quita cualquier atributo que el nodo nuevo no tiene. Esto incluye un id que el entorno añadió.
 
-## Mount sequence
+## Secuencia de montaje
 
-1. The Markdown parser turns a `figure` fence into `<div class="lesson-figure" data-figure="name {json}">`.
-2. The site build reads each fence name. It searches each `figures*.js` module for the quoted name and writes a manifest of providers. A name that no file contains stops the build with `Figure IDs have no provider`.
-3. The lesson page loads the providers that its figures need, in the fixed order, one after another.
-4. `mountLessonFigures` finds each host that is not mounted. It calls the figure function inside a `try` block.
-5. It adds missing control labels, a missing SVG title and description, and `role="img"`.
-6. If the host contains an SVG, it adds the class `lf-animated`.
-7. If the SVG has animation elements, it adds the Pause button. If any animation plays once, it adds the Replay button.
-8. It watches reduced motion, print, tab visibility, and viewport position. An IntersectionObserver with a threshold of 0.02 pauses figures that are not on screen.
+1. El analizador de Markdown convierte un cerco `figure` en `<div class="lesson-figure" data-figure="name {json}">`.
+2. La construcción del sitio lee cada nombre de cerco. Busca el nombre entre comillas en cada módulo `figures*.js` y escribe un manifiesto de proveedores. Un nombre que ningún archivo contiene detiene la construcción con `Figure IDs have no provider`.
+3. La página de la lección carga los proveedores que necesitan sus figuras, en el orden fijo, uno tras otro.
+4. `mountLessonFigures` encuentra cada host que no está montado. Llama a la función de figura dentro de un bloque `try`.
+5. Añade las etiquetas de control que faltan, un título y una descripción SVG que falten, y `role="img"`.
+6. Si el host contiene un SVG, añade la clase `lf-animated`.
+7. Si el SVG tiene elementos de animación, añade el botón Pause. Si alguna animación se reproduce una vez, añade el botón Replay.
+8. Vigila el movimiento reducido, la impresión, la visibilidad de la pestaña y la posición en la ventana. Un IntersectionObserver con un umbral de 0.02 pausa las figuras que no están en pantalla.
 
-## Example 1: slider widget
+## Ejemplo 1: widget con deslizador
 
-This module registers `context-budget`. It obeys every widget rule. It is ES5 and defines the render function before the sliders. It makes ids once, clears and adds children on each render, and draws bars by length.
+Este módulo registra `context-budget`. Obedece todas las reglas de widget. Es ES5 y define la función de pintado antes de los deslizadores. Crea los ids una vez, quita y añade hijos en cada pintado, y dibuja las barras por longitud.
 
 ````markdown
 ```figure
@@ -125,15 +125,15 @@ context-budget {"windowK": 64}
 })();
 ```
 
-What to see when you test it:
+Qué mirar al probarlo:
 
-- Move the prompt slider to 64 and the reserve slider to 32. The number shows 0 and the line under the bar gives the overflow.
-- Move both sliders to 1. The number shows 62 with a 64K window.
-- After each move, the `desc` id stays the same.
+- Mueve el deslizador del prompt a 64 y el del reserve a 32. El número muestra 0 y la línea bajo la barra da el desbordamiento.
+- Mueve los dos deslizadores a 1. El número muestra 62 con una ventana de 64K.
+- Después de cada movimiento, el id del `desc` sigue igual.
 
-## Example 2: SMIL animated figure
+## Ejemplo 2: figura animada con SMIL
 
-This module registers `request-path`. It has 25 SVG elements. The three boxes enter with a 0.2 s stagger. One 4 s loop moves a dot along the path and turns the middle box blue with an overlay. At the default static time of 1.5 s, every box is visible and the dot sits at the left end of the path.
+Este módulo registra `request-path`. Tiene 25 elementos SVG. Las tres cajas entran con un escalón de 0.2 s. Un bucle de 4 s mueve un punto por el trazado y pone azul la caja del medio con una capa superpuesta. En el tiempo estático por defecto de 1.5 s, cada caja es visible y el punto está en el extremo izquierdo del trazado.
 
 ````markdown
 ```figure
@@ -202,18 +202,18 @@ request-path
 })();
 ```
 
-Points to copy from this module:
+Puntos que copiar de este módulo:
 
-- Each box group is moved with `translate` and drawn around (0, 0), so the 0.95 scale grows from its centre.
-- The blue state is a second rectangle with `fill-opacity` animated from 0 to 0.18. The colour stays `var(--blueprint)`.
-- The motion and the opacity of the dot share one `keyTimes` list, so the dot is visible only while it moves.
-- The loop begins at 1 s, after the entries finish at 1.0 s.
+- Cada grupo de caja se mueve con `translate` y se dibuja alrededor de (0, 0), así la escala 0.95 crece desde su centro.
+- El estado azul es un segundo rectángulo con `fill-opacity` animada de 0 a 0.18. El color sigue siendo `var(--blueprint)`.
+- El movimiento y la opacidad del punto comparten una lista `keyTimes`, así el punto solo es visible mientras se mueve.
+- El bucle empieza en 1 s, después de que las entradas terminan en 1.0 s.
 
-## Preview outside the course site
+## Vista previa fuera del sitio del curso
 
-The course runtime is not available outside the course repo. To preview a figure module, use this small stand-in. It has the same function names. It does not keep nodes between renders, it does not add Pause or Replay buttons, and it does not change geometry loops. Test the final figure in the course runtime when you can.
+El entorno del curso no está disponible fuera del repositorio del curso. Para previsualizar un módulo de figura, usa este pequeño sustituto. Tiene los mismos nombres de función. No conserva nodos entre pintados, no añade botones Pause ni Replay, y no cambia los bucles de geometría. Prueba la figura final en el entorno del curso cuando puedas.
 
-Save this as `lf-shim.js`:
+Guarda esto como `lf-shim.js`:
 
 ```js
 (function () {
@@ -278,7 +278,7 @@ Save this as `lf-shim.js`:
 })();
 ```
 
-Save this as `preview.html` next to `lf-shim.js` and your module, named here `figures-demo.js`:
+Guarda esto como `preview.html` junto a `lf-shim.js` y tu módulo, llamado aquí `figures-demo.js`:
 
 ```html
 <!doctype html>
@@ -319,4 +319,4 @@ body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink); font-
 </html>
 ```
 
-Open `preview.html` in a browser. Click Theme to check dark mode. Turn on reduced motion in the system settings to check the static frame.
+Abre `preview.html` en un navegador. Pulsa Theme para comprobar el modo oscuro. Activa el movimiento reducido en los ajustes del sistema para comprobar el fotograma estático.

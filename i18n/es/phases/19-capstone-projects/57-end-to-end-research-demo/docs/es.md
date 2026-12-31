@@ -23,15 +23,15 @@ ch-research-pipeline
 
 ```mermaid
 flowchart LR
-    Seed[Seed hypotheses] --> Sched[Iteration scheduler]
-    Sched --> Exp[Experiment runner]
-    Exp --> Bus[Result bus]
+    Seed[Hipótesis semilla] --> Sched[Planificador de iteraciones]
+    Sched --> Exp[Ejecutor de experimentos]
+    Exp --> Bus[Bus de resultados]
     Bus --> Sched
-    Bus --> Trig[Paper trigger]
-    Trig --> Pick[Best result picker]
-    Pick --> Critic[Critic loop]
-    Critic --> Writer[Paper writer]
-    Writer --> Report[Demo report]
+    Bus --> Trig[Criterio para iniciar el artículo]
+    Trig --> Pick[Selector del mejor resultado]
+    Pick --> Critic[Bucle de crítica]
+    Critic --> Writer[Escritor de papers]
+    Writer --> Report[Reporte de demo]
 ```
 
 Seis etapas. La semilla es una lista de tres hipótesis. El planificador ejecuta seis experimentos distribuidos entre ellas, con tres ranuras paralelas. El bus reporta uno o más triggers de paper. El selector escoge el único mejor resultado. El bucle de crítica itera sobre un borrador construido a partir de ese resultado. El escritor de papers emite el LaTeX final, el BibTeX y el manifiesto.
@@ -42,10 +42,10 @@ Cada lección anterior incluye un `main.py` con dataclasses y funciones pública
 
 ```mermaid
 flowchart TB
-    Demo[57: end-to-end demo] --> A[54: PaperWriter]
+    Demo[57: demo de extremo a extremo] --> A[54: PaperWriter]
     Demo --> B[55: CriticLoop]
     Demo --> C[56: IterationScheduler]
-    Demo --> Inline[Inline stub: seed and runner]
+    Demo --> Inline[Stub inline: semilla y ejecutor]
 ```
 
 El stub en línea sustituye a las lecciones cincuenta a cincuenta y tres: un pequeño generador de hipótesis semilla y una función de recompensa síncrona. El usuario puede cambiar el stub en línea por las primitivas reales de esas lecciones ajustando dos imports.
@@ -61,7 +61,7 @@ Con la misma semilla, la demo emite el mismo informe. El test verifica esta prop
 ```mermaid
 flowchart TB
     Rep[DemoReport] --> Sch[scheduler_report]
-    Rep --> Pick[best_branch and best_reward]
+    Rep --> Pick[best_branch y best_reward]
     Rep --> Cri[critic_result]
     Rep --> Pap[paper_manifest]
     Rep --> Term[stop_reason]
@@ -74,11 +74,11 @@ Cada campo proviene textualmente de la etapa aguas arriba. La demo no transforma
 Cada etapa o tiene éxito o lanza un error tipado.
 
 ```text
-Scheduler ........ returns SchedulerReport with stop_reason
-                   in {queue_empty, max_experiments, deadline}
-Best-result pick . raises NoTriggerError if no paper trigger fired
-Critic loop ...... returns LoopResult with status converged or stopped
-Paper writer ..... raises PaperValidationError on contract break
+Scheduler ........ devuelve SchedulerReport con stop_reason
+                   en {queue_empty, max_experiments, deadline}
+Best-result pick . lanza NoTriggerError si no disparó ningún trigger de paper
+Critic loop ...... devuelve LoopResult con status converged o stopped
+Paper writer ..... lanza PaperValidationError ante una ruptura de contrato
 ```
 
 Un fallo en cualquier etapa cortocircuita la demo con una excepción tipada. Los tests fijan este contrato: `test_no_triggers_raises_typed_error` y `test_best_picker_raises_when_no_triggers` verifican que el selector lanza `NoTriggerError` / `BestResultError` cuando ninguna rama disparó un trigger, y que el escritor nunca se invoca.

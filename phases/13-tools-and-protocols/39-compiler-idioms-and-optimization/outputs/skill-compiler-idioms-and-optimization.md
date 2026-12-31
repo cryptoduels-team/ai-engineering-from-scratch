@@ -1,68 +1,68 @@
 ---
 name: compiler-idioms-and-optimization
-description: Recognize compiler idioms in a disassembly listing of a program you built, decode each one back to its source construct with a derivation, and verify the result against the source.
+description: Identifica patrones del compilador en el desensamblado de un programa que compilaste. Explica cómo deducir la construcción original de cada patrón y compruébala en el código fuente.
 version: 1.0.0
 phase: 13
 lesson: 39
 tags: [reverse-engineering, x86-64, arm64, compiler-idioms, division-by-constant, switch-lowering, vectorization, inlining, tail-calls]
 ---
 
-Given an `llvm-objdump -d -r` listing of an object you compiled yourself, the object file, and the C source, produce a list of recognized compiler idioms. Each entry names the kind, the evidence instructions, the decoded source form, and whether the source confirms it. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dado un listado `llvm-objdump -d -r` de un objeto que compilaste tú mismo, el archivo objeto y el código fuente en C, prepara una lista de patrones del compilador reconocidos. Cada entrada nombra el tipo, las instrucciones de evidencia, la forma de origen decodificada y si la fuente lo confirma. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- The C source and the exact compiler, target, optimization level, and flags that produced the object.
-- The object file and its `llvm-objdump -d -r` listing captured from that object.
-- The recognizer from lesson 39 (`code/main.py`) or an equivalent that reports evidence addresses for every claim.
-- For comparison, the output of at least one decompiler on the same object, captured with its version.
+- El código C fuente y el compilador, destino, nivel de optimización y flags exactos que produjeron el objeto.
+- El archivo de objeto y su listado `llvm-objdump -d -r` capturado de ese objeto.
+- El reconocedor de la lección 39 (`code/main.py`) o un equivalente que reporte direcciones de evidencia para cada afirmación.
+- Para comparar, la salida de al menos un descompilador sobre el mismo objeto, capturada con su versión.
 
-## Procedure
+## Procedimiento
 
-1. Parse the listing into functions and instructions. Attach each relocation line to the instruction before it. Record the architecture from the file format line.
-2. Find divisions by a constant. On x86-64 look for `imul` with a 32-bit immediate or a `mov $imm` feeding `imul`, then the shifts and the sign fix-up or the add fix-up. On AArch64 look for `mov` and `movk` building the constant, then `smull` or `umull` and the shifts. Recover the divisor from the multiplier and the total shift with the Granlund-Montgomery bound, and accept it only when the algorithm gives the same constants back.
-3. Find modulos as a recognized quotient multiplied back by the divisor and subtracted, as `msub`, or as the power-of-two bias and mask form. When a quotient also feeds another use, keep both the division and the modulo.
-4. Classify every switch by its lowering: jump table (indirect jump through a table of addresses, entries from relocations or bytes), lookup table (indexed load of values, entries from the bytes at the relocated address plus 4 for a RIP-relative field), linear map (affine arithmetic selected by a bounds compare), comparison tree (equality tests split by ordered compares), compare chain (equality tests only), or select chain. Read the bounds check for the entry count and compare entries with the source cases, allowing a constant factor the compiler folded in.
-5. Find loops from backward branches whose target can reach them again. A loop body that uses SIMD registers is vectorized: report lanes, accumulators, elements per iteration, the trip-count mask, the minimum-trip guard, the reduction, and the scalar remainder loop. A body with N loads at consecutive offsets from one base is unrolled by N.
-6. Find tail calls (a `jmp` or `b` carrying a call relocation), inlined callees (a source call with no call instruction and the callee's body shape present in the caller), library replacements (`memset` and `memcpy` reached from a loop or a fixed copy), and inline expansions (a 16-byte load and store pair).
-7. Decode branchless selects by evaluating the straight-line code before the `cmov`, `setcc`, `csel`, `cneg`, or `cset` with the parameter names from the source.
-8. Report hardening shapes separately: the stack protector (guard load, slot, compare, `__stack_chk_fail`) and `endbr64`.
-9. Verify every idiom against the source: the divisor appears after `/` or `%`, the switch exists and its cases match, the loop exists, the callee is called, the select exists. Mark each idiom verified or not and list the unverified ones first.
-10. Compare with the decompiler output: for each idiom state whether the tool folded it, left it as arithmetic, or printed something else, and quote the tool's text.
+1. Analiza el listado en funciones e instrucciones. Adjunta cada línea de reubicación a la instrucción anterior. Registra la arquitectura desde la línea de formato de archivo.
+2. Encuentra divisiones por constante. En x86-64 busca `imul` con un inmediato de 32 bits o un `mov $imm` que alimente a `imul`, luego los desplazamientos y el arreglo de signo o el arreglo de suma. En AArch64 busca `mov` y `movk` que construyan la constante, luego `smull` o `umull` y los desplazamientos. Recupera el divisor desde el multiplicador y el desplazamiento total con la cota de Granlund-Montgomery, y acéptalo solo cuando el algoritmo devuelva las mismas constantes.
+3. Encuentra modulos como un cociente reconocido multiplicado de vuelta por el divisor y restado, como `msub`, o como la forma de sesgo y máscara de potencia de dos. Cuando un cociente también alimenta otro uso, conserva tanto la división como el modulo.
+4. Clasifica cada switch por su baja: tabla de salto (salto indirecto a través de una tabla de direcciones, entradas desde reubicaciones o bytes), tabla de búsqueda (carga indexada de valores, entradas desde los bytes en la dirección reubicada más 4 para un campo relativo a RIP), mapa lineal (aritmética afín seleccionada por una comparación de límites), árbol de comparaciones (pruebas de igualdad separadas por comparaciones ordenadas), cadena de comparaciones (solo pruebas de igualdad), o cadena de select. Lee la comprobación de límites para el conteo de entradas y compara las entradas con los casos de la fuente, permitiendo un factor constante que el compilador plegó.
+5. Encuentra bucles a partir de ramas hacia atrás cuyo destino puede alcanzarlas de nuevo. Un cuerpo de bucle que usa registros SIMD está vectorizado: informa carriles, acumuladores, elementos por iteración, la máscara de conteo de iteraciones, la guarda de iteraciones mínimas, la reducción y el bucle de resto escalar. Un cuerpo con N cargas en desplazamientos consecutivos desde una base está desenrollado por N.
+6. Encuentra llamadas de cola (un `jmp` o `b` que lleva una reubicación de llamada), callees incorporados (una llamada en la fuente sin instrucción de llamada y la forma del cuerpo del callee presente en el llamador), reemplazos de biblioteca (`memset` y `memcpy` alcanzados desde un bucle o una copia fija), y expansiones en línea (un par de carga y almacén de 16 bytes).
+7. Decodifica los select sin rama evaluando el código lineal antes de `cmov`, `setcc`, `csel`, `cneg` o `cset` con los nombres de parámetro de la fuente.
+8. Informa por separado las formas de endurecimiento: el stack protector (carga de la guarda, slot, comparación, `__stack_chk_fail`) y `endbr64`.
+9. Verifica cada patrón contra la fuente: el divisor aparece después de `/` o `%`, el switch existe y sus casos coinciden, el bucle existe, se invoca la función de destino, el select existe. Marca cada patrón como verificado o no y enumera primero los no verificados.
+10. Compara con la salida del descompilador: para cada patrón declara si la herramienta lo plegó, lo dejó como aritmética o imprimió otra cosa, y cita el texto de la herramienta.
 
-## Required report
+## Informe requerido
 
-For the object, report:
+Para el objeto, informa:
 
-- compiler, target, level, flags, and the listing tool version
-- per function, every idiom with kind, decoded source form, evidence addresses, and verification status
-- for divisions, the multiplier, the total shift, the divisor, the error, and whether the compiler's constants match the algorithm
-- for switches, the lowering kind, the entry count, the table location, the entries or targets, and the evidence kind (relocation or bytes)
-- for loops, lanes, accumulators, elements per iteration, remainder loop, or the unroll factor
-- the kind matrix per optimization level and whether two levels produced the same code
-- the decompiler comparison with quoted output and the tool version
-- every idiom the source did not confirm, with the reason
+- compilador, destino, nivel, flags y versión de la herramienta de listado
+- por función, cada patrón con tipo, forma de origen decodificada, direcciones de evidencia y estado de verificación
+- para divisiones, el multiplicador, el desplazamiento total, el divisor, el error y si las constantes del compilador coinciden con el algoritmo
+- para switches, el tipo de baja, el conteo de entradas, la ubicación de la tabla, las entradas o destinos y el tipo de evidencia (reubicación o bytes)
+- para bucles, carriles, acumuladores, elementos por iteración, bucle de resto o el factor de desenrollado
+- la matriz de tipos por nivel de optimización y si dos niveles produjeron el mismo código
+- la comparación con el descompilador con salida citada y la versión de la herramienta
+- cada patrón que la fuente no confirmó, con el motivo
 
-## Hard rejects
+## Rechazos duros
 
-- Naming a divisor from the multiplier alone without the shift. The same multiplier means different divisors at different shifts.
-- Reporting a lookup table as a jump table or a jump table as dead code.
-- Reading table entries from zero bytes in a relocatable object when the entries are relocations.
-- Counting a backward branch to a shared default block as a loop.
-- Calling a library tail call a return from the function.
-- Treating `-O0` hardware division as proof that no magic multiply exists for that compiler.
-- Claiming a decompiler folds an idiom without quoting its output on this object.
-- Reporting an idiom that the source does not contain without marking it unverified.
+- Nombrar un divisor solo a partir del multiplicador sin el desplazamiento. El mismo multiplicador significa divisores distintos en desplazamientos distintos.
+- Informar una tabla de búsqueda como tabla de salto o una tabla de salto como código muerto.
+- Leer entradas de tabla desde cero bytes en un objeto reubicable cuando las entradas son reubicaciones.
+- Contar como bucle una rama hacia atrás hacia un bloque por defecto compartido.
+- Llamar retorno de la función a una llamada de cola a biblioteca.
+- Tratar la división por hardware de `-O0` como prueba de que no existe multiplicación mágica para ese compilador.
+- Afirmar que un descompilador pliega un patrón sin citar su salida sobre este objeto.
+- Informar un patrón que la fuente no contiene sin marcarlo como no verificado.
 
 ## Produce
 
-Return these sections:
+Devuelve estas secciones:
 
-1. Build: compiler, target, level, flags, listing tool.
-2. Idioms: per function, kind, source form, evidence, verified.
-3. Divisions: the magic table with divisor, multiplier, shift, error, add form, and algorithm match.
-4. Switches: lowering per function per level with entries and evidence kind.
-5. Loops: vector and unroll facts per loop.
-6. Decompilers: per idiom, folded or not, with the quoted text and version.
-7. Unverified: every idiom the source did not confirm.
+1. Compilación: compilador, destino, nivel, flags, herramienta de listado.
+2. Patrones: por función, tipo, forma de origen, evidencia, verificado.
+3. Divisiones: la tabla mágica con divisor, multiplicador, desplazamiento, error, forma de suma y coincidencia con el algoritmo.
+4. Switches: baja por función por nivel con entradas y tipo de evidencia.
+5. Bucles: hechos de vectorización y desenrollado por bucle.
+6. Descompiladores: por patrón, plegado o no, con el texto citado y la versión.
+7. No verificados: cada patrón que la fuente no confirmó.
 
-End with the unverified list. If it is empty, state the number of idioms recognized and the number of divisions whose constants matched the algorithm.
+Termina con la lista de no verificados. Si está vacía, declara el número de patrones reconocidos y el número de divisiones cuyas constantes coincidieron con el algoritmo.

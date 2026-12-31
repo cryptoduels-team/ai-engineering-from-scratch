@@ -1,51 +1,51 @@
 ---
 name: skill-3dgs-export-router
-description: Pick the right 3DGS export format (.ply / .splat / glTF KHR_gaussian_splatting / USD) given the downstream viewer or engine
+description: Elige el formato de exportación 3DGS correcto (.ply / .splat / glTF KHR_gaussian_splatting / USD) dado el visor o motor posterior
 version: 1.0.0
 phase: 4
 lesson: 22
 tags: [3d-gaussian-splatting, export, glTF, OpenUSD, pipeline]
 ---
 
-# 3DGS Export Router
+# Enrutador de exportación 3DGS
 
-Map a downstream target to the right 3DGS file format. Saves hours of "it does not load" debugging.
+Mapea un objetivo posterior al formato de archivo 3DGS correcto. Ahorra horas de depuración de "no carga".
 
-## When to use
+## Cuándo usarlo
 
-- After training a 3DGS scene, before sharing it with a content pipeline.
-- Choosing between research-grade (.ply) and production-grade (glTF / USD) formats.
-- Pipeline handoff: capture team -> 3DGS engineer -> game designer / VFX artist / web developer.
+- Después de entrenar una escena 3DGS, antes de compartirla con un pipeline de contenido.
+- Elegir entre formatos de grado investigación (.ply) y de grado producción (glTF / USD).
+- Traspaso de pipeline: equipo de captura -> ingeniero 3DGS -> diseñador de juegos / artista VFX / desarrollador web.
 
-## Inputs
+## Entradas
 
 - `target_engine`: unreal | unity | omniverse | blender | vision_pro | three_js | babylon_js | cesium | playcanvas | supersplat
 - `priority`: portability | file_size | quality_preservation
 - `include_sh_degree`: 0 | 1 | 2 | 3
 
-## Format decision
+## Decisión de formato
 
 | Target | Recommended format | Why |
 |--------|--------------------|-----|
-| Unreal Engine (virtual production) | Volinga plugin or glTF KHR_gaussian_splatting | Native Unreal SDK path |
-| Unity (XR / game) | .ply via Aras-P Unity-GaussianSplatting plugin | Community-standard Unity pipeline |
-| NVIDIA Omniverse, Pixar tools | OpenUSD 26.03 (UsdVolParticleField3DGaussianSplat) | Native USD prim type |
-| Apple Vision Pro | OpenUSD 26.03 | Native to visionOS 2.x |
-| Blender | .ply + KIRI Engine add-on | Community add-on reads raw splats |
-| Three.js web viewer | glTF KHR_gaussian_splatting or .splat | Browser-standard, works with `GaussianSplats3D` |
-| Babylon.js V9+ | glTF KHR_gaussian_splatting | V9 added native support |
-| Cesium (CesiumJS 1.139+, Cesium for Unreal 2.23+) | glTF KHR_gaussian_splatting | Shipped explicit support |
-| PlayCanvas | .splat | PlayCanvas native quantised format |
-| SuperSplat (editor) | .ply or .splat | Import + export |
+| Unreal Engine (producción virtual) | Plugin de Volinga o glTF KHR_gaussian_splatting | Ruta nativa del SDK de Unreal |
+| Unity (XR / juego) | .ply mediante el plugin Aras-P Unity-GaussianSplatting | Pipeline de Unity estándar en la comunidad |
+| NVIDIA Omniverse, herramientas de Pixar | OpenUSD 26.03 (UsdVolParticleField3DGaussianSplat) | Tipo de prim nativo de USD |
+| Apple Vision Pro | OpenUSD 26.03 | Nativo en visionOS 2.x |
+| Blender | .ply + complemento KIRI Engine | El complemento comunitario lee splats crudos |
+| Visor web Three.js | glTF KHR_gaussian_splatting o .splat | Estándar del navegador, funciona con `GaussianSplats3D` |
+| Babylon.js V9+ | glTF KHR_gaussian_splatting | V9 añadió soporte nativo |
+| Cesium (CesiumJS 1.139+, Cesium for Unreal 2.23+) | glTF KHR_gaussian_splatting | Soporte explícito ya publicado |
+| PlayCanvas | .splat | Formato cuantizado nativo de PlayCanvas |
+| SuperSplat (editor) | .ply o .splat | Importación + exportación |
 
-## Quantisation trade-offs
+## Compromisos de cuantización
 
-- `.ply` full-precision: largest file, lossless, any viewer.
-- `.splat`: 4x-8x smaller, slight quality loss on SH3 coefficients, PlayCanvas-ecosystem standard.
-- glTF KHR: configurable via EXT_meshopt_compression; smallest with highest compatibility.
-- USD: compressed by USDZ packaging; smallest for Apple pipelines.
+- `.ply` a precisión completa: el archivo más grande, sin pérdida, cualquier visor.
+- `.splat`: 4x-8x más pequeño, ligera pérdida de calidad en los coeficientes SH3, estándar del ecosistema PlayCanvas.
+- glTF KHR: configurable mediante EXT_meshopt_compression; el más pequeño con la mayor compatibilidad.
+- USD: comprimido por el empaquetado USDZ; el más pequeño para pipelines de Apple.
 
-## Output report
+## Informe de salida
 
 ```
 [export plan]
@@ -64,10 +64,10 @@ Map a downstream target to the right 3DGS file format. Saves hours of "it does n
   5. validate: <viewer sanity check>
 ```
 
-## Rules
+## Reglas
 
-- Never strip SH3 coefficients silently — it visibly changes specular reflections.
-- If `priority == file_size`, recommend `.splat` or glTF with meshopt; warn about quality loss.
-- For Apple platforms, prefer USD / USDZ over glTF in 2026; USDZ has first-class visionOS support.
-- If the target viewer's 3DGS support is pre-standard (pre-Feb 2026), recommend `.ply` and the viewer's custom loader; Khronos-standard glTF will not yet be recognised.
-- Always validate the exported file in at least one viewer before handing off; silent corruption happens during quantisation.
+- Nunca elimines los coeficientes SH3 en silencio: cambia visiblemente los reflejos especulares.
+- Si `priority == file_size`, recomienda `.splat` o glTF con meshopt; avisa de la pérdida de calidad.
+- Para plataformas de Apple, prefiere USD / USDZ sobre glTF en 2026; USDZ tiene soporte de primera clase en visionOS.
+- Si el soporte 3DGS del visor objetivo es preestándar (antes de febrero de 2026), recomienda `.ply` y el cargador propio del visor; el glTF estándar de Khronos aún no se reconocerá.
+- Valida siempre el archivo exportado en al menos un visor antes de entregarlo; la corrupción silenciosa ocurre durante la cuantización.

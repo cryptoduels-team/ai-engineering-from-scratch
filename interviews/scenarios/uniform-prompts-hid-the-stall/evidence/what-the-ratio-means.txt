@@ -4,4 +4,4 @@ lines: 11-11
 lang: text
 note: Con 1.0, cada solicitud tiene las mismas dos longitudes.
 ---
-- **Waves.** The waves workload sends 64 prompts at 16 users. The length ratio sets how far the prompt and output lengths can vary. At 1.0 every request has 512 prompt and 128 output tokens. At 0 each length is drawn at random from 1 token up to that size.
+- **Waves.** La carga de waves envía 64 prompts con 16 usuarios. La ratio de longitudes fija cuánto pueden variar las longitudes del prompt y de la salida. Con 1.0 cada petición tiene 512 tokens de prompt y 128 de salida. Con 0 cada longitud se dibuja al azar desde 1 token hasta ese tamaño.

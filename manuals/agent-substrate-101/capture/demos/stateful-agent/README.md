@@ -1,20 +1,20 @@
-# Stateful agent actor
+# Actor de agente con estado
 
-An agent-shaped actor in one Python file. It keeps a conversation in process memory and in SQLite on a durable directory, and it calls a model through an egress rule that injects the API key.
+Un actor con forma de agente en un solo archivo Python. Guarda una conversación en la memoria del proceso y en SQLite sobre un directorio durable, y llama a un modelo mediante una regla de salida que inyecta la clave de API.
 
-The model is a mock (`mock_llm.py`) that runs in the cluster. It answers from the messages it receives and says if the gateway sent the real key.
+El modelo es un mock (`mock_llm.py`) que corre en el clúster. Responde con los mensajes que recibe y dice si la pasarela envió la clave real.
 
-## Files
+## Archivos
 
 - `agent.py`: `POST /chat`, `POST /note`, `GET /history`.
-- `mock_llm.py`: the mock model, OpenAI chat format.
-- `cluster.yaml`: two namespaces, the Secret, the mock model, and a pool of one worker.
-- `template.yaml`: one template, made twice: memory fidelity and volumes fidelity.
-- `egress-policy.yaml`: one `http` rule for the model host, with the header replacement.
-- `provider-policy.yaml`: lets atespace `demo-agent` read Secrets in `demo-agent-secrets`.
-- `run.sh`: `setup` deploys, `record` runs one session for each fidelity.
+- `mock_llm.py`: el modelo mock, en formato de chat de OpenAI.
+- `cluster.yaml`: dos namespaces, el Secret, el modelo mock y un pool de un worker.
+- `template.yaml`: una plantilla, creada dos veces: fidelidad de memoria y fidelidad de volúmenes.
+- `egress-policy.yaml`: una regla `http` para el host del modelo, con la sustitución de cabecera.
+- `provider-policy.yaml`: permite al atespace `demo-agent` leer Secrets en `demo-agent-secrets`.
+- `run.sh`: `setup` despliega, `record` ejecuta una sesión por cada fidelidad.
 
-## Run
+## Ejecutar
 
 ```bash
 export REGISTRY=localhost:5001
@@ -22,17 +22,17 @@ export REGISTRY=localhost:5001
 OUT=./out ./run.sh record
 ```
 
-`setup` replaces the namespace policy of the bundled credential provider. It stops when that policy already grants another atespace, so that it removes no grant. Add the entry of `provider-policy.yaml` by hand in that case.
+`setup` reemplaza la política de namespace del proveedor de credenciales incluido. Se detiene cuando esa política ya concede acceso a otro atespace, para no quitar ninguna concesión. En ese caso añade a mano la entrada de `provider-policy.yaml`.
 
-## What to look at
+## Qué mirar
 
-- `out/session-memory.tsv` and `out/session-volumes.tsv`: each turn, its time, and what the agent holds.
-- `note` and `scratch_file`: state that lives only in memory and in `/tmp`.
-- `process_age_s`: it keeps growing under memory fidelity and starts again under volumes fidelity.
-- `rehydrated_from_db`: the turns the agent loaded from SQLite when its process started.
+- `out/session-memory.tsv` y `out/session-volumes.tsv`: cada turno, su tiempo y lo que conserva el agente.
+- `note` y `scratch_file`: estado que vive solo en memoria y en `/tmp`.
+- `process_age_s`: sigue creciendo con fidelidad de memoria y empieza de nuevo con fidelidad de volúmenes.
+- `rehydrated_from_db`: los turnos que el agente cargó de SQLite al iniciar su proceso.
 
-Our recorded run is in `capture/lab/N-demos/stateful-agent/`. The agent now handles one chat turn at a time. The recording sent one turn at a time, so it is the same. The agent now adds a turn to its memory after SQLite stored it, and `setup` stops at the first step that fails.
+Nuestra ejecución grabada está en `capture/lab/N-demos/stateful-agent/`. El agente ahora maneja un turno de chat a la vez. La grabación envió un turno a la vez, así que es lo mismo. El agente ahora añade un turno a su memoria después de que SQLite lo guardó, y `setup` se detiene en el primer paso que falla.
 
-## Needs
+## Necesita
 
-`kubectl`, `kubectl-ate`, `docker`, `curl`, and Agent Substrate v1.0.0 with the bundled `k8s.io` credential provider.
+`kubectl`, `kubectl-ate`, `docker`, `curl` y Agent Substrate v1.0.0 con el proveedor de credenciales `k8s.io` incluido.

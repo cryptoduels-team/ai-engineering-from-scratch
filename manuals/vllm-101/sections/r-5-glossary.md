@@ -6,13 +6,13 @@ Usa esta página cuando una sección use un término que no conoces.
 
 | Término | Significado | Término de SGLang |
 |---|---|---|
-| API server | el proceso que sirve HTTP, tokeniza, y transmite la respuesta en stream | el tokenizer manager del proceso principal |
+| API server | el proceso que atiende solicitudes HTTP, tokeniza el texto y envía la respuesta por partes | el gestor del tokenizador del proceso principal |
 | async scheduling | planear el siguiente paso mientras la GPU corre el actual | el overlap scheduler |
 | attention backend | la familia de kernels que calcula la atención | el attention backend |
 | block | un grupo fijo de 16 tokens en la caché KV | una página, con un page size de 1 por defecto |
 | block pool | todos los bloques KV, asignados al arrancar | el KV pool |
 | chunked prefill | dividir un prompt largo entre pasos | chunked prefill |
-| clock floor | el clock SM mediano más bajo que acepta nuestra herramienta de barrida para un run, por debajo del cual repite el run | no es un término de SGLang |
+| clock floor | el clock SM mediano más bajo que acepta nuestra herramienta de barrida para una ejecución, por debajo del cual repite la ejecución | no es un término de SGLang |
 | CUDA graph | una secuencia registrada de lanzamientos de kernel que se reproduce con una sola llamada | un CUDA graph |
 | engine core | el proceso que corre el scheduler y el manejador de caché KV | el proceso del scheduler |
 | fixed pool | un pool KV que fijamos a mano con `--num-gpu-blocks-override`, para que dos engines tengan el mismo espacio | no es un término de SGLang |

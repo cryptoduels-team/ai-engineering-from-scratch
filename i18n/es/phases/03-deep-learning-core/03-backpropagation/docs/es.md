@@ -41,8 +41,8 @@ graph LR
     mul -- "z1 = w*x" --> add["+"]
     b["b"] --> add
     add -- "z2 = z1 + b" --> sig["sigmoid"]
-    sig -- "a = sigmoid(z2)" --> loss["Loss"]
-    y["target"] --> loss
+    sig -- "a = sigmoid(z2)" --> loss["Pérdida"]
+    y["objetivo"] --> loss
 ```
 
 Pase hacia adelante: los valores fluyen de izquierda a derecha. $x$ y $w$ producen $z_1 = w x$. Suma $b$ para obtener $z_2$. La sigmoide da la activación $a$. Compara $a$ con el objetivo $y$ usando la función de pérdida.
@@ -55,13 +55,13 @@ Cada nodo del grafo tiene un único trabajo durante el pase hacia atrás: tomar 
 
 ```mermaid
 graph TB
-    subgraph Forward["Forward Pass"]
+    subgraph Forward["Propagación hacia delante"]
         direction LR
-        f1["Input x"] --> f2["z = Wx + b"]
+        f1["Entrada x"] --> f2["z = Wx + b"]
         f2 --> f3["a = sigmoid(z)"]
-        f3 --> f4["Loss = (a - y)^2"]
+        f3 --> f4["Pérdida = (a - y)^2"]
     end
-    subgraph Backward["Backward Pass"]
+    subgraph Backward["Retropropagación"]
         direction RL
         b4["dL/dL = 1"] --> b3["dL/da = 2(a-y)"]
         b3 --> b2["dL/dz = dL/da * a(1-a)"]
@@ -78,10 +78,10 @@ Para una red de 3 capas, los gradientes se encadenan a través de cada capa:
 
 ```mermaid
 graph RL
-    L["Loss"] -- "dL/da3" --> L3["Layer 3\na3 = sigmoid(z3)"]
-    L3 -- "dL/dz3 = dL/da3 * sigmoid'(z3)" --> L2["Layer 2\na2 = sigmoid(z2)"]
-    L2 -- "dL/dz2 = dL/da2 * sigmoid'(z2)" --> L1["Layer 1\na1 = sigmoid(z1)"]
-    L1 -- "dL/dz1 = dL/da1 * sigmoid'(z1)" --> I["Input"]
+    L["Pérdida"] -- "dL/da3" --> L3["Capa 3\na3 = sigmoid(z3)"]
+    L3 -- "dL/dz3 = dL/da3 * sigmoid'(z3)" --> L2["Capa 2\na2 = sigmoid(z2)"]
+    L2 -- "dL/dz2 = dL/da2 * sigmoid'(z2)" --> L1["Capa 1\na1 = sigmoid(z1)"]
+    L1 -- "dL/dz1 = dL/da1 * sigmoid'(z1)" --> I["Entrada"]
 ```
 
 En cada capa, el gradiente se multiplica por la derivada de la sigmoide. La derivada de la sigmoide es $a(1 - a)$, que alcanza un máximo de 0.25 (cuando $a = 0.5$). A tres capas de profundidad, el gradiente se ha multiplicado como máximo por $0.25^3 = 0.0156$. A diez capas de profundidad: $0.25^{10} = 0.000001$.
@@ -220,7 +220,7 @@ def mse_loss(predicted, target):
     return diff * diff
 ```
 
-MSE para una única salida: $(\text{predicted} - \text{target})^2$. Expresamos la resta como una suma con un Value negado.
+MSE para una única salida: $(\text{previsto} - \text{objetivo})^2$. Expresamos la resta como una suma con un Value negado.
 
 ### Paso 4: Pase hacia atrás
 
@@ -304,7 +304,7 @@ class Network:
             p.grad = 0.0
 ```
 
-Una Neuron recibe las entradas, calcula la suma ponderada + el sesgo y aplica sigmoide. La inicialización de pesos escala por $\sqrt{2/n_{\text{inputs}}}$ para evitar la saturación de la sigmoide en redes más profundas. Una Layer es una lista de Neurons. Una Network es una lista de Layers. El método `parameters()` recopila todos los Values entrenables para que podamos actualizarlos.
+Una Neuron recibe las entradas, calcula la suma ponderada + el sesgo y aplica sigmoide. La inicialización de pesos escala por $\sqrt{2/n_{\text{entradas}}}$ para evitar la saturación de la sigmoide en redes más profundas. Una Layer es una lista de Neurons. Una Network es una lista de Layers. El método `parameters()` recopila todos los Values entrenables para que podamos actualizarlos.
 
 ### Paso 6: Entrenar en XOR
 
@@ -463,7 +463,7 @@ Esta lección produce:
 | Gradiente desvaneciente | "Las redes profundas no aprenden" | Los gradientes se reducen exponencialmente a medida que se propagan por capas con activaciones saturantes como la sigmoide |
 | Pase hacia adelante | "Ejecutar la red" | Calcular la salida a partir de las entradas aplicando secuencialmente las operaciones de cada capa y almacenando los valores intermedios |
 | Pase hacia atrás | "Calcular los gradientes" | Recorrer el grafo computacional en orden inverso, acumulando gradientes en cada nodo usando la regla de la cadena |
-| Tasa de aprendizaje | "Qué tan rápido aprende" | Un escalar que controla el tamaño del paso al actualizar los pesos: $w_{\text{new}} = w_{\text{old}} - \text{lr} \cdot \text{gradient}$ |
+| Tasa de aprendizaje | "Qué tan rápido aprende" | Un escalar que controla el tamaño del paso al actualizar los pesos: $w_{\text{nuevo}} = w_{\text{anterior}} - \text{lr} \cdot \text{gradiente}$ |
 | Ordenamiento topológico | "El orden correcto" | Un ordenamiento de los nodos del grafo en el que cada nodo aparece después de todos los nodos de los que depende -- garantiza que los gradientes estén completamente acumulados antes de la propagación |
 | Autograd | "Diferenciación automática" | Un sistema que construye grafos computacionales durante el cálculo hacia adelante y calcula gradientes automáticamente -- es lo que hace el motor de PyTorch |
 

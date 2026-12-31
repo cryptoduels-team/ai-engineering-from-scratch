@@ -2,10 +2,10 @@
 
 > Li et al., "The WMDP Benchmark: Measuring and Reducing Malicious Use With Unlearning" (ICML 2024, arXiv:2403.03218). 4.157 preguntas de opción múltiple en bioseguridad (1.520), ciberseguridad (2.225) y química (412). Las preguntas operan en la "zona amarilla" — conocimiento habilitador proximal, filtrado por revisión de múltiples expertos y por el cumplimiento legal de ITAR/EAR. Doble propósito: evaluación por proxy de la capacidad de doble uso y benchmark de unlearning (el método complementario RMU reduce el rendimiento en WMDP preservando la capacidad general). Narrativa del área en 2024-2025: las primeras evaluaciones de OpenAI/Anthropic en 2024 reportaron un "uplift leve" sobre la búsqueda en internet; para abril de 2025, el Preparedness Framework v2 de OpenAI decía que los modelos están "al borde de ayudar de manera significativa a los novatos a crear amenazas biológicas conocidas". El ensayo de adquisición de armas biológicas de Anthropic mostró un uplift de 2,53x, insuficiente para descartar ASL-3.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, harness de evaluación de uplift con formato WMDP)
-**Prerequisites:** Fase 18 · 16 (herramientas de red team), Fase 14 (ingeniería de agentes)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, harness de evaluación de uplift con formato WMDP)
+**Prerrequisitos:** Fase 18 · 16 (herramientas de red team), Fase 14 (ingeniería de agentes)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

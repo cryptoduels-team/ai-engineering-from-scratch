@@ -73,9 +73,9 @@
     ]);
     award.appendChild(anim('opacity', '0;0;1;1;0', '0;0.6;0.66;0.9;1', period));
     svg.appendChild(award);
-    svg.appendChild(txt(W / 2, H - 14, 'announce  ->  bids return  ->  cheapest bid wins the contract', '10', MUTE));
-    shell(host, 'CONTRACT NET', 'announce, bid, award', svg,
-      'The FIPA contract-net protocol turns task allocation into a sealed auction. A manager broadcasts a call for proposals, idle agents reply with bids, and the manager awards the contract to the best bid. MCP tools/call and modern task markets are JSON-native restatements of this 1980 mechanism.');
+    svg.appendChild(txt(W / 2, H - 14, 'anuncio  ->  ofertas regresan  ->  la oferta más baja gana el contrato', '10', MUTE));
+    shell(host, 'CONTRACT NET', 'anunciar, ofertar, adjudicar', svg,
+      'El protocolo contract-net de FIPA convierte la asignación de tareas en una subasta sellada. Un gerente difunde una convocatoria de propuestas, los agentes inactivos responden con ofertas, y el gerente adjudica el contrato a la mejor oferta. Las herramientas tools/call de MCP y los mercados de tareas modernos son reexpresiones JSON-nativas de este mecanismo de 1980.');
   }
 
   // ── sw-work-stealing: tasks drop into a shared queue; three workers pull
@@ -84,7 +84,7 @@
     var W = 520, H = 250, qx = 60, qy = 50, qw = 400, period = 6;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     svg.appendChild(svgEl('rect', { x: qx, y: qy, width: qw, height: 30, fill: SURF, stroke: SOFT, 'stroke-width': '1.2', rx: '3' }));
-    svg.appendChild(txt(qx + qw + 6, qy + 20, 'queue', '9', MUTE, 'start'));
+    svg.appendChild(txt(qx + qw + 6, qy + 20, 'cola', '9', MUTE, 'start'));
     var wx = [120, 260, 400], wy = 190, i, j;
     for (i = 0; i < 3; i++) {
       svg.appendChild(svgEl('rect', { x: wx[i] - 26, y: wy - 22, width: 52, height: 44, fill: SURF, stroke: BP, 'stroke-width': '2', rx: '3' }));
@@ -103,9 +103,9 @@
       g.appendChild(motion(path, '0;0.35;1', '0;0;1', period, begin));
       svg.appendChild(g);
     }
-    svg.appendChild(txt(W / 2, H - 14, 'workers pull tasks off the shared queue  ·  no orchestrator decides who does what', '10', MUTE));
-    shell(host, 'WORK STEALING', 'pull, not push', svg,
-      'A swarm has no central dispatcher. Tasks land on a shared queue and idle workers pull the next unit off it themselves. Coordination lives in the queue semantics, so the system scales until the queue does. The price is determinism: you trade a single coherent plan for throughput.');
+    svg.appendChild(txt(W / 2, H - 14, 'los trabajadores extraen tareas de la cola compartida  ·  ningún orquestador decide quién hace qué', '10', MUTE));
+    shell(host, 'ROBO DE TRABAJO', 'extraer, no empujar', svg,
+      'Un enjambre no tiene despachador central. Las tareas aterrizan en una cola compartida y los trabajadores inactivos extraen ellos mismos la siguiente unidad. La coordinación vive en la semántica de la cola, así que el sistema escala hasta que la cola lo hace. El precio es el determinismo: cambias un plan único coherente por throughput.');
   }
 
   // ── sw-handoff-routing: a conversation token is handed agent-to-agent, each
@@ -113,7 +113,7 @@
   function handoffRouting(host) {
     var W = 520, H = 240, period = 9;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
-    var ax = [90, 260, 430], ay = [120, 70, 160], names = ['triage', 'billing', 'refund'];
+    var ax = [90, 260, 430], ay = [120, 70, 160], names = ['triage', 'facturación', 'reembolso'];
     // chain triage -> billing -> refund -> triage
     var order = [0, 1, 2, 0];
     var i;
@@ -144,10 +144,10 @@
       svg.appendChild(c);
     }
     svg.appendChild(tok);
-    svg.appendChild(txt(W / 2, H - 28, 'handoff = a tool call returning the next agent', '10', MUTE));
-    svg.appendChild(txt(W / 2, H - 13, 'whoever holds the token is the orchestrator', '10', MUTE));
-    shell(host, 'HANDOFF ROUTING', 'pass the conversation', svg,
-      'OpenAI Swarm reduced orchestration to two primitives: routines (prompt plus tools) and handoffs (a tool that returns the next agent). There is no state machine. The model routes by calling the right handoff, and whichever agent currently holds the conversation is the one in charge.');
+    svg.appendChild(txt(W / 2, H - 28, 'traspaso = una llamada a herramienta que devuelve el siguiente agente', '10', MUTE));
+    svg.appendChild(txt(W / 2, H - 13, 'quien sostiene el token es el orquestador', '10', MUTE));
+    shell(host, 'RUTEO DE TRASPASOS', 'pasa la conversación', svg,
+      'OpenAI Swarm redujo la orquestación a dos primitivas: rutinas (prompt más herramientas) y traspasos (una herramienta que devuelve el siguiente agente). No hay máquina de estados. El modelo rutea llamando al traspaso correcto, y el agente que sostiene la conversación es el que manda.');
   }
 
   // ── sw-agent-card-discovery: a client reads an Agent Card, then drives a task
@@ -180,12 +180,12 @@
     edge(send, false);
     edge(reply, true);
     edge('M400 148 L400 170', false);
-    box(20, 92, 104, 56, BP, 'client agent', BP, 'reads the card first');
-    box(300, 14, 200, 46, MUTE, 'Agent Card', INK, 'skills, interfaces, auth');
-    box(300, 92, 200, 56, WARN, 'remote agent', WARN, 'internals stay opaque');
+    box(20, 92, 104, 56, BP, 'agente cliente', BP, 'lee la tarjeta primero');
+    box(300, 14, 200, 46, MUTE, 'Agent Card', INK, 'skills, interfaces, autenticación');
+    box(300, 92, 200, 56, WARN, 'agente remoto', WARN, 'los internos siguen opacos');
     svg.appendChild(txt(186, 31, 'GET /.well-known/agent-card.json', '7', MUTE));
     svg.appendChild(txt(212, 106, 'SendMessage (POST /message:send)', '7', MUTE));
-    svg.appendChild(txt(212, 143, 'task status + artifact', '7', MUTE));
+    svg.appendChild(txt(212, 143, 'estado de la tarea + artefacto', '7', MUTE));
     svg.appendChild(txt(296, 188, 'status.state', '7', MUTE, 'end'));
     var states = ['SUBMITTED', 'WORKING', 'COMPLETED'];
     var spans = [[0.35, 0.47], [0.47, 0.66], [0.66, 0.97]];
@@ -207,9 +207,9 @@
     packet(fromCard, MUTE, 0.13, 0.23);
     packet(send, BP, 0.25, 0.35);
     packet(reply, WARN, 0.70, 0.86);
-    svg.appendChild(txt(W / 2, H - 12, 'discover via Agent Card  ->  SendMessage  ->  opaque lifecycle returns artifacts', '9', MUTE));
-    shell(host, 'A2A DISCOVERY', 'card then task', svg,
-      'A2A is the horizontal wire protocol between agents. A client first fetches an Agent Card from a well-known URL to learn what a remote agent can do, then sends a message that the remote agent turns into a task. The task moves through an opaque lifecycle (TASK_STATE_SUBMITTED, TASK_STATE_WORKING, TASK_STATE_COMPLETED) and returns artifacts. It is HTTP plus REST, reframed with agents as first-class peers.');
+    svg.appendChild(txt(W / 2, H - 12, 'descubrir vía Agent Card  ->  SendMessage  ->  el ciclo de vida opaco devuelve artefactos', '9', MUTE));
+    shell(host, 'DESCUBRIMIENTO A2A', 'tarjeta y luego tarea', svg,
+      'A2A es el protocolo horizontal entre agentes. Un cliente primero obtiene una Agent Card de una URL bien conocida para saber qué puede hacer un agente remoto, luego envía un mensaje que el agente remoto convierte en una tarea. La tarea avanza por un ciclo de vida opaco (TASK_STATE_SUBMITTED, TASK_STATE_WORKING, TASK_STATE_COMPLETED) y devuelve artefactos. Es HTTP más REST, reenmarcado con agentes como pares de primera clase.');
   }
 
   // ── sw-debate-topology: the same five agents rewire through star, chain,
@@ -225,7 +225,7 @@
       [[0, 1], [0, 2], [1, 3], [1, 4]],            // tree
       [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 4], [0, 4]] // graph
     ];
-    var labels = ['STAR', 'CHAIN', 'TREE', 'GRAPH'];
+    var labels = ['ESTRELLA', 'CADENA', 'ÁRBOL', 'GRAFO'];
     // each phase occupies a quarter of the period; build per-phase edge groups
     var p, e;
     for (p = 0; p < 4; p++) {
@@ -250,9 +250,9 @@
       svg.appendChild(svgEl('circle', { cx: nx[i], cy: ny[i], r: '15', stroke: BP, 'stroke-width': '2', fill: SURF }));
       svg.appendChild(txt(nx[i], ny[i] + 4, String(i), '11', BP));
     }
-    svg.appendChild(txt(W / 2, H - 12, 'same agents, different wiring  ·  graph wins for research, coordination tax rises past ~4', '9', MUTE));
-    shell(host, 'DEBATE TOPOLOGY', 'who talks to whom', svg,
-      'Aggregating N agents is not just majority vote; the wiring matters. Star routes everything through a hub, chain passes a baton, tree branches, graph lets everyone argue. MultiAgentBench found graph best for research tasks, with a coordination tax that climbs once you pass about four agents.');
+    svg.appendChild(txt(W / 2, H - 12, 'los mismos agentes, distinta conexión  ·  el grafo gana para investigación, el costo de coordinación sube pasados ~4', '9', MUTE));
+    shell(host, 'TOPOLOGÍA DE DEBATE', 'quién habla con quién', svg,
+      'Agregar N agentes no es solo votación mayoritaria; la conexión importa. La estrella rutea todo por un hub, la cadena pasa un relevo, el árbol se rama, el grafo deja discutir a todos. MultiAgentBench encontró que el grafo es mejor para tareas de investigación, con un costo de coordinación que sube una vez que pasas de unos cuatro agentes.');
   }
 
   // ── sw-theory-of-mind: nested belief bubbles - agent A models what B believes
@@ -273,22 +273,22 @@
     var l1 = svgEl('ellipse', { cx: b1x, cy: b1y, rx: '56', ry: '34', stroke: BP, 'stroke-width': '1.8', fill: 'none' });
     l1.appendChild(anim('opacity', '0.25;1;1;0.25;0.25', '0;0.15;0.55;0.7;1', period));
     svg.appendChild(l1);
-    svg.appendChild(txt(b1x, b1y - 14, "A thinks", '8', MUTE));
+    svg.appendChild(txt(b1x, b1y - 14, "A piensa", '8', MUTE));
     svg.appendChild(txt(b1x, b1y + 4, 'B', '12', BP));
     // level 2 nested: B believes C
     var l2 = svgEl('ellipse', { cx: b2x, cy: b2y, rx: '40', ry: '26', stroke: WARN, 'stroke-width': '1.8', fill: 'none' });
     l2.appendChild(anim('opacity', '0.15;0.15;1;1;0.15;0.15', '0;0.3;0.45;0.62;0.72;1', period));
     svg.appendChild(l2);
-    svg.appendChild(txt(b2x, b2y - 10, 'B thinks', '8', MUTE));
+    svg.appendChild(txt(b2x, b2y - 10, 'B piensa', '8', MUTE));
     svg.appendChild(txt(b2x, b2y + 8, 'C', '12', WARN));
     // level 3 deepest: C's goal
     var l3 = svgEl('circle', { cx: b3x, cy: b3y, r: '18', stroke: MUTE, 'stroke-width': '1.6', fill: 'none' });
     l3.appendChild(anim('opacity', '0.1;0.1;0.1;1;1;0.1', '0;0.45;0.55;0.62;0.78;1', period));
     svg.appendChild(l3);
-    svg.appendChild(txt(b3x, b3y + 4, 'goal', '8', MUTE));
-    svg.appendChild(txt(W / 2, H - 12, 'A reasons about what B believes about C  ·  higher-order ToM is prompt-conditional', '9', MUTE));
-    shell(host, 'THEORY OF MIND', 'beliefs about beliefs', svg,
-      'Real coordination needs agents that model each other. Higher-order theory of mind is reasoning about what one agent believes about a third agent. Riedl 2025 found this only produces genuine, goal-directed differentiation under a theory-of-mind prompt; strip the prompt and the apparent coordination does not survive statistical controls.');
+    svg.appendChild(txt(b3x, b3y + 4, 'meta', '8', MUTE));
+    svg.appendChild(txt(W / 2, H - 12, 'A razona sobre lo que B cree de C  ·  la ToM de orden superior es condicional al prompt', '9', MUTE));
+    shell(host, 'TEORÍA DE LA MENTE', 'creencias sobre creencias', svg,
+      'La coordinación real necesita agentes que modelen entre sí. La teoría de la mente de orden superior es razonar sobre lo que un agente cree de un tercero. Riedl 2025 encontró que esto solo produce diferenciación genuina y dirigida a metas bajo un prompt de teoría de la mente; quita el prompt y la coordinación aparente no sobrevive a los controles estadísticos.');
   }
 
   // ── sw-ctde: centralized critic sees all agents during training, then the
@@ -302,10 +302,10 @@
     var critic = svgEl('rect', { x: crx - 50, y: cry - 22, width: 100, height: 44, fill: SURF, stroke: WARN, 'stroke-width': '2', rx: '4' });
     critic.appendChild(anim('opacity', '1;1;0.15;0.15;1', '0;0.45;0.52;0.95;1', period));
     svg.appendChild(critic);
-    var ctxt = txt(crx, cry - 2, 'central critic', '9', WARN);
+    var ctxt = txt(crx, cry - 2, 'crítico central', '9', WARN);
     ctxt.appendChild(anim('opacity', '1;1;0.2;0.2;1', '0;0.45;0.52;0.95;1', period));
     svg.appendChild(ctxt);
-    var ptxt = txt(crx, cry + 13, 'sees all', '7', MUTE);
+    var ptxt = txt(crx, cry + 13, 've todo', '7', MUTE);
     ptxt.appendChild(anim('opacity', '1;1;0;0;1', '0;0.45;0.52;0.95;1', period));
     svg.appendChild(ptxt);
     var i;
@@ -317,19 +317,19 @@
       // actor
       svg.appendChild(svgEl('rect', { x: ax[i] - 28, y: ay - 22, width: 56, height: 44, fill: SURF, stroke: BP, 'stroke-width': '2', rx: '3' }));
       svg.appendChild(txt(ax[i], ay + 2, 'actor ' + i, '8', BP));
-      svg.appendChild(txt(ax[i], ay + 15, 'local obs', '7', MUTE));
+      svg.appendChild(txt(ax[i], ay + 15, 'obs local', '7', MUTE));
     }
     // phase label flips train / execute
-    var tl = txt(W / 2, H - 30, 'TRAIN: critic sees everything', '10', WARN);
+    var tl = txt(W / 2, H - 30, 'ENTRENAMIENTO: el crítico ve todo', '10', WARN);
     tl.appendChild(anim('opacity', '1;1;0;0;1', '0;0.45;0.5;0.95;1', period));
     svg.appendChild(tl);
-    var el2 = txt(W / 2, H - 30, 'EXECUTE: actors run alone', '10', BP);
+    var el2 = txt(W / 2, H - 30, 'EJECUCIÓN: los actores corren solos', '10', BP);
     el2.setAttribute('opacity', '0');
     el2.appendChild(anim('opacity', '0;0;1;1;0', '0;0.5;0.55;0.92;1', period));
     svg.appendChild(el2);
-    svg.appendChild(txt(W / 2, H - 12, 'centralized training, decentralized execution  ·  global info at train, local policies at test', '9', MUTE));
-    shell(host, 'CTDE', 'train wide, run local', svg,
-      'Centralized Training, Decentralized Execution is the spine of cooperative MARL. During training a critic sees every agent state and action, which fixes the non-stationarity that plagues independent learners. At test time the critic is gone and each actor runs on its own local observation. MADDPG, QMIX, and MAPPO are three takes on the same split.');
+    svg.appendChild(txt(W / 2, H - 12, 'entrenamiento centralizado, ejecución descentralizada  ·  info global al entrenar, políticas locales al probar', '9', MUTE));
+    shell(host, 'CTDE', 'entrenar ancho, correr local', svg,
+      'Entrenamiento Centralizado, Ejecución Descentralizada es la espina dorsal del MARL cooperativo. Durante el entrenamiento un crítico ve cada estado y acción de cada agente, lo que arregla la no-estacionariedad que aqueja a los aprendices independientes. Al probar, el crítico desaparece y cada actor corre sobre su propia observación local. MADDPG, QMIX y MAPPO son tres tomas del mismo reparto.');
   }
 
   // ── sw-checkpoint-replay: a worker advances a task, crashes, the lease is
@@ -352,26 +352,26 @@
     // worker A: runs to ckpt2, then crashes (turns warn, fades)
     var wa = svgEl('g', {});
     wa.appendChild(svgEl('rect', { x: -26, y: -20, width: 52, height: 40, rx: '3', stroke: BP, 'stroke-width': '2', fill: SURF }));
-    wa.appendChild(txt(0, 5, 'worker A', '8', BP));
+    wa.appendChild(txt(0, 5, 'trabajador A', '8', BP));
     var waPath = 'M' + stx[0] + ',150 L' + stx[2] + ',150 L' + stx[2] + ',150';
     wa.appendChild(svgEl('animateMotion', { path: waPath, keyTimes: '0;0.4;1', keyPoints: '0;1;1', dur: period + 's', repeatCount: 'indefinite', calcMode: 'linear' }));
     wa.appendChild(anim('opacity', '1;1;1;0.15;0.15', '0;0.4;0.45;0.5;1', period));
     svg.appendChild(wa);
     // crash marker at ckpt2
-    var crash = txt(stx[2], 135, 'crash', '9', WARN);
+    var crash = txt(stx[2], 135, 'fallo', '9', WARN);
     crash.appendChild(anim('opacity', '0;0;1;1;0;0', '0;0.42;0.46;0.55;0.6;1', period));
     svg.appendChild(crash);
     // worker B: appears, resumes from ckpt2 to ckpt3
     var wb = svgEl('g', {});
     wb.appendChild(svgEl('rect', { x: -26, y: -20, width: 52, height: 40, rx: '3', stroke: WARN, 'stroke-width': '2', fill: SURF }));
-    wb.appendChild(txt(0, 5, 'worker B', '8', WARN));
+    wb.appendChild(txt(0, 5, 'trabajador B', '8', WARN));
     var wbPath = 'M' + stx[2] + ',200 L' + stx[2] + ',200 L' + stx[3] + ',200';
     wb.appendChild(svgEl('animateMotion', { path: wbPath, keyTimes: '0;0.55;1', keyPoints: '0;0;1', dur: period + 's', repeatCount: 'indefinite', calcMode: 'linear' }));
     wb.appendChild(anim('opacity', '0;0;1;1;1', '0;0.5;0.55;0.95;1', period));
     svg.appendChild(wb);
-    svg.appendChild(txt(W / 2, H - 12, 'crash releases the lease  ·  worker B resumes from the last durable checkpoint', '9', MUTE));
-    shell(host, 'CHECKPOINT REPLAY', 'crash then resume', svg,
-      'Durable execution is what lets multi-agent systems scale past one laptop. The runtime writes a checkpoint after each step keyed by a thread id. When a worker crashes mid-run its lease is released, and another worker picks the task up and resumes from the last committed checkpoint instead of starting over.');
+    svg.appendChild(txt(W / 2, H - 12, 'el fallo libera el lease  ·  el trabajador B reanuda desde el último checkpoint durable', '9', MUTE));
+    shell(host, 'REANUDACIÓN POR CHECKPOINT', 'fallar y reanudar', svg,
+      'La ejecución durable es lo que permite a los sistemas multiagente escalar más allá de una laptop. El runtime escribe un checkpoint después de cada paso, claveado por un thread id. Cuando un trabajador falla a mitad de corrida, su lease se libera, y otro trabajador retoma la tarea y reanuda desde el último checkpoint confirmado en vez de empezar de nuevo.');
   }
 
   LF.register({

@@ -1,0 +1,90 @@
+{
+  "lesson": "10-skill-libraries-voyager",
+  "title": "Bibliotecas de habilidades y aprendizaje continuo (Voyager)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué trata Voyager como espacio de acciones?",
+      "options": [
+        "Comandos primitivos de Minecraft",
+        "Valores Q del aprendizaje por refuerzo",
+        "Solo prompts de texto",
+        "Código ejecutable (funciones de JavaScript) almacenado, recuperado y compuesto"
+      ],
+      "correct": 3,
+      "explanation": "La contribución de Voyager es convertir el código en la acción: las habilidades son programas, no comandos crudos."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué tres componentes definen a un agente Voyager?",
+      "options": [
+        "Recuperador, generador, clasificador",
+        "Codificador, decodificador, cabeza de valor",
+        "Currículo automático, biblioteca de habilidades, prompting iterativo",
+        "Planificador, ejecutor, juez"
+      ],
+      "correct": 2,
+      "explanation": "Voyager estructura al agente en torno al currículo, la biblioteca de habilidades y el prompting iterativo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué tres señales pueden devolverse de un intento de ejecución de una habilidad?",
+      "options": [
+        "Éxito, error (con stack trace), fallo de autoverificación",
+        "Aprobado, fallido, reintento",
+        "Heartbeat, ack, nack",
+        "Verde, amarillo, rojo"
+      ],
+      "correct": 0,
+      "explanation": "El mecanismo de prompting iterativo de Voyager se impulsa con estas tres señales que se reintegran en la siguiente versión."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo elige el currículo automático la siguiente tarea?",
+      "options": [
+        "Aleatoria uniforme sobre el espacio de acciones",
+        "Justo por encima de la capacidad actual, según el estado del entorno y el inventario de habilidades (el punto óptimo de exploración)",
+        "Siempre la tarea más difícil disponible",
+        "Solo una lista proporcionada por el usuario"
+      ],
+      "correct": 1,
+      "explanation": "El proponente busca tareas justo por encima de la capacidad actual para que el progreso sea constante."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué producto de 2026 es la coincidencia más clara de la lección con la habilidad de Voyager?",
+      "options": [
+        "Skills de Claude Agent SDK: código con nombre y recuperable, más instrucciones cargadas bajo demanda",
+        "Capas de AWS Lambda",
+        "Índices de Pinecone",
+        "Ajuste fino de OpenAI"
+      ],
+      "correct": 0,
+      "explanation": "Las skills de Agent SDK coinciden con el patrón de código con nombre, recuperable y componible de Voyager."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la lección recomienda deduplicar al escribir en la biblioteca de habilidades?",
+      "options": [
+        "Sin deduplicación, la misma habilidad se agrega muchas veces con descripciones ligeramente distintas; la recuperación debería devolver una única versión canónica",
+        "Los proveedores rechazan los duplicados",
+        "Git bloquea los duplicados",
+        "El disco es costoso"
+      ],
+      "correct": 0,
+      "explanation": "Las descripciones casi duplicadas se consolidan en una única habilidad canónica para que la recuperación se mantenga limpia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué problema describe la deriva de habilidades compuestas?",
+      "options": [
+        "Una habilidad deja de compilar tras una actualización de Python",
+        "Una habilidad padre adopta en silencio una versión refinada de una hija con la que nunca se probó; se soluciona fijando las versiones de las habilidades",
+        "Las habilidades se cifran en el almacenamiento",
+        "La recuperación no devuelve nada"
+      ],
+      "correct": 1,
+      "explanation": "Sin fijar versiones, un refinamiento en una habilidad hija cambia silenciosamente el comportamiento de la padre."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "lesson": "39-reviewer-agent",
-  "title": "Reviewer Agent: Separate Builder from Marker",
+  "title": "Agente revisor: separar el constructor del calificador",
   "questions": [
     {
       "stage": "pre",

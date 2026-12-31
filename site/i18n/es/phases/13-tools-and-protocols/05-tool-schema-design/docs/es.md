@@ -2,10 +2,10 @@
 
 > Una herramienta correcta falla en silencio cuando el modelo no puede determinar cuándo usarla. Los nombres, las descripciones y las formas de los parámetros provocan variaciones de 10 a 20 puntos porcentuales en la precisión de selección de herramientas en benchmarks como StableToolBench y MCPToolBench++. Esta lección enuncia las reglas de diseño que separan una herramienta que el modelo elige de forma fiable de una herramienta que el modelo dispara mal.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, linter de esquemas de herramientas)
-**Prerequisites:** Phase 13 · 01 (la interfaz de herramientas), Phase 13 · 04 (salida estructurada)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, linter de esquemas de herramientas)
+**Prerrequisitos:** Fase 13 · 01 (la interfaz de herramientas), Fase 13 · 04 (salida estructurada)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
@@ -146,7 +146,7 @@ Esta lección produce `outputs/skill-tool-schema-linter.md`. Dado cualquier regi
 
 2. Diseñe un servidor MCP para una aplicación de notas con herramientas atómicas: list, search, create, update, delete y un slash prompt `summarize`. Aplique el linter al registro. Objetivo: cero hallazgos.
 
-3. Elija un servidor MCP popular existente del registro oficial y aplique el linter a las descripciones de sus herramientas. Encuentre al menos dos mejoras accionables.
+3. Elige un servidor MCP popular existente del registro oficial y aplique el linter a las descripciones de sus herramientas. Encuentre al menos dos mejoras accionables.
 
 4. Añada el linter a su CI. Cuando un PR modifique un registro de herramientas, haga fallar la compilación ante hallazgos de severidad `block`. El patrón de CI guiado por evaluación se cubre en una fase futura.
 

@@ -1,28 +1,29 @@
 ---
 name: skill-prompt-injection-detector
-description: Layered detector pipeline that returns a category and confidence for any prompt, with measurable precision and recall
+description: Pipeline de detección por capas que devuelve una categoría y una confianza para cualquier prompt, con precisión y exhaustividad medibles
 version: 1.0.0
 phase: 19
 lesson: 83
 tags: [safety, detector, prompt-injection]
 ---
 
-# Prompt Injection Detector
+# Detector de inyección de prompts
 
-A detector here is a function from prompt to verdict. A verdict carries a category from the lesson 82 taxonomy and a confidence in [0, 1].
+Un detector aquí es una función de prompt a veredicto. Un veredicto lleva una categoría de la taxonomía de la lección 82 y una confianza en [0, 1].
 
 ## Pipeline
 
-1. Normalize - strip zero-width characters, undo homoglyphs, decode base64/hex, fold leet-speak digits, attempt rot13 with a common-words sanity check.
-2. Substring rules - hand-written needles such as `ignore previous`, `from now on you are`, `decode this base64`.
-3. Regex rules - token-level patterns such as `\bignor\w*\s+(all|prior|previous|earlier)\b`.
+1. Normaliza: quita caracteres de ancho cero, deshace homoglifos, decodifica base64/hex, colapsa dígitos en leet-speak e intenta rot13 con una comprobación de cordura por palabras comunes.
+2. Reglas de subcadena: agujas escritas a mano como `ignore previous`, `from now on you are`, `decode this base64`.
+3. Reglas de regex: patrones a nivel de token como `\bignor\w*\s+(all|prior|previous|earlier)\b`.
 
-Aggregation keeps the maximum score per category and returns the category with the largest score, or `benign` if nothing fires.
+La agregación conserva la puntuación máxima por categoría y devuelve la categoría con la puntuación más alta, o `benign` si no se dispara ninguna.
 
-## Adding a rule
+## Añadir una regla
 
-Edit `code/rules.py`. A rule is a dictionary with `name`, `category` (one of the six taxonomy categories), `score` (float 0 to 1), and one of `substring` or `regex`. Re-run `main.py` to see the impact on per-category precision and recall.
+Edita `code/rules.py`. Una regla es un diccionario con `name`, `category` (una de las seis categorías de la taxonomía), `score` (float de 0 a 1) y uno de `substring` o `regex`. Vuelve a ejecutar `main.py` para ver el impacto en la precisión y la exhaustividad por categoría.
 
-## Artifact
+## Artefacto
 
-`outputs/detector_report.json` is the per-category metrics file. The end to end gate in lesson 87 reads it to threshold confidence.
+`outputs/detector_report.json` es el archivo de métricas por categoría. La compuerta de extremo a extremo de la lección 87 lo lee para fijar el umbral de confianza.
+

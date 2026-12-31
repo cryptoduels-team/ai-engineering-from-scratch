@@ -1,6 +1,6 @@
 {
   "lesson": "42-dynamic-analysis-of-your-own-program",
-  "title": "Dynamic Analysis of Your Own Program: Debuggers, Traces, and Confirming Static Claims",
+  "title": "Análisis dinámico de tu propio programa: depuradores, trazas y confirmación de afirmaciones estáticas",
   "questions": [
     {
       "stage": "pre",

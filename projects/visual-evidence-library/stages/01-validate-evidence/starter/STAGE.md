@@ -1,3 +1,3 @@
-# Validate image paths and text rectangles
+# Valida rutas de imagen y rectángulos de texto
 
-Implement the contracts in main.py using this stage's lesson. Initialization preserves your existing source files.
+Implementa los contratos de main.py con la lección de esta etapa. La inicialización conserva tus archivos de origen existentes.

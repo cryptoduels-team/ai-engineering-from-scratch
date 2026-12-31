@@ -1,0 +1,90 @@
+{
+  "lesson": "08-memory-blocks-sleep-time-compute",
+  "title": "Bloques de memoria y sleep-time compute",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son los tres niveles de memoria de Letta?",
+      "options": [
+        "RAM, swap, disco",
+        "Cache, KV, archival",
+        "Core, recall, archival",
+        "De trabajo, episódica, semántica"
+      ],
+      "correct": 2,
+      "explanation": "Letta usa los niveles core (siempre visible), recall (historial de la conversación) y archival (externo)."
+    },
+    {
+      "stage": "pre",
+      "question": "¿A qué problema de producción apunta el cómputo en tiempo de sueño?",
+      "options": [
+        "Menor costo de embeddings",
+        "Análisis de JSON más rápido",
+        "Mayor precisión en problemas matemáticos",
+        "Latencia de cola por hacer la consolidación de memoria en la ruta crítica"
+      ],
+      "correct": 3,
+      "explanation": "El tiempo de sueño traslada la poda, el resumen y la reconciliación fuera de la ruta de atención al usuario, así las respuestas principales siguen siendo rápidas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estas propiedades NO es un campo de un bloque de memoria en Letta?",
+      "options": [
+        "limit",
+        "embedding_model_version",
+        "label",
+        "value"
+      ],
+      "correct": 1,
+      "explanation": "Los bloques llevan id, label, value, limit, description; la versión del modelo de embeddings no forma parte del esquema del bloque."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el agente de tiempo de sueño puede usar un modelo más potente que el principal?",
+      "options": [
+        "Las operaciones de memoria cuestan la mitad de tokens",
+        "Recibe una clave de API privada",
+        "Está fuera de la ruta crítica, así que no está limitado por la latencia",
+        "Está exento de los límites de tasa"
+      ],
+      "correct": 2,
+      "explanation": "Como no bloquea las respuestas del usuario, el agente de tiempo de sueño puede ser más lento y más costoso."
+    },
+    {
+      "stage": "check",
+      "question": "¿A qué patrón generalizan los bloques Human y Persona?",
+      "options": [
+        "Procesos del sistema operativo",
+        "Bloques editables tipados definidos por el usuario (Task, Project, Safety, ...)",
+        "Canales JSON-RPC",
+        "Embeddings vectoriales"
+      ],
+      "correct": 1,
+      "explanation": "Letta generaliza los dos bloques de MemGPT a cualquier bloque definido por el usuario con id, label, value, limit, description."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la deriva silenciosa en este patrón?",
+      "options": [
+        "Un agente principal que nunca ve que el agente de tiempo de sueño reescribió un bloque por debajo; se corrige con versionado y diffs visibles",
+        "Actualizaciones del modelo de embeddings",
+        "Escrituras lentas en disco",
+        "Jitter en los límites de tasa"
+      ],
+      "correct": 0,
+      "explanation": "Versionar los bloques y mostrar los diffs en la traza hace que las reescrituras del tiempo de sueño sean visibles para el bucle principal."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué reemplazó a los tokens `Thought:` en línea y al patrón send_message/heartbeat en Letta V1?",
+      "options": [
+        "Razonamiento nativo emitido en un canal separado y transmitido a través de los turnos",
+        "Un segundo LLM dedicado a los pensamientos",
+        "Un prompt del sistema más grande",
+        "Pensamientos escritos manualmente por el usuario"
+      ],
+      "correct": 0,
+      "explanation": "Letta V1 (letta_v1_agent) usa razonamiento nativo a nivel de proveedor, no pensamientos con forma de prompt."
+    }
+  ]
+}

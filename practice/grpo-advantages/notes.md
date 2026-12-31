@@ -10,6 +10,6 @@ La KL exacta necesita una suma sobre todo el vocabulario en cada posición. El e
 
 Cuando $A > 0$, la ganancia se detiene en una razón de $1 + \epsilon$. Cuando $A < 0$, la pérdida se detiene en $1 - \epsilon$. El mínimo conserva el término pesimista, así que un lote no puede mover la política lejos de la política que la muestreó.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 La lección ejecuta GRPO sobre un bandito verificador pequeño. La lección de AI constitucional en la fase 10 usa la misma ventaja para modelos de lenguaje. Algunas variantes posteriores promedian sobre todos los tokens del grupo en lugar de cada respuesta, lo que cambia el peso de las respuestas largas.

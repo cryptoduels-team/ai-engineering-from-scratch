@@ -1,19 +1,19 @@
-# Sensitive Text Redaction Gate
+# Puerta de redacción de texto sensible
 
-Detect ASCII email patterns, valid IPv4 addresses and explicit literal identifiers. Merge overlapping spans, replace their union without exposing original values in receipts, and export redacted JSONL plus an inspectable HTML ledger.
+Detecta patrones de correo ASCII, direcciones IPv4 válidas e identificadores literales explícitos. Fusiona los tramos solapados, reemplaza su unión sin exponer los valores originales en los recibos y exporta JSONL redactado más un registro HTML inspeccionable.
 
-Python 3.12 or later. No model credentials or third-party dependencies are required.
+Python 3.12 o posterior. No se requieren credenciales de modelo ni dependencias de terceros.
 
-## Build your version
+## Construye tu versión
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 python3 scripts/project_test.py sensitive-text-redaction-gate --init learning-artifacts/sensitive-text-redaction-gate
 python3 scripts/project_test.py sensitive-text-redaction-gate --stage 1 --path learning-artifacts/sensitive-text-redaction-gate --strict
 ```
 
-The first run intentionally fails until you implement stage one. The supplied CLI and HTML renderer are scaffolding; they call your functions. Implement each stage without replacing your workspace with the reference.
+La primera ejecución falla a propósito hasta que implementes la etapa uno. La CLI y el renderizador HTML provistos son andamiaje; llaman a tus funciones. Implementa cada etapa sin reemplazar tu espacio de trabajo por la referencia.
 
 ```bash
 python3 scripts/project_test.py sensitive-text-redaction-gate --all --path learning-artifacts/sensitive-text-redaction-gate --strict --report completion.json
@@ -21,7 +21,7 @@ cd learning-artifacts/sensitive-text-redaction-gate
 python3 cli.py samples/input.jsonl --literals samples/literals.json --output demo-output
 ```
 
-## Run the reference
+## Ejecuta la referencia
 
 ```bash
 python3 scripts/project_test.py sensitive-text-redaction-gate --all --solution --strict
@@ -29,26 +29,26 @@ cd projects/sensitive-text-redaction-gate/solution
 python3 cli.py samples/input.jsonl --literals samples/literals.json --output demo-output
 ```
 
-Open `demo-output/review.html` locally. Replace the sample input path with your own JSONL to use the tool beyond the demo. The [API contract](API.md) defines the accepted input and output shapes.
+Abre `demo-output/review.html` localmente. Sustituye la ruta de la muestra de entrada por tu propio JSONL para usar la herramienta más allá de la demostración. El [contrato de API](API.md) define las formas de entrada y salida admitidas.
 
-## Expected result and integration
+## Resultado esperado e integración
 
-The three authored notes produce four replacement spans: two emails, one IPv4 address and one explicit case identifier. The third note survives unchanged. The exported JSONL can be read directly by a dataset or prompt preprocessing step; keep receipt.json beside it to show the exact supported scope.
+Las tres notas creadas producen cuatro tramos de reemplazo: dos correos, una dirección IPv4 y un identificador de caso explícito. La tercera nota sobrevive sin cambios. El JSONL exportado puede leerse directamente en un paso de preprocesamiento de un conjunto de datos o de un prompt; conserva receipt.json a su lado para mostrar el alcance exacto admitido.
 
-The exported artifacts are `redacted.jsonl, receipt.json and review.html`. The supplied fixtures are authored examples. Test-level held-out cases use different values and malformed inputs; a successful demo alone does not qualify as completion.
+Los artefactos exportados son `redacted.jsonl, receipt.json and review.html`. Los fixtures provistos son ejemplos creados para este proyecto. Los casos reservados de las pruebas usan valores distintos y entradas malformadas; una demostración exitosa por sí sola no equivale a finalizar.
 
-## Scope
+## Alcance
 
-This is a bounded pattern-based redactor, not a general PII detector or an anonymization guarantee. It recognizes ASCII email syntax, valid dotted IPv4 addresses and case-sensitive literal strings. Names, phone numbers, IPv6, obfuscated addresses and encoded secrets can remain. IDs must be non-sensitive. Review remaining text before sharing it. The HTML contains only redacted text and offset receipts, never the original values or the configured literal dictionary.
+Este es un redactor acotado basado en patrones, no un detector general de PII ni una garantía de anonimización. Reconoce sintaxis de correo ASCII, direcciones IPv4 con puntos válidas y cadenas literales sensibles a mayúsculas. Los nombres, teléfonos, IPv6, direcciones ofuscadas y secretos codificados pueden permanecer. Los ids deben ser no sensibles. Revisa el texto restante antes de compartirlo. El HTML contiene solo texto redactado y recibos de desplazamiento, nunca los valores originales ni el diccionario de literales configurado.
 
-## Stages
+## Etapas
 
-1. [Detect bounded sensitive spans](stages/01-detect-spans/docs/en.md)
-2. [Merge complete overlap unions](stages/02-merge-overlaps/docs/en.md)
-3. [Replace spans without leaking source values](stages/03-redact-text/docs/en.md)
-4. [Export redacted records and bounded evidence](stages/04-export-safe-records/docs/en.md)
+1. [Detecta tramos sensibles acotados](stages/01-detect-spans/docs/en.md)
+2. [Fusiona las uniones de solapamiento completas](stages/02-merge-overlaps/docs/en.md)
+3. [Reemplaza tramos sin filtrar valores de origen](stages/03-redact-text/docs/en.md)
+4. [Exporta registros redactados y evidencia acotada](stages/04-export-safe-records/docs/en.md)
 
-## Primary references
+## Referencias principales
 
-- [Python regular expressions](https://docs.python.org/3/library/re.html)
-- [Python IP address validation](https://docs.python.org/3/library/ipaddress.html)
+- [Expresiones regulares de Python](https://docs.python.org/3/library/re.html)
+- [Validación de direcciones IP de Python](https://docs.python.org/3/library/ipaddress.html)

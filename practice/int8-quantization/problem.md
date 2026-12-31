@@ -5,9 +5,9 @@ La cuantización guarda los pesos como enteros pequeños y una escala float por 
 Escribe cuatro funciones.
 
 1. `quantize_symmetric(tensor)` devuelve `(quantized, scale)` con una escala para todo el tensor.
-2. `dequantize_symmetric(quantized, scale)` devuelve el tensor float.
+2. `dequantize_symmetric(quantized, scale)` devuelve el tensor de tipo float.
 3. `quantize_per_channel(tensor)` devuelve `(quantized, scales)` con una escala por cada fila de un tensor 2D.
-4. `dequantize_per_channel(quantized, scales)` devuelve el tensor float.
+4. `dequantize_per_channel(quantized, scales)` devuelve el tensor de tipo float.
 
 Para un grupo de valores $x$ (el tensor entero, o una fila):
 
@@ -21,20 +21,20 @@ Cuando $\max |x| = 0$, la escala de ese grupo es `1.0`. Todos sus valores cuanti
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `tensor` | array float | cualquier forma para `quantize_symmetric`, `(R, C)` para `quantize_per_channel` | los valores a cuantizar |
-| `quantized` | array int8 | igual que `tensor` | los valores enteros |
+| `tensor` | arreglo de tipo float | cualquier forma para `quantize_symmetric`, `(R, C)` para `quantize_per_channel` | los valores a cuantizar |
+| `quantized` | arreglo de tipo int8 | igual que `tensor` | los valores enteros |
 | `scale` | float | | la escala por tensor |
-| `scales` | array float | `(R,)` | la escala de cada fila |
+| `scales` | arreglo de tipo float | `(R,)` | la escala de cada fila |
 
 - `quantize_symmetric` devuelve una tupla `(quantized, scale)`. `quantized` es un array `np.int8` con la forma de `tensor`. `scale` es un `float` de Python.
-- `quantize_per_channel` devuelve una tupla `(quantized, scales)`. `quantized` es un array `np.int8` de forma `(R, C)`. `scales` es un array float de forma `(R,)`, también cuando `R` es 1.
+- `quantize_per_channel` devuelve una tupla `(quantized, scales)`. `quantized` es un array `np.int8` de forma `(R, C)`. `scales` es un arreglo de tipo float de forma `(R,)`, también cuando `R` es 1.
 - Ambas funciones de desquantización devuelven un array `float64` con la forma de `quantized`.
 
 ## Restricciones
 
 - `1 <= R, C <= 256`. Todos los valores son finitos.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

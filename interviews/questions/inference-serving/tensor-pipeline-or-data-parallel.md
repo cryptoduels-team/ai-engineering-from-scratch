@@ -16,11 +16,11 @@ related: []
 updated: 2026-11-03
 ---
 
-Tienes un modelo que no cabe en una GPU, o necesitas más throughput del que da una GPU. Cuéntame cómo eliges entre paralelismo de tensor, de pipeline y de datos, y qué cuesta cada uno en comunicación.
+Tienes un modelo que no cabe en una GPU, o necesitas más rendimiento del que da una GPU. Cuéntame cómo eliges entre paralelismo de tensor, de pipeline y de datos, y qué cuesta cada uno en comunicación.
 
 ## Respuesta corta
 
-Haz tres preguntas. Si el modelo cabe en una GPU con room para la KV caché que necesitas, usa paralelismo de datos, una copia completa por GPU, y el output crece con las copias. Si no cabe, pártelo: paralelismo de tensor dentro de una máquina cuando las GPUs tienen un enlace rápido y el conteo de GPUs divide los attention heads, y paralelismo de pipeline cuando no o cuando el modelo necesita más de una máquina. El paralelismo de tensor habla después de cada capa, el de pipeline una vez por frontera de etapa, y el de datos nada entre copias.
+Haz tres preguntas. Si el modelo cabe en una GPU con margen para la caché KV que necesitas, usa paralelismo de datos, una copia completa por GPU, y la salida crece con las copias. Si no cabe, pártelo: paralelismo de tensor dentro de una máquina cuando las GPUs tienen un enlace rápido y el conteo de GPUs divide las cabezas de atención, y paralelismo de pipeline cuando no o cuando el modelo necesita más de una máquina. El paralelismo de tensor habla después de cada capa, el de pipeline una vez por frontera de etapa, y el de datos nada entre copias.
 
 ## Respuesta completa
 
@@ -28,11 +28,11 @@ Haz tres preguntas. Si el modelo cabe en una GPU con room para la KV caché que 
 
 | Pregunta | Si sí | Si no |
 |---|---|---|
-| ¿El modelo cabe en una GPU, con room para la KV caché que necesitas? | Paralelismo de datos: una copia por GPU, `--data-parallel-size N`. | Parte el modelo; la siguiente pregunta decide dónde. |
+| ¿El modelo cabe en una GPU, con margen para la caché KV que necesitas? | Paralelismo de datos: una copia por GPU, `--data-parallel-size N`. | Parte el modelo; la siguiente pregunta decide dónde. |
 | ¿El modelo partido cabe dentro de una máquina? | Mantén la partición dentro de la máquina; la siguiente pregunta escoge el layout. | Agrega paralelismo de pipeline entre máquinas. |
 | ¿Las GPUs tienen NVLink, y el conteo de GPUs divide el modelo uniformemente? | Paralelismo de tensor, `--tensor-parallel-size N`. | Paralelismo de pipeline dentro de la máquina, `--pipeline-parallel-size N`. |
 
-Entre máquinas: fija el tamaño de pipeline al número de máquinas y el tamaño de tensor a las GPUs de cada máquina. El tamaño de tensor debe dividir el conteo de attention heads. Si las GPUs de una máquina no lo dividen, usa un tamaño de tensor de 1 y pon el conteo de GPUs completo en el tamaño de pipeline.
+Entre máquinas: fija el tamaño de pipeline al número de máquinas y el tamaño de tensor a las GPUs de cada máquina. El tamaño de tensor debe dividir el conteo de cabezas de atención. Si las GPUs de una máquina no lo dividen, usa un tamaño de tensor de 1 y pon el conteo de GPUs completo en el tamaño de pipeline.
 
 ### Qué cuesta cada layout
 
@@ -40,10 +40,10 @@ Entre máquinas: fija el tamaño de pipeline al número de máquinas y el tamañ
 |---|---|---|---|
 | Tensor | cada capa entre GPUs | después de cada capa, así que necesita un enlace rápido | un modelo demasiado grande para una GPU, dentro de una máquina |
 | Pipeline | las capas en etapas | una vez por frontera de etapa | un modelo demasiado grande para una máquina, o GPUs sin un enlace rápido |
-| Datos | nada, cada GPU sostiene una copia | ninguna entre copias | más output de un modelo que cabe |
+| Datos | nada, cada GPU sostiene una copia | ninguna entre copias | más salida de un modelo que cabe |
 | Experto | los expertos de un modelo de mixture-of-experts | antes y después de las capas de experto | modelos de expertos grandes |
 
-El paralelismo de tensor también parte la KV caché, así que cada GPU tiene más room para ella. Cuando los pesos llenan la mayor parte de una GPU, dos GPUs pueden sostener varias veces el pool de una. La excepción es un modelo con multi-head latent attention: guarda un latent comprimido por token que no puede partirse entre heads, de modo que cada rank de tensor mantiene la caché completa y más ranks no agregan tokens. El attention data parallelism responde ese caso.
+El paralelismo de tensor también parte la caché KV, así que cada GPU tiene más margen para ella. Cuando los pesos llenan la mayor parte de una GPU, dos GPUs pueden sostener varias veces el espacio de caché de una. La excepción es un modelo con multi-head latent attention: guarda un latent comprimido por token que no puede partirse entre heads, de modo que cada proceso de tensor mantiene la caché completa y más ranks no agregan tokens. El attention data parallelism responde ese caso.
 
 ### Comprueba el enlace
 
@@ -55,29 +55,29 @@ Corre el script de prueba colectiva en ambas máquinas primero. Cuando la red y 
 
 ### Cuenta los procesos
 
-Con paralelismo de datos vLLM arranca un engine core por copia y un coordinador que los mantiene en paso. Con paralelismo de tensor arranca un worker por GPU bajo un engine core. En SGLang el world size es `--tp-size` por `--pp-size`, y las copias de `--dp-size` reciben un controlador que envía cada request a una copia, round robin por defecto. Ese controlador no mira pools ni colas. En las dos L4s del manual, donde una tarjeta estaba compartida y su copia tenía un pool de 2,925 tokens contra 24,094, el par sirvió menos que una tarjeta en toda carga.
+Con paralelismo de datos vLLM arranca un motor core por copia y un coordinador que los mantiene en paso. Con paralelismo de tensor arranca un worker por GPU bajo un motor core. En SGLang el world size es `--tp-size` por `--pp-size`, y las copias de `--dp-size` reciben un controlador que envía cada solicitud a una copia, round robin por defecto. Ese controlador no mira pools ni colas. En las dos L4s del manual, donde una tarjeta estaba compartida y su copia tenía un espacio de caché de 2,925 tokens contra 24,094, el par sirvió menos que una tarjeta en toda carga.
 
 ### Dale GPUs enteras a un grupo de tensor
 
-Antes de que SGLang cargue pesos para un grupo de tensor, cada rank mide su memoria libre y el grupo conserva el valor más pequeño. Si ese valor está bajo 90 por ciento de la memoria libre local, el servidor se detiene. En el par compartido la segunda tarjeta tenía 18.28 GB libres contra los 19.53 GB que la comprobación requería, así que `--tp-size 2` se negó a arrancar, y ningún flag apaga la comprobación. Cada rank sostiene la misma porción de pesos y el mismo pool, de modo que la tarjeta más pequeña fija el tamaño para todas.
+Antes de que SGLang cargue pesos para un grupo de tensor, cada proceso mide su memoria libre y el grupo conserva el valor más pequeño. Si ese valor está bajo 90 por ciento de la memoria libre local, el servidor se detiene. En el par compartido la segunda tarjeta tenía 18.28 GB libres contra los 19.53 GB que la comprobación requería, así que `--tp-size 2` se negó a arrancar, y ningún flag apaga la comprobación. Cada proceso sostiene la misma porción de pesos y el mismo espacio de caché, de modo que la tarjeta más pequeña fija el tamaño para todas.
 
 ### Prompts muy largos
 
-Para prompts de cientos de miles de tokens, vLLM puede partir una secuencia entre GPUs con paralelismo de contexto. Úsalo cuando un request largo es el problema, no cuando muchos cortos lo son.
+Para prompts de cientos de miles de tokens, vLLM puede partir una secuencia entre GPUs con paralelismo de contexto. Úsalo cuando una solicitud larga es el problema, no cuando muchas cortas lo son.
 
 ## Seguimientos
 
 - **Nivel 2:** Dos GPUs en un host unidas solo por PCIe, y el modelo cabe en una. ¿Qué corres? Esperado: paralelismo de datos, dos copias completas, porque nada se mueve entre copias; el paralelismo de tensor pagaría después de cada capa sobre el enlace lento.
-- **Nivel 3:** El modelo necesita dos máquinas de 8 GPUs. ¿Cómo fijas los tamaños, y qué compruebas primero? Esperado: tamaño de pipeline 2 para las máquinas y tamaño de tensor 8 dentro de cada una, con 8 dividiendo los attention heads; corre la prueba colectiva en ambas máquinas primero y mantén el tráfico en una red privada, porque no está encriptado.
-- **Nivel 3:** Paralelismo de tensor en dos GPUs donde una está compartida con otro job. ¿Qué hace SGLang en el arranque? Esperado: mide la memoria libre en cada rank, conserva la más pequeña, y se detiene si está bajo 90 por ciento de la memoria libre local, porque cada rank sostiene la misma porción y pool; dale al grupo GPUs enteras.
-- **Nivel 4:** ¿Por qué el paralelismo de tensor no agrega capacidad KV cuando la atención guarda un latent por token? Esperado: esa atención guarda un latent comprimido por token que no puede partirse entre heads, de modo que cada rank mantiene la caché completa; el attention data parallelism le da a cada grupo sus propios requests y caché, de modo que la capacidad crece con los grupos.
+- **Nivel 3:** El modelo necesita dos máquinas de 8 GPUs. ¿Cómo fijas los tamaños, y qué compruebas primero? Esperado: tamaño de pipeline 2 para las máquinas y tamaño de tensor 8 dentro de cada una, con 8 dividiendo las cabezas de atención; corre la prueba colectiva en ambas máquinas primero y mantén el tráfico en una red privada, porque no está encriptado.
+- **Nivel 3:** Paralelismo de tensor en dos GPUs donde una está compartida con otro job. ¿Qué hace SGLang en el arranque? Esperado: mide la memoria libre en cada proceso, conserva la más pequeña, y se detiene si está bajo 90 por ciento de la memoria libre local, porque cada proceso sostiene la misma porción y pool; dale al grupo GPUs enteras.
+- **Nivel 4:** ¿Por qué el paralelismo de tensor no agrega capacidad KV cuando la atención guarda un latent por token? Esperado: esa atención guarda un latent comprimido por token que no puede partirse entre heads, de modo que cada proceso mantiene la caché completa; el attention data parallelism le da a cada grupo sus propias solicitudes y caché, de modo que la capacidad crece con los grupos.
 
 ## Respuestas incorrectas
 
-- "El paralelismo de tensor es la forma default de usar más GPUs." Es la forma de hacer que un modelo quepa; cuando el modelo cabe, el paralelismo de datos agrega output sin tráfico entre copias, y el paralelismo de tensor sobre PCIe puede costar más de lo que ahorra.
-- "Más copias siempre significan más throughput." Solo cuando cada copia tiene más o menos el mismo pool; un par donde una copia tenía una octava parte del pool sirvió menos que una tarjeta, porque el controlador round-robin le alimentó la mitad de los requests.
+- "El paralelismo de tensor es la forma por defecto de usar más GPUs." Es la forma de hacer que un modelo quepa; cuando el modelo cabe, el paralelismo de datos agrega salida sin tráfico entre copias, y el paralelismo de tensor sobre PCIe puede costar más de lo que ahorra.
+- "Más copias siempre significan más rendimiento." Solo cuando cada copia tiene más o menos el mismo espacio de caché; un par donde una copia tenía una octava parte del espacio de caché sirvió menos que una tarjeta, porque el controlador round-robin le alimentó la mitad de las solicitudes.
 - "El paralelismo de pipeline es solo para varias máquinas." Dentro de una máquina es la elección cuando las GPUs carecen de un enlace rápido o cuando el conteo de GPUs no divide el modelo uniformemente.
-- "Cualquier conteo de GPUs funciona con paralelismo de tensor." El tamaño debe dividir el conteo de attention heads del modelo; de lo contrario usa un tamaño de tensor de 1 y pon el conteo completo en el tamaño de pipeline.
+- "Cualquier conteo de GPUs funciona con paralelismo de tensor." El tamaño debe dividir el conteo de cabezas de atención del modelo; de lo contrario usa un tamaño de tensor de 1 y pon el conteo completo en el tamaño de pipeline.
 
 ## Enseñado en
 

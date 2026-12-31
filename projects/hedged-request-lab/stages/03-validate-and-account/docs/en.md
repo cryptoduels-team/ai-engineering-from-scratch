@@ -1,42 +1,42 @@
-# Validate winners and account for late work
+# Valida los ganadores y contabiliza el trabajo tardío
 
-> A fast error cannot win, and cancellation is an observation rather than a billing guarantee.
+> Un error rápido no puede ganar, y la cancelación es una observación más que una garantía de facturación.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 3 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 3 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Only HTTP 200 with a nonempty JSON value can win. Read at most 64KiB. After a winner, request cancellation and collect outstanding client observations for at most 100ms. Record unobserved attempts if that grace expires. An attempt arriving after the winner is marked late even when it ended through cancellation.
+Solo puede ganar HTTP 200 con un valor JSON no vacío. Lee como máximo 64KiB. Después de un ganador, cancela la petición y recoge las observaciones pendientes del cliente durante como máximo 100 ms. Registra los intentos no observados si ese periodo de gracia expira. Un intento que llega después del ganador se marca como tardío aunque haya terminado por cancelación.
 
-## Worked example
+## Ejemplo resuelto
 
-A primary returning HTTP 500 at 1ms does not beat a secondary returning valid JSON at 15ms. The winner is index 1. The fixture may still complete primary service work after the client has cancelled it.
+Un primario que devuelve HTTP 500 en 1 ms no supera a un secundario que devuelve JSON válido en 15 ms. El ganador es el índice 1. El fixture puede seguir completando el trabajo del servicio primario después de que el cliente lo haya cancelado.
 
 ```figure
 pj-hedged-request-lab-3
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-`ValidBody(status int,body []byte)(string,error)`; `Read(ctx,client,endpoint,index) Attempt`. Attempt records status, valid, cancelled, late, elapsedMs and optional value/error. Receipt distinguishes cancelRequested and unobserved. No client result can prove service computation stopped.
+`ValidBody(status int,body []byte)(string,error)`; `Read(ctx,client,endpoint,index) Attempt`. Attempt registra status, valid, cancelled, late, elapsedMs y de forma opcional value/error. Receipt distingue cancelRequested y unobserved. Ningún resultado del cliente puede probar que el cálculo del servicio se detuvo.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada mal formada antes de producir un artefacto parcial. Las pruebas incluyen registros reservados distintos del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py hedged-request-lab --init /tmp/hedged-request-lab-work
 python3 scripts/project_test.py hedged-request-lab --stage 3 --path /tmp/hedged-request-lab-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del esqueleto de la primera etapa; las notas de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan el espacio de trabajo del aprendiz. Ejecuta el comando del README con tu propia entrada después de aprobar la etapa.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Use an endpoint that deliberately ignores request cancellation. Compare client cancelled with the fixture's completed-work counter.
+Usa un endpoint que ignore a propósito la cancelación de la petición. Compara el cliente cancelado con el contador de trabajo completado del fixture.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [biblioteca estándar de Node](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

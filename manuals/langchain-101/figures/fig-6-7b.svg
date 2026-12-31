@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 342" role="img" aria-labelledby="fig-6-7b-title fig-6-7b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-6-7b-title">Un grafo parent, dibujado con y sin xray</title>
-  <desc id="fig-6-7b-desc">El grafo parent del ejemplo de subgraph, dibujado dos veces desde la salida draw_mermaid. get_graph() tiene 5 nodos y muestra el subgraph como un nodo llamado inner. get_graph(xray=True) tiene 6 nodos. Dibuja el subgraph como una caja llamada inner alrededor de sus nodos inner:shout y inner:ask_ok, y las aristas del parent van a inner:shout y salen de inner:ask_ok.</desc>
+  <title id="fig-6-7b-title">Un grafo padre, dibujado con y sin xray</title>
+  <desc id="fig-6-7b-desc">El grafo padre del ejemplo de subgrafo, dibujado dos veces desde la salida draw_mermaid. get_graph() tiene 5 nodos y muestra el subgrafo como un nodo llamado inner. get_graph(xray=True) tiene 6 nodos. Dibuja el subgrafo como una caja llamada inner alrededor de sus nodos inner:shout y inner:ask_ok, y las aristas del padre van a inner:shout y salen de inner:ask_ok.</desc>
   <defs><marker id="fig-6-7b-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-6-7b-head-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-amber-ink, #85590c)"/></marker></defs>
   <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">GET_GRAPH()</text>
   <text x="300" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">GET_GRAPH(XRAY=TRUE)</text>
   <text x="20" y="40" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">5 nodos, inner es un nodo</text>
-  <text x="300" y="40" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">6 nodos, el subgraph abierto</text>
+  <text x="300" y="40" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">6 nodos, el subgrafo abierto</text>
   <line x1="280" y1="12" x2="280" y2="302" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="1.5 3.5"/>
   <line x1="160" y1="88" x2="160" y2="105" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-6-7b-head-ink)"/>
   <line x1="160" y1="172" x2="160" y2="189" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-6-7b-head-ink)"/>

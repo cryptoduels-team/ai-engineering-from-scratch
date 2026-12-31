@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript (stdlib, pool de hilos + harness de streaming)
-**Prerequisites:** Phase 13 · 02 (profundización en function calling)
+**Prerequisites:** Fase 13 · 02 (profundización en function calling)
 **Time:** ~75 minutos
 
 ## Objetivos de aprendizaje
@@ -20,13 +20,13 @@ Sin llamadas en paralelo, un agente que responde «¿qué tiempo hace en Bengalu
 
 ```
 user -> LLM
-LLM -> call get_weather(Bengaluru)
-host -> run executor, reply with result
-LLM -> call get_weather(Tokyo)
-host -> run executor, reply with result
-LLM -> call get_weather(Zurich)
-host -> run executor, reply with result
-LLM -> final text answer
+LLM -> llamada a get_weather(Bengaluru)
+host -> ejecuta el ejecutor, responde con el resultado
+LLM -> llamada a get_weather(Tokyo)
+host -> ejecuta el ejecutor, responde con el resultado
+LLM -> llamada a get_weather(Zurich)
+host -> ejecuta el ejecutor, responde con el resultado
+LLM -> respuesta final de texto
 ```
 
 Tres viajes de ida y vuelta al LLM, cada uno de los cuales también paga la latencia del ejecutor. Aproximadamente 4 veces el tiempo ideal de reloj.
@@ -35,9 +35,9 @@ Con llamadas en paralelo:
 
 ```
 user -> LLM
-LLM -> call get_weather(Bengaluru); call get_weather(Tokyo); call get_weather(Zurich)
-host -> run all three executors concurrently, reply with three results
-LLM -> final text answer
+LLM -> llamada a get_weather(Bengaluru); llamada a get_weather(Tokyo); llamada a get_weather(Zurich)
+host -> ejecuta los tres ejecutores en paralelo, responde con tres resultados
+LLM -> respuesta final de texto
 ```
 
 Un viaje de ida y vuelta al LLM. El tiempo del ejecutor es el máximo de los tres, no la suma. Benchmarks de producción en OpenAI, Anthropic y Gemini muestran una reducción del 60 al 70 por ciento del tiempo de reloj en cargas de trabajo con fan-out.
@@ -85,9 +85,9 @@ No puedes parsear `arguments` hasta que esté completo. Un JSON parcial como `{"
 ### Finalización fuera de orden
 
 ```
-call_A: fast API, returns first
-call_B: slow API, returns second
-call_C: median API, returns third
+call_A: API rápida, primera en devolver
+call_B: API lenta, segunda en devolver
+call_C: API mediana, tercera en devolver
 ```
 
 La respuesta del host aún debe citar los ids:

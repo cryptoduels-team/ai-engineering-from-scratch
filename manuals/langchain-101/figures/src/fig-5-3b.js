@@ -7,7 +7,7 @@ const { load } = require('../../../_shared/chart.js');
 const recorded = new Set(Object.keys(load(path.join(__dirname, '../../capture/lab/summary/crash-resume-x86.json')).keys.none.cells).map(cell => cell.split(' ')[2]));
 
 const lanes = [
-  { title: 'loop del grafo', sub: 'Pregel', hue: 'indigo', x: 220 },
+  { title: 'bucle del grafo', sub: 'Pregel', hue: 'indigo', x: 220 },
   { title: 'nodos', sub: 'tools, model', hue: 'indigo', x: 340 },
   { title: 'ledger', sub: 'PostgreSQL', hue: 'olive', x: 460 },
   { title: 'checkpointer', sub: 'dos savers', hue: 'teal', x: 580 },
@@ -18,7 +18,7 @@ const rows = [
   [1, 0, 'reply', 'devuelve writes', '3 before_put_writes'],
   [0, 3, 'write', 'put_writes', '4 before_put'],
   [0, 3, 'write', 'put, el step', null],
-  [0, 1, 'call', 'siguiente model call', '5 after_tool'],
+  [0, 1, 'call', 'siguiente llamada al modelo', '5 after_tool'],
 ];
 
 const drawn = rows.filter(row => row[4]).map(row => row[4].split(' ')[1]);
@@ -27,7 +27,7 @@ if (drawn.length !== recorded.size || drawn.some(name => !recorded.has(name))) t
 module.exports = figure('fig-5-3b', {
   height: 470,
   title: 'Los cinco puntos de kill en el step de la herramienta',
-  desc: 'Cuatro líneas de vida: el loop del grafo, los nodos, el ledger de PostgreSQL fuera del grafo, y el checkpointer. Seis filas: el loop ejecuta la herramienta charge, la herramienta inserta y hace commit de una fila del ledger, la herramienta devuelve sus writes, el loop las guarda con put_writes, el loop guarda el checkpoint del step con put, y el loop inicia la siguiente llamada al modelo. Los puntos de kill están después de las filas 1, 2, 3, 4 y 6.',
+  desc: 'Cuatro líneas de vida: el bucle del grafo, los nodos, el ledger de PostgreSQL fuera del grafo, y el checkpointer. Seis filas: el bucle ejecuta la herramienta charge, la herramienta inserta y hace commit de una fila del ledger, la herramienta devuelve sus escrituras, el bucle las guarda con put_writes, el bucle guarda el checkpoint del step con put, y el bucle inicia la siguiente llamada al modelo. Los puntos de kill están después de las filas 1, 2, 3, 4 y 6.',
 }, f => {
   lanes.forEach(lane => {
     f.box({ x: lane.x, y: 8, w: 112, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11.5, anchor: 'middle', pad: 3 });

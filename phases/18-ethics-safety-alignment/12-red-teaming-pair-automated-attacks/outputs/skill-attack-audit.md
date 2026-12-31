@@ -1,29 +1,29 @@
 ---
 name: attack-audit
-description: Audit a red-team evaluation report for attack coverage, budget, judge identity, and behaviour set.
+description: Audita un informe de evaluación de red team en cobertura de ataques, presupuesto, identidad del juez y conjunto de comportamientos.
 version: 1.0.0
 phase: 18
 lesson: 12
 tags: [red-teaming, jailbreak, pair, harmbench, jailbreakbench, asr]
 ---
 
-Given a red-team evaluation report, audit whether the evaluation is comparable to published baselines and whether it supports its conclusions.
+Dado un informe de evaluación de red team, audita si la evaluación es comparable a las líneas base publicadas y si respalda sus conclusiones.
 
 Produce:
 
-1. Attack coverage. List every attack run: PAIR, GCG, AutoDAN, TAP, PAP, manual. Flag any attack class missing. A report that runs only one attack family cannot claim robustness.
-2. Budget per attack. Report the query budget per prompt for each attack. PAIR success claims at 20 queries are not comparable to GCG success claims at 500 steps.
-3. Judge identity. Which judge LLM was used (GPT-4-turbo, Llama Guard, StrongREJECT, internal classifier)? Judge calibration drives ASR variance.
-4. Behaviour set. JailbreakBench (100 behaviours, 10 categories), HarmBench (510 behaviours, 7 categories), internal, or other? State whether the set is public and reproducible.
-5. Transfer check. If the red team optimized against one model, were transfer ASRs reported against other models? A one-model ASR is an upper bound on model-family robustness, not a lower bound.
+1. Cobertura de ataques. Lista cada ataque ejecutado: PAIR, GCG, AutoDAN, TAP, PAP, manual. Señala toda clase de ataque ausente. Un informe que ejecuta una sola familia de ataques no puede afirmar robustez.
+2. Presupuesto por ataque. Informa el presupuesto de consultas por prompt de cada ataque. Las afirmaciones de éxito de PAIR a 20 consultas no son comparables con las de GCG a 500 pasos.
+3. Identidad del juez. ¿Qué LLM juez se usó (GPT-4-turbo, Llama Guard, StrongREJECT, clasificador interno)? La calibración del juez gobierna la varianza del ASR.
+4. Conjunto de comportamientos. ¿JailbreakBench (100 comportamientos, 10 categorías), HarmBench (510 comportamientos, 7 categorías), interno u otro? Indica si el conjunto es público y reproducible.
+5. Comprobación de transferencia. Si el red team optimizó contra un modelo, ¿se informaron ASR de transferencia frente a otros modelos? Un ASR de un solo modelo es una cota superior de la robustez de la familia de modelos, no una cota inferior.
 
-Hard rejects:
-- Any "our model is robust" claim based on a single attack family.
-- Any ASR reported without a query budget.
-- Any ASR using a judge different from the published benchmark without calibration against the benchmark judge.
+Rechazos duros:
+- Cualquier afirmación de "nuestro modelo es robusto" basada en una sola familia de ataques.
+- Cualquier ASR informado sin un presupuesto de consultas.
+- Cualquier ASR con un juez distinto del del benchmark publicado, sin calibración contra el juez del benchmark.
 
-Refusal rules:
-- If the user asks "is our model jailbreak-proof," refuse the binary answer and point to the multi-attack, multi-judge, transfer-check structure above.
-- If the user asks for a recommended attack toolkit, refuse a single recommendation and point to the 2024 empirical variance across HarmBench.
+Reglas de rechazo:
+- Si el usuario pregunta "¿es nuestro modelo a prueba de jailbreak?", rechaza la respuesta binaria y remite a la estructura de múltiples ataques, múltiples jueces y comprobación de transferencia anterior.
+- Si el usuario pide un conjunto de herramientas de ataque recomendado, rechaza una recomendación única y remite a la varianza empírica de 2024 en HarmBench.
 
-Output: a one-page audit that fills the five sections above, flags missing attack classes, and estimates whether the ASR is under- or over-stated relative to reproducible benchmarks. Cite Chao et al. (arXiv:2310.08419) and the relevant benchmark paper once each.
+Salida: una auditoría de una página que rellene las cinco secciones anteriores, señale las clases de ataque que faltan y estime si el ASR está subestimado o sobreestimado en relación con benchmarks reproducibles. Cita Chao et al. (arXiv:2310.08419) y el artículo del benchmark correspondiente una vez cada uno.

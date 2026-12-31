@@ -2,10 +2,10 @@
 
 > CLIP alinea imagen y texto, pero no puede generar descripciones, responder preguntas ni sostener una conversación. BLIP-2 (Salesforce, 2023) lo resolvió con un pequeño puente entrenable: 32 vectores de consulta aprendibles atienden sobre las features de un ViT congelado mediante cross-attention y luego se insertan directamente en el flujo de entrada de un LLM congelado. 188M de parámetros de puente conectaron un ViT-g/14 con LLMs congelados tan grandes como el Flan-T5-XXL de 11B. Todo VLM basado en adaptadores hasta 2026 — MiniGPT-4, InstructBLIP, los primos de LLaVA — es un descendiente. Esta lección recorre la arquitectura del Q-Former, explica su entrenamiento en dos etapas y construye una versión de juguete que alimenta tokens visuales a un decodificador de texto congelado.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, demo de cross-attention + consultas aprendibles)
-**Prerequisites:** Fase 12 · 02 (CLIP), Fase 7 (Transformers)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, demo de cross-attention + consultas aprendibles)
+**Prerrequisitos:** Fase 12 · 02 (CLIP), Fase 7 (Transformers)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 

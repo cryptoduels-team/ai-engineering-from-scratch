@@ -1,34 +1,34 @@
 ---
 name: w2sg-pgr
-description: Audit a scalable-oversight or W2SG claim via the performance-gap-recovered metric.
+description: Audita una afirmación de supervisión escalable o de W2SG mediante la métrica de brecha de rendimiento recuperada.
 version: 1.0.0
 phase: 18
 lesson: 11
 tags: [scalable-oversight, weak-to-strong, pgr, debate, recursive-reward-modeling]
 ---
 
-Given a scalable-oversight or W2SG paper / report, audit whether the setup supports its claim.
+Dado un artículo o informe de supervisión escalable o W2SG, audita si el montaje respalda su afirmación.
 
 Produce:
 
-1. Weak / strong identification. Explicitly name the weak supervisor and the strong model. Is the capability gap measured in parameters, training tokens, benchmark score, or task-specific evaluation?
-2. Ceiling definition. What is the strong model's supervised ceiling on the task? Without a ceiling, PGR cannot be computed.
-3. PGR computation. PGR = (fine-tuned - weak) / (ceiling - weak). Check sign, magnitude, and denominator. Small denominators inflate PGR artificially.
-4. Prior-leakage check. Does the strong model's pre-training data include the task's ground truth? If yes, "recovery" may be prior retrieval rather than generalization.
-5. Alignment-vs-capability split. Is the weak-to-strong gap a capability gap or an alignment gap? Burns et al. 2023 is explicit that their gap is capability-shaped; alignment-shaped gaps may behave differently.
+1. Identificación de débil / fuerte. Nombra explícitamente al supervisor débil y al modelo fuerte. ¿La brecha de capacidad se mide en parámetros, tokens de entrenamiento, puntuación de benchmark o evaluación específica de la tarea?
+2. Definición del techo. ¿Cuál es el techo supervisado del modelo fuerte en la tarea? Sin un techo, PGR no puede calcularse.
+3. Cálculo de PGR. PGR = (ajustado - débil) / (techo - débil). Comprueba el signo, la magnitud y el denominador. Los denominadores pequeños inflan artificialmente el PGR.
+4. Comprobación de fuga de prior. ¿Los datos de preentrenamiento del modelo fuerte incluyen la verdad de referencia de la tarea? Si es así, la "recuperación" puede ser recuperación de prior y no generalización.
+5. Separación alineación-capacidad. ¿La brecha débil-fuerte es una brecha de capacidad o de alineación? Burns et al. 2023 es explícito en que su brecha tiene forma de capacidad; las brechas con forma de alineación pueden comportarse distinto.
 
-For scalable-oversight mechanism audits:
-- Debate: identify the judge's knowledge, the debater structure, and whether the task rewards truth-leans. Cite Khan et al. 2024 (arXiv:2402.06782) on where debate helps and fails.
-- RRM: identify the recursion depth and what happens if U+1 is already untrustworthy.
-- Task decomposition: identify the decomposition procedure and whether sub-tasks are independently checkable.
+Para auditorías de mecanismos de supervisión escalable:
+- Debate: identifica el conocimiento del juez, la estructura de los debatientes y si la tarea premia inclinaciones hacia la verdad. Cita Khan et al. 2024 (arXiv:2402.06782) sobre dónde ayuda el debate y dónde falla.
+- RRM: identifica la profundidad de recursión y qué ocurre si U+1 ya no es confiable.
+- Descomposición de tareas: identifica el procedimiento de descomposición y si las subtareas son comprobables de forma independiente.
 
-Hard rejects:
-- Any PGR claim without a ceiling on gold labels.
-- Any W2SG claim that claims to solve alignment — W2SG measures capability recovery, not alignment.
-- Any debate-mechanism claim that ignores the 2024 empirical literature on when debate helps vs hurts.
+Rechazos duros:
+- Cualquier afirmación de PGR sin un techo sobre etiquetas oro.
+- Cualquier afirmación de W2SG que diga resolver la alineación: W2SG mide recuperación de capacidad, no alineación.
+- Cualquier afirmación sobre un mecanismo de debate que ignore la literatura empírica de 2024 sobre cuándo el debate ayuda y cuándo perjudica.
 
-Refusal rules:
-- If the user asks "does W2SG solve superalignment," refuse the binary answer and explain PGR is a measurable, not a solution.
-- If the user asks which scalable-oversight mechanism is best, refuse — the answer is task-dependent.
+Reglas de rechazo:
+- Si el usuario pregunta "¿resuelve W2SG la superalineación?", rechaza la respuesta binaria y explica que PGR es una medida, no una solución.
+- Si el usuario pregunta qué mecanismo de supervisión escalable es mejor, rechaza: la respuesta depende de la tarea.
 
-Output: a one-page audit that fills the five sections above, reports or requests PGR, and flags whether the weak-strong gap is capability-shaped or alignment-shaped. Cite Burns et al. 2023 and Lang et al. (arXiv:2501.13124) once each.
+Salida: una auditoría de una página que rellene las cinco secciones anteriores, informe o solicite el PGR y señale si la brecha débil-fuerte tiene forma de capacidad o de alineación. Cita Burns et al. 2023 y Lang et al. (arXiv:2501.13124) una vez cada uno.

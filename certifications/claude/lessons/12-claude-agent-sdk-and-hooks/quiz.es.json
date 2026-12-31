@@ -1,6 +1,6 @@
 {
   "lesson": "12-claude-agent-sdk-and-hooks",
-  "title": "El Agent SDK es un harness, no un permiso",
+  "title": "El Agent SDK proporciona un entorno de ejecución, no permisos",
   "questions": [
     {
       "stage": "pre",
@@ -12,7 +12,7 @@
         "Tool Runner, Agent SDK y Managed Agents difieren principalmente en calidad del modelo y en el nombre; los tres poseen el mismo límite de bucle, herramientas y sesión"
       ],
       "correct": 1,
-      "explanation": "Estas superficies automatizan cantidades distintas de estado, herramientas, sesiones y hospedaje. Ninguna transfiere la autorización de negocio, la política de tenant ni la verificación de resultados."
+      "explanation": "Estas superficies automatizan cantidades distintas de estado, herramientas, sesiones y hospedaje. Ninguna transfiere la autorización de negocio, la política de cliente ni la verificación de resultados."
     },
     {
       "stage": "check",
@@ -48,7 +48,7 @@
         "Repetir la llamada a la herramienta más reciente porque, al no haber evento terminal, no se ejecutó"
       ],
       "correct": 0,
-      "explanation": "Los deltas del stream y el estado de la conexión no son evidencia duradera de finalización. Persiste los IDs de eventos y los cursores, deduplica las reproducciones y usa la máquina de estados persistida de la sesión."
+      "explanation": "Los deltas del flujo y el estado de la conexión no son evidencia duradera de finalización. Persiste los IDs de eventos y los cursores, deduplica las reproducciones y usa la máquina de estados persistida de la sesión."
     },
     {
       "stage": "post",

@@ -18,12 +18,12 @@ const domains = [
 ];
 
 const expectedCareerTitles = new Map([
-  ['forward-deployed-ai-engineer', 'Customer AI Deployment'],
-  ['ai-developer-relations-engineer', 'Developer Experience and Education'],
-  ['ai-data-engineer', 'AI Data Systems'],
-  ['agentic-ai-engineer', 'Agent Systems Engineering'],
-  ['applied-ai-engineer', 'LLM Product Engineering'],
-  ['ai-evaluation-reliability-engineer', 'AI Evaluation and Reliability'],
+  ['forward-deployed-ai-engineer', 'Despliegue de IA en clientes'],
+  ['ai-developer-relations-engineer', 'Experiencia de desarrollador y educación'],
+  ['ai-data-engineer', 'Sistemas de datos de IA'],
+  ['agentic-ai-engineer', 'Ingeniería de sistemas de agentes'],
+  ['applied-ai-engineer', 'Ingeniería de producto LLM'],
+  ['ai-evaluation-reliability-engineer', 'Evaluación y fiabilidad de IA'],
 ]);
 
 const careerRoutes = Array.from(expectedCareerTitles, ([id, title]) => {
@@ -49,7 +49,7 @@ function careerSectionSource() {
 
 test('homepage nodes open the expanded learning paths domains', () => {
   assert.match(homepage, /href="learning-paths\.html"[\s\S]*?>\s*<span>Explorar rutas de aprendizaje<\/span>/);
-  assert.match(homepage, /href="learning-paths\.html#career-routes">Browse career routes<\/a>/);
+  assert.match(homepage, /href="learning-paths\.html#career-routes">Explorar rutas profesionales<\/a>/);
   assert.match(homepage, /<figcaption class="learning-paths-compact-root">\s*<strong>AI Engineering<\/strong>\s*<span>4 dominios conectados<\/span>\s*<\/figcaption>/);
   assert.match(homepage, /@media \(max-width: 600px\)[\s\S]*?\.learning-paths-figure\s*\{[\s\S]*?display: grid;[\s\S]*?gap: 8px;[\s\S]*?padding: 12px;/);
   assert.match(homepage, /@media \(max-width: 600px\)[\s\S]*?\.learning-paths-figure picture\s*\{\s*display: none;\s*\}/);
@@ -173,7 +173,7 @@ test('career route manifests are honest evidence-building overlays', () => {
     assert.equal(manifest.kind, 'career-route');
     assert.equal(manifest.workFamily, career.title);
     assert.equal(manifest.sourceBasis.reviewedAt, '2026-08-29');
-    assert.match(manifest.sourceBasis.method, /primary job descriptions/i);
+    assert.match(manifest.sourceBasis.method, /descripciones de puesto/i);
     assert.ok(manifest.commonTitles.length >= 3);
     assert.ok(manifest.responsibilities.length >= 3);
     assert.ok(manifest.goodFitIf.length >= 2);
@@ -183,9 +183,9 @@ test('career route manifests are honest evidence-building overlays', () => {
     assert.ok(manifest.coverage.strong.length >= 2);
     assert.ok(manifest.coverage.partial.length >= 1);
     assert.ok(manifest.coverage.outsideCourse.length >= 1);
-    assert.match(manifest.boundary, /specialist overlay/i);
-    assert.match(manifest.timeNote, /lesson time only/i);
-    assert.match(manifest.completionClaim, /does not guarantee/i);
+    assert.match(manifest.boundary, /superposición especializada/i);
+    assert.match(manifest.timeNote, /solo el tiempo de lecciones/i);
+    assert.match(manifest.completionClaim, /no garantiza/i);
     assert.equal(manifest.stages.length, 4);
     assert.deepEqual(
       manifest.stages.map(stage => stage.id),

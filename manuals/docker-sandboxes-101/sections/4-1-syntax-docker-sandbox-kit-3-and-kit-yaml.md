@@ -116,7 +116,7 @@ error: build kit ./fixtures/kits/hello-kit: exit status 1 ERROR: failed to build
 
 El veredicto: `sbx kit validate`, `pack`, `push` y `pull` son herramienta v1 y v2. `pack` también rechazó el directorio, por falta de un `spec.yaml` (`13-kit-v3-pack.txt`). La documentación coincide: usa Buildx para kits v3, porque `sbx kit pack`, `push` y `pull` son para kits v1 y v2 {{docs-sbx Publish an image}}.
 
-Un kit v3 se consume con `sbx run` y `--kit`, ya que `sbx run` y `sbx create` aceptan una referencia a un kit en el lugar del nombre del agente {{rel-sbx v0.42.0}}. El hello-kit empujado nunca llegó a una sandbox, porque `kit.allowedSources` usa por defecto `["docker.io/"]` ([C40](#s-ref-sources-and-the-conflicts-register), `02-settings.txt`) {{rel-sbx v0.34.0}}:
+Un kit v3 se consume con `sbx run` y `--kit`, ya que ambos verbos aceptan una referencia a un kit en el lugar del agente {{rel-sbx v0.42.0}}. El hello-kit empujado nunca llegó a una sandbox, porque `kit.allowedSources` usa por defecto `["docker.io/"]` ([C40](#s-ref-sources-and-the-conflicts-register), `02-settings.txt`) {{rel-sbx v0.34.0}}:
 
 ```listing
 title: sbx rechaza un kit de fuera de docker.io
@@ -133,9 +133,9 @@ error: resolve kits: kit "localhost:15000/m101/hello-kit:v1": kit "localhost:150
 
 El kit de captura nunca cambia `sbx settings`, así que ninguna captura muestra a sbx ejecutando un kit v3. Dos reglas limitan la mezcla. Una sandbox no puede combinar kits v3 con kits v1 o v2 {{docs-sbx Version compatibility}}. Los nombres de agente integrados, como `claude` y `codex`, seleccionan kits v2 {{docs-sbx Version compatibility}}. Docker publica sus workloads v3 como `docker/sbx-kit-*`, como `docker.io/docker/sbx-kit-codex:0.155.1` {{docs-sbx Run a kit}}.
 
-## Dónde se contradicen el run y las páginas
+## Dónde se contradicen la ejecución y las páginas
 
-Cinco resultados del run contradicen la especificación o la documentación, y las filas [C113 a C117](#s-ref-sources-and-the-conflicts-register) del registro las cubren. La tabla imprime ambas partes:
+Cinco resultados de la ejecución contradicen la especificación o la documentación, y las filas [C113 a C117](#s-ref-sources-and-the-conflicts-register) del registro las cubren. La tabla imprime ambas partes:
 
 | Dice la página | Muestra la captura | Archivos |
 |---|---|---|

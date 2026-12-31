@@ -48,7 +48,7 @@ En la inicialización alpha es cero, así que el modelo es exactamente el langua
 
 ### Arreglar
 
-- Un learning rate más bajo o un schedule de warm-up para los escalares de los gate, para que se abran a lo largo del run y no en los primeros pasos.
+- Una tasa de aprendizaje más bajo o un schedule de warm-up para los escalares de los gate, para que se abran a lo largo de la ejecución y no en los primeros pasos.
 - Un mix solo de texto en los datos de fine-tuning, para que la pérdida cubra el caso que ve el producto.
 - Un regularizador sobre los gates, o un límite a su magnitud.
 - Una verificación de máscara: los tokens de texto sin imagen previa deben no atender a nada, y el término gated debe no sumar nada.

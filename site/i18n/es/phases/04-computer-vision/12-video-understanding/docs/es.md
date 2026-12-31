@@ -2,10 +2,10 @@
 
 > Un video es una secuencia de imágenes más la física que las conecta. Todo modelo de video trata el tiempo como un eje adicional (convolución 3D), como una secuencia a la que atender (transformer), o como una característica que se extrae una vez y se agrupa (2D+pool).
 
-**Type:** Aprender + Construir
-**Languages:** Python
-**Prerequisites:** Fase 4 Lección 03 (CNNs), Fase 4 Lección 04 (Clasificación de imágenes)
-**Time:** ~45 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 4 Lección 03 (CNNs), Fase 4 Lección 04 (Clasificación de imágenes)
+**Tiempo:** ~45 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,9 +28,9 @@ Esta lección es deliberadamente más corta que las lecciones de imágenes está
 
 ```mermaid
 flowchart LR
-    V["Video clip<br/>(T frames)"] --> A1["2D + pool<br/>run 2D CNN per frame,<br/>average over time"]
-    V --> A2["3D conv<br/>convolve over<br/>T x H x W"]
-    V --> A3["Spatio-temporal<br/>transformer<br/>attention over<br/>(t, h, w) tokens"]
+    V["Clip de video<br/>(T fotogramas)"] --> A1["2D + pool<br/>ejecuta una CNN 2D por fotograma,<br/>promedia en el tiempo"]
+    V --> A2["Conv 3D<br/>convoluciona sobre<br/>T x H x W"]
+    V --> A3["Transformer<br/>espaciotemporal<br/>atención sobre<br/>tokens (t, h, w)"]
 
     A1 --> C["Logits"]
     A2 --> C

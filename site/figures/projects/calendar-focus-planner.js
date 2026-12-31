@@ -1,83 +1,83 @@
 window.AIFSProjectFigures.register("pj-calendar-focus-planner-1", {
-  "title": "Read explicit calendar intervals",
+  "title": "Lee intervalos de calendario explícitos",
   "steps": [
     {
-      "label": "Observe input",
-      "detail": "Inspect the supplied values and name the contract."
+      "label": "Observar la entrada",
+      "detail": "Inspecciona los valores suministrados y nombra el contrato."
     },
     {
-      "label": "Compute state",
+      "label": "Calcular el estado",
       "detail": "parseCalendar(text)"
     },
     {
-      "label": "Check the result",
-      "detail": "Change one input below, predict the outcome and explain the computed difference."
+      "label": "Verificar el resultado",
+      "detail": "Cambia una entrada abajo, predice el resultado y explica la diferencia calculada."
     }
   ],
-  "caption": "An original worked mechanism. Inputs update the calculation immediately; the project tests verify the actual implementation."
+  "caption": "Un mecanismo trabajado original. Las entradas actualizan el cálculo de inmediato; las pruebas del proyecto verifican la implementación real."
 ,
-"lab":{controls:[{key:'start',label:'Start: minutes after 09:00',type:'range',value:30,min:0,max:180,step:15},{key:'end',label:'End: minutes after 09:00',type:'range',value:75,min:0,max:240,step:15}],calculate(v){const duration=v.end-v.start;return {summary:duration>0?'A valid half-open event occupies [start, end).':'Reject reversed or zero-length event.',metrics:[{label:'Duration',value:duration+' min'},{label:'Boundary',value:duration>0?'valid':'invalid'}],bars:[{label:'Start offset',value:v.start},{label:'End offset',value:v.end}]};}}
+"lab":{controls:[{key:'start',label:'Inicio: minutos después de las 09:00',type:'range',value:30,min:0,max:180,step:15},{key:'end',label:'Fin: minutos después de las 09:00',type:'range',value:75,min:0,max:240,step:15}],calculate(v){const duration=v.end-v.start;return {summary:duration>0?'Un evento válido semiabierto ocupa [start, end).':'Rechaza el evento invertido o de longitud cero.',metrics:[{label:'Duración',value:duration+' min'},{label:'Frontera',value:duration>0?'válido':'inválido'}],bars:[{label:'Offset de inicio',value:v.start},{label:'Offset de fin',value:v.end}]};}}
 });
 
 window.AIFSProjectFigures.register("pj-calendar-focus-planner-2", {
-  "title": "Merge overlaps before finding gaps",
+  "title": "Fusiona superposiciones antes de buscar huecos",
   "steps": [
     {
-      "label": "Observe input",
-      "detail": "Inspect the supplied values and name the contract."
+      "label": "Observar la entrada",
+      "detail": "Inspecciona los valores suministrados y nombra el contrato."
     },
     {
-      "label": "Compute state",
+      "label": "Calcular el estado",
       "detail": "availableSlots(events, window, bufferMinutes=0)"
     },
     {
-      "label": "Check the result",
-      "detail": "Change one input below, predict the outcome and explain the computed difference."
+      "label": "Verificar el resultado",
+      "detail": "Cambia una entrada abajo, predice el resultado y explica la diferencia calculada."
     }
   ],
-  "caption": "An original worked mechanism. Inputs update the calculation immediately; the project tests verify the actual implementation."
+  "caption": "Un mecanismo trabajado original. Las entradas actualizan el cálculo de inmediato; las pruebas del proyecto verifican la implementación real."
 ,
-"lab":{controls:[{key:'second',label:'Second meeting starts: minutes after 09:00',type:'range',value:60,min:0,max:180,step:5},{key:'buffer',label:'Buffer on each side (minutes)',type:'range',value:10,min:0,max:30,step:5}],calculate(v){const intervals=[[Math.max(0,30-v.buffer),75+v.buffer],[Math.max(0,v.second-v.buffer),v.second+60+v.buffer]].sort((a,b)=>a[0]-b[0]);const overlap=Math.max(0,Math.min(intervals[0][1],intervals[1][1])-Math.max(intervals[0][0],intervals[1][0]));const sum=intervals.reduce((n,x)=>n+x[1]-x[0],0),busy=sum-overlap;return {summary:'Union removes '+overlap+' double-counted minutes.',metrics:[{label:'Busy union',value:busy+' min'},{label:'Free in 8 hours',value:480-busy+' min'}],bars:[{label:'Naive duration sum',value:sum},{label:'Actual occupied time',value:busy}],columns:['Start offset','End offset'],rows:intervals};}}
+"lab":{controls:[{key:'second',label:'La segunda reunión inicia: minutos después de las 09:00',type:'range',value:60,min:0,max:180,step:5},{key:'buffer',label:'Búfer a cada lado (minutos)',type:'range',value:10,min:0,max:30,step:5}],calculate(v){const intervals=[[Math.max(0,30-v.buffer),75+v.buffer],[Math.max(0,v.second-v.buffer),v.second+60+v.buffer]].sort((a,b)=>a[0]-b[0]);const overlap=Math.max(0,Math.min(intervals[0][1],intervals[1][1])-Math.max(intervals[0][0],intervals[1][0]));const sum=intervals.reduce((n,x)=>n+x[1]-x[0],0),busy=sum-overlap;return {summary:'La unión elimina '+overlap+' minutos contados dos veces.',metrics:[{label:'Unión ocupada',value:busy+' min'},{label:'Libre en 8 horas',value:480-busy+' min'}],bars:[{label:'Suma ingenua de duración',value:sum},{label:'Tiempo ocupado real',value:busy}],columns:['Offset de inicio','Offset de fin'],rows:intervals};}}
 });
 
 window.AIFSProjectFigures.register("pj-calendar-focus-planner-3", {
-  "title": "Schedule priorities without pretending everything fits",
+  "title": "Programa prioridades sin pretender que todo cabe",
   "steps": [
     {
-      "label": "Observe input",
-      "detail": "Inspect the supplied values and name the contract."
+      "label": "Observar la entrada",
+      "detail": "Inspecciona los valores suministrados y nombra el contrato."
     },
     {
-      "label": "Compute state",
+      "label": "Calcular el estado",
       "detail": "schedule(tasks, events, window, bufferMinutes=0)"
     },
     {
-      "label": "Check the result",
-      "detail": "Change one input below, predict the outcome and explain the computed difference."
+      "label": "Verificar el resultado",
+      "detail": "Cambia una entrada abajo, predice el resultado y explica la diferencia calculada."
     }
   ],
-  "caption": "An original worked mechanism. Inputs update the calculation immediately; the project tests verify the actual implementation."
+  "caption": "Un mecanismo trabajado original. Las entradas actualizan el cálculo de inmediato; las pruebas del proyecto verifican la implementación real."
 ,
-"lab":{controls:[{key:'gap',label:'Free contiguous gap (minutes)',type:'range',value:100,min:15,max:180,step:5},{key:'first',label:'High-priority task (minutes)',type:'range',value:75,min:15,max:150,step:5},{key:'second',label:'Second task (minutes)',type:'range',value:45,min:15,max:120,step:5}],calculate(v){let left=v.gap;const rows=[['High priority',v.first],['Second task',v.second]].map(([label,minutes])=>{const fits=minutes<=left;if(fits)left-=minutes;return [label,minutes,fits?'scheduled':'does not fit'];});return {summary:'Never shorten a task to make the plan look complete.',metrics:[{label:'Remaining gap',value:left+' min'}],columns:['Task','Minutes','Decision'],rows,bars:[{label:'Available',value:v.gap},{label:'Used',value:v.gap-left}]};}}
+"lab":{controls:[{key:'gap',label:'Hueco contiguo libre (minutos)',type:'range',value:100,min:15,max:180,step:5},{key:'first',label:'Tarea de alta prioridad (minutos)',type:'range',value:75,min:15,max:150,step:5},{key:'second',label:'Segunda tarea (minutos)',type:'range',value:45,min:15,max:120,step:5}],calculate(v){let left=v.gap;const rows=[['Alta prioridad',v.first],['Segunda tarea',v.second]].map(([label,minutes])=>{const fits=minutes<=left;if(fits)left-=minutes;return [label,minutes,fits?'programada':'no cabe'];});return {summary:'Nunca acortes una tarea para que el plan parezca completo.',metrics:[{label:'Hueco restante',value:left+' min'}],columns:['Tarea','Minutos','Decisión'],rows,bars:[{label:'Disponible',value:v.gap},{label:'Usado',value:v.gap-left}]};}}
 });
 
 window.AIFSProjectFigures.register("pj-calendar-focus-planner-4", {
-  "title": "Export a reviewable calendar proposal",
+  "title": "Exporta una propuesta de calendario revisable",
   "steps": [
     {
-      "label": "Observe input",
-      "detail": "Inspect the supplied values and name the contract."
+      "label": "Observar la entrada",
+      "detail": "Inspecciona los valores suministrados y nombra el contrato."
     },
     {
-      "label": "Compute state",
+      "label": "Calcular el estado",
       "detail": "exportCalendar(plan, createdAt); renderPlan(plan)"
     },
     {
-      "label": "Check the result",
-      "detail": "Change one input below, predict the outcome and explain the computed difference."
+      "label": "Verificar el resultado",
+      "detail": "Cambia una entrada abajo, predice el resultado y explica la diferencia calculada."
     }
   ],
-  "caption": "An original worked mechanism. Inputs update the calculation immediately; the project tests verify the actual implementation."
+  "caption": "Un mecanismo trabajado original. Las entradas actualizan el cálculo de inmediato; las pruebas del proyecto verifican la implementación real."
 ,
-"lab":{controls:[{key:'title',label:'Calendar event title',type:'text',value:'Read, then write'}],calculate(v){const escaped=v.title.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');const bytes=new TextEncoder().encode('SUMMARY:'+escaped).length;return {summary:bytes>75?'Fold the content line at a UTF-8 boundary before export.':'This SUMMARY fits one iCalendar content line.',metrics:[{label:'UTF-8 bytes',value:bytes},{label:'Needs folding',value:bytes>75?'yes':'no'}],columns:['Layer','Value'],rows:[['Display title',v.title],['Content property','SUMMARY:'+escaped]]};}}
+"lab":{controls:[{key:'title',label:'Título del evento de calendario',type:'text',value:'Lee, luego escribe'}],calculate(v){const escaped=v.title.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');const bytes=new TextEncoder().encode('SUMMARY:'+escaped).length;return {summary:bytes>75?'Pliega la línea de contenido en un límite UTF-8 antes de exportar.':'Este SUMMARY cabe en una línea de contenido iCalendar.',metrics:[{label:'UTF-8 bytes',value:bytes},{label:'Necesita plegado',value:bytes>75?'sí':'no'}],columns:['Capa','Valor'],rows:[['Título de display',v.title],['Propiedad de contenido','SUMMARY:'+escaped]]};}}
 });

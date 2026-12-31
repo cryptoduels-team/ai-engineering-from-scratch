@@ -1,71 +1,71 @@
 ---
 name: disassembly-and-control-flow
-description: Turn an object file and a function name into a checked listing, basic blocks, typed edges, dominators, and a record of every unresolved transfer.
+description: Convierte un archivo de objeto y un nombre de función en un listado verificado, bloques básicos, aristas tipadas, dominadores y un registro de cada transferencia no resuelta.
 version: 1.0.0
 phase: 13
 lesson: 33
 tags: [reverse-engineering, x86-64, disassembly, control-flow-graph, dominators, jump-tables, relocations]
 ---
 
-Given a relocatable or linked x86-64 object that you built yourself and one function in it, produce a disassembly whose instruction boundaries are checked, a control-flow graph whose edges carry their evidence, and a list of what stayed unknown. Use this skill with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Dado un objeto x86-64 reubicable o enlazado que compilaste tú mismo y una función en él, produce un desensamblado cuyos límites de instrucción estén verificados, un grafo de control de flujo cuyas aristas lleven su evidencia y una lista de lo que quedó desconocido. Usa esta skill con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## Required inputs
+## Entradas requeridas
 
-- The object file and the exact compiler and command that produced it.
-- A reference listing from `llvm-objdump -d` captured from the same object and stored beside it.
-- The function name or entry address, and the section that holds the code.
-- The symbol table with function sizes, and the `.rela.*` sections when the object is not linked.
-- The decoder from lesson 33 (`code/main.py`) or an equivalent that raises on an unknown opcode.
+- El archivo de objeto y el compilador y comando exactos que lo produjeron.
+- Un listado de referencia de `llvm-objdump -d` capturado del mismo objeto y almacenado a su lado.
+- El nombre de la función o la dirección de entrada, y la sección que contiene el código.
+- La tabla de símbolos con tamaños de función, y las secciones `.rela.*` cuando el objeto no está enlazado.
+- El decodificador de la lección 33 (`code/main.py`) o un equivalente que lance error ante un opcode desconocido.
 
-## Procedure
+## Procedimiento
 
-1. Run the decoder as a linear sweep over the whole code section and compare every instruction with the reference listing by address, bytes, and text. Stop and fix the decoder on the first mismatch. Record the instruction count that agreed.
-2. Run recursive descent from the function entry with the function extent as the limit. Record the visit order, the conflicts, and every unresolved indirect jump or call with its address.
-3. For each unresolved indirect jump, match the table idiom: the register the jump reads, the `add` that produced it, the indexed load, the RIP-relative `lea`, and the bounds check. Resolve the `lea` through its relocation with `S + A + (end - P)`. Read the entries through `.rela.rodata` when the object is relocatable, or from the bytes when it is linked. Record the evidence kind for each target.
-4. Rerun the descent with the recovered tables and build basic blocks: leaders are the entry, every direct or table target, and every instruction after a transfer. Tag each edge `fallthrough`, `taken`, `jump`, or `table`.
-5. Compute immediate dominators with the iterative algorithm in reverse postorder. List the back edges as loops.
-6. Account for every byte in the function extent as claimed by the descent, claimed only by the sweep, or claimed by neither. Classify the second group as padding or data and the third as unreachable or missing.
-7. Look for loads through a RIP-relative `lea` that do not feed a jump. Report each as a value table with its entries and evidence, and say that it changes a load and not the control flow.
-8. Write every remaining indirect transfer, conflict, and undecodable byte as an unknown with its address and the bytes you saw.
+1. Ejecuta el decodificador como barrido lineal sobre toda la sección de código y compara cada instrucción con el listado de referencia por dirección, bytes y texto. Detente y corrige el decodificador ante la primera discordancia. Registra el número de instrucciones que coincidieron.
+2. Ejecuta descenso recursivo desde la entrada de la función usando la extensión de la función como límite. Registra el orden de visita, los conflictos y cada salto o llamada indirecta no resuelta con su dirección.
+3. Para cada salto indirecto no resuelto, haz coincidir el idioma de la tabla: el registro que lee el salto, el `add` que lo produjo, la carga indexada, el `lea` relativo a RIP y la comprobación de límites. Resuelve el `lea` mediante su reubicación con `S + A + (end - P)`. Lee las entradas mediante `.rela.rodata` cuando el objeto es reubicable, o desde los bytes cuando está enlazado. Registra el tipo de evidencia de cada destino.
+4. Vuelve a ejecutar el descenso con las tablas recuperadas y construye bloques básicos: los líderes son la entrada, cada destino directo o de tabla y cada instrucción tras una transferencia. Etiqueta cada arista `fallthrough`, `taken`, `jump` o `table`.
+5. Calcula los dominadores inmediatos con el algoritmo iterativo en postorden inverso. Enumera las aristas de retorno como bucles.
+6. Contabiliza cada byte dentro de la extensión de la función como reclamado por el descenso, reclamado solo por el barrido o reclamado por ninguno. Clasifica el segundo grupo como relleno o datos y el tercero como inalcanzable o faltante.
+7. Busca cargas mediante un `lea` relativo a RIP que no alimenten un salto. Informa cada una como tabla de valores con sus entradas y evidencia, y declara que cambia una carga y no el control de flujo.
+8. Escribe cada transferencia indirecta, conflicto y byte no decodificable restante como desconocido con su dirección y los bytes que viste.
 
-## Required report
+## Informe requerido
 
-For the function, report:
+Para la función, informa:
 
-- object name, compiler, build command, and reference listing path
-- oracle agreement as agreed over compared instructions
-- instruction count under the sweep, the plain descent, and the descent with tables
-- block list with start, end, and instruction count
-- edge list with kind and, for `table` edges, the relocation or byte offset that produced the target
-- immediate dominator of every block and the back edges
-- byte accounting: code claimed, padding claimed by the sweep, data bytes, bytes never reached
-- every table with section, offset, entry size, count, entries, and evidence kind
-- every unknown with address, bytes, and the reason the analysis stopped
+- nombre del objeto, compilador, comando de compilación y ruta del listado de referencia
+- acuerdo con el oráculo como coincidencias sobre instrucciones comparadas
+- número de instrucciones bajo el barrido, el descenso simple y el descenso con tablas
+- lista de bloques con inicio, fin y número de instrucciones
+- lista de aristas con tipo y, para las aristas `table`, la reubicación o el desplazamiento de byte que produjo el destino
+- dominador inmediato de cada bloque y las aristas de retorno
+- contabilidad de bytes: código reclamado, relleno reclamado por el barrido, bytes de datos, bytes nunca alcanzados
+- cada tabla con sección, desplazamiento, tamaño de entrada, cuenta, entradas y tipo de evidencia
+- cada desconocido con dirección, bytes y el motivo por el que el análisis se detuvo
 
-## Hard rejects
+## Rechazos duros
 
-- Trusting a listing because every byte decoded.
-- Treating agreement with `llvm-objdump` as proof of reachability. The oracle is itself a linear sweep.
-- Guessing an opcode the decoder does not know instead of raising.
-- Reading more than 15 bytes for one instruction or reading past the section end.
-- Resolving a RIP-relative operand without adding the distance from the relocation field to the end of the instruction.
-- Reading a jump table from zero bytes in a relocatable object instead of from its relocations.
-- Reporting a value table as a jump table, or a jump table as dead code.
-- Dropping an unresolved indirect transfer from the report.
-- Counting padding after the last return as function code.
-- Computing dominators over blocks the entry cannot reach.
-- Capturing the oracle from a different compiler or object than the one under analysis.
+- Confiar en un listado porque cada byte se decodificó.
+- Tratar el acuerdo con `llvm-objdump` como prueba de alcanzabilidad. El oráculo es en sí mismo un barrido lineal.
+- Adivinar un opcode que el decodificador no conoce en lugar de lanzar error.
+- Leer más de 15 bytes para una instrucción o leer más allá del fin de la sección.
+- Resolver un operando relativo a RIP sin sumar la distancia desde el campo de reubicación hasta el fin de la instrucción.
+- Leer una tabla de salto desde cero bytes en un objeto reubicable en lugar de desde sus reubicaciones.
+- Informar una tabla de valores como tabla de salto, o una tabla de salto como código muerto.
+- Omitir una transferencia indirecta no resuelta del informe.
+- Contar el relleno después del último return como código de la función.
+- Calcular dominadores sobre bloques que la entrada no puede alcanzar.
+- Capturar el oráculo de un compilador u objeto distinto al que se analiza.
 
 ## Produce
 
-Return these sections:
+Devuelve estas secciones:
 
-1. Oracle: instructions compared, instructions agreed, first mismatch if any.
-2. Methods: instruction and byte counts for the sweep, the descent, and the descent with tables.
-3. Blocks and Edges: the typed graph with the evidence for every table edge.
-4. Dominators and Loops: the immediate dominator table and the back edges.
-5. Tables: jump tables and value tables with entries and evidence kind.
-6. Byte Accounting: claimed, padding, data, unreached, with address ranges.
-7. Unknowns: every address where the analysis stopped and why.
+1. Oráculo: instrucciones comparadas, instrucciones coincidentes, primera discordancia si existe.
+2. Métodos: conteos de instrucciones y bytes para el barrido, el descenso y el descenso con tablas.
+3. Bloques y aristas: el grafo tipado con la evidencia de cada arista de tabla.
+4. Dominadores y bucles: la tabla de dominadores inmediatos y las aristas de retorno.
+5. Tablas: tablas de salto y tablas de valores con entradas y tipo de evidencia.
+6. Contabilidad de bytes: reclamados, relleno, datos, no alcanzados, con rangos de dirección.
+7. Desconocidos: cada dirección donde el análisis se detuvo y por qué.
 
-End with the first unknown. If there is none, state the oracle agreement count and the number of table targets proven by relocation.
+Termina con el primer desconocido. Si no hay ninguno, declara el recuento de acuerdo con el oráculo y el número de destinos de tabla probados por reubicación.

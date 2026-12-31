@@ -2,10 +2,10 @@
 
 > El formato de cuantización no es una elección universal — es una función del hardware, del motor de serving y de la carga de trabajo. GGUF Q4_K_M o Q5_K_M domina CPU y edge, entregado a través de llama.cpp y Ollama. GPTQ gana dentro de vLLM cuando necesitas multi-LoRA sobre la misma base. AWQ con kernels Marlin-AWQ entrega ~741 tok/s en un modelo de la clase 7B con el mejor Pass@1 en INT4 — el predeterminado de 2026 para producción en datacenter. FP8 sigue siendo el punto medio en Hopper, Ada y Blackwell — casi sin pérdida y con amplio soporte. NVFP4 y MXFP4 (el microscaling de Blackwell) son agresivos y requieren validación por bloque. Dos trampas muerden a los equipos: el conjunto de datos de calibración debe coincidir con el dominio de despliegue, y la caché KV es independiente de la cuantización de pesos — la lección aprendida con AWQ, "mi modelo ahora ocupa 4 GB", olvida la caché KV de 10-30 GB a tamaños de batch de producción.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, comparación de juguete de memoria y throughput entre formatos)
-**Prerequisites:** Fase 10 · 13 (Fundamentos de cuantización), Fase 17 · 04 (Internos del motor de serving)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, ejemplo de comparación de memoria y rendimiento entre formatos)
+**Prerrequisitos:** Fase 10 · 13 (Fundamentos de cuantización), Fase 17 · 04 (Internos del motor de serving)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 
@@ -37,7 +37,7 @@ Pero la cuantización no es gratis. La cuantización agresiva degrada la calidad
 
 GGUF es un formato de archivo, no un esquema de cuantización en sí — empaqueta variantes K-quant (Q2_K, Q3_K_M, Q4_K_M, Q5_K_M, Q6_K, Q8_0) en un solo contenedor. Q4_K_M y Q5_K_M son los predeterminados de producción — calidad cercana a BF16 con 4-5 bits. La mejor opción para serving en CPU o edge, porque llama.cpp es con diferencia el motor de inferencia en CPU más rápido.
 
-Penalización de throughput en vLLM: ~93 tok/s en un 7B — el formato no está optimizado para kernels de GPU. Usa GGUF cuando el objetivo de despliegue sea CPU/edge. En otros casos, no.
+Penalización de rendimiento en vLLM: ~93 tok/s en un 7B — el formato no está optimizado para kernels de GPU. Usa GGUF cuando el objetivo de despliegue sea CPU/edge. En otros casos, no.
 
 ### GPTQ — multi-LoRA en vLLM
 
@@ -102,7 +102,7 @@ gpu-memory-breakdown
 
 ## Úsalo
 
-`code/main.py` calcula la huella de memoria (pesos + KV + activaciones) y el throughput relativo de los seis formatos para un rango de tamaños de modelo. Muestra dónde domina la caché KV, dónde compensa la compresión de pesos y dónde FP8 es la elección segura.
+`code/main.py` calcula la huella de memoria (pesos + KV + activaciones) y el rendimiento relativo de los seis formatos para un rango de tamaños de modelo. Muestra dónde domina la caché KV, dónde compensa la compresión de pesos y dónde FP8 es la elección segura.
 
 La máquina [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu?dtype=fp8&users=64) muestra FP8 en una NVIDIA L4. Los pesos bajan de 15,28 GB a 8,81 GB, el pool de KV crece de 24.094 a 142.369 tokens, y la salida medida con 64 usuarios pasa de 250,85 a 735,91 tokens por segundo.
 
@@ -135,7 +135,7 @@ Esta lección produce `outputs/skill-quantization-picker.md`. Dados el hardware,
 ## Lecturas adicionales
 
 - [VRLA Tech — LLM Quantization 2026](https://vrlatech.com/llm-quantization-explained-int4-int8-fp8-awq-and-gptq-in-2026/) — benchmarks comparativos.
-- [Jarvis Labs — vLLM Quantization Complete Guide](https://jarvislabs.ai/blog/vllm-quantization-complete-guide-benchmarks) — cifras de throughput por formato.
+- [Jarvis Labs — vLLM Quantization Complete Guide](https://jarvislabs.ai/blog/vllm-quantization-complete-guide-benchmarks) — cifras de rendimiento por formato.
 - [PremAI — GGUF vs AWQ vs GPTQ vs bitsandbytes 2026](https://blog.premai.io/llm-quantization-guide-gguf-vs-awq-vs-gptq-vs-bitsandbytes-compared-2026/) — elección formato por formato.
 - [vLLM docs — Quantization](https://docs.vllm.ai/en/latest/features/quantization/index.html) — formatos y flags soportados.
 - [AWQ paper (arXiv:2306.00978)](https://arxiv.org/abs/2306.00978) — formulación original de AWQ.

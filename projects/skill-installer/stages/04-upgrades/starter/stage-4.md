@@ -1,1 +1,1 @@
-Implement stage 4: Protect edits during upgrades. Keep earlier behavior passing.
+Implementa la etapa 4: Protege ediciones durante actualizaciones. Mantén pasando el comportamiento anterior.

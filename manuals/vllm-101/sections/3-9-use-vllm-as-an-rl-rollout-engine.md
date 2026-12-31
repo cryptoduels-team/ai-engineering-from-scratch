@@ -14,7 +14,7 @@ En un mismo conjunto de GPUs, las dos mitades se turnan en la misma memoria. El 
 
 Las rutas de abajo existen solo cuando arrancas el servidor con `VLLM_SERVER_DEV_MODE=1`. Liberan memoria, reemplazan pesos, y corren métodos en cada worker. Nunca expongas un servidor en este modo fuera de la red del trainer.
 
-**Sleep mode.** Arranca el servidor con `--enable-sleep-mode`. Una llamada a `/sleep` libera memoria de GPU, y `/wake_up` la recupera. En el nivel más profundo de sus dos niveles, el sleep suelta los pesos también, lo que calza con un paso donde el trainer envía pesos nuevos de todos modos. `--sleep-preserve-parameter-names` conserva los pesos congelados en la GPU, así que no se mueven cada paso.
+**Sleep mode.** Arranca el servidor con `--enable-sleep-mode`. Una llamada a `/sleep` libera memoria de GPU, y `/wake_up` la recupera. En el nivel más profundo de sus dos niveles, el sleep suelta los pesos también. Eso calza con un paso donde el trainer envía pesos nuevos de todos modos. `--sleep-preserve-parameter-names` conserva los pesos congelados en la GPU, así que no se mueven cada paso.
 
 **Pause y resume.** `/pause` detiene la generación nueva, y `/resume` la reanuda. Una pausa puede abortar las peticiones activas, esperarlas, o conservarlas.
 
@@ -50,7 +50,7 @@ Corrimos estas llamadas en nivel 1 con el pequeño Qwen3-0.6B en una L4. Cada PO
 Tres problemas con sleep mode se conocen en 0.31.0. Nosotros no los reproducimos:
 
 - **Un wake de nivel 2 no recarga un draft especulativo.** El issue 52479 reporta que la recarga de pesos cubre solo el target model. El target model entonces rechaza cada token de draft, así que el decode cae a una velocidad cercana a la de sin especulación. La salida sigue correcta, y no aparece ningún error. El issue está abierto.
-- **Un sleep de nivel 2 borra KV scales calibrados.** En checkpoints compressed-tensors con una caché KV FP8, la primera petición después de recargar los pesos devolvió logprobs NaN y un primer token equivocado. La versión 0.32.0 lo arregla.
+- **Un sleep de nivel 2 borra KV scales calibrados.** En checkpoints compressed-tensors con una caché KV FP8, la primera petición después de recargar los pesos devolvió logprobs NaN. También devolvió un primer token equivocado. La versión 0.32.0 lo arregla.
 - **Una actualización de pesos durante el sleep detiene el engine.** El issue 57853 reporta un segfault cuando el trainer envía pesos después de `/sleep` y antes de `/wake_up`. El API server se queda arriba, y cada petición posterior falla. El issue está abierto.
 
 Así que después de cada wake de nivel 2, recarga los pesos, reinicia la caché de prefijos, y lee los contadores de acceptance especulativa. Despierta siempre el servidor antes de que el trainer envíe pesos.
@@ -78,7 +78,7 @@ vLLM --logprobs-mode processed_logprobs          +0.0527
 
 - `raw_logprobs` igualó el logprob del vocabulario completo, con una brecha absoluta mediana de 0.005 por los kernels.
 - `processed_logprobs` fue más alto en menos el log de la masa de probabilidad que top-p conservó. El residual contra esa fórmula tuvo una mediana de 8e-9.
-- Con top-p 0.9, la masa conservada estuvo por debajo de 0.99 en la mayoría de los tokens muestreados, y el desplazamiento mediano fue de unos 0.053.
+- Con top-p 0.9, la masa conservada estuvo por debajo de 0.99 en la mayoría de los tokens muestreados. El desplazamiento mediano fue de unos 0.053.
 
 Así que compara `raw_logprobs` con un trainer que puntúa sobre el vocabulario completo. Compara `processed_logprobs` solo con un trainer que puntúa sobre el mismo conjunto conservado.
 
@@ -86,10 +86,10 @@ No medido en nuestro hardware. Corrimos solo esa comprobación de nivel 1 y la c
 
 ```takeaways
 - Sleep libera memoria de GPU para el entrenamiento, y wake la recupera.
-- Una actualización de pesos es una transferencia que el trainer inicia y termina a través de las rutas del servidor.
+- Una actualización de pesos es una transferencia que el trainer inicia y termina. Va a través de las rutas del servidor.
 - Rastrea la brecha entre los logprobs del generador y del trainer en cada paso.
 - Iguala --logprobs-mode a la forma en que tu trainer puntúa los tokens.
-- En 0.31.0, lee la acceptance del draft después de un wake de nivel 2, y despierta antes de una actualización de pesos.
+- En 0.31.0, lee la acceptance del draft después de un wake de nivel 2. Despierta antes de una actualización de pesos.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/config/model.py, vllm/config/parallel.py, vllm/entrypoints/serve/dev/sleep/api_router.py, vllm/entrypoints/serve/dev/rlhf/api_router.py, vllm/entrypoints/serve/dev/rpc/api_router.py, vllm/distributed/weight_transfer/base.py, vllm/distributed/weight_transfer/factory.py, vllm/distributed/weight_transfer/nccl_engine.py, vllm/distributed/weight_transfer/ipc_engine.py), vLLM documentation at v0.31.0 (docs/training/rlhf.md, docs/training/async_rl.md, docs/features/sleep_mode.md, docs/training/weight_transfer/), the release notes for v0.31.0 and v0.32.0, vLLM issues 52479 and 57853, the release notes for v0.32.0 (level 2 sleep and calibrated KV scales), capture/gpu/out-l4/livecheck-2026-10-22.txt, capture/gpu/out-l4/logprobs-top-p.txt.

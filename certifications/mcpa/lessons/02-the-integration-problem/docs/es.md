@@ -29,11 +29,11 @@ MCP es un protocolo, no un producto. Estandariza la conversación entre una apli
 
 Los participantes son pocos. El **host** es la aplicación en la que trabaja el usuario, como un asistente de chat o un editor. Dentro del host, un **cliente** gestiona la conversación con un **servidor**, y un host ejecuta un cliente por cada servidor que usa. Un servidor expone tres tipos de **primitivas**. Las **herramientas** son acciones con nombre, descripción y tipo de schema que el modelo puede decidir invocar. Los **recursos** son datos legibles, identificados por URIs, que la aplicación elige colocar en el contexto. Los **prompts** son plantillas reutilizables que el usuario elige explícitamente. Quién está al control difiere en cada caso: las herramientas son controladas por el modelo, los recursos son guiados por la aplicación, y los prompts son controlados por el usuario.
 
-Cada mensaje es JSON-RPC 2.0. Una petición tiene un `id`, un `method` y `params`. Una respuesta lleva un `result` o un `error` con el mismo `id`. En la revisión 2026-07-28, la con la que está alineado el examen MCPA, cada petición también lleva sus propios metadatos de protocolo en `params._meta`: la versión de protocolo bajo la clave `io.modelcontextprotocol/protocolVersion`, las capacidades del cliente bajo `io.modelcontextprotocol/clientCapabilities`, y, recomendado, el nombre y versión del cliente bajo `io.modelcontextprotocol/clientInfo`. No hay handshake de apertura ni sesión. Cada petición se sostiene por sí misma, que es por lo que cualquier réplica de un servidor puede responderla.
+Cada mensaje es JSON-RPC 2.0. Una petición tiene un `id`, un `method` y `params`. Una respuesta lleva un `result` o un `error` con el mismo `id`. En la revisión 2026-07-28, la con la que está alineado el examen MCPA, cada petición también lleva sus propios metadatos de protocolo en `params._meta`: la versión de protocolo bajo la clave `io.modelcontextprotocol/protocolVersion`, las capacidades del cliente bajo `io.modelcontextprotocol/clientCapabilities`, y, recomendado, el nombre y versión del cliente bajo `io.modelcontextprotocol/clientInfo`. No hay intercambio inicial ni sesión. Cada petición se sostiene por sí misma, que es por lo que cualquier réplica de un servidor puede responderla.
 
 Cada resultado lleva un `resultType`. Por ahora verás `complete`, que significa que el resultado contiene el contenido final. Lecciones posteriores introducen `input_required`, la respuesta que da un servidor cuando necesita algo del usuario antes de poder terminar.
 
-El descubrimiento son datos, no código. Un cliente puede llamar a `server/discover` para saber qué versiones de protocolo soporta un servidor, qué capacidades ofrece y su nombre, y puede llamar a `tools/list` para recibir el nombre, la descripción y el schema de entrada de cada herramienta. Nada se compila dentro del cliente por adelantado. Ese es todo el argumento de interoperabilidad en una frase: un cliente escrito hoy puede manejar un servidor escrito el año que viene, porque el servidor se describe a sí mismo en el protocolo.
+El descubrimiento son datos, no código. Un cliente puede llamar a `server/discover` para saber qué versiones de protocolo soporta un servidor, qué capacidades ofrece y su nombre, y puede llamar a `tools/list` para recibir el nombre, la descripción y el `inputSchema` de cada herramienta. Nada se compila dentro del cliente por adelantado. Ese es todo el argumento de interoperabilidad en una frase: un cliente escrito hoy puede manejar un servidor escrito el año que viene, porque el servidor se describe a sí mismo en el protocolo.
 
 Los errores vienen en dos tipos, y al examen le importa la diferencia. Un **error de protocolo** es un error JSON-RPC: la petición misma era incorrecta, como una llamada que nombra una herramienta que el servidor no tiene, que es el código `-32602` (Invalid params). Un **error de ejecución de herramienta** es un resultado normal con `isError: true` y una explicación en su contenido: la herramienta se topó con un problema que el modelo puede arreglar, como un argumento faltante. El modelo ve los errores de ejecución de herramienta y puede reintentar con argumentos corregidos. De un error de protocolo aprende mucho menos.
 
@@ -67,15 +67,15 @@ Ejecuta los tests desde el directorio de la lección:
 python3 -m unittest discover code/tests
 ```
 
-Comprueban las afirmaciones de esta lección: la aritmética de la integración, que un cliente descubre dos servidores no relacionados, que cada petición lleva la versión y las capacidades, que el descubrimiento devuelve pistas de caché y la identidad del servidor, que una herramienta desconocida es un error de protocolo mientras que un argumento faltante es un error de ejecución de herramienta, que una petición sin metadatos es rechazada, que una versión no soportada nombra las soportadas, y que el orden de la lista de herramientas es estable. El verificador wire del repositorio también valida la transcripción de la lección contra las reglas de 2026-07-28:
+Comprueban las afirmaciones de esta lección: la aritmética de la integración, que un cliente descubre dos servidores no relacionados, que cada petición lleva la versión y las capacidades, que el descubrimiento devuelve pistas de caché y la identidad del servidor, que una herramienta desconocida es un error de protocolo mientras que un argumento faltante es un error de ejecución de herramienta, que una petición sin metadatos es rechazada, que una versión no soportada nombra las soportadas, y que el orden de la lista de herramientas es estable. El verificador de mensajes del protocolo del repositorio también valida la transcripción de la lección contra las reglas de 2026-07-28:
 
 ```bash
 python3 scripts/check_mcpa_wire.py certifications/mcpa/lessons/02-the-integration-problem
 ```
 
-## Conexión con el capstone
+## Conexión con el proyecto final
 
-El capstone ensambla un intercambio completo 2026-07-28 desde el descubrimiento hasta una llamada de herramienta auditada. Todo en él descansa sobre la imagen de esta lección: un host con un cliente por servidor, servidores que se describen a sí mismos como datos, peticiones que llevan sus propios metadatos, y resultados que dicen qué tipo de resultado son. Cuando el capstone te pida justificar un diseño, argumentarás desde el modelo de N más M y desde la separación entre errores de protocolo y errores de ejecución de herramienta.
+El proyecto final ensambla un intercambio completo 2026-07-28 desde el descubrimiento hasta una llamada de herramienta auditada. Todo en él descansa sobre la imagen de esta lección: un host con un cliente por servidor, servidores que se describen a sí mismos como datos, peticiones que llevan sus propios metadatos, y resultados que dicen qué tipo de resultado son. Cuando el proyecto final te pida justificar un diseño, argumentarás desde el modelo de N más M y desde la separación entre errores de protocolo y errores de ejecución de herramienta.
 
 ## Términos clave
 
@@ -84,7 +84,7 @@ El capstone ensambla un intercambio completo 2026-07-28 desde el descubrimiento 
 | Host | La aplicación en la que trabaja el usuario; ejecuta un cliente por servidor |
 | Cliente | El componente dentro del host que habla con un servidor |
 | Servidor | Un programa que expone herramientas, recursos y prompts vía MCP |
-| Herramienta | Una acción controlada por el modelo con nombre, descripción y schema de entrada |
+| Herramienta | Una acción controlada por el modelo con nombre, descripción e `inputSchema` |
 | Recurso | Datos legibles guiados por la aplicación, identificados por un URI |
 | Prompt | Una plantilla controlada por el usuario que el usuario selecciona explícitamente |
 | `_meta` | El bloque de metadatos por petición que lleva versión, capacidades e identidad del cliente |

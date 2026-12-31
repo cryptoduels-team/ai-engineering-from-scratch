@@ -64,9 +64,9 @@ El sampler completo divide por la temperature, aplica top-k, aplica top-p a ese 
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué el filtro devuelve logits con infinito negativo en vez de probabilidades? Expected: para que el softmax final renormalice los tokens conservados y dé cero exacto a los removidos, y para que top-k y top-p se compongan.
-- **Nivel 3:** ¿Qué conserva p igual a uno? Expected: todos los tokens, a menos que el redondeo deje la suma corta, en cuyo caso aplica la regla de conservar todos los tokens.
-- **Nivel 4:** Top-k y top-p están ambos ajustados. ¿Cuál actúa primero y por qué importa? Expected: top-k primero, luego top-p sobre los sobrevivientes; el orden inverso puede conservar un conjunto distinto porque la masa del nucleus se calcula sobre candidatos diferentes.
+- **Nivel 3:** ¿Por qué el filtro devuelve logits con infinito negativo en vez de probabilidades? Esperado: para que el softmax final renormalice los tokens conservados y dé cero exacto a los removidos, y para que top-k y top-p se compongan.
+- **Nivel 3:** ¿Qué conserva p igual a uno? Esperado: todos los tokens, a menos que el redondeo deje la suma corta, en cuyo caso aplica la regla de conservar todos los tokens.
+- **Nivel 4:** Top-k y top-p están ambos ajustados. ¿Cuál actúa primero y por qué importa? Esperado: top-k primero, luego top-p sobre los sobrevivientes; el orden inverso puede conservar un conjunto distinto porque la masa del nucleus se calcula sobre candidatos diferentes.
 
 ## Respuestas equivocadas
 

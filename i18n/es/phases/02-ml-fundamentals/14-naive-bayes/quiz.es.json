@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "nb-pre-1",
+      "stage": "pre",
+      "question": "¿Cuál es el supuesto 'naive' en Naive Bayes?",
+      "options": [
+        "La probabilidad a priori de cada clase es igual",
+        "Todas las características son condicionalmente independientes dada la etiqueta de clase",
+        "Los datos siguen una distribución normal",
+        "El modelo no tiene parámetros que aprender"
+      ],
+      "correct": 1,
+      "explanation": "Naive Bayes supone que cada característica es independiente de todas las demás, condicionada a la clase. Esto es matemáticamente incorrecto (por ejemplo, 'machine' y 'learning' aparecen juntas), pero funciona bien en la práctica."
+    },
+    {
+      "id": "nb-pre-2",
+      "stage": "pre",
+      "question": "¿Qué evita el suavizado de Laplace en Naive Bayes?",
+      "options": [
+        "Probabilidades cero para palabras que nunca se vieron en una clase durante el entrenamiento",
+        "Desbalance de clases en el conjunto de datos",
+        "Entrenamiento lento con datos de alta dimensionalidad",
+        "Sobreajuste a conjuntos de datos grandes"
+      ],
+      "correct": 0,
+      "explanation": "Sin suavizado, una palabra que nunca apareció en los correos de entrenamiento 'spam' obtendría P(word|spam) = 0, haciendo que el producto completo sea cero sin importar la otra evidencia fuerte. El suavizado de Laplace suma 1 a cada conteo."
+    },
+    {
+      "id": "nb-post-1",
+      "stage": "post",
+      "question": "El supuesto de independencia naive es claramente incorrecto para el texto. ¿Por qué Naive Bayes todavía clasifica bien?",
+      "options": [
+        "Solo funciona en vocabularios muy pequeños donde se cumple la independencia",
+        "Solo funciona cuando las características son verdaderamente independientes",
+        "Las implementaciones modernas eliminan en secreto el supuesto de independencia",
+        "La clasificación solo necesita ordenamientos correctos de las clases, no estimaciones de probabilidad correctas, y el supuesto introduce errores estables que afectan a todas las clases de manera similar"
+      ],
+      "correct": 3,
+      "explanation": "NB necesita ordenar las clases correctamente, no estimar probabilidades exactas. El supuesto de independencia tiene sesgo alto pero varianza baja, lo que lo hace estable con datos limitados. Las características correlacionadas también cuentan la evidencia dos veces para la clase correcta."
+    },
+    {
+      "id": "nb-post-2",
+      "stage": "post",
+      "question": "¿Cuándo debes usar Multinomial NB frente a Gaussian NB?",
+      "options": [
+        "Multinomial para características de conteo/frecuencia de palabras, Gaussian para características continuas de valores reales",
+        "Son intercambiables: siempre usa el que sea más rápido",
+        "Multinomial para datos binarios, Gaussian para problemas multiclase",
+        "Multinomial para regresión, Gaussian para clasificación"
+      ],
+      "correct": 0,
+      "explanation": "Multinomial NB modela los conteos de características (frecuencias de palabras en el texto). Gaussian NB supone que las características siguen distribuciones normales, adecuado para características continuas como mediciones o lecturas de sensores."
+    },
+    {
+      "id": "nb-post-3",
+      "stage": "post",
+      "question": "Un correo contiene 'free' dos veces y 'money' una vez. En un Naive Bayes Multinomial con probabilidades logarítmicas, ¿cómo se calcula la puntuación de spam?",
+      "options": [
+        "P(spam) * P(free|spam) * P(money|spam)",
+        "log P(spam) * 2 * log P(free|spam)",
+        "log P(spam) + log P(free|spam) + log P(money|spam)",
+        "log P(spam) + 2 * log P(free|spam) + 1 * log P(money|spam)"
+      ],
+      "correct": 3,
+      "explanation": "Naive Bayes Multinomial multiplica las verosimilitudes de las palabras elevadas a su conteo. En espacio logarítmico: log P(spam) + 2*log P(free|spam) + 1*log P(money|spam). El conteo de la palabra actúa como exponente."
+    }
+  ]
+}

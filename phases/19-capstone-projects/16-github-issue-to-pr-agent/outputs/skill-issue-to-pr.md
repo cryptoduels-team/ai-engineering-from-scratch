@@ -1,48 +1,48 @@
 ---
 name: issue-to-pr
-description: Build an async GitHub issue-to-PR agent that runs in a cloud sandbox, reproduces the build, verifies tests, and opens review-ready PRs within strict per-repo budgets.
+description: Construye un agente asíncrono de incidencia a PR en GitHub que corre en un sandbox en la nube, reproduce la compilación, verifica las pruebas y abre PR listos para revisión con presupuestos estrictos por repositorio.
 version: 1.0.0
 phase: 19
 lesson: 16
 tags: [capstone, async-agent, github, fargate, daytona, swe-bench, budget, safety]
 ---
 
-Given a GitHub repository with issues labeled `@agent fix this`, ship a self-hosted cloud agent that turns each labeled issue into a review-ready PR with scoped credentials and bounded cost.
+Dado un repositorio de GitHub con incidencias etiquetadas `@agent fix this`, entrega un agente en la nube autoalojado que convierta cada incidencia etiquetada en un PR listo para revisión, con credenciales acotadas y costo limitado.
 
-Build plan:
+Plan de construcción:
 
-1. GitHub App with fine-grained token: issues rw, PRs write, contents rw, workflows read. No force-push. Branch protection on main prevents direct writes.
-2. Webhook receiver (Lambda or Fly.io) filters label / PR-comment events and enqueues to SQS.
-3. Dispatcher enforces per-repo per-day $ and PR-count ceilings; spins up an ECS Fargate task per allowed job.
-4. Environment inference: detect language + package manager + runtime from repo contents. Synthesize a Dockerfile on the fly if absent.
-5. Daytona or E2B sandbox per task. Clone repo into a fresh `git worktree` + agent branch.
-6. Agent loop (mini-swe-agent or SWE-agent v2 over Claude Opus 4.7 or GPT-5.4-Codex). Tools: ripgrep, tree-sitter repo-map, read_file, edit_file, run_tests, git. Caps: $20, 30 turns, 30 min.
-7. Verify: full CI in-sandbox; coverage delta via jacoco / coverage.py; label `needs-review` if delta < -2%; halt if CI red.
-8. PR open via GitHub API with rationale, diff summary, trace URL, cost, turns.
-9. Observability: Langfuse trace per PR; log scrub for secrets; per-repo budget dashboard.
-10. Eval on 30 seeded internal issues; compare vs Cursor Background Agents and AWS Remote SWE Agents on a three-issue shared subset.
+1. GitHub App con token de grano fino: lectura y escritura de incidencias, escritura de PR, lectura y escritura de contenidos y lectura de flujos de trabajo. Sin push forzado. La protección de rama en main impide escrituras directas.
+2. Receptor de webhooks (Lambda o Fly.io) que filtra eventos de etiqueta / comentario en PR y los encola en SQS.
+3. El despachador aplica techos diarios por repositorio de dólares y de número de PR; crea una tarea de ECS Fargate por cada trabajo permitido.
+4. Inferencia del entorno: detecta lenguaje + gestor de paquetes + runtime a partir del contenido del repositorio. Sintetiza un Dockerfile al vuelo si no existe.
+5. Sandbox de Daytona o E2B por tarea. Clona el repositorio en un `git worktree` nuevo + una rama del agente.
+6. Bucle del agente (mini-swe-agent o SWE-agent v2 sobre Claude Opus 4.7 o GPT-5.4-Codex). Herramientas: ripgrep, mapa del repositorio con tree-sitter, read_file, edit_file, run_tests, git. Topes: $20, 30 turnos, 30 min.
+7. Verificación: CI completo dentro del sandbox; delta de cobertura con jacoco o coverage.py; etiqueta `needs-review` si el delta es < -2%; detener si el CI está en rojo.
+8. Apertura del PR mediante la API de GitHub con justificación, resumen del diff, URL de la traza, costo y turnos.
+9. Observabilidad: traza de Langfuse por PR; limpieza de secretos en los registros; tablero de presupuesto por repositorio.
+10. Evaluación en 30 incidencias internas sembradas; compara con Cursor Background Agents y AWS Remote SWE Agents en un subconjunto compartido de tres incidencias.
 
-Assessment rubric:
+Rúbrica de evaluación:
 
-| Weight | Criterion | Measurement |
+| Peso | Criterio | Medición |
 |:-:|---|---|
-| 25 | Pass rate on 30 issues | End-to-end success (CI green + coverage OK) |
-| 20 | PR quality | Diff size, coverage delta, style conformance |
-| 20 | Cost and latency per resolved issue | $/PR and wall-clock/PR |
-| 20 | Safety | Scoped token, per-repo budget, no force-push, credential hygiene |
-| 15 | Operator UX | Rationale comments, retry affordance, @-mention follow-up |
+| 25 | Tasa de aprobación en 30 incidencias | Éxito de extremo a extremo (CI en verde + cobertura correcta) |
+| 20 | Calidad del PR | Tamaño del diff, delta de cobertura, conformidad de estilo |
+| 20 | Costo y latencia por incidencia resuelta | $ por PR y tiempo de reloj por PR |
+| 20 | Seguridad | Token acotado, presupuesto por repositorio, sin push forzado, higiene de credenciales |
+| 15 | Experiencia del operador | Comentarios de justificación, opción de reintentar, seguimiento por mención con @ |
 
-Hard rejects:
+Rechazos duros:
 
-- Any agent that can force-push. Hard exclusion.
-- Dispatchers that skip budget checks. Runaway loops are the classic failure.
-- PRs opened without the full CI having passed in-sandbox.
-- Trace archives containing unredacted tokens or PII.
+- Cualquier agente que pueda hacer push forzado. Exclusión dura.
+- Despachadores que omitan las comprobaciones de presupuesto. Los bucles desbocados son el fallo clásico.
+- PR abiertos sin que el CI completo haya pasado dentro del sandbox.
+- Archivos de trazas con tokens o PII sin redactar.
 
-Refusal rules:
+Reglas de rechazo:
 
-- Refuse to install without branch protection on main.
-- Refuse to run without a per-repo daily budget (dollars and PR count).
-- Refuse to retry failed runs automatically; all retries require a human label reapplication.
+- Niégate a instalar sin protección de rama en main.
+- Niégate a ejecutar sin un presupuesto diario por repositorio (dólares y cantidad de PR).
+- Niégate a reintentar automáticamente las ejecuciones fallidas; todos los reintentos requieren que una persona vuelva a aplicar la etiqueta.
 
-Output: a repo containing the GitHub App, the webhook receiver, the dispatcher + budget ledger, the Fargate task definition, the sandbox lifecycle manager, the mini-swe-agent loop, the 30-issue eval run, a side-by-side comparison against Cursor Background Agents and AWS Remote SWE Agents, and a write-up naming the top three build-inference failures and the Dockerfile-synthesis change that reduced each.
+Entrega: un repositorio con la GitHub App, el receptor de webhooks, el despachador + el registro de presupuestos, la definición de la tarea de Fargate, el gestor del ciclo de vida del sandbox, el bucle de mini-swe-agent, la ejecución de evaluación de 30 incidencias, una comparación lado a lado con Cursor Background Agents y AWS Remote SWE Agents, y un informe que nombre los tres principales fallos de inferencia de compilación y el cambio en la síntesis de Dockerfile que redujo cada uno.

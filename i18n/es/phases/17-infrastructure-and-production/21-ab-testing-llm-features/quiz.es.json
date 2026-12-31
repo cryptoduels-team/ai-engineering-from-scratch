@@ -1,0 +1,78 @@
+{
+  "lesson": "21-ab-testing-llm-features",
+  "title": "Pruebas A/B de funcionalidades de LLM — GrowthBook, Statsig y el problema de los «vibes»",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la distinción precisa entre las evals y las pruebas A/B en la lección?",
+      "options": [
+        "Solo las pruebas A/B son obligatorias",
+        "Las evals responden «¿puede el modelo hacer el trabajo?» sobre un conjunto etiquetado; las pruebas A/B responden «¿les importa a los usuarios?» con tráfico real y aleatorizado",
+        "Las evals están orientadas al usuario; las pruebas A/B son offline",
+        "Son intercambiables"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace CUPED en un experimento?",
+      "options": [
+        "Desactiva la corrección por comparaciones múltiples",
+        "Regresa la varianza del periodo previo antes de comparar el periodo posterior, lo que suele reducir la varianza entre un 30 y un 70% y aumenta el tamaño de muestra efectivo",
+        "Aumenta el tamaño de la muestra contratando más usuarios",
+        "Reemplaza por completo las pruebas secuenciales"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué necesitas correcciones por comparaciones múltiples (Bonferroni o Benjamini-Hochberg) cuando ejecutas muchas pruebas A/B?",
+      "options": [
+        "Aceleran los experimentos",
+        "Solo se necesitan en pruebas secuenciales",
+        "Las exige el GDPR",
+        "Ejecutar 20 pruebas con un 95% de confianza produce un falso positivo por azar; las correcciones controlan el error a nivel de familia o la tasa de falsos descubrimientos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué detecta SRM (desajuste de la proporción de la muestra)?",
+      "options": [
+        "Un rendimiento lento del tokenizador",
+        "Fuga de PII",
+        "Un error en el hash de asignación que genera una división entregada que se desvía de la prevista (por ejemplo, 47/53 cuando se busca 50/50)",
+        "Fugas de memoria en la plataforma de experimentos"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el no determinismo de los LLM exige ampliar el tamaño de la muestra?",
+      "options": [
+        "El no determinismo reduce la cantidad de muestras necesarias",
+        "Viola los supuestos IID; el tamaño efectivo de la muestra disminuye, así que multiplica el tamaño requerido por un factor de aproximadamente 1.3-1.5x como margen de seguridad",
+        "Es irrelevante para los cálculos de potencia estadística",
+        "Solo importa en offline"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo contrasta la lección a Statsig y GrowthBook?",
+      "options": [
+        "GrowthBook es de código cerrado",
+        "Conjuntos de funciones idénticos",
+        "Statsig es exclusivamente warehouse-native",
+        "Statsig es un SaaS todo en uno (adquirido por OpenAI en septiembre de 2025, $1.1B); GrowthBook es de código abierto con licencia MIT, warehouse-native, con motores bayesianos/frecuentistas/secuenciales y CUPED/SRM/BH"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

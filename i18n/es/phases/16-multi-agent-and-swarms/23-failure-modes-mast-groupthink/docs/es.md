@@ -71,21 +71,21 @@ Cinco fallos relacionados cuando los agentes se homogeneizan o se imitan entre s
 Un patrón de incidente clásico de 2026:
 
 ```
-payment service fails 10% of requests
+el servicio de pagos falla en el 10% de las solicitudes
    ↓
-order agent retries payment (exponential backoff but naive)
+el agente de pedidos reintenta el pago (backoff exponencial pero ingenuo)
    ↓
-each retry is a new order-inventory check
+cada reintento es una nueva verificación de pedido-inventario
    ↓
-inventory service sees 2x normal load
+el servicio de inventario ve una carga 2x de la normal
    ↓
-inventory service starts timing out
+el servicio de inventario empieza a agotar sus tiempos de espera
    ↓
-every order retries inventory check
+cada pedido reintenta la verificación de inventario
    ↓
-inventory service sees 10x normal load
+el servicio de inventario ve una carga 10x de la normal
    ↓
-cluster goes down
+el clúster cae
 ```
 
 La solución es la clásica: **circuit breakers**. Cuando la tasa de error aguas abajo supera el umbral, se cortocircuita con resultados en caché o por defecto. Además, presupuestos de reintentos con tope por petición.
@@ -141,7 +141,7 @@ El movimiento de ingeniería de 2026: instrumentar proxies de fallo lento para p
 a5-retry-cascade
 ```
 
-## Build It
+## Constrúyelo
 
 `code/main.py` implementa:
 
@@ -162,11 +162,11 @@ Salida esperada:
 - con circuit breaker: tope en el umbral; se sirven respuestas en modo degradado.
 - el agente de detección señala el patrón y nombra la categoría MAST.
 
-## Use It
+## Úsalo
 
 `outputs/skill-mast-auditor.md` ejecuta una auditoría de modos de fallo al estilo MAST sobre un sistema multiagente. Trazas → categorización → ranking de mitigaciones.
 
-## Ship It
+## Ponlo en producción
 
 Disciplina de modos de fallo en producción:
 

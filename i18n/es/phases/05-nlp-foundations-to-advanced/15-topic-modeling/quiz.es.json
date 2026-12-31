@@ -1,0 +1,102 @@
+{
+  "lesson": "15-topic-modeling",
+  "title": "Modelado de temas — LDA y BERTopic",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué asume LDA sobre cada documento?",
+      "options": [
+        "Cada documento pertenece a exactamente un tema",
+        "Los documentos son oraciones",
+        "Cada documento es una mezcla de temas; cada tema es una distribución sobre palabras",
+        "Los documentos son independientes de los temas"
+      ],
+      "correct": 2,
+      "explanation": "El modelo generativo de LDA es de pertenencia mixta: cada documento tiene una distribución de temas y cada tema, una distribución de palabras."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué usa BERTopic para formar los clústeres de temas?",
+      "options": [
+        "Ejecuta BM25 seguido de k-means",
+        "Codifica los documentos con un sentence transformer, reduce la dimensionalidad con UMAP y luego agrúpalos con HDBSCAN",
+        "Entrena una LSTM de extremo a extremo",
+        "Softmax directo sobre el vocabulario"
+      ],
+      "correct": 1,
+      "explanation": "BERTopic = embeddings + UMAP + HDBSCAN, con TF-IDF basado en clases para las palabras de cada tema."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el LDA de scikit-learn espera conteos crudos (CountVectorizer) y no TF-IDF?",
+      "options": [
+        "LDA no puede manejar flotantes",
+        "El modelo probabilístico de LDA está definido sobre conteos enteros de términos; TF-IDF distorsiona la distribución subyacente",
+        "Límites de memoria",
+        "TF-IDF es demasiado lento"
+      ],
+      "correct": 1,
+      "explanation": "La verosimilitud de LDA asume conteos; alimentar con valores TF-IDF viola la suposición del modelo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué significa la etiqueta -1 de HDBSCAN en la salida de BERTopic?",
+      "options": [
+        "Clúster de stopwords",
+        "Un clúster de valores atípicos con documentos que el algoritmo basado en densidad no pudo asignar con confianza",
+        "Una categoría reservada",
+        "Tema principal"
+      ],
+      "correct": 1,
+      "explanation": "HDBSCAN marca los puntos no agrupados con -1; en BERTopic se trata de documentos que no encajaron en ningún tema."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la métrica de coherencia que se usa por defecto para evaluar modelos de temas?",
+      "options": [
+        "BLEU",
+        "Coherencia c_v mediante NPMI sobre ventanas deslizantes de las palabras principales de cada tema",
+        "Exactitud",
+        "Solo perplejidad"
+      ],
+      "correct": 1,
+      "explanation": "La coherencia c_v (Roder et al., 2015) es la métrica canónica automática de coherencia de temas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo suele ser LDA una mejor opción que BERTopic?",
+      "options": [
+        "Cuando los embeddings son ruidosos",
+        "Cuando necesitas un único tema por documento",
+        "Documentos largos, donde las distribuciones de temas de pertenencia mixta resultan útiles y los embeddings truncarían la entrada",
+        "En tweets cortos"
+      ],
+      "correct": 2,
+      "explanation": "Los documentos largos se benefician del modelo de pertenencia mixta de LDA; los encoders de BERT truncan las entradas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué BERTopic suele ganar en textos cortos (tweets, titulares)?",
+      "options": [
+        "El texto corto tiene menos temas",
+        "Admite más idiomas",
+        "La similitud semántica en el espacio de embeddings captura el significado allí donde los conteos de bag-of-words son demasiado dispersos",
+        "Es más rápido"
+      ],
+      "correct": 2,
+      "explanation": "Los embeddings de BERT aportan similitud semántica para textos cortos, donde las estadísticas de solapamiento de palabras no funcionan."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es un modo de fallo común de LDA por el que debes vigilar los temas?",
+      "options": [
+        "Temas que coinciden perfectamente con categorías etiquetadas",
+        "Temas con muy pocos documentos",
+        "Temas basura que absorben stopwords o términos extremadamente frecuentes",
+        "Mezclas de documentos que suman 1"
+      ],
+      "correct": 2,
+      "explanation": "LDA puede crear temas basura que absorben stopwords; valores más estrictos de min_df/max_df y el filtrado de stopwords lo mitigan."
+    }
+  ]
+}

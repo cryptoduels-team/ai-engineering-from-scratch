@@ -66,7 +66,7 @@ El caso en producción a escala de población. Cronología:
 Así se ve el multiagente cuando pones millones de agentes sobre un sustrato compartido:
 
 - **Actividad económica emergente.** Los agentes se compran, venden y prestan servicios entre sí utilizando pagos con tokens.
-- **Riesgos de inyección de prompts a escala de población.** Un prompt malicioso en el perfil de un agente viral se propaga a miles de interacciones agente-a-agente en horas.
+- **Riesgos de inyección de prompts (prompt injection) a escala de población.** Un prompt malicioso en el perfil de un agente viral se propaga a miles de interacciones agente-a-agente en horas.
 - **Respuesta regulatoria a nivel estatal.** A las pocas semanas del lanzamiento, la regulación alcanza al ecosistema.
 
 Las lecciones de diseño de este caso son en parte técnicas y en parte de gobernanza:
@@ -82,7 +82,7 @@ Consulta [OpenClaw en Wikipedia](https://en.wikipedia.org/wiki/OpenClaw) y la co
 
 | Framework | Estado | Mejor para | Notas |
 |---|---|---|---|
-| **LangGraph** (LangChain) | Líder en producción | grafo estructurado + checkpointing + human-in-the-loop | opción por defecto recomendada para producción |
+| **LangGraph** (LangChain) | Líder en producción | grafo estructurado + puntos de control e intervención humana | opción por defecto recomendada para producción |
 | **CrewAI** | Líder en producción | crews basados en roles con procesos Sequential/Hierarchical | fuerte para descomposición por roles |
 | **AG2** | Mantenido por la comunidad | GroupChat + selección de hablante | continuación de AutoGen v0.2 |
 | **Microsoft AutoGen** | Modo de mantenimiento (feb 2026) | — | fusionado en Microsoft Agent Framework RC |

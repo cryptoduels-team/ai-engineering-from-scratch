@@ -1,11 +1,12 @@
-# Capstone 04 - Multimodal Document QA (TypeScript)
+# Capstone 04 - QA de documentos multimodal (TypeScript)
 
-Viewer skeleton that returns a page image URL plus a JSON list of cited bounding
-boxes for a document. The HTML response inlines a small canvas-overlay script
-that draws the cited regions on top of the page image. Pairs with the Python
-pipeline in `../main.py`.
+Esqueleto de visor que devuelve la URL de la imagen de una página más una lista
+JSON de cajas delimitadoras citadas para un documento. La respuesta HTML incluye
+un pequeño script de superposición sobre canvas que dibuja las regiones citadas
+encima de la imagen de la página. Se combina con la tubería de Python en
+`../main.py`.
 
-## Layout
+## Estructura
 
 ```text
 ts/
@@ -23,7 +24,7 @@ ts/
     server.test.ts
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install
@@ -33,12 +34,14 @@ npm start          # one self-check pass, exits 0
 npm run serve      # interactive HTTP server on 127.0.0.1:<port>
 ```
 
-The interactive server picks a free port when `PORT` is unset and prints the
-chosen URL on stdout. Visit `/` for the index, `/document/10k-acme-2025` for the
-demo overlay, or set `accept: application/json` to get the structured response.
+El servidor interactivo elige un puerto libre cuando `PORT` no está definido e
+imprime en stdout la URL elegida. Visita `/` para el índice,
+`/document/10k-acme-2025` para la superposición de demostración, o envía
+`accept: application/json` para obtener la respuesta estructurada.
 
-## Tests
+## Pruebas
 
-`node --test` runner via tsx. Tests cover fixture lookup (positive + negative),
-HTML escaping for the five hostile characters, document HTML payload structure,
-and the hono routes (200, 404, content negotiation).
+Ejecutor `node --test` mediante tsx. Las pruebas cubren la búsqueda de fixtures
+(positiva y negativa), el escape de HTML para los cinco caracteres hostiles, la
+estructura del payload HTML del documento y las rutas de hono (200, 404,
+negociación de contenido).

@@ -2,10 +2,10 @@
 
 > Una imagen es una rejilla de parches. Una frase es una rejilla de tokens. El mismo transformer se come ambos.
 
-**Type:** Build
-**Languages:** Python, Rust
-**Prerequisites:** Fase 7 · 05 (Transformer completo), Fase 4 · 03 (CNNs), Fase 4 · 14 (introducción a los Vision Transformers)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, Rust
+**Prerrequisitos:** Fase 7 · 05 (Transformer completo), Fase 4 · 03 (CNNs), Fase 4 · 14 (introducción a los Vision Transformers)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -19,14 +19,14 @@ Para 2026, ViT y sus descendientes (DeiT, Swin, DINOv2, ViT-22B, SAM 3) dominan 
 
 ## El concepto
 
-![Image → patches → tokens → transformer](../assets/vit.svg)
+![De la imagen a los parches, los tokens y el transformer](../assets/vit.svg)
 
 ### Paso 1 — patchify
 
 Divide una imagen `H × W × C` en una secuencia `N × (P·P·C)` de parches aplanados. Configuración típica: imagen de `224 × 224`, parches de `16 × 16` → 196 parches de 768 valores cada uno.
 
 ```
-image (224, 224, 3) → 14 × 14 grid of 16x16x3 patches → 196 vectors of length 768
+imagen (224, 224, 3) → cuadrícula de 14 × 14 parches de 16x16x3 → 196 vectores de longitud 768
 ```
 
 El tamaño de parche es la palanca. Parches más pequeños = más tokens, mejor resolución, coste de atención cuadrático. Parches más grandes = más grueso, más barato.

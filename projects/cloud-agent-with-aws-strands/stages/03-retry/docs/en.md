@@ -1,51 +1,51 @@
-# Retry transient reads and reuse completed requests
+# Reintenta las lecturas fallidas y reutiliza los resultados
 
-Stage 3 of 4. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 3 de 4. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Retry only transient timeout failures and cache successful reads by a canonical action identity. A permission failure is not transient and must escape immediately. This cache is request-local: real cloud state changes, so a long-lived cache needs an explicit TTL or version instead of silently reusing old data.
+Reintenta una lectura solo si se agota el tiempo de espera. Guarda los resultados correctos en caché con una clave canónica que identifique la acción. Si faltan permisos, comunica el error de inmediato. Limita la caché a la solicitud actual: como el estado de la nube cambia, una caché persistente necesita un plazo de validez (TTL) o una versión explícita para evitar el uso de datos obsoletos.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-The plan reads checkout metrics twice. The first call times out once and then succeeds; the second logical read reuses the cached value. Provider calls=2, completed logical reads=2, cache hits=1.
+El plan lee las métricas de checkout dos veces. La primera llamada agota el tiempo una vez y luego tiene éxito; la segunda lectura lógica reutiliza el valor en caché. Llamadas al proveedor=2, lecturas lógicas completadas=2, aciertos de caché=1.
 
 ```figure
 pj-cloud-agent-with-aws-strands-3
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de finalización.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `retry.py`: `request_key`, `cached_read`. This artifact is stage 3 of Cloud Agent With AWS Strands. It consumes explicit inputs and returns an inspectable result that the next stage can use.
+Implementa `retry.py`: `request_key`, `cached_read`. Este artefacto es la etapa 3 de Cloud Agent With AWS Strands. Consume entradas explícitas y devuelve un resultado inspeccionable que la siguiente etapa puede usar.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del starter. Devuelve valores desde las funciones centrales y deja que el driver provisto se encargue de la entrada de archivos, el análisis de argumentos y la presentación.
 
-Cache only successful results under a canonical pair of operation and resource. Permission errors bypass the timeout retry loop; repeating them cannot grant authority.
+Guarda en caché solo los resultados exitosos bajo un par canónico de operación y recurso. Los errores de permisos se saltan el bucle de reintentos por timeout; repetirlos no puede otorgar autoridad.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py cloud-agent-with-aws-strands --init learning-artifacts/cloud-agent-with-aws-strands`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py cloud-agent-with-aws-strands --init learning-artifacts/cloud-agent-with-aws-strands`. Después evalúa de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py cloud-agent-with-aws-strands --stage 3 --path learning-artifacts/cloud-agent-with-aws-strands --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo nuevo debe fallar hasta que implementes el contrato. Cuando todas las etapas estén completas, ejecuta tu artefacto real con la muestra provista:
 
 ```bash
 cd learning-artifacts/cloud-agent-with-aws-strands
 python3 cli.py samples/input.json --output incident.json
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Change the second resource to another scoped service. It must produce a different cache key even though the operation is identical.
-
-
+Cambia el segundo recurso a otro servicio dentro del alcance. Debe producir una clave de caché distinta aunque la operación sea idéntica.
 
 
-## References
 
-[Reference 1](https://strandsagents.com/docs/user-guide/concepts/model-providers/custom_model_provider/)
+
+## Referencias
+
+[Referencia 1](https://strandsagents.com/docs/user-guide/concepts/model-providers/custom_model_provider/)

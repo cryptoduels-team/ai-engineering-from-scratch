@@ -1,11 +1,11 @@
-# Capstone 08 - Production RAG Chatbot (TypeScript)
+# Capstone 08 - Chatbot RAG de producción (TypeScript)
 
-Chat UI skeleton that streams a citation-anchored response over Server-Sent
-Events. Pairs with the Python pipeline in `../main.py`. Conversation state lives
-in an in-process Map keyed by `sessionId`, so the same session id can drive
-multi-turn dialogues.
+Esqueleto de interfaz de chat que transmite una respuesta anclada en citas
+mediante Server-Sent Events. Se combina con la tubería de Python en `../main.py`.
+El estado de la conversación vive en un Map en proceso indexado por `sessionId`,
+así que el mismo identificador de sesión puede sostener diálogos multiturno.
 
-## Layout
+## Estructura
 
 ```text
 ts/
@@ -23,7 +23,7 @@ ts/
     server.test.ts
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install
@@ -33,18 +33,19 @@ npm start          # one self-check pass, exits 0
 npm run serve      # interactive HTTP server on 127.0.0.1:<port>
 ```
 
-The interactive server picks a free port when `PORT` is unset, mounts the chat
-HTML client on `/`, and streams via `GET /chat/stream?sessionId=...&q=...`. The
-demo client uses `EventSource` and listens for `session`, `citations`, `token`,
-and `done` events.
+El servidor interactivo elige un puerto libre cuando `PORT` no está definido,
+monta el cliente HTML de chat en `/` y transmite mediante
+`GET /chat/stream?sessionId=...&q=...`. El cliente de demostración usa
+`EventSource` y escucha los eventos `session`, `citations`, `token` y `done`.
 
-## Tests
+## Pruebas
 
-`node --test` runner via tsx. Coverage:
+Ejecutor `node --test` mediante tsx. Cobertura:
 
-- SessionStore: create, lookup, append, list, no-op on missing id.
-- SSE encoder + parser round-trip; retrieval boost by jurisdiction tag;
-  tokenizer fallback + "See also" tail.
-- Server: `/`, `/health`, `/chat/stream` happy path (session + citations +
-  token + done), 400 on missing q, multi-turn session persistence,
-  `/sessions` listing.
+- SessionStore: crear, buscar, añadir, listar, sin operación cuando falta el id.
+- Viaje de ida y vuelta del codificador y analizador SSE; refuerzo de la
+  recuperación por etiqueta de jurisdicción; reserva del tokenizador y cola
+  «See also».
+- Servidor: `/`, `/health`, ruta feliz de `/chat/stream` (sesión + citas + token
+  + done), 400 cuando falta `q`, persistencia de sesión multiturno, listado de
+  `/sessions`.

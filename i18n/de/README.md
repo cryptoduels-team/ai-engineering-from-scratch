@@ -1287,7 +1287,7 @@ python3 scripts/lesson_run.py --strict         # exit 1 if any lesson fails
 python3 scripts/lesson_run.py --execute        # actually run, 10s timeout per lesson
 ```
 
-`--execute` führt `code/main.py` jeder Lektion aus (oder, falls die Datei fehlt, die erste `.py`-Datei) und bricht nach 10 Sekunden ab. Lektionen, deren Einstiegsdatei mit einem # requires: pkg1, pkg2-Kommentar auf externe Pakete hinweist, werden mit needs <deps> übersprungen. Das Skript ist optional und nicht in CI eingebunden.
+`--execute` führt `code/main.py` jeder Lektion aus (oder, falls die Datei fehlt, die erste `.py`-Datei) und bricht nach 10 Sekunden ab. Lektionen, deren Einstiegsdatei mit einem `# requires: pkg1, pkg2`-Kommentar auf externe Pakete hinweist, werden mit needs <deps> übersprungen. Das Skript ist optional und nicht in CI eingebunden.
 
 Das Skript benötigt nur die Standardbibliothek und Python 3.10 oder höher. Setze `LINK_CHECK_SKIP=domain1,domain2`, um die Standardliste zu überschreiben (`twitter.com`, `x.com`, `linkedin.com`, `instagram.com`, `medium.com` – Domains, die automatisierte HEAD-/GET-Anfragen häufig blockieren).
 

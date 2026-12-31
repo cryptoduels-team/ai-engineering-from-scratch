@@ -41,7 +41,7 @@ const LANE_NAMES = ['A', 'B', 'C', 'modelo, tool'];
 module.exports = figure('fig-4-5', {
   height: 452,
   title: 'El orden de los hooks de tres middlewares',
-  desc: `Un trace de las ${events.length} llamadas a hook que middleware=[A, B, C] registró en un round trip de herramienta, leído de izquierda a derecha. Tres carriles, A, B y C, y un cuarto carril para el modelo y la herramienta. Cada punto es un nodo hook. Cada barra es un wrap hook, desde su enter hasta su exit. ${phases.length} fases numeradas corren arriba: before_agent A B C, before_model A B C, wrap_model_call entró A B C con el modelo adentro y salió C B A, after_model C B A, wrap_tool_call entró A B C alrededor de la tool add y salió C B A, el mismo pase del modelo otra vez, y after_agent C B A. Las barras de A son las más largas, así que A es la capa externa. Debajo del trace, las aristas del grafo leídas del agent compilado: ${chain.join(' a ')}.`,
+  desc: `Una traza de las ${events.length} llamadas a hook que middleware=[A, B, C] registró en una ida y vuelta de herramienta, leída de izquierda a derecha. Tres carriles, A, B y C, y un cuarto carril para el modelo y la herramienta. Cada punto es un nodo hook. Cada barra es un hook de envoltura, desde su enter hasta su exit. ${phases.length} fases numeradas corren arriba: before_agent A B C, before_model A B C, wrap_model_call entró A B C con el modelo adentro y salió C B A, after_model C B A, wrap_tool_call entró A B C alrededor de la herramienta add y salió C B A, el mismo pase del modelo otra vez, y after_agent C B A. Las barras de A son las más largas, así que A es la capa externa. Debajo de la traza, las aristas del grafo leídas del agente compilado: ${chain.join(' a ')}.`,
 }, f => {
   f.kicker(20, 18, `${events.length} llamadas a hook en el orden en que corrieron`);
   phases.forEach((phase, n) => {
@@ -84,7 +84,7 @@ module.exports = figure('fig-4-5', {
     const names = events.slice(phase.start, phase.end + 1).filter(e => e.who && e.edge !== 'exit').map(e => e.who).join(' ');
     return `${n + 1} ${phase.kind}${names ? `: ${names}` : ''}`;
   });
-  f.kicker(20, 238, 'phases');
+  f.kicker(20, 238, 'fases');
   key.forEach((line, i) => f.text(20 + (i % 3) * 206, 258 + Math.floor(i / 3) * 18, line, { size: 11, hue: 'ink-soft' }));
 
   const legendY = 330;

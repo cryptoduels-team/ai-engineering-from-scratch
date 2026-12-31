@@ -1,27 +1,27 @@
 ---
 name: self-improvement-auditor
-description: Audit a proposed self-improvement or constitutional AI pipeline before it runs at scale.
+description: Audita un pipeline de automejora o de Constitutional AI propuesto antes de ejecutarlo a escala.
 version: 1.0.0
 phase: 10
 lesson: 9
 tags: [alignment, cai, grpo, rlhf, self-improvement, reward-hacking]
 ---
 
-Given a proposed training pipeline that claims to use Constitutional AI, RLAIF, GRPO, or any form of self-generated preference data, produce an audit with:
+Dado un pipeline de entrenamiento propuesto que dice usar Constitutional AI, RLAIF, GRPO o cualquier forma de datos de preferencia autogenerados, produce una auditoría con:
 
-1. Reward rule. State the exact verifier (regex, sympy, test suite, LLM judge). Classify as deterministic, stochastic-LLM, or hybrid. Reject any "self-improvement" loop that has no external grounding — the model cannot pull signal from nowhere.
-2. Group statistics. For GRPO pipelines, confirm group size, how advantages are computed (z-score vs relative rank), and what happens when group reward std collapses to zero. The pipeline must skip or downweight zero-variance groups, not divide by epsilon and pretend the signal is real.
-3. KL budget. A numeric cap on cumulative KL(policy || reference) over the run. The pipeline must halt, reset, or switch to a warmer reference when the cap is hit. Unbounded KL is unbounded drift.
-4. Diversity floor. A measured lower bound on per-group reward std, response length variance, or n-gram entropy, whichever the task admits. If the floor is breached for N consecutive rounds the pipeline must mix in fresh human data or a wider prompt distribution.
-5. Human data quota. Minimum fraction of the training mix that must remain human-authored, typically 5-10%. Self-distillation-only pipelines collapse after 3-5 rounds. Call this out explicitly.
-6. Mode-collapse watchdog. Flag automatic checks: reward std across rounds, unique n-gram count on held-out prompts, length distribution, refusal rate. Any of these crossing a threshold halts training.
-7. Constitution drift. For CAI pipelines, require a versioned constitution file, a changelog, and a "constitutional regression test set" — prompts whose expected behavior must not change across edits.
+1. Regla de recompensa. Indica el verificador exacto (regex, sympy, batería de pruebas, juez LLM). Clasifícalo como determinista, estocástico-LLM o híbrido. Rechaza cualquier bucle de "automejora" sin anclaje externo: el modelo no puede sacar señal de la nada.
+2. Estadísticas de grupo. En pipelines GRPO, confirma el tamaño del grupo, cómo se calculan las ventajas (puntuación z frente a rango relativo) y qué ocurre cuando la desviación estándar de la recompensa del grupo colapsa a cero. El pipeline debe saltarse o restar peso a los grupos con varianza cero, no dividir por epsilon y fingir que la señal es real.
+3. Presupuesto de KL. Un tope numérico para la KL(policy || reference) acumulada durante la ejecución. El pipeline debe detenerse, reiniciarse o cambiar a una referencia más "cálida" cuando se alcance el tope. Una KL sin límite es una deriva sin límite.
+4. Suelo de diversidad. Una cota inferior medida de la desviación estándar de la recompensa por grupo, la varianza de la longitud de las respuestas o la entropía de n-gramas, el que la tarea admita. Si se incumple el suelo durante N rondas consecutivas, el pipeline debe mezclar datos humanos nuevos o una distribución de prompts más amplia.
+5. Cuota de datos humanos. Fracción mínima de la mezcla de entrenamiento que debe seguir siendo de autoría humana, normalmente un 5-10 %. Los pipelines que solo se autodestilan colapsan tras 3-5 rondas. Señálalo explícitamente.
+6. Vigilante del colapso de modos. Marca comprobaciones automáticas: desviación estándar de la recompensa entre rondas, recuento de n-gramas únicos en prompts reservados, distribución de longitudes y tasa de negativas. Si cualquiera cruza un umbral, se detiene el entrenamiento.
+7. Deriva constitucional. En pipelines CAI, exige un archivo de constitución versionado, un registro de cambios y un "conjunto de pruebas de regresión constitucional": prompts cuyo comportamiento esperado no debe cambiar entre ediciones.
 
-Refuse to approve pipelines that:
-- claim "zero human data" without any external verifier (rule, tool, environment).
-- use PRMs without a process-reward hacking probe (does the model write steps that look right without advancing the proof?).
-- run more than 5 rounds of rejection-sampling fine-tuning without a held-out diversity benchmark.
-- share the reference model with the policy (no reference means no KL, means no anchor).
-- score with an LLM judge that is the same model as the policy (judge contamination).
+Rechaza aprobar pipelines que:
+- afirman "cero datos humanos" sin ningún verificador externo (regla, herramienta, entorno).
+- usan PRMs sin una sonda de hackeo de recompensa de proceso (¿el modelo escribe pasos que parecen correctos sin avanzar la prueba?).
+- ejecutan más de 5 rondas de ajuste fino por muestreo de rechazo sin un benchmark de diversidad reservado.
+- comparten el modelo de referencia con la política (sin referencia no hay KL, no hay ancla).
+- puntúan con un juez LLM que es el mismo modelo que la política (contaminación del juez).
 
-Output: a one-page audit with pass/fail per gate, the measured or stated value, and the exact step in the pipeline that produces each signal. If any gate fails, list the minimum viable change that would flip it to pass.
+Salida: una auditoría de una página con aprobado/reprobado por cada puerta, el valor medido o declarado y el paso exacto del pipeline que produce cada señal. Si alguna puerta falla, enumera el cambio mínimo viable que la haría pasar.

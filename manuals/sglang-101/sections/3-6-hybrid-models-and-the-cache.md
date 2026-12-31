@@ -1,6 +1,6 @@
 # Modelos híbridos y la caché
 
-> Las capas de ventana deslizante y Mamba guardan un estado que un árbol a nivel de token no puede dividir en cualquier posición, así que los modelos híbridos son donde se sientan muchos de los fallos de caché reportados en v0.5.22.
+> Las capas de ventana deslizante y Mamba guardan un estado que el árbol no puede dividir en cualquier posición, y los híbridos concentran fallos de caché de v0.5.22.
 
 Un equipo sirve un modelo híbrido que mezcla capas de atención lineal con capas de atención completa. Activan HiCache y corren veinte peticiones que aciertan el nivel host. Las veinte respuestas son fluidas y están sobre el tema de un prompt distinto. El bloque de uso reporta cached tokens completos, y nada en los logs los advierte.
 
@@ -10,9 +10,9 @@ Al terminar esta sección puedes decir por qué los modelos híbridos rompen la 
 
 El árbol radix de [la sección 3.3](#s-radixcache) funciona porque la atención completa guarda una clave y un valor por token. Un prefijo en caché de cualquier longitud es válido, así que el árbol puede dividir un nodo en cualquier token. Otros dos tipos de capa rompen esa regla.
 
-**Atención de ventana deslizante (SWA):** atención que lee solo los últimos unos miles de tokens. Una capa SWA necesita solo la ventana, así que SGLang mantiene un pool más pequeño para las capas SWA y descarta el KV que sale de la ventana. Un prefijo en caché solo es útil donde el KV de la ventana todavía existe.
+**Atención de ventana deslizante (SWA):** atención que lee solo los últimos unos miles de tokens. Una capa SWA necesita solo la ventana. Por eso SGLang mantiene un pool más pequeño para esas capas y descarta el KV que sale de la ventana. Un prefijo en caché solo es útil donde el KV de la ventana todavía existe.
 
-**Capa Mamba:** una capa de espacio de estados o atención lineal que guarda un estado recurrente de tamaño fijo por secuencia, actualizado token por token. El estado en el token 2,000 resume los 2,000 tokens. No se puede recortar hasta el token 1,500. Un prefijo solo puede reanudar donde SGLang guardó una instantánea del estado.
+**Capa Mamba:** una capa de espacio de estados o atención lineal que guarda un estado recurrente fijo por secuencia, actualizado token por token. El estado en el token 2,000 resume los 2,000 tokens. No se puede recortar hasta el token 1,500. Un prefijo solo puede reanudar donde SGLang guardó una instantánea del estado.
 
 Nuestro modelo de captura no tiene ninguno de los dos. El log de arranque lo dice.
 
@@ -41,7 +41,7 @@ Para Mamba, el árbol guarda instantáneas de estado en algunos nodos y copia un
 id: fig-3-6
 kind: tree
 title: un prefijo de Mamba solo reanuda en una instantánea
-claim: Una petición nueva que coincide con 1,800 tokens de un modelo Mamba reanuda desde la última instantánea en 1,792 tokens, y hace prefill de 8 tokens.
+claim: Una petición nueva que coincide con 1,800 tokens de un modelo Mamba reanuda en la última instantánea, en 1,792, y hace prefill de 8.
 caption: Lee desde la raíz hacia abajo. Las instantáneas cada 256 tokens de decode siguen el valor por defecto de --mamba-track-interval. Los conteos de tokens son un ejemplo, no una captura.
 ```
 
@@ -50,7 +50,7 @@ caption: Lee desde la raíz hacia abajo. Las instantáneas cada 256 tokens de de
 Muchos bugs de caché reportados en v0.5.22 involucran modelos híbridos. Nosotros no corrimos un modelo híbrido. Estos cuatro issues muestran el rango.
 
 1. **Una respuesta incorrecta de un acierto del nivel host.** El issue #39830 es la historia de apertura de esta sección {{issue #39830}}. Un modelo híbrido de atención lineal con HiCache dio respuestas fluidas a un prompt distinto en 20 de 20 aciertos del nivel host. Las peticiones en frío y los aciertos en GPU eran correctos.
-2. **Cero reutilización para un prompt idéntico.** En el issue #22935, la coincidencia de un prompt repetido termina dentro de una arista, y la división de nodo crea un nodo sin estado de Mamba {{issue #22935}}. La coincidencia se detiene en el último nodo con estado, así que el prompt idéntico no reutiliza nada.
+2. **Cero reutilización para un prompt idéntico.** En el issue #22935, la coincidencia de un prompt repetido termina dentro de una arista. La división de nodo crea un nodo sin estado de Mamba {{issue #22935}}. La coincidencia se detiene en el último nodo con estado, así que el prompt idéntico no reutiliza nada.
 3. **Una estrategia que vuelve el primer token 4.7 veces más lento.** En el issue #37834, una opción forzaba la estrategia `no_buffer` {{issue #37834}}. La instantánea quedaba en una profundidad que las peticiones posteriores no podían alcanzar. En una carga de recuperación la tasa de aciertos cayó de 88.2 a 65.9 por ciento. El tiempo medio al primer token subió de 226 ms a 1,063 ms.
 4. **Un valor por defecto que ralentizó decode.** El issue #36131 reporta un nuevo valor por defecto que libera los slots SWA fuera de la ventana {{issue #36131}}. Redujo el rendimiento de decode de un solo stream para modelos híbridos SWA en DGX Spark y Thor.
 
@@ -66,7 +66,7 @@ Luego lee los issues abiertos de tu familia de modelos antes de cada actualizaci
 
 ```takeaways
 - Lee hybrid_swa y hybrid_ssm en el log de arranque para cada modelo nuevo.
-- Compara las salidas en frío, con acierto en GPU, y con acierto en host a temperatura 0 antes de producción.
+- Compara salidas en frío, con acierto en GPU y en host, a temperatura 0, antes de producción.
 - Corre --kv-canary log durante las pruebas de caché en modelos híbridos.
 - Revisa que un prompt idéntico muestre un conteo de cached-token alto.
 - Lee los issues de caché abiertos de tu familia de modelos antes de cada actualización.

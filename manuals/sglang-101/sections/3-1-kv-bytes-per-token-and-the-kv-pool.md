@@ -1,6 +1,6 @@
 # La caché KV y los bytes por token
 
-> SGLang guarda cada token de cada petición en marcha en un pool de ranuras de tamaño fijo, así que los bytes por token de un modelo deciden cuántos usuarios puede servir una GPU.
+> SGLang guarda cada token en marcha en un pool de ranuras de tamaño fijo, y los bytes por token deciden cuántos usuarios puede servir una GPU.
 
 Alquilas una GPU con 80 GB de memoria para un modelo de 8 mil millones de parámetros. Los pesos ocupan unos 16 GB, así que la mayoría espera lugar para una gran cantidad de usuarios. Luego el servidor pone peticiones en cola con unas pocas docenas de conversaciones concurrentes, y la GPU aún muestra cómputo libre. Los pesos no llenaron la memoria. Las claves y los valores de cada token sí.
 
@@ -18,7 +18,7 @@ Para un modelo con atención multi-cabeza ordinaria o grouped-query, un token cu
 
 `2 × layers × KV heads × head dim × bytes per value`
 
-El 2 cuenta la clave y el valor. **Grouped-query attention:** varias cabezas de query comparten una cabeza de clave y valor, y por eso los modelos modernos tienen muchas menos cabezas KV que cabezas de atención. SGLang computa este número cuando arranca {{code}}. En nuestro Mac, el backend MLX lo imprimió en las primeras líneas del log.
+El 2 cuenta la clave y el valor. **Grouped-query attention:** varias cabezas de query comparten una cabeza de clave y valor, y por eso hay menos cabezas KV que de atención. SGLang computa este número cuando arranca {{code}}. En nuestro Mac, el backend MLX lo imprimió en las primeras líneas del log.
 
 ```listing
 title: la caché KV, dimensionada al arrancar
@@ -31,7 +31,7 @@ note: Dos líneas del log de arranque con la configuración por defecto del kit.
 [2026-10-16 13:58:08] MlxAttentionKVPool: 181575 slots x 28 layers x 8 heads x 128 dim, dtype=mlx.core.bfloat16, ~19859.8 MB
 ```
 
-Medimos `bytes_per_slot=114688` para Qwen3-0.6B. La segunda línea da cada término: 28 capas, 8 cabezas KV, una dimensión de cabeza de 128, y bfloat16, que son 2 bytes. Así que el costo es 2 × 28 × 8 × 128 × 2, que es 114,688 bytes, o 112 KiB por token. La fórmula y el log coinciden al byte.
+Medimos `bytes_per_slot=114688` para Qwen3-0.6B. La segunda línea da cada término: 28 capas, 8 cabezas KV, dimensión de cabeza de 128, y bfloat16, que son 2 bytes. Así que el costo es 2 × 28 × 8 × 128 × 2, que es 114,688 bytes, o 112 KiB por token. La fórmula y el log coinciden al byte.
 
 La misma aritmética con configs públicos de modelos da estos costos:
 
@@ -74,7 +74,7 @@ caption: Lee de arriba abajo. Cada fila es una entrada de ReqToTokenPool, y la t
 
 ## El pool es la caché
 
-SGLang no tiene un ajuste separado para el tamaño de la caché. El paper de SGLang convierte esto en una decisión de diseño: los tokens en caché y las peticiones en marcha usan un único pool de memoria {{paper}}. Un prefijo en caché es KV que ninguna petición en marcha bloquea ahora mismo. Cuando una petición nueva necesita espacio, SGLang desaloja prefijos que ninguna petición bloquea, del mismo pool.
+SGLang no tiene un ajuste separado para el tamaño de la caché. El paper de SGLang da la razón: los tokens en caché y las peticiones en marcha usan un solo pool {{paper}}. Un prefijo en caché es KV que ninguna petición en marcha bloquea ahora mismo. Cuando una petición nueva necesita espacio, SGLang desaloja prefijos que ninguna petición bloquea, del mismo pool.
 
 Por eso el log de arranque reporta un número, `max_total_num_tokens`, y no dos. En nuestro Mac con `--mem-fraction-static 0.4`, ese número fue 181,574 tokens. El modelo permite un contexto de 40,960 tokens. Así que el pool contiene cuatro conversaciones de longitud completa, o unas 180 conversaciones de 1,000 tokens cada una. Las peticiones en marcha y los prefijos en caché compiten por esas mismas ranuras.
 
@@ -84,11 +84,11 @@ Dimensiona un despliegue desde `max_total_num_tokens`, no desde la memoria libre
 
 Las dos palancas que cambian el número son la fracción de memoria en [la sección 3.2](#s-mem-fraction-static-and-startup-sizing) y el tipo de dato KV. `--kv-cache-dtype` vale `auto` por defecto, que mantiene el tipo de dato del modelo a menos que el checkpoint pida FP8 {{code}}. FP8 reduce a la mitad los bytes por token.
 
-Un reporte de campo muestra el tamaño de esa palanca. Cloudflare reportó que la caché KV en FP8 elevó el contexto guardado en memoria para Kimi K2.6 de unas 686,000 a unas 1.37 millones de tokens {{field Cloudflare 2026-08}}. El mismo reporte midió unos pocos puntos porcentuales menos de rendimiento por petición a baja concurrencia. A concurrencia 64, la configuración BF16 se quedó sin memoria, y la configuración FP8 alcanzó 2,192 tokens por segundo. En ese reporte, la caché KV en FP8 cambió un poco de velocidad por token por el doble de usuarios.
+Un reporte de campo muestra el tamaño de esa palanca. Cloudflare reportó que la caché KV en FP8 elevó el contexto de Kimi K2.6 de unas 686,000 a unas 1.37 millones de tokens {{field Cloudflare 2026-08}}. El mismo reporte midió unos pocos puntos porcentuales menos de rendimiento por petición a baja concurrencia. A concurrencia 64, la configuración BF16 se quedó sin memoria, y la configuración FP8 alcanzó 2,192 tokens por segundo. En ese reporte, la caché KV en FP8 cambió un poco de velocidad por token por el doble de usuarios.
 
-Nuestros propios runs en FP8 cambiaron los pesos y la caché KV juntos, y fueron más rápidos por usuario. En el L4 dieron 24.5 contra 13.4 tokens por segundo con 1 usuario, como muestra [la sección 4.3](#s-quantization). Lee el [post de Cloudflare](https://blog.cloudflare.com/smaller-faster-safer-models/) para sus comprobaciones de precisión antes de copiar el cambio.
+Nuestras propias ejecuciones en FP8 cambiaron los pesos y la caché KV juntos, y fueron más rápidos por usuario. En el L4 dieron 24.5 contra 13.4 tokens por segundo con 1 usuario, como muestra [la sección 4.3](#s-quantization). Lee el [post de Cloudflare](https://blog.cloudflare.com/smaller-faster-safer-models/) para sus comprobaciones de precisión antes de copiar el cambio.
 
-La máquina de [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu?users=64) dibuja el pool KV como celdas en los seis paquetes GDDR6 de una L4. Este enlace abre el run en BF16 con 64 usuarios: el pool de 24,094 tokens contiene 37 peticiones de 640 tokens, y las otras 27 esperan. Cambia los pesos y la caché KV a FP8 para ver el pool crecer a 142,369 tokens.
+La máquina de [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu?users=64) dibuja el pool KV como celdas en los seis paquetes GDDR6 de una L4. El pool de 24,094 tokens contiene 37 peticiones de 640 tokens, y las otras 27 esperan, en esta ejecución BF16 con 64 usuarios. Cambia los pesos y la caché KV a FP8 para ver el pool crecer a 142,369 tokens.
 
 ## Qué medir
 
@@ -99,7 +99,7 @@ La máquina de [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/
 La lección sobre [inference optimization](phases/10-llms-from-scratch/12-inference-optimization) construye una caché KV desde cero, si quieres el mecanismo debajo de SGLang.
 
 ```takeaways
-- Computa los bytes por token desde las capas, las cabezas KV, la dimensión de cabeza, y el tipo de dato.
+- Computa los bytes por token desde capas, cabezas KV, dimensión de cabeza y tipo de dato.
 - Comprueba el número computado contra bytes_per_slot en el log de arranque.
 - Planea capacidad en tokens con max_total_num_tokens, no en gigabytes.
 - Espera caché KV en cada rank de paralelismo tensorial, así que más ranks no agregan tokens.

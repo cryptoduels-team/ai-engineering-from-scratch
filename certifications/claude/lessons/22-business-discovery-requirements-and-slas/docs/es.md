@@ -1,4 +1,4 @@
-# Descubrimiento del negocio, requisitos y SLAs
+# Análisis de necesidades del negocio, requisitos y acuerdos de nivel de servicio
 
 > La primera decisión de arquitectura es decidir de qué problema te haces realmente responsable.
 
@@ -33,8 +33,8 @@ métrica equivocada, automatizó un paso prohibido o movió el trabajo de los
 agentes a los revisores sin reducir el esfuerzo total.
 
 La arquitectura profesional empieza con descubrimiento. El examen comprueba si
-puedes traducir la intención de negocio en una solución y defender los
-trade-offs. En la práctica, esta habilidad evita meses de trabajo repetido.
+puedes traducir la intención de negocio en una solución y defender las
+disyuntivas. En la práctica, esta habilidad evita meses de trabajo repetido.
 
 ## El concepto
 
@@ -46,15 +46,15 @@ consecuencia.
 Enunciado de problema débil:
 
 ```text
-Build a Claude support agent.
+Crea un agente de soporte con Claude.
 ```
 
 Enunciado con forma de decisión:
 
 ```text
-Reduce median time to a policy-correct first response for billing questions
-from 11 minutes to under 3 minutes, while keeping unsupported-refund actions at
-zero and preserving human approval for refunds above the team threshold.
+Reduce de 11 minutos a menos de 3 la mediana del tiempo hasta la primera respuesta conforme a la política en consultas de facturación.
+Mantén en cero los reembolsos sin respaldo y conserva la aprobación humana
+para los que superen el umbral del equipo.
 ```
 
 El segundo enunciado te dice qué medir. También te dice qué no automatizar.
@@ -70,7 +70,7 @@ Usa cinco preguntas en la primera sesión de descubrimiento:
 ### Clasifica los requisitos antes de priorizarlos
 
 Los arquitectos pierden información cuando cada solicitud se vuelve un
-bullet genérico bajo "requisitos". Usa clases explícitas.
+viñeta genérica bajo "requisitos". Usa clases explícitas.
 
 | Clase | Pregunta | Ejemplo de soporte |
 |-------|----------|-----------------|
@@ -88,20 +88,20 @@ reembolsos" choca con un requisito de aprobación humana. El descubrimiento
 hace visibles esos conflictos antes de que el código los convierta en
 incidentes.
 
-### Mapa el workflow actual
+### Mapea el flujo de trabajo actual
 
 No diseñes desde el proceso idealizado descrito en una diapositiva. Observa el
 trabajo real.
 
 ```mermaid
 flowchart LR
-    I["Ticket arrives"] --> T["Agent classifies intent"]
-    T --> P["Agent searches policy"]
-    P --> A["Agent checks account authority"]
-    A --> D["Agent drafts or escalates"]
-    D --> R["Reviewer approves risky action"]
-    R --> O["Reply and action recorded"]
-    O --> F["Outcome becomes feedback"]
+    I["Llega una solicitud"] --> T["El agente clasifica la intención"]
+    T --> P["El agente consulta la política"]
+    P --> A["El agente verifica los permisos sobre la cuenta"]
+    A --> D["El agente redacta la respuesta o deriva el caso"]
+    D --> R["El revisor aprueba la acción de riesgo"]
+    R --> O["Se registran la respuesta y la acción"]
+    O --> F["El resultado sirve de retroalimentación"]
 ```
 
 Para cada paso, registra:
@@ -128,9 +128,9 @@ consistencia o habilita un nuevo nivel de servicio.
 Usa una hipótesis de valor simple:
 
 ```text
-For [user or team], changing [workflow step] with [bounded capability] will
-improve [business measure] from [baseline] to [target], without violating
-[guardrail]. We will know after [evaluation window].
+Para [usuario o equipo], cambiar [paso del flujo de trabajo] mediante [capacidad acotada]
+mejorará [indicador de negocio] de [valor inicial] a [objetivo] sin incumplir
+[salvaguarda]. Lo comprobaremos tras [período de evaluación].
 ```
 
 Cada campo debe llenarse con evidencia o etiquetarse como supuesto. No
@@ -217,7 +217,7 @@ decisión antes de la selección de arquitectura.
 
 El [`outputs/discovery-brief.md`](../outputs/discovery-brief.md) completado es
 un piloto de soporte aprobado, con forma de decisión, con SLIs, SLOs,
-supuestos, no-objetivos y propietarios medibles.
+supuestos, no-objetivos y dueños medibles.
 
 ## Verifícalo
 
@@ -240,50 +240,50 @@ Crea un brief de descubrimiento de una página antes de dibujar la
 arquitectura.
 
 ```markdown
-# Discovery Brief
+# Informe inicial
 
-## Outcome
-- Owner:
-- Current baseline:
-- Target:
-- Evaluation window:
+## Resultado
+- Responsable:
+- Valor de referencia actual:
+- Objetivo:
+- Período de evaluación:
 
-## Users and Workflow
-- Primary user:
-- Current workflow step:
-- Downstream action:
-- Exceptions:
+## Usuarios y flujo de trabajo
+- Usuario principal:
+- Paso actual del flujo de trabajo:
+- Acción posterior:
+- Excepciones:
 
-## Requirements
-- Functional:
-- Quality:
-- Performance:
-- Security:
-- Safety:
-- Operability:
-- Lifecycle:
+## Requisitos
+- Funcionales:
+- Calidad:
+- Rendimiento:
+- Protección frente a amenazas:
+- Prevención de daños:
+- Operación:
+- Ciclo de vida:
 
-## Data and Authority
-- Data classes:
-- Systems of record:
-- Read permissions:
-- Write permissions:
-- Human approval triggers:
+## Datos y autoridad
+- Clases de datos:
+- Sistemas de registro oficial:
+- Permisos de lectura:
+- Permisos de escritura:
+- Condiciones que requieren aprobación humana:
 
-## Measures
-- SLIs:
-- SLOs:
-- Business measures:
-- Guardrail measures:
+## Indicadores
+- Indicadores de nivel de servicio (SLI):
+- Objetivos de nivel de servicio (SLO):
+- Indicadores de negocio:
+- Indicadores de cumplimiento de las salvaguardas:
 
-## Assumptions to Test
-- Assumption:
-- Evidence needed:
-- Owner:
-- Decision date:
+## Supuestos que se deben contrastar
+- Supuesto:
+- Evidencia necesaria:
+- Responsable:
+- Fecha de decisión:
 
-## Non-Goals
-- Not in the first release:
+## Fuera del alcance
+- No se incluye en la primera versión:
 ```
 
 Ahora ejecuta una auditoría de supuestos. Marca cada afirmación como hecho,
@@ -326,30 +326,30 @@ ejecución y la flexibilidad adicional valga la carga de control.
 Registra la elección en un registro de decisión de arquitectura:
 
 ```markdown
-# ADR: Support Resolution Pattern
+# ADR: patrón de resolución de solicitudes de soporte
 
-## Status
-Proposed
+## Estado
+Propuesto
 
-## Context
-Decision, constraints, evidence, and unresolved assumptions.
+## Contexto
+Decisión, restricciones, evidencia y supuestos pendientes de comprobar.
 
-## Options
-1. Retrieval-assisted draft workflow
-2. Deterministic multi-step workflow
-3. Adaptive tool-using agent
+## Opciones
+1. Redacción asistida por recuperación de información
+2. Flujo determinista de varias etapas
+3. Agente adaptativo con herramientas
 
-## Decision
-Chosen option and the requirement it best satisfies.
+## Decisión
+Opción elegida y requisito que satisface mejor.
 
-## Rejected Alternatives
-Why each alternative loses under current constraints.
+## Alternativas descartadas
+Por qué cada alternativa resulta menos adecuada con las restricciones actuales.
 
-## Consequences
-New operational work, residual risk, and reversal plan.
+## Consecuencias
+Nuevas tareas operativas, riesgo residual y plan de reversión.
 
-## Verification
-Offline evaluation, pilot guardrails, SLOs, and review date.
+## Verificación
+Evaluación sin conexión, salvaguardas del piloto, objetivos de servicio y fecha de revisión.
 ```
 
 ## Patrones de decisión para el examen
@@ -395,7 +395,7 @@ necesita un propietario. Un control sin propietario decae en silencio.
 ## Ejercicios
 
 1. Reescribe "construir un analista de IA" en un enunciado de problema con forma de decisión, con línea base, objetivo, guarda y propietario.
-2. Mapa un workflow real e identifica un paso donde una regla determinista sea mejor que una llamada de modelo.
+2. Mapea un flujo de trabajo real e identifica un paso donde una regla determinista sea mejor que una llamada de modelo.
 3. Define cinco SLIs para un workflow de cumplimiento asistido por recuperación. Incluye al menos una señal de calidad, seguridad, económica y operabilidad.
 4. Escribe un ADR que rechace una arquitectura de agente aunque el modelo sea capaz de hacer el trabajo.
 5. Diseña un piloto que pruebe el supuesto de mayor riesgo sin dar al sistema acceso de escritura en producción.
@@ -404,7 +404,7 @@ necesita un propietario. Un control sin propietario decae en silencio.
 
 | Término | Lo que dice la gente | Lo que significa en realidad |
 |------|-----------------|------------------------|
-| Requirement | Una característica solicitada | Una condición testeable que la solución debe cumplir |
+| Requisito | Una característica solicitada | Una condición comprobable que la solución debe cumplir |
 | Constraint | Algo incómodo | Una frontera que la arquitectura no puede intercambiar |
 | SLI | Un objetivo de SLA | La señal medida usada para juzgar el comportamiento del servicio |
 | SLO | Una promesa del proveedor | Un objetivo interno para un indicador |
@@ -415,7 +415,7 @@ necesita un propietario. Un control sin propietario decae en silencio.
 ## Lectura adicional
 
 - [Guía del examen Claude Certified Architect Professional](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542810%2FClaude+Certified+Architect+%E2%80%93+Professional+Exam+Guide.pdf) para los objetivos públicos de ciclo de vida y arquitectura
-- [Guía de Anthropic sobre la construcción de agentes eficaces](https://www.anthropic.com/research/building-effective-agents) para los trade-offs entre workflow y agente
+- [Guía de Anthropic sobre la construcción de agentes eficaces](https://www.anthropic.com/research/building-effective-agents) para las disyuntivas entre flujo de trabajo y agente
 - [Documentación de la plataforma Claude](https://platform.claude.com/docs/en/home) para el comportamiento actual del producto y la API
 - Fase 11, lección 13 para la frontera de la aplicación en producción
 - Fase 17, lección 08 para las medidas de latencia, throughput y goodput

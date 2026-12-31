@@ -1,26 +1,26 @@
 ---
 name: skill-statistical-testing
-description: Choose the right statistical test for comparing ML models and evaluating experiments
+description: Elige la prueba estadística adecuada para comparar modelos de ML y evaluar experimentos
 version: 1.0.0
 phase: 1
 lesson: 15
 tags: [statistics, hypothesis-testing, model-comparison]
 ---
 
-# Statistical Testing for ML
+# Pruebas estadísticas para ML
 
-How to pick the right test when comparing models, running A/B experiments, or validating results.
+Cómo elegir la prueba adecuada al comparar modelos, ejecutar experimentos A/B o validar resultados.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. What are you comparing? Means, proportions, distributions, or correlations?
-2. How many groups? One sample vs reference, two groups, or multiple groups?
-3. Are observations paired (same test set, same folds) or independent?
-4. Is the data normally distributed? If n < 30 and not clearly normal, use non-parametric.
-5. Is the data continuous, ordinal, or categorical?
-6. How many tests are you running? Apply correction if more than one.
+1. ¿Qué comparas? ¿Medias, proporciones, distribuciones o correlaciones?
+2. ¿Cuántos grupos? ¿Una muestra frente a una referencia, dos grupos o varios?
+3. ¿Las observaciones están emparejadas (mismo conjunto de prueba, mismos folds) o son independientes?
+4. ¿Los datos se distribuyen normalmente? Si n < 30 y no son claramente normales, usa pruebas no paramétricas.
+5. ¿Los datos son continuos, ordinales o categóricos?
+6. ¿Cuántas pruebas ejecutas? Aplica corrección si haces más de una.
 
-## Decision tree
+## Árbol de decisión
 
 ```text
 Comparing means?
@@ -49,53 +49,53 @@ Running many tests?
   Or use Holm-Bonferroni (less conservative, still controls family-wise error)
 ```
 
-## When to use each test
+## Cuándo usar cada prueba
 
-| Test | Data type | Assumptions | ML use case |
+| Prueba | Tipo de datos | Supuestos | Caso de uso en ML |
 |---|---|---|---|
-| Paired t-test | Continuous, paired | Normal differences | Compare 2 models on same k-fold splits |
-| Wilcoxon signed-rank | Continuous/ordinal, paired | None (non-parametric) | Compare 2 models, small k (5-10 folds) |
-| Welch's t-test | Continuous, independent | Roughly normal | Compare model on two separate datasets |
-| Mann-Whitney U | Continuous/ordinal, independent | None | Compare latency distributions |
-| ANOVA | Continuous, 3+ groups | Normal, equal variance | Compare multiple model architectures |
-| Kruskal-Wallis | Continuous/ordinal, 3+ groups | None | Compare multiple models, non-normal metrics |
-| Chi-squared | Categorical counts | Expected count >= 5 | Compare class distributions, confusion matrices |
-| Fisher's exact | Categorical counts | Small samples | Rare event comparison |
-| KS test | Continuous | None | Check if predictions follow expected distribution |
-| Bootstrap CI | Any statistic | None | Confidence interval for AUC, F1, any metric |
-| McNemar's test | Paired binary | None | Compare two classifiers on same test set |
+| t-test pareado | Continuos, emparejados | Diferencias normales | Comparar 2 modelos en los mismos splits de k-fold |
+| Wilcoxon signed-rank | Continuos/ordinales, emparejados | Ninguno (no paramétrica) | Comparar 2 modelos, k pequeño (5-10 folds) |
+| t-test de Welch | Continuos, independientes | Aproximadamente normales | Comparar un modelo en dos conjuntos de datos separados |
+| Mann-Whitney U | Continuos/ordinales, independientes | Ninguno | Comparar distribuciones de latencia |
+| ANOVA | Continuos, 3+ grupos | Normalidad, varianza igual | Comparar varias arquitecturas de modelo |
+| Kruskal-Wallis | Continuos/ordinales, 3+ grupos | Ninguno | Comparar varios modelos, métricas no normales |
+| Chi-cuadrado | Conteos categóricos | Conteo esperado >= 5 | Comparar distribuciones de clases, matrices de confusión |
+| Fisher exacto | Conteos categóricos | Muestras pequeñas | Comparación de eventos raros |
+| Prueba KS | Continuos | Ninguno | Comprobar si las predicciones siguen la distribución esperada |
+| IC por bootstrap | Cualquier estadístico | Ninguno | Intervalo de confianza para AUC, F1, cualquier métrica |
+| Prueba de McNemar | Binarios emparejados | Ninguno | Comparar dos clasificadores en el mismo conjunto de prueba |
 
-## Model comparison recipe
+## Receta para comparar modelos
 
-1. Define metric and significance level (alpha = 0.05) before running experiments.
-2. Run both models on the same k-fold cross-validation splits (k = 5 or 10).
-3. Collect paired scores: (a_1, b_1), (a_2, b_2), ..., (a_k, b_k).
-4. Compute differences: d_i = b_i - a_i.
-5. Run paired test (Wilcoxon for k <= 10, paired t-test for k > 10 or normal diffs).
-6. Report: p-value, mean difference, 95% confidence interval, effect size (Cohen's d).
-7. If p < alpha AND effect size is meaningful, the difference is real and worth acting on.
+1. Define la métrica y el nivel de significación (alpha = 0.05) antes de ejecutar los experimentos.
+2. Ejecuta ambos modelos con los mismos splits de validación cruzada k-fold (k = 5 o 10).
+3. Recoge las puntuaciones emparejadas: (a_1, b_1), (a_2, b_2), ..., (a_k, b_k).
+4. Calcula las diferencias: d_i = b_i - a_i.
+5. Ejecuta la prueba pareada (Wilcoxon para k <= 10, t-test pareado para k > 10 o diferencias normales).
+6. Informa de: p-valor, diferencia media, intervalo de confianza al 95%, tamaño del efecto (d de Cohen).
+7. Si p < alpha Y el tamaño del efecto es relevante, la diferencia es real y merece actuar en consecuencia.
 
-## Common mistakes
+## Errores comunes
 
-- Using an independent test when data is paired. If both models were evaluated on the same test folds, you must use a paired test. Independent tests throw away the pairing and lose statistical power.
-- Reporting p < 0.05 without effect size. A statistically significant 0.1% accuracy improvement is not worth deploying. Always compute Cohen's d or the raw mean difference.
-- Comparing models across different test sets. The test set MUST be identical for both models. Different test sets make comparison meaningless.
-- Running 20 comparisons and reporting the best one without Bonferroni correction. With 20 tests at alpha = 0.05, you expect 1 false positive by chance.
-- Using accuracy on imbalanced data. On a 99% majority class, a trivial classifier achieves 99%. Use F1, precision-recall AUC, or Matthews correlation coefficient.
-- Treating cross-validation folds as independent samples. They share training data, which violates the independence assumption. The corrected resampled t-test accounts for this.
+- Usar una prueba independiente cuando los datos están emparejados. Si ambos modelos se evaluaron en los mismos folds de prueba, debes usar una prueba pareada. Las pruebas independientes tiran el emparejamiento y pierden potencia estadística.
+- Informar de p < 0.05 sin tamaño del efecto. Una mejora de exactitud estadísticamente significativa del 0.1% no merece desplegarse. Calcula siempre la d de Cohen o la diferencia media cruda.
+- Comparar modelos con conjuntos de prueba distintos. El conjunto de prueba DEBE ser idéntico para ambos modelos. Conjuntos distintos hacen la comparación carente de sentido.
+- Ejecutar 20 comparaciones e informar de la mejor sin corrección de Bonferroni. Con 20 pruebas y alpha = 0.05, esperas 1 falso positivo por azar.
+- Usar exactitud con datos desbalanceados. Con una clase mayoritaria del 99%, un clasificador trivial alcanza el 99%. Usa F1, AUC de precisión-recall o el coeficiente de correlación de Matthews.
+- Tratar los folds de validación cruzada como muestras independientes. Comparten datos de entrenamiento, lo que viola el supuesto de independencia. El t-test de muestras remuestreadas corregido tiene esto en cuenta.
 
-## Quick reference: effect size interpretation
+## Referencia rápida: interpretación del tamaño del efecto
 
-| Cohen's d | Interpretation |
+| d de Cohen | Interpretación |
 |---|---|
-| 0.2 | Small effect |
-| 0.5 | Medium effect |
-| 0.8 | Large effect |
-| > 1.0 | Very large effect |
+| 0.2 | Efecto pequeño |
+| 0.5 | Efecto medio |
+| 0.8 | Efecto grande |
+| > 1.0 | Efecto muy grande |
 
-| What to report | Why |
+| Qué informar | Por qué |
 |---|---|
-| p-value | Is the difference real? |
-| Confidence interval | How big could the difference be? |
-| Effect size (Cohen's d) | Is the difference meaningful? |
-| Sample size (n or k folds) | Can we trust the result? |
+| p-valor | ¿Es real la diferencia? |
+| Intervalo de confianza | ¿Cuán grande puede ser la diferencia? |
+| Tamaño del efecto (d de Cohen) | ¿Es relevante la diferencia? |
+| Tamaño de muestra (n o k folds) | ¿Podemos fiarnos del resultado? |

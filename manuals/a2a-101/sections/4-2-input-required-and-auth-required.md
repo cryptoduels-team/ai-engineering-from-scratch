@@ -2,7 +2,7 @@
 
 > Una tarea puede detenerse y esperarte, y las dos clases de espera se responden en lugares distintos: la entrada en la tarea misma, la autorización fuera del protocolo.
 
-El planner envía a `code-reviewer` un diff de `payments-api` y pide una revisión. El revisor no puede empezar, porque no sabe contra qué rama está el diff. Más tarde el planner le pide a `deployer` desplegar el build `2026.10.06-1` a staging, y esa tarea se detiene hasta que un operador la apruebe.
+El planner envía a `code-reviewer` un diff de `payments-api` y pide una revisión. El revisor no puede empezar, porque no sabe contra qué rama está el diff. Después el planner le pide a `deployer` desplegar el build `2026.10.06-1` a staging. Esa tarea se detiene hasta que un operador la apruebe.
 
 Ninguna de las dos tareas falló. Al terminar esta sección puedes reconocer una tarea interrumpida, responderla en el lugar correcto, y detectar el momento en que se reanuda.
 
@@ -41,13 +41,13 @@ note: El envelope sobre la tarea, los ids dentro del mensaje de status y el hist
       …
 ```
 
-La respuesta es un `SendMessage` ordinario que nombra la tarea: el cliente continúa con un mensaje nuevo que tiene el mismo `taskId` y `contextId` {{spec §3.4.3}}. El planner responde `main` con ambos ids. La segunda respuesta devuelve la misma tarea en `TASK_STATE_COMPLETED`, con el artifact `review.json`. [La figura](#fig-input-required) sigue todo el intercambio.
+La respuesta es un `SendMessage` ordinario que nombra la tarea. El cliente continúa con un mensaje nuevo que tiene el mismo `taskId` y `contextId` {{spec §3.4.3}}. El planner responde `main` con ambos ids. La segunda respuesta devuelve la misma tarea en `TASK_STATE_COMPLETED`, con el artifact `review.json`. [La figura](#fig-input-required) sigue todo el intercambio.
 
 ```figure
 id: fig-input-required
 kind: sequence
 title: la pregunta de la revisión y su respuesta
-claim: La pregunta llega como mensaje de status de una tarea en pausa, y la respuesta es un mensaje nuevo que lleva los mismos ids de tarea y de contexto.
+claim: La pregunta llega como mensaje de status de una tarea en pausa, y la respuesta lleva los mismos ids de tarea y de contexto.
 caption: Lee de arriba abajo. Los pasos 1 a 3 son el primer `SendMessage` y su respuesta, y los pasos 4 a 9 responden la pregunta sobre la misma tarea. Los ids se acortan a 8 caracteres. From capture/out/06-input-required.http.
 ```
 
@@ -97,13 +97,13 @@ Un cliente que es a su vez un agente puede pasar la petición aguas arriba movie
 id: fig-auth-required
 kind: sequence
 title: un deploy que espera a un operador
-claim: El deploy espera en `TASK_STATE_AUTH_REQUIRED` mientras el stream se mantiene abierto, y la aprobación del operador viaja fuera de A2A antes de que el mismo stream lleve el resultado.
+claim: El deploy espera en `TASK_STATE_AUTH_REQUIRED` mientras el stream sigue abierto, y la aprobación del operador viaja fuera de A2A hasta el mismo stream.
 caption: Lee de arriba abajo. Los pasos 2 a 4 y 7 a 9 son los seis frames de un stream. Los pasos 5 y 6 son HTTP simple fuera de A2A. Los ids se acortan a 8 caracteres. From capture/out/07-auth-required.http.
 ```
 
 ## Cuando se cierra el stream
 
-En esta captura el stream se mantiene abierto durante la espera. Cerrar es un MUST solo en estados terminales {{spec §3.1.2}}, y el binding HTTP+JSON cierra en un estado terminal o en un estado interrumpido {{spec §11.7}}. Un agente que espera una credencial fuera de A2A debería mantener sus streams de respuesta abiertos después de mover la tarea a `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.1}}. La especificación no zanja esto ([conflicto D3](#s-ref-sources)).
+En esta captura el stream se mantiene abierto durante la espera. Cerrar es un MUST solo en estados terminales {{spec §3.1.2}}, y el binding HTTP+JSON cierra en un estado terminal o en un estado interrumpido {{spec §11.7}}. Un agente que espera una credencial fuera de A2A debería mantener sus streams de respuesta abiertos. Los mantiene tras mover la tarea a `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.1}}. La especificación no zanja esto ([conflicto D3](#s-ref-sources)).
 
 Aguas arriba, [PR #2270](https://github.com/a2aproject/A2A/pull/2270) en la rama `dev-1.1`, aprobado el 2026-09-29 y sin publicar, hace no-terminales a los dos estados interrumpidos. Dice que entrar en uno no requiere cerrar un stream. En `main`, §11.7 y la guía de streaming siguen cerrando en ambos tipos de estado.
 
@@ -122,14 +122,14 @@ Un stream cerrado termina tu vigilancia, nunca la tarea. Llama a `GetTask`, y si
 
 ## Mantén la vigilancia mientras alguien más actúa
 
-Sin un stream abierto, el cliente puede perderse actualizaciones de la tarea {{spec §7.6.2}}, así que suscríbete con `SubscribeToTask`, registra un webhook, o haz poll con `GetTask`.
+Sin un stream abierto, el cliente puede perderse actualizaciones de la tarea {{spec §7.6.2}}. Así que suscríbete con `SubscribeToTask`, registra un webhook, o haz poll con `GetTask`.
 
 El planner del kit se suscribe. Su `SendMessage` bloqueante devuelve la tarea `a31361b3` en `TASK_STATE_AUTH_REQUIRED`, y llama a `SubscribeToTask` al instante, en los intercambios 7 y 8 de `19-planner.http`. Avisa al operador solo después de que llega el primer frame, porque la especificación no define replay de eventos anteriores.
 
 ```takeaways
 - Responde `TASK_STATE_INPUT_REQUIRED` con un mensaje nuevo que lleve el `taskId` y el `contextId` de la tarea.
 - Pasa una petición `TASK_STATE_AUTH_REQUIRED` a quien la apruebe, por un canal fuera de A2A.
-- Suscríbete, registra un webhook o haz poll antes de que alguien actúe sobre una petición de aprobación.
+- Suscríbete, registra un webhook o haz poll antes de que alguien actúe sobre esa petición.
 - Llama a `GetTask` cada vez que se cierra un stream, porque los servidores discrepan sobre cuándo pasa.
 ```
 

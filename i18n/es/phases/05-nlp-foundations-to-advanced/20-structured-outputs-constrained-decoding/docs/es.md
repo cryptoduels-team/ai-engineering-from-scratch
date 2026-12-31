@@ -23,7 +23,7 @@ Esta lección desarrolla la intuición sobre las tres e indica cuándo recurrir 
 
 ## El concepto
 
-![Constrained decoding masking invalid tokens at each step](../assets/constrained-decoding.svg)
+![Decodificación restringida: en cada paso se enmascaran los tokens no válidos](../assets/constrained-decoding.svg)
 
 **Cómo funciona la decodificación restringida.** En cada paso de generación, el LLM produce un vector de logits sobre el vocabulario completo (~100k tokens). Un *procesador de logits* se sitúa entre el modelo y el sampler. Calcula qué tokens son válidos dada la posición actual en la gramática objetivo — JSON Schema, regex, gramática libre de contexto — y fija los logits de todos los tokens inválidos a infinito negativo. El softmax sobre los logits restantes concentra la masa de probabilidad solo en las continuaciones válidas.
 
@@ -181,21 +181,21 @@ Guarda como `outputs/skill-structured-output-picker.md`:
 ```markdown
 ---
 name: structured-output-picker
-description: Choose a structured output approach, schema design, and validation plan.
+description: Elige un enfoque de salida estructurada, un diseño de esquema y un plan de validación.
 version: 1.0.0
 phase: 5
 lesson: 20
 tags: [nlp, llm, structured-output]
 ---
 
-Given a use case (provider, latency budget, schema complexity, failure tolerance), output:
+Dado un caso de uso (proveedor, presupuesto de latencia, complejidad del esquema, tolerancia a fallos), devuelves:
 
-1. Mechanism. Native vendor structured output, Instructor retries, Outlines FSM, or XGrammar CFG. One-sentence reason.
-2. Schema design. Field order (reasoning first, answer last), nullable fields for "unknown", enum vs regex, required fields.
-3. Failure strategy. Max retries, fallback model, graceful `null` handling, out-of-distribution refusal.
-4. Validation plan. Schema compliance rate (target 100%), semantic validity (LLM-judge), field-coverage rate, latency p50/p99.
+1. Mecanismo. Salida estructurada nativa del proveedor, reintentos de Instructor, FSM de Outlines o CFG de XGrammar. Motivo en una frase.
+2. Diseño del esquema. Orden de los campos (razonamiento primero, respuesta al final), campos anulables para "desconocido", enum frente a regex, campos obligatorios.
+3. Estrategia ante fallos. Reintentos máximos, modelo de respaldo, manejo correcto de `null`, rechazo de entradas fuera de distribución.
+4. Plan de validación. Tasa de cumplimiento del esquema (objetivo 100%), validez semántica (juez LLM), tasa de cobertura de campos, latencia p50/p99.
 
-Refuse any design that puts `answer` or `decision` before reasoning fields. Refuse to use bare JSON mode without a schema. Flag recursive schemas behind an FSM-only library.
+Rechaza cualquier diseño que coloque `answer` o `decision` antes de los campos de razonamiento. Rechaza usar el modo JSON sin esquema. Señala los esquemas recursivos que dependen de una biblioteca solo basada en FSM.
 ```
 
 ## Ejercicios
@@ -222,5 +222,5 @@ Refuse any design that puts `answer` or `decision` before reasoning fields. Refu
 - [Artículo de XGrammar (2024)](https://arxiv.org/abs/2411.15100) — decodificación restringida rápida basada en CFG.
 - [vLLM — Structured Outputs](https://docs.vllm.ai/en/latest/features/structured_outputs.html) — integración con el servidor de inferencia.
 - [OpenAI — Structured Outputs guide](https://platform.openai.com/docs/guides/structured-outputs) — referencia de la API + advertencias.
-- [Librería Instructor](https://python.useinstructor.com/) — Pydantic + reintentos entre proveedores.
+- [Biblioteca Instructor](https://python.useinstructor.com/) — Pydantic + reintentos entre proveedores.
 - [JSONSchemaBench (2025)](https://arxiv.org/abs/2501.10868) — benchmarking de 6 frameworks de decodificación restringida.

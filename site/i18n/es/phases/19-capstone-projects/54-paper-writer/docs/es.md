@@ -2,10 +2,10 @@
 
 > Un esqueleto LaTeX es un contrato entre el investigador y el maquetador. Si el contrato se rompe, el documento no compila, y el fallo es ruidoso. Construye primero el esqueleto; luego rellénalo.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 19, lecciones 50-53
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 19, lecciones 50-53
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -31,15 +31,15 @@ Es la misma disciplina que las lecciones anteriores aplicaron a planes, llamadas
 
 ```mermaid
 flowchart TB
-    Paper[Paper] --> Meta[metadata]
-    Paper --> Sections[sections list]
-    Paper --> Figures[figures list]
-    Paper --> Bib[bibliography list]
-    Meta --> Title[title]
-    Meta --> Authors[authors]
-    Meta --> Abstract[abstract]
-    Sections --> Sec1[Section: id, title, body, cites]
-    Figures --> Fig1[Figure: id, path, caption, label]
+    Paper[Paper] --> Meta[metadatos]
+    Paper --> Sections[lista de secciones]
+    Paper --> Figures[lista de figuras]
+    Paper --> Bib[lista de bibliografía]
+    Meta --> Title[título]
+    Meta --> Authors[autores]
+    Meta --> Abstract[resumen]
+    Sections --> Sec1[Sección: id, title, body, cites]
+    Figures --> Fig1[Figura: id, path, caption, label]
     Bib --> Entry1[BibEntry: key, fields]
 ```
 
@@ -58,7 +58,7 @@ Las lecciones anteriores de esta línea produjeron las salidas de los experiment
 ```mermaid
 flowchart LR
     Exp[experiment.json] --> Reader[read_experiment_manifest]
-    Reader --> Figs[Figure list]
+    Reader --> Figs[Lista de figuras]
     Figs --> Paper[Paper.figures]
     Paper --> Render[render_latex]
     Render --> Out[paper.tex]
@@ -81,12 +81,12 @@ flowchart TB
     Writer[PaperWriter.write] --> Tex[paper.tex]
     Writer --> Bib[references.bib]
     Writer --> Man[manifest.json]
-    Man --> F[figures referenced]
-    Man --> C[citations used]
-    Man --> S[sections rendered]
+    Man --> F[figuras referenciadas]
+    Man --> C[citas usadas]
+    Man --> S[secciones renderizadas]
 ```
 
-El manifiesto es lo que lee un evaluador aguas abajo o un critic loop. No analiza el LaTeX; lee el manifiesto. La siguiente lección, el critic loop, toma este manifiesto como entrada y produce una lista de feedback. Por eso el manifiesto forma parte del contrato, y el LaTeX no.
+El manifiesto es lo que lee un evaluador aguas abajo o un bucle de revisión crítica. No analiza el LaTeX; lee el manifiesto. La siguiente lección, el bucle de revisión crítica, toma este manifiesto como entrada y produce una lista de feedback. Por eso el manifiesto forma parte del contrato, y el LaTeX no.
 
 ## Compuertas de validación
 

@@ -2,10 +2,10 @@
 
 > Trata la caché de KV como un recurso de primera clase, reutilizable y almacenado en un árbol radix, y la planificación cambia con ello: en lugar de FCFS (primero en llegar, primero en servirse) como planifica vLLM, un planificador consciente de la caché prioriza las peticiones con prefijos compartidos más largos — efectivamente un recorrido en profundidad del radix para que las ramas calientes sigan residentes en HBM. SGLang es el motor que construyó el servicio en torno a esta idea. En Llama 3.1 8B con prompts de 1K tipo ShareGPT, SGLang alcanza ~16.200 tok/s frente a los ~12.500 de vLLM, una ventaja de ~29%. En cargas de trabajo RAG dominadas por prefijos la ventaja llega a 6,4x. En cargas con forma de clonación de voz la tasa de aciertos de caché superó el 86%. Desplegado en 2026 en más de 400.000 GPU en xAI, LinkedIn, Cursor, Oracle, GCP, Azure y AWS. La trampa es que la cifra de 6,4x se evapora cuando el orden de los prefijos es inconsistente — el orden es la palanca del ingeniero.
 
-**Type:** Aprendizaje
-**Languages:** Python, TypeScript (stdlib, caché de árbol radix de juguete + planificador consciente de la caché)
-**Prerequisites:** Fase 17 · 04 (Interioridades del motor de servicio), Fase 14 (RAG agéntico)
-**Time:** ~75 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, TypeScript (stdlib, caché de árbol radix de juguete + planificador consciente de la caché)
+**Prerrequisitos:** Fase 17 · 04 (Interioridades del motor de servicio), Fase 14 (RAG agéntico)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de aprendizaje
 

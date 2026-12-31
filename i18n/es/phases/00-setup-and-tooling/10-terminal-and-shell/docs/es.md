@@ -24,12 +24,12 @@ Esta lección cubre las habilidades de terminal que importan para el trabajo de 
 
 ```mermaid
 graph TD
-    subgraph tmux["tmux session: training"]
-        subgraph top["Top row"]
-            P1["Pane 1: Training run<br/>python train.py<br/>Epoch 12/100 ..."]
-            P2["Pane 2: GPU monitor<br/>watch -n1 nvidia-smi<br/>GPU: 78% | Mem: 14/24G"]
+    subgraph tmux["Sesión de tmux: training"]
+        subgraph top["Fila superior"]
+            P1["Panel 1: entrenamiento<br/>python train.py<br/>Epoch 12/100 ..."]
+            P2["Panel 2: supervisión de la GPU<br/>watch -n1 nvidia-smi<br/>GPU: 78% | Mem: 14/24G"]
         end
-        P3["Pane 3: Logs + experiments<br/>tail -f logs/train.log | grep loss"]
+        P3["Panel 3: registros y experimentos<br/>tail -f logs/train.log | grep loss"]
     end
 ```
 
@@ -61,15 +61,15 @@ ls -la
 
 # History search (most useful shortcut you'll learn)
 # Ctrl+R then type part of a previous command
-# Press Ctrl+R again to cycle through matches
+# Pulsa Ctrl+R de nuevo para recorrer las coincidencias
 
 # Clear terminal
-clear   # or Ctrl+L
+clear   # o Ctrl+L
 
 # Cancel a running command
 # Ctrl+C
 
-# Suspend a running command (resume with fg)
+# Suspende un comando en ejecución (reanúdalo con fg)
 # Ctrl+Z
 ```
 
@@ -78,22 +78,22 @@ clear   # or Ctrl+L
 Las tuberías conectan comandos entre sí. Así es como procesas logs, filtras la salida y encadenas herramientas. Lo usarás constantemente.
 
 ```bash
-# Count how many times "loss" appears in a log
+# Cuenta cuántas veces aparece "loss" en un registro
 cat train.log | grep "loss" | wc -l
 
-# Extract just the loss values from training output
+# Extrae solo los valores de pérdida de la salida del entrenamiento
 grep "loss:" train.log | awk '{print $NF}' > losses.txt
 
-# Watch a log file update in real time, filtering for errors
+# Sigue el registro en tiempo real y muestra solo los errores
 tail -f train.log | grep --line-buffered "ERROR"
 
-# Sort experiments by final accuracy
+# Ordena los experimentos por su exactitud final
 grep "final_accuracy" results/*.log | sort -t= -k2 -n -r
 
-# Redirect stdout and stderr to separate files
+# Redirige stdout y stderr a archivos distintos
 python train.py > output.log 2> errors.log
 
-# Redirect both to the same file
+# Redirige ambos al mismo archivo
 python train.py > train_full.log 2>&1
 ```
 
@@ -112,22 +112,22 @@ Las cuatro redirecciones y la tubería que necesitas:
 Las ejecuciones de entrenamiento tardan horas. No querrás mantener tu terminal abierta todo ese tiempo.
 
 ```bash
-# Run in background (output still goes to terminal)
+# Ejecuta en segundo plano (la salida sigue en la terminal)
 python train.py &
 
-# Run in background, immune to hangup (closing terminal won't kill it)
+# Ejecuta en segundo plano sin que el proceso termine al cerrar la terminal
 nohup python train.py > train.log 2>&1 &
 
-# Check what's running in background
+# Comprueba qué se ejecuta en segundo plano
 jobs
 ps aux | grep train.py
 
-# Bring a background job to foreground
+# Pasa una tarea de segundo plano a primer plano
 fg %1
 
 # Kill a background process
 kill %1
-# or find its PID and kill that
+# o busca su PID y termina ese proceso
 kill $(pgrep -f "train.py")
 ```
 
@@ -146,7 +146,7 @@ Para cualquier cosa que dure más de unos minutos, usa tmux.
 tmux te permite crear sesiones de terminal persistentes con múltiples paneles. Es, con diferencia, la herramienta más útil para gestionar ejecuciones de entrenamiento.
 
 ```bash
-# Install
+# Instala
 # macOS
 brew install tmux
 # Ubuntu
@@ -185,13 +185,13 @@ tmux new -s train
 # Pane 1: start training
 python train.py --epochs 100 --lr 1e-4
 
-# Ctrl+B, " to split, then run GPU monitor
+# Ctrl+B, " para dividir el panel; después inicia el monitor de la GPU
 watch -n1 nvidia-smi
 
-# Ctrl+B, % to split vertically, tail the logs
+# Ctrl+B, % para dividir el panel en vertical y seguir los registros
 tail -f logs/experiment.log
 
-# Now detach with Ctrl+B, d
+# Ahora desconéctate de la sesión con Ctrl+B, d
 # SSH out, go get coffee, come back
 # tmux attach -t train
 ```
@@ -202,17 +202,17 @@ tail -f logs/experiment.log
 # System processes (better than top)
 htop
 
-# GPU processes (if you have NVIDIA GPU)
-# Install: sudo apt install nvtop (Ubuntu) or brew install nvtop (macOS)
+# Procesos de la GPU (si tienes una GPU NVIDIA)
+# Instalación: sudo apt install nvtop (Ubuntu) o brew install nvtop (macOS)
 nvtop
 
-# Quick GPU check without nvtop
+# Comprobación rápida de la GPU sin nvtop
 nvidia-smi
 
-# Watch GPU usage update every second
+# Actualiza el uso de la GPU cada segundo
 watch -n1 nvidia-smi
 
-# See which processes are using the GPU
+# Identifica qué procesos usan la GPU
 nvidia-smi --query-compute-apps=pid,name,used_memory --format=csv
 ```
 
@@ -230,23 +230,23 @@ Cuando alquilas una GPU en la nube (Lambda, RunPod, Vast.ai), te conectas vía S
 # Basic connection
 ssh user@gpu-box-ip
 
-# With a specific key
+# Con una clave específica
 ssh -i ~/.ssh/my_gpu_key user@gpu-box-ip
 
-# Copy files to remote
+# Copia archivos al equipo remoto
 scp model.pt user@gpu-box-ip:~/models/
 
-# Copy files from remote
+# Copia archivos desde el equipo remoto
 scp user@gpu-box-ip:~/results/metrics.json ./
 
-# Sync a whole directory (faster for many files)
+# Sincroniza un directorio completo (más rápido si hay muchos archivos)
 rsync -avz ./data/ user@gpu-box-ip:~/data/
 
 # Port forward (access remote Jupyter/TensorBoard locally)
 ssh -L 8888:localhost:8888 user@gpu-box-ip
-# Now open localhost:8888 in your browser
+# Abre localhost:8888 en el navegador
 
-# SSH config for convenience
+# Configuración para simplificar el uso de SSH
 # Add to ~/.ssh/config:
 # Host gpu
 #     HostName 192.168.1.100
@@ -271,7 +271,7 @@ O copia los que quieras. Los alias clave:
 # GPU status at a glance
 alias gpu='nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader'
 
-# Kill all Python training processes
+# Termina todos los procesos de entrenamiento de Python
 alias killtraining='pkill -f "python.*train"'
 
 # Quick virtual environment activate
@@ -288,29 +288,29 @@ Consulta `code/shell_aliases.sh` para el conjunto completo.
 Estos aparecen una y otra vez en la práctica:
 
 ```bash
-# Run training, log everything, notify when done
+# Ejecuta el entrenamiento, guarda el registro completo y avisa al terminar
 python train.py 2>&1 | tee train.log; echo "DONE" | mail -s "Training complete" you@email.com
 
-# Compare two experiment logs side by side
+# Compara en paralelo los registros de dos experimentos
 diff <(grep "accuracy" exp1.log) <(grep "accuracy" exp2.log)
 
-# Find the largest model files (clean up disk space)
+# Busca los archivos de modelos más grandes para liberar espacio en disco
 find . -name "*.pt" -o -name "*.safetensors" | xargs du -h | sort -rh | head -20
 
-# Download a model from Hugging Face
+# Descarga un modelo de Hugging Face
 wget https://huggingface.co/model/resolve/main/model.safetensors
 
 # Untar a dataset
 tar xzf dataset.tar.gz -C ./data/
 
-# Count lines in all Python files (see how big your project is)
+# Cuenta las líneas de todos los archivos de Python para medir el tamaño del proyecto
 find . -name "*.py" | xargs wc -l | tail -1
 
-# Check disk space (training data fills disks fast)
+# Comprueba el espacio en disco (los datos de entrenamiento pueden agotarlo pronto)
 df -h
 du -sh ./data/*
 
-# Environment variable check before training
+# Comprueba las variables de entorno antes de entrenar
 env | grep -i cuda
 env | grep -i torch
 ```

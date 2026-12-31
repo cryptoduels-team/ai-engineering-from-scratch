@@ -30,7 +30,7 @@ Divide los logits por la temperature antes del softmax. Cerca de cero la divisi�
 probs = softmax(logits / temperature)
 ```
 
-El orden importa en un sampler completo: el loop de generación lee los logits de la última posición, divide por la temperature, aplica cualquier filtro top-k o top-p, toma el softmax y dibuja un token.
+El orden importa en un sampler completo: el bucle de generación lee los logits de la última posición, divide por la temperature, aplica cualquier filtro top-k o top-p, toma el softmax y dibuja un token.
 
 ### Tres regímenes
 
@@ -46,13 +46,13 @@ Multiplicar los logits por la temperature hace lo contrario de lo que la gente e
 
 ### Leyendo el efecto
 
-Dos mediciones muestran qué hizo una temperature: la probabilidad del token top y la entropía de la distribución. A medida que sube la temperature cae la probabilidad top y sube la entropía. Un barrido sobre temperatures con logits fijos hace visibles ambas curvas sin un modelo en el loop.
+Dos mediciones muestran qué hizo una temperature: la probabilidad del token top y la entropía de la distribución. A medida que sube la temperature cae la probabilidad top y sube la entropía. Un barrido sobre temperatures con logits fijos hace visibles ambas curvas sin un modelo en el bucle.
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Por qué la temperature cero necesita un caso especial en el código? Expected: división por cero; implémenlo como argmax en vez de dividir.
-- **Nivel 2:** Un producto quiere salida determinista. ¿Basta la temperature cero? Expected: elimina la aleatoriedad del muestreo, pero los empates y las diferencias numéricas entre batches aún pueden cambiar el argmax.
-- **Nivel 2:** ¿Cómo interactúa la temperature con un corte top-p? Expected: el corte debe correr sobre las probabilidades escaladas por la temperature, de lo contrario corta la distribución en temperature uno y el ajuste hace menos de lo esperado.
+- **Nivel 1:** ¿Por qué la temperature cero necesita un caso especial en el código? Esperado: división por cero; implémenlo como argmax en vez de dividir.
+- **Nivel 2:** Un producto quiere salida determinista. ¿Basta la temperature cero? Esperado: elimina la aleatoriedad del muestreo, pero los empates y las diferencias numéricas entre lotes aún pueden cambiar el argmax.
+- **Nivel 2:** ¿Cómo interactúa la temperature con un corte top-p? Esperado: el corte debe correr sobre las probabilidades escaladas por la temperature, de lo contrario corta la distribución en temperature uno y el ajuste hace menos de lo esperado.
 
 ## Respuestas equivocadas
 

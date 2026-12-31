@@ -16,7 +16,7 @@ related: [cost-capacity/batch-lane-triage]
 updated: 2026-11-03
 ---
 
-Tu endpoint serverless escala a cero durante la noche. La primera request de la mañana espera minutos mientras carga un modelo 70B, y el producto quiere el primer token dentro de dos segundos. Un engineer quiere una réplica que nunca duerma. Otro la llama una GPU quemando dinero toda la noche. Zúzlenlo.
+Tu endpoint serverless escala a cero durante la noche. La primera request de la mañana espera minutos mientras carga un modelo 70B, y el producto quiere el primer token dentro de dos segundos. Un ingeniero quiere una réplica que nunca duerma. Otro la llama una GPU quemando dinero toda la noche. Zúzlenlo.
 
 ## Respuesta corta
 
@@ -46,10 +46,10 @@ Cinco capas, cada una quitando una fase: una imagen de nodo pre-sembrada quita e
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Qué rutas reciben una réplica cálida primero? Expected: las interactivas con un objetivo de primer token estrecho sobre un modelo grande, como chat en vivo o un voice agent.
-- **Nivel 2:** ¿De quién es más barato esconder el cold start, el de un modelo pequeño o el de uno grande? Expected: en proporción, el del grande. Para un modelo pequeño pagas una hora GPU completa para evitar segundos, y para uno grande la misma hora evita minutos.
-- **Nivel 3:** Nombra dos mitigaciones que quiten fases enteras del cold start. Expected: una imagen de nodo pre-sembrada quita el pull de la imagen, y un snapshot de memoria GPU quita la mayor parte de la carga de pesos y del init.
-- **Nivel 3:** ¿Cuál es la tasa de requests de break-even para una réplica cálida? Expected: la tasa por encima de la cual el costo de los cold starts, en requests que pierden el objetivo, excede el precio horario de la GPU ociosa. El simulador de la lección lo calcula.
+- **Nivel 2:** ¿Qué rutas reciben una réplica cálida primero? Esperado: las interactivas con un objetivo de primer token estrecho sobre un modelo grande, como chat en vivo o un voice agent.
+- **Nivel 2:** ¿De quién es más barato esconder el cold start, el de un modelo pequeño o el de uno grande? Esperado: en proporción, el del grande. Para un modelo pequeño pagas una hora GPU completa para evitar segundos, y para uno grande la misma hora evita minutos.
+- **Nivel 3:** Nombra dos mitigaciones que quiten fases enteras del cold start. Esperado: una imagen de nodo pre-sembrada quita el pull de la imagen, y un snapshot de memoria GPU quita la mayor parte de la carga de pesos y del init.
+- **Nivel 3:** ¿Cuál es la tasa de solicitudes de break-even para una réplica cálida? Esperado: la tasa por encima de la cual el costo de los cold starts, en solicitudes que pierden el objetivo, excede el precio horario de la GPU ociosa. El simulador de la lección lo calcula.
 
 ## Respuestas equivocadas
 

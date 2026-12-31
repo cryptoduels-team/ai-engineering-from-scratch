@@ -2,22 +2,22 @@
 
 > Un transformer denso de 70B activa todos los parámetros para cada token. Un MoE de 671B activa solo 37B por token y lo supera en todos los benchmarks. La dispersión es la idea de escalado más importante de la década.
 
-**Type:** Build
-**Languages:** Python, Rust
-**Prerequisites:** Fase 7 · 05 (Transformer completo), Fase 7 · 07 (GPT)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, Rust
+**Prerrequisitos:** Fase 7 · 05 (Transformer completo), Fase 7 · 07 (GPT)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
 Los FLOPs de un transformer denso en inferencia equivalen a su número de parámetros (por 2 en la pasada hacia adelante). Escala un modelo denso y cada token paga la factura completa. Para 2024, la frontera se estaba topando con un muro de cómputo: para ser sustancialmente más inteligente, hacían falta exponencialmente más FLOPs por token.
 
-Mixture of Experts rompe este vínculo. Reemplaza cada FFN por $E$ expertos independientes + un router que elige $k$ expertos por token. Parámetros totales = $E \times \text{FFN size}$. Parámetros activos por token = $k \times \text{FFN size}$. Configuración típica en 2026: $E=256$, $k=8$. El almacenamiento escala con $E$, el cómputo escala con $k$.
+Mixture of Experts rompe este vínculo. Reemplaza cada FFN por $E$ expertos independientes + un router que elige $k$ expertos por token. Parámetros totales = $E \times \text{tamaño de la FFN}$. Parámetros activos por token = $k \times \text{tamaño de la FFN}$. Configuración típica en 2026: $E=256$, $k=8$. El almacenamiento escala con $E$, el cómputo escala con $k$.
 
 La frontera de 2026 es casi por completo MoE: DeepSeek-V3 (671B totales / 37B activos), Mixtral 8×22B, Qwen2.5-MoE, Llama 4, Kimi K2, gpt-oss. En el leaderboard independiente de Artificial Analysis, los 10 principales modelos de código abierto son todos MoE.
 
 ## El concepto
 
-![MoE layer: router selects k of E experts per token](../assets/moe.svg)
+![Capa MoE: el enrutador elige k de los E expertos para cada token](../assets/moe.svg)
 
 ### El reemplazo del FFN
 
@@ -105,7 +105,7 @@ def route(hidden, W_router, top_k, bias):
     scores = [sum(h * w for h, w in zip(hidden, W_router[e])) for e in range(len(W_router))]
     biased = [s + b for s, b in zip(scores, bias)]
     top_idx = sorted(range(len(biased)), key=lambda i: -biased[i])[:top_k]
-    # softmax over ORIGINAL scores of the chosen experts
+    # softmax sobre las puntuaciones ORIGINALES de los expertos elegidos
     chosen = [scores[i] for i in top_idx]
     m = max(chosen)
     exps = [math.exp(c - m) for c in chosen]
@@ -166,7 +166,7 @@ Ver `outputs/skill-moe-configurator.md`. La skill elige E, k y la disposición d
 | Auxiliary-loss-free | "El truco de DeepSeek-V3" | Balanceo mediante sesgo por experto solo en la selección del router; sin gradiente extra. |
 | Experto compartido | "Siempre activo" | Experto adicional por el que pasa cada token; captura conocimiento común. |
 | Paralelismo por expertos | "Fragmentar por experto" | Distribuye expertos distintos en GPUs distintas; enruta tokens por la red. |
-| Dispersión | "Parámetros activos < parámetros totales" | La razón $k \times \text{expert size} / (E \times \text{expert size})$; 37/671 ≈ 5.5% para DeepSeek-V3. |
+| Dispersión | "Parámetros activos < parámetros totales" | La razón $k \times \text{tamaño del experto} / (E \times \text{tamaño del experto})$; 37/671 ≈ 5.5% para DeepSeek-V3. |
 
 ## Lecturas adicionales
 

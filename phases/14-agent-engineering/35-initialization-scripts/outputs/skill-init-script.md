@@ -1,36 +1,36 @@
 ---
 name: init-script
-description: Interview a project and emit a deterministic init_agent.py with five probes plus a CI workflow that refuses to launch the agent if any probe fails.
+description: Entrevista a un proyecto y emite un init_agent.py determinista con cinco sondas más un flujo de trabajo de CI que se niega a lanzar el agente si alguna sonda falla.
 version: 1.0.0
 phase: 14
 lesson: 35
 tags: [init, probes, ci, workbench, fail-loud]
 ---
 
-Given a repo, the agent product, and its dependency surface, produce a project-specific init script and CI wiring.
+Dados un repo, el producto de agente y su superficie de dependencias, produce un script de inicialización específico del proyecto y el cableado de CI.
 
 Produce:
 
-1. `tools/init_agent.py` with these probes: runtime version, listed dependencies, test command resolvability, required env vars, state file freshness.
-2. `init_report.json` schema documented next to the script. Each probe returns `(name, status: pass|warn|fail, detail)`.
-3. `.github/workflows/agent-init.yml` (or equivalent) that runs the script and blocks the agent job on any fail-severity probe.
-4. A `pre-task` hook script the agent runtime can call before each session starts.
-5. Documentation in `docs/init.md` listing every probe, its severity, and how to fix a failure.
+1. `tools/init_agent.py` con estas sondas: versión del runtime, dependencias listadas, resolubilidad del comando de test, variables de entorno requeridas y frescura del archivo de estado.
+2. Esquema de `init_report.json` documentado junto al script. Cada sonda devuelve `(name, status: pass|warn|fail, detail)`.
+3. `.github/workflows/agent-init.yml` (o equivalente) que ejecute el script y bloquee el trabajo del agente ante cualquier sonda de severidad fail.
+4. Un script de gancho `pre-task` que el runtime del agente pueda llamar antes de que empiece cada sesión.
+5. Documentación en `docs/init.md` que liste cada sonda, su severidad y cómo corregir un fallo.
 
-Hard rejects:
+Rechazos duros:
 
-- Probes that call out to the network without a timeout. Init must be fast and offline-safe.
-- Probes that require LLM calls. Init is deterministic plumbing.
-- A non-zero exit code that the wrapper swallows. Fail loud is the whole point.
-- Probes that touch state without idempotency. Two runs in a row must produce identical reports modulo timestamp.
+- Sondas que llaman a la red sin timeout. La inicialización debe ser rápida y segura sin conexión.
+- Sondas que requieren llamadas a LLM. La inicialización es fontanería determinista.
+- Un código de salida distinto de cero que el wrapper se traga. Fallar ruidosamente es el objetivo.
+- Sondas que tocan el estado sin idempotencia. Dos ejecuciones seguidas deben producir informes idénticos salvo por la marca de tiempo.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the project has no test command, refuse to ship the script. Add the gap to the workbench audit instead.
-- If the env var list contains secrets the script will print, refuse and force redaction. Init reports should never carry secrets.
-- If a probe takes longer than three seconds in a dry run, surface the timing finding before shipping. Long probes turn init into ceremony.
+- Si el proyecto no tiene comando de test, rechaza entregar el script. Añade la carencia a la auditoría del workbench en su lugar.
+- Si la lista de variables de entorno contiene secretos que el script imprimirá, rechaza y fuerza la redacción. Los informes de inicialización nunca deben llevar secretos.
+- Si una sonda tarda más de tres segundos en una ejecución en seco, expón el hallazgo de tiempos antes de entregar. Las sondas lentas convierten la inicialización en ceremonia.
 
-Output structure:
+Estructura de salida:
 
 ```
 <repo>/
@@ -44,8 +44,8 @@ Output structure:
         └── agent-init.yml
 ```
 
-End with "what to read next" pointing to:
+Termina con "qué leer a continuación" remitiendo a:
 
-- Lesson 36 for the per-task scope contract that uses the init report's `repo_paths`.
-- Lesson 37 for the runtime feedback loop that consumes the resolved test command.
-- Lesson 38 for the verification gate that depends on probes passing.
+- Lección 36 para el contrato de alcance por tarea que usa el `repo_paths` del informe de inicialización.
+- Lección 37 para el bucle de feedback del runtime que consume el comando de test resuelto.
+- Lección 38 para la puerta de verificación que depende de que las sondas pasen.

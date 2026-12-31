@@ -2,10 +2,10 @@
 
 > Un proceso de decisión de Markov es cinco cosas: estados, acciones, transiciones, recompensas y un descuento. Todo en RL — Q-learning, PPO, DPO, GRPO — optimiza sobre esta forma. Apréndelo una vez y lee gratis el resto del aprendizaje por refuerzo.
 
-**Type:** Learn
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 1 · 06 (Probabilidad y distribuciones), Fase 2 · 01 (Taxonomía de ML)
-**Time:** ~45 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 1 · 06 (Probabilidad y distribuciones), Fase 2 · 01 (Taxonomía de ML)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ No puedes aprender de este flujo hasta formalizarlo. “Lo que vi”, “lo que 
 
 ## El concepto
 
-![Markov decision process: states, actions, transitions, rewards, discount](../assets/mdp.svg)
+![Proceso de decisión de Markov: estados, acciones, transiciones, recompensas y descuento](../assets/mdp.svg)
 
 **Los cinco objetos.**
 
@@ -150,22 +150,22 @@ Guarda como `outputs/skill-mdp-modeler.md`:
 ```markdown
 ---
 name: mdp-modeler
-description: Given a task description, produce a Markov Decision Process spec and flag formulation risks before training.
+description: Dada la descripción de una tarea, produce una especificación de proceso de decisión de Markov y señala los riesgos de formulación antes del entrenamiento.
 version: 1.0.0
 phase: 9
 lesson: 1
 tags: [rl, mdp, modeling]
 ---
 
-Given a task (control / game / recommendation / LLM fine-tuning), output:
+Dada una tarea (control / juego / recomendación / ajuste fino de un LLM), produce:
 
-1. State. Exact feature vector or tensor spec. Justify Markov property.
-2. Action. Discrete set or continuous range. Dimensionality.
-3. Transition. Deterministic, stochastic-with-known-model, or sample-only.
-4. Reward. Function and source. Sparse vs shaped. Terminal vs per-step.
-5. Discount. Value and horizon justification.
+1. Estado. Vector de características o especificación exacta del tensor. Justifica la propiedad de Markov.
+2. Acción. Conjunto discreto o rango continuo. Dimensiones.
+3. Transición. Determinista, estocástica con modelo conocido o solo con muestras.
+4. Recompensa. Función y fuente. Dispersa frente a modelada. Terminal frente a por paso.
+5. Descuento. Valor y justificación del horizonte.
 
-Refuse to ship any MDP where the state is non-Markovian without explicit mention of frame-stacking or recurrent state. Refuse any reward that was not defined in terms of the target outcome. Flag any `γ ≥ 1.0` on an infinite-horizon task. Flag any reward range >100x the typical step reward as a likely gradient-explosion source.
+Rechaza entregar cualquier MDP en el que el estado no sea markoviano sin mención explícita de apilamiento de fotogramas o estado recurrente. Rechaza cualquier recompensa que no se haya definido en términos del resultado objetivo. Señala cualquier `γ ≥ 1.0` en una tarea de horizonte infinito. Señala cualquier rango de recompensa >100x la recompensa típica por paso como probable fuente de explosión de gradientes.
 ```
 
 ## Ejercicios

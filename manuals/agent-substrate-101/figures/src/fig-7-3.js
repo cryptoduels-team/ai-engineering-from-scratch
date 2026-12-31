@@ -5,8 +5,8 @@ const { figure } = require('../../../_shared/figkit.js');
 const project = [
   { hue: 'grey', title: 'Cluster GKE Standard', sub: 'versión 1.37, canal Rapid, Dataplane V2' },
   { hue: 'teal', title: 'dos buckets de Cloud Storage', sub: 'snapshots, y el kernel y rootfs del microVM' },
-  { hue: 'grey', title: 'Artifact Registry: ate-images', sub: 'las imágenes que construye el installer' },
-  { hue: 'grey', title: 'ate-snapshot-transfer', sub: 'una service account, con sus grants de IAM' },
+  { hue: 'grey', title: 'Artifact Registry: ate-images', sub: 'las imágenes que construye el instalador' },
+  { hue: 'grey', title: 'ate-snapshot-transfer', sub: 'una service account, con sus permisos de IAM' },
   { hue: 'grey', title: 'Dashboards de Cloud Monitoring', sub: 'latencia, tamaño de snapshot, tráfico gRPC' },
 ];
 const cluster = [
@@ -19,10 +19,10 @@ const cluster = [
 
 module.exports = figure('fig-7-3', {
   height: 396,
-  title: 'Qué crea el installer de GKE, y quién lo opera',
-  desc: 'El installer corre en tu máquina y llama dos herramientas. La herramienta setup-gcp crea cinco cosas en tu proyecto de Google Cloud: un cluster GKE Standard, dos buckets, un repositorio de Artifact Registry, una service account, y dashboards. La herramienta ate-setup instala cinco cosas en el cluster que tú operas: el control plane, el dataplane, atelet, PostgreSQL en un disk de 500 GiB, y los CRDs.',
+  title: 'Qué crea el instalador de GKE, y quién lo opera',
+  desc: 'El instalador corre en tu máquina y llama dos herramientas. La herramienta setup-gcp crea cinco cosas en tu proyecto de Google Cloud: un cluster GKE Standard, dos buckets, un repositorio de Artifact Registry, una service account, y dashboards. La herramienta ate-setup instala cinco cosas en el cluster que tú operas: el control plane, el dataplane, atelet, PostgreSQL en un disk de 500 GiB, y los CRDs.',
 }, f => {
-  f.box({ x: 20, y: 12, w: 600, h: 40, hue: 'grey', title: 'el installer, en tu máquina', sub: 'git, Go y Docker con buildx. No corre en Cloud Shell.', titleSize: 12 });
+  f.box({ x: 20, y: 12, w: 600, h: 40, hue: 'grey', title: 'el instalador, en tu máquina', sub: 'git, Go y Docker con buildx. No corre en Cloud Shell.', titleSize: 12 });
   f.arrow([165, 52], [165, 92], { style: 'call', label: 'setup-gcp' });
   f.arrow([475, 52], [475, 92], { style: 'call', label: 'ate-setup' });
   f.kicker(20, 110, 'en tu proyecto de Google Cloud');

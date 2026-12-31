@@ -44,7 +44,7 @@ Una demo sirve a personas conocidas en sesiones cortas desde un solo proceso. Se
 
 ### Lo que la demo ya tenía
 
-Una buena demo ya tenía las versiones pequeñas de estos controles: un límite de entrada, un rate limit por cliente, un tope diario, y un log que guarda la longitud de la entrada y no el texto. El stack de producto agrega autenticación real en el gateway, una cadena de modelos de fallback para fallas del provider, traces a través de los componentes, y contabilidad de costo por solicitud y por usuario. El límite de entrada y la privacidad del log se trasladan sin cambios.
+Una buena demo ya tenía las versiones pequeñas de estos controles: un límite de entrada, un rate limit por cliente, un tope diario, y un log que guarda la longitud de la entrada y no el texto. El stack de producto agrega autenticación real en el gateway, una cadena de modelos de fallback para fallas del proveedor, traces a través de los componentes, y contabilidad de costo por solicitud y por usuario. El límite de entrada y la privacidad del log se trasladan sin cambios.
 
 ### Por qué importa la pregunta
 

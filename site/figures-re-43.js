@@ -30,12 +30,12 @@
   var TEXT_X = 236;
   var MAX_BYTES = 6;
   var FACTS = [
-    { key: 'name', label: 'function name' },
-    { key: 'params', label: 'parameter names' },
-    { key: 'paramTypes', label: 'parameter types' },
-    { key: 'returnType', label: 'return type' },
-    { key: 'locals', label: 'local names' },
-    { key: 'lines', label: 'line numbers' }
+    { key: 'name', label: 'nombre de función' },
+    { key: 'params', label: 'nombres de parámetros' },
+    { key: 'paramTypes', label: 'tipos de parámetros' },
+    { key: 'returnType', label: 'tipo de retorno' },
+    { key: 'locals', label: 'nombres locales' },
+    { key: 'lines', label: 'números de línea' }
   ];
 
   function ensureStyles() {
@@ -79,9 +79,9 @@
 
   function factValue(panel, key) {
     var value = panel[key];
-    if (key === 'lines') return value ? 'kept' : 'none';
-    if (value === null || value === undefined) return 'none';
-    if (Object.prototype.toString.call(value) === '[object Array]') return value.length ? value.join(', ') : 'none';
+    if (key === 'lines') return value ? 'conservado' : 'ninguno';
+    if (value === null || value === undefined) return 'ninguno';
+    if (Object.prototype.toString.call(value) === '[object Array]') return value.length ? value.join(', ') : 'ninguno';
     return String(value);
   }
 
@@ -116,14 +116,14 @@
   function structureText(panel) {
     var s = panel.structure;
     var parts = [];
-    if (s.structured) parts.push(s.structured + ' nested blocks');
+    if (s.structured) parts.push(s.structured + ' bloques anidados');
     if (s.tables) parts.push(s.tables + ' br_table');
-    if (s.switches) parts.push(s.switches + (s.switches === 1 ? ' switch instruction' : ' switch instructions'));
-    if (s.jumps) parts.push(s.jumps + (s.jumps === 1 ? ' conditional jump' : ' jumps'));
-    if (s.indirectJumps) parts.push(s.indirectJumps + ' indirect jump through a table');
-    if (s.compares) parts.push(s.compares + ' compares');
-    if (s.caches) parts.push(s.caches + ' inline cache entries hidden');
-    if (!parts.length) parts.push('no branches');
+    if (s.switches) parts.push(s.switches + (s.switches === 1 ? ' instrucción switch' : ' instrucciones switch'));
+    if (s.jumps) parts.push(s.jumps + (s.jumps === 1 ? ' salto condicional' : ' saltos'));
+    if (s.indirectJumps) parts.push(s.indirectJumps + ' salto indirecto vía tabla');
+    if (s.compares) parts.push(s.compares + ' comparaciones');
+    if (s.caches) parts.push(s.caches + ' entradas de caché inline ocultas');
+    if (!parts.length) parts.push('sin ramas');
     return parts.join(', ');
   }
 
@@ -132,7 +132,7 @@
     var marked = 0;
     var i;
     for (i = 0; i < panel.rows.length; i++) if (panel.rows[i].k && panel.rows[i].k !== 'name') marked++;
-    return panel.label + ' keeps ' + kept + ' of ' + FACTS.length + ' facts about grade. Body ' + panel.bodyBytes + ' bytes, ' + panel.structure.instructions + ' instructions, ' + marked + ' control-flow rows marked: ' + structureText(panel) + '.';
+    return panel.label + ' conserva ' + kept + ' de ' + FACTS.length + ' hechos sobre grade. Cuerpo ' + panel.bodyBytes + ' bytes, ' + panel.structure.instructions + ' instrucciones, ' + marked + ' filas de flujo de control marcadas: ' + structureText(panel) + '.';
   }
 
   function panelHeight(panel) {
@@ -157,7 +157,7 @@
     svg.appendChild(svgEl('line', { x1: LIST_X, y1: top - 12, x2: W - LIST_X, y2: top - 12, stroke: RULE, 'stroke-width': '1' }));
     svg.appendChild(text(LIST_X, top - 16, 'offset', MUTE, 'start', 11.5));
     svg.appendChild(text(BYTES_X, top - 16, 'bytes', MUTE, 'start', 11.5));
-    svg.appendChild(text(TEXT_X, top - 16, 'instruction', MUTE, 'start', 11.5));
+    svg.appendChild(text(TEXT_X, top - 16, 'instrucción', MUTE, 'start', 11.5));
     for (i = 0; i < panel.rows.length; i++) {
       var row = panel.rows[i];
       var y = top + i * ROW_H;
@@ -190,7 +190,7 @@
       var i;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + panelHeight(panel));
-      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('The grade function as stored in one container, with the facts the container keeps')]));
+      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('La función grade tal como se almacena en un contenedor, con los hechos que el contenedor conserva')]));
       svg.appendChild(svgEl('desc', { id: descId }, [document.createTextNode(verdictText(panel))]));
       drawFacts(svg, panel);
       drawRows(svg, panel);
@@ -199,7 +199,7 @@
       verdict.setAttribute('data-tone', keptCount(panel) >= 4 ? 'pass' : 'warn');
     }
 
-    var formatRow = el('div', { class: 're43__row re43__row--formats', role: 'group', 'aria-label': 'Container format' });
+    var formatRow = el('div', { class: 're43__row re43__row--formats', role: 'group', 'aria-label': 'Formato de contenedor' });
     DATA.panels.forEach(function (panel) {
       var button = el('button', { type: 'button', 'aria-pressed': 'false' }, [panel.label]);
       button.addEventListener('click', function () {
@@ -211,14 +211,14 @@
     });
 
     host.appendChild(el('div', { class: 'lf re43' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['ONE FUNCTION, FIVE CONTAINERS']), el('span', {}, ['grade from ledger'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['UNA FUNCIÓN, CINCO CONTENEDORES']), el('span', {}, ['grade desde ledger'])]),
       el('div', { class: 'lf-body' }, [
-        el('p', { class: 're43__note' }, ['Pick a container. The six facts at the top say what that file stores about grade beside its instructions. The listing below is the body of grade as the lesson reader decodes it from the committed fixture.']),
-        el('div', {}, [el('div', { class: 're43__group-label' }, ['container']), formatRow]),
+        el('p', { class: 're43__note' }, ['Elige un contenedor. Los seis hechos arriba dicen lo que ese archivo almacena sobre grade junto a sus instrucciones. El listado abajo es el cuerpo de grade tal como el lector de la lección lo decodifica del fixture commiteado.']),
+        el('div', {}, [el('div', { class: 're43__group-label' }, ['contenedor']), formatRow]),
         el('div', { class: 're43__scroll' }, [svg]),
         verdict
       ]),
-      el('div', { class: 'lf-cap' }, ['A filled blue square is a fact the container stores, a hollow square is a fact it has lost. Blue rows are control-flow instructions: jumps and a table in native code and CIL, compare-and-jump pairs in CPython, tableswitch in the JVM, nested blocks and br_table in WebAssembly. Amber rows carry a variable name inside the instruction itself, which only the CPython listing does.'])
+      el('div', { class: 'lf-cap' }, ['Un cuadrado azul lleno es un hecho que el contenedor almacena, un cuadrado hueco es un hecho que ha perdido. Las filas azules son instrucciones de flujo de control: saltos y una tabla en código nativo y CIL, pares de comparación-y-salto en CPython, tableswitch en la JVM, bloques anidados y br_table en WebAssembly. Las filas ámbar llevan un nombre de variable dentro de la instrucción misma, lo que solo hace el listado de CPython.'])
     ]));
     render();
   }

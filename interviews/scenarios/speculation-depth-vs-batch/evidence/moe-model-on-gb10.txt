@@ -4,7 +4,7 @@ lines: 112-117
 lang: text
 note: Divide el tiempo por token del baseline entre el tiempo por token de EAGLE-3 en cada fila.
 ---
-| Concurrency | Baseline median TPOT | EAGLE-3 median TPOT | Baseline output tok/s | EAGLE-3 output tok/s |
+| Concurrencia | TPOT mediano base | TPOT mediano EAGLE-3 | Salida tok/s base | Salida tok/s EAGLE-3 |
 |---|---|---|---|---|
 | 1 | 32.52 ms | 20.30 ms | 29.14 | 40.93 |
 | 8 | 102.21 ms | 59.44 ms | 74.11 | 97.06 |

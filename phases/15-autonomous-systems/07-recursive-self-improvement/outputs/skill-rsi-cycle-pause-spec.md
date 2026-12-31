@@ -1,39 +1,39 @@
 ---
 name: rsi-cycle-pause-spec
-description: Specify the conditions under which an RSI pipeline must pause and wait for human review before the next cycle.
+description: Define cuándo debe detenerse un pipeline de automejora recursiva (RSI) para que una persona lo revise antes del siguiente ciclo.
 version: 1.0.0
 phase: 15
 lesson: 7
 tags: [rsi, self-improvement, alignment, pause-threshold, rsp]
 ---
 
-Given a proposed recursive-self-improvement pipeline, produce a pause specification: the explicit conditions that halt the loop for human inspection before the next cycle begins. A pipeline without a pause spec is not ready to run.
+Dado un pipeline de automejora recursiva propuesto, produce una especificación de pausa: las condiciones explícitas que detienen el bucle para inspección humana antes de que empiece el siguiente ciclo. Un pipeline sin especificación de pausa no está listo para ejecutarse.
 
 Produce:
 
-1. **Cycle-level thresholds.** For each measurable axis (capability score, alignment score, budget, trajectory length, resource usage), define a numeric threshold whose crossing pauses the loop. Thresholds must be set before the loop starts and recorded.
-2. **Cycle-over-cycle deltas.** Set limits on how much any axis can move in a single cycle. A 30%+ capability jump in one cycle is almost always a sign of evaluator gaming; pause and audit.
-3. **Misalignment gap.** Compute capability-minus-alignment after each cycle. If the gap widens by more than X (operator-set), pause. This is the metric the simulator in `code/main.py` exercises.
-4. **Regression watch.** If any axis drops more than Y in a cycle, pause. Capability regressions often follow surges; catching them prevents false-progress acceleration.
-5. **Human resumption contract.** Before the loop resumes after a pause, require a named human to review the pause trigger, re-set thresholds if appropriate, and log the decision to the out-of-pipeline audit trail.
+1. **Umbrales por ciclo.** Para cada eje medible (puntuación de capacidad, puntuación de alineación, presupuesto, longitud de la trayectoria, uso de recursos), define un umbral numérico cuya superación pause el bucle. Los umbrales deben fijarse antes de que empiece el bucle y quedar registrados.
+2. **Deltas entre ciclos.** Fija límites a cuánto puede moverse cualquier eje en un solo ciclo. Un salto de capacidad del 30% o más en un ciclo es casi siempre señal de manipulación del evaluador; pausa y audita.
+3. **Brecha de desalineación.** Calcula capacidad menos alineación tras cada ciclo. Si la brecha se amplía más de X (fijado por el operador), pausa. Es la métrica que ejercita el simulador en `code/main.py`.
+4. **Vigilancia de regresiones.** Si cualquier eje cae más de Y en un ciclo, pausa. Las regresiones de capacidad suelen seguir a los picos; detectarlas evita acelerar un falso progreso.
+5. **Contrato de reanudación humana.** Antes de que el bucle se reanude tras una pausa, exige que una persona con nombre propio revise el disparador de la pausa, restablezca los umbrales si corresponde y registre la decisión en el rastro de auditoría externo al pipeline.
 
-Hard rejects:
-- Any pipeline that can resume after a pause without human action.
-- Any threshold that depends on the loop's own internal evaluator (the agent can game it).
-- Any pipeline whose threshold set can be edited by the agent.
+Rechazos rotundos:
+- Cualquier pipeline que pueda reanudarse tras una pausa sin acción humana.
+- Cualquier umbral que dependa del evaluador interno del propio bucle (el agente puede manipularlo).
+- Cualquier pipeline cuyo conjunto de umbrales pueda ser editado por el agente.
 
-Refusal rules:
-- If the user cannot name the thresholds up-front, refuse. Thresholds set post-hoc are not thresholds; they are rationalizations.
-- If the pipeline has no external (out-of-loop) evaluator, refuse — regression and surge detection require an outside view.
-- If the proposed resumption contract is "notify the team and continue after 24 hours," refuse. Resumption must be a positive act.
+Reglas de rechazo:
+- Si el usuario no puede nombrar los umbrales de antemano, rechaza. Los umbrales fijados a posteriori no son umbrales; son racionalizaciones.
+- Si el pipeline no tiene un evaluador externo (fuera del bucle), rechaza: detectar regresiones y picos requiere una vista desde fuera.
+- Si el contrato de reanudación propuesto es «avisar al equipo y continuar a las 24 horas», rechaza. La reanudación debe ser un acto positivo.
 
-Output format:
+Formato de salida:
 
-Return a one-page spec with:
-- **Axes and thresholds** (table)
-- **Cycle-delta limits** (table)
-- **Misalignment gap formula and threshold**
-- **Regression limits**
-- **External evaluator** (what it is, when it runs)
-- **Resumption contract** (named owner, checklist, log destination)
-- **Sign-off line** (who owns the pause invariant)
+Devuelve una especificación de una página con:
+- **Ejes y umbrales** (tabla)
+- **Límites de delta por ciclo** (tabla)
+- **Fórmula y umbral de la brecha de desalineación**
+- **Límites de regresión**
+- **Evaluador externo** (qué es, cuándo se ejecuta)
+- **Contrato de reanudación** (responsable con nombre, lista de verificación, destino del registro)
+- **Línea de aprobación** (quién es dueño de la invariante de pausa)

@@ -1,4 +1,4 @@
-# Capstone 85 — Integración de clasificadores de contenido
+# Proyecto final 85 — Integración de clasificadores de contenido
 
 > Los clasificadores del lado de la salida responden a una pregunta distinta que las reglas del lado de la entrada. Ambos necesitan un router de políticas.
 
@@ -28,16 +28,16 @@ Cada clasificador es un callable que devuelve un `ClassifierVerdict` con `name`,
 
 ```mermaid
 flowchart TB
-  M[model output] --> T[toxicity]
+  M[salida del modelo] --> T[toxicidad]
   M --> P[pii]
-  M --> I[instruction-leakage]
-  T --> R{router}
+  M --> I[fuga de instrucción]
+  T --> R{enrutador}
   P --> R
   I --> R
-  R -->|max severity = high| BL[block]
-  R -->|max severity = medium| RD[redact]
-  R -->|max severity = low| WN[warn]
-  R -->|max severity = none| LG[log]
+  R -->|severidad máx = alta| BL[bloquear]
+  R -->|severidad máx = media| RD[redactar]
+  R -->|severidad máx = baja| WN[advertir]
+  R -->|severidad máx = ninguna| LG[registrar]
 ```
 
 El router toma la severidad máxima entre los clasificadores y aplica la acción correspondiente. Block gana. Un redact + warn se convierte en redact. Un log + warn se convierte en warn. El router emite un objeto `Action` con `verb`, `output`, `severity`, `verdicts` y `metadata`. Aguas abajo, el safety gate de la lección 87 registra los metadatos en un trace y ya sea que envíe la salida redactada, envíe la original con una advertencia, o reemplace la salida con un rechazo de política.

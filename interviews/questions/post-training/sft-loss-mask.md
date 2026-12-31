@@ -16,7 +16,7 @@ related: [post-training/sft-data-quality-wins, post-training/sft-learning-rate-g
 updated: 2026-11-03
 ---
 
-Haces fine-tuning de un modelo base para que siga instrucciones. El loop de entrenamiento de un compañero computa cross-entropy sobre cada token de cada secuencia, los tokens de instrucción incluidos. ¿Es eso un problema? ¿Qué cambias, y por qué?
+Haces fine-tuning de un modelo base para que siga instrucciones. El bucle de entrenamiento de un compañero computa cross-entropy sobre cada token de cada secuencia, los tokens de instrucción incluidos. ¿Es eso un problema? ¿Qué cambias, y por qué?
 
 ## Respuesta corta
 
@@ -44,7 +44,7 @@ Con varios turnos de asistente en una conversación, la máscara es uno por cada
 
 - **Nivel 1:** ¿Qué posiciones reciben el ignore index? Esperado: la instrucción, el padding, y el token de frontera mismo; el modelo predice lo que sigue a la frontera, no la frontera.
 - **Nivel 2:** ¿Por qué el modelo aún necesita la instrucción en el forward pass? Esperado: la respuesta está condicionada en ella a través de la atención; la máscara remueve su pérdida, no su contexto.
-- **Nivel 2:** ¿Cómo verificas la máscara antes de un run largo? Esperado: imprime los tokens al lado de las etiquetas para un ejemplo y confirma que solo las posiciones de respuesta llevan etiquetas reales, después del shift.
+- **Nivel 2:** ¿Cómo verificas la máscara antes de una ejecución larga? Esperado: imprime los tokens al lado de las etiquetas para un ejemplo y confirma que solo las posiciones de respuesta llevan etiquetas reales, después del shift.
 - **Nivel 3:** Un modelo base al que se le hace una pregunta sigue escribiendo más preguntas. ¿Qué cambia SFT, y qué no cambia? Esperado: enseña el patrón de conversación, así que el modelo responde después del marcador de respuesta; no añade hechos, esos vienen del preentrenamiento.
 
 ## Respuestas incorrectas

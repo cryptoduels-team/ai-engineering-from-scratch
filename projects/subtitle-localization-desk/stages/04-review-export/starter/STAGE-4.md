@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 4: Export localized captions and their review decisions. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 4: exporta los subtítulos localizados y sus decisiones de revisión. Consulta la lección de la etapa y API.md.

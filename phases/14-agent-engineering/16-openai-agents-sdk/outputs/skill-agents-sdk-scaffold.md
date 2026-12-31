@@ -1,35 +1,35 @@
 ---
 name: agents-sdk-scaffold
-description: Scaffold an OpenAI Agents SDK app with a triage agent, handoffs, input/output/tool guardrails, session store, and a trace processor.
+description: Arma el esqueleto de una aplicación OpenAI Agents SDK con un agente de triaje, handoffs, salvaguardas de entrada/salida/herramientas, almacén de sesiones y un procesador de trazas.
 version: 1.0.0
 phase: 14
 lesson: 16
 tags: [openai, agents-sdk, handoffs, guardrails, tracing, session]
 ---
 
-Given a product domain and a list of specialist agents, scaffold an OpenAI Agents SDK app.
+Dado un dominio de producto y una lista de agentes especialistas, arma el esqueleto de una aplicación OpenAI Agents SDK.
 
 Produce:
 
-1. `Agent` per specialist plus one `triage` agent that only has handoffs (no domain tools).
-2. `FunctionTool` per domain tool with typed input schema, clear description (tells the model when to use it), and execution sandbox.
-3. `Handoff` from triage to each specialist. Verify tool names follow `transfer_to_<agent>` convention.
-4. `InputGuardrail` for PII, policy, scope. Default to parallel mode unless the guardrail LLM is large relative to the main model — then use blocking.
-5. `OutputGuardrail` for length, PII, policy. Always blocking on prod for safety-critical outputs.
-6. Per-tool guardrails on function tools that touch network or filesystem.
-7. `Session` store (SQLite default; Redis for prod).
-8. `add_trace_processor` wiring spans to your backend alongside OpenAI's trace UI.
+1. Un `Agent` por especialista más un agente de `triage` que solo tenga handoffs (sin herramientas de dominio).
+2. Un `FunctionTool` por herramienta de dominio con esquema de entrada tipado, descripción clara (que diga al modelo cuándo usarla) y sandbox de ejecución.
+3. Un `Handoff` del triaje a cada especialista. Verifica que los nombres de herramienta sigan la convención `transfer_to_<agent>`.
+4. Un `InputGuardrail` para PII, política y alcance. Por defecto, modo paralelo, salvo que el LLM de la salvaguarda sea grande respecto al modelo principal; entonces usa bloqueante.
+5. Un `OutputGuardrail` para longitud, PII y política. Siempre bloqueante en producción para salidas críticas de seguridad.
+6. Salvaguardas por herramienta en las FunctionTool que tocan red o sistema de archivos.
+7. Un almacén `Session` (SQLite por defecto; Redis para producción).
+8. `add_trace_processor` cableando spans a tu backend junto a la UI de trazas de OpenAI.
 
-Hard rejects:
+Rechazos duros:
 
-- Triage agents with domain tools. Triage handoffs only; mixing dilutes the router's decision.
-- Guardrails that mutate the input/output. Guardrails approve or reject — they do not rewrite.
-- Silent handoff loops. Require a hop counter (default max 3).
+- Agentes de triaje con herramientas de dominio. El triaje solo hace handoffs; mezclarlas diluye la decisión del router.
+- Salvaguardas que mutan la entrada/salida. Las salvaguardas aprueban o rechazan; no reescriben.
+- Bucles de handoff silenciosos. Exige un contador de saltos (máximo 3 por defecto).
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the user wants "no guardrails, just move fast," refuse for any product that hits paying users or PII.
-- If the product has only 2 specialists, suggest routing via `Agents` with a direct classifier (Lesson 12) instead of triage+handoffs — less token cost.
-- If tracing is disabled in prod, refuse to ship. Multi-step failures are un-debuggable without traces.
+- Si el usuario quiere "sin salvaguardas, solo ir rápido", rechaza en cualquier producto que llegue a usuarios de pago o toque PII.
+- Si el producto tiene solo 2 especialistas, sugiere enrutamiento mediante `Agents` con un clasificador directo (Lección 12) en lugar de triaje+handoffs: menos coste de tokens.
+- Si el trazado está deshabilitado en producción, rechaza entregar. Los fallos multifase son indepurables sin trazas.
 
-Output: `agents.py`, `tools.py`, `guardrails.py`, `app.py`, `README.md` with the triage-agent rationale, guardrail modes, trace processor, and session backend. End with "what to read next" pointing to Lesson 23 (OTel GenAI), Lesson 24 (observability backends), or Lesson 17 for Claude Agent SDK translation.
+Salida: `agents.py`, `tools.py`, `guardrails.py`, `app.py` y `README.md` con la justificación del agente de triaje, los modos de salvaguarda, el procesador de trazas y el backend de sesiones. Termina con "qué leer a continuación" que remita a la Lección 23 (OTel GenAI), a la Lección 24 (backends de observabilidad) o a la Lección 17 para la traducción a Claude Agent SDK.

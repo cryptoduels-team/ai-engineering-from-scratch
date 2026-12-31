@@ -1,6 +1,6 @@
 {
   "lesson": "78-zero-parameter-sharding",
-  "title": "ZeRO Optimizer State Sharding",
+  "title": "Sharding del estado del optimizador con ZeRO",
   "questions": [
     {
       "stage": "pre",
@@ -12,7 +12,7 @@
         "Los parámetros son más fáciles"
       ],
       "correct": 0,
-      "explanation": "Para Adam en precisión mixta, la copia maestra fp32 más dos momentos son 12P bytes por rank frente a 4P para parámetros + gradientes en fp16. Fragmentar primero el término más grande gana más memoria por unidad de complejidad."
+      "explanation": "Para Adam en precisión mixta, la copia maestra fp32 más dos momentos son 12P bytes por proceso frente a 4P para parámetros + gradientes en fp16. Fragmentar primero el término más grande gana más memoria por unidad de complejidad."
     },
     {
       "stage": "pre",
@@ -24,7 +24,7 @@
         "Un reduce_scatter sobre los gradientes más un allgather sobre los parámetros actualizados"
       ],
       "correct": 3,
-      "explanation": "Reduce_scatter entrega a cada rank solo su fragmento de gradientes; allgather distribuye de vuelta los fragmentos de parámetros actualizados. El total de bytes es igual al de allreduce, pero la memoria se divide entre N."
+      "explanation": "Reduce_scatter entrega a cada proceso solo su fragmento de gradientes; allgather distribuye de vuelta los fragmentos de parámetros actualizados. El total de bytes es igual al de allreduce, pero la memoria se divide entre N."
     },
     {
       "stage": "check",
@@ -40,7 +40,7 @@
     },
     {
       "stage": "check",
-      "question": "Para un modelo de 7B con Adam en precisión mixta sobre 8 ranks, ¿cuál es la reducción de memoria frente a DDP convencional?",
+      "question": "Para un modelo de 7B con Adam en precisión mixta sobre 8 procesos, ¿cuál es la reducción de memoria frente a DDP convencional?",
       "options": [
         "99%",
         "0%",
@@ -55,7 +55,7 @@
       "question": "¿Qué añade ZeRO-2 respecto a ZeRO-1?",
       "options": [
         "Elimina el optimizador",
-        "También descarta los gradientes que no corresponden a su fragmento después de reduce_scatter, liberando la memoria de gradientes por rank; el ancho de banda se mantiene igual",
+        "También descarta los gradientes que no corresponden a su fragmento después de reduce_scatter, liberando la memoria de gradientes por proceso; el ancho de banda se mantiene igual",
         "Nada",
         "Cambia el backend a NCCL"
       ],
@@ -64,12 +64,12 @@
     },
     {
       "stage": "post",
-      "question": "¿Por qué ZeRO requiere que el checkpoint del estado del optimizador registre qué rank posee qué fragmento?",
+      "question": "¿Por qué ZeRO requiere que el checkpoint del estado del optimizador registre qué proceso posee qué fragmento?",
       "options": [
         "No lo requiere",
         "Estético",
         "Compresión",
-        "Sin la propiedad por rank, el estado guardado resulta ilegible al reiniciar; reanudar con el mismo world size exige volver a colocar el fragmento correcto en el rank correcto"
+        "Sin la propiedad por proceso, el estado guardado resulta ilegible al reiniciar; reanudar con el mismo world size exige volver a colocar el fragmento correcto en el proceso correcto"
       ],
       "correct": 3,
       "explanation": "La lección 80 construye el manifest del checkpoint fragmentado precisamente para que una ejecución de ZeRO pueda reanudarse sobre la misma topología."

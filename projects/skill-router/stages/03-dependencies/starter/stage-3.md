@@ -1,1 +1,1 @@
-Implement stage 3: Resolve dependencies before execution. Keep earlier behavior passing.
+Implementa la etapa 3: Resuelve dependencias antes de la ejecución. Mantén pasando el comportamiento anterior.

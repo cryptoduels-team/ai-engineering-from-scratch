@@ -16,11 +16,11 @@ related: [transformers/why-scale-by-sqrt-dk]
 updated: 2026-11-03
 ---
 
-Cambias una capa de atención de un head a ocho heads y mantienes el ancho del modelo fijo. ¿Qué pasa con el conteo de parámetros, con el cómputo, y con lo que la capa puede representar? ¿Y por qué los practicantes se niegan a hacer heads más estrechos que ~32?
+Cambias una capa de atención de una cabeza a ocho cabezas y mantienes el ancho del modelo fijo. ¿Qué pasa con el conteo de parámetros, con el cómputo, y con lo que la capa puede representar? ¿Y por qué los practicantes se niegan a hacer cabezas más estrechas que ~32?
 
 ## Respuesta corta
 
-Los parámetros no cambian: las cuatro proyecciones siguen siendo `d_model` por `d_model`, y los heads son solo un reshape de las mismas matrices en rebanadas de ancho `d_model / n_heads`. El cómputo se queda casi igual porque la atención por head corre como un solo matmul batcheado sobre el eje de heads. Cada head puede especializarse en su propia relación, y la proyección de salida es donde los heads se mezclan. La regla práctica de la lección mantiene un head en un ancho de 32 o más, porque un head más estrecho ve muy pocas dimensiones, y arriba de 256 pierdes el beneficio de muchos pequeños especialistas, mientras el scaling `sqrt` mismo mantiene la varianza del score constante a cualquier ancho.
+Los parámetros no cambian: las cuatro proyecciones siguen siendo `d_model` por `d_model`, y las cabezas son solo un reshape de las mismas matrices en rebanadas de ancho `d_model / n_heads`. El cómputo se queda casi igual porque la atención por cabeza corre como un solo matmul batcheado sobre el eje de cabezas. Cada cabeza puede especializarse en su propia relación, y la proyección de salida es donde las cabezas se mezclan. La regla práctica de la lección mantiene una cabeza en un ancho de 32 o más, porque una cabeza más estrecha ve muy pocas dimensiones, y arriba de 256 pierdes el beneficio de muchos pequeños especialistas, mientras la escala por `sqrt` misma mantiene la varianza de la puntuación constante a cualquier ancho.
 
 ## Respuesta completa
 
@@ -37,17 +37,17 @@ def combine_heads(H):
     return H.transpose(1, 0, 2).reshape(n, h * d_head)
 ```
 
-Proyecta X a Q, K y V, parte cada uno en heads, corre scaled dot-product attention por head, apila los heads de vuelta y multiplica por la matriz de salida `W_o`. La GPU ve los scores por head como un solo matmul batcheado de forma `(heads, N, d_head)` por `(heads, d_head, N)`. Agregar heads agrega entradas de batch, no pesos.
+Proyecta X a Q, K y V, parte cada uno en cabezas, corre la atención de producto punto escalada por cabeza, apila las cabezas de vuelta y multiplica por la matriz de salida `W_o`. La GPU ve las puntuaciones por cabeza como un solo matmul batcheado de forma `(heads, N, d_head)` por `(heads, d_head, N)`. Agregar cabezas agrega entradas de lote, no pesos.
 
 ### Por qué importa la proyección de salida
 
-Los heads nunca hablan durante el paso de atención mismo; trabajan en subespacios distintos. `W_o`, de forma `(d_model, d_model)`, es donde sus salidas se mezclan. Sin él los heads solo podrían recombinarse a través de capas posteriores y el bloque quedaría artificialmente restringido.
+Las cabezas nunca hablan durante el paso de atención mismo; trabajan en subespacios distintos. `W_o`, de forma `(d_model, d_model)`, es donde sus salidas se mezclan. Sin él las cabezas solo podrían recombinarse a través de capas posteriores y el bloque quedaría artificialmente restringido.
 
-### Qué aprenden los heads
+### Qué aprenden las cabezas
 
-El trabajo de probing de 2019 a 2024 encontró roles distintos: heads que atienden al token anterior, copy heads, heads que rastrean entidades nombradas, e induction heads, los pares que detectan una ocurrencia anterior del token corriente y copian lo que lo siguió, los cuales subyacen al in-context learning. Un head tendría que untar todo esto en un solo softmax.
+El trabajo de probing de 2019 a 2024 encontró roles distintos: cabezas que atienden al token anterior, cabezas de copia, cabezas que rastrean entidades nombradas, e induction heads, las cabezas que detectan una ocurrencia anterior del token corriente y copian lo que lo siguió, que subyacen al in-context learning. Una sola cabeza tendría que untar todo esto en un solo softmax.
 
-### Elegir el ancho del head
+### Elegir el ancho de la cabeza
 
 | Tamaño de modelo | d_model | n_heads | d_head |
 |---|---|---|---|
@@ -56,7 +56,7 @@ El trabajo de probing de 2019 a 2024 encontró roles distintos: heads que atiend
 | Grande (~1B) | 2048 | 16 | 128 |
 | Frontier (~70B) | 8192 | 64 | 128 |
 
-El ancho del head aterriza en 64 o 128 casi siempre. Es la unidad de cuánto puede ver un head.
+El ancho de la cabeza aterriza en 64 o 128 casi siempre. Es la unidad de cuánto puede ver una cabeza.
 
 ### La implementación de producción
 
@@ -65,16 +65,16 @@ Una capa lineal mapea D a 3D y se rebanza en Q, K y V. Tres capas separadas comp
 ## Seguimientos
 
 - **Nivel 2:** ¿Por qué la proyección QKV fusionada es más rápida si la matemática es idéntica? Esperado: un lanzamiento de kernel y un matmul en vez de tres; el peso apilado da el mismo resultado.
-- **Nivel 3:** ¿Qué sale mal si remove la proyección de salida? Esperado: los heads solo pueden mezclarse a través de capas posteriores, así que el bloque pierde poder expresivo aunque las formas aún funcionen.
-- **Nivel 3:** ¿Qué es un induction head? Esperado: un par de heads que encuentra una ocurrencia previa del token corriente y copia el token que lo siguió; el circuito detrás del in-context learning.
-- **Nivel 4:** Grouped-query attention mantiene los query heads y encoge otra cosa. ¿Qué y por qué? Esperado: los key y value heads, porque solo ellos viven en el cache en tiempo de decode; menos de ellos recorta la memoria de cache mientras los query heads mantienen la calidad.
+- **Nivel 3:** ¿Qué sale mal si quitas la proyección de salida? Esperado: las cabezas solo pueden mezclarse a través de capas posteriores, así que el bloque pierde poder expresivo aunque las formas aún funcionen.
+- **Nivel 3:** ¿Qué es una induction head? Esperado: una cabeza que encuentra una ocurrencia previa del token corriente y copia el token que lo siguió, en pareja con otra; el circuito detrás del in-context learning.
+- **Nivel 4:** Grouped-query attention mantiene las cabezas de consulta y encoge otra cosa. ¿Qué y por qué? Esperado: las cabezas de clave y valor, porque solo ellas viven en la caché en tiempo de decodificación; menos de ellas recorta la memoria de la caché mientras las cabezas de consulta mantienen la calidad.
 
 ## Respuestas equivocadas
 
-- "Más heads significan más parámetros." Las proyecciones mantienen su tamaño; los heads son un reshape de las mismas matrices.
-- "Los heads intercambian información mientras atienden." Trabajan en subespacios separados; el mezclado pasa solo en la proyección de salida y en capas posteriores.
-- "Usa tantos heads como el ancho permita." Heads más estrechos que la regla práctica de 32 de la lección ven demasiado poco; los anchos comunes son 64 y 128.
+- "Más cabezas significan más parámetros." Las proyecciones mantienen su tamaño; las cabezas son un reshape de las mismas matrices.
+- "Las cabezas intercambian información mientras atienden." Trabajan en subespacios separados; la mezcla pasa solo en la proyección de salida y en capas posteriores.
+- "Usa tantas cabezas como el ancho permita." Cabezas más estrechas que la regla práctica de 32 de la lección ven demasiado poco; los anchos comunes son 64 y 128.
 
 ## Enseñado en
 
-La [lección de multi-head attention](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) construye el split y la tabla de anchos, y el [capstone de atención](../../../phases/19-capstone-projects/33-multihead-self-attention/) fusiona la proyección y explica la matriz de salida.
+La [lección de atención multi-cabeza](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) construye el split y la tabla de anchos, y el [capstone de atención](../../../phases/19-capstone-projects/33-multihead-self-attention/) fusiona la proyección y explica la matriz de salida.

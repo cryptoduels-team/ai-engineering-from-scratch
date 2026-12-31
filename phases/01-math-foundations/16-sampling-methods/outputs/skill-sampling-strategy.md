@@ -1,84 +1,84 @@
 ---
 name: skill-sampling-strategy
-description: Choose the right sampling method for generation, estimation, or inference
+description: Elige el método de muestreo adecuado para generación, estimación o inferencia
 version: 1.0.0
 phase: 1
 lesson: 16
 tags: [sampling, mcmc, generation]
 ---
 
-# Sampling Strategy Selection
+# Selección de estrategias de muestreo
 
-How to pick the right sampling method for text generation, Bayesian inference, Monte Carlo estimation, and training.
+Cómo elegir el método de muestreo adecuado para la generación de texto, la inferencia bayesiana, la estimación Monte Carlo y el entrenamiento.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. Are you generating output (text, images) or estimating a quantity (integral, expectation)?
-2. Can you sample directly from the target distribution, or only evaluate its density?
-3. Is the target distribution discrete or continuous?
-4. What dimension is the sample space? Low (< 5), medium (5-100), or high (> 100)?
-5. Do you need exact samples or approximate ones?
-6. Do you need gradients through the sampling operation?
+1. ¿Generas salida (texto, imágenes) o estimas una cantidad (integral, esperanza)?
+2. ¿Puedes muestrear directamente de la distribución objetivo, o solo evaluar su densidad?
+3. ¿La distribución objetivo es discreta o continua?
+4. ¿Qué dimensión tiene el espacio de muestras? Baja (< 5), media (5-100) o alta (> 100)?
+5. ¿Necesitas muestras exactas o aproximadas?
+6. ¿Necesitas gradientes a través de la operación de muestreo?
 
-## When to use each method
+## Cuándo usar cada método
 
-| Method | When to use | Complexity | Exact? |
+| Método | Cuándo usarlo | Complejidad | ¿Exacto? |
 |---|---|---|---|
-| Direct sampling | You have the CDF or can use a library function | O(1) per sample | Yes |
-| Inverse CDF | Known closed-form CDF inverse (exponential, Cauchy) | O(1) per sample | Yes |
-| Box-Muller | Need normal samples without a library | O(1) per sample | Yes |
-| Rejection sampling | Can evaluate target PDF, low dimension (1-3) | O(1/acceptance) per sample | Yes |
-| Importance sampling | Need expectations, not individual samples | O(n) for n samples | Approximate |
-| Stratified sampling | Monte Carlo estimation, want lower variance | O(n) for n samples | Approximate |
-| Metropolis-Hastings | High-dimensional, can evaluate unnormalized density | O(1) per step + burn-in | Asymptotically |
-| Gibbs sampling | Can sample from each conditional distribution | O(d) per full sweep | Asymptotically |
-| HMC/NUTS | High-dimensional continuous, smooth density | O(L * d) per step | Asymptotically |
-| Temperature sampling | LLM text generation, control creativity | O(V) for vocab size V | N/A |
-| Top-k sampling | LLM generation, remove unlikely tokens | O(V log k) | N/A |
-| Top-p (nucleus) | LLM generation, adaptive candidate set | O(V log V) | N/A |
-| Reparameterization | Need gradients through Gaussian sampling (VAEs) | O(d) | Yes |
-| Gumbel-Softmax | Need gradients through categorical sampling | O(k) for k classes | Approximate |
+| Muestreo directo | Tienes la CDF o puedes usar una función de biblioteca | O(1) por muestra | Sí |
+| CDF inversa | Inversa de la CDF en forma cerrada conocida (exponencial, Cauchy) | O(1) por muestra | Sí |
+| Box-Muller | Necesitas muestras normales sin biblioteca | O(1) por muestra | Sí |
+| Muestreo por rechazo | Puedes evaluar la FDP objetivo, dimensión baja (1-3) | O(1/aceptación) por muestra | Sí |
+| Muestreo por importancia | Necesitas esperanzas, no muestras individuales | O(n) para n muestras | Aproximado |
+| Muestreo estratificado | Estimación Monte Carlo, quieres menor varianza | O(n) para n muestras | Aproximado |
+| Metropolis-Hastings | Alta dimensión, puedes evaluar la densidad sin normalizar | O(1) por paso + burn-in | Asintóticamente |
+| Muestreo de Gibbs | Puedes muestrear de cada distribución condicional | O(d) por barrido completo | Asintóticamente |
+| HMC/NUTS | Continuo de alta dimensión, densidad suave | O(L * d) por paso | Asintóticamente |
+| Muestreo con temperatura | Generación de texto con LLM, controlar la creatividad | O(V) para tamaño de vocabulario V | N/A |
+| Muestreo top-k | Generación con LLM, eliminar tokens improbables | O(V log k) | N/A |
+| Top-p (núcleo) | Generación con LLM, conjunto de candidatos adaptativo | O(V log V) | N/A |
+| Reparametrización | Necesitas gradientes a través de muestreo gaussiano (VAE) | O(d) | Sí |
+| Gumbel-Softmax | Necesitas gradientes a través de muestreo categorical | O(k) para k clases | Aproximado |
 
-## LLM generation settings
+## Ajustes de generación de LLM
 
-| Use case | Temperature | Top-p | Top-k | Notes |
+| Caso de uso | Temperatura | Top-p | Top-k | Notas |
 |---|---|---|---|---|
-| Factual Q&A | 0.0 (greedy) | -- | -- | Deterministic, no randomness |
-| Code generation | 0.2-0.5 | 0.9 | -- | Low creativity, high coherence |
-| General chat | 0.7 | 0.9 | -- | Balanced |
-| Creative writing | 0.9-1.2 | 0.95 | -- | Higher diversity |
-| Brainstorming | 1.0-1.5 | 0.95 | -- | Maximum diversity, may lose coherence |
+| Preguntas y respuestas factuales | 0.0 (codicioso) | -- | -- | Determinista, sin aleatoriedad |
+| Generación de código | 0.2-0.5 | 0.9 | -- | Baja creatividad, alta coherencia |
+| Chat general | 0.7 | 0.9 | -- | Equilibrado |
+| Escritura creativa | 0.9-1.2 | 0.95 | -- | Mayor diversidad |
+| Generación de ideas | 1.0-1.5 | 0.95 | -- | Máxima diversidad, puede perder coherencia |
 
-Temperature and top-p can be combined. Apply temperature first (scale logits), then apply top-p filtering.
+La temperatura y top-p pueden combinarse. Aplica la temperatura primero (escala los logits) y después el filtrado top-p.
 
-## MCMC method selection
+## Selección de método MCMC
 
-| Property | Metropolis-Hastings | Gibbs | HMC/NUTS |
+| Propiedad | Metropolis-Hastings | Gibbs | HMC/NUTS |
 |---|---|---|---|
-| Dimension | Any | Any (best < 100) | High (100+) |
-| Requires conditionals | No | Yes | No |
-| Requires gradient | No | No | Yes |
-| Acceptance rate | Tune to ~23% | Always 100% | Tune to ~65% |
-| Correlation | High (random walk) | Moderate | Low |
-| Burn-in | Long | Moderate | Short |
-| Best for | Exploration, simple models | Conjugate models, Bayesian networks | Continuous posteriors, deep probabilistic models |
+| Dimensión | Cualquiera | Cualquiera (mejor < 100) | Alta (100+) |
+| Requiere condicionales | No | Sí | No |
+| Requiere gradiente | No | No | Sí |
+| Tasa de aceptación | Ajusta a ~23% | Siempre 100% | Ajusta a ~65% |
+| Correlación | Alta (camino aleatorio) | Moderada | Baja |
+| Burn-in | Largo | Moderado | Corto |
+| Mejor para | Exploración, modelos simples | Modelos conjugados, redes bayesianas | Posteriores continuas, modelos probabilísticos profundos |
 
-## Common mistakes
+## Errores comunes
 
-- Using rejection sampling in high dimensions. Acceptance rate drops exponentially with dimension. Above 5 dimensions, switch to MCMC.
-- Setting MCMC proposal variance too high or too low. Too high: most proposals rejected, chain stuck. Too low: all proposals accepted, chain moves slowly. Target ~23% acceptance for random walk MH.
-- Forgetting burn-in. The first N samples from MCMC are biased by the starting point. Discard at least 1000 steps (or more for complex distributions).
-- Using importance sampling with a proposal very different from the target. A few samples get enormous weights, making the estimate unreliable. Monitor the effective sample size: ESS = (sum w_i)^2 / sum(w_i^2).
-- Using temperature > 0 for tasks that need deterministic output (e.g., classification, structured extraction). Use greedy (T=0) or beam search instead.
-- Not combining top-p with temperature. Temperature alone does not remove garbage tokens from the long tail. Top-p does.
-- Backpropagating through a standard sampling operation. Use reparameterization trick for continuous (Gaussian) and Gumbel-Softmax for discrete (categorical).
+- Usar muestreo por rechazo en alta dimensión. La tasa de aceptación cae exponencialmente con la dimensión. Por encima de 5 dimensiones, cambia a MCMC.
+- Fijar la varianza de la propuesta MCMC demasiado alta o demasiado baja. Demasiado alta: la mayoría de las propuestas se rechazan y la cadena se atasca. Demasiado baja: todas las propuestas se aceptan y la cadena avanza despacio. Apunta a ~23% de aceptación en MH de camino aleatorio.
+- Olvidar el burn-in. Las primeras N muestras de MCMC están sesgadas por el punto de partida. Descarta al menos 1000 pasos (o más en distribuciones complejas).
+- Usar muestreo por importancia con una propuesta muy distinta de la objetivo. Unas pocas muestras reciben pesos enormes y hacen la estimación poco fiable. Vigila el tamaño de muestra efectivo: ESS = (sum w_i)^2 / sum(w_i^2).
+- Usar temperatura > 0 en tareas que necesitan salida determinista (p. ej. clasificación, extracción estructurada). Usa generación codiciosa (T=0) o búsqueda por haz en su lugar.
+- No combinar top-p con temperatura. La temperatura por sí sola no elimina los tokens basura de la cola larga. Top-p sí.
+- Propagar gradientes a través de una operación de muestreo estándar. Usa el truco de reparametrización para continuo (gaussiano) y Gumbel-Softmax para discreto (categorical).
 
-## Quick reference: variance reduction techniques
+## Referencia rápida: técnicas de reducción de varianza
 
-| Technique | How it works | Variance reduction |
+| Técnica | Cómo funciona | Reducción de varianza |
 |---|---|---|
-| Stratified sampling | Divide space into strata, sample each | Always <= standard MC |
-| Antithetic variates | Use both U and 1-U | Works for monotone functions |
-| Control variates | Subtract a known-mean variable | Proportional to correlation |
-| Importance sampling | Reweight samples from a better proposal | Depends on proposal quality |
-| Latin hypercube | Stratify each dimension independently | Better than stratified in high-d |
+| Muestreo estratificado | Divide el espacio en estratos y muestrea cada uno | Siempre <= MC estándar |
+| Variables antitéticas | Usa tanto U como 1-U | Funciona con funciones monótonas |
+| Variables de control | Resta una variable de media conocida | Proporcional a la correlación |
+| Muestreo por importancia | Repondera muestras de una propuesta mejor | Depende de la calidad de la propuesta |
+| Hipercubo latino | Estratifica cada dimensión de forma independiente | Mejor que el estratificado en d alta |

@@ -40,15 +40,16 @@ module.exports = figure('fig-8-4', {
   f.text(20, 144, 'entrenador', { size: 12, weight: 700, hue: 'blue' });
   f.text(20, 162, 'pesos, optimizador', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(px(t1), 128, px(t4) - px(t1), 40, { hue: 'blue' });
-  f.text((px(t2) + px(t3)) / 2, 153, `entrenamiento ${(t3 - t2).toFixed(1)} s, con ${v('log_probs_time_s').toFixed(1)} s de log-probs`, { size: 11.5, anchor: 'middle', hue: 'blue' });
+  f.text((px(t2) + px(t3)) / 2, 143, `entrenamiento ${(t3 - t2).toFixed(1)} s,`, { size: 11.5, anchor: 'middle', hue: 'blue' });
+  f.text((px(t2) + px(t3)) / 2, 160, `con ${v('log_probs_time_s').toFixed(1)} s de log-probs`, { size: 11, anchor: 'middle', hue: 'blue' });
 
   f.line(px(t1), 50, px(t1), 176, { style: 'state', head: false, packet: false });
   f.line(px(t4), 50, px(t4), 176, { style: 'state', head: false, packet: false });
-  f.text(px(t1) + 4, 196, `onload del entrenador ${v('wake_up_time_s').toFixed(2)} s`, { size: 11, hue: 'amber' });
-  f.text(px(t4) - 4, 196, `offload del entrenador ${v('sleep_time_s').toFixed(2)} s`, { size: 11, anchor: 'end', hue: 'amber' });
-  f.text(px(t4) - 4, 214, `luego la actualización ${v('update_weights_time_s').toFixed(2)} s`, { size: 11, anchor: 'end', hue: 'amber' });
+  f.text(px(t1) + 4, 196, `onload ${v('wake_up_time_s').toFixed(2)} s`, { size: 11, hue: 'amber' });
+  f.text(px(t4) - 4, 196, `offload ${v('sleep_time_s').toFixed(2)} s`, { size: 11, anchor: 'end', hue: 'amber' });
+  f.text(px(t4) - 4, 232, `luego la actualización ${v('update_weights_time_s').toFixed(2)} s`, { size: 11, anchor: 'end', hue: 'amber' });
 
-  f.text(20, 252, 'Solo un lado sostiene la memoria de GPU a la vez.', { size: 12, serif: true });
-  f.text(20, 274, 'Los traspasos temporizados toman unos 2 s de un paso de unos 2.5 minutos.', { size: 12, serif: true });
-  f.text(20, 304, `Una mediana de ${untimed.toFixed(1)} s de cada paso no tiene temporizador, como la liberación del motor.`, { size: 11.5, serif: true, hue: 'ink-soft' });
+  f.text(20, 262, 'Solo un lado sostiene la memoria de GPU a la vez.', { size: 12, serif: true });
+  f.text(20, 284, 'Los traspasos temporizados toman unos 2 s de un paso de unos 2.5 minutos.', { size: 12, serif: true });
+  f.text(20, 314, `Una mediana de ${untimed.toFixed(1)} s de cada paso no tiene temporizador, como la liberación del motor.`, { size: 11.5, serif: true, hue: 'ink-soft' });
 });

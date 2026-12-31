@@ -24,7 +24,7 @@
     return svgEl('text', { x: x, y: y, 'text-anchor': anchor || 'middle', 'font-family': 'var(--font-mono,monospace)', 'font-size': size || '10', fill: fill || INK }, [document.createTextNode(s)]);
   }
   function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
-  function money(x) { return '$' + (x >= 100 ? Math.round(x).toLocaleString('en-US') : x.toFixed(2)); }
+  function money(x) { return '$' + (x >= 100 ? Math.round(x).toLocaleString('es-ES') : x.toFixed(2).replace('.', ',')); }
   function erf(x) {
     var s = x < 0 ? -1 : 1; x = Math.abs(x);
     var t = 1 / (1 + 0.3275911 * x);
@@ -70,22 +70,22 @@
       svg.appendChild(svgEl('circle', { cx: px(state.stale), cy: py(online), r: '4.5', fill: WARN }));
       svg.appendChild(txt(R, py(online) - 6, 'online', '10', WARN, 'end'));
       svg.appendChild(txt(R, py(batchCost(XMAX, state.rpd)) + 14, 'batch', '10', BP, 'end'));
-      svg.appendChild(txt(px(JOB_H) + 4, T + 12, 'batch impossible', '9', MUTE, 'start'));
-      svg.appendChild(txt((L + R) / 2, B + 26, 'max staleness allowed (hours)  ·  cost per day on a log scale', '9', MUTE));
+      svg.appendChild(txt(px(JOB_H) + 4, T + 12, 'batch imposible', '9', MUTE, 'start'));
+      svg.appendChild(txt((L + R) / 2, B + 26, 'staleness máximo permitido (horas)  ·  costo por día en escala log', '9', MUTE));
       [0, 12, 24, 36, 48].forEach(function (v) { svg.appendChild(txt(px(v), B + 12, String(v), '9', MUTE)); });
       var pick = !isFinite(batch) || online < batch ? 'online' : 'batch';
-      num.innerHTML = pick + ' <small>is cheaper at these budgets</small>';
-      meta.textContent = 'batch ' + (isFinite(batch) ? money(batch) + '/day, ' + (24 / (state.stale - JOB_H)).toFixed(1) + ' runs/day' : 'cannot meet the limit') +
-        '  ·  online ' + money(online) + '/day, ' + replicas(state.rpd) + ' replicas';
-      formula.textContent = 'batch = 2M users × 24/(staleness − 1 h job) × $0.40/M + lookups  ·  online = replicas for peak QPS (3 × average) × $0.50/h × 24';
+      num.innerHTML = pick + ' <small>es más barato con estos presupuestos</small>';
+      meta.textContent = 'batch ' + (isFinite(batch) ? money(batch) + '/día, ' + (24 / (state.stale - JOB_H)).toFixed(1).replace('.', ',') + ' ejecuciones/día' : 'no puede cumplir el límite') +
+        '  ·  online ' + money(online) + '/día, ' + replicas(state.rpd) + ' réplicas';
+      formula.textContent = 'batch = 2M usuarios × 24/(staleness − 1 h de job) × $0.40/M + lookups  ·  online = réplicas para QPS pico (3 × promedio) × $0.50/h × 24';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'rpd', 'requests per day (millions)', 0.1, 50, 0.1),
-      slider(state, 'stale', 'max staleness (hours)', 0.5, 48, 0.5)
+      slider(state, 'rpd', 'solicitudes por día (millones)', 0.1, 50, 0.1),
+      slider(state, 'stale', 'staleness máximo (horas)', 0.5, 48, 0.5)
     ]);
-    host.appendChild(shell('BATCH VS ONLINE', 'drag traffic and freshness',
+    host.appendChild(shell('LOTE VS ONLINE', 'arrastra tráfico y frescura',
       grid, [svg, num, meta, formula],
-      'Batch scoring computes a score for every user on each run, so its cost grows as the freshness limit gets shorter. Online serving pays for replicas sized for peak traffic, so its cost follows requests and ignores freshness. Below one hour, a one-hour batch job cannot meet the limit at all. The prices are round numbers for the exercise.'));
+      'El scoring batch calcula una puntuación por cada usuario en cada ejecución, así que su costo crece conforme el límite de frescura se acorta. El serving online paga por réplicas dimensionadas para el tráfico pico, así que su costo sigue a las solicitudes e ignora la frescura. Por debajo de una hora, un job batch de una hora no puede cumplir el límite en absoluto. Los precios son números redondos para el ejercicio.'));
     state._render();
   }
 
@@ -119,21 +119,21 @@
       }
       svg.appendChild(svgEl('line', { x1: L, y1: B, x2: R, y2: B, stroke: SOFT, 'stroke-width': '1' }));
       svg.appendChild(svgEl('line', { x1: L, y1: py(0.1), x2: R, y2: py(0.1), stroke: MUTE, 'stroke-width': '1', 'stroke-dasharray': '3 3' }));
-      svg.appendChild(txt(L, py(0.1) - 4, '10% per bin in the reference', '9', MUTE, 'start'));
-      svg.appendChild(txt(L + 5 * slot, B + 16, 'bins = deciles of the reference window  ·  grey reference, blue current', '9', MUTE));
-      svg.appendChild(txt(R, T + 4, 'bars above 80% are clipped', '8', MUTE, 'end'));
-      var band = psi < 0.1 ? 'stable, below 0.1' : psi < 0.25 ? 'moderate, 0.1 to 0.25' : 'significant, above 0.25';
-      num.innerHTML = psi.toFixed(3) + ' <small>PSI · ' + band + '</small>';
-      meta.textContent = 'KS D = ' + ks.toFixed(3) + '  ·  largest change in bin ' + (worst + 1) + ': 10% → ' + (cur[worst] * 100).toFixed(1) + '%';
-      formula.textContent = 'PSI = Σ (current − reference) × ln(current / reference), summed over the 10 bins';
+      svg.appendChild(txt(L, py(0.1) - 4, '10% por bin en la referencia', '9', MUTE, 'start'));
+      svg.appendChild(txt(L + 5 * slot, B + 16, 'bins = deciles de la ventana de referencia  ·  gris referencia, azul actual', '9', MUTE));
+      svg.appendChild(txt(R, T + 4, 'las barras por encima de 80% están recortadas', '8', MUTE, 'end'));
+      var band = psi < 0.1 ? 'estable, por debajo de 0,1' : psi < 0.25 ? 'moderado, 0,1 a 0,25' : 'significativo, por encima de 0,25';
+      num.innerHTML = psi.toFixed(3).replace('.', ',') + ' <small>PSI · ' + band + '</small>';
+      meta.textContent = 'KS D = ' + ks.toFixed(3).replace('.', ',') + '  ·  mayor cambio en el bin ' + (worst + 1) + ': 10% → ' + (cur[worst] * 100).toFixed(1).replace('.', ',') + '%';
+      formula.textContent = 'PSI = Σ (actual − referencia) × ln(actual / referencia), sumado sobre los 10 bins';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'shift', 'mean shift (reference std units)', -2, 2, 0.05),
-      slider(state, 'spread', 'spread ratio (current std / reference std)', 0.5, 2, 0.05)
+      slider(state, 'shift', 'desplazamiento de media (unidades de desviación de la referencia)', -2, 2, 0.05),
+      slider(state, 'spread', 'razón de dispersión (desviación actual / desviación de referencia)', 0.5, 2, 0.05)
     ]);
-    host.appendChild(shell('POPULATION STABILITY INDEX', 'drag the drift',
+    host.appendChild(shell('ÍNDICE DE ESTABILIDAD DE POBLACIÓN', 'arrastra la deriva',
       grid, [svg, num, meta, formula],
-      'The reference window is cut into ten bins that each hold 10 percent of its values. Move the current window and the share in each bin changes. PSI adds up those changes, weighted by the log ratio. A bin that grows from 10 to 30 percent adds much more than one that grows to 12. The 0.1 and 0.25 bands are a credit-scoring rule of thumb, not a statistical test.'));
+      'La ventana de referencia se corta en diez bins que cada uno contiene el 10 por ciento de sus valores. Mueve la ventana actual y la proporción en cada bin cambia. PSI suma esos cambios, ponderados por la razón logarítmica. Un bin que crece de 10 a 30 por ciento aporta mucho más que uno que crece a 12. Las bandas de 0,1 y 0,25 son una regla de pulgar de scoring crediticio, no una prueba estadística.'));
     state._render();
   }
 
@@ -164,26 +164,26 @@
       }
       if (chosen >= 0) svg.appendChild(svgEl('circle', { cx: px(ROWS[chosen][0]), cy: AXIS, r: '11', fill: 'none', stroke: BP, 'stroke-width': '2' }));
       svg.appendChild(svgEl('line', { x1: px(state.label), y1: AXIS - 62, x2: px(state.label), y2: AXIS + 34, stroke: INK, 'stroke-width': '1.6' }));
-      svg.appendChild(txt(px(state.label), AXIS - 66, 'label day ' + state.label, '10', INK));
-      svg.appendChild(txt(px(36), AXIS + 44, 'naive join reads d36', '9', WARN, 'end'));
-      svg.appendChild(txt(L, 16, 'feature rows for one user: value above, event day below  ·  blue band = TTL window', '9', MUTE, 'start'));
+      svg.appendChild(txt(px(state.label), AXIS - 66, 'día de etiqueta ' + state.label, '10', INK));
+      svg.appendChild(txt(px(36), AXIS + 44, 'el join ingenuo lee d36', '9', WARN, 'end'));
+      svg.appendChild(txt(L, 16, 'filas de features para un usuario: valor arriba, día del evento abajo  ·  banda azul = ventana TTL', '9', MUTE, 'start'));
       var future = 0;
       for (i = 0; i < ROWS.length; i++) if (ROWS[i][0] > state.label) future++;
       if (chosen >= 0) {
-        num.innerHTML = ROWS[chosen][1] + ' <small>joined from day ' + ROWS[chosen][0] + ', ' + (state.label - ROWS[chosen][0]) + ' days old</small>';
+        num.innerHTML = ROWS[chosen][1] + ' <small>unido desde el día ' + ROWS[chosen][0] + ', con ' + (state.label - ROWS[chosen][0]) + ' días de antigüedad</small>';
       } else {
-        num.innerHTML = 'none <small>no row inside the TTL, so the default value is used</small>';
+        num.innerHTML = 'ninguno <small>sin filas dentro del TTL, así que se usa el valor por defecto</small>';
       }
-      meta.textContent = future + ' future row' + (future === 1 ? '' : 's') + ' hidden from this label  ·  naive latest join returns ' + ROWS[ROWS.length - 1][1] + ' from day 36' + (state.label < 36 ? ', which leaks the future' : '');
-      formula.textContent = 'join a row when row.day ≤ label.day and label.day − row.day ≤ TTL, then take the latest one';
+      meta.textContent = future + ' fila futura' + (future === 1 ? '' : 's') + ' oculta de esta etiqueta  ·  el join ingenuo más reciente devuelve ' + ROWS[ROWS.length - 1][1] + ' del día 36' + (state.label < 36 ? ', lo que filtra el futuro' : '');
+      formula.textContent = 'une una fila cuando row.day ≤ label.day y label.day − row.day ≤ TTL, luego toma la más reciente';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'label', 'label day', 0, 40, 1),
-      slider(state, 'ttl', 'TTL (days)', 1, 20, 1)
+      slider(state, 'label', 'día de etiqueta', 0, 40, 1),
+      slider(state, 'ttl', 'TTL (días)', 1, 20, 1)
     ]);
-    host.appendChild(shell('POINT-IN-TIME JOIN', 'drag the label day',
+    host.appendChild(shell('POINT-IN-TIME JOIN', 'arrastra el día de etiqueta',
       grid, [svg, num, meta, formula],
-      'A training row for a label at day t can only use feature values that existed at day t. The point-in-time join takes the latest row on or before the label day, and drops it if it is older than the TTL. A naive join on the user ID takes the newest row in the table. That row often comes from after the label and copies the future into training.'));
+      'Una fila de entrenamiento para una etiqueta en el día t solo puede usar valores de features que existían en el día t. El point-in-time join toma la fila más reciente en o antes del día de etiqueta, y la descarta si es más vieja que el TTL. Un join ingenuo por ID de usuario toma la fila más nueva de la tabla. Esa fila a menudo viene de después de la etiqueta y copia el futuro al entrenamiento.'));
     state._render();
   }
 

@@ -1,6 +1,6 @@
 # Fuentes
 
-> El manual se apoya en una versión fijada, un SDK de referencia, cinco SDK más, un kit de pruebas, y un kit de capturas, y nombra cada lugar donde esas fuentes discrepan.
+> El manual se apoya en una versión fijada, un SDK de referencia, cinco SDK más, un kit de pruebas y un kit de capturas, y nombra sus discrepancias.
 
 [Cómo leer este manual](#s-front) clasifica las fuentes y describe el kit. Esta página fija sus versiones, lista los conflictos entre ellas, y registra lo que el proyecto cambió después del tag.
 
@@ -14,7 +14,7 @@
 | SDK de referencia | `a2a-sdk` 1.2.2, tag `v1.2.2` de [github.com/a2aproject/a2a-python](https://github.com/a2aproject/a2a-python), commit `2f9e44af243df5c7c7a3da361c8d095324bcd5e3`, Apache License 2.0 |
 | Kit de capturas | [la carpeta del kit](manuals/a2a-101/capture), solo biblioteca estándar, descrita en [el README del kit](manuals/a2a-101/capture/README.md) |
 
-El changelog data la versión el 2026-05-26, y el banner de la especificación todavía nombra 1.0.0 como la última versión ([conflicto D16](#s-ref-sources-the-conflict-register)). El manual cita al SDK de referencia como `sdk` con una ruta bajo `src/a2a/`, y nunca lo transcribe.
+El changelog data la versión el 2026-05-26. El banner de la especificación todavía nombra 1.0.0 como la última versión ([conflicto D16](#s-ref-sources-the-conflict-register)). El manual cita al SDK de referencia como `sdk` con una ruta bajo `src/a2a/`, y nunca lo transcribe.
 
 ## Archivos vendorizados {#s-ref-sources-vendored-files}
 
@@ -27,11 +27,11 @@ El changelog data la versión el 2026-05-26, y el banner de la especificación t
 | specification-main.md | `docs/specification.md` en main en `679ab3a`, 3618 líneas, sin publicar | `spec-main` y un número de sección, solo para reglas añadidas después del tag |
 | docs.md | Catorce páginas del proyecto en 3019 líneas, no normativo. Esta edición añade `multi-tenancy`, `custom-protocol-bindings`, y `extension-and-binding-governance`. | `docs` y un nombre de página |
 
-La sección 1.4 de la spec da la ruta del proto como `spec/a2a.proto`, lo cual está mal ([conflicto D15](#s-ref-sources-the-conflict-register)). Dos briefs indexan estos archivos por línea: [el brief de la spec](manuals/a2a-101/research/brief-spec.md), con 40 hallazgos y el registro abajo, y [el brief de la documentación](manuals/a2a-101/research/brief-docs.md), que señala páginas desactualizadas.
+La sección 1.4 de la spec da la ruta del proto como `spec/a2a.proto`, lo cual está mal ([conflicto D15](#s-ref-sources-the-conflict-register)). Dos briefs indexan estos archivos por línea. [El brief de la spec](manuals/a2a-101/research/brief-spec.md) tiene 40 hallazgos y el registro abajo. [El brief de la documentación](manuals/a2a-101/research/brief-docs.md) señala páginas desactualizadas.
 
 ## Los SDK y el kit de pruebas
 
-Las secciones del cuerpo comparan seis SDK oficiales y el kit de pruebas oficial, cada uno leído en un tag. El manual cita al SDK de referencia como `sdk`, y a los otros como `sdk-go`, `sdk-java`, `sdk-js`, `sdk-dotnet`, y `sdk-rust`, con una ruta de archivo y el tag. Los parafrasea y nunca los transcribe.
+Se comparan seis SDK oficiales y el kit de pruebas oficial, cada uno leído en un tag. El manual cita al SDK de referencia como `sdk`, y a los otros como `sdk-go`, `sdk-java`, `sdk-js`, `sdk-dotnet`, y `sdk-rust`, con ruta y tag. Los parafrasea y nunca los transcribe.
 
 | Repositorio | Clave de fuente | Tag | Commit | Fecha |
 |---|---|---|---|---|
@@ -92,7 +92,7 @@ Esta tabla condensa la sección 12.2 de [el brief de la spec](manuals/a2a-101/re
 
 ## Discrepancias encontradas después del registro {#s-ref-sources-discrepancies-found-after-the-register}
 
-La investigación de esta edición encontró veinte lugares más donde una página de documentación, un apéndice, o una muestra discrepan del proto o de la spec. Ninguno cambia lo que sigue el manual. La última columna dice si main todavía tiene el texto, revisado el 2026-10-06.
+Esta edición encontró veinte lugares más donde una página, un apéndice o una muestra discrepan del proto o de la spec. Ninguno cambia lo que sigue el manual. La última columna dice si main todavía tiene el texto, revisado el 2026-10-06.
 
 | ID | Lo que dicen las fuentes | Lo que sigue el manual | Discutido en | En main |
 |---|---|---|---|---|

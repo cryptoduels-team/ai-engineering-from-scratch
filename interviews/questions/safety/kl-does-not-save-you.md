@@ -30,7 +30,7 @@ Con un término KL la curva gold igualmente sube, alcanza un pico y cae a medida
 
 ### Goodhart catastrófico
 
-Supón que el error del proxy tiene colas pesadas: en algún lugar bajo el modelo de referencia hay inputs que el proxy ama mucho más de lo que el gold los ama. La restricción KL limita la distancia total entre la política y la referencia. No impide que la política concentre esa distancia permitida exactamente en esos inputs, porque ya tienen soporte bajo la referencia. El resultado es una política que puntúa arbitrariamente bien en el proxy y no mejor que la línea base en el gold.
+Supón que el error del proxy tiene colas pesadas: en algún lugar bajo el modelo de referencia hay inputs que el proxy ama mucho más de lo que el gold los ama. La restricción KL limita la distancia total entre la política y la referencia. No impide que la política concentre esa distancia permitida exactamente en esas entradas, porque ya tienen soporte bajo la referencia. El resultado es una política que puntúa arbitrariamente bien en el proxy y no mejor que la línea base en el gold.
 
 ### Por qué la condición es plausible
 
@@ -48,7 +48,7 @@ Un reward model es una medición acotada de un mundo no acotado. La lección arg
 - **Nivel 3:** ¿Qué restringe una penalización KL y qué deja libre? Esperado: la distancia de la distribución de la política respecto de la referencia; en qué modos de reward alto bajo la referencia concentra la política su masa.
 - **Nivel 3:** ¿Cómo pueden varios reward models hacer lo que un modelo con penalización no puede? Esperado: el optimizador puede encontrar el error de cola de un reward model, pero el mínimo sobre varios modelos solo paga donde todos se equivocan juntos.
 - **Nivel 4:** ¿Cambiar a una pérdida de preferencia directa elimina el problema? Esperado: no; la familia de alineamiento directo tiene su propia ley de escala para la sobre optimización, así que aplica el mismo monitoreo.
-- **Nivel 4:** Convierte esto en una regla operativa para una corrida de entrenamiento. Esperado: graficar el gold contra la distancia KL con etiquetas reservadas, detenerse en el pico empírico, y tratar un proxy que sube con un gold plano como la alarma sea cual sea el coeficiente KL.
+- **Nivel 4:** Convierte esto en una regla operativa para una ejecución de entrenamiento. Esperado: graficar el gold contra la distancia KL con etiquetas reservadas, detenerse en el pico empírico, y tratar un proxy que sube con un gold plano como la alarma sea cual sea el coeficiente KL.
 
 ## Respuestas equivocadas
 

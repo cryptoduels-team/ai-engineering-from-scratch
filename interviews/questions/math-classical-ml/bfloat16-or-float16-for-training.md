@@ -38,9 +38,9 @@ La mantisa fija la precisión, el exponente fija el rango. El entrenamiento nece
 - Overflow: una activación por encima de 65,504 se vuelve inf, y inf envenena todo valor aguas abajo.
 - Underflow: los gradientes suelen andar por 1e-8 o menos, y float16 redondea a cero cualquier cosa por debajo de unos 6e-8. Los pesos dejan de moverse, sin ningún error.
 
-### Loss scaling
+### Escalado de la pérdida
 
-La precisión mixta mantiene una copia master en float32 de los pesos, corre los passes forward y backward en el formato de 16 bits, y computa la loss en float32. Para mantener los gradientes float16 por encima del piso de underflow, multiplica la loss por una constante grande como 1024 antes del backward, así que cada gradiente es 1024 veces más grande, luego divide los gradientes por la misma constante antes del update. El update no cambia. El dynamic loss scaling empieza alto, en 65536 en la lección, reduce la escala a la mitad en el primer gradiente inf, y la duplica de nuevo tras una racha de pasos limpios.
+La precisión mixta mantiene una copia master en float32 de los pesos, corre los passes forward y backward en el formato de 16 bits, y computa la pérdida en float32. Para mantener los gradientes float16 por encima del piso de underflow, multiplica la pérdida por una constante grande como 1024 antes del backward, así que cada gradiente es 1024 veces más grande, luego divide los gradientes por la misma constante antes del update. El update no cambia. El dynamic loss scaling empieza alto, en 65536 en la lección, reduce la escala a la mitad en el primer gradiente inf, y la duplica de nuevo tras una racha de pasos limpios.
 
 ### Por qué bfloat16 se salta la mayor parte de esto
 
@@ -48,7 +48,7 @@ bfloat16 son los 16 bits altos de un float32: suelta los bits bajos de la mantis
 
 ### Síntomas que apuntan aquí
 
-La lista de bugs de la lección tiene tres entradas con esta causa: precisión de validación de 1 a 3 por ciento por debajo del paper tras pasarse a float16, normas de gradiente de 0.0 en algunas capas, y una corrida que diverge tras moverse de float32 a float16. Los arreglos son loss scaling o bfloat16.
+La lista de bugs de la lección tiene tres entradas con esta causa: precisión de validación de 1 a 3 por ciento por debajo del paper tras pasarse a float16, normas de gradiente de 0.0 en algunas capas, y una ejecución que diverge tras moverse de float32 a float16. Los arreglos son loss scaling o bfloat16.
 
 ## Seguimientos
 
@@ -61,7 +61,7 @@ La lista de bugs de la lección tiene tres entradas con esta causa: precisión d
 
 - "Más bits de mantisa significa mejor entrenamiento, así que gana float16." El entrenamiento está limitado por el rango; un spike de logit pasado 65,504 se vuelve inf en float16 y está bien en bfloat16.
 - "Loss scaling cambia el resultado del entrenamiento." Dividir los gradientes por el mismo factor antes del update da el mismo update; la escala solo eleva los valores pequeños por encima del piso de underflow.
-- "Usa bfloat16 en todas partes, inferencia incluida." Los valores de inferencia están acotados y la precisión extra de float16 ayuda ahí; la lección hace de float16 el default de inferencia.
+- "Usa bfloat16 en todas partes, inferencia incluida." Los valores de inferencia están acotados y la precisión extra de float16 ayuda ahí; la lección hace de float16 el valor predeterminado de inferencia.
 
 ## Enseñado en
 

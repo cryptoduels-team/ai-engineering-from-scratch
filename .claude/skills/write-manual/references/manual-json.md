@@ -1,8 +1,8 @@
 # manual.json
 
-`manual.json` is the manifest of one manual. It holds the identity, the pin, the palette, the ranked sources, and the order of parts and sections. The build validates it against a JSON Schema (draft 2020-12) and rejects any field that the schema does not define.
+`manual.json` es el manifiesto de un manual. Guarda la identidad, la fijación, la paleta, las fuentes jerarquizadas y el orden de partes y secciones. La construcción lo valida contra un JSON Schema (draft 2020-12) y rechaza cualquier campo que el esquema no defina.
 
-## Directory layout
+## Disposición de directorios
 
 ```text
 manuals/<id>/
@@ -18,49 +18,49 @@ manuals/<id>/
   research/sources/           vendored primary sources, with their license
 ```
 
-The `<id>` is lowercase and hyphenated, such as `a2a-101`, and it equals the directory name.
+El `<id>` va en minúscula y con guiones, como `a2a-101`, y es igual al nombre del directorio.
 
-## Fields
+## Campos
 
-| Field | Required | Rule |
+| Campo | Obligatorio | Regla |
 |---|---|---|
-| `id` | yes | matches `^[a-z0-9]+(?:-[a-z0-9]+)*$` |
-| `title`, `subtitle`, `summary` | yes | the name, the one-line scope, and a one-paragraph pitch |
-| `audience` | yes | who the reader is and what they already know |
-| `edition` | yes | `YYYY.MM` |
-| `status` | yes | `draft` builds the page but does not list it. `ready` lists it and adds the PDF to each release. |
-| `pin` | yes | `subject`, `version`, `source` (an `https://` URL), `commit` (7 or more characters), `date`, `verified` (both `YYYY-MM-DD`) |
-| `outcomes` | yes | at least 3 things the reader can do after the manual |
-| `palette` | yes | at least 3 entries of `hue` and `meaning` |
-| `sources` | yes | the ranked list, each with `name`, `path`, `usedFor` |
-| `quoteSources` | no | citation key to a vendored file, or `null` for a key whose quotes cannot be checked |
-| `capture` | no | `run` and `check` argv arrays, run from the manual directory, and optional `timeoutSeconds` (default 300) |
-| `front` | no | the front matter file, such as `front.md` |
-| `plate` | no | the cover figure: `figure`, `title`, `caption` |
-| `parts` | yes | ordered parts: `number`, `title`, `thesis`, optional `summary`, `accent`, `sections` |
-| `reference` | no | `title`, `thesis`, `summary`, `accent`, and `sections` |
-| `related` | no | repository paths of lessons that go deeper |
+| `id` | sí | coincide con `^[a-z0-9]+(?:-[a-z0-9]+)*$` |
+| `title`, `subtitle`, `summary` | sí | el nombre, el alcance en una línea y una presentación de un párrafo |
+| `audience` | sí | quién es el lector y qué sabe ya |
+| `edition` | sí | `YYYY.MM` |
+| `status` | sí | `draft` construye la página pero no la lista. `ready` la lista y añade el PDF a cada release. |
+| `pin` | sí | `subject`, `version`, `source` (una URL `https://`), `commit` (7 caracteres o más), `date`, `verified` (ambos `YYYY-MM-DD`) |
+| `outcomes` | sí | al menos 3 cosas que el lector puede hacer después del manual |
+| `palette` | sí | al menos 3 entradas de `hue` y `meaning` |
+| `sources` | sí | la lista jerarquizada, cada una con `name`, `path`, `usedFor` |
+| `quoteSources` | no | clave de cita a archivo incluido, o `null` para una clave cuyas citas no se pueden comprobar |
+| `capture` | no | listas de argv `run` y `check`, ejecutadas desde el directorio del manual, y `timeoutSeconds` opcional (300 por defecto) |
+| `front` | no | el archivo de front matter, como `front.md` |
+| `plate` | no | la figura de cubierta: `figure`, `title`, `caption` |
+| `parts` | sí | partes ordenadas: `number`, `title`, `thesis`, `summary` opcional, `accent`, `sections` |
+| `reference` | no | `title`, `thesis`, `summary`, `accent` y `sections` |
+| `related` | no | rutas del repositorio de lecciones que profundizan |
 
-Section ids are `<part>.<n>` in order, such as `3.2`. Reference ids are `R.<n>`. Each section entry is `{ "id": "3.2", "file": "sections/3-2-part.md" }`.
+Los ids de sección son `<part>.<n>` en orden, como `3.2`. Los ids de referencia son `R.<n>`. Cada entrada de sección es `{ "id": "3.2", "file": "sections/3-2-part.md" }`.
 
-Citation keys match `^[a-z][a-z0-9-]*$`, such as `spec`, `proto`, `docs`, `sdk`, or `spec-main`.
+Las claves de cita coinciden con `^[a-z][a-z0-9-]*$`, como `spec`, `proto`, `docs`, `sdk` o `spec-main`.
 
-## Hues
+## Tonos
 
-The ten hues are `grey`, `blue`, `teal`, `violet`, `green`, `amber`, `plum`, `olive`, `indigo`, and `rose`. Four of them have the same meaning in every manual:
+Los diez tonos son `grey`, `blue`, `teal`, `violet`, `green`, `amber`, `plum`, `olive`, `indigo` y `rose`. Cuatro tienen el mismo significado en todo manual:
 
-| Hue | Fixed meaning |
+| Tono | Significado fijo |
 |---|---|
-| `rose` | failure: errors, crashes, aborts, lost work |
-| `grey` | outside the subject: the host, the operator, out of scope |
-| `amber` | lifecycle: tasks, phases, state machines |
-| `teal` | durable state: storage and committed records |
+| `rose` | fallo: errores, caídas, abortos, trabajo perdido |
+| `grey` | fuera del tema: el host, el operador, fuera de alcance |
+| `amber` | ciclo de vida: tareas, fases, máquinas de estados |
+| `teal` | estado duradero: almacenamiento y registros confirmados |
 
-Give `blue`, `violet`, `green`, `plum`, `olive`, and `indigo` one meaning each for your manual. A hue keeps that meaning in every figure of the manual.
+Dales a `blue`, `violet`, `green`, `plum`, `olive` e `indigo` un significado cada uno para tu manual. Un tono conserva ese significado en cada figura del manual.
 
-## Starter file
+## Archivo de inicio
 
-Replace every value. Keep the field names and the shapes.
+Sustituye cada valor. Mantén los nombres de campo y las formas.
 
 ```json
 {
@@ -132,4 +132,4 @@ Replace every value. Keep the field names and the shapes.
 }
 ```
 
-Inside the AI Engineering from Scratch repo, the schema is `manuals/manual.schema.json`, and `manuals/a2a-101/manual.json` is a complete example.
+Dentro del repositorio AI Engineering from Scratch, el esquema es `manuals/manual.schema.json`, y `manuals/a2a-101/manual.json` es un ejemplo completo.

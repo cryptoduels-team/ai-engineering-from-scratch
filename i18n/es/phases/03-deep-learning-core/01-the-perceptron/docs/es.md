@@ -33,15 +33,15 @@ graph LR
     x1["x1"] -- "w1" --> sum["Σ(wi*xi) + b"]
     x2["x2"] -- "w2" --> sum
     x3["x3"] -- "w3" --> sum
-    bias["bias"] --> sum
+    bias["sesgo"] --> sum
     sum --> step["step(z)"]
-    step --> out["output (0 or 1)"]
+    step --> out["salida (0 o 1)"]
 ```
 
 La función escalón es brutal: si la suma ponderada más el sesgo es $\ge 0$, produce 1. De lo contrario, produce 0.
 
 ```math
-\text{step}(z) = \begin{cases} 1 & \text{if } z \ge 0 \\ 0 & \text{if } z < 0 \end{cases}
+\text{escalón}(z) = \begin{cases} 1 & \text{si } z \ge 0 \\ 0 & \text{si } z < 0 \end{cases}
 ```
 
 Esto es un clasificador lineal. Los pesos y el sesgo definen una línea (o hiperplano en dimensiones superiores) que divide el espacio de entrada en dos regiones.
@@ -53,12 +53,12 @@ Para dos entradas, el perceptrón traza una línea a través del espacio 2D:
 ```
   x2
   ┤
-  │  Class 1        /
+  │  Clase 1        /
   │    (0)          /
   │                /
   │               / w1·x1 + w2·x2 + b = 0
   │              /
-  │             /     Class 2
+  │             /     Clase 2
   │            /        (1)
   ┼───────────/──────────── x1
 ```
@@ -70,11 +70,11 @@ Todo lo que está a un lado de la línea produce 0. Todo lo que está al otro la
 La regla de aprendizaje del perceptrón es simple:
 
 ```
-For each training example (x, y_true):
+Para cada ejemplo de entrenamiento (x, y_true):
     y_pred = predict(x)
     error = y_true - y_pred
 
-    For each weight:
+    Para cada peso:
         w_i = w_i + learning_rate * error * x_i
     bias = bias + learning_rate * error
 ```
@@ -86,7 +86,7 @@ Si la predicción es correcta, $\text{error} = 0$, nada cambia. Si predice 0 per
 Aquí es donde falla. Mira estas compuertas lógicas:
 
 ```
-AND gate:           OR gate:            XOR gate:
+AND:                OR:                       XOR:
 x1  x2  out         x1  x2  out         x1  x2  out
 0   0   0           0   0   0           0   0   0
 0   1   0           0   1   1           0   1   1
@@ -97,14 +97,14 @@ x1  x2  out         x1  x2  out         x1  x2  out
 AND y OR son linealmente separables: puedes trazar una sola línea para separar los 0 de los 1. XOR no lo es. Ninguna sola línea puede separar [0,1] y [1,0] de [0,0] y [1,1].
 
 ```
-AND (separable):        XOR (not separable):
+AND (separable):        XOR (no separable):
 
   x2                      x2
   1 ┤  0     1            1 ┤  1     0
     │     /                 │
   0 ┤  0 / 0              0 ┤  0     1
     ┼──/──────── x1         ┼──────────── x1
-       line works!          no single line works!
+       la línea funciona!   ninguna línea sola funciona!
 ```
 
 Este es un límite fundamental. Un solo perceptrón solo puede resolver problemas linealmente separables. Minsky y Papert lo demostraron en 1969 y esto casi mató la investigación en redes neuronales durante una década.
@@ -212,17 +212,17 @@ Nunca convergerá. Esta es la prueba contundente de que un solo perceptrón no p
 
 ### Paso 4: Resolver XOR con dos capas
 
-El truco: $\text{XOR} = (x_1 \text{ OR } x_2) \text{ AND NOT } (x_1 \text{ AND } x_2)$. Combina tres perceptrones:
+El truco: $\text{XOR} = (x_1 \text{ O } x_2) \text{ Y NO } (x_1 \text{ Y } x_2)$. Combina tres perceptrones:
 
 ```mermaid
 graph LR
-    x1["x1"] --> OR["OR neuron"]
-    x1 --> NAND["NAND neuron"]
+    x1["x1"] --> OR["neurona OR"]
+    x1 --> NAND["neurona NAND"]
     x2["x2"] --> OR
     x2 --> NAND
-    OR --> AND["AND neuron"]
+    OR --> AND["neurona AND"]
     NAND --> AND
-    AND --> out["output"]
+    AND --> out["salida"]
 ```
 
 ```python

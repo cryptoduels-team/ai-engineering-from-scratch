@@ -1,61 +1,61 @@
-# Produce simpler candidate paragraphs
+# Propón versiones más sencillas de los párrafos
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 2 of 4
-**Time:** ~2 hours
-**Prerequisites:** Basic TypeScript, JSON objects, arrays and running Node 22.18 or newer. Complete the preceding stages first.
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas
+**Requisitos previos:** Conocimientos básicos de TypeScript, objetos JSON y arreglos. Debes saber usar Node 22.18 o posterior y haber completado las etapas anteriores.
 
-## What you build
+## Qué vas a construir
 
-Make the proposal source visible instead of presenting deterministic editing as model reasoning.
+Haz visible la fuente de la propuesta en lugar de presentar la edición determinista como razonamiento del modelo.
 
-## Public contract
+## Contrato público
 
 ```typescript
 proposeParagraphs(paragraphs:Paragraph[],recorded?:Record<string,string>):{id,candidate,method}[]
 ```
 
-Use a provided recorded proposal by paragraph ID, otherwise apply visible phrase substitutions: in order to -> to, utilize -> use, approximately -> about, prior to -> before, subsequent to -> after, due to the fact that -> because, at this point in time -> now. Preserve paragraph identity. Reject unknown proposal IDs and empty candidates.
+Busca la propuesta guardada para el identificador de cada párrafo. Si no existe, aplica estas sustituciones al texto visible: in order to -> to, utilize -> use, approximately -> about, prior to -> before, subsequent to -> after, due to the fact that -> because, at this point in time -> now. Conserva la identidad del párrafo. Rechaza ids de propuesta desconocidos y candidatos vacíos.
 
-The initial workspace contains public types, function stubs, the CLI, and original input fixtures. Change `main.ts`; the CLI is already supplied. Stages accumulate without replacing your earlier implementation. Tests import the learner workspace selected by `PROJECT_WORKSPACE`.
+El espacio de trabajo inicial contiene los tipos públicos, los esqueletos de funciones, la CLI y las entradas originales de prueba. Cambia `main.ts`; la CLI ya viene provista. Las etapas se acumulan sin reemplazar tu implementación anterior. Las pruebas importan el espacio de trabajo del aprendiz que selecciona `PROJECT_WORKSPACE`.
 
-## Worked example
+## Ejemplo resuelto
 
-`In order to utilize the map scale prior to measuring` becomes `to use the map scale before measuring`. The method field says visible phrase substitutions; it does not claim an LLM generated the candidate.
+`In order to utilize the map scale prior to measuring` se convierte en `to use the map scale before measuring`. El campo method dice sustituciones de frases visibles; no afirma que un LLM generó el candidato.
 
 ```figure
 pj-plain-language-rewrite-desk-2
 ```
 
-Change the figure controls, predict the intermediate values, and compare the calculation with your implementation. The figure explains the mechanism; the grader runs the real functions.
+Cambia los controles de la figura, predice los valores intermedios y compara el cálculo con tu implementación. La figura explica el mecanismo; el evaluador ejecuta las funciones reales.
 
-## Implement and verify
+## Implementa y verifica
 
 ```bash
 python3 scripts/project_test.py plain-language-rewrite-desk --init my-plain-language-rewrite-desk
 python3 scripts/project_test.py plain-language-rewrite-desk --stage 2 --path my-plain-language-rewrite-desk --strict
 ```
 
-Initialize once. The fresh first stage intentionally fails with a named not-implemented error. Preserve the signatures and reject malformed inputs with useful errors. Keep inputs unchanged. Each stage includes separate held-out inputs; passing the demonstration alone is insufficient.
+Inicializa una sola vez. La primera etapa en un espacio nuevo falla de forma intencionada con un error con nombre de no implementado. Conserva las firmas y rechaza las entradas mal formadas con errores útiles. Mantén las entradas sin cambios. Cada etapa incluye entradas reservadas separadas; aprobar la demostración por sí sola no basta.
 
-## Failure cases and hints
+## Casos de fallo y pistas
 
-Protected terms might be touched by a substitution; the comparison stage must catch that. Do not silently accept any proposal.
+Alguna sustitución podría tocar términos protegidos; la etapa de comparación debe detectarlo. No aceptes ninguna propuesta en silencio.
 
-## Use your result
+## Usa el resultado
 
-After stage four, pass a JSON file of your own through the same entry point:
+Después de la etapa cuatro, pasa un archivo JSON propio por el mismo punto de entrada:
 
 ```bash
 cd my-plain-language-rewrite-desk
 node cli.ts sample.json output
 ```
 
-Accepted Markdown, a paragraph-level HTML comparison and revision-decisions.json. Open `output/report.html` and inspect the machine-readable companion files.
+Markdown aceptado, una comparación HTML por párrafos y revision-decisions.json. Abre `output/report.html` e inspecciona los archivos complementarios legibles por máquina.
 
-## Extend it
+## Amplía la solución
 
-Add a real provider adapter behind explicit credentials and report its model/version separately.
+Añade un adaptador real de proveedor detrás de credenciales explícitas e informa de su modelo y versión por separado.
 
-Scope: The baseline uses deterministic phrase substitutions and recorded author proposals. No live model adapter is shipped. Numeric, protected-term and definition checks are lexical safeguards, not a proof that every fact or nuance is preserved. The author reviews meaning.
+Alcance: La base usa sustituciones deterministas de frases y propuestas registradas por el autor. No se incluye ningún adaptador de modelo en vivo. Las comprobaciones de números, términos protegidos y definiciones son salvaguardas léxicas, no una prueba de que cada hecho o matiz se conserve. El autor revisa el significado.

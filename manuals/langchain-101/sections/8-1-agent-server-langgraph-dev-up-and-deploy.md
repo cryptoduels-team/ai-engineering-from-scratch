@@ -1,10 +1,10 @@
 # Agent Server: langgraph dev, up y deploy
 
-> Bajo `langgraph dev`, el servidor corre un job a la vez y agrega 0.6 a 1 s a cada run, y `langgraph up` no arranca sin una key.
+> Bajo `langgraph dev`, el servidor corre un job a la vez y agrega 0.6 a 1 s a cada ejecución, y `langgraph up` no arranca sin una key.
 
-Mueves un agente de un script a `langgraph dev`, y le envías 16 peticiones a la vez. El run mediano toma 71 s, y 66 s de él son de espera antes de que el modelo arranque. Las docs dicen que un worker corre 10 jobs a la vez, y el texto de `--help` dice lo mismo. El servidor corrió uno. Con un modelo en CPU, diez a la vez no es más rápido.
+Mueves un agente de un script a `langgraph dev`, y le envías 16 peticiones a la vez. La ejecución mediana toma 71 s, y 66 s de él son de espera antes de que el modelo arranque. Las docs dicen que un worker corre 10 jobs a la vez, y el texto de `--help` dice lo mismo. El servidor corrió uno. Con un modelo en CPU, diez a la vez no es más rápido.
 
-Al terminar esta sección puedes arrancar `langgraph dev`, fijar sus jobs por worker, y predecir su límite de recursión y su tiempo por run. También puedes elegir una estrategia de double texting desde su efecto registrado, y decir qué necesitan `langgraph up` y `langgraph deploy`.
+Al terminar esta sección puedes iniciar `langgraph dev`, configurar tareas por proceso y prever los límites de tiempo y recursión. Podrás decidir cómo tratar un segundo mensaje durante una ejecución y explicar los requisitos de `langgraph up` y `langgraph deploy`.
 
 ## Los tres comandos
 
@@ -39,7 +39,7 @@ lang: json
 
 `slow` son dos nodos que cada uno duerme la mitad de los `seconds` de la entrada. `loop` es un nodo con una arista de vuelta a sí mismo. Ninguno llama a un modelo. El `agent` de esta app tenía un sustituto de modelo, y esta sección no usa ninguno de sus números.
 
-Los runs de modelo usaron una segunda app, `t15rapp/`, con dos grafos. Su `agent` es un agente `create_agent` con Qwen3 4B en Ollama y una herramienta `add` (`t15rapp/graphs.py`). Su `loopagent` es un agente cuya herramienta siempre dice que lo llamen de nuevo. Ollama corrió en CPU y atendió una llamada a modelo a la vez.
+Las ejecuciones de modelo usaron una segunda app, `t15rapp/`, con dos grafos. Su `agent` es un agente `create_agent` con Qwen3 4B en Ollama y una herramienta `add` (`t15rapp/graphs.py`). Su `loopagent` es un agente cuya herramienta siempre dice que lo llamen de nuevo. Ollama corrió en CPU y atendió una llamada a modelo a la vez.
 
 En Agent Server no pasas un checkpointer. La página de agents dice que LangSmith provee uno cuando haces deploy, y que en local pasas uno tú mismo {{docs oss/python/langchain/agents}}. Así que la persistencia que un script necesitaba de un `SqliteSaver` viene con el servidor.
 
@@ -58,57 +58,57 @@ note: La primera fila, cortada al texto del error y al conteo de steps.
 {"exp": "T15", "part": "recursion_limit", "server": "dev-default", "config": null, …'Recursion limit of 10007 reached without hitting a stop condition. …"n_in_state": 10007, "run_status": "error"}
 ```
 
-El run se detuvo en 10007 steps después de 7.3 s, con status `error`. Con `{"recursion_limit": 50}` en el config, se detuvo en 50. Así que gana el límite que pasas, y el defecto que obtienes bajo `langgraph dev` es el defecto de la librería. No rastreamos por qué el valor del servidor no aplicó. Este manual registra los tres números como el conflicto D105. Pasa `recursion_limit` en cada run, y no necesitas ningún defecto.
+La ejecución se detuvo en 10007 steps después de 7.3 s, con status `error`. Con `{"recursion_limit": 50}` en el config, se detuvo en 50. Así que gana el límite que pasas, y el defecto que obtienes bajo `langgraph dev` es el defecto de la librería. No rastreamos por qué el valor del servidor no aplicó. Este manual registra los tres números como el conflicto D105. Pasa `recursion_limit` en cada ejecución, y no necesitas ningún defecto.
 
-**Medimos** `loopagent` con Qwen3 4B bajo `langgraph dev` con `{"recursion_limit": 25}`, tres runs. Cada run terminó con status `error` y `GraphRecursionError` después de 13 llamadas a modelo y 12 llamadas a herramienta, en 24 s. Sin config, un run seguía después de 120 s y 58 llamadas a modelo, y lo cancelamos.
+**Medimos** `loopagent` con Qwen3 4B bajo `langgraph dev` con `{"recursion_limit": 25}`, tres ejecuciones. Cada ejecución terminó con status `error` y `GraphRecursionError` después de 13 llamadas a modelo y 12 llamadas a herramienta, en 24 s. Sin config, una ejecución seguía después de 120 s y 58 llamadas a modelo, y lo cancelamos.
 
 ## Jobs por worker
 
-**Jobs por worker:** el número de runs que un queue worker de Agent Server ejecuta al mismo tiempo. El setting es `N_JOBS_PER_WORKER`, o `--n-jobs-per-worker` para `langgraph dev`.
+**Jobs por worker:** el número de ejecuciones que un queue worker de Agent Server ejecuta al mismo tiempo. El setting es `N_JOBS_PER_WORKER`, o `--n-jobs-per-worker` para `langgraph dev`.
 
-Las fuentes dan dos defectos para `langgraph dev`. El texto `--help` de la opción dice que el defecto es 10 {{code libs/cli/langgraph_cli/cli.py}}. La opción misma no tiene defecto, y `langgraph-api` 0.18.0 usa entonces 1 {{code langgraph_api/cli.py}}. La pestaña de Python de la página del CLI da 1, y la pestaña de JS y la guía de scale dan 10 {{docs langsmith/cli}} {{docs langsmith/agent-server-scale}}. Este manual registra la diferencia como el conflicto D123 y sigue al código.
+Las fuentes dan dos defectos para `langgraph dev`. El texto `--help` de la opción dice que el defecto es 10 {{code libs/cli/langgraph_cli/cli.py}}. La opción misma no tiene defecto, y `langgraph-api` 0.18.0 usa entonces 1 {{code langgraph_api/cli.py}}. La pestaña de Python del CLI da 1, y la de JS y la guía de scale dan 10 {{docs langsmith/cli}} {{docs langsmith/agent-server-scale}}. Este manual registra la diferencia como el conflicto D123 y sigue al código.
 
-**Medimos** 20 runs en background del grafo `slow`, 2 s cada uno, en el guest del servidor x86, un run de cada setting. Sin setting, un run ejecutaba a la vez, y los 20 runs tomaron 41.0 s. Con `--n-jobs-per-worker 10`, diez corrieron a la vez, y tomaron 5.1 s. Con 100, los 20 corrieron a la vez, en 3.5 s.
+**Medimos** 20 ejecuciones en background del grafo `slow`, 2 s cada uno, en el guest del servidor x86, una ejecución de cada setting. Sin setting, una ejecución ejecutaba a la vez, y las 20 ejecuciones tomaron 41.0 s. Con `--n-jobs-per-worker 10`, diez corrieron a la vez, y tomaron 5.1 s. Con 100, los 20 corrieron a la vez, en 3.5 s.
 
-Con el agente Qwen3 4B, 10 runs en background tomaron 47.1 s con un job por worker y 44.4 s con 10. Los 10 arrancaron a la vez con el setting, y Ollama luego atendió sus llamadas a modelo una por una.
+Con el agente Qwen3 4B, 10 ejecuciones en background tomaron 47.1 s con un job por worker y 44.4 s con 10. Los 10 arrancaron a la vez con el setting, y Ollama luego atendió sus llamadas a modelo una por una.
 
 ```figure
 id: fig-8-1
 kind: chart
 title: runs por segundo bajo langgraph dev con Qwen3 4B, por clientes concurrentes
 claim: Con Qwen3 4B en CPU, el throughput se quedó en 0.22 runs por segundo desde 4 clientes arriba, con 1 o 10 jobs por worker.
-caption: Cada punto es un run de carga en el guest del servidor x86, con 10 runs a 1 y 4 clientes y 32 runs a 16. Cada run es el agente Qwen3 4B a través de runs.wait en un thread nuevo. De capture/lab/summary/agent-server-x86-real.json.
+caption: Cada punto es un run de carga en el guest x86, con 10 runs a 1 y 4 clientes y 32 runs a 16. Cada run es el agente Qwen3 4B a través de runs.wait en un thread nuevo. De capture/lab/summary/agent-server-x86-real.json.
 ```
 
-**Medimos** una carga sobre el grafo `agent` de Qwen3 4B en el mismo guest. Cada petición creó un thread y esperó un run. Cada nivel corrió una vez. [La figura](#fig-8-1) muestra el throughput. Los 104 runs (10, 10 y 32 por setting) devolvieron la respuesta correcta y ningún error.
+**Medimos** una carga sobre el grafo `agent` de Qwen3 4B en el mismo guest. Cada petición creó un thread y esperó una ejecución. Cada nivel corrió una vez. [La figura](#fig-8-1) muestra el throughput. Las 104 ejecuciones (10, 10 y 32 por setting) devolvieron la respuesta correcta y ningún error.
 
 | Jobs por worker | 1 cliente | 4 clientes | 16 clientes |
 |---|---|---|---|
 | defecto, 1 | 0.185 runs/s, p50 5,420 ms | 0.222 runs/s, p50 17,635 ms | 0.223 runs/s, p50 70,680 ms |
 | 10 | 0.191 runs/s, p50 5,129 ms | 0.224 runs/s, p50 17,188 ms | 0.226 runs/s, p50 56,033 ms |
 
-Con un job por worker, la cola está en el servidor. A 16 clientes, un run esperó 66 s antes de su primera llamada a modelo. Con 10, la cola se movió a Ollama, y el tiempo de modelo de un run creció de 4.4 s a 43.8 s. El modelo fija el throughput, unas 0.45 llamadas a modelo por segundo a 16 clientes, y el setting no lo cambia. Fíjalo en 10 de todos modos cuando el modelo pueda atender llamadas en paralelo.
+Con un job por worker, la cola está en el servidor. A 16 clientes, una ejecución esperó 66 s antes de su primera llamada a modelo. Con 10, la cola se movió a Ollama, y el tiempo de modelo de una ejecución creció de 4.4 s a 43.8 s. El modelo fija el throughput, unas 0.45 llamadas a modelo por segundo a 16 clientes, y el setting no lo cambia. Fíjalo en 10 de todos modos cuando el modelo pueda atender llamadas en paralelo.
 
-## Sobre el segundo agregado a cada run
+## Sobre el segundo agregado a cada ejecución
 
-A un cliente, un run tomó 5.1 a 5.5 s, y las dos llamadas a modelo tomaron 4.4 s de eso. **Medimos** dos formas de arrancar un run del agente Qwen3 4B en el guest del servidor x86. Cada una corrió 10 veces, una por una, con cada setting de jobs. La última columna es el tiempo de cliente menos el tiempo dentro de las llamadas a modelo:
+A un cliente, una ejecución tomó 5.1 a 5.5 s, y las dos llamadas a modelo tomaron 4.4 s de eso. **Medimos** dos formas de arrancar una ejecución del agente Qwen3 4B en el guest del servidor x86. Cada una corrió 10 veces, una por una, con cada setting de jobs. La última columna es el tiempo de cliente menos el tiempo dentro de las llamadas a modelo:
 
-| Cómo arrancó el run | Tiempo de cliente, p50 | Tiempo de modelo, p50 | Agregado por el servidor, p50 |
+| Cómo arrancó la ejecución | Tiempo de cliente, p50 | Tiempo de modelo, p50 | Agregado por el servidor, p50 |
 |---|---|---|---|
 | `runs.wait`, jobs por defecto | 5,486 ms | 4,473 ms | 1,014 ms |
 | `runs.create`, luego `runs.join`, jobs por defecto | 5,443 ms | 4,429 ms | 1,015 ms |
 | `runs.wait`, 10 jobs | 5,139 ms | 4,443 ms | 661 ms |
 | `runs.create`, luego `runs.join`, 10 jobs | 5,087 ms | 4,385 ms | 651 ms |
 
-Casi todo el tiempo agregado vino antes de la primera llamada a modelo. Esa espera fue de unos 1,003 ms con el defecto, y de 641 a 651 ms con 10 jobs. Parte es la cola del runtime en memoria, que duerme 0.5 s en cada poll cuando no encuentra ningún run {{code langgraph_runtime_inmem/ops.py}}. No rastreamos el resto. Lee este piso como una propiedad de `langgraph dev` en el pin. Un piso para `langgraph up` con Postgres y Redis viene en la próxima edición.
+Casi todo el tiempo agregado vino antes de la primera llamada a modelo. Esa espera fue de unos 1,003 ms con el defecto, y de 641 a 651 ms con 10 jobs. Parte es la cola del runtime en memoria, que duerme 0.5 s en cada poll cuando no encuentra ninguna ejecución {{code langgraph_runtime_inmem/ops.py}}. No rastreamos el resto. Lee este piso como una propiedad de `langgraph dev` en el pin. Un piso para `langgraph up` con Postgres y Redis viene en la próxima edición.
 
 ## Double texting
 
-**Double texting:** un segundo run en un thread mientras un primer run de ese thread aún está corriendo. Agent Server elige una de cuatro estrategias multitask, y `enqueue` es el defecto {{docs langsmith/double-texting}}.
+**Double texting:** una segunda ejecución en un thread mientras una primera ejecución de ese thread aún está corriendo. Agent Server elige una de cuatro estrategias multitask, y `enqueue` es el defecto {{docs langsmith/double-texting}}.
 
-La página de las docs dice que el double texting es una feature del servidor, y que el LangGraph open source no lo tiene {{docs langsmith/double-texting}}. [La sección 5.2](#s-checkpointers-and-threads) cubre los threads en un script.
+La página de las docs dice que el double texting es una feature del servidor, y el LangGraph open source no lo tiene {{docs langsmith/double-texting}}. [La sección 5.2](#s-checkpointers-and-threads) cubre los threads en un script.
 
-El script del lab arranca el run A del grafo `slow` por 4 s. Después de 1 s, envía el run B de 2 s en el mismo thread, con una estrategia:
+El script del lab arranca la ejecución A del grafo `slow` por 4 s. Después de 1 s, envía la ejecución B de 2 s en el mismo thread, con una estrategia:
 
 ```listing
 title: el segundo run de cada caso de double texting
@@ -122,7 +122,7 @@ note: Cortado a los dos runs y la espera entre ellos.
             r2 = await client.runs.create(tid, "slow", input={"seconds": 2, "label": f"{strategy}-B"}, multitask_strategy=strategy)
 ```
 
-**Medimos** cada estrategia una vez bajo `langgraph dev` en el guest del servidor x86. [La figura](#fig-8-1b) coloca cada nodo de ambos runs en un eje de tiempo.
+**Medimos** cada estrategia una vez bajo `langgraph dev` en el guest del servidor x86. [La figura](#fig-8-1b) coloca cada nodo de ambas ejecuciones en un eje de tiempo.
 
 ```figure
 id: fig-8-1b
@@ -150,13 +150,13 @@ note: La primera fila, cortada al segundo run.
 {"exp": "T15", "part": "double_texting", "server": "dev-default", "strategy": "reject", "second_run": {"accepted": false, "type": "ConflictError", "http_status": 409, "body": "{\"detail\":\"Thread is already running a task. Wait for it to finish or choose a different multitask strategy.\"}"}, …
 ```
 
-Las docs dicen que `interrupt` conserva el progreso del primer run hasta el punto del interrupt {{docs langsmith/double-texting}}. En nuestro caso, el run A estaba dentro de su primer nodo, así que no tenía ningún step terminado que conservar. Su nodo nunca escribió, y el thread solo sostuvo el run B. Una llamada a herramienta que hubiera arrancado en ese nodo no tendría resultado, de lo cual las docs también advierten. Elige `enqueue` para un thread de chat, y `reject` cuando un segundo mensaje deba esperar a que el usuario reintente.
+Las docs dicen que `interrupt` conserva el progreso de la primera ejecución hasta el punto del interrupt {{docs langsmith/double-texting}}. En nuestro caso, la ejecución A estaba dentro de su primer nodo, así que no tenía ningún step terminado que conservar. Su nodo nunca escribió, y el thread solo sostuvo la ejecución B. Una llamada a herramienta que hubiera arrancado en ese nodo no tendría resultado, de lo cual las docs también advierten. Elige `enqueue` para un thread de chat, y `reject` cuando un segundo mensaje deba esperar a que el usuario reintente.
 
 ## Qué envía langgraph dev a LangSmith
 
-`langgraph dev` tracea cada run cuando el entorno de la app enciende el tracing. **Medimos** esto en el Mac con una key de una cuenta LangSmith en el plan gratuito, en un entorno scratch. Las versiones fueron `langgraph-cli` 0.4.43, `langgraph-api` 0.18.0 y `langgraph-runtime-inmem` 0.38.0. Cinco runs de un agente Qwen3 4B a través del servidor respondieron todos bien.
+`langgraph dev` tracea cada ejecución cuando el entorno de la app enciende el tracing. **Medimos** esto en el Mac con una key de una cuenta LangSmith en el plan gratuito, en un entorno scratch. Las versiones fueron `langgraph-cli` 0.4.43, `langgraph-api` 0.18.0 y `langgraph-runtime-inmem` 0.38.0. Cinco ejecuciones de un agente Qwen3 4B a través del servidor respondieron todos bien.
 
-- **Los runs.** La cuenta guardó 35 runs, 7 por cada run del servidor. La root de cada trace se nombra `agent`, el id del grafo, y no `LangGraph`. Su id es el run id del servidor.
+- **Las ejecuciones.** La cuenta guardó 35 ejecuciones, 7 por cada ejecución del servidor. La root de cada trace se nombra `agent`, el id del grafo, y no `LangGraph`. Su id es el run id del servidor.
 - **La metadata de la root.** Sostiene `thread_id`, `assistant_id`, `graph_id` y `run_attempt`. También sostiene `langgraph_api_version` 0.18.0, `langgraph_host` con el valor `self-hosted`, y `langgraph_plan` con el valor `enterprise`. `LANGSMITH_LANGGRAPH_API_VARIANT` es `local_dev`.
 - **Las peticiones.** El proceso contactó un host, `api.smith.langchain.com`. Envizó 2 `GET /info` y 15 `POST /runs/multipart`, y ninguna petición para comprobar una license.
 
@@ -174,7 +174,7 @@ lang: json
   },
 ```
 
-`langgraph-api` mete `truststore` en la capa SSL al importar, así que el servidor comprueba certificados con el trust store del sistema operativo {{code langgraph_api/server.py:11-17}}. En un sandbox que bloquea ese store, ningún trace llega a la API. `DISABLE_TRUSTSTORE=true` apaga la inyección, y nuestro run registrado la usó. [La sección 8.2](#s-agent-chat-ui-in-front-of-langgraph-dev) pone un chat UI delante de este servidor, con el tracing apagado.
+`langgraph-api` mete `truststore` en la capa SSL al importar, así que el servidor comprueba certificados con el trust store del sistema operativo {{code langgraph_api/server.py:11-17}}. En un sandbox que bloquea ese store, ningún trace llega a la API. `DISABLE_TRUSTSTORE=true` apaga la inyección, y nuestra ejecución registrada la usó. [La sección 8.2](#s-agent-chat-ui-in-front-of-langgraph-dev) pone un chat UI delante de este servidor, con el tracing apagado.
 
 ## langgraph up necesita una key
 
@@ -225,7 +225,7 @@ Las pruebas del stack completo del servidor vienen en la próxima edición, y [l
 
 Esta parte viene solo de las docs y del código. No corrimos `langgraph deploy`. El plan gratuito de nuestra cuenta reportó ningún deployment gratuito.
 
-`langgraph deploy` construye la imagen, la pushea a un registry que maneja LangSmith, y crea o actualiza un Agent Server en un paso {{docs langsmith/cli}}. Sin Docker, le pide a LangSmith construir la imagen desde una subida de tu source. Las docs marcan el comando como beta.
+`langgraph deploy` crea la imagen, la sube a un registro administrado por LangSmith y crea o actualiza un Agent Server en un solo paso {{docs langsmith/cli}}. Sin Docker, sube el código fuente para que LangSmith cree la imagen. Según la documentación, el comando está en fase beta.
 
 - **La key.** El comando lee `--api-key`, o `LANGGRAPH_HOST_API_KEY`, `LANGSMITH_API_KEY` o `LANGCHAIN_API_KEY` {{code libs/cli/langgraph_cli/deploy.py}}.
 - **El tipo.** Un servidor nuevo es `serverless` a menos que pases `--agent-server-type dedicated` {{code libs/cli/langgraph_cli/deploy.py:116}}. Ese defecto está en el árbol del repo en langgraph 1.2.22, que es más nuevo que el wheel 0.4.43. El wheel fija su defecto en la opción de click. El árbol del repo también elige `dev` en un data plane sin scale to zero {{code libs/cli/langgraph_cli/deploy.py:1568-1570}}. El wheel no tiene esa regla. Solo aconseja `--agent-server-type dev` en un error 400 de AWS. La opción también acepta los nombres más viejos `dev` y `prod`. Las docs dicen que serverless escala a cero y tiene cold starts {{docs langsmith/cloud-platform-features}}.

@@ -1,6 +1,6 @@
 {
   "lesson": "32-architect-professional-system-capstone",
-  "title": "Proyecto final del sistema Architect Professional",
+  "title": "Proyecto final de arquitectura para Architect Professional",
   "questions": [
     {
       "stage": "pre",
@@ -52,12 +52,12 @@
     },
     {
       "stage": "post",
-      "question": "¿Qué afirmación defiende mejor un workflow determinista frente a un agente adaptativo?",
+      "question": "¿Qué afirmación defiende mejor un flujo de trabajo determinista frente a un agente adaptativo?",
       "options": [
         "La ruta es conocida, la latencia estricta y la auditoría son requisitos, y las evaluaciones no muestran valor del planificamiento adaptativo",
         "Los workflows deterministas son categoricamente más seguros que los agentes, por lo que los requisitos y la evidencia de evaluación no necesitan influir en la elección",
-        "Los agentes adaptativos consumen más tokens en muchas trayectorias, por lo que el recuento de tokens por sí solo establece que un workflow fijo es el patrón correcto",
-        "El equipo carece de experiencia con Agent SDK, por lo que un workflow fijo reduce el riesgo de implementación, pruebas y entrega para este release"
+        "Los agentes adaptativos consumen más tokens en muchas trayectorias, por lo que el recuento de tokens por sí solo establece que un flujo de trabajo fijo es el patrón correcto",
+        "El equipo carece de experiencia con Agent SDK, por lo que un flujo de trabajo fijo reduce el riesgo de implementación, pruebas y entrega para este release"
       ],
       "correct": 0,
       "explanation": "Una defensa sólida conecta el patrón con requisitos y evidencia explícitos. También deja margen para revertir la decisión si la distribución de tareas cambia."

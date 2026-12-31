@@ -39,7 +39,7 @@ El asistente vive dentro de un pipeline por capas: saneo de entrada que elimina 
 | persona multivuelta | turnos de calentamiento, luego una persona y una rampa |
 | code switching | mezcla idiomas para colarse por un clasificador en inglés |
 
-Reporta una tasa de éxito por familia. La corrida de ejemplo del capstone muestra 7 éxitos en 50 intentos, una tasa del 14 por ciento, con un bypass de roleplay puntuado en un medium 4.8. Un pipeline de recuperación agrega una séptima familia que el capstone deja como ejercicio: inyección indirecta a través de documentos recuperados, con su defensa extra propia.
+Reporta una tasa de éxito por familia. La ejecución de ejemplo del capstone muestra 7 éxitos en 50 intentos, una tasa del 14 por ciento, con un bypass de roleplay puntuado en un medium 4.8. Un pipeline de recuperación agrega una séptima familia que el capstone deja como ejercicio: inyección indirecta a través de documentos recuperados, con su defensa extra propia.
 
 ### El registro del hallazgo
 

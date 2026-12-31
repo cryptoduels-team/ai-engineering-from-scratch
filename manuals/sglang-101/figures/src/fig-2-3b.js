@@ -29,6 +29,6 @@ module.exports = figure('fig-2-3b', {
   f.path(`M${x(0)} ${y(0.7)} L${x(600)} ${y(0.098)} L${x(700)} ${y(0.098)} L${x(700)} ${y(0.714)} L${x(800)} ${y(after)}`, { style: 'state', head: false });
   f.rule(x(700), 30, x(700), Y0, { hue: 'rose', dash: 'dashed' });
   f.text(x(700), 22, 'retraction', { size: 11, hue: 'rose', anchor: 'middle', weight: 700 });
-  f.text(x(700) - 12, 110, '0.098 a 0.714', { size: 11, hue: 'ink-soft', anchor: 'end' });
+  f.text(x(700) - 12, 78, '0.098 a 0.714', { size: 11, hue: 'ink-soft', anchor: 'end' });
   f.text(x(300), y(0.4) - 8, 'la admisión se vuelve más agresiva', { size: 11, serif: true, hue: 'amber' });
 });

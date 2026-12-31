@@ -32,7 +32,7 @@ const samples = run.capacity.filter(sample => sample.t <= END).length;
 module.exports = figure('fig-9-1b', {
   height: 326,
   title: 'Tres actores comparten espacio para dos, durante diez minutos',
-  desc: `Una línea de tiempo de ${END} segundos en el segundo guest x86 server. El worker tiene espacio para dos actores de una CPU cada uno. El actor busy recibe una request cada 5 segundos y corre todo el tiempo. El actor bursty recibe cinco requests cada 150 segundos, y el suspender lo suspende ${suspends.filter(s => s.actor === 'bursty').length} veces tras 30 segundos en silencio. El actor rare recibe dos requests y es suspendido ${suspends.filter(s => s.actor === 'rare').length} veces. Las ${requests.length} requests regresaron 200. El worker tenía una CPU reservada en ${one} de ${samples} muestras y dos en el resto.`,
+  desc: `Una línea de tiempo de ${END} segundos en el segundo guest x86 server. El worker tiene espacio para dos actores de una CPU cada uno. El actor busy recibe una petición cada 5 segundos y corre todo el tiempo. El actor bursty recibe cinco peticiones cada 150 segundos, y el suspensor lo suspende ${suspends.filter(s => s.actor === 'bursty').length} veces tras 30 segundos en silencio. El actor rare recibe dos peticiones y es suspendido ${suspends.filter(s => s.actor === 'rare').length} veces. Las ${requests.length} peticiones devolvieron 200. El worker tenía una CPU reservada en ${one} de ${samples} muestras y dos en el resto.`,
 }, f => {
   const top = 40;
   f.text(16, top + 16, 'CPU reservada', { size: 12, weight: 700 });
@@ -62,9 +62,9 @@ module.exports = figure('fig-9-1b', {
     f.rule(px(t), axis, px(t), axis + 5, { hue: 'ink' });
     f.text(px(t), axis + 18, String(t / 60), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text((X0 + X1) / 2, axis + 36, 'minutos desde la primera request', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
+  f.text((X0 + X1) / 2, axis + 36, 'minutos desde la primera petición', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
   f.rule(X0, axis + 50, X0, axis + 62, { hue: 'amber', width: 2 });
   f.text(X0 + 8, axis + 60, 'suspend tras 30 s en silencio', { size: 11, hue: 'amber' });
   f.dot(X0 + 250, axis + 56, { hue: 'ink', r: 2.6 });
-  f.text(X0 + 258, axis + 60, 'request que reanudó el actor', { size: 11 });
+  f.text(X0 + 258, axis + 60, 'petición que reanudó el actor', { size: 11 });
 });

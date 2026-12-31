@@ -1,42 +1,42 @@
-# Handle reconnect and cancellation
+# Maneja la reconexión y la cancelación
 
-> Resume after the last accepted event, not the last partial byte.
+> Reanuda desde el último evento aceptado, no desde el último byte parcial.
 
-**Type:** Build
-**Languages:** TypeScript, Go
-**Stage:** 3 of 4
-**Prerequisites:** Basic functions, collections, JSON and the previous stages when applicable.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** TypeScript, Go
+**Etapa:** 3 de 4
+**Requisitos previos:** Conocimientos básicos de funciones, colecciones y JSON. Completa las etapas anteriores si las hay.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Go serves an authored SSE stream in three-byte writes and deliberately closes the first request halfway through é. TypeScript connect sends Last-Event-ID on the next request, creates a fresh decoder, preserves accepted answer state and handles AbortSignal cancellation.
+Go sirve un flujo SSE del proyecto en escrituras de tres bytes y cierra deliberadamente la primera petición a mitad de é. La función connect de TypeScript envía Last-Event-ID en la petición siguiente, crea un decodificador nuevo, conserva el estado de respuesta aceptado y maneja la cancelación con AbortSignal.
 
-## Worked example
+## Ejemplo resuelto
 
-First connection accepts event 1 then ends with a truncated UTF-8 error: text Caf, status interrupted, lastID 1. Reconnect sends Last-Event-ID:1. Go emits complete event 2 onward, producing Café once, one citation and completed state.
+La primera conexión acepta el evento 1 y luego termina con un error de UTF-8 truncado: texto Caf, estado interrupted, lastID 1. La reconexión envía Last-Event-ID:1. Go emite a partir del evento 2 complete, lo que produce Café una sola vez, una cita y el estado completed.
 
 ```figure
 pj-streaming-answer-recovery-3
 ```
 
-## Implement the contract
+## Implementa el contrato
 
-TypeScript `connect(url,state,onState,signal?):Promise<Answer>` bounds each connection to one MiB and marks failures interrupted. Cancel and release the response reader after malformed data, cancellation or application completion so failed streams cannot remain open. Go `Encode(StreamEvent)([]byte,error)`, `After(events,last)([]StreamEvent,error)`, `Handler(events)http.Handler`. No automatic reconnect loop is hidden; the caller chooses each connection.
+TypeScript `connect(url,state,onState,signal?):Promise<Answer>` limitan cada conexión a 1 MiB y marcan los fallos como interrupted. Cancela y libera el lector de la respuesta después de datos malformados, de una cancelación o de la finalización de la aplicación, para que los flujos fallidos no queden abiertos. Go `Encode(StreamEvent)([]byte,error)`, `After(events,last)([]StreamEvent,error)`, `Handler(events)http.Handler`. No hay ningún bucle de reconexión automática oculto; quien llama elige cada conexión.
 
-Reject malformed input before producing a partial artifact. The tests include held-out records separate from the demonstration fixture.
+Rechaza la entrada malformada antes de producir un artefacto parcial. Las pruebas incluyen registros retenidos, separados del fixture de demostración.
 
-## Run your work
+## Ejecuta tu implementación
 
 ```bash
 python3 scripts/project_test.py streaming-answer-recovery --init /tmp/streaming-answer-recovery-work
 python3 scripts/project_test.py streaming-answer-recovery --stage 3 --path /tmp/streaming-answer-recovery-work --strict
 ```
 
-Initialization copies cumulative scaffolding without replacing your work. Implement the TODO functions in the first-stage starter; later-stage starter notes describe the new behavior. Tests import the learner workspace. Run the command in the README against your own input after passing the stage.
+La inicialización copia el andamiaje acumulado sin reemplazar tu trabajo. Implementa las funciones TODO del arranque de la primera etapa; las notas de arranque de las etapas posteriores describen el comportamiento nuevo. Las pruebas importan tu espacio de trabajo de aprendizaje. Cuando apruebes la etapa, ejecuta el comando del README con tu propia entrada.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Abort between two events. A cancelled answer must keep its draft text and must not reconnect when the user clicks resume.
+Aborta entre dos eventos. Una respuesta cancelada debe conservar su texto en borrador y no debe reconectarse cuando el usuario pulsa reanudar.
 
-[Go standard library](https://pkg.go.dev/std) and [Node standard library](https://nodejs.org/api/). All fixtures and implementations are original.
+[Biblioteca estándar de Go](https://pkg.go.dev/std) y [Biblioteca estándar de Node](https://nodejs.org/api/). Todos los fixtures y las implementaciones son originales.

@@ -20,19 +20,19 @@ Tu agent único lo hace bien en tareas pequeñas. Apuntado a un codebase de 200 
 
 ## Respuesta corta
 
-La tarea excede lo que un loop, una ventana y un system prompt pueden cargar, y una ventana más grande solo mueve uno de tres límites. El contexto se satura a medida que se acumulan resultados de tools, así que los detalles de un turno temprano se perdieron para el turno 30, y un prompt que le pide al modelo investigar, codear, revisar y testear produce un agent que hace cada una mal. Un loop lee el archivo A, luego B, luego C, sin paralelismo. El arreglo para los tres es dividir el trabajo de modo que cada agent tenga un trabajo, una ventana y un prompt.
+La tarea excede lo que un bucle, una ventana y un system prompt pueden cargar, y una ventana más grande solo mueve uno de tres límites. El contexto se satura a medida que se acumulan resultados de herramientas, así que los detalles de un turno temprano se perdieron para el turno 30, y un prompt que le pide al modelo investigar, codear, revisar y probar produce un agent que hace cada una mal. Un bucle lee el archivo A, luego B, luego C, sin paralelismo. El arreglo para los tres es dividir el trabajo de modo que cada agent tenga un trabajo, una ventana y un prompt.
 
 ## Respuesta completa
 
 ### Tres cosas se rompen
 
-1. **Saturación de contexto.** Los resultados de tools se acumulan. Para el turno 30 el agent ha consumido unos 150k tokens de contenido de archivos, salida de comandos y su propio razonamiento, y el detalle del turno 5 se perdió. Leer 50 archivos grandes puede pasar una ventana de 200k.
+1. **Saturación de contexto.** Los resultados de herramientas se acumulan. Para el turno 30 el agent ha consumido unos 150k tokens de contenido de archivos, salida de comandos y su propio razonamiento, y el detalle del turno 5 se perdió. Leer 50 archivos grandes puede pasar una ventana de 200k.
 2. **Confusión de rol.** Un system prompt que dice que eres investigador, coder, reviewer y tester produce un agent que hace medio investiga, medio codea y nunca termina la revisión.
-3. **Cuello de botella secuencial.** El agent lee tres archivos en tres llamadas a modelo secuenciales y tres ejecuciones de tools secuenciales. Nada corre al mismo tiempo.
+3. **Cuello de botella secuencial.** El agent lee tres archivos en tres llamadas a modelo secuenciales y tres ejecuciones de herramientas secuenciales. Nada corre al mismo tiempo.
 
 ### Qué cambia una ventana más grande
 
-Retrasa el primer límite y no hace nada por los otros dos. El agent aun olvida lo que leyó hace 40 tool calls, porque el problema es la atención sobre un historial largo, no el límite duro. El prompt aun le pide a un modelo ser cuatro roles. El loop aun es secuencial.
+Retrasa el primer límite y no hace nada por los otros dos. El agent aun olvida lo que leyó hace 40 tool calls, porque el problema es la atención sobre un historial largo, no el límite duro. El prompt aun le pide a un modelo ser cuatro roles. El bucle aun es secuencial.
 
 ### La división
 
@@ -51,7 +51,7 @@ La regla práctica de la lección: una tarea que toma menos de 20 tool calls y c
 
 ## Respuestas incorrectas
 
-- "Una ventana de contexto más grande lo resuelve." La ventana mueve un límite y deja la confusión de rol y el loop secuencial intactos.
+- "Una ventana de contexto más grande lo resuelve." La ventana mueve un límite y deja la confusión de rol y el bucle secuencial intactos.
 - "Un system prompt más largo y detallado cubre los roles." Un prompt único que cubre cuatro roles es la causa de la confusión de rol, no la cura.
 - "Divide siempre, porque los especialistas son mejores." Por debajo de unas 20 tool calls y 100k tokens, la división agrega costo y bugs sin ganancia.
 

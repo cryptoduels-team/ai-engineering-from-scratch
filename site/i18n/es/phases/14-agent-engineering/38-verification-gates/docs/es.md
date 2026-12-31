@@ -2,10 +2,10 @@
 
 > El agente no puede marcar su propio trabajo como terminado. Una compuerta de verificación lee el contrato de alcance, el registro de retroalimentación, el informe de reglas y el diff, y responde a una sola pregunta: ¿está realmente completa esta tarea? Si la compuerta dice que no, la tarea no está terminada, sin importar lo que diga el chat.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14 · 33 (Reglas), Fase 14 · 36 (Alcance), Fase 14 · 37 (Retroalimentación)
-**Time:** ~55 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14 · 33 (Reglas), Fase 14 · 36 (Alcance), Fase 14 · 37 (Retroalimentación)
+**Tiempo:** ~55 minutos
 
 ## Objetivos de aprendizaje
 
@@ -28,14 +28,14 @@ La solución del workbench es una única compuerta de verificación que lee los 
 
 ```mermaid
 flowchart TD
-  Diff[Diff] --> Gate[verify_agent.py]
+  Diff[Cambios] --> Gate[verify_agent.py]
   Scope[scope_report.json] --> Gate
   Rules[rule_report.json] --> Gate
   Feedback[feedback_record.jsonl] --> Gate
   Gate --> Verdict[verification_report.json]
-  Verdict --> Pass{passed?}
-  Pass -- yes --> Review[Reviewer Agent]
-  Pass -- no --> Refuse[refuse done + surface to human]
+  Verdict --> Pass{¿Superó las pruebas?}
+  Pass -- Sí --> Review[Agente revisor]
+  Pass -- No --> Refuse[No dar por terminado<br/>y avisar al usuario]
 ```
 
 ### Qué comprueba la compuerta

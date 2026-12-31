@@ -1,6 +1,6 @@
 # Deep Q-Networks (DQN)
 
-> 2013: Mnih entrenó una única red Q-learning sobre píxeles crudos y superó a todos los agentes de RL clásicos en siete juegos de Atari. 2015: se extendió a 49 juegos, se publicó en Nature y desató la era del RL profundo. DQN es Q-learning más tres trucos que hacen estable la aproximación de funciones.
+> 2013: Mnih entrenó una única red Q-learning sobre píxeles sin procesar y superó a todos los agentes de RL clásicos en siete juegos de Atari. 2015: se extendió a 49 juegos, se publicó en Nature y desató la era del RL profundo. DQN combina Q-learning con tres técnicas que estabilizan la aproximación de funciones.
 
 **Type:** Build
 **Languages:** Python, TypeScript
@@ -9,19 +9,19 @@
 
 ## El problema
 
-El Q-learning tabular necesita un valor Q distinto para cada par (estado, acción). Un tablero de ajedrez tiene ~10⁴³ estados. Un fotograma de Atari son 210×160×3 = 100.800 características. El RL tabular muere con miles de estados, y ya no hablemos de miles de millones.
+El Q-learning tabular necesita un valor Q distinto para cada par (estado, acción). Un tablero de ajedrez tiene ~10⁴³ estados. Un fotograma de Atari son 210×160×3 = 100.800 características. Al aumentar el número de estados, almacenar y actualizar una tabla de valores para cada acción deja de ser viable.
 
-La solución es obvia en retrospectiva: reemplazar la tabla Q por una red neuronal, $Q(s, a; \theta)$. Pero lo obvio-en-retrospectiva tardó décadas. La aproximación de funciones naive con Q-learning diverge bajo la "tríada mortal" — aproximación de funciones + bootstrapping + aprendizaje off-policy. Mnih et al. (2013, 2015) identificaron tres trucos de ingeniería que estabilizan el aprendizaje:
+La idea es reemplazar la tabla Q por una red neuronal, $Q(s, a; \theta)$. Lograr un entrenamiento estable llevó décadas. Con Q-learning, la llamada «tríada mortal» puede provocar divergencia: se aproximan funciones, se calculan objetivos a partir de estimaciones previas y se aprende con datos de una política distinta de la que se evalúa. Mnih et al. (2013, 2015) identificaron tres técnicas que estabilizan el aprendizaje:
 
-1. **Experience replay** descorrela las transiciones.
-2. **Target network** congela el objetivo de bootstrap.
-3. **Reward clipping** normaliza las magnitudes de los gradientes.
+1. **Repetición de experiencias**: reduce la correlación entre las transiciones de un lote.
+2. **Red objetivo**: mantiene fijos los parámetros con los que se estima el valor siguiente.
+3. **Recorte de recompensas**: limita el efecto de las diferencias de escala entre juegos.
 
-DQN en Atari fue la primera vez que una única arquitectura con un único conjunto de hiperparámetros resolvió docenas de problemas de control a partir de píxeles crudos. Todo lo construido después en "RL profundo" — DDQN, Rainbow, Dueling, Distributional, R2D2, Agent57 — se apila sobre esta base de tres trucos.
+En Atari, DQN resolvió decenas de problemas de control a partir de píxeles sin procesar con la misma arquitectura y los mismos hiperparámetros. Estas tres técnicas sirvieron de base para DDQN, Rainbow, Dueling, Distributional, R2D2 y Agent57.
 
 ## El concepto
 
-![DQN training loop: env, replay buffer, online net, target net, Bellman TD loss](../assets/dqn.svg)
+![Entrenamiento de DQN: entorno, memoria de experiencias, red en línea, red objetivo y pérdida temporal de Bellman](../assets/dqn.svg)
 
 **El objetivo.** DQN minimiza la pérdida TD de un paso sobre una función Q neuronal:
 
@@ -29,17 +29,17 @@ DQN en Atari fue la primera vez que una única arquitectura con un único conjun
 L(\theta) = \mathbb{E}_{(s,a,r,s') \sim D}[ (r + \gamma \max_{a'} Q(s', a'; \theta^-) - Q(s, a; \theta))^2 ]
 ```
 
-$\theta$ = red online, actualizada en cada paso por descenso de gradiente. $\theta^-$ = red target, copiada periódicamente desde $\theta$ (cada ~10.000 pasos). $D$ = buffer de replay de transiciones pasadas.
+$\theta$ = red en línea, actualizada en cada paso por descenso de gradiente. $\theta^-$ = red objetivo, copiada periódicamente desde $\theta$ (cada ~10.000 pasos). $D$ = memoria de experiencias de transiciones pasadas.
 
-**Los tres trucos, por orden de importancia:**
+**Las tres técnicas, por orden de importancia:**
 
-**Experience replay.** Un buffer circular de `~10⁶` transiciones. Cada paso de entrenamiento muestrea un minibatch de forma uniforme al azar. Esto rompe la correlación temporal (los fotogramas sucesivos son casi idénticos), permite a la red aprender muchas veces de transiciones raras que dan recompensa, y descorrela las actualizaciones de gradiente consecutivas. Sin él, el TD on-policy con una red neuronal diverge en Atari.
+**Repetición de experiencias.** Se usa un búfer circular de `~10⁶` transiciones. Cada paso de entrenamiento extrae un minilote de forma uniforme al azar. Esto rompe la correlación temporal (los fotogramas sucesivos son casi idénticos), permite a la red aprender muchas veces de transiciones raras que dan recompensa, y descorrela las actualizaciones de gradiente consecutivas. Sin él, el TD on-policy con una red neuronal diverge en Atari.
 
-**Target network.** Usar la misma red $Q(\cdot; \theta)$ en ambos lados de la ecuación de Bellman hace que el objetivo se mueva en cada actualización — "perseguir tu propia cola". La solución: mantener una segunda red $Q(\cdot; \theta^-)$ con pesos congelados. Cada $C$ pasos, copiar $\theta \to \theta^-$. Esto estabiliza el objetivo de la regresión durante miles de pasos de gradiente a la vez. Las actualizaciones suaves $\theta^- \leftarrow \tau \theta + (1-\tau) \theta^-$ (usadas en DDPG, SAC) son una variante más gradual.
+**Red objetivo.** Usar la misma red $Q(\cdot; \theta)$ en ambos lados de la ecuación de Bellman hace que el objetivo se mueva en cada actualización — "perseguir tu propia cola". La solución: mantener una segunda red $Q(\cdot; \theta^-)$ con pesos congelados. Cada $C$ pasos, copiar $\theta \to \theta^-$. Esto estabiliza el objetivo de la regresión durante miles de pasos de gradiente a la vez. Las actualizaciones suaves $\theta^- \leftarrow \tau \theta + (1-\tau) \theta^-$ (usadas en DDPG, SAC) son una variante más gradual.
 
-**Reward clipping.** Las magnitudes de recompensa en Atari varían de 1 a más de 1000. Recortar a $\lbrace-1, 0, +1 \rbrace$ evita que un solo juego domine el gradiente. Incorrecto cuando la magnitud de la recompensa importa; aceptable en Atari, donde solo importa el signo.
+**Recorte de recompensas.** Las magnitudes de recompensa en Atari varían de 1 a más de 1000. Recortar a $\lbrace-1, 0, +1 \rbrace$ evita que un solo juego domine el gradiente. Incorrecto cuando la magnitud de la recompensa importa; aceptable en Atari, donde solo importa el signo.
 
-**Double DQN.** Hasselt (2016) corrige el sesgo de maximización: usa la red online para *seleccionar* la acción y la red target para *evaluarla*.
+**Double DQN.** Hasselt (2016) corrige el sesgo de maximización: usa la red en línea para *seleccionar* la acción y la red objetivo para *evaluarla*.
 
 ```math
 \text{target} = r + \gamma Q(s', \arg\max_{a'} Q(s', a'; \theta); \theta^-)
@@ -47,7 +47,7 @@ $\theta$ = red online, actualizada en cada paso por descenso de gradiente. $\the
 
 Reemplazo directo, consistentemente mejor. Úsalo por defecto.
 
-**Otras mejoras (Rainbow, 2017):** prioritized replay (muestrear con más frecuencia las transiciones con error TD alto), arquitectura dueling (cabezas separadas de $V(s)$ y de ventaja), noisy networks (exploración aprendida), retornos n-step, Q distribucional (C51/QR-DQN), bootstrapping multipaso. Cada una aporta unos pocos por ciento; las ganancias son aproximadamente aditivas.
+**Otras mejoras (Rainbow, 2017):** repetición priorizada (muestrear con más frecuencia las transiciones con error TD alto), arquitectura dueling (cabezas separadas de $V(s)$ y de ventaja), redes con ruido (exploración aprendida), retornos a n pasos, Q distribucional (C51/QR-DQN), bootstrapping multipaso. Cada una aporta unos pocos por ciento; las ganancias son aproximadamente aditivas.
 
 ```figure
 f3-dqn-stability
@@ -55,9 +55,9 @@ f3-dqn-stability
 
 ## Constrúyelo
 
-El código aquí usa solo la stdlib y no usa numpy — empleamos un MLP hecho a mano con una sola capa oculta sobre un pequeño GridWorld continuo, así que cada paso de entrenamiento corre en microsegundos. El algoritmo es idéntico al de Atari DQN a escala.
+El ejemplo solo usa la biblioteca estándar de Python, sin NumPy. Implementamos un MLP con una capa oculta en un entorno GridWorld continuo y pequeño. Cada paso de entrenamiento tarda microsegundos. El algoritmo es idéntico al de Atari DQN a escala.
 
-### Paso 1: buffer de replay
+### Paso 1: memoria de experiencias
 
 ```python
 class ReplayBuffer:
@@ -112,7 +112,7 @@ La forma es el Q-learning de la Lección 04 con dos diferencias: (a) retropropag
 
 ### Paso 4: el bucle externo
 
-Para cada episodio: actúa ε-greedy sobre $Q(\cdot; \theta)$, añade transiciones al buffer, muestrea un minibatch, da un paso de gradiente y sincroniza periódicamente $\theta^- \leftarrow \theta$. El patrón:
+En cada episodio, aplica una política ε-voraz a $Q(\cdot; \theta)$, añade transiciones a la memoria, extrae un minilote, da un paso de gradiente y sincroniza periódicamente $\theta^- \leftarrow \theta$. El patrón:
 
 ```python
 for episode in range(N):
@@ -132,13 +132,13 @@ En nuestro pequeño GridWorld con un estado one-hot de 16 dimensiones, el agente
 
 ## Errores comunes
 
-- **Tríada mortal.** Aproximación de funciones + off-policy + bootstrapping puede diverger. DQN lo mitiga con target network + replay; no elimines ninguno de los dos.
+- **Tríada mortal.** Aproximación de funciones + off-policy + bootstrapping puede diverger. DQN reduce el riesgo con la red objetivo y la repetición de experiencias. Conserva ambas.
 - **Exploración.** ε debe decaer, típicamente de 1,0 a 0,01 durante el primer ~10% del entrenamiento. Sin suficiente exploración temprana, la red Q converge a una cuenca local.
 - **Sobreestimación.** `max` sobre Q con ruido tiene sesgo hacia arriba. Usa siempre Double DQN en producción.
 - **Escala de la recompensa.** Recorta o normaliza las recompensas; la magnitud del gradiente es proporcional a la magnitud de la recompensa.
-- **Arranque en frío del buffer de replay.** No entrenes hasta que el buffer tenga unos miles de transiciones. Los primeros gradientes sobre ~20 muestras sobreajustan.
-- **Frecuencia de sincronización del target.** Demasiado frecuente ≈ sin red target; demasiado infrecuente ≈ objetivos obsoletos. DQN en Atari usa 10.000 pasos de entorno. Regla práctica: sincronizar aproximadamente cada 1/100 del horizonte de entrenamiento.
-- **Preprocesamiento de observaciones.** DQN en Atari apila 4 fotogramas para hacer el estado Markov. Cualquier entorno con información de velocidad necesita frame-stacking o estado recurrente.
+- **Arranque en frío de la memoria de experiencias.** No entrenes hasta que la memoria contenga unos miles de transiciones. Los primeros gradientes sobre ~20 muestras sobreajustan.
+- **Frecuencia de sincronización de la red objetivo.** Demasiado frecuente ≈ sin red objetivo; demasiado infrecuente ≈ objetivos obsoletos. DQN en Atari usa 10.000 pasos de entorno. Regla práctica: sincronizar aproximadamente cada 1/100 del horizonte de entrenamiento.
+- **Preprocesamiento de observaciones.** DQN en Atari apila 4 fotogramas para inferir el movimiento. Si una sola imagen no permite estimar la velocidad, puedes combinar varios fotogramas o usar un estado recurrente.
 
 ## Úsalo
 
@@ -146,14 +146,14 @@ En 2026, DQN rara vez es el estado del arte, pero sigue siendo el algoritmo off-
 
 | Tarea | Método de elección | ¿Por qué no DQN? |
 |------|------------------|--------------|
-| Atari-like con acciones discretas | Rainbow DQN o Muesli | Mismo framework, más trucos. |
+| Juegos como Atari con acciones discretas | Rainbow DQN o Muesli | Mismo framework, más trucos. |
 | Control continuo | SAC / TD3 (Fase 9 · 07) | DQN no tiene red de política. |
-| On-policy / alto rendimiento | PPO (Fase 9 · 08) | Sin buffer de replay; más fácil de escalar. |
+| On-policy / alto rendimiento | PPO (Fase 9 · 08) | Sin memoria de experiencias; más fácil de escalar. |
 | RL offline | CQL / IQL / Decision Transformer | Objetivos Q conservadores, sin explosiones de bootstrapping. |
 | Espacios grandes de acciones discretas (recomendadores) | DQN con embedding de acciones, o IMPALA | Funciona; los adornos importan. |
 | RL para LLMs | PPO / GRPO | A nivel de secuencia, no de paso; otra pérdida. |
 
-Las lecciones siguen siendo aplicables. El replay y las target networks aparecen en SAC, TD3, DDPG, SAC-X, el buffer de self-play de AlphaZero y todos los métodos de RL offline. El reward clipping pervive como normalización de la ventaja en PPO. La arquitectura es el plano.
+Estas ideas se reutilizan en otros algoritmos. SAC, TD3, DDPG y SAC-X emplean memorias de experiencias y redes objetivo. AlphaZero conserva partidas que juega contra sí mismo. En PPO, normalizar la ventaja también ayuda a controlar la escala de las actualizaciones, aunque no equivale a recortar recompensas.
 
 ## Publícalo
 
@@ -162,43 +162,43 @@ Guarda como `outputs/skill-dqn-trainer.md`:
 ```markdown
 ---
 name: dqn-trainer
-description: Produce a DQN training config (buffer, target sync, ε schedule, reward clipping) for a discrete-action RL task.
+description: Produce una configuración de entrenamiento DQN (buffer, sincronización del objetivo, calendario de ε, recorte de recompensas) para una tarea de RL de acciones discretas.
 version: 1.0.0
 phase: 9
 lesson: 5
 tags: [rl, dqn, deep-rl]
 ---
 
-Given a discrete-action environment (observation shape, action count, horizon, reward scale), output:
+Dado un entorno de acciones discretas (forma de la observación, número de acciones, horizonte, escala de la recompensa), produce:
 
-1. Network. Architecture (MLP / CNN / Transformer), feature dim, depth.
-2. Replay buffer. Capacity, minibatch size, warmup size.
-3. Target network. Sync strategy (hard every C steps or soft τ).
-4. Exploration. ε start / end / schedule length.
-5. Loss. Huber vs MSE, gradient clip value, reward clipping rule.
-6. Double DQN. On by default unless explicit reason to disable.
+1. Red. Arquitectura (MLP / CNN / Transformer), dimensión de características, profundidad.
+2. Memoria de experiencias. Capacidad, tamaño de minilote, tamaño de calentamiento.
+3. Red objetivo. Estrategia de sincronización (dura cada C pasos o suave τ).
+4. Exploración. Inicio / fin de ε / duración del calendario.
+5. Pérdida. Huber frente a MSE, valor de recorte de gradientes, regla de recorte de recompensas.
+6. Double DQN. Activado por defecto salvo que haya un motivo explícito para desactivarlo.
 
-Refuse to ship a DQN with no target network, no replay buffer, or ε held at 1. Refuse continuous-action tasks (route to SAC / TD3). Flag any reward range > 10× per-step mean as needing clipping or scale normalization.
+Rechaza entregar un DQN sin red objetivo, sin memoria de experiencias o con ε mantenido en 1. Rechaza tareas de acciones continuas (derívalas a SAC / TD3). Señala cualquier rango de recompensa > 10× la media por paso como necesitado de recorte o normalización de escala.
 ```
 
 ## Ejercicios
 
 1. **Fácil.** Ejecuta `code/main.py`. Dibuja la curva de retorno por episodio. ¿Cuántos episodios tarda la media móvil en superar -10?
-2. **Medio.** Desactiva la target network (usa la red online en ambos lados del objetivo de Bellman). Mide la inestabilidad del entrenamiento — ¿oscila el retorno o diverge?
-3. **Difícil.** Añade Double DQN: usa la red online para elegir `argmax a'` y la red target para evaluar. Compara el sesgo de `Q(s_0, best_a)` frente al $V^{\ast}(s_0)$ verdadero tras 1.000 episodios, con y sin Double DQN, en un GridWorld con recompensa ruidosa.
+2. **Medio.** Desactiva la red objetivo (usa la red en línea en ambos lados del objetivo de Bellman). Mide la inestabilidad del entrenamiento — ¿oscila el retorno o diverge?
+3. **Difícil.** Añade Double DQN: usa la red en línea para elegir `argmax a'` y la red objetivo para evaluar. Compara el sesgo de `Q(s_0, best_a)` frente al $V^{\ast}(s_0)$ verdadero tras 1.000 episodios, con y sin Double DQN, en un GridWorld con recompensa ruidosa.
 
 ## Términos clave
 
 | Término | Lo que la gente dice | Lo que realmente significa |
 |------|-----------------|-----------------------|
-| DQN | "Q-learning profundo" | Q-learning con una función Q neuronal, buffer de replay y target network. |
-| Experience replay | "Transiciones barajadas" | Buffer circular muestreado uniformemente en cada paso de gradiente; descorrela los datos. |
-| Target network | "Bootstrap congelado" | Copia periódica de Q usada en el objetivo de Bellman; estabiliza el entrenamiento. |
+| DQN | "Q-learning profundo" | Q-learning con una función Q neuronal, memoria de experiencias y red objetivo. |
+| Repetición de experiencias | "Transiciones barajadas" | Búfer circular muestreado uniformemente en cada paso de gradiente; descorrela los datos. |
+| Red objetivo | "Estimación con pesos fijos" | Copia periódica de Q usada en el objetivo de Bellman; estabiliza el entrenamiento. |
 | Tríada mortal | "Por qué diverge el RL" | Aproximación de funciones + bootstrapping + off-policy = sin garantía de convergencia. |
-| Double DQN | "Solución al sesgo de maximización" | La red online selecciona la acción, la red target la evalúa. |
+| Double DQN | "Solución al sesgo de maximización" | La red en línea selecciona la acción, la red objetivo la evalúa. |
 | Dueling DQN | "Cabezas de V y A" | Descompone Q = V + A - mean(A); misma salida, mejor flujo de gradiente. |
 | Rainbow | "Todos los trucos" | DDQN + PER + dueling + n-step + noisy + distribucional en uno. |
-| PER | "Replay priorizado" | Muestrear transiciones proporcionalmente a la magnitud del error TD. |
+| PER | "Repetición priorizada" | Muestrear transiciones proporcionalmente a la magnitud del error TD. |
 
 ## Lecturas adicionales
 
@@ -207,5 +207,5 @@ Refuse to ship a DQN with no target network, no replay buffer, or ε held at 1. 
 - [Hasselt, Guez, Silver (2016). Deep Reinforcement Learning with Double Q-learning](https://arxiv.org/abs/1509.06461) — DDQN.
 - [Wang et al. (2016). Dueling Network Architectures](https://arxiv.org/abs/1511.06581) — dueling DQN.
 - [Hessel et al. (2018). Rainbow: Combining Improvements in Deep RL](https://arxiv.org/abs/1710.02298) — el paper de los trucos apilados.
-- [Sutton & Barto (2018). Cap. 9 — On-policy Prediction with Approximation](http://incompleteideas.net/book/RLbook2020.pdf) — el tratamiento de manual de la "tríada mortal" (aproximación de funciones + bootstrapping + off-policy) que la target network y el replay buffer de DQN están diseñados para domar.
+- [Sutton & Barto (2018). Cap. 9 — On-policy Prediction with Approximation](http://incompleteideas.net/book/RLbook2020.pdf) — el tratamiento de manual de la "tríada mortal" (aproximación de funciones + bootstrapping + off-policy) que la red objetivo y el replay buffer de DQN están diseñados para domar.
 - [CleanRL DQN implementation](https://docs.cleanrl.dev/rl-algorithms/dqn/) — DQN de referencia en un solo archivo, usado en estudios de ablación; recomendable leer junto a la versión desde cero de esta lección.

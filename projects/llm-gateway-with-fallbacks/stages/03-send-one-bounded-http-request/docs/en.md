@@ -1,50 +1,50 @@
-# Send one bounded HTTP request
+# Envía una solicitud HTTP acotada
 
-> Bound one request in both bytes and time.
+> Acota una solicitud tanto en bytes como en tiempo.
 
-**Type:** Build
-**Languages:** Go
-**Stage:** 3 of 4
-**Prerequisites:** Stages 1 and 2. Understand Go contexts and `io.Reader` ownership.
-**Time:** ~2 hours
+**Tipo:** Construcción
+**Lenguajes:** Go
+**Etapa:** 3 de 4
+**Requisitos previos:** etapas 1 y 2. Entiende los contextos de Go y la propiedad de `io.Reader`.
+**Tiempo:** ~2 horas
 
-## What you build
+## Qué vas a construir
 
-Implement `Attempt(ctx, client, endpoint, payload, maxBytes)`. Send a JSON POST using a copy of the caller's HTTP client, disable redirects, and always close the response body. Refuse nil clients, request bodies over one MiB and response limits outside 1 through 16 MiB.
+Implementa `Attempt(ctx, client, endpoint, payload, maxBytes)`. Envía un POST JSON usando una copia del cliente HTTP del llamador, desactiva las redirecciones y siempre cierra el cuerpo de la respuesta. Rechaza clientes nil, cuerpos de solicitud de más de un MiB y límites de respuesta fuera de 1 a 16 MiB.
 
-Add a five-second context deadline even when the caller passes `context.Background()`. An earlier caller deadline still wins. The standard HTTP transport observes cancellation while connecting and reading the body.
+Añade una fecha límite de cinco segundos al contexto aunque el llamador pase `context.Background()`. Un límite anterior del llamador sigue ganando. El transporte HTTP estándar observa la cancelación mientras conecta y lee el cuerpo.
 
-## Worked example
+## Ejemplo resuelto
 
-With response limit 5 and body `0123456789`, read at most six bytes. Seeing six establishes overflow, so return `ErrLimit` without retaining the entire response. With exactly five bytes, return the body and status.
+Con límite de respuesta 5 y cuerpo `0123456789`, lee como máximo seis bytes. Ver seis establece desbordamiento, así que devuelve `ErrLimit` sin retener toda la respuesta. Con exactamente cinco bytes, devuelve el cuerpo y el estado.
 
-A 307 response contains a `Location` header. Return that response for terminal classification; do not send another request to the new host. The original client's `CheckRedirect` field remains unchanged after the call.
+Una respuesta 307 contiene una cabecera `Location`. Devuelve esa respuesta para su clasificación terminal; no envíes otra solicitud al nuevo host. El campo `CheckRedirect` del cliente original queda sin cambios tras la llamada.
 
 ```figure
 pj-llm-gateway-with-fallbacks-3
 ```
 
-## Implement the contract
+## Implementa el contrato
 
 ```go
 func Attempt(ctx context.Context, client *http.Client, endpoint, payload string, maxBytes int64) (Reply, error)
 ```
 
-Use `io.LimitReader(body, maxBytes+1)` so exact-fit and overflow remain distinguishable. A timeout on each request alone is insufficient for the final route: stage 4 also shares one deadline across all attempts. A custom `RoundTripper` must honor context cancellation just as the standard transport does.
+Usa `io.LimitReader(body, maxBytes+1)` para que el ajuste exacto y el desbordamiento sigan siendo distinguibles. Un timeout en cada solicitud por separado es insuficiente para la ruta final: la etapa 4 también comparte una fecha límite entre todos los intentos. Un `RoundTripper` personalizado debe respetar la cancelación del contexto igual que el transporte estándar.
 
-## Run your work
+## Ejecuta tu implementación
 
-From the repository root, initialize once; the grader preserves existing workspace files:
+Desde la raíz del repositorio, inicializa una vez; el evaluador preserva los archivos existentes del espacio de trabajo:
 
 ```bash
 python3 scripts/project_test.py llm-gateway-with-fallbacks --init /tmp/llm-gateway-with-fallbacks-work
 python3 scripts/project_test.py llm-gateway-with-fallbacks --stage 3 --path /tmp/llm-gateway-with-fallbacks-work --strict
 ```
 
-Your implementation belongs in `stage3.go` in that workspace. Provided adapters call those learner functions; they do not import the reference solution. Stage tests include cases separate from the Orchard demonstration.
+Tu implementación va en `stage3.go` de ese espacio de trabajo. Los adaptadores provistos llaman a esas funciones del aprendiz; no importan la solución de referencia. Las pruebas de etapa incluyen casos separados de la demostración de Orchard.
 
-## Inspect and extend
+## Revisa y amplía la solución
 
-Test an exactly full body, a body one byte too large, and a redirect to another local test server. The redirected server's request count must remain zero. After implementing all stages, run the actual loopback demo with `go run .` in your workspace.
+Prueba un cuerpo exactamente lleno, un cuerpo un byte demasiado grande y una redirección a otro servidor de prueba local. El conteo de solicitudes del servidor redirigido debe permanecer en cero. Después de implementar todas las etapas, ejecuta la demostración real de loopback con `go run .` en tu espacio de trabajo.
 
-[Go standard-library reference](https://pkg.go.dev/context). The runnable core uses only Go's standard library. External model calls are optional and do not run during ordinary grading.
+[Referencia de la biblioteca estándar de Go](https://pkg.go.dev/context). El núcleo ejecutable usa solo la biblioteca estándar de Go. Las llamadas a modelos externos son opcionales y no se ejecutan durante la evaluación ordinaria.

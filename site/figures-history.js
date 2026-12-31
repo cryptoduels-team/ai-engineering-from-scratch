@@ -44,7 +44,7 @@
     var letters = 'THE·CAT·SAT·ON·THE·MAT'.split('');
     var guesses = [3, 1, 1, 1, 4, 2, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 1, 1];
     var DUR = 9, CW = 23, x0 = 27, cy = 96;
-    svg.appendChild(txt(x0, 34, 'GUESS THE NEXT LETTER · COUNT THE TRIES', { 'font-size': '10', 'letter-spacing': '.14em', fill: MUTE }));
+    svg.appendChild(txt(x0, 34, 'ADIVINA LA SIGUIENTE LETRA · CUENTA LOS INTENTOS', { 'font-size': '10', 'letter-spacing': '.14em', fill: MUTE }));
     letters.forEach(function (ch, i) {
       var x = x0 + i * CW;
       var frac = (0.4 + i * 0.24) / DUR;
@@ -64,18 +64,18 @@
       svg.appendChild(chip);
     });
     var barY = 168, barW = 480;
-    svg.appendChild(txt(x0, barY - 10, 'BITS PER LETTER', { 'font-size': '10', 'letter-spacing': '.14em', fill: MUTE }));
+    svg.appendChild(txt(x0, barY - 10, 'BITS POR LETRA', { 'font-size': '10', 'letter-spacing': '.14em', fill: MUTE }));
     svg.appendChild(svgEl('rect', { x: x0, y: barY, width: barW, height: 12, fill: 'none', stroke: RULE, 'stroke-width': '1' }));
     var fill = svgEl('rect', { x: x0, y: barY, width: barW, height: 12, fill: BP, opacity: '0.85' });
     fill.appendChild(anim('width', barW + ';' + barW + ';121;121', DUR, { keyTimes: '0;0.05;0.72;1', calcMode: 'spline', keySplines: '0 0 1 1;.4 0 .2 1;0 0 1 1' }));
     svg.appendChild(fill);
-    svg.appendChild(txt(x0 + barW, barY + 32, 'log2(27) = 4.75 RAW', { 'text-anchor': 'end', 'font-size': '10', fill: MUTE }));
-    var measured = txt(x0 + 121, barY + 32, '~1.2 GUESSED', { 'font-size': '10', fill: BP, opacity: '0' });
+    svg.appendChild(txt(x0 + barW, barY + 32, 'log2(27) = 4.75 BRUTO', { 'text-anchor': 'end', 'font-size': '10', fill: MUTE }));
+    var measured = txt(x0 + 121, barY + 32, '~1,2 ADIVINADO', { 'font-size': '10', fill: BP, opacity: '0' });
     fadeIn(measured, DUR, '0;0.68;0.76;1');
     svg.appendChild(measured);
-    svg.appendChild(txt(x0, H - 14, 'GUESS COUNTS RE-ENCODE THE TEXT · THEIR AVERAGE BOUNDS THE ENTROPY', { 'font-size': '9', 'letter-spacing': '.12em', fill: MUTE }));
-    card(host, 'THE PREDICTION GAME', 'entropy measured by hand, 1951', svg,
-      'A human guesses each hidden letter until correct; the guess counts alone can reconstruct the text, so their statistics bound the information per letter. A 27-symbol alphabet could carry 4.75 bits per letter. Human guessers with context needed close to 1. Every language model since is a mechanical player of this game, and perplexity is its score.');
+    svg.appendChild(txt(x0, H - 14, 'LOS CONTEOS DE ADIVINACIÓN RE-CODIFICAN EL TEXTO · SU PROMEDIO ACOTA LA ENTROPÍA', { 'font-size': '9', 'letter-spacing': '.12em', fill: MUTE }));
+    card(host, 'EL JUEGO DE ADIVINACIÓN', 'entropía medida a mano, 1951', svg,
+      'Una persona adivina cada letra oculta hasta acertar; los conteos de adivinación por sí solos pueden reconstruir el texto, así que su estadística acota la información por letra. Un alfabeto de 27 símbolos podría dar 4,75 bits por letra. Los adivinadores humanos con contexto necesitaban casi 1. Todo modelo de lenguaje posterior es un jugador mecánico de este juego, y la perplejidad es su puntuación.');
   }
 
   // ── chatbot-lineage: fifty years of scripts on one timeline ─────────────────
@@ -83,12 +83,12 @@
     var W = 560, H = 240, svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H });
     var DUR = 10, y = 152;
     var nodes = [
-      { x: 70, year: '1950', name: 'IMITATION GAME', detail: 'dialogue = benchmark' },
-      { x: 128, year: '1956', name: 'FIELD NAMED', detail: '2-month conjecture' },
-      { x: 216, year: '1966', name: 'ELIZA', detail: '~200 patterns, no state' },
-      { x: 288, year: '1972', name: 'PARRY', detail: '3 affect variables' },
-      { x: 398, year: '1995', name: 'ALICE', detail: '40K categories' },
-      { x: 472, year: '2001', name: 'SMARTERCHILD', detail: 'templates + APIs' }
+      { x: 70, year: '1950', name: 'JUEGO DE IMITACIÓN', detail: 'diálogo = benchmark' },
+      { x: 128, year: '1956', name: 'CAMPO NOMBRADO', detail: 'conjetura de 2 meses' },
+      { x: 216, year: '1966', name: 'ELIZA', detail: '~200 patrones, sin estado' },
+      { x: 288, year: '1972', name: 'PARRY', detail: '3 variables de afecto' },
+      { x: 398, year: '1995', name: 'ALICE', detail: '40K categorías' },
+      { x: 472, year: '2001', name: 'SMARTERCHILD', detail: 'plantillas + API' }
     ];
     var line = svgEl('line', { x1: 32, y1: y, x2: 528, y2: y, stroke: RULE, 'stroke-width': '1.5', 'stroke-dasharray': '496', 'stroke-dashoffset': '496' });
     line.appendChild(anim('stroke-dashoffset', '496;496;0;0', DUR, { keyTimes: '0;0.03;0.62;1' }));
@@ -112,11 +112,11 @@
         svg.appendChild(t);
       });
     });
-    var verdict = txt(W / 2, H - 18, 'SAME MACHINE · MORE RULES · NEVER GENERAL', { 'text-anchor': 'middle', 'font-size': '10', 'letter-spacing': '.16em', fill: BP, opacity: '0' });
+    var verdict = txt(W / 2, H - 18, 'MISMA MÁQUINA · MÁS REGLAS · NUNCA GENERAL', { 'text-anchor': 'middle', 'font-size': '10', 'letter-spacing': '.16em', fill: BP, opacity: '0' });
     fadeIn(verdict, DUR, '0;0.68;0.78;1');
     svg.appendChild(verdict);
-    card(host, 'THE SCRIPTED HALF-CENTURY', 'match, respond, repeat', svg,
-      'Every system on this line is one mechanism: match the input, emit a canned response, update a little state. PARRY added affect variables, ALICE added forty thousand categories, SmarterChild added backend lookups. Coverage grew linearly with rules; generality never arrived. That ceiling is why the next three paradigms exist.');
+    card(host, 'MEDIO SIGLO DE GUIONES', 'compara, responde, repite', svg,
+      'Cada sistema de esta línea es un mecanismo: emparejar la entrada, emitir una respuesta preparada, actualizar un poco de estado. PARRY añadió variables de afecto, ALICE añadió cuarenta mil categorías y SmarterChild añadió consultas a un backend. La cobertura creció linealmente con las reglas; la generalidad nunca llegó. Ese techo es la razón de que existan los tres paradigmas siguientes.');
   }
 
   // ── mask-derivation: prefix average → learned weights → attention ───────────
@@ -134,9 +134,9 @@
       [1.0], [0.8, 0.2], [0.1, 0.3, 0.6], [0.4, 0.05, 0.15, 0.4], [0.05, 0.45, 0.1, 0.3, 0.1]
     ];
     var panels = [
-      { x0: 34, title: 'AVERAGE', sub: '1/(i+1)', weights: uniform, beg: 0.05 },
-      { x0: 218, title: 'LEARNED', sub: 'softmax(S + M)', weights: learned, beg: 0.28 },
-      { x0: 402, title: 'ATTENTION', sub: 'softmax(QKᵀ/√d + M)', weights: dynamicA, beg: 0.51, dynamic: dynamicB }
+      { x0: 34, title: 'PROMEDIO', sub: '1/(i+1)', weights: uniform, beg: 0.05 },
+      { x0: 218, title: 'APRENDIDO', sub: 'softmax(S + M)', weights: learned, beg: 0.28 },
+      { x0: 402, title: 'ATENCIÓN', sub: 'softmax(QKᵀ/√d + M)', weights: dynamicA, beg: 0.51, dynamic: dynamicB }
     ];
     panels.forEach(function (p) {
       var g = svgEl('g', { opacity: '0' });
@@ -163,18 +163,18 @@
       g.appendChild(svgEl('text', { x: p.x0 + (N * CS) / 2, y: 56 + N * CS + 20, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': '9.5', fill: SOFT }, [document.createTextNode(p.sub)]));
       svg.appendChild(g);
     });
-    [{ x: 172, beg: 0.24, label: 'learn S' }, { x: 356, beg: 0.47, label: 'S = QKᵀ' }].forEach(function (a) {
+    [{ x: 172, beg: 0.24, label: 'aprende S' }, { x: 356, beg: 0.47, label: 'S = QKᵀ' }].forEach(function (a) {
       var g = svgEl('g', { opacity: '0' });
       fadeIn(g, DUR, revealKT(a.beg, 0.04, 2));
       g.appendChild(svgEl('path', { d: 'M ' + a.x + ' 118 l 28 0 m -7 -5 l 7 5 l -7 5', fill: 'none', stroke: BP, 'stroke-width': '1.6' }));
       g.appendChild(svgEl('text', { x: a.x + 14, y: 106, 'text-anchor': 'middle', 'font-family': MONO, 'font-size': '9', fill: SOFT }, [document.createTextNode(a.label)]));
       svg.appendChild(g);
     });
-    var verdict = txt(W / 2, H - 14, 'TRIANGLE CONSTANT · WEIGHTS EVOLVE', { 'text-anchor': 'middle', 'font-size': '10', 'letter-spacing': '.16em', fill: BP, opacity: '0' });
+    var verdict = txt(W / 2, H - 14, 'TRIÁNGULO CONSTANTE · PESOS EVOLUCIONAN', { 'text-anchor': 'middle', 'font-size': '10', 'letter-spacing': '.16em', fill: BP, opacity: '0' });
     fadeIn(verdict, DUR, '0;0.58;0.68;1');
     svg.appendChild(verdict);
-    card(host, 'WHERE THE TRIANGLE COMES FROM', 'three refinements of one matrix', svg,
-      'All three panels are a lower-triangular row-stochastic matrix multiplied against the sequence. The prefix average fixes every weight at 1/(i+1). Learned scores make the weights uneven but static. Attention makes them depend on the tokens themselves, which is why the third panel keeps shifting. The mask never changed; it is the loop bounds of the original average.');
+    card(host, 'DE DONDE SALE EL TRIÁNGULO', 'tres refinamientos de una matriz', svg,
+      'Los tres paneles son una matriz triangular inferior con filas estocásticas multiplicada contra la secuencia. El promedio de prefijo fija cada peso en 1/(i+1). Las puntuaciones aprendidas hacen los pesos desiguales pero estáticos. La atención los hace depender de los tokens mismos, y por eso el tercer panel sigue cambiando. La máscara nunca cambió; delimita el bucle del promedio original.');
   }
 
   LF.register({

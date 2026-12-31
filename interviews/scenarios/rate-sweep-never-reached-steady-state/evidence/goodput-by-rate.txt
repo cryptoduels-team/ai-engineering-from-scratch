@@ -4,12 +4,12 @@ lines: 240-248
 lang: text
 note: Busca la tasa a partir de la cual ninguna solicitud cumplió el objetivo, luego el motivo por el que la fila de 16 no se compara.
 ---
-**We measured** a tie up to 2 requests per second. Both engines kept up with the arrivals, so throughput was within 1 percent. SGLang gave the first token sooner at 0.5 and 1 per second, outside the seed spread. The medians were 284 against 317 ms and 166 against 180 ms. vLLM had the shorter time per token. It was 68 against 74 ms at 1 per second, outside the spread, and 89 against 100 ms at 2.
+**Medimos** un empate hasta 2 peticiones por segundo. Ambos motores siguieron las llegadas, así que el rendimiento estuvo dentro del 1 por ciento. SGLang dio el primer token antes con 0.5 y 1 por segundo, fuera de la dispersión de las seeds. Las medianas fueron 284 contra 317 ms y 166 contra 180 ms. vLLM tuvo el tiempo por token más corto. Fueron 68 contra 74 ms con 1 por segundo, fuera de la dispersión, y 89 contra 100 ms con 2.
 
-Goodput shows what that means for a target. We set the target at 1 s to the first token and 100 ms per token. At 2 requests per second, vLLM served a median of 1.36 requests per second within the target, and SGLang 0.88. The seed ranges overlapped, 1.09 to 1.44 against 0.54 to 1.18. The SGLang median time per token was 99.9 ms, on the line of the target.
+El goodput muestra lo que eso significa para una meta. Fijamos la meta en 1 s hasta el primer token y 100 ms por token. Con 2 peticiones por segundo, vLLM sirvió una mediana de 1.36 peticiones por segundo dentro de la meta, y SGLang 0.88. Los rangos de las seeds se solaparon, 1.09 a 1.44 contra 0.54 a 1.18. El tiempo por token mediano de SGLang fue de 99.9 ms, sobre la línea de la meta.
 
-From 4 requests per second, both engines fell behind the arrivals, and no request met the target. The stats lines show the same admission choice as in the closed loop. SGLang ran 37 requests with the pool 93 percent full. The vLLM server ran 43 requests and filled 99.7 percent of its pool.
+Desde 4 peticiones por segundo, ambos motores quedaron detrás de las llegadas, y ninguna petición cumplió la meta. Las líneas de stats muestran la misma elección de admisión que en el lazo cerrado. SGLang corrió 37 peticiones con el pool 93 por ciento lleno. El servidor vLLM corrió 43 peticiones y llenó el 99.7 por ciento de su pool.
 
-At 4 per second, vLLM gave 286.6 against 257.5 tok/s, 11 percent more and outside the seed spread. Its median first token came at 8.3 against 9.6 s, but those seed ranges overlapped. The cost was the stream: its P99 time per token was 187 against 127 ms, outside the spread.
+Con 4 por segundo, vLLM dio 286.6 contra 257.5 tok/s, 11 por ciento más y fuera de la dispersión de las seeds. Su primer token mediano llegó en 8.3 contra 9.6 s, pero esos rangos de seeds se solaparon. El costo fue el stream: su tiempo por token P99 fue de 187 contra 127 ms, fuera de la dispersión.
 
-The clock does not explain the gap at 4. The vLLM runs had the lower median clock, 1,245 against 1,350 MHz. At 8 per second the throughput ranges overlapped. At 16 per second, every run of both engines stayed under 1,000 MHz after three tries, so we do not compare that row.
+La frecuencia de reloj no explica la diferencia con 4. La mediana de vLLM fue menor: 1,245 frente a 1,350 MHz. Con 8 solicitudes por segundo, los intervalos de rendimiento se superpusieron. Con 16 por segundo, ambos motores siguieron por debajo de 1,000 MHz tras tres intentos. Por eso excluimos esa fila de la comparación.

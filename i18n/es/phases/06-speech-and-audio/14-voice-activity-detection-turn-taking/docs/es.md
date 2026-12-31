@@ -19,7 +19,7 @@ La respuesta ingenua (umbral de energía) falla con cualquier ruido: tráfico, t
 
 ## El concepto
 
-![VAD cascade: energy → Silero → turn-detector → flush trick](../assets/vad-turn-taking.svg)
+![Detección de voz en cascada: energía, Silero, detector de fin de turno y vaciado del búfer](../assets/vad-turn-taking.svg)
 
 ### La cascada de VAD de tres niveles
 

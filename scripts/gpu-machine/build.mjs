@@ -68,15 +68,35 @@ const cutKv = Array.from({ length: 26 }, (_, i) => `<rect class="cut-cell" data-
 const CUT = `<path class="cut-lead" data-clead d=""/><g class="cut" data-cut transform="translate(762 300)"><rect class="cut-bg" x="0" y="0" width="232" height="122" rx="3"/><text class="cut-title" x="8" y="14">VENTANA DE CORTE · DENTRO DE LA MEMORIA</text><text class="cut-cap" x="8" y="30">pesos</text>${cutWeights}<text class="cut-cap" x="8" y="66">pool KV</text>${cutKv}<rect class="cut-sm" data-csm x="186" y="30" width="38" height="56" rx="2"/><text class="cut-smtext" x="205" y="62" text-anchor="middle">SMs</text><path class="cut-arrow" d="M170 39H184M205 86V100H172M172 100L178 96M172 100L178 104M184 39L179 35M184 39L179 43"/><text class="cut-tok" data-ctok x="8" y="114"></text></g><text class="sound" data-sound></text>`;
 const svg = k.figureSvg({ width: W, height: H, label: LABEL, body: `${FILTER}${layers}${CUT}${GAUGE}<g data-pills></g>`, className: "gm-svg" }).replace("<svg ", "<svg data-gm-svg ");
 
+const PALETTE_LABEL = { green: "verde", blue: "azul", black: "negra", red: "roja", purple: "morada" };
 const PALETTES = { green: ["#6fbf7c", "#4a9a5a", "#163a22"], blue: ["#6f9fd8", "#4a78b8", "#142a4a"], black: ["#6a6e76", "#45484f", "#141518"], red: ["#e07a6a", "#c0503f", "#4a1a12"], purple: ["#a98bd6", "#8461b8", "#2e1a48"] };
 const STATIONS = ["ingress", "tokenizer", "scheduler", "detok", "link", "sms", "weights", "pool"];
+const NOTE = {
+  "not published: NVIDIA gives 6,144 CUDA cores, not the SM count": "sin publicar: NVIDIA da 6,144 núcleos CUDA, no el conteo de SMs",
+  "Appendix D, Table 5: 49152 KB": "Apéndice D, tabla 5: 49152 KB",
+  "Appendix D, Table 5": "Apéndice D, tabla 5",
+  "Ada Fourth-Generation Tensor Core": "Tensor Core de cuarta generación de Ada",
+  "AD102: 12 32-bit memory controllers for 384 bits": "AD102: 12 controladores de memoria de 32 bits para 384 bits",
+  "Table 2": "Tabla 2",
+  "Table 1": "Tabla 1",
+  "Figure 3": "Figura 3",
+  "Product Specifications": "Especificaciones del producto",
+  "Specifications": "Especificaciones",
+  "Compute Performance": "Rendimiento de cómputo",
+  "Compute Performance: 16 channels (256 bit) LPDDR5X 8533": "Rendimiento de cómputo: 16 canales (256 bits) LPDDR5X 8533",
+  "NVIDIA GB10 table": "tabla de NVIDIA GB10",
+  "GB10 GPU: large graphics L2": "GPU GB10: L2 de gráficos grande",
+  "GB10 GPU": "GPU GB10",
+  "GB10 TDP, CPU and GPU": "TDP del GB10, CPU y GPU",
+};
+const note = (text) => NOTE[text] || text;
 const specRows = (gpu) => {
   const s = SPECS[gpu];
   const rows = gpu === "l4"
     ? [["Die", s.architecture], ["SMs", s.sms, `${s.gpcs.value} GPCs, ${s.tpcs.value} TPCs`], ["Tensor Cores", s.tensorCores, `4 por SM, ${s.tensorGen.value}`], ["Caché L2", s.l2MB, "MB"], ["Memoria", s.memory], ["Bus", s.busBits, "bits, controladores de 32 bits"], ["Ancho de banda", s.bandwidthGBs, "GB/s pico"], ["Enlace host", s.interconnect], ["Potencia", s.tdpW, "W, enfriamiento pasivo"], ["Frecuencias", s.clocksMHz, "MHz"]]
     : [["Chip", s.architecture], ["CPU", s.cpu], ["GPU", s.cudaCores, `núcleos CUDA, ${s.tensorGen.value} Tensor Cores; conteo de SMs sin publicar`], ["L2 de GPU", s.l2MB, "MB"], ["Cachés de la CPU", s.cpuL3MB, `MB L3, más una caché de sistema de ${s.slcMB.value} MB`], ["Memoria", s.memory], ["Bus", s.busBits, `bits, ${s.channels.value} canales`], ["Ancho de banda", s.bandwidthGBs, "GB/s pico"], ["Enlace del chip", s.interconnect, `${s.c2cGBs.value} GB/s para la GPU`], ["Potencia", s.tdpW, "W para el chip"]];
   const DOCS = { l4Page: "Página del producto NVIDIA L4", l4Brief: "Resumen del producto NVIDIA L4 PB-11316-001", ada: "Libro blanco de la arquitectura GPU NVIDIA Ada", sparkPage: "Página del producto NVIDIA DGX Spark", sparkGuide: "Guía del usuario de NVIDIA DGX Spark", gb10HotChips: "Charla de NVIDIA GB10, Hot Chips 2025" };
-  return rows.map(([label, entry, unit]) => `<dt>${escape(label)}</dt><dd>${escape(String(entry.value).toLocaleString("en-US"))}${unit ? ` ${escape(unit)}` : ""}<small>${escape(DOCS[entry.source])}, ${escape(entry.where)}</small></dd>`).join("");
+  return rows.map(([label, entry, unit]) => `<dt>${escape(label)}</dt><dd>${escape(String(entry.value).toLocaleString("en-US"))}${unit ? ` ${escape(unit)}` : ""}<small>${escape(DOCS[entry.source])}, ${escape(note(entry.where))}</small></dd>`).join("");
 };
 
 const DATA = {
@@ -100,10 +120,10 @@ const script = [
 ].join("\n");
 const wrapped = `(() => {\n${script}\n})();`;
 
-const TITLE = "Dentro de una GPU de serving de LLMs";
+const TITLE = "Dentro de una GPU que sirve LLMs";
 const HOOK = "La decodificación lee cada peso por cada token. Observa cómo los bytes salen de los chips de memoria y descubre por qué el ancho de banda de la memoria marca la velocidad.";
 const SUB = "L4 o GB10. BF16 o FP8. Llena el pool. Rompe el enfriamiento.";
-const DESCRIPTION = "Un modelo isométrico interactivo de una NVIDIA L4 y una NVIDIA GB10 sirviendo a un modelo de lenguaje con SGLang: la ruta de la petición por la CPU y PCIe o NVLink-C2C, el pool KV en los chips de memoria, el prefill en los SMs y el flujo de pesos de cada paso de decodificación, con los tamaños del pool y las velocidades medidas en el manual de SGLang 101.";
+const DESCRIPTION = "Explora cómo una NVIDIA L4 y una NVIDIA GB10 ejecutan un modelo de lenguaje con SGLang. Sigue la solicitud desde la CPU por PCIe o NVLink-C2C. Observa la memoria reservada para la caché KV, el procesamiento inicial del prompt en los multiprocesadores y la lectura de pesos al generar cada token. Las capacidades y velocidades se midieron para el manual SGLang 101.";
 
 const parts = PART_ORDER.map((part, i) => `<button type="button" class="gm-part" data-gm-part="${part}" aria-pressed="false"><span class="gm-part-n">${String(i + 1).padStart(2, "0")}</span><strong>${escape(typeof NAMES[part] === "string" ? NAMES[part] : NAMES[part].l4.replace("PCIE GEN4 X16", "ENLACE"))}</strong></button>`).join("");
 const scenarios = SCENARIOS.map((item) => `<button type="button" class="gm-scenario" data-gm-scenario='${escape(JSON.stringify(item.config))}'><strong>${escape(item.label)}</strong><span>${escape(item.note)}</span></button>`).join("");
@@ -115,7 +135,7 @@ const STEP = `<div class="gm-step" aria-label="Un paso de decodificación">
         </div>`;
 const plate = k.plateHtml({
   fig: "FIG_GPU · simulación interactiva",
-  title: "GPU de serving de LLM",
+  title: "GPU que sirve un LLM",
   hint: "Clic en una pieza · Espacio ejecuta · → avanza pasos",
   readout: "listo",
   body: `<div class="gm-stage" data-gm-stage tabindex="0" role="group" aria-label="Máquina GPU. Espacio o Enter ejecuta o pausa. Flecha derecha avanza un paso. E explota la máquina. B rompe una pieza. R la repara. Haz clic en una pieza para inspeccionarla.">${svg}</div>`,
@@ -198,7 +218,7 @@ const html = `<!DOCTYPE html>
           <button type="button" class="gm-btn" data-gm-step>Paso</button>
           <button type="button" class="gm-btn gm-btn--break" data-gm-break>Romper</button>
           <button type="button" class="gm-btn" data-gm-repair>Reparar</button>
-          <button type="button" class="gm-btn" data-gm-explode aria-pressed="false">Explotar</button>
+          <button type="button" class="gm-btn" data-gm-explode aria-pressed="false">Desarmar</button>
           <button type="button" class="gm-btn" data-gm-reset>Reiniciar</button>
           <div class="gm-speed" role="group" aria-label="Velocidad de animación">
             <span>Velocidad</span>
@@ -227,11 +247,11 @@ const html = `<!DOCTYPE html>
         <ol class="gm-steps">${M.STEPS.map((step, i) => `<li><button type="button" class="gm-stepbtn" data-gm-stepbtn="${i}" data-status="${i ? "later" : "next"}"${i ? " disabled" : ""}><span class="gm-num">${i + 1}</span><span class="gm-stepname">${escape(step.name)}</span></button></li>`).join("")}</ol>
         <a href="#" class="gm-restart" data-gm-restart>Empezar de nuevo</a>
         <h2 class="gm-gap">Intenta romperla</h2>
-        <p class="gm-muted">Cada una configura los interruptores y ejecuta una petición de nuevo. Cada número viene de una corrida medida.</p>
+        <p class="gm-muted">Cada opción ajusta los controles y repite la solicitud. Las cifras proceden de mediciones reales.</p>
         <div class="gm-scenarios">${scenarios}</div>
         <div class="gm-look gm-look--side" role="group" aria-label="Estilo de la figura">
           <label>Tremolineo a mano <input type="range" id="gm-wobble" min="0" max="5" step="0.1" value="1.6"></label>
-          <span class="gm-swatches" role="group" aria-label="Color de la máscara de soldadura">Placa ${Object.keys(PALETTES).map((name) => `<button type="button" class="gm-sw" data-gm-pal="${name}" aria-label="${name}" aria-pressed="${name === "green"}"></button>`).join("")}</span>
+          <span class="gm-swatches" role="group" aria-label="Color de la máscara de soldadura">Placa ${Object.keys(PALETTES).map((name) => `<button type="button" class="gm-sw" data-gm-pal="${name}" aria-label="${PALETTE_LABEL[name]}" aria-pressed="${name === "green"}"></button>`).join("")}</span>
           <label class="gm-switch"><input type="checkbox" id="gm-labels" checked><span>Etiquetas</span></label>
         </div>
       </aside>
@@ -245,7 +265,7 @@ const html = `<!DOCTYPE html>
         <p class="gm-now"><span>Ahora</span><strong data-gm-stage-name>Listo</strong></p>
       </div>
 
-      <aside class="gm-right" aria-label="Detalles de la corrida">
+      <aside class="gm-right" aria-label="Detalles de la ejecución">
         <div class="gm-readouts gm-readouts--side" aria-label="Lecturas en vivo">
           <div class="gm-readout"><span>Pool KV</span><strong data-gm-pool>0</strong></div>
           <div class="gm-readout"><span>Peticiones</span><strong data-gm-running>0</strong></div>
@@ -257,7 +277,7 @@ const html = `<!DOCTYPE html>
           <div class="gm-readout"><span>Reloj</span><strong data-gm-clock>0</strong></div>
         </div>
         <div class="gm-tabs" role="tablist" aria-label="Detalles">
-          <button type="button" role="tab" id="gm-tab-run" aria-controls="gm-panel-run" aria-selected="true" data-gm-tab="run">Corrida</button>
+          <button type="button" role="tab" id="gm-tab-run" aria-controls="gm-panel-run" aria-selected="true" data-gm-tab="run">Ejecución</button>
           <button type="button" role="tab" id="gm-tab-memory" aria-controls="gm-panel-memory" aria-selected="false" tabindex="-1" data-gm-tab="memory">Memoria</button>
           <button type="button" role="tab" id="gm-tab-inspect" aria-controls="gm-panel-inspect" aria-selected="false" tabindex="-1" data-gm-tab="inspect">Inspección</button>
           <button type="button" role="tab" id="gm-tab-trace" aria-controls="gm-panel-trace" aria-selected="false" tabindex="-1" data-gm-tab="trace">Trazas</button>
@@ -271,7 +291,7 @@ const html = `<!DOCTYPE html>
           <p class="gm-label">Resultado <span class="gm-status" data-gm-status data-status="served">atendida</span></p>
           <p class="gm-truth" data-gm-outcome></p>
           <p class="gm-muted" data-gm-measured></p>
-          <p class="gm-honest">Esta es una simulación. La página no ejecuta un modelo en tu navegador. Los tamaños del pool, el tamaño de los pesos, el tamaño de los fragmentos, los tiempos de paso, los tiempos del primer token y los rendimientos son medianas de tres semillas de las corridas de SGLang 101 en una NVIDIA L4 y una NVIDIA GB10. El conteo de admitidas y la proporción de lectura de pesos son aritmética sobre esos números y el ancho de banda publicado. Donde un ajuste no se midió, la página lo dice. El movimiento está pautado para la lectura, no a escala.</p>
+          <p class="gm-honest">Esta es una simulación. La página no ejecuta un modelo en tu navegador. Las cifras proceden de las pruebas de SGLang 101 en una NVIDIA L4 y una NVIDIA GB10 con tres semillas distintas. Se muestra la mediana de cada medida: memoria reservada, tamaño de los pesos y de los fragmentos, duración de cada paso, tiempo hasta el primer token y rendimiento. El número de solicitudes admitidas y la proporción de tiempo que ocupa la lectura de pesos se calculan a partir de esas medidas y del ancho de banda publicado. La página indica qué configuraciones no se midieron. La animación avanza a un ritmo que facilita la lectura, no a la velocidad real.</p>
           <div class="gm-share">
             <button type="button" class="gm-btn" data-gm-copy>Copiar el enlace de esta configuración</button>
           </div>

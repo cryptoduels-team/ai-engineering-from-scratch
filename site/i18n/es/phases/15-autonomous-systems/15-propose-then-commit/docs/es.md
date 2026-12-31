@@ -2,10 +2,10 @@
 
 > El consenso de 2026 sobre HITL es específico. No es "el agente pregunta, el usuario pulsa Aprobar". Es propose-then-commit (proponer y confirmar): la acción propuesta se persiste en un almacén durable con una clave de idempotencia; se presenta a un revisor con la intención, el linaje de datos, los permisos afectados, el radio de impacto y un plan de reversión; se confirma solo tras un reconocimiento positivo; y se verifica después de la ejecución para confirmar que el efecto secundario ocurrió realmente. El `interrupt()` de LangGraph más el checkpointing de PostgreSQL, el `RequestInfoEvent` de Microsoft Agent Framework y el `waitForApproval()` de Cloudflare implementan todos la misma forma. El modo de fallo canónico es la aprobación rubber-stamp: se pulsa "¿Aprobar?" sin revisar. La mitigación documentada es el challenge-and-response con una checklist explícita.
 
-**Type:** Learn
-**Languages:** Python (stdlib, máquina de estados propose-then-commit con idempotencia), TypeScript
-**Prerequisites:** Fase 15 · 12 (Ejecución durable), Fase 15 · 14 (Tripwires)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, máquina de estados propose-then-commit con idempotencia), TypeScript
+**Prerrequisitos:** Fase 15 · 12 (Ejecución durable), Fase 15 · 14 (Tripwires)
+**Tiempo:** ~60 minutos
 
 ## El problema
 

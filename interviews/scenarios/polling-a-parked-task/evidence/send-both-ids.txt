@@ -4,4 +4,4 @@ lines: 95-95
 lang: text
 note: Una frase sobre qué hacen las implementaciones con un mensaje que nombra solo la tarea.
 ---
-Five SDKs infer the context for the agent and store the message as sent, and the reference SDK generates a new one. Send both ids, and the difference never reaches you.
+Cinco SDK infieren el contexto para el agente y guardan el mensaje como se envió, y el SDK de referencia genera uno nuevo. Envía los dos ids, y la diferencia nunca te llega.

@@ -1,105 +1,106 @@
-# YouTube Source Review
+# Revisión de fuentes de YouTube
 
-> Video teaches the motion. Official documentation defines the interface.
+> El video enseña el movimiento. La documentación oficial define la interfaz.
 
-**Reviewed:** 2026-08-09
+**Revisado:** 2026-08-09
 
-Videos were used for teaching sequences, lab ideas, and explanations. They were
-not used as authority for exam weights, fees, policy, eligibility, or current
-API fields. The public July 2026 exam guides and current Anthropic documentation
-override every video.
+Los videos se usaron para secuencias de enseñanza, ideas de laboratorio y
+explicaciones. No se usaron como autoridad para los pesos del examen, los precios,
+las políticas, la elegibilidad ni los campos vigentes de la API. Las guías
+públicas de julio de 2026 y la documentación vigente de Anthropic tienen prioridad
+sobre cualquier video.
 
-## Curriculum Anchors
+## Anclas del currículo
 
-| Source | Why it matters | Useful sections |
+| Fuente | Por qué importa | Secciones útiles |
 |--------|----------------|-----------------|
-| [Prompting 101](https://www.youtube.com/watch?v=ysPbXH0LpIE), Anthropic | Failure-first prompting and minimal interventions | [Delimiters at 10:10](https://www.youtube.com/watch?v=ysPbXH0LpIE&t=610s), [few-shot at 13:11](https://www.youtube.com/watch?v=ysPbXH0LpIE&t=791s), [prompt position at 15:47](https://www.youtube.com/watch?v=ysPbXH0LpIE&t=947s) |
-| [Prompting for Agents](https://www.youtube.com/watch?v=XSZP9GhhuAc), Anthropic | Agent boundaries, tool design, budgets, and final-state evaluation | [Budgets at 9:47](https://www.youtube.com/watch?v=XSZP9GhhuAc&t=587s), [bare baseline at 15:42](https://www.youtube.com/watch?v=XSZP9GhhuAc&t=942s), [small eval at 21:38](https://www.youtube.com/watch?v=XSZP9GhhuAc&t=1298s) |
-| [The CLAUDE.md file](https://www.youtube.com/watch?v=O0FGCxkHM-U), Claude | Compact project instructions as onboarding | [Onboarding at 0:40](https://www.youtube.com/watch?v=O0FGCxkHM-U&t=40s), [supporting docs at 1:57](https://www.youtube.com/watch?v=O0FGCxkHM-U&t=117s) |
-| [Hooks in Claude Code](https://www.youtube.com/watch?v=IkaPHiMDazM), Claude | Deterministic controls around probabilistic behavior | [Determinism at 0:13](https://www.youtube.com/watch?v=IkaPHiMDazM&t=13s), [pre-tool blocking at 1:50](https://www.youtube.com/watch?v=IkaPHiMDazM&t=110s) |
-| [Tool, skill, or subagent?](https://www.youtube.com/watch?v=mWvtOHlZM-I), Claude | Decomposing a prompt that has accumulated too many concerns | [Prompt bloat at 1:18](https://www.youtube.com/watch?v=mWvtOHlZM-I&t=78s), [context isolation at 3:54](https://www.youtube.com/watch?v=mWvtOHlZM-I&t=234s), [subagents at 35:19](https://www.youtube.com/watch?v=mWvtOHlZM-I&t=2119s) |
-| [Claude Agent SDK full workshop](https://www.youtube.com/watch?v=TqC1qOfiVcQ), AI Engineer with Anthropic | Harnesses, tools, files, sessions, hooks, sandboxing, and subagents | [Filesystem at 4:47](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=287s), [compaction and hooks at 5:46](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=346s), [sandboxing at 14:17](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=857s) |
-| [Building Agents with MCP](https://www.youtube.com/watch?v=kQmXtrmQ5Zg), AI Engineer with Anthropic | Clients, servers, tools, resources, prompts, and discovery | [Client role at 4:24](https://www.youtube.com/watch?v=kQmXtrmQ5Zg&t=264s), [tool discovery at 52:14](https://www.youtube.com/watch?v=kQmXtrmQ5Zg&t=3134s) |
-| [Building with MCP and the Claude API](https://www.youtube.com/watch?v=aZLr962R6Ag), Anthropic | Claude API integration shape | Full 25-minute build, checked against current MCP docs |
-| [Build Agents That Run for Hours](https://www.youtube.com/watch?v=mR-WAvEPRwE), AI Engineer with Anthropic | Checkpoints, evaluators, work contracts, and long-horizon coherence | [Checkpoints at 10:14](https://www.youtube.com/watch?v=mR-WAvEPRwE&t=614s), [evaluator at 19:02](https://www.youtube.com/watch?v=mR-WAvEPRwE&t=1142s) |
+| [Prompting 101](https://www.youtube.com/watch?v=ysPbXH0LpIE), Anthropic | Prompting desde el fallo y mínimas intervenciones | [Delimitadores en 10:10](https://www.youtube.com/watch?v=ysPbXH0LpIE&t=610s), [pocos ejemplos en 13:11](https://www.youtube.com/watch?v=ysPbXH0LpIE&t=791s), [posición del prompt en 15:47](https://www.youtube.com/watch?v=ysPbXH0LpIE&t=947s) |
+| [Prompting for Agents](https://www.youtube.com/watch?v=XSZP9GhhuAc), Anthropic | Límites del agente, diseño de herramientas, presupuestos y evaluación del estado final | [Presupuestos en 9:47](https://www.youtube.com/watch?v=XSZP9GhhuAc&t=587s), [línea base mínima en 15:42](https://www.youtube.com/watch?v=XSZP9GhhuAc&t=942s), [evaluación pequeña en 21:38](https://www.youtube.com/watch?v=XSZP9GhhuAc&t=1298s) |
+| [The CLAUDE.md file](https://www.youtube.com/watch?v=O0FGCxkHM-U), Claude | Instrucciones de proyecto compactas como incorporación | [Incorporación en 0:40](https://www.youtube.com/watch?v=O0FGCxkHM-U&t=40s), [documentos de apoyo en 1:57](https://www.youtube.com/watch?v=O0FGCxkHM-U&t=117s) |
+| [Hooks in Claude Code](https://www.youtube.com/watch?v=IkaPHiMDazM), Claude | Controles deterministas alrededor de comportamiento probabilístico | [Determinismo en 0:13](https://www.youtube.com/watch?v=IkaPHiMDazM&t=13s), [bloqueo previo a herramienta en 1:50](https://www.youtube.com/watch?v=IkaPHiMDazM&t=110s) |
+| [Tool, skill, or subagent?](https://www.youtube.com/watch?v=mWvtOHlZM-I), Claude | Descomponer un prompt que ha acumulado demasiadas inquietudes | [Inflación del prompt en 1:18](https://www.youtube.com/watch?v=mWvtOHlZM-I&t=78s), [aislamiento de contexto en 3:54](https://www.youtube.com/watch?v=mWvtOHlZM-I&t=234s), [subagentes en 35:19](https://www.youtube.com/watch?v=mWvtOHlZM-I&t=2119s) |
+| [Claude Agent SDK full workshop](https://www.youtube.com/watch?v=TqC1qOfiVcQ), AI Engineer with Anthropic | Entornos de ejecución, herramientas, archivos, sesiones, hooks, aislamiento y subagentes | [Sistema de archivos en 4:47](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=287s), [compactación y hooks en 5:46](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=346s), [aislamiento en 14:17](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=857s) |
+| [Building Agents with MCP](https://www.youtube.com/watch?v=kQmXtrmQ5Zg), AI Engineer with Anthropic | Clientes, servidores, herramientas, recursos, prompts y descubrimiento | [Rol del cliente en 4:24](https://www.youtube.com/watch?v=kQmXtrmQ5Zg&t=264s), [descubrimiento de herramientas en 52:14](https://www.youtube.com/watch?v=kQmXtrmQ5Zg&t=3134s) |
+| [Building with MCP and the Claude API](https://www.youtube.com/watch?v=aZLr962R6Ag), Anthropic | Forma de integración con Claude API | Construcción completa de 25 minutos, contrastada con la documentación vigente de MCP |
+| [Build Agents That Run for Hours](https://www.youtube.com/watch?v=mR-WAvEPRwE), AI Engineer with Anthropic | Puntos de control, evaluadores, contratos de trabajo y coherencia de largo horizonte | [Puntos de control en 10:14](https://www.youtube.com/watch?v=mR-WAvEPRwE&t=614s), [evaluador en 19:02](https://www.youtube.com/watch?v=mR-WAvEPRwE&t=1142s) |
 
-## Practical Lab Sources
+## Fuentes de laboratorios prácticos
 
 - [Your First Agent on the Raw Messages API](https://www.youtube.com/watch?v=RheXq2HKJmY)
-  supports the raw state-machine lab: inspect `stop_reason`, retain the complete
-  message history, match tool-use identifiers, return tool results, and stop on
-  explicit terminal conditions.
+  respalda el laboratorio de máquina de estados sin procesar: inspeccionar
+  `stop_reason`, conservar el historial completo de mensajes, emparejar
+  identificadores de uso de herramienta, devolver resultados de herramienta y
+  detenerse en condiciones terminales explícitas.
 - [Hooks, Guardrails and Security](https://www.youtube.com/watch?v=GGO4tn4RTvY)
-  supports a destructive-command block, output normalization, evidence checks,
-  and indirect prompt-injection fixtures.
+  respalda el bloqueo de comandos destructivos, la normalización de salidas, las
+  comprobaciones de evidencia y los casos de inyección de prompt indirecta.
 - [Complete Beginner's Course on AI Evaluations](https://www.youtube.com/watch?v=TL527yTpxlk)
-  supplies a useful golden-set and human-label teaching sequence.
+  aporta una secuencia útil de enseñanza de conjuntos de referencia y etiquetas
+  humanas.
 - [How to Systematically Set Up LLM Evals](https://www.youtube.com/watch?v=a3SMraZWNNs)
-  reinforces unit checks, human review, model judges, A/B comparison, and the
-  analyze-measure-improve loop.
+  refuerza las comprobaciones unitarias, la revisión humana, los jueces de modelo,
+  la comparación A/B y el ciclo de analizar, medir y mejorar.
 
-## Certification Companions
+## Complementos de certificación
 
-- [Claude Certified Architect Foundations full course](https://www.youtube.com/watch?v=reDRM0tqhNs),
-  freeCodeCamp and ExamPro, is a broad topic inventory. It is not the editorial
-  model and does not define exam facts.
-- [Claude Certified Architect Foundations exam review](https://www.youtube.com/watch?v=n-Jse3TE3MI),
-  Tim Warner, reinforces building projects for each public scenario rather than
-  memorizing answers.
-- Independent Associate and Professional courses showed that scenario continuity
-  and incident-first teaching are effective. This curriculum uses those patterns
-  with new scenarios and language.
+- [Curso completo de Claude Certified Architect Foundations](https://www.youtube.com/watch?v=reDRM0tqhNs),
+  de freeCodeCamp y ExamPro, es un inventario amplio de temas. No es el modelo
+  editorial y no define hechos del examen.
+- [Repaso del examen Claude Certified Architect Foundations](https://www.youtube.com/watch?v=n-Jse3TE3MI),
+  de Tim Warner, refuerza la construcción de proyectos para cada escenario público
+  en lugar de memorizar respuestas.
+- Los cursos independientes de Associate y Professional mostraron que la
+  continuidad entre escenarios y la enseñanza que empieza por incidentes son
+  eficaces. Este currículo usa esos patrones con escenarios y redacción nuevos.
 
-## User-Supplied Audit Set
+## Conjunto auditado suministrado por el usuario
 
-These sources were reviewed as community material and checked against current
-official exam guides, the certification FAQ, Academy course objectives, and
-product documentation.
+Estas fuentes se revisaron como material de la comunidad y se contrastaron con las
+guías oficiales vigentes del examen, las preguntas frecuentes de certificación,
+los objetivos de los cursos de Academy y la documentación de producto.
 
-| Source | Signal kept | Claim not treated as fact |
+| Fuente | Señal que se conserva | Afirmación que no se trata como hecho |
 |--------|-------------|---------------------------|
-| [freeCodeCamp and ExamPro CCAR-F course](https://www.youtube.com/watch?v=reDRM0tqhNs) | Build-first sequencing across public CCAR-F scenarios | Demonstration behavior, personal advice, and product details without current documentation |
-| [Chance Xie exam experience](https://www.youtube.com/watch?v=kY9z4hiH4nk) | Hands-on use and scenario reasoning matter more than term memorization | Score, preparation time, difficulty, and recalled question patterns |
-| [Preporato study guide](https://www.youtube.com/watch?v=akzKBQVyFEI) | A practical study cadence and a wrong-answer taxonomy | Raw-score-to-pass conversions, guaranteed schedules, and predicted exam distribution |
-| [Ivan Fediaev exam breakdown](https://www.youtube.com/watch?v=PUnB9b6VIWk) | Inspect exact mechanics and rejected alternatives | Personal exam composition, difficulty ranking, and recollected items |
-| [freeCodeCamp Claude Code Essentials](https://www.youtube.com/watch?v=brLhhkUqcn4) | A candidate long-form practice companion | No factual claims imported: public captions were unavailable during this audit |
-| [Peace Of Code 22-video playlist](https://www.youtube.com/playlist?list=PLviC8AFqAj5A9MHkRIn2fU5Ac2lEdJxNf) | Agent loops, subagent contracts, tools, recovery, context, and review demonstrations | Legacy MCP transport guidance, prompt-only JSON as a substitute for native structured output, and exam logistics |
-| [Tech With Deepanshu Academy ranking](https://www.youtube.com/watch?v=OYyYlH6Un0Y) | Prioritize API lifecycle, Claude Code operations, Skills, MCP, subagents, and capability limits | Fixed course counts, course rankings, study-hour estimates, certificate value, and claims that advanced topics appeared on an exam |
+| [Curso CCAR-F de freeCodeCamp y ExamPro](https://www.youtube.com/watch?v=reDRM0tqhNs) | Secuencia que prioriza la construcción en los escenarios públicos de CCAR-F | Comportamiento demostrado, consejos personales y detalles de producto sin documentación vigente |
+| [Experiencia de examen de Chance Xie](https://www.youtube.com/watch?v=kY9z4hiH4nk) | El uso práctico y el razonamiento de escenario importan más que memorizar términos | Puntuación, tiempo de preparación, dificultad y patrones de preguntas recordadas |
+| [Guía de estudio de Preporato](https://www.youtube.com/watch?v=akzKBQVyFEI) | Un ritmo de estudio práctico y una taxonomía de respuestas erróneas | Conversiones de puntuación bruta a aprobación, calendarios garantizados y distribución prevista del examen |
+| [Desglose del examen de Ivan Fediaev](https://www.youtube.com/watch?v=PUnB9b6VIWk) | Inspeccionar mecánicas exactas y alternativas rechazadas | Composición personal del examen, clasificación de dificultad e ítems recordados |
+| [freeCodeCamp Claude Code Essentials](https://www.youtube.com/watch?v=brLhhkUqcn4) | Un posible complemento extenso de práctica | Ninguna afirmación factual importada: los subtítulos públicos no estaban disponibles durante esta auditoría |
+| [Lista de reproducción de 22 videos de Peace Of Code](https://www.youtube.com/playlist?list=PLviC8AFqAj5A9MHkRIn2fU5Ac2lEdJxNf) | Demostraciones de bucles de agente, contratos de subagentes, herramientas, recuperación, contexto y revisión | Orientación sobre transportes heredados de MCP, JSON solo por prompt como sustituto de la salida estructurada nativa y logística del examen |
+| [Clasificación de Tech With Deepanshu Academy](https://www.youtube.com/watch?v=OYyYlH6Un0Y) | Priorizar ciclo de vida de API, operaciones de Claude Code, Skills, MCP, subagentes y límites de capacidad | Conteos fijos de cursos, clasificaciones de cursos, estimaciones de horas de estudio, valor del certificado y afirmaciones de que temas avanzados aparecieron en un examen |
 
-The ranking video calls the catalog an 18-course, five-track collection and
-estimates 50 to 60 hours for a complete sweep. The Academy changes too quickly
-for those numbers to be curriculum invariants. This repository maps official
-course objectives to durable lessons and records a verification date instead.
+El video de clasificación llama al catálogo una colección de 18 cursos en cinco
+rutas y estima de 50 a 60 horas para recorrerlo completo. Academy cambia
+demasiado rápido para que esas cifras sean invariantes del currículo. Este
+repositorio mapea los objetivos oficiales de los cursos a lecciones duraderas y
+registra una fecha de verificación en su lugar.
 
-One direct correction matters for teaching: the video names the fourth AI
-Fluency competency as "Dialogue." The official framework is **Delegation,
-Description, Discernment, and Diligence**. The curriculum uses the official
-terms. The video's narration also says the presenter completed 17 courses while
-describing an 18-course catalog, another reason not to preserve catalog counts
-as requirements.
+Una corrección directa importa para la enseñanza: el video nombra la cuarta
+competencia de AI Fluency como "Dialogue". El marco oficial es **Delegation,
+Description, Discernment y Diligence**. El currículo usa los términos oficiales.
+La narración del video también dice que el presentador completó 17 cursos mientras
+describe un catálogo de 18, otra razón para no conservar los conteos de catálogo
+como requisitos.
 
-## Standard Teaching Pattern
+## Patrón estándar de enseñanza
 
-1. Show a plausible failure.
-2. Capture a measurable baseline.
-3. Add one design intervention.
-4. Test both the final state and the trajectory.
-5. Record the rejected alternatives.
-6. Package the result as an artifact another person can inspect.
+1. Muestra un fallo plausible.
+2. Captura una línea base medible.
+3. Añade una intervención de diseño.
+4. Prueba tanto el estado final como la trayectoria.
+5. Registra las alternativas rechazadas.
+6. Empaqueta el resultado como un artefacto que otra persona pueda inspeccionar.
 
-Security labs always include red-team fixtures. Architecture labs always include
-an independent reviewer. Professional labs always end with a stakeholder-facing
-explanation and a named operational owner.
+Los laboratorios de seguridad siempre incluyen casos de equipo rojo. Los
+laboratorios de arquitectura siempre incluyen un revisor independiente. Los
+laboratorios Professional siempre terminan con una explicación para las partes
+interesadas y un responsable operativo nombrado.
 
-## Drift Warnings
+## Advertencias de deriva
 
-- The March 2025 MCP workshop predates later transport, authentication, registry,
-  and SDK changes.
-- Older Claude Code videos can preserve good workflow advice while showing stale
-  settings keys, permission behavior, or feature names.
-- Independent certification courses can lag blueprint revisions.
-- Personal exam reports are learner anecdotes, not specification.
-- Course-count, duration, ranking, and credential-value claims are catalog
-  snapshots or opinions, not durable certification requirements.
-- No source justifies answer-pattern tricks, reconstructed questions, dumps, or
-  guaranteed-pass claims.
+- El taller de MCP de marzo de 2025 es anterior a cambios posteriores de transporte, autenticación, registro y SDK.
+- Los videos antiguos de Claude Code pueden conservar buenos consejos de flujo de trabajo mientras muestran claves de ajustes, comportamiento de permisos o nombres de funciones obsoletos.
+- Los cursos de certificación independientes pueden ir por detrás de las revisiones del itinerario.
+- Los informes personales de examen son anécdotas de aprendices, no especificación.
+- Las afirmaciones de conteo de cursos, duración, clasificación y valor del certificado son fotos de catálogo u opiniones, no requisitos duraderos de la certificación.
+- Ninguna fuente justifica trucos de patrones de respuesta, preguntas reconstruidas, volcados ni promesas de aprobar garantizada.

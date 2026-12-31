@@ -35,21 +35,21 @@
     s.split(",").map((x) => {
       const n = Number(x.trim());
       if (!Number.isFinite(n))
-        throw Error("Use comma-separated finite numbers");
+        throw Error("Usa números finitos separados por coma");
       return n;
     });
 
   const buildLab = (stage) => ({
     controls: [
-      text("query", "Query", "release replicas"),
+      text("query", "Consulta", "release replicas"),
       text(
         "notes",
-        "Notes separated by |",
+        "Notas separadas por |",
         "deploy replicas | restore backups | café guest wifi",
       ),
-      text("alias", "One alias from=to", "release=deploy"),
-      number("k", "Results k", 2, 1, 3),
-      number("expected", "Expected note number", 1, 1, 3),
+      text("alias", "Una alias from=to", "release=deploy"),
+      number("k", "Resultados k", 2, 1, 3),
+      number("expected", "Número de nota esperado", 1, 1, 3),
     ],
     calculate(v) {
       const [from, to] = v.alias.split("=");
@@ -91,27 +91,27 @@
       return {
         summary:
           stage === 1
-            ? "Canonical query tokens: " + tokens(v.query).join(", ")
+            ? "Tokens canónicos de consulta: " + tokens(v.query).join(", ")
             : stage === 4
-              ? "Expected note " +
+              ? "Nota esperada " +
                 v.expected +
                 (ranked.some((x) => x.id === v.expected)
-                  ? " is retrieved"
-                  : " is missed")
-              : "Sparse cosine scores computed from your notes.",
+                  ? " se recuperó"
+                  : " se perdió")
+              : "Puntuaciones de coseno esparso calculadas desde tus notas.",
         metrics: [
-          metric("Notes", docs.length),
-          metric("Query terms", Object.keys(q).length),
+          metric("Notas", docs.length),
+          metric("Términos de consulta", Object.keys(q).length),
           metric(
-            "Hit at k",
+            "Hit en k",
             ranked.some((x) => x.id === v.expected),
           ),
         ],
-        bars: ranked.map((x) => bar("Note " + x.id, x.score, 1)),
+        bars: ranked.map((x) => bar("Nota " + x.id, x.score, 1)),
         columns:
           stage === 2
-            ? ["Term", "Document frequency", "IDF"]
-            : ["Note", "Score", "Matched terms"],
+            ? ["Término", "Frecuencia de documento", "IDF"]
+            : ["Nota", "Puntuación", "Términos coincidentes"],
         rows:
           stage === 2
             ? Object.entries(df).map(([t, n]) => [t, n, idf[t].toFixed(4)])
@@ -127,12 +127,12 @@
     "pj-semantic-notes-search-1",
     Object.assign(
       {
-        title: "Normalize notes without losing identity",
+        title: "Normaliza notas sin perder identidad",
         steps: [
           {
-            label: "Text",
+            label: "Texto",
             detail:
-              "Orchard operators type café with different Unicode encodings. Apply case folding and NFC normalization to both text and alias keys so equivalent spellings share tokens. An alias is one explicit lexical substitution.",
+              "Los operadores de Orchard teclean café con diferentes codificaciones Unicode. Aplica case folding y normalización NFC tanto al texto como a las llaves de alias para que deletreos equivalentes compartan tokens. Una alias es una sustitución léxica explícita.",
           },
           {
             label: "Case fold",
@@ -142,11 +142,11 @@
           {
             label: "Alias",
             detail:
-              "Normalize before the Unicode word regex; otherwise a combining mark can disappear. Do not recursively expand aliases into cycles.",
+              "Normaliza antes del regex de palabra Unicode; de otro modo una marca combinante puede desaparecer. No expandas alias recursivamente en ciclos.",
           },
         ],
         caption:
-          "When would mapping release to deploy harm retrieval rather than help it?",
+          "¿Cuándo mapear release a deploy dañaría la recuperación en vez de ayudarla?",
       },
       { lab: buildLab(1) },
     ),
@@ -155,26 +155,26 @@
     "pj-semantic-notes-search-2",
     Object.assign(
       {
-        title: "Weight terms by document rarity",
+        title: "Pondera términos por rareza de documento",
         steps: [
           {
-            label: "Count",
+            label: "Contar",
             detail:
-              "Rare operational terms separate notes better than common project names. Count document frequency once per note, multiply frequency by smoothed rarity, then normalize each sparse vector.",
+              "Términos operativos raros separan mejor las notas que nombres de proyecto comunes. Cuenta la frecuencia de documento una vez por nota, multiplica la frecuencia por la rareza suavizada, luego normaliza cada vector esparso.",
           },
           {
-            label: "Weight",
+            label: "Ponderar",
             detail:
               "N=3; df(orchard)=3 -> idf=1\ndf(restore)=1 -> idf=log(4/2)+1=1.6931",
           },
           {
-            label: "Normalize",
+            label: "Normalizar",
             detail:
-              "Build a set of words per document for document frequency. Repeating orchard ten times in one note does not make it occur in ten documents.",
+              "Construye un conjunto de palabras por documento para la frecuencia de documento. Repetir orchard diez veces en una nota no hace que ocurra en diez documentos.",
           },
         ],
         caption:
-          "Why normalize vector length before comparing a short note with a long runbook?",
+          "¿Por qué normalizar la longitud del vector antes de comparar una nota corta con un runbook largo?",
       },
       { lab: buildLab(2) },
     ),
@@ -183,26 +183,26 @@
     "pj-semantic-notes-search-3",
     Object.assign(
       {
-        title: "Rank queries with a stable tie rule",
+        title: "Ordena consultas con una regla de empate estable",
         steps: [
           {
-            label: "Query",
+            label: "Consulta",
             detail:
-              "The CLI returns paths, previews and matching tokens for your own markdown folder. Query and note vectors use the same alias map and IDF table; unknown terms contribute no weight.",
+              "El CLI regresa rutas, previews y tokens coincidentes para tu propia carpeta markdown. Los vectores de consulta y nota usan el mismo mapa de alias y tabla IDF; los términos desconocidos no contribuyen peso.",
           },
           {
-            label: "Dot product",
+            label: "Producto punto",
             detail:
               "query=release replicas\nalias release=deploy\nmatching note: release.md; matched terms: deploy (replica is singular in the file fixture)",
           },
           {
             label: "Top k",
             detail:
-              "Compute the query vector using index IDF, then dot products against note vectors. Break equal scores by document id.",
+              "Calcula el vector de consulta usando el IDF del índice, luego productos punto contra los vectores de nota. Desempata puntuaciones iguales por id de documento.",
           },
         ],
         caption:
-          "What does an empty result mean if the note uses a synonym absent from the alias map?",
+          "¿Qué significa un resultado vacío si la nota usa un sinónimo ausente del mapa de alias?",
       },
       { lab: buildLab(3) },
     ),
@@ -211,26 +211,26 @@
     "pj-semantic-notes-search-4",
     Object.assign(
       {
-        title: "Measure retrieval before adding embeddings",
+        title: "Mide la recuperación antes de agregar embeddings",
         steps: [
           {
-            label: "Labels",
+            label: "Etiquetas",
             detail:
-              "Measure whether the intended note appears near the top before adding a different retrieval backend. The supplied notes span deployment, restore and guest Wi-Fi so an alias can help one topic while harming another.",
+              "Mide si la nota intención aparece cerca del top antes de agregar un backend de recuperación diferente. Las notas suministradas abarcan despliegue, restore y Wi-Fi de invitados, así que una alias puede ayudar un tema mientras daña otro.",
           },
           {
-            label: "Retrieve",
+            label: "Recuperar",
             detail:
               "labels: restore -> backup.md; café -> café.md\nhits=2,total=2,k=1 -> recall=1\nadd a misleading alias -> inspect changed hit ids",
           },
           {
-            label: "Score",
+            label: "Puntuar",
             detail:
-              "Keep labeled queries outside the tuning examples. Call the actual search function inside evaluation instead of reconstructing a separate scorer.",
+              "Mantén las consultas etiquetadas fuera de los ejemplos de tuning. Llama la función de búsqueda real dentro de la evaluación en vez de reconstruir un scorer separado.",
           },
         ],
         caption:
-          "How many new labels would you collect before claiming improved retrieval for beginners?",
+          "¿Cuántas etiquetas nuevas reunirías antes de reclamar una mejor recuperación para principiantes?",
       },
       { lab: buildLab(4) },
     ),

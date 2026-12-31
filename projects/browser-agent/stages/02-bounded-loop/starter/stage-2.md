@@ -1,1 +1,1 @@
-Implement stage 2: Stop on completion, stalling or budget. Keep earlier behavior passing.
+Implementa la etapa 2: Detente ante completado, estancamiento o presupuesto. Mantén pasando el comportamiento anterior.

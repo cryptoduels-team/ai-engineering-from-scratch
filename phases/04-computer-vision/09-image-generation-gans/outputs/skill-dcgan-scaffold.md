@@ -1,50 +1,50 @@
 ---
 name: skill-dcgan-scaffold
-description: Write a complete DCGAN scaffold from z_dim, image_size, and num_channels, including training loop and sample saver
+description: Implementa una DCGAN a partir de z_dim, image_size y num_channels. Incluye el bucle de entrenamiento y el código para guardar muestras.
 version: 1.0.0
 phase: 4
 lesson: 9
 tags: [computer-vision, gan, dcgan, scaffolding]
 ---
 
-# DCGAN Scaffold
+# Andamiaje DCGAN
 
-Given three parameters, emit a runnable DCGAN project skeleton with the architecture sized correctly for the target image resolution.
+Dados tres parámetros, emite un esqueleto de proyecto DCGAN ejecutable con la arquitectura dimensionada correctamente para la resolución de imagen objetivo.
 
-## When to use
+## Cuándo usarlo
 
-- Starting a new generative experiment on a small dataset.
-- Teaching DCGAN fundamentals with a working minimal example.
-- Prototyping conditional GANs (label injection happens in the same scaffold).
+- Empezar un experimento generativo nuevo sobre un conjunto de datos pequeño.
+- Enseñar los fundamentos de DCGAN con un ejemplo mínimo funcional.
+- Prototipar GAN condicionales (la inyección de etiquetas ocurre en el mismo andamiaje).
 
-## Inputs
+## Entradas
 
-- `image_size`: one of 32, 64, 128 (must be a power of two).
-- `num_channels`: 1 (grayscale) or 3 (RGB).
-- `z_dim`: typically 64 or 128.
-- `with_spectral_norm`: yes | no; default yes.
+- `image_size`: uno de 32, 64, 128 (debe ser una potencia de dos).
+- `num_channels`: 1 (escala de grises) o 3 (RGB).
+- `z_dim`: normalmente 64 o 128.
+- `with_spectral_norm`: sí | no; por defecto sí.
 
-## Architecture sizing
+## Dimensionamiento de la arquitectura
 
-Number of transposed conv blocks in G and strided conv blocks in D depends on `image_size`:
+El número de bloques convolucionales transpuestos en G y de bloques convolucionales con stride en D depende de `image_size`:
 
-| image_size | G blocks | D blocks |
+| image_size | bloques G | bloques D |
 |------------|----------|----------|
 | 32         | 4        | 4        |
 | 64         | 5        | 5        |
 | 128        | 6        | 6        |
 
-Each additional block doubles (G) or halves (D) the spatial dimension. Feature count starts at 32 and scales with `feat_base * 2^block_index`.
+Cada bloque adicional duplica (G) o reduce a la mitad (D) la dimensión espacial. El recuento de características empieza en 32 y escala con `feat_base * 2^block_index`.
 
-## Output files
+## Archivos de salida
 
-- `model.py` — Generator + Discriminator classes
-- `train.py` — training loop, loss, optimiser setup
-- `sample.py` — sample grid saver
-- `config.json` — hyperparameters
-- `README.md` — 10-line quickstart
+- `model.py`: clases Generator + Discriminator
+- `train.py`: bucle de entrenamiento, pérdida, configuración del optimizador
+- `sample.py`: guardador de la rejilla de muestras
+- `config.json`: hiperparámetros
+- `README.md`: inicio rápido de 10 líneas
 
-## Report
+## Informe
 
 ```
 [scaffold]
@@ -73,9 +73,9 @@ Each additional block doubles (G) or halves (D) the spatial dimension. Feature c
   - README.md
 ```
 
-## Rules
+## Reglas
 
-- Always use `nn.Tanh()` on G's output and scale data to [-1, 1] during training.
-- Always use `LeakyReLU(0.2)` in D.
-- When `with_spectral_norm == yes`, wrap every conv in D with `spectral_norm()` and remove BatchNorm from D. Keep BatchNorm in G.
-- Never emit a scaffold for image_size > 128 — DCGAN becomes unstable above that; point the user to StyleGAN or a diffusion model.
+- Usa siempre `nn.Tanh()` en la salida de G y escala los datos a [-1, 1] durante el entrenamiento.
+- Usa siempre `LeakyReLU(0.2)` en D.
+- Cuando `with_spectral_norm == sí`, envuelve cada convolución de D con `spectral_norm()` y quita BatchNorm de D. Mantén BatchNorm en G.
+- Nunca emitas un andamiaje para image_size > 128: DCGAN se vuelve inestable por encima de eso; señala al usuario StyleGAN o un modelo de difusión.

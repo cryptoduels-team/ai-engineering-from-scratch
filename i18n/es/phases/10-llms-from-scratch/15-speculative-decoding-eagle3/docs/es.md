@@ -37,7 +37,7 @@ Apila `N` de estas llamadas una tras otra usando un solo pase hacia adelante del
 Sea `α` la tasa de aceptación esperada por token borrador. Sea `c = cost(draft) / cost(verifier)` la relación de costos. El número esperado de tokens aceptados por pase del verificador es:
 
 ```math
-\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{N+1}}{1 - \alpha}
+\mathbb{E}[\text{aceptados}] = \frac{1 - \alpha^{N+1}}{1 - \alpha}
 ```
 
 El tiempo de reloj (wall time) total esperado por token aceptado es `(N * c + 1) / E[accepted]`. Minimiza eso respecto a `N` y obtienes el punto óptimo. Para `α = 0.8, c = 0.05`: el valor óptimo de `N` ronda 5–7 y la aceleración es 3.2×. Para `α = 0.95, c = 0.02`: el valor óptimo de `N` ronda 8–10 y la aceleración se acerca a 5×.

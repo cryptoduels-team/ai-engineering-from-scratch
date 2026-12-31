@@ -59,10 +59,10 @@ Poner en cero unidades aleatorias detiene a las neuronas de depender de que otra
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Qué gradiente recibe una unidad tirada? Expected: cero, porque su entrada de mask es 0.
-- **Nivel 2:** ¿Por qué backward debe usar el mask del mismo forward pass? Expected: el backward pass diferencia la función que corrió en el forward; un mask nuevo escalaría mal las unidades activas y pasaría gradiente a las inactivas.
-- **Nivel 3:** ¿Cuál es la lectura de ensemble del dropout? Expected: cada mask define una subred, así que el entrenamiento muestrea de unas 2 a la N subredes, y la evaluación las promedia corriendo la red completa en la expectativa escalada.
-- **Nivel 3:** ¿Qué rate da la lección para un transformer, y por qué es menor que la de un MLP? Expected: 0.1 contra 0.5; una rate más alta es regularización más fuerte con más riesgo de underfitting, y el valor por defecto del transformer es el más ligero.
+- **Nivel 2:** ¿Qué gradiente recibe una unidad tirada? Esperado: cero, porque su entrada de mask es 0.
+- **Nivel 2:** ¿Por qué backward debe usar el mask del mismo forward pass? Esperado: el backward pass diferencia la función que corrió en el forward; un mask nuevo escalaría mal las unidades activas y pasaría gradiente a las inactivas.
+- **Nivel 3:** ¿Cuál es la lectura de ensemble del dropout? Esperado: cada mask define una subred, así que el entrenamiento muestrea de unas 2 a la N subredes, y la evaluación las promedia corriendo la red completa en la expectativa escalada.
+- **Nivel 3:** ¿Qué rate da la lección para un transformer, y por qué es menor que la de un MLP? Esperado: 0.1 contra 0.5; una rate más alta es regularización más fuerte con más riesgo de underfitting, y el valor por defecto del transformer es el más ligero.
 
 ## Respuestas equivocadas
 

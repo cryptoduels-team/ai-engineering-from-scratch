@@ -1,23 +1,23 @@
 (function () {
   "use strict";
   const steps = [
-    { label: "Audio", detail: "Keep sample coordinates and source bytes." },
+    { label: "Audio", detail: "Conserva las coordenadas de muestra y los bytes de origen." },
     {
-      label: "Process",
-      detail: "Apply an explicit signal or transport contract.",
+      label: "Procesar",
+      detail: "Aplica un contrato explícito de señal o transporte.",
     },
-    { label: "Review", detail: "Compare transcript evidence with playback." },
+    { label: "Revisar", detail: "Compara la evidencia de la transcripción con la reproducción." },
   ];
   window.AIFSProjectFigures.register("pj-voice-note-transcriber-pipeline-1", {
-    title: "The sample rate defines the clock",
+    title: "La tasa de muestreo define el reloj",
     steps,
     caption:
-      "The same sample index produces a different time at a different rate.",
+      "El mismo índice de muestra produce un tiempo distinto a una tasa distinta.",
     lab: {
       controls: [
         {
           key: "index",
-          label: "Sample index",
+          label: "Índice de muestra",
           type: "number",
           value: 800,
           min: 0,
@@ -25,7 +25,7 @@
         },
         {
           key: "rate",
-          label: "Sample rate Hz",
+          label: "Tasa de muestreo Hz",
           type: "select",
           value: "16000",
           options: [
@@ -36,7 +36,7 @@
         },
         {
           key: "sample",
-          label: "Signed16-bit sample",
+          label: "Muestra de 16 bits con signo",
           type: "range",
           value: 16384,
           min: -32768,
@@ -45,11 +45,11 @@
       ],
       calculate(v) {
         return {
-          summary: "Timestamp = sample index / sample rate.",
+          summary: "Marca de tiempo = índice de muestra / tasa de muestreo.",
           metrics: [
-            { label: "Seconds", value: (v.index / Number(v.rate)).toFixed(4) },
+            { label: "Segundos", value: (v.index / Number(v.rate)).toFixed(4) },
             {
-              label: "Normalized amplitude",
+              label: "Amplitud normalizada",
               value: (v.sample / 32768).toFixed(4),
             },
           ],
@@ -60,21 +60,21 @@
               (v.index / Number(v.rate)).toFixed(4),
             ],
           ],
-          columns: ["Index", "Hz", "Seconds"],
+          columns: ["Índice", "Hz", "Segundos"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-voice-note-transcriber-pipeline-2", {
-    title: "Choose which acoustic frames survive",
+    title: "Elige qué frames acústicos sobreviven",
     steps,
     caption:
-      "Frame energies are an authored example. Loud noise can pass; quiet words can fail.",
+      "Las energías de frame son un ejemplo escrito. Un ruido fuerte puede pasar; palabras tranquilas pueden fallar.",
     lab: {
       controls: [
         {
           key: "threshold",
-          label: "RMS threshold",
+          label: "Umbral RMS",
           type: "range",
           value: 0.02,
           min: 0,
@@ -83,7 +83,7 @@
         },
         {
           key: "gap",
-          label: "Maximum silent gap ms",
+          label: "Gap silencioso máximo ms",
           type: "range",
           value: 40,
           min: 0,
@@ -104,11 +104,11 @@
         }
         const kept = merged.filter(([a, b]) => b - a >= 40);
         return {
-          summary: `Keep ${kept.length} activity segments after the 40 ms minimum.`,
+          summary: `Conserva ${kept.length} segmentos de actividad después del mínimo de 40 ms.`,
           metrics: [
-            { label: "Active frames", value: active.length },
+            { label: "Frames activos", value: active.length },
             {
-              label: "Kept milliseconds",
+              label: "Milisegundos conservados",
               value: kept.reduce((sum, [a, b]) => sum + b - a, 0),
             },
           ],
@@ -118,27 +118,27 @@
             max: 0.3,
           })),
           rows: kept.map(([a, b]) => [String(a), String(b)]),
-          columns: ["Start ms", "End ms"],
+          columns: ["Inicio ms", "Fin ms"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-voice-note-transcriber-pipeline-3", {
-    title: "A recognizer request carries actual audio",
+    title: "Una solicitud al reconocedor lleva audio real",
     steps,
     caption:
-      "Only transient timeouts retry. Supplied reference mode makes no recognition request.",
+      "Solo los timeouts transitorios reintenta. El modo de referencia suministrada no hace ninguna solicitud de reconocimiento.",
     lab: {
       controls: [
         {
           key: "reference",
-          label: "Use supplied reference text",
+          label: "Usar texto de referencia suministrado",
           type: "checkbox",
           value: false,
         },
         {
           key: "timeouts",
-          label: "Timeouts before success",
+          label: "Timeouts antes del éxito",
           type: "range",
           value: 1,
           min: 0,
@@ -146,7 +146,7 @@
         },
         {
           key: "retries",
-          label: "Allowed retries",
+          label: "Reintentos permitidos",
           type: "range",
           value: 1,
           min: 0,
@@ -158,39 +158,39 @@
           ? 0
           : Math.min(v.timeouts + 1, v.retries + 1);
         const success = v.reference || v.timeouts <= v.retries;
-        let summary = "Timeout budget exhausted; retain a failure.";
+        let summary = "Presupuesto de timeouts agotado; conserva un fallo.";
         if (v.reference)
-          summary = "No recognizer call; label the supplied transcript.";
+          summary = "Sin llamada al reconocedor; etiqueta la transcripción suministrada.";
         else if (success)
-          summary = "Record returned text and the exact segment audio hash.";
+          summary = "Registra el texto devuelto y el hash exacto del audio del segmento.";
         return {
           summary,
           metrics: [
-            { label: "HTTP attempts", value: attempts },
+            { label: "Intentos HTTP", value: attempts },
             {
-              label: "Recognition performed",
-              value: v.reference ? "no" : "endpoint mode",
+              label: "Reconocimiento realizado",
+              value: v.reference ? "no" : "modo endpoint",
             },
           ],
           rows: [
-            ["Payload", "multipart model + WAV file"],
-            ["Evidence", "segment SHA256 and attempt count"],
+            ["Carga útil", "modelo multipart + archivo WAV"],
+            ["Evidencia", "SHA256 del segmento y conteo de intentos"],
           ],
-          columns: ["Contract", "Value"],
+          columns: ["Contrato", "Valor"],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-voice-note-transcriber-pipeline-4", {
-    title: "Convert a validated cue to WebVTT",
+    title: "Convierte un cue validado a WebVTT",
     steps,
     caption:
-      "The review page links segment times to actual playback; it does not infer word alignment.",
+      "La página de revisión enlaza los tiempos de segmento a la reproducción real; no infiere la alineación de palabras.",
     lab: {
       controls: [
         {
           key: "start",
-          label: "Cue start seconds",
+          label: "Segundos de inicio del cue",
           type: "number",
           value: 1.234,
           min: 0,
@@ -199,7 +199,7 @@
         },
         {
           key: "end",
-          label: "Cue end seconds",
+          label: "Segundos de fin del cue",
           type: "number",
           value: 3.5,
           min: 0,
@@ -208,7 +208,7 @@
         },
         {
           key: "duration",
-          label: "Audio duration seconds",
+          label: "Segundos de duración del audio",
           type: "number",
           value: 5.685,
           min: 0,
@@ -235,18 +235,18 @@
         return {
           summary: valid
             ? stamp(v.start) + " --> " + stamp(v.end)
-            : "Reject cue order or an endpoint beyond the audio.",
+            : "Rechaza el orden del cue o un endpoint más allá del audio.",
           metrics: [
             {
-              label: "Cue length seconds",
+              label: "Segundos de duración del cue",
               value: (v.end - v.start).toFixed(3),
             },
           ],
           rows: [
-            ["Audio evidence", "original clip hash"],
-            ["Correction flow", "edit JSON, verify hash, rerender"],
+            ["Evidencia de audio", "hash del clip original"],
+            ["Flujo de corrección", "editar JSON, verificar hash, rerender"],
           ],
-          columns: ["Artifact", "Preserved link"],
+          columns: ["Artefacto", "Enlace preservado"],
         };
       },
     },

@@ -1,6 +1,6 @@
 {
   "lesson": "65-hybrid-retrieval-bm25-dense",
-  "title": "Hybrid Retrieval with BM25 and Dense Embeddings",
+  "title": "Recuperación híbrida con BM25 y embeddings densos",
   "questions": [
     {
       "stage": "pre",

@@ -33,10 +33,10 @@
         "La identidad de usuario más reciente declarada en la conversación y confirmada por el modelo",
         "El user_id suministrado por el modelo tras la validación del esquema",
         "La identidad de servicio por defecto declarada en la descripción de la herramienta y en la configuración del proyecto",
-        "La sesión de aplicación autenticada y sus claims confiables de tenant y alcance"
+        "La sesión de aplicación autenticada y sus claims confiables de cliente y alcance"
       ],
       "correct": 3,
-      "explanation": "La identidad y el alcance de tenant proceden del estado autenticado. La entrada del modelo solo puede seleccionar recursos ya dentro de la autorización de ese principal."
+      "explanation": "La identidad y el alcance de cliente proceden del estado autenticado. La entrada del modelo solo puede seleccionar recursos ya dentro de la autorización de ese principal."
     },
     {
       "stage": "check",

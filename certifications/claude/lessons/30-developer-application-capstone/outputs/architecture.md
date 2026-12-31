@@ -1,70 +1,103 @@
-# Order Status Assistant Architecture Record
+---
+description: "Define un flujo de trabajo acotado asistido por Claude con una herramienta in-process de solo lectura, política determinista, validación estricta de salida y escalado explícito."
+---
 
-## Decision
+# Registro de arquitectura del asistente de estado de pedidos
 
-Use a bounded Claude-assisted workflow with one read-only in-process tool, deterministic policy, strict output validation, and explicit escalation.
+## Decisión
 
-## Context
+Usa un flujo de trabajo acotado asistido por Claude con una herramienta
+in-process de solo lectura, política determinista, validación estricta de salida
+y escalado explícito.
 
-The user needs a verified order status from an exact public order ID. The path is known and the cost of a fabricated action is high. One application owns the capability today.
+## Contexto
 
-## Components
+El usuario necesita un estado de pedido verificado a partir de un ID público
+exacto. La ruta es conocida y el coste de una acción fabricada es alto. Hoy una
+sola aplicación es responsable de la capacidad.
 
-1. Input validator extracts the public ID format.
-2. Trust boundary labels user and retrieved content as untrusted.
-3. Claude may propose `lookup_order` through a typed tool contract.
-4. Policy gate allows only the read-only call with one argument.
-5. Trusted integration code binds authenticated user and tenant identity.
-6. Order service returns a minimized verified status.
-7. Claude produces a structured final response.
-8. Application validates schema, evidence, routing state, and trace.
+## Componentes
 
-## Decisions and Tradeoffs
+1. El validador de entrada extrae el formato del ID público.
+2. La frontera de confianza marca el contenido del usuario y el recuperado como
+   no confiable.
+3. Claude puede proponer `lookup_order` mediante un contrato de herramienta
+   tipado.
+4. La puerta de política permite solo la llamada de solo lectura con un
+   argumento.
+5. El código de integración confiable vincula la identidad autenticada del
+   usuario y del tenant.
+6. El servicio de pedidos devuelve un estado verificado y minimizado.
+7. Claude produce una respuesta final estructurada.
+8. La aplicación valida el esquema, la evidencia, el estado de enrutamiento y la
+   traza.
 
-### Workflow over autonomous agent
+## Decisiones y compensaciones
 
-The sequence is known. A general agent would add tool-selection and loop risk without improving the core user outcome.
+### Flujo de trabajo en vez de agente autónomo
 
-### Direct tool over MCP
+La secuencia es conocida. Un agente general añadiría riesgo de selección de
+herramientas y de bucle sin mejorar el resultado principal para el usuario.
 
-One host uses one capability. A direct typed handler has fewer operational boundaries. Migrate to MCP when two or more approved hosts need shared discovery and governance.
+### Herramienta directa en vez de MCP
 
-### Read-only automatic capability
+Un host usa una capacidad. Un manejador tipado directo tiene menos fronteras
+operativas. Migra a MCP cuando dos o más hosts aprobados necesiten
+descubrimiento y gobernanza compartidos.
 
-Lookup may run automatically after schema and policy checks. Refund, cancellation, address change, and external messages require separate tools, external approval, idempotency, and new evals.
+### Capacidad automática de solo lectura
 
-### Structured output plus local validation
+La consulta puede ejecutarse automáticamente tras las comprobaciones de esquema
+y política. El reembolso, la cancelación, el cambio de dirección y los mensajes
+externos requieren herramientas separadas, aprobación externa, idempotencia y
+nuevos evals.
 
-Provider-constrained generation reduces syntax errors. Local schema, semantic, and authorization checks remain mandatory.
+### Salida estructurada más validación local
 
-### No extended thinking by default
+La generación restringida por el proveedor reduce los errores de sintaxis. Las
+comprobaciones locales de esquema, semántica y autorización siguen siendo
+obligatorias.
 
-The workflow is a direct lookup. Added reasoning budget requires measured quality improvement before adoption.
+### Sin razonamiento extendido por defecto
 
-## Rejected Alternatives
+El flujo de trabajo es una consulta directa. Un presupuesto de razonamiento
+añadido requiere una mejora de calidad medida antes de adoptarse.
 
-- Free-form shell or database tool: excessive authority and difficult validation.
-- One broad `manage_order` tool: mixes read and mutation permissions.
-- Conversation text as approval: unauthenticated and vulnerable to injection.
-- Unlimited retries: creates cost and side-effect ambiguity.
-- MCP in the first version: interoperability benefit does not yet justify server operations.
+## Alternativas rechazadas
 
-## Security Boundary
+- Herramienta de shell o base de datos en formato libre: autoridad excesiva y
+  validación difícil.
+- Una única herramienta amplia `manage_order`: mezcla permisos de lectura y de
+  mutación.
+- Texto de conversación como aprobación: no autenticado y vulnerable a
+  inyección.
+- Reintentos ilimitados: crea ambigüedad de coste y de efectos secundarios.
+- MCP en la primera versión: el beneficio de interoperabilidad todavía no
+  justifica las operaciones de servidor.
 
-- Credentials remain in trusted integration code.
-- Model arguments never establish identity or tenant.
-- Untrusted content cannot grant capability.
-- Unknown tools and argument fields fail closed.
-- Tool results are minimized before model context.
-- Traces contain typed summaries, versions, and fingerprints rather than secrets.
+## Frontera de seguridad
 
-## Verification
+- Las credenciales permanecen en el código de integración confiable.
+- Los argumentos del modelo nunca establecen identidad ni tenant.
+- El contenido no confiable no puede conceder capacidad.
+- Las herramientas desconocidas y los campos de argumento desconocidos fallan en
+  cerrado.
+- Los resultados de herramientas se minimizan antes de entrar en el contexto del
+  modelo.
+- Las trazas contienen resúmenes tipados, versiones y huellas en vez de secretos.
 
-- Unit tests cover validation, policy, tool behavior, contract shape, and escalation.
-- Behavioral evals cover known, unknown, missing-input, and injection cases.
-- A production deployment must add live API serialization tests, authenticated ownership checks, rate-limit handling, and canary evaluation.
+## Verificación
 
-## Product Detail Notice
+- Los tests unitarios cubren la validación, la política, el comportamiento de la
+  herramienta, la forma del contrato y el escalado.
+- Los evals de comportamiento cubren casos conocidos, desconocidos, de entrada
+  ausente y de inyección.
+- Un despliegue en producción debe añadir tests de serialización de la API en
+  vivo, comprobaciones de propiedad autenticadas, manejo de límites de tasa y
+  evaluación canaria.
 
-Model IDs, SDK methods, structured-output fields, stop reasons, and configuration surfaces must be checked against current official documentation during implementation and upgrades.
+## Aviso sobre detalles de producto
 
+Los IDs de modelo, los métodos del SDK, los campos de salida estructurada, los
+motivos de parada y las superficies de configuración deben comprobarse contra la
+documentación oficial vigente durante la implementación y las actualizaciones.

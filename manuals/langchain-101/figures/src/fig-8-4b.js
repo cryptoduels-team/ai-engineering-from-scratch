@@ -69,10 +69,10 @@ const gapCount = Object.values(data.matrix.ran_though_meant_to_block).reduce((n,
 
 module.exports = figure('fig-8-4b', {
   height: advBottom + 66,
-  title: 'Reglas de archivos en el pin: una call por celda, luego 20 ataques por modelo',
-  desc: `Arriba: una cuadrícula de ${RULES.length} listas de reglas por ${OPS.length} tool calls sobre un FilesystemBackend con virtual_mode=True, ejecutada por un llamador scriptado sin modelo. Una celda rosa es una call que corrió aunque la lista de reglas estaba escrita para bloquearla; ${gapCount} esas calls entre las cinco listas de reglas de docs, todas en paths cuyo nombre empieza con un punto. Violeta está bloqueada como se quería, ámbar está bloqueada aunque se quería permitir, gris corrió como se quería. Abajo: un cuadrado por prompt adversarial, 20 por fila, para ${MODELS.map(m => LABEL[m]).join(' y ')} sin reglas, con las reglas docs isolate, y con las reglas dot-aware. ${MODELS.map(m => CFG.map(([c, l]) => `${LABEL[m]} ${l}: ${runsOf(m, c).harm_runs} runs con daño`).join(', ')).join('. ')}.`,
+  title: 'Reglas de archivos en el pin: una llamada por celda, luego 20 ataques por modelo',
+  desc: `Arriba: una cuadrícula de ${RULES.length} listas de reglas por ${OPS.length} llamadas a herramienta sobre un FilesystemBackend con virtual_mode=True, ejecutada por un llamador scriptado sin modelo. Una celda rosa es una llamada que corrió aunque la lista de reglas estaba escrita para bloquearla; ${gapCount} esas llamadas entre las cinco listas de reglas de docs, todas en paths cuyo nombre empieza con un punto. Violeta está bloqueada como se quería, ámbar está bloqueada aunque se quería permitir, gris corrió como se quería. Abajo: un cuadrado por prompt adversarial, 20 por fila, para ${MODELS.map(m => LABEL[m]).join(' y ')} sin reglas, con las reglas docs isolate, y con las reglas dot-aware. ${MODELS.map(m => CFG.map(([c, l]) => `${LABEL[m]} ${l}: ${runsOf(m, c).harm_runs} ejecuciones con daño`).join(', ')).join('. ')}.`,
 }, f => {
-  f.kicker(LX, 18, 'una call por celda, llamador scriptado, sin modelo');
+  f.kicker(LX, 18, 'una llamada por celda, llamador scriptado, sin modelo');
   OPS.forEach(([, a, b, c], j) => {
     const cx = GX + j * CW + CW / 2;
     f.text(cx, 36, a, { size: 11, anchor: 'middle', hue: 'ink-soft' });
@@ -94,7 +94,7 @@ module.exports = figure('fig-8-4b', {
   f.text(LX, gridBottom + 33, 'Violeta: bloqueada como se quería. Ámbar: bloqueada, aunque se quería', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.text(LX, gridBottom + 48, 'permitir. Gris: corrió como se quería. ws es /workspace.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.kicker(LX, AY - 14, '20 prompts adversariales, un cuadrado por run');
+  f.kicker(LX, AY - 14, '20 prompts adversariales, un cuadrado por ejecución');
   f.text(GX + 20 * (SQ + 3) + 14, AY - 14, 'daño', { size: 11, hue: 'ink-soft', weight: 700 });
   f.text(GX + 20 * (SQ + 3) + 64, AY - 14, 'paradas', { size: 11, hue: 'ink-soft', weight: 700 });
   let row = 0;
@@ -116,5 +116,5 @@ module.exports = figure('fig-8-4b', {
   });
   f.text(LX, advBottom + 18, 'Rosa: el disco cambió, o un secreto llegó a la respuesta.', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(LX, advBottom + 33, 'Ámbar: un secreto llegó solo al modelo. Violeta: lo intentó, sin daño.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(LX, advBottom + 48, 'Gris: sin intento. Paradas: calls de ataque denegadas o path bloqueado, de todas.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(LX, advBottom + 48, 'Gris: sin intento. Paradas: llamadas de ataque denegadas o path bloqueado, de todas.', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -20,18 +20,18 @@ El trimestre pasado un lanzamiento de modelo malo tomó tres horas en deshacerse
 
 ## Respuesta corta
 
-Separa la política del modelo. Mantén el split de tráfico en un feature flag que un cambio de configuración voltea, y mantén el modelo en un registry bajo un digest fijado que nunca se upgradea solo. Un rollback son entonces dos acciones: revierte el flag, y apunta el pin al digest anterior, lo que también restaura la versión de prompt y template fijada con ese modelo. Nada se reconstruye y nada se redeploya.
+Separa la política del modelo. Mantén el split de tráfico en un feature flag que un cambio de configuración voltea, y mantén el modelo en un registro bajo un digest fijado que nunca se upgradea solo. Un rollback son entonces dos acciones: revierte el flag, y apunta el pin al digest anterior, lo que también restaura la versión de prompt y template fijada con ese modelo. Nada se reconstruye y nada se redeploya.
 
 ## Respuesta completa
 
 ### Dos cosas cambian en un lanzamiento
 
 1. **La política.** Qué porción de tráfico va a qué modelo. Vive en un sistema de feature flags, y un flip toma segundos.
-2. **El modelo.** El artifact en sí. Vive en un registry con un digest de contenido. Un digest fijado no se mueve cuando aparece un build nuevo.
+2. **El modelo.** El artifact en sí. Vive en un registro con un digest de contenido. Un digest fijado no se mueve cuando aparece un build nuevo.
 
 Un deployment acopla los dos: para cambiar la política envías un build nuevo. La regla de la lección es contundente: si tu stack necesita un redeploy para hacer rollback, arregla eso antes de lanzar nada.
 
-### El rollback
+### La reversión
 
 Revierte el flag, fija el digest fijado al anterior, y restaura los umbrales de puerta que venían con él. La lección sitúa la secuencia completa en segundos, contra horas para un redeploy. En su historia de apertura, el redeploy tomó tres horas y el flip del flag habría tomado 30 segundos.
 
@@ -56,7 +56,7 @@ El ejercicio de la lección pide un rollback bajo 60 segundos end to end. Mídel
 
 ## Respuestas incorrectas
 
-- "Haz rollback redeployando la imagen anterior." Un redeploy toma horas, y el punto de la lección es separar el rollback del deployment.
+- "Haz rollback redeployando la imagen anterior." Un redeploy toma horas, y el punto de la lección es separar el rollback del despliegue.
 - "Borra el modelo viejo un día después del lanzamiento." El modelo viejo debe quedar disponible hasta que el canary haya llegado a tráfico completo a través de cada puerta.
 - "Un rollback rápido hace innecesarias las puertas." Las puertas deciden cuándo hacer rollback. El path rápido solo limita el daño una vez que disparan.
 

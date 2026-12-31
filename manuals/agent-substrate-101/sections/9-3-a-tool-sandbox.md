@@ -1,6 +1,6 @@
 # Una sandbox de herramientas
 
-> Un actor con una regla de egress, dos límites de recursos, y un revert tras cada tarea ejecuta comandos en los que no confías, y regresa limpio en medio segundo.
+> Un actor con egress, dos límites de recursos y un revert por tarea ejecuta comandos en los que no confías, y regresa limpio en medio segundo.
 
 Tu agente escribe un comando de shell, y algo debe ejecutarlo. Si ese comando corre junto a tu aplicación, una mala línea de salida del modelo puede leer tus secrets o enviarlos afuera. Quieres un lugar donde el comando pueda hacer su trabajo y nada más.
 
@@ -115,7 +115,7 @@ La línea de CPU de esta demo no muestra lo que parece mostrar. El comando ejecu
 
 El límite de CPU es un tope duro. El worker escribe una cuota de CPU desde `cpuMillicores` en un cgroup para el actor. Para este template la cuota es 50 ms de tiempo de CPU en cada período de 100 ms {{code}}. El tiempo de CPU que un programa lee dentro de una sandbox throttled es demasiado alto. Así que el loop de la demo paró temprano, después de menos trabajo real que 2.0 segundos de un core.
 
-**Medimos** el tope en un segundo guest de servidor x86 (16 vCPU, 23 GB), con trabajo fijo y tres runs para cada límite. Trabajo que tomó 4.9 a 5.4 segundos a 1000 millicores tomó 12.7 a 13.1 segundos a 500 y 27.1 a 27.6 segundos a 250. El actor usó 0.50 cores del host a 500 millicores, con 1 thread y con 4. A 250 millicores el programa reportó 22 a 24 segundos de tiempo de CPU para un run que usó 6.9 segundos en el host. [WorkerPool](#s-workerpool) tiene la tabla y la gráfica.
+**Medimos** el tope en un segundo guest de servidor x86 (16 vCPU, 23 GB), con trabajo fijo y tres ejecuciones para cada límite. Trabajo que tomó 4.9 a 5.4 segundos a 1000 millicores tomó 12.7 a 13.1 segundos a 500 y 27.1 a 27.6 segundos a 250. El actor usó 0.50 cores del host a 500 millicores, con 1 thread y con 4. A 250 millicores el programa reportó 22 a 24 segundos de tiempo de CPU para una ejecución que usó 6.9 segundos en el host. [WorkerPool](#s-workerpool) tiene la tabla y la gráfica.
 
 Para una sandbox de herramientas este es el resultado que quieres. Un comando ocupado no puede tomar más CPU que su límite, y no puede matar de hambre al siguiente actor en el worker. Mide trabajo en una sandbox con una tarea fija y un wall clock, y nunca con el tiempo de CPU que reporta la tarea.
 
@@ -143,7 +143,7 @@ Escribe la política de egress antes de que corra el primer comando. Un actor si
 - Dale a un actor sandbox una regla de egress por cada host que necesite, y nada más.
 - Haz revert al actor después de cada tarea, y comprueba que el directorio de trabajo esté vacío.
 - Borra y recrea el actor cuando un suspend pudo haber hecho durable el estado de una tarea.
-- Fija un límite de memoria que le quepa a la herramienta más grande, y espera un crash por encima de él.
+- Fija un límite de memoria que le quepa a la herramienta más grande. Espera un crash por encima de él.
 - Cuenta con `cpuMillicores` como un tope duro, y cronometra trabajo de sandbox con un wall clock en una tarea fija.
 ```
 

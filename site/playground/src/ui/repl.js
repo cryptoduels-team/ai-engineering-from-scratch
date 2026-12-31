@@ -12,7 +12,7 @@ export function createRepl({ onSubmit }) {
     autocapitalize: 'off',
     autocomplete: 'off',
     autocorrect: 'off',
-    'aria-label': 'Python prompt. Enter runs the line. Shift+Enter adds a line.',
+    'aria-label': 'Prompt de Python. Enter ejecuta la línea. Shift+Enter añade una línea.',
   });
   const prompt = h('label.pg-repl-prompt', { for: id, 'aria-hidden': 'true', text: '>>>' });
   const element = h('form.pg-repl', { hidden: true }, prompt, input);

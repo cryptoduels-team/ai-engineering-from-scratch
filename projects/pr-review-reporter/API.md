@@ -1,8 +1,8 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Use --diff - for stdin, --repo /path --base REF --head REF for a read-only Git diff, or --candidates recorded-findings.json to validate another reviewer's findings against the supplied patch.
+Usa --diff - para stdin, --repo /path --base REF --head REF para un diff Git de solo lectura, o --candidates recorded-findings.json para validar hallazgos de otro revisor contra el parche suministrado.
 
-Four lexical detectors are narrow review candidates, not an exploit verdict. Binary and combined diffs are outside scope. Quoted Git paths are decoded before validating traversal and anchoring. No remote PR comment is posted.
+Cuatro detectores léxicos son candidatos de revisión acotados, no un veredicto de explotación. Los diffs binarios y combinados quedan fuera de alcance. Las rutas Git entrecomilladas se decodifican antes de validar el recorrido y el anclaje. No se publica ningún comentario de PR remoto.
 
 ### diff_parser.py
 
@@ -22,8 +22,8 @@ export function escapeHTML(value: string): string
 export function render(findings: Finding[], rejected = 0): string
 ```
 
-Record and class interfaces are supplied in the starter. Methods deliberately throw until implemented.
+Las interfaces de registro y de clase se proveen en el espacio de trabajo inicial. Los métodos lanzan excepciones a propósito hasta que se implementen.
 
-The candidates input must be an array. Keep malformed entries unchanged in `rejected`: reject nulls, arrays, non-object values, non-string `file`, `quote`, `rule` or `message`, and non-positive or non-integer line numbers before reading source evidence. Require nonempty trimmed quote, rule and message, a supported severity, and the existing exact location and quote match. Only accepted findings reach rendering or SARIF export.
+La entrada de candidatos debe ser un arreglo. Conserva las entradas mal formadas sin cambios en `rejected`: rechaza nulos, arreglos, valores no objeto, `file`, `quote`, `rule` o `message` no cadena, y números de línea no positivos o no enteros antes de leer evidencia fuente. Exige quote, rule y message no vacíos tras recortar, una severidad admitida y la coincidencia exacta existente de ubicación y quote. Solo los hallazgos aceptados llegan al renderizado o a la exportación SARIF.
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No reemplaces las importaciones del aprendiz por importaciones de referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

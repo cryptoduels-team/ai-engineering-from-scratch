@@ -28,14 +28,14 @@ La solución del workbench es una única compuerta de verificación que lee los 
 
 ```mermaid
 flowchart TD
-  Diff[Diff] --> Gate[verify_agent.py]
+  Diff[Cambios] --> Gate[verify_agent.py]
   Scope[scope_report.json] --> Gate
   Rules[rule_report.json] --> Gate
   Feedback[feedback_record.jsonl] --> Gate
   Gate --> Verdict[verification_report.json]
-  Verdict --> Pass{passed?}
-  Pass -- yes --> Review[Reviewer Agent]
-  Pass -- no --> Refuse[refuse done + surface to human]
+  Verdict --> Pass{¿Superó las pruebas?}
+  Pass -- Sí --> Review[Agente revisor]
+  Pass -- No --> Refuse[No dar por terminado<br/>y avisar al usuario]
 ```
 
 ### Qué comprueba la compuerta

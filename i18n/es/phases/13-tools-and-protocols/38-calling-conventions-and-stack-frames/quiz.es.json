@@ -1,0 +1,102 @@
+{
+  "lesson": "38-calling-conventions-and-stack-frames",
+  "title": "Convenciones de llamada y marcos de pila: System V, Windows x64 y AArch64",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "La misma función de C double mixed(int i, double d, long long l, float f) se compila para Linux x86-64 y para Windows x64. ¿Qué registros contienen los cuatro argumentos?",
+      "options": [
+        "Ambas usan edi, xmm0, rsi, xmm1, porque ambas ABI llenan las listas de enteros y de SSE en orden",
+        "System V: edi, xmm0, rsi, xmm1 (dos listas). Microsoft x64: ecx, xmm1, r8, xmm3 (una ranura por posición)",
+        "System V pasa d y f en la pila, porque los registros SSE solo llevan valores de retorno",
+        "Ambas usan ecx, xmm0, rdx, xmm1, porque ambas ABI comienzan la lista de enteros en rcx"
+      ],
+      "correct": 1,
+      "explanation": "psABI 3.2.3 asigna las clases INTEGER y SSE a partir de dos listas de registros separadas. La convención de Microsoft es posicional: el argumento k usa RCX/RDX/R8/R9 o XMM0 a XMM3 para la ranura k, así que un double en la ranura 1 va a XMM1 y un float en la ranura 3 va a XMM3."
+    },
+    {
+      "stage": "check",
+      "question": "Con -O2, la compilación de Microsoft x64 de eight_args lee su quinto argumento en 0x28(%rsp) sin prólogo. ¿De dónde sale 0x28?",
+      "options": [
+        "El desplazamiento del puntero de marco más el rbp guardado que el prólogo apiló antes del cuerpo",
+        "Cinco ranuras de argumentos de 8 bytes contadas desde el puntero de pila, una ranura por argumento",
+        "Relleno de alineación que el compilador eligió para que la carga quede en un límite de 16 bytes",
+        "8 bytes de dirección de retorno más el espacio sombra de 32 bytes para los cuatro argumentos de registro"
+      ],
+      "correct": 3,
+      "explanation": "Al entrar, 0(%rsp) es la dirección de retorno y 8(%rsp) a 39(%rsp) son las cuatro ranuras home. Por lo tanto, el primer argumento de pila empieza en 40, que es 0x28."
+    },
+    {
+      "stage": "check",
+      "question": "keeps con -O2 en System V comienza con pushq %rbp; pushq %r14; pushq %rbx y luego llama a ext sin un subq. ¿Por qué la pila está alineada en la llamada?",
+      "options": [
+        "24 bytes de apilamientos más la dirección de retorno de 8 bytes dan 32, un múltiplo de 16",
+        "La función llamada ext realinea la pila en su propio prólogo antes de usarla",
+        "Cada pushq mantiene la pila alineada a 16 bytes, así que cualquier número de apilamientos queda alineado",
+        "La zona roja absorbe la desalineación, así que la llamada no necesita un subq"
+      ],
+      "correct": 0,
+      "explanation": "psABI 3.2.2 dice que (%rsp + 8) es un múltiplo de 16 al entrar. Tres apilamientos llevan la profundidad a 24, y 24 + 8 = 32, así que el punto de llamada queda alineado sin un subq."
+    },
+    {
+      "stage": "check",
+      "question": "El prólogo de keeps en AArch64 es stp x29, x30, [sp, #-0x30]!; str x21, [sp, #0x10]; mov x29, sp; stp x20, x19, [sp, #0x20]. ¿Dónde está el registro de marco?",
+      "options": [
+        "En la parte superior del marco, junto al llamador, porque el registro de marco debe quedar por encima de los valores guardados",
+        "En sp+0 y sp+8 después del prólogo: x29 en la dirección más baja, x30 encima, y x29 apunta a ese par",
+        "En ninguna parte, porque una función que guarda x21 no necesita un registro de marco",
+        "En x19 y x20, porque el stp de x20 y x19 guarda el registro de marco al final"
+      ],
+      "correct": 1,
+      "explanation": "El stp preindexado guarda x29 en el nuevo sp y x30 en sp+8, y mov x29, sp hace que x29 apunte al par. La compilación de Apple arm64 de la misma función, en cambio, coloca el registro de marco en la parte superior del marco."
+    },
+    {
+      "stage": "check",
+      "question": "Al compilar con -O0, la compilación System V de eight_args guarda seis registros de argumentos desde -0x8(%rbp) hasta -0x30(%rbp) sin un subq. ¿Qué hace legales esas escrituras?",
+      "options": [
+        "Están en la zona roja de 128 bytes por debajo de rsp, y la función hoja no hace ninguna llamada que las sobrescriba",
+        "rbp apunta 48 bytes por debajo de rsp después del prólogo, así que las escrituras quedan por encima de rsp",
+        "La función llamadora reservó los 48 bytes antes de la llamada, como parte de su área de salida",
+        "Las escrituras van al marco de la función llamadora, que la función llamada posee hasta que retorna"
+      ],
+      "correct": 0,
+      "explanation": "La zona roja son los 128 bytes por debajo de %rsp que los manejadores de señales no modifican. Las compilaciones para Microsoft y para AArch64 Linux de la misma función reservan ese espacio con subq o sub sp en cambio, porque esos ABIs no tienen zona roja."
+    },
+    {
+      "stage": "post",
+      "question": "struct big big_ret(long long seed) devuelve una struct de 32 bytes. ¿Cómo la devuelve cada ABI?",
+      "options": [
+        "Las tres la devuelven en cuatro registros, porque cada ABI tiene cuatro registros de resultado",
+        "Dirección de búfer en rdi (seed en rsi), en rcx (seed en rdx) o en x8 (seed permanece en x0)",
+        "System V y Microsoft x64 la devuelven en rax:rdx, y AArch64 la devuelve en x0:x1",
+        "Las tres la devuelven en la pila, por encima de la dirección de retorno, en el marco de la función llamadora"
+      ],
+      "correct": 1,
+      "explanation": "psABI 3.2.3 clasifica un agregado de 32 bytes como MEMORY y pasa la dirección en %rdi como si fuera el primer argumento. Microsoft desplaza los argumentos reales una posición hacia la derecha después del puntero oculto en RCX. AAPCS64 6.9 usa el registro de resultado indirecto x8 y deja x0 a x7 intactos."
+    },
+    {
+      "stage": "post",
+      "question": "radare2 6.2.4 lista siete argumentos para eight_args con -O2 en System V: rdi, rsi, rdx, r8, r9 y dos ranuras de pila. ¿Qué argumento falta y por qué?",
+      "options": [
+        "rcx, porque su única lectura es como índice de leaq (%rdx,%rcx), %rax",
+        "r9, porque r9 es un registro preservado por la función llamada (callee-saved) y la herramienta omite los registros callee-saved",
+        "La segunda ranura de pila, porque los 16 bytes por encima de rsp están fuera del marco",
+        "Nada, porque la función lee solo siete valores de sus entradas"
+      ],
+      "correct": 0,
+      "explanation": "El código fuente tiene ocho parámetros y los bytes leen %rcx una vez, dentro de una lea. El analizador de esta lección cuenta los registros base e índice como lecturas y encuentra los seis argumentos de registro. La salida de la herramienta no coincide con el código fuente, así que regístralo como un hallazgo por verificar."
+    },
+    {
+      "stage": "post",
+      "question": "La entrada .xdata de keeps en el objeto de Windows es 01 07 04 00 07 32 03 30 02 70 01 60. ¿Qué dice?",
+      "options": [
+        "Versión 1, registro de marco rbp con desplazamiento 0x70, y tres pushes de rbx, rdi, rsi",
+        "Versión 1, un prólogo de 7 bytes, una reserva de 8 bytes en el desplazamiento 7 y luego pushes de rbx, rdi, rsi",
+        "Versión 1, un prólogo de 7 bytes y tres guardados de registros no volátiles en el shadow store",
+        "Versión 1, un prólogo de 7 bytes, una reserva de 32 bytes en el desplazamiento 7 y luego pushes de rbx, rdi, rsi"
+      ],
+      "correct": 3,
+      "explanation": "El byte de UNWIND_CODE 0x32 es op 2 (UWOP_ALLOC_SMALL) con info 3, así que 3*8+8 = 32 bytes. Los bytes 0x30, 0x70, 0x60 son op 0 (UWOP_PUSH_NONVOL) con números de registro 3, 7, 6: rbx, rdi, rsi. Esto coincide con el prólogo 56 57 53 48 83 ec 20 leído de los bytes."
+    }
+  ]
+}

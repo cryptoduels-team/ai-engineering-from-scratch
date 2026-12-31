@@ -31,12 +31,12 @@ Una compuerta de verificación es el componente del harness que dice que no. No 
 
 ```mermaid
 flowchart LR
-  Call[tool_call] --> Chain[Gate chain]
-  Chain -->|ALLOW| Dispatch[dispatch tool]
-  Chain -->|DENY| Reason[reason]
-  Reason --> Store[append to message store]
-  Reason --> Refusal[increment refusal_count]
-  Reason --> Loop[loop continues<br/>or aborts at threshold]
+  Call[tool_call] --> Chain[Cadena de compuertas]
+  Chain -->|ALLOW| Dispatch[despachar herramienta]
+  Chain -->|DENY| Reason[motivo]
+  Reason --> Store[agregar al almacén de mensajes]
+  Reason --> Refusal[incrementar refusal_count]
+  Reason --> Loop[el bucle continúa<br/>o se aborta en el umbral]
 ```
 
 Una compuerta es cualquier cosa con un método `evaluate(call, ctx) -> GateDecision`. La cadena es una lista ordenada. La evaluación cortocircuita en la primera denegación. El orden importa: las compuertas estructurales baratas se ejecutan antes de las compuertas caras de conteo de tokens.
@@ -60,9 +60,9 @@ cg-gate-chain
 flowchart TD
   Harness[AgentHarness<br/>lessons 20-24] --> Chain[GateChain<br/>WhitelistGate / RegexGate<br/>RecencyGate / BudgetGate]
   Chain -->|ALLOW| Dispatch[tool_dispatch]
-  Dispatch --> Result[Tool result]
-  Result -->|write| Ledger[ObservationLedger<br/>per-tool count<br/>cumulative]
-  Ledger -->|record| Store[MessageStore]
+  Dispatch --> Result[Resultado de la herramienta]
+  Result -->|escritura| Ledger[ObservationLedger<br/>recuento acumulado<br/>por herramienta]
+  Ledger -->|registro| Store[MessageStore]
 ```
 
 El harness le pregunta a la cadena. La cadena asiente o rechaza. Si asiente, la herramienta se ejecuta, el libro suma su fila y el resultado se anexa al almacén de mensajes. Si rechaza, al modelo se le entrega el rechazo como mensaje de sistema y el bucle decide si reintentar o abortar.

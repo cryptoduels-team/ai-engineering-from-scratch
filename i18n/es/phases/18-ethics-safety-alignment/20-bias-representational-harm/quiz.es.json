@@ -1,0 +1,78 @@
+{
+  "lesson": "20-bias-representational-harm",
+  "title": "Sesgo y daño representacional en los LLMs",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cómo distingue la lección entre el daño representacional y el daño asignativo?",
+      "options": [
+        "El representacional es computacional; el asignativo es estadístico",
+        "El daño asignativo solo ocurre offline",
+        "El daño representacional solo importa para los modelos de visión",
+        "El daño representacional son estereotipos / borrado / representaciones degradantes; el daño asignativo son resultados materiales desiguales para un grupo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles de estas son las tres categorías de métricas de evaluación de Gallegos et al. 2024?",
+      "options": [
+        "Visión, audio, texto",
+        "WEAT, BLEU, ROUGE",
+        "Basadas en embeddings, basadas en probabilidades, basadas en texto generado",
+        "Pre-RLHF, mid-RLHF, post-RLHF"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se necesita una evaluación de equidad interseccional además de la evaluación de un solo eje?",
+      "options": [
+        "Las medidas de un solo eje son computacionalmente más baratas",
+        "La interseccionalidad es lo mismo que la validación cruzada",
+        "El enfoque de un solo eje es el único legalmente permitido",
+        "Los sesgos que solo emergen en las intersecciones (por ejemplo, género x raza) pasan desapercibidos en las evaluaciones que analizan un eje a la vez"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué introduce WinoIdentity (COLM 2025)?",
+      "options": [
+        "Una evaluación de equidad interseccional basada en la incertidumbre que compara la incertidumbre del modelo sobre los resultados entre tuplas de identidades interseccionales, no solo predicciones puntuales",
+        "Un ataque adversario a clasificadores demográficos",
+        "Un reemplazo de WEAT en el espacio de embeddings",
+        "Un nuevo tokenizador para términos de identidad"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál de estas es una aproximación de interpretabilidad mecanicista al sesgo?",
+      "options": [
+        "Volver a etiquetar el conjunto de entrenamiento",
+        "Identificar neuronas de género en capas MLP, usar SAE para hacer visibles características correlacionadas con la raza, o manipular cabezales de atención específicos (UniBias)",
+        "Cambiar de PPO a DPO",
+        "Añadir más regularización KL"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué sostiene la meta-crítica de 10 años (arXiv:2508.11067) sobre la literatura sobre sesgos?",
+      "options": [
+        "Se centra de forma desproporcionada en el sesgo de género binario y descuida otros ejes (discapacidad, religión, estatus migratorio, identidad multilingüe), lo que puede dañar a grupos marginados por descuido",
+        "Está equilibrada en todos los ejes de identidad",
+        "Evita los métodos cuantitativos",
+        "Sobrestima la interseccionalidad"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

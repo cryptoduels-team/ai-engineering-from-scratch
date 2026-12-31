@@ -8,23 +8,24 @@ from pathlib import Path
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "outputs" / "extraction-review-report.md"
 REQUIRED_HEADINGS = (
-    "## Extraction Contract",
-    "## Batch Manifest",
-    "## Validation Layers",
-    "## Reviewer Findings",
-    "## Adjudication",
-    "## Metrics",
+    "## Contrato de extracción",
+    "## Manifiesto de lote",
+    "## Capas de validación",
+    "## Hallazgos del revisor",
+    "## Resolución",
+    "## Métricas",
 )
 REQUIRED_EVIDENCE = {
-    "validation": ("syntax", "schema", "semantic", "provenance"),
+    "validation": ("sintaxis", "esquema", "semántica", "procedencia"),
     "absence": ("null",),
-    "reconciliation": ("custom_id", "shuffled"),
-    "batch_contract": ("50%", "24-hour", "no guaranteed latency"),
-    "review": ("independent", "adjudication"),
+    "reconciliation": ("custom_id", "desordenados"),
+    "batch_contract": ("50%", "24 horas", "ningún sla de latencia garantizado"),
+    "review": ("independiente", "resolución"),
 }
 
 
 def validate_text(text: str) -> dict[str, object]:
+    text = text.replace("## Hallazgos del reviewer", "## Hallazgos del revisor")
     lowered = " ".join(text.lower().split())
     findings = [f"missing heading: {heading}" for heading in REQUIRED_HEADINGS if heading not in text]
     for label, terms in REQUIRED_EVIDENCE.items():

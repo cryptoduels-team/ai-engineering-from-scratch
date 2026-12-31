@@ -17,7 +17,7 @@ updated: 2026-11-03
 system:
   version: sbx v0.47.0
   model: none; shell commands inside the sandbox
-  hardware: one Mac with the microVM runtime
+  hardware: un Mac con el runtime de microVM
 source:
   - manuals/docker-sandboxes-101/capture/out/28-kit-inspect.txt
   - manuals/docker-sandboxes-101/capture/out/28-kit-inspect-source.txt
@@ -32,51 +32,51 @@ source:
 
 ## Situación
 
-Un equipo de plataforma escribe su primer kit v3, un workload de shell con un host permitido, y lo pushea a su propio registry. En el capture un registry local en `localhost:15000` lo sustituye. Tres comandos luego fallan seguidos. `sbx kit inspect` sobre la referencia pusheada dice que el kit no puede instalarse porque su source no está en la allowlist. `sbx kit inspect` sobre el directorio de source intenta construirlo y se detiene con un error de exporter. `sbx kit validate` sobre el mismo directorio dice que el kit es un source kit v3 y el load path no tiene kit builder. Un engineer concluye que los kits v3 no funcionan en este release y propone reescribir el kit como un v2 mixin.
+Un equipo de plataforma crea su primer kit v3 para ejecutar una shell con acceso a un solo host y lo publica en su propio registro. En la captura se usa un registro local en `localhost:15000`. Fallan tres comandos seguidos. Al consultar la referencia publicada, `sbx kit inspect` indica que no se puede instalar el kit porque su origen no está en la lista de permitidos. Al consultar el directorio de código fuente, `sbx kit inspect` intenta compilarlo y se detiene por un error de exportación. En ese mismo directorio, `sbx kit validate` indica que se trata del código fuente de un kit v3 y que el mecanismo de carga no dispone de un constructor de kits. Un ingeniero concluye que los kits v3 no funcionan en esta versión y propone convertir el kit en un complemento de tipo mixin para v2.
 
-Tienes los tres fallos, los logs de build de dos pushes hechos con dos builders diferentes, y la salida de validate para un v2 mixin del mismo árbol.
+Dispones de los mensajes de los tres fallos, los registros de dos publicaciones con constructores distintos y el resultado de validar un mixin v2 del mismo árbol de archivos.
 
 ## Evidencia
 
-- [las dos configuraciones que sugiere el inspect rechazado, y su exit code](evidence/the-refused-inspect.txt)
-- [sbx kit inspect sobre el directorio de source v3](evidence/inspect-of-the-source-directory.txt)
-- [el inicio del build con un builder docker-container](evidence/the-driver-that-worked.txt)
-- [los pasos de export y push del build docker-container](evidence/what-the-container-driver-exported.txt)
-- [el mismo build con el driver default del daemon del host](evidence/what-the-default-driver-exported.txt)
-- [sbx kit validate sobre el source kit v3](evidence/validate-on-the-v3-directory.txt)
-- [sbx kit validate sobre el v2 mixin](evidence/validate-on-the-v2-mixin.txt)
+- [Las dos configuraciones que sugiere el mensaje de rechazo y el código de salida](evidence/the-refused-inspect.txt)
+- [Resultado de sbx kit inspect en el directorio de código fuente v3](evidence/inspect-of-the-source-directory.txt)
+- [Inicio de la compilación con un constructor docker-container](evidence/the-driver-that-worked.txt)
+- [Exportación y publicación con docker-container](evidence/what-the-container-driver-exported.txt)
+- [La misma compilación con el controlador predeterminado del servicio Docker del host](evidence/what-the-default-driver-exported.txt)
+- [Resultado de sbx kit validate con el código fuente del kit v3](evidence/validate-on-the-v3-directory.txt)
+- [Resultado de sbx kit validate con el mixin v2](evidence/validate-on-the-v2-mixin.txt)
 
 ## Preguntas
 
-1. Tres fallos, una conclusión. Agrupa los fallos por el componente que produjo cada mensaje antes de leer los logs de build.
-2. ¿Qué comandos de sbx kit aceptan un kit v3, y cuáles no?
-3. Los dos builds usaron drivers diferentes. ¿Qué exportó cada uno, y qué resultado es un kit?
-4. ¿Qué protege el rechazo de la allowlist, y cuál de las dos configuraciones sugeridas aplicarías?
-5. ¿Cómo llega el kit a un sandbox una vez que las tres causas están arregladas, y qué admite el manual que no capturó?
+1. Antes de leer los registros de compilación, identifica el componente que generó cada uno de los tres mensajes de error.
+2. ¿Qué comandos de sbx kit aceptan un kit v3 y cuáles no?
+3. Las dos compilaciones usaron controladores distintos. ¿Qué exportó cada uno? ¿Cuál de los resultados se puede usar como kit?
+4. ¿Qué protege la lista de orígenes permitidos? ¿Cuál de las dos configuraciones sugeridas aplicarías?
+5. Una vez resueltos los tres problemas, ¿cómo se usa el kit en un entorno aislado? ¿Qué paso reconoce el manual que no llegó a registrar?
 
 ## Recorrido
 
-1. **Separa las generaciones.** `sbx kit validate` pasa el v2 mixin con `VALID` y rechaza el directorio v3 como un source kit v3 sin builder. El fallo del manual sobre el conflicto C13 es que `validate`, `pack`, `push` y `pull` son tooling v1 y v2. Un kit v3 es una imagen OCI, construida y pusheada con tooling de Docker. Así que el fallo de validate no es un defecto: el comando nunca fue para este kit.
-2. **Lee los dos logs de build por el driver.** El build que funcionó corrió en un builder `docker-container`. Su paso de export escribió layers, un manifest, una config, un attestation manifest y un manifest list, luego pusheó el manifest. El otro build corrió en el driver `docker` del daemon del host; su export escribió una imagen, la nombró, y la pusheó con docker, sin manifest list y sin attestation. El manual leyó el registry después: el driver default pusheó un manifest Docker schema 2 sin anotaciones, y una imagen sin la anotación del descriptor no es un kit para ningún consumidor. El segundo push se vio exitoso y produjo algo que ningún sandbox puede usar.
-3. **Lee el fallo del source inspect en esa luz.** `sbx kit inspect` sobre el directorio intentó construir el kit con el daemon del host, y el OCI exporter no está soportado para el driver `docker`. El fix es el mismo que en el paso 2: un builder `docker-container`, o el containerd image store que nombra el error.
-4. **Lee la regla de admisión.** El rechazo de la referencia pusheada viene de `kit.allowedSources`, que default a `docker.io/` desde v0.34.0, como registra el conflicto C40. El error sugiere dos valores. Añade el prefijo del registry `localhost:15000/m101/`, y no setees `*`: el error mismo dice que permitir cualquier source remoto no está recomendado. La línea del descriptor del buen build nombra el frontend `3.0.0-m.8`, un milestone, así que la versión pineada del frontend también va en el ticket.
-5. **Correlo por referencia.** Un workload v3 se consume con `sbx run` o `sbx create` con la referencia en lugar del nombre del agent, y un sandbox no puede mezclar kits v3 con kits v1 o v2. El manual dice claro que ningún capture muestra un sbx corriendo un kit v3, porque el capture kit nunca cambia `sbx settings`. Di eso cuando reportes.
+1. **Distingue las generaciones.** El comando `sbx kit validate` acepta el mixin v2 con el resultado `VALID` y rechaza el directorio v3 porque contiene el código fuente de un kit v3 y no dispone del constructor necesario. Al resolver el conflicto C13, el manual aclara que `validate`, `pack`, `push` y `pull` corresponden a las versiones v1 y v2. Un kit v3 es una imagen OCI que se crea y publica con herramientas de Docker. El rechazo no demuestra un defecto: se usó un comando que no admite ese formato.
+2. **Compara los controladores.** El constructor `docker-container` exportó las capas, un manifiesto, la configuración, un manifiesto de atestación y una lista de manifiestos. Después publicó el manifiesto. En cambio, el controlador `docker` del servicio del host exportó una imagen, le asignó un nombre y la publicó sin lista de manifiestos ni atestación. Al consultar el registro, los autores del manual encontraron un manifiesto de Docker de esquema 2 sin anotaciones. Sin la anotación del descriptor, los consumidores no reconocen la imagen como kit, aunque la publicación haya terminado sin errores.
+3. **Relaciona el fallo de inspección con la exportación.** Al recibir el directorio, `sbx kit inspect` intentó crear la imagen mediante el servicio del host. El controlador `docker` no admite el exportador OCI en esa configuración. La solución es la del paso 2: usar un constructor `docker-container` o el almacén de imágenes de containerd que menciona el error.
+4. **Revisa los orígenes permitidos.** La referencia publicada se rechazó por la configuración de `kit.allowedSources`. Desde la versión v0.34.0 el valor predeterminado es `docker.io/`, según el conflicto C40. El mensaje propone dos opciones. Añade el prefijo del registro `localhost:15000/m101/` en lugar de usar `*`: el propio mensaje desaconseja permitir cualquier origen remoto. El descriptor de la compilación correcta indica que el componente de compilación usa la versión preliminar `3.0.0-m.8`. Anota también esa versión en el informe.
+5. **Usa la referencia del kit.** Para ejecutar una carga de trabajo v3, pasa la referencia a `sbx run` o `sbx create` en lugar del nombre del agente. No se pueden combinar kits v3 con kits v1 o v2 en un mismo entorno aislado. El manual aclara que ninguna captura muestra la ejecución de un kit v3 con sbx porque las herramientas de captura nunca modifican `sbx settings`. Indica esa limitación en tu informe.
 
 ## Resolución
 
-Tres causas, y ninguna es un release roto. Los comandos de artifact `sbx kit` son tooling v1 y v2, así que `validate` sobre un directorio v3 es el comando equivocado. El driver de build `docker` default no puede exportar una imagen OCI, así que el push que hizo no es un kit, y el source inspect falla por la misma razón; un builder `docker-container` exportó el manifest list con las anotaciones del descriptor. El daemon admite kits solo desde los prefijos en `kit.allowedSources`, que es `docker.io/` por default, así que el prefijo del registry del equipo debe añadirse. Con el builder cambiado y el prefijo añadido, el kit corre por referencia. La reescritura a un v2 mixin se retira, y el equipo registra que su propia corrida del kit es la primera medición, porque el manual no tiene ninguna.
+Hay tres causas, pero ninguna demuestra que la versión sea defectuosa. Los comandos de gestión de artefactos de `sbx kit` corresponden a v1 y v2, por lo que `validate` no sirve para un directorio v3. En esta configuración, el controlador predeterminado `docker` no admite la exportación OCI. Esto explica tanto el fallo de inspección del código fuente como la publicación de una imagen que no se reconoce como kit. El constructor `docker-container` sí exportó la lista de manifiestos con las anotaciones del descriptor. Por último, el servicio solo acepta los prefijos de `kit.allowedSources`, cuyo valor predeterminado es `docker.io/`. El equipo debe añadir el prefijo de su registro. Con el constructor adecuado y el origen permitido, puede probar la ejecución por referencia en vez de reescribir el kit como mixin v2. La primera ejecución del equipo será la primera prueba directa de ese paso, que el manual no documentó con una captura.
 
 ## Desvíos
 
-- "Setea kit.allowedSources a * para que todo registry funcione." El error nombra esa opción y aconseja en contra. La allowlist es el único chequeo entre una referencia tipeada y un kit que configura un sandbox.
-- "El push con el driver default tuvo éxito, así que la copia del registry está bien." Pusheó una imagen sin la anotación del descriptor. Un consumidor ve una imagen ordinaria, no un kit.
-- "Reescribe el kit como un v2 mixin porque validate pasa en ese." El tooling v2 pasó porque ese kit era v2. El kit v3 necesita Buildx, no un formato diferente.
-- "Crea el sandbox kit builder y corre validate de nuevo." En el capture el build del source corrió en el daemon del host, y el status del builder leyó not created después de él. El path de validate aún solo nombra artifacts v1 y v2.
+- "Asigna * a kit.allowedSources para que funcione cualquier registro." El mensaje menciona esa opción, pero la desaconseja. La lista limita qué orígenes pueden proporcionar un kit que configure el entorno aislado.
+- "La publicación con el controlador predeterminado terminó sin errores, así que la copia del registro es correcta." La imagen carece de la anotación del descriptor. El consumidor ve una imagen ordinaria, no un kit.
+- "Convierte el kit en un mixin v2 porque ese sí pasa la validación." Las herramientas v2 aceptaron el otro kit porque era v2. Para el kit v3 hace falta Buildx, no un cambio de formato.
+- "Crea el constructor de kits del entorno aislado y vuelve a ejecutar validate." La captura muestra que la compilación se ejecutó en el servicio del host. Después, el estado del constructor seguía siendo «not created». El comando de validación solo admite artefactos v1 y v2.
 
 ## Generaliza
 
-Cuando una cosa nueva falla de tres maneras, nombra el componente detrás de cada mensaje antes de juzgar la cosa. Un chequeo de formato, un exporter de build y una lista de admisión son tres sistemas, y cada uno tiene su propio fix. Un push que devuelve éxito no es prueba de que el artifact tenga la forma que su consumidor necesita. Lee el manifest de vuelta.
+Ante tres fallos distintos, identifica primero qué componente emitió cada mensaje. El validador de formato, el exportador de imágenes y la lista de orígenes permitidos cumplen funciones distintas. Que una publicación termine sin errores no demuestra que el artefacto tenga el formato que necesita el consumidor. Vuelve a consultar el manifiesto en el registro.
 
 ## Enseñado en
 
-[La página del descriptor](../../../manuals/docker-sandboxes-101/sections/4-1-syntax-docker-sandbox-kit-3-and-kit-yaml.md) registra los dos builds y el rechazo de la allowlist, [la página de comandos de kit](../../../manuals/docker-sandboxes-101/sections/4-3-sbx-kit-pack-push-sign-and-verify.md) da el tooling v2 y las configuraciones del kit, y [el registro de conflictos](../../../manuals/docker-sandboxes-101/sections/r-7-sources-and-the-conflicts-register.md) falla sobre C13 y C40.
+[La sección sobre el descriptor](../../../manuals/docker-sandboxes-101/sections/4-1-syntax-docker-sandbox-kit-3-and-kit-yaml.md) documenta las dos compilaciones y el rechazo del origen, [la sección de comandos](../../../manuals/docker-sandboxes-101/sections/4-3-sbx-kit-pack-push-sign-and-verify.md) explica las herramientas v2 y la configuración del kit, y [el registro de conflictos](../../../manuals/docker-sandboxes-101/sections/r-7-sources-and-the-conflicts-register.md) recoge las conclusiones sobre C13 y C40.

@@ -16,7 +16,7 @@ module.exports = figure('fig-5-3', {
   desc: 'Tres columnas: la entrada de toolset en el archivo de agente, lo que el runtime arranca para ella, y los nombres de herramientas que llegan a la petición del modelo. Filas capturadas: type filesystem es un toolset integrado en el proceso docker-agent y da nueve herramientas, directory_tree, edit_file, list_directory, read_file, read_multiple_files, search_files_content, write_file, create_directory y remove_directory; type shell da una herramienta, shell, con cmd, cwd y timeout, un comando por llamada. Filas de los docs, no ejecutadas: type mcp con ref docker:duckduckgo corre un servidor del catálogo en un container a través del MCP Gateway, type mcp con command, args y env arranca un proceso hijo sobre stdio con auto-instalación aqua, y type mcp con remote.url llega a un endpoint de red sobre streamable HTTP o SSE; cada una da las herramientas que lista su servidor.',
 }, f => {
   f.kicker(20, 18, 'entrada en el archivo de agente');
-  f.kicker(215, 18, 'qué corre');
+  f.kicker(280, 18, 'qué corre');
   f.kicker(400, 18, 'nombres que recibe el modelo');
 
   const fsEntry = f.box({ x: 20, y: 30, w: 170, h: 104, hue: 'violet', title: 'type: filesystem', sub: ['files.yaml'] });

@@ -1,26 +1,26 @@
-# Recover the signature and types
+# Recupera la firma y los tipos
 
-Stage 6 of 8. This stage applies [Calling Conventions and Stack Frames](../../../../../phases/13-tools-and-protocols/38-calling-conventions-and-stack-frames/docs/en.md), section "System V: Two Independent Register Sequences and a Red Zone", [Lifting to Pseudocode](../../../../../phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md), sections "Stage 4: Parameters From the Calling Convention" and "Stage 7: Types From Use", and [Recovering Data and Types](../../../../../phases/13-tools-and-protocols/41-recovering-data-and-types/docs/en.md).
+Etapa 6 de 8. Esta etapa aplica [Convenciones de llamada y marcos de pila](../../../../../phases/13-tools-and-protocols/38-calling-conventions-and-stack-frames/docs/en.md), sección "System V: dos secuencias de registros independientes y una zona roja", [Elevación a pseudocódigo](../../../../../phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md), secciones "Etapa 4: parámetros según la convención de llamada" y "Etapa 7: tipos a partir del uso", y [Recuperación de datos y tipos](../../../../../phases/13-tools-and-protocols/41-recovering-data-and-types/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-You build signature recovery for the optimized SSA function:
+Construyes la recuperación de firma para la función SSA optimizada:
 
-1. **Parameters.** The System V psABI passes the first six INTEGER arguments in `%rdi`, `%rsi`, `%rdx`, `%rcx`, `%r8` and `%r9`. A register read at version 0 is read before any write. The highest such argument register fixes the count, so a function that reads only `%rsi` still has two parameters. A read of another register before any write is an undefined read. The recovery reports it and does not make it a parameter.
-2. **Webs.** A phi and its sources are one C variable. Union-find joins them, and each web gets one name: `param_N` for an argument, `local_8` for a stack slot, `eax_1` for a register value.
-3. **Types.** The widest definition in a web gives `int` or `long`. A web used as the base of a scaled element access becomes a pointer to the element. A web used as the base of constant offsets becomes a pointer to a struct with one field per offset. Pointer types spread along copies and phis.
-4. **Signedness.** Arithmetic shifts, signed division, signed compares and sign extension say signed. Logical shifts and unsigned division say unsigned. A lone unsigned compare is the range-check idiom of a `switch`, and it does not make the value unsigned.
-5. **Return type.** The width of the value in `%rax` at each return. If no path writes `%rax`, the result is `void`, and that guess is listed as an unknown.
+1. **Parámetros.** El psABI de System V pasa los seis primeros argumentos INTEGER en `%rdi`, `%rsi`, `%rdx`, `%rcx`, `%r8` y `%r9`. Un registro leído en la versión 0 se lee antes de cualquier escritura. El registro de argumento más alto así leído fija el número, así que una función que solo lee `%rsi` tiene aun así dos parámetros. Una lectura de otro registro antes de cualquier escritura es una lectura indefinida. La recuperación la informa y no la convierte en parámetro.
+2. **Webs.** Un phi y sus fuentes son una sola variable C. Union-find las une, y cada web recibe un nombre: `param_N` para un argumento, `local_8` para una ranura de pila, `eax_1` para un valor de registro.
+3. **Tipos.** La definición más ancha de una web da `int` o `long`. Una web usada como base de un acceso a elemento escalado pasa a ser un puntero al elemento. Una web usada como base de desplazamientos constantes pasa a ser un puntero a una estructura con un campo por desplazamiento. Los tipos de puntero se propagan por copias y phis.
+4. **Signo.** Los desplazamientos aritméticos, la división con signo, las comparaciones con signo y la extensión de signo indican con signo. Los desplazamientos lógicos y la división sin signo indican sin signo. Una comparación sin signo aislada es el idioma de comprobación de rango de un `switch` y no vuelve sin signo al valor.
+5. **Tipo de retorno.** El ancho del valor en `%rax` en cada retorno. Si ninguna ruta escribe `%rax`, el resultado es `void`, y esa suposición se lista como incógnita.
 
-Every decision carries the instructions that support it.
+Cada decisión lleva las instrucciones que la respaldan.
 
-## Why it matters
+## Por qué importa
 
-The machine code has no types. A wrong parameter count changes the call in the stage 8 driver. A wrong width truncates a `long`. A wrong signedness flips the result of a compare for negative inputs. Each of these produces C that compiles and computes the wrong answer, so each type has to point at its evidence.
+El código de máquina no tiene tipos. Un número de parámetros equivocado cambia la llamada en el driver de la etapa 8. Un ancho equivocado trunca un `long`. Un signo equivocado invierte el resultado de una comparación para entradas negativas. Cada uno produce C que compila y calcula mal la respuesta, así que cada tipo tiene que señalar su evidencia.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-`record` at `-O1` after stage 5:
+`record` con `-O1` tras la etapa 5:
 
 ```text
 block 0xa0 -> exit
@@ -31,9 +31,9 @@ block 0xa0 -> exit
   return eax_2 / ecx_2
 ```
 
-Version 0 reads: `rdi_0` and `esi_0`. The highest argument register is `%rsi`, so there are two parameters. `rdi` is read at 64 bits and `esi` at 32 bits.
+Lecturas de la versión 0: `rdi_0` y `esi_0`. El registro de argumento más alto es `%rsi`, así que hay dos parámetros. `rdi` se lee a 64 bits y `esi` a 32 bits.
 
-`rdi_0` is the base of `field_0` and `field_4`, both 32 bits wide. The web of `rdi_0` becomes `struct record_param_1 *` with fields at 0x0 and 0x4. The return value is 32 bits wide. The signature report:
+`rdi_0` es la base de `field_0` y `field_4`, ambos de 32 bits. La web de `rdi_0` pasa a `struct record_param_1 *` con campos en 0x0 y 0x4. El valor de retorno mide 32 bits. El informe de firma:
 
 ```json
 {
@@ -50,36 +50,36 @@ Version 0 reads: `rdi_0` and `esi_0`. The highest argument register is `%rsi`, s
 }
 ```
 
-`param_2` has signedness `none`: no instruction touches it directly with a signed or unsigned choice, so `int` is a default and stage 7 lists that as an unknown.
+`param_2` tiene signo `none`: ninguna instrucción la toca directamente con una elección con signo o sin signo, así que `int` es el valor por defecto y la etapa 7 lo lista como incógnita.
 
-Three more fixture results:
+Otros tres resultados de los datos de ejemplo:
 
-| function | declaration | deciding evidence |
+| función | declaración | evidencia decisiva |
 |---|---|---|
-| `fold` | `int fold(int *param_1, int param_2)` | `(rdi, rdx, 4)` is a scaled 4-byte access; `jle` on `param_2` is signed |
-| `band` | `int band(int param_1)` | only `cmp $5` and `ja` touch it: `unsigned-compare`, the range check |
-| `tenths_and_fifths` without the division fold | `int tenths_and_fifths(int param_1)` | `movslq` and `sarq` say signed |
+| `fold` | `int fold(int *param_1, int param_2)` | `(rdi, rdx, 4)` es un acceso escalado de 4 bytes; `jle` sobre `param_2` es con signo |
+| `band` | `int band(int param_1)` | solo la tocan `cmp $5` y `ja`: `unsigned-compare`, la comprobación de rango |
+| `tenths_and_fifths` sin el plegado de división | `int tenths_and_fifths(int param_1)` | `movslq` y `sarq` indican con signo |
 
 ```figure
 pj-mini-decompiler-6
 ```
 
-Clear `%rdi` but keep `%rsi` in the lab. The count stays at two, because the psABI assigns registers by position. Change the `%esi` evidence to `cmp then ja`: the type stays `int` and the signedness becomes `unsigned-compare`.
+Limpia `%rdi` pero mantén `%rsi` en el laboratorio. El recuento sigue en dos, porque el psABI asigna los registros por posición. Cambia la evidencia de `%esi` a `cmp then ja`: el tipo sigue siendo `int` y el signo pasa a `unsigned-compare`.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement these in the `types` module. The starter supplies `Param`, `Signature`, `ctype`, `utype`, `declaration` and `live_keys`.
+Implementa estas piezas en el módulo `types`. El esqueleto suministra `Param`, `Signature`, `ctype`, `utype`, `declaration` y `live_keys`.
 
-| function | contract |
+| función | contrato |
 |---|---|
-| `collect_params(fn)` | Set `fn.params` to the argument registers up to the highest one read at version 0, `fn.param_widths` from `fn.def_width`, and `fn.undefined_reads` to other version 0 reads except `flags` and `rax`. |
-| `coalesce_webs(fn)` | Union every phi with its sources. Set `fn.web_names` for every SSA key and `fn.web_types` to `int` or `long` from the widest member. |
-| `signedness_by_web(fn) -> dict[str, set[str]]` | For each web label, the evidence kinds: `signed`, `unsigned-arithmetic`, `unsigned-compare`. |
-| `signedness_label(kinds) -> str` | `none`, `signed`, `unsigned`, `unsigned-compare` or `mixed`. `signed` with anything else is `mixed`; any `unsigned-arithmetic` without `signed` is `unsigned`. |
-| `infer_types(fn)` | Element pointers, struct pointers with `fn.structs`, unsigned types for `unsigned` webs, and `fn.return_type`. |
-| `recover_signature(fn) -> Signature` | Run the four steps above and build the `Signature` with parameter evidence and instruction evidence. |
+| `collect_params(fn)` | Fija `fn.params` a los registros de argumento hasta el más alto leído en la versión 0, `fn.param_widths` desde `fn.def_width` y `fn.undefined_reads` a las demás lecturas de la versión 0 salvo `flags` y `rax`. |
+| `coalesce_webs(fn)` | Une cada phi con sus fuentes. Fija `fn.web_names` para cada clave SSA y `fn.web_types` a `int` o `long` según el miembro más ancho. |
+| `signedness_by_web(fn) -> dict[str, set[str]]` | Para cada etiqueta de web, las clases de evidencia: `signed`, `unsigned-arithmetic`, `unsigned-compare`. |
+| `signedness_label(kinds) -> str` | `none`, `signed`, `unsigned`, `unsigned-compare` o `mixed`. `signed` con cualquier otra cosa es `mixed`; cualquier `unsigned-arithmetic` sin `signed` es `unsigned`. |
+| `infer_types(fn)` | Punteros a elemento, punteros a estructura con `fn.structs`, tipos sin signo para las webs `unsigned` y `fn.return_type`. |
+| `recover_signature(fn) -> Signature` | Ejecuta los cuatro pasos anteriores y construye la `Signature` con evidencia de parámetros y evidencia de instrucciones. |
 
-## Verify and inspect
+## Verifica y examina el resultado
 
 ```bash
 python3 scripts/project_test.py mini-decompiler --stage 6 --path learning-artifacts/mini-decompiler --strict
@@ -87,17 +87,17 @@ cd learning-artifacts/mini-decompiler
 python3 -m minidec decompile samples/samples-x86_64-O1.o --function record --json
 ```
 
-The `--json` output carries the signature report with its evidence. The C text above it needs stage 7.
+La salida `--json` lleva el informe de firma con su evidencia. El texto C de encima necesita la etapa 7.
 
-## Failure cases
+## Casos de fallo
 
-- A function that reads only `%esi` has two parameters, and `param_1` is unused.
-- A function that reads `%r10` before writing it has no parameter for it. `r10` goes into `undefinedReads`, and its web is named `undefined_r10`.
-- A function that returns without writing `%rax` is `void`, with an unknown that says a caller could contradict it.
-- A value that both `sarl` and `shrl` touch is `mixed`. The type stays signed, and the unsigned use gets a cast in stage 7.
+- Una función que solo lee `%esi` tiene dos parámetros, y `param_1` no se usa.
+- Una función que lee `%r10` antes de escribirlo no tiene parámetro para él. `r10` va a `undefinedReads` y su web se llama `undefined_r10`.
+- Una función que retorna sin escribir `%rax` es `void`, con una incógnita que dice que un llamador podría contradecirlo.
+- Un valor que tocan tanto `sarl` como `shrl` es `mixed`. El tipo sigue con signo, y el uso sin signo recibe una conversión en la etapa 7.
 
-## Extensions
+## Posibles ampliaciones
 
-- Read stack arguments above the return address for a seventh parameter, and floating-point arguments from `%xmm0` to `%xmm7`.
-- Merge the struct layouts of two functions that receive the same pointer, and report conflicting widths at one offset.
-- Detect a returned struct passed in `%rax` and `%rdx`, and a large struct returned through a hidden pointer in `%rdi`.
+- Lee los argumentos de pila por encima de la dirección de retorno para un séptimo parámetro, y los argumentos de coma flotante de `%xmm0` a `%xmm7`.
+- Fusiona los diseños de estructura de dos funciones que reciben el mismo puntero e informa anchos en conflicto en un mismo desplazamiento.
+- Detecta una estructura devuelta que se pasa en `%rax` y `%rdx`, y una estructura grande devuelta mediante un puntero oculto en `%rdi`.

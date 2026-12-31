@@ -15,31 +15,31 @@ Los parámetros se mueven con la velocidad nueva, no con la antigua.
 
 El gradiente de la cuadrática es $\nabla f(x) = A x - b$. La velocidad empieza en 0. Con `nesterov=False` el gradiente se calcula en el punto actual $x$. Con `nesterov=True` se calcula en el punto de anticipación $x - \eta \beta v$, donde $v` es la velocidad antes de la actualización. La actualización de $v` y $x` es entonces el mismo paso de momentum.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `params` | array float | any shape | the current parameters |
-| `grads` | array float | igual que `params` | el gradiente en los parámetros actuales |
-| `velocity` | array float | same as `params` | the velocity before this step |
-| `lr` | float | scalar | the learning rate $\eta$ |
+| `params` | arreglo de tipo float | cualquier forma | los parámetros actuales |
+| `grads` | arreglo de tipo float | igual que `params` | el gradiente en los parámetros actuales |
+| `velocity` | arreglo de tipo float | igual que `params` | la velocidad antes de este paso |
+| `lr` | float | escalar | la tasa de aprendizaje $\eta$ |
 | `beta` | float | escalar | el coeficiente de momentum $\beta$, de 0 a menos de 1 |
-| `A` | array float | `(D, D)` | a symmetric positive definite matrix |
-| `b` | array float | `(D,)` | the linear term |
-| `x0` | array float | `(D,)` | the start point |
+| `A` | arreglo de tipo float | `(D, D)` | una matriz simétrica definida positiva |
+| `b` | arreglo de tipo float | `(D,)` | el término lineal |
+| `x0` | arreglo de tipo float | `(D,)` | el punto inicial |
 | `steps` | int | escalar | el número de actualizaciones, 0 o más |
-| `nesterov` | bool | scalar | use the lookahead gradient |
+| `nesterov` | bool | escalar | usar el gradiente en el punto anticipado |
 
 - `momentum_step` devuelve una tupla de dos arrays float con la forma de `params`: los parámetros nuevos y la velocidad nueva.
-- `minimize_quadratic` devuelve un array float de forma `(steps + 1, D)`. La fila 0 es `x0`. Cada fila siguiente es el punto después de un paso `k` is the point after `k` updates.
+- `minimize_quadratic` devuelve un arreglo de tipo float de forma `(steps + 1, D)`. La fila 0 es `x0`. La fila `k` contiene el punto obtenido tras `k` actualizaciones.
 
-## Constraints
+## Restricciones
 
-- `1 <= D <= 10` and `0 <= steps <= 1000`.
+- `1 <= D <= 10` y `0 <= steps <= 1000`.
 - No cambies los arrays de entrada.
-- Usa solo numpy.
+- Usa solo NumPy.
 
-## Examples
+## Ejemplos
 
 ```python
 momentum_step(np.array([1.0, -2.0]), np.array([0.5, 0.5]), np.array([1.0, 0.0]), lr=0.1, beta=0.9)

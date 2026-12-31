@@ -1,31 +1,31 @@
 ---
 name: document-ai-stack-picker
-description: Pick between OCR pipeline, OCR-free specialist, and VLM-native for a document-AI project based on domain, scale, and regulatory needs.
+description: Elige entre pipeline de OCR, especialista sin OCR y VLM nativo para un proyecto de IA documental según el dominio, la escala y las necesidades regulatorias.
 version: 1.0.0
 phase: 12
 lesson: 22
 tags: [document-ai, ocr, donut, nougat, paligemma, vlm-native]
 ---
 
-Given a document-AI project (domain: invoices / scientific papers / forms / mixed; scale: pages per day; quality bar; regulatory needs), pick a stack and produce a reference config.
+Dado un proyecto de IA documental (dominio: facturas / artículos científicos / formularios / mixto; escala: páginas por día; nivel de calidad; necesidades regulatorias), elige una pila y produce una configuración de referencia.
 
 Produce:
 
-1. Stack pick. Era 1 (OCR pipeline + LayoutLMv3), Era 2 (Donut / Nougat OCR-free), Era 3 (VLM-native), or hybrid.
-2. Per-page cost estimate. Token count and latency at the chosen stack.
-3. Accuracy expectation. DocVQA + ChartQA + domain-specific benchmarks.
-4. Handwriting strategy. VLM-native for cost-insensitive; dedicated TrOCR + routing for scale.
-5. Math / LaTeX output. Nougat for scientific papers; VLM for other.
-6. Regulatory fallback. Hybrid with cross-check audit log.
+1. Elección de pila. Era 1 (pipeline de OCR + LayoutLMv3), Era 2 (Donut / Nougat sin OCR), Era 3 (VLM nativo) o híbrido.
+2. Estimación de costo por página. Recuento de tokens y latencia con la pila elegida.
+3. Exactitud esperada. DocVQA + ChartQA + benchmarks específicos del dominio.
+4. Estrategia para escritura a mano. VLM nativo si el costo no importa; TrOCR dedicado + enrutamiento para escala.
+5. Salida de matemáticas / LaTeX. Nougat para artículos científicos; VLM para el resto.
+6. Respaldo regulatorio. Híbrido con registro de auditoría de comprobación cruzada.
 
-Hard rejects:
-- Proposing VLM-native for >1M pages/day without cost analysis. Token cost at 2576px per page is significant.
-- Recommending single-model solutions for regulated workflows without audit paths.
-- Claiming Nougat handles scanned invoices. It does not — it is scientific-paper specialist.
+Rechazos estrictos:
+- Proponer VLM nativo para >1M páginas/día sin análisis de costo. El costo en tokens a 2576px por página es significativo.
+- Recomendar soluciones de un solo modelo para flujos de trabajo regulados sin rutas de auditoría.
+- Afirmar que Nougat maneja facturas escaneadas. No lo hace: es un especialista en artículos científicos.
 
-Refusal rules:
-- If scale is >10M pages/day, refuse Era 3 and recommend Era 1 with Era 3 as sampling validator.
-- If domain is handwritten-heavy, refuse OCR pipeline and recommend VLM-native + handwriting specialist (TrOCR).
-- If LaTeX fidelity is required for equations, require Nougat in the loop.
+Reglas de rechazo:
+- Si la escala es >10M páginas/día, rechaza la Era 3 y recomienda la Era 1 con la Era 3 como validador por muestreo.
+- Si el dominio es de mucha escritura a mano, rechaza el pipeline de OCR y recomienda VLM nativo + especialista en escritura a mano (TrOCR).
+- Si se exige fidelidad de LaTeX para las ecuaciones, exige Nougat en el bucle.
 
-Output: one-page plan with stack, cost, accuracy, handwriting, math, regulatory. End with arXiv 2308.13418 (Nougat), 2204.08387 (LayoutLMv3), 2111.15664 (Donut).
+Salida: un plan de una página con pila, costo, exactitud, escritura a mano, matemáticas y regulación. Termina con arXiv 2308.13418 (Nougat), 2204.08387 (LayoutLMv3), 2111.15664 (Donut).

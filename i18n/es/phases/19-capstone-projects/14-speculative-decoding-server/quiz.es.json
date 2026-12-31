@@ -1,0 +1,90 @@
+{
+  "lesson": "14-speculative-decoding-server",
+  "title": "Proyecto final 14 — Servidor de inferencia con decodificación especulativa",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el mecanismo de dos capas detrás de la decodificación especulativa?",
+      "options": [
+        "Dos modelos objetivo se alternan por token",
+        "Un modelo de embeddings y un sintetizador",
+        "Una caché de recuperación y un modelo de reordenación",
+        "Un modelo draft propone k tokens candidatos; el modelo objetivo los verifica en una sola pasada"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué hace EAGLE-3 que no hacen los drafts ngram?",
+      "options": [
+        "Evita la tokenización por completo",
+        "Se ejecuta solo en CPUs",
+        "Entrena cabezas de draft sobre los estados ocultos del modelo objetivo para lograr tasas de aceptación más altas",
+        "Reemplaza al modelo objetivo"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se reporta la latencia de cola p99 en tamaños de batch 1, 8 y 32?",
+      "options": [
+        "Los tokens-por-segundo en estado estable pueden ocultar que la pasada de verificación ante rechazos es más costosa que la decodificación vanilla",
+        "vLLM no puede servir tamaños de batch por debajo de 8",
+        "La p99 solo importa en el tamaño de batch 32",
+        "La latencia de cola es independiente del tamaño de batch"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué deriva la tasa de aceptación cuando cambia la distribución del tráfico?",
+      "options": [
+        "La alineación del draft depende de la distribución de entrada: ShareGPT, código y datos de dominio ejercitan patrones diferentes",
+        "El scheduler del sistema operativo reorganiza la memoria de GPU",
+        "La cuantización cambia en tiempo de ejecución",
+        "vLLM rota modelos cada hora"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿En qué señal del HPA de Kubernetes escala el despliegue?",
+      "options": [
+        "IOPS del disco",
+        "Uso de CPU",
+        "Tiempo de espera en cola de las solicitudes de inferencia",
+        "Nodos del autoscaler del clúster"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué agrega P-EAGLE frente a EAGLE-3 serial?",
+      "options": [
+        "Cuantización a pesos FP4",
+        "Eliminación del modelo objetivo",
+        "Especulación paralela en un árbol de ramas borrador verificadas en una sola pasada del modelo objetivo",
+        "Curación automática del conjunto de datos"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué objetivo de rendimiento exige la rúbrica frente a la línea base no especulativa?",
+      "options": [
+        "Al menos 2.5x con calidad equivalente en dos modelos",
+        "Cualquier mejora por encima de la línea base",
+        "Aproximadamente 1.1x con calidad equivalente",
+        "Exactamente 10x de rendimiento con cualquier calidad"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

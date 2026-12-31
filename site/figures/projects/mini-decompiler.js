@@ -77,11 +77,11 @@
 
   const elfLab = {
     controls: [
-      { key: "base", label: "Symbol value S (.rodata section symbol)", type: "range", value: 0, min: 0, max: 64, step: 4 },
-      { key: "addend", label: "Addend A", type: "range", value: -4, min: -16, max: 16, step: 1 },
-      { key: "field", label: "Field offset P in .text", type: "range", value: 95, min: 80, max: 120, step: 1 },
-      { key: "size", label: "Instruction end minus P (bytes after the field)", type: "range", value: 4, min: 4, max: 8, step: 1 },
-      { key: "pcrel", label: "PC-relative record (R_X86_64_PC32)", type: "checkbox", value: true },
+      { key: "base", label: "Valor del símbolo S (símbolo de sección .rodata)", type: "range", value: 0, min: 0, max: 64, step: 4 },
+      { key: "addend", label: "Addendo A", type: "range", value: -4, min: -16, max: 16, step: 1 },
+      { key: "field", label: "Offset de campo P en .text", type: "range", value: 95, min: 80, max: 120, step: 1 },
+      { key: "size", label: "Fin de la instrucción menos P (bytes después del campo)", type: "range", value: 4, min: 4, max: 8, step: 1 },
+      { key: "pcrel", label: "Registro PC-relativo (R_X86_64_PC32)", type: "checkbox", value: true },
     ],
     calculate(v) {
       const end = v.field + v.size;
@@ -89,20 +89,20 @@
       const target = v.pcrel ? stored + end : stored;
       return {
         summary: v.pcrel
-          ? "The link editor stores S + A - P. The processor adds the field to the end of the instruction, so the operand reaches .rodata+" + hex(target) + "."
-          : "An absolute record stores S + A. The operand is .rodata+" + hex(target) + " with no instruction-end correction.",
+          ? "El editor de enlaces almacena S + A - P. El procesador suma el campo al fin de la instrucción, así que el operando llega a .rodata+" + hex(target) + "."
+          : "Un registro absoluto almacena S + A. El operando es .rodata+" + hex(target) + " sin corrección de fin de instrucción.",
         formula: v.pcrel ? "target = S + A + (end - P) = " + v.base + " + (" + v.addend + ") + " + v.size + " = " + target : "target = S + A = " + target,
         metrics: [
-          { label: "Field value after linking", value: stored },
-          { label: "Instruction end", value: hex(end) },
-          { label: "Target offset in .rodata", value: hex(target) },
+          { label: "Valor del campo tras enlazado", value: stored },
+          { label: "Fin de la instrucción", value: hex(end) },
+          { label: "Offset objetivo en .rodata", value: hex(target) },
         ],
-        columns: ["quantity", "value"],
+        columns: ["cantidad", "valor"],
         rows: [
-          ["P (field offset)", hex(v.field)],
-          ["end of instruction", hex(end)],
+          ["P (offset de campo)", hex(v.field)],
+          ["fin de la instrucción", hex(end)],
           ["S + A", v.base + v.addend],
-          ["resolved target", ".rodata+" + hex(target)],
+          ["objetivo resuelto", ".rodata+" + hex(target)],
         ],
       };
     },
@@ -110,20 +110,20 @@
 
   const decoderLab = {
     controls: [
-      { key: "bytes", label: "Instruction bytes (hex)", type: "text", value: "48 69 c0 67 66 66 66" },
+      { key: "bytes", label: "Bytes de la instrucción (hex)", type: "text", value: "48 69 c0 67 66 66 66" },
     ],
     calculate(v) {
       const parts = String(v.bytes).trim().split(/\s+/).filter(Boolean);
       const bytes = parts.map((p) => parseInt(p, 16));
       if (!bytes.length || bytes.some((b) => !Number.isInteger(b) || b < 0 || b > 255)) {
-        return { summary: "Enter bytes as two-digit hex values separated by spaces.", metrics: [], rows: [] };
+        return { summary: "Ingresa los bytes como valores hexadecimales de dos dígitos separados por espacios.", metrics: [], rows: [] };
       }
       let i = 0;
       const rows = [];
       const prefixes = [];
       while (i < bytes.length && [0x66, 0x67, 0xf2, 0xf3, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf0].includes(bytes[i])) {
         prefixes.push(bytes[i]);
-        rows.push(["prefix", hex(bytes[i]), bytes[i] === 0x66 ? "operand size 16" : "legacy prefix"]);
+        rows.push(["prefijo", hex(bytes[i]), bytes[i] === 0x66 ? "tamaño de operando 16" : "prefijo legado"]);
         i += 1;
       }
       let rex = 0;
@@ -132,11 +132,11 @@
         rows.push(["REX", hex(rex), "W=" + ((rex >> 3) & 1) + " R=" + ((rex >> 2) & 1) + " X=" + ((rex >> 1) & 1) + " B=" + (rex & 1)]);
         i += 1;
       }
-      if (i >= bytes.length) return { summary: "The bytes end before the opcode. The decoder raises an error with the address.", rows };
+      if (i >= bytes.length) return { summary: "Los bytes terminan antes del opcode. El decodificador lanza un error con la dirección.", rows };
       const two = bytes[i] === 0x0f;
       const opcode = two ? [bytes[i], bytes[i + 1]] : [bytes[i]];
       i += opcode.length;
-      rows.push(["opcode", opcode.filter((b) => b !== undefined).map((b) => b.toString(16).padStart(2, "0")).join(" "), two ? "two-byte map" : "one-byte map"]);
+      rows.push(["opcode", opcode.filter((b) => b !== undefined).map((b) => b.toString(16).padStart(2, "0")).join(" "), two ? "mapa de dos bytes" : "mapa de un byte"]);
       const width = rex & 8 ? 64 : prefixes.includes(0x66) ? 16 : 32;
       const names = width === 64 ? REG64 : REG32;
       const usesModrm = !(opcode[0] >= 0x50 && opcode[0] <= 0x5f) && ![0xc3, 0x90, 0x99, 0xe8, 0xe9, 0xeb].includes(opcode[0]) && !(opcode[0] >= 0x70 && opcode[0] <= 0x7f);
@@ -150,32 +150,32 @@
         length += 1;
         if (mod !== 3 && (m & 7) === 4) {
           const sib = bytes[length];
-          if (sib === undefined) return { summary: "ModRM asks for a SIB byte that is not there.", rows };
+          if (sib === undefined) return { summary: "ModRM pide un byte SIB que no está ahí.", rows };
           const scale = 1 << (sib >> 6);
           const index = ((sib >> 3) & 7) | (rex & 2 ? 8 : 0);
           const base = (sib & 7) | (rex & 1 ? 8 : 0);
-          rows.push(["SIB", hex(sib), "scale=" + scale + " index=" + (index === 4 ? "none" : REG64[index]) + " base=" + REG64[base]]);
+          rows.push(["SIB", hex(sib), "scale=" + scale + " index=" + (index === 4 ? "ninguno" : REG64[index]) + " base=" + REG64[base]]);
           length += 1;
           rm = base;
         }
         const disp = mod === 1 ? 1 : mod === 2 || (mod === 0 && (m & 7) === 5) ? 4 : 0;
         if (disp) {
-          rows.push(["displacement", disp + " byte(s) at offset " + length, mod === 0 && (m & 7) === 5 ? "RIP-relative" : "signed"]);
+          rows.push(["desplazamiento", disp + " byte(s) en el offset " + length, mod === 0 && (m & 7) === 5 ? "relativo a RIP" : "con signo"]);
           length += disp;
         }
-        if (mod === 3) rows.push(["r/m operand", names[rm], "register form"]);
+        if (mod === 3) rows.push(["operando r/m", names[rm], "forma de registro"]);
       }
       const immediate = Math.max(0, bytes.length - length);
-      if (immediate) rows.push(["immediate", immediate + " byte(s) at offset " + length, "little-endian"]);
+      if (immediate) rows.push(["inmediato", immediate + " byte(s) en el offset " + length, "little-endian"]);
       return {
-        summary: "Operand size " + width + " bits. REX.W " + (rex & 8 ? "selects" : "does not select") + " 64-bit registers.",
+        summary: "Tamaño de operando " + width + " bits. REX.W " + (rex & 8 ? "selecciona" : "no selecciona") + " registros de 64 bits.",
         metrics: [
-          { label: "Operand size", value: width },
-          { label: "Fields before the immediate", value: length },
-          { label: "Total length", value: bytes.length },
+          { label: "Tamaño de operando", value: width },
+          { label: "Campos antes del inmediato", value: length },
+          { label: "Longitud total", value: bytes.length },
         ],
-        bars: [{ label: "Length of 15 allowed", value: Math.min(bytes.length, 15), max: 15 }],
-        columns: ["field", "bytes", "meaning"],
+        bars: [{ label: "Longitud de 15 permitidos", value: Math.min(bytes.length, 15), max: 15 }],
+        columns: ["campo", "bytes", "significado"],
         rows,
       };
     },
@@ -183,9 +183,9 @@
 
   const graphLab = {
     controls: [
-      { key: "back", label: "Back edge 4 -> 2 (loop)", type: "checkbox", value: false },
-      { key: "entryLoop", label: "Back edge 4 -> 1 (loop to the entry)", type: "checkbox", value: false },
-      { key: "skip", label: "Edge 1 -> 4 (skip both arms)", type: "checkbox", value: false },
+      { key: "back", label: "Arista hacia atrás 4 -> 2 (loop)", type: "checkbox", value: false },
+      { key: "entryLoop", label: "Arista hacia atrás 4 -> 1 (loop hacia la entrada)", type: "checkbox", value: false },
+      { key: "skip", label: "Arista 1 -> 4 (saltar ambas ramas)", type: "checkbox", value: false },
     ],
     calculate(v) {
       const edges = [[1, 2], [1, 3], [2, 4], [3, 4], [4, 5]];
@@ -193,15 +193,15 @@
       if (v.entryLoop) edges.push([4, 1]);
       if (v.skip) edges.push([1, 4]);
       const facts = dominatorFacts([1, 2, 3, 4, 5], edges, 1);
-      const rows = facts.order.map((n) => [n, facts.idom.get(n), [...facts.df.get(n)].sort().join(", ") || "none", facts.pred.get(n).join(", ") || "none"]);
+      const rows = facts.order.map((n) => [n, facts.idom.get(n), [...facts.df.get(n)].sort().join(", ") || "ninguno", facts.pred.get(n).join(", ") || "ninguno"]);
       return {
-        summary: facts.back.length ? "Back edges: " + facts.back.map((e) => e.join(" -> ")).join(", ") + ". The target dominates the source, so each one closes a natural loop." : "No edge returns to a dominator, so the graph has no loop.",
+        summary: facts.back.length ? "Aristas hacia atrás: " + facts.back.map((e) => e.join(" -> ")).join(", ") + ". El objetivo domina a la fuente, así que cada una cierra un loop natural." : "Ninguna arista regresa a un dominador, así que el grafo no tiene loop.",
         metrics: [
-          { label: "Edges", value: edges.length },
-          { label: "Back edges", value: facts.back.length },
-          { label: "Rounds until stable", value: facts.rounds },
+          { label: "Aristas", value: edges.length },
+          { label: "Aristas hacia atrás", value: facts.back.length },
+          { label: "Rondas hasta estabilizarse", value: facts.rounds },
         ],
-        columns: ["block", "immediate dominator", "dominance frontier", "predecessors"],
+        columns: ["bloque", "dominador inmediato", "frontera de dominio", "predecesores"],
         rows,
       };
     },
@@ -209,9 +209,9 @@
 
   const ssaLab = {
     controls: [
-      { key: "left", label: "x assigned in block 2 (then arm)", type: "checkbox", value: true },
-      { key: "right", label: "x assigned in block 3 (else arm)", type: "checkbox", value: false },
-      { key: "loop", label: "Back edge 4 -> 1 and x assigned in block 4", type: "checkbox", value: false },
+      { key: "left", label: "x asignado en el bloque 2 (rama then)", type: "checkbox", value: true },
+      { key: "right", label: "x asignado en el bloque 3 (rama else)", type: "checkbox", value: false },
+      { key: "loop", label: "Arista hacia atrás 4 -> 1 y x asignado en el bloque 4", type: "checkbox", value: false },
     ],
     calculate(v) {
       const edges = [[1, 2], [1, 3], [2, 4], [3, 4], [4, 5]];
@@ -232,17 +232,17 @@
         });
       }
       const rows = [...phis].sort().map((j) => {
-        const sources = facts.pred.get(j).map((p) => "from " + p);
-        if (j === 1) sources.unshift("entry value x_0");
+        const sources = facts.pred.get(j).map((p) => "de " + p);
+        if (j === 1) sources.unshift("valor de entrada x_0");
         return [j, "x = phi(" + sources.join(", ") + ")", sources.length];
       });
       return {
-        summary: defs.length ? "Definitions in blocks " + defs.join(", ") + " reach joins through the iterated dominance frontier." : "x is never assigned, so every use reads the entry value x_0 and no phi is needed.",
+        summary: defs.length ? "Las definiciones en los bloques " + defs.join(", ") + " alcanzan los joins a través de la frontera de dominio iterada." : "x nunca se asigna, así que cada uso lee el valor de entrada x_0 y no se necesita phi.",
         metrics: [
-          { label: "Definition sites", value: defs.length },
-          { label: "Phi statements", value: phis.size },
+          { label: "Sitios de definición", value: defs.length },
+          { label: "Sentencias phi", value: phis.size },
         ],
-        columns: ["block", "phi", "sources"],
+        columns: ["bloque", "phi", "fuentes"],
         rows,
       };
     },
@@ -251,8 +251,8 @@
   const magicLab = {
     controls: [
       { key: "divisor", label: "Divisor d", type: "range", value: 10, min: 2, max: 100, step: 1 },
-      { key: "shift", label: "Total shift s", type: "range", value: 34, min: 32, max: 40, step: 1 },
-      { key: "x", label: "Input x", type: "number", value: -7, min: -2147483648, max: 2147483647, step: 1 },
+      { key: "shift", label: "Shift total s", type: "range", value: 34, min: 32, max: 40, step: 1 },
+      { key: "x", label: "Entrada x", type: "number", value: -7, min: -2147483648, max: 2147483647, step: 1 },
     ],
     calculate(v) {
       const s = BigInt(v.shift);
@@ -270,21 +270,21 @@
       const fits = m < 1n << 31n;
       const ok = error <= bound && fits;
       return {
-        summary: ok ? "m = " + hex(Number(m)) + " passes the error bound, so the shift-and-add sequence equals x / " + v.divisor + " for every int x." : fits ? "The error m*d - 2^s exceeds 2^s / 2^31. Some int inputs would land on the wrong quotient, so the pass must not fold this pair." : "m does not fit in a signed 32-bit immediate, so the compiler cannot emit this form with imul.",
+        summary: ok ? "m = " + hex(Number(m)) + " pasa el límite de error, así que la secuencia shift-and-add es igual a x / " + v.divisor + " para todo int x." : fits ? "El error m*d - 2^s excede 2^s / 2^31. Algunas entradas int caerían en el cociente equivocado, así que el pass no debe plegar este par." : "m no cabe en un inmediato de 32 bits con signo, así que el compilador no puede emitir esta forma con imul.",
         formula: "m = ceil(2^" + v.shift + " / " + v.divisor + ") = " + m + "\nerror = m*d - 2^s = " + error + " (bound " + bound + ")",
         metrics: [
-          { label: "Multiplier m", value: hex(Number(m)) },
-          { label: "Idiom result", value: Number(idiom) },
-          { label: "C division", value: Number(c) },
+          { label: "Multiplicador m", value: hex(Number(m)) },
+          { label: "Resultado del idiom", value: Number(idiom) },
+          { label: "División C", value: Number(c) },
         ],
-        bars: [{ label: "Error against bound", value: Number(error > bound * 4n ? bound * 4n : error), max: Number(bound * 4n || 1n) }],
-        columns: ["step", "value"],
+        bars: [{ label: "Error contra el límite", value: Number(error > bound * 4n ? bound * 4n : error), max: Number(bound * 4n || 1n) }],
+        columns: ["paso", "valor"],
         rows: [
           ["(long)x * m", product.toString()],
-          ["product >> s (floor)", floor.toString()],
-          ["sign bit of product", sign.toString()],
-          ["quotient", idiom.toString()],
-          ["fold allowed", ok ? "yes" : "no"],
+          ["product >> s (piso)", floor.toString()],
+          ["bit de signo del producto", sign.toString()],
+          ["cociente", idiom.toString()],
+          ["plegable", ok ? "sí" : "no"],
         ],
       };
     },
@@ -292,29 +292,29 @@
 
   const signatureLab = {
     controls: [
-      { key: "rdi", label: "%rdi read before any write", type: "checkbox", value: true },
-      { key: "rsi", label: "%rsi read before any write", type: "checkbox", value: true },
-      { key: "rdx", label: "%rdx read before any write", type: "checkbox", value: false },
+      { key: "rdi", label: "%rdi leído antes de cualquier escritura", type: "checkbox", value: true },
+      { key: "rsi", label: "%rsi leído antes de cualquier escritura", type: "checkbox", value: true },
+      { key: "rdx", label: "%rdx leído antes de cualquier escritura", type: "checkbox", value: false },
       {
         key: "shape",
-        label: "How %rdi is used",
+        label: "Cómo se usa %rdi",
         type: "select",
         value: "offsets",
         options: [
-          { value: "scalar", label: "Arithmetic only" },
-          { value: "scaled", label: "Base of (rdi, index, 4)" },
-          { value: "offsets", label: "Base of 0(rdi) and 4(rdi)" },
+          { value: "scalar", label: "Solo aritmética" },
+          { value: "scaled", label: "Base de (rdi, index, 4)" },
+          { value: "offsets", label: "Base de 0(rdi) y 4(rdi)" },
         ],
       },
       {
         key: "sign",
-        label: "Instructions that touch %esi",
+        label: "Instrucciones que tocan %esi",
         type: "select",
         value: "signed",
         options: [
-          { value: "none", label: "add and mov only" },
-          { value: "signed", label: "cltd and idivl" },
-          { value: "compare", label: "cmp then ja (range check)" },
+          { value: "none", label: "solo add y mov" },
+          { value: "signed", label: "cltd y idivl" },
+          { value: "compare", label: "cmp luego ja (comprobación de rango)" },
           { value: "unsigned", label: "shrl" },
         ],
       },
@@ -325,16 +325,16 @@
       const params = [];
       for (let i = 0; i <= highest; i += 1) {
         let type = "int";
-        let evidence = v[order[i]] ? "read before write" : "unused, but a later argument register is read";
+        let evidence = v[order[i]] ? "leído antes de escrito" : "sin usar, pero se lee un registro de argumento posterior";
         if (i === 0 && v.rdi && v.shape === "scaled") {
           type = "int *";
-          evidence = "scaled element access";
+          evidence = "acceso a elemento escalado";
         } else if (i === 0 && v.rdi && v.shape === "offsets") {
           type = "struct f_param_1 *";
-          evidence = "constant offsets 0x0, 0x4";
+          evidence = "offsets constantes 0x0, 0x4";
         } else if (i === 1) {
-          const labels = { none: "none", signed: "signed", compare: "unsigned-compare", unsigned: "unsigned" };
-          evidence = "signedness: " + labels[v.sign];
+          const labels = { none: "ninguno", signed: "con signo", compare: "comparación sin signo", unsigned: "sin signo" };
+          evidence = "signidad: " + labels[v.sign];
           if (v.sign === "unsigned") type = "unsigned int";
         }
         params.push([("param_" + (i + 1)), "%" + order[i], type, evidence]);
@@ -343,10 +343,10 @@
       return {
         summary: decl,
         metrics: [
-          { label: "Parameters", value: params.length },
-          { label: "Highest argument register", value: highest < 0 ? "none" : "%" + order[highest] },
+          { label: "Parámetros", value: params.length },
+          { label: "Registro de argumento más alto", value: highest < 0 ? "ninguno" : "%" + order[highest] },
         ],
-        columns: ["name", "register", "type", "evidence"],
+        columns: ["nombre", "registro", "tipo", "evidencia"],
         rows: params,
       };
     },
@@ -356,35 +356,35 @@
     controls: [
       {
         key: "join",
-        label: "Immediate post-dominator of the branch block",
+        label: "Post-dominador inmediato del bloque de la rama",
         type: "select",
         value: "fall",
         options: [
-          { value: "fall", label: "The fallthrough block" },
-          { value: "taken", label: "The taken block" },
-          { value: "other", label: "A third block after both arms" },
-          { value: "exit", label: "The virtual exit (both arms return)" },
+          { value: "fall", label: "El bloque fallthrough" },
+          { value: "taken", label: "El bloque tomado" },
+          { value: "other", label: "Un tercer bloque después de ambas ramas" },
+          { value: "exit", label: "La salida virtual (ambas ramas retornan)" },
         ],
       },
-      { key: "taken", label: "Blocks in the taken arm", type: "range", value: 1, min: 1, max: 6, step: 1 },
-      { key: "fall", label: "Blocks in the fallthrough arm", type: "range", value: 2, min: 1, max: 6, step: 1 },
-      { key: "headerExit", label: "Loop header has the exit branch", type: "checkbox", value: false },
+      { key: "taken", label: "Bloques en la rama tomada", type: "range", value: 1, min: 1, max: 6, step: 1 },
+      { key: "fall", label: "Bloques en la rama fallthrough", type: "range", value: 2, min: 1, max: 6, step: 1 },
+      { key: "headerExit", label: "El header del loop tiene la rama de salida", type: "checkbox", value: false },
     ],
     calculate(v) {
       let lines;
-      if (v.join === "fall") lines = ["if (cond) {", "  /* taken arm: " + v.taken + " block(s) */", "}", "/* join */"];
-      else if (v.join === "taken") lines = ["if (!cond) {", "  /* fallthrough arm: " + v.fall + " block(s) */", "}", "/* join */"];
+      if (v.join === "fall") lines = ["if (cond) {", "  /* rama tomada: " + v.taken + " bloque(s) */", "}", "/* join */"];
+      else if (v.join === "taken") lines = ["if (!cond) {", "  /* rama fallthrough: " + v.fall + " bloque(s) */", "}", "/* join */"];
       else if (v.join === "exit") {
         const smallFirst = v.fall < v.taken;
-        lines = ["if (" + (smallFirst ? "!cond" : "cond") + ") {", "  /* " + (smallFirst ? v.fall : v.taken) + " block(s), ends in return */", "}", "/* " + (smallFirst ? v.taken : v.fall) + " block(s), ends in return */"];
-      } else lines = ["if (cond) {", "  /* " + v.taken + " block(s) */", "} else {", "  /* " + v.fall + " block(s) */", "}", "/* join */"];
-      const loop = v.headerExit ? ["while (cond) {", "  /* body */", "}"] : ["do {", "  /* body */", "} while (cond);"];
+        lines = ["if (" + (smallFirst ? "!cond" : "cond") + ") {", "  /* " + (smallFirst ? v.fall : v.taken) + " bloque(s), termina en return */", "}", "/* " + (smallFirst ? v.taken : v.fall) + " bloque(s), termina en return */"];
+      } else lines = ["if (cond) {", "  /* " + v.taken + " bloque(s) */", "} else {", "  /* " + v.fall + " bloque(s) */", "}", "/* join */"];
+      const loop = v.headerExit ? ["while (cond) {", "  /* cuerpo */", "}"] : ["do {", "  /* cuerpo */", "} while (cond);"];
       return {
-        summary: "The branch becomes " + (v.join === "other" ? "if-else" : v.join === "exit" ? "an early-return if" : "a single if") + ". The loop becomes " + (v.headerExit ? "while" : "do-while") + ".",
+        summary: "La rama se vuelve " + (v.join === "other" ? "if-else" : v.join === "exit" ? "un if de retorno temprano" : "un solo if") + ". El loop se vuelve " + (v.headerExit ? "while" : "do-while") + ".",
         formula: lines.concat([""], loop).join("\n"),
         metrics: [
-          { label: "Emitted lines", value: lines.length + loop.length },
-          { label: "goto statements", value: 0 },
+          { label: "Líneas emitidas", value: lines.length + loop.length },
+          { label: "sentencias goto", value: 0 },
         ],
       };
     },
@@ -392,12 +392,12 @@
 
   const verifyLab = {
     controls: [
-      { key: "scalars", label: "int parameters", type: "range", value: 1, min: 0, max: 3, step: 1 },
-      { key: "pointer", label: "One pointer parameter", type: "checkbox", value: false },
-      { key: "constants", label: "Distinct compare constants outside the base values", type: "range", value: 1, min: 0, max: 4, step: 1 },
-      { key: "mismatch", label: "Cells where original and candidate differ", type: "range", value: 0, min: 0, max: 5, step: 1 },
-      { key: "bytes", label: "Unmasked bytes that differ", type: "range", value: 0, min: 0, max: 8, step: 1 },
-      { key: "clang", label: "clang on PATH", type: "checkbox", value: true },
+      { key: "scalars", label: "parámetros int", type: "range", value: 1, min: 0, max: 3, step: 1 },
+      { key: "pointer", label: "Un parámetro puntero", type: "checkbox", value: false },
+      { key: "constants", label: "Constantes de comparación distintas fuera de los valores base", type: "range", value: 1, min: 0, max: 4, step: 1 },
+      { key: "mismatch", label: "Celdas donde difieren el original y el candidato", type: "range", value: 0, min: 0, max: 5, step: 1 },
+      { key: "bytes", label: "Bytes sin enmascarar que difieren", type: "range", value: 0, min: 0, max: 8, step: 1 },
+      { key: "clang", label: "clang en el PATH", type: "checkbox", value: true },
     ],
     calculate(v) {
       const base = v.pointer ? 6 : 10;
@@ -407,41 +407,41 @@
       const bytes = !v.clang ? "unknown" : v.bytes ? "differs" : "pass";
       const status = behaviour === "fail" ? "fail" : behaviour === "unknown" || bytes === "unknown" ? "unknown" : bytes === "pass" ? "pass" : "behaviour-only";
       return {
-        summary: "Aggregate status: " + status + ". Fail wins over unknown, and unknown wins over pass.",
+        summary: "Estado agregado: " + status + ". Fail gana sobre unknown, y unknown gana sobre pass.",
         metrics: [
-          { label: "Grid cells", value: v.clang ? cells : 0 },
-          { label: "Behaviour leg", value: behaviour },
-          { label: "Bytes leg", value: bytes },
+          { label: "Celdas de la grilla", value: v.clang ? cells : 0 },
+          { label: "Pierna de comportamiento", value: behaviour },
+          { label: "Pierna de bytes", value: bytes },
         ],
-        bars: [{ label: "Cells of the 400 cap", value: v.clang ? cells : 0, max: 400 }],
-        columns: ["leg", "status", "reason"],
+        bars: [{ label: "Celdas del tope de 400", value: v.clang ? cells : 0, max: 400 }],
+        columns: ["pierna", "estado", "razón"],
         rows: [
-          ["behaviour", behaviour, v.clang ? v.mismatch + " mismatching cell(s)" : "clang is not on PATH"],
-          ["bytes", bytes, v.clang ? (v.bytes ? v.bytes + " unmasked byte(s) differ" : "masked bytes equal") : "no recompiled object"],
+          ["behaviour", behaviour, v.clang ? v.mismatch + " celda(s) en conflicto" : "clang no está en el PATH"],
+          ["bytes", bytes, v.clang ? (v.bytes ? v.bytes + " byte(s) sin enmascarar difieren" : "bytes enmascarados iguales") : "sin objeto recompilado"],
         ],
       };
     },
   };
 
   const figures = [
-    ["Read an ELF relocatable object", "ElfObject, relocation_target", "Validate the header, read sections, symbols and RELA records, and resolve a PC-relative field to the offset it reaches.", "band at -O1 has one R_X86_64_PC32 record at 0x5f with addend -4; the lea ends at 0x63, so the table is at .rodata+0x0.", elfLab],
-    ["Decode the x86-64 subset", "decode, linear_sweep", "Prefixes, REX, opcode, ModRM, SIB, displacement and immediate are read in that order, and each field position is recorded.", "48 69 c0 67 66 66 66 is imulq $0x66666667, %rax, %rax: REX.W, opcode 69, ModRM c0, a 4-byte immediate at offset 3.", decoderLab],
-    ["Recover control flow", "recursive_descent, ControlFlowGraph", "Recursive descent follows targets, a jump table adds table edges, and the iterative algorithm computes immediate dominators and frontiers.", "A back edge goes to a block that dominates its source. A back edge to the entry puts the entry in its own frontier.", graphLab],
-    ["Lift to IR and build SSA", "lift_instruction, insert_phis, rename", "Each instruction becomes IR statements with flags as a variable. Phis go on the iterated dominance frontier of every definition site.", "fold at -O1 gets four phis at the loop header 0x80: esi, rdx, eax and flags.", ssaLab],
-    ["Simplify and fold idioms", "magic_divisor, optimize", "Flags become comparisons, copies and dead definitions go away, and a multiply-shift-sign sequence folds to a division when the bound holds.", "0x66666667 with shift 34 is division by 10: the error 6 is below the bound 8.", magicLab],
-    ["Recover the signature and types", "collect_params, infer_types, recover_signature", "Argument registers read before a write fix the parameter count. Memory shapes give pointer and struct types; instruction choices give signedness.", "record reads 0(%rdi) and 4(%rdi), so param_1 is a pointer to a struct with fields at 0x0 and 0x4.", signatureLab],
-    ["Structure the graph and emit C", "Structurer, decompile", "The immediate post-dominator is the join of a conditional. Loops come first, then two-way and n-way branches.", "band at -O0 becomes a switch with six cases and a default and no goto.", structureLab],
-    ["Prove the output", "mask_relocations, input_grid, verify", "Recompile, compare masked bytes and referenced constants, run the grid on both versions, and aggregate fail-closed.", "At -O1 every function passes the grid; fold differs by two bytes, so the aggregate is behaviour-only.", verifyLab],
+    ["Lee un objeto ELF relocatable", "ElfObject, relocation_target", "Valida el header, lee secciones, símbolos y registros RELA, y resuelve un campo PC-relativo al offset que alcanza.", "band en -O1 tiene un registro R_X86_64_PC32 en 0x5f con addendo -4; el lea termina en 0x63, así que la tabla está en .rodata+0x0.", elfLab],
+    ["Decodifica el subconjunto x86-64", "decode, linear_sweep", "Los prefijos, REX, opcode, ModRM, SIB, desplazamiento e inmediato se leen en ese orden, y se registra la posición de cada campo.", "48 69 c0 67 66 66 66 es imulq $0x66666667, %rax, %rax: REX.W, opcode 69, ModRM c0, un inmediato de 4 bytes en el offset 3.", decoderLab],
+    ["Recupera el flujo de control", "recursive_descent, ControlFlowGraph", "El descenso recursivo sigue objetivos, una jump table agrega aristas de tabla, y el algoritmo iterativo calcula dominadores inmediatos y fronteras.", "Una arista hacia atrás va a un bloque que domina a su fuente. Una arista hacia atrás a la entrada pone a la entrada en su propia frontera.", graphLab],
+    ["Eleva a IR y construye SSA", "lift_instruction, insert_phis, rename", "Cada instrucción se vuelve sentencias IR con flags como una variable. Los phis van en la frontera de dominio iterada de cada sitio de definición.", "fold en -O1 recibe cuatro phis en el header del loop 0x80: esi, rdx, eax y flags.", ssaLab],
+    ["Simplifica y pliega idioms", "magic_divisor, optimize", "Los flags se vuelven comparaciones, las copias y las definiciones muertas se van, y una secuencia multiply-shift-sign se pliega a una división cuando el límite se sostiene.", "0x66666667 con shift 34 es división por 10: el error 6 está debajo del límite 8.", magicLab],
+    ["Recupera la firma y los tipos", "collect_params, infer_types, recover_signature", "Los registros de argumento leídos antes de una escritura fijan el conteo de parámetros. Las formas de memoria dan tipos puntero y struct; las elecciones de instrucción dan la signidad.", "record lee 0(%rdi) y 4(%rdi), así que param_1 es un puntero a un struct con campos en 0x0 y 0x4.", signatureLab],
+    ["Estructura el grafo y emite C", "Structurer, decompile", "El post-dominador inmediato es el join de una condicional. Los loops vienen primero, luego ramas de dos y n ways.", "band en -O0 se vuelve un switch con seis casos y un default y sin goto.", structureLab],
+    ["Prueba la salida", "mask_relocations, input_grid, verify", "Recompila, compara bytes enmascarados y constantes referenciadas, corre la grilla en ambas versiones, y agrega fail-closed.", "En -O1 cada función pasa la grilla; fold difiere en dos bytes, así que el agregado es behaviour-only.", verifyLab],
   ];
 
   const config = ([title, contract, mechanism, observe, lab]) => ({
     title,
     steps: [
-      { label: "Input contract", detail: contract },
+      { label: "Contrato de entrada", detail: contract },
       { label: title, detail: mechanism },
-      { label: "Observe the result", detail: observe },
+      { label: "Observar el resultado", detail: observe },
     ],
-    caption: "Change the inputs and read the computed values before you run the stage tests.",
+    caption: "Cambia las entradas y lee los valores calculados antes de ejecutar las pruebas de etapa.",
     lab,
   });
   window.AIFSProjectFigures.register("pj-mini-decompiler-1", config(figures[0]));

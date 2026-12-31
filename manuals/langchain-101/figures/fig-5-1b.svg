@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-labelledby="fig-5-1b-title fig-5-1b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-5-1b-title">El mismo resultado de herramienta en v1, v2 y v3</title>
-  <desc id="fig-5-1b-desc">Tres columnas, una por API de stream, cada una trae el ToolMessage 5 de la herramienta add. v1 con dos modes devuelve una tuple del mode y los data, y los data son el ToolMessage con su metadata. v2 devuelve un dict StreamPart con type, ns y data. v3 devuelve un event frame con type, method, params y seq, donde method es tools y los data son el event tool-finished con el ToolMessage como output.</desc>
+  <desc id="fig-5-1b-desc">Tres columnas, una por API de stream, cada una trae el ToolMessage 5 de la herramienta add. v1 con dos modos devuelve una tupla del modo y los datos, y los datos son el ToolMessage con su metadata. v2 devuelve un dict StreamPart con type, ns y data. v3 devuelve un marco de evento con type, method, params y seq, donde method es tools y los datos son el evento tool-finished con el ToolMessage como output.</desc>
   <defs><marker id="fig-5-1b-head-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-indigo-ink, #4b4f9e)"/></marker></defs>
   <text x="16" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">V1, DOS MODES</text>
   <rect x="16" y="30" width="196" height="64" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)"/>
@@ -37,5 +37,5 @@
   <text x="428" y="218" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">seq 9</text>
   <line x1="217" y1="10" x2="217" y2="226" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="5 4"/>
   <line x1="423" y1="10" x2="423" y2="226" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="5 4"/>
-  <text x="16" y="254" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Las tres traen el mismo ToolMessage, con content 5 y el tool_call_id de la call.</text>
+  <text x="16" y="254" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Las tres traen el mismo ToolMessage, con content 5 y el tool_call_id de la llamada.</text>
 </svg>

@@ -20,7 +20,7 @@ Tu equipo adoptará un modelo nuevo el próximo trimestre y necesita una evaluac
 
 ## Respuesta corta
 
-Construye un harness fijo in house con tres partes: una grilla de agujas sobre profundidad y longitud en tus propios documentos, una tarea multi hop de trazado de variables a las mismas longitudes, y un slice de preguntas reales sobre documentos largos. Muestrea cinco profundidades en cada longitud y registra tasas de pase, tiempo de primer token y costo por query. Publica dos cortes, la longitud efectiva de recuperación al 90 por ciento de pase y la longitud efectiva de razonamiento al 70 por ciento, y re-corre el mismo harness en cada upgrade.
+Construye un harness fijo in house con tres partes: una grilla de agujas sobre profundidad y longitud en tus propios documentos, una tarea multi hop de trazado de variables a las mismas longitudes, y un slice de preguntas reales sobre documentos largos. Muestrea cinco profundidades en cada longitud y registra tasas de pase, tiempo de primer token y costo por consulta. Publica dos cortes, la longitud efectiva de recuperación al 90 por ciento de pase y la longitud efectiva de razonamiento al 70 por ciento, y re-corre el mismo harness en cada upgrade.
 
 ## Respuesta completa
 
@@ -37,7 +37,7 @@ Profundidades 0, 0.25, 0.5, 0.75 y 1.0 en cada longitud, porque los modelos atie
 
 ### Las métricas
 
-Tasa de pase de recuperación, tasa de pase de razonamiento, tiempo de primer token y costo por query en cada longitud. Un prompt de un millón de tokens puede tardar 30 a 120 segundos en prefildearse, así que el presupuesto de longitud del producto viene de la latencia tanto como de la precisión.
+Tasa de pase de recuperación, tasa de pase de razonamiento, tiempo de primer token y costo por consulta en cada longitud. Un prompt de un millón de tokens puede tardar 30 a 120 segundos en prefildearse, así que el presupuesto de longitud del producto viene de la latencia tanto como de la precisión.
 
 ### Los cortes
 
@@ -49,9 +49,9 @@ Mantén el harness fijo y versionéalo. Correrlo en cada modelo candidato y publ
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Por qué un harness fijo en vez del benchmark público más nuevo cada vez? Expected: una regresión necesita el mismo test en ambos modelos; un benchmark que cambia confunde el cambio de modelo con el cambio de test.
-- **Nivel 3:** El modelo nuevo pasa la grilla de agujas en la longitud objetivo pero falla el trazado en una cuarta parte de ella. ¿Qué lanzas? Expected: la longitud efectiva de razonamiento como límite del producto; trocea o recupera más allá de ella y dilo en la spec sheet.
-- **Nivel 4:** El prefill en la longitud objetivo toma dos minutos. ¿Cambia el diseño? Expected: sí; el presupuesto de longitud es lo que el producto puede pagar en latencia y costo, no lo que el modelo puede leer.
+- **Nivel 3:** ¿Por qué un harness fijo en vez del benchmark público más nuevo cada vez? Esperado: una regresión necesita el mismo test en ambos modelos; un benchmark que cambia confunde el cambio de modelo con el cambio de test.
+- **Nivel 3:** El modelo nuevo pasa la grilla de agujas en la longitud objetivo pero falla el trazado en una cuarta parte de ella. ¿Qué lanzas? Esperado: la longitud efectiva de razonamiento como límite del producto; trocea o recupera más allá de ella y dilo en la spec sheet.
+- **Nivel 4:** El prefill en la longitud objetivo toma dos minutos. ¿Cambia el diseño? Esperado: sí; el presupuesto de longitud es lo que el producto puede pagar en latencia y costo, no lo que el modelo puede leer.
 
 ## Respuestas equivocadas
 

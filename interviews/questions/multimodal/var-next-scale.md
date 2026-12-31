@@ -24,9 +24,9 @@ La predicción next-scale tokeniza una imagen en una pirámide de grillas, desde
 
 ## Respuesta completa
 
-### El tokenizer
+### El tokenizador
 
-Un cuantizador residual multi-escala: codifica la imagen a un latente, la cuantiza a 1 por 1, luego a 2 por 2, luego 4 por 4, hasta la grilla latente completa, con un codebook compartido. Cada escala codifica lo que las escalas más gruesas se perdieron, y el decoder toma la suma de todos los embeddings de escala re-muestreados. El codebook es típicamente de 4096 a 16384 entradas. Entrena una vez y congélalo.
+Un cuantizador residual multi-escala: codifica la imagen a un latente, la cuantiza a 1 por 1, luego a 2 por 2, luego 4 por 4, hasta la grilla latente completa, con un codebook compartido. Cada escala codifica lo que las escalas más gruesas se perdieron, y el decodificador toma la suma de todos los embeddings de escala re-muestreados. El codebook es típicamente de 4096 a 16384 entradas. Entrena una vez y congélalo.
 
 ### El modelo
 
@@ -48,7 +48,7 @@ Ambos parten la generación en pasos condicionales más fáciles. La difusión a
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** ¿Por qué importa la estructura residual para el tokenizer? Esperado: cada escala codifica solo lo que las escalas más gruesas se perdieron, así que la suma reconstruye el latente y las escalas no son redundantes.
+- **Nivel 2:** ¿Por qué importa la estructura residual para el tokenizador? Esperado: cada escala codifica solo lo que las escalas más gruesas se perdieron, así que la suma reconstruye el latente y las escalas no son redundantes.
 - **Nivel 2:** ¿Qué ve un código en la escala k, y qué no puede ver? Esperado: todos los códigos de las escalas 1 a k, incluidas las posiciones de su propia escala; nada en escalas más finas.
 - **Nivel 3:** ¿Qué pasa con la calidad y el costo al añadir escalas? Esperado: residuales más finos y mejor reconstrucción, al costo de un pase más por escala; el ejercicio de la lección barre de 4 a 10 escalas para hallar la rodilla.
 - **Nivel 3:** ¿Cómo añadirías condicionamiento en texto? Esperado: alimenta un embedding de texto agrupado por normalización adaptativa, como hace la variante híbrida de la lección, y mide la ganancia en muestras alineadas con texto.

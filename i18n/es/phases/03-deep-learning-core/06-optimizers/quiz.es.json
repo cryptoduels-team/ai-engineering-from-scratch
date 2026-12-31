@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué problema resuelve el momentum en el descenso de gradiente?",
+      "options": [
+        "Previene el sobreajuste",
+        "Elimina la necesidad de una tasa de aprendizaje",
+        "Reduce el uso de memoria",
+        "Amortigua la oscilación acumulando gradientes pasados, acelerando el movimiento en direcciones consistentes"
+      ],
+      "correct": 3,
+      "explanation": "En valles estrechos, los gradientes oscilan a través del valle mientras avanzan lentamente a lo largo de él. El momentum acumula gradientes pasados: las direcciones consistentes se amplifican mientras las direcciones oscilantes se cancelan, logrando una convergencia más suave y rápida.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es la diferencia clave entre Adam y AdamW?",
+      "options": [
+        "AdamW usa una tasa de aprendizaje más alta",
+        "AdamW solo funciona con transformers",
+        "AdamW aplica el decaimiento de pesos directamente a los pesos en lugar de a través del gradiente, logrando una regularización adecuada",
+        "AdamW no usa momentum"
+      ],
+      "correct": 2,
+      "explanation": "En Adam + L2, la tasa de aprendizaje adaptativa escala el término de regularización de manera diferente para cada parámetro. AdamW desacopla el decaimiento de pesos de la actualización del gradiente, aplicando una reducción uniforme independientemente de las estadísticas del gradiente.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué Adam usa corrección del sesgo en los primeros pasos de entrenamiento?",
+      "options": [
+        "Para prevenir el sobreajuste",
+        "Las estimaciones de los momentos se inicializan en cero, por lo que los valores iniciales están sesgados hacia cero; la corrección compensa este arranque en frío",
+        "Para recortar gradientes grandes",
+        "Para acelerar la convergencia"
+      ],
+      "correct": 1,
+      "explanation": "En el paso 1 con beta1=0.9, m_1 = 0.1 * gradient (10 veces demasiado pequeño). Al dividir por (1 - 0.9^1) = 0.1 se corrige al gradiente real. La corrección se vuelve insignificante después de ~50 pasos.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuáles son los hiperparámetros predeterminados estándar de Adam?",
+      "options": [
+        "lr=0.0001, beta1=0.8, beta2=0.9",
+        "lr=0.01, beta1=0.99, beta2=0.99",
+        "lr=0.001, beta1=0.9, beta2=0.999, epsilon=1e-8",
+        "lr=0.1, beta1=0.5, beta2=0.5"
+      ],
+      "correct": 2,
+      "explanation": "El artículo original de Adam (Kingma & Ba, 2014) recomendaba lr=0.001, beta1=0.9, beta2=0.999, epsilon=1e-8. Estos valores predeterminados funcionan bien para la mayoría de los problemas.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué optimizador es el predeterminado moderno para entrenar transformers y LLMs?",
+      "options": [
+        "SGD con momentum",
+        "RMSProp",
+        "AdamW",
+        "SGD vanilla"
+      ],
+      "correct": 2,
+      "explanation": "AdamW (Adam con weight decay desacoplado) se usa para entrenar BERT, GPT, LLaMA y prácticamente todos los transformers modernos. Combina tasas de aprendizaje adaptativas con una regularización de weight decay adecuada.",
+      "stage": "post"
+    }
+  ]
+}

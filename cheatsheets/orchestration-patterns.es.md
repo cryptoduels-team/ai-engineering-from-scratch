@@ -2,104 +2,104 @@
 id: orchestration-patterns
 title: Orchestration Patterns Compared
 code: OP
-subtitle: Pick supervisor, swarm, hierarchical, debate or a plain workflow. Stdlib Python from the lessons.
+subtitle: Elige entre supervisor, enjambre, jerarquía, debate y flujo de trabajo. Ejemplos con la biblioteca estándar de Python.
 hue: 285
 sources: phases/14-agent-engineering/28-orchestration-patterns, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern, phases/16-multi-agent-and-swarms/06-hierarchical-architecture, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks, phases/14-agent-engineering/12-anthropic-workflow-patterns
 source_hash: c3f552bc4f7bff2a
 ---
 
-## Cuatro topologías, lado a lado
+## Cuatro formas de coordinación
 type: comparison
 span: 2
 from: phases/14-agent-engineering/28-orchestration-patterns/docs/en.md, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/docs/en.md, phases/16-multi-agent-and-swarms/06-hierarchical-architecture/docs/en.md
 
-| Factor | Supervisor-worker | Swarm | Hierarchical | Debate |
+| Factor | Supervisor y ejecutores | Enjambre | Jerarquía | Debate |
 |---|---|---|---|---|
-|Quién rutea | Un LLM central | Sin router central | Supervisores de supervisores | Proposers paralelos |
-| Los agentes hablan | Solo a través del supervisor | Handoffs directos | Solo las hojas trabajan | Cross-critique |
-| Trace de la demo | La más limpia | La más corta | La más profunda | La más cara |
-| Encaja | 2-4 especialistas | Latencia sobre claridad de razonamiento | Poblaciones grandes de agentes | Precisión sobre costo |
-| Punto débil | El supervisor es el bottleneck | Difícil de razonar | Decomposition drift | Costo |
-| Frameworks | LangGraph `create_supervisor` | Topología swarm de LangGraph | Subgrafos anidados o crews | Custom |
+|Quién enruta | Un LLM central | Sin router central | Supervisores de supervisores | Proponentes paralelos |
+| Comunicación | Vía supervisor | Traspasos directos | Solo las hojas ejecutan | Crítica mutua |
+| Traza de la demo | La más limpia | La más corta | La más profunda | La más cara |
+| Ventaja | 2-4 especialistas | Menor latencia | Muchos agentes | Precisión antes que costo |
+| Debilidad | Supervisor saturado | Difícil de seguir | Desviación al dividir tareas | Costo |
+| Implementación | LangGraph `create_supervisor` | Enjambre en LangGraph | Subgrafos o equipos anidados | A medida |
 
 ## Orden de decisión
 type: flow
 from: phases/14-agent-engineering/28-orchestration-patterns/docs/en.md
 
-1. **Agente único**: empieza con los workflow patterns de la Lección 12.
-2. **Supervisor-worker**: cuando tienes 2-4 especialistas.
-3. **Swarm**: cuando la latencia importa más que la claridad de razonamiento.
-4. **Hierarchical**: solo cuando el budget de contexto del supervisor falla.
+1. **Un agente**: empieza con los flujos de la lección 12.
+2. **Supervisor**: para coordinar de 2 a 4 especialistas.
+3. **Enjambre**: si importa más la latencia que la claridad del razonamiento.
+4. **Jerarquía**: solo si se agota el contexto del supervisor.
 5. **Debate**: cuando la precisión importa más que el costo.
 
-## Supervisor con workers paralelos
+## Supervisor con ejecutores en paralelo
 type: architecture
 from: phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/code/main.py
 
 ```arch
-node | q | 1,2 | User query | | client
-node | plan | 2,2 | Lead.plan | 3 sub-questions | model
-node | w0 | 3,1 | Worker 0 | fresh context | process
-node | w1 | 3,2 | Worker 1 | fresh context | process
-node | w2 | 3,3 | Worker 2 | fresh context | process
-node | syn | 4,2 | Lead synthesizes | summaries only | model
+node | q | 1,2 | Consulta del usuario | | client
+node | plan | 2,2 | Lead.plan | 3 subpreguntas | model
+node | w0 | 3,1 | Worker 0 | contexto fresco | process
+node | w1 | 3,2 | Worker 1 | contexto fresco | process
+node | w2 | 3,3 | Worker 2 | contexto fresco | process
+node | syn | 4,2 | El lead sintetiza | solo resúmenes | model
 edge | q | plan |
 edge | plan | w0 | sub_q
 edge | plan | w1 | sub_q
 edge | plan | w2 | sub_q
-edge | w0 | syn | summary
-edge | w1 | syn | summary
-edge | w2 | syn | summary
+edge | w0 | syn | resumen
+edge | w1 | syn | resumen
+edge | w2 | syn | resumen
 ```
 
-## Usa cada patrón cuando
+## Cuándo elegir cada patrón
 type: tips
 from: phases/14-agent-engineering/12-anthropic-workflow-patterns/docs/en.md, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/docs/en.md, phases/16-multi-agent-and-swarms/06-hierarchical-architecture/docs/en.md, phases/14-agent-engineering/28-orchestration-patterns/docs/en.md
 
-- Usa un workflow cuando puedas enumerar los pasos.
-- Usa un agente cuando el siguiente paso dependa de lo que devolvió el último.
-- Usa supervisor para investigación: cada worker recibe su propia ventana de 200k tokens.
-- Usa swarm para muchas tareas independientes con duración variable.
-- Usa hierarchical cuando la tarea tenga sub-equipos verdaderamente independientes.
-- Usa sequential cuando el paso 2 necesite el output del paso 1.
-- Usa grafos estáticos cuando la auditoría y el replay importen más que la adaptabilidad.
-- Usa CrewAI Flow como punto de partida en producción. Usa Crew para roles autónomos.
+- Usa un flujo de trabajo si puedes enumerar los pasos.
+- Usa un agente si cada resultado determina el siguiente paso.
+- Investiga con un supervisor: cada ejecutor dispone de 200k tokens de contexto.
+- Usa un enjambre para tareas independientes de duración variable.
+- Usa una jerarquía para subequipos independientes.
+- Encadena los pasos si el 2 depende del resultado del 1.
+- Usa grafos estáticos si auditar y reproducir importa más que adaptarse.
+- Empieza con CrewAI Flow en producción. Usa Crew para roles autónomos.
 
-## Cinco patrones de workflow en el código
+## Cinco patrones de flujo de trabajo
 type: task-table
 span: 2
 from: phases/14-agent-engineering/12-anthropic-workflow-patterns/code/main.py, phases/14-agent-engineering/12-anthropic-workflow-patterns/docs/en.md
 
 | Tarea | Código |
 |---|---|
-| Prompt chaining: el output N alimenta la llamada N+1 | `prompt_chain(input_text, llm, steps)` |
-| Routing: clasifica, luego despacha | `route(input_text, classifier, handlers)` |
-| Parallelization: N corridas, gana la mayoría | `parallel_vote(prompt, llm, n=5)` |
-| Orchestrator-workers: elige workers, sintetiza | `orchestrator_workers(task, workers, synth)` |
-| Evaluator-optimizer: loop hasta PASS | `evaluator_optimizer(task, proposer, evaluator, max_iter=5)` |
-| Handler de fallback para un label desconocido | `handlers.get(label) or handlers.get("default")` |
-| Corre las cinco demos | `python3 code/main.py` |
+| Cadena de prompts: N→N+1 | `prompt_chain(input_text, llm, steps)` |
+| Enrutamiento: clasifica y despacha | `route(input_text, classifier, handlers)` |
+| Voto mayoritario tras N ejecuciones | `parallel_vote(prompt, llm, n=5)` |
+| Orquestador: asignación y síntesis | `orchestrator_workers(task, workers, synth)` |
+| Evaluación y mejora hasta PASS | `evaluator_optimizer(task, proposer, evaluator, max_iter=5)` |
+| Alternativa para etiquetas desconocidas | `handlers.get(label) or handlers.get("default")` |
+| Ejecuta los cinco ejemplos | `python3 code/main.py` |
 
-## El lead hace fan out a threads
+## El coordinador asigna tareas a los hilos
 type: annotated-code
 lang: python
 from: phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/code/main.py
 
 ```python
-sub_questions = self.plan(query)                  # 3 sub-questions
+sub_questions = self.plan(query)                  # 3 preguntas secundarias
 results: list[WorkerResult | None] = [None] * len(sub_questions)
 threads: list[threading.Thread] = []
 for i, sq in enumerate(sub_questions):
-    w = Worker(worker_id=i, trace=self.trace)     # fresh worker per sub-question
+    w = Worker(worker_id=i, trace=self.trace)     # un ejecutor nuevo por pregunta
     th = threading.Thread(target=w.run, args=(sq, results, i))
     threads.append(th)
-    th.start()                                    # all workers run at once
+    th.start()                                    # todos en paralelo
 for th in threads:
-    th.join()                                     # wall time near max, not sum
+    th.join()                                     # tiempo cercano al máximo, no a la suma
 synthesis = self.synthesize(query, [r for r in results if r is not None])
 ```
 
-## Los workers swarm tiran de una queue
+## Los agentes toman tareas de una cola
 type: annotated-code
 lang: python
 from: phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/code/main.py
@@ -107,80 +107,82 @@ from: phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/code/main.py
 ```python
 q: queue.Queue = queue.Queue()
 for t in tasks:
-    q.put(t)                          # no orchestrator assigns work
+    q.put(t)                          # sin asignación central
 def worker(wid: int) -> None:
     while True:
         try:
             task = q.get_nowait()
         except queue.Empty:
-            return                    # queue drained, worker exits
+            return                    # cola vacía, el ejecutor termina
         fake_work(task)
         with lock:
-            counts[wid] += 1          # fast workers pull more jobs
+            counts[wid] += 1          # los rápidos toman más tareas
         q.task_done()
 ```
 
-## Límites y budgets
+## Límites y presupuestos
 type: defaults
 from: phases/14-agent-engineering/28-orchestration-patterns/code/main.py, phases/14-agent-engineering/28-orchestration-patterns/docs/en.md, phases/14-agent-engineering/12-anthropic-workflow-patterns/code/main.py, phases/16-multi-agent-and-swarms/06-hierarchical-architecture/docs/en.md, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md
 
 | Ajuste | Valor por defecto | Nota |
 |---|---|---|
-| Hops del swarm | 3 | `while hops < 3` detiene el rebote A a B a A |
+| Saltos del enjambre | 3 | `while hops < 3` evita rebotes |
 | `n` de `parallel_vote` | 5 | Mismo prompt, voto mayoritario |
-| `max_iter` | 5 | Evaluator-optimizer para tras 5 intentos |
-| Profundidad del árbol | 2 | Tres niveles esconden la mayoría de errores |
-| Rondas de reconciliación | 2 | Luego el manager top debe committing |
-| Timeout del worker | 2× el runtime mediano | Mátalo, luego respawn más estrecho o salta |
-| Cap de tokens del worker | 10× | Del input de síntesis esperado |
-| Especialistas del supervisor | 2-4 | Paso 2 del orden de decisión |
+| `max_iter` | 5 | Se detiene tras 5 intentos |
+| Profundidad del árbol | 2 | Tres niveles esconden errores |
+| Rondas de conciliación | 2 | Después decide el supervisor |
+| Plazo por ejecutor | 2× la mediana | Detén la tarea, acótala o sáltala |
+| Tokens por ejecutor | 10× | Respecto a la entrada de síntesis |
+| Equipo del supervisor | 2-4 | Paso 2 de la decisión |
 
-## Números que importan
+## Cifras clave
 type: concepts
 from: phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/code/main.py, phases/14-agent-engineering/12-anthropic-workflow-patterns/docs/en.md
 
-- **Ganancia en research**: +90.2% sobre Opus 4 single-agent en evals de investigación internas.
-- **Share de tokens**: 80% de la varianza de BrowseComp viene solo del uso de tokens.
-- **Costo en tokens**: multi-agente es ~15× los tokens de single-agent.
-- **Escala de esfuerzo**: queries simples usan un agente y 3-10 tool calls. Las complejas usan 10+ agentes.
-- **Wall clock**: tres workers de 0.3 segundos terminan en ~0.35 segundos, no 0.9.
-- **Demo del swarm**: 8 tareas, 4 lentas (0.4s) y 4 rápidas (0.1s), 4 workers.
-- **Tamaño del patrón**: cada workflow pattern son ~10-15 líneas de código.
+- **Investigación**: mejora del 90.2% frente a Opus 4 con un solo agente en pruebas internas.
+- **BrowseComp**: el consumo de tokens explica el 80% de la varianza.
+- **Consumo**: varios agentes usan ~15× los tokens de uno solo.
+- **Esfuerzo**: un agente y 3-10 llamadas a herramientas para consultas simples. Más de 10 agentes para las complejas.
+- **Tiempo real**: tres ejecutores de 0.3 s terminan en ~0.35 s, no en 0.9 s.
+- **Enjambre**: 4 ejecutores y 8 tareas, 4 lentas (0.4 s) y 4 rápidas (0.1 s).
+- **Tamaño**: cada patrón ocupa unas 10-15 líneas de código.
 
-## Fallos y arreglos
+## Fallos y soluciones
 type: troubleshooting
 col: 3
+span: 2
 from: phases/14-agent-engineering/28-orchestration-patterns/docs/en.md, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md, phases/16-multi-agent-and-swarms/06-hierarchical-architecture/docs/en.md, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/docs/en.md
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| Respuestas precisas a la pregunta equivocada | El lead alucina el plan | Loggea el plan, compáralo con la query |
-| La síntesis se contamina | Los workers sobre-exploran | Pon boundaries de scope explícitos |
-| El usuario nunca ve un conflicto | El lead elige un lado en silencio | Re-pregunta o declara la discrepancia |
-| Una branch responde al topic equivocado | El manager mal etiqueta una branch | Agrega un worker canary con la query original |
-| Los sub-managers entran en loop | Loop de consenso | Pon un budget de reconciliación |
-| Tareas largas nunca corren | Hambruna de queue | Priority queue con aging |
-| La tarea corre dos veces tras un crash | El worker crasheó a mitad | Haz workers idempotentes, usa una queue durable |
+| Respuesta precisa a otra pregunta | El coordinador inventa el plan | Registra y contrasta el plan |
+| Síntesis irrelevante | Exploración excesiva | Delimita el alcance |
+| Se oculta el desacuerdo | El coordinador elige sin avisar | Pregunta o explica el conflicto |
+| Una rama se desvía | Etiqueta incorrecta | Prueba la consulta original con un agente de control |
+| Los supervisores no llegan a un acuerdo | Bucle de consenso | Limita las rondas |
+| Las tareas largas no se ejecutan | Espera indefinida | Aumenta la prioridad con la espera |
+| Tarea duplicada tras un fallo | Interrupción a mitad de tarea | Usa operaciones idempotentes y una cola persistente |
 
-## Workflow o agente
+## Flujo de trabajo o agente
 type: comparison
+col: 1
 from: phases/14-agent-engineering/12-anthropic-workflow-patterns/docs/en.md
 
-| Factor | Workflow | Agente |
+| Factor | Flujo de trabajo | Agente |
 |---|---|---|
 |Quién es dueño del grafo | Los ingenieros | El modelo |
-| Conteo de pasos | Acotado | Puede en espiral |
-| Depuración | Más fácil | Modos de fallo más duros |
-| Auditoría | Los auditores leen el grafo | Inferido de trayectorias |
+| Pasos | Acotados | Pueden multiplicarse |
+| Depuración | Más sencilla | Fallos más difíciles de aislar |
+| Auditoría | Lectura del grafo | Reconstrucción de trayectorias |
 | Encaja | Tareas predecibles | Investigación abierta |
 
 ## Preguntas
 type: qa
 from: phases/14-agent-engineering/28-orchestration-patterns/docs/en.md, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md, phases/16-multi-agent-and-swarms/06-hierarchical-architecture/docs/en.md, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/docs/en.md
 
-- **¿Por qué supervisar vía tool calls?** Tú decides exactamente qué ve cada especialista.
-- **¿Por qué el supervisor gana en research?** El contexto fresco por subagente es el mecanismo principal.
-- **¿Por qué deployments rainbow?** Los agentes son long-running y stateful. Blue-green no funciona.
-- **¿Dónde se muestra un error de jerarquía?** En la síntesis top, un nivel lejos de donde un humano podría atraparlo.
-- **¿Por qué no swarm para un reporte?** Un swarm de investigadores da hechos independientes, no un reporte coherente.
-- **¿Cómo depuras un swarm?** Dale un trace ID a cada tarea. Loggea inicio y fin con él.
+- **¿Por qué supervisar con llamadas a herramientas?** Controlas qué ve cada especialista.
+- **¿Por qué investigar con un supervisor?** Cada agente parte de un contexto nuevo.
+- **¿Por qué desplegar varias versiones en paralelo?** Los agentes conservan estado durante mucho tiempo. Dos versiones no bastan.
+- **¿Dónde se nota un error jerárquico?** En la síntesis final, lejos de su origen.
+- **¿Por qué no redactar con un enjambre?** Reúne datos aislados, no un informe coherente.
+- **¿Cómo depurar un enjambre?** Asigna un ID de traza por tarea y registra inicio y fin.

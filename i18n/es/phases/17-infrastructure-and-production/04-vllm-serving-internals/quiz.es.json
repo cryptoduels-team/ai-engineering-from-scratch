@@ -1,0 +1,78 @@
+{
+  "lesson": "04-vllm-serving-internals",
+  "title": "Funcionamiento interno del motor de serving — PagedAttention, Continuous Batching, Chunked Prefill",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el problema principal del batching estático clásico con solicitudes de longitudes mixtas?",
+      "options": [
+        "Solo funciona con FP4",
+        "No puede usar GPUs en absoluto",
+        "El padding hasta el prompt más largo y la salida más larga desperdicia memoria y detiene todo el batch en la secuencia más lenta",
+        "Requiere NVLink entre cada GPU"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo PagedAttention reduce la fragmentación de la caché KV de 60-80% a menos de 4%?",
+      "options": [
+        "Desactivando la caché KV por completo",
+        "Manteniendo el prompt completo en la RAM de la CPU",
+        "Comprimiendo los pesos a INT4",
+        "Asignando la caché KV en bloques de tamaño fijo (16 tokens por defecto) referenciados mediante una tabla de bloques por secuencia"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué invariante define al continuous batching en el scheduler V1 de vLLM?",
+      "options": [
+        "Cada solicitud recibe su propio stream de GPU dedicado",
+        "El scheduler espera ventanas de 10 ms para llenar un batch antes de ejecutarse",
+        "El scheduler se ejecuta una vez por solicitud y el batch nunca cambia",
+        "El scheduler se ejecuta una vez por iteración de decode, sacando las secuencias terminadas y metiendo las que esperan"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué métrica de latencia protege principalmente el chunked prefill bajo carga mixta?",
+      "options": [
+        "Throughput medio",
+        "Tiempo de arranque en frío",
+        "RTT de red",
+        "Latencia inter-token P99 (ITL)"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dice la matriz de compatibilidad de funciones de vLLM v0.18.0 sobre la decodificación especulativa con --enable-chunked-prefill?",
+      "options": [
+        "La matriz marca la combinación como compatible",
+        "No se pueden combinar en ninguna configuración",
+        "Solo las cabezas de borrador EAGLE-1 funcionan con chunked prefill",
+        "Solo la especulación con modelo borrador funciona con chunked prefill"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué chunked prefill, por sí solo, no aumenta el rendimiento medio?",
+      "options": [
+        "Comprime los pesos de forma más agresiva",
+        "Solo reduce la variabilidad del tiempo de decodificación; la ganancia de rendimiento en la práctica viene de mantener vivas las secuencias de decodificación durante prefills largos, no de cambiar el trabajo realizado",
+        "Se ejecuta en una GPU diferente de la usada para la decodificación",
+        "Usa decodificación especulativa internamente"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

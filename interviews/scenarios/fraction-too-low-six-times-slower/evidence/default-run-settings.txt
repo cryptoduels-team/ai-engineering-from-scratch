@@ -4,14 +4,14 @@ lines: 23-33
 lang: text
 note: Lee los prompts por step, las respuestas por prompt y el límite de respuesta, luego la fracción de memoria del motor.
 ---
-| Setting | Value |
+| Ajuste | Valor |
 |---|---|
-| Prompts per step | 32 (`--rollout-batch-size`) |
-| Answers per prompt | 8 (`--n-samples-per-prompt`) |
-| Samples per optimizer step | 256 (`--global-batch-size`) |
-| Answer limit | 1,024 tokens |
-| Temperature | 1 |
-| Learning rate | 1e-6, constant |
-| Trainer | FSDP on one GPU, colocated with the engine |
-| Engine memory fraction | 0.4 |
-| Weight update bucket | 536870912 bytes, 512 MiB |
+| Prompts por paso | 32 (`--rollout-batch-size`) |
+| Respuestas por prompt | 8 (`--n-samples-per-prompt`) |
+| Muestras por paso de optimizer | 256 (`--global-batch-size`) |
+| Límite de respuesta | 1,024 tokens |
+| Temperatura | 1 |
+| Learning rate | 1e-6, constante |
+| Entrenador | FSDP en una GPU, colocitado con el motor |
+| Fracción de memoria del motor | 0.4 |
+| Bucket de actualización de pesos | 536870912 bytes, 512 MiB |

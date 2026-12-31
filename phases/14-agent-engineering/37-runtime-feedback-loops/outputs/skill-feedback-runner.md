@@ -1,36 +1,36 @@
 ---
 name: feedback-runner
-description: Wrap shell commands with deterministic stdout/stderr/exit/duration capture, persist a JSONL record per command, and refuse to advance the agent loop when feedback is missing.
+description: Envuelve comandos de shell con captura determinista de stdout/stderr/exit/duración, persiste un registro JSONL por comando y se niega a avanzar el bucle del agente cuando falta el feedback.
 version: 1.0.0
 phase: 14
 lesson: 37
 tags: [feedback, subprocess, runner, jsonl, loop-control]
 ---
 
-Given a project that runs shell commands inside an agent loop, produce a feedback runner and the JSONL it writes.
+Dado un proyecto que ejecuta comandos de shell dentro de un bucle de agente, produce un runner de feedback y el JSONL que escribe.
 
 Produce:
 
-1. `tools/run_with_feedback.py` exposing `run_with_feedback(command: list[str], agent_note: str, timeout_s: float) -> FeedbackRecord`.
-2. `feedback_record.jsonl` location under the workbench, one record per line.
-3. `tools/feedback_loader.py` that returns the most recent N records for the active task.
-4. A `loop_can_advance(record) -> bool` helper the agent loop calls before claiming success.
-5. Tests covering: success path, non-zero exit, timeout, missing binary, deterministic head/tail truncation.
+1. `tools/run_with_feedback.py` que exponga `run_with_feedback(command: list[str], agent_note: str, timeout_s: float) -> FeedbackRecord`.
+2. La ubicación `feedback_record.jsonl` bajo el workbench, un registro por línea.
+3. `tools/feedback_loader.py` que devuelva los N registros más recientes de la tarea activa.
+4. Un ayudante `loop_can_advance(record) -> bool` que el bucle del agente llame antes de declarar éxito.
+5. Pruebas que cubran: ruta de éxito, salida distinta de cero, timeout, binario ausente y truncado determinista de head/tail.
 
-Hard rejects:
+Rechazos duros:
 
-- `shell=True` anywhere in the runner. Argv-only.
-- Truncation that depends on the wall clock or random sampling. Same input must produce the same record.
-- Records without `duration_ms`. Slow probes are the first sign of a wedged workbench.
-- A loader that returns an unbounded list. Cap at the last N or paginate.
+- `shell=True` en cualquier parte del runner. Solo argv.
+- Truncado que dependa del reloj de pared o de muestreo aleatorio. La misma entrada debe producir el mismo registro.
+- Registros sin `duration_ms`. Las sondas lentas son la primera señal de un workbench atascado.
+- Un loader que devuelva una lista sin límite. Limítalo a los últimos N o pagina.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the project pipes secrets through stdout, refuse to ship the runner without a redaction step. Surface the lines that would have been captured.
-- If the project has commands that can hang indefinitely, refuse to ship without a default timeout and an explicit override list.
-- If the runner runs inside a worker with shared state, refuse to skip a file lock around the JSONL append. Multiple writers will tear the file.
+- Si el proyecto canaliza secretos por stdout, rechaza entregar el runner sin un paso de redacción. Expón las líneas que se habrían capturado.
+- Si el proyecto tiene comandos que pueden colgarse indefinidamente, rechaza entregar sin un timeout predeterminado y una lista explícita de excepciones.
+- Si el runner corre dentro de un worker con estado compartido, rechaza omitir un bloqueo de archivo alrededor del append del JSONL. Varios escritores romperán el archivo.
 
-Output structure:
+Estructura de salida:
 
 ```
 <repo>/
@@ -41,8 +41,8 @@ Output structure:
     └── test_feedback_runner.py
 ```
 
-End with "what to read next" pointing to:
+Termina con "qué leer a continuación" remitiendo a:
 
-- Lesson 38 for the verification gate that consumes the records.
-- Lesson 39 for the reviewer agent that reads feedback when scoring a run.
-- Lesson 23 for OTel GenAI conventions to add to the telemetry side once feedback is solid.
+- Lección 38 para la puerta de verificación que consume los registros.
+- Lección 39 para el agente revisor que lee el feedback al puntuar una ejecución.
+- Lección 23 para las convenciones de OTel GenAI que añadir al lado de la telemetría una vez que el feedback sea sólido.

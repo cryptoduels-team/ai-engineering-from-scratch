@@ -9,7 +9,7 @@
         "Enrutar las llamadas de herramientas sensibles a un modelo mayor que pueda razonar de forma más fiable sobre la autorización",
         "Mantener las capacidades visibles pero exigir que cada descripción de herramienta repita los límites de política del rol",
         "Eliminar las herramientas y los scopes innecesarios de ese rol",
-        "Mantener todas las herramientas pero registrar las llamadas sensibles en el log"
+        "Mantener todas las herramientas pero registrar las llamadas sensibles en el registro"
       ],
       "correct": 2,
       "explanation": "El menor privilegio elimina capacidades que el rol no necesita. El logging y las advertencias pueden apoyar controles, pero dejan intactos la autoridad innecesaria y la superficie de ataque."
@@ -24,7 +24,7 @@
         "Ocultar herramientas reduce la exposición, mientras que la autorización de ejecución previene llamadas no autorizadas directas u obsoletas"
       ],
       "correct": 3,
-      "explanation": "Un catálogo estrecho mejora la selección y reduce la exposición, pero un llamador aún puede alcanzar un endpoint o los permisos pueden cambiar. El servicio debe autorizar cada ejecución."
+      "explanation": "Un catálogo estrecho mejora la selección y reduce la exposición, pero un llamador aún puede alcanzar un punto de acceso o los permisos pueden cambiar. El servicio debe autorizar cada ejecución."
     },
     {
       "stage": "check",
@@ -57,7 +57,7 @@
         "Enrutar la solicitud a un modelo más fuerte para que revise los parámetros de la herramienta hasta que la autorización tenga éxito",
         "Reintentar con las mismas credenciales después de un backoff exponencial porque los servicios de autorización pueden ser temporalmente inconsistentes",
         "No reintentable a menos que cambie el estado de acceso o aprobación, con una acción de escalado segura",
-        "Registrar el fallo como una advertencia de la herramienta, omitir el efecto restringido y continuar como si el workflow hubiera tenido éxito"
+        "Registrar el fallo como una advertencia de la herramienta, omitir el efecto restringido y continuar como si el flujo de trabajo hubiera tenido éxito"
       ],
       "correct": 2,
       "explanation": "Repetir la misma solicitud no autorizada no puede tener éxito. Un error estructurado debe explicar el siguiente paso seguro sin filtrar detalles confidenciales."

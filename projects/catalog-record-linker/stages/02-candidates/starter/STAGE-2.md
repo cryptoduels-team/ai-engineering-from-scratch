@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 2: Generate candidate pairs and explain similarity. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 2: Genera pares candidatos y explica su similitud. Consulta la lección de la etapa y API.md.

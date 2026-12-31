@@ -20,18 +20,18 @@ Un paper reporta que su sistema de coding multi-agent le gana a los agents únic
 
 ## Respuesta corta
 
-Pregunta cuál benchmark y qué split, si el benchmark se lanzó después del cutoff de entrenamiento del modelo, cuál fue la baseline de comparación, cuántos trials se corrieron, cuántos tipos de tarea se cubrieron, y cuánto costó el resultado en tokens y wall-clock. El split importa más: los modelos frontier puntúan cerca de 23 por ciento en el split sin contaminación de ese benchmark contra más de 70 por ciento en el split viejo, así que un número sin su split no dice nada.
+Pregunta cuál benchmark y qué split, si el benchmark se lanzó después del cutoff de entrenamiento del modelo, cuál fue la referencia de comparación, cuántos trials se corrieron, cuántos tipos de tarea se cubrieron, y cuánto costó el resultado en tokens y wall-clock. El split importa más: los modelos frontier puntúan cerca de 23 por ciento en el split sin contaminación de ese benchmark contra más de 70 por ciento en el split viejo, así que un número sin su split no dice nada.
 
 ## Respuesta completa
 
-### El checklist
+### La lista de verificación
 
 | Pregunta | Por qué importa |
 |---|---|
 | Cuál benchmark, qué split | El split más nuevo se construyó para resistir contaminación, y los scores difieren por un factor de tres entre splits |
-| Contaminación | Un benchmark lanzado antes del cutoff del modelo puede haber filtrado al entrenamiento, así que el score puede estar inflado |
-| Baseline | Contra una baseline de agent único, aleatoria, y trabajo multi-agent previo, no contra una versión sin sintonizar del mismo sistema |
-| Significancia | Número de trials y un intervalo de confianza, porque los modelos frontier tienen alta varianza y las corridas únicas engañan |
+| Contaminación | Un benchmark lanzado antes del cutoff del modelo puede haber filtrado al entrenamiento, así que la puntuación puede estar inflado |
+| Baseline | Contra una referencia de agent único, aleatoria, y trabajo multi-agent previo, no contra una versión sin sintonizar del mismo sistema |
+| Significancia | Número de trials y un intervalo de confianza, porque los modelos frontier tienen alta varianza y las ejecuciones únicas engañan |
 | Diversidad de tareas | Una tarea o muchas, porque producción necesita generalización |
 | Divulgación de costo | Tokens por tarea y wall-clock, porque un resultado fuerte a 20 veces el costo es una decisión de negocio |
 
@@ -52,11 +52,11 @@ La coordinación de horizonte largo a lo largo de días, la resiliencia a un age
 - **Nivel 2:** ¿Por qué se compara un sistema de coordinación contra adivinación aleatoria? Esperado: si el sistema no le puede ganar a lo aleatorio por un amplio margen, la tarea puede estar mal planteada, como mostraron los resultados de coordinación multimodal.
 - **Nivel 2:** ¿Qué mide el logro de milestones que no mide el éxito final? Esperado: el progreso parcial, así que se distingue un sistema que llega mayormente al final de uno que falla al inicio.
 - **Nivel 3:** ¿Cómo compruebas la contaminación tú mismo? Esperado: compara la fecha de lanzamiento del benchmark con el cutoff de entrenamiento del modelo, y reserva una porción de tareas fuera de cualquier set de sintonización en tus propias evaluaciones.
-- **Nivel 3:** El score del paper se reporta sin una fuente primaria del vendor del modelo. ¿Cómo lo tratas? Esperado: como preliminar, y no tomas una decisión de producción sobre él hasta que una corrida independiente lo reproduzca.
+- **Nivel 3:** La puntuación del paper se reporta sin una fuente primaria del vendor del modelo. ¿Cómo lo tratas? Esperado: como preliminar, y no tomas una decisión de producción sobre él hasta que una ejecución independiente lo reproduzca.
 
 ## Respuestas incorrectas
 
-- "Un amplio margen en un benchmark conocido basta para adoptar." Sin el split, la baseline, los trials y el costo, el margen es un titular, no evidencia.
+- "Un amplio margen en un benchmark conocido basta para adoptar." Sin el split, la referencia, los trials y el costo, el margen es un titular, no evidencia.
 - "Multi-agent siempre ayuda en tareas de coding." Los resultados médico y multimodal muestran dominios donde no ayudó, y la ganancia de coding depende del split y del scaffolding.
 - "Nuestro benchmark interno es menos riguroso que uno público." Un benchmark público informa, y solo uno interno refleja tu distribución de producción y tus restricciones de costo.
 

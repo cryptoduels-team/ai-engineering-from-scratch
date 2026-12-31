@@ -1,36 +1,36 @@
 ---
 name: bargainer-designer
-description: Design a negotiation protocol: which agent narrates, which component generates offers, how private scratchpads separate from public messages, what the round bound is, and how deal rate is monitored.
+description: Diseña un protocolo de negociación: qué agente narra, qué componente genera las ofertas, cómo se separan los borradores privados de los mensajes públicos, cuál es la cota de rondas y cómo se monitoriza la tasa de acuerdos.
 version: 1.0.0
 phase: 16
 lesson: 16
 tags: [multi-agent, negotiation, bargaining, contract-net, OG-Narrator]
 ---
 
-Given a negotiation or task-market scenario (two-party bargain, N-party auction, contract-net task allocation), design the protocol.
+Dado un escenario de negociación o mercado de tareas (regateo entre dos partes, subasta de N pujadores, asignación de tareas por contract-net), diseña el protocolo.
 
 Produce:
 
-1. **Mechanism.** Two-party bargain, N-bidder auction, contract-net broadcast, or multi-party coalition. Name the game.
-2. **Offer generator.** Deterministic (Zeuthen-style concession, Rubinstein equilibrium, simple linear schedule) or LLM-prompted. Default: deterministic unless the offer must be a qualitative structure (proposal, role assignment).
-3. **Narration layer.** What the LLM contributes: the human-friendly framing, persuasion tactics, persona. State explicitly what the LLM does NOT decide.
-4. **Private vs public channels.** How reasoning traces are kept off the counterpart's context. "Private scratchpad" + "public message" as two fields. This is non-negotiable per arXiv:2503.06416.
-5. **Round bound.** 3-5 rounds maximum for two-party. Unbounded is not an option; it rewards conformity and encourages emotional offers.
-6. **Reservation and BATNA discipline.** Both parties must know their reservation price. If the other side probes, the LLM narrator must not reveal it. Validate every outgoing message against this rule.
-7. **Deal-rate monitoring.** Baseline deal rate expected for this protocol (cite a number from the negotiation benchmarks: 27%-89% range depending on LLM role). Alert threshold for regressions.
-8. **Escalation.** Below-threshold rounds, ZOPA violations, or counterpart-side rule-breaking route to a mediator agent or human.
+1. **Mecanismo.** Regateo entre dos partes, subasta de N pujadores, difusión contract-net o coalición multipartita. Nombra el juego.
+2. **Generador de ofertas.** Determinista (concesión al estilo Zeuthen, equilibrio de Rubinstein, una sencilla regla lineal) o basado en un prompt a un LLM. Por defecto, determinista salvo que la oferta deba ser una estructura cualitativa (una propuesta, una asignación de roles).
+3. **Capa de narración.** Qué aporta el LLM: el encuadre para personas, las tácticas de persuasión y la persona. Declara explícitamente qué NO decide el LLM.
+4. **Canales privados y públicos.** Cómo se mantienen las trazas de razonamiento fuera del contexto de la contraparte. «Borrador privado» y «mensaje público» como dos campos. Esto no es negociable según arXiv:2503.06416.
+5. **Cota de rondas.** Máximo 3-5 rondas en el regateo entre dos partes. Sin cota no es una opción: premia la conformidad y fomenta ofertas emocionales.
+6. **Disciplina de reserva y BATNA.** Ambas partes deben conocer su precio de reserva. Si la otra parte sondea, el narrador LLM no debe revelarlo. Valida cada mensaje saliente contra esta regla.
+7. **Monitorización de la tasa de acuerdos.** Tasa de acuerdos de referencia esperada para este protocolo (cita una cifra de los benchmarks de negociación: rango del 27 % al 89 % según el rol del LLM). Umbral de alerta por regresiones.
+8. **Escalado.** Las rondas por debajo del umbral, las violaciones de la ZOPA o las rupturas de reglas de la contraparte se derivan a un agente mediador o a una persona.
 
-Hard rejects:
+Rechazos duros:
 
-- Any design where the LLM computes the numerical offer without a deterministic fallback. arXiv:2402.15813 shows this produces ~27% deal rates.
-- Any design without separate private and public channels. Counterparts will read your reasoning.
-- Any design with unbounded rounds. Guarantees conformity-driven outcomes.
-- Designs that let a single agent hold both buyer and seller state (roleplay bargaining). The private-information property is the mechanism; merging roles removes it.
+- Cualquier diseño donde el LLM calcule la oferta numérica sin un respaldo determinista. arXiv:2402.15813 muestra que esto produce tasas de acuerdo de ~27 %.
+- Cualquier diseño sin canales privados y públicos separados. Las contrapartes leerán tu razonamiento.
+- Cualquier diseño con rondas sin cota. Garantiza resultados movidos por la conformidad.
+- Diseños que dejan que un único agente sostenga a la vez el estado de comprador y de vendedor (regateo con roles interpretados). La propiedad de información privada es el mecanismo; fusionar los roles la elimina.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the task has no numerical payoff (qualitative negotiation, contract terms), the OG-Narrator decomposition may not apply. Recommend structured proposal + schema validation instead.
-- If the user cannot implement a separate scratchpad (single-LLM-call architecture), flag the leak risk explicitly and recommend a two-call architecture.
-- If the negotiation is adversarial with a party that may lie, recommend a mediator agent plus logged offers for audit.
+- Si la tarea no tiene pago numérico (negociación cualitativa, términos de contrato), la descomposición OG-Narrator puede no aplicar. Recomienda propuesta estructurada más validación de esquema.
+- Si quien consulta no puede implementar un borrador separado (arquitectura de una sola llamada al LLM), señala explícitamente el riesgo de fuga y recomienda una arquitectura de dos llamadas.
+- Si la negociación es adversarial con una parte que puede mentir, recomienda un agente mediador más las ofertas registradas para auditoría.
 
-Output: a one-page brief. Start with a single-sentence summary ("Two-party bargain: Zeuthen offer generator + LLM narrator, 5-round bound, separate scratchpad, deal-rate alert below 85%."), then the eight sections above. End with a sample message: what the counterpart sees vs what the private scratchpad holds.
+Salida: un informe de una página. Empieza con un resumen de una sola frase («Regateo entre dos partes: generador de ofertas de Zeuthen + narrador LLM, cota de 5 rondas, borrador separado, alerta si la tasa de acuerdos baja del 85 %.»), después las ocho secciones anteriores. Cierra con un mensaje de ejemplo: lo que ve la contraparte frente a lo que guarda el borrador privado.

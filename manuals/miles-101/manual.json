@@ -1,7 +1,7 @@
 {
   "id": "miles-101",
   "title": "Miles 101",
-  "subtitle": "Aprendizaje por refuerzo sobre modelos de lenguaje con Miles, de una GPU a un run en el que puedes confiar",
+  "subtitle": "Aprendizaje por refuerzo sobre modelos de lenguaje con Miles, de una GPU a una ejecución fiable.",
   "summary": "Cómo ejecutar GRPO con Miles en una GPU, elegir un modelo que encaje y comprobar que la ejecución es correcta. Cada línea medida proviene de ejecuciones registradas en un DGX Spark.",
   "plate": {
     "figure": "plate-miles-loop",
@@ -29,53 +29,53 @@
   "palette": [
     {
       "hue": "blue",
-      "meaning": "the trainer: the FSDP actor, its weights, and its optimizer"
+      "meaning": "el entrenador: el actor FSDP, sus pesos, y su optimizador"
     },
     {
       "hue": "violet",
-      "meaning": "the rollout engine: the SGLang server that generates samples"
+      "meaning": "el motor de rollout: el servidor SGLang que genera muestras"
     },
     {
       "hue": "green",
-      "meaning": "data and rewards: prompts, samples, groups, and scores"
+      "meaning": "datos y rewards: prompts, muestras, grupos, y puntuaciones"
     },
     {
       "hue": "amber",
-      "meaning": "lifecycle: steps, phases, and weight versions"
+      "meaning": "ciclo de vida: pasos, fases, y versiones de pesos"
     },
     {
       "hue": "teal",
-      "meaning": "durable state: checkpoints, logs, and the summary files"
+      "meaning": "estado duradero: checkpoints, logs, y los archivos de resumen"
     },
     {
       "hue": "rose",
-      "meaning": "failure: a dead engine, an out-of-memory kill, a crash"
+      "meaning": "fallo: un motor muerto, un kill por falta de memoria, un crash"
     },
     {
       "hue": "grey",
-      "meaning": "outside Miles: the host, Docker, and Ray"
+      "meaning": "fuera de Miles: el host, Docker, y Ray"
     }
   ],
   "sources": [
     {
-      "name": "Miles source in the image",
+      "name": "Código fuente de Miles en la imagen",
       "path": "radixark/miles:latest, Miles main 08752a12",
-      "usedFor": "every flag and every default that a page names"
+      "usedFor": "cada flag y cada default que nombra una página"
     },
     {
-      "name": "Recorded runs",
+      "name": "Runs grabadas",
       "path": "capture/gpu/",
-      "usedFor": "every listing and every number marked as measured"
+      "usedFor": "cada listado y cada número marcado como medido"
     },
     {
-      "name": "Miles issues and pull requests",
+      "name": "Issues y pull requests de Miles",
       "path": "github.com/radixark/miles",
-      "usedFor": "the incidents in the troubleshooting part"
+      "usedFor": "los incidentes de la parte de solución de problemas"
     },
     {
-      "name": "Miles documentation and release notes",
+      "name": "Documentación y notas de release de Miles",
       "path": "github.com/radixark/miles/tree/main/docs",
-      "usedFor": "documented behaviour, checked against the code"
+      "usedFor": "el comportamiento documentado, contrastado con el código"
     }
   ],
   "quoteSources": {
@@ -99,8 +99,8 @@
     {
       "number": 1,
       "title": "Empieza",
-      "thesis": "One GRPO step on your own GPU, a watchdog that stops a dead run, and the ten steps that tell you the run is healthy.",
-      "summary": "Install, run, guard, and read a first run.",
+      "thesis": "Un paso GRPO en tu propia GPU, un watchdog que detiene un run muerto, y los diez pasos que te dicen que el run está sano.",
+      "summary": "Instala, corre, protege, y lee un primer run.",
       "accent": "blue",
       "sections": [
         {
@@ -120,8 +120,8 @@
     {
       "number": 2,
       "title": "Dimensiona",
-      "thesis": "Training and rollout share one GPU, so the model you can train is the model whose two copies fit together.",
-      "summary": "Model size, offload choices, Ray on unified memory, and the cost of a weight update.",
+      "thesis": "El entrenamiento y el rollout comparten una GPU, así que el modelo que puedes entrenar es aquel cuyas dos copias caben juntas.",
+      "summary": "Tamaño de modelo, opciones de offload, Ray en memoria unificada, y el costo de una actualización de pesos.",
       "accent": "violet",
       "sections": [
         {
@@ -145,8 +145,8 @@
     {
       "number": 3,
       "title": "Recetas",
-      "thesis": "Each recipe gives the flags to set, the flags to leave alone, and the metric that proves the run works.",
-      "summary": "Math, DAPO, agents, MoE, and custom rewards.",
+      "thesis": "Cada receta da los flags que fijar, los flags que dejar solos, y la métrica que prueba que el run funciona.",
+      "summary": "Matemáticas, DAPO, agentes, MoE, y rewards personalizados.",
       "accent": "green",
       "sections": [
         {
@@ -174,8 +174,8 @@
     {
       "number": 4,
       "title": "Velocidad y estabilidad",
-      "thesis": "Every speed or stability feature has a cost, and each page says when the cost is worth it.",
-      "summary": "Async, partial rollout, FP8 rollout, replay, determinism, and true on-policy.",
+      "thesis": "Cada función de velocidad o estabilidad tiene un costo, y cada página dice cuándo vale la pena el costo.",
+      "summary": "Async, rollout parcial, rollout en FP8, replay, determinismo, y true on-policy.",
       "accent": "plum",
       "sections": [
         {
@@ -207,8 +207,8 @@
     {
       "number": 5,
       "title": "Comprueba tu run",
-      "thesis": "A run can finish every step and still train the wrong thing, so check the signals before you trust the reward.",
-      "summary": "The signals, the step-0 checks, and seed spread.",
+      "thesis": "Un run puede terminar todos sus pasos y aun así entrenar lo incorrecto, así que comprueba las señales antes de confiar en el reward.",
+      "summary": "Las señales, las comprobaciones del primer paso, y la dispersión entre semillas.",
       "accent": "amber",
       "sections": [
         {
@@ -228,8 +228,8 @@
     {
       "number": 6,
       "title": "Escala",
-      "thesis": "Miles is built for many GPUs, and this part says which choices you make there and which we could not measure on one GPU.",
-      "summary": "Placement, evaluation, failures, and images.",
+      "thesis": "Miles está hecho para muchas GPUs, y esta parte dice cuáles eliges ahí y cuáles no pudimos medir en una GPU.",
+      "summary": "Separación de rollout y entrenamiento, evaluación, fallas, e imágenes.",
       "accent": "indigo",
       "sections": [
         {
@@ -253,8 +253,8 @@
     {
       "number": 7,
       "title": "Depura",
-      "thesis": "Start from the symptom you see, and each entry gives the cause, the check, and the fix.",
-      "summary": "Troubleshooting by symptom, and records that make runs comparable.",
+      "thesis": "Empieza por el síntoma que ves, y cada entrada da la causa, la comprobación, y el arreglo.",
+      "summary": "Troubleshooting por síntoma, y los registros que mantienen las runs comparables.",
       "accent": "rose",
       "sections": [
         {
@@ -270,8 +270,8 @@
     {
       "number": 8,
       "title": "Cómo funciona Miles",
-      "thesis": "This optional part explains why Miles is built the way it is, for readers who want the reasons behind the settings.",
-      "summary": "Mismatch, correction methods, memory, plugins, routing, and history.",
+      "thesis": "Esta parte opcional explica por qué Miles está hecho como está, para quienes quieren las razones detrás de los ajustes.",
+      "summary": "Por qué un framework de RL es dueño de un motor, métodos de corrección, memoria, plugins, enrutamiento, e historia.",
       "accent": "teal",
       "sections": [
         {
@@ -306,8 +306,8 @@
     }
   ],
   "reference": {
-    "title": "Reference",
-    "thesis": "The flags, metrics, lab notes, and sources this manual uses, in one place.",
+    "title": "Referencia",
+    "thesis": "Los flags, las métricas, las notas de laboratorio, y las fuentes que usa este manual, en un solo lugar.",
     "accent": "grey",
     "sections": [
       {

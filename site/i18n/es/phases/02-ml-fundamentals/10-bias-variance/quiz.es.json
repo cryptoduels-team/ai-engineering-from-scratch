@@ -11,7 +11,7 @@
         "Ninguna: el modelo debería ajustarse perfectamente"
       ],
       "correct": 0,
-      "explanation": "Un modelo lineal no puede capturar una curva cuadrática sin importar cuántos datos vea. Este error sistemático due to supuestos incorrectos del modelo es el sesgo. El modelo subajusta."
+      "explanation": "Un modelo lineal no puede capturar una curva cuadrática sin importar cuántos datos vea. Este error sistemático derivado de supuestos incorrectos del modelo es el sesgo. El modelo subajusta."
     },
     {
       "id": "biasvar-pre-2",
@@ -55,15 +55,15 @@
     {
       "id": "biasvar-post-3",
       "stage": "post",
-      "question": "You train the same model architecture on 50 different random training subsets and observe that predictions vary wildly between them. What does this indicate?",
+      "question": "Entrenas la misma arquitectura de modelo en 50 subconjuntos de entrenamiento aleatorios distintos y observas que las predicciones varían muchísimo entre ellos. ¿Qué indica esto?",
       "options": [
-        "High irreducible noise: the target variable is random",
-        "High bias: the model consistently misses the true pattern",
-        "The learning rate is too high",
-        "High variance: the model is sensitive to which specific training data it sees"
+        "Ruido irreducible alto: la variable objetivo es aleatoria",
+        "Sesgo alto: el modelo pierde de forma consistente el patrón real",
+        "La tasa de aprendizaje es demasiado alta",
+        "Varianza alta: el modelo es sensible a qué datos de entrenamiento específicos ve"
       ],
       "correct": 3,
-      "explanation": "Variance measures how much predictions change when trained on different data subsets. Wildly different predictions across subsets is the definition of high variance."
+      "explanation": "La varianza mide cuánto cambian las predicciones al entrenar con diferentes subconjuntos de datos. Predicciones muy diferentes entre subconjuntos es la definición de varianza alta."
     }
   ]
 }

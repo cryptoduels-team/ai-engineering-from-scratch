@@ -1,4 +1,4 @@
-# RAG avanzado (chunking, reranking y búsqueda híbrida)
+# RAG avanzado: fragmentación, reordenación y búsqueda híbrida
 
 > El RAG básico recupera los chunks más similares (top-k). Eso funciona para preguntas simples. Falla con el razonamiento multi-hop, las consultas ambiguas y los corpus grandes. El RAG avanzado es la diferencia entre una demo que funciona con 10 documentos y un sistema que funciona con 10 millones.
 
@@ -75,12 +75,12 @@ El compromiso: los cross-encoders son 100-1000x más lentos que los bi-encoders 
 
 ```mermaid
 graph LR
-    Q["Query"] --> H["Hybrid Search"]
-    H --> C50["Top 50 candidates"]
-    C50 --> RR["Cross-Encoder Reranker"]
-    RR --> C5["Top 5 final results"]
-    C5 --> P["Build prompt"]
-    P --> LLM["Generate answer"]
+    Q["Consulta"] --> H["Búsqueda híbrida"]
+    H --> C50["Top 50 candidatos"]
+    C50 --> RR["Reordenador con codificador cruzado"]
+    RR --> C5["Top 5 resultados finales"]
+    C5 --> P["Construir el prompt"]
+    P --> LLM["Generar la respuesta"]
 ```
 
 Modelos de reranking habituales (gama de 2026):
@@ -98,17 +98,17 @@ A veces el problema no es la recuperación, sino la consulta en sí. "¿Qué era
 **Reescritura de consultas**: reformular la consulta del usuario en una mejor consulta de búsqueda. Un LLM puede hacer esto:
 
 ```
-User: "What was that thing about the new policy change?"
-Rewritten: "Recent policy changes and updates"
+Usuario: "¿Qué era aquello sobre el nuevo cambio de política?"
+Reescrito: "Cambios y actualizaciones recientes de la política"
 ```
 
 **HyDE (Hypothetical Document Embeddings)**: en lugar de buscar con la consulta, genera una respuesta hipotética, calcula su embedding y busca documentos reales similares.
 
 ```
-Query: "What is the refund policy for enterprise?"
-Hypothetical answer: "Enterprise customers are eligible for a full refund
-within 60 days of purchase. Refunds are pro-rated based on the remaining
-subscription period and processed within 5-7 business days."
+Consulta: "¿Cuál es la política de reembolsos para empresas?"
+Respuesta hipotética: "Los clientes empresariales pueden pedir un reembolso completo
+dentro de los 60 días posteriores a la compra. Los reembolsos se prorratean según el
+período de suscripción restante y se procesan en 5-7 días hábiles."
 ```
 
 Calcula el embedding de la respuesta hipotética y busca documentos reales similares a ella. La intuición: la respuesta hipotética está, en el espacio de embeddings, más cerca de la respuesta real de lo que está la pregunta original. Las preguntas y las respuestas tienen estructuras lingüísticas distintas. Al generar una respuesta hipotética, cierras la brecha entre el "espacio de preguntas" y el "espacio de respuestas" en el embedding.
@@ -123,19 +123,19 @@ Indexa chunks pequeños (128 tokens) para la recuperación. Cuando se recupera u
 
 ```mermaid
 graph TD
-    P["Parent chunk (512 tokens)<br/>Full section about refund policy"]
-    C1["Child chunk (128 tokens)<br/>Standard plan: 30-day refund"]
-    C2["Child chunk (128 tokens)<br/>Enterprise: 60-day pro-rated"]
-    C3["Child chunk (128 tokens)<br/>Processing time: 5-7 days"]
-    C4["Child chunk (128 tokens)<br/>How to submit a request"]
+    P["Fragmento padre (512 tokens)<br/>Sección completa sobre la política de reembolsos"]
+    C1["Fragmento hijo (128 tokens)<br/>Plan estándar: reembolso de 30 días"]
+    C2["Fragmento hijo (128 tokens)<br/>Empresarial: proporcional de 60 días"]
+    C3["Fragmento hijo (128 tokens)<br/>Tiempo de procesamiento: 5-7 días"]
+    C4["Fragmento hijo (128 tokens)<br/>Cómo enviar una solicitud"]
 
     P --> C1
     P --> C2
     P --> C3
     P --> C4
 
-    Q["Query: enterprise refund?"] -.->|"matches child"| C2
-    C2 -.->|"return parent"| P
+    Q["Consulta: ¿reembolso empresarial?"] -.->|"coincide con el hijo"| C2
+    C2 -.->|"devolver el padre"| P
 ```
 
 La consulta "reembolso empresarial?" coincide de forma precisa con el chunk hijo C2. Pero el prompt recibe el chunk padre P completo, que incluye el contexto circundante sobre el tiempo de procesamiento y el proceso de envío.
@@ -162,11 +162,11 @@ Una comprobación simple de fidelidad: toma cada afirmación de la respuesta gen
 
 ```mermaid
 graph TD
-    subgraph "Evaluation Framework"
-        Q["Test questions<br/>+ expected answers<br/>+ relevant doc IDs"]
-        Q --> Ret["Retrieval evaluation<br/>Recall@k: are right<br/>docs retrieved?"]
-        Q --> Faith["Faithfulness evaluation<br/>Is answer grounded<br/>in retrieved docs?"]
-        Q --> Correct["Correctness evaluation<br/>Does answer match<br/>expected answer?"]
+    subgraph "Marco de evaluación"
+        Q["Preguntas de prueba<br/>+ respuestas esperadas<br/>+ IDs de docs relevantes"]
+        Q --> Ret["Evaluación de la recuperación<br/>Exhaustividad en k: ¿se recuperan<br/>los documentos pertinentes?"]
+        Q --> Faith["Evaluación de fidelidad<br/>¿La respuesta se fundamenta<br/>en los docs recuperados?"]
+        Q --> Correct["Evaluación de corrección<br/>¿La respuesta coincide<br/>con la esperada?"]
     end
 ```
 

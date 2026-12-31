@@ -1,6 +1,6 @@
 # El relay DNS
 
-> El relay DNS responde solo por los nombres en la política del actor, así que un host denegado falla como NXDOMAIN antes de que el actor abra una conexión.
+> El relay DNS responde solo por los nombres en la política del actor, así que un host denegado falla como NXDOMAIN antes de que el actor conecte.
 
 Un agente reporta `Could not resolve host: example.com`. Revisas CoreDNS, y está sano y no tiene registro de la consulta. Resuelves el nombre desde un pod de debug y funciona. El actor nunca pidió a CoreDNS. Le pidió a un resolver que Substrate ejecuta para él, y ese resolver leyó la política primero.
 
@@ -10,7 +10,7 @@ Al terminar esta sección puedes explicar cada fallo de DNS dentro de un actor. 
 
 El archivo `/etc/resolv.conf` en un actor nombra un servidor, `169.254.17.1`. Esa dirección es el extremo worker del link del actor.
 
-**Relay DNS:** un resolver dentro de `atunnel` en el pod worker, con una instancia por cada actor. Reenvía una consulta al resolver del cluster solo cuando el nombre matchea un hostname en una regla de ese actor {{code}}. El tipo de regla no importa. Para cualquier otro nombre responde `NXDOMAIN`.
+**Retransmisor DNS:** componente de `atunnel` que resuelve nombres en el pod de trabajo. Hay una instancia por actor. Solo reenvía la consulta al servicio DNS del clúster si el nombre del host figura en una regla de ese actor {{code}}. No importa el tipo de regla. Para cualquier otro nombre responde `NXDOMAIN`.
 
 El relay marca una denegación para que los clientes no la cacheen, y no registra el nombre que negó {{code}} {{docs}}. Por eso tu búsqueda en los logs del cluster no encontró nada.
 
@@ -53,7 +53,7 @@ Espera lo mismo de DNS sobre HTTPS. Es una petición HTTPS a un host, y la polí
 
 ## Nombres cortos contra nombres completos
 
-Los usuarios de Kubernetes escriben nombres cortos de Service todos los días, y dentro de un pod funcionan. Dentro de un actor un nombre corto falla de una forma que parece un bug de política. Lo vimos en el run con kagent.
+Los usuarios de Kubernetes escriben nombres cortos de Service todos los días, y dentro de un pod funcionan. Dentro de un actor un nombre corto falla de una forma que parece un bug de política. Lo vimos en la ejecución con kagent.
 
 La política del actor de kagent permitía `mock-llm.kagent.svc.cluster.local` en el puerto 8080. La lista de búsqueda del actor era `kagent.svc.cluster.local svc.cluster.local cluster.local`. Pedimos la lista de modelos de cuatro formas.
 
@@ -88,11 +88,11 @@ wget: server returned error: HTTP/1.1 403 Forbidden
 id: fig-6-3
 kind: decision
 title: cuatro nombres desde un actor de kagent
-claim: Un nombre corto de Service pasa el relay DNS a través de la lista de búsqueda, y el gateway luego lo rechaza porque el header Host no está en la política.
+claim: Un nombre corto de Service pasa el relay DNS por la lista de búsqueda, y el gateway lo rechaza porque el Host falta en la política.
 caption: Lee cada fila desde el nombre hasta el resultado. La primera comprobación es el relay DNS y la segunda es atenet-egress. De capture/lab/K-kagent/session1/turn5-egress.out y capture/lab/K-kagent/session1/egress-policy-actor.yaml.
 ```
 
-La reparación está de tu lado. Escribe nombres completos en la política, y dale al agente nombres completos en su configuración, sus prompts, y sus definiciones de herramientas. No probamos una regla para el nombre corto. Los nombres completos funcionaron en cada run, así que úsalos.
+La reparación está de tu lado. Escribe nombres completos en la política, y dale al agente nombres completos en su configuración, sus prompts, y sus definiciones de herramientas. No probamos una regla para el nombre corto. Los nombres completos funcionaron en cada ejecución, así que úsalos.
 
 ## Qué tan rápido llega un cambio de política a DNS
 
@@ -111,21 +111,21 @@ note: El update devolvió a las 10:56:39.119. Los primeros cinco de 40 muestras.
 10:56:41 com=status: NOERROR org=status: NOERROR
 ```
 
-**Medimos** seis cambios de política en un segundo guest de servidor x86 (16 vCPU, 23 GB): una regla agregada y dos reglas quitadas en cada dataplane. En cinco de los seis, la primera muestra con la respuesta nueva vino dentro de 2 s del update. En el sexto vino dentro de 3 s. Nuestro intervalo de sondeo era de unos 2 s, así que no podemos dar un número más fino.
+**Medimos** seis cambios de política en un segundo guest de servidor x86 (16 vCPU, 23 GB). Una regla agregada y dos reglas quitadas en cada dataplane. En cinco de los seis, la primera muestra con la respuesta nueva vino dentro de 2 s del update. En el sexto vino dentro de 3 s. Nuestro intervalo de sondeo era de unos 2 s, así que no podemos dar un número más fino.
 
-Un run no encajó. En el dataplane Envoy agregamos una regla para `example.com`, un nombre que el actor nunca había consultado, y esperamos 12 segundos. Las peticiones que terminaron 14 s y 16 s después del update aún fallaron con `Could not resolve host`. Una petición a los 18 s funcionó. Vimos esta demora una vez y no la reproducimos, así que no podemos nombrar su causa.
+Una ejecución no encajó. En el dataplane Envoy agregamos una regla para `example.com`, un nombre que el actor nunca había consultado, y esperamos 12 segundos. Las peticiones que terminaron 14 s y 16 s después del update aún fallaron con `Could not resolve host`. Una petición a los 18 s funcionó. Vimos esta demora una vez y no la reproducimos, así que no podemos nombrar su causa.
 
 ```figure
 id: fig-6-3b
 kind: timeline
 title: respuestas de DNS después de un cambio de política
-claim: En nuestros runs sondeados una regla nueva llegó a DNS dentro de 3 segundos, y en un run sin sondeo en Envoy el nombre se quedó sin resolver durante 16 segundos.
+claim: En nuestros runs sondeados una regla nueva llegó a DNS en 3 segundos, y en un run sin sondeo en Envoy el nombre quedó sin resolver 16 s.
 caption: Lee cada pista de izquierda a derecha. Cero es el momento en que devolvió el comando de update. El rosa marca búsquedas fallidas y el violeta marca respuestas. De capture/lab/F-egress/envoy/40-supplement.txt, capture/lab/F-egress/agentgateway/40-supplement.txt, y capture/lab/F-egress/envoy/20-results.txt.
 ```
 
 Planea para el caso lento, porque muchas herramientas reportan un fallo de DNS una vez y se detienen. Escribe la política antes de que el actor haga su primera petición. Cuando agregues un host a un actor en ejecución, espera y reintenta por 20 segundos antes de reportar un fallo.
 
-Un comportamiento que no probamos, y que debes conocer del código. Cuando el relay no puede refrescar la política, conserva la última política que leyó y responde desde ella {{code}}. El gateway hace lo contrario y rechaza peticiones cuando no puede leer la política. Un host removido por tanto puede conservar su respuesta de DNS durante una caída del control plane, y la conexión aún falla en el gateway.
+Un comportamiento que no probamos, y que debes conocer del código. Cuando el relay no puede refrescar la política, conserva la última política que leyó y responde desde ella {{code}}. El gateway hace lo contrario y rechaza peticiones cuando no puede leer la política. Un host removido puede conservar su respuesta DNS durante una caída del control plane. La conexión aún falla en el gateway.
 
 ```takeaways
 - Lee `NXDOMAIN` o `bad address` dentro de un actor como un nombre que ninguna regla lista, o que no existe.

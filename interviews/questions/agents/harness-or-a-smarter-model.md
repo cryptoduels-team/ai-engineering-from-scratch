@@ -35,26 +35,26 @@ Hoy la ingeniería que carga el peso está alrededor del modelo, no dentro de é
 | Tres frameworks abiertos en un benchmark | Ninguno | Alrededor del 50 por ciento de completitud de tareas |
 | Un web agent en contexto largo | Contexto más largo | De 40-50 por ciento a menos de 10 por ciento, sobre todo loops infinitos y pérdida de objetivo |
 
-Las dos últimas filas son el argumento contra esperar. Los loops infinitos y la pérdida de objetivo no son fallas de reasoning. Son un presupuesto de turnos faltante, un state file faltante y un scope faltante.
+Las dos últimas filas son el argumento contra esperar. Los bucles infinitos y la pérdida de objetivo no son fallas de reasoning. Son un presupuesto de turnos faltante, un state file faltante y un scope faltante.
 
 ### De qué está hecho el harness
 
-Las siete superficies son una capa de cara al usuario. Debajo de ellas están las primitivas que todo sistema de producción confiable ya tiene: funciones, workers, triggers, un runtime, un wire, colas, persistencia de sesión y una política de autorización. El loop del agent es un worker que consume eventos, llama funciones, escribe registros y emite triggers. Nada de eso es específico de esta generación de modelo, y nada de eso desaparece cuando el modelo mejora.
+Las siete superficies son una capa de cara al usuario. Debajo de ellas están las primitivas que todo sistema de producción confiable ya tiene: funciones, workers, triggers, un runtime, un wire, colas, persistencia de sesión y una política de autorización. El bucle del agent es un worker que consume eventos, llama funciones, escribe registros y emite triggers. Nada de eso es específico de esta generación de modelo, y nada de eso desaparece cuando el modelo mejora.
 
 ### Lo que el leadership tiene bien
 
-Los modelos sí absorben los trucos del harness. Un patrón que hace dos años era un truco de prompt hoy es nativo, y el esquema de thought-token del loop original se volvió un canal de reasoning. La afirmación honesta no es que el harness gane para siempre. Es que hoy la carga está alrededor del modelo, y que las primitivas que construyas para sostenerla son las que necesitarías para cualquier sistema de producción, con modelo o sin él.
+Los modelos sí absorben los trucos del harness. Un patrón que hace dos años era un truco de prompt hoy es nativo, y el esquema de thought-token del bucle original se volvió un canal de reasoning. La afirmación honesta no es que el harness gane para siempre. Es que hoy la carga está alrededor del modelo, y que las primitivas que construyas para sostenerla son las que necesitarías para cualquier sistema de producción, con modelo o sin él.
 
 ### La propuesta al leadership
 
-Construye las superficies como primitivas, no como texto de prompt. Mantén el state, el scope, el feedback, el gate y el handoff como archivos y comprobaciones que no saben qué modelo está en el loop. Cuando llegue el siguiente modelo, cámbialo y mantén las superficies. El trabajo de harness no es una apuesta contra el modelo. Es la parte del sistema que conservas.
+Construye las superficies como primitivas, no como texto de prompt. Mantén el state, el scope, el feedback, el gate y el handoff como archivos y comprobaciones que no saben qué modelo está en el bucle. Cuando llegue el siguiente modelo, cámbialo y mantén las superficies. El trabajo de harness no es una apuesta contra el modelo. Es la parte del sistema que conservas.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** ¿Cuál de los recibos es la evidencia más débil, y por qué? Expected: la tasa de falla enterprise, porque es una cifra de encuesta sin una comparación controlada, mientras que el cambio de puesto en el benchmark mantuvo el modelo fijo.
-- **Nivel 3:** Un modelo más nuevo deja de necesitar el detector de repeticiones. ¿Qué eliminas? Expected: nada todavía, porque el detector es un trigger más una función que cuesta poco, y lo eliminas solo cuando los datos de trace muestran que nunca se dispara.
-- **Nivel 4:** ¿Cómo haces visible la inversión en harness al leadership cada trimestre? Expected: corre el mismo conjunto de tareas con y sin las superficies sobre el modelo actual, reporta completitud, violaciones de scope e intervenciones, y muestra la brecha.
-- **Nivel 4:** ¿Cuál es la pieza de harness más propensa a ser absorbida por los modelos la próxima? Expected: una elección razonada, como la autocorrección sobre errores de herramienta, con el argumento de que el modelo ve la observación y la superficie solo la formatea.
+- **Nivel 3:** ¿Cuál de los recibos es la evidencia más débil, y por qué? Esperado: la tasa de falla enterprise, porque es una cifra de encuesta sin una comparación controlada, mientras que el cambio de puesto en el benchmark mantuvo el modelo fijo.
+- **Nivel 3:** Un modelo más nuevo deja de necesitar el detector de repeticiones. ¿Qué eliminas? Esperado: nada todavía, porque el detector es un trigger más una función que cuesta poco, y lo eliminas solo cuando los datos de trace muestran que nunca se dispara.
+- **Nivel 4:** ¿Cómo haces visible la inversión en harness al leadership cada trimestre? Esperado: corre el mismo conjunto de tareas con y sin las superficies sobre el modelo actual, reporta completitud, violaciones de scope e intervenciones, y muestra la brecha.
+- **Nivel 4:** ¿Cuál es la pieza de harness más propensa a ser absorbida por los modelos la próxima? Esperado: una elección razonada, como la autocorrección sobre errores de herramienta, con el argumento de que el modelo ve la observación y la superficie solo la formatea.
 
 ## Respuestas equivocadas
 

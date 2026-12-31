@@ -89,6 +89,53 @@
   }
 
   var doc = root.document;
+
+  // Spanish chrome map: visible labels resolve here from the reader's language
+  // so the walkthrough renders translated; other languages keep the English
+  // source text.
+  var WT_ES = {
+    'Pin while reading': 'Fijar mientras lees',
+    'Pinned beside the text. Unpin': 'Fijada junto al texto. Soltar',
+    'Pinned figure': 'Figura fijada',
+    'Show in lesson': 'Mostrar en la lección',
+    'Unpin figure': 'Soltar la figura',
+    'Keep this figure on screen while you read the code below': 'Mantén esta figura en pantalla mientras lees el código de abajo',
+    'Revisit · completed ': 'Revisitar · completada ',
+    'Good. This lesson is now retired from review.': 'Bien. Esta lección sale del ciclo de repaso.',
+    'Opening the lesson. It will come back for review tomorrow.': 'Abriendo la lección. Volverá para repasar mañana.',
+    'Snoozed. It will come back on a later visit.': 'Pospuesto. Volverá en una visita posterior.',
+    'This browser did not save your answer. Try again.': 'Este navegador no guardó tu respuesta. Inténtalo de nuevo.',
+    'Before you start the exercises, explain the main idea of this earlier lesson in two sentences, from memory. Then check.': 'Antes de empezar los ejercicios, explica de memoria la idea principal de esta lección anterior en dos frases. Luego compruébalo.',
+    'Check against its one-line summary': 'Compruébalo con su resumen de una línea',
+    'I could explain it': 'Puedo explicarlo',
+    'Not yet. Open the lesson': 'Todavía no. Abrir la lección',
+    'Later': 'Más tarde'
+  };
+
+  function wtIsSpanish() {
+    if (typeof root.AIFS_currentLang === 'function') return root.AIFS_currentLang() === 'es';
+    try { return root.localStorage.getItem('lang') === 'es'; } catch (_) { return false; }
+  }
+
+  function wtText(text) {
+    if (!wtIsSpanish()) return text;
+    return Object.prototype.hasOwnProperty.call(WT_ES, text) ? WT_ES[text] : text;
+  }
+
+  function wtDaysAgo(then, now) {
+    var text = daysAgo(then, now);
+    if (!wtIsSpanish()) return text;
+    if (text === 'today') return 'hoy';
+    if (text === 'yesterday') return 'ayer';
+    var match = text.match(/^(\d+) days ago$/);
+    return match ? 'hace ' + match[1] + ' días' : text;
+  }
+
+  function wtNextDaysMessage(nextDays) {
+    if (!wtIsSpanish()) return 'Good. You will see it again in ' + nextDays + ' days.';
+    return 'Bien. Volverás a verlo en ' + nextDays + ' días.';
+  }
+
   var reduced = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var cleanups = [];
   var splitPaused = false;
@@ -147,16 +194,16 @@
 
   function createDock() {
     var dock = make('aside', 'wt-dock');
-    dock.setAttribute('aria-label', 'Pinned figure');
+    dock.setAttribute('aria-label', wtText('Pinned figure'));
     dock.hidden = true;
     var head = make('div', 'wt-dock-head');
-    var back = make('button', 'wt-dock-btn', 'Show in lesson');
+    var back = make('button', 'wt-dock-btn', wtText('Show in lesson'));
     back.type = 'button';
     var close = make('button', 'wt-dock-btn wt-dock-close');
     close.type = 'button';
-    close.setAttribute('aria-label', 'Unpin figure');
+    close.setAttribute('aria-label', wtText('Unpin figure'));
     close.innerHTML = '<span aria-hidden="true">&times;</span>';
-    head.appendChild(make('span', 'wt-dock-title', 'Pinned figure'));
+    head.appendChild(make('span', 'wt-dock-title', wtText('Pinned figure')));
     head.appendChild(back);
     head.appendChild(close);
     var body = make('div', 'wt-dock-body');
@@ -173,7 +220,7 @@
       pinned = null;
       current.bar.parentNode.insertBefore(current.figure, current.bar);
       current.bar.style.minHeight = '';
-      current.button.textContent = 'Pin while reading';
+      current.button.textContent = wtText('Pin while reading');
       current.button.setAttribute('aria-pressed', 'false');
       current.bar.classList.remove('is-pinned');
       dock.hidden = true;
@@ -190,7 +237,7 @@
       entry.auto = Boolean(auto);
       pinned = entry;
       body.appendChild(entry.figure);
-      entry.button.textContent = 'Pinned beside the text. Unpin';
+      entry.button.textContent = wtText('Pinned beside the text. Unpin');
       entry.button.setAttribute('aria-pressed', 'true');
       entry.bar.classList.add('is-pinned');
       dock.hidden = false;
@@ -204,10 +251,10 @@
 
     function add(figure) {
       var bar = make('div', 'wt-figbar');
-      var button = make('button', 'wt-pin-btn', 'Pin while reading');
+      var button = make('button', 'wt-pin-btn', wtText('Pin while reading'));
       button.type = 'button';
       button.setAttribute('aria-pressed', 'false');
-      button.title = 'Keep this figure on screen while you read the code below';
+      button.title = wtText('Keep this figure on screen while you read the code below');
       bar.appendChild(button);
       figure.parentNode.insertBefore(bar, figure.nextSibling);
       if (!figure.dataset.lfMounted && root.MutationObserver) {
@@ -373,21 +420,21 @@
     card.setAttribute('aria-labelledby', 'wtRevisitTitle');
     var heading = make('p', 'wt-revisit-title', meta.name);
     heading.id = 'wtRevisitTitle';
-    card.appendChild(make('p', 'wt-revisit-label', 'Revisit · completed ' + daysAgo(lesson.completedAt, now)));
+    card.appendChild(make('p', 'wt-revisit-label', wtText('Revisit · completed ') + wtDaysAgo(lesson.completedAt, now)));
     card.appendChild(heading);
-    card.appendChild(make('p', 'wt-revisit-prompt', 'Before you start the exercises, explain the main idea of this earlier lesson in two sentences, from memory. Then check.'));
+    card.appendChild(make('p', 'wt-revisit-prompt', wtText('Before you start the exercises, explain the main idea of this earlier lesson in two sentences, from memory. Then check.')));
     if (meta.summary) {
       var details = make('details', 'wt-revisit-check');
-      details.appendChild(make('summary', '', 'Check against its one-line summary'));
+      details.appendChild(make('summary', '', wtText('Check against its one-line summary')));
       details.appendChild(make('p', '', meta.summary));
       card.appendChild(details);
     }
     var actions = make('div', 'wt-revisit-actions');
-    var recalled = make('button', 'wt-revisit-btn is-primary', 'I could explain it');
+    var recalled = make('button', 'wt-revisit-btn is-primary', wtText('I could explain it'));
     recalled.type = 'button';
-    var open = make('a', 'wt-revisit-btn', 'Not yet. Open the lesson');
+    var open = make('a', 'wt-revisit-btn', wtText('Not yet. Open the lesson'));
     open.href = 'lesson?path=' + encodeURIComponent(path);
-    var later = make('button', 'wt-revisit-btn is-quiet', 'Later');
+    var later = make('button', 'wt-revisit-btn is-quiet', wtText('Later'));
     later.type = 'button';
     actions.appendChild(recalled);
     actions.appendChild(open);
@@ -403,7 +450,7 @@
     function finish(outcome, message) {
       if (recorded) return;
       if (!writeJson(REVISIT_KEY, recordRevisit(readJson(REVISIT_KEY) || {}, path, outcome, Date.now()))) {
-        status.textContent = 'This browser did not save your answer. Try again.';
+        status.textContent = wtText('This browser did not save your answer. Try again.');
         return;
       }
       recorded = true;
@@ -415,12 +462,12 @@
       var latest = readJson(REVISIT_KEY) || {};
       var step = (latest[path] && latest[path].step || 0) + 1;
       var nextDays = INTERVAL_DAYS[step];
-      finish('recalled', nextDays ? 'Good. You will see it again in ' + nextDays + ' days.' : 'Good. This lesson is now retired from review.');
+      finish('recalled', nextDays ? wtNextDaysMessage(nextDays) : wtText('Good. This lesson is now retired from review.'));
     });
     on(open, 'click', function () {
-      finish('forgot', 'Opening the lesson. It will come back for review tomorrow.');
+      finish('forgot', wtText('Opening the lesson. It will come back for review tomorrow.'));
     });
-    on(later, 'click', function () { finish('later', 'Snoozed. It will come back on a later visit.'); });
+    on(later, 'click', function () { finish('later', wtText('Snoozed. It will come back on a later visit.')); });
 
     var anchor = article.querySelector('#exercises, #key-terms, .lesson-nav-bottom');
     if (anchor) anchor.parentNode.insertBefore(card, anchor);

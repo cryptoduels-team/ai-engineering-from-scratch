@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 344" role="img" aria-labelledby="fig-6-6-title fig-6-6-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-6-6-title">Memoria en idle de cada dataplane, container por container</title>
+  <title id="fig-6-6-title">Memoria en reposo de cada dataplane, contenedor por contenedor</title>
   <desc id="fig-6-6-desc">Dos barras apiladas en un eje de 0 a 100 MB. El dataplane Envoy tiene 5 containers que retienen 91 MB en total: atenet-router y envoy en el pod atenet-router, y envoy, ext-proc, y sdsmint en el pod atenet-egress. Solo sdsmint retiene la CA key. El dataplane agentgateway tiene 2 containers que retienen 38 MB en total: un container agentgateway en cada pod. El container agentgateway en atenet-egress retiene la CA key.</desc>
   <line x1="228" y1="40" x2="228" y2="300" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.2"/>
   <line x1="326" y1="40" x2="326" y2="300" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.2"/>
@@ -76,5 +76,5 @@
   <text x="522" y="318" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">80</text>
   <line x1="620" y1="300" x2="620" y2="305" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="620" y="318" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">100</text>
-  <text x="375" y="336" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">MB de memoria en idle, una muestra por container</text>
+  <text x="375" y="336" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">MB de memoria en reposo, una muestra por contenedor</text>
 </svg>

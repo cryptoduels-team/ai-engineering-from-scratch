@@ -17,13 +17,13 @@ Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | array float | `(N, 2)` | los puntos de entrenamiento |
-| `y` | array int | `(N,)` | la clase de cada punto, de 0 a 3 |
+| `X` | arreglo de tipo float | `(N, 2)` | los puntos de entrenamiento |
+| `y` | arreglo de tipo int | `(N,)` | la clase de cada punto, de 0 a 3 |
 | `rng` | `np.random.Generator` | | la única fuente de números aleatorios, si necesitas alguno |
 | `model` | cualquiera | | el valor que devuelve `train` |
 
 - `train` devuelve el modelo. El modelo puede ser cualquier valor de Python, por ejemplo un dict de arrays.
-- `predict_proba` devuelve un array float de forma `(M, 4)` para una entrada de forma `(M, 2)`. Cada fila suma 1.
+- `predict_proba` devuelve un arreglo de tipo float de forma `(M, 4)` para una entrada de forma `(M, 2)`. Cada fila suma 1.
 
 ## Restricciones
 
@@ -32,9 +32,9 @@ Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez
 - Los objetivos también aplican cuando una clase tiene el 85 por ciento de los puntos.
 - `predict_proba` debe dar probabilidades finitas para puntos lejos de los datos, por ejemplo `(1000, 1000)`.
 - La misma semilla debe dar el mismo modelo. No cambies `X` ni `y`.
-- Usa solo numpy. Un Envío completo tiene un límite de 15 segundos.
+- Usa solo NumPy. Un Envío completo tiene un límite de 15 segundos.
 
-## Examples
+## Ejemplos
 
 ```python
 X, y = make_blobs(400, np.random.default_rng(0))

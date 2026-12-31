@@ -44,7 +44,7 @@ Si el worker 3 falla en ReAct, el bucle tiene que razonar a partir del error en 
 
 ### Destilación del planner
 
-El segundo resultado del artículo: como el planner no ve las observaciones, puedes hacer fine-tuning de un modelo de 7B sobre salidas del planner de un profesor de 175B. El modelo pequeño se encarga de la planificación; el modelo grande no hace falta en inferencia. Esto ya es estándar — muchos agentes de producción en 2026 usan un planner pequeño y un executor grande, o al revés.
+El segundo resultado del artículo: como el planner no ve las observaciones, puedes hacer un ajuste fino de un modelo de 7B sobre salidas del planner de un profesor de 175B. El modelo pequeño se encarga de la planificación; el modelo grande no hace falta en inferencia. Esto ya es estándar — muchos agentes de producción en 2026 usan un planner pequeño y un executor grande, o al revés.
 
 ### Plan-and-Execute (2023)
 
@@ -52,7 +52,7 @@ La publicación de agosto de 2023 del equipo de LangChain generalizó ReWOO en u
 
 ### Plan-and-Act (Erdogan et al., arXiv:2503.09572, ICML 2025)
 
-Plan-and-Act escala el patrón a agentes web y móviles de horizonte largo. La contribución clave son los datos de planes sintéticos: un generador de trayectorias etiquetadas produce datos de entrenamiento donde el plan es explícito. Se usan para hacer fine-tuning de modelos planner que siguen funcionando más allá de 30–50 pasos en tareas tipo WebArena, donde una única trayectoria de ReAct pierde coherencia.
+Plan-and-Act escala el patrón a agentes web y móviles de horizonte largo. La contribución clave son los datos de planes sintéticos: un generador de trayectorias etiquetadas produce datos de entrenamiento donde el plan es explícito. Se usan para hacer un ajuste fino de modelos planner que siguen funcionando más allá de 30–50 pasos en tareas tipo WebArena, donde una única trayectoria de ReAct pierde coherencia.
 
 ### Cuándo elegir cada uno
 
@@ -114,7 +114,7 @@ LangGraph incluye Plan-and-Execute como receta (`create_react_agent` para ReAct,
 | Plan-and-Execute | «El patrón plan-execute de LangChain» | ReWOO con un nodo replanner opcional tras la ejecución |
 | Plan-and-Act | «Plan-execute escalado» | División explícita planner/executor con datos de entrenamiento de planes sintéticos para tareas de horizonte largo |
 | Referencia de evidencia | «#E1, #E2, ...» | Marcador de posición de un nodo del plan que se sustituye por la salida de un worker anterior al despacharlo |
-| Destilación del planner | «Planner pequeño, executor grande» | Hacer fine-tuning de un modelo pequeño con trazas de planner de un profesor grande |
+| Destilación del planner | «Planner pequeño, executor grande» | Hacer un ajuste fino de un modelo pequeño con trazas de planner de un profesor grande |
 | Eficiencia de tokens | «Menos idas y vueltas» | 5x menos tokens en HotpotQA frente a ReAct, según el artículo |
 | Executor de DAG | «Despachador topológico» | Ejecuta los nodos del plan en orden de dependencias; en paralelo a cada nivel |
 

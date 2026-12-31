@@ -1,23 +1,23 @@
-# Lesson Template
+# Plantilla de lección
 
-Use this template when creating a new lesson. Copy the folder structure and fill in the content.
+Usa esta plantilla al crear una lección nueva. Copia la estructura de carpetas y completa el contenido.
 
-## Folder Structure
+## Estructura de carpetas
 
-| Path | What it holds |
+| Ruta | Qué contiene |
 |---|---|
-| `code/main.py` | primary implementation |
-| `code/main.ts` | TypeScript version, if applicable |
-| `code/main.rs` | Rust version, if applicable |
-| `code/main.jl` | Julia version, if applicable |
-| `code/tests/` | 5 or more tests |
-| `notebook/lesson.ipynb` | Jupyter notebook for experimentation |
-| `docs/en.md` | lesson documentation |
-| `quiz.json` | 6 questions: 1 pre, 3 check, 2 post |
-| `outputs/prompt-*.md` | prompts produced by this lesson |
-| `outputs/skill-*.md` | skills produced by this lesson |
+| `code/main.py` | implementación principal |
+| `code/main.ts` | versión en TypeScript, si aplica |
+| `code/main.rs` | versión en Rust, si aplica |
+| `code/main.jl` | versión en Julia, si aplica |
+| `code/tests/` | 5 pruebas o más |
+| `notebook/lesson.ipynb` | cuaderno de Jupyter para experimentar |
+| `docs/en.md` | documentación de la lección |
+| `quiz.json` | 6 preguntas: 1 previa, 3 de control, 2 posteriores |
+| `outputs/prompt-*.md` | prompts producidos por esta lección |
+| `outputs/skill-*.md` | habilidades producidas por esta lección |
 
-## Documentation Format (docs/en.md)
+## Formato de documentación (docs/en.md)
 
 ```markdown
 # [Lesson Title]
@@ -29,77 +29,77 @@ Use this template when creating a new lesson. Copy the folder structure and fill
 **Prerequisites:** [List prior lessons needed]
 **Time:** ~[estimated time] minutes
 
-## The Problem
+## El problema
 
-[2-3 paragraphs. What can't you do without this? Why should you care?
-Make it concrete — show a scenario where not knowing this hurts.]
+[2-3 párrafos. ¿Qué no puedes hacer sin esto? ¿Por qué debería importarte?
+Sé concreto: muestra un escenario en el que no conocer esto te perjudica.]
 
-## The Concept
+## El concepto
 
-[Explain with diagrams and intuition. No code yet.
-Use Mermaid or SVG diagrams, tables, or a registered `figure` fence. No ASCII diagrams.
-Build mental models before implementation.]
+[Explica con diagramas e intuición. Aún sin código.
+Usa diagramas Mermaid o SVG, tablas o un bloque `figure` registrado. Nada de diagramas ASCII.
+Construye modelos mentales antes de la implementación.]
 
-## Build It
+## Construir
 
-[Step-by-step implementation from scratch.
-Start with the simplest version, then add complexity.
-Every code block should be runnable on its own.]
+[Implementación paso a paso desde cero.
+Empieza por la versión más simple y luego añade complejidad.
+Cada bloque de código debe poder ejecutarse por sí solo.]
 
-### Step 1: [Name]
+### Paso 1: [Nombre]
 
-[Explanation]
+[Explicación]
 
-    [code block]
+    [bloque de código]
 
-### Step 2: [Name]
+### Paso 2: [Nombre]
 
-[Explanation]
+[Explicación]
 
-    [code block]
+    [bloque de código]
 
-[...continue...]
+[...continúa...]
 
-## Use It
+## Usar
 
-[Now show how frameworks/libraries do the same thing.
-Compare your from-scratch version to the library version.
-This proves the concept and introduces practical tools.]
+[Ahora muestra cómo hacen lo mismo los frameworks y las bibliotecas.
+Compara tu versión desde cero con la versión de la biblioteca.
+Esto demuestra el concepto e introduce herramientas prácticas.]
 
-## Ship It
+## Publicar
 
-[What reusable artifact does this lesson produce?
-Could be a prompt, a skill, an agent, an MCP server, or a tool.
-Include it here and save it in the outputs/ folder.]
+[¿Qué artefacto reutilizable produce esta lección?
+Puede ser un prompt, una habilidad, un agente, un servidor MCP o una herramienta.
+Inclúyelo aquí y guárdalo en la carpeta outputs/.]
 
-## Exercises
+## Ejercicios
 
-1. [Easy — reinforce the core concept]
-2. [Medium — apply it to a different problem]
-3. [Hard — extend or combine with prior lessons]
+1. [Fácil: refuerza el concepto central]
+2. [Medio: aplícalo a un problema distinto]
+3. [Difícil: amplíalo o combínalo con lecciones anteriores]
 
-## Key Terms
+## Términos clave
 
-| Term | What people say | What it actually means |
+| Término | Lo que se dice | Lo que significa en realidad |
 |------|----------------|----------------------|
-| [term] | [common misconception] | [actual definition] |
+| [término] | [idea errónea común] | [definición real] |
 
-## Further Reading
+## Lecturas adicionales
 
-- [Resource 1](url) — [why it's worth reading]
-- [Resource 2](url) — [why it's worth reading]
+- [Recurso 1](url) — [por qué vale la pena leerlo]
+- [Recurso 2](url) — [por qué vale la pena leerlo]
 ```
 
-## Code File Guidelines
+## Guías para los archivos de código
 
-- Code must run without errors
-- No comments — code should be self-explanatory
-- Use the language that fits best for the topic
-- Include a `requirements.txt` or equivalent if there are dependencies
-- Start simple, build up complexity
-- Every function and class should have a clear purpose
+- El código debe ejecutarse sin errores
+- Sin comentarios: el código debe explicarse por sí solo
+- Usa el lenguaje que mejor se ajuste al tema
+- Incluye un `requirements.txt` o equivalente si hay dependencias
+- Empieza simple y añade complejidad
+- Cada función y cada clase deben tener un propósito claro
 
-## Output File Format
+## Formato de los archivos de salida
 
 ### Prompts
 
@@ -114,7 +114,7 @@ lesson: [lesson number]
 [Prompt content]
 ```
 
-### Skills
+### Habilidades
 
 ```markdown
 ---

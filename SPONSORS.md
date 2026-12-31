@@ -6,17 +6,17 @@ en 20 fases. El trabajo lo construye y mantiene [Rohit Ghumare](https://github.c
 Los patrocinios en efectivo financian el tiempo que cuesta publicar lecciones, mantener el
 sitio en pie y responder la cola de issues. El hardware de producción se trata por separado
 bajo la política de [Hardware Lab Partner](#hardware-lab-partner). No se aceptan créditos de
-servicios, equity ni acuerdos de «escribimos tu contenido». Ver [Hard rules](#hard-rules).
+servicios, equity ni acuerdos de «escribimos tu contenido». Ver [Reglas estrictas](#reglas-estrictas).
 
 Si tú o tu empresa quieren apoyar el plan de estudios, esta página es la tarifa.
 
 ## Patrocinadores
 
-| Sponsor | Description |
+| Patrocinador | Descripción |
 |---|---|
 | <a href="https://serpapi.com/ai-engineering-from-scratch"><picture><source media="(prefers-color-scheme: dark)" srcset="https://serpapi.com/assets/media_kit/logo-with-wordmark-white.svg"><img src="https://serpapi.com/assets/media_kit/logo-with-wordmark.svg" alt="SerpApi" width="180"></picture></a> | API de búsqueda web para tus aplicaciones de IA. Disponible en Markdown y JSON para cualquier integración. |
 
-## How to sponsor
+## Cómo patrocinar
 
 Los nombres, logos, enlaces y asignaciones de nivel de los sponsors los gestiona el
 mantenedor. Los cambios de patrocinio no se aceptan mediante pull requests de colaboradores.
@@ -75,12 +75,12 @@ publicación dev con un millón de page views mensuales.
 | **Bronze** | $250 | 3 meses | Fila solo de texto en el bloque de sponsors del README, nombre en BACKERS.md, un tuit el día del lanzamiento agradeciendo el nivel |
 | **Silver** | $750 | 6 meses | Logo pequeño (máx. 120×40) en la fila de sponsors del README, listado como uno de los proveedores soportados en las lecciones de API cuando aplique, agradecimiento trimestral en las release notes |
 | **Gold** | $2,000 | 6 meses | Logo mediano (máx. 200×60) en el README + fila dedicada en la página de sponsors del sitio del plan de estudios + un co-feature en X / LinkedIn por trimestre |
-| **Platinum** | $5,000 | 12 meses, máx. 1 partner | Logo hero above the fold + nombre en cada post de release notes durante el término + una lección de integración dedicada bajo Phase 11 o Phase 14, escrita por el mantenedor con el mismo estándar editorial que el resto del plan de estudios |
-| **Diamond / Title Partner** | $10,000 | 12 meses, máx. 1 partner | Colocación única de title-partner en el bloque de sponsors del README y en la página de sponsors + logo hero above the fold + nombre en cada post de release notes + una lección de integración escrita por el mantenedor + reporte trimestral de audiencia y co-feature en X / LinkedIn |
+| **Platinum** | $5,000 | 12 meses, máx. 1 partner | Logo destacado sobre el pliegue + nombre en cada post de release notes durante el término + una lección de integración dedicada bajo Phase 11 o Phase 14, escrita por el mantenedor con el mismo estándar editorial que el resto del plan de estudios |
+| **Diamond / Title Partner** | $10,000 | 12 meses, máx. 1 partner | Colocación única de title-partner en el bloque de sponsors del README y en la página de sponsors + logo destacado sobre el pliegue + nombre en cada post de release notes + una lección de integración escrita por el mantenedor + reporte trimestral de audiencia y co-feature en X / LinkedIn |
 
 Los precios están calibrados contra las páginas públicas de sponsors de proyectos open-source
 comparables, las métricas de arriba y las tarifas estándar de sponsors de devblogs a la escala
-de 100-250K visitantes mensuales (ver [Pricing anchors](#pricing-anchors) abajo).
+de 100-250K visitantes mensuales (ver [Anclas de precio](#anclas-de-precio) abajo).
 
 ## Hardware Lab Partner
 
@@ -95,7 +95,7 @@ relevante. El hardware no otorga automáticamente un nivel de patrocinio en efec
 
 Contacta al [mantenedor](https://github.com/rohitg00) antes de enviar hardware.
 
-## Hard rules
+## Reglas estrictas
 
 Estas reglas no son negociables. A los sponsors que no puedan aceptarlas se les declina con
 amabilidad.
@@ -128,12 +128,11 @@ amabilidad.
 ## Contrapropuestas de futuros sponsors
 
 Si tu empresa tiene una propuesta diferente, lo correcto es leer la escalera de niveles y las
-hard rules, y luego proponer un nivel y un término concretos en tu primer email. No abras con
-«¿qué tal si te cambiamos créditos gratis por una colocación hero?» ni «nos gustaría escribir
-la integración nosotros mismos»: esas propuestas ya están declinadas de antemano por las hard
-rules de arriba, y el email terminará con un enlace de vuelta a esta página.
+reglas estrictas, y luego proponer un nivel y un término concretos en tu primer email. No abras con «¿qué tal si te cambiamos créditos gratis por una colocación hero?» ni «nos gustaría escribir
+la integración nosotros mismos»: esas propuestas ya están declinadas de antemano por las reglas
+estrictas de arriba, y el email terminará con un enlace de vuelta a esta página.
 
-## Pricing anchors
+## Anclas de precio
 
 Los montos de los niveles de arriba están anclados contra (a) las páginas públicas de sponsors
 de proyectos open-source comparables y (b) las tarifas estándar de slots de sponsor para

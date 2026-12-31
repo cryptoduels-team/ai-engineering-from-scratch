@@ -1,15 +1,15 @@
-# Configuration Drift Explainer
+# Explicador de deriva de configuración
 
-Help a developer compare declared defaults, environment overrides and observed JSON configuration. Preserve precedence and redaction rules, expose shadowed values, and attach every explanation to its source file or variable name. Export a drift report that an assistant can consume without receiving secret values.
+Ayuda a un desarrollador a comparar valores predeterminados declarados, sobrescrituras de entorno y configuración JSON observada. Preserva la precedencia y las reglas de redacción, expone los valores tapados y ata cada explicación a su archivo o nombre de variable de origen. Exporta un informe de deriva que un asistente puede consumir sin recibir valores secretos.
 
-Standard libraries only. Four stages, approximately eight hours. Go implementations are exercised by the grader.
+Solo la biblioteca estándar. Cuatro etapas, unas ocho horas. Las implementaciones en Go son ejercitadas por el calificador.
 
-## Build it
+## Constrúyelo
 
-1. [Load named configuration layers](stages/01-load-layers/docs/en.md)
-2. [Resolve precedence with provenance](stages/02-resolve-provenance/docs/en.md)
-3. [Compare effective values](stages/03-compare-effective-values/docs/en.md)
-4. [Export redacted CI evidence](stages/04-export-ci-evidence/docs/en.md)
+1. [Carga capas de configuración con nombre](stages/01-load-layers/docs/en.md)
+2. [Resuelve la precedencia con procedencia](stages/02-resolve-provenance/docs/en.md)
+3. [Compara los valores efectivos](stages/03-compare-effective-values/docs/en.md)
+4. [Exporta evidencia de CI redactada](stages/04-export-ci-evidence/docs/en.md)
 
 ```bash
 python3 scripts/project_test.py configuration-drift-explainer --init /tmp/configuration-drift-explainer-work
@@ -17,9 +17,9 @@ python3 scripts/project_test.py configuration-drift-explainer --stage 1 --path /
 python3 scripts/project_test.py configuration-drift-explainer --all --solution --strict
 ```
 
-The fresh starter fails until you implement it. Reference-solution runs never grant learner completion certificates.
+El espacio de trabajo nuevo falla hasta que lo implementes. Las ejecuciones de la solución de referencia nunca otorgan certificados de finalización al aprendiz.
 
-## Run your own configuration
+## Ejecuta tu propia configuración
 
 ```bash
 cd projects/configuration-drift-explainer/solution
@@ -29,16 +29,16 @@ go build -o /tmp/drift-explainer .
 /tmp/drift-explainer --input fixtures/config.json --check
 ```
 
-Input schema: `layers:[{name,values:{key:scalar}}]`, `observed:{key:scalar}`, optional `sensitive:[key]`. Later layers win. This explicitly flat contract does not merge nested objects or expand shell variables. Use named source identifiers, never secret values, in layer names.
+Esquema de entrada: `layers:[{name,values:{key:scalar}}]`, `observed:{key:scalar}` y `sensitive:[key]` opcional. Las capas posteriores tienen prioridad. Este contrato plano y explícito no fusiona objetos anidados ni expande variables de shell. Usa identificadores de origen con nombre, nunca valores secretos, en los nombres de capa.
 
-The version-1 report records equal, changed, missing and unexpected values plus ordered precedence history. Automatic redaction recognizes password, secret, token, api-key and credential key names; `sensitive` supplies additional exact keys. Redaction covers current and historical values, including unexpected observed keys. Classification happens before redaction. This naming heuristic cannot detect secrets hidden in an innocently named value; explicit classification belongs to the caller.
+El informe de versión 1 registra valores iguales, cambiados, faltantes e inesperados, más el historial de precedencia ordenado. La redacción automática reconoce los nombres de clave password, secret, token, api-key y credential; `sensitive` añade claves exactas adicionales. La redacción cubre los valores actuales e históricos, incluidas las claves observadas inesperadas. La clasificación ocurre antes de la redacción. Esta heurística de nombres no puede detectar secretos escondidos en un valor de nombre inocente; la clasificación explícita corresponde al llamador.
 
-The built binary returns 2 for `--check` drift. File exports use owner-only permissions on creation. See [Go JSON](https://pkg.go.dev/encoding/json) for encoding behavior.
+El binario compilado devuelve 2 para `--check` cuando hay deriva. Las exportaciones a archivo usan permisos solo para el propietario al crearse. Consulta [Go JSON](https://pkg.go.dev/encoding/json) para el comportamiento de codificación.
 
-## Completion evidence
+## Evidencia de finalización
 
 ```bash
 python3 scripts/project_test.py configuration-drift-explainer --all --path /tmp/configuration-drift-explainer-work --strict --report /tmp/configuration-drift-explainer-result.json
 ```
 
-Local reports are unsigned, self-reported evidence. The editable figures calculate illustrative values; the CLI runs the actual implementation.
+Los informes locales son evidencia autoinformada sin firma. Las figuras editables calculan valores ilustrativos; la CLI ejecuta la implementación real.

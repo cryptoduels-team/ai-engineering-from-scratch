@@ -1,6 +1,6 @@
 {
   "lesson": "07-tensorrt-llm-blackwell",
-  "title": "Hardware-Specialized Inference Compilation — FP8 and NVFP4 on Blackwell",
+  "title": "Compilación de inferencia especializada en hardware — FP8 y NVFP4 en Blackwell",
   "questions": [
     {
       "stage": "pre",

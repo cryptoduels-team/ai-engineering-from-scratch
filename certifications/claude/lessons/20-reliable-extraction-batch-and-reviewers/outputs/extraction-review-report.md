@@ -1,39 +1,47 @@
-# Extraction Review Report: Support Policy Changes
+---
+description: Cada registro incluye ID de política, fecha de vigencia o `null`, región, tipo de acción, umbral o `null`, fragmento de evidencia, versión de la fuente y estado de revisión.
+---
 
-## Extraction Contract
+# Informe de revisión de extracción: cambios de política de soporte
 
-Each record includes policy ID, effective date or `null`, region, action type,
-threshold or `null`, evidence span, source version, and review state. Unknown is
-representable and additional fields are rejected.
+## Contrato de extracción
 
-## Batch Manifest
+Cada registro incluye ID de política, fecha de vigencia o `null`, región, tipo
+de acción, umbral o `null`, fragmento de evidencia, versión de la fuente y
+estado de revisión. Lo desconocido es representable y los campos adicionales se
+rechazan.
 
-Job `policy-w32-review` contains 40 inputs joined by stable `custom_id`, source
-version, schema `policy-change-2`, and expected output. The fixture returns
-shuffled results with two dependency failures and preserves 38 successful
-records. The dated planning assumption is a 50% Message Batches cost reduction,
-an up-to-24-hour service window, and no guaranteed latency SLA; deployment must
-recheck the current API documentation.
+## Manifiesto de lote
 
-## Validation Layers
+El trabajo `policy-w32-review` contiene 40 entradas unidas por el `custom_id`
+estable, la versión de la fuente, el esquema `policy-change-2` y la salida
+esperada. El fixture devuelve resultados desordenados con dos fallos de
+dependencia y conserva 38 registros correctos. El supuesto de planificación
+fechado es una reducción de coste del 50% en Message Batches, una ventana de
+servicio de hasta 24 horas y ningún SLA de latencia garantizado; el despliegue
+debe volver a comprobar la documentación actual de la API.
 
-Syntax parsed 40 of 40. Schema accepted 40. Semantic validation rejected one
-deadline before its source effective date. Provenance validation rejected one
-invented threshold absent from its evidence span.
+## Capas de validación
 
-## Reviewer Findings
+La sintaxis analizó 40 de 40. El esquema aceptó 40. La validación semántica
+rechazó una fecha límite anterior a la fecha de vigencia de su fuente. La
+validación de procedencia rechazó un umbral inventado ausente de su fragmento de
+evidencia.
 
-An independent reviewer returned stable findings `REV-017` and `REV-018` with
-field, source span, reason, and disposition. It did not silently rewrite output.
+## Hallazgos del revisor
 
-## Adjudication
+Un revisor independiente devolvió los hallazgos estables `REV-017` y `REV-018`
+con campo, fragmento de la fuente, motivo y disposición. No reescribió la salida
+en silencio.
 
-The qualified policy owner set the unsupported threshold to `null`, confirmed
-the deadline exception, and recorded reason codes. Repeated ambiguity escalates
-instead of entering another retry.
+## Resolución
 
-## Metrics
+El responsable de política cualificado fijó el umbral no respaldado en `null`,
+confirmó la excepción de la fecha límite y registró códigos de motivo. La
+ambigüedad repetida escala en vez de entrar en otro reintento.
 
-Field precision: 0.98. Evidence-support rate: 1.00 after adjudication. High-risk
-false positives: 0. Reviewer disagreement: 2 of 40. Cost per accepted record:
-0.014 units.
+## Métricas
+
+Precisión de campo: 0.98. Tasa de respaldo en evidencia: 1.00 tras la
+resolución. Falsos positivos de alto riesgo: 0. Desacuerdo del revisor: 2 de
+40. Coste por registro aceptado: 0.014 unidades.

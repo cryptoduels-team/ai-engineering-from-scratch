@@ -1,0 +1,78 @@
+{
+  "lesson": "67-query-rewriting-hyde",
+  "title": "Reescritura de consultas: HyDE, Multi-Query y Descomposición",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el mecanismo central de HyDE (Hypothetical Document Embeddings)?",
+      "options": [
+        "Genera los embeddings de la consulta del usuario con un modelo más grande",
+        "Aplica un hash a la consulta y la busca en un cache",
+        "Pasa la consulta por varios recuperadores y elige el mejor",
+        "Genera una respuesta falsa con un LLM, obtiene los embeddings de ese documento hipotético y recupera con su vector en lugar del vector de la consulta"
+      ],
+      "correct": 3,
+      "explanation": "HyDE escribe un pasaje con forma de documento en la voz del corpus y recupera con ese embedding; el vector de la consulta se reemplaza."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué es aceptable que el documento hipotético generado por el LLM en HyDE sea factualmente incorrecto?",
+      "options": [
+        "El modelo de reordenación corrige los errores factuales",
+        "La llamada al LLM se revierte cuando es incorrecta",
+        "Al recuperador le importa la distribución de tokens, no la corrección factual; el vector del hipotético queda cerca del pasaje real",
+        "El usuario nunca ve el hipotético"
+      ],
+      "correct": 2,
+      "explanation": "La recuperación es similitud en el espacio de embeddings; si el vocabulario del hipotético coincide con el del corpus, el vector cae en la región correcta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la diferencia entre la expansión multi-query y la descomposición de la consulta?",
+      "options": [
+        "Multi-query genera N paráfrasis de la misma pregunta; la descomposición genera sub-preguntas que en conjunto cubren una pregunta de varios temas",
+        "La descomposición se ejecuta localmente; multi-query requiere un modelo remoto",
+        "Son idénticas",
+        "Multi-query usa similitud del coseno; la descomposición usa BM25"
+      ],
+      "correct": 0,
+      "explanation": "Las paráfrasis conservan la intención; las sub-preguntas dividen una consulta de varios temas en partes que se pueden responder de forma independiente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo la descomposición de la consulta divide de más y perjudica la recuperación?",
+      "options": [
+        "Cuando BM25 está desactivado",
+        "Cuando el corpus es demasiado pequeño",
+        "Cuando la consulta es atómica (de un solo tema), el módulo de descomposición inventa sub-preguntas falsas y todas las recuperaciones devuelven el mismo documento con un rango reducido",
+        "Cuando la consulta es demasiado larga para el LLM"
+      ],
+      "correct": 2,
+      "explanation": "Descomponer una consulta atómica la divide en sub-preguntas falsas; sus recuperaciones diluyen la fusión y el documento correcto queda en un rango más bajo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué las tres estrategias de reescritura se fusionan con RRF en lugar de interpolación de puntuaciones?",
+      "options": [
+        "La interpolación de puntuaciones requiere una calibración por corpus; RRF combina contribuciones basadas en el ranking sin necesidad de calibración, que es la que se requiere al fusionar N recuperaciones de distintas reescrituras",
+        "La interpolación de puntuaciones no puede manejar más de dos listas",
+        "RRF se ejecuta en GPU y la interpolación de puntuaciones no",
+        "RRF es la única operación compatible con Python"
+      ],
+      "correct": 0,
+      "explanation": "El mismo argumento que en la lección 65; la fusión basada en el ranking no necesita ajustar alfa por corpus y se mantiene estable entre las salidas de los reescritores."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la latencia mínima cuando los tres reescritores se ejecutan en paralelo?",
+      "options": [
+        "Tres llamadas a LLM en serie",
+        "La recuperación individual más lenta",
+        "Una llamada a LLM (los reescritores y las recuperaciones se ejecutan en paralelo; la llamada al LLM es el mínimo)",
+        "Cero, porque los reescritores guardan todo en cache"
+      ],
+      "correct": 2,
+      "explanation": "Los tres reescritores lanzan una llamada al modelo cada uno; si se ejecutan en paralelo, el mínimo es la latencia de una llamada al modelo, y después las recuperaciones se ejecutan en paralelo."
+    }
+  ]
+}

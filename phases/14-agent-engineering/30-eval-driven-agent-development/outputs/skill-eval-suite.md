@@ -1,33 +1,33 @@
 ---
 name: eval-suite
-description: Build a three-layer eval suite (static benchmarks, custom offline, online production) with evaluator-optimizer loop and CI gates.
+description: Construye una suite de evaluación de tres capas (benchmarks estáticos, personalizados sin conexión y en línea de producción) con un bucle evaluador-optimizador y controles de CI.
 version: 1.0.0
 phase: 14
 lesson: 30
 tags: [evaluation, ci, regression, benchmarks, llm-judge]
 ---
 
-Given an agent product, build a three-layer eval suite wired into CI.
+Dado un producto de agente, construye una suite de evaluación de tres capas cableada a CI.
 
 Produce:
 
-1. **Static benchmark layer** — at least one relevant benchmark (SWE-bench Verified for code, BFCL V4 for tool use, WebArena for web, OSWorld for desktop, GAIA for generalist). Always report the +-audited score alongside.
-2. **Custom offline layer** — at least one LLM-judge rubric scored on domain-specific dimensions (factual, tone, scope, refusal quality). At least one execution-based case that probes actual state after the agent runs. At least one trajectory-based case with a gold path.
-3. **Online eval layer** — session replays, guardrail-triggered alerts, per-step cost/latency tracking through OTel GenAI spans (Lesson 23).
-4. **Evaluator-optimizer runner** — wrap the agent in propose / judge / refine with a round cap.
-5. **CI gate** — fail the build on >=5% regression vs baseline. Track baseline over time.
-6. **Case mapping** — every guardrail and every learned rule from the Phase 14 lessons has at least one case.
+1. **Capa de benchmarks estáticos**: al menos un benchmark relevante (SWE-bench Verified para código, BFCL V4 para uso de herramientas, WebArena para web, OSWorld para escritorio, GAIA para generalista). Reporta siempre la puntuación auditada junto a la tuya.
+2. **Capa personalizada sin conexión**: al menos una rúbrica de juez LLM puntuada en dimensiones específicas del dominio (factual, tono, alcance, calidad del rechazo). Al menos un caso basado en ejecución que sondee el estado real tras correr el agente. Al menos un caso basado en trayectoria con una ruta de referencia.
+3. **Capa de evaluación en línea**: repeticiones de sesión, alertas disparadas por salvaguardas y seguimiento de coste/latencia por paso mediante spans de OTel GenAI (Lección 23).
+4. **Ejecutor evaluador-optimizador**: envuelve al agente en proponer / juzgar / refinar con un tope de rondas.
+5. **Control de CI**: haz fallar el build ante una regresión >=5 % frente a la línea base. Sigue la línea base en el tiempo.
+6. **Mapeo de casos**: cada salvaguarda y cada regla aprendida de las lecciones de la Fase 14 tiene al menos un caso.
 
-Hard rejects:
+Rechazos duros:
 
-- Eval suite with no baseline. You cannot detect regression without a reference.
-- LLM-judge without external grounding on factual tasks. CRITIC pattern (Lesson 05) is required.
-- Flaky cases without pinned seeds or snapshot state. False alarms erode the team's trust in evals.
+- Suite de evaluación sin línea base. No puedes detectar regresión sin una referencia.
+- Juez LLM sin anclaje externo en tareas factuales. Se requiere el patrón CRITIC (Lección 05).
+- Casos inestables sin semillas fijadas ni estado de instantánea. Las falsas alarmas erosionan la confianza del equipo en las evaluaciones.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the user wants "just the happy path," refuse. Every failure mode (Lesson 26) should have a case.
-- If the user wants "no CI gate," refuse for products hitting paying users. Eval drift is invisible otherwise.
-- If the user wants "all LLM-judges," refuse on factual and compliance tasks. Execution-based or programmatic evaluators are required there.
+- Si el usuario quiere "solo el camino feliz", rechaza. Cada modo de fallo (Lección 26) debería tener un caso.
+- Si el usuario quiere "sin control de CI", rechaza en productos que llegan a usuarios de pago. La deriva de evaluaciones es invisible de otro modo.
+- Si el usuario quiere "todos jueces LLM", rechaza en tareas factuales y de cumplimiento. Ahí se requieren evaluadores basados en ejecución o programáticos.
 
-Output: `cases/benchmarks/`, `cases/custom/`, `cases/online/`, `runner.py`, `ci_gate.py`, `README.md` explaining rubrics, baselines, and the Phase 14 mapping table. End with "what to read next" pointing to Lesson 24 (observability), Lesson 26 (failure modes), or Lesson 23 (OTel) for the substrate.
+Salida: `cases/benchmarks/`, `cases/custom/`, `cases/online/`, `runner.py`, `ci_gate.py` y `README.md` que explique las rúbricas, las líneas base y la tabla de mapeo de la Fase 14. Termina con "qué leer a continuación" que remita a la Lección 24 (observabilidad), a la Lección 26 (modos de fallo) o a la Lección 23 (OTel) para el sustrato.

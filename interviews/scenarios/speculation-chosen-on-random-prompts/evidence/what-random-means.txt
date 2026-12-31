@@ -4,11 +4,11 @@ lines: 170-177
 lang: text
 note: El primer párrafo dice de dónde viene el texto aleatorio.
 ---
-Both sweeps used the `random` dataset of the benchmark client, with 512 tokens in, 128 tokens out, and `ignore_eos` on. At v0.5.22 that dataset takes the first turn of ShareGPT conversations, then cuts or repeats it to 512 tokens {{code}}. It is real text, but it is not your traffic.
+Los dos barridos usaron el conjunto `random` del client de benchmark, con 512 tokens de entrada, 128 de salida, e `ignore_eos` encendido. En v0.5.22 ese conjunto toma el primer turno de conversaciones de ShareGPT, luego lo corta o lo repite hasta 512 tokens {{code}}. Es texto real, pero no es tu tráfico.
 
-Other teams found that tests like ours can overstate the gain. We did not measure these effects ourselves:
+Otros equipos encontraron que pruebas como la nuestra pueden exagerar la ganancia. Nosotros no medimos esos efectos:
 
-- A 2026 benchmark study by NVIDIA researchers, SPEED-Bench, found that synthetic prompts overstated speculative throughput by 23 percent on average. It also found that the best draft length fell to 1 as the batch grew.
-- The same study found that random token ids left 20 to 30 percent of the experts idle in some layers of an MoE target.
-- A 2026 study of EAGLE-3 and other drafts, Test-Time Speculation, found that the acceptance length falls as the answer grows. On MATH answers that ran toward 20,000 tokens, it fell from about 3.7 to about 1.5.
-- A 2025 study of serving benchmarks compared speculation with the baseline. The median TPOT was 1.3 times lower, and the P99 TPOT was 1.16 times higher. TTFT also rose, because the draft runs its own prefill.
+- Un estudio de benchmark de 2026 de investigadores de NVIDIA, SPEED-Bench, encontró que los prompts sintéticos exageraban el rendimiento especulativo. La exageración promedio fue de un 23 por ciento. También encontró que la mejor longitud de draft caía a 1 a medida que crecía el batch.
+- El estudio encontró que los ids de token aleatorios dejaron del 20 al 30 por ciento de expertos inactivos en capas de un target MoE.
+- Un estudio de 2026 sobre EAGLE-3 y otros drafts, Test-Time Speculation, encontró que la longitud de aceptación cae a medida que crece la respuesta. En respuestas de MATH que rozaban los 20,000 tokens, cayó de unos 3.7 a unos 1.5.
+- Un estudio de 2025 sobre benchmarks de serving comparó la especulación con la base. El TPOT mediano fue 1.3 veces más bajo, y el P99 TPOT fue 1.16 veces más alto. El TTFT también subió, porque el draft corre su propio prefill.

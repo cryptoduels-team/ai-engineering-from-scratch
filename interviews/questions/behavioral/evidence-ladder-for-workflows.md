@@ -35,7 +35,7 @@ Las cuatro ayudan. Solo las dos primeras prueban el comportamiento actual. Cuand
 
 ### Lo que reconstruyo
 
-No empiezo con deseos de features. Reconstruyo lo que pasa ahora, paso por paso, con el actor, el trigger, la acción, la entrada, la salida, la fricción, quién tiene autoridad para un cambio consecuente, y la evidencia. El workflow es más grande que la pantalla. Incluye espera, copiar y pegar, canales laterales, aprobaciones, recuperación de errores y pasos que la gente dejó de notar.
+No empiezo con deseos de características. Reconstruyo lo que pasa ahora, paso por paso, con el actor, el trigger, la acción, la entrada, la salida, la fricción, quién tiene autoridad para un cambio consecuente, y la evidencia. El workflow es más grande que la pantalla. Incluye espera, copiar y pegar, canales laterales, aprobaciones, recuperación de errores y pasos que la gente dejó de notar.
 
 ### Cuatro cosas que busco
 
@@ -52,10 +52,10 @@ Un paso con evidencia directa puede volverse un requisito. Un paso con solo evid
 
 ## Preguntas de seguimiento
 
-- **Nivel 2:** El lead dice "siempre revisamos primero el historial de pedidos". ¿Cómo lo confirmas? Expected: pide una grabación o un log de tres casos reales y marca la afirmación como reportada hasta que uno de ellos la muestre.
-- **Nivel 2:** ¿Qué es la proporción de evidencia directa y por qué la rastreas? Expected: la porción de pasos del workflow respaldada por observación o un artefacto; una proporción baja significa que el modelo del workflow es en su mayoría creencia.
-- **Nivel 3:** Solo puedes observar el happy path. ¿Cuál es el riesgo? Expected: el camino de excepción, donde vive la mayoría de las fallas, queda sin moldear, así que el asistente se rompe en el handoff que importa.
-- **Nivel 3:** Una feature propuesta elimina un paso visible. ¿Qué compruebas antes de aceptarla? Expected: si el trabajo oculto detrás de ese paso sigue existiendo, para que la feature solo mueva el esfuerzo a un lugar invisible.
+- **Nivel 2:** El lead dice "siempre revisamos primero el historial de pedidos". ¿Cómo lo confirmas? Esperado: pide una grabación o un registro de tres casos reales y marca la afirmación como reportada hasta que uno de ellos la muestre.
+- **Nivel 2:** ¿Qué es la proporción de evidencia directa y por qué la rastreas? Esperado: la porción de pasos del workflow respaldada por observación o un artefacto; una proporción baja significa que el modelo del workflow es en su mayoría creencia.
+- **Nivel 3:** Solo puedes observar el happy path. ¿Cuál es el riesgo? Esperado: el camino de excepción, donde vive la mayoría de las fallas, queda sin moldear, así que el asistente se rompe en el handoff que importa.
+- **Nivel 3:** Una característica propuesta elimina un paso visible. ¿Qué compruebas antes de aceptarla? Esperado: si el trabajo oculto detrás de ese paso sigue existiendo, para que la característica solo mueva el esfuerzo a un lugar invisible.
 
 ## Respuestas equivocadas
 

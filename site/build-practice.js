@@ -19,13 +19,131 @@ const TRACKS = `${BASE}/tracks`;
 const CARD = 'page/practice';
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
 const DIFFICULTY_LABELS = { easy: 'Fácil', medium: 'Media', hard: 'Difícil' };
+const TAG_LABELS = {
+  'actor-critic': 'actor-crítico',
+  'adam': 'Adam',
+  'advantages': 'ventajas',
+  'agents': 'agentes',
+  'alignment': 'alineación',
+  'attention': 'atención',
+  'backpropagation': 'retropropagación',
+  'batch-norm': 'normalización por lotes',
+  'beam-search': 'búsqueda en haz',
+  'benchmarking': 'evaluación comparativa',
+  'bias-variance': 'sesgo y varianza',
+  'bigram': 'bigrama',
+  'bm25': 'BM25',
+  'bpe': 'BPE',
+  'chain-rule': 'regla de la cadena',
+  'class-imbalance': 'desequilibrio de clases',
+  'classification': 'clasificación',
+  'clip': 'CLIP',
+  'clustering': 'agrupamiento',
+  'contrastive-learning': 'aprendizaje contrastivo',
+  'cosine-similarity': 'similitud del coseno',
+  'cross-entropy': 'entropía cruzada',
+  'ddpm': 'DDPM',
+  'decision-trees': 'árboles de decisión',
+  'decoding': 'decodificación',
+  'diffusion': 'difusión',
+  'distances': 'distancias',
+  'dpo': 'DPO',
+  'eigenvalues': 'valores propios',
+  'entropy': 'entropía',
+  'exploration': 'exploración',
+  'fine-tuning': 'ajuste fino',
+  'flash-attention': 'FlashAttention',
+  'flow-matching': 'emparejamiento de flujos',
+  'focal-loss': 'pérdida focal',
+  'generative-models': 'modelos generativos',
+  'gini-impurity': 'impureza de Gini',
+  'goodput': 'rendimiento útil',
+  'gqa': 'GQA',
+  'gradient-descent': 'descenso por gradiente',
+  'gradients': 'gradientes',
+  'grpo': 'GRPO',
+  'hybrid-retrieval': 'recuperación híbrida',
+  'inference': 'inferencia',
+  'information-retrieval': 'recuperación de información',
+  'int8': 'INT8',
+  'json-schema': 'JSON Schema',
+  'kl-divergence': 'divergencia KL',
+  'kv-cache': 'caché KV',
+  'language-model': 'modelo de lenguaje',
+  'layer-norm': 'normalización por capas',
+  'learning-rate': 'tasa de aprendizaje',
+  'linear-algebra': 'álgebra lineal',
+  'linear-regression': 'regresión lineal',
+  'llm-inference': 'inferencia con LLM',
+  'load-balancing': 'distribución de carga',
+  'log-loss': 'pérdida logarítmica',
+  'logistic-regression': 'regresión logística',
+  'lora': 'LoRA',
+  'loss-functions': 'funciones de pérdida',
+  'masking': 'enmascaramiento',
+  'mini-batch': 'minilote',
+  'mixture-of-experts': 'mezcla de expertos',
+  'mlp': 'MLP',
+  'model-selection': 'selección de modelos',
+  'mse': 'error cuadrático medio',
+  'multi-head-attention': 'atención multicabeza',
+  'noise-schedule': 'programa de ruido',
+  'normalization': 'normalización',
+  'numerical-stability': 'estabilidad numérica',
+  'ode-solvers': 'resolución de EDO',
+  'optimization': 'optimización',
+  'optimizers': 'optimizadores',
+  'outliers': 'valores atípicos',
+  'overfitting': 'sobreajuste',
+  'parsing': 'análisis sintáctico',
+  'policy-gradient': 'gradiente de política',
+  'policy-gradients': 'gradientes de política',
+  'positional-encoding': 'codificación posicional',
+  'power-iteration': 'método de la potencia',
+  'ppo': 'PPO',
+  'probability': 'probabilidad',
+  'q-learning': 'Q-learning',
+  'quantization': 'cuantización',
+  'rank-fusion': 'fusión de posiciones',
+  'ranking': 'clasificación por relevancia',
+  'rectified-flow': 'flujo rectificado',
+  'regression': 'regresión',
+  'regularization': 'regularización',
+  'reinforcement-learning': 'aprendizaje por refuerzo',
+  'reshape': 'cambio de forma',
+  'retrieval': 'recuperación',
+  'returns': 'retornos',
+  'rms-norm': 'RMSNorm',
+  'rope': 'RoPE',
+  'routing': 'enrutamiento',
+  'sampling': 'muestreo',
+  'sarsa': 'SARSA',
+  'search': 'búsqueda',
+  'serving': 'servicio de inferencia',
+  'sparse-retrieval': 'recuperación dispersa',
+  'speculative-decoding': 'decodificación especulativa',
+  'subword': 'subpalabra',
+  'svd': 'SVD',
+  'temperature': 'temperatura',
+  'tokenization': 'tokenización',
+  'tool-calling': 'llamadas a herramientas',
+  'unsupervised-learning': 'aprendizaje no supervisado',
+  'vector-search': 'búsqueda vectorial',
+  'vectorization': 'vectorización',
+  'weight-decay': 'decaimiento de pesos',
+  'xor': 'XOR',
+};
+
+function tagLabel(tag) {
+  return Object.hasOwn(TAG_LABELS, tag) ? TAG_LABELS[tag] : tag;
+}
 const LAYERS = ['examples', 'properties', 'edge', 'reference'];
 const KINDS = ['implement', 'research', 'train', 'lab'];
 const KIND_LABELS = { implement: 'Implementar', research: 'Investigar', train: 'Entrenar', lab: 'Laboratorio' };
-const KIND_TYPES = { implement: 'Ejercicio de código', research: 'Ejercicio de implementación de paper', train: 'Ejercicio de entrenamiento de modelo', lab: 'Laboratorio de experimentos' };
+const KIND_TYPES = { implement: 'Ejercicio de código', research: 'Implementación de un método de investigación', train: 'Ejercicio de entrenamiento de modelo', lab: 'Laboratorio de experimentos' };
 const KIND_SUMMARIES = {
   implement: 'Escribe una función que una lección construye. Las comprobaciones la comparan con ejemplos, propiedades, casos límite ocultos y una referencia.',
-  research: 'Implementa el método central de un paper de investigación. Las comprobaciones prueban las ecuaciones y las propiedades que el paper enuncia.',
+  research: 'Implementa el método de un artículo científico y comprueba si cumple las ecuaciones y propiedades descritas.',
   train: 'Entrena un modelo pequeño en tu navegador hasta una puntuación objetivo dentro de un presupuesto de pasos. Las comprobaciones lo miden con datos reservados.',
   lab: 'Ejecuta un experimento corto, mide el efecto de una variable y responde con números que las comprobaciones comparan con una ejecución de referencia.',
 };
@@ -67,7 +185,8 @@ function hintList(md) {
 }
 
 function lessonTitle(root, lesson) {
-  const file = path.join(root, lesson, 'docs', 'en.md');
+  const spanish = path.join(root, 'site', 'i18n', 'es', lesson, 'docs', 'es.md');
+  const file = fs.existsSync(spanish) ? spanish : path.join(root, lesson, 'docs', 'en.md');
   if (!fs.existsSync(file)) return '';
   const match = /^#\s+(.+?)\s*$/m.exec(read(file));
   return match ? match[1] : '';
@@ -77,7 +196,7 @@ function phaseOf(root, lesson) {
   const dir = lesson.split('/')[1] || '';
   const number = Number((/^(\d+)-/.exec(dir) || [])[1]);
   const readme = path.join(root, 'phases', dir, 'README.md');
-  const title = fs.existsSync(readme) ? /^#\s+Phase\s+\d+\s*:\s*(.+?)\s*$/m.exec(read(readme)) : null;
+  const title = fs.existsSync(readme) ? /^#\s+(?:Fase|Phase)\s+\d+\s*:\s*(.+?)\s*$/m.exec(read(readme)) : null;
   return { number, slug: phaseSlug(dir), name: title ? title[1] : dir.replace(/^\d+-/, '').replace(/-/g, ' ') };
 }
 
@@ -178,7 +297,7 @@ function kindBadge(kind) {
 }
 
 function citationHtml(paper) {
-  return `<p class="pr-cite"><span>Source paper</span> <a href="${escapeHtml(paper.url)}" rel="nofollow noopener external" target="_blank">${escapeHtml(paper.title)}</a>, ${escapeHtml(paper.authors)}, ${paper.year}.</p>`;
+  return `<p class="pr-cite"><span>Artículo de referencia</span> <a href="${escapeHtml(paper.url)}" rel="nofollow noopener external" target="_blank">${escapeHtml(paper.title)}</a>, ${escapeHtml(paper.authors)}, ${paper.year}.</p>`;
 }
 
 function lessonHref(lesson) {
@@ -187,7 +306,7 @@ function lessonHref(lesson) {
 
 function footer() {
   const links = FOOTER_LINKS.map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join('');
-  return `<footer class="pr-site-foot"><nav class="footer-links" aria-label="Site">${links}</nav><p>Cada tarea se ejecuta en tu navegador. Tu código y tu progreso se quedan en este dispositivo.</p></footer>`;
+  return `<footer class="pr-site-foot"><nav class="footer-links" aria-label="Sitio">${links}</nav><p>Cada tarea se ejecuta en tu navegador. Tu código y tu progreso se quedan en este dispositivo.</p></footer>`;
 }
 
 function shell({ title, description, href, main, bodyClass, jsonLd, robots }, assets) {
@@ -224,7 +343,7 @@ ${assets.head}
 <script>${THEME_SCRIPT}</script>${ld}
 </head>
 <body class="${bodyClass}">
-<a href="${href}#main" class="skip-link">Skip to content</a>
+<a href="${href}#main" class="skip-link">Saltar al contenido</a>
 ${SITE_HEADER}
 ${main}
 ${footer()}
@@ -236,9 +355,9 @@ ${assets.body}
 
 function rowHtml(problem) {
   const { meta, phase } = problem;
-  const search = [meta.title, meta.summary, meta.tags.join(' '), problem.lessonTitle, phase.name].join(' ').toLowerCase();
-  const tags = meta.tags.map(tag => `<span class="pr-tag">${escapeHtml(tag)}</span>`).join('');
-  return `<li class="pr-row" data-id="${meta.id}" data-kind="${meta.kind}" data-difficulty="${meta.difficulty}" data-phase="${phase.number}" data-tags="${escapeHtml(meta.tags.join(' '))}" data-tracks="${escapeHtml(meta.collections.join(' '))}" data-search="${escapeHtml(search)}"><span class="pr-status" data-status-for="${meta.id}" aria-label="Sin empezar"></span><div class="pr-row-main"><a class="pr-row-title" href="${problem.href}">${escapeHtml(meta.title)}</a><p class="pr-row-sum">${escapeHtml(meta.summary)}</p><p class="pr-row-tags">${tags}</p></div><div class="pr-row-side">${kindBadge(meta.kind)}${difficultyBadge(meta.difficulty)}<span class="pr-row-phase">Phase ${String(phase.number).padStart(2, '0')}</span><span class="pr-row-min">${meta.minutes} min</span></div></li>`;
+  const search = [meta.title, meta.summary, meta.tags.join(' '), meta.tags.map(tagLabel).join(' '), problem.lessonTitle, phase.name].join(' ').toLowerCase();
+  const tags = meta.tags.map(tag => `<span class="pr-tag">${escapeHtml(tagLabel(tag))}</span>`).join(' ');
+  return `<li class="pr-row" data-id="${meta.id}" data-kind="${meta.kind}" data-difficulty="${meta.difficulty}" data-phase="${phase.number}" data-tags="${escapeHtml(meta.tags.join(' '))}" data-tracks="${escapeHtml(meta.collections.join(' '))}" data-search="${escapeHtml(search)}"><span class="pr-status" data-status-for="${meta.id}" aria-label="Sin empezar"></span><div class="pr-row-main"><a class="pr-row-title" href="${problem.href}">${escapeHtml(meta.title)}</a><p class="pr-row-sum">${escapeHtml(meta.summary)}</p><p class="pr-row-tags">${tags}</p></div><div class="pr-row-side">${kindBadge(meta.kind)} ${difficultyBadge(meta.difficulty)} <span class="pr-row-phase">Fase ${String(phase.number).padStart(2, '0')}</span> <span class="pr-row-min">${meta.minutes} min</span></div></li>`;
 }
 
 function optionList(values, all) {
@@ -251,8 +370,8 @@ function indexMain(built) {
   const tags = Array.from(new Set(problems.flatMap(problem => problem.meta.tags))).sort();
   const counts = DIFFICULTIES.map(level => [level, problems.filter(problem => problem.meta.difficulty === level).length]);
   const ids = problems.map(problem => problem.id);
-  const head = `<header class="pr-index-head"><p class="pr-kicker">AI Engineering from Scratch</p><h1>Práctica</h1><p class="pr-lede">Practica ingeniería de IA haciéndola. Implementa el código que las lecciones construyen, implementa métodos de papers de investigación, entrena modelos pequeños hasta un objetivo y ejecuta experimentos que respondes con números. Cada tarea ejecuta Python con numpy en tu navegador. Las comprobaciones te dicen qué está mal y por qué, y cada tarea enlaza con la lección que la enseña.</p><ul class="pr-kinds">${KINDS.map(kind => `<li><a href="${BASE}?kind=${kind}">${kindBadge(kind)}<span class="pr-kinds-n">${problems.filter(problem => problem.meta.kind === kind).length} tareas</span></a><p>${escapeHtml(KIND_SUMMARIES[kind])}</p></li>`).join('')}</ul><dl class="pr-stats" data-practice-stats data-ids="${escapeHtml(ids.join(' '))}"><div><dt>Resueltas</dt><dd data-stat="solved">0 / ${problems.length}</dd></div><div><dt>Intentadas</dt><dd data-stat="attempted">0</dd></div><div><dt>Racha</dt><dd data-stat="streak">0 días</dd></div>${counts.map(([level, count]) => `<div><dt>${DIFFICULTY_LABELS[level]}</dt><dd data-stat="${level}">0 / ${count}</dd></div>`).join('')}</dl><p class="pr-actions"><a class="pr-btn pr-btn-primary" href="${problems[0] ? problems[0].href : BASE}" data-continue hidden>Continuar</a><button class="pr-btn" type="button" data-random>Aleatoria sin resolver</button></p></header>`;
-  const filters = `<form class="pr-filters" role="search" data-filters onsubmit="return false"><label class="pr-field pr-field-q"><span>Buscar</span><input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="attention, adam, bm25"></label><fieldset class="pr-field pr-chips"><legend>Tipo</legend><label><input type="radio" name="kind" value="" checked><span>Todas</span></label>${KINDS.map(kind => `<label><input type="radio" name="kind" value="${kind}"><span>${KIND_LABELS[kind]}</span></label>`).join('')}</fieldset><fieldset class="pr-field pr-chips"><legend>Dificultad</legend><label><input type="radio" name="difficulty" value="" checked><span>Todas</span></label>${DIFFICULTIES.map(level => `<label><input type="radio" name="difficulty" value="${level}"><span>${DIFFICULTY_LABELS[level]}</span></label>`).join('')}</fieldset><label class="pr-field"><span>Estado</span><select name="status">${optionList([['unsolved', 'Sin resolver'], ['attempted', 'Intentada'], ['solved', 'Resuelta']], 'Cualquier estado')}</select></label><label class="pr-field"><span>Fase</span><select name="phase">${optionList(phases.map(phase => [String(phase.number), `Fase ${String(phase.number).padStart(2, '0')}: ${phase.name_es || phase.name}`]), 'Todas las fases')}</select></label><label class="pr-field"><span>Ruta</span><select name="track">${optionList(tracks.map(track => [track.id, track.title]), 'Todas las rutas')}</select></label><label class="pr-field"><span>Etiqueta</span><select name="tag">${optionList(tags.map(tag => [tag, tag]), 'Todas las etiquetas')}</select></label><button class="pr-btn pr-btn-quiet" type="reset">Limpiar</button></form>`;
+  const head = `<header class="pr-index-head"><p class="pr-kicker">AI Engineering from Scratch</p><h1>Práctica</h1><p class="pr-lede">Pon en práctica lo aprendido en las lecciones. Implementa métodos de artículos científicos, entrena modelos pequeños y mide los resultados de tus experimentos. Cada ejercicio se ejecuta en tu navegador con Python y NumPy. Las comprobaciones explican qué falló y por qué. Si necesitas repasar, sigue el enlace a la lección correspondiente.</p><ul class="pr-kinds">${KINDS.map(kind => `<li><a href="${BASE}?kind=${kind}">${kindBadge(kind)} <span class="pr-kinds-n">${problems.filter(problem => problem.meta.kind === kind).length} tareas</span></a><p>${escapeHtml(KIND_SUMMARIES[kind])}</p></li>`).join('')}</ul><dl class="pr-stats" data-practice-stats data-ids="${escapeHtml(ids.join(' '))}"><div><dt>Resueltas</dt><dd data-stat="solved">0 / ${problems.length}</dd></div><div><dt>Intentadas</dt><dd data-stat="attempted">0</dd></div><div><dt>Racha</dt><dd data-stat="streak">0 días</dd></div>${counts.map(([level, count]) => `<div><dt>${DIFFICULTY_LABELS[level]}</dt><dd data-stat="${level}">0 / ${count}</dd></div>`).join('')}</dl><p class="pr-actions"><a class="pr-btn pr-btn-primary" href="${problems[0] ? problems[0].href : BASE}" data-continue hidden>Continuar</a><button class="pr-btn" type="button" data-random>Aleatoria sin resolver</button></p></header>`;
+  const filters = `<form class="pr-filters" role="search" data-filters onsubmit="return false"><label class="pr-field pr-field-q"><span>Buscar</span><input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="atención, Adam, BM25"></label><fieldset class="pr-field pr-chips"><legend>Tipo</legend><label><input type="radio" name="kind" value="" checked><span>Todas</span></label>${KINDS.map(kind => `<label><input type="radio" name="kind" value="${kind}"><span>${KIND_LABELS[kind]}</span></label>`).join('')}</fieldset><fieldset class="pr-field pr-chips"><legend>Dificultad</legend><label><input type="radio" name="difficulty" value="" checked><span>Todas</span></label>${DIFFICULTIES.map(level => `<label><input type="radio" name="difficulty" value="${level}"><span>${DIFFICULTY_LABELS[level]}</span></label>`).join('')}</fieldset><label class="pr-field"><span>Estado</span><select name="status">${optionList([['unsolved', 'Sin resolver'], ['attempted', 'Intentada'], ['solved', 'Resuelta']], 'Cualquier estado')}</select></label><label class="pr-field"><span>Fase</span><select name="phase">${optionList(phases.map(phase => [String(phase.number), `Fase ${String(phase.number).padStart(2, '0')}: ${phase.name_es || phase.name}`]), 'Todas las fases')}</select></label><label class="pr-field"><span>Ruta</span><select name="track">${optionList(tracks.map(track => [track.id, track.title]), 'Todas las rutas')}</select></label><label class="pr-field"><span>Etiqueta</span><select name="tag">${optionList(tags.map(tag => [tag, tagLabel(tag)]), 'Todas las etiquetas')}</select></label><button class="pr-btn pr-btn-quiet" type="reset">Limpiar</button></form>`;
   const list = `<section class="pr-section" aria-labelledby="problems"><div class="pr-section-head"><h2 id="problems">Problemas</h2><p class="pr-count" aria-live="polite" data-count>${problems.length} problemas</p></div><ol class="pr-list" data-list>${problems.map(rowHtml).join('')}</ol><p class="pr-empty" data-empty hidden>Ninguna tarea coincide con estos filtros.</p></section>`;
   const trackCards = tracks.map(track => `<li class="pr-track" data-track="${track.id}" data-ids="${escapeHtml(track.problems.map(problem => problem.id).join(' '))}"><a href="${track.href}"><span class="pr-track-name">${escapeHtml(track.title)}</span><span class="pr-track-sum">${escapeHtml(track.summary)}</span><span class="pr-track-meta"><span data-track-progress>0 / ${track.problems.length} resueltas</span><span class="pr-meter" aria-hidden="true"><span data-track-meter></span></span></span></a></li>`).join('');
   const trackSection = `<section class="pr-section" aria-labelledby="tracks"><div class="pr-section-head"><h2 id="tracks">Rutas</h2><p class="pr-count">${tracks.length} rutas</p></div><ol class="pr-tracks">${trackCards}</ol></section>`;
@@ -261,10 +380,10 @@ function indexMain(built) {
 }
 
 function trackMain(track, built) {
-  const items = track.problems.map((problem, index) => `<li class="pr-track-step" data-id="${problem.id}"><span class="pr-step-n">${String(index + 1).padStart(2, '0')}</span><span class="pr-status" data-status-for="${problem.id}" aria-label="Sin empezar"></span><div class="pr-row-main"><a class="pr-row-title" href="${problem.href}">${escapeHtml(problem.meta.title)}</a><p class="pr-row-sum">${escapeHtml(problem.meta.summary)}</p><p class="pr-row-lesson">From <a href="${lessonHref(problem.meta.lesson)}">${escapeHtml(problem.lessonTitle)}</a></p></div><div class="pr-row-side">${kindBadge(problem.meta.kind)}${difficultyBadge(problem.meta.difficulty)}<span class="pr-row-min">${problem.meta.minutes} min</span></div></li>`).join('');
+  const items = track.problems.map((problem, index) => `<li class="pr-track-step" data-id="${problem.id}"><span class="pr-step-n">${String(index + 1).padStart(2, '0')}</span><span class="pr-status" data-status-for="${problem.id}" aria-label="Sin empezar"></span><div class="pr-row-main"><a class="pr-row-title" href="${problem.href}">${escapeHtml(problem.meta.title)}</a><p class="pr-row-sum">${escapeHtml(problem.meta.summary)}</p><p class="pr-row-lesson">Lección: <a href="${lessonHref(problem.meta.lesson)}">${escapeHtml(problem.lessonTitle)}</a></p></div><div class="pr-row-side">${kindBadge(problem.meta.kind)} ${difficultyBadge(problem.meta.difficulty)} <span class="pr-row-min">${problem.meta.minutes} min</span></div></li>`).join('');
   const minutes = track.problems.reduce((sum, problem) => sum + problem.meta.minutes, 0);
   const others = built.tracks.filter(item => item.id !== track.id).map(item => `<a href="${item.href}">${escapeHtml(item.title)}</a>`).join('');
-  return `<main id="main" class="pr-page pr-track-page" data-practice-track="${track.id}"><nav class="pr-crumbs" aria-label="Breadcrumb"><ol><li><a href="${BASE}">Práctica</a></li><li>Rutas</li><li aria-current="page">${escapeHtml(track.title)}</li></ol></nav><header class="pr-index-head"><p class="pr-kicker">Ruta de práctica</p><h1>${escapeHtml(track.title)}</h1><p class="pr-lede">${escapeHtml(track.summary)} ${track.problems.length} problemas, unos ${minutes} minutos. Hazlos en orden: cada problema usa ideas de los problemas anteriores.</p><p class="pr-track-meta pr-track-meta-wide" data-track="${track.id}" data-ids="${escapeHtml(track.problems.map(problem => problem.id).join(' '))}"><span data-track-progress>0 / ${track.problems.length} resueltas</span><span class="pr-meter" aria-hidden="true"><span data-track-meter></span></span></p></header><ol class="pr-list pr-steps">${items}</ol><nav class="pr-other" aria-label="Otras rutas"><span>Otras rutas</span>${others}</nav></main>`;
+  return `<main id="main" class="pr-page pr-track-page" data-practice-track="${track.id}"><nav class="pr-crumbs" aria-label="Ruta de navegación"><ol><li><a href="${BASE}">Práctica</a></li><li>Rutas</li><li aria-current="page">${escapeHtml(track.title)}</li></ol></nav><header class="pr-index-head"><p class="pr-kicker">Ruta de práctica</p><h1>${escapeHtml(track.title)}</h1><p class="pr-lede">${escapeHtml(track.summary)} ${track.problems.length} problemas, unos ${minutes} minutos. Hazlos en orden: cada problema usa ideas de los problemas anteriores.</p><p class="pr-track-meta pr-track-meta-wide" data-track="${track.id}" data-ids="${escapeHtml(track.problems.map(problem => problem.id).join(' '))}"><span data-track-progress>0 / ${track.problems.length} resueltas</span><span class="pr-meter" aria-hidden="true"><span data-track-meter></span></span></p></header><ol class="pr-list pr-steps">${items}</ol><nav class="pr-other" aria-label="Otras rutas"><span>Otras rutas</span>${others}</nav></main>`;
 }
 
 function problemMain(problem, built, assets) {
@@ -275,11 +394,11 @@ function problemMain(problem, built, assets) {
   const tracks = built.tracks.filter(track => meta.collections.includes(track.id));
   const checks = LAYERS.map(layer => problem.checks[layer]).reduce((sum, count) => sum + count, 0);
   const crumbs = `<nav class="pr-crumbs" aria-label="Ruta de navegación"><ol><li><a href="${BASE}">Práctica</a></li><li><a href="/phase/${phase.slug}">Fase ${String(phase.number).padStart(2, '0')}</a></li><li aria-current="page">${escapeHtml(meta.title)}</li></ol></nav>`;
-  const tags = meta.tags.map(tag => `<a class="pr-tag" href="${BASE}?tag=${encodeURIComponent(tag)}">${escapeHtml(tag)}</a>`).join('');
+  const tags = meta.tags.map(tag => `<a class="pr-tag" href="${BASE}?tag=${encodeURIComponent(tag)}">${escapeHtml(tagLabel(tag))}</a>`).join(' ');
   const links = [`<a href="${lessonHref(meta.lesson)}">Lección: ${escapeHtml(problem.lessonTitle)}</a>`];
   if (meta.cheatsheet) links.push(`<a href="/cheatsheets/${meta.cheatsheet}">Hoja de referencia</a>`);
   for (const track of tracks) links.push(`<a href="${track.href}">Ruta: ${escapeHtml(track.title)}</a>`);
-  const head = `<header class="pr-prob-head">${crumbs}<h1>${escapeHtml(meta.title)}</h1><p class="pr-prob-meta">${kindBadge(meta.kind)}${difficultyBadge(meta.difficulty)}<span>${meta.minutes} min</span><span>${checks} comprobaciones</span>${meta.kind === 'train' ? `<span>Presupuesto: ${meta.budget.steps} pasos</span><span>Objetivo: ${escapeHtml(meta.target.metric)} ${escapeHtml(String(meta.target.value))}</span>` : ''}<span class="pr-status pr-status-wide" data-status-for="${meta.id}" aria-label="Sin empezar"></span></p><p class="pr-prob-tags">${tags}</p><p class="pr-prob-links">${links.join('')}</p></header>`;
+  const head = `<header class="pr-prob-head">${crumbs}<h1>${escapeHtml(meta.title)}</h1><p class="pr-prob-meta">${kindBadge(meta.kind)} ${difficultyBadge(meta.difficulty)} <span>${meta.minutes} min</span> <span>${checks} comprobaciones</span>${meta.kind === 'train' ? ` <span>Presupuesto: ${meta.budget.steps} pasos</span> <span>Objetivo: ${escapeHtml(meta.target.metric)} ${escapeHtml(String(meta.target.value))}</span>` : ''} <span class="pr-status pr-status-wide" data-status-for="${meta.id}" aria-label="Sin empezar"></span></p><p class="pr-prob-tags">${tags}</p><p class="pr-prob-links">${links.join(' ')}</p></header>`;
   const statement = `<section class="pr-statement" aria-labelledby="statement"><h2 id="statement" class="pr-visually-hidden">Problema</h2>${problem.statementHtml}${meta.kind === 'research' ? citationHtml(meta.paper) : ''}</section>`;
   const hints = `<section class="pr-panel pr-hints" aria-labelledby="hints"><div class="pr-panel-head"><h2 id="hints">Pistas</h2><span class="pr-panel-count" data-hint-count>${problem.hintsHtml.length} pistas</span></div><ol class="pr-hint-list" data-hints></ol><button class="pr-btn" type="button" data-hint-next>Ver pista 1 de ${problem.hintsHtml.length}</button></section>`;
   const solution = `<section class="pr-panel pr-solution" aria-labelledby="solution"><div class="pr-panel-head"><h2 id="solution">Solución y notas</h2><span class="pr-lock" data-lock>Bloqueada</span></div><p class="pr-locked-note" data-locked-note>Supera todas las comprobaciones con Enviar para abrir la solución de referencia y las notas.</p><div data-solution hidden></div></section>`;
@@ -302,12 +421,12 @@ function problemJsonLd(problem) {
     url: ORIGIN + problem.href,
     learningResourceType: KIND_TYPES[problem.meta.kind],
     educationalLevel: DIFFICULTY_LABELS[problem.meta.difficulty],
-    teaches: [problem.meta.title].concat(problem.meta.tags.map(tag => tag.replace(/-/g, ' '))),
+    teaches: [problem.meta.title].concat(problem.meta.tags.map(tagLabel)),
     interactivityType: 'active',
     programmingLanguage: 'Python',
     timeRequired: `PT${problem.meta.minutes}M`,
-    keywords: problem.meta.tags.join(', '),
-    inLanguage: 'en',
+    keywords: problem.meta.tags.map(tagLabel).join(', '),
+    inLanguage: 'es',
     isAccessibleForFree: true,
     isBasedOn: { '@type': 'LearningResource', name: problem.lessonTitle, url: `${ORIGIN}${lessonHref(problem.meta.lesson)}` },
     isPartOf: { '@type': 'Course', name: 'AI Engineering from Scratch', url: ORIGIN },
@@ -324,8 +443,8 @@ function problemMarkdown(problem) {
   const facts = [`Tipo: ${KIND_LABELS[meta.kind]}`, `Dificultad: ${DIFFICULTY_LABELS[meta.difficulty]}`, `Tiempo: unos ${meta.minutes} minutos`];
   if (meta.kind === 'train') facts.push(`Presupuesto: ${meta.budget.steps} pasos`, `Objetivo: ${meta.target.metric} ${meta.target.value}`);
   const lines = [`# ${meta.title}`, '', `Página canónica: ${ORIGIN}${problem.href}`, '', `${meta.summary}`, '', facts.join(' · '), '', `Se enseña en la lección [${problem.lessonTitle}](${ORIGIN}${lessonHref(meta.lesson)}).`, '', problem.files['problem.md'].trim()];
-  if (meta.kind === 'research') lines.push('', `Paper fuente: ${meta.paper.title}, ${meta.paper.authors}, ${meta.paper.year}, arXiv ${arxivId(meta.paper.url)}.`);
-  lines.push('', '## Starter', '', '```python', problem.files['starter.py'].trim(), '```');
+  if (meta.kind === 'research') lines.push('', `Artículo de referencia: ${meta.paper.title}, ${meta.paper.authors}, ${meta.paper.year}, arXiv ${arxivId(meta.paper.url)}.`);
+  lines.push('', '## Código inicial', '', '```python', problem.files['starter.py'].trim(), '```');
   lines.push('', '## Comprueba tu respuesta', '', `Abre ${ORIGIN}${problem.href} para ejecutar las comprobaciones en el navegador, o ejecútalas en un clon del repositorio:`, '', '```bash', `python3 scripts/practice/run.py ${meta.id} my_answer.py`, '```', '', `Las comprobaciones corren en cuatro capas: los ejemplos, propiedades que toda respuesta correcta cumple, casos límite ocultos y una comparación con salidas de referencia.`);
   lines.push('', `[Todas las tareas de práctica](${ORIGIN}${BASE}) | [Índice del currículo](${ORIGIN}/llms.txt)`, '');
   return lines.join('\n');
@@ -337,7 +456,7 @@ function indexMarkdown(built) {
     const list = built.problems.filter(problem => problem.meta.kind === kind);
     if (!list.length) continue;
     lines.push('', `## ${KIND_LABELS[kind]} (${list.length})`, '', KIND_SUMMARIES[kind], '');
-    for (const problem of list) lines.push(`- [${problem.meta.title}](${ORIGIN}${problem.href}) (${problem.meta.difficulty}): ${problem.meta.summary}`);
+    for (const problem of list) lines.push(`- [${problem.meta.title}](${ORIGIN}${problem.href}) (${DIFFICULTY_LABELS[problem.meta.difficulty].toLowerCase()}): ${problem.meta.summary}`);
   }
   lines.push('', '## Rutas', '');
   for (const track of built.tracks) lines.push(`- [${track.title}](${ORIGIN}${track.href}): ${track.summary} ${track.problems.length} tareas.`);
@@ -347,7 +466,7 @@ function indexMarkdown(built) {
 
 function trackMarkdown(track) {
   const lines = [`# ${track.title}`, '', `Página canónica: ${ORIGIN}${track.href}`, '', track.summary, ''];
-  track.problems.forEach((problem, index) => lines.push(`${index + 1}. [${problem.meta.title}](${ORIGIN}${problem.href}) (${KIND_LABELS[problem.meta.kind]}, ${problem.meta.difficulty}): ${problem.meta.summary}`));
+  track.problems.forEach((problem, index) => lines.push(`${index + 1}. [${problem.meta.title}](${ORIGIN}${problem.href}) (${KIND_LABELS[problem.meta.kind]}, ${DIFFICULTY_LABELS[problem.meta.difficulty].toLowerCase()}): ${problem.meta.summary}`));
   lines.push('', `[Todas las tareas de práctica](${ORIGIN}${BASE})`, '');
   return lines.join('\n');
 }
@@ -398,7 +517,7 @@ function buildPractice({ root = REPO_ROOT, siteDir = __dirname } = {}) {
     pages.push({ file: `tracks/${track.id}.html`, href: track.href, html: shell({ title: `Ruta de práctica: ${track.title} - AI Engineering from Scratch`, description: `${track.summary} ${track.problems.length} problemas de práctica que se ejecutan en tu navegador.`, href: track.href, main: trackMain(track, built), bodyClass: 'pr-body' }, assets) });
   }
   for (const problem of built.problems) {
-    pages.push({ file: `${problem.id}.html`, href: problem.href, html: shell({ title: `${problem.meta.title} - Práctica - AI Engineering from Scratch`, description: `${problem.meta.summary} Un problema de práctica de dificultad ${problem.meta.difficulty.toLowerCase()} de la lección ${problem.lessonTitle}.`, href: problem.href, main: problemMain(problem, built, assets), bodyClass: 'pr-body pr-body-problem', jsonLd: problemJsonLd(problem) }, assets) });
+    pages.push({ file: `${problem.id}.html`, href: problem.href, html: shell({ title: `${problem.meta.title} - Práctica - AI Engineering from Scratch`, description: `${problem.meta.summary} Un problema de práctica de dificultad ${DIFFICULTY_LABELS[problem.meta.difficulty].toLowerCase()} de la lección ${problem.lessonTitle}.`, href: problem.href, main: problemMain(problem, built, assets), bodyClass: 'pr-body pr-body-problem', jsonLd: problemJsonLd(problem) }, assets) });
   }
   const files = new Map(pages.map(page => [page.file, page.html]));
   files.set('practice_check.py', harness);

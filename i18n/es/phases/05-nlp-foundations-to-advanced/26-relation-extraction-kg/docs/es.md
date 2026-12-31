@@ -22,7 +22,7 @@ El problema de 2026: los LLM extraen relaciones con entusiasmo. Demasiado entusi
 
 ## El concepto
 
-![Text → triples → knowledge graph](../assets/relation-extraction.svg)
+![Del texto a las tripletas y al grafo de conocimiento](../assets/relation-extraction.svg)
 
 **Forma de tripleta.** `(subject_entity, relation_type, object_entity)`. Las relaciones provienen de una ontología cerrada (propiedades de Wikidata, FIBO, UMLS) o de un conjunto abierto (estilo OpenIE, vale cualquier cosa).
 
@@ -81,7 +81,7 @@ output = model.generate(**encoded, max_length=200)
 decoded = tok.batch_decode(output, skip_special_tokens=False)
 ```
 
-REBEL es un extractor de relaciones seq2seq basado en BART: genera tripletas en lugar de clasificar pares de entidades. Entra texto, salen tripletas, con nombres de relación tomados de las propiedades de Wikidata. Las cadenas decodificadas aún contienen los marcadores `<triplet>`, `<subj>` y `<obj>` de REBEL, así que divida por ellos (como hace el parser de la model card) para obtener registros `(subject, relation, object)`. Con fine-tuning sobre datos de supervisión distante. El baseline estándar de pesos abiertos.
+REBEL es un extractor de relaciones seq2seq basado en BART: genera tripletas en lugar de clasificar pares de entidades. Entra texto, salen tripletas, con nombres de relación tomados de las propiedades de Wikidata. Las cadenas decodificadas aún contienen los marcadores `<triplet>`, `<subj>` y `<obj>` de REBEL, así que divida por ellos (como hace el parser de la model card) para obtener registros `(subject, relation, object)`. Con ajuste fino sobre datos de supervisión distante. El baseline estándar de pesos abiertos.
 
 ### Paso 3: extracción mediante prompts a un LLM con anclaje
 
@@ -108,7 +108,7 @@ Verifique cada span devuelto contra la fuente. Rechace todo aquello donde `text[
 RELATION_MAP = {
     "is the CEO of": "P169",       # "chief executive officer"
     "was born in":   "P19",         # "place of birth"
-    "founded":        "P112",       # "founded by" (inverted subject/object)
+    "founded":        "P112",       # "founded by" (sujeto y objeto invertidos)
     "works at":       "P108",       # "employer"
 }
 
@@ -117,7 +117,7 @@ def canonicalize(relation):
     rel_low = relation.lower().strip()
     if rel_low in RELATION_MAP:
         return RELATION_MAP[rel_low]
-    return None   # drop unmapped open relations or route to manual review
+    return None   # descarta las relaciones abiertas sin correspondencia o envíalas a revisión manual
 ```
 
 La canonicalización suele representar el 60-80% del trabajo de ingeniería. Resérvele presupuesto.
@@ -147,7 +147,7 @@ Este es el átomo de todo sistema RAG sobre KG. Escálelo con almacenes de tripl
 - **Tripletas alucinadas.** Los LLM emiten tripletas que el texto no respalda. Imponga la verificación de spans.
 - **Deriva en la canonicalización de relaciones.** Las relaciones del open IE son inconsistentes ("was born in", "came from", "is a native of"). Colapse a ids canónicos o el grafo no se podrá consultar.
 - **Errores temporales.** "Tim Cook es CEO de Apple" — cierto ahora, falso en 2005. Muchas relaciones están acotadas en el tiempo. Use calificadores (`P580` start time, `P582` end time en Wikidata).
-- **Desajuste de dominio.** REBEL fue entrenado con Wikipedia. El texto legal, médico y científico a menudo necesita modelos de RE con fine-tuning de dominio.
+- **Desajuste de dominio.** REBEL fue entrenado con Wikipedia. El texto legal, médico y científico a menudo necesita modelos de RE con ajuste fino de dominio.
 
 ## Úselo
 
@@ -171,22 +171,22 @@ Guárdelo como `outputs/skill-re-designer.md`:
 ```markdown
 ---
 name: re-designer
-description: Design a relation extraction pipeline with provenance and canonicalization.
+description: Diseña un pipeline de extracción de relaciones con procedencia y canonización.
 version: 1.0.0
 phase: 5
 lesson: 26
 tags: [nlp, relation-extraction, knowledge-graph]
 ---
 
-Given a corpus (domain, language, volume) and downstream use (KG-RAG, analytics, compliance), output:
+Dados un corpus (dominio, idioma, volumen) y un uso posterior (KG-RAG, analítica, cumplimiento), devuelves:
 
-1. Extractor. Pattern-based / supervised / LLM / AEVS hybrid. Reason tied to precision vs recall target.
-2. Ontology. Closed property list (Wikidata / domain) or open IE with canonicalization pass.
-3. Provenance. Every triple carries source char-span + doc id. Non-negotiable for audit.
-4. Merge strategy. Canonical entity id + relation id + temporal qualifiers; dedup policy.
-5. Evaluation. Precision / recall on 200 hand-labelled triples + hallucination-rate on LLM-extracted sample.
+1. Extractor. Basado en patrones / supervisado / LLM / híbrido AEVS. Motivo ligado al objetivo de precisión frente a exhaustividad.
+2. Ontología. Lista cerrada de propiedades (Wikidata / del dominio) o IE abierta con una pasada de canonización.
+3. Procedencia. Cada triple lleva el span de caracteres del origen + el id del documento. No negociable para auditoría.
+4. Estrategia de fusión. Id canónico de entidad + id de relación + calificadores temporales; política de deduplicación.
+5. Evaluación. Precisión / exhaustividad en 200 triples etiquetados a mano + tasa de alucinación en una muestra extraída por LLM.
 
-Refuse any LLM-based RE pipeline without span verification (source provenance). Refuse open-IE output flowing into a production graph without canonicalization. Flag pipelines with no temporal qualifier on time-bounded relations (employer, spouse, position).
+Rechaza cualquier pipeline de RE basado en LLM sin verificación de spans (procedencia del origen). Rechaza que la salida de IE abierta pase a un grafo de producción sin canonización. Señala los pipelines sin calificador temporal en relaciones acotadas en el tiempo (empleador, cónyuge, cargo).
 ```
 
 ## Ejercicios

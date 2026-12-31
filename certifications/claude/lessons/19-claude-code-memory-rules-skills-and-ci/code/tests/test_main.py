@@ -19,24 +19,24 @@ class ConfigurationScopeAuditTests(unittest.TestCase):
         self.assertEqual(main.validate_artifact()["status"], "configuration_verified")
 
     def test_path_fixtures_are_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("## Path Rule Fixtures", "## Removed"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("## Fixtures de reglas por ruta", "## Removed"))["status"], "blocked")
 
     def test_allow_and_deny_cases_are_required(self):
         text = self.text.replace("allow", "pass").replace("deny", "block")
         self.assertTrue(any("fixtures" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_ci_must_be_fresh_and_read_only(self):
-        text = self.text.replace("fresh checkout", "resumed session").replace("read-only", "write-capable")
+        text = self.text.replace("checkout limpio", "sesión reanudada").replace("solo lectura", "con escritura")
         self.assertTrue(any("ci" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_hook_evidence_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("pre-write hook", "prompt rule"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("hook determinista previo a la escritura", "regla de prompt"))["status"], "blocked")
 
     def test_placeholder_blocks(self):
         self.assertEqual(main.validate_text(self.text + "\nTBD\n")["status"], "blocked")
 
     def test_operational_configuration_evidence_is_required(self):
-        for evidence in ("/agents", "maxTurns", "extraKnownMarketplaces", "exit 2"):
+        for evidence in ("/agents", "maxTurns", "extraKnownMarketplaces", "salida 2"):
             with self.subTest(evidence=evidence):
                 result = main.validate_text(self.text.replace(evidence, "removed", 1))
                 self.assertEqual(result["status"], "blocked")

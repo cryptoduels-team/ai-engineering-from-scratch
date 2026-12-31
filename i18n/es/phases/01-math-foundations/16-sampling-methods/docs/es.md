@@ -47,9 +47,9 @@ Todo método de muestreo comienza aquí. Un generador de números aleatorios uni
 ```
 U ~ Uniform(0, 1)
 
-P(a <= U <= b) = b - a    for 0 <= a <= b <= 1
+P(a <= U <= b) = b - a    para 0 <= a <= b <= 1
 
-Properties:
+Propiedades:
   E[U] = 0.5
   Var(U) = 1/12
 ```
@@ -65,21 +65,21 @@ La función de distribución acumulativa (CDF) mapea valores a probabilidades:
 ```
 F(x) = P(X <= x)
 
-Properties:
-  F is non-decreasing
+Propiedades:
+  F es no decreciente
   F(-inf) = 0
   F(+inf) = 1
-  F maps the real line to [0, 1]
+  F mapea la recta real a [0, 1]
 ```
 
-La CDF inversa mapea probabilidades de vuelta a valores. Si $U \sim \text{Uniform}(0, 1)$, entonces $X = F^{-1}(U)$ sigue la distribución objetivo.
+La CDF inversa mapea probabilidades de vuelta a valores. Si $U \sim \text{Uniforme}(0, 1)$, entonces $X = F^{-1}(U)$ sigue la distribución objetivo.
 
 ```
-Algorithm:
-  1. Generate u ~ Uniform(0, 1)
-  2. Return F_inverse(u)
+Algoritmo:
+  1. Genera u ~ Uniform(0, 1)
+  2. Devuelve F_inverse(u)
 
-Why it works:
+Por qué funciona:
   P(X <= x) = P(F_inverse(U) <= x) = P(U <= F(x)) = F(x)
 ```
 
@@ -89,12 +89,12 @@ Why it works:
 PDF: f(x) = lambda * exp(-lambda * x),   x >= 0
 CDF: F(x) = 1 - exp(-lambda * x)
 
-Solve F(x) = u for x:
+Resuelve F(x) = u para x:
   u = 1 - exp(-lambda * x)
   exp(-lambda * x) = 1 - u
   x = -ln(1 - u) / lambda
 
-Since (1 - U) and U have the same distribution:
+Como (1 - U) y U tienen la misma distribución:
   x = -ln(u) / lambda
 ```
 
@@ -107,18 +107,18 @@ Esto funciona perfectamente cuando puedes escribir $F^{-1}$ en forma cerrada. Pa
 Cuando no puedes invertir la CDF pero puedes evaluar la PDF objetivo salvo una constante, el muestreo por rechazo funciona.
 
 ```
-Target distribution: p(x)  (can evaluate, possibly unnormalized)
-Proposal distribution: q(x)  (can sample from)
-Bound: M such that p(x) <= M * q(x) for all x
+Distribución objetivo: p(x)  (se puede evaluar, posiblemente sin normalizar)
+Distribución propuesta: q(x)  (se puede muestrear de ella)
+Cota: M tal que p(x) <= M * q(x) para todo x
 
-Algorithm:
-  1. Sample x ~ q(x)
-  2. Sample u ~ Uniform(0, 1)
-  3. If u < p(x) / (M * q(x)), accept x
-  4. Otherwise, reject and go to step 1
+Algoritmo:
+  1. Muestrea x ~ q(x)
+  2. Muestrea u ~ Uniform(0, 1)
+  3. Si u < p(x) / (M * q(x)), acepta x
+  4. Si no, rechaza y vuelve al paso 1
 
-Acceptance rate = Z/M, where Z is the integral of p(x)
-                (Z = 1, so the rate is 1/M, when p is normalized)
+Tasa de aceptación = Z/M, donde Z es la integral de p(x)
+                    (Z = 1, así que la tasa es 1/M, cuando p está normalizada)
 ```
 
 Cuanto más ajustada sea la cota $M$, más alta será la tasa de aceptación. En dimensiones bajas (1-3), el muestreo por rechazo funciona bien. En dimensiones altas, la tasa de aceptación cae exponencialmente porque la mayor parte del volumen de la propuesta se rechaza. Esta es la maldición de la dimensionalidad del muestreo por rechazo.
@@ -132,16 +132,16 @@ Cuanto más ajustada sea la cota $M$, más alta será la tasa de aceptación. En
 A veces no necesitas muestras de la distribución objetivo $p(x)$. Necesitas estimar una esperanza bajo $p(x)$, y tienes muestras de una distribución diferente $q(x)$.
 
 ```
-Goal: estimate E_p[f(x)] = integral of f(x) * p(x) dx
+Objetivo: estimar E_p[f(x)] = integral de f(x) * p(x) dx
 
-Rewrite:
-  E_p[f(x)] = integral of f(x) * (p(x)/q(x)) * q(x) dx
+Reescritura:
+  E_p[f(x)] = integral de f(x) * (p(x)/q(x)) * q(x) dx
             = E_q[f(x) * w(x)]
 
-where w(x) = p(x) / q(x)  are the importance weights.
+donde w(x) = p(x) / q(x)  son los pesos de importancia.
 
-Estimator:
-  E_p[f(x)] ~ (1/N) * sum(f(x_i) * w(x_i))    where x_i ~ q(x)
+Estimador:
+  E_p[f(x)] ~ (1/N) * sum(f(x_i) * w(x_i))    donde x_i ~ q(x)
 ```
 
 Esto es crítico en el aprendizaje por refuerzo. En PPO (Proximal Policy Optimization), recolectas trayectorias bajo una política antigua $\pi_{\text{old}}$ pero quieres optimizar una política nueva $\pi_{\text{new}}$. El peso de importancia es $\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$. PPO recorta estos pesos para evitar que la política nueva se aleje demasiado de la antigua.
@@ -157,13 +157,13 @@ La varianza del estimador por muestreo de importancia depende de cuán similar s
 La estimación por Monte Carlo aproxima integrales promediando muestras aleatorias. La ley de los grandes números garantiza la convergencia.
 
 ```
-Goal: estimate I = integral of g(x) dx over domain D
+Objetivo: estimar I = integral de g(x) dx sobre el dominio D
 
-Method:
-  1. Sample x_1, ..., x_N uniformly from D
-  2. I ~ (Volume of D / N) * sum(g(x_i))
+Método:
+  1. Muestrea x_1, ..., x_N uniformemente desde D
+  2. I ~ (Volumen de D / N) * sum(g(x_i))
 
-Error: O(1 / sqrt(N))   regardless of dimension
+Error: O(1 / sqrt(N))   sin importar la dimensión
 ```
 
 La tasa de error es independiente de la dimensión. Por eso los métodos de Monte Carlo dominan en dimensiones altas, donde la integración sobre una rejilla es imposible.
@@ -171,18 +171,18 @@ La tasa de error es independiente de la dimensión. Por eso los métodos de Mont
 **Estimación de pi:**
 
 ```
-Sample (x, y) uniformly from [-1, 1] x [-1, 1]
-Count how many fall inside the unit circle: x^2 + y^2 <= 1
-pi ~ 4 * (count inside) / (total count)
+Muestrea (x, y) uniformemente desde [-1, 1] x [-1, 1]
+Cuenta cuántos caen dentro del círculo unitario: x^2 + y^2 <= 1
+pi ~ 4 * (conteo dentro) / (conteo total)
 ```
 
 **Estimación de esperanzas:**
 
 ```
-E[f(X)] ~ (1/N) * sum(f(x_i))    where x_i ~ p(x)
+E[f(X)] ~ (1/N) * sum(f(x_i))    donde x_i ~ p(x)
 
-The sample mean converges to the true expectation.
-Variance of the estimator = Var(f(X)) / N
+La media muestral converge a la esperanza verdadera.
+Varianza del estimador = Var(f(X)) / N
 ```
 
 ### Monte Carlo mediante cadenas de Markov (MCMC): Metropolis-Hastings
@@ -190,20 +190,20 @@ Variance of the estimator = Var(f(X)) / N
 MCMC construye una cadena de Markov cuya distribución estacionaria es la distribución objetivo $p(x)$. Tras suficientes pasos, las muestras de la cadena son (aproximadamente) muestras de $p(x)$.
 
 ```
-Target: p(x)  (known up to a normalizing constant)
-Proposal: q(x'|x)  (how to propose the next state given the current state)
+Objetivo: p(x)  (conocida salvo una constante normalizadora)
+Propuesta: q(x'|x)  (cómo proponer el siguiente estado dado el estado actual)
 
-Metropolis-Hastings algorithm:
-  1. Start at some x_0
-  2. For t = 1, 2, ..., T:
-     a. Propose x' ~ q(x'|x_t)
-     b. Compute acceptance ratio:
+Algoritmo Metropolis-Hastings:
+  1. Empieza en algún x_0
+  2. Para t = 1, 2, ..., T:
+     a. Propone x' ~ q(x'|x_t)
+     b. Calcula la razón de aceptación:
         alpha = [p(x') * q(x_t|x')] / [p(x_t) * q(x'|x_t)]
-     c. Accept with probability min(1, alpha):
-        - If u < alpha (u ~ Uniform(0,1)): x_{t+1} = x'
-        - Otherwise: x_{t+1} = x_t
-  3. Discard first B samples (burn-in)
-  4. Return remaining samples
+     c. Acepta con probabilidad min(1, alpha):
+        - Si u < alpha (u ~ Uniform(0,1)): x_{t+1} = x'
+        - Si no: x_{t+1} = x_t
+  3. Descarta las primeras B muestras (burn-in)
+  4. Devuelve las muestras restantes
 ```
 
 Para propuestas simétricas $(q(x' \mid x) = q(x \mid x'))$, la razón se simplifica a $p(x')/p(x)$. Este es el algoritmo Metropolis original.
@@ -221,14 +221,14 @@ Para propuestas simétricas $(q(x' \mid x) = q(x \mid x'))$, la razón se simpli
 El muestreo de Gibbs es un caso particular de MCMC para distribuciones multivariadas. En lugar de proponer un movimiento en todas las dimensiones a la vez, actualiza una variable a la vez a partir de su distribución condicional.
 
 ```
-Target: p(x_1, x_2, ..., x_d)
+Objetivo: p(x_1, x_2, ..., x_d)
 
-Algorithm:
-  For each iteration t:
-    Sample x_1^{t+1} ~ p(x_1 | x_2^t, x_3^t, ..., x_d^t)
-    Sample x_2^{t+1} ~ p(x_2 | x_1^{t+1}, x_3^t, ..., x_d^t)
+Algoritmo:
+  Para cada iteración t:
+    Muestrea x_1^{t+1} ~ p(x_1 | x_2^t, x_3^t, ..., x_d^t)
+    Muestrea x_2^{t+1} ~ p(x_2 | x_1^{t+1}, x_3^t, ..., x_d^t)
     ...
-    Sample x_d^{t+1} ~ p(x_d | x_1^{t+1}, x_2^{t+1}, ..., x_{d-1}^{t+1})
+    Muestrea x_d^{t+1} ~ p(x_d | x_1^{t+1}, x_2^{t+1}, ..., x_{d-1}^{t+1})
 ```
 
 El muestreo de Gibbs requiere que puedas muestrear de cada distribución condicional $p(x_i \mid x_{-i})$. Esto es sencillo para muchos modelos:
@@ -247,11 +247,11 @@ Los modelos de lenguaje producen logits $z_1, \ldots, z_V$ para cada token del v
 ```
 p_i = exp(z_i / T) / sum(exp(z_j / T))
 
-T = 1.0: standard softmax (original distribution)
-T -> 0:  argmax (deterministic, always picks highest logit)
-T -> inf: uniform (all tokens equally likely)
-T < 1.0: sharpens the distribution (more confident, less diverse)
-T > 1.0: flattens the distribution (less confident, more diverse)
+T = 1.0: softmax estándar (distribución original)
+T -> 0:  argmax (determinista, siempre elige el logit más alto)
+T -> inf: uniforme (todos los tokens igualmente probables)
+T < 1.0: agudiza la distribución (más confianza, menos diversidad)
+T > 1.0: aplana la distribución (menos confianza, más diversidad)
 ```
 
 **Por qué funciona.** Dividir los logits entre $T < 1$ amplifica las diferencias entre logits. Si $z_1 = 2$ y $z_2 = 1$, dividir entre $T = 0.5$ da $z_1/T = 4$ y $z_2/T = 2$, aumentando la brecha. Después de softmax, el token con el logit más alto obtiene una proporción mucho mayor.
@@ -270,16 +270,16 @@ La temperatura no cambia qué tokens son posibles. Cambia la masa de probabilida
 El muestreo top-k restringe el conjunto de candidatos a los $k$ tokens con las probabilidades más altas, luego renormaliza y muestrea de ese conjunto restringido.
 
 ```
-Algorithm:
-  1. Compute softmax probabilities for all V tokens
-  2. Sort tokens by probability (descending)
-  3. Keep only the top k tokens
-  4. Renormalize: p_i' = p_i / sum(p_j for j in top-k)
-  5. Sample from the renormalized distribution
+Algoritmo:
+  1. Calcula las probabilidades softmax de los V tokens
+  2. Ordena los tokens por probabilidad (descendente)
+  3. Conserva solo los k mejores tokens
+  4. Renormaliza: p_i' = p_i / sum(p_j para j en top-k)
+  5. Muestrea de la distribución renormalizada
 
-k = 1:  greedy decoding
-k = V:  no filtering (standard sampling)
-k = 40: typical setting, removes long tail of unlikely tokens
+k = 1:  decodificación greedy
+k = V:  sin filtrado (muestreo estándar)
+k = 40: valor típico, elimina la cola larga de tokens improbables
 ```
 
 Top-k evita que el modelo seleccione tokens extremadamente improbables (errores tipográficos, sin sentido) que existen en la cola larga de la distribución del vocabulario. El problema: $k$ es fijo independientemente del contexto. Cuando el modelo está seguro (un token tiene 95% de probabilidad), $k = 40$ permite igualmente 39 alternativas. Cuando el modelo está inseguro (la probabilidad se reparte entre 1000 tokens), $k = 40$ corta opciones plausibles.
@@ -289,16 +289,16 @@ Top-k evita que el modelo seleccione tokens extremadamente improbables (errores 
 El muestreo top-p ajusta dinámicamente el tamaño del conjunto de candidatos. En lugar de mantener un número fijo de tokens, conserva el conjunto más pequeño de tokens cuya probabilidad acumulada supera $p$.
 
 ```
-Algorithm:
-  1. Compute softmax probabilities for all V tokens
-  2. Sort tokens by probability (descending)
-  3. Find smallest k such that sum of top-k probabilities >= p
-  4. Keep only those k tokens
-  5. Renormalize and sample
+Algoritmo:
+  1. Calcula las probabilidades softmax de los V tokens
+  2. Ordena los tokens por probabilidad (descendente)
+  3. Encuentra el k más pequeño tal que la suma de las probabilidades top-k >= p
+  4. Conserva solo esos k tokens
+  5. Renormaliza y muestrea
 
-p = 0.9:  keeps tokens covering 90% of probability mass
-p = 1.0:  no filtering
-p = 0.1:  very restrictive, nearly greedy
+p = 0.9:  conserva tokens que cubren el 90% de la masa de probabilidad
+p = 1.0:  sin filtrado
+p = 0.1:  muy restrictivo, casi greedy
 ```
 
 Cuando el modelo está seguro, el muestreo nucleus conserva pocos tokens (quizá 2-3). Cuando el modelo está inseguro, conserva muchos (quizá 200). Este comportamiento adaptativo es la razón por la que el muestreo nucleus produce en general texto mejor que top-k.
@@ -315,25 +315,25 @@ Top-k y top-p se pueden combinar. Aplica top-k primero, luego top-p sobre el con
 Los autoencoders variacionales (VAE) aprenden codificando las entradas en una distribución en el espacio latente, muestreando de esa distribución y decodificando la muestra de vuelta. El problema: no puedes retropropagar a través de una operación de muestreo.
 
 ```
-Standard sampling (not differentiable):
+Muestreo estándar (no diferenciable):
   z ~ N(mu, sigma^2)
 
-  The randomness blocks gradient flow.
-  d/d_mu [sample from N(mu, sigma^2)] = ???
+  La aleatoriedad bloquea el flujo de gradientes.
+  d/d_mu [muestra de N(mu, sigma^2)] = ???
 ```
 
 El truco de reparametrización separa la aleatoriedad de los parámetros:
 
 ```
-Reparameterized sampling:
-  epsilon ~ N(0, 1)          (fixed random noise, no parameters)
-  z = mu + sigma * epsilon   (deterministic function of parameters)
+Muestreo reparametrizado:
+  epsilon ~ N(0, 1)          (ruido aleatorio fijo, sin parámetros)
+  z = mu + sigma * epsilon   (función determinista de los parámetros)
 
-  Now z is a deterministic, differentiable function of mu and sigma.
+  Ahora z es una función determinista y diferenciable de mu y sigma.
   d(z)/d(mu) = 1
   d(z)/d(sigma) = epsilon
 
-  Gradients flow through mu and sigma.
+  Los gradientes fluyen a través de mu y sigma.
 ```
 
 Esto funciona porque $\mathcal{N}(\mu, \sigma^2)$ tiene la misma distribución que $\mu + \sigma \cdot \mathcal{N}(0, 1)$. La idea clave: mover la aleatoriedad a una fuente sin parámetros ($\epsilon$) y luego expresar la muestra como una transformación diferenciable de los parámetros.
@@ -354,24 +354,24 @@ El truco de reparametrización funciona para distribuciones continuas (gaussiana
 **El truco de Gumbel-Max (no diferenciable):**
 
 ```
-To sample from a categorical distribution with log-probabilities log(p_1), ..., log(p_k):
-  1. Sample g_i ~ Gumbel(0, 1) for each category
-     (g = -log(-log(u)), where u ~ Uniform(0, 1))
-  2. Return argmax(log(p_i) + g_i)
+Para muestrear de una distribución categórica con log-probabilidades log(p_1), ..., log(p_k):
+  1. Muestrea g_i ~ Gumbel(0, 1) para cada categoría
+     (g = -log(-log(u)), donde u ~ Uniform(0, 1))
+  2. Devuelve argmax(log(p_i) + g_i)
 
-This produces exact categorical samples.
+Esto produce muestras categóricas exactas.
 ```
 
 **Gumbel-Softmax (aproximación diferenciable):**
 
 ```
-Replace the hard argmax with a soft softmax:
+Reemplaza el argmax duro por un softmax suave:
   y_i = exp((log(p_i) + g_i) / tau) / sum(exp((log(p_j) + g_j) / tau))
 
-tau (temperature) controls the approximation:
-  tau -> 0:  approaches a one-hot vector (hard categorical)
-  tau -> inf: approaches uniform (1/k, 1/k, ..., 1/k)
-  tau = 1.0: soft approximation
+tau (temperatura) controla la aproximación:
+  tau -> 0:  se acerca a un vector one-hot (categórica dura)
+  tau -> inf: se acerca a uniforme (1/k, 1/k, ..., 1/k)
+  tau = 1.0: aproximación suave
 ```
 
 Gumbel-Softmax produce una relajación continua de una muestra discreta. La salida es un vector de probabilidad (one-hot suave) en lugar de un one-hot duro. Los gradientes fluyen a través del softmax. Durante el pase hacia adelante en el entrenamiento, puedes usar el estimador "straight-through": usar el argmax duro para el pase hacia adelante, pero los gradientes suaves de Gumbel-Softmax para el pase hacia atrás.
@@ -387,23 +387,23 @@ Gumbel-Softmax produce una relajación continua de una muestra discreta. La sali
 El muestreo de Monte Carlo estándar puede dejar huecos en el espacio muestral por azar. El muestreo estratificado fuerza una cobertura uniforme dividiendo el espacio en estratos y muestreando de cada uno.
 
 ```
-Standard Monte Carlo:
-  Sample N points uniformly from [0, 1]
-  Some regions may have clusters, others gaps
+Monte Carlo estándar:
+  Muestrea N puntos uniformemente desde [0, 1]
+  Algunas regiones pueden tener cúmulos, otras huecos
 
-Stratified sampling:
-  Divide [0, 1] into N equal strata: [0, 1/N), [1/N, 2/N), ..., [(N-1)/N, 1)
-  Sample one point uniformly within each stratum
-  x_i = (i + u_i) / N   where u_i ~ Uniform(0, 1),  i = 0, ..., N-1
+Muestreo estratificado:
+  Divide [0, 1] en N estratos iguales: [0, 1/N), [1/N, 2/N), ..., [(N-1)/N, 1)
+  Muestrea un punto uniformemente dentro de cada estrato
+  x_i = (i + u_i) / N   donde u_i ~ Uniform(0, 1),  i = 0, ..., N-1
 ```
 
 El muestreo estratificado siempre tiene una varianza menor o igual en comparación con el Monte Carlo estándar:
 
 ```
-Var(stratified) <= Var(standard Monte Carlo)
+Var(estratificado) <= Var(monte carlo estándar)
 
-The improvement is largest when f(x) varies smoothly.
-For piecewise-constant functions, stratified sampling is exact.
+La mejora es mayor cuando f(x) varía de forma suave.
+Para funciones a trozos constantes, el muestreo estratificado es exacto.
 ```
 
 **Aplicaciones:**
@@ -417,17 +417,17 @@ For piecewise-constant functions, stratified sampling is exact.
 Los modelos de difusión generan imágenes mediante un proceso de muestreo. El proceso hacia adelante añade ruido gaussiano a una imagen a lo largo de $T$ pasos hasta que se convierte en ruido puro. El proceso inverso aprende a eliminar el ruido, recuperando la imagen original paso a paso.
 
 ```
-Forward process (known):
+Proceso hacia adelante (conocido):
   x_t = sqrt(alpha_t) * x_{t-1} + sqrt(1 - alpha_t) * epsilon
-  where epsilon ~ N(0, I)
+  donde epsilon ~ N(0, I)
 
-  After T steps: x_T ~ N(0, I)  (pure noise)
+  Tras T pasos: x_T ~ N(0, I)  (ruido puro)
 
-Reverse process (learned):
+Proceso inverso (aprendido):
   x_{t-1} = (1/sqrt(alpha_t)) * (x_t - (1 - alpha_t)/sqrt(1 - alpha_bar_t) * epsilon_theta(x_t, t)) + sigma_t * z
-  where z ~ N(0, I)
+  donde z ~ N(0, I)
 
-  Each denoising step is a sampling step.
+  Cada paso de eliminación de ruido es un paso de muestreo.
 ```
 
 La conexión con los métodos de esta lección:

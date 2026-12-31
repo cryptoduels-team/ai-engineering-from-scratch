@@ -34,10 +34,10 @@ const PITCH = 4.2;
 module.exports = figure('fig-2-3b', {
   height: 340,
   title: 'Qué ejecutó el resume después de un crash a mitad de un superstep',
-  desc: `Filas de puntos para un test de crash sobre SqliteSaver con Qwen3 4B en el guest servidor x86. Los nodos a, b y c corren en paralelo: a le pide al modelo una fruta, b llama una herramienta de clima, y c sale del proceso después de que a y b regresaron y una espera de 0 o 0.2 segundos. Un proceso nuevo reanuda el thread. Cada punto es un intento, 50 por celda, dos runs. Sin espera, sync volvió a ejecutar a, el nodo model, en ${reran(c1['sync/0.0'])} y ${reran(c2['sync/0.0'])} intentos, ${pooled('sync')} de ${total('sync')}, y async en ${reran(c1['async/0.0'])} y ${reran(c2['async/0.0'])}, ${pooled('async')} de ${total('async')}. El nodo de herramienta b nunca volvió a correr. Con una espera de 0.2 segundos cada intento volvió a ejecutar solo c. En modo exit no existía checkpoint en los 100 intentos de la run 1. La run 2 no incluyó exit.`,
+  desc: `Filas de puntos para un test de crash sobre SqliteSaver con Qwen3 4B en el guest servidor x86. Los nodos a, b y c corren en paralelo: a le pide al modelo una fruta, b llama una herramienta de clima, y c sale del proceso después de que a y b regresaron y una espera de 0 o 0.2 segundos. Un proceso nuevo reanuda el thread. Cada punto es un intento, 50 por celda, dos ejecuciones. Sin espera, sync volvió a ejecutar a, el nodo model, en ${reran(c1['sync/0.0'])} y ${reran(c2['sync/0.0'])} intentos, ${pooled('sync')} de ${total('sync')}, y async en ${reran(c1['async/0.0'])} y ${reran(c2['async/0.0'])}, ${pooled('async')} de ${total('async')}. El nodo de herramienta b nunca volvió a correr. Con una espera de 0.2 segundos cada intento volvió a ejecutar solo c. En modo exit no existía checkpoint en los 100 intentos de la ejecución 1. La ejecución 2 no incluyó exit.`,
 }, f => {
-  f.kicker(G1, 24, 'run 1');
-  f.kicker(G2, 24, 'run 2');
+  f.kicker(G1, 24, 'ejecución 1');
+  f.kicker(G2, 24, 'ejecución 2');
   f.text(20, 24, 'modo, espera', { size: 11, hue: 'ink-mute' });
   CELLS.forEach((key, r) => {
     const [mode, wait] = key.split('/');
@@ -60,7 +60,7 @@ module.exports = figure('fig-2-3b', {
       }
       const n = reran(cats);
       const none = cats.filter(c => c === 'nothing to resume').length;
-      f.text(gx + cats.length * PITCH + 6, y + 4, none ? 'ninguno' : `${n}/${cats.length}`, { size: 11, hue: n ? 'rose' : 'ink-soft' });
+      f.text(gx + cats.length * PITCH + 6, y + 4, none ? 'nada' : `${n}/${cats.length}`, { size: 11, hue: n ? 'rose' : 'ink-soft' });
     });
     if (r === 1 || r === 3) f.rule(16, y + 16, 624, y + 16, { hue: 'ink-mute', opacity: 0.35 });
   });

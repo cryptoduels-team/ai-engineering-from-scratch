@@ -35,7 +35,7 @@ La solicitud nombra un artefacto, no un resultado. Escribo primero un outcome fr
 | Constraints | ¿Qué límites de seguridad, política, costo o compatibilidad son fijos? |
 | Non-goals | ¿Qué trabajo adyacente tentador queda excluido? |
 
-Para el equipo on-call, el resultado deseado podría decir: cuando llega una alerta, el engineer encuentra el servicio que falla y un siguiente paso seguro dentro del presupuesto de tiempo del incidente, y el diagnóstico permanece de solo lectura y auditable. Un runbook, una reparación de datos o un cambio más pequeño de interfaz pueden satisfacer esa frase. El equipo queda ligado al resultado, no a la primera herramienta que alguien imaginó.
+Para el equipo on-call, el resultado deseado podría decir: cuando llega una alerta, el ingeniero encuentra el servicio que falla y un siguiente paso seguro dentro del presupuesto de tiempo del incidente, y el diagnóstico permanece de solo lectura y auditable. Un runbook, una reparación de datos o un cambio más pequeño de interfaz pueden satisfacer esa frase. El equipo queda ligado al resultado, no a la primera herramienta que alguien imaginó.
 
 ### La fuga
 
@@ -47,14 +47,14 @@ Las constraints son parte del objetivo. Nada de escrituras a producción durante
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Cómo distingues un outcome de un output? Expected: un outcome nombra un cambio observable para un usuario; un output nombra un artefacto como una página, una herramienta o un modelo.
-- **Nivel 2:** El manager insiste en una interfaz de chat. ¿Dónde va eso en el frame? Expected: en las constraints solo cuando la política o la compatibilidad lo fija, con la razón escrita; de lo contrario espera evidencia.
-- **Nivel 2:** Nombra dos non-goals que mantengan pequeño el primer slice. Expected: sin reparación automática del incidente y sin nuevo enrutamiento de alertas, por ejemplo; cada uno debe ser lo bastante concreto para rechazar trabajo.
-- **Nivel 3:** ¿Cuál es la primera observación que mostraría que el resultado deseado está equivocado? Expected: un tiempo medido para encontrar el servicio que falla que ya es corto, lo que significa que el frame apunta a un problema que no existe.
+- **Nivel 1:** ¿Cómo distingues un outcome de una salida? Esperado: un outcome nombra un cambio observable para un usuario; un output nombra un artefacto como una página, una herramienta o un modelo.
+- **Nivel 2:** El manager insiste en una interfaz de chat. ¿Dónde va eso en el frame? Esperado: en las constraints solo cuando la política o la compatibilidad lo fija, con la razón escrita; de lo contrario espera evidencia.
+- **Nivel 2:** Nombra dos non-goals que mantengan pequeño el primer slice. Esperado: sin reparación automática del incidente y sin nuevo enrutamiento de alertas, por ejemplo; cada uno debe ser lo bastante concreto para rechazar trabajo.
+- **Nivel 3:** ¿Cuál es la primera observación que mostraría que el resultado deseado está equivocado? Esperado: un tiempo medido para encontrar el servicio que falla que ya es corto, lo que significa que el frame apunta a un problema que no existe.
 
 ## Respuestas equivocadas
 
-- "Empieza por la interfaz y refina el objetivo después." La interfaz es un output. Lliga al equipo al primer artefacto antes de que nadie sepa qué debe mejorar.
+- "Empieza por la interfaz y refina el objetivo después." La interfaz es una salida. Lliga al equipo al primer artefacto antes de que nadie sepa qué debe mejorar.
 - "Las constraints son detalles de implementación para después." Un build que alcanza el resultado y rompe una constraint no alcanzó el resultado.
 - "Los non-goals son opcionales." Sin ellos, un slice útil crece en una plataforma antes de medir el primer resultado.
 

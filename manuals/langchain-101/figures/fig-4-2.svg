@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" role="img" aria-labelledby="fig-4-2-title fig-4-2-desc" font-family="JetBrains Mono, ui-monospace, monospace">
   <title id="fig-4-2-title">Qué estrategia corre, y cómo falla</title>
-  <desc id="fig-4-2-desc">Una figura de decisión. Un ToolStrategy explícito y un ProviderStrategy explícito se conservan tal cual. Un schema plain o AutoStrategy se vuelve ProviderStrategy cuando el perfil del modelo dice que structured_output es true, o cuando el nombre del modelo está en una lista fija, y ToolStrategy en caso contrario. ToolStrategy falla reintentando un parse error sin límite de conteo, entrando en loop hasta el recursion limit cuando el agent no tiene tools, y terminando sin structured_response cuando el agent tiene una herramienta propia. ProviderStrategy falla con ValueError en tiempo de build para una union, lanza en un 400 del servidor, y lanza con JSON malo en la primera call.</desc>
+  <desc id="fig-4-2-desc">Una figura de decisión. Un ToolStrategy explícito y un ProviderStrategy explícito se conservan tal cual. Un esquema simple o AutoStrategy se vuelve ProviderStrategy cuando el perfil del modelo dice que structured_output es true, o cuando el nombre del modelo está en una lista fija, y ToolStrategy en caso contrario. ToolStrategy falla reintentando un error de parseo sin límite de conteo, entrando en bucle hasta el recursion limit cuando el agente no tiene herramientas, y terminando sin structured_response cuando el agente tiene una herramienta propia. ProviderStrategy falla con ValueError en tiempo de build para una union, lanza en un 400 del servidor, y lanza con JSON malo en la primera llamada.</desc>
   <defs><marker id="fig-4-2-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-4-2-head-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-amber-ink, #85590c)"/></marker><marker id="fig-4-2-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker></defs>
   <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">LO QUE PASAS COMO RESPONSE_FORMAT</text>
   <rect x="20" y="34" width="196" height="50" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="118" y="54.25" font-size="12.5" text-anchor="middle" font-weight="700">ToolStrategy(s)</text>
   <text x="118" y="71.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">explícito</text>
   <rect x="222" y="34" width="196" height="50" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
-  <text x="320" y="54.25" font-size="12.5" text-anchor="middle" font-weight="700">un schema plain</text>
+  <text x="320" y="54.25" font-size="12.5" text-anchor="middle" font-weight="700">un esquema simple</text>
   <text x="320" y="71.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">o AutoStrategy(s)</text>
   <rect x="424" y="34" width="196" height="50" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="522" y="54.25" font-size="12.5" text-anchor="middle" font-weight="700">ProviderStrategy(s)</text>
@@ -46,15 +46,15 @@
   <text x="20" y="372" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CÓMO FALLA CADA UNO</text>
   <rect x="20" y="384" width="290" height="92" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="32" y="410.25" font-size="12.5" font-weight="700">ToolStrategy</text>
-  <text x="32" y="427.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">parse error: reintento sin conteo</text>
-  <text x="32" y="442.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tools=[]: loop hasta el recursion limit</text>
+  <text x="32" y="427.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">error de parseo: reintento sin conteo</text>
+  <text x="32" y="442.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tools=[]: bucle hasta el recursion limit</text>
   <text x="32" y="457.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tu tool + texto: sin resultado ni error</text>
   <rect x="330" y="384" width="290" height="92" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="342" y="410.25" font-size="12.5" font-weight="700">ProviderStrategy</text>
   <text x="342" y="427.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una union: ValueError en el build</text>
   <text x="342" y="442.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">un 400 del servidor: lanza</text>
-  <text x="342" y="457.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">JSON malo: lanza en la primera call</text>
+  <text x="342" y="457.55" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">JSON malo: lanza en la primera llamada</text>
   <line x1="230" y1="340" x2="230" y2="383" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-4-2-head-rose)"/>
   <line x1="490" y1="340" x2="490" y2="383" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-4-2-head-rose)"/>
-  <text x="20" y="504" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Ningún fallo en tiempo de run mueve una run de una estrategia a la otra.</text>
+  <text x="20" y="504" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Ningún fallo en tiempo de ejecución mueve una ejecución de una estrategia a la otra.</text>
 </svg>

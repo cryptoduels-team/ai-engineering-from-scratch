@@ -30,10 +30,10 @@ Piensa en la atención como una búsqueda suave en una base de datos:
 
 ```
 Traditional database:
-  Query: "capital of France"  -->  exact match  -->  "Paris"
+  Consulta: "capital of France"  -->  coincidencia exacta  -->  "Paris"
 
 Attention:
-  Query: "capital of France"  -->  similarity to ALL keys  -->  weighted blend of ALL values
+  Consulta: "capital of France"  -->  similitud con TODAS las claves  -->  mezcla ponderada de TODOS los valores
 ```
 
 Cada token genera tres vectores:
@@ -48,7 +48,7 @@ El producto punto entre una consulta y todas las claves produce las puntuaciones
 Cada embedding de token se proyecta a través de tres matrices de pesos aprendidas:
 
 ```
-Input embeddings (sequence of n tokens, each d-dimensional):
+Embeddings de entrada (secuencia de n tokens, cada uno de dim d):
 
   X = [x1, x2, x3, ..., xn]       shape: (n, d)
 
@@ -60,9 +60,9 @@ Three weight matrices:
 
 Projections:
 
-  Q = X @ Wq    shape: (n, dk)      each token's query
-  K = X @ Wk    shape: (n, dk)      each token's key
-  V = X @ Wv    shape: (n, dv)      each token's value
+  Q = X @ Wq    forma: (n, dk)      la consulta de cada token
+  K = X @ Wk    forma: (n, dk)      la clave de cada token
+  V = X @ Wv    forma: (n, dv)      el valor de cada token
 ```
 
 Visualmente, para un solo token:
@@ -87,7 +87,7 @@ Scores = Q @ K^T    shape: (n, n)
 
               k1    k2    k3    k4    k5
         +-----+-----+-----+-----+-----+
-   q1   | 2.1 | 0.3 | 0.1 | 0.8 | 0.2 |   <- how much q1 attends to each key
+   q1   | 2.1 | 0.3 | 0.1 | 0.8 | 0.2 |   <- cuánto atiende q1 a cada clave
         +-----+-----+-----+-----+-----+
    q2   | 0.4 | 1.9 | 0.7 | 0.1 | 0.3 |
         +-----+-----+-----+-----+-----+
@@ -98,7 +98,7 @@ Scores = Q @ K^T    shape: (n, n)
    q5   | 0.1 | 0.3 | 0.2 | 0.5 | 2.0 |
         +-----+-----+-----+-----+-----+
 
-Each row: one token's attention over the entire sequence
+Cada fila: la atención de un token sobre la secuencia completa
 ```
 
 Observa cómo, una consulta a la vez, se recorren las claves: cada fila puntúa a todos los tokens, el softmax convierte las puntuaciones en pesos, y el vector de contexto es la mezcla ponderada de los valores.
@@ -112,7 +112,7 @@ attention-matrix
 Los productos punto crecen con la dimensión $d_k$. Si $d_k = 64$, los productos punto pueden estar en el rango de las decenas, empujando al softmax a regiones donde los gradientes se desvanecen. La solución: dividir por $\sqrt{d_k}$.
 
 ```math
-\text{Scaled scores} = \frac{Q K^T}{\sqrt{d_k}}
+\text{Puntuaciones escaladas} = \frac{Q K^T}{\sqrt{d_k}}
 ```
 
 Esto mantiene los valores en un rango donde el softmax produce gradientes útiles.
@@ -146,15 +146,15 @@ For token 1:
 
 ```mermaid
 flowchart LR
-  X["X (input)"] --> Q["Q = X · Wq"]
+  X["X (entrada)"] --> Q["Q = X · Wq"]
   X --> K["K = X · Wk"]
   X --> V["V = X · Wv"]
   Q --> S["Q · Kᵀ / √dk"]
   K --> S
   S --> SM["softmax"]
-  SM --> WS["weighted sum"]
+  SM --> WS["suma ponderada"]
   V --> WS
-  WS --> O["output"]
+  WS --> O["salida"]
 ```
 
 La fórmula en una línea:

@@ -4,7 +4,7 @@
 
 El arranque toma minutos y lo quieres más rápido. Al terminar esta sección puedes decidir cuánto cuestan cada nivel de compile y el modo eager.
 
-**Nuestro resultado:** en nuestra L4, el modo eager costó cerca de 2 por ciento del tiempo por token en un run enfriado. En un run con throttle, `-O0` costó cerca de 2 por ciento con un usuario, y `-O3` igualó el default.
+**Nuestro resultado:** en nuestra L4, el modo eager costó cerca de 2 por ciento del tiempo por token en una ejecución enfriada. En una ejecución con throttle, `-O0` costó cerca de 2 por ciento con un usuario, y `-O3` igualó el default.
 
 ## Conoce los interruptores
 
@@ -35,9 +35,9 @@ note: Las dos primeras líneas son los dos pases de captura. La última línea d
 
 En ese arranque, cargar los pesos tomó unos 330 segundos, mucho más que el compile. Un arranque posterior puede leer la caché de compile, así que la parte de compile se hace más chica.
 
-## Ve lo que muestran nuestros runs
+## Ve lo que muestran nuestras ejecuciones
 
-**Medimos** el modo eager contra el default en la L4 con `Qwen/Qwen3-8B` el 2026-10-21, en [la sesión a clock completo](#l4-sessions). Ambos runs usaron el mismo pool, siete concurrencias, y tres semillas, con la GPU enfriada antes de cada run.
+**Medimos** el modo eager contra el default en la L4 con `Qwen/Qwen3-8B` el 2026-10-21, en [la sesión a clock completo](#l4-sessions). Ambas ejecuciones usaron el mismo pool, siete concurrencias, y tres semillas, con la GPU enfriada antes de cada ejecución.
 
 ```figure
 id: fig-4-3
@@ -56,7 +56,7 @@ caption: Las bandas abarcan el run más bajo y el más alto de tres runs. Las do
 
 Los rangos de las semillas no overlapaban de 1 a 32 usuarios, así que la brecha es real, y es chica. En nuestro DGX Spark, el modo eager costó 2 a 6 por ciento del tiempo por token.
 
-Luego corrimos los niveles de compile el 2026-10-22, en [la sesión con throttle](#l4-sessions), a 1 y 32 usuarios. El default tenía tres semillas y los otros dos niveles tenían dos. La GPU hizo throttle en los tres: el clock mediano fue de 210 MHz con un usuario y de 450 a 548 MHz a 32 usuarios.
+Luego corrimos los niveles de compile el 2026-10-22, en [la sesión con throttle](#l4-sessions), a 1 y 32 usuarios. El default tenía tres semillas y los otros dos niveles tenían dos. La GPU hizo throttle en los tres: el clock mediano fue de 210 MHz con un usuario. A 32 usuarios fue de 450 a 548 MHz.
 
 | Usuarios, sesión L4 con throttle | TPOT mediano, default / `-O0` / `-O3` |
 |---|---|
@@ -67,9 +67,9 @@ Con un usuario, `-O0` fue 2.2 por ciento más lento, y los rangos de las semilla
 
 ## Decide
 
-Mantén el default para producción. Los graphs y el compile cuestan alrededor de un minuto y medio en el arranque de nuestro DGX Spark, y la caché hace más rápidos los arranques posteriores.
+Mantén el default para producción. Los graphs y el compile cuestan alrededor de un minuto y medio en el arranque de nuestro DGX Spark. La caché hace más rápidos los arranques posteriores.
 
-Cuando pruebes un cambio y reinicies seguido, usa `-O0`. Se salta el compile y la captura de graphs, y nos costó alrededor de 2 por ciento de velocidad de decode. Usa `--enforce-eager` solo para depurar un kernel, porque también se salta el warmup, así que las primeras peticiones después de un arranque son lentas.
+Cuando pruebes un cambio y reinicies seguido, usa `-O0`. Se salta el compile y la captura de graphs, y nos costó alrededor de 2 por ciento de velocidad de decode. Usa `--enforce-eager` solo para depurar un kernel. También se salta el warmup, así que las primeras peticiones después de un arranque son lentas.
 
 ```takeaways
 - Deja el nivel de compile por defecto encendido para producción.

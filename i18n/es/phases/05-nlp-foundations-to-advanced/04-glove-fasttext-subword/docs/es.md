@@ -220,21 +220,21 @@ Guarda como `outputs/skill-embeddings-picker.md`:
 ```markdown
 ---
 name: tokenizer-picker
-description: Pick a tokenization approach for a new language model or text pipeline.
+description: Elige un enfoque de tokenización para un nuevo modelo de lenguaje o pipeline de texto.
 version: 1.0.0
 phase: 5
 lesson: 04
 tags: [nlp, tokenization, embeddings]
 ---
 
-Given a task and dataset description, you output:
+Dada una descripción de la tarea y del conjunto de datos, devuelves:
 
-1. Tokenization strategy (word-level, BPE, WordPiece, SentencePiece, byte-level). One-sentence reason.
-2. Vocabulary size target (e.g., 32k for an English-only LM, 64k-100k for multilingual).
-3. Library call with the exact training command. Name the library. Quote the arguments.
-4. One reproducibility pitfall. Tokenizer-model mismatch is the single most common silent production bug; call out which pair must be used together.
+1. Estrategia de tokenización (a nivel de palabra, BPE, WordPiece, SentencePiece, a nivel de byte). Motivo en una frase.
+2. Tamaño de vocabulario objetivo (por ejemplo, 32k para un modelo de lenguaje solo en inglés, 64k-100k para multilingüe).
+3. Llamada a la biblioteca con el comando de entrenamiento exacto. Nombra la biblioteca. Cita los argumentos.
+4. Un riesgo de reproducibilidad. El desajuste entre tokenizador y modelo es el error de producción silencioso más común; indica qué par debe usarse junto.
 
-Refuse to recommend training a custom tokenizer when the user is fine-tuning a pretrained LLM. Refuse to recommend word-level tokenization for any model targeting production inference. Flag non-English / multi-script corpora as needing SentencePiece with byte fallback.
+Rechaza recomendar entrenar un tokenizador propio cuando el usuario está ajustando un LLM preentrenado. Rechaza recomendar tokenización a nivel de palabra para cualquier modelo destinado a inferencia en producción. Señala que los corpus que no están en inglés o usan varios sistemas de escritura necesitan SentencePiece con respaldo de bytes.
 ```
 
 ## Ejercicios

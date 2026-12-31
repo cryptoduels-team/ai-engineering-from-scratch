@@ -1,10 +1,10 @@
-# Capstone 19/03 — Realtime Voice Assistant (TypeScript)
+# Capstone 19/03 — Asistente de voz en tiempo real (TypeScript)
 
-Multi-file TypeScript web-client harness for the streaming voice pipeline
-described in `../docs/en.md`. Offline state-machine simulation plus a live
-WebSocket server backed by the `ws` package.
+Arnés de cliente web en TypeScript multiarchivo para la tubería de voz en
+streaming descrita en `../docs/en.md`. Simulación de máquina de estados sin
+conexión más un servidor WebSocket en vivo respaldado por el paquete `ws`.
 
-## Layout
+## Estructura
 
 ```text
 src/
@@ -20,7 +20,7 @@ tests/
   protocol.test.ts
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install
@@ -30,6 +30,7 @@ npm test                 # node --test runner via tsx
 npm run typecheck        # tsc --noEmit
 ```
 
-The non-interactive `npm start` path asserts the clean session reaches
-`first_audio_out`, the barge-in session registers at least one barge-in event,
-and the live WebSocket probe receives a `summary` frame before close.
+La ruta no interactiva de `npm start` comprueba que la sesión limpia alcanza
+`first_audio_out`, que la sesión con interrupción registra al menos un evento de
+interrupción y que la sonda WebSocket en vivo recibe un marco `summary` antes del
+cierre.

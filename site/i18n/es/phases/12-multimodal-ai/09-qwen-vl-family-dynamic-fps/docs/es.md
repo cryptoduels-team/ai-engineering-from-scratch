@@ -2,10 +2,10 @@
 
 > La familia Qwen-VL — Qwen-VL (2023), Qwen2-VL (2024), Qwen2.5-VL (2025), Qwen3-VL (2025) — es el linaje de modelos abiertos de visión-lenguaje más influyente en 2026. Cada generación hizo una única apuesta arquitectónica decisiva que el resto del ecosistema abierto copió en el plazo de doce meses: resolución dinámica nativa vía M-RoPE, muestreo con FPS dinámicos con alineación de tiempo absoluto, atención por ventanas en el ViT y formatos de salida de agente estructurados. Para Qwen3-VL, la receta ya se había estabilizado: un codificador ViT con 2D-RoPE y entradas de relación de aspecto nativa, un proyector MLP hacia una base de lenguaje Qwen3 grande, y etapas de entrenamiento que enfatizaban OCR, grounding y comportamiento de agente como objetivos de primera clase. Esta lección recorre la familia en orden cronológico para que entiendas por qué cada control está donde está.
 
-**Type:** Learn
-**Languages:** Python, TypeScript (stdlib, codificador M-RoPE + muestreador de FPS dinámicos)
-**Prerequisites:** Fase 12 · 06 (patch-n'-pack)
-**Time:** ~120 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python, TypeScript (stdlib, codificador M-RoPE + muestreador de FPS dinámicos)
+**Prerrequisitos:** Fase 12 · 06 (patch-n'-pack)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 
@@ -55,7 +55,7 @@ El gran cambio de Qwen2.5-VL fue el video. Los FPS dinámicos no son solo "muest
 
 - Tiempo absoluto en los IDs de posición. En lugar de índices de frame (frame 0, 1, 2...), el eje temporal de M-RoPE sigue los timestamps reales, de modo que la distancia entre los IDs de dos frames refleja los segundos entre ellos. "A las 0:04, el gato salta." Ningún token de texto extra lleva el tiempo, así que la codificación no añade longitud de secuencia.
 - FPS dinámicos. Muestrear a 1 FPS para material lento, 4+ FPS para acción. El usuario o el entrenador elige; M-RoPE se adapta.
-- Atención por ventanas en el ViT. La atención espacial se limita a ventanas (local dentro de bloques) para ganar throughput; atención global cada pocas capas.
+- Atención por ventanas en el ViT. La atención espacial se limita a ventanas (local dentro de bloques) para ganar rendimiento; atención global cada pocas capas.
 - Formato de salida JSON explícito. Entrenado con datos de llamadas a herramientas: "{\"tool\": \"click\", \"coords\": [380, 220]}". Listo para agentes de fábrica.
 - Escalado MRoPE-v2. Las posiciones se escalan con el tamaño máximo de entrada para que un video de 10 minutos no se quede sin rango de frecuencias.
 

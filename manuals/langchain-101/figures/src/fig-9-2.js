@@ -13,10 +13,10 @@ const kb = (cell.checkpoint_data_bytes_per_run / 1000).toFixed(1);
 
 module.exports = figure('fig-9-2', {
   height: 430,
-  title: 'Las filas de Postgres del service, y los dos checks que separan a los users',
-  desc: `Tablas del service y del namespace del store, con las filas escritas por cada run en la prueba de carga con ${cell.users} users y un worker: checkpoints ${per('checkpoints')}, checkpoint_blobs ${per('checkpoint_blobs')}, checkpoint_writes ${per('checkpoint_writes')}, unos ${kb} KB de datos de fila. Una request por el thread de otro usuario recibió ${iso.bob_state} en state, ${iso.bob_run} en runs y ${iso.bob_approve} en approve. Las tools leen el user de runtime.context.`,
+  title: 'Las filas de Postgres del servicio, y las dos verificaciones que separan a los usuarios',
+  desc: `Tablas del servicio y del namespace del store, con las filas escritas por cada ejecución en la prueba de carga con ${cell.users} usuarios y un worker: checkpoints ${per('checkpoints')}, checkpoint_blobs ${per('checkpoint_blobs')}, checkpoint_writes ${per('checkpoint_writes')}, unos ${kb} KB de datos de fila. Una petición por el thread de otro usuario recibió ${iso.bob_state} en state, ${iso.bob_run} en runs y ${iso.bob_approve} en approve. Las herramientas leen el user de runtime.context.`,
 }, f => {
-  f.kicker(16, 22, 'HTTP request');
+  f.kicker(16, 22, 'petición HTTP');
   const req = f.box({ x: 16, y: 34, w: 150, hue: 'violet', title: 'Bearer tok-bob', sub: ['thread id de alice'] });
   const gate = f.box({ x: 16, y: 118, w: 150, hue: 'amber', title: 'owned()', sub: ['threads.user_id', '¿igual al llamador?'] });
   f.arrow(req.bottom(), [req.cx, gate.y - 1], { style: 'call' });
@@ -38,8 +38,8 @@ module.exports = figure('fig-9-2', {
     return b;
   });
   f.arrow(gate.right(18), [boxes[0].x - 1, boxes[0].y + 22], { style: 'call', label: 'lee' });
-  f.text(452, 34 + 58 + 46, `${kb} KB de filas por run`, { size: 11, serif: true, hue: 'teal' });
-  f.text(452, 34 + 2 * 58 + 46, 'ninguna columna nombra un user', { size: 11, serif: true, hue: 'rose' });
+  f.text(452, 34 + 5 * 58 + 60, `${kb} KB de filas por ejecución`, { size: 11, serif: true, hue: 'teal' });
+  f.text(452, 34 + 2 * 58 + 44, 'sin columna de usuario', { size: 11, serif: true, hue: 'rose' });
 
   const tool = f.box({ x: 16, y: 318, w: 150, hue: 'green', title: 'tool call', sub: ['user de', 'runtime.context'] });
   f.path(`M${tool.right()[0]} ${tool.cy} H190 V${boxes[4].cy} H${boxes[4].x - 1}`, { style: 'call' });

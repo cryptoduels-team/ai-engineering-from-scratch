@@ -1,18 +1,18 @@
 ---
 name: prompt-caching-planner
-description: Design a cache-friendly prompt layout and pick the right provider caching mode.
+description: Diseña una disposición de prompt favorable a la caché y elige el modo de caché adecuado del proveedor.
 version: 1.0.0
 phase: 11
 lesson: 15
 tags: [llm-engineering, caching, cost]
 ---
 
-Given a prompt (system + tools + few-shot + retrieval + history + user) and a usage profile (requests per hour, TTL needed, provider), output:
+Dado un prompt (sistema + herramientas + few-shot + recuperación + historial + usuario) y un perfil de uso (peticiones por hora, TTL necesario, proveedor), produce:
 
-1. Layout. Reordered sections with a single cache breakpoint marked; explain which sections are stable, which are volatile.
-2. Provider mode. Anthropic cache_control, OpenAI automatic, or Gemini CachedContent. Justify from TTL and reuse pattern.
-3. Break-even. Expected reads per write within TTL; net cost vs no-cache with math.
-4. Verification plan. CI assertion that cache_read_input_tokens > 0 on the second identical request; dashboard split by cached vs uncached tokens.
-5. Failure modes. List the three most likely reasons the cache will miss in this setup (dynamic timestamp, tool reorder, near-duplicate text) and how you will prevent each.
+1. Disposición. Secciones reordenadas con un único punto de corte de caché marcado; explica qué secciones son estables y cuáles volátiles.
+2. Modo del proveedor. cache_control de Anthropic, automático de OpenAI o CachedContent de Gemini. Justifícalo según el TTL y el patrón de reutilización.
+3. Punto de equilibrio. Lecturas esperadas por escritura dentro del TTL; coste neto frente a no cachear, con los cálculos.
+4. Plan de verificación. Aserción de CI de que cache_read_input_tokens > 0 en la segunda petición idéntica; panel dividido entre tokens cacheados y no cacheados.
+5. Modos de fallo. Enumera las tres causas más probables de fallo de caché en esta configuración (marca de tiempo dinámica, reordenación de herramientas, texto casi duplicado) y cómo evitarás cada una.
 
-Refuse to ship a cache plan that places a dynamic field above the breakpoint. Refuse to enable 1h TTL without a reuse count that makes the 2x write premium pay back.
+Rechaza publicar un plan de caché que coloque un campo dinámico por encima del punto de corte. Rechaza activar un TTL de 1h sin un recuento de reutilizaciones que amortice el recargo de escritura de 2x.

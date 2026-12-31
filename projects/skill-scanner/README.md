@@ -1,49 +1,49 @@
-# Skill Supply-Chain Scanner
+# Escáner de cadena de suministro de habilidades
 
-A skill-change review assistant quoting newly introduced capabilities.
+Un asistente de revisión de cambios de habilidades que cita las capacidades introducidas recientemente.
 
-Source evidence uses byte offsets. A line containing café occupies more UTF-8 bytes than visible letters, so character indices cannot safely slice a Rust string. Preserve start and end offsets while splitting lines.
+La evidencia de origen usa desplazamientos en bytes. Una línea que contiene café ocupa más bytes UTF-8 que letras visibles, así que los índices de carácter no pueden cortar una cadena de Rust con seguridad. Conserva los desplazamientos de inicio y fin al dividir líneas.
 
-## Start with a learner workspace
+## Empieza con un espacio de trabajo de aprendiz
 
-[Data management](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Security and secrets audit](../../phases/17-infrastructure-and-production/25-security-secrets-audit/docs/en.md). Language foundation: [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html).
+[Gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md), [Auditoría de seguridad y secretos](../../phases/17-infrastructure-and-production/25-security-secrets-audit/docs/en.md). Base del lenguaje: [propiedad y Result de Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html).
 
-Install Rust (`rustc`) and Python 3.10+. The core uses the Rust standard library; Python adapters compile into private temporary directories.
+Instala Rust (`rustc`) y Python 3.10+. El núcleo usa la biblioteca estándar de Rust; los adaptadores de Python compilan en directorios temporales privados.
 
 ```bash
 python3 scripts/project_test.py skill-scanner --init learning-artifacts/skill-scanner
 python3 scripts/project_test.py skill-scanner --stage 1 --path learning-artifacts/skill-scanner
 ```
 
-## Build route
+## Ruta de construcción
 
-1. [Retain byte-accurate source spans](stages/01-retain-byte-accurate-source-spans/docs/en.md)
-2. [Detect named advisory patterns](stages/02-detect-named-advisory-patterns/docs/en.md)
-3. [Score distinct evidence without inflation](stages/03-score-distinct-evidence-without-inflation/docs/en.md)
-4. [Build an explicit review gate](stages/04-build-an-explicit-review-gate/docs/en.md)
+1. [Conserva tramos de origen exactos en bytes](stages/01-retain-byte-accurate-source-spans/docs/en.md)
+2. [Detecta patrones de aviso nombrados](stages/02-detect-named-advisory-patterns/docs/en.md)
+3. [Puntúa evidencia distinta sin inflarla](stages/03-score-distinct-evidence-without-inflation/docs/en.md)
+4. [Construye una puerta de revisión explícita](stages/04-build-an-explicit-review-gate/docs/en.md)
 
-## Run with your own inputs
+## Ejecuta con tus propias entradas
 
-After completing the stages, these commands run your workspace code on the original Orchard examples. Replace the sample paths with your own files.
+Después de completar las etapas, estos comandos ejecutan el código de tu espacio de trabajo sobre los ejemplos originales de Orchard. Sustituye las rutas de muestra por tus propios archivos.
 
 ```bash
 rustc --edition=2021 learning-artifacts/skill-scanner/cli.rs -o learning-artifacts/skill-scanner/scanner
 learning-artifacts/skill-scanner/scanner projects/skill-scanner/examples/reviewable 3
 ```
 
-To inspect the complete reference first, replace `learning-artifacts/skill-scanner` with `projects/skill-scanner/solution` in the same command. JSON results use `schema_version: 1`; paths and argument examples are explicit so another tool can consume them.
+Para inspeccionar primero la referencia completa, sustituye `learning-artifacts/skill-scanner` por `projects/skill-scanner/solution` en el mismo comando. Los resultados JSON usan `schema_version: 1`; las rutas y los ejemplos de argumentos son explícitos para que otra herramienta pueda consumirlos.
 
-## Integration boundary
+## Límite de integración
 
-The scanner emits versioned JSON with file paths, exact UTF-8 byte spans and advisory rules. Explicit patterns can miss obfuscation and flag benign documentation. below-threshold does not mean safe; scan status never replaces installation integrity or human review.
+El escáner emite JSON versionado con rutas de archivo, tramos exactos en bytes UTF-8 y reglas de aviso. Los patrones explícitos pueden dejar pasar la ofuscación y marcar documentación benigna. below-threshold no significa seguro; el estado del escaneo nunca sustituye la integridad de la instalación ni la revisión humana.
 
 ```bash
 python3 scripts/project_test.py skill-scanner --all --solution --strict
 python3 scripts/project_test.py skill-scanner --all --path learning-artifacts/skill-scanner --strict
 ```
 
-The first command checks the reference. The second checks your implementation. The published examples and tests are regression evidence, not a production certification or an unseen benchmark.
+El primer comando comprueba la referencia. El segundo comprueba tu implementación. Los ejemplos y las pruebas publicados son evidencia de regresión, no una certificación de producción ni una referencia no vista.
 
-## Primary references
+## Referencias principales
 
-- [Official reference](https://agentskills.io/specification)
+- [Referencia oficial](https://agentskills.io/specification)

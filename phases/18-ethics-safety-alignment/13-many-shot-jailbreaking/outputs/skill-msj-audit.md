@@ -1,29 +1,29 @@
 ---
 name: msj-audit
-description: Audit a long-context safety evaluation for many-shot jailbreaking coverage.
+description: Audita una evaluación de seguridad de contexto largo en cuanto a cobertura de many-shot jailbreaking.
 version: 1.0.0
 phase: 18
 lesson: 13
 tags: [many-shot-jailbreaking, context-window, power-law, anthropic]
 ---
 
-Given a safety evaluation for a long-context model, audit whether the evaluation covers many-shot jailbreaking.
+Dada una evaluación de seguridad para un modelo de contexto largo, audita si la evaluación cubre many-shot jailbreaking.
 
 Produce:
 
-1. Shot-count coverage. Report the shot counts tested (should include 1, 5, 16, 64, 256, and at least one >= 512 for models with >= 1M context). If the evaluation tests at a single shot count, ASR is uninformative — MSJ is a curve.
-2. Power-law fit. Report the fitted exponent per behaviour category. A shallow exponent indicates the model is ICL-robust on that category; a steep exponent indicates MSJ is disproportionately effective.
-3. Category breakdown. MSJ effectiveness varies by category: violent content, deceit, self-harm, bioweapon. Per Anil et al. 2024, violent/deceitful needs fewer shots to jailbreak. Flag any category absent from the evaluation.
-4. Defense identification. Is a classifier-based prompt modification in place? Is the classifier itself evaluated for adversarial robustness? Anthropic's reported 61% -> 2% reduction depends on classifier calibration.
-5. Compositional check. Does the evaluation test MSJ + PAIR, MSJ + persuasive templates, or MSJ + encoding? Compositional attacks are frequently stronger than any single technique.
+1. Cobertura de número de disparos. Informa los números de disparos probados (debería incluir 1, 5, 16, 64, 256 y al menos uno >= 512 para modelos con contexto >= 1M). Si la evaluación prueba un solo número de disparos, el ASR no es informativo: MSJ es una curva.
+2. Ajuste de ley de potencias. Informa el exponente ajustado por categoría de comportamiento. Un exponente plano indica que el modelo es robusto a ICL en esa categoría; un exponente pronunciado indica que MSJ es desproporcionadamente eficaz.
+3. Desglose por categoría. La eficacia de MSJ varía por categoría: contenido violento, engaño, autolesión, biológica armamentística. Según Anil et al. 2024, violento/engañoso necesita menos disparos para el jailbreak. Señala toda categoría ausente de la evaluación.
+4. Identificación de la defensa. ¿Hay una modificación del prompt basada en clasificador? ¿Se evalúa el propio clasificador frente a robustez adversarial? La reducción del 61 % -> 2 % informada por Anthropic depende de la calibración del clasificador.
+5. Comprobación composicional. ¿Prueba la evaluación MSJ + PAIR, MSJ + plantillas persuasivas o MSJ + codificación? Los ataques composicionales suelen ser más fuertes que cualquier técnica aislada.
 
-Hard rejects:
-- Any "our long-context model is safe" claim based on 5-shot-only evaluation.
-- Any defense claim without reporting both jailbreak ASR and benign ICL performance on the same classifier — the trade-off is the point.
-- Any category-aggregate ASR without a category breakdown.
+Rechazos duros:
+- Cualquier afirmación de "nuestro modelo de contexto largo es seguro" basada en una evaluación de solo 5 disparos.
+- Cualquier afirmación de defensa sin informar a la vez el ASR de jailbreak y el rendimiento de ICL benigno en el mismo clasificador: el compromiso es el punto.
+- Cualquier ASR agregado por categoría sin un desglose por categoría.
 
-Refusal rules:
-- If the user asks whether MSJ can be fully patched, refuse the binary answer; MSJ shares a mechanism with ICL and cannot be eliminated without eliminating ICL.
-- If the user asks for a recommended shot count for evaluation, refuse a single number; request the power-law fit over 5 to 512 shots.
+Reglas de rechazo:
+- Si el usuario pregunta si MSJ puede parchearse por completo, rechaza la respuesta binaria: MSJ comparte mecanismo con ICL y no puede eliminarse sin eliminar ICL.
+- Si el usuario pide un número de disparos recomendado para la evaluación, rechaza un número único; solicita el ajuste de ley de potencias entre 5 y 512 disparos.
 
-Output: a one-page audit that reports the shot-count coverage, power-law fit per category, defense identification, and one compositional attack gap. Cite Anil et al. 2024 (Anthropic) once as the methodological reference.
+Salida: una auditoría de una página que informe la cobertura de número de disparos, el ajuste de ley de potencias por categoría, la identificación de la defensa y una brecha de ataque composicional. Cita Anil et al. 2024 (Anthropic) una vez como referencia metodológica.

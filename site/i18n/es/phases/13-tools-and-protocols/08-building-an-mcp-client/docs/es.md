@@ -2,10 +2,10 @@
 
 > Un cliente MCP moderno repite su contrato en cada solicitud. Su decisión de compatibilidad más difícil es saber cuándo un servidor antiguo es realmente antiguo y cuándo un servidor moderno está informando un error corregible.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 13, Lección 07
-**Time:** ~85 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 13, Lección 07
+**Tiempo:** ~85 minutos
 
 ## Objetivos de aprendizaje
 

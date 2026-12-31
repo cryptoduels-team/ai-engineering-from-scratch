@@ -2,7 +2,7 @@
   "id": "train-char-bigram",
   "title": "Entrena un modelo de lenguaje de bigramas de caracteres",
   "kind": "train",
-  "summary": "Entrena una tabla de logits del siguiente carácter con descenso de gradiente hasta que la log-verosimilitud negativa reservada supere a un modelo unigrama.",
+  "summary": "Entrena una tabla de logits para predecir el siguiente carácter. En datos reservados, logra una log-verosimilitud negativa menor que la del modelo de unigramas.",
   "difficulty": "medium",
   "tags": [
     "language-model",

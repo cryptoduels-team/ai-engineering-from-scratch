@@ -19,15 +19,15 @@ class DeliveryHandoffPacketTests(unittest.TestCase):
         self.assertEqual(main.validate_text(self.text.replace("## ADR", "## Removed"))["status"], "blocked")
 
     def test_rejected_option_and_reversal_are_required(self):
-        text = self.text.replace("rejected", "other").replace("Rejected", "Other").replace("reversal", "review").replace("Reversal", "Review")
+        text = self.text.replace("rechaza", "otra").replace("Rechaza", "Otra").replace("reversión", "revisión").replace("Reversión", "Revisión")
         self.assertTrue(any("decision" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_runbook_evidence_is_required(self):
-        text = self.text.replace("rollback", "restore").replace("alert", "signal").replace("SLO", "target")
+        text = self.text.replace("rollback", "restauración").replace("alerta", "señal").replace("SLO", "objetivo")
         self.assertTrue(any("operations" in finding for finding in main.validate_text(text)["findings"]))
 
     def test_tabletop_drill_is_required(self):
-        self.assertEqual(main.validate_text(self.text.replace("tabletop", "meeting"))["status"], "blocked")
+        self.assertEqual(main.validate_text(self.text.replace("simulacro", "reunión"))["status"], "blocked")
 
     def test_placeholder_blocks(self):
         self.assertEqual(main.validate_text(self.text + "\nTBD\n")["status"], "blocked")

@@ -6,13 +6,13 @@
   <text x="620" y="18" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">Qwen3-8B</text>
   <rect x="20" y="30" width="170" height="52" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="105" y="51.25" font-size="12.5" text-anchor="middle" font-weight="700">TokenizerManager</text>
-  <text x="105" y="68.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">texto a token ids</text>
+  <text x="105" y="68.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">texto a ids de token</text>
   <rect x="240" y="30" width="160" height="52" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="320" y="51.25" font-size="12.5" text-anchor="middle" font-weight="700">Scheduler</text>
-  <text x="320" y="68.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">match_prefix, batches</text>
+  <text x="320" y="68.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">match_prefix, lotes</text>
   <rect x="450" y="30" width="170" height="52" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="535" y="51.25" font-size="12.5" text-anchor="middle" font-weight="700">DetokenizerManager</text>
-  <text x="535" y="68.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">token ids a texto</text>
+  <text x="535" y="68.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">ids de token a texto</text>
   <polygon points="14,175 626,175 626,169 626,119 14,119 14,169" fill="var(--m-panel, #f3f1e8)"/>
   <polygon points="14,175 626,175 626,169 14,169" fill="var(--m-paper, #fafaf5)"/>
   <polygon points="14,169 626,169 626,119 14,119" fill="var(--m-paper, #fafaf5)"/>

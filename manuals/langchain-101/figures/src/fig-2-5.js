@@ -33,8 +33,8 @@ const RH = 28;
 
 module.exports = figure('fig-2-5', {
   height: 440,
-  title: 'Dónde se produce cada stream mode en una run de agent',
-  desc: `Siete filas, una por stream mode, en un eje de tiempo en milisegundos para una run de create_agent con Qwen3 4B en el guest servidor x86, todos los modes activos y versión v2. El eje tiene tres tramos con zoom y cortes: el inicio, el final del primer step del modelo y el step de tools alrededor de 1.9 s, y la respuesta desde 2.6 s. Los supersteps son ${bands.map(b => `${b.name} de ${b.from} a ${b.to} ms`).join(', ')}. Cada tick es un item: ${MODES.map(m => `${m} ${counts[m]}`).join(', ')}. Los items de messages, custom y updates aparecen mientras una task corre o al terminar. Un item de values viene después de la fase de update. Los items de checkpoints y debug de un step aparecen al inicio del siguiente superstep, junto con el item de inicio de tasks. Los tokens de la respuesta llegaron desde ${firstText.t} ms, cerca de uno cada 67 ms.`,
+  title: 'Dónde se produce cada stream mode en una ejecución de agente',
+  desc: `Siete filas, una por stream mode, en un eje de tiempo en milisegundos para una ejecución de create_agent con Qwen3 4B en el guest servidor x86, todos los modos activos y versión v2. El eje tiene tres tramos con zoom y cortes: el inicio, el final del primer step del modelo y el step de tools alrededor de 1.9 s, y la respuesta desde 2.6 s. Los supersteps son ${bands.map(b => `${b.name} de ${b.from} a ${b.to} ms`).join(', ')}. Cada tick es un elemento: ${MODES.map(m => `${m} ${counts[m]}`).join(', ')}. Los elementos de messages, custom y updates aparecen mientras una tarea corre o al terminar. Un elemento de values viene después de la fase de update. Los elementos de checkpoints y debug de un step aparecen al inicio del siguiente superstep, junto con el elemento de inicio de tareas. Los tokens de la respuesta llegaron desde ${firstText.t} ms, cerca de uno cada 67 ms.`,
 }, f => {
   f.kicker(20, 30, 'stream mode');
   bands.forEach(b => {
@@ -53,7 +53,7 @@ module.exports = figure('fig-2-5', {
     }
   });
   f.text(X(4), RY - 30, 'inicio', { size: 11, anchor: 'middle', hue: 'ink-soft' });
-  f.text(X(1893), RY - 30, 'termina el modelo', { size: 11, hue: 'plum' });
+  f.text(X(1893), RY - 30, 'fin del modelo', { size: 11, hue: 'plum' });
   f.text(X(1899), RY - 30, 'tools', { size: 11, anchor: 'middle', hue: 'green' });
   f.text(X(2950), RY - 30, 'el modelo responde', { size: 11, anchor: 'middle', hue: 'plum' });
   MODES.forEach((mode, r) => {

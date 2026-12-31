@@ -1,0 +1,78 @@
+{
+  "lesson": "54-build-the-feedback-ratchet",
+  "title": "Construir un trinquete de retroalimentación con propiedad y retiro",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuándo la retroalimentación se convierte en infraestructura?",
+      "options": [
+        "Cuando se resume",
+        "Cuando aparece en un panel",
+        "Cuando se recopila",
+        "Cuando tiene una ruta hacia un cambio duradero con responsable y verificación"
+      ],
+      "correct": 3,
+      "explanation": "La promoción y la responsabilidad convierten la observación en aprendizaje del sistema."
+    },
+    {
+      "stage": "check",
+      "question": "¿Hacia dónde debería dirigirse un intento de escritura en producción?",
+      "options": [
+        "Solo documentación",
+        "Límite de política o de permisos",
+        "Backlog general",
+        "Diseño visual"
+      ],
+      "correct": 1,
+      "explanation": "Una autoridad insegura queda bajo la responsabilidad de una capa de políticas que sí se pueda hacer cumplir."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debería cambiar primero un falso positivo?",
+      "options": [
+        "Título del equipo",
+        "Región de despliegue",
+        "Precios",
+        "Cobertura de evaluación o de pruebas"
+      ],
+      "correct": 3,
+      "explanation": "La capa de evaluación debe preservar el fallo como un caso reproducible."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué un responsable forma parte del control?",
+      "options": [
+        "Las mejoras sin responsable no cambian de forma confiable ni se mantienen actualizadas",
+        "Para aumentar las reuniones",
+        "Para ocultar la señal",
+        "Para eliminar la evidencia"
+      ],
+      "correct": 0,
+      "explanation": "Alguien debe implementar, verificar, revisar y retirar la acción."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo se debe retirar un control?",
+      "options": [
+        "Nunca",
+        "Cuando la evidencia muestra que fue reemplazado, que está obsoleto o que genera más fricción que el riesgo que protege",
+        "Cuando se percibe como antiguo",
+        "Inmediatamente después de agregarlo"
+      ],
+      "correct": 1,
+      "explanation": "El retiro debe estar respaldado por evidencia, igual que la promoción."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo se conectan la definición y la retroalimentación del agente de codificación?",
+      "options": [
+        "Solo importan los prompts",
+        "Solo importan las métricas",
+        "La evidencia del producto cambia el resultado y el alcance, mientras que las correcciones del agente cambian el banco de trabajo; los incidentes pueden cambiar ambos",
+        "No lo hacen"
+      ],
+      "correct": 2,
+      "explanation": "Ambas vías usan el mismo mecanismo de avance irreversible, de la evidencia al cambio duradero en el sistema."
+    }
+  ]
+}

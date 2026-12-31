@@ -1,26 +1,26 @@
-# Parse an explicit frontmatter subset
+# Analiza un subconjunto explícito de frontmatter
 
-**Stage 1 of 4.** Rust. Plan about 2 hours.
+**Etapa 1 de 4.** Rust. Planifica unas 2 horas.
 
-Split only a leading --- block. Accept plain or JSON-compatible double-quoted single-line key/value pairs; preserve colons inside values, reject duplicate keys, and never interpret YAML tags or aliases. This parser is intentionally a subset of YAML rather than a general-purpose implementation.
+Divide solo un bloque `---` inicial. Acepta pares clave/valor de una línea, simples o entre comillas dobles compatibles con JSON; conserva los dos puntos dentro de los valores, rechaza claves duplicadas y nunca interpretes etiquetas ni alias de YAML. Este analizador es a propósito un subconjunto de YAML, no una implementación de propósito general.
 
 ```figure
 pj-skill-validator-1
 ```
 
-## Implementation boundary
+## Límite de implementación
 
 ```rust
 pub fn parse(text: &str) -> Result<std::collections::BTreeMap<String,String>, Error>
 ```
 
-Primary reference: [Official reference](https://agentskills.io/specification).
+Referencia principal: [Referencia oficial](https://agentskills.io/specification).
 
-## Worked Orchard case
+## Caso Orchard resuelto
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+Antes de programar, repasa [Propiedad y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-The installer emits quoted metadata. Accept plain single-line scalars and JSON-compatible double-quoted scalars, including escaped quotes and Unicode. Reject tags, aliases and multiline YAML rather than silently reinterpreting them.
+El instalador emite metadatos entrecomillados. Acepta escalares simples de una línea y escalares entre comillas dobles compatibles con JSON, incluidas comillas escapadas y Unicode. Rechaza etiquetas, alias y YAML multilínea en lugar de reinterpretarlos en silencio.
 
 ```text
 description: "Check \"replicas\" first"
@@ -28,19 +28,19 @@ parsed description: Check "replicas" first
 description: | -> unsupported syntax
 ```
 
-## Build and inspect
+## Construye e inspecciona
 
-Split a header line at its first colon. Decode quoted values before metadata validation; duplicate keys are conflicts.
+Divide una línea de encabezado en su primer dos puntos. Decodifica los valores entrecomillados antes de validar los metadatos; las claves duplicadas son conflictos.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-validator --init learning-artifacts/skill-validator
 python3 scripts/project_test.py skill-validator --stage 1 --path learning-artifacts/skill-validator
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Investiga a continuación
 
-Why does a standards-compatible subset need an explicit unsupported-syntax error?
+¿Por qué un subconjunto compatible con el estándar necesita un error explícito de sintaxis no soportada?

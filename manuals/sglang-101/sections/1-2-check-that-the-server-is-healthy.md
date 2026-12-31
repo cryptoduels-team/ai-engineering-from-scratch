@@ -14,7 +14,7 @@ Para esperar al servidor en un script, pregunta `/health` hasta que devuelva 200
 until curl -sf -o /dev/null http://127.0.0.1:30000/health; do sleep 2; done
 ```
 
-Our capture kit did the same, every 2 seconds. The server log shows the answer change from 503 to 200:
+Nuestro kit de captura hizo lo mismo, cada 2 segundos. El log del servidor muestra el cambio de la respuesta de 503 a 200:
 
 ```listing
 title: /health durante el arranque de nuestro servidor L4
@@ -37,7 +37,7 @@ Mira la línea anterior al 200. El scheduler ejecutó un prefill de un token par
 
 SGLang tiene tres endpoints de salud {{code}}. Elige uno por la pregunta que haces:
 
-- **¿El servidor está arriba y acepta peticiones?** Usa `/ready`. Devuelve 200 cuando el tokenizer manager está listo, y no envía ninguna petición al modelo.
+- **¿El servidor está arriba y acepta peticiones?** Usa `/ready`. Devuelve 200 cuando el gestor del tokenizador está listo, y no envía ninguna petición al modelo.
 - **¿Puede el servidor producir un token ahora?** Usa `/health_generate`. Envía una petición de un token y devuelve 503 cuando no llega salida en 20 s.
 - **`/health`** comparte el handler de `/health_generate`. Con los ajustes por defecto, también genera un token.
 
@@ -68,13 +68,13 @@ Compara la caché con `context_len=40960`. Una petición puede ser más larga qu
 
 La última línea nombra la caché de prefijos que usa el servidor. `UnifiedRadixCache` es la radix cache por defecto, y `hicache_attached=False` dice que HiCache está apagado. [La sección 3.5](#s-eviction-policies-and-hicache) explica cuándo encenderlo.
 
-Si la caché es más pequeña de lo que necesita tu tráfico, ve a [la sección 3.1](#s-kv-bytes-per-token-and-the-kv-pool) para contar la memoria, y a [la sección 3.2](#s-mem-fraction-static-and-startup-sizing) para cambiar el tamaño.
+Si la caché es más pequeña de lo que necesita tu tráfico, ve a [la sección 3.1](#s-kv-bytes-per-token-and-the-kv-pool) para contar la memoria. [La sección 3.2](#s-mem-fraction-static-and-startup-sizing) explica cómo cambiar el tamaño.
 
 ## Calienta el servidor antes de medir
 
 El listado de la primera parte de esta sección muestra un `POST /generate` y un `POST /freeze_gc` antes de la línea de listo. El servidor se envió a sí mismo una petición. Luego congeló el recolector de basura de Python, para que los objetos del arranque no se escaneen de nuevo.
 
-El congelado tiene historia. Un reporte de campo de LinkedIn encontró pausas de recolección de basura de 100 a 300 ms cada pocos segundos en un modelo pequeño de ranking {{field LinkedIn 2026-02}}. La solución fue este calentamiento y el recolector congelado, integrado como pull request 9241.
+El congelado tiene historia. Un reporte de campo de LinkedIn encontró pausas de recolección de basura de 100 a 300 ms cada pocos segundos {{field LinkedIn 2026-02}}. El modelo era uno pequeño de ranking. La solución fue este calentamiento y el recolector congelado (pull request 9241).
 
 El calentamiento no hace que tu primera petición sea rápida en todas las máquinas. En nuestro L4, la primera petición después del arranque alcanzó su primer token en 68 ms. En nuestro Mac, la primera petición del mismo tipo tomó 889 ms. Envía unas cuantas peticiones propias antes de medir nada.
 

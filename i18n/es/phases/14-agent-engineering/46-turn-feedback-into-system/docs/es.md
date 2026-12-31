@@ -37,14 +37,14 @@ Los controles más tempranos son más baratos. Un tipo que previene un estado in
 
 ```mermaid
 flowchart LR
-  O[Observed correction] --> C[Find root cause]
-  C --> T{Earliest owner}
-  T --> E[Example or type]
-  T --> V[Test or evaluation]
-  T --> S[Scope or policy]
-  T --> A[Automation]
-  T --> H[Human decision]
-  E --> N[Next run starts stronger]
+  O[Corrección observada] --> C[Encontrar la causa raíz]
+  C --> T{Responsable más antiguo}
+  T --> E[Ejemplo o tipo]
+  T --> V[Prueba o evaluación]
+  T --> S[Alcance o política]
+  T --> A[Automatización]
+  T --> H[Decisión humana]
+  E --> N[La siguiente ejecución empieza más fuerte]
   V --> N
   S --> N
   A --> N

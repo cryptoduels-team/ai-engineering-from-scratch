@@ -1,20 +1,20 @@
-# Score words and repository paths
+# Puntúa palabras y rutas del repositorio
 
-**Stage 2 of 4.** Typescript. Plan about 2 hours.
+**Etapa 2 de 4.** Typescript. Calcula unas 2 horas.
 
-Award two points for each matched keyword and three for each matched file path. Return score reasons alongside the score. Support star within one path segment and double-star across segments, escape regular expression punctuation, and reject absolute or parent-traversing file paths. `**/` matches zero or more complete directories: `**/*.ts` matches `main.ts`, and `src/**/*.ts` matches both `src/main.ts` and `src/lib/main.ts`. Normalize backslashes and reject Windows drive-absolute paths as well as slash-rooted paths. Resolve tied scores by priority and then id so ranking is reproducible.
+Otorga dos puntos por cada palabra clave coincidente y tres por cada ruta de archivo coincidente. Devuelve los motivos de la puntuación junto con la puntuación. Admita un asterisco dentro de un solo segmento de ruta y doble asterisco entre segmentos, escapa la puntuación de las expresiones regulares y rechaza rutas de archivo absolutas o que ascienden al directorio padre. `**/` coincide con cero o más directorios completos: `**/*.ts` coincide con `main.ts`, y `src/**/*.ts` coincide con `src/main.ts` y `src/lib/main.ts`. Normaliza las barras invertidas y rechaza tanto las rutas absolutas de unidad de Windows como las que empiezan por barra. Resuelve los empates por prioridad y después por id, para que el orden sea reproducible.
 
-The boundary for this stage is `matchPath, rank`. Keep earlier stage behavior intact: the final grader runs every stage against the same workspace.
+El límite de esta etapa es `matchPath, rank`. Mantén intacto el comportamiento de las etapas anteriores: el evaluador final ejecuta cada etapa contra el mismo espacio de trabajo.
 
 ```figure
 pj-skill-router-2
 ```
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [TypeScript object types](https://www.typescriptlang.org/docs/handbook/2/objects.html) and [Tool schema design](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Complete [stage 1](../../01-catalog/docs/en.md) first.
+Antes de programar, revisa [Objetos y tipos en TypeScript](https://www.typescriptlang.org/docs/handbook/2/objects.html) y [Diseño de esquemas de herramientas](../../../../../phases/13-tools-and-protocols/05-tool-schema-design/docs/en.md). Completa primero la [etapa 1](../../01-catalog/docs/en.md).
 
-Repeated evidence must not inflate a match. The Orchard request repeats the same changed path, but it should earn its path contribution only once. Keywords contribute two points and distinct matched paths contribute three.
+La evidencia repetida no debe inflar una coincidencia. La petición de Orchard repite la misma ruta modificada, pero debe ganar su contribución de ruta solo una vez. Las palabras clave aportan dos puntos y las rutas distintas coincidentes aportan tres.
 
 ```text
 keywords release,replicas -> 4 points
@@ -22,18 +22,18 @@ files deploy/orchard.yaml repeated twice -> 3 points
 score=7, not 10
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Canonicalize separators and deduplicate before scoring. Keep reasons aligned with the exact evidence counted.
+Canoniza los separadores y deduplica antes de puntuar. Mantén los motivos alineados con la evidencia exacta contada.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py skill-router --stage 2 --path learning-artifacts/skill-router
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Should two different path rules matching one file count as two independent observations?
+¿Deberían contar como dos observaciones independientes dos reglas de ruta distintas que coinciden con un mismo archivo?

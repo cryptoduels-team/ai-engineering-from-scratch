@@ -1,1 +1,1 @@
-Continue editing main.py. Stage 2: Classify create, update, replace and delete actions. See the stage lesson and API.md.
+Sigue editando main.py. Etapa 2: Clasifica las acciones de crear, actualizar, reemplazar y eliminar. Consulta la lección de la etapa y API.md.

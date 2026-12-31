@@ -4,4 +4,4 @@ lines: 43-43
 lang: text
 note: Empieza por el token usage.
 ---
-Read `token usage: 0.05` first. Thirty-two requests held 16,095 tokens, which is 5 percent of a 312,581-token pool. The pool reserved 33 GB and used under 2 GB of it. The activations of the next forward pass needed memory outside the pool, and the operating system had none left. One failed command buffer took down the scheduler, and the server killed its whole process tree.
+Lee primero `token usage: 0.05`. Treinta y dos peticiones retenían 16,095 tokens, el 5 por ciento de un pool de 312,581 tokens. El pool reservó 33 GB y usó menos de 2 GB de él. Las activaciones del siguiente forward pass necesitaban memoria fuera del pool, y el sistema operativo no tenía nada. Un command buffer fallido tumbó el scheduler, y el servidor mató todo su árbol de procesos.

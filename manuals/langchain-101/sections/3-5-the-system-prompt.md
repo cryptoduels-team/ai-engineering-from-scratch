@@ -1,16 +1,16 @@
 # El system prompt
 
-> `create_agent` pone el system prompt primero en cada request al modelo y nunca lo guarda en el estado, así que un prompt nuevo se aplica a la siguiente llamada de cada thread.
+> `create_agent` pone el system prompt primero en cada request al modelo y nunca lo guarda en el estado: un prompt nuevo se aplica a la siguiente llamada de cada thread.
 
 Guardas una conversación con un checkpointer, cambias el system prompt en tu código y reanudas el thread. El modelo sigue el prompt nuevo. Buscas el prompt viejo en el estado guardado, y no está allí.
 
-Al terminar esta sección puedes decir dónde vive el system prompt durante un run y fijarlo desde el runtime context. También puedes encontrar el prompt hub en el pin.
+Al terminar esta sección puedes decir dónde vive el system prompt durante una ejecución y fijarlo desde el runtime context. También puedes encontrar el prompt hub en el pin.
 
 ## Un string o un SystemMessage
 
 **System prompt:** las instrucciones que van primero en cada request al modelo de un agente.
 
-La página de agents dice que el parámetro toma un string o un `SystemMessage`, y que un prompt construido en tiempo de ejecución necesita middleware {{docs oss/python/langchain/agents}}. `create_agent` convierte un string en un `SystemMessage` una sola vez, cuando construye el grafo {{code libs/langchain_v1/langchain/agents/factory.py}}.
+La página de agents dice que el parámetro toma un string o un `SystemMessage`, y que un prompt dinámico necesita middleware {{docs oss/python/langchain/agents}}. `create_agent` convierte un string en un `SystemMessage` una sola vez, cuando construye el grafo {{code libs/langchain_v1/langchain/agents/factory.py}}.
 
 ## Fuera del estado
 

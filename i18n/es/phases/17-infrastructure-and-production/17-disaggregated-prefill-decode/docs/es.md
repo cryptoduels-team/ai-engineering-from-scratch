@@ -1,6 +1,6 @@
 # Prefill/Decode desagregado — NVIDIA Dynamo y llm-d
 
-> El prefill está limitado por cómputo; el decode, por memoria. Ejecutar ambos en la misma GPU desperdicia uno de los recursos. La desagregación los separa en pools distintos y transfiere la caché KV entre ellos mediante NIXL (RDMA/InfiniBand o fallback a TCP). NVIDIA Dynamo (anuncio en GTC 2025, GA 1.0) se sitúa por encima de vLLM/SGLang/TRT-LLM — su Planner Profiler + SLA Planner ajustan automáticamente la tasa prefill:decode para cumplir los SLOs. NVIDIA publica ganancias de throughput en este orden de magnitud — developer.nvidia.com (2025-06) muestra una mejora de ~6x para DeepSeek-R1 MoE en GB200 NVL72 + Dynamo en el régimen de latencia media, y la página del producto Dynamo (developer.nvidia.com, sin fecha) anuncia hasta 50x de throughput MoE en GB300 NVL72 + Dynamo frente a Hopper. La cifra de "30x" es un agregado comunitario entre informes de stacks completos Blackwell + Dynamo + DeepSeek-R1; no hemos encontrado una única fuente primaria que indique exactamente 30x, así que trátela como una afirmación orientativa. llm-d (Red Hat + AWS) es nativo de Kubernetes: prefill / decode / router como Services independientes con HPA por rol. llm-d 0.5 añade offloading jerárquico de KV, routing de LoRA consciente de la caché, redes UCCL y scale-to-zero. Economía: un consolidado interno de múltiples divulgaciones de clientes sugiere un ahorro de 30–40% sobre $2M-class inference spend (i.e., $600-800K/año) al pasar de serving colocado a desagregado con Dynamo con SLA constante; la cifra específica de $2M→$600-800K es un compuesto interno, no un único caso de estudio publicado — úsela como ancla de orden de magnitud, no como cita de referencia. Los prompts cortos (<512 tokens, salida corta) no justifican el coste de transferencia.
+> El prefill está limitado por cómputo; el decode, por memoria. Ejecutar ambos en la misma GPU desperdicia uno de los recursos. La desagregación los separa en pools distintos y transfiere la caché KV entre ellos mediante NIXL (RDMA/InfiniBand o fallback a TCP). NVIDIA Dynamo (anuncio en GTC 2025, GA 1.0) se sitúa por encima de vLLM/SGLang/TRT-LLM — su Planner Profiler + SLA Planner ajustan automáticamente la tasa prefill:decode para cumplir los SLOs. NVIDIA publica ganancias de rendimiento en este orden de magnitud — developer.nvidia.com (2025-06) muestra una mejora de ~6x para DeepSeek-R1 MoE en GB200 NVL72 + Dynamo en el régimen de latencia media, y la página del producto Dynamo (developer.nvidia.com, sin fecha) anuncia hasta 50x de rendimiento MoE en GB300 NVL72 + Dynamo frente a Hopper. La cifra de "30x" es un agregado comunitario entre informes de stacks completos Blackwell + Dynamo + DeepSeek-R1; no hemos encontrado una única fuente primaria que indique exactamente 30x, así que trátela como una afirmación orientativa. llm-d (Red Hat + AWS) es nativo de Kubernetes: prefill / decode / router como Services independientes con HPA por rol. llm-d 0.5 añade offloading jerárquico de KV, routing de LoRA consciente de la caché, redes UCCL y scale-to-zero. Economía: un consolidado interno de múltiples divulgaciones de clientes sugiere un ahorro de 30–40% sobre $2M-class inference spend (i.e., $600-800K/año) al pasar de serving colocado a desagregado con Dynamo con SLA constante; la cifra específica de $2M→$600-800K es un compuesto interno, no un único caso de estudio publicado — úsela como ancla de orden de magnitud, no como cita de referencia. Los prompts cortos (<512 tokens, salida corta) no justifican el coste de transferencia.
 
 **Type:** Learn
 **Languages:** Python, TypeScript (stdlib, simulador didáctico de serving desagregado vs. colocado)
@@ -26,7 +26,7 @@ La desagregación separa prefill y decode en pools distintos dimensionados segú
 
 ### Por qué difieren los cuellos de botella
 
-**Prefill** — ejecutar el transformer sobre el prompt de entrada completo en un solo forward. Dominan las multiplicaciones de matrices; limitado por cómputo. H100 FP8 da ~2000 TFLOPS de throughput útil. La eficiencia de batch es buena — un forward procesa muchos tokens.
+**Prefill** — ejecutar el transformer sobre el prompt de entrada completo en un solo forward. Dominan las multiplicaciones de matrices; limitado por cómputo. H100 FP8 da ~2000 TFLOPS de rendimiento útil. La eficiencia de batch es buena — un forward procesa muchos tokens.
 
 **Decode** — generar un token a la vez, leyendo todos los pesos en cada iteración. Limitado por el ancho de banda de memoria. HBM3 da ~3 TB/s. La eficiencia de batch solo es buena con alta concurrencia — la lectura de pesos se amortiza en el batch.
 
@@ -57,8 +57,8 @@ NIXL es el transporte entre nodos de NVIDIA. Usa RDMA/InfiniBand cuando está di
 - Se sitúa por encima de vLLM, SGLang y TRT-LLM como orquestador.
 - El Planner Profiler mide la carga de trabajo; el SLA Planner autoconfigura las proporciones prefill:decode.
 - Núcleo en Rust, extensibilidad en Python.
-- Ganancias de throughput: NVIDIA reporta 6x para DeepSeek-R1 MoE en GB200 NVL72 + Dynamo en el régimen de latencia media (developer.nvidia.com, 2025-06); los reportes comunitarios de "hasta 30x" en stacks completos Blackwell + Dynamo + DeepSeek-R1 carecen de una única fuente primaria y deben tratarse como orientativos.
-- GB300 NVL72 + Dynamo: hasta 50x de throughput MoE frente a Hopper según la página del producto Dynamo (developer.nvidia.com, sin fecha).
+- Ganancias de rendimiento: NVIDIA reporta 6x para DeepSeek-R1 MoE en GB200 NVL72 + Dynamo en el régimen de latencia media (developer.nvidia.com, 2025-06); los reportes comunitarios de "hasta 30x" en stacks completos Blackwell + Dynamo + DeepSeek-R1 carecen de una única fuente primaria y deben tratarse como orientativos.
+- GB300 NVL72 + Dynamo: hasta 50x de rendimiento MoE frente a Hopper según la página del producto Dynamo (developer.nvidia.com, sin fecha).
 
 **llm-d** (Red Hat + AWS, nativo de Kubernetes):
 - Prefill / decode / router como Services de Kubernetes independientes.
@@ -78,7 +78,7 @@ Compuesto interno (no un único caso de estudio publicado — ancla de orden de 
 - Ahorro reportado: $600K–$800K/año (reducción de 30–40%).
 - Sin hardware nuevo.
 
-Sintetizamos esta cifra a partir de múltiples divulgaciones de clientes en lugar de un único caso de estudio citable; el punto de dato publicado más cercano es el de Baseten: TTFT 2x más rápido / 61% más de throughput con KV routing de Dynamo (baseten.co, 2025-10), y la proyección de VAST + CoreWeave de 60–130% más tokens/$ con una tasa de aciertos de KV de 40–60% (vastdata.com, 2025-12). El ahorro proviene de dimensionar correctamente cada pool; las cargas dominadas por prefill (RAG con prefijos de 8K+) se benefician más que las equilibradas.
+Sintetizamos esta cifra a partir de múltiples divulgaciones de clientes en lugar de un único caso de estudio citable; el punto de dato publicado más cercano es el de Baseten: TTFT 2x más rápido / 61% más de rendimiento con KV routing de Dynamo (baseten.co, 2025-10), y la proyección de VAST + CoreWeave de 60–130% más tokens/$ con una tasa de aciertos de KV de 40–60% (vastdata.com, 2025-12). El ahorro proviene de dimensionar correctamente cada pool; las cargas dominadas por prefill (RAG con prefijos de 8K+) se benefician más que las equilibradas.
 
 ### Cuándo NO desagregar
 
@@ -93,14 +93,14 @@ Los routers desagregados son conscientes de la caché KV (Fase 17 · 11). Una so
 
 ### MoE en Blackwell es donde están los números reales
 
-GB300 NVL72 + Dynamo muestra 50x de throughput MoE sobre las líneas base Hopper. El routing de expertos MoE es intensivo en cómputo en prefill pero intensivo en memoria en decode (cachés de expertos), así que la desagregación es una doble ganancia. El serving de modelos frontera en 2026 está dominado por MoE (DeepSeek-V3, futuras variantes de GPT-5).
+GB300 NVL72 + Dynamo muestra 50x de rendimiento MoE sobre las líneas base Hopper. El routing de expertos MoE es intensivo en cómputo en prefill pero intensivo en memoria en decode (cachés de expertos), así que la desagregación es una doble ganancia. El serving de modelos frontera en 2026 está dominado por MoE (DeepSeek-V3, futuras variantes de GPT-5).
 
 ### Números que deberías recordar
 
 Las cifras de los benchmarks cambian — NVIDIA y el stack de inferencia publican resultados actualizados cada trimestre. Verifícalos de nuevo antes de citarlos.
 
-- DeepSeek-R1 en GB200 NVL72 + Dynamo: ~6x de throughput frente a la línea base en el régimen de latencia media (developer.nvidia.com, 2025-06); las afirmaciones comunitarias de "hasta 30x" sobre stacks completos Blackwell + Dynamo son agregados orientativos sin una única fuente primaria.
-- GB300 NVL72 + Dynamo: hasta 50x de throughput MoE frente a Hopper (developer.nvidia.com, sin fecha).
+- DeepSeek-R1 en GB200 NVL72 + Dynamo: ~6x de rendimiento frente a la línea base en el régimen de latencia media (developer.nvidia.com, 2025-06); las afirmaciones comunitarias de "hasta 30x" sobre stacks completos Blackwell + Dynamo son agregados orientativos sin una única fuente primaria.
+- GB300 NVL72 + Dynamo: hasta 50x de rendimiento MoE frente a Hopper (developer.nvidia.com, sin fecha).
 - Ancla de ahorro (compuesto interno, no un único caso de estudio): $600-800K/year off a $2M de gasto anual a SLA constante.
 - Umbral de desagregación: prompts >512 tokens + salidas >200 tokens.
 - Transferencia de KV vía NIXL: 20-80 ms para la KV de un prompt de 4K en 70B FP8.
@@ -111,7 +111,7 @@ prefill-decode-split
 
 ## Úsalo
 
-`code/main.py` simula serving colocado frente a desagregado. Reporta throughput, coste por solicitud y el punto de cruce de longitud de prompt.
+`code/main.py` simula serving colocado frente a desagregado. Reporta rendimiento, coste por solicitud y el punto de cruce de longitud de prompt.
 
 ## Llévalo a producción
 

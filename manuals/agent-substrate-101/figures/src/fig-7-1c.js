@@ -24,7 +24,7 @@ module.exports = figure('fig-7-1c', {
 
   f.rect(right.px(16.5), TOP, right.px(24.75) - right.px(16.5), HEIGHT, { hue: 'violet', stroke: 'none' });
   f.rule(right.px(16.5), TOP, right.px(16.5), TOP + HEIGHT, { hue: 'violet', dash: 'dashed' });
-  f.text(right.px(16.5) - 6, TOP + 14, `${full} actores corren: ${capacity} de ${capacity} CPU reservada`, { size: 11, serif: true, anchor: 'end', hue: 'violet' });
+  f.text(right.px(1.6), TOP - 8, `${full} actores corren: ${capacity} de ${capacity} CPU reservada`, { size: 11, serif: true, hue: 'violet' });
   f.text(right.px(16.5) + 6, TOP + 14, '8 turnos esperan', { size: 11, serif: true, hue: 'violet' });
   f.rule(left.px(0.25), left.py(alone), left.px(8.75), left.py(alone), { hue: 'plum', dash: 'dashed' });
   f.rule(right.px(0.25), right.py(alone), right.px(24.75), right.py(alone), { hue: 'plum', dash: 'dashed' });

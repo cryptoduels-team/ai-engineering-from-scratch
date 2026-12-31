@@ -24,7 +24,7 @@ El objetivo $y$ de Q-learning es $r + \gamma \max_{a'} Q[s', a']$. El de SARSA e
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `Q` | array float | `(n_states, n_actions)` | los valores de acción |
+| `Q` | arreglo de tipo float | `(n_states, n_actions)` | los valores de acción |
 | `s`, `s_next` | int | | el estado y el estado siguiente |
 | `a`, `a_next` | int | | la acción y la acción siguiente |
 | `r` | float | | la recompensa de la transición |
@@ -34,7 +34,7 @@ El objetivo $y$ de Q-learning es $r + \gamma \max_{a'} Q[s', a']$. El de SARSA e
 | `epsilon` | float | | la probabilidad de una acción aleatoria, de 0 a 1 |
 | `rng` | `np.random.Generator` | | el generador aleatorio |
 
-- `q_learning_update` y `sarsa_update` devuelven un array float nuevo de forma `(n_states, n_actions)`.
+- `q_learning_update` y `sarsa_update` devuelven un arreglo de tipo float nuevo de forma `(n_states, n_actions)`.
 - `epsilon_greedy` devuelve un `int` de Python.
 
 ## Restricciones
@@ -42,7 +42,7 @@ El objetivo $y$ de Q-learning es $r + \gamma \max_{a'} Q[s', a']$. El de SARSA e
 - `1 <= n_states <= 1000` y `1 <= n_actions <= 20`.
 - `s_next` puede ser igual a `s`.
 - No cambies la tabla de entrada. Devuelve una tabla nueva.
-- Usa solo numpy.
+- Usa solo NumPy.
 
 ## Ejemplos
 

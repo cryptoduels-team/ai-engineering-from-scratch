@@ -26,7 +26,7 @@ Audita contaminación antes de que nadie anuncie nada. Busca en el corpus nuevo 
 
 ### Por qué el salto es sospechoso
 
-Los corpus de entrenamiento scrapean la web y las preguntas del benchmark viven en la web. Nadie tiene que quererlo a propósito. Un corpus scrapeado nuevo es el camino más probable para que el test entre al entrenamiento, y un benchmark saturado premia la memorización con saltos grandes. La misma lección lista enseñar al test y la saturación como los otros dos mecanismos que mueven un score sin mover la capacidad.
+Los corpus de entrenamiento scrapean la web y las preguntas del benchmark viven en la web. Nadie tiene que quererlo a propósito. Un corpus scrapeado nuevo es el camino más probable para que el test entre al entrenamiento, y un benchmark saturado premia la memorización con saltos grandes. La misma lección lista enseñar al test y la saturación como los otros dos mecanismos que mueven una puntuación sin mover la capacidad.
 
 ### La auditoría
 
@@ -37,13 +37,13 @@ Los corpus de entrenamiento scrapean la web y las preguntas del benchmark viven 
 
 ### Qué publicar
 
-Los números del custom eval con intervalos, la porción de contaminación y el método, y el score del benchmark con esa advertencia adjunta. Nunca un número de benchmark pelado. Y agrega el paso de dedup al pipeline de entrenamiento para que el siguiente corpus se revise contra cada set de eval antes de que inicie el entrenamiento.
+Los números del custom eval con intervalos, la porción de contaminación y el método, y la puntuación del benchmark con esa advertencia adjunta. Nunca un número de benchmark pelado. Y agrega el paso de dedup al pipeline de entrenamiento para que el siguiente corpus se revise contra cada set de eval antes de que inicie el entrenamiento.
 
 ## Preguntas de seguimiento
 
-- **Nivel 3:** La búsqueda encuentra matches exactos de una porción pequeña y paráfrasis de una mayor. ¿Cuál conteo? Expected: ambos; las paráfrasis también fugan la respuesta, así que reporta matches exactos y cercanos por separado con el método.
-- **Nivel 3:** El custom eval también subió. ¿Es real el salto? Expected: más probable, si la suite está versionada, separada de los datos de entrenamiento y es lo bastante grande para que la subida exceda su intervalo.
-- **Nivel 4:** ¿Cómo previenes la pregunta la próxima vez? Expected: deduplica los corpus de entrenamiento contra cada set de eval antes de entrenar, mantén los datos de eval fuera de los prompts y de los datos de fine tuning, y registra la comprobación en el reporte de entrenamiento.
+- **Nivel 3:** La búsqueda encuentra matches exactos de una porción pequeña y paráfrasis de una mayor. ¿Cuál conteo? Esperado: ambos; las paráfrasis también fugan la respuesta, así que reporta matches exactos y cercanos por separado con el método.
+- **Nivel 3:** El custom eval también subió. ¿Es real el salto? Esperado: más probable, si la suite está versionada, separada de los datos de entrenamiento y es lo bastante grande para que la subida exceda su intervalo.
+- **Nivel 4:** ¿Cómo previenes la pregunta la próxima vez? Esperado: deduplica los corpus de entrenamiento contra cada set de eval antes de entrenar, mantén los datos de eval fuera de los prompts y de los datos de fine tuning, y registra la comprobación en el reporte de entrenamiento.
 
 ## Respuestas equivocadas
 

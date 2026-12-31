@@ -1,45 +1,45 @@
 ---
 name: task-store-designer
-description: Design durable MCP work with the current Tasks extension, stateless requests, explicit ownership, polling, input updates, and cancellation.
+description: Diseña trabajo MCP durable con la extensión Tasks actual, peticiones sin estado, propiedad explícita, sondeo, actualizaciones de entrada y cancelación.
 version: 2.0.0
 phase: 13
 lesson: 13
 tags: [mcp, tasks, extension, durable-state, stateless]
 ---
 
-Design long-running MCP work against the `io.modelcontextprotocol/tasks` extension.
+Diseña trabajo MCP de larga duración contra la extensión `io.modelcontextprotocol/tasks`.
 
 Produce:
 
-1. Eligibility decision. Explain why the operation needs a task instead of a synchronous `tools/call`.
-2. Capability contract. Show exact `supportedVersions`, capabilities, `ttlMs`, and `cacheScope` in `server/discover`, plus the Tasks extension in per-request client capabilities. If tools are advertised, include mandatory deterministic `tools/list` descriptors with a valid object `inputSchema`, server identity metadata, and cache hints. Use `-32021` with a `requiredCapabilities` object when the extension is absent, and `-32022` with exact `supported` and `requested` data for an unsupported version.
-3. Creation transaction. Persist the task until `tasks/get` can resolve it, then return server-directed `resultType: "task"`.
-4. State shape. Include `taskId`, `status`, `statusMessage`, ISO timestamps, `ttlMs`, `pollIntervalMs`, authoritative owner, original operation reference, result or error, outstanding input requests, and all issued input keys. A completed task's nested `CallToolResult` has required `resultType: "complete"` and SHOULD include its own `io.modelcontextprotocol/serverInfo` metadata.
-5. Current methods. Define `tasks/get`, `tasks/update`, and `tasks/cancel`. For Streamable HTTP, each request sets `Mcp-Name` to `params.taskId`. Do not introduce `tasks/status`, `tasks/result`, or `tasks/list`.
-6. Input continuation. Separate pre-creation MRTR from post-creation `tasks/get` plus `tasks/update`. Require lifetime-unique input keys and partial-response handling.
-7. Durability plan. Choose atomic filesystem storage, a transactional database, or a shared queue and store. Include worker leasing and restart behavior.
-8. Ownership policy. Authorize every task method and subscription by tenant and principal. Never treat task-id knowledge as permission.
-9. Cancellation contract. State that acknowledgement is cooperative and may not lead to `cancelled`.
-10. Notification option. Use `subscriptions/listen` on a POST response SSE stream and `notifications/tasks`, with polling as the baseline. Put `io.modelcontextprotocol/subscriptionId`, equal to the listen request id, in the acknowledgement and every task notification. An id-less notification receives no JSON-RPC response; an accepted HTTP notification receives `202` with no body.
-11. Expiry policy. Interpret `ttlMs` from creation, define purge behavior, and avoid leaking whether another tenant's task exists.
-12. Migration map. Replace client-requested task flags and the removed experimental methods with the current extension flow.
+1. Decisión de elegibilidad. Explica por qué la operación necesita una tarea en lugar de un `tools/call` síncrono.
+2. Contrato de capacidad. Muestra `supportedVersions`, capacidades, `ttlMs` y `cacheScope` exactos en `server/discover`, más la extensión Tasks en las capacidades del cliente por petición. Si anuncias herramientas, incluye los descriptores deterministas obligatorios de `tools/list` con un `inputSchema` de tipo objeto válido, metadatos de identidad del servidor e indicaciones de caché. Usa `-32021` con un objeto `requiredCapabilities` cuando falte la extensión, y `-32022` con los datos exactos `supported` y `requested` para una versión no admitida.
+3. Transacción de creación. Persiste la tarea hasta que `tasks/get` pueda resolverla; después devuelve `resultType: "task"` dirigido por el servidor.
+4. Forma del estado. Incluye `taskId`, `status`, `statusMessage`, marcas de tiempo ISO, `ttlMs`, `pollIntervalMs`, propietario autoritativo, referencia a la operación original, resultado o error, peticiones de entrada pendientes y todas las claves de entrada emitidas. El `CallToolResult` anidado de una tarea completada tiene `resultType: "complete"` obligatorio y DEBERÍA incluir su propia metadata `io.modelcontextprotocol/serverInfo`.
+5. Métodos actuales. Define `tasks/get`, `tasks/update` y `tasks/cancel`. En Streamable HTTP, cada petición fija `Mcp-Name` a `params.taskId`. No introduzcas `tasks/status`, `tasks/result` ni `tasks/list`.
+6. Continuación de entrada. Separa el MRTR previo a la creación de `tasks/get` más `tasks/update` posterior. Exige claves de entrada únicas por toda la vida de la tarea y manejo de respuestas parciales.
+7. Plan de durabilidad. Elige almacenamiento atómico en el sistema de archivos, una base de datos transaccional o una cola y almacén compartidos. Incluye el arrendamiento de trabajadores y el comportamiento ante reinicio.
+8. Política de propiedad. Autoriza cada método y suscripción de tarea por inquilino y principal. Nunca trates conocer un id de tarea como permiso.
+9. Contrato de cancelación. Declara que el acuse es cooperativo y puede no llevar a `cancelled`.
+10. Opción de notificación. Usa `subscriptions/listen` sobre un flujo SSE de la respuesta POST y `notifications/tasks`, con el sondeo como base. Pon `io.modelcontextprotocol/subscriptionId`, igual al id de la petición de escucha, en el acuse y en cada notificación de tarea. Una notificación sin id no recibe respuesta JSON-RPC; una notificación HTTP aceptada recibe `202` sin cuerpo.
+11. Política de vencimiento. Interpreta `ttlMs` desde la creación, define el comportamiento de purga y evita filtrar si existe la tarea de otro inquilino.
+12. Mapa de migración. Sustituye las banderas de tarea pedidas por el cliente y los métodos experimentales retirados por el flujo actual de la extensión.
 
-Hard rejects:
+Rechazos en firme:
 
-- Returning a task handle before durable read visibility.
-- Returning `resultType: "task"` to a request that did not advertise the extension.
-- Using `params._meta.task.required`, `tasks/status`, `tasks/result`, or `tasks/list` as the current API.
-- Using `initialize`, `Mcp-Session-Id`, sticky routing, or hidden transport-session state as the task store.
-- Treating `tasks/cancel` acknowledgement as proof that the worker stopped.
-- Reusing an `inputRequests` key during one task lifetime.
-- Returning a task to a caller that is not its authoritative owner.
-- Implementing notification delivery through standalone GET, session SSE, or `Last-Event-ID` replay.
+- Devolver un identificador de tarea antes de que la lectura durable sea visible.
+- Devolver `resultType: "task"` a una petición que no anunció la extensión.
+- Usar `params._meta.task.required`, `tasks/status`, `tasks/result` o `tasks/list` como API actual.
+- Usar `initialize`, `Mcp-Session-Id`, enrutamiento fijo o estado oculto de sesión de transporte como almacén de tareas.
+- Tratar el acuse de `tasks/cancel` como prueba de que el trabajador se detuvo.
+- Reutilizar una clave de `inputRequests` durante la vida de una tarea.
+- Devolver una tarea a un llamador que no sea su propietario autoritativo.
+- Implementar la entrega de notificaciones con GET independiente, SSE de sesión o repetición por `Last-Event-ID`.
 
-Refusal rules:
+Reglas de abstención:
 
-- Refuse a task for a fast deterministic lookup unless the caller gives a concrete durability requirement.
-- Refuse an in-memory-only production store when work must survive process restart.
-- Refuse an unbounded result payload; store large artifacts externally and return an authorized resource handle.
-- Refuse a history endpoint without explicit tenant ownership, filtering, pagination, and retention policy.
+- Abstente de una tarea para una búsqueda rápida y determinista, salvo que el llamador dé un requisito concreto de durabilidad.
+- Abstente de un almacén de producción solo en memoria cuando el trabajo deba sobrevivir al reinicio del proceso.
+- Abstente de un resultado sin límite de tamaño; guarda los artefactos grandes fuera y devuelve un identificador de recurso autorizado.
+- Abstente de un extremo de historial sin propiedad de inquilino explícita, filtrado, paginación y política de retención.
 
-Output a one-page design with a lifecycle table, wire methods, persistence transaction, ownership rules, input flow, polling cadence, cancellation semantics, subscription option, expiry cleanup, failure model, and legacy migration map.
+Salida: un diseño de una página con tabla de ciclo de vida, métodos en el cable, transacción de persistencia, reglas de propiedad, flujo de entrada, cadencia de sondeo, semántica de cancelación, opción de suscripción, limpieza por vencimiento, modelo de fallos y mapa de migración heredado.

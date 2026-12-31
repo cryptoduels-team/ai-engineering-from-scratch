@@ -1,6 +1,6 @@
 {
   "lesson": "27-data-provenance-training-governance",
-  "title": "Data Provenance and Training-Data Governance",
+  "title": "Procedencia de datos y gobernanza de datos de entrenamiento",
   "questions": [
     {
       "stage": "pre",
@@ -52,24 +52,24 @@
     },
     {
       "stage": "post",
-      "question": "Which of these is NOT a partial remediation for the irreversibility problem listed in the lesson?",
+      "question": "¿Cuál de estas NO es una remediación parcial para el problema de irreversibilidad que lista la lección?",
       "options": [
-        "Unlearning (approximate removal measured by MIA)",
-        "Influence-function-based localization and selective update",
-        "GDPR-mandated automatic weight deletion",
-        "Fine-tune-suppression of outputs derived from the data"
+        "Unlearning (remoción aproximada medida por MIA)",
+        "Localización y actualización selectiva basadas en funciones de influencia",
+        "Borrado automático de pesos exigido por el RGPD",
+        "Supresión de ajuste fino de salidas derivadas de los datos"
       ],
       "correct": 2,
       "explanation": ""
     },
     {
       "stage": "post",
-      "question": "What does the Data Provenance Initiative's 'Consent in Crisis' (July 2024) find?",
+      "question": "¿Qué encontró 'Consent in Crisis' (julio de 2024) de la Data Provenance Initiative?",
       "options": [
-        "Consent rates are stable across all sources",
-        "Synthetic data has fully replaced web data",
-        "Robots.txt restrictions are decreasing year over year",
-        "Publishers are adding robots.txt restrictions at an accelerating rate; the openly-trainable-upon commons is contracting rapidly, with around 25% of top training sources adding restrictions 2023 to 2024"
+        "Las tasas de consentimiento son estables en todas las fuentes",
+        "Los datos sintéticos han reemplazado por completo los datos web",
+        "Las restricciones de robots.txt disminuyen año tras año",
+        "Los editores están añadiendo restricciones de robots.txt a una tasa acelerada; el acervo de contenido entrenable abiertamente se está contrayendo con rapidez, con alrededor de un 25% de las principales fuentes de entrenamiento añadiendo restricciones entre 2023 y 2024"
       ],
       "correct": 3,
       "explanation": ""

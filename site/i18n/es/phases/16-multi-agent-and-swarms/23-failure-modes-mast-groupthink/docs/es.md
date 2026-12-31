@@ -2,10 +2,10 @@
 
 > La taxonomía de referencia para 2026 es **MAST** (Cemri et al., NeurIPS 2025, arXiv:2503.13657), derivada de 1642 trazas de ejecución de 7 MAS de código abierto de vanguardia que muestran una **tasa de fallo del 41–86.7%**. Tres categorías raíz: **Problemas de especificación** (41.77%) — ambigüedad de roles, definiciones de tarea poco claras; **Fallos de coordinación** (36.94%) — rupturas de comunicación, desincronización de estado; **Brechas de verificación** (21.30%) — validación faltante, controles de calidad ausentes. La familia **Groupthink** (arXiv:2508.05687) añade: colapso por monocultivo (mismo modelo base → fallos correlacionados), sesgo de conformidad (los agentes refuerzan los errores de los demás), teoría de la mente deficiente, dinámicas de motivaciones mixtas, fallos de fiabilidad en cascada. Ejemplo de cascada: tormentas de reintentos donde un fallo de pago desencadena reintentos de pedidos, que desencadenan reintentos de inventario, que saturan el servicio de inventario (carga 10x en segundos — se necesitan circuit breakers). Envenenamiento de memoria: la alucinación de un agente entra en la memoria compartida, los agentes aguas abajo la tratan como un hecho; la precisión decae gradualmente, lo que hace doloroso el diagnóstico de causa raíz. **STRATUS** (NeurIPS 2025) reporta una mejora de 1.5x en el éxito de mitigación mediante agentes especializados de detección / diagnóstico / validación. Esta lección trata los modos de fallo como objetivos de ingeniería de primera clase.
 
-**Type:** Learn
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 13 (Memoria compartida), Fase 16 · 14 (Consenso y BFT), Fase 16 · 15 (Topología de votación y debate)
-**Time:** ~75 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 13 (Memoria compartida), Fase 16 · 14 (Consenso y BFT), Fase 16 · 15 (Topología de votación y debate)
+**Tiempo:** ~75 minutos
 
 ## Problema
 
@@ -71,21 +71,21 @@ Cinco fallos relacionados cuando los agentes se homogeneizan o se imitan entre s
 Un patrón de incidente clásico de 2026:
 
 ```
-payment service fails 10% of requests
+el servicio de pagos falla en el 10% de las solicitudes
    ↓
-order agent retries payment (exponential backoff but naive)
+el agente de pedidos reintenta el pago (backoff exponencial pero ingenuo)
    ↓
-each retry is a new order-inventory check
+cada reintento es una nueva verificación de pedido-inventario
    ↓
-inventory service sees 2x normal load
+el servicio de inventario ve una carga 2x de la normal
    ↓
-inventory service starts timing out
+el servicio de inventario empieza a agotar sus tiempos de espera
    ↓
-every order retries inventory check
+cada pedido reintenta la verificación de inventario
    ↓
-inventory service sees 10x normal load
+el servicio de inventario ve una carga 10x de la normal
    ↓
-cluster goes down
+el clúster cae
 ```
 
 La solución es la clásica: **circuit breakers**. Cuando la tasa de error aguas abajo supera el umbral, se cortocircuita con resultados en caché o por defecto. Además, presupuestos de reintentos con tope por petición.
@@ -141,7 +141,7 @@ El movimiento de ingeniería de 2026: instrumentar proxies de fallo lento para p
 a5-retry-cascade
 ```
 
-## Build It
+## Constrúyelo
 
 `code/main.py` implementa:
 
@@ -162,11 +162,11 @@ Salida esperada:
 - con circuit breaker: tope en el umbral; se sirven respuestas en modo degradado.
 - el agente de detección señala el patrón y nombra la categoría MAST.
 
-## Use It
+## Úsalo
 
 `outputs/skill-mast-auditor.md` ejecuta una auditoría de modos de fallo al estilo MAST sobre un sistema multiagente. Trazas → categorización → ranking de mitigaciones.
 
-## Ship It
+## Ponlo en producción
 
 Disciplina de modos de fallo en producción:
 

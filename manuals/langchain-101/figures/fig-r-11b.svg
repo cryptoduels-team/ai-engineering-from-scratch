@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 736" role="img" aria-labelledby="fig-r-11b-title fig-r-11b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-r-11b-title">El pass rate y su intervalo para cada celda del segundo bench</title>
-  <desc id="fig-r-11b-desc">Puntos con intervalos Wilson de 95 por ciento para 28 celdas del segundo bench, en 9 grupos: dos experimentos de profile en Qwen3 4B y Qwen3 8B, la eval tool en cuatro modelos, y una run de rubric. 3 de las celdas tienen menos de 30 tasks. El intervalo más ancho es de 34 puntos y el más estrecho de 9 puntos.</desc>
+  <title id="fig-r-11b-title">La tasa de aprobación y su intervalo para cada celda del segundo bench</title>
+  <desc id="fig-r-11b-desc">Puntos con intervalos Wilson de 95 por ciento para 28 celdas del segundo bench, en 9 grupos: dos experimentos de profile en Qwen3 4B y Qwen3 8B, la eval tool en cuatro modelos, y una ejecución de rubric. 3 de las celdas tienen menos de 30 tareas. El intervalo más ancho es de 34 puntos y el más estrecho de 9 puntos.</desc>
   <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CELDA</text>
-  <text x="620" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PASS DE N</text>
+  <text x="620" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">APROBACIONES DE N</text>
   <text x="250" y="44" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">0%</text>
   <text x="380" y="44" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">50%</text>
   <text x="510" y="44" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">100%</text>
@@ -148,6 +148,6 @@
   <rect x="277.7" y="667.5" width="7" height="7" fill="var(--m-olive-ink, #515f26)"/>
   <text x="620" y="675" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-rose-ink, #b0344d)">3/25</text>
   </g>
-  <text x="20" y="694" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Los bigotes son intervalos Wilson de 95%. Los conteos rosa son celdas con menos de 30 tasks.</text>
-  <text x="20" y="710" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La celda de rubric solo contiene tasks que falló el loop plain, así que su baseline es 0 de 25.</text>
+  <text x="20" y="694" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Los bigotes son intervalos Wilson de 95%. Los conteos rosa son celdas con menos de 30 tareas.</text>
+  <text x="20" y="710" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La celda de rubric solo contiene tareas que falló el bucle plano, así que su línea base es 0 de 25.</text>
 </svg>

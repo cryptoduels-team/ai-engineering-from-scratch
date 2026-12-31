@@ -2,10 +2,10 @@
 
 > Un broker dinámico evalúa cada solicitud (tipo de tarea, longitud en tokens, similitud de embeddings, confianza) y envía las consultas simples a un modelo barato, escalando las complejas a un modelo de frontera. También se le llama cascada de modelos (model cascading). Los estudios de caso en producción muestran reducciones de costo del 20-60% a igualdad de calidad en despliegues en EE. UU./Reino Unido/UE; una mejora del 30% en eficiencia de enrutamiento en un SaaS de alto volumen se convierte en ahorros anuales de seis cifras. El contexto de 2026 es que los precios de la inferencia de LLM, para un nivel fijo de capacidad, han caído unos 10x por año (estimación de LLMflation de a16z); en el nivel GPT-4 la caída es más lenta, desde $20/M to ~$0.40/M (unas 50x) desde finales de 2022 hasta 2026. La mayor parte de la caída se debe a mejores stacks de servicio (Fase 17 · 04-09), no a hardware. El enrutamiento es cómo conviertes esa caída de precios en margen sin regresión del producto. El modo de falla es la deriva del modelo barato: la ruta envía el 40% a un modelo más débil, la calidad cae un 3-5% en tareas de razonamiento, y nadie lo nota durante un trimestre. Controla las rutas con métricas de calidad en línea, no solo con conjuntos de evaluación offline.
 
-**Type:** Learn
-**Languages:** Python (stdlib, simulador de router en cascada de juguete)
-**Prerequisites:** Fase 17 · 01 (Plataformas LLM gestionadas), Fase 17 · 19 (AI Gateways)
-**Time:** ~60 minutos
+**Tipo:** Aprender
+**Lenguajes:** Python (stdlib, simulador de router en cascada de juguete)
+**Prerrequisitos:** Fase 17 · 01 (Plataformas LLM gestionadas), Fase 17 · 19 (AI Gateways)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

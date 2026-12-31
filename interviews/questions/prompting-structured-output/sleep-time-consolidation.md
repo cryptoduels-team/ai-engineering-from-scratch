@@ -36,7 +36,7 @@ Lee transcripts y contexto mientras el usuario está idle, escribe contexto apre
 
 | Falla | Guarda |
 |---|---|
-| Bloat de block: los appends golpean el límite de caracteres | corre el summarizer antes de la escritura que pasaría el cap |
+| Bloat de block: los appends golpean el límite de caracteres | corre el summarizer antes de la escritura que pasaría el límite |
 | Deriva silenciosa: un block cambia y el agente primario nunca se entera | versiona los blocks, registra el valor viejo y el diff en cada escritura, expón una historia por block |
 | Consolidación envenenada: contenido al que un atacante puede llegar aterriza en la core | trata al agente de background como un writer no confiable; un cambio al block de persona o de seguridad necesita una revisión de un segundo agente antes de cometearse |
 
@@ -47,7 +47,7 @@ La deduplicación de registros cuyo texto se solapa en más de 90 por ciento per
 ## Preguntas de seguimiento
 
 - **Nivel 3:** ¿Por qué el agente de background puede usar un modelo más caro? Esperado: no está constrained por latencia, así que un modelo más lento y más fuerte es asequible.
-- **Nivel 3:** Un block sigue creciendo hacia su límite. ¿Qué corre, y cuándo? Esperado: el block summarizer, antes de la escritura que empujaría el block pasado el cap; el umbral de trigger troca llamadas de summarización contra overflow.
+- **Nivel 3:** Un block sigue creciendo hacia su límite. ¿Qué corre, y cuándo? Esperado: el block summarizer, antes de la escritura que empujaría el block pasado el límite; el umbral de trigger troca llamadas de summarización contra overflow.
 - **Nivel 4:** ¿Cómo haces visible una reescritura de background? Esperado: versiona cada block, registra el valor viejo y un diff en cada escritura, y expón una historia por block para que un operador pueda ver por qué el agente olvidó algo.
 - **Nivel 4:** El agente de background lee contenido accesible por atacantes. ¿Cuál es el control? Esperado: trátalo como un writer no confiable; un cambio al block de persona o de seguridad necesita una revisión de un segundo agente antes de cometearse.
 

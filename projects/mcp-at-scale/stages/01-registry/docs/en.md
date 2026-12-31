@@ -1,52 +1,52 @@
-# Build a catalog of 250 read-only tools
+# Construye un catálogo de 250 herramientas de solo lectura
 
-Stage 1 of 5. Read the [project prerequisites](../../../README.md) before starting; this stage builds on the preceding contracts.
+Etapa 1 de 5. Lee los [requisitos previos del proyecto](../../../README.md) antes de empezar; esta etapa se apoya en los contratos anteriores.
 
-## What changes
+## Qué cambia
 
-Create five narrowly scoped read operations for each of 50 resource kinds. The names and schemas are stable; execution reads an injected inventory rather than contacting a cluster. A tool schema defines the exact accepted keys and values, so an unknown argument never reaches a handler by accident.
+Crea cinco operaciones de lectura acotadas para cada uno de los 50 tipos de recurso. Los nombres y los esquemas son estables; la ejecución lee un inventario inyectado en lugar de conectarse a un clúster. El esquema de una herramienta define las claves y los valores aceptados exactos, así que un argumento desconocido nunca llega por accidente a un manejador.
 
-## Work through one concrete case
+## Resuelve un caso concreto
 
-Fifty resource families times five operations produce 250 teaching tools, but all share one local inventory mechanism. A supplied inventory containing only pods exposes five useful resource tools; the composed server adds catalog_search as the sixth.
+Cincuenta familias de recursos por cinco operaciones producen 250 herramientas didácticas, pero todas comparten un mismo mecanismo de inventario local. Un inventario que solo contiene pods expone cinco herramientas de recursos útiles; el servidor compuesto añade catalog_search como sexta.
 
 ```figure
 pj-mcp-at-scale-1
 ```
 
-Change the lab inputs and calculate the result before reading its metrics. The figure computes from those inputs; the implementation tests below remain the source of completion evidence.
+Cambia las entradas del laboratorio y calcula el resultado antes de leer sus métricas. La figura calcula a partir de esas entradas; las pruebas de implementación de abajo siguen siendo la fuente de evidencia de completitud.
 
-## Implement the contract
+## Implementa el contrato
 
-Implement `registry.py`: `catalog`, `execute`. This artifact is stage 1 of MCP Server With 250 Tools. It consumes explicit inputs and returns an inspectable result that the next stage can use.
+Implementa `registry.py`: `catalog`, `execute`. Este artefacto es la etapa 1 de MCP Server With 250 Tools. Consume entradas explícitas y devuelve un resultado inspeccionable que la etapa siguiente puede usar.
 
-Use the [public API contract](../../../API.md) and the typed starter signatures. Return values from core functions and let the supplied driver own file input, argument parsing and presentation.
+Usa el [contrato de API pública](../../../API.md) y las firmas tipadas del starter. Devuelve los valores desde las funciones del núcleo y deja que el controlador suministrado se ocupe de la entrada de archivos, del análisis de argumentos y de la presentación.
 
-Keep public name, description and inputSchema separate from internal resource/operation metadata. Validate exact argument keys before consulting inventory.
+Mantén separados el nombre público, la descripción y el inputSchema respecto de los metadatos internos de recurso y operación. Valida las claves exactas de los argumentos antes de consultar el inventario.
 
-## Verify and inspect
+## Verifica y examina el resultado
 
-From the repository root, initialize once with `python3 scripts/project_test.py mcp-at-scale --init learning-artifacts/mcp-at-scale`. Then grade cumulatively:
+Desde la raíz del repositorio, inicializa una vez con `python3 scripts/project_test.py mcp-at-scale --init learning-artifacts/mcp-at-scale`. Después califica de forma acumulativa:
 
 ```bash
 python3 scripts/project_test.py mcp-at-scale --stage 1 --path learning-artifacts/mcp-at-scale --strict
 ```
 
-A fresh workspace should fail until you implement the contract. After every stage is complete, run your actual artifact from the supplied sample:
+Un espacio de trabajo recién creado debe fallar hasta que implementes el contrato. Cuando hayas completado todas las etapas, ejecuta tu artefacto real con la muestra suministrada:
 
 ```bash
 cd learning-artifacts/mcp-at-scale
 python3 cli.py samples/inventory.json --query "pods count" --max-chars 500
 ```
 
-## Investigate the failure boundary
+## Investiga en qué condiciones falla
 
-Pass {query:"worker",extra:true} to pods_search. It must fail rather than quietly ignoring an unrecognized instruction.
-
-
+Pasa {query:"worker",extra:true} a pods_search. Debe fallar en lugar de ignorar en silencio una instrucción que no reconoce.
 
 
-## References
 
-[Reference 1](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
-[Reference 2](https://www.jsonrpc.org/specification)
+
+## Referencias
+
+[Referencia 1](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
+[Referencia 2](https://www.jsonrpc.org/specification)

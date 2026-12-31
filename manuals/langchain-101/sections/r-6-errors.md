@@ -1,6 +1,6 @@
 # Errores
 
-> Cada error y warning de este manual tiene una clase, un paquete que lo lanza y una línea en el pin, y el texto de abajo está copiado de una captura.
+> Cada error y warning de este manual tiene una clase, un paquete que lo lanza y una línea en el pin, y su texto está copiado de una captura.
 
 Esta página es la búsqueda por clase. [Síntoma, causa, fix](#s-symptom-cause-fix) es la búsqueda por síntoma, con el fix para cada mensaje. Cada mensaje está copiado de un archivo de captura o de una grabación del lab. Una clase marcada "fuera de una captura" está copiada del código fuente. El texto entre corchetes angulares, como `<seconds>`, es una máscara del capture kit. Un mensaje largo está cortado después de su primera oración, y una línea cortada termina donde la captura continúa.
 
@@ -23,7 +23,7 @@ Esta página es la búsqueda por clase. [Síntoma, causa, fix](#s-symptom-cause-
 | `ValueError` | `MCP target 'server.py' is not a valid URL.` | {{code libs/langchain_v1/langchain/mcp/adapter.py:108}} |
 | `NotImplementedError`, enviado al modelo como un `ToolMessage` de error después de `Error calling tool 'ask_legacy': ` | `This MCP server asked for input over the legacy server-initiated elicitation path, which interrupt-based elicitation cannot answer.` | {{code libs/langchain_v1/langchain/mcp/elicitation.py:236-242}} |
 
-El texto de retry de `ToolStrategy` es la plantilla `Error: {error}\n Please fix your mistakes.` {{code libs/langchain_v1/langchain/agents/factory.py:128}}. El agente se lo envía al modelo como un `ToolMessage`, y el run continúa.
+El texto de retry de `ToolStrategy` es la plantilla `Error: {error}\n Please fix your mistakes.` {{code libs/langchain_v1/langchain/agents/factory.py:128}}. El agente se lo envía al modelo como un `ToolMessage`, y la ejecución continúa.
 
 ## langchain-core
 

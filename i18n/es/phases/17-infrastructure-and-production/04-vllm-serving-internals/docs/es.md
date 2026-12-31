@@ -1,6 +1,6 @@
-# Funcionamiento interno del motor de serving — PagedAttention, Continuous Batching, Chunked Prefill
+# Cómo funciona el motor de inferencia: PagedAttention, lotes continuos y procesamiento inicial por fragmentos
 
-> El throughput de un motor de serving moderno descansa en tres valores por defecto que se acumulan entre sí, no en un solo truco. PagedAttention está siempre activo. El continuous batching inyecta nuevas peticiones en el batch activo entre iteraciones de decode. El chunked prefill divide en trozos los prompts largos para que los tokens de decode nunca sufran inanición. Activa las tres y un Llama 3.3 70B FP8 en una H100 SXM5 alcanza 2.200-2.400 tok/s con 128 concurrentes — aproximadamente un 25% por encima del valor por defecto del propio vLLM y 3-4x un bucle ingenuo en PyTorch. Esta lección lee el scheduler y el kernel de atención de vLLM — el motor de referencia para las tres técnicas — a un nivel que puedes diagramar, y termina con un batcher continuo de juguete en `code/main.py` que planifica prefill y decode igual que lo hace vLLM.
+> El rendimiento de un motor de serving moderno descansa en tres valores por defecto que se acumulan entre sí, no en un solo truco. PagedAttention está siempre activo. El continuous batching inyecta nuevas peticiones en el batch activo entre iteraciones de decode. El chunked prefill divide en trozos los prompts largos para que los tokens de decode nunca sufran inanición. Activa las tres y un Llama 3.3 70B FP8 en una H100 SXM5 alcanza 2.200-2.400 tok/s con 128 concurrentes — aproximadamente un 25% por encima del valor por defecto del propio vLLM y 3-4x un bucle ingenuo en PyTorch. Esta lección lee el scheduler y el kernel de atención de vLLM — el motor de referencia para las tres técnicas — a un nivel que puedes diagramar, y termina con un batcher continuo de juguete en `code/main.py` que planifica prefill y decode igual que lo hace vLLM.
 
 **Tipo:** Aprendizaje
 **Idiomas:** Python, TypeScript (stdlib, scheduler de continuous batching de juguete)
@@ -11,7 +11,7 @@
 
 - Explicar PagedAttention como un asignador de KV cache: bloques, tablas de bloques y por qué la fragmentación se mantiene por debajo del 4% bajo carga de producción.
 - Diagramar el continuous batching a nivel de iteración: cómo las secuencias terminadas salen del batch y otras nuevas entran sin vaciarlo.
-- Describir el chunked prefill en una frase y nombrar qué métrica de latencia protege (pista: es la cola del ITL de los decodes concurrentes, no el throughput medio).
+- Describir el chunked prefill en una frase y nombrar qué métrica de latencia protege (pista: es la cola del ITL de los decodes concurrentes, no el rendimiento medio).
 - Comprobar una combinación de características de vLLM contra la matriz de compatibilidad de tu versión antes de activar todas las optimizaciones a la vez.
 
 ## El problema
@@ -75,12 +75,12 @@ while True:
     finished = [s for s in RUNNING if s.is_done()]
     for s in finished: release_blocks(s); RUNNING.remove(s)
 
-    while WAITING and have_free_blocks_for(WAITING[0]):
+    while WAITING and hay_bloques_libres_para(WAITING[0]):
         s = WAITING.pop(0)
         allocate_initial_blocks(s)
         RUNNING.append(s)
 
-    # schedule prefill chunks + decode in one batch
+    # planifica los bloques de precarga y la decodificación en un solo lote
     batch = []
     for s in RUNNING:
         if s.in_prefill:
@@ -106,7 +106,7 @@ tensor-parallel
 - Modo `CONTINUOUS`: admisión y liberación a nivel de iteración.
 - Modo `CONTINUOUS + CHUNKED`: trozos de prefill intercalados con decode.
 
-La salida muestra el throughput total (tokens por segundo virtual), la media de TTFT y el ITL P99. La fila `CONTINUOUS + CHUNKED` debería dominar en tráfico mixto.
+La salida muestra el rendimiento total (tokens por segundo virtual), la media de TTFT y el ITL P99. La fila `CONTINUOUS + CHUNKED` debería dominar en tráfico mixto.
 
 ## Entrégalo
 
@@ -114,11 +114,11 @@ Esta lección produce `outputs/skill-vllm-scheduler-reader.md`. Dada una configu
 
 ## Ejercicios
 
-1. Ejecuta `code/main.py`. Compara `STATIC` con `CONTINUOUS` en un workload con peticiones cortas y largas mezcladas. ¿De dónde viene la brecha de throughput — de la eficiencia del prefill, de la del decode o de la latencia de cola?
+1. Ejecuta `code/main.py`. Compara `STATIC` con `CONTINUOUS` en un workload con peticiones cortas y largas mezcladas. ¿De dónde viene la brecha de rendimiento — de la eficiencia del prefill, de la del decode o de la latencia de cola?
 2. Modifica el scheduler de juguete para añadir `--max-num-batched-tokens`. ¿Cuál es el valor correcto para una H100 ejecutando un Llama 3.3 70B FP8? (Pista: es una función del tamaño de bloque de KV y del número de bloques libres, no del HBM bruto.)
 3. Relee las release notes de vLLM v0.18.0. ¿Qué combinaciones de flags son mutuamente excluyentes? Enúmeralas.
 4. Calcula el desperdicio por fragmentación del KV cache para un trace de 1.000 peticiones con media de 1.500 tokens de salida y desviación estándar de 600 tokens, bajo (a) asignación contigua por petición con máximo de 8192 y (b) PagedAttention con bloques de 16 tokens.
-5. Explica en un párrafo por qué el chunked prefill ayuda al ITL P99 pero no al throughput de forma aislada. ¿De dónde viene en la práctica la ganancia de throughput?
+5. Explica en un párrafo por qué el chunked prefill ayuda al ITL P99 pero no al rendimiento de forma aislada. ¿De dónde viene en la práctica la ganancia de rendimiento?
 
 ## Términos clave
 
@@ -130,7 +130,7 @@ Esta lección produce `outputs/skill-vllm-scheduler-reader.md`. Dada una configu
 | Chunked prefill | "partir el prefill" | Partir un prefill largo en trozos de 512 tokens intercalados con decode |
 | TTFT | "tiempo del primer token" | Prefill + cola + red; dominado por el prefill en prompts largos |
 | ITL | "latencia entre tokens" | Tiempo entre tokens de decode consecutivos; dominado por el tamaño de batch |
-| Goodput | "throughput que cumple el SLO" | Peticiones/seg que aún cumplen los objetivos de TTFT e ITL (la Phase 17 · 08 lo reporta como la proporción de peticiones) |
+| Goodput | "rendimiento que cumple el SLO" | Peticiones/seg que aún cumplen los objetivos de TTFT e ITL (la Phase 17 · 08 lo reporta como la proporción de peticiones) |
 | V1 scheduler | "el nuevo scheduler" | El scheduler de vLLM en 2026; ejecuta continuous batching con chunked prefill |
 | `--gpu-memory-utilization` | "el knob de memoria" | Fracción del HBM reservada para bloques de KV después de pesos y activaciones |
 

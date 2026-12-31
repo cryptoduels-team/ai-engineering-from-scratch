@@ -1,57 +1,57 @@
-# Suspend before effects and count failed attempts
+# Pausa la ejecución antes de aplicar cambios y cuenta los intentos fallidos
 
-> A lookup returning a result completes in one call. A tool returning empty text twice fails after two calls. A write without approval returns a checkpoint and zero calls; resuming that checkpoint with approved=true executes the original query.
+> Un lookup que devuelve un resultado termina en una llamada. Una herramienta que devuelve texto vacío dos veces falla después de dos llamadas. Una escritura sin aprobación devuelve un punto de control y cero llamadas; reanudar ese punto de control con approved=true ejecuta la consulta original.
 
-**Type:** Build
-**Stage:** 3 of 4
-**Time:** About 2 hours
+**Tipo:** Construcción
+**Etapa:** 3 de 4
+**Tiempo:** Unas 2 horas
 
-## The useful boundary
+## Alcance práctico
 
-Execute an injected tool under both a shared call budget and a per-action retry bound. Failed calls consume the budget. Unapproved writes return suspended with a detached plan before any tool call. Empty tool output counts as failure because it provides no usable answer.
+Ejecuta una herramienta inyectada bajo un presupuesto compartido de llamadas y un límite de reintentos por acción. Las llamadas fallidas consumen el presupuesto. Las escrituras no aprobadas devuelven suspendido con un plan desacoplado antes de cualquier llamada a la herramienta. La salida vacía de la herramienta cuenta como fallo porque no ofrece una respuesta utilizable.
 
 ```figure
 pj-typed-workflow-agent-with-mastra-3
 ```
 
-## Work the example
+## Resuelve el ejemplo
 
-A lookup returning a result completes in one call. A tool returning empty text twice fails after two calls. A write without approval returns a checkpoint and zero calls; resuming that checkpoint with approved=true executes the original query.
+Un lookup que devuelve un resultado termina en una llamada. Una herramienta que devuelve texto vacío dos veces falla después de dos llamadas. Una escritura sin aprobación devuelve un punto de control y cero llamadas; reanudar ese punto de control con approved=true ejecuta la consulta original.
 
-Write the returned fields and the expected side-effect count before coding. Keep a second input that should fail so the successful example cannot become a hard-coded answer.
+Anota los campos devueltos y el número esperado de efectos secundarios antes de programar. Conserva una segunda entrada que deba fallar para que el ejemplo correcto no pueda convertirse en una respuesta fija.
 
-## Build the contract
+## Define el contrato
 
-Implement `executePlan(plan, tool, options), runTicket(raw, tool, options) in main.ts` in your learner workspace. Preserve the exported names and continue using earlier stages rather than duplicating their policies.
+Implementa `executePlan(plan, tool, options), runTicket(raw, tool, options) in main.ts` en tu espacio de trabajo de aprendizaje. Conserva los nombres exportados y sigue usando las etapas anteriores en lugar de duplicar sus políticas.
 
-The scratch runtime is in memory and has no crash recovery during a tool call. Tools used in the CLI are explicitly local simulations. Real writes need idempotency keys because a network failure can occur after a remote system applied the action but before the response arrived.
+El entorno de ejecución de borrador vive en memoria y no tiene recuperación tras fallos durante una llamada a la herramienta. Las herramientas usadas en la CLI son simulaciones locales explícitas. Las escrituras reales necesitan claves de idempotencia, porque puede ocurrir un fallo de red después de que un sistema remoto aplicó la acción pero antes de que llegara la respuesta.
 
-## Hints
+## Pistas
 
-Inject a tool that records each invocation. Assert both the returned status and the actual call list. Validate budgets before entering loops. Keep suspended distinct from failed so a review queue can resume work rather than retrying an error.
+Inyecta una herramienta que registre cada invocación. Comprueba tanto el estado devuelto como la lista real de llamadas. Valida los presupuestos antes de entrar en bucles. Mantén suspendido distinto de fallido para que una cola de revisión pueda reanudar el trabajo en lugar de reintentar un error.
 
-## Verify your work
+## Comprueba tu trabajo
 
 ```bash
 python3 scripts/project_test.py typed-workflow-agent-with-mastra --init my-typed-workflow-agent-with-mastra
 python3 scripts/project_test.py typed-workflow-agent-with-mastra --stage 3 --path my-typed-workflow-agent-with-mastra --strict
 ```
 
-Initialize once. Cumulative tests import your workspace and preserve your earlier source. A reference-solution run verifies the teaching implementation and never grants a learner certificate. Optional SDK checks require the dependencies and commands in the project README.
+Inicializa una vez. Las pruebas acumulativas importan tu espacio de trabajo y conservan tu código anterior. Una ejecución de la solución de referencia verifica la implementación didáctica y nunca otorga un certificado de aprendiz. Las comprobaciones opcionales del SDK requieren las dependencias y comandos del README del proyecto.
 
-## Inspect the result
+## Examina el resultado
 
-Why must a failed call count toward the budget? What evidence distinguishes a suspended workflow from a completed write whose response was lost?
+¿Por qué debe contar una llamada fallida para el presupuesto? ¿Qué evidencia distingue un flujo de trabajo suspendido de una escritura completada cuya respuesta se perdió?
 
-The completed project produces a scratch HTML/JSON workflow review and a real Mastra run stored in SQLite with a plan-bound approval document.
+El proyecto completado produce una revisión del flujo de trabajo en HTML/JSON de borrador y una ejecución real de Mastra almacenada en SQLite con un documento de aprobación vinculado al plan.
 
 ```bash
 cd projects/typed-workflow-agent-with-mastra/solution
 node --experimental-strip-types cli.ts --ticket fixtures/ticket.json --out workflow-output
 ```
 
-Replace the fixture with a small input from your own workflow. Keep expected outcomes and observed evidence together, then retain a separate set of cases for evaluation. Provider request tests establish serialization and control flow; they do not establish model quality.
+Sustituye el caso de prueba por una entrada pequeña de tu propio flujo de trabajo. Mantén juntos los resultados esperados y la evidencia observada, y conserva después un conjunto aparte de casos para evaluación. Las pruebas de solicitud al proveedor establecen la serialización y el flujo de control; no establecen la calidad del modelo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://mastra.ai/docs/workflows/suspend-and-resume). The implementation, policy choices and examples are original.
+[Documentación oficial de la API](https://mastra.ai/docs/workflows/suspend-and-resume). La implementación, las decisiones de política y los ejemplos son originales.

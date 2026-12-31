@@ -3,13 +3,13 @@
   const controls = [
     {
       key: "raw",
-      label: "Raw model response",
+      label: "Respuesta cruda del modelo",
       type: "text",
       value: '{"answer":"retry","confidence":1.5}',
     },
     {
       key: "maximum",
-      label: "Maximum confidence",
+      label: "Confianza máxima",
       type: "range",
       value: 1,
       min: 0,
@@ -18,7 +18,7 @@
     },
     {
       key: "attempts",
-      label: "Attempt budget",
+      label: "Presupuesto de intentos",
       type: "range",
       value: 2,
       min: 1,
@@ -27,7 +27,7 @@
     },
     {
       key: "keyword",
-      label: "Unused optional schema contains unsupported $ref",
+      label: "Esquema opcional no usado contiene un $ref no soportado",
       type: "checkbox",
       value: false,
     },
@@ -38,10 +38,10 @@
       obj = JSON.parse(v.raw);
     } catch (e) {
       return {
-        summary: "Parse failure: " + e.message,
+        summary: "Fallo de análisis: " + e.message,
         metrics: [
           {
-            label: "UTF-8 bytes",
+            label: "Bytes UTF-8",
             value: new TextEncoder().encode(v.raw).length,
           },
         ],
@@ -51,40 +51,40 @@
     if (v.keyword)
       return {
         summary:
-          "Configuration error: reject $ref even when optional value is absent",
+          "Error de configuración: rechaza $ref incluso cuando el valor opcional está ausente",
         metrics: [],
         bars: [],
       };
     const issues = [];
     if (!obj || Array.isArray(obj) || typeof obj !== "object")
-      issues.push("$/ expected object");
+      issues.push("$/ se esperaba un objeto");
     else {
       if (typeof obj.answer !== "string" || !obj.answer.length)
-        issues.push("$/answer nonempty string required");
+        issues.push("$/answer se requiere una cadena no vacía");
       if (
         typeof obj.confidence !== "number" ||
         obj.confidence < 0 ||
         obj.confidence > v.maximum
       )
-        issues.push("$/confidence outside allowed range");
+        issues.push("$/confidence fuera del rango permitido");
       for (const key of Object.keys(obj))
         if (!["answer", "confidence"].includes(key))
-          issues.push("$/" + key + " unknown property");
+          issues.push("$/" + key + " propiedad desconocida");
     }
     return {
       summary: issues.length
-        ? "Rejected; feed these issues to the next bounded attempt"
-        : "Accepted structured output",
+        ? "Rechazado; alimenta estos problemas al siguiente intento acotado"
+        : "Salida estructurada aceptada",
       metrics: [
-        { label: "Issue count", value: issues.length },
+        { label: "Número de problemas", value: issues.length },
         {
-          label: "Retry calls remaining after this response",
+          label: "Llamadas de reintento restantes después de esta respuesta",
           value: issues.length ? v.attempts - 1 : 0,
         },
       ],
       bars: [
         {
-          label: "Confidence",
+          label: "Confianza",
           value:
             typeof obj?.confidence === "number"
               ? Math.max(0, obj.confidence)
@@ -92,7 +92,7 @@
           max: 2,
         },
       ],
-      columns: ["issue path and reason"],
+      columns: ["ruta del problema y motivo"],
       rows: issues.map((x) => [x]),
     };
   };
@@ -100,21 +100,21 @@
     "pj-json-schema-output-guard-1",
     Object.assign(
       {
-        title: "Parse the untrusted boundary",
+        title: "Analiza el límite no confiable",
         steps: [
-          { label: "Input contract", detail: "parseJSON" },
+          { label: "Contrato de entrada", detail: "parseJSON" },
           {
-            label: "Parse the untrusted boundary",
+            label: "Analiza el límite no confiable",
             detail:
-              "A model response is a byte string. Parse the entire string as JSON, reject markdown wrappers and trailing text, and cap its UTF-8 byte size before parsing. Accept JSON primitives as well as objects: the schema, not the parser, determines whether a primitive is useful. Do not remove text until it happens to parse because that hides the actual output contract.",
+              "Una respuesta del modelo es una cadena de bytes. Analiza la cadena completa como JSON, rechaza envolturas de markdown y texto al final, y limita su tamaño en bytes UTF-8 antes de analizar. Acepta primitivos JSON además de objetos: el esquema, no el analizador, determina si un primitivo es útil. No elimines texto hasta que casualmente se analice, porque eso oculta el contrato de salida real.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "The parser returns a value for valid JSON and throws for trailing instructions or an oversized response.",
+              "El analizador devuelve un valor para JSON válido y lanza una excepción para instrucciones al final o una respuesta demasiado grande.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -123,21 +123,21 @@
     "pj-json-schema-output-guard-2",
     Object.assign(
       {
-        title: "Walk a schema recursively",
+        title: "Recorre un esquema recursivamente",
         steps: [
-          { label: "Input contract", detail: "validate" },
+          { label: "Contrato de entrada", detail: "validate" },
           {
-            label: "Walk a schema recursively",
+            label: "Recorre un esquema recursivamente",
             detail:
-              "Implement object, array and primitive validation. Required properties are checked with own-property semantics. An inherited property does not satisfy the contract. Treat integer as a refinement of number, reject non-finite numbers, and preserve a path for every failure. Bound recursive descent at depth 32 so a schema and value cannot consume the stack indefinitely.",
+              "Implementa la validación de objetos, arreglos y primitivos. Las propiedades obligatorias se comprueban con semántica de propiedad propia. Una propiedad heredada no satisface el contrato. Trata integer como un refinamiento de number, rechaza números no finitos y preserva una ruta para cada fallo. Acota el descenso recursivo a profundidad 32 para que un esquema y un valor no puedan consumir la pila infinitamente.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "A nested wrong type produces a path such as `$/a/0`; the caller can ask for a targeted correction.",
+              "Un tipo incorrecto anidado produce una ruta como `$/a/0`; quien llama puede pedir una corrección dirigida.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -146,21 +146,21 @@
     "pj-json-schema-output-guard-3",
     Object.assign(
       {
-        title: "Reject ambiguous and unsupported contracts",
+        title: "Rechaza contratos ambiguos y no soportados",
         steps: [
-          { label: "Input contract", detail: "validate, guard" },
+          { label: "Contrato de entrada", detail: "validate, guard" },
           {
-            label: "Reject ambiguous and unsupported contracts",
+            label: "Rechaza contratos ambiguos y no soportados",
             detail:
-              "Add numeric bounds, enum membership, minimum Unicode string length, array bounds, and closed objects. Escape slash and tilde inside property paths. A keyword outside this educational subset is a configuration error, not silent success. This implementation intentionally does not claim complete JSON Schema conformance: references, formats and combinators require additional work.",
+              "Agrega límites numéricos, pertenencia a enum, longitud mínima de cadena Unicode, límites de arreglos y objetos cerrados. Escapa barra y tilde dentro de las rutas de propiedades. Una palabra clave fuera de este subconjunto educativo es un error de configuración, no un éxito silencioso. Esta implementación intencionalmente no reclama conformidad completa con JSON Schema: las referencias, los formatos y los combinadores requieren trabajo adicional.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "The guard returns structured issues for invalid output while unsupported schema features throw a configuration error.",
+              "La guarda devuelve problemas estructurados para una salida inválida, mientras que las funciones de esquema no soportadas lanzan un error de configuración.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),
@@ -169,21 +169,21 @@
     "pj-json-schema-output-guard-4",
     Object.assign(
       {
-        title: "Repair with a finite budget",
+        title: "Repara con un presupuesto finito",
         steps: [
-          { label: "Input contract", detail: "repair" },
+          { label: "Contrato de entrada", detail: "repair" },
           {
-            label: "Repair with a finite budget",
+            label: "Repara con un presupuesto finito",
             detail:
-              "Feed only structured validation feedback into a generation callback. Count each call before interpreting its output. Stop immediately after acceptance and return an explicit exhausted state after the final rejected attempt. Provider failures propagate instead of being disguised as schema failures. The trace records each attempt so a successful third response does not conceal two earlier contract violations.",
+              "Alimenta en un callback de generación solo la retroalimentación de validación estructurada. Cuenta cada llamada antes de interpretar su salida. Detente inmediatamente después de la aceptación y devuelve un estado de agotamiento explícito tras el último intento rechazado. Los fallos del proveedor se propagan en lugar de disfrazarse de fallos de esquema. La traza registra cada intento para que una tercera respuesta exitosa no oculte dos violaciones anteriores del contrato.",
           },
           {
-            label: "Observe the result",
+            label: "Observa el resultado",
             detail:
-              "The demo rejects confidence 1.5, passes an above-maximum issue to the next attempt, then accepts confidence 0.9.",
+              "La demo rechaza la confianza 1,5, pasa un problema por encima del máximo al siguiente intento, y luego acepta la confianza 0,9.",
           },
         ],
-        caption: "Advance to inspect the boundary before the next effect.",
+        caption: "Avanza para inspeccionar el límite antes del siguiente efecto.",
       },
       { lab: { controls, calculate } },
     ),

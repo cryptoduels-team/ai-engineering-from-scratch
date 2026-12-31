@@ -1,71 +1,71 @@
-# Translate a small question into an inspectable plan
+# Traduce una pregunta pequeña a un plan inspeccionable
 
-**Type:** Build
-**Language:** Python
-**Stage:** 2 of 4
-**Time:** ~2 hours, after the linked prerequisites
-**Prerequisites:** The previous stage and [development environment](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+**Tipo:** Construcción
+**Lenguaje:** Python
+**Etapa:** 2 de 4
+**Tiempo:** ~2 horas, después de los requisitos previos enlazados
+**Requisitos previos:** La etapa anterior y las lecciones de [entorno de desarrollo](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-## What you build
+## Qué vas a construir
 
-This stage contributes to CSV Question Workbench: ask a CSV a question, inspect the executed SQL, and keep a reproducible read-only answer receipt.
+Esta etapa contribuye a CSV Question Workbench: pregunta a un CSV, inspecciona el SQL ejecutado y conserva un recibo de respuesta reproducible y de solo lectura.
 
-Your public contract is `plan_question(question, data)`. The supplied CLI and sample files live in your workspace; implement the domain functions in `main.py`. Keep their signatures so another application can call the same boundary.
+Tu contrato público es `plan_question(question, data)`. La CLI y los archivos de muestra suministrados viven en tu espacio de trabajo; implementa las funciones de dominio en `main.py`. Conserva sus firmas para que otra aplicación pueda llamar al mismo límite.
 
-## Work through the mechanism
+## Analiza el mecanismo paso a paso
 
-A question planner proposes a query. It does not execute one. The baseline intentionally understands count rows, show rows, and grouped aggregates such as sum units by region. An unsupported question fails with examples rather than producing a plausible invented answer.
+Un planificador de preguntas propone una consulta. No la ejecuta. La línea base entiende de forma intencional count rows, show rows y agregados agrupados como sum units by region. Una pregunta no admitida falla con ejemplos en lugar de producir una respuesta inventada que parezca plausible.
 
-Resolve field names against the imported schema and quote the resolved identifiers. Do not insert an arbitrary user substring into SQL. For an optional model, make the same proposal/execution separation: a model response is untrusted text until the next stage authorizes it.
+Resuelve los nombres de campo contra el esquema importado y entrecomilla los identificadores resueltos. No insertes una subcadena arbitraria del usuario en el SQL. Para un modelo opcional, mantén la misma separación entre propuesta y ejecución: la respuesta de un modelo es texto no confiable hasta que la etapa siguiente la autorice.
 
-| Question part | Resolved meaning |
+| Parte de la pregunta | Significado resuelto |
 |---|---|
-| sum | SQL aggregate SUM |
-| units | Existing numeric column |
-| by region | GROUP BY the existing region column |
+| sum | Agregado SQL SUM |
+| units | Columna numérica existente |
+| by region | GROUP BY sobre la columna region existente |
 
-## Predict before running
+## Anticipa el resultado antes de ejecutar el código
 
-Predict the SQL for count by product. Then try sum region by product and explain the type rejection before execution.
+Predice el SQL de count by product. Después prueba sum region by product y explica el rechazo de tipos antes de la ejecución.
 
 ```figure
 pj-csv-sql-question-workbench-2
 ```
 
-Change the figure input and check the computed values. Relate one changed result to a line in your implementation; the figure is an explanatory model, not a replacement for the real program.
+Cambia la entrada de la figura y comprueba los valores calculados. Relaciona un resultado modificado con una línea de tu implementación; la figura es un modelo explicativo, no un reemplazo del programa real.
 
-## Build and verify
+## Construye y verifica
 
-From the repository root, initialize once. This copies public types, function stubs, a real command wrapper and original sample input. A fresh first-stage run should fail because the domain functions are not implemented.
+Desde la raíz del repositorio, inicializa una vez. Esto copia tipos públicos, esqueletos de funciones, un envoltorio de comandos real y datos de entrada originales. Una primera ejecución de la etapa 1 debe fallar porque las funciones del dominio no están implementadas.
 
 ```bash
 python3 scripts/project_test.py csv-sql-question-workbench --init my-csv-sql-question-workbench
 python3 scripts/project_test.py csv-sql-question-workbench --stage 2 --path my-csv-sql-question-workbench --strict
 ```
 
-Implement the contract with the standard library. Trace the worked example by hand first. Keep caller inputs unchanged and reject malformed data with an actionable error. Tests import your workspace, never the reference solution.
+Implementa el contrato con la biblioteca estándar. Recorre antes el ejemplo resuelto a mano. Mantén intactas las entradas del llamador y rechaza los datos mal formados con un error que indique qué hacer. Las pruebas importan tu espacio de trabajo, nunca la solución de referencia.
 
-## Hint ladder
+## Pistas progresivas
 
-1. Normalize only the question grammar.
-2. Map accepted field tokens back to actual column names.
-3. Keep query generation pure so tests require no database.
+1. Normaliza solo la gramática de la pregunta.
+2. Asigna los tokens de campo aceptados a los nombres reales de las columnas.
+3. Mantén pura la generación de consultas para que las pruebas no necesiten ninguna base de datos.
 
-## What you should see
+## Resultado esperado
 
-At this stage the grader reports real passing tests for stages 1 through 2. After completing all four stages, run the shipped tool on the supplied sample, then substitute your own input:
+En esta etapa, el calificador informa pruebas reales superadas de la etapa 1 a la 2. Después de completar las cuatro etapas, ejecuta la herramienta provista con la muestra suministrada y luego sustituye por tu propia entrada:
 
 ```bash
 cd my-csv-sql-question-workbench
 python3 cli.py sample.csv --question "sum units by region" --output output/report.html
 ```
 
-The final artifact is a self-contained HTML result table and JSON receipt containing the exact SQL and source fingerprint. Open the HTML and inspect the companion JSON instead of trusting an exit code alone. Change one input and explain exactly which result must change.
+El artefacto final es una tabla de resultados HTML autocontenida y un recibo JSON con el SQL exacto y la huella de la fuente. Abre el HTML e inspecciona el JSON que lo acompaña en lugar de confiar solo en un código de salida. Cambia una entrada y explica exactamente qué resultado debe cambiar.
 
-## Extend it
+## Amplía la solución
 
-Add one new question form with an explicit ambiguity rule and tests.
+Añade una forma nueva de pregunta con una regla de ambigüedad explícita y sus pruebas.
 
-Scope: The offline planner accepts a small explicit question grammar. The optional real model proposes SQL but receives only schema and question. SQLite authorization still controls execution. Source-level provenance does not imply inferred per-result-row lineage.
+Alcance: el planificador sin conexión acepta una gramática de preguntas pequeña y explícita. El modelo real opcional propone SQL, pero recibe solo el esquema y la pregunta. La autorización de SQLite sigue controlando la ejecución. La procedencia a nivel de fuente no implica linaje inferido por fila de resultado.
 
-Primary reference: [SQLite authorization callbacks](https://www.sqlite.org/c3ref/set_authorizer.html). The implementation and exercise data are original teaching examples.
+Referencia principal: [callbacks de autorización de SQLite](https://www.sqlite.org/c3ref/set_authorizer.html). La implementación y los datos del ejercicio son ejemplos didácticos originales.

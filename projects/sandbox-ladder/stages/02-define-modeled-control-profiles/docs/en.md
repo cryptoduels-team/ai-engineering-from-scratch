@@ -1,45 +1,45 @@
-# Define modeled control profiles
+# Define perfiles de control modelados
 
-**Stage 2 of 4.** Rust. Plan about 2 hours.
+**Etapa 2 de 4.** Rust. Calcula unas 2 horas.
 
-Model process, filesystem, container-network and microVM boundaries as data. A profile name alone proves nothing; match each required control against its boolean capability. The profiles deliberately assume correct operator configuration and leave deployment verification to a real runtime.
+Modela como datos los límites de proceso, sistema de archivos, red del contenedor y microVM. El nombre de un perfil no prueba nada por sí solo; empareja cada control requerido con su capacidad booleana. Los perfiles suponen deliberadamente una configuración correcta de quien opera y dejan la verificación del despliegue a un entorno de ejecución real.
 
 ```figure
 pj-sandbox-ladder-2
 ```
 
-## Implementation boundary
+## Alcance de la implementación
 
 ```rust
 pub fn profiles()->Vec<Profile>
 pub fn satisfies(n:&Needs,p:&Profile)->bool
 ```
 
-Primary reference: [Official reference](https://docs.docker.com/engine/security/).
+Referencia principal: [Referencia oficial](https://docs.docker.com/engine/security/).
 
-## Worked Orchard case
+## Caso resuelto de Orchard
 
-Before coding, review [Rust ownership and Result](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) and [Docker for AI](../../../../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md). Complete [stage 1](../../01-parse-the-capability-request/docs/en.md) first.
+Antes de codificar, revisa [Pertenencia y Result en Rust](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) y [Docker para IA](../../../../../phases/00-setup-and-tooling/07-docker-for-ai/docs/en.md). Completa primero la [etapa 1](../../01-parse-the-capability-request/docs/en.md).
 
-Profiles are modeled capabilities with illustrative costs. A process boundary has no filesystem or network isolation in this model; the container profile models both but shares its host kernel.
+Los perfiles son capacidades modeladas con costos ilustrativos. Un límite de proceso no tiene aislamiento de sistema de archivos ni de red en este modelo; el perfil de contenedor modela ambos pero comparte el kernel del host.
 
 ```text
 process: filesystem=false, network=false, kernel=false
 container: filesystem=true, network=true, kernel=false
 ```
 
-## Build and inspect
+## Construye y revisa el resultado
 
-Test requirements independently. A low cost is irrelevant when one required capability is absent.
+Prueba los requisitos de forma independiente. Un costo bajo es irrelevante cuando falta una capacidad requerida.
 
-Implement the stage in your learner workspace. The CLI helpers are provided adapters and import your functions; they do not substitute the reference solution.
+Implementa la etapa en tu espacio de trabajo de aprendizaje. Los ayudantes de la CLI son adaptadores provistos e importan tus funciones; no sustituyen la solución de referencia.
 
 ```bash
 python3 scripts/project_test.py sandbox-ladder --stage 2 --path learning-artifacts/sandbox-ladder
 ```
 
-Predict the intermediate state above, then run the stage. A fresh stub fails; a passing reference run does not establish completion of your learner workspace.
+Predice el estado intermedio de arriba y después ejecuta la etapa. Un esqueleto nuevo falla; una ejecución de referencia exitosa no establece la finalización de tu espacio de trabajo de aprendizaje.
 
-## Investigate next
+## Qué investigar a continuación
 
-Why is the model not evidence that a running container has these settings?
+¿Por qué el modelo no es evidencia de que un contenedor en ejecución tenga estos ajustes?

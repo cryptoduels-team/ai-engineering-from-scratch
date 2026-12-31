@@ -2,7 +2,7 @@
   "id": "layer-norm-rms-norm",
   "title": "LayerNorm y RMSNorm",
   "kind": "implement",
-  "summary": "LayerNorm con gamma y beta y RMSNorm con un peso, ambos sobre el último eje, con eps dentro de la raíz cuadrada.",
+  "summary": "Aplica LayerNorm con gamma y beta y RMSNorm con un peso sobre el último eje. Incluye eps dentro de la raíz cuadrada.",
   "difficulty": "easy",
   "tags": [
     "layer-norm",

@@ -1,3 +1,3 @@
-`record(data,weights={},chosen?):object`; `csv(data):string`; `html(data):string`. Version-1 records retain criteria, options, weights, scores, chosen, winner, dominated and assumptions. HTML payloads escape closing script tags; CSV quotes cells and prefixes formula-leading text.
+`record(data,weights={},chosen?):object`; `csv(data):string`; `html(data):string`. Los registros de versión 1 conservan criterios, opciones, pesos, puntuaciones, la opción elegida, la ganadora, las dominadas y los supuestos. Los contenidos HTML escapan las etiquetas de cierre de script; el CSV entrecomilla las celdas y antepone un prefijo al texto que empieza como fórmula.
 
-Make the board produce a reusable decision record.
+Haz que el tablero produzca un registro de decisión reutilizable.

@@ -33,8 +33,8 @@
       { x: 18, y: 96, w: 40, h: 80, n: 3, col: W },      // portrait, 3 patches
       { x: 18, y: 188, w: 56, h: 40, n: 2, col: B }      // small, 2 patches
     ];
-    svg.appendChild(txt(18, 18, 'variable-resolution images', 'start', 'var(--ink-mute,#777)', 10));
-    svg.appendChild(txt(360, 18, 'one packed sequence (block-diagonal mask)', 'middle', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(18, 18, 'imágenes de resolución variable', 'start', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(360, 18, 'una secuencia empaquetada (máscara diagonal por bloques)', 'middle', 'var(--ink-mute,#777)', 10));
     var slot = 0, total = imgs.reduce(function (a, im) { return a + im.n; }, 0), seqX = 230, cw = 26;
     imgs.forEach(function (im, gi) {
       svg.appendChild(svgEl('rect', { x: im.x, y: im.y, width: im.w, height: im.h, fill: 'none', stroke: im.col, 'stroke-width': '1.4', 'stroke-opacity': '0.7' }));
@@ -56,18 +56,18 @@
     for (s2 = 1; s2 < total; s2++) {
       svg.appendChild(svgEl('line', { x1: seqX + s2 * cw, y1: 110, x2: seqX + s2 * cw, y2: 146, stroke: 'var(--rule-soft,#eee)', 'stroke-width': '1', 'stroke-dasharray': '2 2' }));
     }
-    svg.appendChild(txt(seqX + total * cw / 2, 166, total + ' patch tokens · 0 padding', 'middle', 'var(--ink-soft,#555)', 10));
+    svg.appendChild(txt(seqX + total * cw / 2, 166, total + ' tokens de patch · 0 padding', 'middle', 'var(--ink-soft,#555)', 10));
     wrap(host, svg);
-    cap(host, 'PATCH-N-PACK', 'images stream into one sequence',
-      'Each image keeps its native aspect ratio and contributes its own count of patches: a wide chart, a tall receipt, a small icon. Patch-n-pack concatenates all of them into a single transformer sequence with a block-diagonal mask, so an image only attends to its own patches. No square-resize, no padding tokens wasted.');
+    cap(host, 'PATCH-N-PACK', 'las imágenes fluyen hacia una secuencia',
+      'Cada imagen conserva su relación de aspecto nativa y contribuye su propio conteo de patches: una gráfica ancha, un recibo alto, un icono pequeño. Patch-n-pack los concatena todos en una única secuencia transformer con una máscara diagonal por bloques, así que una imagen solo atiende a sus propios patches. Sin redimensionado cuadrado, sin tokens de padding desperdiciados.');
   }
 
   // ── mm-llava-projector: ViT patch dim 1024 maps through MLP to LLM dim 4096 ──
   function llavaProjector(host) {
     var svg = svgFor(220), B = 'var(--blueprint,#3553ff)';
-    svg.appendChild(txt(60, 20, 'ViT patches', 'middle', 'var(--ink-mute,#777)', 10));
-    svg.appendChild(txt(260, 20, '2-layer MLP', 'middle', 'var(--ink-mute,#777)', 10));
-    svg.appendChild(txt(450, 20, 'LLM tokens', 'middle', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(60, 20, 'patches ViT', 'middle', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(260, 20, 'MLP de 2 capas', 'middle', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(450, 20, 'tokens LLM', 'middle', 'var(--ink-mute,#777)', 10));
     var i;
     // left: short vectors (dim 1024)
     for (i = 0; i < 4; i++) {
@@ -96,8 +96,8 @@
     }
     svg.appendChild(txt(450, 200, 'dim 4096', 'middle', 'var(--ink-soft,#555)', 10));
     wrap(host, svg);
-    cap(host, 'LLAVA PROJECTOR', 'patches become LLM tokens',
-      'LLaVA replaced the Q-Former bottleneck with the simplest possible bridge: a 2-layer MLP that maps each frozen ViT patch embedding from the vision dimension up to the language model embedding dimension. Every patch becomes one token the LLM reads in its own input sequence, trained directly on the language-model loss. Simpler won.');
+    cap(host, 'LLAVA PROJECTOR', 'los patches se vuelven tokens LLM',
+      'LLaVA reemplazó el cuello de botella del Q-Former con el puente más simple posible: un MLP de 2 capas que mapea cada embedding de patch ViT congelado desde la dimensión de visión hacia la dimensión de embedding del modelo de lenguaje. Cada patch se vuelve un token que el LLM lee en su propia secuencia de entrada, entrenado directamente sobre la pérdida del modelo de lenguaje. Lo más simple ganó.');
   }
 
   // ── mm-mrope-axes: three rotary axes (time, height, width) spin at own rate ──
@@ -105,10 +105,10 @@
     var svg = svgFor(220), B = 'var(--blueprint,#3553ff)', W = 'var(--warn,#b8870f)';
     var axes = [
       { cx: 100, label: 'temporal', col: B, dur: '6s' },
-      { cx: 260, label: 'height', col: W, dur: '3.4s' },
-      { cx: 420, label: 'width', col: 'var(--ink-mute,#999)', dur: '2s' }
+      { cx: 260, label: 'altura', col: W, dur: '3.4s' },
+      { cx: 420, label: 'ancho', col: 'var(--ink-mute,#999)', dur: '2s' }
     ];
-    svg.appendChild(txt(260, 22, 'M-RoPE: one position, three rotations', 'middle', 'var(--ink-mute,#777)', 11));
+    svg.appendChild(txt(260, 22, 'M-RoPE: una posición, tres rotaciones', 'middle', 'var(--ink-mute,#777)', 11));
     axes.forEach(function (a) {
       var cy = 110, r = 46;
       svg.appendChild(svgEl('circle', { cx: a.cx, cy: cy, r: r, fill: 'none', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1' }));
@@ -119,10 +119,10 @@
       svg.appendChild(g);
       svg.appendChild(txt(a.cx, cy + 70, a.label, 'middle', a.col, 11));
     });
-    svg.appendChild(txt(260, 210, 'time slowest · width fastest', 'middle', 'var(--ink-soft,#555)', 10));
+    svg.appendChild(txt(260, 210, 'tiempo más lento · ancho más rápido', 'middle', 'var(--ink-soft,#555)', 10));
     wrap(host, svg);
-    cap(host, 'M-ROPE THREE AXES', 'time, height, width rotate apart',
-      'Qwen2-VL gives every token a three-part position and rotates each part on its own axis: temporal, height, and width. The temporal axis turns slowly so a frame an hour later still sits at a distinct phase, while the spatial axes turn faster to encode a patch grid. One absolute-table-free scheme covers a single image, a multi-image batch, and a long video at once.');
+    cap(host, 'M-ROPE TRES EJES', 'tiempo, altura y ancho rotan por separado',
+      'Qwen2-VL le da a cada token una posición de tres partes y rota cada parte en su propio eje: temporal, altura y ancho. El eje temporal gira lento para que un frame una hora después quede en una fase distinta, mientras que los ejes espaciales giran más rápido para codificar una grilla de patches. Un esquema sin tabla absoluta cubre una imagen sola, un lote multi-imagen y un video largo a la vez.');
   }
 
   // ── mm-video-token-budget: rising FPS multiplies tokens past the context line ─
@@ -134,9 +134,9 @@
     // context window ceiling line
     var ceil = 78;
     svg.appendChild(svgEl('line', { x1: PAD, y1: ceil, x2: W0 - 20, y2: ceil, stroke: W, 'stroke-width': '1.2', 'stroke-dasharray': '5 4' }));
-    svg.appendChild(txt(W0 - 24, ceil - 5, 'context limit', 'end', W, 10));
+    svg.appendChild(txt(W0 - 24, ceil - 5, 'límite de contexto', 'end', W, 10));
     svg.appendChild(txt(PAD - 6, topY + 6, 'tokens', 'end', 'var(--ink-mute,#777)', 9));
-    svg.appendChild(txt(W0 - 20, baseY + 34, 'frames per second', 'end', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(W0 - 20, baseY + 34, 'cuadros por segundo', 'end', 'var(--ink-mute,#777)', 10));
     // growing bars, heights animate up to show multiplication with FPS
     var fps = [1, 2, 4, 8, 16], bw = 56, gap = 30;
     fps.forEach(function (f, i) {
@@ -151,15 +151,15 @@
       svg.appendChild(txt(bx + bw / 2, baseY + 16, f + ' fps', 'middle', 'var(--ink-soft,#555)', 10));
     });
     wrap(host, svg);
-    cap(host, 'VIDEO TOKEN BUDGET', 'frames per second multiply tokens',
-      'Visual tokens scale with sampled frames, and frames scale with FPS times duration. Doubling the sampling rate doubles the token count, so an hour-long clip races past any fixed context window. The three escape routes are brute-force million-token context, ring attention split across devices, and aggressive pooling or agentic retrieval that never loads the whole video at once.');
+    cap(host, 'PRESUPUESTO DE TOKENS DE VIDEO', 'los cuadros por segundo multiplican tokens',
+      'Los tokens visuales escalan con los frames muestreados, y los frames escalan con FPS por duración. Duplicar la tasa de muestreo duplica el conteo de tokens, así que un clip de una hora pasa corriendo cualquier ventana de contexto fija. Las tres rutas de escape son el contexto de millón de tokens por fuerza bruta, ring attention repartido entre dispositivos, y pooling agresivo o recuperación agéntica que nunca carga el video completo a la vez.');
   }
 
   // ── mm-action-tokens: continuous joint signal snaps into 256 discrete bins ───
   function actionTokens(host) {
     var svg = svgFor(220), B = 'var(--blueprint,#3553ff)', W = 'var(--warn,#b8870f)';
     var PAD = 40, W0 = 520, midY = 96;
-    svg.appendChild(txt(W0 / 2, 20, 'continuous joint target -> discrete action token', 'middle', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(W0 / 2, 20, 'objetivo continuo de articulación -> token de acción discreto', 'middle', 'var(--ink-mute,#777)', 10));
     // continuous sine path (joint angle over time)
     var d = '', i;
     for (i = 0; i <= 120; i++) {
@@ -190,10 +190,10 @@
       svg.appendChild(dot);
       svg.appendChild(overlay);
     });
-    svg.appendChild(txt(W0 / 2, 200, '256 bins -> vocabulary IDs · 10 DOF = 10 tokens per step', 'middle', 'var(--ink-soft,#555)', 10));
+    svg.appendChild(txt(W0 / 2, 200, '256 bins -> IDs de vocabulario · 10 DOF = 10 tokens por paso', 'middle', 'var(--ink-soft,#555)', 10));
     wrap(host, svg);
-    cap(host, 'ACTION TOKENIZATION', 'joints snap to discrete bins',
-      'A vision-language-action model has to emit motor commands, but a transformer speaks in tokens. RT-2 discretizes each normalized joint target into one of 256 bins and maps the bin to a vocabulary ID, so a 10-DOF action becomes ten ordinary tokens. The same decoder that captions an image now writes a control trajectory, which is what lets web-scale knowledge transfer to the robot.');
+    cap(host, 'TOKENIZACIÓN DE ACCIONES', 'las articulaciones encajan en bins discretos',
+      'Un modelo de visión-lenguaje-acción debe emitir comandos motores, pero un transformer habla en tokens. RT-2 discretiza cada objetivo normalizado de articulación en uno de 256 bins y mapea el bin a un ID de vocabulario, así que una acción de 10 DOF se vuelve diez tokens ordinarios. El mismo decoder que legenda una imagen ahora escribe una trayectoria de control, lo que permite que el conocimiento a escala web transfiiera al robot.');
   }
 
   // ── mm-doc-layout: a page resolves into typed layout regions one by one ──────
@@ -201,13 +201,13 @@
     var svg = svgFor(250), B = 'var(--blueprint,#3553ff)', W = 'var(--warn,#b8870f)', G = 'var(--ink-mute,#999)';
     // page outline
     svg.appendChild(svgEl('rect', { x: 150, y: 20, width: 220, height: 210, fill: 'var(--bg,#fafaf5)', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1.2' }));
-    svg.appendChild(txt(260, 14, 'OCR-free model emits typed regions', 'middle', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(260, 14, 'el modelo sin OCR emite regiones tipadas', 'middle', 'var(--ink-mute,#777)', 10));
     var regions = [
-      { x: 162, y: 32, w: 196, h: 26, col: W, lab: 'title' },
-      { x: 162, y: 66, w: 92, h: 96, col: B, lab: 'text' },
-      { x: 264, y: 66, w: 94, h: 60, col: G, lab: 'figure' },
-      { x: 264, y: 134, w: 94, h: 28, col: B, lab: 'text' },
-      { x: 162, y: 170, w: 196, h: 50, col: W, lab: 'table' }
+      { x: 162, y: 32, w: 196, h: 26, col: W, lab: 'título' },
+      { x: 162, y: 66, w: 92, h: 96, col: B, lab: 'texto' },
+      { x: 264, y: 66, w: 94, h: 60, col: G, lab: 'figura' },
+      { x: 264, y: 134, w: 94, h: 28, col: B, lab: 'texto' },
+      { x: 162, y: 170, w: 196, h: 50, col: W, lab: 'tabla' }
     ];
     regions.forEach(function (rg, i) {
       var box = svgEl('rect', { x: rg.x, y: rg.y, width: rg.w, height: rg.h, fill: rg.col, 'fill-opacity': '0', stroke: rg.col, 'stroke-width': '1.4', 'stroke-opacity': '0' });
@@ -219,20 +219,20 @@
       lbl.appendChild(anim('fill-opacity', '0;0;0.95;0.95', '0;0.5;0.6;1', '3.5s', { begin: bg }));
       svg.appendChild(lbl);
     });
-    svg.appendChild(txt(60, 130, 'text', 'middle', B, 11));
+    svg.appendChild(txt(60, 130, 'texto', 'middle', B, 11));
     svg.appendChild(txt(60, 150, 'layout', 'middle', W, 11));
-    svg.appendChild(txt(60, 170, 'image', 'middle', G, 11));
-    svg.appendChild(txt(60, 110, 'three streams', 'middle', 'var(--ink-soft,#555)', 10));
+    svg.appendChild(txt(60, 170, 'imagen', 'middle', G, 11));
+    svg.appendChild(txt(60, 110, 'tres flujos', 'middle', 'var(--ink-soft,#555)', 10));
     wrap(host, svg);
-    cap(host, 'DOCUMENT LAYOUT', 'page resolves into typed regions',
-      'A document is not a photo. Title, body text, figures, and tables each carry meaning from where they sit on the page. OCR-free models like Donut and Nougat read the page image and emit structured markup directly, while layout-aware encoders fuse three input streams at once: the text content, the bounding-box layout, and the image patches. The position of "Total: $1,245" is part of the answer.');
+    cap(host, 'LAYOUT DE DOCUMENTO', 'la página se resuelve en regiones tipadas',
+      'Un documento no es una foto. El título, el texto del cuerpo, las figuras y las tablas cargan significado según dónde se sientan en la página. Los modelos sin OCR como Donut y Nougat leen la imagen de la página y emiten markup estructurado directamente, mientras que los encoders concientes del layout fusionan tres flujos de entrada a la vez: el contenido del texto, el layout de cajas delimitadoras, y los patches de la imagen. La posición de "Total: $1,245" es parte de la respuesta.');
   }
 
   // ── mm-maxsim: query terms each grab their best-matching page patch ──────────
   function maxSim(host) {
     var svg = svgFor(240), B = 'var(--blueprint,#3553ff)', W = 'var(--warn,#b8870f)';
-    svg.appendChild(txt(110, 18, 'query term vectors', 'middle', 'var(--ink-mute,#777)', 10));
-    svg.appendChild(txt(400, 18, 'page patch vectors', 'middle', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(110, 18, 'vectores de términos de consulta', 'middle', 'var(--ink-mute,#777)', 10));
+    svg.appendChild(txt(400, 18, 'vectores de patches de página', 'middle', 'var(--ink-mute,#777)', 10));
     var qY = [60, 110, 160], qX = 90;
     var patches = [];
     var pc, pr, idx = 0;
@@ -245,7 +245,7 @@
       svg.appendChild(svgEl('rect', { x: p.x, y: p.y, width: 26, height: 26, fill: B, 'fill-opacity': '0.12', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '0.6' }));
     });
     var best = [5, 10, 14]; // each query term's argmax patch index
-    var terms = ['Q3', 'revenue', 'chart'];
+    var terms = ['Q3', 'ingresos', 'gráfica'];
     qY.forEach(function (y, k) {
       svg.appendChild(svgEl('circle', { cx: qX, cy: y, r: '7', fill: W, 'fill-opacity': '0.85' }));
       svg.appendChild(txt(qX - 14, y + 4, terms[k], 'end', 'var(--ink-soft,#555)', 10));
@@ -263,10 +263,10 @@
       winner.appendChild(anim('stroke-opacity', '0;0;1;1', '0;0.7;0.85;1', '3s', { begin: bg }));
       svg.appendChild(winner);
     });
-    svg.appendChild(txt(260, 224, 'score = sum over query terms of max patch similarity', 'middle', 'var(--ink-soft,#555)', 10));
+    svg.appendChild(txt(260, 224, 'puntuación = suma sobre términos de consulta del máximo de similitud de patch', 'middle', 'var(--ink-soft,#555)', 10));
     wrap(host, svg);
-    cap(host, 'LATE-INTERACTION MAXSIM', 'each term finds its best patch',
-      'Text-RAG collapses a page into one vector and loses charts and tables. ColPali keeps one vector per image patch and one per query term, then scores by MaxSim: each query term takes the maximum similarity over all page patches, and the page score is the sum of those maxima. A query about a chart can latch onto the exact patch that holds it, with no OCR step in between.');
+    cap(host, 'LATE-INTERACTION MAXSIM', 'cada término encuentra su mejor patch',
+      'Text-RAG colapsa una página en un vector y pierde gráficas y tablas. ColPali conserva un vector por patch de imagen y uno por término de consulta, luego puntúa por MaxSim: cada término de consulta toma la similitud máxima sobre todos los patches de la página, y la puntuación de la página es la suma de esos máximos. Una consulta sobre una gráfica puede engancharse exactamente en el patch que la contiene, sin paso de OCR en medio.');
   }
 
   // ── mm-agent-loop: perceive -> reason -> act -> observe cycles forever ───────
@@ -274,12 +274,12 @@
     var svg = svgFor(300), B = 'var(--blueprint,#3553ff)', W = 'var(--warn,#b8870f)';
     var CX = 260, CY = 150, R = 78;
     var nodes = [
-      { a: -90, lab: 'perceive', sub: 'screenshot' },
-      { a: 0, lab: 'reason', sub: 'plan' },
-      { a: 90, lab: 'act', sub: 'click (x,y)' },
-      { a: 180, lab: 'observe', sub: 'new state' }
+      { a: -90, lab: 'percibir', sub: 'captura' },
+      { a: 0, lab: 'razonar', sub: 'plan' },
+      { a: 90, lab: 'actuar', sub: 'clic (x,y)' },
+      { a: 180, lab: 'observar', sub: 'nuevo estado' }
     ];
-    svg.appendChild(txt(CX, 20, 'multimodal agent loop', 'middle', 'var(--ink-mute,#777)', 11));
+    svg.appendChild(txt(CX, 20, 'bucle de agente multimodal', 'middle', 'var(--ink-mute,#777)', 11));
     // ring
     svg.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1.2', 'stroke-dasharray': '4 4' }));
     var pts = nodes.map(function (n) {
@@ -307,10 +307,10 @@
     var trav = svgEl('circle', { r: '5', fill: W });
     trav.appendChild(svgEl('animateMotion', { dur: '4s', repeatCount: 'indefinite', path: path }));
     svg.appendChild(trav);
-    svg.appendChild(txt(CX, 288, 'repeat until the task is done · errors compound', 'middle', 'var(--ink-soft,#555)', 10));
+    svg.appendChild(txt(CX, 288, 'repetir hasta que la tarea termine · los errores se acumulan', 'middle', 'var(--ink-soft,#555)', 10));
     wrap(host, svg);
-    cap(host, 'AGENT LOOP', 'perceive, reason, act, observe',
-      'A computer-use agent runs a cycle: perceive the screen, reason about the goal, emit a structured action such as a click coordinate or a typed string, then observe the resulting screenshot and go again. Every turn is one multimodal model call, and grounding to the right pixel is the hard part. Because mistakes carry into the next observation, recovery matters as much as the first plan.');
+    cap(host, 'BUCLE DE AGENTE', 'percibir, razonar, actuar, observar',
+      'Un agente de uso de computadora ejecuta un ciclo: percibir la pantalla, razonar sobre la meta, emitir una acción estructurada como una coordenada de clic o una cadena tecleada, luego observar la captura resultante y volver a empezar. Cada turno es una llamada a un modelo multimodal, y aterrizar sobre el píxel correcto es la parte difícil. Como los errores se cargan hacia la siguiente observación, la recuperación importa tanto como el plan inicial.');
   }
 
   LF.register({

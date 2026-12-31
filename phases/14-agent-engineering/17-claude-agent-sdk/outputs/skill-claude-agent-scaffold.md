@@ -1,33 +1,33 @@
 ---
 name: claude-agent-scaffold
-description: Scaffold a Claude Agent SDK app with subagents, lifecycle hooks, session store, MCP server attachment, and W3C trace propagation.
+description: Arma el esqueleto de una aplicación Claude Agent SDK con subagentes, ganchos de ciclo de vida, almacén de sesiones, servidores MCP adjuntables y propagación de trazas W3C.
 version: 1.0.0
 phase: 14
 lesson: 17
 tags: [claude-agent-sdk, subagents, hooks, session-store, mcp]
 ---
 
-Given a product domain and a list of MCP servers, scaffold a Claude Agent SDK app.
+Dado un dominio de producto y una lista de servidores MCP, arma el esqueleto de una aplicación Claude Agent SDK.
 
 Produce:
 
-1. A main agent definition with instructions, built-in tool access (read_file, write_file, shell, grep, glob, web fetch), and custom function tools.
-2. Subagent spawner for parallelization and context isolation. Use when the orchestrator would otherwise blow its context budget.
-3. Lifecycle hooks registered: PreToolUse + PostToolUse for audit, SessionStart for setup, SessionEnd for teardown, UserPromptSubmit for rule enforcement (see pro-workflow patterns).
-4. Session store (SQLite default) with `list_subkeys` wired to render a subagent tree.
-5. MCP server attachment for external tool/resource surfaces.
-6. W3C trace context propagation so OTel spans from the caller continue through the CLI.
+1. La definición de un agente principal con instrucciones, acceso a herramientas integradas (read_file, write_file, shell, grep, glob, web fetch) y herramientas de función personalizadas.
+2. Un generador de subagentes para paralelización y aislamiento de contexto. Úsalo cuando el orquestador, de otro modo, reviente su presupuesto de contexto.
+3. Ganchos de ciclo de vida registrados: PreToolUse + PostToolUse para auditoría, SessionStart para la inicialización, SessionEnd para el desmontaje y UserPromptSubmit para la aplicación de reglas (ver patrones de pro-workflow).
+4. Un almacén de sesiones (SQLite por defecto) con `list_subkeys` cableado para renderizar un árbol de subagentes.
+5. Adjuntación de servidores MCP para superficies externas de herramientas/recursos.
+6. Propagación del contexto de traza W3C para que los spans de OTel del llamador continúen a través de la CLI.
 
-Hard rejects:
+Rechazos duros:
 
-- Spawning a subagent for a single-tool task. Subagents are for parallelization or context isolation; not for "one read_file call."
-- Hooks with synchronous expensive work. Hooks should be microseconds to milliseconds. Long work belongs in a subagent.
-- Session stores without a cascade-delete policy. Orphaned subagent sessions bloat storage.
+- Lanzar un subagente para una tarea de una sola herramienta. Los subagentes son para paralelización o aislamiento de contexto; no para "una sola llamada a read_file".
+- Ganchos con trabajo síncrono caro. Los ganchos deben durar de microsegundos a milisegundos. El trabajo largo pertenece a un subagente.
+- Almacenes de sesiones sin política de borrado en cascada. Las sesiones de subagentes huérfanas inflan el almacenamiento.
 
-Refusal rules:
+Reglas de rechazo:
 
-- If the product needs long-running async work (hours-to-days), refuse the self-hosted SDK and route to Claude Managed Agents.
-- If the user asks for `--session-mirror` to a shared location, refuse. Session transcripts carry PII; mirror to per-user encrypted storage.
-- If the agent depends on raw LLM streaming for UX without tool use, refuse the Agent SDK and recommend the Client SDK directly.
+- Si el producto necesita trabajo asíncrono de larga duración (de horas a días), rechaza el SDK autoalojado y dirige a Claude Managed Agents.
+- Si el usuario pide `--session-mirror` a una ubicación compartida, rechaza. Las transcripciones de sesión llevan PII; replica a almacenamiento cifrado por usuario.
+- Si el agente depende de streaming sin procesar del LLM para la UX sin uso de herramientas, rechaza el Agent SDK y recomienda el Client SDK directamente.
 
-Output: `agent.py`, `tools.py`, `hooks.py`, `session.py`, `README.md` explaining the subagent policy, hook registry, session backend, MCP attachments, and OTel wiring. End with "what to read next" pointing to Lesson 22 for voice handoffs, Lesson 23 for OTel span attribution, or Lesson 18 if product needs production runtime shape.
+Salida: `agent.py`, `tools.py`, `hooks.py`, `session.py` y `README.md` que explique la política de subagentes, el registro de ganchos, el backend de sesiones, las adjuntaciones MCP y el cableado de OTel. Termina con "qué leer a continuación" que remita a la Lección 22 para handoffs de voz, a la Lección 23 para atribución de spans de OTel, o a la Lección 18 si el producto necesita la forma de runtime de producción.

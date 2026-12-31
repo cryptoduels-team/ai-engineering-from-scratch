@@ -23,11 +23,11 @@
     'blogs.html', 'landscape.html', 'whats-new.html', 'about.html', 'sponsors.html'
   ];
   var TAB_ITEMS = [
-    { href: 'catalog.html', label: 'Learn', icon: 'M3 4h7v16H3zM14 4h7v16h-7z' },
-    { href: 'learning-paths.html', label: 'Paths', icon: 'M5 19V9M5 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 5v10M19 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 19h8a6 6 0 0 0 6-6' },
-    { href: '/practice', label: 'Practice', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' },
-    { href: 'projects.html', label: 'Projects', icon: 'M4 20l6-6M14 4l6 6-8 8-6-6z' },
-    { href: 'roadmap.html', label: 'Progress', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' }
+    { href: 'catalog.html', label: 'Aprende', icon: 'M3 4h7v16H3zM14 4h7v16h-7z' },
+    { href: 'learning-paths.html', label: 'Rutas', icon: 'M5 19V9M5 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 5v10M19 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 19h8a6 6 0 0 0 6-6' },
+    { href: '/practice', label: 'Práctica', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' },
+    { href: 'projects.html', label: 'Proyectos', icon: 'M4 20l6-6M14 4l6 6-8 8-6-6z' },
+    { href: 'roadmap.html', label: 'Progreso', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' }
   ];
   var navId = 0;
 
@@ -73,10 +73,9 @@
     var pathname = boundary < 0 ? href : href.slice(0, boundary);
     var suffix = boundary < 0 ? '' : href.slice(boundary);
     var pages = '(index|about|catalog|glossary|roadmap|developer|contact|privacy|sponsors|projects|project|learning-paths|certifications|certification|assessment|lesson|blogs|manuals|manual-[a-z0-9-]+|inside-an-ai-agent|inside-a-decompiler|inside-an-llm-serving-gpu|skills|how-to-learn|highlights|playground|whats-new|landscape)';
-    // file:// preview needs real .html files (no server rewrite). An http
-    // static preview (npx serve) 301-strips the query when redirecting
-    // /lesson.html?path=... to /lesson, and cannot resolve /learn/<pretty>
-    // routes (those are Vercel rewrites) — keep raw extensionless hrefs there.
+    // Con file:// se necesitan archivos .html. En la vista previa HTTP,
+    // npx serve pierde la consulta al redirigir a /lesson y no resuelve
+    // las rutas /learn/ de Vercel. Conserva los enlaces sin extensión.
     var currentLoc = locationValue || (typeof window !== 'undefined' ? window.location : null);
     if (currentLoc && currentLoc.protocol === 'file:') {
       return pathname.replace(new RegExp('(^|/)' + pages + '$'), '$1$2.html') + suffix;
@@ -151,7 +150,7 @@
     }
     var links = document.querySelectorAll('.header-github');
     for (var j = 0; j < links.length; j++) {
-      links[j].setAttribute('aria-label', 'View ai-engineering-from-scratch on GitHub, ' + format(n) + ' stars');
+      links[j].setAttribute('aria-label', 'Ver ai-engineering-from-scratch en GitHub, ' + format(n) + ' estrellas');
     }
   }
 
@@ -395,7 +394,7 @@
     toggle.className = 'header-menu-toggle';
     toggle.setAttribute('aria-controls', nav.id);
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Open navigation');
+    toggle.setAttribute('aria-label', 'Abrir navegación');
     toggle.innerHTML = '<span class="header-menu-icon" aria-hidden="true">'
       + '<span></span><span></span><span></span></span>';
     inner.insertBefore(toggle, nav);
@@ -480,7 +479,7 @@
       open = !!next;
       header.classList.toggle('header-nav-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      toggle.setAttribute('aria-label', open ? 'Cerrar navegación' : 'Abrir navegación');
       nav.hidden = !open;
       if (restoreFocus && !open) toggle.focus();
     }

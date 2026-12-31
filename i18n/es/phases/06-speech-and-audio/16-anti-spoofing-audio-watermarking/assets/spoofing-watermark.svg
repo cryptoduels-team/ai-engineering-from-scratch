@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <style>
+      .box { fill: #faf6ef; stroke: #1a1a1a; stroke-width: 1.5; }
+      .hot { fill: #fff1d6; stroke: #c0392b; stroke-width: 1.5; }
+      .label { font-size: 13px; font-weight: 700; fill: #1a1a1a; }
+      .content { font-size: 11px; fill: #333; font-family: 'Menlo', monospace; }
+      .caption { font-size: 11px; fill: #555; font-style: italic; }
+      .title { font-size: 15px; font-weight: 700; fill: #1a1a1a; }
+      .tag { font-size: 10px; fill: #c0392b; font-weight: 600; }
+    </style>
+  </defs>
+
+  <text x="440" y="26" text-anchor="middle" class="title">tres capas defensivas — detección + marca de agua + procedencia</text>
+
+  <rect x="20" y="55" width="270" height="170" class="box"/>
+  <text x="155" y="78" text-anchor="middle" class="label">A. detección anti-suplantación</text>
+  <text x="155" y="96" text-anchor="middle" class="tag">ASVspoof 5 · AASIST · RawNet2</text>
+  <text x="35" y="124" class="content">audio de entrada  →  clasificador</text>
+  <text x="35" y="142" class="content">salida: "real" o "sintético"</text>
+  <text x="35" y="162" class="content">EER 0.42% en ASVspoof 2019 LA</text>
+  <text x="35" y="180" class="content">EER 7.23% en ASVspoof 5 (mundo real)</text>
+  <text x="35" y="208" class="caption">maneja adversarios poco colaborativos</text>
+
+  <rect x="305" y="55" width="270" height="170" class="hot"/>
+  <text x="440" y="78" text-anchor="middle" class="label">B. marca de agua en audio</text>
+  <text x="440" y="96" text-anchor="middle" class="tag">AudioSeal · WaveVerify</text>
+  <text x="320" y="124" class="content">el generador incrusta la señal</text>
+  <text x="320" y="142" class="content">el detector extrae el payload</text>
+  <text x="320" y="162" class="content">payload de 16 bits por clip</text>
+  <text x="320" y="180" class="content">sobrevive a MP3 / EQ / ruido</text>
+  <text x="320" y="208" class="caption">&gt; 99% de exactitud de bits antes del ataque</text>
+
+  <rect x="590" y="55" width="270" height="170" class="box"/>
+  <text x="725" y="78" text-anchor="middle" class="label">C. manifiesto de procedencia</text>
+  <text x="725" y="96" text-anchor="middle" class="tag">C2PA · CAI</text>
+  <text x="605" y="124" class="content">manifiesto JSON firmado</text>
+  <text x="605" y="142" class="content">creador · herramienta · marca de tiempo</text>
+  <text x="605" y="162" class="content">hash criptográfico</text>
+  <text x="605" y="180" class="content">verificable fuera de banda</text>
+  <text x="605" y="208" class="caption">eludible recodificando → combínalo con marca de agua</text>
+
+  <rect x="20" y="245" width="840" height="95" class="box"/>
+  <text x="440" y="267" text-anchor="middle" class="label">los huecos de cada defensa — por qué necesitas las tres</text>
+  <text x="40" y="294" class="content">detección:    se degrada fuera de distribución; se sobreajusta a los generadores del entrenamiento</text>
+  <text x="40" y="312" class="content">marca de agua: el pitch-shift rompe toda marca de agua de 2026 (exactitud de bits &lt; 60%)</text>
+  <text x="40" y="330" class="content">procedencia:   se elimina recodificando → no sirve por sí sola</text>
+
+  <rect x="20" y="350" width="840" height="105" class="hot"/>
+  <text x="440" y="372" text-anchor="middle" class="label">lista de verificación de producción 2026 para cualquier despliegue de voz generada</text>
+  <text x="40" y="398" class="content">1. incrusta AudioSeal en cada generación (detector en CI)</text>
+  <text x="40" y="416" class="content">2. firma con C2PA el manifiesto con id de modelo + id de usuario + marca de tiempo</text>
+  <text x="40" y="434" class="content">3. detector AASIST / RawNet2 sobre el audio entrante de llamadas (fraude, repetición)</text>
+  <text x="40" y="452" class="content">4. registro de auditoría + retención de 30 días + artefacto de consentimiento + límite de tasa + kill-switch</text>
+</svg>

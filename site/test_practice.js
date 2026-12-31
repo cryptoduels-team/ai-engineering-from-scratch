@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const practice = require('./build-practice');
+const { hubLlms } = require('./build');
 const { lessonCleanPath } = require('../lib/hub-routes');
 
 const root = path.resolve(__dirname, '..');
@@ -40,10 +41,55 @@ test('no page and no run file shows the solution or the notes', () => {
   }
 });
 
+test('practice uses the published Spanish lesson titles for readers and search', () => {
+  for (const problem of built.problems) {
+    const source = path.join(root, 'site/i18n/es', problem.meta.lesson, 'docs/es.md');
+    const title = fs.readFileSync(source, 'utf8').match(/^# (.+)$/m)[1];
+    assert.equal(problem.lessonTitle, title, problem.id);
+    assert.ok(built.markdown.get(`${problem.id}.md`).includes(`[${title}]`), problem.id);
+  }
+  assert.match(page('/practice/mlp-backprop').html, /Lección: Retropropagación desde cero/);
+});
+
+test('practice phase filters read the Spanish phase headings', () => {
+  for (const { phase, meta } of built.problems) {
+    const source = path.join(root, path.dirname(meta.lesson), 'README.md');
+    const name = fs.readFileSync(source, 'utf8').match(/^# Fase \d+: (.*)$/m)[1];
+    assert.equal(phase.name, name);
+    assert.ok(page('/practice').html.includes(`Fase ${String(phase.number).padStart(2, '0')}: ${name}</option>`));
+  }
+});
+
+test('research problems label the original paper in Spanish without changing its title', () => {
+  for (const { id, meta, href } of built.problems.filter(item => item.meta.kind === 'research')) {
+    assert.match(page(href).html, /<span>Artículo de referencia<\/span>/);
+    assert.ok(built.markdown.get(`${id}.md`).includes(`Artículo de referencia: ${meta.paper.title}`));
+  }
+});
+
+test('practice tags have readable Spanish labels and retain their filter keys', () => {
+  const index = page('/practice').html;
+  assert.match(index, /value="chain-rule">regla de la cadena<\/option>/);
+  assert.match(index, /data-search="[^"]*regla de la cadena/);
+  assert.match(page('/practice/mlp-backprop').html, /\?tag=chain-rule">regla de la cadena<\/a>/);
+  for (const { html } of built.pages) {
+    assert.doesNotMatch(html, /<\/a><a class="pr-tag"|<\/span><span class="pr-tag"/);
+  }
+});
+
+test('practice difficulty is translated in descriptions and Markdown indexes', () => {
+  assert.match(page('/practice/mlp-backprop').html, /de dificultad difícil de la lección/);
+  for (const [file, text] of built.markdown) {
+    if (file === 'index.md' || file.startsWith('tracks/')) assert.doesNotMatch(text, /(?:\(|, )(easy|medium|hard)\):/, file);
+  }
+});
+
 test('a problem page holds the statement, the starter, the source lesson and its links', () => {
   for (const problem of built.problems) {
     const html = page(problem.href).html;
     assert.match(html, new RegExp(`<link rel="canonical" href="https://aiengineeringfromscratch.com/practice/${problem.id}">`));
+    assert.match(html, /<nav class="pr-crumbs" aria-label="Ruta de navegación">/);
+    assert.match(html, /<nav class="footer-links" aria-label="Sitio">/);
     assert.match(html, /<h2 id="statement"/);
     assert.match(html, /data-editor-input/);
     assert.ok(html.includes(`href="${lessonCleanPath(problem.meta.lesson)}"`), `${problem.id} does not link its lesson`);
@@ -132,7 +178,7 @@ test('clean URLs route to the practice pages and the run data is not indexed', (
   assert.ok(rewrites.includes('/practice/tracks/:page([a-z0-9-]+) /practice/tracks/:page.html'));
   const data = config.headers.find(rule => rule.source === '/practice/data/:path*');
   assert.ok(data.headers.some(header => header.key === 'X-Robots-Tag' && header.value === 'noindex'));
-  assert.ok(config.functions['api/lesson.js'].includeFiles.includes('site/practice-map.json'));
+  assert.ok(path.matchesGlob('site/practice-map.json', config.functions['api/lesson.js'].includeFiles));
 });
 
 test('the menu, the footers and the hub pages link to the practice pages', () => {
@@ -199,6 +245,7 @@ test('answer engines get a Markdown page for the list, each track and each task,
     const md = built.markdown.get(`${problem.id}.md`);
     assert.ok(md.startsWith(`# ${problem.meta.title}\n\nPágina canónica: https://aiengineeringfromscratch.com${problem.href}`), problem.id);
     assert.ok(md.includes('## Tarea'));
+    assert.ok(md.includes('## Código inicial\n\n```python\n' + problem.files['starter.py'].trim()), problem.id);
     assert.equal(md.includes(problem.files['solution.py'].trim()), false);
     assert.equal(/\]\(https?:\/\/(?!aiengineeringfromscratch\.com)/.test(md), false, `${problem.id} links out`);
   }
@@ -342,6 +389,16 @@ test('a Python download failure shows on the label and the next run starts a new
   assert.match(worker, /type: 'status', phase: 'failed'/);
 });
 
+test('the practice section of llms.txt speaks Spanish', () => {
+  const llms = hubLlms({ phaseModels: [], termPages: [], practice: built });
+  assert.match(llms, /^## Tareas de práctica$/m);
+  for (const label of ['Implementar', 'Investigar', 'Entrenar', 'Laboratorio']) {
+    assert.match(llms, new RegExp(`^### ${label}$`, 'm'));
+  }
+  assert.doesNotMatch(llms, /\b(hard|easy|medium)\b/);
+  assert.doesNotMatch(llms, / From \[/);
+});
+
 test('a solved badge is repainted when a new task version asks for a new pass', () => {
   const page = practicePage({
     version: 'v2',
@@ -353,3 +410,88 @@ test('a solved badge is repainted when a new task version asks for a new pass', 
   assert.equal(page.store.status('rope'), 'attempted');
   assert.equal(page.nodes.status.getAttribute('data-status'), 'attempted');
 });
+
+test('the practice index chrome speaks Spanish', () => {
+  const index = built.pages.find(item => item.href === '/practice');
+  assert.ok(index, 'index page missing');
+  const anchor = /<a[^>]*data-continue[^>]*>([^<]*)</.exec(index.html);
+  assert.ok(anchor, 'no continue link');
+  assert.equal(anchor[1], 'Continuar');
+  const page = practiceIndexPage({ before: store => {
+    store.open('power-iteration', 'v1');
+    store.record('power-iteration', 'run', 0, 0);
+  } });
+  assert.equal(page.nodes['[data-continue]'].textContent, 'Continuar: Iteración de potencia para el mayor autovalor y autovector');
+});
+
+test('the practice solution lock speaks Spanish when it opens', async () => {
+  const page = practicePage({ version: 'v1', before: store => {
+    store.open('rope', 'v1');
+    store.record('rope', 'submit', 2, 2);
+  } });
+  page.nodes['[data-lock]'].textContent = 'Bloqueada';
+  page.nodes['[data-lock]'].fire('click');
+  await settle();
+  await settle();
+  assert.equal(page.nodes['[data-lock]'].textContent, 'Abrir solución');
+});
+
+function practiceIndexPage(options = {}) {
+  const vm = require('node:vm');
+  const nodes = {};
+  const listeners = { window: {}, document: {} };
+  const timers = new Map();
+  let timerSeq = 0;
+  function on(table, type, fn) { (table[type] = table[type] || []).push(fn); }
+  function element(attributes = {}) {
+    const own = { ...attributes };
+    const events = {};
+    return {
+      value: '', textContent: '', innerHTML: '', hidden: false, disabled: false, scrollTop: 0, scrollLeft: 0, href: '',
+      parentNode: { scrollTop: 0, scrollLeft: 0 },
+      classList: { contains: () => false, add() {}, remove() {}, toggle() {} },
+      style: {}, elements: {},
+      getAttribute: name => (name in own ? own[name] : null),
+      setAttribute: (name, value) => { own[name] = String(value); },
+      hasAttribute: name => name in own,
+      toggleAttribute: (name, force) => { if (force) own[name] = ''; else delete own[name]; },
+      addEventListener: (type, fn) => on(events, type, fn),
+      fire: (type, event = {}) => (events[type] || []).forEach(fn => fn(event)),
+      querySelector: selector => nodes[selector] || null,
+      querySelectorAll: () => [],
+      focus() {},
+    };
+  }
+  const main = element({ 'data-practice-index': '' });
+  const row = element({ 'data-id': 'power-iteration' });
+  const title = element();
+  title.textContent = 'Iteración de potencia para el mayor autovalor y autovector';
+  row.querySelector = selector => (selector === '.pr-row-title' ? title : null);
+  for (const name of ['filters', 'list', 'count', 'empty', 'continue']) nodes[`[data-${name}]`] = element();
+  const statsBox = element();
+  const statNodes = {};
+  statsBox.querySelector = selector => (statNodes[selector] = statNodes[selector] || element());
+  nodes['[data-practice-stats]'] = statsBox;
+  nodes['[data-continue]'].textContent = 'Continuar';
+  main.querySelectorAll = selector => (selector === '[data-list] .pr-row' ? [row] : []);
+  const storage = new Map();
+  const localStorage = { getItem: key => (storage.has(key) ? storage.get(key) : null), setItem: (key, value) => storage.set(key, String(value)), removeItem: key => storage.delete(key) };
+  const window = { localStorage, confirm: () => true, addEventListener: (type, fn) => on(listeners.window, type, fn) };
+  const document = {
+    readyState: 'complete', visibilityState: 'visible',
+    querySelector: selector => (selector === 'main' ? main : nodes[selector] || null),
+    querySelectorAll: selector => (selector === '[data-list] .pr-row' ? [row] : []),
+    addEventListener: (type, fn) => on(listeners.document, type, fn),
+  };
+  const location = { search: '', pathname: '/practice', hash: '', href: '/practice' };
+  const history = { replaceState() {} };
+  const context = { window, document, location, history, URLSearchParams, Promise, JSON, Math, String, Number, Array, Object, Error,
+    setTimeout: (fn, ms) => { timerSeq += 1; timers.set(timerSeq, { fn, ms }); return timerSeq; }, clearTimeout: id => timers.delete(id),
+    fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }) };
+  window.window = window;
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'practice-store.js'), 'utf8'), context);
+  if (options.before) options.before(context.window.AIFSPracticeStore);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'practice.js'), 'utf8'), context);
+  return { nodes };
+}

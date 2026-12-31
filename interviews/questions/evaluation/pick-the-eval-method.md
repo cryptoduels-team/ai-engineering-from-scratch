@@ -16,11 +16,11 @@ related: [evaluation/judge-calibration-before-trust]
 updated: 2026-11-03
 ---
 
-Puedes puntuar una feature de resumen de tres maneras: overlap de n-gramas contra una referencia, un modelo fuerte que califica con una rúbrica, o expertos humanos. El equipo tiene una tarde y un presupuesto pequeño. ¿Cómo decides cuál usar, y para qué?
+Puedes puntuar una característica de resumen de tres maneras: overlap de n-gramas contra una referencia, un modelo fuerte que califica con una rúbrica, o expertos humanos. El equipo tiene una tarde y un presupuesto pequeño. ¿Cómo decides cuál usar, y para qué?
 
 ## Respuesta corta
 
-Usa las tres, cada una para un trabajo distinto. Las métricas de overlap son gratis e instantáneas pero coinciden con las personas solo el 40 a 60 por ciento del tiempo, así que sirven como línea base y test de humo. Un modelo judge cuesta unos cuantos dólares por mil casos y coincide 82 a 88 por ciento con las personas sobre una rúbrica bien anclada, así que es el scorer por defecto. Las personas son la ground truth, así que gastalas en calibrar el judge y en los edge cases, no en cada commit.
+Usa las tres, cada una para un trabajo distinto. Las métricas de overlap son gratis e instantáneas pero coinciden con las personas solo el 40 a 60 por ciento del tiempo, así que sirven como línea base y test de humo. Un modelo judge cuesta unos cuantos dólares por mil casos y coincide 82 a 88 por ciento con las personas sobre una rúbrica bien anclada, así que es el scorer por defecto. Las personas son la ground truth, así que gastalas en calibrar el evaluador y en los edge cases, no en cada commit.
 
 ## Respuesta completa
 
@@ -38,20 +38,20 @@ Usa las tres, cada una para un trabajo distinto. Las métricas de overlap son gr
 
 Las métricas de overlap se pierden el significado. Dos respuestas sin palabras compartidas pueden ser ambas correctas, y una respuesta de ROUGE alto puede estar equivocada en contexto. Se quedan porque no cuestan nada, corren en segundos y no derivan cuando cambia un modelo judge.
 
-El judge captura relevancia, corrección, utilidad y seguridad. Se queda como la bestia de carga porque escala. Necesita una rúbrica con niveles anclados y un run de calibración contra etiquetas humanas antes de que su número signifique algo.
+El evaluador captura relevancia, corrección, utilidad y seguridad. Se queda como la bestia de carga porque escala. Necesita una rúbrica con niveles anclados y una ejecución de calibración contra etiquetas humanas antes de que su número signifique algo.
 
-La revisión humana es lenta y cara. Se queda porque es la única ground truth. Resérvala para calibrar los scores automatizados y para los casos que el judge no puede zanjar.
+La revisión humana es lenta y cara. Se queda porque es la única ground truth. Resérvala para calibrar los scores automatizados y para los casos que el evaluador no puede zanjar.
 
 ### Para la tarde
 
-Corre la métrica de overlap sobre todo para atrapar romperías graves. Corre el judge sobre el golden set con los cuatro criterios. Ten a dos personas etiquetando una pequeña porción y compárala con el judge antes de que alguien lea la media.
+Corre la métrica de overlap sobre todo para atrapar romperías graves. Corre el evaluador sobre el golden set con los cuatro criterios. Ten a dos personas etiquetando una pequeña porción y compárala con el evaluador antes de que alguien lea la media.
 
 ## Preguntas de seguimiento
 
-- **Nivel 1:** ¿Qué mide ROUGE? Expected: el recall de n-gramas de la referencia, construido para resumen.
-- **Nivel 2:** ¿Por qué mantener la métrica de overlap una vez que tienes un judge? Expected: es gratis y rápida, atrapa regresiones graves en segundos, y no se mueve cuando cambia el modelo judge.
-- **Nivel 2:** ¿Cuándo un judge no basta? Expected: decisiones de alto riesgo o de política, y cualquier momento en que el judge no haya sido calibrado contra etiquetas humanas en esta tarea.
-- **Nivel 3:** La lección dice que el judge debe ser al menos tan capaz como el modelo que califica. ¿Por qué? Expected: un judge débil da scores ruidosos e inconsistentes y no puede ver los errores que comete un modelo más fuerte.
+- **Nivel 1:** ¿Qué mide ROUGE? Esperado: el recall de n-gramas de la referencia, construido para resumen.
+- **Nivel 2:** ¿Por qué mantener la métrica de overlap una vez que tienes un evaluador? Esperado: es gratis y rápida, atrapa regresiones graves en segundos, y no se mueve cuando cambia el modelo judge.
+- **Nivel 2:** ¿Cuándo un evaluador no basta? Esperado: decisiones de alto riesgo o de política, y cualquier momento en que el evaluador no haya sido calibrado contra etiquetas humanas en esta tarea.
+- **Nivel 3:** La lección dice que el evaluador debe ser al menos tan capaz como el modelo que califica. ¿Por qué? Esperado: un evaluador débil da scores ruidosos e inconsistentes y no puede ver los errores que comete un modelo más fuerte.
 
 ## Respuestas equivocadas
 

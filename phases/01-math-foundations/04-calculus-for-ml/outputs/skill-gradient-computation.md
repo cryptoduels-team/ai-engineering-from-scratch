@@ -1,60 +1,60 @@
 ---
 name: skill-gradient-computation
-description: Compute gradients of common ML loss functions and choose the right derivative approach
+description: Calcula gradientes de las funciones de pérdida más comunes en ML y elige el enfoque correcto para derivar
 version: 1.0.0
 phase: 1
 lesson: 4
 tags: [calculus, gradients, backpropagation]
 ---
 
-# Gradient Computation for ML
+# Cálculo de gradientes para ML
 
-Practical reference for computing gradients of loss functions, activation functions, and layer operations used in neural networks.
+Referencia práctica para calcular gradientes de funciones de pérdida, funciones de activación y operaciones de capa usadas en redes neuronales.
 
-## Decision Checklist
+## Lista de comprobación para decidir
 
-1. Is the function composed of simple primitives (power, exp, log, trig)? Use analytical derivatives and the chain rule.
-2. Is the function a custom or black-box operation? Use numerical differentiation: `(f(x+h) - f(x-h)) / (2h)` with h = 1e-7.
-3. Is the function built from tensor operations in PyTorch/JAX? Let autograd handle it. Verify with numerical check.
-4. Do you need the gradient of a scalar loss w.r.t. a matrix of weights? Apply the chain rule through the computation graph, one node at a time.
-5. Is there a non-differentiable operation (argmax, rounding, sampling)? Use a straight-through estimator or reparameterization trick.
+1. ¿La función se compone de primitivas simples (potencia, exp, log, trig)? Usa derivadas analíticas y la regla de la cadena.
+2. ¿La función es una operación propia o de caja negra? Usa diferenciación numérica: `(f(x+h) - f(x-h)) / (2h)` con h = 1e-7.
+3. ¿La función se construye con operaciones de tensores en PyTorch/JAX? Deja que el autograd se encargue. Verifícalo con una comprobación numérica.
+4. ¿Necesitas el gradiente de una pérdida escalar respecto a una matriz de pesos? Aplica la regla de la cadena por el grafo de cómputo, un nodo cada vez.
+5. ¿Hay una operación no diferenciable (argmax, redondeo, muestreo)? Usa un estimador directo o el truco de reparametrización.
 
-## When to use each approach
+## Cuándo usar cada enfoque
 
-| Approach | When to use | Cost |
+| Enfoque | Cuándo usarlo | Coste |
 |---|---|---|
-| Analytical (hand-derived) | Simple functions, verifying autograd output | Free at runtime |
-| Numerical (finite differences) | Debugging, gradient checking, black-box functions | 2n forward passes for n parameters |
-| Automatic differentiation | Any differentiable computation graph (the default) | One backward pass |
-| Symbolic (SymPy, Mathematica) | Deriving closed-form gradients for papers | Compile time only |
+| Analítico (derivado a mano) | Funciones simples, verificar la salida de autograd | Gratis en tiempo de ejecución |
+| Numérico (diferencias finitas) | Depuración, comprobación de gradientes, funciones de caja negra | 2n pases hacia adelante para n parámetros |
+| Diferenciación automática | Cualquier grafo de cómputo diferenciable (la opción por defecto) | Un pase hacia atrás |
+| Simbólico (SymPy, Mathematica) | Derivar gradientes en forma cerrada para artículos | Solo tiempo de compilación |
 
-## Quick reference: common derivatives
+## Referencia rápida: derivadas comunes
 
-| Function | f(x) | f'(x) | ML context |
+| Función | f(x) | f'(x) | Contexto en ML |
 |---|---|---|---|
-| MSE loss | (1/n) sum(y_hat - y)^2 | (2/n)(y_hat - y) | Regression |
-| Cross-entropy (binary) | -(y log(p) + (1-y) log(1-p)) | p - y (after sigmoid) | Binary classification |
-| Cross-entropy (multi) | -log(p_true_class) | p - one_hot(y) (after softmax) | Multi-class classification |
-| Sigmoid | 1 / (1 + e^(-x)) | sigma(x) * (1 - sigma(x)) | Output gates, binary output |
-| Tanh | (e^x - e^(-x)) / (e^x + e^(-x)) | 1 - tanh(x)^2 | Hidden activations (legacy) |
-| ReLU | max(0, x) | 1 if x > 0, 0 if x < 0 | Default hidden activation |
-| Leaky ReLU | max(0.01x, x) | 1 if x > 0, 0.01 if x < 0 | Avoiding dead neurons |
+| Pérdida MSE | (1/n) sum(y_hat - y)^2 | (2/n)(y_hat - y) | Regresión |
+| Entropía cruzada (binaria) | -(y log(p) + (1-y) log(1-p)) | p - y (tras sigmoide) | Clasificación binaria |
+| Entropía cruzada (multiclase) | -log(p_true_class) | p - one_hot(y) (tras softmax) | Clasificación multiclase |
+| Sigmoide | 1 / (1 + e^(-x)) | sigma(x) * (1 - sigma(x)) | Puertas de salida, salida binaria |
+| Tanh | (e^x - e^(-x)) / (e^x + e^(-x)) | 1 - tanh(x)^2 | Activaciones ocultas (heredado) |
+| ReLU | max(0, x) | 1 si x > 0, 0 si x < 0 | Activación oculta por defecto |
+| Leaky ReLU | max(0.01x, x) | 1 si x > 0, 0.01 si x < 0 | Evitar neuronas muertas |
 | GELU | x * Phi(x) | Phi(x) + x * phi(x) | Transformers |
-| Softmax_i | e^(x_i) / sum(e^(x_j)) | s_i(1 - s_i) for i=j, -s_i*s_j for i!=j | Output layer (Jacobian) |
-| Log-softmax | x_i - log(sum(e^(x_j))) | 1 - softmax(x_i) for the i-th entry | Numerically stable CE |
-| Linear layer | y = Wx + b | dL/dW = dL/dy * x^T, dL/db = dL/dy | Every layer |
-| L2 regularization | lambda * sum(w^2) | 2 * lambda * w | Weight decay |
-| L1 regularization | lambda * sum(\|w\|) | lambda * sign(w) | Sparsity |
+| Softmax_i | e^(x_i) / sum(e^(x_j)) | s_i(1 - s_i) para i=j, -s_i*s_j para i!=j | Capa de salida (Jacobiano) |
+| Log-softmax | x_i - log(sum(e^(x_j))) | 1 - softmax(x_i) para la entrada i | Entropía cruzada numéricamente estable |
+| Capa lineal | y = Wx + b | dL/dW = dL/dy * x^T, dL/db = dL/dy | Todas las capas |
+| Regularización L2 | lambda * sum(w^2) | 2 * lambda * w | Decaimiento de pesos |
+| Regularización L1 | lambda * sum(\|w\|) | lambda * sign(w) | Dispersión |
 
-## Common mistakes
+## Errores comunes
 
-- Forgetting the 1/n factor in batch-averaged losses (MSE, cross-entropy). The gradient is scaled by batch size.
-- Computing softmax gradient as a vector when it is actually a Jacobian matrix. For cross-entropy + softmax combined, the gradient simplifies to (p - y), which avoids the full Jacobian.
-- Applying the chain rule in the wrong order. Work backward from the loss: dL/dW = dL/dy * dy/dW.
-- Using h that is too large (h = 0.1) or too small (h = 1e-15) for numerical derivatives. Stick to h = 1e-7 for float64.
-- Forgetting that ReLU has undefined gradient at exactly x = 0. In practice, set it to 0 or 0.5.
+- Olvidar el factor 1/n en las pérdidas promediadas por lote (MSE, entropía cruzada). El gradiente queda escalado por el tamaño del lote.
+- Calcular el gradiente de softmax como un vector cuando en realidad es una matriz jacobiana. Para entropía cruzada + softmax combinados, el gradiente se simplifica a (p - y), lo que evita el Jacobiano completo.
+- Aplicar la regla de la cadena en el orden equivocado. Trabaja hacia atrás desde la pérdida: dL/dW = dL/dy * dy/dW.
+- Usar un h demasiado grande (h = 0.1) o demasiado pequeño (h = 1e-15) en las derivadas numéricas. Quédate con h = 1e-7 para float64.
+- Olvidar que ReLU tiene gradiente indefinido exactamente en x = 0. En la práctica, ponlo a 0 o a 0.5.
 
-## Gradient checking recipe
+## Receta de comprobación de gradientes
 
 ```
 For each parameter w:
@@ -64,4 +64,4 @@ For each parameter w:
   assert relative_error < 1e-5
 ```
 
-Relative error above 1e-3 means something is wrong. Between 1e-5 and 1e-3, investigate.
+Un error relativo por encima de 1e-3 significa que algo va mal. Entre 1e-5 y 1e-3, investígalo.

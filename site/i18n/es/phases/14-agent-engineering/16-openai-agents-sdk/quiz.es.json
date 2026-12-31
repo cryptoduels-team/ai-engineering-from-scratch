@@ -1,6 +1,6 @@
 {
   "lesson": "16-openai-agents-sdk",
-  "title": "OpenAI Agents SDK: Handoffs, Guardrails, Tracing",
+  "title": "OpenAI Agents SDK: traspasos, medidas de protección y trazas",
   "questions": [
     {
       "stage": "pre",

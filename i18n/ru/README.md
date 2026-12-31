@@ -1287,7 +1287,7 @@ python3 scripts/lesson_run.py --strict         # exit 1 if any lesson fails
 python3 scripts/lesson_run.py --execute        # actually run, 10s timeout per lesson
 ```
 
-Режим `--execute` запускает `code/main.py` каждого урока (или первый Python-файл) с тайм-аутом 10 секунд. Уроки, в стартовом файле которых комментарием # requires: pkg1, pkg2 указаны зависимости вне стандартной библиотеки, пропускаются с причиной needs <deps>. Скрипт необязательный и не запускается в CI.
+Режим `--execute` запускает `code/main.py` каждого урока (или первый Python-файл) с тайм-аутом 10 секунд. Уроки, в стартовом файле которых комментарием `# requires: pkg1, pkg2` указаны зависимости вне стандартной библиотеки, пропускаются с причиной needs <deps>. Скрипт необязательный и не запускается в CI.
 
 Нужны только стандартная библиотека и Python 3.10+. Задайте `LINK_CHECK_SKIP=domain1,domain2`, чтобы изменить список пропускаемых доменов по умолчанию (`twitter.com`, `x.com`, `linkedin.com`, `instagram.com`, `medium.com`): эти домены активно блокируют автоматические HEAD/GET-запросы.
 

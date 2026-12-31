@@ -9,7 +9,7 @@ const read = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
 
 test('the menu offers system, light, and dark in that order', () => {
   assert.deepEqual(MODES, ['system', 'light', 'dark']);
-  assert.deepEqual(LABELS, { system: 'System', light: 'Light', dark: 'Dark' });
+  assert.deepEqual(LABELS, { system: 'Sistema', light: 'Claro', dark: 'Oscuro' });
 });
 
 test('a stored theme maps to a mode and anything else means system', () => {

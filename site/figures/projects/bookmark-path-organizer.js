@@ -1,40 +1,40 @@
 window.AIFSProjectFigures.register("pj-bookmark-path-organizer-1", {
-  title: "Import bookmarks with their original hierarchy",
+  title: "Importa marcadores con su jerarquía original",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer la evidencia",
       detail:
-        "Flatten a folder tree while keeping original URLs and every ancestor folder.",
+        "Achata un árbol de carpetas conservando las URLs originales y toda carpeta ancestro.",
     },
-    { label: "Compute", detail: "importBookmarks(input: unknown): Bookmark[]" },
+    { label: "Calcular", detail: "importBookmarks(input: unknown): Bookmark[]" },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación en TypeScript.",
   lab: {
     controls: [
       {
         key: "folder",
-        label: "Ancestor path",
+        label: "Ruta ancestro",
         type: "text",
-        value: "Maps/Basics",
+        value: "Mapas/Fundamentos",
       },
       {
         key: "title",
-        label: "Bookmark title",
+        label: "Título del marcador",
         type: "text",
-        value: "Coordinates",
+        value: "Coordenadas",
       },
     ],
     calculate(v) {
       const p = v.folder.split("/").filter(Boolean);
       return {
-        summary: "Flattening retains each ancestor.",
-        metrics: [{ label: "Depth", value: p.length }],
-        columns: ["Field", "Value"],
+        summary: "El achatado retiene cada ancestro.",
+        metrics: [{ label: "Profundidad", value: p.length }],
+        columns: ["Campo", "Valor"],
         rows: [
           ["title", v.title],
           ["folders", JSON.stringify(p)],
@@ -45,29 +45,29 @@ window.AIFSProjectFigures.register("pj-bookmark-path-organizer-1", {
 });
 
 window.AIFSProjectFigures.register("pj-bookmark-path-organizer-2", {
-  title: "Normalize links and explain duplicate groups",
+  title: "Normaliza enlaces y explica grupos de duplicados",
   steps: [
     {
-      label: "Read evidence",
-      detail: "Explain exactly why two saved links point at the same document.",
+      label: "Leer la evidencia",
+      detail: "Explica exactamente por qué dos enlaces guardados apuntan al mismo documento.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "normalizeURL(value: string): string; groupDuplicates(items: Bookmark[]): Group[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación en TypeScript.",
   lab: {
     controls: [
       {
         key: "url",
-        label: "Saved URL",
+        label: "URL guardada",
         type: "text",
         value: "https://EXAMPLE.invalid:443/maps#intro",
       },
@@ -84,57 +84,57 @@ window.AIFSProjectFigures.register("pj-bookmark-path-organizer-2", {
         u.hash = "";
         return {
           summary:
-            "Only the fragment is discarded beyond URL parser normalization.",
-          columns: ["Original", "Group key"],
+            "Solo se descarta el fragmento más allá de la normalización del parser de URL.",
+          columns: ["Original", "Clave de grupo"],
           rows: [[v.url, u.href]],
         };
       } catch {
-        return { summary: "Reject this URL." };
+        return { summary: "Rechaza esta URL." };
       }
     },
   },
 });
 
 window.AIFSProjectFigures.register("pj-bookmark-path-organizer-3", {
-  title: "Rank topics and assemble a reading path",
+  title: "Rankea temas y arma una ruta de lectura",
   steps: [
     {
-      label: "Read evidence",
-      detail: "Rank a reading collection with visible keyword evidence.",
+      label: "Leer la evidencia",
+      detail: "Rankea una colección de lectura con evidencia visible de palabras clave.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "readingPath(groups: Group[], topics: Record<string,string[]>): Reading[]",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación en TypeScript.",
   lab: {
     controls: [
-      { key: "title", label: "Title", type: "text", value: "Map basics" },
+      { key: "title", label: "Título", type: "text", value: "Fundamentos del mapa" },
       {
         key: "notes",
-        label: "Notes",
+        label: "Notas",
         type: "text",
-        value: "Read this map first",
+        value: "Lee este mapa primero",
       },
     ],
     calculate(v) {
       const has = (s) =>
-        (s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).includes("map");
+        (s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).includes("mapa");
       const a = has(v.title) ? 3 : 0,
         b = has(v.notes) ? 1 : 0;
       return {
-        summary: "Topic keyword: map",
-        metrics: [{ label: "Score", value: a + b }],
+        summary: "Palabra clave del tema: mapa",
+        metrics: [{ label: "Puntuación", value: a + b }],
         bars: [
-          { label: "Title", value: a, max: 4 },
-          { label: "Notes", value: b, max: 4 },
+          { label: "Título", value: a, max: 4 },
+          { label: "Notas", value: b, max: 4 },
         ],
       };
     },
@@ -142,30 +142,30 @@ window.AIFSProjectFigures.register("pj-bookmark-path-organizer-3", {
 });
 
 window.AIFSProjectFigures.register("pj-bookmark-path-organizer-4", {
-  title: "Export an editable collection and progress file",
+  title: "Exporta una colección editable y un archivo de progreso",
   steps: [
     {
-      label: "Read evidence",
+      label: "Leer la evidencia",
       detail:
-        "Carry reading order and completion between a browser review and the next command.",
+        "Lleva el orden de lectura y el completado entre una revisión del navegador y el siguiente comando.",
     },
     {
-      label: "Compute",
+      label: "Calcular",
       detail:
         "applyProgress(items: Reading[], value?: unknown): {items: Reading[]; progress: Progress}; renderCollection(items: Reading[], progress: Progress): string",
     },
     {
-      label: "Inspect result",
-      detail: "Change an input and explain the resulting decision.",
+      label: "Inspeccionar el resultado",
+      detail: "Cambia una entrada y explica la decisión resultante.",
     },
   ],
   caption:
-    "Original calculated teaching mechanism. Real exported artifacts come from the TypeScript implementation.",
+    "Mecanismo de enseñanza calculado original. Los artefactos exportados reales provienen de la implementación en TypeScript.",
   lab: {
     controls: [
       {
         key: "completed",
-        label: "Completed IDs (comma separated)",
+        label: "IDs completados (separados por coma)",
         type: "text",
         value: "a,b",
       },
@@ -179,10 +179,10 @@ window.AIFSProjectFigures.register("pj-bookmark-path-organizer-4", {
           new Set(ids).size === ids.length &&
           ids.every((x) => ["a", "b", "c"].includes(x));
       return {
-        summary: ok ? "Progress accepted." : "Reject unknown or duplicate IDs.",
+        summary: ok ? "Progreso aceptado." : "Rechaza IDs desconocidos o duplicados.",
         metrics: [
-          { label: "Completed", value: ok ? ids.length : 0 },
-          { label: "Remaining", value: ok ? 3 - ids.length : 3 },
+          { label: "Completados", value: ok ? ids.length : 0 },
+          { label: "Restantes", value: ok ? 3 - ids.length : 3 },
         ],
       };
     },

@@ -1,33 +1,33 @@
-# Export an editable learning map and integration contract
+# Exporta un mapa de aprendizaje editable y un contrato de integración
 
-Stage 4 of 4. Export the learning map and validate completion receipts.
+Etapa 4 de 4. Exporta el mapa de aprendizaje y valida los recibos de finalización.
 
-## Build the mechanism
+## Construye el mecanismo
 
-Marking basics complete reduces remaining minutes while preserving the original plan. Marking publishing complete without collection is rejected.
+Marcar lo básico como completado reduce los minutos restantes y conserva el plan original. Marcar publicación como completada sin recolección se rechaza.
 
 ```figure
 pj-community-learning-path-finder-4
 ```
 
-Change the controls, predict the intermediate result, and compare it with the computed evidence. The visual explains this stage; grading executes your Python functions.
+Cambia los controles, predice el resultado intermedio y compáralo con la evidencia calculada. La visualización explica esta etapa; la calificación ejecuta tus funciones de Python.
 
-## Exact contract
+## Contrato exacto
 
-Input JSON contains resources, goals, budget and optional completed IDs. Outputs learning-map.html, path.json, unmet-prerequisites.json. Edit the HTML progress JSON and download decisions.json, then rerun with --decisions decisions.json. A course platform imports path.json path entries in array order, retaining id, prerequisites, minutes and completed fields.
+El JSON de entrada contiene resources, goals, budget y completed opcional con ID. Las salidas son learning-map.html, path.json y unmet-prerequisites.json. Edita el JSON de progreso del HTML y descarga decisions.json; después vuelve a ejecutar con --decisions decisions.json. Una plataforma de cursos importa las entradas de path.json en el orden del arreglo y conserva id, prerequisites, minutes y completed.
 
-Read [API.md](../../../API.md), including return fields and failure behavior. The first starter supplies file I/O and HTML presentation; implement the domain functions in `main.py`. Keep earlier functions passing because later stages compose them.
+Lee [API.md](../../../API.md), incluidos los campos de retorno y el comportamiento ante fallos. El primer esqueleto aporta la entrada y salida de archivos y la presentación HTML; implementa las funciones de dominio en `main.py`. Mantén pasando las funciones anteriores, porque las etapas posteriores las componen.
 
-## Verify it
+## Comprueba el resultado
 
 ```bash
 python3 scripts/project_test.py community-learning-path-finder --stage 4 --path learning-artifacts/community-learning-path-finder --strict
 ```
 
-The stage tests include held-out inputs independent of the demo, boundaries, malformed data and an adversarial case. Inspect the failing assertion before changing a rule.
+Las pruebas de la etapa incluyen entradas reservadas independientes de la demo, casos límite, datos mal formados y un caso adversarial. Inspecciona la aserción que falla antes de cambiar una regla.
 
-## Failure boundary and extension
+## Condiciones de fallo y posibles mejoras
 
-HTML edits represent self-reported progress. The importer validates dependency consistency and fingerprints, not learner identity or assessment success.
+Las ediciones del HTML representan progreso autoinformado. El importador valida la consistencia de dependencias y las huellas, no la identidad del aprendiz ni el resultado de una evaluación.
 
-After all four stages, run `python3 cli.py samples/input.json --output my-output` inside your learner workspace. Replace the sample path with your own JSON document, inspect the files and feed the exported artifact to the consumer described in the project README.
+Después de las cuatro etapas, ejecuta `python3 cli.py samples/input.json --output my-output` dentro de tu espacio de trabajo. Sustituye la ruta de ejemplo por tu propio documento JSON, inspecciona los archivos y entrega el artefacto exportado al consumidor descrito en el README del proyecto.

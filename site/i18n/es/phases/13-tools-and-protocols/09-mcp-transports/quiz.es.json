@@ -1,6 +1,6 @@
 {
   "lesson": "09-mcp-transports",
-  "title": "MCP Transports: stdio and Stateless Streamable HTTP",
+  "title": "Transportes MCP: stdio y Streamable HTTP sin estado",
   "questions": [
     {
       "stage": "pre",

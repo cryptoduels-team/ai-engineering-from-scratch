@@ -2,10 +2,10 @@
 
 > No puedes desplegar lo que no puedes medir. Esta lección nombra las métricas de 2026 para cada tarea de audio: ASR (WER, CER, RTFx), TTS (MOS, UTMOS, SECS, WER-on-ASR-round-trip), lenguaje de audio (MMAU, LongAudioBench), música (FAD, CLAP) y hablante (EER). Además, los leaderboards donde comparas.
 
-**Type:** Aprendizaje
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 04, 06, 07, 09, 10; Fase 2 · 09 (Evaluación de modelos)
-**Time:** ~60 minutos
+**Tipo:** Aprendizaje
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 04, 06, 07, 09, 10; Fase 2 · 09 (Evaluación de modelos)
+**Tiempo:** ~60 minutos
 
 ## El problema
 
@@ -25,7 +25,7 @@ Cada tarea de audio tiene varias métricas, y cada una mide un eje distinto. Usa
 
 ## El concepto
 
-![Audio evaluation matrix — metrics vs tasks vs 2026 leaderboards](../assets/eval-landscape.svg)
+![Evaluación de audio: relación entre métricas, tareas y clasificaciones de 2026](../assets/eval-landscape.svg)
 
 ### Métricas de ASR
 

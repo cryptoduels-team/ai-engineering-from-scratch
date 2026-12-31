@@ -26,19 +26,19 @@ La deduplicación es un problema de firmas. La deduplicación por hash exacto no
 
 ```mermaid
 flowchart TD
-  Source[Remote shard URLs] --> Plan[Plan manifest entries]
-  Plan --> Download[Streaming GET with Range]
-  Download --> Verify[Hash partial bytes]
-  Verify -->|mismatch| Resume[Issue Range request]
-  Verify -->|match| Decompress[Stream through zstd]
-  Decompress --> Iterate[Iterate JSONL documents]
+  Source[URLs de fragmentos remotos] --> Plan[Planificar entradas del manifiesto]
+  Plan --> Download[GET en streaming con Range]
+  Download --> Verify[Hashear bytes parciales]
+  Verify -->|discrepancia| Resume[Emitir solicitud Range]
+  Verify -->|coincide| Decompress[Transmitir por zstd]
+  Decompress --> Iterate[Iterar documentos JSONL]
   Iterate --> Sig[MinHash signature]
-  Sig --> Bucket[LSH bucket lookup]
-  Bucket -->|new| Keep[Append to shard]
-  Bucket -->|near-duplicate| Drop[Drop with verdict]
-  Keep --> Manifest[Update manifest entry]
+  Sig --> Bucket[Búsqueda de bucket LSH]
+  Bucket -->|nuevo| Keep[Agregar al fragmento]
+  Bucket -->|casi duplicado| Drop[Descartar con veredicto]
+  Keep --> Manifest[Actualizar entrada del manifiesto]
   Drop --> Manifest
-  Manifest --> Done[Shard manifest emitted]
+  Manifest --> Done[Manifiesto de fragmento emitido]
 ```
 
 ### Streaming con `urllib`
@@ -114,7 +114,7 @@ Patrones de producción:
 1. Añade un flag `--shingle-width` y mide cómo cambia el veredicto de deduplicación con anchuras 3, 5, 9. Defiende el valor por defecto elegido.
 2. Añade soporte de gzip junto a zstd detectando los magic bytes. El descargador no debe exigir a quien llama que especifique el códec.
 3. Añade un modo `--resume-only` que se niegue a iniciar una descarga desde cero si no se encuentra ningún punto de control. Útil en CI para evitar que una ejecución vuelva a descargar accidentalmente 200 GB.
-4. Mueve el índice LSH a un archivo shelf o sqlite y mide el throughput frente a la variante en memoria.
+4. Mueve el índice LSH a un archivo shelf o sqlite y mide el rendimiento frente a la variante en memoria.
 5. Añade una comprobación del sha256 del manifiesto al arrancar. El descargador debe fallar cerrado si el manifiesto en disco no coincide con el hash del manifiesto en `manifest.lock`.
 
 ## Términos clave

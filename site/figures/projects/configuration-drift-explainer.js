@@ -1,53 +1,53 @@
 (function () {
   "use strict";
   window.AIFSProjectFigures.register("pj-configuration-drift-explainer-1", {
-    title: "Scalar validation",
+    title: "Validación de escalares",
     steps: [
       {
-        label: "Inputs",
-        detail: "Nested values need an explicit merge contract.",
+        label: "Entradas",
+        detail: "Los valores anidados necesitan un contrato de fusión explícito.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Nested values need an explicit merge contract.",
+    caption: "Los valores anidados necesitan un contrato de fusión explícito.",
     lab: {
       controls: [
-        { key: "value", label: "JSON scalar", type: "text", value: "30" },
+        { key: "value", label: "Escalar JSON", type: "text", value: "30" },
       ],
       calculate(v) {
         const x = JSON.parse(v.value);
         const ok =
           x === null || ["string", "number", "boolean"].includes(typeof x);
         return {
-          summary: ok ? "Accepted scalar" : "Rejected nested value",
-          metrics: [{ label: "Accepted", value: ok }],
-          columns: ["Value", "Type"],
+          summary: ok ? "Escalar aceptado" : "Valor anidado rechazado",
+          metrics: [{ label: "Aceptado", value: ok }],
+          columns: ["Valor", "Tipo"],
           rows: [[JSON.stringify(x), x === null ? "null" : typeof x]],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-configuration-drift-explainer-2", {
-    title: "Layer precedence",
+    title: "Precedencia de capas",
     steps: [
       {
-        label: "Inputs",
-        detail: "Last layer wins while history remains visible.",
+        label: "Entradas",
+        detail: "Gana la última capa mientras el historial permanece visible.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Last layer wins while history remains visible.",
+    caption: "Gana la última capa mientras el historial permanece visible.",
     lab: {
       controls: [
         {
           key: "base",
-          label: "Default timeout",
+          label: "Timeout predeterminado",
           type: "range",
           value: 30,
           min: 0,
@@ -56,7 +56,7 @@
         },
         {
           key: "override",
-          label: "Override timeout",
+          label: "Timeout que anula",
           type: "range",
           value: 5,
           min: 0,
@@ -66,9 +66,9 @@
       ],
       calculate(v) {
         return {
-          summary: "Effective timeout " + v.override,
-          metrics: [{ label: "Shadowed timeout", value: v.base }],
-          columns: ["Source", "Value"],
+          summary: "Timeout efectivo " + v.override,
+          metrics: [{ label: "Timeout sobrescrito", value: v.base }],
+          columns: ["Fuente", "Valor"],
           rows: [
             ["defaults.json", v.base],
             ["env:TIMEOUT", v.override],
@@ -78,23 +78,23 @@
     },
   });
   window.AIFSProjectFigures.register("pj-configuration-drift-explainer-3", {
-    title: "Observed drift",
+    title: "Deriva observada",
     steps: [
       {
-        label: "Inputs",
-        detail: "Missing and explicit values have separate meanings.",
+        label: "Entradas",
+        detail: "Los valores ausentes y los explícitos tienen significados separados.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Missing and explicit values have separate meanings.",
+    caption: "Los valores ausentes y los explícitos tienen significados separados.",
     lab: {
       controls: [
         {
           key: "expected",
-          label: "Expected timeout",
+          label: "Timeout esperado",
           type: "range",
           value: 5,
           min: 0,
@@ -103,7 +103,7 @@
         },
         {
           key: "actual",
-          label: "Observed timeout",
+          label: "Timeout observado",
           type: "range",
           value: 30,
           min: 0,
@@ -113,45 +113,45 @@
       ],
       calculate(v) {
         return {
-          summary: v.expected === v.actual ? "equal" : "changed",
-          metrics: [{ label: "Difference", value: v.actual - v.expected }],
+          summary: v.expected === v.actual ? "igual" : "cambiado",
+          metrics: [{ label: "Diferencia", value: v.actual - v.expected }],
           bars: [
-            { label: "Expected", value: v.expected, max: 60 },
-            { label: "Observed", value: v.actual, max: 60 },
+            { label: "Esperado", value: v.expected, max: 60 },
+            { label: "Observado", value: v.actual, max: 60 },
           ],
         };
       },
     },
   });
   window.AIFSProjectFigures.register("pj-configuration-drift-explainer-4", {
-    title: "Redacted export",
+    title: "Exportación redactada",
     steps: [
       {
-        label: "Inputs",
-        detail: "Classification happens before display redaction.",
+        label: "Entradas",
+        detail: "La clasificación ocurre antes de ocultar datos en pantalla.",
       },
       {
-        label: "Compute",
-        detail: "Change an input to inspect the calculated result.",
+        label: "Calcular",
+        detail: "Cambia una entrada para inspeccionar el resultado calculado.",
       },
     ],
-    caption: "Classification happens before display redaction.",
+    caption: "La clasificación ocurre antes de ocultar datos en pantalla.",
     lab: {
       controls: [
-        { key: "key", label: "Key", type: "text", value: "api_token" },
-        { key: "old", label: "Expected", type: "text", value: "before" },
-        { key: "now", label: "Observed", type: "text", value: "after" },
+        { key: "key", label: "Clave", type: "text", value: "api_token" },
+        { key: "old", label: "Esperado", type: "text", value: "before" },
+        { key: "now", label: "Observado", type: "text", value: "after" },
       ],
       calculate(v) {
         const hide = /(password|secret|token|api[_-]?key|credential)/i.test(
           v.key,
         );
         return {
-          summary: v.old === v.now ? "equal" : "changed",
-          metrics: [{ label: "Redacted", value: hide }],
-          columns: ["Key", "Expected", "Observed"],
+          summary: v.old === v.now ? "igual" : "cambiado",
+          metrics: [{ label: "Redactado", value: hide }],
+          columns: ["Clave", "Esperado", "Observado"],
           rows: [
-            [v.key, hide ? "[REDACTED]" : v.old, hide ? "[REDACTED]" : v.now],
+            [v.key, hide ? "[REDACTADO]" : v.old, hide ? "[REDACTADO]" : v.now],
           ],
         };
       },

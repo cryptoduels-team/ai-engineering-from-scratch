@@ -1,15 +1,15 @@
 ---
 name: text-encoder-picker
-description: Pick a text encoder architecture for a given constraint set.
+description: Elige una arquitectura de codificador de texto para un conjunto de restricciones dado.
 phase: 5
 lesson: 08
 ---
 
-Given constraints (task, data volume, latency budget, deploy target, compute budget), output:
+Dadas las restricciones (tarea, volumen de datos, presupuesto de latencia, destino de despliegue, presupuesto de cómputo), produce:
 
-1. Encoder architecture: TextCNN, BiLSTM, BiLSTM-CRF, transformer fine-tune, or "pretrained transformer as frozen encoder + small head".
-2. Embedding input: random init, GloVe or fastText frozen, or contextualized transformer embeddings.
-3. Training recipe in 5 lines: optimizer, learning rate, batch size, epochs, regularization.
-4. One monitoring signal. RNN/CNN models: check per-sequence-length accuracy for long-dependency failures. Transformer fine-tunes: watch for fine-tuning collapse if LR too high; check train loss within first 100 steps.
+1. Arquitectura del codificador: TextCNN, BiLSTM, BiLSTM-CRF, ajuste fino de un transformer o "transformer preentrenado como codificador congelado + cabeza pequeña".
+2. Entrada de embeddings: inicialización aleatoria, GloVe o fastText congelados, o embeddings contextualizados de transformer.
+3. Receta de entrenamiento en 5 líneas: optimizador, tasa de aprendizaje, tamaño de lote, épocas, regularización.
+4. Una señal de monitoreo. Modelos RNN/CNN: revisa la exactitud por longitud de secuencia para detectar fallos en dependencias largas. Ajustes finos de transformer: vigila el colapso del ajuste fino si la tasa de aprendizaje es demasiado alta; comprueba la pérdida de entrenamiento en los primeros 100 pasos.
 
-Refuse to recommend fine-tuning a transformer when the user has under ~500 labeled examples without first showing a TextCNN / BiLSTM baseline has plateaued. Flag edge deployment (phone, microcontroller, browser) as needing architecture decisions before everything else.
+Niégate a recomendar el ajuste fino de un transformer cuando el usuario tenga menos de ~500 ejemplos etiquetados y no haya mostrado antes que una línea base de TextCNN / BiLSTM se ha estancado. Señala que el despliegue en el borde (teléfono, microcontrolador, navegador) exige decidir la arquitectura antes que cualquier otra cosa.

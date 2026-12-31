@@ -6,7 +6,7 @@ Un paso de rollout termina cuando termina su última respuesta. Si unas pocas re
 
 Al terminar esta sección puedes medir cuánto te cuestan las respuestas largas, y evitar que ralenticen cada paso.
 
-No hemos ejecutado partial rollout en nuestro GB10. La parte medida de esta página es la porción de cortes de nuestros runs de línea base.
+No hemos ejecutado partial rollout en nuestro GB10. La parte medida de esta página es la porción de cortes de nuestras ejecuciones de línea base.
 
 ## Mide primero las respuestas largas
 
@@ -28,7 +28,7 @@ El filtro es el de [la sección 3.2](#s-train-with-the-dapo-filter).
 
 Con partial rollout, el paso toma los grupos que terminan primero. Los grupos que no están listos vuelven al buffer de datos, y un paso posterior los continúa desde los tokens que ya tienen. El motor no genera esos tokens de nuevo.
 
-El partial rollout funciona junto con over-sampling. `--over-sampling-batch-size` define el tamaño de cada nuevo batch de prompts que el rollout inicia cuando se queda sin grupos terminados. Mantén ese run síncrono. `--fully-async` y el session server ambos rechazan `--partial-rollout`. Las generate functions de multi-turn y de agente tampoco lo soportan.
+El partial rollout funciona junto con over-sampling. `--over-sampling-batch-size` define el tamaño de cada nuevo batch de prompts que el rollout inicia cuando se queda sin grupos terminados. Mantén esa ejecución síncrona. `--fully-async` y el session server ambos rechazan `--partial-rollout`. Las generate functions de multi-turn y de agente tampoco lo soportan.
 
 ## El costo de las respuestas continuadas
 

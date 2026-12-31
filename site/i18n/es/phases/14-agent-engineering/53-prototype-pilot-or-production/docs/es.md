@@ -1,11 +1,11 @@
 # Elegir deliberadamente entre prototipo, piloto o producción
 
-> Son entornos de aprendizaje distintos, no niveles de pulido. Elija la etapa que responda a la incógnita actual con la menor consecuencia innecesaria.
+> Son entornos de aprendizaje distintos, no niveles de pulido. Elige la etapa que responda a la incógnita actual con la menor consecuencia innecesaria.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 14, lecciones 50 a 52
-**Time:** ~70 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 14, lecciones 50 a 52
+**Tiempo:** ~70 minutos
 
 ## Objetivos de aprendizaje
 
@@ -63,11 +63,11 @@ La producción necesita más que el despliegue:
 
 ```mermaid
 flowchart LR
-  U[Unknown] --> R{Needs real users or data?}
-  R -->|No| P[Prototype]
-  R -->|Yes| C{Consequence bounded and operations ready?}
-  C -->|No| L[Pilot]
-  C -->|Yes| D[Production]
+  U[Desconocido] --> R{¿Necesita usuarios o datos reales?}
+  R -->|No| P[Prototipo]
+  R -->|Sí| C{¿Consecuencia acotada y operaciones listas?}
+  C -->|No| L[Piloto]
+  C -->|Sí| D[Producción]
 ```
 
 ## Deriva de etapa

@@ -2,7 +2,7 @@
   "id": "top-k-top-p-sampling",
   "title": "Muestreo con temperatura, top-k y top-p",
   "kind": "implement",
-  "summary": "Escala los logits por temperatura, conserva la masa top-k o top-p, renormaliza y saca un token con un rng sembrado.",
+  "summary": "Ajusta los logits por temperatura, filtra con top-k o top-p y normaliza de nuevo. Extrae un token con un generador aleatorio de semilla fija.",
   "difficulty": "medium",
   "tags": [
     "sampling",

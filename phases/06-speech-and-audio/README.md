@@ -1,25 +1,26 @@
-# Phase 6: Speech & Audio
+# Fase 6: Voz y audio
 
-> The other half of human communication. Hear, understand, speak.
+> La otra mitad de la comunicación humana. Oye, comprende, habla.
 
-## Start this phase on GitHub
+## Empieza esta fase en GitHub
 
-**Prerequisites:** Phase 1 vectors, matrices, and probability. The first demo
-uses only the Python standard library.
+**Prerrequisitos:** Fase 1, vectores, matrices y probabilidad. La primera demo
+solo usa la biblioteca estándar de Python.
 
-**First lesson:** [Audio Fundamentals](01-audio-fundamentals/)
+**Primera lección:** [Fundamentos de audio](01-audio-fundamentals/)
 
-Run this command from the repository root:
+Ejecuta este comando desde la raíz del repositorio:
 
 ```bash
 python3 phases/06-speech-and-audio/01-audio-fundamentals/code/main.py
 ```
 
-Keep the command, exit code, detected frequency peaks, alias frequency, and an
-explanation of why a low-pass filter must run before downsampling.
+Conserva el comando, el código de salida, los picos de frecuencia detectados, la
+frecuencia de alias y una explicación de por qué un filtro paso bajo debe
+ejecutarse antes del submuestreo.
 
-**Next action:** Change the source tone and predict its aliased frequency,
-then continue to [Spectrograms and Mel Features](02-spectrograms-mel-features/).
+**Siguiente paso:** Cambia el tono de origen, predice su frecuencia con alias y
+continúa en [Espectrogramas y características Mel](02-spectrograms-mel-features/).
 
-Browse the [full Phase 6 lesson list](../../README.md#phase-6) or the
-[cross-phase roadmap](../../ROADMAP.md).
+Consulta la [lista completa de lecciones de la Fase 6](../../README.md#phase-6) o la
+[hoja de ruta entre fases](../../ROADMAP.md).

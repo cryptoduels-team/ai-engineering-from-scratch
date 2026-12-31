@@ -24,14 +24,14 @@ Haz después el experimento en `answers()`.
 
 | Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `logits` | array float | `(V,)` | una puntuación por token |
+| `logits` | arreglo de tipo float | `(V,)` | una puntuación por token |
 | `temperature` | float | escalar | el divisor $T$ de los logits, $T > 0$ |
-| `probs` | array float | `(V,)` | una distribución que suma 1 |
+| `probs` | arreglo de tipo float | `(V,)` | una distribución que suma 1 |
 | `temperatures` | lista de floats | `(k,)` | las temperaturas del barrido |
 | `target` | float | escalar | la entropía a alcanzar, en bits |
 | `p` | float | escalar | la masa top-p, `0 < p <= 1` |
 
-- `softmax_t` devuelve un array float de forma `(V,)`.
+- `softmax_t` devuelve un arreglo de tipo float de forma `(V,)`.
 - `entropy_bits` devuelve un float.
 - `sweep_temperature` devuelve una tupla de dos arrays float de forma `(k,)`.
 - `temperature_for_entropy` devuelve un float. `kept_count` devuelve un int.
@@ -42,7 +42,7 @@ Haz después el experimento en `answers()`.
 - `2 <= V <= 1000`. Los logits son finitos y pueden pasar de 700.
 - No cambies los arrays de entrada.
 - No redondees las respuestas. Las comprobaciones aceptan una diferencia relativa de `1e-6` respecto de la ejecución de referencia.
-- Usa solo numpy y la biblioteca estándar.
+- Usa solo NumPy y la biblioteca estándar.
 
 ## Ejemplos
 

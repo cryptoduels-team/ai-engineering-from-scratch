@@ -4,7 +4,7 @@
 
 **Type:** Learn
 **Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 14 · 01 (Agent Loop), Phase 14 · 12 (Workflow Patterns)
+**Prerequisites:** Fase 14 · 01 (Agent Loop), Fase 14 · 12 (Workflow Patterns)
 **Time:** ~60 minutos
 
 ## Objetivos de aprendizaje

@@ -1,6 +1,6 @@
 {
   "lesson": "18-vllm-production-stack-lmcache",
-  "title": "Production Serving Stack — KV Offloading and Cache-Aware Routing",
+  "title": "Stack de serving en producción — Offloading de KV y enrutamiento consciente de la caché",
   "questions": [
     {
       "stage": "pre",
@@ -52,24 +52,24 @@
     },
     {
       "stage": "post",
-      "question": "What happens to LMCache benefit when KV footprint stays well below HBM?",
+      "question": "¿Qué pasa con el beneficio de LMCache cuando la huella de KV se mantiene muy por debajo de la HBM?",
       "options": [
-        "LMCache automatically disables",
-        "Configs match baseline with roughly 3-5% overhead and no real benefit",
-        "Engine crashes",
-        "It still doubles throughput"
+        "LMCache se desactiva automáticamente",
+        "Las configuraciones igualan la línea base con aproximadamente 3-5% de overhead y sin beneficio real",
+        "El motor falla",
+        "Aún duplica el rendimiento"
       ],
       "correct": 1,
       "explanation": ""
     },
     {
       "stage": "post",
-      "question": "Why does LMCache compose with disaggregated serving (Phase 17 · 17)?",
+      "question": "¿Por qué LMCache se compone con el serving disaggregated (Fase 17 · 17)?",
       "options": [
-        "KV transferred from prefill to decode lands in LMCache; later queries can pull from LMCache and skip prefill, so the cache-aware router can pick an engine whose local or LMCache-shared cache matches",
-        "It does not — they are mutually exclusive",
-        "Because LMCache replaces NIXL",
-        "Because LMCache runs on the same GPU as the engine"
+        "El KV transferido de prefill a decode aterriza en LMCache; las consultas posteriores pueden obtener de LMCache y saltarse el prefill, de modo que el enrutador consciente de la caché puede elegir un motor cuya caché local o compartida vía LMCache coincida",
+        "No lo hace — son mutuamente excluyentes",
+        "Porque LMCache reemplaza a NIXL",
+        "Porque LMCache se ejecuta en la misma GPU que el motor"
       ],
       "correct": 0,
       "explanation": ""

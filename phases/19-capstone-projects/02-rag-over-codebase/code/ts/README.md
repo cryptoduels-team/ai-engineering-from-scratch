@@ -1,10 +1,11 @@
-# Capstone 19/02 — RAG over Codebase (TypeScript)
+# Capstone 19/02 — RAG sobre una base de código (TypeScript)
 
-Multi-file TypeScript code-search API for the hybrid retrieval pipeline
-described in `../docs/en.md`. Offline, deterministic, six-chunk sample corpus,
-node:http behind a hono fetch handler.
+API de búsqueda de código en TypeScript multiarchivo para la tubería de
+recuperación híbrida descrita en `../docs/en.md`. Sin conexión, determinista,
+corpus de muestra de seis fragmentos, node:http detrás de un gestor de
+peticiones de hono.
 
-## Layout
+## Estructura
 
 ```text
 src/
@@ -20,7 +21,7 @@ tests/
   server.test.ts
 ```
 
-## Run
+## Ejecución
 
 ```bash
 npm install
@@ -30,9 +31,9 @@ npm test                 # node --test runner via tsx
 npm run typecheck        # tsc --noEmit
 ```
 
-The non-interactive `npm start` path asserts that `/healthz` returns 200 and
-that every probe query returns at least one citation. Routes:
+La ruta no interactiva de `npm start` comprueba que `/healthz` devuelve 200 y que
+cada consulta de sondeo devuelve al menos una cita. Rutas:
 
-- `GET /healthz` — returns `{ok, corpus}`.
-- `GET /query?q=...` — runs a hybrid query.
-- `POST /query` — JSON `{q, topK?}`, validated by zod (`topK` capped at 50).
+- `GET /healthz` — devuelve `{ok, corpus}`.
+- `GET /query?q=...` — ejecuta una consulta híbrida.
+- `POST /query` — JSON `{q, topK?}`, validado con zod (`topK` limitado a 50).

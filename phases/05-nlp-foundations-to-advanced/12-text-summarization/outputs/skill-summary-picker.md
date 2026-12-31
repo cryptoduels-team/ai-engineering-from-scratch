@@ -1,17 +1,17 @@
 ---
 name: summary-picker
-description: Pick extractive or abstractive, name the library, add a factuality check.
+description: Elige extractivo o abstractivo, nombra la biblioteca y añade una comprobación de factualidad.
 version: 1.0.0
 phase: 5
 lesson: 12
 tags: [nlp, summarization]
 ---
 
-Given a task (document type, compliance requirement, length, compute budget), output:
+Dada una tarea (tipo de documento, requisito de cumplimiento normativo, longitud, presupuesto de cómputo), produce:
 
-1. Approach. Extractive or abstractive. Explain in one sentence why.
-2. Starting model / library. Name it. `sumy.TextRankSummarizer`, `facebook/bart-large-cnn`, `google/pegasus-pubmed`, or an LLM prompt.
-3. Evaluation plan. ROUGE-1, ROUGE-2, ROUGE-L (use `rouge-score` with stemming). Plus factuality check if abstractive.
-4. One failure mode to probe. Entity swap is the most common in abstractive news summarization; flag samples where source entities do not appear in summary.
+1. Enfoque. Extractivo o abstractivo. Explica en una frase por qué.
+2. Modelo / biblioteca inicial. Nómbralo. `sumy.TextRankSummarizer`, `facebook/bart-large-cnn`, `google/pegasus-pubmed` o un prompt para un LLM.
+3. Plan de evaluación. ROUGE-1, ROUGE-2, ROUGE-L (usa `rouge-score` con stemming). Además, comprobación de factualidad si es abstractivo.
+4. Un modo de fallo que sondear. El intercambio de entidades es el más común en resumen abstractivo de noticias; señala las muestras en las que las entidades del origen no aparecen en el resumen.
 
-Refuse abstractive summarization for medical, legal, financial, or regulated content without a factuality gate. Flag input over the model's context window as needing chunked map-reduce summarization, not just truncation.
+Niégate a hacer resumen abstractivo de contenido médico, legal, financiero o regulado sin una puerta de factualidad. Señala que una entrada de más que la ventana de contexto del modelo necesita resumen por fragmentos con map-reduce, no solo truncamiento.

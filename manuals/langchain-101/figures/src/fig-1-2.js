@@ -62,12 +62,12 @@ const height = Y0 + rowsTotal * RH + (GROUPS.length - 1) * SEP + 92;
 
 module.exports = figure('fig-1-2', {
   height,
-  title: 'El resultado de cada task, por modelo y harness',
-  desc: `Una cuadrícula con una fila por modelo y harness y una columna por task de la suite de 99 tasks, agrupada por familia. Un cuadrado relleno es un pass, un cuadrado rosa es un fail, y una columna en blanco es una task fuera del subset de 30 tasks de esa fila. Claude Haiku 5.5 pasó ${haiku[0].pass} de 99 con el plain loop y ${haiku[1].pass} de 99 como deep agent. Qwen3 4B pasó ${q4[0].pass} plain y ${q4[1].pass} deep, y Qwen3 8B ${q8[0].pass} y ${q8[1].pass}. En los modelos Qwen3 las filas plain loop, create_agent y el StateGraph hecho a mano son iguales en cada task que comparten.`,
+  title: 'El resultado de cada tarea, por modelo y harness',
+  desc: `Una cuadrícula con una fila por modelo y harness y una columna por tarea de la suite de 99 tareas, agrupada por familia. Un cuadrado relleno es una aprobación, un cuadrado rosa es un fallo, y una columna en blanco es una tarea fuera del subconjunto de 30 tareas de esa fila. Claude Haiku 5.5 pasó ${haiku[0].pass} de 99 con el bucle plano y ${haiku[1].pass} de 99 como deep agent. Qwen3 4B pasó ${q4[0].pass} en el bucle plano y ${q4[1].pass} como deep, y Qwen3 8B ${q8[0].pass} y ${q8[1].pass}. En los modelos Qwen3 las filas del bucle plano, create_agent y el StateGraph hecho a mano son iguales en cada tarea que comparten.`,
 }, f => {
   f.kicker(20, 24, 'modelo');
   f.kicker(124, 24, 'harness');
-  f.kicker(620, 24, 'pass', { anchor: 'end' });
+  f.kicker(620, 24, 'aprobaciones', { anchor: 'end' });
   for (const fam of FAM) {
     const cx = (famStart[fam] + famEnd[fam]) / 2;
     f.text(cx, 46, fam, { size: 11, anchor: 'middle', hue: 'ink-soft' });
@@ -107,9 +107,9 @@ module.exports = figure('fig-1-2', {
   f.rect(20, ly - 10, 10, 11, { fill: color('violet-ink'), stroke: 'none' });
   f.rect(32, ly - 10, 10, 11, { fill: color('blue-ink'), stroke: 'none' });
   f.rect(44, ly - 10, 10, 11, { fill: color('indigo-ink'), stroke: 'none' });
-  f.text(60, ly, 'pass, en el color de la capa del harness', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(60, ly, 'aprobación, en el color de la capa del harness', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(330, ly - 10, 10, 11, { fill: color('rose-ink'), stroke: 'none' });
-  f.text(346, ly, 'fail: estado mal, tool mal o sin respuesta', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 22, 'Filas de 30 tasks: subset estratificado, seis tasks por familia. Columnas en blanco: sin correr.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 40, 'Filas Qwen3: greedy decoding en el Mac. Filas Claude: la API, sampling por defecto, una run por task.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(346, ly, 'fallo: estado mal, tool mal o sin respuesta', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 22, 'Filas de 30 tareas: subconjunto estratificado, seis tareas por familia. Columnas en blanco: sin correr.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 40, 'Filas Qwen3: greedy en el Mac. Filas Claude: la API, sampling por defecto, una ejecución por tarea.', { size: 11, serif: true, hue: 'ink-soft' });
 });

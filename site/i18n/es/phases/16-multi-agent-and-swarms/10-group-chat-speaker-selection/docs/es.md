@@ -2,10 +2,10 @@
 
 > La orquestación de conversaciones compartidas reúne a N agentes en una sola conversación; una función de selección (LLM, round-robin o personalizada) decide quién habla a continuación. Este es el arquetipo de la conversación multiagente emergente — los agentes no conocen su papel en un grafo estático, simplemente reaccionan al pool compartido. AutoGen GroupChat y AG2 GroupChat son las implementaciones de referencia: la semántica de GroupChat de AutoGen v0.2 se preservó en el fork AG2; AutoGen v0.4 la reescribió como un modelo de actores dirigido por eventos. Microsoft puso AutoGen en modo de mantenimiento en febrero de 2026 y lo fusionó con Semantic Kernel en Microsoft Agent Framework (RC de febrero de 2026). La primitiva GroupChat sobrevive tanto en AG2 como en Microsoft Agent Framework — apréndela una vez, úsala en todas partes.
 
-**Type:** Learn + Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Fase 16 · 04 (Modelo primitivo)
-**Time:** ~60 minutos
+**Tipo:** Aprender + Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 16 · 04 (Modelo primitivo)
+**Tiempo:** ~60 minutos
 
 ## Problema
 

@@ -1,23 +1,23 @@
-# Calendar Focus Planner
+# Planificador de enfoque en calendario
 
-Find real free time in a calendar, place prioritized tasks, and explain which tasks do not fit.
+Encuentra tiempo libre real en un calendario, coloca tareas priorizadas y explica cuáles no caben.
 
-You finish with an inspectable HTML plan, machine-readable schedule, and portable ICS proposals for manual import.
+Terminas con un plan HTML inspeccionable, un horario legible por máquina y propuestas ICS portables para importar a mano.
 
-## Run the finished tool
+## Ejecuta la herramienta terminada
 
-From the repository root:
+Desde la raíz del repositorio:
 
 ```bash
 cd projects/calendar-focus-planner/solution
 node cli.ts sample.ics tasks.json 2026-10-14 output 10
 ```
 
-The sample is authored for this project. Substitute your own input through the same CLI. No model key is needed for the baseline. See the command help before enabling an optional external adapter.
+La muestra está creada para este proyecto. Sustituye tu propia entrada por la misma CLI. No hace falta clave de modelo para la línea base. Consulta la ayuda del comando antes de habilitar un adaptador externo opcional.
 
-## Build it yourself
+## Constrúyelo tú mismo
 
-Start with [development setup](../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md) and [data management](../../phases/00-setup-and-tooling/09-data-management/docs/en.md). You should be able to read a JSON object, call a function, run a terminal command and interpret a failing test before starting.
+Empieza con [configuración del entorno](../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md) y [gestión de datos](../../phases/00-setup-and-tooling/09-data-management/docs/en.md). Deberías poder leer un objeto JSON, llamar a una función, ejecutar un comando de terminal e interpretar una prueba que falla antes de empezar.
 
 ```bash
 python3 scripts/project_test.py calendar-focus-planner --init my-calendar-focus-planner
@@ -25,25 +25,25 @@ python3 scripts/project_test.py calendar-focus-planner --stage 1 --path my-calen
 python3 scripts/project_test.py calendar-focus-planner --all --path my-calendar-focus-planner --strict --report completion.json
 ```
 
-The fresh workspace intentionally fails until you implement the functions. The CLI, input files and public types are supplied so completion does not require copying a reference entry point. Work through the stages in order:
+El espacio de trabajo nuevo falla a propósito hasta que implementes las funciones. La CLI, los archivos de entrada y los tipos públicos se proveen para que completar no exija copiar un punto de entrada de referencia. Recorre las etapas en orden:
 
-1. [Read explicit calendar intervals](stages/01-read-calendar/docs/en.md)
-2. [Merge overlaps before finding gaps](stages/02-compute-free-time/docs/en.md)
-3. [Schedule priorities without pretending everything fits](stages/03-place-tasks/docs/en.md)
-4. [Export a reviewable calendar proposal](stages/04-export-proposals/docs/en.md)
+1. [Lee intervalos explícitos de calendario](stages/01-read-calendar/docs/en.md)
+2. [Fusiona solapamientos antes de buscar huecos](stages/02-compute-free-time/docs/en.md)
+3. [Programa prioridades sin pretender que todo cabe](stages/03-place-tasks/docs/en.md)
+4. [Exporta una propuesta de calendario revisable](stages/04-export-proposals/docs/en.md)
 
-## Reuse the artifact
+## Reutiliza el artefacto
 
-The CLI and importable functions consume ordinary local files and return structured output. Keep input identity and explicit failure metadata when integrating with another program. The HTML output has no third-party scripts and can be shared after inspecting the included source data.
+La CLI y las funciones importables consumen archivos locales ordinarios y devuelven salida estructurada. Conserva la identidad de la entrada y los metadatos explícitos de fallo al integrar con otro programa. La salida HTML no tiene scripts de terceros y se puede compartir tras inspeccionar los datos de origen incluidos.
 
-## Verification and scope
+## Verificación y alcance
 
 ```bash
 python3 scripts/project_test.py calendar-focus-planner --all --solution --strict
 ```
 
-The parser requires explicit `DTSTART` and `DTEND` for both UTC events and all-day dates. For an all-day event, `DTEND;VALUE=DATE` is exclusive: an event on October 14 uses start `20261014` and end `20261015`. Implicit one-day ends and `DURATION` in place of `DTEND` are outside this teaching subset. Recurrence and named time zones must be expanded by a calendar exporter first and are rejected when encountered. The CLI plans a 09:00–17:00 UTC day. It creates local proposals and never changes an account calendar.
+El analizador exige `DTSTART` y `DTEND` explícitos tanto para eventos UTC como para fechas de día completo. En un evento de día completo, `DTEND;VALUE=DATE` es exclusivo: un evento del 14 de octubre usa inicio `20261014` y fin `20261015`. Los finales implícitos de un día y `DURATION` en lugar de `DTEND` quedan fuera de este subconjunto didáctico. Las recurrencias y las zonas horarias con nombre deben expandirse antes con un exportador de calendario y se rechazan si aparecen. La CLI planifica un día de 09:00 a 17:00 UTC. Crea propuestas locales y nunca modifica un calendario de cuenta.
 
-Grading validates the supplied deterministic contracts. A learner certificate is a self-attested completion record; it does not claim live-provider verification or professional certification. Read the JSON receipt and test at least one new input before treating the tool as integrated.
+El calificador valida los contratos deterministas suministrados. Un certificado de aprendiz es un registro de finalización autoinformado; no afirma verificación con proveedores en vivo ni certificación profesional. Lee el recibo JSON y prueba al menos una entrada nueva antes de tratar la herramienta como integrada.
 
-Primary reference: [iCalendar RFC 5545](https://www.rfc-editor.org/rfc/rfc5545).
+Referencia principal: [iCalendar RFC 5545](https://www.rfc-editor.org/rfc/rfc5545).

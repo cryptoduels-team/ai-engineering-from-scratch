@@ -1,6 +1,6 @@
 {
   "lesson": "33-multihead-self-attention",
-  "title": "Multi-Head Self-Attention",
+  "title": "Autoatención con múltiples cabezas",
   "questions": [
     {
       "stage": "pre",

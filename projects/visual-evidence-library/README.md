@@ -1,18 +1,18 @@
-# Visual Evidence Library
+# Biblioteca de evidencia visual
 
-Find text inside screenshots and diagrams with inspectable coordinate evidence.
+Encuentra texto dentro de capturas y diagramas con evidencia de coordenadas inspeccionable.
 
-You build a standalone HTML evidence gallery with highlighted rectangles and evidence.json for reuse. Inputs: A JSON manifest naming local SVG, PNG or JPEG assets, their declared dimensions and explicitly supplied text rectangles.
+Construyes una galería de evidencia HTML autónoma con rectángulos resaltados y evidence.json para reutilizar. Entradas: un manifiesto JSON que nombra activos locales SVG, PNG o JPEG, sus dimensiones declaradas y rectángulos de texto suministrados explícitamente.
 
-## Before you start
+## Antes de empezar
 
-Python 3.10 or newer. The required core uses standard libraries and runs offline. Python makes file validation, Unicode token search, HTTP payloads and SVG parsing explicit without an OCR framework.
+Python 3.10 o posterior. El núcleo requerido usa la biblioteca estándar y se ejecuta sin conexión. Python hace explícitos la validación de archivos, la búsqueda de tokens Unicode, las cargas HTTP y el análisis SVG sin un framework de OCR.
 
-- Work with nested Python dictionaries and lists.
-- Understand x/y coordinates and width/height in image pixels.
-- Understand the difference between supplied labels and independently observed evidence.
+- Trabaja con diccionarios y listas anidados de Python.
+- Entiende las coordenadas x/y y el ancho/alto en píxeles de la imagen.
+- Entiende la diferencia entre las etiquetas suministradas y la evidencia observada de forma independiente.
 
-## Build it
+## Constrúyelo
 
 ```bash
 python3 scripts/project_test.py visual-evidence-library --init my-visual-evidence-library
@@ -20,40 +20,40 @@ python3 scripts/project_test.py visual-evidence-library --stage 1 --path my-visu
 python3 scripts/project_test.py visual-evidence-library --all --solution --strict
 ```
 
-The first command creates an intentionally incomplete workspace. Later stages extend the same source file; their tests include new held-out inputs. Reference-solution passes verify the examples and do not earn a learner certificate.
+El primer comando crea un espacio de trabajo incompleto a propósito. Las etapas posteriores extienden el mismo archivo fuente; sus pruebas incluyen entradas reservadas nuevas. Las aprobaciones de la solución de referencia verifican los ejemplos y no otorgan un certificado de aprendiz.
 
-## Use it
+## Úsalo
 
 ```bash
 cd projects/visual-evidence-library/solution
 python3 main.py --manifest ./fixtures/manifest.json --query "return dry seeds" --out ./visual-output
 ```
 
-Open the resulting index.html locally. Copy the HTML and JSON into your own workflow, or import the named functions from main. The included demo runs the same implementation on original fixtures:
+Abre localmente el index.html resultante. Copia el HTML y el JSON a tu propio flujo de trabajo, o importa las funciones nombradas desde main. La demostración incluida ejecuta la misma implementación sobre fixtures originales:
 
 ```bash
 python3 demo.py
 ```
 
-## Stages
+## Etapas
 
-1. [Validate image paths and text rectangles](stages/01-validate-evidence/docs/en.md)
-2. [Rank matches and preserve the rectangle](stages/02-search-text-regions/docs/en.md)
-3. [Keep extraction proposals separate from labels](stages/03-review-vision-proposals/docs/en.md)
-4. [Export evidence you can point to](stages/04-export-the-gallery/docs/en.md)
+1. [Valida las rutas de imagen y los rectángulos de texto](stages/01-validate-evidence/docs/en.md)
+2. [Ordena las coincidencias y conserva el rectángulo](stages/02-search-text-regions/docs/en.md)
+3. [Mantén las propuestas de extracción separadas de las etiquetas](stages/03-review-vision-proposals/docs/en.md)
+4. [Exporta evidencia que puedas señalar](stages/04-export-the-gallery/docs/en.md)
 
-## What the result establishes
+## Qué establece el resultado
 
-The offline core indexes provided OCR metadata; it does not read pixels or perform OCR. The included SVG signs and metadata were authored for this project. Query coverage is lexical overlap, not confidence that the image says something. Dimensions and supplied text remain human assertions.
+El núcleo sin conexión indexa metadatos de OCR suministrados; no lee píxeles ni realiza OCR. Los letreros SVG y los metadatos incluidos se crearon para este proyecto. La cobertura de la consulta es solapamiento léxico, no confianza en que la imagen diga algo. Las dimensiones y el texto suministrado siguen siendo afirmaciones humanas.
 
-Optional: python3 main.py --vision-image YOUR_IMAGE.png --provider-url http://127.0.0.1:1234/v1/chat/completions --model YOUR_VISION_MODEL --width 600 --height 320 --out ./proposals. VISION_API_KEY supplies authentication if needed. The adapter uploads the selected PNG/JPEG and writes unreviewed regions. Check the actual image, text and coordinates, then explicitly set reviewed=true before adding model-proposed regions to a manifest.
+Opcional: python3 main.py --vision-image YOUR_IMAGE.png --provider-url http://127.0.0.1:1234/v1/chat/completions --model YOUR_VISION_MODEL --width 600 --height 320 --out ./proposals. VISION_API_KEY suministra la autenticación si hace falta. El adaptador sube el PNG/JPEG seleccionado y escribe regiones sin revisar. Comprueba la imagen real, el texto y las coordenadas, y después define explícitamente reviewed=true antes de añadir regiones propuestas por el modelo a un manifiesto.
 
-Provider tests use controlled responses or loopback HTTP. They verify request and response contracts, not a model's quality or live service availability. No account connection, outgoing message, recurring task or cloud deployment is configured by this project.
+Las pruebas de proveedor usan respuestas controladas o HTTP de loopback. Verifican los contratos de solicitud y respuesta, no la calidad de un modelo ni la disponibilidad de un servicio en vivo. Ninguna conexión de cuenta, mensaje saliente, tarea recurrente ni despliegue en la nube se configura en este proyecto.
 
-## Make it your own
+## Hazlo tuyo
 
-Replace the authored fixtures with a small export from your workflow and write down the expected result before running it. Preserve a second set of examples for evaluation. A useful before-and-after demonstration should show the input, inspectable intermediate evidence and portable output; it should not substitute a popularity claim for a measured result.
+Sustituye los fixtures creados para este proyecto por una exportación pequeña de tu flujo de trabajo y escribe el resultado esperado antes de ejecutarlo. Conserva un segundo conjunto de ejemplos para la evaluación. Una demostración útil de antes y después debe mostrar la entrada, la evidencia intermedia inspeccionable y la salida portable; no debe sustituir un resultado medido por una afirmación de popularidad.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://docs.python.org/3/library/xml.etree.elementtree.html). All project code, lesson prose and fixtures are original.
+[Documentación oficial de la API](https://docs.python.org/3/library/xml.etree.elementtree.html). Todo el código del proyecto, la prosa de la lección y los fixtures son originales.

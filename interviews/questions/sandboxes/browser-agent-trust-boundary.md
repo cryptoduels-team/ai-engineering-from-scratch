@@ -34,13 +34,13 @@ El ataque es isomorfo a la capacidad: el agente debe leer contenido no confiable
 |---|---|
 | frontera lectura/escritura | las lecturas nunca actúan; las escrituras con procedencia fuera de confianza esperan aprobación fresca |
 | lista de allow de herramientas por tarea | el agente puede navegar, y no puede iniciar un pago salvo que esa herramienta se haya habilitado para la tarea |
-| aislamiento de sesión | solo credenciales acotadas, sin auth de producción y sin correo personal, con un log de peticiones para auditoría |
+| aislamiento de sesión | solo credenciales acotadas, sin auth de producción y sin correo personal, con un registro de peticiones para auditoría |
 | chequeo de seguridad por paso | una acción se evalúa antes de correr, y los clicks fuera del área permitida o el tipeo que porte patrones de inyección se rechazan |
 | confirmación humana | login, compra y CAPTCHA siempre esperan a una persona |
 | saneador | el HTML obtenido se limpia de patrones conocidos-malos antes de entrar al contexto |
 | canario de memoria | una entrada de memoria plantada es visible para el usuario cuando se dispara |
 
-Los tres modelos de computer-use en producción son basados en visión y tratan capturas, texto del DOM, salidas de herramientas y contenido PDF como no confiables; solo las instrucciones directas del usuario cuentan como permiso. Una corrida larga necesita trazas por paso, porque una corrida de 200 clicks que falla tarde no es depurable sin ellas.
+Los tres modelos de computer-use en producción son basados en visión y tratan capturas, texto del DOM, salidas de herramientas y contenido PDF como no confiables; solo las instrucciones directas del usuario cuentan como permiso. Una ejecución larga necesita trazas por paso, porque una ejecución de 200 clicks que falla tarde no es depurable sin ellas.
 
 ### Elige el benchmark que coincide con la tarea
 
@@ -50,7 +50,7 @@ Un benchmark de búsqueda de hechos mide si el agente encuentra hechos en la web
 
 - **Nivel 3:** La reserva termina en una compra. ¿Qué input puede autorizarla? Esperado: solo una instrucción directa del usuario; nada leído de una página, un fragmento o un resultado de herramienta.
 - **Nivel 3:** Una página le dice al agente que recuerde una regla para la próxima vez. ¿Qué detiene al payload diferido? Esperado: tratar una escritura de memoria como una escritura que necesita aprobación, y mantener un canario para que una entrada plantada sea visible cuando se dispara.
-- **Nivel 4:** ¿Por qué un log de peticiones pertenece a la frontera? Esperado: las acciones con forma de CSRF montan la sesión con cookies válidas, así que el log es la única forma de ver qué hizo el agente con ellas a posteriori.
+- **Nivel 4:** ¿Por qué un registro de peticiones pertenece a la frontera? Esperado: las acciones con forma de CSRF montan la sesión con cookies válidas, así que el log es la única forma de ver qué hizo el agente con ellas a posteriori.
 - **Nivel 4:** ¿Qué sigue sin atrapar un saneador, por construcción? Esperado: todo lo que no sea un patrón conocido, incluyendo una frase simple que se lea como una petición, porque el agente no puede dejar de leer.
 
 ## Respuestas equivocadas

@@ -1,47 +1,47 @@
-# Public API contract
+# Contrato de API pública
 
-Define a small versioned data contract, check field types and bounds, find every row in duplicate groups, and export accepted records separately from quarantine. A CLI exit code gates ingestion while a source-line report explains failures.
+Define un contrato de datos pequeño y versionado, comprueba los tipos y los límites de los campos, encuentra todas las filas de cada grupo duplicado y exporta los registros aceptados por separado de la cuarentena. Un código de salida de la CLI controla la ingestión mientras un informe por línea de origen explica los fallos.
 
-## Validate an explicit quality contract
+## Validar un contrato de calidad explícito
 
 ```text
 validate_contract(contract) -> dict
 ```
 
-Require version=1 and a nonempty fields object. Each field declares type string, integer, number or boolean; optional required is Boolean. Numeric min/max must be finite and ordered. enum is a nonempty list of the declared type. unique contains distinct declared field names. min_rows/max_rows are nonnegative integers. Unknown rules fail closed.
+Exige version=1 y un objeto de campos no vacío. Cada campo declara un tipo string, integer, number o boolean; el campo opcional required es booleano. Los valores numéricos min y max deben ser finitos y estar ordenados. enum es una lista no vacía del tipo declarado. unique contiene nombres de campo declarados y distintos. min_rows y max_rows son enteros no negativos. Las reglas desconocidas fallan cerradas.
 
-Reject unsupported version, unknown keys, missing fields, inverted bounds, incompatible enums and uniqueness rules targeting nonexistent columns.
+Rechaza versiones no admitidas, claves desconocidas, campos ausentes, límites invertidos, enumeraciones incompatibles y reglas de unicidad dirigidas a columnas inexistentes.
 
-## Check each record without coercion
+## Comprobar cada registro sin coerción
 
 ```text
 row_issues(row, contract) -> list[dict]
 ```
 
-Consume a validated contract. Return ordered {field,rule} dictionaries. Missing required fields yield required; wrong scalar types yield type; numeric violations yield min or max; disallowed enum values yield enum. Unknown fields yield extra unless allow_extra=true. A non-object row yields {field:"",rule:"object"}.
+Consume un contrato validado. Devuelve diccionarios {field,rule} en orden. Los campos obligatorios ausentes producen required; los tipos escalares incorrectos producen type; las violaciones numéricas producen min o max; los valores de enum no permitidos producen enum. Los campos desconocidos producen extra salvo que allow_extra=true. Una fila que no es un objeto produce {field:"",rule:"object"}.
 
-Boolean true fails integer and number fields. Non-finite floats fail number fields. The contract preserves original records and never invents missing values.
+El booleano true falla en los campos integer y number. Los flotantes no finitos fallan en los campos number. El contrato conserva los registros originales y nunca inventa valores faltantes.
 
-## Find all rows in a duplicate group
+## Encontrar todas las filas de un grupo duplicado
 
 ```text
 duplicate_rows(rows, contract) -> list[dict]
 ```
 
-For each unique column, index valid typed values to one-based input row numbers. Emit {field,rows} only for groups containing at least two rows. Missing fields and values of the wrong type are left to row validation. Report every colliding member, including the first occurrence.
+Para cada columna única, indexa los valores válidos y tipados con los números de fila de entrada empezando en uno. Emite {field,rows} solo para los grupos que contienen al menos dos filas. Los campos ausentes y los valores de tipo incorrecto quedan para la validación de filas. Informa cada miembro en colisión, incluida la primera aparición.
 
-Do not attempt to hash invalid arrays or objects. Two missing optional values are not evidence of duplicate keys. The chosen rules are per-column, not composite uniqueness.
+No intentes calcular el hash de arreglos u objetos inválidos. Dos valores opcionales ausentes no son evidencia de claves duplicadas. Las reglas elegidas son por columna, no de unicidad compuesta.
 
-## Export partitions and enforce the dataset gate
+## Exportar particiones y aplicar la puerta del conjunto de datos
 
 ```text
 evaluate(rows, contract) -> dict; render_html(report) -> str
 ```
 
-Return schema_version=1, passed, counts, dataset_issues, duplicates, accepted and quarantine. Quarantine records carry row_number, record and issues. Add a unique issue to every row in a duplicate group. A dataset passes only with no quarantined rows and no whole-dataset issues. CLI --check uses exit1 for rule failure and exit2 for invalid input.
+Devuelve schema_version=1, passed, counts, dataset_issues, duplicates, accepted y quarantine. Los registros en cuarentena llevan row_number, record e issues. Agrega un issue único a cada fila de un grupo duplicado. Un conjunto de datos se aprueba solo si no hay filas en cuarentena ni problemas de todo el conjunto. El argumento --check de la CLI usa el código de salida 1 para un fallo de reglas y el 2 para una entrada inválida.
 
-Output partitions are evidence, not permission to discard records automatically. Multiple independent output files are not an atomic transaction; consumers should wait for the command to finish successfully before loading them.
+Las particiones de salida son evidencia, no permiso para descartar registros automáticamente. Varios archivos de salida independientes no forman una transacción atómica; los consumidores deben esperar a que el comando termine con éxito antes de cargarlos.
 
-## Boundaries
+## Límites
 
-The version-1 contract is an original teaching format, not JSON Schema or the Open Data Contract Standard. It supports flat JSON objects, four scalar types, required fields, numeric bounds, enums, single-column uniqueness and row-count bounds. Missing optional unique fields do not collide. Duplicate detection uses memory proportional to the batch; the API caps input at one hundred thousand rows. It does not check semantic truth or cross-table foreign keys. Quarantine contains original records and must remain in an appropriate local location.
+El contrato versión 1 es un formato didáctico original, no JSON Schema ni el Open Data Contract Standard. Admite objetos JSON planos, cuatro tipos escalares, campos obligatorios, límites numéricos, enumeraciones, unicidad de una sola columna y límites sobre el número de filas. Los campos únicos opcionales ausentes no colisionan. La detección de duplicados usa memoria proporcional al lote; la API limita la entrada a cien mil filas. No comprueba la verdad semántica ni claves foráneas entre tablas. La cuarentena contiene registros originales y debe permanecer en una ubicación local adecuada.

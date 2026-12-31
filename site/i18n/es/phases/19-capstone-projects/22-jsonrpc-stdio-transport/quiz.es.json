@@ -1,6 +1,6 @@
 {
   "lesson": "22-jsonrpc-stdio-transport",
-  "title": "JSON-RPC 2.0 over Newline-Delimited Stdio",
+  "title": "JSON-RPC 2.0 sobre stdio delimitado por saltos de línea",
   "questions": [
     {
       "stage": "pre",

@@ -46,13 +46,13 @@ def spec_step(prefix, q_model, p_model, N, rng):
 
 ## Respuesta corta
 
-El verifier da una distribución en cada posición draftada y una más, N más 1 en total, porque cuando todos los drafts son aceptados la distribución extra suministra un token bonus sin costo extra del verifier. En el primer rechazo en la posición i el código samplea del residual, la parte positiva de la distribución del verifier menos la del draft, renormalizada, agrega ese token y regresa, así que todo draft posterior se descarta. El residual necesita la distribución completa del draft en esa posición, un vector, y `p_probs[i]` guardó solo la probabilidad escalar del token que fue draftado.
+El verifier da una distribución en cada posición draftada y una más, N más 1 en total, porque cuando todos los drafts son aceptados la distribución extra suministra un token bonus sin costo extra del verifier. En el primer rechazo en la posición i el código muestrea del residual, la parte positiva de la distribución del verifier menos la del draft, renormalizada, agrega ese token y regresa, así que todo draft posterior se descarta. El residual necesita la distribución completa del draft en esa posición, un vector, y `p_probs[i]` guardó solo la probabilidad escalar del token que fue draftado.
 
 ## Respuesta completa
 
 ### Por qué la regla es exacta
 
-Aceptar un token draftado con probabilidad `min(1, q(d) / p(d))` y de otro modo samplear de `(q - p)` acotada en cero y renormalizada da muestras distribuidas exactamente como q. El teorema se sostiene por mala que sea p: un draft malo se rechaza más seguido, y la distribución de salida no se mueve. Esa es la única razón por la que el método está permitido en producción. Es una optimización de latencia sin trade de calidad.
+Aceptar un token draftado con probabilidad `min(1, q(d) / p(d))` y de otro modo muestrear de `(q - p)` acotada en cero y renormalizada da muestras distribuidas exactamente como q. El teorema se sostiene por mala que sea p: un draft malo se rechaza más seguido, y la distribución de salida no se mueve. Esa es la única razón por la que el método está permitido en producción. Es una optimización de latencia sin trade de calidad.
 
 ### Por qué N más 1 distribuciones del verifier
 
@@ -64,7 +64,7 @@ Regresa después del primer rechazo. Las posiciones después de él fueron draft
 
 ### El residual necesita un vector
 
-`residual_dist(q, p)` resta las dos distribuciones elemento por elemento, acota los negativos a cero y renormaliza. `p_probs[i]` es un número, la probabilidad del draft del token draftado, suficiente para el test de aceptación y no para el residual. La llamada `p_model(prefix)` recomputa la distribución completa del draft en la posición que se corrige; en una implementación real las distribuciones del draft se conservan del loop de drafting en vez de recomputarse.
+`residual_dist(q, p)` resta las dos distribuciones elemento por elemento, acota los negativos a cero y renormaliza. `p_probs[i]` es un número, la probabilidad del draft del token draftado, suficiente para el test de aceptación y no para el residual. La llamada `p_model(prefix)` recomputa la distribución completa del draft en la posición que se corrige; en una implementación real las distribuciones del draft se conservan del bucle de drafting en vez de recomputarse.
 
 ### El caso codicioso
 
@@ -76,10 +76,10 @@ Corre el paso 10,000 veces y compara el histograma de los tokens producidos con 
 
 ## Seguimientos
 
-- **Nivel 3:** `p_probs[i]` es cero y el código divide por él. ¿Puede pasar? Esperado: no, el token fue sampleado de p así que su probabilidad es positiva; la versión de producción aún protege la división y acepta cuando p es cero.
+- **Nivel 3:** `p_probs[i]` es cero y el código divide por él. ¿Puede pasar? Esperado: no, el token fue muestreado de p así que su probabilidad es positiva; la versión de producción aún protege la división y acepta cuando p es cero.
 - **Nivel 3:** ¿Cuándo divide por cero `residual_dist`, y qué debería regresar? Esperado: cuando q en ninguna parte es mayor que p, lo que significa que las dos son iguales; regresa q misma.
-- **Nivel 4:** ¿Qué le hace la pasada batcheada única del verifier a las keys y values almacenadas del verifier? Esperado: las extiende por N entradas, y un rechazo en la posición j debe rodar la longitud lógica de vuelta al prefijo aceptado más la corrección.
-- **Nivel 4:** ¿Cuántos tokens emite un paso como mínimo y como máximo? Esperado: uno, la muestra del residual en un rechazo inmediato; N más 1 cuando todos los drafts son aceptados y se samplea el token bonus.
+- **Nivel 4:** ¿Qué le hace la pasada batcheada única del verifier a las claves y values almacenadas del verifier? Esperado: las extiende por N entradas, y un rechazo en la posición j debe rodar la longitud lógica de vuelta al prefijo aceptado más la corrección.
+- **Nivel 4:** ¿Cuántos tokens emite un paso como mínimo y como máximo? Esperado: uno, la muestra del residual en un rechazo inmediato; N más 1 cuando todos los drafts son aceptados y se muestrea el token bonus.
 
 ## Respuestas equivocadas
 
@@ -89,4 +89,4 @@ Corre el paso 10,000 veces y compara el histograma de los tokens producidos con 
 
 ## Enseñado en
 
-La [lección de speculative decoding](../../../phases/07-transformers-deep-dive/16-speculative-decoding/) da este paso y el chequeo de distribución, y la [lección de speculative decoding de la Fase 10](../../../phases/10-llms-from-scratch/25-speculative-decoding/) enuncia el caso codicioso y la regla de rechazo.
+La [lección de speculative decoding](../../../phases/07-transformers-deep-dive/16-speculative-decoding/) da este paso y la comprobación de distribución, y la [lección de speculative decoding de la Fase 10](../../../phases/10-llms-from-scratch/25-speculative-decoding/) enuncia el caso codicioso y la regla de rechazo.

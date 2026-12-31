@@ -2,7 +2,7 @@
   "id": "grpo-advantages",
   "title": "Ventajas de grupo GRPO y objetivo recortado",
   "kind": "research",
-  "summary": "Normaliza recompensas dentro de cada grupo, estima la KL con k3 y calcula el objetivo GRPO recortado promediado por respuesta sobre tokens válidos.",
+  "summary": "Normaliza las recompensas por grupo, estima la divergencia KL con k3 y promedia el objetivo GRPO recortado sobre los tokens válidos de cada respuesta.",
   "difficulty": "medium",
   "tags": [
     "grpo",

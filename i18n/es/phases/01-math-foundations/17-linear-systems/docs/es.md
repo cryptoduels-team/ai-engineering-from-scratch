@@ -29,13 +29,13 @@ Esta lección construye desde cero todos los métodos principales para resolver 
 Un sistema de ecuaciones lineales tiene una interpretación geométrica. Cada ecuación define un hiperplano. La solución es el punto (o conjunto de puntos) donde todos los hiperplanos se intersecan.
 
 ```
-2x + y = 5          Two lines in 2D.
-x - y  = 1          They intersect at x=2, y=1.
+2x + y = 5          Dos rectas en 2D.
+x - y  = 1          Se intersectan en x=2, y=1.
 ```
 
 ```mermaid
 graph LR
-    A["2x + y = 5"] --- S["Solution: (2, 1)"]
+    A["2x + y = 5"] --- S["Solución: (2, 1)"]
     B["x - y = 1"] --- S
 ```
 
@@ -43,14 +43,14 @@ Pueden ocurrir tres cosas:
 
 ```mermaid
 graph TD
-    subgraph "One Solution"
-        A1["Lines intersect at a single point"]
+    subgraph "Una solución"
+        A1["Las rectas se intersectan en un solo punto"]
     end
-    subgraph "No Solution"
-        A2["Lines are parallel — no intersection"]
+    subgraph "Sin solución"
+        A2["Las rectas son paralelas: no hay intersección"]
     end
-    subgraph "Infinite Solutions"
-        A3["Lines are identical — every point is a solution"]
+    subgraph "Infinitas soluciones"
+        A3["Las rectas son idénticas: todo punto es solución"]
     end
 ```
 
@@ -68,11 +68,11 @@ Hay dos maneras de leer $Ax = b$.
 A = | 2  1 |    b = | 5 |
     | 1 -1 |        | 1 |
 
-Row picture: solve 2x + y = 5 and x - y = 1 simultaneously.
+Imagen por filas: resuelve 2x + y = 5 y x - y = 1 a la vez.
 
-Column picture: find x1, x2 such that:
+Imagen por columnas: halla x1, x2 tales que:
   x1 * [2, 1] + x2 * [1, -1] = [5, 1]
-  2 * [2, 1] + 1 * [1, -1] = [4+1, 2-1] = [5, 1]   check.
+  2 * [2, 1] + 1 * [1, -1] = [4+1, 2-1] = [5, 1]   correcto.
 ```
 
 La interpretación por columnas es más fundamental. Si $b$ está en el espacio de columnas de $A$, el sistema tiene solución. Si $b$ no está, hallas el punto más cercano en el espacio de columnas. Ese punto más cercano es la solución por mínimos cuadrados.
@@ -84,13 +84,14 @@ La eliminación gaussiana transforma $Ax = b$ en un sistema triangular superior 
 El algoritmo:
 
 ```
-1. For each column k (the pivot column):
-   a. Find the largest entry in column k at or below row k (partial pivoting).
-   b. Swap that row with row k.
-   c. For each row i below k:
-      - Compute multiplier m = A[i][k] / A[k][k]
-      - Subtract m times row k from row i.
-2. Back substitute: solve from the last equation upward.
+1. Para cada columna k (la columna pivote):
+   a. Busca en la columna k, desde la fila k hacia abajo, la entrada de mayor valor absoluto
+      (pivoteo parcial).
+   b. Intercambia esa fila con la fila k.
+   c. Para cada fila i por debajo de k:
+      - Calcula el multiplicador m = A[i][k] / A[k][k]
+      - Resta m veces la fila k a la fila i.
+2. Sustitución hacia atrás: resuelve desde la última ecuación hacia arriba.
 ```
 
 Ejemplo:
@@ -105,7 +106,7 @@ Original:
                                        --> | 0  1   1 |  4 |
                                            | 0  0  -2 | -4 |
 
-Back substitute:
+Sustitución hacia atrás:
   -2 * x3 = -4    -->  x3 = 2
   x2 + 2  = 4     -->  x2 = 2
   2*x1 + 2 + 2 = 8 --> x1 = 2
@@ -118,8 +119,8 @@ La eliminación gaussiana cuesta $O(n^3)$ operaciones. Para un sistema $1000 \ti
 Sin pivoteo, la eliminación gaussiana puede fallar o producir basura. Si un elemento pivote es cero, divides por cero. Si es pequeño, amplificas los errores de redondeo.
 
 ```
-Bad pivot:                       With partial pivoting:
-| 0.001  1 | 1.001 |            Swap rows first:
+Pivote malo:                      Con pivoteo parcial:
+| 0.001  1 | 1.001 |            Intercambia filas primero:
 | 1      1 | 2     |            | 1      1 | 2     |
                                  | 0.001  1 | 1.001 |
 m = 1/0.001 = 1000              m = 0.001/1 = 0.001
@@ -127,9 +128,9 @@ R2 = R2 - 1000*R1               R2 = R2 - 0.001*R1
 | 0.001  1     | 1.001   |      | 1      1     | 2     |
 | 0     -999   | -999.0  |      | 0      0.999 | 0.999 |
 
-x2 = 1.000 (correct)            x2 = 1.000 (correct)
-x1 = (1.001 - 1)/0.001          x1 = (2 - 1)/1 = 1.000 (correct)
-   = 0.001/0.001 = 1.000        Stable because the multiplier is small.
+x2 = 1.000 (correcto)            x2 = 1.000 (correcto)
+x1 = (1.001 - 1)/0.001          x1 = (2 - 1)/1 = 1.000 (correcto)
+   = 0.001/0.001 = 1.000        Estable porque el multiplicador es pequeño.
 ```
 
 En aritmética de punto flotante con precisión limitada, la versión sin pivoteo puede perder dígitos significativos. El pivoteo parcial siempre selecciona el pivote disponible más grande para minimizar la amplificación del error.
@@ -152,9 +153,9 @@ A = L @ U
 \begin{aligned}
 Ax &= b \\
 LUx &= b \\
-&\text{Let } y = Ux\text{:} \\
-Ly &= b \quad \text{(forward substitution, } O(n^2)\text{)} \\
-Ux &= y \quad \text{(back substitution, } O(n^2)\text{)}
+&\text{Sea } y = Ux\text{:} \\
+Ly &= b \quad \text{(sustitución hacia adelante, } O(n^2)\text{)} \\
+Ux &= y \quad \text{(sustitución hacia atrás, } O(n^2)\text{)}
 \end{aligned}
 ```
 
@@ -171,29 +172,29 @@ Una matriz ortogonal tiene la propiedad $Q^T Q = I$. Sus columnas son vectores o
 ```
 A = Q @ R
 
-Q has orthonormal columns: Q^T Q = I
-R is upper triangular
+Q tiene columnas ortonormales: Q^T Q = I
+R es triangular superior
 
-To solve Ax = b:
+Para resolver Ax = b:
   QRx = b
-  Rx = Q^T b    (just multiply by Q^T, no inversion needed)
-  Back substitute to get x.
+  Rx = Q^T b    (solo multiplica por Q^T, no hace falta invertir)
+  Sustituye hacia atrás para obtener x.
 ```
 
 QR es numéricamente más estable que LU para resolver problemas de mínimos cuadrados. El proceso de Gram-Schmidt construye $Q$ columna por columna:
 
 ```
-Given columns a1, a2, ... of A:
+Dadas las columnas a1, a2, ... de A:
 
 q1 = a1 / ||a1||
 
-q2 = a2 - (a2 . q1) * q1        (subtract projection onto q1)
-q2 = q2 / ||q2||                (normalize)
+q2 = a2 - (a2 . q1) * q1        (resta la proyección sobre q1)
+q2 = q2 / ||q2||                (normaliza)
 
 q3 = a3 - (a3 . q1) * q1 - (a3 . q2) * q2
 q3 = q3 / ||q3||
 
-R[i][j] = qi . aj    for i <= j
+R[i][j] = qi . aj    para i <= j
 ```
 
 Cada paso elimina la componente a lo largo de todos los vectores $q$ anteriores, dejando solo la nueva dirección ortogonal.
@@ -226,9 +227,9 @@ En los procesos gaussianos, factorizas la matriz kernel $K$ con Cholesky y luego
 Si $A$ es $m \times n$ con $m > n$ (más ecuaciones que incógnitas), el sistema está sobredeterminado. No existe solución exacta. En su lugar, minimizas el error cuadrático:
 
 ```
-minimize ||Ax - b||^2
+minimiza ||Ax - b||^2
 
-This is the sum of squared residuals:
+Esto es la suma de residuos al cuadrado:
   sum((A[i,:] @ x - b[i])^2 for i in range(m))
 ```
 
@@ -241,19 +242,19 @@ A^T A x = A^T b
 Deducción: expande $\lVert Ax - b \rVert^2 = (Ax - b)^T (Ax - b) = x^T A^T A x - 2 x^T A^T b + b^T b$. Toma el gradiente con respecto a $x$ e iguala a cero: $2 A^T A x - 2 A^T b = 0$.
 
 ```
-Original system (overdetermined, 4 equations, 2 unknowns):
+Sistema original (sobredeterminado, 4 ecuaciones, 2 incógnitas):
 | 1  1 |         | 3 |
-| 1  2 | x     = | 5 |       No exact x satisfies all 4 equations.
+| 1  2 | x     = | 5 |       Ningún x exacto satisface las 4 ecuaciones.
 | 1  3 |         | 6 |
 | 1  4 |         | 8 |
 
-Normal equations:
+Ecuaciones normales:
 A^T A = | 4  10 |    A^T b = | 22 |
         | 10 30 |            | 63 |
 
-Solve: x = [1.5, 1.7]
+Resuelve: x = [1.5, 1.7]
 
-This is linear regression. x[0] is the intercept, x[1] is the slope.
+Esto es regresión lineal. x[0] es la intersección, x[1] la pendiente.
 ```
 
 ### Ecuaciones normales = regresión lineal
@@ -287,7 +288,7 @@ La pseudoinversa $A^+$ generaliza la inversión de matrices a matrices no cuadra
 ```math
 \begin{aligned}
 x &= A^+ b \\[4pt]
-\text{where } A^+ &= V \Sigma^+ U^T \quad \text{(computed via SVD)}
+\text{donde } A^+ &= V \Sigma^+ U^T \quad \text{(calculada mediante la SVD)}
 \end{aligned}
 ```
 
@@ -321,12 +322,12 @@ El número de condición mide cuán sensible es la solución ante pequeños camb
 donde $\sigma_{\max}$ y $\sigma_{\min}$ son el mayor y el menor valor singular.
 
 ```
-Well-conditioned (kappa ~ 1):        Ill-conditioned (kappa ~ 10^15):
-Small change in b -->                Small change in b -->
-small change in x                    huge change in x
+Bien condicionado (kappa ~ 1):        Mal condicionado (kappa ~ 10^15):
+Cambio pequeño en b -->                Cambio pequeño en b -->
+cambio pequeño en x                    cambio enorme en x
 
 | 2  0 |   kappa = 2/1 = 2          | 1   1          |   kappa ~ 10^15
-| 0  1 |   safe to solve            | 1   1+10^(-15) |   solution is garbage
+| 0  1 |   se puede resolver            | 1   1+10^(-15) |   la solución es basura
 ```
 
 Reglas prácticas:
@@ -343,12 +344,12 @@ Para sistemas dispersos muy grandes (millones de incógnitas), los métodos dire
 El gradiente conjugado (CG) resuelve $Ax = b$ cuando $A$ es simétrica definida positiva. Encuentra la solución exacta en a lo sumo $n$ iteraciones (en aritmética exacta), pero normalmente converge mucho más rápido si los valores propios de $A$ están agrupados.
 
 ```
-Algorithm sketch:
-  x0 = initial guess (often zero)
-  r0 = b - A x0           (residual)
-  p0 = r0                 (search direction)
+Borrador del algoritmo:
+  x0 = estimación inicial (a menudo cero)
+  r0 = b - A x0           (residuo)
+  p0 = r0                 (dirección de búsqueda)
 
-  For k = 0, 1, 2, ...:
+  Para k = 0, 1, 2, ...:
     alpha = (rk . rk) / (pk . A pk)
     x_{k+1} = xk + alpha * pk
     r_{k+1} = rk - alpha * A pk
@@ -589,7 +590,7 @@ Esta lección produce:
 | Número de condición | "Cuán confiable es esta respuesta" | $\kappa = \sigma_{\max} / \sigma_{\min}$. Mide la sensibilidad ante perturbaciones de la entrada. Se pierden alrededor de $\log_{10}(\kappa)$ dígitos de precisión. |
 | Regresión ridge | "Mínimos cuadrados regularizados" | Resolver $(X^T X + \lambda I) w = X^T y$. Añadir $\lambda I$ mejora el condicionamiento y encoge los pesos hacia cero. Evita el sobreajuste. |
 | Gradiente conjugado | "Ax=b iterativo para matrices grandes" | Un solver iterativo para sistemas simétricos definidos positivos. Converge en a lo sumo $n$ pasos. Práctico para sistemas dispersos grandes donde factorizar es demasiado costoso. |
-| Sistema sobredeterminado | "Más datos que parámetros" | $m > n$ en un sistema $m\text{-by-}n$. No existe solución exacta. Los mínimos cuadrados encuentran la mejor aproximación. Este es todo problema de regresión. |
+| Sistema sobredeterminado | "Más datos que parámetros" | $m > n$ en un sistema $m\text{-por-}n$. No existe solución exacta. Los mínimos cuadrados encuentran la mejor aproximación. Este es todo problema de regresión. |
 | Sustitución hacia atrás | "Resolver de abajo hacia arriba" | Dado un sistema triangular superior, resuelve primero la última ecuación y luego sustituye hacia atrás. $O(n^2)$. |
 | Sustitución hacia adelante | "Resolver de arriba hacia abajo" | Dado un sistema triangular inferior, resuelve primero la primera ecuación y luego sustituye hacia adelante. $O(n^2)$. Se usa en el paso L de las resoluciones LU. |
 

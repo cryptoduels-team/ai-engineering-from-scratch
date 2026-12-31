@@ -1,63 +1,63 @@
-# Reuse the policy inside the real ADK path
+# Reutiliza la política dentro de la ruta real de ADK
 
-> A login ticket chooses read_account and access-recovery guidance. The fixture specialist replies using that guidance, and the final handoff stores the reply. A request for read_invoice under the access route raises PermissionError before a graph is run. Optional tests inspect model requests to ensure raw email and example keys did not cross the boundary.
+> Un ticket de login elige read_account y la guía access-recovery. El especialista de la fixture responde con esa guía y el traspaso final guarda la respuesta. Una petición de read_invoice bajo la ruta access lanza PermissionError antes de ejecutar ningún grafo. Las pruebas opcionales inspeccionan las peticiones al modelo para asegurar que el correo crudo y las claves de ejemplo no cruzaron la frontera.
 
-**Type:** Build
-**Stage:** 4 of 4
-**Time:** About 2 hours
+**Tipo:** Construcción
+**Etapa:** 4 de 4
+**Tiempo:** Unas 2 horas
 
-## The useful boundary
+## Alcance práctico
 
-Compose the earlier lessons before importing or calling the framework. A cleaned, routed ticket receives one authorized read capability and authored guidance with a source ID. Ambiguous tickets escalate before any model call. A supplied model route cannot override this gate. ADK then propagates route and response through a real Workflow with two LlmAgent instances.
+Compón las lecciones anteriores antes de importar o llamar al framework. Un ticket limpio y enrutado recibe una capacidad de lectura autorizada y una guía creada con un ID de origen. Los tickets ambiguos escalan antes de cualquier llamada al modelo. Una ruta propuesta por el modelo no puede saltarse esta compuerta. Después ADK propaga la ruta y la respuesta por un Workflow real con dos instancias de LlmAgent.
 
 ```figure
 pj-support-agent-with-google-adk-4
 ```
 
-## Work the example
+## Resuelve el ejemplo
 
-A login ticket chooses read_account and access-recovery guidance. The fixture specialist replies using that guidance, and the final handoff stores the reply. A request for read_invoice under the access route raises PermissionError before a graph is run. Optional tests inspect model requests to ensure raw email and example keys did not cross the boundary.
+Un ticket de login elige read_account y la guía access-recovery. El especialista de la fixture responde con esa guía y el traspaso final guarda la respuesta. Una petición de read_invoice bajo la ruta access lanza PermissionError antes de ejecutar ningún grafo. Las pruebas opcionales inspeccionan las peticiones al modelo para asegurar que el correo crudo y las claves de ejemplo no cruzaron la frontera.
 
-Write the returned fields and the expected side-effect count before coding. Keep a second input that should fail so the successful example cannot become a hard-coded answer.
+Escribe los campos devueltos y el número esperado de efectos secundarios antes de programar. Guarda una segunda entrada que deba fallar para que el ejemplo correcto no se convierta en una respuesta fija.
 
-## Build the contract
+## Define el contrato
 
-Implement `prepare_support, support_ticket, export_support in support.py; collect_events, run_adk in adk_adapter.py` in your learner workspace. Preserve the exported names and continue using earlier stages rather than duplicating their policies.
+Implementa `prepare_support, support_ticket, export_support in support.py; collect_events, run_adk in adk_adapter.py` en tu espacio de trabajo del aprendiz. Conserva los nombres exportados y sigue usando las etapas anteriores en lugar de duplicar sus políticas.
 
-Default ADK models are explicitly injected deterministic fixtures. Passing --adk --model YOUR_MODEL selects an actual ADK provider and requires its credentials. Even a live reply remains a draft requiring review; a prompt is not a proof of grounding. The capability is a local authored knowledge read in this example, not a connection to a billing or account service.
+Los modelos ADK predeterminados son fixtures deterministas inyectadas de forma explícita. Pasar --adk --model YOUR_MODEL selecciona un proveedor ADK real y exige sus credenciales. Incluso una respuesta en vivo sigue siendo un borrador que requiere revisión; un prompt no es una prueba de fundamento. En este ejemplo la capacidad es una lectura local de conocimiento creado a mano, no una conexión a un servicio de facturación o de cuentas.
 
-The starter supplies `KNOWLEDGE`, an original three-record dictionary keyed by specialist. Each value contains a stable source ID and guidance text: `billing-receipts`, `access-recovery` or `platform-status`. Treat this as input data. You implement the validation, authorization, composition and export around it.
+El starter suministra `KNOWLEDGE`, un diccionario original de tres registros con clave por especialista. Cada valor contiene un ID de origen estable y un texto de guía: `billing-receipts`, `access-recovery` o `platform-status`. Trátalo como dato de entrada. Tú implementas a su alrededor la validación, la autorización, la composición y la exportación.
 
-`prepare_support` returns `ticket`, `session`, `tool` and `evidence`. Evidence is `{"source_id": id, "text": guidance}`. An unsupported or tied route has an escalated session and null tool/evidence. A disallowed explicit tool raises `PermissionError`. `support_ticket` adds a method label and stores the selected guidance as the session response for the deterministic baseline. `export_support` writes that result to support.json and an escaped review page to index.html.
+`prepare_support` devuelve `ticket`, `session`, `tool` y `evidence`. La evidencia es `{"source_id": id, "text": guidance}`. Una ruta no admitida o empatada da una sesión escalada con tool y evidence nulos. Una herramienta explícita no permitida lanza `PermissionError`. `support_ticket` añade una etiqueta de método y guarda la guía seleccionada como respuesta de la sesión para la línea base determinista. `export_support` escribe ese resultado en support.json y una página de revisión escapada en index.html.
 
-`collect_events` accepts dictionaries with `author`, `text` and optional `state_delta`. Require a nonempty author, skip empty text and return rows with `agent`, `text` and a copied `state_delta`. The ADK result keeps the prepared fields and adds `events`, `state`, `handoff_prompt`, `model_requests` and `method`. State holds route and response. The resolved specialist prompt begins `Use the route billing` for a billing ticket. Record local fixture requests so tests can inspect the exact redacted boundary. An escalation returns empty events and requests before importing or running a model.
+`collect_events` acepta diccionarios con `author`, `text` y `state_delta` opcional. Exige un autor no vacío, omite el texto vacío y devuelve filas con `agent`, `text` y una copia de `state_delta`. El resultado de ADK conserva los campos preparados y añade `events`, `state`, `handoff_prompt`, `model_requests` y `method`. El estado guarda route y response. El prompt resuelto del especialista empieza por `Use the route billing` para un ticket de billing. Registra las peticiones de las fixtures locales para que las pruebas puedan inspeccionar la frontera censurada exacta. Una escalada devuelve events y requests vacíos antes de importar o ejecutar un modelo.
 
-## Hints
+## Pistas
 
-Inspect events, final session state and the exported draft together. Framework-independent tests validate composition; --optional runs actual ADK 2.10.0 tests. A missing SDK is a skip, and strict optional grading fails rather than implying framework proficiency.
+Inspecciona juntos los eventos, el estado final de la sesión y el borrador exportado. Las pruebas independientes del framework validan la composición; --optional ejecuta pruebas reales de ADK 2.10.0. Si falta el SDK se produce un skip, y la calificación estricta de lo opcional falla en lugar de dar por supuesto que dominas el framework.
 
-## Verify your work
+## Comprueba tu trabajo
 
 ```bash
 python3 scripts/project_test.py support-agent-with-google-adk --init my-support-agent-with-google-adk
 python3 scripts/project_test.py support-agent-with-google-adk --stage 4 --path my-support-agent-with-google-adk --strict
 ```
 
-Initialize once. Cumulative tests import your workspace and preserve your earlier source. A reference-solution run verifies the teaching implementation and never grants a learner certificate. Optional SDK checks require the dependencies and commands in the project README.
+Inicializa una sola vez. Las pruebas acumulativas importan tu espacio de trabajo y conservan tu código anterior. Una ejecución de la solución de referencia verifica la implementación didáctica y nunca concede un certificado al aprendiz. Las comprobaciones opcionales del SDK requieren las dependencias y los comandos del README del proyecto.
 
-## Inspect the result
+## Examina el resultado
 
-Which data is shared between the deterministic baseline and ADK? Why should a model-proposed route be prevented from silently expanding permissions?
+¿Qué datos se comparten entre la línea base determinista y ADK? ¿Por qué debería impedirse que una ruta propuesta por un modelo amplíe permisos en silencio?
 
-The completed project produces an HTML review page and support.json with the redacted ticket, selected capability, source guidance, reply or escalation and state history.
+El proyecto completo produce una página HTML de revisión y support.json con el ticket censurado, la capacidad seleccionada, la guía de origen, la respuesta o la escalada y el historial de estado.
 
 ```bash
 cd projects/support-agent-with-google-adk/solution
 python3 main.py --ticket fixtures/ticket.json --out support-output
 ```
 
-Replace the fixture with a small input from your own workflow. Keep expected outcomes and observed evidence together, then retain a separate set of cases for evaluation. Provider request tests establish serialization and control flow; they do not establish model quality.
+Sustituye la fixture por una entrada pequeña de tu propio flujo de trabajo. Conserva juntos los resultados esperados y la evidencia observada, y reserva después un conjunto aparte de casos para evaluar. Las pruebas de peticiones al proveedor establecen la serialización y el flujo de control; no establecen la calidad del modelo.
 
-## Primary reference
+## Referencia principal
 
-[Official API documentation](https://google.github.io/adk-docs/). The implementation, policy choices and examples are original.
+[Documentación oficial de la API](https://google.github.io/adk-docs/). La implementación, las decisiones de política y los ejemplos son originales.

@@ -22,9 +22,9 @@
   var DATA = {"function":"grade","start":48,"end":166,"gapEnd":176,"instructions":[{"a":48,"n":1,"b":"55","t":"pushq %rbp","f":"next","g":null},{"a":49,"n":3,"b":"48 89 e5","t":"movq %rsp, %rbp","f":"next","g":null},{"a":52,"n":3,"b":"89 7d f8","t":"movl %edi, -0x8(%rbp)","f":"next","g":null},{"a":55,"n":4,"b":"48 63 45 f8","t":"movslq -0x8(%rbp), %rax","f":"next","g":null},{"a":59,"n":7,"b":"48 69 c0 67 66 66 66","t":"imulq $0x66666667, %rax, %rax","f":"next","g":null},{"a":66,"n":3,"b":"48 89 c1","t":"movq %rax, %rcx","f":"next","g":null},{"a":69,"n":4,"b":"48 c1 f9 22","t":"sarq $0x22, %rcx","f":"next","g":null},{"a":73,"n":2,"b":"89 ca","t":"movl %ecx, %edx","f":"next","g":null},{"a":75,"n":4,"b":"48 c1 e8 3f","t":"shrq $0x3f, %rax","f":"next","g":null},{"a":79,"n":2,"b":"89 c1","t":"movl %eax, %ecx","f":"next","g":null},{"a":81,"n":2,"b":"89 d0","t":"movl %edx, %eax","f":"next","g":null},{"a":83,"n":4,"b":"8d 44 08 fa","t":"leal -0x6(%rax,%rcx), %eax","f":"next","g":null},{"a":87,"n":2,"b":"89 c1","t":"movl %eax, %ecx","f":"next","g":null},{"a":89,"n":4,"b":"48 89 4d f0","t":"movq %rcx, -0x10(%rbp)","f":"next","g":null},{"a":93,"n":3,"b":"83 e8 04","t":"subl $0x4, %eax","f":"next","g":null},{"a":96,"n":2,"b":"77 38","t":"ja 0x9a","f":"branch","g":154},{"a":98,"n":4,"b":"48 8b 45 f0","t":"movq -0x10(%rbp), %rax","f":"next","g":null},{"a":102,"n":7,"b":"48 8d 0d 00 00 00 00","t":"leaq (%rip), %rcx","f":"next","g":null},{"a":109,"n":4,"b":"48 63 04 81","t":"movslq (%rcx,%rax,4), %rax","f":"next","g":null},{"a":113,"n":3,"b":"48 01 c8","t":"addq %rcx, %rax","f":"next","g":null},{"a":116,"n":2,"b":"ff e0","t":"jmpq *%rax","f":"indirect-jump","g":null},{"a":118,"n":7,"b":"c7 45 fc 04 00 00 00","t":"movl $0x4, -0x4(%rbp)","f":"next","g":null},{"a":125,"n":2,"b":"eb 22","t":"jmp 0xa1","f":"jump","g":161},{"a":127,"n":7,"b":"c7 45 fc 03 00 00 00","t":"movl $0x3, -0x4(%rbp)","f":"next","g":null},{"a":134,"n":2,"b":"eb 19","t":"jmp 0xa1","f":"jump","g":161},{"a":136,"n":7,"b":"c7 45 fc 02 00 00 00","t":"movl $0x2, -0x4(%rbp)","f":"next","g":null},{"a":143,"n":2,"b":"eb 10","t":"jmp 0xa1","f":"jump","g":161},{"a":145,"n":7,"b":"c7 45 fc 01 00 00 00","t":"movl $0x1, -0x4(%rbp)","f":"next","g":null},{"a":152,"n":2,"b":"eb 07","t":"jmp 0xa1","f":"jump","g":161},{"a":154,"n":7,"b":"c7 45 fc 00 00 00 00","t":"movl $0x0, -0x4(%rbp)","f":"next","g":null},{"a":161,"n":3,"b":"8b 45 fc","t":"movl -0x4(%rbp), %eax","f":"next","g":null},{"a":164,"n":1,"b":"5d","t":"popq %rbp","f":"next","g":null},{"a":165,"n":1,"b":"c3","t":"retq","f":"return","g":null},{"a":166,"n":10,"b":"66 2e 0f 1f 84 00 00 00 00 00","t":"nopw %cs:(%rax,%rax)","f":"next","g":null}],"layers":{"48":0,"98":1,"145":2,"136":2,"127":2,"118":2,"154":1,"161":3,"166":4},"table":{"at":".rodata+0x0","count":5,"targets":[118,127,136,145],"jump":116},"methods":{"linear":{"order":[48,49,52,55,59,66,69,73,75,79,81,83,87,89,93,96,98,102,109,113,116,118,125,127,134,136,143,145,152,154,161,164,165,166],"blocks":[{"s":48,"e":98,"n":16},{"s":98,"e":118,"n":5},{"s":118,"e":127,"n":2},{"s":127,"e":136,"n":2},{"s":136,"e":145,"n":2},{"s":145,"e":154,"n":2},{"s":154,"e":161,"n":1},{"s":161,"e":166,"n":3},{"s":166,"e":176,"n":1}],"edges":[{"f":48,"t":154,"k":"taken"},{"f":48,"t":98,"k":"fallthrough"},{"f":118,"t":161,"k":"jump"},{"f":127,"t":161,"k":"jump"},{"f":136,"t":161,"k":"jump"},{"f":145,"t":161,"k":"jump"},{"f":154,"t":161,"k":"fallthrough"}]},"descent":{"order":[48,49,52,55,59,66,69,73,75,79,81,83,87,89,93,96,98,102,109,113,116,154,161,164,165],"blocks":[{"s":48,"e":98,"n":16},{"s":98,"e":118,"n":5},{"s":154,"e":166,"n":4}],"edges":[{"f":48,"t":154,"k":"taken"},{"f":48,"t":98,"k":"fallthrough"}],"unresolved":[116]},"table":{"order":[48,49,52,55,59,66,69,73,75,79,81,83,87,89,93,96,98,102,109,113,116,118,125,161,164,165,127,134,136,143,145,152,154],"blocks":[{"s":48,"e":98,"n":16},{"s":98,"e":118,"n":5},{"s":118,"e":127,"n":2},{"s":127,"e":136,"n":2},{"s":136,"e":145,"n":2},{"s":145,"e":154,"n":2},{"s":154,"e":161,"n":1},{"s":161,"e":166,"n":3}],"edges":[{"f":48,"t":154,"k":"taken"},{"f":48,"t":98,"k":"fallthrough"},{"f":98,"t":118,"k":"table"},{"f":98,"t":127,"k":"table"},{"f":98,"t":136,"k":"table"},{"f":98,"t":145,"k":"table"},{"f":118,"t":161,"k":"jump"},{"f":127,"t":161,"k":"jump"},{"f":136,"t":161,"k":"jump"},{"f":145,"t":161,"k":"jump"},{"f":154,"t":161,"k":"fallthrough"}],"unresolved":[]}}};
 
   var METHODS = [
-    { id: 'linear', label: 'linear sweep', verdict: 'linear sweep' },
-    { id: 'descent', label: 'recursive descent', verdict: 'recursive descent' },
-    { id: 'table', label: 'descent + jump table', verdict: 'descent with the jump table' }
+    { id: 'linear', label: 'barrido lineal', verdict: 'barrido lineal' },
+    { id: 'descent', label: 'descenso recursivo', verdict: 'descenso recursivo' },
+    { id: 'table', label: 'descenso + tabla de saltos', verdict: 'descenso con la tabla de saltos' }
   ];
 
   var W = 520;
@@ -216,15 +216,15 @@
 
   function verdictText(method, summary) {
     var name = METHODS[methodIndex(method)].verdict;
-    var parts = [summary.blocks.length + (summary.blocks.length === 1 ? ' block' : ' blocks'), summary.edges.length + (summary.edges.length === 1 ? ' edge' : ' edges')];
-    parts.push(summary.codeBytes + ' of ' + summary.codeTotal + ' code bytes');
-    if (summary.padBytes > 0) parts.push(summary.padBytes + ' padding bytes decoded as code');
-    if (summary.done && summary.codeBytes < summary.codeTotal) parts.push((summary.codeTotal - summary.codeBytes) + ' code bytes never reached');
+    var parts = [summary.blocks.length + (summary.blocks.length === 1 ? ' bloque' : ' bloques'), summary.edges.length + (summary.edges.length === 1 ? ' arista' : ' aristas')];
+    parts.push(summary.codeBytes + ' de ' + summary.codeTotal + ' bytes de código');
+    if (summary.padBytes > 0) parts.push(summary.padBytes + ' bytes de padding decodificados como código');
+    if (summary.done && summary.codeBytes < summary.codeTotal) parts.push((summary.codeTotal - summary.codeBytes) + ' bytes de código nunca alcanzados');
     if (summary.jumpClaimed && DATA.table) {
-      if (method === 'table') parts.push(DATA.table.targets.length + ' targets read from ' + DATA.table.at);
-      else parts.push('jmpq *%rax at ' + hex(DATA.table.jump) + ' unresolved');
+      if (method === 'table') parts.push(DATA.table.targets.length + ' objetivos leídos de ' + DATA.table.at);
+      else parts.push('jmpq *%rax en ' + hex(DATA.table.jump) + ' sin resolver');
     }
-    var head = summary.done ? name + ', finished: ' : name + ', step ' + summary.step + ' of ' + summary.total + ': ';
+    var head = summary.done ? name + ', terminado: ' : name + ', paso ' + summary.step + ' de ' + summary.total + ': ';
     return head + parts.join(', ') + '.';
   }
 
@@ -254,16 +254,16 @@
         fill: fill, stroke: stroke, 'stroke-width': stroke === INK ? '1.5' : '1'
       }));
     }
-    svg.appendChild(text(STRIP_X, STRIP_Y + 4 * PITCH + 14, 'bytes ' + hex(DATA.start) + ' to ' + hex(DATA.gapEnd) + ', code ends at ' + hex(DATA.end), MUTE, 'start', 11.5));
+    svg.appendChild(text(STRIP_X, STRIP_Y + 4 * PITCH + 14, 'bytes ' + hex(DATA.start) + ' a ' + hex(DATA.gapEnd) + ', el código termina en ' + hex(DATA.end), MUTE, 'start', 11.5));
   }
 
   function blockLines(block) {
     var last = lastInstruction(block);
     var count = block.n;
-    var lines = [hex(block.s) + '-' + hex(block.e), count + ' insn, ' + (block.e - block.s) + ' B'];
+    var lines = [hex(block.s) + '-' + hex(block.e), count + ' instr, ' + (block.e - block.s) + ' B'];
     if (block.s >= DATA.end) lines.push('padding');
     else if (last && (last.f === 'jump' || last.f === 'branch' || last.f === 'return' || last.f === 'indirect-jump')) lines.push(last.t.length > 16 ? last.t.split(' ')[0] : last.t);
-    else lines.push('falls to ' + hex(block.e));
+    else lines.push('cae a ' + hex(block.e));
     return lines;
   }
 
@@ -346,15 +346,15 @@
     var current = el('div', { class: 're33__current' });
     var verdict = el('div', { class: 're33__verdict', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     var methodButtons = [];
-    var stepButton = el('button', { type: 'button' }, ['step']);
-    var runButton = el('button', { type: 'button' }, ['run to end']);
-    var resetButton = el('button', { type: 'button' }, ['reset']);
+    var stepButton = el('button', { type: 'button' }, ['paso']);
+    var runButton = el('button', { type: 'button' }, ['ejecutar hasta el fin']);
+    var resetButton = el('button', { type: 'button' }, ['reiniciar']);
 
     function render() {
       var summary = summarize(state.method, state.step);
       var i;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Bytes claimed and control-flow graph of grade under one disassembly method')]));
+      svg.appendChild(svgEl('title', { id: titleId }, [document.createTextNode('Bytes reclamados y grafo de flujo de control de grade bajo un método de desensamblado')]));
       svg.appendChild(svgEl('desc', { id: descId }, [document.createTextNode(verdictText(state.method, summary))]));
       var defs = svgEl('defs');
       var marker = svgEl('marker', { id: markerId, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
@@ -369,15 +369,15 @@
       setDisabled(runButton, summary.done);
       setDisabled(resetButton, state.step === 0);
       if (summary.current) {
-        current.textContent = 'step ' + summary.step + ' of ' + summary.total + ': ' + hex(summary.current.a) + '  ' + summary.current.b + '  ' + summary.current.t;
+        current.textContent = 'paso ' + summary.step + ' de ' + summary.total + ': ' + hex(summary.current.a) + '  ' + summary.current.b + '  ' + summary.current.t;
       } else {
-        current.textContent = 'step 0 of ' + summary.total + ': nothing decoded yet, press step';
+        current.textContent = 'paso 0 de ' + summary.total + ': aún no se decodifica nada, presiona paso';
       }
       verdict.textContent = verdictText(state.method, summary);
       verdict.setAttribute('data-tone', (summary.padBytes > 0 || (summary.done && summary.codeBytes < summary.codeTotal)) ? 'warn' : 'pass');
     }
 
-    var methodRow = el('div', { class: 're33__row re33__row--methods', role: 'group', 'aria-label': 'Disassembly method' });
+    var methodRow = el('div', { class: 're33__row re33__row--methods', role: 'group', 'aria-label': 'Método de desensamblado' });
     METHODS.forEach(function (method) {
       var button = el('button', { type: 'button', 'aria-pressed': 'false' }, [method.label]);
       button.addEventListener('click', function () {
@@ -393,20 +393,20 @@
     resetButton.addEventListener('click', function () { state.step = 0; render(); });
 
     var controls = el('div', { class: 're33__controls' }, [
-      el('div', {}, [el('div', { class: 're33__group-label' }, ['method']), methodRow]),
-      el('div', {}, [el('div', { class: 're33__group-label' }, ['stepper']), el('div', { class: 're33__row' }, [stepButton, runButton, resetButton])])
+      el('div', {}, [el('div', { class: 're33__group-label' }, ['método']), methodRow]),
+      el('div', {}, [el('div', { class: 're33__group-label' }, ['pasos']), el('div', { class: 're33__row' }, [stepButton, runButton, resetButton])])
     ]);
 
     host.appendChild(el('div', { class: 'lf re33' }, [
-      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['SWEEP VS DESCENT']), el('span', {}, ['grade at -O0, 128 bytes'])]),
+      el('div', { class: 'lf-head' }, [el('span', { class: 'lf-label' }, ['BARRIDO VS DESCENSO']), el('span', {}, ['grade en -O0, 128 bytes'])]),
       el('div', { class: 'lf-body' }, [
-        el('p', { class: 're33__note' }, ['Pick a method, press reset, then step. Each step decodes one instruction of grade from ledger-x86_64-O0.o. The strip shows which bytes the method has claimed, the graph shows the blocks and edges it has found so far.']),
+        el('p', { class: 're33__note' }, ['Elige un método, presiona reiniciar, luego avanza. Cada paso decodifica una instrucción de grade desde ledger-x86_64-O0.o. La tira muestra qué bytes ha reclamado el método, el grafo muestra los bloques y aristas que ha encontrado hasta ahora.']),
         controls,
         el('div', { class: 're33__scroll' }, [svg]),
         current,
         verdict
       ]),
-      el('div', { class: 'lf-cap' }, ['Blue cells are bytes the method decoded as instructions. Amber cells are padding bytes after the last retq that a method decoded as code. Grey cells are bytes nothing has claimed. A solid box is a basic block the method found, a dashed box is a block it has not found. Arrows are the edges the method knows, dashed arrows come from the jump table in .rodata.'])
+      el('div', { class: 'lf-cap' }, ['Las celdas azules son bytes que el método decodificó como instrucciones. Las celdas ámbar son bytes de padding después del último retq que un método decodificó como código. Las celdas grises son bytes que nada ha reclamado. Una caja sólida es un bloque básico que el método encontró, una caja discontinua es un bloque que no ha encontrado. Las flechas son las aristas que el método conoce, las flechas discontinuas vienen de la tabla de saltos en .rodata.'])
     ]));
     render();
   }

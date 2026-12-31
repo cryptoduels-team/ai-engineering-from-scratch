@@ -2,10 +2,10 @@
 
 > Los documentos no son fotos. Un PDF, un artículo científico, una factura o un formulario manuscrito tiene layout, tablas, diagramas, notas al pie, encabezados y una estructura semántica que la comprensión simple de imágenes no puede capturar. El stack pre-VLM era un pipeline: Tesseract OCR + LayoutLMv3 + heurísticas de extracción de tablas. La ola VLM lo reemplazó con modelos OCR-free — Donut (2022), Nougat (2023), DocLLM (2023) — que emiten markup estructurado directamente. Para 2026 la frontera es simplemente "pasar la imagen de la página a Claude Opus 4.7 a 2576px nativos", y la salida de markup estructurado sale gratis. Esta lección recorre el arco de las tres eras de la IA de documentos.
 
-**Type:** Build
-**Languages:** Python (stdlib, esqueleto de parser de documentos consciente del layout), TypeScript
-**Prerequisites:** Fase 12 · 05 (LLaVA), Fase 5 (NLP)
-**Time:** ~180 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib, esqueleto de parser de documentos consciente del layout), TypeScript
+**Prerrequisitos:** Fase 12 · 05 (LLaVA), Fase 5 (NLP)
+**Tiempo:** ~180 minutos
 
 ## Objetivos de aprendizaje
 

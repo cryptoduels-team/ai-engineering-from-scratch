@@ -1,8 +1,8 @@
 # Requisitos de seguridad
 
-> Las secciones 13 y 14 listan qué debe y qué debería revisar un servidor y un cliente, y la mayoría de esas revisiones recaen sobre datos que envió otro agente.
+> Las secciones 13 y 14 listan qué debe y qué debería revisar un servidor y un cliente, y casi todas esas revisiones recaen sobre datos que envió otro agente.
 
-El planner lee `review.json` de `code-reviewer` y los chunks de `test-log.txt` de `test-runner`, registra un webhook en `localhost:41250`, y envía un bearer token a `deployer`. Cada paso cruza una frontera entre dos partes, y ningún campo de A2A marca lo que la cruza como seguro. Las secciones 13 y 14 de la especificación dicen qué debe revisar cada lado en esas fronteras.
+El planner lee `review.json` de `code-reviewer` y los chunks de `test-log.txt` de `test-runner`. También registra un webhook en `localhost:41250`, y envía un bearer token a `deployer`. Cada paso cruza una frontera entre dos partes, y ningún campo de A2A marca lo que la cruza como seguro. Las secciones 13 y 14 de la especificación dicen qué debe revisar cada lado en esas fronteras.
 
 Al terminar esta sección puedes nombrar la regla que aplica en cada frontera, y decir si el kit y los SDK la cumplen. [La figura](#fig-trust-boundaries) mapea seis fronteras en el kit, con la revisión de cada una.
 
@@ -10,13 +10,13 @@ Al terminar esta sección puedes nombrar la regla que aplica en cada frontera, y
 id: fig-trust-boundaries
 kind: layers
 title: fronteras de confianza en el kit, con una amenaza y una revisión en cada una
-claim: Los datos cruzan seis fronteras en el sistema del kit, y cada una necesita su propia revisión, porque A2A no etiqueta como seguro nada de lo que lleva.
+claim: Los datos cruzan seis fronteras en el sistema del kit, y cada una necesita su propia revisión porque A2A no etiqueta nada como seguro.
 caption: Lee cada fila de izquierda a derecha: dónde cruzan los datos, qué puede salir mal, y la revisión que pide la especificación. Las filas aparecen en el orden en que las encuentra el planner. Las revisiones violetas pertenecen al planner y las azules al agente remoto. From capture/out/15-push.http, 06-input-required.http, 11-errors.http, and 17-signed-card.txt.
 ```
 
 ## Los requisitos, y quién los cumple
 
-La tabla lista cada regla de §13 y §14 que liga a un servidor o a un cliente con un MUST o un SHOULD. La columna del kit dice dónde el kit cumple la regla o no. La columna de los SDK da la comparación de los seis SDK oficiales donde se hizo, con un enlace a la seccióndueña del detalle.
+La tabla lista cada regla de §13 y §14 que liga a un servidor o a un cliente con un MUST o un SHOULD. La columna del kit dice dónde el kit cumple la regla o no. La columna de los SDK da la comparación de los seis SDK oficiales donde se hizo, con enlace a la sección dueña.
 
 | Regla | El kit | Los SDK |
 |---|---|---|
@@ -38,7 +38,7 @@ Tres de esas reglas merecen más que una fila, porque los datos que custodian ll
 
 ## El texto son datos, aunque se lea como una orden
 
-**Inyección de prompt:** texto que llega como dato y que un modelo del lado receptor sigue como instrucción. Ningún campo de un part dice hasta dónde confiar en su contenido {{proto Part}}, y `review.json` se construyó a partir de un diff que escribieron otras personas.
+**Inyección de prompt:** texto que llega como dato y que un modelo del lado receptor sigue como instrucción. Ningún campo de un part dice hasta dónde confiar en su contenido {{proto Part}}. Y `review.json` se construyó a partir de un diff que escribieron otras personas.
 
 ```rule
 label: la entrada se revisa antes de leerse

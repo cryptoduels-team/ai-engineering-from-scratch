@@ -40,14 +40,14 @@ const k = (m, v) => cell(m, v).correct;
 
 module.exports = figure('fig-4-3', {
   height,
-  title: 'Structured output: la respuesta de cada task, por estrategia y modelo',
-  desc: `Una cuadrícula con una fila por modelo y estrategia y una columna por task: 20 tasks de chain y 19 tasks de SQL, cada una con herramientas de lookup. Un cuadrado azul es una respuesta estructurada correcta, un cuadrado rosa claro un valor incorrecto, un cuadrado vacío sin respuesta estructurada, y un cuadrado rosa sólido un error que lanzó. En Qwen3 4B, ToolStrategy no dio respuesta en ${39 - cell(Q4, 'tool').present} de 39 tasks y ProviderStrategy lanzó en ${cell(Q4, 'provider').n - cell(Q4, 'provider').present} de ${cell(Q4, 'provider').n}. Una segunda llamada al modelo que extrae la respuesta del texto final fue correcta en ${k(Q4, 'extract')} de 39 en Qwen3 4B, ${k('qwen3:8b', 'extract')} en Qwen3 8B y ${k('claude-haiku-5-5', 'extract')} en Claude Haiku 5.5. El texto libre leído por su último número fue correcto en ${k('claude-haiku-5-5', 'none')} de 39 en Haiku.`,
+  title: 'Salida estructurada: la respuesta de cada tarea, por estrategia y modelo',
+  desc: `Una cuadrícula con una fila por modelo y estrategia y una columna por tarea: 20 tareas de chain y 19 tareas de SQL, cada una con herramientas de búsqueda. Un cuadrado azul es una respuesta estructurada correcta, un cuadrado rosa claro un valor incorrecto, un cuadrado vacío sin respuesta estructurada, y un cuadrado rosa sólido un error que lanzó. En Qwen3 4B, ToolStrategy no dio respuesta en ${39 - cell(Q4, 'tool').present} de 39 tareas y ProviderStrategy lanzó en ${cell(Q4, 'provider').n - cell(Q4, 'provider').present} de ${cell(Q4, 'provider').n}. Una segunda llamada al modelo que extrae la respuesta del texto final fue correcta en ${k(Q4, 'extract')} de 39 en Qwen3 4B, ${k('qwen3:8b', 'extract')} en Qwen3 8B y ${k('claude-haiku-5-5', 'extract')} en Claude Haiku 5.5. El texto libre leído por su último número fue correcto en ${k('claude-haiku-5-5', 'none')} de 39 en Haiku.`,
 }, f => {
   f.kicker(20, 22, 'modelo');
   f.kicker(110, 22, 'estrategia');
   f.kicker(620, 22, 'correctas', { anchor: 'end' });
-  f.text((X0 + chainEnd) / 2, 42, 'chain, 20 tasks', { size: 11, anchor: 'middle', hue: 'ink-soft' });
-  f.text((sqlStart + XEND) / 2, 42, 'sql, 19 tasks', { size: 11, anchor: 'middle', hue: 'ink-soft' });
+  f.text((X0 + chainEnd) / 2, 42, 'chain, 20 tareas', { size: 11, anchor: 'middle', hue: 'ink-soft' });
+  f.text((sqlStart + XEND) / 2, 42, 'sql, 19 tareas', { size: 11, anchor: 'middle', hue: 'ink-soft' });
   f.rule(X0, 49, chainEnd, 49, { hue: 'ink-mute' });
   f.rule(sqlStart, 49, XEND, 49, { hue: 'ink-mute' });
   let y = Y0;
@@ -87,5 +87,5 @@ module.exports = figure('fig-4-3', {
   f.text(264, ly, 'vacía: sin respuesta', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(410, ly - 10, 9, 12, { fill: color('rose-ink'), stroke: 'none' });
   f.text(424, ly, 'lanzó un error', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 24, 'ProviderStrategy en Qwen3 4B corrió 10 de las tasks. Todas las runs en el Mac, Haiku por la API.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 24, 'ProviderStrategy en Qwen3 4B corrió 10 de las tareas. Todas las ejecuciones en el Mac, Haiku por la API.', { size: 11, serif: true, hue: 'ink-soft' });
 });

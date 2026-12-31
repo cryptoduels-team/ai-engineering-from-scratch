@@ -2,10 +2,10 @@
 
 > Las imágenes reales no son cuadrados de 224x224. Un recibo es 1:3, un gráfico es 16:9, un escaneo médico puede ser 4096x4096, una captura de móvil es 9:19.5. La respuesta de los VLM anteriores a 2024 — redimensionar todo a un cuadrado fijo — desechó la señal que hace funcionar el OCR, la comprensión de documentos y el análisis de escenas de alta resolución. NaViT (Google, 2023) demostró que se podían empaquetar parches de resolución variable en un único lote de transformer con enmascaramiento en bloque diagonal. El M-RoPE de Qwen2-VL (2024) eliminó por completo las tablas de posiciones absolutas. El AnyRes de LLaVA-NeXT dividió las imágenes de alta resolución en mosaicos: una base + sub-imágenes. La variante NaFlex de SigLIP 2 (2025) es ahora el codificador por defecto para los VLM abiertos que quieren un único checkpoint que sirva para todas las relaciones de aspecto. Esta lección implementa patch-n'-pack de principio a fin.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, empaquetador de parches + máscara en bloque diagonal)
-**Prerequisites:** Fase 12 · 01 (parches ViT), Fase 12 · 05 (LLaVA)
-**Time:** ~120 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, empaquetador de parches + máscara en bloque diagonal)
+**Prerrequisitos:** Fase 12 · 01 (parches ViT), Fase 12 · 05 (LLaVA)
+**Tiempo:** ~120 minutos
 
 ## Objetivos de aprendizaje
 
@@ -77,14 +77,14 @@ La máscara en bloque diagonal es donde la mayoría de las implementaciones trop
 
 ```
 offsets = [0, n_0, n_0+n_1, ..., N_total]
-M[i, j] = 1 iff there exists b where offsets[b] <= i < offsets[b+1] and offsets[b] <= j < offsets[b+1]
+M[i, j] = 1 si y solo si existe b tal que offsets[b] <= i < offsets[b+1] y offsets[b] <= j < offsets[b+1]
 ```
 
 Esto es una línea en PyTorch con `torch.block_diag` o un gather explícito. La ruta de longitud variable de FlashAttention (`cu_seqlens`) se salta la máscara por completo y atiende dentro de las secuencias usando directamente el tensor de longitudes acumuladas — unas 10 veces más rápido que una máscara densa para lotes típicos.
 
 ### Presupuestos de tokens
 
-Elija su estrategia según la tarea:
+Elige tu estrategia según la tarea:
 
 - OCR / documentos: 1024-4096 tokens. SigLIP 2 NaFlex a 1024, o AnyRes 3x3 + miniatura.
 - Gráficos e interfaces de usuario: 729-1024 tokens a 384-448 nativo. Qwen2.5-VL con resolución dinámica y límite de píxeles máximo.

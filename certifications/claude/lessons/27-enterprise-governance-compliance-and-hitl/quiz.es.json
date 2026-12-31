@@ -4,7 +4,7 @@
   "questions": [
     {
       "stage": "pre",
-      "question": "Un equipo dice que un workflow de datos sensibles es conforme porque cada salida recibe revisión humana. ¿Cuál es el problema principal de esa afirmación?",
+      "question": "Un equipo dice que un flujo de trabajo de datos sensibles es conforme porque cada salida recibe revisión humana. ¿Cuál es el problema principal de esa afirmación?",
       "options": [
         "La única evidencia que falta es un benchmark que pruebe que los revisores superan al modelo en los casos promedio",
         "La etapa de revisión debería reemplazarse por un segundo modelo porque la consistencia automatizada es más fácil de auditar que el juicio del revisor",
@@ -52,7 +52,7 @@
     },
     {
       "stage": "post",
-      "question": "Un workflow de alto impacto tiene una ganancia de calidad agregada pero una regresión grande para un grupo afectado. ¿Cuál es la respuesta más sólida?",
+      "question": "Un flujo de trabajo de alto impacto tiene una ganancia de calidad agregada pero una regresión grande para un grupo afectado. ¿Cuál es la respuesta más sólida?",
       "options": [
         "Reemplazar el corte del grupo con una muestra global mayor y aplicar el mismo umbral agregado a cada release futuro",
         "Enrutar el grupo afectado a un modelo mayor mientras el rollout permanece abierto, ya que la capacidad del modelo es la causa más probable",

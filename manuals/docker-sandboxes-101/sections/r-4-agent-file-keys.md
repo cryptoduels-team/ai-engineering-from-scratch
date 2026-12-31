@@ -22,7 +22,7 @@ Las 16 claves vienen del objeto `properties` raíz {{schema properties}}. La pá
 | `metadata` | Metadata | none | no | Autor, licencia, readme, descripción, versión, tags |
 | `permissions` | PermissionsConfig | none | no | Patrones de aprobación de herramientas para todo el archivo |
 | `runtime` | RuntimeDefaults | none | no | Defectos de ejecución que quiere el autor. Ganan las flags de la CLI y las configuraciones de usuario |
-| `budget` | BudgetConfig | none | no | Techos para un run, compartidos por cada sub-sesión dentro de él |
+| `budget` | BudgetConfig | none | no | Techos para una ejecución, compartidos por cada sub-sesión dentro de él |
 | `budgets` | mapa de BudgetConfig | none | no | Presupuestos con nombre. Los agentes que comparten nombre comparten un techo |
 | `flavors` | mapa de objeto o null | none | no | Parches YAML con nombre aplicados con `--flavor`, con reglas JSON Merge Patch, `key+` agrega, `key-` elimina |
 | `evaluators` | mapa de EvaluatorConfig | none | no | Evaluaciones con nombre respaldadas por provider para `tool_guard` y hooks de routing |
@@ -220,7 +220,7 @@ Los eventos vienen de `HooksConfig` {{schema HooksConfig}}, y la página de docs
 | `on_error` | definiciones | Cuando un turno choca con un error |
 | `on_max_iterations` | definiciones | Cuando se alcanza `max_iterations` |
 | `on_agent_switch` | definiciones | Cuando cambia el agente activo |
-| `on_session_resume` | definiciones | Cuando el usuario deja que el run continúe más allá de `max_iterations` |
+| `on_session_resume` | definiciones | Cuando el usuario deja que la ejecución continúe más allá de `max_iterations` |
 | `on_tool_approval_decision` | definiciones | Después de que la cadena de aprobación decide, antes de que la llamada corra o se registre la denegación |
 | `before_compaction` | definiciones | Inmediatamente antes de una compactación. Puede vetarla |
 | `after_compaction` | definiciones | Después de una compactación exitosa |
@@ -261,8 +261,8 @@ La descripción de `type` nombra 17 builtins {{schema HookDefinition}}. Son `add
 | `runtime` | `sandbox` | boolean | none | no | Corre en una sandbox por defecto, como hace `--sandbox` {{schema RuntimeDefaults}} |
 | `runtime` | `network_allowlist` | array de strings | none | no | Hosts agregados a la lista de allow de la sandbox, `host` o `host:port` |
 | `runtime` | `safety` | uno de cuatro modos | none | no | Modo de seguridad por defecto del archivo, por debajo de un `safety` por agente |
-| `budget` | `max_cost` | number | none | no | USD máximo por run, contando solo respuestas con precio {{schema BudgetConfig}} |
-| `budget` | `max_tokens` | integer | none | no | Tokens de entrada más salida máximos a lo largo del run |
+| `budget` | `max_cost` | number | none | no | USD máximo por ejecución, contando solo respuestas con precio {{schema BudgetConfig}} |
+| `budget` | `max_tokens` | integer | none | no | Tokens de entrada más salida máximos a lo largo de la ejecución |
 | `budget` | `max_time` | string | none | no | Suma máxima de duraciones de turno, como una Go duration |
 | `metadata` | `author`, `license`, `readme`, `description`, `version`, `tags` | strings, `tags` un array | none | no | Campos descriptivos. `version` se usa para publicar en OCI {{schema Metadata}} |
 | `evaluators` | `provider`, `model`, `type`, `instructions` | strings, `type` uno de `boolean`, `choice`, `score` | none | sí | Una evaluación con nombre en el backend Decisions de `typesafe` u `openai` {{schema EvaluatorConfig}} |

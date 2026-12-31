@@ -2,10 +2,10 @@
 
 > El ASR pregunta «¿qué dijeron?». El reconocimiento de hablantes pregunta «¿quién lo dijo?». Las matemáticas se ven iguales — embeddings más coseno — pero cada decisión en producción depende de un único número EER.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 6 · 02 (Espectrogramas y Mel), Fase 5 · 22 (Modelos de embedding)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 6 · 02 (Espectrogramas y Mel), Fase 5 · 22 (Modelos de embedding)
+**Tiempo:** ~45 minutos
 
 ## El problema
 
@@ -17,7 +17,7 @@ La métrica es el **EER** — Equal Error Rate. Ajusta tu umbral de decisión pa
 
 ## El concepto
 
-![Enrollment + verification pipeline with embedding + cosine + EER](../assets/speaker-verification.svg)
+![Registro y verificación de hablantes mediante embeddings, similitud coseno y tasa de error igual](../assets/speaker-verification.svg)
 
 **El pipeline.** Inscripción: graba de 5 a 30 segundos del hablante objetivo; calcula un embedding de dimensión fija (192-d para ECAPA-TDNN, 256-d para WavLM-large). Verificación: obtén el embedding del enunciado de prueba; calcula la similitud de coseno; compárala con un umbral.
 
@@ -106,11 +106,11 @@ from speechbrain.pretrained import EncoderClassifier
 
 clf = EncoderClassifier.from_hparams(source="speechbrain/spkrec-ecapa-voxceleb")
 
-# enroll: average the embeddings of 3-5 clean samples
+# registro: promedia los embeddings de 3-5 muestras limpias
 enroll = torch.stack([clf.encode_batch(load(x)) for x in enrollment_clips]).mean(0)
 # verify
 score = clf.similarity(enroll, clf.encode_batch(load("test.wav"))).item()
-verdict = score > 0.25   # ECAPA typical threshold; tune on your data
+verdict = score > 0.25   # umbral típico de ECAPA; ajústalo con tus datos
 ```
 
 ### Paso 5: diarizar con pyannote

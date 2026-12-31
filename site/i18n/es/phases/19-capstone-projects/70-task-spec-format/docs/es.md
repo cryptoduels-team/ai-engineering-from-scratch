@@ -2,10 +2,10 @@
 
 > Un harness de evaluación solo es tan bueno como el contrato que sus tareas honran. Congela la forma del JSONL y el vocabulario de métricas antes de escribir una sola función de puntuación.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fundamentos de la Fase 19 Track B
-**Time:** ~90 min
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fundamentos de la Fase 19 Track B
+**Tiempo:** ~90 min
 
 ## Objetivos de aprendizaje
 
@@ -66,21 +66,21 @@ Los campos obligatorios son `task_id`, `category`, `prompt`, `targets`, `metric_
 
 ```mermaid
 flowchart TD
-    A[read tasks.jsonl] --> B[parse line as JSON]
-    B -->|error| Z[record error, continue]
-    B --> C[check required fields]
-    C -->|missing| Z
-    C --> D[check field types]
-    D -->|bad type| Z
-    D --> E[check category-metric pair]
-    E -->|illegal| Z
-    E --> F[check task_id uniqueness]
-    F -->|dup| Z
-    F --> G[append to validated set]
-    Z --> H{more lines?}
+    A[leer tasks.jsonl] --> B[analizar línea como JSON]
+    B -->|error| Z[registrar error, continuar]
+    B --> C[verificar campos obligatorios]
+    C -->|faltante| Z
+    C --> D[verificar tipos de campos]
+    D -->|tipo incorrecto| Z
+    D --> E[verificar par categoría-métrica]
+    E -->|ilegal| Z
+    E --> F[verificar unicidad de task_id]
+    F -->|duplicado| Z
+    F --> G[agregar al conjunto validado]
+    Z --> H{¿más líneas?}
     G --> H
-    H -->|yes| B
-    H -->|no| I[return validated, errors]
+    H -->|sí| B
+    H -->|no| I[devolver validados, errores]
 ```
 
 El validador devuelve dos listas: registros validados y registros de error con la línea infractora, la regla violada y el campo responsable. El runner se niega a arrancar si la lista de errores no está vacía, salvo que se establezca el flag explícito `--allow-bad-tasks`.

@@ -1,6 +1,6 @@
 {
   "lesson": "81-end-to-end-distributed-train",
-  "title": "End-to-End Distributed Training",
+  "title": "Entrenamiento distribuido de extremo a extremo",
   "questions": [
     {
       "stage": "pre",
@@ -21,7 +21,7 @@
         "Velocidad",
         "Tokens por segundo",
         "Hardware",
-        "(a) la pérdida llega hasta el paso 20 sin NaN, (b) la norma de los parámetros coincide en todos los ranks, (c) la memoria del optimizador por rank coincide con la fórmula de ZeRO-1, (d) el checkpoint del paso 10 se recarga idéntico byte a byte"
+        "(a) la pérdida llega hasta el paso 20 sin NaN, (b) la norma de los parámetros coincide en todos los procesos, (c) la memoria del optimizador por proceso coincide con la fórmula de ZeRO-1, (d) el checkpoint del paso 10 se recarga idéntico byte a byte"
       ],
       "correct": 3,
       "explanation": "Cada invariante detecta un bug de composición distinto: NaN detecta la divergencia, la coincidencia de la norma detecta deriva de sincronización, la memoria detecta bugs de sharding y el checkpoint detecta la atomicidad de escritura."

@@ -1,49 +1,49 @@
 ---
 name: mcp-apps-spec
-description: Design and review an MCP App contract on the stateless 2026-07-28 protocol.
+description: Diseña y revisa un contrato de MCP App sobre el protocolo sin estado 2026-07-28.
 version: 2.0.0
 phase: 13
 lesson: 14
 tags: [mcp, apps, stateless, ui-resources, csp, sandbox]
 ---
 
-Given an MCP tool that may need an interactive view, produce a framework-neutral contract.
+Dada una herramienta MCP que puede necesitar una vista interactiva, produce un contrato neutral respecto del framework.
 
-## Required inputs
+## Entradas obligatorias
 
-- Tool name, arguments, ordinary text result, and structured result.
-- User interactions the view must support.
-- Data sensitivity and whether responses vary by authorization context.
-- Browser permissions and external origins the view needs.
-- Text-only behavior for hosts without Apps support.
+- Nombre de la herramienta, argumentos, resultado de texto ordinario y resultado estructurado.
+- Interacciones del usuario que la vista debe admitir.
+- Sensibilidad de los datos y si las respuestas varían según el contexto de autorización.
+- Permisos del navegador y orígenes externos que necesita la vista.
+- Comportamiento solo de texto para hosts sin soporte de Apps.
 
 ## Produce
 
-1. Current core envelope. Show `2026-07-28`, per-request `protocolVersion`, `clientCapabilities`, recommended `clientInfo`, matching `Mcp-Method` and `Mcp-Name` headers, and `resultType` responses.
-2. Discovery entry. Advertise `io.modelcontextprotocol/ui` in `server/discover`, with conservative `ttlMs` and `cacheScope`.
-3. Tool declaration. Put nested `_meta.ui.resourceUri` on the tool returned by `tools/list`. Do not wait for `tools/call` to reveal the UI.
-4. Resource contract. Include deterministic `resources/list` metadata before `resources/read`. Give one canonical `ui://` URI, stable name and description, `text/html;profile=mcp-app`, cache hints, CSP domain lists (`connectDomains`, `resourceDomains`, `frameDomains`, `baseUriDomains`), and the minimum permissions object.
-5. Result contract. Return useful text and structured data whether or not the host renders the App.
-6. Bridge contract. List every Apps `ui/*` or proxied method, exact message origin, argument schema, result schema, and host-side consent check.
-7. Fallback. Describe the tool and result when the client omits the Apps extension capability.
-8. Verification table. Cover HTTP 400 `-32020` header mismatch before routing, HTTP 400 `-32022` with exact supported and requested version data, HTTP 400 `-32021` with `data.requiredCapabilities`, HTTP 404 `-32601`, 202 empty-body notifications, CSP violation, untrusted content, unauthorized bridge calls, and text fallback.
-9. Transport boundary. If the implementation receives parsed requests and headers, label it an in-process protocol model and connect it to Lesson 09's complete Streamable HTTP adapter. A real adapter must require JSON Content-Type and an Accept value containing JSON plus SSE.
+1. Sobre del núcleo actual. Muestra `2026-07-28`, `protocolVersion` por petición, `clientCapabilities`, el `clientInfo` recomendado, las cabeceras `Mcp-Method` y `Mcp-Name` coincidentes y las respuestas con `resultType`.
+2. Entrada de descubrimiento. Anuncia `io.modelcontextprotocol/ui` en `server/discover`, con `ttlMs` y `cacheScope` conservadores.
+3. Declaración de la herramienta. Pon el `_meta.ui.resourceUri` anidado en la herramienta que devuelve `tools/list`. No esperes a `tools/call` para revelar la UI.
+4. Contrato del recurso. Incluye metadatos deterministas de `resources/list` antes de `resources/read`. Da un URI canónico `ui://`, nombre y descripción estables, `text/html;profile=mcp-app`, indicaciones de caché, listas de dominios CSP (`connectDomains`, `resourceDomains`, `frameDomains`, `baseUriDomains`) y el objeto de permisos mínimo.
+5. Contrato del resultado. Devuelve texto útil y datos estructurados tanto si el host renderiza la App como si no.
+6. Contrato del puente. Enumera cada método `ui/*` de Apps o proxy, el origen exacto de los mensajes, el esquema de los argumentos, el esquema del resultado y la comprobación de consentimiento en el host.
+7. Respaldo. Describe la herramienta y el resultado cuando el cliente omita la capacidad de la extensión Apps.
+8. Tabla de verificación. Cubre el HTTP 400 `-32020` por discrepancia de cabeceras antes del enrutamiento, el HTTP 400 `-32022` con los datos exactos de versión admitida y solicitada, el HTTP 400 `-32021` con `data.requiredCapabilities`, el HTTP 404 `-32601`, las notificaciones 202 sin cuerpo, la violación de CSP, el contenido no confiable, las llamadas no autorizadas al puente y el respaldo de texto.
+9. Frontera de transporte. Si la implementación recibe peticiones y cabeceras ya parseadas, etiquétala como modelo de protocolo en proceso y conéctala al adaptador Streamable HTTP completo de la Lección 09. Un adaptador real debe exigir Content-Type JSON y un Accept que contenga JSON más SSE.
 
-## Hard rejects
+## Rechazos en firme
 
-- A core `initialize`, `notifications/initialized`, or `Mcp-Session-Id` path presented as current MCP.
-- A wildcard `postMessage` target origin or a receiver that skips `event.origin` validation.
-- A UI binding revealed only after the tool runs.
-- Wildcard CSP domain lists, unbounded network origins, or permissions without a visible feature.
-- User-controlled HTML inserted without a defined sanitization boundary.
-- A consequential UI action that treats an iframe click as host authorization.
-- A server that advertises resources but omits `resources/list`.
-- Any JSON-RPC response body for a notification without an `id`.
+- Una ruta `initialize`, `notifications/initialized` o `Mcp-Session-Id` del núcleo presentada como MCP actual.
+- Un origen destino `postMessage` comodín o un receptor que se salte la validación de `event.origin`.
+- Un vínculo de UI que se revele solo después de ejecutar la herramienta.
+- Listas de dominios CSP comodín, orígenes de red sin acotar o permisos sin una función visible.
+- HTML controlado por el usuario insertado sin una frontera de saneamiento definida.
+- Una acción consecuente de la UI que tome un clic en el iframe como autorización del host.
+- Un servidor que anuncia recursos pero omite `resources/list`.
+- Cualquier cuerpo de respuesta JSON-RPC para una notificación sin `id`.
 
-## Compatibility boundary
+## Frontera de compatibilidad
 
-Legacy flat UI metadata may be read as a fallback, but new output uses nested `_meta.ui.resourceUri`. `ui/initialize` is allowed only when identified as the Apps postMessage handshake. It never stands in for removed MCP core initialization.
+Los metadatos planos de UI heredados pueden leerse como respaldo, pero la salida nueva usa `_meta.ui.resourceUri` anidado. `ui/initialize` solo se permite cuando se identifica como el saludo postMessage de Apps. Nunca sustituye a la inicialización retirada del núcleo de MCP.
 
-## Output format
+## Formato de salida
 
-Return a compact design with these headings: Core Wire, Discovery, Tool, Resource, Result, Bridge, Security, Fallback, Verification. End with the single riskiest origin, permission, or consent assumption.
+Devuelve un diseño compacto con estos encabezados: Core Wire, Discovery, Tool, Resource, Result, Bridge, Security, Fallback, Verification. Cierra con el único supuesto de origen, permiso o consentimiento que más riesgo entraña.

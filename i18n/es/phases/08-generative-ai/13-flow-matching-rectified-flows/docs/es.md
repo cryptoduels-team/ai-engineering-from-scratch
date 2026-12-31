@@ -17,7 +17,7 @@ Rectified flow (Liu 2022) va más allá: endereza iterativamente las trayectoria
 
 ## El concepto
 
-![Flow matching: straight-line interpolation between noise and data](../assets/flow-matching.svg)
+![Emparejamiento de flujo: interpolación lineal entre ruido y datos](../assets/flow-matching.svg)
 
 ### Flujo en línea recta
 
@@ -94,7 +94,7 @@ def train_step(x0, net, rng, lr):
     target = x1 - x0
     pred = net_forward(x_t, t)
     loss = (pred - target) ** 2
-    # backprop + update
+    # retropropagación y actualización
 ```
 
 ### Paso 2: inferencia multipaso

@@ -1,8 +1,8 @@
 {
   "id": "rope",
-  "title": "Embedding posicional rotatorio",
+  "title": "Codificación posicional rotatoria (RoPE)",
   "kind": "implement",
-  "summary": "Rota los pares de coordenadas adyacentes de queries y keys por posición veces base^(-2i/d), de modo que las puntuaciones de atención dependan solo del hueco de posición.",
+  "summary": "Rota pares de coordenadas de consultas y claves por posición × base^(-2i/d). Las puntuaciones de atención dependerán solo de la posición relativa.",
   "difficulty": "medium",
   "tags": [
     "positional-encoding",

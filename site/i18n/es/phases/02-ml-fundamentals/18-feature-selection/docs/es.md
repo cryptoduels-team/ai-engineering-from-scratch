@@ -2,10 +2,10 @@
 
 > Más características no es mejor. Las características correctas, sí.
 
-**Type:** Build
-**Language:** Python
-**Prerequisites:** Fase 2, Lecciones 01-09, 08 (ingeniería de características)
-**Time:** ~75 minutos
+**Tipo:** Construir
+**Lenguajes:** Python
+**Prerrequisitos:** Fase 2, Lecciones 01-09, 08 (ingeniería de características)
+**Tiempo:** ~75 minutos
 
 ## Objetivos de Aprendizaje
 
@@ -32,21 +32,21 @@ Todo método de selección de características entra en una de tres categorías:
 
 ```mermaid
 flowchart TD
-    A[Feature Selection Methods] --> B[Filter Methods]
-    A --> C[Wrapper Methods]
-    A --> D[Embedded Methods]
+    A[Métodos de selección de características] --> B[Métodos de filtro]
+    A --> C[Métodos de envoltura]
+    A --> D[Métodos embebidos]
 
-    B --> B1["Variance Threshold"]
-    B --> B2["Mutual Information"]
-    B --> B3["Chi-squared Test"]
-    B --> B4["Correlation Filtering"]
+    B --> B1["Umbral de varianza"]
+    B --> B2["Información mutua"]
+    B --> B3["Prueba chi-cuadrado"]
+    B --> B4["Filtrado por correlación"]
 
-    C --> C1["Recursive Feature Elimination"]
-    C --> C2["Forward Selection"]
-    C --> C3["Backward Elimination"]
+    C --> C1["Eliminación recursiva de características"]
+    C --> C2["Selección hacia adelante"]
+    C --> C3["Eliminación hacia atrás"]
 
-    D --> D1["L1 / Lasso Regularization"]
-    D --> D2["Tree-based Importance"]
+    D --> D1["Regularización L1 / Lasso"]
+    D --> D2["Importancia basada en árboles"]
     D --> D3["Elastic Net"]
 ```
 
@@ -63,7 +63,7 @@ El filtro más simple. Si una característica apenas varía entre muestras, casi
 Considera una característica que vale 0.0 en 999 de cada 1000 muestras. Su varianza es casi cero. Ningún modelo puede usarla para distinguir entre clases. Elimínala.
 
 ```math
-\text{variance}(x) = \text{mean}\bigl((x - \text{mean}(x))^2\bigr)
+\text{varianza}(x) = \text{media}\bigl((x - \text{media}(x))^2\bigr)
 ```
 
 Establece un umbral (p. ej., 0.01). Descarta toda característica con varianza por debajo de él. Esto elimina características constantes o casi constantes sin mirar la variable objetivo en absoluto.
@@ -88,11 +88,11 @@ Para características continuas, primero discretiza en intervalos (estimación b
 
 ```mermaid
 flowchart LR
-    A[Feature X] --> B[Discretize into Bins]
-    B --> C["Compute Joint Distribution p(x,y)"]
-    C --> D["Compute MI = sum p(x,y) * log(p(x,y) / p(x)p(y))"]
-    D --> E["Rank Features by MI Score"]
-    E --> F[Select Top K]
+    A[Característica X] --> B[Discretizar en intervalos]
+    B --> C["Calcular distribución conjunta p(x,y)"]
+    C --> D["Calcular información mutua = suma p(x,y) * log(p(x,y) / p(x)p(y))"]
+    D --> E["Ordenar características por información mutua"]
+    E --> F[Seleccionar las K mejores]
 ```
 
 ### Eliminación Recursiva de Características (RFE)
@@ -106,24 +106,24 @@ RFE es un método de envoltura. Usa la propia importancia de características de
 
 ```mermaid
 flowchart TD
-    A["Start: All N Features"] --> B["Train Model"]
-    B --> C["Rank Feature Importances"]
-    C --> D["Remove Least Important"]
-    D --> E{"Features == Target Count?"}
+    A["Inicio: las N características"] --> B["Entrenar el modelo"]
+    B --> C["Ordenar importancias de características"]
+    C --> D["Eliminar la menos importante"]
+    D --> E{"¿Características == conteo del objetivo?"}
     E -->|No| B
-    E -->|Yes| F["Return Selected Features"]
+    E -->|Sí| F["Devolver características seleccionadas"]
 ```
 
 RFE considera las interacciones entre características porque el modelo ve todas las características restantes juntas. Eliminar una característica cambia la importancia de las demás. Esto lo hace más exhaustivo que los métodos de filtro.
 
-El coste: entrenas el modelo $N - \text{target}$ veces. Con 500 características y un objetivo de 10, eso son 490 ejecuciones de entrenamiento. Para modelos costosos, esto es lento. Puedes acelerarlo eliminando varias características por paso (p. ej., eliminar el 10% inferior en cada ronda).
+El coste: entrenas el modelo $N - \text{objetivo}$ veces. Con 500 características y un objetivo de 10, eso son 490 ejecuciones de entrenamiento. Para modelos costosos, esto es lento. Puedes acelerarlo eliminando varias características por paso (p. ej., eliminar el 10% inferior en cada ronda).
 
 ### Regularización L1 (Lasso)
 
 La regularización L1 añade el valor absoluto de los pesos a la función de pérdida:
 
 ```math
-\text{loss} = \text{prediction\_error} + \alpha \cdot \sum \lvert w_i \rvert
+\text{pérdida} = \text{error\_predicción} + \alpha \cdot \sum \lvert w_i \rvert
 ```
 
 El parámetro alpha controla con qué agresividad se podan las características. Un alpha mayor significa que más pesos llegan exactamente a cero.
@@ -143,7 +143,7 @@ Los árboles de decisión y sus ensembles (random forests, gradient boosting) or
 Para un random forest con $T$ árboles:
 
 ```math
-\text{importance}(\text{feature}_j) = \frac{1}{T} \sum_{\text{all trees}} \; \sum_{\text{all nodes splitting on } \text{feature}_j} (\text{n\_samples} \cdot \text{impurity\_decrease})
+\text{importancia}(\text{característica}_j) = \frac{1}{T} \sum_{\text{todos los árboles}} \; \sum_{\text{todos los nodos que dividen por } \text{característica}_j} (\text{n\_muestras} \cdot \text{reducción\_impureza})
 ```
 
 Esto da una puntuación de importancia normalizada para cada característica. Maneja automáticamente las relaciones no lineales y las interacciones entre características.
@@ -178,26 +178,26 @@ La importancia por permutación evita el sesgo de cardinalidad de la importancia
 
 ```mermaid
 flowchart TD
-    A[Start: Feature Selection] --> B{How many features?}
-    B -->|"< 50"| C["Start with variance threshold + mutual information"]
-    B -->|"50-500"| D["Variance threshold, then L1 or tree importance"]
-    B -->|"> 500"| E["Variance threshold, then mutual info filter, then RFE on survivors"]
+    A[Inicio: selección de características] --> B{¿Cuántas características?}
+    B -->|"< 50"| C["Empezar con umbral de varianza + información mutua"]
+    B -->|"50-500"| D["Umbral de varianza, luego L1 o importancia de árboles"]
+    B -->|"> 500"| E["Umbral de varianza, luego filtro de información mutua, luego RFE sobre las supervivientes"]
 
-    C --> F{Using linear model?}
+    C --> F{¿Usa un modelo lineal?}
     D --> F
     E --> F
 
-    F -->|Yes| G["L1 regularization for final selection"]
-    F -->|No - trees| H["Tree importance + permutation importance"]
-    F -->|No - other| I["RFE with your model"]
+    F -->|Sí| G["Regularización L1 para la selección final"]
+    F -->|No - árboles| H["Importancia de árboles + importancia por permutación"]
+    F -->|No - otros| I["RFE con tu modelo"]
 
-    G --> J[Validate: compare selected vs all features]
+    G --> J[Validar: comparar seleccionadas vs todas]
     H --> J
     I --> J
 
-    J --> K{Performance improved?}
-    K -->|Yes| L["Ship with selected features"]
-    K -->|No| M["Try different method or keep all features"]
+    J --> K{¿Mejóro el rendimiento?}
+    K -->|Sí| L["Lanzar con las características seleccionadas"]
+    K -->|No| M["Probar otro método o mantener todas"]
 ```
 
 ```figure

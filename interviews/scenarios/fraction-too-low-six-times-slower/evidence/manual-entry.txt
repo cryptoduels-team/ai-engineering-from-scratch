@@ -4,8 +4,8 @@ lines: 59-63
 lang: text
 note: Lee la línea Check para el caso de una fracción demasiado baja.
 ---
-## The engine runs out of memory at start
+## El motor se queda sin memoria al iniciar
 
-- **Cause:** `--sglang-mem-fraction-static` does not fit the GPU. With `--colocate`, the trainer can already hold GPU memory when the engine starts. A fraction that is too high leaves no room for activations and CUDA graphs. A fraction that is too low leaves no room for the KV cache.
-- **Check:** a CUDA out-of-memory error in the engine lines during startup or on the first batch, and no `Ray OutOfMemoryError`. A fraction that is too low does not always stop the engine. Read `#tokens` in the `KV Cache is allocated` line. In our check at 0.02, the engine started with 3,082 tokens, and the first rollout took 386 s against 61 s at 0.25.
-- **Fix:** lower the fraction for the first case, or raise it for the second, by 0.05 or 0.1 at a time. The Miles documentation asks for 0.8 or lower with `--colocate`. Our runs used 0.4. [SGLang 101, section 3.2](https://aiengineeringfromscratch.com/manual-sglang-101.html#s-mem-fraction-static-and-startup-sizing) explains how the engine divides its memory.
+- **Causa:** `--sglang-mem-fraction-static` no le cabe a la GPU. Con `--colocate`, el entrenador ya puede tener memoria de GPU cuando arranca el motor. Una fracción muy alta no deja espacio para activaciones y CUDA graphs. Una fracción muy baja no deja espacio para la caché KV.
+- **Comprobación:** un error de CUDA out-of-memory en las líneas del motor durante el arranque o en el primer batch, y ningún `Ray OutOfMemoryError`. Una fracción muy baja no siempre detiene el motor. Lee `#tokens` en la línea `KV Cache is allocated`. En nuestra comprobación con 0.02, el motor arrancó con 3,082 tokens, y el primer rollout tomó 386 s contra 61 s con 0.25.
+- **Corrección:** baja la fracción para el primer caso, o súbela para el segundo, de 0.05 o 0.1 a la vez. La documentación de Miles pide 0.8 o menos con `--colocate`. Nuestras ejecuciones usaron 0.4. [SGLang 101, sección 3.2](https://aiengineeringfromscratch.com/manual-sglang-101.html#s-mem-fraction-static-and-startup-sizing) explica cómo el motor divide su memoria.

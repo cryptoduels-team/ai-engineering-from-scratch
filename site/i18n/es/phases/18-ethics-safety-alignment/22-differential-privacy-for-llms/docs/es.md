@@ -2,10 +2,10 @@
 
 > DP-SGD sigue siendo el estándar — las actualizaciones de gradientes con inyección de ruido proporcionan garantías formales (epsilon, delta). La sobrecarga en cómputo, memoria y utilidad es sustancial; el ajuste fino DP con eficiencia de parámetros (LoRA + DP-SGD) es la configuración común de 2025 (ACM 2025). Dos cuerpos de evidencia en tensión: la inferencia de pertenencia basada en canarios (Duan et al., 2024) reporta éxito limitado contra modelos de lenguaje; la extracción de datos de entrenamiento (Carlini et al., 2021; Nasr et al., 2025) recupera una memorización literal sustancial. Resolución (arXiv:2503.06808, marzo de 2025): la discrepancia está en qué se mide — canarios insertados frente a datos «más extraíbles». Los nuevos diseños de canarios habilitan MIA basada en pérdida sin modelos sombra y producen la primera auditoría DP no trivial de un LLM entrenado con datos reales y garantías DP realistas. Alternativas: PMixED (arXiv:2403.15638) — predicción privada en tiempo de inferencia mediante mezcla de expertos sobre distribuciones del siguiente token; generación de datos sintéticos DP (Google Research 2024). Ataque emergente: Differential Privacy Reversal via LLM Feedback — fuga de puntuaciones de confianza.
 
-**Type:** Build
-**Languages:** Python, TypeScript (stdlib, inyección de ruido DP-SGD y demostración del contador ε-δ)
-**Prerequisites:** Fase 01 · 09 (teoría de la información), Fase 10 · 01 (entrenamiento de modelos grandes)
-**Time:** ~60 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript (stdlib, inyección de ruido DP-SGD y demostración del contador ε-δ)
+**Prerrequisitos:** Fase 01 · 09 (teoría de la información), Fase 10 · 01 (entrenamiento de modelos grandes)
+**Tiempo:** ~60 minutos
 
 ## Objetivos de aprendizaje
 

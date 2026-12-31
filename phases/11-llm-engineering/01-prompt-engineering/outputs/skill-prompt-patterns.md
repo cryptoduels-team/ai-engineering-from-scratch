@@ -1,85 +1,85 @@
 ---
 name: skill-prompt-patterns
-description: Decision framework for choosing the right prompt pattern based on task type, reliability requirements, and target model
+description: Marco de decisión para elegir el patrón de prompt adecuado según el tipo de tarea, los requisitos de fiabilidad y el modelo objetivo
 version: 1.0.0
 phase: 11
 lesson: 01
 tags: [prompt-engineering, patterns, llm, temperature, cross-model, few-shot, chain-of-thought]
 ---
 
-# Prompt Pattern Selection Guide
+# Guía de selección de patrones de prompt
 
-When building an LLM-powered feature, choose your prompt pattern before writing the prompt. The pattern determines the structure. The content fills it in.
+Cuando construyas una funcionalidad basada en LLM, elige tu patrón de prompt antes de escribir el prompt. El patrón determina la estructura. El contenido la rellena.
 
-## Pattern Decision Matrix
+## Matriz de decisión de patrones
 
-| Task Type | Primary Pattern | Secondary Pattern | Temperature | Few-Shot Needed? |
+| Tipo de tarea | Patrón principal | Patrón secundario | Temperatura | ¿Necesita few-shot? |
 |-----------|----------------|-------------------|-------------|-----------------|
-| Data extraction | Template Fill | Few-Shot | 0.0 | Yes (2-3 examples) |
-| Classification | Few-Shot | Guardrail | 0.0 | Yes (3-5 examples) |
-| Summarization | Persona + Template | Audience Adapt | 0.3 | No |
-| Code generation | Persona | Chain-of-Thought | 0.0 | Optional |
-| Creative writing | Persona | Critique | 0.7-1.0 | No |
-| Multi-step reasoning | Chain-of-Thought | Decomposition | 0.3 | Optional |
-| Question answering | Persona + Guardrail | Boundary | 0.3 | No |
-| Prompt generation | Meta-Prompt | Critique | 0.7 | Yes (1-2 examples) |
-| Content moderation | Guardrail + Boundary | Few-Shot | 0.0 | Yes (5+ examples) |
-| Translation/adaptation | Audience Adapt | Few-Shot | 0.3 | Yes (2-3 examples) |
+| Extracción de datos | Relleno de plantilla | Few-shot | 0.0 | Sí (2-3 ejemplos) |
+| Clasificación | Few-shot | Salvaguarda | 0.0 | Sí (3-5 ejemplos) |
+| Resumen | Persona + plantilla | Adaptación a la audiencia | 0.3 | No |
+| Generación de código | Persona | Cadena de pensamiento | 0.0 | Opcional |
+| Escritura creativa | Persona | Crítica | 0.7-1.0 | No |
+| Razonamiento multipaso | Cadena de pensamiento | Descomposición | 0.3 | Opcional |
+| Preguntas y respuestas | Persona + salvaguarda | Límite | 0.3 | No |
+| Generación de prompts | Meta-prompt | Crítica | 0.7 | Sí (1-2 ejemplos) |
+| Moderación de contenido | Salvaguarda + límite | Few-shot | 0.0 | Sí (5+ ejemplos) |
+| Traducción/adaptación | Adaptación a la audiencia | Few-shot | 0.3 | Sí (2-3 ejemplos) |
 
-## When to Use Each Pattern
+## Cuándo usar cada patrón
 
-**Persona Pattern**: use for every prompt as a baseline. The only question is how specific to make the role. For generic tasks, a broad role suffices. For domain-specific tasks, the role should name the domain, seniority level, and context.
+**Patrón Persona**: úsalo como base en todos los prompts. La única pregunta es cuán específico hacer el rol. Para tareas genéricas basta un rol amplio. Para tareas de dominio, el rol debe nombrar el dominio, el nivel de responsabilidad y el contexto.
 
-**Few-Shot Pattern**: use when output format matters more than content. If the model needs to produce a specific JSON shape, CSV format, or classification label, examples are more effective than instructions. Rule of thumb: 2-3 examples for simple formats, 5+ for complex or ambiguous formats.
+**Patrón Few-shot**: úsalo cuando el formato de salida importe más que el contenido. Si el modelo debe producir una forma JSON concreta, un formato CSV o una etiqueta de clasificación, los ejemplos son más eficaces que las instrucciones. Regla práctica: 2-3 ejemplos para formatos simples, 5+ para formatos complejos o ambiguos.
 
-**Chain-of-Thought Pattern**: use for math, logic, multi-step analysis, and any task where the model needs to "show its work." Improves accuracy by 10-40% on reasoning tasks (Wei et al., 2022). Do NOT use for simple factual lookups or extraction -- it wastes tokens.
+**Patrón Cadena de pensamiento**: úsalo para matemáticas, lógica, análisis multipaso y cualquier tarea en la que el modelo deba "mostrar su trabajo". Mejora la exactitud entre un 10 y un 40 % en tareas de razonamiento (Wei et al., 2022). NO lo uses para consultas factuales simples ni extracción: desperdicia tokens.
 
-**Template Fill Pattern**: use for structured extraction where every output must have the same shape. Works best with temperature=0.0 and explicit "N/A" handling for missing fields.
+**Patrón Relleno de plantilla**: úsalo para extracción estructurada en la que toda salida deba tener la misma forma. Funciona mejor con temperature=0.0 y un tratamiento explícito de "N/A" para campos ausentes.
 
-**Critique Pattern**: use when quality matters more than speed. The model generates, critiques, and improves. Roughly doubles token cost but significantly improves accuracy and completeness. Best for high-stakes outputs (reports, recommendations, public-facing content).
+**Patrón Crítica**: úsalo cuando la calidad importe más que la velocidad. El modelo genera, critica y mejora. Casi duplica el coste en tokens pero mejora notablemente la exactitud y la exhaustividad. Ideal para salidas de alto riesgo (informes, recomendaciones, contenido de cara al público).
 
-**Guardrail Pattern**: use for any user-facing system. Always include: scope boundaries, refusal behavior for out-of-scope requests, and explicit "I don't know" handling. Combine with input validation on the application side.
+**Patrón Salvaguarda**: úsalo en cualquier sistema de cara al usuario. Incluye siempre: límites de alcance, comportamiento de rechazo ante peticiones fuera de alcance y un tratamiento explícito de "no lo sé". Combínalo con validación de la entrada en el lado de la aplicación.
 
-**Meta-Prompt Pattern**: use to generate prompts for new tasks. Instead of writing a prompt from scratch, describe the task and let the model write the prompt. Then test and iterate. Saves time on initial prompt development.
+**Patrón Meta-prompt**: úsalo para generar prompts de tareas nuevas. En vez de escribir un prompt desde cero, describe la tarea y deja que el modelo escriba el prompt. Después pruébalo e itera. Ahorra tiempo en el desarrollo inicial del prompt.
 
-**Decomposition Pattern**: use for complex problems that benefit from divide-and-conquer. The model breaks the problem into parts, solves each, and combines. Most effective for tasks with 3-7 sub-problems.
+**Patrón Descomposición**: úsalo para problemas complejos que se benefician de dividir y vencer. El modelo parte el problema en trozos, resuelve cada uno y los combina. Es más eficaz en tareas con 3-7 subproblemas.
 
-**Audience Adaptation Pattern**: use when the same content needs to serve different audiences. Specify the audience explicitly -- do not rely on the model guessing from context.
+**Patrón Adaptación a la audiencia**: úsalo cuando el mismo contenido deba servir a audiencias distintas. Especifica la audiencia de forma explícita: no confíes en que el modelo la adivine por el contexto.
 
-**Boundary Pattern**: use for production systems that must NEVER answer certain types of questions. Stronger than guardrails because it defines a hard scope with an exact refusal message. Essential for compliance-sensitive domains.
+**Patrón Límite**: úsalo en sistemas de producción que NUNCA deben responder ciertos tipos de preguntas. Es más fuerte que las salvaguardas porque define un alcance estricto con un mensaje de rechazo exacto. Esencial en dominios sensibles a cumplimiento.
 
-## Cross-Model Compatibility
+## Compatibilidad entre modelos
 
-Patterns ranked by how consistently they work across GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro, and Llama 3:
+Patrones ordenados por la consistencia con que funcionan en GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro y Llama 3:
 
-| Pattern | Cross-Model Consistency | Notes |
+| Patrón | Consistencia entre modelos | Notas |
 |---------|------------------------|-------|
-| Few-Shot | Very high | Examples transfer well across all models |
-| Template Fill | Very high | Explicit structure leaves little room for divergence |
-| Chain-of-Thought | High | All major models support "think step by step" |
-| Persona | High | Works everywhere but different models respond to different role specificity levels |
-| Guardrail | Moderate | Claude follows guardrails most strictly; GPT-4o sometimes drifts in long conversations |
-| Critique | Moderate | Quality of self-critique varies significantly by model |
-| Meta-Prompt | Moderate | GPT-4o and Claude produce different prompt styles |
-| Boundary | Low-Moderate | Refusal behavior varies; test per model |
+| Few-shot | Muy alta | Los ejemplos se transfieren bien entre todos los modelos |
+| Relleno de plantilla | Muy alta | La estructura explícita deja poco margen a la divergencia |
+| Cadena de pensamiento | Alta | Todos los modelos principales admiten "piensa paso a paso" |
+| Persona | Alta | Funciona en todas partes, pero cada modelo responde a niveles distintos de especificidad del rol |
+| Salvaguarda | Moderada | Claude sigue las salvaguardas con más rigor; GPT-4o a veces se desvía en conversaciones largas |
+| Crítica | Moderada | La calidad de la autocrítica varía mucho según el modelo |
+| Meta-prompt | Moderada | GPT-4o y Claude producen estilos de prompt distintos |
+| Límite | Baja-moderada | El comportamiento de rechazo varía; pruébalo en cada modelo |
 
-## Common Mistakes
+## Errores frecuentes
 
-1. **Using Chain-of-Thought for everything**: CoT adds tokens and latency. Only use it when reasoning steps are needed.
-2. **Too many constraints**: more than 5-7 constraints and the model starts dropping some. Prioritize the 3 most important.
-3. **Contradictory persona + constraints**: "You are a creative writer" + "Never use metaphors" confuses the model.
-4. **No temperature specification**: leaving temperature at default (usually 1.0) when you need deterministic output.
-5. **Copy-pasting prompts across models**: always test. A prompt tuned for GPT-4o may underperform on Claude and vice versa.
-6. **Ignoring system message**: putting everything in the user message instead of using the system message for persistent rules.
-7. **Over-relying on negative constraints**: "Do NOT do X, Y, Z, A, B, C" is less effective than "ONLY do W." Positive framing gives the model a clear target.
+1. **Usar cadena de pensamiento para todo**: la cadena de pensamiento añade tokens y latencia. Úsala solo cuando hagan falta pasos de razonamiento.
+2. **Demasiadas restricciones**: con más de 5-7 restricciones el modelo empieza a descartar algunas. Prioriza las 3 más importantes.
+3. **Persona y restricciones contradictorias**: "Eres un escritor creativo" + "No uses nunca metáforas" confunde al modelo.
+4. **No especificar la temperatura**: dejar la temperatura por defecto (normalmente 1.0) cuando necesitas una salida determinista.
+5. **Copiar y pegar prompts entre modelos**: pruébalo siempre. Un prompt afinado para GPT-4o puede rendir peor en Claude y viceversa.
+6. **Ignorar el mensaje de sistema**: meterlo todo en el mensaje de usuario en lugar de usar el mensaje de sistema para las reglas persistentes.
+7. **Depender en exceso de las restricciones negativas**: "NO hagas X, Y, Z, A, B, C" es menos eficaz que "Haz SOLO W". El enfoque positivo da al modelo un objetivo claro.
 
-## Reliability Targets
+## Objetivos de fiabilidad
 
-| Use Case | Pattern Combination | Expected Accuracy | Token Cost |
+| Caso de uso | Combinación de patrones | Exactitud esperada | Coste en tokens |
 |----------|-------------------|-------------------|------------|
-| Production extraction | Template + Few-Shot | 95%+ | Low (500-1K) |
-| User-facing Q&A | Persona + Guardrail + Boundary | 90%+ | Medium (1-2K) |
-| Code generation | Persona + Chain-of-Thought | 85%+ | Medium (1-3K) |
-| Content generation | Persona + Critique | 90%+ quality | High (2-4K, double pass) |
-| Classification | Few-Shot + Guardrail | 95%+ | Low (300-800) |
-| Complex analysis | Decomposition + Chain-of-Thought | 85%+ | High (3-5K) |
+| Extracción en producción | Plantilla + few-shot | 95%+ | Bajo (500-1K) |
+| Preguntas y respuestas de cara al usuario | Persona + salvaguarda + límite | 90%+ | Medio (1-2K) |
+| Generación de código | Persona + cadena de pensamiento | 85%+ | Medio (1-3K) |
+| Generación de contenido | Persona + crítica | 90%+ de calidad | Alto (2-4K, doble pasada) |
+| Clasificación | Few-shot + salvaguarda | 95%+ | Bajo (300-800) |
+| Análisis complejo | Descomposición + cadena de pensamiento | 85%+ | Alto (3-5K) |

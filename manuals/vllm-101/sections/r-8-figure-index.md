@@ -2,7 +2,7 @@
 
 > Cada figura de este manual, en orden, por la única afirmación que hace su caption.
 
-Cada fila enlaza a su figura. Los números medidos en una figura vienen de [nuestros runs en las GPUs](manuals/vllm-101/capture/gpu), y cada sección enlaza los archivos que usa. Los colores siguen la paleta de las páginas iniciales:
+Cada fila enlaza a su figura. Los números medidos en una figura vienen de [nuestras ejecuciones en las GPUs](manuals/vllm-101/capture/gpu), y cada sección enlaza los archivos que usa. Los colores siguen la paleta de las páginas iniciales:
 
 - el azul es el servidor vLLM: el proceso API server y el engine core
 - el violeta es el modelo y su forward pass: kernels, backends de atención, CUDA graphs

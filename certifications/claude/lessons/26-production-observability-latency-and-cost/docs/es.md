@@ -1,10 +1,10 @@
-# Observabilidad, latencia y coste en producción
+# Observabilidad, latencia y costo en producción
 
 > Una llamada API en verde puede seguir siendo una tarea fallida.
 
 **Tipo:** Build
 **Lenguajes:** Python
-**Prerrequisitos:** [RAG, recuperación y pipelines de datos](../../24-rag-retrieval-and-data-pipelines/); Fase 11, lección 10; Fase 17, lecciones 08, 13 y 27
+**Prerrequisitos:** [RAG, recuperación y flujos de datos](../../24-rag-retrieval-and-data-pipelines/); Fase 11, lección 10; Fase 17, lecciones 08, 13 y 27
 **Tiempo:** ~150 minutos
 
 ## Objetivos de aprendizaje
@@ -22,7 +22,7 @@ clientes siguen quejándose.
 
 El modelo devuelve HTTP 200, pero algunas respuestas usan fuentes obsoletas. Una
 herramienta hace timeout y el agente continúa en silencio. Prompts largos pierden la
-cache porque se colocó un timestamp cerca del inicio. La latencia P95 se ha duplicado
+caché porque se colocó un timestamp cerca del inicio. La latencia P95 se ha duplicado
 mientras el promedio parece aceptable. Un modelo más barato bajó el precio por llamada
 pero aumentó los reintentos y la revisión humana.
 
@@ -35,10 +35,10 @@ observabilidad debe conectar ambos.
 
 ```mermaid
 flowchart TD
-    B["Business outcome\nresolution, adoption, saved time"]
-    Q["Task quality\nfactuality, completeness, safety"]
-    T["Trajectory\nretrieval, tools, retries, approvals"]
-    S["System\nlatency, errors, saturation, cost"]
+    B["Resultado de negocio\nresolución, adopción y tiempo ahorrado"]
+    Q["Calidad de la tarea\nveracidad, integridad y seguridad"]
+    T["Trayectoria\nrecuperación, herramientas, reintentos y aprobaciones"]
+    S["Sistema\nlatencia, errores, saturación y costo"]
     S --> T --> Q --> B
 ```
 
@@ -56,7 +56,7 @@ esquema, el revisor escaló. Usa campos estructurados para que los operadores pu
 agruparlos y filtrarlos.
 
 Las métricas agregan comportamiento en el tiempo: tasa de solicitudes, tasa de errores,
-latencia P95, uso de tokens, aciertos de cache, recall de recuperación, tasa de éxito de
+latencia P95, uso de tokens, aciertos de caché, recall de recuperación, tasa de éxito de
 tareas y coste por éxito. Impulsan dashboards y alertas.
 
 Las trazas conectan la trayectoria completa. Una traza debería mostrar llamadas al
@@ -71,12 +71,12 @@ Captura información suficiente para reproducir y clasificar el resultado:
 - identificadores de traza, solicitud, sesión y seguros para el usuario
 - versiones de aplicación, prompt, modelo, herramienta, conocimiento y eval
 - clase de entrada y nivel de riesgo
-- recuentos de tokens y lecturas o escrituras de cache
+- recuentos de tokens y lecturas o escrituras de caché
 - motivos de parada y nombres de herramientas
 - duración de la herramienta y categoría de error estructurado
 - decisiones de validación y de política
 - resultados del evaluador y ediciones humanas
-- estado final y resultado downstream
+- estado final y resultado aguas abajo
 
 No registres secretos, credenciales crudas ni datos personales innecesarios. Para
 entradas sensibles, almacena hashes, clases, recuentos o referencias con control de
@@ -102,7 +102,7 @@ La coincidencia de texto sola se pierde ambos.
 La latencia end-to-end incluye:
 
 ```text
-queue + context assembly + model + retrieval + tools + validation + retries + approval
+cola + preparación del contexto + modelo + recuperación + herramientas + validación + reintentos + aprobación
 ```
 
 Rastrea P50 y P95 en cada tramo principal. P50 describe el camino ordinario. P95 expone
@@ -112,8 +112,8 @@ Para experiencias de streaming, incluye el tiempo hasta la primera salida útil.
 tiempo hasta el primer token puede verse bien mientras el usuario espera citas,
 resultados de herramientas o una respuesta final validada.
 
-Para sistemas de fondo y batch, mide el cumplimiento de plazos y el throughput. Un
-ítem de batch de 30 segundos puede ser aceptable si el trabajo completo termina dentro
+Para sistemas de fondo y por lotes, mide el cumplimiento de plazos y el throughput. Un
+ítem por lotes de 30 segundos puede ser aceptable si el trabajo completo termina dentro
 de su ventana de negocio.
 
 ### Optimiza desde la evidencia
@@ -122,14 +122,14 @@ Intervenciones comunes de latencia:
 
 - enruta el trabajo simple a un modelo adecuado más rápido
 - reduce el contexto irrelevante
-- coloca prefijos de prompt estables para la cache
+- coloca prefijos de prompt estables para la caché
 - recupera menos candidatos, pero mejores
 - ejecuta llamadas a herramientas independientes en concurrente
-- mueve cargas no interactivas a batch
+- mueve cargas no interactivas al procesamiento por lotes
 - exige presupuestos de tiempo, turnos y reintentos
 - cachea resultados deterministas de herramientas donde la frescura lo permita
 
-Cada una puede cambiar la calidad o la seguridad. Mide el tradeoff en un conjunto de
+Cada una puede cambiar la calidad o la seguridad. Mide la disyuntiva en un conjunto de
 evaluación representativo.
 
 ### Mide el coste por resultado exitoso
@@ -137,30 +137,30 @@ evaluación representativo.
 El precio de los tokens es un componente.
 
 ```text
-total cost = model + cache writes and reads + tools + infrastructure + review + correction
-cost per success = total cost / accepted task outcomes
+costo total = modelo + escrituras y lecturas de caché + herramientas + infraestructura + revisión + corrección
+costo por éxito = costo total / resultados aceptados
 ```
 
 Las solicitudes fallidas también cuestan dinero. Lo mismo las rechazos seguros, los
 reintentos, el tiempo del revisor y la corrección de incidentes. Reporta los costes de
-entrada, salida, cache y herramientas por separado para que el equipo pueda actuar
+entrada, salida, caché y herramientas por separado para que el equipo pueda actuar
 sobre ellos.
 
 El coste por resultado exitoso es la comparación que importa al elegir un modelo o una
 variante de arquitectura.
 
-### Entiende la forma de la cache de prompts
+### Entiende la forma de la caché de prompts
 
-La cache de prompts reutiliza un prefijo estable. Los cambios cerca del inicio pueden
+La caché de prompts reutiliza un prefijo estable. Los cambios cerca del inicio pueden
 invalidar todo lo que viene después. Coloca las definiciones de herramientas estables,
 las instrucciones del sistema y el material de referencia grande antes del contenido
-dinámico del usuario cuando la documentación actual soporte ese layout de cache.
+dinámico del usuario cuando la documentación actual soporte ese diseño de caché.
 
-Rastrea tokens de lectura de cache y de escritura de cache. Un feature flag de cache sin
+Rastrea tokens de lectura de caché y de escritura de caché. Un feature flag de caché sin
 una métrica de tasa de aciertos no es una optimización.
 
 Las definiciones de herramientas, los ajustes del modelo, la configuración de thinking y
-otros cambios en la solicitud pueden afectar el comportamiento de la cache. Verifica
+otros cambios en la solicitud pueden afectar el comportamiento de la caché. Verifica
 contra la documentación oficial actual porque los detalles evolucionan.
 
 ### Construye alertas accionables
@@ -174,11 +174,11 @@ Buenas alertas incluyen:
 - latencia P95 que excede la tolerancia del usuario
 - retraso de frescura de la recuperación
 - pico en la categoría de error de herramientas
-- colapso de aciertos de cache tras un despliegue
+- colapso de aciertos de caché tras un despliegue
 - coste por éxito por encima del presupuesto
 - desacuerdo de evaluadores o deriva de etiquetas
 
-Toda alerta necesita dueño, runbook, enlace de evidencia y camino de escalación. Si
+Toda alerta necesita dueño, manual de operación, enlace de evidencia y camino de escalación. Si
 nadie sabe qué acción sigue, es decoración de dashboard.
 
 ### Usa despliegues progresivos para limitar el riesgo de la evidencia
@@ -204,7 +204,7 @@ agregada puede ocultar una regresión seria en un segmento de alto riesgo.
 26-latency-cost-slo
 ```
 
-Usa el explorador de SLO para cambiar el éxito de tareas, la tasa de cache, el coste de
+Usa el explorador de SLO para cambiar el éxito de tareas, la tasa de caché, el coste de
 reintentos, P50 y P95 de forma independiente. Expone variantes donde llamadas más
 baratas o transporte sano aún fallan la puerta de usuario, calidad o coste por éxito.
 
@@ -217,7 +217,7 @@ unitario cae. Luego identifica la primera puerta que debería bloquear el despli
 
 [`outputs/release-scorecard.json`](../outputs/release-scorecard.json) es una comparación
 rellenada entre línea base y candidata con puertas independientes de calidad, latencia,
-cache y economía.
+caché y economía.
 
 ## Verifícalo
 
@@ -233,7 +233,7 @@ El quiz comprueba el diagnóstico y las decisiones de despliegue.
 
 ## Conexión con el proyecto final
 
-Lleva la scorecard a las puertas de evaluación, observabilidad y canary del proyecto
+Lleva la tabla de evaluación a las puertas de evaluación, observabilidad y canary del proyecto
 final de Architect Professional.
 
 El laboratorio agrega registros de traza sintéticos usando solo Python.
@@ -247,14 +247,14 @@ python3 -m unittest discover tests -v
 ### Paso 1: Representa una trayectoria de tarea
 
 `Trace` almacena un registro end-to-end compacto: variante, latencia, recuentos de
-tokens, coste, resultado del sistema, resultado de la tarea, estado de cache y
+tokens, coste, resultado del sistema, resultado de la tarea, estado de caché y
 categoría de error. Una traza de producción contendría tramos hijos y referencias con
 control de acceso en lugar de un solo objeto plano.
 
 ### Paso 2: Agrega sin ocultar el fallo
 
 `summarize` reporta el éxito del sistema y de la tarea por separado. Calcula P50 y P95
-por nearest-rank, tasa de lectura de cache, categorías de error, coste total y coste por
+por rango más cercano (nearest-rank), tasa de lectura de caché, categorías de error, coste total y coste por
 éxito de tarea. Los intentos fallidos permanecen en el numerador del coste.
 
 ### Paso 3: Compara variantes
@@ -283,9 +283,9 @@ Si la latencia P95 sube mientras P50 se mantiene estable, inspecciona el
 comportamiento del camino lento: reintentos, límites de tasa, entradas grandes, timeouts
 de herramientas y esperas de aprobación. Si el coste sube con el precio de tokens
 estable, inspecciona el número de llamadas, la longitud del contexto, los aciertos de
-cache y la revisión.
+caché y la revisión.
 
-Mantén una scorecard de lanzamiento:
+Mantén una tabla de evaluación de lanzamiento:
 
 | Puerta | Línea base | Candidata | Requerido |
 |------|----------|-----------|----------|
@@ -310,7 +310,7 @@ Prefiere respuestas que:
 - comparen el coste por resultado exitoso
 - versionen prompts, modelos, herramientas y conocimiento
 - pongan puertas de despliegue sobre calidad, latencia, coste y seguridad
-- den a cada alerta un dueño y un runbook
+- den a cada alerta un dueño y un manual de operación
 
 ## Trampas comunes
 
@@ -338,8 +338,8 @@ corrección.
 1. Extiende el laboratorio con tramos hijos para la recuperación y dos herramientas.
 2. Añade estratos de riesgo de entrada y demuestra que una mejora agregada puede ocultar
    una regresión crítica.
-3. Crea un experimento de invalidación de cache y mide tasa de aciertos, P95 y coste.
-4. Diseña una alerta para fallos de autorización de herramientas con dueño y runbook.
+3. Crea un experimento de invalidación de caché y mide la tasa de aciertos, P95 y coste.
+4. Diseña una alerta para fallos de autorización de herramientas con dueño y manual de operación.
 5. Escribe una política canary que haga rollback ante cualquier fallo de control duro.
 
 ## Términos clave
@@ -356,7 +356,7 @@ corrección.
 ## Lecturas adicionales
 
 - [Documentación de la API de uso y coste de Claude](https://platform.claude.com/docs/en/build-with-claude/usage-cost-api) para el reporte de uso actual
-- [Documentación de prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) para el comportamiento actual de la cache
+- [Documentación de la caché de prompts](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) para el comportamiento actual de la caché
 - Fase 17, lección 13 para observabilidad de LLM
 - Fase 17, lección 27 para operaciones financieras de LLM
 - Fase 17, lecciones 20 y 21 para despliegue progresivo y pruebas A/B

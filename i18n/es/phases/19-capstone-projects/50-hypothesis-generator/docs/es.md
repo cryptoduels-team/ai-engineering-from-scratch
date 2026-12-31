@@ -4,7 +4,7 @@
 
 **Type:** Build
 **Languages:** Python, TypeScript
-**Prerequisites:** Phase 19 Track A lecciones 20-29
+**Prerequisites:** Fase 19 Track A lecciones 20-29
 **Time:** ~90 minutos
 
 ## Objetivos de aprendizaje
@@ -27,13 +27,13 @@ La lección incluye un modelo de lenguaje simulado (mock) que devuelve secuencia
 ```text
 Hypothesis
   id             : int           (monotonic within a run)
-  text           : str           (the claim)
+  text           : str           (la afirmación)
   variables      : list[str]     (what changes between conditions)
-  metric         : str           (what the runner will measure)
-  baseline_ref   : str | None    (which paper or run the comparison cites)
+  metric         : str           (lo que el runner medirá)
+  baseline_ref   : str | None    (qué paper o corrida cita la comparación)
   draft_pass     : int           (which sampler pass produced this)
-  temperature    : float         (the sampler setting at draft time)
-  novelty_score  : float         (distance from prior survivors, 0..1)
+  temperature    : float         (la configuración del sampler al redactar)
+  novelty_score  : float         (distancia a los sobrevivientes previos, 0..1)
   rank_score     : float         (weighted sum used for ordering)
 ```
 
@@ -49,16 +49,16 @@ cg-novelty-ramp
 
 ```mermaid
 flowchart TD
-    A[seed prompt] --> B[temperature ramp]
-    B --> C[mock language model draft]
-    C --> D[parse tagged response]
-    D --> E{novelty filter}
-    E -- duplicate --> F[discard]
-    E -- novel --> G[append to survivors]
-    G --> H{pass budget hit}
+    A[prompt semilla] --> B[rampa de temperatura]
+    B --> C[borrador de modelo de lenguaje simulado]
+    C --> D[analizar respuesta etiquetada]
+    D --> E{filtro de novedad}
+    E -- duplicado --> F[descartar]
+    E -- novedoso --> G[agregar a los sobrevivientes]
+    G --> H{presupuesto de pases agotado}
     H -- no --> B
-    H -- yes --> I[rank survivors]
-    I --> J[hypothesis queue]
+    H -- sí --> I[ordenar sobrevivientes]
+    I --> J[cola de hipótesis]
 ```
 
 El bucle es sencillo. La parte interesante es que cada caja tiene un contrato estricto.

@@ -1,71 +1,71 @@
-# Read explicit calendar intervals
+# Lee intervalos explícitos de calendario
 
-**Type:** Build
-**Language:** TypeScript
-**Stage:** 1 of 4
-**Time:** ~2 hours, after the linked prerequisites
-**Prerequisites:** [development environment](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [data management](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
+**Tipo:** Construcción
+**Lenguaje:** TypeScript
+**Etapa:** 1 de 4
+**Tiempo:** ~2 horas, tras los requisitos previos enlazados
+**Requisitos previos:** [entorno de desarrollo](../../../../../phases/00-setup-and-tooling/01-dev-environment/docs/en.md), [gestión de datos](../../../../../phases/00-setup-and-tooling/09-data-management/docs/en.md).
 
-## What you build
+## Qué construyes
 
-This stage contributes to Calendar Focus Planner: find real free time in a calendar, place prioritized tasks, and explain which tasks do not fit.
+Esta etapa contribuye a Calendar Focus Planner: encontrar tiempo libre real en un calendario, colocar tareas priorizadas y explicar cuáles no caben.
 
-Your public contract is `parseCalendar(text)`. The supplied CLI and sample files live in your workspace; implement the domain functions in `main.ts`. Keep their signatures so another application can call the same boundary.
+Tu contrato público es `parseCalendar(text)`. La CLI y los archivos de muestra provistos viven en tu espacio de trabajo; implementa las funciones de dominio en `main.ts`. Conserva sus firmas para que otra aplicación pueda llamar a la misma frontera.
 
-## Work through the mechanism
+## Recorre el mecanismo
 
-Calendar text is a protocol, not a loose list of dates. Unfold continuation lines before reading properties. Keep each event identity, summary, start and end together. Reject missing or reversed endpoints and duplicate identities. Cancelled or transparent events should not occupy focus time.
+El texto de calendario es un protocolo, no una lista suelta de fechas. Despliega las líneas de continuación antes de leer las propiedades. Mantén juntas la identidad, el resumen, el inicio y el fin de cada evento. Rechaza extremos ausentes o invertidos e identidades duplicadas. Los eventos cancelados o transparentes no deben ocupar tiempo de enfoque.
 
-This bounded parser accepts UTC timestamps and date-only events with explicit `DTSTART` and `DTEND`. An all-day `20261014` event needs exclusive `DTEND;VALUE=DATE:20261015`; do not infer an omitted end or substitute `DURATION`. It refuses recurrence and timezone rules because silently treating them as one UTC event would create false free time. An event uses a half-open interval: its end is the first instant no longer occupied.
+Este analizador acotado acepta marcas de tiempo UTC y eventos de solo fecha con `DTSTART` y `DTEND` explícitos. Un evento de día completo `20261014` necesita `DTEND;VALUE=DATE:20261015` exclusivo; no infieras un final omitido ni sustituyas `DURATION`. Rechaza las reglas de recurrencia y de zona horaria porque tratarlas en silencio como un solo evento UTC crearía tiempo libre falso. Un evento usa un intervalo semiabierto: su fin es el primer instante que ya no está ocupado.
 
-| Event | Start | End |
+| Evento | Inicio | Fin |
 |---|---|---|
-| Team sync | 09:30 | 10:15 |
-| Office hours | 10:00 | 11:00 |
-| Workshop | 13:00 | 14:30 |
+| Sincronización del equipo | 09:30 | 10:15 |
+| Horario de atención | 10:00 | 11:00 |
+| Taller | 13:00 | 14:30 |
 
-## Predict before running
+## Predice antes de ejecutar
 
-Predict whether a task beginning exactly at 11:00 conflicts with an event ending at 11:00 when no buffer is requested.
+Predice si una tarea que empieza exactamente a las 11:00 entra en conflicto con un evento que termina a las 11:00 cuando no se pide amortiguación.
 
 ```figure
 pj-calendar-focus-planner-1
 ```
 
-Change the figure input and check the computed values. Relate one changed result to a line in your implementation; the figure is an explanatory model, not a replacement for the real program.
+Cambia la entrada de la figura y comprueba los valores calculados. Relaciona un resultado modificado con una línea de tu implementación; la figura es un modelo explicativo, no un reemplazo del programa real.
 
-## Build and verify
+## Construye y verifica
 
-From the repository root, initialize once. This copies public types, function stubs, a real command wrapper and original sample input. A fresh first-stage run should fail because the domain functions are not implemented.
+Desde la raíz del repositorio, inicializa una sola vez. Esto copia los tipos públicos, los esqueletos de funciones, un envoltorio de comando real y la entrada de muestra original. Una ejecución nueva de la primera etapa debería fallar porque las funciones de dominio no están implementadas.
 
 ```bash
 python3 scripts/project_test.py calendar-focus-planner --init my-calendar-focus-planner
 python3 scripts/project_test.py calendar-focus-planner --stage 1 --path my-calendar-focus-planner --strict
 ```
 
-Implement the contract with the standard library. Trace the worked example by hand first. Keep caller inputs unchanged and reject malformed data with an actionable error. Tests import your workspace, never the reference solution.
+Implementa el contrato con la biblioteca estándar. Traza primero el ejemplo resuelto a mano. Deja las entradas de quien llama sin cambios y rechaza los datos mal formados con un error accionable. Las pruebas importan tu espacio de trabajo, nunca la solución de referencia.
 
-## Hint ladder
+## Escalera de pistas
 
-1. Unfold before splitting properties.
-2. Validate timestamps by converting and checking the round trip.
-3. Reject unsupported timing semantics rather than guessing.
+1. Despliega antes de dividir propiedades.
+2. Valida las marcas de tiempo convirtiéndolas y comprobando el viaje de ida y vuelta.
+3. Rechaza la semántica temporal no soportada en lugar de adivinarla.
 
-## What you should see
+## Qué deberías ver
 
-At this stage the grader reports real passing tests for stages 1 through 1. After completing all four stages, run the shipped tool on the supplied sample, then substitute your own input:
+En esta etapa el calificador informa pruebas reales que aprueban para las etapas 1 a 1. Después de completar las cuatro etapas, ejecuta la herramienta entregada con la muestra provista y luego sustituye tu propia entrada:
 
 ```bash
 cd my-calendar-focus-planner
 node cli.ts sample.ics tasks.json 2026-10-14 output 10
 ```
 
-The final artifact is an inspectable HTML plan, machine-readable schedule, and portable ICS proposals for manual import. Open the HTML and inspect the companion JSON instead of trusting an exit code alone. Change one input and explain exactly which result must change.
+El artefacto final es un plan HTML inspeccionable, un horario legible por máquina y propuestas ICS portables para importar a mano. Abre el HTML e inspecciona el JSON acompañante en lugar de confiar solo en el código de salida. Cambia una entrada y explica exactamente qué resultado debe cambiar.
 
-## Extend it
+## Extiéndelo
 
-Import an all-day event and explain why no daytime gap remains.
+Importa un evento de día completo y explica por qué no queda ningún hueco diurno.
 
-Scope: The parser supports explicit UTC events and all-day dates. Recurrence and named time zones must be expanded by a calendar exporter first and are rejected when encountered. The CLI plans a 09:00–17:00 UTC day. It creates local proposals and never changes an account calendar.
+Alcance: el analizador admite eventos UTC explícitos y fechas de día completo. Las recurrencias y las zonas horarias con nombre deben expandirse antes con un exportador de calendario y se rechazan si aparecen. La CLI planifica un día de 09:00 a 17:00 UTC. Crea propuestas locales y nunca modifica un calendario de cuenta.
 
-Primary reference: [iCalendar RFC 5545](https://www.rfc-editor.org/rfc/rfc5545). The implementation and exercise data are original teaching examples.
+Referencia principal: [iCalendar RFC 5545](https://www.rfc-editor.org/rfc/rfc5545). La implementación y los datos de ejercicio son ejemplos didácticos originales.

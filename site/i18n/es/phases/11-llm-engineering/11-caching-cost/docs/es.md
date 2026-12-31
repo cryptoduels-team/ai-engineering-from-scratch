@@ -2,10 +2,10 @@
 
 > La mayoría de las startups de IA no mueren por malos modelos. Mueren por una mala economía unitaria. Una sola llamada a GPT-4o cuesta fracciones de centavo. Diez mil usuarios haciendo diez llamadas por día cuestan $250 solo en tokens de entrada -- antes de que cobres un solo dólar. Las empresas que sobreviven son las que tratan cada llamada a la API como una transacción financiera, no como una llamada a una función.
 
-**Type:** Build
-**Languages:** Python, TypeScript
-**Prerequisites:** Fase 11 Lección 09 (Function Calling)
-**Time:** ~45 minutos
+**Tipo:** Construir
+**Lenguajes:** Python, TypeScript
+**Prerrequisitos:** Fase 11 Lección 09 (Function Calling)
+**Tiempo:** ~45 minutos
 **Relacionado:** Fase 11 · 15 (Prompt Caching) — esta lección cubre el caché a nivel de aplicación (caché semántico, caché exacto por hash, enrutamiento de modelos). La Lección 15 cubre el caché de prompts a nivel de proveedor (cache_control de Anthropic, automático de OpenAI, CachedContent de Gemini). Combina ambos para una reducción de costos del 50-95%.
 
 ## Objetivos de aprendizaje
@@ -48,14 +48,14 @@ Cada llamada a la API tiene cinco componentes de costo.
 
 ```mermaid
 graph LR
-    A[User Query] --> B[System Prompt<br/>500-2000 tokens]
-    A --> C[Retrieved Context<br/>500-4000 tokens]
-    A --> D[User Message<br/>50-500 tokens]
-    B --> E[Input Cost<br/>$2.50/1M tokens]
+    A[Consulta del usuario] --> B[Mensaje de sistema<br/>500-2000 tokens]
+    A --> C[Contexto recuperado<br/>500-4000 tokens]
+    A --> D[Mensaje del usuario<br/>50-500 tokens]
+    B --> E[Costo de entrada<br/>$2.50/1M tokens]
     C --> E
     D --> E
-    E --> F[Model Processing]
-    F --> G[Output Cost<br/>$10.00/1M tokens]
+    E --> F[Procesamiento del modelo]
+    F --> G[Costo de salida<br/>$10.00/1M tokens]
 ```
 
 Los prompts del sistema son el asesino silencioso. Un prompt de sistema de 1,500 tokens enviado con cada solicitud cuesta 3,75 USD por cada millón de solicitudes solo por ese prefijo. Con 100 000 solicitudes al día, eso son 375 USD/día -- 11 250 USD/mes -- por un texto que nunca cambia.
@@ -82,12 +82,12 @@ El caché del proveedor solo funciona para prefijos idénticos. El caché semán
 
 ```mermaid
 flowchart TD
-    A[User Query] --> B[Embed Query]
-    B --> C{Similar query<br/>in cache?}
-    C -->|sim > 0.95| D[Return Cached Response]
-    C -->|sim < 0.95| E[Call LLM API]
-    E --> F[Cache Response<br/>with Embedding]
-    F --> G[Return Response]
+    A[Consulta del usuario] --> B[Obtener el embedding de la consulta]
+    B --> C{¿Hay una consulta similar<br/>en la caché?}
+    C -->|sim > 0.95| D[Devolver la respuesta en caché]
+    C -->|sim < 0.95| E[Llamar a la API del LLM]
+    E --> F[Guardar la respuesta y<br/>el embedding en caché]
+    F --> G[Devolver la respuesta]
     D --> G
 ```
 
@@ -124,10 +124,10 @@ No todas las consultas necesitan GPT-4o.
 
 ```mermaid
 flowchart TD
-    A[User Query] --> B[Complexity Classifier]
+    A[Consulta del usuario] --> B[Complexity Classifier]
     B -->|Simple: lookup, FAQ| C[GPT-4o-mini<br/>$0.15/$0.60 per 1M]
-    B -->|Medium: analysis, summary| D[Claude Sonnet<br/>$3.00/$15.00 per 1M]
-    B -->|Complex: reasoning, code| E[GPT-4o / Claude Opus<br/>$2.50/$10.00+]
+    B -->|Medium: <br/>analysis, summary| D[Claude Sonnet<br/>$3.00/$15.00 per 1M]
+    B -->|Complex: <br/>reasoning, code| E[GPT-4o / Claude Opus<br/>$2.50/$10.00+]
 ```
 
 Un router bien ajustado ahorra por sí solo 40-70% en costos de modelos.
@@ -907,6 +907,6 @@ También produce `outputs/skill-cost-patterns.md` -- un marco de decisiones para
 - [Martian Model Router](https://docs.withmartian.com) -- enrutamiento de modelos en producción que selecciona automáticamente el modelo más barato capaz de manejar cada consulta
 - [Not Diamond](https://www.notdiamond.ai) -- router de modelos basado en ML que aprende de tus patrones de tráfico para optimizar los equilibrios de costo/calidad entre proveedores
 - [Helicone](https://www.helicone.ai) -- plataforma de observabilidad de LLM con seguimiento de costos, caché, limitación de tasa y alertas de presupuesto como capa de proxy
-- [Dean & Barroso, "The Tail at Scale" (CACM 2013)](https://research.google/pubs/the-tail-at-scale/) -- latencia, throughput, percentiles de TTFT/TPOT y hedged requests; el modelo de costos detrás de "elige el modelo más barato que aún cumpla el P95."
-- [Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention" (SOSP 2023)](https://arxiv.org/abs/2309.06180) -- el artículo de vLLM; por qué el KV-cache paginado + el batching continuo superan a los servidores ingenuos 24× en throughput, la capa de infraestructura detrás de "caché y costos."
+- [Dean & Barroso, "The Tail at Scale" (CACM 2013)](https://research.google/pubs/the-tail-at-scale/) -- latencia, rendimiento, percentiles de TTFT/TPOT y hedged requests; el modelo de costos detrás de "elige el modelo más barato que aún cumpla el P95."
+- [Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention" (SOSP 2023)](https://arxiv.org/abs/2309.06180) -- el artículo de vLLM; por qué el KV-cache paginado + el batching continuo superan a los servidores ingenuos 24× en rendimiento, la capa de infraestructura detrás de "caché y costos."
 - [Dao et al., "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning" (ICLR 2024)](https://arxiv.org/abs/2307.08691) -- reducción de costos a nivel de kernel ortogonal al caché de prompts; léelo junto con la decodificación especulativa y GQA para la imagen completa de la curva de costos.

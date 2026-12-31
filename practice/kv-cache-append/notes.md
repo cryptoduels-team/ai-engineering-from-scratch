@@ -10,6 +10,6 @@ Un motor de serving asigna la memoria de la caché antes de ejecutar una petici�
 
 Cada capa almacena una clave y un valor por cada token y por cada cabezal de clave y valor. La memoria es $2 \times N \times \text{layers} \times \text{heads}_{kv} \times d_{head} \times \text{bytes}$. En contexto largo esta memoria a menudo es mayor que los pesos. La atención de consulta agrupada reduce el número de cabezales de clave y valor por esta razón.
 
-## Hacia dónde va esto
+## Cómo seguir
 
 La misma lección muestra la atención tileada con un máximo en marcha. Calcula el mismo softmax un bloque de claves a la vez. Las cachés paged dividen el arreglo fijo en bloques, para que muchas peticiones puedan compartir una piscina de memoria.

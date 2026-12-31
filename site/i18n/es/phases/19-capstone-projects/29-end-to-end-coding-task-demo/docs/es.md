@@ -1,11 +1,11 @@
-# Lección de proyecto final 29: Agente de programación de extremo a extremo sobre el harness
+# Proyecto final 29: agente de programación de principio a fin en el entorno de ejecución
 
 > El fruto del Track A. Esta lección ensambla la cadena de gates, el sandbox, el harness de evaluación y los spans de OTel en un único agente de programación funcional que corrige un bug real (pequeño, a escala de fixture) en un proyecto Python de varios archivos. El agente es una política determinista, no un LLM; la sustitución hace la lección reproducible y muestra que el harness era la parte interesante desde el principio. El contrato es idéntico: un modelo real se conecta en la costura de la política.
 
-**Type:** Build
-**Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 19 · 25 (gates de verificación), Phase 19 · 26 (sandbox), Phase 19 · 27 (harness de evaluación), Phase 19 · 28 (observabilidad), Phase 14 · 38 (gates de verificación), Phase 14 · 41 (workbench para repos reales), Phase 14 · 42 (proyecto final del workbench de agentes)
-**Time:** ~90 minutos
+**Tipo:** Construir
+**Lenguajes:** Python (stdlib), TypeScript
+**Prerrequisitos:** Fase 19 · 25 (gates de verificación), Fase 19 · 26 (sandbox), Fase 19 · 27 (harness de evaluación), Fase 19 · 28 (observabilidad), Fase 14 · 38 (gates de verificación), Fase 14 · 41 (workbench para repos reales), Fase 14 · 42 (proyecto final del workbench de agentes)
+**Tiempo:** ~90 minutos
 
 ## Objetivos de aprendizaje
 
@@ -27,10 +27,10 @@ Esta lección es la prueba de integración de todo el track. El agente tiene que
 
 ```mermaid
 flowchart TD
-  Repo[Repo fixture<br/>src/fizz.py buggy<br/>tests/test_fizz.py] --> Harness
-  Policy[Policy<br/>deterministic stand-in<br/>for the model] -->|tool call| Harness
-  Harness[Harness<br/>gate chain / sandbox<br/>span builder / observation ledger] -->|observation| Policy
-  Harness --> Out[EvalReport + JSONL<br/>+ Prometheus exposition]
+  Repo[Repositorio de prueba<br/>src/fizz.py con error<br/>tests/test_fizz.py] --> Harness
+  Policy[Política<br/>sustituto determinista<br/>para el modelo] -->|llamada de herramienta| Harness
+  Harness[Entorno de ejecución<br/>controles y entorno aislado<br/>creación de tramos y registro de observaciones] -->|observación| Policy
+  Harness --> Out[EvalReport + JSONL<br/>+ exposición de Prometheus]
 ```
 
 La política del agente es una máquina de estados. Cinco estados.
@@ -57,14 +57,14 @@ cg-harness-weave
 
 ```mermaid
 flowchart TD
-  Policy -->|step| Dispatcher[StepDispatcher]
+  Policy -->|paso| Dispatcher[StepDispatcher]
   Dispatcher --> Gate[GateChain.evaluate]
   Gate -->|ALLOW| Sandbox
-  Gate -->|DENY| Refuse[refuse note]
-  Sandbox --> Obs[Observation<br/>append to ledger]
+  Gate -->|DENY| Refuse[nota de rechazo]
+  Sandbox --> Obs[Observación<br/>agregar al registro]
   Obs --> Span
   Refuse --> SpanErr[Span ERROR]
-  Span --> Back[back to Policy]
+  Span --> Back[volver a Policy]
   SpanErr --> Back
   Back --> Policy
 ```

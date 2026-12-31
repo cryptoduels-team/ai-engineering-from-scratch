@@ -147,7 +147,7 @@ test('glossary term pages and phase hubs route beside /glossary without collidin
     const markdown = await fetch(`${base}/${kind}/${slug}`, { headers: { Accept: 'text/markdown' } });
     assert.equal(markdown.status, 200);
     assert.match(markdown.headers.get('content-type'), /text\/markdown/);
-    assert.match(await markdown.text(), new RegExp(`^# [\\s\\S]+Canonical page: https://aiengineeringfromscratch\\.com/${kind}/${slug}\\n`));
+    assert.match(await markdown.text(), new RegExp(`^# [\\s\\S]+Página canónica: https://aiengineeringfromscratch\\.com/${kind}/${slug}\\n`));
     const legacy = await fetch(`${base}/hubs/${kind}/${slug}.html`, { redirect: 'manual' });
     assert.equal(legacy.status, 308);
     assert.equal(legacy.headers.get('location'), `/${kind}/${slug}`);

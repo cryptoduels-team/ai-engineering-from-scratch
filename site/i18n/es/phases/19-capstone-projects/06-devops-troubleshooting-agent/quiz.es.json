@@ -1,6 +1,6 @@
 {
   "lesson": "06-devops-troubleshooting-agent",
-  "title": "Capstone 06 — DevOps Troubleshooting Agent for Kubernetes",
+  "title": "Proyecto final 06 — Agente de diagnóstico y resolución de problemas de Kubernetes para equipos DevOps",
   "questions": [
     {
       "stage": "pre",

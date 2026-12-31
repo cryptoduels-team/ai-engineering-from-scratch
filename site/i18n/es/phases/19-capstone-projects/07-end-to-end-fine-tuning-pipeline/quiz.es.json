@@ -1,12 +1,12 @@
 {
   "lesson": "07-end-to-end-fine-tuning-pipeline",
-  "title": "Capstone 07 — End-to-End Fine-Tuning Pipeline (Data to SFT to DPO to Serve)",
+  "title": "Proyecto final 07 — Pipeline de ajuste fino de extremo a extremo (de datos a SFT a DPO a servicio)",
   "questions": [
     {
       "stage": "pre",
       "question": "¿Contra qué protege la verificación de contaminación durante la preparación de datos?",
       "options": [
-        "Deriva del tokenizer entre las etapas de SFT y DPO",
+        "Deriva del tokenizador entre las etapas de SFT y DPO",
         "Fuga del conjunto de prueba desde benchmarks públicos como MMLU-Pro y MT-Bench-v2 hacia los datos de entrenamiento",
         "Discrepancias entre controladores de GPU en las etapas de entrenamiento y servicio",
         "Desajuste de versiones de GGUF entre compilaciones de llama.cpp"
@@ -33,7 +33,7 @@
         "Una política de OPA para llamadas a herramientas",
         "Un paso automático de deduplicación de datos",
         "Una nueva capa de cache de prompts",
-        "Cabezas draft que predicen N tokens por adelantado; el modelo objetivo verifica en una sola pasada y logra un throughput de 2-3x"
+        "Cabezas draft que predicen N tokens por adelantado; el modelo objetivo verifica en una sola pasada y logra un rendimiento de 2-3x"
       ],
       "correct": 3,
       "explanation": ""

@@ -2,9 +2,9 @@
 
 > Cada figura de este manual, en orden, por la única afirmación que hace su caption.
 
-Cada fila enlaza a su figura, y la afirmación es el campo `claim:` de cada bloque figure. Los números medidos en una figura vienen de nuestros runs [en el Mac](manuals/sglang-101/capture/out) o [en las GPUs](manuals/sglang-101/capture/gpu), y cada sección enlaza los archivos que usa. Los números de un reporte de campo nombran el reporte. Los colores siguen la paleta de las páginas iniciales:
+Cada fila enlaza a su figura, y la afirmación es el campo `claim:` de cada bloque figure. Los números medidos en una figura vienen de nuestras ejecuciones [en el Mac](manuals/sglang-101/capture/out) o [en las GPUs](manuals/sglang-101/capture/gpu). Cada sección enlaza los archivos que usa. Los números de un reporte de campo nombran el reporte. Los colores siguen la paleta de las páginas iniciales:
 
-- el azul es el proceso servidor de SGLang: el tokenizer manager, el scheduler, y el detokenizer
+- el azul es el proceso servidor de SGLang: el gestor del tokenizador, el scheduler, y el gestor del detokenizador
 - el violeta es el modelo y su forward pass: kernels, backends de atención, y CUDA graphs
 - el verde es la caché KV: slots del pool, nodos del árbol radix, y tokens en caché
 - el color ciruela es el cómputo del modelo: pasos de prefill y decode

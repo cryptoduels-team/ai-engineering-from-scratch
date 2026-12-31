@@ -1,0 +1,90 @@
+{
+  "lesson": "17-personal-ai-tutor",
+  "title": "Proyecto final 17 — Tutor de IA personal (adaptable, multimodal, con memoria)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué hace una política de tutor socrático cuando el aprendiz pide la respuesta directamente?",
+      "options": [
+        "Cambia a un nodo de concepto diferente",
+        "Registra la solicitud y se queda en silencio",
+        "Hace una pregunta guía que sirve de andamiaje para llevar al aprendiz hacia la respuesta",
+        "Da la respuesta de inmediato y continúa"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué estructura codifica el grafo del currículo?",
+      "options": [
+        "Solo el nodo estudiado más recientemente",
+        "Una mezcla aleatoria de temas",
+        "Un grafo dirigido de conceptos con aristas de prerrequisitos, conectado a contenido OER",
+        "Una lista plana de conceptos no relacionados"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué actualiza el modelo del aprendiz después de cada interacción?",
+      "options": [
+        "El esquema del grafo del currículo",
+        "Los pesos del LLM base",
+        "La probabilidad de dominio por concepto mediante rastreo de conocimiento bayesiano o una variante similar",
+        "La política de retención de COPPA"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se divide la memoria entre los almacenes episódico y semántico?",
+      "options": [
+        "El episódico es para el padre; el semántico es para el aprendiz",
+        "El episódico guarda cada interacción; el semántico guarda errores y preferencias compactados promovidos desde el episódico",
+        "El episódico guarda embeddings; el semántico guarda audio sin procesar",
+        "Son duplicados de los mismos datos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué restricción condiciona la retención de memoria para los estudiantes de K-12?",
+      "options": [
+        "Retención conforme a COPPA con autoeliminación tras una ventana definida y acceso parental",
+        "Retención basada en la longitud de contexto del modelo",
+        "Retención permanente sin eliminación",
+        "Solo GDPR"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la estructura del estudio de eficacia que se usa para aprobar el entregable?",
+      "options": [
+        "Una única sesión de una hora con un estudiante",
+        "Encuesta anónima por internet",
+        "Una prueba A/B de 30 segundos",
+        "Pretest y posttest a lo largo de dos semanas con 10 estudiantes, comparado con una cohorte base no adaptativa"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué rutas de entrada multimodales expone el tutor al estudiante?",
+      "options": [
+        "Solo fotos mediante un modelo OCR personalizado",
+        "Texto escrito, voz mediante LiveKit + Whisper, y matemáticas en foto mediante dots.ocr o PaliGemma 2",
+        "Solo texto",
+        "Solo voz, sin texto ni fotos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

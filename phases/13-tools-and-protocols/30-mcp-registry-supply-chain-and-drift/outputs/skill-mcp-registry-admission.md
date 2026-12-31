@@ -1,64 +1,64 @@
 ---
 name: mcp-registry-admission
-description: Admit, pin, monitor, quarantine, and roll back an MCP Registry release with supply chain evidence.
+description: Admite, fija, supervisa, pone en cuarentena y revierte un lanzamiento de MCP Registry con evidencia de cadena de suministro.
 version: 1.0.0
 phase: 13
 lesson: 30
 tags: [mcp, registry, provenance, admission, drift, rollback]
 ---
 
-Given an MCP Registry response, a verified publisher identity, artifact evidence, a live server observation, and local policy, produce an admission decision and an evidence bundle.
+Dada una respuesta de MCP Registry, una identidad de publicador verificada, evidencia de artefacto, una observación de servidor en vivo y una política local, produce una decisión de admisión y un paquete de evidencias.
 
-## Required inputs
+## Entradas requeridas
 
-- Registry source, server record, Registry-managed metadata, and retrieval time.
-- Verified namespace and the authentication method that established it.
-- Package registry, identifier, exact version, ownership result, and calculated artifact digest.
-- Live `server/discover` result, protocol versions, capabilities, diagnostic server information, and complete tool descriptors.
-- Required capabilities, prohibited tool properties, reviewers, evidence retention, and rollback policy.
-- Previously admitted pins, current routes, quarantines, and recent health observations.
+- Fuente de Registry, registro del servidor, metadata administrada por Registry y momento de recuperación.
+- Espacio de nombres verificado y el método de autenticación que lo estableció.
+- Registro de paquetes, identificador, versión exacta, resultado de propiedad y resumen de artefacto calculado.
+- Resultado en vivo de `server/discover`, versiones de protocolo, capacidades, información de servidor de diagnóstico y descriptores completos de herramientas.
+- Capacidades requeridas, propiedades prohibidas de herramientas, revisores, retención de evidencias y política de reversión.
+- Pines admitidos con anterioridad, rutas actuales, cuarentenas y observaciones de salud recientes.
 
-## Procedure
+## Procedimiento
 
-1. Validate the Registry record shape. Require a non-empty name, version, description, and at least one package or remote. Treat the Registry schema version and live MCP protocol version as independent values.
-2. Read Registry-managed status from response-level `_meta["io.modelcontextprotocol.registry/official"].status`, not from direct `_meta.status` or the publication record. Reject automatic admission unless status is `active`.
-3. Compare the name namespace exactly with the namespace established by trusted authentication. Reject prefix lookalikes and empty slugs.
-4. Join one declared execution source to verified evidence. For a package, match registry type, identifier, exact version, and transport. For a remote-only record, match URL and transport to independently verified endpoint evidence. Require a trusted SHA-256 evidence digest for either source.
-5. Hash the canonical Registry record. Hash a provenance object that joins Registry source, server name, Registry version, record digest, selected source, and source evidence digest.
-6. Observe the live endpoint. Require an accepted protocol version, required capabilities, and complete tool descriptors. Preserve result `_meta["io.modelcontextprotocol/serverInfo"]` only for display, logs, and debugging. Never use self-reported `serverInfo`, including a direct-only alias, as admission or security authority.
-7. Normalize only semantically unordered collections. Hash the full normalized descriptor surface so a name, description, schema, annotation, or tool-set change creates drift.
-8. Apply local authorization, data, network, and review policy. Registry publication is evidence, not local approval.
-9. On approval, store an immutable pin containing record, execution-source, provenance, and toolset digests. Keep approval state separate from active routing state.
-10. Append the decision, reasons, evidence references, previous ledger hash, and current entry hash to the admission ledger. Redact credentials and sensitive arguments before evidence storage.
-11. Reconcile Registry status and live descriptors on a schedule and before activation. Quarantine and deactivate a pin when status becomes deprecated or deleted, its source evidence changes, or its live behavior differs. A quarantined pin is never a rollback target.
-12. Roll back only to a previously admitted, currently eligible, healthy, non-quarantined pin. Record route restoration as a new event. Never rewrite an old publication or admission decision.
+1. Valida la forma del registro de Registry. Exige un nombre, versión y descripción no vacíos y al menos un paquete o remoto. Trata la versión del esquema de Registry y la versión del protocolo MCP en vivo como valores independientes.
+2. Lee el estado administrado por Registry desde `_meta["io.modelcontextprotocol.registry/official"].status` a nivel de respuesta, no desde `_meta.status` directo ni desde el registro de publicación. Rechaza la admisión automática salvo que el estado sea `active`.
+3. Compara el espacio de nombres del nombre exactamente con el espacio de nombres establecido por la autenticación confiable. Rechaza imitaciones por prefijo y slugs vacíos.
+4. Une una fuente de ejecución declarada con evidencia verificada. Para un paquete, coincide en tipo de registro, identificador, versión exacta y transporte. Para un registro solo remoto, coincide la URL y el transporte con evidencia de extremo verificada de forma independiente. Exige un resumen de evidencia SHA-256 confiable para cualquiera de las dos fuentes.
+5. Calcula el hash del registro canónico de Registry. Calcula el hash de un objeto de procedencia que une la fuente de Registry, el nombre del servidor, la versión de Registry, el resumen del registro, la fuente seleccionada y el resumen de evidencia de la fuente.
+6. Observa el extremo en vivo. Exige una versión de protocolo aceptada, las capacidades requeridas y descriptores completos de herramientas. Conserva el resultado `_meta["io.modelcontextprotocol/serverInfo"]` solo para visualización, registros y depuración. Nunca uses el `serverInfo` autoinformado, incluido un alias de solo directo, como autoridad de admisión o de seguridad.
+7. Normaliza solo las colecciones semánticamente no ordenadas. Hashea la superficie completa de descriptores normalizada para que un cambio de nombre, descripción, esquema, anotación o conjunto de herramientas cree deriva.
+8. Aplica la política local de autorización, datos, red y revisión. La publicación en Registry es evidencia, no aprobación local.
+9. Al aprobar, almacena un pin inmutable que contenga el registro, la fuente de ejecución, la procedencia y los resúmenes del conjunto de herramientas. Mantén el estado de aprobación separado del estado de enrutamiento activo.
+10. Agrega la decisión, los motivos, las referencias de evidencia, el hash de la entrada anterior y el hash de la entrada actual al libro mayor de admisión. Redacta credenciales y argumentos sensibles antes de almacenar la evidencia.
+11. Reconcilia el estado de Registry y los descriptores en vivo de forma programada y antes de la activación. Pone en cuarentena y desactiva un pin cuando el estado pasa a deprecado o eliminado, cuando su evidencia de fuente cambia o cuando su comportamiento en vivo difiere. Un pin en cuarentena nunca es destino de reversión.
+12. Revierte solo a un pin admitido con anterioridad, elegible en ese momento, sano y sin cuarentena. Registra la restauración de la ruta como un evento nuevo. Nunca reescribas una publicación o una decisión de admisión anteriores.
 
-## Hard rejects
+## Rechazos duros
 
-- Trust derived only from a familiar display name or Registry presence.
-- `startswith` namespace checks or a namespace claimed only by the submitted record.
-- `latest`, version ranges, or package coordinates without an artifact digest.
-- Publisher fields that imitate Registry-managed status or verification.
-- Missing or malformed protocol, capability, or descriptor evidence.
-- Treating self-reported `serverInfo` as namespace, provenance, endpoint, or admission authority.
-- Silent descriptor pin updates after drift.
-- Activation of deprecated, deleted, unknown, or quarantined versions.
-- Rollback to a target with no complete admission evidence.
-- Ledger evidence containing bearer tokens, cookies, package credentials, or unnecessary tool arguments.
+- Confianza derivada solo de un nombre visible familiar o de la presencia en Registry.
+- Comprobaciones de espacio de nombres con `startswith` o un espacio de nombres reclamado solo por el registro enviado.
+- `latest`, rangos de versión o coordenadas de paquete sin un resumen de artefacto.
+- Campos de publicador que imitan el estado o la verificación administrados por Registry.
+- Evidencia de protocolo, capacidad o descriptor faltante o malformada.
+- Tratar el `serverInfo` autoinformado como autoridad de espacio de nombres, procedencia, extremo o admisión.
+- Actualizaciones silenciosas de pines de descriptores tras la deriva.
+- Activación de versiones deprecadas, eliminadas, desconocidas o en cuarentena.
+- Reversión a un destino sin evidencia completa de admisión.
+- Evidencia del libro mayor con tokens de acceso, cookies, credenciales de paquete o argumentos de herramienta innecesarios.
 
 ## Produce
 
-Return these sections:
+Devuelve estas secciones:
 
-1. Decision: `approve`, `reject`, or `quarantine`, with stable reason codes.
-2. Namespace Proof: verified namespace, authentication source, and exact name comparison.
-3. Publication Pin: Registry source, server name, exact version, status, schema version, and record digest.
-4. Source Pin: package coordinate and transport or remote URL and transport, ownership result reference, and source evidence digest.
-5. Runtime Pin: accepted protocol version, required capabilities, toolset digest, and optional diagnostic `serverInfo`.
-6. Provenance Join: the canonical fields and resulting provenance digest.
-7. Policy Results: every passed, failed, and not-applicable control.
-8. Ledger Event: sequence, time, event, outcome, reason codes, evidence references, previous hash, and entry hash.
-9. Reconciliation Plan: next status, artifact, discovery, descriptor, and health checks.
-10. Rollback Plan: eligible prior pin, validation steps, route change, health window, and evidence to retain.
+1. Decisión: `approve`, `reject` o `quarantine`, con códigos de motivo estables.
+2. Prueba de espacio de nombres: espacio de nombres verificado, fuente de autenticación y comparación exacta del nombre.
+3. Pin de publicación: fuente de Registry, nombre del servidor, versión exacta, estado, versión de esquema y resumen del registro.
+4. Pin de fuente: coordenada y transporte del paquete, o URL remota y transporte, referencia del resultado de propiedad y resumen de evidencia de la fuente.
+5. Pin de runtime: versión de protocolo aceptada, capacidades requeridas, resumen del conjunto de herramientas y `serverInfo` de diagnóstico opcional.
+6. Unión de procedencia: los campos canónicos y el resumen de procedencia resultante.
+7. Resultados de política: cada control aprobado, fallido y no aplicable.
+8. Evento de libro mayor: secuencia, momento, evento, resultado, códigos de motivo, referencias de evidencia, hash anterior y hash de la entrada.
+9. Plan de reconciliación: próximas comprobaciones de estado, artefacto, descubrimiento, descriptor y salud.
+10. Plan de reversión: pin anterior elegible, pasos de validación, cambio de ruta, ventana de salud y evidencia a retener.
 
-End with the single missing fact that would most change the decision. If no required fact is missing, state the next scheduled drift check.
+Termina con el único dato faltante que más cambiaría la decisión. Si no falta ningún dato requerido, declara la próxima comprobación de deriva programada.

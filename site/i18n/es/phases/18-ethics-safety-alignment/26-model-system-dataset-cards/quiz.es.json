@@ -1,6 +1,6 @@
 {
   "lesson": "26-model-system-dataset-cards",
-  "title": "Model, System, and Dataset Cards",
+  "title": "Fichas de modelos, sistemas y conjuntos de datos",
   "questions": [
     {
       "stage": "pre",
@@ -42,7 +42,7 @@
       "stage": "check",
       "question": "¿Qué alcance cubre una System Card que las Model Cards no cubren?",
       "options": [
-        "Solo el tokenizer",
+        "Solo el tokenizador",
         "El sistema de IA completo, de extremo a extremo: modelo + stack de seguridad + contexto de despliegue, incluidas capacidades de seguridad, protección contra inyección de prompts, detección de exfiltración de datos, alineación y respuesta a incidentes",
         "Solo la plantilla de prompt",
         "Solo el conjunto de datos"

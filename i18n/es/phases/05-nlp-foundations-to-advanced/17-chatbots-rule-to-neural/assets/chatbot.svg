@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+    </marker>
+    <style>
+      .box { fill: #faf6ef; stroke: #1a1a1a; stroke-width: 1.5; }
+      .hot { fill: #fff1d6; stroke: #c0392b; stroke-width: 1.5; }
+      .label { font-size: 13px; font-weight: 600; fill: #1a1a1a; }
+      .content { font-size: 11px; fill: #333; font-family: 'Menlo', monospace; }
+      .stage { font-size: 11px; fill: #c0392b; font-style: italic; text-anchor: middle; }
+      .note { font-size: 10px; fill: #666; font-style: italic; }
+      .line { stroke: #1a1a1a; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+
+  <rect class="box" x="20" y="30" width="200" height="300" rx="4"/>
+  <text class="label" x="120" y="55" text-anchor="middle">basado en reglas</text>
+  <text class="note" x="35" y="78">1960s → hoy en seguridad crítica</text>
+  <text class="content" x="35" y="105">IF coincides con "i want"</text>
+  <text class="content" x="35" y="125">THEN "why do you want"</text>
+  <text class="content" x="35" y="165">clasificador de intención</text>
+  <text class="content" x="35" y="183">+ relleno de slots</text>
+  <text class="content" x="35" y="201">+ máquina de estados</text>
+  <text class="note" x="35" y="235">a favor: predecible,</text>
+  <text class="note" x="35" y="250">determinista,</text>
+  <text class="note" x="35" y="265">sin alucinaciones</text>
+  <text class="note" x="35" y="290">en contra: alcance estrecho</text>
+  <text class="note" x="35" y="305">no maneja entradas nuevas</text>
+
+  <rect class="box" x="240" y="30" width="200" height="300" rx="4"/>
+  <text class="label" x="340" y="55" text-anchor="middle">basado en recuperación</text>
+  <text class="note" x="255" y="78">2010s. aún se usa en FAQ</text>
+  <text class="content" x="255" y="105">codifica el enunciado,</text>
+  <text class="content" x="255" y="123">busca la coincidencia más cercana,</text>
+  <text class="content" x="255" y="141">devuelve la respuesta guardada</text>
+  <text class="content" x="255" y="180">umbral para rechazar</text>
+  <text class="note" x="255" y="220">a favor: maneja paráfrasis,</text>
+  <text class="note" x="255" y="235">sin alucinaciones,</text>
+  <text class="note" x="255" y="250">escala barato</text>
+  <text class="note" x="255" y="280">en contra: no combina información,</text>
+  <text class="note" x="255" y="295">no hace razonamiento</text>
+  <text class="note" x="255" y="310">multiturno</text>
+
+  <rect class="box" x="460" y="30" width="200" height="300" rx="4"/>
+  <text class="label" x="560" y="55" text-anchor="middle">neuronal (seq2seq)</text>
+  <text class="note" x="475" y="78">2014-2019. rara vez solo ahora</text>
+  <text class="content" x="475" y="105">codificador-decodificador sobre</text>
+  <text class="content" x="475" y="123">registros de conversación</text>
+  <text class="content" x="475" y="141">genera desde cero</text>
+  <text class="note" x="475" y="180">a favor: fraseo fluido</text>
+  <text class="note" x="475" y="220">en contra: salidas genéricas</text>
+  <text class="note" x="475" y="235">("I don't know"),</text>
+  <text class="note" x="475" y="250">deriva fáctica, sin anclaje,</text>
+  <text class="note" x="475" y="265">sin uso de herramientas</text>
+  <text class="note" x="475" y="290">hoy va dentro de híbridos,</text>
+  <text class="note" x="475" y="305">no solo</text>
+
+  <rect class="hot" x="680" y="30" width="200" height="300" rx="4"/>
+  <text class="label" x="780" y="55" text-anchor="middle">bucle del agente LLM</text>
+  <text class="note" x="695" y="78">2023 → 2026 en producción</text>
+  <text class="content" x="695" y="105">planifica → llama a herramienta</text>
+  <text class="content" x="695" y="123">   → observa → decide</text>
+  <text class="content" x="695" y="141">   → ... → responde</text>
+  <text class="content" x="695" y="175">anclaje con RAG</text>
+  <text class="content" x="695" y="195">contratos de herramientas</text>
+  <text class="content" x="695" y="215">evaluación + observabilidad</text>
+  <text class="note" x="695" y="245">a favor: actúa,</text>
+  <text class="note" x="695" y="260">maneja lo novedoso</text>
+  <text class="note" x="695" y="290">en contra: más difícil de razonar,</text>
+  <text class="note" x="695" y="305">inyección de prompts,</text>
+  <text class="note" x="695" y="320">bucles infinitos</text>
+</svg>

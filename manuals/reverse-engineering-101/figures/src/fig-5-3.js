@@ -9,7 +9,7 @@ module.exports = figure('fig-5-3', {
 }, f => {
   const columns = [
     { x: 20, kicker: 'A · analyze_function', top: { title: '"callees": []', sub: 'ev_b492c85e' }, middle: { title: 'coverage: complete', sub: ['cada referencia de llamada', 'resuelta fue devuelta'] }, bottom: { title: 'ningún callee resuelto', sub: 'llamadas runtime sin probar' } },
-    { x: 225, kicker: 'B · la exportación del bundle', top: { title: '"unknowns": 0', sub: '10-mcp-14, bundle O1' }, middle: { title: 'sin record_unknown', sub: ['la sesión aún no tenía', 'ningún ResidualUnknown'] }, bottom: { title: 'no se escribió pregunta', sub: 'las preguntas aún existen' } },
+    { x: 225, kicker: 'B · exportación del bundle', top: { title: '"unknowns": 0', sub: '10-mcp-14, bundle O1' }, middle: { title: 'sin record_unknown', sub: ['la sesión aún no tenía', 'ningún ResidualUnknown'] }, bottom: { title: 'no se escribió pregunta', sub: 'las preguntas aún existen' } },
     { x: 430, kicker: 'C · rea compare', top: { title: '"right_evidence_ids": []', sub: 'un registro del bundle O1', titleSize: 11 }, middle: { title: 'classification: unknown', sub: ['unresolved_branch, sin', 'completeness marker'] }, bottom: { title: 'en un solo bundle', sub: 'no se concluye la baja' } },
   ];
   columns.forEach(column => {

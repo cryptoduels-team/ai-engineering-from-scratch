@@ -1,8 +1,8 @@
-# Public implementation contract
+# Contrato público de implementación
 
-Import query(directory, question, model). A model callback returns JSON {source:chunk_id,quote:exact_text}. --response accepts a recorded response and applies the same gate.
+Importa query(directory, question, model). Un callback de modelo devuelve JSON {source:chunk_id,quote:exact_text}. --response acepta una respuesta grabada y aplica la misma puerta.
 
-The default answerer is local and extractive. Lexical overlap cannot establish semantic entailment. A valid citation can still be irrelevant or outdated; the content hash lets a reader detect source changes.
+El respondedor predeterminado es local y extractivo. El solapamiento léxico no puede establecer implicación semántica. Una cita válida aún puede ser irrelevante o estar desactualizada; el hash de contenido permite al lector detectar cambios en la fuente.
 
 ### adapter.py
 
@@ -30,4 +30,4 @@ def chunk_document(doc, size=200, overlap=30)
 def retrieve(chunks, query, k=3)
 ```
 
-The stage tests specify ordinary results and rejected inputs. Do not replace the learner imports with reference imports. The final stage also runs the supplied input driver against your cumulative implementation.
+Las pruebas de etapa especifican resultados ordinarios y entradas rechazadas. No reemplaces las importaciones del aprendiz por importaciones de referencia. La etapa final también ejecuta el controlador de entrada provisto contra tu implementación acumulativa.

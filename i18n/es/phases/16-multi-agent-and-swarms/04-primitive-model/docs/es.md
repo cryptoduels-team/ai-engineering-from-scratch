@@ -4,7 +4,7 @@
 
 **Type:** Learn
 **Languages:** Python (stdlib), TypeScript
-**Prerequisites:** Phase 14 (Agent Engineering), Phase 16 · 01 (Why Multi-Agent)
+**Prerequisites:** Fase 14 (Agent Engineering), Fase 16 · 01 (Why Multi-Agent)
 **Time:** ~60 minutos
 
 ## Problema
@@ -105,7 +105,7 @@ Cuatro variantes:
 Una vez fijadas las primitivas, las decisiones de diseño restantes son:
 
 - **Estrategia de memoria** — checkpointing efímero vs duradero (checkpointer de LangGraph).
-- **Límite de seguridad** — quién puede aprobar un handoff (human-in-the-loop).
+- **Límite de seguridad** — quién puede aprobar un traspaso con intervención humana.
 - **Contabilidad de costes** — presupuestos de tokens por agente.
 - **Observabilidad** — trazado de handoffs, persistencia del estado para replay.
 

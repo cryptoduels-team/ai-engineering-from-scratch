@@ -1,12 +1,12 @@
-# Capstone 04 — QA de documentos multimodal (PDF con visión primero, tablas, gráficos)
+# Proyecto final 04 — Preguntas y respuestas sobre documentos multimodales (análisis visual de PDF, tablas y gráficos)
 
 > La frontera del QA documental en 2026 se alejó del esquema de primero OCR y luego texto y avanzó hacia la late interaction con visión primero. ColPali, ColQwen2.5 y ColQwen3-omni tratan cada página PDF como una imagen, calculan sus embeddings con late interaction multivectorial y dejan que la consulta atienda directamente a los parches. En 10-K financieros, artículos científicos y notas manuscritas, este patrón supera al de OCR primero por un amplio margen. Construye el pipeline de extremo a extremo sobre 10k páginas y publica la comparación lado a lado frente al esquema de primero OCR y luego texto.
 
-**Type:** Capstone
-**Languages:** Python (pipeline), TypeScript (UI del visor, esqueleto de recuperación)
-**Prerequisites:** Fase 4 (visión por computadora), Fase 5 (NLP), Fase 7 (transformers), Fase 11 (ingeniería de LLM), Fase 12 (multimodal), Fase 17 (infraestructura)
+**Tipo:** Proyecto final
+**Lenguajes:** Python (pipeline), TypeScript (UI del visor, esqueleto de recuperación)
+**Prerrequisitos:** Fase 4 (visión por computadora), Fase 5 (NLP), Fase 7 (transformers), Fase 11 (ingeniería de LLM), Fase 12 (multimodal), Fase 17 (infraestructura)
 **Fases ejercitadas:** P4 · P5 · P7 · P11 · P12 · P17
-**Time:** 30 horas
+**Tiempo:** 30 horas
 
 ## Problema
 
@@ -25,27 +25,27 @@ La evaluación es una matriz bidimensional. Un eje: tipo de contenido (párrafos
 ## Arquitectura
 
 ```
-PDFs -> page renderer (PyMuPDF, 180 DPI)
+PDFs -> renderizador de páginas (PyMuPDF, 180 DPI)
            |
            v
-  ColQwen2.5-v0.2 embed (multi-vector per page, ~2048 patches)
+  ColQwen2.5-v0.2 embed (multivector por página, ~2048 parches)
            |
-           +------> DocPruner 50% compression
-           |
-           v
-   multi-vector index (Vespa or Qdrant multi-vector)
-           |
-query ----+----> retrieve top-k pages (MaxSim)
+           +------> compresión DocPruner 50%
            |
            v
-  VLM answerer: Qwen3-VL-30B | Gemini 2.5 Pro | InternVL3
-    inputs: query + top-k page images + optional OCR text
+   índice multivector (Vespa o Qdrant multivector)
+           |
+query ----+----> recuperar top-k páginas (MaxSim)
            |
            v
-  answer with cited page numbers + evidence regions
+  Modelo VLM de respuesta: Qwen3-VL-30B | Gemini 2.5 Pro | InternVL3
+    entradas: consulta + imágenes de las top-k páginas + texto OCR opcional
            |
            v
-  Streamlit / Next.js viewer: highlighted boxes on source page
+  respuesta con números de página citados + regiones de evidencia
+           |
+           v
+  Visor Streamlit / Next.js: cuadros resaltados sobre la página fuente
 ```
 
 ## Stack

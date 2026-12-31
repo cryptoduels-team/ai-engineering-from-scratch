@@ -7,6 +7,8 @@
   var LF = window.LF;
   if (!LF) { return; }
   var el = LF.el, svgEl = LF.svgEl, slider = LF.slider, clamp = LF.clamp, fmtInt = LF.fmtInt;
+  // Decimal comma for display readouts; nothing parses these strings back.
+  function esNum(s) { return String(s).replace('.', ','); }
 
   function shell(host, label, hint, grid, outKids, cap) {
     host.appendChild(el('div', { class: 'lf' }, [
@@ -49,19 +51,19 @@
         var bar = el('i'); bar.style.width = (w / maxW * 100).toFixed(1) + '%';
         if (w <= 0.0001) { bar.style.background = 'var(--rule-soft,#ccc)'; }
         rows.appendChild(el('div', { class: 'lf-ctrl' }, [
-          el('label', {}, [d.name + '  tf=' + tf, el('b', {}, [w.toFixed(3)])]),
+          el('label', {}, [d.name + '  tf=' + tf, el('b', {}, [esNum(w.toFixed(3))])]),
           el('div', { class: 'lf-bar' }, [bar])
         ]));
       });
-      meta.textContent = '"' + t + '" appears in ' + dft + ' of ' + N + ' docs  ·  ' + (dft === N ? 'in every doc: idf 0, weight collapses' : dft === 1 ? 'rare: high idf lifts its weight' : 'idf ' + idf.toFixed(3));
-      formula.textContent = 'tf-idf = tf · log(N / df) = tf · log(' + N + ' / ' + dft + ') = tf · ' + idf.toFixed(3);
+      meta.textContent = '"' + t + '" aparece en ' + dft + ' de ' + N + ' docs  ·  ' + (dft === N ? 'en todos los docs: idf 0, el peso colapsa' : dft === 1 ? 'raro: un idf alto eleva su peso' : 'idf ' + esNum(idf.toFixed(3)));
+      formula.textContent = 'tf-idf = tf · log(N / df) = tf · log(' + N + ' / ' + dft + ') = tf · ' + esNum(idf.toFixed(3));
     };
-    var sel = LF.select(state, 'term', 'term', terms.map(function (t, i) { return [t, i]; }));
+    var sel = LF.select(state, 'term', 'término', terms.map(function (t, i) { return [t, i]; }));
     var orig = state._render;
     state._render = function () { state.term = Number(state.term); orig(); };
     var grid = el('div', {}, [sel]);
-    shell(host, 'BAG OF WORDS / TF-IDF', 'pick a term', grid, [rows, meta, formula],
-      'Bag of words counts raw frequency, so "the" looks important everywhere. TF-IDF multiplies each count by log(N over document-frequency): a word in every document has idf zero and its weight collapses, while a word in just one document gets a high idf and rises. The rare, discriminating words win.');
+    shell(host, 'BOLSAS DE PALABRAS / TF-IDF', 'elige un término', grid, [rows, meta, formula],
+      'Las bolsas de palabras cuentan la frecuencia cruda, así que "the" parece importante en todas partes. TF-IDF multiplica cada conteo por log(N sobre la frecuencia de documento): una palabra que está en todos los documentos tiene idf cero y su peso colapsa, mientras que una palabra que solo está en un documento obtiene un idf alto y sube. Las palabras raras y discriminativas ganan.');
     state._render();
   }
 
@@ -90,14 +92,14 @@
         svg.appendChild(svgText(ccx.toFixed(1), (cy + ch / 2 + 4).toFixed(1), 'h' + i, 'middle', 'var(--ink-soft,#555)', '11'));
         svg.appendChild(svgText(ccx.toFixed(1), (cy - 22).toFixed(1), 'x' + i, 'middle', 'var(--ink-mute,#777)', '10'));
         svg.appendChild(svgEl('line', { x1: ccx.toFixed(1), y1: (cy - 16).toFixed(1), x2: ccx.toFixed(1), y2: cy.toFixed(1), stroke: 'var(--ink-mute,#999)', 'stroke-width': '1' }));
-        svg.appendChild(svgText(ccx.toFixed(1), (cy + ch + 16).toFixed(1), h.toFixed(2), 'middle', 'var(--blueprint,#3553ff)', '9'));
+        svg.appendChild(svgText(ccx.toFixed(1), (cy + ch + 16).toFixed(1), esNum(h.toFixed(2)), 'middle', 'var(--blueprint,#3553ff)', '9'));
       }
-      meta.textContent = 'sequence length ' + n + '  ·  state passes left to right  ·  final h' + (n - 1) + ' = ' + h.toFixed(3);
-      formula.textContent = 'h_t = tanh(W · h_{t-1} + U · x_t)   ·   W = ' + Wh + ', U = ' + Ux + '  (same weights every step)';
+      meta.textContent = 'longitud de la secuencia ' + n + '  ·  el estado pasa de izquierda a derecha  ·  h' + (n - 1) + ' final = ' + esNum(h.toFixed(3));
+      formula.textContent = 'h_t = tanh(W · h_{t-1} + U · x_t)   ·   W = ' + Wh + ', U = ' + Ux + '  (los mismos pesos en cada paso)';
     };
-    var grid = el('div', {}, [slider(state, 'len', 'sequence length', 1, 8, 1)]);
-    shell(host, 'RNN UNROLLED', 'drag the length', grid, [svg, meta, formula],
-      'A recurrent network is one cell applied at every time step, sharing the same weights. Unrolled across time it becomes a chain: each cell folds the new input into the previous hidden state with tanh, then passes the result forward. The final state has seen the whole sequence, which is also why long sequences make the gradient hard to carry back.');
+    var grid = el('div', {}, [slider(state, 'len', 'longitud de la secuencia', 1, 8, 1)]);
+    shell(host, 'RNN DESPLEGADA', 'arrastra la longitud', grid, [svg, meta, formula],
+      'Una red recurrente es una celda aplicada en cada paso de tiempo, compartiendo los mismos pesos. Desplegada a lo largo del tiempo se convierte en una cadena: cada celda integra la nueva entrada en el estado oculto anterior con tanh, y luego pasa el resultado hacia adelante. El estado final ha visto la secuencia completa, lo que también explica por qué en secuencias largas el gradiente es difícil de propagar hacia atrás.');
     state._render();
   }
 
@@ -114,7 +116,7 @@
       svg.appendChild(svgEl('rect', { x: x.toFixed(1), y: (y - hh).toFixed(1), width: w.toFixed(1), height: hh.toFixed(1), fill: color, 'fill-opacity': '0.75' }));
       svg.appendChild(svgEl('line', { x1: x.toFixed(1), y1: y.toFixed(1), x2: (x + w).toFixed(1), y2: y.toFixed(1), stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '1' }));
       svg.appendChild(svgText((x + w / 2).toFixed(1), (y + 16).toFixed(1), label, 'middle', 'var(--ink-mute,#777)', '9'));
-      svg.appendChild(svgText((x + w / 2).toFixed(1), (y - hh - 4).toFixed(1), val.toFixed(2), 'middle', 'var(--ink-soft,#555)', '9'));
+      svg.appendChild(svgText((x + w / 2).toFixed(1), (y - hh - 4).toFixed(1), esNum(val.toFixed(2)), 'middle', 'var(--ink-soft,#555)', '9'));
     }
     state._render = function () {
       while (svg.firstChild) { svg.removeChild(svg.firstChild); }
@@ -124,20 +126,20 @@
       var hOut = state.o * Math.tanh(cNew);
       var baseY = 120, bw = 70, gap = 24, x0 = 36, vmax = 2.0;
       bar(x0, baseY, bw, cPrev, vmax, 'var(--ink-mute,#999)', 'c_{t-1}');
-      bar(x0 + (bw + gap), baseY, bw, kept, vmax, 'var(--warn,#b8870f)', 'f·c (kept)');
-      bar(x0 + 2 * (bw + gap), baseY, bw, written, vmax, 'var(--blueprint,#3553ff)', 'i·g (written)');
+      bar(x0 + (bw + gap), baseY, bw, kept, vmax, 'var(--warn,#b8870f)', 'f·c (conservado)');
+      bar(x0 + 2 * (bw + gap), baseY, bw, written, vmax, 'var(--blueprint,#3553ff)', 'i·g (escrito)');
       bar(x0 + 3 * (bw + gap), baseY, bw, cNew, vmax, 'var(--blueprint,#3553ff)', 'c_t');
       bar(x0 + 4 * (bw + gap), baseY, bw, hOut, vmax, 'var(--blueprint,#3553ff)', 'h_t = o·tanh');
-      meta.textContent = 'forget keeps ' + (state.f * 100).toFixed(0) + '% of old state  ·  input writes ' + (state.i * 100).toFixed(0) + '% of candidate  ·  output exposes ' + (state.o * 100).toFixed(0) + '%';
-      formula.textContent = 'c_t = f · c_{t-1} + i · g  =  ' + state.f.toFixed(2) + '·' + cPrev.toFixed(1) + ' + ' + state.i.toFixed(2) + '·' + cand.toFixed(1) + ' = ' + cNew.toFixed(2) + '   ·   h_t = o · tanh(c_t)';
+      meta.textContent = 'olvido conserva ' + (state.f * 100).toFixed(0) + '% del estado viejo  ·  entrada escribe ' + (state.i * 100).toFixed(0) + '% del candidato  ·  salida expone ' + (state.o * 100).toFixed(0) + '%';
+      formula.textContent = 'c_t = f · c_{t-1} + i · g  =  ' + esNum(state.f.toFixed(2)) + '·' + esNum(cPrev.toFixed(1)) + ' + ' + esNum(state.i.toFixed(2)) + '·' + esNum(cand.toFixed(1)) + ' = ' + esNum(cNew.toFixed(2)) + '   ·   h_t = o · tanh(c_t)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'f', 'forget gate f', 0, 1, 0.02),
-      slider(state, 'i', 'input gate i', 0, 1, 0.02),
-      slider(state, 'o', 'output gate o', 0, 1, 0.02)
+      slider(state, 'f', 'puerta de olvido f', 0, 1, 0.02),
+      slider(state, 'i', 'puerta de entrada i', 0, 1, 0.02),
+      slider(state, 'o', 'puerta de salida o', 0, 1, 0.02)
     ]);
-    shell(host, 'LSTM GATES', 'drag the gates', grid, [svg, meta, formula],
-      'The LSTM cell state is a memory the gates edit. The forget gate erases part of the old state, the input gate writes part of a new candidate, and the two add to form the next cell state. The output gate then controls how much of that state leaks out as the hidden vector. Gates near zero or one let the cell hold a value for many steps without the gradient vanishing.');
+    shell(host, 'PUERTAS DE LSTM', 'arrastra las puertas', grid, [svg, meta, formula],
+      'El estado de celda de una LSTM es una memoria que las puertas editan. La puerta de olvido borra parte del estado viejo, la puerta de entrada escribe parte de un nuevo candidato, y los dos se suman para formar el siguiente estado de celda. La puerta de salida controla entonces cuánto de ese estado se filtra como el vector oculto. Puertas cerca de cero o de uno permiten que la celda sostenga un valor durante muchos pasos sin que el gradiente se desvanezca.');
     state._render();
   }
 
@@ -175,12 +177,12 @@
       for (c = 0; c < n; c++) {
         svg.appendChild(svgText((PAD + c * CELL + CELL / 2).toFixed(1), '24', src[c], 'middle', 'var(--ink-mute,#777)', '10'));
       }
-      meta.textContent = 'rows = target tokens, columns = source tokens  ·  each row softmaxes to 1  ·  diagonal-off cells show reordering';
-      formula.textContent = 'context_t = Σ_s align[t][s] · encoder_s   ·   align = softmax over source for each target token';
+      meta.textContent = 'filas = tokens objetivo, columnas = tokens fuente  ·  cada fila hace softmax a 1  ·  las celdas fuera de la diagonal muestran el reordenamiento';
+      formula.textContent = 'context_t = Σ_s align[t][s] · encoder_s   ·   align = softmax sobre la fuente para cada token objetivo';
     };
-    var grid = el('div', {}, [slider(state, 'sharp', 'alignment sharpness', 0.2, 3.0, 0.05)]);
-    shell(host, 'SEQ2SEQ ALIGNMENT', 'drag the sharpness', grid, [svg, meta, formula],
-      'Attention gives the decoder a soft alignment over the source. Each target token reads a weighted blend of every encoder state, and those weights softmax to one across the source row. Here "maison" attends to "house" and "rouge" to "red", so the off-diagonal cells reveal the reordering that translation needs. Sharper weights pick one source word; flatter weights blend several.');
+    var grid = el('div', {}, [slider(state, 'sharp', 'nitidez de la alineación', 0.2, 3.0, 0.05)]);
+    shell(host, 'ALEACIÓN SEQ2SEQ', 'arrastra la nitidez', grid, [svg, meta, formula],
+      'La atención le da al decoder una alineación suave sobre la fuente. Cada token objetivo lee una mezcla ponderada de todos los estados del encoder, y esos pesos hacen softmax a uno a lo largo de la fila de la fuente. Aquí "maison" atiende a "house" y "rouge" a "red", así que las celdas fuera de la diagonal revelan el reordenamiento que la traducción necesita. Pesos más nítidos eligen una palabra fuente; pesos más planos mezclan varias.');
     state._render();
   }
 
@@ -229,16 +231,16 @@
           svg.appendChild(svgText((ox + j * cell + cell / 2).toFixed(1), (oy + i * cell + cell / 2 + 4).toFixed(1), String(D[i][j]), 'middle', on ? 'var(--blueprint,#3553ff)' : 'var(--ink-soft,#555)', '10'));
         }
       }
-      num.innerHTML = D[m][n] + ' <small>edits</small>';
-      meta.textContent = '"' + a + '" → "' + b + '"  ·  highlighted cells are the minimum-edit path  ·  bottom-right is the distance';
-      formula.textContent = 'D[i][j] = min( D[i-1][j]+1 del, D[i][j-1]+1 ins, D[i-1][j-1]+[a≠b] sub )';
+      num.innerHTML = D[m][n] + ' <small>ediciones</small>';
+      meta.textContent = '"' + a + '" → "' + b + '"  ·  las celdas resaltadas son el camino de edición mínima  ·  abajo a la derecha está la distancia';
+      formula.textContent = 'D[i][j] = min( D[i-1][j]+1 bor, D[i][j-1]+1 ins, D[i-1][j-1]+[a≠b] sub )';
     };
-    var sel = LF.select(state, 'pair', 'string pair', pairs.map(function (p, i) { return [p[0] + ' → ' + p[1], i]; }));
+    var sel = LF.select(state, 'pair', 'par de cadenas', pairs.map(function (p, i) { return [p[0] + ' → ' + p[1], i]; }));
     var orig = state._render;
     state._render = function () { state.pair = Number(state.pair); orig(); };
     var grid = el('div', {}, [sel]);
-    shell(host, 'EDIT DISTANCE', 'pick a pair', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
-      'Levenshtein distance fills a table where each cell is the cheapest way to turn one prefix into another using insert, delete, and substitute. Every cell takes the minimum of its three neighbors, so the bottom-right corner is the distance for the whole strings. Tracing back the choices recovers the actual edit path, which is how spell-checkers and translation metrics align text.');
+    shell(host, 'DISTANCIA DE EDICIÓN', 'elige un par', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
+      'La distancia de Levenshtein llena una tabla donde cada celda es la forma más barata de convertir un prefijo en otro usando insertar, borrar y sustituir. Cada celda toma el mínimo de sus tres vecinos, así que la esquina inferior derecha es la distancia para las cadenas completas. Reconstruir hacia atrás las elecciones recupera el camino de edición real, que es como los correctores ortográficos y las métricas de traducción alinean texto.');
     state._render();
   }
 
@@ -259,15 +261,15 @@
       // Distinct n-grams actually seen are bounded by corpus length and saturate.
       var observed = Math.min(tokens - n + 1, possible);
       var coverage = observed / possible;
-      num.innerHTML = (coverage * 100 < 0.001 ? coverage.toExponential(1) : (coverage * 100).toFixed(coverage * 100 < 1 ? 4 : 1) + '%') + ' <small>of n-grams seen</small>';
+      num.innerHTML = (coverage * 100 < 0.001 ? esNum(coverage.toExponential(1)) : esNum((coverage * 100).toFixed(coverage * 100 < 1 ? 4 : 1)) + '%') + ' <small>de n-gramas vistos</small>';
       bar.style.width = Math.max(1, Math.min(100, coverage * 100)).toFixed(2) + '%';
       barWrap.classList.toggle('over', coverage < 0.001);
-      meta.textContent = n + '-gram: ' + human(observed) + ' observed of ' + human(possible) + ' possible  ·  ' + (n >= 4 ? 'severe sparsity: most contexts never seen, back off to lower n' : n === 1 ? 'unigram: no context, but every count dense' : 'more context, fewer counts');
-      formula.textContent = 'P(w | history of n-1) needs counts of length-n grams  ·  V^n = ' + vocab + '^' + n + ' = ' + human(possible) + ' possible';
+      meta.textContent = n + '-grama: ' + esNum(human(observed)) + ' observados de ' + esNum(human(possible)) + ' posibles  ·  ' + (n >= 4 ? 'escasez severa: la mayoría de contextos nunca se ven, retrocede a n menor' : n === 1 ? 'unigrama: sin contexto, pero cada conteo es denso' : 'más contexto, menos conteos');
+      formula.textContent = 'P(w | historial de n-1) necesita conteos de gramas de longitud n  ·  V^n = ' + vocab + '^' + n + ' = ' + esNum(human(possible)) + ' posibles';
     };
-    var grid = el('div', {}, [slider(state, 'n', 'n (gram order)', 1, 5, 1)]);
-    shell(host, 'N-GRAM SPARSITY', 'drag n', grid, [num, barWrap, meta, formula],
-      'An n-gram model predicts the next word from the previous n-1. Raising n captures more context, but the number of possible grams is the vocabulary to the power n, so the fraction your corpus actually observes collapses toward zero. Most long contexts are never seen, which is why high-order models must smooth unseen grams and back off to shorter, denser ones.');
+    var grid = el('div', {}, [slider(state, 'n', 'n (orden del grama)', 1, 5, 1)]);
+    shell(host, 'ESCASEZ DE N-GRAMAS', 'arrastra n', grid, [num, barWrap, meta, formula],
+      'Un modelo de n-gramas predice la siguiente palabra a partir de las n-1 anteriores. Subir n captura más contexto, pero el número de gramas posibles es el vocabulario elevado a n, así que la fracción que tu corpus realmente observa colapsa hacia cero. La mayoría de los contextos largos nunca se ven, y por eso los modelos de orden alto deben suavizar los gramas no vistos y retroceder a gramas más cortos y densos.');
     state._render();
   }
 
@@ -302,15 +304,15 @@
         svg.appendChild(svgText((x + bw / 2).toFixed(1), '55', toks[i], 'middle', 'var(--ink-soft,#555)', '10'));
         svg.appendChild(svgText((x + bw / 2).toFixed(1), '88', tag, 'middle', inside ? 'var(--blueprint,#3553ff)' : 'var(--ink-mute,#777)', '9'));
       }
-      meta.textContent = 'entity span "' + toks.slice(start, start + len).join(' ') + '" tagged as ' + type + '  ·  B = begin, I = inside, O = outside';
-      formula.textContent = 'BIO: first token of an entity gets B-TYPE, continuation tokens get I-TYPE, everything else is O';
+      meta.textContent = 'span de entidad "' + toks.slice(start, start + len).join(' ') + '" etiquetado como ' + type + '  ·  B = inicio, I = interior, O = exterior';
+      formula.textContent = 'BIO: el primer token de una entidad recibe B-TYPE, los tokens de continuación reciben I-TYPE, todo lo demás es O';
     };
-    var sel = LF.select(state, 'span', 'entity span', spans.map(function (s, i) { return [toks.slice(s[0], s[0] + s[1]).join(' ') + ' (' + s[2] + ')', i]; }));
+    var sel = LF.select(state, 'span', 'span de entidad', spans.map(function (s, i) { return [toks.slice(s[0], s[0] + s[1]).join(' ') + ' (' + s[2] + ')', i]; }));
     var orig = state._render;
     state._render = function () { state.span = Number(state.span); orig(); };
     var grid = el('div', {}, [sel]);
-    shell(host, 'NER BIO TAGGING', 'pick the entity', grid, [svg, meta, formula],
-      'Named-entity recognition is framed as per-token tagging. The BIO scheme marks the first token of an entity with B-TYPE, every continuation token with I-TYPE, and all other tokens with O. This lets a sequence labeler express multi-word entities and exact boundaries: "New York" becomes B-LOC then I-LOC, distinct from two separate single-word locations.');
+    shell(host, 'ETIQUETADO BIO NER', 'elige la entidad', grid, [svg, meta, formula],
+      'El reconocimiento de entidades nombre se plantea como etiquetado por token. El esquema BIO marca el primer token de una entidad con B-TYPE, cada token de continuación con I-TYPE, y todos los demás tokens con O. Esto permite a un etiquetador de secuencias expresar entidades de varias palabras y fronteras exactas: "New York" se convierte en B-LOC y luego I-LOC, distinto de dos ubicaciones separadas de una sola palabra.');
     state._render();
   }
 
@@ -338,21 +340,21 @@
         svg.appendChild(svgEl('rect', { x: (x + bw / 2 - 14).toFixed(1), y: (up ? baseY - hh : baseY).toFixed(1), width: '28', height: hh.toFixed(1), fill: up ? 'var(--blueprint,#3553ff)' : 'var(--warn,#b8870f)', 'fill-opacity': '0.75' }));
         svg.appendChild(svgEl('line', { x1: x.toFixed(1), y1: baseY.toFixed(1), x2: (x + bw).toFixed(1), y2: baseY.toFixed(1), stroke: 'var(--rule-soft,#ddd)', 'stroke-width': '0.5' }));
         svg.appendChild(svgText((x + bw / 2).toFixed(1), (baseY + 72).toFixed(1), words[i], 'middle', 'var(--ink-soft,#555)', '10'));
-        svg.appendChild(svgText((x + bw / 2).toFixed(1), (up ? baseY - hh - 4 : baseY + hh + 13).toFixed(1), v.toFixed(2), 'middle', 'var(--ink-mute,#777)', '9'));
+        svg.appendChild(svgText((x + bw / 2).toFixed(1), (up ? baseY - hh - 4 : baseY + hh + 13).toFixed(1), esNum(v.toFixed(2)), 'middle', 'var(--ink-mute,#777)', '9'));
       }
-      num.innerHTML = (prob * 100).toFixed(1) + '% <small>positive</small>';
-      meta.textContent = 'summed logit ' + logit.toFixed(2) + '  ·  sigmoid → ' + (prob >= 0.5 ? 'positive' : 'negative') + '  ·  blue lifts, orange lowers';
-      formula.textContent = 'logit = bias + Σ wᵢ = ' + logit.toFixed(2) + '   ·   P(positive) = σ(logit) = 1 / (1 + e^−logit)';
+      num.innerHTML = esNum((prob * 100).toFixed(1)) + '% <small>positivo</small>';
+      meta.textContent = 'logit sumado ' + esNum(logit.toFixed(2)) + '  ·  sigmoid → ' + (prob >= 0.5 ? 'positivo' : 'negativo') + '  ·  el azul eleva, el naranja baja';
+      formula.textContent = 'logit = bias + Σ wᵢ = ' + esNum(logit.toFixed(2)) + '   ·   P(positivo) = σ(logit) = 1 / (1 + e^−logit)';
     };
     var grid = el('div', { class: 'lf-grid' }, [
-      slider(state, 'w0', '"great" weight', -2, 2, 0.05),
-      slider(state, 'w1', '"not" weight', -2, 2, 0.05),
-      slider(state, 'w2', '"terrible" weight', -2, 2, 0.05),
-      slider(state, 'w3', '"okay" weight', -2, 2, 0.05),
-      slider(state, 'bias', 'bias', -2, 2, 0.05)
+      slider(state, 'w0', 'peso de "great"', -2, 2, 0.05),
+      slider(state, 'w1', 'peso de "not"', -2, 2, 0.05),
+      slider(state, 'w2', 'peso de "terrible"', -2, 2, 0.05),
+      slider(state, 'w3', 'peso de "okay"', -2, 2, 0.05),
+      slider(state, 'bias', 'sesgo', -2, 2, 0.05)
     ]);
-    shell(host, 'SENTIMENT LOGITS', 'drag the word weights', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
-      'A linear text classifier scores each word with a learned weight, sums them with a bias into a single logit, then squashes it through the sigmoid into a probability. Positive weights push toward positive sentiment, negative weights pull the other way. The decision flips at probability one half, where the summed logit crosses zero.');
+    shell(host, 'LOGITS DE SENTIMIENTO', 'arrastra los pesos de las palabras', grid, [svg, el('div', { style: 'margin-top:10px' }, [num]), meta, formula],
+      'Un clasificador lineal de texto puntúa cada palabra con un peso aprendido, los suma con un sesgo en un solo logit, y luego los aplasta por la sigmoid en una probabilidad. Los pesos positivos empujan hacia el sentimiento positivo, los negativos tiran para el otro lado. La decisión gira en la probabilidad 0,5, donde el logit sumado cruza cero.');
     state._render();
   }
 

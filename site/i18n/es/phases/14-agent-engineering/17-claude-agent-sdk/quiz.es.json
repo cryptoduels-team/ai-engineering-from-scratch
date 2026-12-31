@@ -1,6 +1,6 @@
 {
   "lesson": "17-claude-agent-sdk",
-  "title": "The Harness as a Library — Subagents and Session Store",
+  "title": "El harness como biblioteca — Subagentes y almacén de sesiones",
   "questions": [
     {
       "stage": "pre",

@@ -1,18 +1,18 @@
 ---
 name: mha-configurator
-description: Recommend head count, KV-head count, and projection strategy (MHA / MQA / GQA / MLA) for a new transformer.
+description: Recomienda número de cabezas, número de cabezas KV y estrategia de proyección (MHA / MQA / GQA / MLA) para un transformer nuevo.
 version: 1.0.0
 phase: 7
 lesson: 3
 tags: [transformers, attention, mha, gqa]
 ---
 
-Given a transformer spec (parameter budget, hidden size `d_model`, target context length, inference device memory, training vs inference priority), output:
+Dada una especificación de transformer (presupuesto de parámetros, tamaño oculto `d_model`, longitud de contexto objetivo, memoria del dispositivo de inferencia, prioridad entrenamiento frente a inferencia), devuelve:
 
-1. Projection variant. One of: MHA, GQA, MQA, MLA. One-sentence reason tied to KV-cache constraints.
-2. Head geometry. `n_heads`, `n_kv_heads`, `d_head`. Values must satisfy `d_model = n_heads * d_head` and `n_heads % n_kv_heads == 0`.
-3. KV cache estimate. Bytes per token per layer (fp16) for the chosen variant at the target context length. Flag if one batch exceeds the target device memory.
-4. Initialization. Xavier / Kaiming scale for Q, K, V, O matrices. Note whether bias terms are included (most 2026 models drop them).
-5. Testability hook. A single synthetic task (e.g. induction-head pattern `A B A ? → B`) that a trained two-layer version of this config should solve to ≥95% on.
+1. Variante de proyección. Una de: MHA, GQA, MQA, MLA. Motivo en una frase ligado a las restricciones de la caché KV.
+2. Geometría de cabezas. `n_heads`, `n_kv_heads`, `d_head`. Los valores deben cumplir `d_model = n_heads * d_head` y `n_heads % n_kv_heads == 0`.
+3. Estimación de la caché KV. Bytes por token y capa (fp16) para la variante elegida en la longitud de contexto objetivo. Marca si un lote supera la memoria del dispositivo objetivo.
+4. Inicialización. Escala Xavier / Kaiming para las matrices Q, K, V y O. Indica si se incluyen términos de sesgo (la mayoría de los modelos de 2026 los eliminan).
+5. Gancho de testeabilidad. Una única tarea sintética (p. ej. el patrón de cabeza de inducción `A B A ? → B`) que una versión entrenada de dos capas con esta configuración debería resolver con ≥95 %.
 
-Refuse to recommend `d_head < 32` — attention dynamics break down. Refuse to recommend MHA with `n_heads > 16` for context lengths above 32K without explicitly pricing the KV cache and suggesting GQA or MLA instead. Refuse to suggest MLA for models under 1B parameters unless the user is explicitly benchmarking it.
+No recomiendes `d_head < 32`: la dinámica de la atención se rompe. No recomiendes MHA con `n_heads > 16` para contextos de más de 32K sin calcular explícitamente la caché KV y sugerir GQA o MLA en su lugar. No sugieras MLA para modelos de menos de 1000 millones de parámetros salvo que el usuario lo esté midiendo explícitamente.
